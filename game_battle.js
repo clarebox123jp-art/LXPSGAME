@@ -19626,8 +19626,8 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
    玩家目前使用「異性版」皮膚(zodiac_alt)→ 優先播異性版影片,沒有就播原版;反之亦然。 */
-window._BV_ZODIAC_READY     = window._BV_ZODIAC_READY     || [];   // 原版已上傳,例:['牡羊','金牛']
-window._BV_ZODIAC_ALT_READY = window._BV_ZODIAC_ALT_READY || [];   // 異性版已上傳
+window._BV_ZODIAC_READY     = window._BV_ZODIAC_READY     || ['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手'];   // 原版已上傳,例:['牡羊','金牛']
+window._BV_ZODIAC_ALT_READY = window._BV_ZODIAC_ALT_READY || ['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍'];   // 異性版已上傳
 (function(){
   try{
     var _all = ['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手','摩羯','水瓶','雙魚'];
