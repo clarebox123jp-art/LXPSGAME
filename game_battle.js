@@ -19480,7 +19480,10 @@ function _BV_RAW(fn){
   //    var _bvv = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['index.html']) || '';
   //    return '…' + encodeURIComponent(fn) + (_bvv ? ('?v=' + encodeURIComponent(_bvv)) : '');  ）
   // ══════════════════════════════════════════════════════════════════
-  if(!window._BV_ASSET_VER) window._BV_ASSET_VER = '1';   // ★ v5.83.0 — 換影片檔（同檔名）才 +1
+  // ★ v5.475.0(2026-11-29・老師「把所有的爆發動畫修改成3秒。可以把比較靜態的段落加速或刪減」「關鍵的技能出招和臉部表情特寫不可刪減」)
+  //   repo 內 59 支爆發影片全部同檔名換成 3.0 秒版(540×960;出招/閃光/臉部特寫段最多約 1.5 倍速,靜態段加速或略過)⇒ '1'→'2' 全校重抓。
+  //   以後新增爆發動畫一律做成 3 秒(Google Vids 的 3 秒影片可直接用)。
+  if(!window._BV_ASSET_VER) window._BV_ASSET_VER = '2';   // ★ v5.83.0 — 換影片檔（同檔名）才 +1(v5.475.0 起為 '2')
   return './' + encodeURIComponent(fn) + '?v=' + encodeURIComponent(window._BV_ASSET_VER);
 }
 window._BV_RAW = _BV_RAW;
