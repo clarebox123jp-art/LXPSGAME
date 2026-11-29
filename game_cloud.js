@@ -1536,7 +1536,14 @@
       if(!existing || typeof existing !== 'object') return false;
       var _mySid = window._mySessionId;
       var _base = +window._lxpsCloudBaseAt || 0;
-      if(!_mySid || !_base) return false;                       // 尚未載入過/沒有 session ⇒ 不判定(交給其他守門)
+      // ★ v5.473.0 乙(2026-11-29 張書語存檔退回):本台這次「沒有成功從雲端讀到」存檔(基準=0),記憶體可能是本機舊備份
+      //   ⇒ 整份存檔一律不准寫(雲端已有存檔才擋;雲端沒有文件的新玩家不受影響)
+      if(!_base){
+        console.error('🛡️ [雲端沒讀到守門 v5.473.0] 拒絕寫入 ' + where + ' — 本台這次沒有成功讀到雲端存檔,不准用本機資料覆蓋雲端');
+        try{ window._lxpsLoadGuardHit = (window._lxpsLoadGuardHit || 0) + 1; }catch(_){}
+        return true;
+      }
+      if(!_mySid) return false;                                 // 沒有 session ⇒ 不判定(交給其他守門)
       // 主檔帶有登入權:本台的登入已確認送達,但雲端登入權已是別台 ⇒ 本台其實已被踢(監聽斷線沒收到通知),不准再寫
       if(where === 'main' && window._sessionClaimConfirmed === true
          && existing.activeSession && existing.activeSession !== _mySid
@@ -1554,6 +1561,93 @@
         { cloudSavedAt: new Date(_exAt).toLocaleString(), myBase: new Date(_base).toLocaleString() });
       window._lxpsStaleBlocked = true;
       try{ setTimeout(function(){ try{ window._lxpsOnStaleSession(where, _exAt); }catch(_){} }, 0); }catch(_){}
+      return true;
+    }catch(_e){ return false; }
+  };
+  // ════════════════════════════════════════════════════════════════
+  // ★ v5.473.0 甲(2026-11-29・張書語 11/28 16:16 存檔被退回成近乎全新狀態,老師選甲乙丙丁)— 主檔「只增不減」守門
+  //   既有守門只看英雄數/等級(永久擁有證明先把英雄補回,所以擋不到);知識幣、背包、獎章已領旗標沒有倒退守門。
+  //   ① 獎章「已領獎」旗標與雲端聯集:雲端已領過的獎章,寫入時一律保留已領(本頁記憶體也同步標成已領 ⇒ 不會重領)。
+  //   ② 知識幣/背包總量大幅倒退,而且「不是本頁自己花掉的」⇒ 拒存並重新載入雲端最新進度。
+  //      本頁自己花掉 = 載入時持有(_lxpsLoadSnap)− 這次要寫的;雲端那份若是本頁自己上次寫的(_saveSid 相同)⇒ 一律放行。
+  //      門檻:知識幣少 ≥ 5 萬且 ≥ 雲端 30%;背包總數少 ≥ 20 個且剩不到雲端一半。只有本頁花費解釋不到 7 成才擋。
+  // ════════════════════════════════════════════════════════════════
+  window._lxpsBpTotalOf = function(d){
+    try{
+      if(!d || typeof d !== 'object') return -1;
+      var bp = null;
+      if(typeof d.playerBackpack_s === 'string'){ try{ bp = JSON.parse(d.playerBackpack_s); }catch(_){ bp = null; } }
+      if(!bp || typeof bp !== 'object') bp = (d.playerBackpack && typeof d.playerBackpack === 'object') ? d.playerBackpack : null;
+      if(!bp) return -1;
+      var t = 0; Object.keys(bp).forEach(function(k){ var n = +bp[k]; if(isFinite(n) && n > 0) t += n; });
+      return t;
+    }catch(_){ return -1; }
+  };
+  window._lxpsMedalUnion = function(existing, writeData){
+    try{
+      if(!existing || !writeData || typeof writeData !== 'object') return null;
+      var ex = null, wr = null;
+      if(typeof existing.playerMedals_s === 'string'){ try{ ex = JSON.parse(existing.playerMedals_s); }catch(_){ ex = null; } }
+      if(!ex || typeof ex !== 'object') ex = (existing.playerMedals && typeof existing.playerMedals === 'object') ? existing.playerMedals : null;
+      if(typeof writeData.playerMedals_s === 'string'){ try{ wr = JSON.parse(writeData.playerMedals_s); }catch(_){ wr = null; } }
+      if(!wr || typeof wr !== 'object') wr = (writeData.playerMedals && typeof writeData.playerMedals === 'object') ? writeData.playerMedals : null;
+      if(!ex || !wr) return null;
+      var FK = ['rewarded', 'rewardedAt', 'retroRewardedAt', 'urGiven', 'urTid'];
+      var changed = [], out = Object.assign({}, wr);
+      Object.keys(ex).forEach(function(id){
+        var e = ex[id]; if(!e || typeof e !== 'object' || !(e.rewarded || e.urGiven)) return;
+        var w = out[id];
+        if(w && typeof w === 'object' && (!e.rewarded || w.rewarded) && (!e.urGiven || w.urGiven)) return;
+        var nw = Object.assign({}, (w && typeof w === 'object') ? w : {}, (w && typeof w === 'object') ? {} : e);
+        FK.forEach(function(k){ if(e[k] && !nw[k]) nw[k] = e[k]; });
+        out[id] = nw; changed.push(id);
+        try{ if(typeof _medals !== 'undefined' && _medals && typeof _medals === 'object'){ var m = _medals[id] || (_medals[id] = Object.assign({}, nw)); FK.forEach(function(k){ if(e[k] && !m[k]) m[k] = e[k]; }); } }catch(_){}
+      });
+      if(!changed.length) return null;
+      console.warn('🛡️ [獎章已領聯集 v5.473.0] 雲端已領過、本頁卻顯示未領的獎章 ' + changed.length + ' 個 ⇒ 保留已領', changed.slice(0, 20));
+      return { playerMedals: out, playerMedals_s: JSON.stringify(out), ids: changed };
+    }catch(e){ return null; }
+  };
+  window._lxpsRegressBlocked = function(existing, writeData, uid){
+    try{
+      if(!uid || uid !== window._gUserId) return false;
+      if(window._lxpsStaleGuardOff) return false;
+      if(!existing || !writeData || typeof existing !== 'object') return false;
+      if(window._mySessionId && existing._saveSid && existing._saveSid === window._mySessionId) return false;   // 雲端那份就是本頁寫的 ⇒ 之後的減少都是本頁自己的
+      var S = window._lxpsLoadSnap;
+      if(!S || S.uid !== uid) S = null;
+      // 只跟「本頁載入時已知最新」或更新的那份比;比載入基準還舊的槽(例如凍結的 safe)不當比較對象(避免誤擋、重整迴圈)
+      if(S && S.baseAt && (+existing.savedAt || 0) < S.baseAt - 1000) return false;
+      var why = [];
+      var exC = +existing.knowledgeCoins, wC = +writeData.knowledgeCoins;
+      if(isFinite(exC) && isFinite(wC)){
+        var dC = exC - wC;
+        if(dC >= 50000 && dC >= exC * 0.3){
+          var ownC = S ? (S.coins - wC) : 0;
+          if(ownC < dC * 0.7) why.push('知識幣 ' + exC + '→' + wC + '(本頁只花 ' + Math.max(0, ownC) + ')');
+        }
+      }
+      var exB = window._lxpsBpTotalOf(existing), wB = window._lxpsBpTotalOf(writeData);
+      if(exB >= 0 && wB >= 0){
+        var dB = exB - wB;
+        if(dB >= 20 && wB < exB * 0.5){
+          var ownB = S ? (S.bp - wB) : 0;
+          if(ownB < dB * 0.7) why.push('背包 ' + exB + '→' + wB + ' 個(本頁只用 ' + Math.max(0, ownB) + ')');
+        }
+      }
+      if(!why.length) return false;
+      console.error('🛡️ [只增不減守門 v5.473.0] 拒絕寫入主檔 — 記憶體比雲端少很多,而且不是這一頁自己用掉的:' + why.join(';'));
+      try{ window._lxpsRegressNote = why.join(';'); }catch(_){}
+      // ★ v5.473.0 丙 — 擋下的事寫進永久資產帳本(每頁一次),GM 查帳本就看得到
+      try{
+        if(!window._lxpsRegressLogged && typeof window._lxpsAssetLedgerWrite === 'function'){
+          window._lxpsRegressLogged = 1;
+          var _I = window._lxpsLoadInfo || {};
+          window._lxpsAssetLedgerWrite(uid, [], { kind: 'reconcile', note: '🛡️只增不減守門擋下存檔並重新載入:' + why.join(';') + '｜本頁載入:' + (_I.src || '?') + '/' + (_I.slot || '') + '・' + (_I.dev || '?') + '・' + String(window._GAME_LOADED_VERSION || '') });
+        }
+      }catch(_){}
+      window._lxpsStaleBlocked = true;
+      try{ setTimeout(function(){ try{ window._lxpsOnStaleSession('regress', +existing.savedAt || 0); }catch(_){} }, 0); }catch(_){}
       return true;
     }catch(_e){ return false; }
   };
@@ -1834,6 +1928,13 @@
           // ★ v5.442.0 — 過時裝置寫入守門(見 _lxpsStaleWriteBlocked):別台在本台載入後已存過更新進度 ⇒ 不寫
           if(_exGate && !_adminForce && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_exGate, 'main', uid)){
             return false;
+          }
+          // ★ v5.473.0 甲 — 主檔只增不減:知識幣/背包大幅倒退且非本頁花費 ⇒ 拒存重載;獎章已領旗標與雲端聯集
+          if(_exGate && !_adminForce && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_exGate, _writeData, uid)){
+            return false;
+          }
+          if(_exGate && !_adminForce && uid === window._gUserId && typeof window._lxpsMedalUnion === 'function'){
+            try{ var _mU = window._lxpsMedalUnion(_exGate, _writeData); if(_mU){ _writeData = Object.assign({}, _writeData, { playerMedals: _mU.playerMedals, playerMedals_s: _mU.playerMedals_s }); } }catch(_eMU){}
           }
           if(_exGate){
             // ★ v3.16.93 — 稽核感知倒退豁免:雲端/本地「最近一筆解鎖紀錄=admin_delete(GM 收回過度補償)
@@ -3580,6 +3681,11 @@
              && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing, 'live', uid)){
             return { written: false, reason: 'stale_session', rejectReasons: [] };
           }
+          // ★ v5.473.0 甲 — live 槽也不准大幅倒退(三槽合併時消耗品取最新的槽,live 被舊資料蓋掉一樣會害到主檔)
+          if(!(data && (data._adminForceRestore || data._adminRescueSignal))
+             && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_existing, data, uid)){
+            return { written: false, reason: 'regress_blocked', rejectReasons: [] };
+          }
           // ★ v3.13.47 — 皮膚保護(live 槽):與雲端既有皮膚 + 選擇 聯集,只增不減
           let _liveWriteData = data;
           if(data && (data.heroPortraitUnlocked || data.heroPortraitChoice)){
@@ -3998,6 +4104,11 @@
         if(_existing && !(data._adminForceRestore || data._adminRescueSignal)
            && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing, 'safe', uid)){
           return { written: false, reason: 'stale_session', prevSummary: _existing._dataSummary || null, newSummary: data._dataSummary || null };
+        }
+        // ★ v5.473.0 甲 — safe 槽同樣不准大幅倒退
+        if(_existing && !(data._adminForceRestore || data._adminRescueSignal)
+           && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_existing, data, uid)){
+          return { written: false, reason: 'regress_blocked', prevSummary: _existing._dataSummary || null, newSummary: data._dataSummary || null };
         }
         const _existingSummary = _existing ? _existing._dataSummary : null;
         const _newSummary = data._dataSummary;

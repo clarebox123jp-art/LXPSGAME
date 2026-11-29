@@ -22808,15 +22808,26 @@ const ADMIN_ALL_HEROES = [
       localStorage.setItem(QKEY, JSON.stringify(_trim(others, Q_OTHERS).concat(A.q)));
     }catch(_){}
   }
+  // ★ v5.473.0 丙 — 登入載入來源(cloud/authoritative/merged…、裝置、雲端基準時間、載入時持有)寫進每次登入第一頁的附註,
+  //   下次再發生存檔退回可以直接從帳本定案是哪台裝置、哪條路徑載入的
+  function _loadInfoStr(){
+    try{
+      var I = W._lxpsLoadInfo; if(!I) return '';
+      var f = function(t){ try{ var d = new Date(+t || 0); var p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }catch(_){ return ''; } };
+      return '｜載入:' + (I.src || '?') + (I.slot ? '/' + I.slot : '') + '・雲端基準 ' + (I.base ? f(I.base) : '無') + '・裝置 ' + (I.dev || '?') + (I.sid ? '#' + I.sid : '')
+        + '・載入時 幣' + (+I.coins || 0) + ' 背包' + (+I.bp || 0) + '個・' + String(W._GAME_LOADED_VERSION || '');
+    }catch(_){ return ''; }
+  }
   var _inflight = {};   // 只在記憶體:正在寫的頁 id(頁面重載後一律重傳,同一個 id 重傳安全)
   function _newId(){ return Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
   // ★ 二審 M1/M4/截斷:每頁建立時就給固定 id;遊戲中的增減併進同一頁(每頁最多 300 筆,滿了開新頁,不再截斷丟棄)
   function _push(kind, entries, extra){
-    if(!entries || !entries.length){ if(!(extra && extra.snap_s)) return; }
+    if(!entries || !entries.length){ if(!(extra && (extra.snap_s || extra.note))) return; }
     var now = Date.now(), u = _u12();
     var es = (entries || []).map(function(e){ var x = Object.assign({}, e); if(!x.at) x.at = now; return x; });
-    if(extra && extra.snap_s){
-      var pb = { id: _newId(), at: now, kind: kind, e: es.slice(0, PAGE_MAX), u: u, snap_s: extra.snap_s };
+    if(extra && (extra.snap_s || extra.note)){   // ★ v5.473.0 丙 — 帶附註(登入來源)的頁也獨立成頁
+      var pb = { id: _newId(), at: now, kind: kind, e: es.slice(0, PAGE_MAX), u: u };
+      if(extra.snap_s) pb.snap_s = extra.snap_s;
       if(extra.note) pb.note = extra.note;
       A.q.push(pb); es = es.slice(PAGE_MAX);
     }
@@ -22873,7 +22884,13 @@ const ADMIN_ALL_HEROES = [
   W._lxpsAssetOnLoad = function(data){
     try{
       if(A.uid12 && A.uid12 !== _u12()) W._lxpsAssetReset();
-      A.loaded = { snap_s: (data && typeof data.assetSnap_s === 'string') ? data.assetSnap_s : null, baselineAt: (data && +data._assetBaselineAt) || 0, uid12: _u12() };
+      // ★ v5.473.0 丁 — 歸屬基準時間取「選定資料與三槽原始資料」的最大值:以前只有主檔有這欄,走三槽合併時欄位遺失 ⇒ 幾乎每次登入都重寫基準
+      var _bAt = (data && +data._assetBaselineAt) || 0;
+      try{
+        var _rs = W._lxpsLastRawSlots;
+        if(_rs && _rs.uid === W._gUserId && Array.isArray(_rs.slots)) _rs.slots.forEach(function(s){ var t = (s && +s._assetBaselineAt) || 0; if(t > _bAt) _bAt = t; });
+      }catch(_){}
+      A.loaded = { snap_s: (data && typeof data.assetSnap_s === 'string') ? data.assetSnap_s : null, baselineAt: _bAt, uid12: _u12() };
       A.startedFor = null;
     }catch(_){}
   };
@@ -22888,11 +22905,18 @@ const ADMIN_ALL_HEROES = [
         A.uid12 = u; A.startedFor = u; A.hints = [];
         A.q = _qLoad();
         var L = A.loaded && A.loaded.uid12 === u ? A.loaded : { snap_s:null, baselineAt:0 };
-        if(!L.baselineAt){ _push('baseline', [], { snap_s: JSON.stringify(cur), note:'歸屬基準:新版第一次登入時本帳號的全部持有' }); }
+        var _li = _loadInfoStr();
+        if(!L.baselineAt){
+          // ★ v5.473.0 丁 — 這次載入的資料「以前存過帳本快照」卻沒有基準時間 ⇒ 不是第一次 ⇒ 標⚠讓 GM 端示警(可能是舊資料覆蓋)
+          var _nf = !!L.snap_s;
+          _push('baseline', [], { snap_s: JSON.stringify(cur), note: (_nf ? '⚠非首次歸屬基準(這份資料以前已有帳本快照,可能是舊資料或基準欄位遺失)' : '歸屬基準:新版第一次登入時本帳號的全部持有') + _li });
+        }
         else if(L.snap_s){
           var prev = null; try{ prev = JSON.parse(L.snap_s); }catch(_){ prev = null; }
-          if(prev && prev.h){ _push('reconcile', _diff(prev, cur, 0).map(function(e){ e.why = e.why || '兩次存檔之間的雲端變動(老師發放/別台平板/自動補回)'; return e; })); }
+          if(prev && prev.h){ _push('reconcile', _diff(prev, cur, 0).map(function(e){ e.why = e.why || '兩次存檔之間的雲端變動(老師發放/別台平板/自動補回)'; return e; }), { note: '登入對帳' + _li }); }
+          else _push('reconcile', [], { note: '登入' + _li });
         }
+        else _push('reconcile', [], { note: '登入' + _li });
         A.snap = cur; A.lastAt = now;
         _schedule(3000);
         return cur;
@@ -22908,7 +22932,10 @@ const ADMIN_ALL_HEROES = [
     try{
       var cur = W._lxpsAssetTick();
       if(!cur) return {};
-      return { assetSnap_s: JSON.stringify(cur) };
+      var _o = { assetSnap_s: JSON.stringify(cur) };
+      // ★ v5.473.0 丁 — 基準時間跟著每份整份存檔寫進三槽(live/safe 也有),合併載入時不再遺失
+      try{ if(A.loaded && A.loaded.uid12 === _u12() && +A.loaded.baselineAt > 0) _o._assetBaselineAt = +A.loaded.baselineAt; }catch(_){}
+      return _o;
     }catch(_){ return {}; }
   };
   setInterval(function(){ try{ W._lxpsAssetTick(); }catch(_){} }, 15000);
@@ -32047,6 +32074,8 @@ function _saveKey(key) {
 //   修法：① _fbLoad 失敗時拋錯讓此處 catch ② 讀不到雲端時 fallback 到本地
 //        ③ 成功載入才設 window._progressLoaded=true，gameCloudSave 會檢查此 flag 拒絕空白覆蓋
 window.gameCloudLoad = async function(uid) {
+  // ★ v5.473.0 乙 — 每次載入先把「雲端基準」歸零:這次沒成功讀到雲端 ⇒ 基準維持 0 ⇒ 整份存檔一律被擋(game_cloud.js _lxpsStaleWriteBlocked)
+  try{ window._lxpsCloudBaseAt = 0; window._lxpsLoadSnap = null; window._lxpsLoadInfo = null; }catch(_){}
   // ★ v3.13.17(2026-06-02) — 無訪客模式 + uid 權威化:
   //   以前 loginGateGoogle / 進關卡重讀會用 gameCloudLoad()(不帶 uid)→ uid===undefined
   //   → _fbLoad(undefined) 回 null → 被當「新玩家」設 _progressLoaded=true → autosave 空白覆蓋雲端。
@@ -32326,10 +32355,12 @@ window.gameCloudLoad = async function(uid) {
 
   // ③ 若雲端失敗 → 讀 localStorage 作為 fallback
   if(!cloudOk) {
-    try {
-      const raw = localStorage.getItem('lxps_' + uid + '_progress');
-      if(raw) { data = JSON.parse(raw); source = 'local'; }
-    } catch(e) { console.warn('[gameCloudLoad] 本地備份解析失敗', e); }
+    // ★ v5.473.0 乙(2026-11-29 張書語存檔退回,老師選乙「雲端沒讀到就不准存」):
+    //   以前雲端讀不到就改用本機備份 lxps_<uid>_progress 進場且可以存檔。共用電腦/平板的 localStorage 爆滿時
+    //   這份備份永遠停在很久以前 ⇒ 舊狀態(知識幣 4,000、背包只剩水晶)被當成進度存回雲端(11/21、11/28 兩次)。
+    //   ⇒ 不再讀本機備份,一律走「載入失敗」視窗請玩家確認網路後重新整理(進度都安全在雲端)。
+    data = null;
+    try{ window._lxpsLoadInfo = { src: 'cloud_fail', slot: '', at: Date.now() }; }catch(_){}
 
     if(!data) {
       // ⚠️ 雲端失敗且本地無備份 → 不可假設玩家是新的！拒絕啟用存檔功能以保護資料
@@ -32343,7 +32374,7 @@ window.gameCloudLoad = async function(uid) {
       //   新行為:直接擋住,請玩家確認網路後重新整理(進度都在雲端,重整就回來),永遠不退回預設 8 隻。
       try{
         if(typeof window._lxpsShowLoadFailedModal === 'function'){
-          window._lxpsShowLoadFailedModal('雲端讀取重試 2 次失敗且本機無自己 uid 的備份');
+          window._lxpsShowLoadFailedModal('雲端讀取重試 2 次失敗(v5.473.0 起不再用本機備份進場存檔)');
         }
       }catch(_eLF){ console.warn('[gameCloudLoad v3.13.64] 載入失敗視窗顯示例外', _eLF); }
       return;
@@ -32500,6 +32531,14 @@ window.gameCloudLoad = async function(uid) {
     console.warn('⚠️ [gameCloudLoad v3.13.18] 本次是「本地備份」來源(雲端讀取失敗),_cloudVerified=false → 由 v3.13.20 進關卡守門判斷是否曾經驗證過(允許離線玩)');
   }
   window._cloudLoadDone  = true;   // ★ v5550 — 通知 boot loader 雲端流程已就緒
+  // ★ v5.473.0 甲/丙 — 記下「本頁從雲端載入時的持有」(只增不減守門用來判斷減少是不是本頁自己花的)與載入來源
+  try{
+    var _lsBp = 0; try{ Object.keys(_playerBackpack || {}).forEach(function(k){ var n = +_playerBackpack[k]; if(isFinite(n) && n > 0) _lsBp += n; }); }catch(_){}
+    window._lxpsLoadSnap = { uid: uid, coins: (+_knowledgeCoins || 0), bp: _lsBp, baseAt: (+window._lxpsCloudBaseAt || 0), at: Date.now() };
+    var _lsUa = ''; try{ var _ua = navigator.userAgent || ''; _lsUa = (/iPad|Macintosh.*Mobile|Macintosh(?=.*Safari)(?!.*Chrome)/.test(_ua) && 'ontouchend' in document) ? 'iPad' : (/iPhone/.test(_ua) ? 'iPhone' : (/Android/.test(_ua) ? 'Android' : (/Windows/.test(_ua) ? 'Windows' : (/Mac/.test(_ua) ? 'Mac' : (/CrOS/.test(_ua) ? 'Chromebook' : 'other'))))); _lsUa += /Edg\//.test(_ua) ? '/Edge' : (/Chrome\//.test(_ua) ? '/Chrome' : (/Safari\//.test(_ua) ? '/Safari' : '')); }catch(_){}
+    window._lxpsLoadInfo = { src: source || '?', slot: String(window._chosenSaveSlot || ''), base: (+window._lxpsCloudBaseAt || 0), at: Date.now(), dev: _lsUa,
+      coins: (+_knowledgeCoins || 0), bp: _lsBp, sid: String(window._mySessionId || '').slice(-6) };
+  }catch(_eLS){}
   // ★ v1.0.20260514.6550 — 載入完立即同步知識幣到 UI(修「知識幣顯示 0」bug)
   try{ if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay(); }catch(_){}
   if(source === 'cloud') {
