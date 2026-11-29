@@ -19845,7 +19845,10 @@ function _ensureBurstVideoStyle(){
     //   (壓在靜態特寫 z460 之上·集中效果線 z462/招式名大字 z465 之下→影片覆蓋特寫圖·集中線與招式名仍疊最上)
     //   + object-fit:cover 填滿覆蓋(同靜態特寫 background cover)。出現時機同 execBurst 特寫圖(緊接建立)。
     //   ★未來 SSR 動畫版爆發特寫:資料表加一筆(_BURST_VIDEO_DB)即自動走此覆蓋做法,無需改邏輯。
-    '#_bv-overlay{position:absolute;right:0;top:0;width:600px;height:100%;z-index:461;'+
+    //   ★ v5.489.0(老師 2026-11-30:「英雄爆發技能的動畫要在放射狀的效果線 GIF 動畫之上」)— z-index 461 → 463:
+    //   影片壓在集中效果線(z462)之上,仍在招式名大字(z465)與技能 GIF(z468)之下;集中線只剩影片以外的區域看得到。
+    //   (原 z-index:461 保留備查)
+    '#_bv-overlay{position:absolute;right:0;top:0;width:600px;height:100%;z-index:463;'+
     'pointer-events:none;opacity:0;transition:opacity .45s ease;display:flex;'+
     'align-items:center;justify-content:center;overflow:hidden;}'+
     '#_bv-overlay.show{opacity:1;}'+

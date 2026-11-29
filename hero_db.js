@@ -5172,6 +5172,187 @@ const BURST_GIF_DB = {
     tint:'rgba(255,220,140,0.22)',  // 淡金黃光(日月光暗交織主題)
     dur:2400
   },
+  // ★ v5.489.0(老師 2026-11-30)— 補齊 30 位原本沒有 GIF 的英雄爆發特效(全部重用既有 GIF·零上傳;dur＝該素材實測單圈長度的整數倍,最長 3.2 秒)
+  '臨摹大師': {  // 凡人
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('紫光籠罩吸收.gif'),
+    sfx:[['sfx-darkorb-burst',0.9],['sfx-fantasy',0.7]],
+    tint:'rgba(180,120,255,0.22)',
+    dur:2240
+  },
+  '絕殺灌籃': {  // 籃球隊員
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('地球上投.gif'),
+    sfx:[['sfx-explode',1],['sfx-crit',0.85],['sfx-powerup',0.7]],
+    tint:'rgba(255,140,40,0.22)',
+    dur:2400
+  },
+  '神樂舞': {  // 巫女
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('持續神聖光芒.gif'),
+    sfx:[['sfx-heal',1],['sfx-goddess',0.85],['sfx-windchime',0.6]],
+    tint:'rgba(255,230,160,0.22)',
+    dur:2400
+  },
+  '生氣的布丁&奶茶': {  // 布奶鳥獸
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('生氣的布丁奶茶.gif'),
+    sfx:[['sfx-punch',1],['sfx-crit',0.85]],
+    tint:'rgba(255,200,120,0.18)',
+    dur:1800
+  },
+  '燃燒自己,照亮別人': {  // 火柴人
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('神木復仇之火.gif'),
+    sfx:[['sfx-fire',1],['sfx-explode',0.9]],
+    tint:'rgba(255,120,40,0.22)',
+    dur:2400
+  },
+  '青炎之舞': {  // 青炎龍王
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('烈焰爆發.gif'),
+    sfx:[['sfx-fire',1],['sfx-explode',0.85],['sfx-burst',0.7]],
+    tint:'rgba(60,150,255,0.28)',
+    dur:2520
+  },
+  '風之脈動': {  // 風術士
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('龍捲風.gif'),
+    sfx:[['sfx-explode',0.9],['sfx-powerup',0.75]],
+    tint:'rgba(120,230,150,0.22)',
+    dur:2160
+  },
+  '倒海翻江・龍王降雨': {  // 東海龍王
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('深海大漩渦.gif'),
+    sfx:[['sfx-explode',0.9],['sfx-heal',0.6],['sfx-burst',0.7]],
+    tint:'rgba(40,120,220,0.25)',
+    dur:2720
+  },
+  '雷部天尊・九天應元': {  // 聞太師
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('雷雨.gif'),
+    sfx:[['sfx-paralysis-thunder',1],['sfx-explode',0.8],['sfx-burst',0.7]],
+    tint:'rgba(190,170,255,0.22)',
+    dur:2500
+  },
+  '三打不死・白骨幻陣': {  // 白骨夫人
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('萬鏡映虛獄.gif'),
+    sfx:[['sfx-fantasy',0.9],['sfx-darkorb-burst',0.8]],
+    tint:'rgba(220,220,240,0.22)',
+    dur:2460
+  },
+  '鯤鵬變・吞天一擊': {  // 大鵬金翅鵰
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('金色閃光炸開.gif'),
+    sfx:[['sfx-sword',1],['sfx-crit',0.9],['sfx-burst',0.7]],
+    tint:'rgba(255,200,60,0.24)',
+    dur:2000
+  },
+  '赤壁東風・火燒八十萬': {  // 周瑜
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('火雨.gif'),
+    sfx:[['sfx-fire',1],['sfx-explode',0.9]],
+    tint:'rgba(255,100,40,0.24)',
+    dur:2500
+  },
+  '蠻王之怒・萬象奔騰': {  // 孟獲
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('三道地裂.gif'),
+    sfx:[['sfx-explode',1],['sfx-guard',0.85]],
+    tint:'rgba(200,150,70,0.24)',
+    dur:2610
+  },
+  '劈山救母・開天神斧': {  // 楊戩
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('天雷.gif'),
+    sfx:[['sfx-paralysis-thunder',1],['sfx-crit',0.85],['sfx-burst',0.7]],
+    tint:'rgba(255,230,120,0.24)',
+    dur:2220
+  },
+  '桃園結義・三英同心': {  // 劉備
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('花草搖曳.gif'),
+    sfx:[['sfx-heal',1],['sfx-revive',0.85],['sfx-powerup',0.7]],
+    tint:'rgba(255,170,200,0.2)',
+    dur:3200
+  },
+  '喝斷長坂橋': {  // 張飛
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('三道地裂.gif'),
+    sfx:[['sfx-explode',1],['sfx-guard',0.85],['sfx-crit',0.8]],
+    tint:'rgba(120,40,40,0.28)',
+    dur:2610
+  },
+  '單騎救主・長坂龍吟': {  // 趙雲
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('劍神連斬.gif'),
+    sfx:[['sfx-sword',1],['sfx-crit',0.9]],
+    tint:'rgba(220,235,255,0.22)',
+    dur:2340
+  },
+  '西天取經・萬佛朝宗': {  // 唐三藏
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('持續神聖光芒.gif'),
+    sfx:[['sfx-heal',1],['sfx-goddess',0.9],['sfx-powerup',0.7]],
+    tint:'rgba(255,215,90,0.24)',
+    dur:2400
+  },
+  '天蓬元帥・銀河翻浪': {  // 豬八戒
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('水龍攻擊.gif'),
+    sfx:[['sfx-explode',0.95],['sfx-guard',0.8]],
+    tint:'rgba(255,150,190,0.2)',
+    dur:1920
+  },
+  '流沙河・降妖九珠': {  // 沙悟淨
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('深海大漩渦.gif'),
+    sfx:[['sfx-explode',0.9],['sfx-magic',0.8]],
+    tint:'rgba(190,160,80,0.26)',
+    dur:2720
+  },
+  '中元普渡・百燈夜行': {  // 雨港饕鬼・鼎邊阿飄
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('煙霧爆開.gif'),
+    sfx:[['sfx-darkorb-burst',0.9],['sfx-magic',0.8]],
+    tint:'rgba(120,70,170,0.26)',
+    dur:2140
+  },
+  '淡水夕照・河口大浪': {  // 河口夕魔・阿給大胃王
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('水龍攻擊.gif'),
+    sfx:[['sfx-explode',0.9],['sfx-heal',0.6]],
+    tint:'rgba(255,150,70,0.24)',
+    dur:1920
+  },
+  '金瓜石・黃金瀑布': {  // 山城礦魔・黃金芋圓怪
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('地火爆炸.gif'),
+    sfx:[['sfx-explode',1],['sfx-guard',0.85]],
+    tint:'rgba(255,200,70,0.26)',
+    dur:1820
+  },
+  '鄭氏艦隊・萬砲齊發': {  // 古堡砲魔・紅毛大砲將
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('多火球射線.gif'),
+    sfx:[['sfx-explode',1],['sfx-crit',0.8],['sfx-rapidfire',0.7]],
+    tint:'rgba(255,110,50,0.22)',
+    dur:2470
+  },
+  '港都之夜・愛河烈焰': {  // 港都鋼魔・貨櫃機甲獸
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('火雨.gif'),
+    sfx:[['sfx-fire',1],['sfx-explode',0.9]],
+    tint:'rgba(255,80,50,0.26)',
+    dur:2500
+  },
+  '鵝鑾鼻・萬丈燈芒': {  // 燈塔光魔・落山風燈靈
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('審判光束.gif'),
+    sfx:[['sfx-athena-burst',0.9],['sfx-crit',0.7]],
+    tint:'rgba(255,245,170,0.24)',
+    dur:2280
+  },
+  '立霧溪・千年切峽': {  // 峽谷石魔・大理石巨蟒
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('三道地裂.gif'),
+    sfx:[['sfx-explode',1],['sfx-guard',0.85]],
+    tint:'rgba(190,190,200,0.24)',
+    dur:2610
+  },
+  '蘭陽平原・青蔥浪潮': {  // 龜嶼蔥靈・三星神龜
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('神樹恩澤.gif'),
+    sfx:[['sfx-heal',0.9],['sfx-powerup',0.8],['sfx-magic',0.6]],
+    tint:'rgba(110,220,110,0.22)',
+    dur:2400
+  },
+  '七美傳說・雙心巨浪': {  // 玄武海魔・雙心石滬龍
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('冰封末日.gif'),
+    sfx:[['sfx-ice2',1],['sfx-explode',0.8]],
+    tint:'rgba(120,200,255,0.26)',
+    dur:1760
+  },
+  '金門守護・萬獅狂風': {  // 風獅魔將・鎮風獅爺王
+    url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('龍捲風.gif'),
+    sfx:[['sfx-explode',0.9],['sfx-powerup',0.75]],
+    tint:'rgba(230,200,120,0.22)',
+    dur:2160
+  },
 };
 
 // ════════════════════════════════════════════════════════════════
