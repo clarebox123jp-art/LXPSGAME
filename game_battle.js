@@ -16243,8 +16243,9 @@ function renderCard(h){
   const s1meta=`🔷${h.s1.c}${h.s1.p?' [被動]':''}`;
   const s2meta=`🔷${h.s2.c}${h.s2.p?' [被動]':''}`;
   const _esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const s1dBtn=`<span class="csk-detail-btn" data-skname="${_esc(h.s1.n)}" data-skmeta="${_esc(s1meta)}" data-skdesc="${_esc(s1desc)}" onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
-  const s2dBtn=`<span class="csk-detail-btn" data-skname="${_esc(h.s2.n)}" data-skmeta="${_esc(s2meta)}" data-skdesc="${_esc(s2desc)}" onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
+  const _cstA=(sl,sn)=>{ try{ if(!h._cst || typeof window._lxpsCstAddHtml!=='function') return ''; const _x=window._lxpsCstAddHtml(h, sl, {skName:sn}); return _x?` data-cstadd="${_esc(_x)}"`:''; }catch(_){ return ''; } };   // ★ v5.495.0 命星效果補充(只列已點亮)
+  const s1dBtn=`<span class="csk-detail-btn" data-skname="${_esc(h.s1.n)}" data-skmeta="${_esc(s1meta)}" data-skdesc="${_esc(s1desc)}"${_cstA('s1',h.s1.n)} onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
+  const s2dBtn=`<span class="csk-detail-btn" data-skname="${_esc(h.s2.n)}" data-skmeta="${_esc(s2meta)}" data-skdesc="${_esc(s2desc)}"${_cstA('s2',h.s2.n)} onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
   // 保存舊圖片避免iPad閃爍
   const _illusOld = el.querySelector('.card-illus-space');
   // ★ v4.18.0 — 排除寵物浮動去背圖(.pet-float-img),避免無英雄肖像時把寵物圖誤當肖像保存重用
@@ -16516,10 +16517,11 @@ function renderCard(h){
       </div>`;
       })()}
         
-      <div class="card-status2">${statTags}${isTauntTarget?'<span class="stag taunt">嘲諷目標</span>':''}${isTaunted?'<span class="stag stun">被嘲諷</span>':''}</div>
+      <div class="card-status2 _lxps-strow" onclick="window._lxpsStRowClick&&window._lxpsStRowClick(event,this)">${statTags}${isTauntTarget?'<span class="stag taunt">嘲諷目標</span>':''}${isTaunted?'<span class="stag stun">被嘲諷</span>':''}</div>
     </div>
   </div>
   <div class="card-equip-ext">${equipExtHTML(h)}</div>`;
+  try{ if(window._lxpsStRowFit) window._lxpsStRowFit(el); }catch(_eStFit){}   // ★ v5.495.0 狀態列單行直式標籤:超過能顯示的數量 ⇒ 收成「+N」
   const _illusNew = el.querySelector('.card-illus-space');
   if(_illusNew){
     if(_imgOld){
@@ -16752,6 +16754,111 @@ function renderCard(h){
   //   舊版(v4.43.0 初版)內嵌於此的相同邏輯已移入 helper(未刪·單一真相避免兩處分歧)。
   try{ if(typeof _lxpsPaintBossRageLabel === 'function') _lxpsPaintBossRageLabel(h); }catch(_eBossRage){}
 }
+/* ════════════════════════════════════════════════════════════════════
+ * ★ v5.495.0(老師 2026-11-30 19:54)戰鬥卡狀態列:原本多行橫式標籤 → 合併成「同一行」直式縮小小標籤(沿用原本顏色),
+ *   點這一行 ⇒ 放大小視窗列出全部有利/不利狀態(名稱、效果、剩餘回合),避免狀態一多卡片下方無限變長看不完。
+ *   - 卡片 innerHTML 後 _lxpsStRowFit(el):超過 _LXPS_STROW_MAX 個就把後面的藏起來、補「+N」標籤。
+ *   - 點擊:G.pendingTarget(正在選目標)時不攔,照舊交給 onCard 選目標;否則擋住特寫、開狀態視窗。
+ *   - 樣式由本段注入 <style id="lxps-strow-css">(不動 main.css);肚量條這類橫向小條在直式列裡隱藏,視窗裡照常顯示。
+ * ════════════════════════════════════════════════════════════════════ */
+window._LXPS_STROW_MAX = 9;
+(function(){
+  try{
+    if(document.getElementById('lxps-strow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'lxps-strow-css';
+    st.textContent =
+      '.card-status2._lxps-strow{flex-wrap:nowrap!important;overflow:hidden;justify-content:center;align-items:flex-start;gap:2px;cursor:pointer;min-height:14px;max-width:100%;}' +
+      '.card-status2._lxps-strow>.stag{writing-mode:vertical-rl;text-orientation:upright;font-size:15px;line-height:1.05;letter-spacing:0;padding:4px 2px;max-height:5.4em;overflow:hidden;white-space:nowrap;flex:0 0 auto;border-radius:4px;}' +
+      '.card-status2._lxps-strow>.stag i{display:none!important;}' +
+      '.card-status2._lxps-strow>.stag._lxps-stmore{background:#333a55;color:#dfe6ff;border:1px solid #8899cc;}' +
+      '#_lxps-stpop{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;background:rgba(0,0,0,0.45);z-index:12150;}' +
+      '#_lxps-stpop ._stp-card{box-sizing:border-box;width:min(94vw,calc(var(--su)*30));max-height:min(88dvh,88vh);overflow-y:auto;background:linear-gradient(160deg,rgba(18,22,40,0.98),rgba(10,12,24,0.98));border:2px solid rgba(160,180,255,0.6);border-radius:calc(var(--su)*0.8);padding:calc(var(--su)*0.7) calc(var(--su)*0.9);color:#eef;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;box-shadow:0 0 30px rgba(120,140,255,0.35);}' +
+      '#_lxps-stpop ._stp-hd{display:flex;align-items:center;gap:calc(var(--su)*0.4);font-size:calc(var(--su)*1.15);font-weight:900;color:#ffe9a8;margin-bottom:calc(var(--su)*0.4);}' +
+      '#_lxps-stpop ._stp-hd b{flex:1;}' +
+      '#_lxps-stpop ._stp-x{font-size:calc(var(--su)*1);padding:calc(var(--su)*0.15) calc(var(--su)*0.5);border-radius:calc(var(--su)*0.4);border:1.5px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;font-family:inherit;}' +
+      '#_lxps-stpop ._stp-sec{font-size:calc(var(--su)*0.85);font-weight:900;margin:calc(var(--su)*0.45) 0 calc(var(--su)*0.2);letter-spacing:1px;}' +
+      '#_lxps-stpop ._stp-row{display:flex;align-items:flex-start;gap:calc(var(--su)*0.4);padding:calc(var(--su)*0.3) calc(var(--su)*0.4);margin:calc(var(--su)*0.18) 0;border-radius:calc(var(--su)*0.35);}' +
+      '#_lxps-stpop ._stp-row .stag{font-size:calc(var(--su)*0.85);padding:calc(var(--su)*0.12) calc(var(--su)*0.35);white-space:nowrap;flex:0 0 auto;writing-mode:horizontal-tb;}' +
+      '#_lxps-stpop ._stp-d{flex:1;min-width:0;font-size:calc(var(--su)*0.78);line-height:1.45;color:#d6dbf0;}' +
+      '#_lxps-stpop ._stp-t{flex:0 0 auto;font-size:calc(var(--su)*0.8);font-weight:900;color:#ffe08a;white-space:nowrap;}' +
+      '#_lxps-stpop ._stp-none{font-size:calc(var(--su)*0.85);color:#889;text-align:center;padding:calc(var(--su)*0.6);}';
+    (document.head || document.documentElement).appendChild(st);
+  }catch(_eStCss){}
+})();
+window._lxpsStRowFit = function(el){
+  var row = el && el.querySelector && el.querySelector('.card-status2._lxps-strow');
+  if(!row) return;
+  var tags = row.children, n = tags.length, max = window._LXPS_STROW_MAX || 10;
+  if(n <= max) return;
+  for(var i = max - 1; i < n; i++){ tags[i].style.display = 'none'; }
+  var more = document.createElement('span');
+  more.className = 'stag _lxps-stmore';
+  more.textContent = '+' + (n - max + 1);
+  row.appendChild(more);
+};
+window._lxpsStRowClick = function(ev, row){
+  try{
+    if(typeof G !== 'undefined' && G && G.pendingTarget) return;   // 正在選目標 ⇒ 照舊選目標
+    if(ev){ ev.stopPropagation(); }
+    var card = row && row.closest ? row.closest('.card') : null;
+    var side = card && card.dataset ? card.dataset.heroSide : '';
+    var pos = card && card.dataset ? parseInt(card.dataset.heroPos, 10) : NaN;
+    var h = (typeof G !== 'undefined' && G && G[side] && G[side][pos]) || (card && card._previewHero) || null;
+    if(!h) return;
+    window._lxpsStatusPopOpen(h);
+  }catch(_eStClick){ console.warn('[狀態列]', _eStClick); }
+};
+window._lxpsStatusPopOpen = function(h){
+  var old = document.getElementById('_lxps-stpop'); if(old) old.remove();
+  var esc = function(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var SD = (typeof STATUS_DESCS !== 'undefined') ? STATUS_DESCS : {};
+  var BD = (typeof BUFF_DESCS !== 'undefined') ? BUFF_DESCS : {};
+  var split = function(txt){ var s = String(txt || ''), i = s.indexOf('：'); return i >= 0 ? s.slice(i + 1) : ''; };
+  var turns = function(d){ d = +d; if(!isFinite(d) || d >= 99) return '持續'; return '剩 ' + Math.max(0, d) + ' 回合'; };
+  var bad = '', good = '', extra = '';
+  (h.status || []).forEach(function(s){
+    if(!s) return;
+    var nm = (typeof statusName === 'function') ? statusName(s.type, s) : s.type;
+    var ds = split(SD[s.type]);
+    if(s._strong) ds = '🔒 強力版(不能被淨化/解除)' + (ds ? '。' + ds : '');
+    bad += '<div class="_stp-row" style="background:rgba(200,30,30,0.16);border:1px solid rgba(220,70,70,0.45);"><span class="stag ' + esc(s.type) + '">' + esc(nm) + '</span><div class="_stp-d">' + esc(ds || '不利狀態') + '</div><span class="_stp-t">' + turns(s.dur) + '</span></div>';
+  });
+  (h.buffs || []).forEach(function(b){
+    if(!b) return;
+    var nm = (typeof buffName === 'function') ? buffName(b.type) : b.type;
+    if(b.type === '_echoEvade' && b._stacks) nm += ' ×' + b._stacks;
+    var cls = (typeof buffClass === 'function') ? buffClass(b.type) : '';
+    var ds = split(BD[b.type]);
+    if(b._strong) ds = '🔒 強力版(不能被消除/奪取)' + (ds ? '。' + ds : '');
+    good += '<div class="_stp-row" style="background:rgba(30,200,100,0.12);border:1px solid rgba(70,210,130,0.45);"><span class="stag ' + esc(cls) + '">' + esc(nm) + '</span><div class="_stp-d">' + esc(ds || '有利狀態') + '</div><span class="_stp-t">' + turns(b.dur) + '</span></div>';
+  });
+  try{
+    if(typeof G !== 'undefined' && G && G.taunted){
+      if(G.taunted.target === h) extra += '<div class="_stp-row" style="background:rgba(200,140,30,0.14);border:1px solid rgba(220,170,70,0.45);"><span class="stag taunt">嘲諷目標</span><div class="_stp-d">敵人會被吸引來攻擊他</div><span class="_stp-t"></span></div>';
+      if(G.taunted.attacker === h) extra += '<div class="_stp-row" style="background:rgba(200,30,30,0.14);border:1px solid rgba(220,70,70,0.45);"><span class="stag stun">被嘲諷</span><div class="_stp-d">只能攻擊嘲諷他的角色</div><span class="_stp-t"></span></div>';
+    }
+  }catch(_){}
+  try{ var cn2 = (typeof window._cn2CardTags === 'function') ? window._cn2CardTags(h) : ''; if(cn2) extra += '<div class="_stp-row" style="flex-wrap:wrap;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.18);">' + cn2 + '</div>'; }catch(_){}
+  var _cute = (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
+  var body = '';
+  if(bad) body += '<div class="_stp-sec" style="color:#ff9a9a;">▼ ' + (_cute ? '壞狀態' : '不利狀態') + '</div>' + bad;
+  if(good) body += '<div class="_stp-sec" style="color:#8dffbb;">▲ ' + (_cute ? '好狀態' : '有利狀態') + '</div>' + good;
+  if(extra) body += '<div class="_stp-sec" style="color:#ffd98a;">◆ ' + (_cute ? '其他' : '其他標記') + '</div>' + extra;
+  if(!body) body = '<div class="_stp-none">— ' + (_cute ? '現在沒有任何狀態' : '目前無任何狀態') + ' —</div>';
+  var ov = document.createElement('div');
+  ov.id = '_lxps-stpop';
+  ov.setAttribute('data-lxps-no-pczoom', '1');
+  var W = window.innerWidth || 1024, H = window.innerHeight || 768;
+  var phone = !!(window._cnPhoneShort && window._cnPhoneShort()) || (H <= 520 && W > H);
+  var su = phone ? Math.max(14, Math.min(19, H / 22)) : (window._lxpsPcZoomOn ? Math.max(17, Math.min(36, Math.min(W / 70, H / 40))) : Math.max(18, Math.min(40, Math.min(W / 46, H / 32))));
+  ov.style.setProperty('--su', (Math.round(su * 2) / 2) + 'px');
+  ov.innerHTML = '<div class="_stp-card"><div class="_stp-hd"><b>📋 ' + esc(h.name || '') + (_cute ? ' 身上的狀態' : ' 的狀態一覽') + '</b><button class="_stp-x" type="button">✕</button></div>' + body + '</div>';
+  ov.addEventListener('click', function(e){ e.stopPropagation(); if(e.target === ov) ov.remove(); });
+  ov.querySelector('._stp-x').addEventListener('click', function(e){ e.stopPropagation(); ov.remove(); });
+  document.body.appendChild(ov);
+  try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.4); }catch(_){}
+};
 function statusName(t, st){
   // ★ v3.13.73 — DoT 統一命名:中毒/猛毒(poison ±_strong)、出血/強力出血(bleed ±_strong)
   if(t === 'poison') return (st && st._strong) ? '猛毒' : '中毒';
@@ -17120,8 +17227,8 @@ function updateUI(){
     }
     const _s1FdFinal = _dualStarHighlightFd(_s1FdWithLv, a);
     const _s2FdFinal = _dualStarHighlightFd(_s2FdWithLv, a);
-    s1b.innerHTML=`<b style="font-size:36px;white-space:normal;line-height:1.25;display:block">${a.s1.n} ${_s1costHtml} <span class="csk-detail-btn-lg" data-skname="${a.s1.n}" data-skmeta="${_s1meta}" data-skdesc="${_s1FdFinal.replace(/"/g,'&quot;')}" onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span>${_s1LvTag}</b><span style="font-size:22px;color:#cccccc;font-weight:500;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s1.d||''}</span>`;
-    s2b.innerHTML=`<b style="font-size:36px;white-space:normal;line-height:1.25;display:block">${a.s2.n} ${_s2costHtml} <span class="csk-detail-btn-lg" data-skname="${a.s2.n}" data-skmeta="${_s2meta}" data-skdesc="${_s2FdFinal.replace(/"/g,'&quot;')}" onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span>${_s2LvTag}</b><span style="font-size:22px;color:#cccccc;font-weight:500;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s2.d||''}</span>`;
+    s1b.innerHTML=`<b style="font-size:36px;white-space:normal;line-height:1.25;display:block">${a.s1.n} ${_s1costHtml} <span class="csk-detail-btn-lg" data-skname="${a.s1.n}" data-skmeta="${_s1meta}" data-skdesc="${_s1FdFinal.replace(/"/g,'&quot;')}"${(window._lxpsCstAttr?window._lxpsCstAttr(a,'s1',a.s1.n):'')} onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span>${_s1LvTag}</b><span style="font-size:22px;color:#cccccc;font-weight:500;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s1.d||''}</span>`;
+    s2b.innerHTML=`<b style="font-size:36px;white-space:normal;line-height:1.25;display:block">${a.s2.n} ${_s2costHtml} <span class="csk-detail-btn-lg" data-skname="${a.s2.n}" data-skmeta="${_s2meta}" data-skdesc="${_s2FdFinal.replace(/"/g,'&quot;')}"${(window._lxpsCstAttr?window._lxpsCstAttr(a,'s2',a.s2.n):'')} onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span>${_s2LvTag}</b><span style="font-size:22px;color:#cccccc;font-weight:500;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s2.d||''}</span>`;
     const s1IsPassive = !!(a.s1.p);
     const s2IsPassive = !!(a.s2.p);
     const _ilResting = window._iliyaIsResting(a);   // ★ v5.316.0 魔劍姬「調息」:技能/普攻/爆發全部不可用
@@ -17218,8 +17325,8 @@ function updateUI(){
     const bRest=document.getElementById('b-rest');
     if(bRest) bRest.disabled = a.acted;
     // 被動按鈕顯示「條件觸發」提示
-    if(s1IsPassive) s1b.innerHTML=`<b style="font-size:20px;white-space:normal;line-height:1.3;display:block">⚙ ${a.s1.n} 🔷${c1} <span class="csk-detail-btn-lg" data-skname="${a.s1.n}" data-skmeta="${'🔷'+c1+' [被動]'}" data-skdesc="${(a.s1.fd||a.s1.d||'').replace(/"/g,'&quot;')}" onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span></b><span style="color:#ff9900;font-size:22px;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s1.d||''}</span>`;
-    if(s2IsPassive) s2b.innerHTML=`<b style="font-size:20px;white-space:normal;line-height:1.3;display:block">⚙ ${a.s2.n} 🔷${c2} <span class="csk-detail-btn-lg" data-skname="${a.s2.n}" data-skmeta="${'🔷'+c2+' [被動]'}" data-skdesc="${(a.s2.fd||a.s2.d||'').replace(/"/g,'&quot;')}" onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span></b><span style="color:#ff9900;font-size:22px;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s2.d||''}</span>`;
+    if(s1IsPassive) s1b.innerHTML=`<b style="font-size:20px;white-space:normal;line-height:1.3;display:block">⚙ ${a.s1.n} 🔷${c1} <span class="csk-detail-btn-lg" data-skname="${a.s1.n}" data-skmeta="${'🔷'+c1+' [被動]'}" data-skdesc="${(a.s1.fd||a.s1.d||'').replace(/"/g,'&quot;')}"${(window._lxpsCstAttr?window._lxpsCstAttr(a,'s1',a.s1.n):'')} onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span></b><span style="color:#ff9900;font-size:22px;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s1.d||''}</span>`;
+    if(s2IsPassive) s2b.innerHTML=`<b style="font-size:20px;white-space:normal;line-height:1.3;display:block">⚙ ${a.s2.n} 🔷${c2} <span class="csk-detail-btn-lg" data-skname="${a.s2.n}" data-skmeta="${'🔷'+c2+' [被動]'}" data-skdesc="${(a.s2.fd||a.s2.d||'').replace(/"/g,'&quot;')}"${(window._lxpsCstAttr?window._lxpsCstAttr(a,'s2',a.s2.n):'')} onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span></b><span style="color:#ff9900;font-size:22px;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s2.d||''}</span>`;
   renderTurnOrderBar();
   }
   // 更新爆發特效（全局）
@@ -18401,7 +18508,7 @@ function showBurstPanel(h){
   }catch(_ePetPanel){ console.warn('[爆發面板 寵物爆發顯示]', _ePetPanel); }
   panel.innerHTML=`
     <div class="bp-title">⚡ 極限爆發</div>
-    <div class="bp-name">${bd.n} ${_sdpBtn(bd,'⚡ 極限爆發',true)}</div>
+    <div class="bp-name">${bd.n} ${_sdpBtn(Object.assign({},bd,{_cstHero:h,_cstPart:'burst'}),'⚡ 極限爆發',true)}</div>
     ${_burstLvHtml}
     <div class="bp-desc">${bd.d}</div>
     ${_catBurstInfoHtml}
@@ -71897,28 +72004,28 @@ function showHeroPreview(h, isEnemy){
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
         <span style="font-size:28px;font-weight:700;color:var(--teal);font-family:'Noto Serif TC',serif;">${h.s1.n}</span>
         <span style="font-size:20px;color:var(--gold);">🔷${h.s1.c}${h.s1.p?' [被動]':''}</span>
-        ${_sdpBtn(h.s1,'🔷'+h.s1.c+(h.s1.p?' [被動]':''))}
+        ${_sdpBtn(Object.assign({},h.s1,{_cstHero:h,_cstPart:'s1'}),'🔷'+h.s1.c+(h.s1.p?' [被動]':''))}
       </div>
-      <div style="font-size:22px;color:#ddd;line-height:1.5;margin-bottom:4px;">${colorizeSkillDesc(h.s1.d.replace(/【.*?】/g,''))}</div>
+      <div style="font-size:22px;color:#ddd;line-height:1.5;margin-bottom:4px;">${colorizeSkillDesc(h.s1.d.replace(/【.*?】/g,''))}${(window._lxpsCstAddHtml&&h._cst)?window._lxpsCstAddHtml(h,'s1',{skName:h.s1.n}):''}</div>
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
         <span style="font-size:28px;font-weight:700;color:var(--teal);font-family:'Noto Serif TC',serif;">${h.s2.n}</span>
         <span style="font-size:20px;color:var(--gold);">🔷${h.s2.c}${h.s2.p?' [被動]':''}</span>
-        ${_sdpBtn(h.s2,'🔷'+h.s2.c+(h.s2.p?' [被動]':''))}
+        ${_sdpBtn(Object.assign({},h.s2,{_cstHero:h,_cstPart:'s2'}),'🔷'+h.s2.c+(h.s2.p?' [被動]':''))}
       </div>
-      <div style="font-size:22px;color:#ddd;line-height:1.5;">${colorizeSkillDesc(h.s2.d.replace(/【.*?】/g,''))}</div>
+      <div style="font-size:22px;color:#ddd;line-height:1.5;">${colorizeSkillDesc(h.s2.d.replace(/【.*?】/g,''))}${(window._lxpsCstAddHtml&&h._cst)?window._lxpsCstAddHtml(h,'s2',{skName:h.s2.n}):''}</div>
     </div>`}
 
     <!-- 爆發 -->
     ${(!_protagHideSkills && _bd2)?`<div style="margin:8px 20px 0;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,rgba(255,150,0,0.15),rgba(255,80,0,0.08));border:1.5px solid rgba(255,180,0,0.6);">
-      <div style="font-size:18px;color:#ffcc00;letter-spacing:2px;display:flex;align-items:center;gap:6px;">⚡ 極限爆發 ${_sdpBtn({n:_bd2.n,d:_bd2.d,fd:_bd2.fd||_bd2.d},'⚡ 極限爆發',true)}</div>
+      <div style="font-size:18px;color:#ffcc00;letter-spacing:2px;display:flex;align-items:center;gap:6px;">⚡ 極限爆發 ${_sdpBtn({n:_bd2.n,d:_bd2.d,fd:_bd2.fd||_bd2.d,_cstHero:h,_cstPart:'burst'},'⚡ 極限爆發',true)}</div>
       <div style="font-size:26px;font-weight:700;color:#ffe066;margin:3px 0;">${_bd2.n}</div>
-      <div style="font-size:20px;color:#ffe8a0;line-height:1.5;">${colorizeSkillDesc(_bd2.d)}</div>
+      <div style="font-size:20px;color:#ffe8a0;line-height:1.5;">${colorizeSkillDesc(_bd2.d)}${(window._lxpsCstAddHtml&&h._cst)?window._lxpsCstAddHtml(h,'burst'):''}</div>
     </div>`:''}
 
     <!-- 天賦 -->
     ${_trait2?`<div style="margin:8px 20px 0;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,rgba(255,200,30,0.12),rgba(255,150,0,0.08));border:1.5px solid rgba(255,200,30,0.5);">
-      <div style="font-size:18px;color:#ffcc44;letter-spacing:2px;display:flex;align-items:center;gap:6px;">✦ 天賦 ${_sdpBtn({n:'天賦',d:_trait2.desc,fd:_trait2.fd||_trait2.desc},'')}</div>
-      <div style="font-size:22px;color:#fff8d0;line-height:1.5;margin-top:3px;">${_trait2.icon} ${_trait2.desc}</div>
+      <div style="font-size:18px;color:#ffcc44;letter-spacing:2px;display:flex;align-items:center;gap:6px;">✦ 天賦 ${_sdpBtn({n:'天賦',d:_trait2.desc,fd:_trait2.fd||_trait2.desc,_cstHero:h,_cstPart:'trait'},'')}</div>
+      <div style="font-size:22px;color:#fff8d0;line-height:1.5;margin-top:3px;">${_trait2.icon} ${_trait2.desc}${(window._lxpsCstAddHtml&&h._cst)?window._lxpsCstAddHtml(h,'trait'):''}</div>
     </div>`:''}
 
     <!-- ★ v1.0.20260501.4640 — 至寶 -->

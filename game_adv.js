@@ -32,8 +32,94 @@ function _sdpBtn(nameOrSk, meta, descOrLg, lg){
   const _attrs = renderType
     ? ` data-renderhero="${_esc(renderHero)}" data-rendertype="${_esc(renderType)}"`
     : '';
-  return `<span class="${cls}" data-skname="${_esc(name)}" data-skmeta="${_esc(meta||'')}" data-skdesc="${_esc(desc)}"${_attrs} onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
+  /* ★ v5.495.0 命星補充:物件帶 _cstHero(戰鬥英雄物件或英雄名)＋_cstPart('trait'/'s1'/'s2'/'burst') ⇒ 說明視窗下方附命星效果 */
+  let _cstAttr = '';
+  try{
+    if(nameOrSk && typeof nameOrSk === 'object' && nameOrSk._cstHero && typeof window._lxpsCstAddHtml === 'function'){
+      const _ch = window._lxpsCstAddHtml(nameOrSk._cstHero, nameOrSk._cstPart || '', { skName: name });
+      if(_ch) _cstAttr = ` data-cstadd="${_esc(_ch)}"`;
+    }
+  }catch(_eCstAttr){ _cstAttr = ''; }
+  return `<span class="${cls}" data-skname="${_esc(name)}" data-skmeta="${_esc(meta||'')}" data-skdesc="${_esc(desc)}"${_attrs}${_cstAttr} onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
 }
+
+/* ════════════════════════════════════════════════════════════════════
+ * ★ v5.495.0(老師 2026-11-30 19:54「命星效果用有顏色＋光暈的文字補充在技能說明(圖鑑與戰鬥時)」,預覽圖已確認)
+ *   window._lxpsCstAddHtml(hero, part, opt) → 命星效果補充 HTML(沒有就回 '')
+ *     hero:戰鬥英雄物件(讀 h._cst.lit,只顯示已點亮)或英雄名字串(圖鑑:讀 _cstLit,未點亮的灰色也列出)
+ *     part:'trait'(t1,t2)/'s1'/'s2'(依命星 k 對技能名,對不到用同槽)/'burst'(b1,b2)
+ *   配色:＋強化=青藍、✦新機制=紫粉、⚙引擎新增=琥珀,有光暈;命星文字內數字白熱發光;未點亮=灰、無光暈。
+ *   ★ 命星文字獨立渲染(風險 A6):絕不餵進 _renderSkillFdWithLv/_renderBurstFdWithLv。
+ * ════════════════════════════════════════════════════════════════════ */
+window._LXPS_CST_TY = {
+  '+': { c:'#62e6ff', g:'rgba(70,215,255,0.85)', t:'強化' },
+  '✦': { c:'#ff8fe6', g:'rgba(255,110,225,0.85)', t:'新機制' },
+  '⚙': { c:'#ffc85c', g:'rgba(255,185,60,0.9)', t:'引擎新增' }
+};
+window._lxpsCstAddHtml = function(hero, part, opt){
+  try{
+    opt = opt || {};
+    const DB = window.CONSTELLATION_DB; if(!DB) return '';
+    const _isObj = !!(hero && typeof hero === 'object');
+    const _nm = _isObj ? (hero.name || '') : String(hero || '');
+    let key = '';
+    if(_isObj && hero._cst && hero._cst.k) key = hero._cst.k;
+    else key = (typeof window._cstKey === 'function') ? window._cstKey(_nm) : _nm;
+    const ent = DB[key]; if(!ent || !ent.s) return '';
+    const battle = (opt.battle != null) ? !!opt.battle : _isObj;
+    let litF;
+    if(_isObj){ const L = (hero._cst && hero._cst.lit) || {}; litF = function(s){ return !!L[s]; }; }
+    else {
+      let arr = [];
+      try{ arr = (typeof window._cstLit === 'function') ? (window._cstLit(key) || []) : []; }catch(_){ arr = []; }
+      litF = function(s){ return arr.indexOf(s) >= 0; };
+    }
+    let slots = [];
+    const p = String(part || '');
+    if(p === 'trait') slots = ['t1', 't2'];
+    else if(p === 'burst') slots = ['b1', 'b2'];
+    else if(p === 's1' || p === 's2'){
+      const sn = String(opt.skName || '').replace(/\s*⚙\s*$/, '');
+      if(sn && ent.s.s1 && ent.s.s1.k === sn) slots = ['s1'];
+      else if(sn && ent.s.s2 && ent.s.s2.k === sn) slots = ['s2'];
+      else slots = [p];
+    } else return '';
+    const cute = (opt.simple != null) ? !!opt.simple : (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
+    const LB = { t1:'天·壹', t2:'天·貳', s1:'技·壹', s2:'技·貳', b1:'爆·壹', b2:'爆·貳' };
+    const esc = function(s){ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+    let rows = '';
+    slots.forEach(function(s){
+      const o = ent.s[s]; if(!o) return;
+      const on = litF(s);
+      if(battle && !on) return;
+      const TY = window._LXPS_CST_TY[o.ty] || window._LXPS_CST_TY['+'];
+      let txt = esc(cute ? (o.sd || o.fd || '') : (o.fd || o.sd || ''));
+      if(on){
+        txt = txt.replace(/[+＋\-－]?\d+(?:\.\d+)?(?:\s*(?:%|％|個百分點))?/g, function(m){
+          return '<span style="color:#fffbea;font-weight:900;text-shadow:0 0 4px #fff,0 0 9px ' + TY.g + ';">' + m + '</span>';
+        });
+      }
+      const col = on ? TY.c : '#8d90a4';
+      const glow = on ? ('text-shadow:0 0 6px ' + TY.g + ';') : '';
+      const tag = (o.ty || '＋') + ' ' + LB[s] + '〈' + esc(o.n || '') + '〉' + (on ? '' : '(未點亮)');
+      rows += '<div class="_lxps-cst-row" style="margin:5px 0 0;line-height:1.5;color:' + col + ';' + glow + 'white-space:normal;">'
+        + '<span style="font-weight:900;' + (on ? '' : 'opacity:.85;') + '">' + (on ? '★ ' : '☆ ') + tag + '</span> '
+        + txt + '</div>';
+    });
+    if(!rows) return '';
+    return '<div class="_lxps-cst-add" style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(200,190,255,0.35);font-size:0.92em;">'
+      + '<div style="font-weight:900;color:#e9ddff;text-shadow:0 0 6px rgba(190,150,255,0.8);letter-spacing:1px;">🌟 ' + (cute ? '命星加持' : '命星效果') + '</div>'
+      + rows + '</div>';
+  }catch(_eCstAdd){ return ''; }
+};
+/* 戰鬥用:回傳 ` data-cstadd="…"` 屬性字串(英雄沒點亮任何命星 ⇒ '') */
+window._lxpsCstAttr = function(h, part, skName){
+  try{
+    if(!h || (typeof h === 'object' && !h._cst)) return '';
+    const x = window._lxpsCstAddHtml(h, part, { skName: skName || '' });
+    return x ? (' data-cstadd="' + x.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '"') : '';
+  }catch(_){ return ''; }
+};
 
 function showSkillDetailPopup(btn){
   const name = btn.dataset.skname || '';
@@ -59,7 +145,7 @@ function showSkillDetailPopup(btn){
   document.getElementById('sdp-name').textContent = name;
   document.getElementById('sdp-meta').textContent = meta;
   // 著色技能說明(若已用 trait/burst renderer 渲染,直接套 HTML;否則跑 colorizeSkillDesc)
-  document.getElementById('sdp-desc').innerHTML = _renderedHtml || colorizeSkillDesc(desc);
+  document.getElementById('sdp-desc').innerHTML = (_renderedHtml || colorizeSkillDesc(desc)) + (btn.dataset.cstadd || '');   // ★ v5.495.0 命星效果補充
   pop.style.display = 'block';
   // ★ 定位：先顯示再取真實尺寸，確保不超出畫面任何邊界（含縮放補償）
   requestAnimationFrame(() => {
@@ -57454,7 +57540,7 @@ function _renderHeroDetail(name, box) {
             <span style="font-size:28px;font-weight:800;color:#ffe066;">${trait.icon||''} <span style="font-size:32px;letter-spacing:3px;">${trait.name||name+'的天賦'}</span></span>
             <span style="font-size:18px;color:#aaffcc;background:rgba(0,200,100,0.15);border-radius:6px;padding:2px 8px;">天賦 Lv.${traitLv+1}${traitLv>=4?' (MAX)':''}</span>
           </div>
-          <div style="font-size:24px;color:#ffffff;line-height:1.6;margin-bottom:10px;">${_lxpsTraitDescHtml(name, (_isSimple ? ((trait.sd||trait.desc)||'') : (trait.desc||'')), traitLv)}</div>
+          <div style="font-size:24px;color:#ffffff;line-height:1.6;margin-bottom:10px;">${_lxpsTraitDescHtml(name, (_isSimple ? ((trait.sd||trait.desc)||'') : (trait.desc||'')), traitLv)}${(typeof window._lxpsCstAddHtml === 'function') ? window._lxpsCstAddHtml(name, 'trait', { simple:_isSimple }) : ''}</div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             ${_fullDescBtn('trait', name)}
             ${(typeof window._pgiCodexBtn === 'function') ? window._pgiCodexBtn('trait', name) : ''}
@@ -57678,7 +57764,7 @@ function _renderHeroDetail(name, box) {
             ${_heroIsUnlocked && !_noUp && !maxed && backpackGet('skill_upgrade_book')>0 ? `<button onclick="upgradeSkill('${name}','${slot}')" style="padding:4px 14px;font-size:22px;background:rgba(255,200,0,0.2);border:1.5px solid #ffcc44;color:#ffcc44;border-radius:8px;cursor:pointer;">📖 升級</button>` : ''}
             ${(typeof window._pgiCodexBtn === 'function') ? window._pgiCodexBtn(slot, name) : ''}
           </div>
-          <div style="font-size:24px;color:#ffffff;line-height:1.5;">${typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(fd) : fd}</div>
+          <div style="font-size:24px;color:#ffffff;line-height:1.5;">${typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(fd) : fd}${(typeof window._lxpsCstAddHtml === 'function') ? window._lxpsCstAddHtml(name, slot, { simple:_isSimple, skName:sk.n }) : ''}</div>
           ${_isSimple ? ('<div style="margin-top:8px;">' + _fullDescBtn(slot, name) + '</div>') : ''}
         </div>`;
       }).join('')}
@@ -57719,7 +57805,7 @@ function _renderHeroDetail(name, box) {
           ((typeof window._pgiCodexBtn === 'function') ? window._pgiCodexBtn('burst', name) : '')+
           '<span style="font-size:28px;font-weight:800;color:#ff9966;">'+burst.n+'</span>'+
           _lvB+_maxB+_upgB+'</div>'+
-          '<div style="font-size:24px;color:#ffffff;line-height:1.5;margin-bottom:10px;">'+(_isSimple ? (typeof _renderBurstFdWithLv === 'function' ? _renderBurstFdWithLv(burst.n, burst.sd||burst.d||burst.fd||'', _bLv) : (typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(burst.sd||burst.d||burst.fd||'') : (burst.sd||burst.d||burst.fd||''))) : (typeof _renderBurstFdWithLv === 'function' ? _renderBurstFdWithLv(burst.n, burst.fd||burst.d||'', _bLv) : (typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(burst.fd||burst.d||'') : (burst.fd||burst.d||''))))+'</div>'+
+          '<div style="font-size:24px;color:#ffffff;line-height:1.5;margin-bottom:10px;">'+(_isSimple ? (typeof _renderBurstFdWithLv === 'function' ? _renderBurstFdWithLv(burst.n, burst.sd||burst.d||burst.fd||'', _bLv) : (typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(burst.sd||burst.d||burst.fd||'') : (burst.sd||burst.d||burst.fd||''))) : (typeof _renderBurstFdWithLv === 'function' ? _renderBurstFdWithLv(burst.n, burst.fd||burst.d||'', _bLv) : (typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(burst.fd||burst.d||'') : (burst.fd||burst.d||''))))+((typeof window._lxpsCstAddHtml === 'function') ? window._lxpsCstAddHtml(name, 'burst', { simple:_isSimple }) : '')+'</div>'+
           /* ★ v4.20.0(任務6·老師裁決) — 簡單風爆發說明也隨爆發等級動態顯示數值:sd 餵進
              _renderBurstFdWithLv 同一顆引擎(custom case regex 對 sd miss 時該數字維持 Lv1 基準·保守可接受;
              未列 case 的爆發走通用 ×(1+lv×0.10) 全 N% 替換·sd 保留關鍵數字必中)+ 一律附 Lv.X 標籤。 */
