@@ -2194,6 +2194,7 @@ function ringFX(h,color,dur){
   anim.onfinish=function(){if(ring.parentNode)ring.remove()};
 }
 function bannerFX(h,text,color,dur){
+  try{ if(h && typeof text === 'string' && /復活/.test(text) && !/無法/.test(text) && typeof _lastReviveTime !== 'undefined') _lastReviveTime[h.side + '-' + h.pos] = Date.now(); }catch(_eRvB){}   // ★ v5.493.0 復活字樣後的治療數字排隊
   // ★ v3.3.3 — FX 同步(h 可能是 null,代表全域提示)
   try{
     if(typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -14582,7 +14583,9 @@ function confirmHeroPick(){
     // ★ 改背景後走正常 showElemPickForHero 流程（這樣 UI 才會正確初始化）
     document.getElementById('elem-pick-overlay').style.backgroundImage =
       'url("./%E8%87%AA%E7%84%B6%E6%95%99%E5%AE%A4.png")';
-    showElemPickForHero(0, G.p1, ()=>showSkillReplaceOverlay());
+    try{ _lxpsEpFinishLabel(true); }catch(_eEpL){}
+    // ★ v5.493.0(老師 2026-11-30「編組頁的替換技能頁取消」)— 選完屬性按「整裝完畢」直接出發,不再進替換技能頁。舊行備查:showElemPickForHero(0, G.p1, ()=>showSkillReplaceOverlay());
+    showElemPickForHero(0, G.p1, ()=>_lxpsSkipSkillReplaceStart());
     return;
   }
   // ★★ v5.91.0（老師 2026-08-20 回報）— 鬥技場建隊「最終保險」：我方隊伍不得含 UR ★★
@@ -14718,7 +14721,9 @@ function confirmHeroPick(){
   })();
 
   // Show element pick for each p1 hero, then skill replace
-  showElemPickForHero(0, G.p1, ()=>showSkillReplaceOverlay());
+  // ★ v5.493.0 — 鬥技場同樣取消替換技能頁。舊行備查:showElemPickForHero(0, G.p1, ()=>showSkillReplaceOverlay());
+  try{ _lxpsEpFinishLabel(false); }catch(_eEpL2){}
+  showElemPickForHero(0, G.p1, ()=>_lxpsSkipSkillReplaceStart());
 }
 
 // ====== NEW SKILLS DB ======
@@ -15286,6 +15291,26 @@ function confirmSkillReplace(){
   _maybePromptSaveAsPresetThenStart();
 }
 
+// ★ v5.493.0(2026-11-30・老師「編組頁的替換技能頁取消(包含冒險和鬥技場),不再顯示這頁也不再跳缺乏治療技能的提醒。
+//   選完屬性下方就有「重新編組隊員」「儲存為預設陣容」「整裝完畢,冒險出發!」。曾經有替換技能的英雄,技能都用回原本的 S1 和 S2」)
+//   ⇒ 屬性頁按「整裝完畢」→ 這支:替換表清空(全部用原本 S1/S2)→ 照舊「全新陣容要不要存」→ _doConfirmSkillReplace 開戰。
+//   不經 confirmSkillReplace ⇒ 治療技能不足警告不再出現。showSkillReplaceOverlay/替換技能頁程式保留未刪,只是不再被呼叫。
+function _lxpsSkipSkillReplaceStart(){
+  _skillReplaceMap = {}; _selectedPickSkill = null; _pickerFocusPos = null;
+  try{ (G.p1 || []).forEach(function(h){ _skillReplaceMap[h.pos] = null; }); }catch(_){}
+  _maybePromptSaveAsPresetThenStart();
+}
+// 屬性頁底部按鈕文字:冒險「整裝完畢,冒險出發!」/鬥技場「整裝完畢,開始戰鬥!」
+function _lxpsEpFinishLabel(isAdv){
+  var b = document.getElementById('ep-finish-btn-bar');
+  if(b) b.textContent = isAdv ? '🗺 整裝完畢，冒險出發！' : '⚔ 整裝完畢，開始戰鬥！';
+}
+// 屬性頁「💾 儲存為預設陣容」(後備分頁時先請玩家切回前鋒,避免存成後備隊伍)
+function _lxpsEpSavePreset(){
+  try{ if(window._RSV && window._RSV._EP && window._RSV._EP.on && window._RSV._EP.tab === 'rear'){ _showInGameToast('請先切回前鋒隊伍再儲存預設陣容', '#ffaa44', 2400); return; } }catch(_){}
+  try{ _skillReplaceMap = {}; (G.p1 || []).forEach(function(h){ _skillReplaceMap[h.pos] = null; }); }catch(_){}
+  openSavePresetPanel();
+}
 // ★ v3.5.49 — 開戰前檢查是否為全新陣容,若是則彈窗詢問是否儲存為預設陣容
 //   流程:① 比對當前陣容(英雄/元素/替換技能)與已儲存的預設陣容
 //        ② 若完全相符 → 直接開戰
@@ -15336,9 +15361,8 @@ function _isCurrentTeamMatchingAnyPreset(){
       for(let k=0; k<curHeroes.length; k++){
         if(pt.heroes[k] !== curHeroes[k]){ matched = false; break; }
         if((pt.elements[k]||'') !== curElems[k]){ matched = false; break; }
-        const psk = pt.skills[k] || {};
-        const ptag = (psk.slot && psk.skillName) ? (psk.slot + ':' + psk.skillName) : 'none';
-        if(ptag !== curSkills[k]){ matched = false; break; }
+        // ★ v5.493.0 — 替換技能已取消:不再比對技能(舊預設陣容存的替換技能一律不套用),只比英雄與屬性
+        void curSkills;
       }
       if(matched) return true;
     }
@@ -43053,6 +43077,9 @@ function doRevive(target, pct=0.5, full=false, opts={}){
 // ====== POPUPS ======
 // 每張卡最近一次傷害popup出現時間，用於需求2的時間間隔
 const _lastPopupTime={};
+// ★ v5.493.0(老師 2026-11-30「戰鬥中復活和治療的數字疊在一起了,改成依序先跳『復活』再跳治療值」)
+//   同一張卡剛跳「復活」(showPopup 或 bannerFX 文字含「復活」、不含「無法」)後 1.5 秒內的治療數字 ⇒ 排在復活後 0.7 秒才跳,多筆治療再各間隔 0.45 秒。
+var _lastReviveTime = {}, _revHealNext = {};
 
 window._wbFxQueue = window._wbFxQueue || [];
 
@@ -43297,13 +43324,28 @@ function _wbFxReplayOne(ev){
   }
 }
 
-function showPopup(h, val, type){
+function showPopup(h, val, type, _revQ){
   // ★ v3.3.3 — FX 同步:房主端把 popup 事件加入佇列(client 後續會重播)
   try{
-    if(h && _wbFxShouldCapture()){
+    if(h && !_revQ && _wbFxShouldCapture()){
       _wbFxCapture({ type:'popup', side:h.side, pos:h.pos, val:val, popupType:type });
     }
   }catch(_){}
+  // ★ v5.493.0 — 復活後的治療數字排隊(見 _lastReviveTime 註解);_revQ = 排隊後再呼叫(不重複同步)
+  try{
+    if(h){
+      const _rk = h.side + '-' + h.pos, _rn = Date.now();
+      if(typeof val === 'string' && /復活/.test(val) && !/無法/.test(val)){ _lastReviveTime[_rk] = _rn; }
+      else if(type === 'heal' && !_revQ && _lastReviveTime[_rk] && (_rn - _lastReviveTime[_rk]) < 1500){
+        const _at = Math.max(_lastReviveTime[_rk] + 700, _revHealNext[_rk] || 0);
+        if(_at > _rn){
+          _revHealNext[_rk] = _at + 450;
+          setTimeout(function(){ try{ showPopup(h, val, type, true); }catch(_eRq){} }, _at - _rn);
+          return;
+        }
+      }
+    }
+  }catch(_eRev){}
   const el=document.getElementById('card-'+h.side+'-'+h.pos);
   if(!el) return;
   const gc=document.getElementById('gc');
@@ -92778,14 +92820,7 @@ window._FM_DEFS = {
     try{ if(typeof W._applyBattlePrepToHero === 'function') W._applyBattlePrepToHero(h, 'reserve'); }catch(e){ console.warn('[後備隊伍 戰前養成]', e); }
     var c = cfg();
     try{ var e = c && c.elem[n]; if(e && typeof ELEMENT_DB !== 'undefined' && ELEMENT_DB[e]){ h.element = e; applyElemBonus(h); } }catch(_){}
-    try{
-      var sk = c && c.sk[n];
-      if(sk && sk.slot && sk.skillName && typeof NEW_SKILLS_DB !== 'undefined'){
-        var nm = (sk.skillName === '兵貫神速之計') ? '兵貴神速之計' : sk.skillName;
-        var d = NEW_SKILLS_DB.find(function(s){ return s.n === nm; });
-        if(d) h[sk.slot] = Object.assign({}, d);
-      }
-    }catch(_){}
+    /* ★ v5.493.0 — 替換技能已取消:後備隊伍存過的替換技能不再套用,一律用原本 S1/S2(舊碼備查:c.sk[n] → NEW_SKILLS_DB 找到就 h[sk.slot] = 該技能) */
     h._initState = { hp: h.hp, atk: h.atk, sp: h.sp, spd: h.spd };
     h._rsvRear = true;
     return h;

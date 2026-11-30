@@ -2276,8 +2276,8 @@
     '神聖光龍王': '☀ 聖光審判 / 🔱 天罰聖槍 / ⚡ 高天原·神罰降世',     // ★ v5.298.0
     '星辰幻龍王': '🌠 七曜星落 / 🌌 星辰引力 / ⚡ 銀河崩壞·創世終焉', // ★ v5.298.0
   };
-  // BOSS 開戰咆哮
-  window._wbBossOpeningRoar = function(){
+  // BOSS 開戰咆哮(文字版;v5.488.0 起改由下方 _wbBossOpeningRoar 包裝,有登場動畫就先播動畫)
+  window._wbBossOpeningRoarText = function(){
     const _roarBid = (typeof window._wbGetCurrentBossId === 'function') ? window._wbGetCurrentBossId() : 'vesuvius_fire_dragon';
     const lines = (window._WB_BOSS_ROAR_LINES && window._WB_BOSS_ROAR_LINES[_roarBid]) || window._WB_BOSS_ROAR_LINES.vesuvius_fire_dragon;
     const _roarClr = (window._WB_BOSS_ROAR_COLOR && window._WB_BOSS_ROAR_COLOR[_roarBid]) || window._WB_BOSS_ROAR_COLOR.vesuvius_fire_dragon;
@@ -2313,6 +2313,114 @@
     }
     nextLine();
   };
+
+  // ════════════════════════════════════════════════════════════════════
+  // ★ v5.488.0(老師 2026-11-29 23:48)— 八隻龍王「登場動畫」(6 秒,可跳過)
+  // ────────────────────────────────────────────────────────────────────
+  // 需求:每場龍王戰開戰、進入戰鬥畫面後,「第一個問題出現之前」先全螢幕播放該龍王的
+  //   登場動畫(場景運鏡→龍王降臨→元素之力凝聚爆發→龍頭咆嘯特寫),右上角可「⏭ 跳過動畫」。
+  // 規格:比照貓空 BOSS(杏花妖/九尾空貓怪)的 _playBossIntro(game_adv.js):
+  //   橫式 1280×720、24fps、H.264+AAC 有聲、全螢幕黑底覆蓋(contain)、淡入 0.4s、
+  //   播放時同步切該龍王戰鬥 BGM、播完/跳過淡出、載入失敗/自動播放被擋一律收場不卡死;
+  //   iOS 擋有聲自動播放 → 退靜音再播。
+  // 接法:不新增呼叫點——沿用既有唯一入口 _wbBossOpeningRoar()(房主 _wbStartBossOpening、
+  //   連線玩家首次 onBattleUpdate 各自本機呼叫)。有登場動畫時回傳 Promise(播完/跳過才 resolve),
+  //   呼叫端據此等待;沒有動畫(READY 未開)時行為與舊版完全相同(回傳 undefined、跑文字咆哮)。
+  // 上線順序:先上本程式(READY 全 false,零影響)→ 影片逐支上傳後把該龍王設 true。
+  //   檔名放 repo 根目錄;新檔名不需要 bump 任何素材版號;asset_manifest.json 由交付腳本重生。
+  // ════════════════════════════════════════════════════════════════════
+  window._WB_DRAGON_INTRO_MAP = {
+    vesuvius_fire_dragon:   { mp4:'火山炎龍王登場動畫.mp4' },
+    shenhai_water_dragon:   { mp4:'深淵海龍王登場動畫.mp4' },
+    taifeng_wind_dragon:    { mp4:'風暴雷龍王登場動畫.mp4' },
+    shanyue_earth_dragon:   { mp4:'山岳地龍王登場動畫.mp4' },
+    bushi_dark_dragon:      { mp4:'邪骨暗龍王登場動畫.mp4' },
+    shensheng_light_dragon: { mp4:'神聖光龍王登場動畫.mp4' },
+    cuiyu_grass_dragon:     { mp4:'翠綠森龍王登場動畫.mp4' },
+    xingchen_omni_dragon:   { mp4:'星辰幻龍王登場動畫.mp4' }
+  };
+  // 影片上傳到 repo 後,把對應龍王 id 設 true(未設 = 沿用舊文字咆哮)。
+  // ★ v5.493.0(2026-11-30・老師「影片做好的先上傳並更新」「海龍王要重新做,一開始龍頭整個不見了」)— 先開 5 隻;深淵海/翠綠森/星辰幻 影片好了再補 true
+  window._WB_DRAGON_INTRO_READY = {
+    vesuvius_fire_dragon:true, taifeng_wind_dragon:true, shanyue_earth_dragon:true,
+    bushi_dark_dragon:true, shensheng_light_dragon:true
+    // 待補:shenhai_water_dragon:true, cuiyu_grass_dragon:true, xingchen_omni_dragon:true
+  };
+  window._wbDragonIntroPlaying = false;
+  // 播放登場動畫;resolve(true)=播完或被跳過、resolve(false)=失敗(呼叫端改跑文字咆哮)。
+  window._wbPlayDragonIntro = function(bossId){
+    return new Promise(function(resolve){
+      var cfg = window._WB_DRAGON_INTRO_MAP && window._WB_DRAGON_INTRO_MAP[bossId];
+      if(!cfg || window._wbDragonIntroPlaying){ resolve(false); return; }
+      window._wbDragonIntroPlaying = true;
+      var done = false, ov = null, to = null, played = false;
+      function finish(ok){
+        if(done) return; done = true;
+        try{ if(to){ clearTimeout(to); to = null; } }catch(_){}
+        window._wbDragonIntroPlaying = false;
+        try{ if(ov) ov.style.opacity = '0'; }catch(_){}                       // 淡出露出戰鬥畫面
+        setTimeout(function(){ try{ if(ov && ov.parentNode) ov.parentNode.removeChild(ov); }catch(_){} }, 460);
+        resolve(!!ok);
+      }
+      try{
+        ov = document.createElement('div');
+        ov.id = '_wb-dragon-intro-ov';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#000;opacity:0;transition:opacity 0.4s ease;'
+          + 'display:flex;align-items:center;justify-content:center;overflow:hidden;';
+        var v = document.createElement('video');
+        v.src = './' + encodeURIComponent(cfg.mp4);
+        v.playsInline = true; v.preload = 'auto'; v.controls = false;
+        v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+        v.style.cssText = 'max-width:100%;max-height:100%;width:auto;height:auto;display:block;background:#000;';
+        ov.appendChild(v);
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = '⏭ 跳過動畫';
+        btn.style.cssText = 'position:absolute;top:16px;right:16px;z-index:5;padding:10px 16px;font-size:16px;font-weight:700;'
+          + 'background:rgba(20,20,30,0.72);border:2px solid rgba(255,255,255,0.55);color:#fff;border-radius:10px;cursor:pointer;'
+          + 'font-family:inherit;letter-spacing:1px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;';
+        btn.addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} finish(true); });
+        ov.appendChild(btn);
+        document.body.appendChild(ov);
+        // 同時起該龍王戰鬥 BGM(走遊戲 bgm 系統,尊重靜音設定)
+        try{
+          if(typeof bgmFadeTo === 'function'){
+            bgmFadeTo((typeof window._wbGetCurrentBossBattleBgmId === 'function' ? window._wbGetCurrentBossBattleBgmId() : 'bgm-wb-vesuvius-battle'), 300);
+          }
+        }catch(_){}
+        requestAnimationFrame(function(){ try{ ov.style.opacity = '1'; }catch(_){} });
+        v.addEventListener('playing', function(){ played = true; });
+        v.addEventListener('ended', function(){ finish(true); });
+        v.addEventListener('error', function(){ finish(played); });          // 載入失敗:沒播過 → false 改跑文字咆哮
+        to = setTimeout(function(){ finish(played); }, 10000);               // 硬上限保險(影片約 6s)
+        try{ v.muted = false; }catch(_){}
+        var pr = v.play();
+        if(pr && typeof pr.catch === 'function'){
+          pr.catch(function(){                                                // iOS 擋有聲自動播放 → 退靜音再播
+            try{ v.muted = true; var p2 = v.play(); if(p2 && p2.catch) p2.catch(function(){ finish(false); }); }
+            catch(_e2){ finish(false); }
+          });
+        }
+      }catch(_e){ finish(false); }
+    });
+  };
+  // 開戰咆哮統一入口(包裝):有登場動畫 → 回傳 Promise(播完才 resolve);否則跑舊文字咆哮、回傳 undefined。
+  window._wbBossOpeningRoar = function(){
+    try{
+      var bid = (typeof window._wbGetCurrentBossId === 'function') ? window._wbGetCurrentBossId() : 'vesuvius_fire_dragon';
+      if(window._WB_DRAGON_INTRO_READY && window._WB_DRAGON_INTRO_READY[bid]
+         && window._WB_DRAGON_INTRO_MAP && window._WB_DRAGON_INTRO_MAP[bid]
+         && !window._wbDragonIntroPlaying){
+        return window._wbPlayDragonIntro(bid).then(function(ok){
+          if(ok) return;
+          try{ window._wbBossOpeningRoarText(); }catch(_){}                   // 動畫失敗 → 補跑舊文字咆哮
+          return new Promise(function(r){ setTimeout(r, 3500); });
+        });
+      }
+    }catch(_e){}
+    return window._wbBossOpeningRoarText();
+  };
+  // GM/老師測試用:console 執行 _wbTestDragonIntro('shenhai_water_dragon') 不論 READY 都直接預覽該龍王動畫
+  window._wbTestDragonIntro = function(bossId){ return window._wbPlayDragonIntro(bossId); };
 
   // ════════════════════════════════════════════════════════════════════
   // ★ v4.0 (2026-05-17) — 世界 BOSS 戰接入主程式 advStartBattle() 系統

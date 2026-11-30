@@ -10958,10 +10958,11 @@ try{
         //   咆哮跑完後顯示一個「房主正在答開戰題」toast,直到房主推 opening_quiz_done sync。
         try{
           if(typeof window._wbBossOpeningRoar === 'function'){
-            console.log('[WB-Client v6] 跑 BOSS 開戰咆哮(本地播放)');
-            window._wbBossOpeningRoar();
-            // 咆哮結束後顯示「房主答題中」提示
-            setTimeout(() => {
+            console.log('[WB-Client v6] 跑 BOSS 開戰咆哮/登場動畫(本地播放)');
+            // ★ v5.488.0 — 有登場動畫時回傳 Promise:動畫結束(或本機按跳過)才顯示「房主答題中」提示;否則維持舊的 4.2 秒計時。
+            let _wbCliIntroP = null;
+            try{ _wbCliIntroP = window._wbBossOpeningRoar(); }catch(_eCliIntro){ console.warn('[WB-Client v6] 咆哮/登場動畫例外', _eCliIntro); }
+            const _wbCliShowHint = () => {
               try{
                 const _hint = document.createElement('div');
                 _hint.id = 'wb-client-opening-hint';
@@ -10979,7 +10980,12 @@ try{
                 // 註冊清理 hook:房主 sync 時清掉
                 window._wbClientOpeningHintEl = _hint;
               }catch(_eHint){}
-            }, 4200);  // 咆哮播放總時長約 4 秒
+            };
+            if(_wbCliIntroP && typeof _wbCliIntroP.then === 'function'){
+              _wbCliIntroP.then(() => { setTimeout(_wbCliShowHint, 200); }, () => { setTimeout(_wbCliShowHint, 200); });
+            }else{
+              setTimeout(_wbCliShowHint, 4200);  // 咆哮播放總時長約 4 秒
+            }
           }
         }catch(_eRoar){
           console.warn('[WB-Client v6] 咆哮播放失敗', _eRoar);
@@ -12670,14 +12676,21 @@ try{
   window._wbStartBossOpening = async function(){
     console.log('[WB-Opening] 進入開戰流程');
     // 1. 咆哮
+    // ★ v5.488.0 — 有龍王登場動畫時 _wbBossOpeningRoar() 回傳 Promise(播完/跳過才 resolve)⇒ 第一題等動畫結束才出現;
+    //   沒有動畫(回傳 undefined)維持舊行為:文字咆哮 + 固定等 3.5 秒。
+    let _wbIntroP = null;
     if(typeof window._wbBossOpeningRoar === 'function'){
-      console.log('[WB-Opening] 播放咆哮');
-      window._wbBossOpeningRoar();
+      console.log('[WB-Opening] 播放咆哮/登場動畫');
+      try{ _wbIntroP = window._wbBossOpeningRoar(); }catch(_eIntro){ console.warn('[WB-Opening] 咆哮/登場動畫例外', _eIntro); }
     }else{
       console.warn('[WB-Opening] _wbBossOpeningRoar 不存在,跳過咆哮');
     }
-    // 等咆哮播完 3.5 秒
-    await new Promise(r => setTimeout(r, 3500));
+    if(_wbIntroP && typeof _wbIntroP.then === 'function'){
+      try{ await _wbIntroP; }catch(_eIntroW){}
+    }else{
+      // 等咆哮播完 3.5 秒
+      await new Promise(r => setTimeout(r, 3500));
+    }
     console.log('[WB-Opening] 咆哮結束,準備開戰題');
 
     // 2. BOSS 給全員出 1 題(集體答)

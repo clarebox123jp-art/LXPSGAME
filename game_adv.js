@@ -50157,9 +50157,10 @@ function _applyPresetTeam(slotIdx, overridePt, _prepAsked){
   }
 
   // 套用技能替換
+  // ★ v5.493.0(老師 2026-11-30「替換技能頁取消,曾經有替換技能的英雄都用回原本的 S1 和 S2」)— 預設陣容存過的替換技能一律不套用
   G.p1.forEach((h, i)=>{
     const sk = pt.skills[i];
-    if(sk && sk.slot && sk.skillName){
+    if(false && sk && sk.slot && sk.skillName){
       try{ if(sk.skillName === '兵貫神速之計') sk.skillName = '兵貴神速之計'; }catch(_eSkFix){}   // 🔧 v5.263.0 錯字更正:舊存的預設陣容仍是「兵貫」⇒ 讀入時轉成新名稱
       // 從 NEW_SKILLS_DB 找技能資料
       const skillData = (typeof NEW_SKILLS_DB!=='undefined') ? NEW_SKILLS_DB.find(s=>s.n===sk.skillName) : null;
