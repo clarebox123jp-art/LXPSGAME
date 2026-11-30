@@ -78647,6 +78647,9 @@ window._showURSurplusReviewModal = function(uid, data){
       var _need = parseInt(_d.surplus, 10);
       if(isNaN(_need) || _need <= 0) _need = _items.length - _expected;
       if(_need > _items.length) _need = _items.length;
+      // ★ v5.490.0 — 學生已退回過一部分(現持有 UR 比派發時少)⇒ 只問「現在還多幾隻」,
+      //   舊碼仍用派發當下的超額數 ⇒ 已退完的學生還會一直被要求再退(老師:「已經填寫過了,卻不斷跳出」)。
+      if(_items.length < _all.length) _need = Math.min(_need, _items.length - _expected);
       // 已經不超額了（老師先手動處理過）→ 直接消化這筆通知，不打擾學生
       if(_need <= 0){ resolve(); return; }
 

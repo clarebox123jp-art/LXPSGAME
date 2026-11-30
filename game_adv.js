@@ -24184,6 +24184,33 @@ window._advRecordBattleResult = function(battleId, type, payload){
     }catch(_eC){ console.warn('[通知消化] 雲端刪除失敗（本機旗標已寫）', _eC); return false; }
   };
 
+  // ★ v5.490.0 — 「UR 角色數量確認」改在打開 UR 圖鑑時才問(登入不再跳)。
+  //   GM 可能對同一位學生派發過好幾封 ⇒ 只開最新一封;學生送出退回或送出申訴 = 處理完成 ⇒
+  //   名下所有這類通知一次消化,並寫雲端 _ack.ursDoneAt(換平板也認得),之後不再問。
+  //   「這不是我的帳號」或「稍後再處理」不算處理完成 ⇒ 下次打開 UR 圖鑑再問。
+  window._lxpsUrsMaybeAsk = async function(){
+    const P = window._lxpsUrsPend, uid = window._gUserId;
+    if(!P || !uid || P.uid !== uid || !P.list || !P.list.length || P.busy) return;
+    if(document.getElementById('_urs-review-overlay')) return;
+    if(typeof window._showURSurplusReviewModal !== 'function') return;
+    P.busy = true;
+    try{
+      P.list.sort(function(a, b){ return (parseInt(a.data.createdAt, 10) || 0) - (parseInt(b.data.createdAt, 10) || 0); });
+      const _top = P.list[P.list.length - 1];
+      let _res;
+      try{ _res = await window._showURSurplusReviewModal(uid, _top.data); }catch(_eM){ console.warn('[v5.490.0 UR 數量確認] 視窗錯誤', _eM); return; }
+      if(window._gUserId !== uid) return;
+      if(_res && (_res.switched || _res.postponed)) return;
+      const _all = P.list.slice(); P.list = [];
+      let _doneAt = Date.now();
+      _all.forEach(function(x){ _doneAt = Math.max(_doneAt, parseInt(x.data.createdAt, 10) || 0); });
+      try{ window._lxpsAckSet && window._lxpsAckSet('ursDoneAt', _doneAt); }catch(_){}
+      for(let i = 0; i < _all.length; i++){
+        try{ await window._lxpsConsumeNotifItem(uid, _all[i].id); }catch(_){}
+      }
+    } finally { P.busy = false; }
+  };
+
   async function _doFetchAdminNotifications(uid){
     if(!uid) return;
     try{
@@ -24253,6 +24280,25 @@ window._advRecordBattleResult = function(battleId, type, payload){
         //   改開逐隻勾選視窗(需剛好勾選 GM 記錄的超額數才能送出)。
         //   ⚠ 只有「真的處理完」才寫 hide 旗標 + deleteDoc 消化;
         //     切換帳號(switched)與稍後再處理(postponed)一律**不消化**,下次登入會再跳。
+        // ★★ v5.490.0(2026-11-30・老師「每次登入詢問這隻 UR 是不是你的,先把它隱藏,改成打開 UR 角色圖鑑時才跳出詢問。
+        //   並且問過一次、確認處理後就不要再問了」;起因:學生已填過卻每次登入都跳)——
+        //   登入時**不再彈**:這封通知留在雲端不消化,收進 window._lxpsUrsPend,
+        //   等學生打開英雄圖鑑的 UR 分頁或任一隻 UR 的詳情時才由 window._lxpsUrsMaybeAsk 問。
+        //   已處理過(players/{uid}._ack.ursDoneAt)⇒ 那之前派發的所有同類通知一律靜默消化,不再問。
+        if(_it.data && _it.data.type === 'urSurplusReview' && !window._LXPS_URS_LOGIN_POPUP){
+          let _ursDoneAt = 0;
+          try{ _ursDoneAt = parseInt((window._lxpsAckGetSync && window._lxpsAckGetSync('ursDoneAt')) || 0, 10) || 0; }catch(_){}
+          if(_ursDoneAt && (parseInt(_it.data.createdAt, 10) || 0) <= _ursDoneAt){
+            try{ localStorage.setItem('lxps_notif_hide_' + _it.id, String(Date.now())); }catch(_){} try{ window._lxpsAckSet && window._lxpsAckSet('nh_' + _it.id, Date.now()); }catch(_){}
+            try{ await _lxpsNotifDeleteRetry(deleteDoc, _it.ref); }catch(_eDel3b){}
+            continue;
+          }
+          try{
+            if(!window._lxpsUrsPend || window._lxpsUrsPend.uid !== uid) window._lxpsUrsPend = { uid: uid, list: [] };
+            if(!window._lxpsUrsPend.list.some(function(x){ return x.id === _it.id; })) window._lxpsUrsPend.list.push({ id: _it.id, data: _it.data });
+          }catch(_){}
+          continue;
+        }
         if(_it.data && _it.data.type === 'urSurplusReview'){
           let _ursRes;
           try{ if(typeof window._showURSurplusReviewModal === 'function') _ursRes = await window._showURSurplusReviewModal(uid, _it.data); }catch(_eUrs){ console.warn('[UR 超額自審] 視窗錯誤', _eUrs); }
@@ -55754,6 +55800,8 @@ function _buildHeroGrid() {
     // ★ v3.11.11(2026-05-28) — 稀有度篩選分支(rarity_UR/SSR/SR/R)
     if(_heroFilterKey === 'rarity_UR' || _heroFilterKey === 'rarity_SSR' || _heroFilterKey === 'rarity_SR' || _heroFilterKey === 'rarity_R'){
       const _target = _heroFilterKey.replace('rarity_', '');
+      // ★ v5.490.0 打開圖鑑 UR 分頁 ⇒ 有待處理的「UR 角色數量確認」才問(登入不再跳)
+      if(_target === 'UR'){ try{ if(window._lxpsUrsPend && window._lxpsUrsPend.list && window._lxpsUrsPend.list.length) setTimeout(function(){ try{ window._lxpsUrsMaybeAsk && window._lxpsUrsMaybeAsk(); }catch(_){} }, 400); }catch(_){} }
       filtered = allKnown.filter(n => {
         if(typeof _getHeroRarity !== 'function') return false;
         return _getHeroRarity(n) === _target;
@@ -56494,6 +56542,8 @@ function openHeroDetail(name) {
   _heroDetailIdx = idx >= 0 ? idx : 0;
   ov.style.display = 'flex';
   _renderHeroDetail(name, box);
+  // ★ v5.490.0 打開 UR 英雄詳情 ⇒ 有待處理的「UR 角色數量確認」才問(登入不再跳)
+  try{ if(window._lxpsUrsPend && window._lxpsUrsPend.list && window._lxpsUrsPend.list.length && typeof _getHeroRarity === 'function' && _getHeroRarity(name) === 'UR') setTimeout(function(){ try{ window._lxpsUrsMaybeAsk && window._lxpsUrsMaybeAsk(); }catch(_){} }, 400); }catch(_){}
   // ★ 英雄強化教學:全體玩家首次進入英雄詳細頁時詢問是否觀看(每次登入最多問一次;看完或勾選不再顯示後就不再自動跳;從隊伍整備進來不觸發)
   try{
     if(!window._heroUpgradeTutDone && !window._hutPromptedThisSession && !window._heroDetailReturnToTeam && !window._heroDetailReturnToWbSwap){
