@@ -2342,7 +2342,7 @@
     shanyue_earth_dragon:   { mp4:'山岳地龍王登場動畫.mp4' },
     bushi_dark_dragon:      { mp4:'邪骨暗龍王登場動畫.mp4' },
     shensheng_light_dragon: { mp4:'神聖光龍王登場動畫.mp4' },
-    cuiyu_grass_dragon:     { mp4:'翠綠森龍王登場動畫.mp4' },
+    cuiyu_grass_dragon:     { mp4:'翠綠森龍王登場動畫_v2.mp4' },   // ★ v5.502.0 重做(老師:開頭龍頭被裁切後突然冒出)→ 新檔名避開舊快取
     xingchen_omni_dragon:   { mp4:'星辰幻龍王登場動畫.mp4' }
   };
   // 影片上傳到 repo 後,把對應龍王 id 設 true(未設 = 沿用舊文字咆哮)。

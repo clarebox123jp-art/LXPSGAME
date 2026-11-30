@@ -8275,6 +8275,7 @@ function addStatus(h,t,dur=1){
     try{ if(typeof showShieldVFX === 'function') showShieldVFX(h,'immune'); }catch(_){}
     try{ if(typeof log === 'function') log(`🧪 [${h.name}] 以毒攻毒:藥氣護體,免疫查封!`); }catch(_){}
     try{ if(typeof bannerFX === 'function') bannerFX(h, '🧪 免疫查封', '#aaffcc', 500); }catch(_){}
+    try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('以毒攻毒', h, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
     return;
   }
   // ★ v3.15.67 — 科學發明家 天賦「發明家的堅持」:絕對免疫查封(nosell),物品無法被封鎖
@@ -15581,6 +15582,7 @@ function _lxpsBattleOpenFx(){
         h.status.push({type:'_sprint',dur:_sprDur,_spdBoost:_sprintBoost,_unremovable:true});
         addBuff(h,'ctrlImmune',_sprDur);
         bannerFX(h,'起跑衝刺！速度+50%！','#44ffcc',1200);
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('起跑衝刺', h, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         ringFX(h,'#44ffcc',800);
         log(`🏃 [田徑隊員] 起跑衝刺！速度+${_sprintBoost}，${_sprDur}回合免疫停止！`);
         renderCard(h);
@@ -15782,6 +15784,7 @@ function _lxpsBattleOpenFx(){
         addBuff(h,'inuInvisible',10);
         h.inuInvisibleDur=10;
         bannerFX(h,'愛護校犬！強力隱身10回合！','#ffaacc',1200);
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('愛護校犬', h, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         ringFX(h,'#ffaacc',800);
         log(`🐕 [小力] 愛護校犬！進入強力隱身狀態10回合！`);
         renderCard(h);
@@ -15897,6 +15900,7 @@ function _inventInspirationTrigger(){
         if(_grantInventCard(sd, null, invh)){
           try{ log('💡 ['+invh.name+'] 發明家的靈感!靈光一閃,生成 1 張新發明物品卡!'); }catch(_){}
           try{ if(sd==='p1') bannerFX(invh,'💡 發明家的靈感!','#88ddff',900); }catch(_){}
+          try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('發明家的靈感', invh, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         }
         else { try{ window._cstSciS2Full(invh); }catch(_eCstSciS2f){} }   // ✨ v5.267.0 命星 科學發明家 s2:背包已滿 ⇒ 改回 1 能量(未點亮不做事)
       }
@@ -27770,6 +27774,7 @@ function _showFanPrompt(hero, attacker, cost, mode, dmgAmt, statusObj){
       sfxPassive(hero,0.7);
       if(mode==='dmg'){
         log(`[${hero.name}] 以牙還牙！[${attacker.name}] 受到 ${dmgAmt} 傷害！`);
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('以牙還牙', hero, [attacker]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         let _cstFanO2 = null, _cstFanD2 = dmgAmt;
         try{ if(window._cstHasN(hero,'s1','凡人')){ _cstFanO2 = {actor:hero,noGuard:true,ignoreEvasion:true,noHidden:true,isRebound:true}; _cstFanD2 = _cstFanReboundAmt(hero, dmgAmt, _cstFanO2); } }catch(_eCstFan2){ _cstFanO2 = null; _cstFanD2 = dmgAmt; }
         if(_cstFanO2) doDmg(attacker,_cstFanD2,_cstFanO2); else
@@ -35011,6 +35016,7 @@ function doDmg(target, rawDmg, opts={}){
         try{ log(`🌀 [${target.name}] 空間果實!扭曲時空閃避攻擊,反噬 ${_sfBack} 傷害給 [${opts.actor.name}] 並回復 ${_sfHeal}HP!`); }catch(_){}
         try{ if(typeof showShieldVFX==='function') showShieldVFX(target,'evade'); }catch(_){}
         try{ bannerFX(target, '🌀 空間果實!', '#7c4dff', 800); }catch(_){}
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('空間果實', target, [opts.actor]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         // 反彈(走 isRebound,不再觸發空間果實/各式閃避,避免遞迴)
         try{ doDmg(opts.actor, _sfBack, {actor:target, isRebound:true, isReflect:true, noGuard:true, ignoreEvasion:true, noHidden:true, mustHit:true, noCounter:true}); }catch(_){}
         // 治療自身
@@ -38719,7 +38725,7 @@ function doDmg(target, rawDmg, opts={}){
     const _ilDrPct = Math.min(0.42, 0.15 + _ilDrLv * 0.03);
     const _ilDrOrig = dmg;
     dmg = Math.max(1, Math.floor(dmg * (1 - _ilDrPct)));
-    if(_ilDrOrig !== dmg){ try{ log(`🗡️ [${target.name}] 魔皇鬥氣:受傷 -${Math.round(_ilDrPct*100)}%(${_ilDrOrig} → ${dmg})`); }catch(_){} }
+    if(_ilDrOrig !== dmg){ try{ log(`🗡️ [${target.name}] 魔皇鬥氣:受傷 -${Math.round(_ilDrPct*100)}%(${_ilDrOrig} → ${dmg})`); }catch(_){} try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('魔皇鬥氣', target, []); }catch(_){} }   /* ★ v5.502.0 被動觸發 WebP */
   }
   // ════════════════════════════════════════════════════════════════
   // ★ 技能升級倍率（只對 isSkill:true 的傷害有效）
@@ -39731,6 +39737,7 @@ function doDmg(target, rawDmg, opts={}){
           if(_cstMyS2){ try{ log('✨ ['+target.name+'] 命星:棉雲緩衝!連極限爆發都被軟軟的雲接住!'); }catch(_){} }
           try{ log('☁️ ['+target.name+'] 軟軟的雲!如雲朵般把攻擊彈了回去,反彈 '+_scBack+' 傷害給 ['+a.name+']!'); }catch(_){}
           try{ if(typeof bannerFX==='function') bannerFX(target,'☁️ 軟軟的雲反彈!','#aaddff',800); }catch(_){}
+          try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('軟軟的雲', target, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
           try{ doDmg(a, _scBack, {actor:target, isRebound:true, isReflect:true, noGuard:true, ignoreEvasion:true, noHidden:true, mustHit:true, noCounter:true}); }catch(_){}
           try{ if(typeof renderCard==='function') renderCard(a); }catch(_){}
         }
@@ -41116,6 +41123,7 @@ function doDmg(target, rawDmg, opts={}){
         // 先反彈相同傷害給對手
         const _lvTag = _kjLv>0 ? ` (Lv${_kjLv} +${_kjLv*5}%)` : '';
         log(`👊 [${target.name}] 金鐘罩！反彈 ${reflected} 傷害給 [${a.name}]${_lvTag}！`);
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('金鐘罩', target, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         bannerFX(target,'金鐘罩！','#ffaa00',800);
         playSfx('sfx-reflect',0.7);
         doDmg(a,reflected,{noGuard:true,ignoreEvasion:true,noHidden:true,isRebound:true,isReflect:true});
@@ -41407,6 +41415,7 @@ if(a && a.side!==target.side && old>0 && target.curHp<old && target.curHp>0 && !
           const _doKan=()=>{
             G.energy[h.side]-=_kwCost;
             log(`[${h.name}] 鑑往知來！反擊 ${ctr2}！`);
+            try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('鑑往知來', h, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
             doDmg(a,ctr2,{actor:h,noGuard:true,ignoreEvasion:true,noHidden:true,isKanWang:true});
             // ✨ 命星 學者 s1:消除攻擊者 1 個有利狀態(每回合限 1 次;不動保護類/爆發來源/強力 buff,與 clearGoodBuffs 同口徑)
             try{
@@ -41786,6 +41795,7 @@ if(a && a.side!==target.side && old>0 && target.curHp<old && target.curHp>0 && !
         if(foes3.length){
           const st=foes3[Math.floor(Math.random()*foes3.length)];
           log(`[${target.name}] 獻祭的餘暉！對 [${st.name}] 造成 ${dmg} 傷害！`);
+          try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('獻祭的餘暉', target, [st]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
           doDmg(st,dmg,{actor:target,noGuard:true,ignoreBuffs:true});
         }
         // 分享「最大 HP 的 50%」給 HP 最少的隊友（可復活）
@@ -41843,6 +41853,7 @@ if(a && a.side!==target.side && old>0 && target.curHp<old && target.curHp>0 && !
           G.energy[target.side]-=_fanCost;
           sfxPassive(target,0.7);
           log(`[${target.name}] 以牙還牙！[${a.name}] 受到 ${dmg} 傷害！`);
+          try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('以牙還牙', target, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
           let _cstFanO = null, _cstFanD = dmg;
           try{ if(window._cstHasN(target,'s1','凡人') && !window._cstCap.inReact(opts)){ _cstFanO = {actor:target,noGuard:true,ignoreEvasion:true,noHidden:true,isRebound:true}; _cstFanD = _cstFanReboundAmt(target, dmg, _cstFanO); } }catch(_eCstFan){ _cstFanO = null; _cstFanD = dmg; }   // ★ v5.262.0 命座 G8
           if(_cstFanO) doDmg(a,_cstFanD,_cstFanO); else
@@ -42285,6 +42296,7 @@ if(a && a.side!==target.side && old>0 && target.curHp<old && target.curHp>0 && !
         const ctr=(window._cstHasN(target,'s1','武士') && !window._cstCap.inReact(opts)) ? Math.max(1,Math.floor(target.atk*_ctrMult*(2.0/1.5))) : Math.max(1,Math.floor(target.atk*_ctrMult));   // ★ 命星 武士 技·壹:反擊倍率 ×(200/150)   // ★ v5.262.0 命座 G8:命星反應打來時不加成
         log(`🗾 [武士] 迴避反擊!閃躲並反擊 [${a.name}] ${ctr} 傷害(攻擊×${Math.round(_ctrMult*100)}%)!(消耗 ${ec_cost} 能量)`);
         bannerFX(target,'迴避反擊！','#ffe066',900);
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('迴避反擊', target, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         playSfx('sfx-sword',0.8);
         doDmg(a,ctr,{actor:target,noGuard:true,ignoreEvasion:true,noHidden:true,isRebound:true});
         // ★ 命星 武士 技·壹:反擊後使攻擊者「破防」1 回合
@@ -43134,6 +43146,7 @@ function doRevive(target, pct=0.5, full=false, opts={}){
                      || (typeof _adventureMode!=='undefined' && _adventureMode===false);
         const _yhProtected=_yhBoss || _yhArena;
         log(`🔥 [炎火超少女] 不滅炎魂!偵測到 [${target.name}] 復活 → 烈焰${_yhProtected?'制裁':'處決'}!`);
+        try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('不滅炎魂', _yh, [target]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         if(_yhProtected){
           const _yhLv=(typeof getHeroLevel==='function')?(getHeroLevel('炎火超少女')||1):1;
           const _yhCap=Math.max(1,_yhLv*20);
@@ -43162,6 +43175,7 @@ function doRevive(target, pct=0.5, full=false, opts={}){
       target.curHp=Math.min(target.curHp+_rsBonus, target.hp);
       log(`🗾 [${target.name}] 崛起鬥志！全屬性+${_rsBonus}！${_rsMaxUse>1?`（剩餘 ${_rsMaxUse - target._risingSpiritCount} 次）`:''}`);
       bannerFX(target,'崛起鬥志！','#ffe066',1000);
+      try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('崛起鬥志', target, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
       renderCard(target);
     }
   }
@@ -43230,6 +43244,7 @@ function doRevive(target, pct=0.5, full=false, opts={}){
       target.status.push({type:'_sprint', dur:_sprDur, _spdBoost:_sprintBoost, _unremovable:true});
       addBuff(target, 'ctrlImmune', _sprDur);
       bannerFX(target, '🏃 起跑衝刺重啟!', '#44ffcc', 1200);
+      try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('起跑衝刺', target, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
       ringFX(target, '#44ffcc', 800);
       log(`🏃 [${target.name}] 天賦:復活後重啟起跑衝刺!速度+${_sprintBoost},${_sprDur}回合免疫停止!`);
       renderCard(target);
@@ -48021,6 +48036,7 @@ function execSkill(a, sk, cost, stype){
     // 被動技能:自動觸發,手動施放僅提示(對齊金鐘罩/空間果實慣例,不扣能量已由 sk.p 處理)
     log(`🔥 [${a.name}] 不滅炎魂為被動技能:對手復活即被烈焰擊倒(BOSS類改上限傷害+強力燃燒),並使自身特技持續增強!`);
     bannerFX(a,'🔥 被動·自動觸發','#ff5500',900);
+    try{ playSkillFX('不滅炎魂',a,[]); }catch(_){}   /* ★ v5.502.0 */
     return;
   }
   else if(n==='怒火連環拳'){
@@ -48071,6 +48087,7 @@ function execSkill(a, sk, cost, stype){
     // 被動技能:自動觸發,手動施放僅提示(對齊金鐘罩慣例,不扣能量已由 sk.p 處理)
     log(`🌀 [${a.name}] 空間果實為被動技能,受到直接傷害時自動扭曲時空閃避並反噬!`);
     bannerFX(a,'🌀 被動·自動觸發','#7c4dff',900);
+    try{ playSkillFX('空間果實',a,[]); }catch(_){}   /* ★ v5.502.0 */
     return;
   }
   // ════════════════════════════════════════════════════════════════
@@ -49109,6 +49126,7 @@ function execSkill(a, sk, cost, stype){
   else if(n==='發明家的靈感'){
     log(`💡 [${a.name}] 發明家的靈感為被動技能,場上任意角色使用技能/爆發時自動觸發!`);
     bannerFX(a,'💡 被動·自動觸發','#88ddff',900);
+    try{ playSkillFX('發明家的靈感',a,[]); }catch(_){}   /* ★ v5.502.0 */
     return;
   }
   // ════════════════════════════════════════════════════════════════
@@ -50052,6 +50070,7 @@ function execSkill(a, sk, cost, stype){
   else if(n==='金鐘罩'){
     // 金鐘罩為純被動，無需手動使用
     log(`[${a.name}] 金鐘罩為被動技能，受到傷害時自動觸發。`);
+    try{ playSkillFX('金鐘罩',a,[]); }catch(_){}   /* ★ v5.502.0 */
     endAction(a,0,true);
     } else if(n==='降龍伏虎拳'){
     setPending('enemy',t=>{
@@ -53220,7 +53239,7 @@ function execSkill(a, sk, cost, stype){
   // ── 武士：迴避反擊（被動，主動時設定待機）──
   else if(n==='迴避反擊'){
     log(`[${a.name}] 迴避反擊（被動待機）！`);
-    playSkillFX('漩渦反擊',a,[]);
+    playSkillFX('迴避反擊',a,[]);   /* ★ v5.502.0 原 '漩渦反擊'(借用 BOSS 特效)→ 武士自己的 WebP 對照 */
     endAction(a,cost,true);
   }
 
@@ -53237,11 +53256,13 @@ function execSkill(a, sk, cost, stype){
   else if(n==='百草採集'){
     log(`🌿 [${a.name}] 百草採集（被動待機）！只要小藥童有上場，每場戰鬥結束都會自動多採到煉丹材料，不必手動發動。`);
     try{ bannerFX(a, '🌿 被動待機', '#aaffaa', 900); }catch(_){}
+    try{ playSkillFX('百草採集',a,[]); }catch(_){}   /* ★ v5.502.0 */
     endAction(a,cost,true);
   }
   else if(n==='以毒攻毒'){
     log(`☠ [${a.name}] 以毒攻毒（被動待機）！只要小藥童存活，我方每次服用丹藥都會自動讓 HP 最高的敵人中毒，並讓自己免疫查封 1 回合。`);
     try{ bannerFX(a, '☠ 被動待機', '#88cc55', 900); }catch(_){}
+    try{ playSkillFX('以毒攻毒',a,[]); }catch(_){}   /* ★ v5.502.0 */
     endAction(a,cost,true);
   }
 
@@ -59370,6 +59391,7 @@ function startTurn(){
       _ee.dur = 99;
       try{ log(`🐬 [我的豚豚] 回聲定位:聲波擴散,獲得 ${_grant} 層「回聲閃避」!(共 ${_ee._stacks} 層)`); }catch(_){}
       try{ bannerFX(next, '🐬 回聲定位 +'+_grant, '#66ccff', 800); }catch(_){}
+      try{ window.LXPS_FX && LXPS_FX.trig && LXPS_FX.trig('回聲定位', next, []); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
       try{ renderCard(next); }catch(_){}
     }catch(_eEcho){ console.warn('[我的豚豚 回聲定位 grant] 失敗', _eEcho); }
   }
@@ -62661,6 +62683,7 @@ function _realAiAct(a){
         _detBurstBlocked2 = true;
         log(`🕵️ [偵探] 察覺蛛絲馬跡![${a.name}] 無法連續使用極限爆發 [${_detBurstName2}]!`);
         try{ bannerFX(a,'🔍 爆發套路被看穿!','#66bbff',900); }catch(_){}
+        try{ var _detFxH = (G[_detBbOpp]||[]).find(h=>h&&h.name==='偵探'&&h.curHp>0); if(_detFxH && window.LXPS_FX && LXPS_FX.trig) LXPS_FX.trig('察覺蛛絲馬跡', _detFxH, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
       }
     }
   }catch(_eDetBb){ console.warn('[偵探 S1 爆發禁連招] 失敗', _eDetBb); }
@@ -64637,6 +64660,7 @@ function aiUseSkill(a,sk,cost,pref){
       if((G[_detS1Opp]||[]).some(h=>h&&h.name==='偵探'&&h.curHp>0&&!hasStatus(h,'_passiveSeal')&&!hasStatus(h,'imprison'))){
         log(`🕵️ [偵探] 察覺蛛絲馬跡!看穿 [${a.name}] 的套路,無法連續使用 [${sk.n}],改為普通攻擊!`);
         try{ bannerFX(a,'🔍 套路被看穿!','#66bbff',900); }catch(_){}
+        try{ var _detFxH2 = (G[_detS1Opp]||[]).find(h=>h&&h.name==='偵探'&&h.curHp>0); if(_detFxH2 && window.LXPS_FX && LXPS_FX.trig) LXPS_FX.trig('察覺蛛絲馬跡', _detFxH2, [a]); }catch(_){}   /* ★ v5.502.0 被動觸發 WebP */
         const _detS1Foes = (G[_detS1Opp]||[]).filter(h=>h.curHp>0);
         const _detS1T = _detS1Foes.length ? _detS1Foes[Math.floor(Math.random()*_detS1Foes.length)] : null;
         a._lastActionName = '普通攻擊';
