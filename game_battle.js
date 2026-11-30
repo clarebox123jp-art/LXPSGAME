@@ -5682,6 +5682,7 @@ function _codexPlayHeroAnim(name, url){
     //   (原版保留備查:v.onerror = function(){ _close(); _codexAnimNotice('動畫載入失敗…'); }; )
     v.onerror = function(){ if(!_retryRaw()) _failNotice(); };
     ov.appendChild(v);
+    try{ if(window._lxpsBvWhiteOut) window._lxpsBvWhiteOut(v, ov); }catch(_eWo){}   /* ★ v5.496.0 最後 0.3 秒飛白 */
     var _x = document.createElement('div');
     _x.textContent = '✕';
     _x.style.cssText = 'position:absolute;right:12px;top:12px;z-index:32;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.6);border:2px solid rgba(255,255,255,0.7);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;';
@@ -19670,7 +19671,7 @@ function _BV_RAW(fn){
   //   3 秒版要重做、老師看過樣片同意後才再上線。
   // ★ v5.478.0(2026-11-29・老師「全部重剪」「影片中有人聲的地方被加速最多1.5倍」「所有影片開頭前2~3秒檢查如果是比較沒有必要的移動畫面，剪掉並用0.2秒淡入」，預覽 2 支後「全部都可以 上傳」)
   //   repo 內 61 支爆發影片（_BURST_VIDEO_DB 59 支＋魔劍姬神魔滅斬＋尼羅河等）全部同檔名換成新 3.0 秒版：連續變速（大動作/特效/臉部特寫近原速、靜態段加速但不整段刪除）、人聲段最多 1.5 倍、開頭無必要的移動畫面裁掉並 0.2 秒淡入 ⇒ '4'→'5' 全校重抓。
-  if(!window._BV_ASSET_VER) window._BV_ASSET_VER = '8';   // ★ v5.83.0 — 換影片檔（同檔名）才 +1(v5.475.0 '2'、v5.476.0 '3'、v5.477.0 還原 '4'、v5.478.0 3 秒版重做 '5'、v5.480.0 4 位 UR 爆發動畫重做 '6'、v5.485.0 SSR 舊片重做第一批 10 支 '7'、v5.486.0 SSR 舊片重做第二批 11 支 '8')
+  if(!window._BV_ASSET_VER) window._BV_ASSET_VER = '9';   // ★ v5.496.0 神魔滅斬 同檔名換片 '8'→'9'。★ v5.83.0 — 換影片檔（同檔名）才 +1(v5.475.0 '2'、v5.476.0 '3'、v5.477.0 還原 '4'、v5.478.0 3 秒版重做 '5'、v5.480.0 4 位 UR 爆發動畫重做 '6'、v5.485.0 SSR 舊片重做第一批 10 支 '7'、v5.486.0 SSR 舊片重做第二批 11 支 '8')
   return './' + encodeURIComponent(fn) + '?v=' + encodeURIComponent(window._BV_ASSET_VER);
 }
 window._BV_RAW = _BV_RAW;
@@ -19801,7 +19802,10 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '小丑':           { url: _BV_RAW('小丑動畫.mp4') },
   '幽幽':           { url: _BV_RAW('幽幽動畫.mp4') },
   // ★ v5.484.0 第 11 批:補上最後 1 位(蜜鶴林;U+2027「‧」;新檔名,不需 bump _BV_ASSET_VER,仍 '6')
-  '喚龍使‧蜜鶴林':  { url: _BV_RAW('喚龍使‧蜜鶴林動畫.mp4') }
+  '喚龍使‧蜜鶴林':  { url: _BV_RAW('喚龍使‧蜜鶴林動畫.mp4') },
+  // ★ v5.496.0(老師 11-30)魔劍姬動畫拆兩段:第一段=爆發「魔尊覺醒」時播(本筆,新檔名);
+  //   第二段=爆發後 0 消耗 S1「神魔滅殺」點選敵方目標後播(_SKILL_VIDEO_DB 的 神魔滅斬動畫.mp4,同檔名換片 ⇒ _BV_ASSET_VER '8'→'9')
+  '魔劍姬‧伊莉雅':  { url: _BV_RAW('魔劍姬‧伊莉雅動畫.mp4') }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
@@ -19836,6 +19840,7 @@ window._SKILL_VIDEO_DB = window._SKILL_VIDEO_DB || {
   '魔劍姬‧伊莉雅': {
     skill: '神魔滅殺',
     when:  function(h){ return !!(h && h._iliyaBurstActive); },
+    afterTarget: true,   // ★ v5.496.0 點選敵方目標後才播(玩家手動路徑;AI/自動戰本來就是選好目標才放)
     url:   _BV_RAW('神魔滅斬動畫.mp4')
   }
 };
@@ -20163,6 +20168,36 @@ window._lxpsFxAskDaily = function(){
   }catch(e){ try{ console.warn('[動畫開關] 詢問視窗例外(略過)', e); }catch(_){} }
 };
 
+/* ★ v5.496.0(2026-11-30 老師:「所有的爆發技能動畫影片最後0.3秒都飛白淡出」;老師選「播放程式統一加」)
+   在影片容器內疊一層白色遮罩,影片最後 0.3 秒白色由 0 → 1 淡入(飛白),影片結束後容器照舊淡出。
+   用 requestAnimationFrame 依 currentTime/duration 計算,舊片新片都自動套用,不必重剪影片。
+   套用處:戰鬥爆發 _playBurstVideo(含魔劍姬 _SKILL_VIDEO_DB)、圖鑑「🎬 播放動畫」_codexPlayHeroAnim。 */
+window._LXPS_BV_WHITE_SEC = 0.3;
+window._lxpsBvWhiteOut = function(v, box){
+  try{
+    if(!v || !box) return;
+    var w = document.createElement('div');
+    w.className = '_lxps-bv-white';
+    w.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none;z-index:31;';
+    box.appendChild(w);
+    var raf = window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
+    var stopped = false;
+    var tick = function(){
+      if(stopped) return;
+      try{
+        if(!w.parentNode || !v.parentNode){ stopped = true; return; }
+        var d = v.duration, t = v.currentTime, S = window._LXPS_BV_WHITE_SEC || 0.3;
+        if(d && isFinite(d) && d > S){
+          var k = (t - (d - S)) / S;
+          if(v.ended) k = 1;
+          w.style.opacity = String(k <= 0 ? 0 : (k >= 1 ? 1 : k));
+        }
+      }catch(_e){}
+      raf(tick);
+    };
+    raf(tick);
+  }catch(_){}
+};
 function _playBurstVideo(url, onEnd){
   // ★ v4.33.0(任務2)— 新增選用 onEnd 回呼:影片「自然結束 / 跳過 / 載入失敗 / 10s 兜底」任一路徑
   //   都只觸發一次 onEnd(由 _done 守門)。爆發重排路徑用它在影片結束才放 GIF 特效+顯示傷害/治療數字;
@@ -20260,6 +20295,7 @@ function _playBurstVideo(url, onEnd){
     //   (原版保留備查:v.onerror = _cleanup; )
     v.onerror = function(){ if(!_retryRaw()) _cleanup(); };
     ov.appendChild(v);
+    try{ window._lxpsBvWhiteOut(v, ov); }catch(_eWo){}   /* ★ v5.496.0 最後 0.3 秒飛白 */
     // ★ v4.33.0(任務2)— 跳過鈕:點擊即收影片並直接進入 GIF 特效+傷害數字(=走同一 _cleanup)。
     try{
       var _skip = document.createElement('div');
@@ -46820,7 +46856,7 @@ function execSkill(a, sk, cost, stype){
   // ★ v3.14.6 — PvP 連線對戰:記錄本機玩家技能行動(目標由 setPending 包裝補記)
   try{ if(typeof window._pvpTraceExec === 'function') window._pvpTraceExec(stype, a, null); }catch(_ePvpTr){}
   // ★ v4.31.0 技能鑲嵌動畫:玩家方特定技能+條件才播(魔劍姬僅在魔尊覺醒再行動的 0 消耗 S1)
-  try{ var _svd=window._SKILL_VIDEO_DB && a && window._SKILL_VIDEO_DB[a.name]; if(_svd && sk && sk.n===_svd.skill && a.side==='p1' && (!_svd.when || _svd.when(a))) _playBurstVideo(_svd.url); }catch(_){}
+  try{ var _svd=window._SKILL_VIDEO_DB && a && window._SKILL_VIDEO_DB[a.name]; if(_svd && !_svd.afterTarget && sk && sk.n===_svd.skill && a.side==='p1' && (!_svd.when || _svd.when(a))) _playBurstVideo(_svd.url); }catch(_){}   /* ★ v5.496.0 afterTarget 的(魔劍姬神魔滅殺)改在點選敵方目標後才播 */
   // ════════════════════════════════════════════════════════════════
   // ★ v3.5.60 — 操偶師「人偶損壞中」禁用 S1/S2(5 年 2 班 11 號江同學設計)
   //   操偶 HP=0 時(且未進化為城牆),天賦/S1/S2 全失效
@@ -47082,6 +47118,8 @@ function execSkill(a, sk, cost, stype){
     //     ★ 必爆 / 暗屬性 / S2 攻擊累計乘數 全部由既有 doDmg hook 自動套用,此處不重複處理。
     setPending('enemy', t => {
       if(!t || t.curHp <= 0){ endAction(a, cost); return; }
+      // ★ v5.496.0(老師 11-30:魔劍姬第二段動畫「使用後點了敵方目標才播放」)— 爆發魔尊覺醒後 0 消耗 S1 的技能影片改在選定目標這一刻播
+      try{ var _svdT=window._SKILL_VIDEO_DB && window._SKILL_VIDEO_DB[a.name]; if(_svdT && _svdT.afterTarget && _svdT.skill==='神魔滅殺' && a.side==='p1' && (!_svdT.when || _svdT.when(a))) _playBurstVideo(_svdT.url); }catch(_eSvdT){}
       // 🔧 v5.259.0 舊 bug:原本先乘 (1+等級×5%),doDmg(isSkill) 又乘 _activeSkLvMult ⇒ 等級倍率算兩次(AI 路徑只乘一次)。
       //   比照 v5.258.0 貓人族長 S1:這裡只放 Lv1 基準 500%,等級交給 doDmg 乘一次。
       //   (原行備查:const _s1Mult = 5.0 * (1 + (_activeSkLv||0) * 0.05);   // 攻擊 500%,每級 +5%)

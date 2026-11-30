@@ -2343,8 +2343,9 @@
   // ★ v5.493.0(2026-11-30・老師「影片做好的先上傳並更新」「海龍王要重新做,一開始龍頭整個不見了」)— 先開 5 隻;深淵海/翠綠森/星辰幻 影片好了再補 true
   window._WB_DRAGON_INTRO_READY = {
     vesuvius_fire_dragon:true, taifeng_wind_dragon:true, shanyue_earth_dragon:true,
-    bushi_dark_dragon:true, shensheng_light_dragon:true
-    // 待補:shenhai_water_dragon:true, cuiyu_grass_dragon:true, xingchen_omni_dragon:true
+    bushi_dark_dragon:true, shensheng_light_dragon:true,
+    shenhai_water_dragon:true, xingchen_omni_dragon:true   // ★ v5.496.0 深淵海(重做,首格龍頭完整)、星辰幻
+    // 待補:cuiyu_grass_dragon:true
   };
   window._wbDragonIntroPlaying = false;
   // 播放登場動畫;resolve(true)=播完或被跳過、resolve(false)=失敗(呼叫端改跑文字咆哮)。
