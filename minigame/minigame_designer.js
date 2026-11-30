@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -688,7 +688,7 @@ function editorOpen(r, isNew){
   var root = $('dsg-root'), K = D.KINDS[r.kind], h = '', i0;
   for(i0 = 0; r.d && r.d.items && i0 < r.d.items.length; i0++) delete r.d.items[i0].im;
   S.screen = 'ed';
-  S.ed = { z: 1, panX: 0, panY: 0, r: r, d: r.d, sel: -1, tab: D.TABS[r.kind][0].id, undo: [], redo: [], k: 1, dirty: false, cloudDirty: false, lastCloud: now(), pls: {}, al: '', tol: 32, brush: { c: '#1b1b1b', w: 12, er: false, t: BRUSH[lsGet('dsg_br')] ? lsGet('dsg_br') : 'mround', op: 1 }, tk: 'sign', font: 'hei',
+  S.ed = { z: 1, panX: 0, panY: 0, r: r, d: r.d, sel: -1, tab: D.TABS[r.kind][0].id, undo: [], redo: [], k: 1, dirty: false, cloudDirty: false, lastCloud: now(), pls: {}, al: '', tol: 32, brush: { c: '#1b1b1b', w: 6, er: false, t: BRUSH[lsGet('dsg_br')] ? lsGet('dsg_br') : 'mround', op: 1 }, tk: 'sign', font: 'hei',
     pm: lsGet('dsg_pm') || 'free', px: { n: +(lsGet('dsg_pxn') || 32), tool: 'pen' }, vec: { sh: 'rect', fill: '#ffd23f', st: '#1b1b1b', sw: 6 } };
   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」)— 開啟當下的原樣留一份,不存檔退出時整份放回去;新作品則直接丟掉 */
   try{ S.ed.orig = JSON.parse(JSON.stringify(r)); }catch(eO){ S.ed.orig = null; }
@@ -1347,7 +1347,7 @@ function pzCmd(c){
       if(!pzNudge(g, E.pj, c === 'fwd')){ E.pzU.pop(); toast(c === 'fwd' ? '這一節已經正對著你了' : '這一節已經背對著你了'); return; } }
     else if(c === 'reset'){ g.j = pzFrom(g.id || 'stand', E.d.W, E.d.H); g.yw = 0; g.pt = 0; g.zm = 1; msg = '↺ 回到範本的樣子'; }
   }
-  sfx('sfx-sel', 0.3); guideDraw(); libPaint(); dirty(); if(msg) toast(msg);
+  sfx('sfx-sel', 0.3); guideDraw(); libPaint(); lyPanel(); dirty(); if(msg) toast(msg);
 }
 /* ★ v1.0.3 描圖參考層 #dsg-guide(在畫筆層下面、pointer-events:none;renderComposite 不會畫它 ⇒ 不進作品、不進縮圖、不進審核) */
 function guideDraw(){
@@ -1419,9 +1419,9 @@ function libPaint(){
     h += '<div style="font-size:1.8vmin;display:flex;gap:1vmin;align-items:center;margin-top:1vmin">👁 ' + esc(T({ c: '畫畫時的濃淡', p: '描繪時濃淡' })) + ' <input type="range" min="10" max="80" value="' + Math.round(((E.d.guide && E.d.guide.a) || 0.35) * 100) + '" id="dsg-ga" style="flex:1"></div>';
     h += '<button class="dsg-b go" data-tab2="paint" style="margin-top:1.2vmin">🖌 開始畫</button>';
   } else if(E.tab === 'ref'){   /* ★ v1.0.3 🖼 參考圖片(荒島裝飾):四組收合 */
-    var gr = E.d.guide && E.d.guide.t === 'ref' && E.d.guide.on ? E.d.guide.src : '';
+    var gr = E.d.guide && E.d.guide.t === 'ref' ? E.d.guide.src : '';   /* ★ v1.3.0 隱藏中(on=0)也算選著,下面多一顆 👁/🚫 */
     h += '<div class="dsg-sec">🖼 參考圖片</div><div style="font-size:1.8vmin;opacity:.9;margin-bottom:.8vmin">' + esc(T({ c: '點一張圖,它會淡淡地放在畫布下面讓你看著畫。參考圖片不會放進作品裡,要自己畫出來喔!', p: '點選圖片即置於畫布下方作為描繪參考;參考圖片不會納入作品,請以手繪完成創作。' })) + '</div>';
-    if(gr) h += '<div class="dsg-chips"><button data-gr="">🙈 收起參考圖片</button></div><div style="font-size:1.8vmin;display:flex;gap:1vmin;align-items:center;margin:.6vmin 0">👁 濃淡 <input type="range" min="10" max="80" value="' + Math.round(((E.d.guide && E.d.guide.a) || 0.35) * 100) + '" id="dsg-ga" style="flex:1"></div>';
+    if(gr) h += '<div class="dsg-chips"><button data-gvis="1">' + (E.d.guide.on ? '🚫 先隱藏參考圖' : '👁 顯示參考圖') + '</button><button data-gr="">🙈 收起參考圖片</button></div><div style="font-size:1.8vmin;display:flex;gap:1vmin;align-items:center;margin:.6vmin 0">👁 濃淡 <input type="range" min="10" max="80" value="' + Math.round(((E.d.guide && E.d.guide.a) || 0.35) * 100) + '" id="dsg-ga" style="flex:1"></div>';
     if(E.r.kind === 'skin' && D.REF_HEROES){   /* ★ v1.2.8 角色皮膚:大對抗全部角色(依稀有度收合) */
       for(j = 0; j < D.REF_HERO_GROUPS.length; j++){ a = D.REF_HEROES[D.REF_HERO_GROUPS[j].id] || [];
         h += '<details class="dsg-ref"' + (E.refOpen === D.REF_HERO_GROUPS[j].id ? ' open' : '') + ' data-rg="' + D.REF_HERO_GROUPS[j].id + '"><summary>' + D.REF_HERO_GROUPS[j].e + ' ' + esc(D.REF_HERO_GROUPS[j].n) + ' <small style="opacity:.7">(' + a.length + ')</small></summary><div class="dsg-grid">';
@@ -1518,6 +1518,8 @@ function libClick(ev){
   if(locked()) return;
   /* ★ v1.0.3 描圖參考:🦴 骨架(data-gp)/🖼 參考圖片(data-gr)/🖌 開始畫(data-tab2)/參考組收合(summary)。只改 d.guide,不記復原、不算操作次數 */
   var g0 = t, gk = null, gv = null;
+  while(g0 && g0 !== this){ if(g0.getAttribute && g0.getAttribute('data-gvis')){ sfx('sfx-sel', 0.3); guideVis(2); return; } g0 = g0.parentNode; }   /* ★ v1.3.0 參考圖 隱藏/顯示 */
+  g0 = t;
   while(g0 && g0 !== this && !gk){ if(g0.getAttribute){ if(g0.hasAttribute('data-pz')){ gk = 'pz'; gv = g0.getAttribute('data-pz'); } else if(g0.hasAttribute('data-gp')){ gk = 'gp'; gv = g0.getAttribute('data-gp'); } else if(g0.hasAttribute('data-gr')){ gk = 'gr'; gv = g0.getAttribute('data-gr'); } else if(g0.hasAttribute('data-tab2')){ gk = 'tab'; gv = g0.getAttribute('data-tab2'); } else if(g0.tagName === 'SUMMARY'){ gk = 'sum'; gv = g0.parentNode.getAttribute('data-rg'); } } g0 = g0.parentNode; }
   if(gk === 'pz'){ pzCmd(gv); return; }   /* ★ v1.0.5 3D 骨架按鈕 */
   if(gk === 'sum'){ setTimeout(function(){ var dd = $('dsg-lib') && $('dsg-lib').querySelector('details[data-rg="' + gv + '"]'), was = E.refOpen; E.refOpen = dd && dd.open ? gv : (E.refOpen === gv ? null : E.refOpen);
@@ -1528,7 +1530,7 @@ function libClick(ev){
     E.d.guide = gv ? (gk === 'gp' ? { t: 'pose', id: gv, on: 1, a: oa, j: pzFrom(gv, E.d.W, E.d.H), yw: og ? (og.yw || 0) : 0, pt: og ? (og.pt || 0) : 0 } : { t: 'ref', src: gv, on: 1, a: oa }) : null;
     /* ★ v1.2.3 走路/奔跑是前後擺動,正面看手腳幾乎重疊 ⇒ 原本在正面視角時自動轉到「斜側」(35°)讓學生一眼看出步伐 */
     if(gk === 'gp' && E.d.guide && D.POSE_SAG && D.POSE_SAG[gv] && !Math.round(E.d.guide.yw || 0) && !Math.round(E.d.guide.pt || 0)){ E.d.guide.yw = 35; E.d.guide.pt = -8; }
-    E.pj = null; pmApply(); libPaint(); dirty(); if(gv) toast(gk === 'gp' ? T({ c: '🦴 人偶擺好了!拖圓點彎手腳,拖空白處轉一圈看', p: '🦴 已載入範本:拖曳關節調整姿勢,拖曳空白處旋轉視角' }) : '🖼 參考圖片放在畫布下面了,看著它自己畫出來吧!'); return; }
+    E.pj = null; pmApply(); libPaint(); lyPanel(); dirty(); if(gv) toast(gk === 'gp' ? T({ c: '🦴 人偶擺好了!拖圓點彎手腳,拖空白處轉一圈看', p: '🦴 已載入範本:拖曳關節調整姿勢,拖曳空白處旋轉視角' }) : '🖼 參考圖片放在畫布下面了,看著它自己畫出來吧!'); return; }
   while(t && t !== this){ if(t.getAttribute && !a){ if(t.getAttribute('data-add')) a = ['add', t.getAttribute('data-add')]; else if(t.getAttribute('data-slot')) a = ['slot', t.getAttribute('data-slot'), t.getAttribute('data-f')];
       else if(t.getAttribute('data-bt')) a = ['bt', t.getAttribute('data-bt')]; else if(t.getAttribute('data-tk')) a = ['tk', t.getAttribute('data-tk')]; else if(t.getAttribute('data-font')) a = ['font', t.getAttribute('data-font')];
       else if(t.getAttribute('data-addtext')) a = ['text']; else if(t.getAttribute('data-pc')) a = ['pc', t.getAttribute('data-pc')]; else if(t.getAttribute('data-pe')) a = ['pe', t.getAttribute('data-pe')]; else if(t.getAttribute('data-pclr')) a = ['pclr'];
@@ -1692,7 +1694,7 @@ function stageBind(){
     if(q.hold) q.hold.stop();
     if(q.m === 'paint') brushEnd(q);
     else if(q.m === 'liq') liqEnd(q);   /* ★ v1.2.8 液化 */
-    else if(q.m === 'qs'){ endOp(true); layersPaint(); propPaint(); }
+    else if(q.m === 'qs') qsEnd(q);   /* ★ v1.3.1 形狀合進目前的圖層 */
     else if(q.m === 'px'){   /* 點格子/填色算增加,擦掉不算 */
       var pxw = E.d.W / E.px.n, ovP;   /* ★ v1.2.6 像素筆也登記格子;像素橡皮擦擦掉的筆畫扣回步數(油漆桶填色不追蹤) */
       if(E.px.tool === 'er'){ ovP = ovStroke(E.al, q.pts || [], pxw, '', '', true); ovSub(ovP.sub); plSave(cv); endOp(false); }
@@ -1710,7 +1712,7 @@ function stageBind(){
     if(q.hold) q.hold.stop();
     if(q.m === 'paint'){ if(now() - q.t0 < 350){ brushAbort(q); E.undo.pop(); E.redo = q.rd || []; E._bk = null; return; } g = q; endG(); return; }   /* 畫了比較久的那一筆:照常收筆保留 */
     if(q.m === 'px'){ if(q.snap && now() - q.t0 < 350){ try{ ctx.putImageData(q.snap, 0, 0); }catch(x){} E.undo.pop(); E.redo = q.rd || []; E._bk = null; return; } g = q; endG(); return; }
-    if(q.m === 'qs'){ restore(E.undo.pop()); E.redo = q.rd || []; E._bk = null; return; }
+    if(q.m === 'qs'){ scrOff(); restore(E.undo.pop()); E.redo = q.rd || []; E._bk = null; return; }
     if(q.m === 'liq'){ if(now() - q.t0 < 350){ liqAbort(q); return; } g = q; endG(); return; }   /* ★ v1.2.8 液化:剛按下就變兩指縮放 ⇒ 整筆取消 */
     if(q.m === 'bk' || q.m === 'lasso' || q.m === 'fl'){ E.lassoPts = null; if(E.float) E.float.hot = null; fxDraw(); return; }
     if(q.m === 'vec'){ if(q.made){ restore(E.undo.pop()); E.redo = q.rd || []; E._bk = null; } return; }
@@ -1718,7 +1720,7 @@ function stageBind(){
   };
   /* ══ ★ v1.1.0 自由手繪的 7 種畫筆(老師 18:26:鉛筆、水彩、蠟筆、毛筆、圓頭麥克筆、平頭麥克筆、向量筆)══
      一筆先畫在「草稿層」#dsg-scr(疊在作用圖層正上方),放開才用筆刷的透明度合進圖層 ⇒ 麥克筆同一筆重疊不會一塊深一塊淺。
-     向量筆:放開後把整筆變成平滑的向量曲線物件(放在物件層,可以再點選改顏色、粗細、大小)。
+     向量筆:放開後把整筆修成平滑曲線(★ v1.3.1 起畫進目前的圖層,剪刀可剪下搬移;舊作品裡已經在物件層的向量線條不變)。
      長按 2 秒(老師:手繪線條長按不放 2 秒自動變成向量直線、圓、幾何):筆停住出現倒數圈 ⇒ 變成工整的向量形狀,手先別放開可以拖一拖調大小。 */
   function brushStart(p, e){
     var b = E.brush, t = b.t, q = { m: 'paint', pid: e.pointerId, t: t, last: { x: p.x, y: p.y }, pts: [{ x: p.x, y: p.y }], w: b.w, c: b.c, pr: e.pressure || 0.5, cw: 0, er: t === 'eraser' };
@@ -1778,8 +1780,11 @@ function stageBind(){
   function brushAbort(q){ airStop(q); if(q.er){ if(q.snap){ try{ ctx.putImageData(q.snap, 0, 0); }catch(x){} } } else scrOff(); }
   function brushEnd(q){
     if(q.er){ var ovE = ovStroke(E.al, q.pts, q.w, '', '', true); ovSub(ovE.sub); plSave(cv); endOp(false); return; }   /* 橡皮擦不算操作次數(★ v1.2.4 擦過的格子從重疊格清掉;★ v1.2.6 擦掉七成以上的筆畫扣回步數) */
-    if(q.t === 'vec'){ scrOff(); var it = pathItem(q.pts, q.c, Math.max(2, Math.round(q.w * 0.6))); if(!it){ E.undo.pop(); E.redo = q.rd || []; E._bk = null; return; }
-      objPush(it); endOp(true); layersPaint(); propPaint(); return; }
+    /* ★ v1.3.1(2026-11-30・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」)— 向量筆整筆修成平滑曲線後,
+       直接畫進「目前的圖層」(不再放物件層)⇒ ✂️ 剪刀/變形可以剪下來搬位置;阿爾法鎖定、筆刷透明度照樣有效 */
+    if(q.t === 'vec'){ var it = pathItem(q.pts, q.c, Math.max(2, Math.round(q.w * 0.6))); if(!it){ scrOff(); E.undo.pop(); E.redo = q.rd || []; E._bk = null; return; }
+      var vAl = (BRUSH.vec ? BRUSH.vec.a : 1) * (E.brush.op || 1); shapeDraw(scrOn(cv, vAl), it, scrK()); scrMerge(cv, vAl); plSave(cv);
+      var ovV = ovStroke(E.al, q.pts, q.w, q.t, q.c, false); ovReg(E.al, ovV.cs, endOp(true)); return; }
     if(q.f) q.f.end();   /* ★ v1.2.0 防抖收筆:追上最後一點 */
     airStop(q);
     scrMerge(cv, (BRUSH[q.t] ? BRUSH[q.t].a : 1) * (E.brush.op || 1)); plSave(cv);
@@ -1791,14 +1796,16 @@ function stageBind(){
     if(g !== q || q.m !== 'paint') return;
     var sh = PK.recog(q.pts), it;
     if(!sh){ toast(T({ c: '📐 認不出是什麼形狀,再畫清楚一點試試', p: '📐 無法辨識形狀,請再試一次' })); fxDraw(); return; }
-    scrOff();
+    /* ★ v1.3.1 長按變出的工整形狀也畫進目前的圖層(先畫在草稿層預覽,放開才合進去)⇒ 剪刀可以剪下調整位置 */
+    if(q.f){ try{ q.f.end(); }catch(_fe){} q.f = null; }
     it = shapeItem(sh, q.c, Math.max(2, Math.round(q.t === 'vec' ? q.w * 0.6 : q.w * (q.t === 'pencil' ? 0.4 : 1))));
-    objPush(it); layersPaint();
-    q.m = 'qs'; q.qs = { s0: sh, p0: { x: q.last.x, y: q.last.y }, idx: E.sel, c: it.st, w: it.sw };
+    q.m = 'qs'; q.qs = { s0: sh, p0: { x: q.last.x, y: q.last.y }, it: it, c: it.st, w: it.sw, al: (BRUSH[q.t] ? BRUSH[q.t].a : 1) * (E.brush.op || 1) };
+    shapeDraw(scrOn(cv, q.qs.al), it, scrK());
     sfx('sfx-gentle', 0.4); fxDraw();
-    toast(T({ c: '📐 變成向量' + sh.n + '了(放在物件層,之後可以點它改顏色)!手先別放開,拖一拖可以調大小', p: '📐 已轉為向量' + sh.n + '(位於物件層);拖曳可調整大小,放開完成' }));
+    toast(T({ c: '📐 變成' + sh.n + '了(畫在目前的圖層上,可以用 ✂️ 剪下來搬位置)!手先別放開,拖一拖可以調大小', p: '📐 已轉為' + sh.n + '(位於目前圖層,可用剪刀移動);拖曳可調整大小,放開完成' }));
   }
-  function qsAdjust(q, p){ var s = PK.shapeAdjust(q.qs.s0, q.qs.p0, p), it = shapeItem(s, q.qs.c, q.qs.w); E.d.items[q.qs.idx] = it; layersPaint(); }
+  function qsAdjust(q, p){ var s = PK.shapeAdjust(q.qs.s0, q.qs.p0, p), it = shapeItem(s, q.qs.c, q.qs.w); q.qs.it = it; shapeDraw(scrOn(cv, q.qs.al), it, scrK()); }
+  function qsEnd(q){ scrMerge(cv, q.qs.al); plSave(cv); var ovQ = ovStroke(E.al, q.pts, q.w, q.t, q.c, false); ovReg(E.al, ovQ.cs, endOp(true)); }
   function holdAnim(q){ if(E.hAnim) return; E.hAnim = 1; (function tk(){ if(g !== q || q.m !== 'paint' || !q.hold || !q.hold.on){ E.hAnim = 0; E.holdQ = null; fxDraw(); return; } E.holdQ = q; fxDraw(); setTimeout(tk, 60); })(); }
   function downG(e){
     var t = e.target, p = pt(e), i, it, rc, tl;
@@ -1946,6 +1953,7 @@ function scrOn(c, al){ var s = $('dsg-scr'), x, m = '', src; s.style.zIndex = c.
   if(lkOn(c.getAttribute('data-lid'))){ src = S.ed.pls[c.getAttribute('data-lid')] || ''; m = src ? 'url(' + src + ')' : 'linear-gradient(transparent,transparent)'; }   /* 鎖定時預覽也只顯示在有顏色的地方 */
   s.style.webkitMaskImage = m; s.style.maskImage = m; s.style.webkitMaskSize = s.style.maskSize = m ? '100% 100%' : '';
   x = s.getContext('2d'); x.clearRect(0, 0, s.width, s.height); return x; }
+function scrK(){ var s = $('dsg-scr'); return s && S.ed && S.ed.d.W ? s.width / S.ed.d.W : 1; }   /* ★ v1.3.1 草稿層像素/作品座標 */
 function scrOff(){ var s = $('dsg-scr'); if(!s) return; s.getContext('2d').clearRect(0, 0, s.width, s.height); s.style.display = 'none'; }
 function scrMerge(c, al){ var s = $('dsg-scr'), x = c.getContext('2d'); x.save(); x.globalAlpha = al; if(lkOn(c.getAttribute('data-lid'))) x.globalCompositeOperation = 'source-atop'; x.drawImage(s, 0, 0); x.restore(); scrOff(); }
 function mergedPaint(){ var E = S.ed, a = lyList(), c = document.createElement('canvas'), x, i, p; if(!$('dsg-stage')) return E.r.paint || ''; c.width = E.d.W; c.height = E.d.H; x = c.getContext('2d');
@@ -1953,6 +1961,15 @@ function mergedPaint(){ var E = S.ed, a = lyList(), c = document.createElement('
   try{ return c.toDataURL('image/png'); }catch(e){ return ''; } }
 /* 物件層加一個東西(物件層隱藏中就打開) */
 function objPush(it){ var E = S.ed, O = lyGet('o'); E.d.items.push(it); E.sel = E.d.items.length - 1; if(O && !O.vis){ O.vis = 1; plsBuild(); lyPanel(); } }
+/* ★ v1.3.1 把形狀物件畫到畫布 x 上(k = 畫布像素/作品座標);跟 renderComposite 的 shape 畫法同一套 */
+function shapeDraw(x, o, k){
+  if(!x || !o || !window.Path2D) return;
+  var c = new Path2D(shapePath(o.sh, o.w, o.h, o.pts));
+  x.save(); x.scale(k || 1, k || 1); x.translate(o.x, o.y); x.rotate((o.r || 0) * Math.PI / 180); x.scale((o.s || 1) * (o.fx || 1), o.s || 1); x.translate(-o.w / 2, -o.h / 2);
+  if(!shapeOpen(o.sh) && o.fill && o.fill !== 'none'){ x.fillStyle = o.fill; x.fill(c); }
+  if(o.sw){ x.lineWidth = o.sw; x.strokeStyle = o.st; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(c); }
+  x.restore();
+}
 /* 辨識出來的形狀 → 向量形狀物件 */
 function shapeItem(s, col, sw){
   var o = { t: 'shape', fill: 'none', st: col, sw: sw, s: 1, fx: 1, a: 1, r: 0 }, i, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, dx, dy;
@@ -2083,6 +2100,10 @@ function lyPanel(){
     /* ★ v1.1.0(老師 18:44「圖層新增右側功能鍵可開啟下拉視窗:透明度、參照、阿爾法鎖定。都有 ? 可開啟說明視窗。參考 procreate」) */
     if(E.lmenu === L.id) h += '<div class="dsg-lmn"><div class="r">🔅 透明度 <input type="range" min="10" max="100" value="' + Math.round((L.a == null ? 1 : L.a) * 100) + '" data-lmo="' + i + '"><b>' + Math.round((L.a == null ? 1 : L.a) * 100) + '%</b><button data-lmh="op">?</button></div>'
       + (L.k === 'p' ? '<div class="r"><label><input type="checkbox" data-lmr="' + i + '"' + (L.ref ? ' checked' : '') + '> 🎯 參照</label><button data-lmh="ref">?</button></div><div class="r"><label><input type="checkbox" data-lmk="' + i + '"' + (L.lk ? ' checked' : '') + '> 🔒 阿爾法鎖定</label><button data-lmh="lk">?</button></div>' : '<div class="r" style="opacity:.75;font-size:.9em">' + esc(T({ c: '物件層放文字和向量形狀,只能調透明度', p: '物件層僅能調整透明度' })) + '</div>') + '</div>'; }
+  /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面固定一列「🖼 參考圖」(骨架人偶也算),
+     👁/🚫 只切換顯示(guide.on),選的圖和濃淡都留著,隨時再打開;不進作品、不記復原、不算步數 */
+  var G = E.d.guide;
+  if(G && (G.t === 'ref' || G.t === 'pose')) h += '<div class="dsg-lyr dsg-lgr" style="border-style:dashed;opacity:' + (G.on ? 1 : 0.7) + '"><button data-lgv="1" title="顯示/隱藏參考圖">' + (G.on ? '👁' : '🚫') + '</button><span class="lic">' + (G.t === 'pose' ? '🦴' : '🖼') + '</span><span class="nm">' + esc(G.t === 'pose' ? T({ c: '骨架人偶(參考)', p: '骨架參考' }) : T({ c: '參考圖(不會放進作品)', p: '參考圖層(不納入作品)' })) + '</span><button data-lgx="1" title="收起參考圖">✖</button></div>';
   /* ★ v1.1.3(2026-11-13・老師「設計師畫布也改成同樣的固定方式」)＋▲▼🗑 搬到圖層小視窗的標題列(editorOpen 的 .dsg-lwh,不跟著捲);
      清單在自己的小視窗裡捲:重畫時保持捲到的位置,換作用圖層/加減圖層/開關 ⋯ 時才捲到看得到那一列 */
   var st = el.scrollTop, key = E.al + '|' + a.length + '|' + (E.lmenu || '');
@@ -2098,6 +2119,14 @@ function lyShowIn(box){
   if(a < top) top = a;
   box.scrollTop = Math.max(0, top);
 }
+/* ★ v1.3.0 參考圖顯示/隱藏:m=1 顯示、0 隱藏、2 切換、-1 收起(拿掉參考圖)。只改 d.guide(和原本 data-gr 一樣不記復原、不算步數) */
+function guideVis(m){
+  var E = S.ed, g = E && E.d.guide; if(!g) return;
+  if(m === -1){ if(g.t === 'pose' && E.pzCancel) try{ E.pzCancel(); }catch(e){} E.d.guide = null; E.pj = null; toast(T({ c: '🙈 參考圖收起來了', p: '已移除參考圖' })); }
+  else { g.on = m === 2 ? (g.on ? 0 : 1) : m; toast(g.on ? T({ c: '👁 參考圖打開了', p: '👁 顯示參考圖' }) : T({ c: '🚫 參考圖先藏起來了,看看自己畫得怎麼樣!再按 👁 就會回來', p: '🚫 已隱藏參考圖(再按 👁 顯示)' })); }
+  try{ pmApply(); }catch(e2){}
+  guideDraw(); lyPanel(); libPaint(); dirty();
+}
 function lyHot(i){ var rows = document.querySelectorAll('#dsg-lys .dsg-lyr'), j, v; for(j = 0; j < rows.length; j++){ v = +rows[j].getAttribute('data-dl'); rows[j].classList.toggle('hot', i != null && v === i); } }
 function lyRename(i){
   var E = S.ed, L = lyList()[i]; if(!L || locked()) return;
@@ -2109,11 +2138,12 @@ function lyRename(i){
 function lyClick(ev){
   var E = S.ed, t = ev.target, a = lyList(), i, k, L, tmp;
   if(ev.target.tagName === 'INPUT' && ev.target.type === 'range') return;
-  while(t && t.id !== 'dsg-lys' && !(t.getAttribute && (t.getAttribute('data-lv') != null || t.getAttribute('data-lr') != null || t.getAttribute('data-lk') || t.getAttribute('data-dl') != null || t.getAttribute('data-lm') != null || t.getAttribute('data-lmh') || t.getAttribute('data-lmr') != null || t.getAttribute('data-lmk') != null))) t = t.parentNode;
+  while(t && t.id !== 'dsg-lys' && !(t.getAttribute && (t.getAttribute('data-lgv') || t.getAttribute('data-lgx') || t.getAttribute('data-lv') != null || t.getAttribute('data-lr') != null || t.getAttribute('data-lk') || t.getAttribute('data-dl') != null || t.getAttribute('data-lm') != null || t.getAttribute('data-lmh') || t.getAttribute('data-lmr') != null || t.getAttribute('data-lmk') != null))) t = t.parentNode;
   if(!t || t.id === 'dsg-lys') return;
   if(t.getAttribute('data-lmh')){ ev.stopPropagation(); sfx('sfx-tap', 0.25); if(window.MGPK) modal(window.MGPK.helpHtml(t.getAttribute('data-lmh'), S.style)); return; }   /* ? 說明視窗(鎖定的作品也能看) */
   if(locked()) return;
   ev.stopPropagation(); sfx('sfx-tap', 0.25);
+  if(t.getAttribute('data-lgv') || t.getAttribute('data-lgx')){ guideVis(t.getAttribute('data-lgx') ? -1 : 2); return; }   /* ★ v1.3.0 參考圖層 */
   if(t.getAttribute('data-lm') != null){ L = a[+t.getAttribute('data-lm')]; if(!L) return; E.lmenu = E.lmenu === L.id ? '' : L.id; lyPanel(); return; }
   if(t.getAttribute('data-lmr') != null){ L = a[+t.getAttribute('data-lmr')]; if(!L) return; var on = !L.ref; beginOp(); for(i = 0; i < a.length; i++) a[i].ref = 0; L.ref = on ? 1 : 0; endOp(false); lyPanel();
     toast(on ? T({ c: '🎯「' + L.n + '」變成參照了:油漆桶只看這層的線條,顏色塗在你選的圖層', p: '🎯 已設為參照圖層' }) : '🎯 取消參照'); return; }
@@ -2158,7 +2188,7 @@ function eyeToggle(){ var E = S.ed; if(!E || locked()) return; if(E.eyed){ eyeOf
   try{ renderComposite(false, null, function(cv){ if(S.ed === E && E.eyed) E.eyeCv = cv; }); }catch(x){ eyeOff(); } }
 function eyePick(p, cx, cy){ var E = S.ed, cv = E && E.eyeCv, sc, x, y, dt, i, n = 0, r = 0, gg = 0, b = 0, hx, old;
   if(!cv){ toast('🧪 吸管準備中,再點一次'); return; }
-  sc = cv.width / E.d.W; x = Math.round(p.x * sc); y = Math.round(p.y * sc);
+  sc = scrK(); x = Math.round(p.x * sc); y = Math.round(p.y * sc);
   if(x < 0 || y < 0 || x >= cv.width || y >= cv.height){ toast('🧪 要點在畫布裡面喔'); return; }
   try{ dt = cv.getContext('2d').getImageData(Math.max(0, x - 1), Math.max(0, y - 1), 3, 3).data; }catch(e){ toast('🧪 這裡吸不到顏色'); return; }
   for(i = 0; i < dt.length; i += 4){ if(dt[i + 3] < 40) continue; r += dt[i]; gg += dt[i + 1]; b += dt[i + 2]; n++; }
