@@ -91756,11 +91756,11 @@ window._FM_DEFS = {
       var top = (G._sr7Top && G._sr7Top[a.side]) || null;
       var amt, msg;
       if(top && top.amt > 0){
-        var pct = star(a, 's2') ? 0.85 : 0.70, cap = SPV(a) * (star(a, 's2') ? 5.2 : 4.5);
+        var pct = star(a, 's2') ? 0.85 : 0.70, cap = SPV(a) * (star(a, 's2') ? 8.7 : 8.0);
         amt = Math.min(top.amt * pct, cap);
         msg = '🎞 [' + a.name + '] 名場面重現!重畫第 ' + top.r + ' 回合 [' + top.who + ']' + (top.sk ? '「' + top.sk + '」' : '') + ' 打出的 ' + top.amt + ' 點!';
       } else {
-        amt = SPV(a) * 1.5;
+        amt = SPV(a) * 3.0;
         msg = '🎞 [' + a.name + '] 名場面重現!(這場還沒有名場面,先畫一張草稿)';
       }
       if(isBoss(t)) amt = amt * 0.5;
@@ -92538,7 +92538,7 @@ window._FM_DEFS = {
         case '速寫定格': return Math.floor(SPV(a) * 2.2) + 15;
         case '名場面重現':
           var tp = G._sr7Top && G._sr7Top[a.side];
-          return tp ? Math.floor(Math.min(tp.amt * 0.7, SPV(a) * 4.5)) : Math.floor(SPV(a) * 1.5);
+          return tp ? Math.floor(Math.min(tp.amt * 0.7, SPV(a) * 8.0)) : Math.floor(SPV(a) * 3.0);
         case '煥然一新': return -1;
         case '色彩診斷':
           var be = bestElem(a.side);
