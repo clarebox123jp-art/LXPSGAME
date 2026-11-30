@@ -16771,8 +16771,8 @@ window._LXPS_STROW_MAX = 9;
     var st = document.createElement('style');
     st.id = 'lxps-strow-css';
     st.textContent =
-      '.card-status2._lxps-strow{flex-wrap:nowrap!important;overflow:hidden;justify-content:center;align-items:flex-start;gap:2px;cursor:pointer;min-height:14px;max-width:100%;}' +
-      '.card-status2._lxps-strow>.stag{writing-mode:vertical-rl;text-orientation:upright;font-size:15px;line-height:1.05;letter-spacing:0;padding:4px 2px;max-height:5.4em;overflow:hidden;white-space:nowrap;flex:0 0 auto;border-radius:4px;}' +
+      '.card-status2._lxps-strow{flex-wrap:nowrap!important;overflow:hidden;justify-content:center;align-items:stretch;gap:2px;cursor:pointer;min-height:14px;max-width:100%;}' +
+      '.card-status2._lxps-strow>.stag{writing-mode:vertical-rl;text-orientation:upright;font-size:13px;line-height:1.05;letter-spacing:0;padding:4px 0;max-height:none;overflow:visible;white-space:nowrap;flex:1 1 0;min-width:18px;max-width:28px;box-sizing:border-box;text-align:center;border-radius:4px;}' +
       '.card-status2._lxps-strow>.stag i{display:none!important;}' +
       '.card-status2._lxps-strow>.stag._lxps-stmore{background:#333a55;color:#dfe6ff;border:1px solid #8899cc;}' +
       '#_lxps-stpop{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;background:rgba(0,0,0,0.45);z-index:12150;}' +
@@ -16793,6 +16793,11 @@ window._lxpsStRowFit = function(el){
   var row = el && el.querySelector && el.querySelector('.card-status2._lxps-strow');
   if(!row) return;
   var tags = row.children, n = tags.length, max = window._LXPS_STROW_MAX || 10;
+  // ★ v5.500.0 iPad 文字被裁切:依字數自動縮字級,讓每個標籤文字完整顯示(約 6 字高 ≤ 72px),寬度由 flex 平均分配
+  for(var k = 0; k < n; k++){
+    var len = (tags[k].textContent || '').replace(/\s/g, '').length;
+    if(len > 5){ tags[k].style.fontSize = Math.max(9, Math.floor(72 / len)) + 'px'; }
+  }
   if(n <= max) return;
   for(var i = max - 1; i < n; i++){ tags[i].style.display = 'none'; }
   var more = document.createElement('span');

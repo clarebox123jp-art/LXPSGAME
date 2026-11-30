@@ -22041,38 +22041,40 @@ async function advShowBattleResult(win) {
         let html = '<div class="adv-reward-panel-title">🎁 獲得獎勵</div>';
         // EXP 區
         html += `<div class="adv-reward-row exp"><span class="ari">⭐</span><span class="arn">出戰英雄 EXP <span style="color:#ffcc44;font-size:14px;">(總加成+${_totalAddPct}%)</span></span><span class="arv">+${_totalExpEachFinal}</span></div>`;
-        // ★ v1.0.20260512.6350 — 各加成獨立顯示一行
+        // ★ v1.0.20260512.6350 — 各加成顯示;v5.500.0 起併成「一個會換行的橫排」縮短視窗
+        html += `<div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin:-2px 0 2px 12px;font-size:13px;color:#bbb;line-height:1.4;">`;
         if(_ratioAddPct > 0){
-          html += `<div style="font-size:13px;color:#bbb;margin:-2px 0 0 12px;">📝 答題加成 +${_ratioAddPct}%</div>`;
+          html += `<span>📝 答題加成 +${_ratioAddPct}%</span>`;
         }
         if(_confAddPct > 0){
-          html += `<div style="font-size:13px;color:#bbb;margin:-2px 0 0 12px;">💪 自信加成 +${_confAddPct}% (${_advPlayerDifficulty})</div>`;
+          html += `<span>💪 自信加成 +${_confAddPct}% (${_advPlayerDifficulty})</span>`;
         }
         if(_streakAddPct > 0){
-          html += `<div style="font-size:13px;color:#bbb;margin:-2px 0 0 12px;">🔥 連擊加成 +${_streakAddPct}% (最高 ${_maxStreakPanel} 連)</div>`;
+          html += `<span>🔥 連擊加成 +${_streakAddPct}% (最高 ${_maxStreakPanel} 連)</span>`;
         }
         if(_gradeAddPct !== 0){
           const _color = _gradeAddPct > 0 ? '#ffeb3b' : '#ff8888';
           const _sign = _gradeAddPct > 0 ? '+' : '';
-          html += `<div style="font-size:13px;color:${_color};margin:-2px 0 0 12px;">🏅 評分 ${grade} ${_sign}${_gradeAddPct}%</div>`;
+          html += `<span style="color:${_color};">🏅 評分 ${grade} ${_sign}${_gradeAddPct}%</span>`;
         }
         if(_mkAddPct > 0){
-          html += `<div style="font-size:13px;color:#bbb;margin:-2px 0 0 12px;">🐱 木柵浮動加成 +${_mkAddPct}% (平均 Lv)</div>`;
+          html += `<span>🐱 木柵浮動加成 +${_mkAddPct}% (平均 Lv)</span>`;
         }
         if(_rewardInfo.isReview){
-          html += `<div class="reward-tag reward-flash" style="color:#ffeb3b;margin:-2px 0 0 12px;line-height:1.4;">📖 課堂複習加成 +25%</div>`;
+          html += `<span class="reward-tag reward-flash" style="color:#ffeb3b;">📖 課堂複習加成 +25%</span>`;
         }
         if(_rewardInfo.isDoubled){
-          html += `<div class="reward-tag reward-flash" style="color:#ffaa55;margin:-2px 0 0 12px;line-height:1.4;">⭐ 加強複習主題加成 +25%</div>`;
+          html += `<span class="reward-tag reward-flash" style="color:#ffaa55;">⭐ 加強複習主題加成 +25%</span>`;
         }
         if(_rewardInfo.isJapan){
-          html += `<div class="reward-tag reward-flash" style="color:#ffcc66;margin:-2px 0 0 12px;line-height:1.4;">🗾 日本探險獎勵 +20%</div>`;
+          html += `<span class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本探險獎勵 +20%</span>`;
         }
+        html += `</div>`;
         // 知識幣
         html += `<div class="adv-reward-row coin"><span class="ari">💰</span><span class="arn">知識幣</span><span class="arv">+${_bossCoins}</span></div>`;
         // 掉落物
-        html += `<div class="adv-reward-row drop"><span class="ari">📗</span><span class="arn">英雄經驗值之書</span><span class="arv">×2</span></div>`;
-        html += `<div class="adv-reward-row drop"><span class="ari">📖</span><span class="arn">技能升級書</span><span class="arv">×${_bookCount}</span></div>`;
+        html += `<div class="adv-reward-row drop"><span class="ari">📗</span><span class="arn" style="color:#7fe3a0;">英雄經驗值之書</span><span class="arv">× 2</span></div>`;
+        html += `<div class="adv-reward-row drop"><span class="ari">📖</span><span class="arn" style="color:#c79bff;">技能升級書</span><span class="arv">× ${_bookCount}</span></div>`;
         // 主 BOSS 收藏品提示(機率掉落,不保證)
         try {
           const _JP_BOSS_NAMES = ['大天狗','酒吞童子','玉藻前','八岐大蛇'];
@@ -71744,38 +71746,37 @@ function advFinishMiniBattle(win) {
         }
         // ★ 結算畫面分行顯示（EXP / 知識幣 / 答題幣 / 法寶 / 掉落物）
         if(_expInfoEl){
-          let html = '<div style="display:flex;flex-direction:column;gap:6px;align-items:center;">';
-          html += '<div>⚔️ 戰鬥EXP <span style="color:#44ff88;font-weight:900;">+'+baseExp+'</span></div>';
+          // ★ v5.500.0 結算視窗縮短:EXP/知識幣/加成/答題幣/法寶併成「一個會換行的橫排」,掉落物用彩色標籤橫排+同名合併×N
+          let html = '<div style="display:flex;flex-direction:column;gap:4px;align-items:center;">';
+          html += '<div style="display:flex;flex-wrap:wrap;gap:3px 16px;justify-content:center;align-items:center;"><span>⚔️ 戰鬥EXP <span style="color:#44ff88;font-weight:900;">+'+baseExp+'</span></span>';
           // ★ v1.0.20260510.5870 — 三種加成 tag(課堂 +50% / 加強複習 +50% / 日本 +20%)
           if(_miniRewardInfo.isReview){
-            html += '<div class="reward-tag reward-flash" style="color:#ffeb3b;">📖 課堂複習加成 +25%</div>';
+            html += '<span class="reward-tag reward-flash" style="color:#ffeb3b;">📖 課堂複習加成 +25%</span>';
           }
           if(_miniRewardInfo.isDoubled){
-            html += '<div class="reward-tag reward-flash" style="color:#ffaa55;">⭐ 加強複習主題加成 +25%</div>';
+            html += '<span class="reward-tag reward-flash" style="color:#ffaa55;">⭐ 加強複習主題加成 +25%</span>';
           }
           if(_miniRewardInfo.isJapan){
-            html += '<div class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本探險獎勵 +20%</div>';
+            html += '<span class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本探險獎勵 +20%</span>';
           }
-          html += '<div>💰 知識幣 <span style="color:#ffcc44;font-weight:900;">+'+_miniCoins+'</span></div>';
+          html += '<span>💰 知識幣 <span style="color:#ffcc44;font-weight:900;">+'+_miniCoins+'</span></span>';
           // ★ v5.44.0 — 金蟾招財加成標示(僅攜帶時顯示)
           if(_toadMiniMult > 1){
-            html += '<div class="reward-tag reward-flash" style="color:#aaff88;">🐸 金蟾招財 +'+Math.round((_toadMiniMult-1)*100)+'%</div>';
+            html += '<span class="reward-tag reward-flash" style="color:#aaff88;">🐸 金蟾招財 +'+Math.round((_toadMiniMult-1)*100)+'%</span>';
           }
           if(_quizCoins > 0){
-            html += '<div>📚 答題獎勵 <span style="color:#88ccff;font-weight:900;">+'+_quizCoins+'</span> 知識幣</div>';
+            html += '<span>📚 答題獎勵 <span style="color:#88ccff;font-weight:900;">+'+_quizCoins+'</span> 知識幣</span>';
           }
           if(_treasureGot){
-            html += '<div>'+_treasureGot.icon+' 獲得法寶：<span style="color:#ffaa44;font-weight:900;">'+_treasureGot.name+'</span></div>';
+            html += '<span>'+_treasureGot.icon+' 獲得法寶：<span style="color:#ffaa44;font-weight:900;">'+_treasureGot.name+'</span></span>';
           }
-          // ★ 掉落物
+          html += '</div>';
+          // ★ 掉落物(v5.500.0:隱藏「可賣多少幣」、同名合併成「名稱 × N」、依類型/稀有度配色、標籤橫排換行)
           const _drops = window._miniDrops || [];
           if(_drops.length){
-            html += '<hr style="border:none;border-top:1px solid rgba(255,255,255,0.15);width:100%;margin:4px 0;">';
-            html += '<div style="color:#ccbbff;font-weight:700;">🎁 掉落物品：</div>';
-            _drops.forEach(d => {
-              const priceStr = d.sellPrice ? ' <span style="color:#ffcc44;font-size:0.85em;">（可賣 '+d.sellPrice+' 幣）</span>' : '';
-              html += '<div>'+d.icon+' <span style="color:#eeddff;">'+d.name+'</span>'+priceStr+'</div>';
-            });
+            html += '<hr style="border:none;border-top:1px solid rgba(255,255,255,0.15);width:100%;margin:2px 0;">';
+            html += '<div style="color:#ccbbff;font-weight:700;">🎁 掉落物品</div>';
+            html += window._lxpsDropChipsHtml ? window._lxpsDropChipsHtml(_drops) : '';
           }
           html += '</div>';
           _expInfoEl.innerHTML = html;
@@ -88900,6 +88901,42 @@ function makeRadar(dims, size) {
   if(document.readyState === 'complete') setTimeout(_boot, 0);
   else window.addEventListener('load', function(){ setTimeout(_boot, 0); });
 })();
+/* ★ v5.500.0(老師 2026-12-01 00:15 iPad)戰鬥結算視窗縮短:掉落物同名合併「名稱 × N」、隱藏「可賣 N 幣」、依類型/稀有度配色、標籤橫排換行。
+ *   window._lxpsDropColor(d)   → 文字色(貨幣金/經驗綠/技能書紫/極品橙/果實粉/召喚水晶淡紫;賣錢物依 sellPrice 分 5 級)
+ *   window._lxpsDropChipsHtml(drops) → 彩色小標籤 HTML(掉落物 = {icon,name,sellPrice},名稱已含「×N」者會一起加總) */
+window._lxpsDropColor = function(d){
+  var n = String((d && d.name) || ''), ic = String((d && d.icon) || ''), p = +((d && d.sellPrice) || 0);
+  if(ic === '💰' || n.indexOf('知識幣') >= 0) return '#ffd54a';
+  if(n.indexOf('超越極限') >= 0 || ic === '🍑') return '#ff8fc0';
+  if(n.indexOf('召喚水晶') >= 0 || ic === '🔮') return '#d9a8ff';
+  if(n.indexOf('豪華') >= 0 || n.indexOf('典藏') >= 0 || n.indexOf('精裝') >= 0) return '#ffb347';
+  if(n.indexOf('技能') >= 0) return '#c79bff';
+  if(n.indexOf('EXP') >= 0 || n.indexOf('經驗') >= 0) return '#7fe3a0';
+  if(p >= 5000) return '#ffa94d';
+  if(p >= 1000) return '#c79bff';
+  if(p >= 300) return '#6fb8ff';
+  if(p >= 100) return '#6fdc8c';
+  return '#d5dae6';
+};
+window._lxpsDropChipsHtml = function(drops){
+  var esc = function(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var order = [], map = {};
+  (drops || []).forEach(function(d){
+    if(!d) return;
+    var m = /^(.*?)×(\d+)(.*)$/.exec(String(d.name || ''));
+    var base = m ? m[1] : String(d.name || ''), cnt = m ? (parseInt(m[2], 10) || 1) : 1, suf = m ? m[3] : '';
+    var key = String(d.icon || '') + '|' + base + '|' + suf;
+    if(!map[key]){ map[key] = { icon: d.icon, base: base, suf: suf, cnt: 0, sellPrice: d.sellPrice || 0, probe: d }; order.push(key); }
+    map[key].cnt += cnt;
+  });
+  var h = '<div style="display:flex;flex-wrap:wrap;gap:5px 8px;justify-content:center;max-width:100%;">';
+  order.forEach(function(k){
+    var o = map[k], c = window._lxpsDropColor(o.probe);
+    var txt = esc(o.base) + (o.cnt > 1 ? ' × ' + o.cnt : '') + esc(o.suf);
+    h += '<span style="display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid ' + c + '88;background:' + c + '22;color:' + c + ';font-weight:800;white-space:nowrap;">' + esc(o.icon) + ' ' + txt + '</span>';
+  });
+  return h + '</div>';
+};
 window._advSystemReady = true;
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_adv.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
