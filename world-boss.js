@@ -2378,7 +2378,9 @@
         v.src = './' + encodeURIComponent(cfg.mp4);
         v.playsInline = true; v.preload = 'auto'; v.controls = false;
         v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
-        v.style.cssText = 'max-width:100%;max-height:100%;width:auto;height:auto;display:block;background:#000;';
+        /* ★ v5.499.0 影片是 1280×720,舊寫法(max 100%+寬高 auto)不會放大 ⇒ 電腦版只剩中間一小塊;改鋪滿全螢幕(接近 16:9 用 cover,其餘 contain 不裁切) */
+        var _ar = (window.innerWidth || 16) / (window.innerHeight || 9);
+        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:' + ((_ar > 1.5 && _ar < 2.1) ? 'cover' : 'contain') + ';';
         ov.appendChild(v);
         var btn = document.createElement('button');
         btn.type = 'button'; btn.textContent = '⏭ 跳過動畫';
