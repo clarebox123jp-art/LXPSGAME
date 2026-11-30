@@ -1824,7 +1824,10 @@ function playSfx(id, vol, fadeStartMs){
   }catch(_){}
   if(_sfxMuted) return;
   try{ if(window._LXPS_CLICK_SFX[id] && !window._lxpsBtnSfxOn()) return; }catch(_){}   // ★ v5.390.0 按鈕點擊聲關閉時不播
-  const el=document.getElementById(id);
+  let el=document.getElementById(id);
+  /* ★ v5.492.0(老師 2026-11-30「每個特效都要有對應音效,先找現有的」)— 爆發 GIF 表裡有 9 個音效 id 從來沒有對應的 <audio>
+     (sfx-fire/burn/shield/magic/bell/water/darkness/attack/sword-slash),以前一直靜音;改借最接近的現有音效。 */
+  if(!el){ try{ const _al = window._LXPS_SFX_ALIAS && window._LXPS_SFX_ALIAS[id]; if(_al){ id = _al; el = document.getElementById(id); } }catch(_){} }
   if(!el) return;
   try{
     // 音效總音量再降30%（0.7→0.49），暫停時再降50%
@@ -2008,6 +2011,7 @@ function cardRect(h){
   return{x:(r.left-gcR.left)/sc+(r.width/sc)/2,y:(r.top-gcR.top)/sc+(r.height/sc)/2,w:r.width/sc,h:r.height/sc};
 }
 function spawnParticles(cx,cy,opts){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 技能改播 WebP 模板時,這個技能 case 的手寫粒子不畫(音效照舊) */
   ensureFxLayer();
   var count=opts.count||12,color=opts.color||'#fff',size=opts.size||6,spread=opts.spread||60;
   var duration=opts.duration||700,gravity=opts.gravity!==undefined?opts.gravity:0.3,rise=opts.rise||false;
@@ -2115,6 +2119,7 @@ function flashCard(h,color,dur){
   setTimeout(function(){f.style.opacity='0';setTimeout(function(){if(f.parentNode)f.remove()},dur)},30);
 }
 function flashScreen(color,dur){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.3.3 — FX 同步
   try{
     if(typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2149,6 +2154,7 @@ function showShieldVFX(h, type){
 }
 
 function beamFX(from,to,color,dur){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步(雙端 hero-anchored)
   try{
     if(from && to && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2169,6 +2175,7 @@ function beamFX(from,to,color,dur){
   setTimeout(function(){b.style.opacity='0';setTimeout(function(){if(b.parentNode)b.remove()},dur)},50);
 }
 function ringFX(h,color,dur){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.3.3 — FX 同步
   try{
     if(h && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2228,6 +2235,7 @@ function bannerFX(h,text,color,dur){
   anim.onfinish=function(){if(b.parentNode)b.remove()};
 }
 function zoneFlash(side,color,dur){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步
   try{
     if(side && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2242,6 +2250,7 @@ function zoneFlash(side,color,dur){
   setTimeout(function(){f.style.opacity='0';setTimeout(function(){if(f.parentNode)f.remove()},dur)},30);
 }
 function lightningFX(from,to,color,dur){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步(雙端 hero-anchored)
   try{
     if(from && to && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2270,6 +2279,7 @@ function lightningFX(from,to,color,dur){
   setTimeout(function(){if(svg.parentNode)svg.remove()},dur);
 }
 function iceParticles(h){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步
   try{
     if(h && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2280,12 +2290,14 @@ function iceParticles(h){
   for(var i=0;i<16;i++){(function(ii){setTimeout(function(){spawnParticles(rc.x,rc.y,{count:1,color:'#a8eeff',size:5,spread:40,duration:800,rise:true,gravity:-0.1})},ii*30)})(i)}
 }
 function fireParticles(cx,cy,count){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   count=count||20;
   playSfx('sfx-explode',0.6);
   spawnParticles(cx,cy,{count:count,color:'#ff6600',size:8,spread:50,duration:600,rise:true,gravity:-0.5});
   setTimeout(function(){spawnParticles(cx,cy,{count:Math.floor(count/2),color:'#ffcc00',size:5,spread:40,duration:500,rise:true,gravity:-0.4})},100);
 }
 function darkParticles(h){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步
   try{
     if(h && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2297,6 +2309,7 @@ function darkParticles(h){
   spawnParticles(rc.x,rc.y,{count:8,color:'#330055',size:10,spread:35,duration:900,gravity:0.05});
 }
 function holyParticles(h){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步
   try{
     if(h && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2308,6 +2321,7 @@ function holyParticles(h){
   spawnParticles(rc.x,rc.y,{count:8,color:'#ffffff',size:3,spread:40,duration:600,rise:true,gravity:-0.3});
 }
 function healParticles(h){
+  if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   // ★ v3.4.9 — FX 同步:同步治療粒子給 client(hero-anchored)
   try{
     if(h && typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
@@ -2319,6 +2333,14 @@ function healParticles(h){
   ringFX(h,'#3ec87a',500);
 }
 
+/* ★ v5.492.0(老師 2026-11-30「現有 GIF 直接重做成 WebP」)— 已重做的 GIF 一律改讀 fx/rm/同名.webp;
+   WebP 讀不到(舊 iPad 不支援、還沒上傳)⇒ onerror 自動退回原本的 GIF,畫面不會空白。bn = 爆發名(少數爆發改用別支 GIF 重做)。 */
+function _lxpsFxSetSrc(img, url, bn){
+  var u = url;
+  try{ if(window.LXPS_FX && LXPS_FX.webpFor) u = LXPS_FX.webpFor(url, bn) || url; }catch(_){ u = url; }
+  if(u !== url){ img.onerror = function(){ img.onerror = null; try{ img.src = url; }catch(_){} }; }
+  img.src = u;
+}
 function _healGifOnCard(h){
   if(!h) return;
   const el = document.getElementById('card-'+h.side+'-'+h.pos);
@@ -2332,7 +2354,7 @@ function _healGifOnCard(h){
   const img = document.createElement('img');
   img.className = '_heal-gif-fx';
   // ★ v6100 — 不加 cache-buster,讓瀏覽器吃快取以節省 iPad 記憶體
-  img.src = 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E6%B2%BB%E7%99%82%E7%89%B9%E6%95%88.gif';
+  _lxpsFxSetSrc(img, 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E6%B2%BB%E7%99%82%E7%89%B9%E6%95%88.gif');   /* ★ v5.492.0 WebP 優先 */
   img.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:200;opacity:0.9;';
   // 確保 el 為相對定位容器
   const cs = getComputedStyle(el);
@@ -2359,7 +2381,7 @@ function _blessGifOnCard(h){
   }
   const img = document.createElement('img');
   img.className = '_bless-gif-fx';
-  img.src = 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E7%A5%9E%E6%A8%B9%E6%81%A9%E6%BE%A4.gif';
+  _lxpsFxSetSrc(img, 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E7%A5%9E%E6%A8%B9%E6%81%A9%E6%BE%A4.gif');   /* ★ v5.492.0 WebP 優先 */
   img.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:200;opacity:0.92;';
   const cs = getComputedStyle(el);
   if(cs.position === 'static') el.style.position = 'relative';
@@ -2425,7 +2447,7 @@ function _skillGifOnCard(h, gifUrl, opts){
   }
   const img = document.createElement('img');
   img.className = cls;
-  img.src = gifUrl;
+  _lxpsFxSetSrc(img, gifUrl);   /* ★ v5.492.0 WebP 優先(原:img.src = gifUrl) */
   img.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:200;opacity:'+opacity+';mix-blend-mode:'+blend+';';
   const cs = getComputedStyle(el);
   if(cs.position === 'static') el.style.position = 'relative';
@@ -2447,7 +2469,7 @@ function _judgmentGifOnCard(h){
   }
   const img = document.createElement('img');
   img.className = '_judgment-gif-fx';
-  img.src = 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E5%AF%A9%E5%88%A4%E5%85%89%E6%9D%9F.gif';
+  _lxpsFxSetSrc(img, 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E5%AF%A9%E5%88%A4%E5%85%89%E6%9D%9F.gif');   /* ★ v5.492.0 WebP 優先 */
   img.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:200;opacity:0.92;mix-blend-mode:screen;';
   const cs = getComputedStyle(el);
   if(cs.position === 'static') el.style.position = 'relative';
@@ -2495,7 +2517,18 @@ function _showVictoryBurstGif(){
 }
 
 // ====== SKILL FX DISPATCH ======
+/* ★ v5.492.0(老師 2026-11-30 裁定②甲:新 WebP 取代手寫粒子特效,但保留原音效)—
+   對照表有這招(skill_fx.js D.SK)⇒ 原 case 照跑(音效、橫幅字照出),但它的粒子/光束/閃光暫停,改播 WebP 模板;
+   對照表沒有、動畫關閉、WebP 不支援 ⇒ 完全走原本的 case(零改動)。 */
 function playSkillFX(skillName,actor,targets){
+  var _fx = window.LXPS_FX;
+  var _use = false;
+  try{ _use = !!(_fx && _fx.hasSkill && _fx.hasSkill(skillName, actor)); }catch(_){ _use = false; }
+  if(!_use) return _playSkillFXOrig(skillName,actor,targets);
+  try{ _fx.runSuppressed(function(){ _playSkillFXOrig(skillName,actor,targets); }); }catch(_eO){ console.warn('[技能特效 原 case]', _eO); }
+  try{ _fx.skill(skillName, actor, targets || []); }catch(_eF){ console.warn('[技能特效 WebP]', _eF); }
+}
+function _playSkillFXOrig(skillName,actor,targets){
   targets=targets||[];
   ensureFxLayer();
   var t0=targets[0];
@@ -3378,7 +3411,7 @@ function playSkillFX(skillName,actor,targets){
         var _kgWrap = document.createElement('div');
         _kgWrap.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);pointer-events:none;overflow:hidden;';
         var _kgImg = document.createElement('img');
-        _kgImg.src = './' + encodeURIComponent('花瓣飛起.gif'); // ★ v3.16.54 — 改用「花瓣飛起.gif」(老師指定·替換秋天楓葉飄落)
+        _lxpsFxSetSrc(_kgImg, './' + encodeURIComponent('花瓣飛起.gif'));   /* ★ v5.492.0 WebP 優先 */ // ★ v3.16.54 — 改用「花瓣飛起.gif」(老師指定·替換秋天楓葉飄落)
         // ★ v1.1.0 — 加 transform:scale(1.6) 跟其他爆發技 GIF 統一放大,超出 wrap 邊界由 overflow:hidden 裁切
         _kgImg.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;transform:scale(1.6);transform-origin:center center;filter:drop-shadow(0 0 36px rgba(255,220,120,0.95));';
         _kgWrap.appendChild(_kgImg);
@@ -3427,7 +3460,7 @@ function playSkillFX(skillName,actor,targets){
         var _hcWrap = document.createElement('div');
         _hcWrap.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(255,250,230,0.12);pointer-events:none;overflow:hidden;';
         var _hcImg = document.createElement('img');
-        _hcImg.src = './%E8%81%96%E5%8D%81%E5%AD%97%E5%85%89%E8%BC%9D.gif';
+        _lxpsFxSetSrc(_hcImg, './%E8%81%96%E5%8D%81%E5%AD%97%E5%85%89%E8%BC%9D.gif');   /* ★ v5.492.0 WebP 優先 */
         _hcImg.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;transform:scale(1.6);transform-origin:center center;filter:drop-shadow(0 0 40px rgba(255,240,170,0.98));';
         _hcWrap.appendChild(_hcImg);
         document.body.appendChild(_hcWrap);
@@ -18668,6 +18701,10 @@ function _showBurstGif(burstName){
        與 _playBurstVideo 那支必須保留 onEnd 的情況不同。 */
   if(window._lxpsFxDisabled && window._lxpsFxDisabled()) return;
   const data=BURST_GIF_DB[burstName];
+  /* ★ v5.492.0(老師 2026-11-30)— 38 位「GIF 不符合 → 新畫」的極限爆發:不播全螢幕 GIF,
+     改由 skill_fx.js 依段落疊在戰場卡上(有害播敵方、有益播我方、全體置中放大),音效沿用本表的 sfx。
+     主角「異界之力」本表沒有資料,也走這裡。WebP 不支援/動畫關閉 ⇒ isNewBurst 回 false,照舊。 */
+  try{ if(window.LXPS_FX && LXPS_FX.burstGif && LXPS_FX.burstGif(burstName, data)) return; }catch(_eNb){ console.warn('[爆發 WebP]', _eNb); }
   if(!data) return;
   const gc=document.getElementById('gc');
   if(!gc) return;
@@ -18691,7 +18728,7 @@ function _showBurstGif(burstName){
 
     const img=document.createElement('img');
     // ★ v5540 — 不再加 cache-buster,讓瀏覽器吃快取以節省 iPad 記憶體
-    img.src = clipUrl;
+    _lxpsFxSetSrc(img, clipUrl, burstName);   /* ★ v5.492.0 重做的 WebP 優先,讀不到退回原 GIF(原:img.src = clipUrl) */
     const _scale = (typeof data.scale === 'number' && data.scale > 0) ? data.scale : 1.6;
     img.style.cssText=[
       'max-width:100%;max-height:100%;',
@@ -20141,6 +20178,7 @@ function _playBurstVideo(url, onEnd){
 window._playBurstVideo = _playBurstVideo;
 
 function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
+  try{ if(window.LXPS_FX && LXPS_FX.burstRun) LXPS_FX.burstRun(h, bd, side); }catch(_eFxR){}   /* ★ v5.492.0 爆發 WebP 記下施放者,接著記錄被打中的人(播放位置用) */
   // ════════════════════════════════════════════════════════════════
   // ★ v4.52.0 — 幽魂暗狐「換魂」期間:自動改為施展對手的極限爆發(整場限 1 次)
   //   ⚠ 為何掛在 _runBurst 入口而非 execBurst:execBurst 內有多個 _runBurst 呼叫點
@@ -20316,7 +20354,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
         var _pgUsed = (typeof _burstUsedNum === 'function') ? _burstUsedNum(_pgA) : (_pgA._burstUsed || 0);
         if(_pgUsed <= 0){ continue; }                  /* 本來就沒用過 → 不浪費也不超額 */
         var _pgBack = 1;
-        if(Math.random() < _pgExtraP){ _pgBack = 2; _pgExtraNames.push(_pgA.name); }
+        if(Math.random() < _pgExtraP){ _pgBack = 2; _pgExtraNames.push(_pgA.name); try{ if(window.LXPS_FX && LXPS_FX.noteExtra) LXPS_FX.noteExtra(_pgA); }catch(_){} }   /* ★ v5.492.0 額外再恢復的人,特效再播一次 */
         _pgA._burstUsed = Math.max(0, _pgUsed - _pgBack);
         _pgNames.push(_pgA.name);
         try{ showPopup(_pgA, '★恢復', 'energy'); }catch(_){}
@@ -34479,6 +34517,7 @@ function _wbContribUid(opts){
 }
 function doDmg(target, rawDmg, opts={}){
   // opts: {ignoreBuffs, ignoreEvasion, piercing, isSkill}
+  try{ if(window.LXPS_FX && LXPS_FX.noteHit) LXPS_FX.noteHit(target, opts); }catch(_eFxH){}   /* ★ v5.492.0 爆發 WebP:記錄這次爆發打到誰(只記,不影響傷害) */
   // ★ v5.376.0 SR 七職人:太空人迴避/主廚代替承傷(回 -1 = 這次不成立)、魔法少女變身增傷、主廚減傷
   if(rawDmg > 0 && target && window._URMZ){ try{ const _mzr = window._URMZ.preDmg(target, rawDmg, opts || {}); if(_mzr === -1) return 0; if(typeof _mzr === 'number' && _mzr > 0) rawDmg = _mzr; }catch(_eMzPd){} }   // ★ v5.391.0 UR 媽祖/鄭成功:回港中不受傷、順風耳減傷、千里眼必中、潮汐/大潮增傷
   if(rawDmg > 0 && target && window._ZS12 && opts && opts.actor){ try{ rawDmg = window._ZS12.preDmg(target, rawDmg, opts); }catch(_eZs12P){} }   // ★ v5.422.0 獅子星神 王者之怒(我方每倒下 1 人 +10%)
@@ -43216,6 +43255,11 @@ function _wbFxReplayOne(ev){
           _showBurstCinematic(h, bd);
         }
       }catch(eBc){ console.warn('[WB-FX] burstCinematic replay 失敗', eBc); }
+      break;
+    }
+    // ★ v5.492.0 — 技能/爆發 WebP 特效重播(房主端 skill_fx.js show() 收集的設計座標)
+    case 'lxpsFx': {
+      try{ if(window.LXPS_FX && LXPS_FX.replay) LXPS_FX.replay(ev); }catch(eLf){ console.warn('[WB-FX] lxpsFx replay 失敗', eLf); }
       break;
     }
     // ★ v3.4.7 — 個人極限爆發 GIF 重播
