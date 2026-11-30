@@ -2350,8 +2350,8 @@
   window._WB_DRAGON_INTRO_READY = {
     vesuvius_fire_dragon:true, taifeng_wind_dragon:true, shanyue_earth_dragon:true,
     bushi_dark_dragon:true, shensheng_light_dragon:true,
-    shenhai_water_dragon:true, xingchen_omni_dragon:true   // ★ v5.496.0 深淵海(重做,首格龍頭完整)、星辰幻
-    // 待補:cuiyu_grass_dragon:true
+    shenhai_water_dragon:true, xingchen_omni_dragon:true,  // ★ v5.496.0 深淵海(重做,首格龍頭完整)、星辰幻
+    cuiyu_grass_dragon:true                                // ★ v5.501.0 翠綠森(用原立繪 草龍王.png 不墊底,6 秒 1280×720)
   };
   window._wbDragonIntroPlaying = false;
   // 播放登場動畫;resolve(true)=播完或被跳過、resolve(false)=失敗(呼叫端改跑文字咆哮)。
