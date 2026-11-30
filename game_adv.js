@@ -47,7 +47,7 @@ function showSkillDetailPopup(btn){
   if(_renderHero && _renderType){
     try{
       if(_renderType === 'trait' && typeof _renderTraitFdWithLv === 'function'){
-        const _tLv = (typeof _heroTraitLevel !== 'undefined' && _heroTraitLevel[_renderHero]) || 0;
+        const _tLv = _lxpsTraitLvOf(_renderHero);   // ★ v5.494.0 與圖鑑同一套等級(已存等級與依英雄等級應有等級取大)
         _renderedHtml = _renderTraitFdWithLv(_renderHero, desc, _tLv);
       } else if(_renderType === 'burst' && typeof _renderBurstFdWithLv === 'function'){
         const _bLv = (typeof _heroBurstLevels !== 'undefined' && _heroBurstLevels[_renderHero]) || 0;
@@ -26948,7 +26948,7 @@ function advShowBossDetail(name){
         <span style="font-size:28px;font-weight:900;color:#ffcc44;letter-spacing:2px;">天賦</span>
         <span style="font-size:26px;font-weight:900;color:#ffe066;">${trait.name||''}</span>
       </div>
-      <div style="font-size:24px;color:#ffe8a0;line-height:1.65;margin-bottom:10px;">${trait.desc}</div>
+      <div style="font-size:24px;color:#ffe8a0;line-height:1.65;margin-bottom:10px;">${_lxpsTraitDescHtml(name, trait.desc, _lxpsTraitLvOf(name))}</div>
       <button onclick="_showTraitLvPopup('${name.replace(/'/g, "\\'")}', this)" style="padding:8px 16px;font-size:18px;font-weight:700;background:linear-gradient(135deg,rgba(180,120,255,0.25),rgba(120,80,200,0.15));border:1.5px solid rgba(180,120,255,0.65);color:#cc99ff;border-radius:8px;cursor:pointer;font-family:inherit;letter-spacing:1px;">📖 查看升級表</button>
     </div>` : ''}
 
@@ -52603,13 +52603,145 @@ function _renderSkillFdWithLv(skillName, originalFd, skLv){
   return fd + _lvTag;
 }
 
-function _renderTraitFdWithLv(heroName, originalFd, traitLv){
+/* ★ v5.494.0 — 天賦說明「當前等級彩色數字」通用引擎(老師 11-30 看漫畫家天賦 Lv5(MAX) 卻顯示 30%:
+ *   「所有英雄的天賦要用有顏色的數字顯示當前等級的效果值」)。
+ *   _renderTraitFdWithLv 的 switch 只涵蓋約 71 位英雄,其餘(漫畫家等 SR 職人、十二星神、西遊/三國英雄…)
+ *   天賦說明永遠停在 Lv1 數字、也沒有顏色。本引擎依 _TRAIT_LV_INFO(lvRows 或 base+bonus+max)算出當前等級值,
+ *   把說明裡「第一個」Lv1 基準數字換成彩色當前值;只處理帶 % 的數字,無法自動對應者走 _LXPS_TRAIT_MANUAL 手動表。
+ *   ES5、不用 lookbehind/具名群組(舊 iPad Safari 相容)。 */
+function _lxpsNumTokens(s){
+  // 回傳 {s:原字串數字, n:數值(帶正負號,供「每級」增量用), pct:是否緊接 %};略過「每升1級」「Lv5」這類等級字樣裡的數字
+  var out = [], re = /([+\-−–])?\s*(\d+(?:\.\d+)?)\s*(%?)/g, m;
+  s = String(s||'');
+  while((m = re.exec(s))){
+    var nxt = s.charAt(re.lastIndex), pre = s.substr(Math.max(0, m.index - 2), 2);
+    if(nxt === '級' || /^lv$/i.test(pre)) continue;
+    var neg = (m[1] === '-' || m[1] === '−' || m[1] === '–');
+    out.push({ s:m[2], n:(neg ? -1 : 1) * parseFloat(m[2]), pct: m[3]==='%' });
+  }
+  return out;
+}
+function _lxpsPctTokens(s){
+  var all = _lxpsNumTokens(s), out = [];
+  for(var i=0;i<all.length;i++){ if(all[i].pct) out.push(all[i]); }
+  return out;
+}
+function _lxpsFmtNum(n){ return String(Math.round(n*100)/100); }
+function _lxpsReplaceFirstPct(fd, from, html){
+  var esc = String(from).replace(/\./g,'\\.');
+  var re = new RegExp('(^|[^\\d.])' + esc + '\\s*%');
+  return fd.replace(re, function(_m, p1){ return p1 + html; });
+}
+function _lxpsTraitGeneric(heroName, fd, traitLv, HL){
+  try{
+    var info = (typeof _TRAIT_LV_INFO !== 'undefined') ? _TRAIT_LV_INFO[heroName] : null;
+    if(!info || !fd) return fd;
+    var pairs = [];
+    var man = (typeof _LXPS_TRAIT_MANUAL !== 'undefined') ? _LXPS_TRAIT_MANUAL[heroName] : null;
+    if(man){
+      for(var mi=0; mi<man.length; mi++){
+        var e = man[mi];                       // [reSrc(含 1~2 個擷取群組當前後綴), base, inc, cap, 單位字尾]
+        var v = e[1] + traitLv * e[2];
+        if(typeof e[3] === 'number'){ v = (e[2] >= 0) ? Math.min(v, e[3]) : Math.max(v, e[3]); }
+        var txt = _lxpsFmtNum(v) + (e[4] || '');
+        fd = fd.replace(new RegExp(e[0]), function(_m, p1, p2){ return (p1||'') + HL(txt) + (p2||''); });
+      }
+      return fd;
+    }
+    if(Array.isArray(info.lvRows) && info.lvRows.length === 5){
+      var a = _lxpsPctTokens(info.lvRows[0]), b = _lxpsPctTokens(info.lvRows[traitLv] || info.lvRows[4]);
+      if(a.length === b.length){
+        for(var i=0;i<a.length;i++){ pairs.push({ from:a[i].s, to:_lxpsFmtNum(b[i].n) }); }
+      }
+    } else {
+      // 只配「帶 % 的數字」:基準 % 與每級 % 個數相同才依序配對(個數對不上的英雄走 _LXPS_TRAIT_MANUAL 手動表,寧缺勿錯)
+      var bt = _lxpsPctTokens(info.base), gt = _lxpsPctTokens(info.bonus), mt = _lxpsPctTokens(info.max);
+      var np = (bt.length === gt.length) ? bt.length : 0;
+      for(var j=0;j<np;j++){
+        var val = Math.abs(bt[j].n) + traitLv * gt[j].n;
+        if(mt.length === np){ var cp = Math.abs(mt[j].n); val = (gt[j].n >= 0) ? Math.min(val, cp) : Math.max(val, cp); }
+        pairs.push({ from:bt[j].s, to:_lxpsFmtNum(val) });
+      }
+    }
+    // 先換成佔位符、最後才換成彩色 span:同一個數字出現兩次(例 減傷30%、門檻30%)時,第二次才不會命中第一次產生的 span 內文
+    for(var k=0;k<pairs.length;k++){ fd = _lxpsReplaceFirstPct(fd, pairs[k].from, '\u0001' + String.fromCharCode(65 + k) + '\u0002'); }
+    for(var k2=0;k2<pairs.length;k2++){ fd = fd.split('\u0001' + String.fromCharCode(65 + k2) + '\u0002').join(HL(pairs[k2].to + '%')); }
+  }catch(_e){}
+  return fd;
+}
+// 說明文字本身不含數字(例「機率」「大幅提升」)時,於句尾補一枚彩色「當前等級效果值」,內容取自 _TRAIT_LV_INFO
+function _lxpsTraitChip(heroName, traitLv, HL){
+  try{
+    var info = (typeof _TRAIT_LV_INFO !== 'undefined') ? _TRAIT_LV_INFO[heroName] : null;
+    if(!info) return '';
+    var man = (typeof _LXPS_TRAIT_CHIP !== 'undefined') ? _LXPS_TRAIT_CHIP[heroName] : null;
+    var lab = '';
+    if(man){
+      lab = man[Math.min(traitLv, man.length - 1)];
+    } else if(Array.isArray(info.lvRows) && info.lvRows.length === 5){
+      lab = info.lvRows[traitLv] || info.lvRows[4];
+    } else {
+      var base = String(info.base || '');
+      if(/Lv\s*[×x*]/.test(base)) return '';
+      // 有 % 就只換 % 數字(個數須與每級 % 個數相同);完全沒有 % 才換全部數字(例「20 護盾 +5/級」)
+      var bp = _lxpsPctTokens(base), gp = _lxpsPctTokens(info.bonus), mp = _lxpsPctTokens(info.max);
+      var useB = bp, useG = gp, useM = mp, rx = /(\d+(?:\.\d+)?)(?=\s*%)/g;
+      if(!bp.length && !gp.length){ useB = _lxpsNumTokens(base); useG = _lxpsNumTokens(info.bonus); useM = _lxpsNumTokens(info.max); rx = /(\d+(?:\.\d+)?)/g; }
+      if(!useB.length || useB.length !== useG.length) return '';
+      var vals = [];
+      for(var i=0;i<useB.length;i++){
+        var v = Math.abs(useB[i].n) + traitLv * useG[i].n;
+        if(useM.length === useB.length){ var cp = Math.abs(useM[i].n); v = (useG[i].n >= 0) ? Math.min(v, cp) : Math.max(v, cp); }
+        vals.push(_lxpsFmtNum(v));
+      }
+      var ix = 0;
+      lab = base.replace(rx, function(){ return vals[ix++]; }).replace(/^\s*Lv\s*1\s*=\s*/i, '');
+    }
+    if(!lab) return '';
+    return ' <span style="white-space:nowrap;">(Lv.' + (traitLv + 1) + ' 效果:' + HL(String(lab).replace(/</g,'&lt;')) + ')</span>';
+  }catch(_e){ return ''; }
+}
+// 通用引擎對不上的英雄:手動指定「說明裡哪個數字、Lv1 基準、每級增量、上限」(數值皆取自 _TRAIT_LV_INFO 的 base/bonus/max,與「📖 查看升級表」同源)
+//   格式 [正規式(第 1 擷取群組=數字前的字,保留原樣), Lv1 基準, 每級增量, 上限, 單位字尾]
+var _LXPS_TRAIT_MANUAL = {
+  '關羽': [ ['(暴擊率\\s*\\+\\s*)15\\s*%', 15, 2, 23, '%'], ['((?:暴擊傷害|暴傷|暴擊的額外傷害)\\s*\\+\\s*)20\\s*%', 20, 2, 28, '%'] ],
+  '呂布': [ ['(傷害(?:就提升|\\+)\\s*)8\\s*%', 8, 4, 24, '%'], ['(最多(?:提升|\\+)\\s*)80\\s*%', 80, 34, 216, '%'] ],
+  '聖冥法師': [ ['(有\\s*)30\\s*%', 30, 3, 42, '%'], ['(恢復(?:最大\\s*HP\\s*的)?\\s*)15\\s*%', 15, 3, 27, '%'] ],
+  '窮奇': [ ['(反擊\\s*)45\\s*%', 45, 10, 85, '%'] ],
+  '我的豚豚': [ ['(有\\s*)40\\s*%(?=\\s*機率改由)', 40, 5, 65, '%'] ],
+  '死神': [ ['(有\\s*)60\\s*%(?=\\s*機率將)', 60, 10, 100, '%'], ['(受傷時\\s*)60\\s*%', 60, 10, 100, '%'] ],
+  '幽幽': [ ['(暗屬性(?:傷害)?\\s*[-−]\\s*)30\\s*%', 30, 5, 50, '%'], ['(光屬性(?:傷害)?\\s*\\+\\s*)30\\s*%', 30, -5, 10, '%'] ],   // 暗減免越來越多、光弱點越來越小(升級表 暗 -30→-50、光 +30→+10)
+  '救醫馬': [ ['(HP\\s*<\\s*)50\\s*%', 50, 5, 100, '%'] ]   // 救醫馬天賦自 v3.13.69 起是「治療 HP 門檻 50%+5%/級」,升級表「40%機率」是舊文字
+};
+// 說明文字完全沒有數字、且升級表也無法自動換算者:手動指定各等級(Lv1~Lv5)補在句尾的彩色效果值
+var _LXPS_TRAIT_CHIP = {
+  '木靈使': ['解除機率 60%', '解除機率 64%', '解除機率 68%', '解除機率 72%', '解除機率 76%'],
+  '窮奇': ['反擊暴擊率 45%', '反擊暴擊率 55%', '反擊暴擊率 65%', '反擊暴擊率 75%', '反擊暴擊率 85%'],
+  '死靈法師': ['死靈型態 2 回合', '死靈型態 2.4 回合', '死靈型態 2.8 回合', '死靈型態 3.2 回合', '死靈型態 3.6 回合'],
+  '鳳凰': ['每次復活攻/特/速各 +2', '每次復活攻/特/速各 +4', '每次復活攻/特/速各 +6', '每次復活攻/特/速各 +8', '每次復活攻/特/速各 +10'],
+  '我的豚豚': ['代替承傷機率 40%', '代替承傷機率 45%', '代替承傷機率 50%', '代替承傷機率 55%', '代替承傷機率 60%'],
+  '死神': ['反彈機率 60%', '反彈機率 70%', '反彈機率 80%', '反彈機率 90%', '反彈機率 100%'],
+  '救醫馬': ['治療門檻 HP 50%', '治療門檻 HP 55%', '治療門檻 HP 60%', '治療門檻 HP 65%', '治療門檻 HP 70%']
+};
+// 英雄目前的天賦等級(0~4):與英雄圖鑑一致,取「已存等級」與「依英雄等級應有等級」較大者
+function _lxpsTraitLvOf(name){
+  var st = (typeof _heroTraitLevel !== 'undefined' && _heroTraitLevel[name]) || 0;
+  var hl = (typeof _heroLevels !== 'undefined' && _heroLevels[name]) || 1;
+  return Math.max(st, Math.min(4, Math.max(0, Math.floor(hl / 10))));
+}
+// 圖鑑/編組用:天賦說明文字(不帶等級標籤)套上「當前等級彩色數字」
+function _lxpsTraitDescHtml(name, text, traitLv){
+  try{
+    if(!text) return '';
+    if(typeof traitLv !== 'number') traitLv = _lxpsTraitLvOf(name);
+    return _renderTraitFdWithLv(name, text, traitLv, true);
+  }catch(_e){ return text || ''; }
+}
+function _renderTraitFdWithLv(heroName, originalFd, traitLv, noTag){
   if(!originalFd) return '';
   if(typeof traitLv !== 'number') traitLv = 0;
-  // HL helper:Lv0 白色、Lv>0 紅橘色高亮
-  const HL = (txt) => (traitLv > 0)
-    ? '<span style="color:#ff8866;font-weight:900;">' + txt + '</span>'
-    : '<span style="color:#fff;font-weight:700;">' + txt + '</span>';
+  // HL helper:★ v5.494.0 一律彩色(橘金、粗體;原本 Lv0 是白色、Lv>0 才有色)
+  const HL = (txt) => '<span class="_lxps-trait-num" style="color:#ffb02e;font-weight:900;">' + txt + '</span>';
   // 等級標籤
   const _lvTag = ' <span style="color:#cc88ff;font-weight:900;background:rgba(200,120,255,0.15);padding:1px 8px;border-radius:6px;margin-left:4px;">Lv.' + (traitLv+1) + (traitLv>=4?' MAX':'') + '</span>';
   let fd = originalFd;
@@ -52618,7 +52750,7 @@ function _renderTraitFdWithLv(heroName, originalFd, traitLv){
   switch(heroName){
     // ── 一般「機率類」天賦(60% +4%/級 → Lv5 80%)──
     case '劍士': {
-      const pct = Math.min(100, 30 + traitLv * 5);
+      const pct = Math.min(100, 30 + traitLv * 4);   // ★ v5.494.0 每級 +4%(Lv5=46%):對齊升級表與 _kenshiReActChance(0.30+天賦Lv×0.04)
       fd = fd.replace(/有\s*30\s*%機率/g, '有 ' + HL(pct + '%') + ' 機率');
       fd = _lxpsFdChance(fd, 30, HL(pct + '%'));   // ★ v5.112.0 容錯：fd 實際寫「有 30% 機率」(% 與「機率」之間有空格)，舊行從未命中
       break;
@@ -52714,7 +52846,7 @@ function _renderTraitFdWithLv(heroName, originalFd, traitLv){
     case '刺客': case '吟遊詩人': case '警長': case '軍師':
     case '木靈使': case '陰陽師': case '學者':
     case '時空法師': case '田徑隊員': {
-      const pct = Math.min(100, 60 + traitLv * 5);
+      const pct = Math.min(100, 60 + traitLv * 4);   // ★ v5.494.0 每級 +4%(Lv5=76%):對齊 _TRAIT_LV_INFO「+4%/天賦級」與戰鬥實作(0.60+天賦Lv×0.04);原本寫 ×5 ⇒ 說明 80% 而實際 76%
       fd = fd.replace(/有\s*60\s*%機率/g, '有 ' + HL(pct + '%') + ' 機率');
       fd = _lxpsFdChance(fd, 60, HL(pct + '%'));                       // ★ v5.112.0 容錯：學者等 fd 寫「有 60% 機率」(有空格)
       fd = _lxpsFdRe(fd, '(有\\s*)60\\s*%(?=使目標)', HL(pct + '%'));  // ★ v5.112.0 時空法師 fd 寫「有60%使目標…」整句無「機率」二字
@@ -52731,7 +52863,7 @@ function _renderTraitFdWithLv(heroName, originalFd, traitLv){
       break;
     }
     case '武鬥家': {
-      const pct = Math.min(100, 30 + traitLv * 5);
+      const pct = Math.min(100, 30 + traitLv * 4);   // ★ v5.494.0 每級 +4%(Lv5=46%):對齊升級表
       fd = fd.replace(/有\s*30\s*%機率/g, '有 ' + HL(pct + '%') + ' 機率');
       break;
     }
@@ -52858,7 +52990,7 @@ function _renderTraitFdWithLv(heroName, originalFd, traitLv){
       break;
     }
     case '大天狗': case '酒吞童子': case '玉藻前': {
-      const pct = Math.min(100, 60 + traitLv * 5);
+      const pct = Math.min(100, 60 + traitLv * 4);   // ★ v5.494.0 每級 +4%(Lv5=76%):對齊升級表與玉藻前實作(0.60+天賦Lv×0.04)
       fd = fd.replace(/有\s*60\s*%\s*機率/g, '有 ' + HL(pct + '%') + ' 機率');
       break;
     }
@@ -53011,7 +53143,21 @@ function _renderTraitFdWithLv(heroName, originalFd, traitLv){
     // 八岐大蛇、寶箱怪等 BOSS 不升級,直接返回
   }
 
-  return fd + _lvTag;
+  // ★ v5.494.0 — switch 沒有專屬規則(或說明措辭與規則對不上)而整句沒被換過 ⇒ 走通用引擎,數字一律彩色顯示當前等級值
+  if(fd === originalFd){ fd = _lxpsTraitGeneric(heroName, originalFd, traitLv, HL); }
+  else if(traitLv > 0){
+    // switch 的專屬規則算出來「各等級都一樣」(例:弦樂團員舊註解寫固定 30%,但升級表是 30→70%)而升級表說會成長 ⇒ 以升級表為準(與「📖 查看升級表」同源)
+    try{
+      var _f0 = _renderTraitFdWithLv(heroName, originalFd, 0, true);
+      if(_f0 === fd){
+        var _g = _lxpsTraitGeneric(heroName, originalFd, traitLv, HL);
+        if(_g !== originalFd) fd = _g;
+      }
+    }catch(_eF0){}
+  }
+  // 說明文字本身沒有任何數字可染色 ⇒ 句尾補一枚彩色「當前等級效果值」
+  if(fd.indexOf('_lxps-trait-num') < 0){ fd += _lxpsTraitChip(heroName, traitLv, HL); }
+  return noTag ? fd : fd + _lvTag;
 }
 
 function _renderBurstFdWithLv(burstName, originalFd, burstLv){
@@ -57308,7 +57454,7 @@ function _renderHeroDetail(name, box) {
             <span style="font-size:28px;font-weight:800;color:#ffe066;">${trait.icon||''} <span style="font-size:32px;letter-spacing:3px;">${trait.name||name+'的天賦'}</span></span>
             <span style="font-size:18px;color:#aaffcc;background:rgba(0,200,100,0.15);border-radius:6px;padding:2px 8px;">天賦 Lv.${traitLv+1}${traitLv>=4?' (MAX)':''}</span>
           </div>
-          <div style="font-size:24px;color:#ffffff;line-height:1.6;margin-bottom:10px;">${_isSimple ? ((trait.sd||trait.desc)||'') : (trait.desc||'')}</div>
+          <div style="font-size:24px;color:#ffffff;line-height:1.6;margin-bottom:10px;">${_lxpsTraitDescHtml(name, (_isSimple ? ((trait.sd||trait.desc)||'') : (trait.desc||'')), traitLv)}</div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             ${_fullDescBtn('trait', name)}
             ${(typeof window._pgiCodexBtn === 'function') ? window._pgiCodexBtn('trait', name) : ''}

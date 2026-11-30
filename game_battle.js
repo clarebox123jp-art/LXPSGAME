@@ -1466,7 +1466,8 @@ function _checkBlindMiss(actor, actionType){
   // 強力失明(forecast._strong = true)成功率剩 30% → MISS 機率 70%
   // 普通失明:MISS 機率 50%
   const _isStrong = !!_fc._strong;
-  const _missRate = _isStrong ? 0.75 : 0.50;  // ★ v3.13.46 老師規格:普通命中-50% / 強力命中-75%
+  let _missRate = _isStrong ? 0.75 : 0.50;  // ★ v3.13.46 老師規格:普通命中-50% / 強力命中-75%
+  try{ const _de=getElemData(actor.element); if(_de&&_de.bonus_hit_pct) _missRate=Math.max(0,_missRate-_de.bonus_hit_pct); }catch(_){}   // ★ v5.494.0 暗屬性:命中 +15%(失明 MISS 率 -15 個百分點)
   if(Math.random() < _missRate){
     const _label = _isStrong ? '強力失明' : '失明';
     const _verb = actionType === 'skill' ? '技能施展'
@@ -10367,57 +10368,56 @@ function initGame(){
 const ELEMENT_DB = {
   water: {
     icon:'💧', name:'水', cls:'elem-water',
-    desc:'50%免疫冰凍/反射，HP上限+5',
-    bonus_hp:5,
+    desc:'50%免疫冰凍/反射，HP上限+10%',
+    bonus_hp_pct:0.10,
     immune50:['freeze','reflect'],
     vs_adv:['fire'], vs_dis:['wind'],   // 水剋火,被風剋
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
   },
   fire: {
     icon:'🔥', name:'火', cls:'elem-fire',
-    desc:'50%免疫封印攻擊/睡眠，攻擊+4',
-    bonus_atk:4,
+    desc:'50%免疫封印攻擊/睡眠，攻擊+10%',
+    bonus_atk_pct:0.10,
     immune50:['noatk','sleep'],
     vs_adv:['grass'], vs_dis:['water'],  // 火剋草,被水剋
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
   },
   wind: {
     icon:'🪽', name:'風', cls:'elem-wind',
-    desc:'50%免疫麻痺/減速，速度+4',
-    bonus_spd:4,
+    desc:'50%免疫麻痺/減速，速度+10%',
+    bonus_spd_pct:0.10,
     immune50:['para','spddown'],
     vs_adv:['water'], vs_dis:['earth'],  // 風剋水,被土剋
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
   },
   grass: {
     icon:'🌿', name:'草', cls:'elem-grass',
-    desc:'50%免疫禁止恢復/中毒，恢復效果+5',
-    bonus_healflat:5,
+    desc:'50%免疫禁止恢復/中毒，治療效果+15%',
+    bonus_heal_pct:0.15,
     immune50:['noheal_curse','poison'],
     vs_adv:['earth'], vs_dis:['fire'],   // 草剋土,被火剋
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
   },
   earth: {
     icon:'🪨', name:'土', cls:'elem-earth',
-    desc:'50%免疫能力降低/暈眩，受傷-4',
-    bonus_dmgreduce:4,
+    desc:'50%免疫能力降低/暈眩，受傷-10%',
+    bonus_dmgreduce_pct:0.10,
     immune50:['weakened','_cryDebuff','_dreamDebuff','stun'],
     vs_adv:['wind'], vs_dis:['grass'],   // 土剋風,被草剋
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
   },
   light: {
     icon:'⭐', name:'光', cls:'elem-light',
-    desc:'50%免疫封印技能/失明，特技+4',
-    bonus_sp:4,
+    desc:'50%免疫封印技能/失明，特技+10%',
+    bonus_sp_pct:0.10,
     immune50:['seal','forecast'],
     vs_adv:['dark'], vs_dis:['dark'],
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
   },
   dark: {
     icon:'🌙', name:'暗', cls:'elem-dark',
-    desc:'50%免疫封印物品/死亡宣告，攻擊+1/特技+1',
-    bonus_atk:2,
-    bonus_sp:2,
+    desc:'50%免疫封印物品/死亡宣告，命中/迴避+15%',
+    bonus_hit_pct:0.15, bonus_evade_pct:0.15,
     immune50:['nosell','deathmark'],
     vs_adv:['light'], vs_dis:['light'],
     adv_dmg_pct:0.10, dis_dmg_pct:-0.10
@@ -10443,11 +10443,36 @@ function elemIcon(elemKey){
 function applyElemBonus(h){
   const e=getElemData(h.element);
   if(!e) return;
-  if(e.bonus_hp){ h.hp+=e.bonus_hp; h.curHp+=e.bonus_hp; }
-  if(e.bonus_atk){ h.atk+=e.bonus_atk; }
-  if(e.bonus_sp){ h.sp+=e.bonus_sp; }
-  if(e.bonus_spd){ h.spd+=e.bonus_spd; }
-  // bonus_dmgreduce 在 doDmg 中動態讀取，不需在此修改數值
+  // ★ v5.494.0(老師 2026-11-30)屬性加成改百分比:HP/攻擊/特技/速度依「當下數值」×% 四捨五入;實際加了多少記在 h._elemAmt,拆除時照記錄扣回
+  const A = h._elemAmt || (h._elemAmt = {hp:0,atk:0,sp:0,spd:0});
+  if(e.bonus_hp_pct){ const v=Math.round(h.hp*e.bonus_hp_pct); h.hp+=v; h.curHp+=v; A.hp+=v; }
+  if(e.bonus_atk_pct){ const v=Math.round(h.atk*e.bonus_atk_pct); h.atk+=v; A.atk+=v; }
+  if(e.bonus_sp_pct){ const v=Math.round(h.sp*e.bonus_sp_pct); h.sp+=v; A.sp+=v; }
+  if(e.bonus_spd_pct){ const v=Math.round(h.spd*e.bonus_spd_pct); h.spd+=v; A.spd+=v; }
+  // 受傷-10%(土)、治療+15%(草)、命中/迴避+15%(暗)在 doDmg / 治療 / 命中判定中動態讀取
+}
+// ★ v5.494.0 拆除屬性加成:照 applyElemBonus 記下的實際數值扣回
+function _elemRevertAmt(h){
+  const A=h&&h._elemAmt; if(!A) return;
+  if(A.hp){ h.hp-=A.hp; h.curHp=Math.max(1,Math.min(h.curHp,h.hp)); }
+  if(A.atk) h.atk-=A.atk;
+  if(A.sp) h.sp-=A.sp;
+  if(A.spd) h.spd-=A.spd;
+  h._elemAmt={hp:0,atk:0,sp:0,spd:0};
+}
+// ★ v5.494.0 屬性加成文字(圖鑑/相剋圖/一覽表共用)
+function _elemBonusList(e, short){
+  const b=[]; if(!e) return b;
+  const P=v=>Math.round(v*100)+'%';
+  if(e.bonus_hp_pct) b.push(short?'HP+'+P(e.bonus_hp_pct):'HP上限+'+P(e.bonus_hp_pct));
+  if(e.bonus_atk_pct) b.push((short?'攻+':'攻擊+')+P(e.bonus_atk_pct));
+  if(e.bonus_sp_pct) b.push((short?'技+':'特技+')+P(e.bonus_sp_pct));
+  if(e.bonus_spd_pct) b.push((short?'速+':'速度+')+P(e.bonus_spd_pct));
+  if(e.bonus_heal_pct) b.push((short?'復+':'治療效果+')+P(e.bonus_heal_pct));
+  if(e.bonus_dmgreduce_pct) b.push((short?'減傷':'受傷-')+P(e.bonus_dmgreduce_pct));
+  if(e.bonus_hit_pct) b.push('命中/迴避+'+P(e.bonus_hit_pct));
+  if(e.bonus_energy) b.push(short?'能+'+e.bonus_energy:'能量+'+e.bonus_energy+'/回');
+  return b;
 }
 
 function getElemDmgMod(attacker, target){
@@ -10852,14 +10877,7 @@ function _epBuildAttrPanel(){
     const bc=ECOLOR[key]||'#fff';
     const imm=(e.immune50||[]).map(s=>SN[s]||s).join('・')||'—';
     const adv=(e.vs_adv||[]).map(k=>ELEMENT_DB[k]?ELEMENT_DB[k].name:k).join('・')||'—';
-    const bon=[];
-    if(e.bonus_hp) bon.push('HP+'+e.bonus_hp);
-    if(e.bonus_atk) bon.push('攻+'+e.bonus_atk);
-    if(e.bonus_sp) bon.push('技+'+e.bonus_sp);
-    if(e.bonus_spd) bon.push('速+'+e.bonus_spd);
-    if(e.bonus_healflat) bon.push('復+'+e.bonus_healflat);
-    if(e.bonus_dmgreduce) bon.push('減傷'+e.bonus_dmgreduce);
-    if(e.bonus_energy) bon.push('能+'+e.bonus_energy);
+    const bon=_elemBonusList(e,true);
     const bonStr = bon.length ? bon.join(' ') : '';
     const angle=(idx/n)*Math.PI*2-Math.PI/2;
     const lx=cx+r_label*Math.cos(angle), ly=cy+r_label*Math.sin(angle);
@@ -11143,10 +11161,7 @@ function confirmElemPick(){
     const oldKey=_epApplied[pos];
     const oldE=ELEMENT_DB[oldKey];
     if(oldE){
-      if(oldE.bonus_hp){ h.hp-=oldE.bonus_hp; h.curHp=Math.min(h.curHp,h.hp); }
-      if(oldE.bonus_atk) h.atk-=oldE.bonus_atk;
-      if(oldE.bonus_sp) h.sp-=oldE.bonus_sp;
-      if(oldE.bonus_spd) h.spd-=oldE.bonus_spd;
+      _elemRevertAmt(h);
     }
   }
   _epAssigned[pos]=key;
@@ -11241,10 +11256,7 @@ function autoRecommendElem(){
     if(_epApplied[i] && _epApplied[i]!==key){
       const oldE=ELEMENT_DB[_epApplied[i]];
       if(oldE){
-        if(oldE.bonus_hp){ h.hp-=oldE.bonus_hp; h.curHp=Math.min(h.curHp,h.hp); }
-        if(oldE.bonus_atk) h.atk-=oldE.bonus_atk;
-        if(oldE.bonus_sp)  h.sp -=oldE.bonus_sp;
-        if(oldE.bonus_spd) h.spd-=oldE.bonus_spd;
+        _elemRevertAmt(h);
       }
     }
     _epAssigned[i]=key; _epApplied[i]=key;
@@ -36577,6 +36589,19 @@ function doDmg(target, rawDmg, opts={}){
   //   必中技/爆發/反彈不受影響(對齊既有迴避規則),避免無限免傷
   if(!opts.ignoreEvasion && !opts.piercing && !opts.isRebound && !opts.mustHit
      && !window._burstCastActive && a && target && target.curHp>0 && a.side!==target.side){
+    // ★ v5.494.0 暗屬性:迴避 +15%;攻擊方若也是暗屬性,命中 +15% 抵銷之(最低 0)。必中技/爆發/反彈不受影響(同上方條件)
+    { const _tde=getElemData(target.element);
+      if(_tde && _tde.bonus_evade_pct){
+        const _ade=getElemData(a.element);
+        const _dr=Math.max(0,_tde.bonus_evade_pct-((_ade&&_ade.bonus_hit_pct)||0));
+        if(_dr>0 && Math.random()<_dr){
+          showShieldVFX(target,'evade'); showPopup(target,'MISS','miss');
+          log(`🌙 [${target.name}] 暗屬性迴避!`);
+          _showMissOnActor(a);
+          return 0;
+        }
+      }
+    }
     if(hasBuff(target,'_windEvade') && Math.random() < (target._windEvadeRate||0)){
       showShieldVFX(target,'evade'); showPopup(target,'MISS','miss');
       log(`🍃 [${target.name}] 疾風步迴避!`);
@@ -37807,7 +37832,7 @@ function doDmg(target, rawDmg, opts={}){
     }
   }
   // 土屬性:受傷-2
-  { const _te=getElemData(target.element); if(_te&&_te.bonus_dmgreduce) rawDmg=Math.max(0,rawDmg-_te.bonus_dmgreduce); }
+  { const _te=getElemData(target.element); if(_te&&_te.bonus_dmgreduce_pct) rawDmg=Math.max(0,Math.round(rawDmg*(1-_te.bonus_dmgreduce_pct))); }   // ★ v5.494.0 土:受傷 -10%(原固定 -4)
   // 聖騎士天賦：40%格擋，減少50%受傷
   if(target.name==='聖騎士' && target.curHp>0 && !hasStatus(target,'confused') && Math.random()<Math.min(1,0.60+_getTraitLv(target.name)*0.04+(window._cstHasN(target,'t1','聖騎士')?0.20:0))){
     rawDmg=Math.max(1,Math.ceil(rawDmg*0.5));
@@ -42510,7 +42535,7 @@ function doHeal(target, rawAmt, opts={}){
   }
   // 草屬性：恢復+2
   const _tge=getElemData(target&&target.element);
-  if(_tge&&_tge.bonus_healflat) amt+=_tge.bonus_healflat;
+  if(_tge&&_tge.bonus_heal_pct) amt=Math.round(amt*(1+_tge.bonus_heal_pct));   // ★ v5.494.0 草:治療效果 +15%(原固定 +5)
   amt=Math.max(0,Math.ceil(amt));
   try{ if(amt > 0 && target && !opts.isChaos && typeof G !== 'undefined' && G && Array.isArray(G._cstFcD) && G._cstFcD.length) amt = _cstHellHeal(target, amt); }catch(_eCstHlH){}   // ✨ 命星 火法師 s2「業火之地星」(場上沒有命星戰場卡 ⇒ 不變)
   // ════════════════════════════════════════════════════════════════
@@ -72116,17 +72141,10 @@ function stopIllusSparkles(){
       berserk:'狂亂',spddown:'遲緩',hellfire:'燃燒',exhaust:'技能費+1',forecast:'失明',
       stubbornDebuff:'怨念強化',poison:'劇毒',
       weakened:'能力降低',_cryDebuff:'能力降低',_dreamDebuff:'能力降低'};
-    var imm=(ed.immune50||[]).map(function(s){return SN[s]||s;}).join('、')||'—';
+    var imm=(ed.immune50||[]).map(function(s){return SN[s]||s;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join('、')||'—';
     var adv=(ed.vs_adv||[]).map(function(k){return ELEMENT_DB[k]?ELEMENT_DB[k].name:k;}).join('、')||'—';
     var dis=(ed.vs_dis||[]).map(function(k){return ELEMENT_DB[k]?ELEMENT_DB[k].name:k;}).join('、')||'—';
-    var bon=[];
-    if(ed.bonus_hp)bon.push('HP+'+ed.bonus_hp);
-    if(ed.bonus_atk)bon.push('攻擊+'+ed.bonus_atk);
-    if(ed.bonus_sp)bon.push('特技+'+ed.bonus_sp);
-    if(ed.bonus_spd)bon.push('速度+'+ed.bonus_spd);
-    if(ed.bonus_healflat)bon.push('恢復+'+ed.bonus_healflat);
-    if(ed.bonus_dmgreduce)bon.push('受傷-'+ed.bonus_dmgreduce);
-    if(ed.bonus_energy)bon.push('能量+'+ed.bonus_energy+'/回');
+    var bon=_elemBonusList(ed,false);
     var bc={water:'#55bbff',fire:'#ff7733',wind:'#44cc66',grass:'#88bb22',earth:'#aa7733',light:'#ffdd22',dark:'#9944cc'}[key]||'var(--gold)';
     el.style.borderColor=bc;
     el.style.boxShadow='0 0 30px '+bc+'66,0 0 60px rgba(0,0,0,0.8)';
@@ -72163,21 +72181,15 @@ function _openAllElemPopup(cx,cy){
   var SN={freeze:'冰凍',reflect:'反射',noatk:'封印攻擊',sleep:'睡眠',para:'麻痺',
     spddown:'遲緩',noheal_curse:'禁止恢復',berserk:'狂亂',exhaust:'技能費+1',
     trap:'禁動',seal:'封印技能',nosell:'封印物品',deathmark:'死亡宣告',stun:'暈眩',
-    poison:'中毒',forecast:'失明',stubbornDebuff:'怨念強化',booklock:'禁書封鎖',confused:'疑惑'};
+    poison:'中毒',forecast:'失明',stubbornDebuff:'怨念強化',booklock:'禁書封鎖',confused:'疑惑',
+    weakened:'能力降低',_cryDebuff:'能力降低',_dreamDebuff:'能力降低'};
   var EKEYS=['water','fire','grass','earth','wind','light','dark'];
   var rows=EKEYS.map(function(key){
     var ed=ELEMENT_DB[key];
     var bc={water:'#55bbff',fire:'#ff7733',wind:'#44cc66',grass:'#88bb22',earth:'#aa7733',light:'#ffdd22',dark:'#9944cc'}[key]||'#fff';
-    var imm=(ed.immune50||[]).map(function(s){return SN[s]||s;}).join('、')||'—';
+    var imm=(ed.immune50||[]).map(function(s){return SN[s]||s;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join('、')||'—';
     var adv=(ed.vs_adv||[]).map(function(k){return ELEMENT_DB[k]?ELEMENT_DB[k].name:k;}).join('、')||'—';
-    var bon=[];
-    if(ed.bonus_hp)bon.push('HP+'+ed.bonus_hp);
-    if(ed.bonus_atk)bon.push('攻擊+'+ed.bonus_atk);
-    if(ed.bonus_sp)bon.push('特技+'+ed.bonus_sp);
-    if(ed.bonus_spd)bon.push('速度+'+ed.bonus_spd);
-    if(ed.bonus_healflat)bon.push('恢復+'+ed.bonus_healflat);
-    if(ed.bonus_dmgreduce)bon.push('受傷-'+ed.bonus_dmgreduce);
-    if(ed.bonus_energy)bon.push('能量+'+ed.bonus_energy+'/回');
+    var bon=_elemBonusList(ed,false);
     return '<tr style="border-bottom:1px solid rgba(255,255,255,0.06)">'+
       '<td style="color:'+bc+';font-size:30px;font-weight:500;padding:9px 15px;white-space:nowrap">'+ed.icon+' '+ed.name+'</td>'+
       '<td style="font-size:24px;color:#ccc;padding:7px 12px">'+ed.desc+'</td>'+
@@ -82584,10 +82596,10 @@ window._diagnoseTreasure = function(heroName){
         // 取元素加成
         const _elemData = (h.element && typeof ELEMENT_DB !== 'undefined') ? ELEMENT_DB[h.element] : null;
         const _elemBonus = _elemData ? {
-          hp:  _elemData.bonus_hp  || 0,
-          atk: _elemData.bonus_atk || 0,
-          sp:  _elemData.bonus_sp  || 0,
-          spd: _elemData.bonus_spd || 0,
+          hp:  (h._elemAmt&&h._elemAmt.hp)  || 0,
+          atk: (h._elemAmt&&h._elemAmt.atk) || 0,
+          sp:  (h._elemAmt&&h._elemAmt.sp)  || 0,
+          spd: (h._elemAmt&&h._elemAmt.spd) || 0,
         } : { hp:0, atk:0, sp:0, spd:0 };
         const _elemStr = _elemData ? (_elemData.icon+_elemData.name) : '(無元素)';
         console.group(h.name+'('+h.side+'-'+h.pos+') 元素:'+_elemStr);
@@ -91822,10 +91834,7 @@ window._FM_DEFS = {
   }
   function elemBonusOff(h){
     var e = elemInfo(h.element); if(!e || !h.element) return;
-    if(e.bonus_hp){ h.hp -= e.bonus_hp; if(h.curHp > 0) h.curHp = Math.max(1, Math.min(h.curHp, h.hp)); }
-    if(e.bonus_atk) h.atk -= e.bonus_atk;
-    if(e.bonus_sp) h.sp -= e.bonus_sp;
-    if(e.bonus_spd) h.spd -= e.bonus_spd;
+    _elemRevertAmt(h);
   }
   function elemSwap(h, k, dur){
     if(!h || !k) return;
