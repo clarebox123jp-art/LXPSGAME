@@ -1859,6 +1859,11 @@
   // 播放全畫面 GIF 特效 (持續 1.6 秒後淡出)
   window._wbPlayFullscreenFx = function(fxKey, opts){
     opts = opts || {};
+    // ★ v5.497.0 龍王爆發已改播登場動畫 ⇒ 同一個爆發流程的 burst_* 全畫面 GIF 不再疊播(震動照舊)
+    if(/^burst_/.test(String(fxKey)) && Date.now() < (window._wbBurstVidOnUntil || 0)){
+      if(opts.shake){ try{ var _ba = document.getElementById('wb-battle-area'); if(_ba){ _ba.classList.add('wb-screen-shake'); setTimeout(function(){ _ba.classList.remove('wb-screen-shake'); }, 600); } }catch(_){} }
+      return;
+    }
     const url = _WB_FX_URLS[fxKey];
     if(!url){
       console.warn('[WB-FX] 未知特效 key:', fxKey);
@@ -1895,6 +1900,7 @@
 
   // 爆發技動畫(沿用主程式既有的 BURST 動畫,呼叫 playBurstAnimation 或 fallback)
   window._wbPlayBurstAnimation = function(){
+    if(Date.now() < (window._wbBurstVidOnUntil || 0)) return;   // ★ v5.497.0 已改播火山炎龍王登場動畫
     try{
       // 主程式有自己的爆發動畫(playBurstAnimation 或 _showBurstCutscene),嘗試呼叫
       if(typeof playBurstAnimation === 'function'){
@@ -2422,6 +2428,61 @@
   };
   // GM/老師測試用:console 執行 _wbTestDragonIntro('shenhai_water_dragon') 不論 READY 都直接預覽該龍王動畫
   window._wbTestDragonIntro = function(bossId){ return window._wbPlayDragonIntro(bossId); };
+
+  /* ★ v5.497.0(老師 2026-11-30 22:24/22:25)龍王使用爆發技時,戰鬥畫面上方的龍王靜態圖改播該龍王的登場動畫,
+     取代原本的爆發全畫面 GIF(_wbPlayFullscreenFx 'burst_*' / _wbPlayBurstAnimation)。
+     影片蓋住龍王大血條與龍王圖,但「不蓋到下方的友方英雄卡」:覆蓋層 = #gc 寬度、從 #gc 頂端到我方卡片最上緣。
+     沒有登場動畫(READY 未設)/讀不到/動畫關閉 ⇒ 完全照舊播 GIF。不擋流程(傷害結算照原本計時),可點影片跳過。 */
+  window._wbBurstVidOnUntil = 0;
+  window._wbDragonBurstVideo = function(boss){
+    try{
+      if(window._lxpsFxDisabled && window._lxpsFxDisabled()) return false;
+      var bid = null, L = window.WORLD_BOSS_LINEUP || [], i;
+      for(i = 0; i < L.length; i++){ if(L[i] && boss && L[i].name === boss.name){ bid = L[i].id; break; } }
+      if(!bid && typeof window._wbGetCurrentBossId === 'function') bid = window._wbGetCurrentBossId();
+      var cfg = window._WB_DRAGON_INTRO_MAP && window._WB_DRAGON_INTRO_MAP[bid];
+      if(!cfg || !(window._WB_DRAGON_INTRO_READY && window._WB_DRAGON_INTRO_READY[bid])) return false;
+      var gc = document.getElementById('gc'); if(!gc) return false;
+      var gr = gc.getBoundingClientRect(); if(!gr.width || !gr.height) return false;
+      var bot = gr.bottom, k;
+      for(k = 0; k < 8; k++){
+        var c = document.getElementById('card-p1-' + k);
+        if(c){ var cr = c.getBoundingClientRect(); if(cr.height > 0 && cr.top > gr.top + 40 && cr.top < bot) bot = cr.top; }
+      }
+      var h = Math.max(120, Math.round(bot - gr.top - 6));
+      var old = document.getElementById('_wb-dragon-burst-ov'); if(old && old.parentNode) old.parentNode.removeChild(old);
+      var ov = document.createElement('div');
+      ov.id = '_wb-dragon-burst-ov';
+      ov.style.cssText = 'position:fixed;left:' + Math.round(gr.left) + 'px;top:' + Math.round(gr.top) + 'px;width:' + Math.round(gr.width) + 'px;height:' + h + 'px;'
+        + 'z-index:650;background:#000;opacity:0;transition:opacity 0.3s ease;overflow:hidden;cursor:pointer;'
+        + '-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 26px),transparent 100%);';
+      var v = document.createElement('video');
+      v.src = './' + encodeURIComponent(cfg.mp4);
+      v.playsInline = true; v.preload = 'auto'; v.controls = false; v.muted = true; v.defaultMuted = true;
+      v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('muted','');
+      v.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;';
+      ov.appendChild(v);
+      try{ if(window._lxpsBvWhiteOut) window._lxpsBvWhiteOut(v, ov); }catch(_eW){}   // 最後 0.3 秒飛白(同爆發影片規則)
+      var done = false, to = null;
+      var fin = function(){
+        if(done) return; done = true;
+        try{ if(to) clearTimeout(to); }catch(_){}
+        try{ ov.style.opacity = '0'; }catch(_){}
+        setTimeout(function(){ try{ if(ov.parentNode) ov.parentNode.removeChild(ov); }catch(_){} }, 340);
+      };
+      ov.addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} fin(); });
+      v.addEventListener('ended', fin);
+      v.addEventListener('error', fin);
+      to = setTimeout(fin, 8000);
+      document.body.appendChild(ov);
+      requestAnimationFrame(function(){ try{ ov.style.opacity = '1'; }catch(_){} });
+      try{ if(window._bvApplyBgmVol) window._bvApplyBgmVol(v); else v.muted = true; }catch(_){}   // 音量跟音樂設定(靜音就靜音)
+      var pr = v.play();
+      if(pr && pr.catch) pr.catch(function(){ try{ v.muted = true; var p2 = v.play(); if(p2 && p2.catch) p2.catch(fin); }catch(_e2){ fin(); } });
+      window._wbBurstVidOnUntil = Date.now() + 300;   // 同一個爆發流程裡的 burst_* GIF 不播
+      return true;
+    }catch(_e){ return false; }
+  };
 
   // ════════════════════════════════════════════════════════════════════
   // ★ v4.0 (2026-05-17) — 世界 BOSS 戰接入主程式 advStartBattle() 系統
@@ -4454,6 +4515,7 @@
   //   5. 強制把 _wbActionCount = 2,讓爆發後不再追擊普攻(爆發已太強)
   function _wbAdvBossBurst(boss){
     const G = (typeof window._wbGetG === "function") ? window._wbGetG() : window.G;
+    try{ if(typeof window._wbDragonBurstVideo === 'function') window._wbDragonBurstVideo(boss); }catch(_eDbv){}   // ★ v5.497.0 爆發時播登場動畫(取代爆發 GIF)
     if(boss && boss.name === '翠綠森龍王'){ _wbGrassBossBurst(boss); return; }   // ★ v3.13.73 — 草龍王走自己的爆發
     if(boss && boss.name === '山岳地龍王'){ _wbEarthBossBurst(boss); return; }   // ★ v3.15.17 — 地龍王走自己的爆發
     if(boss && boss.name === '深淵海龍王'){ _wbWaterBossBurst(boss); return; }   // ★ v3.15.98 — 海龍王走自己的爆發

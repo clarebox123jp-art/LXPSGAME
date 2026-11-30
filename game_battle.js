@@ -7988,6 +7988,7 @@ function _bvStatDownImmune(h, label){
   }catch(_eBvIm){ return false; }
 }
 function addStatus(h,t,dur=1){
+  try{ if(window.LXPS_FX && LXPS_FX.noteAct) LXPS_FX.noteAct(h); }catch(_eFxNa){}   /* ★ v5.497.0 記下 BOSS 技能的目標(只記不改) */
   if(!h||h.curHp<=0) return;
   try{ if(h._mzPort && window._URMZ && window._URMZ.statusBlock(h, t)) return; }catch(_eMzSb){}   // ★ v5.391.0 回港中不受任何狀態
   try{ if(h.name === '太空人' && window._SR7 && window._SR7.statusBlock(h, t)) return; }catch(_eSr7Sb){}   // ★ v5.376.0 SR 七職人:太空人天賦「太空訓練」不會暈眩/睡眠
@@ -8662,6 +8663,7 @@ function addStatus(h,t,dur=1){
   }catch(_eTwDh){ console.warn('[v5.312.0 至寶 不利狀態回血]', _eTwDh); }
 }
 function addBuff(h,t,dur=1){
+  try{ if(window.LXPS_FX && LXPS_FX.noteAct) LXPS_FX.noteAct(h); }catch(_eFxNa){}   /* ★ v5.497.0 記下 BOSS 技能的目標(只記不改) */
   if(!h||h.curHp<=0) return;
   try{ if(window._URMZ && typeof G !== 'undefined' && G && G._urmz && window._URMZ.buffBlock(h, t)) return; }catch(_eMzBb){}   // ★ v5.391.0 媽祖千里眼:對手不能隱身/迴避;鄭成功紅衣大砲星
   // ✨ 命星 偵探 s2「揭露真面目星」:被揭露者 2 回合內無法獲得隱身/迴避(欄位只由點亮的命星寫入 ⇒ 未點亮時恆不成立)
@@ -34697,6 +34699,7 @@ function _wbContribUid(opts){
 function doDmg(target, rawDmg, opts={}){
   // opts: {ignoreBuffs, ignoreEvasion, piercing, isSkill}
   try{ if(window.LXPS_FX && LXPS_FX.noteHit) LXPS_FX.noteHit(target, opts); }catch(_eFxH){}   /* ★ v5.492.0 爆發 WebP:記錄這次爆發打到誰(只記,不影響傷害) */
+  try{ if(window.LXPS_FX && LXPS_FX.noteAct) LXPS_FX.noteAct(target); }catch(_eFxNa){}   /* ★ v5.497.0 記下 BOSS 技能的目標 */
   // ★ v5.376.0 SR 七職人:太空人迴避/主廚代替承傷(回 -1 = 這次不成立)、魔法少女變身增傷、主廚減傷
   if(rawDmg > 0 && target && window._URMZ){ try{ const _mzr = window._URMZ.preDmg(target, rawDmg, opts || {}); if(_mzr === -1) return 0; if(typeof _mzr === 'number' && _mzr > 0) rawDmg = _mzr; }catch(_eMzPd){} }   // ★ v5.391.0 UR 媽祖/鄭成功:回港中不受傷、順風耳減傷、千里眼必中、潮汐/大潮增傷
   if(rawDmg > 0 && target && window._ZS12 && opts && opts.actor){ try{ rawDmg = window._ZS12.preDmg(target, rawDmg, opts); }catch(_eZs12P){} }   // ★ v5.422.0 獅子星神 王者之怒(我方每倒下 1 人 +10%)
@@ -42473,6 +42476,7 @@ function _healCurseGate(target, amt){
 try{ window._healCurseGate = _healCurseGate; }catch(_eHCG2){}
 
 function doHeal(target, rawAmt, opts={}){
+  try{ if(window.LXPS_FX && LXPS_FX.noteAct) LXPS_FX.noteAct(target); }catch(_eFxNa){}   /* ★ v5.497.0 記下 BOSS 技能的目標 */
   try{ if(rawAmt > 0 && target && window._URMZ && typeof G !== 'undefined' && G && G._urmz) rawAmt = window._URMZ.healMul(target, rawAmt, opts || {}); }catch(_eMzHm){}   // ★ v5.391.0 回港中不吃治療;順風令命星
   if(!(rawAmt > 0) && target && target._mzPort) return 0;
   try{ if(rawAmt > 0 && window._SR7) window._SR7.onHeal(target, rawAmt, opts || {}); }catch(_eSr7Oh){}   // ★ v5.376.0 七職人 雙人合聲:技能治療跟唱
@@ -64688,6 +64692,7 @@ function aiUseSkill(a,sk,cost,pref){
   const n=sk.n;
   log(`[${a.name}] 使用 [${n}]`);
   showActionLabel(a, n+'！');
+  try{ if(window.LXPS_FX && LXPS_FX.actBegin) LXPS_FX.actBegin(a, n); }catch(_eFxAb){}   /* ★ v5.497.0 BOSS/魔物技能:分支沒呼叫 playSkillFX 時補播 WebP 模板 */
   try{ if(sk && !sk.p && cost>0) _lxpsConsumeNextSkillDiscount(a); }catch(_eNsdA){}   /* 審查 B1:0 能量技能不消耗,與手動一致 */   // 🔧 v5.258.0 舊 bug:AI 真正施放才消耗「下次技能省能」(評估 s1/s2 費用時不再誤用)
   try{ if(sk && !sk.p) _cstFxB1CastLog(a, sk); }catch(_eCstFxLogA){}   // 🔧 v5.258.0 舊 bug:(命星審查)幽魂暗狐 b1 能量 -1 的 log(AI 真正施放時)
   try{ if(sk && !sk.p && a){ if(a._cstAzBr) window._cstAzS2Use(a); if(typeof G !== 'undefined' && G && Array.isArray(G._cstFcD) && G._cstFcD.length) window._cstBmB2Boom(a); if(typeof G !== 'undefined' && G && G._cstQqOn) window._cstQqS2Cast(a, sk); } }catch(_eCstS8Ca){}   // ✨ v5.271.0 命星 ⚙ 青炎龍王 s2 烙印用掉/炸彈客 b2 未爆彈/窮奇 s2 多目標判定(AI)
