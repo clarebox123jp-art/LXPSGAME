@@ -8193,7 +8193,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 (function(){
 'use strict';
 
-var MG_VER = 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
+var MG_VER = 'v1.487.0';   /* ★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
 void 'v1.472.0';   /* ★ v1.472.0(2026-11-27 21:10・老師「寵物個體化第 3 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 5/9/11 節,裁定 D/L/M/N)— ①本島 19 種專屬池 ISL_PX(各 4 天賦+4 技能,每隻隨機帶 2+2;舊存檔用 uid|id 固定種子補抽;外島 12 種下一次)②天賦走 islPetTal/islPartyTal 單一出口(+islPxTal,數值吃品級)③戰鬥 3 招:u.xcmds/u.xcd,每招各自冷卻+公共冷卻 2,自動 islBtCmdPick、手動預覽視窗每招一顆鈕④📘 訓練書 ISL.pxBook(阿獺常駐 500/萬獸之王 400,夥伴卡「換技能」自選)⑤星盤馴獸星域 islPxInit 只改效果與說明(幸運 8%/馴獸之心 SR+3 SSR+1/心有靈犀 傳承 50%/羈絆守護 升階+3/萬獸共鳴 每隻 SR+ +1% 最多 3/萬獸之王 升階+5 訓練書 8 折)⑥說明頁 ISL_PET_NEWS_V 2→3;反彈/自我修復/每回合補全隊/閃開 四條戰鬥紀錄改成通用文字。 */
 void 'v1.471.0';   /* ★ v1.471.0(2026-11-27 21:01・老師「遇到寵物如果身上剛好沒有攜帶食物,寵物現在會留在原地等待(用寵物在營地的角色圖即可),最多等到主角睡覺之前都可以來招募。主角睡覺後寵物就會離去等下次再遇。」)— 一般遭遇(islPetEncounterOpen)與重複遭遇(islPetDupOpen)沒食物 ⇒ islPetWaitAdd 登記 ISL.petWait(種類/區/日/座標/重複時先抽好的那一隻),場景畫營地同款角色圖+「🍽 等你帶○○來」泡泡(islPetWaitPaint,進場景時畫);主角走近 <100px 自動再開遭遇視窗(islTick 移動時 islPetWaitNear;走開 >150px 才再觸發);送出食物 islPetWaitDel;睡覺換日 islNewDay → islPetWaitClear(日誌「等不到你,回到森林裡了」)。等待的那一隻跨重讀檔編號被占用 ⇒ islPetGet 重新給號。含 v1.470.0(寵物個體化第 2 輪,尚未上傳)。island_db 零改動。 */
 void 'v1.470.0';   /* ★ v1.470.0(2026-11-27 20:35・老師「寵物個體化第 2 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 7/8/10 節)— ①重複遭遇:這一區沒有沒收服的夥伴時,已擁有的種類採集類活動成功 6% 再遇到(同種一天 1 次,ISL.petDupDay),🌈 傳說擁有過後在原調查區 2%;以前答過題 ⇒ 送喜歡的食物就加入(裁定 E);NPC 4 位唯一;阿獺換購的在夥伴卡「🦦 再換一隻」。②營地空間提示「還能再收留幾隻(n/2)」+ 先看新來這一隻(islPetMiniHtml)。③滿 2 隻 ⇒ 三選一 islPetDupChoose(放生一隻舊的換新的/放棄新的,食物不退)。④🍃 放生 islPetReleaseOpen:裝備卸回、離開編組/出來逛,回饋貝幣 N20/R40/SR80/SSR150 + 1 份最愛食物,經驗傳承 30% 自選對象(可給三選一的新來的),離別禮 🍇 islPetReleaseFruitP,SR 以上再確認,日誌附自然教育小語;放生最後一隻可以,圖鑑保留(petDex),之後再遇到送食物就回來;傳說任務改看 islPetEver。⑤⬆ 打倒頭目升階:撐到戰鬥結束(沒倒下、沒被旋風吹走 _wasGone)的夥伴每隻頭目 10%(islPetsGainAfterWin)。⑥同種 2 隻前置:islPetCount 改「幾種」、islPetIndN 個體數、選隊友一隻一張卡(同格換同種另一隻 OK)、圖鑑 ×2/🍃、物品包餵食/飽足標籤/夜襲守衛改個體、章節外島夥伴數只算種類。⑦📢 說明頁 ISL_PET_NEWS_V 1→2(三張 NEW 卡)。island_db 零改動。 */
@@ -13558,6 +13558,7 @@ function mgBattleInit(x){
   if(neff){ var _ne1 = tx(mgEff2Text(nh, true)); neff.innerHTML = esc(tx(mgBurstDef(mgHeroCls(nh)).npc)) + mgEff2Html(_ne1); }
   var fz = $('bt-frz'); if(fz) fz.classList.remove('on');
   show('mgbattle');
+  setTimeout(function(){ try{ mgFxPreload(ph); mgFxPreload(nh); }catch(efx){} }, 1200);   /* ★ v1.487.0 — 預抓雙方爆發 WebP(一人 1~3 支) */
   mgBattlePaint();
   /* 預抓雙方爆發 GIF(小圖)與立繪已在上面觸發 */
   try{ var g1 = new Image(); g1.src = mgBurstGifUrl(ph); var g2 = new Image(); g2.src = mgBurstGifUrl(nh); }catch(e){}
@@ -13574,6 +13575,7 @@ function mgBattleClear(){
      mgBurstFx 開始播放時會把用到的 sfx id 記進全域 _mgBurstSfxIds,這裡連同 sfx-burst-use 一併停掉;
      開場的 #bt-cine(名稱大字+立繪淡入)如果還沒淡出完也一併移除,避免下一場戰鬥開場時畫面疊影。 */
   var cine = $('bt-cine'); if(cine && cine.parentNode) cine.parentNode.removeChild(cine);
+  var lxfx = $('mg-lxfx'); if(lxfx) lxfx.innerHTML = '';   /* ★ v1.487.0 — 卡上的爆發 WebP 一併清掉(計時器到時找不到 _BT 也不會再播) */
   mgSfxStop('sfx-burst-use');
   mgSfxStopList(_mgBurstSfxIds);
   _mgBurstSfxIds = [];
@@ -15412,6 +15414,96 @@ function mgM3SkillAtk(){
   return true;
 }
 
+/* ★ v1.487.0(2026-11-30・老師 11-30 裁定乙「技能特效接進小遊戲:38 位新畫改播卡上段落、80 支重做換 WebP」)— 極限爆發 WebP 特效。
+   素材與大對抗 v5.492.0 共用 repo 根目錄 fx/(rm 重做 80 支、burst 新畫段落;同源 ../fx/,SW 的 ASSET 快取 cache-first)。
+   小遊戲不引用主程式 skill_fx.js(獨立 PWA 鐵律),資料表 MG_LXFX 由 skill_fx.js 的 D.BN／D.RM 依英雄名換算後內嵌:
+   ①BN = 小遊戲收錄的新畫英雄(24 位)→ 段落 [檔名, 位置, 毫秒];1 對 1 戰鬥:ta/t1/tm 播對手卡、aa/s 播自己卡;ta/aa 寬版放大、其餘單張。
+     雙星姊妹固定播光星單體(小遊戲沒有型態切換);射手星神只播主箭(1 對 1 沒有溢出轉移)。新畫英雄不再播全螢幕 GIF,tint+招式名照舊。
+   ②RM = 80 支重做的原 GIF 名;英雄爆發 GIF 同名 ⇒ 全螢幕改讀 fx/rm/同名.webp,讀不到(onerror)退回原 GIF。
+   WebP 不支援(1×1 解碼測試)⇒ 全部維持原本 GIF。進戰鬥時預抓雙方英雄的素材(Blob,每次播放各給 blob 網址讓動畫從第一格開始)。 */
+var MG_LXFX = { BN:{"呂布":[["B26_enemy_hit","tm8",1100]],"蚩尤":[["B27_enemy_all","ta",2300]],"諸葛亮":[["B28_enemy_all","ta",2300],["B28_ally_all","aa",2000]],"麻吉喵‧Nico":[["B25_enemy_one","t1",2600],["B25_self","s",1450]],"御雲使‧沐雲雪":[["B24_ally_all","aa",2300]],"鋁合金暴龍":[["B04_enemy_all","ta",1900],["B04_ally_all","aa",1400]],"雙星姊妹":[["B05_enemy_one_光星","t1",1200],["B05_enemy_all_暗星","ta",1750]],"炸彈客":[["B06_enemy_all","ta",2000]],"地府酋長":[["B07_enemy_all","ta",1850],["B07_enemy_one","t1",1400]],"維京海盜船長":[["B08_enemy_all","ta",1750],["B08_self","s",1400]],"神槍手":[["B09_enemy_hit","tm4",1000]],"操偶師":[["B10_ally_all","aa",1900]],"美人魚‧角角":[["B11_enemy_hit","tm10",800],["B11_ally_all","aa",1550]],"幽幽":[["B12_enemy_all","ta",1850],["B12_ally_all","aa",1500]],"我的豚豚":[["B14_enemy_hit","tm2",1200]],"小鬼貓與兔":[["B13_enemy_one","t1",1900]],"金牛星神":[["B29_self","s",1900],["B29_ally_all","aa",1650]],"雙子星神":[["B30_enemy_one","t1",2100],["B30_enemy_all","ta",1800]],"天秤星神":[["B31_enemy_one","t1",2200],["B31_enemy_all","ta",1750],["B31_ally_all","aa",1350]],"天蠍星神":[["B32_enemy_one","t1",1950],["B32_enemy_all","ta",1900]],"射手星神":[["B33_enemy_one","t1",2000],["B33_enemy_hit","tm3",750]],"摩羯星神":[["B34_enemy_all","ta",2200],["B34_self","s",1650]],"水瓶星神":[["B35_enemy_all","ta",2400]],"張飛":[["B36_enemy_all","ta",2200],["B36_self","s",1500]]}, RM:{"BUG修復":1,"三道地裂":1,"俠盜飛梭":1,"元素智慧1":1,"冰封末日":1,"刀光":1,"劍神連斬":1,"動物大軍":1,"召喚":1,"召喚上古四凶獸":1,"吸入漩渦門":1,"四聖降臨":1,"地火爆炸":1,"地球上投":1,"基因結構":1,"多火球射線":1,"大強化":1,"天籟之音":1,"天雷":1,"太陽火球":1,"審判光束":1,"怒雷狂襲":1,"持續神聖光芒":1,"摩天爆破煙火祭":1,"救救昏倒夥":1,"數位代碼":1,"數位數字飛舞":1,"日月同輝":1,"星空祝福":1,"時空穿梭":1,"時間壓縮":1,"最後之盾":1,"最終殿堂":1,"極速閃燃":1,"正義制裁":1,"死神之鐮":1,"毀滅禁咒":1,"水龍攻擊":1,"治療特效":1,"泡好一杯茶":1,"泡泡升起":1,"流星箭雨":1,"流浪者之歌":1,"深海大漩渦":1,"漣漪":1,"火雨":1,"烈焰爆發":1,"煙霧爆開":1,"爆炸地裂":1,"爆炸煙霧2":1,"璀璨聖光":1,"生氣的布丁奶茶":1,"真理之門":1,"神威風獵":1,"神木復仇之火":1,"神樂舞":1,"神樹恩澤":1,"神鬼盡滅":1,"禁錮":1,"禍世邪魅":1,"紫光籠罩吸收":1,"聖十字光輝":1,"聚氣":1,"舞動音符":1,"花瓣飛起":1,"花草搖曳":1,"萬物創生":1,"萬鏡映虛獄":1,"謝幕掌聲":1,"負荷超載":1,"輻射核砲":1,"逆轉神技":1,"靈魂收割":1,"音樂舞動":1,"飛劍":1,"駭客程式碼":1,"鬼王饗宴":1,"魔尊覺醒":1,"鮮血契約":1,"龍捲風":1} };
+var _mgFx = { ok: null, blob: {}, wait: {}, bad: {}, live: 0 };
+(function(){ try{ var im = new Image(); im.onload = function(){ _mgFx.ok = (im.width > 0); }; im.onerror = function(){ _mgFx.ok = false; };
+  im.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='; }catch(e){ _mgFx.ok = false; } })();
+function mgFxOn(){ return _mgFx.ok === true; }
+function mgFxUrl(p){ return MG_IMG_BASE + 'fx/' + p.split('/').map(encodeURIComponent).join('/') + '.webp'; }
+function mgFxLoad(p, cb){
+  if(_mgFx.blob[p]){ cb(_mgFx.blob[p]); return; }
+  if(_mgFx.bad[p]){ cb(null); return; }
+  if(_mgFx.wait[p]){ _mgFx.wait[p].push(cb); return; }
+  _mgFx.wait[p] = [cb];
+  var done = function(b){ var a = _mgFx.wait[p] || [], i; delete _mgFx.wait[p]; if(b) _mgFx.blob[p] = b; else _mgFx.bad[p] = 1; for(i = 0; i < a.length; i++){ try{ a[i](b); }catch(e){} } };
+  try{
+    if(typeof fetch !== 'function'){ done(null); return; }
+    fetch(mgFxUrl(p), { credentials: 'omit' }).then(function(r){ return (r && r.ok) ? r.blob() : null; }).then(function(b){ done(b && b.size > 0 ? b : null); }, function(){ done(null); });
+  }catch(e){ done(null); }
+}
+function mgFxRmName(h){
+  try{
+    var u = (h && h.gif) ? h.gif : mgBurstDef(mgHeroCls(h)).gif;
+    var n = decodeURIComponent(String(u || '').split('?')[0].split('/').pop()).replace(/\.(gif|webp|png)$/i, '');
+    return (n && MG_LXFX.RM.hasOwnProperty(n)) ? n : null;
+  }catch(e){ return null; }
+}
+function mgFxSegs(h){
+  if(!mgFxOn() || !h || !MG_LXFX.BN.hasOwnProperty(h.n)) return null;
+  var s = MG_LXFX.BN[h.n], o = [], i;
+  for(i = 0; i < s.length; i++){
+    if(h.n === '雙星姊妹' && /暗星/.test(s[i][0])) continue;
+    if(h.n === '射手星神' && s[i][1].slice(0, 2) === 'tm') continue;
+    o.push(s[i]);
+  }
+  return o.length ? o : null;
+}
+function mgFxPreload(h){
+  if(!mgFxOn() || !h) return;
+  var s = mgFxSegs(h), i, n, noop = function(){};
+  if(s){ for(i = 0; i < s.length; i++) mgFxLoad('burst/' + s[i][0], noop); return; }
+  n = mgFxRmName(h); if(n) mgFxLoad('rm/' + n, noop);
+}
+function mgFxLayer(){
+  var L = $('mg-lxfx');
+  if(!L){ L = document.createElement('div'); L.id = 'mg-lxfx'; L.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:121;'; document.body.appendChild(L); }
+  return L;
+}
+/* 播在某側卡片的立繪框上:單張寬 = 立繪寬 ×1.75、置中;寬版(768×384)寬 = 立繪寬 ×1.9、底部 84% 對齊立繪下緣;不超出視窗左右 */
+function mgFxShow(p, side, wide, ms){
+  mgFxLoad(p, function(b){
+    if(!b || !_BT || _mgFx.live >= 8) return;
+    var card = $('bt-' + side), el = card ? (card.querySelector('.bt-img') || card) : null; if(!el) return;
+    var r = el.getBoundingClientRect(); if(r.width <= 0) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var w = Math.min(r.width * (wide ? 1.9 : 1.75), vw * 0.98), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if(wide){ cy = r.bottom - (w / 2) * 0.34; cx = Math.max(w / 2, Math.min(vw - w / 2, cx)); }
+    var u = null; try{ u = URL.createObjectURL(b); }catch(e){ return; }
+    var im = document.createElement('img'); _mgFx.live++;
+    im.alt = ''; im.className = 'mg-lxfx-img';
+    im.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:' + w + 'px;height:auto;transform:translate(-50%,-50%);pointer-events:none;';
+    im.src = u; mgFxLayer().appendChild(im);
+    setTimeout(function(){ _mgFx.live--; try{ im.src = ''; }catch(e){} if(im.parentNode) im.parentNode.removeChild(im); try{ URL.revokeObjectURL(u); }catch(e){} }, (ms || 1200) + 120);
+  });
+}
+/* 依段落順序播,回傳整段長度(毫秒);段落間隔跟大對抗 skill_fx.js playBurst 相同(上一段 55%、最少 0.5 秒) */
+function mgFxPlayBurst(side, segs){
+  var opp = (side === 'p') ? 'n' : 'p', t = 0, end = 0, i;
+  for(i = 0; i < segs.length; i++){
+    (function(sg, delay){
+      setTimeout(function(){
+        var p = 'burst/' + sg[0], who = sg[1], ms = sg[2], j, n, gap;
+        if(who === 'ta') mgFxShow(p, opp, true, ms);
+        else if(who === 'aa') mgFxShow(p, side, true, ms);
+        else if(who === 's') mgFxShow(p, side, false, ms);
+        else if(who.slice(0, 2) === 'tm'){ n = +who.slice(2) || 1; gap = n > 6 ? 150 : 280; for(j = 0; j < n; j++){ (function(dj){ setTimeout(function(){ mgFxShow(p, opp, false, ms); }, dj); })(j * gap); } }
+        else mgFxShow(p, opp, false, ms);
+      }, delay);
+    })(segs[i], t);
+    var cur = segs[i], d = cur[2];
+    if(cur[1].slice(0, 2) === 'tm'){ var nn = +cur[1].slice(2) || 1; d = (nn - 1) * (nn > 6 ? 150 : 280) + cur[2]; }
+    end = Math.max(end, t + d);
+    if(segs[i + 1]) t += Math.max(500, (cur[1].slice(0, 2) === 'tm' ? ((+cur[1].slice(2) || 1) - 1) * ((+cur[1].slice(2) || 1) > 6 ? 150 : 280) + cur[2] * 0.6 : cur[2]) * 0.55);
+  }
+  return end;
+}
 /* ★ v1.30.0(老師需求 2026-09-08)— 爆發完整演出,仿大對抗 _showBurstCinematic:
    ①角色全身立繪蓋滿該側半個畫面(玩家左/NPC右)+向中央淡出的漸層 ②集中效果線 GIF 全螢幕疊加
    ③招式名巨字(震動+發光動畫,玩家金色/NPC紅色) —— 三者同時淡入,維持約 0.95 秒後一起淡出,
@@ -15472,9 +15564,30 @@ function mgBurstFx(side, h, d, effText, cb){
     var wrap = document.createElement('div'); wrap.id = 'bt-burstfx';
     wrap.style.background = (h && h.tint) ? h.tint : (d.tint || 'rgba(255,255,255,.15)');
     var url = mgBurstGifUrl(h) + '?t=' + Date.now();
-    wrap.innerHTML = '<img class="gif" src="' + url + '" alt="" onerror="this.style.display=\'none\';">'
-                   + '<div class="bt-bfname' + (side === 'n' ? ' npc' : '') + '">' + esc(h.n) + '　' + esc(h.bn || tx(d.name)) + '</div>';
+    /* ★ v1.487.0 — 技能特效 WebP:新畫英雄 ⇒ 不播全螢幕 GIF,改在卡上依段落播(整段長度當 dur);重做的 GIF ⇒ 改讀 fx/rm 同名 WebP,讀不到退回原 GIF。WebP 不支援 ⇒ 完全照舊 */
+    var _fxSegs = null, _fxRm = null, _fxBlobUrl = null;
+    try{ _fxSegs = mgFxSegs(h); if(!_fxSegs && mgFxOn()) _fxRm = mgFxRmName(h); }catch(efx){ _fxSegs = null; _fxRm = null; }
+    if(_fxSegs){
+      wrap.innerHTML = '<div class="bt-bfname' + (side === 'n' ? ' npc' : '') + '">' + esc(h.n) + '　' + esc(h.bn || tx(d.name)) + '</div>';
+    }else{
+      wrap.innerHTML = '<img class="gif" alt="">'
+                     + '<div class="bt-bfname' + (side === 'n' ? ' npc' : '') + '">' + esc(h.n) + '　' + esc(h.bn || tx(d.name)) + '</div>';
+      var _gimg = wrap.querySelector('img.gif');
+      if(_gimg){
+        if(_fxRm){
+          var _bb = _mgFx.blob['rm/' + _fxRm];
+          if(_bb){ try{ _fxBlobUrl = URL.createObjectURL(_bb); }catch(eb){ _fxBlobUrl = null; } }
+          if(!_bb) mgFxLoad('rm/' + _fxRm, function(){});
+          _gimg.onerror = function(){ if(!this._lxFb){ this._lxFb = 1; this.src = url; } else { this.style.display = 'none'; } };
+          _gimg.src = _fxBlobUrl || mgFxUrl('rm/' + _fxRm);
+        }else{
+          _gimg.onerror = function(){ this.style.display = 'none'; };
+          _gimg.src = url;
+        }
+      }
+    }
     document.body.appendChild(wrap);
+    if(_fxSegs){ try{ dur = Math.min(4500, Math.max(1200, mgFxPlayBurst(side, _fxSegs) + 200)); }catch(efx2){} }
     var card = $('bt-' + side); if(card){ card.classList.add('casting'); setTimeout(function(){ card.classList.remove('casting'); }, dur); }
     var sfx = (h && h.sfx && h.sfx.length) ? h.sfx : [['sfx-powerup', 0.7]], i;
     for(i = 0; i < sfx.length; i++){ if($(sfx[i][0])) playSfx(sfx[i][0], Math.min(1, (sfx[i][1] || 0.8) * 0.8)); }
@@ -15482,6 +15595,7 @@ function mgBurstFx(side, h, d, effText, cb){
     _mgBurstSfxIds = []; for(i = 0; i < sfx.length; i++){ _mgBurstSfxIds.push(sfx[i][0]); } _mgBurstSfxIds.push('sfx-powerup');   /* ★ v1.58.0 — 記錄這輪用到的 sfx id,供中途離開戰鬥時 mgBattleClear 收尾停用 */
     setTimeout(function(){
       if(wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      if(_fxBlobUrl){ try{ URL.revokeObjectURL(_fxBlobUrl); }catch(erv){} }   /* ★ v1.487.0 */
       var _stopIds = [], _si; for(_si = 0; _si < sfx.length; _si++){ _stopIds.push(sfx[_si][0]); }
       _stopIds.push('sfx-powerup');
       mgSfxStopList(_stopIds);   /* ★ v1.58.0 — 畫面消失的同一刻,明確停止這次爆發用到的所有音效,不管音檔本身還剩多長 */
