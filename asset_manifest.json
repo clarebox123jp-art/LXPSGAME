@@ -1,9 +1,9 @@
 {
 "_comment": "LXPSGAME 完整下載素材總表(v5.319.0 起)。由交付腳本從 repo 自動產生,不可手寫。files = repo 根目錄＋avatar_parts/(不含 minigame/),同一張圖有 webp/jpg/png 多種格式時只列一種(webp > jpg > png),totalBytes 為其總大小;minigame = minigame/img 與 minigame/audio 全部檔名(相對 minigame/),供「完整下載小遊戲」補齊題圖(網址由小遊戲 mgPicUrl 組)。新增素材後請重新產生,排在 game_adv.js 之前上傳。",
-"generatedFor": "v5.501.0",
+"generatedFor": "v5.504.0",
 "generatedAt": "2026-11-30",
 "count": 1630,
-"totalBytes": 686145954,
+"totalBytes": 686141070,
 "files": [
 "101大樓BOSS.webp",
 "2-1傳送.mp3",
