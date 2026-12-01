@@ -17,6 +17,21 @@
 // ════════════════════════════════════════════════════════════════════════
 
 window.GAME_CHANGELOG = [
+  // v5.515.0 — SR 英雄 6 位穿皮膚有爆發動畫(玩家公告)
+  // ★ v5.515.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.495.0 那筆退場。
+  {
+    ver: 'v5.515.0',
+    date: '2026-12-01',
+    title: '🎬 又有 6 位 SR 英雄有爆發動畫了',
+    brief: [
+      '🎬 時空法師「時光迴廊」、大力士「所向無敵」、學者「知識燈塔」、神射手「百步穿雲」、舞者「翩翩起舞」、光法師「聖光降臨」,穿上商店皮膚放爆發技能時,會播放專屬的 3 秒動畫!',
+      '👗 要穿上對應的皮膚才會播;沒穿皮膚時跟原本一樣。'
+    ],
+    items: [
+      '★ v5.515.0【爆發動畫】repo 根目錄新增 時空法師/大力士/學者/神射手/舞者/光法師動畫.mp4(Google Vids 原片剪成 3.000 秒、540×960、24fps);game_battle.js _BURST_VIDEO_DB 新增 6 筆(skin: time_corridor/invincible/wisdom_light/cloud_shot/graceful_dance/holy_descend)。',
+      '★ v5.515.0【素材總表】asset_manifest.json 補上 6 支影片,count 1649→1655、totalBytes +5,598,021、generatedFor v5.515.0。'
+    ],
+  },
   // v5.514.0 — SR 英雄 6 位穿皮膚有爆發動畫(玩家公告)
   // ★ v5.514.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.494.0 那筆退場。
   {
@@ -317,23 +332,7 @@ window.GAME_CHANGELOG = [
       '★ v5.496.0【龍王登場】world-boss.js _WB_DRAGON_INTRO_READY 補 shenhai_water_dragon、xingchen_omni_dragon(新影片 深淵海龍王登場動畫.mp4 首格龍頭完整、星辰幻龍王登場動畫.mp4);翠綠森 Gemini 生成失敗待補。asset_manifest 加新檔。'
     ]
   },
-  // v5.495.0 — 命星效果看得到、戰鬥狀態不再擠成一大片(玩家公告)
-  // ★ v5.495.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.475.0 那筆退場。
-  {
-    ver: 'v5.495.0',
-    date: '2026-11-30',
-    title: '🌟 命星效果寫進技能說明、📋 戰鬥狀態一行看完',
-    brief: [
-      '🌟 英雄圖鑑的天賦、技能、極限爆發說明下面,會用彩色發光的字寫出對應的命星效果(青藍＝強化、紫粉＝新機制、琥珀＝新增效果);還沒點亮的命星用灰色顯示。',
-      '⚔️ 戰鬥中按技能旁的「?」或看英雄資料時,也會列出這位英雄已經點亮的命星效果。',
-      '📋 戰鬥卡片上的好狀態、壞狀態改成同一行的直式小標籤(顏色跟以前一樣);點一下這一行,就會跳出放大的小視窗,列出全部狀態、效果和還剩幾回合。'
-    ],
-    items: [
-      '★ v5.495.0【命星補充】game_adv.js 新增 window._lxpsCstAddHtml(hero, part, opt)/_lxpsCstAttr/_LXPS_CST_TY:讀 constellation_db.js s.{t1,t2,s1,s2,b1,b2}.fd/sd/ty,技能槽依命星 k 對技能名;英雄物件讀 h._cst.lit 只列已點亮,英雄名(圖鑑)讀 _cstLit 並列出灰色未點亮;命星內數字白熱發光。命星文字獨立渲染,不經 _renderSkillFdWithLv/_renderBurstFdWithLv。',
-      '★ v5.495.0【接點】圖鑑 _renderHeroDetail 天賦/S1/S2/極限爆發說明;_sdpBtn 物件帶 _cstHero/_cstPart ⇒ data-cstadd,showSkillDetailPopup 附在說明後;戰鬥卡 ?、行動面板技能 ?(含被動)、爆發面板 ?、英雄預覽(技能/爆發/天賦 ? 與內文)。',
-      '★ v5.495.0【狀態列】game_battle.js renderCard .card-status2 加 class _lxps-strow:單行不換行、直式 15px 小標籤(沿用原 .stag 顏色,注入 <style id="lxps-strow-css">)、超過 9 個收成「+N」(_lxpsStRowFit);點這一行 _lxpsStRowClick ⇒ _lxpsStatusPopOpen(h) 視窗列出不利/有利/其他標記的名稱、效果(STATUS_DESCS/BUFF_DESCS)、剩餘回合;正在選目標(G.pendingTarget)時不攔截。'
-    ]
-  },
+  // v5.495.0 — 命星效果看得到、戰鬥狀態不再擠成一大片(玩家公告)(已退場;v5.515.0 那輪移除)
   // v5.494.0 — 天賦數字變彩色、屬性加成改成百分比(玩家公告)(已退場;v5.514.0 那輪移除)
   // v5.493.0 — 編組更快:替換技能頁取消(玩家公告)(已退場;v5.513.0 那輪移除)
   // v5.492.0 — 技能與極限爆發特效換新畫風(玩家公告)(已退場;v5.512.0 那輪移除)
