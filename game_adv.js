@@ -27477,6 +27477,14 @@ window._clearAccountLocalData = function(reason){
       if(_w && e && e.target && _w.contains(e.target)) return;
     }catch(_){}
     if(_isStopped || _loggingOut) return;
+    // ★ v5.506.0 登入守護 — 成功登入後 30 分鐘保障期內,任何操作都算有效操作(保障期內不做閒置登出,也不吃掉學生的觸碰)
+    try{
+      if(typeof window._lxpsShieldActive === 'function' && window._gUserId && window._lxpsShieldActive(window._gUserId)){
+        _lastActivityTs = _now();
+        _flushToStorage(false);
+        return;
+      }
+    }catch(_){}
     // ★ v5.248.0 — 已經超過門檻(典型:睡了一整個週末,醒來第一下觸碰比計時器先到)⇒
     //   這一下不能把時間救回來,也不能點到後面的遊戲;交給 _tick 判定(彈確認或直接登出)。
     if(_now() - _lastActivityTs >= IDLE_TIMEOUT_MS){
@@ -27613,6 +27621,33 @@ window._clearAccountLocalData = function(reason){
       document.body.appendChild(pop);
       _doneMsg = document.getElementById('_idle-logout-done-msg');
     } catch(_){}
+    /* ★★ v5.506.0 登入守護 — 閒置登出前先預檢(不登出、不存檔):
+         ・成功登入未滿 30 分鐘 ⇒ 取消這次登出(保障期內不自動登出;計時錯亂或別的帳號留下的計時器才會走到這裡)。
+         ・目前登入的已經不是這一頁的帳號/別的分頁已換人登入/別的分頁正在用這個帳號 ⇒ 這一頁是上一位留下的舊分頁:
+           只停用這個分頁,不登出(登出是整個瀏覽器共用的,會把正在玩的那一位登出)、不存檔(這一頁的資料是舊的)、不導向 Google 登出。
+       學生自己按「💾 存檔並登出休息」不受保障期限制。 */
+    const _idleManual = (reason === 'manual_confirm_idle');
+    const _idleUid = window._gUserId || _currentUid || null;
+    if(!_idleManual && typeof window._lxpsGuardedSignOut === 'function'){
+      let _pre = 'ok';
+      try{ _pre = await _withTimeout(window._lxpsGuardedSignOut({ uid: _idleUid, kind: 'auto', reason: 'idle', dryRun: true }), 4000); }catch(_ePre){ _pre = 'ok'; }
+      if(_pre === 'shielded'){
+        console.warn('🛡️ [閒置自動登出 v5.506.0] 成功登入未滿 30 分鐘 ⇒ 取消這次登出');
+        try{ const _dm = document.getElementById('_idle-logout-done'); if(_dm) _dm.remove(); }catch(_){}
+        _loggingOut = false;
+        _lastActivityTs = _now();
+        _flushToStorage(true);
+        return;
+      }
+      if(_pre === 'other_user' || _pre === 'persisted_other' || _pre === 'other_tab'){
+        console.warn('🛡️ [閒置自動登出 v5.506.0] 這個分頁已不是目前的使用者(' + _pre + ')⇒ 只停用這個分頁,不登出');
+        _loggingOut = false;
+        try{ window._idleAutoLogoutStop(); }catch(_){}
+        try{ const _dm3 = document.getElementById('_idle-logout-done'); if(_dm3) _dm3.remove(); }catch(_){}
+        try{ if(typeof window._lxpsNeutralizeTab === 'function') window._lxpsNeutralizeTab('閒置登出預檢:' + _pre); }catch(_){}
+        return;
+      }
+    }
     window._idleAutoLogoutStop();
     // ★ v3.15.0 — 老師回報修正:自動登出後清除本機「上次活躍時間戳」,
     //   否則玩家重新登入時 _idleAutoLogoutStart 又讀到 >30 分鐘的舊戳記 →
@@ -27649,9 +27684,24 @@ window._clearAccountLocalData = function(reason){
       }
     } catch(e) { console.warn('[閒置自動登出] 存檔失敗', e); }
     // 2) 直接 signOut(不走 gSignOut 全套,因為等下會 reload,跑半套就好)
+    let _idleSo = 'done';
     try {
-      if(window._fbSignOut) await _withTimeout(window._fbSignOut(), 6000);
+      // ★ v5.506.0 — 指定登出對象與種類(學生自己按的 = manual;計時觸發 = auto)
+      if(window._fbSignOut) _idleSo = await _withTimeout(window._fbSignOut({ kind: _idleManual ? 'manual' : 'auto', reason: 'idle', uid: _idleManual ? null : _idleUid }), 9000);
     } catch(e) { console.warn('[閒置自動登出] signOut 失敗', e); }
+    if(typeof window._lxpsSignOutRefused === 'function' && window._lxpsSignOutRefused(_idleSo)){
+      // 預檢之後情況變了(存檔那幾秒內換人登入/保障開始)⇒ 沒有登出:取消或只停用這個分頁,不清狀態、不導向 Google 登出
+      console.warn('🛡️ [閒置自動登出 v5.506.0] 登出沒有執行(' + _idleSo + ')');
+      try{ sessionStorage.removeItem('lxps_just_logged_out'); }catch(_){}
+      _loggingOut = false;
+      if(_idleSo === 'shielded'){
+        try{ const _dm2 = document.getElementById('_idle-logout-done'); if(_dm2) _dm2.remove(); }catch(_){}
+        try{ window._idleAutoLogoutStart(_idleUid); }catch(_){}
+      } else {
+        try{ if(typeof window._lxpsNeutralizeTab === 'function') window._lxpsNeutralizeTab('閒置登出:' + _idleSo); }catch(_){}
+      }
+      return;
+    }
     try { window._gUserId = null; window._fbUser = null; window._lxpsLoggedInThisSession = false; } catch(_){}
     try { if(typeof window._lxpsClearPwPassed === 'function') window._lxpsClearPwPassed(); } catch(_){}   // ★ v5.305.0 二次密碼通過標記一併清掉
     // 3) 更新提示文字
@@ -27672,6 +27722,14 @@ window._clearAccountLocalData = function(reason){
     if(_isStopped || _loggingOut) return;
     if(window._lxpsGmTrustedNoIdle) return;  // ★ v3.16.32 GM 信任裝置免閒置登出(雙保險;_idleAutoLogoutStop 已停計時器)
     if(!window._gUserId) return;  // 訪客模式不啟用(沒帳號可登出)
+    // ★ v5.506.0 登入守護 — 成功登入後 30 分鐘保障期內不判定閒置(保障期一過立刻照原規則判定,真的 30 分鐘沒操作照樣登出)
+    try{
+      if(typeof window._lxpsShieldActive === 'function' && window._lxpsShieldActive(window._gUserId)){
+        if(_warningShown) _closeWarning('shield');
+        _lastTickTs = _now();
+        return;
+      }
+    }catch(_){}
     const now = _now();
     // ★ v5.248.0 — 偵測睡眠:兩次 tick 間隔太久 = 計時器被 iOS 凍結過(關螢幕/鎖屏/放一整個週末)
     const slept = !!(_lastTickTs && (now - _lastTickTs) > SLEEP_GAP_MS);
@@ -32271,6 +32329,7 @@ window.gameCloudLoad = async function(uid) {
     window._lxpsAuthoritativeGmFresh = false;
     window._lxpsAuthoritativeData = null;
     if(window._fbLoadSlot && window._fbLoad){
+      const _rrT0 = Date.now();   // ★ v5.506.0
       // 並行讀三槽,任一成功就算雲端可達(allSettled)
       const _r = await Promise.allSettled([
         window._fbLoadSlot(uid, 'live'),
@@ -32286,6 +32345,27 @@ window.gameCloudLoad = async function(uid) {
         _e._allSlotsFailed = true;
         throw _e;
       }
+      /* ★★ v5.506.0(2026-12-01・老師「登入後必定讀取雲端最新豐富檔案後才算成功登入」)— 三槽都要是「伺服器確認的最新資料」才算讀到 ★★
+         舊版:三槽只要有一槽讀到就往下(其餘逾時當成沒有),而且允許本機快取頂替。25 台平板同時登入、校網壅塞時,
+           常常只有主檔讀到、live/safe 兩槽逾時 ⇒ 用可能過時的主檔進場(另外兩槽比較新的進度沒比到),
+           或某槽拿到的是幾十秒前的快取 ⇒ 學生看到的不是自己最新、最完整的存檔(「沒有正確讀取到帳號資料」)。
+         新版:主檔＋live＋safe 任何一槽「讀取失敗」或「來自本機快取」⇒ 這次讀取不算數(拋出,外層會重試;重試仍不行就顯示
+           「讀取存檔中…/再試一次」,不進場、不存檔、也不登出)。伺服器明確回覆「這一槽不存在」(新玩家/沒有 safe 槽)算讀到。 */
+      try{
+        if(typeof window._lxpsSlotReadFresh === 'function'){
+          const _names = ['live', 'safe', 'main'];
+          const _bad = [];
+          _names.forEach(function(nm, i){
+            if(_r[i].status !== 'fulfilled') _bad.push(nm + ':讀取失敗');
+            else if(!window._lxpsSlotReadFresh(uid, nm, _rrT0 - 50)) _bad.push(nm + ':本機快取');
+          });
+          if(_bad.length){
+            const _e2 = new Error('存檔沒有全部從伺服器讀到最新(' + _bad.join('、') + ')');
+            _e2._notAllServer = true;
+            throw _e2;
+          }
+        }
+      }catch(_eStrict){ if(_eStrict && _eStrict._notAllServer) throw _eStrict; }
       // ════════════════════════════════════════════════════════════════════
       // ★ v3.16.87(2026-06-29)— 登入「權威下載」(老師裁示·杜絕跨帳號污染殘槽復活)
       // ────────────────────────────────────────────────────────────────────
@@ -32724,6 +32804,74 @@ window.gameCloudLoad = async function(uid) {
 //   ⚠ 只合流「進行中」的那一次；完成後再呼叫（例如進關前重讀）照常重新讀取，行為零改動。
 window._gameCloudLoadOnce = window.gameCloudLoad;
 window._lxpsCloudLoadInflight = null;
+/* ════════════════════════════════════════════════════════════════════════════
+ * ★★ v5.506.0(2026-12-01・老師「登入後必定讀取雲端最新豐富檔案後才算成功登入」)— 讀檔自動重試 ★★
+ *   舊版:雲端讀不到(校網壅塞、平板剛喚醒 wifi 還沒連上)⇒ 立刻跳「資料載入失敗,請重新整理」。學生按重新整理 = 整頁重來,
+ *     又要過一次共用平板攔截,運氣不好就被當成殘留帳號登出 ⇒「登入後沒讀到資料、接著被登出」。
+ *   新版:讀不到就在原頁自動重試(不重新整理、不登出),最多 5 輪、間隔 2/4/6/8 秒,頂端顯示「正在讀取你的雲端存檔…」;
+ *     讀到(主檔＋兩個存檔槽都是伺服器最新)才算登入成功。5 輪都失敗才出現視窗,按鈕是「再試一次」(同樣在原頁)。
+ *   重試期間 _lxpsShowLoadFailedModal 不顯示視窗,只把原因記在 _lxpsCloudLoadRetry.lastFail(game_battle.js)。
+ * ════════════════════════════════════════════════════════════════════════════ */
+window._lxpsCloudLoadRetry = { active: false, lastFail: null, attempt: 0 };
+window._lxpsCloudLoadBanner = function(msg){
+  try{
+    var el = document.getElementById('_lxps-cloudload-banner');
+    if(!msg){ if(el) el.remove(); return; }
+    if(!el){
+      el = document.createElement('div');
+      el.id = '_lxps-cloudload-banner';
+      el.setAttribute('data-lxps-no-pczoom', '1');
+      el.style.cssText = 'position:fixed;left:50%;top:max(12px,3vmin);transform:translateX(-50%);z-index:2147483600;'
+        + 'max-width:92vw;box-sizing:border-box;padding:0.7em 1.3em;border-radius:1em;'
+        + 'background:rgba(40,28,8,0.95);border:2px solid #ffcc55;color:#ffe9b0;font-weight:900;text-align:center;'
+        + 'font-size:clamp(15px,calc(1.2vmin + 9px),26px);line-height:1.5;box-shadow:0 0 24px rgba(255,190,80,0.45);'
+        + 'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;pointer-events:none;';
+      (document.body || document.documentElement).appendChild(el);
+    }
+    el.textContent = msg;
+  }catch(_){}
+};
+window._lxpsCloudLoadWithRetry = async function(uidArg, uidResolved){
+  const _ctl = window._lxpsCloudLoadRetry;
+  const _uid = uidResolved || uidArg || null;
+  const _WAITS = [0, 2000, 4000, 6000, 8000];
+  const _authNow = function(){ try{ return (typeof window._lxpsAuthUid === 'function') ? window._lxpsAuthUid() : (window._gUserId || null); }catch(_){ return window._gUserId || null; } };
+  const _loaded = function(){ return !!(_uid && window._progressLoaded === true && window._dataReadyForUid === _uid); };
+  let _res, _lastReason = null;
+  for(let _i = 0; _i < _WAITS.length; _i++){
+    if(_i > 0){
+      // 還是同一位同學登入中才重試(已登出/已換人 ⇒ 停)
+      if(!_uid || _authNow() !== _uid) break;
+      const _cute = (window._artStyle === 'cute');
+      window._lxpsCloudLoadBanner((_cute ? '☁️ 網路有點慢,正在再讀一次你的存檔…(第 ' : '☁️ 網路較慢,正在重新讀取你的雲端存檔…(第 ') + (_i + 1) + ' 次,請不要關閉)');
+      await new Promise(function(r){ setTimeout(r, _WAITS[_i]); });
+      if(_authNow() !== _uid) break;
+      try{ window._cloudLoadDone = false; }catch(_){}     // 等讀檔的地方繼續等,不要帶著空資料往下走
+    }
+    _ctl.active = true; _ctl.lastFail = null; _ctl.attempt = _i + 1;
+    try{ _res = await window._gameCloudLoadOnce(uidArg || _uid); }
+    catch(_eL){ _ctl.lastFail = '讀取例外:' + ((_eL && _eL.message) || _eL); }
+    if(_loaded()){ _lastReason = null; break; }
+    _lastReason = _ctl.lastFail;
+    if(!_lastReason) break;                               // 沒讀到但也不是「雲端讀取失敗」(未登入被請回首頁、讀檔期間換帳號)⇒ 不重試
+    if(/ownerUid/.test(String(_lastReason))) break;       // 讀到的不是這個帳號的資料 ⇒ 重試沒有意義,直接顯示視窗
+    console.warn('[gameCloudLoad v5.506.0] 第 ' + (_i + 1) + ' 輪沒有讀到完整的雲端存檔:' + _lastReason);
+  }
+  _ctl.active = false; _ctl.lastFail = null;
+  window._lxpsCloudLoadBanner('');
+  if(_loaded()){
+    if(_ctl.attempt > 1){ try{ if(typeof window._showSimpleToast === 'function') window._showSimpleToast('✅ 雲端存檔讀取成功!', 'ok'); }catch(_){} }
+    try{ const _m = document.getElementById('_lxps-load-failed-modal'); if(_m) _m.remove(); }catch(_){}
+    try{ if(typeof window._lxpsOnCloudLoadOk === 'function') window._lxpsOnCloudLoadOk(_uid); }catch(_){}
+  } else if(_lastReason){
+    try{ window._cloudLoadDone = true; }catch(_){}
+    // 還是同一位同學登入中才顯示「再試一次」視窗(已登出/被維修、停權擋下/已換人 ⇒ 不顯示)
+    try{ if(_uid && _authNow() === _uid && typeof window._lxpsShowLoadFailedModal === 'function') window._lxpsShowLoadFailedModal(_lastReason); }catch(_){}
+  } else {
+    try{ window._cloudLoadDone = true; }catch(_){}
+  }
+  return _res;
+};
 window.gameCloudLoad = function(uid){
   let _u = uid;
   try{
@@ -32731,12 +32879,12 @@ window.gameCloudLoad = function(uid){
   }catch(_){}
   try{
     const _inf = window._lxpsCloudLoadInflight;
-    if(_u && _inf && _inf.uid === _u && _inf.p && (Date.now() - _inf.at) < 30000){
+    if(_u && _inf && _inf.uid === _u && _inf.p && (Date.now() - _inf.at) < 300000){   // ★ v5.506.0 30 秒 → 5 分鐘(含自動重試的整段時間都合流,避免兩組重試同時跑)
       console.info('[gameCloudLoad v5.152.0] 同 uid 讀取進行中,合流共用同一次結果 uid=' + String(_u).slice(0,8));
       return _inf.p;
     }
   }catch(_){}
-  const _p = window._gameCloudLoadOnce(uid);
+  const _p = window._lxpsCloudLoadWithRetry(uid, _u);   // ★ v5.506.0(舊:window._gameCloudLoadOnce(uid))
   if(_u){
     window._lxpsCloudLoadInflight = { uid: _u, p: _p, at: Date.now() };
     const _clear = function(){ try{ if(window._lxpsCloudLoadInflight && window._lxpsCloudLoadInflight.p === _p) window._lxpsCloudLoadInflight = null; }catch(_){} };
@@ -69288,15 +69436,32 @@ async function _lgAfterSignIn(user){
   }catch(_){}
   await gameCloudLoad(user.uid);
   try{ if(window._waitForCloudReady) await window._waitForCloudReady(15000); }catch(_){}
-  /* ★ v5.216.0 — 從荒島/小遊戲入口登入的：直接導頁過去(不彈「進度載入完畢」視窗，那是冒險模式的東西)；導頁失敗才退回冒險。 */
-  if(_pendingEntry){
-    var _went = false;
-    try{ _went = !!window._lxpsGoPendingEntry(_pendingEntry); }catch(_){ _went = false; }
-    if(_went) return;
+  /* ★ v5.506.0(老師「登入後必定讀取雲端最新豐富檔案後才算成功登入」)— 讀檔成功才往下(進冒險/導去荒島)。
+     舊版不管有沒有讀到都往下:跳「進度載入完畢」、開冒險頁,再被冒險頁的守門擋回來重讀一次。
+     現在 gameCloudLoad 自己會重試;全部失敗時畫面上是「再試一次」視窗 —— 這裡先停住,把後半段留給重試成功時接著做
+     (game_battle.js _lxpsLoadFailedRetry 會呼叫 window._lxpsLateLoadResume.fn)。 */
+  var _lgFinish = function(){
+    /* ★ v5.216.0 — 從荒島/小遊戲入口登入的：直接導頁過去(不彈「進度載入完畢」視窗，那是冒險模式的東西)；導頁失敗才退回冒險。 */
+    if(_pendingEntry){
+      var _went = false;
+      try{ _went = !!window._lxpsGoPendingEntry(_pendingEntry); }catch(_){ _went = false; }
+      if(_went) return;
+    }
+    // ★ v3.11.14 — 確認雲端最豐富資料已覆蓋本地後,跳「進度載入完畢」視窗
+    try{ if(typeof window._lxpsShowProgressLoadedPopup === 'function') window._lxpsShowProgressLoadedPopup(); }catch(_){}
+    openAdventureOverlay();
+  };
+  if(!(window._progressLoaded === true && window._dataReadyForUid === user.uid)){
+    var _stillMe = false;
+    try{ _stillMe = ((typeof window._lxpsAuthUid === 'function') ? window._lxpsAuthUid() : window._gUserId) === user.uid; }catch(_){}
+    if(_stillMe){
+      console.warn('[登入閘門 v5.506.0] 雲端存檔還沒讀到 → 先不進冒險,等「再試一次」成功後接著進');
+      window._lxpsLateLoadResume = { uid: user.uid, fn: _lgFinish, at: Date.now() };
+    }
+    return;
   }
-  // ★ v3.11.14 — 確認雲端最豐富資料已覆蓋本地後,跳「進度載入完畢」視窗
-  try{ if(typeof window._lxpsShowProgressLoadedPopup === 'function') window._lxpsShowProgressLoadedPopup(); }catch(_){}
-  openAdventureOverlay();
+  window._lxpsLateLoadResume = null;
+  _lgFinish();
 }
 
 /* ★★ v5.250.0(老師「部分 iPad 登入卡很久進不了遊戲」)— 25 台同時開機時,登入元件(game_cloud.js 1.6MB + Firebase SDK)
@@ -84425,8 +84590,20 @@ function _sessionForceLogout(){
   // ★ v5.137.0 — 同 _showLogoutPin:標記「這是登出造成的重載」,本次不吃裝置信任放行
   try{ sessionStorage.setItem('lxps_just_logged_out', String(Date.now())); }catch(_){}
   if(window._fbSignOut){
-    Promise.resolve(window._fbSignOut()).catch(function(e){ console.warn('[被踢下線登出] 失敗(仍重載)', e); })
-      .then(function(){ setTimeout(function(){
+    /* ★ v5.506.0 登入守護 — 指定登出對象(kick = 本人已在別台裝置親自登入)。
+       若這一頁已經不是目前的使用者(別的分頁換人登入等)⇒ 沒有登出:只停用這個分頁,不導向 Google 登出、不重新整理
+       (舊版照樣登出＋重整,會把同一台平板上剛登入的另一位同學一起登出)。 */
+    var _kUid = window._gUserId || null;
+    Promise.resolve(window._fbSignOut({ kind: 'kick', reason: 'kicked_other_device', uid: _kUid })).catch(function(e){ console.warn('[被踢下線登出] 失敗(仍重載)', e); return 'error'; })
+      .then(function(_kRes){
+        if(typeof window._lxpsSignOutRefused === 'function' && window._lxpsSignOutRefused(_kRes)){
+          console.warn('🛡️ [被踢下線登出 v5.506.0] 登出沒有執行(' + _kRes + ')⇒ 只停用這個分頁');
+          try{ sessionStorage.removeItem('lxps_just_logged_out'); }catch(_){}
+          window._kickedLogoutRunning = false;
+          try{ if(typeof window._lxpsNeutralizeTab === 'function') window._lxpsNeutralizeTab('被踢登出:' + _kRes); }catch(_){}
+          return;
+        }
+        setTimeout(function(){
         // ★ v5.305.0(老師裁定乙)— 一併登出 Google 再回首頁
         try{ if(typeof window._lxpsGoogleLogoutAndReturn === 'function') window._lxpsGoogleLogoutAndReturn(); else window.location.reload(); }
         catch(_){ try{ window.location.reload(); }catch(__){} }
@@ -84720,8 +84897,8 @@ window._startMaintenanceWatcher = function(){
       console.warn('[維修模式] 偵測到維修開啟,強制登出非管理員');
       // 先儲存進度
       try { if(window._progressLoaded) gameCloudSave(); } catch(_){}
-      // 登出
-      try { if(window._fbSignOut) window._fbSignOut(); } catch(_){}
+      // 登出(★ v5.506.0 指定登出對象與種類:老師開維修 ⇒ 30 分鐘保障期內也照登出)
+      try { if(window._fbSignOut) window._fbSignOut({ kind: 'admin', reason: 'maintenance', uid: (window._fbUser && window._fbUser.uid) || window._gUserId || null }); } catch(_){}
       // 顯示畫面
       try { window._showMaintenanceOverlay(m); } catch(_){}
     } else if(m && !m.enabled) {

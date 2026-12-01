@@ -11,7 +11,7 @@
  * ════════════════════════════════════════════════════════════════════ */
 
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInWithCredential }   /* ★ v5.148.0 加 signInWithCredential（直連 OAuth） */
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInWithCredential, updateCurrentUser }   /* ★ v5.148.0 加 signInWithCredential（直連 OAuth）｜★ v5.506.0 加 updateCurrentUser(登入守護:30 分鐘保障期內被意外登出時原地復原) */
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, getDocFromServer, getDocs, collection, query, where, orderBy, limit, updateDoc, arrayUnion, arrayRemove, onSnapshot, increment, deleteDoc, deleteField, runTransaction, getCountFromServer }   /* ★ v5.235.0 加 getCountFromServer(目前在線人數改用計數查詢,1 次查詢只算 1 次讀取) */
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -612,6 +612,7 @@
   // ★ v3.13.53 — 登入併發鎖:防止連點登入鈕觸發多次 signInWithPopup(彼此取消 → auth/cancelled-popup-request)
   let _signInBusy = false;
   let _signInBusyAt = 0;   // ★ v5.148.0 — 鎖的時間戳（安全閥：卡超過 90 秒視為死鎖自動放行）
+  let _signInEndAt = 0;    // ★ v5.506.0 — 上一次登入動作結束的時間(登入守護:分辨「本頁有人親自登入」與「別的分頁同步過來的登入」)
   // 核心:先試 popup,popup 失敗 fallback redirect,redirect 也失敗才彈錯誤
   async function _doSignInFlow(provider, opts){
     opts = opts || {};
@@ -768,6 +769,7 @@
     }
     } finally {
       _signInBusy = false;   // ★ v3.13.53 登入流程結束(成功/取消/錯誤)→ 解鎖,允許下次登入
+      _signInEndAt = Date.now();   // ★ v5.506.0
     }
   }
 
@@ -913,7 +915,342 @@
     }catch(_){}
   };
 
-  window._fbSignOut = async function() {
+  /* ════════════════════════════════════════════════════════════════════
+   * ★★ v5.506.0(2026-12-01・老師「今天還是發生共用平板的學生登入幾秒又被登出的舊問題(沒有正確讀取到帳號資料),
+   *    仔細檢查所有可能原因,想辦法根治,登入後必定讀取雲端最新豐富檔案後才算成功登入,
+   *    且成功登入後30分內絕對保障不可再被登出」)— 登入守護 ★★
+   * ────────────────────────────────────────────────────────────────────
+   *  【這次查到的根因(全部是「別人的登出打到剛登入的人」)】
+   *   Firebase 的登出沒有對象:signOut() 登出的是「當下登入的那個人」,而且登入狀態是整個瀏覽器(所有分頁)共用的。
+   *   共用平板上,上一位同學留下來的東西(殘留帳號那一輪 onAuth、背景分頁的閒置登出/被踢登出、登出時排隊中的 IndexedDB 刪除…)
+   *   只要比下一位同學的登入晚一步執行,就會把「剛登入成功的下一位」登出。以前每一版都只補其中一條路。
+   *  【這一版的做法:不再逐條補,改成三層總閘】
+   *   ① 有對象的登出 _lxpsGuardedSignOut:每一個自動登出都要說「我要登出誰」;目前登入的不是那個人、別的分頁正在用、
+   *      別的分頁已經換人登入、有人正在按登入 ⇒ 一律不登出。
+   *   ② 30 分鐘保障(登入盾 shield):「雲端存檔讀取成功」那一刻才算登入成功並開始計時 30 分鐘;
+   *      這 30 分鐘內,任何自動登出(閒置、殘留帳號攔截、過時裝置…)都被擋下。
+   *   ③ 原地復原:就算有舊版程式的分頁/沒查到的路徑把登入狀態清掉,保障期內本頁會立刻用手上的登入憑證接回(學生無感),
+   *      不清資料、不回首頁(見 onAuth 登出分支開頭)。
+   *   只有這幾種情況能在保障期內登出:學生自己按登出/切換帳號、學生自己在另一台裝置親自登入(新裝置取得控制權)、
+   *   老師開維修模式/休息時段/停權。
+   *  ⚠ 共用平板防線不變:保障只跟著「這個分頁」(記憶體＋sessionStorage),App 滑掉重開、開新分頁都沒有盾,
+   *     殘留帳號照樣被攔下、要重新登入。
+   *  ⚠ 兩個裝置層 key 名稱帶「@@」⇒ index.html 分帳號儲存層把它當全域 key(不會再加 uid),開機未登入時也讀得到。
+   * ════════════════════════════════════════════════════════════════════ */
+  const _LG_SHIELD_MS  = 30 * 60 * 1000;
+  const _LG_LEASE_KEY  = 'lxps_login_lease@@device';     // { uid, tab, at, hb }:這台裝置上「哪一個分頁正在用哪個帳號玩」
+  const _LG_INTENT_KEY = 'lxps_signout_intent@@device';  // { uid, reason, t, tab }:30 秒內「這次登出是故意的」(別的分頁看到就不復原)
+  const _LG_SHIELD_SS  = 'lxps_login_shield';            // sessionStorage { uid, at }:這個分頁的 30 分鐘保障
+  const _LG_ACTIVE_SS  = 'lxps_login_active_at';         // sessionStorage { uid, at }:這個分頁上一次「親自登入」的時間
+  const _lgJson = function(s){ try{ return s ? JSON.parse(s) : null; }catch(_){ return null; } };
+  const _lgTabId = (function(){
+    let id = '';
+    try{ id = sessionStorage.getItem('lxps_tab_id') || ''; }catch(_){}
+    if(!id){
+      id = 'tb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try{ sessionStorage.setItem('lxps_tab_id', id); }catch(_){}
+    }
+    return id;
+  })();
+  window._lxpsTabId = _lgTabId;
+  window._lxpsLoginState = window._lxpsLoginState || 'none';   // none | accepted | ok
+  const _lgDiag = function(msg, lv){ try{ _fbDiag('登入守護:' + msg, lv || 'warn'); }catch(_){ try{ console.warn('[登入守護] ' + msg); }catch(__){} } };
+
+  // ── 30 分鐘保障(登入盾)──
+  window._lxpsShield = null;
+  const _lgShieldLoad = function(){
+    let s = window._lxpsShield;
+    if(!s){ try{ s = _lgJson(sessionStorage.getItem(_LG_SHIELD_SS)); }catch(_){ s = null; } }
+    if(!s || !s.uid || !s.at) return null;
+    const _age = Date.now() - s.at;
+    if(_age >= _LG_SHIELD_MS || _age < -120000) return null;
+    return s;
+  };
+  window._lxpsShieldInfo = function(){ return _lgShieldLoad(); };
+  window._lxpsShieldActive = function(uid){ const s = _lgShieldLoad(); return !!(s && (!uid || s.uid === uid)); };
+  window._lxpsShieldStart = function(uid){
+    if(!uid) return;
+    const s = { uid: String(uid), at: Date.now() };
+    window._lxpsShield = s;
+    try{ sessionStorage.setItem(_LG_SHIELD_SS, JSON.stringify(s)); }catch(_){}
+  };
+  window._lxpsShieldClear = function(why){
+    window._lxpsShield = null;
+    window._lxpsShieldUser = null;
+    try{ sessionStorage.removeItem(_LG_SHIELD_SS); }catch(_){}
+  };
+
+  // ── 這個分頁上一次「親自登入」的時間(被動重載沿用)──
+  window._lxpsActiveLoginAt = function(uid){
+    try{ const o = _lgJson(sessionStorage.getItem(_LG_ACTIVE_SS)); return (o && o.uid === uid) ? (+o.at || 0) : 0; }catch(_){ return 0; }
+  };
+  const _lgActiveLoginMark = function(uid){
+    try{ sessionStorage.setItem(_LG_ACTIVE_SS, JSON.stringify({ uid: String(uid), at: Date.now() })); }catch(_){}
+  };
+
+  // ── 「這次登出是故意的」記號(本頁記憶體＋裝置層 30 秒)──
+  window._lxpsSignOutIntent = null;
+  window._lxpsSignOutIntentSet = function(uid, reason){
+    const o = { uid: uid ? String(uid) : '', reason: String(reason || ''), t: Date.now(), tab: _lgTabId };
+    window._lxpsSignOutIntent = o;
+    try{ localStorage.setItem(_LG_INTENT_KEY, JSON.stringify(o)); }catch(_){}
+  };
+  const _lgIntentFor = function(uid){
+    const _ok = function(o){ return !!(o && o.t && (Date.now() - o.t) < 30000 && (!o.uid || !uid || o.uid === uid)); };
+    if(_ok(window._lxpsSignOutIntent)) return window._lxpsSignOutIntent;
+    let ls = null; try{ ls = _lgJson(localStorage.getItem(_LG_INTENT_KEY)); }catch(_){}
+    if(_ok(ls)) return ls;
+    // 別的分頁留下的「故意登出」:只要是在本頁這次登入「之後」才登出的(35 分鐘內)就算數 ——
+    //   本頁可能在背景被凍結,好幾分鐘後才收到登出通知,不能因為超過 30 秒就把那位同學的登入搶回來。
+    try{
+      const _myAt = +window._lxpsLoginOkAt || +window._lxpsAuthAcceptedAt || 0;
+      if(ls && ls.t && ls.tab && ls.tab !== _lgTabId && (!ls.uid || !uid || ls.uid === uid)
+         && _myAt > 0 && ls.t > _myAt && (Date.now() - ls.t) < 35 * 60 * 1000) return ls;
+    }catch(_){}
+    return null;
+  };
+  window._lxpsSignOutIntentFor = _lgIntentFor;
+
+  // ── 分頁租約:成功登入的分頁每 5 秒報到一次;別的分頁要自動登出前先看有沒有人正在用 ──
+  const _lgLeaseRead = function(){ try{ return _lgJson(localStorage.getItem(_LG_LEASE_KEY)); }catch(_){ return null; } };
+  const _lgLeaseBeat = function(){
+    try{
+      const uid = window._gUserId;
+      const cur = _fbAuth && _fbAuth.currentUser;
+      if(!uid || !cur || cur.uid !== uid) return;
+      if(window._lxpsLoginState !== 'ok') return;
+      if(window._lxpsTabYielded || window._kickedFromSession || window._lxpsOtherTabOwnsLogin) return;
+      const s = _lgShieldLoad();
+      const myAt = (s && s.uid === uid) ? s.at : (window._lxpsLoginOkAt || 0);
+      const l = _lgLeaseRead();
+      const _otherLive = !!(l && l.tab && l.tab !== _lgTabId && (Date.now() - (+l.hb || 0)) < 15000);
+      if(_otherLive && !(l.uid === uid && (+l.at || 0) <= myAt)) return;   // 別的分頁比較新(或已換人)而且還活著 ⇒ 不搶
+      localStorage.setItem(_LG_LEASE_KEY, JSON.stringify({ uid: String(uid), tab: _lgTabId, at: myAt, hb: Date.now() }));
+    }catch(_){}
+  };
+  try{ setInterval(_lgLeaseBeat, 5000); }catch(_){}
+  try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden) _lgLeaseBeat(); }); }catch(_){}
+  window._lxpsLeaseBeat = _lgLeaseBeat;
+  // 別的分頁「正在」用這個帳號玩(30 秒內有報到)
+  window._lxpsOtherTabLive = function(uid){
+    const l = _lgLeaseRead();
+    return !!(l && l.tab && l.tab !== _lgTabId && (!uid || l.uid === uid) && (Date.now() - (+l.hb || 0)) < 30000);
+  };
+  const _lgLeaseRelease = function(){
+    try{ const l = _lgLeaseRead(); if(l && l.tab === _lgTabId) localStorage.removeItem(_LG_LEASE_KEY); }catch(_){}
+  };
+
+  // ── 直接看 Firebase 存在瀏覽器裡的登入紀錄(整個瀏覽器共用的那一份),本頁 SDK 還沒同步時也看得到 ──
+  //   回呼 db 物件 ｜ null(資料庫不存在 = 確定沒有人登入)｜ undefined(讀不到,不確定)。用完由呼叫端關閉連線。
+  const _lgIdbOpen = function(ms, cb){
+    let done = false;
+    const fin = function(v){ if(done) return; done = true; cb(v); };
+    try{
+      setTimeout(function(){ fin(undefined); }, ms || 1500);
+      if(typeof indexedDB === 'undefined' || !indexedDB.open){ fin(undefined); return; }
+      const rq = indexedDB.open('firebaseLocalStorageDb');
+      rq.onupgradeneeded = function(){ try{ rq.transaction.abort(); }catch(_){} };   // 資料庫本來不存在 ⇒ 取消,不建立空殼
+      rq.onerror = function(e){ try{ if(e && e.preventDefault) e.preventDefault(); }catch(_){} fin(null); };
+      rq.onblocked = function(){ fin(undefined); };
+      rq.onsuccess = function(){
+        const db = rq.result;
+        if(done){ try{ db.close(); }catch(_){} return; }
+        try{
+          if(!db.objectStoreNames.contains('firebaseLocalStorage')){ try{ db.close(); }catch(_){} fin(null); return; }
+          fin(db);
+        }catch(_e){ try{ db.close(); }catch(_){} fin(undefined); }
+      };
+    }catch(_e){ fin(undefined); }
+  };
+  const _lgIsDefaultUserKey = function(k){ return typeof k === 'string' && k.indexOf('firebase:authUser:') === 0 && /:\[DEFAULT\]$/.test(k); };
+  //   回傳 { uid, key } ｜ null(確定沒有人登入)｜ undefined(不確定)
+  window._lxpsIdbAuthPeek = function(ms){
+    return new Promise(function(res){
+      _lgIdbOpen(ms, function(db){
+        if(!db || typeof db !== 'object' || !db.transaction){ res(db === null ? null : undefined); return; }
+        try{
+          const g = db.transaction(['firebaseLocalStorage'], 'readonly').objectStore('firebaseLocalStorage').getAll();
+          g.onsuccess = function(){
+            let out = null;
+            try{ (g.result || []).forEach(function(r){ if(r && _lgIsDefaultUserKey(r.fbase_key) && r.value && r.value.uid) out = { uid: String(r.value.uid), key: r.fbase_key }; }); }catch(_){}
+            try{ db.close(); }catch(_){}
+            res(out);
+          };
+          g.onerror = function(){ try{ db.close(); }catch(_){} res(undefined); };
+        }catch(_e){ try{ db.close(); }catch(_){} res(undefined); }
+      });
+    });
+  };
+  // 登出後確認:瀏覽器裡若還留著「剛剛登出的那個人」的登入紀錄就刪掉那一筆(只刪他的,別人的不碰)。
+  //   取代 v3.11.4 的 indexedDB.deleteDatabase('firebaseLocalStorageDb'):那個刪除會被 SDK 自己開著的連線擋住、一直排隊,
+  //   等到之後某個時間點連線斷開才真的執行 ⇒ 把那時候「剛登入的下一位同學」的登入紀錄整個刪掉(SDK 每 0.8 秒檢查一次,發現不見就登出)。
+  window._lxpsIdbAuthPurge = function(uid, ms){
+    return new Promise(function(res){
+      if(!uid){ res(false); return; }
+      _lgIdbOpen(ms, function(db){
+        if(!db || typeof db !== 'object' || !db.transaction){ res(false); return; }
+        try{
+          const st = db.transaction(['firebaseLocalStorage'], 'readwrite').objectStore('firebaseLocalStorage');
+          const g = st.getAll();
+          g.onsuccess = function(){
+            let n = 0;
+            try{ (g.result || []).forEach(function(r){ if(r && _lgIsDefaultUserKey(r.fbase_key) && r.value && String(r.value.uid) === String(uid)){ st.delete(r.fbase_key); n++; } }); }catch(_){}
+            try{ db.close(); }catch(_){}
+            if(n) _lgDiag('登出後瀏覽器仍留著 ' + String(uid).slice(0, 8) + ' 的登入紀錄 ⇒ 已刪除那一筆', 'warn');
+            res(n > 0);
+          };
+          g.onerror = function(){ try{ db.close(); }catch(_){} res(false); };
+        }catch(_e){ try{ db.close(); }catch(_){} res(false); }
+      });
+    });
+  };
+
+  // ── 本頁的登入動作(Google 視窗)是否進行中/剛結束 ──
+  window._lxpsSignInFlowBusy = function(){ return !!(_signInBusy && (Date.now() - _signInBusyAt) < 180000); };
+  window._lxpsSignInFlowRecent = function(ms){ return window._lxpsSignInFlowBusy() || (_signInEndAt > 0 && (Date.now() - _signInEndAt) < (ms || 20000)); };
+
+  // ── 這個分頁停用(不登出):已經不是這台裝置現在的使用者(別的分頁換人登入/正在使用)──
+  window._lxpsNeutralizeTab = function(why){
+    _lgDiag('這個分頁停用(不登出):' + (why || ''), 'warn');
+    try{ window._lxpsShieldClear('neutralize'); }catch(_){}
+    try{ _lgLeaseRelease(); }catch(_){}
+    try{ window._lxpsLoginState = 'none'; }catch(_){}
+    try{ if(typeof window._idleAutoLogoutStop === 'function') window._idleAutoLogoutStop(); }catch(_){}
+    try{ if(typeof window._teardownSessionWatcher === 'function') window._teardownSessionWatcher(); }catch(_){}
+    try{ if(window._safeSlotInterval){ clearInterval(window._safeSlotInterval); window._safeSlotInterval = null; } }catch(_){}
+    try{ if(window._kickedLogoutTimer){ clearInterval(window._kickedLogoutTimer); window._kickedLogoutTimer = null; } }catch(_){}
+    try{ ['_kicked-notice', '_idle-logout-done', '_idle-logout-warn'].forEach(function(id){ const e = document.getElementById(id); if(e) e.remove(); }); }catch(_){}
+    try{
+      if(window._lxpsMediaGuard && typeof window._lxpsMediaGuard.yieldHere === 'function') window._lxpsMediaGuard.yieldHere();
+      else window._lxpsTabYielded = true;
+    }catch(_){ window._lxpsTabYielded = true; }
+  };
+
+  // 分頁「讓出」(index.html _lxpsMediaGuard.yieldHere)與「改在這裡玩」(takeover)時同步收掉租約與保障,
+  //   否則讓出的分頁還會被當成「正在使用」30 秒、或在保障期內把登入搶回去。
+  try{
+    const _mg = window._lxpsMediaGuard;
+    if(_mg && !_mg._lgWrapped){
+      const _y0 = _mg.yieldHere, _t0 = _mg.takeover;
+      if(typeof _y0 === 'function') _mg.yieldHere = function(){
+        try{ _lgLeaseRelease(); window._lxpsShieldClear('yield'); window._lxpsLoginState = 'none'; }catch(_){}
+        return _y0.apply(this, arguments);
+      };
+      if(typeof _t0 === 'function') _mg.takeover = function(uid){
+        try{ const l = _lgLeaseRead(); if(l && l.tab !== _lgTabId && (!uid || l.uid === uid)) localStorage.removeItem(_LG_LEASE_KEY); }catch(_){}
+        return _t0.apply(this, arguments);
+      };
+      _mg._lgWrapped = true;
+    }
+  }catch(_){}
+
+  /* ── 有對象的登出 ──
+   *  o = { uid:要登出的人(自動登出必填), kind:'manual'|'admin'|'kick'|'auto'|'block', reason, dryRun }
+   *    manual = 學生自己按的(登出/切換帳號/這不是我的帳號);admin = 維修/休息時段/停權;kick = 本人已在別台裝置親自登入;
+   *    auto = 閒置等程式自動觸發;block = 開機殘留帳號攔截(從沒被接受過的登入)。
+   *  回傳 'done' 已登出 ｜ 'none' 本來就沒人登入 ｜ 'ok'(dryRun:可以登出)
+   *      ｜ 不登出:'other_user' 目前登入的不是要登出的人 ｜ 'shielded' 30 分鐘保障中 ｜ 'other_tab' 別的分頁正在用
+   *              ｜ 'persisted_other' 別的分頁已換成另一個人登入 ｜ 'signin_replaced' 等登入視窗結束後人已換掉 */
+  window._lxpsGuardedSignOut = async function(o){
+    o = o || {};
+    const kind = o.kind || 'manual';
+    const reason = o.reason || kind;
+    let cur = null; try{ cur = _fbAuth.currentUser; }catch(_){}
+    if(!cur) return 'none';
+    if(o.uid && cur.uid !== o.uid){
+      _lgDiag('不登出(' + reason + '):目前登入的是 ' + (cur.email || String(cur.uid).slice(0, 8)) + ',不是要登出的 ' + String(o.uid).slice(0, 8));
+      return 'other_user';
+    }
+    const uid = cur.uid;
+    if(kind === 'auto' || kind === 'block'){
+      if(window._lxpsShieldActive(uid)){
+        _lgDiag('不登出(' + reason + '):' + (cur.email || '') + ' 成功登入未滿 30 分鐘,保障期內不自動登出');
+        return 'shielded';
+      }
+      if(window._lxpsOtherTabLive(uid)){
+        _lgDiag('不登出(' + reason + '):另一個分頁正在用這個帳號');
+        return 'other_tab';
+      }
+    }
+    if(kind === 'block' && window._lxpsSignInFlowBusy()){
+      // 有人正在這一頁按登入(Google 視窗開著)。這時送出登出,會排在 SDK 佇列裡,可能剛好落在「新登入完成」之後才執行 ⇒ 把新登入的人登出。
+      // ⇒ 等登入視窗結束:登入成功,殘留帳號自然被換掉(不必登出);取消登入,再回來登出殘留帳號。
+      _lgDiag('殘留帳號先不登出:本頁正在登入中,等登入視窗結束', 'info');
+      const _t0 = Date.now();
+      while(window._lxpsSignInFlowBusy() && (Date.now() - _t0) < 180000){ await new Promise(function(r){ setTimeout(r, 250); }); }
+      await new Promise(function(r){ setTimeout(r, 400); });   // 讓登入結果先落地
+      let c2 = null; try{ c2 = _fbAuth.currentUser; }catch(_){}
+      if(!c2) return 'none';
+      if(c2 !== cur || (window._lxpsActiveSignInLast && window._lxpsActiveSignInLast.uid === c2.uid && window._lxpsActiveSignInLast.at >= _t0)){
+        _lgDiag('殘留帳號不必登出:等待期間已有人親自登入成功(' + (c2.email || String(c2.uid).slice(0, 8)) + ')', 'info');
+        return 'signin_replaced';
+      }
+    }
+    if(kind !== 'manual'){
+      const p = await window._lxpsIdbAuthPeek(1200);
+      if(p && p.uid && p.uid !== uid){
+        _lgDiag('不登出(' + reason + '):別的分頁已經換成另一個人登入,本頁只停用');
+        return 'persisted_other';
+      }
+      let c3 = null; try{ c3 = _fbAuth.currentUser; }catch(_){}
+      if(!c3) return 'none';
+      if(c3.uid !== uid) return 'other_user';
+      if(kind === 'block' && c3 !== cur) return 'signin_replaced';
+    }
+    if(o.dryRun) return 'ok';
+    window._lxpsSignOutIntentSet(uid, reason);
+    window._lxpsShieldClear(reason);
+    _lgLeaseRelease();
+    try{ window._lxpsLoginState = 'none'; }catch(_){}
+    await signOut(_fbAuth);
+    try{ window._lxpsIdbAuthPurge(uid, 1500); }catch(_){}
+    return 'done';
+  };
+  // 登出沒有執行(呼叫端用來決定「取消登出」或「只停用這個分頁」)
+  window._lxpsSignOutRefused = function(r){ return r === 'other_user' || r === 'shielded' || r === 'other_tab' || r === 'persisted_other' || r === 'signin_replaced'; };
+
+  // ── 「雲端存檔讀取成功」＝登入成功:開始 30 分鐘保障 ──
+  window._lxpsLoginSucceeded = function(uid){
+    try{
+      if(!uid) return;
+      const cur = _fbAuth && _fbAuth.currentUser;
+      if(!cur || cur.uid !== uid) return;
+      if(window._lxpsAuthAcceptedUid !== uid) return;      // 這個帳號還沒通過 onAuth 的共用平板攔截/維修/停權檢查 ⇒ 還不算
+      const _first = !(window._lxpsLoginState === 'ok' && window._lxpsLoginOkUid === uid);
+      window._lxpsLoginState = 'ok';
+      window._lxpsLoginOkUid = uid;
+      if(_first) window._lxpsLoginOkAt = Date.now();
+      if(_first || !window._lxpsShieldActive(uid)) window._lxpsShieldStart(uid);
+      window._lxpsShieldUser = cur;                       // 原地復原用的登入憑證(只放記憶體)
+      try{ localStorage.setItem('lxps_idle_last', JSON.stringify({ uid: String(uid), t: Date.now() })); }catch(_){}
+      _lgLeaseBeat();
+      if(_first) _lgDiag('✅ 登入成功(雲端存檔已讀取):' + (cur.email || String(uid).slice(0, 8)) + ' — 30 分鐘保障開始', 'info');
+    }catch(_){}
+  };
+  // game_adv.js 的 gameCloudLoad 每次「讀取成功」都會呼叫(含登入當下、原頁重試成功、進關卡前重讀)
+  window._lxpsOnCloudLoadOk = function(uid){
+    try{ window._lxpsLoginSucceeded(uid); }catch(_){}
+    try{
+      if(uid && window._lxpsCampPendingReady === uid && window._lxpsLoginState === 'ok'){
+        window._lxpsCampPendingReady = null;
+        window._campGameReady = true;
+        if(typeof window._campMarkReady === 'function') window._campMarkReady();
+      }
+    }catch(_){}
+  };
+
+  window._fbSignOut = async function(opts) {
+    // ★ v5.506.0 登入守護 — 自動觸發的登出要帶 { kind, reason, uid };沒帶參數 = 學生自己按的登出(manual)。
+    //   自動登出先預檢(不登出):保障期內/別的分頁正在用/已經換人 ⇒ 什麼都不做,把原因回傳給呼叫端。
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    const _soKind = opts.kind || 'manual';
+    let _soUid = opts.uid || null;
+    try{ if(!_soUid && _soKind !== 'manual') _soUid = window._gUserId || null; }catch(_){}
+    if(_soKind !== 'manual'){
+      let _pre = 'ok';
+      try{ _pre = await window._lxpsGuardedSignOut({ uid: _soUid, kind: _soKind, reason: opts.reason, dryRun: true }); }catch(_ePre){ _pre = 'ok'; }
+      if(window._lxpsSignOutRefused(_pre)) return _pre;
+    }
     // ★ v3.5.65(2026-05-23) — 登出前 flush 小博士本地累計到雲端(老師需求:三層保險之一)
     try{
       if(window._weeklyQuiz && typeof window._weeklyQuiz.flushNow === 'function'){
@@ -941,21 +1278,20 @@
     //         並清 lxps_recent_accounts、lxps_last_active_uid 等本機 key,
     //         保證下一輪 onAuthStateChanged 看到的是「乾淨狀態」。
     // ════════════════════════════════════════════════════════════════════
-    await signOut(_fbAuth);
-    // 主動清 Firebase Auth IndexedDB(iPad Safari 特殊處理)
-    // ★ v3.11.4 修正:只刪 Auth 的 DB(firebaseLocalStorageDb),
-    //                 不要碰 firebase-installations-database / firebase-heartbeat-database
-    //                 — 那兩個跟 Auth 無關,刪了會影響 Cloud Messaging / Analytics 等次要服務
+    // ★★ v5.506.0 登入守護 — 改走「有對象的登出」;並移除 v3.11.4 的 indexedDB.deleteDatabase('firebaseLocalStorageDb')。
+    //   那個刪除一定會被 Firebase SDK 自己開著的連線擋住(blocked)而排隊,要等連線斷開(頁面關閉、iPad 切到背景、
+    //   SDK 讀寫出錯重開連線…)才真的執行;若這段期間下一位同學已經在同一頁登入,他的登入紀錄會被整個刪掉,
+    //   SDK 每 0.8 秒比對一次、發現紀錄不見就把他登出 ⇒「登入幾秒又被登出」。
+    //   SDK 的 signOut 本來就會刪掉登入紀錄;_lxpsGuardedSignOut 登出後另外確認一次,只刪「剛登出的那個人」那一筆。
+    let _soRes = 'done';
     try{
-      if(typeof indexedDB !== 'undefined' && indexedDB.deleteDatabase){
-        try{
-          const _req = indexedDB.deleteDatabase('firebaseLocalStorageDb');
-          _req.onsuccess = () => console.log('[v3.11.4 登出強化] ✅ IndexedDB firebaseLocalStorageDb 已刪除');
-          _req.onerror = (e) => console.warn('[v3.11.4 登出強化] IndexedDB firebaseLocalStorageDb 刪除失敗(可忽略)', e);
-          _req.onblocked = () => console.warn('[v3.11.4 登出強化] IndexedDB firebaseLocalStorageDb blocked(另一個分頁鎖住,可忽略)');
-        }catch(_eDel){ console.warn('[v3.11.4 登出強化] deleteDatabase 例外', _eDel); }
-      }
-    }catch(_eIDB){ console.warn('[v3.11.4 登出強化] IndexedDB 清理整體失敗', _eIDB); }
+      _soRes = await window._lxpsGuardedSignOut({ uid: _soUid, kind: _soKind, reason: opts.reason || (_soKind === 'manual' ? 'manual_logout' : _soKind) });
+    }catch(_eGs){
+      console.warn('[登入守護] 登出例外', _eGs);
+      if(_soKind === 'manual'){ try{ window._lxpsSignOutIntentSet('', 'manual_logout'); window._lxpsShieldClear('manual'); await signOut(_fbAuth); }catch(_eRaw){} _soRes = 'done'; }
+      else { _soRes = 'error'; }
+    }
+    if(_soRes !== 'done' && _soRes !== 'none') return _soRes;   // 沒有登出(保障期內/別的分頁正在用/已換人)⇒ 不做後面的清理
     // 清相關 localStorage key(保留 lxps_recent_accounts 因為這是「最近登入過」列表,有用)
     // ★ v3.11.4 修正:_lxpsActiveSignInThisPageload 是 runtime variable 不是 localStorage,
     //                 line 503 已經清掉了,這裡不重複(不會錯,只是冗餘)
@@ -977,7 +1313,8 @@
       document.body.appendChild(_toast);
       setTimeout(() => { if(_toast.parentNode) _toast.remove(); }, 5000);
     }catch(_eUI){ console.warn('[v3.11.4 登出強化] toast 顯示失敗', _eUI); }
-    console.log('[v3.11.4 登出強化] ✅ signOut 完成(含 IndexedDB 清理)');
+    console.log('[v3.11.4 登出強化] ✅ signOut 完成');
+    return _soRes;   // ★ v5.506.0
   };
 
   window._fbSwitchAccount = async function(email) {
@@ -992,7 +1329,7 @@
     try {
       // 1) 立刻登出當前帳號,讓 onAuthStateChanged 跑完 else 分支
       //    (會清掉 session、停心跳、停閒置計時、清本機殘留)
-      await signOut(_fbAuth);
+      await window._lxpsGuardedSignOut({ kind: 'manual', reason: 'switch_account' });   // ★ v5.506.0 登入守護(學生自己按的切換帳號 ⇒ 記「故意登出」,保障期不復原)
       // 2) 等一拍讓 onAuthStateChanged 完成清理
       await new Promise(r => setTimeout(r, 300));
     } catch(e){
@@ -1142,23 +1479,41 @@
   //   學生剛登入幾秒就彈「帳號已在其他裝置登入」,以為登入失敗 → 重登 → 無限循環。
   //   修法:寫入 promise resolve(= 已送達 server)才設 _sessionClaimConfirmed=true;
   //   watcher 在 confirmed 前一律不判定被踢(寧可延後偵測,絕不誤踢)。
-  window._fbCreateSession = async function(uid, sessionId) {
+  // ★ v5.506.0 登入守護 — 第三個參數 meta = { kind:'active'|'passive', loginAt }:
+  //   active = 這次是學生親自登入(按登入鈕/Google 選帳號);passive = 沒有人親自登入的自動還原(同分頁重新載入、更新重整、信任裝置)。
+  //   寫進主檔 sessionKind / sessionLoginAt,被搶走登入權的那一台用它分辨「本人真的在別台登入了」還是「別台只是自己重新載入」。
+  window._fbCreateSession = async function(uid, sessionId, meta) {
     window._sessionClaimConfirmed = false;
+    const _sk = (meta && meta.kind === 'passive') ? 'passive' : 'active';
+    const _sl = (meta && +meta.loginAt > 0) ? +meta.loginAt : Date.now();
     try {
       await updateDoc(doc(_fbDb, 'players', uid), {
         activeSession: sessionId,
-        sessionAt: Date.now()
+        sessionAt: Date.now(),
+        sessionKind: _sk,
+        sessionLoginAt: _sl
       });
       window._sessionClaimConfirmed = true;
       window._sessionClaimConfirmedAt = Date.now();
+      window._sessionClaimConfirmedFor = uid;
     } catch(e) {
       // 文件不存在時用 setDoc
       try {
-        await setDoc(doc(_fbDb, 'players', uid), { activeSession: sessionId, sessionAt: Date.now() }, { merge: true });
+        await setDoc(doc(_fbDb, 'players', uid), { activeSession: sessionId, sessionAt: Date.now(), sessionKind: _sk, sessionLoginAt: _sl }, { merge: true });
         window._sessionClaimConfirmed = true;
         window._sessionClaimConfirmedAt = Date.now();
+        window._sessionClaimConfirmedFor = uid;
       }
-      catch(e2) { console.warn('[Session] 建立失敗', e2); }
+      catch(e2) {
+        // ★ v5.506.0 — 保險:萬一帶新欄位的寫入被拒,退回只寫原本兩個欄位(登入權一定要搶得到)
+        try {
+          await setDoc(doc(_fbDb, 'players', uid), { activeSession: sessionId, sessionAt: Date.now() }, { merge: true });
+          window._sessionClaimConfirmed = true;
+          window._sessionClaimConfirmedAt = Date.now();
+          window._sessionClaimConfirmedFor = uid;
+        }
+        catch(e3) { console.warn('[Session] 建立失敗', e3); }
+      }
     }
   };
 
@@ -1319,9 +1674,26 @@
         }
       }catch(_eHL){}
       if(window._sessionClaimConfirmed !== true) return;    // ★ v3.14.4 (1)
+      if(window._sessionClaimConfirmedFor && window._sessionClaimConfirmedFor !== window._gUserId) return;   // ★ v5.506.0 確認送達的是別的帳號的登入權(換帳號中)⇒ 不判
       // 只有「別的裝置帶真實 session 上線」才算被踢；activeSession 為空不踢(避免誤殺)
       if(d.activeSession && d.activeSession !== window._mySessionId){
         if(withinGrace) return;  // 緩衝期內先忽略(claim 寫入可能還沒到)
+        /* ★★ v5.506.0 登入守護 — 不是真的被踢:對方是「被動還原」(別台平板的舊分頁自己重新載入、更新重整、信任裝置自動登入,
+           沒有人親自登入),而本台還在成功登入後的 30 分鐘保障期 ⇒ 把登入權拿回來,不登出。
+           (新版的被動還原看到本台還在線就不會搶,這裡是保險,也擋還沒更新到新版的裝置之外的意外。)
+           10 分鐘內最多拿回 3 次,避免兩台互搶沒完沒了;超過就照正常流程交接。 */
+        try{
+          if(d.sessionKind === 'passive' && window._lxpsShieldActive && window._lxpsShieldActive(window._gUserId)){
+            const _rl = (window._lxpsReclaimLog || []).filter(function(t){ return Date.now() - t < 10 * 60 * 1000; });
+            if(_rl.length < 3){
+              _rl.push(Date.now()); window._lxpsReclaimLog = _rl;
+              console.warn('🛡️ [登入守護 v5.506.0] 登入權被別台的「自動還原」拿走,本台仍在 30 分鐘保障期 ⇒ 拿回登入權,不登出');
+              try{ _fbDiag('登入守護:登入權被別台自動還原拿走 → 拿回(第 ' + _rl.length + ' 次)', 'warn'); }catch(_){}
+              window._fbCreateSession(window._gUserId, window._mySessionId, { kind: 'active', loginAt: (window._lxpsActiveLoginAt && window._lxpsActiveLoginAt(window._gUserId)) || Date.now() });
+              return;
+            }
+          }
+        }catch(_eRc){}
         _onKicked(d.activeSession);
       }
     };
@@ -1698,7 +2070,8 @@
       ]);
       if(!_snap || !_snap.exists()) return null;
       var d = _snap.data() || {};
-      return { sid: d.activeSession || null, saveSid: d._saveSid || null, savedAt: +d.savedAt || 0 };
+      return { sid: d.activeSession || null, saveSid: d._saveSid || null, savedAt: +d.savedAt || 0,
+               sessionAt: +d.sessionAt || 0, loginAt: +d.sessionLoginAt || 0, kind: d.sessionKind || '' };   // ★ v5.506.0 後三項給「被動還原不搶登入權」判斷用
     }catch(_){ return null; }
   };
   // 新裝置:等舊裝置交接(回傳 'none' | 'done' | 'skip' | 'timeout' | 'timeout_saving')
@@ -1818,11 +2191,24 @@
     window._lxpsStaleBlocked = true;
     try{ if(window._safeSlotInterval){ clearInterval(window._safeSlotInterval); window._safeSlotInterval = null; } }catch(_){}
     // 看目前登入權在誰手上
-    var _holder = null;
+    var _holder = null, _holderKind = '';
     try{
       var _snap = await getDoc(doc(_fbDb, 'players', window._gUserId));
-      if(_snap && _snap.exists()) _holder = (_snap.data() || {}).activeSession || null;
+      if(_snap && _snap.exists()){ _holder = (_snap.data() || {}).activeSession || null; _holderKind = (_snap.data() || {}).sessionKind || ''; }
     }catch(_eH){}
+    /* ★ v5.506.0 登入守護 — 兩種情況不算「別台持有登入」:
+       ① 本台的登入權寫入還沒確認送達(校網壅塞時排隊中)⇒ 雲端看到的是上一台的舊值,不是被踢;
+       ② 對方只是「被動還原」而本台還在 30 分鐘保障期 ⇒ 把登入權拿回來。
+       兩種都改走下面「本台持有登入、重新載入最新進度」(保留登入)。 */
+    try{
+      if(_holder && _holder !== window._mySessionId){
+        if(window._sessionClaimConfirmed !== true){ _holder = null; }
+        else if(_holderKind === 'passive' && window._lxpsShieldActive && window._lxpsShieldActive(window._gUserId)){
+          try{ window._fbCreateSession(window._gUserId, window._mySessionId, { kind: 'active', loginAt: (window._lxpsActiveLoginAt && window._lxpsActiveLoginAt(window._gUserId)) || Date.now() }); }catch(_){}
+          _holder = null;
+        }
+      }
+    }catch(_eLg){}
     if(_holder && _holder !== window._mySessionId){
       // 別台持有登入 ⇒ 本台視同被踢(不存檔、顯示「已在其他裝置登入」;按「重新取得控制」會重整讀最新進度)
       window._kickedFromSession = true;
@@ -2245,6 +2631,17 @@
     ]);
   };
 
+  /* ★ v5.506.0 登入守護 — 記下每一槽這次是「伺服器確認的最新資料」還是「本機快取」。
+     gameCloudLoad(game_adv.js)登入讀檔時要求主檔＋live＋safe 三槽都是伺服器確認的最新資料才算讀取成功;
+     舊版只要有一槽讀到(甚至是快取)就進場 ⇒ 校網壅塞時常常只拿到一部分(主檔過時、另外兩槽逾時)就當成完整存檔。 */
+  window._lxpsSlotReadMeta = {};
+  window._lxpsNoteSlotRead = function(uid, slot, fromServer){
+    try{ window._lxpsSlotReadMeta[String(uid) + '|' + slot] = { server: !!fromServer, at: Date.now() }; }catch(_){}
+  };
+  window._lxpsSlotReadFresh = function(uid, slot, sinceMs){
+    try{ const m = window._lxpsSlotReadMeta[String(uid) + '|' + slot]; return !!(m && m.server && m.at >= (sinceMs || 0)); }catch(_){ return false; }
+  };
+
   window._fbLoad = async function(uid) {
     // ★ v1.0.20260514.6550 — 入口加 uid 守衛
     //   原問題:登入流程剛啟動時若 user.uid 還沒就緒就被呼叫,Firestore 的 doc() 會在
@@ -2260,6 +2657,7 @@
       // ★ v3.15.44 — 套逾時,避免限流/網路擁塞時永久 pending 卡死登入
       const snap = await window._fbRaceTimeout(getDocFromServer(doc(_fbDb, 'players', uid)), window._FB_GET_SERVER_TIMEOUT_MS, '_fbLoad-server');
       console.log('[_fbLoad] 從伺服器強制取得最新資料');
+      window._lxpsNoteSlotRead(uid, 'main', true);   // ★ v5.506.0
       return snap.exists() ? snap.data() : null;  // null = 確認此玩家尚無文件
     } catch(e) {
       // ★ getDocFromServer 失敗(網路斷/逾時)時,回退到允許快取的 getDoc,但要記錄
@@ -2269,6 +2667,7 @@
         const snap = await window._fbRaceTimeout(getDoc(doc(_fbDb, 'players', uid)), window._FB_GET_CACHE_TIMEOUT_MS, '_fbLoad-cache');
         const _fromCache = snap.metadata && snap.metadata.fromCache;
         if(_fromCache) console.warn('[_fbLoad] ⚠ 資料來自本地快取(可能不是最新)');
+        window._lxpsNoteSlotRead(uid, 'main', !_fromCache);   // ★ v5.506.0
         return snap.exists() ? snap.data() : null;
       } catch(e2) {
         console.error('雲端讀取失敗,將往外拋以便呼叫端處理 fallback', e2);
@@ -3988,6 +4387,7 @@
     try {
       // ★ v3.15.44 — 套逾時,避免限流/網路擁塞時永久 pending 卡死登入
       const snap = await window._fbRaceTimeout(getDocFromServer(_ref), window._FB_GET_SERVER_TIMEOUT_MS, '_fbLoadSlot-server-' + slot);
+      window._lxpsNoteSlotRead(uid, slot, true);   // ★ v5.506.0
       return snap.exists() ? snap.data() : null;
     } catch(e) {
       console.warn('[_fbLoadSlot] 伺服器讀取失敗,回退到 getDoc:', slot, e);
@@ -3996,6 +4396,7 @@
         const snap = await window._fbRaceTimeout(getDoc(_ref), window._FB_GET_CACHE_TIMEOUT_MS, '_fbLoadSlot-cache-' + slot);
         const _fromCache = snap.metadata && snap.metadata.fromCache;
         if(_fromCache) console.warn('[_fbLoadSlot] ⚠ 來自快取', slot);
+        window._lxpsNoteSlotRead(uid, slot, !_fromCache);   // ★ v5.506.0
         return snap.exists() ? snap.data() : null;
       } catch(e2) {
         console.error('[_fbLoadSlot] 完全失敗,將拋出', slot, e2);
@@ -6061,7 +6462,7 @@
     const _srcData = _oldP.data();
     ['_suspended', '_suspendedAt', '_suspendedBy', '_suspendReason',
      '_unsuspendedAt', '_unsuspendedBy',
-     'activeSession', 'sessionAt', 'sessionHandoff'].forEach(function(k){ delete _srcData[k]; });
+     'activeSession', 'sessionAt', 'sessionHandoff', 'sessionKind', 'sessionLoginAt'].forEach(function(k){ delete _srcData[k]; });   // ★ v5.506.0 加 sessionKind / sessionLoginAt(登入守護)
     // ★ v3.16.61 — 修「轉移後新帳號無法登入」殘留根因:存檔內含 ownerUid(這份存檔屬於哪個 uid)。
     //   遷移整份複製會把舊帳號的 ownerUid 一起搬進新帳號 → 新帳號登入時 gameCloudLoad 的 Layer B
     //   發現 data.ownerUid(舊uid)≠ 現在登入 uid(新uid)→ 判定「外來資料」拒絕套用 → 卡「載入失敗」視窗。
@@ -22124,7 +22525,7 @@
     try{
       if(!u || !u.uid) return;
       window._lxpsActiveSignInGen = (window._lxpsActiveSignInGen || 0) + 1;
-      window._lxpsActiveSignInLast = { uid: u.uid, gen: window._lxpsActiveSignInGen, at: Date.now(), via: via || '' };
+      window._lxpsActiveSignInLast = { uid: u.uid, gen: window._lxpsActiveSignInGen, at: Date.now(), via: via || '', user: u };   // ★ v5.506.0 加 user(登入守護原地復原用,只放記憶體)
     }catch(_){}
   };
   window._lxpsMarkActiveSignIn = _lxpsMarkActiveSignIn;
@@ -22140,6 +22541,27 @@
     }catch(_){ return false; }
   };
   window._lxpsSameUidReSignedIn = _lxpsSameUidReSignedIn;
+
+  // ★ v5.506.0 登入守護 — 已經有一輪 onAuth 在處理的 User 物件(每次登入 SDK 都會產生新的物件;同一個物件被通知兩次只處理一次)
+  const _lxpsAuthRoundSeen = (typeof WeakSet === 'function') ? new WeakSet() : { has: function(){ return false; }, add: function(){} };
+  // ★ v5.506.0 — 「這個帳號正在別的分頁使用」畫面(不登出,只擋住這個分頁;按鈕 = 改在這裡玩)
+  const _lxpsShowOtherTabOverlay = function(uid){
+    try{
+      window._lxpsOtherTabOwnsLogin = true;
+      window._lxpsXtabUid = uid;
+      if(document.getElementById('lxps-xtab-ov') || document.getElementById('lxps-xtab-yield-ov')) return;
+      const _xo = document.createElement('div');
+      _xo.id = 'lxps-xtab-ov';
+      _xo.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(5,8,20,0.92);display:flex;align-items:center;justify-content:center;padding:4vmin;overflow-y:auto;';
+      _xo.innerHTML = '<div style="max-width:min(92vw,760px);margin:auto 0;background:#1b2340;border:3px solid #ffcc55;border-radius:22px;padding:clamp(18px,3.5vmin,40px);color:#fff;text-align:center;font-family:inherit;">'
+        + '<div style="font-size:clamp(40px,7vmin,80px);">🗂️</div>'
+        + '<div style="font-size:clamp(22px,3.4vmin,40px);font-weight:900;color:#ffdd77;margin:0.4em 0;">遊戲已經在另一個分頁打開了</div>'
+        + '<div style="font-size:clamp(16px,2.4vmin,28px);line-height:1.6;color:#dfe6ff;">同時開兩個分頁會互相把帳號登出。<br>按下面的按鈕就能<b>改在這裡玩</b>,另一個分頁會自動停止(音樂也會關掉)。</div>'
+        + '<button type="button" onclick="try{window._lxpsMediaGuard.takeover(window._lxpsXtabUid);}catch(e){location.reload();}" style="margin-top:1em;font-size:clamp(18px,2.6vmin,30px);font-weight:900;padding:0.6em 1.8em;border-radius:14px;border:2px solid #ffcc55;background:#2f7a3a;color:#fff;cursor:pointer;">▶ 在這裡繼續玩</button>'
+        + '<div style="margin-top:0.8em;font-size:clamp(14px,2vmin,22px);color:#aab6dd;">也可以回到原本的分頁繼續玩。</div></div>';
+      (document.body || document.documentElement).appendChild(_xo);
+    }catch(_){}
+  };
 
   // 登入狀態變化
   onAuthStateChanged(_fbAuth, async (user) => {
@@ -22176,6 +22598,52 @@
         window._lxpsOnAuthDirectSeenUid = user.uid;
       }
     }catch(_){}
+    /* ════════════════════════════════════════════════════════════
+       ★★ v5.506.0 登入守護 — 每一輪一個編號;同一次登入只處理一輪 ★★
+       根因之一:這個回呼是 async,中間有十幾個 await(雲端讀寫,校網壅塞時各等好幾秒)。
+         以前只有前半段(寫入 _gUserId 之前)會檢查「這一輪是不是過期了」,後半段與「登出分支」完全沒有檢查:
+         ・登出分支在 await 停止在線紀錄之後才清 _gUserId/畫面 ⇒ 上一位登出、下一位已經登入,這段遲到的清理把下一位清成未登入
+           (Firebase 其實還登入著,同一個帳號再按登入也不會再觸發 ⇒ 學生看到「登入幾秒又變未登入,再登也沒用」)。
+         ・上一位那一輪的後半段(搶登入權、啟動閒置計時、裝監聽…)在下一位登入後才跑完,把下一位的狀態蓋掉。
+       做法:(a) 保障期原地復原產生的那一輪直接結束(頁面狀態原封不動);(b) 同一個 User 物件只處理一次;
+             (c) 每一輪拿一個編號,任何 await 回來發現「已經有更新的一輪」或「目前登入者換人」就立刻結束、不動任何狀態。 */
+    if(user){
+      try{
+        const _rs = window._lxpsShieldRestoring;
+        if(_rs && _rs.uid === user.uid && (Date.now() - _rs.at) < 15000){
+          window._lxpsShieldRestoring = null;
+          _lxpsAuthRoundSeen.add(user);
+          if(window._gUserId === user.uid){ window._fbUser = user; window._lxpsShieldUser = user; }
+          _fbDiag('登入守護:✅ 已原地復原登入(' + (user.email || String(user.uid).slice(0, 8)) + '),頁面狀態不變', 'warn');
+          try{ if(typeof window._lxpsLeaseBeat === 'function') window._lxpsLeaseBeat(); }catch(_){}
+          // 登入狀態被清掉的那一瞬間,雲端監聽可能被伺服器拒絕而停掉 ⇒ 3 秒後檢查並補裝
+          setTimeout(function(){
+            try{
+              if(window._gUserId === user.uid && !window._kickedFromSession && !window._sessionListenerUnsub
+                 && typeof window._installSessionWatcher === 'function') window._installSessionWatcher();
+            }catch(_){}
+          }, 3000);
+          return;
+        }
+      }catch(_eRs){}
+      if(_lxpsAuthRoundSeen.has(user)){
+        _fbDiag('onAuth:同一次登入(' + (user.email || String(user.uid).slice(0, 8)) + ')已經有一輪在處理 → 這一輪是重複通知,略過');
+        return;
+      }
+      _lxpsAuthRoundSeen.add(user);
+    }
+    const _lxpsEpochPrev = window._lxpsAuthEpoch || 0;
+    const _lxpsEpoch = (window._lxpsAuthEpoch = _lxpsEpochPrev + 1);
+    const _lxpsEpochStale = function(where){
+      try{
+        if(window._lxpsAuthEpoch !== _lxpsEpoch){
+          _fbDiag('onAuth:這一輪(#' + _lxpsEpoch + ' ' + (user ? (user.email || String(user.uid).slice(0, 8)) : 'null') + ')已被更新的一輪(#' + window._lxpsAuthEpoch + ')取代 → 結束,不動目前狀態(' + (where || '') + ')', 'warn');
+          return true;
+        }
+        return user ? _lxpsAuthFlowStale(user, where) : false;
+      }catch(_){ return false; }
+    };
+    let _lgKind = 'passive';   // ★ v5.506.0 這一輪是不是「學生親自登入」(active)— 在共用平板攔截那一段判定
     if(user) {
       // ════════════════════════════════════════════════════════════
       // ★ v3.10.1(2026-05-26) — 禁止自動登入(共用平板防護)
@@ -22215,6 +22683,29 @@
             _fbDiag('onAuth:按過登入鈕,但這一輪的 user 仍是開機還原的殘留物件(' + (user.email || String(user.uid).slice(0, 8)) + ')→ 不算主動登入', 'warn');
           }
         }catch(_){}
+        /* ★★ v5.506.0 登入守護 — 別的分頁登入後「同步過來」的登入,不是本頁有人親自登入 ★★
+           「按過登入鈕」旗標整頁只要登入過一次就一直是 true。共用平板的 Safari 常留著上一節課的遊戲分頁(背景);
+           下一位同學在新分頁登入後,Firebase 會把新的登入狀態同步給舊分頁 ⇒ 舊分頁收到 onAuth(新同學)、旗標又是 true
+           ⇒ 舊分頁把它當成主動登入,在背景替新同學再跑一次登入(搶登入權、讀檔、啟動閒置計時),
+           之後舊分頁的閒置登出/存檔就會打到新同學(登出、舊資料蓋新資料)。
+           判定:本頁之前接受過「另一個帳號」的登入,而且此刻本頁沒有任何登入動作在進行或剛結束(也不是 redirect 回程)
+           ⇒ 這一輪不算主動登入;本頁停用(不登出、不讀檔、不存檔),畫面顯示「遊戲已經改到別的地方玩了」。 */
+        try{
+          if(_activeThisPage && user && window._lxpsEverAcceptedUid && window._lxpsEverAcceptedUid !== user.uid
+             && !(typeof window._lxpsSignInFlowRecent === 'function' && window._lxpsSignInFlowRecent(20000))
+             && window._lxpsRedirectSignInThisPageload !== true
+             && !sessionStorage.getItem('lxps_pending_redirect_session')){
+            _fbDiag('onAuth:本頁沒有人按登入,卻收到另一個帳號(' + (user.email || String(user.uid).slice(0, 8)) + ')的登入 ⇒ 是別的分頁登入後同步過來的 → 本頁停用,不登出', 'warn');
+            window._lxpsXtabUid = user.uid;
+            try{ if(typeof window._lxpsNeutralizeTab === 'function') window._lxpsNeutralizeTab('別的分頁已換成 ' + (user.email || '另一個帳號') + ' 登入'); }catch(_){}
+            window._lxpsOtherTabOwnsLogin = true;
+            window._lxpsXtabSelf = null;
+            window._lxpsLoggedInThisSession = false;
+            window._fbUser = null;
+            window._gUserId = null;
+            return;
+          }
+        }catch(_eXs){}
         // ★ v5.136.0 — 併入 runtime 旗標(見 _handlePendingRedirect 內註解):
         //   sessionStorage 這一半會被 iPad Safari 的 Storage Partitioning 清掉,
         //   runtime 那一半是從 localStorage 撈出來轉存的,兩者任一成立即視為「本次頁載的合法 redirect 登入」。
@@ -22353,6 +22844,9 @@
                 if(!_xtHit) _fbDiag('onAuth:2 分鐘內有登入記號,但沒有活著的分頁回應(已結束/已關閉)→ 照一般流程', 'info');
               }catch(_ePr){}
             }
+            /* ★ v5.506.0 登入守護 — 不只看「2 分鐘內」:另一個分頁此刻正在用這個帳號玩(分頁租約 30 秒內有報到)⇒ 一樣不登出。
+               舊版超過 2 分鐘就照樣把帳號登出,而登出是整個瀏覽器共用的 ⇒ 正在玩的那個分頁跟著被登出。 */
+            try{ if(!_xtHit && typeof window._lxpsOtherTabLive === 'function' && window._lxpsOtherTabLive(user.uid)) _xtHit = true; }catch(_eLs){}
             if(_xtHit){
               _fbDiag('onAuth:同一帳號 2 分鐘內剛在本機另一個分頁登入 → 這個分頁不登出(避免把另一個分頁一起登出),改顯示請關閉分頁', 'warn');
               window._lxpsOtherTabOwnsLogin = true;
@@ -22489,7 +22983,7 @@
                     // 玩家點「不是我」→ 強制登出 + 顯示重登卡
                     console.warn('[裝置信任 v3.10.3] 玩家在倒數內取消自動登入');
                     if(_lxpsAuthFlowStale(user, '信任倒數「不是我」')) return;   // ★ v5.245.0 已換人就不登出
-                    try { await _fbAuth.signOut(); } catch(_){}
+                    try { await window._lxpsGuardedSignOut({ uid: user.uid, kind: 'manual', reason: 'trust_not_me' }); } catch(_){}   // ★ v5.506.0 有對象的登出(學生自己按「不是我」)
                     window._fbUser = null;
                     window._gUserId = null;
                     // ★ v5.166.0 — 同 v3.10.1 攔截器的收尾：學生明確拒絕了這個殘留帳號，
@@ -22534,7 +23028,8 @@
             window._lxpsActiveSignInThisPageload = true;
           }
         }
-        if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_sameUidReSignedIn){   // ★ v5.248.0 加 || _idleExpiredRestore ｜ ★ v5.304.0 加 && !_sameUidReSignedIn
+        let _blkTakeover = false;   // ★ v5.506.0 攔截途中發現本人已親自登入 ⇒ 這一輪改當主動登入跑完
+        _lgBlock: if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_sameUidReSignedIn){   // ★ v5.248.0 加 || _idleExpiredRestore ｜ ★ v5.304.0 加 && !_sameUidReSignedIn
           // ★ v5.248.0 — 上面自家 reload／交接鑰匙分支可能已把本頁標成「主動登入」;逾時情境要撤回,不留後門
           if(_idleExpiredRestore){ try{ window._lxpsActiveSignInThisPageload = false; }catch(_){} }
           console.warn('[禁止自動登入 v3.10.1] 偵測到 Firebase 自動還原 token,' +
@@ -22544,7 +23039,39 @@
           _fbDiag('autoLoginBlock:偵測到自動還原 (email=' + (user.email || '?') + '),強制 signOut',  'warn');
 
           // 立刻登出(不清本機資料,讓玩家重新登入後 onAuth 自然走 _clearAccountLocalData 流程)
-          try { await _fbAuth.signOut(); } catch(_eSO) { console.warn('[禁止自動登入] signOut 失敗', _eSO); }
+          /* ★★ v5.506.0 登入守護 — 改走「有對象的登出」(只登出這個殘留帳號;見 _lxpsGuardedSignOut):
+             ・本頁有人正在登入(Google 視窗開著)⇒ 先等登入結束。舊版直接送出登出,登出指令在 SDK 裡排隊,
+               剛好排到「新同學登入完成」之後才執行 ⇒ 新同學被登出(v5.245.0 的檢查擋不到這個時間差)。
+             ・另一個分頁正在用這個帳號、或別的分頁已換人登入 ⇒ 不登出(登出是整個瀏覽器共用的),本頁改顯示「已在另一個分頁打開」。 */
+          let _blkRes = 'done';
+          try { _blkRes = await window._lxpsGuardedSignOut({ uid: user.uid, kind: 'block', reason: _idleExpiredRestore ? 'idle_expired_restore' : 'auto_restore_block' }); }
+          catch(_eSO) { console.warn('[禁止自動登入] signOut 失敗', _eSO); _blkRes = 'error'; }
+          if(_blkRes === 'signin_replaced' || _blkRes === 'other_user' || _blkRes === 'shielded'){
+            let _cNow = null; try{ _cNow = _fbAuth.currentUser; }catch(_){}
+            if(_cNow && _cNow.uid === user.uid && (_blkRes === 'shielded' || _lxpsSameUidReSignedIn(user, _lxpsRoundSignInGen))){
+              // 本人在等待期間親自登入成功(同一個帳號不會再觸發新的一輪)、或這個分頁還在 30 分鐘保障期 ⇒ 這一輪接手,當合法登入跑完
+              _fbDiag('autoLoginBlock:' + (_blkRes === 'shielded' ? '這個分頁仍在 30 分鐘保障期' : '等待期間本人已親自登入成功') + ' → 不登出,這一輪改當合法登入', 'warn');
+              if(_cNow !== user){ user = _cNow; try{ _lxpsAuthRoundSeen.add(user); }catch(_){} }
+              window._lxpsActiveSignInThisPageload = true;
+              _blkTakeover = (_blkRes !== 'shielded');
+              break _lgBlock;
+            }
+            return;   // 目前登入的是另一個人(他有自己那一輪 onAuth)⇒ 這一輪結束,什麼都不動
+          }
+          if(_blkRes === 'other_tab' || _blkRes === 'persisted_other'){
+            _lxpsShowOtherTabOverlay(user.uid);
+            return;   // 不登出、不往下讀存檔
+          }
+          if(_blkRes === 'none'){
+            // 等待期間已經沒有人登入了(別處已登出)⇒ 若接著有人登入,會有新的一輪;這一輪照舊顯示提示卡
+          }
+          if(_blkRes === 'error'){ try{ if(!_lxpsAuthFlowStale(user, '禁止自動登入 signOut 保底')){ window._lxpsSignOutIntentSet(user.uid, 'auto_restore_block'); await _fbAuth.signOut(); } }catch(_){} }
+          let _cAfter = null; try{ _cAfter = _fbAuth.currentUser; }catch(_){}
+          if(_cAfter){
+            // 登出後又已經有人登入(登入視窗剛好完成)⇒ 那個人有自己那一輪,這裡不可再清 _gUserId、不跳提示卡
+            _fbDiag('autoLoginBlock:殘留帳號登出後,目前已有人登入(' + (_cAfter.email || String(_cAfter.uid).slice(0, 8)) + ') → 不清狀態、不跳提示卡', 'warn');
+            return;
+          }
           window._fbUser = null;
           window._gUserId = null;
           // ★ v5.166.0(2026-09-10・稽核發現：v5.165.0 新增的「30分鐘共用登入快速繼續」戳記
@@ -22622,6 +23149,17 @@
         // ★ v5.304.0 — 先前殘留帳號那一輪若已跳出「🔐 請重新登入確認身份」卡,本人隨後登入成功時這張卡還蓋在畫面上,
         //   看起來就像「登入後又變未登入」⇒ 合法登入放行的這一刻一律收掉。
         try{ const _blk = document.getElementById('_auto-login-blocked'); if(_blk) _blk.remove(); }catch(_){}
+        // ★ v5.506.0 登入守護 — 這一輪是不是「學生親自登入」:本頁按登入成功/redirect 回程/等待期間本人登入 = active;
+        //   自家重整、同分頁重新載入、跨程式交接、信任裝置、老師後門 = passive(沒有人親自登入的自動還原)。
+        try{
+          _lgKind = (_activeThisPage || _pendingRedirect || _sameUidReSignedIn || _blkTakeover) ? 'active' : 'passive';
+          if(_lgKind === 'active'){
+            _lgActiveLoginMark(user.uid);
+            // 親自登入成功 ⇒ 收掉「已在另一個分頁打開」畫面(那是登入前殘留帳號那一輪留下的)
+            try{ const _xov = document.getElementById('lxps-xtab-ov'); if(_xov) _xov.remove(); }catch(_){}
+            window._lxpsOtherTabOwnsLogin = false;
+          }
+        }catch(_eKd){}
       } catch(_eAR) {
         console.warn('[禁止自動登入] 例外,放行避免鎖死', _eAR);
       }
@@ -22675,7 +23213,7 @@
         }catch(_eGate){ console.warn('[登入閘門 v5.152.0] 併發讀取例外,全部放行', _eGate); }
       }
       // ★ v5.245.0 — 三道閘門讀取最久 10 秒;期間換人登入/已登出 ⇒ 這一輪過期,不再往下(避免下面 signOut 或寫 _gUserId 蓋掉新的人)
-      if(_lxpsAuthFlowStale(user, '登入閘門讀取後')) return;
+      if(_lxpsEpochStale('登入閘門讀取後')) return;   // ★ v5.506.0 改用輪次編號(含目前登入者檢查)
       if(!_isDev) {
         try {
           const m = _gateM;   // ★ v5.152.0（舊:await window._fbGetMaintenance()）
@@ -22707,9 +23245,10 @@
               return;  // 停止後續登入流程(不讀雲端,不建 session)— 但保留 _fbUser 讓下載 path 能用
             }
             console.warn('[維修模式] 已啟動,非管理員(且無下載授權)被拒絕登入');
-            if(_lxpsAuthFlowStale(user, '維修模式 signOut 前')) return;   // ★ v5.245.0
+            if(_lxpsEpochStale('維修模式 signOut 前')) return;   // ★ v5.245.0 ｜ ★ v5.506.0 改用輪次編號
             // 立刻登出
-            try { await _fbAuth.signOut(); } catch(_){}
+            try { await window._lxpsGuardedSignOut({ uid: user.uid, kind: 'admin', reason: 'maintenance' }); } catch(_){}   // ★ v5.506.0 有對象的登出(老師開維修 ⇒ 保障期內也照登出)
+            try{ if(_fbAuth.currentUser && _fbAuth.currentUser.uid !== user.uid) return; }catch(_){}   // ★ v5.506.0 登出期間已換人 ⇒ 不動他的狀態
             window._fbUser = null;
             window._gUserId = null;
             // 顯示維修畫面
@@ -22729,9 +23268,9 @@
             ? window._restEvalState(_restSch, new Date()) : { state:'open' };
           if(_restEv && _restEv.state === 'rest'){
             console.warn('[休息排程] 休息時段,非管理員登入封鎖');
-            if(_lxpsAuthFlowStale(user, '休息排程 signOut 前')) return;   // ★ v5.245.0
-            try { if(window._progressLoaded) gameCloudSave(); } catch(_){}
-            try { if(window._fbSignOut) window._fbSignOut(); } catch(_){}
+            if(_lxpsEpochStale('休息排程 signOut 前')) return;   // ★ v5.245.0 ｜ ★ v5.506.0 改用輪次編號
+            try { if(window._progressLoaded && window._gUserId === user.uid) gameCloudSave(); } catch(_){}
+            try { if(window._fbSignOut) window._fbSignOut({ kind: 'admin', reason: 'rest_schedule', uid: user.uid }); } catch(_){}   // ★ v5.506.0 指定登出對象
             try {
               window._restScheduleCache = _restSch;
               /* ★ v5.434.0(2026-11-20・老師「伺服器休息中的畫面改成只在點了任意遊戲入口才顯示」)—
@@ -22757,8 +23296,9 @@
             const _reason = _data._suspendReason || '帳號資料異常,已暫停存取';
             const _at = _data._suspendedAt ? new Date(_data._suspendedAt).toLocaleString() : '';
             console.warn('[停權] 帳號已被管理員停權,uid=' + user.uid);
-            if(_lxpsAuthFlowStale(user, '停權 signOut 前')) return;   // ★ v5.245.0
-            try { await _fbAuth.signOut(); } catch(_e2) {}
+            if(_lxpsEpochStale('停權 signOut 前')) return;   // ★ v5.245.0 ｜ ★ v5.506.0 改用輪次編號
+            try { await window._lxpsGuardedSignOut({ uid: user.uid, kind: 'admin', reason: 'suspended' }); } catch(_e2) {}   // ★ v5.506.0 有對象的登出
+            try{ if(_fbAuth.currentUser && _fbAuth.currentUser.uid !== user.uid) return; }catch(_){}   // ★ v5.506.0 登出期間已換人 ⇒ 不動他的狀態
             window._fbUser = null;
             window._gUserId = null;
             // 顯示停權說明畫面
@@ -22921,9 +23461,20 @@
         localStorage.setItem('lxps_last_active_uid', user.uid);
       } catch(_e) { console.warn('[換帳號清理] 失敗', _e); }
 
-      if(_lxpsAuthFlowStale(user, '寫入 _gUserId 前')) return;   // ★ v5.245.0 過期的一輪不可把 _gUserId 改回前一位
+      if(_lxpsEpochStale('寫入 _gUserId 前')) return;   // ★ v5.245.0 過期的一輪不可把 _gUserId 改回前一位 ｜ ★ v5.506.0 改用輪次編號
       window._fbUser = user;
       window._gUserId = user.uid; // ★ 確保 _gUserId 同步
+      // ★ v5.506.0 登入守護 — 走到這裡 = 這個帳號已通過共用平板攔截與維修/休息/停權檢查(「被接受」)。
+      //   之後「雲端存檔讀取成功」才算登入成功、才開始 30 分鐘保障(_lxpsLoginSucceeded 會看這個記號)。
+      try{
+        window._lxpsAuthAcceptedUid = user.uid;
+        window._lxpsAuthAcceptedAt = Date.now();
+        window._lxpsEverAcceptedUid = user.uid;
+        window._lxpsLoginKind = _lgKind;
+        if(!(window._lxpsLoginState === 'ok' && window._lxpsLoginOkUid === user.uid)) window._lxpsLoginState = 'accepted';
+        // 讀檔比這一輪先完成(登入閘門那條路先讀好了)⇒ 現在補記登入成功
+        if(window._progressLoaded === true && window._dataReadyForUid === user.uid && typeof window._lxpsLoginSucceeded === 'function') window._lxpsLoginSucceeded(user.uid);
+      }catch(_eAc){}
       // ★ v3.11.14(2026-05-28) — 標記「本 session 已真正登入過」,
       //   給強制登入閘門 openAdventureOverlay 判斷用(避免遊戲中 race 誤擋)。
       window._lxpsLoggedInThisSession = true;
@@ -22998,6 +23549,7 @@
         // ★ 跨裝置修復：新裝置首次登入時，先讀雲端既有暱稱，避免被 Google Auth 名稱覆蓋
         let _remoteName = '';
         let _remoteEmail = '';
+        let _nameReadFailed = false;   // ★ v5.506.0
         // ★ v5.152.0 — 優先重用閘門那一次讀到的 players/uid（同一份文件登入流程原本讀 4 次）；
         //   沒有快取（GM 帳號跳過閘門讀取／閘門逾時）才退回原本的 getDoc，語意零改動。
         try {
@@ -23006,10 +23558,11 @@
             _remoteName = _lc.data.displayName || '';
             _remoteEmail = _lc.data.email || '';
           } else {
-            const _snap = await getDoc(doc(_fbDb, 'players', user.uid));
+            // ★ v5.506.0 — 這一讀原本沒有逾時(閘門讀取逾時＝網路壅塞時才會走到這裡,正好最容易卡住整個登入);最多等 6 秒,讀不到就用本機/Google 名稱
+            const _snap = await window._fbRaceTimeout(getDoc(doc(_fbDb, 'players', user.uid)), 6000, 'login-nickname');
             if(_snap.exists()){ _remoteName = _snap.data().displayName || ''; _remoteEmail = _snap.data().email || ''; }
           }
-        } catch(_){}
+        } catch(_){ _nameReadFailed = true; }
         // 優先序：本地暱稱 > 雲端暱稱 > Google Auth 名稱 > email
         let _finalName = _nick || _remoteName || user.displayName || user.email || '';
         // ★ v5.245.0 — 暱稱開頭若是舊學年的 4 碼班級座號(如「5428吳沛儀」「5428吳同學」),換成目前名冊的 4 碼並寫回本機+雲端
@@ -23027,7 +23580,9 @@
         // ★ v5.152.0 — 雲端已是同值 ⇒ 完全跳過這筆寫入（含最壞 3 次×2 秒的重試等待）。
         //   絕大多數登入都是「同一個人同一個暱稱」，這一筆每次都白寫，25 台同時開機時還佔頻寬。
         //   有任何不同（首登／改過暱稱／email 缺）才寫，寫入語意與舊碼完全相同。
-        const _needNameWrite = !(_remoteName === _finalName && _remoteEmail === _finalEmail);
+        /* ★ v5.506.0 — 雲端暱稱「沒讀到」(逾時/失敗)時不可以寫:共用平板上本機通常沒有這位同學的暱稱,
+           舊版這時會把 Google 帳號名稱當成暱稱寫上雲端,蓋掉學生自己取的暱稱(看起來就像「沒有讀到正確的帳號資料」)。 */
+        const _needNameWrite = !_nameReadFailed && !(_remoteName === _finalName && _remoteEmail === _finalEmail);
         // ★ v1.1.0 — 加重試 3 次,避免配額爆掉時暱稱靜默無法上雲
         let _writeOk = !_needNameWrite;
         // ★★ v5.250.0 — 暱稱寫入原本 await 最多 3 次(每次沒有逾時 + 失敗間隔 2 秒),而且排在建立 session、讀存檔之前。
@@ -23066,6 +23621,7 @@
           localStorage.setItem('lxps_nickname_' + user.uid, _remoteName);
         }
       } catch(e) { console.warn('[好友系統] email 同步失敗', e); }
+      if(_lxpsEpochStale('暱稱讀取後')) return;   // ★ v5.506.0 上面可能等過一次雲端讀取;期間已換人/已登出 ⇒ 這一輪結束,不可再動畫面與登入權
       // 更新 UI
       const av = document.getElementById('google-avatar');
       const nm = document.getElementById('google-name');
@@ -23108,15 +23664,65 @@
       // ★ v5.443.0 登入交接 — 搶登入權之前先記下「目前是哪一台持有登入」(最多 3 秒;讀不到就照舊流程)
       let _prevSess = null;
       try{ if(typeof window._lxpsReadPrevSession === 'function') _prevSess = await window._lxpsReadPrevSession(user.uid); }catch(_){}
+      if(_lxpsEpochStale('讀取上一台登入權後')) return;   // ★ v5.506.0
       window._lxpsLateHandoffSeen = false;
+      /* ════════════════════════════════════════════════════════════
+         ★★ v5.506.0 登入守護 — 被動還原不搶「還在線上的別台裝置」的登入權 ★★
+         根因之一(跨平板的「登入幾秒被登出」):同學上一節用的平板,Safari 分頁還留著(30 分鐘內),被系統丟掉後重新載入
+           ⇒ 同分頁重載放行(v5.379.0)讓那台自動登回他的帳號並「搶登入權」⇒ 他這一節剛在另一台親自登入的那台被判定被踢、
+           6 秒後自動登出(v5.443.0)。沒有人在舊平板按過登入,卻把正在用的新平板踢掉。
+         做法:這一輪沒有人親自登入(passive),而雲端登入權在別台、那台還在線上(40 分鐘內搶過登入權或存過檔),
+           而且那台的登入比本頁上一次親自登入還新 ⇒ 本台不搶、不讀檔,把本台登出並說明;要在這台玩,親自登入一次即可(那才會把別台換下來)。
+         親自登入(active)不受影響,照 v5.443.0 交接流程取得控制權。 */
+      try{
+        if(_lgKind === 'passive' && _prevSess && _prevSess.sid && _prevSess.sid !== _sid){
+          const _nowT = Date.now();
+          const _oClaimAt = Math.max(+_prevSess.loginAt || 0, +_prevSess.sessionAt || 0);
+          const _oLive = (_prevSess.sessionAt > 0 && (_nowT - _prevSess.sessionAt) < 40 * 60 * 1000)
+                      || (_prevSess.saveSid === _prevSess.sid && _prevSess.savedAt > 0 && (_nowT - _prevSess.savedAt) < 40 * 60 * 1000);
+          const _myActAt = (typeof window._lxpsActiveLoginAt === 'function') ? window._lxpsActiveLoginAt(user.uid) : 0;
+          const _oIsPassiveThief = (_prevSess.kind === 'passive' && typeof window._lxpsShieldActive === 'function' && window._lxpsShieldActive(user.uid));
+          if(_oLive && _oClaimAt > _myActAt && !_oIsPassiveThief){
+            _fbDiag('登入守護:這一輪是自動還原(沒有人親自登入),而帳號正在別台裝置使用中 → 本台不搶登入權,登出並請學生親自登入', 'warn');
+            console.warn('🛡️ [登入守護 v5.506.0] 被動還原不搶登入權:帳號正在別台裝置使用中(那台 ' + Math.round((_nowT - _oClaimAt) / 1000) + ' 秒前取得登入權)');
+            try{ await window._lxpsGuardedSignOut({ uid: user.uid, kind: 'kick', reason: 'superseded_passive' }); }catch(_eSp){}
+            try{
+              const _oldC = document.getElementById('_auto-login-blocked'); if(_oldC) _oldC.remove();
+              const _cu2 = (window._artStyle === 'cute');
+              const _sp = document.createElement('div');
+              _sp.id = '_auto-login-blocked';
+              _sp.setAttribute('data-lxps-no-pczoom', '1');
+              _sp.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(0,0,0,0.78);display:flex;align-items:safe center;justify-content:center;padding:20px;'
+                + 'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;--sp:clamp(13px,calc(min(100vw,100vh*1.6)/62),30px);';
+              _sp.innerHTML = '<div style="background:linear-gradient(135deg,#0e1a2e,#0a0e1c);border:3px solid #66aaff;border-radius:calc(var(--sp)*1.2);'
+                + 'padding:calc(var(--sp)*1.8) calc(var(--sp)*2);width:min(92vw,calc(var(--sp)*40));max-height:min(92dvh,92vh);overflow-y:auto;box-sizing:border-box;text-align:center;color:#cce0ff;">'
+                + '<div style="font-size:calc(var(--sp)*3);margin-bottom:calc(var(--sp)*0.5);">📱</div>'
+                + '<div style="font-size:calc(var(--sp)*1.5);font-weight:900;color:#aaccff;margin-bottom:calc(var(--sp)*0.8);">' + (_cu2 ? '這個帳號正在別台玩' : '此帳號正在另一台裝置使用中') + '</div>'
+                + '<div style="font-size:calc(var(--sp)*1.05);line-height:1.7;color:#bbcce0;margin-bottom:calc(var(--sp)*1.1);">'
+                + (_cu2 ? '為了不打斷另一台的遊戲,這裡先登出了。<br>想在這裡玩,請按首頁的「開始遊戲」<b style="color:#ffcc66;">登入你自己的帳號</b>。'
+                        : '為了不中斷另一台裝置的遊戲,本裝置已登出。<br>要在這台裝置遊玩,請從首頁<b style="color:#ffcc66;">重新登入自己的帳號</b>。')
+                + '</div>'
+                + '<button id="_auto-login-blocked-btn" style="width:100%;min-height:48px;padding:calc(var(--sp)*0.7);font-size:calc(var(--sp)*1.15);font-weight:900;'
+                + 'background:linear-gradient(135deg,rgba(80,150,255,0.35),rgba(40,100,200,0.35));border:2px solid #66aaff;color:#cce4ff;border-radius:calc(var(--sp)*0.7);cursor:pointer;font-family:inherit;">'
+                + (_cu2 ? '🔑 我知道了' : '🔑 我知道了,去登入') + '</button></div>';
+              document.body.appendChild(_sp);
+              const _spB = document.getElementById('_auto-login-blocked-btn'); if(_spB) _spB.onclick = function(){ _sp.remove(); };
+            }catch(_eSpUi){}
+            return;
+          }
+        }
+      }catch(_ePassive){}
       // ★★ v5.250.0(2026-10-13・老師「部分 iPad 登入卡很久進不了遊戲」)— 這一筆 updateDoc 原本**沒有逾時**:
       //   Firestore 寫入要等 server 確認才 resolve,斷線/壅塞時不會 reject、只會一直等 ⇒ 25 台同時登入時,
       //   後面的 gameCloudLoad 與自動進冒險全部被它擋住,學生看到「已登入」卻什麼都不動。
       //   改成最多等 4 秒就繼續;寫入本身照常在背景送達(_sessionClaimConfirmed 在真的送達時才設 true,
       //   踢人 watcher 本來就會等它 —— v3.14.4 的防誤踢設計不受影響)。
       if(window._fbCreateSession) {
-        try{ await Promise.race([ window._fbCreateSession(user.uid, _sid), new Promise(function(r){ setTimeout(r, 4000); }) ]); }catch(_){}
+        // ★ v5.506.0 — 帶上「這次是不是親自登入」與親自登入的時間(見 _fbCreateSession 說明)
+        const _lgLoginAt = (_lgKind === 'active') ? Date.now() : ((typeof window._lxpsActiveLoginAt === 'function' && window._lxpsActiveLoginAt(user.uid)) || Date.now());
+        try{ await Promise.race([ window._fbCreateSession(user.uid, _sid, { kind: _lgKind, loginAt: _lgLoginAt }), new Promise(function(r){ setTimeout(r, 4000); }) ]); }catch(_){}
       }
+      if(_lxpsEpochStale('取得登入權後')) return;   // ★ v5.506.0
       // ★ v5.443.0 登入交接 — 上一台還持有登入 ⇒ 先等它把最後進度存到雲端(它沒回應 4 秒就不等;有回應最多等 12 秒),
       //   之後才下載雲端,確保讀到的一定是最新版存檔。同一台重新整理(sid 相同)不等。
       try{
@@ -23124,10 +23730,23 @@
           await window._lxpsAwaitSessionHandoff(user.uid, _sid, _prevSess);
         }
       }catch(_eHI){ window._lxpsHandoffInPending = false; }
+      if(_lxpsEpochStale('等待上一台交接後')) return;   // ★ v5.506.0
       // ★ 2. 從雲端讀取最新進度(此時 A 電腦的存檔權已被搶走,雲端是 A 最後寫入版)
+      //   ★ v5.506.0 — gameCloudLoad 現在會自己重試到「主檔＋兩個存檔槽都從伺服器讀到最新」為止(game_adv.js);
+      //     讀取成功才算登入成功(開始 30 分鐘保障、通知練習營可以進入遊戲)。還沒成功 ⇒ 畫面是「讀取存檔中/再試一次」,不會登出。
       if(typeof window.gameCloudLoad === 'function') await window.gameCloudLoad(user.uid);
-      // ★ v3.15.93 — 雲端讀取完成 = 帳號資料就緒 → 通知練習營頂端「已經可以進入遊戲」
-      try{ window._campGameReady = true; if(typeof window._campMarkReady === 'function') window._campMarkReady(); }catch(_eCampR){}
+      if(_lxpsEpochStale('讀取雲端存檔後')) return;   // ★ v5.506.0 讀檔期間已換人/已登出 ⇒ 這一輪結束(不可替別人啟動閒置計時、裝監聽)
+      const _lgLoadOk = (window._progressLoaded === true && window._dataReadyForUid === user.uid);
+      if(_lgLoadOk){
+        try{ if(typeof window._lxpsLoginSucceeded === 'function') window._lxpsLoginSucceeded(user.uid); }catch(_eLs){}
+        window._lxpsCampPendingReady = null;
+        // ★ v3.15.93 — 雲端讀取完成 = 帳號資料就緒 → 通知練習營頂端「已經可以進入遊戲」
+        try{ window._campGameReady = true; if(typeof window._campMarkReady === 'function') window._campMarkReady(); }catch(_eCampR){}
+      } else {
+        // 還沒讀到存檔:不通知「可以進入遊戲」。之後在原頁重試成功時由 _lxpsOnCloudLoadOk 補通知。
+        window._lxpsCampPendingReady = user.uid;
+        _fbDiag('登入守護:雲端存檔還沒讀到(' + (user.email || String(user.uid).slice(0, 8)) + ')→ 尚未算登入成功,等待重試', 'warn');
+      }
       // ★ v3.15.80 — 登入載入完成後同步召喚紀錄(雲端↔本地合併,換裝置/清快取也看得到完整紀錄)
       try{ if(typeof window._fbSyncSummonHistoryOnLogin === 'function') window._fbSyncSummonHistoryOnLogin(); }catch(_){}
       // ★ v3.17.6 — 登入同步召喚卷 UID 帳本(雲端↔本地合併·只增不減·換裝置也看得到完整領/用紀錄)
@@ -23203,6 +23822,7 @@
           }
         }
       }catch(_eHo){ console.warn('🤝 [接收 handoff] 整體流程例外', _eHo); }
+      if(_lxpsEpochStale('接收戰鬥快照交接後')) return;   // ★ v5.506.0
       // ★ v3.5.72 — 接收「本地存檔 progress handoff」(共用平板換帳號保護升級)
       //   情境:小明在 iPad-01 玩到 totalLv 141 → 小華登入時把小明的 progress 搬到 handoff
       //         現在小明回到 iPad-01(或任何裝置)登入 → 這段檢查 progress handoff
@@ -24079,10 +24699,75 @@
           return;
         }
       }catch(_){}
+      /* ════════════════════════════════════════════════════════════
+         ★★ v5.506.0 登入守護 — 原地復原(第三層總閘)★★
+         走到這裡 = Firebase 通知「沒有人登入了」。如果這不是任何一條「故意的登出」(學生自己按登出/切換帳號、被別台親自登入換下、
+         閒置滿 30 分鐘、老師維修/休息/停權 — 這些都會先留下「故意登出」記號),而且這位同學在這一頁是成功登入、正在玩的
+         (成功登入後 30 分鐘保障期內,或 30 分鐘內還有操作),那就是「被別人的登出打到」或瀏覽器暫時讀不到登入紀錄:
+           ・另一個分頁/小遊戲分頁/隱藏下載框的共用裝置保護把整個瀏覽器共用的登入清掉;
+           ・還沒更新到新版的舊分頁在背景執行它的閒置登出;
+           ・iPad 的登入資料庫(IndexedDB)暫時讀不到,SDK 每 0.8 秒比對一次,讀到空的就當成登出。
+         ⇒ 用本頁記憶體裡的登入憑證立刻接回(updateCurrentUser),頁面資料、畫面、登入權全部不動,學生無感。
+         10 分鐘內最多復原 3 次(避免跟另一個一直登出的分頁互搶);復原失敗才照一般登出處理。 */
+      try{
+        const _ouid = window._gUserId || null;
+        // 受保護的對象:① 已成功登入(讀檔完成)② 已被接受、正在讀檔(「登入幾秒就被登出、資料還沒讀到」正是這一段)
+        //   ③ 2 分鐘內剛在本頁親自登入成功、還在過維修/停權檢查。三者都必須是「本頁記憶體裡有他的登入憑證」。
+        const _asl = window._lxpsActiveSignInLast;
+        const _justSigned = !!(_asl && _asl.uid === _ouid && (Date.now() - (+_asl.at || 0)) < 120000);
+        const _accOk = !!_ouid && (window._lxpsAuthAcceptedUid === _ouid || _justSigned);
+        const _su = !_ouid ? null
+          : (window._lxpsShieldUser && window._lxpsShieldUser.uid === _ouid) ? window._lxpsShieldUser
+          : (window._fbUser && window._fbUser.uid === _ouid) ? window._fbUser
+          : (_justSigned && _asl.user && _asl.user.uid === _ouid) ? _asl.user : null;
+        if(_ouid && _su && _accOk
+           && !window._lxpsTabYielded && !window._kickedFromSession && !window._lxpsOtherTabOwnsLogin
+           && typeof window._lxpsSignOutIntentFor === 'function' && !window._lxpsSignOutIntentFor(_ouid)){
+          let _inWindow = window._lxpsShieldActive(_ouid) || _justSigned
+            || (window._lxpsAuthAcceptedUid === _ouid && (Date.now() - (+window._lxpsAuthAcceptedAt || 0)) < 30 * 60 * 1000);
+          if(!_inWindow){
+            try{
+              const _il2 = JSON.parse(localStorage.getItem('lxps_idle_last') || 'null');
+              const _jlo2 = parseInt(sessionStorage.getItem('lxps_just_logged_out') || '0', 10) || 0;
+              _inWindow = !!(_il2 && _il2.uid === _ouid && (Date.now() - (Number(_il2.t) || 0)) < 30 * 60 * 1000 && !(_jlo2 && (Date.now() - _jlo2) < 300000));
+            }catch(_){ _inWindow = false; }
+          }
+          const _rLog = (window._lxpsShieldRestoreLog || []).filter(function(t){ return Date.now() - t < 10 * 60 * 1000; });
+          if(_inWindow && _rLog.length < 3){
+            _rLog.push(Date.now()); window._lxpsShieldRestoreLog = _rLog;
+            window._lxpsShieldRestoring = { uid: _ouid, at: Date.now() };
+            _fbDiag('登入守護:登入狀態被清掉,但不是本人登出(沒有故意登出記號)→ 原地復原(第 ' + _rLog.length + ' 次)', 'warn');
+            console.warn('🛡️ [登入守護 v5.506.0] 登入狀態被外部清掉(不是本人登出)⇒ 原地復原,不清資料、不回首頁');
+            let _rsOk = false;
+            try{ await updateCurrentUser(_fbAuth, _su); _rsOk = true; }
+            catch(_eRst){ _fbDiag('登入守護:原地復原失敗 ' + ((_eRst && (_eRst.code || _eRst.message)) || ''), 'error'); }
+            if(_rsOk){
+              // 復原成功:接著會收到同一位同學的 onAuth(上面 (a) 直接結束),這裡什麼都不清。
+              // 輪次編號退回上一輪 ⇒ 若他的登入流程還在後半段(讀檔、裝監聽…),那一輪照常跑完,不被這次假登出打斷。
+              try{ if(window._lxpsAuthEpoch === _lxpsEpoch) window._lxpsAuthEpoch = _lxpsEpochPrev; }catch(_){}
+              return;
+            }
+            window._lxpsShieldRestoring = null;
+            try{ if(_fbAuth.currentUser) return; }catch(_){}   // 復原失敗的這段時間已有人登入 ⇒ 交給他那一輪
+          }
+        }
+      }catch(_eShield){}
+      // ★ v5.506.0 — 先記下「要清的是誰」。下面的清理一律用這兩個值,不再讀全域變數;整段清理不再有 await:
+      //   舊版在這裡 await 停止在線紀錄(校網壅塞時等好幾秒),等完才清 _gUserId/畫面 ⇒ 期間下一位同學已登入就被這段遲到的清理清成未登入。
+      const _outUid = window._gUserId || null;
+      const _outSid = window._mySessionId || null;
+      try{ if(_lxpsEpochStale('登出清理前')) return; }catch(_){}
+      try{
+        window._lxpsAuthAcceptedUid = null;
+        window._lxpsLoginState = 'none';
+        window._lxpsLoginOkUid = null;
+        window._lxpsShield = null; window._lxpsShieldUser = null;
+        try{ const _ssh = JSON.parse(sessionStorage.getItem('lxps_login_shield') || 'null'); if(_ssh && (!_outUid || _ssh.uid === _outUid)) sessionStorage.removeItem('lxps_login_shield'); }catch(_){}
+      }catch(_){}
       // ★ v1.1.0 — 停止 Presence(避免線上人數誤計)
       try {
-        if(typeof window._fbStopPresence === 'function' && window._gUserId){
-          await window._fbStopPresence(window._gUserId);
+        if(typeof window._fbStopPresence === 'function' && _outUid){
+          Promise.resolve(window._fbStopPresence(_outUid)).catch(function(){});   // ★ v5.506.0 不 await(見上)
         }
         // ★ v3.35.0 — 一併停止好友登入通知輪詢
         try{ if(typeof window._fbStopFriendNotifyPoll === 'function') window._fbStopFriendNotifyPoll(); }catch(_){}

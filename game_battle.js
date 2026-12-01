@@ -84400,8 +84400,37 @@ window._lxpsEnforceDeviceOwner = function(uid){
 };
 // ★ v3.13.64 — 載入失敗全螢幕視窗(需求 1):任何「無法取得已驗證的自己 uid 資料」一律走這裡,
 //   絕不退回預設 8 隻、絕不進場、絕不存檔。單一「重新整理」鈕,訊息對小朋友友善。
+/* ★★ v5.506.0(2026-12-01・老師「登入後必定讀取雲端最新豐富檔案後才算成功登入」)★★
+   ① gameCloudLoad 自動重試進行中(game_adv.js _lxpsCloudLoadWithRetry)⇒ 這裡不顯示視窗,只記下原因,由重試流程決定下一步。
+   ② 視窗的主要按鈕改成「🔄 再試一次」:在原頁重新讀取雲端存檔,不重新整理、不用重新登入(舊版只能重新整理 = 整頁重來、
+      又要過一次共用平板攔截)。「重新整理遊戲」保留為第二顆(會保留登入)。 */
+window._lxpsLoadFailedRetry = async function(){
+  var _uid = null;
+  try{ _uid = (typeof window._lxpsAuthUid === 'function') ? window._lxpsAuthUid() : (window._gUserId || null); }catch(_){ _uid = window._gUserId || null; }
+  if(!_uid || typeof window.gameCloudLoad !== 'function'){ try{ window._lxpsReloadKeepLogin(); }catch(_){ try{ location.reload(); }catch(__){} } return; }
+  if(window._lxpsLoadFailedRetrying) return;
+  window._lxpsLoadFailedRetrying = true;
+  try{ var _b = document.getElementById('_lxps-load-failed-modal'); if(_b) _b.remove(); }catch(_){}
+  try{ if(typeof window._lxpsCloudLoadBanner === 'function') window._lxpsCloudLoadBanner((window._artStyle === 'cute') ? '☁️ 正在再讀一次你的存檔…' : '☁️ 正在重新讀取你的雲端存檔…'); }catch(_){}
+  try{ window._cloudLoadDone = false; await window.gameCloudLoad(_uid); }catch(_eR){ console.warn('[載入失敗視窗 v5.506.0] 再試一次例外', _eR); }
+  window._lxpsLoadFailedRetrying = false;
+  if(window._progressLoaded === true && window._dataReadyForUid === _uid){
+    // 讀到了:接著做登入閘門沒做完的事(進冒險/導去荒島);沒有待續的就留在原畫面
+    var _r = window._lxpsLateLoadResume; window._lxpsLateLoadResume = null;
+    if(_r && _r.uid === _uid && typeof _r.fn === 'function'){ try{ _r.fn(); }catch(_eF){ console.warn('[載入失敗視窗 v5.506.0] 接續登入流程例外', _eF); } }
+  }
+  // 還是沒讀到:gameCloudLoad 的重試流程最後會再把這個視窗叫出來
+};
 window._lxpsShowLoadFailedModal = function(reason){
   try{
+    try{
+      var _ctl = window._lxpsCloudLoadRetry;
+      if(_ctl && _ctl.active){
+        _ctl.lastFail = String(reason || '無法取得已驗證的雲端資料');
+        console.warn('[載入失敗視窗 v5.506.0] 自動重試中,先不顯示視窗:' + _ctl.lastFail);
+        return;
+      }
+    }catch(_eCtl){}
     if(document.getElementById('_lxps-load-failed-modal')) return;   // 防重複疊加
     // 先關掉所有關卡/戰鬥 overlay,避免底下露出預設狀態
     try{
@@ -84414,22 +84443,33 @@ window._lxpsShowLoadFailedModal = function(reason){
     try{ window._dataReadyForUid = null; }catch(_){}
     var box = document.createElement('div');
     box.id = '_lxps-load-failed-modal';
+    /* ★ v5.506.0 — 三平台尺寸:--lf 依畫面大小換算(手機橫向/iPad/PC 都放得下);卡片可捲動、按鈕永遠按得到 */
+    var _lfCute = (window._artStyle === 'cute');
+    box.setAttribute('data-lxps-no-pczoom', '1');
     box.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(0,0,8,0.92);'
-      + 'display:flex;align-items:center;justify-content:center;padding:24px;'
-      + 'backdrop-filter:blur(8px);font-family:"M PLUS Rounded 1c","Nunito",sans-serif;';
+      + 'display:flex;align-items:safe center;justify-content:center;padding:12px;box-sizing:border-box;'
+      + 'backdrop-filter:blur(8px);font-family:"M PLUS Rounded 1c","Nunito",sans-serif;'
+      + '--lf:clamp(13px,calc(min(100vw,100vh*1.6)/60),30px);';
     box.innerHTML = '<div style="background:linear-gradient(160deg,#1a1226,#0a0814);'
-      + 'border:3px solid #ffaa44;border-radius:22px;padding:34px 32px;max-width:min(520px,92vw);'
+      + 'border:3px solid #ffaa44;border-radius:calc(var(--lf)*1.3);padding:calc(var(--lf)*1.7) calc(var(--lf)*1.9);'
+      + 'width:min(92vw,calc(var(--lf)*38));max-height:min(92dvh,92vh);overflow-y:auto;box-sizing:border-box;'
       + 'text-align:center;box-shadow:0 0 60px rgba(255,150,60,0.35);color:#ffe0c0;">'
-      + '<div style="font-size:52px;margin-bottom:12px;">&#9888;&#65039;</div>'
-      + '<div style="font-size:28px;font-weight:900;color:#ffcc88;margin-bottom:14px;letter-spacing:1px;">資料載入失敗</div>'
-      + '<div style="font-size:17px;color:#ffd9b0;line-height:1.75;margin-bottom:22px;">'
-      + '沒有成功載入你的雲端進度,<br>為了保護你的資料,先不進入遊戲。<br><br>'
-      + '<b style="color:#ffcc66;">請確認網路後,點下方按鈕重新整理。</b><br>'
-      + '<span style="font-size:13px;color:#ffb380;">(你的進度都安全存在雲端,重新整理就會回來)</span>'
+      + '<div style="font-size:calc(var(--lf)*2.8);margin-bottom:calc(var(--lf)*0.4);">&#9729;&#65039;</div>'
+      + '<div style="font-size:calc(var(--lf)*1.6);font-weight:900;color:#ffcc88;margin-bottom:calc(var(--lf)*0.7);letter-spacing:1px;">'
+      + (_lfCute ? '還沒讀到你的存檔' : '尚未讀取到你的雲端存檔') + '</div>'
+      + '<div style="font-size:calc(var(--lf)*1.05);color:#ffd9b0;line-height:1.7;margin-bottom:calc(var(--lf)*1.1);">'
+      + (_lfCute
+          ? '網路現在有點慢,還沒把你的存檔讀回來。<br>為了保護你的資料,先不進入遊戲。<br><b style="color:#ffcc66;">你還是登入中,按「再試一次」就好。</b>'
+          : '目前網路較慢,尚未讀取到你的雲端存檔。<br>為了保護你的資料,暫時不進入遊戲。<br><b style="color:#ffcc66;">你仍在登入狀態,請按「再試一次」重新讀取。</b>')
+      + '<br><span style="font-size:calc(var(--lf)*0.85);color:#ffb380;">'
+      + (_lfCute ? '(進度都安全放在雲端,不會不見)' : '(你的進度都安全存在雲端,不會遺失)') + '</span>'
       + '</div>'
-      + '<button onclick="_lxpsReloadKeepLogin()" style="width:100%;padding:15px;font-size:20px;font-weight:800;'
-      + 'background:linear-gradient(135deg,#ffaa44,#ee8822);border:none;color:#3a1a00;border-radius:14px;'
-      + 'cursor:pointer;letter-spacing:2px;box-shadow:0 4px 18px rgba(255,150,60,0.4);">&#128260; 重新整理遊戲</button>'
+      + '<button onclick="_lxpsLoadFailedRetry()" style="width:100%;min-height:48px;padding:calc(var(--lf)*0.75);font-size:calc(var(--lf)*1.3);font-weight:800;'
+      + 'background:linear-gradient(135deg,#ffaa44,#ee8822);border:none;color:#3a1a00;border-radius:calc(var(--lf)*0.8);'
+      + 'cursor:pointer;letter-spacing:2px;box-shadow:0 4px 18px rgba(255,150,60,0.4);font-family:inherit;">&#128260; 再試一次</button>'
+      + '<button onclick="_lxpsReloadKeepLogin()" style="width:100%;min-height:44px;margin-top:calc(var(--lf)*0.6);padding:calc(var(--lf)*0.5);font-size:calc(var(--lf)*0.95);font-weight:700;'
+      + 'background:rgba(60,50,40,0.6);border:2px solid #8a6a3a;color:#e8cfa0;border-radius:calc(var(--lf)*0.7);cursor:pointer;font-family:inherit;">'
+      + (_lfCute ? '重新整理遊戲(還是保持登入)' : '重新整理遊戲(保留登入)') + '</button>'
       + '</div>';
     document.body.appendChild(box);
     console.error('⛔ [載入失敗視窗 v3.13.64] ' + (reason || '無法取得已驗證的雲端資料'));
