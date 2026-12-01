@@ -7776,7 +7776,14 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 .isl-pmini .isl-btn{ margin-top:6px; padding:7px 10px; font-size:16px; min-height:0; }
 .isl-pmini .ln.px{ color:#bfe8ff; }   /* ★ v1.472.0 小卡:天生 2 天賦 + 2 招 */
 .isl-pxsk{ margin-top:6px; padding:6px 8px; border-radius:10px; background:rgba(95,179,255,.14); font-size:.92em; line-height:1.45; }   /* ★ v1.472.0 夥伴卡:天生的技能 */
-.isl-pxbk{ display:flex; flex-direction:column; gap:8px; margin:8px 0; text-align:left; }   /* ★ v1.472.0 📘 訓練書選招 */
+.isl-pxbk{ display:flex; flex-direction:column; gap:8px; margin:8px 0; text-align:left; }
+.isl-petcard .gw{ font-size:12px; margin-top:2px; line-height:1.5; }   /* ★ v1.499.0 圖鑑卡成長率 */
+#island-root.ipad .isl-petcard .gw{ font-size:17px; }
+.isl-pxbk-r{ display:flex; align-items:center; gap:10px; }   /* ★ v1.499.0 新技能卡+右邊「學會」鈕同一行 */
+.isl-pxbk-r > .isl-pxbk-c{ flex:1 1 auto; min-width:0; }
+.isl-pxbk-c.go{ display:flex; align-items:center; gap:12px; }   /* ★ v1.499.0 學會鈕在技能卡框內右側 */
+.isl-pxbk-c.go > .tx{ flex:1 1 auto; min-width:0; }
+.isl-pxbk-c.go > .isl-pxbk-go{ flex:0 0 auto; margin:0 !important; white-space:nowrap; }   /* ★ v1.472.0 📘 訓練書選招 */
 .isl-pxbk-c{ display:block; padding:8px 12px; border-radius:12px; border:2px solid #5fb3ff; background:rgba(10,20,40,.55); font-size:17px; line-height:1.4; }
 .isl-pxbk-c b{ font-size:19px; color:#ffe6a8; } .isl-pxbk-c i{ font-style:normal; margin-left:8px; font-size:13px; padding:1px 8px; border-radius:8px; background:#2a4a7a; color:#cfe6ff; } .isl-pxbk-c span{ display:block; font-size:15px; opacity:.92; }
 .isl-pmini .isl-btn.rel{ background:rgba(123,237,159,.18); border-color:#7bed9f; color:#d6ffe4; }
@@ -8322,7 +8329,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 (function(){
 'use strict';
 
-var MG_VER = 'v1.498.0'; void 'v1.497.0'; /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
+var MG_VER = 'v1.500.0'; void 'v1.499.0'; /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
 void 'v1.472.0';   /* ★ v1.472.0(2026-11-27 21:10・老師「寵物個體化第 3 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 5/9/11 節,裁定 D/L/M/N)— ①本島 19 種專屬池 ISL_PX(各 4 天賦+4 技能,每隻隨機帶 2+2;舊存檔用 uid|id 固定種子補抽;外島 12 種下一次)②天賦走 islPetTal/islPartyTal 單一出口(+islPxTal,數值吃品級)③戰鬥 3 招:u.xcmds/u.xcd,每招各自冷卻+公共冷卻 2,自動 islBtCmdPick、手動預覽視窗每招一顆鈕④📘 訓練書 ISL.pxBook(阿獺常駐 500/萬獸之王 400,夥伴卡「換技能」自選)⑤星盤馴獸星域 islPxInit 只改效果與說明(幸運 8%/馴獸之心 SR+3 SSR+1/心有靈犀 傳承 50%/羈絆守護 升階+3/萬獸共鳴 每隻 SR+ +1% 最多 3/萬獸之王 升階+5 訓練書 8 折)⑥說明頁 ISL_PET_NEWS_V 2→3;反彈/自我修復/每回合補全隊/閃開 四條戰鬥紀錄改成通用文字。 */
 void 'v1.471.0';   /* ★ v1.471.0(2026-11-27 21:01・老師「遇到寵物如果身上剛好沒有攜帶食物,寵物現在會留在原地等待(用寵物在營地的角色圖即可),最多等到主角睡覺之前都可以來招募。主角睡覺後寵物就會離去等下次再遇。」)— 一般遭遇(islPetEncounterOpen)與重複遭遇(islPetDupOpen)沒食物 ⇒ islPetWaitAdd 登記 ISL.petWait(種類/區/日/座標/重複時先抽好的那一隻),場景畫營地同款角色圖+「🍽 等你帶○○來」泡泡(islPetWaitPaint,進場景時畫);主角走近 <100px 自動再開遭遇視窗(islTick 移動時 islPetWaitNear;走開 >150px 才再觸發);送出食物 islPetWaitDel;睡覺換日 islNewDay → islPetWaitClear(日誌「等不到你,回到森林裡了」)。等待的那一隻跨重讀檔編號被占用 ⇒ islPetGet 重新給號。含 v1.470.0(寵物個體化第 2 輪,尚未上傳)。island_db 零改動。 */
 void 'v1.470.0';   /* ★ v1.470.0(2026-11-27 20:35・老師「寵物個體化第 2 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 7/8/10 節)— ①重複遭遇:這一區沒有沒收服的夥伴時,已擁有的種類採集類活動成功 6% 再遇到(同種一天 1 次,ISL.petDupDay),🌈 傳說擁有過後在原調查區 2%;以前答過題 ⇒ 送喜歡的食物就加入(裁定 E);NPC 4 位唯一;阿獺換購的在夥伴卡「🦦 再換一隻」。②營地空間提示「還能再收留幾隻(n/2)」+ 先看新來這一隻(islPetMiniHtml)。③滿 2 隻 ⇒ 三選一 islPetDupChoose(放生一隻舊的換新的/放棄新的,食物不退)。④🍃 放生 islPetReleaseOpen:裝備卸回、離開編組/出來逛,回饋貝幣 N20/R40/SR80/SSR150 + 1 份最愛食物,經驗傳承 30% 自選對象(可給三選一的新來的),離別禮 🍇 islPetReleaseFruitP,SR 以上再確認,日誌附自然教育小語;放生最後一隻可以,圖鑑保留(petDex),之後再遇到送食物就回來;傳說任務改看 islPetEver。⑤⬆ 打倒頭目升階:撐到戰鬥結束(沒倒下、沒被旋風吹走 _wasGone)的夥伴每隻頭目 10%(islPetsGainAfterWin)。⑥同種 2 隻前置:islPetCount 改「幾種」、islPetIndN 個體數、選隊友一隻一張卡(同格換同種另一隻 OK)、圖鑑 ×2/🍃、物品包餵食/飽足標籤/夜襲守衛改個體、章節外島夥伴數只算種類。⑦📢 說明頁 ISL_PET_NEWS_V 1→2(三張 NEW 卡)。island_db 零改動。 */
@@ -29473,8 +29480,12 @@ function islHeartFx(){
    ③「夥伴圖鑑上方新增分類篩選(攻擊/坦克/治療/控場)+ 依等級/HP/攻擊/防禦/速度/親密度排序 + 遞增/遞減」:比照大對抗英雄頁
      .hpsort-btn 的做法(再點一次同一顆排序鈕=切換方向),另外多一顆獨立的方向鈕;篩選/排序狀態存在 _islDexF,
      圖鑑與選隊友模式共用、關掉再開仍記得。未收服的夥伴沒有數值,排序時一律排在最後。 */
-var _islDexF = { t: 'all', s: 'def', d: -1 };
-var ISL_DEX_SORTS = [ { k: 'def', n: '預設' }, { k: 'lv', n: '等級' }, { k: 'hp', n: 'HP' }, { k: 'atk', n: '攻擊' }, { k: 'def2', n: '防禦' }, { k: 'spd', n: '速度' }, { k: 'bond', n: '親密度' } ];
+var _islDexF = { t: 'all', s: 'def', d: -1, g: 'all', gr: 'all' };   /* gr = 稀有度(品級)篩選('all'/N/R/SR/SSR) */
+function islPetGrOf(r){ return (r && ISL_PI.GR[r.gr]) ? r.gr : 'R'; }   /* ★ v1.499.0 個體稀有度(品級) */
+/* 圖鑑/選隊友的個體篩選:⭐ 最愛 + 成長率 + 稀有度 */
+function islDexRecOk(r, ft, F){ if(!r) return false; if(ft === 'fav' && !r.fav) return false; if(F.g && F.g !== 'all' && islPetGwOf(r) !== F.g) return false; if(F.gr && F.gr !== 'all' && islPetGrOf(r) !== F.gr) return false; return true; }   /* ★ v1.499.0 g = 成長率篩選('all'/A~E,看個體總評 rec.gw) */
+var ISL_DEX_SORTS = [ { k: 'def', n: '預設' }, { k: 'lv', n: '等級' }, { k: 'hp', n: 'HP' }, { k: 'atk', n: '攻擊' }, { k: 'def2', n: '防禦' }, { k: 'spd', n: '速度' }, { k: 'bond', n: '親密度' }, { k: 'gw', n: '成長率' }, { k: 'gr', n: '稀有度' } ];
+function islPetGwOf(r){ return (r && ISL_PI.GW[r.gw]) ? r.gw : 'C'; }   /* ★ v1.499.0 個體成長率總評 */
 function islDexSortVal(it, s){
   if(s === 'lv') return it.rec.lv;
   if(s === 'hp') return it.ps.hp;
@@ -29482,6 +29493,8 @@ function islDexSortVal(it, s){
   if(s === 'def2') return it.ps.def;
   if(s === 'spd') return it.ps.spd;
   if(s === 'bond') return it.rec.bondPt || 0;
+  if(s === 'gr') return ISL_PI.GR_ORDER.indexOf(islPetGrOf(it.rec));   /* ★ v1.499.0 稀有度 SSR 最大 */
+  if(s === 'gw') return 5 - ISL_PI.GW_ORDER.indexOf(islPetGwOf(it.rec)) + (function(){ var j, t = 0, sk = ISL_PI.GWS_KEYS; for(j = 0; j < sk.length; j++) t += ISL_PI.GW[islPiGws(it.rec, sk[j])].m; return t / 100; })();   /* ★ v1.499.0 總評 A 最大,同總評再比四項倍率合計 */
   return 0;
 }
 function islPetReviveShortText(){
@@ -29501,6 +29514,10 @@ window.islPetDexOpen = function(pickIdx){
   for(tk in db.PET_TYPES){ if(!db.PET_TYPES.hasOwnProperty(tk)) continue; h += '<span class="chip ty-' + tk + (ft === tk ? ' on' : '') + '" data-act="dexT" data-v="' + tk + '">' + db.PET_TYPES[tk].e + ' ' + islEsc(db.PET_TYPES[tk].n) + '</span>'; }
   h += '<span class="chip ty-fav' + (ft === 'fav' ? ' on' : '') + '" data-act="dexT" data-v="fav">⭐ 最愛</span>';   /* ★ v1.498.0 老師「篩選類型新增:最愛」 */
   if(pick) h += '<span class="chip ty-friend' + (ft === 'friend' ? ' on' : '') + '" data-act="dexT" data-v="friend">🧑 好友</span>';
+  h += '</div><div class="row"><span class="lb">稀有度</span><span class="chip' + ((F.gr || 'all') === 'all' ? ' on' : '') + '" data-act="dexR" data-v="all">全部</span>';   /* ★ v1.499.0 老師 01:07「篩選也新增稀有度」 */
+  for(i = 0; i < ISL_PI.GR_ORDER.length; i++) h += '<span class="chip' + (F.gr === ISL_PI.GR_ORDER[i] ? ' on' : '') + '" data-act="dexR" data-v="' + ISL_PI.GR_ORDER[i] + '">' + islPetGrHtml({ gr: ISL_PI.GR_ORDER[i] }) + ' ' + islEsc(ISL_PI.GR[ISL_PI.GR_ORDER[i]].n) + '</span>';
+  h += '</div><div class="row"><span class="lb">成長率</span><span class="chip' + ((F.g || 'all') === 'all' ? ' on' : '') + '" data-act="dexG" data-v="all">全部</span>';   /* ★ v1.499.0 老師「篩選也新增成長率」 */
+  for(i = 0; i < ISL_PI.GW_ORDER.length; i++) h += '<span class="chip' + (F.g === ISL_PI.GW_ORDER[i] ? ' on' : '') + '" data-act="dexG" data-v="' + ISL_PI.GW_ORDER[i] + '"><span class="isl-pgw w-' + ISL_PI.GW_ORDER[i] + '">成長 ' + ISL_PI.GW_ORDER[i] + '</span></span>';
   h += '</div><div class="row"><span class="lb">排序</span>';
   for(i = 0; i < ISL_DEX_SORTS.length; i++){ h += '<span class="chip' + (F.s === ISL_DEX_SORTS[i].k ? ' on' : '') + '" data-act="dexS" data-v="' + ISL_DEX_SORTS[i].k + '">' + ISL_DEX_SORTS[i].n + (F.s === ISL_DEX_SORTS[i].k && F.s !== 'def' ? (F.d < 0 ? ' ↓' : ' ↑') : '') + '</span>'; }
   h += '<span class="chip dir" data-act="dexD">' + (F.d < 0 ? '⬇ 遞減(大→小)' : '⬆ 遞增(小→大)') + '</span></div></div>';
@@ -29509,8 +29526,9 @@ window.islPetDexOpen = function(pickIdx){
     if(pick && !got) continue;
     if(ft === 'fav'){ if(!got || !islPetFavOf(k)) continue; rec = islPetFavOf(k); }   /* ★ v1.498.0 ⭐ 最愛:有任何一隻是最愛的種類(卡片點開那一隻最愛) */
     else if(ft !== 'all' && p.type !== ft) continue;   /* ft==='friend' 時所有夥伴都不符合 ⇒ 只剩好友卡 */
+    if((F.g && F.g !== 'all') || (F.gr && F.gr !== 'all')){ if(!got) continue; (function(L4){ var q, hit = null; for(q = 0; q < L4.length; q++){ if(islDexRecOk(L4[q], ft, F)){ hit = L4[q]; break; } } rec = hit; })(islPetRecsOf(k)); if(!rec) continue; }   /* ★ v1.499.0 成長率篩選:有一隻符合就列這一種(卡片顯示/點開那一隻) */
     /* ★ v1.470.0 同一種可以有 2 隻:選隊友時一隻一張卡(才選得到第二隻);圖鑑仍是一種一張,標 ×2 */
-    if(pick){ (function(L2){ var q; for(q = 0; q < L2.length; q++){ if(ft === 'fav' && !L2[q].fav) continue; list.push({ k: k, p: p, rec: L2[q], got: true, ps: islPetStats(k, L2[q].lv, L2[q].bond, L2[q]), o: i, n2: L2.length }); } })(islPetRecsOf(k)); continue; }
+    if(pick){ (function(L2){ var q; for(q = 0; q < L2.length; q++){ if(!islDexRecOk(L2[q], ft, F)) continue; list.push({ k: k, p: p, rec: L2[q], got: true, ps: islPetStats(k, L2[q].lv, L2[q].bond, L2[q]), o: i, n2: L2.length }); } })(islPetRecsOf(k)); continue; }
     list.push({ k: k, p: p, rec: rec, got: got, ps: got ? islPetStats(k, rec.lv, rec.bond, rec) : null, o: i, n2: islPetRecsOf(k).length, rel: !got && ISL.petDex[k] != null });
   }
   if(F.s === 'def'){ if(F.d > 0) list.reverse(); }
@@ -29530,6 +29548,7 @@ window.islPetDexOpen = function(pickIdx){
     h += '<div class="nm">' + (got && (pick ? rec.fav : islPetFavOf(k)) ? '⭐' : '') + (got ? (pick ? islPetGrHtml(rec) + ' ' + islEsc(islPetNm(rec)) : islEsc(p.n)) : (it.rel ? islEsc(p.n) : '???')) + '</div>';   /* ★ v1.498.0 最愛標記 */
     if(rs) h += '<div class="rst">💤 今天受傷休息</div><span class="isl-dexrev" data-act="rev" data-k="' + rec.id + '">' + islPetReviveShortText() + '</span>';   /* ★ v1.323.0 ② 短版復活鈕貼在名字正下方 */
     h += '<div class="tp">' + (typeDef ? typeDef.e + ' ' + typeDef.n : '') + '</div>';
+    if(got) h += '<div class="gw">' + islPetGrHtml(rec) + ' ' + islPetGwHtml(rec) + islPetGwsHtml(rec) + '</div>';   /* ★ v1.499.0 老師「夥伴圖鑑顯示成長率」:總評+體攻防速四項 */
     if(got) h += '<div class="lv">Lv' + rec.lv + '　' + db.PET_BOND[rec.bond].e + (islPetSulk(rec) ? ' 💢' : '') + '</div>' + (pick ? '<div class="lv">🎖 ' + islPetRoleHtml(rec) + '</div>' : '') + '<div class="st">❤️' + ps.hp + '　⚔' + ps.atk + '　🛡' + ps.def + '　💨' + islNum1(ps.spd) + '</div>';
     else h += '<div class="lv hint">' + islEsc(it.rel ? (p.get.how === 'shop' ? '🍃 放生過了——可以再跟阿獺換一隻' : '🍃 放生過了——再遇到時,送牠喜歡的食物就會回來') : islPetGetHint(p)) + '</div>';
     h += (inP ? '<span class="pin">🧭 ' + (pick ? '已在隊上' : '編組中') + '</span>' : '') + '</button>';
@@ -29547,7 +29566,7 @@ window.islPetDexOpen = function(pickIdx){
     }
   }
   h += '</div>';
-  if(!pick){ _IS.pcNav = { back: 'dex', ids: [] }; (function(){ var q, z, L3; for(q = 0; q < list.length; q++){ if(!list[q].got) continue; L3 = islPetRecsOf(list[q].k); for(z = 0; z < L3.length; z++){ if(ft === 'fav' && !L3[z].fav) continue; _IS.pcNav.ids.push(L3[z].id); } } })(); }   /* ★ v1.498.0 夥伴卡「上一隻/下一隻」照圖鑑目前的篩選排序走(同種 2 隻都算) */
+  if(!pick){ _IS.pcNav = { back: 'dex', ids: [] }; (function(){ var q, z, L3; for(q = 0; q < list.length; q++){ if(!list[q].got) continue; L3 = islPetRecsOf(list[q].k); for(z = 0; z < L3.length; z++){ if(!islDexRecOk(L3[z], ft, F)) continue; _IS.pcNav.ids.push(L3[z].id); } } })(); }   /* ★ v1.498.0 夥伴卡「上一隻/下一隻」照圖鑑目前的篩選排序走(同種 2 隻都算) */
   if(ft === 'fav' && !list.length && !nFr) h += '<p style="opacity:.85">還沒有最愛的夥伴。打開夥伴卡,按下方「⭐ 加到最愛」就會出現在這裡。</p>';
   else if(!list.length && !nFr) h += '<p style="opacity:.85">' + (pick ? (ft === 'all' ? '還沒有可以上場的夥伴或好友。' : (ft === 'friend' ? '還沒有好友。到 👥 好友 輸入好友碼加朋友吧!' : '這個類型還沒有夥伴,換個類型看看。')) : '這個類型沒有夥伴。') + '</p>';
   if(pick) h += '<div class="isl-dexfoot"><button class="isl-btn ghost" data-act="close">取消</button></div>';
@@ -29558,6 +29577,8 @@ window.islPetDexOpen = function(pickIdx){
     else if(a === 'dexT'){ F.t = v; islPetDexOpen(pickIdx); }
     else if(a === 'dexS'){ if(F.s === v && v !== 'def') F.d = -F.d; else F.s = v; islPetDexOpen(pickIdx); }
     else if(a === 'dexD'){ F.d = -F.d; islPetDexOpen(pickIdx); }
+    else if(a === 'dexG'){ F.g = v; islPetDexOpen(pickIdx); }
+    else if(a === 'dexR'){ F.gr = v; islPetDexOpen(pickIdx); }   /* ★ v1.499.0 稀有度 */   /* ★ v1.499.0 */
     else if(a === 'rev') islPetReviveTap(kk, function(){ islPetDexOpen(pickIdx); });
     else if(a === 'pet'){
       if(!pick){ islPetCardOpen(kk); return; }
@@ -38146,7 +38167,26 @@ var ISL_PX = {
     x_ip_s1: { n: '翻身衝撞', e: '🌀', cd: 3, fx: { mul: 1.3, stunP: 25, stun: 1 }, d: '130% 傷害,25% 機率讓目標暈眩 1 回合' },
     x_ip_s2: { n: '鎧甲架起', e: '🛡', cd: 4, fx: { defUpP: 25, dur: 2 }, d: '全隊防禦 +25%,持續 2 回合' },
     x_ip_s3: { n: '深海黑幕', e: '🌑', cd: 4, fx: { hitDownP: 20, dur: 2 }, d: '敵方全體命中 −20%,持續 2 回合' },
-    x_ip_s4: { n: '引開注意', e: '🎯', cd: 4, fx: { taunt: 1, cut: 40, dur: 1 }, d: '這一回合敵方全體只能攻擊自己,自身減傷 40%' }
+    x_ip_s4: { n: '引開注意', e: '🎯', cd: 4, fx: { taunt: 1, cut: 40, dur: 1 }, d: '這一回合敵方全體只能攻擊自己,自身減傷 40%' },
+    /* ══ ★ v1.500.0 老師 2026-12-02 01:17:①所有治療型夥伴都有一招「復活」可以換(不同 HP%、復活後附加增益)②8 種新機制,特別強的放在稀有夥伴(傳說/阿獺換購/外島)。
+       都是第 2 招專屬池的第 5 招(islPxPool 讀到 s6),新夥伴加入時抽得到,📘 訓練書可以換。引擎出口 islBtPxSpecial。 */
+    /* 復活(治療型 8 種) */
+    x_gu_s5: { n: '海鷗急救隊', e: '🛟', cd: 5, fx: { revive: 35, shield: 8 }, d: '復活 1 位倒下的夥伴(35% 體力),並給全隊 8% 護盾' },
+    x_de_s5: { n: '新芽重生', e: '🌱', cd: 5, fx: { revive: 40, regenAll: 6, dur: 2 }, d: '復活 1 位倒下的夥伴(40% 體力),全隊接下來 2 回合每回合恢復 6%' },
+    x_tf_s5: { n: '春雨喚醒', e: '🌧', cd: 5, fx: { revive: 30, cureAll: 1 }, d: '復活 1 位倒下的夥伴(30% 體力),並解除全部不良狀態' },
+    x_ff_s5: { n: '螢光引路', e: '✨', cd: 5, fx: { revive: 35, atkUpP: 15, dur: 2 }, d: '復活 1 位倒下的夥伴(35% 體力),全隊攻擊 +15% 持續 2 回合' },
+    x_sa_s5: { n: '洄游奇蹟', e: '🌸', cd: 7, fx: { reviveAll: 30, reviveP: 65 }, d: '【稀有】全體復活:倒下的夥伴每隻各有 65% 機率以 30% 體力站起來' },
+    x_cp_s5: { n: '溫泉喚醒', e: '♨', cd: 5, fx: { revive: 40, shield: 10 }, d: '復活 1 位倒下的夥伴(40% 體力),並給全隊 10% 護盾' },
+    x_pf_s5: { n: '急救魚乾', e: '🐟', cd: 5, fx: { revive: 35, spdUpP: 20, dur: 2 }, d: '復活 1 位倒下的夥伴(35% 體力),全隊速度 +20% 持續 2 回合' },
+    x_ot_s5: { n: '手牽手站起來', e: '🤝', cd: 6, fx: { revive: 50, defUpP: 15, dur: 2 }, d: '復活 1 位倒下的夥伴(50% 體力),全隊防禦 +15% 持續 2 回合' },
+    /* 特殊強力招(稀有夥伴) */
+    x_sw_s5: { n: '鳳蝶結界', e: '🦋', cd: 6, fx: { blockAll: 1 }, d: '【稀有】全體免疫 1 次傷害:全隊下一次被攻擊時傷害無效' },
+    x_ep_s5: { n: '企鵝守護誓約', e: '💪', cd: 5, fx: { endure1: 1 }, d: '【稀有】1 位友方(體力最低)免疫 1 次倒下:下一次受到致命傷害時保留 1 體力' },
+    x_bb_s5: { n: '彩羽祝福', e: '🍀', cd: 5, fx: { ailBlockAll: 1 }, d: '【稀有】全體預防 1 次不利狀態:全隊下一次被施加的暈眩、中毒、拖慢等無效' },
+    x_ip_s5: { n: '鏡面甲殼', e: '🪞', cd: 5, fx: { reflect1: 1 }, d: '【稀有】1 位友方(優先坦克)反射 1 次傷害:下一次被攻擊時不受傷,傷害全部反彈給攻擊者' },
+    x_tt_s5: { n: '百年龜殼陣', e: '🐢', cd: 6, fx: { halfDmg: 1, dur: 2 }, d: '【稀有】全體受傷減半 2 回合' },
+    x_cl_s5: { n: '雲豹之魂', e: '⚔', cd: 6, fx: { dmgX2: 3 }, d: '【稀有】1 位友方(攻擊最高)造成的傷害加倍 3 次(多段攻擊每段算 1 次)' },
+    x_br_s5: { n: '八腕同步', e: '⏩', cd: 7, fx: { twice: 2 }, d: '【稀有】1 位夥伴(攻擊最高)可以連續行動 2 次,持續 2 回合' }
   },
   /* 種類 → 池子(縮寫前綴) */
   POOL: { gull: 'gu', bear: 'be', deer: 'de', owl: 'ow', leopardcat: 'lc', bluemagpie: 'bm', eagle: 'ea', pangolin: 'pa', turtle: 'tu', coconutcrab: 'cc',
@@ -38158,7 +38198,7 @@ var ISL_PX = {
 function islPxPool(k){
   var pre = ISL_PX.POOL[k], t = [], s = [], i;
   if(!pre) return null;
-  for(i = 1; i <= 4; i++){ if(ISL_PX.T[pre + '_t' + i]) t.push(pre + '_t' + i); if(ISL_PX.S['x_' + pre + '_s' + i]) s.push('x_' + pre + '_s' + i); }
+  for(i = 1; i <= 6; i++){ if(ISL_PX.T[pre + '_t' + i]) t.push(pre + '_t' + i); if(ISL_PX.S['x_' + pre + '_s' + i]) s.push('x_' + pre + '_s' + i); }   /* ★ v1.500.0 技能池可到 s6(新增的復活/特殊招放 s5) */
   return { t: t, s: s };
 }
 /* 從 arr 抽 n 個不重複 */
@@ -38263,12 +38303,14 @@ window.islPxBookOpen = function(pid, after){
   h = '<h3>' + ISL_PX.BOOK.e + ' 換技能:要學哪一招?</h3><p>' + nm + ' 的第 2 招是「' + islEsc(ISL_PX.S[old].n) + '」(第 1 招原本的專屬指令不能換)。選一招新的,學會後就會忘掉「' + islEsc(ISL_PX.S[old].n) + '」。你有 ' + (ISL.pxBook | 0) + ' 本訓練書。</p><div class="isl-pxbk">';
   h += islPxSkCard(old, '現在的第 2 招');
   _rb = islPetRole(rec);
+  btns.push({ t: '取消', cls: 'ghost', cb: back });   /* ★ v1.499.0 老師「學習技能的按鈕改成放在新技能那行的右邊」:btns[0]=取消(下方按鈕列),學會鈕 data-i=1..n 直接畫在每一行右邊 */
   for(i = 0; i < P.s.length; i++){
     if(rec.sk.indexOf(P.s[i]) >= 0) continue;
     _ra = islPetRole(rec, null, [P.s[i]]);
     _rt = islPetRoleTxt(_rb) === islPetRoleTxt(_ra) ? islPetRoleTxt(_rb) + '(不變)' : islPetRoleTxt(_rb) + ' → ' + islPetRoleTxt(_ra);
-    h += islPxSkCard(P.s[i], '還沒學', '<span style="display:block;margin-top:4px;font-weight:900;color:#ffe08a">🎖 換後職能:' + _rt + '</span>');
-    btns.push({ t: '學會「' + ISL_PX.S[P.s[i]].n + '」', cls: 'gold', cb: (function(nw){ return function(){
+    /* ★ v1.499.0 老師 01:07「學會的按鈕放在技能裡面,比較不會點錯」⇒ 鈕放進技能卡框內右側(卡片本身 flex:左文字、右按鈕) */
+    h += '<div class="isl-pxbk-r">' + islPxSkCard(P.s[i], '還沒學', '<span style="display:block;margin-top:4px;font-weight:900;color:#ffe08a">🎖 換後職能:' + _rt + '</span>').replace(/^<div class="isl-pxbk-c">([\s\S]*)<\/div>$/, '<div class="isl-pxbk-c go"><div class="tx">$1</div><button class="isl-btn gold isl-pxbk-go" data-i="' + btns.length + '">📘 學會</button></div>') + '</div>';
+    btns.push({ t: '學會「' + ISL_PX.S[P.s[i]].n + '」', cls: 'gold', inl: 1, cb: (function(nw){ return function(){
       var r2 = islPetSave(pid), o2;
       if(!r2 || (ISL.pxBook | 0) <= 0 || !(r2.sk instanceof Array) || !r2.sk.length || r2.sk.indexOf(nw) >= 0) return;
       o2 = r2.sk[0]; r2.sk = [nw]; ISL.pxBook = (ISL.pxBook | 0) - 1;
@@ -38279,8 +38321,8 @@ window.islPxBookOpen = function(pid, after){
     }; })(P.s[i]) });
   }
   h += '</div>';
-  btns.push({ t: '取消', cls: 'ghost', cb: back });
   islModal(h, btns);
+  try{ [].forEach.call($('isl-modal').querySelectorAll('.row > .isl-btn'), function(b){ var j = +b.getAttribute('data-i'); if(btns[j] && btns[j].inl) b.parentNode.removeChild(b); }); }catch(_pr){}   /* 學會鈕已在每一行右邊,下方只留「取消」 */
 };
 /* 技能定義(新技能先找 ISL_PX.S,再找 db.PET_CMDS) */
 function islPxCmd(key){ var db = islDB(); return ISL_PX.S[key] || (db && db.PET_CMDS && db.PET_CMDS[key]) || null; }
@@ -38309,7 +38351,8 @@ var ISL_ROLE_FX = {
   guard: ['t', 0.5], cut: ['t', 40], shield: ['t', 10], defUpP: ['t', 25], taunt: ['t', 0.5], invuln: ['t', 0.34], absorb: ['t', 0.67], shareP: ['t', 30],
   heal: ['h', 25], healAll: ['h', 15], healRevive: ['h', 40], revive: ['h', 40], regenAll: ['h', 20], cure: ['h', 2], cureAll: ['h', 1], cleanseAll: ['h', 1], healAmpP: ['h', 50], fishHealP: ['h', 16], cleanseHealP: ['h', 20],
   stunP: ['c', 40], sleepP: ['c', 30], spdDownP: ['c', 25], hitDownP: ['c', 25], dmgDownP: ['c', 30], skillSeal: ['c', 0.5], poisonP: ['c', 100], confuseP: ['c', 40], freezeP: ['c', 40],
-  spdUpP: ['s', 20], atkUpP: ['s', 15], immuneAll: ['s', 0.67], mimic: ['s', 1], chainUpP: ['s', 40], cleanseAtkP: ['s', 20], first: ['s', 3]
+  spdUpP: ['s', 20], atkUpP: ['s', 15], immuneAll: ['s', 0.67], mimic: ['s', 1], chainUpP: ['s', 40], cleanseAtkP: ['s', 20], first: ['s', 3],
+  reviveAll: ['h', 30], endure1: ['h', 1], blockAll: ['t', 1], reflect1: ['t', 1], halfDmg: ['t', 1], ailBlockAll: ['s', 1], dmgX2: ['s', 3], twice: ['s', 2]   /* ★ v1.500.0 */
 };
 /* 天賦 tal:同上 */
 var ISL_ROLE_TAL = {
@@ -38613,6 +38656,7 @@ function islBtTickBuffs(){ var B = _islBt, k; if(!B) return; for(k in B.buff){ i
    新增模組級 _islHurtInfo,每次呼叫都記下這次的 raw(呼叫端傳進來、尚未經過護盾/目標自身減傷% 的原始傷害)、pct(cutP+petCutP 疊乘算出的合併減傷%,四捨五入)、shield(護盾實際擋下的量)、final(最後真正扣血的量);
    呼叫端改用 islBtHurtFloat()/islBtHurtFloatText() 讀這個資訊組出 "−120(−50%, −50)" 這種格式的單一浮動數字,不再各自另外彈一個「🛡 擋下 N」。 */
 var _islHurtInfo = null;
+var _islHurtSrc = null;   /* ★ v1.500.0 正在打人的魔物(魔物普攻/招式呼叫 islBtHurtUnit 前設定、呼叫後清掉);免疫 1 次傷害/反射只對「被魔物攻擊」生效,持續傷害不吃 */
 /* ★ v1.333.0 🦀 巨螯手環 reflectP:主角被魔物打到時,把「實際受到的傷害」的 N% 反彈給出手的那隻魔物。
    地圖頭目也吃(走 islBtBossDmg 同一個頭目減傷出口);反彈打倒魔物時交給既有的回合結算收屍。 */
 function islBtHeroReflect(m, dmg){
@@ -38628,7 +38672,19 @@ function islBtHeroReflect(m, dmg){
 function islSeaOn(){ return typeof islSeaHurtPre === 'function'; }
 function islBtHurtUnit(u, dmg){
   var a, raw = dmg, pct = 0, shieldAmt = 0, before;
-  var _seaK = 1; if(islSeaOn()){ var _sx = islSeaHurtPre(u, dmg); if(_sx.done) return _sx.ret; _seaK = raw > 0 ? _sx.dmg / raw : 1; dmg = _sx.dmg; }   /* _seaK:外島減傷/分攤後剩下的比例,併進受傷數字的 −N% 顯示 */   /* ★ v1.384.0 象龜無敵/企鵝圈分攤/抱團取暖/具足蟲殘血減傷/象龜傷害封頂/具足蟲吸收累積 */
+  /* ★ v1.500.0 寵物新技能:免疫 1 次傷害(_blk)、反射 1 次傷害(_refl)只擋魔物攻擊;受傷減半(halfDmgP buff)全部傷害都吃 */
+  if(dmg > 0 && _islHurtSrc && u && (u._blk > 0 || u._refl > 0)){
+    var _hs = _islHurtSrc, _rd = dmg;
+    if(u._refl > 0){
+      u._refl--;
+      if(_hs.hp > 0){ _hs.hp = Math.max(0, _hs.hp - _rd); try{ islBtFloat(_hs.side, '🪞−' + _rd, 'combo'); if(_hs.hp <= 0) islBtSetState(_hs.side, 'down', 0); }catch(_rf1){} }
+      try{ islBtFloat(u.side, '🪞 反射!', 'block'); islBtLog('🪞 ' + (u.side === 'p' ? '你' : islEsc(u.n)) + ' 把 ' + _rd + ' 點傷害全部反彈給 ' + islEsc(_hs.n) + '!'); }catch(_rf2){}
+    } else { u._blk--; try{ islBtFloat(u.side, '🛡 無傷!', 'block'); islBtLog('🛡 ' + (u.side === 'p' ? '你' : islEsc(u.n)) + ' 這一下的傷害被完全擋下了!'); }catch(_bk){} }
+    _islHurtInfo = { raw: _rd, pct: 100, shield: 0, final: 0 };
+    return 0;
+  }
+  var _seaK = 1; if(islSeaOn()){ var _sx = islSeaHurtPre(u, dmg); if(_sx.done) return _sx.ret; _seaK = raw > 0 ? _sx.dmg / raw : 1; dmg = _sx.dmg; }
+  if(dmg > 1 && islBtBuff('halfDmgP') > 0){ var _hd0 = dmg; dmg = Math.max(1, Math.round(dmg * (1 - islBtBuff('halfDmgP') / 100))); _seaK = _seaK * dmg / _hd0; }   /* ★ v1.500.0 全隊受傷減半(併進 −N% 顯示) */   /* _seaK:外島減傷/分攤後剩下的比例,併進受傷數字的 −N% 顯示 */   /* ★ v1.384.0 象龜無敵/企鵝圈分攤/抱團取暖/具足蟲殘血減傷/象龜傷害封頂/具足蟲吸收累積 */
   if(u.side === 'p'){
     var B0 = _islBt;
     if(B0 && B0.heroShield > 0){ a = Math.min(B0.heroShield, dmg); B0.heroShield -= a; dmg -= a; shieldAmt += a; }
@@ -38636,6 +38692,7 @@ function islBtHurtUnit(u, dmg){
     var _bc = dmg;
     if(dmg > 1 && islAccEff('cutP')){ dmg = Math.max(1, Math.round(dmg * (1 - Math.min(60, islAccEff('cutP')) / 100))); }   /* ★ v1.333.0 🟥 熔殼胸針 cutP:每次受傷 −25%(舊版固定 −3,後期魔物攻擊 40+ 時幾乎沒感覺) */
     ISL.hp = Math.max(0, ISL.hp - dmg); if(ISL.hp <= ISL.hpMax * 0.5) ISL.hurt = true;
+    if(ISL.hp <= 0 && dmg > 0 && u._endure > 0){ u._endure--; ISL.hp = 1; try{ islBtFloat('p', '💪 撐住了!', 'heal'); islBtLog('💪 夥伴的守護生效!你撐住了,保留 1 點體力。'); }catch(_en){} }   /* ★ v1.500.0 免疫 1 次倒下 */
     if(ISL.hp <= 0 && dmg > 0 && islAccEff('gutsP') && Math.random() * 100 < islAccEff('gutsP')){ ISL.hp = 1; try{ islBtFloat('p', '🟤 撐住了!', 'heal'); islBtLog('🟤 泥心墜飾發光!你咬牙撐住,保留 1 點體力。'); }catch(_gp){} }   /* ★ v1.333.0 泥心墜飾 gutsP:受到致命傷害時 20% 機率保留 1 HP(每一下致命傷各擲一次) */
     if(ISL.hp <= 0 && dmg > 0 && islSeaOn()) islSeaOnDown(u);   /* ★ v1.384.0 🦦 海獺手牽手:主角留 1 點,下一回合回到 30% */
     var _hp0 = _bc > 0 ? Math.round((1 - dmg / _bc * _seaK) * 100) : 0;   /* ★ v1.384.0 減傷 % 併進外島抱團/分攤 */
@@ -38656,6 +38713,7 @@ function islBtHurtUnit(u, dmg){
   if(dmg > 0 && u.t === 'pet' && !u.down && u.hp > 0 && islPetTal(u, 'hitRallyP')) islBtSpoonRally(u);   /* ★ v1.340.0 群棲警戒(黑面琵鷺):受傷當下判定,這一下被打倒就不觸發 */
   if(u.hp <= 0 && !u.down && u.t === 'pet' && !u._guts && islSkEff('petGuts')){ u._guts = true; u.hp = 1; islBtFloat(u.side, '🐾 撐住了!', 'heal'); islBtLog('🌟 羈絆守護!' + islEsc(u.n) + ' 咬牙撐住,保留 1 點體力。'); }   /* ★ v1.317.0 馴獸專精關鍵節點 petGuts:每隻寵物每場第一次被打倒時保留 1 點(u 是每場重建的戰鬥單位,_guts 旗標天然每場重置) */
   if(u.hp <= 0 && !u.down && u.t === 'pet' && !u._gGuts && islPetGearEff(u, 'gutsOnce')){ u._gGuts = true; u.hp = 1; islBtFloat(u.side, '🌋 撐住了!', 'heal'); islBtLog('🌋 熔心勇氣徽章發光!' + islEsc(u.n) + ' 咬牙撐住,保留 1 點體力。'); }   /* ★ v1.331.0 夥伴裝備 gutsOnce:每場第一次被擊倒保留 1 體力;與馴獸專精 petGuts 各自獨立一次(u 每場重建,旗標天然每場重置) */
+  if(u.hp <= 0 && !u.down && u._endure > 0){ u._endure--; u.hp = 1; islBtFloat(u.side, '💪 撐住了!', 'heal'); islBtLog('💪 ' + islEsc(u.n) + ' 撐住了,保留 1 點體力!'); }   /* ★ v1.500.0 免疫 1 次倒下 */
   if(u.hp <= 0 && !u.down){
     var _dhp = (u.t === 'pet') ? islPetTal(u, 'downHealAllP') : 0;   /* ★ v1.321.0 必須在 u.down 設 true 之前先讀天賦值——islPetTal 對 u.down 的單位一律回 0,倒下當下才觸發的天賦要先把值存起來 */
     u.down = true; islBtSetState(u.side, 'down', 0); playSfx('sfx-ko', 0.35); islBtLog('💤 ' + islEsc(u.n) + ' 撐不住,退下了……');
@@ -40033,6 +40091,10 @@ function islLxDerive(fx, el){
   if(fx.taunt){ if(c.indexOf('T23ez') < 0) c.push('T23ez'); c.push('T26s'); }
   if(fx.heal || fx.healRevive){ sp.h = 'T24'; sp.hs = 1; if(fx.healRevive) sp.rv = 'T31'; }
   if(fx.revive){ sp.rv = 'T31'; sp.hs = 1; }
+  if(fx.reviveAll){ c.push('T32az'); sp.hs = 1; }   /* ★ v1.500.0 全體復活 */
+  if(fx.blockAll || fx.ailBlockAll || fx.halfDmg) c.push('T27az');   /* ★ v1.500.0 全體防護類 */
+  if(fx.endure1 || fx.reflect1) c.push('T26s');
+  if(fx.dmgX2 || fx.twice) c.push('T29az');
   if(fx.healAll){ c.push('T25az'); sp.hs = 1; } else if(fx.regenAll) c.push('T25az');
   if(fx.cure || fx.cureAll || fx.cleanseAll) c.push('T30az');
   if(fx.shield || fx.immuneAll || fx.shareP) c.push('T27az');
@@ -40178,6 +40240,7 @@ function islPetShieldMul(u){ return 1 + islPetGearEff(u, 'shieldRecvP') / 100; }
    ①🍀 草藥香包 cleanseOnce:每場第一次一定擋下(u._cleanUsed 每場重建天然歸零)
    ②ailResistP(月桃葉貝甲/草藥香包):擲骰抵抗。主角不走這裡(主角有自己的抗性系統 islResist/stunResP)。 */
 function islBtPetAilBlock(u, what){
+  if(u && u.side !== 'p' && u._ailBlk > 0){ u._ailBlk--; try{ islBtFloat(u.side, '🍀 防護', 'block'); }catch(_ab){} islBtLog('🍀 防護生效,' + islEsc(u.n) + ' 沒有' + (what || '中招') + '!'); return true; }   /* ★ v1.500.0 全體預防 1 次不利狀態 */
   if(!u || u.side === 'p' || u.t !== 'pet') return false;
   if(!u._cleanUsed && islPetGearEff(u, 'cleanseOnce')){ u._cleanUsed = true; try{ islBtFloat(u.side, '🍀 淨化', 'block'); }catch(_c){} islBtLog('🍀 草藥香包的氣味散開,' + islEsc(u.n) + ' 沒有' + (what || '中招') + '!'); return true; }
   var r = islPetGearEff(u, 'ailResistP') + ((u.ps && ISL_PI.PS[u.ps] && ISL_PI.PS[u.ps].res) || 0);   /* ★ v1.468.0 個性 冷漠:異常抵抗 +15% */
@@ -41150,23 +41213,24 @@ function islBtMonHitSeq(m, S, list, i, next){
     if(u.side === 'p'){
       if(S.grd) dmg = islBtGrdTaken('p', dmg); else if(B.p.guard){ dmg = Math.max(1, Math.round(dmg * islBtGuardMul())); if(!islBtGrdPending()) B.p.guard = false; islBtFloat('p', '🛡 減半', 'block'); } dmg = islBtB5Taken(dmg);   /* ★ v1.335.0 重壓技另算;頭目蓄勢大絕招時,其他攻擊不會用掉防禦 */   /* ★ v1.229.0 B5 不動如山/硬扛 */
       if(ps.cut) dmg = Math.max(1, dmg - ps.cut);
-      islBtHurtUnit(B.hero, dmg); islBtHeroReflect(m, dmg);   /* ★ v1.333.0 巨螯手環 */
+      _islHurtSrc = m; islBtHurtUnit(B.hero, dmg); _islHurtSrc = null; islBtHeroReflect(m, dmg);   /* ★ v1.333.0 巨螯手環 */
       if(ISL.hp <= 0 && islSkEff('deathSave') > 0 && !B.saved){ B.saved = true; ISL.hp = 1; islBtFloat('p', '🌟 撐住了!', 'heal'); playSfx('sfx-revive', 0.5); }
-    } else { if(S.grd) dmg = islBtGrdTaken(u.side, dmg); islBtHurtUnit(u, dmg); }   /* ★ v1.335.0 */
+    } else { if(S.grd) dmg = islBtGrdTaken(u.side, dmg); _islHurtSrc = m; islBtHurtUnit(u, dmg); _islHurtSrc = null; }   /* ★ v1.335.0 */
     islBtLeech(m, dmg);
     if(S.drainP && m.hp > 0){ h = Math.max(1, Math.round(dmg * S.drainP / 100)); m.hp = Math.min(m.hpMax, m.hp + h); islBtFloat(m.side, '+' + h, 'heal'); extra += '(吸回 ' + h + ')'; }
     if(!(u.side !== 'p' && u.down)) islBtSetState(u.side, 'hit', 500);
     islBtFx(u.side, 'hit'); if(!islLxMonHit(m, S, u.side)) islBtFxPlay(islBtFxSkill(m, S), null, u.side, true); islBtHurtFloat(u.side, 'combo'); islBtHp();   /* ★ v1.240.0 招式打中目標的特效(音效在施放時播過) */ /* ★ v1.325.0 傷害數字改用 islBtHurtFloat,護盾/減傷% 併入同一個浮動文字 */
     islBtLog('💥「' + islEsc(S.n) + '」打中 ' + islEsc(u.side === 'p' ? ((ISL.char && ISL.char.name) || '你') : u.n) + ' ' + islBtHurtFloatText('') + extra + '。');
     var _sSl = S.slow, _sDu = S.dur || 2; if(islSeaOn()){ _sSl = islSeaAilShort(_sSl); _sDu = islSeaAilShort(_sDu); }   /* ★ v1.384.0 🦜 吃黏土解毒:2 回合以上的不利狀態縮短 1 回合 */
-    if(S.slow && !_gOk){ if(u.side === 'p'){ if(islResRoll('cold')) islBtLog('❄ 身體保暖不僵硬,沒有被拖慢!'); else B.p.slowT = Math.max(B.p.slowT || 0, _sSl); } else if(!islBtPetAilBlock(u, '被拖慢')) u.slowT = Math.max(u.slowT || 0, _sSl); }   /* ★ v1.228.0 寒冷抗性 */
+    if(S.slow && !_gOk){ if(u.side === 'p'){ if(islBtHeroAilBlk('被拖慢')){} else if(islResRoll('cold')) islBtLog('❄ 身體保暖不僵硬,沒有被拖慢!'); else B.p.slowT = Math.max(B.p.slowT || 0, _sSl); } else if(!islBtPetAilBlock(u, '被拖慢')) u.slowT = Math.max(u.slowT || 0, _sSl); }   /* ★ v1.228.0 寒冷抗性 */
     if(S.dot && !_gOk && S.t !== 'burn' && islPetTalAll('poisonImm')){ islBtLog('🦜 金剛鸚鵡吃的黏土把毒吸走了,' + islEsc(u.side === 'p' ? '你' : u.n) + ' 沒有中毒!'); }   /* ★ v1.384.0 🦜 全隊不會中毒 */
-    else if(S.dot && !_gOk){ if(u.side === 'p'){ var _dk = (S.t === 'burn') ? 'burn' : 'poison'; if(islResRoll(_dk)) islBtLog((_dk === 'burn' ? '🔥 燒燙' : '☠ 毒') + '抗性擋下了持續傷害!'); else { B.p.burnT = Math.max(B.p.burnT || 0, _sDu); B.p.dotKey = _dk; } } else if(!islBtPetAilBlock(u, '受到持續傷害')) u.burnT = Math.max(u.burnT || 0, _sDu); }   /* ★ v1.228.0 燒燙/毒抗性 */
+    else if(S.dot && !_gOk){ if(u.side === 'p'){ var _dk = (S.t === 'burn') ? 'burn' : 'poison'; if(islBtHeroAilBlk(_dk === 'burn' ? '燒燙傷' : '中毒')){} else if(islResRoll(_dk)) islBtLog((_dk === 'burn' ? '🔥 燒燙' : '☠ 毒') + '抗性擋下了持續傷害!'); else { B.p.burnT = Math.max(B.p.burnT || 0, _sDu); B.p.dotKey = _dk; } } else if(!islBtPetAilBlock(u, '受到持續傷害')) u.burnT = Math.max(u.burnT || 0, _sDu); }   /* ★ v1.228.0 燒燙/毒抗性 */
     stunN = _gOk ? 0 : (S.stun || ((S.stunP && Math.random() * 100 < S.stunP) ? 1 : 0));
     if(stunN && u.side === 'p' && (islAccEff('stunResP') + islAccEff('ailResP')) && Math.random() * 100 < (islAccEff('stunResP') + islAccEff('ailResP'))){ stunN = 0; islBtLog('🪞 蛇鱗手鏡擋住了!沒有被' + (S.t === 'petrify' ? '石化' : '震暈') + '。'); }   /* ★ v1.228.0 */
     if(stunN && islBtBuff('spGuard') > 0) stunN = 0;   /* ★ v1.447.0 */
     if(stunN && !islBtBuff('immune')){
-      if(u.side === 'p' && ISL.hp > 0){ B.p.stun = Math.max(B.p.stun, stunN); islBtFx('p', 'dizzy', 140); islBtLog('😵 ' + (S.t === 'petrify' ? '被石化了' : '被震暈了') + ',' + stunN + ' 回合不能動。'); }
+      if(u.side === 'p' && ISL.hp > 0 && islBtHeroAilBlk('被震暈')){}   /* ★ v1.500.0 */
+      else if(u.side === 'p' && ISL.hp > 0){ B.p.stun = Math.max(B.p.stun, stunN); islBtFx('p', 'dizzy', 140); islBtLog('😵 ' + (S.t === 'petrify' ? '被石化了' : '被震暈了') + ',' + stunN + ' 回合不能動。'); }
       else if(u.side !== 'p' && !u.down && !islBtPetAilBlock(u, '被' + (S.t === 'petrify' ? '石化' : '震暈'))){ u.stun = Math.max(u.stun, stunN); islBtFx(u.side, 'dizzy', 140); }
     }
     if(u.side === 'p' && ISL.hp <= 0){ setTimeout(function(){ islBattleEnd('lose'); }, 600); return; }
@@ -41439,7 +41503,8 @@ function islBtToughHit(m, n){
   }
 }
 function islBtBossDmg(m, dmg, src){
-  var R = islDB().BOSS_RULE, mul = 1, w;
+  var R = islDB().BOSS_RULE, mul = 1, w, _ow = (src === 'p') ? (_islBt && _islBt.hero) : (src && src.side ? src : null);
+  if(_ow && _ow._dmgX2 > 0 && dmg > 0){ _ow._dmgX2--; dmg = dmg * 2; try{ islBtFloat(m.side, '×2!', 'combo'); }catch(_x2){} }   /* ★ v1.500.0 寵物技能「傷害加倍 N 次」:每一下(多段技每段)算 1 次 */
   if(islSeaOn()) dmg = islSeaMonTaken(m, dmg, src);   /* ★ v1.384.0 雪鴞鎖定/北極狐冰凍(所有魔物)+島主機制(冰甲/氣根/眼牆與颱風眼/大王魷變白) */
   if(!m || !m.boss || !R) return dmg;
   if(m.brkT > 0) mul = mul * R.brokenMul;
@@ -41732,11 +41797,11 @@ function islBtMonAct(m, next){
       if(B.p.guard){ dmg = Math.max(1, Math.round(dmg * islBtGuardMul())); if(!islBtGrdPending()) B.p.guard = false; islBtFloat('p', '🛡 減半', 'block'); } dmg = islBtB5Taken(dmg);   /* ★ v1.229.0 B5 不動如山/硬扛 */
       if(B.heroGuard && B.heroGuard.t > 0){ dmg = Math.max(1, Math.round(dmg * (1 - B.heroGuard.cut / 100))); islBtFloat('p', '🛡 夥伴護住', 'block'); B.heroGuard.t = 0; }
       if(ps.cut) dmg = Math.max(1, dmg - ps.cut);   /* ★ v1.161.0 🛡 硬扛:每次受傷固定減 N */
-      islBtHurtUnit(B.hero, dmg); islBtHeroReflect(m, dmg); islBtLeech(m, dmg);   /* ★ v1.333.0 巨螯手環 */
+      _islHurtSrc = m; islBtHurtUnit(B.hero, dmg); _islHurtSrc = null; islBtHeroReflect(m, dmg); islBtLeech(m, dmg);   /* ★ v1.333.0 巨螯手環 */
       /* ★ v1.161.0 🌟 不倒的意志(deathSave):每場戰鬥 1 次,體力歸零時保留 1 點不算戰敗。 */
       if(ISL.hp <= 0 && islSkEff('deathSave') > 0 && !B.saved){ B.saved = true; ISL.hp = 1; islBtFloat('p', '🌟 撐住了!', 'heal'); islBtFx('p', 'glow', 200); islBtHealParticles('p'); playSfx('sfx-revive', 0.5); }
     } else {
-      islBtHurtUnit(u, dmg); islBtLeech(m, dmg);
+      _islHurtSrc = m; islBtHurtUnit(u, dmg); _islHurtSrc = null; islBtLeech(m, dmg);
       /* ★ v1.167.0 天賦 thornP(椰子蟹 硬殼反震):被打中就反彈一部分傷害給對方 */
       if(islPetTal(u, 'thornP') && m.hp > 0){
         var _th = Math.max(1, Math.round(dmg * islPetTal(u, 'thornP') / 100));
@@ -41749,13 +41814,14 @@ function islBtMonAct(m, next){
     islBtFx(u.side, 'hit'); islBtFxMonHit(m, u.side, crit); islBtHurtFloat(u.side, crit ? 'combo' : '');   /* ★ v1.240.0 依種族/魔物的普攻特效 */ /* ★ v1.325.0 傷害數字改用 islBtHurtFloat,護盾/減傷% 併入同一個浮動文字 */
     islBtHp();
     if(u.side === 'p' && ISL.hp <= 0){ islBtLog('💥 ' + islEsc(m.n) + ' 的攻擊 ' + islBtHurtFloatText('') + '……' + db.BT.lines.lose[Math.floor(Math.random() * db.BT.lines.lose.length)]); setTimeout(function(){ islBattleEnd('lose'); }, 500); return; }
-    if(u.side === 'p' && crit && db.BT.PLAYER_STUN_ON_CRIT && !islBtBuff('immune')){ B.p.stun = Math.max(B.p.stun, 1); islBtLog('💥 ' + islEsc(m.n) + ' 暴擊 ' + islBtHurtFloatText('') + '!你被撞得頭昏眼花……'); }   /* ★ v1.213.0 老師「技能清單稽核:補齊免疫不利狀態」— 這是原本就存在、唯一會讓魔物弄暈玩家的機制,補上 immune 保護,不然新加的 immuneAll 只防得住新機制、防不住這個舊的,老師實測時會覺得「免疫」名不符實 */
+    if(u.side === 'p' && crit && db.BT.PLAYER_STUN_ON_CRIT && !islBtBuff('immune') && !islBtHeroAilBlk('被撞暈')){ B.p.stun = Math.max(B.p.stun, 1); islBtLog('💥 ' + islEsc(m.n) + ' 暴擊 ' + islBtHurtFloatText('') + '!你被撞得頭昏眼花……'); }   /* ★ v1.213.0 老師「技能清單稽核:補齊免疫不利狀態」— 這是原本就存在、唯一會讓魔物弄暈玩家的機制,補上 immune 保護,不然新加的 immuneAll 只防得住新機制、防不住這個舊的,老師實測時會覺得「免疫」名不符實 */
     else if(u.side === 'p' && crit && db.BT.PLAYER_STUN_ON_CRIT) islBtLog('💥 ' + islEsc(m.n) + ' 暴擊 ' + islBtHurtFloatText('') + '!幸好有護身,沒被撞暈。');
     else islBtLog('💢 ' + islEsc(m.n) + ' 攻擊 ' + islEsc(u.n) + ' ' + islBtHurtFloatText('') + '。');
     /* ★ v1.213.0 老師「技能清單稽核:補齊麻痺(對玩家隊伍)」— 雷精(spark)專屬的觸電機率,玩家與隊友都可能中;
        跟上面的暴擊撞暈是兩條獨立路徑(這個不看暴擊,純機率),兩者都吃同一顆 immune buff。 */
     if(m.stunOnHitP && !islBtBuff('immune') && Math.random() * 100 < m.stunOnHitP * (u.side === 'p' ? Math.max(0, 1 - islResist('thunder') / 100) : 1)){   /* ★ v1.228.0 雷抗性 */
-      if(u.side === 'p' && ISL.hp > 0){ B.p.stun = Math.max(B.p.stun, 1); islBtFx('p', 'dizzy', 140); islBtLog('⚡ 觸電了!下回合動不了。'); }
+      if(u.side === 'p' && ISL.hp > 0 && islBtHeroAilBlk('觸電')){}   /* ★ v1.500.0 */
+      else if(u.side === 'p' && ISL.hp > 0){ B.p.stun = Math.max(B.p.stun, 1); islBtFx('p', 'dizzy', 140); islBtLog('⚡ 觸電了!下回合動不了。'); }
       else if(u.side !== 'p' && !u.down && !islBtPetAilBlock(u, '觸電')){ u.stun = Math.max(u.stun, 1); islBtFx(u.side, 'dizzy', 140); islBtLog('⚡ ' + islEsc(u.n) + ' 觸電了!下回合動不了。'); }   /* ★ v1.331.0 夥伴裝備抗性/淨化 */
     }
     /* ★ v1.161.0 🛡 反擊(counterP):只有主角被打到時才觸發(天賦是主角的)。 */
@@ -41786,6 +41852,7 @@ function islBtAllyTurn(done){
   });
   if(B.shuffleT > 0){ B.shuffleT = 0; list = shuffle(list); islBtLog('🌀 被暴風捲吹得東倒西歪,夥伴的出手順序亂掉了!'); }   /* ★ v1.384.0 暴風捲 */
   B.allyFirst = list.length ? list[0].side : null;   /* ★ v1.167.0 這一輪誰第一個出手(天賦 firstDmgP 要用) */
+  for(i = 0; i < list.length; i++){ list[i]._twiceNow = 0; if(list[i]._twiceT > 0){ list[i]._twiceT--; list[i]._twiceNow = 1; } }   /* ★ v1.500.0 連續行動:這一輪可以多動一次 */
   islBtAllySeq(list, 0, done);
 }
 function islBtAllySeq(list, i, done){
@@ -41793,7 +41860,11 @@ function islBtAllySeq(list, i, done){
   if(!B || B.over) return;
   if(i >= list.length){ done(); return; }
   if(list[i].down){ islBtAllySeq(list, i + 1, done); return; }
-  islBtAllyAct(list[i], function(){ if(islSeaOn()) islSeaExtraAct(list[i], function(){ islBtAllySeq(list, i + 1, done); }); else islBtAllySeq(list, i + 1, done); });   /* ★ v1.384.0 🪶 信天翁動態翱翔:輪到的那一回合再行動一次 */
+  islBtAllyAct(list[i], function(){
+    var _go = function(){ if(islSeaOn()) islSeaExtraAct(list[i], function(){ islBtAllySeq(list, i + 1, done); }); else islBtAllySeq(list, i + 1, done); };
+    if(list[i]._twiceNow && !list[i].down && _islBt && !_islBt.over && islBtAliveMons().length){ list[i]._twiceNow = 0; islBtLog('⏩ ' + islEsc(list[i].n) + ' 連續行動,再動一次!'); islBtAllyAct(list[i], _go); return; }   /* ★ v1.500.0 */
+    _go();
+  });   /* ★ v1.384.0 🪶 信天翁動態翱翔:輪到的那一回合再行動一次 */
 }
 /* ══ ★ v1.385.0 好友隊友的戰鬥技能(老師問「荒島借用好友角色,好友在戰鬥中會自動施展天賦技能嗎?」→ 選甲:帶好友本人的技能)══
    舊版好友單位 cmd:null、islPetTal 只認 t==='pet',所以好友上場只會普攻。這一段讓好友帶著「他自己」的技能上場:
@@ -41937,12 +42008,12 @@ function islBtAllyAct(u, next){
    regenAll(持續恢復,例如莫氏樹蛙 露水迷霧)是預防性的全隊 buff,不算在治療型指令內,一律照常自動施放。 */
 function islBtIsHealCmd(cmd){
   var f = cmd && cmd.fx; if(!f) return false;
-  return !!(f.heal || f.healAll || f.healRevive || f.revive || f.cure || f.cureAll);
+  return !!(f.heal || f.healAll || f.healRevive || f.revive || f.reviveAll || f.cure || f.cureAll);   /* ★ v1.500.0 reviveAll */
 }
 function islBtHealNeeded(cmd){
   var f = cmd.fx, B = _islBt, i, a;
   if(!B) return true;
-  if(f.revive || f.healRevive){   /* ①有人倒下,且這招能復活 → 優先出招 */
+  if(f.revive || f.healRevive || f.reviveAll){   /* ①有人倒下,且這招能復活 → 優先出招 */
     for(i = 0; i < B.allies.length; i++){ if(B.allies[i].down) return true; }
   }
   if(f.cleanseAll && islSeaOn() && islSeaHasBattleAil()) return true;   /* ★ v1.384.0 🦦 敲開貝殼:有人身上有戰鬥中的不利狀態就放 */
@@ -42183,6 +42254,7 @@ function islBtPetCmd(u, cmd, next){
       lines.push('全隊接下來 ' + (f.dur || 3) + ' 回合每回合恢復 ' + _rgp + '% 體力' + (_rgOfl ? '(超過上限轉換成護盾)' : ''));
     }
     if(f.immuneAll){ islBtAddBuff('immune', 1, f.dur || 2); lines.push('全隊接下來 ' + (f.dur || 2) + ' 回合免疫敵方施加的不良狀態'); }   /* ★ v1.213.0 老師「技能清單稽核:補齊免疫不利狀態」— 跟其他全隊 buff 共用同一套 islBtAddBuff/islBtTickBuffs 機制;實際擋下的地方在 islBtMonAct 的 stunOnHitP 判定(見該函式) */
+    islBtPxSpecial(u, f, lines);   /* ★ v1.500.0 全體復活/免疫1次傷害/免疫倒下/預防不利/反射/受傷減半/傷害加倍/連續行動 */
     /* ③護盾與增益 */
     if(f.shield){ lines.push(islBtShieldAll(u, f.shield)); }
     if(f.defUpP){ islBtAddBuff('defUpP', f.defUpP, f.dur || 2); lines.push('全隊防禦 +' + f.defUpP + '%'); }
@@ -42204,6 +42276,65 @@ function islBtPetCmd(u, cmd, next){
     for(i = 0; i < B.ms.length; i++){ if(B.ms[i].hp <= 0 && !B.ms[i]._downDone){ islBtOnMonDown(B.ms[i], next); return; } }
     setTimeout(next, 800 + Math.max(0, (f.hits || 1) - 1) * 300);   /* ★ v1.324.0 多段技能(如石虎二段攻擊)延後進下一步,讓最後一段的浮動數字有時間播完 */
   }, 700);
+}
+/* ══ ★ v1.500.0 老師 2026-12-02 01:17「治療型寵物都要有一招復活技能可替換」+ 8 種新機制(寵物第 2 招專屬池 s5,訓練書可換)══
+   fx 新鍵(都掛在戰鬥單位或 _islBt 上,每場重建,不寫存檔;主角 = B.hero):
+     reviveAll:N + reviveP:P   倒下的夥伴每隻各 P% 機率以 N% 最大體力復活(吃 islPetHealMul)
+     blockAll:1                全隊(主角+活著的夥伴)下一次「被魔物攻擊」的傷害無效(_blk)
+     endure1:1                 1 位友方下一次受到致命傷害時保留 1 體力(_endure;選體力比例最低的)
+     ailBlockAll:1             全隊下一次被施加的不利狀態無效(_ailBlk;主角走 islBtHeroAilBlk、夥伴走 islBtPetAilBlock)
+     reflect1:1                1 位友方下一次被魔物攻擊時傷害無效並全額反彈給攻擊者(_refl;優先坦克型夥伴,沒有就主角)
+     halfDmg:1 + dur           全隊受到的傷害減半 dur 回合(buff halfDmgP)
+     dmgX2:N                   1 位友方接下來 N 次造成的傷害加倍(_dmgX2;選攻擊力最高的,在 islBtBossDmg 結算)
+     twice:N                   1 位夥伴接下來 N 回合每回合行動 2 次(_twiceT;選攻擊力最高的夥伴,在 islBtAllyTurn/islBtAllySeq 結算)
+   手動施放(B.ftUse)時,單體類效果給玩家選的那位(活著才算)。 */
+function islBtPxPick(u, mode){
+  var B = _islBt, best = null, bv = -1, i, a, v, ft;
+  if(!B) return null;
+  if(B.ftUse){ ft = islBtFtUnit(); if(ft && (ft.side === 'p' ? ISL.hp > 0 : !ft.down) && !(mode === 'pet' && ft.side === 'p')) return ft; }
+  var cand = [];
+  if(mode !== 'pet' && ISL.hp > 0 && B.hero) cand.push(B.hero);
+  for(i = 0; i < B.allies.length; i++){ if(!B.allies[i].down) cand.push(B.allies[i]); }
+  if(mode === 'tank'){ for(i = 0; i < cand.length; i++){ if(cand[i].side !== 'p' && cand[i].type === 'tank') return cand[i]; } return B.hero && ISL.hp > 0 ? B.hero : cand[0] || null; }
+  for(i = 0; i < cand.length; i++){
+    a = cand[i];
+    if(mode === 'low') v = 2 - (a.side === 'p' ? ISL.hp / ISL.hpMax : a.hp / a.hpMax);
+    else { try{ v = a.side === 'p' ? ((islBtPlayerStats() || {}).atk || 0) : (a.atk || 0); }catch(_ps){ v = a.atk || 0; } }
+    if(v > bv){ bv = v; best = a; }
+  }
+  return best;
+}
+function islBtPxNm(a){ return a && a.side === 'p' ? '你' : islEsc((a && a.n) || '夥伴'); }
+function islBtPxSpecial(u, f, lines){
+  var B = _islBt, i, a, t, nOk = 0, nNo = 0, pct, was, all;
+  if(!B || !f) return;
+  all = []; if(ISL.hp > 0 && B.hero) all.push(B.hero); for(i = 0; i < B.allies.length; i++){ if(!B.allies[i].down) all.push(B.allies[i]); }
+  if(f.reviveAll){
+    for(i = 0; i < B.allies.length; i++){
+      a = B.allies[i]; if(!a.down) continue;
+      if(Math.random() * 100 < (f.reviveP || 100)){
+        pct = f.reviveAll * islPetHealMul(u); a.down = false; was = a.hp; a.hp = Math.max(1, Math.min(a.hpMax, Math.round(a.hpMax * pct / 100)));
+        islBtSetState(a.side, 'idle', 0); islBtFx(a.side, 'glow', 220); islBtFloat(a.side, '+' + (a.hp - was), 'heal'); islBtHealParticles(a.side); nOk++;
+        all.push(a);
+      } else { nNo++; try{ islBtFloat(a.side, '沒醒來…', 'block'); }catch(_rf){} }
+    }
+    if(nOk) playSfx('sfx-revive', 0.5);
+    lines.push(nOk || nNo ? ('復活 ' + nOk + ' 位' + (nNo ? '(' + nNo + ' 位沒成功)' : '')) : '沒有倒下的夥伴需要復活');
+  }
+  if(f.blockAll){ for(i = 0; i < all.length; i++){ all[i]._blk = Math.max(all[i]._blk || 0, f.blockAll); islBtFloat(all[i].side, '🛡 無傷', 'shieldup'); } lines.push('全隊下一次受到的攻擊傷害無效'); }
+  if(f.ailBlockAll){ for(i = 0; i < all.length; i++){ all[i]._ailBlk = Math.max(all[i]._ailBlk || 0, f.ailBlockAll); islBtFloat(all[i].side, '🍀 防護', 'shieldup'); } lines.push('全隊下一次被施加的不利狀態無效'); }
+  if(f.halfDmg){ islBtAddBuff('halfDmgP', 50, f.dur || 2); lines.push('全隊受到的傷害減半 ' + (f.dur || 2) + ' 回合'); }
+  if(f.endure1){ t = islBtPxPick(u, 'low'); if(t){ t._endure = Math.max(t._endure || 0, f.endure1); islBtFloat(t.side, '💪 不倒', 'shieldup'); lines.push(islBtPxNm(t) + ' 下一次受到致命傷害時會撐住(保留 1 體力)'); } }
+  if(f.reflect1){ t = islBtPxPick(u, 'tank'); if(t){ t._refl = Math.max(t._refl || 0, f.reflect1); islBtFloat(t.side, '🪞 反射', 'shieldup'); lines.push(islBtPxNm(t) + ' 下一次被攻擊會把傷害全部反彈回去'); } }
+  if(f.dmgX2){ t = islBtPxPick(u, 'atk'); if(t){ t._dmgX2 = Math.max(t._dmgX2 || 0, f.dmgX2); islBtFloat(t.side, '⚔ 傷害×2', 'shieldup'); lines.push(islBtPxNm(t) + ' 接下來 ' + f.dmgX2 + ' 次造成的傷害加倍'); } }
+  if(f.twice){ t = islBtPxPick(u, 'pet'); if(t){ t._twiceT = Math.max(t._twiceT || 0, f.twice); islBtFloat(t.side, '⏩ 連續行動', 'shieldup'); lines.push(islBtPxNm(t) + ' 接下來 ' + f.twice + ' 回合每回合行動 2 次'); } }
+  if(f.blockAll || f.ailBlockAll || f.halfDmg || f.endure1 || f.reflect1 || f.dmgX2 || f.twice) playSfx('sfx-statup', 0.45);
+}
+/* 主角下一次被施加的不利狀態無效(ailBlockAll);用掉回 true */
+function islBtHeroAilBlk(what){
+  var B = _islBt, h = B && B.hero;
+  if(!h || !(h._ailBlk > 0)) return false;
+  h._ailBlk--; try{ islBtFloat('p', '🍀 防護', 'block'); }catch(_f){} islBtLog('🍀 防護生效,你沒有' + (what || '中招') + '!'); return true;
 }
 function islBtRegenTick(){   /* ★ v1.213.0 老師「技能清單稽核:補齊持續恢復HP」— 每回合開頭(islBtPlayerTurn 呼叫)結算一次,pct 施放當下就已經折算過天賦,這裡單純套用 */
   var pct = islBtBuff('regenP'), B = _islBt, i, was, raw, gained, over, ofl = islBtBuff('regenOverflowShield'), au;   /* ★ v1.321.0 天賦 rainHealP(莫氏樹蛙):regenOverflowShield 為真時,超過血量上限的部分改存成護盾 */
