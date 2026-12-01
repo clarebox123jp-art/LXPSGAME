@@ -45238,7 +45238,22 @@ window._shopSetCat = function(cat){
     if(m) m.scrollTop = 0;
   }catch(_){}
 };
+// ★ v5.508.0 — 商店點數量＋/－ 會整頁重畫,innerHTML 清空使 #shop-main 高度瞬間塌陷、捲動被夾回頂端;
+//   外包一層:重畫前記下 scrollTop,重畫後(含下一影格)還原。切分頁由 _shopSetCat 自己捲回頂端,不受影響。
 function _renderShopProducts(){
+  var _m = document.getElementById('shop-main');
+  var _st = _m ? _m.scrollTop : 0;
+  try{ _renderShopProductsInner(); }
+  finally{
+    try{
+      if(_m && _st > 0){
+        _m.scrollTop = _st;
+        if(typeof requestAnimationFrame === 'function') requestAnimationFrame(function(){ try{ _m.scrollTop = _st; }catch(_){} });
+      }
+    }catch(_){}
+  }
+}
+function _renderShopProductsInner(){
   const list = document.getElementById('shop-products-list');
   if(!list) return;
   // ★ v1.0.20260421.3002 — 商品改為 4 欄網格
