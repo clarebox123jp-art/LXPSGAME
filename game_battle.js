@@ -43579,6 +43579,12 @@ function showPopup(h, val, type, _revQ){
     delay=500;
   }
   if(type==='dmg') _lastPopupTime[cardKey]=now+delay;
+  /* ★ v5.503.0(老師 2026-12-01)戰鬥中傷害值/治療值一律晚 0.3 秒,等視覺特效先出現再彈數字 */
+  try{
+    if((type==='dmg'||type==='dmg-crit'||type==='heal') && /\d/.test(String(val)) && !/復活/.test(String(val))){
+      delay += (window._POPUP_FX_DELAY_MS!=null ? window._POPUP_FX_DELAY_MS : 300);
+    }
+  }catch(_eFd){}
   const p=document.createElement('div');
   p.className='popup '+type;
   p.textContent=val;
@@ -43653,7 +43659,9 @@ function endBatchTotals(){
   _flush(bt.heal, 'total-heal', '合計');
   window._batchTotals = null;
 }
-function _showTotalPopup(h, val, type, label){
+function _showTotalPopup(h, val, type, label, _dq){
+  /* ★ v5.503.0 合計數字同樣晚 0.3 秒(跟單次數字同步規則) */
+  if(!_dq){ setTimeout(function(){ try{ _showTotalPopup(h, val, type, label, true); }catch(_){} }, (window._POPUP_FX_DELAY_MS!=null ? window._POPUP_FX_DELAY_MS : 300)); return; }
   const el=document.getElementById('card-'+h.side+'-'+h.pos);
   if(!el) return;
   const gc=document.getElementById('gc');
