@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -314,6 +314,11 @@ var CSS = [
    ④ 設計師模式不再出現「請把裝置轉成橫的」遮罩(index 也有同一條,這裡是保險)。放最後(鐵律〇之二)。 */
 'html.dsg-mode #mg-rotate-overlay,html.dsg-mode #rotate-overlay{display:none !important}',
 '.dsg-zb{position:absolute;left:calc(1vmin + env(safe-area-inset-left));top:1vmin;z-index:7;border:0;border-radius:2vmin;padding:.7vmin 1.4vmin;font-size:max(13px,1.9vmin);font-weight:900;background:rgba(0,0,0,.62);color:#fff;box-shadow:0 .3vmin .8vmin rgba(0,0,0,.35)}',
+/* ★ v1.3.2(2026-12-02・老師「右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面」)#dsg-zs:畫布區右上角常駐 */
+'#dsg-ed .dsg-zs{position:absolute;right:calc(1vmin + env(safe-area-inset-right));top:1vmin;z-index:8;display:flex;align-items:center;gap:.8vmin;background:rgba(0,0,0,.58);border-radius:2vmin;padding:.5vmin 1.1vmin;color:#fff;font-size:max(12px,1.7vmin);font-weight:900;box-shadow:0 .3vmin .8vmin rgba(0,0,0,.3);touch-action:none}',
+'#dsg-ed .dsg-zs input{width:clamp(96px,20vmin,240px);height:max(18px,2.6vmin);margin:0;accent-color:#ffd23f;touch-action:none}',
+'#dsg-ed .dsg-zs b{min-width:3.3em;text-align:right;font-variant-numeric:tabular-nums}',
+'#dsg-ed .dsg-zs button{min-height:0;border:0;border-radius:1.4vmin;padding:.3vmin 1vmin;font:inherit;background:rgba(255,255,255,.22);color:#fff;cursor:pointer}',
 '#dsg-ed.pc{grid-template-columns:0 1fr 0 !important}#dsg-ed.pc .lib,#dsg-ed.pc .prop{display:none}',
 '#dsg-ed .bar{flex-wrap:wrap;row-gap:.6vmin}',
 '@media (orientation:portrait){#dsg-ed{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 34vh}',
@@ -627,7 +632,7 @@ function recEd(r, cb){
   function one(){ n--; if(n === 0) cb({ d: d, r: r, plc: plc }); }
   for(i = 0; i < d.layers.length; i++){ if(d.layers[i].k !== 'p') continue;
     (function(id){ var c = document.createElement('canvas'), im; c.width = d.W; c.height = d.H; plc[id] = c; if(!P[id]) return;
-      n++; im = new Image(); im.onload = function(){ try{ c.getContext('2d').drawImage(im, 0, 0); }catch(e){} one(); }; im.onerror = one; im.src = P[id]; })(d.layers[i].id); }
+      n++; im = new Image(); im.onload = function(){ try{ var xx = c.getContext('2d'); xx.imageSmoothingEnabled = true; try{ xx.imageSmoothingQuality = 'high'; }catch(eq){} xx.drawImage(im, 0, 0, c.width, c.height); }catch(e){} one(); };   /* ★ v1.3.2 圖層圖大小跟畫布不同時鋪滿 */ im.onerror = one; im.src = P[id]; })(d.layers[i].id); }
   one();
 }
 function dlName(r, clear){ var t = String(r.title || (D.KINDS[r.kind] || {}).n || '作品').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || '作品', d = new Date(); function z(v){ return (v < 10 ? '0' : '') + v; }
@@ -683,10 +688,33 @@ function openDraft(id){ var a = S.drafts || [], i; for(i = 0; i < a.length; i++)
 function delDraft(id){ confirmBox('刪掉這件作品?刪掉就找不回來了(雲端和其他平板上的也會一起刪)。', function(ok){ if(!ok) return; idbDel(myKey(id), draftsPaint);
   if(!S.guest && ownerOk() && csNow()) S.cs.del(id); }, '刪掉'); }   /* ★ v1.0.7 雲端刪除+墓碑(別台平板開啟時一起刪) */
 
+/* ══ ★ v1.3.2(2026-12-02・老師「畫布基礎解析度再提高50%。已有的存檔也套用」)══
+   resUp(r):作品的畫布比現在的 D.KINDS 小(舊的 504×720 / 512×512)⇒ 一打開就整份換成新尺寸:
+   物件(文字/圖片/形狀)位置與大小 ×f、骨架關節 ×f;圖層圖片由 plLoad 平滑放大鋪滿(換回 E.pls)。
+   操作步數 ops 不變;d.oh(步數指紋)清掉重算。沒有 W 的很舊作品當作舊尺寸。只放大、不縮小。 */
+function resUp(r){
+  var K = r && D.KINDS[r.kind], d = r && r.d, f, i, it, g, k;
+  if(!K || !d) return;
+  if(!d.W){ d.W = K.W0 || K.W; d.H = Math.round(K.H * d.W / K.W); }
+  if(!d.H) d.H = Math.round(K.H * d.W / K.W);
+  if(d.W >= K.W) return;
+  f = K.W / d.W;
+  d.W = K.W; d.H = K.H;
+  for(i = 0; d.items && i < d.items.length; i++){ it = d.items[i];
+    if(typeof it.x === 'number') it.x = Math.round(it.x * f * 10) / 10;
+    if(typeof it.y === 'number') it.y = Math.round(it.y * f * 10) / 10;
+    it.s = Math.round((it.s || 1) * f * 1000) / 1000; }
+  g = d.guide;
+  if(g && g.j){ for(k in g.j){ if(g.j.hasOwnProperty(k) && g.j[k] && g.j[k].length === 3) g.j[k] = [g.j[k][0] * f, g.j[k][1] * f, g.j[k][2] * f]; } }
+  d.oh = null;
+}
+function pzJScale(j, f){ var o = {}, k; for(k in j){ if(j.hasOwnProperty(k)) o[k] = (j[k] && j[k].length === 3) ? [j[k][0] * f, j[k][1] * f, j[k][2] * f] : j[k]; } return o; }
+
 /* ══ 編輯器 ══ */
 function editorOpen(r, isNew){
   var root = $('dsg-root'), K = D.KINDS[r.kind], h = '', i0;
   for(i0 = 0; r.d && r.d.items && i0 < r.d.items.length; i0++) delete r.d.items[i0].im;
+  resUp(r);   /* ★ v1.3.2 舊作品畫布放大 1.5 倍 */
   S.screen = 'ed';
   S.ed = { z: 1, panX: 0, panY: 0, r: r, d: r.d, sel: -1, tab: D.TABS[r.kind][0].id, undo: [], redo: [], k: 1, dirty: false, cloudDirty: false, lastCloud: now(), pls: {}, al: '', tol: 32, brush: { c: '#1b1b1b', w: 6, er: false, t: BRUSH[lsGet('dsg_br')] ? lsGet('dsg_br') : 'mround', op: 1 }, tk: 'sign', font: 'hei',
     pm: lsGet('dsg_pm') || 'free', px: { n: +(lsGet('dsg_pxn') || 32), tool: 'pen' }, vec: { sh: 'rect', fill: '#ffd23f', st: '#1b1b1b', sw: 6 } };
@@ -698,7 +726,8 @@ function editorOpen(r, isNew){
   h += '<button class="dsg-b ghost" data-k="pnl" title="收合/展開工具面板">◧<span class="lb"> 面板</span></button>';   /* ★ v1.0.6 老師「面板優化讓繪圖區更寬敞」:收起兩側(直式是下方)面板 */
   h += '<button class="dsg-b ghost" data-k="lbl" title="顯示/隱藏功能名稱">🏷<span class="lb"> 名稱</span></button><button class="dsg-b ghost" data-k="how">❓<span class="lb"> 怎麼玩</span></button><button class="dsg-b blue" data-k="save">💾<span class="lb"> 存檔</span></button><button class="dsg-b go" data-k="submit">📤<span class="lb"> 確認繳交</span></button></div>';
   h += '<div class="lib"><div class="tabs" id="dsg-tabs"></div><div class="lbody" id="dsg-lib"></div></div>';
-  h += '<div class="mid" id="dsg-mid"><div id="dsg-stage" style="width:' + K.W + 'px;height:' + K.H + 'px"><div class="ly" id="dsg-ly"></div><canvas id="dsg-guide" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-scr" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-fx" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-grid" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><div id="dsg-sel"><i data-h="1"></i></div></div><button class="dsg-zb" id="dsg-zb" data-k="zreset" title="回到原本大小"></button>';   /* ★ v1.0.6 縮放比例鈕(放大/縮小時才出現,點一下回到原本大小) */
+  h += '<div class="mid" id="dsg-mid"><div id="dsg-stage" style="width:' + K.W + 'px;height:' + K.H + 'px"><div class="ly" id="dsg-ly"></div><canvas id="dsg-guide" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-scr" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-fx" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-grid" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><div id="dsg-sel"><i data-h="1"></i></div></div><button class="dsg-zb" id="dsg-zb" data-k="zreset" title="回到原本大小"></button>';
+  h += '<div class="dsg-zs" id="dsg-zs" title="畫布顯示比例(左右拉動放大縮小)"><span>🔍<span class="lb"> 顯示比例</span></span><input type="range" id="dsg-zr" min="0" max="1000" step="1" value="' + zsVal(1) + '"><b id="dsg-zv">100%</b><button data-k="zreset" title="回到原本大小(100%)">↺</button></div>';   /* ★ v1.3.2 畫布顯示比例長條 */   /* ★ v1.0.6 縮放比例鈕(放大/縮小時才出現,點一下回到原本大小) */
   if(r.stamp) h += '<div class="dsg-stamp" id="dsg-stamp">💾 ' + esc(r.stamp) + '</div>';
   if(r.lock) h += '<div class="dsg-lockbar">' + (r.lock === 'live' ? '✅ 老師已通過,這件作品不能再改了' : '🔒 已繳交,等老師審核;老師退件後才能修改') + '</div>';
   /* ★ v1.1.0 老師「常駐選色器、圖層在畫布的右側」:右欄 = 🎨 選色器 + 📚 圖層(一直都在)+ 選到物件時的屬性 */
@@ -720,7 +749,7 @@ function editorOpen(r, isNew){
     drop: function(cx, cy, hex, tol, held){ if(held){ S.ed.tol = tol; S.ed.lastFill = null; libPaintSoon(); return; } colorSet(hex, false, true); bucketAt(stPt(cx, cy), hex, tol, true); },
     cancel: function(){ if(S.ed && S.ed.lastFill){ undo(); S.ed.redo.pop(); } } }); }
   colorPanel(); lyPanel();
-  tabsPaint(); libPaint(); layersPaint(); propPaint(); opsPaint(); stageBind(); pzBind(); zoomBind(); pmApply(); fitStage(); guideDraw();
+  tabsPaint(); libPaint(); layersPaint(); propPaint(); opsPaint(); stageBind(); pzBind(); zoomBind(); zsBind(); pmApply(); fitStage(); guideDraw();
   setTimeout(fitStage, 60);
   if(r.back && r.back.tip) modal('<h3>↩ 老師退件了</h3><p>📝 老師的建議:<b>' + esc(r.back.tip) + '</b></p>' + (r.back.why && r.back.why.length ? '<p>原因:' + esc(r.back.why.join('、')) + '</p>' : '') + '<p>照建議改好後,再按「📤 確認繳交」。</p>');
 }
@@ -788,8 +817,24 @@ function palmBind(){
 }
 function zoomClampPan(sw, sh, cw, ch){ var E = S.ed, mx = Math.max(0, (sw + cw) / 2 - Math.min(sw, cw) * 0.3), my = Math.max(0, (sh + ch) / 2 - Math.min(sh, ch) * 0.3);   /* 畫布至少留三成在畫面裡,不會挪到找不到 */
   E.panX = clamp(E.panX || 0, -mx, mx); E.panY = clamp(E.panY || 0, -my, my); }
-function zoomBadge(){ var b = $('dsg-zb'), E = S.ed; if(!b || !E) return; var z = E.z || 1, on = Math.abs(z - 1) > 0.01 || Math.abs(E.panX || 0) > 1 || Math.abs(E.panY || 0) > 1;
-  b.style.display = on ? '' : 'none'; if(on) b.innerHTML = '🔍 ' + Math.round(z * 100) + '% <span class="lb">↺</span>'; }
+/* ★ v1.3.2 🔍 畫布顯示比例長條(#dsg-zs):對數刻度 0~1000 ⇒ ZMIN~ZMAX(60%~600%),中間附近 100% 有磁吸;
+   拉動 = 以畫布區中心放大縮小(跟兩指捏合/滾輪同一套 E.z),捏合/滾輪/↺ 也會讓長條跟著動。
+   長條在 #dsg-mid 裡:#dsg-mid 的手指捏合/挪畫布/防手掌監聽一律跳過長條(zsIn),觸控筆拖拉由 MGPK.penRange 接手。 */
+function zsVal(z){ return Math.round(1000 * Math.log(clamp(z, ZMIN, ZMAX) / ZMIN) / Math.log(ZMAX / ZMIN)); }
+function zsZ(v){ var z = ZMIN * Math.pow(ZMAX / ZMIN, clamp(+v || 0, 0, 1000) / 1000); if(Math.abs(z - 1) < 0.04) z = 1; return z; }
+function zsIn(t){ while(t && t.nodeType === 1){ if(t.id === 'dsg-zs') return true; t = t.parentNode; } return false; }
+function zsPaint(){ var E = S.ed, r = $('dsg-zr'), v = $('dsg-zv'), z; if(!E) return; z = E.z || 1;
+  if(r && !r._drag) r.value = zsVal(z); if(v) v.textContent = Math.round(z * 100) + '%'; }
+function zsBind(){ var r = $('dsg-zr'), box = $('dsg-zs'), mid = $('dsg-mid');
+  if(!r || !box || !mid) return;
+  function go(){ var E = S.ed; if(!E) return; zoomAt(zsZ(r.value), mid.clientWidth / 2, mid.clientHeight / 2); }
+  r.oninput = function(){ r._drag = 1; go(); };
+  r.onchange = function(){ r._drag = 0; go(); zsPaint(); };
+  r.addEventListener('pointerup', function(){ r._drag = 0; zsPaint(); });
+  box.addEventListener('wheel', function(e){ e.stopPropagation(); if(e.cancelable) e.preventDefault(); var E = S.ed; if(!E) return; zoomAt((E.z || 1) * Math.exp(-clamp(e.deltaY, -120, 120) * 0.0022), mid.clientWidth / 2, mid.clientHeight / 2); }, { passive: false });
+  zsPaint(); }
+function zoomBadge(){ zsPaint(); var b = $('dsg-zb'), E = S.ed; if(!b || !E) return; var z = E.z || 1, on = Math.abs(z - 1) > 0.01 || Math.abs(E.panX || 0) > 1 || Math.abs(E.panY || 0) > 1;
+  b.style.display = 'none'; on = false;   /* ★ v1.3.2 左上角的舊比例鈕改由右上角「顯示比例」長條取代(長條上有 % 與 ↺) */ if(on) b.innerHTML = '🔍 ' + Math.round(z * 100) + '% <span class="lb">↺</span>'; }
 function zoomSet(z, px, py){ var E = S.ed; if(!E) return; E.z = clamp(z, ZMIN, ZMAX); E.panX = px; E.panY = py; fitStage(); }
 /* 以畫面上 (cx,cy)(相對 #dsg-mid)為中心,把倍率改成 z1:那一點下面的作品座標保持不動 */
 function zoomAt(z1, cx, cy){ var E = S.ed, mid = $('dsg-mid'); if(!E || !mid) return; z1 = clamp(z1, ZMIN, ZMAX);
@@ -814,7 +859,8 @@ function zoomBind(){
       E.z = z1; E.panX = mx - sx * k1 - (mid.clientWidth - E.d.W * k1) / 2; E.panY = my - sy * k1 - (mid.clientHeight - E.d.H * k1) / 2; fitStage(); }); }
   function block(e){ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }
   mid.addEventListener('pointerdown', function(e){
-    if(pan || (e.pointerType !== 'touch' && (e.button === 1 || S.spaceDown))){   /* PC:中鍵或按住空白鍵拖曳 = 挪畫布 */
+    if(zsIn(e.target)) return;   /* ★ v1.3.2 顯示比例長條自己處理 */
+    if(pan ||(e.pointerType !== 'touch' && (e.button === 1 || S.spaceDown))){   /* PC:中鍵或按住空白鍵拖曳 = 挪畫布 */
       if(!pan){ pan = { id: e.pointerId, x: e.clientX, y: e.clientY, px: E.panX || 0, py: E.panY || 0 }; try{ mid.setPointerCapture(e.pointerId); }catch(x){} S.panning = true; handSet(); }   /* ★ v1.1.2 握拳游標 */
       block(e); return; }
     if(e.pointerType !== 'touch') return;
@@ -900,7 +946,7 @@ function dsgKey2(e, ctrl){
   if((k === 'Escape' || c === 'Escape') && E.sel >= 0){ E.sel = -1; propPaint(); selPaint(); return true; }
   if(c === 'KeyI' && !locked()){ eyeToggle(); return true; }   /* ★ v1.2.6 I = 吸管(Photoshop/Procreate 慣例) */
   if(locked() || E.tab !== 'paint') return false;
-  if(c === 'BracketLeft' || c === 'BracketRight'){ var w = E.brush.w | 0, st = Math.max(1, Math.round(w * 0.15)); E.brush.w = clamp(w + (c === 'BracketRight' ? st : -st), 2, 60); var sl = $('dsg-bw'), sv = $('dsg-bwv'); if(sl) sl.value = E.brush.w; if(sv) sv.textContent = E.brush.w; toast('📏 粗細 ' + E.brush.w); return true; }
+  if(c === 'BracketLeft' || c === 'BracketRight'){ var w = E.brush.w | 0, st = Math.max(1, Math.round(w * 0.15)); E.brush.w = clamp(w + (c === 'BracketRight' ? st : -st), 2, 90);   /* ★ v1.3.2 畫布 ×1.5 ⇒ 粗細上限 60→90 */ var sl = $('dsg-bw'), sv = $('dsg-bwv'); if(sl) sl.value = E.brush.w; if(sv) sv.textContent = E.brush.w; toast('📏 粗細 ' + E.brush.w); return true; }
   if(E.pm !== 'free') return false;
   bt = c === 'KeyB' ? (E.lastBr && BRUSH[E.lastBr] ? E.lastBr : 'mround') : c === 'KeyE' ? 'eraser' : c === 'KeyG' ? 'bucket' : c === 'KeyL' ? 'lasso' : '';
   if(c === 'KeyT'){ xformStart(); return true; }
@@ -1331,13 +1377,15 @@ function pzCmd(c){
     if(wordHits(nm).length){ toast('⚠ 這個名字有不適合的字詞,請換一個'); return; }
     a = pzMine(); j2 = -1; for(i = 0; i < a.length; i++){ if(a[i].n === nm) j2 = i; }
     if(j2 < 0 && a.length >= D.POSE_MINE_MAX){ toast('我的姿勢最多存 ' + D.POSE_MINE_MAX + ' 個,先刪掉不要的'); return; }
-    o = { n: nm, j: JSON.parse(JSON.stringify(g.j)), yw: g.yw, pt: g.pt, zm: g.zm, at: now() };
+    o = { n: nm, j: JSON.parse(JSON.stringify(g.j)), yw: g.yw, pt: g.pt, zm: g.zm, at: now(), W: E.d.W };   /* ★ v1.3.2 記下存的時候畫布寬(換解析度後照比例套用) */
     if(j2 >= 0) a[j2] = o; else a.push(o);
     pzMineSet(a, true); E.pzName = ''; sfx('sfx-sel', 0.3); libPaint(); toast(j2 >= 0 ? '💾 「' + nm + '」更新好了' : '💾 存好了:「' + nm + '」'); return; }
   else if(c.indexOf('ld:') === 0 || c.indexOf('del:') === 0){
     a = pzMine(); i = +c.split(':')[1]; if(!a[i]) return;
     if(c.indexOf('del:') === 0){ nm = a[i].n; confirmBox('刪掉姿勢「' + esc(nm) + '」?', function(ok){ if(!ok) return; var b2 = pzMine(), q; for(q = 0; q < b2.length; q++){ if(b2[q].n === nm){ b2.splice(q, 1); break; } } pzMineSet(b2, true); libPaint(); toast('🗑 刪掉了'); }, '刪掉'); return; }
-    pzPush(cur); pzApply(g, a[i]); msg = '📂 換成「' + a[i].n + '」'; }
+    pzPush(cur); var fW = E.d.W / (a[i].W || (D.KINDS.skin.W0 || 504)), o2 = a[i];   /* ★ v1.3.2 舊的我的姿勢是 504 寬畫布存的 ⇒ 照比例放大 */
+    if(Math.abs(fW - 1) > 0.001){ o2 = JSON.parse(JSON.stringify(a[i])); o2.j = pzJScale(a[i].j, fW); }
+    pzApply(g, o2); msg = '📂 換成「' + a[i].n + '」'; }
   else { pzPush(cur);
     if(c.indexOf('v:') === 0){ for(i = 0; i < D.POSE_VIEWS.length; i++){ if(D.POSE_VIEWS[i].id === c.slice(2)){ g.yw = D.POSE_VIEWS[i].y; g.pt = D.POSE_VIEWS[i].p; } } }
     else if(c === 'mirror'){ pzMirror(g); msg = '🪞 左右換過來了'; }
@@ -1441,7 +1489,7 @@ function libPaint(){
   } else if(E.tab === 'paint-old'){
     h += '<div class="dsg-sec">🖌 畫筆(在最上層畫)</div><div>'; for(i = 0; i < D.PAINT_COLORS.length; i++) h += '<span class="dsg-sw' + (!E.brush.er && E.brush.c === D.PAINT_COLORS[i] ? ' on' : '') + '" data-pc="' + D.PAINT_COLORS[i] + '" style="background:' + D.PAINT_COLORS[i] + '"></span>'; h += '</div>';
     h += '<div style="display:flex;gap:1vmin;align-items:center;margin-top:1vmin">🎨 <input type="color" id="dsg-pcol" value="' + E.brush.c + '"></div>';
-    h += '<label style="display:block;margin-top:1vmin">粗細 <b id="dsg-bwv">' + E.brush.w + '</b></label><input type="range" min="2" max="60" value="' + E.brush.w + '" id="dsg-bw" style="width:100%">';
+    h += '<label style="display:block;margin-top:1vmin">粗細 <b id="dsg-bwv">' + E.brush.w + '</b></label><input type="range" min="2" max="90" value="' + E.brush.w + '" id="dsg-bw" style="width:100%">';
     h += '<div class="dsg-chips" style="margin-top:1vmin"><button data-pe="0"' + (!E.brush.er ? ' class="on"' : '') + '>🖌 畫筆</button><button data-pe="1"' + (E.brush.er ? ' class="on"' : '') + '>🧽 橡皮擦</button><button data-pclr="1">🗑 清掉畫的</button></div>';
     h += '<div class="dsg-tip">⚠ 不要在圖上寫說明文字或名字;要寫字請用「🔤 文字貼片」。</div>';
   }
@@ -1453,8 +1501,9 @@ function libPaint(){
     if(t.id === 'dsg-pzn'){ E.pzName = t.value; return; }   /* 我的姿勢名稱(重畫面板不會不見) */
     if(sid){ if(!E._tintOp){ beginOp(); E._tintOp = 1; } E.d.tint[sid] = [+t.value, 1]; layersPaint(); }
     if(t.id === 'dsg-bw'){ E.brush.w = +t.value; $('dsg-bwv').textContent = t.value; }
-    if(t.id === 'dsg-lqr'){ if(!E.liq) E.liq = { m: 'push', r: 40, s: 50 }; E.liq.r = +t.value; $('dsg-lqrv').textContent = t.value; }   /* ★ v1.2.8 液化範圍 */
-    if(t.id === 'dsg-lqs'){ if(!E.liq) E.liq = { m: 'push', r: 40, s: 50 }; E.liq.s = +t.value; $('dsg-lqsv').textContent = t.value + '%'; }   /* ★ v1.2.8 液化強度 */
+    if(t.id === 'dsg-lqr'){ if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 }; E.liq.r = +t.value; $('dsg-lqrv').textContent = t.value; }   /* ★ v1.2.8 液化範圍 */
+    if(t.id === 'dsg-lqp'){ if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 }; E.liq.sp = +t.value; $('dsg-lqpv').textContent = t.value; }   /* ★ v1.3.2 液化擴散度 */
+    if(t.id === 'dsg-lqs'){ if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 }; E.liq.s = +t.value; $('dsg-lqsv').textContent = t.value + '%'; }   /* ★ v1.2.8 液化強度 */
     if(t.id === 'dsg-bo'){ E.brush.op = (+t.value) / 100; $('dsg-bov').textContent = t.value + '%'; }   /* ★ v1.1.0 筆刷透明度 */
     if(t.id === 'dsg-sl'){ pkSet('sl', +t.value); $('dsg-slv').textContent = t.value; }   /* ★ v1.2.0 防抖 */
     if(t.id === 'dsg-spd'){ pkSet('spd', !!t.checked); }
@@ -1476,14 +1525,16 @@ function pmPanel(){
     if(PKon) h += '<button data-br="liquify"' + (bt === 'liquify' ? ' class="on"' : '') + '><b>🫠</b><span class="lb">液化</span></button>';   /* ★ v1.2.8 液化 */
     if(PKon) h += '<button data-br="bucket"' + (bt === 'bucket' ? ' class="on"' : '') + '><b>🪣</b><span class="lb">油漆桶</span></button><button data-br="lasso"' + (bt === 'lasso' ? ' class="on"' : '') + '><b>✂️</b><span class="lb">剪刀</span></button><button data-xf="1"><b>⤡</b><span class="lb">變形</span></button>';
     h += '</div>';
-    if(bt === 'liquify'){ if(!E.liq) E.liq = { m: 'push', r: 40, s: 50 };   /* ★ v1.2.8 液化:模式、範圍、強度 */
+    if(bt === 'liquify'){ if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 };   /* ★ v1.2.8 液化:模式、範圍、強度 */
       h += '<div class="dsg-sec" style="margin-top:1vmin">🫠 <span class="lb">液化方式</span></div><div class="dsg-chips">';
       for(i = 0; i < LIQ_MODES.length; i++) h += '<button data-liq="' + LIQ_MODES[i][0] + '"' + (E.liq.m === LIQ_MODES[i][0] ? ' class="on"' : '') + '>' + LIQ_MODES[i][1] + '<span class="lb"> ' + LIQ_MODES[i][2] + '</span></button>';
-      h += '</div><label style="display:block;margin-top:1vmin">⭕ <span class="lb">範圍</span> <b id="dsg-lqrv">' + E.liq.r + '</b></label><input type="range" min="8" max="150" value="' + E.liq.r + '" id="dsg-lqr" style="width:100%">';
+      h += '</div><label style="display:block;margin-top:1vmin">⭕ <span class="lb">範圍</span> <b id="dsg-lqrv">' + E.liq.r + '</b></label><input type="range" min="8" max="250" value="' + E.liq.r + '" id="dsg-lqr" style="width:100%">';   /* ★ v1.3.2 畫布 ×1.5 ⇒ 範圍上限 150→250 */
       h += '<label style="display:block;margin-top:.6vmin">💪 <span class="lb">強度</span> <b id="dsg-lqsv">' + E.liq.s + '%</b></label><input type="range" min="5" max="100" value="' + E.liq.s + '" id="dsg-lqs" style="width:100%">';
-      h += '<div class="dsg-tip">' + esc(T({ c: '🫠 液化會推動已經畫好的線條和顏色(不會加新顏色):推移=跟著筆拖;扭轉=按住轉圈;收縮=按住往中間吸;膨脹=按住往外鼓;還原=把液化過的地方慢慢變回原來的樣子。', p: '🫠 液化:推移隨筆拖動像素;扭轉、收縮、膨脹、還原按住持續作用。只影響目前圖層。' })) + '</div>'; }
+      if(E.liq.sp == null) E.liq.sp = 20;   /* ★ v1.3.2 擴散度:0 = 最集中最清晰;越大影響越往外柔和擴散(80 以上改用較柔的取樣,接近舊版手感) */
+      h += '<label style="display:block;margin-top:.6vmin">🌫 <span class="lb">擴散</span> <b id="dsg-lqpv">' + E.liq.sp + '</b></label><input type="range" min="0" max="100" value="' + E.liq.sp + '" id="dsg-lqp" style="width:100%">';
+      h += '<div class="dsg-tip">' + esc(T({ c: '🫠 液化會推動已經畫好的線條和顏色(不會加新顏色):推移=跟著筆拖;扭轉=按住轉圈;收縮=按住往中間吸;膨脹=按住往外鼓;還原=把液化過的地方慢慢變回原來的樣子。🌫 擴散越小,線條越清楚、只動筆刷中間;想要柔柔的大範圍變形再把擴散調大。', p: '🫠 液化:推移隨筆拖動像素;扭轉、收縮、膨脹、還原按住持續作用。只影響目前圖層。🌫 擴散低=集中且保持清晰,高=影響範圍更廣、更柔和。' })) + '</div>'; }
     else if(bt === 'bucket') h += '<label style="display:block;margin-top:1vmin">🪣 <span class="lb">臨界值(越大填越多)</span> <b id="dsg-tolv">' + E.tol + '%</b></label><input type="range" min="0" max="100" value="' + E.tol + '" id="dsg-tol" style="width:100%">';
-    else if(bt !== 'lasso') h += '<label style="display:block;margin-top:1vmin">📏 <span class="lb">粗細</span> <b id="dsg-bwv">' + E.brush.w + '</b></label><input type="range" min="2" max="60" value="' + E.brush.w + '" id="dsg-bw" style="width:100%">';
+    else if(bt !== 'lasso') h += '<label style="display:block;margin-top:1vmin">📏 <span class="lb">粗細</span> <b id="dsg-bwv">' + E.brush.w + '</b></label><input type="range" min="2" max="90" value="' + E.brush.w + '" id="dsg-bw" style="width:100%">';
     if(bt !== 'eraser' && bt !== 'lasso') h += '<label style="display:block;margin-top:.6vmin">🔅 <span class="lb">透明度</span> <b id="dsg-bov">' + Math.round((E.brush.op || 1) * 100) + '%</b></label><input type="range" min="10" max="100" value="' + Math.round((E.brush.op || 1) * 100) + '" id="dsg-bo" style="width:100%">';
     if(PKon && bt !== 'bucket' && bt !== 'lasso' && bt !== 'eraser'){ var pp = pkPref();   /* ★ v1.2.0 防抖、筆壓軟硬(跟創藝工坊共用);↔ 翻轉檢視 */
       h += '<div class="dsg-pkset"><div class="r">〰 <span class="lb">防抖</span><input type="range" min="0" max="100" value="' + pp.sl + '" id="dsg-sl"><b id="dsg-slv">' + pp.sl + '</b></div>'
@@ -1511,7 +1562,7 @@ function libClick(ev){
   var E = S.ed, t = ev.target, a = null, v;
   /* ★ v1.2.0 筆壓軟硬、↔ 翻轉檢視(只改看的方式,不記復原、不算操作次數;鎖定的作品也能翻轉來看) */
   var lq = t; while(lq && lq !== this && !(lq.getAttribute && lq.getAttribute('data-liq'))) lq = lq.parentNode;   /* ★ v1.2.8 液化方式 */
-  if(lq && lq !== this && lq.getAttribute){ sfx('sfx-tap', 0.25); if(!E.liq) E.liq = { m: 'push', r: 40, s: 50 }; E.liq.m = lq.getAttribute('data-liq'); libPaint(); return; }
+  if(lq && lq !== this && lq.getAttribute){ sfx('sfx-tap', 0.25); if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 }; E.liq.m = lq.getAttribute('data-liq'); libPaint(); return; }
   var tq = t; while(tq && tq !== this && !(tq.getAttribute && (tq.getAttribute('data-dpc') || tq.getAttribute('data-dflip')))) tq = tq.parentNode;
   if(tq && tq !== this && tq.getAttribute){ sfx('sfx-tap', 0.25); if(tq.getAttribute('data-dpc')){ if(locked()) return; pkSet('pc', tq.getAttribute('data-dpc')); libPaint(); return; }
     E.flip = !E.flip; fitStage(); libPaint(); toast(E.flip ? T({ c: '↔ 畫面翻過來看了(作品沒變),再按一次翻回來', p: '↔ 已翻轉檢視(不影響作品)' }) : '↔ 翻回來了'); return; }
@@ -1549,7 +1600,7 @@ function libClick(ev){
   else if(a[0] === 'text'){ v = String(($('dsg-tx') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, D.TEXT_MAX);
     if(!v){ toast('先打字再放進畫面'); return; }
     if(wordHits(v).length){ toast('⚠ 有不適合的字詞,不能放'); return; }
-    beginOp(); E.d.items.push({ t: 'text', txt: v, tk: E.tk, font: E.font, fs: 54, x: E.d.W / 2, y: E.d.H * 0.3, s: 1, r: 0, fx: 1, a: 1 }); E.sel = E.d.items.length - 1; endOp(true); layersPaint(); propPaint(); $('dsg-tx').value = ''; }
+    beginOp(); E.d.items.push({ t: 'text', txt: v, tk: E.tk, font: E.font, fs: Math.round(54 * E.d.W / 504), x: E.d.W / 2, y: E.d.H * 0.3, s: 1, r: 0, fx: 1, a: 1 }); E.sel = E.d.items.length - 1; endOp(true); layersPaint(); propPaint(); $('dsg-tx').value = ''; }
   else if(a[0] === 'pc'){ colorSet(a[1], false, true); libPaint(); }
   else if(a[0] === 'vpop'){ var vk = a[1]; window.MGPK.wheelPop(vk === 'f' ? (E.vec.fill !== 'none' ? E.vec.fill : '#ffd23f') : E.vec.st, function(hx){ if(vk === 'f') E.vec.fill = hx; else E.vec.st = hx;
       if(E.sel >= 0 && E.d.items[E.sel] && E.d.items[E.sel].t === 'shape'){ beginOp(); if(vk === 'f') E.d.items[E.sel].fill = hx; else E.d.items[E.sel].st = hx; endOp(true); layersPaint(); } libPaint(); }, vk === 'f' ? '🎨 形狀填色' : '🖊 外框顏色'); }
@@ -1841,26 +1892,33 @@ function stageBind(){
     if(!c0 || !plVisOk()) return;
     if(lkOn()){ toast(T({ c: '🔒 這個圖層開了阿爾法鎖定,不能液化(在圖層 ⋯ 裡關掉)', p: '🔒 阿爾法鎖定中無法液化' })); return; }
     cv = c0; ctx = x0 = cv.getContext('2d'); W0 = cv.width; H0 = cv.height; lid = E.al;
-    if(!E.liq) E.liq = { m: 'push', r: 40, s: 50 };
+    if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 };
     tolClose(); beginOp();
     q = { m: 'liq', pid: e.pointerId, t0: now(), rd: E.redo.slice(), sc: W0 / E.d.W, last: p, cur: p, mode: E.liq.m, moved: false };
     try{ q.img = x0.getImageData(0, 0, W0, H0); }catch(er){ E.undo.pop(); E._bk = null; return; }
     q.snap = new Uint8ClampedArray(q.img.data);
     if(!E.liqBase) E.liqBase = {};
     base = E.liqBase[lid];
-    if(!base || base.after !== E.pls[lid] || base.w !== W0 || base.h !== H0) base = E.liqBase[lid] = { d: new Uint8ClampedArray(q.img.data), w: W0, h: H0, after: null };   /* 上一次液化之後圖層又被改過 ⇒ 「還原」的基準重新記 */
-    q.base = base; q.R = Math.max(4, (E.liq.r || 40) * q.sc); q.k = Math.max(0.05, Math.min(1, (E.liq.s || 50) / 100));
+    if(!base || base.after !== E.pls[lid] || base.w !== W0 || base.h !== H0 || !base.fx) base = E.liqBase[lid] = { d: new Uint8ClampedArray(q.img.data), w: W0, h: H0, after: null, fx: new Float32Array(W0 * H0), fy: new Float32Array(W0 * H0) };   /* 上一次液化之後圖層又被改過 ⇒ 基準圖與位移場重新記 */
+    q.f0x = new Float32Array(base.fx); q.f0y = new Float32Array(base.fy);   /* ★ v1.3.2 兩指取消時位移場也要放回去 */
+    q.base = base; q.R = Math.max(4, (E.liq.r || 60) * q.sc); q.k = Math.max(0.05, Math.min(1, (E.liq.s || 50) / 100)); q.sp = Math.max(0, Math.min(1, (E.liq.sp == null ? 20 : E.liq.sp) / 100));
     g = q; cap(e);
     if(q.mode !== 'push'){ liqDo(q, p, 0, 0); q.tm = setInterval(function(){ if(g !== q){ clearInterval(q.tm); return; } liqDo(q, q.cur, 0, 0); }, 40); }
   }
-  function liqDo(q, p, dx, dy){ var r = liqDab(q.img, p.x * q.sc, p.y * q.sc, q.R, q.mode, dx * q.sc, dy * q.sc, q.k, q.base.d); if(r){ ctx.putImageData(q.img, 0, 0, r.x, r.y, r.w, r.h); q.moved = true; } }
-  function liqMove(q, p){ var dx = p.x - q.last.x, dy = p.y - q.last.y, L = Math.sqrt(dx * dx + dy * dy), st0 = Math.max(1, q.R / q.sc / 4), n, i, ax, ay;
+  /* ★ v1.3.2 改成「位移場」:每一點只改位移場,畫面一律從液化前的原圖取樣一次(不再一點一點重複取樣把線條越推越糊) */
+  function liqShow(q, bb){ if(!bb) return; liqRender(q.img, q.base, bb, q.sp); ctx.putImageData(q.img, 0, 0, bb.x, bb.y, bb.w, bb.h); q.moved = true; }
+  function liqDo(q, p, dx, dy){ liqShow(q, liqField(q.base, p.x * q.sc, p.y * q.sc, q.R, q.mode, dx * q.sc, dy * q.sc, q.k, q.sp)); }
+  function liqMove(q, p){ var dx = p.x - q.last.x, dy = p.y - q.last.y, L = Math.sqrt(dx * dx + dy * dy), st0 = Math.max(0.75, q.R / q.sc / 6), n, i, ax, ay, bb = null;
     q.cur = p; if(q.mode !== 'push'){ q.last = p; return; } if(L < 0.5) return;
-    n = Math.min(60, Math.max(1, Math.ceil(L / st0)));
-    for(i = 1; i <= n; i++){ ax = q.last.x + dx * i / n; ay = q.last.y + dy * i / n; liqDo(q, { x: ax, y: ay }, dx / n * 1.6, dy / n * 1.6); }
-    q.last = p; }
-  function liqEnd(q){ clearInterval(q.tm); plSave(cv); if(q.base) q.base.after = E.pls[E.al]; endOp(true); }
-  function liqAbort(q){ clearInterval(q.tm); try{ q.img.data.set(q.snap); ctx.putImageData(q.img, 0, 0); }catch(x){} plSave(cv); E.undo.pop(); E.redo = q.rd || []; E._bk = null; }
+    n = Math.min(80, Math.max(1, Math.ceil(L / st0)));
+    for(i = 1; i <= n; i++){ ax = q.last.x + dx * i / n; ay = q.last.y + dy * i / n; bb = liqUnion(bb, liqField(q.base, ax * q.sc, ay * q.sc, q.R, 'push', dx / n * q.sc, dy / n * q.sc, q.k, q.sp)); }
+    q.last = p;
+    /* 這一段所有小步改完位移場後,等下一個畫面更新才畫一次(大範圍時手感不卡) */
+    q.pbb = liqUnion(q.pbb || null, bb);
+    if(!q.raf) q.raf = (window.requestAnimationFrame || function(f){ return setTimeout(f, 16); })(function(){ q.raf = 0; if(q.pbb && g === q){ var b0 = q.pbb; q.pbb = null; liqShow(q, b0); } }); }
+  function liqFlush(q){ if(q.pbb){ var b0 = q.pbb; q.pbb = null; liqShow(q, b0); } }
+  function liqEnd(q){ clearInterval(q.tm); liqFlush(q); plSave(cv); if(q.base) q.base.after = E.pls[E.al]; endOp(true); }
+  function liqAbort(q){ clearInterval(q.tm); q.pbb = null; try{ q.img.data.set(q.snap); ctx.putImageData(q.img, 0, 0); }catch(x){} try{ if(q.f0x){ q.base.fx.set(q.f0x); q.base.fy.set(q.f0y); } }catch(x2){} plSave(cv); E.undo.pop(); E.redo = q.rd || []; E._bk = null; }
   st.onpointermove = function(e){
     if(!g || e.pointerId !== g.pid) return;
     var p = pt(e), it, d;
@@ -1929,7 +1987,12 @@ function apc(){ var E = S.ed, L = lyGet(E.al), a = lyList(), i;
   if(!L || L.k !== 'p'){ for(i = a.length - 1; i >= 0; i--){ if(a[i].k === 'p'){ if(L && L.k === 'o') toast(T({ c: '物件層不能直接畫,幫你換到「' + a[i].n + '」', p: '物件層無法直接繪製,已切換至「' + a[i].n + '」' })); E.al = a[i].id; lyPanel(); break; } } }
   return plCv(E.al); }
 function plVisOk(){ var L = lyGet(S.ed.al); if(L && !L.vis){ toast('「' + L.n + '」隱藏中,先打開眼睛 👁'); return false; } return true; }
-function plLoad(c, src){ var x = c.getContext('2d'); c._src = src || ''; x.clearRect(0, 0, c.width, c.height); if(!src) return; var im = new Image(); im.onload = function(){ if(c._src !== src) return; x.clearRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); }; im.src = src; }
+function plLoad(c, src){ var x = c.getContext('2d'); c._src = src || ''; x.clearRect(0, 0, c.width, c.height); if(!src) return; var im = new Image(); im.onload = function(){ if(c._src !== src) return; x.clearRect(0, 0, c.width, c.height);
+  /* ★ v1.3.2 舊作品(畫布 ×1.5 以前)的圖層圖比畫布小 ⇒ 平滑放大鋪滿畫布,並把放大後的圖換回 E.pls(之後存檔就是新解析度) */
+  var up = (im.naturalWidth || im.width) !== c.width || (im.naturalHeight || im.height) !== c.height, id, s2;
+  if(up){ x.imageSmoothingEnabled = true; try{ x.imageSmoothingQuality = 'high'; }catch(eq){} }
+  x.drawImage(im, 0, 0, c.width, c.height);
+  if(up && S.ed && S.ed.pls){ id = c.getAttribute('data-lid'); if(id && S.ed.pls[id] === src){ try{ s2 = c.toDataURL('image/png'); }catch(eu){ s2 = ''; } if(s2){ S.ed.pls[id] = s2; c._src = s2; } } } }; im.src = src; }
 function plSave(c){ if(!c) return; var id = c.getAttribute('data-lid'), s = ''; try{ s = c.toDataURL('image/png'); }catch(e){} S.ed.pls[id] = s; c._src = s; }
 function stampShow(s){ var b = $('dsg-stamp'), m = $('dsg-mid'); if(!m) return; if(!b){ b = document.createElement('div'); b.className = 'dsg-stamp'; b.id = 'dsg-stamp'; m.appendChild(b); } b.textContent = '💾 ' + s; }
 function plsCopy(){ var o = {}, k, P = S.ed.pls; for(k in P){ if(P.hasOwnProperty(k)) o[k] = P[k]; } return o; }
@@ -2259,6 +2322,74 @@ function liqDab(img, cx, cy, R, mode, dx, dy, k, orig){
   return { x: x0, y: y0, w: bw, h: bh };
 }
 
+/* ══ ★ v1.3.2(2026-12-02・老師「液化功能再細緻,現在的調整都很容易看到線條擴散太多變得太模糊,降低這個模糊變成保持較高清晰度的扭曲。
+   設定可以提高液化的擴散度」)🫠 液化 2.0:位移場 + 單次高品質取樣(上面的 liqDab 是 v1.2.8 舊做法,已不再呼叫)══
+   舊做法每一點都從「目前畫面」重新雙線性取樣,一筆推下來同一塊像素被取樣幾十次 ⇒ 線條越推越糊、越擴散。
+   新做法(Procreate/Photoshop 同原理):每個圖層記一張位移場 base.fx/fy(每個像素「要去原圖哪裡拿顏色」),
+   每一點只修改位移場;畫面永遠從液化前的原圖 base.d 取樣「一次」(Catmull-Rom 雙三次、預乘透明度、邊緣不發黑)⇒ 推很多次也一樣清楚。
+   同一個圖層連續液化會一直接著同一張位移場(還原 = 把位移慢慢歸零,真正回到原樣);圖層被畫筆等改過才重新記原圖。
+   🌫 擴散 sp(0~1):筆刷影響曲線 (1−d²/R²)^(3−2sp) — 0 最集中(只動中間、外圍幾乎不動),1 最寬最柔;sp ≥ 0.8 改用雙線性取樣(較柔,接近舊手感)。 */
+var _liqLutC = { key: '', a: null };
+function liqLut(pw, k){ var key = pw.toFixed(3) + '|' + k.toFixed(3), a, i; if(_liqLutC.key === key) return _liqLutC.a;
+  a = new Float32Array(1024); for(i = 0; i < 1024; i++) a[i] = Math.pow(i / 1023, pw) * k; _liqLutC.key = key; _liqLutC.a = a; return a; }
+/* 原圖 16×16 一格的「全透明格」表:取樣點附近全是透明格 ⇒ 直接透明,不必算 16 個點(手繪圖大多是空白,快很多) */
+function liqEmpty(b){ if(b.et) return b.et; var W = b.w, H = b.h, tw = Math.ceil(W / 16), th = Math.ceil(H / 16), et = new Uint8Array(tw * th), d = b.d, x, y, t;
+  for(t = 0; t < et.length; t++) et[t] = 1;
+  for(y = 0; y < H; y++){ for(x = 0; x < W; x++){ if(d[(y * W + x) * 4 + 3]){ et[(y >> 4) * tw + (x >> 4)] = 0; x = ((x >> 4) + 1) * 16 - 1; } } }
+  b.etw = tw; b.eth = th; b.et = et; return et; }
+function liqUnion(a, b){ if(!a) return b; if(!b) return a; var x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x + a.w, b.x + b.w), y1 = Math.max(a.y + a.h, b.y + b.h); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+function liqField(b, cx, cy, R, mode, dx, dy, k, sp){
+  var W = b.w, H = b.h, FX = b.fx, FY = b.fy, x0 = Math.max(0, Math.floor(cx - R)), y0 = Math.max(0, Math.floor(cy - R)), x1 = Math.min(W - 1, Math.ceil(cx + R)), y1 = Math.min(H - 1, Math.ceil(cy + R));
+  if(x1 < x0 || y1 < y0) return null;
+  var M = (mode === 'push' ? Math.ceil(Math.sqrt(dx * dx + dy * dy)) : Math.ceil(R * 0.3)) + 2,
+    ex0 = Math.max(0, x0 - M), ey0 = Math.max(0, y0 - M), ex1 = Math.min(W - 1, x1 + M), ey1 = Math.min(H - 1, y1 + M), ew = ex1 - ex0 + 1, eh = ey1 - ey0 + 1,
+    tx = new Float32Array(ew * eh), ty = new Float32Array(ew * eh), x, y, o, i, rx, ry, rr, r2 = R * R, f, a, qx, qy, ang, ca, sa, pw = 3 - 2 * sp, ix, iy, fx, fy, j, w00, w10, w01, w11, pcx, pcy;
+  for(y = 0; y < eh; y++){ o = (ey0 + y) * W + ex0; tx.set(FX.subarray(o, o + ew), y * ew); ty.set(FY.subarray(o, o + ew), y * ew); }
+  var MK = b.mk || (b.mk = new Uint8Array(W * H)), lut = liqLut(pw, k);   /* MK = 這次位移有變的像素(liqRender 只重畫這些);lut = 筆刷影響曲線查表 */
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){
+    pcx = x + 0.5; pcy = y + 0.5; rx = pcx - cx; ry = pcy - cy; rr = rx * rx + ry * ry; if(rr >= r2) continue;
+    f = lut[Math.round((1 - rr / r2) * 1023)]; if(f < 0.0005) continue;
+    i = y * W + x; MK[i] = 1;
+    if(mode === 'rec'){ a = 1 - Math.min(1, f * 1.6); FX[i] *= a; FY[i] *= a; continue; }
+    if(mode === 'push'){ a = Math.min(1, f * 1.25); qx = pcx - dx * a; qy = pcy - dy * a; }
+    else if(mode === 'cw' || mode === 'ccw'){ ang = (mode === 'cw' ? -1 : 1) * f * 0.35; ca = Math.cos(ang); sa = Math.sin(ang); qx = cx + rx * ca - ry * sa; qy = cy + rx * sa + ry * ca; }
+    else if(mode === 'pinch'){ qx = cx + rx * (1 + f * 0.25); qy = cy + ry * (1 + f * 0.25); }
+    else { qx = cx + rx * (1 - f * 0.2); qy = cy + ry * (1 - f * 0.2); }
+    /* 新位移 = (q − p) + 舊位移場在 q 的值(雙線性內插位移場本身:位移場很平滑,不會讓圖變糊) */
+    fx = qx - 0.5 - ex0; fy = qy - 0.5 - ey0; if(fx < 0) fx = 0; if(fy < 0) fy = 0; if(fx > ew - 1) fx = ew - 1; if(fy > eh - 1) fy = eh - 1;
+    ix = Math.floor(fx); iy = Math.floor(fy); if(ix > ew - 2) ix = Math.max(0, ew - 2); if(iy > eh - 2) iy = Math.max(0, eh - 2); fx -= ix; fy -= iy;
+    w00 = (1 - fx) * (1 - fy); w10 = fx * (1 - fy); w01 = (1 - fx) * fy; w11 = fx * fy; j = iy * ew + ix;
+    FX[i] = qx - pcx + (ew > 1 && eh > 1 ? tx[j] * w00 + tx[j + 1] * w10 + tx[j + ew] * w01 + tx[j + ew + 1] * w11 : tx[j]);
+    FY[i] = qy - pcy + (ew > 1 && eh > 1 ? ty[j] * w00 + ty[j + 1] * w10 + ty[j + ew] * w01 + ty[j + ew + 1] * w11 : ty[j]); } }
+  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+/* 依位移場把 bb 這一塊從原圖 b.d 重新取樣到 img(預乘透明度;位移 ≈ 0 的像素直接照抄原圖,完全不變) */
+function liqRender(img, b, bb, sp){
+  var W = b.w, H = b.h, S0 = b.d, D = img.data, FX = b.fx, FY = b.fy, soft = sp >= 0.8, x, y, i, p, dx, dy, sx, sy, ix, iy, tx, ty, wx = [0, 0, 0, 0], wy = [0, 0, 0, 0], m, n, px, py, q, w, A, R0, G0, B0, al, t2, t3;
+  var MK = b.mk, ET = liqEmpty(b), tw = b.etw, th = b.eth, ta, tb, tc, td, xe = bb.x + bb.w, ye = bb.y + bb.h;
+  if(bb.x < 0 || bb.y < 0 || xe > W || ye > H) return;
+  for(y = bb.y; y < ye; y++){ for(x = bb.x; x < xe; x++){
+    i = y * W + x; if(MK && !MK[i]) continue; if(MK) MK[i] = 0;   /* 位移沒變的像素畫面也不會變 */
+    p = i * 4; dx = FX[i]; dy = FY[i];
+    if(dx > -0.002 && dx < 0.002 && dy > -0.002 && dy < 0.002){ D[p] = S0[p]; D[p + 1] = S0[p + 1]; D[p + 2] = S0[p + 2]; D[p + 3] = S0[p + 3]; continue; }
+    sx = x + dx; sy = y + dy; ix = Math.floor(sx); iy = Math.floor(sy); tx = sx - ix; ty = sy - iy; A = R0 = G0 = B0 = 0;
+    ta = (ix - 1) >> 4; tb = (ix + 2) >> 4; tc = (iy - 1) >> 4; td = (iy + 2) >> 4;   /* 取樣用到的 4×4 點落在哪幾格(最多 2×2 格) */
+    if((ta < 0 || ta >= tw || tc < 0 || tc >= th || ET[tc * tw + ta]) && (tb < 0 || tb >= tw || tc < 0 || tc >= th || ET[tc * tw + tb]) &&
+       (ta < 0 || ta >= tw || td < 0 || td >= th || ET[td * tw + ta]) && (tb < 0 || tb >= tw || td < 0 || td >= th || ET[td * tw + tb])){ D[p] = D[p + 1] = D[p + 2] = D[p + 3] = 0; continue; }
+    if(soft){
+      for(n = 0; n < 2; n++){ py = iy + n; if(py < 0 || py >= H) continue; for(m = 0; m < 2; m++){ px = ix + m; if(px < 0 || px >= W) continue;
+        w = (m ? tx : 1 - tx) * (n ? ty : 1 - ty); q = (py * W + px) * 4; al = S0[q + 3] * w; A += al; R0 += S0[q] * al; G0 += S0[q + 1] * al; B0 += S0[q + 2] * al; } }
+    } else {
+      t2 = tx * tx; t3 = t2 * tx; wx[0] = (-t3 + 2 * t2 - tx) / 2; wx[1] = (3 * t3 - 5 * t2 + 2) / 2; wx[2] = (-3 * t3 + 4 * t2 + tx) / 2; wx[3] = (t3 - t2) / 2;
+      t2 = ty * ty; t3 = t2 * ty; wy[0] = (-t3 + 2 * t2 - ty) / 2; wy[1] = (3 * t3 - 5 * t2 + 2) / 2; wy[2] = (-3 * t3 + 4 * t2 + ty) / 2; wy[3] = (t3 - t2) / 2;
+      for(n = 0; n < 4; n++){ py = iy - 1 + n; if(py < 0 || py >= H) continue; for(m = 0; m < 4; m++){ px = ix - 1 + m; if(px < 0 || px >= W) continue;
+        w = wx[m] * wy[n]; q = (py * W + px) * 4; al = S0[q + 3] * w; A += al; R0 += S0[q] * al; G0 += S0[q + 1] * al; B0 += S0[q + 2] * al; } }
+    }
+    if(A < 0.5){ D[p] = D[p + 1] = D[p + 2] = D[p + 3] = 0; continue; }
+    /* 顏色 = 預乘和 ÷ 透明度和(先算顏色,再把雙三次可能稍微超出的透明度夾回 0~255;Uint8Clamped 會自動夾顏色) */
+    D[p] = Math.round(R0 / A); D[p + 1] = Math.round(G0 / A); D[p + 2] = Math.round(B0 / A); D[p + 3] = A > 255 ? 255 : Math.round(A); } }
+}
+
 /* ══ 合成整張圖(匯出/縮圖/品質檢查/審核共用) ══ */
 function renderComposite(flat, maxSide, cb, E0){   /* ★ v1.1.3 E0 = 不開編輯器也能合成(「我的作品」下載 PNG 用 recEd 做出來的暫時作品) */
   var E = E0 || S.ed, d = E.d, W = d.W, H = d.H, sc = maxSide ? Math.min(1, maxSide / Math.max(W, H)) : 1, cv = document.createElement('canvas'), x, list = [], i, it, n = 0;
@@ -2435,7 +2566,7 @@ function wishRead(){
    縮到 data URL ≤ 140,000 字(規則上限 150,000);老師通過上架時整張複製進 designShopItems.img,大對抗不必連 Storage 就能顯示。
    荒島裝飾維持舊做法(白底 jpeg 240px 縮圖)。 */
 function thumbFor(png, kind){
-  var k, c, x, u, i, sz = [1, 0.85, 0.72, 0.6, 0.5, 0.42, 0.35];
+  var k, c, x, u, i, sz = [1, 0.85, 0.72, 0.6, 0.5, 0.42, 0.35, 0.3, 0.25];   /* ★ v1.3.2 畫布 ×1.5 ⇒ 多兩段更小的,最小約 189×270(跟舊版最小差不多),不會掉到白底縮圖 */
   function mk(sc, white, fmt, q){ c = document.createElement('canvas'); c.width = Math.max(1, Math.round(png.width * sc)); c.height = Math.max(1, Math.round(png.height * sc)); x = c.getContext('2d'); if(white){ x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(png, 0, 0, c.width, c.height); try{ return c.toDataURL(fmt, q); }catch(e){ return ''; } }
   if(kind === 'skin'){
     for(i = 0; i < sz.length; i++){
