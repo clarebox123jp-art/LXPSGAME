@@ -3270,7 +3270,7 @@ window.ISL_DB = (function(){
     { id:'SK_MED_BND_L1', g:'med', req:['SK_CORE_HP'], u:380, v:-180, n:'藥效Ⅰ', e:'💚', d:'治療/解毒效果 +1%', eff:{ healP:1 } },
     { id:'SK_MED_CK_L1', g:'med', req:['SK_CORE_HP'], u:380, v:180, n:'飽足Ⅰ', e:'🍚', d:'最大體力 +1%', eff:{ hpMaxP:1 } },
     { id:'SK_CORE_LUCK', g:'core', n:'幸運', e:'🍀', req:[], pr:300, pa:67.5,   d:'稀有掉落率 +5%;野生動物馴養成功率 +10%、寵物親密度提升效率 +10%', eff:{ luckP:5, tameP:10, bondGainP:10 } },
-    { id:'SK_MED_PHM_L1', g:'med', req:['SK_CORE_LUCK'], u:380, v:0, n:'強身Ⅰ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%', eff:{ ailResP:1 } },
+    { id:'SK_MED_PHM_L1', g:'med', req:['SK_CORE_LUCK'], u:380, v:0, n:'強身Ⅰ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%;坐下休息每秒多回 1 點體力', eff:{ ailResP:1, restHp:1 } },
     { id:'SK_CMD_L1', g:'cmd', req:['SK_CORE_LUCK'], u:410, v:0, n:'警覺Ⅰ', e:'🥋', d:'閃避時額外減傷 +1%', eff:{ dodgeCutP:1 } },
     { id:'SK_CORE_SPD',  g:'core', n:'敏捷', e:'💨', req:[], pr:300, pa:-112.5, d:'行動速度 +5%;島上走路速度 +12%;探索度增加 +10%;💨 完美閃避判定 +0.1 秒', eff:{ spdP:5, moveP:12, exploreP:10, dodgeMs:100 } },
     { id:'SK_LIFE_L1', g:'life', req:['SK_CORE_SPD'], u:380, v:0, n:'健步Ⅰ', e:'👟', d:'島上走路速度 +1%', eff:{ moveP:1 } },
@@ -3368,11 +3368,11 @@ window.ISL_DB = (function(){
     { id:'SK_MED_BND_L4', g:'med', req:['SK_MED_BND_3'], u:910, v:-180, n:'藥效Ⅳ', e:'💚', d:'治療/解毒效果 +1%', eff:{ healP:1 } },
     { id:'SK_MED_BND_KEY', g:'med', sub:'bnd', dep:4, key:true, n:'不倒的意志', e:'🌟', req:['SK_MED_BND_L4'], u:1000, v:-180, d:'★關鍵節點:每場戰鬥 1 次,體力歸零時保留 1 點不算戰敗', eff:{ deathSave:1 } },
     { id:'SK_MED_PHM_1',   g:'med', sub:'phm', dep:1, n:'辨識野生藥草', e:'🍀', req:['SK_MED_PHM_L1'], u:460, v:0, d:'採集時 🍀草藥 掉落機率 +25%；野生動物馴養成功率 +15%、寵物親密度提升效率 +15%', eff:{ herbP:25, tameP:15, bondGainP:15 }, sci:'認得出植物才敢用——不認得的野草絕對不能亂吃。' },   /* ★ v1.196.0 新增 bondGainP,tameP 保留不動(見 SK_CORE_LUCK 註解) */
-    { id:'SK_MED_PHM_L2', g:'med', req:['SK_MED_PHM_1'], u:550, v:0, n:'強身Ⅱ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%', eff:{ ailResP:1 } },
+    { id:'SK_MED_PHM_L2', g:'med', req:['SK_MED_PHM_1'], u:550, v:0, n:'強身Ⅱ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%;坐下休息每秒多回 1 點體力', eff:{ ailResP:1, restHp:1 } },
     { id:'SK_MED_PHM_2',   g:'med', sub:'phm', dep:2, n:'基礎解毒劑', e:'🧪', req:['SK_MED_PHM_L2'],   u:640, v:0, d:'可調配解毒劑,解除蛇咬中毒(需 🍀草藥 1)', eff:{ poisonCure:1 } },
-    { id:'SK_MED_PHM_L3', g:'med', req:['SK_MED_PHM_2'], u:730, v:0, n:'強身Ⅲ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%', eff:{ ailResP:1 } },
+    { id:'SK_MED_PHM_L3', g:'med', req:['SK_MED_PHM_2'], u:730, v:0, n:'強身Ⅲ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%;坐下休息每秒多回 1 點體力', eff:{ ailResP:1, restHp:1 } },
     { id:'SK_MED_PHM_3',   g:'med', sub:'phm', dep:3, n:'毒素抗性',   e:'🛡', req:['SK_MED_PHM_L3'],   u:820, v:0, d:'中毒每回合傷害減半,惡化速度也減半；島上活動失誤受傷 −25%', eff:{ poisonResP:50, hurtCutP:25 } },
-    { id:'SK_MED_PHM_L4', g:'med', req:['SK_MED_PHM_3'], u:910, v:0, n:'強身Ⅳ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%', eff:{ ailResP:1 } },
+    { id:'SK_MED_PHM_L4', g:'med', req:['SK_MED_PHM_3'], u:910, v:0, n:'強身Ⅳ', e:'🧿', d:'島上不良狀態發生機率再減免 +1%;坐下休息每秒多回 1 點體力', eff:{ ailResP:1, restHp:1 } },
     { id:'SK_MED_PHM_KEY', g:'med', sub:'phm', dep:4, key:true, n:'進階解毒劑', e:'🌟', req:['SK_MED_PHM_L4'], u:1000, v:0, d:'★關鍵節點:一次解除身上所有不良狀態(每天 1 次,需 🍀草藥 1)', eff:{ cureAll:1 } },
     { id:'SK_MED_CK_1',   g:'med', sub:'ck', dep:1, n:'恢復料理',   e:'🍲', req:['SK_MED_CK_L1'],    u:460, v:180, d:'吃料理回復量 +20%,熱食可解除失溫；養的動物每日產出 +20%', eff:{ dishP:20, coldCure:1, petYieldP:20 } },
     { id:'SK_MED_CK_L2', g:'med', req:['SK_MED_CK_1'], u:550, v:180, n:'飽足Ⅱ', e:'🍚', d:'最大體力 +1%', eff:{ hpMaxP:1 } },
@@ -6455,7 +6455,7 @@ window.ISL_DB = (function(){
     D.DECO_ACT_LABEL = { sit:'🪑 坐下', lie:'🛏 躺下', floor:'🧺 坐下來', play:'🎵 撥弄', reach:'🌱 照顧', look:'🔭 看一看', polish:'✨ 擦亮', hug:'🧸 抱抱', light:'💡 開關燈' };
     D.DECO_ACT_PT = { notes:'🎵', zzz:'💤', water:'💧', sparkle:'✨', leaf:'🍃', steam:'♨', heart:'❤', fire:'🔥', bubble:'🫧', star:'⭐', wind:'💨', sprout:'🌱', petal:'🌸', step:'👣' };
     D.DECO_ACT_REST = { sit:1, lie:1, floor:1 };   /* 會回體力的動作(🛋 休息自動找的也是這些) */
-    D.DECO_ACT_HP_SEC = 1;      /* 休息中每秒回幾點體力(老師 2026-11-24:每秒 +1,不設上限) */
+    D.DECO_ACT_HP_SEC = 2;      /* 休息中每秒回幾點體力(老師 2026-11-24:每秒 +1,不設上限;★ v1.493.0 老師 2026-12-01「提高回血速度至每秒回2」→ 2;天賦強身Ⅰ~Ⅳ 每階再 +1,見 eff.restHp / islRestHpSec) */
     D.DECO_BED_COMFORT = 5;     /* 從床上「睡到明天」時,當晚舒適度 +5 */
     D.DECO_ACT_NEAR = 9;        /* 走到裝飾錨點多近(營地 %)會冒互動泡泡 */
     D.PET_REST_MAX = 3;         /* ★ 22:09 老師「寵物陪伴休息也會一起恢復」— 最多幾位夥伴跑來陪休息(受傷的優先,再來是編組裡的;倒下的不來) */

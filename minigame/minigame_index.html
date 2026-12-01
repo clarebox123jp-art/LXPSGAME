@@ -4549,14 +4549,14 @@ window.islDirectVeilOff = function(){
    ★ v1.276.0 老師「移除跑步鍵、保留跳躍鍵(圖示放大並移到方向盤右側)」— 👟 奔跑鈕整顆移除(奔跑改由
    方向盤拖到外圈邊緣自動觸發,見 islZoneBind/islCampMoveBind 的 ISL_JOY_RUN_MAG 說明);只剩 🪽 跳躍鈕,
    放大並且從方向盤正下方移到方向盤右側(不擋在拖曳路徑正上方,右手拇指滑完方向盤直接點得到)。 */
-#isl-movebtns{position:absolute;left:150px;bottom:26px;display:flex;gap:10px;z-index:9;}
+#isl-movebtns{position:absolute;left:150px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:9;}   /* ★ v1.494.0 跳躍鈕上、🪑 坐下鈕下 */
 #isl-movebtns button{width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:46px;border:3px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;line-height:1;-webkit-user-select:none;user-select:none;touch-action:none;}
 #isl-movebtns button:active,#isl-movebtns button.on{background:#ffd166;color:#333;border-color:#fff;transform:scale(.92);}
 #island-root.inbattle #isl-movebtns{visibility:hidden;}
 /* ★ v1.212.0 營地版跳躍鈕,樣式照抄野外 #isl-movebtns(同尺寸/按下反饋,操作手感一致);★ v1.276.0 位置改貼在
    #isl-camp-joy(左18px/寬112px,右緣在 130px)右側,垂直置中對齊方向盤高度(方向盤 bottom:88~200px,中心 144px;
    本鈕 88px 高,bottom = 144-44 = 100px) */
-#isl-camp-movebtns{position:absolute;left:150px;bottom:100px;display:flex;gap:10px;z-index:9;}
+#isl-camp-movebtns{position:absolute;left:150px;bottom:100px;display:flex;flex-direction:column;gap:10px;z-index:9;}   /* ★ v1.494.0 跳躍鈕上、🪑 坐下鈕下 */
 #isl-camp-fix-btn{position:absolute;left:12px;top:12px;z-index:9;font-size:15px;font-weight:900;padding:6px 12px;border-radius:12px;border:2px solid #7cc4e8;background:rgba(22,74,112,.94);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 3px 0 #0e3348,0 4px 10px rgba(0,0,0,.4);cursor:pointer;line-height:1.2;white-space:nowrap;}   /* ★ v1.360.0 營地左上角「🏕 營地造景」鈕(配色同 .isl-camp-exit 出口標籤);PC 1920 基準,iPad/手機橫式各自在 island-style 尾端覆寫 */
 .isl-fixlist{display:flex;flex-direction:column;gap:5px;margin:6px 0 2px;width:100%;}
 .isl-fixrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-size:15px;text-align:left;}
@@ -6397,6 +6397,12 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 /* ☰ 更多選單:外觀與 #isl-gear 同一套(掛在 #island-root 直下,不能放進 #isl-hud,那層有 overflow 會整塊裁掉) */
 #isl-hudmore{position:absolute;right:10px;top:52px;z-index:46;display:flex;flex-direction:column;gap:6px;background:#17364b;border:3px solid #5fb3d9;border-radius:16px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.55);min-width:210px;max-height:calc(100% - 64px);overflow-y:auto;}
 #isl-hudmore.hidden{display:none;}
+/* ★ v1.493.0 野外原地坐下的底部操作列(起身鈕);三平台:手機橫式(預設)、iPad 放大、戰鬥中隱藏 */
+#isl-zone-sitbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:12px;background:rgba(23,54,75,.92);border:2px solid #5fb3d9;border-radius:14px;padding:8px 14px;color:#fff;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45);}
+#isl-zone-sitbar .hp{color:#ff9fb0;margin-left:4px;}
+#isl-zone-sitbar button{background:#e8a33d;color:#3a2400;border:2px solid #ffd166;border-radius:10px;padding:6px 16px;font-size:17px;font-weight:900;min-height:0;}
+#island-root.ipad #isl-zone-sitbar{font-size:32px;padding:12px 22px;bottom:24px;border-radius:20px;} #island-root.ipad #isl-zone-sitbar button{font-size:32px;padding:10px 26px;}
+#island-root.inbattle #isl-zone-sitbar{visibility:hidden;}
 #isl-hudmore button{background:#2a6f97;color:#fff;border:2px solid #5fb3d9;border-radius:12px;padding:10px 12px;font-size:17px;font-weight:700;text-align:left;display:flex;align-items:center;gap:8px;min-height:0;}
 #isl-hudmore button:active{transform:scale(.97);}
 #isl-hudmore button.off{opacity:.45;}   /* 未登入時 💾 存檔變半透明(沿用 islHud 既有的 .off 切換,見 #isl-hud .ih.btn.off) */
@@ -8126,7 +8132,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
       <div id="isl-joy" class="hidden"><div class="knob"></div></div>
       <button id="isl-act-btn" class="hidden" onclick="islActBtnTap()">!</button>
       <div id="isl-tr-btns" class="hidden"><button id="isl-tr-tgt" onclick="islTrTgtToggle()" title="切換要找的寶藏(普通/稀有)">🟤</button><button id="isl-tr-probe" onclick="islTrProbe()" title="🧭 探測寶藏"><span class="trb-ico" data-k="ui_compass">🧭</span><small>探測</small><i id="isl-tr-cd"></i></button><button id="isl-tr-dig" onclick="islTrDig()" title="🪏 挖掘"><span class="trb-ico" data-k="ui_dig">🪏</span><small>挖掘</small></button></div><!-- ★ v1.399.0 🧭 尋寶:探測/挖掘/切換目標(islTrZoneEnter 決定顯示) -->
-      <div id="isl-movebtns"><button id="isl-jump-btn" title="跳躍(鍵盤:空白鍵)">🪽</button></div><!-- ★ v1.276.0 老師需求「移除跑步鍵、保留跳躍鍵(放大並移到方向盤右側)」— 👟 奔跑鈕已移除,奔跑改由方向盤拖到外圈邊緣自動觸發(見 CSS/JS 說明),PC 鍵盤 Shift 與雙擊地板跑步兩條既有路徑不受影響 -->
+      <div id="isl-movebtns"><button id="isl-jump-btn" title="跳躍(鍵盤:空白鍵)">🪽</button><button id="isl-sit-btn" title="坐下休息(每秒回體力,再按一次起身)">🪑</button></div><!-- ★ v1.276.0 老師需求「移除跑步鍵、保留跳躍鍵(放大並移到方向盤右側)」— 👟 奔跑鈕已移除,奔跑改由方向盤拖到外圈邊緣自動觸發(見 CSS/JS 說明),PC 鍵盤 Shift 與雙擊地板跑步兩條既有路徑不受影響 -->
     </div>
     <div id="isl-camp" class="hidden">
       <img id="isl-camp-bg" src="" alt="" onerror="this.style.display='none';">
@@ -8139,7 +8145,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
       <div id="isl-camp-petlist" class="hidden"></div><!-- ★ v1.476.0 老師「陪伴的三隻寵物用列表放在營地左側營地造景下方,肚子餓的寵物顯示標記,點擊直接開視窗餵食和互動」(islCampPetListPaint/islCampPetQuick) -->
       <div id="isl-camp-pend" class="hidden"></div><!-- ★ v1.406.0 營地造景下方「🧺 待布置」暫放區:按過「開始布置」的新設施/裝飾排在這裡,拖進營地才擺上去(islPendPaint/islPendDragBind);同樣掛在 #isl-camp 底下不吃營地縮放 -->
       <div id="isl-camp-side"></div>
-      <div id="isl-camp-joy" title="拖曳方向盤移動(拖到外圈邊緣自動奔跑)"><div class="knob"></div></div><div id="isl-camp-movebtns"><button id="isl-camp-jump-btn" title="跳躍(鍵盤:空白鍵)">🪽</button></div><!-- ★ v1.276.0 老師需求「移除跑步鍵、保留跳躍鍵(放大並移到方向盤右側)」— 👟 奔跑鈕已移除,奔跑改由方向盤拖到外圈邊緣自動觸發 --><!-- ★ v1.244.0 老師「營地中的主角移動也增加小方向盤移動方式」— #isl-camp-joy 固定在左下角(不像野外那顆是「按哪裡冒哪裡」:營地的單指手勢已被 點地走路/裝飾拖曳/雙指縮放 瓜分,固定式方向盤才不會跟它們打架),拖曳知道方向後寫進 _IS.campJoy,islCampTick 跟鍵盤同一條 manual 路徑吃 --><!-- ★ v1.212.0 老師「讓營地的主角也具備完整的野外移動指令功能」— 比照野外 #isl-movebtns,掛在 #isl-camp 底下(不是 #isl-camp-grid 裡面),才不會被雙指縮放/平移的 transform 一起吃到;鍵盤 WASD/方向鍵即時移動、Shift/雙擊點地=跑步、空白鍵=跳躍(純視覺,見 islCampMoveBind/islCampTick) -->
+      <div id="isl-camp-joy" title="拖曳方向盤移動(拖到外圈邊緣自動奔跑)"><div class="knob"></div></div><div id="isl-camp-movebtns"><button id="isl-camp-jump-btn" title="跳躍(鍵盤:空白鍵)">🪽</button><button id="isl-camp-sit-btn" title="坐下休息(每秒回體力,再按一次起身)">🪑</button></div><!-- ★ v1.276.0 老師需求「移除跑步鍵、保留跳躍鍵(放大並移到方向盤右側)」— 👟 奔跑鈕已移除,奔跑改由方向盤拖到外圈邊緣自動觸發 --><!-- ★ v1.244.0 老師「營地中的主角移動也增加小方向盤移動方式」— #isl-camp-joy 固定在左下角(不像野外那顆是「按哪裡冒哪裡」:營地的單指手勢已被 點地走路/裝飾拖曳/雙指縮放 瓜分,固定式方向盤才不會跟它們打架),拖曳知道方向後寫進 _IS.campJoy,islCampTick 跟鍵盤同一條 manual 路徑吃 --><!-- ★ v1.212.0 老師「讓營地的主角也具備完整的野外移動指令功能」— 比照野外 #isl-movebtns,掛在 #isl-camp 底下(不是 #isl-camp-grid 裡面),才不會被雙指縮放/平移的 transform 一起吃到;鍵盤 WASD/方向鍵即時移動、Shift/雙擊點地=跑步、空白鍵=跳躍(純視覺,見 islCampMoveBind/islCampTick) -->
     </div>
     <div id="isl-act" class="hidden">
       <div id="isl-act-top"><span id="isl-act-name">活動</span><div class="tbar"><i id="isl-act-tbar" style="width:100%"></i></div><span class="tnum" id="isl-act-tnum">30</span><span class="prog" id="isl-act-prog"></span></div>
@@ -8211,8 +8217,8 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
      ⚠ 重試一定要換一個 URL(加 &r=時間戳),否則瀏覽器與 SW 都用完整 URL 當快取鍵,重抓的還是同一個失敗結果。
      ⚠ 只重試一次(data-r 記號),失敗兩次就交給 islEnter 的「資料檔沒載到」視窗處理,不無限重抓打爆學校網路。 -->
 <script src="minigame_db.js?v=v1.76.0" onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
-<script src="minigame_island_db.js?v=v1.456.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
-<script src="minigame_sea_db.js?v=v1.484.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script><!-- ★ v1.368.0 ⛵ 出海探險資料表(新檔,擴充 window.ISL_DB;?v= 跟著本檔有改動時 bump)。上傳順序:minigame_island_db.js → minigame_sea_db.js → minigame_sw.js → minigame_index.html --><!-- ★ v1.303.0 順手修正:這行 ?v= 停在 v1.299.0 已經三輪(v1.300.0 天賦星盤 129 節點、v1.301.0、v1.302.0)沒跟著 MG_VER 一起 bump,補回同步到 v1.303.0——island_db.js 走 network-first(逾時才退回快取),沒有跑步圖那種 cache-first 的嚴重性,但放著不管遲早會在網路較慢的裝置上讓學生吃到舊版天賦資料,順手一併修掉。 --><!-- ★ v1.297.0 — D.SK_CMDS.CMD_CALL 與 SK_CMD_6 節點文字更新(效果20%→100%+野外標示修正),有實質內容改動 --><!-- ★ v1.296.0 — 隨 index 同步(營地點設施走位改回長按走過去再開視窗,D.VER 同步升版,本檔零改動) --><!-- ★ v1.295.0 — 隨 index 同步(探險編組寵物休息中改睡覺姿態,D.VER 同步升版,本檔零改動) --><!-- ★ v1.294.0 — D.MONO 新增 13 種活動×2(star3/crit)共 26 把專屬反應台詞,有實質內容改動 --><!-- ★ v1.293.0 — 隨 index 同步(天賦特殊指令彈窗補上效果說明,D.VER 同步升版,本檔零改動) --><!-- ★ v1.292.0 — D.LAYER_ADJ 造型工房匯出值全表更新,有實質內容改動 --><!-- ★ v1.291.0 — 隨 index 同步(跑步 dy 置中誤判根治,D.VER 同步升版,本檔零改動) --><!-- ★ v1.290.0 — D.SK_NODES 9 個效果鍵正式接上節點資料,有實質內容改動 --><!-- ★ v1.289.0 — 隨 index 同步(跑步 8 張循環/天賦新效果鍵掛點,D.VER 同步升版) --><!-- ★ v1.257.0 — 寵物走路/睡覺圖檔名對齊老師實際上傳的 island_pet_*,快取版號同步 --><!-- ★ v1.253.0 — 沙灘新增專屬每日貝殼堆(spawn.shell),快取版號同步 --><!-- ★ v1.242.0 — 隨 index v1.242.0 bump,sandwind 重定義+MON_LV_ATK/寵物成長/懸崖魔物表異動 --><!-- ★ v1.220.0 — 隨 index v1.220.0 bump,本檔零改動(字體/星盤/戰鬥介面全在 index 端) --><!-- ★ v1.219.0 — 隨 index v1.219.0 bump,ui_bld 圖鍵改正確檔名 island_ui_bld2.png --><!-- ★ v1.217.0 — 隨 index v1.217.0 bump,寵物詳情卡改用大對抗同色票(型別徽章/等級綠框/好感粉框) --><!-- ★ v1.215.0 — 隨 index v1.215.0 bump,D.SFX_MAP 新增 bond 鍵+menuOpen/menuClose 音量微調,快取版號同步 --><!-- ★ v1.214.0 — 隨 index v1.214.0 bump,僅上一步 v1.213.0 異動的延續(sweepbill 說明文字微調),快取版號同步 -->   <!-- ★ v1.213.0 老師「技能清單稽核,缺失就補到天賦星盤或寵物技能/天賦中」— 補6種真的缺失的戰鬥機制(復活/解除全體不利狀態/隨機目標多段攻擊/持續恢復HP/睡眠/免疫不利狀態),雷精(spark)新增 stunOnHitP,梅花鹿/莫氏樹蛙換技能,有實質內容改動,bump 版號讓所有裝置重抓 --><!-- ★ v1.205.0 補齊 19 個 D.IMG[ui_*] 選單圖示鍵,有實質內容改動,bump 版號讓所有裝置重抓 -->   <!-- ★ v1.197.0 順手修正:這行 ?v= 停在 v1.195.0 已經兩輪沒跟著 MG_VER 一起 bump(v1.196.0 那輪漏了),補回同步;island_db.js 本輪內容零改動,只是同步快取版號字串,避免舊瀏覽器快取繼續吃到 v1.195.0 那份。 --><!-- ★ v1.90.0 — 🏝 像素荒島求生記資料表(區域/遮罩/題庫/建築/起步風格/劇情);只掛 window.ISL_DB,邏輯在下方 isl* 區塊 -->
+<script src="minigame_island_db.js?v=v1.493.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
+<script src="minigame_sea_db.js?v=v1.493.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script><!-- ★ v1.368.0 ⛵ 出海探險資料表(新檔,擴充 window.ISL_DB;?v= 跟著本檔有改動時 bump)。上傳順序:minigame_island_db.js → minigame_sea_db.js → minigame_sw.js → minigame_index.html --><!-- ★ v1.303.0 順手修正:這行 ?v= 停在 v1.299.0 已經三輪(v1.300.0 天賦星盤 129 節點、v1.301.0、v1.302.0)沒跟著 MG_VER 一起 bump,補回同步到 v1.303.0——island_db.js 走 network-first(逾時才退回快取),沒有跑步圖那種 cache-first 的嚴重性,但放著不管遲早會在網路較慢的裝置上讓學生吃到舊版天賦資料,順手一併修掉。 --><!-- ★ v1.297.0 — D.SK_CMDS.CMD_CALL 與 SK_CMD_6 節點文字更新(效果20%→100%+野外標示修正),有實質內容改動 --><!-- ★ v1.296.0 — 隨 index 同步(營地點設施走位改回長按走過去再開視窗,D.VER 同步升版,本檔零改動) --><!-- ★ v1.295.0 — 隨 index 同步(探險編組寵物休息中改睡覺姿態,D.VER 同步升版,本檔零改動) --><!-- ★ v1.294.0 — D.MONO 新增 13 種活動×2(star3/crit)共 26 把專屬反應台詞,有實質內容改動 --><!-- ★ v1.293.0 — 隨 index 同步(天賦特殊指令彈窗補上效果說明,D.VER 同步升版,本檔零改動) --><!-- ★ v1.292.0 — D.LAYER_ADJ 造型工房匯出值全表更新,有實質內容改動 --><!-- ★ v1.291.0 — 隨 index 同步(跑步 dy 置中誤判根治,D.VER 同步升版,本檔零改動) --><!-- ★ v1.290.0 — D.SK_NODES 9 個效果鍵正式接上節點資料,有實質內容改動 --><!-- ★ v1.289.0 — 隨 index 同步(跑步 8 張循環/天賦新效果鍵掛點,D.VER 同步升版) --><!-- ★ v1.257.0 — 寵物走路/睡覺圖檔名對齊老師實際上傳的 island_pet_*,快取版號同步 --><!-- ★ v1.253.0 — 沙灘新增專屬每日貝殼堆(spawn.shell),快取版號同步 --><!-- ★ v1.242.0 — 隨 index v1.242.0 bump,sandwind 重定義+MON_LV_ATK/寵物成長/懸崖魔物表異動 --><!-- ★ v1.220.0 — 隨 index v1.220.0 bump,本檔零改動(字體/星盤/戰鬥介面全在 index 端) --><!-- ★ v1.219.0 — 隨 index v1.219.0 bump,ui_bld 圖鍵改正確檔名 island_ui_bld2.png --><!-- ★ v1.217.0 — 隨 index v1.217.0 bump,寵物詳情卡改用大對抗同色票(型別徽章/等級綠框/好感粉框) --><!-- ★ v1.215.0 — 隨 index v1.215.0 bump,D.SFX_MAP 新增 bond 鍵+menuOpen/menuClose 音量微調,快取版號同步 --><!-- ★ v1.214.0 — 隨 index v1.214.0 bump,僅上一步 v1.213.0 異動的延續(sweepbill 說明文字微調),快取版號同步 -->   <!-- ★ v1.213.0 老師「技能清單稽核,缺失就補到天賦星盤或寵物技能/天賦中」— 補6種真的缺失的戰鬥機制(復活/解除全體不利狀態/隨機目標多段攻擊/持續恢復HP/睡眠/免疫不利狀態),雷精(spark)新增 stunOnHitP,梅花鹿/莫氏樹蛙換技能,有實質內容改動,bump 版號讓所有裝置重抓 --><!-- ★ v1.205.0 補齊 19 個 D.IMG[ui_*] 選單圖示鍵,有實質內容改動,bump 版號讓所有裝置重抓 -->   <!-- ★ v1.197.0 順手修正:這行 ?v= 停在 v1.195.0 已經兩輪沒跟著 MG_VER 一起 bump(v1.196.0 那輪漏了),補回同步;island_db.js 本輪內容零改動,只是同步快取版號字串,避免舊瀏覽器快取繼續吃到 v1.195.0 那份。 --><!-- ★ v1.90.0 — 🏝 像素荒島求生記資料表(區域/遮罩/題庫/建築/起步風格/劇情);只掛 window.ISL_DB,邏輯在下方 isl* 區塊 -->
 <script>
 /* ============================================================================
  * 小英雄小遊戲 — 主程式邏輯 v1.0.0
@@ -8221,7 +8227,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 (function(){
 'use strict';
 
-var MG_VER = 'v1.492.0'; void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
+var MG_VER = 'v1.494.0'; void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
 void 'v1.472.0';   /* ★ v1.472.0(2026-11-27 21:10・老師「寵物個體化第 3 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 5/9/11 節,裁定 D/L/M/N)— ①本島 19 種專屬池 ISL_PX(各 4 天賦+4 技能,每隻隨機帶 2+2;舊存檔用 uid|id 固定種子補抽;外島 12 種下一次)②天賦走 islPetTal/islPartyTal 單一出口(+islPxTal,數值吃品級)③戰鬥 3 招:u.xcmds/u.xcd,每招各自冷卻+公共冷卻 2,自動 islBtCmdPick、手動預覽視窗每招一顆鈕④📘 訓練書 ISL.pxBook(阿獺常駐 500/萬獸之王 400,夥伴卡「換技能」自選)⑤星盤馴獸星域 islPxInit 只改效果與說明(幸運 8%/馴獸之心 SR+3 SSR+1/心有靈犀 傳承 50%/羈絆守護 升階+3/萬獸共鳴 每隻 SR+ +1% 最多 3/萬獸之王 升階+5 訓練書 8 折)⑥說明頁 ISL_PET_NEWS_V 2→3;反彈/自我修復/每回合補全隊/閃開 四條戰鬥紀錄改成通用文字。 */
 void 'v1.471.0';   /* ★ v1.471.0(2026-11-27 21:01・老師「遇到寵物如果身上剛好沒有攜帶食物,寵物現在會留在原地等待(用寵物在營地的角色圖即可),最多等到主角睡覺之前都可以來招募。主角睡覺後寵物就會離去等下次再遇。」)— 一般遭遇(islPetEncounterOpen)與重複遭遇(islPetDupOpen)沒食物 ⇒ islPetWaitAdd 登記 ISL.petWait(種類/區/日/座標/重複時先抽好的那一隻),場景畫營地同款角色圖+「🍽 等你帶○○來」泡泡(islPetWaitPaint,進場景時畫);主角走近 <100px 自動再開遭遇視窗(islTick 移動時 islPetWaitNear;走開 >150px 才再觸發);送出食物 islPetWaitDel;睡覺換日 islNewDay → islPetWaitClear(日誌「等不到你,回到森林裡了」)。等待的那一隻跨重讀檔編號被占用 ⇒ islPetGet 重新給號。含 v1.470.0(寵物個體化第 2 輪,尚未上傳)。island_db 零改動。 */
 void 'v1.470.0';   /* ★ v1.470.0(2026-11-27 20:35・老師「寵物個體化第 2 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 7/8/10 節)— ①重複遭遇:這一區沒有沒收服的夥伴時,已擁有的種類採集類活動成功 6% 再遇到(同種一天 1 次,ISL.petDupDay),🌈 傳說擁有過後在原調查區 2%;以前答過題 ⇒ 送喜歡的食物就加入(裁定 E);NPC 4 位唯一;阿獺換購的在夥伴卡「🦦 再換一隻」。②營地空間提示「還能再收留幾隻(n/2)」+ 先看新來這一隻(islPetMiniHtml)。③滿 2 隻 ⇒ 三選一 islPetDupChoose(放生一隻舊的換新的/放棄新的,食物不退)。④🍃 放生 islPetReleaseOpen:裝備卸回、離開編組/出來逛,回饋貝幣 N20/R40/SR80/SSR150 + 1 份最愛食物,經驗傳承 30% 自選對象(可給三選一的新來的),離別禮 🍇 islPetReleaseFruitP,SR 以上再確認,日誌附自然教育小語;放生最後一隻可以,圖鑑保留(petDex),之後再遇到送食物就回來;傳說任務改看 islPetEver。⑤⬆ 打倒頭目升階:撐到戰鬥結束(沒倒下、沒被旋風吹走 _wasGone)的夥伴每隻頭目 10%(islPetsGainAfterWin)。⑥同種 2 隻前置:islPetCount 改「幾種」、islPetIndN 個體數、選隊友一隻一張卡(同格換同種另一隻 OK)、圖鑑 ×2/🍃、物品包餵食/飽足標籤/夜襲守衛改個體、章節外島夥伴數只算種類。⑦📢 說明頁 ISL_PET_NEWS_V 1→2(三張 NEW 卡)。island_db 零改動。 */
@@ -23829,7 +23835,7 @@ function islZoneTopInfo(){
 function islBanner(txt){ var e = document.createElement('div'); e.id = 'isl-zone-banner'; e.textContent = txt; $('isl-zone').appendChild(e); setTimeout(function(){ if(e.parentNode) e.parentNode.removeChild(e); }, 1700); }
 /* ★ v1.191.0 老師需求①:戰鬥版的大字報,掛進 #isl-battle(不是 #isl-zone,戰鬥時場景畫面已經隱藏),與 islBanner 共用同一套 islBanner 動畫,獨立一支不共用 DOM 是因為戰鬥/場景兩個容器不會同時存在,各自各管各的比較單純。 */
 function islBtBanner(txt){ var host = $('isl-battle'); if(!host) return; var e = document.createElement('div'); e.className = 'isl-bt-banner'; e.textContent = txt; host.appendChild(e); setTimeout(function(){ if(e.parentNode) e.parentNode.removeChild(e); }, 1600); }
-function islZoneStop(){ if(_IS.raf){ cancelAnimationFrame(_IS.raf); _IS.raf = 0; } _IS.joy = null; _IS.path = null; hide('isl-joy'); hide('isl-act-btn'); }
+function islZoneStop(){ if(_IS.zoneSit) islZoneSitStop(true); if(_IS.raf){ cancelAnimationFrame(_IS.raf); _IS.raf = 0; } _IS.joy = null; _IS.path = null; hide('isl-joy'); hide('isl-act-btn'); }
 /* ★ v1.247.0 老師回報「進營地和任何地圖都會自動往右上移動,無法正常控制移動」—
    根因:營地固定式方向盤(#isl-camp-joy,v1.244.0)的 touchend 只綁在方向盤自己那顆 112px 小圓圈上,
    手指拖出方向盤範圍再放開時(這正是拖方向盤的正常操作方式——往圈外拖到底再放),部分瀏覽器/iOS
@@ -23935,7 +23941,7 @@ function islZoneBind(){
   if(z._islBound) return; z._islBound = true;
   function pos(ev){ var t = ev.changedTouches ? ev.changedTouches[0] : ev; var r = z.getBoundingClientRect(), k = islZk(); return { x: (t.clientX - r.left) / k, y: (t.clientY - r.top) / k, id: ev.changedTouches ? t.identifier : 'm' }; }   /* ★ v1.111.0 ÷zoom:搖桿圓圈貼手指、點地走到正確格 */
   function down(ev){
-    if(ev.target && (ev.target.id === 'isl-act-btn' || ev.target.id === 'isl-jump-btn')) return;   /* ★ v1.276.0 跑步鈕已移除,只剩跳躍鈕要排除,不然點下去會被搖桿 down() 攔截,自己的按鈕反而按不到 */
+    if(ev.target && (ev.target.id === 'isl-act-btn' || ev.target.id === 'isl-jump-btn' || ev.target.id === 'isl-sit-btn')) return;   /* ★ v1.276.0 跑步鈕已移除,只剩跳躍鈕要排除,不然點下去會被搖桿 down() 攔截,自己的按鈕反而按不到 */
     if(ev.target && ev.target.closest && ev.target.closest('#isl-tr-btns,#isl-tr-mash,#isl-tr-bub')) return;   /* ★ v1.399.0 🧭 尋寶按鈕與連打面板同理(搖桿 down 會 preventDefault 把點擊吃掉) */
     var p = pos(ev), r = z.getBoundingClientRect();
     if(_IS.joy) return;
@@ -24007,6 +24013,7 @@ function islZoneBind(){
   var jumpBtn = $('isl-jump-btn');
   jumpBtn.addEventListener('touchstart', function(ev){ islJump(); ev.preventDefault(); }, { passive: false });
   jumpBtn.addEventListener('mousedown', function(ev){ islJump(); ev.preventDefault(); });
+  islSitBtnBind($('isl-sit-btn'));   /* ★ v1.494.0 🪑 坐下鈕(跳躍鈕下方) */
 }
 var _islJumpAt = 0;
 /* ★ v1.188.0 老師需求①「野外新增跳躍動作」— 純視覺+音效回饋(不影響碰撞/採集判定,不會讓學生誤以為能跳過水域或牆),
@@ -24211,6 +24218,7 @@ function islTick(t){
   }
   if(_IS.joy && _IS.joy.moved){ vx = _IS.joy.dx; vy = _IS.joy.dy; manual = true; }
   else { if(k.w || k.arrowup) vy = -1; if(k.s || k.arrowdown) vy = 1; if(k.a || k.arrowleft) vx = -1; if(k.d || k.arrowright) vx = 1; manual = !!(vx || vy); }   /* ★ v1.157.0 manual=用方向鍵/拖曳搖桿在推動(而不是點地板後的自動走路徑) */
+  if(_IS.zoneSit){ if(vx || vy || (_IS.path && _IS.path.length)) islZoneSitStop(); else islZoneSitTick(); }   /* ★ v1.493.0 原地坐下:有任何移動輸入就起身,否則每秒回體力 */
   if(!vx && !vy && _IS.path && _IS.path.length){
     tgt = _IS.path[0]; dx = tgt.x - _IS.cx; dy = tgt.y - _IS.cy; d = Math.sqrt(dx * dx + dy * dy);
     if(d < 6){ _IS.path.shift(); } else { vx = dx / d; vy = dy / d; }
@@ -24879,6 +24887,10 @@ function islRjKind(sp, anim, rootId){
   if(rootId === 'isl-camp-char' && _IS.campAct){   /* ★ v1.454.0 營地裝飾互動:坐/躺/席地坐用動作圖;圖還沒載好或沒有這張(第二批動作)⇒ 往下走,用站立待機撐著 */
     var _apz = ISL_ACT_POSE[_IS.campAct.a], _fa = _apz ? islFullGet(_apz, ISL.char) : null;
     if(_fa){ sp._anim = 'act'; return _apz; }
+  }
+  if(rootId === 'isl-char' && _IS.zoneSit){   /* ★ v1.494.0 野外原地坐下:席地坐(借用 lie 動作圖,與營地坐地上同一套;12 種造型 boy/girl × h0~h5 都有圖) */
+    var _fz = islFullGet('lie', ISL.char);
+    if(_fz){ sp._anim = 'act'; return 'lie'; }
   }
   var _fr = islFullGet('run', ISL.char), _fj = islFullGet('jump', ISL.char);   /* ★ v1.233.0 整張完整人物圖優先 */
   if(!(_fr || _fj) && (!_islRjOk[body] || !islDB().IMG.run_sheet_boy)) return '';
@@ -27673,6 +27685,7 @@ function islCampMoveBind(){
     jumpBtn.addEventListener('touchstart', function(ev){ islJump('isl-camp-char'); ev.preventDefault(); }, { passive: false });
     jumpBtn.addEventListener('mousedown', function(ev){ islJump('isl-camp-char'); ev.preventDefault(); });
   }
+  islSitBtnBind($('isl-camp-sit-btn'));   /* ★ v1.494.0 🪑 坐下鈕(跳躍鈕下方) */
 }
 function islCampGoToCell(i, cb){
   var g = $('isl-camp-grid'), cells = $('isl-camp-cells'), el, gr, r;
@@ -33188,6 +33201,7 @@ function islActCharSet(ctx, an){
 /* 互動中該顯示動作圖的第幾格:格1 進入 → 格2/3 呼吸循環 → 格4 特殊(躺久了睡著、坐著偶爾伸懶腰、席地坐偶爾打盹) */
 function islDecoActCol(t){
   var C = _IS.campAct, el;
+  if(!C && _IS.zoneSit) C = { a: 'floor', t0: _IS.zoneSit.t0 };   /* ★ v1.494.0 野外坐下:同營地席地坐的格序 */
   if(!C) return 1;
   el = t - C.t0;
   if(el < 450) return 0;
@@ -33240,7 +33254,8 @@ function islDecoActBegin(i){
 window.islDecoRestAuto = function(){
   var db = islDB(), dl, i, o, A, an, p, d, best = -1, bd = 1e9, ctx = islActCtx(), room = _IS.cabin ? _IS.cabin.room : '';
   if(!ISL) return;
-  if(_IS.screen !== 'camp'){ toast('回到營地才能坐下休息'); return; }
+  if(_IS.screen === 'zone'){ try{ islSubClose(); }catch(_sz){} islZoneSitStart(); return; }   /* ★ v1.493.0 老師「坐下回血改成在任何地圖都能使用」:野外/外島任何區域地圖原地坐下 */
+  if(_IS.screen !== 'camp'){ toast('走到營地或任何區域地圖才能坐下休息'); return; }
   try{ islSubClose(); }catch(_sc){}
   dl = islActList(ctx, room); p = islActCharPx(ctx);   /* 小木屋只找這個房間的家具;好友營地找好友的 */
   for(i = 0; i < dl.length; i++){
@@ -33258,6 +33273,67 @@ window.islDecoRestAuto = function(){
   toast('🪵 營地裡還沒有椅子或床,先坐在地上休息。做一張椅子或床會更舒服喔!');
   islCampRafStart();
 };
+/* ★ v1.493.0 坐下休息每秒回幾點體力 = 基礎 DECO_ACT_HP_SEC(2)+ 天賦強身Ⅰ~Ⅳ(eff.restHp,每階 +1)。營地互動與野外原地坐下共用 */
+function islRestHpSec(){ var v = 1; try{ v = islDB().DECO_ACT_HP_SEC || 1; v += islSkEff('restHp'); }catch(_rh){} return Math.max(1, v); }
+/* ★ v1.493.0 野外/外島「原地坐下休息」:任何區域地圖(screen === 'zone')都能用,☰ 更多 → 🛋 坐下休息(或營地休息分頁同一顆)。
+   不改角色位置、不存位置;每秒回 islRestHpSec() 點體力(滿血就不回);推方向盤/按方向鍵/點地板/進戰鬥/開視窗(islZoneStop)就起身。
+   起身時有回血才存一次檔(比照營地互動 islSave('decorest'))。 */
+/* ★ v1.494.0 老師「坐下的按鈕改成新增一顆放到跳躍的下方」:🪑 鈕(野外 #isl-sit-btn / 營地 #isl-camp-sit-btn)。
+   正在坐著 ⇒ 起身;營地沒坐 ⇒ islDecoRestAuto(找最近的椅子/床);野外 ⇒ 原地坐下(用既有 island_lie_* 席地坐動作圖) */
+function islSitBtnTap(){
+  if(_IS.zoneSit){ islZoneSitStop(); try{ islCharPaint('idle', 'isl-char', true); }catch(_a){} return; }
+  if(_IS.campAct && _IS.campAct.rest){ islDecoActStop(); return; }
+  islDecoRestAuto();
+}
+function islSitBtnBind(b){
+  if(!b || b._sitBound) return; b._sitBound = true;
+  b.addEventListener('touchstart', function(ev){ islSitBtnTap(); ev.preventDefault(); }, { passive: false });
+  b.addEventListener('mousedown', function(ev){ islSitBtnTap(); ev.preventDefault(); });
+}
+function islZoneSitStart(){
+  var z, h;
+  if(!ISL || _IS.screen !== 'zone' || _IS.zoneSit) return;
+  _IS.path = null; _IS.pathRun = false;
+  _IS.zoneSit = { hpT: islNow(), got: 0, t0: islNow() };
+  try{ islCharPaint('idle', 'isl-char', true); }catch(_p0){}   /* 換成坐姿圖 */
+  z = $('isl-zone');
+  if(z && !$('isl-zone-sitbar')){
+    h = document.createElement('div'); h.id = 'isl-zone-sitbar';
+    h.innerHTML = '<span class="t">🛋 坐下休息中　<b class="hp"></b></span><button type="button" onclick="islZoneSitStop()">起身</button>';
+    z.appendChild(h);
+  }
+  islZoneSitBar();
+  try{ playSfx('sfx-sel', 0.3); }catch(_s1){}
+  if(ISL.hp >= ISL.hpMax) toast('🛋 坐下來了,體力已經是滿的');
+}
+function islZoneSitBar(){
+  var S = _IS.zoneSit, b = $('isl-zone-sitbar'), e;
+  if(!b) return;
+  e = b.querySelector('.hp'); if(e) e.textContent = S ? ('❤ +' + islRestHpSec() + '/秒' + (S.got > 0 ? '　已回 ' + S.got : '')) : '';
+}
+function islZoneSitTick(){
+  var S = _IS.zoneSit, now = islNow(), n, was, g;
+  if(!S || !ISL) return;
+  n = Math.floor((now - S.hpT) / 1000);
+  if(n <= 0) return;
+  S.hpT += n * 1000;
+  if(ISL.hp < ISL.hpMax){
+    was = ISL.hp; ISL.hp = Math.min(ISL.hpMax, ISL.hp + n * islRestHpSec()); g = ISL.hp - was;
+    if(ISL.hp >= ISL.hpMax * 0.6) ISL.hurt = false;
+    if(g > 0){ S.got += g; try{ islHud(); }catch(_h1){} islZoneSitBar(); }
+  }
+}
+window.islZoneSitStop = function(quiet){
+  var S = _IS.zoneSit, b = $('isl-zone-sitbar');
+  if(!S) return;
+  _IS.zoneSit = null;
+  try{ if(_IS.screen === 'zone') islCharPaint('idle', 'isl-char', true); }catch(_p1){}   /* 換回站姿 */
+  if(b && b.parentNode) b.parentNode.removeChild(b);
+  if(S.got > 0){
+    if(!quiet) toast('❤ 休息回了 ' + S.got + ' 點體力');
+    if(!_IS.coop){ try{ islSave('decorest'); }catch(_sv2){} }
+  }
+};
 /* 每一幀(由 islCampTick 呼叫):換動作格、回體力、冒粒子、非休息類動作幾秒後自動結束 */
 function islDecoActTick(){
   var C = _IS.campAct, now = islNow(), db = islDB(), o = islActObj(C), A = o ? islDecoActDef(o.id) : null, n, was, gain;
@@ -33268,7 +33344,7 @@ function islDecoActTick(){
     if(n > 0){
       C.hpT += n * 1000;
       if(ISL.hp < ISL.hpMax){
-        was = ISL.hp; ISL.hp = Math.min(ISL.hpMax, ISL.hp + n * (db.DECO_ACT_HP_SEC || 1)); gain = ISL.hp - was;
+        was = ISL.hp; ISL.hp = Math.min(ISL.hpMax, ISL.hp + n * islRestHpSec()); gain = ISL.hp - was;
         if(ISL.hp >= ISL.hpMax * 0.6) ISL.hurt = false;
         if(gain > 0){ C.hpGot += gain; islHud(); islDecoActPt(o, '❤+' + gain, 'hp'); }
       }
@@ -33386,7 +33462,7 @@ function islDecoActBar(){
   if(!bar || !C) return;
   h = '<button class="up" onclick="islDecoActStop()">⬆ 起身</button>';
   if(C.sleep) h += '<button class="sl" onclick="islDecoActSleep()">😴 睡到明天</button>';
-  if(C.rest) h += '<span class="hp">❤ +' + (islDB().DECO_ACT_HP_SEC || 1) + '/秒</span>';
+  if(C.rest) h += '<span class="hp">❤ +' + islRestHpSec() + '/秒</span>';
   if(C.i >= 0 && C.ctx !== 'coop') h += '<span class="adj"><span class="lb">位置</span><button onclick="islDecoActNudge(-1,0)">◀</button><button onclick="islDecoActNudge(1,0)">▶</button><button onclick="islDecoActNudge(0,1)">▲</button><button onclick="islDecoActNudge(0,-1)">▼</button></span>';
   if(C.i >= 0 && C.ctx !== 'coop' && C.a === 'lie'){   /* ★ v1.474.0 躺下角度:逆/順時針各 30 度 + 一鍵回預設 */
     var _o = islActObj(C), _r = _o ? islActAdjGet(_o, C.ctx).r : 0;
@@ -38943,6 +39019,7 @@ function islBtOpen(resume){   /* ★ v1.410.0 resume=從戰鬥存檔接續:開�
   islBtWatchStart();   /* ★ v1.177.0 戰鬥卡住看門狗:開戰就掛,islBattleClose 收掉 */
   if(w && islPicOkSync(w.img) === undefined) islPicProbe(w.img, function(){ islBtWeaponPaint(); });
   if(B.pop && B.pop.parentNode) B.pop.parentNode.removeChild(B.pop); B.pop = null;
+  try{ if(_IS.zoneSit) islZoneSitStop(true); }catch(_zs){}   /* ★ v1.493.0 開戰就起身 */
   islShowScreen('battle'); $('island-root').classList.add('inbattle');
   islBtBgApply();   /* ★ v1.261.0 老師「戰鬥背景改成不透明的該區域背景圖,原色彩無遮罩」 */
   if(!B.ft) B.ft = 'p';   /* ★ v1.261.0 友方支援目標(預設主角) */
@@ -42199,7 +42276,7 @@ function islSeaPhase(m, P){
 }
 /* ── 每回合開頭;回 true = 主角倒下或魔物全滅(呼叫端結束這回合) ── */
 function islSeaTurnTick(){
-  var B = _islBt, i, j, u, m, S, list, d, al, cap, k, _pw, _sk;
+  var B = _islBt, i, j, u, m, S, list, d, al, cap, k, _pw, _sk, hc;
   if(!B || B.over) return false;
   for(i = 0; i < B.ms.length; i++){ m = B.ms[i]; if(m.markT > 0) m.markT--; if(m.armBrkT > 0) m.armBrkT--; }
   for(i = 0; i < B.allies.length; i++){
@@ -42227,7 +42304,7 @@ function islSeaTurnTick(){
     if(!m || m.hp <= 0 || !islSeaAliveFriend(u)) B.bind = null;
     else {
       B.bind.t--;
-      if(B.bind.t > 0){ d = Math.max(1, Math.round(islSeaHpMaxOf(u) * B.bind.dot / 100)); islBtHurtUnit(u, d); islBtHurtFloat(u.side, '', '🌿'); m.hp = Math.min(m.hpMax, m.hp + d); islBtFloat(m.side, '+' + d, 'heal'); islBtLog('🌿 絞殺纏繞:' + islEsc(islSeaUnitName(u)) + ' 被吸走 ' + d + ' 體力(還剩 ' + B.bind.t + ' 回合)。'); }
+      if(B.bind.t > 0){ d = Math.max(1, Math.round(islSeaHpMaxOf(u) * B.bind.dot / 100)); islBtHurtUnit(u, d); islBtHurtFloat(u.side, '', '🌿'); hc = Math.max(1, Math.min(d, Math.round(m.hpMax * (B.bind.healCapP || 3) / 100))); m.hp = Math.min(m.hpMax, m.hp + hc); islBtFloat(m.side, '+' + hc, 'heal'); islBtLog('🌿 絞殺纏繞:' + islEsc(islSeaUnitName(u)) + ' 被吸走 ' + d + ' 體力(還剩 ' + B.bind.t + ' 回合)。'); }   /* ★ v1.493.0 回給巨木靈的量另設上限(最大體力 3%),避免吸高血量隊友補太多 */
       else { d = Math.max(1, Math.round(islBtDmg(m.atk * (B.bind.end || 4), u.side === 'p' ? islBtPlayerStats().def : u.def))); islBtHurtUnit(u, d); islBtHurtFloat(u.side, 'combo', '🌿'); islBtLog('💥 絞殺!氣根猛力一收,' + islEsc(islSeaUnitName(u)) + ' ' + islBtHurtFloatText('') + '!'); B.bind = null; try{ islBtFx(u.side, 'hit'); }catch(_x){} }
     }
   }
@@ -42331,7 +42408,7 @@ function islSeaSkillRun(m, S, next){
     hitSeq({ t: 'sticky', fxT: 'sticky', n: S.n, e: S.e, mul: S.mul || 0.6 }, [u], function(){
       if(!_islBt || _islBt.over) return;
       if(!islSeaAliveFriend(u) || islBtBuff('immune')){ next(); return; }
-      B.bind = { side: u.side, m: m.side, t: (S.bindT || 3) + 1, dot: S.bindDotP || 8, end: S.bindEndMul || 4 };
+      B.bind = { side: u.side, m: m.side, t: (S.bindT || 3) + 1, dot: S.bindDotP || 8, end: S.bindEndMul || 4, healCapP: S.bindHealCapP || 3 };
       islBtLog('🌿 氣根纏住了 ' + islEsc(islSeaUnitName(u)) + '!3 回合後會被絞緊——快劃斷藤蔓!');
       islBtHp();
       if(B.p.stun > 0 || ISL.hp <= 0){ islBtLog('😵 你動不了,沒辦法割藤蔓……'); next(); return; }
@@ -42430,7 +42507,7 @@ function islSeaStIcons(u){
 }
 var ISL_SEA_STFX = {
   sfrost: { e: '❄', n: '霜凍', d: '寒氣累積在身上,疊滿 3 層就會凍僵 1 回合。火把智取猛瑪王可以融掉全隊的霜凍,海獺的「敲開貝殼」也能清掉。' },
-  sbind: { e: '🌿', n: '被纏住', d: '每回合被氣根吸走 8% 最大體力(巨木靈回血),數字到了就會被絞緊受到 4 倍傷害!鐮刀智取或海獺的淨化可以救出來。' },
+  sbind: { e: '🌿', n: '被纏住', d: '每回合被氣根吸走 8% 最大體力(巨木靈只吸回一小部分),數字到了就會被絞緊受到 4 倍傷害!鐮刀智取或海獺的淨化可以救出來。' },
   sshare: { e: '🐧', n: '企鵝圈', d: '任何隊友受到的傷害都平均分給全隊一起扛,而且總量再減 30%;分到你的那份不會讓你倒下。' },
   sinv: { e: '🐢', n: '縮進殼裡', d: '這一回合全隊完全不會受傷。' },
   samp: { e: '♨', n: '泡溫泉', d: '夥伴的治療效果 +50%。' },
