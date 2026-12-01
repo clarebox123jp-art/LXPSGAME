@@ -30715,7 +30715,7 @@ window._cstLvS2Burst = function(t){   // s2「力場爆裂星」:烈焰力場的
     var ok = _cstBidOk(t._cstLvField.b); delete t._cstLvField;
     if(!ok || !window._cstHasN(t,'s2','熔岩巨人')) return;
     var L = _cstS1Alive(_cstS1Opp(t.side)); if(!L.length) return;
-    var per = Math.max(1, Math.floor(_cstS2Sp(t, 2.00) / L.length));
+    var per = Math.max(1, Math.floor(_cstS2Sp(t, 2.00)));   // ★ v5.522.0 不再分攤:每名敵人各吃特技 200%
     log('✨ [' + t.name + '] 命星:力場爆裂!烈焰力場碎裂炸開,全體對手各受 ' + per + ' 火屬性傷害並燃燒 2 回合!');
     _cstS3Later(function(){ _cstS3As(t, function(){ L.forEach(function(f){ if(f.curHp > 0){ doDmg(f, per, { actor:t, isSkill:true, isAoe:true, element:'fire', elem:'fire', _cstReact:1 }); _cstS3Burn(f, t); try{ renderCard(f); }catch(_){} } }); }); }, 250);
   }catch(_){}
@@ -31251,7 +31251,7 @@ window._cstYhB2Rise = function(h){   // b2「火鳳涅槃星」:火神附體結�
     try{ bannerFX(h, '🐦‍🔥 火鳳涅槃!', '#ff5500', 1200); }catch(_){}
     var L = _cstS1Alive(_cstS1Opp(h.side));
     if(L.length){
-      var per = Math.max(1, Math.floor(Math.max(1, Math.floor(window._lxpsSpv(h) * 3.0)) / L.length));
+      var per = Math.max(1, Math.floor(window._lxpsSpv(h) * 3.0));   // ★ v5.522.0 不再分攤:每名敵人各吃特技 300%
       _cstS3As(h, function(){ L.forEach(function(f){ doDmg(f, per, { actor:h, isSkill:true, mustHit:true, ignoreEvasion:true, element:'fire', elem:'fire', _cstReact:1 }); try{ renderCard(f); }catch(_){} }); });
     }
     try{ renderCard(h); }catch(_){}
@@ -33438,8 +33438,8 @@ window._cstTzS2End = function(h){
     if(!(h.curHp > 0) || !(sum > 0) || !window._cstHasN(h,'s2','金牛星神')) return;
     var tot = Math.min(Math.floor(sum * 0.30), Math.floor(window._lxpsAtkv(h) * 4.0)); if(!(tot > 0)) return;
     var L = _cstS9Foe(h); if(!L.length) return;
-    var each = Math.max(1, Math.floor(tot / L.length));
-    log('✨ [' + h.name + '] 命星:五車五不動!仁王不動結束,把挨過的 ' + sum + ' 點傷害化為土屬性震波(' + tot + ')砸向全體對手(各 ' + each + ')!');
+    var each = tot;   // ★ v5.522.0 不再平均分攤:每名對手各吃 tot(承受傷害 30%,單發上限攻擊 400%)
+    log('✨ [' + h.name + '] 命星:五車五不動!仁王不動結束,把挨過的 ' + sum + ' 點傷害化為土屬性震波砸向全體對手(各 ' + each + ')!');
     try{ bannerFX(h, '🪨 五車震波!', '#ddbb66', 900); }catch(_){}
     _cstS3As(h, function(){ L.forEach(function(x){ if(x.curHp > 0){ doDmg(x, each, { actor:h, isSkill:true, isAoe:true, mustHit:true, element:'earth', elem:'earth', noCounter:true, _cstReact:1 }); try{ renderCard(x); }catch(_){} } }); });
   }catch(_){}
@@ -34048,14 +34048,13 @@ window._cstR = (function(){
   };
   R.zooS2 = function(a, pct){ try{ var s = gs(); if(s && H(a,'s2','動物學家') && pct > 0){ s.zoo = s.zoo || {}; s.zoo[a.side] = { by:_cstRefOf(a), pct:Math.min(0.30, pct), until:G.round + 1 }; L('[' + a.name + '] 命星:庇護之森!寵物守護全隊,隊友受到傷害 −' + Math.round(Math.min(0.30, pct) * 100) + '%(2 回合)'); } }catch(_){} };
   R.zooB1 = function(h){ return H(h,'b1','動物學家') ? 1 : 0; };
-  R.zooB2 = function(h, side){   // b2 群獸奔騰星:特技 40% × 我方存活人數,全體敵人必中分攤
+  R.zooB2 = function(h, side){   // b2 群獸奔騰星:特技 150% × 我方存活人數(最多 5 ⇒ 750%),全體敵人「各自」必中承受(v5.522.0 起不再分攤)
     try{
       if(!H(h,'b2','動物學家')) return;
       var foes = _cstS1Alive(_cstS1Opp(side)); if(!foes.length) return;
       var n = Math.min(5, _cstS1Alive(side).length);
-      var tot = Math.max(foes.length, Math.floor(window._lxpsSpv(h) * 0.40 * n));
-      var each = Math.max(1, Math.floor(tot / foes.length));
-      L('[' + h.name + '] 命星:群獸奔騰!' + n + ' 群動物衝向敵陣(特技 ' + (40 * n) + '% 全體分攤)!');
+      var each = Math.max(1, Math.floor(window._lxpsSpv(h) * 1.50 * n));   // ★ v5.522.0 特技 40%→150% × 人數,且每名敵人各吃全額(不分攤)
+      L('[' + h.name + '] 命星:群獸奔騰!' + n + ' 群動物衝向敵陣(特技 ' + (150 * n) + '%,全體敵人各受 ' + each + ')!');
       foes.forEach(function(t){ doDmg(t, each, { actor:h, isSkill:true, isAoe:true, mustHit:true, noCounter:true }); });
     }catch(_){}
   };
