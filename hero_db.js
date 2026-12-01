@@ -1745,7 +1745,7 @@ const HERO_IMGS = {
   '御雲使‧沐雲雪': 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('御雲使_沐雲雪.png'),
   '科學發明家': 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('科學發明家.png'),
   '電腦老師':   'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('電腦老師.png'),
-  '鐵匠':       'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('鐵匠.png'),
+  '鐵匠':       'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('鐵匠.png') + '?v=2'  /* ★ v5.521.0 鐵匠二次元新圖同檔名覆蓋:sw.js 圖片 cache-first 以完整網址為鍵,加 ?v=2 換新鍵才會重抓(臉部對照表 _lxpsFaceFitImg 先去掉 ? 再查,不受影響);再次同名換圖時把 2 改 3 */,
   '偵探':       'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('偵探.png'),
   '煉丹小藥童': 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('煉丹小藥童.webp'),   // ★ v5.109.0(webp 主檔·失敗自動退 jpg 由 v5.48.0 全域備援處理)
   // ★ v5.191.0 — 十二星神 第一批立繪(老師已上傳·1024×1536 直式全身)。
