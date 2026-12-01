@@ -19837,7 +19837,8 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '祭司':           { url: _BV_RAW('祭司動畫.mp4'),   skin: 'dawn_breeze' },
   '刺客':           { url: _BV_RAW('刺客動畫.mp4'),   skin: 'shadow_rose' },
   '陰陽師':         { url: _BV_RAW('陰陽師動畫.mp4'), skin: 'four_saints' },
-  '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky' }
+  '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky' },
+  '吸血鬼':         { url: _BV_RAW('吸血鬼動畫.mp4'), skin: 'dark_rose' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
