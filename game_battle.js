@@ -19683,7 +19683,7 @@ function _BV_RAW(fn){
   //   3 秒版要重做、老師看過樣片同意後才再上線。
   // ★ v5.478.0(2026-11-29・老師「全部重剪」「影片中有人聲的地方被加速最多1.5倍」「所有影片開頭前2~3秒檢查如果是比較沒有必要的移動畫面，剪掉並用0.2秒淡入」，預覽 2 支後「全部都可以 上傳」)
   //   repo 內 61 支爆發影片（_BURST_VIDEO_DB 59 支＋魔劍姬神魔滅斬＋尼羅河等）全部同檔名換成新 3.0 秒版：連續變速（大動作/特效/臉部特寫近原速、靜態段加速但不整段刪除）、人聲段最多 1.5 倍、開頭無必要的移動畫面裁掉並 0.2 秒淡入 ⇒ '4'→'5' 全校重抓。
-  if(!window._BV_ASSET_VER) window._BV_ASSET_VER = '12';   // ★ v5.512.0 籃球隊員爆發動畫重做(灌籃方向,同檔名換片)'11'→'12'。★ v5.504.0 美人魚‧角角、電腦繪圖師爆發動畫重做(同檔名換片)'10'→'11'。★ v5.501.0 美人魚‧角角爆發動畫重做 同檔名換片 '9'→'10'。★ v5.496.0 神魔滅斬 同檔名換片 '8'→'9'。★ v5.83.0 — 換影片檔（同檔名）才 +1(v5.475.0 '2'、v5.476.0 '3'、v5.477.0 還原 '4'、v5.478.0 3 秒版重做 '5'、v5.480.0 4 位 UR 爆發動畫重做 '6'、v5.485.0 SSR 舊片重做第一批 10 支 '7'、v5.486.0 SSR 舊片重做第二批 11 支 '8')
+  if(!window._BV_ASSET_VER) window._BV_ASSET_VER = '13';   // ★ v5.519.0 鐵匠改二次元立繪,爆發動畫重做(同檔名換片)'12'→'13'。★ v5.512.0 籃球隊員爆發動畫重做(灌籃方向,同檔名換片)'11'→'12'。★ v5.504.0 美人魚‧角角、電腦繪圖師爆發動畫重做(同檔名換片)'10'→'11'。★ v5.501.0 美人魚‧角角爆發動畫重做 同檔名換片 '9'→'10'。★ v5.496.0 神魔滅斬 同檔名換片 '8'→'9'。★ v5.83.0 — 換影片檔（同檔名）才 +1(v5.475.0 '2'、v5.476.0 '3'、v5.477.0 還原 '4'、v5.478.0 3 秒版重做 '5'、v5.480.0 4 位 UR 爆發動畫重做 '6'、v5.485.0 SSR 舊片重做第一批 10 支 '7'、v5.486.0 SSR 舊片重做第二批 11 支 '8')
   return './' + encodeURIComponent(fn) + '?v=' + encodeURIComponent(window._BV_ASSET_VER);
 }
 window._BV_RAW = _BV_RAW;
@@ -19867,7 +19867,11 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   /* ★ v5.518.0 SR 爆發動畫第 6 批:偵探/煉丹小藥童/偶像歌手(原版+異性版)。原版 skin:'default'=預設立繪;異性版 altSkin = detective_alt/apothec_alt/idol_alt */
   '偵探':          { url: _BV_RAW('偵探動畫.mp4'), skin: 'default', altUrl: _BV_RAW('偵探_異性版動畫.mp4'), altSkin: 'detective_alt' },
   '煉丹小藥童':    { url: _BV_RAW('煉丹小藥童動畫.mp4'), skin: 'default', altUrl: _BV_RAW('煉丹小藥童_異性版動畫.mp4'), altSkin: 'apothec_alt' },
-  '偶像歌手':      { url: _BV_RAW('偶像歌手動畫.mp4'), skin: 'default', altUrl: _BV_RAW('偶像歌手_異性版動畫.mp4'), altSkin: 'idol_alt' }
+  '偶像歌手':      { url: _BV_RAW('偶像歌手動畫.mp4'), skin: 'default', altUrl: _BV_RAW('偶像歌手_異性版動畫.mp4'), altSkin: 'idol_alt' },
+  /* ★ v5.519.0 SR 爆發動畫第 7 批:主廚/美容師/魔法少女(原版+異性版)。原版 skin:'default'=預設立繪;異性版 altSkin = chef_alt/beauty_alt/magical_alt */
+  '主廚':          { url: _BV_RAW('主廚動畫.mp4'), skin: 'default', altUrl: _BV_RAW('主廚_異性版動畫.mp4'), altSkin: 'chef_alt' },
+  '美容師':        { url: _BV_RAW('美容師動畫.mp4'), skin: 'default', altUrl: _BV_RAW('美容師_異性版動畫.mp4'), altSkin: 'beauty_alt' },
+  '魔法少女':      { url: _BV_RAW('魔法少女動畫.mp4'), skin: 'default', altUrl: _BV_RAW('魔法少女_異性版動畫.mp4'), altSkin: 'magical_alt' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
