@@ -17584,7 +17584,7 @@
       Object.keys(compensation.backpack).forEach(itemId => {
         const add = Math.max(0, compensation.backpack[itemId] || 0);
         if(add === 0) return;
-        _newBp[itemId] = Math.min(99, (_newBp[itemId] || 0) + add);
+        _newBp[itemId] = Math.min((window._bpMaxFor?window._bpMaxFor(itemId):99), (_newBp[itemId] || 0) + add);
       });
     }
 
@@ -17846,7 +17846,7 @@
         Object.keys(compensation.backpack).forEach(function(itemId){
           const add = Math.max(0, compensation.backpack[itemId] || 0);
           if(add === 0) return;
-          _liveNewBp[itemId] = Math.min(99, (_liveNewBp[itemId] || 0) + add);
+          _liveNewBp[itemId] = Math.min((window._bpMaxFor?window._bpMaxFor(itemId):99), (_liveNewBp[itemId] || 0) + add);
         });
       }
       // 算 live 版本的 _dataSummary(用 live merge 後的數字,以對玩家既有水準為基準)
@@ -17959,7 +17959,7 @@
         Object.keys(compensation.backpack).forEach(function(itemId){
           const add = Math.max(0, compensation.backpack[itemId] || 0);
           if(add === 0) return;
-          _safeNewBp[itemId] = Math.min(99, (_safeNewBp[itemId] || 0) + add);
+          _safeNewBp[itemId] = Math.min((window._bpMaxFor?window._bpMaxFor(itemId):99), (_safeNewBp[itemId] || 0) + add);
         });
       }
       // 算 safe 版 _dataSummary
@@ -22145,7 +22145,7 @@
     const _newBp = {};
     if(rebuild.backpack && typeof rebuild.backpack === 'object'){
       Object.keys(rebuild.backpack).forEach(itemId => {
-        const qty = Math.max(0, Math.min(99, parseInt(rebuild.backpack[itemId], 10) || 0));
+        const qty = Math.max(0, Math.min((window._bpMaxFor?window._bpMaxFor(itemId):99), parseInt(rebuild.backpack[itemId], 10) || 0));
         if(qty > 0) _newBp[itemId] = qty;
       });
     }
@@ -28895,7 +28895,7 @@
             const _curBp = (_txData.playerBackpack && typeof _txData.playerBackpack === 'object') ? _txData.playerBackpack : {};
             const _newBp = Object.assign({}, _curBp);
             _newBp['summon_crystal'] = Math.min(99, (_newBp['summon_crystal'] || 0) + (_txPending.crystals || 0));
-            _newBp['hero_exp_book_deluxe'] = Math.min(99, (_newBp['hero_exp_book_deluxe'] || 0) + (_txPending.books || 0));
+            _newBp['hero_exp_book_deluxe'] = Math.min(999, (_newBp['hero_exp_book_deluxe'] || 0) + (_txPending.books || 0));
             const _newCoins = _curCoins + (_txPending.coins || 0);
             tx.set(PLAYER_DOC(window._gUserId), {
               knowledgeCoins: _newCoins,
@@ -28919,7 +28919,7 @@
                   _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal']||0) + _result.crystals);
                 }
                 if(_result.books > 0){
-                  _playerBackpack['hero_exp_book_deluxe'] = Math.min(99, (_playerBackpack['hero_exp_book_deluxe']||0) + _result.books);
+                  _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe']||0) + _result.books);
                 }
               }
               if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
@@ -29362,7 +29362,7 @@
             if(cm[wk]) return { already: true };
             const bp = Object.assign({}, (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {});
             bp['summon_crystal'] = Math.min(99, (bp['summon_crystal'] || 0) + (aw.crystals || 0));
-            bp['hero_exp_book_deluxe'] = Math.min(99, (bp['hero_exp_book_deluxe'] || 0) + (aw.books || 0));
+            bp['hero_exp_book_deluxe'] = Math.min(999, (bp['hero_exp_book_deluxe'] || 0) + (aw.books || 0));
             const ncm = Object.assign({}, cm); ncm[wk] = Date.now();
             tx.set(PLAYER_DOC(uid), {
               knowledgeCoins: (data.knowledgeCoins || 0) + (aw.coins || 0),
@@ -29378,7 +29378,7 @@
             if(typeof _knowledgeCoins !== 'undefined' && res.coins) window._knowledgeCoins = (_knowledgeCoins || 0) + res.coins;
             if(typeof _playerBackpack === 'object' && _playerBackpack){
               if(res.crystals > 0) _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal'] || 0) + res.crystals);
-              if(res.books > 0) _playerBackpack['hero_exp_book_deluxe'] = Math.min(99, (_playerBackpack['hero_exp_book_deluxe'] || 0) + res.books);
+              if(res.books > 0) _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe'] || 0) + res.books);
             }
             if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
             if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
@@ -29975,7 +29975,7 @@
             const curBp = (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {};
             const newBp = Object.assign({}, curBp);
             newBp['summon_crystal'] = Math.min(99, (newBp['summon_crystal'] || 0) + (myAward.crystals || 0));
-            newBp['hero_exp_book_deluxe'] = Math.min(99, (newBp['hero_exp_book_deluxe'] || 0) + (myAward.books || 0));
+            newBp['hero_exp_book_deluxe'] = Math.min(999, (newBp['hero_exp_book_deluxe'] || 0) + (myAward.books || 0));
             const newClaimed = Object.assign({}, claimedMap); newClaimed[targetWk] = Date.now();
             tx.set(CLAIM_DOC(uid, targetWk), { uid: uid, weekKey: targetWk, rank: myAward.rank || 0, gid: String(myAward.gid || ''), at: Date.now() });
             tx.set(PLAYER_DOC(uid), {
@@ -29994,7 +29994,7 @@
             if(typeof _knowledgeCoins !== 'undefined' && myAward.coins){ window._knowledgeCoins = (_knowledgeCoins || 0) + (myAward.coins || 0); }
             if(typeof _playerBackpack === 'object' && _playerBackpack){
               if(myAward.crystals > 0) _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal'] || 0) + myAward.crystals);
-              if(myAward.books > 0) _playerBackpack['hero_exp_book_deluxe'] = Math.min(99, (_playerBackpack['hero_exp_book_deluxe'] || 0) + myAward.books);
+              if(myAward.books > 0) _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe'] || 0) + myAward.books);
             }
             if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
             if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
@@ -30184,7 +30184,7 @@
             if(claimed[wk]) return { already: true };
             const bp = Object.assign({}, (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {});
             if(rw.crystals) bp['summon_crystal'] = Math.min(99, (bp['summon_crystal'] || 0) + rw.crystals);
-            if(rw.books) bp['hero_exp_book_deluxe'] = Math.min(99, (bp['hero_exp_book_deluxe'] || 0) + rw.books);
+            if(rw.books) bp['hero_exp_book_deluxe'] = Math.min(999, (bp['hero_exp_book_deluxe'] || 0) + rw.books);
             const nc = Object.assign({}, claimed); nc[wk] = Date.now();
             tx.set(CLAIM_DOC(uid, wk), { uid: uid, weekKey: 'art' + wk, rank: mine.r | 0, gid: 'art', at: Date.now() });
             tx.set(PLAYER_DOC(uid), { knowledgeCoins: (data.knowledgeCoins || 0) + rw.coins, playerBackpack: bp, playerBackpack_s: JSON.stringify(bp), artRankClaimed: nc }, { merge: true });
@@ -30197,7 +30197,7 @@
             if(typeof _knowledgeCoins !== 'undefined' && rw.coins) window._knowledgeCoins = (_knowledgeCoins || 0) + rw.coins;
             if(typeof _playerBackpack === 'object' && _playerBackpack){
               if(rw.crystals) _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal'] || 0) + rw.crystals);
-              if(rw.books) _playerBackpack['hero_exp_book_deluxe'] = Math.min(99, (_playerBackpack['hero_exp_book_deluxe'] || 0) + rw.books);
+              if(rw.books) _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe'] || 0) + rw.books);
             }
             if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
             if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
@@ -30949,10 +30949,10 @@
               _newBp['summon_crystal'] = Math.min(99, (_newBp['summon_crystal']||0) + _txPending.summonCrystals);
             }
             if(_txPending.expBookDeluxe > 0){
-              _newBp['hero_exp_book_deluxe'] = Math.min(99, (_newBp['hero_exp_book_deluxe']||0) + _txPending.expBookDeluxe);
+              _newBp['hero_exp_book_deluxe'] = Math.min(999, (_newBp['hero_exp_book_deluxe']||0) + _txPending.expBookDeluxe);
             }
             if(_txPending.expScrollTreasure > 0){
-              _newBp['treasure_exp_scroll'] = Math.min(99, (_newBp['treasure_exp_scroll']||0) + _txPending.expScrollTreasure);
+              _newBp['treasure_exp_scroll'] = Math.min(999, (_newBp['treasure_exp_scroll']||0) + _txPending.expScrollTreasure);
             }
             tx.set(PLAYER_DOC(window._gUserId), {
               knowledgeCoins: _newCoins,
@@ -30976,10 +30976,10 @@
                   _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal']||0) + _result.summonCrystals);
                 }
                 if(_result.expBookDeluxe > 0){
-                  _playerBackpack['hero_exp_book_deluxe'] = Math.min(99, (_playerBackpack['hero_exp_book_deluxe']||0) + _result.expBookDeluxe);
+                  _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe']||0) + _result.expBookDeluxe);
                 }
                 if(_result.expScrollTreasure > 0){
-                  _playerBackpack['treasure_exp_scroll'] = Math.min(99, (_playerBackpack['treasure_exp_scroll']||0) + _result.expScrollTreasure);
+                  _playerBackpack['treasure_exp_scroll'] = Math.min(999, (_playerBackpack['treasure_exp_scroll']||0) + _result.expScrollTreasure);
                 }
               }
               if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();

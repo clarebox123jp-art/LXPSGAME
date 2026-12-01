@@ -29810,11 +29810,11 @@ function _applySafeData(raw) {
   }catch(_){ try{ _applyHeroPortraitChoices(); }catch(__){} }
   // ★ 舊版相容：將舊 _heroExpBookCount/_skillBookCount 遷移到背包
   if((_heroExpBookCount||0) > 0 && !_playerBackpack.hero_exp_book){
-    _playerBackpack.hero_exp_book = Math.min(99, _heroExpBookCount);
+    _playerBackpack.hero_exp_book = Math.min(999, _heroExpBookCount);
     _heroExpBookCount = 0;
   }
   if((_skillBookCount||0) > 0 && !_playerBackpack.skill_upgrade_book){
-    _playerBackpack.skill_upgrade_book = Math.min(99, _skillBookCount);
+    _playerBackpack.skill_upgrade_book = Math.min(999, _skillBookCount);
     _skillBookCount = 0;
   }
   if(data.settings) {
@@ -33065,8 +33065,10 @@ const BACKPACK_ITEM_DEF = {
   // ★ v5.398.0(2026-11-14・老師)裝備研磨劑/裝備洗鍊劑:不給 sellPrice(養成道具不可賣);使用 → 選裝備 → 裝備研磨視窗 window._lxpsGearForge
   'gear_grind_agent': { name:'裝備研磨劑', icon:'🧪', desc:'把裝備上的一條數值詞條磨得更強!使用後選 1 件裝備、勾 1 條詞條研磨:成功(80%)數值 +50%,大成功(20%)數值 +100%(翻倍),最高不超過該詞條上限。', type:'use', useLabel:'使用(選擇裝備)' },
   'gear_reroll_agent': { name:'裝備洗鍊劑', icon:'🎲', desc:'把裝備上的一條詞條重新洗成隨機的新詞條!使用後選 1 件裝備、勾 1 條詞條洗鍊,新詞條可以和裝備上現有的重複,數值在該詞條的範圍內隨機;洗出來後可以選「保留原有詞條」或「換成新的詞條」。', type:'use', useLabel:'使用(選擇裝備)' },
-  'stat_reset_book':  { name:'能力素質重置之書', icon:'📕', desc:'重置選定英雄所有投資的素質點數，可重新分配。', type:'use', useLabel:'使用（選擇英雄）', sellPrice:250 },
-  'skill_reset_book': { name:'技能等級重置之書', icon:'📘', desc:'重置選定英雄所有技能等級至初始狀態，可重新升級。', type:'use', useLabel:'使用（選擇英雄）', sellPrice:250 },
+  'stat_reset_book':  { name:'能力素質重置藥水', icon:'📕', desc:'重置選定英雄所有投資的素質點數，可重新分配。', type:'use', useLabel:'使用（選擇英雄）', sellPrice:250 },
+  'skill_reset_book': { name:'技能等級重置藥水', icon:'📘', desc:'重置選定英雄所有技能等級至初始狀態，可重新升級。', type:'use', useLabel:'使用（選擇英雄）', sellPrice:250 },
+  // ★ v5.507.0(2026-12-01・老師「商店新增英雄等級重置藥水,退回所有的經驗書」)— 英雄退回 Lv1、經驗歸零,累積的經驗全部換成經驗書退回背包(豪華典藏版/精裝版/普通版,大本的先退)
+  'hero_level_reset_potion': { name:'英雄等級重置藥水', icon:'🧴', desc:'使用後選 1 名英雄,把他的等級退回 Lv.1、經驗歸零,並把他累積的所有經驗換成經驗書退回背包(豪華典藏版 5000 EXP、精裝版 500 EXP、普通版 50 EXP,大本的先退)。投資的素質點數會一起退回重新分配。', type:'use', useLabel:'使用(選擇英雄)', sellPrice:3000 },
   'antique_teacup':   { name:'骨董茶杯',       icon:'🍵', desc:'精美的古董茶杯，收藏家夢寐以求。前往不可思議超商可賣出換取知識幣。', type:'sell_only', sellPrice:1000 },
   'apricot_rouge':    { name:'杏花胭脂',       icon:'💄', desc:'杏花妖以千年花蕊與月光淬煉的絕品胭脂，香氣能勾魂攝魄，富商夫人爭相收藏。前往不可思議超商可賣出換取知識幣。', type:'sell_only', sellPrice:1500 },
   // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態 的掉落物
@@ -33094,8 +33096,8 @@ const BACKPACK_ITEM_DEF = {
   'pet_food_adv':   { name:'高級寵物飼料',   icon:'🍖', desc:'香氣四溢的高級飼料,寵物聞到就走不動了。冒險戰鬥中攜帶「未馴養」的寵物時,按下 🐾 馴養按鈕餵食,大幅提高馴養成功率!(基礎成功率 60%,會依寵物稀有度調整)', type:'sell_only', sellPrice:600 },
   'pet_food_top':   { name:'頂級寵物飼料',   icon:'🍱', desc:'傳說級的夢幻飼料,任何寵物都無法抗拒。冒險戰鬥中攜帶「未馴養」的寵物時,按下 🐾 馴養按鈕餵食,幾乎必定成功!(基礎成功率 100%,會依寵物稀有度調整)', type:'sell_only', sellPrice:2500 },
   'burst_upgrade_fruit': { name:'超越極限果實', icon:'🍑', desc:'傳說中的靈果，蘊含突破極限的能量。使用後可為選定英雄的極限爆發升1級（最高+4級）。', type:'use', useLabel:'使用（升級爆發）', sellPrice:5000 },  // ★ v3.13.72 — 開放販售:5000/顆、每日上限5顆(走「+/-數量」個別賣出;SHOP_SELL_ITEMS 不含它→「一鍵賣出」不會誤殺)
-  // ★ v1.0.20260424.0740 — 極限重置秘藥
-  'burst_reset_potion': { name:'極限重置秘藥', icon:'⚗️', desc:'神秘煉金師調配的逆轉之藥，可將1名英雄的極限爆發等級歸零，並退還曾消耗的「超越極限果實」。', type:'use', useLabel:'使用（重置爆發）', sellPrice:2500 },
+  // ★ v1.0.20260424.0740 — 極限重置藥水
+  'burst_reset_potion': { name:'極限重置藥水', icon:'⚗️', desc:'神秘煉金師調配的逆轉之藥，可將1名英雄的極限爆發等級歸零，並退還曾消耗的「超越極限果實」。', type:'use', useLabel:'使用（重置爆發）', sellPrice:2500 },
   // ★ v1.0.20260428.3720 — 至寶經驗卷軸(打 BOSS 沒掉到至寶或重複掉落時獲得)
   'treasure_exp_scroll': { name:'至寶經驗卷軸', icon:'📜', desc:'蘊含古老知識的金邊卷軸，使用後可為選定的至寶 +10 經驗值,有助於提升至寶等級。', type:'use', useLabel:'使用（選擇至寶）' },
   // ★ v3.13.83 — 極限膠囊 ×4(突破素質投資上限的付費道具,每週商店各限購 1 顆 5 萬)。
@@ -33105,10 +33107,10 @@ const BACKPACK_ITEM_DEF = {
   'capsule_atk': { name:'極限攻擊膠囊', icon:'🧪', desc:'蘊含極限破壞能量的膠囊。需先把某英雄的「攻擊投資」點滿(上限 30)、或把他練到 Lv50,才能使用;之後可讓該英雄攻擊再 +1/顆,最多再 +20。請在英雄詳細頁的「素質投資」處輸入要吃幾顆。', type:'use', useLabel:'前往英雄詳細頁使用' },
   'capsule_sp':  { name:'極限特技膠囊', icon:'🧪', desc:'蘊含極限奧義能量的膠囊。需先把某英雄的「特技投資」點滿(上限 30)、或把他練到 Lv50,才能使用;之後可讓該英雄特技再 +1/顆,最多再 +20。請在英雄詳細頁的「素質投資」處輸入要吃幾顆。', type:'use', useLabel:'前往英雄詳細頁使用' },
   'capsule_spd': { name:'極限速度膠囊', icon:'🧪', desc:'蘊含極限疾風能量的膠囊。需先把某英雄的「速度投資」點滿(上限 30)、或把他練到 Lv50,才能使用;之後可讓該英雄速度再 +1/顆,最多再 +20。請在英雄詳細頁的「素質投資」處輸入要吃幾顆。', type:'use', useLabel:'前往英雄詳細頁使用' },
-  // ★ v3.13.84 — 極限還原膠囊:還原 1 名英雄所有極限膠囊投資 + 退回所有膠囊(商店每日限購 1 顆 1 萬)
-  'capsule_reset_potion': { name:'極限還原膠囊', icon:'♻️', desc:'神奇的還原膠囊。使用後可選 1 名英雄,將其所有「極限膠囊」投資還原歸零,並把已吃下的膠囊原數退回背包(體力/攻擊/特技/速度膠囊各退回對應顆數)。', type:'use', useLabel:'使用（選擇英雄）', sellPrice:5000 },
-  // ★ v1.1.0 — 至寶重置靈水(可重置至寶投資點數並退回所有已使用的卷軸)
-  'treasure_reset_potion': { name:'至寶重置靈水', icon:'💧', desc:'蘊含太古泉水的神秘靈藥,使用後可選擇 1 件至寶,將其等級重置為 Lv.1,並退回升級時實際花費的至寶經驗卷軸與知識幣。', type:'use', useLabel:'使用(選擇至寶)', sellPrice:2500 },
+  // ★ v3.13.84 — 極限膠囊重置藥水:還原 1 名英雄所有極限膠囊投資 + 退回所有膠囊(商店每日限購 1 顆 1 萬)
+  'capsule_reset_potion': { name:'極限膠囊重置藥水', icon:'♻️', desc:'神奇的還原膠囊。使用後可選 1 名英雄,將其所有「極限膠囊」投資還原歸零,並把已吃下的膠囊原數退回背包(體力/攻擊/特技/速度膠囊各退回對應顆數)。', type:'use', useLabel:'使用（選擇英雄）', sellPrice:5000 },
+  // ★ v1.1.0 — 至寶重置藥水(可重置至寶投資點數並退回所有已使用的卷軸)
+  'treasure_reset_potion': { name:'至寶重置藥水', icon:'💧', desc:'蘊含太古泉水的神秘靈藥,使用後可選擇 1 件至寶,將其等級重置為 Lv.1,並退回升級時實際花費的至寶經驗卷軸與知識幣。', type:'use', useLabel:'使用(選擇至寶)', sellPrice:2500 },
   // ★ v3.11.23 — 知識王「持之以恆」獎勵:英雄召喚卷(在召喚星空使用,必得隨機未收錄對應稀有度英雄)
   'summon_ticket_ssr': { name:'SSR 英雄召喚卷', icon:'🌈', desc:'稀世獎勵!可從知識王「持之以恆」累積 10 天(每天 ≥90 分)、鬥技場兌換、友情之心、特別挑戰等管道獲得——不論從哪裡拿到都是同一張卷,效果完全相同。前往召喚星空使用,必定獲得一名隨機「尚未收錄」的 SSR 英雄!(若 SSR 已全收錄,改成隨機換一位已收錄 SSR 的 1 顆命星)', type:'use', useLabel:'前往召喚星空使用' },
   'summon_ticket_sr':  { name:'SR 英雄召喚卷',  icon:'⭐', desc:'努力獎勵!可從知識王「持之以恆」累積 5 天(每天 ≥80 分)、鬥技場兌換等管道獲得——不論從哪裡拿到都是同一張卷,效果完全相同。前往召喚星空使用,必定獲得一名隨機「尚未收錄」的 SR 英雄!(若 SR 已全收錄,改成隨機換一位已收錄 SR 的 1 顆命星)', type:'use', useLabel:'前往召喚星空使用' },
@@ -33279,12 +33281,12 @@ const SHOP_PRODUCTS = [
     price:1000, stock:'每日1個', dailyLimit:1, pinTop:true },
   // ★ v3.13.81 — 豪華典藏版經驗書(每本 5000 知識幣,每日限購 20 本;使用 +5000 EXP)
   { id:'hero_exp_book_premium', name:'英雄經驗值之書(豪華典藏版)', icon:'📚',
-    desc:'金黃光芒環繞的稀世珍本,蘊含驚人的英雄成長能量。使用後可為選定英雄增加 5000 點經驗值。每日商店限購 10 本。',
+    desc:'金黃光芒環繞的稀世珍本,蘊含驚人的英雄成長能量。使用後可為選定英雄增加 5000 點經驗值。每日商店限購 10 瓶。',
     price:5000, stock:'每日10個', dailyLimit:10 },
   // ★ v5.306.0(2026-10-28・老師「不思議超商追加技能升級書販賣,每天限購 10 本」)— 道具本體是既有 skill_upgrade_book(背包使用→選英雄升 1 個技能);
   //   分類自動落在「強化」(id 不含 reset/summon/pet_food)。
   { id:'skill_upgrade_book', name:'技能升級書', icon:'📖',
-    desc:'記載英雄招式奧義的祕笈。使用後選擇 1 名英雄,為他的一個技能提升 1 級。每日商店限購 10 本。',
+    desc:'記載英雄招式奧義的祕笈。使用後選擇 1 名英雄,為他的一個技能提升 1 級。每日商店限購 10 瓶。',
     price:2500, stock:'每日10個', dailyLimit:10 },   // 老師定價 2500
   // ★ v5.398.0(2026-11-14・老師「超商的強化類新增 1.裝備研磨劑,1萬知識幣 … 2.裝備洗鍊劑,5000知識幣」;15:47 更正「兩個商品都改成每週限購10個」)
   //   id 不含 reset/summon/pet_food ⇒ _shopProductCat 自動落在「💪 強化」。使用流程見 window._lxpsGearForge(本檔賣出清單區塊後面)。
@@ -33344,17 +33346,21 @@ const SHOP_PRODUCTS = [
   { id:'capsule_spd', name:'極限速度膠囊', icon:'🧪',
     desc:'蘊含極限疾風能量的膠囊。需先把某英雄的「速度投資」點滿(達上限 30)、或把他練到 Lv50,才能使用;之後可讓該英雄的速度再額外 +1/顆,最多再 +20。請到英雄詳細頁的「素質投資」處輸入要吃幾顆。每週限購 2 顆。',
     price:30000, stock:'每週2個', weeklyLimit:2 },
-  // ★ v3.13.84 — 極限還原膠囊(每日限購 1 顆,1 萬):還原 1 名英雄所有極限膠囊投資 + 退回所有膠囊
-  { id:'capsule_reset_potion', name:'極限還原膠囊', icon:'♻️',
+  // ★ v3.13.84 — 極限膠囊重置藥水(每日限購 1 顆,1 萬):還原 1 名英雄所有極限膠囊投資 + 退回所有膠囊
+  { id:'capsule_reset_potion', name:'極限膠囊重置藥水', icon:'♻️',
     desc:'神奇的還原膠囊。使用後可選擇 1 名英雄,將他所有「極限膠囊」的投資全部還原歸零,並把已吃下的膠囊原數退回背包(體力/攻擊/特技/速度膠囊各退回對應顆數)。每日商店限購 1 顆。',
     price:10000, stock:'每日1個', dailyLimit:1 },
   // ★ v3.12.14 — 兩本重置書改為每日庫存 10 本(防止單日大量囤積)
-  { id:'stat_reset_book',  name:'能力素質重置之書', icon:'📕',
-    desc:'使用後可以使1名英雄所有投資的素質點數退還，重置到最初狀態，可重新分配點數。每日商店限購 10 本。',
+  { id:'stat_reset_book',  name:'能力素質重置藥水', icon:'📕',
+    desc:'使用後可以使1名英雄所有投資的素質點數退還，重置到最初狀態，可重新分配點數。每日商店限購 10 瓶。',
     price:500, stock:'每日10個', dailyLimit:10 },
-  { id:'skill_reset_book', name:'技能等級重置之書', icon:'📘',
-    desc:'使用後可以使1名英雄所有投資的技能等級還原成1級，重置到最初狀態，可重新升級技能。每日商店限購 10 本。',
+  { id:'skill_reset_book', name:'技能等級重置藥水', icon:'📘',
+    desc:'使用後可以使1名英雄所有投資的技能等級還原成1級，重置到最初狀態，可重新升級技能。每日商店限購 10 瓶。',
     price:500, stock:'每日10個', dailyLimit:10 },
+  // ★ v5.507.0(2026-12-01・老師「商店新增 英雄等級重置藥水,退回所有的經驗書。6000元 每週限購5個」)— id 含 reset ⇒ _shopProductCat 自動落在「♻️ 重置」類
+  { id:'hero_level_reset_potion', name:'英雄等級重置藥水', icon:'🧴',
+    desc:'使用後可以使1名英雄的等級退回 Lv.1、經驗歸零,並把他累積的所有經驗換成經驗書退回背包(豪華典藏版/精裝版/普通版,大本的先退)。每週商店限購 5 瓶。',
+    price:6000, stock:'每週5個', weeklyLimit:5 },
   // ★ v4.14.0 寵物重新訓練書:重擲已馴養寵物的隨機素質(等級/經驗/好感全保留)。每日限購 1 本、1000 幣。
   { id:'pet_retrain_book', name:'寵物重新訓練書', icon:'📙',
     desc:'重塑寵物潛能的祕典。使用後選 1 隻已馴養寵物,重新洗牌牠隨等級成長的「隨機素質」(體力/攻擊/特技/速度分配重擲);等級、經驗、好感度、跟隨對象全部保留不變。每日商店限購 1 本。',
@@ -33362,12 +33368,12 @@ const SHOP_PRODUCTS = [
   { id:'burst_upgrade_fruit', name:'超越極限果實', icon:'🍑',
     desc:'傳說中的靈果，蘊含突破極限的能量。使用後可為選定英雄的極限爆發升1級（最高+4級）。魔法商店每日只販售1顆，也可能在挑戰BOSS後低機率掉落。',
     price:10000, stock:'每日1個', dailyLimit:1 },
-  // ★ v1.0.20260424.0740 — 極限重置秘藥(每日限購1顆)
-  { id:'burst_reset_potion', name:'極限重置秘藥', icon:'⚗️',
+  // ★ v1.0.20260424.0740 — 極限重置藥水(每日限購1顆)
+  { id:'burst_reset_potion', name:'極限重置藥水', icon:'⚗️',
     desc:'神秘煉金師調配的逆轉之藥，色澤如琥珀，氣味如花蜜。使用後可將1名英雄的極限爆發等級歸零，並完整退還此英雄已消耗的「超越極限果實」(每等級退1顆)。每日商店限購1顆。',
     price:5000, stock:'每日1個', dailyLimit:1 },
-  // ★ v1.1.0 — 至寶重置靈水(每日限購1瓶)
-  { id:'treasure_reset_potion', name:'至寶重置靈水', icon:'💧',
+  // ★ v1.1.0 — 至寶重置藥水(每日限購1瓶)
+  { id:'treasure_reset_potion', name:'至寶重置藥水', icon:'💧',
     desc:'蘊含太古泉水的神秘靈藥,色澤碧藍剔透。使用後可選擇 1 件台灣至寶,將其等級重置為 Lv.1,並退回升級時實際花費的至寶經驗卷軸與知識幣(例如 Lv.5 退回 14 張卷軸 + 90,000 知識幣)。每日商店限購 1 瓶。',
     price:5000, stock:'每日1個', dailyLimit:1 },
   { id:'priest_portrait_dawn', name:'祭司肖像：曙光微風', icon:'🌅',
@@ -33888,9 +33894,15 @@ window._lxpsLogItemGain = function(id, req, added, src){
     try{ localStorage.setItem(window._LXPS_ITEM_LOG_KEY, JSON.stringify(_h)); }catch(_){}
   }catch(_eLog){ try{ console.warn('[_lxpsLogItemGain] 記錄失敗(不影響獲得)', _eLog); }catch(_){} }
 };
+// ★ v5.507.0(2026-12-01・老師「背包中所有消耗/賣錢物品單項數量上限提高至999」)— 單項上限:一般道具 999;召喚券類(實例帳本)與召喚水晶維持 99(帳本/對帳以 99 設計,不動)
+window._bpMaxFor = function(id){
+  try{ if(id === 'summon_crystal' || (typeof window._isTicketInstId === 'function' && window._isTicketInstId(id))) return 99; }catch(_){}
+  return 999;
+};
+function _bpMaxFor(id){ return window._bpMaxFor(id); }
 function backpackAdd(id, n=1, src){   // ★ v5.247.0 第三參數 src = 來源標籤(選用):寫進水晶帳本/召喚卷帳本,供 GM 查證
   const cur = _playerBackpack[id]||0;
-  _playerBackpack[id] = Math.min(99, cur+n);
+  _playerBackpack[id] = Math.min(_bpMaxFor(id), cur+n);   // ★ v5.507.0 99 → 單項上限(_bpMaxFor)
   const _added = _playerBackpack[id] - cur; // 實際新增數
   try{ if(_added > 0 && window._lxpsAssetHint) window._lxpsAssetHint('b', id, _added, src || window._ticketGrantSrc || '獲得'); }catch(_eAH){}   // ★ v5.280.0 永久資產帳本:來源附註
   // ★ v5.252.0 — 最近獲得物品帳本(只記不改·背包滿 99 沒放進去的數量也記下來)
@@ -41189,7 +41201,7 @@ function _arenaShowExchangePlaceholder(){
           var curZheng = (typeof window._arenaGetZhengTotal === 'function') ? window._arenaGetZhengTotal() : _zheng;
           if(curZheng < cost){ _arenaToast('🎖 鬥技之證不足'); return; }
           // ★ v5.306.0 — 技能升級書不限購,但背包每種最多 99 本:滿了先擋下,免得白扣鬥技之證
-          if(it.id === 'arena_x_skill_book' && typeof backpackGet === 'function' && backpackGet('skill_upgrade_book') >= 99){ _arenaToast('📖 技能升級書已經 99 本(背包上限),先用掉一些再來換吧'); return; }
+          if(it.id === 'arena_x_skill_book' && typeof backpackGet === 'function' && backpackGet('skill_upgrade_book') >= _bpMaxFor('skill_upgrade_book')){ _arenaToast('📖 技能升級書已經 99 本(背包上限),先用掉一些再來換吧'); return; }
           _arenaBuyConfirm(it, function(){
             // 1) 扣證(原子:不足/失敗就中止,不發放)
             var ok = (typeof window._arenaSpendZheng === 'function') ? window._arenaSpendZheng(cost) : false;
@@ -45212,7 +45224,7 @@ window._shopProductCat = function(p){
   var def = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? (BACKPACK_ITEM_DEF[id] || {}) : {};
   if(def.type === 'portrait' || /_portrait$/.test(id)) return 'portrait';   // 肖像(所有 *_portrait)
   if(id.indexOf('pet_food') === 0 || id === 'pet_retrain_book') return 'pet';  // 寵物飼料 ×3 + 寵物重新訓練書(v4.14.0)
-  if(/reset/.test(id)) return 'reset';                                      // 還原/重置(極限還原膠囊/素質重置書/技能重置書/極限重置秘藥/至寶重置靈水)
+  if(/reset/.test(id)) return 'reset';                                      // 還原/重置(極限膠囊重置藥水/素質重置藥水/技能重置藥水/極限重置藥水/至寶重置藥水)
   if(id === 'summon_crystal' || /summon/.test(id)) return 'summon';         // 召喚水晶
   return 'enhance';                                                         // 其餘=強化(英雄經驗書/極限膠囊×4/超越極限果實)
 };
@@ -45601,6 +45613,7 @@ function _shopMaxBuyable(prod){
   if(!prod) return { max: 99, reason: '' };
   if(prod.stock === '限購1' || prod.oneTime === true) return { max: 1, reason: 'one' };
   var _max = 99, _reason = '';
+  try{ _max = _bpMaxFor(prod.id); }catch(_){}   // ★ v5.507.0 單次購買上限跟著背包單項上限
   if(prod.dailyLimit > 0){
     try{ var _rd = Math.max(0, prod.dailyLimit - _shopDailyBought(prod.id)); if(_rd < _max){ _max = _rd; _reason = 'daily'; } }catch(_){}
   }
@@ -45610,7 +45623,7 @@ function _shopMaxBuyable(prod){
   if(prod.monthlyLimit > 0){   /* ★ v5.227.0 每月限購 */
     try{ var _rm = Math.max(0, prod.monthlyLimit - _shopMonthlyBought(prod.id)); if(_rm < _max){ _max = _rm; _reason = 'monthly'; } }catch(_){}
   }
-  try{ var _rb = Math.max(0, 99 - ((typeof backpackGet === 'function') ? backpackGet(prod.id) : 0)); if(_rb < _max){ _max = _rb; _reason = 'bag'; } }catch(_){}
+  try{ var _rb = Math.max(0, _bpMaxFor(prod.id) - ((typeof backpackGet === 'function') ? backpackGet(prod.id) : 0)); if(_rb < _max){ _max = _rb; _reason = 'bag'; } }catch(_){}
   return { max: Math.max(1, _max), reason: _reason };
 }
 
@@ -45648,7 +45661,7 @@ function shopAdjQty(id, delta){
     if(_cur >= _max){
       var _msg = _mb.reason === 'weekly'  ? '🧪 已達本週購買上限數量'
                : _mb.reason === 'monthly' ? '🔁 這個月的免費份額已經領完了,下個月 1 號再來'   /* ★ v5.227.0 */
-               : _mb.reason === 'bag'     ? '🎒 背包已滿(最多持有 99 個)'
+               : _mb.reason === 'bag'     ? '🎒 背包已滿(最多持有 ' + _bpMaxFor((typeof _prod!=='undefined'&&_prod)?_prod.id:'') + ' 個)'
                : '🛒 已達今日購買上限數量';
       _showInGameToast(_msg, '#ffaa44', 2000);
       _next = _max;
@@ -45876,9 +45889,9 @@ async function shopBuyItem(id, _portraitConfirmed){
   if((_knowledgeCoins||0) < total){
     _showInGameToast('💰 知識幣不足！', '#ff6644', 2000); return;
   }
-  const canAdd = 99 - backpackGet(id);
+  const canAdd = _bpMaxFor(id) - backpackGet(id);
   if(canAdd < qty){
-    _showInGameToast(`🎒 背包已滿！（${prod.name} 最多持有99個）`, '#ff8844', 2500); return;
+    _showInGameToast(`🎒 背包已滿！（${prod.name} 最多持有${_bpMaxFor(id)}個）`, '#ff8844', 2500); return;
   }
   // ★ v3.16.46 — 肖像商品:若玩家尚未收錄該英雄,購買前貼心提示(老師需求)
   //   提示「只是外觀圖片、之後解鎖英雄才能套用」→ 確認後以 _portraitConfirmed=true 重跑完成購買
@@ -46286,7 +46299,7 @@ window._lxpsGainLogRows = function(){
     var _isTk = !!(window._TICKET_LEDGER_KEYS && window._TICKET_LEDGER_KEYS[e.it]);
     var html = n > 0 ? ('<span class="gl-got">' + T('拿到', '獲得') + '</span> ' + _esc(_itemNm(e.it)) + ' ×' + n)
                      : ('<span class="gl-use">' + T('沒拿到', '未入袋') + '</span> ' + _esc(_itemNm(e.it)));
-    if(x > 0) html += '<span class="gl-warn">⚠ ' + T('背包已經 99 個滿了,有 ' + x + ' 個沒放進去', '背包已達上限 99,另有 ' + x + ' 個未能放入') + '</span>';
+    if(x > 0) html += '<span class="gl-warn">⚠ ' + T('背包已經滿了(每種最多 999 個),有 ' + x + ' 個沒放進去', '背包已達單項上限(999),另有 ' + x + ' 個未能放入') + '</span>';
     rows.push({ at:(Number(e.at) || 0), cat:(_isTk ? 'ticket' : 'item'), ic:(_isTk ? '🎫' : '🎒'), html:html, src:String(e.s || '') });
   });
 
@@ -46562,8 +46575,8 @@ window._lxpsBagCapRender = function(){
       +   '<div class="bc-num">🎒 ' + (cute ? '背包裝了' : '背包持有') + ' <b>' + n + ' / ' + cap + '</b> ' + (cute ? '格' : '格') + warn
       +     '<span style="font-size:0.62em;color:#a9c8f0;font-weight:700;margin-left:12px;">(' + (cute ? '裝備' : '裝備數') + ')</span></div>'
       +   '<div class="bc-bar"><i style="width:' + pct + '%"></i></div>'
-      +   '<div class="bc-sub">📦 ' + (cute ? '道具 ' + it.kinds + ' 種、一共 ' + it.total + ' 個(每種最多 99 個,不佔格子)'
-                                         : '道具 ' + it.kinds + ' 種・共 ' + it.total + ' 個(每種上限 99 個,不計入格數)') + '</div>'
+      +   '<div class="bc-sub">📦 ' + (cute ? '道具 ' + it.kinds + ' 種、一共 ' + it.total + ' 個(每種最多 999 個,不佔格子)'
+                                         : '道具 ' + it.kinds + ' 種・共 ' + it.total + ' 個(每種上限 999 個,不計入格數)') + '</div>'
       + '</div>'
       + '<button type="button" class="bc-sell" onclick="try{playSfx(\'sfx-sel\',0.6);}catch(_){} window._lxpsOpenSellList();">💰 '
       +   (cute ? '賣出持有物品' : '賣出持有物品') + '</button>';
@@ -48061,7 +48074,7 @@ function useBackpackItem(id){
     setTimeout(() => { highlightUpgradableHeroes(); }, 200);
 
   } else if(id==='stat_reset_book'){
-    _backpackOpenHeroSelect('📕 能力素質重置之書', '選擇要重置素質的英雄', async name=>{
+    _backpackOpenHeroSelect('📕 能力素質重置藥水', '選擇要重置素質的英雄', async name=>{
       const invested = _heroStatInvested[name];
       if(!invested || Object.values(invested).every(v=>v===0)){
         _showInGameToast(`[${name}] 沒有投資任何素質點數。`, '#ff8844', 2000); return;
@@ -48079,8 +48092,8 @@ function useBackpackItem(id){
     }, true);
 
   } else if(id==='capsule_reset_potion'){
-    // ★ v3.13.84 — 極限還原膠囊:還原 1 名英雄所有極限膠囊投資,並退回所有膠囊
-    _backpackOpenHeroSelect('♻️ 極限還原膠囊', '選擇要還原極限膠囊投資的英雄', async name=>{
+    // ★ v3.13.84 — 極限膠囊重置藥水:還原 1 名英雄所有極限膠囊投資,並退回所有膠囊
+    _backpackOpenHeroSelect('♻️ 極限膠囊重置藥水', '選擇要還原極限膠囊投資的英雄', async name=>{
       const _capInv = (typeof _heroCapsuleInvested !== 'undefined' && _heroCapsuleInvested) ? _heroCapsuleInvested[name] : null;
       if(!_capInv || ['hp','atk','sp','spd'].every(s => !(_capInv[s] > 0))){
         _showInGameToast(`[${name}] 沒有任何極限膠囊投資。`, '#ff8844', 2500); return;
@@ -48108,7 +48121,7 @@ function useBackpackItem(id){
     }, true);
 
   } else if(id==='skill_reset_book'){
-    _backpackOpenHeroSelect('📘 技能等級重置之書', '選擇要重置技能等級的英雄', async name=>{
+    _backpackOpenHeroSelect('📘 技能等級重置藥水', '選擇要重置技能等級的英雄', async name=>{
       const levels = _heroSkillLevels[name];
       if(!levels||(levels.s1||0)+(levels.s2||0)===0){
         _showInGameToast(`[${name}] 沒有升級任何技能。`, '#ff8844', 2000); return;
@@ -48120,6 +48133,53 @@ function useBackpackItem(id){
       try{ await gameCloudSave(); }catch(_){}
       _setNavDot('英雄', true);
       _showInGameToast(`📘 [${name}] 技能等級重置！退還 ${refund} 本技能升級書`, '#88aaff', 2500);
+      _renderBackpackMain();
+    }, true);
+
+  } else if(id==='hero_level_reset_potion'){
+    // ★ v5.507.0(2026-12-01・老師「商店新增 英雄等級重置藥水,退回所有的經驗書」)
+    //   英雄退回 Lv.1、經驗歸零;累積經驗(= 已升等級所耗經驗 + 目前經驗條)全部換成經驗書退回背包,大本的先退:
+    //   豪華典藏版 5000 → 精裝版 500 → 普通版 50(不足 50 的零頭捨去)。素質點數依鐵律 1.205(free+invested==lv-1)一併歸零,天賦等級依 _expectedTraitLv 回到 0。
+    //   ⚠ 退回的書放不下背包(每種上限 _bpMaxFor)就整個擋下、不扣藥水;極限膠囊有投資時要先用「極限膠囊重置藥水」(膠囊的解鎖條件跟等級綁在一起)。
+    _backpackOpenHeroSelect('🧴 英雄等級重置藥水', '選擇要退回 Lv.1 的英雄(經驗會換成經驗書退回)', async name=>{
+      try{ if(window._friendHeroEditBlocked && window._friendHeroEditBlocked(name)){ _showInGameToast('好友英雄無法使用重置藥水。', '#ff8844', 2000); return; } }catch(_){}
+      try{ if(window._isAuditPending && window._isAuditPending(name)){ _showInGameToast(`[${name}] 還在審查中,現在不能重置等級。`, '#ff8844', 2400); return; } }catch(_){}
+      const _lvNow = (_heroLevels && _heroLevels[name]) || 1;
+      const _expNow = (_heroExp && _heroExp[name]) || 0;
+      if(_lvNow <= 1 && _expNow <= 0){
+        _showInGameToast(`[${name}] 已經是 Lv.1、沒有經驗,不需要重置。`, '#ff8844', 2200); return;
+      }
+      try{
+        const _cp = _heroCapsuleInvested && _heroCapsuleInvested[name];
+        if(_cp && ((_cp.hp||0) + (_cp.atk||0) + (_cp.sp||0) + (_cp.spd||0)) > 0){
+          _showInGameToast(`[${name}] 還有吃下的極限膠囊,請先用「極限膠囊重置藥水」還原,再重置等級。`, '#ff8844', 3200); return;
+        }
+      }catch(_){}
+      let _totalExp = _expNow;
+      for(let _l = 1; _l < _lvNow; _l++) _totalExp += _expForLevel(_l);
+      const _nP = Math.floor(_totalExp / 5000); let _rem = _totalExp - _nP * 5000;
+      const _nD = Math.floor(_rem / 500);       _rem -= _nD * 500;
+      const _nB = Math.floor(_rem / 50);        _rem -= _nB * 50;
+      const _rf = [['hero_exp_book_premium', _nP, '豪華典藏版'], ['hero_exp_book_deluxe', _nD, '精裝版'], ['hero_exp_book', _nB, '普通版']];
+      for(let _i = 0; _i < _rf.length; _i++){
+        const _room = _bpMaxFor(_rf[_i][0]) - backpackGet(_rf[_i][0]);
+        if(_rf[_i][1] > _room){
+          _showInGameToast(`🎒 背包放不下:要退回 ${_rf[_i][1]} 本${_rf[_i][2]}經驗書,但背包只剩 ${Math.max(0, _room)} 本空位(每種上限 ${_bpMaxFor(_rf[_i][0])})。請先用掉或賣掉一些,藥水沒有被扣掉。`, '#ff8844', 4200); return;
+        }
+      }
+      backpackRemove('hero_level_reset_potion');
+      _heroLevels[name] = 1;
+      _heroExp[name] = 0;
+      _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
+      _heroStatPoints[name] = 0;
+      _heroTraitLevel[name] = 0;
+      try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
+      _rf.forEach(r => { if(r[1] > 0) backpackAdd(r[0], r[1], '英雄等級重置藥水'); });
+      try{ await gameCloudSave(); }catch(_){}
+      try{ if(typeof window._refreshMyRepHeroCloud === 'function') window._refreshMyRepHeroCloud(); }catch(_){}
+      _setNavDot('英雄', true);
+      const _txt = _rf.filter(r => r[1] > 0).map(r => `${r[2]}×${r[1]}`).join('、') || '(經驗不足 50,沒有可退的書)';
+      _showInGameToast(`🧴 [${name}] 已退回 Lv.1!退回經驗書:${_txt}`, '#88ddff', 4200);
       _renderBackpackMain();
     }, true);
 
@@ -48225,8 +48285,8 @@ function useBackpackItem(id){
     }, 200);
 
   } else if(id==='burst_reset_potion'){
-    // ★ v1.0.20260424.0740 — 極限重置秘藥:重置選定英雄的極限爆發等級並退還果實
-    _backpackOpenHeroSelect('⚗️ 極限重置秘藥', '選擇要重置極限爆發的英雄', async name=>{
+    // ★ v1.0.20260424.0740 — 極限重置藥水:重置選定英雄的極限爆發等級並退還果實
+    _backpackOpenHeroSelect('⚗️ 極限重置藥水', '選擇要重置極限爆發的英雄', async name=>{
       const lv = (_heroBurstLevels && _heroBurstLevels[name]) || 0;
       if(lv <= 0){
         _showInGameToast(`[${name}] 的極限爆發等級為 0，無需重置。`, '#ff8844', 2000); return;
@@ -48250,7 +48310,7 @@ function useBackpackItem(id){
     }, true);
 
   } else if(id==='treasure_reset_potion'){
-    // ★ v1.1.0 — 至寶重置靈水:重置選定的台灣至寶等級並退回卷軸
+    // ★ v1.1.0 — 至寶重置藥水:重置選定的台灣至寶等級並退回卷軸
     try{
       const _data = (typeof _taiwanTreasureData !== 'undefined') ? _taiwanTreasureData : {};
       const _ownedIds = Object.keys(_data);
@@ -48296,7 +48356,7 @@ function useBackpackItem(id){
       });
       modal.innerHTML =
         '<div style="max-width:560px;width:92%;max-height:88vh;overflow-y:auto;padding:28px;background:linear-gradient(160deg,rgba(20,40,70,0.98),rgba(8,20,40,0.98));border:2.5px solid rgba(120,200,255,0.55);border-radius:22px;box-shadow:0 0 80px rgba(80,180,255,0.45);">' +
-          '<div style="text-align:center;font-size:32px;font-weight:900;color:#88ccff;margin-bottom:8px;letter-spacing:3px;">💧 至寶重置靈水</div>' +
+          '<div style="text-align:center;font-size:32px;font-weight:900;color:#88ccff;margin-bottom:8px;letter-spacing:3px;">💧 至寶重置藥水</div>' +
           '<div style="text-align:center;font-size:15px;color:#aaccee;margin-bottom:16px;">選擇要重置等級並退回卷軸的至寶</div>' +
           _cardsHtml +
           '<div style="text-align:center;margin-top:16px;">' +
@@ -58035,7 +58095,7 @@ function upgradeBurst(name) {
       使用 <span style="color:#ffcc44;font-weight:800;">1 顆</span> 超越極限果實<br>
       提升 <span style="color:#ff9966;font-weight:800;">【${name}】</span> 的極限爆發<br>
       Lv.${curLv+1} → <span style="color:#ffcc44;font-weight:900;">Lv.${nextLv+1}</span>（效果 +${nextLv*10}%）
-    </div><!-- ★ v5.384.0 老師 2026-11-11:刪除「此操作無法反悔」(商店有極限重置秘藥) -->
+    </div><!-- ★ v5.384.0 老師 2026-11-11:刪除「此操作無法反悔」(商店有極限重置藥水) -->
     <div style="display:flex;gap:calc(var(--u)*0.5);justify-content:center;flex-wrap:wrap;">
       <button id="_burst_yes" style="padding:calc(var(--u)*0.45) calc(var(--u)*1.2);font-size:calc(var(--u)*1.05);font-weight:800;white-space:nowrap;
         background:rgba(255,140,0,0.25);border:max(2px,calc(var(--u)*0.09)) solid #ffaa44;color:#ffcc88;
@@ -58278,7 +58338,7 @@ function investStat(name, stat) {
       確定要將 <span style="color:#ffcc44;font-weight:800;">1 點</span> 素質投資到<br>
       <span style="color:#88ddff;font-weight:800;">【${name}】</span> 的 <span style="color:#${stat==='hp'?'ff8888':stat==='atk'?'ffaa44':stat==='sp'?'cc88ff':'44ddff'};font-weight:800;">${label}</span> 嗎？
     </div>
-    <div style="margin-bottom:22px;"></div><!-- ★ v5.384.0 老師 2026-11-11:刪除「此操作無法反悔」(商店有能力素質重置之書) -->
+    <div style="margin-bottom:22px;"></div><!-- ★ v5.384.0 老師 2026-11-11:刪除「此操作無法反悔」(商店有能力素質重置藥水) -->
     <div style="display:flex;gap:12px;justify-content:center;">
       <button id="_invest_yes" style="padding:12px 40px;font-size:22px;font-weight:800;
         background:rgba(120,80,255,0.3);border:2px solid #aa77ff;color:#cc99ff;
