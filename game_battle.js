@@ -19850,7 +19850,13 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '學者':           { url: _BV_RAW('學者動畫.mp4'), skin: 'wisdom_light' },
   '神射手':         { url: _BV_RAW('神射手動畫.mp4'), skin: 'cloud_shot' },
   '舞者':           { url: _BV_RAW('舞者動畫.mp4'), skin: 'graceful_dance' },
-  '光法師':         { url: _BV_RAW('光法師動畫.mp4'), skin: 'holy_descend' }
+  '光法師':         { url: _BV_RAW('光法師動畫.mp4'), skin: 'holy_descend' },
+  '聖騎士':        { url: _BV_RAW('聖騎士動畫.mp4'), skin: 'temple_pillar' },
+  '武鬥家':        { url: _BV_RAW('武鬥家動畫.mp4'), skin: 'iron_fist' },
+  '守衛':          { url: _BV_RAW('守衛動畫.mp4'), skin: 'iron_oath' },
+  '神偷':          { url: _BV_RAW('神偷動畫.mp4'), skin: 'phantom_thief' },
+  '機械師':        { url: _BV_RAW('機械師動畫.mp4'), skin: 'steel_innov' },
+  '木靈使':        { url: _BV_RAW('木靈使動畫.mp4'), skin: 'ancient_tree' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
