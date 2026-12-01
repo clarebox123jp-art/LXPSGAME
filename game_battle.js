@@ -19871,7 +19871,11 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   /* ★ v5.519.0 SR 爆發動畫第 7 批:主廚/美容師/魔法少女(原版+異性版)。原版 skin:'default'=預設立繪;異性版 altSkin = chef_alt/beauty_alt/magical_alt */
   '主廚':          { url: _BV_RAW('主廚動畫.mp4'), skin: 'default', altUrl: _BV_RAW('主廚_異性版動畫.mp4'), altSkin: 'chef_alt' },
   '美容師':        { url: _BV_RAW('美容師動畫.mp4'), skin: 'default', altUrl: _BV_RAW('美容師_異性版動畫.mp4'), altSkin: 'beauty_alt' },
-  '魔法少女':      { url: _BV_RAW('魔法少女動畫.mp4'), skin: 'default', altUrl: _BV_RAW('魔法少女_異性版動畫.mp4'), altSkin: 'magical_alt' }
+  '魔法少女':      { url: _BV_RAW('魔法少女動畫.mp4'), skin: 'default', altUrl: _BV_RAW('魔法少女_異性版動畫.mp4'), altSkin: 'magical_alt' },
+  /* ★ v5.520.0 SR 爆發動畫第 8 批(最後一批):漫畫家/太空人/點心師傅(原版+異性版)。原版 skin:'default'=預設立繪;異性版 altSkin = manga_alt/astro_alt/pastry_alt */
+  '漫畫家':        { url: _BV_RAW('漫畫家動畫.mp4'), skin: 'default', altUrl: _BV_RAW('漫畫家_異性版動畫.mp4'), altSkin: 'manga_alt' },
+  '太空人':        { url: _BV_RAW('太空人動畫.mp4'), skin: 'default', altUrl: _BV_RAW('太空人_異性版動畫.mp4'), altSkin: 'astro_alt' },
+  '點心師傅':      { url: _BV_RAW('點心師傅動畫.mp4'), skin: 'default', altUrl: _BV_RAW('點心師傅_異性版動畫.mp4'), altSkin: 'pastry_alt' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
