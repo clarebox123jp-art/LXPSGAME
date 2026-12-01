@@ -18749,6 +18749,7 @@ function _showBurstCinematic(h, bd){
     'background-image:url("' + './%E9%9B%86%E4%B8%AD%E6%95%88%E6%9E%9C%E7%B7%9A.gif' + '");',
     'background-size:cover;background-position:center;',
     'background-repeat:no-repeat;',
+    'filter:brightness(0) invert(1);',   /* ★ v5.517.0(老師需求)爆發集中效果線改純白色 */
     'opacity:0;transition:opacity 0.15s ease-in;'
   ].join('');
   gc.appendChild(speedLines);
@@ -19856,7 +19857,13 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '守衛':          { url: _BV_RAW('守衛動畫.mp4'), skin: 'iron_oath' },
   '神偷':          { url: _BV_RAW('神偷動畫.mp4'), skin: 'phantom_thief' },
   '機械師':        { url: _BV_RAW('機械師動畫.mp4'), skin: 'steel_innov' },
-  '木靈使':        { url: _BV_RAW('木靈使動畫.mp4'), skin: 'ancient_tree' }
+  '木靈使':        { url: _BV_RAW('木靈使動畫.mp4'), skin: 'ancient_tree' },
+  /* ★ v5.517.0 SR 爆發動畫第 5 批:凡人/吟遊詩人/軍師/警長/鐵匠(原版+異性版)。鐵匠原版 skin:'default'=沒換皮膚的預設立繪;異性版穿 smith_alt;軍師用 Lv20 肖像(孔明) */
+  '凡人':          { url: _BV_RAW('凡人動畫.mp4'), skin: 'ordinary_might' },
+  '吟遊詩人':      { url: _BV_RAW('吟遊詩人動畫.mp4'), skin: 'bard_shop3' },
+  '軍師':          { url: _BV_RAW('軍師動畫.mp4'), skin: 'strategist_lv20' },
+  '警長':          { url: _BV_RAW('警長動畫.mp4'), skin: 'iron_law' },
+  '鐵匠':          { url: _BV_RAW('鐵匠動畫.mp4'), skin: 'default', altUrl: _BV_RAW('鐵匠_異性版動畫.mp4'), altSkin: 'smith_alt' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
@@ -19883,7 +19890,7 @@ window._bvUrlFor = function(name){
     if(e.altUrl && e.altSkin){
       if(_ch === e.altSkin) return e.altUrl;
     }
-    if(e.skin && _ch !== e.skin) return null;   /* ★ v5.511.0 SR:只有穿對應皮膚才播 */
+    if(e.skin && !(_ch === e.skin || (e.skin === 'default' && (!_ch || _ch === 'default')))) return null;   /* ★ v5.511.0 SR:只有穿對應皮膚才播 ｜★ v5.517.0 skin:'default'=預設立繪(鐵匠原版)也算「穿著」 */
     return e.url;
   }catch(_){ return null; }
 };window._SKILL_VIDEO_DB = window._SKILL_VIDEO_DB || {
