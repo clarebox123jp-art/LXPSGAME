@@ -19863,7 +19863,11 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '吟遊詩人':      { url: _BV_RAW('吟遊詩人動畫.mp4'), skin: 'bard_shop3' },
   '軍師':          { url: _BV_RAW('軍師動畫.mp4'), skin: 'strategist_lv20' },
   '警長':          { url: _BV_RAW('警長動畫.mp4'), skin: 'iron_law' },
-  '鐵匠':          { url: _BV_RAW('鐵匠動畫.mp4'), skin: 'default', altUrl: _BV_RAW('鐵匠_異性版動畫.mp4'), altSkin: 'smith_alt' }
+  '鐵匠':          { url: _BV_RAW('鐵匠動畫.mp4'), skin: 'default', altUrl: _BV_RAW('鐵匠_異性版動畫.mp4'), altSkin: 'smith_alt' },
+  /* ★ v5.518.0 SR 爆發動畫第 6 批:偵探/煉丹小藥童/偶像歌手(原版+異性版)。原版 skin:'default'=預設立繪;異性版 altSkin = detective_alt/apothec_alt/idol_alt */
+  '偵探':          { url: _BV_RAW('偵探動畫.mp4'), skin: 'default', altUrl: _BV_RAW('偵探_異性版動畫.mp4'), altSkin: 'detective_alt' },
+  '煉丹小藥童':    { url: _BV_RAW('煉丹小藥童動畫.mp4'), skin: 'default', altUrl: _BV_RAW('煉丹小藥童_異性版動畫.mp4'), altSkin: 'apothec_alt' },
+  '偶像歌手':      { url: _BV_RAW('偶像歌手動畫.mp4'), skin: 'default', altUrl: _BV_RAW('偶像歌手_異性版動畫.mp4'), altSkin: 'idol_alt' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
