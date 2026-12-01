@@ -12453,7 +12453,8 @@ window._lxpsAdvPrepGate = function(stage, next){
         try{
           if(!h || !h.name) return;
           var e = _db[h.name];
-          if(e && e.url) items.push({ u:((typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || e.url), t:'media' });   /* ★ v5.472.0 依皮膚 */
+          var _bvU = (e && e.url) ? ((typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (e.skin ? null : e.url)) : null;   /* ★ v5.472.0 依皮膚 ｜★ v5.511.0 skin 條目(SR)未穿對應皮膚不預載 */
+          if(_bvU) items.push({ u:_bvU, t:'media' });
           // 技能影片（如魔劍姬「神魔滅殺」）一併納入
           var sv = (window._SKILL_VIDEO_DB || {})[h.name];
           if(sv && sv.url) items.push({ u:sv.url, t:'media' });

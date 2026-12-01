@@ -5493,7 +5493,7 @@ function _onPortraitSwitcherClick(heroName, portraitId){
 //   只要在 _BURST_VIDEO_DB 加一筆,戰鬥爆發與圖鑑欣賞同時生效,無需改此邏輯)。
 function _codexVideoUrlFor(name){
   try{
-    if(window._BURST_VIDEO_DB && window._BURST_VIDEO_DB[name] && window._BURST_VIDEO_DB[name].url) return (typeof window._bvUrlFor === 'function' ? window._bvUrlFor(name) : null) || window._BURST_VIDEO_DB[name].url;   /* ★ v5.472.0 依皮膚選原版/異性版 */
+    if(window._BURST_VIDEO_DB && window._BURST_VIDEO_DB[name] && window._BURST_VIDEO_DB[name].url) return (typeof window._bvUrlFor === 'function' ? window._bvUrlFor(name) : null) || (window._BURST_VIDEO_DB[name].skin ? null : window._BURST_VIDEO_DB[name].url);   /* ★ v5.472.0 依皮膚選原版/異性版 ｜★ v5.511.0 skin 條目未穿皮膚不播 */
     if(window._SKILL_VIDEO_DB && window._SKILL_VIDEO_DB[name] && window._SKILL_VIDEO_DB[name].url) return window._SKILL_VIDEO_DB[name].url;
   }catch(_){}
   return null;
@@ -19550,7 +19550,7 @@ function execBurst(side, pos, expectedName){
   var _bvP2Ok = !!(_bvEntry && _bvEntry.bossSide
     && typeof _adventureMode !== 'undefined' && _adventureMode
     && typeof _adventureStage !== 'undefined' && _adventureStage === 'china');
-  var _bvUrl = (_bvEntry && (side === 'p1' || _bvP2Ok)) ? ((side === 'p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || _bvEntry.url) : null;   /* ★ v5.472.0 我方依皮膚選原版/異性版 */
+  var _bvUrl = (_bvEntry && (side === 'p1' || _bvP2Ok)) ? ((side === 'p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_bvEntry.skin ? null : _bvEntry.url)) : null;   /* ★ v5.472.0 我方依皮膚選原版/異性版 ｜★ v5.511.0 skin 條目未穿皮膚=無影片,走原路徑 */
   // ★ v5.22.0 — 老師需求「所有爆發技動畫結束後才生效傷害/治療;點跳過=同時跳過動畫並立即生效」:
   //   移除 v4.33.0 的世界BOSS排除(_bvInWB)——世界BOSS戰中有爆發影片的英雄也改走
   //   「影片結束/跳過才放 GIF 特效+傷害/治療」重排路徑(先前 WB 內效果在 1.2 秒就生效、
@@ -19829,7 +19829,15 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '動物學家':       { url: _BV_RAW('動物學家動畫.mp4') },
   '小力':           { url: _BV_RAW('小力動畫.mp4') },
   '幼兒園小孩':     { url: _BV_RAW('幼兒園小孩動畫.mp4') },
-  '機關王雙人組':   { url: _BV_RAW('機關王雙人組動畫.mp4') }
+  '機關王雙人組':   { url: _BV_RAW('機關王雙人組動畫.mp4') },
+  // ★ v5.511.0(老師 12-01)SR 爆發動畫第 1 批 5 位(依使用率;新檔名,不需 bump _BV_ASSET_VER,仍 '11')。
+  //   老師裁定:所有 SR「只有穿上對應皮膚才播」⇒ 條目帶 skin(商店皮膚 id,hero_db.js),
+  //   _bvUrlFor 未穿該皮膚回 null,戰鬥/圖鑑/預熱/再行動各處 fallback 遇 skin 也不退回 url(視為無動畫)。
+  '劍士':           { url: _BV_RAW('劍士動畫.mp4'),   skin: 'sword_master' },
+  '祭司':           { url: _BV_RAW('祭司動畫.mp4'),   skin: 'dawn_breeze' },
+  '刺客':           { url: _BV_RAW('刺客動畫.mp4'),   skin: 'shadow_rose' },
+  '陰陽師':         { url: _BV_RAW('陰陽師動畫.mp4'), skin: 'four_saints' },
+  '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky' }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
@@ -19852,14 +19860,14 @@ window._bvUrlFor = function(name){
   try{
     var e = window._BURST_VIDEO_DB && window._BURST_VIDEO_DB[name];
     if(!e || !e.url) return null;
+    var _ch = (typeof _heroPortraitChoice !== 'undefined' && _heroPortraitChoice) ? _heroPortraitChoice[name] : null;
     if(e.altUrl && e.altSkin){
-      var _ch = (typeof _heroPortraitChoice !== 'undefined' && _heroPortraitChoice) ? _heroPortraitChoice[name] : null;
       if(_ch === e.altSkin) return e.altUrl;
     }
+    if(e.skin && _ch !== e.skin) return null;   /* ★ v5.511.0 SR:只有穿對應皮膚才播 */
     return e.url;
   }catch(_){ return null; }
-};
-window._SKILL_VIDEO_DB = window._SKILL_VIDEO_DB || {
+};window._SKILL_VIDEO_DB = window._SKILL_VIDEO_DB || {
   // 英雄名 → 特定技能+條件才播(魔劍姬僅在爆發「魔尊覺醒」再行動狀態下的 0 消耗 S1)
   '魔劍姬‧伊莉雅': {
     skill: '神魔滅殺',
@@ -20021,7 +20029,7 @@ window._bvPrewarmBattle = function(){
         // ── 爆發影片 ──
         var _e = (window._BURST_VIDEO_DB || {})[h.name];
         if(_e && _e.url){
-          if(!isP2) window._bvPrewarmPush((typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || _e.url);   // 我方一律可能播(★ v5.472.0 依皮膚)
+          if(!isP2){ var _pwU = (typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_e.skin ? null : _e.url); if(_pwU) window._bvPrewarmPush(_pwU); }   // 我方一律可能播(★ v5.472.0 依皮膚 ｜★ v5.511.0 skin 條目未穿皮膚不預熱)
           else if(_e.bossSide && _cnAdv) window._bvPrewarmPush(_e.url);  // 敵方僅中國關 BOSS 版
         }
         // ── 爆發 GIF 特效(小檔,直接 Image 預載;不進串行佇列) ──
@@ -20448,7 +20456,8 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
     var _bvRbP2 = !!(_bvRbE && _bvRbE.bossSide
       && typeof _adventureMode !== 'undefined' && _adventureMode
       && typeof _adventureStage !== 'undefined' && _adventureStage === 'china');
-    if(_bvRbE && (side==='p1' || _bvRbP2) && !window._bvSuppressInRunBurst) _playBurstVideo((side==='p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || _bvRbE.url);   /* ★ v5.472.0 */
+    var _bvRbU = _bvRbE ? ((side==='p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || (_bvRbE.skin ? null : _bvRbE.url)) : null;   /* ★ v5.511.0 skin 條目未穿皮膚不播 */
+    if(_bvRbU && (side==='p1' || _bvRbP2) && !window._bvSuppressInRunBurst) _playBurstVideo(_bvRbU);   /* ★ v5.472.0 */
   }catch(_){}
   try{ window._bvSuppressInRunBurst = false; }catch(_){}
 
