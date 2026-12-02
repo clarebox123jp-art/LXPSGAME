@@ -61338,7 +61338,8 @@ window._rrqPickCollect = function(){
   var out = { heroes:[], treasures:[], coins:0, crystal:0, tickets:{} };
   if(!P || !P.avail) return out;
   var A = P.avail, S = P.state;
-  Object.keys(S.selH).forEach(function(n){ if(A.heroes[n] && A.heroes[n].st !== 'owned') out.heroes.push(n); });          // 已擁有才擋(查無/移除可送,GM 端建議駁回)
+  var _ownLocal = {}; try{ ((typeof advGetUnlockedHeroes === 'function') ? (advGetUnlockedHeroes() || []) : []).forEach(function(n){ if(n) _ownLocal[n] = 1; }); }catch(_eOL){}   // ★ v5.523.4 本機已擁有也擋(雲端還沒同步到的那幾秒)
+  Object.keys(S.selH).forEach(function(n){ if(A.heroes[n] && A.heroes[n].st !== 'owned' && !_ownLocal[n]) out.heroes.push(n); });          // 已擁有才擋(查無/移除可送,GM 端建議駁回)
   Object.keys(S.selT).forEach(function(id){ if(A.treasures[id] && A.treasures[id].st !== 'owned') out.treasures.push(id); });
   out.coins = Math.max(0, Math.min(A.coins.max, S.qty.coins || 0));
   out.crystal = Math.max(0, Math.min(A.crystal.max, S.qty.crystal || 0));
@@ -61464,7 +61465,10 @@ window._openRescueReq = async function(){
   //   學生勾選 → claims.lostHeroes 送審,老師核對後用既有補發工具補回(寫新的合法解鎖紀錄)。
   //   資料來源同 _rrqLatest(本地帳本),塞既有 claims 物件免改 rules。
   var _lostNames = [];
-  Object.keys(_rrqLatest).forEach(function(n){ if(_rrqLatest[n] && _rrqLatest[n].source === 'audit_error_recovered') _lostNames.push(n); });
+  // ★ v5.523.4 — 已經擁有的角色不列入「遺失要回來」(根因:本機帳本最後一筆停在 audit_error_recovered,
+  //   但角色後來又回到手上〔老師補發/換券/跨槽合併〕⇒ 學生對「已擁有」的 UR 送出救回申請)
+  var _rrqOwnedSet = {}; _rrqOwned.forEach(function(n){ if(n) _rrqOwnedSet[n] = 1; });
+  Object.keys(_rrqLatest).forEach(function(n){ if(_rrqLatest[n] && _rrqLatest[n].source === 'audit_error_recovered' && !_rrqOwnedSet[n]) _lostNames.push(n); });
   _lostNames.sort();
   var _lostSection = '';
   if(_lostNames.length){
@@ -61606,6 +61610,16 @@ window._rescueReqSubmit = async function(_modal, _btn){
         if(_cb && _cb.checked && _h && _lost.indexOf(_h) < 0) _lost.push(_h);
       });
     }
+    // ★ v5.523.4 — 送出前再濾一次「已擁有」(本機持有 + 雲端核對結果),已擁有的不送救回
+    try{
+      const _ownNow = {};
+      ((typeof advGetUnlockedHeroes === 'function') ? (advGetUnlockedHeroes() || []) : []).forEach(function(n){ if(n) _ownNow[n] = 1; });
+      const _pkA = (window._rrqPick && window._rrqPick.avail && window._rrqPick.avail.heroes) ? window._rrqPick.avail.heroes : {};
+      for(let _li = _lost.length - 1; _li >= 0; _li--){
+        const _ln = _lost[_li];
+        if(_ownNow[_ln] || (_pkA[_ln] && _pkA[_ln].st === 'owned')) _lost.splice(_li, 1);
+      }
+    }catch(_eOwn){}
     if(_lost.length){ _claims.lostHeroes = _lost; _anyChecked = true; }
   }catch(_eLost){}
   // ★ v5.253.0 — 逐項救援選單 + 打字申訴 → claims.items / claims.appeal(並同步舊 6 大類布林,讓舊版 GM 畫面也看得到大類)
