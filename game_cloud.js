@@ -7367,7 +7367,7 @@
   // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
   //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;
   //   打開工具先讀快取;版本不同才要求重新清查。
-  window._LXPS_PLC_RULE = 'v5.524.2';   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
+  window._LXPS_PLC_RULE = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
   window._fbAdminPlcCacheLoad = async function(){
     var sn = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'));
     if(!sn.exists()) return null;
@@ -20307,7 +20307,7 @@
     var _inbox = [];
     try{
       var _ibs = await getDocs(collection(_fbDb, 'gmClassRewards', uid, 'items'));
-      _ibs.forEach(function(d){ var _x = d.data() || {}; _inbox.push({ id:d.id, at:(Number(_x.at) || 0), merit:String(_x.merit || ''), items:(Array.isArray(_x.itemsLabel) ? _x.itemsLabel.join('|') : ''), used:false }); });
+      _ibs.forEach(function(d){ var _x = d.data() || {}; _inbox.push({ id:d.id, at:(Number(_x.at) || 0), merit:String(_x.merit || ''), items:(Array.isArray(_x.itemsLabel) ? _x.itemsLabel.join('|') : ''), used:false, raw:_x }); });
     }catch(_eIb){ /* 收件箱讀不到只影響名目顯示，不影響判定 */ }
     var _meritOf = function(_g){
       if(_g.merit) return String(_g.merit);
@@ -20339,6 +20339,36 @@
               (_g.kind === 'compensation') ? '學生補償工具' : (_g.by || ''));
       });
     }catch(_e1){ _warn.push('課堂獎勵發放紀錄讀取失敗：' + ((_e1 && _e1.message) || _e1)); }
+    // ★★ v5.524.4(老師回報:林昕佑「進步前三名」老師發的魔劍姬,清查卻說老師沒發過、列進建議刪除)★★
+    //   根因:這裡只認 gmGiftLog(發放日誌)。課堂獎勵真正送到學生手上的是收件箱 gmClassRewards/{uid}/items,
+    //   gmGiftLog 是另外 fire-and-forget 寫的一份,寫失敗或舊版沒寫 ⇒ 稽核就以為老師沒發過。
+    //   修法:收件箱裡「學生已領取」、含 UR 卷或 UR 英雄、而且 gmGiftLog 對不到(rewardId 相同或建立時間差 ≤ 2 分鐘且內容相同)的,
+    //   補算成老師發放(標「取自學生收件箱」)。同一筆只算一次,不會和 gmGiftLog 重複。
+    try{
+      var _glog = [];
+      try{ var _gs2 = await getDocs(query(collection(_fbDb, 'gmGiftLog'), where('uid', '==', uid))); _gs2.forEach(function(x){ _glog.push(x.data() || {}); }); }catch(_){}
+      var _claimedIds = {};
+      try{ var _pd0 = _dRawMain1 || {}; if(Array.isArray(_pd0._gmcrClaimed)) _pd0._gmcrClaimed.forEach(function(id){ _claimedIds[String(id)] = 1; }); }catch(_){}
+      var _sameP = function(p1, p2){ return (p1.ticketN || 0) === (p2.ticketN || 0) && (p1.heroes || []).join('|') === (p2.heroes || []).join('|'); };
+      for(var _bi = 0; _bi < _inbox.length; _bi++){
+        var _b = _inbox[_bi], _bx = _b.raw || {};
+        var _pb = window._lxpsParseGrantDoc(_bx.reward, Array.isArray(_bx.itemsLabel) ? _bx.itemsLabel : []);
+        var _urHb = (_pb.heroes || []).filter(function(n){ return _urSet[n]; });
+        if(!(_pb.ticketN > 0) && !_urHb.length) continue;
+        var _matched = _glog.some(function(_g){
+          if(_g.rewardId && _g.rewardId === _b.id) return true;
+          var _gp = window._lxpsParseGrantItems(Array.isArray(_g.items) ? _g.items : []);
+          return Math.abs((Number(_g.at) || 0) - _b.at) <= 120000 && _sameP(_gp, _pb);
+        });
+        if(_matched) continue;
+        var _isClaimed = !!_claimedIds[_b.id];
+        if(!_isClaimed){
+          try{ var _csB = await getDoc(doc(_fbDb, 'gmClassRewardClaims', uid + '_' + _b.id)); _isClaimed = !!(_csB && (typeof _csB.exists === 'function' ? _csB.exists() : _csB.exists)); }catch(_){}
+        }
+        if(!_isClaimed) continue;   // 還沒領的不算(領了才是學生的)
+        _push('課堂獎勵', ((_b.merit || String(_bx.label || '課堂獎勵')) + '(取自學生收件箱)'), _b.at, { ticketN: _pb.ticketN || 0, treTicketN: _pb.treTicketN || 0, heroes: _urHb }, '發放日誌缺漏・以收件箱為準');
+      }
+    }catch(_eIbG){ _warn.push('學生收件箱補對失敗：' + ((_eIbG && _eIbG.message) || _eIbG)); }
     // (b) 虛寶序號 redeemCodes
     try{
       var _rs = await getDocs(query(collection(_fbDb, 'redeemCodes'), where('redeemedBy', '==', uid)));

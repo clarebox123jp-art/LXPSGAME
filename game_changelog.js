@@ -17,6 +17,20 @@
 // ════════════════════════════════════════════════════════════════════════
 
 window.GAME_CHANGELOG = [
+  // v5.524.4 — 老師發的 UR 一定會被算進對帳(玩家公告)
+  // ★ v5.524.4 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.517.0 那筆退場。
+  {
+    ver: 'v5.524.4',
+    date: '2026-12-03',
+    title: '✅ 老師發的 UR 對帳更準',
+    brief: [
+      '✅ 你在「🎁 GM 獎勵」領過的 UR 英雄或 UR 自選召喚卷,老師對帳時一定會被算成老師發的,不會被誤會成多拿。'
+    ],
+    items: [
+      '★ v5.524.4【根因】老師回報林昕佑「進步前三名」老師發的魔劍姬被清查判成老師沒發、列入建議刪除:_fbAdminAuditOnePlayerRewards 只認 gmGiftLog(另外 fire-and-forget 寫的發放日誌),日誌缺漏時就以為老師沒發。',
+      '★ v5.524.4【修法】game_cloud.js 單人對帳補讀學生收件箱 gmClassRewards/{uid}/items:已領取(gmClassRewardClaims 或 _gmcrClaimed)、含 UR 卷或 UR 英雄、而 gmGiftLog 對不到(rewardId 相同或 ±2 分鐘且內容相同)的,補算老師發放(標「取自學生收件箱」)。_LXPS_PLC_RULE 改 v5.524.4 ⇒ 汙染清理舊快取標過期、提示重新清查。全體稽核中心(_fbAdminScanURTicketAudit)仍只看 gmGiftLog,刪除前請以單人查核為準。'
+    ],
+  },
   // v5.524.3 — UR 被回收時會收到說明通知(玩家公告)
   // ★ v5.524.3 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.516.0 那筆退場。
   {
@@ -302,24 +316,7 @@ window.GAME_CHANGELOG = [
       '★ v5.518.0【素材總表】asset_manifest.json 補上 6 支影片,count 1667→1673、totalBytes +6599371、generatedFor v5.518.0。'
     ],
   },
-  // v5.517.0 — SR 英雄 5 位穿皮膚有爆發動畫(玩家公告)
-  // ★ v5.517.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.497.0 那筆退場。
-  {
-    ver: 'v5.517.0',
-    date: '2026-12-01',
-    title: '🎬 再有 5 位 SR 英雄有爆發動畫了',
-    brief: [
-      '🎬 凡人「平凡之力」、吟遊詩人「吟風醉月」、軍師「Lv20 孔明」、警長「鐵血執法」,還有鐵匠(原版和女生版「星火鍛魂」),穿上對應的造型放爆發技能時,會播放專屬的 3 秒動畫!',
-      '👗 要穿上對應的皮膚才會播;沒穿的話跟原本一樣。',
-      '⚪ 爆發技能的集中效果線改成白色,看起來更清爽。'
-    ],
-    items: [
-      '★ v5.517.0【視覺】game_battle.js 爆發集中效果線(#burst-speed-lines)加 filter:brightness(0) invert(1) 轉純白(老師需求);素材 GIF 不動。',
-      '★ v5.517.0【爆發動畫】repo 根目錄新增 凡人/吟遊詩人/軍師/警長/鐵匠/鐵匠_異性版動畫.mp4(Google Vids 原片剪成 3.000 秒、540×960、24fps);game_battle.js _BURST_VIDEO_DB 新增 5 筆(skin: ordinary_might/bard_shop3/strategist_lv20/iron_law/default,鐵匠另有 altUrl+altSkin smith_alt)。',
-      '★ v5.517.0【實作】window._bvUrlFor:skin 為 \'default\' 時,未換肖像(或選 default)也視為穿著,讓沒有商店皮膚的鐵匠原版也能播;其餘條目行為不變。',
-      '★ v5.517.0【素材總表】asset_manifest.json 補上 6 支影片,count 1661→1667、totalBytes +6,297,883、generatedFor v5.517.0。'
-    ],
-  },
+  // v5.517.0 — SR 英雄 5 位穿皮膚有爆發動畫(玩家公告)(已退場;v5.524.4 那輪移除)
   // v5.516.0 — SR 英雄 6 位穿皮膚有爆發動畫(玩家公告)(已退場;v5.524.3 那輪移除)
   // v5.515.0 — SR 英雄 6 位穿皮膚有爆發動畫(玩家公告)(已退場;v5.524.2 那輪移除)
   // v5.514.0 — SR 英雄 6 位穿皮膚有爆發動畫(玩家公告)(已退場;v5.524.1 那輪移除)
