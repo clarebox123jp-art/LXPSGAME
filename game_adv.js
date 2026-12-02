@@ -32378,7 +32378,7 @@ window.gameCloudLoad = async function(uid) {
       const _live = _r[0].status === 'fulfilled' ? _r[0].value : null;
       const _safe = _r[1].status === 'fulfilled' ? _r[1].value : null;
       const _main = _r[2].status === 'fulfilled' ? _r[2].value : null;
-      try{ window._lxpsLastRawSlots = { uid: uid, slots: [_main, _live, _safe] }; }catch(_){}   /* ★ v5.280.0 給永久擁有證明登入對帳用 */
+      try{ window._lxpsLastRawSlots = { uid: uid, slots: [_main, _live, _safe], at: Date.now() }; }catch(_){}   /* ★ v5.280.0 給永久擁有證明登入對帳用 ｜★ v5.523.2 加 at:登入後 30 秒內的「已領清單」預篩可直接沿用,不再重讀主檔 */
       if(!_r.some(x => x.status === 'fulfilled')){
         const _e = new Error('三槽全部讀取失敗');
         _e._allSlotsFailed = true;

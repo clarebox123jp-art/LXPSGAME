@@ -11488,6 +11488,21 @@
   };
 
   // 玩家:登入時自動領取所有「尚未領過」的有效全體獎勵。回傳已領清單供通知。
+  /* ★ v5.523.2(老師「繼續優化」— 登入時 Firebase 讀取次數)— 登入讀檔(gameCloudLoad)剛從伺服器讀過主檔,
+     登入後緊接著的「已領清單預篩」(全體獎勵、課堂獎勵收件匣)不必每個功能各自再 getDocFromServer 一次:
+     30 秒內同一個 uid 直接沿用那份(包成和 DocumentSnapshot 一樣的 exists()/data() 介面),超過或沒有才照舊讀伺服器。
+     只用在「預篩」:真正領取時的防重複仍是認領文件＋主檔 transaction,所以沿用稍舊的資料最多讓已領的那筆多顯示一下,不會重複發。 */
+  window._lxpsMainDocRecent = async function(uid){
+    try{
+      const _rs = window._lxpsLastRawSlots;
+      if(_rs && _rs.uid === uid && _rs.at && (Date.now() - _rs.at) < 30000 && Array.isArray(_rs.slots) && _rs.slots[0] && typeof _rs.slots[0] === 'object'){
+        const _d = _rs.slots[0];
+        return { exists: function(){ return true; }, data: function(){ return _d; } };
+      }
+    }catch(_){}
+    return getDocFromServer(doc(_fbDb, 'players', uid));
+  };
+
   window._fbClaimGlobalRewards = async function(){
     const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
     if(!_uid || !_fbDb) return { claimed: [] };
@@ -11522,7 +11537,7 @@
     // 讀玩家主檔的「已領快取」_grClaimed,先跳過已領,省去 transaction
     let _claimedCache = [];
     try{
-      const _ps = await getDocFromServer(doc(_fbDb, 'players', _uid));
+      const _ps = await window._lxpsMainDocRecent(_uid);   // ★ v5.523.2 登入 30 秒內沿用剛讀到的主檔(只是預篩,權威仍是認領文件＋transaction)
       if(_ps.exists()){
         const _pd = _ps.data() || {};
         if(Array.isArray(_pd._grClaimed)) _claimedCache = _pd._grClaimed.slice();
@@ -12068,7 +12083,7 @@
     // 讀玩家主檔「已領快取」_gmcrClaimed → 過濾已領(權威仍是認領文件,快取只是省領取重試/避免顯示已領)
     let _claimedCache = [];
     try{
-      const _ps = await getDocFromServer(doc(_fbDb, 'players', _uid));
+      const _ps = await window._lxpsMainDocRecent(_uid);   // ★ v5.523.2 登入 30 秒內沿用剛讀到的主檔(只是預篩,領取時 transaction 仍擋重複)
       if(_ps.exists()){
         const _pd = _ps.data() || {};
         if(Array.isArray(_pd._gmcrClaimed)) _claimedCache = _pd._gmcrClaimed.slice();
