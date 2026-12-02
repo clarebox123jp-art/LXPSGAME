@@ -7278,7 +7278,8 @@
     var hist = _plArr(d, '_heroUnlockHistory'), own = {}, foreign = {};
     hist.forEach(function(e){ if(!e || !e.name) return; if(!e.uid || String(e.uid).slice(0, 12) === u12) own[e.name] = 1; else foreign[e.name] = 1; });
     var keep = _plKeepSet(d);
-    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR' || !!keep[n]; });
+    // ★ v5.524.2(老師「UR 特別把關,只要是超過帳本的 UR,即使有培育還是要回收培育相對少的那隻」)⇒ UR 不在這裡合法化,交給 UR 對帳
+    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR' || (r === 'SSR' && !!keep[n]); });
   };
   var _plKey = function(e){ return [e && e.at, e && (e.name || e.id), e && e.uid, e && e.source].join('|'); };
   window._fbAdminPollutionScan = async function(onProg){
@@ -20602,6 +20603,26 @@
       legitLeft: _urTkLegit, held: _urTkHeld, heldGm: _urTkHeldGm, heldBase: _urTkHeldBase, src: _urTkSrc,
       surplus: Math.max(0, _urTkHeld - _urTkLegit), short: Math.max(0, _urTkLegit - _urTkHeld)
     };
+    // ★★ v5.524.2(老師 2026-12-03「UR 特別把關,只要是超過帳本的 UR,即使有培育還是要回收培育相對少的那隻,
+    //    有命星的代表學生特別培養且用了珍貴的 UR」)— 回收建議:多出來幾隻,就從「不是老師直接發的」UR 裡挑培育最少的那幾隻。
+    //    培育分數 = 點亮命星數 × 10億(有命星的最後才考慮)＋ 等級 × 10萬 ＋(技能1+技能2+爆發)× 1000 ＋ 素質投資 ＋ 膠囊。
+    //    只是建議(標 reclaim),實際刪除仍由老師在下方勾選、按刪除(先退培育資源)。
+    var _reclaimN = 0, _reclaimNames = [];
+    try{
+      var _litMap = {};
+      try{ var _cdR = (typeof _d.constellationData_s === 'string' && _d.constellationData_s) ? JSON.parse(_d.constellationData_s) : (_d.constellationData || {}); var _lit = (_cdR && _cdR.lit) || {}; Object.keys(_lit).forEach(function(n){ var x = _lit[n]; _litMap[n] = (x && Array.isArray(x.s)) ? x.s.length : 0; }); }catch(_){}
+      _urDetail.forEach(function(x){
+        var cap = x.capsule || {};
+        x.stars = _litMap[x.name] || 0;
+        x.trainScore = x.stars * 1e9 + (x.lv || 1) * 1e5 + ((x.s1 || 0) + (x.s2 || 0) + (x.burst || 0)) * 1000 + (x.invested || 0) + (cap.hp || 0) + (cap.atk || 0) + (cap.sp || 0) + (cap.spd || 0);
+        x.reclaim = false;
+      });
+      _reclaimN = Math.max(0, _overTicket + _unknownLeft);
+      if(_reclaimN > 0){
+        var _cands = _urDetail.filter(function(x){ return x.origin !== 'gm'; }).sort(function(a, b){ return (a.trainScore - b.trainScore) || ((b.at || 0) - (a.at || 0)); });
+        _cands.slice(0, _reclaimN).forEach(function(x){ x.reclaim = true; _reclaimNames.push(x.name); });
+      }
+    }catch(_eRc){ _warn.push('回收建議計算失敗:' + ((_eRc && _eRc.message) || _eRc)); }
     var _histEmpty  = (_hist.length === 0);
     _urDetail.sort(function(a, b){
       var _fa = (a.noSrc || a.overQuota) ? 1 : 0, _fb = (b.noSrc || b.overQuota) ? 1 : 0;   // ★ v5.251.0 超出額度的也排前面
@@ -20709,6 +20730,7 @@
       ticketCount: _ticketOwned.length,     // 券換取的隻數
       unknownCount: _unknownLeft,           // 查無來源的隻數(★ v5.251.0 — 扣掉券額度推定抵掉的舊帳)
       legacyCovered: _legacyCovered,        // ★ v5.251.0 — 舊帳無紀錄、在券額度內推定為券換的隻數
+      reclaimNames: _reclaimNames,          // ★ v5.524.2 — 建議回收的 UR(培育最少、命星保護)
       overTicket: _overTicket,              // 券換取超出額度的隻數
       urTk: _urTk,                          // ★ v5.251.0 — UR 券對帳(額度/已用推算/應剩/手上實例/多出/短少)
       histEmpty: _histEmpty,                // ★ 解鎖帳本空的 → 判定不可信，不可派發
