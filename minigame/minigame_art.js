@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.3.4'; void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.3.5'; void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -3414,13 +3414,14 @@ function studioOpen2(sd){
     if(sd) h += '<div class="scard" style="grid-column:1/-1;background:#fff3b0;display:flex;align-items:center;gap:1.4vmin;flex-wrap:wrap">🩹 <b>上次還沒儲存的畫</b>(🕘 ' + fmtStamp(sd.t) + ')<span style="flex:1"></span><button class="abtn go" data-sdr="1" style="font-size:2.2vmin">接著畫</button><button class="abtn ghost" data-sdx="1" style="font-size:2.2vmin">丟掉</button></div>';   /* ★ v1.1.3 第 13 項 */
     h += '<button class="abtn go" data-new="1" style="min-height:18vmin;font-size:3vmin">＋ 新畫布</button>';
     for(i = 0; i < list.length; i++){ w = list[i]; if(w.uid !== A.uid) continue;
-      h += '<div class="lvcard" style="flex-direction:column;align-items:stretch;margin:0"><img src="' + w.thumb + '" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:1vmin" alt=""><div style="font-size:1.9vmin;font-weight:900;margin-top:.5vmin;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(w.title || '我的作品') + '</div><div style="font-size:1.8vmin;color:#6b6178">💾 ' + esc(w.stamp || fmtStamp(w.t)) + '</div><div style="display:flex;gap:.8vmin;margin-top:.8vmin"><button class="abtn go" data-open="' + w.id + '" style="flex:1;font-size:2.2vmin">開啟</button><button class="abtn ghost" data-sub="' + w.id + '" style="font-size:2.2vmin">📤</button><button class="abtn ghost" data-del="' + w.id + '" style="font-size:2.2vmin">🗑</button></div>' + (A.guest || !A.cs ? '' : '<div style="font-size:1.8vmin;color:#6b6178;margin-top:.4vmin">' + (A.cs.synced(w) ? '☁ 已同步' : '⏳ 等待上傳') + '</div>') + '</div>'; }
+      h += '<div class="lvcard" style="flex-direction:column;align-items:stretch;margin:0"><img src="' + w.thumb + '" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:1vmin" alt=""><div style="font-size:1.9vmin;font-weight:900;margin-top:.5vmin;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(w.title || '我的作品') + '</div><div style="font-size:1.8vmin;color:#6b6178">💾 ' + esc(w.stamp || fmtStamp(w.t)) + '</div><div style="display:flex;gap:.8vmin;margin-top:.8vmin"><button class="abtn go" data-open="' + w.id + '" style="flex:1;font-size:2.2vmin">開啟</button><button class="abtn ghost" data-sub="' + w.id + '" style="font-size:2.2vmin">📤</button><button class="abtn ghost" data-del="' + w.id + '" style="font-size:2.2vmin">🗑</button></div><button class="abtn ghost" data-dl="' + w.id + '" title="把作品存成 PNG 圖片(可以去背)" style="font-size:2.1vmin;margin-top:.8vmin;width:100%;background:rgba(40,150,90,.88);color:#fff">⬇️ ' + T({ c: '下載圖片', p: '下載圖片(PNG)' }) + '</button>' + (A.guest || !A.cs ? '' : '<div style="font-size:1.8vmin;color:#6b6178;margin-top:.4vmin">' + (A.cs.synced(w) ? '☁ 已同步' : '⏳ 等待上傳') + '</div>') + '</div>'; }
     h += '</div>';
     modal(h, [{ t: '回村子', cls: 'ghost' }], { onOpen: function(m){
       m.onclick = function(ev){ if(sd && upFind(ev.target, 'data-sdr')){ modalClose(); canvasOpen({ title: sd.title || '我的作品', ratio: sd.ratio, layers: sd.layers, lnames: sd.lnames, lprops: sd.lprops, workId: sd.workId || '', fromDraft: true, onClose: studioOpen }); return; }
         if(sd && upFind(ev.target, 'data-sdx')){ confirmBox('丟掉這張還沒儲存的畫?(不能復原)', function(ok){ if(ok) idbDel(A.uid + '|sdraft', function(){ studioOpen(); }); else studioOpen(); }); return; }
-        var t = upFind(ev.target, 'data-new') || upFind(ev.target, 'data-open') || upFind(ev.target, 'data-del') || upFind(ev.target, 'data-sub') || upFind(ev.target, 'data-wall') || upFind(ev.target, 'data-cloud'), id, j, rec = null;
+        var t = upFind(ev.target, 'data-new') || upFind(ev.target, 'data-open') || upFind(ev.target, 'data-del') || upFind(ev.target, 'data-sub') || upFind(ev.target, 'data-wall') || upFind(ev.target, 'data-cloud') || upFind(ev.target, 'data-dl'), id, j, rec = null;
         if(!t) return;
+        if((id = t.getAttribute('data-dl'))){ for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j]; if(rec && rec.uid === A.uid) wkDownload(rec); return; }   /* ★ v1.3.5 ⬇️ 下載圖片 */
         if(t.getAttribute('data-wall')){ wallList(); return; }
         if(t.getAttribute('data-cloud')){ modalClose(); cloudRestore(); return; }
         if(t.getAttribute('data-new')){ modalClose(); ratioPick(); return; }
@@ -3430,6 +3431,84 @@ function studioOpen2(sd){
         if(rec && rec.uid === A.uid){ modalClose(); canvasOpen({ title: rec.title, ratio: rec.ratio, layers: rec.layers, lnames: rec.lnames, lprops: rec.lprops, workId: rec.id, onClose: studioOpen }); } };
     } });
   });
+}
+/* ══ ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)══
+   跟美術設計師「我的作品」⬇️ 下載圖片同一套做法(designer dlWork/dlSave):
+   wkCompose:把存檔的圖層 PNG 照畫布同樣的規則合成(透明度、混合模式、剪切遮罩群組 = canvasOpen 內 drawGroup 的離線版),原尺寸輸出。
+   先把「透明背景/白色背景」兩張都做好(toBlob)才跳選擇視窗 ⇒ 按「下載」那一下直接存檔,不會因為等待被瀏覽器擋:
+   · iPad/iPhone:系統分享選單 →「儲存影像」存到「照片」(或「儲存到檔案」);取消就什麼都不做
+   · 電腦/Android:<a download> 存進瀏覽器的下載資料夾 */
+function wkCompose(ims, pr, W, H, white){
+  var c = document.createElement('canvas'), x, i = 0, e, j, g = null, gx, c3 = null, x3, p;
+  c.width = W; c.height = H; x = c.getContext('2d');
+  function P(k){ var o = (pr && pr[k] && typeof pr[k] === 'object') ? pr[k] : {}; return { a: typeof o.a === 'number' ? Math.max(0.1, Math.min(1, o.a)) : 1, bm: o.bm || 'source-over', clip: !!o.clip }; }
+  function mk(){ var t = document.createElement('canvas'); t.width = W; t.height = H; return t; }
+  if(white){ x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); }
+  while(i < ims.length){
+    e = i; while(e + 1 < ims.length && P(e + 1).clip) e++;
+    p = P(i);
+    if(!ims[i]){ i = e + 1; continue; }
+    if(e === i){ x.globalAlpha = p.a; x.globalCompositeOperation = p.bm; x.drawImage(ims[i], 0, 0, W, H); }
+    else {
+      if(!g){ g = mk(); } gx = g.getContext('2d'); gx.globalAlpha = 1; gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, W, H); gx.drawImage(ims[i], 0, 0, W, H);
+      for(j = i + 1; j <= e; j++){ if(!ims[j]) continue; var pj = P(j);
+        if(pj.bm === 'source-over'){ gx.globalAlpha = pj.a; gx.globalCompositeOperation = 'source-atop'; gx.drawImage(ims[j], 0, 0, W, H); }
+        else { if(!c3) c3 = mk(); x3 = c3.getContext('2d'); x3.globalAlpha = 1; x3.globalCompositeOperation = 'source-over'; x3.clearRect(0, 0, W, H); x3.globalAlpha = pj.a; x3.drawImage(ims[j], 0, 0, W, H); x3.globalAlpha = 1; x3.globalCompositeOperation = 'destination-in'; x3.drawImage(g, 0, 0); x3.globalCompositeOperation = 'source-over';
+          gx.globalAlpha = 1; gx.globalCompositeOperation = pj.bm; gx.drawImage(c3, 0, 0); }
+        gx.globalAlpha = 1; gx.globalCompositeOperation = 'source-over'; }
+      x.globalAlpha = p.a; x.globalCompositeOperation = p.bm; x.drawImage(g, 0, 0); }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    i = e + 1; }
+  return c;
+}
+function wkIsIOS(){ var u = navigator.userAgent || ''; return /iP(ad|hone|od)/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function wkDlName(w, clear){ var t = String(w.title || '我的作品').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || '作品', d = new Date(); function z(v){ return (v < 10 ? '0' : '') + v; }
+  return '小英雄_創藝_' + t + '_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + (clear ? '_去背' : '') + '.png'; }
+function wkDlSave(blob, name){
+  var f = null;
+  function anchorDl(){ var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} if(a.parentNode) a.parentNode.removeChild(a); }, 5000);
+    toast(T({ c: '⬇️ 下載好了:' + name + '(在「下載」資料夾)', p: '⬇️ 已下載 ' + name + '(位於裝置「下載」資料夾)' })); }
+  try{ f = new File([blob], name, { type: 'image/png', lastModified: now() }); }catch(e){ f = null; }
+  if(wkIsIOS() && f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })){
+    navigator.share({ files: [f], title: name }).then(function(){ toast(T({ c: '✅ 存好了!選「儲存影像」的在「照片」裡', p: '✅ 已儲存;選擇「儲存影像」者位於「照片」' })); }, function(e){ if(e && e.name === 'AbortError') return; anchorDl(); });
+    return; }
+  anchorDl();
+}
+function wkDownload(w){
+  var srcs = (w && w.layers) || [], ims = [], n = 1, i, W = 0, H = 0, R = RATIOS[w && w.ratio];
+  if(!srcs.length){ toast('這件作品讀不出來,沒辦法下載'); return; }
+  toast(T({ c: '正在把作品做成圖片…', p: '正在輸出作品圖片…' }));
+  function one(){ n--; if(n === 0) build(); }
+  for(i = 0; i < srcs.length; i++){ (function(k){ var im; if(!srcs[k]) return; n++; im = new Image();
+    im.onload = function(){ ims[k] = im; if(!W){ W = im.naturalWidth || im.width; H = im.naturalHeight || im.height; } one(); };
+    im.onerror = function(){ ims[k] = null; one(); }; im.src = srcs[k]; })(i); }
+  one();
+  function build(){
+    var cT, cW, B2 = {}, left = 2, pt = '', pw = '';
+    if(!W && R){ W = R[0]; H = R[1]; }
+    if(!W){ toast('這件作品讀不出來,沒辦法下載'); return; }
+    try{ cT = wkCompose(ims, w.lprops, W, H, false); cW = wkCompose(ims, w.lprops, W, H, true); }catch(e){ toast('做圖片失敗,請再試一次'); return; }
+    function got(k){ return function(b){ B2[k] = b; left--; if(left === 0) show(); }; }
+    try{ cT.toBlob(got('t'), 'image/png'); cW.toBlob(got('w'), 'image/png'); }catch(e){ toast('這台裝置沒辦法輸出圖片'); return; }
+    function show(){
+      if(!B2.t || !B2.w){ toast('做圖片失敗,請再試一次'); return; }
+      try{ pt = cT.toDataURL('image/png'); pw = cW.toDataURL('image/png'); }catch(e){}
+      var clear = lsGet('art_dlbg') !== 'w', mm = null,
+        pvS = 'display:block;width:100%;aspect-ratio:1/1;border:.4vmin solid #c9bfd6;border-radius:1.2vmin;overflow:hidden;',
+        ck = 'background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%);background-size:2.4vmin 2.4vmin;background-position:0 0,1.2vmin 1.2vmin;',
+        imS = 'width:100%;height:100%;object-fit:contain;display:block',
+        lbS = 'flex:1 1 0;min-width:0;max-width:30vmin;display:flex;flex-direction:column;align-items:center;gap:.6vmin;cursor:pointer;font-weight:900;font-size:2.2vmin';
+      modal('<h3>⬇️ ' + T({ c: '下載作品圖片', p: '下載作品圖片(PNG)' }) + '</h3><p style="margin:.4vmin 0">' + esc(w.title || '我的作品') + '(' + W + '×' + H + ')</p>'
+        + '<div style="display:flex;gap:2vmin;justify-content:center;margin:1vmin 0">'
+        + '<label style="' + lbS + '"><span style="' + pvS + ck + '"><img src="' + pt + '" alt="" style="' + imS + '"></span><span><input type="radio" name="art-dlbg" value="t"' + (clear ? ' checked' : '') + '> 🔲 ' + T({ c: '透明背景(去背)', p: '透明背景' }) + '</span></label>'
+        + '<label style="' + lbS + '"><span style="' + pvS + 'background:#fff"><img src="' + pw + '" alt="" style="' + imS + '"></span><span><input type="radio" name="art-dlbg" value="w"' + (clear ? '' : ' checked') + '> ⬜ ' + T({ c: '白色背景', p: '白色背景' }) + '</span></label></div>'
+        + '<p style="font-size:2vmin;color:#6b6178;margin:.4vmin 0">' + (wkIsIOS() ? T({ c: '📱 iPad:按下載會跳出選單,選「儲存影像」就存到「照片」;也可以選「儲存到檔案」。', p: 'iPad/iPhone:將開啟分享選單,選「儲存影像」存入「照片」,或「儲存到檔案」。' }) : T({ c: '💻 會存進這台裝置的「下載」資料夾。', p: '檔案將存入裝置的「下載」資料夾。' }))
+        + '<br>' + T({ c: '透明背景:沒畫到的地方是空的,可以拿去疊在別的圖上。', p: '透明背景:未繪製區域為透明,便於疊圖使用。' }) + '</p>',
+        [{ t: '取消', cls: 'ghost', cb: studioOpen }, { t: '⬇️ 下載', cb: function(){ var c = mm && mm.querySelector('input[name=art-dlbg]:checked'), k = c ? c.value : 't'; lsSet('art_dlbg', k); wkDlSave(B2[k], wkDlName(w, k === 't')); setTimeout(studioOpen, 400); } }],
+        { onOpen: function(m){ mm = m; } });
+    }
+  }
 }
 function ratioPick(){
   var h = '<h3>新畫布:選畫布比例</h3><div style="display:flex;gap:2vmin;justify-content:center;flex-wrap:wrap">', k, r;

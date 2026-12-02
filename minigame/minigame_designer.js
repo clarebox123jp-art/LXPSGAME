@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.3.5'; void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.3.6'; void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -1861,6 +1861,7 @@ function stageBind(){
   function downG(e){
     var t = e.target, p = pt(e), i, it, rc, tl;
     if(E.float){ e.preventDefault(); var hk = PK.floatHit(E.float.F, p, 14 / E.k, E.xmode); if(!hk) return; g = { m: 'fl', pid: e.pointerId, k: hk, st: PK.floatDragStart(E.float.F, hk, p) }; E.float.hot = hk; cap(e); fxDraw(); return; }   /* ★ v1.1.0 剪下/變形中只操作浮動圖片 */
+    if(E.tab === 'paint' && E.pm !== 'vector' && ((E.pm === 'pixel' && E.px.tool === 'er') || (E.pm !== 'pixel' && (E.brush.t === 'eraser' || E.brush.t === 'lasso'))) && objRasterAsk()){ e.preventDefault(); return; }   /* ★ v1.3.6 物件層選著時用橡皮擦/剪刀 ⇒ 先問要不要變成一般圖層 */
     if(E.tab === 'paint' && E.pm === 'pixel'){ cv = apc(); if(!cv) return; ctx = cv.getContext('2d'); if(!plVisOk()) return; e.preventDefault(); beginOp(); g = { m: 'px', pid: e.pointerId, pts: [{ x: p.x, y: p.y }] };
       if(e.pointerType === 'touch'){ try{ g.snap = ctx.getImageData(0, 0, cv.width, cv.height); }catch(x0){} }
       cap(e);
@@ -2023,6 +2024,57 @@ function mergedPaint(){ var E = S.ed, a = lyList(), c = document.createElement('
   for(i = 0; i < a.length; i++){ if(a[i].k !== 'p' || !a[i].vis) continue; p = plCv(a[i].id); if(p){ x.globalAlpha = a[i].a == null ? 1 : a[i].a; x.drawImage(p, 0, 0); } }
   try{ return c.toDataURL('image/png'); }catch(e){ return ''; } }
 /* 物件層加一個東西(物件層隱藏中就打開) */
+/* ══ ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)══
+   物件層的文字/形狀/素材是「物件」(可改字、改色、拖拉),不是一張圖,沒辦法直接擦或剪。
+   做法同 Procreate「點陣化」:目前選「🔷 物件層」又用 🧽 橡皮擦(手繪/像素)或 ✂️ 剪刀時 ⇒ 先問一次
+   「把物件層的東西變成一般圖層?」⇒ 把全部物件照原樣畫進一張新的一般圖層「物件轉圖」(放在物件層正上方、透明度同物件層),
+   物件層清空(物件層本身保留,之後還能再放新文字/形狀),目前圖層切到新圖層 ⇒ 接著就能擦、剪。
+   這一步可以 ↶ 復原(物件全部回來);轉換本身不算步數(endOp(false));人物底座(舊作品 slots)不轉。 */
+function objRasterAsk(){
+  var E = S.ed, L = lyGet(E.al), O, n = 0, a = lyList(), i;
+  if(!L || L.k !== 'o') return false;
+  if(!E.d.items || !E.d.items.length) return false;   /* 物件層是空的 ⇒ 照舊(apc 自動換到一般圖層) */
+  if(!L.vis){ toast('「' + L.n + '」隱藏中,先打開眼睛 👁'); return true; }
+  for(i = 0; i < a.length; i++){ if(a[i].k === 'p') n++; }
+  if(n >= PL_MAX){ modal('<p>' + T({ c: '一般圖層已經有 ' + PL_MAX + ' 層了,要把物件層變成可以擦、剪的圖層,請先合併或刪掉一個一般圖層。', p: '一般圖層已達上限 ' + PL_MAX + ' 層;請先刪除或合併一個圖層,再將物件層點陣化。' }) + '</p>'); return true; }
+  O = L;
+  confirmBox(T({ c: '🔷 物件層裡的文字、形狀、素材是「物件」,不能直接擦或剪。<br>要把它們<b>變成一般圖層「物件轉圖」</b>嗎?<br>變好就能用 🧽 橡皮擦擦、✂️ 剪刀剪。<br><span style="opacity:.8">⚠ 變成圖層後,文字不能再改字、形狀不能再改顏色(按 ↶ 復原可以變回物件)。</span>',
+    p: '🔷 物件層內容(文字、形狀、素材)為向量物件,無法直接擦除或剪裁。<br>是否<b>點陣化為一般圖層「物件轉圖」</b>?<br>完成後即可使用橡皮擦與剪刀。<br><span style="opacity:.8">⚠ 點陣化後無法再編輯文字與形狀顏色(可按 ↶ 復原)。</span>' }),
+    function(ok){ if(ok) objRaster(O); }, '🖼 變成圖層');
+  return true;
+}
+function objRaster(O){
+  var E = S.ed, d = E.d, W = d.W, H = d.H, cv = document.createElement('canvas'), x = cv.getContext('2d'), list = [], i, n = 1;
+  cv.width = W; cv.height = H;
+  for(i = 0; i < d.items.length; i++){ var it = JSON.parse(JSON.stringify(d.items[i])); delete it.im; list.push(it); }
+  busy(true, T({ c: '正在把物件變成圖層…', p: '正在點陣化物件層…' }));
+  function draw(){
+    var j, o, c, s, id, nl, a, at;
+    for(j = 0; j < list.length; j++){ o = list[j];
+      x.save(); x.globalAlpha = o.a == null ? 1 : o.a; x.translate(o.x, o.y); x.rotate((o.r || 0) * Math.PI / 180); x.scale((o.s || 1) * (o.fx || 1), o.s || 1);
+      if(o.t === 'img' && o.im){ c = (o.h || (o.b != null && o.b !== 1)) ? tintCv(o.im, o.h, o.b) : o.im; x.drawImage(c, -c.width / 2, -c.height / 2); }
+      else if(o.t === 'text') drawText(x, o);
+      else if(o.t === 'shape' && window.Path2D){ x.translate(-o.w / 2, -o.h / 2); c = new Path2D(shapePath(o.sh, o.w, o.h, o.pts));
+        if(!shapeOpen(o.sh) && o.fill && o.fill !== 'none'){ x.fillStyle = o.fill; x.fill(c); }
+        if(o.sw){ x.lineWidth = o.sw; x.strokeStyle = o.st; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(c); } }
+      x.restore(); }
+    try{ s = cv.toDataURL('image/png'); }catch(e){ s = ''; }
+    busy(false);
+    if(!s || !S.ed || S.ed !== E){ toast('轉換失敗,請再試一次'); return; }
+    a = lyList(); i = 1; while(lyGet('p' + i)) i++; id = 'p' + i;
+    nl = { id: id, k: 'p', n: '物件轉圖', vis: 1, a: O.a == null ? 1 : O.a };
+    beginOp();
+    at = lyIdx(O.id); a.splice(at >= 0 ? at + 1 : a.length, 0, nl);
+    E.pls[id] = s; d.items = []; E.sel = -1; E.al = id;
+    endOp(false);   /* 轉換不算步數 */
+    plsBuild(); lyPanel(); layersPaint(); libPaint(); propPaint();
+    sfx('sfx-tap', 0.3);
+    toast(T({ c: '🖼 物件變成「物件轉圖」圖層了!現在可以擦、剪了(↶ 可以變回物件)', p: '🖼 已點陣化為「物件轉圖」,可使用橡皮擦與剪刀(↶ 可復原)' }));
+  }
+  for(i = 0; i < list.length; i++){ if(list[i].t === 'img' && list[i].src) n++; }
+  for(i = 0; i < list.length; i++){ if(list[i].t === 'img' && list[i].src){ (function(o){ imgGet(o.src, function(im){ o.im = im; n--; if(n === 0) draw(); }); })(list[i]); } }
+  n--; if(n === 0) draw();
+}
 function objPush(it){ var E = S.ed, O = lyGet('o'); E.d.items.push(it); E.sel = E.d.items.length - 1; if(O && !O.vis){ O.vis = 1; plsBuild(); lyPanel(); } }
 /* ★ v1.3.1 把形狀物件畫到畫布 x 上(k = 畫布像素/作品座標);跟 renderComposite 的 shape 畫法同一套 */
 function shapeDraw(x, o, k){
@@ -2221,7 +2273,7 @@ function lyClick(ev){
   if(t.getAttribute('data-lv') != null){ L = a[+t.getAttribute('data-lv')]; if(!L) return; beginOp(); L.vis = L.vis ? 0 : 1; endOp(false); plsBuild(); lyPanel(); return; }
   if(t.getAttribute('data-dl') != null){ L = a[+t.getAttribute('data-dl')]; if(!L) return;
     if(E.float){ if(L.k === 'p'){ E.float.tgt = L.id; if(E.xbar) E.xbar.set('target', lyIdx(L.id)); lyPanel(); toast('📚 完成後會放到「' + L.n + '」'); } else toast(T({ c: '物件層不能放畫的東西', p: '物件層無法放入點陣圖' })); return; }
-    E.al = L.id; if(L.k === 'o') toast(T({ c: '🔷 物件層:放文字貼片、向量形狀的地方(點畫面上的物件就能移動、改顏色)', p: '🔷 物件層:文字貼片與向量形狀所在圖層' })); lyPanel(); return; }
+    E.al = L.id; if(L.k === 'o') toast(T({ c: '🔷 物件層:放文字貼片、向量形狀的地方(點畫面上的物件就能移動、改顏色;用 🧽 橡皮擦或 ✂️ 剪刀會問你要不要變成可以擦、剪的圖層)', p: '🔷 物件層:文字貼片與向量形狀所在圖層(使用橡皮擦/剪刀時可點陣化)' })); lyPanel(); return; }
   k = t.getAttribute('data-lk'); if(E.float){ toast('先按 ✅ 完成或 ✖ 取消'); return; }
   i = lyIdx(E.al);
   if(k === 'add'){ if(lyAdd(false)) lyPanel(); return; }
