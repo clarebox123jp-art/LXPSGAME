@@ -28022,6 +28022,24 @@ function _buildSafeData() {
       if(Array.isArray(_pIl)) _itemGainLog = _pIl.filter(e => e && typeof e === 'object' && e.uid === _u12Il).slice(-300);
     }
   }catch(_eIlRead){ console.warn('[_buildSafeData] _itemGainLog 讀取失敗', _eIlRead); }
+  // ★ v5.523.8(老師:5633 鄭載萱 11/26 用 GM 卷換魔劍姬的紀錄〔券編號 eRMi5R-GURP-…〕出現在高誠遠的帳本)
+  //   根因:這些帳本在 iPad 本機是「全裝置共用一個鍵」(不分帳號),換帳號清理(_clearAccountLocalData)也沒清;
+  //   下一位同學登入時 _applySafeData 把本機殘留 union 進來,存檔再整包上傳 ⇒ 前一位同學的紀錄寫進這位同學的雲端帳本。
+  //   修法:上傳前只留「本人 uid 的紀錄」(帶 uid 且前 12 碼不同 ⇒ 丟掉;沒有 uid 的舊紀錄照舊保留)。登入合併端同步過濾。
+  try{
+    const _u12Own = String(window._gUserId || '').slice(0, 12);
+    if(_u12Own){
+      const _mine = function(a){ return Array.isArray(a) ? a.filter(function(e){ return !(e && typeof e === 'object' && e.uid && String(e.uid).slice(0, 12) !== _u12Own); }) : a; };
+      // ⚠ 英雄/至寶解鎖帳本刻意不在這裡過濾:雲端既有「別人 uid」的紀錄是 GM 汙染稽核(同台 iPad 分組等)的證據;
+      //   新的混入已由 _applySafeData 登入合併端擋掉(本機殘留不再併進來),這裡上傳的別人紀錄只可能是雲端本來就有的。
+      _skinUnlockHistory = _mine(_skinUnlockHistory);
+      _coinTransactions = _mine(_coinTransactions);
+      _crystalTransactions = _mine(_crystalTransactions);
+      _battleHistory = _mine(_battleHistory);
+      _fruitHistory = _mine(_fruitHistory);
+      _activityHistory = _mine(_activityHistory);
+    }
+  }catch(_eMine){ console.warn('[_buildSafeData] 本人帳本過濾失敗(照舊上傳)', _eMine); }
   return {
     v: SAVE_DATA_VERSION,           // 版本號
     savedAt: Date.now(),
@@ -28742,6 +28760,11 @@ function _applySafeData(raw) {
         if(Array.isArray(_parsed)) _localHistory = _parsed;
       }
     }catch(_){}
+    // ★ v5.523.8 — 本機這個鍵是全裝置共用:前一位同學(共用 iPad)的紀錄帶的是他的 uid ⇒ 不併進這位同學的帳本
+    try{
+      const _u12L = String(window._gUserId || '').slice(0, 12);
+      if(_u12L) _localHistory = _localHistory.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _u12L); });
+    }catch(_eOwnL){}
     // Union 邏輯:用 'at|name' 當 key 去重
     const _seen = new Set();
     const _merged = [];
@@ -28830,6 +28853,8 @@ function _applySafeData(raw) {
         if(Array.isArray(_parsedT)) _localT = _parsedT;
       }
     }catch(_){}
+    // ★ v5.523.8 — 同英雄帳本:共用 iPad 前一位同學的至寶紀錄(帶他的 uid)不併進來
+    try{ const _u12T = String(window._gUserId || '').slice(0, 12); if(_u12T) _localT = _localT.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _u12T); }); }catch(_eOwnT){}
     const _seenT = new Set();
     const _mergedT = [];
     [..._cloudT, ..._localT].forEach(e => {
@@ -61439,8 +61464,10 @@ window._openRescueReq = async function(){
     var _rawH = localStorage.getItem('adv_hero_unlock_history');
     var _histH = _rawH ? JSON.parse(_rawH) : [];
     if(Array.isArray(_histH)){
+      var _u12R = String(window._gUserId || '').slice(0, 12);   // ★ v5.523.8 只看本人 uid 的紀錄
       _histH.forEach(function(r){
         if(!r || !r.name) return;
+        if(r.uid && _u12R && String(r.uid).slice(0, 12) !== _u12R) return;
         var _at = Number(r.at) || 0;
         if(!(r.name in _rrqLatest) || _at >= _rrqLatest[r.name].at){ _rrqLatest[r.name] = { at:_at, source:r.source || '' }; }
       });

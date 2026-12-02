@@ -20275,8 +20275,10 @@
       }
     }catch(_){}
     var _lastRec = {};
+    var _u12Own = String(uid || '').slice(0, 12);   // ★ v5.523.8 只認本人 uid 的紀錄(共用 iPad 混進來的別人紀錄不算這位同學的來源)
     _hist.forEach(function(r){
       if(!r || !r.name) return;
+      if(r.uid && String(r.uid).slice(0, 12) !== _u12Own) return;
       var _p0 = _lastRec[r.name];
       if(!_p0 || ((r.at || 0) >= (_p0.at || 0))) _lastRec[r.name] = r;
     });
