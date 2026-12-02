@@ -13,7 +13,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInWithCredential, updateCurrentUser }   /* ★ v5.148.0 加 signInWithCredential（直連 OAuth）｜★ v5.506.0 加 updateCurrentUser(登入守護:30 分鐘保障期內被意外登出時原地復原) */
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, getDocFromServer, getDocs, collection, query, where, orderBy, limit, updateDoc, arrayUnion, arrayRemove, onSnapshot, increment, deleteDoc, deleteField, runTransaction, getCountFromServer }   /* ★ v5.235.0 加 getCountFromServer(目前在線人數改用計數查詢,1 次查詢只算 1 次讀取) */
+  import { getFirestore, doc, setDoc, getDoc, getDocFromServer, getDocs, collection, query, where, orderBy, limit, updateDoc, arrayUnion, arrayRemove, onSnapshot, increment, deleteDoc, deleteField, runTransaction, getCountFromServer, documentId }   /* ★ v5.235.0 加 getCountFromServer(目前在線人數改用計數查詢,1 次查詢只算 1 次讀取) */
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -12899,6 +12899,28 @@
       } catch(e){
         console.warn('[_fbAdminFindPlayersByName] 完整學號 email 直查失敗,fallback', e);
       }
+    }
+    // ★ v5.523.7(老師「GM 選單沒有辦法用 uid 查學生」)— uid 開頭幾碼查詢(例:券編號 eRMi5R-GURP-… 的 eRMi5R)
+    //   6~19 碼英數且含英文字母 ⇒ 先用文件 ID 範圍查 players(區分大小寫);0 筆才往下走姓名流程。
+    if(/^[A-Za-z0-9]{6,19}$/.test(_norm) && /[A-Za-z]/.test(_norm) && !_sidEmailN){
+      try{
+        const _qUid = query(collection(_fbDb, 'players'), where(documentId(), '>=', _norm), where(documentId(), '<', _norm + ''), limit(20));
+        const _snapUid = await getDocs(_qUid);
+        if(!_snapUid.empty){
+          const _listUid = [];
+          _snapUid.forEach(d => {
+            const _data = d.data() || {};
+            _listUid.push({
+              uid: d.id, name: _data.displayName || _data.name || '', email: _data.email || '',
+              knowledgeCoins: _data.knowledgeCoins || 0,
+              unlockedCount: Array.isArray(_data.unlockedHeroes) ? _data.unlockedHeroes.length : 0,
+              matchType: 'uid_prefix',
+            });
+          });
+          console.log('[_fbAdminFindPlayersByName] ✅ uid 開頭查詢 → ' + _listUid.length + ' 筆');
+          return { found: true, matchType: 'uid_prefix', count: _listUid.length, players: _listUid };
+        }
+      }catch(e){ console.warn('[_fbAdminFindPlayersByName] uid 開頭查詢失敗,fallback', e); }
     }
     if(/^\d{6}$/.test(_norm)){
       const _expectedEmail = ('lsps' + _norm + '@stu.lsps.tp.edu.tw').toLowerCase();
