@@ -5291,14 +5291,25 @@ window._scPick = function(pickIdx){
   setTimeout(function(){ s.idx++; if(s.idx>=s.total) _scShowResult(); else _scShowQuestion(); }, 1150);
 };
 
-function _scShowResult(){
+async function _scShowResult(){
   var s=window._scState; if(!s) return;
   var _all=(s.correct===s.total);
   var _claimedBefore=false; try{ _claimedBefore=!!(window._kingChallenge && window._kingChallenge._specialChallengeRewardClaimed); }catch(_){}
-  var _granted=false;
-  if(_all && !_claimedBefore){ _granted=_scGrantReward(); }
+  var _granted=false, _netFail=false;
+  if(_all && !_claimedBefore){
+    // ★ v5.523.5 — 先在雲端用交易記號「每帳號只領一次」;存檔裡的 _specialChallengeRewardClaimed 會被舊存檔蓋回,不能當唯一依據
+    var _oc = { ok:true };
+    if(typeof window._fbClaimOnce === 'function'){ try{ _oc = await window._fbClaimOnce('specialChallenge30'); }catch(_eOc){ _oc = { error:true }; } }
+    if(_oc && _oc.ok){ _granted=_scGrantReward(); }
+    else if(_oc && _oc.already){ _claimedBefore=true; try{ if(window._kingChallenge) window._kingChallenge._specialChallengeRewardClaimed=true; }catch(_){} }
+    else { _netFail=true; }
+  }
   var _html;
-  if(_all && _granted){
+  if(_all && _netFail){
+    _html = `<div style="font-size:24px;font-weight:900;color:#7df0a8;text-align:center;margin-bottom:6px;">✨ 全部答對！</div>`
+      + `<div style="font-size:16px;color:#fff;text-align:center;line-height:1.8;margin-bottom:14px;">網路不太穩，大獎這次沒有送出去。<br>請確認網路後再挑戰一次，全對就能領到喔！</div>`
+      + `<button onclick="playSfx('sfx-sel',0.6);_scRemovePopup()" style="width:100%;padding:12px;font-size:16px;font-weight:800;background:rgba(80,120,90,0.5);border:2px solid rgba(120,240,160,0.7);color:#fff;border-radius:10px;cursor:pointer;font-family:inherit;">知道了</button>`;
+  } else if(_all && _granted){
     _html = `<div style="font-size:26px;font-weight:900;color:#ffd066;text-align:center;text-shadow:0 0 12px rgba(255,200,80,0.6);margin-bottom:6px;">🎉 全部答對！太厲害了！</div>`
       + `<div style="font-size:16px;color:#fff;text-align:center;line-height:1.8;margin-bottom:12px;">30 題全對！恭喜獲得限定大獎：</div>`
       + `<div style="display:flex;gap:12px;justify-content:center;margin-bottom:10px;"><div style="background:rgba(0,0,16,0.4);border:2px solid rgba(150,120,255,0.6);border-radius:12px;padding:12px 16px;text-align:center;"><div style="font-size:30px;">🔮</div><div style="font-size:13px;color:#cbf;">召喚水晶</div><div style="font-size:18px;font-weight:900;color:#fff;">×10</div></div><div style="background:rgba(0,0,16,0.4);border:2px solid rgba(255,180,90,0.6);border-radius:12px;padding:12px 16px;text-align:center;"><div style="font-size:30px;">🌈</div><div style="font-size:13px;color:#fda;">SSR 隨機召喚卷</div><div style="font-size:18px;font-weight:900;color:#fff;">×1</div></div></div>`
@@ -62745,6 +62756,12 @@ window._maybeShowAuditApologyCompensation = async function(){
         return;
       }
     }catch(_){}
+    // ★ v5.523.5 — 改走雲端交易領取記號(_fbClaimOnce):只有交易確認「還沒領」才發;已領/網路失敗一律不發
+    if(typeof window._fbClaimOnce === 'function'){
+      var _oc = null;
+      try{ _oc = await window._fbClaimOnce('auditApologyV1', '_auditApologyCompensatedV1'); }catch(_eOc){ _oc = { error:true }; }
+      if(!_oc || !_oc.ok) return;
+    } else {
     if(typeof window._fbGetAuditApologyClaimed !== 'function') return;
     var _claimed = false;
     try{ _claimed = await window._fbGetAuditApologyClaimed(_uid); }
@@ -62753,6 +62770,7 @@ window._maybeShowAuditApologyCompensation = async function(){
     // 先寫旗標(雲端·at-most-once);寫失敗則本次不發,避免下次重發
     try{ if(typeof window._fbSetAuditApologyClaimed === 'function') await window._fbSetAuditApologyClaimed(_uid); }
     catch(_eFlag){ console.warn('[審查道歉補償] 寫旗標失敗,本次不發', _eFlag); return; }
+    }
     // 本地發獎(鏡像會員獎勵:addKnowledgeCoins + backpackAdd)
     var _coins = 100000, _crys = 10;
     try{ if(typeof addKnowledgeCoins === 'function') addKnowledgeCoins(_coins, '收入:審查道歉補償'); }catch(_eC){ console.warn('[審查道歉補償] 發幣例外', _eC); }

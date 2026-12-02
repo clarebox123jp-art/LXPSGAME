@@ -7029,6 +7029,25 @@
     };
     _try();
   };
+  // ★ v5.523.5 — 建立會員資料獎勵加「雲端交易領取記號」守門(唯一發獎出口 _memberRewardGrantLocal 外面再包一層):
+  //   舊版靠 memberProfileRewarded「先讀再寫」+ 本機 'w' 記號 ⇒ 兩台/兩頁同時、或換裝置時本機記號殘留,可能再發一次。
+  //   現在:交易確認 _onceClaims.memberProfileReward 還沒記才發;已記 ⇒ 清掉本機 'w' 不發;網路失敗 ⇒ 'w' 留著,之後自動補送再判斷。
+  (function(){
+    var _rawGrant = window._memberRewardGrantLocal;
+    if(typeof _rawGrant !== 'function' || _rawGrant._onceWrapped) return;
+    var _wrapped = function(uid, source){
+      if(typeof window._fbClaimOnce !== 'function' || uid !== window._gUserId){ return _rawGrant(uid, source); }
+      Promise.resolve(window._fbClaimOnce('memberProfileReward')).then(function(r){
+        if(r && r.ok){ _rawGrant(uid, source); return; }
+        if(r && r.already){
+          try{ localStorage.removeItem(window._memberRewardMarkKey(uid)); }catch(_){}
+          console.warn('[會員資料發獎] 雲端記號顯示已領過,不重複發(' + source + ')');
+        }
+      }, function(){});
+    };
+    _wrapped._onceWrapped = true;
+    window._memberRewardGrantLocal = _wrapped;
+  })();
   // ★ v5.212.0 — 發獎前一定要等「遊戲進度載入完成」:載入前發的獎勵會被隨後套用的雲端進度蓋掉,
   //   而且 gameCloudSave 在載入前一律拒存(保護層 1)⇒ 這就是「填好了但獎勵不見」的另一條路。
   window._memberWaitProgressLoaded = async function(ms){
@@ -7105,6 +7124,80 @@
       if(_snap.exists()){ var _d = _snap.data() || {}; return _d._auditApologyCompensatedV1 === true; }
       return false;
     }catch(e){ console.warn('[審查道歉補償] 讀旗標失敗', e); throw e; }
+  };
+  // ★ v5.523.5(老師「系統獎勵重複獲得要修」)— 一次性獎勵「雲端交易領取記號」
+  //   根因:舊版一次性獎勵的「領過了」記號不是放在存檔裡(特別挑戰全對 _kingChallenge 旗標),就是「先讀再寫」
+  //   (審查道歉補償/建立會員資料)⇒ 存檔被舊裝置/共用 iPad/還原蓋回、或兩台同時登入,記號倒退或兩邊都讀到「沒領」⇒ 重複發。
+  //   修法:players/{uid}._onceClaims.<key> 用 runTransaction 原子「沒領才記號」;一般存檔是 merge 寫入、不帶這個欄位 ⇒ 永遠不會被存檔蓋掉。
+  //   回傳 { ok:true } = 本次取得發獎權;{ already:true } = 已領過(含舊版旗標 legacyField);{ error:true } = 網路失敗(呼叫端一律不發)。
+  window._fbClaimOnce = async function(key, legacyField){
+    var uid = window._gUserId;
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !key) return { error:true, reason:'nouser' };
+    try{
+      return await runTransaction(_fbDb, async function(tx){
+        var ref = doc(_fbDb, 'players', uid);
+        var snap = await tx.get(ref);
+        var d = snap.exists() ? (snap.data() || {}) : {};
+        var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
+        if(oc[key]) return { already:true, at:oc[key] };
+        if(legacyField && d[legacyField]){
+          var upL = {}; upL['_onceClaims.' + key] = Date.now();
+          if(snap.exists()) tx.update(ref, upL);
+          return { already:true, legacy:true };
+        }
+        if(!snap.exists()) return { error:true, reason:'nodoc' };
+        var up = {}; up['_onceClaims.' + key] = Date.now();
+        if(legacyField) up[legacyField] = true;
+        tx.update(ref, up);
+        return { ok:true };
+      });
+    }catch(e){ console.warn('[一次性獎勵] 領取記號失敗(本次不發)', key, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
+  };
+  // ★ v5.523.5(老師「GM 查不到玩家的獎章,要補上」)— GM 唯讀:玩家獎章(三槽合併)＋答題獎章狀態＋一次性獎勵領取記號
+  //   回傳 { medals:{id:{at,rewarded}}, uc:{n,rw,tk}|null, ucErr, extraUR:[{via,at}], once:{key:at}, legacy:{apology,member,special} }
+  window._fbAdminReadPlayerMedals = async function(uid){
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb) throw new Error('uid/_fbDb 必要');
+    var _slots = [];
+    var _r = await Promise.allSettled([
+      getDocFromServer(doc(_fbDb, 'players', uid)),
+      getDocFromServer(doc(_fbDb, 'players', uid, 'saves', 'live')),
+      getDocFromServer(doc(_fbDb, 'players', uid, 'saves', 'safe'))
+    ]);
+    _r.forEach(function(x){ try{ if(x.status === 'fulfilled' && x.value && x.value.exists()) _slots.push(x.value.data() || {}); }catch(_){} });
+    if(!_slots.length) throw new Error('讀不到這位玩家的存檔');
+    var _main = (_r[0].status === 'fulfilled' && _r[0].value && _r[0].value.exists()) ? (_r[0].value.data() || {}) : {};
+    var medals = {};
+    _slots.forEach(function(s){
+      var m = null;
+      try{ if(typeof s.playerMedals_s === 'string') m = JSON.parse(s.playerMedals_s); }catch(_){}
+      if(!m && s.playerMedals && typeof s.playerMedals === 'object') m = s.playerMedals;
+      if(!m || typeof m !== 'object') return;
+      Object.keys(m).forEach(function(id){
+        var v = m[id] || {}; var at = +(v.unlockedAt || v.at || 0) || 0;
+        var cur = medals[id];
+        if(!cur) medals[id] = { at: at, rewarded: !!v.rewarded };
+        else { if(at && (!cur.at || at < cur.at)) cur.at = at; if(v.rewarded) cur.rewarded = true; }
+      });
+    });
+    var uc = null, ucErr = '';
+    try{
+      var _ms = await getDocFromServer(doc(_fbDb, 'minigameScores', uid));
+      if(_ms.exists()){
+        var _u = (_ms.data() || {}).quizUC || null;
+        if(_u) uc = { n: +(_u.n || 0) || 0, rw: (_u.rw && typeof _u.rw === 'object') ? _u.rw : {}, tk: (_u.tk && typeof _u.tk === 'object') ? _u.tk : {} };
+      }
+    }catch(_eU){ ucErr = String((_eU && (_eU.code || _eU.message)) || _eU); }
+    var extraUR = [];
+    try{
+      (Array.isArray(_main._ticketExtraGrants) ? _main._ticketExtraGrants : []).forEach(function(e){
+        if(e && String(e.item || '') === 'summon_ticket_ur_pick') extraUR.push({ via: String(e.via || ''), at: +(e.at || 0) || 0 });
+      });
+    }catch(_){}
+    return {
+      medals: medals, uc: uc, ucErr: ucErr, extraUR: extraUR,
+      once: (_main._onceClaims && typeof _main._onceClaims === 'object') ? _main._onceClaims : {},
+      legacy: { apology: !!_main._auditApologyCompensatedV1, member: !!_main.memberProfileRewarded }
+    };
   };
   window._fbSetAuditApologyClaimed = async function(uid){
     if(!uid || typeof _fbDb === 'undefined' || !_fbDb) throw new Error('uid/_fbDb 必要');
