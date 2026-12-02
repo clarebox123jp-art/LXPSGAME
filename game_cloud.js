@@ -7253,13 +7253,32 @@
   //   ⇒ 只清 SSR/UR 英雄的別人紀錄;R/SR 英雄的別人紀錄保留,且持有中、沒有本人紀錄的 R/SR 補一筆本人 pollution_attrib(合法);至寶紀錄不動。
   var _plRar = function(n){ try{ var f = window._getHeroRarity; return (typeof f === 'function') ? String(f(n) || '') : ''; }catch(_){ return ''; } };
   var _plHigh = function(n){ var r = _plRar(n); return r === 'SSR' || r === 'UR'; };
-  var _plStrip = function(e, u12, k){ return k === '_heroUnlockHistory' && _plIsForeign(e, u12) && !!e.name && _plHigh(e.name); };
+  // ★ v5.524.1(老師 2026-12-03「保留已有 1 個以上命星的英雄和有培養的英雄(有等級、穿裝備或至寶),刪除完全沒有培養的 SSR、UR 他人記錄」)
+  //   有培養 = 持有中且(等級>1 / 身上有裝備 / 身上有至寶 / 點亮 ≥1 顆命星 / 素質・技能・爆發・天賦有投資)⇒ 別人紀錄保留並補本人合法紀錄。
+  var _plObj = function(d, k){ try{ if(typeof d[k + '_s'] === 'string' && d[k + '_s']){ var p = JSON.parse(d[k + '_s']); if(p && typeof p === 'object' && !Array.isArray(p)) return p; } if(d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) return d[k]; }catch(_){} return {}; };
+  var _plTrainedSet = function(d){
+    var out = {}, lv = _plObj(d, 'heroLevels');
+    Object.keys(lv).forEach(function(n){ if((+lv[n] || 0) > 1) out[n] = 1; });
+    try{ var td = _plObj(d, 'taiwanTreasureData'); Object.keys(td).forEach(function(id){ var t = td[id]; if(t && t.equippedTo) out[t.equippedTo] = 1; }); }catch(_){}
+    try{ var ed = _plObj(d, 'equipmentData'), ins = (ed && ed.instances) || {}; Object.keys(ins).forEach(function(k){ var r = ins[k]; if(r && r.equippedTo) out[r.equippedTo] = 1; }); }catch(_){}
+    try{ var cd = _plObj(d, 'constellationData'), lit = (cd && cd.lit) || {}; Object.keys(lit).forEach(function(n){ var x = lit[n]; if(x && Array.isArray(x.s) && x.s.length > 0) out[n] = 1; }); }catch(_){}
+    ['heroStatInvested','heroSkillLevels','heroBurstLevels','heroTraitLevel'].forEach(function(k){
+      try{ var o = _plObj(d, k); Object.keys(o).forEach(function(n){ var v = o[n];
+        if(v && typeof v === 'object'){ for(var kk in v){ if((+v[kk] || 0) > (k === 'heroStatInvested' ? 0 : 1)){ out[n] = 1; break; } } }
+        else if((+v || 0) > (k === 'heroStatInvested' ? 0 : 1)) out[n] = 1; }); }catch(_){}
+    });
+    return out;
+  };
+  // 持有中的 SSR/UR 且有培養 ⇒ 保留
+  var _plKeepSet = function(d){ var tr = _plTrainedSet(d), own = {}, out = {}; _plOwnedList(d).forEach(function(n){ own[n] = 1; }); Object.keys(tr).forEach(function(n){ if(own[n] && _plHigh(n)) out[n] = 1; }); return out; };
+  var _plStrip = function(e, u12, k, keep){ return k === '_heroUnlockHistory' && _plIsForeign(e, u12) && !!e.name && _plHigh(e.name) && !(keep && keep[e.name]); };
   var _plOwnedList = function(d){ try{ if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; if(typeof d.unlockedHeroes_s === 'string'){ var p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } }catch(_){} return []; };
   // 持有中的 R/SR、帳本裡只有別人紀錄、沒有本人紀錄 ⇒ 要補合法紀錄的名單
   var _plLowNeed = function(d, u12){
     var hist = _plArr(d, '_heroUnlockHistory'), own = {}, foreign = {};
     hist.forEach(function(e){ if(!e || !e.name) return; if(!e.uid || String(e.uid).slice(0, 12) === u12) own[e.name] = 1; else foreign[e.name] = 1; });
-    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR'; });
+    var keep = _plKeepSet(d);
+    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR' || !!keep[n]; });
   };
   var _plKey = function(e){ return [e && e.at, e && (e.name || e.id), e && e.uid, e && e.source].join('|'); };
   window._fbAdminPollutionScan = async function(onProg){
@@ -7273,8 +7292,9 @@
       try{
         var uid = ds.id, u12 = String(uid).slice(0, 12), d = ds.data() || {};
         var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
+        var keepS = _plKeepSet(d);
         _plArr(d, '_heroUnlockHistory').forEach(function(e){
-          if(!_plStrip(e, u12, '_heroUnlockHistory')) return;
+          if(!_plStrip(e, u12, '_heroUnlockHistory', keepS)) return;
           nForeign++; nHero++;
           var fu = String(e.uid).slice(0, 12);
           by[fu] = (by[fu] || 0) + 1;
@@ -7291,7 +7311,7 @@
         });
         var bk = null; try{ bk = (typeof d._pollutionStripBackup_s === 'string') ? JSON.parse(d._pollutionStripBackup_s) : null; }catch(_){ bk = null; }
         rows.push({ uid: uid, name: String(d.displayName || d.name || ''), email: String(d.email || ''),
-          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed,
+          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
           backups: Array.isArray(bk) ? bk.length : 0 });
       }catch(_eRow){}
     });
@@ -7309,12 +7329,16 @@
       var s = null; try{ s = await getDocFromServer(refs[sk]); }catch(_eR){ if(sk === 'main') throw _eR; continue; }
       if(!s || !s.exists()){ if(sk === 'main') throw new Error('查無玩家主檔'); continue; }
       var d = s.data() || {}; if(sk === 'main') mainD = d;
-      removed[sk] = {};
-      _plHistKeys.forEach(function(k){
-        var rm = _plArr(d, k).filter(function(e){ return _plStrip(e, u12, k); });
-        if(rm.length){ removed[sk][k] = rm; nAll += rm.length; }
-      });
+      removed[sk] = d;   // 先暫存原始資料,讀完主檔拿到「保留名單」後再算
     }
+    var keepM = mainD ? _plKeepSet(mainD) : {};
+    Object.keys(removed).forEach(function(sk2){
+      var dd = removed[sk2]; removed[sk2] = {};
+      _plHistKeys.forEach(function(k){
+        var rm = _plArr(dd, k).filter(function(e){ return _plStrip(e, u12, k, keepM); });
+        if(rm.length){ removed[sk2][k] = rm; nAll += rm.length; }
+      });
+    });
     var lowNames = mainD ? _plLowNeed(mainD, u12) : [];
     if(!nAll && !lowNames.length) return { ok: true, removed: 0, legit: 0, noop: true };
     var bk = []; try{ bk = (typeof mainD._pollutionStripBackup_s === 'string') ? (JSON.parse(mainD._pollutionStripBackup_s) || []) : []; }catch(_){ bk = []; }
@@ -7328,10 +7352,10 @@
       var patch = {};
       _plHistKeys.forEach(function(k){
         var arr = _plArr(d2, k);
-        var keep = arr.filter(function(e){ return !_plStrip(e, u12, k); });
+        var keep = arr.filter(function(e){ return !_plStrip(e, u12, k, keepM); });
         if(k === '_heroUnlockHistory' && lowNames.length){
           var ownH = {}; keep.forEach(function(e){ if(e && e.name && (!e.uid || String(e.uid).slice(0, 12) === u12)) ownH[e.name] = 1; });
-          lowNames.forEach(function(n){ if(!ownH[n]) keep.push({ name: n, at: _nowL, source: 'pollution_attrib', uid: u12, by: by, reason: '老師 2026-12-03 裁定 R/SR 汙染紀錄一律合法' }); });
+          lowNames.forEach(function(n){ if(!ownH[n]) keep.push({ name: n, at: _nowL, source: 'pollution_attrib', uid: u12, by: by, reason: (_plHigh(n) ? '老師 2026-12-03 裁定有培養/有命星的 SSR、UR 保留' : '老師 2026-12-03 裁定 R/SR 汙染紀錄一律合法') }); });
         }
         if(keep.length !== arr.length){ patch[k] = keep; patch[k + '_s'] = JSON.stringify(keep); }
       });
