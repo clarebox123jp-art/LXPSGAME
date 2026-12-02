@@ -7249,6 +7249,18 @@
     return [];
   };
   var _plIsForeign = function(e, u12){ return !!(e && typeof e === 'object' && e.uid && String(e.uid).slice(0, 12) !== u12); };
+  // ★ v5.524.0(老師 2026-12-03「先讓所有 R、SR 的記錄都變成合法,不管是否汙染。SSR、UR 才進行污染復原處理」)
+  //   ⇒ 只清 SSR/UR 英雄的別人紀錄;R/SR 英雄的別人紀錄保留,且持有中、沒有本人紀錄的 R/SR 補一筆本人 pollution_attrib(合法);至寶紀錄不動。
+  var _plRar = function(n){ try{ var f = window._getHeroRarity; return (typeof f === 'function') ? String(f(n) || '') : ''; }catch(_){ return ''; } };
+  var _plHigh = function(n){ var r = _plRar(n); return r === 'SSR' || r === 'UR'; };
+  var _plStrip = function(e, u12, k){ return k === '_heroUnlockHistory' && _plIsForeign(e, u12) && !!e.name && _plHigh(e.name); };
+  var _plOwnedList = function(d){ try{ if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; if(typeof d.unlockedHeroes_s === 'string'){ var p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } }catch(_){} return []; };
+  // 持有中的 R/SR、帳本裡只有別人紀錄、沒有本人紀錄 ⇒ 要補合法紀錄的名單
+  var _plLowNeed = function(d, u12){
+    var hist = _plArr(d, '_heroUnlockHistory'), own = {}, foreign = {};
+    hist.forEach(function(e){ if(!e || !e.name) return; if(!e.uid || String(e.uid).slice(0, 12) === u12) own[e.name] = 1; else foreign[e.name] = 1; });
+    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR'; });
+  };
   var _plKey = function(e){ return [e && e.at, e && (e.name || e.id), e && e.uid, e && e.source].join('|'); };
   window._fbAdminPollutionScan = async function(onProg){
     if(typeof _fbDb === 'undefined' || !_fbDb) throw new Error('_fbDb 未就緒');
@@ -7261,16 +7273,15 @@
       try{
         var uid = ds.id, u12 = String(uid).slice(0, 12), d = ds.data() || {};
         var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
-        _plHistKeys.forEach(function(k){
-          _plArr(d, k).forEach(function(e){
-            if(!_plIsForeign(e, u12)) return;
-            nForeign++;
-            var fu = String(e.uid).slice(0, 12);
-            by[fu] = (by[fu] || 0) + 1;
-            if(k === '_heroUnlockHistory'){ nHero++; if(e.name) heroNames[e.name] = 1; } else nTre++;
-          });
+        _plArr(d, '_heroUnlockHistory').forEach(function(e){
+          if(!_plStrip(e, u12, '_heroUnlockHistory')) return;
+          nForeign++; nHero++;
+          var fu = String(e.uid).slice(0, 12);
+          by[fu] = (by[fu] || 0) + 1;
+          heroNames[e.name] = 1;
         });
-        if(!nForeign) return;
+        var lowNeed = _plLowNeed(d, u12);
+        if(!nForeign && !lowNeed.length) return;
         total += nForeign;
         var unl = []; try{ unl = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : (typeof d.unlockedHeroes_s === 'string' ? JSON.parse(d.unlockedHeroes_s) : []); }catch(_){ unl = []; }
         var ur = 0; try{ unl.forEach(function(n){ if(typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n)) ur++; }); }catch(_){}
@@ -7280,7 +7291,7 @@
         });
         var bk = null; try{ bk = (typeof d._pollutionStripBackup_s === 'string') ? JSON.parse(d._pollutionStripBackup_s) : null; }catch(_){ bk = null; }
         rows.push({ uid: uid, name: String(d.displayName || d.name || ''), email: String(d.email || ''),
-          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur,
+          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed,
           backups: Array.isArray(bk) ? bk.length : 0 });
       }catch(_eRow){}
     });
@@ -7300,27 +7311,33 @@
       var d = s.data() || {}; if(sk === 'main') mainD = d;
       removed[sk] = {};
       _plHistKeys.forEach(function(k){
-        var rm = _plArr(d, k).filter(function(e){ return _plIsForeign(e, u12); });
+        var rm = _plArr(d, k).filter(function(e){ return _plStrip(e, u12, k); });
         if(rm.length){ removed[sk][k] = rm; nAll += rm.length; }
       });
     }
-    if(!nAll) return { ok: true, removed: 0, noop: true };
+    var lowNames = mainD ? _plLowNeed(mainD, u12) : [];
+    if(!nAll && !lowNames.length) return { ok: true, removed: 0, legit: 0, noop: true };
     var bk = []; try{ bk = (typeof mainD._pollutionStripBackup_s === 'string') ? (JSON.parse(mainD._pollutionStripBackup_s) || []) : []; }catch(_){ bk = []; }
     if(!Array.isArray(bk)) bk = [];
     bk.push({ at: Date.now(), by: by, n: nAll, removed: removed });
     if(bk.length > 5) bk = bk.slice(-5);
     await setDoc(refs.main, { _pollutionStripBackup_s: JSON.stringify(bk) }, { merge: true });
     // 2) 三槽同寫:各槽只刪自己槽裡「別人 uid」的紀錄
+    var _nowL = Date.now();
     var res = await window._lxpsAdminApplyAllSlots(uid, function(d2){
       var patch = {};
       _plHistKeys.forEach(function(k){
         var arr = _plArr(d2, k);
-        var keep = arr.filter(function(e){ return !_plIsForeign(e, u12); });
+        var keep = arr.filter(function(e){ return !_plStrip(e, u12, k); });
+        if(k === '_heroUnlockHistory' && lowNames.length){
+          var ownH = {}; keep.forEach(function(e){ if(e && e.name && (!e.uid || String(e.uid).slice(0, 12) === u12)) ownH[e.name] = 1; });
+          lowNames.forEach(function(n){ if(!ownH[n]) keep.push({ name: n, at: _nowL, source: 'pollution_attrib', uid: u12, by: by, reason: '老師 2026-12-03 裁定 R/SR 汙染紀錄一律合法' }); });
+        }
         if(keep.length !== arr.length){ patch[k] = keep; patch[k + '_s'] = JSON.stringify(keep); }
       });
       return Object.keys(patch).length ? patch : null;
-    }, { label: '清理汙染取得紀錄' });
-    return { ok: !!(res && res.ok), removed: nAll, slots: res };
+    }, { label: '清理汙染取得紀錄(SSR/UR)＋R/SR 合法化' });
+    return { ok: !!(res && res.ok), removed: nAll, legit: lowNames.length, slots: res };
   };
   window._fbAdminPollutionRestore = async function(uid){
     if(!uid) throw new Error('缺少 uid');
