@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.3.8'; void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.3.9'; void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -619,8 +619,10 @@ function dsgLockPanel(){
   h += '<div class="scard"><b>目前 ' + o.ok + ' / ' + o.total + ' 關達成</b><div class="bar" style="height:2vmin;background:#eee;border-radius:1vmin;overflow:hidden;margin-top:.8vmin"><i style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,#ffb347,#ff6f91)"></i></div></div>';
   for(i = 0; i < o.miss.length; i++){ m = o.miss[i]; if(!g[m.ws]){ g[m.ws] = []; ord.push(m); } g[m.ws].push(m); }
   for(i = 0; i < ord.length; i++){ m = ord[i];
-    h += '<div class="scard" data-ws="' + m.ws + '" style="cursor:pointer">' + m.we + ' <b>' + esc(m.wn) + '</b>(還差 ' + g[m.ws].length + ' 關)<br><small>' + g[m.ws].map(function(x){ return esc(x.n) + ' ' + (x.st ? new Array(x.st + 1).join('⭐') : '還沒玩'); }).join('・') + '</small></div>'; }
-  modal(h, [{ t: '好' }], { onOpen: function(mm){ mm.onclick = function(e){ var t = upFind(e.target, 'data-ws'); if(!t) return; var W = wsDef(t.getAttribute('data-ws')); modalClose(); if(W && wsOpen(W)) wsOpenPanel(W.id); else toast('🔒 這座工坊還沒開,先完成前一座'); }; } });
+    h += '<div class="scard" data-ws="' + m.ws + '" style="cursor:pointer">' + m.we + ' <b>' + esc(m.wn) + '</b>(還差 ' + g[m.ws].length + ' 關)<div style="display:flex;flex-wrap:wrap;gap:.8vmin;margin-top:.8vmin">' + g[m.ws].map(function(x){ return '<button class="abtn go" data-lvgo="' + x.id + '" style="font-size:2.1vmin;padding:.6vmin 1.4vmin">▶ ' + esc(x.n) + ' ' + (x.st ? new Array(x.st + 1).join('⭐') : '(還沒玩)') + '</button>'; }).join('') + '</div></div>'; }   /* ★ v1.3.9 老師「版面更直覺」:還沒達標的關卡直接按就去挑戰 */
+  modal(h, [{ t: '好' }], { onOpen: function(mm){ mm.onclick = function(e){ var lg = upFind(e.target, 'data-lvgo'), t, LL, WW;
+      if(lg){ e.stopPropagation(); LL = D.LEVELS[lg.getAttribute('data-lvgo')]; WW = LL ? wsDef(LL.ws) : null; modalClose(); if(WW && wsOpen(WW)){ sfx('sfx-enter', 0.4); lvStart(lg.getAttribute('data-lvgo')); } else toast('🔒 這座工坊還沒開,先完成前一座'); return; }
+      t = upFind(e.target, 'data-ws'); if(!t) return; var W = wsDef(t.getAttribute('data-ws')); modalClose(); if(W && wsOpen(W)) wsOpenPanel(W.id); else toast('🔒 這座工坊還沒開,先完成前一座'); }; } });
 }
 function boardPanel(){
   var h = '<h3>📌 比賽活動看板</h3>', i, ev;
@@ -723,12 +725,13 @@ function arrangeBind(root){
   root.onpointerup = root.onpointercancel = function(e){ if(!drag || e.pointerId !== drag.pid) return; if(drag.x != null){ A.save.pos[drag.k] = [Math.round(drag.x), Math.round(drag.y), now()]; saveSoon(); sfx('sfx-gentle', 0.4); } drag = null; };
 }
 function wsOpenPanel(id){
-  var W = wsDef(id), a = D.WS_LEVELS[id], h = '', i, L, st, n;
+  var W = wsDef(id), a = D.WS_LEVELS[id], h = '', i, L, st, n, dsgOff = false;
   if(!W) return;
+  try{ dsgOff = dsgLocked(); }catch(_d){}   /* ★ v1.3.9 還沒解鎖設計師:標出哪幾關還差 ⭐⭐ */
   if(!wsOpen(W)){ n = W.need ? wsDef(W.need.ws) : null; modal('<h3>' + W.e + ' ' + esc(W.n) + ' 🔒</h3><p>先在 <b>' + (n ? n.e + ' ' + esc(n.n) : '') + '</b> 過 ' + (W.need ? W.need.n : 0) + ' 關,這裡就會打開!</p>'); return; }
   h += '<h3>' + W.e + ' ' + esc(W.n) + '</h3><p style="margin:0 0 1vmin;color:#6b6178">' + esc(T(W.d)) + '</p>';
   for(i = 0; i < a.length; i++){ L = D.LEVELS[a[i]]; st = A.save.stars[a[i]] | 0;
-    h += '<div class="lvcard"><span style="font-size:4vmin">' + typeIcon(L.type) + '</span><span class="nm">' + (i + 1) + '. ' + esc(L.n) + '<div class="asub">' + typeName(L.type) + '・難度 ' + '●●●'.slice(0, L.diff) + '</div></span><span class="st">' + '★★★'.slice(0, st) + '<span style="opacity:.25">' + '★★★'.slice(0, 3 - st) + '</span></span><button class="abtn go" data-lv="' + a[i] + '">' + (st ? '再玩' : '開始') + '</button></div>'; }
+    h += '<div class="lvcard"><span style="font-size:4vmin">' + typeIcon(L.type) + '</span><span class="nm">' + (i + 1) + '. ' + esc(L.n) + '<div class="asub">' + typeName(L.type) + '・難度 ' + '●●●'.slice(0, L.diff) + (st < 2 && dsgOff ? '・<b style="color:#d6336c">🎨 拿 ⭐⭐ 解鎖設計師</b>' : '') + '</div></span><span class="st">' + '★★★'.slice(0, st) + '<span style="opacity:.25">' + '★★★'.slice(0, 3 - st) + '</span></span><button class="abtn go" data-lv="' + a[i] + '">' + (st ? '再玩' : '開始') + '</button></div>'; }
   modal(h, [{ t: '❓ 這座工坊怎麼玩', cls: 'ghost', keep: true, cb: function(){ wsHow(id); } }, { t: '回村子', cls: 'ghost' }], { onOpen: function(m){
     var bs = m.querySelectorAll('[data-lv]'), j;
     for(j = 0; j < bs.length; j++) bs[j].onclick = function(ev){ ev.stopPropagation(); sfx('sfx-enter', 0.4); modalClose(); lvStart(this.getAttribute('data-lv')); };
@@ -1342,7 +1345,7 @@ function phase2(what){ modal('<h3>🚧 ' + what + '</h3><p>這個功能在第二
 
 /* ══ 關卡框架 ══ */
 function shuffle(a){ var i, j, t; for(i = a.length - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-function starsByMiss(miss, rounds){ var r = Math.max(1, rounds || 1); if(miss <= 0) return 3; if(miss <= Math.ceil(r / 3)) return 2; return 1; }
+function starsByMiss(miss, rounds){ var r = Math.max(1, rounds || 1); if(miss <= 0) return 3; if(miss <= Math.ceil(r / 2)) return 2; return 1; }   /* ★ v1.3.9(2026-12-02・老師選 A「讓 ⭐⭐ 比較好拿」)2 星容錯:錯 1/3 以內 → 錯一半以內 */
 /* 通用拖曳:浮動複本跟著手指/滑鼠/筆;放開時用 elementFromPoint 找落點。長按不動 ⇒ onLong(看說明) */
 function dragify(el, opt){
   el.addEventListener('pointerdown', function(e){
@@ -1802,12 +1805,12 @@ R.quiz = function(L, ctx){
     for(j = 0; j < bs.length; j++) bs[j].onclick = function(){ var o = +this.getAttribute('data-o');
       if(lock || this.className.indexOf('wrong') >= 0) return;
       if(o === q.a){ lock = true; this.className += ' right'; sfx('sfx-ok', 0.35); ctx.ask('✅ ' + esc(q.why)); qi++; setTimeout(function(){ if(!ctx.alive()) return; if(qi >= qs.length) ctx.win(starsByMiss(A.lv.miss, qs.length)); else round(); }, 1500); }
-      else { this.className += ' wrong'; ctx.miss(); wrong++;
+      else { this.className += ' wrong'; if(!wrong) ctx.miss(); else sfx('sfx-ng', 0.35); wrong++;   /* ★ v1.3.9 老師選 A:同一題錯第二次不再扣星(第一次錯才算) */
         if(wrong >= 2){ var k2; for(k2 = 0; k2 < bs.length; k2++){ if(+bs[k2].getAttribute('data-o') !== q.a && bs[k2].className.indexOf('wrong') < 0) bs[k2].className += ' fade'; }
           ctx.ask('💡 只剩下一個答案了,先看看小提示');
           sfx('sfx-knowledge', 0.4);
           modal('<h3>📘 小提示</h3><div class="scard">' + esc(T(L.tip)) + '</div><p style="font-size:2.3vmin;color:#6b6178">錯的選項已經變淡了,想一想再選剩下的那一個。</p>', [{ t: '我懂了' }]);
-        } else ctx.ask('💡 再想想看'); } };
+        } else ctx.ask('💡 再想想看,也可以按右上角「💡 小提示」(這一題再錯不會多扣星)'); } };
   }
   round();
 };
@@ -1989,7 +1992,11 @@ R.draw = function(L, ctx){
   ctx.ask('準備好就打開畫布');
   ctx.act('🎨 打開畫布', function(){
     canvasOpen({ task: L.task, title: L.n, ask: L.ask, brushes: L.brushes, gray: L.gray, grid: L.grid, ratio: '4:3',
-      onSubmit: function(img, cv){ var r = evalDraw(L.task, img); if(r.stars){ cv.close(true); ctx.win(r.stars, r.card); } else { ctx.miss(); modal('<h3>再畫一下!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('')); } } });
+      onSubmit: function(img, cv){ var r = evalDraw(L.task, img);
+        /* ★ v1.3.9(老師選 A)只拿到 1 星、這關還沒 ⭐⭐ ⇒ 先讓學生選「再修一下」(不算錯、畫布不關)或「就交這樣」 */
+        if(r.stars === 1 && (A.lv ? (A.save.stars[A.lv.id] | 0) : 0) < 2){ modal('<h3>⭐ 已經可以過關了!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('') + '<p style="font-size:2.3vmin;color:#6b6178">照 💡 再修一下就有機會拿 ⭐⭐(全部關卡 ⭐⭐ 可以解鎖遊戲美術設計師)。</p>',
+            [{ t: '✏️ 再修一下', cls: 'go' }, { t: '就交這樣 ⭐', cls: 'ghost', cb: function(){ cv.close(true); ctx.win(r.stars, r.card); } }]); return; }
+        if(r.stars){ cv.close(true); ctx.win(r.stars, r.card); } else { ctx.miss(); modal('<h3>再畫一下!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('')); } } });
   });
 };
 
@@ -2304,10 +2311,25 @@ function canvasOpen(opt){
   /* ★ v1.0.3(老師「刪除圖層、調整圖層順序也改成能復原」)— 復原紀錄改成「動作」:
      px=筆畫(記那個圖層物件+畫之前的樣子)、del=刪圖層(記圖層物件與原位置)、move=調順序、add=新增圖層。
      記的是圖層「物件」不是索引 ⇒ 刪除/調順序之後,更早的筆畫照樣能正確復原到對的圖層。 */
-  function opPush(op){ S.undo.push(op); if(S.undo.length > undoMax) S.undo.shift(); S.redo = []; return op; }
+  /* ★ v1.3.9(2026-12-02・老師「繪圖像 Procreate 一樣順暢穩定」)— 復原紀錄加「記憶體上限」:iPad Safari 所有畫布加起來超過上限會整頁閃退重開,
+     原本只限步數(40 步),大範圍的筆畫/填色/合併每步都是一整張畫布 ⇒ 畫久了會爆。改成步數與總像素量兩個都限制(省電 48MB、一般 96MB),
+     丟掉的紀錄把小畫布寬高設 0 立刻還記憶體(iPad 不會馬上自己回收) */
+  var undoBudget = (A.lite ? 48 : 96) * 1048576;
+  function opBytes(op){ var n = 0, i; if(!op) return 0; if(op.t === 'multi'){ for(i = 0; i < op.ops.length; i++) n += opBytes(op.ops[i]); return n; }
+    if(op.t === 'px' && op.c) return op.c.width * op.c.height * 4; if(op.t === 'merge' || op.t === 'del' || op.t === 'add') return W * H * 4; return 64; }
+  function opRefs(L){ var a = S.undo.concat(S.redo), i, j, o; for(i = 0; i < a.length; i++){ o = a[i]; if(o.L === L || o.U === L || o.Lo === L) return true; if(o.t === 'multi'){ for(j = 0; j < o.ops.length; j++){ if(o.ops[j].L === L) return true; } } } return false; }
+  function opFree(op){ var i; if(!op) return; try{
+    if(op.t === 'multi'){ for(i = 0; i < op.ops.length; i++) opFree(op.ops[i]); return; }
+    if(op.t === 'px' && op.c && !(S.lastFill && S.lastFill.op === op)){ op.c.width = op.c.height = 0; op.c = null; }
+    else if(op.t === 'merge' && op.bak){ op.bak.width = op.bak.height = 0; op.bak = null; if(op.U && S.layers.indexOf(op.U) < 0 && !opRefs(op.U)){ op.U.c.width = op.U.c.height = 0; } }
+    else if((op.t === 'del' || op.t === 'add') && op.L && S.layers.indexOf(op.L) < 0 && !opRefs(op.L) && !(S.float && (S.float.tgt === op.L || S.float.src === op.L))){ op.L.c.width = op.L.c.height = 0; }
+  }catch(e){} }
+  function opTrim(){ var tot = 0, i; for(i = 0; i < S.undo.length; i++) tot += opBytes(S.undo[i]); for(i = 0; i < S.redo.length; i++) tot += opBytes(S.redo[i]);
+    while(S.undo.length > 1 && (S.undo.length > undoMax || tot > undoBudget)){ var o = S.undo.shift(); tot -= opBytes(o); opFree(o); } }
+  function opPush(op){ var rd = S.redo, i; S.undo.push(op); S.redo = []; for(i = 0; i < rd.length; i++) opFree(rd[i]); opTrim(); return op; }
   /* px 動作只存「範圍」{x,y,c(小畫布)};復原/重做時把那一塊換回來,再把換掉的那塊存起來給重做用 */
-  function swapPx(op){ var w = op.c.width, h = op.c.height, cur = document.createElement('canvas'), x; cur.width = w; cur.height = h; cur.getContext('2d').drawImage(op.L.c, op.x, op.y, w, h, 0, 0, w, h);
-    x = op.L.c.getContext('2d'); x.clearRect(op.x, op.y, w, h); x.drawImage(op.c, op.x, op.y); op.c = cur; }
+  function swapPx(op){ if(!op.c) return; var w = op.c.width, h = op.c.height, cur = document.createElement('canvas'), x; cur.width = w; cur.height = h; cur.getContext('2d').drawImage(op.L.c, op.x, op.y, w, h, 0, 0, w, h);
+    x = op.L.c.getContext('2d'); x.clearRect(op.x, op.y, w, h); x.drawImage(op.c, op.x, op.y); op.c.width = op.c.height = 0; op.c = cur; }   /* ★ v1.3.9 換下來的小畫布立刻還記憶體 */
   function applyOp(op, back){
     var i;
     if(op.t === 'multi'){ if(back){ for(i = op.ops.length - 1; i >= 0; i--) applyOp(op.ops[i], true); } else { for(i = 0; i < op.ops.length; i++) applyOp(op.ops[i], false); } return; }   /* ★ v1.2.0 剪下+貼上 = 一步(復原時倒著換回來) */
@@ -3239,7 +3261,7 @@ function canvasOpen(opt){
     cloudWorkPut(rec);   /* ★ v1.1.0 第 3 項 */
     try{ dailyHit('paint', paintInfo(analyzeImg())); }catch(e){}   /* ★ v1.1.0 第 19 項:畫室作品類的每日挑戰 */
   }
-  function close(silent){ if(S.closed) return; if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); document.removeEventListener('visibilitychange', onHide); S.closed = true; clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
+  function close(silent){ if(S.closed) return; if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); document.removeEventListener('visibilitychange', onHide); S.closed = true; (function(){ var u = S.undo.concat(S.redo), i; S.undo = []; S.redo = []; S.lastFill = null; for(i = 0; i < u.length; i++) opFree(u[i]); })();   /* ★ v1.3.9 離開畫布:復原紀錄的畫布立刻還記憶體 */ clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
   var cvObj = { close: close, flatten: flatten };
   music(opt.endMs ? 'contest' : 'cv');   /* ★ v1.1.1 畫畫用安靜的曲子;比賽用緊湊的 */
   A.cv = cvObj; A.cvId = opt.task ? ('draft_' + dId) : (opt.workId || '');   /* ★ v1.1.8 正在畫的那件,雲端同步不去覆蓋 */

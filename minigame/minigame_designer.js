@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.3.9'; void 'v1.3.8';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -433,6 +433,7 @@ function enter(){
   if(!S.tick) S.tick = setInterval(backupTick, 30000);
   document.addEventListener('visibilitychange', function(){ if(document.hidden && S.ed){ saveLocal(false); backupNow(false); } });
   window.addEventListener('pagehide', function(){ if(S.ed) saveLocal(false); });
+  if(!S.fzOn){ S.fzOn = 1; document.addEventListener('pointerdown', fzPoke, true); document.addEventListener('pointermove', function(e){ if(e.buttons || e.pressure > 0) fzPoke(); }, true); }   /* ★ v1.4.0 記住最後一次碰畫面的時間:手停下來才在背景轉圖、自動存檔 */
   /* ★ v1.2.2 平板轉直/轉橫時當下量到的大小可能還是舊的 ⇒ 0.15/0.4/0.9 秒後再對一次 */
   function fitSoon(){ if(!S.ed) return; fitStage(); setTimeout(function(){ if(S.ed) fitStage(); }, 150); setTimeout(function(){ if(S.ed) fitStage(); }, 400); setTimeout(function(){ if(S.ed) fitStage(); }, 900); }
   window.addEventListener('resize', fitSoon); window.addEventListener('orientationchange', fitSoon);
@@ -443,7 +444,7 @@ function onUser(u){
   if(!S.on) return;
   if(nu === S.uid && !!u === !S.guest) return;
   /* 換帳號:前一位的草稿先存好(仍以前一位 uid 為鍵),畫面關掉,換新的人重讀 */
-  if(S.ed){ try{ saveLocal(false); }catch(e){} S.ed = null; }
+  if(S.ed){ try{ saveLocal(false); }catch(e){} S.ed = null; fzReset(); }
   modalClose(); bindUser(u); S.cfg = null; S.vkey = ''; S.xwords = []; if(S.cs) S.cs.reset();
   accFetch(function(){ if(!(u && isGm()) && !dsgOpen()){ gate('closed'); return; } unlockCheck(function(o){ if(!o.open){ gate('stars', o); return; } hub(); }); });
 }
@@ -496,7 +497,7 @@ function exitNow(){
 /* ══ 大廳 ══ */
 function hub(){
   var root = $('dsg-root'), u = user(), ri = resetInfo(), h = '';
-  S.ed = null; S.screen = 'hub';
+  S.ed = null; fzReset(); S.screen = 'hub';
   try{ if(B.bgm) B.bgm('bgm-avatar-card'); }catch(e){}
   h += '<div id="dsg-hub"><div class="top"><h1>🎨 遊戲美術設計師工作室</h1><div class="sp"></div>';
   h += '<button class="dsg-b ghost" data-k="who">' + (u ? '👤 ' + esc(String(uName(u)).slice(0, 12)) : '👤 訪客(登入才能繳交)') + '</button>';
@@ -732,6 +733,7 @@ function editorOpen(r, isNew){
   for(i0 = 0; r.d && r.d.items && i0 < r.d.items.length; i0++) delete r.d.items[i0].im;
   resUp(r);   /* ★ v1.3.2 舊作品畫布放大 1.5 倍 */
   S.screen = 'ed';
+  fzReset();   /* ★ v1.4.0 上一件作品的圖層快照還記憶體 */
   S.ed = { z: 1, panX: 0, panY: 0, r: r, d: r.d, sel: -1, tab: D.TABS[r.kind][0].id, undo: [], redo: [], k: 1, dirty: false, cloudDirty: false, lastCloud: now(), pls: {}, al: '', tol: 32, brush: { c: '#1b1b1b', w: 6, er: false, t: BRUSH[lsGet('dsg_br')] ? lsGet('dsg_br') : 'mround', op: 1 }, tk: 'sign', font: 'hei',
     pm: lsGet('dsg_pm') || 'free', px: { n: +(lsGet('dsg_pxn') || 32), tool: 'pen' }, vec: { sh: 'rect', fill: '#ffd23f', st: '#1b1b1b', sw: 6 } };
   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」)— 開啟當下的原樣留一份,不存檔退出時整份放回去;新作品則直接丟掉 */
@@ -1087,7 +1089,7 @@ function opKey(){ var E = S.ed, o = E.d.ops, oh = E.d.oh, gd = E.d.guide, s; E.d
 /* ★ v1.2.0 流暢度(老師「即時反應和流暢感再提升」):原本每一筆的「下筆前+收筆後」都要把所有圖層的整張 PNG 字串(每層可能 1MB 以上)從頭算一次指紋,
    舊 iPad 下筆會頓一下。改成每個圖層記住「上次算過的字串 → 指紋」,字串沒變就直接用;只有剛畫過的那一層重算。 */
 function plsHash(){ var E = S.ed, a = lyList(), o = [], i, id, s, c; if(!E.plh) E.plh = {};
-  for(i = 0; i < a.length; i++){ if(a[i].k !== 'p') continue; id = a[i].id; s = E.pls[id] || ''; c = E.plh[id]; if(!c || c.s !== s){ c = E.plh[id] = { s: s, h: opHash(s) }; } o.push(id + ':' + c.h); }
+  for(i = 0; i < a.length; i++){ if(a[i].k !== 'p') continue; id = a[i].id; s = E.pls[id] || ''; c = E.plh[id]; if(!c || c.s !== s){ c = E.plh[id] = { s: s, h: fzIs(s) ? 'f' + s.h : opHash(s) }; } o.push(id + ':' + c.h); }   /* ★ v1.4.0 圖層快照用小指紋 */
   return opHash(o.join('|')); }   /* ★ v1.1.0 所有圖層的筆跡 */
 function endOp(add){ var E = S.ed, k, oh, inc = false;
   if(add){ k = opKey(); oh = E.d.oh = (E.d.oh && E.d.oh.push) ? E.d.oh : [];
@@ -1103,7 +1105,11 @@ function restore(sn){ var E = S.ed, k, gd = E.d.guide; E.d = JSON.parse(sn.d); E
 function undo(){ var E = S.ed; if(E && E.float){ flCancel(); return; } tolClose(); if(locked() || !E.undo.length){ return; } var cur = snapNow(); E.redo.push(cur); restore(E.undo.pop()); opsPaint(); }   /* ★ v1.2.2(2026-11-13・老師「每次復原,要減去操作數」)快照本來就存著當時的 ops 與畫面指紋 oh,復原整份換回 ⇒ 那一步算過的次數扣回、指紋也退回(重做或再做一次會再算回來) */
 function redo(){ var E = S.ed; if(E && E.float){ toast('先按 ✅ 完成或 ✖ 取消'); return; } tolClose(); if(locked() || !E.redo.length) return; E.undo.push(snapNow()); restore(E.redo.pop()); opsPaint(); }   /* ★ v1.2.2 重做 = 換回當時的快照,扣掉的次數加回來 */
 var dT = null;
-function dirty(){ var E = S.ed; if(!E) return; E.dirty = true; E.cloudDirty = true; clearTimeout(dT); dT = setTimeout(function(){ saveLocal(false); }, 1500); }
+function dirty(){ var E = S.ed; if(!E) return; E.dirty = true; E.cloudDirty = true; if(!E.dirtyAt) E.dirtyAt = now(); clearTimeout(dT); dT = setTimeout(autoSave, 1500); }
+/* ★ v1.4.0 自動存檔等手停下來(2 秒沒碰畫面)才存,不會在下筆時卡住;一直畫不停最晚 60 秒也存一次。切到別的 App/關畫面一樣立刻存 */
+function autoSave(){ var E = S.ed; if(!E || !E.dirty) return;
+  if(now() - FZ.act < 2000 && now() - (E.dirtyAt || 0) < 60000){ dT = setTimeout(autoSave, 1000); return; }
+  fzPrep(function(){ if(S.ed !== E) return; E.dirtyAt = 0; saveLocal(false); }); }
 
 /* ── 存檔:本機(自動/手動)+ 雲端備份(每 5 分鐘;手動存檔時立刻) ── */
 function saveLocal(withThumb, cb){
@@ -1113,7 +1119,7 @@ function saveLocal(withThumb, cb){
   if(r.uid !== (S.guest ? 'guest' : S.uid)){ if(cb) cb(false); return; }   /* 帳號已換人:不寫到別人名下 */
   if(withThumb) renderComposite(false, 200, function(cv){ try{ r.th = cv.toDataURL('image/png'); }catch(e){} put(); }); else put();
 }
-function backupTick(){ var E = S.ed; if(E && E.cloudDirty && now() - E.lastCloud >= D.CLOUD_BACKUP_MS) backupNow(false); }
+function backupTick(){ var E = S.ed; if(E && E.cloudDirty && now() - E.lastCloud >= D.CLOUD_BACKUP_MS && (now() - FZ.act > 2000 || now() - E.lastCloud >= D.CLOUD_BACKUP_MS * 2)) fzPrep(function(){ if(S.ed === E) backupNow(false); }); }   /* ★ v1.4.0 正在畫就等手停下來再備份(最晚兩倍時間) */
 /* ★ v1.0.7(2026-11-09・老師「作品集、自定義設定都自動保持雲端同步,不需要玩家自己手動上傳下載(玩家仍可手動做一個保險)」)
    改用 index 的共用引擎 MG_CSYNC:作品雙向同步(新的贏)、刪除留墓碑、設定(說明風格/名稱標籤/面板收合/畫風/像素格數/筆名/我的姿勢)跟著帳號走。
    自動時機:進工作室/換人、回工作室、每 3 分鐘、回到前景、編輯中每 5 分鐘與存檔當下、設定一改。「☁ 立即同步」= 手動保險。 */
@@ -2067,16 +2073,63 @@ function apc(){ var E = S.ed, L = lyGet(E.al), a = lyList(), i;
   if(!L || L.k !== 'p'){ for(i = a.length - 1; i >= 0; i--){ if(a[i].k === 'p'){ if(L && L.k === 'o') toast(T({ c: '物件層不能直接畫,幫你換到「' + a[i].n + '」', p: '物件層無法直接繪製,已切換至「' + a[i].n + '」' })); E.al = a[i].id; lyPanel(); break; } } }
   return plCv(E.al); }
 function plVisOk(){ var L = lyGet(S.ed.al); if(L && !L.vis){ toast('「' + L.n + '」隱藏中,先打開眼睛 👁'); return false; } return true; }
-function plLoad(c, src){ var x = c.getContext('2d'); c._src = src || ''; x.clearRect(0, 0, c.width, c.height); if(!src) return; var im = new Image(); im.onload = function(){ if(c._src !== src) return; x.clearRect(0, 0, c.width, c.height);
+/* ══ ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)收筆不再「拍照」══
+   原本每畫完一筆都把整個圖層轉成 PNG 字串(複雜的圖層在電腦上實測要 0.1~0.6 秒,舊 iPad 更久)⇒ 每一筆收筆都頓一下。
+   改成:收筆時只把圖層「複印」一張在記憶體(約 0.01 秒),E.pls[id] 放「圖層快照」F = { fz:1, c: 複印畫布, s: PNG 字串(還沒轉就是 null), h: 小指紋 };
+   等手停下來(1.2 秒沒碰畫面)才在背景慢慢轉成 PNG;存檔、雲端、繳交要字串時 plStr() 當下補轉。
+   復原/重做:快照的複印畫布還在 ⇒ 直接畫回去,不用重新解 PNG(更快);最近 FZ_MAX 份留著複印畫布,更舊的轉好 PNG 就把畫布還給記憶體。
+   操作次數指紋:F 用縮小圖的像素指紋(內容一樣 ⇒ 指紋一樣,跟原本「PNG 字串指紋」一樣的判斷方式)。 */
+var FZ = { live: [], act: 0, tm: 0, busy: false }, FZ_MAX = 10;
+function fzIs(v){ return !!(v && typeof v === 'object' && v.fz === 1); }
+function fzHash(c){ var w = Math.max(1, Math.round(c.width / 3)), h = Math.max(1, Math.round(c.height / 3)), t = document.createElement('canvas'), x, d, i, hh = 2166136261;
+  t.width = w; t.height = h; x = t.getContext('2d'); x.drawImage(c, 0, 0, w, h);
+  try{ d = new Int32Array(x.getImageData(0, 0, w, h).data.buffer); }catch(e){ return 'r' + Math.random().toString(36).slice(2); }
+  for(i = 0; i < d.length; i++){ hh = Math.imul(hh ^ d[i], 16777619) >>> 0; }
+  t.width = t.height = 0; return hh.toString(36) + '.' + w + 'x' + h; }
+function fzFree(F){ if(F && F.c && F.s != null){ F.c.width = F.c.height = 0; F.c = null; } }
+function plStr(v){ if(!fzIs(v)) return v || ''; if(v.s == null){ try{ v.s = v.c ? v.c.toDataURL('image/png') : ''; }catch(e){ v.s = ''; } } return v.s; }
+function plThumb(v){ var t, k; if(!fzIs(v)) return v || ''; if(v.t) return v.t; if(!v.c) return plStr(v);
+  t = document.createElement('canvas'); k = Math.min(1, 96 / Math.max(1, v.c.width)); t.width = Math.max(1, Math.round(v.c.width * k)); t.height = Math.max(1, Math.round(v.c.height * k));
+  t.getContext('2d').drawImage(v.c, 0, 0, t.width, t.height); try{ v.t = t.toDataURL('image/png'); }catch(e){ v.t = ''; } t.width = t.height = 0; return v.t; }
+function fzPoke(){ FZ.act = now(); }
+/* 背景轉 PNG:手停下來 1.2 秒以上才做,一次只轉一份;能用 toBlob 就用(轉檔不卡畫面的瀏覽器會在背景做) */
+function fzIdle(){ clearTimeout(FZ.tm); FZ.tm = setTimeout(fzRun, 1200); }
+function fzRun(){ var i, F = null, c;
+  if(FZ.busy) return; if(now() - FZ.act < 1200){ fzIdle(); return; }
+  for(i = 0; i < FZ.live.length; i++){ if(FZ.live[i].s == null && FZ.live[i].c){ F = FZ.live[i]; break; } }
+  if(!F){ fzTrim(); return; }
+  c = F.c;
+  function fin(s){ FZ.busy = false; if(F.s == null) F.s = s || ''; fzTrim(); FZ.tm = setTimeout(fzRun, 60); }
+  FZ.busy = true;
+  if(c.toBlob && window.FileReader){ try{ c.toBlob(function(b){ if(!b || F.s != null){ fin(F.s != null ? F.s : (F.c ? plStr(F) : '')); return; } var fr = new FileReader(); fr.onload = function(){ fin(String(fr.result)); }; fr.onerror = function(){ fin(F.c ? plStr(F) : ''); }; fr.readAsDataURL(b); }, 'image/png'); return; }catch(e){} }
+  fin(plStr(F)); }
+function fzTrim(){ var keep = [], i, F, cur = {}, k, P = S.ed ? S.ed.pls : {};
+  for(k in P){ if(P.hasOwnProperty(k) && fzIs(P[k])) cur[k] = P[k]; }
+  for(i = FZ.live.length - 1; i >= 0; i--){ F = FZ.live[i]; if(!F.c) continue;
+    if(keep.length < FZ_MAX || F.s == null){ keep.unshift(F); } else fzFree(F); }
+  while(keep.length > FZ_MAX + 6){ F = keep.shift(); plStr(F); fzFree(F); }   /* 一直畫不停、背景來不及轉:超過太多才當下補轉最舊的(很少發生) */
+  FZ.live = keep; }
+function fzReset(){ var i; for(i = 0; i < FZ.live.length; i++){ if(FZ.live[i].c){ FZ.live[i].c.width = FZ.live[i].c.height = 0; FZ.live[i].c = null; } } FZ.live = []; clearTimeout(FZ.tm); FZ.busy = false; }
+/* 存檔前先在背景把還沒轉的都轉好(這樣 saveLocal 裡的 plStr 不會卡) */
+function fzPrep(cb){ var i, F = null; for(i = 0; i < FZ.live.length; i++){ if(FZ.live[i].s == null && FZ.live[i].c){ F = FZ.live[i]; break; } }
+  if(!F){ cb(); return; }
+  if(F.c.toBlob && window.FileReader){ try{ F.c.toBlob(function(b){ if(!b || F.s != null){ plStr(F); fzPrep(cb); return; } var fr = new FileReader(); fr.onload = function(){ if(F.s == null) F.s = String(fr.result); fzPrep(cb); }; fr.onerror = function(){ plStr(F); fzPrep(cb); }; fr.readAsDataURL(b); }, 'image/png'); return; }catch(e){} }
+  plStr(F); fzPrep(cb); }
+function plLoad(c, v){ var x = c.getContext('2d'), src; c._src = v || '';
+  if(fzIs(v) && v.c){ x.clearRect(0, 0, c.width, c.height); x.drawImage(v.c, 0, 0, c.width, c.height); return; }   /* ★ v1.4.0 快照的複印畫布還在:直接畫回去(復原/重做瞬間完成) */
+  src = plStr(v); plLoadSrc(c, v, src); }
+function plLoadSrc(c, key, src){ var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if(!src) return; var im = new Image(); im.onload = function(){ if(c._src !== key) return; x.clearRect(0, 0, c.width, c.height);
   /* ★ v1.3.2 舊作品(畫布 ×1.5 以前)的圖層圖比畫布小 ⇒ 平滑放大鋪滿畫布,並把放大後的圖換回 E.pls(之後存檔就是新解析度) */
   var up = (im.naturalWidth || im.width) !== c.width || (im.naturalHeight || im.height) !== c.height, id, s2;
   if(up){ x.imageSmoothingEnabled = true; try{ x.imageSmoothingQuality = 'high'; }catch(eq){} }
   x.drawImage(im, 0, 0, c.width, c.height);
-  if(up && S.ed && S.ed.pls){ id = c.getAttribute('data-lid'); if(id && S.ed.pls[id] === src){ try{ s2 = c.toDataURL('image/png'); }catch(eu){ s2 = ''; } if(s2){ S.ed.pls[id] = s2; c._src = s2; } } } }; im.src = src; }
-function plSave(c){ if(!c) return; var id = c.getAttribute('data-lid'), s = ''; try{ s = c.toDataURL('image/png'); }catch(e){} S.ed.pls[id] = s; c._src = s; }
+  if(up && S.ed && S.ed.pls){ id = c.getAttribute('data-lid'); if(id && S.ed.pls[id] === key){ try{ s2 = c.toDataURL('image/png'); }catch(eu){ s2 = ''; } if(s2){ S.ed.pls[id] = s2; c._src = s2; } } } }; im.src = src; }
+function plSave(c){ if(!c) return; var id = c.getAttribute('data-lid'), cp = document.createElement('canvas'), F;
+  cp.width = c.width; cp.height = c.height; cp.getContext('2d').drawImage(c, 0, 0);
+  F = { fz: 1, c: cp, s: null, h: fzHash(cp), t: '' }; S.ed.pls[id] = F; c._src = F; FZ.live.push(F); fzPoke(); fzTrim(); fzIdle(); }   /* ★ v1.4.0 收筆只複印,PNG 等手停下來再轉 */
 function stampShow(s){ var b = $('dsg-stamp'), m = $('dsg-mid'); if(!m) return; if(!b){ b = document.createElement('div'); b.className = 'dsg-stamp'; b.id = 'dsg-stamp'; m.appendChild(b); } b.textContent = '💾 ' + s; }
-function plsCopy(){ var o = {}, k, P = S.ed.pls; for(k in P){ if(P.hasOwnProperty(k)) o[k] = P[k]; } return o; }
-function plsJoin(){ var a = lyList(), o = [], i; for(i = 0; i < a.length; i++){ if(a[i].k === 'p') o.push(a[i].id + ':' + (S.ed.pls[a[i].id] || '')); } return o.join('|'); }
+function plsCopy(){ var o = {}, k, P = S.ed.pls; for(k in P){ if(P.hasOwnProperty(k)) o[k] = plStr(P[k]); } return o; }   /* ★ v1.4.0 存檔一律存 PNG 字串 */
+function plsJoin(){ var a = lyList(), o = [], i; for(i = 0; i < a.length; i++){ if(a[i].k === 'p') o.push(a[i].id + ':' + plStr(S.ed.pls[a[i].id])); } return o.join('|'); }
 /* 圖層畫布照順序擺好(z-index = 圖層位置);內容跟 E.pls 不一樣的才重新載入 */
 function plsBuild(){
   var E = S.ed, st = $('dsg-stage'), a = lyList(), have = {}, i, c, L, ly = $('dsg-ly'), all, W = E.d.W, H = E.d.H;
@@ -2093,15 +2146,19 @@ function plsBuild(){
 /* 一筆的草稿層:疊在作用圖層正上方,透明度 = 筆刷透明度 */
 function lkOn(id){ var L = lyGet(id || S.ed.al); return !!(L && L.k === 'p' && L.lk); }   /* ★ v1.1.0 阿爾法鎖定:只畫在已經有顏色的地方(source-atop) */
 function scrOn(c, al){ var s = $('dsg-scr'), x, m = '', src; s.style.zIndex = c.style.zIndex; if(c.nextSibling !== s) c.parentNode.insertBefore(s, c.nextSibling); s.style.opacity = al; s.style.display = 'block';
-  if(lkOn(c.getAttribute('data-lid'))){ src = S.ed.pls[c.getAttribute('data-lid')] || ''; m = src ? 'url(' + src + ')' : 'linear-gradient(transparent,transparent)'; }   /* 鎖定時預覽也只顯示在有顏色的地方 */
+  if(lkOn(c.getAttribute('data-lid'))){ src = plStr(S.ed.pls[c.getAttribute('data-lid')]); m = src ? 'url(' + src + ')' : 'linear-gradient(transparent,transparent)'; }   /* 鎖定時預覽也只顯示在有顏色的地方 */
   s.style.webkitMaskImage = m; s.style.maskImage = m; s.style.webkitMaskSize = s.style.maskSize = m ? '100% 100%' : '';
   x = s.getContext('2d'); x.clearRect(0, 0, s.width, s.height); return x; }
 function scrK(){ var s = $('dsg-scr'); return s && S.ed && S.ed.d.W ? s.width / S.ed.d.W : 1; }   /* ★ v1.3.1 草稿層像素/作品座標 */
 function scrOff(){ var s = $('dsg-scr'); if(!s) return; s.getContext('2d').clearRect(0, 0, s.width, s.height); s.style.display = 'none'; }
 function scrMerge(c, al){ var s = $('dsg-scr'), x = c.getContext('2d'); x.save(); x.globalAlpha = al; if(lkOn(c.getAttribute('data-lid'))) x.globalCompositeOperation = 'source-atop'; x.drawImage(s, 0, 0); x.restore(); scrOff(); }
-function mergedPaint(){ var E = S.ed, a = lyList(), c = document.createElement('canvas'), x, i, p; if(!$('dsg-stage')) return E.r.paint || ''; c.width = E.d.W; c.height = E.d.H; x = c.getContext('2d');
+function mergedPaint(){ var E = S.ed, a = lyList(), c, x, i, p, key = '', s; if(!$('dsg-stage')) return E.r.paint || '';
+  /* ★ v1.4.0 圖層內容、顯示、透明度都沒變 ⇒ 直接用上次合併好的(不用每次存檔都重轉一張整張 PNG) */
+  try{ key = plsHash(); for(i = 0; i < a.length; i++){ if(a[i].k === 'p') key += '|' + a[i].id + (a[i].vis ? 1 : 0) + ':' + (a[i].a == null ? 1 : a[i].a); } }catch(ek){ key = ''; }
+  if(key && E.mpK === key && E.mpS) return E.mpS;
+  c = document.createElement('canvas'); c.width = E.d.W; c.height = E.d.H; x = c.getContext('2d');
   for(i = 0; i < a.length; i++){ if(a[i].k !== 'p' || !a[i].vis) continue; p = plCv(a[i].id); if(p){ x.globalAlpha = a[i].a == null ? 1 : a[i].a; x.drawImage(p, 0, 0); } }
-  try{ return c.toDataURL('image/png'); }catch(e){ return ''; } }
+  try{ s = c.toDataURL('image/png'); }catch(e){ s = ''; } c.width = c.height = 0; if(key && s){ E.mpK = key; E.mpS = s; } return s; }
 /* 物件層加一個東西(物件層隱藏中就打開) */
 /* ══ ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)══
    物件層的文字/形狀/素材是「物件」(可改字、改色、拖拉),不是一張圖,沒辦法直接擦或剪。
@@ -2288,7 +2345,7 @@ function lyPanel(){
   var E = S.ed, el = $('dsg-lys'), a = lyList(), h = '', i, L, th, act = lyGet(E.al), tg = E.float ? E.float.tgt : '';
   if(!el) return;
   for(i = a.length - 1; i >= 0; i--){ L = a[i];
-    th = L.k === 'o' ? '<span class="lic">🔷</span>' : (E.pls[L.id] ? '<img src="' + E.pls[L.id] + '" alt="">' : '<span class="lic"></span>');
+    th = L.k === 'o' ? '<span class="lic">🔷</span>' : (E.pls[L.id] ? '<img src="' + plThumb(E.pls[L.id]) + '" alt="">' : '<span class="lic"></span>');   /* ★ v1.4.0 縮圖用小張的,不用整張 PNG */
     var tags = (L.a != null && L.a < 1 ? '🔅' : '') + (L.ref ? '🎯' : '') + (L.lk ? '🔒' : '');
     h += '<div class="dsg-lyr' + (L.id === E.al ? ' on' : '') + (tg && L.id === tg ? ' tg' : '') + '" data-dl="' + i + '"><button data-lv="' + i + '" title="顯示/隱藏">' + (L.vis ? '👁' : '🚫') + '</button>' + th + '<span class="nm">' + esc(L.n) + (tags ? ' <span class="tags">' + tags + '</span>' : '') + '</span><button data-lr="' + i + '" title="改名字">✏️</button><button data-lm="' + i + '" title="透明度/參照/阿爾法鎖定"' + (E.lmenu === L.id ? ' style="background:#ffd45a"' : '') + '>⋯</button></div>';
     /* ★ v1.1.0(老師 18:44「圖層新增右側功能鍵可開啟下拉視窗:透明度、參照、阿爾法鎖定。都有 ? 可開啟說明視窗。參考 procreate」) */
