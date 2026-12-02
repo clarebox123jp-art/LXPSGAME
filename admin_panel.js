@@ -3068,7 +3068,7 @@ async function _showAdminStatsPanelImpl(){
         <div style="font-size:18px;font-weight:800;color:#8ef0b8;margin-bottom:8px;">🧩 舊版汙染英雄 → 正式解鎖(掃全體)</div>
         <div style="font-size:13px;color:#ccc;margin-bottom:12px;line-height:1.65;">
           找出「解鎖紀錄是<b style="color:#ffb0b0;">別位同學 uid</b>、本人沒有任何真實取得紀錄」的英雄(舊版共用平板汙染)。<br>
-          <b style="color:#9fe0b0;">SR／SSR</b>:一律<b>正式解鎖</b>(寫本人取得紀錄＋永久擁有證明),學生不會被通知。<br>
+          <b style="color:#9fe0b0;">R／SR</b>:一律<b>正式解鎖</b>(寫本人取得紀錄＋永久擁有證明),學生不會被通知。<b style="color:#c9b0ff;">SSR 不在這裡處理</b>,改用「🧹 汙染紀錄清理＋UR 清查」(v5.524.0 老師裁定)。<br>
           <b style="color:#ffd76a;">UR</b>:只看 GM 發放紀錄 ── 老師直接發過(且沒再回收)、或老師發的 UR 券確實用掉了 ⇒ 保留並正式解鎖;
           發了又被老師回收、或查無 GM 紀錄 ⇒ <b style="color:#ff9a9a;">移除並卸下裝備</b>;有分不出是誰的舊紀錄 ⇒「待判斷」預設不勾。<br>
           <b style="color:#88dd99;">★ 絕不會碰</b>:自己召喚／老師發放／自選卷換到的英雄(都有本人紀錄或永久證明)、初始 8 隻、主角、學生自己設計的英雄、老師曾移除的英雄。<br>
@@ -5188,7 +5188,7 @@ async function _showAdminStatsPanelImpl(){
       { sec: '_admin-deleted-hero-section',      label: '🛟 英雄誤刪救回',          hint: '一鍵掃描所有玩家「練過或裝著至寶卻不在已解鎖清單」的英雄(v3.15.82/83 修復前被稽核熔斷誤刪的主力),一鍵復原(只補已解鎖、等級至寶原樣保留、三槽同寫);已排除 GM 手動刪除(admin_delete)的英雄' },
       // ★ v3.16.76 — 英雄/至寶持有者審查(勾選 → 查全體持有者 + 來源/時間 → 刪除/補償)
       // ★ v5.307.0(老師裁定 2026-10-28)— 舊版汙染英雄正式解鎖(獨立一張,不併入稽核中心,方便找)
-      { sec: '_admin-pollattr-section',          label: '🧩 汙染英雄正式解鎖',      hint: '掃全體:解鎖紀錄是別位同學 uid 的英雄 → SR/SSR 一律正式解鎖;UR 只看 GM 發放紀錄(有就保留、沒有或發了又回收就移除)。先看報表、勾選後才執行' },
+      { sec: '_admin-pollattr-section',          label: '🧩 汙染英雄正式解鎖',      hint: '掃全體:解鎖紀錄是別位同學 uid 的英雄 → R/SR 一律正式解鎖(SSR 改由汙染紀錄清理處理,v5.524.0);UR 只看 GM 發放紀錄(有就保留、沒有或發了又回收就移除)。先看報表、勾選後才執行' },
       { sec: '_admin-item-owner-section',        label: '🔍 英雄/至寶持有者審查',  hint: '勾選一個或多個英雄/至寶 → 掃描全體玩家列出「誰持有 + 獲得來源 + 時間標記」(來源未標記/查無/已移除者排最前·最可疑),可逐位直接刪除(不復活)或補償(知識幣/水晶)。⚠ 查詢會讀取所有玩家文件' },
       { sec: '_admin-skin-recovery-section',    label: '🎨 皮膚復原/稽核',          hint: '查玩家買過哪些皮膚・跨槽復原・手動補發' },
       { sec: '_admin-medal-scan-section',        label: '🏅 全員獎章補發掃描',     hint: '反推未領獎章 + 補發水晶/幣' },
@@ -17209,7 +17209,8 @@ async function _showAdminStatsPanelImpl(){
         + '<div style="font-size:13px;color:#c8ffe0;font-weight:700;">#' + (ri + 1) + ' ' + _esc(rn ? (rn + ' ・ ') : '') + _esc(_who(r)) + '</div>'
         + '<div style="font-size:11px;color:#999;font-family:monospace;">' + _esc(r.uid) + '</div></div>';
       if(r.err) h += '<div style="color:#ff9a9a;margin-bottom:4px;">⚠ ' + _esc(r.err) + '</div>';
-      if(r.attrib.length) h += '<div style="margin-bottom:3px;"><span style="color:#9fe0b0;">SR／SSR 正式解鎖 ' + r.attrib.length + ':</span>' + r.attrib.map(function(c){ return _chip(r, ri, c, 'attrib'); }).join('') + '</div>';
+      if(r.ssrSkip && r.ssrSkip.length) h += '<div style="color:#c9b0ff;font-size:11px;margin-bottom:3px;">ℹ SSR 不在這裡處理(改用「🧹 汙染紀錄清理＋UR 清查」):' + r.ssrSkip.map(function(c){ return _esc(c.name); }).join('、') + '</div>';   // ★ v5.524.0
+      if(r.attrib.length) h += '<div style="margin-bottom:3px;"><span style="color:#9fe0b0;">R／SR 正式解鎖 ' + r.attrib.length + ':</span>' + r.attrib.map(function(c){ return _chip(r, ri, c, 'attrib'); }).join('') + '</div>';
       if(r.urKeep.length) h += '<div style="margin-bottom:3px;"><span style="color:#ffd76a;">UR 保留並正式解鎖 ' + r.urKeep.length + ':</span>' + r.urKeep.map(function(c){ return _chip(r, ri, c, 'keep'); }).join('') + '</div>';
       if(r.urRemove.length) h += '<div style="margin-bottom:3px;"><span style="color:#ff9a9a;">UR 移除(卸裝備) ' + r.urRemove.length + ':</span>' + r.urRemove.map(function(c){ return _chip(r, ri, c, 'remove'); }).join('') + '</div>';
       if(r.urHold.length) h += '<div style="margin-bottom:3px;"><span style="color:#ffb070;">UR 待老師判斷(勾了才移除) ' + r.urHold.length + ':</span>' + r.urHold.map(function(c){ return _chip(r, ri, c, 'hold'); }).join('') + '</div>';
@@ -17266,7 +17267,7 @@ async function _showAdminStatsPanelImpl(){
         runAll.style.display = 'none'; return;
       }
       var sum = '<div style="padding:8px 10px;margin-bottom:10px;border-radius:7px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#ddd;line-height:1.7;">'
-        + '📋 <b>' + t.players + '</b> 位學生 ・ SR／SSR 正式解鎖 <b style="color:#9fe0b0;">' + t.attrib + '</b> 隻'
+        + '📋 <b>' + t.players + '</b> 位學生 ・ R／SR 正式解鎖 <b style="color:#9fe0b0;">' + t.attrib + '</b> 隻'
         + ' ・ UR 保留 <b style="color:#ffd76a;">' + t.urKeep + '</b> ・ UR 移除 <b style="color:#ff9a9a;">' + t.urRemove + '</b>'
         + ' ・ UR 待判斷 <b style="color:#ffb070;">' + t.urHold + '</b>'
         + (t.ownerMissing ? (' ・ <span style="color:#ffcf8a;">原主人現在沒有 ' + t.ownerMissing + ' 筆(只列報表)</span>') : '')

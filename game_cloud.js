@@ -19316,8 +19316,10 @@
   async function _paJudge(uid, d){
     var s1 = _paStage1(d, uid);
     var row = { uid:uid, email:String(d.email || '').toLowerCase(), name:String(d.displayName || d.displayLabel || ''),
-                attrib:[], urKeep:[], urRemove:[], urHold:[], teacherRemoved:s1.teacherRemoved, ownerMissing:[], urCalc:null, err:'' };
+                attrib:[], urKeep:[], urRemove:[], urHold:[], ssrSkip:[], teacherRemoved:s1.teacherRemoved, ownerMissing:[], urCalc:null, err:'' };
     s1.cands.forEach(function(c){
+      // ★ v5.524.0(老師 2026-12-03「舊工具改成只處理 R、SR」)— SSR 不再在這裡正式解鎖,交給「🧹 汙染紀錄清理＋UR 清查」;只列報表
+      if(c.rar === 'SSR'){ c.why = 'SSR 改由汙染紀錄清理處理'; row.ssrSkip.push(c); return; }
       if(c.rar !== 'UR'){ c.src = window._LXPS_PA_SRC_ATTRIB; c.why = '舊版汙染 → 正式解鎖'; row.attrib.push(c); }
     });
     if(s1.cands.some(function(c){ return c.rar === 'UR'; })){

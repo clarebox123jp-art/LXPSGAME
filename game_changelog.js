@@ -28,7 +28,8 @@ window.GAME_CHANGELOG = [
       '🧹 只有 SSR、UR 英雄,老師才會整理共用平板混進來的別人紀錄。'
     ],
     items: [
-      '★ v5.524.0【GM】依老師 2026-12-03 裁定「先讓所有 R、SR 的記錄都變成合法,不管是否汙染。SSR、UR 才進行污染復原處理」:game_cloud.js _fbAdminPollutionScan/_fbAdminPollutionStrip 只清 _heroUnlockHistory 中 SSR/UR 英雄(_getHeroRarity)的別人 uid 紀錄;R/SR 的別人紀錄保留,且持有中、沒有本人紀錄的 R/SR 三槽各補一筆本人 pollution_attrib(稽核視同老師發放);至寶紀錄不動。預覽多列「R/SR 待合法化」隻數。還原只加回被刪的 SSR/UR 紀錄,R/SR 合法紀錄保留。'
+      '★ v5.524.0【GM】依老師 2026-12-03 裁定「先讓所有 R、SR 的記錄都變成合法,不管是否汙染。SSR、UR 才進行污染復原處理」:game_cloud.js _fbAdminPollutionScan/_fbAdminPollutionStrip 只清 _heroUnlockHistory 中 SSR/UR 英雄(_getHeroRarity)的別人 uid 紀錄;R/SR 的別人紀錄保留,且持有中、沒有本人紀錄的 R/SR 三槽各補一筆本人 pollution_attrib(稽核視同老師發放);至寶紀錄不動。預覽多列「R/SR 待合法化」隻數。還原只加回被刪的 SSR/UR 紀錄,R/SR 合法紀錄保留。',
+      '★ v5.524.0【GM】舊工具「🧩 汙染英雄正式解鎖」(_paJudge)依老師裁定改成只處理 R/SR:SSR 候選改列 ssrSkip(只顯示「改由汙染紀錄清理處理」,不寫任何資料),UR 規則不變。'
     ],
   },
   // v5.523.9 — 老師後台:清理共用平板混進來的紀錄、查看登入登出時間(玩家公告)
