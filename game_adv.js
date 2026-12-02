@@ -28455,6 +28455,17 @@ function _applySafeData(raw) {
   // ★ v3.16.5 — 擷取本 session 的權威 restore 基線:之後 onSnapshot 若看到雲端 _authoritativeRestoreAt 比此值新,
   //   代表老師在本 session 載入「之後」做了補償/還原 → 觸發鎖存+重載(_checkSnapData)。重載後新值=基線,故不迴圈。
   try{ window._mySessionRestoreSeen = (typeof data._authoritativeRestoreAt === 'number') ? data._authoritativeRestoreAt : 0; }catch(_eRA){}
+  // ★ v5.523.0 — 基線改取「這次載入讀到的三槽裡最新的老師改動戳記」:走合併保底(merged)時 data 只帶最新槽的戳記,
+  //   主檔較新的戳記其實已經比對過(_gmFresh 判定),若不納入,存檔守門(_lxpsStaleWriteBlocked)會誤判成「沒看過」而多重載一次。
+  try{
+    var _raRaw = window._lxpsLastRawSlots;
+    if(_raRaw && _raRaw.uid === window._gUserId && Array.isArray(_raRaw.slots)){
+      _raRaw.slots.forEach(function(s){
+        var t = (s && typeof s._authoritativeRestoreAt === 'number') ? s._authoritativeRestoreAt : 0;
+        if(t > (+window._mySessionRestoreSeen || 0)) window._mySessionRestoreSeen = t;
+      });
+    }
+  }catch(_eRA2){}
   // ★ v3.16.30 — 載入待審查英雄清單(這是我的但與雲端不符·凍結升級/投資/升技/升爆發,可出戰/裝至寶,待 GM 審核)。
   // ★ v5.36.0(2026-08-14·老師需求2)— 主角永久免審查:載入時過濾主角(主角/主角‧覺醒)+
   //   雲端 _auditPendingHeroes 內殘留的主角一次性 arrayRemove 自癒(免老師逐帳號手動審核解凍;
@@ -68052,6 +68063,27 @@ window._giftClaimPendingGifts = async function(){
     console.log('[v3.12.0] 領取 pendingGifts 共 ' + gifts.length + ' 筆');
   }
 
+  /* ★ v5.523.0(老師「領獎不可重複、不可遺失」)— 先在雲端主檔原子標記「這幾筆由本頁來領」,再入帳;
+     雲端禮物等存檔成功後才刪(見迴圈後)。標記失敗 ⇒ 這次一筆都不領,禮物原封不動留到下次(不重複、不遺失)。 */
+  const _giftDelIds = [];      // 存檔成功後要刪的雲端禮物 docId(含先前已入帳、只是沒刪掉的)
+  const _giftOldDelIds = [];   // 先前已入帳過的(與這次存檔無關,可直接刪)
+  const _giftUnmark = [];      // 標記了但這次沒有入帳(裝備驗證不過/找不到定義/發放例外)⇒ 撤銷標記,下次再領
+  let _giftFreshKeys = [];     // 本頁這次標記成功、準備入帳的
+  if(gifts && gifts.length && typeof window._fbGiftClaimMark === 'function'){
+    try{
+      const _gm = await window._fbGiftClaimMark(window._gUserId, gifts);
+      const _gmOld = (_gm && Array.isArray(_gm.old)) ? _gm.old : [];
+      const _gmFresh = (_gm && Array.isArray(_gm.fresh)) ? _gm.fresh : [];
+      _giftFreshKeys = _gmFresh.slice();
+      gifts.forEach(function(g){ if(g && g.docId && _gmOld.indexOf(window._lxpsGiftClaimKey(g)) >= 0) _giftOldDelIds.push(g.docId); });
+      if(_gmOld.length) console.warn('[v5.523.0 領禮] ' + _gmOld.length + ' 筆先前已入帳(上次沒刪掉),這次只刪不領');
+      gifts = gifts.filter(function(g){ return _gmFresh.indexOf(window._lxpsGiftClaimKey(g)) >= 0; });
+    }catch(_eGm){
+      console.warn('[v5.523.0 領禮] 標記已領失敗,這次先不領(禮物保留到下次登入)', _eGm);
+      gifts = [];
+    }
+  }
+
   // 逐筆領取
   for(let i = 0; i < gifts.length; i++){
     const _gift = gifts[i];
@@ -68069,17 +68101,16 @@ window._giftClaimPendingGifts = async function(){
             window._giftLogAdd('recv', { uid:_gift.from || '', name:_fromNameG, giftName:'裝備禮物', icon:'🛡️', heart:0, msgIdx:_msgIdxG, ts:_gift.ts || Date.now() });
           }
         }catch(_){}
-        try{
-          if(typeof window._fbDeletePendingGift === 'function' && _gift.docId){
-            await window._fbDeletePendingGift(window._gUserId, _gift.docId);
-          }
-        }catch(eDelG){ console.warn('[裝備收禮 刪 pendingGift]', eDelG); }
+        if(_gift.docId) _giftDelIds.push(_gift.docId);   // ★ v5.523.0 存檔成功後才刪
+      } else {
+        _giftUnmark.push(window._lxpsGiftClaimKey(_gift));   // ★ v5.523.0 沒入帳 ⇒ 撤銷標記
       }
       continue;   // 失敗(GEAR_DB 未載/驗證不過)→ 保留 pendingGift 待下次登入再領,不刪不吞
     }
     const _giftDef = (window._GIFT_CATALOG || []).find(x => x.id === _gift.itemId);
     if(!_giftDef){
       console.warn('[v3.12.0 領禮] 找不到禮物定義,跳過', _gift.itemId);
+      _giftUnmark.push(window._lxpsGiftClaimKey(_gift));   // ★ v5.523.0
       continue;
     }
 
@@ -68136,7 +68167,7 @@ window._giftClaimPendingGifts = async function(){
         _actualGiven = (_canAdd > 0 ? (_bpDef && _bpDef.icon ? _bpDef.icon + ' ' : '') + _name + ' ×' + _canAdd : '')
           + (_replacedByCoins ? (_canAdd > 0 ? ' + ' : '') + '💰 3,000 知識幣(背包已滿,自動兌換)' : '');
       }
-    }catch(eDeliver){ console.error('[v3.12.0 發禮失敗]', eDeliver); continue; }
+    }catch(eDeliver){ console.error('[v3.12.0 發禮失敗]', eDeliver); _giftUnmark.push(window._lxpsGiftClaimKey(_gift)); continue; }
 
     // ★ v3.13.10(2026-06-01)— 改成「彙整列表 modal」而非逐筆 bannerFX
     //   原版每筆禮物 bannerFX(null, ..., 5000) 全部用相同的 position:fixed top:8vw
@@ -68167,19 +68198,46 @@ window._giftClaimPendingGifts = async function(){
       }
     }catch(_eGlR){ console.warn('[送禮記錄 v3.14.4] recv 記錄失敗', _eGlR); }
 
-    // 從 Firestore 刪掉這筆已領取的禮物
-    try{
-      if(typeof window._fbDeletePendingGift === 'function' && _gift.docId){
-        await window._fbDeletePendingGift(window._gUserId, _gift.docId);
-      }
-    }catch(eDel){ console.warn('[v3.12.0 刪 pendingGift]', eDel); }
+    // ★ v5.523.0 — 不再當場刪雲端禮物:等下面存檔成功才刪(存檔沒成功就刪 = 禮物遺失)
+    if(_gift.docId) _giftDelIds.push(_gift.docId);
   }
 
   // 同步顯示 + 雲端
   try{
     if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay();
-    if(typeof gameCloudSave === 'function') gameCloudSave();
   }catch(_){}
+  /* ★ v5.523.0 — 存檔後才收尾(不擋彙整視窗):
+     ・存檔成功 ⇒ 刪掉這次入帳的雲端禮物;
+     ・存檔沒成功且本頁記憶體會被丟掉(過時被擋/老師改動要重載/被踢/讓出分頁)⇒ 撤銷標記,下次登入重新領;
+     ・存檔沒成功但會自動補傳 ⇒ 保留標記與禮物(下次登入只刪不領,不會重複)。
+     ・先前已入帳只是沒刪掉的、這次沒入帳的 ⇒ 不論存檔結果都可以處理。 */
+  (async function(){
+    const _uidG = window._gUserId;
+    const _del = function(ids){
+      ids.forEach(function(id){
+        try{ if(typeof window._fbDeletePendingGift === 'function' && id) window._fbDeletePendingGift(_uidG, id); }catch(eDel){ console.warn('[v3.12.0 刪 pendingGift]', eDel); }
+      });
+    };
+    try{ if(_giftOldDelIds.length) _del(_giftOldDelIds); }catch(_){}
+    try{ if(_giftUnmark.length && typeof window._fbGiftClaimUnmark === 'function') await window._fbGiftClaimUnmark(_uidG, _giftUnmark); }catch(_){}
+    let _okG = false;
+    try{
+      if(typeof gameCloudSave === 'function'){
+        if(_giftDelIds.length) window._lxpsCloudSaveForceNext = true;   // 收禮存檔不受戰鬥節流延後
+        _okG = (await gameCloudSave()) !== false;
+      }
+    }catch(_eSv){ _okG = false; }
+    if(!_giftDelIds.length) return;
+    if(window._gUserId !== _uidG) return;   // 存檔途中換了帳號 ⇒ 不動
+    if(_okG){ _del(_giftDelIds); return; }
+    const _applied = _giftFreshKeys.filter(function(k){ return _giftUnmark.indexOf(k) < 0; });
+    if(window._lxpsStaleBlocked || window._authoritativeReloadTriggered || window._kickedFromSession || window._lxpsTabYielded){
+      console.warn('[v5.523.0 領禮] 存檔被擋且本頁會重新載入 ⇒ 撤銷 ' + _applied.length + ' 筆已領標記,下次登入重新領取');
+      try{ if(typeof window._fbGiftClaimUnmark === 'function') await window._fbGiftClaimUnmark(_uidG, _applied); }catch(_){}
+    } else {
+      console.warn('[v5.523.0 領禮] 存檔暫時沒成功,禮物先保留在雲端(已標記已領,不會重複);進度會自動補傳');
+    }
+  })();
 
   // ★ v3.13.10(2026-06-01)— 一次顯示彙整 modal(取代 N 個疊在一起的 bannerFX)
   if(_giftSummary.length > 0){

@@ -1614,6 +1614,20 @@
       try{ if(typeof _showInGameToast === 'function') _showInGameToast('🎁 老師更新了你的帳號資料,正在重新載入以套用最新進度…', '#88dd88', 2200); }catch(_){}
       setTimeout(_doAuthReload, 1800);
     };
+    /* ★ v5.523.0 — 給存檔守門 _lxpsStaleWriteBlocked 用:存檔「當下」就發現雲端有比本機更新的老師改動戳記時,
+       直接走同一套「鎖存＋重新載入」(不必等即時監聽送達)。沿用監聽的同一個斷路器(同分頁最多 3 次),
+       超過就回 false ⇒ 守門不擋(維持舊行為,絕不讓學生卡在永遠不能存檔)。 */
+    window._lxpsAuthRestoreFromSave = function(ts){
+      try{
+        if(window._authoritativeReloadTriggered) return true;
+        var _cnt = 0;
+        try{ _cnt = parseInt(sessionStorage.getItem('_lxpsAuthReloadCnt_' + (window._gUserId || 'nouid')) || '0', 10) || 0; }catch(_eC){}
+        if(_cnt >= 3) return false;
+        window._authoritativeReloadTriggered = true;
+        _onAuthoritativeRestore(ts);
+        return true;
+      }catch(_eAR){ return false; }
+    };
 
     // 判斷某份快照是否代表被踢
     // ★ v3.14.4 — 誤踢根治:
@@ -1915,6 +1929,22 @@
         try{ window._lxpsLoadGuardHit = (window._lxpsLoadGuardHit || 0) + 1; }catch(_){}
         return true;
       }
+      /* ★ v5.523.0(老師「GM 獎勵不可被舊存檔蓋回」)— 老師改動戳記守門:
+         雲端這份文件的 _authoritativeRestoreAt(GM 補償/發獎/還原時蓋的)比本台載入時看過的還新 ⇒
+         本台記憶體裡沒有這次老師的改動,這次存檔會把剛發的知識幣/背包蓋回舊值 ⇒ 擋下並走「鎖存＋重新載入」。
+         舊版只靠即時監聽事後發現,監聽送達之前的那一次存檔擋不到;且監聽觸發 3 次後就不再重載,之後的存檔照樣蓋掉。 */
+      try{
+        var _gmRA = +existing._authoritativeRestoreAt || 0;
+        if(_gmRA > 0 && typeof window._lxpsAuthRestoreFromSave === 'function'){
+          var _gmSeen = +window._mySessionRestoreSeen || 0;
+          try{ var _gmPs = parseInt(localStorage.getItem('_lxpsAuthRestoreSeen') || '0', 10); if(!isNaN(_gmPs) && _gmPs > _gmSeen) _gmSeen = _gmPs; }catch(_){}
+          if(_gmRA > _gmSeen && window._lxpsAuthRestoreFromSave(_gmRA)){
+            console.error('🛡️ [老師改動守門 v5.523.0] 拒絕寫入 ' + where + ' — 雲端有本台沒看過的老師改動,改為重新載入最新進度',
+              { cloudRestoreAt: new Date(_gmRA).toLocaleString(), seen: _gmSeen ? new Date(_gmSeen).toLocaleString() : '(無)' });
+            return true;
+          }
+        }
+      }catch(_eGmRA){}
       if(!_mySid) return false;                                 // 沒有 session ⇒ 不判定(交給其他守門)
       // 主檔帶有登入權:本台的登入已確認送達,但雲端登入權已是別台 ⇒ 本台其實已被踢(監聽斷線沒收到通知),不准再寫
       if(where === 'main' && window._sessionClaimConfirmed === true
@@ -5543,6 +5573,41 @@
       console.warn('[v3.12.0 _fbDeletePendingGift]', e);
       return false;
     }
+  };
+
+  /* ★ v5.523.0(老師「領獎不可重複、不可遺失」)— 好友禮物「已領標記」:
+     舊版領禮順序是「加進記憶體 → 立刻刪掉雲端禮物 → 最後才存檔(不等結果)」:
+       ・刪除失敗(網路忙)但存檔成功 ⇒ 下次登入又領一次(重複);
+       ・同帳號兩個分頁同時登入,兩邊讀到同一批禮物 ⇒ 各領一次(重複);
+       ・存檔沒成功卻已經刪掉禮物 ⇒ 禮物消失(遺失)。
+     新版:入帳前先用 transaction 在玩家主檔 _giftClaimed 原子標記「這幾筆由我來領」(別的分頁已標記的就不再領),
+       入帳後等存檔成功才刪雲端禮物;已標記但禮物還在的(上次刪除失敗)只刪不領。
+     標記鍵 = 禮物文件 id + '@' + 送出時間 ts(同一位好友同一天的文件 id 固定,刪掉後再送一份新的不會被舊標記擋掉)。 */
+  window._lxpsGiftClaimKey = function(g){ return String((g && g.docId) || '') + '@' + String((g && g.ts) || 0); };
+  window._fbGiftClaimMark = async function(myUid, gifts){
+    if(!myUid || !Array.isArray(gifts) || !gifts.length) return { fresh: [], old: [] };
+    const _keys = gifts.map(window._lxpsGiftClaimKey).filter(function(k){ return k.charAt(0) !== '@'; });
+    return runTransaction(_fbDb, async (tx) => {
+      const _ref = doc(_fbDb, 'players', myUid);
+      const _s = await tx.get(_ref);
+      const _cur = (_s.exists() && Array.isArray((_s.data() || {})._giftClaimed)) ? _s.data()._giftClaimed.slice() : [];
+      const _fresh = [], _old = [];
+      _keys.forEach(function(k){ if(_cur.indexOf(k) >= 0) _old.push(k); else _fresh.push(k); });
+      if(_fresh.length) tx.set(_ref, { _giftClaimed: _cur.concat(_fresh).slice(-300) }, { merge: true });
+      return { fresh: _fresh, old: _old };
+    });
+  };
+  window._fbGiftClaimUnmark = async function(myUid, keys){
+    if(!myUid || !Array.isArray(keys) || !keys.length) return false;
+    try{
+      await runTransaction(_fbDb, async (tx) => {
+        const _ref = doc(_fbDb, 'players', myUid);
+        const _s = await tx.get(_ref);
+        const _cur = (_s.exists() && Array.isArray((_s.data() || {})._giftClaimed)) ? _s.data()._giftClaimed.slice() : [];
+        tx.set(_ref, { _giftClaimed: _cur.filter(function(k){ return keys.indexOf(k) < 0; }) }, { merge: true });
+      });
+      return true;
+    }catch(e){ console.warn('[v5.523.0 撤銷禮物標記] 失敗', e); return false; }
   };
 
 
@@ -11480,6 +11545,7 @@
     const _newlyClaimed = [];   // 本次真的領到的(供通知)
     const _toCacheAppend = [];  // 要補進 _grClaimed 快取的 id(含「已被認領」者,下次省 transaction)
     let _forceCacheRewrite = false;   // ★ v5.305.0
+    const _grUnmark = [];   // ★ v5.523.0 ①.5 已標記、但發獎失敗又進不了補發佇列 ⇒ ③ 要撤掉的標記
 
     for(const _rw of _activeList){
       const _rid = _rw.id;
@@ -11559,16 +11625,26 @@
           summary: '全體獎勵：' + (_rw.title || '') + (_items2.length ? ('（' + _items2.join('、') + '）') : '')
         });
         if(_enq){ _toCacheAppend.push(_rid); await _mkClaimDoc(); }
-        else { _forceCacheRewrite = true; }
+        else { _forceCacheRewrite = true; _grUnmark.push(_rid); }
       }
     }
 
     // ③ 更新玩家主檔 _grClaimed 快取(本次新領 + 已被認領者),下次登入直接跳過
     //   ★ v5.305.0 有發獎失敗且未進佇列者(_forceCacheRewrite)也要改寫一次,把 ①.5 預先標記的那筆撤掉
+    //   ★ v5.523.0(老師「GM 獎勵入帳改交易」)— 舊版用登入開頭讀到的 _claimedCache 整份覆寫 _grClaimed,
+    //     同一帳號兩台/兩分頁同時登入時,會把另一台剛標記的那筆蓋掉。改成 transaction:讀當下雲端清單,
+    //     加上本次要補的、只撤掉本次自己失敗的那幾筆,別台的標記一筆都不動。
     if(_toCacheAppend.length || _forceCacheRewrite){
       try{
-        const _merged = Array.from(new Set(_claimedCache.concat(_toCacheAppend))).slice(-200);
-        await setDoc(doc(_fbDb, 'players', _uid), { _grClaimed: _merged }, { merge: true });
+        await runTransaction(_fbDb, async (tx) => {
+          const _pref3 = doc(_fbDb, 'players', _uid);
+          const _ps3 = await tx.get(_pref3);
+          const _cur3 = (_ps3.exists() && Array.isArray((_ps3.data() || {})._grClaimed)) ? _ps3.data()._grClaimed.slice() : [];
+          const _merged = Array.from(new Set(_cur3.concat(_toCacheAppend)))
+            .filter(function(x){ return _grUnmark.indexOf(x) < 0 || _toCacheAppend.indexOf(x) >= 0; })
+            .slice(-200);
+          tx.set(_pref3, { _grClaimed: _merged }, { merge: true });
+        });
       }catch(_eWrCache){ console.warn('[全體獎勵] 寫入已領快取失敗(不影響防重複)', _eWrCache); }
     }
     return { claimed: _newlyClaimed };
@@ -17491,7 +17567,66 @@
     }catch(e){ console.warn('[_showPollutionPurgeNotice] 例外', e); }
   };
 
-  window._fbCompensatePlayer = async function(uid, compensation) {
+  /* ════════════════════════════════════════════════════════════════════
+   * ★★ v5.523.0(2026-12-02・老師「GM 獎勵入帳改成交易,杜絕多發/少發/被舊存檔蓋掉」)★★
+   * 【根因】_fbCompensatePlayer 是「先讀玩家檔 → 算好新值 → 整欄寫回」三步,中間沒有鎖。
+   *   兩筆入帳同時發生(登入自動領全體獎勵＋學生按領課堂獎勵、同帳號兩分頁、GM 手動補償撞上學生領獎),
+   *   兩邊都讀到同一個舊的知識幣/背包,各自加上自己的獎勵寫回 ⇒ 後寫的蓋掉先寫的 ⇒ 少發,而且兩筆都已標記「已領」無法重領。
+   *   live/safe 兩槽同理:讀完到寫回之間學生剛好存檔,學生那次進度會被整份覆寫掉。
+   * 【做法】「寫入前確認沒被別人改過」(樂觀鎖):寫入改在 Firestore transaction 裡進行,
+   *   交易內重讀一次文件,這次要寫的每一個欄位(整份覆寫則是全部欄位)必須和一開始讀到的完全相同才寫;
+   *   只要有一欄被別人動過 ⇒ 什麼都不寫、拋出 _lxpsCasConflict。
+   *   主檔衝突 ⇒ 外層 _fbCompensatePlayer 重新讀、重新算、再寫(最多 4 次);live/safe 衝突 ⇒ 該槽自己重讀重算(最多 3 次)。
+   *   主檔是第一個寫入動作,衝突時一定還沒有任何東西被寫出去,所以整筆重跑不會重複發。
+   * ════════════════════════════════════════════════════════════════════ */
+  const _lxpsCasStable = function(v){
+    if(v === undefined) return '\u0000u';
+    if(v === null || typeof v !== 'object') return JSON.stringify(v);
+    if(Array.isArray(v)) return '[' + v.map(_lxpsCasStable).join(',') + ']';
+    if(typeof v.toMillis === 'function') return 'ts:' + v.seconds + '.' + v.nanoseconds;          // Firestore Timestamp
+    if(v.constructor && v.constructor !== Object) return 'o:' + String(v.path || v.toString());   // 參照/位元組等特殊型別:不展開(避免循環)
+    return '{' + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ':' + _lxpsCasStable(v[k]); }).join(',') + '}';
+  };
+  window._lxpsCasWrite = async function(ref, before, data, merge){
+    const _b = (before && typeof before === 'object') ? before : {};
+    return runTransaction(_fbDb, async (tx) => {
+      const _cs = await tx.get(ref);
+      const _c = _cs.exists() ? (_cs.data() || {}) : {};
+      let _keys;
+      if(merge){ _keys = Object.keys(data); }
+      else { const _ks = {}; Object.keys(_b).forEach(function(k){ _ks[k] = 1; }); Object.keys(_c).forEach(function(k){ _ks[k] = 1; }); _keys = Object.keys(_ks); }
+      for(let i = 0; i < _keys.length; i++){
+        const k = _keys[i];
+        if(_lxpsCasStable(_b[k]) !== _lxpsCasStable(_c[k])){
+          const _e = new Error('寫入前發現資料已被其他動作更新(欄位 ' + k + '),本次不寫入');
+          _e._lxpsCasConflict = true;
+          _e._field = k;
+          throw _e;
+        }
+      }
+      if(merge) tx.set(ref, data, { merge: true });
+      else tx.set(ref, data);
+      return true;
+    });
+  };
+
+  window._fbCompensatePlayer = async function(uid, compensation){
+    let _lastConflict = null;
+    for(let _try = 0; _try < 4; _try++){
+      try{
+        return await _lxpsCompensatePlayerOnce(uid, compensation);
+      }catch(e){
+        if(!(e && e._lxpsCasConflict)) throw e;
+        _lastConflict = e;
+        console.warn('[補償 v5.523.0] 主檔入帳撞到同時發生的寫入(欄位 ' + (e._field || '?') + '),重新讀取後再試 #' + (_try + 1));
+        await new Promise(function(r){ setTimeout(r, 250 * (_try + 1) + Math.floor(Math.random() * 250)); });
+      }
+    }
+    console.error('[補償 v5.523.0] 主檔入帳連續衝突,本次未入帳(呼叫端會回滾或排入補發佇列)', _lastConflict);
+    throw new Error('同時有其他存檔/領獎在進行,本次未入帳(稍後會再試)');
+  };
+
+  const _lxpsCompensatePlayerOnce = async function(uid, compensation) {
     if(!uid || !compensation) throw new Error('uid 與 compensation 為必要');
     // ★ v3.15.41(2026-06-18)— 乙:_dataSummary 口徑統一。
     //   舊版補償算 summary 用 raw `.length` / 整本 heroLevels 加總(未過濾白名單),
@@ -17801,12 +17936,14 @@
 
     // (1) 主文件 — 照舊
     { const _lgM = _cmpLedger(existing); if(_lgM) payload.heroOwnLedger_s = _lgM; }   // ★ v5.281.0
-    await setDoc(doc(_fbDb, 'players', uid), payload, { merge: true });
+    // ★ v5.523.0 — 改成「寫入前確認沒被別人改過」;衝突會拋 _lxpsCasConflict,由外層 _fbCompensatePlayer 重讀重算
+    await window._lxpsCasWrite(doc(_fbDb, 'players', uid), existing, payload, true);
     console.info('✅ [補償 v3.9.0] (1/3) 主文件寫入完成 ' + uid);
 
     // (2) live 槽 — 讀現有 live、max-merge、寫回
     //   live 槽是學生登入時 gameCloudLoad 並行讀的第一個目標,寫到這裡學生才看得到
     let _liveWriteOk = false;
+    for(let _lvTry = 0; _lvTry < 3 && !_liveWriteOk; _lvTry++){   // ★ v5.523.0 寫入前撞到學生存檔 ⇒ 重讀重算,最多 3 次
     try {
       const _liveRef = doc(_fbDb, 'players', uid, 'saves', 'live');
       let _existingLive = {};
@@ -17896,7 +18033,9 @@
       });
       // 直接 setDoc(不走 _fbSaveLive 的健康度守門,因為這是管理員授權的補償操作)
       { const _lgL = _cmpLedger(_existingLive); if(_lgL) _livePayload.heroOwnLedger_s = _lgL; }   // ★ v5.281.0
-      await setDoc(_liveRef, _livePayload);
+      // ★ v5.523.0 — live 槽也蓋老師改動戳記(與主檔同值):本機過時的分頁之後想寫 live 會被 _lxpsStaleWriteBlocked 擋下
+      if(typeof payload._authoritativeRestoreAt === 'number') _livePayload._authoritativeRestoreAt = payload._authoritativeRestoreAt;
+      await window._lxpsCasWrite(_liveRef, _existingLive, _livePayload, false);   // ★ v5.523.0 寫入前確認沒被學生存檔改過
       _liveWriteOk = true;
       console.info('✅ [補償 v3.9.0] (2/3) live 槽寫入完成 ' + uid
         + ' — unlocked=' + _liveMergedUnlocked.length
@@ -17904,7 +18043,10 @@
       // ★ 把 live merged 結果存到 payload 給 safe 槽用
       payload._liveMerged = _livePayload;
     } catch(_eLive){
+      if(_eLive && _eLive._lxpsCasConflict && _lvTry < 2){ console.warn('[補償 v5.523.0] live 槽寫入前發現學生剛存檔,重讀後再試 #' + (_lvTry + 1)); continue; }
       console.error('🚨 [補償 v3.9.0] (2/3) live 槽寫入失敗 — 學生可能仍然看不到補償!', _eLive);
+      break;
+    }
     }
 
     // (3) safe 槽 — ★ v3.9.2(2026-05-26)補償消失 BUG 修補:強制寫入,不再走健康度守門
@@ -17921,6 +18063,7 @@
     //   - 其他欄位:全部從 safe 既有複製(spread),不動
     //   - _adminForceRestore: true 旗標讓任何下游守門知道這是管理員授權
     let _safeWriteResult = null;
+    for(let _sfTry = 0; _sfTry < 3 && !(_safeWriteResult && _safeWriteResult.written); _sfTry++){   // ★ v5.523.0 同 live:撞到學生存檔就重讀重算
     try {
       const _safeRef = doc(_fbDb, 'players', uid, 'saves', 'safe');
       let _existingSafe = {};
@@ -18010,14 +18153,18 @@
       // ★ 強制 setDoc(不走 _fbWriteSafeIfHealthier 的健康度守門)
       //   理由:這是管理員授權的補償操作,且我們已經做了 max-merge 確保 safe 不會被弱化
       { const _lgS = _cmpLedger(_existingSafe); if(_lgS) _safePayload.heroOwnLedger_s = _lgS; }   // ★ v5.281.0
-      await setDoc(_safeRef, _safePayload);
+      if(typeof payload._authoritativeRestoreAt === 'number') _safePayload._authoritativeRestoreAt = payload._authoritativeRestoreAt;   // ★ v5.523.0
+      await window._lxpsCasWrite(_safeRef, _existingSafe, _safePayload, false);   // ★ v5.523.0 寫入前確認沒被學生存檔改過
       _safeWriteResult = { written: true, reason: 'force_write_admin_compensate' };
       console.info('✅ [補償 v3.9.2] (3/3) safe 槽強制寫入完成 ' + uid
         + ' — unlocked=' + _safeMergedUnlocked.length
         + ', maxLv=' + _safeMaxLv);
     } catch(_eSafe){
+      if(_eSafe && _eSafe._lxpsCasConflict && _sfTry < 2){ console.warn('[補償 v5.523.0] safe 槽寫入前發現學生剛存檔,重讀後再試 #' + (_sfTry + 1)); continue; }
       console.error('🚨 [補償 v3.9.2] (3/3) safe 槽強制寫入失敗 — 學生下次選 safe 槽會看不到補償!', _eSafe);
       _safeWriteResult = { written: false, reason: 'force_write_exception', error: _eSafe && _eSafe.message };
+      break;
+    }
     }
     // 清掉中間欄位(不要寫進 return)
     delete payload._liveMerged;
