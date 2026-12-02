@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.0' };
+var K = { ver: 'v1.2.2' };   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -745,6 +745,65 @@ K.penTap = (function(){
   document.addEventListener('contextmenu', function(e){ if(e.pointerType === 'pen' || (P && Date.now() - P.t < 3000)){ if(hot(e.target)) e.preventDefault(); } }, true);
   return { on: true };
 })();
+/* ══ ★ v1.2.2(2026-12-02 10:01・老師「IPAD 版的圖層調整透明度的長條太短無法調整,改成點了後浮現放大尺寸的透明度調節條」)══
+   K.opPop({ find, label, min, max }):在螢幕下方浮出一條放大的調節條(滑桿高 12vmin、圓鈕 9vmin、左右 −/＋ 各 5%、大字顯示百分比、完成鈕),
+   手指在 iPad 上好拉;點空白處或「完成」收起。它不自己改資料:每次拖動就把數值寫回圖層選單裡那根(隱藏的)原本滑桿並送出 input / change 事件,
+   所以創藝工坊與美術設計師原本的處理(即時預覽、復原步驟、存檔)一行都不用改。find() 每次重新查那根滑桿(圖層選單重畫後也找得到)。 */
+K.opPop = function(cfg){
+  var old = document.getElementById('mgpk-oppop'), src, mn, mx, ov, rg, big, v0, tm;
+  if(old && old.parentNode) old.parentNode.removeChild(old);
+  src = cfg && cfg.find ? cfg.find() : null;
+  if(!src) return false;
+  mn = +cfg.min || 10; mx = +cfg.max || 100; v0 = clamp(Math.round(+src.value || mx), mn, mx);
+  if(!document.getElementById('mgpk-oppop-css')){
+    var st = document.createElement('style'); st.id = 'mgpk-oppop-css';
+    st.textContent = '#mgpk-oppop{position:fixed;left:0;right:0;top:0;bottom:0;z-index:10020;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.16);font-family:inherit}'
+      + '#mgpk-oppop .pc{width:min(94vw,900px);box-sizing:border-box;margin:0 0 max(3vmin,env(safe-area-inset-bottom));background:#fff8e1;color:#3a2f45;border:.6vmin solid #3a2f45;border-radius:3vmin;padding:2.4vmin 3vmin 2.8vmin;box-shadow:0 1vmin 4vmin rgba(0,0,0,.45);text-align:center}'
+      + '#mgpk-oppop .tt{display:flex;align-items:center;justify-content:space-between;font-size:3.6vmin;font-weight:900;margin-bottom:1.6vmin}'
+      + '#mgpk-oppop .tt b{font-size:7vmin;min-width:22vmin;text-align:right;color:#c0392b}'
+      + '#mgpk-oppop .rw{display:flex;align-items:center;gap:2vmin}'
+      + '#mgpk-oppop .rw button{flex:0 0 auto;width:11vmin;height:11vmin;min-height:0;border-radius:50%;border:.5vmin solid #3a2f45;background:#ffd45a;color:#3a2f45;font-size:6vmin;font-weight:900;line-height:1;padding:0;cursor:pointer}'
+      + '#mgpk-oppop input[type=range]{flex:1;min-width:0;height:12vmin;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none}'
+      + '#mgpk-oppop input[type=range]::-webkit-slider-runnable-track{height:3.6vmin;border-radius:2vmin;background:linear-gradient(90deg,#e0d6c2,#3a2f45);border:.4vmin solid #3a2f45}'
+      + '#mgpk-oppop input[type=range]::-moz-range-track{height:3.6vmin;border-radius:2vmin;background:linear-gradient(90deg,#e0d6c2,#3a2f45);border:.4vmin solid #3a2f45}'
+      + '#mgpk-oppop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:9vmin;height:9vmin;margin-top:-3.1vmin;border-radius:50%;background:#ffd45a;border:.6vmin solid #3a2f45;box-shadow:0 .4vmin 1.2vmin rgba(0,0,0,.4)}'
+      + '#mgpk-oppop input[type=range]::-moz-range-thumb{width:9vmin;height:9vmin;border-radius:50%;background:#ffd45a;border:.6vmin solid #3a2f45;box-shadow:0 .4vmin 1.2vmin rgba(0,0,0,.4)}'
+      + '#mgpk-oppop .ok{display:block;width:100%;margin-top:2vmin;min-height:0;height:10vmin;border-radius:2vmin;border:.5vmin solid #3a2f45;background:#7fd0ff;color:#123;font-size:4vmin;font-weight:900;cursor:pointer}'
+      + '@media (orientation:landscape) and (max-height:520px){#mgpk-oppop .pc{width:min(80vw,900px);padding:1.4vmin 2.4vmin 1.8vmin}#mgpk-oppop .tt{margin-bottom:.6vmin;font-size:4vmin}#mgpk-oppop .tt b{font-size:7.5vmin}#mgpk-oppop .ok{height:9vmin;margin-top:1vmin}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function fire(el, name){
+    if(!el) return;
+    try{ el.dispatchEvent(new Event(name, { bubbles: true })); }catch(_){ try{ var e = document.createEvent('Event'); e.initEvent(name, true, true); el.dispatchEvent(e); }catch(_2){} }
+  }
+  function put(v, fin){
+    var t;
+    v = clamp(Math.round(v), mn, mx);
+    rg.value = String(v); big.textContent = v + '%';
+    t = cfg.find(); if(!t) return;
+    t.value = String(v); fire(t, 'input'); if(fin) fire(t, 'change');
+  }
+  function close(){ clearTimeout(tm); if(ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
+  ov = document.createElement('div'); ov.id = 'mgpk-oppop';
+  ov.innerHTML = '<div class="pc"><div class="tt"><span>' + (cfg.label || '🔅 圖層透明度') + '</span><b>' + v0 + '%</b></div>'
+    + '<div class="rw"><button type="button" data-d="-5" aria-label="少一點">−</button><input type="range" min="' + mn + '" max="' + mx + '" step="1" value="' + v0 + '" data-tw="64"><button type="button" data-d="5" aria-label="多一點">＋</button></div>'
+    + '<button type="button" class="ok">✅ 完成</button></div>';
+  rg = ov.querySelector('input'); big = ov.querySelector('.tt b');
+  rg.addEventListener('input', function(){ put(+rg.value, false); });
+  rg.addEventListener('change', function(){ fire(cfg.find(), 'change'); });
+  ov.addEventListener('click', function(e){
+    var t = e.target, d;
+    if(t === ov){ close(); return; }
+    if(t.className === 'ok'){ close(); return; }
+    d = t.getAttribute && t.getAttribute('data-d');
+    if(d != null){ put((+rg.value) + (+d), true); }
+  });
+  ov.addEventListener('pointerdown', function(e){ e.stopPropagation(); }, false);
+  document.body.appendChild(ov);
+  try{ rg.setAttribute('data-tw', String(Math.round(Math.min(window.innerWidth || 800, window.innerHeight || 600) * 0.09))); }catch(_tw){}   /* 筆拖時圓鈕寬 = 9vmin */
+  return true;
+};
+K.opPopClose = function(){ var o = document.getElementById('mgpk-oppop'); if(o && o.parentNode) o.parentNode.removeChild(o); };
 /* ══ ★ v1.2.1(2026-11-25・老師「PC 版的繪圖板筆觸無法拖曳筆刷、透明度、粗細、圖層位置等」)筆拖滑桿保險 ══
    Windows 的 Chrome/Edge 把觸控筆的拖曳當成觸控手勢:滑桿在可以上下捲動的面板裡(touch-action:pan-y)或沒設 touch-action 時,
    筆一拖,瀏覽器就判定「要捲動」⇒ 送 pointercancel ⇒ 滑桿不動(手指在 iPad 上不受影響,因為 Safari 自己處理滑桿)。
@@ -760,7 +819,7 @@ K.penRange = (function(){
   function setFrom(el, x){
     var rc = el.getBoundingClientRect(), mn = parseFloat(el.min), mx = parseFloat(el.max), stp = parseFloat(el.step), tw, u, v, old;
     if(isNaN(mn)) mn = 0; if(isNaN(mx)) mx = 100; if(!(rc.width > 4) || mx <= mn) return;
-    tw = Math.min(rc.height || 16, 22, rc.width / 4);   /* 圓鈕寬度:頭尾各留半顆,跟原生滑桿手感一樣 */
+    tw = parseFloat(el.getAttribute('data-tw')) || Math.min(rc.height || 16, 22, rc.width / 4);   /* 圓鈕寬度:頭尾各留半顆,跟原生滑桿手感一樣(★ v1.2.2 放大調節條帶 data-tw 指定它的圓鈕寬) */
     u = clamp((x - rc.left - tw / 2) / Math.max(1, rc.width - tw), 0, 1);
     v = mn + (mx - mn) * u;
     if(!isNaN(stp) && stp > 0) v = mn + Math.round((v - mn) / stp) * stp;
