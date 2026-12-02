@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.2' };   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.3' };   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -543,7 +543,7 @@ K.layerHelp = {
   bm: ['🎭 混合模式', '決定這個圖層怎麼「疊」在下面的圖上:\n・一般:直接蓋上去\n・色彩增值:像透明色紙疊上去,會變暗,最適合畫陰影\n・濾色:會變亮,適合畫光、星星、發光\n・覆蓋:讓亮的更亮、暗的更暗\n・顏色:只換顏色,保留下面的明暗,適合幫黑白素描上色', '設定圖層與下方畫面的合成方式:色彩增值(加深,適合陰影)、濾色(提亮,適合光效)、覆蓋(增強對比)、變暗/變亮、顏色(僅替換色相與彩度,保留明度)。'],
   sym: ['🦋 對稱輔助', '打開後,所有筆刷畫一邊,另一邊會自動照鏡子畫出來:\n・左右:畫臉、面具、蝴蝶\n・上下:畫倒影\n・四向:畫雪花、窗花\n・放射:像萬花筒一樣轉圈複製(可選 4/6/8 份)', '啟用後所有筆刷會依對稱軸即時鏡射:左右、上下、四向(兩軸)與放射(旋轉複製 4/6/8 份)。'],
   persp: ['📐 透視格線', '一點透視:一個消失點,適合畫一條路、走廊、鐵軌往遠方變小。兩點透視:兩個消失點,適合畫街角的房子。\n拖曳畫面上的紅色圓點可以移動消失點。打開「線條吸附」後,畫線會自動對齊格線方向,畫出來的線又直又準。', '一點透視適用於道路、走廊;兩點透視適用於建築轉角。可拖曳紅色消失點調整位置;開啟「線條吸附」後,筆畫會自動貼齊最接近的透視方向。'],
-  sl: ['〰 防抖', '手抖畫出來的線會歪歪扭扭。防抖越大,線條越平順,但筆跡會稍微「跟在後面」。寫字建議 10~30,畫長長的弧線可以開到 50 以上。', '平滑筆畫以降低手部抖動;數值越高線條越平順,但筆跡延遲越明顯。一般 10~30,長弧線可提高至 50 以上。'],
+  sl: ['〰 防抖', '手抖畫出來的線會歪歪扭扭。打開防抖後,筆尖像用一條看不見的短繩被手指拉著走:手指小小抖動時筆尖不會動,線條就又順又直。數字越大,繩子越長、線越平順,但筆跡會「跟在後面」一點,放開時會自動補到最後一點。寫字建議 10~30,畫長長的弧線、圓可以開到 50~80。', '以「拉繩+平滑追蹤」降低手部抖動:繩長範圍內的細微抖動不產生位移,筆尖再以時間平滑追隨。數值越高線條越平順、延遲越明顯,收筆時自動補齊終點。一般 10~30,長弧線 50~80。'],
   taper: ['✒ 頭尾變細', '讓每一筆的開頭和結尾自動變細,就像用毛筆或沾水筆畫出來的線,看起來更有精神。數字越大,變細的部分越長。', '筆畫起筆與收筆自動漸細,模擬毛筆或沾水筆的筆鋒;數值越大漸細段越長。'],
   pc: ['🖊 筆壓', '用 Apple Pencil 或繪圖板時,壓得越用力線條越粗。\n・軟:輕輕畫就會粗(力氣小的人適合)\n・標準\n・硬:要很用力才會粗(容易畫出細線)\n「速度模擬筆壓」:用手指或滑鼠時,畫得快變細、畫得慢變粗。\n「筆壓控制透明」:炭筆、水彩、粉彩、噴槍壓輕會比較淡。', '筆壓曲線:軟(輕壓即可變粗)/標準/硬(需重壓);速度模擬筆壓適用於手指與滑鼠;筆壓控制透明度適用於炭筆、水彩、粉彩、噴槍。'],
   gap: ['🧱 縫隙偵測', '線條沒有完全接起來、有小缺口時,油漆桶會漏出去把整張都塗滿。把縫隙偵測調大,電腦會當作缺口已經接起來,只塗在線條裡面。缺口越大,數字要越大。', '線稿有小缺口時,啟用縫隙偵測可將缺口視為封閉,避免填色外溢;數值代表可補的缺口寬度。'],
@@ -553,6 +553,7 @@ K.layerHelp = {
   text: ['🔤 文字', '打字後文字會出現在畫面上,可以拖曳移動、拉角放大縮小、旋轉,放好按 ✅ 完成就畫進圖層。適合做海報、招牌、卡片。', '輸入文字後可拖曳、縮放、旋轉,按完成後合成至目標圖層;適用於海報、招牌與卡片設計。'],
   refw: ['🖼 參考小視窗', '一個可以拖來拖去的小窗,隨時看得到整張畫的樣子。放大畫細節時,也知道整張畫看起來怎麼樣。', '可拖曳的縮圖視窗,即時顯示整張畫面,便於放大局部時掌握整體構圖。'],
   gray: ['🌗 灰階檢視', '把畫面暫時變成黑白來看(作品本身不會變)。美術老師常說「先看明暗再看顏色」:變成黑白後,很容易看出哪裡太平、哪裡不夠暗。再按一次恢復彩色。', '暫時以灰階顯示畫面(不改變作品),便於檢查明暗層次與對比;再按一次恢復。'],
+  mix: ['🎨 混色筆', '像真的顏料一樣:筆上沾著你選的顏色,畫過已經有顏色的地方,會把底下的顏色沾起來跟筆上的顏色混在一起,越畫越混,很適合畫天空、皮膚、漸層。\n・混色範圍:筆一次沾起多大一圈的顏色。越大,遠一點的顏色也會被混進來。\n・混色程度:底下的顏色混進來多少。0 = 幾乎只畫自己的顏色;100 = 幾乎都是底下的顏色(像用乾淨的筆去推開顏料)。', '模擬顏料混合:筆刷攜帶目前顏色,經過既有色彩時會拾取並與之混合,適合漸層、膚色與天空。混色範圍 = 取色範圍(筆刷半徑倍數);混色程度 = 底色混入比例(0 偏向筆刷色、100 偏向底色)。'],
   flip: ['↔ 翻轉檢視', '把畫面左右翻過來看(作品本身不會變)。畫家常用這招檢查:臉有沒有歪、構圖有沒有偏一邊。看久了不容易發現的問題,一翻就看出來了!', '暫時左右翻轉顯示畫面(不改變作品),用於檢查比例與構圖偏差。']
 }, k; for(k in H){ if(H.hasOwnProperty(k)) K.layerHelp[k] = { t: H[k][0], c: H[k][1], p: H[k][2] }; } })();
 K.helpHtml = function(k, style){ var h = K.layerHelp[k]; if(!h) return ''; return '<h3>' + h.t + '</h3><p style="line-height:1.7">' + String(style === 'p' ? h.p : h.c).replace(/\n/g, '<br>') + '</p>'; };
@@ -569,6 +570,13 @@ K.helpHtml = function(k, style){ var h = K.layerHelp[k]; if(!h) return ''; retur
 K.stroke = function(o){
   var F = { raw: [], sm: null, prev: null, mid: null, last: null, d: 0, ps: null, ts: 0, tl: null, vp: 1, ended: false };
   var k = clamp(o.sl || 0, 0, 1) * 0.9, gm = o.gamma || 1, step = o.step || 2;
+  /* ★ v1.2.2(2026-12-02 11:32・老師「防抖功能看起來沒有實質作用?再讓他更有感一些」)
+     根因:舊公式每 8.33ms 只「落後」sl×0.9 的比例 ⇒ 預設 25 的時間常數約 5ms、拉到 100 也才約 80ms,手抖(8~12Hz)幾乎原封不動畫出來。
+     改成兩段式(類似 Procreate StreamLine + Lazy Brush):
+     ①拉繩:筆尖跟手指之間有一條看不見的短繩,手指在繩長內抖動,筆尖完全不動 ⇒ 小抖動直接消失;繩長以「螢幕像素」計(o.scr = 1 畫布單位是幾個螢幕像素),放大縮小手感一樣
+     ②慢慢追:筆尖再用時間常數 τ 追向繩子另一端;τ 隨數值變大(25 ≈ 34ms、50 ≈ 92ms、100 ≈ 270ms)
+     收筆時筆尖追上最後一點,線不會變短。 */
+  var slv = clamp(o.sl || 0, 0, 1), tau = slv > 0 ? 6 + 260 * Math.pow(slv, 1.6) : 0, rope = slv > 0 ? slv * 14 / Math.max(0.05, o.scr || 1) : 0;
   function pz(pr, x, y, t){
     var p, dt, v;
     if(o.pen && pr > 0){ F.ps = F.ps == null ? pr : F.ps + (pr - F.ps) * 0.45; p = Math.pow(clamp(F.ps, 0.01, 1), gm); return p; }
@@ -592,20 +600,92 @@ K.stroke = function(o){
   F.add = function(x, y, pr, tilt, t){
     if(F.ended) return; t = t || 0; F.raw.push([x, y, pr, tilt, t]);
     var p = pz(pr, x, y, t), tt = tilt || 0, a;
-    if(!F.sm){ F.sm = { x: x, y: y, p: p, t: tt, tm: t }; ctrl({ x: x, y: y, p: p, t: tt }); return; }
-    a = k > 0 ? 1 - Math.pow(k, clamp((t - F.sm.tm) / 8.33, 0.25, 4)) : 1;
-    F.sm.x += (x - F.sm.x) * a; F.sm.y += (y - F.sm.y) * a; F.sm.p = p; F.sm.t += (tt - F.sm.t) * 0.3; F.sm.tm = t;
+    if(!F.sm){ F.sm = { x: x, y: y, p: p, t: tt, tm: t, rx: x, ry: y }; ctrl({ x: x, y: y, p: p, t: tt }); return; }
+    var tx = x, ty = y, ddx, ddy, dd;
+    if(rope > 0){ ddx = x - F.sm.rx; ddy = y - F.sm.ry; dd = Math.sqrt(ddx * ddx + ddy * ddy);
+      if(dd > rope){ F.sm.rx = x - ddx / dd * rope; F.sm.ry = y - ddy / dd * rope; } tx = F.sm.rx; ty = F.sm.ry; }
+    a = tau > 0 ? 1 - Math.exp(-clamp(t - F.sm.tm, 4, 50) / tau) : 1;
+    F.sm.x += (tx - F.sm.x) * a; F.sm.y += (ty - F.sm.y) * a; F.sm.p = p; F.sm.t += (tt - F.sm.t) * 0.3; F.sm.tm = t;
     ctrl({ x: F.sm.x, y: F.sm.y, p: F.sm.p, t: F.sm.t });
   };
   F.end = function(){
     if(F.ended || !F.sm) { F.ended = true; return; } F.ended = true;
     var r = F.raw[F.raw.length - 1], i;
-    if(k > 0 && r){ for(i = 1; i <= 4; i++) ctrl({ x: F.sm.x + (r[0] - F.sm.x) * i / 4, y: F.sm.y + (r[1] - F.sm.y) * i / 4, p: F.sm.p, t: F.sm.t }); }   /* 防抖收筆:追上最後一點 */
+    if(k > 0 && r){ for(i = 1; i <= 4; i++) ctrl(   /* ★ v1.2.2 拉繩+慢追後落後較多,一樣分 4 段追上 */{ x: F.sm.x + (r[0] - F.sm.x) * i / 4, y: F.sm.y + (r[1] - F.sm.y) * i / 4, p: F.sm.p, t: F.sm.t }); }   /* 防抖收筆:追上最後一點 */
     if(F.prev && F.mid) line(F.mid, F.prev);
   };
   F.len = function(){ return F.d; };
   F.head = function(){ return F.last; };
   return F;
+};
+/* ══ ★ v1.2.3(2026-12-02 11:35・老師「新增防止手掌壓到左右側面板」,創藝工坊與美術設計師共用)面板防手掌 ══
+   K.palmGuard({ root 整個編輯器, inArea(el) 這個元素是不是在畫布區(畫布區的手指交給原本的捏合/畫畫邏輯) })
+   畫布區以外(左右面板、上方工具列)的「手指」觸碰,以下情況一律不算(不按按鈕、不拉滑桿、不拖圖層):
+   ①正在畫(畫布上有任何手指/筆/滑鼠按著)或剛放開 0.5 秒內 ②觸控筆正在畫或剛離開 0.6 秒內
+   ③接觸面大(手掌:touch 半徑 ≥ 22px 或 pointer 寬高 ≥ 44px)
+   ④先放上去的手掌:手指還沒離開時畫布就開始畫 ⇒ 放開時不當成點擊(不會按到按鈕)
+   觸控筆與滑鼠永遠不擋(筆要能點按鈕)。回傳 { busy() 現在是不是在畫, destroy() } */
+K.palmGuard = function(o){
+  var root = o.root, inA = o.inArea, G = { draw: {}, upAt: 0, penDown: false, penAt: 0, seq: 0 }, bad = {}, tch = {}, killUntil = 0, H = [];
+  if(!root || root._mgPalm) return root ? root._mgPalm : null;
+  function drawing(){ var k; for(k in G.draw){ if(G.draw.hasOwnProperty(k)) return true; } return now() - G.upAt < 500; }
+  function penBusy(){ return G.penDown || now() - G.penAt < 600; }
+  function inside(t){ try{ return !!inA(t); }catch(e){ return true; } }
+  function big(e){ return (e.width || 0) >= 44 || (e.height || 0) >= 44; }
+  function kill(e){ e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
+  function on(t, f, opt){ root.addEventListener(t, f, opt); H.push([t, f, opt]); }
+  on('pointerdown', function(e){
+    if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = now(); }
+    if(inside(e.target)){ G.draw[e.pointerId] = 1; G.seq++; return; }
+    if(e.pointerType !== 'touch') return;
+    if(drawing() || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
+  on('pointermove', function(e){ if(e.pointerType === 'pen' && (e.buttons || e.pressure > 0)) G.penAt = now(); if(bad[e.pointerId]) kill(e); }, true);
+  function up(e){ if(e.pointerType === 'pen'){ G.penDown = false; G.penAt = now(); }
+    if(G.draw[e.pointerId]){ delete G.draw[e.pointerId]; G.upAt = now(); }
+    if(bad[e.pointerId]){ delete bad[e.pointerId]; kill(e); } }
+  on('pointerup', up, true); on('pointercancel', up, true);
+  /* iOS:touchstart/touchend 擋掉才不會合成 click */
+  on('touchstart', function(e){ var i, t, r, rej = false;
+    for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target)) continue;
+      r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
+      tch[t.identifier] = G.seq;
+      if(drawing() || penBusy() || r >= 22) rej = true; }
+    if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
+  on('touchend', function(e){ var i, t, rej = false;
+    for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(!tch.hasOwnProperty(t.identifier)) continue;
+      if(tch[t.identifier] !== G.seq || drawing()) rej = true; delete tch[t.identifier]; }
+    if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
+  on('click', function(e){ if(now() < killUntil && !inside(e.target) && e.pointerType !== 'pen' && e.pointerType !== 'mouse') kill(e); }, true);
+  G.busy = function(){ return drawing(); };
+  G.destroy = function(){ var i; for(i = 0; i < H.length; i++) root.removeEventListener(H[i][0], H[i][1], H[i][2]); root._mgPalm = null; };
+  root._mgPalm = G; return G;
+};
+/* ══ ★ v1.2.3(2026-12-02 11:35・老師「新增混色筆功能,可以調節混色範圍」,創藝工坊與美術設計師共用)混色筆 ══
+   像真的顏料:筆上沾著目前的顏色,畫過已經有顏色的地方會把底下的顏色「沾起來」跟筆上的顏色混在一起,越畫越混。
+   K.mixer({ hex 筆的顏色, amt 0~1 混色程度(0 = 幾乎只畫筆的顏色、1 = 大部分是底下的顏色), rng 0~1 混色範圍(取色範圍 = 筆刷半徑 × 0.6~3) })
+   .seg(ctx, src, a, b, w, al, lk):從 a 到 b 一顆一顆蓋軟邊圓點;src = 要取色的畫布(通常就是作用圖層本身);lk = 阿爾法鎖定(只畫在有顏色的地方)
+   取色:把取色範圍縮到 6×6 小畫布再讀像素(很省),用透明度加權平均;透明的地方不改變筆上的顏色。 */
+K.mixer = function(o){
+  var M = { amt: clamp(o.amt == null ? 0.5 : o.amt, 0, 1), rng: clamp(o.rng == null ? 0.5 : o.rng, 0, 1) }, tc = document.createElement('canvas'), tx, n = 0;
+  var h = String(o.hex || '#000000').replace('#', ''); if(h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+  M.b = { r: parseInt(h.substr(0, 2), 16) || 0, g: parseInt(h.substr(2, 2), 16) || 0, b: parseInt(h.substr(4, 2), 16) || 0 }; M.c = { r: M.b.r, g: M.b.g, b: M.b.b };
+  tc.width = tc.height = 6; try{ tx = tc.getContext('2d', { willReadFrequently: true }); }catch(e){ tx = null; } if(!tx) tx = tc.getContext('2d');
+  function sample(src, x, y, R){ var d, i, sr = 0, sg = 0, sb = 0, sa = 0, a, sw = src.width, sh = src.height, x0 = Math.max(0, Math.floor(x - R)), y0 = Math.max(0, Math.floor(y - R)), x1 = Math.min(sw, Math.ceil(x + R)), y1 = Math.min(sh, Math.ceil(y + R));
+    if(x1 - x0 < 1 || y1 - y0 < 1) return null;
+    try{ tx.clearRect(0, 0, 6, 6); tx.drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, 6, 6); d = tx.getImageData(0, 0, 6, 6).data; }catch(e){ return null; }
+    for(i = 0; i < d.length; i += 4){ a = d[i + 3]; sr += d[i] * a; sg += d[i + 1] * a; sb += d[i + 2] * a; sa += a; }
+    if(sa < 1) return { a: 0 }; return { r: sr / sa, g: sg / sa, b: sb / sa, a: sa / (36 * 255) }; }
+  M.col = function(){ return 'rgb(' + Math.round(M.c.r) + ',' + Math.round(M.c.g) + ',' + Math.round(M.c.b) + ')'; };
+  /* 一顆圓點:先沾底下的顏色、再慢慢補回一點筆的顏色(混色程度越低補越多),最後蓋上去 */
+  M.dab = function(ctx, src, x, y, r, al, lk){ var s, k, g, col;
+    if(M.amt > 0 && (n++ % 2 === 0 || r > 18)){ s = sample(src, x, y, Math.max(1.5, r * (0.6 + 2.4 * M.rng))); if(s && s.a > 0.01){ k = M.amt * 0.55 * Math.min(1, s.a * 1.3); M.c.r += (s.r - M.c.r) * k; M.c.g += (s.g - M.c.g) * k; M.c.b += (s.b - M.c.b) * k; } }
+    k = (1 - M.amt) * 0.12; M.c.r += (M.b.r - M.c.r) * k; M.c.g += (M.b.g - M.c.g) * k; M.c.b += (M.b.b - M.c.b) * k;
+    col = M.col(); ctx.save(); if(lk) ctx.globalCompositeOperation = 'source-atop';
+    g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(0.55, col); g.addColorStop(1, 'rgba(' + Math.round(M.c.r) + ',' + Math.round(M.c.g) + ',' + Math.round(M.c.b) + ',0)');
+    ctx.globalAlpha = clamp(al, 0.02, 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+  M.seg = function(ctx, src, a, b, w, al, lk){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), r = Math.max(1, w / 2), nn = Math.max(1, Math.ceil(d / Math.max(0.8, r * 0.25))), i, u;
+    for(i = 1; i <= nn; i++){ u = i / nn; M.dab(ctx, src, a.x + dx * u, a.y + dy * u, r, al, lk); } };
+  return M;
 };
 /* 重播:把一筆的原始輸入重新跑一次(收筆時套「頭尾變細」整筆重畫) */
 K.strokeReplay = function(raw, o){ var f = K.stroke(o), i; for(i = 0; i < raw.length; i++) f.add(raw[i][0], raw[i][1], raw[i][2], raw[i][3], raw[i][4]); f.end(); return f; };
