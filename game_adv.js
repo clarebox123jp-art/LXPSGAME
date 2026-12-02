@@ -27200,6 +27200,13 @@ async function doGoogleSignIn() {
 }
 
 async function gSignOut() {
+  // ★ v5.523.1 — 存檔節流(非戰鬥也合併連續存檔)後,登出前若還有「排隊中的尾端補寫」,先立刻寫完再登出(最多等 6 秒)
+  try{
+    if(window._lxpsCloudSaveTrailing && window._gUserId && typeof gameCloudSave === 'function'){
+      window._lxpsCloudSaveForceNext = true;
+      await Promise.race([ Promise.resolve(gameCloudSave()).catch(function(){}), new Promise(function(r){ setTimeout(r, 6000); }) ]);
+    }
+  }catch(_eFlush){}
   // ★ v1.0.20260512.6170 — 登出前先寫一次 safe(這次遊玩的最終保險)
   try{
     if(window._trySaveSafeIfHealthier && window._gUserId){
@@ -30370,9 +30377,13 @@ async function gameCloudSave() {
       _thrInBattle = (typeof _isInBattleNow === 'function') && _isInBattleNow()
                      && !window._advBattleResultShown;
     }catch(_eIB2){}
-    var _THR_GAP_MS = 15000;
+    /* ★ v5.523.1(老師「繼續優化」— 操作流暢)— 非戰鬥也節流:3 秒內的連續存檔合併成一次。
+       舊版非戰鬥時每點一下(商店連買、換裝備…)都完整存檔一次:整份進度轉 JSON＋讀 3~4 次、寫 2~3 次雲端,iPad 會卡一下。
+       現在第一次照常立刻存(leading),3 秒內再呼叫的只排一筆「尾端補寫」,到期時用當下最新狀態存一次,資料不會少。
+       強制直通(_lxpsCloudSaveForceNext)、離頁三層事件補寫、登出前補寫(gSignOut)都照舊生效。戰鬥中維持 15 秒。 */
+    var _THR_GAP_MS = _thrInBattle ? 15000 : 3000;
     var _thrNow = Date.now();
-    if(!_thrForce && _thrInBattle && window._lxpsCloudSaveLastAt
+    if(!_thrForce && window._gUserId && window._lxpsCloudSaveLastAt
        && (_thrNow - window._lxpsCloudSaveLastAt) < _THR_GAP_MS){
       if(!window._lxpsCloudSaveTrailing){
         var _thrDelay = Math.max(500, _THR_GAP_MS - (_thrNow - window._lxpsCloudSaveLastAt));
@@ -30385,7 +30396,7 @@ async function gameCloudSave() {
             }catch(_eTr){ _thrRes(false); }
           }, _thrDelay);
         });
-        console.log('[雲端節流 v4.47.0] 戰鬥中存檔合併,約 ' + Math.round(_thrDelay/1000) + ' 秒後以最新狀態尾端補寫');
+        console.log('[雲端節流 v5.523.1] ' + (_thrInBattle ? '戰鬥中' : '連續操作') + '存檔合併,約 ' + Math.round(_thrDelay/1000) + ' 秒後以最新狀態尾端補寫');
       }
       return window._lxpsCloudSaveTrailing;
     }
@@ -32335,6 +32346,7 @@ window.gameCloudLoad = async function(uid) {
     }
     if(!window._fbLoadSlot) console.warn('[gameCloudLoad v3.13.88] _fbLoadSlot 等 5 秒仍未就緒,退化為只讀主文件');
   }
+  const _rrServerOk = {};   // ★ v5.523.1 本輪登入已從伺服器讀成功的槽 { live/safe/main: { val, at } }
   const _readRichest = async () => {
     // ★ v3.16.87 — 權威下載旗標每次載入先歸零(保證乾淨起點,任何路徑/例外都不殘留上一輪狀態)
     window._lxpsAuthoritativeLoad = false;
@@ -32342,12 +32354,27 @@ window.gameCloudLoad = async function(uid) {
     window._lxpsAuthoritativeData = null;
     if(window._fbLoadSlot && window._fbLoad){
       const _rrT0 = Date.now();   // ★ v5.506.0
+      /* ★ v5.523.1(老師「繼續優化」— 登入讀檔更耐壅塞,仍保證三槽都是伺服器最新資料)
+         舊版每次重試都把三槽全部重讀:25 台同時登入時,常常兩槽讀到、一槽逾時 ⇒ 整次作廢、三槽重來,越重試越塞。
+         新版:這一輪登入內,已經「從伺服器」讀成功的槽記在 _rrServerOk(60 秒內有效),重試時只補讀失敗/拿到快取的那幾槽。
+         三槽都必須是伺服器資料的要求不變;記住的槽若在這 60 秒內被別台改寫,存檔時的過時裝置守門
+         (_lxpsCloudBaseAt / _lxpsStaleWriteBlocked)與登入權監聽一樣會擋下並重新載入。 */
+      const _rrNames = ['live', 'safe', 'main'];
+      const _rrKeep = function(nm){ const c = _rrServerOk[nm]; return !!(c && (Date.now() - c.at) < 60000); };
+      const _rrFetch = function(nm){
+        if(_rrKeep(nm)) return Promise.resolve(_rrServerOk[nm].val);
+        return (nm === 'main') ? window._fbLoad(uid) : window._fbLoadSlot(uid, nm);
+      };
       // 並行讀三槽,任一成功就算雲端可達(allSettled)
-      const _r = await Promise.allSettled([
-        window._fbLoadSlot(uid, 'live'),
-        window._fbLoadSlot(uid, 'safe'),
-        window._fbLoad(uid)
-      ]);
+      const _r = await Promise.allSettled(_rrNames.map(_rrFetch));
+      try{
+        _rrNames.forEach(function(nm, i){
+          if(_rrKeep(nm)) return;
+          if(_r[i].status === 'fulfilled' && typeof window._lxpsSlotReadFresh === 'function' && window._lxpsSlotReadFresh(uid, nm, _rrT0 - 50)){
+            _rrServerOk[nm] = { val: _r[i].value, at: Date.now() };
+          }
+        });
+      }catch(_eKeep){}
       const _live = _r[0].status === 'fulfilled' ? _r[0].value : null;
       const _safe = _r[1].status === 'fulfilled' ? _r[1].value : null;
       const _main = _r[2].status === 'fulfilled' ? _r[2].value : null;
@@ -32368,6 +32395,7 @@ window.gameCloudLoad = async function(uid) {
           const _names = ['live', 'safe', 'main'];
           const _bad = [];
           _names.forEach(function(nm, i){
+            if(_rrKeep(nm)) return;   // ★ v5.523.1 這一輪登入內已從伺服器讀到
             if(_r[i].status !== 'fulfilled') _bad.push(nm + ':讀取失敗');
             else if(!window._lxpsSlotReadFresh(uid, nm, _rrT0 - 50)) _bad.push(nm + ':本機快取');
           });
@@ -32489,16 +32517,22 @@ window.gameCloudLoad = async function(uid) {
     data = await _readRichest();
     cloudOk = true;  // 即使 data===null 也算成功（只代表三槽都不存在 = 新玩家）
   } catch(e) {
-    console.warn('[gameCloudLoad v3.13.88] 第一次三槽讀取失敗,等 800ms 後重試一次', e && e.message);
-    await new Promise(r => setTimeout(r, 800));
-    try {
-      data = await _readRichest();
-      cloudOk = true;
-      console.info('[gameCloudLoad] ✅ 重試成功');
-    } catch(e2) {
-      console.error('[gameCloudLoad] 重試後仍失敗,將嘗試本地備份', e2);
-      cloudOk = false;
+    /* ★ v5.523.1 — 重試由 1 次改為最多 3 次,間隔漸增(0.8 → 2 → 4 秒),每次只補讀還沒從伺服器讀到的槽。 */
+    const _rrDelays = [800, 2000, 4000];
+    let _rrLastErr = e;
+    for(let _ri = 0; _ri < _rrDelays.length && !cloudOk; _ri++){
+      console.warn('[gameCloudLoad v5.523.1] 三槽讀取未完成(' + ((_rrLastErr && _rrLastErr.message) || '') + '),'
+        + (_rrDelays[_ri] / 1000) + ' 秒後第 ' + (_ri + 1) + ' 次重試(只補讀沒讀到的槽:' + ['live', 'safe', 'main'].filter(function(n){ return !_rrServerOk[n]; }).join('、') + ')');
+      await new Promise(r => setTimeout(r, _rrDelays[_ri]));
+      try {
+        data = await _readRichest();
+        cloudOk = true;
+        console.info('[gameCloudLoad] ✅ 第 ' + (_ri + 1) + ' 次重試成功');
+      } catch(e2) {
+        _rrLastErr = e2;
+      }
     }
+    if(!cloudOk) console.error('[gameCloudLoad] 重試後仍失敗,將嘗試本地備份', _rrLastErr);
   }
   /* ★ v5.442.0 過時裝置寫入守門:記下「本台這次載入時,雲端三槽最新的存檔時間」當基準。
      之後若有別台裝置在這個時間之後存檔,本台的舊記憶體就不准再寫回雲端(game_cloud.js _lxpsStaleWriteBlocked)。 */
