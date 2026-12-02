@@ -1305,23 +1305,27 @@ P.hairhead = [
   /* ── ★ v4.95.0(2026-07-25)老師 16 張全身圖切件·頭件(髮型) id18~33 ──
    *   頭件按「頭」縮放對位(眼線→base eyeY·下巴線→neck2·臉中線→cx)·留全下巴+全臉+全髮·零脖子;
    *   img 只填該體型格·其餘 null;hhRef 由頭件髮區實測取樣供 headfull 染髮引擎;
-   *   命名/位置尺寸/移除由管理員在工房調(gameConfig/avatarPieceMeta + avatarPartDefaults·設為預設寫雲端全體套用) */
-  { id:18, n:'整齊短髮', ns:'乖乖短髮', lock:null, img:['boy_src01_head.png',null,null,null], hhRef:[[[27,19,17],[61,55,55]],null,null,null] },
-  { id:19, n:'蓬亂短髮', ns:'蓬蓬短髮', lock:null, img:['boy_src06_head.png',null,null,null], hhRef:[[[25,19,19],[63,56,57],[74,65,66]],null,null,null] },
-  { id:20, n:'刺蝟蓬鬆髮', ns:'刺刺頭', lock:null, img:['boy_src10_head.png',null,null,null], hhRef:[[[27,21,21],[65,60,58]],null,null,null] },
-  { id:21, n:'成熟俐落短髮', ns:'帥帥短髮', lock:null, img:['boy_src13_head.png',null,null,null], hhRef:[[[19,15,14],[55,53,52]],null,null,null] },
-  { id:22, n:'狂野刺蝟髮', ns:'亂亂刺刺', lock:null, img:['boy_src14_head.png',null,null,null], hhRef:[[[13,8,7],[52,49,48]],null,null,null] },
-  { id:23, n:'妹妹頭鮑伯A', ns:'妹妹頭A', lock:null, img:[null,'girl_src02_head.png',null,null], hhRef:[null,[[20,16,16],[55,48,47],[66,59,59]],null,null] },
-  { id:24, n:'妹妹頭鮑伯B', ns:'妹妹頭B', lock:null, img:[null,'girl_src03_head.png',null,null], hhRef:[null,[[20,17,18],[49,48,49]],null,null] },
-  { id:25, n:'妹妹頭鮑伯C', ns:'妹妹頭C', lock:null, img:[null,'girl_src04_head.png',null,null], hhRef:[null,[[20,17,17],[54,54,54]],null,null] },
-  { id:26, n:'清爽側馬尾', ns:'側馬尾', lock:null, img:[null,'girl_src05_head.png',null,null], hhRef:[null,[[20,15,15],[60,57,58]],null,null] },
-  { id:27, n:'單側長辮', ns:'長辮子', lock:null, img:[null,'girl_src11_head.png',null,null], hhRef:[null,[[20,16,15],[51,49,49]],null,null] },
-  { id:28, n:'低雙馬尾', ns:'低雙尾', lock:null, img:[null,'girl_src12_head.png',null,null], hhRef:[null,[[14,10,7],[53,50,46]],null,null] },
-  { id:29, n:'雙麻花辮', ns:'麻花辮', lock:null, img:[null,'girl_src15_head.png',null,null], hhRef:[null,[[26,24,27],[52,50,52]],null,null] },
-  { id:30, n:'活力高馬尾', ns:'高馬尾', lock:null, img:[null,'girl_src16_head.png',null,null], hhRef:[null,[[17,14,15],[48,48,49]],null,null] },
-  { id:31, n:'妹妹頭短髮', ns:'妹妹頭', lock:null, img:[null,null,'kidboy_src07_head.png',null], hhRef:[null,null,[[10,9,9],[42,41,42],[76,73,71]],null] },
-  { id:32, n:'齊瀏海鮑伯', ns:'齊瀏海', lock:null, img:[null,null,null,'kidgirl_src08_head.png'], hhRef:[null,null,null,[[13,11,13],[48,46,50],[63,60,62]]] },
-  { id:33, n:'俏皮側馬尾', ns:'側馬尾', lock:null, img:[null,null,null,'kidgirl_src09_head.png'], hhRef:[null,null,null,[[31,27,28],[60,59,60]]] }
+   *   命名/位置尺寸/移除由管理員在工房調(gameConfig/avatarPieceMeta + avatarPartDefaults·設為預設寫雲端全體套用)
+   * ★ v5.523.3(2026-12-02・老師「先在工房關掉這幾款」)— id18~33 這 16 張 *_srcNN_head.png 從未上傳到 avatar_parts/
+   *   (GitHub 與老師電腦都沒有;同批 *_srcNN_body.png 有),學生選了會沒有頭髮。
+   *   依本檔既有停用手法把 img 改名 _offImg(資料原地保留、選單與隨機自動略過;已選過的學生自動顯示原本的頭)。
+   *   之後老師把這 16 張圖放進 avatar_parts/,把 _offImg 改回 img 即可恢復。 */
+  { id:18, n:'整齊短髮', ns:'乖乖短髮', lock:null, _offImg:['boy_src01_head.png',null,null,null], hhRef:[[[27,19,17],[61,55,55]],null,null,null] },
+  { id:19, n:'蓬亂短髮', ns:'蓬蓬短髮', lock:null, _offImg:['boy_src06_head.png',null,null,null], hhRef:[[[25,19,19],[63,56,57],[74,65,66]],null,null,null] },
+  { id:20, n:'刺蝟蓬鬆髮', ns:'刺刺頭', lock:null, _offImg:['boy_src10_head.png',null,null,null], hhRef:[[[27,21,21],[65,60,58]],null,null,null] },
+  { id:21, n:'成熟俐落短髮', ns:'帥帥短髮', lock:null, _offImg:['boy_src13_head.png',null,null,null], hhRef:[[[19,15,14],[55,53,52]],null,null,null] },
+  { id:22, n:'狂野刺蝟髮', ns:'亂亂刺刺', lock:null, _offImg:['boy_src14_head.png',null,null,null], hhRef:[[[13,8,7],[52,49,48]],null,null,null] },
+  { id:23, n:'妹妹頭鮑伯A', ns:'妹妹頭A', lock:null, _offImg:[null,'girl_src02_head.png',null,null], hhRef:[null,[[20,16,16],[55,48,47],[66,59,59]],null,null] },
+  { id:24, n:'妹妹頭鮑伯B', ns:'妹妹頭B', lock:null, _offImg:[null,'girl_src03_head.png',null,null], hhRef:[null,[[20,17,18],[49,48,49]],null,null] },
+  { id:25, n:'妹妹頭鮑伯C', ns:'妹妹頭C', lock:null, _offImg:[null,'girl_src04_head.png',null,null], hhRef:[null,[[20,17,17],[54,54,54]],null,null] },
+  { id:26, n:'清爽側馬尾', ns:'側馬尾', lock:null, _offImg:[null,'girl_src05_head.png',null,null], hhRef:[null,[[20,15,15],[60,57,58]],null,null] },
+  { id:27, n:'單側長辮', ns:'長辮子', lock:null, _offImg:[null,'girl_src11_head.png',null,null], hhRef:[null,[[20,16,15],[51,49,49]],null,null] },
+  { id:28, n:'低雙馬尾', ns:'低雙尾', lock:null, _offImg:[null,'girl_src12_head.png',null,null], hhRef:[null,[[14,10,7],[53,50,46]],null,null] },
+  { id:29, n:'雙麻花辮', ns:'麻花辮', lock:null, _offImg:[null,'girl_src15_head.png',null,null], hhRef:[null,[[26,24,27],[52,50,52]],null,null] },
+  { id:30, n:'活力高馬尾', ns:'高馬尾', lock:null, _offImg:[null,'girl_src16_head.png',null,null], hhRef:[null,[[17,14,15],[48,48,49]],null,null] },
+  { id:31, n:'妹妹頭短髮', ns:'妹妹頭', lock:null, _offImg:[null,null,'kidboy_src07_head.png',null], hhRef:[null,null,[[10,9,9],[42,41,42],[76,73,71]],null] },
+  { id:32, n:'齊瀏海鮑伯', ns:'齊瀏海', lock:null, _offImg:[null,null,null,'kidgirl_src08_head.png'], hhRef:[null,null,null,[[13,11,13],[48,46,50],[63,60,62]]] },
+  { id:33, n:'俏皮側馬尾', ns:'側馬尾', lock:null, _offImg:[null,null,null,'kidgirl_src09_head.png'], hhRef:[null,null,null,[[31,27,28],[60,59,60]]] }
 ];
 
 /* ── ★ v4.64.0 套裝(P.outfit)— 頭+身分離件 34 件 13 款(頭身新切法) ──
