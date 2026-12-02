@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.3' };   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.4' };   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -636,7 +636,7 @@ K.palmGuard = function(o){
   function on(t, f, opt){ root.addEventListener(t, f, opt); H.push([t, f, opt]); }
   on('pointerdown', function(e){
     if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = now(); }
-    if(inside(e.target)){ G.draw[e.pointerId] = 1; G.seq++; return; }
+    if(inside(e.target)){ G.draw[e.pointerId] = e.pointerType || 1; G.seq++; return; }
     if(e.pointerType !== 'touch') return;
     if(drawing() || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
   on('pointermove', function(e){ if(e.pointerType === 'pen' && (e.buttons || e.pressure > 0)) G.penAt = now(); if(bad[e.pointerId]) kill(e); }, true);
@@ -655,9 +655,15 @@ K.palmGuard = function(o){
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(!tch.hasOwnProperty(t.identifier)) continue;
       if(tch[t.identifier] !== G.seq || drawing()) rej = true; delete tch[t.identifier]; }
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
+  /* ★ v1.2.4 多視窗時系統可能吞掉 pointerup/pointercancel ⇒ 「正在畫」卡住、面板按鈕全部被擋。所有手指與筆都離開螢幕(touches 0)時,
+     把觸控/筆的「正在畫」紀錄清掉、筆也視為放開;另外遺失捕捉也清 */
+  function tclr(e){ var k; if(e.touches && e.touches.length) return; for(k in G.draw){ if(G.draw.hasOwnProperty(k) && G.draw[k] !== 'mouse'){ delete G.draw[k]; G.upAt = now(); } } if(G.penDown){ G.penDown = false; G.penAt = now(); } }
+  function tclrW(e){ if(root._mgPalm === G && document.documentElement.contains(root)) tclr(e); else { window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); } }   /* 掛在 window 捕捉階段:比本面板自己的 touchend(會 stopImmediatePropagation)先跑 */
+  window.addEventListener('touchend', tclrW, { capture: true, passive: true }); window.addEventListener('touchcancel', tclrW, { capture: true, passive: true });
+  on('lostpointercapture', function(e){ if(G.draw[e.pointerId] && e.pointerType !== 'mouse'){ delete G.draw[e.pointerId]; G.upAt = now(); } }, true);
   on('click', function(e){ if(now() < killUntil && !inside(e.target) && e.pointerType !== 'pen' && e.pointerType !== 'mouse') kill(e); }, true);
   G.busy = function(){ return drawing(); };
-  G.destroy = function(){ var i; for(i = 0; i < H.length; i++) root.removeEventListener(H[i][0], H[i][1], H[i][2]); root._mgPalm = null; };
+  G.destroy = function(){ var i; for(i = 0; i < H.length; i++) root.removeEventListener(H[i][0], H[i][1], H[i][2]); window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); root._mgPalm = null; };
   root._mgPalm = G; return G;
 };
 /* ══ ★ v1.2.3(2026-12-02 11:35・老師「新增混色筆功能,可以調節混色範圍」,創藝工坊與美術設計師共用)混色筆 ══
@@ -921,5 +927,55 @@ K.penRange = (function(){
   document.addEventListener('lostpointercapture', function(e){ if(R && e.pointerId === R.id) fin(e); }, true);
   return { on: true };
 })();
+/* ══ ★ v1.2.4(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)══
+   根因:iPadOS 26 的「視窗化 App」(分割/多視窗)會在視窗左上角疊一組系統視窗按鈕(關閉/縮小/全螢幕),視窗頂端也是系統拖曳視窗的區域,
+   網頁的 env(safe-area-inset-top/left) 卻是 0 ⇒ 上方工具列靠左、靠上的按鈕被系統先接走(按了沒反應);
+   多視窗時系統多工手勢也會先搶多指觸碰,常把兩指/三指輕點改送「取消」(pointercancel/touchcancel),舊判斷只認正常放開 ⇒ 不復原。
+   ① K.winCtl:偵測 iPad 視窗化(視窗寬高不是整個螢幕)⇒ <html> 加 class mg-ipwin,兩個編輯器的上方工具列往下、往右讓開系統按鈕,
+      畫布左下角多一組 ↶ ↷ 浮動鈕(.mgpk-wur,只在多視窗時出現)。回到全螢幕自動恢復。網址 ?ipwin=1/0 或 localStorage mg_ipwin '1'/'0' 可強制開關(實機調整用)。
+   ② K.multiTap:用原生 touch 事件另外數手指的備用兩指/三指輕點判斷,被系統「取消」也照算(沒移動、0.35 秒內);
+      編輯器自己的 pointer 判斷照留,兩條路用 K.tapOnce(手勢開始時間)去重,同一次輕點只執行一次。 */
+K.winCtl = (function(){
+  var de = document.documentElement, W = { on: false }, css = null, tmr = 0;
+  function force(){ var m = /[?&]ipwin=([01])/.exec(location.search || ''), v; if(m) return m[1]; try{ v = localStorage.getItem('mg_ipwin'); }catch(e){ v = null; } return v === '1' || v === '0' ? v : ''; }
+  function isPad(){ var ua = navigator.userAgent || ''; return /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1); }
+  function standalone(){ try{ return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches)); }catch(e){ return false; } }
+  function calc(){ var f = force(), w = window.innerWidth || 0, h = window.innerHeight || 0, sw = screen.width || 0, sh = screen.height || 0, fh;
+    if(f) return f === '1';
+    if(!isPad() || !w || !sw) return false;
+    if(Math.abs(w - sw) <= 2) fh = sh; else if(Math.abs(w - sh) <= 2) fh = sw; else return true;   /* 寬度不是螢幕任何一邊 ⇒ 分割/縮小視窗 */
+    return standalone() && h < fh - 40;   /* 主畫面 App 全寬但高度明顯少 ⇒ 也是視窗(Safari 分頁有網址列,不用高度判斷) */ }
+  function cssOn(){ if(css || !document.head) return; css = document.createElement('style'); css.id = 'mgpk-wc-css';
+    css.textContent = 'html.mg-ipwin #dsg-ed .bar,html.mg-ipwin #art-cv .cvtop{padding-top:calc(1vmin + 22px)!important;padding-left:calc(1.4vmin + 96px + env(safe-area-inset-left))!important}'
+      + '.mgpk-wur{display:none}html.mg-ipwin .mgpk-wur{display:flex;position:absolute;left:10px;bottom:10px;z-index:31;gap:10px;pointer-events:auto}'
+      + 'html.mg-ipwin .mgpk-wur button{min-height:0!important;width:54px;height:54px;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(43,35,53,.86);color:#fff;font:900 26px/1 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);touch-action:manipulation;cursor:pointer}'
+      + 'html.mg-ipwin .mgpk-wur button:active{transform:scale(.92)}';
+    document.head.appendChild(css); }
+  function apply(){ var on = calc(); cssOn(); W.on = on; if(on) de.className.indexOf('mg-ipwin') < 0 && (de.className += (de.className ? ' ' : '') + 'mg-ipwin');
+    else de.className = de.className.replace(/(^|\s)mg-ipwin(?=\s|$)/g, ' ').replace(/^\s+|\s+$/g, ''); return on; }
+  function soon(){ clearTimeout(tmr); tmr = setTimeout(apply, 150); setTimeout(apply, 700); }
+  window.addEventListener('resize', soon); window.addEventListener('orientationchange', soon);
+  if(window.visualViewport) try{ visualViewport.addEventListener('resize', soon); }catch(e){}
+  W.check = apply; W.btns = function(){ return '<div class="mgpk-wur"><button type="button" data-wur="undo" title="復原">↶</button><button type="button" data-wur="redo" title="重做">↷</button></div>'; };
+  apply(); return W;
+})();
+/* 同一次多指輕點只執行一次:t0 = 手勢開始時間(兩條路的開始時間差不到 0.15 秒算同一次) */
+var tapT0 = -1e9, tapAt = -1e9;
+K.tapOnce = function(t0){ var n = now(); if(Math.abs(t0 - tapT0) < 150 || n - tapAt < 150) return false; tapT0 = t0; tapAt = n; return true; };   /* 開始時間相近、或 0.15 秒內剛做過 ⇒ 同一次 */
+/* K.multiTap({ el, skip(target) 不算的地方, begin() ⇒ 手勢開始時的狀態, fire(n, state, t0) }) */
+K.multiTap = function(o){
+  var el = o.el, G = null;
+  if(!el || el._mgTap) return; el._mgTap = 1;
+  function pos(t){ return { x: t.clientX, y: t.clientY }; }
+  el.addEventListener('touchstart', function(e){ var i, t;
+    if(!G || e.touches.length === e.changedTouches.length){ if(e.touches.length !== e.changedTouches.length) return; G = { t: now(), n: 0, mv: false, p: {}, bad: false, st: null }; try{ G.st = o.begin ? o.begin() : null; }catch(x){} }
+    for(i = 0; i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || (o.skip && o.skip(t.target))) G.bad = true; G.p[t.identifier] = pos(t); }
+    G.n = Math.max(G.n, e.touches.length); }, { capture: true, passive: true });
+  el.addEventListener('touchmove', function(e){ var i, t, p0; if(!G) return;
+    for(i = 0; i < e.changedTouches.length; i++){ t = e.changedTouches[i]; p0 = G.p[t.identifier]; if(p0 && Math.abs(t.clientX - p0.x) + Math.abs(t.clientY - p0.y) > 16) G.mv = true; } }, { capture: true, passive: true });
+  function end(e){ var g = G; if(!g || e.touches.length) return; G = null;
+    if(!g.bad && !g.mv && g.n >= 2 && now() - g.t < 350) setTimeout(function(){ try{ o.fire(g.n, g.st, g.t); }catch(x){} }, 0); }   /* 等 pointer 那條路先跑完(它先執行就去重) */
+  el.addEventListener('touchend', end, { capture: true, passive: true }); el.addEventListener('touchcancel', end, { capture: true, passive: true });
+};
 window.MGPK = K;
 })();

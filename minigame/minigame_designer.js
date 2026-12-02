@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.3.8'; void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.3.9'; void 'v1.3.8';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -747,6 +747,7 @@ function editorOpen(r, isNew){
   h += '<div class="dsg-zs dsg-rs" id="dsg-rs" title="旋轉畫布(只轉畫面,作品不會變)"><span>🔄<span class="lb"> 旋轉</span></span><button data-k="rot-90" title="逆時針 90°">↺90</button><button data-k="rot-45" title="逆時針 45°">↺45</button>'
     + '<input type="number" id="dsg-ra" min="-180" max="180" step="1" inputmode="numeric" value="0" title="輸入角度:正數順時針、負數逆時針,按 Enter"><span>°</span>'
     + '<button data-k="rot45" title="順時針 45°">↻45</button><button data-k="rot90" title="順時針 90°">↻90</button><button data-k="rot180" title="轉 180°">180</button><button data-k="rot0" title="回到原本角度 0°">0°</button></div>';   /* ★ v1.3.8 旋轉畫布列 */   /* ★ v1.0.6 縮放比例鈕(放大/縮小時才出現,點一下回到原本大小) */
+  h += '<div class="mgpk-wur" id="dsg-wur"><button type="button" data-k="undo" title="復原">↶</button><button type="button" data-k="redo" title="重做">↷</button></div>';   /* ★ v1.3.9 iPad 多視窗才出現(html.mg-ipwin,樣式在 paintkit K.winCtl):上方工具列被系統視窗按鈕蓋到時,畫布左下角一樣能復原/重做 */
   if(r.stamp) h += '<div class="dsg-stamp" id="dsg-stamp">💾 ' + esc(r.stamp) + '</div>';
   if(r.lock) h += '<div class="dsg-lockbar">' + (r.lock === 'live' ? '✅ 老師已通過,這件作品不能再改了' : '🔒 已繳交,等老師審核;老師退件後才能修改') + '</div>';
   /* ★ v1.1.0 老師「常駐選色器、圖層在畫布的右側」:右欄 = 🎨 選色器 + 📚 圖層(一直都在)+ 選到物件時的屬性 */
@@ -768,6 +769,7 @@ function editorOpen(r, isNew){
     drop: function(cx, cy, hex, tol, held){ if(held){ S.ed.tol = tol; S.ed.lastFill = null; libPaintSoon(); return; } colorSet(hex, false, true); bucketAt(stPt(cx, cy), hex, tol, true); },
     cancel: function(){ if(S.ed && S.ed.lastFill){ undo(); S.ed.redo.pop(); } } }); }
   colorPanel(); lyPanel();
+  try{ if(window.MGPK && MGPK.winCtl) MGPK.winCtl.check(); }catch(eW){}   /* ★ v1.3.9 進編輯器時重新判斷是不是 iPad 多視窗 */
   tabsPaint(); libPaint(); layersPaint(); propPaint(); opsPaint(); stageBind(); pzBind(); zoomBind(); zsBind(); rotBind(); pmApply(); fitStage(); guideDraw();
   setTimeout(fitStage, 60);
   if(r.back && r.back.tip) modal('<h3>↩ 老師退件了</h3><p>📝 老師的建議:<b>' + esc(r.back.tip) + '</b></p>' + (r.back.why && r.back.why.length ? '<p>原因:' + esc(r.back.why.join('、')) + '</p>' : '') + '<p>照建議改好後,再按「📤 甄選投稿」。</p>');
@@ -835,6 +837,9 @@ function palmBind(){
       if(pal || r >= 32) rej = true; }
     if(rej) kill(e); }, { capture: true, passive: false });
   ed.addEventListener('click', function(e){ if(palmy() && e.pointerType === 'touch') kill(e); }, true);
+  /* ★ v1.3.9 多視窗時筆的 pointerup 可能被系統吃掉 ⇒ S.penDown 卡在 true、整個編輯器的手指觸碰(含 ↶ 復原鈕)一直被擋。所有手指和筆都離開螢幕時解開 */
+  function allUp(e){ if(e.touches && e.touches.length) return; if(S.penDown){ S.penDown = false; S.penAt = now(); } }
+  ed.addEventListener('touchend', allUp, { capture: true, passive: true }); ed.addEventListener('touchcancel', allUp, { capture: true, passive: true });
 }
 function zoomClampPan(sw, sh, cw, ch){ var E = S.ed, mx = Math.max(0, (sw + cw) / 2 - Math.min(sw, cw) * 0.3), my = Math.max(0, (sh + ch) / 2 - Math.min(sh, ch) * 0.3);   /* 畫布至少留三成在畫面裡,不會挪到找不到 */
   E.panX = clamp(E.panX || 0, -mx, mx); E.panY = clamp(E.panY || 0, -my, my); }
@@ -843,7 +848,7 @@ function zoomClampPan(sw, sh, cw, ch){ var E = S.ed, mx = Math.max(0, (sw + cw) 
    長條在 #dsg-mid 裡:#dsg-mid 的手指捏合/挪畫布/防手掌監聽一律跳過長條(zsIn),觸控筆拖拉由 MGPK.penRange 接手。 */
 function zsVal(z){ return Math.round(1000 * Math.log(clamp(z, ZMIN, ZMAX) / ZMIN) / Math.log(ZMAX / ZMIN)); }
 function zsZ(v){ var z = ZMIN * Math.pow(ZMAX / ZMIN, clamp(+v || 0, 0, 1000) / 1000); if(Math.abs(z - 1) < 0.04) z = 1; return z; }
-function zsIn(t){ while(t && t.nodeType === 1){ if(t.id === 'dsg-zs' || t.id === 'dsg-rs') return true; t = t.parentNode; } return false; }   /* ★ v1.3.8 旋轉列 #dsg-rs 也自己處理 */
+function zsIn(t){ while(t && t.nodeType === 1){ if(t.id === 'dsg-zs' || t.id === 'dsg-rs' || t.id === 'dsg-wur') return true; t = t.parentNode; } return false; }   /* ★ v1.3.9 多視窗 ↶↷ 浮動鈕 #dsg-wur 也自己處理 */   /* ★ v1.3.8 旋轉列 #dsg-rs 也自己處理 */
 /* ★ v1.3.8 🔄 旋轉畫布列(#dsg-rs,顯示比例長條下方):逆/順 45°、90°、180°、輸入角度、0° 復原;兩指轉動、Shift+滾輪也能轉 */
 function vwNorm(d){ d = ((Math.round(d) % 360) + 360) % 360; return d > 180 ? d - 360 : d; }
 function rotPaint(){ var E = S.ed, ri = $('dsg-ra'), b = $('dsg-rs'); if(!E) return; if(ri && document.activeElement !== ri) ri.value = E.rot || 0; if(b) b.className = 'dsg-zs dsg-rs' + (E.rot ? ' on' : ''); }
@@ -933,14 +938,23 @@ function zoomBind(){
     if(hold){ if(had) block(e); if(!cnt()) hold = false; }
     /* ★ v1.1.4(2026-11-18・老師「兩指輕點一下螢幕可以『復原』、三指輕點一下『退回復原』」)全部手指離開時判斷:
        沒有移動、0.35 秒內 ⇒ 兩指 = 復原、三指以上 = 重做;捏合時手指抖動造成的一點縮放還原回去 */
+    /* ★ v1.3.9(2026-12-02 11:51・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」)多視窗時系統常把多指觸碰改送 pointercancel ⇒ 取消也照算(沒移動、0.35 秒內) */
     if(!cnt() && tap){ var tp = tap; tap = null;
-      if(e.type === 'pointerup' && !tp.mv && tp.n >= 2 && now() - tp.t < 350){
-        if((E.rot || 0) !== tp.r){ E.rot = tp.r; rotPaint(); }   /* ★ v1.3.8 */
-        if(Math.abs((E.z || 1) - tp.z) > 0.001 || (E.panX || 0) !== tp.px || (E.panY || 0) !== tp.py) zoomSet(tp.z, tp.px, tp.py); else fitStage();
-        if(pzEditing()) pzCmd(tp.n >= 3 ? 'redo' : 'undo'); else if(tp.n >= 3) redo(); else undo();
-        toast(tp.n >= 3 ? '↷ 重做(三指輕點)' : '↶ 復原(兩指輕點)');
-      } }
+      if(!tp.mv && tp.n >= 2 && now() - tp.t < 350) tapFire(tp.n, tp, tp.t);
+      }
   }
+  function tapFire(n, tp, t0){
+    if(S.ed !== E || (window.MGPK && MGPK.tapOnce && !MGPK.tapOnce(t0))) return;   /* ★ v1.3.9 pointer 與 touch 兩條路同一次只做一次 */
+    pin = null; hold = false; T0 = {};
+    if(tp){ if((E.rot || 0) !== tp.r){ E.rot = tp.r; rotPaint(); }   /* ★ v1.3.8 */
+      if(Math.abs((E.z || 1) - tp.z) > 0.001 || (E.panX || 0) !== tp.px || (E.panY || 0) !== tp.py) zoomSet(tp.z, tp.px, tp.py); else fitStage(); }
+    if(pzEditing()) pzCmd(n >= 3 ? 'redo' : 'undo'); else if(n >= 3) redo(); else undo();
+    toast(n >= 3 ? '↷ 重做(三指輕點)' : '↶ 復原(兩指輕點)');
+  }
+  /* ★ v1.3.9 備用判斷:原生 touch 事件數手指(pointer 事件被系統吃掉/取消時也抓得到) */
+  if(window.MGPK && MGPK.multiTap) MGPK.multiTap({ el: mid, skip: zsIn,
+    begin: function(){ return { z: E.z || 1, px: E.panX || 0, py: E.panY || 0, r: E.rot || 0 }; },
+    fire: function(n, st, t0){ tapFire(n, st, t0); } });
   mid.addEventListener('pointerup', up, true); mid.addEventListener('pointercancel', up, true);
   mid.addEventListener('wheel', function(e){ if(e.cancelable) e.preventDefault();
     if(e.shiftKey && !e.ctrlKey){ var wd = e.deltaY || e.deltaX; if(wd){ var cp = rel(e), wp = vwToWork(cp.x, cp.y); E.rot = vwNorm((E.rot || 0) + (wd > 0 ? 15 : -15)); vwPin(wp, cp.x, cp.y, E.z || 1); rotPaint(); } return; }   /* ★ v1.3.8 Shift+滾輪 = 旋轉 15° */

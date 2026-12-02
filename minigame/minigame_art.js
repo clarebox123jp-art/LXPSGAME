@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.3.7'; void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.3.8'; void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -2186,7 +2186,8 @@ function canvasOpen(opt){
     + '<div class="cvmain"><div class="cvl" id="art-cv-left">' + bh + '</div>'
     + '<div class="stage" id="art-cv-stage"><canvas id="art-cv-c"></canvas>'
     /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」)— 畫布轉歪時左上角顯示目前角度;點字 = 打開旋轉面板,點 ⟲ = 回到原本角度 */
-    + '<div class="rotb" id="art-cv-rotb"><span data-rb="open" id="art-cv-rotbt"></span><button data-rb="0" title="復原原本角度">⟲ 復原</button></div></div>'
+    + '<div class="rotb" id="art-cv-rotb"><span data-rb="open" id="art-cv-rotbt"></span><button data-rb="0" title="復原原本角度">⟲ 復原</button></div>'
+    + '<div class="mgpk-wur" id="art-cv-wur"><button type="button" data-wur="undo" title="復原">↶</button><button type="button" data-wur="redo" title="重做">↷</button></div></div>'   /* ★ v1.3.8 iPad 多視窗才出現(html.mg-ipwin,樣式在 paintkit K.winCtl):上方工具列被系統視窗按鈕蓋到時,畫布左下角一樣能復原/重做 */
     /* ★ v1.2.2(2026-11-13・老師「圖層改成單獨視窗內捲動,讓選色器永遠固定在右上區域」)— 右欄分三段,右欄本身不再整欄捲動:
        ① .rtop 固定:目前顏色+選色器(環形色相;灰階關卡/沒有 paintkit 時是 art-cv-pal)+粗細/透明滑桿
        ② .rlw 圖層小視窗:標題列(＋▲▼🗑)固定,圖層清單 #art-cv-lyr 自己捲(最少約 22vmin 高,剩下的空間都給它)
@@ -2205,6 +2206,10 @@ function canvasOpen(opt){
   var stage = $('art-cv-stage'), dc = $('art-cv-c'), dx = null, dOut = null, bbuf = null, dpr = A.lite ? 1 : Math.min(2, window.devicePixelRatio || 1);   /* ★ v1.1.1 省電:螢幕畫布不用 2 倍解析度(Retina iPad 每幀像素少 3/4) */
   /* ★ v1.3.7(2026-12-02 11:35・老師「新增防止手掌壓到左右側面板」)— 共用 MGPK.palmGuard:正在畫/觸控筆剛用過/大面積接觸時,畫布以外的手指觸碰不算 */
   if(PK && PK.palmGuard) PK.palmGuard({ root: wrap, inArea: function(el){ return !!(el && stage.contains(el)); } });
+  /* ★ v1.3.8(2026-12-02 11:55・老師「連點左上角的復原按鈕似乎都沒效」)iPad 多視窗:工具列讓開系統視窗按鈕(PK.winCtl)、畫布左下 ↶↷ 浮動鈕;按在浮動鈕上不會畫到畫布 */
+  try{ if(PK && PK.winCtl) PK.winCtl.check(); }catch(eW){}
+  (function(){ var wb = $('art-cv-wur'); if(!wb) return; wb.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    wb.addEventListener('click', function(e){ var t = upFind(e.target, 'data-wur'); if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2); if(t.getAttribute('data-wur') === 'redo') redo(); else undo(); }); })();
   /* ★ v1.3.1 左上角角度標籤:點字開「👁 檢視」旋轉面板、點 ⟲ 復原原本角度;按在標籤上不會畫到畫布 */
   (function(){ var rb = $('art-cv-rotb'); if(!rb) return; rb.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
     rb.addEventListener('click', function(e){ var t = upFind(e.target, 'data-rb'); if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2);
@@ -2806,10 +2811,15 @@ function canvasOpen(opt){
     if(S.stampPend && S.stampPend.id === e.pointerId){ S.stampPend.clientX = e.clientX; S.stampPend.clientY = e.clientY; if(Math.abs(e.clientX - S.stampPend.sx) + Math.abs(e.clientY - S.stampPend.sy) > 24) S.stampPend = null; return; }
     if(S.stroke && S.stroke.pid === e.pointerId){ if(Math.abs(p.x - p.sx) + Math.abs(p.y - p.sy) >= 8) clearTimeout(S.lp); strokeMove(e); }
   });
+  /* ★ v1.3.8(2026-12-02 11:51・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」)多指輕點:pointer(下面 upH,pointercancel 也收)與原生 touch 備用判斷(PK.multiTap)
+     兩條路,PK.tapOnce 去重 ⇒ 多視窗時系統把觸碰改送取消、或 tSync 先把手勢清掉,也一樣會復原/重做 */
+  function multiTapGo(n, t0){ if(S.closed || (PK && PK.tapOnce && !PK.tapOnce(t0))) return; if(n === 2) undo(); else if(n === 3) redo(); else if(n >= 4) uiToggle(); }
+  if(PK && PK.multiTap) PK.multiTap({ el: stage, skip: function(t){ var r = $('art-cv-rotb'), w = $('art-cv-wur'); return !!((r && r.contains(t)) || (w && w.contains(t))); },
+    fire: function(n, st, t0){ var k; for(k in S.ptr){ if(S.ptr.hasOwnProperty(k) && S.ptr[k].type === 'touch') delete S.ptr[k]; } S.gest = null; multiTapGo(n, t0); } });
   function upH(e){
     var p = S.ptr[e.pointerId], g = S.gest;
     delete S.ptr[e.pointerId]; clearTimeout(S.lp);
-    if(g){ if(!pts().filter(function(q){ return q.type === 'touch'; }).length){ S.gest = null; if(!g.moved && now() - g.t < 350){ if(g.n === 2) undo(); else if(g.n === 3) redo(); else if(g.n >= 4) uiToggle(); } } return; }   /* ★ v1.3.0 四指點一下 = 全螢幕(收起工具列) */
+    if(g){ if(!pts().filter(function(q){ return q.type === 'touch'; }).length){ S.gest = null; if(!g.moved && now() - g.t < 350) multiTapGo(g.n, g.t); } return; }   /* ★ v1.3.0 四指點一下 = 全螢幕(收起工具列);★ v1.3.8 經 multiTapGo 去重 */
     if(S.pan){ S.pan = null; stage.style.cursor = S.space ? 'grab' : 'crosshair'; return; }
     if(S.vpDrag && S.vpDrag.pid === e.pointerId){ S.vpDrag = null; req(); return; }
     if(S.selDrag && S.selDrag.pid === e.pointerId){ var sd2 = S.selDrag; S.selDrag = null; if(e.type === 'pointerup') selEnd(sd2); req(); return; }
