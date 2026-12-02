@@ -1251,6 +1251,7 @@
       try{ _pre = await window._lxpsGuardedSignOut({ uid: _soUid, kind: _soKind, reason: opts.reason, dryRun: true }); }catch(_ePre){ _pre = 'ok'; }
       if(window._lxpsSignOutRefused(_pre)) return _pre;
     }
+    try{ var _soLogUid = _soUid || window._gUserId; if(_soLogUid){ await Promise.race([ Promise.resolve(window._fbLogSessionEvent(_soLogUid, 'out', _soKind)), new Promise(function(r){ setTimeout(r, 1500); }) ]); try{ if(window._lxpsLoginLogged) delete window._lxpsLoginLogged[_soLogUid]; }catch(_){} } }catch(_eLO){}   // ★ v5.523.9 登出紀錄
     // ★ v3.5.65(2026-05-23) — 登出前 flush 小博士本地累計到雲端(老師需求:三層保險之一)
     try{
       if(window._weeklyQuiz && typeof window._weeklyQuiz.flushNow === 'function'){
@@ -1482,10 +1483,41 @@
   // ★ v5.506.0 登入守護 — 第三個參數 meta = { kind:'active'|'passive', loginAt }:
   //   active = 這次是學生親自登入(按登入鈕/Google 選帳號);passive = 沒有人親自登入的自動還原(同分頁重新載入、更新重整、信任裝置)。
   //   寫進主檔 sessionKind / sessionLoginAt,被搶走登入權的那一台用它分辨「本人真的在別台登入了」還是「別台只是自己重新載入」。
+  // ★ v5.523.9(老師「查詢新增最近遊玩登入時間和登出記錄」)— 登入/登出紀錄(追查共用 iPad 用)
+  //   寫 players/{uid}/saves/loginLog = { list:[{t:'in'|'out',at,dev,ua,k}], updatedAt }(arrayUnion、fire-and-forget,不擋登入登出)
+  //   dev = 這台裝置的固定代號(localStorage lxps_dev_id,整台共用、不分帳號)⇒ 同一個代號出現在不同同學 = 同一台 iPad。
+  window._lxpsDevId = function(){
+    try{ var v = localStorage.getItem('lxps_dev_id'); if(!v){ v = Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem('lxps_dev_id', v); } return v; }catch(_){ return '?'; }
+  };
+  window._lxpsUaShort = function(){
+    try{ var u = navigator.userAgent || ''; var t = (navigator.maxTouchPoints || 0) > 1;
+      if(/iPad/.test(u) || (/Macintosh/.test(u) && t)) return 'iPad'; if(/iPhone/.test(u)) return 'iPhone'; if(/Android/.test(u)) return 'Android';
+      if(/CrOS/.test(u)) return 'Chromebook'; if(/Windows/.test(u)) return 'Windows'; if(/Macintosh/.test(u)) return 'Mac'; return 'other'; }catch(_){ return '?'; }
+  };
+  window._fbLogSessionEvent = function(uid, t, k){
+    try{
+      if(!uid || typeof _fbDb === 'undefined' || !_fbDb) return;
+      var e = { t: (t === 'out' ? 'out' : 'in'), at: Date.now(), dev: window._lxpsDevId(), ua: window._lxpsUaShort(), k: String(k || '').slice(0, 12) };
+      var ref = doc(_fbDb, 'players', uid, 'saves', 'loginLog');
+      return setDoc(ref, { list: arrayUnion(e), updatedAt: Date.now() }, { merge: true }).then(function(){
+        if(Math.random() < 0.1){   // 偶爾修剪,只留最近 80 筆
+          getDoc(ref).then(function(sn){ try{ var l = (sn.data() || {}).list || []; if(l.length > 80){ l.sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); setDoc(ref, { list: l.slice(-80) }, { merge: true }).catch(function(){}); } }catch(_){} }).catch(function(){});
+        }
+      }).catch(function(err){ try{ console.warn('[登入紀錄] 寫入失敗(不影響登入)', err && (err.code || err.message)); }catch(_){} });
+    }catch(_){}
+  };
+  window._fbAdminReadLoginLog = async function(uid){
+    var sn = await getDocFromServer(doc(_fbDb, 'players', uid, 'saves', 'loginLog'));
+    var l = sn.exists() ? ((sn.data() || {}).list || []) : [];
+    l = Array.isArray(l) ? l.slice() : [];
+    l.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+    return l;
+  };
   window._fbCreateSession = async function(uid, sessionId, meta) {
     window._sessionClaimConfirmed = false;
     const _sk = (meta && meta.kind === 'passive') ? 'passive' : 'active';
     const _sl = (meta && +meta.loginAt > 0) ? +meta.loginAt : Date.now();
+    try{ window._lxpsLoginLogged = window._lxpsLoginLogged || {}; if(!window._lxpsLoginLogged[uid]){ window._lxpsLoginLogged[uid] = 1; window._fbLogSessionEvent(uid, 'in', _sk); } }catch(_eLL){}   // ★ v5.523.9 登入紀錄(同一頁同帳號只記一次)
     try {
       await updateDoc(doc(_fbDb, 'players', uid), {
         activeSession: sessionId,
@@ -7198,6 +7230,124 @@
       once: (_main._onceClaims && typeof _main._onceClaims === 'object') ? _main._onceClaims : {},
       legacy: { apology: !!_main._auditApologyCompensatedV1, member: !!_main.memberProfileRewarded }
     };
+  };
+  // ════════════════════════════════════════════════════════════════════
+  // ★★ v5.523.9(老師「一鍵處理所有被汙染的取得記錄,並進行 UR 角色數量的確實清查和刪除、補償」→ 裁定「先預覽、再分批確認」)★★
+  //   汙染 = 英雄/至寶取得帳本(_heroUnlockHistory / _treasureUnlockHistory)裡「帶別人 uid」的紀錄
+  //   (v5.523.8 之前共用 iPad 本機帳本不分帳號、登入時被併進下一位同學再上傳)。
+  //   ① _fbAdminPollutionScan(onProg):唯讀,掃全校主檔,列出每位同學混進來幾筆、是誰的、持有幾隻 UR。
+  //   ② _fbAdminPollutionStrip(uid):先把要刪的紀錄完整備份到主檔 _pollutionStripBackup_s,再三槽同寫只刪「別人 uid」的紀錄。
+  //      英雄/道具/等級一律不動;沒有 uid 的舊紀錄(分不出是誰的)保留。
+  //   ③ _fbAdminPollutionRestore(uid):把最近一次備份的紀錄原樣加回三槽(可逆)。
+  // ════════════════════════════════════════════════════════════════════
+  var _plHistKeys = ['_heroUnlockHistory', '_treasureUnlockHistory'];
+  var _plArr = function(d, k){
+    try{
+      if(typeof d[k + '_s'] === 'string' && d[k + '_s']){ var p = JSON.parse(d[k + '_s']); if(Array.isArray(p)) return p; }
+      if(Array.isArray(d[k])) return d[k];
+    }catch(_){}
+    return [];
+  };
+  var _plIsForeign = function(e, u12){ return !!(e && typeof e === 'object' && e.uid && String(e.uid).slice(0, 12) !== u12); };
+  var _plKey = function(e){ return [e && e.at, e && (e.name || e.id), e && e.uid, e && e.source].join('|'); };
+  window._fbAdminPollutionScan = async function(onProg){
+    if(typeof _fbDb === 'undefined' || !_fbDb) throw new Error('_fbDb 未就緒');
+    if(typeof onProg === 'function') onProg('讀取全校主檔中…(約 1 分鐘)');
+    var snap = await getDocs(collection(_fbDb, 'players'));
+    var who = {}, rows = [], total = 0, scanned = 0;
+    snap.forEach(function(ds){ try{ var d = ds.data() || {}; who[String(ds.id).slice(0, 12)] = { uid: ds.id, name: String(d.displayName || d.name || ''), email: String(d.email || '') }; }catch(_){} });
+    snap.forEach(function(ds){
+      scanned++;
+      try{
+        var uid = ds.id, u12 = String(uid).slice(0, 12), d = ds.data() || {};
+        var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
+        _plHistKeys.forEach(function(k){
+          _plArr(d, k).forEach(function(e){
+            if(!_plIsForeign(e, u12)) return;
+            nForeign++;
+            var fu = String(e.uid).slice(0, 12);
+            by[fu] = (by[fu] || 0) + 1;
+            if(k === '_heroUnlockHistory'){ nHero++; if(e.name) heroNames[e.name] = 1; } else nTre++;
+          });
+        });
+        if(!nForeign) return;
+        total += nForeign;
+        var unl = []; try{ unl = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : (typeof d.unlockedHeroes_s === 'string' ? JSON.parse(d.unlockedHeroes_s) : []); }catch(_){ unl = []; }
+        var ur = 0; try{ unl.forEach(function(n){ if(typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n)) ur++; }); }catch(_){}
+        var srcs = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; }).map(function(fu){
+          var w = who[fu] || null;
+          return { u12: fu, n: by[fu], name: w ? w.name : '', email: w ? w.email : '' };
+        });
+        var bk = null; try{ bk = (typeof d._pollutionStripBackup_s === 'string') ? JSON.parse(d._pollutionStripBackup_s) : null; }catch(_){ bk = null; }
+        rows.push({ uid: uid, name: String(d.displayName || d.name || ''), email: String(d.email || ''),
+          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur,
+          backups: Array.isArray(bk) ? bk.length : 0 });
+      }catch(_eRow){}
+    });
+    rows.sort(function(a, b){ return b.foreign - a.foreign; });
+    return { at: Date.now(), scanned: scanned, players: rows.length, total: total, rows: rows };
+  };
+  window._fbAdminPollutionStrip = async function(uid){
+    if(!uid) throw new Error('缺少 uid');
+    var u12 = String(uid).slice(0, 12);
+    var by = (window._fbUser && window._fbUser.email) || 'admin';
+    // 1) 先讀三槽算出要刪的紀錄,完整備份到主檔(備份寫失敗 ⇒ 整支中止,一筆都不刪)
+    var refs = { main: doc(_fbDb, 'players', uid), live: doc(_fbDb, 'players', uid, 'saves', 'live'), safe: doc(_fbDb, 'players', uid, 'saves', 'safe') };
+    var removed = {}, nAll = 0, mainD = null;
+    for(var sk in refs){
+      var s = null; try{ s = await getDocFromServer(refs[sk]); }catch(_eR){ if(sk === 'main') throw _eR; continue; }
+      if(!s || !s.exists()){ if(sk === 'main') throw new Error('查無玩家主檔'); continue; }
+      var d = s.data() || {}; if(sk === 'main') mainD = d;
+      removed[sk] = {};
+      _plHistKeys.forEach(function(k){
+        var rm = _plArr(d, k).filter(function(e){ return _plIsForeign(e, u12); });
+        if(rm.length){ removed[sk][k] = rm; nAll += rm.length; }
+      });
+    }
+    if(!nAll) return { ok: true, removed: 0, noop: true };
+    var bk = []; try{ bk = (typeof mainD._pollutionStripBackup_s === 'string') ? (JSON.parse(mainD._pollutionStripBackup_s) || []) : []; }catch(_){ bk = []; }
+    if(!Array.isArray(bk)) bk = [];
+    bk.push({ at: Date.now(), by: by, n: nAll, removed: removed });
+    if(bk.length > 5) bk = bk.slice(-5);
+    await setDoc(refs.main, { _pollutionStripBackup_s: JSON.stringify(bk) }, { merge: true });
+    // 2) 三槽同寫:各槽只刪自己槽裡「別人 uid」的紀錄
+    var res = await window._lxpsAdminApplyAllSlots(uid, function(d2){
+      var patch = {};
+      _plHistKeys.forEach(function(k){
+        var arr = _plArr(d2, k);
+        var keep = arr.filter(function(e){ return !_plIsForeign(e, u12); });
+        if(keep.length !== arr.length){ patch[k] = keep; patch[k + '_s'] = JSON.stringify(keep); }
+      });
+      return Object.keys(patch).length ? patch : null;
+    }, { label: '清理汙染取得紀錄' });
+    return { ok: !!(res && res.ok), removed: nAll, slots: res };
+  };
+  window._fbAdminPollutionRestore = async function(uid){
+    if(!uid) throw new Error('缺少 uid');
+    var ref = doc(_fbDb, 'players', uid);
+    var s = await getDocFromServer(ref);
+    if(!s.exists()) throw new Error('查無玩家主檔');
+    var bk = []; try{ bk = JSON.parse((s.data() || {})._pollutionStripBackup_s || '[]') || []; }catch(_){ bk = []; }
+    var idx = -1; for(var i = bk.length - 1; i >= 0; i--){ if(bk[i] && !bk[i].restoredAt){ idx = i; break; } }
+    if(idx < 0) throw new Error('沒有可還原的備份');
+    var ent = bk[idx];
+    var res = await window._lxpsAdminApplyAllSlots(uid, function(d2, slot){
+      var add = (ent.removed && ent.removed[slot]) || null; if(!add) return null;
+      var patch = {};
+      _plHistKeys.forEach(function(k){
+        if(!Array.isArray(add[k]) || !add[k].length) return;
+        var arr = _plArr(d2, k), seen = {};
+        arr.forEach(function(e){ seen[_plKey(e)] = 1; });
+        var out = arr.slice();
+        add[k].forEach(function(e){ if(!seen[_plKey(e)]){ out.push(e); seen[_plKey(e)] = 1; } });
+        out.sort(function(a, b){ return (a.at || 0) - (b.at || 0); });
+        patch[k] = out; patch[k + '_s'] = JSON.stringify(out);
+      });
+      return Object.keys(patch).length ? patch : null;
+    }, { label: '還原汙染取得紀錄' });
+    bk[idx].restoredAt = Date.now();
+    await setDoc(ref, { _pollutionStripBackup_s: JSON.stringify(bk) }, { merge: true });
+    return { ok: !!(res && res.ok), restored: ent.n || 0 };
   };
   window._fbSetAuditApologyClaimed = async function(uid){
     if(!uid || typeof _fbDb === 'undefined' || !_fbDb) throw new Error('uid/_fbDb 必要');
