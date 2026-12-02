@@ -7364,6 +7364,22 @@
     }, { label: '清理汙染取得紀錄(SSR/UR)＋R/SR 合法化' });
     return { ok: !!(res && res.ok), removed: nAll, legit: lowNames.length, slots: res };
   };
+  // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
+  //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;
+  //   打開工具先讀快取;版本不同才要求重新清查。
+  window._LXPS_PLC_RULE = 'v5.524.2';   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
+  window._fbAdminPlcCacheLoad = async function(){
+    var sn = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'));
+    if(!sn.exists()) return null;
+    var d = sn.data() || {};
+    try{ return { rule: d.rule || '', at: +d.at || 0, by: d.by || '', data: JSON.parse(d.data_s || '{}') }; }catch(_){ return null; }
+  };
+  window._fbAdminPlcCacheSave = async function(data){
+    var s = JSON.stringify(data || {});
+    if(s.length > 900000) throw new Error('清查結果太大,沒有存成快取(' + s.length + ' 字元)');
+    await setDoc(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'), { rule: window._LXPS_PLC_RULE, at: Date.now(), by: (window._fbUser && window._fbUser.email) || 'admin', data_s: s });
+    return true;
+  };
   window._fbAdminPollutionRestore = async function(uid){
     if(!uid) throw new Error('缺少 uid');
     var ref = doc(_fbDb, 'players', uid);
