@@ -1011,6 +1011,74 @@
   };
   window._lxpsSignOutIntentFor = _lgIntentFor;
 
+  /* ★★ v5.525.8(老師「GM 每天跳出登入異常回報」第二輪:Windows Edge 創藝工坊開著,大對抗「故意登出」把它一起登出,間隔 10 分鐘/40 秒)★★
+     登入狀態是整個瀏覽器共用的,大對抗任何一頁 signOut 都會把同一瀏覽器所有分頁(含創藝工坊/荒島/設計師)一起登出。
+     舊版大對抗只認得「別的大對抗分頁」(分頁租約),看不到小遊戲分頁,也分不出「別台裝置」和「同一個瀏覽器的另一個分頁」:
+       ① 只開著創藝工坊時又開一個大對抗分頁(書籤/新分頁)⇒ 沒有交接鑰匙 ⇒ 當成共用平板殘留帳號 ⇒ signOut(block)。
+       ② 同一個瀏覽器另一個大對抗分頁取得登入權 ⇒ 本頁以為「被別台裝置踢下線」⇒ signOut(kick);
+          或本頁被動還原時看到登入權在「別台」⇒ signOut(superseded_passive)。其實那一台就是自己這個瀏覽器。
+     修法:
+       ・小遊戲分頁每 5 秒在裝置層報到 lxps_mg_lease@@device {uid, tab, hb}(小遊戲 v1.516.0);
+         _lxpsMgTabLive(uid) = 90 秒內有報到 ＋ 裝置層 lxps_idle_last 同帳號 30 分鐘內有人操作(放著沒人碰的分頁不算)。
+       ・本瀏覽器建立過的登入權記在 lxps_local_sessions@@device;_lxpsSessionIsLocal(sid) 判斷「搶走登入權的是不是自己這個瀏覽器」。 */
+  const _LG_MG_LEASE_KEY  = 'lxps_mg_lease@@device';
+  const _LG_LOCAL_SID_KEY = 'lxps_local_sessions@@device';
+  window._lxpsMgTabLive = function(uid){
+    try{
+      if(!uid) return false;
+      const l = _lgJson(localStorage.getItem(_LG_MG_LEASE_KEY));
+      if(!l || String(l.uid || '') !== String(uid)) return false;
+      const n = Date.now(), hb = +l.hb || 0;
+      if(!(hb > 0 && n - hb < 90000 && hb <= n + 5000)) return false;
+      const il = _lgJson(localStorage.getItem('lxps_idle_last'));
+      return !!(il && String(il.uid || '') === String(uid) && (n - (Number(il.t) || 0)) < 30 * 60 * 1000);
+    }catch(_){ return false; }
+  };
+  /* 報到紀錄可能是「剛被關掉的分頁」留下的(iPad 滑掉 App 不一定來得及收回)⇒ 真的要放行/不登出前,再當面問一次:
+     寫 lxps_mg_ping@@device,活著的小遊戲分頁(同帳號、沒閒置登出)會在 storage 事件裡回 lxps_mg_pong@@device。
+     iPad 主畫面 App 一次只有一頁在跑 ⇒ 小遊戲頁已經不在了就不會回 ⇒ 照舊攔截(共用平板防線不變)。 */
+  window._lxpsMgTabProbe = function(uid, ms){
+    return new Promise(function(res){
+      try{
+        if(!window._lxpsMgTabLive(uid)){ res(false); return; }
+        const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        let done = false;
+        const fin = function(v){ if(done) return; done = true; try{ window.removeEventListener('storage', onSt); }catch(_){} res(v); };
+        const onSt = function(e){
+          try{
+            if(!e || e.key !== 'lxps_mg_pong@@device' || !e.newValue) return;
+            const p = JSON.parse(e.newValue);
+            if(p && p.id === id && String(p.uid || '') === String(uid)) fin(true);
+          }catch(_){}
+        };
+        window.addEventListener('storage', onSt);
+        localStorage.setItem('lxps_mg_ping@@device', JSON.stringify({ uid: String(uid), id: id, t: Date.now() }));
+        setTimeout(function(){ fin(false); }, ms || 1500);
+      }catch(_){ res(false); }
+    });
+  };
+  window._lxpsLocalSessionAdd = function(uid, sid){
+    try{
+      if(!uid || !sid) return;
+      let a = _lgJson(localStorage.getItem(_LG_LOCAL_SID_KEY));
+      if(!Array.isArray(a)) a = [];
+      const n = Date.now();
+      a = a.filter(function(x){ return x && x.sid && x.sid !== String(sid) && (n - (+x.t || 0)) < 24 * 3600 * 1000; });
+      a.push({ uid: String(uid), sid: String(sid), t: n });
+      if(a.length > 30) a = a.slice(a.length - 30);
+      localStorage.setItem(_LG_LOCAL_SID_KEY, JSON.stringify(a));
+    }catch(_){}
+  };
+  window._lxpsSessionIsLocal = function(sid, uid){
+    try{
+      if(!sid) return false;
+      const a = _lgJson(localStorage.getItem(_LG_LOCAL_SID_KEY));
+      if(!Array.isArray(a)) return false;
+      const n = Date.now();
+      return a.some(function(x){ return x && x.sid === String(sid) && (!uid || x.uid === String(uid)) && (n - (+x.t || 0)) < 24 * 3600 * 1000; });
+    }catch(_){ return false; }
+  };
+
   // ── 分頁租約:成功登入的分頁每 5 秒報到一次;別的分頁要自動登出前先看有沒有人正在用 ──
   const _lgLeaseRead = function(){ try{ return _lgJson(localStorage.getItem(_LG_LEASE_KEY)); }catch(_){ return null; } };
   const _lgLeaseBeat = function(){
@@ -1171,6 +1239,18 @@
         _lgDiag('不登出(' + reason + '):另一個分頁正在用這個帳號');
         return 'other_tab';
       }
+      if(await window._lxpsMgTabProbe(uid, 1500)){   // ★ v5.525.8 小遊戲分頁(創藝工坊/荒島/設計師)此刻正在用這個帳號(當面確認過還活著)
+        _lgDiag('不登出(' + reason + '):小遊戲分頁正在用這個帳號');
+        return 'other_tab';
+      }
+    }
+    if(kind === 'kick'){
+      // ★ v5.525.8 拿走登入權的是「這個瀏覽器的另一個分頁」⇒ 不是別台裝置;登出會把那一頁一起登出 ⇒ 只停用本頁
+      const _oSid = o.otherSid || (reason === 'kicked_other_device' ? window._lxpsKickedBySid : null);
+      if(_oSid && window._lxpsSessionIsLocal(_oSid, uid)){
+        _lgDiag('不登出(' + reason + '):登入權在這個瀏覽器的另一個分頁,不是別台裝置');
+        return 'same_browser';
+      }
     }
     if(kind === 'block' && window._lxpsSignInFlowBusy()){
       // 有人正在這一頁按登入(Google 視窗開著)。這時送出登出,會排在 SDK 佇列裡,可能剛好落在「新登入完成」之後才執行 ⇒ 把新登入的人登出。
@@ -1207,7 +1287,7 @@
     return 'done';
   };
   // 登出沒有執行(呼叫端用來決定「取消登出」或「只停用這個分頁」)
-  window._lxpsSignOutRefused = function(r){ return r === 'other_user' || r === 'shielded' || r === 'other_tab' || r === 'persisted_other' || r === 'signin_replaced'; };
+  window._lxpsSignOutRefused = function(r){ return r === 'other_user' || r === 'shielded' || r === 'other_tab' || r === 'persisted_other' || r === 'signin_replaced' || r === 'same_browser'; };   // ★ v5.525.8 加 same_browser
 
   // ── 「雲端存檔讀取成功」＝登入成功:開始 30 分鐘保障 ──
   window._lxpsLoginSucceeded = function(uid){
@@ -1515,6 +1595,7 @@
   };
   window._fbCreateSession = async function(uid, sessionId, meta) {
     window._sessionClaimConfirmed = false;
+    try{ if(typeof window._lxpsLocalSessionAdd === 'function') window._lxpsLocalSessionAdd(uid, sessionId); }catch(_eLs){}   // ★ v5.525.8 記下「這個瀏覽器建立的登入權」(先記再寫雲端,別的分頁收到通知時一定查得到)
     const _sk = (meta && meta.kind === 'passive') ? 'passive' : 'active';
     const _sl = (meta && +meta.loginAt > 0) ? +meta.loginAt : Date.now();
     try{ window._lxpsLoginLogged = window._lxpsLoginLogged || {}; if(!window._lxpsLoginLogged[uid]){ window._lxpsLoginLogged[uid] = 1; window._fbLogSessionEvent(uid, 'in', _sk); } }catch(_eLL){}   // ★ v5.523.9 登入紀錄(同一頁同帳號只記一次)
@@ -1594,6 +1675,7 @@
       // ★ v5.443.0 — 不再「被踢當下」各自補存(那會和新裝置的讀檔同時進行,新裝置讀到補存前的舊雲端)。
       //   改為先鎖住一般存檔,再由 _lxpsHandoffOut 依序:回條 → 確認不是過時裝置 → 最後一次存檔 → 完成回條 → 自動登出。
       window._kickedFromSession = true;
+      window._lxpsKickedBySid = newSid || null;   // ★ v5.525.8 之後登出前判斷:搶走登入權的是不是這個瀏覽器的另一個分頁
       console.warn('⛔ [Session] 已被其他裝置踢出，後續存檔將被拒絕');
       try{ if(window._sessionListenerUnsub){ window._sessionListenerUnsub(); } }catch(_){}
       window._sessionListenerUnsub = null;
@@ -23985,7 +24067,21 @@
             window._lxpsActiveSignInThisPageload = true;
           }
         }catch(_){}
-        const _isAutoRestore = !_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload;   // ★ v5.175.0（舊:尾端沒有 && !_appHandoff）｜★ v5.379.0 加 && !_sameSessionReload
+        /* ★★ v5.525.8 — 第六道放行:同一個瀏覽器裡,小遊戲分頁(創藝工坊/荒島/設計師)此刻正用這個帳號在玩
+             (小遊戲 90 秒內有報到 + 這個帳號 30 分鐘內有人操作,見 _lxpsMgTabLive)。
+           【根因】學生開著創藝工坊,又開一個大對抗分頁(書籤/新分頁)⇒ 沒有交接鑰匙 ⇒ 被當成共用平板殘留帳號 signOut,
+             登出是全瀏覽器共用的 ⇒ 正在畫圖的分頁一起被登出(回報:「不做假登出救回:大對抗故意登出記號」)。
+           【為什麼安全】這個帳號此刻就在同一個瀏覽器的另一個分頁裡登入著、30 分鐘內有人操作;擋下這一頁也擋不住任何人用那一頁,
+             只會把那一頁一起登出。放著沒人碰的分頁(30 分鐘無操作)不算,照樣攔。 */
+        let _mgTabContinue = false;
+        try{
+          if(!_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload
+             && user && user.uid && typeof window._lxpsMgTabProbe === 'function' && await window._lxpsMgTabProbe(user.uid, 1500)){
+            _mgTabContinue = true;
+            _fbDiag('onAuth:同一個瀏覽器的小遊戲分頁正在用這個帳號玩 → 放行(不登出,以免把小遊戲分頁一起登出)', 'info');
+          }
+        }catch(_eMgL){}
+        const _isAutoRestore = !_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload && !_mgTabContinue;   // ★ v5.175.0（舊:尾端沒有 && !_appHandoff）｜★ v5.379.0 加 && !_sameSessionReload ｜★ v5.525.8 加 && !_mgTabContinue
         /* ★★ v5.366.0(2026-11-08・老師「莫名地一直自動登出,無法正常遊玩」)★★
            根因(實際發生):同一台電腦的同一個瀏覽器同時開著兩個遊戲分頁。A 分頁按登入成功後,Firebase 會把登入狀態同步給 B 分頁;
              B 分頁沒有按過登入 ⇒ 被當成「共用平板殘留帳號」⇒ B 執行 signOut ⇒ 登出是全瀏覽器共用的,A 分頁也跟著被登出 ⇒ 再登入又被踢,無限循環。
@@ -24852,7 +24948,10 @@
                       || (_prevSess.saveSid === _prevSess.sid && _prevSess.savedAt > 0 && (_nowT - _prevSess.savedAt) < 40 * 60 * 1000);
           const _myActAt = (typeof window._lxpsActiveLoginAt === 'function') ? window._lxpsActiveLoginAt(user.uid) : 0;
           const _oIsPassiveThief = (_prevSess.kind === 'passive' && typeof window._lxpsShieldActive === 'function' && window._lxpsShieldActive(user.uid));
-          if(_oLive && _oClaimAt > _myActAt && !_oIsPassiveThief){
+          // ★ v5.525.8 登入權在「這個瀏覽器的另一個分頁」⇒ 不是別台裝置;這裡登出會把那一頁(和創藝工坊等小遊戲分頁)一起登出 ⇒ 不擋,照一般流程(那一頁會自己停用)
+          const _oLocal = (typeof window._lxpsSessionIsLocal === 'function') && window._lxpsSessionIsLocal(_prevSess.sid, user.uid);
+          if(_oLocal) _fbDiag('登入守護:登入權在這個瀏覽器的另一個分頁(不是別台裝置)→ 不登出,照一般流程', 'info');
+          if(_oLive && _oClaimAt > _myActAt && !_oIsPassiveThief && !_oLocal){
             _fbDiag('登入守護:這一輪是自動還原(沒有人親自登入),而帳號正在別台裝置使用中 → 本台不搶登入權,登出並請學生親自登入', 'warn');
             console.warn('🛡️ [登入守護 v5.506.0] 被動還原不搶登入權:帳號正在別台裝置使用中(那台 ' + Math.round((_nowT - _oClaimAt) / 1000) + ' 秒前取得登入權)');
             try{ await window._lxpsGuardedSignOut({ uid: user.uid, kind: 'kick', reason: 'superseded_passive' }); }catch(_eSp){}

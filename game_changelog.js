@@ -17,6 +17,22 @@
 // ════════════════════════════════════════════════════════════════════════
 
 window.GAME_CHANGELOG = [
+  // v5.525.8 — 開著創藝工坊再開大對抗,不會再把畫圖那一頁登出(玩家公告)
+  // ★ v5.525.8 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.523.9 那筆退場。
+  {
+    ver: 'v5.525.8',
+    date: '2026-12-03',
+    title: '🎨 開兩個分頁也不會被登出',
+    brief: [
+      '🎨 在電腦上開著創藝工坊、荒島或美術設計師,再開一個大對抗分頁,畫圖那一頁不會再被登出了。',
+      '🗂️ 同一個瀏覽器開兩個大對抗分頁,也不會再互相把對方登出,只會讓舊的那一頁停下來。'
+    ],
+    items: [
+      '★ v5.525.8【根因】登入狀態整個瀏覽器共用,大對抗任何一頁 signOut 都會連小遊戲分頁一起登出。舊版大對抗看不到小遊戲分頁,也分不出別台裝置與同一瀏覽器的另一個分頁:①只開創藝工坊時新開大對抗分頁(沒有交接鑰匙)⇒ 當成共用平板殘留帳號 signOut(block);②同瀏覽器另一個大對抗分頁取得登入權 ⇒ 本頁當成被別台踢下線 signOut(kick)/被動還原 superseded_passive。回報:「不做假登出救回:大對抗故意登出記號」(Windows Edge,10 分鐘/41 秒)。',
+      '★ v5.525.8【修法】game_cloud.js:_lxpsMgTabLive(小遊戲 v1.516.0 報到 lxps_mg_lease@@device 90 秒內＋lxps_idle_last 30 分鐘內有操作,再以 lxps_mg_ping/pong@@device 當面確認分頁還活著 _lxpsMgTabProbe)⇒ 開機攔截第六道放行 _mgTabContinue、_lxpsGuardedSignOut auto/block 回 other_tab;_lxpsLocalSessionAdd/_lxpsSessionIsLocal(lxps_local_sessions@@device)⇒ kick 時搶走登入權的是本瀏覽器分頁回 same_browser(只停用本頁)、superseded_passive 不擋。',
+      '★ v5.525.8【小遊戲 v1.516.0】minigame_index.html mgLeaseBeat 每 5 秒報到、storage 事件回應 ping、onUser 立即報到/收回、pagehide 收回;iframe/未登入/閒置登出不報到。'
+    ],
+  },
   // v5.525.7 — 重置藥水不能再靠重新登入重複刷(玩家公告)
   // ★ v5.525.7 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.523.8 那筆退場。
   {
@@ -286,21 +302,7 @@ window.GAME_CHANGELOG = [
       '★ v5.524.0【GM】舊工具「🧩 汙染英雄正式解鎖」(_paJudge)依老師裁定改成只處理 R/SR:SSR 候選改列 ssrSkip(只顯示「改由汙染紀錄清理處理」,不寫任何資料),UR 規則不變。'
     ],
   },
-  // v5.523.9 — 老師後台:清理共用平板混進來的紀錄、查看登入登出時間(玩家公告)
-  // ★ v5.523.9 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.512.0 那筆退場。
-  {
-    ver: 'v5.523.9',
-    date: '2026-12-02',
-    title: '🧹 帳號紀錄整理',
-    brief: [
-      '🧹 老師可以把共用平板混進你帳號的別人紀錄清乾淨,你的英雄和道具都不會被動到。',
-      '🕒 遊戲會記下登入和登出的時間,老師幫忙查問題時更快找到原因。'
-    ],
-    items: [
-      '★ v5.523.9【GM】admin_panel.js 新增「🧹 汙染紀錄清理＋UR 清查」(_admin-plclean-section):①預覽(_fbAdminPollutionScan 讀全校主檔,只讀)列出每位同學英雄/至寶取得帳本裡帶別人 uid 的紀錄筆數與來源同學 ②勾選分批清理(_fbAdminPollutionStrip:先把要刪的紀錄備份到主檔 _pollutionStripBackup_s〔保留最近 5 次〕,再三槽同寫刪除;英雄/道具/等級不動;無 uid 舊紀錄保留)、逐位「↩ 還原」(_fbAdminPollutionRestore)③UR 清查(逐位 _fbAdminAuditOnePlayerRewards,多出/短少按「處理 →」開單人獎勵查核由老師逐位刪除或補發)。',
-      '★ v5.523.9【登入紀錄】game_cloud.js _fbLogSessionEvent:登入(_fbCreateSession,同頁同帳號一次)與登出(_fbSignOut)各寫一筆到 players/{uid}/saves/loginLog(arrayUnion,不擋登入登出,偶爾修剪留 80 筆);含裝置代號 dev(localStorage lxps_dev_id,整台共用)與裝置種類。玩家查詢新增「🕒 最近登入/登出紀錄」(_loadLoginLogPin)。'
-    ],
-  },
+  // v5.523.9 — 老師後台:清理共用平板混進來的紀錄、查看登入登出時間(玩家公告)(已退場;v5.525.8 那輪移除)
   // v5.523.8 — 共用平板換人玩,紀錄不會再混到下一位同學的帳號(玩家公告)(已退場;v5.525.7 那輪移除)
   // v5.523.7 — 老師後台可以用帳號編號開頭查詢同學(玩家公告)(已退場;v5.525.6 那輪移除)
   // v5.523.6 — 一次性系統獎勵不會再重複發放、老師看得到玩家的獎章(玩家公告)(已退場;v5.525.5 那輪移除)
