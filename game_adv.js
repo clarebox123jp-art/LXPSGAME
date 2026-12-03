@@ -27476,6 +27476,22 @@ window._clearAccountLocalData = function(reason){
 
   function _now(){ return Date.now(); }
 
+  /* ★ v5.524.8(老師「GM 每天跳出登入異常回報,要找出根因解決」)— 同一台裝置其他分頁(創藝工坊/荒島/小遊戲)的同帳號操作也算數。
+     【根因】Mac/電腦上學生從大對抗開創藝工坊後,大對抗分頁留在背景;小遊戲每分鐘把操作時間寫進裝置層 lxps_idle_last,
+       但大對抗的閒置計時只看「自己這一頁」的操作 ⇒ 登入 30 分鐘保障期一過,背景的大對抗分頁就判定閒置、執行「故意登出」,
+       登入狀態是全瀏覽器共用的 ⇒ 正在畫圖的學生被登出(回報:「不做假登出救回:大對抗故意登出記號」)。
+       小遊戲那邊早在 v1.453.0 就會讀這筆(mgIdleShared),大對抗這邊一直沒補。
+     【修法】判定閒置前先讀 lxps_idle_last:同一個帳號、時間比本頁新(且不是未來時間)⇒ 採用。真的整台都沒人操作照樣 30 分鐘登出。 */
+  function _mergeSharedActivity(){
+    try{
+      if(!_currentUid) return;
+      const o = JSON.parse(localStorage.getItem(LS_GLOBAL_KEY) || 'null');
+      if(!o || String(o.uid || '') !== String(_currentUid)) return;
+      const t = Number(o.t) || 0, n = _now();
+      if(t > _lastActivityTs && t <= n + 5000) _lastActivityTs = Math.min(t, n);
+    }catch(_){}
+  }
+
   // 把 _lastActivityTs 寫到 localStorage（節流：每 LS_FLUSH_INTERVAL 最多一次）
   function _flushToStorage(force){
     if(!_currentUid) return;
@@ -27506,6 +27522,7 @@ window._clearAccountLocalData = function(reason){
     }catch(_){}
     // ★ v5.248.0 — 已經超過門檻(典型:睡了一整個週末,醒來第一下觸碰比計時器先到)⇒
     //   這一下不能把時間救回來,也不能點到後面的遊戲;交給 _tick 判定(彈確認或直接登出)。
+    _mergeSharedActivity();   // ★ v5.524.8 其他分頁(創藝工坊/小遊戲)的同帳號操作也算
     if(_now() - _lastActivityTs >= IDLE_TIMEOUT_MS){
       try{ if(e && e.cancelable) e.preventDefault(); }catch(_){}
       try{ if(e) e.stopPropagation(); }catch(_){}
@@ -27765,6 +27782,8 @@ window._clearAccountLocalData = function(reason){
         return;
       }
     }catch(_){}
+    _mergeSharedActivity();   // ★ v5.524.8 其他分頁(創藝工坊/小遊戲)的同帳號操作也算
+    if(_warningShown && (now - _lastActivityTs) < IDLE_TIMEOUT_MS) _closeWarning('other_tab_active');
     const elapsed = now - _lastActivityTs;
     // ★ v5.248.0（老師 2026-10-12:「只要遊玩30分鐘沒有繼續按確認遊玩就應該強制登出」,取代先前「沒確認絕不登出」）
     //   30 分鐘 → 彈確認視窗倒數 60 秒;超過 30 分 60 秒仍未按「繼續遊戲」(或裝置睡過頭)→ 強制存檔登出。
@@ -37590,6 +37609,8 @@ window._showBugReportDialog = function(pageContext, opts){
   // 渲染玩家自己的回報列表
   const _renderMyBugReplies = (list) => {
     if(!_repliesListEl) return;
+    // ★ v5.524.8 — 系統自動送出的「登入異常」回報(小遊戲 page 'minigame-auth')不是學生自己寫的,學生端不顯示(老師 GM 照常看得到)
+    if(Array.isArray(list)) list = list.filter(function(x){ return !(x && x.page === 'minigame-auth'); });
     if(!Array.isArray(list) || list.length === 0){
       _repliesListEl.innerHTML = '<div style="padding:' + _S(20) + 'px;color:#aaa;font-size:' + _S(13) + 'px;text-align:center;">'
         + '📭 你還沒有送出過任何回報' + '</div>';
