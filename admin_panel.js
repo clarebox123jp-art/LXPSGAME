@@ -3832,7 +3832,7 @@ async function _showAdminStatsPanelImpl(){
           <button id="_plc-scan" style="padding:9px 18px;font-size:14px;font-weight:800;background:#1d5a40;border:2px solid #6ee0a8;color:#dfffee;border-radius:8px;cursor:pointer;font-family:inherit;">🔍 預覽全校汙染紀錄</button>
           <button id="_plc-strip" style="padding:9px 18px;font-size:14px;font-weight:800;background:#5a3a1d;border:2px solid #ffbb66;color:#fff0dd;border-radius:8px;cursor:pointer;font-family:inherit;">🧹 清理勾選的同學</button>
           <button id="_plc-ur" style="padding:9px 18px;font-size:14px;font-weight:800;background:#5a1d3a;border:2px solid #ff7fa8;color:#ffe0ea;border-radius:8px;cursor:pointer;font-family:inherit;">👑 UR 清查</button>
-          <button id="_plc-reclaim" style="padding:9px 18px;font-size:14px;font-weight:800;background:#6a1010;border:2px solid #ff5a5a;color:#ffe0e0;border-radius:8px;cursor:pointer;font-family:inherit;">🚨 回收勾選同學的 SSR/UR 汙染英雄</button>
+          <button id="_plc-reclaim" style="padding:9px 18px;font-size:14px;font-weight:800;background:#6a1010;border:2px solid #ff5a5a;color:#ffe0e0;border-radius:8px;cursor:pointer;font-family:inherit;">🚨 一鍵回收 SSR/UR 汙染英雄(沒勾＝全部)</button>
           <button id="_plc-letter" style="padding:9px 14px;font-size:13px;font-weight:800;background:#333;border:2px solid #aaa;color:#eee;border-radius:8px;cursor:pointer;font-family:inherit;">📮 預覽通知信</button>
           <label style="font-size:13px;color:#d8f5e6;"><input type="checkbox" id="_plc-all" style="width:16px;height:16px;vertical-align:-3px;"> 全選</label>
           <span id="_plc-status" style="font-size:12px;color:#bfe0c8;"></span>
@@ -23845,6 +23845,34 @@ async function _showAdminStatsPanelImpl(){
 
     // ★ v5.523.9(老師「查詢新增最近遊玩登入時間和登出記錄」)— 唯讀;裝置代號相同 = 同一台平板
     async function _loadLoginLogPin(uid){
+    // ★ v5.525.0 — 🚨 汙染回收紀錄＋「↩ 一鍵復原」(英雄還原原等級、寄信致歉)
+    async function _loadPlUndoPin(uid){
+      var box = document.getElementById('_aa-plundo');
+      if(!box || !uid) return;
+      var L = [];
+      try{ L = await window._lxpsPlReclaimLogRead(uid); }catch(_){ L = []; }
+      if(_curUid !== uid) return;
+      if(!L.length){ box.innerHTML = ''; return; }
+      var h = '<div style="padding:10px 12px;background:rgba(70,20,20,0.4);border:2px solid #ff7a7a;border-radius:10px;">'
+        + '<div style="font-size:14px;font-weight:900;color:#ffd0d0;margin-bottom:5px;">🚨 汙染英雄回收紀錄</div>';
+      L.slice().reverse().forEach(function(e){
+        h += '<div style="font-size:12px;color:#f0dada;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">'
+          + _fmtTime(e.at) + '　回收:<b>' + _esc((e.names || []).join('、')) + '</b>'
+          + (e.undoneAt ? '　<span style="color:#9effb0;">↩ 已復原 ' + _fmtTime(e.undoneAt) + '</span>' : '') + '</div>';
+      });
+      var pending = L.some(function(e){ return e && !e.undoneAt && e.names && e.names.length; });
+      if(pending) h += '<button id="_aa-plundo-btn" style="margin-top:7px;padding:6px 14px;font-size:13px;font-weight:800;background:#1d5a40;border:2px solid #6ee0a8;color:#dfffee;border-radius:7px;cursor:pointer;font-family:inherit;">↩ 一鍵復原最近一次回收(英雄還原原等級、寄信致歉)</button><span id="_aa-plundo-msg" style="margin-left:8px;font-size:12px;"></span>';
+      h += '</div>';
+      box.innerHTML = h;
+      var b = document.getElementById('_aa-plundo-btn');
+      if(b) b.onclick = async function(){
+        if(!(await window._lxpsConfirm('確定把這位同學最近一次被回收的英雄還給他?\n\n・英雄還原原等級(寫老師發放紀錄,之後不會再被判汙染)\n・當時退還的培育資源讓他留著,把技能/爆發升回來\n・寄一封致歉信'))) return;
+        b.disabled = true; var m = document.getElementById('_aa-plundo-msg'); if(m){ m.style.color = '#9fd6ff'; m.textContent = '⏳ 復原中…'; }
+        try{ var r = await window._lxpsPlReclaimUndo(uid); if(m){ m.style.color = '#9effb0'; m.textContent = '✅ 已復原 ' + r.names.join('、') + (r.revoked.length ? ';收回:' + r.revoked.join('、') : '') + ';已寄信'; } try{ if(typeof window._plcRefreshUid === 'function') window._plcRefreshUid(uid); }catch(_){} }
+        catch(e){ b.disabled = false; if(m){ m.style.color = '#ff9a8a'; m.textContent = '✗ ' + ((e && e.message) || e); } }
+      };
+    }
+
       var box = document.getElementById('_aa-loginlog');
       if(!box || !uid) return;
       box.innerHTML = '<div style="padding:10px 12px;background:rgba(20,40,60,0.35);border:2px solid rgba(120,190,255,0.5);border-radius:8px;color:#cfe6ff;font-size:13px;">🕒 登入紀錄讀取中…</div>';
@@ -23972,6 +24000,7 @@ async function _showAdminStatsPanelImpl(){
         <div id="_aa-loginlog" style="margin-top:10px;"></div>
         <div id="_aa-member-profile" style="margin-top:10px;"></div>
         ${anomalyHtml}
+        <div id="_aa-plundo" style="margin-top:10px;"></div>
         <div style="margin-top:10px;padding:10px 14px;background:rgba(60,40,20,0.4);border-left:4px solid #ffcc66;border-radius:6px;">
           <div style="font-size:13px;font-weight:700;color:#ffdd99;margin-bottom:6px;">🎖 補償鬥技之證(本週排名用)</div>
           <div style="font-size:11px;color:#ccb;margin-bottom:8px;line-height:1.5;">
@@ -23993,6 +24022,8 @@ async function _showAdminStatsPanelImpl(){
       _loadLoginLogPin(p.uid);
       // ★ v3.16.61 — 載入並顯示該玩家會員資料(玩家自填,即時讀最新;玩家更新後 GM 同步看到)
       _loadMemberProfileCard(p.uid);
+      // ★ v5.525.0 — 汙染回收一鍵復原(學生來反應時用)
+      _loadPlUndoPin(p.uid);
       // ★ v3.13.92 — 綁定「補償鬥技之證」按鈕(用目前查到的玩家 _curUid)
       (function(){
         const _zBtn = _playerCard.querySelector('#_aa-zheng-grant');
@@ -30006,6 +30037,36 @@ window._lxpsPollutionLetter = function(names, refundLabels){
 
 // ★ v5.524.3(老師「勾選處理後,系統通知該玩家被回收 UR 的理由和補償,如有問題可主動找老師確認」)
 //   兩個 UR 刪除入口(單人獎勵查核、UR 重點置頂)刪除成功後呼叫;寄失敗不影響刪除結果。
+// ★ v5.525.0(老師「我會按一鍵回收。讓學生找我反應時我可以快速處理誤刪」)— 汙染回收紀錄＋一鍵復原
+//   回收時在學生主檔記 _plReclaimLog_s = [{at, names, refund:{道具:數量}, undoneAt}];
+//   復原 = _fbAdminRestoreLostHeroes(寫 admin_grant 合法紀錄、還原原等級)＋ 通知學生;當時退還的培育資源讓學生留著把技能/爆發升回來。
+window._lxpsPlReclaimLogRead = async function(uid){
+  var F = window._fbFns; var sn = await F.getDoc(F.doc(window._fbDb, 'players', uid));
+  var d = sn.exists() ? (sn.data() || {}) : {}; var L = [];
+  try{ L = JSON.parse(d._plReclaimLog_s || '[]') || []; }catch(_){ L = []; }
+  return Array.isArray(L) ? L : [];
+};
+window._lxpsPlReclaimLogAdd = async function(uid, entry){
+  var F = window._fbFns; var L = await window._lxpsPlReclaimLogRead(uid);
+  L.push(entry); if(L.length > 10) L = L.slice(-10);
+  await F.setDoc(F.doc(window._fbDb, 'players', uid), { _plReclaimLog_s: JSON.stringify(L) }, { merge: true });
+};
+window._lxpsPlReclaimUndo = async function(uid){
+  var F = window._fbFns; var L = await window._lxpsPlReclaimLogRead(uid);
+  var idx = -1; for(var i = L.length - 1; i >= 0; i--){ if(L[i] && !L[i].undoneAt && Array.isArray(L[i].names) && L[i].names.length){ idx = i; break; } }
+  if(idx < 0) throw new Error('沒有可以復原的汙染回收紀錄');
+  var e = L[idx];
+  if(typeof window._fbAdminRestoreLostHeroes !== 'function') throw new Error('_fbAdminRestoreLostHeroes 未載入');
+  var rr = await window._fbAdminRestoreLostHeroes(uid, e.names);
+  if(!rr || rr.ok === false) throw new Error((rr && rr.reason) || '英雄復原失敗');
+  // 等級由 _auditRecoveredLevels 還原;技能/爆發在回收時已清掉,當時退還的培育資源讓學生留著自己升回來(誤刪以學生為重,不收回)
+  var revoked = [];
+  L[idx].undoneAt = Date.now();
+  await F.setDoc(F.doc(window._fbDb, 'players', uid), { _plReclaimLog_s: JSON.stringify(L) }, { merge: true });
+  try{ await window._fbAdminSendNotificationToPlayer(uid, { title: '📮 老師寫給你的一封信', type: 'info', body: '親愛的同學:\n\n老師重新查過了,這幾位英雄確實是你的,已經還給你,等級也恢復了:\n' + e.names.map(function(n){ return '・' + n; }).join('\n') + '\n\n之前退還到背包的培育資源你可以留著,用來把技能和爆發再升回來。謝謝你來告訴老師,也很抱歉讓你擔心了!請登出後重新登入就會看到。\n\n—— 一直為你加油的老師' }); }catch(_){}
+  return { names: e.names, revoked: revoked };
+};
+
 window._lxpsURRecallWhy = function(x){
   if(!x) return '老師核對帳本後收回';
   if(x.reclaim) return '你持有的 UR 比老師發放的紀錄多,這隻是培育最少的';
@@ -30189,15 +30250,18 @@ window._lxpsNotifyURRecall = async function(uid, items, refundLabels){
     if(res && res.ok === false) throw new Error((res && res.reason) || '刪除失敗');
     var sent = false;
     try{ var L = window._lxpsPollutionLetter(names, (plan && plan.labels) || []); await window._fbAdminSendNotificationToPlayer(uid, L); sent = true; }catch(_eL){ console.warn('[汙染回收] 寄信失敗', _eL); }
+    try{ await window._lxpsPlReclaimLogAdd(uid, { at: Date.now(), names: names, refund: (plan && plan.backpack) || {}, by: (window._fbUser && window._fbUser.email) || '' }); }catch(_eLg){ console.warn('[汙染回收] 回收紀錄寫入失敗(復原時要改用英雄誤刪救回)', _eLg); }
     try{ await window._fbAdminPollutionStrip(uid); }catch(_eS){ console.warn('[汙染回收] 清紀錄失敗(英雄已回收)', _eS); }
     return { names: names, sent: sent };
   }
   async function reclaim(){
     if(S.busy) return;
-    var ids = checked().filter(function(u){ var r = rowOf(u); return r && r.reclaimHigh && r.reclaimHigh.length && !r.reclaimed; });
-    if(!ids.length){ st('請先勾選有「🚨 SSR/UR 汙染英雄」的同學', '#ffcc66'); return; }
+    var _pend = function(u){ var r = rowOf(u); return r && r.reclaimHigh && r.reclaimHigh.length && !r.reclaimed; };
+    var ids = checked().filter(_pend);
+    if(!ids.length) ids = S.rows.map(function(r){ return r.uid; }).filter(_pend);   // ★ 沒勾選 = 一鍵全部回收(老師:不想一個一個看)
+    if(!ids.length){ st('清單裡沒有要回收的 SSR/UR 汙染英雄(請先按「🔍 預覽」)', '#ffcc66'); return; }
     var n = 0; ids.forEach(function(u){ n += rowOf(u).reclaimHigh.length; });
-    var ok = await window._lxpsConfirm('確定回收勾選的 ' + ids.length + ' 位同學、共 ' + n + ' 隻 SSR/UR 汙染英雄?\n\n・每位會先重新讀最新存檔再判定一次\n・先退還培育資源到背包,再刪除(可用「🛟 英雄誤刪救回」救回)\n・寄「📮 老師寫給你的一封信」到學生信箱\n・接著清掉帳本裡別人帳號的紀錄(先備份)');
+    var ok = await window._lxpsConfirm('確定回收 ' + ids.length + ' 位同學、共 ' + n + ' 隻 SSR/UR 汙染英雄?(沒勾選 = 清單裡全部)\n\n・每位會先重新讀最新存檔再判定一次\n・先退還培育資源到背包,再刪除(可用「🛟 英雄誤刪救回」救回)\n・寄「📮 老師寫給你的一封信」到學生信箱\n・接著清掉帳本裡別人帳號的紀錄(先備份)');
     if(!ok) return;
     S.busy = true;
     var okN = 0, fail = [];
