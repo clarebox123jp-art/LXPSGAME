@@ -24599,10 +24599,33 @@ window._advRecordBattleResult = function(battleId, type, payload){
           try{ _ov.remove(); }catch(_){}
           resolve({ dontShowAgain: _dontShow });
         };
-        const _onNoteKey = function(ev){ if(ev && ev.key === 'Escape') _closeNote(); };
+        const _onNoteKey = function(ev){ if(ev && ev.key === 'Escape' && !_sealedOn) _closeNote(); };
         try{ document.addEventListener('keydown', _onNoteKey); }catch(_){}
-        // 點到深色背景(而非卡片本身)→ 關閉
-        _ov.addEventListener('click', function(ev){ if(ev.target === _ov) _closeNote(); });
+        // ★ v5.525.3(老師「在打開信件前先密封,提醒學生這封信跟回收鬥技之證獎勵和被汙染的 SSR/UR 角色有關。提醒自己看,避免讓周圍的同學看到」)
+        //   「📮 老師寫給你的一封信」(鬥技之證收回、汙染回收共用標題)或 noteData.sealed ⇒ 先蓋一層不透明的「密封信封」,
+        //   按「我準備好了,打開信」才露出內容;封著的時候點背景/Esc 不會關掉(避免還沒看就被跳過)。
+        let _sealedOn = false;
+        try{
+          if(noteData && (noteData.sealed === true || String(noteData.title || '') === '📮 老師寫給你的一封信')){
+            _sealedOn = true;
+            const _env = document.createElement('div');
+            _env.id = '_lxps-admin-note-seal';
+            _env.style.cssText = 'position:fixed;inset:0;z-index:200001;background:#120b06;display:flex;align-items:center;justify-content:center;padding:20px;';
+            _env.innerHTML = '<div style="max-width:460px;width:100%;text-align:center;background:linear-gradient(160deg,#f6e6c4,#e8cf9c);border:3px solid #a8743a;border-radius:16px;padding:26px 24px;box-shadow:0 0 40px rgba(255,200,120,0.35);color:#4a2a10;">'
+              + '<div style="font-size:56px;line-height:1;">✉️</div>'
+              + '<div style="margin:6px auto 12px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0504a,#8e1c18);color:#ffe9d6;font-size:20px;font-weight:900;line-height:46px;box-shadow:0 2px 6px rgba(0,0,0,0.35);">密</div>'
+              + '<div style="font-size:21px;font-weight:900;margin-bottom:10px;letter-spacing:1px;">老師寫給你的一封密封信</div>'
+              + '<div style="font-size:15px;line-height:1.8;text-align:left;">這封信是寫給你一個人的,內容跟<b>回收鬥技之證換到的獎勵</b>,以及<b>被汙染的 SSR/UR 角色</b>有關。<br><br>'
+              + '🤫 請先看看四周,<b>自己一個人</b>安靜地讀,不要讓旁邊的同學看到喔。<br>如果現在旁邊有人,請先換到沒人看得到的地方再打開。</div>'
+              + '<button id="_lxps-admin-note-unseal" style="margin-top:18px;padding:12px 30px;font-size:16px;font-weight:900;background:#8e1c18;color:#ffe9d6;border:none;border-radius:10px;cursor:pointer;letter-spacing:1px;">我準備好了,打開信</button>'
+              + '</div>';
+            _ov.appendChild(_env);
+            const _ub = document.getElementById('_lxps-admin-note-unseal');
+            if(_ub) _ub.onclick = function(ev){ try{ if(ev) ev.stopPropagation(); }catch(_){} _sealedOn = false; try{ _env.remove(); }catch(_){} };
+          }
+        }catch(_eSeal){ _sealedOn = false; }
+        // 點到深色背景(而非卡片本身)→ 關閉(密封中不關)
+        _ov.addEventListener('click', function(ev){ if(ev.target === _ov && !_sealedOn) _closeNote(); });
         if(_okBtn){
           _okBtn.onclick = function(){ _closeNote(); };
         }
