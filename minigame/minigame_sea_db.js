@@ -2313,7 +2313,10 @@
     D.BOSS_RULE.hpMul = 0.5; D.BOSS_RULE.atkMul = 0.65; D.BOSS_RULE.helperMul = 0.5;
     D.BOSS_RULE.adj = { thunderbird: 0.85, mammothking: 0.88, abyssshadow: 0.92, hurricane: 0.92, gorgonqueen: 1.08, treespirit: 1.08, giantsquid: 1.08, locustking: 1.05 };
   }
+  /* ★ v1.512.0 老師「(潮池遇到藍環章魚)調到 25%」— 每天第一次在岩岸採集的機率 6%→25%(平均 4 天一次);消費點 index islLegendTideRoll 讀 T.p */
+  if(D.LEGEND && D.LEGEND.tidepool){ D.LEGEND.tidepool.p = 25; D.LEGEND.tidepool.d = String(D.LEGEND.tidepool.d || '').replace('6% 機率', '25% 機率'); }
   D.LOG.unshift({ v: 'v1.512.0', d: '2026-12-03', items: [
+    '🐙 潮池遇到藍環章魚的機率提高:每天第一次在岩岸採集,從 6% 變成 25%!',
     '⚖ 戰鬥平衡:武器、防具、飾品都穿好,帶著夥伴打「同等級以下」的小怪會輕鬆很多;頭目的體力和攻擊調低,比你高 5 級以內的頭目努力一下就打得贏(高太多還是很危險喔)。',
     '🐾 打贏野外小怪或頭目之後,也有機會遇到野生夥伴了!打贏頭目時,再遇到已經收服過的夥伴機率加倍。',
     '🎉 新夥伴加入時有全新的登場特效和音效,SR、SSR 更華麗!',
