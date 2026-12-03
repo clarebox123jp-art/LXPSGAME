@@ -3651,6 +3651,18 @@ img.pic-bin + .be,img.pic-bin + .oe{display:none;}   /* 有圖就不重複顯示
   #cr-modal .cr-ex-row button{font-size:15px;padding:6px;min-height:38px;flex-basis:140px;}
   #cr-modal .cr-sec{font-size:15px;}
 }
+
+/* ★ v1.520.0 環狀列表確認視窗 */
+#isl-modal .isl-crask{font-size:.95em;background:rgba(120,200,255,.14);border-radius:10px;padding:6px 10px;margin-top:6px}
+#isl-modal .isl-crask.no{background:rgba(255,120,120,.16);color:#ffd0d0}
+
+/* ★ v1.523.0 水池/淺水:漣漪、水花、下半身沒入水面 */
+.isl-wrip{ position:absolute; pointer-events:none; border:2px solid rgba(225,245,255,.85); border-radius:50%; box-sizing:border-box; transform:scale(.25); opacity:0; animation:islWRip 1.1s ease-out forwards; }
+.isl-wdrop{ position:absolute; pointer-events:none; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff,#9fdcff 60%,rgba(120,200,255,.6)); animation:islWDrop .62s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes islWRip{ 0%{ transform:scale(.25); opacity:.95; } 100%{ transform:scale(1.35); opacity:0; } }
+@keyframes islWDrop{ 0%{ transform:translate(0,0); opacity:1; } 55%{ transform:translate(calc(var(--dx) * .7), var(--dy)); opacity:1; } 100%{ transform:translate(var(--dx), calc(var(--dy) * -.15)); opacity:0; } }
+#isl-camp-char.isl-wade, #isl-char.isl-wade{ clip-path:inset(-60% -60% 9% -60%); -webkit-clip-path:inset(-60% -60% 9% -60%); }
+#isl-camp-char.isl-wade .shadow, #isl-char.isl-wade .shadow{ opacity:0; }
 </style>
 <!-- ★ v1.1.2(老師:「用小英雄大作戰現有的字型就好了」)
      ⚠ 這一行必須與主程式 index.html 的 <link> **一字不差**,不要為了精簡而自己改 URL:
@@ -8466,7 +8478,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
      ⚠ 只重試一次(data-r 記號),失敗兩次就交給 islEnter 的「資料檔沒載到」視窗處理,不無限重抓打爆學校網路。 -->
 <script src="minigame_db.js?v=v1.76.0" onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
 <script src="minigame_island_db.js?v=v1.493.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
-<script src="minigame_sea_db.js?v=v1.519.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script><!-- ★ v1.368.0 ⛵ 出海探險資料表(新檔,擴充 window.ISL_DB;?v= 跟著本檔有改動時 bump)。上傳順序:minigame_island_db.js → minigame_sea_db.js → minigame_sw.js → minigame_index.html --><!-- ★ v1.303.0 順手修正:這行 ?v= 停在 v1.299.0 已經三輪(v1.300.0 天賦星盤 129 節點、v1.301.0、v1.302.0)沒跟著 MG_VER 一起 bump,補回同步到 v1.303.0——island_db.js 走 network-first(逾時才退回快取),沒有跑步圖那種 cache-first 的嚴重性,但放著不管遲早會在網路較慢的裝置上讓學生吃到舊版天賦資料,順手一併修掉。 --><!-- ★ v1.297.0 — D.SK_CMDS.CMD_CALL 與 SK_CMD_6 節點文字更新(效果20%→100%+野外標示修正),有實質內容改動 --><!-- ★ v1.296.0 — 隨 index 同步(營地點設施走位改回長按走過去再開視窗,D.VER 同步升版,本檔零改動) --><!-- ★ v1.295.0 — 隨 index 同步(探險編組寵物休息中改睡覺姿態,D.VER 同步升版,本檔零改動) --><!-- ★ v1.294.0 — D.MONO 新增 13 種活動×2(star3/crit)共 26 把專屬反應台詞,有實質內容改動 --><!-- ★ v1.293.0 — 隨 index 同步(天賦特殊指令彈窗補上效果說明,D.VER 同步升版,本檔零改動) --><!-- ★ v1.292.0 — D.LAYER_ADJ 造型工房匯出值全表更新,有實質內容改動 --><!-- ★ v1.291.0 — 隨 index 同步(跑步 dy 置中誤判根治,D.VER 同步升版,本檔零改動) --><!-- ★ v1.290.0 — D.SK_NODES 9 個效果鍵正式接上節點資料,有實質內容改動 --><!-- ★ v1.289.0 — 隨 index 同步(跑步 8 張循環/天賦新效果鍵掛點,D.VER 同步升版) --><!-- ★ v1.257.0 — 寵物走路/睡覺圖檔名對齊老師實際上傳的 island_pet_*,快取版號同步 --><!-- ★ v1.253.0 — 沙灘新增專屬每日貝殼堆(spawn.shell),快取版號同步 --><!-- ★ v1.242.0 — 隨 index v1.242.0 bump,sandwind 重定義+MON_LV_ATK/寵物成長/懸崖魔物表異動 --><!-- ★ v1.220.0 — 隨 index v1.220.0 bump,本檔零改動(字體/星盤/戰鬥介面全在 index 端) --><!-- ★ v1.219.0 — 隨 index v1.219.0 bump,ui_bld 圖鍵改正確檔名 island_ui_bld2.png --><!-- ★ v1.217.0 — 隨 index v1.217.0 bump,寵物詳情卡改用大對抗同色票(型別徽章/等級綠框/好感粉框) --><!-- ★ v1.215.0 — 隨 index v1.215.0 bump,D.SFX_MAP 新增 bond 鍵+menuOpen/menuClose 音量微調,快取版號同步 --><!-- ★ v1.214.0 — 隨 index v1.214.0 bump,僅上一步 v1.213.0 異動的延續(sweepbill 說明文字微調),快取版號同步 -->   <!-- ★ v1.213.0 老師「技能清單稽核,缺失就補到天賦星盤或寵物技能/天賦中」— 補6種真的缺失的戰鬥機制(復活/解除全體不利狀態/隨機目標多段攻擊/持續恢復HP/睡眠/免疫不利狀態),雷精(spark)新增 stunOnHitP,梅花鹿/莫氏樹蛙換技能,有實質內容改動,bump 版號讓所有裝置重抓 --><!-- ★ v1.205.0 補齊 19 個 D.IMG[ui_*] 選單圖示鍵,有實質內容改動,bump 版號讓所有裝置重抓 -->   <!-- ★ v1.197.0 順手修正:這行 ?v= 停在 v1.195.0 已經兩輪沒跟著 MG_VER 一起 bump(v1.196.0 那輪漏了),補回同步;island_db.js 本輪內容零改動,只是同步快取版號字串,避免舊瀏覽器快取繼續吃到 v1.195.0 那份。 --><!-- ★ v1.90.0 — 🏝 像素荒島求生記資料表(區域/遮罩/題庫/建築/起步風格/劇情);只掛 window.ISL_DB,邏輯在下方 isl* 區塊 -->
+<script src="minigame_sea_db.js?v=v1.525.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script><!-- ★ v1.368.0 ⛵ 出海探險資料表(新檔,擴充 window.ISL_DB;?v= 跟著本檔有改動時 bump)。上傳順序:minigame_island_db.js → minigame_sea_db.js → minigame_sw.js → minigame_index.html --><!-- ★ v1.303.0 順手修正:這行 ?v= 停在 v1.299.0 已經三輪(v1.300.0 天賦星盤 129 節點、v1.301.0、v1.302.0)沒跟著 MG_VER 一起 bump,補回同步到 v1.303.0——island_db.js 走 network-first(逾時才退回快取),沒有跑步圖那種 cache-first 的嚴重性,但放著不管遲早會在網路較慢的裝置上讓學生吃到舊版天賦資料,順手一併修掉。 --><!-- ★ v1.297.0 — D.SK_CMDS.CMD_CALL 與 SK_CMD_6 節點文字更新(效果20%→100%+野外標示修正),有實質內容改動 --><!-- ★ v1.296.0 — 隨 index 同步(營地點設施走位改回長按走過去再開視窗,D.VER 同步升版,本檔零改動) --><!-- ★ v1.295.0 — 隨 index 同步(探險編組寵物休息中改睡覺姿態,D.VER 同步升版,本檔零改動) --><!-- ★ v1.294.0 — D.MONO 新增 13 種活動×2(star3/crit)共 26 把專屬反應台詞,有實質內容改動 --><!-- ★ v1.293.0 — 隨 index 同步(天賦特殊指令彈窗補上效果說明,D.VER 同步升版,本檔零改動) --><!-- ★ v1.292.0 — D.LAYER_ADJ 造型工房匯出值全表更新,有實質內容改動 --><!-- ★ v1.291.0 — 隨 index 同步(跑步 dy 置中誤判根治,D.VER 同步升版,本檔零改動) --><!-- ★ v1.290.0 — D.SK_NODES 9 個效果鍵正式接上節點資料,有實質內容改動 --><!-- ★ v1.289.0 — 隨 index 同步(跑步 8 張循環/天賦新效果鍵掛點,D.VER 同步升版) --><!-- ★ v1.257.0 — 寵物走路/睡覺圖檔名對齊老師實際上傳的 island_pet_*,快取版號同步 --><!-- ★ v1.253.0 — 沙灘新增專屬每日貝殼堆(spawn.shell),快取版號同步 --><!-- ★ v1.242.0 — 隨 index v1.242.0 bump,sandwind 重定義+MON_LV_ATK/寵物成長/懸崖魔物表異動 --><!-- ★ v1.220.0 — 隨 index v1.220.0 bump,本檔零改動(字體/星盤/戰鬥介面全在 index 端) --><!-- ★ v1.219.0 — 隨 index v1.219.0 bump,ui_bld 圖鍵改正確檔名 island_ui_bld2.png --><!-- ★ v1.217.0 — 隨 index v1.217.0 bump,寵物詳情卡改用大對抗同色票(型別徽章/等級綠框/好感粉框) --><!-- ★ v1.215.0 — 隨 index v1.215.0 bump,D.SFX_MAP 新增 bond 鍵+menuOpen/menuClose 音量微調,快取版號同步 --><!-- ★ v1.214.0 — 隨 index v1.214.0 bump,僅上一步 v1.213.0 異動的延續(sweepbill 說明文字微調),快取版號同步 -->   <!-- ★ v1.213.0 老師「技能清單稽核,缺失就補到天賦星盤或寵物技能/天賦中」— 補6種真的缺失的戰鬥機制(復活/解除全體不利狀態/隨機目標多段攻擊/持續恢復HP/睡眠/免疫不利狀態),雷精(spark)新增 stunOnHitP,梅花鹿/莫氏樹蛙換技能,有實質內容改動,bump 版號讓所有裝置重抓 --><!-- ★ v1.205.0 補齊 19 個 D.IMG[ui_*] 選單圖示鍵,有實質內容改動,bump 版號讓所有裝置重抓 -->   <!-- ★ v1.197.0 順手修正:這行 ?v= 停在 v1.195.0 已經兩輪沒跟著 MG_VER 一起 bump(v1.196.0 那輪漏了),補回同步;island_db.js 本輪內容零改動,只是同步快取版號字串,避免舊瀏覽器快取繼續吃到 v1.195.0 那份。 --><!-- ★ v1.90.0 — 🏝 像素荒島求生記資料表(區域/遮罩/題庫/建築/起步風格/劇情);只掛 window.ISL_DB,邏輯在下方 isl* 區塊 -->
 <script>
 /* ============================================================================
  * 小英雄小遊戲 — 主程式邏輯 v1.0.0
@@ -8475,7 +8487,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 (function(){
 'use strict';
 
-var MG_VER = 'v1.524.0'; /* ★ v1.524.0(2026-12-03・老師)— 荒島主角 12 種髮型:跳躍蹲下/空中/落地格頭過大縮回正常比例;跑步側面第1、3格改成手前擺/後擺且手腳前後相反 */ void 'v1.519.0'; /* ★ v1.519.0(2026-12-03・老師)— 戰鬥 SP 條改淡藍色、寵物 SP 條標「SP」;受傷數字只顯示最後扣的值(不再顯示括號減傷);營地防衛戰首次開戰教學(暫停→選工具→點魔物,遮罩亮區+手指)+ ? 隨時重看 */ void 'v1.518.0'; /* ★ v1.518.0(2026-12-03・老師)— 荒島野外右下角新增 🎯 野外技能環狀列表:點一下展開/收合,技能直接使用(AP 不夠/今天用過變灰) */ void 'v1.517.0'; /* ★ v1.517.0(2026-12-03・老師)— 荒島 🎯 特殊指令面板重新排版:左欄指令格直排+右欄已解鎖卡片兩欄、一條捲軸、卡片標示已裝在第幾格、有空格時點卡片直接裝上(iPad/手機橫式各自調整) */ void 'v1.516.0'; /* ★ v1.516.0(2026-12-03・老師)— 小遊戲分頁報到 lxps_mg_lease@@device,大對抗(v5.525.8)開機攔截/自動登出前看得到創藝工坊等分頁正在用,不再一起登出 */ void 'v1.515.0'; /* ★ v1.515.0(2026-12-03・老師)— 創藝工坊:Mac 繪圖板/觸控筆壓力一直是 0 時畫不出來(改成照常畫)、美術設計師荒島裝飾投稿門檻 300 步(paintkit v1.2.8 / designer v1.4.3 / designer_db v1.3.4) */ void 'v1.514.0'; /* ★ v1.514.0(2026-12-03・老師)— iPad 用過觸控筆改手指,功能鍵點不動(防手掌卡住自救、iPad 不用接觸面判斷手掌)(art v1.4.1 / designer v1.4.2 / paintkit v1.2.7) */ void 'v1.513.0'; /* ★ v1.513.0(2026-12-03・老師)— 創藝工坊:美術設計師用過觸控筆改手指按鈕全沒反應(防手掌卡住自救)、觸控筆點左右面板修好、✋移動工具(確認/取消)、左欄分筆刷/工具兩類+關卡畫布 PC 版面完整、向量外框/填色「無」、地圖名稱一律顯示、洗筆提示修正(art v1.4.0 / designer v1.4.1 / paintkit v1.2.5) */ void 'v1.512.0'; /* ★ v1.512.0(2026-12-03・老師荒島三項)— ①戰鬥難度平衡(sea_db 檔尾 v1.512.0:MON_LV_ATK 0.14、PARTY_ATK_PER_ALLY 0.22、BOSS_RULE.hpMul/atkMul/helperMul/adj;index islMonMake/islBtAddMon)②打贏野外小怪/頭目回到場景後做一次野生夥伴遭遇判定,頭目再遇到機率 ×2(islPetEncounterRoll/islPetDupRoll 第二參數)+夥伴加入全畫面演出與分段音效(islPetJoinFx/islPjConfHtml)③營地互動中主角深度改用互動家具底線、互動中的家具不整件蓋住主角(islOccBaseOf/islOccTick);sea_db ?v= v1.512.0,island_db 不動 */ void 'v1.511.0'; /* ★ v1.511.0(2026-12-02・老師「創藝工坊:解鎖美術設計師更好過(A)、畫圖更順更穩、版面更直覺」)— ART v1.3.9 / DSG v1.4.0 */ void 'v1.510.0'; /* ★ v1.510.0(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 多視窗:工具列讓開系統視窗按鈕+畫布左下 ↶↷ 浮動鈕、多指輕點被系統取消也照算(原生 touch 備用判斷)、防手掌卡住自救 — ART v1.3.8 / DSG v1.3.9 / paintkit v1.2.4 */ void 'v1.509.0'; /* ★ v1.509.0(2026-12-02 11:32~11:35・老師:①美術設計師和自由創作都新增畫布旋轉(可輸入角度)②防抖更有感 ③防止手掌壓到左右面板 ④混色筆可調混色範圍)— ART v1.3.7 / DSG v1.3.8 / paintkit v1.2.3 */ void 'v1.508.0'; /*★ v1.508.0(2026-12-02 11:14・老師兩項)— ①設計師選色區「🕘 最近用過的顏色」10 格(DSG v1.3.7 rcUse/rcPaint)②秀拉點描關點一下立刻出完整圓點、手指也能點(ART v1.3.6);只改 art.js、designer.js、index 版號+sw */ void 'v1.507.0'; /* ★ v1.507.0(2026-12-02 10:26・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加 ⬇️ 下載圖片(透明/白色背景 PNG,ART v1.3.5 wkDownload);10:29「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」— 設計師 DSG v1.3.6 物件層點陣化成「物件轉圖」圖層(objRasterAsk/objRaster);只改 art.js、designer.js、index 版號+sw */ void 'v1.506.0'; /* ★ v1.506.0 「確認繳交」改「甄選投稿」+說明;皮膚參考加「新皮膚」組 */ void 'v1.505.0'; /* ★ v1.505.0 圖層透明度放大調節條(iPad) */ void 'v1.504.0'; /* ★ v1.504.0(2026-12-02 09:46・老師「繳交的髮型要求刪除」)— 美術設計師皮膚繳交基本標準移除「💇 有頭髮」(DSG v1.3.3);其餘不變 */ void 'v1.503.0'; /* ★ v1.503.0(2026-12-02 09:07・老師「黃懋安和陳叡智在創藝工坊玩一關就會突然登出」「現在做」;09:14「沒有錯誤回報可以按」)— 小遊戲版登入守護:登入盾 30 分鐘(mgShieldStart)、假登出救回條件修正(上一位登出不再擋下一位、救回中重複 null 吞掉、上限 12 次)、IndexedDB 一直斷 ⇒ 分頁改 SESSION 保存再接回(重試 3 次)、不救的原因寫進登入紀錄(40 筆);登入異常自動回報(mgAuthPendMark/mgAuthAutoReport → bugReports page minigame-auth) */ void 'v1.502.0'; void 'v1.501.0'; /* ★ v1.502.0(2026-12-02 07:26・老師「優化美術設計師的筆刷:畫布解析度 +50%(舊存檔也套用)、右上角畫布顯示比例長條、液化更清晰+可調擴散度」「改好上傳」)— 只改設計師兩支檔(DSG_FILE_VER v1.3.2)+ sw;小遊戲本體/荒島/創藝零改動(island_db ?v= 不跟) */ void 'v1.500.0'; /* ★ v1.501.0(2026-12-02)老師:這次寵物技能和圖鑑大改版做成「🆕 近期更新內容」公告(07:12 改名、補稀有度/成長率/重複遇到/放生/阿獺新商品說明)— 每天第一次回營地自動跳(仿大對抗新角公告:✕ 關閉/🌙 今日不再顯示/📖 去夥伴圖鑑),公告到 12/16,營地選單可重看(islPetNews2Open/islPetNews2Auto/ISL_NEWS2) */ /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
+var MG_VER = 'v1.525.0'; /* ★ v1.525.0(2026-12-03・老師)— 接在 v1.524.0(主角跑步/跳躍圖)之後合併 v1.520.0~v1.523.0:野外技能確認視窗、待布置選送進小屋/放進營地、小木屋家具障礙與遮擋、水池與淺水水花漣漪 */ void 'v1.523.0'; /* ★ v1.523.0(2026-12-03・老師)— 水池裝飾可走進去(跳入水花+水聲、水中漣漪踩水聲),野外岸邊淺水可下水 */ void 'v1.522.0'; /* ★ v1.522.0(2026-12-03・老師)— 小木屋家具有障礙(繞路/貼牆滑)與前後遮擋 */ void 'v1.521.0'; /* ★ v1.521.0(2026-12-03・老師)— 營地左側待布置的裝飾點一下可選送進小屋或放進營地 */ void 'v1.520.0'; /* ★ v1.520.0(2026-12-03・老師)— 野外技能環狀列表點了先跳說明,確認使用(⚡AP)/取消 */ void 'v1.524.0'; /* ★ v1.524.0(2026-12-03・老師)— 荒島主角 12 種髮型:跳躍蹲下/空中/落地格頭過大縮回正常比例;跑步側面第1、3格改成手前擺/後擺且手腳前後相反 */ void 'v1.519.0'; /* ★ v1.519.0(2026-12-03・老師)— 戰鬥 SP 條改淡藍色、寵物 SP 條標「SP」;受傷數字只顯示最後扣的值(不再顯示括號減傷);營地防衛戰首次開戰教學(暫停→選工具→點魔物,遮罩亮區+手指)+ ? 隨時重看 */ void 'v1.518.0'; /* ★ v1.518.0(2026-12-03・老師)— 荒島野外右下角新增 🎯 野外技能環狀列表:點一下展開/收合,技能直接使用(AP 不夠/今天用過變灰) */ void 'v1.517.0'; /* ★ v1.517.0(2026-12-03・老師)— 荒島 🎯 特殊指令面板重新排版:左欄指令格直排+右欄已解鎖卡片兩欄、一條捲軸、卡片標示已裝在第幾格、有空格時點卡片直接裝上(iPad/手機橫式各自調整) */ void 'v1.516.0'; /* ★ v1.516.0(2026-12-03・老師)— 小遊戲分頁報到 lxps_mg_lease@@device,大對抗(v5.525.8)開機攔截/自動登出前看得到創藝工坊等分頁正在用,不再一起登出 */ void 'v1.515.0'; /* ★ v1.515.0(2026-12-03・老師)— 創藝工坊:Mac 繪圖板/觸控筆壓力一直是 0 時畫不出來(改成照常畫)、美術設計師荒島裝飾投稿門檻 300 步(paintkit v1.2.8 / designer v1.4.3 / designer_db v1.3.4) */ void 'v1.514.0'; /* ★ v1.514.0(2026-12-03・老師)— iPad 用過觸控筆改手指,功能鍵點不動(防手掌卡住自救、iPad 不用接觸面判斷手掌)(art v1.4.1 / designer v1.4.2 / paintkit v1.2.7) */ void 'v1.513.0'; /* ★ v1.513.0(2026-12-03・老師)— 創藝工坊:美術設計師用過觸控筆改手指按鈕全沒反應(防手掌卡住自救)、觸控筆點左右面板修好、✋移動工具(確認/取消)、左欄分筆刷/工具兩類+關卡畫布 PC 版面完整、向量外框/填色「無」、地圖名稱一律顯示、洗筆提示修正(art v1.4.0 / designer v1.4.1 / paintkit v1.2.5) */ void 'v1.512.0'; /* ★ v1.512.0(2026-12-03・老師荒島三項)— ①戰鬥難度平衡(sea_db 檔尾 v1.512.0:MON_LV_ATK 0.14、PARTY_ATK_PER_ALLY 0.22、BOSS_RULE.hpMul/atkMul/helperMul/adj;index islMonMake/islBtAddMon)②打贏野外小怪/頭目回到場景後做一次野生夥伴遭遇判定,頭目再遇到機率 ×2(islPetEncounterRoll/islPetDupRoll 第二參數)+夥伴加入全畫面演出與分段音效(islPetJoinFx/islPjConfHtml)③營地互動中主角深度改用互動家具底線、互動中的家具不整件蓋住主角(islOccBaseOf/islOccTick);sea_db ?v= v1.512.0,island_db 不動 */ void 'v1.511.0'; /* ★ v1.511.0(2026-12-02・老師「創藝工坊:解鎖美術設計師更好過(A)、畫圖更順更穩、版面更直覺」)— ART v1.3.9 / DSG v1.4.0 */ void 'v1.510.0'; /* ★ v1.510.0(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 多視窗:工具列讓開系統視窗按鈕+畫布左下 ↶↷ 浮動鈕、多指輕點被系統取消也照算(原生 touch 備用判斷)、防手掌卡住自救 — ART v1.3.8 / DSG v1.3.9 / paintkit v1.2.4 */ void 'v1.509.0'; /* ★ v1.509.0(2026-12-02 11:32~11:35・老師:①美術設計師和自由創作都新增畫布旋轉(可輸入角度)②防抖更有感 ③防止手掌壓到左右面板 ④混色筆可調混色範圍)— ART v1.3.7 / DSG v1.3.8 / paintkit v1.2.3 */ void 'v1.508.0'; /*★ v1.508.0(2026-12-02 11:14・老師兩項)— ①設計師選色區「🕘 最近用過的顏色」10 格(DSG v1.3.7 rcUse/rcPaint)②秀拉點描關點一下立刻出完整圓點、手指也能點(ART v1.3.6);只改 art.js、designer.js、index 版號+sw */ void 'v1.507.0'; /* ★ v1.507.0(2026-12-02 10:26・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加 ⬇️ 下載圖片(透明/白色背景 PNG,ART v1.3.5 wkDownload);10:29「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」— 設計師 DSG v1.3.6 物件層點陣化成「物件轉圖」圖層(objRasterAsk/objRaster);只改 art.js、designer.js、index 版號+sw */ void 'v1.506.0'; /* ★ v1.506.0 「確認繳交」改「甄選投稿」+說明;皮膚參考加「新皮膚」組 */ void 'v1.505.0'; /* ★ v1.505.0 圖層透明度放大調節條(iPad) */ void 'v1.504.0'; /* ★ v1.504.0(2026-12-02 09:46・老師「繳交的髮型要求刪除」)— 美術設計師皮膚繳交基本標準移除「💇 有頭髮」(DSG v1.3.3);其餘不變 */ void 'v1.503.0'; /* ★ v1.503.0(2026-12-02 09:07・老師「黃懋安和陳叡智在創藝工坊玩一關就會突然登出」「現在做」;09:14「沒有錯誤回報可以按」)— 小遊戲版登入守護:登入盾 30 分鐘(mgShieldStart)、假登出救回條件修正(上一位登出不再擋下一位、救回中重複 null 吞掉、上限 12 次)、IndexedDB 一直斷 ⇒ 分頁改 SESSION 保存再接回(重試 3 次)、不救的原因寫進登入紀錄(40 筆);登入異常自動回報(mgAuthPendMark/mgAuthAutoReport → bugReports page minigame-auth) */ void 'v1.502.0'; void 'v1.501.0'; /* ★ v1.502.0(2026-12-02 07:26・老師「優化美術設計師的筆刷:畫布解析度 +50%(舊存檔也套用)、右上角畫布顯示比例長條、液化更清晰+可調擴散度」「改好上傳」)— 只改設計師兩支檔(DSG_FILE_VER v1.3.2)+ sw;小遊戲本體/荒島/創藝零改動(island_db ?v= 不跟) */ void 'v1.500.0'; /* ★ v1.501.0(2026-12-02)老師:這次寵物技能和圖鑑大改版做成「🆕 近期更新內容」公告(07:12 改名、補稀有度/成長率/重複遇到/放生/阿獺新商品說明)— 每天第一次回營地自動跳(仿大對抗新角公告:✕ 關閉/🌙 今日不再顯示/📖 去夥伴圖鑑),公告到 12/16,營地選單可重看(islPetNews2Open/islPetNews2Auto/ISL_NEWS2) */ /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
 void 'v1.472.0';   /* ★ v1.472.0(2026-11-27 21:10・老師「寵物個體化第 3 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 5/9/11 節,裁定 D/L/M/N)— ①本島 19 種專屬池 ISL_PX(各 4 天賦+4 技能,每隻隨機帶 2+2;舊存檔用 uid|id 固定種子補抽;外島 12 種下一次)②天賦走 islPetTal/islPartyTal 單一出口(+islPxTal,數值吃品級)③戰鬥 3 招:u.xcmds/u.xcd,每招各自冷卻+公共冷卻 2,自動 islBtCmdPick、手動預覽視窗每招一顆鈕④📘 訓練書 ISL.pxBook(阿獺常駐 500/萬獸之王 400,夥伴卡「換技能」自選)⑤星盤馴獸星域 islPxInit 只改效果與說明(幸運 8%/馴獸之心 SR+3 SSR+1/心有靈犀 傳承 50%/羈絆守護 升階+3/萬獸共鳴 每隻 SR+ +1% 最多 3/萬獸之王 升階+5 訓練書 8 折)⑥說明頁 ISL_PET_NEWS_V 2→3;反彈/自我修復/每回合補全隊/閃開 四條戰鬥紀錄改成通用文字。 */
 void 'v1.471.0';   /* ★ v1.471.0(2026-11-27 21:01・老師「遇到寵物如果身上剛好沒有攜帶食物,寵物現在會留在原地等待(用寵物在營地的角色圖即可),最多等到主角睡覺之前都可以來招募。主角睡覺後寵物就會離去等下次再遇。」)— 一般遭遇(islPetEncounterOpen)與重複遭遇(islPetDupOpen)沒食物 ⇒ islPetWaitAdd 登記 ISL.petWait(種類/區/日/座標/重複時先抽好的那一隻),場景畫營地同款角色圖+「🍽 等你帶○○來」泡泡(islPetWaitPaint,進場景時畫);主角走近 <100px 自動再開遭遇視窗(islTick 移動時 islPetWaitNear;走開 >150px 才再觸發);送出食物 islPetWaitDel;睡覺換日 islNewDay → islPetWaitClear(日誌「等不到你,回到森林裡了」)。等待的那一隻跨重讀檔編號被占用 ⇒ islPetGet 重新給號。含 v1.470.0(寵物個體化第 2 輪,尚未上傳)。island_db 零改動。 */
 void 'v1.470.0';   /* ★ v1.470.0(2026-11-27 20:35・老師「寵物個體化第 2 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 7/8/10 節)— ①重複遭遇:這一區沒有沒收服的夥伴時,已擁有的種類採集類活動成功 6% 再遇到(同種一天 1 次,ISL.petDupDay),🌈 傳說擁有過後在原調查區 2%;以前答過題 ⇒ 送喜歡的食物就加入(裁定 E);NPC 4 位唯一;阿獺換購的在夥伴卡「🦦 再換一隻」。②營地空間提示「還能再收留幾隻(n/2)」+ 先看新來這一隻(islPetMiniHtml)。③滿 2 隻 ⇒ 三選一 islPetDupChoose(放生一隻舊的換新的/放棄新的,食物不退)。④🍃 放生 islPetReleaseOpen:裝備卸回、離開編組/出來逛,回饋貝幣 N20/R40/SR80/SSR150 + 1 份最愛食物,經驗傳承 30% 自選對象(可給三選一的新來的),離別禮 🍇 islPetReleaseFruitP,SR 以上再確認,日誌附自然教育小語;放生最後一隻可以,圖鑑保留(petDex),之後再遇到送食物就回來;傳說任務改看 islPetEver。⑤⬆ 打倒頭目升階:撐到戰鬥結束(沒倒下、沒被旋風吹走 _wasGone)的夥伴每隻頭目 10%(islPetsGainAfterWin)。⑥同種 2 隻前置:islPetCount 改「幾種」、islPetIndN 個體數、選隊友一隻一張卡(同格換同種另一隻 OK)、圖鑑 ×2/🍃、物品包餵食/飽足標籤/夜襲守衛改個體、章節外島夥伴數只算種類。⑦📢 說明頁 ISL_PET_NEWS_V 1→2(三張 NEW 卡)。island_db 零改動。 */
@@ -23952,9 +23964,9 @@ function islSnapCell(cx, cy, maxR){
   }
   return null;
 }
-function islWalkable(px, py){   /* 小人碰撞框:腳下 1 格寬 × 0.6 格高;★ v1.109.0 水域('~')全面禁止進入,不再只是減速 */
+function islWalkable(px, py){   /* 小人碰撞框:腳下 1 格寬 × 0.6 格高;★ v1.109.0 水域('~')全面禁止進入,不再只是減速;★ v1.523.0 岸邊淺水(islShallow)可以走 */
   var C = 64, x0 = Math.floor((px - 20) / C), x1 = Math.floor((px + 20) / C), y0 = Math.floor((py - 30) / C), y1 = Math.floor((py - 2) / C), x, y, c;
-  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){ c = islMaskAt(x, y); if(c === '#' || c === '~' || (c === 'v' && !(typeof islSeaVineOpen === 'function' && islSeaVineOpen()))) return false; } }
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){ c = islMaskAt(x, y); if(c === '#' || (c === '~' && !islShallow(x, y)) || (c === 'v' && !(typeof islSeaVineOpen === 'function' && islSeaVineOpen()))) return false; } }
   return true;
 }
 function islCell(px, py){ return { x: Math.floor(px / 64), y: Math.floor(py / 64) }; }
@@ -24560,6 +24572,7 @@ function islTapToMove(vx, vy, run){
      貼著水/藤蔓斜走同樣會卡住。三處(islBfs 走格、禁斜穿、islJump 落點)一律改走這一支。 */
 function islCellOpen(x, y){
   var c = islMaskAt(x, y);
+  if(c === '~') return islShallow(x, y);   /* ★ v1.523.0 */
   return c === '.' || (c === 'v' && typeof islSeaVineOpen === 'function' && islSeaVineOpen());
 }
 function islBfs(from, to){
@@ -27756,7 +27769,7 @@ function islCampObsMask(im){
   ISL_OBS_MASK[src] = m;
   return m;
 }
-var ISL_OBS_RX = 0.8, ISL_OBS_RY = 0.6, ISL_OBS_PASS = { rug: 1, roundrug: 1, picnic: 1, cushion: 1 };
+var ISL_OBS_RX = 0.8, ISL_OBS_RY = 0.6, ISL_OBS_PASS = { rug: 1, roundrug: 1, picnic: 1, cushion: 1, pool: 1, lotuspond: 1 };   /* ★ v1.523.0 水池/荷花池可以走進去(跳進水裡) */
 function islCampObsPassId(id){ var A; if(!id) return false; if(ISL_OBS_PASS[id]) return true; try{ A = islDecoActDef(id); }catch(_e){ A = null; } return !!(A && A.a === 'walk'); }
 function islCampObsList(){
   var g = $('isl-camp-grid'), now = Date.now(), gr, out = [], els, i, el, im, r, L, o, w, h, x1, x2, yb, mk, x0, parts, bx1, bx2, by1, by2, ri, ci, pr;
@@ -27814,12 +27827,12 @@ function islCampSegOk(O, a, b){
   for(i = 1; i <= n; i++){ t = i / n; if(islCampObsHit(O, a.x + dx * t, a.y + dy * t)) return false; }
   return true;
 }
-function islCampPath(a, b){
-  var O = islCampObsActive(a, b), S = 2, NX = 50, NY = 50, N = NX * NY, si, gi, gS, fS, came, closed, heap, cur, cx, cy, k, nx, ny, ni, d, ng, pts, sm, j, last, DIRS, ii;
+function islCampPath(a, b, O0, freeF){   /* ★ v1.522.0 O0/freeF 給小木屋室內共用同一套 A*(房間座標) */
+  var O = O0 || islCampObsActive(a, b), S = 2, NX = 50, NY = 50, N = NX * NY, si, gi, gS, fS, came, closed, heap, cur, cx, cy, k, nx, ny, ni, d, ng, pts, sm, j, last, DIRS, ii;
   if(!O.length || islCampSegOk(O, a, b)) return [];
   function idx(x, y){ return islClamp(Math.round((y - S / 2) / S), 0, NY - 1) * NX + islClamp(Math.round((x - S / 2) / S), 0, NX - 1); }
   function ptx(i){ return (i % NX) * S + S / 2; } function pty(i){ return Math.floor(i / NX) * S + S / 2; }
-  function ok(i){ return i === si || i === gi || islCampFree(O, ptx(i), pty(i)); }
+  function ok(i){ return i === si || i === gi || (freeF || islCampFree)(O, ptx(i), pty(i)); }
   function hcost(i){ var ex = ptx(i) - b.x, ey = pty(i) - b.y; return Math.sqrt(ex * ex + ey * ey); }
   function push(i, f){ heap.push([f, i]); var c = heap.length - 1, p, t; while(c > 0){ p = (c - 1) >> 1; if(heap[p][0] <= heap[c][0]) break; t = heap[p]; heap[p] = heap[c]; heap[c] = t; c = p; } }
   function pop(){ var top = heap[0], e = heap.pop(), c = 0, l, r, m, t; if(heap.length){ heap[0] = e; for(;;){ l = c * 2 + 1; r = l + 1; m = c; if(l < heap.length && heap[l][0] < heap[m][0]) m = l; if(r < heap.length && heap[r][0] < heap[m][0]) m = r; if(m === c) break; t = heap[m]; heap[m] = heap[c]; heap[c] = t; c = m; } } return top; }
@@ -30969,10 +30982,26 @@ function islCmdRingPaint(){
       }
       if(!el.classList.contains('open')) return;
       if($('island-root').classList.contains('inbattle')) return;   /* 戰鬥中整組隱藏,保險再擋一次 */
-      islCmdUse(k, false);
-      el._sig = ''; islCmdRingPaint();
+      islCmdRingAsk(k);   /* ★ v1.520.0 老師「環狀列表點了之後說明視窗按確認使用(消耗多少AP)也可以取消」— 不再一點就直接用 */
     });
   }
+}
+/* ★ v1.520.0(2026-12-03・老師「右下角的野外技能環狀列表,點了之後說明視窗按確認使用(消耗多少AP)也可以取消」)—
+   環狀列表的技能改成先跳說明:圖示+名稱+效果說明+要花多少 AP / 目前剩多少,按「確認使用(⚡N)」才真的呼叫 islCmdUse,
+   按「取消」或 ✕ 就什麼都不扣。今天已用過/AP 不夠時,確認鈕直接換成「知道了」,不讓玩家按了才被拒絕。 */
+function islCmdRingAsk(k){
+  var db = islDB(), d = db.SK_CMDS[k], used, ok, h;
+  if(!d) return;
+  used = (d.once === 'day' && islCmdDayUsed(k)); ok = !used && ISL.ap >= d.ap;
+  playSfx('sfx-tap', 0.3);
+  h = '<h3>' + d.e + ' ' + islEsc(d.n) + '</h3><p>' + islEsc(d.d) + '</p>' +
+      '<p class="isl-crask">要花 <b>⚡' + d.ap + ' AP</b>(你現在有 ⚡' + ISL.ap + ')' + (d.once === 'day' ? '・每天限用 1 次' : '') + '</p>' +
+      (used ? '<p class="isl-crask no">今天已經用過了,明天再來吧!</p>' : (ISL.ap < d.ap ? '<p class="isl-crask no">AP 不夠,還差 ⚡' + (d.ap - ISL.ap) + '。</p>' : ''));
+  if(!ok){ islModal(h, [{ t: '知道了' }]); return; }
+  islModal(h, [
+    { t: '取消', cls: '' },
+    { t: '確認使用(⚡' + d.ap + ')', cls: 'gold', cb: function(){ var r = $('isl-cmdring'); islCmdUse(k, false); if(r) r._sig = ''; islCmdRingPaint(); } }
+  ]);
 }
 /* ★ v1.324.0 通用「每天限用 N 次」旗標(目前只有 once:'day'=1 次):以後其他指令要做每天限用,
    直接在 D.SK_CMDS 掛上 once:'day' 就會自動吃到這裡的擋用/顯示邏輯,不必各自再寫一顆專用旗標。 */
@@ -34039,7 +34068,7 @@ window.islDecoActStart = function(i){
   if(ctx === 'cabin'){   /* 屋內:走房間座標(夾在可走梯形裡;錨點在梯形外一點點時走到最近點,抵達後直接放上去) */
     rd = islCabinRoomDef(room); c = islCabinClampPt(rd, an.x, an.y);
     if(islCabinDist(_IS.cabin.p.x, _IS.cabin.p.y, c.x, c.y) < 0.8){ setTimeout(cb, 40); return; }
-    _IS.cabin.walk = { x: c.x, y: c.y, run: false, cb: cb, act: 1 };
+    islCabinWalkSet(c.x, c.y, false, cb, 1);   /* ★ v1.522.0 繞過家具 */
     islCampRafStart();
     return;
   }
@@ -34787,7 +34816,7 @@ function islCabinGoDoor(to){
   if(!d){ if(to === 'out') islCabinClose(); return; }
   c = islCabinClampPt(rd, d.x, d.y);
   if(islCabinDist(C.p.x, C.p.y, c.x, c.y) < ISL_CABIN_DOOR_R){ islCabinUseDoor(to); return; }
-  C.walk = { x: c.x, y: c.y, run: false, cb: function(){ islCabinUseDoor(to); } };
+  islCabinWalkSet(c.x, c.y, false, function(){ islCabinUseDoor(to); });   /* ★ v1.522.0 繞過家具 */
   islCampRafStart();
 }
 function islCabinTapWalk(px, py){
@@ -34796,7 +34825,7 @@ function islCabinTapWalk(px, py){
   r = room.getBoundingClientRect(); if(!r.width || !r.height) return;
   if(C.tapAt && (islNow() - C.tapAt) < 320){ run = true; C.tapAt = 0; } else C.tapAt = islNow();
   c = islCabinClampPt(islCabinRoomDef(C.room), (px - r.left) / r.width * 100, (py - r.top) / r.height * 100);
-  C.walk = { x: c.x, y: c.y, run: run, cb: null };
+  islCabinWalkSet(c.x, c.y, run, null);   /* ★ v1.522.0 繞過家具 */
   islCampRafStart();
 }
 function islCabinFloorClick(ev){
@@ -34823,13 +34852,17 @@ function islCabinTick(dt){
     dist = Math.sqrt(vx * vx + vy * vy); if(dist > 1){ vx /= dist; vy /= dist; }
     running = islRunningNow('isl-camp-char'); moving = true;
   } else if(w){
-    dx = (w.x - p.x) * 1.6; dy = w.y - p.y; dist = Math.sqrt(dx * dx + dy * dy);
-    if(dist < 0.6){
+    if(w.path && w.path.length){   /* ★ v1.522.0 先走繞過家具的中途點 */
+      dx = (w.path[0].x - p.x) * 1.6; dy = w.path[0].y - p.y; dist = Math.sqrt(dx * dx + dy * dy);
+      if(dist < 0.6){ w.path.shift(); dx = (w.x - p.x) * 1.6; dy = w.y - p.y; if(w.path.length){ dx = (w.path[0].x - p.x) * 1.6; dy = w.path[0].y - p.y; } dist = Math.sqrt(dx * dx + dy * dy); }
+    } else { dx = (w.x - p.x) * 1.6; dy = w.y - p.y; dist = Math.sqrt(dx * dx + dy * dy); }
+    if(dist < 0.6 && !(w.path && w.path.length)){
       p.x = w.x; p.y = w.y; cb = w.cb; C.walk = null;
       islCampCharPlace(); islCharPaint('idle', 'isl-camp-char', true); islCabinStepSync(false);
       if(cb) setTimeout(cb, 40);
       return;
     }
+    if(dist < 0.0001) return;
     vx = dx / dist; vy = dy / dist; running = !!w.run; moving = true;
   }
   if(!moving){ islCharPaint('idle', 'isl-camp-char', true); islCabinStepSync(false); return; }
@@ -34837,6 +34870,7 @@ function islCabinTick(dt){
   step = spd * dt; if(w && step > dist) step = dist;
   ox = p.x; oy = p.y;
   nr = islCabinClampPt(rd, p.x + vx * step / 1.6, p.y + vy * step);
+  if(!w) nr = islCabinMoveSlide(rd, p, nr);   /* ★ v1.522.0 方向盤/鍵盤:撞到家具就貼著滑 */
   p.x = nr.x; p.y = nr.y;
   moved = islCabinDist(ox, oy, p.x, p.y) > 0.0005 || dt === 0;
   if(Math.abs(vx) > Math.abs(vy)) _IS.campDir = vx > 0 ? 'r' : 'l'; else _IS.campDir = vy < 0 ? 'u' : 'd';
@@ -34853,6 +34887,243 @@ function islCabinTick(dt){
     if((vx * dx + vy * dy) / ol > 0.55 || (w && w.cb)){ islCabinUseDoor(D.to); return; }
   }
 }
+/* ══ ★ v1.522.0(2026-12-03・老師「小屋內的家具也要有合理的障礙和遮擋」)══
+   把營地那套(v1.478.0 障礙繞路 / v1.492.0 透明度遮罩 / v1.495.0 前後遮擋)搬進小木屋,座標換成房間 %(x = left%,y = 腳底離頂端 %):
+   ① 障礙:量每件 .isl-cfur 的圖(含縮放/翻轉),讀圖片透明度取腳底那幾列(islCampObsMask,讀不到就退回「寬中間 70%、高最下 30%」方框),
+      再外擴主角半身。平的東西(地毯/步道/野餐墊/坐墊/可踩的)不擋。起點或終點所在的那件這次不算(坐在床上起身、走去家具互動不會卡)。
+   ② 點地板/走去門口/走去家具互動:共用 islCampPath 的 A*(傳入屋內障礙與可走梯形);找不到路就照舊直走(不讓學生點了沒反應)。
+      方向盤/鍵盤:撞到就貼著滑(先只動 x、再只動 y)。
+   ③ 遮擋:主角腳底在家具底線「後面」且外框重疊 ⇒ 把那件家具複製一份(.isl-occ-cover,不吃點擊)疊在主角上面;
+      在家具前面就不擋。地面類型(資料 z:1、可踩的)與正在互動的那件不整件蓋住主角(椅背仍由 islDecoActCover 處理)。家具彼此的圖層 1~9 不變。 */
+var ISL_CAB_RX = 1.1, ISL_CAB_RY = 0.9;
+function islCabinObsList(){
+  var C = _IS.cabin, room = $('isl-cabin-room'), now = Date.now(), out = [], rr, list, els, i, el, o, im, r, w, h, x0, yt, mk, ri, ci, a0, a1, pr, bx1, bx2, by1, by2, parts, fl;
+  if(!C || !room) return out;
+  if(_IS.cabObs && _IS.cabObsK === C.room && now - _IS.cabObsT < 300) return _IS.cabObs;
+  _IS.cabObs = out; _IS.cabObsT = now; _IS.cabObsK = C.room;
+  rr = room.getBoundingClientRect(); if(!(rr.width > 0 && rr.height > 0)) return out;
+  list = islCabinRoom(C.room);
+  els = room.querySelectorAll('.isl-cfur[data-i]:not(.isl-occ-cover):not(.isl-act-cover)');
+  for(i = 0; i < els.length; i++){
+    el = els[i]; o = list[+el.getAttribute('data-i')];
+    if(!o || islCampObsPassId(o.id)) continue;
+    im = el.querySelector('img'); if(im && im.style.display === 'none') im = null;
+    if(!im) im = el.querySelector('.isl-noimg');
+    r = (im || el).getBoundingClientRect(); if(!(r.width > 0 && r.height > 0)) continue;
+    w = r.width / rr.width * 100; h = r.height / rr.height * 100; x0 = (r.left - rr.left) / rr.width * 100; yt = (r.top - rr.top) / rr.height * 100;
+    mk = (im && im.tagName === 'IMG') ? islCampObsMask(im) : null; fl = el.classList.contains('flip');
+    if(mk){
+      parts = []; bx1 = 1e9; bx2 = -1e9; by1 = 1e9; by2 = -1e9;
+      for(ri = 0; ri < mk.length; ri++){
+        for(ci = 0; ci < mk[ri].length; ci++){
+          a0 = mk[ri][ci][0]; a1 = mk[ri][ci][1]; if(fl){ var t0 = ISL_OBS_MCW - a1; a1 = ISL_OBS_MCW - a0; a0 = t0; }
+          pr = { x1: x0 + w * a0 / ISL_OBS_MCW - ISL_CAB_RX, x2: x0 + w * a1 / ISL_OBS_MCW + ISL_CAB_RX,
+                 y1: yt + h * (ISL_OBS_MCH - ISL_OBS_FOOT + ri) / ISL_OBS_MCH - ISL_CAB_RY, y2: yt + h * (ISL_OBS_MCH - ISL_OBS_FOOT + ri + 1) / ISL_OBS_MCH + ISL_CAB_RY };
+          parts.push(pr);
+          if(pr.x1 < bx1) bx1 = pr.x1; if(pr.x2 > bx2) bx2 = pr.x2; if(pr.y1 < by1) by1 = pr.y1; if(pr.y2 > by2) by2 = pr.y2;
+        }
+      }
+      if(parts.length) out.push({ x1: bx1, x2: bx2, y1: by1, y2: by2, parts: parts, i: +el.getAttribute('data-i') });
+      continue;
+    }
+    if(w * 0.7 < 0.5) continue;
+    out.push({ x1: x0 + w * 0.15 - ISL_CAB_RX, x2: x0 + w * 0.85 + ISL_CAB_RX, y1: yt + h * 0.70 - ISL_CAB_RY, y2: yt + h + ISL_CAB_RY, i: +el.getAttribute('data-i') });
+  }
+  return out;
+}
+function islCabinObsActive(a, b){
+  var L = islCabinObsList(), out = [], i, ac = _IS.campAct;
+  for(i = 0; i < L.length; i++){
+    if(ac && ac.ctx === 'cabin' && ac.i === L[i].i) continue;
+    if(islCampObsIn(L[i], a.x, a.y)) continue; if(b && islCampObsIn(L[i], b.x, b.y)) continue;
+    out.push(L[i]);
+  }
+  return out;
+}
+function islCabinMoveSlide(rd, p, nr){
+  var O = islCabinObsActive(p, null), c;
+  if(!O.length || !islCampObsHit(O, nr.x, nr.y)) return nr;
+  c = islCabinClampPt(rd, nr.x, p.y); if(!islCampObsHit(O, c.x, c.y)) return c;
+  c = islCabinClampPt(rd, p.x, nr.y); if(!islCampObsHit(O, c.x, c.y)) return c;
+  return { x: p.x, y: p.y };
+}
+function islCabinWalkSet(x, y, run, cb, act){
+  var C = _IS.cabin, rd, O, P = null, a, b;
+  if(!C) return;
+  C.walk = { x: x, y: y, run: !!run, cb: cb || null };
+  if(act) C.walk.act = 1;
+  try{
+    if(C.p){
+      rd = islCabinRoomDef(C.room); a = { x: C.p.x, y: C.p.y }; b = { x: x, y: y };
+      O = islCabinObsActive(a, b);
+      if(O.length) P = islCampPath(a, b, O, function(O2, px, py){ var c = islCabinClampPt(rd, px, py); if(Math.abs(c.x - px) > 0.05 || Math.abs(c.y - py) > 0.05) return false; return !islCampObsHit(O2, px, py); });
+      if(P && P.length) C.walk.path = P;
+    }
+  }catch(_cw){}
+  islCampRafStart();
+}
+function islCabinOccClear(){
+  var f = $('isl-cabin-fur'), olds, k;
+  if(f){ olds = f.querySelectorAll('.isl-occ-cover'); for(k = 0; k < olds.length; k++){ if(olds[k].parentNode) olds[k].parentNode.removeChild(olds[k]); } }
+  _IS.cabOccSig = '';
+}
+function islCabinOccTick(){
+  var C = _IS.cabin, room = $('isl-cabin-room'), f = $('isl-cabin-fur'), ch = $('isl-camp-char'), rr, cr, foot, list, els, i, el, o, im, r, yt, h, base, mk, lowR, ri, plan = [], sig = '', covs, cl, kids, k, ac = _IS.campAct, acEl = null;
+  if(!C || !room || !f || !islCabinHasChar() || _IS.screen !== 'camp' || f.querySelector('.drag')){ if(_IS.cabOccSig || (f && f.querySelector('.isl-occ-cover'))) islCabinOccClear(); return; }
+  rr = room.getBoundingClientRect(); if(!(rr.width > 0 && rr.height > 0)) return;
+  ch.style.setProperty('z-index', '10', 'important');
+  cr = ch.getBoundingClientRect(); foot = C.p.y;
+  list = islCabinRoom(C.room);
+  function baseOf(e){
+    var m = e.querySelector('img'), q, hh, tt, mm, lr, j;
+    if(m && m.style.display === 'none') m = null; if(!m) m = e.querySelector('.isl-noimg');
+    q = (m || e).getBoundingClientRect(); if(!(q.width > 0 && q.height > 0)) return null;
+    hh = q.height / rr.height * 100; tt = (q.top - rr.top) / rr.height * 100;
+    mm = (m && m.tagName === 'IMG') ? islCampObsMask(m) : null; lr = -1;
+    if(mm){ for(j = 0; j < mm.length; j++){ if(mm[j] && mm[j].length) lr = j; } }
+    return { r: q, base: lr >= 0 ? tt + hh * (ISL_OBS_MCH - ISL_OBS_FOOT + lr + 0.5) / ISL_OBS_MCH : tt + hh };
+  }
+  if(ac && ac.ctx === 'cabin' && ac.i >= 0){ acEl = f.querySelector('.isl-cfur[data-i="' + ac.i + '"]'); var ab = acEl ? baseOf(acEl) : null; if(ab) foot = ab.base; }
+  els = f.querySelectorAll('.isl-cfur[data-i]:not(.isl-occ-cover):not(.isl-act-cover)');
+  for(i = 0; i < els.length; i++){
+    el = els[i]; o = list[+el.getAttribute('data-i')];
+    if(el === acEl || islOccSkipDeco(o)) continue;
+    var B = baseOf(el); if(!B) continue; r = B.r;
+    if(foot >= B.base - 0.3) continue;   /* 主角在它前面 */
+    if(cr.right <= r.left || cr.left >= r.right || cr.bottom <= r.top || cr.top >= r.bottom) continue;
+    plan.push(el); sig += el.getAttribute('data-i') + ';';
+  }
+  sig += '|' + C.room + '|' + els.length;
+  covs = f.querySelectorAll('.isl-occ-cover');
+  if(sig === _IS.cabOccSig && covs.length === plan.length) return;
+  for(k = 0; k < covs.length; k++){ if(covs[k].parentNode) covs[k].parentNode.removeChild(covs[k]); }
+  for(i = 0; i < plan.length; i++){
+    cl = plan[i].cloneNode(true);
+    for(k = cl.attributes.length - 1; k >= 0; k--){ if(/^data-|^onclick$|^id$|^title$/.test(cl.attributes[k].name)) cl.removeAttribute(cl.attributes[k].name); }
+    cl.className = String(cl.className).replace(/\b(act-on|drag|isl-hold|lit|fx-[a-z]+)\b/g, '') + ' isl-occ-cover';
+    kids = cl.querySelectorAll('.dn, [id]'); for(k = 0; k < kids.length; k++){ if(kids[k].parentNode) kids[k].parentNode.removeChild(kids[k]); }
+    cl.style.zIndex = '11'; cl.style.pointerEvents = 'none'; cl.setAttribute('aria-hidden', 'true');
+    f.appendChild(cl);
+  }
+  _IS.cabOccSig = sig;
+}
+if(!window._islCabOccTimer) window._islCabOccTimer = setInterval(function(){ try{ islCabinOccTick(); }catch(_coe){} }, 180);
+/* ══ ★ v1.523.0(2026-12-03・老師「水池類的裝飾可以跳進去有水花和水聲,水中走路也有漣漪和水花聲。這也適用在野外地圖有相似條件的區域」)══
+   ① 營地/好友營地/小木屋後院的 🪨 石砌水池(pool)、🪷 荷花池(lotuspond):不再是障礙(ISL_OBS_PASS),主角腳底一踏進水面範圍
+      (圖片中央偏下的橢圓)⇒ 原地跳一下 + 大水花 + 落水聲;在水裡走 ⇒ 每步漣漪 + 小水花 + 踩水聲;站著不動 ⇒ 偶爾一圈漣漪;
+      人在水裡時下半截被水面切掉一點(.isl-wade)。貝殼噴泉是高起來的石台,不算。
+   ② 野外:岸邊「淺水」= 緊貼陸地的那一圈水格('~' 且上下左右有可走格),而且那片水要夠寬(橫向或直向往兩邊 4 格內都碰到陸地 = 窄溪,不算淺水)
+      ⇒ 窄溪照舊要跳過去或找橋,湖邊/海邊/池塘邊可以下水踩。islWalkable/islCellOpen 認得淺水,點地尋路也會走。
+   ③ 水聲用 WebAudio 即時合成(濾波白噪音 + 水滴音),不需要新音檔;⚙ 關掉操作音效或音效音量 0 時不出聲。 */
+var ISL_POOL_IDS = { pool: 1, lotuspond: 1 };
+function islShallow(x, y){
+  var sc = _IS.scene, m, H, W, cx, cy, out, k, nearL, dl, dr, du, dd, i;
+  if(!sc || !sc.mask || String(_IS.zone || '').indexOf('deep_') === 0) return false;   /* 深海區本來就在水下,不另外算淺水 */
+  if(!sc._shw || sc._shw.m !== sc.mask){
+    m = sc.mask; H = m.length; W = m[0].length; out = {};
+    function land(a, b){ if(b < 0 || b >= H || a < 0 || a >= W) return false; var ch = m[b].charAt(a); return ch === '.'; }
+    function wat(a, b){ return b >= 0 && b < H && a >= 0 && a < W && m[b].charAt(a) === '~'; }
+    function run(a, b, ddx, ddy){ for(i = 1; i <= 4; i++){ if(!wat(a + ddx * i, b + ddy * i)) return land(a + ddx * i, b + ddy * i) ? i : 99; } return 99; }
+    for(cy = 0; cy < H; cy++){ for(cx = 0; cx < W; cx++){
+      if(m[cy].charAt(cx) !== '~') continue;
+      nearL = land(cx - 1, cy) || land(cx + 1, cy) || land(cx, cy - 1) || land(cx, cy + 1);
+      if(!nearL) continue;
+      dl = run(cx, cy, -1, 0); dr = run(cx, cy, 1, 0); du = run(cx, cy, 0, -1); dd = run(cx, cy, 0, 1);
+      if((dl < 99 && dr < 99) || (du < 99 && dd < 99)) continue;   /* 兩岸都很近 = 窄溪/小水道 ⇒ 不給踩 */
+      out[cx + ',' + cy] = 1;
+    } }
+    sc._shw = { m: sc.mask, s: out };
+  }
+  return !!sc._shw.s[x + ',' + y];
+}
+function islWaterSfx(big){
+  var ctx, vol, now, len, buf, d, i, src, f, g, o, og, t;
+  try{
+    if(!ISL || (ISL.flags && ISL.flags.opSfxOff) || _mgVolSfx <= 0 || document.hidden) return;
+    ctx = _sfxCtx(); if(!ctx || ctx.state !== 'running') return;
+    vol = Math.max(0, Math.min(1, (big ? 0.9 : 0.35) * MG_SFX_BASE * _mgVolSfx)); now = ctx.currentTime;
+    len = big ? 0.7 : 0.22;
+    buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * len), ctx.sampleRate); d = buf.getChannelData(0);
+    for(i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, big ? 2.2 : 3);
+    src = ctx.createBufferSource(); src.buffer = buf;
+    f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.9;
+    f.frequency.setValueAtTime(big ? 2400 : 1600 + Math.random() * 500, now); f.frequency.exponentialRampToValueAtTime(big ? 420 : 650, now + len);
+    g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now); src.stop(now + len + 0.02);
+    for(i = 0; i < (big ? 4 : 1); i++){   /* 水滴「咚」:很短的正弦往上滑 */
+      t = now + (big ? 0.08 + i * 0.07 + Math.random() * 0.05 : 0.03 + Math.random() * 0.04);
+      o = ctx.createOscillator(); og = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(500 + Math.random() * 400, t); o.frequency.exponentialRampToValueAtTime(1300 + Math.random() * 700, t + 0.06);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(vol * (big ? 0.35 : 0.25), t + 0.008); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t + 0.1);
+    }
+  }catch(_ws){}
+}
+function islWaterFx(ch, kind){
+  var par = ch && ch.parentNode, pr, k, cr, w, z, el, i, n, d;
+  if(!par) return;
+  pr = par.getBoundingClientRect(); k = (par.offsetWidth > 0 && pr.width > 0) ? pr.width / par.offsetWidth : 1;
+  cr = ch.getBoundingClientRect(); w = Math.max(18, cr.width / k * (kind === 'big' ? 0.95 : 0.7));
+  z = parseInt(window.getComputedStyle(ch).zIndex, 10); if(isNaN(z)) z = 5;
+  function put(e, zz){
+    e.style.left = ch.style.left;
+    if(ch.style.bottom && ch.style.bottom !== 'auto'){ e.style.bottom = ch.style.bottom; e.style.top = 'auto'; } else { e.style.top = ch.style.top; e.style.bottom = 'auto'; e.style.marginTop = (-w * 0.17) + 'px'; }
+    e.style.zIndex = String(zz); par.appendChild(e);
+    setTimeout(function(){ if(e.parentNode) e.parentNode.removeChild(e); }, 1300);
+  }
+  n = kind === 'big' ? 2 : 1;
+  for(i = 0; i < n; i++){ el = document.createElement('div'); el.className = 'isl-wrip'; el.style.width = w + 'px'; el.style.height = (w * 0.34) + 'px'; el.style.marginLeft = (-w / 2) + 'px'; el.style.marginBottom = (-w * 0.17) + 'px'; el.style.animationDelay = (i * 0.22) + 's'; put(el, Math.max(0, z - 1)); }
+  if(kind === 'rip') return;
+  n = kind === 'big' ? 9 : 3;
+  for(i = 0; i < n; i++){
+    d = document.createElement('div'); d.className = 'isl-wdrop';
+    d.style.setProperty('--dx', ((Math.random() * 2 - 1) * w * (kind === 'big' ? 0.7 : 0.4)).toFixed(1) + 'px');
+    d.style.setProperty('--dy', (-(0.35 + Math.random() * 0.5) * w * (kind === 'big' ? 1.1 : 0.5)).toFixed(1) + 'px');
+    d.style.width = d.style.height = Math.max(3, w * (kind === 'big' ? 0.09 : 0.07)) + 'px';
+    d.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
+    put(d, z + 1);
+  }
+}
+function islWaterWhere(){   /* 回傳 { ch, inW }:主角現在是不是站在水裡 */
+  var ch, r, fx, fy, L, els, i, el, o, im, q, ex, ey, rx, ry, c;
+  if(_IS.screen === 'zone'){
+    ch = $('isl-char'); if(!ch || !_IS.scene) return null;
+    c = islCell(_IS.cx, _IS.cy - 12);
+    return { ch: ch, inW: islMaskAt(c.x, c.y) === '~' };
+  }
+  if(_IS.screen !== 'camp') return null;
+  ch = $('isl-camp-char'); if(!ch || !ch.offsetParent) return null;
+  r = ch.getBoundingClientRect(); if(!(r.width > 0)) return null;
+  fx = r.left + r.width / 2; fy = r.bottom - r.height * 0.04;
+  if(islCabinHasChar()){ L = islCabinRoom(_IS.cabin.room); els = document.querySelectorAll('#isl-cabin-fur .isl-cfur[data-i]:not(.isl-occ-cover):not(.isl-act-cover)'); }
+  else { try{ L = islActList(islActCtx()); }catch(_l){ L = []; } els = document.querySelectorAll('#isl-camp-deco .isl-deco[data-d]:not(.isl-occ-cover):not(.isl-act-cover)'); }
+  for(i = 0; i < els.length; i++){
+    el = els[i]; o = L[+(el.getAttribute('data-d') || el.getAttribute('data-i'))];
+    if(!o || !ISL_POOL_IDS[o.id]) continue;
+    im = el.querySelector('img'); if(im && im.style.display === 'none') im = null; if(!im) im = el.querySelector('.isl-noimg');
+    q = (im || el).getBoundingClientRect(); if(!(q.width > 0)) continue;
+    ex = q.left + q.width / 2; ey = q.top + q.height * 0.6; rx = q.width * 0.38; ry = q.height * 0.27;
+    if(((fx - ex) * (fx - ex)) / (rx * rx) + ((fy - ey) * (fy - ey)) / (ry * ry) <= 1) return { ch: ch, inW: true };
+  }
+  return { ch: ch, inW: false };
+}
+function islWaterTick(){
+  var W = islWaterWhere(), S = _IS.wst || (_IS.wst = { on: false, ch: null, x: 0, y: 0, rT: 0, sT: 0 }), now = Date.now(), r, mv;
+  if(!W || !W.inW){ if(S.on){ S.on = false; if(S.ch) S.ch.classList.remove('isl-wade'); if(W && W.ch === S.ch && S.ch.offsetParent){ islWaterFx(S.ch, 'step'); islWaterSfx(false); } } return; }
+  r = W.ch.getBoundingClientRect(); mv = Math.abs(r.left - S.x) + Math.abs(r.bottom - S.y) > 1.2; S.x = r.left; S.y = r.bottom;
+  if(!S.on || S.ch !== W.ch){
+    if(S.ch && S.ch !== W.ch) S.ch.classList.remove('isl-wade');
+    S.on = true; S.ch = W.ch; W.ch.classList.add('isl-wade'); S.rT = now; S.sT = now;
+    if(W.ch.id === 'isl-camp-char'){ try{ islJump('isl-camp-char'); }catch(_wj){} }   /* 營地:撲通一聲跳進水池 */
+    islWaterFx(W.ch, 'big'); islWaterSfx(true);
+    return;
+  }
+  if(mv){
+    if(now - S.rT > 260){ S.rT = now; islWaterFx(W.ch, now - S.sT > 330 ? 'step' : 'rip'); }
+    if(now - S.sT > 330){ S.sT = now; islWaterSfx(false); }
+  } else if(now - S.rT > 1300){ S.rT = now; islWaterFx(W.ch, 'rip'); }
+}
+if(!window._islWaterTimer) window._islWaterTimer = setInterval(function(){ try{ islWaterTick(); }catch(_wt){} }, 90);
 /* 屋內腳步聲(循環) */
 var _cbStep = { src: null, g: null, el: null, rate: 1 };
 function islCabinStepSync(on, run){
@@ -34959,11 +35230,11 @@ function islCabinMoveOut(i){
   islModalClose(); islCabinPaint(); islDecoPaint(); islSave('cabinout');
 }
 /* 營地裝飾 → 搬進小木屋(選房間) */
-window.islCabinMoveInAsk = function(i){
+window.islCabinMoveInAsk = function(i, noOpen){
   var db = islDB(), d = ISL.camp.deco[i], def, btns = [{ t: '取消', cls: 'ghost' }], R = db.CABIN.rooms, j, nOk = 0;
   if(!d) return; def = islDecoDef(d.id);
   /* ★ v1.344.0 房間分兩種:室內三間收「不是只能戶外」的;後院(yard)只收戶外裝飾(out 或 🌳戶外頁那幾件) */
-  for(j = 0; j < R.length; j++){ (function(r){ var n = islCabinRoom(r.k).length; if(!islCabinFits(r.k, def)) return; nOk++; btns.push({ t: r.e + ' ' + r.n + '(' + n + '/' + db.CABIN.cap + ')', cls: n < db.CABIN.cap ? 'gold' : '', cb: function(){ islCabinMoveIn(i, r.k); } }); })(R[j]); }
+  for(j = 0; j < R.length; j++){ (function(r){ var n = islCabinRoom(r.k).length; if(!islCabinFits(r.k, def)) return; nOk++; btns.push({ t: r.e + ' ' + r.n + '(' + n + '/' + db.CABIN.cap + ')', cls: n < db.CABIN.cap ? 'gold' : '', cb: function(){ if(islCabinMoveIn(i, r.k, noOpen) && noOpen){ try{ islPendPaint(); }catch(_pp){} } } }); /* ★ v1.521.0 noOpen:從左側待布置送進來時不切進屋裡 */ })(R[j]); }
   if(!nOk){ toast(def.n + '沒辦法搬進小木屋'); return; }
   islModal('<h3>🏠 把 ' + def.e + ' ' + islEsc(def.n) + ' 搬進小木屋</h3><p>要放在哪裡?每個地方最多 ' + db.CABIN.cap + ' 件。' + (def.out ? '(只能擺戶外 ⇒ 只能放後院)' : '') + '</p>', btns);
 };
@@ -35160,6 +35431,39 @@ function islPendPaint(){
   _IS.pendTold = n1;
   try{ islCampLeftLayout(); }catch(_ll){}   /* ★ v1.476.0 */
 }
+/* ══ ★ v1.521.0(2026-12-03・老師「營地裝飾做出來或購買、接獲禮物而獲得後出現在營地左側時,點了可以先選送進小屋或是放進營地」)══
+   左側「🧺 拖進營地」暫放區的格子:點一下(沒有拖)⇒ 跳視窗三選一
+     🏕 放進營地 = 直接擺到「目前畫面中央」(換成營地 %,夾 4~96 / 6~94,同拖曳落點規則),之後照舊可以按住搬家/長按縮放翻轉;
+     🏠 送進小屋 = 接既有 islCabinMoveInAsk 選房間(只列放得下的房間),noOpen ⇒ 不切進屋裡,留在營地;
+     取消 = 留在暫放區。
+   還沒有小木屋 / 這件不能進屋(例如小木屋本身、設施)⇒ 不顯示「送進小屋」,改一行說明。拖曳進營地的舊玩法完全不變。 */
+function islPendTapAsk(k, i){
+  var o = islCampObj(k, i), inf, def, canIn = false, db = islDB(), R, j, h, btns;
+  if(!o || !o.pend || _IS.coop) return;
+  inf = islPendInfo({ k: k, i: i, o: o });
+  if(k === 'd'){ def = islDecoDef(o.id); if(islCabinOwned() && o.id !== 'cabin'){ R = db.CABIN.rooms; for(j = 0; j < R.length; j++){ if(islCabinFits(R[j].k, def)){ canIn = true; break; } } } }
+  playSfx('sfx-tap', 0.3);
+  h = '<h3>' + inf.e + ' ' + islEsc(inf.n) + '</h3><div style="text-align:center;margin:4px 0 6px">' + islIcoHtml(inf.img, inf.e, 96) + '</div><p>要放在哪裡呢?</p>' +
+      (k === 'd' && !canIn ? '<p style="font-size:15px;opacity:.8">' + (o.id === 'cabin' ? '小木屋要擺在營地裡。' : (!islCabinOwned() ? '還沒有小木屋,先放進營地吧(蓋好小木屋後也能再搬進去)。' : '這件沒辦法搬進小木屋。')) + '</p>' : '') +
+      '<p style="font-size:14px;opacity:.75">也可以按住它直接拖進營地想放的位置。</p>';
+  btns = [{ t: '取消', cls: '' }];
+  if(canIn) btns.push({ t: '🏠 送進小屋', cls: 'gold', cb: function(){ var ix = (ISL.camp.deco || []).indexOf(o); if(ix >= 0) islCabinMoveInAsk(ix, true); } });
+  btns.push({ t: '🏕 放進營地', cls: 'gold', cb: function(){ islPendPlaceCenter(k, o); } });
+  islModal(h, btns);
+}
+function islPendPlaceCenter(k, o){
+  var arr = k === 'b' ? (ISL.camp.slots || []) : (ISL.camp.deco || []), g = $('isl-camp-grid'), vp = $('isl-camp-viewport'), r, v, x = 50, y = 55, inf, cam;
+  if(arr.indexOf(o) < 0 || !o.pend) return;
+  if(g && vp){ r = g.getBoundingClientRect(); v = vp.getBoundingClientRect(); if(r.width > 0 && r.height > 0 && v.width > 0){ x = ((v.left + v.width / 2) - r.left) / r.width * 100; y = ((v.top + v.height * 0.55) - r.top) / r.height * 100; } }
+  o.x = Math.round(islClamp(x + (Math.random() * 8 - 4), 4, 96)); o.y = Math.round(islClamp(y + (Math.random() * 8 - 4), 6, 94)); delete o.pend; delete o.pt;
+  inf = islPendInfo({ k: k, i: arr.indexOf(o), o: o });
+  cam = _IS.campCam ? { s: _IS.campCam.s, x: _IS.campCam.x, y: _IS.campCam.y } : null;
+  islCampPaint();
+  if(cam && _IS.campCam && typeof islCampViewApply === 'function'){ _IS.campCam.s = cam.s; _IS.campCam.x = cam.x; _IS.campCam.y = cam.y; try{ islCampViewApply(); }catch(_va){} }
+  playSfx('sfx-powerup', 0.4);
+  toast('📍 ' + inf.e + ' ' + inf.n + ' 放進營地了!按住它可以再搬,長按可以縮放、翻轉');
+  islSave('pendplace');
+}
 function islPendDragBind(tray){
   var cur = null;
   function pos(ev){ var t = (ev.touches && ev.touches.length) ? ev.touches[0] : ((ev.changedTouches && ev.changedTouches.length) ? ev.changedTouches[0] : ev); return { x: t.clientX, y: t.clientY }; }
@@ -35199,7 +35503,7 @@ function islPendDragBind(tray){
     if(c.gh && c.gh.parentNode) c.gh.parentNode.removeChild(c.gh);
     if(c.el) c.el.classList.remove('drag');
     try{ var vp0 = $('isl-camp-viewport'); if(vp0) vp0.classList.remove('isl-pend-drop'); }catch(_e0){}
-    if(!c.drag){ if(c.tap) toast('按住它往右拖進營地,放到想擺的位置'); return; }
+    if(!c.drag){ if(c.tap) islPendTapAsk(c.k, c.i); return; }   /* ★ v1.521.0 點一下 = 先選「送進小屋 / 放進營地」(拖曳照舊可用) */
     cur = c;
     if(inVp(p)){ var cam = _IS.campCam ? { s: _IS.campCam.s, x: _IS.campCam.x, y: _IS.campCam.y } : null; place(p); cur = null; if(cam && _IS.campCam && typeof islCampViewApply === 'function'){ _IS.campCam.s = cam.s; _IS.campCam.x = cam.x; _IS.campCam.y = cam.y; try{ islCampViewApply(); }catch(_va){} } return; }
     cur = null; toast('要放進營地裡面喔,再拖一次');
