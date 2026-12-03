@@ -22561,18 +22561,29 @@
   // ★ v5.524.9(老師「很多學生都已經換成 SSR 和至寶」「不要讓我一位一位詳查」)— 建議收回量(全校批次與單人詳查共用同一套)
   //   順序:①多出來的持有證 ②背包裡還沒用的兌換品(含召喚卷/至寶券)③知識幣 ④自選至寶券換到的至寶 ⑤SSR/SR 卷換到的英雄 ⑥已用掉的豪華經驗書(從等級最高的英雄扣 5000 EXP/本)
   //   大件(至寶 40、SSR 30、SR 15、背包品)用「四捨五入」⇒ 不會為了差幾證多收一件;最後的零頭用經驗書(3 證)補齊。
-  window._lxpsArenaZhengSuggest = function(r){
+  window._lxpsArenaZhengSuggest = function(r, policy){
     var X0 = window._LXPS_ARENA_X || {}, E = Math.max(0, +r.excess || 0);
-    var sg = { held:null, bag:{}, coins:0, treasures:[], heroes:[], exp:[], refund:true, zheng:0, labels:[] };
+    var sg = { held:null, bag:{}, coins:0, treasures:[], heroes:[], exp:[], refund:true, zheng:0, labels:[], excess:E };
     if(E <= 0){ sg.left = 0; return sg; }
     var take = function(z){ sg.zheng += z; E -= z; };
     var cut = Math.min(E, +r.held || 0); if(cut > 0){ sg.held = (+r.held || 0) - cut; take(cut); sg.labels.push('持有證 ' + r.held + '→' + sg.held); }
+    // ★ v5.524.10(老師 2026-12-03「已經因為 BUG 用掉召喚 SSR 英雄和至寶的都不回收,但有多存的卷都回收(只回收鬥技場換的),
+    //   並且在學生登入時通知回收理由」)— 預設規則:只收 ①多出來的持有證 ②背包裡還沒用、而且是鬥技場換來的召喚卷/至寶自選卷;
+    //   已經用掉的(抽到的 SSR、選到的至寶、用掉的經驗書、知識幣)一律不收,剩下沒收回的多換量記成「結清」(sg.forgive),之後重新清查不會再抓。
+    //   要收其他東西請到「詳查/調整」手動勾選(policy:'all' 才會照舊建議收已用掉的)。
+    var _TK_KEYS = { summon_ticket_ssr:1, summon_ticket_sr:1, summon_ticket_treasure_pick:1 };
     var ids = Object.keys(r.byItem || {}).sort(function(a, b){ return ((X0[b] || {}).cost || 0) - ((X0[a] || {}).cost || 0); });
     ids.forEach(function(id){
       var x = X0[id], b = r.byItem[id]; if(E <= 0 || !x || !x.key) return;
-      var have = Math.max(0, +((r.bag || {})[x.key]) || 0), n = Math.min(have, b.n, Math.floor((E + x.cost / 2) / x.cost));
-      if(n > 0){ sg.bag[x.key] = n; take(n * x.cost); sg.labels.push('背包 ' + x.name + '×' + n); }
+      if(policy !== 'all' && !_TK_KEYS[x.key]) return;
+      var have = Math.max(0, +((r.bag || {})[x.key]) || 0), n = Math.min(have, b.n, (policy !== 'all') ? Math.ceil(E / x.cost) : Math.floor((E + x.cost / 2) / x.cost));
+      if(n > 0){ sg.bag[x.key] = n; take(n * x.cost); sg.labels.push('背包還沒用的 ' + x.name + '×' + n); }
     });
+    if(policy !== 'all'){
+      sg.left = 0; sg.forgive = Math.max(0, E);
+      if(sg.forgive > 0) sg.labels.push('已用掉的 ' + sg.forgive + ' 證不回收(結清)');
+      return sg;
+    }
     if(E > 0 && r.byItem && r.byItem.arena_x_coins_10k){
       var cN = Math.min(r.byItem.arena_x_coins_10k.n, Math.floor((E + 2) / 5), Math.floor((+r.coins || 0) / 10000));
       if(cN > 0){ sg.coins = cN * 10000; take(cN * 5); sg.labels.push('知識幣 ' + sg.coins); }
@@ -22609,7 +22620,7 @@
       bt:a.battles ? { n:a.battles.n, z:a.battles.zheng } : null, byItem:a.byItem,
       heroes:(a.heroes || []).map(function(h){ return { name:h.name, kind:h.kind, owned:h.owned, lv:(h.snap && h.snap.lv) || 1 }; }),
       treasures:(a.treasures || []).map(function(t){ return { id:t.id, name:t.name, owned:t.owned, lv:t.lv }; }),
-      sg:{ labels:sg.labels, zheng:sg.zheng, left:sg.left }, backups:(a.backups || []).length, undoable:(a.backups || []).some(function(b){ return !b.restoredAt; }) };
+      sg:{ labels:sg.labels, zheng:sg.zheng, left:sg.left, forgive:sg.forgive || 0 }, backups:(a.backups || []).length, undoable:(a.backups || []).some(function(b){ return !b.restoredAt; }) };
   };
   window._fbAdminArenaZhengCacheSave = async function(data){
     var s = JSON.stringify(data || {});
@@ -22628,7 +22639,7 @@
     var a = await window._fbAdminArenaZhengAudit(uid, opts.shared || {});
     if(!(a.excess > 0)) return { ok:true, skipped:'沒有多換', row:window._lxpsArenaZhengCompact(a) };
     var sg = window._lxpsArenaZhengSuggest(a);
-    if(!sg.zheng) return { ok:true, skipped:'沒有可收回的項目', row:window._lxpsArenaZhengCompact(a) };
+    if(!sg.zheng && !(sg.forgive > 0)) return { ok:true, skipped:'沒有可收回的項目', row:window._lxpsArenaZhengCompact(a) };
     sg.notify = opts.notify !== false; sg.why = opts.why || '';
     var res = await window._fbAdminArenaZhengReclaim(uid, sg);
     var a2 = null; try{ a2 = await window._fbAdminArenaZhengAudit(uid, opts.shared || {}); }catch(_){}
@@ -22691,7 +22702,7 @@
         }
         return Object.keys(p).length ? p : null;
       }, { label:'鬥技之證超換收回(持有證/經驗)' });
-      if(plan.held != null) done.push('持有鬥技之證改為 ' + plan.held);
+      if(plan.held != null) done.push('多出來的鬥技之證(剩下 ' + plan.held + ' 個)');
       Object.keys(tgt).forEach(function(h){ done.push(h + ' 扣 ' + expMap[h] + ' EXP(Lv' + tgt[h].from + '→Lv' + tgt[h].lv + ')'); });
     }
     // 2) 背包(沒用掉的兌換品;召喚卷連券實例一起收)
@@ -22733,6 +22744,7 @@
     itemZ += ts.length * 40;
     hs.forEach(function(n){ itemZ += (plan.heroCost && plan.heroCost[n]) || 30; });
     Object.keys(expMap).forEach(function(h){ itemZ += Math.round(expMap[h] / 5000) * 3; });
+    itemZ += Math.max(0, Math.round(+plan.forgive || 0));   // ★ v5.524.10 已用掉、老師決定不收的部分記為結清,之後重新清查不再抓
     if(itemZ > 0){
       var mainNow = null; try{ var ms = await getDocFromServer(names.main); mainNow = ms.exists() ? (ms.data() || {}) : null; }catch(_){}
       var prevZ = Math.max(0, +((mainNow || {})._arenaZhengReclaimed) || 0);
@@ -22741,13 +22753,15 @@
     }
     // 5) 通知學生
     var sent = false;
-    if(plan.notify !== false){
+    if(plan.notify !== false && done.length){   // ★ v5.524.10 只結清、沒有收回任何東西 ⇒ 不通知
       try{
         await window._fbAdminSendNotificationToPlayer(uid, {
           title:'🎖 鬥技之證兌換更正通知',
           body:'鬥技場商店之前有一個錯誤:兌換後鬥技之證沒有被扣掉,重新登入又會回來。老師核對你的鬥技場戰績和兌換紀錄後,'
-            + '收回了用這個錯誤多換到的東西:\n・' + done.join('\n・') + (plan.why ? ('\n\n老師說明:' + plan.why) : '')
-            + '\n\n正常打鬥技場賺到的鬥技之證和換到的東西都沒有動。如果你覺得有問題,可以直接找老師確認。請登出後重新登入,就會看到更新。',
+            + '發現你用這個錯誤多換了大約 ' + Math.max(0, Math.round(+plan.excess || 0) || 0) + ' 個鬥技之證的東西,所以收回了:\n・' + done.join('\n・')
+            + ((+plan.forgive || 0) > 0 ? '\n\n已經用掉的(抽到的英雄、選到的至寶等)老師決定不收回,這部分就算結清了。' : '')
+            + (plan.why ? ('\n\n老師說明:' + plan.why) : '')
+            + '\n\n正常打鬥技場賺到的鬥技之證和換到的東西都沒有動。如果你覺得有問題,可以直接找老師確認。',
           type:'warning'
         });
         sent = true;
