@@ -385,7 +385,7 @@ window.ISL_DB = (function(){
     ui_bld: 'island_ui_bld2.png',   /* ★ v1.219.0 老師截圖回報 repo 裡其實是 island_ui_bld2.png(多一個 2,不是 ui_build 的重複檔)——
        這不是命名錯誤,是兩張不同的圖:ui_build 是側欄「🔨 建造」按鈕圖示,ui_bld 是頂部 HUD「🏗 設施 X/Y」藥丸圖示,
        語意不同、本來就該各自一張。上一輪只搜了不帶 2 的 island_ui_bld.png(404)就判定沒上傳,漏找了真正存在的檔名。 */
-    ui_camp: 'island_ui_camp.png', ui_camplv: 'island_ui_camplv.png', ui_char: 'island_ui_char.png', ui_charstat: 'island_ui_charstat.png',
+    ui_camp: 'island_ui_camp.png', ui_camplv: 'island_ui_camplv.png', ui_char: 'island_ui_char.png', ui_pet: 'island_ui_pet.png', ui_pethouse: 'island_ui_pethouse.png', ui_petnews: 'island_ui_petnews.png', /* ★ v1.527.0 GPT 依現有畫風補:營地右側「夥伴」鈕、夥伴小屋、夥伴更新 */ ui_charstat: 'island_ui_charstat.png',
     ui_cmd: 'island_ui_cmd.png', ui_codex: 'island_ui_codex.png', ui_craft: 'island_ui_craft.png', ui_day: 'island_ui_day.png',
     ui_deco: 'island_ui_deco.png', ui_ending: 'island_ui_ending.png', ui_expand: 'island_ui_expand.png', ui_explore: 'island_ui_explore.png',
     ui_farm: 'island_ui_farm.png', ui_feast: 'island_ui_feast.png', ui_friends: 'island_ui_friends.png', ui_fullscreen: 'island_ui_fullscreen.png',
