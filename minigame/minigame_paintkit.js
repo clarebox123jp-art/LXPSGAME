@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.6' };   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.7' };   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -627,6 +627,7 @@ K.stroke = function(o){
    ③接觸面大(手掌:touch 半徑 ≥ 22px 或 pointer 寬高 ≥ 44px)
    ④先放上去的手掌:手指還沒離開時畫布就開始畫 ⇒ 放開時不當成點擊(不會按到按鈕)
    觸控筆與滑鼠永遠不擋(筆要能點按鈕)。回傳 { busy() 現在是不是在畫, destroy() } */
+K.isPad = (function(){ try{ var ua = navigator.userAgent || ''; return /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1); }catch(e){ return false; } })();
 K.palmGuard = function(o){
   var root = o.root, inA = o.inArea, G = { draw: {}, upAt: 0, penDown: false, penAt: 0, penSeen: 0, seq: 0 }, bad = {}, tch = {}, killUntil = 0, H = [];
   if(!root || root._mgPalm) return root ? root._mgPalm : null;
@@ -636,7 +637,9 @@ K.palmGuard = function(o){
   function penBusy(){ return (G.penDown && now() - G.penAt < 4000) || now() - G.penAt < 600; }
   function penRecent(){ return G.penSeen && now() - G.penSeen < 180000; }
   function inside(t){ try{ return !!inA(t); }catch(e){ return true; } }
-  function big(e){ return penRecent() && ((e.width || 0) >= 60 || (e.height || 0) >= 60); }
+  /* ★ v1.2.7(2026-12-03・老師:iPad 上用過 Apple Pencil 改手指,功能鍵都點不動)— iPadOS 自己就會在用筆時擋掉手掌,
+     而 iPad 回報的手指接觸面常常不小 ⇒ 手指被誤判成手掌。iPad 上不做「接觸面大 = 手掌」判斷,只留「正在畫/筆剛離開」 */
+  function big(e){ return !K.isPad && penRecent() && ((e.width || 0) >= 60 || (e.height || 0) >= 60); }
   function kill(e){ e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
   function on(t, f, opt){ root.addEventListener(t, f, opt); H.push([t, f, opt]); }
   on('pointerdown', function(e){
@@ -654,7 +657,7 @@ K.palmGuard = function(o){
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target) || K.penOwn(t.clientX, t.clientY)) continue;
       r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
       tch[t.identifier] = G.seq;
-      if(drawing() || penBusy() || (r >= 30 && penRecent())) rej = true; }
+      if(drawing() || penBusy() || (r >= 30 && penRecent() && !K.isPad)) rej = true; }
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   on('touchend', function(e){ var i, t, rej = false;
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(!tch.hasOwnProperty(t.identifier)) continue;
