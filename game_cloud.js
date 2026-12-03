@@ -7313,6 +7313,57 @@
       });
     }catch(e){ console.warn('[一次性獎勵] 領取記號失敗(本次不發)', key, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
   };
+  // ★ v5.530.0(老師「冒險模式還有什麼獲得資源沒記到雲端…換裝置或帳號汙染重複領取,嚴格杜絕」)
+  //   每日一次 / 每場一次的獎勵,改用「雲端交易領取記號」把關(比照上面 _fbClaimOnce):
+  //   ・players/{uid}._dailyClaims.<名稱> = 遊戲日字串 —— 一般存檔(_buildSafeData)從來不寫這個欄位 ⇒ 不會被舊裝置/舊槽蓋回去。
+  //   ・players/{uid}._evtClaims.<名稱> = { 場次鍵: 時間 } —— 每場只能領一次(龍王溢傷知識幣),超過 keepDays 的舊記號順手清掉。
+  //   回傳 { ok:true } 才發獎;{ already:true } = 已在別台/別次領過;{ error:true } = 網路或讀寫失敗 ⇒ 呼叫端一律不發(寧可晚點補,不可重複)。
+  window._fbClaimDaily = async function(name, dayKey, legacyField){
+    var uid = window._gUserId;
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !name || !dayKey) return { error:true, reason:'nouser' };
+    try{
+      return await runTransaction(_fbDb, async function(tx){
+        var ref = doc(_fbDb, 'players', uid);
+        var snap = await tx.get(ref);
+        if(!snap.exists()) return { error:true, reason:'nodoc' };
+        var d = snap.data() || {};
+        var dc = (d._dailyClaims && typeof d._dailyClaims === 'object') ? d._dailyClaims : {};
+        if(dc[name] === dayKey) return { already:true };
+        if(legacyField && d[legacyField] === dayKey){
+          var upL = {}; upL['_dailyClaims.' + name] = dayKey;
+          tx.update(ref, upL);
+          return { already:true, legacy:true };
+        }
+        var up = {}; up['_dailyClaims.' + name] = dayKey;
+        if(legacyField) up[legacyField] = dayKey;
+        tx.update(ref, up);
+        return { ok:true };
+      });
+    }catch(e){ console.warn('[每日獎勵] 雲端領取記號失敗(本次不發)', name, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
+  };
+  window._fbClaimEvent = async function(name, key, keepDays){
+    var uid = window._gUserId;
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !name || !key) return { error:true, reason:'nouser' };
+    var k = String(key).replace(/[^A-Za-z0-9_\-]/g, '_').slice(0, 120);
+    var keepMs = Math.max(1, Number(keepDays) || 30) * 86400000;
+    try{
+      return await runTransaction(_fbDb, async function(tx){
+        var ref = doc(_fbDb, 'players', uid);
+        var snap = await tx.get(ref);
+        if(!snap.exists()) return { error:true, reason:'nodoc' };
+        var d = snap.data() || {};
+        var all = (d._evtClaims && typeof d._evtClaims === 'object') ? d._evtClaims : {};
+        var m = (all[name] && typeof all[name] === 'object') ? all[name] : {};
+        if(m[k]) return { already:true, at:m[k] };
+        var now = Date.now(), nm = {};
+        Object.keys(m).forEach(function(x){ var t = Number(m[x]) || 0; if(t && (now - t) < keepMs) nm[x] = t; });
+        nm[k] = now;
+        var up = {}; up['_evtClaims.' + name] = nm;
+        tx.update(ref, up);
+        return { ok:true };
+      });
+    }catch(e){ console.warn('[單場獎勵] 雲端領取記號失敗(本次不發)', name, k, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
+  };
   // ★ v5.523.5(老師「GM 查不到玩家的獎章,要補上」)— GM 唯讀:玩家獎章(三槽合併)＋答題獎章狀態＋一次性獎勵領取記號
   //   回傳 { medals:{id:{at,rewarded}}, uc:{n,rw,tk}|null, ucErr, extraUR:[{via,at}], once:{key:at}, legacy:{apology,member,special} }
   window._fbAdminReadPlayerMedals = async function(uid){

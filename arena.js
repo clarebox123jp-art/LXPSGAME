@@ -676,18 +676,52 @@
   }
   const ARENA_LS_KEY = 'lxps_arena_daily_v1';
 
+  /* ★ v5.530.0(老師「換裝置或帳號汙染重複領取,嚴格杜絕」)— 每日場次/刷新次數上雲。
+     舊版今天打了幾場只記在這台平板(localStorage)⇒ 換一台平板又有 3 場、又能刷新 ⇒ 鬥技之證可以無限多拿。
+     新版:存檔帶 arenaDaily_s({day,b,r}),載入時放進 window._arenaDailyCloud;每次讀今日狀態都跟雲端那份「同一天取大值」,
+     所以在哪一台打的都算數。本機 key 本來就按帳號分開(@@uid),不會讀到別人的場次。 */
+  function _mergeCloudDaily(obj) {
+    try {
+      const c = window._arenaDailyCloud;
+      const td = _todayKey();
+      if (!c || typeof c !== 'object' || c.day !== td) return obj;
+      if (c.uid && window._gUserId && c.uid !== window._gUserId) return obj;   // 別人的(換帳號殘留)⇒ 不採用
+      const cb = Math.max(0, parseInt(c.b, 10) || 0), cr = Math.max(0, parseInt(c.r, 10) || 0);
+      if (!obj) return null;   // 交給 _arenaGetDailyState 建立後再合併
+      if (cb > (obj.battlesPlayed || 0)) obj.battlesPlayed = cb;
+      if (cr > (obj.refreshesUsed || 0)) obj.refreshesUsed = cr;
+      return obj;
+    } catch (_) { return obj; }
+  }
   function _readDailyState() {
     try {
       const raw = localStorage.getItem(ARENA_LS_KEY);
       if (!raw) return null;
       const obj = JSON.parse(raw);
-      if (obj && obj.day === _todayKey()) return obj;
+      if (obj && obj.day === _todayKey()) return _mergeCloudDaily(obj);
       return null;
     } catch (e) {
       console.warn('[arena] _readDailyState 例外:', e);
       return null;
     }
   }
+  // 存檔用:今天的場次/刷新數(arena.js 還沒載入時 game_adv.js 會沿用 window._arenaDailyCloud,不會把雲端那份洗掉)
+  window._arenaDailyForCloud = function() {
+    try {
+      const td = _todayKey();
+      let b = 0, r = 0;
+      try {
+        const raw = localStorage.getItem(ARENA_LS_KEY);
+        const o = raw ? JSON.parse(raw) : null;
+        if (o && o.day === td) { b = o.battlesPlayed || 0; r = o.refreshesUsed || 0; }
+      } catch (_) {}
+      const c = window._arenaDailyCloud;
+      if (c && c.day === td && (!c.uid || !window._gUserId || c.uid === window._gUserId)) {
+        b = Math.max(b, parseInt(c.b, 10) || 0); r = Math.max(r, parseInt(c.r, 10) || 0);
+      }
+      return JSON.stringify({ day: td, b: b, r: r, uid: window._gUserId || '' });
+    } catch (_) { return ''; }
+  };
 
   function _writeDailyState(state) {
     try {
@@ -745,6 +779,7 @@
         const _dl = parseInt(localStorage.getItem('lxps_arena_draws_lifetime'), 10); if (!isNaN(_dl)) s.drawsLifetime  = _dl;
         const _ll = parseInt(localStorage.getItem('lxps_arena_losses_lifetime'),10); if (!isNaN(_ll)) s.lossesLifetime = _ll;
       } catch (_) {}
+      _mergeCloudDaily(s);   // ★ v5.530.0 這台今天第一次開,但別台今天已經打過 ⇒ 沿用雲端場次
       _writeDailyState(s);
     }
     // 防呆:任何時候 zhengLifetimeTotal 都應 >= zhengTotal(累積不可少於持有)
@@ -785,6 +820,7 @@
     const s = window._arenaGetDailyState();
     s.battlesPlayed = (s.battlesPlayed || 0) + 1;
     _writeDailyState(s);
+    try { window._lxpsCloudSaveForceNext = true; if (typeof window.gameCloudSave === 'function') Promise.resolve(window.gameCloudSave()).catch(function(){}); } catch (_) {}   // ★ v5.530.0 開打就上雲(別台立刻看得到)
     return s;
   };
 
@@ -793,6 +829,7 @@
     const s = window._arenaGetDailyState();
     s.refreshesUsed = (s.refreshesUsed || 0) + 1;
     _writeDailyState(s);
+    try { if (typeof window.gameCloudSave === 'function') Promise.resolve(window.gameCloudSave()).catch(function(){}); } catch (_) {}   // ★ v5.530.0
     return s;
   };
 

@@ -27417,6 +27417,22 @@ window._clearAccountLocalData = function(reason){
     try { window._gearData = { instances:{} }; }catch(_){}
     try { window._equipUnlockHistory = []; }catch(_){}
     try { window._heroResetLog = {}; window._trResetLog = {}; }catch(_){}   // ★ v5.525.7 重置藥水戳記(不帶給下一位同學)
+    /* ★ v5.530.0(老師「嚴格杜絕共用平板帳號汙染」)— 每日類「今天領過/用過沒」的記憶體狀態也跟著帳號清掉,
+       由下一位自己的雲端存檔/雲端領取記號重新判定(舊版:前一位今天用過免費召喚、領過知識王 ⇒ 下一位被誤判成已用)。 */
+    try { _dailyFreeSummonDate = null; }catch(_){}
+    try { window._freeSummonCloudOk = ''; window._freeSummonClaimBusy = false; }catch(_){}
+    try { window._repHeroDailyRetryN = 0; window._repHeroWaitN = 0; }catch(_){}
+    try { window._arenaDailyCloud = null; }catch(_){}
+    try { window._friendBorrowCount = {}; }catch(_){}
+    try { window._lxpsExamChal = null; }catch(_){}
+    try {
+      if(window._kingChallenge && typeof window._kingChallenge === 'object'){
+        var _kcR = window._kingChallenge;
+        _kcR._todayClaimed = false; _kcR._todayDateStr = ''; _kcR._snapshot = null; _kcR._todayResult = null;
+        _kcR._reviewBonusClaimedToday = false; _kcR._doubledBonusClaimedToday = false;
+        _kcR._specialChallengeRewardClaimed = false; _kcR._bestScore = 0; _kcR._isPlaying = false;
+      }
+    }catch(_){}
     try { window._giftReceivedLedger = {}; }catch(_){}
     try { window._gearHydrated = false; }catch(_){}
     // ★ v5.135.0 — 召喚卷實例全域重置（共機汙染防護・同 _gearData 前例）：
@@ -28207,6 +28223,8 @@ function _buildSafeData() {
     arenaZhengLifetime: (function(){ try{ var n=parseInt(localStorage.getItem('lxps_arena_zheng_lifetime'),10); return isNaN(n)?0:Math.max(0,n); }catch(_){ return 0; } })(),
     // ★ v5.524.7 — 鬥技之證最後一次變動的時間(登入時用來判斷本機/雲端哪一份比較新,不再取較大值)
     arenaZhengAt:       (function(){ try{ var n=parseInt(localStorage.getItem('lxps_arena_zheng_at'),10); return isNaN(n)?0:Math.max(0,n); }catch(_){ return 0; } })(),
+    /* ★ v5.530.0 鬥技場今日場次/刷新數上雲(換平板不再多 3 場);arena.js 未載入時沿用載入時的雲端值,不洗掉 */
+    arenaDaily_s: (function(){ try{ if(typeof window._arenaDailyForCloud === 'function') return window._arenaDailyForCloud(); var c = window._arenaDailyCloud; return (c && typeof c === 'object') ? JSON.stringify(c) : ''; }catch(_){ return ''; } })(),
     // ★ v1.0.20260428 — 跨關卡持久已答對題目(按科目分類)
     //   字串版用來繞過 Firebase merge:true 不會刪除 map key 的限制
     persistentCorrectQuestions: _persistentCorrectQuestions,
@@ -29668,6 +29686,13 @@ function _applySafeData(raw) {
   // ★ v5.525.7 — 重置藥水戳記載入(跟記憶體逐鍵取較晚,下次存檔繼續帶著)
   try{ if(typeof window._lxpsResetLogAbsorb === 'function') window._lxpsResetLogAbsorb(data.resetLog_s); }catch(_eRsL){}
   // ★ v1.0.20260501.4720 — 載入每日免費召喚記錄
+  /* ★ v5.530.0 鬥技場今日場次(雲端)— arena.js 讀今日狀態時同一天取大值 */
+  try{
+    var _adC = null;
+    if(typeof data.arenaDaily_s === 'string' && data.arenaDaily_s){ try{ _adC = JSON.parse(data.arenaDaily_s); }catch(_){ _adC = null; } }
+    if(_adC && typeof _adC === 'object' && (!_adC.uid || _adC.uid === window._gUserId)) window._arenaDailyCloud = _adC;
+    else window._arenaDailyCloud = null;
+  }catch(_eAdC){}
   if(typeof data.dailyFreeSummonDate === 'string'){
     _dailyFreeSummonDate = data.dailyFreeSummonDate;
     try{ localStorage.setItem('lxps_daily_free_summon_date', _dailyFreeSummonDate); }catch(_){}
@@ -44927,6 +44952,36 @@ function doSummon(times){
   const _isFreeSingleSummon = (times === 1)
     && (typeof _isDailyFreeSummonAvailable === 'function')
     && _isDailyFreeSummonAvailable();
+  /* ★ v5.530.0(老師「換裝置或帳號汙染重複領取,嚴格杜絕」)— 每日免費召喚先向雲端「登記今天用掉了」,登記成功才召喚。
+     舊版只看存檔裡的日期 ⇒ 在 A 台用掉、存檔還沒傳上去(離線/網路慢)就換 B 台,或兩台同時開著,都能各領一次。
+     players/{uid}._dailyClaims.freeSummon 一般存檔不會寫 ⇒ 不會被舊裝置蓋回去。已在別台用過 ⇒ 這台也標成已用。 */
+  if(_isFreeSingleSummon && window._gUserId && typeof window._fbClaimDaily === 'function'){
+    const _fsDay = _getTaiwanDateStr();
+    const _fsTag = window._gUserId + '|' + _fsDay;
+    if(window._freeSummonCloudOk !== _fsTag){
+      if(window._freeSummonClaimBusy) return;
+      window._freeSummonClaimBusy = true;
+      const _fsUid = window._gUserId;
+      try{ if(btn1){ btn1.disabled = true; btn1.style.opacity = '0.5'; } }catch(_){}
+      Promise.resolve(window._fbClaimDaily('freeSummon', _fsDay)).catch(function(){ return { error:true }; }).then(function(r){
+        window._freeSummonClaimBusy = false;
+        try{ if(btn1){ btn1.disabled = false; btn1.style.opacity = ''; } }catch(_){}
+        if(window._gUserId !== _fsUid) return;
+        if(r && r.ok){ window._freeSummonCloudOk = _fsTag; doSummon(times); return; }
+        if(r && r.already){
+          _dailyFreeSummonDate = _fsDay;
+          try{ localStorage.setItem('lxps_daily_free_summon_date', _dailyFreeSummonDate); }catch(_){}
+          try{ if(typeof _updateSingleSummonBtnLabel === 'function') _updateSingleSummonBtnLabel(); }catch(_){}
+          try{ _showInGameToast && _showInGameToast('🎁 今天的免費召喚已經用過了(可能是在別台裝置),明天 8:00 再來喔!', '#ffaa44', 3200); }catch(_){}
+          try{ if(typeof gameCloudSave === 'function') gameCloudSave(); }catch(_){}
+          return;
+        }
+        try{ _showInGameToast && _showInGameToast('📶 網路不穩,免費召喚還沒確認成功,沒有扣任何東西,請再按一次', '#ff8844', 3200); }catch(_){}
+      });
+      return;
+    }
+    window._freeSummonCloudOk = '';   // 一次性:用掉這次登記
+  }
   const _crystalsToSpend = _isFreeSingleSummon ? 0 : times;
   // 檢查水晶(免費召喚不需檢查)
   let have = 0;
@@ -65774,6 +65829,14 @@ function _loadRepHeroBar() {
 window._checkDailyRepHeroBonus = async function(){
   try{
     if(!window._gUserId) return;
+    /* ★ v5.530.0 — 存檔還沒從雲端載入完就發,經驗會被載入的雲端存檔蓋掉(記號卻已寫上雲 = 白領不到)。
+       等載入完成再判定(每 2 秒看一次,最多等 60 秒)。 */
+    if(window._progressLoaded !== true){
+      window._repHeroWaitN = (window._repHeroWaitN || 0) + 1;
+      if(window._repHeroWaitN <= 30){ const _wu = window._gUserId; setTimeout(function(){ try{ if(window._gUserId === _wu) window._checkDailyRepHeroBonus(); }catch(_){} }, 2000); }
+      return;
+    }
+    window._repHeroWaitN = 0;
     if(!window._myRepHero || !window._myRepHero.name) return;
     const _heroName = window._myRepHero.name;
     if(typeof HERO_DB === 'undefined' || !HERO_DB[_heroName]) return;
@@ -65803,26 +65866,33 @@ window._checkDailyRepHeroBonus = async function(){
       return;
     }
 
-    let _cloudClaimedToday = false;
+    /* ★ v5.530.0(老師「換裝置或帳號汙染重複領取,嚴格杜絕」)— 改用雲端交易領取記號。
+       舊版:先讀雲端 lastDailyRepHeroExp、沒有才發,再「事後」寫雲端 ⇒ ①雲端讀取失敗(校網不穩/離線)直接照發;
+       ②兩台同時登入都讀到「還沒領」⇒ 各領一次;③換一台、本機快取是空的 ⇒ 全靠那次讀取。
+       新版:players/{uid}._dailyClaims.repHeroExp 用交易「沒領才記號」(同時相容舊欄位 lastDailyRepHeroExp),
+       交易成功才發;已領過 ⇒ 不發;網路失敗 ⇒ 這次不發,1 分鐘後自動再試(最多 3 次,下次登入也會再試)。 */
+    const _rhUid = window._gUserId;
+    let _rhClaim = { error:true, reason:'nofn' };
     try{
-      if(typeof window._fbLoad === 'function'){
-        const _cloudData = await window._fbLoad(window._gUserId);
-        if(_cloudData && _cloudData.lastDailyRepHeroExp === _today){
-          _cloudClaimedToday = true;
-        }
-      }
-    }catch(_e){
-      // 雲端讀取失敗不阻擋(網路斷時讓玩家可領,避免誤封正常玩家)
-      // 但會 log,方便日後排查
-      console.warn('[每日代表英雄經驗] 雲端讀取失敗,退回本機判定', _e);
-    }
-
-    if(_cloudClaimedToday){
-      console.log('[每日代表英雄經驗] 雲端顯示今日已領取,寫快取後跳過');
-      // 同步更新本機快取,下次免讀雲端
+      if(typeof window._fbClaimDaily === 'function') _rhClaim = await window._fbClaimDaily('repHeroExp', _today, 'lastDailyRepHeroExp');
+    }catch(_eRhC){ _rhClaim = { error:true }; }
+    if(window._gUserId !== _rhUid) return;   // 交易期間換了帳號 ⇒ 不發給別人
+    if(_rhClaim && _rhClaim.already){
+      console.log('[每日代表英雄經驗] 雲端顯示今日已領取(可能在別台裝置),跳過');
       try{ localStorage.setItem(_todayKey, 'cloud_claimed'); }catch(_){}
       return;
     }
+    if(!_rhClaim || !_rhClaim.ok){
+      console.warn('[每日代表英雄經驗] 雲端領取記號沒有成功,這次先不發(稍後自動再試)', _rhClaim && _rhClaim.reason);
+      try{
+        window._repHeroDailyRetryN = (window._repHeroDailyRetryN || 0) + 1;
+        if(window._repHeroDailyRetryN <= 3){
+          setTimeout(function(){ try{ if(window._gUserId === _rhUid) window._checkDailyRepHeroBonus(); }catch(_){} }, 60000);
+        }
+      }catch(_){}
+      return;
+    }
+    try{ window._repHeroDailyRetryN = 0; }catch(_){}
 
     // ── 確認可以領取 ──
     // 計算當前等級對應的「升下一級需要的 EXP」(取 10%)

@@ -6755,8 +6755,27 @@
       let paid = [];
       try{ paid = JSON.parse(localStorage.getItem('lxps_wb_ovf_paid') || '[]'); if(!Array.isArray(paid)) paid = []; }catch(_){ paid = []; }
       if(paid.indexOf(key) >= 0){ console.log('[WB-Overflow v5.445.0] 這一場已發過溢傷知識幣,跳過 (' + key + ')'); return 0; }
-      paid.push(key); if(paid.length > 30) paid = paid.slice(-30);
-      try{ localStorage.setItem('lxps_wb_ovf_paid', JSON.stringify(paid)); }catch(_){}
+      /* ★ v5.530.0(老師「換裝置或帳號汙染重複領取,嚴格杜絕」)— 「這一場領過了」改記在雲端(players/{uid}._evtClaims.wbOvf)。
+         舊版只記在這台平板 ⇒ 用「回到戰鬥」在另一台把同一場打完,溢傷知識幣會再發一次。
+         雲端交易確認「這場還沒領」才發;已領/網路失敗一律不發(寧可少發,不可重複)。 */
+      if(typeof window._fbClaimEvent !== 'function'){ console.warn('[WB-Overflow v5.530.0] 雲端領取模組未就緒,這場溢傷先不發'); return 0; }
+      const _ovfUid = window._gUserId;
+      Promise.resolve(window._fbClaimEvent('wbOvf', key, 30)).catch(function(){ return { error:true }; }).then(function(r){
+        try{
+          if(!r || !r.ok){ console.log('[WB-Overflow v5.530.0] 雲端顯示這場' + ((r && r.already) ? '已領過' : '登記失敗') + ',不發 (' + key + ')'); return; }
+          if(window._gUserId !== _ovfUid) return;   // 期間換了帳號 ⇒ 不發給別人
+          let paid2 = [];
+          try{ paid2 = JSON.parse(localStorage.getItem('lxps_wb_ovf_paid') || '[]'); if(!Array.isArray(paid2)) paid2 = []; }catch(_){ paid2 = []; }
+          if(paid2.indexOf(key) < 0){ paid2.push(key); if(paid2.length > 30) paid2 = paid2.slice(-30); }
+          try{ localStorage.setItem('lxps_wb_ovf_paid', JSON.stringify(paid2)); }catch(_){}
+          _wbGrantOvf(ovf, coins, key);
+        }catch(_eOv){ console.warn('[WB-Overflow v5.530.0] 發放例外', _eOv); }
+      });
+      return coins;
+    }catch(e){ console.warn('[WB-Overflow v5.445.0] 例外', e); return 0; }
+  };
+  function _wbGrantOvf(ovf, coins, key){
+    try{
       window._knowledgeCoins = (Number(window._knowledgeCoins) || 0) + coins;
       try{ if(typeof window._logCoinTx === 'function') window._logCoinTx(coins, '龍王戰溢傷轉換(' + ovf + ')'); }catch(_){}
       try{ if(typeof updateCoinDisplay === 'function') updateCoinDisplay(); }catch(_){}
@@ -6769,9 +6788,8 @@
           : ('💥 溢傷 ' + ovf.toLocaleString() + ' 已轉換為 💰 知識幣 +' + coins.toLocaleString() + '(不計入排名傷害)');
         if(typeof _showInGameToast === 'function') _showInGameToast(msg, '#ffb347', 4200);
       }catch(_){}
-      return coins;
-    }catch(e){ console.warn('[WB-Overflow v5.445.0] 例外', e); return 0; }
-  };
+    }catch(e){ console.warn('[WB-Overflow v5.445.0] 例外', e); }
+  }
 
   _wbBootstrap();
 })();
