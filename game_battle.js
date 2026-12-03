@@ -19842,14 +19842,14 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   //   第二段=爆發後 0 消耗 S1「神魔滅殺」點選敵方目標後播(_SKILL_VIDEO_DB 的 神魔滅斬動畫.mp4,同檔名換片 ⇒ _BV_ASSET_VER '8'→'9')
   '魔劍姬‧伊莉雅':  { url: _BV_RAW('魔劍姬‧伊莉雅動畫.mp4') },
   // ★ v5.501.0(老師 11-30 23:52)R 卡爆發動畫(第 1 批 4 位;新檔名,不需 bump _BV_ASSET_VER;美人魚‧角角同檔名換片 ⇒ '9'→'10')
-  '電腦繪圖師':     { url: _BV_RAW('電腦繪圖師動畫.mp4') },
+  '電腦繪圖師':     { url: _BV_RAW('電腦繪圖師動畫.mp4'), skinUrls: { graphic_boy_lv10: _BV_RAW('電腦繪圖師_LV10男孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '程式設計師':     { url: _BV_RAW('程式設計師動畫.mp4'), skinUrls: { quantum_code: _BV_RAW('程式設計師_量子編碼動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「量子編碼」專屬爆發動畫 */
-  '弦樂團員':       { url: _BV_RAW('弦樂團員動畫.mp4') },
-  '小劇團員':       { url: _BV_RAW('小劇團員動畫.mp4') },
+  '弦樂團員':       { url: _BV_RAW('弦樂團員動畫.mp4'), skinUrls: { strings_girl_lv10: _BV_RAW('弦樂團員_LV10女孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
+  '小劇團員':       { url: _BV_RAW('小劇團員動畫.mp4'), skinUrls: { drama_boy_lv10: _BV_RAW('小劇團員_LV10男孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '田徑隊員':       { url: _BV_RAW('田徑隊員動畫.mp4') },
-  '直笛團員':       { url: _BV_RAW('直笛團員動畫.mp4') },
+  '直笛團員':       { url: _BV_RAW('直笛團員動畫.mp4'), skinUrls: { recorder_boy_lv10: _BV_RAW('直笛團員_LV10男孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   // ★ v5.509.0(老師 12-01 審核通過)R 卡爆發動畫第 2 批 5 位(新檔名,不需 bump _BV_ASSET_VER,仍 '11')
-  '籃球隊員':       { url: _BV_RAW('籃球隊員動畫.mp4'), skinUrls: { basket_clutch: _BV_RAW('籃球隊員_絕殺灌籃動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「絕殺灌籃」專屬爆發動畫 */
+  '籃球隊員':       { url: _BV_RAW('籃球隊員動畫.mp4'), skinUrls: { basket_clutch: _BV_RAW('籃球隊員_絕殺灌籃動畫.mp4'), basket_girl_lv10: _BV_RAW('籃球隊員_LV10女孩動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「絕殺灌籃」專屬爆發動畫 ｜★ v5.529.0 +籃球女 Lv10 */
   '動物學家':       { url: _BV_RAW('動物學家動畫.mp4') },
   '小力':           { url: _BV_RAW('小力動畫.mp4'), skinUrls: { primal_instinct: _BV_RAW('小力_原始本能動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「原始本能」專屬爆發動畫 */
   '幼兒園小孩':     { url: _BV_RAW('幼兒園小孩動畫.mp4') },
@@ -19859,7 +19859,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   //   _bvUrlFor 未穿該皮膚回 null,戰鬥/圖鑑/預熱/再行動各處 fallback 遇 skin 也不退回 url(視為無動畫)。
   '劍士':           { url: _BV_RAW('劍士動畫.mp4'),   skin: 'sword_master' },
   '祭司':           { url: _BV_RAW('祭司動畫.mp4'),   skin: 'dawn_breeze' },
-  '刺客':           { url: _BV_RAW('刺客動畫.mp4'),   skin: 'shadow_rose' },
+  '刺客':           { url: _BV_RAW('刺客動畫.mp4'),   skin: 'shadow_rose', skinUrls: { rogue_lv20: _BV_RAW('刺客_LV20動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '陰陽師':         { url: _BV_RAW('陰陽師動畫.mp4'), skin: 'four_saints' },
   '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky' },
   '吸血鬼':         { url: _BV_RAW('吸血鬼動畫.mp4'), skin: 'dark_rose' },
