@@ -14942,6 +14942,7 @@
   //   ★ 刻意不補寫解鎖帳本紀錄:寫了會讓「GM 帳號重建(帳本反推)」把主角誤推進 unlockedHeroes,
   //     違反主角不入清單的設計;歸屬 uid 由 _isProtagHero 白名單(_advHasGenuineUnlock 一律 true)天生保證。
   window._isAuditPending = function(n){
+    if(window._LXPS_SELF_CLAIM_OFF) return false;   // ★ v5.526.2 待審查英雄不再凍結(歸屬改由老師清查)
     try{ if(window._isProtagHero && window._isProtagHero(n)) return false; }catch(_){}
     try{ return !!(window._auditPendingSet && window._auditPendingSet.has(n)); }catch(_){ return false; }
   };

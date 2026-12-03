@@ -24291,6 +24291,7 @@ window._advRecordBattleResult = function(battleId, type, payload){
   //   名下所有這類通知一次消化,並寫雲端 _ack.ursDoneAt(換平板也認得),之後不再問。
   //   「這不是我的帳號」或「稍後再處理」不算處理完成 ⇒ 下次打開 UR 圖鑑再問。
   window._lxpsUrsMaybeAsk = async function(){
+    if(window._LXPS_SELF_CLAIM_OFF) return;   // ★ v5.526.2 UR 數量改由老師一鍵處理,不再請學生自己勾
     const P = window._lxpsUrsPend, uid = window._gUserId;
     if(!P || !uid || P.uid !== uid || !P.list || !P.list.length || P.busy) return;
     if(document.getElementById('_urs-review-overlay')) return;
@@ -61246,6 +61247,11 @@ window._showAccountTransferModal = async function(){
 //   完全不採信,一律由 _fbRebuildAccountFromLedgers 從雲端帳本權威反推。
 // ════════════════════════════════════════════════════════════════════
 // 6 類可勾選的遺失項目(key 與 GM 端對照表一致)
+// ★ v5.526.2(老師 2026-12-03「所有確認『這是不是你的』是否都可以改了」→「照建議改」)
+//   英雄歸屬改由老師在 GM 後台統一清查、一鍵回收、一鍵復原 ⇒ 學生端所有「這是我的/不是我的」自我確認全部關閉:
+//   圖鑑大圖快捷鈕、圖鑑卡片自我審查、救援表「我的英雄是怎麼來的」、「申請移除不是我的英雄」、UR 角色數量確認;
+//   「待審查英雄」不再凍結經驗/升級。救援表的「遺失要回來」與「打字跟老師說」保留。單一開關,要恢復改成 false。
+window._LXPS_SELF_CLAIM_OFF = true;
 window._RESCUE_CLAIM_DEFS = [
   { key:'heroes',    emoji:'🦸', label:'英雄(角色)',          hint:'練過的英雄不見了' },
   { key:'treasures', emoji:'💎', label:'台灣/龍王至寶',         hint:'裝備的至寶消失了' },
@@ -61691,7 +61697,7 @@ window._openRescueReq = async function(){
         '<div class="rq-cnt"><span id="_rrq-appeal-n">0</span> / 300</div>' +
       '</div>' +
       _lostSection +
-      '<button id="_rrq-audit-btn" style="width:100%;margin:4px 0 13px;padding:12px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,rgba(90,150,200,0.5),rgba(60,110,170,0.6));border:2px solid #6fb0e0;color:#eaf6ff;border-radius:11px;cursor:pointer;font-family:inherit;">🔍 我的英雄來源自我審查(圖鑑卡片版)</button>' +
+      (window._LXPS_SELF_CLAIM_OFF ? '' : '<button id="_rrq-audit-btn" style="width:100%;margin:4px 0 13px;padding:12px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,rgba(90,150,200,0.5),rgba(60,110,170,0.6));border:2px solid #6fb0e0;color:#eaf6ff;border-radius:11px;cursor:pointer;font-family:inherit;">🔍 我的英雄來源自我審查(圖鑑卡片版)</button>') +
       '<div id="_rrq-msg" style="min-height:18px;font-size:13px;color:#ff9d7a;margin:8px 0 10px;text-align:center;"></div>' +
       '<div style="display:flex;gap:10px;">' +
         '<button id="_rrq-cancel" style="flex:1;padding:11px 16px;font-size:15px;font-weight:700;' +
@@ -63054,6 +63060,7 @@ window._openMemberAccountHub = function(){
   _byId('_mh-acc').onclick = function(){ try{ playSfx('sfx-sel',0.5); }catch(_){} _ov.remove(); try{ window._showMyQuizAccuracy(); }catch(e){ console.error(e); } };   // ★ v5.362.0
   _byId('_mh-pw').onclick = function(){ try{ playSfx('sfx-sel',0.5); }catch(_){} _ov.remove(); try{ window._lxpsOpenSecondPwSetup(); }catch(e){ console.error(e); } };
   _byId('_mh-rescue').onclick = function(){ try{ playSfx('sfx-sel',0.5); }catch(_){} _ov.remove(); try{ window._openRescueReq(); }catch(e){ console.error(e); } };
+  try{ if(window._LXPS_SELF_CLAIM_OFF){ ['_mh-disown', '_mh-audit'].forEach(function(id){ var b = _byId(id); if(b) b.style.display = 'none'; }); } }catch(_eSC){}   // ★ v5.526.2
   _byId('_mh-disown').onclick = function(){ try{ playSfx('sfx-sel',0.5); }catch(_){} _ov.remove(); try{ window._openDisownRequest(); }catch(e){ console.error(e); } };
   _byId('_mh-audit').onclick = function(){
     try{ playSfx('sfx-sel',0.5); }catch(_){}

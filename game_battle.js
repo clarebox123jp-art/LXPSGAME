@@ -79833,7 +79833,7 @@ function _codexUnlockBarHtml(type, key, compact){
   }
 
   // ★ v3.16.70 — 快捷鈕只給「來源不明(pollution·查無正常解鎖紀錄)」;有正常解鎖紀錄(known·綁 uid 雲端合併)/初始/已確認 一律不顯示三鈕(自動移除)
-  if(info.cat === 'pollution'){
+  if(info.cat === 'pollution' && !window._LXPS_SELF_CLAIM_OFF){   // ★ v5.526.2 自我確認快捷鈕關閉(改由老師統一處理)
     var _used = _codexActionUsedToday(type, key);
     var _btnFs = compact ? '23px' : '13px';
     var _btnPad = compact ? '10px 16px' : '7px 12px';
