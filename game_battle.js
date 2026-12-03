@@ -29564,8 +29564,8 @@ window._cstMlB2End = function(o){   // b2「午後茶點星」:茶會結束(第�
       log('✨ [' + o.name + '] 命星:午後茶點!茶會期間反擊 ' + (T.n || 0) + ' 次,全隊回復 ' + hv + ' HP(每次特技 15%,最多 5 次)!');
       _cstS1Alive(o.side).forEach(function(x){ doHeal(x, hv, { actor:o, isHeal:true, noDice:true, noWarhorn:true }); try{ renderCard(x); }catch(_){} });
     }
-    var g = window._cstCap.gainEnergy(o.side, 1);
-    log('✨ [' + o.name + '] 命星:午後茶點!茶會結束' + (g > 0 ? ',我方能量 +1' : '') + '!');
+    var g = window._cstCap.gainEnergy(o.side, 4);   // ★ v5.525.9 老師裁定:全隊回能量改四人份(原 +1;能量為陣營共用池)
+    log('✨ [' + o.name + '] 命星:午後茶點!茶會結束' + (g > 0 ? ',全隊能量 +' + g : '') + '!');
   }catch(_){}
 };
 
@@ -32985,7 +32985,7 @@ window._cstDsB2Turn = function(h, form0){
     h._dualStarForm = nf;
     if(cur !== nf){ try{ window._cstDsT2Swap(h, cur, nf); }catch(_eCstDsT2b){} }   // 真的換了型態 ⇒ 交輝轉換(t2 自己檢查點亮)
     h._cstDsLock = { b:_cstBidD(), until:_cstS1R() + 1 };
-    var g = window._cstCap.gainEnergy(h.side, 1);
+    var g = window._cstCap.gainEnergy(h.side, 4);   // ★ v5.525.9 老師裁定:全隊回能量改四人份(原 +1;能量為陣營共用池)
     log('✨ [' + h.name + '] 命星:雙星輪轉!姊妹合唱,強制切換為「' + (nf === 'light' ? '光星妹妹' : '暗星姊姊') + '」並鎖定 2 回合' + (g > 0 ? ',全隊能量 +' + g : '') + '!');
     try{ bannerFX(h, nf === 'light' ? '🌟 光星妹妹!' : '🌙 暗星姊姊!', '#ffcc44', 1000); renderCard(h); updateUI(); }catch(_){}
   }catch(_){}
@@ -61465,7 +61465,7 @@ G.p1.concat(G.p2).forEach(h=>{
           if(_pEg2 && _pEg2._amt > 0){
             _petTurnEnergyGranted[h.side] = true;
             G.energy[h.side] = Math.min(10, (G.energy[h.side] || 0) + _pEg2._amt);
-            try{ log(`🌟 寵物爆發:全隊行動開始 +${_pEg2._amt} 能量!`); }catch(_){}
+            try{ log(`🌟 寵物爆發:回合開始我方 +${_pEg2._amt} 能量!`); }catch(_){}
             try{ showPopup(h, '+' + _pEg2._amt + 'E', 'energy'); }catch(_){}
           }
         }
