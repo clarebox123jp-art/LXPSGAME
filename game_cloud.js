@@ -22566,6 +22566,21 @@
           if(it && it !== 'summon_ticket_treasure_pick'){ hseen[h.name] = 1; heroes.push({ name:h.name, at:+h.at || 0, kind:(it === 'summon_ticket_ssr' ? 'SSR' : 'SR') }); }
         });
       });
+      // ★ v5.525.6(老師「學生自己靠 SSR 碎片合成的召喚卷有考量進去嗎」)— 背包裡的召喚卷/至寶券只收「查得到是鬥技場換來的那幾張」(以券編號 tid 認):
+      //   碎片合成、友情之心、老師發的、其他管道的券都不會被收。三槽券實例合併(inst 聯集 − 已用 used),跟登入合併同口徑。
+      try{
+        var _iu = {}, _ii = {};
+        slots.forEach(function(s){
+          var td = null;
+          try{ if(typeof s.ticketData_s === 'string' && s.ticketData_s){ var _p = JSON.parse(s.ticketData_s); if(_p && typeof _p === 'object') td = _p; } }catch(_){}
+          if(!td) td = (s.ticketData && typeof s.ticketData === 'object') ? s.ticketData : null;
+          if(!td) return;
+          if(td.inst && typeof td.inst === 'object') Object.keys(td.inst).forEach(function(t){ var rec = td.inst[t]; if(rec && rec.it) _ii[t] = rec.it; });
+          if(Array.isArray(td.used)) td.used.forEach(function(t){ if(t) _iu[t] = 1; });
+        });
+        r.arenaTk = {};
+        Object.keys(_ii).forEach(function(t){ if(_iu[t] || !tids[t] || tids[t] !== _ii[t]) return; (r.arenaTk[_ii[t]] = r.arenaTk[_ii[t]] || []).push(t); });
+      }catch(eTk){ console.warn('[鬥技之證清查] 券實例追查失敗', eTk); r.arenaTk = {}; }
       // ★ v5.525.1 命星:鬥技場 SSR/SR 卷在全收錄時換成命星(帳本 use 紀錄 result 帶「命星:英雄名」)
       try{
         var _cstM = window._lxpsCstMerge(slots.map(function(s){ return s.constellationData_s; }).filter(function(v){ return typeof v === 'string' && v; }));
@@ -22629,8 +22644,15 @@
     var ids = Object.keys(r.byItem || {}).sort(function(a, b){ return ((X0[b] || {}).cost || 0) - ((X0[a] || {}).cost || 0); });
     ids.forEach(function(id){
       var x = X0[id], b = r.byItem[id]; if(E <= 0 || !x || !x.key) return;
-      var have = Math.max(0, +((r.bag || {})[x.key]) || 0), n = Math.min(have, b.n, (policy !== 'all') ? Math.ceil(E / x.cost) : Math.floor((E + x.cost / 2) / x.cost));
-      if(n > 0){ sg.bag[x.key] = n; take(n * x.cost); sg.labels.push('背包 ' + x.name + '×' + n); }
+      var _isTkKey = /^summon_ticket_/.test(x.key);
+      // ★ v5.525.6 召喚卷/至寶券:只算「查得到是鬥技場換來、還沒用掉」的那幾張(券編號),碎片合成/友情之心/老師發的都不算
+      var have = _isTkKey ? ((r.arenaTk && r.arenaTk[x.key]) || []).length : Math.max(0, +((r.bag || {})[x.key]) || 0);
+      var n = Math.min(have, b.n, (policy !== 'all') ? Math.ceil(E / x.cost) : Math.floor((E + x.cost / 2) / x.cost));
+      if(n > 0){
+        if(_isTkKey){ sg.tids = sg.tids || {}; sg.tids[x.key] = r.arenaTk[x.key].slice(0, n); }
+        else sg.bag[x.key] = n;
+        take(n * x.cost); sg.labels.push('背包 ' + x.name + '×' + n + (_isTkKey ? '(鬥技場換的那幾張)' : ''));
+      }
     });
     if(policy !== 'all'){
       if(E > 0 && r.byItem && r.byItem.arena_x_coins_10k){
@@ -22802,6 +22824,30 @@
       if(plan.held != null) done.push('多出來的鬥技之證(剩下 ' + plan.held + ' 個)');
       Object.keys(tgt).forEach(function(h){ done.push(h + ' 扣 ' + expMap[h] + ' EXP(Lv' + tgt[h].from + '→Lv' + tgt[h].lv + ')'); });
     }
+    // 1b) ★ v5.525.6 指定券編號收回(只收鬥技場換來的那幾張;碎片合成/友情之心/老師發的券不動)
+    var tidPlan = plan.tids || {}, tidKeys = Object.keys(tidPlan).filter(function(k){ return Array.isArray(tidPlan[k]) && tidPlan[k].length; });
+    if(tidKeys.length){
+      var _tkRemoved = {};
+      await window._lxpsAdminApplyAllSlots(uid, function(d, slot){
+        var td = null;
+        try{ if(typeof d.ticketData_s === 'string' && d.ticketData_s){ td = JSON.parse(d.ticketData_s); } }catch(_){ td = null; }
+        if(!td && d.ticketData && typeof d.ticketData === 'object') td = JSON.parse(JSON.stringify(d.ticketData));
+        if(!td || !td.inst || typeof td.inst !== 'object') return null;
+        td.used = Array.isArray(td.used) ? td.used : []; td.un = (td.un && typeof td.un === 'object') ? td.un : {};
+        var bag = {}; try{ bag = (typeof d.playerBackpack_s === 'string') ? (JSON.parse(d.playerBackpack_s) || {}) : Object.assign({}, d.playerBackpack || {}); }catch(_){ bag = Object.assign({}, d.playerBackpack || {}); }
+        var cnt = {};
+        tidKeys.forEach(function(k){ tidPlan[k].forEach(function(t){
+          if(!td.inst[t] || td.inst[t].it !== k) return;
+          delete td.inst[t]; if(td.used.indexOf(t) < 0) td.used.push(t);
+          td.un[k] = (parseInt(td.un[k], 10) || 0) + 1; cnt[k] = (cnt[k] || 0) + 1;
+        }); });
+        if(!Object.keys(cnt).length) return null;
+        Object.keys(cnt).forEach(function(k){ var left = Math.max(0, (parseInt(bag[k], 10) || 0) - cnt[k]); if(left) bag[k] = left; else delete bag[k]; if(slot === 'main') _tkRemoved[k] = cnt[k]; });
+        if(td.used.length > 2000) td.used = td.used.slice(-2000);
+        return { ticketData: td, ticketData_s: JSON.stringify(td), playerBackpack: bag, playerBackpack_s: JSON.stringify(bag) };
+      }, { label:'鬥技之證超換收回(鬥技場換的券)' });
+      tidKeys.forEach(function(k){ var nm = k; Object.keys(X).forEach(function(x){ if(X[x].key === k) nm = X[x].name; }); var nn = _tkRemoved[k] || tidPlan[k].length; done.push('收回鬥技場換的 ' + nm + ' ×' + nn); });
+    }
     // 2) 背包(沒用掉的兌換品;召喚卷連券實例一起收)
     var bagKeys = Object.keys(plan.bag || {}).filter(function(k){ return (+plan.bag[k] || 0) > 0; });
     for(var bi = 0; bi < bagKeys.length; bi++){
@@ -22858,6 +22904,7 @@
     // 4c) 記下這次收回的兌換品價值(不含持有證;持有證已直接改掉)⇒ 之後重新掃描不會重複收
     var itemZ = 0;
     Object.keys(plan.bag || {}).forEach(function(k){ var c = 0; Object.keys(X).forEach(function(x){ if(X[x].key === k) c = X[x].cost; }); itemZ += (+plan.bag[k] || 0) * c; });
+    tidKeys.forEach(function(k){ var c = 0; Object.keys(X).forEach(function(x){ if(X[x].key === k) c = X[x].cost; }); itemZ += tidPlan[k].length * c; });   // ★ v5.525.6
     itemZ += Math.floor((+plan.coins || 0) / 10000) * 5;
     itemZ += ts.length * 40;
     hs.forEach(function(n){ itemZ += (plan.heroCost && plan.heroCost[n]) || 30; });
