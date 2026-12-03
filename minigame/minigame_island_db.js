@@ -50,7 +50,7 @@ window.ISL_DB = (function(){
   'use strict';
 
   var D = {};
-  D.VER = 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
+  D.VER = 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
   void 'v1.455.0';   /* ★ v1.455.0(2026-11-24・老師「荒島新增飢餓值」)— 本檔實質異動:檔尾新增 D.HUNGER/HUNGER_STAGE/FOOD_GRP/FOOD_FULL/PET_NO_FOOD/DIET/PET_DIET、新物品 🐛 bug(ITEM_ORDER/SHOP.sell/4 區 pick)、D.SK_HUN_PATCH 改 10 個天賦節點效果與說明、D.LOG 一筆 */
   void 'v1.454.0';   /* ★ v1.454.0(2026-11-24・老師「主角與營地裝飾互動」)— 本檔實質異動:檔尾新增 D.DECO_ACT(營地裝飾互動表)+ 坐/躺動作圖 24 張圖鍵 + D.LOG 一筆 */
   void 'v1.399.0';   /* ★ v1.399.0(2026-10-18・老師「荒島求生新增尋寶系統」)— 本檔實質異動:檔尾新增 D.TREASURE(全部數字)/D.TREASURE_COL(11 件收藏品,同時登記為室內裝飾 D.DECOS)/D.TOOLS 自製羅盤(needZone:'cave')/D.IMG 24 張尋寶圖＋點擊星星.gif;D.STATS 四維、5 隻寵物天賦、4 件飾品、2 件防具、水晶風鈴的說明文字補上尋寶效果;D.LOG 一筆。 */   void 'v1.396.0';   /* ★ v1.396.0(2026-10-13)— D.STATS 腳程說明補上「走路/奔跑速度最多 +50%、野外少遇到魔物最多 −50%」(公式在 index islMoveBonus/islEncDodge) */  void 'v1.394.0';   /* ★ v1.394.0(2026-10-12・老師「智取改成不再是相同的回答,把原本的提示改成隨機情境(依天氣、晝夜、現場環境),讓玩家選擇正確的措施才會成功造成傷害」)— 本檔實質異動:檔尾新增 D.WIT_ZT(區域→環境標籤)/D.WIT_ZT_N/D.WIT_CAT(弱點類別名)/D.WIT_SC(86 題情境);D.LOG 一筆。D.WIT_HINT 保留不再讀取。 */
@@ -6606,4 +6606,152 @@ window.ISL_DB = (function(){
     '🍽 長餐桌改成坐在椅子上吃飯(從後面看只會露出頭);書桌、梳妝台、風琴改成站在前面看書、照鏡子、彈琴。',
     '🍙 物品包多了「食物」分頁,可以一次找到所有能吃的東西;點食物還能直接選一位夥伴餵牠!'
   ] });
+  /* ══ ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」;企畫 doc 老師 12/3~12/4 定案)══
+     D.PET_EVO[種類] = {
+       food: 進化食物 id(evo_<種類>)、zone: 掉落地圖、boss: 該地圖有頭目(沒有 ⇒ 尋寶 6%)、npcZone: NPC 夥伴野外出現的地圖
+       cub: 幼年期食性 { d, f, real }(沒有 ⇒ 跟成年一樣)、cubSci: 幼年期生態介紹
+       A/B: { n 進化名, main [兩項主打能力], tn/td 第二天賦名稱與說明, tal 第二天賦效果鍵, sk 新技能(戰鬥多一顆) }
+     }
+     條件:Lv40 + 親密度 100%(💖 生死之交)+ 吃 1 個進化食物。能力:基礎與成長 ×1.2,主打兩項再 ×1.15。
+     舊存檔:沒有 rec.evo 一律是幼年期。圖片:幼年期 island_bt_pet_<種類>_cub_<姿勢>.png(D.IMG 鍵 bt_pet_<種類>_cub_<姿勢>)。 */
+  D.PET_EVO_RULE = { lv:40, bond:4, statMul:1.2, mainMul:1.15, trP:3, trNoBossP:6, monP:2, bossP:35, sell:250 };
+  D.DIET.nurse = { n:'喝奶', e:'🍼', t:['milk','water'], ids:['milk','water'], full:25 };
+  D.PET_EVO = {
+    bear: { food:'evo_bear', fn:'青剛櫟果實', fe:'🌰', zone:'forest', boss:1, npcZone:'forest',
+      cub:{ d:'nurse', f:'milk', real:'小熊出生後喝母奶半年多,之後才跟媽媽學找果實' }, cubSci:'小黑熊冬天在樹洞或岩洞裡出生,剛出生只有幾百公克,會跟著媽媽生活一到兩年。',
+      A:{ n:'玉山熊王', main:['hp','def'], tn:'王者體魄', td:'每回合開始恢復自己 10% 最大體力', tal:{ selfRegenP:10 },
+          sk:{ n:'熊王咆哮', e:'🐻', cd:5, fx:{ taunt:1, cut:50, defUpP:30, dur:2 }, d:'敵方 2 回合只能打自己,自己受到的傷害 −50%,全隊防禦 +30%' } },
+      B:{ n:'森林狂熊', main:['hp','atk'], tn:'狂熊之爪', td:'普通攻擊 25% 機率暴擊', tal:{ critP:25 },
+          sk:{ n:'狂熊重擊', e:'🐾', cd:4, fx:{ mul:2.5, stunP:50, stun:1 }, d:'250% 傷害,50% 機率讓目標暈眩 1 回合' } } },
+    owl: { food:'evo_owl', fn:'月光金龜', fe:'🪲', zone:'river', boss:1, npcZone:'river',
+      cubSci:'領角鴞的雛鳥全身白色絨毛,爸媽會整晚抓昆蟲和小老鼠回巢餵牠,跟成鳥吃的一樣。',
+      A:{ n:'夜影鴞', main:['atk','spd'], tn:'利爪', td:'普通攻擊 25% 機率暴擊', tal:{ critP:25 },
+          sk:{ n:'月夜無聲', e:'🌙', cd:4, fx:{ first:1, all:1, mul:1.2, hitDownP:50, dur:2 }, d:'必定先手,敵方全體 120% 傷害,命中 −50% 持續 2 回合' } },
+      B:{ n:'智慧長老鴞', main:['spd','def'], tn:'夜之守望', td:'昏暗環境全隊攻擊 +20%、迴避 +15%', tal:{ darkAtkP:20, darkDodgeP:15 },
+          sk:{ n:'催眠之瞳', e:'👁', cd:4, fx:{ all:1, sleepP:70, sleepDur:2 }, d:'敵方全體各 70% 機率睡著 2 回合' } } },
+    gull: { food:'evo_gull', fn:'潮汐銀魚', fe:'🐟', zone:'beach', boss:0, npcZone:'beach',
+      cubSci:'海鷗雛鳥會啄爸媽嘴上的紅點,爸媽就把吞下的魚吐出來餵牠,吃的跟成鳥一樣是魚。',
+      A:{ n:'海風守護鷗', main:['hp','spd'], tn:'海風輕拂', td:'每回合開始全隊恢復 6% 最大體力', tal:{ tickHealAllP:6 },
+          sk:{ n:'颶風之翼', e:'🌀', cd:5, fx:{ healAll:35, shield:15 }, d:'全隊恢復 35% 體力,再加一層 15% 護盾' } },
+      B:{ n:'風暴信天翁', main:['atk','spd'], tn:'乘風', td:'受到傷害時,技能冷卻 −1', tal:{ cdCutOnHit:1 },
+          sk:{ n:'海嘯風暴', e:'🌊', cd:4, fx:{ all:1, mul:0.8, hitDownP:35, spdDownP:30, dur:2 }, d:'敵方全體 80% 傷害,命中 −35%、速度 −30% 持續 2 回合' } } },
+    deer: { food:'evo_deer', fn:'百草嫩芽', fe:'🌿', zone:'grass', boss:1, npcZone:'grass',
+      cub:{ d:'nurse', f:'milk', real:'小鹿出生後前幾個月以母奶為主' }, cubSci:'小梅花鹿身上的白斑比成鹿更明顯,出生後會躲在草叢裡,等媽媽回來餵奶。',
+      A:{ n:'白角聖鹿', main:['hp','spd'], tn:'鹿鳴', td:'每回合開始治療血量最少的隊友 10% 最大體力', tal:{ healLowP:10 },
+          sk:{ n:'聖角復甦', e:'✨', cd:6, fx:{ healAll:50, cureAll:1, immuneAll:1, dur:2 }, d:'全隊恢復 50% 體力、解除全部不良狀態,2 回合免疫不良狀態' } },
+      B:{ n:'雄鹿戰角', main:['def','atk'], tn:'鹿角護體', td:'受到的傷害 −25%,被打時反彈 30% 傷害', tal:{ cutP:25, thornP:30 },
+          sk:{ n:'鹿角衝撞', e:'🦌', cd:4, fx:{ mul:2, stunP:40, stun:1 }, d:'200% 傷害,40% 機率讓目標暈眩 1 回合' } } },
+    leopardcat: { food:'evo_leopardcat', fn:'月夜溪魚', fe:'🐟', zone:'forest', boss:1,
+      cub:{ d:'nurse', f:'milk', real:'小石虎約 2 個月大才開始吃媽媽帶回的獵物' }, cubSci:'小石虎出生時眼睛閉著,大約兩週才張開,會躲在樹洞或草堆裡等媽媽餵奶。',
+      A:{ n:'山林影虎', main:['atk','spd'], tn:'影步', td:'普通攻擊 25% 機率暴擊', tal:{ critP:25 },
+          sk:{ n:'影爪連斬', e:'🌑', cd:4, fx:{ hits:4, mul:0.9, randHits:1 }, d:'4 段攻擊,每段 90% 傷害,每段隨機打一隻敵人' } },
+      B:{ n:'獵王石虎', main:['atk','hp'], tn:'一對一', td:'場上只剩 1 隻魔物時,普通攻擊 50% 機率造成 2 倍傷害', tal:{ soloCritP:50, soloCritMul:2 },
+          sk:{ n:'致命撲殺', e:'🐆', cd:4, fx:{ mul:3, critAdd:50 }, d:'300% 傷害,這一擊暴擊率 +50%' } } },
+    bluemagpie: { food:'evo_bluemagpie', fn:'山櫻果', fe:'🍒', zone:'grass', boss:1,
+      cub:{ d:'carn', f:'bug', real:'雛鳥長身體需要蛋白質,爸媽和哥姊會一起抓昆蟲餵牠' }, cubSci:'台灣藍鵲會「合作生殖」:哥哥姊姊留在家裡幫忙餵弟弟妹妹,一家子一起顧巢。',
+      A:{ n:'藍羽女王', main:['atk','hp'], tn:'家族警報', td:'受傷時 40% 機率全隊速度 +50%、技能冷卻 −1', tal:{ hitRallyP:40, hitRallySpdP:50, hitRallyCd:1 },
+          sk:{ n:'家族群襲', e:'🪶', cd:5, fx:{ hits:6, mul:0.6, sure:1, randHits:1 }, d:'6 段必中攻擊,每段 60% 傷害,每段隨機打一隻敵人' } },
+      B:{ n:'疾風藍鵲', main:['spd','atk'], tn:'連啄', td:'普通攻擊連續打 2 次', tal:{ basicHits:2 },
+          sk:{ n:'長尾旋風', e:'💨', cd:4, fx:{ first:1, all:1, mul:0.8, spdDownP:40, dur:2 }, d:'必定先手,敵方全體 80% 傷害,速度 −40% 持續 2 回合' } } },
+    eagle: { food:'evo_eagle', fn:'雲頂金蛋', fe:'🥚', zone:'cliff', boss:1,
+      cubSci:'大冠鷲一次通常只生 1 顆蛋,爸媽輪流孵蛋,雛鳥吃的是爸媽抓回來的蛇和小動物。',
+      A:{ n:'蒼穹鷲王', main:['atk','def'], tn:'獵殺本能', td:'目標體力低於 50% 時傷害 +40%', tal:{ lowHpAtkP:40 },
+          sk:{ n:'天墜爪擊', e:'🦅', cd:5, fx:{ mul:3.2, sure:1, critAdd:40 }, d:'必中 320% 傷害,暴擊率 +40%' } },
+      B:{ n:'盤旋蛇鵰', main:['atk','spd'], tn:'俯瞰', td:'普通攻擊 25% 機率波及其他魔物 50% 傷害', tal:{ splashP:25, splashMul:50 },
+          sk:{ n:'疾風盤旋', e:'🌪', cd:4, fx:{ all:1, mul:1.3, hitDownP:20, dur:2 }, d:'敵方全體 130% 傷害,命中 −20% 持續 2 回合' } } },
+    pangolin: { food:'evo_pangolin', fn:'白蟻蜜巢', fe:'🐜', zone:'forest', boss:1,
+      cub:{ d:'nurse', f:'milk', real:'寶寶趴在媽媽尾巴上喝奶,約 3 個月才開始吃螞蟻' }, cubSci:'穿山甲寶寶的鱗片一開始軟軟的,出門時會趴在媽媽的尾巴上,一起去找螞蟻窩。',
+      A:{ n:'鐵鱗甲王', main:['def','hp'], tn:'尖鱗', td:'被打時反彈 40% 傷害', tal:{ thornP:40 },
+          sk:{ n:'鐵球滾壓', e:'⚙', cd:5, fx:{ all:1, mul:1, defUpP:40, dur:2 }, d:'敵方全體 100% 傷害,全隊防禦 +40% 持續 2 回合' } },
+      B:{ n:'掘地守衛', main:['hp','spd'], tn:'地底休養', td:'每回合開始恢復自己 10% 最大體力', tal:{ selfRegenP:10 },
+          sk:{ n:'地洞庇護', e:'🕳', cd:5, fx:{ shield:25, immuneAll:1, dur:1 }, d:'全隊 25% 護盾,1 回合免疫不良狀態' } } },
+    turtle: { food:'evo_turtle', fn:'翡翠海草', fe:'🌱', zone:'beach', boss:0,
+      cub:{ d:'omni', f:'fish', real:'小海龜在大海漂流時吃水母和小動物,長大回到近岸才改吃海草' }, cubSci:'小海龜在沙灘破殼後,會趁晚上朝著月光反射的海面爬去,之後在大海漂流好幾年。',
+      A:{ n:'千年海龜', main:['hp','def'], tn:'海洋恩澤', td:'每回合開始全隊恢復 5% 最大體力', tal:{ tickHealAllP:5 },
+          sk:{ n:'海神龜甲', e:'🐢', cd:5, fx:{ shield:25, regenAll:8, dur:3 }, d:'全隊 25% 護盾,接下來 3 回合每回合恢復 8% 體力' } },
+      B:{ n:'怒濤戰龜', main:['def','atk'], tn:'硬甲反擊', td:'被打時反彈 40% 傷害', tal:{ thornP:40 },
+          sk:{ n:'巨浪衝擊', e:'🌊', cd:4, fx:{ all:1, mul:1, spdDownP:30, dur:2 }, d:'敵方全體 100% 傷害,速度 −30% 持續 2 回合' } } },
+    coconutcrab: { food:'evo_coconutcrab', fn:'金黃椰子', fe:'🥥', zone:'rock', boss:1,
+      cub:{ d:'carn', f:'fish', real:'幼蟹在海邊撿食小動物和腐肉,還不會爬樹吃椰子' }, cubSci:'椰子蟹寶寶先在海裡漂流長大,上岸後會先借螺殼住,等殼變硬才搬出來。',
+      A:{ n:'巨螯霸主', main:['atk','def'], tn:'重螯', td:'普通攻擊 20% 機率暴擊', tal:{ critP:20 },
+          sk:{ n:'斷鋼巨螯', e:'🦀', cd:4, fx:{ mul:2.5, taunt:1, dur:1 }, d:'250% 傷害,這一回合敵方只能打自己' } },
+      B:{ n:'鋼殼要塞', main:['hp','def'], tn:'堅殼再生', td:'每回合開始恢復自己 10% 最大體力', tal:{ selfRegenP:10 },
+          sk:{ n:'鋼殼堡壘', e:'🛡', cd:5, fx:{ taunt:1, cut:70, dur:2 }, d:'敵方 2 回合只能打自己,自己受到的傷害 −70%' } } },
+    treefrog: { food:'evo_treefrog', fn:'露珠蟋蟀', fe:'🦗', zone:'river', boss:1, cubN:'蝌蚪',
+      cub:{ d:'herb', f:'herb', real:'蝌蚪在水裡刮食藻類' }, cubSci:'莫氏樹蛙把卵產在水邊的泡沫卵塊裡,孵出的蝌蚪掉進水裡長大,長出四隻腳後才上岸。',
+      A:{ n:'雨林祈雨蛙', main:['hp','spd'], tn:'甘露', td:'每回合開始治療血量最少的隊友 8% 最大體力', tal:{ healLowP:8 },
+          sk:{ n:'呼喚春雨', e:'🌧', cd:6, fx:{ healAll:25, regenAll:15, dur:3, rain:1 }, d:'全隊恢復 25% 體力,接下來 3 回合每回合恢復 15%(當作下雨,會觸發雨天天賦)' } },
+      B:{ n:'毒彩樹蛙', main:['atk','spd'], tn:'毒皮', td:'普通攻擊 35% 機率讓目標中毒 2 回合', tal:{ poisonOnHitP:35, poisonOnHitDur:2, poisonOnHitDmgP:6 },
+          sk:{ n:'毒霧瀰漫', e:'☠', cd:4, fx:{ all:1, poisonP:100, poisonDmgP:6, poisonDur:3, hitDownP:20, dur:2 }, d:'敵方全體中毒 3 回合(每回合 −6%),命中 −20%' } } },
+    firefly: { food:'evo_firefly', fn:'晨曦露珠', fe:'💧', zone:'cave', boss:1, cubN:'幼蟲',
+      cub:{ d:'carn', f:'bug', real:'幼蟲住在水邊,吃蝸牛和螺' }, cubSci:'螢火蟲的幼蟲也會發光!牠在水邊或潮濕的地上生活將近一年,才化蛹變成會飛的成蟲。',
+      A:{ n:'星河螢后', main:['hp','spd'], tn:'微光', td:'每回合開始全隊恢復 6% 最大體力', tal:{ tickHealAllP:6 },
+          sk:{ n:'星河降臨', e:'🌌', cd:6, fx:{ healAll:40, cureAll:1, immuneAll:1, dur:2 }, d:'全隊恢復 40% 體力、解除不良狀態,2 回合免疫不良狀態' } },
+      B:{ n:'熾光螢衛', main:['atk','spd'], tn:'強光', td:'造成傷害時 40% 機率讓目標失明 1 回合', tal:{ blindOnHitP:40 },
+          sk:{ n:'閃光爆裂', e:'💥', cd:4, fx:{ all:1, mul:0.8, hitDownP:50, dur:2 }, d:'敵方全體 80% 傷害,命中 −50% 持續 2 回合' } } },
+    salmon: { food:'evo_salmon', fn:'清溪石蠅', fe:'🪰', zone:'river', boss:1, cubN:'幼鮭',
+      cub:{ d:'carn', f:'bug', real:'魚苗吃水裡更小的浮游生物' }, cubSci:'櫻花鉤吻鮭的魚苗身上有一排「幼鮭斑」,躲在溪底石頭間長大,一輩子都住在冷冷的高山溪流。',
+      A:{ n:'櫻花溪神', main:['hp','def'], tn:'清流淨化', td:'每回合開始解除隊伍 1 個不良狀態', tal:{ tickCure1:1 },
+          sk:{ n:'逆流重生', e:'🌸', cd:8, fx:{ reviveAll:50, reviveP:100 }, d:'讓所有倒下的隊友復活,並恢復 50% 體力' } },
+      B:{ n:'激流戰鮭', main:['atk','spd'], tn:'躍流連擊', td:'普通攻擊連續打 2 次', tal:{ basicHits:2 },
+          sk:{ n:'激流衝刺', e:'🐟', cd:4, fx:{ first:1, hits:3, mul:1, spdUpP:30, dur:2 }, d:'必定先手,3 段 100% 傷害,全隊速度 +30% 持續 2 回合' } } },
+    macaque: { food:'evo_macaque', fn:'金穗小米', fe:'🌾', zone:'valley', boss:1,
+      cub:{ d:'nurse', f:'milk', real:'小猴抱在媽媽胸前喝奶將近一年' }, cubSci:'小獼猴出生後緊緊抱在媽媽胸前,猴群裡的阿姨們也會幫忙照顧牠、幫牠理毛。',
+      A:{ n:'山林猴王', main:['atk','hp'], tn:'猴王威嚴', td:'普通攻擊連續打 2 次', tal:{ basicHits:2 },
+          sk:{ n:'群猴亂石', e:'🪨', cd:4, fx:{ all:1, mul:0.7, stunP:35, stun:1 }, d:'敵方全體 70% 傷害,各 35% 機率暈眩 1 回合' } },
+      B:{ n:'頑皮靈猴', main:['spd','def'], tn:'躲藏', td:'被魔物盯上的機率 −40%', tal:{ aggroCutP:40 },
+          sk:{ n:'惡作劇', e:'🙈', cd:4, fx:{ all:1, confuseP:50, confuseDur:2 }, d:'敵方全體各 50% 機率混亂 2 回合' } } },
+    spoonbill: { food:'evo_spoonbill', fn:'濕地鮮蝦', fe:'🦐', zone:'lake', boss:1,
+      cubSci:'黑面琵鷺的雛鳥嘴巴一開始是短短直直的,長大才變成湯匙形;爸媽會把魚蝦吐出來餵牠。',
+      A:{ n:'夢境琵鷺', main:['spd','hp'], tn:'安眠歌聲', td:'每回合開始治療血量最少的隊友 6% 最大體力', tal:{ healLowP:6 },
+          sk:{ n:'濕地搖籃曲', e:'🎶', cd:5, fx:{ all:1, sleepP:80, sleepDur:3 }, d:'敵方全體各 80% 機率睡著 3 回合' } },
+      B:{ n:'潮汐琵鷺', main:['spd','def'], tn:'潮汐恩惠', td:'每回合開始全隊恢復 5% 最大體力', tal:{ tickHealAllP:5 },
+          sk:{ n:'潮汐舞步', e:'💃', cd:4, fx:{ spdUpP:40, healAll:15, dur:2 }, d:'全隊速度 +40% 持續 2 回合,並恢復 15% 體力' } } },
+    barbet: { food:'evo_barbet', fn:'熟透榕果', fe:'🫐', zone:'forest', boss:1,
+      cub:{ d:'carn', f:'bug', real:'雛鳥前期多吃昆蟲,長大後才以果實為主' }, cubSci:'五色鳥會在枯木上鑿洞當巢,雛鳥在樹洞裡長大,爸媽前期會抓很多昆蟲回來餵。',
+      A:{ n:'五彩鼓手', main:['def','spd'], tn:'鼓聲震撼', td:'自己技能的暈眩機率 +20%', tal:{ stunAddP:20 },
+          sk:{ n:'五色鼓陣', e:'🥁', cd:5, fx:{ all:1, skillSeal:1, dmgDownP:40, dur:2 }, d:'敵方全體 2 回合不能用技能,造成的傷害 −40%' } },
+      B:{ n:'啄木戰鳥', main:['atk','spd'], tn:'尖喙', td:'普通攻擊 20% 機率暴擊', tal:{ critP:20 },
+          sk:{ n:'破甲連啄', e:'🔨', cd:4, fx:{ hits:5, mul:0.6, critAdd:20 }, d:'5 段攻擊,每段 60% 傷害,暴擊率 +20%' } } },
+    cloudleopard: { food:'evo_cloudleopard', fn:'雲霧山雞蛋', fe:'🥚', zone:'ruins', boss:1,
+      cub:{ d:'nurse', f:'milk', real:'幼豹前幾個月靠母奶' }, cubSci:'雲豹寶寶身上的雲狀斑塊一開始是一團團黑斑,長大才慢慢連成雲朵的形狀。',
+      A:{ n:'雲海霸王', main:['atk','hp'], tn:'霸氣', td:'目標體力低於 50% 時傷害 +40%', tal:{ lowHpAtkP:40 },
+          sk:{ n:'雲霧千爪', e:'☁', cd:4, fx:{ all:1, hits:2, mul:0.9 }, d:'敵方全體連撲 2 次,每次 90% 傷害' } },
+      B:{ n:'幻影雲豹', main:['spd','atk'], tn:'霧隱', td:'被魔物盯上的機率 −50%', tal:{ aggroCutP:50 },
+          sk:{ n:'霧隱突襲', e:'🌫', cd:4, fx:{ first:1, sure:1, mul:3, critAdd:50 }, d:'必定先手、必中,300% 傷害,暴擊率 +50%' } } },
+    bluering: { food:'evo_bluering', fn:'彩虹小蟹', fe:'🦀', zone:'rock', boss:1, cubN:'小章魚',
+      cub:{ d:'carn', f:'fish', real:'小章魚吃更小的蝦類' }, cubSci:'藍環章魚媽媽會把卵抱在腕足間保護,寶寶孵出來時只有米粒大,一出生就有毒,要自己長大。',
+      A:{ n:'深淵藍環', main:['atk','spd'], tn:'觸手亂舞', td:'普通攻擊 25% 機率波及其他魔物 50% 傷害', tal:{ splashP:25, splashMul:50 },
+          sk:{ n:'劇毒觸手', e:'🐙', cd:4, fx:{ all:1, mul:0.6, poisonP:100, poisonDmgP:10, poisonDur:3 }, d:'敵方全體 60% 傷害並中毒 3 回合(每回合 −10%)' } },
+      B:{ n:'墨幻章魚', main:['spd','def'], tn:'噴墨脫身', td:'受到傷害時,技能冷卻 −1', tal:{ cdCutOnHit:1 },
+          sk:{ n:'墨汁煙幕', e:'🖤', cd:4, fx:{ all:1, hitDownP:50, confuseP:40, confuseDur:1, dur:2 }, d:'敵方全體命中 −50% 持續 2 回合,各 40% 機率混亂' } } },
+    swallowtail: { food:'evo_swallowtail', fn:'檫樹花蜜', fe:'🌸', zone:'volcano', boss:1, cubN:'毛毛蟲',
+      cub:{ d:'herb', f:'herb', real:'幼蟲只吃台灣檫樹的葉子' }, cubSci:'寬尾鳳蝶的幼蟲小時候長得像鳥糞,讓鳥不想吃牠;長大後化蛹,在春天羽化成蝶。',
+      A:{ n:'鳳蝶仙子', main:['hp','spd'], tn:'花粉祝福', td:'每回合開始全隊恢復 6% 最大體力', tal:{ tickHealAllP:6 },
+          sk:{ n:'花蜜甘霖', e:'🌺', cd:5, fx:{ healAll:35, regenAll:10, dur:3 }, d:'全隊恢復 35% 體力,接下來 3 回合每回合恢復 10%' } },
+      B:{ n:'幻夢鳳蝶', main:['spd','atk'], tn:'鱗光', td:'造成傷害時 30% 機率讓目標失明 1 回合', tal:{ blindOnHitP:30 },
+          sk:{ n:'萬蝶迷陣', e:'🦋', cd:5, fx:{ all:1, confuseP:85, confuseDur:2, sleepP:30, sleepDur:1 }, d:'敵方全體各 85% 機率混亂 2 回合、30% 機率睡著' } } }
+  };
+  D.PET_EVO_PFX = { gull:'gu', bear:'be', deer:'de', owl:'ow', leopardcat:'lc', bluemagpie:'bm', eagle:'ea', pangolin:'pa', turtle:'tu', coconutcrab:'cc', treefrog:'tf', firefly:'ff', salmon:'sa', macaque:'mq', spoonbill:'sb', barbet:'bb', cloudleopard:'cl', bluering:'br', swallowtail:'sw' };
+  (function(){
+    var k, E, i, st = ['idle','atk','hit','skill','down','stun','walk','sleep'], id, pf, b;
+    for(k in D.PET_EVO){
+      if(!D.PET_EVO.hasOwnProperty(k)) continue;
+      E = D.PET_EVO[k]; id = E.food; pf = D.PET_EVO_PFX[k];
+      D.ITEMS[id] = { n:E.fn, e:E.fe, cat:'misc', evo:k, d:'🌟 ' + ((D.PETS[k] && D.PETS[k].n) || '') + '專用的進化食物:Lv' + D.PET_EVO_RULE.lv + '、親密度 100% 的' + ((D.PETS[k] && D.PETS[k].n) || '') + '吃了就能進化。' };
+      if(D.ITEM_ORDER && D.ITEM_ORDER.indexOf(id) < 0) D.ITEM_ORDER.push(id);
+      if(D.SHOP && D.SHOP.sell) D.SHOP.sell[id] = D.PET_EVO_RULE.sell;
+      for(i = 0; i < st.length; i++) D.IMG['bt_pet_' + k + '_cub_' + st[i]] = 'island_bt_pet_' + k + '_cub_' + st[i] + '.png';
+      for(b = 0; b < 2; b++){ E['AB'.charAt(b)].key = 'x_' + pf + '_ev' + 'AB'.charAt(b); }
+    }
+  })();
+  D.LOG.unshift({ v: 'v1.530.0', d: '2026-12-04', items: [
+    '🌟【新功能:夥伴進化】19 位夥伴都從「幼年期」開始長大!Lv40、親密度 100%(💖 生死之交)再吃下牠專用的「進化食物」,就能在夥伴卡按「🌟 進化」。',
+    '🔀 進化有兩條路(A / B)可以選:能力全部 ×1.2、主打的兩項再加強,還會多一個天賦和一招全新技能(原本的天賦和技能都保留)。',
+    '🍽 進化食物:尋寶 3%(沙灘 6%)、那張地圖的小怪 2%、頭目 35% 會掉,用不到可以賣 250 🐚。',
+    '🍼 幼年期吃的東西跟長大不一樣:小熊、小鹿、小石虎、穿山甲寶寶、小獼猴、小雲豹要喝奶(羊奶或淡水);蝌蚪和毛毛蟲吃葉子;小藍鵲、小五色鳥吃小昆蟲……',
+    '🐾 海鷗小白、台灣黑熊、梅花鹿、領角鴞也會在自己的地圖(沙灘、森林、草原、溪流)偶爾出現,送牠喜歡的食物就能多一隻。',
+    '🍃 放生「已進化而且親密度 100%」的夥伴,一定會留下 1 個牠的進化食物。'
+  ] });
+
 })();
