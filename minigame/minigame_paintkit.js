@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.4' };   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.5' };   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -297,6 +297,7 @@ function inQuad(p, q){ var i, s = 0, a, b, cr, pos = 0, neg = 0; for(i = 0; i < 
 /* 點到哪個把手:'c0'~'c3' 四角、'e0'~'e3' 四邊中點(上右下左)、'rot' 旋轉、'in' 裡面;hs = 把手半徑(畫布單位) */
 K.floatHit = function(F, p, hs, mode){
   var q = K.floatCorners(F), i, r = rotHandle(F, hs), e;
+  if(mode === 'move') return 'in';   /* ★ v1.2.5 ✋ 移動:按哪裡拖都是搬位置(不會不小心縮放/旋轉) */
   if(dist(p, r) < hs * 1.4 && mode !== 'dist') return 'rot';
   for(i = 0; i < 4; i++){ if(dist(p, q[i]) < hs * 1.5) return 'c' + i; }
   if(mode === 'free'){ for(i = 0; i < 4; i++){ e = mid2(q[i], q[(i + 1) % 4]); if(dist(p, e) < hs * 1.3) return 'e' + i; } }
@@ -364,6 +365,7 @@ K.floatHandles = function(ctx, F, hs, mode, hot){
   ctx.save(); ctx.lineWidth = lw; ctx.strokeStyle = '#2f7de1'; if(ctx.setLineDash) ctx.setLineDash([hs * 0.7, hs * 0.5]);
   ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); for(i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y); ctx.closePath(); ctx.stroke();
   if(ctx.setLineDash) ctx.setLineDash([]);
+  if(mode === 'move'){ ctx.restore(); return; }   /* ★ v1.2.5 移動模式只畫虛線框 */
   if(mode !== 'dist'){ ctx.beginPath(); ctx.moveTo(r.bx, r.by); ctx.lineTo(r.x, r.y); ctx.stroke(); ctx.fillStyle = '#ffd93b'; ctx.beginPath(); ctx.arc(r.x, r.y, hs * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#2b2335'; ctx.font = 'bold ' + (hs * 1.1) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⟳', r.x, r.y + hs * 0.05); }
   for(i = 0; i < 4; i++){ ctx.fillStyle = hot === 'c' + i ? '#ff7a59' : (mode === 'dist' ? '#a36bff' : '#fff'); ctx.beginPath(); ctx.arc(q[i].x, q[i].y, hs * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
@@ -507,13 +509,13 @@ K.tolBar = function(parent, tol, onInput, onDone){
 /* 變形工具列:K.xformBar(parent, { mode, layers:[{i,n}], target, cut:true/false, onMode, onFlip, onRot, onTarget, onNew, onOk, onCancel }) */
 K.xformBar = function(parent, o){
   var b = bar(parent), X = { el: b };
-  function paint(){ var h = '<span>' + (o.cut ? '✂️ 剪下來了' : '⤡ 變形') + '</span>', i, M = [['uni', '等比'], ['free', '自由'], ['dist', '扭曲']];
+  function paint(){ var h = '<span>' + (o.cut ? '✂️ 剪下來了' : (o.mode === 'move' ? '✋ 移動' : '⤡ 變形')) + '</span>', i, M = [['move', '✋ 移動'], ['uni', '等比'], ['free', '自由'], ['dist', '扭曲']];
     for(i = 0; i < M.length; i++) h += '<button data-xm="' + M[i][0] + '" style="' + BTN + (o.mode === M[i][0] ? ';background:#ffd93b;box-shadow:0 0 0 .3vmin #ff7a59' : '') + '">' + M[i][1] + '</button>';
     h += '<button data-xa="fh" style="' + BTN + '" title="左右翻面">↔</button><button data-xa="fv" style="' + BTN + '" title="上下翻面">↕</button><button data-xa="r90" style="' + BTN + '" title="轉 90 度">⟳90°</button>';
     h += '<span style="margin-left:.6vmin">放到 📚</span>';
     for(i = 0; i < o.layers.length; i++) h += '<button data-xt="' + o.layers[i].i + '" style="' + BTN + (o.target === o.layers[i].i ? ';background:#9fd3ff;box-shadow:0 0 0 .3vmin #2f7de1' : '') + '">' + String(o.layers[i].n).replace(/</g, '&lt;') + '</button>';
     if(o.onNew) h += '<button data-xa="new" style="' + BTN + '">＋新圖層</button>';
-    h += '<button data-xa="no" style="' + BTN + ';background:#ffd0d0">✖ 取消</button><button data-xa="ok" style="' + BTN + ';background:#7be07b">✅ 完成</button>';
+    h += '<button data-xa="no" style="' + BTN + ';background:#ffd0d0">✖ 取消</button><button data-xa="ok" style="' + BTN + ';background:#7be07b">✅ 確認</button>';
     b.innerHTML = h; }
   b.onclick = function(e){ var t = e.target, k; while(t && t !== b && !(t.getAttribute && (t.getAttribute('data-xm') || t.getAttribute('data-xa') || t.getAttribute('data-xt') != null))) t = t.parentNode; if(!t || t === b) return; e.stopPropagation();
     if(t.getAttribute('data-xm')){ o.mode = t.getAttribute('data-xm'); paint(); if(o.onMode) o.onMode(o.mode); return; }
@@ -637,7 +639,7 @@ K.palmGuard = function(o){
   on('pointerdown', function(e){
     if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = now(); }
     if(inside(e.target)){ G.draw[e.pointerId] = e.pointerType || 1; G.seq++; return; }
-    if(e.pointerType !== 'touch') return;
+    if(e.pointerType !== 'touch' || K.penOwn(e.clientX, e.clientY)) return;   /* ★ v1.2.5 筆自己帶出來的觸碰不擋 */
     if(drawing() || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
   on('pointermove', function(e){ if(e.pointerType === 'pen' && (e.buttons || e.pressure > 0)) G.penAt = now(); if(bad[e.pointerId]) kill(e); }, true);
   function up(e){ if(e.pointerType === 'pen'){ G.penDown = false; G.penAt = now(); }
@@ -646,7 +648,7 @@ K.palmGuard = function(o){
   on('pointerup', up, true); on('pointercancel', up, true);
   /* iOS:touchstart/touchend 擋掉才不會合成 click */
   on('touchstart', function(e){ var i, t, r, rej = false;
-    for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target)) continue;
+    for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target) || K.penOwn(t.clientX, t.clientY)) continue;
       r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
       tch[t.identifier] = G.seq;
       if(drawing() || penBusy() || r >= 22) rej = true; }
@@ -661,7 +663,7 @@ K.palmGuard = function(o){
   function tclrW(e){ if(root._mgPalm === G && document.documentElement.contains(root)) tclr(e); else { window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); } }   /* 掛在 window 捕捉階段:比本面板自己的 touchend(會 stopImmediatePropagation)先跑 */
   window.addEventListener('touchend', tclrW, { capture: true, passive: true }); window.addEventListener('touchcancel', tclrW, { capture: true, passive: true });
   on('lostpointercapture', function(e){ if(G.draw[e.pointerId] && e.pointerType !== 'mouse'){ delete G.draw[e.pointerId]; G.upAt = now(); } }, true);
-  on('click', function(e){ if(now() < killUntil && !inside(e.target) && e.pointerType !== 'pen' && e.pointerType !== 'mouse') kill(e); }, true);
+  on('click', function(e){ if(now() < killUntil && !inside(e.target) && e.pointerType !== 'pen' && e.pointerType !== 'mouse' && e.isTrusted && !K.penOwn(e.clientX, e.clientY, e)) kill(e); }, true);   /* ★ v1.2.5 補按的、筆尖位置的點擊不擋 */
   G.busy = function(){ return drawing(); };
   G.destroy = function(){ var i; for(i = 0; i < H.length; i++) root.removeEventListener(H[i][0], H[i][1], H[i][2]); window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); root._mgPalm = null; };
   root._mgPalm = G; return G;
@@ -791,6 +793,10 @@ K.loupe = function(cx, cy, hex, old){ var e = document.getElementById('pk-loupe'
    修法:只管 pointerType === 'pen'。筆在同一個可按的東西上按下又放開(移動 < 18px、2 秒內),80ms 內沒等到真的 click ⇒ 我們替它補按一下;
    補按之後 0.8 秒內同一個目標又來真的 click ⇒ 吃掉(不會按兩次)。畫布、輸入框、滑桿、下拉選單不補(它們自己聽 pointer 事件)。
    滑鼠、手指完全不受影響。 */
+/* ★ v1.2.5 這個觸碰/點擊是不是觸控筆自己的:筆正按著、或 0.8 秒內剛按過,而且位置在筆尖 48px 內;我們補按的點擊(_mgPen)也算 */
+K.penLast = null;
+K.penOwn = function(x, y, e){ var d = K.penLast; if(e && (e._mgPen || e.pointerType === 'pen')) return true; if(!d || x == null) return false;
+  if(!d.down && Date.now() - d.t > 800) return false; return Math.abs(x - d.x) + Math.abs(y - d.y) < 48; };
 K.penTap = (function(){
   var P = null, synT = null, synAt = 0;
   function skip(t){ var tg = t && t.tagName, ty; if(!tg) return true; tg = tg.toUpperCase();
@@ -808,7 +814,7 @@ K.penTap = (function(){
       t = t.parentNode; n++; } return null; }
   function contains(a, b){ return !!(a && b && (a === b || (a.contains && a.contains(b)))); }
   function fire(el, x, y){ var ev; synAt = Date.now(); synT = el;
-    try{ ev = new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0, detail: 1 }); el.dispatchEvent(ev); }catch(_){ try{ el.click(); }catch(_2){} } }
+    try{ ev = new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0, detail: 1 }); ev._mgPen = 1; el.dispatchEvent(ev); }catch(_){ try{ el.click(); }catch(_2){} } }
   function settle(e, cancelled){ var d = P; if(!d || e.pointerId !== d.id) return; P = null;
     if(Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 18 || Date.now() - d.t > 2000) return;
     var up = cancelled ? d.t0 : (document.elementFromPoint(e.clientX, e.clientY) || e.target);
@@ -817,6 +823,12 @@ K.penTap = (function(){
     K._ptLast = d; }
   if(typeof document === 'undefined' || document._mgpkPenTap) return { on: false };
   document._mgpkPenTap = 1;
+  /* ★ v1.2.5 記住筆最後在哪裡按/放(K.penOwn 用):Windows 上 Chrome/Edge 的繪圖板筆常會「順便」送出觸控事件、或點擊被標成觸控,
+     面板防手掌(K.palmGuard、美術設計師 palmBind)以為是手掌 ⇒ 擋掉 ⇒ 筆點左右面板沒反應。筆尖附近、剛按過的觸碰一律當成筆自己的。 */
+  function penMark(e, dn){ if(e.pointerType !== 'pen') return; K.penLast = { x: e.clientX, y: e.clientY, t: Date.now(), down: dn }; }
+  document.addEventListener('pointerdown', function(e){ penMark(e, true); }, true);
+  document.addEventListener('pointerup', function(e){ penMark(e, false); }, true);
+  document.addEventListener('pointercancel', function(e){ penMark(e, false); }, true);
   document.addEventListener('pointerdown', function(e){ P = null; if(e.pointerType !== 'pen' || (e.button && e.button !== 0)) return;
     if(skip(e.target)) return; var h = hot(e.target); if(!h) return;
     P = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), t0: e.target, h: h, got: false }; }, true);
