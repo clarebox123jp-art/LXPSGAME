@@ -19722,7 +19722,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   // ★ v4.42.0 — 酒吞童子(爆發·鬼王酒宴)。戰鬥爆發+圖鑑欣賞雙處自動生效(SSR 標準流程·只加一筆)。
   '酒吞童子':       { url: _BV_RAW('鬼王酒宴動畫.mp4') },
   // ★ v4.44.0 — 巫女(爆發·神樂舞)。戰鬥爆發+圖鑑欣賞雙處自動生效(SSR 標準流程·只加一筆)。
-  '巫女':           { url: _BV_RAW('神樂舞動畫.mp4') },
+  '巫女':           { url: _BV_RAW('神樂舞動畫.mp4'), skinUrls: { miko_shrine: _BV_RAW('巫女_神社祭禮動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「神社祭禮」專屬爆發動畫 */
   // ★ v4.44.0 — 法老王(爆發·太陽神的審判)。只對 p1 玩家版生效(敵方 BOSS 版 p2 走 else 分支·不觸發影片)。戰鬥爆發+圖鑑欣賞雙處自動生效(SSR 標準流程·只加一筆)。
   '法老王':         { url: _BV_RAW('太陽神的審判動畫.mp4') },
   // ★ v4.45.0 — 埃及豔后(爆發·尼羅河的詛咒)。同法老王:埃及雙王皆有敵方 BOSS 版(p2)·影片播放本就 gate side==='p1'(execBurst L35476 與 _runBurst 皆判 p1)→BOSS 版走 else 分支不觸發影片。戰鬥爆發+圖鑑欣賞雙處自動生效(SSR 標準流程·只加一筆)。
@@ -19843,15 +19843,15 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '魔劍姬‧伊莉雅':  { url: _BV_RAW('魔劍姬‧伊莉雅動畫.mp4') },
   // ★ v5.501.0(老師 11-30 23:52)R 卡爆發動畫(第 1 批 4 位;新檔名,不需 bump _BV_ASSET_VER;美人魚‧角角同檔名換片 ⇒ '9'→'10')
   '電腦繪圖師':     { url: _BV_RAW('電腦繪圖師動畫.mp4') },
-  '程式設計師':     { url: _BV_RAW('程式設計師動畫.mp4') },
+  '程式設計師':     { url: _BV_RAW('程式設計師動畫.mp4'), skinUrls: { quantum_code: _BV_RAW('程式設計師_量子編碼動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「量子編碼」專屬爆發動畫 */
   '弦樂團員':       { url: _BV_RAW('弦樂團員動畫.mp4') },
   '小劇團員':       { url: _BV_RAW('小劇團員動畫.mp4') },
   '田徑隊員':       { url: _BV_RAW('田徑隊員動畫.mp4') },
   '直笛團員':       { url: _BV_RAW('直笛團員動畫.mp4') },
   // ★ v5.509.0(老師 12-01 審核通過)R 卡爆發動畫第 2 批 5 位(新檔名,不需 bump _BV_ASSET_VER,仍 '11')
-  '籃球隊員':       { url: _BV_RAW('籃球隊員動畫.mp4') },
+  '籃球隊員':       { url: _BV_RAW('籃球隊員動畫.mp4'), skinUrls: { basket_clutch: _BV_RAW('籃球隊員_絕殺灌籃動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「絕殺灌籃」專屬爆發動畫 */
   '動物學家':       { url: _BV_RAW('動物學家動畫.mp4') },
-  '小力':           { url: _BV_RAW('小力動畫.mp4') },
+  '小力':           { url: _BV_RAW('小力動畫.mp4'), skinUrls: { primal_instinct: _BV_RAW('小力_原始本能動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「原始本能」專屬爆發動畫 */
   '幼兒園小孩':     { url: _BV_RAW('幼兒園小孩動畫.mp4') },
   '機關王雙人組':   { url: _BV_RAW('機關王雙人組動畫.mp4') },
   // ★ v5.511.0(老師 12-01)SR 爆發動畫第 1 批 5 位(依使用率;新檔名,不需 bump _BV_ASSET_VER,仍 '11')。
@@ -19884,7 +19884,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   /* ★ v5.517.0 SR 爆發動畫第 5 批:凡人/吟遊詩人/軍師/警長/鐵匠(原版+異性版)。鐵匠原版 skin:'default'=沒換皮膚的預設立繪;異性版穿 smith_alt;軍師用 Lv20 肖像(孔明) */
   '凡人':          { url: _BV_RAW('凡人動畫.mp4'), skin: 'ordinary_might' },
   '吟遊詩人':      { url: _BV_RAW('吟遊詩人動畫.mp4'), skin: 'bard_shop3' },
-  '軍師':          { url: _BV_RAW('軍師動畫.mp4'), skin: 'strategist_lv20' },
+  '軍師':          { url: _BV_RAW('軍師動畫.mp4'), skin: 'strategist_lv20', skinUrls: { tactic_web: _BV_RAW('軍師_運籌帷幄動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「運籌帷幄」專屬爆發動畫 */
   '警長':          { url: _BV_RAW('警長動畫.mp4'), skin: 'iron_law' },
   '鐵匠':          { url: _BV_RAW('鐵匠動畫.mp4'), skin: 'default', altUrl: _BV_RAW('鐵匠_異性版動畫.mp4'), altSkin: 'smith_alt' },
   /* ★ v5.518.0 SR 爆發動畫第 6 批:偵探/煉丹小藥童/偶像歌手(原版+異性版)。原版 skin:'default'=預設立繪;異性版 altSkin = detective_alt/apothec_alt/idol_alt */
@@ -19925,6 +19925,10 @@ window._bvUrlFor = function(name){
     if(e.altUrl && e.altSkin){
       if(_ch === e.altSkin) return e.altUrl;
     }
+    /* ★ v5.528.0(2026-12-03・老師「依玩家持有及使用率,幫還沒有動畫的角色皮膚生成爆發技能影片」)
+       skinUrls:{ 皮膚id: 影片網址 } ⇒ 穿上該皮膚時改播該皮膚專屬影片(一位英雄可對應多支皮膚影片);
+       其他皮膚照舊走 url/skin/altSkin 規則。戰鬥爆發/圖鑑欣賞/開戰預熱都經過本函式,一處生效。 */
+    if(e.skinUrls && _ch && e.skinUrls[_ch]) return e.skinUrls[_ch];
     if(e.skin && !(_ch === e.skin || (e.skin === 'default' && (!_ch || _ch === 'default')))) return null;   /* ★ v5.511.0 SR:只有穿對應皮膚才播 ｜★ v5.517.0 skin:'default'=預設立繪(鐵匠原版)也算「穿著」 */
     return e.url;
   }catch(_){ return null; }
