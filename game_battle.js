@@ -19718,7 +19718,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   //   圖鑑欣賞自動走 _codexVideoUrlFor→_codexPlayHeroAnim。未來新增 SSR 爆發動畫只加一筆即雙處生效。
   '大天狗':         { url: _BV_RAW('神威風獵動畫.mp4') },
   // ★ v4.41.0 — 玉藻前(爆發技「禍世邪魅」)。戰鬥爆發+圖鑑欣賞雙處自動生效(標準流程·只加一筆)。
-  '玉藻前':         { url: _BV_RAW('禍世邪魅動畫.mp4') },
+  '玉藻前':         { url: _BV_RAW('禍世邪魅動畫.mp4'), skinUrls:{ tamamo_lv20:_BV_RAW('玉藻前_LV20動畫.mp4') } },
   // ★ v4.42.0 — 酒吞童子(爆發·鬼王酒宴)。戰鬥爆發+圖鑑欣賞雙處自動生效(SSR 標準流程·只加一筆)。
   '酒吞童子':       { url: _BV_RAW('鬼王酒宴動畫.mp4') },
   // ★ v4.44.0 — 巫女(爆發·神樂舞)。戰鬥爆發+圖鑑欣賞雙處自動生效(SSR 標準流程·只加一筆)。
@@ -19858,21 +19858,21 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   //   老師裁定:所有 SR「只有穿上對應皮膚才播」⇒ 條目帶 skin(商店皮膚 id,hero_db.js),
   //   _bvUrlFor 未穿該皮膚回 null,戰鬥/圖鑑/預熱/再行動各處 fallback 遇 skin 也不退回 url(視為無動畫)。
   '劍士':           { url: _BV_RAW('劍士動畫.mp4'),   skin: 'sword_master' },
-  '祭司':           { url: _BV_RAW('祭司動畫.mp4'),   skin: 'dawn_breeze' },
+  '祭司':           { url: _BV_RAW('祭司動畫.mp4'),   skin: 'dawn_breeze', skinUrls:{ priest_lv20:_BV_RAW('祭司_LV20動畫.mp4') } },
   '刺客':           { url: _BV_RAW('刺客動畫.mp4'),   skin: 'shadow_rose', skinUrls: { rogue_lv20: _BV_RAW('刺客_LV20動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '陰陽師':         { url: _BV_RAW('陰陽師動畫.mp4'), skin: 'four_saints' },
-  '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky' },
+  '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky', skinUrls:{ thunder_lv20:_BV_RAW('雷法師_LV20動畫.mp4') } },
   '吸血鬼':         { url: _BV_RAW('吸血鬼動畫.mp4'), skin: 'dark_rose' },
   '占星師':         { url: _BV_RAW('占星師動畫.mp4'), skin: 'star_oracle' },
   '暗法師':         { url: _BV_RAW('暗法師動畫.mp4'), skin: 'dark_curse' },
-  '武士':           { url: _BV_RAW('武士動畫.mp4'),   skin: 'shadow_slash' },
+  '武士':           { url: _BV_RAW('武士動畫.mp4'),   skin: 'shadow_slash', skinUrls:{ samurai_lv20:_BV_RAW('武士_LV20動畫.mp4') } },
   '火法師':         { url: _BV_RAW('火法師動畫.mp4'), skin: 'blaze_sky' },
-  '冰法師':         { url: _BV_RAW('冰法師動畫.mp4'), skin: 'ice_frost' },
+  '冰法師':         { url: _BV_RAW('冰法師動畫.mp4'), skin: 'ice_frost', skinUrls:{ ice_lv20:_BV_RAW('冰法師_LV20動畫.mp4') } },
   '煉金術師':       { url: _BV_RAW('煉金術師動畫.mp4'), skin: 'philo_stone' },
   '時空法師':       { url: _BV_RAW('時空法師動畫.mp4'), skin: 'time_corridor' },
   '大力士':         { url: _BV_RAW('大力士動畫.mp4'), skin: 'invincible' },
   '學者':           { url: _BV_RAW('學者動畫.mp4'), skin: 'wisdom_light' },
-  '神射手':         { url: _BV_RAW('神射手動畫.mp4'), skin: 'cloud_shot' },
+  '神射手':         { url: _BV_RAW('神射手動畫.mp4'), skin: 'cloud_shot', skinUrls:{ archer_lv20:_BV_RAW('神射手_LV20動畫.mp4') } },
   '舞者':           { url: _BV_RAW('舞者動畫.mp4'), skin: 'graceful_dance' },
   '光法師':         { url: _BV_RAW('光法師動畫.mp4'), skin: 'holy_descend' },
   '聖騎士':        { url: _BV_RAW('聖騎士動畫.mp4'), skin: 'temple_pillar' },
