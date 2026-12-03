@@ -7276,7 +7276,26 @@
     return out;
   };
   // 持有中的 SSR/UR 且有培養 ⇒ 保留
-  var _plKeepSet = function(d){ var tr = _plTrainedSet(d), own = {}, out = {}; _plOwnedList(d).forEach(function(n){ own[n] = 1; }); Object.keys(tr).forEach(function(n){ if(own[n] && _plHigh(n)) out[n] = 1; }); return out; };
+  // ★ v5.525.0(老師 2026-12-03「所有 SSR 和 UR 汙染也都回收」,推翻 v5.524.1「有培養/命星的 SSR、UR 保留」)
+  //   汙染 SSR/UR = 持有中、帳本只有別人 uid 的取得紀錄、沒有本人真正取得紀錄(本人 pollution_attrib「正式解鎖」不算,老師裁定一律回收)。
+  //   _plReclaimList:要回收的英雄;_plKeepSet 改成「還沒回收的汙染英雄」⇒ 清紀錄時先留著別人紀錄當證據,英雄收回後再清。
+  var _PL_NOT_GENUINE = { admin_delete:1, audit_error_recovered:1, migration_seal:1, pollution_attrib:1, player_confirmed:1, legacy_grandfather:1 };
+  var _plReclaimList = function(d, u12){
+    var own = {}, foreign = {};
+    _plArr(d, '_heroUnlockHistory').forEach(function(e){
+      if(!e || !e.name) return;
+      if(e.uid && String(e.uid).slice(0, 12) !== u12){ foreign[e.name] = 1; return; }
+      if(!_PL_NOT_GENUINE[String(e.source || '')]) own[e.name] = 1;
+    });
+    var init = {}; try{ (window._ARENA_INITIAL_HEROES || []).forEach(function(n){ init[n] = 1; }); }catch(_){}
+    return _plOwnedList(d).filter(function(n){
+      if(!n || init[n] || !foreign[n] || own[n] || !_plHigh(n)) return false;
+      try{ if(window._isProtagHero && window._isProtagHero(n)) return false; }catch(_){}
+      return true;
+    });
+  };
+  window._lxpsPlReclaimList = _plReclaimList;
+  var _plKeepSet = function(d){ var out = {}; try{ var u12 = String(d && d._plU12 || ''); if(u12) _plReclaimList(d, u12).forEach(function(n){ out[n] = 1; }); }catch(_){} return out; };
   var _plStrip = function(e, u12, k, keep){ return k === '_heroUnlockHistory' && _plIsForeign(e, u12) && !!e.name && _plHigh(e.name) && !(keep && keep[e.name]); };
   var _plOwnedList = function(d){ try{ if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; if(typeof d.unlockedHeroes_s === 'string'){ var p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } }catch(_){} return []; };
   // 持有中的 R/SR、帳本裡只有別人紀錄、沒有本人紀錄 ⇒ 要補合法紀錄的名單
@@ -7285,7 +7304,7 @@
     hist.forEach(function(e){ if(!e || !e.name) return; if(!e.uid || String(e.uid).slice(0, 12) === u12) own[e.name] = 1; else foreign[e.name] = 1; });
     var keep = _plKeepSet(d);
     // ★ v5.524.2(老師「UR 特別把關,只要是超過帳本的 UR,即使有培育還是要回收培育相對少的那隻」)⇒ UR 不在這裡合法化,交給 UR 對帳
-    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR' || (r === 'SSR' && !!keep[n]); });
+    return _plOwnedList(d).filter(function(n){ if(!n || own[n] || !foreign[n]) return false; var r = _plRar(n); return r === 'R' || r === 'SR'; });   // ★ v5.525.0 SSR/UR 不再合法化(一律回收)
   };
   var _plKey = function(e){ return [e && e.at, e && (e.name || e.id), e && e.uid, e && e.source].join('|'); };
   window._fbAdminPollutionScan = async function(onProg){
@@ -7298,8 +7317,10 @@
       scanned++;
       try{
         var uid = ds.id, u12 = String(uid).slice(0, 12), d = ds.data() || {};
+        d._plU12 = u12;
         var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
         var keepS = _plKeepSet(d);
+        var reclaimHigh = _plReclaimList(d, u12);
         _plArr(d, '_heroUnlockHistory').forEach(function(e){
           if(!_plStrip(e, u12, '_heroUnlockHistory', keepS)) return;
           nForeign++; nHero++;
@@ -7308,7 +7329,7 @@
           heroNames[e.name] = 1;
         });
         var lowNeed = _plLowNeed(d, u12);
-        if(!nForeign && !lowNeed.length) return;
+        if(!nForeign && !lowNeed.length && !reclaimHigh.length) return;
         total += nForeign;
         var unl = []; try{ unl = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : (typeof d.unlockedHeroes_s === 'string' ? JSON.parse(d.unlockedHeroes_s) : []); }catch(_){ unl = []; }
         var ur = 0; try{ unl.forEach(function(n){ if(typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n)) ur++; }); }catch(_){}
@@ -7318,7 +7339,7 @@
         });
         var bk = null; try{ bk = (typeof d._pollutionStripBackup_s === 'string') ? JSON.parse(d._pollutionStripBackup_s) : null; }catch(_){ bk = null; }
         rows.push({ uid: uid, name: String(d.displayName || d.name || ''), email: String(d.email || ''),
-          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
+          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, reclaimHigh: reclaimHigh.map(function(n){ return { name: n, rar: _plRar(n) }; }), keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
           backups: Array.isArray(bk) ? bk.length : 0 });
       }catch(_eRow){}
     });
@@ -7338,6 +7359,7 @@
       var d = s.data() || {}; if(sk === 'main') mainD = d;
       removed[sk] = d;   // 先暫存原始資料,讀完主檔拿到「保留名單」後再算
     }
+    if(mainD) mainD._plU12 = u12;
     var keepM = mainD ? _plKeepSet(mainD) : {};
     Object.keys(removed).forEach(function(sk2){
       var dd = removed[sk2]; removed[sk2] = {};
@@ -7373,7 +7395,7 @@
   // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
   //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;
   //   打開工具先讀快取;版本不同才要求重新清查。
-  window._LXPS_PLC_RULE = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
+  window._LXPS_PLC_RULE = 'v5.525.0';   /* ★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
   window._fbAdminPlcCacheLoad = async function(){
     var sn = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'));
     if(!sn.exists()) return null;
