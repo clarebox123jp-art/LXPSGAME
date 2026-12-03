@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.5' };   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.6' };   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -628,20 +628,23 @@ K.stroke = function(o){
    ④先放上去的手掌:手指還沒離開時畫布就開始畫 ⇒ 放開時不當成點擊(不會按到按鈕)
    觸控筆與滑鼠永遠不擋(筆要能點按鈕)。回傳 { busy() 現在是不是在畫, destroy() } */
 K.palmGuard = function(o){
-  var root = o.root, inA = o.inArea, G = { draw: {}, upAt: 0, penDown: false, penAt: 0, seq: 0 }, bad = {}, tch = {}, killUntil = 0, H = [];
+  var root = o.root, inA = o.inArea, G = { draw: {}, upAt: 0, penDown: false, penAt: 0, penSeen: 0, seq: 0 }, bad = {}, tch = {}, killUntil = 0, H = [];
   if(!root || root._mgPalm) return root ? root._mgPalm : null;
-  function drawing(){ var k; for(k in G.draw){ if(G.draw.hasOwnProperty(k)) return true; } return now() - G.upAt < 500; }
-  function penBusy(){ return G.penDown || now() - G.penAt < 600; }
+  /* ★ v1.2.6(2026-12-03・老師「用過觸控筆後改用手指,除了畫線以外什麼功能鍵都點不動」)— 自救:畫布上「按著」的紀錄或「筆按著」超過 4 秒沒有任何動靜
+     ⇒ 當成放開事件被系統吃掉,自動清掉;筆懸停 = 已放開;接觸面大才當手掌的判斷只在 3 分鐘內用過筆時做,門檻放寬(半徑 30px/寬 60px) */
+  function drawing(){ var k, n = now(), any = false; for(k in G.draw){ if(G.draw.hasOwnProperty(k)){ if(n - G.draw[k].at > 4000) delete G.draw[k]; else any = true; } } return any || n - G.upAt < 500; }
+  function penBusy(){ return (G.penDown && now() - G.penAt < 4000) || now() - G.penAt < 600; }
+  function penRecent(){ return G.penSeen && now() - G.penSeen < 180000; }
   function inside(t){ try{ return !!inA(t); }catch(e){ return true; } }
-  function big(e){ return (e.width || 0) >= 44 || (e.height || 0) >= 44; }
+  function big(e){ return penRecent() && ((e.width || 0) >= 60 || (e.height || 0) >= 60); }
   function kill(e){ e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
   function on(t, f, opt){ root.addEventListener(t, f, opt); H.push([t, f, opt]); }
   on('pointerdown', function(e){
-    if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = now(); }
-    if(inside(e.target)){ G.draw[e.pointerId] = e.pointerType || 1; G.seq++; return; }
+    if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = G.penSeen = now(); }
+    if(inside(e.target)){ G.draw[e.pointerId] = { t: e.pointerType || 1, at: now() }; G.seq++; return; }
     if(e.pointerType !== 'touch' || K.penOwn(e.clientX, e.clientY)) return;   /* ★ v1.2.5 筆自己帶出來的觸碰不擋 */
     if(drawing() || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
-  on('pointermove', function(e){ if(e.pointerType === 'pen' && (e.buttons || e.pressure > 0)) G.penAt = now(); if(bad[e.pointerId]) kill(e); }, true);
+  on('pointermove', function(e){ if(e.pointerType === 'pen'){ if(e.buttons || e.pressure > 0) G.penAt = now(); else G.penDown = false; } if(G.draw[e.pointerId]) G.draw[e.pointerId].at = now(); if(bad[e.pointerId]) kill(e); }, true);
   function up(e){ if(e.pointerType === 'pen'){ G.penDown = false; G.penAt = now(); }
     if(G.draw[e.pointerId]){ delete G.draw[e.pointerId]; G.upAt = now(); }
     if(bad[e.pointerId]){ delete bad[e.pointerId]; kill(e); } }
@@ -651,7 +654,7 @@ K.palmGuard = function(o){
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target) || K.penOwn(t.clientX, t.clientY)) continue;
       r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
       tch[t.identifier] = G.seq;
-      if(drawing() || penBusy() || r >= 22) rej = true; }
+      if(drawing() || penBusy() || (r >= 30 && penRecent())) rej = true; }
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   on('touchend', function(e){ var i, t, rej = false;
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(!tch.hasOwnProperty(t.identifier)) continue;
@@ -659,7 +662,7 @@ K.palmGuard = function(o){
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   /* ★ v1.2.4 多視窗時系統可能吞掉 pointerup/pointercancel ⇒ 「正在畫」卡住、面板按鈕全部被擋。所有手指與筆都離開螢幕(touches 0)時,
      把觸控/筆的「正在畫」紀錄清掉、筆也視為放開;另外遺失捕捉也清 */
-  function tclr(e){ var k; if(e.touches && e.touches.length) return; for(k in G.draw){ if(G.draw.hasOwnProperty(k) && G.draw[k] !== 'mouse'){ delete G.draw[k]; G.upAt = now(); } } if(G.penDown){ G.penDown = false; G.penAt = now(); } }
+  function tclr(e){ var k; if(e.touches && e.touches.length) return; for(k in G.draw){ if(G.draw.hasOwnProperty(k) && G.draw[k].t !== 'mouse'){ delete G.draw[k]; G.upAt = now(); } } if(G.penDown){ G.penDown = false; G.penAt = now(); } }
   function tclrW(e){ if(root._mgPalm === G && document.documentElement.contains(root)) tclr(e); else { window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); } }   /* 掛在 window 捕捉階段:比本面板自己的 touchend(會 stopImmediatePropagation)先跑 */
   window.addEventListener('touchend', tclrW, { capture: true, passive: true }); window.addEventListener('touchcancel', tclrW, { capture: true, passive: true });
   on('lostpointercapture', function(e){ if(G.draw[e.pointerId] && e.pointerType !== 'mouse'){ delete G.draw[e.pointerId]; G.upAt = now(); } }, true);

@@ -817,15 +817,18 @@ var ZMIN = 0.6, ZMAX = 6;
    只認觸控筆 pointerType 'pen' 的「按下/有壓力的移動/放開」(Apple Pencil 懸停不算,免得筆停在上方時手指點不了按鈕)。 */
 var PALM_GAP = 600, PEN_KEEP = 180000;
 function penRecent(){ return !!(S.penAt && now() - S.penAt < PEN_KEEP); }
-function palmy(){ return !!(S.penDown || (S.penAt && now() - S.penAt < PALM_GAP)); }
+/* ★ v1.4.2(2026-12-03・老師「美術設計師用過觸控筆後改用手指,除了畫線以外什麼功能鍵都點不動,連返回工作室都不行」)— 自救:
+   筆的「放開」被系統吃掉時 S.penDown 會卡在 true ⇒ 手指一直被當成手掌。現在「筆按著」最多只算 4 秒沒動靜(畫圖時筆一動就會續)、
+   筆懸停(沒按著在移動)= 筆已經離開;接觸面大的判斷也只在最近 3 分鐘用過筆時才做,門檻放寬,避免指腹大的手指被當成手掌 */
+function palmy(){ return !!((S.penDown && now() - S.penAt < 4000) || (S.penAt && now() - S.penAt < PALM_GAP)); }
 function palmBind(){
   var ed = $('dsg-ed'), bad = {};
   if(!ed || ed._palm) return; ed._palm = 1;
   function pen(e){ if(e.pointerType !== 'pen') return;
     if(e.type === 'pointerdown'){ S.penDown = true; S.penAt = now(); if(!S.penTold){ S.penTold = 1; toast(T({ c: '✏️ 偵測到觸控筆:用筆畫畫,手掌放在螢幕上不會亂畫;手指可以兩指縮放、兩指點一下復原、三指點一下重做', p: '✏️ 已啟用防手掌誤觸:觸控筆繪圖,手指僅供縮放與復原/重做手勢' })); } }
-    else if(e.type === 'pointermove'){ if(e.buttons || e.pressure > 0) S.penAt = now(); }
+    else if(e.type === 'pointermove'){ if(e.buttons || e.pressure > 0) S.penAt = now(); else if(S.penDown){ S.penDown = false; } }   /* ★ v1.4.2 懸停 = 筆已放開 */
     else { S.penDown = false; S.penAt = now(); } }
-  function big(e){ return (e.width || 0) >= 64 || (e.height || 0) >= 64; }
+  function big(e){ return penRecent() && ((e.width || 0) >= 70 || (e.height || 0) >= 70); }
   function kill(e){ e.stopPropagation(); if(e.cancelable) e.preventDefault(); }
   /* ★ v1.4.1(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」)— Windows 的繪圖板筆會順便送出觸控事件/觸控點擊,
      剛好又在「筆剛用過 0.6 秒」內 ⇒ 被當成手掌擋掉。筆尖位置的觸碰、我們補按的點擊(MGPK.penOwn)一律放行 */
@@ -839,7 +842,7 @@ function palmBind(){
     for(i = 0; e.changedTouches && i < e.changedTouches.length && !rej; i++){ t = e.changedTouches[i];
       if(t.touchType === 'stylus' || own(t.clientX, t.clientY)) continue;   /* 觸控筆自己的觸碰不擋(筆點按鈕要有效) */
       r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
-      if(pal || r >= 32) rej = true; }
+      if(pal || (r >= 35 && penRecent())) rej = true; }
     if(rej) kill(e); }, { capture: true, passive: false });
   ed.addEventListener('click', function(e){ if(palmy() && e.pointerType === 'touch' && e.isTrusted && !own(e.clientX, e.clientY, e)) kill(e); }, true);
   /* ★ v1.3.9 多視窗時筆的 pointerup 可能被系統吃掉 ⇒ S.penDown 卡在 true、整個編輯器的手指觸碰(含 ↶ 復原鈕)一直被擋。所有手指和筆都離開螢幕時解開 */
