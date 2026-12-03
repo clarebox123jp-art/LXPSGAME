@@ -7736,6 +7736,52 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 @keyframes islPjUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
 @keyframes islPjConf{ 0%{ opacity:1; transform:translate(0,0) rotate(0); } 100%{ opacity:0; transform:translate(var(--dx),520px) rotate(var(--rt)); } }
 @media (prefers-reduced-motion: reduce){ #isl-pjfx .rays, .isl-pjoin .pj-pic::after{ animation:none; } }
+/* ★ v1.530.0 🌟 夥伴進化 */
+.isl-evotag{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:10px; font-size:.8em; font-weight:800; color:#3a2600; background:linear-gradient(90deg,#ffe28a,#ffb84d); box-shadow:0 0 8px rgba(255,200,80,.8); animation:islEvoTagP 1.6s ease-in-out infinite; white-space:nowrap; }
+.isl-evotag.pc{ position:absolute; left:4px; top:4px; margin:0; font-size:12px; z-index:3; }
+.isl-evotag.mini{ position:absolute; right:-4px; top:-6px; margin:0; padding:0 3px; font-size:12px; }
+@keyframes islEvoTagP{ 0%,100%{ box-shadow:0 0 4px rgba(255,200,80,.5); } 50%{ box-shadow:0 0 14px rgba(255,220,120,1); } }
+.isl-evost{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:10px; font-size:.72em; vertical-align:middle; white-space:nowrap; }
+.isl-evost.cb{ background:rgba(255,214,231,.18); color:#ffd6e7; border:1px solid rgba(255,214,231,.5); }
+.isl-evost.ad{ background:rgba(255,209,102,.18); color:#ffe08a; border:1px solid rgba(255,209,102,.6); }
+.isl-evost.ad.evo-b{ background:rgba(197,143,255,.2); color:#e2c6ff; border-color:rgba(197,143,255,.7); }
+img.evo-a, .evo-a img, .evo-a > img{ filter:drop-shadow(0 0 6px rgba(255,209,102,.95)) drop-shadow(0 0 14px rgba(255,180,60,.6)); }
+img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255,.95)) drop-shadow(0 0 14px rgba(150,90,255,.6)); }
+.pc3-evo{ margin-top:6px; padding:6px 8px; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); font-size:.86em; line-height:1.45; }
+.pc3-evo .hd{ font-weight:800; margin-bottom:2px; } .pc3-evo.ok{ border-color:#ffd166; box-shadow:0 0 10px rgba(255,209,102,.45); }
+.pc3-evo.done{ border-color:rgba(255,209,102,.6); } .pc3-evo .ea, .pc3-evo .eb{ display:inline-block; width:1.4em; text-align:center; border-radius:6px; font-weight:900; color:#1a1a1a; background:#ffd166; } .pc3-evo .eb{ background:#c58fff; }
+.pc3-sk.evo{ border-color:rgba(255,209,102,.7) !important; background:rgba(255,209,102,.08); }
+.pc3-eco.evo .pc3-stage{ opacity:.62; margin-top:3px; } .pc3-eco.evo .pc3-stage.on{ opacity:1; } .pc3-eco.evo .pc3-stage.nt{ opacity:.8; font-size:.9em; }
+.isl-evo h3{ margin:0 0 6px; } .isl-evo .evn{ font-size:14px; opacity:.88; margin:6px 0; }
+.isl-evo .evrow{ display:flex; gap:10px; flex-wrap:wrap; }
+.isl-evo .evb{ flex:1 1 260px; min-width:0; padding:8px 10px; border-radius:12px; background:rgba(255,255,255,.06); border:2px solid rgba(255,209,102,.55); font-size:14px; line-height:1.45; }
+.isl-evo .evb-b{ border-color:rgba(197,143,255,.65); }
+.isl-evo .evh{ font-size:18px; font-weight:900; } .isl-evo .evl{ display:inline-block; width:1.5em; text-align:center; border-radius:6px; color:#1a1a1a; background:#ffd166; } .isl-evo .evb-b .evl{ background:#c58fff; }
+.isl-evo .evpic{ height:120px; display:flex; justify-content:center; margin:4px 0; } .isl-evo .evpic img{ height:100%; width:auto; object-fit:contain; }
+.isl-evo .evt, .isl-evo .evs{ margin-top:4px; } .isl-evo .evb button{ margin-top:6px; width:100%; }
+.isl-evorw{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; } .isl-evorw .pic{ width:180px; height:180px; flex:0 0 auto; } .isl-evorw .pic img{ width:100%; height:100%; object-fit:contain; }
+.isl-evorw .tx{ flex:1 1 260px; min-width:0; } .isl-evorw ul{ list-style:none; margin:6px 0 0; padding:0; } .isl-evorw li{ margin:4px 0; opacity:0; animation:islEvoLi .45s ease-out forwards; font-size:16px; }
+.isl-evorw li .up{ color:#7bed9f; font-weight:800; } .isl-evorw li.nt, .isl-evorw li.ns{ padding:4px 8px; border-radius:8px; background:rgba(255,209,102,.12); }
+@keyframes islEvoLi{ from{ opacity:0; transform:translateX(-14px); } to{ opacity:1; transform:none; } }
+#isl-evofx{ position:absolute; inset:0; z-index:61; display:flex; align-items:center; justify-content:center; overflow:hidden; --evc:#ffd166; background:radial-gradient(circle at 50% 50%, rgba(10,10,30,.55), rgba(0,0,0,.9)); animation:islPjfxIn .25s ease-out both; }
+#isl-evofx.evb{ --evc:#c58fff; } #isl-evofx.out{ animation:islPjfxOut .45s ease-in forwards; }
+#isl-evofx .rays{ position:absolute; left:50%; top:50%; width:170vmax; height:170vmax; margin:-85vmax 0 0 -85vmax; border-radius:50%; opacity:0; background:repeating-conic-gradient(from 0deg, var(--evc) 0deg 6deg, transparent 6deg 18deg); animation:islEvoRays 3.2s linear 1.9s forwards; }
+#isl-evofx .flash{ position:absolute; inset:0; background:#fff; opacity:0; animation:islPjfxFlash .6s ease-out 1.95s; }
+#isl-evofx .ring{ position:absolute; left:50%; top:50%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:6px solid var(--evc); box-shadow:0 0 30px var(--evc); opacity:0; animation:islPjfxRing 1s cubic-bezier(.2,.7,.3,1) 2s forwards; }
+#isl-evofx .ring.r2{ animation-delay:2.25s; border-width:3px; } #isl-evofx .ring.r3{ animation-delay:2.5s; border-width:2px; }
+#isl-evofx .pic{ position:absolute; left:50%; top:50%; width:min(46vmin,300px); height:min(46vmin,300px); margin:calc(min(46vmin,300px) / -2) 0 0 calc(min(46vmin,300px) / -2); display:flex; align-items:center; justify-content:center; }
+#isl-evofx .pic img{ width:100%; height:100%; object-fit:contain; }
+#isl-evofx .pic.cub{ animation:islEvoCub 2.05s ease-in forwards; }
+#isl-evofx .pic.ad{ opacity:0; transform:scale(.2); filter:drop-shadow(0 0 18px var(--evc)) drop-shadow(0 0 40px var(--evc)); animation:islEvoAd .8s cubic-bezier(.3,1.6,.5,1) 2.05s forwards; }
+#isl-evofx .txt{ position:absolute; left:0; right:0; bottom:12%; text-align:center; font-size:clamp(26px,5vmin,44px); font-weight:900; color:#fff; letter-spacing:2px; text-shadow:0 0 10px var(--evc), 0 0 24px var(--evc), 0 3px 0 rgba(0,0,0,.6); opacity:0; animation:islPjfxTxt .5s ease-out 2.6s forwards; }
+#isl-evofx .txt small{ display:block; font-size:.55em; letter-spacing:1px; margin-top:4px; opacity:.9; }
+#isl-evofx .sp{ position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--evc); box-shadow:0 0 10px var(--evc); opacity:0; animation:islPjfxSp 1.2s ease-out forwards; }
+#isl-evofx .sp.st{ width:auto; height:auto; margin:-12px 0 0 -10px; background:none; box-shadow:none; font-size:22px; }
+@keyframes islEvoCub{ 0%{ filter:brightness(1) drop-shadow(0 0 0 var(--evc)); transform:scale(1); } 40%{ filter:brightness(1.6) drop-shadow(0 0 16px var(--evc)); transform:scale(1.05); } 60%{ transform:scale(.95); } 80%{ filter:brightness(4) drop-shadow(0 0 30px #fff); transform:scale(1.12); } 100%{ filter:brightness(8) drop-shadow(0 0 40px #fff); transform:scale(1.3); opacity:0; } }
+@keyframes islEvoAd{ from{ opacity:0; transform:scale(.2); } to{ opacity:1; transform:scale(1); } }
+@keyframes islEvoRays{ 0%{ opacity:0; transform:rotate(0deg); } 10%{ opacity:.6; } 100%{ opacity:.45; transform:rotate(60deg); } }
+@media (prefers-reduced-motion: reduce){ #isl-evofx .rays, .isl-evotag{ animation:none; } }
+
 .isl-pjoin .pj-ind{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:8px; }
 .isl-pjoin .pj-cell{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 4px; border-radius:12px; text-align:center; font-size:15px; }
 .isl-pjoin .pj-cell b{ font-size:12px; opacity:.85; font-weight:900; }
@@ -8484,7 +8530,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
      ⚠ 重試一定要換一個 URL(加 &r=時間戳),否則瀏覽器與 SW 都用完整 URL 當快取鍵,重抓的還是同一個失敗結果。
      ⚠ 只重試一次(data-r 記號),失敗兩次就交給 islEnter 的「資料檔沒載到」視窗處理,不無限重抓打爆學校網路。 -->
 <script src="minigame_db.js?v=v1.76.0" onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
-<script src="minigame_island_db.js?v=v1.527.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
+<script src="minigame_island_db.js?v=v1.530.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script>
 <script src="minigame_sea_db.js?v=v1.529.0"onerror="(function(s){ if(s.getAttribute('data-r')) return; s.setAttribute('data-r','1'); var n = document.createElement('script'); n.src = s.src + '&r=' + (+new Date()); document.head.appendChild(n); })(this)"></script><!-- ★ v1.368.0 ⛵ 出海探險資料表(新檔,擴充 window.ISL_DB;?v= 跟著本檔有改動時 bump)。上傳順序:minigame_island_db.js → minigame_sea_db.js → minigame_sw.js → minigame_index.html --><!-- ★ v1.303.0 順手修正:這行 ?v= 停在 v1.299.0 已經三輪(v1.300.0 天賦星盤 129 節點、v1.301.0、v1.302.0)沒跟著 MG_VER 一起 bump,補回同步到 v1.303.0——island_db.js 走 network-first(逾時才退回快取),沒有跑步圖那種 cache-first 的嚴重性,但放著不管遲早會在網路較慢的裝置上讓學生吃到舊版天賦資料,順手一併修掉。 --><!-- ★ v1.297.0 — D.SK_CMDS.CMD_CALL 與 SK_CMD_6 節點文字更新(效果20%→100%+野外標示修正),有實質內容改動 --><!-- ★ v1.296.0 — 隨 index 同步(營地點設施走位改回長按走過去再開視窗,D.VER 同步升版,本檔零改動) --><!-- ★ v1.295.0 — 隨 index 同步(探險編組寵物休息中改睡覺姿態,D.VER 同步升版,本檔零改動) --><!-- ★ v1.294.0 — D.MONO 新增 13 種活動×2(star3/crit)共 26 把專屬反應台詞,有實質內容改動 --><!-- ★ v1.293.0 — 隨 index 同步(天賦特殊指令彈窗補上效果說明,D.VER 同步升版,本檔零改動) --><!-- ★ v1.292.0 — D.LAYER_ADJ 造型工房匯出值全表更新,有實質內容改動 --><!-- ★ v1.291.0 — 隨 index 同步(跑步 dy 置中誤判根治,D.VER 同步升版,本檔零改動) --><!-- ★ v1.290.0 — D.SK_NODES 9 個效果鍵正式接上節點資料,有實質內容改動 --><!-- ★ v1.289.0 — 隨 index 同步(跑步 8 張循環/天賦新效果鍵掛點,D.VER 同步升版) --><!-- ★ v1.257.0 — 寵物走路/睡覺圖檔名對齊老師實際上傳的 island_pet_*,快取版號同步 --><!-- ★ v1.253.0 — 沙灘新增專屬每日貝殼堆(spawn.shell),快取版號同步 --><!-- ★ v1.242.0 — 隨 index v1.242.0 bump,sandwind 重定義+MON_LV_ATK/寵物成長/懸崖魔物表異動 --><!-- ★ v1.220.0 — 隨 index v1.220.0 bump,本檔零改動(字體/星盤/戰鬥介面全在 index 端) --><!-- ★ v1.219.0 — 隨 index v1.219.0 bump,ui_bld 圖鍵改正確檔名 island_ui_bld2.png --><!-- ★ v1.217.0 — 隨 index v1.217.0 bump,寵物詳情卡改用大對抗同色票(型別徽章/等級綠框/好感粉框) --><!-- ★ v1.215.0 — 隨 index v1.215.0 bump,D.SFX_MAP 新增 bond 鍵+menuOpen/menuClose 音量微調,快取版號同步 --><!-- ★ v1.214.0 — 隨 index v1.214.0 bump,僅上一步 v1.213.0 異動的延續(sweepbill 說明文字微調),快取版號同步 -->   <!-- ★ v1.213.0 老師「技能清單稽核,缺失就補到天賦星盤或寵物技能/天賦中」— 補6種真的缺失的戰鬥機制(復活/解除全體不利狀態/隨機目標多段攻擊/持續恢復HP/睡眠/免疫不利狀態),雷精(spark)新增 stunOnHitP,梅花鹿/莫氏樹蛙換技能,有實質內容改動,bump 版號讓所有裝置重抓 --><!-- ★ v1.205.0 補齊 19 個 D.IMG[ui_*] 選單圖示鍵,有實質內容改動,bump 版號讓所有裝置重抓 -->   <!-- ★ v1.197.0 順手修正:這行 ?v= 停在 v1.195.0 已經兩輪沒跟著 MG_VER 一起 bump(v1.196.0 那輪漏了),補回同步;island_db.js 本輪內容零改動,只是同步快取版號字串,避免舊瀏覽器快取繼續吃到 v1.195.0 那份。 --><!-- ★ v1.90.0 — 🏝 像素荒島求生記資料表(區域/遮罩/題庫/建築/起步風格/劇情);只掛 window.ISL_DB,邏輯在下方 isl* 區塊 -->
 <script>
 /* ============================================================================
@@ -8494,7 +8540,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 (function(){
 'use strict';
 
-var MG_VER = 'v1.529.0'; /* ★ v1.529.0(2026-12-03・老師)— 主角選單:換造型移到狀態、製作改名工具;回憶移到探索;點營火可以生火/聚餐/烹飪 */ void 'v1.528.0'; /* ★ v1.528.0(2026-12-03・老師)— 夥伴圖鑑併進夥伴小屋(新增「❔ 未取得」篩選看還沒拿到的種類與取得方式);夥伴裝備移到夥伴小屋旁 */ void 'v1.527.0'; /* ★ v1.527.0(2026-12-03・老師)— 補夥伴、夥伴小屋、夥伴更新 3 個選單圖示(GPT 依現有畫風生成) */ void 'v1.526.0'; /* ★ v1.526.0(2026-12-03・老師)— 修:快取太大時 Chrome 列不出清單,素材對帳誤判全部不見、每次開機重補 879 個;營地右側選單重新分類 */ void 'v1.525.0'; /* ★ v1.525.0(2026-12-03・老師)— 接在 v1.524.0(主角跑步/跳躍圖)之後合併 v1.520.0~v1.523.0:野外技能確認視窗、待布置選送進小屋/放進營地、小木屋家具障礙與遮擋、水池與淺水水花漣漪 */ void 'v1.523.0'; /* ★ v1.523.0(2026-12-03・老師)— 水池裝飾可走進去(跳入水花+水聲、水中漣漪踩水聲),野外岸邊淺水可下水 */ void 'v1.522.0'; /* ★ v1.522.0(2026-12-03・老師)— 小木屋家具有障礙(繞路/貼牆滑)與前後遮擋 */ void 'v1.521.0'; /* ★ v1.521.0(2026-12-03・老師)— 營地左側待布置的裝飾點一下可選送進小屋或放進營地 */ void 'v1.520.0'; /* ★ v1.520.0(2026-12-03・老師)— 野外技能環狀列表點了先跳說明,確認使用(⚡AP)/取消 */ void 'v1.524.0'; /* ★ v1.524.0(2026-12-03・老師)— 荒島主角 12 種髮型:跳躍蹲下/空中/落地格頭過大縮回正常比例;跑步側面第1、3格改成手前擺/後擺且手腳前後相反 */ void 'v1.519.0'; /* ★ v1.519.0(2026-12-03・老師)— 戰鬥 SP 條改淡藍色、寵物 SP 條標「SP」;受傷數字只顯示最後扣的值(不再顯示括號減傷);營地防衛戰首次開戰教學(暫停→選工具→點魔物,遮罩亮區+手指)+ ? 隨時重看 */ void 'v1.518.0'; /* ★ v1.518.0(2026-12-03・老師)— 荒島野外右下角新增 🎯 野外技能環狀列表:點一下展開/收合,技能直接使用(AP 不夠/今天用過變灰) */ void 'v1.517.0'; /* ★ v1.517.0(2026-12-03・老師)— 荒島 🎯 特殊指令面板重新排版:左欄指令格直排+右欄已解鎖卡片兩欄、一條捲軸、卡片標示已裝在第幾格、有空格時點卡片直接裝上(iPad/手機橫式各自調整) */ void 'v1.516.0'; /* ★ v1.516.0(2026-12-03・老師)— 小遊戲分頁報到 lxps_mg_lease@@device,大對抗(v5.525.8)開機攔截/自動登出前看得到創藝工坊等分頁正在用,不再一起登出 */ void 'v1.515.0'; /* ★ v1.515.0(2026-12-03・老師)— 創藝工坊:Mac 繪圖板/觸控筆壓力一直是 0 時畫不出來(改成照常畫)、美術設計師荒島裝飾投稿門檻 300 步(paintkit v1.2.8 / designer v1.4.3 / designer_db v1.3.4) */ void 'v1.514.0'; /* ★ v1.514.0(2026-12-03・老師)— iPad 用過觸控筆改手指,功能鍵點不動(防手掌卡住自救、iPad 不用接觸面判斷手掌)(art v1.4.1 / designer v1.4.2 / paintkit v1.2.7) */ void 'v1.513.0'; /* ★ v1.513.0(2026-12-03・老師)— 創藝工坊:美術設計師用過觸控筆改手指按鈕全沒反應(防手掌卡住自救)、觸控筆點左右面板修好、✋移動工具(確認/取消)、左欄分筆刷/工具兩類+關卡畫布 PC 版面完整、向量外框/填色「無」、地圖名稱一律顯示、洗筆提示修正(art v1.4.0 / designer v1.4.1 / paintkit v1.2.5) */ void 'v1.512.0'; /* ★ v1.512.0(2026-12-03・老師荒島三項)— ①戰鬥難度平衡(sea_db 檔尾 v1.512.0:MON_LV_ATK 0.14、PARTY_ATK_PER_ALLY 0.22、BOSS_RULE.hpMul/atkMul/helperMul/adj;index islMonMake/islBtAddMon)②打贏野外小怪/頭目回到場景後做一次野生夥伴遭遇判定,頭目再遇到機率 ×2(islPetEncounterRoll/islPetDupRoll 第二參數)+夥伴加入全畫面演出與分段音效(islPetJoinFx/islPjConfHtml)③營地互動中主角深度改用互動家具底線、互動中的家具不整件蓋住主角(islOccBaseOf/islOccTick);sea_db ?v= v1.512.0,island_db 不動 */ void 'v1.511.0'; /* ★ v1.511.0(2026-12-02・老師「創藝工坊:解鎖美術設計師更好過(A)、畫圖更順更穩、版面更直覺」)— ART v1.3.9 / DSG v1.4.0 */ void 'v1.510.0'; /* ★ v1.510.0(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 多視窗:工具列讓開系統視窗按鈕+畫布左下 ↶↷ 浮動鈕、多指輕點被系統取消也照算(原生 touch 備用判斷)、防手掌卡住自救 — ART v1.3.8 / DSG v1.3.9 / paintkit v1.2.4 */ void 'v1.509.0'; /* ★ v1.509.0(2026-12-02 11:32~11:35・老師:①美術設計師和自由創作都新增畫布旋轉(可輸入角度)②防抖更有感 ③防止手掌壓到左右面板 ④混色筆可調混色範圍)— ART v1.3.7 / DSG v1.3.8 / paintkit v1.2.3 */ void 'v1.508.0'; /*★ v1.508.0(2026-12-02 11:14・老師兩項)— ①設計師選色區「🕘 最近用過的顏色」10 格(DSG v1.3.7 rcUse/rcPaint)②秀拉點描關點一下立刻出完整圓點、手指也能點(ART v1.3.6);只改 art.js、designer.js、index 版號+sw */ void 'v1.507.0'; /* ★ v1.507.0(2026-12-02 10:26・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加 ⬇️ 下載圖片(透明/白色背景 PNG,ART v1.3.5 wkDownload);10:29「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」— 設計師 DSG v1.3.6 物件層點陣化成「物件轉圖」圖層(objRasterAsk/objRaster);只改 art.js、designer.js、index 版號+sw */ void 'v1.506.0'; /* ★ v1.506.0 「確認繳交」改「甄選投稿」+說明;皮膚參考加「新皮膚」組 */ void 'v1.505.0'; /* ★ v1.505.0 圖層透明度放大調節條(iPad) */ void 'v1.504.0'; /* ★ v1.504.0(2026-12-02 09:46・老師「繳交的髮型要求刪除」)— 美術設計師皮膚繳交基本標準移除「💇 有頭髮」(DSG v1.3.3);其餘不變 */ void 'v1.503.0'; /* ★ v1.503.0(2026-12-02 09:07・老師「黃懋安和陳叡智在創藝工坊玩一關就會突然登出」「現在做」;09:14「沒有錯誤回報可以按」)— 小遊戲版登入守護:登入盾 30 分鐘(mgShieldStart)、假登出救回條件修正(上一位登出不再擋下一位、救回中重複 null 吞掉、上限 12 次)、IndexedDB 一直斷 ⇒ 分頁改 SESSION 保存再接回(重試 3 次)、不救的原因寫進登入紀錄(40 筆);登入異常自動回報(mgAuthPendMark/mgAuthAutoReport → bugReports page minigame-auth) */ void 'v1.502.0'; void 'v1.501.0'; /* ★ v1.502.0(2026-12-02 07:26・老師「優化美術設計師的筆刷:畫布解析度 +50%(舊存檔也套用)、右上角畫布顯示比例長條、液化更清晰+可調擴散度」「改好上傳」)— 只改設計師兩支檔(DSG_FILE_VER v1.3.2)+ sw;小遊戲本體/荒島/創藝零改動(island_db ?v= 不跟) */ void 'v1.500.0'; /* ★ v1.501.0(2026-12-02)老師:這次寵物技能和圖鑑大改版做成「🆕 近期更新內容」公告(07:12 改名、補稀有度/成長率/重複遇到/放生/阿獺新商品說明)— 每天第一次回營地自動跳(仿大對抗新角公告:✕ 關閉/🌙 今日不再顯示/📖 去夥伴圖鑑),公告到 12/16,營地選單可重看(islPetNews2Open/islPetNews2Auto/ISL_NEWS2) */ /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
+var MG_VER = 'v1.530.0'; /* ★ v1.530.0(2026-12-04・老師)— 🌟 荒島夥伴進化分支:19 位幼年/成熟期(新幼年圖 152 張、黑熊/獼猴成熟期重畫)、Lv40+親密度100%+進化食物、A/B 分支(能力×1.2、第二天賦、多一招技能)、進化特效與獎勵畫面、幼年食性(🍼 喝奶)、進化食物掉落與賣 250、NPC 4 位野外再遇到、放生已進化 100% 必得進化食物 */ void 'v1.529.0'; /* ★ v1.529.0(2026-12-03・老師)— 主角選單:換造型移到狀態、製作改名工具;回憶移到探索;點營火可以生火/聚餐/烹飪 */ void 'v1.528.0'; /* ★ v1.528.0(2026-12-03・老師)— 夥伴圖鑑併進夥伴小屋(新增「❔ 未取得」篩選看還沒拿到的種類與取得方式);夥伴裝備移到夥伴小屋旁 */ void 'v1.527.0'; /* ★ v1.527.0(2026-12-03・老師)— 補夥伴、夥伴小屋、夥伴更新 3 個選單圖示(GPT 依現有畫風生成) */ void 'v1.526.0'; /* ★ v1.526.0(2026-12-03・老師)— 修:快取太大時 Chrome 列不出清單,素材對帳誤判全部不見、每次開機重補 879 個;營地右側選單重新分類 */ void 'v1.525.0'; /* ★ v1.525.0(2026-12-03・老師)— 接在 v1.524.0(主角跑步/跳躍圖)之後合併 v1.520.0~v1.523.0:野外技能確認視窗、待布置選送進小屋/放進營地、小木屋家具障礙與遮擋、水池與淺水水花漣漪 */ void 'v1.523.0'; /* ★ v1.523.0(2026-12-03・老師)— 水池裝飾可走進去(跳入水花+水聲、水中漣漪踩水聲),野外岸邊淺水可下水 */ void 'v1.522.0'; /* ★ v1.522.0(2026-12-03・老師)— 小木屋家具有障礙(繞路/貼牆滑)與前後遮擋 */ void 'v1.521.0'; /* ★ v1.521.0(2026-12-03・老師)— 營地左側待布置的裝飾點一下可選送進小屋或放進營地 */ void 'v1.520.0'; /* ★ v1.520.0(2026-12-03・老師)— 野外技能環狀列表點了先跳說明,確認使用(⚡AP)/取消 */ void 'v1.524.0'; /* ★ v1.524.0(2026-12-03・老師)— 荒島主角 12 種髮型:跳躍蹲下/空中/落地格頭過大縮回正常比例;跑步側面第1、3格改成手前擺/後擺且手腳前後相反 */ void 'v1.519.0'; /* ★ v1.519.0(2026-12-03・老師)— 戰鬥 SP 條改淡藍色、寵物 SP 條標「SP」;受傷數字只顯示最後扣的值(不再顯示括號減傷);營地防衛戰首次開戰教學(暫停→選工具→點魔物,遮罩亮區+手指)+ ? 隨時重看 */ void 'v1.518.0'; /* ★ v1.518.0(2026-12-03・老師)— 荒島野外右下角新增 🎯 野外技能環狀列表:點一下展開/收合,技能直接使用(AP 不夠/今天用過變灰) */ void 'v1.517.0'; /* ★ v1.517.0(2026-12-03・老師)— 荒島 🎯 特殊指令面板重新排版:左欄指令格直排+右欄已解鎖卡片兩欄、一條捲軸、卡片標示已裝在第幾格、有空格時點卡片直接裝上(iPad/手機橫式各自調整) */ void 'v1.516.0'; /* ★ v1.516.0(2026-12-03・老師)— 小遊戲分頁報到 lxps_mg_lease@@device,大對抗(v5.525.8)開機攔截/自動登出前看得到創藝工坊等分頁正在用,不再一起登出 */ void 'v1.515.0'; /* ★ v1.515.0(2026-12-03・老師)— 創藝工坊:Mac 繪圖板/觸控筆壓力一直是 0 時畫不出來(改成照常畫)、美術設計師荒島裝飾投稿門檻 300 步(paintkit v1.2.8 / designer v1.4.3 / designer_db v1.3.4) */ void 'v1.514.0'; /* ★ v1.514.0(2026-12-03・老師)— iPad 用過觸控筆改手指,功能鍵點不動(防手掌卡住自救、iPad 不用接觸面判斷手掌)(art v1.4.1 / designer v1.4.2 / paintkit v1.2.7) */ void 'v1.513.0'; /* ★ v1.513.0(2026-12-03・老師)— 創藝工坊:美術設計師用過觸控筆改手指按鈕全沒反應(防手掌卡住自救)、觸控筆點左右面板修好、✋移動工具(確認/取消)、左欄分筆刷/工具兩類+關卡畫布 PC 版面完整、向量外框/填色「無」、地圖名稱一律顯示、洗筆提示修正(art v1.4.0 / designer v1.4.1 / paintkit v1.2.5) */ void 'v1.512.0'; /* ★ v1.512.0(2026-12-03・老師荒島三項)— ①戰鬥難度平衡(sea_db 檔尾 v1.512.0:MON_LV_ATK 0.14、PARTY_ATK_PER_ALLY 0.22、BOSS_RULE.hpMul/atkMul/helperMul/adj;index islMonMake/islBtAddMon)②打贏野外小怪/頭目回到場景後做一次野生夥伴遭遇判定,頭目再遇到機率 ×2(islPetEncounterRoll/islPetDupRoll 第二參數)+夥伴加入全畫面演出與分段音效(islPetJoinFx/islPjConfHtml)③營地互動中主角深度改用互動家具底線、互動中的家具不整件蓋住主角(islOccBaseOf/islOccTick);sea_db ?v= v1.512.0,island_db 不動 */ void 'v1.511.0'; /* ★ v1.511.0(2026-12-02・老師「創藝工坊:解鎖美術設計師更好過(A)、畫圖更順更穩、版面更直覺」)— ART v1.3.9 / DSG v1.4.0 */ void 'v1.510.0'; /* ★ v1.510.0(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 多視窗:工具列讓開系統視窗按鈕+畫布左下 ↶↷ 浮動鈕、多指輕點被系統取消也照算(原生 touch 備用判斷)、防手掌卡住自救 — ART v1.3.8 / DSG v1.3.9 / paintkit v1.2.4 */ void 'v1.509.0'; /* ★ v1.509.0(2026-12-02 11:32~11:35・老師:①美術設計師和自由創作都新增畫布旋轉(可輸入角度)②防抖更有感 ③防止手掌壓到左右面板 ④混色筆可調混色範圍)— ART v1.3.7 / DSG v1.3.8 / paintkit v1.2.3 */ void 'v1.508.0'; /*★ v1.508.0(2026-12-02 11:14・老師兩項)— ①設計師選色區「🕘 最近用過的顏色」10 格(DSG v1.3.7 rcUse/rcPaint)②秀拉點描關點一下立刻出完整圓點、手指也能點(ART v1.3.6);只改 art.js、designer.js、index 版號+sw */ void 'v1.507.0'; /* ★ v1.507.0(2026-12-02 10:26・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加 ⬇️ 下載圖片(透明/白色背景 PNG,ART v1.3.5 wkDownload);10:29「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」— 設計師 DSG v1.3.6 物件層點陣化成「物件轉圖」圖層(objRasterAsk/objRaster);只改 art.js、designer.js、index 版號+sw */ void 'v1.506.0'; /* ★ v1.506.0 「確認繳交」改「甄選投稿」+說明;皮膚參考加「新皮膚」組 */ void 'v1.505.0'; /* ★ v1.505.0 圖層透明度放大調節條(iPad) */ void 'v1.504.0'; /* ★ v1.504.0(2026-12-02 09:46・老師「繳交的髮型要求刪除」)— 美術設計師皮膚繳交基本標準移除「💇 有頭髮」(DSG v1.3.3);其餘不變 */ void 'v1.503.0'; /* ★ v1.503.0(2026-12-02 09:07・老師「黃懋安和陳叡智在創藝工坊玩一關就會突然登出」「現在做」;09:14「沒有錯誤回報可以按」)— 小遊戲版登入守護:登入盾 30 分鐘(mgShieldStart)、假登出救回條件修正(上一位登出不再擋下一位、救回中重複 null 吞掉、上限 12 次)、IndexedDB 一直斷 ⇒ 分頁改 SESSION 保存再接回(重試 3 次)、不救的原因寫進登入紀錄(40 筆);登入異常自動回報(mgAuthPendMark/mgAuthAutoReport → bugReports page minigame-auth) */ void 'v1.502.0'; void 'v1.501.0'; /* ★ v1.502.0(2026-12-02 07:26・老師「優化美術設計師的筆刷:畫布解析度 +50%(舊存檔也套用)、右上角畫布顯示比例長條、液化更清晰+可調擴散度」「改好上傳」)— 只改設計師兩支檔(DSG_FILE_VER v1.3.2)+ sw;小遊戲本體/荒島/創藝零改動(island_db ?v= 不跟) */ void 'v1.500.0'; /* ★ v1.501.0(2026-12-02)老師:這次寵物技能和圖鑑大改版做成「🆕 近期更新內容」公告(07:12 改名、補稀有度/成長率/重複遇到/放生/阿獺新商品說明)— 每天第一次回營地自動跳(仿大對抗新角公告:✕ 關閉/🌙 今日不再顯示/📖 去夥伴圖鑑),公告到 12/16,營地選單可重看(islPetNews2Open/islPetNews2Auto/ISL_NEWS2) */ /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
 void 'v1.472.0';   /* ★ v1.472.0(2026-11-27 21:10・老師「寵物個體化第 3 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 5/9/11 節,裁定 D/L/M/N)— ①本島 19 種專屬池 ISL_PX(各 4 天賦+4 技能,每隻隨機帶 2+2;舊存檔用 uid|id 固定種子補抽;外島 12 種下一次)②天賦走 islPetTal/islPartyTal 單一出口(+islPxTal,數值吃品級)③戰鬥 3 招:u.xcmds/u.xcd,每招各自冷卻+公共冷卻 2,自動 islBtCmdPick、手動預覽視窗每招一顆鈕④📘 訓練書 ISL.pxBook(阿獺常駐 500/萬獸之王 400,夥伴卡「換技能」自選)⑤星盤馴獸星域 islPxInit 只改效果與說明(幸運 8%/馴獸之心 SR+3 SSR+1/心有靈犀 傳承 50%/羈絆守護 升階+3/萬獸共鳴 每隻 SR+ +1% 最多 3/萬獸之王 升階+5 訓練書 8 折)⑥說明頁 ISL_PET_NEWS_V 2→3;反彈/自我修復/每回合補全隊/閃開 四條戰鬥紀錄改成通用文字。 */
 void 'v1.471.0';   /* ★ v1.471.0(2026-11-27 21:01・老師「遇到寵物如果身上剛好沒有攜帶食物,寵物現在會留在原地等待(用寵物在營地的角色圖即可),最多等到主角睡覺之前都可以來招募。主角睡覺後寵物就會離去等下次再遇。」)— 一般遭遇(islPetEncounterOpen)與重複遭遇(islPetDupOpen)沒食物 ⇒ islPetWaitAdd 登記 ISL.petWait(種類/區/日/座標/重複時先抽好的那一隻),場景畫營地同款角色圖+「🍽 等你帶○○來」泡泡(islPetWaitPaint,進場景時畫);主角走近 <100px 自動再開遭遇視窗(islTick 移動時 islPetWaitNear;走開 >150px 才再觸發);送出食物 islPetWaitDel;睡覺換日 islNewDay → islPetWaitClear(日誌「等不到你,回到森林裡了」)。等待的那一隻跨重讀檔編號被占用 ⇒ islPetGet 重新給號。含 v1.470.0(寵物個體化第 2 輪,尚未上傳)。island_db 零改動。 */
 void 'v1.470.0';   /* ★ v1.470.0(2026-11-27 20:35・老師「寵物個體化第 2 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 7/8/10 節)— ①重複遭遇:這一區沒有沒收服的夥伴時,已擁有的種類採集類活動成功 6% 再遇到(同種一天 1 次,ISL.petDupDay),🌈 傳說擁有過後在原調查區 2%;以前答過題 ⇒ 送喜歡的食物就加入(裁定 E);NPC 4 位唯一;阿獺換購的在夥伴卡「🦦 再換一隻」。②營地空間提示「還能再收留幾隻(n/2)」+ 先看新來這一隻(islPetMiniHtml)。③滿 2 隻 ⇒ 三選一 islPetDupChoose(放生一隻舊的換新的/放棄新的,食物不退)。④🍃 放生 islPetReleaseOpen:裝備卸回、離開編組/出來逛,回饋貝幣 N20/R40/SR80/SSR150 + 1 份最愛食物,經驗傳承 30% 自選對象(可給三選一的新來的),離別禮 🍇 islPetReleaseFruitP,SR 以上再確認,日誌附自然教育小語;放生最後一隻可以,圖鑑保留(petDex),之後再遇到送食物就回來;傳說任務改看 islPetEver。⑤⬆ 打倒頭目升階:撐到戰鬥結束(沒倒下、沒被旋風吹走 _wasGone)的夥伴每隻頭目 10%(islPetsGainAfterWin)。⑥同種 2 隻前置:islPetCount 改「幾種」、islPetIndN 個體數、選隊友一隻一張卡(同格換同種另一隻 OK)、圖鑑 ×2/🍃、物品包餵食/飽足標籤/夜襲守衛改個體、章節外島夥伴數只算種類。⑦📢 說明頁 ISL_PET_NEWS_V 1→2(三張 NEW 卡)。island_db 零改動。 */
@@ -9663,6 +9709,7 @@ var MG_IMG_FVER = { island_hair_girl_h0: '2', island_hair_girl_h2: '2', island_r
    老師已開過出海的平板把舊圖快取在 ?v=5 的網址下 ⇒ 這 9 張個別 bump 到 6 強迫重抓(其餘 350 張新圖不受影響)。 */
 (function(){ var a = ['island_seamap_ice','island_seamap_jungle','island_seamap_storm','island_seamap_deep','island_zone_deep_reef','island_zone_deep_kelp','island_zone_deep_wreck','island_zone_deep_abyss','island_zone_deep_vent'], i;
   for(i = 0; i < a.length; i++) MG_IMG_FVER[a[i]] = '6'; })();
+(function(){ var k = ['bear','macaque'], st = ['idle','atk','hit','skill','down','stun'], i, j; for(i = 0; i < k.length; i++){ for(j = 0; j < st.length; j++) MG_IMG_FVER['island_bt_pet_' + k[i] + '_' + st[j]] = '7'; MG_IMG_FVER['island_pet_' + k[i] + '_walk'] = '7'; MG_IMG_FVER['island_pet_' + k[i] + '_sleep'] = '7'; } })();   /* ★ v1.530.0 黑熊/獼猴成熟期重畫(同名覆蓋 16 張)⇒ 個別 bump 到 7 強迫重抓 */
 function mgPicUrl(pic){
   /* ★ v1.9.0 '@檔名.png' = 主程式 repo 根目錄既有素材(如寵物去背 png),動物分類關沿用 40 隻寵物圖不必再生圖 */
   pic = String(pic);
@@ -25801,6 +25848,7 @@ function islTrGot(kind){
   islApPay(1);
   sh = Math.max(1, Math.round((rw.shellBase + rw.shellPerOrder * ord) * (0.8 + Math.random() * 0.4)));
   ISL.shell += sh; lines.push('🐚 貝幣 +' + sh);
+  if(!_IS.coop) try{ islEvoDropTr(z, lines); }catch(_evt){}   /* ★ v1.530.0 進化食物 3%(沒頭目的地圖 6%) */
   if(kind === 'n'){
     mats = islShuffleSeeded(islTrZoneMats(z), Math.random);
     for(i = 0; i < Math.min(mats.length, islTrRand(rw.matKinds[0], rw.matKinds[1])); i++){ id = mats[i]; n = islTrRand(rw.matN[0], rw.matN[1]); islTrGive(id, rw.matQ, n); lines.push(islItemDef(id).e + ' ' + islItemDef(id).n + ' ★★ ×' + n); }
@@ -27622,7 +27670,7 @@ function islCampPetsPaint(){
     el.style.left = x + '%'; el.style.bottom = y + '%';
     if(!rec.ro) islLongTapBind(el, (function(kk){ return function(){ if(islPetSave(kk)) islCampPetQuick(kk); else islPetCardOpen(kk); }; })(rec.id || rec.k), (function(kk){ return function(){ if(islPetSave(kk)) islCampPetQuick(kk); else islPetCardOpen(kk); }; })(rec.id || rec.k));   /* ★ v1.476.0 老師「也可以直接點走來走去的那些寵物」— 點一下(或長按)都開餵食/互動小視窗 */   /* ★ v1.283.0 老師「寵物長按1秒才開啟視窗」;★ v1.454.0 好友的夥伴不開自己的夥伴卡;★ v1.468.0 開這一隻(個體 id) */
     host.appendChild(el);
-    _IS.campPets.push({ id: id, x: x, y: y, k: rec.k, pid: rec.ro ? '' : (rec.id || ''), pt: !rec.ro && !!rec.id && islPartyHasPid(rec.id), ps: rec.ro ? '' : (rec.ps || ''), nm: rec.nm || '', gr: rec.gr || '', sz: _psz, walking: false, el: el });   /* ★ v1.468.0 pid=個體、pt=隨身編組(只有這種會陪休息)、ps=個性(營地行為) */
+    _IS.campPets.push({ id: id, x: x, y: y, k: rec.k, pid: rec.ro ? '' : (rec.id || ''), pt: !rec.ro && !!rec.id && islPartyHasPid(rec.id), ps: rec.ro ? '' : (rec.ps || ''), nm: rec.nm || '', gr: rec.gr || '', evo: rec.evo || '', sz: _psz, walking: false, el: el });   /* ★ v1.468.0 pid=個體、pt=隨身編組(只有這種會陪休息)、ps=個性(營地行為) */
     islCampPetRender(_IS.campPets.length - 1);   /* 初始一律畫待機(idle)姿態 */
   }
   islCampPetsGather();   /* ★ v1.272.0 老師需求「營地建設等待時間的同時,隨機1~3隻寵物會圍在建設中的設施旁邊,原地跳躍」— 見函式說明 */
@@ -27673,14 +27721,14 @@ function islCampPetsScale(){   /* 跟主角吃同一個縮放倍率(islCampCharS
 function islCampPetRender(i){
   var u = _IS.campPets || [], rec = u[i]; if(!rec || !rec.el) return;
   var _zz = !!(_IS.campPetsSleep || rec.nap);   /* ★ v1.332.0 補回 v1.274.0 遺失的「個別打盹」:全體睡覺 或 這隻在打盹 都顯示睡覺姿態 */
-  var pose = _zz ? 'sleep' : (rec.walking ? 'walk' : 'idle'), pk = 'bt_pet_' + rec.k + '_' + pose, real = false;
+  var pose = _zz ? 'sleep' : (rec.walking ? 'walk' : 'idle'), pk = 'bt_pet_' + islPetFk(rec.k, rec) + '_' + pose, real = false;   /* ★ v1.530.0 幼年/成熟(rec = 營地夥伴,帶 k/evo) */
   /* ★ v1.230.0 姿態真圖先探測(islPicOkSync:true/false/undefined);undefined 才去探一次,探完回來再重畫這一隻。
      ⚠ islPicProbe 對已快取的圖是同步回呼,所以只在 undefined 時呼叫,重畫時已經是 true/false,不會形成環路。 */
   if(pose !== 'idle' && islImgUrl(pk)){
     real = islPicOkSync(pk) === true;
     if(islPicOkSync(pk) === undefined) islPicProbe(pk, (function(idx, r0){ return function(){ var uu = _IS.campPets || []; if(uu[idx] === r0) islCampPetRender(idx); }; })(i, rec));
   }
-  rec.el.innerHTML = '<div class="shadow"></div><span class="pp" style="animation-delay:-' + ((i * 0.37) % 2.6).toFixed(2) + 's">' + islPetPicHtml(rec.k, rec.sz || 64, '', real ? pose : 'idle') + '</span>' + (_zz ? '<span class="zzz">💤</span>' : '') + (function(){ try{ return (_IS.coop && !rec.pid) ? '' : islPetHunBadge(rec.pid || rec.k); }catch(_hb){ return ''; } })() + (rec.nm ? '<span class="pnm' + (rec.gr ? ' g-' + rec.gr : '') + '">' + islEsc(rec.nm) + '</span>' : '');   /* ★ v1.455.0 隊上夥伴肚子餓 💭🍖 / 鬧脾氣 💢;★ v1.468.0 個體 id、腳下名牌(有取名才顯示) */
+  rec.el.innerHTML = '<div class="shadow"></div><span class="pp" style="animation-delay:-' + ((i * 0.37) % 2.6).toFixed(2) + 's">' + islPetPicHtml(rec.k, rec.sz || 64, '', real ? pose : 'idle', rec) + '</span>' + (_zz ? '<span class="zzz">💤</span>' : '') + (function(){ try{ return (_IS.coop && !rec.pid) ? '' : islPetHunBadge(rec.pid || rec.k); }catch(_hb){ return ''; } })() + (rec.nm ? '<span class="pnm' + (rec.gr ? ' g-' + rec.gr : '') + '">' + islEsc(rec.nm) + '</span>' : '');   /* ★ v1.455.0 隊上夥伴肚子餓 💭🍖 / 鬧脾氣 💢;★ v1.468.0 個體 id、腳下名牌(有取名才顯示) */
   rec.el.classList.toggle('named', !!rec.nm);
   rec.el.classList.toggle('hungry', !!rec.el.querySelector('.isl-camp-hun'));   /* ★ v1.466.0 冒飢餓泡泡的那隻放開 overflow,泡泡才不會被容器切掉 */
   rec.el.classList.toggle('walk', pose === 'walk');
@@ -29335,7 +29383,7 @@ function islPetJoinFx(k, rec){
   if(!root || !p) return;
   old = $('isl-pjfx'); if(old && old.parentNode) old.parentNode.removeChild(old);
   h = '<div class="rays"></div><div class="flash"></div><div class="ring"></div><div class="ring r2"></div>' +
-      '<div class="pic">' + islPetPicHtml(k, 'fill') + '</div>';
+      '<div class="pic">' + islPetPicHtml(k, 'fill', null, null, rec) + '</div>';
   for(i = 0; i < (gr === 'SSR' ? 30 : 20); i++){
     a = Math.random() * Math.PI * 2; d = 140 + Math.random() * 260;
     h += '<span class="sp' + (i % 3 === 0 ? ' st' : '') + '" style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;animation-delay:' + (0.38 + Math.random() * 0.35).toFixed(2) + 's">' + (i % 3 === 0 ? (gr === 'SSR' ? '🌟' : '✦') : '') + '</span>';
@@ -29363,7 +29411,7 @@ function islPetJoinFx(k, rec){
 function islPetGet(k, quiet, opt){
   var db = islDB(), p = db.PETS[k], i, _dup = !!(opt && opt.dup);   /* ★ v1.470.0 opt.dup = 重複收服(同種第 2 隻);opt.rec = 遭遇時先抽好的那一隻 */
   if(!p) return false;
-  if(_dup ? (p.get.how === 'npc' || islPetRecsOf(k).length >= ISL_PI.DUP.max) : islPetHas(k)) return false;
+  if(_dup ? (islPetRecsOf(k).length >= ISL_PI.DUP.max) : islPetHas(k)) return false;   /* ★ v1.530.0 NPC 夥伴也能有第 2 隻(野外再遇到) */
   var _nr = (opt && opt.rec) || { k: k, lv: Math.max(1, p.joinLv | 0), xp: 0, bond: 0, bondPt: (db.HUNGER && db.HUNGER.bond) ? db.HUNGER.bond.recruitStart : 0, hun: 100 };
   _nr.k = k;
   (function(){ var q, L = ISL.pets || []; for(q = 0; q < L.length; q++){ if(L[q] && _nr.id && L[q].id === _nr.id){ _nr.id = ''; break; } } })();   /* ★ v1.471.0 等待中先抽好的那一隻跨過重讀檔,編號可能被別人用掉 ⇒ 重新給號 */   /* ★ v1.455.0 老師「招募時直接 +10」(不然一加入、一餓就鬧脾氣);剛加入吃飽飽 */   /* ★ v1.368.0 外島夥伴加入時直接是該島的等級(D.SEA.joinLv),Lv1 加入在 Lv50+ 的島上派不上用場 */
@@ -29524,6 +29572,7 @@ function islPetDupZones(k){
   var db = islDB(), p = db.PETS[k], L = db.LEGEND;
   if(!p || !p.get) return [];
   if(p.get.how === 'tame') return [p.get.zone];
+  if(p.get.how === 'npc'){ var _nE = islEvoDef(k); return (_nE && _nE.npcZone) ? [_nE.npcZone] : []; }   /* ★ v1.530.0 NPC 夥伴在自己的地圖 */
   if(p.legend && L){
     if(L.camera && L.camera.pet === k) return (L.camera.zones || []).slice();
     if(L.tidepool && L.tidepool.pet === k) return [L.tidepool.zone];
@@ -29537,8 +29586,8 @@ function islPetDupRoll(zone, mul){
   if(!ISL.petDupDay || typeof ISL.petDupDay !== 'object') ISL.petDupDay = {};
   for(i = 0; i < db.PET_ORDER.length; i++){
     k = db.PET_ORDER[i]; p = db.PETS[k];
-    if(!p || !p.get || p.get.how === 'npc' || p.get.how === 'shop') continue;
-    ok = p.legend ? islPetEver(k) : islPetHas(k);   /* 一般野生:要已擁有(放生光的走一般遭遇,一定遇到);傳說:擁有過就算 */
+    if(!p || !p.get || p.get.how === 'shop') continue;
+    ok = (p.legend || p.get.how === 'npc') ? islPetEver(k) : islPetHas(k);   /* ★ v1.530.0 NPC 4 位:認識過就會在自己的地圖再遇到 */   /* 一般野生:要已擁有(放生光的走一般遭遇,一定遇到);傳說:擁有過就算 */
     if(!ok || islPetDupZones(k).indexOf(zone) < 0 || ISL.petDupDay[k] === ISL.day) continue;
     if(Math.random() * 100 >= (p.legend ? P.legendP : islPxDupP()) * islLureMul(k) * (mul || 1)) continue;   /* ★ v1.472.0 🍀 幸運:6% → 8%;★ v1.484.0 🎐 招引香點燃中的那一類 ×3 */
     ISL.petDupDay[k] = ISL.day;
@@ -29559,7 +29608,7 @@ function islPetMiniHtml(rec, tag, btn){
   var db = islDB(), p = db.PETS[rec.k], ps = islPetStats(rec.k, rec.lv, rec.bond, rec), PS = islPetPsDef(rec), cmd = p && db.PET_CMDS[p.cmd];
   if(!p || !ps) return '';
   return '<div class="isl-pmini g-' + rec.gr + '">' + (tag ? '<div class="tag">' + tag + '</div>' : '') +
-    '<div class="pic">' + islPetPicHtml(rec.k, 'fill') + '</div>' +
+    '<div class="pic">' + islPetPicHtml(rec.k, 'fill', null, null, rec) + '</div>' +
     '<div class="nm">' + islPetGrHtml(rec) + ' ' + islEsc(islPetNm(rec)) + (rec.nm ? '<small>・' + islEsc(p.n) + '</small>' : '') + '</div>' +
     '<div class="ln">Lv' + rec.lv + '　' + islPetGwHtml(rec) + ' ' + islPetPsHtml(rec) + '</div>' +
     '<div class="ln">' + islPetRoleHtml(rec) + '</div>' +   /* ★ v1.480.0 職能(重複遭遇/放生三選一/加入視窗共用的小卡) */
@@ -29585,10 +29634,10 @@ function islPetDupTip(k){
 }
 window.islPetDupOpen = function(k){
   var db = islDB(), p = db.PETS[k], fd, have, n;
-  if(!p || !p.get || p.get.how === 'npc') return;
+  if(!p || !p.get) return;
   if(!_islDup || _islDup.k !== k || _islDup.day !== ISL.day) _islDup = { k: k, day: ISL.day, rec: islPetDupCand(k) };
   n = islPetRecsOf(k).length;
-  fd = islItemDef(p.food); have = !!fd && islHave(p.food) >= 1;
+  fd = islPetDupFood(k) ? islItemDef(islPetDupFood(k)) : null; have = !!fd && islHave(islPetDupFood(k)) >= 1;
   if(!have) try{ islPetWaitAdd(k, true, _islDup.rec); }catch(_pw){}   /* ★ v1.471.0 沒帶食物 ⇒ 新來的這一隻留在原地等到你睡覺前(同一隻,品級不重抽) */
   playSfx(p.legend ? 'sfx-summon-reveal' : 'sfx-summon-smoke', 0.4);
   islModal('<div class="isl-pdup">' +
@@ -29603,7 +29652,7 @@ window.islPetDupOpen = function(k){
 function islPetDupGift(k){
   var db = islDB(), p = db.PETS[k], S = _islDup, n;
   if(!S || S.k !== k){ islZoneResume(); return; }
-  if(!islConsume(p.food, 1)){ toast('食物不夠了'); islZoneResume(); return; }
+  if(!islConsume(islPetDupFood(k), 1)){ toast('食物不夠了'); islZoneResume(); return; }
   try{ islPetWaitDel(k); }catch(_wd){}   /* ★ v1.471.0 */
   try{ islHeartFx(); }catch(_hf){}
   n = islPetRecsOf(k).length;
@@ -29631,7 +29680,9 @@ function islPetDupChoose(k){
   }, { wide: true });
 }
 /* 牠的家(放生時說「回到哪裡」) */
-function islPetHomeName(k){ var db = islDB(), p = db.PETS[k], z = p && p.get && p.get.zone && db.zone ? db.zone(p.get.zone) : null; return z ? z.n : '大自然'; }
+function islPetHomeName(k){ var db = islDB(), p = db.PETS[k], E = islEvoDef(k), zk = (p && p.get && p.get.zone) || (E && E.npcZone), z = zk && db.zone ? db.zone(zk) : null; return z ? z.n : '大自然'; }
+/* ★ v1.530.0 再遇到時要送的食物:野生的是招募食物 p.food;NPC 夥伴沒有,改用成年最愛 */
+function islPetDupFood(k){ var db = islDB(), p = db.PETS[k]; return (p && p.food) || ((db.PET_DIET && db.PET_DIET[k]) || {}).f || ''; }
 /* 累積經驗(放生傳承用):Lv1 到現在等級的升級門檻總和 + 目前經驗 */
 function islPetXpTotal(rec){ var L = islDB().PET_LV, s = rec.xp | 0, l; for(l = 1; l < (rec.lv | 0); l++) s += L.XP_BASE + L.XP_STEP * (l - 1); return s; }
 function islPetXpGive(rec, n){
@@ -29650,13 +29701,13 @@ window.islPetReleaseOpen = function(id, after, opt){
   if(!rec) return;
   p = db.PETS[rec.k]; if(!p) return;
   back = function(){ if(after) after(); };
-  if(p.get && p.get.how === 'npc'){ islModal('<h3>' + p.e + ' ' + islEsc(islPetNm(rec)) + '</h3><p>' + islEsc(p.n) + '是帶你認識荒島的老師夥伴,會一直住在營地,不能放生喔。</p>', [{ t: '好', cls: 'gold', cb: back }]); return; }
-  sh = P.shell[rec.gr] || P.shell.R; fav = islPetDietOf(rec.k).f || p.food; fd = fav ? islItemDef(fav) : null;
+  if(p.get && p.get.how === 'npc' && islPetRecsOf(rec.k).length <= 1){ islModal('<h3>' + p.e + ' ' + islEsc(islPetNm(rec)) + '</h3><p>' + islEsc(p.n) + '是帶你認識荒島的老師夥伴,會一直住在營地,不能放生喔。</p>', [{ t: '好', cls: 'gold', cb: back }]); return; }
+  sh = P.shell[rec.gr] || P.shell.R; fav = islPetDietOf(rec).f || p.food; fd = fav ? islItemDef(fav) : null;
   give = Math.floor(islPetXpTotal(rec) * islPxInhP() / 100); fp = Math.round(islPetReleaseFruitP(rec));
   playSfx('sfx-tap', 0.3);
   islModal('<div class="isl-prel"><h3>🍃 要讓 ' + p.e + ' ' + islEsc(islPetNm(rec)) + ' 回到大自然嗎?</h3>' +
     '<p>' + islPetGrHtml(rec) + ' ' + islEsc(p.n) + ' Lv' + rec.lv + ' 會回到' + islEsc(islPetHomeName(rec.k)) + '。<b>放生後就不會回來了</b>(圖鑑紀錄會保留,以後在野外再遇到,送牠喜歡的食物就可能再成為夥伴,但會是另一隻)。</p>' +
-    '<div class="pr-gift"><b>牠會留下:</b><span>🐚 ' + sh + ' 貝幣</span>' + (fd ? '<span>' + fd.e + ' ' + islEsc(fd.n) + ' ×1</span>' : '') +
+    '<div class="pr-gift"><b>牠會留下:</b><span>🐚 ' + sh + ' 貝幣</span>' + (fd ? '<span>' + fd.e + ' ' + islEsc(fd.n) + ' ×1</span>' : '') + (islEvoBr(rec) && (rec.bond | 0) >= islEvoRule().bond ? '<span>🌟 ' + islItemDef(islEvoDef(rec.k).food).e + ' ' + islEsc(islItemDef(islEvoDef(rec.k).food).n) + ' ×1(進化食物)</span>' : '') +
       (give > 0 ? '<span>📈 經驗傳承 ' + give + ' EXP(可以給另一位夥伴)</span>' : '') + '<span>' + ISL_PI.MF.e + ' 離別禮機率 ' + fp + '%(等級越高、感情越好越容易)</span>' +
       (islPetGearInst(rec.id) ? '<span>🐾 身上的夥伴裝備會放回裝備包</span>' : '') + '</div></div>',
     [{ t: '再想想', cls: 'ghost', cb: back },
@@ -29679,7 +29730,7 @@ function islPetReleaseXp(rec, give, sw, back){
   h += '<p>' + islEsc(islPetNm(rec)) + ' 練了很久的經驗,可以把 <b>' + give + ' EXP</b>(' + islPxInhP() + '%)傳給一位夥伴。</p><div class="px-list">';
   for(i = 0; i < L.length; i++){
     r = L[i].r;
-    h += '<button class="isl-recipe can" data-act="xp" data-i="' + i + '"><span class="rn">' + islPetPicHtml(r.k, 34) + ' ' + (L[i].nw ? '✨ 新來的 ' : '') + islPetGrHtml(r) + ' ' + islEsc(islPetNm(r)) + (r.nm ? '・' + islEsc(db.PETS[r.k].n) : '') + ' Lv' + r.lv + (islPartyHasPid(r.id) ? ' 🧭' : '') + '</span></button>';
+    h += '<button class="isl-recipe can" data-act="xp" data-i="' + i + '"><span class="rn">' + islPetPicHtml(r.k, 34, null, null, r) + ' ' + (L[i].nw ? '✨ 新來的 ' : '') + islPetGrHtml(r) + ' ' + islEsc(islPetNm(r)) + (r.nm ? '・' + islEsc(db.PETS[r.k].n) : '') + ' Lv' + r.lv + (islPartyHasPid(r.id) ? ' 🧭' : '') + '</span></button>';
   }
   h += '</div><div class="isl-dexfoot"><button class="isl-btn ghost" data-act="none">不用傳承</button></div></div></div>';
   islPanel(h, function(t){
@@ -29699,9 +29750,10 @@ function islPetReleaseDo(rec, tgt, sw, back){
   fr = Math.random() * 100 < islPetReleaseFruitP(rec);
   ISL.pets.splice(idx, 1);
   sh = P.shell[rec.gr] || P.shell.R; ISL.shell = (ISL.shell | 0) + sh; got.unshift('🐚 +' + sh + ' 貝幣');
-  fav = islPetDietOf(rec.k).f || p.food; fd = fav ? islItemDef(fav) : null;
+  fav = islPetDietOf(rec).f || p.food; fd = fav ? islItemDef(fav) : null;
   if(fd){ if(!islBagAdd(fav, 1, 1)) islStoreAdd(fav, 1, 1); got.splice(1, 0, fd.e + ' ' + islEsc(fd.n) + ' ×1'); }
   if(fr){ ISL.mfruit = (ISL.mfruit | 0) + 1; got.push(ISL_PI.MF.e + ' ' + ISL_PI.MF.n + ' ×1(離別禮!)'); }
+  if(islEvoBr(rec) && (rec.bond | 0) >= islEvoRule().bond){ var _evf = islEvoDef(rec.k).food; islTrGive(_evf, 1, 1); got.push('🌟 ' + islItemDef(_evf).e + ' ' + islEsc(islItemDef(_evf).n) + ' ×1(進化食物!)'); }   /* ★ v1.530.0 放生已進化+親密度 100% 必得進化食物 */
   say = ISL_PI.REL_SAY[Math.floor(Math.random() * ISL_PI.REL_SAY.length)]; home = islPetHomeName(rec.k);
   try{ islLog('🍃 ' + p.e + nm + (rec.nm ? '(' + p.n + ')' : '') + ' 回到' + home + '了。' + say, 'bt_pet_' + rec.k + '_idle'); }catch(_l){}
   if(sw && sw.rec && sw.k === rec.k){ _islDup = null; islPetGet(rec.k, true, { dup: islPetRecsOf(rec.k).length > 0, rec: sw.rec }); got.push('✨ 新來的' + p.n + '加入營地了'); }
@@ -29710,7 +29762,7 @@ function islPetReleaseDo(rec, tgt, sw, back){
   try{ if(_IS.screen === 'camp') islCampPetsPaint(); }catch(_cp){}
   playSfx(fr ? 'sfx-fantasy' : 'sfx-heal', 0.45);
   islModal('<div class="isl-prel done"><h3>🍃 ' + p.e + ' ' + islEsc(nm) + ' 回到' + islEsc(home) + '了</h3>' +
-    '<div class="pr-pic">' + islPetPicHtml(rec.k, 96) + '</div>' +
+    '<div class="pr-pic">' + islPetPicHtml(rec.k, 96, null, null, rec) + '</div>' +
     '<p class="pr-say">「' + islEsc(say) + '」</p>' +
     '<div class="pr-gift"><b>' + (fr ? '牠送你一份離別禮!' : '牠留下了:') + '</b>' + got.map(function(s){ return '<span>' + s + '</span>'; }).join('') + '</div></div>',
     [{ t: '再見了,' + nm, cls: 'gold', cb: function(){ if(sw && sw.rec){ var nr = sw.rec; islPetJoinedNote(nr); } else back(); } }]);
@@ -29758,10 +29810,10 @@ function islPetWaitPaint(zoneId){
   for(i = 0; i < L.length; i++){
     w = L[i]; p = w && db.PETS[w.k];
     if(!p || w.z !== zoneId || w.d !== ISL.day) continue;
-    sz = Math.round(96 * ISL_CAMP_PET_RATIO * islPetPicMul(w.k)); fd = islItemDef(p.food);
+    sz = Math.round(96 * ISL_CAMP_PET_RATIO * islPetPicMul(w.k)); fd = islItemDef(islPetDupFood(w.k));   /* ★ v1.530.0 NPC 夥伴沒有 p.food */
     el = document.createElement('div'); el.className = 'isl-petwait'; el.setAttribute('data-k', w.k);
     el.style.left = w.x + 'px'; el.style.top = w.y + 'px'; el.style.width = sz + 'px'; el.style.height = sz + 'px'; el.style.marginLeft = (-sz / 2) + 'px'; el.style.marginTop = (-sz) + 'px';
-    el.innerHTML = '<div class="shadow"></div><span class="pp">' + islPetPicHtml(w.k, sz, '', 'idle') + '</span><span class="bb">🍽 等你帶' + (fd ? fd.e + islEsc(fd.n) : '食物') + '來</span>';
+    el.innerHTML = '<div class="shadow"></div><span class="pp">' + islPetPicHtml(w.k, sz, '', 'idle', { k: w.k }) + '</span><span class="bb">🍽 等你帶' + (fd ? fd.e + islEsc(fd.n) : '食物') + '來</span>';
     zm.appendChild(el);
   }
 }
@@ -29931,7 +29983,7 @@ window.islPetDexOpen = function(pickIdx){
     typeDef = db.PET_TYPES[p.type];
     rs = !!(got && islPetDown(rec)); inP = pick ? islPartyHasPid(rec.id) : islPartyHasPet(k); blk = pick && (rs || inP || islPetSulk(rec) || islPartyPetElse(k, pickIdx));   /* ★ v1.455.0 鬧脾氣的不能選;★ v1.470.0 選隊友比個體、同種已在別格也擋 */
     h += '<button class="isl-petcard t-' + p.type + (got ? '' : ' lock') + (inP ? ' inparty' : '') + (rs ? ' rest' : '') + (blk ? ' blk' : '') + '" data-act="pet" data-k="' + (got ? rec.id : k) + '">';
-    h += '<div class="pic">' + (got || it.rel ? islPetPicHtml(k, 'fill', null, rs ? 'sleep' : 'idle') : '❔') + (got ? '' : '<span class="pk">' + (it.rel ? '🍃' : '🔒') + '</span>') + (!pick && it.n2 > 1 ? '<span class="isl-dexn2">×' + it.n2 + '</span>' : '') + '</div>';   /* ★ v1.208.0 'fill' 讓 CSS 的 width:100%/object-fit:contain 真正生效(見 islPetPicHtml 說明);★ v1.323.0 休息中換睡覺姿態;★ v1.470.0 ×2 / 🍃 放生過 */
+    h += '<div class="pic">' + (got || it.rel ? islPetPicHtml(k, 'fill', null, rs ? 'sleep' : 'idle', got ? rec : null) + (got && islEvoCan(rec) ? '<span class="isl-evotag pc">🌟 可進化</span>' : '') : '❔') + (got ? '' : '<span class="pk">' + (it.rel ? '🍃' : '🔒') + '</span>') + (!pick && it.n2 > 1 ? '<span class="isl-dexn2">×' + it.n2 + '</span>' : '') + '</div>';   /* ★ v1.208.0 'fill' 讓 CSS 的 width:100%/object-fit:contain 真正生效(見 islPetPicHtml 說明);★ v1.323.0 休息中換睡覺姿態;★ v1.470.0 ×2 / 🍃 放生過 */
     h += '<div class="nm">' + (got && (pick ? rec.fav : islPetFavOf(k)) ? '⭐' : '') + (got ? (pick ? islPetGrHtml(rec) + ' ' + islEsc(islPetNm(rec)) : islEsc(p.n)) : (it.rel ? islEsc(p.n) : '???')) + '</div>';   /* ★ v1.498.0 最愛標記 */
     if(rs) h += '<div class="rst">💤 今天受傷休息</div><span class="isl-dexrev" data-act="rev" data-k="' + rec.id + '">' + islPetReviveShortText() + '</span>';   /* ★ v1.323.0 ② 短版復活鈕貼在名字正下方 */
     h += '<div class="tp">' + (typeDef ? typeDef.e + ' ' + typeDef.n : '') + '</div>';
@@ -29991,8 +30043,9 @@ window.islPetImgFail = function(el, e){
 };
 /* ★ v1.318.0 個別寵物圖片顯示倍率單一出口(資料表 D.PET_PIC_MUL,沒列的回 1;夾 0.5~2 防呆) */
 function islPetPicMul(k){ var t = islDB().PET_PIC_MUL || {}, m = t[k]; return (typeof m === 'number' && m > 0) ? Math.max(0.3, Math.min(2, m)) : 1; }   /* ★ v1.348.0 下限 0.5→0.3(螢火蟲 0.4) */
-function islPetPicHtml(k, px, cls, pose){
+function islPetPicHtml(k, px, cls, pose, rec){   /* ★ v1.530.0 rec:個體(看幼年/成熟)、'adult'=一律成熟;沒傳見 islPetFk */
   var db = islDB(), p = db.PETS[k]; if(!p) return '';
+  var fk = islPetFk(k, rec);
   /* ★ v1.208.0 老師「夥伴圖鑑的圖片尺寸要正確縮小到框框內可以看到完整寵物」—
      根因與 v1.204.0 營地寵物巨大化是同一種坑:呼叫端傳 999 想借用「CSS width:100% 決定實際尺寸」,
      但這支函式舊版一律把 sz 寫進 <img> 的 inline style="width:999px;height:999px"——inline style
@@ -30005,7 +30058,7 @@ function islPetPicHtml(k, px, cls, pose){
      的 width:100%;height:100%;object-fit:contain)全權決定,才會是「完整寵物等比縮小塞進框裡」。
      一般呼叫端(傳實際 px 數字,如 40/44/64/96)維持原本 inline 尺寸寫法不變,那些情境本來就是塞進
      一段文字或沒有專屬 CSS 規則的位置,inline 尺寸才是對的做法。 */
-  var u = (pose && pose !== 'idle' ? islImgUrl('bt_pet_' + k + '_' + pose) : null) || islImgUrl('bt_pet_' + k + '_idle'), fill = (px === 'fill'), sz = fill ? 0 : (px || 48);   /* ★ v1.212.0 老師「營地寵物的走路和睡覺邏輯行為製作」— 新增 pose 參數,walk/sleep 姿態圖還沒畫(見 MEMORY_HANDOFF 今日稽核)一律自動退回既有的 idle 戰鬥立繪,行為邏輯(見 islCampPetsWanderStart/islCampPetsSleepSet)先接好,素材到位那天上傳同名檔案就會自動換成真圖,不必再改一次程式 */
+  var u = (pose && pose !== 'idle' ? islImgUrl('bt_pet_' + fk + '_' + pose) : null) || islImgUrl('bt_pet_' + fk + '_idle'), fill = (px === 'fill'), sz = fill ? 0 : (px || 48);   /* ★ v1.212.0 老師「營地寵物的走路和睡覺邏輯行為製作」— 新增 pose 參數,walk/sleep 姿態圖還沒畫(見 MEMORY_HANDOFF 今日稽核)一律自動退回既有的 idle 戰鬥立繪,行為邏輯(見 islCampPetsWanderStart/islCampPetsSleepSet)先接好,素材到位那天上傳同名檔案就會自動換成真圖,不必再改一次程式 */
   if(!u) return fill ? ('<span class="' + (cls || '') + '">' + p.e + '</span>') : ('<span class="' + (cls || '') + '" style="font-size:' + sz + 'px;line-height:1;display:inline-block;">' + p.e + '</span>');
   if(fill) return '<img class="' + (cls || '') + '" src="' + u + '" alt="" onerror="islPetImgFail(this,\'' + p.e + '\')">';
   return '<img class="' + (cls || '') + '" src="' + u + '" alt="" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain;border-radius:10px;display:inline-block;vertical-align:middle;" onerror="islPetImgFail(this,\'' + p.e + '\')">';
@@ -30054,6 +30107,7 @@ function islPetCardOpen(k, back){
   if((ISL.mfruit | 0) > 0 && !islPiGwsAllA(rec)) btns.push({ t: ISL_PI.MF.e + ' 吃果實(' + (ISL.mfruit | 0) + ')', cls: 'gold', cb: function(){ islPetFruitOpen(_pid, function(){ islPetCardOpen(_pid, back); }); } });   /* ★ v1.469.0 */
   if((ISL.ptea | 0) > 0) btns.push({ t: ISL_PI.PTEA.e + ' 換個性(' + (ISL.ptea | 0) + ')', cls: 'gold', cb: function(){ islPetPteaOpen(_pid, function(){ islPetCardOpen(_pid, back); }); } });   /* ★ v1.484.0 🍵 性格花草茶 */
   if(islPxBookCan(rec)) btns.push({ t: ISL_PX.BOOK.e + ' 換技能(' + (ISL.pxBook | 0) + ')', cls: (ISL.pxBook | 0) > 0 ? 'gold' : 'ghost', cb: function(){ islPxBookOpen(_pid, function(){ islPetCardOpen(_pid, back); }); } });   /* ★ v1.472.0 📘 訓練書 */
+  if(islEvoDef(k) && !islEvoBr(rec)) btns.push({ t: '🌟 進化', cls: islEvoCan(rec) ? 'gold' : 'ghost', cb: function(){ islEvoOpen(_pid, function(){ islPetCardOpen(_pid, back); }); } });   /* ★ v1.530.0 */
   btns.push({ t: '🐾 夥伴裝備', cls: 'ghost', cb: function(){ islPetGearOpen(_pid); } });   /* ★ v1.331.0 */
   /* ★ v1.455.0 裁定 G 甲:取消「每天只能餵 1 次」,改成每天前 3 次加親密度(之後還能餵來補飽足);v1.333.0 的 feedDay 不再使用 */
   btns.push({ t: '🍖 餵食', cls: islPetSulk(rec) ? 'gold' : 'ghost', cb: function(){ islPetFeed(_pid); } });
@@ -30071,7 +30125,7 @@ function islPetCardOpen(k, back){
       if(ISL.shell < p.get.price){ toast('🐚 貝幣不夠,還差 ' + (p.get.price - ISL.shell)); islPetCardOpen(_pid, back); return; }
       if(islPetRecsOf(k).length >= ISL_PI.DUP.max){ toast('營地的' + p.n + '已經 ' + ISL_PI.DUP.max + ' 隻了'); return; }
       ISL.shell -= p.get.price; islPetGet(k, false, { dup: true }); islHud(); } });
-    if(p.get.how !== 'npc') btns.push({ t: '🍃 放生', cls: 'ghost', cb: function(){ islPetReleaseOpen(_pid, function(){ if(islPetSave(_pid)) islPetCardOpen(_pid, back); else _back(); }); } });
+    if(p.get.how !== 'npc' || L2.length > 1) btns.push({ t: '🍃 放生', cls: 'ghost', cb: function(){ islPetReleaseOpen(_pid, function(){ if(islPetSave(_pid)) islPetCardOpen(_pid, back); else _back(); }); } });
   })();
   if(_nav.length > 1) btns.push({ t: '下一隻 ▶', cls: 'ghost', cb: function(){ islPetCardOpen(_nav[(_ni + 1) % _nav.length], back); } });   /* ★ v1.498.0 */
   btns.push({ t: '關閉', cls: 'ghost', cb: _back });
@@ -30100,12 +30154,12 @@ function islPcard3Html(k, rec, p, cmd, ps, pid){
   h += '<div class="isl-pc3">';
   /* ── 左 ── */
   h += '<div class="pc3-col pc3-l">';
-  h += '<div class="pc3-nm">' + (rec.fav ? '<span class="fv" title="最愛">⭐</span>' : '') + islPetGrHtml(rec) + ' <b>' + islEsc(islPetNm(rec)) + '</b>' + (rec.nm ? '<span class="sp">・' + islEsc(p.n) + '</span>' : '') + (p.legend ? '<span class="lg">🌈 傳說</span>' : '') + '</div>';
-  h += '<div class="pc3-pic isl-pcpic g-' + rec.gr + '">' + islPetPicHtml(k, 'fill').replace('<img ', '<img decoding="async" ') + '</div>';   /* ★ v1.497.0 大圖背景解碼,不卡開窗 */
+  h += '<div class="pc3-nm">' + (rec.fav ? '<span class="fv" title="最愛">⭐</span>' : '') + islPetGrHtml(rec) + ' <b>' + islEsc(islPetNm(rec)) + '</b>' + (rec.nm ? '<span class="sp">・' + islEsc(p.n) + '</span>' : '') + (p.legend ? '<span class="lg">🌈 傳說</span>' : '') + islEvoStageTag(rec) + '</div>';
+  h += '<div class="pc3-pic isl-pcpic g-' + rec.gr + islEvoAuraCls(rec) + '">' + islPetPicHtml(k, 'fill', null, null, rec).replace('<img ', '<img decoding="async" ') + '</div>';   /* ★ v1.497.0 大圖背景解碼,不卡開窗 */
   h += '<div class="pc3-box ps"><div class="hd">💗 個性 ' + (P ? islPetPsHtml(rec) : '<span class="isl-pps">—</span>') + '</div>' + (P ? '<div class="ds">' + islEsc(P.d) + '<i>(' + islEsc(P.fx) + ')</i></div>' : '') + '</div>';
   h += '<div class="pc3-box rl"><div class="hd">🎖 職能 ' + islPetRoleHtml(rec) + '</div><div class="ds">' + islEsc(islPetRoleDesc(r)) + (T ? '<i>(站位:' + T.e + islEsc(T.n) + ';換了天賦、技能,職能會跟著變)</i>' : '') + '</div></div>';
-  pd = islPetDietOf(k); DT = db.DIET && db.DIET[pd.d]; fv = pd.f ? islItemDef(pd.f) : null;
-  h += '<div class="pc3-eco"><b>🔬 生態習性</b> ' + islEsc(p.sci) + (pd.real ? ' 真實的牠' + islEsc(pd.real) + '。' : '') +
+  pd = islPetDietOf(rec); DT = db.DIET && db.DIET[pd.d]; fv = pd.f ? islItemDef(pd.f) : null;
+  h += islEvoDef(k) ? '<div class="pc3-eco evo">' + islEvoSciHtml(k, rec) + '</div>' : '<div class="pc3-eco"><b>🔬 生態習性</b> ' + islEsc(p.sci) + (pd.real ? ' 真實的牠' + islEsc(pd.real) + '。' : '') +
        '<br>' + (DT ? '🍽 ' + DT.e + islEsc(DT.n) : '') + (fv ? '　❤ 最愛 ' + fv.e + islEsc(fv.n) : '') + '　(真實野外不可以餵野生動物喔!)' + '</div>';
   if(islPetSulk(rec) && islHunCfg()) h += '<div class="pc3-warn">💢 餓太久鬧脾氣了,不肯出門。餵牠吃東西,親密度回到 ' + islHunCfg().bond.sulkBack + ' 就會和好!</div>';
   h += '</div>';
@@ -30115,8 +30169,9 @@ function islPcard3Html(k, rec, p, cmd, ps, pid){
   h += '<div class="pc3-sk"><div class="hd"><span class="no">技能 1</span>' + cmd.e + ' <b>' + islEsc(cmd.n) + '</b><span class="tg">專屬・固定</span><span class="cd">⏳ 冷卻 ' + (cdN !== cmd.cd ? cmd.cd + '→' + cdN : cmd.cd) + ' 回合</span></div><div class="ds">' + islEsc(cmd.d) + '</div></div>';
   c2 = (rec.sk && rec.sk.length) ? ISL_PX.S[rec.sk[0]] : null;
   h += '<div class="pc3-sk"><div class="hd"><span class="no">技能 2</span>' + (c2 ? c2.e + ' <b>' + islEsc(c2.n) + '</b><span class="tg">天生・訓練書可換</span><span class="cd">⏳ 冷卻 ' + c2.cd + ' 回合</span>' : '<b>(還沒有)</b>') + '</div>' + (c2 ? '<div class="ds">' + islEsc(c2.d) + '</div>' : '') + '</div>';
-  h += '<div class="pc3-note">⚡ 兩招共用同一條 SP:SP 滿、冷卻結束就會出招</div>';
-  h += '<div class="pc3-tl"><div class="hd">✨ 天賦</div><div class="ds">' + islPxTalHtml(rec, p) + '</div></div>';
+  h += islEvoSkHtml(rec, ps.cdCut);   /* ★ v1.530.0 進化技能 */
+  h += '<div class="pc3-note">⚡ ' + (islEvoBr(rec) ? '三' : '兩') + '招共用同一條 SP:SP 滿、冷卻結束就會出招</div>';
+  h += '<div class="pc3-tl"><div class="hd">✨ 天賦</div><div class="ds">' + islPxTalHtml(rec, p) + islEvoTalHtml(rec) + '</div></div>';
   gi = islPetGearInst(pid); gd = gi ? db.petGear(gi.id) : null;
   h += '<div class="pc3-gr"><div class="hd">🐾 夥伴裝備</div><div class="ds">' + (gd ? gd.e + ' <b>' + islEsc(gd.n) + '</b> <span class="st">' + '★★★'.slice(0, gi.q) + '</span><br>' + islEsc(islPetGearDescQ(gd, gi.q)) : '(還沒戴,按下方「🐾 夥伴裝備」穿戴)') + '</div></div>';
   h += '</div>';
@@ -30127,6 +30182,7 @@ function islPcard3Html(k, rec, p, cmd, ps, pid){
   h += islPcard3Radar(k, rec, ps);
   h += '<div class="pc3-gd">' + islPetGrHtml(rec) + ' ' + islEsc(G.n) + ' 基礎 ×' + G.st + '　' + bd.e + ' ' + islEsc(bd.n) + ':' + islEsc(bd.d) + '</div>';
   h += '<div class="pc3-lg">成長率 A 最快 → E 最慢;圖形滿格 = 同等級 SSR、成長全 A</div>';
+  h += islEvoBoxHtml(rec);   /* ★ v1.530.0 進化條件 */
   h += '</div>';
   return h + '</div>';
 }
@@ -30603,7 +30659,7 @@ window.islPetHouseOpen = function(){
   for(i = 0; i < L.length; i++){
     r = L[i].r; p = L[i].p; inP = islPartyHasPid(r.id);
     h += '<div class="isl-phcard g-' + r.gr + (inP ? ' inparty' : '') + (islPetDown(r) ? ' rest' : '') + '">' +
-      '<div class="pic" data-act="phCard" data-id="' + r.id + '">' + islPetPicHtml(r.k, 'fill', null, islPetDown(r) ? 'sleep' : 'idle') + (inP ? '<span class="pin">🧭 編組中</span>' : (on && r.out ? '<span class="pin out">🚶 出來逛</span>' : '')) + '</div>' +
+      '<div class="pic" data-act="phCard" data-id="' + r.id + '">' + islPetPicHtml(r.k, 'fill', null, islPetDown(r) ? 'sleep' : 'idle', r) + (islEvoCan(r) ? '<span class="isl-evotag pc">🌟 可進化</span>' : '') + (inP ? '<span class="pin">🧭 編組中</span>' : (on && r.out ? '<span class="pin out">🚶 出來逛</span>' : '')) + '</div>' +
       '<div class="nm">' + (r.fav ? '⭐' : '') + islPetGrHtml(r) + ' ' + islEsc(islPetNm(r)) + '</div>' +
       '<div class="tp">' + p.e + ' ' + islEsc(p.n) + (db.PET_TYPES[p.type] ? '・' + db.PET_TYPES[p.type].e + islEsc(db.PET_TYPES[p.type].n) : '') + '</div>' +
       '<div class="tg">' + islPetGwHtml(r) + ' ' + islPetPsHtml(r) + '</div>' +
@@ -30666,7 +30722,7 @@ window.islPetHouseOpen = function(){
    ・❤ 最愛:飽足 ×1.6、親密度 +8;一般:親密度 +3;每天前 3 次才加親密度(裁定 G 甲),之後只補飽足。
    ・飽足 ≥95% 不吃(避免狂餵);不合食性的灰掉並寫原因(知識點)。 */
 function islPetDietHtml(k, rec){
-  var db = islDB(), pd = islPetDietOf(k), DT = db.DIET && db.DIET[pd.d], fv = pd.f ? islItemDef(pd.f) : null, H = islHunCfg(), fn = rec && rec.hunN && rec.hunN.d === ISL.day ? rec.hunN.n : 0;
+  var db = islDB(), pd = islPetDietOf(rec || k), DT = db.DIET && db.DIET[pd.d], fv = pd.f ? islItemDef(pd.f) : null, H = islHunCfg(), fn = rec && rec.hunN && rec.hunN.d === ISL.day ? rec.hunN.n : 0;
   if(!H) return '';
   return '<div class="isl-petdiet">' + (DT ? '<span class="dt">' + DT.e + ' ' + DT.n + '</span>' : '') + (fv ? '<span class="fv">❤ 最愛:' + fv.e + ' ' + islEsc(fv.n) + '</span>' : '') +
     '<span class="fn">今天餵 ' + fn + ' 次' + (fn >= H.bond.perDay ? '(親密度今天加滿了)' : '') + '</span>' +
@@ -30697,17 +30753,17 @@ function islPetFeed(k){
   p = db.PETS[k];
   if(!rec || !p) return;
   if(!H){ islPetFeed_v1333(k); return; }
-  L = islPetFeedCands(k); ph = Math.round(islHunPetGet(rec));
+  L = islPetFeedCands(rec); ph = Math.round(islHunPetGet(rec));
   h = '<h3>🍖 餵 ' + p.e + ' ' + islEsc(p.n) + ' 吃什麼?</h3><p style="font-size:15px;opacity:.85;margin:0 0 6px">' + (islPartyHasPid(_pid) ? '飽足 🍖' + ph + '%　' : '') + '❤ 最愛的最飽、親密度 +' + H.bond.fav + ';一般食物親密度 +' + H.bond.ok + '(每天前 ' + H.bond.perDay + ' 次)</p>';
   if(!L.length){
-    islModal(h + '<p>物品包' + ((_IS.screen === 'camp' || _IS.cabin) ? '和倉庫' : '') + '裡沒有牠吃的東西。' + (islPetDietOf(k).f ? '牠最愛 ' + islItemDef(islPetDietOf(k).f).e + islEsc(islItemDef(islPetDietOf(k).f).n) + '!' : '') + '</p>', [{ t: '知道了', cls: 'gold', cb: function(){ islPetCardOpen(_pid); } }]);
+    islModal(h + '<p>物品包' + ((_IS.screen === 'camp' || _IS.cabin) ? '和倉庫' : '') + '裡沒有牠吃的東西。' + (islPetDietOf(rec).f ? '牠最愛 ' + islItemDef(islPetDietOf(rec).f).e + islEsc(islItemDef(islPetDietOf(rec).f).n) + '!' : '') + '</p>', [{ t: '知道了', cls: 'gold', cb: function(){ islPetCardOpen(_pid); } }]);
     return;
   }
   h += '<div class="isl-pickwrap">';
   for(i = 0; i < L.length; i++){
     c = L[i]; d = islItemDef(c.id);
     h += '<button class="isl-recipe' + (c.ce.ok ? ' can' : '') + '" data-feed="' + i + '"' + (c.ce.ok ? '' : ' disabled') + '><span class="rn">' + (c.ce.fav ? '❤ ' : '') + d.e + ' ' + islEsc(d.n) + (c.q > 1 ? ' ' + islQStar(c.q) : '') + ' ×' + c.n + (c.src === 'store' ? ' <small>🏚倉庫</small>' : '') + '</span>' +
-         '<span class="rd">' + (c.ce.ok ? '🍖 +' + islHunPetFull(k, c.id, c.q) : islEsc(c.ce.why)) + '</span></button>';
+         '<span class="rd">' + (c.ce.ok ? '🍖 +' + islHunPetFull(rec, c.id, c.q) : islEsc(c.ce.why)) + '</span></button>';
   }
   h += '</div>';
   islModal(h, [{ t: '取消', cls: 'ghost', cb: function(){ islPetCardOpen(_pid); } }]);
@@ -30730,7 +30786,7 @@ function islPetFeedGo(k, c, after){   /* ★ v1.456.0 after:餵完回哪裡(物�
   if(c.src === 'store'){ st = ISL.store.items[c.id]; if(st && st['s' + c.q] > 0){ st['s' + c.q] -= 1; took = true; } }
   else { for(i = 0; i < s.length; i++){ if(s[i].id === c.id && s[i].q === c.q && s[i].n > 0){ s[i].n -= 1; if(s[i].n <= 0) s.splice(i, 1); took = true; break; } } }
   if(!took){ toast('找不到那份食物了'); islPetFeed(_fid); return; }
-  add = islHunPetFull(k, c.id, c.q);
+  add = islHunPetFull(rec, c.id, c.q);
   rec.hun = Math.min(100, was + add);
   if(!rec.hunN || rec.hunN.d !== ISL.day) rec.hunN = { d: ISL.day, n: 0 };
   nT = rec.hunN.n; rec.hunN.n = nT + 1;
@@ -30784,7 +30840,7 @@ function islPartyPaint(){
   line.push({ pic: '<b>🧍</b>', n: '主角', row: db.PARTY.ROW.hero });
   for(i = 0; i < ISL.party.length; i++){
     slot = ISL.party[i]; if(!slot) continue;
-    if(slot.t === 'pet' && db.PETS[slot.k]) line.push({ pic: islPetPicHtml(slot.k, 40), n: db.PETS[slot.k].n, row: db.PET_TYPES[db.PETS[slot.k].type].row });   /* ★ v1.194.0 老師「探險編組要顯示寵物圖片,所有關於寵物的地方都要顯示寵物圖片」 */
+    if(slot.t === 'pet' && db.PETS[slot.k]) line.push({ pic: islPetPicHtml(slot.k, 40, null, null, islPartySlotRec(slot)), n: db.PETS[slot.k].n, row: db.PET_TYPES[db.PETS[slot.k].type].row });   /* ★ v1.194.0 老師「探險編組要顯示寵物圖片,所有關於寵物的地方都要顯示寵物圖片」 */
     else if(slot.t === 'friend'){ f = ISL.friendCache[slot.uid]; line.push({ pic: (f && f.char) ? islBtSmallChibi(f.char, 40) : '<b>🧑</b>', n: ((f && f.name) || '好友') + '(借用)', row: db.PET_TYPES.atk.row }); }   /* ★ v1.299.0 老師回報「好友造型沒有正確讀取」— 站位預覽跟寵物一樣改用本人造型的小圖示,不再固定顯示通用 🧑 */
   }
   line.sort(function(a, b){ return a.row - b.row; });
@@ -30798,7 +30854,7 @@ function islPartyPaint(){
     if(slot && slot.t === 'pet' && db.PETS[slot.k]){
       p = db.PETS[slot.k]; rec = islPartySlotRec(slot);
       var _rst = islPetDown(rec);   /* ★ v1.454.0 含血量 0 */   /* ★ v1.288.0 老師「當天受傷休息的寵物要用紅色字體標示,並新增使用復活道具的按鈕」 */
-      h += '<div class="isl-pslot' + (_rst ? ' rest' : '') + '"><div class="sh">隊友 ' + (i + 1) + (_rst ? '<span class="restag">（💤 休息中）</span>' : '') + '</div><button class="sb" data-act="pick" data-i="' + i + '"><span class="se">' + islPetPicHtml(slot.k, 44, null, _rst ? 'sleep' : 'idle') + '</span><span class="sn">' + (rec ? islPetGrHtml(rec) + ' ' : '') + islEsc(rec ? islPetNm(rec) : p.n) + '</span><span class="sx">' + (_rst ? '💤 今天受傷休息,明天才會自己好' : 'Lv' + (rec ? rec.lv : 1) + '　' + (rec ? '🎖' + islPetRoleTxt(islPetRole(rec)) : db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n) + ' ' + islPetHpTag(rec) + islPetHunTag(rec)) + '</span></button>' + (_rst ? '<button class="isl-btn gold" data-act="revive" data-k="' + (rec ? rec.id : slot.k) + '">' + islPetReviveBtnText() + '</button>' : '') + '<button class="isl-btn ghost" data-act="clear" data-i="' + i + '">移出</button></div>';   /* ★ v1.295.0 老師看圖「探險編組選擇的寵物休息中,圖片要換成睡覺的」— islPetPicHtml 本來就支援 pose 參數(walk/sleep,沒圖會自動退回 idle,見 v1.212.0 說明),休息中(_rst)的隊友卡改傳 'sleep' 姿態,不必新寫任何顯示邏輯 */
+      h += '<div class="isl-pslot' + (_rst ? ' rest' : '') + '"><div class="sh">隊友 ' + (i + 1) + (_rst ? '<span class="restag">（💤 休息中）</span>' : '') + '</div><button class="sb" data-act="pick" data-i="' + i + '"><span class="se">' + islPetPicHtml(slot.k, 44, null, _rst ? 'sleep' : 'idle', rec) + '</span><span class="sn">' + (rec ? islPetGrHtml(rec) + ' ' : '') + islEsc(rec ? islPetNm(rec) : p.n) + '</span><span class="sx">' + (_rst ? '💤 今天受傷休息,明天才會自己好' : 'Lv' + (rec ? rec.lv : 1) + '　' + (rec ? '🎖' + islPetRoleTxt(islPetRole(rec)) : db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n) + ' ' + islPetHpTag(rec) + islPetHunTag(rec)) + '</span></button>' + (_rst ? '<button class="isl-btn gold" data-act="revive" data-k="' + (rec ? rec.id : slot.k) + '">' + islPetReviveBtnText() + '</button>' : '') + '<button class="isl-btn ghost" data-act="clear" data-i="' + i + '">移出</button></div>';   /* ★ v1.295.0 老師看圖「探險編組選擇的寵物休息中,圖片要換成睡覺的」— islPetPicHtml 本來就支援 pose 參數(walk/sleep,沒圖會自動退回 idle,見 v1.212.0 說明),休息中(_rst)的隊友卡改傳 'sleep' 姿態,不必新寫任何顯示邏輯 */
     } else if(slot && slot.t === 'friend'){
       f = ISL.friendCache[slot.uid];
       var _np = islFriendNpcActive(slot.uid);
@@ -30878,7 +30934,7 @@ function islPartyPickList_old(idx){
     k = db.PET_ORDER[i]; rec = islPetSave(k); if(!rec) continue;
     p = db.PETS[k]; any = true;
     var _rs = islPetDown(rec), _blk = islPartyHasPet(k) || _rs;   /* ★ v1.288.0 老師「當天受傷休息的寵物要用紅色字體標示」— 受傷的排在清單裡照樣看得到(才知道牠還在、不是不見了),但選不進隊伍,要嘛用復活道具、要嘛等明天 */
-    h += '<button class="isl-recipe' + (_blk ? '' : ' can') + (_rs ? ' rest' : '') + '" data-p="' + k + '"' + (_blk ? ' disabled' : '') + '><span class="rn">' + islPetPicHtml(k, 26, null, _rs ? 'sleep' : 'idle') + ' ' + islEsc(p.n) + ' Lv' + rec.lv + '　' + db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n + (_rs ? '' : ' ' + islPetHpTag(rec)) + (islPartyHasPet(k) ? '(已在隊上)' : '') + (_rs ? '　<b>💤 今天受傷休息,明天才會自己好</b>' : '') + '</span></button>';   /* ★ v1.295.0 選誰清單裡休息中的寵物同步換睡覺姿態,跟隊友卡一致 */
+    h += '<button class="isl-recipe' + (_blk ? '' : ' can') + (_rs ? ' rest' : '') + '" data-p="' + k + '"' + (_blk ? ' disabled' : '') + '><span class="rn">' + islPetPicHtml(k, 26, null, _rs ? 'sleep' : 'idle', rec) + ' ' + islEsc(p.n) + ' Lv' + rec.lv + '　' + db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n + (_rs ? '' : ' ' + islPetHpTag(rec)) + (islPartyHasPet(k) ? '(已在隊上)' : '') + (_rs ? '　<b>💤 今天受傷休息,明天才會自己好</b>' : '') + '</span></button>';   /* ★ v1.295.0 選誰清單裡休息中的寵物同步換睡覺姿態,跟隊友卡一致 */
     if(_rs) h += '<button class="isl-recipe can revbtn" data-rev="' + k + '"><span class="rn">' + islPetReviveBtnText() + '</span></button>';
   }
   for(i = 0; i < (ISL.friends || []).length; i++){
@@ -35731,7 +35787,7 @@ function islCampPetListPaint(){
       }
     }catch(_hm){}
     h += '<button type="button" class="pi' + (mk ? ' hungry' : '') + (r.gr ? ' g-' + r.gr : '') + '" data-pid="' + islEsc(r.id) + '" title="點一下:餵食、摸摸、看夥伴卡">' +
-         '<span class="pc">' + islPetPicHtml(r.k, 56, '', 'idle') + '</span><span class="pn">' + islEsc(islPetNm(r)) + '</span>' +
+         '<span class="pc">' + islPetPicHtml(r.k, 56, '', 'idle', r) + (islEvoCan(r) ? '<span class="isl-evotag mini">🌟</span>' : '') + '</span><span class="pn">' + islEsc(islPetNm(r)) + '</span>' +
          (islPetDown(r) ? '<span class="dw">💤</span>' : '') + mk + '</button>';
   }
   host.innerHTML = h; host.classList.remove('hidden');
@@ -35749,7 +35805,7 @@ window.islCampPetQuick = function(pid){
   down = islPetDown(rec);
   _IS.pcBack = { pid: rec.id, t: islNow() };
   playSfx('sfx-tap', 0.3);
-  h = '<div class="isl-cpq"><div class="pic g-' + rec.gr + '">' + islPetPicHtml(rec.k, 120) + '</div><div class="inf">' +
+  h = '<div class="isl-cpq"><div class="pic g-' + rec.gr + '">' + islPetPicHtml(rec.k, 120, null, null, rec) + '</div><div class="inf">' +
       '<h3>' + islPetGrHtml(rec) + ' ' + islEsc(islPetNm(rec)) + (rec.nm ? ' <span class="sub">・' + islEsc(p.n) + '</span>' : '') + '</h3>' +
       '<p class="isl-pethp-row">' + islPetHpTag(rec) + islPetHunTag(rec) + '</p>' +
       '<p class="ln">Lv.' + rec.lv + '　💖 ' + db.PET_BOND[rec.bond].e + ' ' + islEsc(db.PET_BOND[rec.bond].n) + '</p>' +
@@ -36054,7 +36110,7 @@ function islIsFood(id){ var f = islFoodOf(id); return !!(f && (f.h || f.p)); }  
 function islBagFeedPick(it){
   var db = islDB(), H = islHunCfg(), d = islItemDef(it.id), L = [], i, rec, p, ce, h, bs, j, inP;
   if(!H) return;
-  for(i = 0; i < (ISL.pets || []).length; i++){ rec = ISL.pets[i]; p = db.PETS[rec.k]; if(!p) continue; ce = islPetCanEat(rec.k, it.id); L.push({ k: rec.k, rec: rec, p: p, ce: ce, inP: islPartyHasPid(rec.id) }); }   /* ★ v1.470.0 個體 */
+  for(i = 0; i < (ISL.pets || []).length; i++){ rec = ISL.pets[i]; p = db.PETS[rec.k]; if(!p) continue; ce = islPetCanEat(rec, it.id); L.push({ k: rec.k, rec: rec, p: p, ce: ce, inP: islPartyHasPid(rec.id) }); }   /* ★ v1.470.0 個體 */
   if(!L.length){ islModal('<h3>🐾 還沒有夥伴</h3><p>先去野外招募夥伴吧!</p>', [{ t: '知道了', cls: 'gold', cb: function(){ islBagOpen(); } }]); return; }
   L.sort(function(a, b){ var sa = (a.inP ? 0 : 2) + (a.ce.ok ? 0 : 4) + (a.ce.fav ? 0 : 1), sb = (b.inP ? 0 : 2) + (b.ce.ok ? 0 : 4) + (b.ce.fav ? 0 : 1); return sa - sb; });
   h = '<h3>🐾 把 ' + d.e + ' ' + islEsc(d.n) + (it.q > 1 ? ' ' + islQStar(it.q) : '') + ' 餵給誰?</h3><p style="font-size:15px;opacity:.85;margin:0 0 6px">❤ = 牠最愛吃的;🧭 = 在探險隊上(只有隊上的夥伴會餓)</p><div class="isl-pickwrap">';
@@ -36062,7 +36118,7 @@ function islBagFeedPick(it){
     rec = L[i].rec; ce = L[i].ce; inP = L[i].inP;
     if(ce.ok && islHunPetGet(rec) >= H.petFullStop) ce = { ok: false, why: '🍖' + Math.round(islHunPetGet(rec)) + '% 吃飽了' };
     h += '<button class="isl-recipe' + (ce.ok ? ' can' : '') + '" data-pf="' + i + '"' + (ce.ok ? '' : ' disabled') + '><span class="rn">' + (ce.fav ? '❤ ' : '') + L[i].p.e + ' ' + islPetGrHtml(rec) + ' ' + islEsc(islPetNm(rec)) + (rec.nm ? '・' + islEsc(L[i].p.n) : '') + (inP ? ' 🧭' : '') + (islPetSulk(rec) ? ' 💢' : '') + '</span>' +
-         '<span class="rd">' + (ce.ok ? (inP ? '🍖' + Math.round(islHunPetGet(rec)) + '% → +' + islHunPetFull(rec.k, it.id, it.q) : '🍖 +' + islHunPetFull(rec.k, it.id, it.q)) : islEsc(ce.why || '牠不吃這個')) + '</span></button>';
+         '<span class="rd">' + (ce.ok ? (inP ? '🍖' + Math.round(islHunPetGet(rec)) + '% → +' + islHunPetFull(rec, it.id, it.q) : '🍖 +' + islHunPetFull(rec, it.id, it.q)) : islEsc(ce.why || '牠不吃這個')) + '</span></button>';
   }
   h += '</div>';
   islModal(h, [{ t: '返回', cls: 'ghost', cb: function(){ islBagOpen(); } }]);
@@ -36077,14 +36133,15 @@ function islBagFeedPick(it){
 }
 function islHunQMul(q){ var H = islHunCfg(); return (H && H.qMul[(q || 1) - 1]) || 1; }
 function islHunHeroFull(id, q){ var f = islFoodOf(id); if(!f || !f.h) return 0; return Math.round(f.h * islHunQMul(q) * (1 + islSkEff('fullP') / 100)); }
-function islPetDietOf(k){ var D = islDB().PET_DIET; return (D && D[k]) || { d: 'omni', f: '' }; }
+function islPetDietOf(k){ var D = islDB().PET_DIET, r = (k && typeof k === 'object') ? k : null, kk = r ? r.k : k, E; if(r && islEvoIsCub(r)){ E = islEvoDef(kk); if(E && E.cub) return E.cub; } return (D && D[kk]) || { d: 'omni', f: '' }; }   /* ★ v1.530.0 可以傳個體:幼年期讀 PET_EVO[種類].cub */
 /* 這位夥伴吃不吃這樣東西:回傳 { ok, fav, why } */
 function islPetCanEat(k, id){
-  var db = islDB(), f = islFoodOf(id), pd = islPetDietOf(k), DT = db.DIET && db.DIET[pd.d], i, p = db.PETS[k];
+  var db = islDB(), f = islFoodOf(id), pd = islPetDietOf(k), DT = db.DIET && db.DIET[pd.d], i, p = db.PETS[(k && typeof k === 'object') ? k.k : k];
   if(!f || !(f.p || f.h)) return { ok: false, why: '' };
   if(db.PET_NO_FOOD && db.PET_NO_FOOD[id]) return { ok: false, why: db.PET_NO_FOOD[id] };
   if(pd.f === id) return { ok: true, fav: true };
   if(!DT || DT.t === '*') return { ok: true };
+  if(DT.ids) return DT.ids.indexOf(id) >= 0 ? { ok: true } : { ok: false, why: (p ? p.n : '牠') + '還是寶寶,只會' + DT.n + '(羊奶或淡水)喔' };   /* ★ v1.530.0 🍼 喝奶 */
   for(i = 0; i < (f.t || []).length; i++){ if(DT.t.indexOf(f.t[i]) >= 0) return { ok: true }; }
   return { ok: false, why: (p ? p.n : '牠') + '是' + DT.n + '動物,不吃' + islItemDef(id).n + '喔' };
 }
@@ -36112,7 +36169,7 @@ function islHunBtFeed(u, id, q){
   if(!u || !islHunCfg()) return '';
   if(u.side === 'p'){ add = islHunHeroEat(id, q); return add ? '🍙+' + add : ''; }   /* 戰鬥道具欄的料理走 hpP,不經 islEatApply,所以這裡加 */
   if(u.t !== 'pet' || !u.rec) return '';
-  add = islHunPetFull(u.k, id, q); if(!add) return '';
+  add = islHunPetFull(u.rec || u.k, id, q); if(!add) return '';
   was = islHunPetGet(u.rec); u.rec.hun = Math.min(100, was + add);
   islHunPetUnitApply(u);
   return islEsc(u.n) + ' 🍖+' + Math.round(u.rec.hun - was);
@@ -38729,10 +38786,10 @@ function islPetStats(k, lv, bond, recIn){
   var _rsP = islPxResoP(), _tH = 1 + (islSkEff('petHpP') + _rsP) / 100, _tA = 1 + (islSkEff('petAtkP') + _rsP) / 100, _tD = 1 + (islSkEff('petDefP') + _rsP) / 100, _tS = 1 + (islSkEff('petSpdP') + _rsP) / 100;   /* ★ v1.472.0 🎶 萬獸共鳴改成「隊上每 1 隻 SR 以上 +1%(最多 +3%)」 */
   /* ★ v1.331.0 🐾 夥伴裝備的四維(hpP/atkP/defP 乘算、spdAdd/defAdd 平加、cdCut 冷卻)也併在這個唯一出口,圖鑑/詳情卡/戰鬥單位同一份數字 */
   var _gH = 1 + islPetGearEffK(_pk, 'hpP') / 100, _gA = 1 + islPetGearEffK(_pk, 'atkP') / 100, _gD = 1 + islPetGearEffK(_pk, 'defP') / 100;
-  return { hp: Math.max(1, Math.round((p.b.hp * _pm.st + p.g.hp * g * (db.BT.PET_HP_G_MUL || 1) * _pm.gwH +(rec ? (rec.hpBonus || 0) : 0)) * mul * _tH * _gH)),   /* ★ v1.445.0 寵物每級 HP 成長 ×PET_HP_G_MUL(老師「我們的HP量太高」) */
-           atk: Math.max(1, Math.round((p.b.atk * _pm.st + p.g.atk * g * _pm.gwA) * mul * _tA * _gA * _psA)),
-           def: Math.max(0, Math.round((p.b.def * _pm.st + p.g.def * g * _pm.gwD) * mul * _tD * _gD * _psD) + islPetGearEffK(_pk, 'defAdd')),
-           spd: Math.max(1, Math.round((p.b.spd * _pm.st + p.g.spd * g * _pm.gwS) * mul * _tS * _psS) + islPetGearEffK(_pk, 'spdAdd')),
+  return { hp: Math.max(1, Math.round((p.b.hp * _pm.st + p.g.hp * g * (db.BT.PET_HP_G_MUL || 1) * _pm.gwH +(rec ? (rec.hpBonus || 0) : 0)) * mul * _tH * _gH * islEvoStatMul(rec, 'hp'))),   /* ★ v1.445.0 寵物每級 HP 成長 ×PET_HP_G_MUL(老師「我們的HP量太高」) */
+           atk: Math.max(1, Math.round((p.b.atk * _pm.st + p.g.atk * g * _pm.gwA) * mul * _tA * _gA * _psA * islEvoStatMul(rec, 'atk'))),
+           def: Math.max(0, Math.round((p.b.def * _pm.st + p.g.def * g * _pm.gwD) * mul * _tD * _gD * _psD * islEvoStatMul(rec, 'def')) + islPetGearEffK(_pk, 'defAdd')),
+           spd: Math.max(1, Math.round((p.b.spd * _pm.st + p.g.spd * g * _pm.gwS) * mul * _tS * _psS * islEvoStatMul(rec, 'spd')) + islPetGearEffK(_pk, 'spdAdd')),
            cdCut: (B.cdCut || 0) + islSkEff('petCdCut') + islPetGearEffK(_pk, 'cdCut') };
 }
 /* ★ v1.192.0 寵物升級時 HP 額外 +3%(老師需求,與主角 islHpLevelBonus 對應)。
@@ -39233,9 +39290,10 @@ function islPxTalV(rec, id, key){
 /* 這一隻天生帶的新天賦某個鍵的總和(Cap 類取最大不相加) */
 function islPxTal(rec, key){
   var i, v = 0, x;
-  if(!rec || !(rec.tl instanceof Array)) return 0;
+  if(!rec) return 0;
+  if(!(rec.tl instanceof Array)) return islEvoTal(rec, key);   /* ★ v1.530.0 進化第二天賦(跟原天賦同時生效) */
   for(i = 0; i < rec.tl.length; i++){ x = islPxTalV(rec, rec.tl[i], key); if(/Cap$|CapP$/.test(key)) v = Math.max(v, x); else v += x; }
-  return v;
+  return v + islEvoTal(rec, key);
 }
 /* 天賦說明(把 {鍵} 換成這一隻的實際數值) */
 function islPxTalD(rec, id){
@@ -39263,6 +39321,201 @@ function islPxSkLines(rec){
   if(!rec || !(rec.sk instanceof Array)) return '';
   for(i = 0; i < rec.sk.length; i++){ c = ISL_PX.S[rec.sk[i]]; if(c) h += '<br>' + c.e + ' <b>' + islEsc(c.n) + '</b>(冷卻 ' + c.cd + '):' + islEsc(c.d); }
   return h;
+}
+/* ══ ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」;企畫 doc 12/3~12/4 定案)🌟 夥伴進化 ══
+   資料:island_db D.PET_EVO / PET_EVO_RULE(Lv40、💖 生死之交、該夥伴的進化食物 1 個)。
+   存檔:rec.evo = 'A' | 'B'(沒有 = 幼年期;舊存檔一律從幼年期開始)、rec.evoDay = 進化那天。
+   ①能力 islPetStats ×islEvoStatMul ②第二天賦 islPxTal 加 islEvoTal ③新技能 islPxSkOf 多 1 招(戰鬥多一顆)
+   ④圖片 islPetFk:幼年期用 bt_pet_<種類>_cub_<姿勢> ⑤食性 islPetDietOf(rec) 幼年期讀 cub
+   ⑥進化食物掉落 islEvoDropTr / islEvoDropBt ⑦放生已進化又 100% 親密度 ⇒ 必得進化食物(islPetReleaseDo)
+   ⑧NPC 4 位(小白/黑熊/梅花鹿/領角鴞)在自己的地圖再遇到(islPetDupZones / islPetDupRoll)。 */
+function islEvoDef(k){ var db = islDB(); return (db && db.PET_EVO && k && db.PET_EVO[k]) || null; }
+function islEvoRule(){ var db = islDB(); return (db && db.PET_EVO_RULE) || { lv: 40, bond: 4, statMul: 1.2, mainMul: 1.15, trP: 3, trNoBossP: 6, monP: 2, bossP: 35, sell: 250 }; }
+function islEvoBr(rec){ var E = rec && islEvoDef(rec.k); return (E && (rec.evo === 'A' || rec.evo === 'B')) ? E[rec.evo] : null; }
+function islEvoIsCub(rec){ return !!(rec && islEvoDef(rec.k) && !islEvoBr(rec)); }
+/* 一次性:19×2 招進化技能登記進 ISL_PX.S 與 db.PET_CMDS(islPxInit 呼叫) */
+function islEvoInit(db){
+  var k, E, b, br, s;
+  if(!db || !db.PET_EVO || db._evoInit) return;
+  db._evoInit = 1;
+  for(k in db.PET_EVO){
+    if(!db.PET_EVO.hasOwnProperty(k)) continue; E = db.PET_EVO[k];
+    for(b = 0; b < 2; b++){
+      br = E['AB'.charAt(b)]; if(!br || !br.sk || !br.key) continue;
+      s = { n: br.sk.n, e: br.sk.e, cd: br.sk.cd || 4, fx: br.sk.fx, d: br.sk.d, evo: 1 };
+      ISL_PX.S[br.key] = s; if(db.PET_CMDS) db.PET_CMDS[br.key] = s;
+    }
+  }
+}
+function islEvoTal(rec, key){ var b = islEvoBr(rec); return (b && b.tal && typeof b.tal[key] === 'number') ? b.tal[key] : 0; }
+function islEvoStatMul(rec, st){ var b = islEvoBr(rec), R = islEvoRule(); if(!b) return 1; return R.statMul * (b.main.indexOf(st) >= 0 ? R.mainMul : 1); }
+/* 圖片用的種類鍵:幼年期 = '<種類>_cub'(D.IMG 有 bt_pet_<種類>_cub_<姿勢>)。
+   rec 是個體 ⇒ 看牠有沒有進化;rec === 'adult' ⇒ 一律成熟(NPC 老師、訓練師);沒傳 ⇒ 營地有幼年期的就畫幼年,全部進化了才畫成熟,沒養過 ⇒ 幼年(野外遇到的都是幼年) */
+function islPetFk(k, rec){
+  var L, i;
+  if(!islEvoDef(k) || rec === 'adult') return k;
+  if(rec && typeof rec === 'object') return islEvoIsCub(rec) ? k + '_cub' : k;
+  L = islPetRecsOf(k); if(!L.length) return k + '_cub';
+  for(i = 0; i < L.length; i++){ if(islEvoIsCub(L[i])) return k + '_cub'; }
+  return k;
+}
+function islEvoAuraCls(rec){ return (rec && rec.evo === 'A') ? ' evo-a' : ((rec && rec.evo === 'B') ? ' evo-b' : ''); }
+/* 進化條件逐項檢查 */
+function islEvoCheck(rec){
+  var E = rec && islEvoDef(rec.k), R = islEvoRule(), db = islDB(), need, o;
+  if(!E) return null;
+  need = (db.PET_BOND[R.bond] && db.PET_BOND[R.bond].need) || 220;
+  o = { E: E, done: !!islEvoBr(rec), lvOk: (rec.lv | 0) >= R.lv, bondOk: (rec.bond | 0) >= R.bond || (rec.bondPt | 0) >= need, bondPt: rec.bondPt | 0, bondNeed: need, have: islHave(E.food) };
+  o.foodOk = o.have >= 1;
+  o.ok = !o.done && o.lvOk && o.bondOk && o.foodOk;
+  return o;
+}
+function islEvoCan(rec){ var c = islEvoCheck(rec); return !!(c && c.ok); }
+function islEvoTagHtml(rec){ return islEvoCan(rec) ? '<span class="isl-evotag">🌟 可進化</span>' : ''; }
+/* 進化食物去哪裡拿(說明文字) */
+function islEvoWhere(k){
+  var E = islEvoDef(k), R = islEvoRule(), db = islDB(), z, zn;
+  if(!E) return '';
+  z = db.zone && db.zone(E.zone); zn = z ? z.n : E.zone;
+  return E.boss ? '在「' + zn + '」尋寶 ' + R.trP + '%、打小怪 ' + R.monP + '%、打頭目 ' + R.bossP + '% 會掉' : '在「' + zn + '」尋寶 ' + R.trNoBossP + '% 會挖到(這張地圖沒有頭目)';
+}
+/* 夥伴卡上的「🌟 進化」區塊 */
+function islEvoBoxHtml(rec){
+  var c = islEvoCheck(rec), R = islEvoRule(), fd, b, h;
+  if(!c) return '';
+  fd = islItemDef(c.E.food);
+  if(c.done){
+    b = islEvoBr(rec);
+    return '<div class="pc3-evo done"><div class="hd">🌟 成熟期・' + (rec.evo === 'A' ? '<span class="ea">A</span>' : '<span class="eb">B</span>') + ' <b>' + islEsc(b.n) + '</b></div><div class="ds">能力 ×' + R.statMul + '(' + islEvoMainTxt(b) + '再 ×' + R.mainMul + ')</div></div>';
+  }
+  h = '<div class="pc3-evo' + (c.ok ? ' ok' : '') + '"><div class="hd">🍼 幼年期・進化條件' + (c.ok ? ' <span class="isl-evotag">🌟 可進化</span>' : '') + '</div><div class="ds">' +
+      (c.lvOk ? '✅' : '❌') + ' 等級 Lv' + rec.lv + ' / ' + R.lv + (c.lvOk ? '' : '(還差 ' + (R.lv - rec.lv) + ' 級,多帶牠去戰鬥)') + '<br>' +
+      (c.bondOk ? '✅' : '❌') + ' 親密度 ' + Math.min(100, Math.floor(c.bondPt / c.bondNeed * 100)) + '% / 100%' + (c.bondOk ? '' : '(餵牠吃東西、一起戰鬥、升級都會加)') + '<br>' +
+      (c.foodOk ? '✅' : '❌') + ' 進化食物 ' + fd.e + islEsc(fd.n) + ' ×' + c.have + ' / 1' + (c.foodOk ? '' : '(' + islEsc(islEvoWhere(rec.k)) + ')') +
+      '</div></div>';
+  return h;
+}
+function islEvoStageTag(rec){ var b; if(!rec || !islEvoDef(rec.k)) return ''; b = islEvoBr(rec); return b ? '<span class="isl-evost ad' + islEvoAuraCls(rec) + '">🌟 ' + islEsc(b.n) + '</span>' : '<span class="isl-evost cb">🍼 幼年期</span>' + islEvoTagHtml(rec); }
+function islEvoMainTxt(b){ var N = { hp: '體力', atk: '攻擊', def: '防禦', spd: '速度' }, o = [], i; for(i = 0; i < b.main.length; i++) o.push(N[b.main[i]] || b.main[i]); return o.join('、'); }
+/* 夥伴卡第 3 招(進化技能)與第二天賦的顯示 */
+function islEvoSkHtml(rec, cut){
+  var b = islEvoBr(rec), s, cdN;
+  if(!b) return '';
+  s = ISL_PX.S[b.key] || b.sk; cdN = islPetCmdCd(s.cd, cut | 0);
+  return '<div class="pc3-sk evo"><div class="hd"><span class="no">技能 3</span>' + s.e + ' <b>' + islEsc(s.n) + '</b><span class="tg">🌟 進化</span><span class="cd">⏳ 冷卻 ' + (cdN !== s.cd ? s.cd + '→' + cdN : s.cd) + ' 回合</span></div><div class="ds">' + islEsc(s.d) + '</div></div>';
+}
+function islEvoTalHtml(rec){ var b = islEvoBr(rec); return b ? '<br><b>🌟 ' + islEsc(b.tn) + '</b>:' + islEsc(b.td) : ''; }
+/* 幼年期/成熟期兩段介紹 */
+function islEvoSciHtml(k, rec){
+  var E = islEvoDef(k), db = islDB(), p = db.PETS[k], pdA = (db.PET_DIET && db.PET_DIET[k]) || null, cub = E && E.cub, DT, h = '', fv, isCub = islEvoIsCub(rec);
+  if(!E || !p) return '';
+  DT = cub ? db.DIET[cub.d] : (pdA ? db.DIET[pdA.d] : null); fv = cub ? islItemDef(cub.f) : (pdA && pdA.f ? islItemDef(pdA.f) : null);
+  h += '<div class="pc3-stage' + (isCub ? ' on' : '') + '"><b>🍼 幼年期' + (E.cubN ? '(' + islEsc(E.cubN) + ')' : '') + '</b> ' + islEsc(E.cubSci || '') + (cub && cub.real ? ' 真實的牠:' + islEsc(cub.real) + '。' : (cub ? '' : ' 爸媽餵的跟成年吃的一樣。')) +
+       (DT ? '<br>🍽 ' + DT.e + islEsc(DT.n) : '') + (fv ? '　❤ 最愛 ' + fv.e + islEsc(fv.n) : '') + '</div>';
+  DT = pdA ? db.DIET[pdA.d] : null; fv = pdA && pdA.f ? islItemDef(pdA.f) : null;
+  h += '<div class="pc3-stage' + (isCub ? '' : ' on') + '"><b>🌟 成熟期</b> ' + islEsc(p.sci) + (pdA && pdA.real ? ' 真實的牠' + islEsc(pdA.real) + '。' : '') +
+       (DT ? '<br>🍽 ' + DT.e + islEsc(DT.n) : '') + (fv ? '　❤ 最愛 ' + fv.e + islEsc(fv.n) : '') + '</div>';
+  return h + '<div class="pc3-stage nt">(真實野外不可以餵野生動物喔!)</div>';
+}
+/* 🌟 進化視窗:兩條分支並排(進化後的四維、第二天賦、新技能),條件都符合才能按 */
+function islEvoOpen(id, back){
+  var db = islDB(), rec = islPetSave(id), c, p, E, h, ps0, cols = '', b, L, br, tmp, ps1, s, key, N = { hp: '❤ 體力', atk: '⚔ 攻擊', def: '🛡 防禦', spd: '💨 速度' }, j, btns = [];
+  if(!rec) return;
+  c = islEvoCheck(rec); p = db.PETS[rec.k]; if(!c || !p) return;
+  E = c.E; back = back || function(){ islPetCardOpen(rec.id); };
+  ps0 = islPetStats(rec.k, rec.lv, rec.bond, rec);
+  for(b = 0; b < 2; b++){
+    L = 'AB'.charAt(b); br = E[L]; tmp = {}; for(key in rec){ if(rec.hasOwnProperty(key)) tmp[key] = rec[key]; } tmp.evo = L;
+    ps1 = islPetStats(rec.k, rec.lv, rec.bond, tmp); s = ISL_PX.S[br.key] || br.sk;
+    cols += '<div class="evb evb-' + L.toLowerCase() + '"><div class="evh"><span class="evl">' + L + '</span> ' + islEsc(br.n) + '</div>' +
+      '<div class="evpic' + islEvoAuraCls(tmp) + '">' + islPetPicHtml(rec.k, 'fill', null, 'idle', tmp) + '</div>' +
+      '<div class="evst">主打:' + islEvoMainTxt(br) + '<br>';
+    for(j = 0; j < 4; j++){ key = ['hp', 'atk', 'def', 'spd'][j]; cols += N[key] + ' ' + ps0[key] + ' → <b>' + ps1[key] + '</b>' + (j % 2 ? '<br>' : '　'); }
+    cols += '</div><div class="evt">✨ <b>' + islEsc(br.tn) + '</b>:' + islEsc(br.td) + '</div><div class="evs">' + s.e + ' <b>' + islEsc(s.n) + '</b>(冷卻 ' + s.cd + '):' + islEsc(s.d) + '</div>' +
+      (c.ok ? '<button class="isl-btn gold" data-evo="' + L + '">選 ' + L + ' 進化</button>' : '') + '</div>';
+  }
+  h = '<div class="isl-evo"><h3>🌟 ' + p.e + ' ' + islEsc(islPetNm(rec)) + ' 的進化</h3>' + islEvoBoxHtml(rec) +
+      '<p class="evn">進化只有一次,從 A、B 選一條路。等級、親密度、裝備、原本的天賦和技能全部保留,還會多一個天賦和一招新技能。</p><div class="evrow">' + cols + '</div></div>';
+  btns.push({ t: '返回', cls: 'ghost', cb: back });
+  islModal(h, btns, { wide: true });
+  try{
+    var bs = $('isl-modal').querySelectorAll('button[data-evo]'), q;
+    for(q = 0; q < bs.length; q++){ bs[q].onclick = function(ev){ var L2 = this.getAttribute('data-evo'); ev.stopPropagation(); islEvoConfirm(rec.id, L2, back); }; }
+  }catch(_eb){}
+}
+function islEvoConfirm(id, L, back){
+  var db = islDB(), rec = islPetSave(id), c = rec && islEvoCheck(rec), br, fd;
+  if(!c || !c.ok) return;
+  br = c.E[L]; fd = islItemDef(c.E.food);
+  islModal('<h3>🌟 確定讓 ' + islEsc(islPetNm(rec)) + ' 進化成「' + islEsc(br.n) + '」嗎?</h3><p>會用掉 ' + fd.e + islEsc(fd.n) + ' ×1。進化只有一次,選好就不能改喔!</p>',
+    [{ t: '再想想', cls: 'ghost', cb: function(){ islEvoOpen(id, back); } }, { t: '🌟 進化!', cls: 'gold', cb: function(){ islEvoDo(id, L, back); } }]);
+}
+function islEvoDo(id, L, back){
+  var db = islDB(), rec = islPetSave(id), c = rec && islEvoCheck(rec), ps0, ps1;
+  if(!c || !c.ok || !c.E[L]) return;
+  if(!islConsume(c.E.food, 1)){ toast('進化食物不夠了'); return; }
+  ps0 = islPetStats(rec.k, rec.lv, rec.bond, rec);
+  rec.evo = L; rec.evoDay = ISL.day;
+  ps1 = islPetStats(rec.k, rec.lv, rec.bond, rec);
+  if(rec.hp != null){ rec.hp = Math.min(ps1.hp, Math.round(rec.hp * ps1.hp / Math.max(1, ps0.hp))); }   /* 目前血量照比例放大 */
+  try{ islLog('🌟 ' + db.PETS[rec.k].e + islPetNm(rec) + ' 進化成「' + c.E[L].n + '」了!', 'bt_pet_' + rec.k + '_idle'); }catch(_l){}
+  try{ islSave('evo'); }catch(_s){}
+  try{ if(_IS.screen === 'camp') islCampPetsPaint(); }catch(_cp){}
+  islModalClose();
+  islEvoFx(rec, function(){ islEvoReward(rec, ps0, ps1, back); });
+}
+/* 進化演出:幼年發光 → 光芒爆開 → 成熟樣子登場(點一下可跳過) */
+function islEvoFx(rec, after){
+  var root = $('island-root'), db = islDB(), p = db.PETS[rec.k], br = islEvoBr(rec), el, h, i, a, d, tm = [], done = false, old, cub = { k: rec.k };
+  if(!root || !p || !br){ if(after) after(); return; }
+  old = $('isl-evofx'); if(old && old.parentNode) old.parentNode.removeChild(old);
+  h = '<div class="rays"></div><div class="flash"></div><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>' +
+      '<div class="pic cub">' + islPetPicHtml(rec.k, 'fill', null, 'idle', cub) + '</div><div class="pic ad">' + islPetPicHtml(rec.k, 'fill', null, 'skill', rec) + '</div>';
+  for(i = 0; i < 36; i++){
+    a = Math.random() * Math.PI * 2; d = 160 + Math.random() * 300;
+    h += '<span class="sp' + (i % 3 === 0 ? ' st' : '') + '" style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;animation-delay:' + (2.0 + Math.random() * 0.4).toFixed(2) + 's">' + (i % 3 === 0 ? '🌟' : '') + '</span>';
+  }
+  h += '<div class="txt">🌟 進化成功!<small>' + p.e + ' ' + islEsc(islPetNm(rec)) + ' → ' + islEsc(br.n) + '</small></div>';
+  el = document.createElement('div'); el.id = 'isl-evofx'; el.className = rec.evo === 'B' ? 'evb' : 'eva'; el.innerHTML = h;
+  root.appendChild(el);
+  function at(ms, f){ tm.push(setTimeout(function(){ if(!done) try{ f(); }catch(_e){} }, ms)); }
+  function end(){
+    var j; if(done) return; done = true;
+    for(j = 0; j < tm.length; j++) clearTimeout(tm[j]);
+    el.classList.add('out');
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); if(after) after(); }, 460);
+  }
+  el.onclick = function(ev){ if(ev) ev.stopPropagation(); end(); };
+  try{ playSfx('sfx-recharge', 0.5); }catch(_s0){}
+  at(700, function(){ playSfx('sfx-burst-ready', 0.5); });
+  at(1500, function(){ playSfx('sfx-powerup', 0.55); });
+  at(2000, function(){ playSfx('sfx-explode', 0.45); playSfx('sfx-summon-reveal', 0.6); });
+  at(2250, function(){ playSfx('sfx-roar', 0.35); });
+  at(2450, function(){ playSfx('sfx-fanfare', 0.55); });
+  at(2900, function(){ playSfx('sfx-goddess', 0.5); });
+  at(5200, end);
+}
+/* 進化獎勵畫面:逐條列出能力上升、新天賦、新技能 */
+function islEvoReward(rec, ps0, ps1, back){
+  var db = islDB(), p = db.PETS[rec.k], br = islEvoBr(rec), s = ISL_PX.S[br.key] || br.sk, N = { hp: '❤ 體力', atk: '⚔ 攻擊', def: '🛡 防禦', spd: '💨 速度' }, h = '', i, key;
+  h += '<div class="isl-evorw"><div class="pic' + islEvoAuraCls(rec) + '">' + islPetPicHtml(rec.k, 'fill', null, 'idle', rec) + '</div><div class="tx"><h3>🌟 ' + islEsc(islPetNm(rec)) + ' 進化成「' + islEsc(br.n) + '」!</h3><ul>';
+  for(i = 0; i < 4; i++){ key = ['hp', 'atk', 'def', 'spd'][i]; h += '<li style="animation-delay:' + (0.15 + i * 0.25) + 's">' + N[key] + ' ' + ps0[key] + ' → <b>' + ps1[key] + '</b> <span class="up">▲' + (ps1[key] - ps0[key]) + '</span></li>'; }
+  h += '<li class="nt" style="animation-delay:1.2s">✨ 新天賦 <b>' + islEsc(br.tn) + '</b>:' + islEsc(br.td) + '</li>';
+  h += '<li class="ns" style="animation-delay:1.5s">' + s.e + ' 新技能 <b>' + islEsc(s.n) + '</b>(冷卻 ' + s.cd + '):' + islEsc(s.d) + '<br><small>戰鬥中會多一招,原本的技能也還在。</small></li>';
+  h += '</ul></div></div>';
+  try{ playSfx('sfx-statup', 0.5); setTimeout(function(){ try{ playSfx('sfx-medal', 0.5); }catch(_m){} }, 1300); }catch(_s){}
+  islModal(h, [{ t: '太棒了!', cls: 'gold', cb: function(){ if(back) back(); else islPetCardOpen(rec.id); } }], { wide: true });
+}
+/* 進化食物掉落:尋寶(islTrGot)、戰鬥勝利(islBattleEnd)。只有該地圖對應的夥伴種類、而且已經擁有那一種才會掉(沒養的掉了也用不到) */
+function islEvoDropList(zone){ var db = islDB(), k, o = []; if(!db.PET_EVO) return o; for(k in db.PET_EVO){ if(db.PET_EVO.hasOwnProperty(k) && db.PET_EVO[k].zone === zone && islPetRecsOf(k).length) o.push(k); } return o; }
+function islEvoGive(k, lines){ var E = islEvoDef(k), fd; if(!E) return; islTrGive(E.food, 1, 1); fd = islItemDef(E.food); if(lines) lines.push('🌟 ' + fd.e + ' ' + fd.n + ' ×1(' + islDB().PETS[k].n + '的進化食物!)'); try{ islLog('🌟 拿到' + islDB().PETS[k].n + '的進化食物 ' + fd.e + fd.n, 'bt_pet_' + k + '_idle'); }catch(_l){} }
+function islEvoDropTr(zone, lines){
+  var L = islEvoDropList(zone), R = islEvoRule(), i, E;
+  for(i = 0; i < L.length; i++){ E = islEvoDef(L[i]); if(Math.random() * 100 < (E.boss ? R.trP : R.trNoBossP)) islEvoGive(L[i], lines); }
+}
+function islEvoDropBt(zone, boss, lines){
+  var L = islEvoDropList(zone), R = islEvoRule(), i;
+  for(i = 0; i < L.length; i++){ if(Math.random() * 100 < (boss ? R.bossP : R.monP)) islEvoGive(L[i], lines); }
 }
 /* 戰鬥中 3 招清單(含冷卻狀態) */
 function islBtCmdListHtml(u){
@@ -39455,6 +39708,7 @@ function islPxInit(db){
   if(!db || db._pxInit) return;
   db._pxInit = 1;
   if(db.PET_CMDS){ for(k in ISL_PX.S){ if(ISL_PX.S.hasOwnProperty(k) && !db.PET_CMDS[k]) db.PET_CMDS[k] = ISL_PX.S[k]; } }
+  try{ islEvoInit(db); }catch(_evi){}   /* ★ v1.530.0 🌟 進化技能 19×2 招 */
   P = {
     SK_CORE_LUCK:  { eff: { pxDupP: 2 }, add: ';🐾 已經擁有的夥伴再遇到的機率 6% → 8%' },
     SK_CORE_BEAST: { eff: { pxGrSR: 3, pxGrSSR: 1 }, add: ';🎲 新夥伴抽品級時 SR +3%、SSR +1%' },
@@ -40036,7 +40290,7 @@ function islBtProbeAll(cb){
   }
   for(j = 0; j < B.ms.length; j++){ var _mpk = islMonPicKey(B.ms[j].k); if(_mpk) add(_mpk); }   /* ★ v1.275.0 預探測也走單一出口，不再探一個必定 404 的 mon_ 鍵 */
   for(j = 0; j < B.ms.length; j++){ if(B.ms[j].boss) add('bt_m_' + B.ms[j].k + '_skill'); }   /* ★ v1.240.0 頭目施法圖 */
-  for(j = 0; j < B.allies.length; j++){ if(B.allies[j].t !== 'pet') continue; for(i = 0; i < pst.length; i++) add('bt_pet_' + B.allies[j].k + '_' + pst[i]); }
+  for(j = 0; j < B.allies.length; j++){ if(B.allies[j].t !== 'pet') continue; for(i = 0; i < pst.length; i++) add('bt_pet_' + islPetFk(B.allies[j].k, B.allies[j].rec || 'adult') + '_' + pst[i]); }
   left = keys.length;
   if(!left){ fin(); return; }
   for(i = 0; i < keys.length; i++){ islPicProbe(keys[i], function(){ left--; if(left <= 0) fin(); }); }
@@ -40104,9 +40358,10 @@ function islBtFigHtml(side, state){
        這裡改成有 char 就用 islChibiHtml 畫出他本人的像素小人(與主角缺整張戰鬥圖時的既有備援 .chibi 同一顆
        class、同一套 CSS scale(3) 規則,見上面 side==='p' 分支最後一行),沒有 char(名片還沒抓到)才退回 emoji。 */
     if(un.t === 'pet'){
-      key = 'bt_pet_' + un.k + '_' + state; idle = 'bt_pet_' + un.k + '_idle';
-      if(islPicOkSync(key)) return '<img class="pic" src="' + islImgUrl(key) + '" alt="">';
-      if(islPicOkSync(idle)) return '<img class="pic" src="' + islImgUrl(idle) + '" alt="">';
+      var _fk = islPetFk(un.k, un.rec || 'adult'), _au = islEvoAuraCls(un.rec);   /* ★ v1.530.0 幼年/成熟 + 進化光環(A 金、B 紫) */
+      key = 'bt_pet_' + _fk + '_' + state; idle = 'bt_pet_' + _fk + '_idle';
+      if(islPicOkSync(key)) return '<img class="pic' + _au + '" src="' + islImgUrl(key) + '" alt="">';
+      if(islPicOkSync(idle)) return '<img class="pic' + _au + '" src="' + islImgUrl(idle) + '" alt="">';
     }
     if(un.t === 'friend' && un.char) return '<div class="chibi">' + islChibiHtml(un.char, 'idle') + '</div>';
     return '<span class="emo">' + un.e + '</span>';
@@ -40779,7 +41034,7 @@ function islBtUnitPreview(side){
       if(u.t === 'pet'){
         p = db.PETS[u.k]; cmd = db.PET_CMDS[p.cmd];
         var _g = Math.min(100, u.gauge || 0), _rdy = islBtGaugeReady(u);   /* ★ v1.258.0 技能計量與可施展判定 */
-        h = '<div style="text-align:center">' + islPetPicHtml(u.k, 96) + '</div><h3>' + u.e + ' ' + islEsc(u.n) + ' Lv' + u.lv + '</h3><p>' + (db.PET_TYPES[p.type] ? db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n : '') + (u.role ? '　🎖 職能:' + islPetRoleTxt(u.role) : '') + '</p><p>❤️ ' + Math.max(0, u.hp) + '/' + u.hpMax + '　⚔ ' + u.atk + '　🛡 ' + u.def + '　💨 ' + islNum1(u.spd) + (u.shield > 0 ? '　🛡+' + u.shield : '') + (u.down ? '　💤 倒下' : '') + '</p>' + islBtCmdListHtml(u) +
+        h = '<div style="text-align:center">' + islPetPicHtml(u.k, 96, null, null, u.rec || null) + '</div><h3>' + u.e + ' ' + islEsc(u.n) + ' Lv' + u.lv + '</h3><p>' + (db.PET_TYPES[p.type] ? db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n : '') + (u.role ? '　🎖 職能:' + islPetRoleTxt(u.role) : '') + '</p><p>❤️ ' + Math.max(0, u.hp) + '/' + u.hpMax + '　⚔ ' + u.atk + '　🛡 ' + u.def + '　💨 ' + islNum1(u.spd) + (u.shield > 0 ? '　🛡+' + u.shield : '') + (u.down ? '　💤 倒下' : '') + '</p>' + islBtCmdListHtml(u) +
             '<p>⚡ SP <b style="color:' + (_rdy ? '#ff6a4d' : '#ffd166') + '">' + _g + '%</b>' + (!islBtCmdAnyReady(u) ? '　⏳ 2 招都在冷卻中' : (_rdy ? '　🔥 可以施展!選一招' : '　(自己每行動一次 +' + islBtPetSpPer(u) + '%)')) + '</p><p>天賦:' + islPxTalHtml(u.rec, p) + '</p>';
         if(_rdy && !B.over){   /* ★ v1.258.0 手動插隊施放:計量滿+冷卻好才給「施展!」鈕,不論自動或手動模式都能插隊;★ v1.472.0 每一招冷卻好的各一顆鈕(3 招選單) */
           var _btns = [], _rk = islBtCmdReadyKeys(u), _ri, _rc;
@@ -42025,7 +42280,7 @@ function islBtGaugeReady(u){ return !!(u && !u.down && (u.gauge || 0) >= 100 && 
 /* ══ ★ v1.472.0 🐾 寵物 3 招(原本的專屬指令 u.cmd + 天生帶的 2 招 u.xcmds),每招各自冷卻 ══
    原本那招的冷卻仍存在 u.cd(先手判定、圖示等舊程式照讀);新的 2 招存在 u.xcd[鍵]。
    計量共用一條:放任何一招計量歸零;放完後其他招至少等 ISL_PX.GCD 回合(公共冷卻),原本的專屬指令頻率不會比以前低。 */
-function islPxSkOf(rec){ var o = [], i; if(rec && rec.sk instanceof Array){ for(i = 0; i < rec.sk.length; i++){ if(ISL_PX.S[rec.sk[i]]) o.push(rec.sk[i]); } } return o; }
+function islPxSkOf(rec){ var o = [], i, _eb; if(rec && rec.sk instanceof Array){ for(i = 0; i < rec.sk.length; i++){ if(ISL_PX.S[rec.sk[i]]) o.push(rec.sk[i]); } } _eb = islEvoBr(rec); if(_eb && ISL_PX.S[_eb.key]) o.push(_eb.key); return o; }   /* ★ v1.530.0 進化後多 1 招(戰鬥多一顆) */
 function islBtCmdKeys(u){ return u && u.cmd ? [u.cmd].concat(u.xcmds || []) : []; }
 function islBtCdOf(u, k){ return k === u.cmd ? (u.cd || 0) : ((u.xcd && u.xcd[k]) || 0); }
 function islBtCdSet(u, k, v){ if(k === u.cmd) u.cd = v; else { if(!u.xcd) u.xcd = {}; u.xcd[k] = v; } }
@@ -43189,7 +43444,7 @@ function islBtPetCmd(u, cmd, next){
       playSfx('sfx-crit', 0.5);
     }
     /* ★ v1.331.0 ①-b 不造成傷害的純狀態招(🦋 迷幻鱗粉 confuseP;沒有 mul 的 poisonP 也走這裡) */
-    if(!f.mul && (f.confuseP || f.poisonP)){
+    if(!f.mul && (f.confuseP || f.poisonP || f.sleepP || f.stunP)){   /* ★ v1.530.0 純睡眠/暈眩招(催眠之瞳、濕地搖籃曲、萬蝶迷陣) */
       targets = f.all ? islBtAliveMons() : [(B.m && B.m.hp > 0) ? B.m : islBtAliveMons()[0]];
       var _cn2 = 0;
       for(i = 0; i < targets.length; i++){
@@ -43197,6 +43452,8 @@ function islBtPetCmd(u, cmd, next){
         if(B._lxSp){ islLxHit(B._lxSp, tgt.side, i); } else if(i === 0 && B._cmdFx && B._cmdFx.t) islBtFxPlay({ t: B._cmdFx.t, tz: B._cmdFx.tz }, null, tgt.side);
         if(f.confuseP){ if(tgt.boss || Math.random() * 100 < f.confuseP){ lines.push(islBtMonConfuse(tgt, f.confuseDur || 2)); _cn2++; } else lines.push(islEsc(tgt.n) + ' 沒被迷住'); }
         if(f.poisonP && Math.random() * 100 < f.poisonP){ islBtMonPoison(tgt, f.poisonDmgP || 8, f.poisonDur || 3, u); lines.push(islEsc(tgt.n) + ' 中毒了'); }
+        if(f.sleepP && tgt.hp > 0 && Math.random() * 100 < f.sleepP){ tgt.sleep = Math.max(tgt.sleep || 0, f.sleepDur || 2); tgt._sleepHp = tgt.hp; islBtFx(tgt.side, 'dizzy', 140); lines.push(islEsc(tgt.n) + ' 睡著了'); }
+        if(f.stunP && tgt.hp > 0 && Math.random() * 100 < (f.stunP + islPetTal(u, 'stunAddP'))){ tgt.stun = Math.max(tgt.stun || 0, f.stun || 1); islBtFx(tgt.side, 'dizzy', 140); lines.push(islEsc(tgt.n) + ' 暈了'); }
       }
       if(f.confuseP) playSfx(_cn2 ? 'sfx-imprison-burst' : 'sfx-evade', 0.4);
     }
@@ -43241,7 +43498,7 @@ function islBtPetCmd(u, cmd, next){
       var _rgp = Math.max(1, Math.round(f.regenAll * islPetHealMul(u)));
       var _rgWx, _rgOfl;
       try{ _rgWx = islWeatherOf(ISL.day); }catch(_rgw){ _rgWx = 'sun'; }
-      _rgOfl = !!(u.t === 'pet' && islPetTal(u, 'rainHealP') && (_rgWx === 'rain' || _rgWx === 'typhoon'));   /* ★ v1.321.0 天賦 rainHealP(莫氏樹蛙 濕潤皮膚):雨天/颱風天施放持續恢復類技能時,超過血量上限的部分改存成護盾,不再浪費;regenP 本身沒有「施放者」概念,所以把「要不要轉護盾」另外存一顆與 regenP 同壽命的旗標 buff */
+      _rgOfl = !!(u.t === 'pet' && islPetTal(u, 'rainHealP') && (f.rain || _rgWx === 'rain' || _rgWx === 'typhoon'));   /* ★ v1.530.0 f.rain:呼喚春雨當作下雨 */   /* ★ v1.321.0 天賦 rainHealP(莫氏樹蛙 濕潤皮膚):雨天/颱風天施放持續恢復類技能時,超過血量上限的部分改存成護盾,不再浪費;regenP 本身沒有「施放者」概念,所以把「要不要轉護盾」另外存一顆與 regenP 同壽命的旗標 buff */
       islBtAddBuff('regenP', _rgp, f.dur || 3);
       if(_rgOfl) islBtAddBuff('regenOverflowShield', 1, f.dur || 3);
       lines.push('全隊接下來 ' + (f.dur || 3) + ' 回合每回合恢復 ' + _rgp + '% 體力' + (_rgOfl ? '(超過上限轉換成護盾)' : ''));
@@ -44131,6 +44388,7 @@ window.islBattleEnd = function(how){
     }
     for(_q = 0; _q < _all.length; _q++){ if(!_all[_q].elite) continue; var _ci = (db.ELITE.DROP[_all[_q].k] || db.ELITE.DROP_DEF), _cp = islBagAdd(_ci, 2, 1); if(!_cp) islStoreAdd(_ci, 2, 1); loot.push(islItemDef(_ci).e + islItemDef(_ci).n + ' ★★(精英)'); _dropLog.push(islItemDef(_ci).e + islItemDef(_ci).n); }   /* ★ v1.225.0 精英怪必掉核心素材,包滿進倉庫 */
     ISL.shell += n; loot.unshift('🐚+' + n);
+    if(!_IS.coop && !islSeaOn() && _IS.zone) try{ islEvoDropBt(_IS.zone, !!mine.boss, loot); }catch(_evb){}   /* ★ v1.530.0 進化食物:小怪 2%、頭目 35% */
     var _advTxt = islAdvGain(islAdvXpOf(_all));
     if(mine.boss){ try{ loot.push(islBossReward(mine.boss)); try{ islBtBanner('👑 頭目擊破!'); }catch(_bb2){} }catch(_br){ try{ islErrPush('頭目獎勵結算失敗:' + _br); }catch(_e2){} } }   /* ★ v1.227.0 */
     if(ISL.battle.techToday < db.BT.TECH_DAY_CAP){ tech = db.BT.TECH_PER_WIN; ISL.tech += tech; ISL.battle.techToday += tech; loot.push('🔬+' + tech); }
@@ -44675,11 +44933,11 @@ window.islPetGearOpen = function(selK){
   h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">';
   for(i = 0; i < ISL.pets.length; i++){
     rec = ISL.pets[i]; k = rec.k; p = db.PETS[k]; if(!p) continue; cur = islPetGearInst(rec.id); g = cur ? db.petGear(cur.id) : null;
-    h += '<button class="isl-btn ' + (rec.id === _islPgSel ? 'gold' : 'ghost') + '" data-pgs="' + rec.id + '">' + islPetPicHtml(k, 32) + ' ' + islEsc(islPetNm(rec)) + (g ? ' ' + g.e : '') + '</button>';
+    h += '<button class="isl-btn ' + (rec.id === _islPgSel ? 'gold' : 'ghost') + '" data-pgs="' + rec.id + '">' + islPetPicHtml(k, 32, null, null, rec) + ' ' + islEsc(islPetNm(rec)) + (g ? ' ' + g.e : '') + '</button>';
   }
   h += '</div>';
   p = db.PETS[_sr.k]; cur = islPetGearInst(_islPgSel); g = cur ? db.petGear(cur.id) : null;
-  h += '<div class="isl-card on" style="margin-bottom:8px"><div class="cn">' + islPetPicHtml(_sr.k, 48) + ' ' + islEsc(islPetNm(_sr)) + ' 的裝備槽:' + (g ? g.e + ' ' + islEsc(g.n) + ' <span style="color:#ffd166">' + '★★★'.slice(0, cur.q) + '</span>' : '(空)') + '</div>' + (g ? '<div class="cd">' + islEsc(islPetGearDescQ(g, cur.q)) + '</div><div class="cb"><button class="isl-btn ghost" data-pgu="1">卸下</button></div>' : '') + '</div>';
+  h += '<div class="isl-card on" style="margin-bottom:8px"><div class="cn">' + islPetPicHtml(_sr.k, 48, null, null, _sr) + ' ' + islEsc(islPetNm(_sr)) + ' 的裝備槽:' + (g ? g.e + ' ' + islEsc(g.n) + ' <span style="color:#ffd166">' + '★★★'.slice(0, cur.q) + '</span>' : '(空)') + '</div>' + (g ? '<div class="cd">' + islEsc(islPetGearDescQ(g, cur.q)) + '</div><div class="cb"><button class="isl-btn ghost" data-pgu="1">卸下</button></div>' : '') + '</div>';
   /* 做好的裝備 */
   if(G.bag.length){
     h += '<div class="cn" style="margin:4px 0">🎒 做好的裝備</div><div class="isl-cards sm">';
