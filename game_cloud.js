@@ -1057,6 +1057,23 @@
       }catch(_){ res(false); }
     });
   };
+  /* ★ v5.529.1(老師「GM 登入異常回報」第三輪:Windows Chrome 荒島開著,又開一個小遊戲頁(背景分頁、沒有交接鑰匙)
+     ⇒ 小遊戲自己的共用裝置保護登出 ⇒ 全瀏覽器一起登出)— 小遊戲 v1.531.0 開機攔截前會先問「這個瀏覽器還有沒有分頁正用這個帳號在玩」。
+     大對抗這一頁成功登入、正在用(沒停用/沒被踢/沒讓出)就回一聲。只回小遊戲發的詢問(src:'mg')。 */
+  try{
+    window.addEventListener('storage', function(e){
+      try{
+        if(!e || e.key !== 'lxps_mg_ping@@device' || !e.newValue) return;
+        const p = JSON.parse(e.newValue);
+        if(!p || !p.id || p.src !== 'mg') return;
+        const uid = window._gUserId;
+        const cur = _fbAuth && _fbAuth.currentUser;
+        if(!uid || !cur || cur.uid !== uid || String(p.uid || '') !== String(uid)) return;
+        if(window._lxpsLoginState !== 'ok' || window._lxpsTabYielded || window._kickedFromSession || window._lxpsOtherTabOwnsLogin) return;
+        localStorage.setItem('lxps_mg_pong@@device', JSON.stringify({ id: p.id, uid: String(uid), tab: _lgTabId, src: 'main', t: Date.now() }));
+      }catch(_){}
+    });
+  }catch(_){}
   window._lxpsLocalSessionAdd = function(uid, sid){
     try{
       if(!uid || !sid) return;
