@@ -2933,7 +2933,33 @@
     });
     return m;
   }
-  try{ window._lxpsLatestDeletedMap = _lxpsLatestDeletedMap; }catch(_){}   // ★ v3.16.93 — 供 gameCloudSave 等其他 script block 取用(稽核感知倒退豁免)
+  try{ window._lxpsLatestDeletedMap = _lxpsLatestDeletedMap; }catch(_){}
+  // ★ v5.525.7(2026-12-03・老師「仔細檢查還有哪些漏洞可能造成學生無限刷獎勵」)— 重置藥水戳記 resetLog_s = { h:{英雄:時間}, t:{至寶id:時間} }
+  //   漏洞:重置藥水把經驗書/技能書/果實/膠囊/卷軸/知識幣退回(背包、知識幣取最新槽),但養成數字登入時三槽取最大值;
+  //     safe 槽落後(5 分鐘一次;英雄降等時甚至永遠寫不進去)⇒ 重新登入把舊槽的高等級撿回來,退回的東西卻留著 ⇒ 無限刷。
+  //   修法:某位英雄/至寶有戳記時,savedAt 早於戳記的槽不參與這一位的取最大值(_lxpsMergeSlots / _lxpsHeroFloorOntoMain);
+  //     safe 槽遇到「用過藥水的英雄等級下降」視為合法減少(_lxpsSafeDecreaseExplained),不再凍結。
+  window._lxpsResetLogParse = function(raw){
+    var out = { h:{}, t:{} };
+    try{
+      var d = (typeof raw === 'string' && raw) ? JSON.parse(raw) : null;
+      if(!d || typeof d !== 'object') return out;
+      ['h','t'].forEach(function(k){
+        var o = d[k]; if(!o || typeof o !== 'object') return;
+        Object.keys(o).forEach(function(n){ var v = +o[n] || 0; if(v > 0) out[k][n] = v; });
+      });
+    }catch(_){}
+    return out;
+  };
+  window._lxpsResetLogMerge = function(list){
+    var out = { h:{}, t:{} };
+    (list || []).forEach(function(s){
+      if(!s || typeof s !== 'object') return;
+      var d = window._lxpsResetLogParse(s.resetLog_s);
+      ['h','t'].forEach(function(k){ Object.keys(d[k]).forEach(function(n){ var v = d[k][n]; if(!(out[k][n] > 0) || v > out[k][n]) out[k][n] = v; }); });
+    });
+    return out;
+  };   // ★ v3.16.93 — 供 gameCloudSave 等其他 script block 取用(稽核感知倒退豁免)
   // ════════════════════════════════════════════════════════════════════
   // ★ v3.16.94 — 登入「權威下載」練英雄保底 helper(問題3:原本有練的英雄變低等且未收錄)
   // ────────────────────────────────────────────────────────────────────
@@ -2982,6 +3008,9 @@
         });
       });
       var _Qkeys = Object.keys(_Q);
+      // ★ v5.525.7 重置藥水戳記:用過藥水的英雄,重置前存的槽不拿來補等級/技能(否則退回的書留著、等級又回來 = 無限刷)
+      var _fRsLog = window._lxpsResetLogMerge([main].concat(_eligible));
+      var _fRsSkip = function(s, H){ var t = _fRsLog.h[H]; return !!(t && (+s.savedAt || 0) < t); };
       if(_Qkeys.length === 0) return main;   // 無合格補回英雄 → no-op(自限)
       // unlockedHeroes:主檔 ∪ Q(純加不減;主檔既有一律保留,Q 已排除被刪)
       var _uSet = {}; _lxpsArrFromSlot(main, 'unlockedHeroes').forEach(function(n){ if(n) _uSet[n] = 1; });
@@ -2996,6 +3025,7 @@
         _Qkeys.forEach(function(H){
           var base = (H in acc) ? acc[H] : undefined;
           _eligible.forEach(function(s){
+            if(_fRsSkip(s, H)) return;   // ★ v5.525.7
             var v = _lxpsObjFromSlot(s, tk)[H];
             if(typeof v === 'number'){
               if(typeof base !== 'number' || v > base) base = v;
@@ -3572,6 +3602,9 @@
       Object.keys(_heroDel).forEach(function(n){ if(_heroDel[n].deleted) delete _heroSet[n]; });
       var _unlocked = Object.keys(_heroSet);
 
+      // ── 3.5) ★ v5.525.7 重置藥水戳記:重置時間之前存的槽,不參與該英雄/至寶的取最大值 ──
+      var _rsLog = window._lxpsResetLogMerge(slots);
+      var _rsSkip = function(s, kind, key){ var t = _rsLog[kind] && _rsLog[kind][key]; return !!(t && (+s.savedAt || 0) < t); };
       // ── 4) 六大養成表:逐鍵 max;被刪英雄的養成資料一併清掉 ──
       var _SIX = ['heroLevels','heroExp','heroSkillLevels','heroStatPoints','heroStatInvested','heroCapsuleInvested','heroBurstLevels','heroTraitLevel'];
       var _mergedSix = {};
@@ -3580,6 +3613,7 @@
         slots.forEach(function(s){
           var o = _lxpsObjFromSlot(s, tk);
           Object.keys(o).forEach(function(nm){
+            if(_rsSkip(s, 'h', nm)) return;   // ★ v5.525.7 重置前的舊槽不撿回
             var v = o[nm];
             if(typeof v === 'number'){ if(!(nm in acc) || v > acc[nm]) acc[nm] = v; }
             else if(v && typeof v === 'object'){
@@ -3591,6 +3625,8 @@
             } else if(!(nm in acc)){ acc[nm] = v; }
           });
         });
+        // ★ v5.525.7 重置過的英雄若所有槽都被跳過而缺值,退回最新槽的值(不會憑空消失)
+        Object.keys(_rsLog.h).forEach(function(nm){ if(!(nm in acc)){ var _nv = _lxpsObjFromSlot(_newest, tk)[nm]; if(_nv !== undefined) acc[nm] = _nv; } });
         // 清掉被刪英雄
         Object.keys(_heroDel).forEach(function(nm){ if(_heroDel[nm].deleted) delete acc[nm]; });
         _mergedSix[tk] = acc;
@@ -3632,6 +3668,7 @@
         var o = _lxpsObjFromSlot(s, 'taiwanTreasureData');
         Object.keys(o).forEach(function(tid){
           var rec = o[tid]; if(!rec || typeof rec !== 'object') return;
+          if(_rsSkip(s, 't', tid)) return;   // ★ v5.525.7 至寶重置前的舊槽不撿回
           var prev = _twAcc[tid];
           if(!prev){ _twAcc[tid] = Object.assign({}, rec); }
           else {
@@ -3652,6 +3689,7 @@
           }
         });
       });
+      Object.keys(_rsLog.t).forEach(function(tid){ if(!_twAcc[tid]){ var _nt = _lxpsObjFromSlot(_newest, 'taiwanTreasureData')[tid]; if(_nt && typeof _nt === 'object') _twAcc[tid] = Object.assign({}, _nt); } });   // ★ v5.525.7
       Object.keys(_treDel).forEach(function(tid){ if(_treDel[tid].deleted) delete _twAcc[tid]; });
 
       // ── 5b) ★ v5.27.0 裝備系統:帳本去重合併 + 稽核感知 + 以 eqUid 整顆實例 union ──
@@ -3870,6 +3908,7 @@
       merged.unlockedHeroes        = _unlocked;
       _SIX.forEach(function(tk){ merged[tk] = _mergedSix[tk]; merged[tk+'_s'] = JSON.stringify(_mergedSix[tk]); });
       merged.taiwanTreasureData    = _twAcc;  merged.taiwanTreasureData_s = JSON.stringify(_twAcc);
+      merged.resetLog_s            = JSON.stringify(_rsLog);   // ★ v5.525.7 重置藥水戳記
       merged.equipmentData         = { instances:_gearAcc };  merged.equipmentData_s = JSON.stringify({ instances:_gearAcc });   // ★ v5.27.0 裝備
       merged._equipUnlockHistory   = _gearHist;  merged._equipUnlockHistory_s = JSON.stringify(_gearHist);
       merged.ticketData            = { v:1, inst:_tkInst, used:_tkUsed, un:_tkUn, bf:_tkBf };   // ★ v5.135.0 召喚卷唯一 ID
@@ -4519,7 +4558,8 @@
       });
       if(bad.length) return { ok:false, why:'unexplained_missing', missing:missing, bad:bad };
       var cLv = _lxpsObjFromSlot(cand, 'heroLevels'), eLv = _lxpsObjFromSlot(existing, 'heroLevels');
-      var drop = cList.filter(function(n){ return (+eLv[n] || 0) > (+cLv[n] || 0) + 0; });
+      var _rsC = window._lxpsResetLogMerge([cand]).h;   // ★ v5.525.7 雲端 safe 之後才用重置藥水的英雄,降等是合法的
+      var drop = cList.filter(function(n){ return !((_rsC[n] || 0) > eSv) && (+eLv[n] || 0) > (+cLv[n] || 0) + 0; });
       if(drop.length) return { ok:false, why:'level_drop', missing:missing, drop:drop };
       return { ok:true, why:'removal_explained', missing:missing };
     }catch(_e){ return { ok:false, why:'exception' }; }

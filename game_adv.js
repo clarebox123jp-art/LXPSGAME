@@ -27407,6 +27407,7 @@ window._clearAccountLocalData = function(reason){
     // ★ v5.27.0 — 裝備系統全域變數(雲端唯一權威·無 localStorage 鍵需清;不清 → 前帳號裝備被 union 帶給下一位)
     try { window._gearData = { instances:{} }; }catch(_){}
     try { window._equipUnlockHistory = []; }catch(_){}
+    try { window._heroResetLog = {}; window._trResetLog = {}; }catch(_){}   // ★ v5.525.7 重置藥水戳記(不帶給下一位同學)
     try { window._giftReceivedLedger = {}; }catch(_){}
     try { window._gearHydrated = false; }catch(_){}
     // ★ v5.135.0 — 召喚卷實例全域重置（共機汙染防護・同 _gearData 前例）：
@@ -28230,6 +28231,8 @@ function _buildSafeData() {
     heroSlot2Unlocked: (typeof _heroSlot2Unlocked !== 'undefined' && Array.isArray(_heroSlot2Unlocked)) ? _heroSlot2Unlocked : [],
     // ★ v1.0.20260501.4720 — 每日免費召喚記錄(YYYY/M/D 格式,台灣時區)
     dailyFreeSummonDate: (typeof _dailyFreeSummonDate === 'string') ? _dailyFreeSummonDate : null,
+    // ★ v5.525.7 — 重置藥水戳記(見 _lxpsMarkHeroReset;合併時重置前的舊槽不再把等級/技能/至寶等級撿回來)
+    resetLog_s: (function(){ try{ return (typeof window._lxpsResetLogForCloud === 'function') ? window._lxpsResetLogForCloud() : ''; }catch(_){ return ''; } })(),
     // ★ v5.302.0 🌠 祈願狀態(字串;載入時與本機/雲端 summonWishLog 單調合併,同週用過永遠算用過)
     summonWish_s: (function(){ try{ return (typeof window._wishForCloud === 'function') ? window._wishForCloud() : ''; }catch(_){ return ''; } })(),
     // ★★ v5.125.0 — 好友借用獎勵的每日計數(改雲端;原本純 localStorage 可跨裝置重刷)★★
@@ -29653,6 +29656,8 @@ function _applySafeData(raw) {
   }catch(_ePf){}
   // ★ v5.302.0 🌠 祈願:存檔值 + 主檔永久紀錄 summonWishLog 單調合併(舊存檔/換裝置都洗不回次數)
   try{ if(typeof window._wishMergeCloud === 'function') window._wishMergeCloud(data.summonWish_s, data.summonWishLog); }catch(_eWishLd){}
+  // ★ v5.525.7 — 重置藥水戳記載入(跟記憶體逐鍵取較晚,下次存檔繼續帶著)
+  try{ if(typeof window._lxpsResetLogAbsorb === 'function') window._lxpsResetLogAbsorb(data.resetLog_s); }catch(_eRsL){}
   // ★ v1.0.20260501.4720 — 載入每日免費召喚記錄
   if(typeof data.dailyFreeSummonDate === 'string'){
     _dailyFreeSummonDate = data.dailyFreeSummonDate;
@@ -41819,6 +41824,32 @@ function _syncSummonCrystalDisplay(){
   el.textContent = n;
 }
 
+// ★ v5.525.7(2026-12-03・老師「仔細檢查還有哪些漏洞可能造成學生無限刷獎勵」)— 重置藥水戳記
+//   漏洞:英雄等級/技能/極限爆發/極限膠囊/素質重置藥水、至寶重置藥水會把經驗書/技能書/果實/膠囊/卷軸/知識幣退回(背包、知識幣取最新槽),
+//     但等級、技能等養成數字在登入時是「三槽取最大值」;safe 槽 5 分鐘才備份一次、英雄等級下降時 safe 甚至永遠寫不進去
+//     ⇒ 重新登入就把舊槽的高等級撿回來,退回的東西卻留著 ⇒ 每用一次藥水白賺一份,可以一直刷。
+//   修法:用藥水時記下「哪位英雄/哪件至寶幾點重置」,寫進每一槽存檔(resetLog_s);合併(game_cloud.js _lxpsMergeSlots /
+//     _lxpsHeroFloorOntoMain)時,重置時間之前存的舊槽不再拿來替這位英雄/至寶取最大值。沒用過藥水的英雄完全不受影響。
+window._heroResetLog = window._heroResetLog || {};   // { 英雄名: 最近一次用重置藥水的時間 }
+window._trResetLog = window._trResetLog || {};       // { 至寶 id: 最近一次用至寶重置藥水的時間 }
+window._lxpsMarkHeroReset = function(name){ try{ if(name) window._heroResetLog[name] = Date.now(); }catch(_){} };
+window._lxpsMarkTrReset = function(id){ try{ if(id) window._trResetLog[id] = Date.now(); }catch(_){} };
+window._lxpsResetLogForCloud = function(){
+  try{ return JSON.stringify({ h: window._heroResetLog || {}, t: window._trResetLog || {} }); }catch(_){ return '{"h":{},"t":{}}'; }
+};
+window._lxpsResetLogAbsorb = function(raw){   // 載入:跟記憶體逐鍵取較晚的時間(只增不減)
+  try{
+    if(typeof raw !== 'string' || !raw) return;
+    var d = JSON.parse(raw); if(!d || typeof d !== 'object') return;
+    var put = function(src, dst){
+      if(!src || typeof src !== 'object') return;
+      Object.keys(src).forEach(function(k){ var v = +src[k] || 0; if(v > 0 && (!(dst[k] > 0) || v > dst[k])) dst[k] = v; });
+    };
+    if(!window._heroResetLog || typeof window._heroResetLog !== 'object') window._heroResetLog = {};
+    if(!window._trResetLog || typeof window._trResetLog !== 'object') window._trResetLog = {};
+    put(d.h, window._heroResetLog); put(d.t, window._trResetLog);
+  }catch(_){}
+};
 let _dailyFreeSummonDate = null; // 'YYYY/M/D' (台灣時區),記錄上次使用免費召喚的日期
 
 // 取得今日日期字串(台灣 UTC+8,8:00 為界)
@@ -48256,6 +48287,7 @@ function useBackpackItem(id){
       backpackRemove('stat_reset_book');
       _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
       _heroStatPoints[name] = (_heroStatPoints[name]||0) + total;
+      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
       // ★ v1.0.20260501.5060 — 重置時也清空該英雄的 pending(避免錯位)
       try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
       try{ await gameCloudSave(); }catch(_){}
@@ -48286,6 +48318,7 @@ function useBackpackItem(id){
       });
       // 歸零該英雄膠囊投資
       _heroCapsuleInvested[name] = { hp:0, atk:0, sp:0, spd:0 };
+      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
       try{ await gameCloudSave(); }catch(_){}
       try{ if(typeof window._refreshMyRepHeroCloud === 'function') window._refreshMyRepHeroCloud(); }catch(_){}
       _setNavDot('英雄', true);
@@ -48302,6 +48335,7 @@ function useBackpackItem(id){
       const refund = (levels.s1||0)+(levels.s2||0);
       backpackRemove('skill_reset_book');
       _heroSkillLevels[name] = {s1:0, s2:0};
+      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
       backpackAdd('skill_upgrade_book', refund); // 退還技能升級書（最多99）
       try{ await gameCloudSave(); }catch(_){}
       _setNavDot('英雄', true);
@@ -48346,6 +48380,7 @@ function useBackpackItem(id){
       _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
       _heroStatPoints[name] = 0;
       _heroTraitLevel[name] = 0;
+      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
       try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
       _rf.forEach(r => { if(r[1] > 0) backpackAdd(r[0], r[1], '英雄等級重置藥水'); });
       try{ await gameCloudSave(); }catch(_){}
@@ -48466,6 +48501,7 @@ function useBackpackItem(id){
       }
       backpackRemove('burst_reset_potion');
       _heroBurstLevels[name] = 0;
+      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
       // 退還對應數量的超越極限果實
       backpackAdd('burst_upgrade_fruit', lv);
       // 更新場上英雄的 _burstLvAdv
@@ -48558,6 +48594,7 @@ function useBackpackItem(id){
           // 重置至寶
           _data[treasureId].lv = 1;
           _data[treasureId].exp = 0;
+          try{ window._lxpsMarkTrReset(treasureId); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
           if(typeof _saveTaiwanTreasureData === 'function') _saveTaiwanTreasureData();
           // 退回卷軸 + 知識幣
           if(_refundScrolls > 0 && typeof backpackAdd === 'function') backpackAdd('treasure_exp_scroll', _refundScrolls);
