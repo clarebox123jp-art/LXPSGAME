@@ -18882,6 +18882,28 @@ function _showBurstGif(burstName){
       'background:'+(tint||data.tint)+';'
     ].join('');
 
+    /* ★ v5.527.0(老師 2026-12-03「玉山 BOSS 爆發特效解析度差、沒全螢幕,沿用舊 GIF 轉 WebP 的全部重繪」)
+       有重繪配方的 ⇒ 改成即時繪製的全螢幕特效(skill_fx.js 的 LXPS_FX.fsPlay),鋪滿戰鬥畫面、不下載圖檔;
+       停留時間跟著新動畫長度走(結束前 0.5 秒開始淡出)。沒有配方/動畫關閉/播放失敗 ⇒ 照舊播 WebP/GIF。 */
+    var _fsId = null;
+    try{ if(window.LXPS_FX && LXPS_FX.fsIdFor) _fsId = LXPS_FX.fsIdFor(clipUrl, burstName); }catch(_eFs){ _fsId = null; }
+    if(_fsId){
+      gc.appendChild(ov);
+      var _fsP = null;
+      try{ _fsP = LXPS_FX.fsPlay(_fsId, ov); }catch(_eFsP){ _fsP = null; }
+      if(_fsP){
+        void ov.offsetWidth;
+        ov.style.opacity='1';
+        var _fsHold = Math.max(600, (LXPS_FX.fsDurMs(_fsId) || (dur || 2000)) - 500);
+        setTimeout(()=>{
+          ov.style.opacity='0';
+          ov.style.transition='opacity 0.5s ease-in';
+          setTimeout(()=>{ try{ _fsP.stop(); }catch(_){} if(ov.parentNode) ov.remove(); resolve(); },500);
+        }, _fsHold);
+        return;
+      }
+      if(ov.parentNode) ov.remove();
+    }
     const img=document.createElement('img');
     // ★ v5540 — 不再加 cache-buster,讓瀏覽器吃快取以節省 iPad 記憶體
     _lxpsFxSetSrc(img, clipUrl, burstName);   /* ★ v5.492.0 重做的 WebP 優先,讀不到退回原 GIF(原:img.src = clipUrl) */
@@ -19551,7 +19573,8 @@ function execBurst(side, pos, expectedName){
   var _bvP2Ok = !!(_bvEntry && _bvEntry.bossSide
     && typeof _adventureMode !== 'undefined' && _adventureMode
     && typeof _adventureStage !== 'undefined' && _adventureStage === 'china');
-  var _bvUrl = (_bvEntry && (side === 'p1' || _bvP2Ok)) ? ((side === 'p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_bvEntry.skin ? null : _bvEntry.url)) : null;   /* ★ v5.472.0 我方依皮膚選原版/異性版 ｜★ v5.511.0 skin 條目未穿皮膚=無影片,走原路徑 */
+  var _bvUrl = (_bvEntry && (side === 'p1' || _bvP2Ok)) ? ((side === 'p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_bvEntry.skin ? null : _bvEntry.url)) : null;
+  try{ if(typeof window._bvBattleUrl === 'function') _bvUrl = window._bvBattleUrl(h.name, side); }catch(_eBvG){}   /* ★ v5.527.0 敵方(BOSS/龍王/鬥技場對手)也播原版影片,PvP 對手除外(單一閘門 _bvBattleUrl) */   /* ★ v5.472.0 我方依皮膚選原版/異性版 ｜★ v5.511.0 skin 條目未穿皮膚=無影片,走原路徑 */
   // ★ v5.22.0 — 老師需求「所有爆發技動畫結束後才生效傷害/治療;點跳過=同時跳過動畫並立即生效」:
   //   移除 v4.33.0 的世界BOSS排除(_bvInWB)——世界BOSS戰中有爆發影片的英雄也改走
   //   「影片結束/跳過才放 GIF 特效+傷害/治療」重排路徑(先前 WB 內效果在 1.2 秒就生效、
@@ -19905,7 +19928,78 @@ window._bvUrlFor = function(name){
     if(e.skin && !(_ch === e.skin || (e.skin === 'default' && (!_ch || _ch === 'default')))) return null;   /* ★ v5.511.0 SR:只有穿對應皮膚才播 ｜★ v5.517.0 skin:'default'=預設立繪(鐵匠原版)也算「穿著」 */
     return e.url;
   }catch(_){ return null; }
-};window._SKILL_VIDEO_DB = window._SKILL_VIDEO_DB || {
+};
+/* ★ v5.527.0(老師 2026-12-03「故事冒險所有 BOSS 戰、龍王戰、鬥技場也要正確播放玩家和爆發技能動畫」)
+   戰鬥中「這次爆發要播哪一支影片」的單一閘門(execBurst / _runBurst / 預熱 / 龍王戰隊友端重播 共用):
+   ・我方(p1):照舊依自己穿的皮膚(_bvUrlFor);SR 只有穿對應皮膚才播。
+   ・敵方(p2):原本只有中國關 BOSS 版(bossSide)才播 → 改成故事冒險各關 BOSS、龍王戰、鬥技場對手都播原版影片;
+     敵方的皮膚本機不知道 ⇒ 只播「不綁皮膚」的原版(skin 條目一律不播)。
+   ・連線對戰(PvP)對手不播:對手的爆發是遠端重放,插入 3 秒影片會讓兩邊時序錯開。 */
+window._bvBattleUrl = function(name, side){
+  try{
+    var e = window._BURST_VIDEO_DB && window._BURST_VIDEO_DB[name];
+    if(!e || !e.url) return null;
+    if(side !== 'p2') return (typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || (e.skin ? null : e.url);
+    if(window._pvpCtx && window._pvpCtx.battleLive) return null;
+    return e.skin ? null : e.url;
+  }catch(_){ return null; }
+};
+/* ★ v5.527.0 — 不經 execBurst 的爆發(冒險 BOSS 答題獎勵「插隊免費爆發」等)也走「影片 → 特效＋傷害」同一套順序。
+   有影片:大字/特寫撐住 → 播影片 → 結束/跳過才放爆發特效、執行 run()(=_runBurst,傷害/治療此時才出現),回 true。
+   沒影片:回 false,呼叫端照舊走原本的路徑(零改動)。run 內的 _runBurst 不會再重播一次影片。 */
+function _lxpsBvFadeHold(hold){
+  ['imgPanel', 'speedLines', 'cin'].forEach(function(k){
+    try{ var el = hold && hold[k]; if(!el) return; el.style.opacity = '0'; el.style.transition = 'opacity 0.4s ease-in';
+      setTimeout(function(){ if(el && el.parentNode) el.remove(); }, 450); }catch(_){}
+  });
+}
+window._lxpsBurstPresent = function(h, bd, side, run){
+  try{
+    if(!h || !bd || typeof run !== 'function' || typeof _playBurstVideo !== 'function') return false;
+    var url = window._bvBattleUrl(h.name, side || h.side);
+    if(!url) return false;
+    var hold = {};
+    window._bvHoldCinematic = hold;
+    try{ _showBurstCinematic(h, bd); }catch(_eC){ console.warn('[爆發影片 cinematic(插隊)]', _eC); }
+    window._bvHoldCinematic = null;
+    try{
+      if(typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()){
+        _wbFxCapture({ type:'burstCinematic', side:h.side, pos:h.pos, heroName:h.name });
+      }
+    }catch(_){}
+    var fired = false;
+    var done = function(){
+      if(fired) return; fired = true;
+      _lxpsBvFadeHold(hold);
+      try{ flashScreen('rgba(255,150,0,1)', 600); }catch(_){}
+      setTimeout(function(){ try{ flashScreen('rgba(255,255,255,1)', 300); }catch(_){} }, 200);
+      try{ _showBurstGif(bd.n); }catch(_eG){ console.warn('[爆發影片 GIF(插隊)]', _eG); }
+      _pSetTimeout(function(){
+        try{ window._bvSuppressInRunBurst = true; }catch(_){}
+        try{ run(); }catch(_eR){ console.warn('[爆發影片 run(插隊)]', _eR); }
+        try{ window._bvSuppressInRunBurst = false; }catch(_){}
+      }, 200);
+    };
+    try{ _playBurstVideo(url, done); }catch(_eP){ done(); }
+    return true;
+  }catch(_eBp){ console.warn('[爆發影片 插隊路徑]', _eBp); return false; }
+};
+/* ★ v5.527.0 — 龍王戰隊友端(非房主)收到「爆發演出」時:有影片也先播影片,播完才放爆發特效(跟房主端同一順序)。
+   純視覺,不影響傷害結算(結算在房主端)。回 true = 已接手。 */
+window._lxpsBurstReplay = function(h, bd){
+  try{
+    if(!h || !bd || typeof _playBurstVideo !== 'function') return false;
+    var url = window._bvBattleUrl(h.name, h.side);
+    if(!url) return false;
+    var hold = {};
+    window._bvHoldCinematic = hold;
+    try{ _showBurstCinematic(h, bd); }catch(_){}
+    window._bvHoldCinematic = null;
+    _playBurstVideo(url, function(){ _lxpsBvFadeHold(hold); try{ _showBurstGif(bd.n); }catch(_){} });
+    return true;
+  }catch(_){ return false; }
+};
+window._SKILL_VIDEO_DB = window._SKILL_VIDEO_DB || {
   // 英雄名 → 特定技能+條件才播(魔劍姬僅在爆發「魔尊覺醒」再行動狀態下的 0 消耗 S1)
   '魔劍姬‧伊莉雅': {
     skill: '神魔滅殺',
@@ -20068,13 +20162,14 @@ window._bvPrewarmBattle = function(){
         var _e = (window._BURST_VIDEO_DB || {})[h.name];
         if(_e && _e.url){
           if(!isP2){ var _pwU = (typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_e.skin ? null : _e.url); if(_pwU) window._bvPrewarmPush(_pwU); }   // 我方一律可能播(★ v5.472.0 依皮膚 ｜★ v5.511.0 skin 條目未穿皮膚不預熱)
-          else if(_e.bossSide && _cnAdv) window._bvPrewarmPush(_e.url);  // 敵方僅中國關 BOSS 版
+          else { var _pwU2 = (typeof window._bvBattleUrl === 'function') ? window._bvBattleUrl(h.name, 'p2') : ((_e.bossSide && _cnAdv) ? _e.url : null); if(_pwU2) window._bvPrewarmPush(_pwU2); }  // ★ v5.527.0 敵方:BOSS/龍王/鬥技場對手的原版影片(原:僅中國關 BOSS 版)
         }
         // ── 爆發 GIF 特效(小檔,直接 Image 預載;不進串行佇列) ──
         try{
           var _bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null;
           var _g  = (_bd && typeof BURST_GIF_DB !== 'undefined') ? BURST_GIF_DB[_bd.n] : null;
           var _gu = _g && (_g.gif || _g.url || _g.img);
+          try{ if(_gu && window.LXPS_FX && LXPS_FX.fsHas && LXPS_FX.fsHas(_gu, _bd.n)) _gu = null; }catch(_eFsPw){}   /* ★ v5.527.0 已改即時繪製的全螢幕特效不必預載舊 GIF */
           if(_gu && typeof Image === 'function'){ var _im = new Image(); _im.decoding = 'async'; _im.src = _gu; }
         }catch(_){}
         // ── 特定技能影片(_SKILL_VIDEO_DB,如魔劍姬「神魔滅殺」):我方才會播,一併預熱 ──
@@ -20495,6 +20590,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       && typeof _adventureMode !== 'undefined' && _adventureMode
       && typeof _adventureStage !== 'undefined' && _adventureStage === 'china');
     var _bvRbU = _bvRbE ? ((side==='p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || (_bvRbE.skin ? null : _bvRbE.url)) : null;   /* ★ v5.511.0 skin 條目未穿皮膚不播 */
+    try{ if(typeof window._bvBattleUrl === 'function'){ _bvRbU = window._bvBattleUrl(name, side); _bvRbP2 = !!_bvRbU; } }catch(_eBvG2){}   /* ★ v5.527.0 同 execBurst 單一閘門 */
     if(_bvRbU && (side==='p1' || _bvRbP2) && !window._bvSuppressInRunBurst) _playBurstVideo(_bvRbU);   /* ★ v5.472.0 */
   }catch(_){}
   try{ window._bvSuppressInRunBurst = false; }catch(_){}
@@ -43530,7 +43626,9 @@ function _wbFxReplayOne(ev){
         const h = _wbFxResolveHero(ev.side, ev.pos);
         const bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[ev.heroName] : null;
         if(h && bd && typeof _showBurstCinematic === 'function'){
-          _showBurstCinematic(h, bd);
+          // ★ v5.527.0 龍王戰隊友端:有爆發影片就先播影片、播完才放爆發特效(跟房主端同一順序);沒影片照舊
+          var _rpDone = false; try{ _rpDone = !!(window._lxpsBurstReplay && window._lxpsBurstReplay(h, bd)); }catch(_){}
+          if(!_rpDone) _showBurstCinematic(h, bd);
         }
       }catch(eBc){ console.warn('[WB-FX] burstCinematic replay 失敗', eBc); }
       break;

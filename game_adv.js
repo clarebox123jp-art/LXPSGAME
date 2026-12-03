@@ -21455,12 +21455,11 @@ function _advTriggerBurstFor(h) {
     h._burstUsed = (h._burstUsed || 0); // 保持計數不提前 +1（_runBurst 內處理）
     // 播放爆發音效 + 特效
     playSfx('sfx-burst', 1.0);
-    flashScreen('rgba(255,150,0,1)', 600);
-    setTimeout(() => flashScreen('rgba(255,255,255,1)', 300), 200);
     bannerFX(h, '⚡' + _bd.n, '#ffcc00', 1500);
-    _showBurstCinematic(h, _bd);
-    // 延遲呼叫 _runBurst（不呼叫 execBurst 避免 burst panel 出現）
-    _pSetTimeout(() => {
+    // ★ v5.527.0(老師 2026-12-03「故事冒險所有 BOSS 戰也要正確播放爆發動畫」)— 答題獎勵的插隊爆發原本只放大字+特效,
+    //   爆發影片由 _runBurst 內跟傷害同時播(順序錯亂)。改走 _lxpsBurstPresent:有影片 ⇒ 先播影片,結束/跳過才放特效+傷害;
+    //   沒影片 ⇒ 回 false,下面照原本的時序(色彩閃光+大字,1.2 秒後生效)。
+    const _advBurstRun = () => {
       try {
         // _runBurst 不需要 energy 滿；直接呼叫並傳入 _interrupted
         const _interrupted = G.interruptTarget || null;
@@ -21481,7 +21480,16 @@ function _advTriggerBurstFor(h) {
         G.energy[h.side] = _savedEnergy;
         advOnQuizSkip();
       }
-    }, 1200);
+    };
+    let _advBvTaken = false;
+    try{ _advBvTaken = !!(window._lxpsBurstPresent && window._lxpsBurstPresent(h, _bd, h.side, _advBurstRun)); }catch(_eAbv){ _advBvTaken = false; }
+    if(!_advBvTaken){
+      flashScreen('rgba(255,150,0,1)', 600);
+      setTimeout(() => flashScreen('rgba(255,255,255,1)', 300), 200);
+      _showBurstCinematic(h, _bd);
+      // 延遲呼叫 _runBurst（不呼叫 execBurst 避免 burst panel 出現）
+      _pSetTimeout(_advBurstRun, 1200);
+    }
   } catch(e) { console.error('[advTriggerBurst outer]', e); advOnQuizSkip(); }
 }
 
