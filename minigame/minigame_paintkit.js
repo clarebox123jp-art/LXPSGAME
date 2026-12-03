@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.7' };   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.8' };   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -581,10 +581,14 @@ K.stroke = function(o){
   var slv = clamp(o.sl || 0, 0, 1), tau = slv > 0 ? 6 + 260 * Math.pow(slv, 1.6) : 0, rope = slv > 0 ? slv * 14 / Math.max(0.05, o.scr || 1) : 0;
   function pz(pr, x, y, t){
     var p, dt, v;
-    if(o.pen && pr > 0){ F.ps = F.ps == null ? pr : F.ps + (pr - F.ps) * 0.45; p = Math.pow(clamp(F.ps, 0.01, 1), gm); return p; }
+    if(o.pen && pr > 0){ F.anyP = true; K.penPr = true; F.ps = F.ps == null ? pr : F.ps + (pr - F.ps) * 0.45; p = Math.pow(clamp(F.ps, 0.01, 1), gm); return p; }
+    /* ★ v1.2.8(2026-12-03・老師「Mac 電腦有時只能用滑鼠畫,無法用繪圖板和觸控筆」)— 根因:Mac 上繪圖板驅動有時(睡眠喚醒後、某些板子/瀏覽器)
+       只回報「是筆」但壓力一直是 0 ⇒ 上面 v1.2.0 的規則把整筆畫成 0.1 粗細,幾乎看不到 = 畫不出來。
+       改成:這台還沒收到過任何筆壓,或這一筆已經連續 6 點以上都是 0 ⇒ 當成「沒有筆壓的筆」,跟滑鼠一樣畫(有開速度模擬就用速度) */
+    var noP = false; if(o.pen && !F.anyP){ F.zn = (F.zn || 0) + 1; noP = !K.penPr || F.zn > 6; }
     /* ★ v1.2.0(老師「PC 繪圖板+觸控筆:感壓筆刷收筆時容易留下一大圓點」)根因:繪圖板筆離開前最後幾點(和某些板子剛下筆那一點)回報壓力 0,
        原本落到下面「沒有筆壓 ⇒ 1」= 用最粗的寬度畫最後一點 ⇒ 大圓點。改成:筆的壓力 0 ⇒ 沿用上一點壓力再減半(自然收細);還沒有任何壓力就用很細的 0.1 */
-    if(o.pen){ if(F.ps == null) return Math.pow(0.1, gm); F.ps = F.ps * 0.5; return Math.pow(clamp(F.ps, 0.01, 1), gm); }
+    if(o.pen && !noP){ if(F.ps == null) return Math.pow(0.1, gm); F.ps = F.ps * 0.5; return Math.pow(clamp(F.ps, 0.01, 1), gm); }
     if(o.speed){ if(F.tl){ dt = Math.max(1, t - F.tl.t); v = Math.sqrt((x - F.tl.x) * (x - F.tl.x) + (y - F.tl.y) * (y - F.tl.y)) / dt; F.vp = F.vp + (clamp(1.08 - v * 0.42, 0.28, 1) - F.vp) * 0.18; } F.tl = { x: x, y: y, t: t }; return F.vp; }
     return 1;
   }
