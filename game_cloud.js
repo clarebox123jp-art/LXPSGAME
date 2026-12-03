@@ -22448,10 +22448,19 @@
     slots.forEach(function(s){
       _azArr(s, '_coinTransactions').forEach(function(e){ if(e && mine(e) && e.reason === '兌換:鬥技場商店' && (+e.amount || 0) > 0 && old(e.at)) push({ src:'coin', id:'arena_x_coins_10k', n:Math.max(1, Math.round((+e.amount || 0) / 10000)), cost:5, at:+e.at || 0, key:(e.id || (e.at + '|' + e.amount)) }); });
       _azArr(s, '_crystalTransactions').forEach(function(e){ if(e && mine(e) && /鬥技場商店/.test(String(e.reason || '')) && (+e.amount || 0) > 0 && old(e.at)) push({ src:'crystal', id:'arena_x_summon_crystal', n:+e.amount || 1, cost:3, at:+e.at || 0, key:(e.id || (e.at + '|' + e.amount)) }); });
-      _azArr(s, '_itemGainLog').forEach(function(e){
+      var _igl = _azArr(s, '_itemGainLog');
+      _igl.forEach(function(e){
         if(!e || !mine(e) || !/鬥技場/.test(String(e.s || '')) || !old(e.at)) return;
         var id = null; Object.keys(X).forEach(function(xid){ if(X[xid].key && X[xid].key === e.it) id = xid; });
         if(!id || id === 'arena_x_summon_crystal' || /^summon_ticket/.test(e.it)) return;   // 水晶、召喚卷另有帳本
+        // ★ v5.525.5(老師「再次檢查有無可能誤刪」)— 舊紀錄的「鬥技場」只是「當時開著鬥技場畫面」,不一定是兌換
+        //   (例如在鬥技場畫面重置英雄退回的技能書/果實)。兌換一次只會拿到 1 個、而且同一秒不會同時拿到別的道具 ⇒
+        //   只有「剛好 1 個、前後 2 秒內沒有其他道具入帳」的才算兌換;明確寫「兌換:鬥技場商店」的照算。
+        if(String(e.s || '') !== '兌換:鬥技場商店'){
+          if((+e.n || 0) + (+e.x || 0) !== 1) return;
+          var _t0 = +e.at || 0, _near = _igl.some(function(o){ return o && o !== e && o.id !== e.id && Math.abs((+o.at || 0) - _t0) <= 2000; });
+          if(_near) return;
+        }
         var n = (+e.n || 0) + (+e.x || 0); if(n <= 0) return;
         push({ src:'item', id:id, n:n, cost:X[id].cost, at:+e.at || 0, key:(e.id || (e.at + '|' + e.it)) });
       });
@@ -22534,13 +22543,20 @@
       var main = slots[0];
       var _AZ_TK = { summon_ticket_ssr:1, summon_ticket_sr:1, summon_ticket_treasure_pick:1 };
       var arenaAt = _azArr(main, '_ticketExtraGrants').filter(function(e){ return e && String(e.via || '') === 'arena' && _AZ_TK[e.item]; }).map(function(e){ return { at:+e.at || 0, it:e.item }; });
-      _azArr(main, '_arenaExchLog').forEach(function(e){ var m = { arena_x_ssr_summon:'summon_ticket_ssr', arena_x_sr_summon:'summon_ticket_sr', arena_x_treasure_summon:'summon_ticket_treasure_pick' }[e && e.id]; if(m) arenaAt.push({ at:+e.at || 0, it:m }); });
       var led = []; try{ var ls = await getDoc(doc(_fbDb, 'ticketLedger', uid)); if(ls.exists()) led = (ls.data() || {}).list || []; }catch(_){}
       var tids = {};
-      led.forEach(function(e){
-        if(!e || e.ev !== 'grant' || !e.tid) return;
-        var hit = (String(e.result || '').indexOf('鬥技場') >= 0) || arenaAt.some(function(a){ return a.it === e.item && Math.abs(a.at - (+e.at || 0)) < 15000; });
-        if(hit) String(e.tid).split(',').forEach(function(t){ if(t) tids[t] = e.item; });
+      // ★ v5.525.5(老師「再次檢查有無可能誤刪」)— 券的歸屬改成「一筆兌換只配一張券」:
+      //   帶「兌換:鬥技場商店」來源的直接認;其餘每一筆鬥技場兌換紀錄只配時間最接近(15 秒內)、同種、還沒被配過的 1 張券,
+      //   避免同一時間老師剛好發的 SSR 卷被誤認成鬥技場換的(之後被扣命星/收回)。
+      var _gr = led.filter(function(e){ return e && e.ev === 'grant' && e.tid; });
+      var _used = {}, _direct = {};
+      _gr.forEach(function(e, gi){ if(String(e.result || '').indexOf('鬥技場') >= 0){ _direct[gi] = 1; String(e.tid).split(',').forEach(function(t){ if(t) tids[t] = e.item; }); } });
+      arenaAt.forEach(function(a){
+        // 先找「已直接認定」的那張(同一筆兌換,v5.524.7 起帶來源);找不到才在沒來源的券裡找最接近的一張
+        var best = -1, bd = 15000, viaDirect = false;
+        _gr.forEach(function(e, gi){ if(_used[gi] || !_direct[gi] || e.item !== a.it) return; var d = Math.abs(a.at - (+e.at || 0)); if(d < bd){ bd = d; best = gi; viaDirect = true; } });
+        if(best < 0){ bd = 15000; _gr.forEach(function(e, gi){ if(_used[gi] || _direct[gi] || e.item !== a.it || String(e.result || '')) return; var d = Math.abs(a.at - (+e.at || 0)); if(d < bd){ bd = d; best = gi; } }); }
+        if(best >= 0){ _used[best] = 1; if(!viaDirect){ var t0 = String(_gr[best].tid).split(',')[0]; if(t0) tids[t0] = _gr[best].item; } }
       });
       var hseen = {};
       slots.forEach(function(s){
