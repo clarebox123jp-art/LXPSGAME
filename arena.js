@@ -698,6 +698,17 @@
     }
   }
 
+  // ★ v5.524.7(老師「鬥技之證使用後不會扣掉」)— 本機鬥技之證「是誰的、什麼時候改的」戳記。
+  //   共用 iPad 上 lxps_arena_zheng_total 是全裝置共用一個鍵,舊版登入時跟雲端取較大值 ⇒
+  //   ①下一位同學會繼承上一位的證;②同一位同學在別台用掉後,回到這台又被舊的本機數字救回來。
+  //   有了戳記,登入時只有「本人、而且比雲端新」的本機數字才採用,其餘一律以雲端為準(見 game_adv.js 鬥技之證雲端還原)。
+  window._arenaZhengStamp = function() {
+    try {
+      localStorage.setItem('lxps_arena_zheng_at', String(Date.now()));
+      if (window._gUserId) localStorage.setItem('lxps_arena_zheng_uid', String(window._gUserId));
+    } catch (_) {}
+  };
+
   // 取得今日狀態(沒有則初始化)
   window._arenaGetDailyState = function() {
     let s = _readDailyState();
@@ -807,6 +818,7 @@
       localStorage.setItem('lxps_arena_draws_lifetime',  String(s.drawsLifetime  || 0));
       localStorage.setItem('lxps_arena_losses_lifetime', String(s.lossesLifetime || 0));
     } catch (_) {}
+    try { window._arenaZhengStamp(); } catch (_) {}   // ★ v5.524.7
     // ★ v3.13.20(2026-06-02) — 結算同時上傳戰鬥記錄(供 GM 異常傷害審核)
     //   fire-and-forget,失敗不影響玩家獎勵發放
     try { window._arenaSubmitBattleLog && window._arenaSubmitBattleLog(result); } catch (_) {}
@@ -843,6 +855,9 @@
       s.zhengTotal = have - cost;       // 只扣持有,累積(lifetime)不動
       _writeDailyState(s);
       try { localStorage.setItem('lxps_arena_zheng_total', String(s.zhengTotal)); } catch (_) {}
+      try { window._arenaZhengStamp(); } catch (_) {}   // ★ v5.524.7
+      // ★ v5.524.7 — 扣證一定要馬上上雲(不被 3 秒存檔節流合併):重新整理/登出前就要讓雲端知道已經用掉了
+      try { window._lxpsCloudSaveForceNext = true; } catch (_) {}
       // ★ v3.15.37 — 扣證後同步上雲(讓「花掉」也跨裝置生效,避免下次登入又被舊雲端值還原)
       try { if (typeof window.gameCloudSave === 'function' && window._gUserId) window.gameCloudSave(); } catch (_) {}
       return true;
@@ -885,6 +900,7 @@
         localStorage.setItem('lxps_arena_zheng_total', String(s.zhengTotal));
         localStorage.setItem('lxps_arena_zheng_lifetime', String(s.zhengLifetimeTotal));
       } catch (_) {}
+      try { window._arenaZhengStamp(); } catch (_) {}   // ★ v5.524.7
       // ★ v3.15.37 — 發證後同步上雲
       try { if (typeof window.gameCloudSave === 'function' && window._gUserId) window.gameCloudSave(); } catch (_) {}
     } catch (e) { console.warn('[arena] _arenaGrantZheng 例外:', e); }

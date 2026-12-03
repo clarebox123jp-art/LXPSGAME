@@ -3766,8 +3766,14 @@
 
       // ── 7) 累積型純量:max ──
       var _maxNum = function(key){ var m = 0; slots.forEach(function(s){ var v = s[key]; if(typeof v === 'number' && v > m) m = v; }); return m; };
-      var _friend = _maxNum('friendshipHeart');
-      var _zHeld  = _maxNum('arenaZhengHeld');
+      // ★ v5.524.7(老師「鬥技之證使用後不會扣掉」)— 鬥技之證持有量、友情之心都是「會用掉/會歸零」的數字,
+      //   舊版跟累積型一樣取三槽最大值 ⇒ 兌換扣掉後,safe 槽(5 分鐘才備份一次)還留著舊的高數字,
+      //   下次登入合併就把用掉的證「救回來」= 可以一直換。友情之心集滿 100 歸零換 SSR 卷也同理會被救回。
+      //   改成跟知識幣一樣取最新槽(savedAt 最大);最新槽沒有這個欄位(很舊的存檔)才退回取最大值。
+      //   累積型的 arenaZhengLifetime(只增不減)維持取最大值。
+      var _newestNum = function(key){ return (typeof _newest[key] === 'number' && _newest[key] >= 0) ? _newest[key] : _maxNum(key); };
+      var _friend = _newestNum('friendshipHeart');
+      var _zHeld  = _newestNum('arenaZhengHeld');
       var _zLife  = Math.max(_maxNum('arenaZhengLifetime'), _zHeld);  // 終身鬥技之證(累積型,真實存檔欄位,跨槽 max)
 
       // ── 8) japanProgress:OR(任一 true/S 就採用,絕不退回) ──
@@ -22363,6 +22369,281 @@
     console.info('[泛化券回收 v5.132.0] uid=' + String(uid).slice(0,8) + ' 回收 ' + _mainRemoved
       + ' 張(' + _keys.join('→') + ') 槽:' + _wrote.join('/'));
     return { ok:true, removed:_mainRemoved, detail:_removedTotal, slots:_wrote };
+  };
+
+  /* ════════════════════════════════════════════════════════════════════
+   * ★★ v5.524.7(2026-12-03・老師「鬥技之證使用後不會扣掉」「林邵諭用這個不扣證 bug 買了很多豪華經驗書和 SSR 召喚卷,讓 GM 可以收回處理」)
+   *   🎖 鬥技之證超換清查・收回(只讀預覽 → 老師勾選確認 → 先備份 → 三槽同寫 → 通知學生;可還原)
+   *   【算法】合法賺到 = max(累積獲得 arenaZhengLifetime(只增不減,bug 不會灌它), 鬥技場戰績 3/2/1 + 排名獎勵 + GM 補償)
+   *           已知花掉 = 雲端找得到的兌換證據(v5.524.7 起的兌換帳本 _arenaExchLog 最準;之前的靠知識幣帳本、水晶帳本、
+   *                      道具獲得帳本〔標記鬥技場〕、非 GM 券帳本 via:arena 推回)——舊紀錄有上限,只會「少算」,不會冤枉
+   *           多換 = 現在持有 + 已知花掉 − 合法賺到(>0 才算)
+   *   【收回順序建議】先把多出來的持有證扣掉 → 還不夠再收背包裡還沒用的兌換品 → 再處理已用掉的(經驗書扣經驗、SSR 卷抽到的英雄)
+   * ════════════════════════════════════════════════════════════════════ */
+  window._LXPS_ARENA_X = {
+    arena_x_ssr_summon:      { cost:30, key:'summon_ticket_ssr',           name:'SSR 英雄召喚卷' },
+    arena_x_sr_summon:       { cost:15, key:'summon_ticket_sr',            name:'SR 英雄召喚卷' },
+    arena_x_burst_fruit:     { cost:10, key:'burst_upgrade_fruit',         name:'超越極限果實' },
+    arena_x_exp_book:        { cost:3,  key:'hero_exp_book_premium',       name:'豪華典藏經驗書', exp:5000 },
+    arena_x_skill_book:      { cost:2,  key:'skill_upgrade_book',          name:'技能升級書' },
+    arena_x_treasure_summon: { cost:40, key:'summon_ticket_treasure_pick', name:'自選至寶召喚卷' },
+    arena_x_treasure_exp:    { cost:5,  key:'treasure_exp_scroll',         name:'至寶經驗卷軸' },
+    arena_x_coins_10k:       { cost:5,  key:null, coins:10000,             name:'知識幣 1 萬' },
+    arena_x_summon_crystal:  { cost:3,  key:'summon_crystal',              name:'召喚水晶' },
+    arena_x_avatar_bg_arena: { cost:20, key:null,                          name:'鬥技場卡片背景' },
+    arena_x_gear_grind:      { cost:5,  key:'gear_grind_agent',            name:'裝備研磨劑' },
+    arena_x_gear_reroll:     { cost:3,  key:'gear_reroll_agent',           name:'裝備洗鍊劑' }
+  };
+  var _azArr = function(d, k){
+    try{
+      if(typeof d[k + '_s'] === 'string' && d[k + '_s']){ var p = JSON.parse(d[k + '_s']); if(Array.isArray(p)) return p; }
+    }catch(_){}
+    return Array.isArray(d[k]) ? d[k] : [];
+  };
+  var _azObj = function(d, k){
+    try{
+      if(typeof d[k + '_s'] === 'string' && d[k + '_s']){ var p = JSON.parse(d[k + '_s']); if(p && typeof p === 'object' && !Array.isArray(p)) return p; }
+    }catch(_){}
+    return (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) ? d[k] : {};
+  };
+  // 純計算:從三槽資料(+ 戰績/排名/券帳本)算出一位同學的鬥技之證收支(GM 全校掃描只給主檔,單人查核給三槽＋戰績)
+  window._lxpsArenaZhengCalc = function(uid, slots, extra){
+    extra = extra || {};
+    var X = window._LXPS_ARENA_X, u12 = String(uid || '').slice(0, 12);
+    var mine = function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== u12); };
+    slots = (slots || []).filter(Boolean);
+    var main = slots[0] || {};
+    var newest = slots[0] || {}; slots.forEach(function(s){ if((+s.savedAt || 0) > (+newest.savedAt || 0)) newest = s; });
+    var heldNewest = (typeof newest.arenaZhengHeld === 'number') ? newest.arenaZhengHeld : (+main.arenaZhengHeld || 0);
+    var heldMax = 0, life = 0;
+    slots.forEach(function(s){ heldMax = Math.max(heldMax, +s.arenaZhengHeld || 0); life = Math.max(life, +s.arenaZhengLifetime || 0); });
+    // ① 兌換證據
+    var ex = [], seen = {};
+    var push = function(e){ var k = e.src + '|' + (e.key || (e.at + '|' + e.id)); if(seen[k]) return; seen[k] = 1; ex.push(e); };
+    _azArr(main, '_arenaExchLog').forEach(function(e){ if(e && mine(e) && X[e.id]) push({ src:'log', id:e.id, n:1, cost:+e.cost || X[e.id].cost, at:+e.at || 0, key:(e.at + '|' + (e.k || '')) }); });
+    var logStart = Infinity; ex.forEach(function(e){ if(e.at < logStart) logStart = e.at; });
+    var old = function(at){ return (+at || 0) < logStart - 3000; };
+    slots.forEach(function(s){
+      _azArr(s, '_coinTransactions').forEach(function(e){ if(e && mine(e) && e.reason === '兌換:鬥技場商店' && (+e.amount || 0) > 0 && old(e.at)) push({ src:'coin', id:'arena_x_coins_10k', n:Math.max(1, Math.round((+e.amount || 0) / 10000)), cost:5, at:+e.at || 0, key:(e.id || (e.at + '|' + e.amount)) }); });
+      _azArr(s, '_crystalTransactions').forEach(function(e){ if(e && mine(e) && /鬥技場商店/.test(String(e.reason || '')) && (+e.amount || 0) > 0 && old(e.at)) push({ src:'crystal', id:'arena_x_summon_crystal', n:+e.amount || 1, cost:3, at:+e.at || 0, key:(e.id || (e.at + '|' + e.amount)) }); });
+      _azArr(s, '_itemGainLog').forEach(function(e){
+        if(!e || !mine(e) || !/鬥技場/.test(String(e.s || '')) || !old(e.at)) return;
+        var id = null; Object.keys(X).forEach(function(xid){ if(X[xid].key && X[xid].key === e.it) id = xid; });
+        if(!id || id === 'arena_x_summon_crystal' || /^summon_ticket/.test(e.it)) return;   // 水晶、召喚卷另有帳本
+        var n = (+e.n || 0) + (+e.x || 0); if(n <= 0) return;
+        push({ src:'item', id:id, n:n, cost:X[id].cost, at:+e.at || 0, key:(e.id || (e.at + '|' + e.it)) });
+      });
+    });
+    _azArr(main, '_ticketExtraGrants').forEach(function(e){
+      if(!e || !mine(e) || String(e.via || '') !== 'arena' || !old(e.at)) return;
+      var id = (e.item === 'summon_ticket_ssr') ? 'arena_x_ssr_summon' : (e.item === 'summon_ticket_sr') ? 'arena_x_sr_summon' : (e.item === 'summon_ticket_treasure_pick') ? 'arena_x_treasure_summon' : null;
+      if(id) push({ src:'ticket', id:id, n:1, cost:X[id].cost, at:+e.at || 0, key:(e.at + '|' + e.item) });
+    });
+    ex.sort(function(a, b){ return a.at - b.at; });
+    var spent = 0, byItem = {};
+    ex.forEach(function(e){ spent += e.n * e.cost; var b = byItem[e.id] || (byItem[e.id] = { id:e.id, name:X[e.id].name, n:0, zheng:0 }); b.n += e.n; b.zheng += e.n * e.cost; });
+    // ② 合法賺到
+    var bt = extra.battles || null, rank = +extra.rank || 0, comp = 0;
+    try{
+      var hist = []; slots.forEach(function(s){ var h = _azArr(s, '_compensationHistory'); if(h.length > hist.length) hist = h; });
+      hist.forEach(function(e){ if(!e) return; var d = e.diff || e._diff || e; var v = +(d.arenaZhengAdded || d.arenaZheng || 0); if(v > 0) comp += v; });
+    }catch(_){}
+    var byBattle = bt ? (bt.zheng + rank + comp) : 0;
+    var legit = Math.max(life, byBattle);
+    var excess = Math.max(0, heldNewest + spent - legit);
+    // ③ 背包現況(收回上限)＋ 本人英雄等級
+    var bag = {}; try{ var bs = (typeof newest.playerBackpack_s === 'string') ? JSON.parse(newest.playerBackpack_s) : newest.playerBackpack; if(bs && typeof bs === 'object') bag = bs; }catch(_){}
+    return { uid:uid, name:String(main.displayName || main.name || ''), email:String(main.email || ''),
+      held:heldNewest, heldMax:heldMax, life:life, battles:bt, rank:rank, comp:comp, legit:legit, spent:spent, excess:excess,
+      ex:ex, byItem:byItem, bag:bag, coins:+newest.knowledgeCoins || 0, logFrom:(logStart === Infinity ? 0 : logStart) };
+  };
+  // 全校快速掃描(只讀主檔,不查戰績):列出「持有＋已知花掉 > 累積獲得」的同學
+  window._fbAdminArenaZhengScan = async function(onProg){
+    if(typeof onProg === 'function') onProg('讀取全校主檔中…(約 1 分鐘)');
+    var snap = await getDocs(collection(_fbDb, 'players'));
+    var rows = [], n = 0;
+    snap.forEach(function(ds){
+      n++;
+      try{
+        var d = ds.data() || {};
+        if(!(+d.arenaZhengLifetime || 0) && !(+d.arenaZhengHeld || 0) && !d._arenaExchLog) return;
+        var r = window._lxpsArenaZhengCalc(ds.id, [d], {});
+        if(r.excess > 0 || r.held > r.life) rows.push({ uid:r.uid, name:r.name, email:r.email, held:r.held, life:r.life, spent:r.spent, excess:Math.max(r.excess, r.held - r.life), byItem:r.byItem });
+      }catch(_){}
+    });
+    rows.sort(function(a, b){ return b.excess - a.excess; });
+    return { at:Date.now(), scanned:n, rows:rows };
+  };
+  // 單人詳查:三槽＋鬥技場戰績＋排名獎勵＋SSR/SR 卷換到的英雄＋可收回項目
+  window._fbAdminArenaZhengAudit = async function(uid){
+    if(!uid) throw new Error('缺少 uid');
+    var gds = (typeof getDocFromServer === 'function') ? getDocFromServer : getDoc;
+    var refs = [doc(_fbDb, 'players', uid), doc(_fbDb, 'players', uid, 'saves', 'live'), doc(_fbDb, 'players', uid, 'saves', 'safe')];
+    var slots = [];
+    for(var i = 0; i < refs.length; i++){
+      try{ var s = await gds(refs[i]); if(s && s.exists()) slots.push(s.data() || {}); else if(i === 0) throw new Error('查無玩家主檔'); }
+      catch(e){ if(i === 0) throw e; }
+    }
+    // 戰績(每場 勝3/平2/敗1)
+    var bt = { n:0, zheng:0, w:0, d:0, l:0, first:0, last:0 };
+    try{
+      var qs = await getDocs(query(collection(_fbDb, 'arenaBattles'), where('uid', '==', uid)));
+      qs.forEach(function(ds){ var b = ds.data() || {}; bt.n++; var r = String(b.result || ''); if(r === 'win'){ bt.w++; bt.zheng += 3; } else if(r === 'draw'){ bt.d++; bt.zheng += 2; } else { bt.l++; bt.zheng += 1; }
+        var t = +b.ts || 0; if(t){ if(!bt.first || t < bt.first) bt.first = t; if(t > bt.last) bt.last = t; } });
+    }catch(e){ bt = null; console.warn('[鬥技之證清查] 戰績讀取失敗(改用累積獲得判斷)', e); }
+    // 排名獎勵
+    var rank = 0;
+    try{
+      var st = await getDoc(doc(_fbDb, 'stats', 'arenaWeekly'));
+      var rs = (st.exists() && (st.data() || {}).arenaRankSettlement) || {};
+      Object.keys(rs).forEach(function(wk){ var a = rs[wk] && rs[wk].awards && rs[wk].awards[uid]; if(a && (+a.zheng || 0) > 0) rank += +a.zheng; });
+    }catch(_){}
+    var r = window._lxpsArenaZhengCalc(uid, slots, { battles:bt, rank:rank });
+    // SSR/SR 券(鬥技場換的)→ 換到哪隻英雄
+    var heroes = [];
+    try{
+      var main = slots[0];
+      var arenaAt = _azArr(main, '_ticketExtraGrants').filter(function(e){ return e && String(e.via || '') === 'arena' && (e.item === 'summon_ticket_ssr' || e.item === 'summon_ticket_sr'); }).map(function(e){ return { at:+e.at || 0, it:e.item }; });
+      var led = []; try{ var ls = await getDoc(doc(_fbDb, 'ticketLedger', uid)); if(ls.exists()) led = (ls.data() || {}).list || []; }catch(_){}
+      var tids = {};
+      led.forEach(function(e){
+        if(!e || e.ev !== 'grant' || !e.tid) return;
+        var hit = (String(e.result || '').indexOf('鬥技場') >= 0) || arenaAt.some(function(a){ return a.it === e.item && Math.abs(a.at - (+e.at || 0)) < 15000; });
+        if(hit) String(e.tid).split(',').forEach(function(t){ if(t) tids[t] = e.item; });
+      });
+      var hseen = {};
+      slots.forEach(function(s){
+        _azArr(s, '_heroUnlockHistory').forEach(function(h){
+          if(!h || !h.tid || !h.name || hseen[h.name]) return;
+          var it = null; String(h.tid).split(',').forEach(function(t){ if(tids[t]) it = tids[t]; });
+          if(it){ hseen[h.name] = 1; heroes.push({ name:h.name, at:+h.at || 0, kind:(it === 'summon_ticket_ssr' ? 'SSR' : 'SR') }); }
+        });
+      });
+      var nb = newestOf(slots), unl = {}; (Array.isArray(nb.unlockedHeroes) ? nb.unlockedHeroes : []).forEach(function(n){ unl[n] = 1; });
+      var lv = _azObj(nb, 'heroLevels'), xp = _azObj(nb, 'heroExp'), inv = _azObj(nb, 'heroStatInvested'), sk = _azObj(nb, 'heroSkillLevels'), bl = _azObj(nb, 'heroBurstLevels');
+      var num = function(v){ var x = parseInt(v, 10); return isNaN(x) ? 0 : x; };
+      heroes.forEach(function(h){
+        h.owned = !!unl[h.name];
+        var i2 = inv[h.name] || {}, sv = sk[h.name];
+        h.snap = { name:h.name, lv:Math.max(1, num(lv[h.name]) || 1), exp:Math.max(0, num(xp[h.name])),
+          capsule:{ hp:num(i2.hp), atk:num(i2.atk), sp:num(i2.sp), spd:num(i2.spd) },
+          s1:(sv && typeof sv === 'object') ? num(sv.s1) : num(sv), s2:(sv && typeof sv === 'object') ? num(sv.s2) : 0, burst:num(bl[h.name]) };
+      });
+      r.topHeroes = Object.keys(lv).filter(function(n){ return unl[n]; }).map(function(n){ return { name:n, lv:num(lv[n]), exp:num(xp[n]) }; })
+        .sort(function(a, b){ return b.lv - a.lv; }).slice(0, 30);
+    }catch(eH){ console.warn('[鬥技之證清查] 券換英雄追查失敗', eH); }
+    r.heroes = heroes;
+    try{ var bk = await getDoc(doc(_fbDb, 'players', uid, 'saves', 'arenaReclaimBk')); r.backups = bk.exists() ? ((bk.data() || {}).list || []).map(function(b){ return { at:b.at, by:b.by, sum:b.sum, restoredAt:b.restoredAt || 0 }; }) : []; }catch(_){ r.backups = []; }
+    return r;
+    function newestOf(ss){ var n0 = ss[0] || {}; ss.forEach(function(s){ if((+s.savedAt || 0) > (+n0.savedAt || 0)) n0 = s; }); return n0; }
+  };
+  // 收回(老師確認後):plan = { held:新持有量|null, bag:{key:數量}, coins:數量, exp:[{hero, exp}], heroes:[名字], refund:bool, why:'' }
+  var _AZ_BK_FIELDS = ['arenaZhengHeld', 'arenaZhengAt', 'playerBackpack_s', 'ticketData_s', 'knowledgeCoins', 'heroLevels_s', 'heroExp_s', 'heroLevels', 'heroExp'];
+  window._fbAdminArenaZhengReclaim = async function(uid, plan){
+    if(!uid || !plan) throw new Error('缺少參數');
+    var by = (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.email) || 'admin';
+    var now = Date.now(), done = [], X = window._LXPS_ARENA_X;
+    // 0) 先完整備份三槽相關欄位(備份失敗 ⇒ 整支中止,什麼都不改)
+    var gds = (typeof getDocFromServer === 'function') ? getDocFromServer : getDoc;
+    var bkSlots = {};
+    var names = { main: doc(_fbDb, 'players', uid), live: doc(_fbDb, 'players', uid, 'saves', 'live'), safe: doc(_fbDb, 'players', uid, 'saves', 'safe') };
+    for(var sk in names){
+      try{ var s = await gds(names[sk]); if(s && s.exists()){ var d = s.data() || {}, o = {}; _AZ_BK_FIELDS.forEach(function(f){ if(d[f] !== undefined) o[f] = d[f]; }); bkSlots[sk] = o; } }
+      catch(e){ if(sk === 'main') throw e; }
+    }
+    var sum = [];
+    if(plan.held != null) sum.push('持有證→' + plan.held);
+    Object.keys(plan.bag || {}).forEach(function(k){ if(plan.bag[k] > 0) sum.push(k + '×' + plan.bag[k]); });
+    if(plan.coins > 0) sum.push('知識幣' + plan.coins);
+    (plan.exp || []).forEach(function(e){ sum.push(e.hero + ' −' + e.exp + 'EXP'); });
+    if((plan.heroes || []).length) sum.push('英雄:' + plan.heroes.join('、'));
+    var bkRef = doc(_fbDb, 'players', uid, 'saves', 'arenaReclaimBk');
+    var bkList = []; try{ var bs0 = await getDoc(bkRef); if(bs0.exists()) bkList = (bs0.data() || {}).list || []; }catch(_){}
+    bkList.push({ at:now, by:by, sum:sum.join('・').slice(0, 300), slots_s:JSON.stringify(bkSlots), heroes:(plan.heroes || []).slice() });
+    if(bkList.length > 5) bkList = bkList.slice(-5);
+    await setDoc(bkRef, { list:bkList, uid:uid }, { merge:false });
+    // 1) 持有證＋經驗扣除:三槽同寫(主檔蓋老師改動戳記 ⇒ 在線學生自動重新載入,不會被舊畫面蓋回)
+    var expMap = {}; (plan.exp || []).forEach(function(e){ if(e && e.hero && (+e.exp || 0) > 0) expMap[e.hero] = (expMap[e.hero] || 0) + (+e.exp); });
+    var tgt = {};   // 先用「三槽最高」算出每隻英雄扣完後的等級/經驗
+    if(Object.keys(expMap).length){
+      var mx = {};
+      Object.keys(bkSlots).forEach(function(k){ var d = bkSlots[k]; var lv = _azObj(d, 'heroLevels'), xp = _azObj(d, 'heroExp');
+        Object.keys(expMap).forEach(function(h){ var L = +lv[h] || 0, E = +xp[h] || 0; if(!mx[h] || L > mx[h].lv || (L === mx[h].lv && E > mx[h].exp)) mx[h] = { lv:L, exp:E }; }); });
+      Object.keys(expMap).forEach(function(h){
+        var c = mx[h]; if(!c || !c.lv) return;
+        var tot = (typeof window._lxpsHeroTotalExp === 'function') ? window._lxpsHeroTotalExp(c.lv, c.exp) : 0;
+        var rem = Math.max(0, tot - expMap[h]), L = 1;
+        while(L < 50 && typeof _expForLevel === 'function' && rem >= _expForLevel(L)){ rem -= _expForLevel(L); L++; }
+        tgt[h] = { lv:L, exp:rem, from:c.lv };
+      });
+    }
+    if(plan.held != null || Object.keys(tgt).length){
+      await window._lxpsAdminApplyAllSlots(uid, function(d){
+        var p = {};
+        if(plan.held != null){ p.arenaZhengHeld = Math.max(0, parseInt(plan.held, 10) || 0); p.arenaZhengAt = now; }
+        if(Object.keys(tgt).length){
+          var lv = Object.assign({}, _azObj(d, 'heroLevels')), xp = Object.assign({}, _azObj(d, 'heroExp')), ch = false;
+          Object.keys(tgt).forEach(function(h){ var L = +lv[h] || 0, E = +xp[h] || 0, t = tgt[h];
+            if(L > t.lv || (L === t.lv && E > t.exp)){ lv[h] = t.lv; xp[h] = t.exp; ch = true; } });
+          if(ch){ p.heroLevels = lv; p.heroExp = xp; if(typeof d.heroLevels_s === 'string') p.heroLevels_s = JSON.stringify(lv); if(typeof d.heroExp_s === 'string') p.heroExp_s = JSON.stringify(xp); }
+        }
+        return Object.keys(p).length ? p : null;
+      }, { label:'鬥技之證超換收回(持有證/經驗)' });
+      if(plan.held != null) done.push('持有鬥技之證改為 ' + plan.held);
+      Object.keys(tgt).forEach(function(h){ done.push(h + ' 扣 ' + expMap[h] + ' EXP(Lv' + tgt[h].from + '→Lv' + tgt[h].lv + ')'); });
+    }
+    // 2) 背包(沒用掉的兌換品;召喚卷連券實例一起收)
+    var bagKeys = Object.keys(plan.bag || {}).filter(function(k){ return (+plan.bag[k] || 0) > 0; });
+    for(var bi = 0; bi < bagKeys.length; bi++){
+      var bk2 = bagKeys[bi];
+      var rr = await window._fbAdminRevokeBagItems(uid, [bk2], +plan.bag[bk2], { reason:'鬥技之證超換收回(v5.524.7)' });
+      var nm = bk2; Object.keys(X).forEach(function(x){ if(X[x].key === bk2) nm = X[x].name; });
+      done.push('收回 ' + nm + ' ×' + ((rr && rr.removed) || 0));
+    }
+    // 3) 知識幣
+    if((+plan.coins || 0) > 0 && typeof window._fbAdminRecoverLaunderedCoins === 'function'){
+      await window._fbAdminRecoverLaunderedCoins(uid, +plan.coins, '鬥技之證超換收回(v5.524.7)');
+      done.push('收回知識幣 ' + plan.coins);
+    }
+    // 4) SSR/SR 卷換到的英雄(先退培育資源再刪;刪除可用「🛟 英雄誤刪救回」原等級救回)
+    var hs = (plan.heroes || []).filter(Boolean);
+    if(hs.length){
+      if(plan.refund && plan.refundPlan && plan.refundPlan.backpack && Object.keys(plan.refundPlan.backpack).length && typeof window._fbCompensatePlayer === 'function'){
+        await window._fbCompensatePlayer(uid, { backpack:plan.refundPlan.backpack, reason:'鬥技之證超換收回英雄前退還培育資源', summary:'收回 ' + hs.join('、') + ' 前退還培育資源', by:'arenaZheng:v5.524.7' });
+        done.push('先退還培育資源:' + (plan.refundPlan.labels || []).join('、'));
+      }
+      var hr = await window._fbAdminBulkRemoveHeroes(uid, hs, { reason:'鬥技之證超換收回(v5.524.7)' });
+      if(hr && hr.ok === false) throw new Error('刪除英雄失敗:' + (hr.reason || ''));
+      done.push('收回英雄:' + hs.join('、'));
+    }
+    // 5) 通知學生
+    var sent = false;
+    if(plan.notify !== false){
+      try{
+        await window._fbAdminSendNotificationToPlayer(uid, {
+          title:'🎖 鬥技之證兌換更正通知',
+          body:'鬥技場商店之前有一個錯誤:兌換後鬥技之證沒有被扣掉,重新登入又會回來。老師核對你的鬥技場戰績和兌換紀錄後,'
+            + '收回了用這個錯誤多換到的東西:\n・' + done.join('\n・') + (plan.why ? ('\n\n老師說明:' + plan.why) : '')
+            + '\n\n正常打鬥技場賺到的鬥技之證和換到的東西都沒有動。如果你覺得有問題,可以直接找老師確認。請登出後重新登入,就會看到更新。',
+          type:'warning'
+        });
+        sent = true;
+      }catch(eN){ console.warn('[鬥技之證收回] 通知寄送失敗(不影響收回)', eN); }
+    }
+    return { ok:true, done:done, notified:sent };
+  };
+  // 還原最近一次收回(持有證、背包、券實例、知識幣、英雄等級/經驗);被刪的英雄請用「🛟 英雄誤刪救回」
+  window._fbAdminArenaZhengRestore = async function(uid){
+    var bkRef = doc(_fbDb, 'players', uid, 'saves', 'arenaReclaimBk');
+    var s = await getDocFromServer(bkRef);
+    var list = s.exists() ? ((s.data() || {}).list || []) : [];
+    var idx = -1; for(var i = list.length - 1; i >= 0; i--){ if(list[i] && !list[i].restoredAt){ idx = i; break; } }
+    if(idx < 0) throw new Error('沒有可還原的備份');
+    var ent = list[idx], bs = {}; try{ bs = JSON.parse(ent.slots_s || '{}') || {}; }catch(_){ bs = {}; }
+    await window._lxpsAdminApplyAllSlots(uid, function(d, slot){ var o = bs[slot]; return (o && Object.keys(o).length) ? Object.assign({}, o, { arenaZhengAt:Date.now() }) : null; }, { label:'鬥技之證超換收回・還原' });
+    list[idx].restoredAt = Date.now();
+    await setDoc(bkRef, { list:list, uid:uid }, { merge:false });
+    return { ok:true, at:ent.at, heroes:ent.heroes || [] };
   };
 
   // ════════════════════════════════════════════════════════════════

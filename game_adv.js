@@ -28153,6 +28153,8 @@ function _buildSafeData() {
     //   來源:localStorage lxps_arena_zheng_total / lxps_arena_zheng_lifetime(由 arena.js 維護)
     arenaZhengHeld:     (function(){ try{ var n=parseInt(localStorage.getItem('lxps_arena_zheng_total'),10); return isNaN(n)?0:Math.max(0,n); }catch(_){ return 0; } })(),
     arenaZhengLifetime: (function(){ try{ var n=parseInt(localStorage.getItem('lxps_arena_zheng_lifetime'),10); return isNaN(n)?0:Math.max(0,n); }catch(_){ return 0; } })(),
+    // ★ v5.524.7 — 鬥技之證最後一次變動的時間(登入時用來判斷本機/雲端哪一份比較新,不再取較大值)
+    arenaZhengAt:       (function(){ try{ var n=parseInt(localStorage.getItem('lxps_arena_zheng_at'),10); return isNaN(n)?0:Math.max(0,n); }catch(_){ return 0; } })(),
     // ★ v1.0.20260428 — 跨關卡持久已答對題目(按科目分類)
     //   字串版用來繞過 Firebase merge:true 不會刪除 map key 的限制
     persistentCorrectQuestions: _persistentCorrectQuestions,
@@ -30207,14 +30209,28 @@ function _applySafeData(raw) {
   try {
     var _cloudHeldZ = (typeof data.arenaZhengHeld === 'number' && data.arenaZhengHeld >= 0) ? Math.floor(data.arenaZhengHeld) : null;
     var _cloudLifeZ = (typeof data.arenaZhengLifetime === 'number' && data.arenaZhengLifetime >= 0) ? Math.floor(data.arenaZhengLifetime) : null;
-    if(_cloudHeldZ !== null || _cloudLifeZ !== null){
+    /* ★ v5.524.7(老師「鬥技之證使用後不會扣掉」)— 不再「本機、雲端取較大值」。
+       舊版取較大值 ⇒ ①共用 iPad 本機鍵不分帳號,下一位同學登入就繼承上一位的證;
+                      ②在別台用掉後回到這台,本機舊的高數字又把用掉的證救回來 ⇒ 可以重複兌換。
+       新版:本機數字只有「是本人的(lxps_arena_zheng_uid)、而且比雲端那份新(lxps_arena_zheng_at > 雲端 arenaZhengAt/老師改動戳記)」才採用
+       (上次存檔沒傳成功的情況);其餘一律以雲端為準。累積(lifetime)仍只增不減,但別人的本機累積不算。 */
+    var _uidNowZ = String(window._gUserId || '');
+    if(_uidNowZ){
+      var _ownerZ = ''; try{ _ownerZ = localStorage.getItem('lxps_arena_zheng_uid') || ''; }catch(_){}
+      var _mineZ = (_ownerZ === _uidNowZ);
+      var _localAtZ = parseInt(localStorage.getItem('lxps_arena_zheng_at'), 10); if(isNaN(_localAtZ) || _localAtZ < 0) _localAtZ = 0;
+      var _cloudAtZ = Math.max(+data.arenaZhengAt || 0, +data._authoritativeRestoreAt || 0);
       var _localHeldZ = parseInt(localStorage.getItem('lxps_arena_zheng_total'), 10); if(isNaN(_localHeldZ) || _localHeldZ < 0) _localHeldZ = 0;
       var _localLifeZ = parseInt(localStorage.getItem('lxps_arena_zheng_lifetime'), 10); if(isNaN(_localLifeZ) || _localLifeZ < 0) _localLifeZ = 0;
-      var _finalHeldZ = Math.max(_localHeldZ, (_cloudHeldZ !== null ? _cloudHeldZ : 0));
+      if(!_mineZ){ _localHeldZ = 0; _localLifeZ = 0; _localAtZ = 0; }   // 別人的(或還沒有戳記的舊資料)⇒ 不採用
+      var _useLocalZ = _mineZ && (_cloudHeldZ === null || _localAtZ > _cloudAtZ);
+      var _finalHeldZ = _useLocalZ ? _localHeldZ : (_cloudHeldZ !== null ? _cloudHeldZ : 0);
       // 累積(lifetime)只增不減,且永遠 >= 持有量
       var _finalLifeZ = Math.max(_localLifeZ, (_cloudLifeZ !== null ? _cloudLifeZ : 0), _finalHeldZ);
       localStorage.setItem('lxps_arena_zheng_total', String(_finalHeldZ));
       localStorage.setItem('lxps_arena_zheng_lifetime', String(_finalLifeZ));
+      localStorage.setItem('lxps_arena_zheng_uid', _uidNowZ);
+      localStorage.setItem('lxps_arena_zheng_at', String(_useLocalZ ? _localAtZ : _cloudAtZ));
       // 同步今日 daily state JSON(若存在),避免大廳讀到舊持有量
       try {
         var _drawZ = localStorage.getItem('lxps_arena_daily_v1');
@@ -30227,8 +30243,9 @@ function _applySafeData(raw) {
           }
         }
       } catch(_eDailyZ){}
-      console.log('[鬥技之證 雲端還原 v3.15.37] held=' + _finalHeldZ + ' lifetime=' + _finalLifeZ
-        + '(本機 held=' + _localHeldZ + ' 雲端 held=' + (_cloudHeldZ === null ? 'n/a' : _cloudHeldZ) + ')');
+      console.log('[鬥技之證 雲端還原 v5.524.7] held=' + _finalHeldZ + ' lifetime=' + _finalLifeZ
+        + '(本機 held=' + _localHeldZ + (_mineZ ? '' : '・非本人不採用') + ' 雲端 held=' + (_cloudHeldZ === null ? 'n/a' : _cloudHeldZ)
+        + ' 採用=' + (_useLocalZ ? '本機(較新)' : '雲端') + ')');
     }
   } catch(_eArenaZhengApply){ console.warn('[鬥技之證 雲端還原 v3.15.37] 失敗', _eArenaZhengApply); }
 
@@ -41289,7 +41306,22 @@ function _arenaShowExchangePlaceholder(){
             var ok = (typeof window._arenaSpendZheng === 'function') ? window._arenaSpendZheng(cost) : false;
             if(!ok){ _arenaToast('🎖 鬥技之證不足,兌換取消'); try{ ov.remove(); }catch(_){} _arenaShowExchangePlaceholder(); return; }
             // 2) 發放
-            var resultMsg = _arenaGrantExchangeItem(it);
+            // ★ v5.524.7 — 發放時帶來源標籤(背包/召喚卷帳本都記「兌換:鬥技場商店」),並把這筆兌換寫進雲端帳本
+            //   _arenaExchLog(只增不減)⇒ 老師的「🎖 鬥技之證超換清查」可以準確算出每位同學花了多少證。
+            var _prevSrcX = window._ticketGrantSrc;
+            var resultMsg;
+            try{ window._ticketGrantSrc = '兌換:鬥技場商店'; resultMsg = _arenaGrantExchangeItem(it); }
+            finally{ window._ticketGrantSrc = _prevSrcX; }
+            try{
+              if(typeof window._lxpsCloudInstantUnlock === 'function' && window._fbFns && typeof window._fbFns.arrayUnion === 'function'){
+                var _xHeld = (typeof window._arenaGetZhengTotal === 'function') ? window._arenaGetZhengTotal() : 0;
+                window._lxpsCloudInstantUnlock(
+                  { _arenaExchLog: window._fbFns.arrayUnion({ id: String(it.id || ''), cost: cost, at: Date.now(), left: _xHeld,
+                      uid: String(window._gUserId || '').slice(0, 12), k: Math.random().toString(36).slice(2, 7) }) },
+                  '鬥技場兌換:' + (it.name || it.id)
+                );
+              }
+            }catch(_eXl){}
             // ★ v3.28.0 需求 4:寫入本地交換記錄(綁 uid;不影響雲端權威資料)
             try{ _arenaLogExchange(it, resultMsg); }catch(_){}
             // 3) 雲存(把扣證 + 發放一起存)
