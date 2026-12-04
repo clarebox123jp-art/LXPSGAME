@@ -95103,11 +95103,36 @@ window._FM_DEFS = {
     wave:  { glow:'rgba(80,200,255,0.5)',   ring:'#5ad2ff', parts:[['bubble',['#e8fbff','#9fe6ff','#5ad2ff'],'rise',6],['spark',['#ffffff','#bff3ff'],'twinkle',3],['streak',['#ffffff','#9fe6ff'],'swim',1]] },
     ball:  { glow:'rgba(255,210,90,0.55)',  ring:'#ffd25a', parts:[['ball',['#ffcf5a','#e8a63a'],'fall',3],['bead',['#ff4a4a','#ffd23a','#3ac46a','#4a8cff','#ffffff'],'twinkle',5],['petal',['#ffffff'],'fall',2]] },
     lily:  { glow:'rgba(200,190,255,0.55)', ring:'#d8d0ff', parts:[['petal',['#ffffff','#f4efff','#e6ddff'],'fall',6],['star',['#ffffff','#cfe0ff','#e2c8ff'],'twinkle',4],['orb',['#bfe6ff'],'float',1]] },
-    fish:  { glow:'rgba(150,200,255,0.55)', ring:'#bcd8ff', parts:[['fish',['#ffffff','#d8ecff','#a8d0ff'],'swim',4],['bubble',['#e8f6ff','#a8d0ff'],'rise',3],['star',['#ffffff','#ffe9a8'],'twinkle',3]] }
+    fish:  { glow:'rgba(150,200,255,0.55)', ring:'#bcd8ff', parts:[['fish',['#ffffff','#d8ecff','#a8d0ff'],'swim',4],['bubble',['#e8f6ff','#a8d0ff'],'rise',3],['star',['#ffffff','#ffe9a8'],'twinkle',3]] },
+    /* ★ v5.553.0 UR 圖鑑主題 */
+    angel: { glow:'rgba(255,235,170,0.55)', ring:'#ffe9a8', parts:[['petal',['#ffffff','#fff6d8','#ffe9a8'],'fall',5],['spark',['#ffd1f0','#c8f0ff','#fff3a8','#d8c8ff'],'rise',4],['star',['#ffffff','#ffe27a'],'twinkle',3]] },
+    blade: { glow:'rgba(200,90,255,0.5)',   ring:'#d48aff', parts:[['streak',['#ffffff','#e0b0ff','#ff6aa8'],'swim',3],['spark',['#ffe0ff','#c87aff','#ff5a8a'],'rise',5],['star',['#ffffff','#e8c8ff'],'twinkle',3]] },
+    rune:  { glow:'rgba(120,170,255,0.55)', ring:'#9cc0ff', parts:[['spark',['#ffffff','#bcd6ff','#ffd96a'],'rise',5],['star',['#ffe27a','#ffffff'],'twinkle',4],['orb',['#7aa8ff','#ffd96a'],'float',2]] },
+    mech:  { glow:'rgba(60,230,255,0.5)',   ring:'#5ae8ff', parts:[['streak',['#ffffff','#7af0ff'],'swim',3],['spark',['#e0fdff','#5ae8ff','#ff7a5a'],'rise',5],['orb',['#5ae8ff'],'float',2]] },
+    amaterasu: { glow:'rgba(255,170,80,0.55)', ring:'#ffc46a', parts:[['petal',['#ffffff','#ffd6e6','#ffb3cf'],'fall',5],['spark',['#fff2b0','#ffc84a','#ff8a3a'],'rise',4],['orb',['#ffb84a'],'float',1]] },
+    moon:  { glow:'rgba(170,190,255,0.55)', ring:'#c8d4ff', parts:[['star',['#ffffff','#d8e4ff','#c8b8ff'],'twinkle',5],['petal',['#ffffff','#e8eeff'],'fall',3],['orb',['#b8ccff'],'float',2]] },
+    mazu:  { glow:'rgba(255,120,90,0.45)',  ring:'#ffb06a', parts:[['bubble',['#e8fbff','#9fe6ff'],'rise',4],['petal',['#ff6a6a','#ffd26a','#ffffff'],'fall',4],['spark',['#fff3b0','#ffd26a'],'twinkle',3]] },
+    navy:  { glow:'rgba(90,160,255,0.5)',   ring:'#8ec4ff', parts:[['streak',['#ffffff','#bfe0ff'],'swim',3],['bubble',['#e8f6ff','#8ec4ff'],'rise',4],['spark',['#ffe27a','#ffffff'],'twinkle',3]] }
   };
+  /* ★ v5.553.0(老師 2026-12-04 22:50「這新的六隻ssr圖鑑動態風格改成用在UR角色。SSR保持靜態圖片就好。」)
+     ⇒ 圖鑑動態(主題粒子＋呼吸飄動)只給 8 位 UR(任何立繪/造型都套);六位部族 SSR 的圖鑑、戰鬥卡片、爆發切入全部回到靜態。
+     稀有度一律問 _getHeroRarity(唯一權威);新 UR 沒列在表上 ⇒ 用 rune 主題。 */
+  var UR_CODEX_FX = { '藝天使．克雷爾':'angel', '魔劍姬‧伊莉雅':'blade', '主神奧汀':'rune', '究極神兵':'mech',
+                      '天照大神':'amaterasu', '月讀大神':'moon', '媽祖':'mazu', '鄭成功':'navy' };
+  W._LXPS_UR_CODEX_FX = UR_CODEX_FX;
+  function _urCodexFx(name){
+    try{
+      var r = (typeof W._getHeroRarity === 'function') ? W._getHeroRarity(name) : null;
+      if(r !== 'UR') return null;
+      var k = UR_CODEX_FX[name];
+      return (k && THEMES[k]) ? k : 'rune';
+    }catch(_){ return null; }
+  }
+  W._urCodexFx = _urCodexFx;
 
   function _skinOf(name){
     try{
+      return null;   // ★ v5.553.0 老師:SSR 保持靜態 ⇒ 六位部族勇士的戰鬥卡片/爆發切入特效停用(資料保留,改回只要拿掉這行)
       var FX = W._TWI_ANIME_FX; if(!name || !FX || !FX[name] || !THEMES[FX[name]]) return null;
       var ch = (typeof _heroPortraitChoice !== 'undefined' && _heroPortraitChoice) ? _heroPortraitChoice[name] : null;
       return (!ch || ch === 'default') ? FX[name] : null;   // 只在穿預設(動漫)立繪時;切到傳說原畫不畫
@@ -95222,7 +95247,7 @@ window._FM_DEFS = {
       if(!side) return;
       _clear(side);
       if(img) img.classList.remove('twisk-idle');
-      var fx = _skinOf(name);
+      var fx = _urCodexFx(name);   // ★ v5.553.0 圖鑑動態只給 UR
       if(!fx) return;
       if(getComputedStyle(side).position === 'static') side.style.position = 'relative';
       var L = _layer(fx, 34, 1.15, false);
