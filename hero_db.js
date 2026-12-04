@@ -9116,7 +9116,8 @@ var _LXPS_HERO_SD = {
     try{ _put(HERO_SKILL_EFFECTS, n, H.tags); }catch(_){}
     try{ _put(_TRAIT_LV_INFO, n, H.trLv); }catch(_){}
     try{ _put(HERO_IMG_POS, n, ['176% auto','center 20%']); }catch(_){}
-    try{ _put(HERO_IMGS, n, './' + encodeURIComponent(n + '.webp')); }catch(_){}
+    try{ var _tiv = { '鬼湖百合公主・巴冷':'2' }[n];   // ★ v5.544.0 同名立繪重繪時 bump(巴冷:蛇身修正),避免快取舊圖
+      _put(HERO_IMGS, n, './' + encodeURIComponent(n + '.webp') + (_tiv ? '?v=' + _tiv : '')); }catch(_){}
     CN2.skillMap[H.s1.n] = { who:n, slot:'s1', fx:H.s1.fx, hero:1 };
     CN2.skillMap[H.s2.n] = { who:n, slot:'s2', fx:H.s2.fx, hero:1 };
     CN2.skillMap[H.bu.n] = { who:n, slot:'burst', fx:H.bu.fx, hero:1 };
