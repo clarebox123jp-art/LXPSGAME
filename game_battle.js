@@ -19832,12 +19832,13 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   // ★ v5.548.0 — 台灣部族傳說勇士 SSR 爆發動畫(第一批 2 位,舊畫風)
   // ★ v5.556.0 — 老師 12-04「全部的圖片換成這六張,動畫也用這些生」＋「兩種皮膚動畫都留著播放」:預設(動漫風立繪)改播「<名>_動漫風動畫.mp4」;
   //   舊畫風「傳說原畫」造型(twi_*_classic)用 skinUrls 播舊畫風影片(瓦旦/比勇已有;其餘 4 位下一批補,補上前暫播動漫風版)。新檔名 ⇒ 不需 bump _BV_ASSET_VER。
+  // ★ v5.558.0 — 其餘 4 位(馬耀/拉瓦斯/巴冷/希瑪拉歐)的「傳說原畫」舊畫風爆發影片補齊:<名>_傳說原畫動畫.mp4(Gemini 生成、剪成 3 秒 540×960)。
   '射日勇士・瓦旦': { url: _BV_RAW('射日勇士・瓦旦_動漫風動畫.mp4'), skinUrls:{ twi_wadan_classic:_BV_RAW('射日勇士・瓦旦動畫.mp4') } },
   '玉山取火獵人・比勇': { url: _BV_RAW('玉山取火獵人・比勇_動漫風動畫.mp4'), skinUrls:{ twi_biyong_classic:_BV_RAW('玉山取火獵人・比勇動畫.mp4') } },
-  '海岸守護勇士・馬耀': { url: _BV_RAW('海岸守護勇士・馬耀_動漫風動畫.mp4') },
-  '五年祭刺球手・拉瓦斯': { url: _BV_RAW('五年祭刺球手・拉瓦斯_動漫風動畫.mp4') },
-  '鬼湖百合公主・巴冷': { url: _BV_RAW('鬼湖百合公主・巴冷_動漫風動畫.mp4') },
-  '拼板舟飛魚勇士・希瑪拉歐': { url: _BV_RAW('拼板舟飛魚勇士・希瑪拉歐_動漫風動畫.mp4') },
+  '海岸守護勇士・馬耀': { url: _BV_RAW('海岸守護勇士・馬耀_動漫風動畫.mp4'), skinUrls:{ twi_mayaw_classic:_BV_RAW('海岸守護勇士・馬耀_傳說原畫動畫.mp4') } },
+  '五年祭刺球手・拉瓦斯': { url: _BV_RAW('五年祭刺球手・拉瓦斯_動漫風動畫.mp4'), skinUrls:{ twi_lavas_classic:_BV_RAW('五年祭刺球手・拉瓦斯_傳說原畫動畫.mp4') } },
+  '鬼湖百合公主・巴冷': { url: _BV_RAW('鬼湖百合公主・巴冷_動漫風動畫.mp4'), skinUrls:{ twi_baleng_classic:_BV_RAW('鬼湖百合公主・巴冷_傳說原畫動畫.mp4') } },
+  '拼板舟飛魚勇士・希瑪拉歐': { url: _BV_RAW('拼板舟飛魚勇士・希瑪拉歐_動漫風動畫.mp4'), skinUrls:{ twi_simalaw_classic:_BV_RAW('拼板舟飛魚勇士・希瑪拉歐_傳說原畫動畫.mp4') } },
   // ★ v5.412.0(2026-11-15)— 中國關《繪卷新章》七位 SSR 爆發動畫(老師 Gemini 生成、Claude 剪成 6 秒 540×960 輕量版;只有音效)。
   //   標準流程一筆=戰鬥爆發+圖鑑欣賞雙處自動生效;七位皆招募英雄、無 BOSS 版 ⇒ 不帶 bossSide;新檔名無舊快取 ⇒ 不需 bump _BV_ASSET_VER。
   //   影片未上傳前 _playBurstVideo 的 onerror/5s 兜底自動退回 BURST_GIF_DB 既有 GIF。
