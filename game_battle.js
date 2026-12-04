@@ -88275,6 +88275,149 @@ function _showNewHeroAnnouncement(forceShow){
     }catch(_eTw2Card){ console.warn('[v5.311.0 寶島二部曲介紹卡]', _eTw2Card); return ''; }
   };
 
+  // ★★ v5.559.0(2026-12-05·老師「近期活動與新角色 新增 台灣第三關和原住民部落傳說勇士的介紹」＋「還有新至寶」)★★
+  //   台灣第三章《部族傳說》介紹卡:6 段傳說關卡 ＋ 6 位傳說勇士 SSR ＋ 6 件新至寶(勇士專屬效果)＋ 部族羈絆 ＋ 動漫立繪/傳說原畫。
+  //   ★ 全部即時讀 hero_db.js window._TWI(heroes/bosses/treasure.excl)與 _TWI_CLASSIC_SKINS,星級、建議等級、至寶效果零手抄,
+  //     日後調整(例如星級重算)本卡自動跟上;_TWI 不存在時整張卡不列出。
+  //   ★ 文化原則:傳說文字直接沿用登錄表 lore(已註明各部落版本不同),勇士是傳說角色而非真實人物;卡尾附尊重文化提醒。
+  //   ★ 鐵律 1.232 簡單風/精緻風雙版;純顯示層,零機制改動。
+  const buildTwiTribeSection = function(){
+    const T = window._TWI;
+    if(!T || !Array.isArray(T.bosses) || !T.bosses.length || !Array.isArray(T.heroes)) return '';
+    const _cu = (window._artStyle === 'cute');
+    const _TT = function(c, p){ return _cu ? c : p; };
+    try{
+      const _heroOf = {}; T.heroes.forEach(function(H){ if(H && H.name) _heroOf[H.name] = H; });
+      const _ROLE = { dmg:['⚔ 輸出','#ff9a7a'], heal:['💚 治療','#8fe6a0'], ctrl:['🌀 控場','#9fc8ff'], tank:['🛡 坦克','#ffd27a'] };
+      const _stars = function(n){ return '★'.repeat(Math.max(0, n | 0)); };
+      const _sv = T.bosses.map(function(b){ return b.stars | 0; }).filter(function(n){ return n > 0; });
+      const _sMin = _sv.length ? Math.min.apply(null, _sv) : 0, _sMax = _sv.length ? Math.max.apply(null, _sv) : 0;
+      const _sTxt = _sMin ? ('★' + _sMin + (_sMax !== _sMin ? '～★' + _sMax : '')) : '';
+      const _N = T.bosses.length;
+      const _ACC = '#ffb870';
+
+      // ── 頂部:六勇士群像橫幅 ──
+      const _banner = '<div style="margin-bottom:14px;border-radius:14px;overflow:hidden;border:2px solid rgba(255,184,112,0.6);box-shadow:0 6px 22px rgba(0,0,0,0.45);background:radial-gradient(ellipse at top,rgba(120,70,30,0.55),rgba(20,10,6,0.95));padding:14px 12px 12px;">'
+        + '<div style="text-align:center;font-size:clamp(21px,2.8vw,29px);font-weight:900;color:#fff;text-shadow:0 0 12px rgba(255,170,80,0.9),0 2px 6px #000;line-height:1.3;">'
+        +   _TT('🪶 台灣第三章《部族傳說》開啟!' + _N + ' 位傳說勇士等你結識!', '🪶 台灣第三章《部族傳說》—— ' + _N + ' 段原住民族傳說・' + _N + ' 位傳說勇士')
+        + '</div>'
+        + '<div style="text-align:center;font-size:15px;color:#ffe6c8;margin:4px 0 12px;line-height:1.55;">'
+        +   _TT('走進泰雅、布農、阿美、排灣、魯凱、達悟的傳說故事,通過試煉,勇士就會加入你的隊伍!',
+                '以課本中的泰雅、布農、阿美、排灣、魯凱、達悟族傳說為主題;通過傳說試煉即可結識該族傳說勇士(SSR)')
+        +   (_sTxt ? ('<br>' + _nwChip('🎯 ' + _TT('難度 ', '難度 ') + _sTxt, '#ffd34d') + _nwChip('🚫 ' + _TT('抽不到!只能闖關得到', '不進召喚池・僅限闖關取得'), '#ff9a9a')) : '')
+        + '</div>'
+        + '<div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));">'
+        + T.heroes.map(function(H){
+            return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+              + _nwFace(H.name, H.emoji, 92, 124, _ACC, 12)
+              + '<div style="font-size:12px;font-weight:900;color:#ffd9a8;">' + _nwEsc(H.tribe || '') + '</div>'
+              + '<div style="font-size:12px;color:#fff3e4;font-weight:800;text-align:center;line-height:1.25;">' + _nwEsc(H.name) + '</div>'
+              + '</div>';
+          }).join('')
+        + '</div></div>';
+
+      // ── 怎麼玩 ──
+      const _how = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;">'
+        + [ ['🗺️', _TT('打開台灣地圖,按右上角「第三章」', '台灣地圖右上角切換「第三章」')],
+            ['📚', _TT('先讀「傳說預習」,認識這一族的故事', '先閱讀各關「傳說預習」再挑戰')],
+            ['🪶', _TT('第一次通過試煉,傳說勇士一定加入!', '首次通過試煉,傳說勇士必定加入')],
+            ['💎', _TT('每次打贏有 25% 機率拿到勇士的至寶', '每次勝利 25% 機率掉落該勇士至寶')] ].map(function(x, i){
+            return '<div style="flex:1 1 200px;display:flex;gap:10px;align-items:center;background:rgba(70,40,20,0.5);border:1.5px solid rgba(255,184,112,0.5);border-radius:10px;padding:9px 12px;">'
+              + '<span style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:' + _ACC + ';color:#2a1404;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;">' + (i + 1) + '</span>'
+              + '<span style="font-size:22px;">' + x[0] + '</span>'
+              + '<span style="font-size:15px;color:#fff3e4;font-weight:800;line-height:1.45;">' + x[1] + '</span></div>';
+          }).join('')
+        + '</div>';
+
+      // ── 單一傳說卡(場景＋BOSS＋傳說＋勇士＋至寶)──
+      const _tile = function(b){
+        const H = _heroOf[b.hero] || {};
+        const t = b.treasure || {};
+        const _ec = (_NW_ELEM[b.elem] || [])[2] || _ACC;
+        const _hc = (_NW_ELEM[H.elem] || [])[2] || _ACC;
+        const _ro = _ROLE[H.role] || null;
+        const _ex = (t.excl && t.excl.text) ? t.excl.text : '';
+        const _base = String(t.abilityText || '').split('【專屬】')[0].replace(/[;；]\s*$/, '');
+        const _tr = H.tr || {};
+        return '<div style="background:rgba(40,22,10,0.62);border:2px solid ' + _ec + 'aa;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">'
+          // 場景＋BOSS
+          + '<div style="position:relative;height:150px;background:#140a04;">'
+          +   '<img src="' + _nwImg(b.img && b.img.scene) + '" alt="' + _nwEsc(b.location) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.92;" onerror="this.style.display=\'none\';" />'
+          +   '<div style="position:absolute;right:8px;bottom:8px;width:96px;height:120px;border-radius:10px;overflow:hidden;border:2px solid ' + _ec + ';background:radial-gradient(circle,' + _ec + '33,rgba(0,0,0,0.6));display:flex;align-items:center;justify-content:center;">'
+          +     '<span style="font-size:44px;">' + (b.emoji || '👹') + '</span>'
+          +     '<img src="' + _nwImg(b.img && b.img.boss) + '" alt="' + _nwEsc(b.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;" onerror="this.style.display=\'none\';" />'
+          +   '</div>'
+          +   '<span style="position:absolute;left:8px;top:8px;font-size:14px;font-weight:900;color:#2a1a00;background:#ffd34d;border-radius:8px;padding:2px 9px;letter-spacing:1px;">' + _stars(b.stars) + '</span>'
+          +   '<div style="position:absolute;left:0;bottom:0;right:112px;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(16,8,2,0.92));">'
+          +     '<div style="font-size:clamp(18px,2.1vw,22px);font-weight:900;color:#fff;text-shadow:0 2px 4px #000;">' + (b.icon || '📍') + ' ' + _nwEsc((b.preview && b.preview.title) || b.location) + '</div>'
+          +     '<div style="font-size:14px;color:' + _ec + ';font-weight:800;text-shadow:0 1px 3px #000;">' + _TT('傳說難關:', '試煉 BOSS:') + _nwEsc(b.name) + '</div>'
+          +   '</div>'
+          + '</div>'
+          + '<div style="padding:10px 12px;display:flex;flex-direction:column;gap:9px;">'
+          +   '<div>' + _nwChip('📍 ' + _nwEsc(b.location), '#ffd9a8') + _nwElemChip(b.elem) + ' ' + _nwChip('📈 ' + _TT('建議等級 Lv.', '建議 Lv.') + (b.suggestLv || '?'), '#a8e8ff') + '</div>'
+          // 傳說故事
+          +   '<div style="font-size:15px;color:#fff1e0;line-height:1.65;background:rgba(0,0,0,0.25);border-left:3px solid ' + _ACC + ';border-radius:6px;padding:8px 10px;">📜 ' + _nwEsc(H.lore || b.lore || '') + '</div>'
+          // 勇士
+          +   '<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,0.3);border:1.5px solid ' + _hc + '99;border-radius:10px;padding:8px;">'
+          +     _nwFace(b.hero, H.emoji, 72, 96, _hc, 10)
+          +     '<div style="flex:1 1 auto;min-width:0;">'
+          +       '<div style="font-size:16px;font-weight:900;color:#ffe2b0;">🪶 ' + _nwEsc(b.hero) + ' <span style="font-size:12px;color:#fff;background:#cc66ff;border-radius:6px;padding:1px 7px;display:inline-block;vertical-align:middle;">SSR</span></div>'
+          +       '<div style="margin:3px 0;">' + _nwChip(_nwEsc(H.tribe || ''), '#ffd9a8') + _nwElemChip(H.elem) + (_ro ? (' ' + _nwChip(_ro[0], _ro[1])) : '') + '</div>'
+          +       (_tr.name ? ('<div style="font-size:14px;color:#fff3e4;line-height:1.55;"><b style="color:#ffd27a;">' + (_tr.icon || '✨') + ' ' + _TT('天賦「', '獨特天賦「') + _nwEsc(_tr.name) + '」</b>:' + _nwEsc(_tr.sd || _tr.desc || '') + '</div>') : '')
+          +       '<div style="font-size:13px;color:#e8d8c8;margin-top:4px;line-height:1.5;">'
+          +         (H.s1 ? ('🔹 ' + _nwEsc(H.s1.n) + '　') : '') + (H.s2 ? ('🔹 ' + _nwEsc(H.s2.n) + '　') : '') + (H.bu ? ('💥 ' + _TT('大絕:', '爆發:') + _nwEsc(H.bu.n)) : '')
+          +       '</div>'
+          +     '</div>'
+          +   '</div>'
+          // 至寶
+          +   '<div style="display:flex;gap:10px;align-items:center;background:rgba(0,0,0,0.3);border:1.5px solid #ffaa22aa;border-radius:10px;padding:8px;">'
+          +     '<div style="position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:10px;border:2px solid #ffaa22;overflow:hidden;background:radial-gradient(circle,#ffaa2233,rgba(0,0,0,0.6));display:flex;align-items:center;justify-content:center;">'
+          +       '<span style="font-size:30px;">' + (t.icon || '💎') + '</span>'
+          +       '<img src="' + _nwImg(t.file) + '" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';" />'
+          +     '</div>'
+          +     '<div style="flex:1 1 auto;min-width:0;">'
+          +       '<div style="font-size:15px;font-weight:900;color:#ffaa22;">💎 ' + _TT('新至寶 ', '新至寶・') + _nwEsc(t.name) + ' <span style="font-size:12px;color:#fff;background:#ffaa22;border-radius:6px;padding:1px 7px;display:inline-block;vertical-align:middle;text-align:center;">傳說' + _rarStarsHtml('傳說') + '</span></div>'
+          +       '<div style="font-size:13px;color:#fff3e4;line-height:1.5;margin-top:2px;">' + _nwEsc(_base) + '</div>'
+          +       (_ex ? ('<div style="font-size:13px;color:#ffe08a;line-height:1.5;margin-top:3px;font-weight:800;">⭐ ' + _TT('給' + _nwEsc((b.hero.split('・')[1]) || b.hero) + '戴上還有專屬效果:', '專屬效果(裝備給' + _nwEsc((b.hero.split('・')[1]) || b.hero) + '):') + _nwEsc(_ex) + '</div>') : '')
+          +     '</div>'
+          +   '</div>'
+          + '</div></div>';
+      };
+      const _grid = '<div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:12px;">' + T.bosses.map(_tile).join('') + '</div>';
+
+      // ── 部族羈絆 ＋ 新造型/影片 ──
+      const _box = function(title, color, body){
+        return '<div style="background:rgba(50,30,14,0.45);border:2px solid ' + color + '88;border-radius:12px;padding:12px 14px;">'
+          + '<div style="font-size:19px;font-weight:900;color:' + color + ';margin-bottom:6px;">' + title + '</div>'
+          + '<div style="font-size:15px;color:#fff3e4;line-height:1.7;">' + body + '</div></div>';
+      };
+      const _skinN = (window._TWI_CLASSIC_SKINS && window._TWI_CLASSIC_SKINS.length) || 0;
+      const _extra = '<div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:14px;">'
+        + _box('🪶 ' + _TT('部族羈絆', '部族羈絆'), '#ffd27a',
+            _TT('同一隊放越多位傳說勇士越強!<br>・2 位:全隊受到的傷害 -5%<br>・3 位:每回合全隊補 3% 血<br>・4 位:全隊傷害 +10%',
+                '出戰隊伍中的部族傳說勇士人數:<br>・2 位:全隊受傷 -5%<br>・3 位:每回合全隊恢復最大 HP 3%<br>・4 位:全隊傷害 +10%(效果累加;鬥技場減半)'))
+        + _box('💎 ' + _TT('至寶怎麼升級?', '至寶升級'), '#ffaa22',
+            _TT('拿到至寶後,重玩這一關,在 BOSS 戰答對題目就能累積至寶經驗!至寶升級後,專屬效果的百分比也會一起變強。',
+                '取得至寶後重玩該關,BOSS 戰答對可累積至寶經驗;等級提升時基礎數值與專屬效果的百分比同步成長。已擁有至寶時勝利改得賣錢物品。'))
+        + (_skinN ? _box('🎨 ' + _TT('動漫風立繪 + 爆發動畫', '動漫風立繪與爆發動畫'), '#ff9ad5',
+            _TT('六位勇士都換上全新的動漫風立繪,放大絕還有專屬爆發動畫!喜歡原本畫風的話,可以到不可思議超商「肖像」買「傳說原畫」造型,一樣有爆發動畫喔!',
+                '六位勇士預設為動漫風立繪,並附專屬爆發動畫;原畫風「傳說原畫」造型於不可思議超商「肖像」分類販售;兩種造型皆有專屬爆發動畫。')) : '')
+        + _box('🎵 ' + _TT('每一關都有專屬音樂', '六關專屬 BOSS 曲'), '#9fd8ff',
+            _TT('六段傳說各有自己的 BOSS 戰音樂,邊打邊感受不同部族的氣氛!每關 BOSS 身邊還有 2 隻精英怪,要小心!',
+                '六關各有專屬 BOSS 戰配樂;BOSS 戰為「精英・BOSS・精英」三體同場,請以完整隊伍挑戰。'))
+        + '</div>';
+
+      const _tips = '<div style="margin-top:14px;padding:12px 16px;background:rgba(70,40,18,0.55);border-left:4px solid ' + _ACC + ';border-radius:8px;font-size:16px;color:#fff1e0;line-height:1.75;">'
+        + _TT('🙏 這些故事是各族祖先口耳相傳的傳說,不同部落講的版本會有些不一樣。遊戲裡的勇士是依照傳說設計的角色,不是真實的人。認識傳說的時候,也要記得尊重每一族的文化喔!<br>🏅 每一關都有首次通關獎章,收集看看吧!',
+              '🙏 本章故事取材自各族口傳傳說,各部落流傳版本略有差異;遊戲中的勇士為依傳說設計的角色,並非真實人物,敬請以尊重的心認識每一族的文化。<br>🏅 每關附首次通關獎章與預習章節、專屬題庫。')
+        + '</div>';
+
+      return '<div class="new-hero-method-card" style="padding:18px 20px;border-color:rgba(255,184,112,0.6);">'
+        + _banner + _how + _grid + _extra + _tips
+        + '</div>';
+    }catch(_eTwiCard){ console.warn('[v5.559.0 部族傳說介紹卡]', _eTwiCard); return ''; }
+  };
+
   // ★★ v5.368.0(2026-11-09・老師「近期活動與內容新增『魂格系統』介紹」·鐵律1.232 簡單風/精緻風雙版)★★
   //   資料全部即時讀 window._FM_DEFS / _FM_SOUL / _fmBuildPublic / _fmDescFx(與編組頁、陣型推薦同一份),數值以後調整這張卡自動跟著變;
   //   陣型系統檔案沒載入(_FM_DEFS 不存在)⇒ 整張卡不列出。
@@ -88402,6 +88545,10 @@ function _showNewHeroAnnouncement(forceShow){
   };
 
   const _themes = [
+    // ★ v5.559.0 — 台灣第三章《部族傳說》＋六位傳說勇士 SSR＋六件新至寶介紹卡(最新內容置頂;_TWI 登錄表缺席時整張不列出)
+    ...((window._TWI && window._TWI.bosses && window._TWI.heroes) ? [
+      { id:'twi', emoji:'🪶', accent:'#ffb870', title:'NEW!台灣第三章《部族傳說》・六位傳說勇士', sub:'泰雅・布農・阿美・排灣・魯凱・達悟 6 段傳說 · 6 位 SSR 勇士 · 6 件新至寶(勇士專屬效果)· 部族羈絆',
+        imgs:[_nwPortrait('射日勇士・瓦旦'), _nwPortrait('鬼湖百合公主・巴冷'), _nwPortrait('拼板舟飛魚勇士・希瑪拉歐')], detail: buildTwiTribeSection() } ] : []),
     // ★ v5.398.0 — 裝備研磨/洗鍊介紹卡(最新內容置頂)
     { id:'forge', emoji:'🧪', accent:'#7fd0ff', title:'NEW!裝備研磨 × 洗鍊・鐵匠來教你', sub:'研磨讓詞條變強(大成功數值翻倍)· 洗鍊換成新詞條 · 超商/鬥技場/BOSS/召喚星空都拿得到',
       imgs:[(typeof HERO_IMGS !== 'undefined' && HERO_IMGS['鐵匠']) || ''], detail: buildForgeSection() },

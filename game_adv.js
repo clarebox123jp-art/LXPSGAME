@@ -10757,7 +10757,7 @@ window._showTaiwanMap = function(){
       };
       _chWrap.appendChild(_mkTab(1, '第一章', '環島歷險記 ★4～★6'));
       _chWrap.appendChild(_mkTab(2, '第二章', '寶島二部曲 ★3～★7'));
-      if(window._TWI && window._TWI.leftIds) _chWrap.appendChild(_mkTab(3, '第三章 🆕', '部族傳說 ★6'));   // ★ v5.541.0
+      if(window._TWI && window._TWI.leftIds) _chWrap.appendChild(_mkTab(3, '第三章 🆕', '部族傳說 ★9'));   // ★ v5.559.0 老師 12-05「副標『部族傳說 ★6』改成★9」(v5.557.0 星級重算後第三章為★9) ｜★ v5.541.0
       header.appendChild(_chWrap);
       if(_twCh === 3){
         const _sub3 = header.querySelector('.tw-map-sub');
