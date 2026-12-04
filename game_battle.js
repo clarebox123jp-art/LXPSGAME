@@ -72172,7 +72172,7 @@ function showHeroPreview(h, isEnemy){
             + '<div style="flex:1;min-width:0;">'
               + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
                 + '<span style="font-size:20px;font-weight:800;color:' + rc + ';letter-spacing:1px;">' + def.name + '</span>'
-                + '<span style="font-size:12px;color:#fff;background:' + rc + ';padding:2px 7px;border-radius:4px;font-weight:700;">' + rn + '</span>'
+                + '<span style="font-size:12px;color:#fff;background:' + rc + ';padding:2px 7px;border-radius:4px;font-weight:700;display:inline-block;vertical-align:middle;text-align:center;">' + rn + _rarStarsHtml(rn) + '</span>'
                 + '<span style="font-size:14px;color:#ccc;">Lv.' + (rec.lv||1) + '</span>'
               + '</div>'
               + (_statTexts.length ? '<div style="font-size:16px;color:#88ff88;margin-top:3px;font-weight:600;">' + _statTexts.join(' · ') + '</div>' : '')
@@ -80773,6 +80773,24 @@ const GEAR_AFFIX_POOL = [
   { id:'af_open_hide', n:'薄霧藏身', t:'open', slot:'acc', eff:{"k":"openBuff","b":"hide"}, dur:1, w:2 },
 ];
 // ────────────────────────────────────────────────────────────────────
+/* ★ v5.534.0(2026-12-04・老師「裝備/至寶/寵物的稀有度標籤下方附加小星星數」)— 神話/UR 5、傳說/SSR 4、史詩/SR 3、稀有/R 2、普通/N 1
+   (老師 00:35 更正:傳說四星、史詩三星)。_rarStarsHtml(鍵或中文名) = 標籤內換行的小星星;_rarTagHtml(文字) = 純文字標籤包成「文字+下方星星」。game_adv.js 與 game_battle.js 各放一份,先載入的生效。 */
+(function(){
+  if(window._rarStarsHtml) return;
+  var N = { UR:5, SSR:4, SR:3, R:2, N:1, mythic:5, legend:4, legendary:4, epic:3, rare:2, normal:1, '神話':5, '傳說':4, '史詩':3, '稀有':2, '普通':1 };
+  window._RAR_STAR_N = N;
+  window._rarStarsHtml = function(k){ var n = N[k]; return n ? '<span class="lx-rstars">' + new Array(n + 1).join('★') + '</span>' : ''; };
+  window._rarTagHtml = function(label, k){ var s = window._rarStarsHtml(k == null ? label : k); return s ? '<span class="lx-rtag">' + label + s + '</span>' : label; };
+  try{
+    if(!document.getElementById('lx-rstars-css')){
+      var st = document.createElement('style'); st.id = 'lx-rstars-css';
+      st.textContent = '.lx-rstars{display:block;font-size:.62em;line-height:1;letter-spacing:-.04em;margin:1px auto 0;white-space:nowrap;text-align:center;font-weight:900;text-indent:0;text-shadow:0 1px 2px rgba(0,0,0,.85);}'
+        + '.lx-rtag{display:inline-block;text-align:center;vertical-align:middle;line-height:1.1;}'
+        + '.lx-rbadge{display:inline-block;text-align:center;vertical-align:middle;}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+  }catch(_){}
+})();
 // 共用查表
 const GEAR_RARITY = {
   rare:   { name:'稀有', color:'#66ddff', affixN:1, price:1000 },
@@ -81636,7 +81654,7 @@ function _gearItemLineHtml(x, showDesc, noIcon){   // ★ v5.381.0 noIcon:選單
   const desc = showDesc ? ('<div style="font-size:14px;color:#99aabb;margin-top:4px;line-height:1.45;">' + (cute ? (x.def.ds || '') : (x.def.dp || '')) + '</div>') : '';
   return '<div style="line-height:1.4;">'
     + '<div style="font-weight:900;color:' + rc + ';font-size:18px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + (noIcon ? '' : _gearIconHtml(x.def, 30, 18)) + '<span>' + x.def.n + '</span>'
-    + ' <span style="font-size:13px;color:#ccc;font-weight:700;">' + rn + '</span>'
+    + ' <span style="font-size:13px;color:#ccc;font-weight:700;">' + _rarTagHtml(rn) + '</span>'
     + (x.inst.gifted ? ' <span style="font-size:12px;color:#ffaacc;border:1px solid rgba(255,150,200,0.5);border-radius:6px;padding:0 5px;">好友贈禮</span>' : '')
     + (x.inst.locked ? ' <span style="font-size:12px;color:#ffd870;border:1px solid rgba(255,210,100,0.6);border-radius:6px;padding:0 5px;">🔒 ' + (cute ? '上鎖' : '已上鎖') + '</span>' : '')   // ★ v5.388.0
     + '</div>'
@@ -81661,7 +81679,7 @@ window._renderHeroGearSection = function(heroName){
           + '<div style="width:44px;height:44px;border-radius:8px;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">' + _gearIconHtml(eqd.def, 42, 26) + '</div>'
           + '<div style="flex:1;min-width:0;line-height:1.3;overflow:hidden;">'
           + '<div style="font-weight:900;color:' + rc + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;">' + eqd.def.n + '</div>'
-          + '<div style="font-size:13px;color:#cccccc;margin-top:1px;">' + rn + '・詞條 ' + ((eqd.inst.affixes || []).length) + ' 條</div>'
+          + '<div style="font-size:13px;color:#cccccc;margin-top:1px;">' + _rarTagHtml(rn) + '・詞條 ' + ((eqd.inst.affixes || []).length) + ' 條</div>'
           + '</div>'
           + '<span style="font-size:13px;color:#aaa;font-weight:700;flex-shrink:0;">' + info.n + ' <span style="color:#88bbff;">▾</span></span></div>';
       }
@@ -82130,7 +82148,7 @@ window._gearRenderShopGrid = function(listEl){
       html += '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 8px 8px;background:rgba(10,25,40,0.72);border:2px solid ' + rc + '66;border-radius:12px;box-shadow:0 0 10px ' + rc + '22;' + (boughtToday ? 'opacity:0.6;' : '') + '">'
         + '<div style="height:64px;display:flex;align-items:center;justify-content:center;">' + _gearIconHtml(def, 60, 40) + '</div>'
         + '<div style="font-size:20px;font-weight:900;color:' + rc + ';text-align:center;line-height:1.25;">' + def.n + '</div>'
-        + '<div style="font-size:16px;color:#ccc;text-align:center;">' + rn + '・' + info.n + '・詞條 ' + ((GEAR_RARITY[def.r] && GEAR_RARITY[def.r].affixN) || 1) + ' 條(隨機)</div>'
+        + '<div style="font-size:16px;color:#ccc;text-align:center;">' + _rarTagHtml(rn) + '・' + info.n + '・詞條 ' + ((GEAR_RARITY[def.r] && GEAR_RARITY[def.r].affixN) || 1) + ' 條(隨機)</div>'
         + '<div style="font-size:16px;color:#ffe8a0;text-align:center;line-height:1.4;min-height:44px;">' + baseTxt + '</div>'
         + '<div style="font-size:16px;color:' + (boughtToday ? '#888' : '#88ffcc') + ';text-align:center;">' + (boughtToday ? '今日已購 1/1' : '每日限購 1 件') + '</div>'
         + '<div style="font-size:22px;font-weight:900;color:#ffe066;text-align:center;">' + price.toLocaleString() + ' 💰</div>'
@@ -82367,7 +82385,7 @@ window.openGearGalleryPage = function(){
           '<div style="display:none;font-size:44px;">' + _esc(def.icon || '🛡️') + '</div>' +
         '</div>' +
         '<div style="font-size:14px;font-weight:800;color:' + (_got ? rc : '#8a94aa') + ';margin-top:5px;line-height:1.25;min-height:34px;display:flex;align-items:center;justify-content:center;">' + _esc(def.n) + '</div>' +
-        '<div style="font-size:12px;color:' + rc + ';opacity:0.85;">' + _esc(rr.name || '稀有') + '</div>' +
+        '<div style="font-size:12px;color:' + rc + ';opacity:0.85;">' + _rarTagHtml(_esc(rr.name || '稀有')) + '</div>' +
         '<div style="font-size:12px;margin-top:3px;color:' + (_got ? '#bcd6ff' : '#77778a') + ';">' +
           (_n > 0 ? ('🎒 ×' + _n + (_equippedMap[iid] ? ' <span style="color:#88ffaa;">⚔</span>' : ''))
                   : (_got ? (_cute ? '曾經拿過' : '曾獲得') : (_cute ? '還沒拿到' : '尚未獲得'))) +
@@ -82409,7 +82427,7 @@ window.openGearGalleryPage = function(){
         '</div>' +
         '<div style="font-size:26px;font-weight:900;color:' + rc + ';margin-top:12px;letter-spacing:2px;">' + _esc(def.icon || '') + ' ' + _esc(def.n) + '</div>' +
         '<div style="margin-top:6px;">' +
-          '<span style="display:inline-block;padding:3px 12px;margin:0 4px;border-radius:8px;font-size:14px;font-weight:800;background:' + rc + '22;border:1.5px solid ' + rc + ';color:' + rc + ';">' + _esc(rr.name || '稀有') + '</span>' +
+          '<span style="display:inline-block;padding:3px 12px;margin:0 4px;border-radius:8px;font-size:14px;font-weight:800;background:' + rc + '22;border:1.5px solid ' + rc + ';color:' + rc + ';vertical-align:middle;text-align:center;">' + _esc(rr.name || '稀有') + _rarStarsHtml(rr.name || '稀有') + '</span>' +
           '<span style="display:inline-block;padding:3px 12px;margin:0 4px;border-radius:8px;font-size:14px;font-weight:800;background:rgba(255,255,255,0.07);border:1.5px solid rgba(180,200,230,0.5);color:#cfe0ff;">' + _esc(si.icon + ' ' + si.n) + '</span>' +
         '</div>' +
       '</div>' +
@@ -82603,7 +82621,7 @@ window._gearGiftOpen = function(eqUid, heroName, slot){
     modal.innerHTML = '<div style="background:linear-gradient(160deg,#141d33,#1e2846);border:2px solid rgba(255,180,220,0.55);border-radius:16px;max-width:520px;width:100%;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,0.6);">'
       + '<div style="padding:14px 18px;border-bottom:1px solid rgba(255,180,220,0.25);">'
       + '<div style="font-size:21px;font-weight:900;color:#ffcce0;letter-spacing:1px;">🎁 把「' + def.n + '」送給好友</div>'
-      + '<div style="font-size:14px;color:#aabbcc;margin-top:6px;line-height:1.5;">' + rn + '・詞條 ' + ((inst.affixes || []).length) + ' 條(原樣送出,不會重新 Roll)'
+      + '<div style="font-size:14px;color:#aabbcc;margin-top:6px;line-height:1.5;">' + _rarTagHtml(rn) + '・詞條 ' + ((inst.affixes || []).length) + ' 條(原樣送出,不會重新 Roll)'
       + (inst.gifted
           ? '<br><span style="color:#ffaacc;">💔 這件是好友送你的(轉送不加友情之心,但一樣能送)</span>'
           : '<br><span style="color:#ffaadd;">💕 送出可獲得友情之心 +' + _heart + '</span>')
@@ -83243,7 +83261,7 @@ function _showTaiwanTreasureGrantedModal(treasureId){
       '<div style="font-size:44px;font-weight:900;color:'+rarityColor+';letter-spacing:6px;margin-bottom:8px;text-shadow:0 0 20px '+rarityColor+';">🏆 獲得至寶!</div>' +
       '<div style="font-size:18px;color:#ddccff;letter-spacing:3px;margin-bottom:24px;">擊敗 BOSS 的證明,加入你的收藏</div>' +
       '<div style="font-size:200px;line-height:1;animation:taiwanTreasureGlow 2s ease-in-out infinite;margin:20px 0;">' + _renderTaiwanTreasureIconHtml(treas, 200, rarityColor) + '</div>' +
-      '<div style="display:inline-block;padding:6px 18px;font-size:18px;font-weight:800;background:'+rarityColor+';color:#fff;border-radius:8px;margin-bottom:12px;">' + rarityText + '</div>' +
+      '<div style="display:inline-block;padding:6px 18px;font-size:18px;font-weight:800;background:'+rarityColor+';color:#fff;border-radius:8px;margin-bottom:12px;text-align:center;">' + rarityText + _rarStarsHtml(rarityText) + '</div>' +
       '<div style="font-size:32px;font-weight:900;color:'+rarityColor+';margin-bottom:14px;">' + treas.name + '</div>' +
       '<div style="font-size:16px;color:#ccddee;line-height:1.7;background:rgba(0,0,0,0.4);padding:14px;border-radius:10px;border-left:4px solid '+rarityColor+';margin-bottom:24px;text-align:left;">' + treas.desc + '</div>' +
       '<button id="taiwan-treasure-granted-ok" style="padding:14px 48px;font-size:24px;font-weight:900;letter-spacing:4px;' +
@@ -83568,7 +83586,7 @@ function _renderTaiwanTreasureGrid(){
       // ★ v1.1.0 — 字體 +50%:13→20px、min-height 32→48
       '<div style="font-size:20px;font-weight:900;color:' + (owned ? '#fff' : '#bbb') + ';letter-spacing:1px;line-height:1.25;margin-bottom:6px;min-height:48px;">' + def.name + '</div>' +
       // 稀有度 tag:10→15px
-      '<div style="display:inline-block;padding:3px 12px;font-size:15px;font-weight:800;background:' + (owned ? rc : (rc + '99')) + ';color:#fff;border-radius:5px;margin-bottom:6px;letter-spacing:1px;">' + rn + '</div>' +
+      '<div style="display:inline-block;padding:3px 12px;font-size:15px;font-weight:800;background:' + (owned ? rc : (rc + '99')) + ';color:#fff;border-radius:5px;margin-bottom:6px;letter-spacing:1px;text-align:center;">' + rn + _rarStarsHtml(rn) + '</div>' +
       // 等級/狀態:11→16px
       '<div style="font-size:16px;color:' + (owned ? '#ffcc88' : '#888') + ';margin-top:3px;font-weight:700;">' + _lvText + '</div>' +
       // EXP/提示:10→15px
@@ -83654,7 +83672,7 @@ function _renderTaiwanTreasureDetail(treasureId){
     detail.innerHTML =
       // 標題區
       '<div style="text-align:center;margin-bottom:18px;">' +
-        '<div style="display:inline-block;padding:4px 14px;font-size:14px;font-weight:800;background:' + rc + '99;color:#fff;border-radius:6px;letter-spacing:2px;margin-bottom:8px;">' + rn + '</div>' +
+        '<div style="display:inline-block;padding:4px 14px;font-size:14px;font-weight:800;background:' + rc + '99;color:#fff;border-radius:6px;letter-spacing:2px;margin-bottom:8px;text-align:center;">' + rn + _rarStarsHtml(rn) + '</div>' +
         '<div style="font-size:clamp(24px,2.8vw,32px);font-weight:900;color:#bbb;letter-spacing:3px;">' + def.name + '</div>' +
         '<div style="display:inline-block;margin-top:8px;padding:3px 12px;font-size:13px;font-weight:700;background:rgba(120,120,120,0.4);color:#ddd;border-radius:6px;letter-spacing:1px;">? 尚未獲得</div>' +
       '</div>' +
@@ -83799,7 +83817,7 @@ function _renderTaiwanTreasureDetail(treasureId){
   detail.innerHTML =
     // 標題區
     '<div style="text-align:center;margin-bottom:18px;">' +
-      '<div style="display:inline-block;padding:4px 14px;font-size:14px;font-weight:800;background:' + rc + ';color:#fff;border-radius:6px;letter-spacing:2px;margin-bottom:8px;">' + rn + '</div>' +
+      '<div style="display:inline-block;padding:4px 14px;font-size:14px;font-weight:800;background:' + rc + ';color:#fff;border-radius:6px;letter-spacing:2px;margin-bottom:8px;text-align:center;">' + rn + _rarStarsHtml(rn) + '</div>' +
       '<div style="font-size:clamp(24px,2.8vw,32px);font-weight:900;color:' + rc + ';letter-spacing:3px;text-shadow:0 0 20px ' + rc + '88;">' + def.name + '</div>' +
     '</div>' +
     // ★ v3.16.31 — 審查中橫幅(可裝備/戰鬥·暫不能升級/投資/用卷軸·待老師確認)
@@ -86756,7 +86774,7 @@ function _showNewHeroAnnouncement(forceShow){
     const _gRarChip = function(r, emoji){
       const _c = _rarC(r);
       return '<div style="flex:1 1 22%;min-width:96px;background:rgba(18,30,55,0.65);border:2px solid ' + _c + ';border-radius:10px;padding:7px 10px;text-align:center;">'
-        + '<div style="font-size:18px;color:' + _c + ';font-weight:900;">' + emoji + ' ' + _rarN(r) + '</div>'
+        + '<div style="font-size:18px;color:' + _c + ';font-weight:900;">' + emoji + ' ' + _rarTagHtml(_rarN(r)) + '</div>'
         + '<div style="font-size:15px;color:#d8e8ff;font-weight:800;margin-top:2px;">' + _rarCounts[r] + ' 件</div></div>';
     };
     // 圖文特色卡(上圖+標題+內文·藍色裝備主題)
@@ -87257,7 +87275,7 @@ function _showNewHeroAnnouncement(forceShow){
           if(!_ids.length) return;
           const _rc = _RAR[r] || { n:r, col:'#ccc' };
           _html += '<div style="margin-bottom:8px;"><div style="font-size:15px;font-weight:800;color:' + _rc.col + ';margin-bottom:4px;">'
-            + _rc.n + '（' + _ids.length + ' 種）</div><div style="display:flex;flex-wrap:wrap;gap:6px;">';
+            + _rarTagHtml(_rc.n) + '（' + _ids.length + ' 種）</div><div style="display:flex;flex-wrap:wrap;gap:6px;">';
           _ids.forEach(function(k){
             const _m = ALCH_MAT_DB[k];
             const _isNew = _NEW_MAT.indexOf(k) >= 0;
@@ -87282,7 +87300,7 @@ function _showNewHeroAnnouncement(forceShow){
           const _isNew = _NEW_PILL.indexOf(k) >= 0;
           _html += '<div style="flex:1 1 300px;min-width:270px;background:rgba(0,0,25,0.35);border-left:4px solid ' + _rc.col + ';border-radius:8px;padding:9px 13px;">'
             + '<div style="font-size:16px;font-weight:900;color:' + _rc.col + ';margin-bottom:3px;">' + _p.icon + ' ' + _p.n
-            + '<span style="font-size:13px;color:#bbb;font-weight:600;margin-left:6px;">' + _rc.n + '</span>'
+            + '<span style="font-size:13px;color:#bbb;font-weight:600;margin-left:6px;">' + _rarTagHtml(_rc.n) + '</span>'
             + (_isNew ? '<span style="font-size:12px;color:#3a2408;background:#ffd34d;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:900;">NEW</span>' : '')
             + '</div>'
             + '<div style="font-size:14px;color:#dde;line-height:1.55;">' + (_aCute ? (_p.ds || _p.dp || '') : (_p.dp || _p.ds || '')) + '</div></div>';
@@ -87968,7 +87986,7 @@ function _showNewHeroAnnouncement(forceShow){
               +   '<span style="font-size:34px;">' + (t.icon || '💎') + '</span>'
               +   '<img src="' + _nwImg(t.file) + '" alt="' + _nwEsc(t.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';" />'
               + '</div>'
-              + '<div style="font-size:12px;font-weight:900;color:' + r[1] + ';">' + r[0] + '</div>'
+              + '<div style="font-size:12px;font-weight:900;color:' + r[1] + ';">' + _rarTagHtml(r[0]) + '</div>'
               + '<div style="font-size:12px;color:#e6fbf7;font-weight:800;text-align:center;line-height:1.25;">' + _nwEsc(t.name) + '</div>'
               + '</div>';
           }).join('')
@@ -88002,7 +88020,7 @@ function _showNewHeroAnnouncement(forceShow){
           +       '<img src="' + _nwImg(t.file) + '" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';" />'
           +     '</div>'
           +     '<div style="flex:1 1 auto;min-width:0;">'
-          +       '<div style="font-size:15px;font-weight:900;color:' + r[1] + ';">💎 ' + _nwEsc(t.name) + ' <span style="font-size:12px;color:#fff;background:' + r[1] + ';border-radius:6px;padding:1px 7px;">' + r[0] + '</span></div>'
+          +       '<div style="font-size:15px;font-weight:900;color:' + r[1] + ';">💎 ' + _nwEsc(t.name) + ' <span style="font-size:12px;color:#fff;background:' + r[1] + ';border-radius:6px;padding:1px 7px;display:inline-block;vertical-align:middle;text-align:center;">' + r[0] + _rarStarsHtml(r[0]) + '</span></div>'
           +       '<div style="font-size:13px;color:#eaf6ff;line-height:1.5;margin-top:2px;">' + _nwEsc(t.abilityText || '') + '</div>'
           +     '</div>'
           +   '</div>'

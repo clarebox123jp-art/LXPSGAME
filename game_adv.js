@@ -1430,7 +1430,7 @@ function _renderTaiwanBossDetail(bossId, onConfirm){
           '<div style="font-size:60px;">' + _renderTaiwanTreasureIconHtml(treas, 60, rarityColor) + '</div>' +
           '<div style="flex:1;">' +
             '<div style="font-size:22px;font-weight:900;color:'+rarityColor+';margin-bottom:4px;">' + treas.name + '</div>' +
-            '<div style="font-size:14px;color:#fff;background:'+rarityColor+';display:inline-block;padding:2px 8px;border-radius:4px;font-weight:800;margin-bottom:6px;">' + rarityText + '</div>' +
+            '<div style="font-size:14px;color:#fff;background:'+rarityColor+';display:inline-block;padding:2px 8px;border-radius:4px;font-weight:800;margin-bottom:6px;text-align:center;">' + rarityText + _rarStarsHtml(rarityText) + '</div>' +
             '<div style="font-size:13px;color:#bbccdd;font-style:italic;line-height:1.5;margin-bottom:6px;">「' + treas.desc + '」</div>' +
             (treas.abilityText ? (
               '<div style="background:rgba(0,0,0,0.4);border-left:3px solid '+rarityColor+';padding:6px 10px;border-radius:6px;font-size:14px;color:#ffeebb;line-height:1.6;font-weight:600;">' +
@@ -11250,7 +11250,7 @@ function _showTaiwanBossDetail(bossId){
           '</div>' +
           '<div style="flex:1;min-width:0;">' +
             '<div style="font-size:30px;font-weight:900;color:'+_rc+';letter-spacing:2px;line-height:1.2;">'+treasure.name+'</div>' +
-            '<div style="display:inline-block;padding:4px 12px;font-size:18px;font-weight:800;background:'+_rc+';color:#fff;border-radius:6px;letter-spacing:1px;margin-top:6px;">'+_rn+'</div>' +
+            '<div style="display:inline-block;padding:4px 12px;font-size:18px;font-weight:800;background:'+_rc+';color:#fff;border-radius:6px;letter-spacing:1px;margin-top:6px;text-align:center;">'+_rn+_rarStarsHtml(_rn)+'</div>' +
             '<div style="font-size:20px;color:#bbccdd;font-style:italic;line-height:1.5;margin-top:8px;">「'+treasure.desc+'」</div>' +
           '</div>' +
         '</div>' +
@@ -41082,7 +41082,7 @@ function _arenaShowPoolList(kind){
       (typeof window._lxpsAllTreasureIds === 'function' ? window._lxpsAllTreasureIds() : Object.keys(T)).forEach(function(id){
         var d = T[id]; if(!d) return;
         items.push({ name: d.name || id, img: d.iconUrl || '', icon: d.icon || '💎',
-          owned: !!_td[id], sub: _grp(d, id) + '・' + (_RN[d.rarity] || ''), color: _RC[d.rarity] || '#7fc8ff' });
+          owned: !!_td[id], sub: _grp(d, id) + '・' + (_RN[d.rarity] || ''), rar: d.rarity, color: _RC[d.rarity] || '#7fc8ff' });
       });
       title = '💠 自選至寶召喚卷 — 可召喚的至寶';
       note = '到召喚星空使用時,可以從「🆕 還沒有」的至寶中挑一件。之後新推出的至寶會自動加入這份清單。全部收齊時改送至寶經驗卷軸 ×5。';
@@ -41107,7 +41107,7 @@ function _arenaShowPoolList(kind){
         + 'background:' + (x.owned ? 'rgba(40,40,55,0.6)' : 'rgba(20,40,70,0.75)') + ';border:1.5px solid ' + (x.owned ? 'rgba(150,150,170,0.4)' : x.color) + ';">'
         + pic
         + '<div style="font-size:14px;font-weight:800;color:' + (x.owned ? '#aab' : x.color) + ';text-align:center;line-height:1.25;word-break:break-word;">' + _esc(x.name) + '</div>'
-        + '<div style="font-size:11px;color:#9ab;">' + _esc(x.sub) + '</div>'
+        + '<div style="font-size:11px;color:#9ab;">' + _esc(x.sub) + (x.rar ? _rarStarsHtml(x.rar) : '') + '</div>'
         + '<div style="font-size:12px;font-weight:800;color:' + (x.owned ? '#8f8' : '#ffe066') + ';">' + (x.owned ? '✅ 已擁有' : '🆕 還沒有') + '</div>'
         + '</div>';
     }).join('');
@@ -46984,7 +46984,7 @@ window._lxpsOpenSellList = function(cat){
           +   (lk ? '<span class="sl-tag" style="background:rgba(255,200,80,0.2);border-color:#ffd870;color:#ffe08a;">🔒 ' + T('上鎖', '已上鎖') + '</span>' : '')
           +   (r.inst.equippedTo ? '<span class="sl-tag">⚔ ' + T(esc(r.inst.equippedTo) + ' 穿著', esc(r.inst.equippedTo) + ' 裝備中') + '</span>' : '')
           +   (r.inst.gifted ? '<span class="sl-tag">🎁 ' + T('好友送的', '受贈') + '</span>' : '') + '</div>'
-          +   '<div class="sl-meta">' + R.name + ' ・ ' + S.icon + ' ' + S.n + ' ・ ' + T('詞條 ', '詞條 ') + nAff + ' ・ 💰 ' + price.toLocaleString() + '</div>'
+          +   '<div class="sl-meta">' + _rarTagHtml(R.name) + ' ・ ' + S.icon + ' ' + S.n + ' ・ ' + T('詞條 ', '詞條 ') + nAff + ' ・ 💰 ' + price.toLocaleString() + '</div>'
           +   window._lxpsSellAffixHtml(r.inst, cute, esc) + '</div>'
           + (_fm
             ? (window._lxpsForgeCanUse(r.inst, _fm)
@@ -47437,7 +47437,7 @@ window._lxpsForgeRender = function(){
       + '<div class="fg-body">'
       +   '<div class="fg-gear"><div class="fg-pic" id="lxps-forge-pic">' + (img || esc(def.icon || '🛡️')) + '</div>'
       +     '<div class="fg-gn" style="color:' + R.color + ';">' + esc(def.n) + '</div>'
-      +     '<div class="fg-gm">' + R.name + ' ・ ' + SI.icon + ' ' + SI.n + (inst.equippedTo ? ' ・ ⚔ ' + esc(inst.equippedTo) : '') + '</div></div>'
+      +     '<div class="fg-gm">' + _rarTagHtml(R.name) + ' ・ ' + SI.icon + ' ' + SI.n + (inst.equippedTo ? ' ・ ⚔ ' + esc(inst.equippedTo) : '') + '</div></div>'
       +   '<div class="fg-afs"><div style="font-size:calc(var(--fz)*0.95);font-weight:900;color:#cfe3ff;">' + (isG ? T('👇 勾一條要研磨的詞條', '勾選要研磨的詞條') : T('👇 勾一條要洗掉重來的詞條', '勾選要洗鍊的詞條')) + '</div>';
     (inst.affixes || []).forEach(function(af, i){
       var d = window._lxpsAffixDef(af.id);
@@ -56966,7 +56966,7 @@ function _showHeroTreasureSlotPicker(heroName, slotIdx){
       <div style="width:80px;height:80px;border-radius:10px;overflow:hidden;flex-shrink:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-size:40px;margin-top:2px;">${(typeof _renderTaiwanTreasureIconHtml === 'function') ? _renderTaiwanTreasureIconHtml(def, 80, _rc) : (def.icon || '💎')}</div>
       <div style="flex:1;min-width:0;line-height:1.3;overflow:hidden;">
         <div style="font-weight:900;color:${_rc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;">${def.name}</div>
-        <div style="font-size:14px;color:#cccccc;margin-top:2px;">${_rn}・Lv.${rec.lv || 1}</div>
+        <div style="font-size:14px;color:#cccccc;margin-top:2px;">${_rarTagHtml(_rn)}・Lv.${rec.lv || 1}</div>
         ${_statsHtml}
         ${_stateTag ? `<div style="margin-top:3px;">${_stateTag}</div>` : ''}
       </div>
@@ -57917,7 +57917,7 @@ function _renderHeroDetail(name, box) {
               <div style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:rgba(0,0,0,0.5);">${_renderTaiwanTreasureIconHtml(_eq1.def, 56, _rc)}</div>
               <div style="flex:1;min-width:0;line-height:1.3;overflow:hidden;">
                 <div style="font-weight:900;color:${_rc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;">${_eq1.def.name}</div>
-                <div style="font-size:16px;color:#cccccc;margin-top:2px;">${_rn}・Lv.${_eq1.record.lv}</div>
+                <div style="font-size:16px;color:#cccccc;margin-top:2px;">${_rarTagHtml(_rn)}・Lv.${_eq1.record.lv}</div>
               </div>
               <span style="font-size:14px;color:#aaa;font-weight:700;letter-spacing:1px;flex-shrink:0;">主裝備 <span style="color:#ffcc66;">▾</span></span>
             </div>`;
@@ -57958,7 +57958,7 @@ function _renderHeroDetail(name, box) {
               <div style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:rgba(0,0,0,0.5);">${_renderTaiwanTreasureIconHtml(_eq2.def, 56, _rc2)}</div>
               <div style="flex:1;min-width:0;line-height:1.3;overflow:hidden;">
                 <div style="font-weight:900;color:${_rc2};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;">${_eq2.def.name}</div>
-                <div style="font-size:16px;color:#cccccc;margin-top:2px;">${_rn2}・Lv.${_eq2.record.lv}</div>
+                <div style="font-size:16px;color:#cccccc;margin-top:2px;">${_rarTagHtml(_rn2)}・Lv.${_eq2.record.lv}</div>
               </div>
               <span style="font-size:14px;color:#aaa;font-weight:700;letter-spacing:1px;flex-shrink:0;">副裝備 <span style="color:#ffcc66;">▾</span></span>
             </div>`;
@@ -73160,6 +73160,24 @@ window._isPetMet = function(pn){ try{ return _isPetCollected(pn); }catch(_){ ret
 window._tamedPets = window._tamedPets || {};
 window._petTameHistory = window._petTameHistory || [];
 
+/* ★ v5.534.0(2026-12-04・老師「裝備/至寶/寵物的稀有度標籤下方附加小星星數」)— 神話/UR 5、傳說/SSR 4、史詩/SR 3、稀有/R 2、普通/N 1
+   (老師 00:35 更正:傳說四星、史詩三星)。_rarStarsHtml(鍵或中文名) = 標籤內換行的小星星;_rarTagHtml(文字) = 純文字標籤包成「文字+下方星星」。game_adv.js 與 game_battle.js 各放一份,先載入的生效。 */
+(function(){
+  if(window._rarStarsHtml) return;
+  var N = { UR:5, SSR:4, SR:3, R:2, N:1, mythic:5, legend:4, legendary:4, epic:3, rare:2, normal:1, '神話':5, '傳說':4, '史詩':3, '稀有':2, '普通':1 };
+  window._RAR_STAR_N = N;
+  window._rarStarsHtml = function(k){ var n = N[k]; return n ? '<span class="lx-rstars">' + new Array(n + 1).join('★') + '</span>' : ''; };
+  window._rarTagHtml = function(label, k){ var s = window._rarStarsHtml(k == null ? label : k); return s ? '<span class="lx-rtag">' + label + s + '</span>' : label; };
+  try{
+    if(!document.getElementById('lx-rstars-css')){
+      var st = document.createElement('style'); st.id = 'lx-rstars-css';
+      st.textContent = '.lx-rstars{display:block;font-size:.62em;line-height:1;letter-spacing:-.04em;margin:1px auto 0;white-space:nowrap;text-align:center;font-weight:900;text-indent:0;text-shadow:0 1px 2px rgba(0,0,0,.85);}'
+        + '.lx-rtag{display:inline-block;text-align:center;vertical-align:middle;line-height:1.1;}'
+        + '.lx-rbadge{display:inline-block;text-align:center;vertical-align:middle;}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+  }catch(_){}
+})();
 // 稀有度定案(2026-07-03 老師裁決):SSR 8 / SR 13 / R 7
 window.PET_RARITY = {
   '荷魯斯之鷹':'SSR','聖䗴神蟲':'SSR','阿努比斯胡狼':'SSR','托特聖䴉':'SSR',
@@ -73184,7 +73202,7 @@ window._PET_RARITY_STYLE = {
 window._petRarityOf = function(pn){ return window.PET_RARITY[pn] || 'R'; };
 window._petRarityBadgeHtml = function(pn, fs){
   var r = window._petRarityOf(pn), st = window._PET_RARITY_STYLE[r];
-  return '<span style="font-size:'+(fs||14)+'px;font-weight:900;padding:1px 8px;border-radius:10px;background:'+st.bg+';color:'+st.c+';border:1px solid '+st.bd+';letter-spacing:1px;">'+r+'</span>';
+  return '<span style="font-size:'+(fs||14)+'px;font-weight:900;padding:1px 8px;border-radius:10px;background:'+st.bg+';color:'+st.c+';border:1px solid '+st.bd+';letter-spacing:1px;display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;">'+r+_rarStarsHtml(r)+'</span>';
 };
 
 // 成長型:Lv1 素質合計 +10,每級主方向 +1,Lv20 上限(總 +29)
@@ -78785,7 +78803,7 @@ function openMonsterDetail(name) {
             _twDropHtml += `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,rgba(255,180,80,0.15),rgba(255,180,80,0.05));margin-bottom:8px;border:1.5px solid ${_rarityColor}66;">
               <span style="font-size:32px;min-width:40px;">${_treasure.icon||'💎'}</span>
               <div style="flex:1;">
-                <div style="font-size:20px;font-weight:800;color:${_rarityColor};">🏆 至寶: ${_treasure.name} <span style="font-size:14px;background:${_rarityColor};color:#fff;padding:2px 8px;border-radius:5px;margin-left:6px;">${_rarityName}</span></div>
+                <div style="font-size:20px;font-weight:800;color:${_rarityColor};">🏆 至寶: ${_treasure.name} <span style="font-size:14px;background:${_rarityColor};color:#fff;padding:2px 8px;border-radius:5px;margin-left:6px;display:inline-block;vertical-align:middle;text-align:center;">${_rarityName}${_rarStarsHtml(_rarityName)}</span></div>
                 <div style="font-size:15px;color:#ccc;margin-top:3px;">⚡ ${_treasure.abilityText||''}</div>
                 <div style="font-size:14px;color:#ffcc88;margin-top:4px;">📊 掉落機率(依玩家難度):<b style="color:#ff8866;">沒自信 7.5%</b> / <b style="color:#ffcc44;">普通 15%</b> / <b style="color:#88ff88;">我很會 22.5%</b>(已擁有就不會再掉)</div>
               </div>
