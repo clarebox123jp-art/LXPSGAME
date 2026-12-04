@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -1046,10 +1046,10 @@ function csNow(){
     base: function(u){ return 'artWorks/' + u; },
     sto: sto,
     recT: function(r){ return +r.t || 0; },
-    listLocal: function(cb){ var uid = A.uid; idbList(uid + '|', function(a){ var o = [], i; for(i = 0; i < a.length; i++){ if(a[i] && a[i].uid === uid && a[i].id && a[i].id !== 'sdraft') o.push(a[i]); } cb(o); }); },
+    listLocal: function(cb){ var uid = A.uid; idbList(uid + '|', function(a){ var o = [], i; for(i = 0; i < a.length; i++){ if(a[i] && a[i].uid === uid && a[i].id) o.push(a[i]); } cb(o); }); },   /* ★ v1.4.4 還沒儲存的畫 sdraft 也一起同步 */
     putLocal: function(r, cb){ idbPut(A.uid + '|' + r.id, r, cb); },
     delLocal: function(id, cb){ idbDel(A.uid + '|' + id, cb); },
-    openId: function(){ return A.cv ? (A.cvId || '*') : ''; },
+    openId: function(){ return A.cv ? [A.cvId || '*', 'sdraft'] : ''; },   /* ★ v1.4.4 畫布開著:正在畫的那件和 sdraft 都不被雲端覆蓋 */
     setKeys: function(){ return CS_SET; },
     extraUp: function(s, rec){ if(rec.thumb && String(rec.id).indexOf('draft_') !== 0) s.ref('artWorks/' + A.uid + '/' + rec.id + '.jpg').putString(rec.thumb, 'data_url').then(function(){}, function(){}); },
     onSet: function(){ A.style = lsGet('art_style') === 'p' ? 'p' : 'c'; A.lite = liteMode() === 'auto' ? liteAuto() : (liteMode() === 'on'); if(!musicOn()) musicStop(); if(A.screen === 'hub' && !$('art-modal') && !$('art-lv') && !$('art-cv')) paintHub(); },
@@ -1065,7 +1065,15 @@ function cloudWorkPut(rec, isDraft){
 }
 function cloudWorkDel(id){ if(A.guest || !A.uid) return; var uid = A.uid; csNow(); if(A.cs) A.cs.del(id); sto(function(s){ if(!s) return; try{ s.ref('artWorks/' + uid + '/' + id + '.jpg')['delete']().then(function(){}, function(){}); }catch(e){} }); }
 var cdT = {};
-function cloudDraftSoon(rec){ if(A.guest) return; clearTimeout(cdT[rec.id]); cdT[rec.id] = setTimeout(function(){ cloudWorkPut(rec, true); }, 20000); }   /* 草稿 20 秒合併一次上傳 */
+var cdR = {};
+function cloudDraftSoon(rec){ if(A.guest) return; clearTimeout(cdT[rec.id]); cdR[rec.id] = rec; cdT[rec.id] = setTimeout(function(){ delete cdR[rec.id]; cloudWorkPut(rec, true); }, 20000); }   /* 草稿 20 秒合併一次上傳 */
+/* ★ v1.4.4 切到別的 App/關畫面/關分頁:排隊中的草稿立刻上傳(原本要等 20 秒,學生直接關平板就沒傳上去) */
+function cloudDraftFlush(){ var k, r; for(k in cdR){ if(cdR.hasOwnProperty(k)){ r = cdR[k]; clearTimeout(cdT[k]); delete cdR[k]; if(r && r.uid === A.uid) cloudWorkPut(r, true); } } }
+try{ document.addEventListener('visibilitychange', function(){ if(document.hidden) cloudDraftFlush(); }); window.addEventListener('pagehide', cloudDraftFlush); }catch(_cf){}
+/* ★ v1.4.4 還沒儲存的畫被丟掉/存成作品 ⇒ 雲端那份也清掉(留墓碑,別台不會再跳出來) */
+function sDraftCloudDel(){ if(A.guest || !A.uid) return; clearTimeout(cdT.sdraft); delete cdR.sdraft; csNow(); if(A.cs) A.cs.del('sdraft'); }
+/* ★ v1.4.4 打開作品/草稿前先問雲端:別台畫得比較新 ⇒ 先下載換掉這台的舊版。cb(換了沒) */
+function artPull(id, localT, cb){ if(A.guest || !A.uid || !ownerOk()){ cb(false); return; } csNow(); if(!A.cs || !A.cs.pull){ cb(false); return; } var uid = A.uid; A.cs.pull(id, localT, function(n){ cb(!!n && A.uid === uid); }); }
 function cloudRestore(){
   if(A.guest){ toast('登入後才有雲端備份'); return; }
   csNow(); if(A.cs){ toast('☁ 正在和雲端同步…'); A.cs.sync(true, function(okk){ var st = A.cs.status(); toast(okk ? '☁ 同步完成,這台和雲端一樣了' : ('☁ ' + (st.msg || '同步沒有成功'))); if(!$('art-cv') && !$('art-lv')){ modalClose(); studioOpen(); } }); return; }   /* ★ v1.1.8 手動保險 = 立刻雙向同步一次 */
@@ -3222,7 +3230,7 @@ function canvasOpen(opt){
   /* ★ v1.1.0 第 3 項:草稿除了存這台(IndexedDB),登入時也每 20 秒備份到雲端 Storage */
   /* ★ v1.1.3(檢查報告第 13 項):畫室自由創作也自動存草稿(鍵 uid|sdraft,只存這台,不進作品清單);按 💾 儲存或確定離開才清掉 */
   var sKey = (!opt.task && A.uid) ? (A.uid + '|sdraft') : '';
-  function sDraftNow(){ if(!sKey || !S.dirty) return; if(S.float) floatCommit(); S.dseq = (S.dseq | 0) + 1; try{ idbPut(sKey, { uid: A.uid, id: 'sdraft', t: now(), stamp: fmtStamp(), ratio: ratio, title: opt.title || '', workId: opt.workId || '', lnames: lnames(), lprops: lprops(),layers: S.layers.map(function(l){ return l.c.toDataURL('image/png'); }) }); }catch(e){} }
+  function sDraftNow(){ if(!sKey || !S.dirty) return; if(S.float) floatCommit(); S.dseq = (S.dseq | 0) + 1; try{ var sr = { uid: A.uid, id: 'sdraft', t: now(), stamp: fmtStamp(), ratio: ratio, title: opt.title || '', workId: opt.workId || '', lnames: lnames(), lprops: lprops(),layers: S.layers.map(function(l){ return l.c.toDataURL('image/png'); }) }; idbPut(sKey, sr); clearTimeout(cdT.sdraft); delete cdR.sdraft; cloudWorkPut(sr, true); }catch(e){} }   /* ★ v1.4.4 切走/關畫布 ⇒ 立刻上雲 */
   /* ★ v1.3.0 流暢度:自動存草稿改成「背景轉圖」(toBlob,不卡畫面);正在畫的時候先不存,畫完再存。
      S.dseq = 第幾次存;比較晚開始的(或關畫布時同步存的)才算數 ⇒ 背景慢慢轉好的舊圖不會蓋掉新的。 */
   S.dseq = 0;
@@ -3233,7 +3241,7 @@ function canvasOpen(opt){
     for(i = 0; i < n; i++) one(i, S.layers[i].c); }
   function sDraftSoon(){ clearTimeout(dT); dT = setTimeout(function(){ if(S.closed) return; if(S.float || S.stroke || S.adj){ sDraftSoon(); return; } if(!sKey || !S.dirty) return;
     var seq = ++S.dseq, meta = { uid: A.uid, id: 'sdraft', t: now(), stamp: fmtStamp(), ratio: ratio, title: opt.title || '', workId: opt.workId || '', lnames: lnames(), lprops: lprops() };
-    layersAsync(function(u){ if(seq !== S.dseq) return; meta.layers = u; try{ idbPut(sKey, meta); }catch(e){} }); }, 2500); }   /* 剪下/變形中先不存(那一塊還浮在上面),完成後再存 */
+    layersAsync(function(u){ if(seq !== S.dseq) return; meta.layers = u; try{ idbPut(sKey, meta); }catch(e){} cloudDraftSoon(meta); }); }, 2500); }   /* ★ v1.4.4 還沒儲存的畫也上雲(20 秒合併一次) */   /* 剪下/變形中先不存(那一塊還浮在上面),完成後再存 */
   function onHide(){ if(document.hidden && !S.closed && sKey){ clearTimeout(dT); sDraftNow(); } }   /* 切背景/睡眠前先存 */
   document.addEventListener('visibilitychange', onHide);
   function draftSoon(){ if(sKey){ sDraftSoon(); return; } if(!opt.task || !draftKey) return; clearTimeout(dT); dT = setTimeout(function(){ if(S.closed) return; if(S.float || S.stroke || S.adj){ draftSoon(); return; } var seq = ++S.dseq, rec = { uid: A.uid, id: 'draft_' + dId, t: now(), stamp: fmtStamp(), ratio: ratio, lnames: lnames(), lprops: lprops(), tln: JSON.parse(JSON.stringify(S.tlN)) };
@@ -3269,7 +3277,7 @@ function canvasOpen(opt){
     if(t.getAttribute('data-vis') != null){ var vi = +t.getAttribute('data-vis'); S.layers[vi].vis = !S.layers[vi].vis; sfx('sfx-tap', 0.2); paintLayers(); req(); return; }
     if(t.getAttribute('data-li') != null){ S.li = +t.getAttribute('data-li'); sfx('sfx-tap', 0.15); paintLayers(); req(); return; }
     a = t.getAttribute('data-c'); sfx('sfx-tap', 0.25);
-    if(a === 'x'){ if(S.dirty && !opt.task){ confirmBox('還沒儲存,確定離開畫布?(這張畫會丟掉)', function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey) idbDel(sKey); close(); } }); } else close(); }
+    if(a === 'x'){ if(S.dirty && !opt.task){ confirmBox('還沒儲存,確定離開畫布?(這張畫會丟掉)', function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey){ idbDel(sKey); sDraftCloudDel(); } close(); } }); } else close(); }
     else if(a === 'undo') undo(); else if(a === 'redo') redo();
     else if(a === 'grid'){ S.grid = !S.grid; req(); }
     else if(a === 'fit') fit(); else if(a === 'keys') keysHelp();
@@ -3305,7 +3313,7 @@ function canvasOpen(opt){
     if(S.adj) adjEnd(true);
     if(S.float) floatCommit();
     var th = flatten(320).toDataURL('image/jpeg', 0.82), rec = { uid: A.uid, id: opt.workId, t: now(), stamp: fmtStamp(), title: opt.title || '我的作品', ratio: ratio, thumb: th, lnames: lnames(), lprops: lprops(),layers: S.layers.map(function(l){ return l.c.toDataURL('image/png'); }) };
-    idbPut(A.uid + '|' + opt.workId, rec, function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey) idbDel(sKey); sfx('sfx-coin', 0.4); toast((A.guest ? '💾 已存到你的畫室(這台平板)' : '💾 已存到你的畫室,也備份到雲端 ☁') + '・' + rec.stamp); } else toast('儲存失敗:這台平板的空間可能不夠'); });
+    idbPut(A.uid + '|' + opt.workId, rec, function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey){ idbDel(sKey); sDraftCloudDel(); } sfx('sfx-coin', 0.4); toast((A.guest ? '💾 已存到你的畫室(這台平板)' : '💾 已存到你的畫室,也備份到雲端 ☁') + '・' + rec.stamp); } else toast('儲存失敗:這台平板的空間可能不夠'); });
     cloudWorkPut(rec);   /* ★ v1.1.0 第 3 項 */
     try{ dailyHit('paint', paintInfo(analyzeImg())); }catch(e){}   /* ★ v1.1.0 第 19 項:畫室作品類的每日挑戰 */
   }
@@ -3321,8 +3329,11 @@ function canvasOpen(opt){
   setTimeout(function(){ resize(); fit(); if(!draftAsk) tutRun('canvas'); }, 30);
   function tutAfter(){ if(!S.closed) tutRun('canvas'); }
   /* 有沒交件的草稿 ⇒ 問要不要接著畫(只找本人 uid 的) */
-  if(draftAsk) idbGet(draftKey, function(r){ if(S.closed) return; if(!r || r.uid !== A.uid || !r.layers || !r.layers.length){ tutAfter(); return; }
-    confirmBox('上次這題還沒交件的畫,要接著畫嗎?', function(ok){ if(!ok){ idbDel(draftKey); tutAfter(); return; } draftLoad(r.layers, function(){ S.strokes = 3; if(r.tln && typeof r.tln === 'object') S.tlN = r.tln; }, r.lnames, r.lprops); tutAfter(); }); });
+  if(draftAsk) idbGet(draftKey, function(r0){ if(S.closed) return;
+   /* ★ v1.4.4 關卡草稿:先問雲端,別台畫得比較新就用雲端那份 */
+   artPull('draft_' + dId, (r0 && r0.uid === A.uid) ? (+r0.t || 0) : 0, function(n){ if(S.closed) return; if(n) idbGet(draftKey, step); else step(r0); });
+   function step(r){ if(S.closed) return; if(!r || r.uid !== A.uid || !r.layers || !r.layers.length){ tutAfter(); return; }
+    confirmBox('上次這題還沒交件的畫,要接著畫嗎?', function(ok){ if(!ok){ idbDel(draftKey); tutAfter(); return; } draftLoad(r.layers, function(){ S.strokes = 3; if(r.tln && typeof r.tln === 'object') S.tlN = r.tln; }, r.lnames, r.lprops); tutAfter(); }); } });
   /* ★ v1.1.3(檢查報告第 4 項):草稿圖層全部載完(成功或壞掉)才一起換上,壞掉的略過;全壞 ⇒ 留一張新畫紙。原本壞一層整張畫布每幀出錯、畫不出來 */
   function draftLoad(srcs, after, names, props){ var n = 0, i, ims = [], bad = 0;
     function fin(){ var j, c, ly = []; if(S.closed) return;
@@ -3601,8 +3612,17 @@ function dotCount(img){
 }
 
 /* ══ 🎨 個人畫室 ══ */
+/* ★ v1.4.4 打開前先確認雲端最新進度(最多等 8 秒):雲端較新 ⇒ 讀下載好的那份;否則用這台的 rec */
+function artFresh(id, rec, go){ var uid = A.uid, done = false; try{ if(B.loading) B.loading(true); }catch(e){}
+  artPull(id, +(rec && rec.t) || 0, function(n){ if(done) return; done = true; try{ if(B.loading) B.loading(false); }catch(e){}
+    if(A.uid !== uid) return;
+    if(!n){ go(rec); return; }
+    idbGet(uid + '|' + id, function(x){ if(A.uid !== uid) return; if(x && x.uid === uid && x.layers && x.layers.length){ toast('☁ 已換成雲端上最新的進度(' + (x.stamp || fmtStamp(x.t)) + ')'); go(x); } else go(rec); }); }); }
 function studioOpen(){
-  idbGet(A.uid + '|sdraft', function(sd){ studioOpen2(sd && sd.uid === A.uid && sd.layers && sd.layers.length ? sd : null); });
+  idbGet(A.uid + '|sdraft', function(sd){ var ok = sd && sd.uid === A.uid && sd.layers && sd.layers.length;
+    studioOpen2(ok ? sd : null);
+    /* ★ v1.4.4 別台有比較新的「還沒儲存的畫」⇒ 背景下載後畫室重畫一次 */
+    if(!A.cv) artPull('sdraft', ok ? (+sd.t || 0) : 0, function(n){ if(n && $('art-cs') && !A.cv && !$('art-cv')){ modalClose(); studioOpen(); } }); });
 }
 function studioOpen2(sd){
   idbList(A.uid + '|w', function(list){
@@ -3618,8 +3638,8 @@ function studioOpen2(sd){
       h += '<div class="lvcard" style="flex-direction:column;align-items:stretch;margin:0"><img src="' + w.thumb + '" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:1vmin" alt=""><div style="font-size:1.9vmin;font-weight:900;margin-top:.5vmin;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(w.title || '我的作品') + '</div><div style="font-size:1.8vmin;color:#6b6178">💾 ' + esc(w.stamp || fmtStamp(w.t)) + '</div><div style="display:flex;gap:.8vmin;margin-top:.8vmin"><button class="abtn go" data-open="' + w.id + '" style="flex:1;font-size:2.2vmin">開啟</button><button class="abtn ghost" data-sub="' + w.id + '" style="font-size:2.2vmin">📤</button><button class="abtn ghost" data-del="' + w.id + '" style="font-size:2.2vmin">🗑</button></div><button class="abtn ghost" data-dl="' + w.id + '" title="把作品存成 PNG 圖片(可以去背)" style="font-size:2.1vmin;margin-top:.8vmin;width:100%;background:rgba(40,150,90,.88);color:#fff">⬇️ ' + T({ c: '下載圖片', p: '下載圖片(PNG)' }) + '</button>' + (A.guest || !A.cs ? '' : '<div style="font-size:1.8vmin;color:#6b6178;margin-top:.4vmin">' + (A.cs.synced(w) ? '☁ 已同步' : '⏳ 等待上傳') + '</div>') + '</div>'; }
     h += '</div>';
     modal(h, [{ t: '回村子', cls: 'ghost' }], { onOpen: function(m){
-      m.onclick = function(ev){ if(sd && upFind(ev.target, 'data-sdr')){ modalClose(); canvasOpen({ title: sd.title || '我的作品', ratio: sd.ratio, layers: sd.layers, lnames: sd.lnames, lprops: sd.lprops, workId: sd.workId || '', fromDraft: true, onClose: studioOpen }); return; }
-        if(sd && upFind(ev.target, 'data-sdx')){ confirmBox('丟掉這張還沒儲存的畫?(不能復原)', function(ok){ if(ok) idbDel(A.uid + '|sdraft', function(){ studioOpen(); }); else studioOpen(); }); return; }
+      m.onclick = function(ev){ if(sd && upFind(ev.target, 'data-sdr')){ modalClose(); artFresh('sdraft', sd, function(x){ canvasOpen({ title: x.title || '我的作品', ratio: x.ratio, layers: x.layers, lnames: x.lnames, lprops: x.lprops, workId: x.workId || '', fromDraft: true, onClose: studioOpen }); }); return; }
+        if(sd && upFind(ev.target, 'data-sdx')){ confirmBox('丟掉這張還沒儲存的畫?(不能復原)', function(ok){ if(ok){ sDraftCloudDel(); idbDel(A.uid + '|sdraft', function(){ studioOpen(); }); } else studioOpen(); }); return; }
         var t = upFind(ev.target, 'data-new') || upFind(ev.target, 'data-open') || upFind(ev.target, 'data-del') || upFind(ev.target, 'data-sub') || upFind(ev.target, 'data-wall') || upFind(ev.target, 'data-cloud') || upFind(ev.target, 'data-dl'), id, j, rec = null;
         if(!t) return;
         if((id = t.getAttribute('data-dl'))){ for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j]; if(rec && rec.uid === A.uid) wkDownload(rec); return; }   /* ★ v1.3.5 ⬇️ 下載圖片 */
@@ -3629,7 +3649,7 @@ function studioOpen2(sd){
         if((id = t.getAttribute('data-sub'))){ phase2('📤 投稿到創藝畫廊'); return; }
         if((id = t.getAttribute('data-del'))){ confirmBox('刪掉這件作品?(這台和雲端備份都會刪掉,不能復原)', function(ok){ if(ok){ cloudWorkDel(id); idbDel(A.uid + '|' + id, function(){ studioOpen(); }); } else studioOpen(); }); return; }
         id = t.getAttribute('data-open'); for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j];
-        if(rec && rec.uid === A.uid){ modalClose(); canvasOpen({ title: rec.title, ratio: rec.ratio, layers: rec.layers, lnames: rec.lnames, lprops: rec.lprops, workId: rec.id, onClose: studioOpen }); } };
+        if(rec && rec.uid === A.uid){ modalClose(); artFresh(rec.id, rec, function(x){ canvasOpen({ title: x.title, ratio: x.ratio, layers: x.layers, lnames: x.lnames, lprops: x.lprops, workId: x.id, onClose: studioOpen }); }); } };   /* ★ v1.4.4 先抓雲端最新 */
     } });
   });
 }

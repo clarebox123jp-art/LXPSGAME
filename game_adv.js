@@ -28174,6 +28174,9 @@ function _buildSafeData() {
     ...((typeof window._lxpsHLSafeField === 'function') ? window._lxpsHLSafeField(advGetUnlockedHeroes()) : {}),
     // ★ v5.280.0 — 永久資產帳本:存檔當下比對一次並附上持有快照(下次登入比對兩次存檔之間的雲端變動)
     ...((typeof window._lxpsAssetSafeField === 'function') ? window._lxpsAssetSafeField() : {}),
+    // ★ v5.539.0(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 鬥技場「最強一擊」排行原本只存這台(lxps_arena_dmg_rank_<uid>)⇒ 一起上雲;
+    //   本機沒有紀錄就不寫這欄(不會用空的蓋掉雲端);載入時與本機取大(max-merge,冪等)
+    ...((function(){ try{ var _s = (typeof _arenaDmgRankKey === 'function') ? localStorage.getItem(_arenaDmgRankKey()) : null; return (_s && _s.length > 2 && _s.length < 30000) ? { arenaDmgRank_s: _s } : {}; }catch(_){ return {}; } })()),
     heroLevels:      _heroLevels,            // {name: 數字}
     // ★ v3.15.96(2026-06-23)— 字串版繞過 Firebase merge:true 不刪 map key 的限制(同 playerBackpack_s):
     //   雲端 heroLevels(map)深合併會殘留「已不擁有英雄」的幻影等級 → 墊高 maxLv 誤判倒退;
@@ -29674,6 +29677,19 @@ function _applySafeData(raw) {
       if(_tkN > 0) console.log('[召喚卷ID] 已載入 ' + _tkN + ' 張券實例（歷來已用 ' + (window._ticketData.used.length) + ' 張）');
     }catch(_){}
   }catch(_eTk){ console.warn('[召喚卷ID] hydrate 失敗', _eTk); window._ticketHydrated = true; }
+  // ★ v5.539.0 — 鬥技場「最強一擊」排行:雲端那份與本機取大(換平板也看得到)
+  try{
+    if(typeof data.arenaDmgRank_s === 'string' && data.arenaDmgRank_s && typeof _arenaDmgRankKey === 'function'){
+      var _adrC = JSON.parse(data.arenaDmgRank_s), _adrK = _arenaDmgRankKey(), _adrL = {};
+      try{ _adrL = JSON.parse(localStorage.getItem(_adrK) || '{}') || {}; }catch(_){ _adrL = {}; }
+      if(_adrC && typeof _adrC === 'object' && !Array.isArray(_adrC) && _adrL && typeof _adrL === 'object' && !Array.isArray(_adrL)){
+        var _adrCh = false;
+        Object.keys(_adrC).slice(0, 400).forEach(function(k){ var v = Math.floor(+_adrC[k] || 0); if(v > 0 && !(_adrL[k] >= v)){ _adrL[k] = v; _adrCh = true; } });
+        if(_adrCh){ var _adrKs = Object.keys(_adrL); if(_adrKs.length > 200){ _adrKs.sort(function(a, b){ return (_adrL[b]||0) - (_adrL[a]||0); }); var _adrN = {}; _adrKs.slice(0, 200).forEach(function(k){ _adrN[k] = _adrL[k]; }); _adrL = _adrN; }
+          localStorage.setItem(_adrK, JSON.stringify(_adrL)); }
+      }
+    }
+  }catch(_eAdr){}
   // ★ v1.0.20260501.4660 — 載入英雄第二件至寶欄位解鎖名單
   if(Array.isArray(data.heroSlot2Unlocked)){
     _heroSlot2Unlocked = data.heroSlot2Unlocked.slice();
