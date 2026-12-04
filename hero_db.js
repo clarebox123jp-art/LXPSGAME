@@ -9182,7 +9182,7 @@ var _LXPS_HERO_SD = {
     try{ _put(HERO_SKILL_EFFECTS, n, H.tags); }catch(_){}
     try{ _put(_TRAIT_LV_INFO, n, H.trLv); }catch(_){}
     try{ _put(HERO_IMG_POS, n, ['176% auto','center 20%']); }catch(_){}
-    try{ var _tiv = { '射日勇士・瓦旦':'a1', '玉山取火獵人・比勇':'a1', '海岸守護勇士・馬耀':'a1', '五年祭刺球手・拉瓦斯':'a1', '鬼湖百合公主・巴冷':'a1', '拼板舟飛魚勇士・希瑪拉歐':'a1' }[n];   // ★ v5.544.0 同名立繪重繪時 bump(巴冷:蛇身修正),避免快取舊圖 ｜★ v5.551.0 六勇士換成動漫風立繪 → 全部 a1
+    try{ var _tiv = { '射日勇士・瓦旦':'a1', '玉山取火獵人・比勇':'a1', '海岸守護勇士・馬耀':'a1', '五年祭刺球手・拉瓦斯':'a2', '鬼湖百合公主・巴冷':'a1', '拼板舟飛魚勇士・希瑪拉歐':'a1' }[n];   // ★ v5.544.0 同名立繪重繪時 bump(巴冷:蛇身修正),避免快取舊圖 ｜★ v5.551.0 六勇士換成動漫風立繪 → 全部 a1
       _put(HERO_IMGS, n, './' + encodeURIComponent(n + '.webp') + (_tiv ? '?v=' + _tiv : '')); }catch(_){}
     CN2.skillMap[H.s1.n] = { who:n, slot:'s1', fx:H.s1.fx, hero:1 };
     CN2.skillMap[H.s2.n] = { who:n, slot:'s2', fx:H.s2.fx, hero:1 };
