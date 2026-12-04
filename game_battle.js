@@ -19862,9 +19862,9 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '刺客':           { url: _BV_RAW('刺客動畫.mp4'),   skin: 'shadow_rose', skinUrls: { rogue_lv20: _BV_RAW('刺客_LV20動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '陰陽師':         { url: _BV_RAW('陰陽師動畫.mp4'), skin: 'four_saints' },
   '雷法師':         { url: _BV_RAW('雷法師動畫.mp4'), skin: 'thunder_sky', skinUrls:{ thunder_lv20:_BV_RAW('雷法師_LV20動畫.mp4') } },
-  '吸血鬼':         { url: _BV_RAW('吸血鬼動畫.mp4'), skin: 'dark_rose' },
-  '占星師':         { url: _BV_RAW('占星師動畫.mp4'), skin: 'star_oracle' },
-  '暗法師':         { url: _BV_RAW('暗法師動畫.mp4'), skin: 'dark_curse' },
+  '吸血鬼':         { url: _BV_RAW('吸血鬼動畫.mp4'), skin: 'dark_rose', skinUrls:{ vampire_lv20:_BV_RAW('吸血鬼_LV20動畫.mp4') } },
+  '占星師':         { url: _BV_RAW('占星師動畫.mp4'), skin: 'star_oracle', skinUrls:{ astrologer_lv20:_BV_RAW('占星師_LV20動畫.mp4') } },
+  '暗法師':         { url: _BV_RAW('暗法師動畫.mp4'), skin: 'dark_curse', skinUrls:{ dark_lv20:_BV_RAW('暗法師_LV20動畫.mp4') } },
   '武士':           { url: _BV_RAW('武士動畫.mp4'),   skin: 'shadow_slash', skinUrls:{ samurai_lv20:_BV_RAW('武士_LV20動畫.mp4') } },
   '火法師':         { url: _BV_RAW('火法師動畫.mp4'), skin: 'blaze_sky' },
   '冰法師':         { url: _BV_RAW('冰法師動畫.mp4'), skin: 'ice_frost', skinUrls:{ ice_lv20:_BV_RAW('冰法師_LV20動畫.mp4') } },
@@ -19880,7 +19880,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '守衛':          { url: _BV_RAW('守衛動畫.mp4'), skin: 'iron_oath' },
   '神偷':          { url: _BV_RAW('神偷動畫.mp4'), skin: 'phantom_thief' },
   '機械師':        { url: _BV_RAW('機械師動畫.mp4'), skin: 'steel_innov' },
-  '木靈使':        { url: _BV_RAW('木靈使動畫.mp4'), skin: 'ancient_tree' },
+  '木靈使':        { url: _BV_RAW('木靈使動畫.mp4'), skin: 'ancient_tree', skinUrls:{ dryad_lv20:_BV_RAW('木靈使_LV20動畫.mp4') } },
   /* ★ v5.517.0 SR 爆發動畫第 5 批:凡人/吟遊詩人/軍師/警長/鐵匠(原版+異性版)。鐵匠原版 skin:'default'=沒換皮膚的預設立繪;異性版穿 smith_alt;軍師用 Lv20 肖像(孔明) */
   '凡人':          { url: _BV_RAW('凡人動畫.mp4'), skin: 'ordinary_might' },
   '吟遊詩人':      { url: _BV_RAW('吟遊詩人動畫.mp4'), skin: 'bard_shop3' },
