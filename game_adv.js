@@ -56447,10 +56447,10 @@ function _heroRarityBadge(heroName, cardImgHeight){
   if(_r === 'UR'){
     // ★ v3.13.71 — UR:金白聖光 + 緩慢呼吸光暈(最高稀有度,比 SSR 彩虹更尊貴)
     _gradient = 'background:linear-gradient(135deg,#fff8e0 0%,#ffe9a8 35%,#ffd86b 60%,#fff3c8 100%);'
-              + 'background-size:200% 200%;animation:_lxpsRarityURGlow 3.2s ease-in-out infinite;';
+              + 'background-size:200% 200%;animation:_lxpsRarityURGlow 3.2s ease-in-out infinite, lxUrTxtGlow 2.2s ease-in-out infinite;';   /* ★ v5.543.0 UR 字加呼吸光暈(lxUrTxtGlow 在 lx-rstars-css) */
     _border = '2px solid #fff6d8';
     _shadow = '0 0 10px #ffe9a8, 0 0 18px #ffd86b, 0 0 28px rgba(255,230,150,0.7)';
-    _color = '#7a5a00';
+    _color = '#fffbe6';   /* ★ v5.543.0 UR 字改亮白金＋深棕描邊＋橘金光暈(原 #7a5a00) */
   } else if(_r === 'SSR'){
     // 彩虹漸層 + 多色發光(最稀有)
     _gradient = 'background:linear-gradient(135deg,#ff66cc 0%,#ffcc33 25%,#66ff99 50%,#66ccff 75%,#cc66ff 100%);'
@@ -56485,9 +56485,9 @@ function _heroRarityBadge(heroName, cardImgHeight){
     + 'border:' + _border + ';'
     + 'box-shadow:' + _shadow + ';'
     + 'color:' + _color + ';'
-    + 'text-shadow:' + (_r === 'SSR' ? '0 1px 3px rgba(0,0,0,0.5)' : (_r === 'R' ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 1px rgba(255,255,255,0.6)')) + ';'
+    + 'text-shadow:' + (_r === 'UR' ? '0 0 1px #6b3a00,0 0 2px #6b3a00,0 0 6px #ffb300,0 0 12px #ff8c00,0 0 20px rgba(255,120,0,.8)' : _r === 'SSR' ? '0 1px 3px rgba(0,0,0,0.5)' : (_r === 'R' ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 1px rgba(255,255,255,0.6)')) + ';'
     + 'pointer-events:none;text-align:center;'
-    + '">' + _r + _rarStarsHtml(_r) + '</div>';   /* ★ v5.538.0 徽章下方小星星 */
+    + '">' + _r + _rarStarsHtml(_r).replace('class="lx-rstars"', 'class="lx-rstars lx-rs-' + _r + '"') + '</div>';   /* ★ v5.538.0 徽章下方小星星;v5.543.0 星星依稀有度上色(UR 炫彩、SR 淡黃) */
 }
 // 把彩虹動畫 keyframes 注入 document(只注一次)
 (function _injectRarityCSS(){
@@ -73300,7 +73300,13 @@ window._petTameHistory = window._petTameHistory || [];
       var st = document.createElement('style'); st.id = 'lx-rstars-css';
       st.textContent = '.lx-rstars{display:block;font-size:.62em;line-height:1;letter-spacing:-.04em;margin:1px auto 0;white-space:nowrap;text-align:center;font-weight:900;text-indent:0;text-shadow:0 1px 2px rgba(0,0,0,.85);}'
         + '.lx-rtag{display:inline-block;text-align:center;vertical-align:middle;line-height:1.1;}'
-        + '.lx-rbadge{display:inline-block;text-align:center;vertical-align:middle;}';
+        + '.lx-rbadge{display:inline-block;text-align:center;vertical-align:middle;}'
+        /* ★ v5.543.0(2026-12-04・老師「英雄圖鑑 UR 的星星用亮彩色,SR 的星星用淡黃色」)— 只作用在英雄稀有度徽章(_heroRarityBadge 加 lx-rs-UR / lx-rs-SR) */
+        + '.lx-rstars.lx-rs-UR{display:table;margin:1px auto 0;background:linear-gradient(90deg,#ff3b6b,#ff9a1f,#fff23a,#33ff88,#2ee6ff,#7a6bff,#ff4fe6,#ff3b6b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 1px rgba(80,30,0,.95)) drop-shadow(0 0 4px #ffb300) drop-shadow(0 0 8px rgba(255,130,0,.9));animation:lxRsRainbow 2.4s linear infinite, lxRsGlow 2.2s ease-in-out infinite;}'
+        + '@keyframes lxRsGlow{0%,100%{filter:drop-shadow(0 0 1px rgba(80,30,0,.95)) drop-shadow(0 0 3px #ffb300) drop-shadow(0 0 6px rgba(255,130,0,.75));}50%{filter:drop-shadow(0 0 1px rgba(80,30,0,.95)) drop-shadow(0 0 6px #ffc400) drop-shadow(0 0 12px rgba(255,110,0,1));}}'
+        + '@keyframes lxUrTxtGlow{0%,100%{text-shadow:0 0 1px #6b3a00,0 0 2px #6b3a00,0 0 5px #ffb300,0 0 10px #ff8c00,0 0 16px rgba(255,120,0,.7);}50%{text-shadow:0 0 1px #6b3a00,0 0 2px #6b3a00,0 0 8px #ffc400,0 0 16px #ff8c00,0 0 26px rgba(255,110,0,1);}}'
+        + '@keyframes lxRsRainbow{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}'
+        + '.lx-rstars.lx-rs-SR{color:#fff6b0;-webkit-text-fill-color:#fff6b0;text-shadow:0 0 1px #6b3d00,0 0 2px #6b3d00,0 1px 2px rgba(0,0,0,.7),0 0 6px rgba(255,250,200,.9);}';
       (document.head || document.documentElement).appendChild(st);
     }
   }catch(_){}
