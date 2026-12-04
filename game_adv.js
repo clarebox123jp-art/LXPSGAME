@@ -33710,6 +33710,39 @@ const SHOP_PRODUCTS = [
     }
   }catch(_eSrAlt){ try{ console.warn('[v5.397.0 SR 異性版肖像上架] 失敗', _eSrAlt); }catch(__){} }
 })();
+// ★ v5.551.0(2026-12-04 老師:六勇士預設立繪換成二次元動漫風;21:37 決策「預設換新,商店賣舊畫風」)
+//   台灣部族傳說勇士 6 張舊畫風「傳說原畫」上架不可思議超商(肖像分類),資料唯一來源 = hero_db.js window._TWI_CLASSIC_SKINS
+//   [英雄, 肖像 id, fx 鍵, 商品 id, 圖示]。價格比照其他肖像 3,000、限購 1,插在肖像商品最前面。
+(function(){
+  try{
+    var L = (typeof window !== 'undefined' && window._TWI_CLASSIC_SKINS) || [];
+    var _newProds = [];
+    L.forEach(function(e){
+      var hero = e[0], pid = e[1], id = e[3], ic = e[4];
+      var _short = (hero.split('・')[1] || hero);
+      var nm = _short + '肖像:傳說原畫';
+      if(!BACKPACK_ITEM_DEF[id]){
+        BACKPACK_ITEM_DEF[id] = { name:nm, icon:ic,
+          desc:hero + '最初版本的寫實繪本風立繪「傳說原畫」。購買後可在英雄圖鑑的' + _short + '詳細頁切換使用(預設的動漫立繪永遠保留)。',
+          type:'portrait', heroName:hero, portraitId:pid, useLabel:'前往切換' };
+      }
+      if(!SHOP_PRODUCTS.some(function(p){ return p && p.id === id; })){
+        _newProds.push({ id:id, name:nm, icon:ic,
+          desc:'【部族傳說】' + hero + '最初版本的寫實繪本風立繪「傳說原畫」。購買後即永久解鎖,可在英雄圖鑑的' + _short + '詳細頁切換使用(預設的動漫立繪仍保留)。',
+          price:3000, stock:'限購1', dailyLimit:0, oneTime:true });
+      }
+    });
+    if(_newProds.length){
+      var _at = -1;
+      for(var i = 0; i < SHOP_PRODUCTS.length; i++){
+        var _d = SHOP_PRODUCTS[i] && BACKPACK_ITEM_DEF[SHOP_PRODUCTS[i].id];
+        if(_d && _d.type === 'portrait'){ _at = i; break; }
+      }
+      if(_at < 0) _at = SHOP_PRODUCTS.length;
+      Array.prototype.splice.apply(SHOP_PRODUCTS, [_at, 0].concat(_newProds));
+    }
+  }catch(_eTwiCls){ try{ console.warn('[v5.551.0 部族勇士傳說原畫上架] 失敗', _eTwiCls); }catch(__){} }
+})();
 const SHOP_SELL_ITEMS = [
   { id:'antique_teacup',  name:'骨董茶杯',       icon:'🍵', sellPrice:1000 },
   { id:'apricot_rouge',   name:'杏花胭脂',       icon:'💄', sellPrice:1500 },

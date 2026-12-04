@@ -9182,7 +9182,7 @@ var _LXPS_HERO_SD = {
     try{ _put(HERO_SKILL_EFFECTS, n, H.tags); }catch(_){}
     try{ _put(_TRAIT_LV_INFO, n, H.trLv); }catch(_){}
     try{ _put(HERO_IMG_POS, n, ['176% auto','center 20%']); }catch(_){}
-    try{ var _tiv = { '鬼湖百合公主・巴冷':'2' }[n];   // ★ v5.544.0 同名立繪重繪時 bump(巴冷:蛇身修正),避免快取舊圖
+    try{ var _tiv = { '射日勇士・瓦旦':'a1', '玉山取火獵人・比勇':'a1', '海岸守護勇士・馬耀':'a1', '五年祭刺球手・拉瓦斯':'a1', '鬼湖百合公主・巴冷':'a1', '拼板舟飛魚勇士・希瑪拉歐':'a1' }[n];   // ★ v5.544.0 同名立繪重繪時 bump(巴冷:蛇身修正),避免快取舊圖 ｜★ v5.551.0 六勇士換成動漫風立繪 → 全部 a1
       _put(HERO_IMGS, n, './' + encodeURIComponent(n + '.webp') + (_tiv ? '?v=' + _tiv : '')); }catch(_){}
     CN2.skillMap[H.s1.n] = { who:n, slot:'s1', fx:H.s1.fx, hero:1 };
     CN2.skillMap[H.s2.n] = { who:n, slot:'s2', fx:H.s2.fx, hero:1 };
@@ -9558,3 +9558,43 @@ var _LXPS_HERO_SD = {
   });
 })();
 // ★★★ v5.397.0 SR 異性版皮膚 END ★★★
+
+
+// ★★★ v5.551.0 台灣部族傳說勇士 二次元動漫風正式立繪(老師 2026-12-04「六勇士的插畫風格,新增全新二次元動漫風新皮膚…添加特效和動作」→ 21:36「全部的圖片換成這六張,動畫也用這些生」)★★★
+//   立繪:老師的 ChatGPT 以原立繪為參考生成(保留臉、髮型與各族服飾特徵,改日系動漫賽璐璐畫風),768×1152 webp,
+//         直接覆蓋「<完整英雄名>.webp」(預設立繪,上方 _TWI 註冊時 ?v=a1 防快取)。主題:瓦旦 破曉星弓/比勇 玉山聖火/馬耀 浪濤豐年(羽冠改阿美直立白羽)/
+//         拉瓦斯 祥球天降/巴冷 百合月華/希瑪拉歐 飛魚銀浪。
+//   舊畫風另存「<完整英雄名>_傳說原畫.webp」,當「傳說原畫」造型放進肖像庫(需解鎖);老師 21:37 選「預設換新,商店賣舊畫風」⇒
+//         不可思議超商「肖像」分類 3,000 知識幣、限購 1(game_adv.js 讀本表自動上架),購買 ⇒ 寫 _heroPortraitUnlocked 並自動套用。
+//   特效+動作:game_battle.js 檔尾 v5.551.0 區塊依 window._TWI_ANIME_FX 主題鍵(sun/ember/wave/ball/lily/fish)畫粒子＋待機呼吸/出招衝刺/爆發切入,
+//         只在穿「預設(動漫)立繪」時生效;切到傳說原畫就不畫。
+(function(){
+  var IMG = function(f){ return './' + encodeURIComponent(f); };
+  //  [英雄, 舊圖造型 id, fx 鍵, 商品 id, 圖示]
+  var L = [
+    ['射日勇士・瓦旦',           'twi_wadan_classic',   'sun',   'twi_wadan_classic_portrait',   '🏹'],
+    ['玉山取火獵人・比勇',       'twi_biyong_classic',  'ember', 'twi_biyong_classic_portrait',  '🔥'],
+    ['海岸守護勇士・馬耀',       'twi_mayaw_classic',   'wave',  'twi_mayaw_classic_portrait',   '🌊'],
+    ['五年祭刺球手・拉瓦斯',     'twi_lavas_classic',   'ball',  'twi_lavas_classic_portrait',   '🎋'],
+    ['鬼湖百合公主・巴冷',       'twi_baleng_classic',  'lily',  'twi_baleng_classic_portrait',  '🌸'],
+    ['拼板舟飛魚勇士・希瑪拉歐', 'twi_simalaw_classic', 'fish',  'twi_simalaw_classic_portrait', '🐟']
+  ];
+  window._TWI_CLASSIC_SKINS = L;
+  var FX = window._TWI_ANIME_FX = {};
+  L.forEach(function(e){
+    FX[e[0]] = e[2];
+    try{
+      if(typeof HERO_PORTRAIT_LIBRARY === 'undefined') return;
+      var lib = HERO_PORTRAIT_LIBRARY[e[0]];
+      if(!lib){
+        var _def = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[e[0]]) || '';
+        if(!_def) return;
+        lib = HERO_PORTRAIT_LIBRARY[e[0]] = [{ id:'default', name:'原始肖像', url:_def }];
+      }
+      for(var i = 0; i < lib.length; i++){ if(lib[i] && lib[i].id === 'default') lib[i].name = '動漫立繪'; }
+      for(var j = 0; j < lib.length; j++){ if(lib[j] && lib[j].id === e[1]) return; }
+      lib.push({ id:e[1], name:'傳說原畫', url:IMG(e[0] + '_傳說原畫.webp'), requiresUnlock:true });
+    }catch(_){}
+  });
+})();
+// ★★★ v5.551.0 台灣部族傳說勇士 二次元動漫風正式立繪 END ★★★

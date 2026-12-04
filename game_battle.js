@@ -95071,3 +95071,272 @@ window._FM_DEFS = {
 // ★★★ v5.549.0 部族勇士強化 END ★★★
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_battle.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
+
+
+// ★★★ v5.551.0 台灣部族傳說勇士 二次元動漫風立繪:專屬特效+動作(老師 2026-12-04「新增全新二次元動漫風…添加特效和動作」;21:36「全部的圖片換成這六張」)★★★
+//   資料:hero_db.js window._TWI_ANIME_FX(英雄名→主題鍵 sun/ember/wave/ball/lily/fish)。
+//   只在「玩家自己的英雄穿預設(動漫)立繪」時生效(看 _heroPortraitChoice,未選或 'default');切到「傳說原畫」、敵方、其他英雄零影響。
+//   ① 圖鑑大圖:主題粒子(金光火花+橘花/聖火餘燼/浪花泡沫/祥球流星/百合花瓣+月光/銀翼飛魚)＋待機呼吸飄動＋光帶掃過。
+//   ② 戰鬥卡片:同主題小粒子＋光框＋待機呼吸;施放技能(execSkill)時卡片做「衝刺+光爆」動作。
+//   ③ 極限爆發特寫(_showBurstCinematic 右側大圖):動漫風切入動作(滑入放大→震動→緩推)＋全螢幕主題粒子爆發。
+//   全部是 CSS/DOM 疊加層(pointer-events:none),不改戰鬥數值、不寫存檔、不碰雲端;任何例外都吞掉不影響原流程。
+//   臉部表(鐵律 2026-11-11):動漫立繪 768×1152 頭頂千分比(目視含頭飾:瓦旦0.15/比勇0.19/馬耀0.04直立羽冠/拉瓦斯0.15/巴冷0.12百合/希瑪拉歐0.17)。
+;(function(){
+  var W = window;
+  try{
+    if(W._LXPS_FACE_T && W._LXPS_THUMB_FACE_YMAX){
+      Object.assign(W._LXPS_FACE_T, {
+        '射日勇士・瓦旦.webp':[135,1500], '玉山取火獵人・比勇.webp':[175,1500],
+        '海岸守護勇士・馬耀.webp':[45,1500], '五年祭刺球手・拉瓦斯.webp':[135,1500],
+        '鬼湖百合公主・巴冷.webp':[105,1500], '拼板舟飛魚勇士・希瑪拉歐.webp':[155,1500] });
+      Object.assign(W._LXPS_THUMB_FACE_YMAX, {
+        '射日勇士・瓦旦.webp':20, '玉山取火獵人・比勇.webp':24,
+        '海岸守護勇士・馬耀.webp':10, '五年祭刺球手・拉瓦斯.webp':20,
+        '鬼湖百合公主・巴冷.webp':17, '拼板舟飛魚勇士・希瑪拉歐.webp':22 });
+    }
+  }catch(_eTwiFace){}
+
+  // ── 主題設定:粒子種類 [形狀, 顏色組, 運動, 數量權重] + 光暈色 ──
+  var THEMES = {
+    sun:   { glow:'rgba(255,190,60,0.55)',  ring:'#ffd35a', parts:[['spark',['#fff6c0','#ffd35a','#ffae2b'],'rise',5],['petal',['#ffffff','#ffe2b8','#ffa640'],'fall',4],['orb',['#ffb21e'],'float',1]] },
+    ember: { glow:'rgba(255,110,40,0.55)',  ring:'#ff7a2a', parts:[['spark',['#fff1a8','#ffb43a','#ff5a1e'],'rise',7],['orb',['#ff6a2a','#ffcf5a'],'float',2],['star',['#ffffff'],'twinkle',1]] },
+    wave:  { glow:'rgba(80,200,255,0.5)',   ring:'#5ad2ff', parts:[['bubble',['#e8fbff','#9fe6ff','#5ad2ff'],'rise',6],['spark',['#ffffff','#bff3ff'],'twinkle',3],['streak',['#ffffff','#9fe6ff'],'swim',1]] },
+    ball:  { glow:'rgba(255,210,90,0.55)',  ring:'#ffd25a', parts:[['ball',['#ffcf5a','#e8a63a'],'fall',3],['bead',['#ff4a4a','#ffd23a','#3ac46a','#4a8cff','#ffffff'],'twinkle',5],['petal',['#ffffff'],'fall',2]] },
+    lily:  { glow:'rgba(200,190,255,0.55)', ring:'#d8d0ff', parts:[['petal',['#ffffff','#f4efff','#e6ddff'],'fall',6],['star',['#ffffff','#cfe0ff','#e2c8ff'],'twinkle',4],['orb',['#bfe6ff'],'float',1]] },
+    fish:  { glow:'rgba(150,200,255,0.55)', ring:'#bcd8ff', parts:[['fish',['#ffffff','#d8ecff','#a8d0ff'],'swim',4],['bubble',['#e8f6ff','#a8d0ff'],'rise',3],['star',['#ffffff','#ffe9a8'],'twinkle',3]] }
+  };
+
+  function _skinOf(name){
+    try{
+      var FX = W._TWI_ANIME_FX; if(!name || !FX || !FX[name] || !THEMES[FX[name]]) return null;
+      var ch = (typeof _heroPortraitChoice !== 'undefined' && _heroPortraitChoice) ? _heroPortraitChoice[name] : null;
+      return (!ch || ch === 'default') ? FX[name] : null;   // 只在穿預設(動漫)立繪時;切到傳說原畫不畫
+    }catch(_){}
+    return null;
+  }
+  W._twiAnimeSkinFx = _skinOf;
+
+  // ── CSS(只注入一次)──
+  function _css(){
+    if(document.getElementById('twisk-css')) return;
+    var st = document.createElement('style'); st.id = 'twisk-css';
+    st.textContent = [
+      '.twisk-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4;}',
+      '.twisk-fx.twisk-full{position:fixed;z-index:463;}',
+      '.twisk-glow{position:absolute;left:-10%;right:-10%;bottom:-8%;height:45%;background:radial-gradient(ellipse at 50% 100%,var(--twg) 0%,transparent 70%);animation:twiskGlow 3.2s ease-in-out infinite;}',
+      '.twisk-sweep{position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,0.0) 30%,rgba(255,255,255,0.28) 50%,rgba(255,255,255,0) 70%,transparent 100%);transform:skewX(-12deg);animation:twiskSweep 5.5s ease-in-out infinite;}',
+      '.twisk-p{position:absolute;display:block;will-change:transform,opacity;opacity:0;}',
+      '.twisk-p.s-spark{border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c) 45%,transparent 72%);}',
+      '.twisk-p.s-orb{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.9) 0%,var(--c) 35%,transparent 70%);filter:blur(1px);}',
+      '.twisk-p.s-petal{border-radius:0 100% 0 100%;background:linear-gradient(135deg,#fff 0%,var(--c) 80%);box-shadow:0 0 6px rgba(255,255,255,0.7);}',
+      '.twisk-p.s-bubble{border-radius:50%;border:1.5px solid var(--c);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,0.9) 0 12%,rgba(255,255,255,0.08) 40%,transparent 70%);}',
+      '.twisk-p.s-star{background:var(--c);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff);}',
+      '.twisk-p.s-bead{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 15%,var(--c) 45%,rgba(0,0,0,0.25) 100%);box-shadow:0 0 6px var(--c);}',
+      '.twisk-p.s-ball{border-radius:50%;background:repeating-linear-gradient(45deg,rgba(120,70,10,0.55) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(120,70,10,0.55) 0 2px,transparent 2px 6px),radial-gradient(circle at 35% 30%,#fff3c0 0%,var(--c) 55%,#b8761e 100%);box-shadow:0 0 12px rgba(255,210,90,0.9),0 -18px 22px -6px rgba(255,230,140,0.55);}',
+      '.twisk-p.s-streak{height:2px !important;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c),#fff);}',
+      '.twisk-p.s-fish{border-radius:60% 40% 40% 60%/50%;background:linear-gradient(180deg,#fff 0%,var(--c) 60%,#7fa8d8 100%);box-shadow:0 0 8px rgba(200,230,255,0.9);}',
+      '.twisk-p.s-fish::before{content:"";position:absolute;left:18%;top:-70%;width:55%;height:120%;background:linear-gradient(160deg,rgba(255,255,255,0.85),rgba(190,225,255,0.25));clip-path:polygon(0 100%,100% 100%,30% 0);}',
+      '.twisk-p.s-fish::after{content:"";position:absolute;right:-28%;top:10%;width:32%;height:80%;background:var(--c);clip-path:polygon(0 50%,100% 0,100% 100%);}',
+      '.twisk-p.m-rise{animation:twiskRise var(--d) linear var(--dl) infinite;}',
+      '.twisk-p.m-fall{animation:twiskFall var(--d) linear var(--dl) infinite;}',
+      '.twisk-p.m-float{animation:twiskFloat var(--d) ease-in-out var(--dl) infinite;}',
+      '.twisk-p.m-twinkle{animation:twiskTwinkle var(--d) ease-in-out var(--dl) infinite;}',
+      '.twisk-p.m-swim{animation:twiskSwim var(--d) linear var(--dl) infinite;}',
+      '@keyframes twiskRise{0%{transform:translate(0,0) scale(0.6);opacity:0}12%{opacity:1}80%{opacity:0.9}100%{transform:translate(var(--dx),-115%) scale(1.1);opacity:0}}',
+      '@keyframes twiskFall{0%{transform:translate(0,0) rotate(0deg);opacity:0}10%{opacity:1}50%{transform:translate(calc(var(--dx) * -0.6),55%) rotate(180deg)}90%{opacity:0.9}100%{transform:translate(var(--dx),115%) rotate(360deg);opacity:0}}',
+      '@keyframes twiskFloat{0%,100%{transform:translate(0,0) scale(0.9);opacity:0.25}50%{transform:translate(var(--dx),-14%) scale(1.25);opacity:0.85}}',
+      '@keyframes twiskTwinkle{0%,100%{transform:scale(0.2) rotate(0deg);opacity:0}50%{transform:scale(1.15) rotate(90deg);opacity:1}}',
+      '@keyframes twiskSwim{0%{transform:translate(0,0) rotate(-18deg);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(130%,-70%) rotate(-24deg);opacity:0}}',
+      '@keyframes twiskGlow{0%,100%{opacity:0.55;transform:scaleX(0.92)}50%{opacity:1;transform:scaleX(1.05)}}',
+      '@keyframes twiskSweep{0%,55%{left:-60%}100%{left:130%}}',
+      /* 待機呼吸(動作):圖片輕微放大上浮 */
+      '.twisk-idle{animation:twiskBreath 3.6s ease-in-out infinite;transform-origin:50% 85%;}',
+      '@keyframes twiskBreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.4%) scale(1.03)}}',
+      /* 戰鬥卡片光框 */
+      '.twisk-card{box-shadow:inset 0 0 0 2px var(--twr),inset 0 0 14px var(--twg) !important;}',
+      /* 出招衝刺動作 */
+      '.twisk-act{animation:twiskAct 0.62s cubic-bezier(.2,.9,.3,1.2) 1;}',
+      '@keyframes twiskAct{0%{transform:none;filter:none}22%{transform:translateY(-10px) scale(1.08) rotate(-1.5deg);filter:brightness(1.45) saturate(1.3)}45%{transform:translateY(2px) scale(0.98) rotate(1deg)}70%{transform:translateY(-3px) scale(1.02)}100%{transform:none;filter:none}}',
+      '.twisk-pop{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;z-index:6;box-shadow:0 0 0 2px var(--twr),0 0 24px 8px var(--twg);animation:twiskPop 0.6s ease-out forwards;}',
+      '@keyframes twiskPop{0%{transform:scale(0.2);opacity:1}100%{transform:scale(14);opacity:0}}',
+      /* 爆發切入動作:滑入放大 → 震動 → 緩推 */
+      '.twisk-cutin{animation:twiskCutIn 0.55s cubic-bezier(.15,.85,.25,1) both,twiskShake 0.09s linear 0.55s 5,twiskPush 4s ease-out 1s both;}',
+      '@keyframes twiskCutIn{0%{transform:translateX(45%) scale(1.25);filter:brightness(2.2)}100%{transform:translateX(0) scale(1.06);filter:none}}',
+      '@keyframes twiskShake{0%,100%{transform:translate(0,0) scale(1.06)}25%{transform:translate(-6px,3px) scale(1.06)}75%{transform:translate(6px,-3px) scale(1.06)}}',
+      '@keyframes twiskPush{0%{transform:scale(1.06)}100%{transform:scale(1.14)}}',
+      '.twisk-flash{position:fixed;inset:0;z-index:464;pointer-events:none;background:radial-gradient(circle at 70% 45%,#fff 0%,var(--twg) 35%,transparent 70%);animation:twiskFlash 0.7s ease-out forwards;}',
+      '@keyframes twiskFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function _rnd(a, b){ return a + Math.random() * (b - a); }
+  // 建立粒子層:box=容器(需 position 非 static),fx=主題鍵,n=總粒子數,big=放大倍率
+  function _layer(fx, n, big, full){
+    var th = THEMES[fx]; if(!th) return null;
+    _css();
+    var L = document.createElement('div');
+    L.className = 'twisk-fx' + (full ? ' twisk-full' : '');
+    L.setAttribute('data-twisk', fx);
+    L.style.setProperty('--twg', th.glow);
+    var g = document.createElement('div'); g.className = 'twisk-glow'; L.appendChild(g);
+    var sw = document.createElement('div'); sw.className = 'twisk-sweep'; L.appendChild(sw);
+    var tot = 0; th.parts.forEach(function(p){ tot += p[3]; });
+    th.parts.forEach(function(p){
+      if((big || 1) < 1 && p[0] === 'orb') return;   // 戰鬥小卡不放大光球(會糊成一團)
+      var cnt = Math.max(1, Math.round(n * p[3] / tot));
+      for(var i = 0; i < cnt; i++){
+        var s = document.createElement('span');
+        s.className = 'twisk-p s-' + p[0] + ' m-' + p[2];
+        var sz = { spark:[4,9], orb:[18,40], petal:[7,13], bubble:[6,14], star:[8,15], bead:[5,10], ball:[16,26], streak:[30,60], fish:[22,34] }[p[0]] || [5,10];
+        var w = _rnd(sz[0], sz[1]) * (big || 1);
+        s.style.width = w + 'px';
+        s.style.height = (p[0] === 'petal' ? w * 0.6 : (p[0] === 'fish' ? w * 0.38 : w)) + 'px';
+        s.style.setProperty('--c', p[1][Math.floor(Math.random() * p[1].length)]);
+        var left, top;
+        if(p[2] === 'rise'){ left = _rnd(2, 95); top = _rnd(70, 100); }
+        else if(p[2] === 'fall'){ left = _rnd(0, 95); top = _rnd(-12, 10); }
+        else if(p[2] === 'swim'){ left = _rnd(-25, 40); top = _rnd(45, 95); }
+        else { left = _rnd(3, 93); top = _rnd(5, 90); }
+        s.style.left = left + '%'; s.style.top = top + '%';
+        s.style.setProperty('--dx', _rnd(-30, 30) + 'px');
+        var dur = p[2] === 'twinkle' ? _rnd(1.4, 2.6) : (p[2] === 'float' ? _rnd(3, 5) : (p[2] === 'swim' ? _rnd(2.4, 4) : _rnd(2.8, 5.2)));
+        s.style.setProperty('--d', dur.toFixed(2) + 's');
+        s.style.setProperty('--dl', (-_rnd(0, dur)).toFixed(2) + 's');   // 負延遲:一出現就已經滿場,不會空白
+        L.appendChild(s);
+      }
+    });
+    return L;
+  }
+  W._twiSkinFxLayer = _layer;
+
+  function _clear(box){
+    try{ var olds = box.querySelectorAll(':scope > .twisk-fx'); for(var i = 0; i < olds.length; i++) olds[i].remove(); }catch(_){}
+  }
+
+  // ── ① 圖鑑大圖 ──
+  function _codexApply(name){
+    try{
+      var side = document.getElementById('hero-detail-img-side');
+      var img = document.getElementById('hero-detail-full-img');
+      if(!side) return;
+      _clear(side);
+      if(img) img.classList.remove('twisk-idle');
+      var fx = _skinOf(name);
+      if(!fx) return;
+      if(getComputedStyle(side).position === 'static') side.style.position = 'relative';
+      var L = _layer(fx, 34, 1.15, false);
+      if(L){ side.appendChild(L); if(img){ _css(); img.classList.add('twisk-idle'); } }
+    }catch(_){}
+  }
+  W._twiSkinCodexApply = _codexApply;
+
+  // ── ② 戰鬥卡片 ──
+  function _cardApply(h){
+    try{
+      if(!h || h.side !== 'p1' || h._isCharmedEnemy || h._isFriendHero) return;
+      var el = document.getElementById('card-' + h.side + '-' + h.pos); if(!el) return;
+      var box = el.querySelector('.card-illus-space'); if(!box) return;
+      var fx = _skinOf(h.name);
+      var cur = box.querySelector(':scope > .twisk-fx');
+      var img = box.querySelector('img:not(.pet-float-img)');
+      if(!fx || h.curHp <= 0){
+        if(cur) cur.remove();
+        if(img) img.classList.remove('twisk-idle');
+        box.classList.remove('twisk-card');
+        return;
+      }
+      if(cur && cur.getAttribute('data-twisk') === fx){ if(img) img.classList.add('twisk-idle'); return; }   // 已有同主題層:沿用(避免每次重繪閃爍)
+      if(cur) cur.remove();
+      var L = _layer(fx, 14, 0.8, false); if(!L) return;
+      box.appendChild(L);
+      if(img) img.classList.add('twisk-idle');
+      var th = THEMES[fx];
+      box.style.setProperty('--twg', th.glow); box.style.setProperty('--twr', th.ring);
+      box.classList.add('twisk-card');
+    }catch(_){}
+  }
+
+  // 出招衝刺動作
+  function _cardAct(h){
+    try{
+      if(!h || h.side !== 'p1') return;
+      var fx = _skinOf(h.name); if(!fx) return;
+      var el = document.getElementById('card-' + h.side + '-' + h.pos); if(!el) return;
+      var box = el.querySelector('.card-illus-space') || el;
+      _css();
+      el.classList.remove('twisk-act'); void el.offsetWidth; el.classList.add('twisk-act');
+      setTimeout(function(){ try{ el.classList.remove('twisk-act'); }catch(_){} }, 700);
+      var th = THEMES[fx];
+      var pop = document.createElement('div'); pop.className = 'twisk-pop';
+      pop.style.setProperty('--twg', th.glow); pop.style.setProperty('--twr', th.ring);
+      box.appendChild(pop);
+      setTimeout(function(){ try{ pop.remove(); }catch(_){} }, 700);
+    }catch(_){}
+  }
+
+  // ── ③ 爆發特寫:切入動作 + 全螢幕主題粒子 ──
+  function _burstApply(h, bd){
+    try{
+      if(!h || h.side !== 'p1' || (bd && bd._petName)) return;
+      var fx = _skinOf(h.name); if(!fx) return;
+      var panel = document.getElementById('burst-img-panel'); if(!panel) return;
+      _css();
+      var imgDiv = panel.firstElementChild;
+      if(imgDiv) imgDiv.classList.add('twisk-cutin');
+      var th = THEMES[fx];
+      var fl = document.createElement('div'); fl.className = 'twisk-flash'; fl.style.setProperty('--twg', th.glow);
+      document.body.appendChild(fl);
+      setTimeout(function(){ try{ fl.remove(); }catch(_){} }, 800);
+      var L = _layer(fx, 70, 1.9, true);
+      if(L){
+        document.body.appendChild(L);
+        L.style.transition = 'opacity 0.5s ease-in';
+        setTimeout(function(){ try{ L.style.opacity = '0'; }catch(_){} }, 2600);
+        setTimeout(function(){ try{ L.remove(); }catch(_){} }, 3200);
+      }
+    }catch(_){}
+  }
+
+  // ── 掛勾(函式就緒才包一次;包裝失敗不影響原函式)──
+  function _install(){
+    var ok = 0;
+    try{
+      if(typeof W.renderCard === 'function' && !W.renderCard._twisk){
+        var _rc = W.renderCard;
+        W.renderCard = function(h){ var r = _rc.apply(this, arguments); try{ _cardApply(h); }catch(_){} return r; };
+        W.renderCard._twisk = 1;
+      }
+      if(W.renderCard && W.renderCard._twisk) ok++;
+    }catch(_){}
+    try{
+      /* 出招動作只掛「施放技能」execSkill(a, sk, cost, stype)與爆發 execBurst(side,pos):bannerFX 也用在受傷/免疫字幕,不能掛那裡 */
+      if(typeof W.execSkill === 'function' && !W.execSkill._twisk){
+        var _es = W.execSkill;
+        W.execSkill = function(a){ try{ _cardAct(a); }catch(_){} return _es.apply(this, arguments); };
+        W.execSkill._twisk = 1;
+      }
+      if(W.execSkill && W.execSkill._twisk) ok++;
+    }catch(_){}
+    try{
+      if(typeof W._showBurstCinematic === 'function' && !W._showBurstCinematic._twisk){
+        var _sc = W._showBurstCinematic;
+        W._showBurstCinematic = function(h, bd){ var r = _sc.apply(this, arguments); try{ _burstApply(h, bd); }catch(_){} return r; };
+        W._showBurstCinematic._twisk = 1;
+      }
+      if(W._showBurstCinematic && W._showBurstCinematic._twisk) ok++;
+    }catch(_){}
+    try{
+      if(typeof W._renderHeroDetail === 'function' && !W._renderHeroDetail._twisk){
+        var _rd = W._renderHeroDetail;
+        W._renderHeroDetail = function(name){ var r = _rd.apply(this, arguments); try{ _codexApply(name); }catch(_){} return r; };
+        W._renderHeroDetail._twisk = 1;
+      }
+      if(W._renderHeroDetail && W._renderHeroDetail._twisk) ok++;
+    }catch(_){}
+    return ok >= 4;
+  }
+  var _tries = 0;
+  (function _loop(){ if(_install() || ++_tries > 60) return; setTimeout(_loop, 500); })();
+})();
+// ★★★ v5.551.0 台灣部族傳說勇士 二次元動漫風立繪 特效+動作 END ★★★
