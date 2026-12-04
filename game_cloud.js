@@ -7520,9 +7520,19 @@
     });
     var init = {}; try{ (window._ARENA_INITIAL_HEROES || []).forEach(function(n){ init[n] = 1; }); }catch(_){}
     var early = _plOwnEarliest(d, u12);
+    // ★ v5.546.1 本人永久擁有證明上是老師發放/老師確認合法(admin_grant 等)⇒ 保留(取得歷程被 200 筆上限擠掉也認得)
+    var gmOk = {};
+    try{
+      var _gl = (d && Array.isArray(d._plLedgers) && d._plLedgers.length) ? d._plLedgers : [d && d.heroOwnLedger_s];
+      if(typeof window._lxpsLedgerGmGranted === 'function') _gl.forEach(function(raw){ var g = window._lxpsLedgerGmGranted(raw, u12) || {}; Object.keys(g).forEach(function(k){ gmOk[k] = g[k]; }); });
+    }catch(_){}
     return _plOwnedList(d).filter(function(n){
       if(!n || init[n] || !foreign[n] || own[n] || !_plHigh(n)) return false;
       try{ if(window._isProtagHero && window._isProtagHero(n)) return false; }catch(_){}
+      if(gmOk[n] > 0){
+        if(Array.isArray(keptOut)) keptOut.push({ name: n, own: gmOk[n], foreign: foreign[n], gm: 1 });
+        return false;
+      }
       if(early[n] > 0 && early[n] < foreign[n]){   // ★ v5.545.0 本人較早就有 ⇒ 保留
         if(Array.isArray(keptOut)) keptOut.push({ name: n, own: early[n], foreign: foreign[n] });
         return false;
@@ -7531,6 +7541,23 @@
     });
   };
   window._lxpsPlReclaimList = _plReclaimList;
+  // ★ v5.546.1(老師 2026-12-04「柯同學的 UR 是五下社會 90 分以上發的,沒錯」)— GM 在汙染清理名單上按「✅ 合法」:
+  //   三槽都寫一筆本人 admin_grant(teacherConfirmed)⇒ 取得歷程＋永久擁有證明都記成老師發放;
+  //   之後汙染回收(_plReclaimList/reclaimOne)與 UR 稽核(_lxpsLedgerGmGranted)都認得,不再列入。只增不減,不動等級與培養。
+  window._fbAdminPlTeacherConfirm = async function(uid, names){
+    names = (Array.isArray(names) ? names : []).filter(Boolean);
+    if(!uid || !names.length) throw new Error('缺少學生或英雄');
+    if(typeof window._lxpsAdminApplyAllSlots !== 'function' || typeof window._lxpsSlotGrantHeroesPatch !== 'function') throw new Error('GM 寫入工具未載入,請重新整理');
+    var by = (window._fbUser && window._fbUser.email) || 'admin', now = Date.now();
+    var r = await window._lxpsAdminApplyAllSlots(uid, function(d, slot){
+      return window._lxpsSlotGrantHeroesPatch(d, names, {
+        at: now, source: 'admin_grant', by: by, uid: uid, slot: slot,
+        reason: '老師確認合法(汙染清理名單)', extra: { teacherConfirmed: true }
+      });
+    }, { label: '老師確認合法', stampRestore: false, lastAction: { type: 'teacher_confirm', count: names.length, at: now, by: by } });
+    if(!r || !r.written) throw new Error('沒有寫進任何存檔');
+    return r;
+  };
   var _plKeepSet = function(d){ var out = {}; try{ var u12 = String(d && d._plU12 || ''); if(u12) _plReclaimList(d, u12).forEach(function(n){ out[n] = 1; }); }catch(_){} return out; };
   var _plStrip = function(e, u12, k, keep){ return k === '_heroUnlockHistory' && _plIsForeign(e, u12) && !!e.name && _plHigh(e.name) && !(keep && keep[e.name]); };
   var _plOwnedList = function(d){ try{ if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; if(typeof d.unlockedHeroes_s === 'string'){ var p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } }catch(_){} return []; };
@@ -7576,7 +7603,7 @@
         });
         var bk = null; try{ bk = (typeof d._pollutionStripBackup_s === 'string') ? JSON.parse(d._pollutionStripBackup_s) : null; }catch(_){ bk = null; }
         rows.push({ uid: uid, name: String(d.displayName || d.name || ''), email: String(d.email || ''),
-          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, reclaimHigh: reclaimHigh.map(function(n){ return { name: n, rar: _plRar(n) }; }), ownEarly: _ownEarlyK.map(function(x){ return x.name; }), keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
+          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, reclaimHigh: reclaimHigh.map(function(n){ return { name: n, rar: _plRar(n) }; }), ownEarly: _ownEarlyK.filter(function(x){ return !x.gm; }).map(function(x){ return x.name; }), teacherOk: _ownEarlyK.filter(function(x){ return x.gm; }).map(function(x){ return x.name; }), keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
           backups: Array.isArray(bk) ? bk.length : 0 });
       }catch(_eRow){}
     });
