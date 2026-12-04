@@ -1,9 +1,9 @@
 {
 "_comment": "LXPSGAME 完整下載素材總表(v5.319.0 起)。由交付腳本從 repo 自動產生,不可手寫。files = repo 根目錄＋avatar_parts/(不含 minigame/),同一張圖有 webp/jpg/png 多種格式時只列一種(webp > jpg > png),totalBytes 為其總大小;minigame = minigame/img 與 minigame/audio 全部檔名(相對 minigame/),供「完整下載小遊戲」補齊題圖(網址由小遊戲 mgPicUrl 組)。新增素材後請重新產生,排在 game_adv.js 之前上傳。",
-"generatedFor": "v5.542.0",
+"generatedFor": "v5.548.0",
 "generatedAt": "2026-12-04",
-"count": 1737,
-"totalBytes": 770935855,
+"count": 1743,
+"totalBytes": 776884917,
 "files": [
 "七彩琉璃珠.webp",
 "五年祭刺球手・拉瓦斯.webp",
@@ -1741,7 +1741,13 @@
 "點心師傅動畫.mp4",
 "點心師傅_異性版動畫.mp4",
 "媽祖_海天巡航動畫.mp4",
-"鄭成功_延平破浪動畫.mp4"
+"鄭成功_延平破浪動畫.mp4",
+"田徑隊員_LV10男孩動畫.mp4",
+"幼兒園小孩_LV10女孩動畫.mp4",
+"動物學家_LV10動畫.mp4",
+"月讀大神_雪月清輝動畫.mp4",
+"射日勇士・瓦旦動畫.mp4",
+"玉山取火獵人・比勇動畫.mp4"
 ],
 "minigameCount": 1868,
 "minigame": [

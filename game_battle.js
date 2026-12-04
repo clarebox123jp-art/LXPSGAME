@@ -19813,11 +19813,14 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   //   三位皆玩家 UR 英雄、無 BOSS 版 → 不帶 bossSide。影片全程只有音效、無音樂無人聲(2026-10-18 裁定)。
   //   檔案為 540×960 faststart 輕量版(各約 1.4～1.9MB);本筆上線前尚無玩家抓過這三個檔名,不需 bump _BV_ASSET_VER。
   '天照大神': { url: _BV_RAW('天照大神動畫.mp4'), skinUrls:{ ur_amaterasu_cst2:_BV_RAW('天照大神_夏祭花火動畫.mp4') } },
-  '月讀大神': { url: _BV_RAW('月讀大神動畫.mp4') },
+  '月讀大神': { url: _BV_RAW('月讀大神動畫.mp4'), skinUrls:{ ur_tsukuyomi_cst2:_BV_RAW('月讀大神_雪月清輝動畫.mp4') } },   /* ★ v5.548.0 命座造型「雪月清輝」專屬爆發動畫 */
   '究極神兵': { url: _BV_RAW('究極神兵動畫.mp4'), skinUrls:{ ur_shinhei_cst2:_BV_RAW('究極神兵_赤焰決戰型態動畫.mp4') } },
   // ★ v5.391.0 — 第七、八隻 UR 爆發動畫(2026-11-13 老師 Google Vids 生成;540×960 輕量版;新檔名、無舊快取 ⇒ 不需 bump _BV_ASSET_VER)
   '媽祖': { url: _BV_RAW('媽祖動畫.mp4'), skinUrls:{ ur_mazu_cst2:_BV_RAW('媽祖_海天巡航動畫.mp4') } },
   '鄭成功': { url: _BV_RAW('鄭成功動畫.mp4'), skinUrls:{ ur_koxinga_cst2:_BV_RAW('鄭成功_延平破浪動畫.mp4') } },
+  // ★ v5.548.0 — 台灣部族傳說勇士 SSR 爆發動畫(第一批 2 位;Gemini 生成、剪成 3 秒 540×960;新檔名無舊快取 ⇒ 不需 bump _BV_ASSET_VER)
+  '射日勇士・瓦旦': { url: _BV_RAW('射日勇士・瓦旦動畫.mp4') },
+  '玉山取火獵人・比勇': { url: _BV_RAW('玉山取火獵人・比勇動畫.mp4') },
   // ★ v5.412.0(2026-11-15)— 中國關《繪卷新章》七位 SSR 爆發動畫(老師 Gemini 生成、Claude 剪成 6 秒 540×960 輕量版;只有音效)。
   //   標準流程一筆=戰鬥爆發+圖鑑欣賞雙處自動生效;七位皆招募英雄、無 BOSS 版 ⇒ 不帶 bossSide;新檔名無舊快取 ⇒ 不需 bump _BV_ASSET_VER。
   //   影片未上傳前 _playBurstVideo 的 onerror/5s 兜底自動退回 BURST_GIF_DB 既有 GIF。
@@ -19903,13 +19906,13 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '程式設計師':     { url: _BV_RAW('程式設計師動畫.mp4'), skinUrls: { quantum_code: _BV_RAW('程式設計師_量子編碼動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「量子編碼」專屬爆發動畫 */
   '弦樂團員':       { url: _BV_RAW('弦樂團員動畫.mp4'), skinUrls: { strings_girl_lv10: _BV_RAW('弦樂團員_LV10女孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '小劇團員':       { url: _BV_RAW('小劇團員動畫.mp4'), skinUrls: { drama_boy_lv10: _BV_RAW('小劇團員_LV10男孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
-  '田徑隊員':       { url: _BV_RAW('田徑隊員動畫.mp4') },
+  '田徑隊員':       { url: _BV_RAW('田徑隊員動畫.mp4'), skinUrls: { track_boy_lv10: _BV_RAW('田徑隊員_LV10男孩動畫.mp4') } },   /* ★ v5.548.0 田徑男 Lv10 專屬爆發動畫 */
   '直笛團員':       { url: _BV_RAW('直笛團員動畫.mp4'), skinUrls: { recorder_boy_lv10: _BV_RAW('直笛團員_LV10男孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   // ★ v5.509.0(老師 12-01 審核通過)R 卡爆發動畫第 2 批 5 位(新檔名,不需 bump _BV_ASSET_VER,仍 '11')
   '籃球隊員':       { url: _BV_RAW('籃球隊員動畫.mp4'), skinUrls: { basket_clutch: _BV_RAW('籃球隊員_絕殺灌籃動畫.mp4'), basket_girl_lv10: _BV_RAW('籃球隊員_LV10女孩動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「絕殺灌籃」專屬爆發動畫 ｜★ v5.529.0 +籃球女 Lv10 */
-  '動物學家':       { url: _BV_RAW('動物學家動畫.mp4') },
+  '動物學家':       { url: _BV_RAW('動物學家動畫.mp4'), skinUrls: { animal_lv10: _BV_RAW('動物學家_LV10動畫.mp4') } },   /* ★ v5.548.0 動物學家 Lv10 專屬爆發動畫 */
   '小力':           { url: _BV_RAW('小力動畫.mp4'), skinUrls: { primal_instinct: _BV_RAW('小力_原始本能動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「原始本能」專屬爆發動畫 */
-  '幼兒園小孩':     { url: _BV_RAW('幼兒園小孩動畫.mp4') },
+  '幼兒園小孩':     { url: _BV_RAW('幼兒園小孩動畫.mp4'), skinUrls: { kid_girl_lv10: _BV_RAW('幼兒園小孩_LV10女孩動畫.mp4') } },   /* ★ v5.548.0 幼兒園小孩女 Lv10 專屬爆發動畫 */
   '機關王雙人組':   { url: _BV_RAW('機關王雙人組動畫.mp4') },
   // ★ v5.511.0(老師 12-01)SR 爆發動畫第 1 批 5 位(依使用率;新檔名,不需 bump _BV_ASSET_VER,仍 '11')。
   //   老師裁定:所有 SR「只有穿上對應皮膚才播」⇒ 條目帶 skin(商店皮膚 id,hero_db.js),
