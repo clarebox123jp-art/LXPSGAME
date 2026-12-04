@@ -1992,11 +1992,14 @@ R.draw = function(L, ctx){
   ctx.ask('準備好就打開畫布');
   ctx.act('🎨 打開畫布', function(){
     canvasOpen({ task: L.task, title: L.n, ask: L.ask, brushes: L.brushes, gray: L.gray, grid: L.grid, ratio: '4:3', demo: true,
-      onSubmit: function(img, cv){ var r = evalDraw(L.task, img);
+      onSubmit: function(img, cv){ var r = evalDraw(L.task, img), dh = '', db = [];
+        /* ★ v1.4.2(2026-12-04・老師「交作品前的檢查如果未滿二星,在解說的地方自動跳出參考示範圖給學生看」)*/
+        if(r.stars < 2 && demoOk(L.task, 1200, 900) === 3){ dh = '<div class="scard" style="text-align:center;background:#eaf9e4"><b>🖼 ' + esc(T({ c: '參考示範:照這樣畫就能拿 ⭐⭐⭐', p: '參考示範(可達三星)' })) + '</b><img src="' + demoUrl(L.task) + '" alt="" style="display:block;width:100%;max-width:56vmin;margin:.8vmin auto 0;border-radius:1vmin;border:.3vmin solid #3a2f45;background:#fff"><div style="font-size:2.1vmin;color:#6b6178;margin-top:.5vmin">' + esc(T(DEMO_TIP[L.task] || { c: '', p: '' })) + '</div></div>';
+          db = [{ t: '🖼 打開示範來描', cls: 'go', cb: function(){ if(cv.demoOn) cv.demoOn(); } }]; }
         /* ★ v1.3.9(老師選 A)只拿到 1 星、這關還沒 ⭐⭐ ⇒ 先讓學生選「再修一下」(不算錯、畫布不關)或「就交這樣」 */
-        if(r.stars === 1 && (A.lv ? (A.save.stars[A.lv.id] | 0) : 0) < 2){ modal('<h3>⭐ 已經可以過關了!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('') + '<p style="font-size:2.3vmin;color:#6b6178">照 💡 再修一下就有機會拿 ⭐⭐(全部關卡 ⭐⭐ 可以解鎖遊戲美術設計師)。</p>',
-            [{ t: '✏️ 再修一下', cls: 'go' }, { t: '就交這樣 ⭐', cls: 'ghost', cb: function(){ cv.close(true); ctx.win(r.stars, r.card); } }]); return; }
-        if(r.stars){ cv.close(true); ctx.win(r.stars, r.card); } else { ctx.miss(); modal('<h3>再畫一下!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('')); } } });
+        if(r.stars === 1 && (A.lv ? (A.save.stars[A.lv.id] | 0) : 0) < 2){ modal('<h3>⭐ 已經可以過關了!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('') + dh + '<p style="font-size:2.3vmin;color:#6b6178">照 💡 再修一下就有機會拿 ⭐⭐(全部關卡 ⭐⭐ 可以解鎖遊戲美術設計師)。</p>',
+            db.concat([{ t: '✏️ 再修一下', cls: db.length ? 'ghost' : 'go' },{ t: '就交這樣 ⭐', cls: 'ghost', cb: function(){ cv.close(true); ctx.win(r.stars, r.card); } }])); return; }
+        if(r.stars){ cv.close(true); ctx.win(r.stars, r.card); } else { ctx.miss(); modal('<h3>再畫一下!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('') + dh, db.length ? db.concat([{ t: '自己再畫畫看', cls: 'ghost' }]) : null); } } });
   });
 };
 
@@ -3307,7 +3310,7 @@ function canvasOpen(opt){
     try{ dailyHit('paint', paintInfo(analyzeImg())); }catch(e){}   /* ★ v1.1.0 第 19 項:畫室作品類的每日挑戰 */
   }
   function close(silent){ if(S.closed) return; if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); document.removeEventListener('visibilitychange', onHide); S.closed = true; (function(){ var u = S.undo.concat(S.redo), i; S.undo = []; S.redo = []; S.lastFill = null; for(i = 0; i < u.length; i++) opFree(u[i]); })();   /* ★ v1.3.9 離開畫布:復原紀錄的畫布立刻還記憶體 */ clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
-  var cvObj = { close: close, flatten: flatten };
+  var cvObj = { close: close, flatten: flatten, demoOn: function(){ if(!hasDemo) return; S.demo.on = true; req(); toast(T({ c: '🖼 參考示範打開了,照著描吧!右上角可以調透明度', p: '已開啟參考示範' })); } };
   music(opt.endMs ? 'contest' : 'cv');   /* ★ v1.1.1 畫畫用安靜的曲子;比賽用緊湊的 */
   A.cv = cvObj; A.cvId = opt.task ? ('draft_' + dId) : (opt.workId || '');   /* ★ v1.1.8 正在畫的那件,雲端同步不去覆蓋 */
   window.addEventListener('resize', resizeSoon); window.addEventListener('orientationchange', resizeSoon);   /* ★ v1.3.2 轉螢幕後多量幾次 */
@@ -3394,6 +3397,10 @@ function demoDraw(task, x, W, H){
   }
   x.restore();
 }
+/* 評分視窗用的示範小圖(480×360 JPEG,同一關只畫一次) */
+function demoUrl(task){ A.demoUrl = A.demoUrl || {}; if(A.demoUrl[task]) return A.demoUrl[task];
+  var c = document.createElement('canvas'), x; c.width = 480; c.height = 360; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 480, 360); demoDraw(task, x, 480, 360);
+  try{ A.demoUrl[task] = c.toDataURL('image/jpeg', 0.85); }catch(e){ A.demoUrl[task] = ''; } return A.demoUrl[task]; }
 /* 示範圖跑一次評分:縮成跟交件一樣的大小(長邊 160)⇒ evalDraw;媒材關用 3 種筆刷(示範圖上標了要用哪 3 種) */
 function demoOk(task, W, H){
   var key = task + '_' + W + 'x' + H, c, x, s, c2, x2, r;
@@ -3715,6 +3722,6 @@ window.ARTW = { ver: ART_VER, enter: function(){ enter(); setTimeout(idbSweep, 4
   busy: function(){ return !!(A.on && (A.cv || A.lv)); },   /* ★ v1.3.3 正在畫圖/闖關 ⇒ 小遊戲本體的自動更新不打斷(改頂部提示) */
   flush: function(){ try{ if(A.on && isDirty()) saveNow(); }catch(e){} },
   _mapBad: function(){ if(A.mapBad) return; A.mapBad = true; try{ if(A.screen === 'hub' && !$('art-modal')) paintHub(); }catch(e){} },   /* ★ v1.1.4 地圖圖片載不到 ⇒ 退回 SVG 村子 */
-  _test: { canvasOpen: canvasOpen, demoOk: demoOk, demoDraw: demoDraw, merge: merge, norm: norm, resEarned: resEarned, evalDraw: evalDraw, weekKey: weekKey, dayKey: dayKey, dayAdd: dayAdd, A: A, SRV: SRV, DEV: DEV, ptsAdd: ptsAdd, ptsSanitize: ptsSanitize, cloudDoc: cloudDoc,
+  _test: { canvasOpen: canvasOpen, lvStart: lvStart, demoOk: demoOk, demoDraw: demoDraw, merge: merge, norm: norm, resEarned: resEarned, evalDraw: evalDraw, weekKey: weekKey, dayKey: dayKey, dayAdd: dayAdd, A: A, SRV: SRV, DEV: DEV, ptsAdd: ptsAdd, ptsSanitize: ptsSanitize, cloudDoc: cloudDoc,
     dailyList: dailyList, dailyHit: dailyHit, subjectCheck: subjectCheck, dotCount: dotCount, paintInfo: paintInfo, quizShuffle: quizShuffle, liteAuto: liteAuto, hasCard: hasCard, weekPts: weekPts, srvNow: srvNow, cloudSync: cloudSync, evRefresh: evRefresh, svgStyle: svgStyle, svgPrinciple: svgPrinciple, lvStart: lvStart, canvasOpen: canvasOpen, studioOpen: studioOpen, perfPts: perfPts, capNow: capNow } };
 })();
