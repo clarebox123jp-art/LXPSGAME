@@ -10713,7 +10713,7 @@ window._showTaiwanMap = function(){
   ov.appendChild(header);
   // ★ v5.308.0 — 台灣關分章切換:第一章《環島歷險記》10 關 / 第二章《寶島二部曲》10 關(難度 ★3～★7)
   //   章節只影響左右兩欄的 BOSS 卡片;點分頁 = 記住章節後重開地圖(單一渲染路徑,不另寫一套)。
-  const _twCh = (window._twMapChapter === 2 && window._TW2) ? 2 : 1;
+  const _twCh = (window._twMapChapter === 3 && window._TWI && window._TWI.leftIds) ? 3 : ((window._twMapChapter === 2 && window._TW2) ? 2 : 1);   // ★ v5.541.0 第三章 部族傳說
   try{
     if(window._TW2){
       const _chWrap = document.createElement('div');
@@ -10748,8 +10748,13 @@ window._showTaiwanMap = function(){
         return b;
       };
       _chWrap.appendChild(_mkTab(1, '第一章', '環島歷險記 ★4～★6'));
-      _chWrap.appendChild(_mkTab(2, '第二章 🆕', '寶島二部曲 ★3～★7'));
+      _chWrap.appendChild(_mkTab(2, '第二章', '寶島二部曲 ★3～★7'));
+      if(window._TWI && window._TWI.leftIds) _chWrap.appendChild(_mkTab(3, '第三章 🆕', '部族傳說 ★6'));   // ★ v5.541.0
       header.appendChild(_chWrap);
+      if(_twCh === 3){
+        const _sub3 = header.querySelector('.tw-map-sub');
+        if(_sub3) _sub3.textContent = '部族傳說:讀完傳說、通過試煉,勇士就會加入你的隊伍!';
+      }
       if(_twCh === 2){
         const _sub = header.querySelector('.tw-map-sub');
         if(_sub) _sub.textContent = '寶島二部曲:10 個新地點、10 件新至寶,難度從 ★3 到 ★7!';
@@ -11034,7 +11039,7 @@ window._showTaiwanMap = function(){
     'border:1.5px solid rgba(120,200,255,0.25);' +
     'box-shadow:0 8px 24px rgba(0,0,0,0.5);' +
     'justify-content:flex-start;z-index:10;';   // ★ v5.413.0 space-around 超出時頂端捲不到 → 改卡片 margin:auto(安全平均分配)
-  ((_twCh === 2) ? window._TW2.leftIds : TAIWAN_LEFT_BOSSES).forEach(bossId => {   // ★ v5.308.0 依章節
+  ((_twCh === 3) ? window._TWI.leftIds : (_twCh === 2) ? window._TW2.leftIds : TAIWAN_LEFT_BOSSES).forEach(bossId => {   // ★ v5.308.0 依章節
     const c = buildBossCard(bossId);
     if(c) leftCol.appendChild(c);
   });
@@ -11124,7 +11129,7 @@ window._showTaiwanMap = function(){
     'border:1.5px solid rgba(120,200,255,0.25);' +
     'box-shadow:0 8px 24px rgba(0,0,0,0.5);' +
     'justify-content:flex-start;z-index:10;';   // ★ v5.413.0 space-around 超出時頂端捲不到 → 改卡片 margin:auto(安全平均分配)
-  ((_twCh === 2) ? window._TW2.rightIds : TAIWAN_RIGHT_BOSSES).forEach(bossId => {   // ★ v5.308.0 依章節
+  ((_twCh === 3) ? window._TWI.rightIds : (_twCh === 2) ? window._TW2.rightIds : TAIWAN_RIGHT_BOSSES).forEach(bossId => {   // ★ v5.308.0 依章節
     const c = buildBossCard(bossId);
     if(c) rightCol.appendChild(c);
   });
@@ -41503,6 +41508,7 @@ const SUMMON_FX_10X_MP4 = './%E5%8D%81%E9%80%A3%E6%8A%BD.mp4';
 const SUMMON_RARE_HEROES = ['大天狗','玉藻前','酒吞童子','巫女','窮奇','科技生化人','鋁合金暴龍','超鬼神王','雙星姊妹','暗魔將·血','死靈法師','布奶鳥獸','炸彈客','紅色玩家','地府酋長','救醫馬','水狐','米鈴','學霸(轉學生)','天神宙斯','維京海盜船長','武器精靈','神槍手','火柴人','青炎龍王','鳳凰','操偶師','菇女','小丑','美人魚‧角角','火爆女','幽幽','網路駭客','死神','地獄將軍','魔界花使‧朱玥','小鬼貓與兔','風術士','我的豚豚','雅典娜','阿蘇火山龍王','法老王','埃及豔后','喚龍使‧蜜鶴林','熔岩巨人','拘留者','科學發明家','電腦老師','御雲使‧沐雲雪','魔術師','聖冥法師','大刀勇士','炎火超少女','貓人族長','幽魂暗狐','麻吉喵‧Nico','哪吒','孫悟空','關羽','姜子牙','牛魔王','呂布','蚩尤','諸葛亮','牡羊星神','金牛星神','雙子星神','巨蟹星神','獅子星神','處女星神','天秤星神','天蠍星神','射手星神','摩羯星神','水瓶星神','雙魚星神'];  // ★ v5.193.0 — 十二星神 第三批(射手/摩羯/水瓶/雙魚·SSR):同前兩批口徑,只加本陣列,不加任何排除名單;十二星神至此全數到齊(12/12) ｜ ★ v5.192.0 — 十二星神 第二批(獅子/處女/天秤/天蠍·SSR):同第一批口徑,只加本陣列,不加任何排除名單 ｜ ★ v5.191.0 — 十二星神 第一批(牡羊/金牛/雙子/巨蟹·SSR·官方星神英雄):老師指定「可在召喚星空召喚或召喚卷獲得」→ 只加本陣列即可(v3.15.43 IIFE 自動同步 ADMIN_ALL_HEROES / _PLAYER_HERO_NAMES),且刻意**不**加入任何排除名單(CHINA_SUMMON_EXCLUDE / _SUMMON_STAGE_LOCK_SETS / _DARK_ORB_LOCK_SETS 皆不動) ｜ ★ v5.46.0 — 中國關 Phase 7 二梯四英雄(牛魔王/呂布/蚩尤/諸葛亮·取 SSR 稀有度·CHINA_SUMMON_EXCLUDE 排除召喚抽取·自動同步 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES) ｜ ★ v4.52.0 — 幽魂暗狐(4年7班 于廷晞) ｜ ★ v4.53.0 — 麻吉喵‧Nico(5年5班 熊梓芸·SSR·🛡坦克) ｜ ★ v5.42.0 — 中國關 Phase 4 一梯四英雄(哪吒/孫悟空/關羽/姜子牙·中國關限定·比照日本四英雄一併入召喚池)
 try{ if(window._CN2 && window._CN2.hero && SUMMON_RARE_HEROES.indexOf(window._CN2.hero.name) < 0) SUMMON_RARE_HEROES.push(window._CN2.hero.name); }catch(_){}
 try{ if(window._CN2 && window._CN2.heroes2) window._CN2.heroes2.forEach(function(H){ if(SUMMON_RARE_HEROES.indexOf(H.name) < 0) SUMMON_RARE_HEROES.push(H.name); }); }catch(_){}   // ★ v5.293.0 三國/西遊新 SSR 六位(取 SSR 稀有度;CHINA_SUMMON_EXCLUDE 已排除召喚水晶池 ⇒ 只走 BOSS 招募/保底/召喚卷)   // ★ v5.293.0 新 SSR 楊戩(取 SSR 稀有度;星空只走 1% 專屬槽,一般池由 _summonStageLocked 排除)
+try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ v5.541.0 台灣部族傳說勇士 6 位(取 SSR 稀有度;召喚池由 _SUMMON_PERMA_LOCK_GROUPS tw_tribe_heroes 排除,只靠傳說試煉解鎖)
 try{ window.SUMMON_RARE_HEROES = SUMMON_RARE_HEROES; }catch(_){}  // ★ v3.13.39 — 暴露給 <script type="module"> 的汙染掃描 _fbAdminScanInflatedRosters 使用
 
 // ★ v3.15.43 — 防新英雄漏列(血淚:蜜鶴林 v3.15.41 加進 SUMMON_RARE_HEROES 卻漏列 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES
@@ -51507,6 +51513,19 @@ const SKILL_UPGRADE_DEF = {
   '天蓬吃飽飽':   { cat:'heal', label:'治療量' },   // ★ v5.295.0 改版:肚量 100% 平均分給全體(fd 唯一百分數 = 成長值)
   '降妖寶杖':     { cat:'dmg', label:'技能傷害', first:1 },   // ★ v5.295.0 first:「35%機率」暈眩固定
   '流沙捲浪':     { cat:'dmg', label:'技能傷害' },   // ★ v5.293.0 楊戩 S2:攻100%×3 升(出血「三成機率」固定)
+  // ★ v5.541.0 台灣部族傳說勇士 6 位(獨特機制的數值也吃技能等級 mult;first:1 = 後面的機率固定)
+  '雙日之箭':     { cat:'dmg', label:'技能傷害', first:1 },
+  '長征之路':     { cat:'heal', label:'恢復量' },
+  '銜火歸來':     { cat:'heal', label:'治療量' },
+  '螃蟹斷蛇':     { cat:'dmg', label:'技能傷害' },
+  '浪潮圍網':     { cat:'dmg', label:'技能傷害', first:1 },
+  '芒草結':       { cat:'heal', label:'護盾量' },
+  '連刺藤球':     { cat:'dmg', label:'技能傷害', first:1 },
+  '竹竿高舉':     { cat:'no_upgrade', label:'固定效果(不可升級):攻擊強化2回合+迴避1回合' },
+  '鬼湖之霧':     { cat:'no_upgrade', label:'固定效果(不可升級):全隊迴避2回合+敵全體遲緩1回合' },
+  '蛇王之盾':     { cat:'heal', label:'治療量', first:1 },
+  '拼板舟衝浪':   { cat:'dmg', label:'技能傷害' },
+  '黑翅飛魚群':   { cat:'dmg', label:'技能傷害' },
   '風火輪‧連環踏': { cat:'special_nezha_s1',  label:'技能傷害' },   // 110%×4段 升;每段 30% 貫穿固定(v5.53.0 3段→4段)
   '乾坤圈':        { cat:'special_nezha_s2',  label:'技能傷害' },   // 95% 升;50% 暈眩固定(v5.53.0 30→50%)
   '如意金箍棒':    { cat:'special_wukong_s1', label:'技能傷害' },   // 260% 隨機×2 升;每擊 50% 貫穿固定(v5.53.0 單體→隨機兩擊)
@@ -56763,6 +56782,7 @@ function _buildHeroGrid() {
             const _eg = (typeof EGYPT_EXCLUSIVE_HEROES !== 'undefined' && EGYPT_EXCLUSIVE_HEROES.has && EGYPT_EXCLUSIVE_HEROES.has(name));
             // ★ v5.42.0 — 中國關限定英雄(哪吒/孫悟空/關羽/姜子牙)→ 🏯 中國關卡機率獲得(鐵律1.206·網格/詳情兩處同步)
             const _cn = (typeof CHINA_EXCLUSIVE_HEROES !== 'undefined' && CHINA_EXCLUSIVE_HEROES.has && CHINA_EXCLUSIVE_HEROES.has(name));
+            if(window._TWI && window._TWI.isHero && window._TWI.isHero(name)){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ffd27a;background:rgba(200,140,60,0.18);border:1.5px solid rgba(230,170,90,0.65);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏹 台灣部族傳說試煉獲得</div>`; }   // ★ v5.541.0
             if(_cn){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ff9b7a;background:rgba(230,110,70,0.16);border:1.5px solid rgba(240,130,90,0.6);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏯 中國古代關卡機率獲得</div>`; }
             if(_eg){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#f3c97a;background:rgba(230,170,80,0.16);border:1.5px solid rgba(240,185,95,0.6);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏜 埃及關卡機率獲得</div>`; }
             if(_isStu && _rr === 'SSR'){
@@ -57748,6 +57768,7 @@ function _renderHeroDetail(name, box) {
             const _eg = (typeof EGYPT_EXCLUSIVE_HEROES !== 'undefined' && EGYPT_EXCLUSIVE_HEROES.has && EGYPT_EXCLUSIVE_HEROES.has(name));
             // ★ v5.42.0 — 中國關限定英雄 → 🏯 中國關卡機率獲得(鐵律1.206·與網格同步)
             const _cn = (typeof CHINA_EXCLUSIVE_HEROES !== 'undefined' && CHINA_EXCLUSIVE_HEROES.has && CHINA_EXCLUSIVE_HEROES.has(name));
+            if(window._TWI && window._TWI.isHero && window._TWI.isHero(name)){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ffd27a;background:rgba(200,140,60,0.18);border:1.5px solid rgba(230,170,90,0.65);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏹 台灣部族傳說試煉獲得</div>`; }   // ★ v5.541.0
             if(_cn){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ff9b7a;background:rgba(230,110,70,0.16);border:1.5px solid rgba(240,130,90,0.6);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏯 中國古代關卡機率獲得</div>`; }
             if(_eg){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#f3c97a;background:rgba(230,170,80,0.16);border:1.5px solid rgba(240,185,95,0.6);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏜 埃及關卡機率獲得</div>`; }
             if(_isStu && _rr === 'SSR'){

@@ -4204,6 +4204,8 @@ try {
 //     ——那些走 advSaveUnlockedHero 直發,不經池子。
 // ════════════════════════════════════════════════════════════════════════════
 var _STAGE_LOCKED_EXTRA_HEROES = new Set();   // 動態登記用(預設空,零行為變更)
+// ★ v5.541.0 — 台灣原住民《部族傳說》6 位勇士:只能靠台灣關第三章傳說試煉取得(老師:「解鎖條件不是抽取」)⇒ 召喚水晶/黑暗球排除
+try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ _STAGE_LOCKED_EXTRA_HEROES.add(n); }); }catch(_eTwiLock){}
 var _SUMMON_STAGE_LOCK_SETS = [];             // 關卡限定英雄集合註冊表
 // ════════════════════════════════════════════════════════════════════════════
 // ★★ v5.101.0(老師 2026-08-21 裁定二·重新定義)— 判準由「哪一關」改為「是不是 BOSS」★★
@@ -4370,6 +4372,10 @@ var _SUMMON_TEST_PHASE_GROUPS = [
 //   ★ 未來若有其他「永久不進券池」的角色,在本表 push 一組即全自動生效,不必再改召喚邏輯。
 // ════════════════════════════════════════════════════════════════════════════
 var _SUMMON_PERMA_LOCK_GROUPS = [
+  {
+    id: 'tw_tribe_heroes',   // ★ v5.541.0 部族傳說勇士:隨機/自選/鬥技場召喚卷也永久排除(只能打傳說試煉取得)
+    names: function(){ try{ return (window._TWI && window._TWI.heroSet) ? [window._TWI.heroSet] : []; }catch(_){ return []; } }
+  },
   {
     id: 'china_pets',
     // 名單惰性取得(_CHINA_PET_NAMES 在寵物系統區塊 v5.62.0 建立的 Set 快照)
@@ -6241,6 +6247,49 @@ const BURST_UPGRADE_DEF = {
     [3,'攻擊×910% 單體 + 破防 2 回合 + 自身攻擊強化 2 回合 + 看破 +1'],
     [4,'攻擊×980% 單體 + 破防 2 回合 + 自身攻擊強化 2 回合 + 看破 +1(MAX)'],
   ] },
+  // ★ v5.541.0 — 台灣部族傳說勇士 6 位爆發升級(每升 1 級 +10% 乘算 _burstMult;附帶狀態與獨特機制次數固定)
+  '射日勇士・瓦旦': { rows: [
+    [0,'依攻擊700%由全體對手分攤火屬性傷害(必中),各60%機率「失明」2回合'],
+    [1,'依攻擊770%由全體對手分攤火屬性傷害(必中),各60%機率「失明」2回合'],
+    [2,'依攻擊840%由全體對手分攤火屬性傷害(必中),各60%機率「失明」2回合'],
+    [3,'依攻擊910%由全體對手分攤火屬性傷害(必中),各60%機率「失明」2回合'],
+    [4,'依攻擊980%由全體對手分攤火屬性傷害(必中),各60%機率「失明」2回合(MAX)'],
+  ] },
+  '玉山取火獵人・比勇': { rows: [
+    [0,'依特技300%對全體對手造成火屬性傷害(各50%「燃燒」2回合),我方全體恢復特技180%HP並「攻擊強化」2回合'],
+    [1,'依特技330%對全體對手造成火屬性傷害(各50%「燃燒」2回合),我方全體恢復特技180%HP並「攻擊強化」2回合'],
+    [2,'依特技360%對全體對手造成火屬性傷害(各50%「燃燒」2回合),我方全體恢復特技180%HP並「攻擊強化」2回合'],
+    [3,'依特技390%對全體對手造成火屬性傷害(各50%「燃燒」2回合),我方全體恢復特技180%HP並「攻擊強化」2回合'],
+    [4,'依特技420%對全體對手造成火屬性傷害(各50%「燃燒」2回合),我方全體恢復特技180%HP並「攻擊強化」2回合(MAX)'],
+  ] },
+  '海岸守護勇士・馬耀': { rows: [
+    [0,'依(攻擊+特技)130%隨機攻擊5次水屬性傷害(必中),每擊20%機率「暈眩」1回合;我方全體「攻擊強化」2回合;【獨特機制】年齡階級協力:我方其他每位存活夥伴立即各以自身攻擊60%追擊1名隨機對手'],
+    [1,'依(攻擊+特技)143%隨機攻擊5次水屬性傷害(必中),每擊20%機率「暈眩」1回合;我方全體「攻擊強化」2回合;【獨特機制】年齡階級協力:我方其他每位存活夥伴立即各以自身攻擊60%追擊1名隨機對手'],
+    [2,'依(攻擊+特技)156%隨機攻擊5次水屬性傷害(必中),每擊20%機率「暈眩」1回合;我方全體「攻擊強化」2回合;【獨特機制】年齡階級協力:我方其他每位存活夥伴立即各以自身攻擊60%追擊1名隨機對手'],
+    [3,'依(攻擊+特技)169%隨機攻擊5次水屬性傷害(必中),每擊20%機率「暈眩」1回合;我方全體「攻擊強化」2回合;【獨特機制】年齡階級協力:我方其他每位存活夥伴立即各以自身攻擊60%追擊1名隨機對手'],
+    [4,'依(攻擊+特技)182%隨機攻擊5次水屬性傷害(必中),每擊20%機率「暈眩」1回合;我方全體「攻擊強化」2回合;【獨特機制】年齡階級協力:我方其他每位存活夥伴立即各以自身攻擊60%追擊1名隨機對手(MAX)'],
+  ] },
+  '五年祭刺球手・拉瓦斯': { rows: [
+    [0,'依攻擊750%由全體對手分攤風屬性傷害(必中);我方全體「攻擊強化」2回合、「減傷½」1回合;刺球判定4顆(福球機率75%)'],
+    [1,'依攻擊825%由全體對手分攤風屬性傷害(必中);我方全體「攻擊強化」2回合、「減傷½」1回合;刺球判定4顆(福球機率75%)'],
+    [2,'依攻擊900%由全體對手分攤風屬性傷害(必中);我方全體「攻擊強化」2回合、「減傷½」1回合;刺球判定4顆(福球機率75%)'],
+    [3,'依攻擊975%由全體對手分攤風屬性傷害(必中);我方全體「攻擊強化」2回合、「減傷½」1回合;刺球判定4顆(福球機率75%)'],
+    [4,'依攻擊1050%由全體對手分攤風屬性傷害(必中);我方全體「攻擊強化」2回合、「減傷½」1回合;刺球判定4顆(福球機率75%)(MAX)'],
+  ] },
+  '鬼湖百合公主・巴冷': { rows: [
+    [0,'我方全體獲得最大HP 30%護盾、「減傷½」2回合、各解除1個不利狀態,並恢復特技100%的HP;【獨特機制】婚約守護2回合:夥伴受到致命傷害時保留1HP,改由巴冷付出自身最大HP 20%(不會讓自己倒下)救回他,每位夥伴1次'],
+    [1,'我方全體獲得最大HP 33%護盾、「減傷½」2回合、各解除1個不利狀態,並恢復特技100%的HP;【獨特機制】婚約守護2回合:夥伴受到致命傷害時保留1HP,改由巴冷付出自身最大HP 20%(不會讓自己倒下)救回他,每位夥伴1次'],
+    [2,'我方全體獲得最大HP 36%護盾、「減傷½」2回合、各解除1個不利狀態,並恢復特技100%的HP;【獨特機制】婚約守護2回合:夥伴受到致命傷害時保留1HP,改由巴冷付出自身最大HP 20%(不會讓自己倒下)救回他,每位夥伴1次'],
+    [3,'我方全體獲得最大HP 39%護盾、「減傷½」2回合、各解除1個不利狀態,並恢復特技100%的HP;【獨特機制】婚約守護2回合:夥伴受到致命傷害時保留1HP,改由巴冷付出自身最大HP 20%(不會讓自己倒下)救回他,每位夥伴1次'],
+    [4,'我方全體獲得最大HP 42%護盾、「減傷½」2回合、各解除1個不利狀態,並恢復特技100%的HP;【獨特機制】婚約守護2回合:夥伴受到致命傷害時保留1HP,改由巴冷付出自身最大HP 20%(不會讓自己倒下)救回他,每位夥伴1次(MAX)'],
+  ] },
+  '拼板舟飛魚勇士・希瑪拉歐': { rows: [
+    [0,'依(攻擊+特技)500%由全體對手分攤水屬性傷害(必中)並「遲緩」2回合;我方全體恢復特技80%的HP'],
+    [1,'依(攻擊+特技)550%由全體對手分攤水屬性傷害(必中)並「遲緩」2回合;我方全體恢復特技80%的HP'],
+    [2,'依(攻擊+特技)600%由全體對手分攤水屬性傷害(必中)並「遲緩」2回合;我方全體恢復特技80%的HP'],
+    [3,'依(攻擊+特技)650%由全體對手分攤水屬性傷害(必中)並「遲緩」2回合;我方全體恢復特技80%的HP'],
+    [4,'依(攻擊+特技)700%由全體對手分攤水屬性傷害(必中)並「遲緩」2回合;我方全體恢復特技80%的HP(MAX)'],
+  ] },
   // ★ v5.293.0 — 三國/西遊新 SSR 六位爆發升級(每升 1 級 +10% 乘算 _burstMult;附帶狀態固定不隨等級變)
   '劉備': { rows: [
     [0,'特技×200% 我方全體恢復 + 各解除 1 個不利狀態 + 全體「攻擊強化」2 回合;三英齊聚時關羽、張飛立即各再行動 1 次'],   // ★ v5.295.0 +三英再行動
@@ -7405,6 +7454,12 @@ function _teamFormAdjustObjPosRaw(name, baseObjPos, where){
     '幽魂暗狐':     { grid:-20, preview:0 },
     '哪吒':         { grid:-20, preview:0 },
     '楊戩':         { grid:-20, preview:0 },   // ★ v5.293.0 新 SSR(比照中國一梯四位)
+    '射日勇士・瓦旦': { grid:-20, preview:0 },   // ★ v5.541.0 台灣部族傳說勇士
+    '玉山取火獵人・比勇': { grid:-20, preview:0 },   // ★ v5.541.0 台灣部族傳說勇士
+    '海岸守護勇士・馬耀': { grid:-20, preview:0 },   // ★ v5.541.0 台灣部族傳說勇士
+    '五年祭刺球手・拉瓦斯': { grid:-20, preview:0 },   // ★ v5.541.0 台灣部族傳說勇士
+    '鬼湖百合公主・巴冷': { grid:-20, preview:0 },   // ★ v5.541.0 台灣部族傳說勇士
+    '拼板舟飛魚勇士・希瑪拉歐': { grid:-20, preview:0 },   // ★ v5.541.0 台灣部族傳說勇士
     '劉備':         { grid:-20, preview:0 },   // ★ v5.293.0 三國/西遊新 SSR 六位
     '張飛':         { grid:-20, preview:0 },
     '趙雲':         { grid:-20, preview:0 },
@@ -17935,6 +17990,8 @@ window._cstPgS1Live = function(a){
   mark('楊戩', ['t1','t2','s1','s2','b1','b2']);
   // ── v5.293.0:三國/西遊新 SSR 六位 36 顆(資料驅動:hero_db _CN2.heroes2[].cst.s[].m ⇒ 引擎 _cn2FxCst/_cn2TraitsOf 套用)──
   ['劉備','張飛','趙雲','唐三藏','豬八戒','沙悟淨'].forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); });
+  // ── v5.541.0:台灣部族傳說勇士 6 位 36 顆(資料驅動:hero_db window._TWI.heroes[].cst.s[].m)──
+  try{ (window._TWI && window._TWI.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eTwiMk){}
   // ── v5.314.0:R 卡 11 位 66 顆一次接齊(老師 2026-10-30 裁定 3乙;效果本體在 window._cstR 與各招式內 ✨ v5.314.0 標記處)──
   ['電腦繪圖師','程式設計師','弦樂團員','小劇團員','田徑隊員','直笛團員','籃球隊員','動物學家','小力','幼兒園小孩','機關王雙人組'].forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); });
 })();
@@ -61154,6 +61211,7 @@ function nextRound(){
   // ★ v5.293.0 — 《繪卷新章》新敵人回合天賦(回血/回合控場/全隊鼓舞/怒氣)+ 新 SSR 楊戩「天眼通明」失明(敵我對稱)
   try{ if(typeof window._cn2RoundProc === 'function') window._cn2RoundProc(); }catch(_eCn2Nr){ console.warn('[v5.293.0 CN2 回合天賦]', _eCn2Nr); }
   try{ if(typeof window._cn2RoundBond === 'function') window._cn2RoundBond(); }catch(_eCn2Rb){ console.warn('[v5.295.0 回合羈絆]', _eCn2Rb); }
+  try{ if(typeof window._twiRoundProc === 'function') window._twiRoundProc(); }catch(_eTwiR){ console.warn('[v5.541.0 TWI 回合]', _eTwiR); }
   // ════════════════════════════════════════════════════════════════
   // ★ v3.13.0(2026-05-31)— 冬 winter 速度 -50%:用「進入時記錄、戰場卡 dur<=0 時還原」模式
   //   實作:每回合開始檢查若冬戰場卡剛消失,把所有 _winterOrigSpd 還原
@@ -63899,6 +63957,7 @@ function _realAiAct(a){
       // 趙雲 長坂龍吟:重置「單騎救主」觸發次數
       if(fx.rescueReset && typeof W._cn2RescueReset === 'function') W._cn2RescueReset(a);
     }catch(_eCn2New){ console.warn('[v5.295.0 新SSR fx]', _eCn2New); }
+    try{ if(typeof W._twiRunFx === 'function') W._twiRunFx(a, fx, side, opts); }catch(_eTwi){ console.warn('[v5.541.0 TWI]', _eTwi); }   // ★ v5.541.0 台灣部族勇士獨特機制
     try{ setTimeout(function(){ try{ endBatchTotals(); }catch(_){} }, 50); }catch(_){}
   };
 
@@ -78459,7 +78518,7 @@ try{
     window._TW2.bosses.forEach(function(b){
       if(TAIWAN_BOSSES[b.id]) return;
       TAIWAN_BOSSES[b.id] = { id:b.id, name:b.name, location:b.location, stars:b.stars, suggestLv:b.suggestLv,
-        bossEmoji:b.emoji, bgImage:'', bossImage:'', desc:b.desc, mainline:false, chapter:2,
+        bossEmoji:b.emoji, bgImage:'', bossImage:'', desc:b.desc, mainline:false, chapter:(b.ch === 3 ? 3 : 2),   // ★ v5.541.0 部族傳說=第三章
         treasure:b.treasure.id, bossStats:{ hp:b.st.hp, atk:b.st.atk, sp:b.st.sp, spd:b.st.spd } };
     });
   }
@@ -82910,6 +82969,17 @@ function _applyTaiwanTreasureToHero(h){
     const _bonus = _getTaiwanTreasureEffectBonus(e.id, e.record.lv);
     Object.keys(_bonus).forEach(k => { _eff[k] = (_eff[k] || 0) + _bonus[k]; });
   });
+  // ★ v5.541.0 — 台灣部族至寶「專屬效果」:只有裝備給對應勇士本人才生效(旗標型固定;百分比型每級 +2)
+  try{
+    const _twiXFlag = { twiXMarch:1, twiXEmberD:1, twiXVowCost:1 };
+    equipped.forEach(e => {
+      const ex = e && e.def && e.def.excl;
+      if(!ex || !ex.eff || ex.hero !== h.name) return;
+      const _lvAdd = Math.max(0, (((e.record && e.record.lv) || 1) - 1)) * 2;
+      Object.keys(ex.eff).forEach(k => { _eff[k] = (_eff[k] || 0) + ex.eff[k] + (_twiXFlag[k] ? 0 : _lvAdd); });
+      _detailLog.push({ treasure: e.def.name + '・專屬效果', excl: ex.eff });
+    });
+  }catch(_eTwiX){ console.warn('[v5.541.0 部族至寶專屬]', _eTwiX); }
   // ★ v5.43.0 — 中華至寶「金箍棒」如意神力:攻擊額外 +(裝備者等級 × atkPerHeroLvPct%)。
   //   ⚠ v5.154.0 起金箍棒已改用 blockRateFlat/dodgeRateFlat,不再設定 atkPerHeroLvPct,
   //   本區塊因此不會再觸發;保留不刪,供未來若有其他至寶想用「隨等級成長」設計時沿用同一套算式。
@@ -83094,6 +83164,21 @@ window._onTaiwanBossDefeated = function(){
   const _diff = (typeof _advPlayerDifficulty !== 'undefined') ? _advPlayerDifficulty : '普通';
   let _dropRate = 0.15; // 預設 普通 15%
   if(_diff && _diff.indexOf('沒自信') >= 0) _dropRate = 0.075;
+  // ★ v5.541.0 — 部族傳說試煉(台灣關第三章):第一次通過 ⇒ 傳說勇士必定加入,該勇士的至寶也必定掉落(老師:「各關卡可獲得該英雄的至寶」)
+  const _twiStage = (window._TWI && window._TWI.byBossId) ? window._TWI.byBossId[bossId] : null;
+  if(_twiStage){
+    _dropRate = 1;
+    try{
+      const _twiHero = _twiStage.hero;
+      const _twiOwned = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : [];
+      if(_twiHero && _twiOwned.indexOf(_twiHero) < 0 && typeof advSaveUnlockedHero === 'function'){
+        advSaveUnlockedHero(_twiHero, 'twi_legend_clear');
+        try{ if(typeof log === 'function') log((_twiStage.icon || '✨') + ' 傳說試煉完成!' + _twiStage.tribe + '的傳說勇士【' + _twiHero + '】被你們的勇氣感動,加入了隊伍!'); }catch(_){}
+        try{ if(typeof _showInGameToast === 'function') _showInGameToast((_twiStage.icon || '✨') + ' 傳說勇士【' + _twiHero + '】加入隊伍!', '#ffd27a', 4200); }catch(_){}
+        try{ if(typeof window._twiShowHeroJoin === 'function') setTimeout(function(){ try{ window._twiShowHeroJoin(_twiHero); }catch(_){} }, 2600); }catch(_){}
+      }
+    }catch(_eTwiHero){ console.warn('[v5.541.0 部族傳說 英雄加入]', _eTwiHero); }
+  }
   else if(_diff && (_diff.indexOf('我很會') >= 0 || _diff.indexOf('我很強') >= 0)) _dropRate = 0.225;
   // ★ v1.0.20260428.3730 — 「鳳梨酥幸運符」掉寶率 +X%(隊伍中任何英雄裝備此至寶都生效)
   try{
@@ -83141,6 +83226,7 @@ window._onTaiwanBossDefeated = function(){
     }
   }catch(_){}
 
+  if(_twiStage) _dropRate = 1;   // ★ v5.541.0 部族傳說:加成上限 0.95 不適用,必定掉落
   // 已擁有 → 100% 給卷軸(避免空手而歸 + 加速練等)
   const _alreadyHas = !!_getTaiwanTreasureRecord(boss.treasure);
   const _rolledDrop = !_alreadyHas && (Math.random() < _dropRate);
@@ -94413,5 +94499,222 @@ window._FM_DEFS = {
   }catch(_eSrAltFace){}
 })();
 // ★★★ v5.391.0 UR 媽祖／鄭成功 戰鬥引擎 END ★★★
+
+// ★★★ v5.541.0 台灣部族傳說勇士 6 位 獨特機制(老師 2026-12-04「所有新英雄都至少要有一招技能是獨特的新技能或機制設計」)★★★
+//   泰雅 瓦旦   世代接力:施放技能/爆發累積「長征」層(最多3);瓦旦倒下時把層數傳給攻擊最高的隊友(攻擊強化+恢復HP)
+//   布農 比勇   銜火歸來:放出會「跳躍」的火種,每回合開始治療持有者後跳到HP最低的夥伴,期滿「歸家」對敵全體火傷
+//   阿美 馬耀   全部落出擊:我方其他每位存活夥伴立即各追擊1次(年齡階級協力)
+//   排灣 拉瓦斯 刺球判定:每顆藤球擲骰——福球(隨機夥伴恢復+攻擊強化)/厄球(隨機對手風傷+破防)
+//   魯凱 巴冷   鬼湖婚約:誓約期間夥伴受到致命傷害時保留1HP,改由巴冷付出自身HP相救(每名夥伴每次婚約1次)
+//   達悟 希瑪拉歐 飛魚季:2回合飛魚季/2回合非飛魚季輪替;技能與天賦效果隨季節改變
+//   狀態一律綁戰鬥序號 _cstBidD(),換場歸零;不寫存檔、不碰雲端。資料欄位在 hero_db.js window._TWI(fx 新鍵 twiMarch/twiEmber/twiTribe/twiBall/twiVow/twiFish;天賦 k:twiRelay/twiSeason)。
+;(function(){
+  var W = window;
+  function _alive(arr){ return (arr || []).filter(function(x){ return x && x.curHp > 0; }); }
+  function _bid(){ try{ return _cstBidD(); }catch(_){ return 0; } }
+  function _rd(){ try{ return (typeof G !== 'undefined' && G && G.round) || 1; }catch(_){ return 1; } }
+  function _say(m){ try{ log(m); }catch(_){} }
+  function _ban(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffd27a', ms || 900); }catch(_){} }
+  function _rc(h){ try{ if(h) renderCard(h); }catch(_){} }
+  function _rnd(a){ return a.length ? a[Math.floor(Math.random() * a.length)] : null; }
+  function _spv(a){ try{ return W._lxpsSpv(a); }catch(_){ return Math.floor(((a && a.sp) || 0) * (1 + ((a && a.sp) || 0) * 0.01)); } }
+  function _atkv(a){ return Math.floor(((a && a.atk) || 0) * (1 + ((a && a.atk) || 0) * 0.01)); }
+  function _arena(){ try{ return (typeof _adventureMode === 'undefined') || !_adventureMode; }catch(_){ return false; } }
+  function _st(h){ if(!h) return {}; var b = _bid(); if(!h._twiM || h._twiM.bid !== b) h._twiM = { bid:b }; return h._twiM; }
+  function _gs(){ var b = _bid(); if(!G._twiS || G._twiS.bid !== b) G._twiS = { bid:b, ember:{}, vow:{} }; return G._twiS; }
+  function _trait(h, k){ try{ var tl = W._cn2TraitsOf ? W._cn2TraitsOf(h) : null; if(!tl || (W._cn2TraitOff && W._cn2TraitOff(h))) return null; for(var i = 0; i < tl.length; i++){ if(tl[i] && tl[i].k === k) return tl[i]; } }catch(_){} return null; }
+  function _heal(h, amt, by){
+    if(!h || h.curHp <= 0 || !(amt > 0)) return 0;
+    var b0 = h.curHp;
+    try{ doHeal(h, Math.max(1, Math.floor(amt)), { actor: by || h, isHeal:true, noDice:true, noWarhorn:true }); }
+    catch(_){ h.curHp = Math.min(h.hp, h.curHp + Math.floor(amt)); }
+    _rc(h); return Math.max(0, h.curHp - b0);
+  }
+  function _buff(h, b, d){ try{ if(W._cn2ApplyBuff) W._cn2ApplyBuff(h, { b:b, d:d || 1 }); else addBuff(h, b, d || 1); }catch(_){} }
+  function _hit(a, t, amt, elem, extra){
+    if(!t || t.curHp <= 0) return;
+    var o = { actor:a, isSkill:true, element:elem, elem:elem, noCounter:true };
+    if(extra) for(var k in extra) o[k] = extra[k];
+    try{ doDmg(t, Math.max(1, Math.floor(amt)), o); }catch(_e){ console.warn('[TWI hit]', _e); }
+    _rc(t);
+  }
+  function _lowAlly(side){ var l = _alive(G[side]); if(!l.length) return null; return l.slice().sort(function(x, y){ return (x.curHp / Math.max(1, x.hp)) - (y.curHp / Math.max(1, y.hp)); })[0]; }
+  // 季節:第1~2回合 飛魚季、第3~4回合 非飛魚季……(兩回合一輪替)
+  function _fishSeason(){ return (Math.floor((_rd() - 1) / 2) % 2) === 0; }
+  function _tx(h, k){ try{ return (h && h._treasureEff && +h._treasureEff[k]) || 0; }catch(_){ return 0; } }   // 部族至寶專屬效果(裝備給本人才有)
+  W._twiFishSeason = _fishSeason;
+
+  // ════════ 技能/爆發 fx 新鍵(_cn2RunFx 尾端呼叫)════════
+  W._twiRunFx = function(a, fx, side, opts){
+    try{
+      if(!a || !fx || typeof G === 'undefined' || !G) return;
+      opts = opts || {};
+      var opp = side === 'p1' ? 'p2' : 'p1';
+      var mult = (typeof opts.mult === 'number' && opts.mult > 0) ? opts.mult : 1;
+      // 可隨技能等級成長的自身恢復/全隊護盾(mult)
+      if(fx.twiHealSelf && a.curHp > 0){ var _hs = Math.floor((a.hp || 0) * fx.twiHealSelf / 100 * mult); _heal(a, _hs, a); _say('💚 [' + a.name + '] 恢復 ' + _hs + ' HP!'); }
+      if(fx.twiShieldAll && W._cn2ApplyBuff){ var _sp = Math.round(fx.twiShieldAll * mult); _alive(G[side]).forEach(function(f){ W._cn2ApplyBuff(f, { b:'shield', pct:_sp }); }); }
+      // 泰雅 長征層
+      if(fx.twiMarch && a.curHp > 0){
+        var s = _st(a); s.march = Math.min(3 + _tx(a, 'twiXMarch'), (s.march || 0) + fx.twiMarch);
+        _say('🍊 [' + a.name + '] 長征之志累積到 ' + s.march + ' 層!(倒下時會傳給夥伴)');
+      }
+      // 布農 跳躍火種
+      if(fx.twiEmber && a.curHp > 0){
+        var low = _lowAlly(side);
+        if(low){
+          var _emD = (fx.twiEmber.d || 3) + _tx(a, 'twiXEmberD');
+          _gs().ember[side] = { by:a.name, bySide:a.side, holder:low.name, left:_emD, heal:Math.floor(_spv(a) * (fx.twiEmber.p || 60) / 100 * mult), boom:Math.floor(_spv(a) * (fx.twiEmber.boom || 80) / 100 * mult * (1 + _tx(a, 'twiXEmber') / 100)) };
+          _say('🔥🐦 [' + a.name + '] 紅嘴黑鵯把「火種」交給 [' + low.name + ']!火種會在夥伴之間跳來跳去,' + _emD + ' 回合後回家!');
+          _ban(low, '🔥 火種', '#ff9a5a', 900);
+        }
+      }
+      // 阿美 年齡階級協力:其他夥伴各追擊1次
+      if(fx.twiTribe){
+        var mates = _alive(G[side]).filter(function(f){ return f !== a; });
+        if(mates.length) _say('🤝 [' + a.name + '] 年齡階級協力!' + mates.length + ' 位夥伴一起衝上去追擊!');
+        mates.forEach(function(f){
+          var t = _rnd(_alive(G[opp])); if(!t) return;
+          var amt = _atkv(f) * ((fx.twiTribe.p || 60) + _tx(a, 'twiXTribe')) / 100 * (_arena() ? 0.5 : 1);
+          _ban(f, '🤝 協力追擊', '#9be0ff', 700);
+          _hit(f, t, amt, f.element || 'water', { skillLabel:'協力追擊', isAoe:false });
+        });
+      }
+      // 排灣 刺球判定
+      if(fx.twiBall){
+        var n = fx.twiBall.n || 2, bless = Math.min(90, ((typeof fx.twiBall.bless === 'number') ? fx.twiBall.bless : 50) + _tx(a, 'twiXBall'));
+        var good = 0, bad = 0;
+        for(var i = 0; i < n; i++){
+          if(Math.random() * 100 < bless){
+            var f2 = _rnd(_alive(G[side])); if(!f2) continue;
+            good++;
+            _heal(f2, _atkv(a) * 0.4 * mult, a); _buff(f2, 'dmgup', 1);
+            _ban(f2, '🎋 福球!', '#ffe07a', 800);
+          } else {
+            var t2 = _rnd(_alive(G[opp])); if(!t2) continue;
+            bad++;
+            _hit(a, t2, _atkv(a) * 0.6 * mult, 'wind', { skillLabel:'厄球', isAoe:false });
+            if(t2.curHp > 0 && W._cn2ApplySt) W._cn2ApplySt(t2, { st:'breakDef', d:1 });
+          }
+        }
+        _say('🎋 [' + a.name + '] 刺中 ' + n + ' 顆藤球:福球 ' + good + ' 顆(夥伴恢復+攻擊強化)、厄球 ' + bad + ' 顆(打向對手+破防)!');
+      }
+      // 魯凱 鬼湖婚約
+      if(fx.twiVow && a.curHp > 0){
+        _gs().vow[side] = { by:a.name, until:_rd() + (fx.twiVow.d || 2) - 1, cost:Math.max(5, (fx.twiVow.cost || 20) - _tx(a, 'twiXVowCost')), xheal:_tx(a, 'twiXVowHeal'), used:{} };
+        _say('🌸🐍 [' + a.name + '] 許下鬼湖婚約!' + (fx.twiVow.d || 2) + ' 回合內,夥伴受到致命傷害時,巴冷會付出自己的HP救回他(每人1次)!');
+      }
+      // 達悟 飛魚季
+      if(fx.twiFish){
+        if(_fishSeason()){
+          var hits = fx.twiFish.on || 3, per = (_atkv(a) + _spv(a)) * ((fx.twiFish.p || 50) + _tx(a, 'twiXFish')) / 100 * mult;
+          _say('🐟 [' + a.name + '] 正值飛魚季!飛魚群再追加 ' + hits + ' 波!');
+          for(var j = 0; j < hits; j++){ var t3 = _rnd(_alive(G[opp])); if(!t3) break; _hit(a, t3, per, 'water', { skillLabel:'飛魚季', isAoe:false }); }
+        } else {
+          var hh = Math.floor(_spv(a) * ((fx.twiFish.off || 50) + _tx(a, 'twiXFish')) / 100 * mult);
+          _alive(G[side]).forEach(function(f){ _heal(f, hh, a); });
+          _say('🐟 [' + a.name + '] 非飛魚季,拿出曬好的飛魚乾分給大家!我方全體各恢復 ' + hh + ' HP!');
+        }
+      }
+    }catch(_e){ console.warn('[v5.541.0 TWI fx]', _e); }
+  };
+
+  // ════════ 每回合開始(_cn2RoundProc 之後呼叫)════════
+  W._twiRoundProc = function(){
+    try{
+      if(typeof G === 'undefined' || !G) return;
+      var S = _gs();
+      if(S.lastR === _rd()) return; S.lastR = _rd();
+      // 火種:治療持有者 → 跳到HP最低的夥伴;期滿回家
+      ['p1','p2'].forEach(function(sd){
+        var e = S.ember[sd]; if(!e) return;
+        var opp = sd === 'p1' ? 'p2' : 'p1';
+        var holder = _alive(G[sd]).filter(function(x){ return x.name === e.holder; })[0] || _lowAlly(sd);
+        var by = _alive(G[sd]).filter(function(x){ return x.name === e.by; })[0] || holder;
+        if(!holder){ delete S.ember[sd]; return; }
+        var got = _heal(holder, e.heal, by);
+        _say('🔥 火種溫暖了 [' + holder.name + '],恢復 ' + got + ' HP!');
+        e.left--;
+        if(e.left <= 0){
+          delete S.ember[sd];
+          _say('🔥🏠 火種回家了!火光衝天,對敵方全體造成火屬性傷害!');
+          _alive(G[opp]).forEach(function(t){ _hit(by, t, e.boom, 'fire', { isAoe:true, skillLabel:'火種回家' }); });
+        } else {
+          var nx = _lowAlly(sd);
+          if(nx){ e.holder = nx.name; if(nx !== holder) _say('🐦 紅嘴黑鵯銜著火種飛到 [' + nx.name + '] 身邊!(還剩 ' + e.left + ' 回合)'); _ban(nx, '🔥 火種', '#ff9a5a', 800); }
+        }
+      });
+      // 婚約到期
+      ['p1','p2'].forEach(function(sd){ var v = S.vow[sd]; if(v && _rd() > v.until){ delete S.vow[sd]; _say('🌸 鬼湖婚約的守護結束了。'); } });
+      // 飛魚季:季節開始時宣告;飛魚季自身攻擊強化、非飛魚季自身恢復
+      ['p1','p2'].forEach(function(sd){
+        _alive(G[sd]).forEach(function(h){
+          var t = _trait(h, 'twiSeason'); if(!t) return;
+          var on = _fishSeason();
+          if((_rd() - 1) % 2 === 0) _say(on ? '🐟 [' + h.name + '] 飛魚季開始了!黑翅飛魚成群回到蘭嶼!' : '🌊 [' + h.name + '] 飛魚季結束,大家遵守約定,讓魚群休息。');
+          if(on) _buff(h, 'dmgup', 1);
+          else if(h.curHp < h.hp){ var v = _heal(h, h.hp * (t.heal || 8) / 100, h); _say('🐟 [' + h.name + '] 非飛魚季養精蓄銳,恢復 ' + v + ' HP!'); }
+        });
+      });
+    }catch(_e){ console.warn('[v5.541.0 TWI 回合]', _e); }
+  };
+
+  // ════════ doDmg 外層:婚約救命 + 世代接力 ════════
+  if(typeof doDmg === 'function'){
+    var _o = doDmg;
+    doDmg = function(target, rawDmg, opts){
+      var vowB = null, vow = null, bl = null;
+      try{
+        if(target && target.curHp > 0 && typeof G !== 'undefined' && G && G._twiS && G._twiS.bid === _bid()){
+          vow = G._twiS.vow[target.side];
+          if(vow && _rd() <= vow.until && target.name !== vow.by && !vow.used[target.name]){
+            bl = _alive(G[target.side]).filter(function(x){ return x.name === vow.by; })[0];
+            if(bl && bl.curHp > 1 && Array.isArray(target.buffs) && !target.buffs.some(function(b){ return b && b.type === 'deathimmune'; })){
+              vowB = { type:'deathimmune', dur:1, _twiVow:true }; target.buffs.push(vowB);
+            }
+          }
+        }
+      }catch(_){ vowB = null; }
+      var wasAlive = !!(target && target.curHp > 0);
+      var r = _o.apply(this, arguments);
+      try{
+        if(vowB){
+          var still = target.buffs && target.buffs.indexOf(vowB) >= 0;
+          if(still) target.buffs = target.buffs.filter(function(b){ return b !== vowB; });
+          else if(target.curHp > 0 && bl && bl.curHp > 1){
+            vow.used[target.name] = 1;
+            var cost = Math.min(bl.curHp - 1, Math.floor(bl.hp * vow.cost / 100));
+            bl.curHp -= cost; _rc(bl);
+            _heal(target, cost, bl);
+            if(vow.xheal > 0) _heal(target, cost * vow.xheal / 100, bl);   // 七彩琉璃珠專屬
+            _say('🌸🐍 鬼湖婚約![' + bl.name + '] 用自己的 ' + cost + ' HP 救回了 [' + target.name + ']!');
+            _ban(target, '🌸 婚約守護', '#ffb0d8', 1000);
+          }
+        }
+        if(wasAlive && target && target.curHp <= 0 && _trait(target, 'twiRelay')){
+          var s = _st(target);
+          if(!s.relayed){
+            s.relayed = 1;
+            var stk = Math.max(1, s.march || 0), tr = _trait(target, 'twiRelay');
+            var heir = _alive(G[target.side]).filter(function(x){ return x !== target; }).sort(function(x, y){ return (y.atk || 0) - (x.atk || 0); })[0];
+            if(heir){
+              setTimeout(function(){
+                try{
+                  if(!(heir.curHp > 0)) return;
+                  _buff(heir, 'dmgup', stk + 1);
+                  var hv = _heal(heir, heir.hp * ((tr.hp || 10) + _tx(target, 'twiXRelay')) * stk / 100, heir);
+                  _say('🍊🏹 世代接力![' + heir.name + '] 接下 [' + target.name + '] 的弓,繼承 ' + stk + ' 層長征之志:攻擊強化 ' + (stk + 1) + ' 回合、恢復 ' + hv + ' HP!');
+                  _ban(heir, '🏹 接下射日之志', '#ffcf6a', 1100);
+                }catch(_){}
+              }, 300);
+            }
+          }
+        }
+      }catch(_e){ console.warn('[v5.541.0 TWI doDmg]', _e); }
+      return r;
+    };
+  }
+})();
+// ★★★ v5.541.0 台灣部族傳說勇士 獨特機制 END ★★★
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_battle.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
