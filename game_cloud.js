@@ -3180,6 +3180,28 @@
     }catch(_){}
     return null;
   };
+  // ★ v5.546.0【老師 2026-12-04「林同學的 UR 是我親自發的,為什麼沒有判定到」】
+  //   GM 直接加英雄只寫進「取得歷程」(上限 200 筆,舊的會被擠掉)和永久擁有證明;
+  //   UR 稽核原本只看歷程 ⇒ 半年前發的 admin_grant 被擠掉後就變「查無來源」。
+  //   這裡從永久擁有證明找:帳號 u 是本人、且獲得來源(fs/ls)是老師發放類 ⇒ 回傳 { 英雄名: 時間 }。
+  window._lxpsLedgerGmGranted = function(ledger, u12){
+    var out = {};
+    try{
+      var L = window._lxpsHeroLedgerParse(ledger); u12 = String(u12 || '').slice(0, 12);
+      if(!L || !u12) return out;
+      var cat = function(x){
+        try{ if(typeof window._lxpsRareSrcCat === 'function') return window._lxpsRareSrcCat(x); }catch(_){}
+        return /^(admin_grant|compensation|student_designer|event_quest|pollution_attrib)$/.test(String(x || '')) ? 'gm' : 'other';
+      };
+      Object.keys(L.h).forEach(function(n){
+        var e = L.h[n];
+        if(!e || !e.u || String(e.u).slice(0, 12) !== u12) return;
+        if(+e.l > 0 && cat(e.ls) === 'gm') out[n] = +e.l;
+        else if(+e.f > 0 && cat(e.fs) === 'gm') out[n] = +e.f;
+      });
+    }catch(_){}
+    return out;
+  };
   function _hlEnt(L, name){ return L.h[name] || (L.h[name] = {}); }
   window._lxpsHeroLedgerAcq = function(L, name, at, src, u12){   // 實際獲得
     if(!L || !name) return;
@@ -20779,6 +20801,9 @@
     // ★ v5.389.0 獎章「兩千題智者/四千題博士/六千題傳奇」發的 UR 自選卷(_ticketExtraGrants via medal:quiz_uc_*,每枚最多 1 張)是合法額度
     var _medalUrTk = (function(_x){ try{ var _m = {}; (Array.isArray(_x) ? _x : []).forEach(function(e){ if(e && String(e.item || '') === 'summon_ticket_ur_pick' && /^medal:quiz_uc_(2000|4000|6000)$/.test(String(e.via || ''))) _m[e.via] = 1; }); return Object.keys(_m).length; }catch(_){ return 0; } })(_d._ticketExtraGrants);
     var _urQuota = _grantedN.ur + _quotaAdj + _arenaTk + _medalUrTk;
+    // ★ v5.546.0 永久擁有證明上「本人、老師發放」的英雄也算老師直接發的(歷程被擠掉時的後備)
+    var _ledGm = {};
+    try{ if(typeof window._lxpsLedgerGmGranted === 'function') _ledGm = window._lxpsLedgerGmGranted(_d.heroOwnLedger_s, _u12Own) || {}; }catch(_){ _ledGm = {}; }
 
     var _urDetail = _ownedUR.map(function(n){
       var _r = _lastRec[n];
@@ -20789,15 +20814,16 @@
       else if(_src === 'ticket_ur_pick'){              _o.origin = 'ticket';  _o.src = 'UR 自選卷兌換'; }
       else if(_src === 'ticket_ur_swap' && typeof window._lxpsURSwapOrigin === 'function'){
         // ★ v5.371.0 替換卷換來的 ⇒ 承接換出那隻的來源(+1 -1,總數不變)
-        var _sw = window._lxpsURSwapOrigin(_hist, n, function(nm, rec){ return !!(_grantedHeroes[nm] || (rec && _srcCat(rec.source) === 'gm')); });
+        var _sw = window._lxpsURSwapOrigin(_hist, n, function(nm, rec){ return !!(_grantedHeroes[nm] || _ledGm[nm] || (rec && _srcCat(rec.source) === 'gm')); });
         var _swFrom = (_r && _r.swapFrom) ? String(_r.swapFrom) : '';
         _o.origin = _sw;
         _o.src = (_sw === 'gm') ? ('UR 替換卷換來(原本是老師直接發的' + (_swFrom ? ' ' + _swFrom : '') + ')')
                : (_sw === 'ticket') ? ('UR 替換卷換來(原本是 UR 自選卷換的' + (_swFrom ? ' ' + _swFrom : '') + ')')
                : '';
       }
+      else if(_ledGm[n]){                              _o.origin = 'gm';      _o.src = '老師直接發放(永久擁有證明)'; }
       else {                                           _o.origin = 'unknown'; _o.src = ''; }
-      _o.at = (_r && typeof _r.at === 'number') ? _r.at : (_fromTicket[n] || 0);
+      _o.at = (_r && typeof _r.at === 'number') ? _r.at : (_fromTicket[n] || _ledGm[n] || 0);
       _o.rawSrc = _src;
       _o.byGmDirect = (_o.origin === 'gm') ? 1 : 0;
       _o.noSrc = (_o.origin === 'unknown');
@@ -21522,6 +21548,8 @@
 
         // ── (d) 逐隻歸因 ──
         var _originOf = {}, _gmOwned = [], _ticketOwned = [], _unknownOwned = [];
+        var _ledGmA = {};   // ★ v5.546.0 永久擁有證明上本人、老師發放的(歷程被擠掉時的後備)
+        try{ if(typeof window._lxpsLedgerGmGranted === 'function') _ledGmA = window._lxpsLedgerGmGranted(d.heroOwnLedger_s, String(_uid).slice(0, 12)) || {}; }catch(_){ _ledGmA = {}; }
         _owned.forEach(function(n){
           var _r = _lastRecOf[n];
           var _src = _r ? _r.source : '';
@@ -21532,8 +21560,9 @@
           else if(_UR_TICKET_SRC[_src]) _o = 'ticket';
           else if(_src === 'ticket_ur_swap' && typeof window._lxpsURSwapOrigin === 'function'){
             // ★ v5.371.0 替換卷換來的 ⇒ 承接換出那隻的來源(+1 -1,總數不變)
-            _o = window._lxpsURSwapOrigin(_urHistAll, n, function(nm, rec){ return !!(_gift.heroes[nm] || (rec && _urSrcCat(rec.source) === 'gm')); });
+            _o = window._lxpsURSwapOrigin(_urHistAll, n, function(nm, rec){ return !!(_gift.heroes[nm] || _ledGmA[nm] || (rec && _urSrcCat(rec.source) === 'gm')); });
           }
+          else if(_ledGmA[n]) _o = 'gm';
           else _o = 'unknown';
           _originOf[n] = _o;
           if(_o === 'gm') _gmOwned.push(n);
