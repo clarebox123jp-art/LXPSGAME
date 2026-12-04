@@ -1355,7 +1355,7 @@ function _renderTaiwanBossDetail(bossId, onConfirm){
 
   // 難度星星
   const filledStars = '★'.repeat(boss.stars);
-  const emptyStars  = '☆'.repeat(Math.max(0, 6 - boss.stars));
+  const emptyStars  = '';   // ★ v5.557.0 全關卡星級改 ★1～★10,只顯示實心星
 
   // 主線 BOSS 標記
   const mainlineBadge = boss.mainline
@@ -6363,6 +6363,7 @@ ADV_STAGES.japan = {
   emoji:'🗾⛩🦊',
   desc:'海風徐徐吹拂,遠方富士山頂雪白如鏡!小隊乘渡輪抵達日本,表參道祭典燈籠高掛,空氣中卻瀰漫不祥妖氣——原來三大妖魔「大天狗、酒吞童子、玉藻前」正暗中作亂!選擇路線,集齊三神器(草薙劍、八尺瓊勾玉、八咫鏡),揭開幕後黑手八岐大蛇的真相!',
   stars:4,
+  starsRange:[3, 4],   // ★ v5.557.0 全關卡統一重算:大天狗/酒吞/玉藻 ★3、八岐大蛇 ★4
   objectives:[
     '🎯 選擇大天狗 / 酒吞童子 / 玉藻前 三大路線之一',
     '⚔ 擊敗菁英小怪後挑戰路線 BOSS',
@@ -10968,7 +10969,7 @@ window._showTaiwanMap = function(){
           'onerror="this.outerHTML=\'<span style=&quot;font-size:56px;line-height:1;&quot;>' + (boss.bossEmoji||'👹') + '</span>\'">'
         : (boss.bossEmoji||'👹')) +
       '</div>';
-    const _stars = '★'.repeat(boss.stars||3) + '☆'.repeat(Math.max(0, (boss.chapter === 2 ? 7 : 6)-(boss.stars||3)));   // ★ v5.308.0 第二章難度到 ★7
+    const _stars = '★'.repeat(boss.stars||3);   // ★ v5.557.0 只顯示實心星(★1～★10)   // ★ v5.308.0 第二章難度到 ★7
     // ★ v1.1.0 — 檢查玩家是否已獲得此 BOSS 的至寶
     let _hasTreasureBadge = '';
     let _treasureName = '';
@@ -11207,7 +11208,7 @@ function _showTaiwanBossDetail(bossId){
   const _rn = _rarityName[treasure ? treasure.rarity : 'rare'] || '稀有';
 
   // 難度星
-  const _stars = '★'.repeat(boss.stars) + '☆'.repeat(Math.max(0, (boss.chapter === 2 ? 7 : 6) - boss.stars));   // ★ v5.308.0 第二章到 ★7
+  const _stars = '★'.repeat(boss.stars);   // ★ v5.557.0 只顯示實心星(★1～★10)   // ★ v5.308.0 第二章到 ★7
 
   // ★ v1.0.20260428.3780 — BOSS 立繪 + 屬性 + 建議反制屬性
   const _bossImg = (typeof _getTaiwanBossImage === 'function') ? _getTaiwanBossImage(bossId) : '';

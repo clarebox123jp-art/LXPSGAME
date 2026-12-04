@@ -78471,7 +78471,7 @@ const TAIWAN_BOSSES = {
     id: 'shenkeng_tofu',
     name: '臭氣魔王・發酵公',
     location: '新北・深坑老街',
-    stars: 4,
+    stars: 5,
     suggestLv: 47,
     bossEmoji: '👃',
     bgImage: '',
@@ -78485,7 +78485,7 @@ const TAIWAN_BOSSES = {
     id: 'alishan_tree',
     name: '山靈古魔・千年怒木',
     location: '嘉義・阿里山',
-    stars: 4,
+    stars: 5,
     suggestLv: 47,
     bossEmoji: '🌲',
     bgImage: '',
@@ -78542,7 +78542,7 @@ const TAIWAN_BOSSES = {
     id: 'sun_moon_mirror_boss',
     name: '水靈反魔・倒映女',
     location: '南投・日月潭',
-    stars: 5,
+    stars: 6,
     suggestLv: 49,
     bossEmoji: '👁️',
     bgImage: '',
@@ -84268,6 +84268,7 @@ function _showTaiwanTreasureEquipPicker(treasureId){
 const ADV_STAGES = {
   maokong: {
     name: '木柵防衛戰',
+    starsRange: [1, 3],   // ★ v5.557.0 九尾空貓怪 ★1、杏花妖 ★2、黑暗球 ★3
     emoji: '🌳🐼🚠🍵',
     desc: '一個神秘的邪惡聲音竄入貓空山區，以邪術封住了景美溪的靈氣，讓動物園的生靈驚慌失措，茶農們束手無策！身為英雄的你，必須帶領隊伍穿越河堤步道、深入指南宮古道，以知識為武器，一路闖關到貓空山頂，揭開謎底、擊敗魔物，還給貓空一片寧靜。聽聞這裡有奇裝異服的人也在清剿魔物，如果有緣分說不定能成為夥伴？',
     stars: 3,
@@ -84292,9 +84293,10 @@ const ADV_STAGES = {
   // ★ v1.0.20260428.1700 — 台灣環島歷險記
   taiwan: {
     name: '台灣環島歷險記',
+    starsRange: [3, 9],   // ★ v5.557.0 第一章 ★4～6、第二章 ★3～7、第三章部族傳說 ★9(每關星級見各 BOSS)
     emoji: '🏝🚂🍵🥤',
     desc: '台灣各地出現許多神秘時空門,來自異世界的小怪和神祕又強大的魔王們霸佔了各地的特產。力行小英雄們必須踏上環島冒險之旅,通過重重認識台灣各地人文與自然的考題,打敗魔王獲得「至寶」來進行培養,使英雄們獲得更強大的能力!',
-    stars: 5,
+    stars: 9,
     objectives: [
       '🗺 從 10 個台灣特色地點中自由挑戰',
       '👹 擊敗 10 位地方魔王(其中 4 位有差異化主線劇情)',
@@ -84321,7 +84323,8 @@ ADV_STAGES.egypt = {
   name: '✈ 埃及探險',
   emoji: '🏜🐪🔺👑',
   desc: '環遊世界冒險的第二站,來到神祕的古埃及!黃沙漫漫之中,法老王與埃及豔后從千年沉睡中甦醒,召喚出木乃伊、聖甲蟲與沙漠妖物,霸佔了金字塔深處的寶藏。小英雄們必須穿越熾熱沙漠、深入金字塔,以知識破解古老的謎題,最終在寶庫王座挑戰守護寶藏的雙王——傳說只有同時擊敗法老王與埃及豔后,才能解開尼羅河的封印!',
-  stars: 5,  // ★ v3.15.2 — 難度 4→5 星(老師需求)
+  stars: 7,  // ★ v5.557.0 全關卡統一重算 5→7(雙王 22,000 HP 同場)｜★ v3.15.2 — 難度 4→5 星(老師需求)
+  starsRange: [7, 7],
   objectives: [
     '🗺 完成沙漠、金字塔入口、金字塔內部三幕場景',
     '📚 通過古埃及主題(地理/歷史/神話/神獸)的知識問答',
@@ -84346,7 +84349,8 @@ ADV_STAGES.china = {
   name: '✈ 中國古代探險《史詩神話繪卷》',
   emoji: '🏯🐉📜⚔',
   desc: '校外教學參觀故宮博物院,小英雄們發現一幅未編號的古畫軸《山海萬象繪卷》——畫中山水流動,金光將眾人吸入!繪卷仙靈「墨靈」說明:繪卷收藏封神、西遊、三國三段史詩世界,近日「濁氣」入侵、妖王作亂。小英雄必須在《九州輿圖》上選擇路線、平定三界、集齊三大神物(封神榜/芭蕉扇/傳國玉璽),封印濁氣源頭!傳說集齊神物後,上古戰神沉睡的涿鹿古戰場將會浮現……',
-  stars: 6,
+  stars: 10,   // ★ v5.557.0 全關卡統一重算:菁英守衛 ★7～8、妖王 ★8～9、曹操 ★9、蚩尤 ★10
+  starsRange: [7, 10],
   objectives: [
     '🗺 在《九州輿圖》古地圖上選擇封神/西遊/三國路線',
     '⚔ 突破菁英守衛,擊敗路線妖王(妲己/牛魔王/呂布)',
@@ -88176,6 +88180,22 @@ function _showNewHeroAnnouncement(forceShow){
           }).join('')
         + '</div></div>';
 
+      // ★ v5.557.0 玩家等級上限 Lv.50(老師 2026-12-04「玩家等級最高上限50。改成等級+各方向提升建議」):
+      //   建議等級最多顯示 Lv.50;★6 以上再列「還要往哪些方向練」,星級越高要求越完整。
+      const _twGrowTip = function(b){
+        const st = b.stars || 0;
+        if(st < 6) return '';
+        const T6 = [['🔢', '素質點數加滿'], ['📖', '技能升級 Lv.5↑'], ['💎', '至寶 Lv.3↑']];
+        const T7 = [['🔢', '素質點數加滿'], ['📖', '技能升級 Lv.8↑'], ['💥', '爆發升級'], ['🌟', '天賦升級'], ['💎', '至寶 Lv.5↑']];
+        const T10 = [['🔢', '素質點數加滿'], ['📖', '技能升級滿級'], ['💥', '爆發升級滿級'], ['🌟', '天賦升級'], ['✨', '命星點亮 3 顆↑'],
+                     ['🍑', '超越極限果實'], ['💎', '至寶 Lv.8↑'], ['🐾', '寵物與裝備']];
+        const list = (st >= 8 ? T10 : (st >= 7 ? T7 : T6)).slice();
+        if(b.ch === 3) list.push(['🪶', '帶 2 位以上部族勇士(部族羈絆)']);
+        return '<div style="background:rgba(255,211,77,0.08);border:1px dashed #ffd34d88;border-radius:10px;padding:6px 9px;">'
+          + '<div style="font-size:13px;font-weight:900;color:#ffd34d;margin-bottom:4px;">' + _TT('🧭 等級滿了還要練這些:', '🧭 Lv.50 之外的提升建議:') + '</div>'
+          + '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + list.map(function(x){ return '<span style="font-size:12.5px;color:#fff3c4;background:rgba(0,0,0,0.35);border-radius:7px;padding:2px 7px;">' + x[0] + ' ' + x[1] + '</span>'; }).join('') + '</div>'
+          + '</div>';
+      };
       // ── 單一地點卡 ──
       const _tile = function(b){
         const t = b.treasure || {}; const r = _rar(t.rarity);
@@ -88195,7 +88215,8 @@ function _showNewHeroAnnouncement(forceShow){
           +   '</div>'
           + '</div>'
           + '<div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;">'
-          +   '<div>' + _nwElemChip(b.elem) + ' ' + _nwChip('📈 ' + _TT('建議等級', '建議 Lv.') + (_cu ? ' Lv.' : '') + (b.suggestLv || '?'), '#a8e8ff') + '</div>'
+          +   '<div>' + _nwElemChip(b.elem) + ' ' + _nwChip('📈 ' + _TT('建議等級', '建議 Lv.') + (_cu ? ' Lv.' : '') + Math.min(50, (b.suggestLv || 50)) + ((b.stars || 0) >= 6 ? ' ＋' : ''), '#a8e8ff') + '</div>'
+          +   _twGrowTip(b)
           +   '<div style="font-size:15px;color:#e0f4ff;line-height:1.6;">' + _nwEsc(b.desc || '') + '</div>'
           // 至寶列
           +   '<div style="display:flex;gap:10px;align-items:center;background:rgba(0,0,0,0.3);border:1.5px solid ' + r[1] + '99;border-radius:10px;padding:8px;">'
@@ -88213,7 +88234,7 @@ function _showNewHeroAnnouncement(forceShow){
       };
 
       // ── 依難度分組(★3～★7)──
-      const _LV = { 3:_TT('入門', '入門'), 4:_TT('進階', '進階'), 5:_TT('挑戰', '挑戰'), 6:_TT('高手', '高難'), 7:_TT('最強魔王(比玉山還難!)', '極限(難度高於玉山)') };
+      const _LV = { 1:_TT('新手', '新手'), 2:_TT('入門', '入門'), 3:_TT('入門', '入門'), 4:_TT('進階', '進階'), 5:_TT('挑戰', '挑戰'), 6:_TT('高手', '高難'), 7:_TT('最強魔王', '極限'), 8:_TT('超強魔王', '超高難'), 9:_TT('部族傳說試煉(和中國關一樣難!)', '傳說級(難度同中國關)'), 10:_TT('神話級', '神話級') };   // ★ v5.557.0 全關卡星級統一 ★1～★10
       const _starList = [];
       T.bosses.forEach(function(b){ if(_starList.indexOf(b.stars) < 0) _starList.push(b.stars); });
       _starList.sort(function(a, b){ return a - b; });
@@ -89828,17 +89849,13 @@ function selectAdvStage(key, btnEl){
   const emptyStars  = '☆'.repeat(Math.max(0, 5 - data.stars));  // ★ v5.39.0 — 防 stars>5 repeat 負數 RangeError(中國關 ★6)
   const _inStars=document.getElementById('adv-stars');
   if(_inStars){
-    if(key === 'maokong'){
-      // ★ v3.15.42 — 木柵防衛戰難度顯示為範圍 ★★★ ～ ★★★★★(三隻 BOSS 變體難度 3/4/5 星)
-      _inStars.innerHTML = '<span style="color:#f0c060">★★★</span><span style="color:#888"> ～ </span><span style="color:#f0c060">★★★★★</span>';
-    } else if(key === 'china'){
-      // ★ v5.39.0 — 中國關 ★6(埃及 5 星遞進):專屬顯示分支。
-      //   必要性:通用分支 '☆'.repeat(5 - stars) 遇 stars=6 → repeat(-1) 直接 RangeError。
-      _inStars.innerHTML = '<span style="color:#f0c060">★★★★★</span><span style="color:#ff9944;text-shadow:0 0 8px rgba(255,150,60,0.8);">★</span>';
-    } else {
-      // ★ v5.39.0 — 通用分支加 Math.max(0, …) 防護:未來任何 stars>5 的關卡不再 RangeError
-      _inStars.innerHTML=`<span style="color:#f0c060">${filledStars}</span><span style="color:#333">${'☆'.repeat(Math.max(0, 5 - data.stars))}</span>`;
-    }
+    // ★ v5.557.0 全關卡難度星級統一重算(老師 2026-12-04「從最低等的九尾空貓怪到最難的中國關,所有關卡的難度星級重新調整,包含龍王戰」)
+    //   一律以 ★1～★10 同一把尺;有多個 BOSS 的關卡顯示範圍(starsRange),只顯示實心星不補空心星。
+    const _sr = Array.isArray(data.starsRange) ? data.starsRange : null;
+    const _sx = function(n){ return '<span style="color:' + (n >= 8 ? '#ff9944;text-shadow:0 0 8px rgba(255,150,60,0.8)' : '#f0c060') + '">' + '★'.repeat(Math.max(1, n | 0)) + '</span>'; };
+    _inStars.innerHTML = (_sr && _sr[0] !== _sr[1])
+      ? ('<span style="color:#f0c060">★' + _sr[0] + '</span><span style="color:#888"> ～ </span><span style="color:' + (_sr[1] >= 8 ? '#ff9944;text-shadow:0 0 8px rgba(255,150,60,0.8)' : '#f0c060') + '">★' + _sr[1] + '</span>')
+      : _sx(_sr ? _sr[1] : data.stars);
   }
   // 任務目標
   const objEl = document.getElementById('adv-objectives');
