@@ -7082,6 +7082,15 @@ if(!window._cnPcZoomResizeHooked){
     }, 150);
   });
 }
+// ★ v5.536.0(老師 2026-12-04)— 九州輿圖「交戰中」圓章(紅底金框 ⚔️ 交叉雙劍):戰鬥路線釘圖示右下角與標題列圖例共用(放右下:地圖最上緣的釘如陳塘關、涿鹿,右上角會被裁掉)。
+//   inline=true → 行內圖例用(不絕對定位)。
+window._cnBattleBadgeHtml = function(size, inline){
+  var d = size || 30;
+  return '<span title="交戰中" style="' + (inline ? 'position:relative;display:inline-flex;' : 'position:absolute;right:-' + Math.round(d*0.55) + 'px;bottom:-' + Math.round(d*0.1) + 'px;display:flex;') +
+    'width:' + d + 'px;height:' + d + 'px;border-radius:50%;align-items:center;justify-content:center;flex-shrink:0;' +
+    'font-size:' + Math.round(d*0.6) + 'px;line-height:1;background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c 60%,#6d0b0b);' +
+    'border:2px solid #ffd27a;box-shadow:0 0 8px rgba(255,80,60,0.75),0 2px 4px rgba(0,0,0,0.6);pointer-events:none;filter:none;">⚔️</span>';
+};
 window._showChinaMap = function(opts){
   const old = document.getElementById('china-map-overlay');
   try{ if(typeof window._chinaMapStopBgVideo === 'function') window._chinaMapStopBgVideo(); }catch(_){}   // ★ v5.83.0 — 清舊圖前先收影片
@@ -7123,6 +7132,9 @@ window._showChinaMap = function(opts){
     '<div style="display:flex;flex-direction:column;gap:2px;min-width:0;">' +
       '<div style="font-size:clamp(24px,3vw,38px);font-weight:900;color:#ffcf8a;letter-spacing:5px;text-shadow:0 0 24px rgba(255,180,80,0.7);">📜 九州輿圖</div>' +
       '<div style="font-size:clamp(13px,1.4vw,18px);color:#e8c9a0;letter-spacing:1px;opacity:0.9;">🖌️ 墨靈:「繪卷世界的地圖在此展開——點選圖釘,選擇你要平定的路線吧!」</div>' +
+      // ★ v5.536.0 — 圖例:有 ⚔️ 紅章的地點才有戰鬥,沒有的只是介紹
+      '<div style="font-size:clamp(12px,1.25vw,16px);color:#ffd9a8;letter-spacing:1px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + window._cnBattleBadgeHtml(22, true) +
+        '<span>= 交戰中(有戰鬥關卡)</span><span style="color:#c8a878;">｜沒有紅章的地點只有介紹</span></div>' +
     '</div>' +
     '<div style="margin-left:auto;display:flex;align-items:center;gap:10px;padding:8px 16px;background:rgba(20,10,4,0.6);border:1.5px solid rgba(255,190,110,0.4);border-radius:14px;">' +
       '<span style="font-size:15px;color:#ffcf8a;font-weight:800;">三神物</span>' +
@@ -7378,9 +7390,18 @@ window._showChinaMap = function(opts){
       }
     }catch(_eCn2Bd){}
     try{ if(_pinLocked(p)){ pin.style.animation = 'none'; pin.style.opacity = '0.62'; pin.style.filter = 'grayscale(0.6)'; } }catch(_){}
+    // ★ v5.536.0(老師 2026-12-04「九州輿圖中,有戰鬥關卡的地圖標籤及按鈕增加『交戰中』的圖示(兩把劍交叉)」)
+    //   戰鬥路線釘(type:'route',含未解鎖/GM預覽)圖示右下角加紅底 ⚔️ 圓章,標籤字頭改彩色 ⚔️;
+    //   只有介紹的釘(type:'intro':長安/崑崙山/花果山…)一律不加。圓章 pointer-events:none 不影響點選。
+    //   舊:圖示 <div> 無圓章、標籤字頭為單色 '⚔ '(保留備查):
+    //   '<div style="font-size:' + (p.type==='route'?'40px':'30px') + ';filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55));">' + p.icon + '</div>' +
+    //   ... + (p.type==='route'?'⚔ ':'') + p.label + ...
+    const _cnFight = (p.type === 'route');
     pin.innerHTML =
-      '<div style="font-size:' + (p.type==='route'?'40px':'30px') + ';filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55));">' + p.icon + '</div>' +
-      '<div style="font-size:' + (p.type==='route'?'17px':'14px') + ';font-weight:900;letter-spacing:2px;color:#fff;background:rgba(30,16,6,0.82);border:1.5px solid ' + (p.color||'#e6b450') + ';border-radius:999px;padding:3px 12px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,0.7);">' + (p.type==='route'?'⚔ ':'') + p.label + '</div>' + _badge;
+      '<div style="position:relative;font-size:' + (_cnFight?'40px':'30px') + ';filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55));">' + p.icon +
+        (_cnFight ? window._cnBattleBadgeHtml(30) : '') + '</div>' +
+      '<div style="font-size:' + (_cnFight?'17px':'14px') + ';font-weight:900;letter-spacing:2px;color:#fff;background:rgba(30,16,6,0.82);border:1.5px solid ' + (p.color||'#e6b450') + ';border-radius:999px;padding:3px 12px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,0.7);">' + (_cnFight?'⚔️ ':'') + p.label + '</div>' + _badge;
+    if(_cnFight) pin.title = '⚔️ 交戰中:這裡有戰鬥關卡';
     pin.onclick = () => _openPinDetail(p);
     mapInner.appendChild(pin);
   });
@@ -7573,7 +7594,10 @@ window._showChinaMap = function(opts){
         'border-radius:999px;font-size:16px;font-weight:800;letter-spacing:1px;touch-action:manipulation;' +
         (vis ? ('cursor:pointer;background:rgba(255,200,120,0.12);border:1.5px solid ' + (p.color||'#e6b450') + ';color:#ffd9a8;')
              : 'background:rgba(80,80,80,0.2);border:1.5px solid #665;color:#998;') + '">' +
-        p.icon + ' ' + p.label + (vis ? '' : '(未解鎖)') + '</span>';
+        p.icon + ' ' + p.label + (vis ? '' : '(未解鎖)') +
+        // ★ v5.536.0 — 戰鬥路線的地點按鈕加「⚔️ 交戰中」小章;只有介紹的地點不加
+        (p.type === 'route' ? '<span style="margin-left:4px;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:1px;color:#fff;background:linear-gradient(135deg,#c62828,#7a0f0f);border:1.5px solid #ffd27a;white-space:nowrap;' + (vis ? '' : 'opacity:0.7;') + '">⚔️ 交戰中</span>' : '') +
+        '</span>';
     });
     // 英雄收服清單(縮圖 onerror 退 emoji;未收服灰階)
     let heroRows = '';
