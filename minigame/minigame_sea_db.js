@@ -2338,6 +2338,110 @@ D.LOG.unshift({ v: 'v1.527.0', d: '2026-12-03', items: [ '營地右側「夥伴�
 D.LOG.unshift({ v: 'v1.528.0', d: '2026-12-03', items: [ '夥伴圖鑑併進夥伴小屋:小屋上方多一個「❔ 未取得」篩選,看還沒拿到的夥伴和取得方式', '夥伴裝備移到夥伴小屋旁邊' ] });
 D.LOG.unshift({ v: 'v1.529.0', d: '2026-12-03', items: [ '主角選單:「換造型」移到「狀態」裡,「製作」改名「工具」', '「回憶」移到「探索」', '點營地裡的營火,可以直接生火、聚餐、烹飪' ] });
 
+  /* ★ v1.539.0(2026-12-04・老師「外島的寵物也要有幼年期和進化後成熟期的區別,比照主島的寵物補做完整」)
+     外島 12 位夥伴的進化資料,格式同 island_db 的 D.PET_EVO(v1.530.0)。
+     外島島主住在獨立的島主區,不在夥伴住的區 ⇒ 多一個 bz(島主區):打倒那座島的島主,掉整座島 3 位夥伴的進化食物(機率同頭目,v1.539.0 起 75%)。
+     cub 未寫的(雪鴞、海鸚、象龜、信天翁、大王具足蟲)幼年期吃的跟成年一樣(爸媽吐出來餵/一出生就自己吃)。 */
+  if(D.PET_EVO){
+    var SE = {
+      empenguin: { food:'evo_empenguin', fn:'南極冰晶磷蝦', fe:'🦐', zone:'ice_coast', boss:1, bz:'ice_peak', cubN:'企鵝寶寶',
+        cub:{ d:'carn', f:'krill', real:'爸媽把吞下的磷蝦和魚吐出來餵寶寶,剛孵出來時爸爸還會分泌「企鵝奶」' },
+        cubSci:'企鵝寶寶全身灰色絨毛,不防水,站在爸媽腳背上取暖;要等換成黑白防水羽毛才能下海。',
+        A:{ n:'南極帝王', main:['hp','def'], tn:'帝王守護', td:'每回合開始全隊恢復 5% 最大體力', tal:{ tickHealAllP:5 },
+            sk:{ n:'帝王圈陣', e:'🐧', cd:5, fx:{ shield:25, regenAll:8, dur:3 }, d:'全隊護盾 25%,3 回合內每回合恢復 8% 體力' } },
+        B:{ n:'冰海潛將', main:['atk','spd'], tn:'深潛連擊', td:'普通攻擊連續打 2 次', tal:{ basicHits:2 },
+            sk:{ n:'冰海魚雷', e:'🌊', cd:4, fx:{ first:1, mul:2.2, stunP:40, stun:1 }, d:'必定先手,220% 傷害,40% 機率讓目標暈眩 1 回合' } } },
+      snowyowl: { food:'evo_snowyowl', fn:'凍原肥旅鼠', fe:'🐁', zone:'ice_taiga', boss:1, bz:'ice_peak',
+        cubSci:'雪鴞一窩可以生好幾顆蛋,旅鼠多的年份生得多;雛鳥是灰褐色的,長大後才變白。',
+        A:{ n:'極夜鴞王', main:['atk','spd'], tn:'獵殺本能', td:'目標體力低於 50% 時傷害 +40%', tal:{ lowHpAtkP:40 },
+            sk:{ n:'極夜無聲', e:'🦉', cd:4, fx:{ first:1, sure:1, mul:3, critAdd:50 }, d:'必定先手、必中 300% 傷害,暴擊率 +50%' } },
+        B:{ n:'暴雪鴞', main:['atk','def'], tn:'白色幻影', td:'被魔物盯上的機率 −40%', tal:{ aggroCutP:40 },
+            sk:{ n:'暴雪羽刃', e:'❄', cd:4, fx:{ all:1, mul:1, spdDownP:30, dur:2 }, d:'敵方全體 100% 傷害,速度 −30% 持續 2 回合' } } },
+      arcticfox: { food:'evo_arcticfox', fn:'極光雲莓', fe:'🫐', zone:'ice_tundra', boss:1, bz:'ice_peak',
+        cub:{ d:'nurse', f:'milk', real:'小北極狐在地洞裡喝奶,大約 1 個月後才吃爸媽帶回來的食物' },
+        cubSci:'北極狐一胎可以生很多隻寶寶,寶寶剛出生是深褐色的,冬天才會換成雪白的毛。',
+        A:{ n:'極光幻狐', main:['spd','def'], tn:'極光迷眼', td:'造成傷害時 30% 機率讓目標失明 1 回合', tal:{ blindOnHitP:30 },
+            sk:{ n:'極光迷幻', e:'🌌', cd:4, fx:{ all:1, confuseP:60, confuseDur:2 }, d:'敵方全體 60% 機率混亂 2 回合' } },
+        B:{ n:'冰原獵狐', main:['atk','spd'], tn:'冰原利爪', td:'普通攻擊 25% 機率暴擊', tal:{ critP:25 },
+            sk:{ n:'冰原連撲', e:'🦊', cd:4, fx:{ hits:3, mul:1, randHits:1 }, d:'隨機撲向敵人 3 次,每次 100% 傷害' } } },
+      capybara: { food:'evo_capybara', fn:'溫泉甜草', fe:'🌿', zone:'jungle_mangrove', boss:1, bz:'jungle_giant',
+        cub:{ d:'nurse', f:'milk', real:'小水豚出生幾天就會啃草,但還要喝奶 3 個月左右' },
+        cubSci:'水豚寶寶一出生就有毛、眼睛張開,很快就能跟著大家走,群體裡的媽媽們會一起照顧寶寶。',
+        A:{ n:'溫泉之主', main:['hp','def'], tn:'暖暖溫泉', td:'每回合開始全隊恢復 6% 最大體力', tal:{ tickHealAllP:6 },
+            sk:{ n:'全員泡湯', e:'♨', cd:6, fx:{ healAll:40, cureAll:1, immuneAll:1, dur:2 }, d:'全隊恢復 40% 體力,解除不利狀態,2 回合不會被加上新的不利狀態' } },
+        B:{ n:'和平大使', main:['hp','spd'], tn:'安心感', td:'每回合開始解除隊伍 1 個不良狀態', tal:{ tickCure1:1 },
+            sk:{ n:'悠閒午後', e:'😴', cd:5, fx:{ all:1, sleepP:70, sleepDur:2 }, d:'敵方全體 70% 機率睡著 2 回合' } } },
+      macaw: { food:'evo_macaw', fn:'雨林礦泥塊', fe:'🟫', zone:'jungle_canopy', boss:1, bz:'jungle_giant',
+        cub:{ d:'herb', f:'banana', real:'爸媽把嚼軟的果肉和種子吐出來餵雛鳥,雛鳥還咬不開硬堅果' },
+        cubSci:'金剛鸚鵡在大樹的樹洞裡築巢,雛鳥要在巢裡待 3 個月左右,長出羽毛才離巢。',
+        A:{ n:'彩虹鸚皇', main:['spd','def'], tn:'機靈', td:'受到傷害時,技能冷卻 −1', tal:{ cdCutOnHit:1 },
+            sk:{ n:'百鳥齊鳴', e:'🦜', cd:4, fx:{ all:1, hitDownP:30, confuseP:40, confuseDur:1, dur:2 }, d:'敵方全體命中 −30% 持續 2 回合,40% 機率混亂 1 回合' } },
+        B:{ n:'巨喙破壞者', main:['atk','spd'], tn:'鐵喙', td:'普通攻擊 25% 機率暴擊', tal:{ critP:25 },
+            sk:{ n:'鐵喙碎殼', e:'🥜', cd:4, fx:{ mul:2.5, stunP:50, stun:1 }, d:'250% 傷害,50% 機率讓目標暈眩 1 回合' } } },
+      jaguar: { food:'evo_jaguar', fn:'沼澤凱門肉', fe:'🍖', zone:'jungle_swamp', boss:1, bz:'jungle_giant',
+        cub:{ d:'nurse', f:'milk', real:'小美洲豹前 3 個月左右靠媽媽的奶,之後才開始吃肉' },
+        cubSci:'美洲豹寶寶跟著媽媽生活將近 2 年,會跟媽媽學游泳和打獵。',
+        A:{ n:'叢林豹王', main:['atk','def'], tn:'王者咬合', td:'場上只剩 1 隻魔物時,普通攻擊 50% 機率造成 2 倍傷害', tal:{ soloCritP:50, soloCritMul:2 },
+            sk:{ n:'王者撲殺', e:'🐆', cd:5, fx:{ mul:3.2, sure:1, critAdd:40 }, d:'必中 320% 傷害,暴擊率 +40%' } },
+        B:{ n:'暗影水豹', main:['atk','spd'], tn:'潛行', td:'被魔物盯上的機率 −40%', tal:{ aggroCutP:40 },
+            sk:{ n:'水中伏擊', e:'🌊', cd:4, fx:{ first:1, all:1, mul:1.2, hitDownP:30, dur:2 }, d:'必定先手,敵方全體 120% 傷害,命中 −30% 持續 2 回合' } } },
+      puffin: { food:'evo_puffin', fn:'銀光玉筋魚', fe:'🐟', zone:'storm_colony', boss:1, bz:'storm_eye',
+        cubSci:'海鸚在懸崖的土洞裡養一隻寶寶,爸媽一次可以叼十幾條小魚回來餵。',
+        A:{ n:'彩喙海鸚', main:['hp','def'], tn:'細心照顧', td:'每回合開始治療血量最少的隊友 8% 最大體力', tal:{ healLowP:8 },
+            sk:{ n:'滿載而歸', e:'🐟', cd:5, fx:{ healAll:35, regenAll:10, dur:3 }, d:'全隊恢復 35% 體力,3 回合內每回合再恢復 10%' } },
+        B:{ n:'疾翼海鸚', main:['hp','spd'], tn:'海風', td:'每回合開始全隊恢復 5% 最大體力', tal:{ tickHealAllP:5 },
+            sk:{ n:'振翅加油', e:'💨', cd:4, fx:{ spdUpP:40, healAll:15, dur:2 }, d:'全隊速度 +40% 持續 2 回合,並恢復 15% 體力' } } },
+      tortoise: { food:'evo_tortoise', fn:'仙人掌花', fe:'🌺', zone:'storm_moor', boss:1, bz:'storm_eye',
+        cubSci:'小象龜從埋在土裡的蛋孵出來,一出生就要靠自己,吃草和仙人掌慢慢長大,可以活一百多歲。',
+        A:{ n:'百年龜王', main:['hp','def'], tn:'長壽', td:'每回合開始恢復自己 10% 最大體力', tal:{ selfRegenP:10 },
+            sk:{ n:'千年龜甲', e:'🐢', cd:5, fx:{ taunt:1, cut:70, dur:2 }, d:'敵方 2 回合只能打自己,自己受到的傷害 −70%' } },
+        B:{ n:'火山岩龜', main:['hp','atk'], tn:'岩石甲殼', td:'被打時反彈 40% 傷害', tal:{ thornP:40 },
+            sk:{ n:'巨甲碾壓', e:'🌋', cd:5, fx:{ all:1, mul:1, defUpP:40, dur:2 }, d:'敵方全體 100% 傷害,全隊防禦 +40% 持續 2 回合' } } },
+      albatross: { food:'evo_albatross', fn:'深海螢光魷', fe:'🦑', zone:'storm_wreck', boss:1, bz:'storm_eye',
+        cubSci:'信天翁一次只生 1 顆蛋,雛鳥要在巢裡等將近一年,爸媽飛幾千公里帶回魷魚吐給牠吃。',
+        A:{ n:'風暴之王', main:['atk','spd'], tn:'乘風', td:'普通攻擊 25% 機率波及其他魔物 50% 傷害', tal:{ splashP:25, splashMul:50 },
+            sk:{ n:'颶風俯衝', e:'🌀', cd:4, fx:{ all:1, mul:1.3, hitDownP:20, dur:2 }, d:'敵方全體 130% 傷害,命中 −20% 持續 2 回合' } },
+        B:{ n:'萬里長翼', main:['atk','def'], tn:'長翼連擊', td:'普通攻擊連續打 2 次', tal:{ basicHits:2 },
+            sk:{ n:'長翼連斬', e:'🪶', cd:4, fx:{ hits:4, mul:0.9, randHits:1 }, d:'隨機斬向敵人 4 次,每次 90% 傷害' } } },
+      sailfish: { food:'evo_sailfish', fn:'閃鱗沙丁魚', fe:'🐟', zone:'deep_reef', boss:1, bz:'deep_vent', cubN:'旗魚苗',
+        cub:{ d:'carn', f:'krill', real:'魚苗先吃浮游動物(磷蝦這類小東西),長大一點才開始追小魚' },
+        cubSci:'雨傘旗魚的魚苗只有幾公釐長,一開始沒有長長的嘴,長得很快,一年就能長到一公尺多。',
+        A:{ n:'海上劍聖', main:['atk','spd'], tn:'劍鋒', td:'普通攻擊 25% 機率暴擊', tal:{ critP:25 },
+            sk:{ n:'千刃穿浪', e:'🗡', cd:4, fx:{ first:1, hits:3, mul:1, spdUpP:30, dur:2 }, d:'必定先手,3 段 100% 傷害,全隊速度 +30% 持續 2 回合' } },
+        B:{ n:'藍帆魚王', main:['atk','def'], tn:'圍獵', td:'目標體力低於 50% 時傷害 +40%', tal:{ lowHpAtkP:40 },
+            sk:{ n:'帆鰭圍獵', e:'⛵', cd:4, fx:{ all:1, mul:1, spdDownP:40, dur:2 }, d:'敵方全體 100% 傷害,速度 −40% 持續 2 回合' } } },
+      seaotter: { food:'evo_seaotter', fn:'巨藻林紫海膽', fe:'🟣', zone:'deep_kelp', boss:1, bz:'deep_vent',
+        cub:{ d:'nurse', f:'milk', real:'小海獺躺在媽媽肚子上喝奶,大約半年後才自己潛水抓海膽' },
+        cubSci:'海獺寶寶的毛又蓬又多,會像軟木塞一樣浮在水面,沉不下去;媽媽潛水覓食時會把牠留在水面上。',
+        A:{ n:'巨藻守護者', main:['hp','def'], tn:'巨藻搖籃', td:'每回合開始全隊恢復 6% 最大體力', tal:{ tickHealAllP:6 },
+            sk:{ n:'巨藻搖籃', e:'🌿', cd:6, fx:{ healAll:40, cureAll:1, immuneAll:1, dur:2 }, d:'全隊恢復 40% 體力,解除不利狀態,2 回合不會被加上新的不利狀態' } },
+        B:{ n:'海獺大家族', main:['hp','spd'], tn:'互相整理毛', td:'每回合開始解除隊伍 1 個不良狀態', tal:{ tickCure1:1 },
+            sk:{ n:'手牽手漂浮', e:'🦦', cd:8, fx:{ reviveAll:50, reviveP:100 }, d:'讓所有倒下的隊友復活,並恢復 50% 體力' } } },
+      isopod: { food:'evo_isopod', fn:'鯨落碎肉', fe:'🦴', zone:'deep_abyss', boss:1, bz:'deep_vent',
+        cubSci:'大王具足蟲媽媽把蛋放在肚子下的育兒袋裡,孵出來的寶寶就像小一號的成體,一出來就自己找食物。',
+        A:{ n:'深淵甲皇', main:['hp','def'], tn:'尖刺甲殼', td:'被打時反彈 40% 傷害', tal:{ thornP:40 },
+            sk:{ n:'深淵甲陣', e:'🛡', cd:5, fx:{ taunt:1, cut:60, defUpP:30, dur:2 }, d:'敵方 2 回合只能打自己,自己受到的傷害 −60%,全隊防禦 +30%' } },
+        B:{ n:'深海清道夫', main:['hp','atk'], tn:'深海耐力', td:'每回合開始恢復自己 10% 最大體力', tal:{ selfRegenP:10 },
+            sk:{ n:'鯨落盛宴', e:'🐋', cd:5, fx:{ healAll:25, shield:20 }, d:'全隊恢復 25% 體力,並得到 20% 護盾' } } }
+    }, SPF = { empenguin:'ep', snowyowl:'so', arcticfox:'af', capybara:'cp', macaw:'mc', jaguar:'jg', puffin:'pf', tortoise:'tt', albatross:'al', sailfish:'sf', seaotter:'ot', isopod:'ip' },
+      _sk, _E, _id, _st = ['idle','atk','hit','skill','down','stun','walk','sleep'], _i, _b;
+    for(_sk in SE){
+      if(!SE.hasOwnProperty(_sk) || !D.PETS[_sk]) continue;
+      _E = SE[_sk]; D.PET_EVO[_sk] = _E; if(D.PET_EVO_PFX) D.PET_EVO_PFX[_sk] = SPF[_sk]; _id = _E.food;
+      D.ITEMS[_id] = { n:_E.fn, e:_E.fe, cat:'misc', evo:_sk, d:'🌟 ' + D.PETS[_sk].n + '專用的進化食物:Lv' + D.PET_EVO_RULE.lv + '、親密度 100% 的' + D.PETS[_sk].n + '吃了就能進化。' };
+      if(D.ITEM_ORDER && D.ITEM_ORDER.indexOf(_id) < 0) D.ITEM_ORDER.push(_id);
+      if(D.SHOP && D.SHOP.sell) D.SHOP.sell[_id] = D.PET_EVO_RULE.sell;
+      for(_i = 0; _i < _st.length; _i++) D.IMG['bt_pet_' + _sk + '_cub_' + _st[_i]] = 'island_bt_pet_' + _sk + '_cub_' + _st[_i] + '.png';
+      for(_b = 0; _b < 2; _b++) _E['AB'.charAt(_b)].key = 'x_' + SPF[_sk] + '_ev' + 'AB'.charAt(_b);
+    }
+  }
+  D.LOG.unshift({ v: 'v1.539.0', d: '2026-12-04', items: [
+    '🌟 外島 12 位夥伴也能進化了!皇帝企鵝、雪鴞、北極狐、水豚、金剛鸚鵡、美洲豹、海鸚、加拉巴哥象龜、信天翁、雨傘旗魚、海獺、大王具足蟲都從幼年期開始長大,Lv40、親密度 100% 吃下專用進化食物就能進化(A / B 兩條路)。',
+    '🍽 進化食物變好拿了:打小怪 10%、打頭目 75%(原本 2%、35%)。外島夥伴住的那一區尋寶 3%、打小怪 10%;打倒那座島的島主,整座島 3 位夥伴的進化食物各 75%。',
+    '🍼 北極狐、水豚、美洲豹、海獺寶寶要喝奶;小金剛鸚鵡吃軟軟的香蕉;旗魚苗吃磷蝦。',
+    '🛠 修好:主島打小怪、頭目時本來應該會掉進化食物,之前一直沒有掉。'
+  ] });
+
   /* 本檔新增的圖鍵全部列為選配:圖還沒上傳前「完整下載」不會因此算失敗(index 端 islInstallUrls 讀 D.SEA_IMG) */
   D.SEA_IMG = {};
   for(_k0 in D.IMG){ if(D.IMG.hasOwnProperty(_k0) && !_imgKeys0[_k0]) D.SEA_IMG[_k0] = 1; }
