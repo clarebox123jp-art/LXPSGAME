@@ -1663,6 +1663,12 @@ function _showTaiwanDifficultySelect(bossId, onSelected){
       '<div style="font-size:72px;font-weight:900;color:'+d.color+';letter-spacing:5px;margin-bottom:14px;">'+d.label+'</div>' +
       '<div style="display:inline-block;padding:8px 22px;font-size:32px;background:'+d.color+';color:#000;border-radius:8px;font-weight:800;margin-bottom:22px;">'+d.sub+'</div>' +
       '<div style="font-size:28px;color:#ddccee;line-height:1.6;">'+d.desc+'</div>' +
+      // ★ v5.557.0 每張難度卡顯示這個難度下的 BOSS 星級＋獎勵變化
+      (function(){ try{ var _sc = window._LXPS_STAR_SCORE && window._LXPS_STAR_SCORE.taiwan[bossId]; if(_sc == null) return '';
+        var _n = window._lxpsStarsFor(_sc, d.key);
+        return '<div style="margin-top:16px;font-size:34px;color:'+(_n >= 8 ? '#ff9944' : '#ffd34d')+';text-shadow:0 0 10px rgba(255,200,60,0.6);letter-spacing:2px;">★' + _n + '</div>'
+          + '<div style="font-size:22px;font-weight:800;margin-top:4px;color:'+(d.key === '我很會' ? '#7dffa0' : (d.key === '沒自信' ? '#ffaa66' : '#cfc4e6'))+';">' + (d.key === '我很會' ? '⬆ 獎勵提高' : (d.key === '沒自信' ? '⬇ 獎勵變少' : '標準獎勵')) + '</div>';
+      }catch(_){ return ''; } })() +
     '</div>'
   ).join('');
   overlay.innerHTML =
@@ -1676,11 +1682,12 @@ function _showTaiwanDifficultySelect(bossId, onSelected){
   document.body.appendChild(overlay);
   setTimeout(()=>{
     document.querySelectorAll('.taiwan-diff-card').forEach(card => {
-      card.addEventListener('mouseover', ()=>{ card.style.transform = 'translateY(-6px) scale(1.04)'; });
+      card.addEventListener('mouseover', ()=>{ card.style.transform = 'translateY(-6px) scale(1.04)'; try{ if(window._lxpsDiffStarFx && window._lxpsDiffPrevHover !== card.getAttribute('data-key')){ window._lxpsDiffPrevHover = card.getAttribute('data-key'); window._lxpsDiffStarFx(card.getAttribute('data-key'), { bossId:bossId, keep:4000 }); } }catch(_){} });   // ★ v5.557.0 滑過就預覽星級
       card.addEventListener('mouseout',  ()=>{ card.style.transform = ''; });
       card.addEventListener('click', ()=>{
         const key = card.getAttribute('data-key');
         try{ playSfx('sfx-confirm2', 0.7); }catch(_){}
+        try{ if(window._lxpsDiffStarFx){ window._lxpsDiffPrevHover = null; window._lxpsDiffStarFx(key, { bossId:bossId, from:'普通' }); } }catch(_){}   // ★ v5.557.0 點下去:星級即時變化(和普通比獎勵)
         // ★ v1.0.20260428.4060 — 選擇難度後立即觸發 onSelected(進戰鬥流程),
         //   原本 400ms 漸隱期間玩家會看到 gc 戰鬥背景紅藍底色閃現
         overlay.style.transition = 'opacity 0.4s';
@@ -14241,7 +14248,7 @@ function _advApplyMultiStepResults(results){
     _advPlayerSubject = results.subject;
     if(results.subject.includes('評量')) _advPlayerDifficulty = '普通';
   }
-  if(results.difficulty) _advPlayerDifficulty = results.difficulty.split('（')[0];
+  if(results.difficulty){ _advPlayerDifficulty = results.difficulty.split('（')[0]; try{ if(window._lxpsDiffStarFx) window._lxpsDiffStarFx(_advPlayerDifficulty); }catch(_){} }   // ★ v5.557.0 星級即時變化
 }
 function advConfirmChoice_multi(stage, sceneIdx){
   // ★ v1.0.20260424.1010 — 防重入:同 advConfirmChoice 防護
@@ -14287,6 +14294,7 @@ function advConfirmChoice(stage, sceneIdx) {
     }
   } else if (scene.choiceType === 'difficulty') {
     _advPlayerDifficulty = _advTempChoice.split('（')[0]; // '普通'
+    try{ if(window._lxpsDiffStarFx) window._lxpsDiffStarFx(_advPlayerDifficulty); }catch(_){}   // ★ v5.557.0 星級即時變化
   }
 
   // ★ 選擇完成，解鎖「跳過演出」按鈕
@@ -14902,7 +14910,7 @@ async function advSkipCutscene() {
           // ★ 期中評量：難度自動填入「普通」，不需玩家另選
           if (o.includes('評量')) _advPlayerDifficulty = '普通';
         }
-        else if (key==='diff') _advPlayerDifficulty = o;
+        else if (key==='diff'){ _advPlayerDifficulty = o; try{ if(window._lxpsDiffStarFx) window._lxpsDiffStarFx(o); }catch(_){} }   // ★ v5.557.0 星級即時變化
         // ★ v1.0.20260428.3900 — 移除年級檢查,只需科目+難度即可確認
         const confirmBtn = document.getElementById('adv-skip-confirm-btn');
         if (confirmBtn && _advPlayerSubject && _advPlayerDifficulty) {
@@ -15147,6 +15155,7 @@ window._advShowJapanDifficulty = function(callback){
       });
       const key = btn.getAttribute('data-key');
       _advPlayerDifficulty = key;
+      try{ if(window._lxpsDiffStarFx) window._lxpsDiffStarFx(key); }catch(_){}   // ★ v5.557.0 星級即時變化
       try{ playSfx('sfx-medal-unlock', 0.8); }catch(_){}
       try{ log('🗾 [日本關] 已選擇難度：' + key + '（BOSS HP 倍率：×' +
         ((typeof ADV_CONFIDENCE_HP_MULT !== 'undefined' && ADV_CONFIDENCE_HP_MULT[key]) || 1.00) + '）'); }catch(_){}
@@ -27176,6 +27185,7 @@ function advPlayAgainEasier(){
       try{ _showInGameToast && _showInGameToast('已是最低難度，無法再降低', '#ff8844', 1800); }catch(_){}
       return;
     }
+    try{ if(window._lxpsDiffStarFx) window._lxpsDiffStarFx(_nextKey, { from:_curKey }); }catch(_){}   // ★ v5.557.0 降難度:星星即時減少＋獎勵變少
     _advPlayerDifficulty = _nextKey;
     // BOSS HP 倍率需重新套用（關掉 applied 旗標，advStartBattle 開頭會依新難度重套）
     window._advBossHpMultApplied = false;
@@ -89781,6 +89791,88 @@ window._lxpsDropChipsHtml = function(drops){
   });
   return h + '</div>';
 };
+// ★★★ v5.557.0 難度選擇 ⇒ BOSS 星級即時變化小視窗(老師 2026-12-05「選 沒自信 普通 我很會 也會改變王的星級」
+//   「在選的當下會看到一個小視窗,關卡難度星星即時變化的視覺特效」「還有小字 獎勵提高 獎勵變少」)★★★
+//   星級分數 = 1 + log2(Σ 實戰 HP×(攻+特+速)/100 ÷ 180)(v5.557.0 全關卡統一公式,地圖顯示的星 = 沒自信 ×1.00);
+//   選難度只放大 BOSS HP(ADV_CONFIDENCE_HP_MULT 1.00/1.25/1.50)⇒ 分數 + log2(倍率),★ = floor(分數),上限 ★10。
+;(function(){
+  var W = window;
+  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82}, "japan": {"tengu": 3.88, "shutendoji": 3.88, "tamamo": 3.88, "yamata": 4.55}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
+  W._LXPS_STAR_SCORE.worldboss = { _all: 10.35 };
+  var ORDER = { '沒自信':0, '普通':1, '我很會':2 };
+  var LABEL = { '沒自信':'😰 沒自信', '普通':'😎 普通', '我很會':'🔥 我很會' };
+  function _key(d){ d = String(d || ''); if(d.indexOf('我很會') === 0) return '我很會'; if(d.indexOf('沒自信') === 0) return '沒自信'; return '普通'; }
+  function _mult(k){ try{ return (typeof ADV_CONFIDENCE_HP_MULT !== 'undefined' && ADV_CONFIDENCE_HP_MULT[k]) || 1; }catch(_){ return 1; } }
+  function _star(score, k){ return Math.max(1, Math.min(10, Math.floor(score + Math.log(_mult(k)) / Math.LN2 + 1e-9))); }
+  // 目前關卡/BOSS 的分數:[min, max, BOSS 名稱]
+  W._lxpsStarScoreNow = function(bossId){
+    try{
+      var stg = (typeof _adventureStage !== 'undefined' && _adventureStage) || '';
+      if(bossId && W._LXPS_STAR_SCORE.taiwan[bossId] != null) stg = 'taiwan';
+      var T = W._LXPS_STAR_SCORE[stg]; if(!T) return null;
+      if(stg === 'taiwan'){
+        var id = bossId || W._advSelectedTaiwanBoss;
+        if(id && T[id] != null) return [T[id], T[id], (typeof TAIWAN_BOSSES !== 'undefined' && TAIWAN_BOSSES[id] && TAIWAN_BOSSES[id].name) || ''];
+      }
+      var v = W._currentBossVariantInfo;
+      if(!v && stg === 'china' && typeof ADV_BOSS_VARIANTS !== 'undefined' && ADV_BOSS_VARIANTS.china && typeof W._advSelectedVariantIdx === 'number') v = ADV_BOSS_VARIANTS.china[W._advSelectedVariantIdx];
+      if(v && v.id && T[v.id] != null) return [T[v.id], T[v.id], v.main || ''];
+      var a = Object.keys(T).map(function(k){ return T[k]; });
+      return [Math.min.apply(null, a), Math.max.apply(null, a), ''];
+    }catch(_){ return null; }
+  };
+  // 給其他畫面用:目前難度下的星級
+  W._lxpsStarsFor = function(score, diff){ return _star(score, _key(diff)); };
+
+  function _css(){
+    if(document.getElementById('lxps-dstar-css')) return;
+    var st = document.createElement('style'); st.id = 'lxps-dstar-css';
+    st.textContent = '#lxps-dstar{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-12px);z-index:99995;opacity:0;pointer-events:none;'
+      + 'min-width:min(92vw,360px);max-width:92vw;padding:12px 18px 10px;border-radius:16px;text-align:center;font-family:inherit;'
+      + 'background:linear-gradient(180deg,rgba(40,24,70,0.96),rgba(18,10,34,0.96));border:2px solid #ffd34d;box-shadow:0 8px 30px rgba(0,0,0,0.55),0 0 22px rgba(255,200,60,0.35);transition:opacity .25s,transform .25s;}'
+      + '#lxps-dstar.on{opacity:1;transform:translateX(-50%) translateY(0);}'
+      + '#lxps-dstar .t{font-size:14px;color:#e8dcff;letter-spacing:1px;}'
+      + '#lxps-dstar .row{margin:6px 0 4px;font-size:30px;line-height:1.1;letter-spacing:1px;white-space:nowrap;}'
+      + '#lxps-dstar .s{display:inline-block;color:#ffd34d;text-shadow:0 0 8px rgba(255,200,60,0.7);transition:transform .3s,opacity .3s,color .3s;}'
+      + '#lxps-dstar .s.hot{color:#ff9944;text-shadow:0 0 10px rgba(255,140,40,0.9);}'
+      + '#lxps-dstar .s.new{animation:lxpsStarPop .55s cubic-bezier(.2,1.6,.4,1) both;}'
+      + '#lxps-dstar .s.gone{color:#5a4a70;text-shadow:none;transform:scale(.6);opacity:.35;}'
+      + '#lxps-dstar .n{font-size:15px;font-weight:900;color:#fff3c4;}'
+      + '#lxps-dstar .r{font-size:13px;margin-top:3px;font-weight:800;}'
+      + '@keyframes lxpsStarPop{0%{transform:scale(0) rotate(-90deg);opacity:0}60%{transform:scale(1.6) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}';
+    document.head.appendChild(st);
+  }
+  var _hideT = null;
+  // diff: 新難度;opts.bossId 台灣關 BOSS;opts.from 比較基準(預設:上一次選的難度,第一次=普通)
+  W._lxpsDiffStarFx = function(diff, opts){
+    try{
+      opts = opts || {};
+      var k = _key(diff);
+      var sc = W._lxpsStarScoreNow(opts.bossId); if(!sc) return;
+      var from = _key(opts.from || W._lxpsDiffPrev || '普通');
+      W._lxpsDiffPrev = k;
+      _css();
+      var box = document.getElementById('lxps-dstar');
+      if(!box){ box = document.createElement('div'); box.id = 'lxps-dstar'; document.body.appendChild(box); }
+      var range = sc[0] !== sc[1];
+      var n0 = _star(sc[1], from), n1 = _star(sc[1], k);
+      var lo1 = _star(sc[0], k);
+      var rw = ORDER[k] - ORDER[from];
+      var rTxt = rw > 0 ? '<span style="color:#7dffa0;">⬆ 獎勵提高</span>' : (rw < 0 ? '<span style="color:#ffaa66;">⬇ 獎勵變少</span>' : '<span style="color:#cfc4e6;">＝ 獎勵不變</span>');
+      var mx = Math.max(n0, n1), html = '';
+      for(var i = 1; i <= mx; i++){ html += '<span class="s' + (i >= 8 ? ' hot' : '') + (i > n0 && i <= n1 ? ' new' : '') + (i > n1 ? ' gone' : '') + '" style="animation-delay:' + (i > n0 ? (i - n0 - 1) * 0.12 : 0) + 's">★</span>'; }
+      box.innerHTML = '<div class="t">⚔️ 關卡難度' + (sc[2] ? '・' + String(sc[2]).replace(/[<>&]/g, '') : '') + '</div>'
+        + '<div class="row">' + html + '</div>'
+        + '<div class="n">' + (LABEL[k] || k) + '　' + (range ? ('★' + lo1 + ' ～ ★' + n1) : ('★' + n1)) + (n1 !== n0 ? ('　<span style="font-size:12px;color:#cfc4e6;">(原 ★' + n0 + ')</span>') : '') + '</div>'
+        + '<div class="r">BOSS 血量 ×' + _mult(k).toFixed(2) + '　' + rTxt + '</div>';
+      void box.offsetWidth; box.classList.add('on');
+      try{ if(n1 > n0 && typeof playSfx === 'function') playSfx('sfx-medal-unlock', 0.5); }catch(_){}
+      if(_hideT) clearTimeout(_hideT);
+      _hideT = setTimeout(function(){ try{ box.classList.remove('on'); }catch(_){} }, opts.keep || 2600);
+    }catch(_e){ console.warn('[v5.557.0 難度星級小視窗]', _e); }
+  };
+})();
+// ★★★ v5.557.0 難度星級小視窗 END ★★★
 window._advSystemReady = true;
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_adv.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
