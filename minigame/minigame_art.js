@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -1423,7 +1423,7 @@ function lvStart(id){
   root.appendChild(el);
   el.querySelector('[data-k=back]').onclick = function(){ sfx('sfx-cancel', 0.3); var ws = L.ws; lvClose(); wsOpenPanel(ws); };
   el.querySelector('[data-k=how]').onclick = function(){ sfx('sfx-tap', 0.3); howShow(id); };
-  el.querySelector('[data-k=tip]').onclick = function(){ sfx('sfx-tap', 0.3); modal('<h3>💡 ' + esc(L.n) + '</h3><p>' + esc(T((A.lv && A.lv.tip) || L.tip)) + '</p>'); };
+  el.querySelector('[data-k=tip]').onclick = function(){ sfx('sfx-tap', 0.3); modal('<h3>💡 ' + esc(L.n) + '</h3><p>' + esc(T((A.lv && A.lv.tip) || L.tip)) + '</p>' + (L.type === 'draw' ? '<p>' + esc(T({ c: '🖼 打開畫布後,右上角按「參考示範」可以看半透明的示範圖,照著描。', p: '畫布右上角「參考示範」可顯示示範圖。' })) + '</p>' : '')); };
   ctx = {
     body: el.querySelector('#art-lv-body'),
     ask: function(s){ $('art-lv-ask').innerHTML = s; },
@@ -1988,9 +1988,10 @@ function svgStyle(k){
 /* ✍️ 畫畫題:開創作畫布,交件後系統評分 */
 R.draw = function(L, ctx){
   ctx.body.innerHTML = '<div style="text-align:center;max-width:110vmin"><div style="font-size:8vmin">✍️</div><p style="font-weight:900;font-size:3vmin">' + esc(L.ask) + '</p><p style="color:#6b6178;font-size:2.4vmin">' + esc(T(L.tip)) + '</p></div>';
+  ctx.body.firstChild.innerHTML += '<p style="font-size:2.3vmin;background:#c9f2c0;border-radius:1.2vmin;padding:.6vmin 1.2vmin;display:inline-block">' + esc(T({ c: '🖼 不知道怎麼畫?畫布右上角按「參考示範」,會出現半透明的示範圖,照著描就能過關!', p: '畫布右上角「參考示範」可顯示半透明示範圖供描繪。' })) + '</p>';   /* ★ v1.4.2 */
   ctx.ask('準備好就打開畫布');
   ctx.act('🎨 打開畫布', function(){
-    canvasOpen({ task: L.task, title: L.n, ask: L.ask, brushes: L.brushes, gray: L.gray, grid: L.grid, ratio: '4:3',
+    canvasOpen({ task: L.task, title: L.n, ask: L.ask, brushes: L.brushes, gray: L.gray, grid: L.grid, ratio: '4:3', demo: true,
       onSubmit: function(img, cv){ var r = evalDraw(L.task, img);
         /* ★ v1.3.9(老師選 A)只拿到 1 星、這關還沒 ⭐⭐ ⇒ 先讓學生選「再修一下」(不算錯、畫布不關)或「就交這樣」 */
         if(r.stars === 1 && (A.lv ? (A.save.stars[A.lv.id] | 0) : 0) < 2){ modal('<h3>⭐ 已經可以過關了!</h3>' + r.card.map(function(c){ return '<div class="scard">' + (c.ok ? '✅ ' : '💡 ') + esc(c.t) + '</div>'; }).join('') + '<p style="font-size:2.3vmin;color:#6b6178">照 💡 再修一下就有機會拿 ⭐⭐(全部關卡 ⭐⭐ 可以解鎖遊戲美術設計師)。</p>',
@@ -2048,6 +2049,9 @@ function canvasOpen(opt){
      P = 筆刷偏好(這台裝置,localStorage art_cv_pref):sl 防抖、tp 頭尾變細、pc 筆壓曲線、spd 速度模擬筆壓、pop 筆壓控制透明、gap 縫隙偵測、rcAll 重新著色全部同色 */
   S.view.r = 0; S.view.fx = 1; S.sym = 'off'; S.symN = 6; S.persp = { m: 0, v: [{ x: W * 0.5, y: H * 0.42 }, { x: W * 0.08, y: H * 0.42 }, { x: W * 0.92, y: H * 0.42 }], snap: true };
   S.sel = null; S.selMode = 'rect'; S.selVer = 0; S.gview = false; S.ui = true; S.refw = false;
+  /* ★ v1.4.2 參考示範:關卡畫畫題才有(opt.demo),而且示範圖本身要先通過評分 ⭐⭐⭐ */
+  var hasDemo = !!(opt.demo && opt.task && demoOk(opt.task, W, H) === 3);
+  S.demo = { on: false, a: 35, up: true, c: null };
   var P = { sl: 25, tp: 0, pc: 'std', spd: false, pop: true, gap: 0, rcAll: false, mixR: 50, mixA: 50 };   /* ★ v1.3.7 mixR 混色範圍、mixA 混色程度(跟美術設計師共用) */
   try{ (function(){ var o = JSON.parse(lsGet('art_cv_pref') || 'null'), k0; if(o && typeof o === 'object'){ for(k0 in P){ if(P.hasOwnProperty(k0) && o.hasOwnProperty(k0) && typeof o[k0] === typeof P[k0]) P[k0] = o[k0]; } } })(); }catch(_p){}
   function prefSave(){ var o = null, k1; try{ o = JSON.parse(lsGet('art_cv_pref') || 'null'); }catch(_e){} if(!o || typeof o !== 'object') o = {}; for(k1 in P){ if(P.hasOwnProperty(k1)) o[k1] = P[k1]; } lsSet('art_cv_pref', JSON.stringify(o)); }   /* ★ v1.3.7 合併存(不蓋掉美術設計師另外存的設定) */
@@ -2198,7 +2202,7 @@ function canvasOpen(opt){
     + '@media (orientation:landscape) and (max-height:520px){#art-cv .cvl{width:13vmin}#art-cv .cvb{width:11vmin;font-size:4.4vmin}#art-cv .cvb small{font-size:2.2vmin}#art-cv .cvr{width:28vmin}#art-cv .cvtop .tt{font-size:3.2vmin}#art-cv .lyr,#art-cv .mini{font-size:2.6vmin}#art-cv .cvtimer{font-size:3.4vmin}#art-cv .stk{font-size:4.6vmin}#art-cv .lmn{font-size:2.6vmin}#art-cv .lmn .q{width:5vmin;height:5vmin;font-size:2.6vmin}#art-cv .lmn input[type=checkbox]{width:4vmin;height:4vmin}#art-cv .rlh .mini{font-size:2.6vmin;padding:.2vmin .4vmin}#art-cv .rlh .slab{font-size:2.2vmin}#art-cv .rlw{flex-grow:2}#art-cv .rbot{flex-grow:1}#art-cv .cvpop .rdeg{font-size:3.2vmin}#art-cv .cvpop .rgrid .mini{font-size:2.8vmin;padding:1vmin .3vmin}#art-cv .rotb{font-size:3.2vmin}#art-cv .rotb button{font-size:2.9vmin}}</style>'
     + '<div class="cvtop"><button class="abtn ghost" data-c="x">← 離開</button><span class="tt">🎨 ' + esc(opt.title || '創作畫布') + (opt.ask ? ':' + esc(opt.ask) : '') + '</span>'
     + (opt.endMs ? '<span class="cvtimer" id="art-cv-timer">⏱</span>' : '')
-    + '<button class="abtn" data-c="undo" title="復原 (Ctrl+Z)">↶</button><button class="abtn" data-c="redo" title="重做 (Ctrl+Shift+Z)">↷</button><button class="abtn" data-c="grid" title="三分法格線">#️⃣</button>' + (PK ? '<button class="abtn" data-c="guide" title="繪圖輔助:對稱、透視格線">📏</button><button class="abtn" data-c="adj" title="調整:色相、彩度、明度、模糊">🎛</button><button class="abtn" data-c="view" title="檢視:翻轉、灰階、參考小視窗、全螢幕">👁</button>' : '') + '<button class="abtn" data-c="rot" title="旋轉畫布(可輸入角度)">🔄</button>' + '<button class="abtn" data-c="fit" title="置中 (Ctrl+0)">⤢</button><button class="abtn" data-c="keys" title="快捷鍵 (?)">⌨</button><button class="abtn" data-c="how" title="怎麼玩">❓</button>'
+    + '<button class="abtn" data-c="undo" title="復原 (Ctrl+Z)">↶</button><button class="abtn" data-c="redo" title="重做 (Ctrl+Shift+Z)">↷</button><button class="abtn" data-c="grid" title="三分法格線">#️⃣</button>' + (PK ? '<button class="abtn" data-c="guide" title="繪圖輔助:對稱、透視格線">📏</button><button class="abtn" data-c="adj" title="調整:色相、彩度、明度、模糊">🎛</button><button class="abtn" data-c="view" title="檢視:翻轉、灰階、參考小視窗、全螢幕">👁</button>' : '') + '<button class="abtn" data-c="rot" title="旋轉畫布(可輸入角度)">🔄</button>' + '<button class="abtn" data-c="fit" title="置中 (Ctrl+0)">⤢</button><button class="abtn" data-c="keys" title="快捷鍵 (?)">⌨</button><button class="abtn" data-c="how" title="怎麼玩">❓</button>' + (hasDemo ? '<button class="abtn" data-c="demo" id="art-cv-demob" title="參考示範:半透明示範圖,可以照著描(不會算進作品)" style="background:#c9f2c0">🖼 參考示範</button>' : '')
     + (opt.task ? '<button class="abtn go" id="art-cv-done" data-c="done">' + (opt.submitLabel || '✅ 交件') + '</button>' : '<button class="abtn go" id="art-cv-done" data-c="save">💾 儲存</button>') + '</div>'
     + '<div class="cvmain"><div class="cvl" id="art-cv-left" data-noscrhint="1">' + bh + '</div>'
     + '<div class="stage" id="art-cv-stage"><canvas id="art-cv-c"></canvas>'
@@ -2271,6 +2275,7 @@ function canvasOpen(opt){
     dx.setTransform(dpr * m.a, dpr * m.b, dpr * m.c, dpr * m.d, dpr * m.e, dpr * m.f);
     dx.shadowColor = 'rgba(0,0,0,.4)'; dx.shadowBlur = 12; dx.fillStyle = '#fff'; dx.fillRect(0, 0, W, H); dx.shadowBlur = 0;
     if(S.ck !== cacheKey()) cacheBuild();
+    if(S.demo.on && !S.demo.up && demoC()){ dx.globalAlpha = S.demo.a / 100; dx.drawImage(S.demo.c, 0, 0); dx.globalAlpha = 1; }   /* ★ v1.4.2 參考示範墊在下面 */
     dx.drawImage(cBelow, 0, 0);
     /* ★ v1.3.0 作用群組每幀現畫(含混合模式/剪切遮罩/正在畫的一筆);上面的群組有特殊混合模式就每幀照順序畫 */
     if(S.layers[S.gb]) drawGroup(dx, S.gb);
@@ -2285,6 +2290,7 @@ function canvasOpen(opt){
       else if(sd.k === 'ell'){ var ew = Math.abs(sd.b.x - sd.a.x) / 2, eh = Math.abs(sd.b.y - sd.a.y) / 2; if(dx.ellipse) dx.ellipse((sd.a.x + sd.b.x) / 2, (sd.a.y + sd.b.y) / 2, Math.max(0.5, ew), Math.max(0.5, eh), 0, 0, Math.PI * 2); else dx.rect(Math.min(sd.a.x, sd.b.x), Math.min(sd.a.y, sd.b.y), ew * 2, eh * 2); }
       else dx.rect(Math.min(sd.a.x, sd.b.x), Math.min(sd.a.y, sd.b.y), Math.abs(sd.b.x - sd.a.x), Math.abs(sd.b.y - sd.a.y));
       dx.stroke(); dx.strokeStyle = '#fff'; dx.lineDashOffset = 6 / v.s; dx.stroke(); dx.restore(); }
+    if(S.demo.on && S.demo.up && demoC()){ dx.save(); dx.globalAlpha = S.demo.a / 100; dx.globalCompositeOperation = 'source-over'; dx.drawImage(S.demo.c, 0, 0); dx.restore(); }   /* ★ v1.4.2 參考示範蓋在上面(半透明) */
     guides(v);
     if(S.grid){ dx.strokeStyle = 'rgba(255,90,60,.7)'; dx.lineWidth = 2 / v.s; dx.beginPath(); dx.moveTo(W / 3, 0); dx.lineTo(W / 3, H); dx.moveTo(W * 2 / 3, 0); dx.lineTo(W * 2 / 3, H); dx.moveTo(0, H / 3); dx.lineTo(W, H / 3); dx.moveTo(0, H * 2 / 3); dx.lineTo(W, H * 2 / 3); dx.stroke(); }
     if(S.tool === 'mirror'){ dx.save(); dx.strokeStyle = 'rgba(163,107,255,.55)'; dx.lineWidth = 2 / v.s; if(dx.setLineDash) dx.setLineDash([10 / v.s, 8 / v.s]); dx.beginPath(); dx.moveTo(W / 2, 0); dx.lineTo(W / 2, H); dx.stroke(); dx.restore(); }   /* 對稱筆的中線 */
@@ -2558,7 +2564,9 @@ function canvasOpen(opt){
     if(fromLong && al < 8) return false;
     /* ★ v1.3.0 吸「看到的顏色」:跟畫面一樣含混合模式、剪切遮罩 */
     var pc0 = S.pkC || (S.pkC = mkC()); composeAll(pc0);
-    d = pc0.getContext('2d').getImageData(Math.floor(p.x), Math.floor(p.y), 1, 1).data; a = '#' + ('0' + d[0].toString(16)).slice(-2) + ('0' + d[1].toString(16)).slice(-2) + ('0' + d[2].toString(16)).slice(-2);
+    d = pc0.getContext('2d').getImageData(Math.floor(p.x), Math.floor(p.y), 1, 1).data;
+    if(al < 8 && S.demo.on && demoC()){ d = S.demo.c.getContext('2d').getImageData(Math.floor(p.x), Math.floor(p.y), 1, 1).data; if(d[3] > 8) al = 255; }   /* ★ v1.4.2 還沒畫的地方 ⇒ 吸參考示範的顏色 */
+    a = '#' + ('0' + d[0].toString(16)).slice(-2) + ('0' + d[1].toString(16)).slice(-2) + ('0' + d[2].toString(16)).slice(-2);
     if(opt.gray){ var lum = Math.round(0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]), h2 = ('0' + lum.toString(16)).slice(-2); a = '#' + h2 + h2 + h2; }
     if(PK && PK.loupe) PK.loupe(cx, cy, a, S.color);   /* ★ v1.3.0 吸色放大鏡(學 Procreate):外圈 = 吸到的顏色、內圈 = 原本的顏色 */
     setColor(a); sfx('sfx-tap', 0.25); toast(al < 8 || /^#f[a-f0-9]f[a-f0-9]f[a-f0-9]$/i.test(a) ? '🧪 吸到白色 ' + a + ':畫在白紙上會看不見,記得換顏色喔' : '🧪 吸到顏色 ' + a);
@@ -3089,6 +3097,20 @@ function canvasOpen(opt){
         else if(t.getAttribute('data-gd')) S.grid = !S.grid;
         m.innerHTML = html(); req(); };
       m.onchange = function(e){ if(e.target.getAttribute('data-psn')){ S.persp.snap = !!e.target.checked; } }; }); }
+  /* ★ v1.4.2 參考示範:第一次按 = 打開示範圖+小視窗;小視窗可以隱藏/顯示、調透明度、蓋在上面或墊在下面 */
+  function demoC(){ if(!S.demo.c){ var c = mkC(), x = c.getContext('2d'); demoDraw(opt.task, x, W, H); S.demo.c = c; } return S.demo.c; }
+  function demoPop(){
+    if(!S.demo.on && S.popId !== 'demo'){ S.demo.on = true; req(); }
+    function html(){ return '<h4>🖼 參考示範</h4>'
+      + '<div class="r">' + chip('data-dm', 'on', S.demo.on, '👁 顯示') + chip('data-dm', 'off', !S.demo.on, '🙈 隱藏') + '</div>'
+      + '<div class="r">透明度 <input type="range" min="10" max="80" value="' + S.demo.a + '" data-dma="1"><b>' + S.demo.a + '%</b></div>'
+      + '<div class="r">' + chip('data-dm', 'up', S.demo.up, '⬆ 蓋在畫的上面') + chip('data-dm', 'dn', !S.demo.up, '⬇ 墊在畫的下面') + '</div>'
+      + '<div class="r" style="font-weight:700;opacity:.75">' + T({ c: '照著示範圖描,就能拿到 ⭐⭐⭐!示範圖不是你的圖層,交件時不會算進去,一定要自己畫喔。🧪 吸管點在還沒畫的地方,可以吸到示範圖的顏色。', p: '依示範圖描繪即可達成三星;示範圖不列入作品評分。吸管可吸取示範圖顏色。' }) + '<br>' + T(DEMO_TIP[opt.task] || { c: '', p: '' }) + '</div>'; }
+    popShow('demo', html(), function(m){
+      m.oninput = function(e){ if(!e.target.getAttribute('data-dma')) return; S.demo.a = clamp(+e.target.value, 10, 80); if(e.target.nextSibling) e.target.nextSibling.textContent = S.demo.a + '%'; if(!S.demo.on) S.demo.on = true; req(); };
+      m.onclick = function(e){ var t = upFind(e.target, 'data-dm'), a; if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2); a = t.getAttribute('data-dm');
+        if(a === 'on') S.demo.on = true; else if(a === 'off') S.demo.on = false; else if(a === 'up'){ S.demo.up = true; S.demo.on = true; } else if(a === 'dn'){ S.demo.up = false; S.demo.on = true; }
+        m.innerHTML = html(); req(); }; }); }
   function viewPop(){
     function html(){ return '<h4>👁 檢視</h4>'
       + '<div class="r">' + chip('data-vw', 'flip', S.view.fx < 0, '↔ 翻轉檢視') + q('flip') + '</div>'
@@ -3249,6 +3271,7 @@ function canvasOpen(opt){
     else if(a === 'grid'){ S.grid = !S.grid; req(); }
     else if(a === 'fit') fit(); else if(a === 'keys') keysHelp();
     else if(a === 'how') cvHow();
+    else if(a === 'demo') demoPop();
     else if(a === 'rel') relHelp();
     else if(a === 'xform') xformStart();
     else if(a === 'move') moveStart();
@@ -3310,6 +3333,78 @@ function canvasOpen(opt){
   return cvObj;
 }
 
+/* ══ ★ v1.4.2(2026-12-04・老師「關卡中所有需要畫圖的題目,右上角新增『參考示範』,按下去出現半透明示範圖(另外的圖層),讓學生可以描繪過關」
+   「系統先自己判定按照參考示範是否都能三星」)— 每個畫畫題一張程式畫的示範圖(demoDraw);畫布開啟前先把示範圖丟進評分 evalDraw(demoOk),
+   拿到 ⭐⭐⭐ 才出現「🖼 參考示範」鈕。示範圖不是學生的圖層,交件/存檔都不會算進去 ══ */
+var DEMO_TIP = {
+  gray5: { c: '每一圈用一種灰「塗滿」(不要只畫線),最外圈最深、亮的地方最淺,影子要最暗。', p: '各明度階需塗滿成面,投影最暗。' },
+  complement: { c: '藍色招牌要整片塗滿,橙色的星星、燈泡和字也要塗滿。', p: '藍、橙兩色皆需有一定面積並塗滿。' },
+  thirds: { c: '天空和草地要塗滿到畫布四個邊,小房子畫在井字交叉點上。', p: '背景塗滿至畫布邊緣,主體置於交叉點。' },
+  media3: { c: '這一關要換 3 種筆刷畫:天空用噴槍、山用水彩、樹用鉛筆(看示範圖上的標籤)。', p: '依標示使用噴槍、水彩、鉛筆三種筆刷。' },
+  dots: { c: '一點一點分開點,不要連成線;至少用 2 種顏色。', p: '以分離色點構成畫面,至少兩色。' }
+};
+function demoRnd(seed){ var s = seed || 1; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function demoDraw(task, x, W, H){
+  var i, j, R, cx, cy, g, rnd = demoRnd(7);
+  function circ(px, py, r, col){ x.fillStyle = col; x.beginPath(); x.arc(px, py, Math.max(0.5, r), 0, Math.PI * 2); x.fill(); }
+  function tag(t, px, py){ var fs = Math.round(H * 0.042); x.font = '900 ' + fs + 'px sans-serif'; var tw = x.measureText(t).width; x.fillStyle = 'rgba(255,255,255,.92)'; x.strokeStyle = '#3a2f45'; x.lineWidth = fs * 0.12; x.beginPath(); if(x.rect) x.rect(px - fs * 0.4, py - fs * 1.05, tw + fs * 0.8, fs * 1.45); x.fill(); x.stroke(); x.fillStyle = '#3a2f45'; x.fillText(t, px, py); }
+  x.save(); x.lineCap = x.lineJoin = 'round';
+  if(task === 'gray5'){   /* 一顆球:亮面→中間色→暗面 5 種灰+桌面+最暗的投影(每一階都是均勻的灰,照著描就數得到) */
+    x.fillStyle = 'rgb(185,185,185)'; x.fillRect(0, H * 0.74, W, H * 0.26);
+    x.fillStyle = 'rgb(71,71,71)'; x.beginPath(); if(x.ellipse) x.ellipse(W * 0.6, H * 0.79, W * 0.22, H * 0.065, 0, 0, Math.PI * 2); x.fill();
+    R = H * 0.27; cx = W * 0.47; cy = H * 0.5;
+    var gs = [[100, 1], [128, 0.8], [156, 0.6], [185, 0.41], [213, 0.2]];
+    for(i = 0; i < gs.length; i++){ var rr = R * gs[i][1], sh = (R - rr) * 0.8; circ(cx - sh * 0.7, cy - sh * 0.7, rr, 'rgb(' + gs[i][0] + ',' + gs[i][0] + ',' + gs[i][0] + ')'); }
+  } else if(task === 'complement'){   /* 藍底招牌+橙色星星、邊框、字:藍和橙是互補色,兩個面積都夠大 */
+    var bx = W * 0.08, by = H * 0.07, bw = W * 0.84, bh = H * 0.66, lw = W * 0.012;
+    x.fillStyle = '#4a4a4a'; x.fillRect(W * 0.26, by + bh, W * 0.04, H - by - bh); x.fillRect(W * 0.7, by + bh, W * 0.04, H - by - bh);
+    function rrect(px, py, pw, ph, rd){ x.beginPath(); x.moveTo(px + rd, py); x.arcTo(px + pw, py, px + pw, py + ph, rd); x.arcTo(px + pw, py + ph, px, py + ph, rd); x.arcTo(px, py + ph, px, py, rd); x.arcTo(px, py, px + pw, py, rd); x.closePath(); }
+    rrect(bx, by, bw, bh, bh * 0.22); x.fillStyle = '#2e6fd8'; x.fill(); x.strokeStyle = '#222'; x.lineWidth = lw; x.stroke();
+    for(i = 0; i < 16; i++){ var ang = i / 16 * Math.PI * 2; circ(W * 0.5 + Math.cos(ang) * bw * 0.44, by + bh * 0.5 + Math.sin(ang) * bh * 0.4, bh * 0.045, '#f7931e'); }   /* 招牌邊上一圈橙色燈泡 */
+    cx = W * 0.3; cy = by + bh * 0.5; R = bh * 0.36;
+    x.beginPath(); for(i = 0; i < 10; i++){ var ra = i % 2 ? R * 0.45 : R, an = -Math.PI / 2 + i * Math.PI / 5; if(i) x.lineTo(cx + Math.cos(an) * ra, cy + Math.sin(an) * ra); else x.moveTo(cx + Math.cos(an) * ra, cy + Math.sin(an) * ra); }
+    x.closePath(); x.fillStyle = '#f7931e'; x.fill(); x.lineWidth = lw * 0.8; x.stroke();
+    x.font = '900 ' + Math.round(bh * 0.3) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f7931e'; x.fillText('開店', W * 0.67, cy);
+  } else if(task === 'thirds'){   /* 天空+草地色塊背景,主角(小房子)放在左下的三分線交叉點 */
+    x.fillStyle = '#8fd3ff'; x.fillRect(0, 0, W, H * 0.72); x.fillStyle = '#5cb85c'; x.fillRect(0, H * 0.72, W, H * 0.28);
+    var hx = W / 3, hy = H * 2 / 3, hw = W * 0.17, hh = H * 0.2;
+    x.strokeStyle = '#333'; x.lineWidth = W * 0.006;
+    x.fillStyle = '#ffd23f'; x.fillRect(hx - hw / 2, hy - hh * 0.35, hw, hh * 0.75); x.strokeRect(hx - hw / 2, hy - hh * 0.35, hw, hh * 0.75);
+    x.fillStyle = '#e8302f'; x.beginPath(); x.moveTo(hx - hw * 0.62, hy - hh * 0.35); x.lineTo(hx, hy - hh * 1.05); x.lineTo(hx + hw * 0.62, hy - hh * 0.35); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#8a5a2b'; x.fillRect(hx - hw * 0.12, hy + hh * 0.05, hw * 0.24, hh * 0.35); x.strokeRect(hx - hw * 0.12, hy + hh * 0.05, hw * 0.24, hh * 0.35);
+    x.fillStyle = '#ffffff'; x.fillRect(hx + hw * 0.2, hy - hh * 0.22, hw * 0.18, hh * 0.18); x.strokeRect(hx + hw * 0.2, hy - hh * 0.22, hw * 0.18, hh * 0.18);
+    x.strokeStyle = 'rgba(255,90,60,.9)'; x.lineWidth = W * 0.003; if(x.setLineDash) x.setLineDash([W * 0.012, W * 0.01]);
+    x.beginPath(); x.moveTo(W / 3, 0); x.lineTo(W / 3, H * 0.4); x.moveTo(0, H * 2 / 3); x.lineTo(W * 0.15, H * 2 / 3); x.stroke(); if(x.setLineDash) x.setLineDash([]);
+  } else if(task === 'media3'){   /* 三種筆觸:噴槍霧霧的天空、水彩淡淡的山、鉛筆細細的樹 */
+    for(i = 0; i < 7; i++){ cx = W * (0.08 + i * 0.14); cy = H * (0.16 + (i % 2) * 0.08); g = x.createRadialGradient(cx, cy, 0, cx, cy, H * 0.22); g.addColorStop(0, 'rgba(110,180,255,.55)'); g.addColorStop(1, 'rgba(110,180,255,0)'); x.fillStyle = g; x.fillRect(cx - H * 0.22, cy - H * 0.22, H * 0.44, H * 0.44); }
+    x.globalAlpha = 0.45; x.fillStyle = '#3bb54a'; x.beginPath(); x.moveTo(0, H * 0.75); x.quadraticCurveTo(W * 0.2, H * 0.38, W * 0.45, H * 0.7); x.quadraticCurveTo(W * 0.7, H * 0.36, W, H * 0.66); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+    x.fillStyle = '#1aa6a0'; x.beginPath(); x.moveTo(0, H * 0.86); x.quadraticCurveTo(W * 0.35, H * 0.62, W * 0.62, H * 0.84); x.quadraticCurveTo(W * 0.82, H * 0.7, W, H * 0.82); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill(); x.globalAlpha = 1;
+    x.strokeStyle = '#3a3a3a'; x.lineWidth = W * 0.004; cx = W * 0.7; cy = H * 0.62;
+    x.beginPath(); x.moveTo(cx - W * 0.015, H * 0.86); x.lineTo(cx - W * 0.012, cy); x.moveTo(cx + W * 0.015, H * 0.86); x.lineTo(cx + W * 0.012, cy); x.stroke();
+    for(i = 0; i < 8; i++){ var a0 = i / 8 * Math.PI * 2; x.beginPath(); x.arc(cx + Math.cos(a0) * H * 0.1, cy - H * 0.14 + Math.sin(a0) * H * 0.08, H * 0.065, a0 - 1.3, a0 + 1.3); x.stroke(); }   /* 一朵朵雲狀的樹冠輪廓 */
+    for(i = 0; i < 10; i++){ x.beginPath(); x.moveTo(cx - W * 0.07 + i * W * 0.014, cy - H * 0.06); x.lineTo(cx - W * 0.05 + i * W * 0.014, cy - H * 0.13); x.stroke(); }   /* 鉛筆排線:樹冠的暗面 */
+    tag('① 噴槍:天空', W * 0.05, H * 0.1); tag('② 水彩:山', W * 0.06, H * 0.95); tag('③ 鉛筆:樹', W * 0.78, H * 0.38);
+  } else if(task === 'dots'){   /* 點描:太陽、樹、草地都用分開的小圓點點出來(3 種以上顏色) */
+    var dr = W * 0.011, sp = W * 0.034;
+    function dotsIn(fx, f2, cols){ var yy, xx; for(yy = sp / 2; yy < H; yy += sp){ for(xx = sp / 2; xx < W; xx += sp){ var px = xx + (rnd() - 0.5) * sp * 0.35, py = yy + (rnd() - 0.5) * sp * 0.35; if(fx(px, py)) circ(px, py, dr * (0.85 + rnd() * 0.3), cols[Math.floor(rnd() * cols.length)]); } } }
+    dotsIn(function(px, py){ return Math.pow(px - W * 0.78, 2) + Math.pow(py - H * 0.2, 2) < Math.pow(H * 0.13, 2); }, 0, ['#f7931e', '#f9e11e']);
+    dotsIn(function(px, py){ return Math.pow((px - W * 0.33) / 1.15, 2) + Math.pow(py - H * 0.36, 2) < Math.pow(H * 0.22, 2); }, 0, ['#3bb54a', '#a6d22e', '#1aa6a0']);
+    dotsIn(function(px, py){ return Math.abs(px - W * 0.33) < W * 0.03 && py > H * 0.56 && py < H * 0.82; }, 0, ['#8a5a2b']);
+    dotsIn(function(px, py){ return py > H * 0.84; }, 0, ['#3bb54a', '#2e6fd8']);
+  }
+  x.restore();
+}
+/* 示範圖跑一次評分:縮成跟交件一樣的大小(長邊 160)⇒ evalDraw;媒材關用 3 種筆刷(示範圖上標了要用哪 3 種) */
+function demoOk(task, W, H){
+  var key = task + '_' + W + 'x' + H, c, x, s, c2, x2, r;
+  A.demoOk = A.demoOk || {};
+  if(A.demoOk.hasOwnProperty(key)) return A.demoOk[key];
+  try{ c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); demoDraw(task, x, W, H);
+    s = Math.min(1, 160 / Math.max(W, H)); c2 = document.createElement('canvas'); c2.width = Math.round(W * s); c2.height = Math.round(H * s); x2 = c2.getContext('2d'); x2.drawImage(c, 0, 0, c2.width, c2.height);
+    r = evalDraw(task, { d: x2.getImageData(0, 0, c2.width, c2.height), w: c2.width, h: c2.height, strokes: 99, layers: 1, tools: 3 }); }catch(e){ r = { stars: 0, card: [{ ok: 0, t: String(e) }] }; }
+  A.demoOk[key] = r.stars === 3 ? 3 : r.stars; if(r.stars !== 3){ try{ console.warn('[art] 參考示範沒拿到 3 星,先不顯示', task, r); }catch(_){} }
+  return A.demoOk[key];
+}
 /* ══ 畫畫題評分(系統只評量得到的技法;評分卡先說優點、再給一個最重要的改進) ══ */
 function evalDraw(task, img){
   var d = img.d.data, n = img.w * img.h, i, r, g, b, mx, mn, lum, sat, painted = 0, card = [], stars = 0;
@@ -3620,6 +3715,6 @@ window.ARTW = { ver: ART_VER, enter: function(){ enter(); setTimeout(idbSweep, 4
   busy: function(){ return !!(A.on && (A.cv || A.lv)); },   /* ★ v1.3.3 正在畫圖/闖關 ⇒ 小遊戲本體的自動更新不打斷(改頂部提示) */
   flush: function(){ try{ if(A.on && isDirty()) saveNow(); }catch(e){} },
   _mapBad: function(){ if(A.mapBad) return; A.mapBad = true; try{ if(A.screen === 'hub' && !$('art-modal')) paintHub(); }catch(e){} },   /* ★ v1.1.4 地圖圖片載不到 ⇒ 退回 SVG 村子 */
-  _test: { canvasOpen: canvasOpen, merge: merge, norm: norm, resEarned: resEarned, evalDraw: evalDraw, weekKey: weekKey, dayKey: dayKey, dayAdd: dayAdd, A: A, SRV: SRV, DEV: DEV, ptsAdd: ptsAdd, ptsSanitize: ptsSanitize, cloudDoc: cloudDoc,
+  _test: { canvasOpen: canvasOpen, demoOk: demoOk, demoDraw: demoDraw, merge: merge, norm: norm, resEarned: resEarned, evalDraw: evalDraw, weekKey: weekKey, dayKey: dayKey, dayAdd: dayAdd, A: A, SRV: SRV, DEV: DEV, ptsAdd: ptsAdd, ptsSanitize: ptsSanitize, cloudDoc: cloudDoc,
     dailyList: dailyList, dailyHit: dailyHit, subjectCheck: subjectCheck, dotCount: dotCount, paintInfo: paintInfo, quizShuffle: quizShuffle, liteAuto: liteAuto, hasCard: hasCard, weekPts: weekPts, srvNow: srvNow, cloudSync: cloudSync, evRefresh: evRefresh, svgStyle: svgStyle, svgPrinciple: svgPrinciple, lvStart: lvStart, canvasOpen: canvasOpen, studioOpen: studioOpen, perfPts: perfPts, capNow: capNow } };
 })();
