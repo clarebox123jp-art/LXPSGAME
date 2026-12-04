@@ -80050,6 +80050,15 @@ window._auditScanSuspectTreasures = function(cloudTreHist){
 // ★ 玩家擁有的至寶資料(localStorage 持久化,雲端同步)
 //   結構: { treasureId: { lv: 1, exp: 0, equippedTo: '英雄名' or null } }
 let _taiwanTreasureData = {};
+// ★★ v5.537.0（2026-12-04・至寶共用平板汙染盤點）— window._taiwanTreasureData 改成「同一份」的橋接 ★★
+//   舊況:let 變數不會掛在 window 上,但龍王排名至寶(world-boss.js)、主線至寶(mainstory.js)、龍王補償(game_cloud.js)
+//     都讀寫 window._taiwanTreasureData ⇒ 那是另一顆物件,而且換帳號時從來沒被清掉。
+//   後果:共用平板上 A 拿到龍王至寶後換 B 登入(沒重新整理)⇒ B 打龍王/主線時被誤判「已擁有」⇒ B 少拿至寶(改給卷軸);
+//     同一人在同一場也會「拿到至寶但圖鑑要重登才看得到」。
+//   修法:比照 _knowledgeCoins 橋接,window._taiwanTreasureData 永遠就是這個 let 變數 ⇒ 換帳號清掉 let 就一起清乾淨。
+try{ Object.defineProperty(window, '_taiwanTreasureData', { configurable:true, enumerable:false,
+  get:function(){ return _taiwanTreasureData; },
+  set:function(v){ _taiwanTreasureData = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } }); }catch(_eTwBridge){}
 function _loadTaiwanTreasureData(){
   try{
     const raw = localStorage.getItem('lxps_taiwan_treasures');

@@ -32479,6 +32479,16 @@ window.gameCloudLoad = async function(uid) {
   // ★ v3.13.64 — Layer C:裝置擁有者強制對齊。本機共用全域 key 若屬別 uid → 先清掉,改由雲端重灌,
   //   保證接下來任何讀取點拿到的都不可能是別帳號殘留(對齊或被清空)。
   try{ if(typeof window._lxpsEnforceDeviceOwner === 'function') window._lxpsEnforceDeviceOwner(uid); }catch(_eDO){ console.warn('[gameCloudLoad v3.13.64] 裝置擁有者對齊例外', _eDO); }
+  // ★ v5.537.0 — 至寶記憶體只認「本帳號」的本機快取:載入前先清空,再讀 lxps_taiwan_treasures@@<本 uid>。
+  //   (開機時是在還沒登入的狀態先讀一次,讀到的是未登入沙箱;這裡保證合併雲端前,記憶體裡不可能有別人的至寶。)
+  try{
+    if(typeof _taiwanTreasureData !== 'undefined'){
+      var _twRaw535 = null, _twObj535 = null;
+      try{ _twRaw535 = localStorage.getItem('lxps_taiwan_treasures'); }catch(_){}
+      try{ _twObj535 = _twRaw535 ? JSON.parse(_twRaw535) : null; }catch(_){ _twObj535 = null; }
+      _taiwanTreasureData = (_twObj535 && typeof _twObj535 === 'object' && !Array.isArray(_twObj535)) ? _twObj535 : {};
+    }
+  }catch(_eTw535){ console.warn('[gameCloudLoad v5.537.0] 至寶記憶體對齊例外', _eTw535); }
 
   let data = null;
 
@@ -44760,6 +44770,46 @@ function _openTreasureTicketModal(){
     _modal.onclick = function(ev){ if(ev.target === _modal) _modal.remove(); };
   }catch(e){ console.warn('[至寶券面板]', e); }
 }
+// ★★ v5.537.0（2026-12-04・老師「至寶現在是否也不會共用平台汙染了?」）— 至寶召喚卷「用券前先在雲端登記」★★
+//   漏洞:用券時「發至寶」與「扣券」是兩次分開的雲端寫入(至寶走即時寫、扣券走背包即時寫),
+//     只要扣券那次沒寫上去(網路斷、App 被切走、換台平板),下次登入券又回來 ⇒ 同一張券可以再換一件至寶。
+//   修法:每張券都有唯一編號(tid)。用之前先用雲端交易 _fbClaimEvent('treTk', tid) 登記「這張用掉了」:
+//     ok      ⇒ 才扣券、才發至寶 / 經驗卷軸
+//     already ⇒ 這張券以前就用過(是復活的券)⇒ 直接收走,不給任何東西
+//     error   ⇒ 網路不穩 ⇒ 券不扣、也不發,請學生稍後再試(寧可晚一點,也不重複發)
+//   記號保存 10 年(3650 天),不會因為券放很久才用而失效。
+window._treTicketCloudClaim = async function(itemId){
+  try{
+    if(!window._ticketHydrated) return { error:true, reason:'not_hydrated' };
+    var tid = (window._ticketListOf(itemId) || [])[0];
+    if(!tid) return { error:true, reason:'no_tid' };
+    if(typeof window._fbClaimEvent !== 'function') return { error:true, reason:'nofn', tid: tid };
+    var r = null;
+    try{ r = await window._fbClaimEvent('treTk', tid, 3650); }catch(_eC){ r = null; }
+    r = (r && typeof r === 'object') ? r : { error:true, reason:'tx' };
+    r.tid = tid;
+    // 等待雲端期間券的順序變了(極少見)⇒ 本次不用,請重按
+    if(r.ok && (window._ticketListOf(itemId) || [])[0] !== tid) return { error:true, reason:'order_changed', tid: tid };
+    return r;
+  }catch(_e){ return { error:true, reason:'exception' }; }
+};
+// 共用:雲端登記結果不是 ok 時的處理(already ⇒ 收走復活券;error ⇒ 不扣不發)。回傳 true = 本次到此為止
+window._treTicketClaimBlocked = function(itemId, r){
+  try{
+    if(r && r.ok) return false;
+    if(r && r.already){
+      try{ if(typeof backpackRemove === 'function') backpackRemove(itemId, 1, '至寶券已用過(雲端記號)'); }catch(_){}
+      try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('收回已用過的至寶券'); }catch(_){}
+      try{ var _m1 = document.getElementById('_treasure-ticket-modal'); if(_m1) _m1.remove(); }catch(_){}
+      try{ _showInGameToast('這張至寶召喚卷之前已經用過了(已換過至寶),這次不再發放,券已收回。', '#ff8844', 4500); }catch(_){}
+      console.warn('[至寶券 v5.537.0] 雲端記號顯示這張券已用過 → 收回、不發放', itemId, r.tid);
+      return true;
+    }
+    try{ _showInGameToast('網路不穩,沒辦法確認這張券,券沒有扣掉,請稍後再按一次。', '#ff8844', 4000); }catch(_){}
+    console.warn('[至寶券 v5.537.0] 雲端登記失敗 → 不扣券、不發放', itemId, r);
+    return true;
+  }catch(_e){ return true; }
+};
 // 使用一張「隨機至寶召喚卷」:必得隨機未擁有至寶(全收齊改贈經驗卷軸×5)
 async function _useTreasureTicket(){
   try{
@@ -44769,6 +44819,9 @@ async function _useTreasureTicket(){
     if(window._treasureTicketUsing){ return; }
     window._treasureTicketUsing = true;
     try{
+      // ★ v5.537.0 — 先在雲端登記這張券(tid)已用;不是 ok 一律不發
+      var _tkClaim = await window._treTicketCloudClaim('summon_ticket_treasure');
+      if(window._treTicketClaimBlocked('summon_ticket_treasure', _tkClaim)) return;
       // 消耗 1 張
       if(typeof backpackRemove === 'function') backpackRemove('summon_ticket_treasure', 1);
       var _notOwned = _treasureTicketNotOwned();
@@ -44875,6 +44928,9 @@ async function _useTreasureTicketPick(tid){
     try{
       // 保險:挑的這件若其實已擁有(race),改回全收齊邏輯
       var _alreadyOwned = false;
+      // ★ v5.537.0 — 先在雲端登記這張券(tid)已用;不是 ok 一律不發
+      var _tkClaimP = await window._treTicketCloudClaim('summon_ticket_treasure_pick');
+      if(window._treTicketClaimBlocked('summon_ticket_treasure_pick', _tkClaimP)) return;
       try{ _alreadyOwned = !!(tid && typeof _taiwanTreasureData !== 'undefined' && _taiwanTreasureData && _taiwanTreasureData[tid]); }catch(_){}
       // 消耗 1 張
       if(typeof backpackRemove === 'function') backpackRemove('summon_ticket_treasure_pick', 1);
