@@ -75329,9 +75329,14 @@ function _crvRenderHeroRow(h, side, currentLv){
   const _img = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[h.name])
               || (typeof AVATARS !== 'undefined' && AVATARS[h.name])
               || '';
-  const _imgTag = _img && _img.startsWith('http')
-                ? '<img class="_crv-hero-img" src="'+_img+'" alt="'+h.name+'" onerror="this.style.display=\'none\'">'
-                : '<div class="_crv-hero-img" style="display:flex;align-items:center;justify-content:center;font-size:24px;">'+(_img || '👤')+'</div>';
+  // ★ v5.554.0 相對路徑圖片(例:阿里嘎蓋BOSS.webp、大天狗造型 png)也當圖片顯示;舊版只認 http 開頭 ⇒ 把網址整串印成文字溢出畫面
+  const _isImgPath = !!_img && /^(https?:|data:image|blob:|\.{0,2}\/)|\.(png|webp|jpe?g|gif|svg|avif)([?#]|$)/i.test(String(_img));
+  const _av = (typeof AVATARS !== 'undefined' && AVATARS[h.name] && !/\.(png|webp|jpe?g|gif|svg|avif)([?#]|$)/i.test(String(AVATARS[h.name]))) ? AVATARS[h.name] : '👤';
+  const _avSafe = String(_av).length <= 8 ? _escapeHtml(_av) : '👤';
+  const _fbDiv = '<div class="_crv-hero-img" style="display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;">'+_avSafe+'</div>';
+  const _imgTag = _isImgPath
+                ? '<img class="_crv-hero-img" src="'+_escapeHtml(_img)+'" alt="" onerror="this.onerror=null;this.style.visibility=\'hidden\'">'
+                : _fbDiv;
   const _lvLabel = (side === 'ally' && currentLv) ? '<span class="lv">Lv'+currentLv+'</span>' : '';
   const _deadClass = (_pct === 0) ? ' dead' : '';
   return '<div class="_crv-hero-row '+side+_deadClass+'">'+
@@ -83198,6 +83203,8 @@ window._buildTaiwanBossTeam = function(bossId){
         const en = window._TWI.eliteOf ? window._TWI.eliteOf(m) : null;
         if(en && typeof HERO_DB !== 'undefined' && HERO_DB[en]) _team.push({ name: en, element: (window._TWI.elites[en] || {}).elem || bossElem, isElite: true });
       });
+      // ★ v5.554.0 排列比照中國關:精英・BOSS・精英(BOSS 站中間;老師 12-04「BOSS 要放中間」)
+      if(_team.length === 3) _team.splice(0, 2, _team[1], _team[0]);
     }
   }catch(_eTwiEl){ console.warn('[v5.549.0 第三章精英小怪]', _eTwiEl); }
   return _team;
