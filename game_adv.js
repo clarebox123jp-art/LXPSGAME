@@ -15828,6 +15828,9 @@ function advStartBattle(){
       // ★ v1.0.20260428.3870 — 台灣關 BOSS 戰 BGM:玉山專屬,其他輪播 boss / boss-2
       if(window._advSelectedTaiwanBoss === 'yushan_giant'){
         _bossBgmId = 'bgm-taiwan-boss-yushan';
+      } else if(window._twiBossBgmId && window._twiBossBgmId((G.p2||[]).map(h => h && h.name).filter(Boolean))){
+        // ★ v5.550.0 — 第三章《部族傳說》六關專屬曲(檔案就緒才生效,見 game_battle _twiProbeBgm)
+        _bossBgmId = window._twiBossBgmId((G.p2||[]).map(h => h && h.name).filter(Boolean));
       } else {
         window._taiwanBossBgmCount = (window._taiwanBossBgmCount || 0) + 1;
         _bossBgmId = (window._taiwanBossBgmCount % 2 === 1) ? 'bgm-taiwan-boss' : 'bgm-taiwan-boss-2';

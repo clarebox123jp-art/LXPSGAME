@@ -73121,6 +73121,48 @@ window._cn2ProbeBgm = function(){
   }catch(_e){}
 };
 try{ setTimeout(function(){ try{ window._cn2ProbeBgm(); }catch(_){} }, 20000); }catch(_){}
+// ★ v5.550.0 — 台灣第三章《部族傳說》六關專屬 BOSS 曲(老師 12-04「用 Suno 生成各族部落曲風＋電玩戰鬥感」)
+//   檔名見 window._TWI.bosses[].bgmFile;比照 _cn2ProbeBgm「上傳即生效」:HEAD 探測到才建 <audio id="bgm-twi-<關卡id>">,
+//   沒探測到 ⇒ _twiBossBgmId 回 null ⇒ 三個消費點(偵測器/advStartBattle/中斷恢復)照舊走台灣 BOSS 輪播,零回歸。
+window._twiBgmReady = window._twiBgmReady || {};
+window._twiProbeBgm = function(){
+  try{
+    if(!window._TWI || !window._TWI.bosses || typeof fetch !== 'function') return;
+    window._TWI.bosses.forEach(function(b){
+      if(!b.bgmFile || window._twiBgmReady[b.id]) return;
+      var url = './' + encodeURIComponent(b.bgmFile);
+      fetch(url, { method:'HEAD', cache:'no-store' }).then(function(res){
+        if(!res || !res.ok) return;
+        try{
+          var id = 'bgm-twi-' + b.id;
+          if(!document.getElementById(id)){
+            var au = document.createElement('audio');
+            au.id = id; au.preload = 'none'; au.loop = true; au.src = url;
+            document.body.appendChild(au);
+          }
+          window._twiBgmReady[b.id] = true;
+        }catch(_){}
+      }).catch(function(){});
+    });
+  }catch(_e){}
+};
+// 依目前選的台灣 BOSS(或 p2 BOSS 名字兜底,供中斷恢復)回傳部族專屬曲 id;不是第三章或檔案未就緒 ⇒ null
+window._twiBossBgmId = function(p2Names){
+  try{
+    var T = window._TWI; if(!T || !T.bosses) return null;
+    var _n = Array.isArray(p2Names) ? p2Names : [];
+    var sel = window._advSelectedTaiwanBoss;
+    for(var i = 0; i < T.bosses.length; i++){
+      var b = T.bosses[i];
+      if(b.id === sel || _n.indexOf(b.name) >= 0){
+        var id = 'bgm-twi-' + b.id;
+        return (window._twiBgmReady[b.id] && document.getElementById(id)) ? id : null;
+      }
+    }
+  }catch(_){}
+  return null;
+};
+try{ setTimeout(function(){ try{ window._twiProbeBgm(); }catch(_){} }, 8000); }catch(_){}
 window._chinaBossBgmId = function(p2Names){
   try{
     var _n = Array.isArray(p2Names) ? p2Names : [];
@@ -74147,6 +74189,8 @@ function _detectCurrentBgm(){
         if(window._advSelectedTaiwanBoss === 'yushan_giant'){
           return 'bgm-taiwan-boss-yushan';
         }
+        // ★ v5.550.0 — 第三章《部族傳說》專屬曲(檔案就緒才生效)
+        { const _twiB = window._twiBossBgmId ? window._twiBossBgmId(_names) : null; if(_twiB) return _twiB; }
         // 若目前已在播台灣 BOSS 系列任一首,保持不換(避免靜音/取消靜音來回切歌)
         if(_curBgm === 'bgm-taiwan-boss-2' || _curBgm === 'bgm-taiwan-boss') return _curBgm;
         return 'bgm-taiwan-boss';
@@ -89362,6 +89406,9 @@ function _advRestoreBattleState(snap, bs){
         // ★ v1.0.20260428.3740 — 玉山 BOSS 用獨立 BGM,其他 9 BOSS 在 boss / boss-2 之間輪播
         if(window._advSelectedTaiwanBoss === 'yushan_giant' || _p2Names.includes('山岳禁咒・崩天巨人')){
           _bossBgmId = 'bgm-taiwan-boss-yushan';
+        } else if(window._twiBossBgmId && window._twiBossBgmId(_p2Names)){
+          // ★ v5.550.0 — 第三章《部族傳說》專屬曲
+          _bossBgmId = window._twiBossBgmId(_p2Names);
         } else {
           // 輪播計數器 +1,奇偶對應第 1/2 首
           window._taiwanBossBgmCount = (window._taiwanBossBgmCount || 0) + 1;

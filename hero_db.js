@@ -8892,6 +8892,7 @@ var _LXPS_HERO_SD = {
       react:{ CORRECT:['哇!答對了?好刺眼……不對,是你的答案好亮!','可惡,我的熱度降了一點!','你們真的走到這裡了?'],
               WRONG:['哈哈哈!答錯了,再曬你一下!','太熱了想不清楚吧?','錯啦!兩個太陽一起笑你!'],
               TIMEOUT:['想太久,都曬成小魚乾了!','時間到!天又亮了一輪~'] },
+      bgmFile:'泰雅射日傳說BGM.m4a',   // ★ v5.550.0 部族專屬 BOSS 曲(Suno 生成;上傳即生效,未上傳沿用台灣 BOSS 輪播)
       img:{boss:'雙日烈焰BOSS.webp', scene:'泰雅射日山林.webp'}, minions:['偷竹筍的哥布林','綠竹筍小妖'],
       drop:{ id:'twi_sun_shard', icon:'🔆', name:'太陽碎光', desc:'被射中的太陽落下的一片碎光,摸起來溫溫的。', color:'#ffaa33', price:4400, rate:0.50 },
       medal:{ id:'twi_kill_atayal', icon:'🏹', name:'射日傳人', desc:'第一次通過泰雅族射日傳說試煉' },
@@ -8922,6 +8923,7 @@ var _LXPS_HERO_SD = {
       react:{ CORRECT:['什麼?答對了?我的水位降了一點……','嘶!好像有螃蟹的聲音……','可惡,你們比洪水還難擋!'],
               WRONG:['嘶嘶嘶!答錯了,水又漲高了!','被洪水沖昏頭了吧?','錯啦!再泡一下水!'],
               TIMEOUT:['想太久,水都淹到腳邊了!','時間到!洪水不等人~'] },
+      bgmFile:'布農洪水傳說BGM.m4a',   // ★ v5.550.0 部族專屬 BOSS 曲(Suno 生成;上傳即生效,未上傳沿用台灣 BOSS 輪播)
       img:{boss:'堵河巨蟒BOSS.webp', scene:'布農玉山洪水.webp'}, minions:['偷鳥蛋的鳥人哈維','偷竹筍的哥布林'],
       drop:{ id:'twi_flood_stone', icon:'🪨', name:'洪水河石', desc:'洪水退去後留在玉山上的光滑河石,還帶著水的涼意。', color:'#66aadd', price:4500, rate:0.50 },
       medal:{ id:'twi_kill_bunun', icon:'🐦', name:'火種守護者', desc:'第一次通過布農族洪水傳說試煉' },
@@ -8952,6 +8954,7 @@ var _LXPS_HERO_SD = {
       react:{ CORRECT:['咦?你沒有被我騙到!','可惡……你們怎麼這麼團結!','我的變身被看穿了!'],
               WRONG:['哈哈!被我騙了吧!','答錯了~剛剛那個是我變的喔!','你分不清楚吧?嘿嘿!'],
               TIMEOUT:['太慢了,我早就跑到海邊去啦!','時間到!魚被我偷光囉~'] },
+      bgmFile:'阿美巨人傳說BGM.m4a',   // ★ v5.550.0 部族專屬 BOSS 曲(Suno 生成;上傳即生效,未上傳沿用台灣 BOSS 輪播)
       img:{boss:'阿里嘎蓋BOSS.webp', scene:'阿美東海岸.webp'}, minions:['偷喝茶的史萊姆','偷鳥蛋的鳥人哈維'],
       drop:{ id:'twi_giant_hair', icon:'🧶', name:'巨人的長毛', desc:'巨人阿里嘎蓋逃走時掉下的一撮長毛,據說能變出小兵。', color:'#bb99dd', price:4600, rate:0.50 },
       medal:{ id:'twi_kill_amis', icon:'🌊', name:'部落守護者', desc:'第一次通過阿美族巨人傳說試煉' },
@@ -8982,6 +8985,7 @@ var _LXPS_HERO_SD = {
       react:{ CORRECT:['哎呀!被刺中了一點點!','可惡,你們的運氣怎麼這麼好!','我的霉運被趕走一些了……'],
               WRONG:['咕嚕~答錯了,霉運送給你!','哈哈,運氣不好吧?','錯啦!再滾你一下!'],
               TIMEOUT:['想太久,我已經滾遠囉~','時間到!霉運留給你!'] },
+      bgmFile:'排灣五年祭傳說BGM.m4a',   // ★ v5.550.0 部族專屬 BOSS 曲(Suno 生成;上傳即生效,未上傳沿用台灣 BOSS 輪播)
       img:{boss:'厄運藤球BOSS.webp', scene:'排灣五年祭.webp'}, minions:['綠竹筍小妖','偷竹筍的哥布林'],
       drop:{ id:'twi_rattan_strip', icon:'🧺', name:'祭儀藤條', desc:'編藤球剩下的藤條,柔軟又有韌性。', color:'#cc9966', price:4700, rate:0.50 },
       medal:{ id:'twi_kill_paiwan', icon:'🎋', name:'福球勇士', desc:'第一次通過排灣族五年祭傳說試煉' },
@@ -9012,6 +9016,7 @@ var _LXPS_HERO_SD = {
       react:{ CORRECT:['霧……散開了一些。你是真心的。','嗯,你看得見路了。','百合花的香味……你們走對方向了。'],
               WRONG:['呼呼,迷路了吧?','霧更濃了,再想想看。','錯了喔,這條路不通~'],
               TIMEOUT:['猶豫太久,霧又把路蓋住了。','時間到,濃霧回來了……'] },
+      bgmFile:'魯凱鬼湖傳說BGM.m4a',   // ★ v5.550.0 部族專屬 BOSS 曲(Suno 生成;上傳即生效,未上傳沿用台灣 BOSS 輪播)
       img:{boss:'鬼湖迷霧BOSS.webp', scene:'魯凱鬼湖.webp'}, minions:['茶葉精靈','綠竹筍小妖'],
       drop:{ id:'twi_lake_dew', icon:'💧', name:'鬼湖露珠', desc:'清晨凝結在鬼湖邊百合花上的露珠,閃著淡淡的藍光。', color:'#88ccee', price:4800, rate:0.50 },
       medal:{ id:'twi_kill_rukai', icon:'🌸', name:'百合守護者', desc:'第一次通過魯凱族鬼湖傳說試煉' },
@@ -9042,6 +9047,7 @@ var _LXPS_HERO_SD = {
       react:{ CORRECT:['嗯……你們記得大海的約定。','浪……平靜了一點。','划得好!船頭沒有被我打翻!'],
               WRONG:['轟!答錯了,浪又變大了!','船在搖了喔~抓緊!','錯啦!再吃一口海水!'],
               TIMEOUT:['想太久,船被浪推回岸邊了!','時間到!潮水退了~'] },
+      bgmFile:'達悟飛魚季傳說BGM.m4a',   // ★ v5.550.0 部族專屬 BOSS 曲(Suno 生成;上傳即生效,未上傳沿用台灣 BOSS 輪播)
       img:{boss:'怒海狂浪BOSS.webp', scene:'達悟蘭嶼夜海.webp'}, minions:['偷喝茶的史萊姆','偷摘花的頑皮妖精'],
       drop:{ id:'twi_fish_scale', icon:'✨', name:'飛魚銀鱗', desc:'一片在月光下閃閃發亮的飛魚鱗片,像小小的鏡子。', color:'#aaddff', price:5000, rate:0.50 },
       medal:{ id:'twi_kill_tao', icon:'🛶', name:'飛魚季勇士', desc:'第一次通過達悟族飛魚傳說試煉' },
