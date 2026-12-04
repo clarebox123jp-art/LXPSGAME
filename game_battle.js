@@ -81993,7 +81993,7 @@ function _gearDropAnnounce(eqUid, srcLabel){
     const rc = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].color) || '#66ddff';
     const rn = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].name) || '稀有';
     try{ if(typeof log === 'function') log('🛡️ ' + (srcLabel || '') + '獲得裝備【' + rn + '・' + def.n + '】!可在圖鑑英雄詳情的裝備欄位穿上'); }catch(_){}
-    try{ if(typeof _showInGameToast === 'function') _showInGameToast((def.icon || '🛡️') + ' 獲得' + rn + '裝備「' + def.n + '」!', rc, 3200); }catch(_){}
+    try{ if(typeof _showInGameToast === 'function') _showInGameToast((def.icon || '🛡️') + ' 獲得' + rn + '裝備「' + def.n + '」! ' + ((typeof _rarStarsTxt === 'function') ? _rarStarsTxt(rn) : ''), rc, 3200); }catch(_){}
     try{ playSfx((def.r === 'mythic' || def.r === 'legend') ? 'sfx-powerup' : 'sfx-equip', 0.7); }catch(_){}
   }catch(_){}
 }

@@ -8011,7 +8011,7 @@ window._alchGather = function(){
   d.g.push(Date.now());
   // ★ v5.65.0 — 丙②:採藥童子(第一次採集成功)
   try{ if(added > 0 && typeof window._checkChinaAlchMedal === 'function') window._checkChinaAlchMedal('gather'); }catch(_){}
-  try{ _showInGameToast('✨ 採集到 ' + m.icon + '【' + rar.name + '・' + m.n + '】×1!(本小時剩 ' + window._alchGatherRemain() + '/3)', rar.color, 3000); }catch(_){}
+  try{ _showInGameToast('✨ 採集到 ' + m.icon + '【' + rar.name + _rarStarsTxt(rar.name) + '・' + m.n + '】×1!(本小時剩 ' + window._alchGatherRemain() + '/3)', rar.color, 3000); }catch(_){}
   try{ playSfx('sfx-goddess', 0.6); }catch(_){}
   window._alchSave();
   return mid;
@@ -8469,7 +8469,7 @@ window._alchCraft = function(rid){
               : ('　🔥 ' + (_cute ? '仙品連勝 ' : '仙品連續煉成 ') + _sk.cur + '/10');
           }
         }catch(_){}
-        try{ _showInGameToast('🎉 煉丹成功!獲得 ' + pill.icon + '【' + pill.n + '】×1!' + _qbTxt + _stkTxt, (ALCH_RARITY[pill.r]||{}).color || '#ffd966', 3200); }catch(_){}
+        try{ _showInGameToast('🎉 煉丹成功!獲得 ' + pill.icon + '【' + pill.n + ' ' + _rarStarsTxt((ALCH_RARITY[pill.r]||{}).name) + '】×1!' + _qbTxt + _stkTxt, (ALCH_RARITY[pill.r]||{}).color || '#ffd966', 3200); }catch(_){}
         try{ playSfx('sfx-medal-unlock', 0.9); }catch(_){}
       } else {
         // 失敗:退還一半材料(逐項 floor(need/2);need=1 者不退)
@@ -8744,7 +8744,7 @@ window._alchOpenPanel = function(tab){
               '<div style="font-size:40px;flex-shrink:0;">' + pill.icon + '</div>' +
               '<div style="flex:1;min-width:0;text-align:left;">' +
                 '<div style="font-size:19px;font-weight:900;color:#ffd9a8;letter-spacing:1px;">' + pill.n +
-                  ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + rar.color + '22;border:1px solid ' + rar.color + ';color:' + rar.color + ';">' + rar.name + '</span>' +
+                  ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + rar.color + '22;border:1px solid ' + rar.color + ';color:' + rar.color + ';display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;">' + rar.name + _rarStarsHtml(rar.name) + '</span>' +
                   ' <span style="font-size:13px;color:#c8a878;">成功率 ' + Math.round(rar.sr * 100) + '%</span>' +
                   ' <span style="font-size:13px;color:#88ccaa;">持有 ' + (parseInt(d.p[rc.pill])||0) + '/' + _ALCH_PILL_MAX + '</span></div>' +
                 '<div style="font-size:14px;color:#e0cdb0;line-height:1.5;margin:2px 0 4px;">' + (_cute ? pill.ds : pill.dp) + '</div>' +
@@ -8797,7 +8797,7 @@ window._alchOpenPanel = function(tab){
             '<div style="font-size:36px;flex-shrink:0;">' + m.icon + '</div>' +
             '<div style="flex:1;min-width:0;text-align:left;">' +
               '<div style="font-size:18px;font-weight:900;color:#ffd9a8;">' + m.n +
-                ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + rar.color + '22;border:1px solid ' + rar.color + ';color:' + rar.color + ';">' + rar.name + '</span>' +
+                ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + rar.color + '22;border:1px solid ' + rar.color + ';color:' + rar.color + ';display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;">' + rar.name + _rarStarsHtml(rar.name) + '</span>' +
                 ' <span style="font-size:14px;color:#88ccaa;">×' + have + '/' + _ALCH_MAT_MAX + '</span></div>' +
               '<div style="font-size:13px;color:#e0cdb0;line-height:1.45;">' + (_cute ? m.ds : m.dp) + '　<span style="color:#ffdd66;font-weight:800;">賣價 ' + m.price.toLocaleString() + '</span></div>' +
             '</div>' +
@@ -8817,7 +8817,7 @@ window._alchOpenPanel = function(tab){
             '<div style="font-size:36px;flex-shrink:0;">' + p.icon + '</div>' +
             '<div style="flex:1;min-width:0;text-align:left;">' +
               '<div style="font-size:18px;font-weight:900;color:#ffd9a8;">' + p.n +
-                ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + rar.color + '22;border:1px solid ' + rar.color + ';color:' + rar.color + ';">' + rar.name + '</span>' +
+                ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + rar.color + '22;border:1px solid ' + rar.color + ';color:' + rar.color + ';display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;">' + rar.name + _rarStarsHtml(rar.name) + '</span>' +
                 ' <span style="font-size:14px;color:#88ccaa;">×' + have + '/' + _ALCH_PILL_MAX + '</span></div>' +
               '<div style="font-size:13px;color:#e0cdb0;line-height:1.45;">' + (_cute ? p.ds : p.dp) + '　<span style="color:#ffdd66;font-weight:800;">賣價 ' + p.price.toLocaleString() + '</span></div>' +
             '</div>' +
@@ -9078,7 +9078,7 @@ window._alchRenderBox = function(isP2Turn){
             '<span style="font-size:34px;flex-shrink:0;">' + p.icon + '</span>' +
             '<span style="flex:1;min-width:0;text-align:left;">' +
               '<span style="font-size:24px;font-weight:900;color:#ffd9a8;">' + p.n +
-                ' <span style="font-size:16px;font-weight:800;padding:1px 7px;border-radius:999px;background:' + (rar.color||'#886') + '22;border:1px solid ' + (rar.color||'#886') + ';color:' + (rar.color||'#ccc') + ';">' + (rar.name||'') + '</span>' +
+                ' <span style="font-size:16px;font-weight:800;padding:1px 7px;border-radius:999px;background:' + (rar.color||'#886') + '22;border:1px solid ' + (rar.color||'#886') + ';color:' + (rar.color||'#ccc') + ';display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;">' + (rar.name||'') + _rarStarsHtml(rar.name||'') + '</span>' +
                 ' <span style="font-size:18px;color:#88ccaa;">×' + have + '</span></span>' +
               '<span style="display:block;font-size:22px;color:#e0cdb0;line-height:1.5;margin-top:3px;">' + (_cute ? p.ds : p.dp) + '</span>' +
             '</span>' +
@@ -9142,7 +9142,7 @@ window._alchBattleOpen = function(){
         + '<div style="font-size:34px;flex-shrink:0;">' + p.icon + '</div>'
         + '<div style="flex:1;min-width:0;text-align:left;">'
         +   '<div style="font-size:19px;font-weight:900;color:#ffd9a8;">' + p.n
-        +     ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + (rar.color||'#886') + '22;border:1px solid ' + (rar.color||'#886') + ';color:' + (rar.color||'#ccc') + ';">' + (rar.name||'') + '</span>'
+        +     ' <span style="font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + (rar.color||'#886') + '22;border:1px solid ' + (rar.color||'#886') + ';color:' + (rar.color||'#ccc') + ';display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;">' + (rar.name||'') + _rarStarsHtml(rar.name||'') + '</span>'
         +     ' <span style="font-size:14px;color:#88ccaa;">×' + have + '</span></div>'
         +   '<div style="font-size:14px;color:#e0cdb0;line-height:1.45;">' + (_cute ? p.ds : p.dp) + '</div>'
         + '</div>'
@@ -9231,7 +9231,7 @@ window._alchConsume = function(pid, pill){
     G._alchUsed = (G._alchUsed|0) + 1;
     // ★ v5.60.0(老師需求④)— 使用丹藥:特殊音效 + 全畫面閃光 + 丹藥名字幕特效
     var _rarC = (ALCH_RARITY[pill.r] && ALCH_RARITY[pill.r].color) || '#ffe27a';
-    try{ window._alchShowGifFX(null, { flash:true, label:(pill.icon || '🏺') + ' ' + pill.n, labelColor:_rarC, dur:1200 }); }catch(_){}
+    try{ window._alchShowGifFX(null, { flash:true, label:(pill.icon || '🏺') + ' ' + pill.n + ' ' + _rarStarsTxt((ALCH_RARITY[pill.r]||{}).name), labelColor:_rarC, dur:1200 }); }catch(_){}
     try{ playSfx('sfx-recharge', 0.85); }catch(_){}
     try{ log('🏺 服用丹藥【' + pill.n + '】!(本場已用 ' + G._alchUsed + '/' + window._ALCH_BATTLE_MAX + ' 顆)'); }catch(_){}
     try{ window._alchSave(); }catch(_){}
@@ -44631,6 +44631,7 @@ function _showSummonTicketResult(tier, heroName){
           + 'margin-bottom:10px;text-shadow:0 0 18px ' + _accent + ';">' + _icon + ' ' + tier + ' 召喚成功!</div>'
         + '<div style="font-size:clamp(40px,6vw,68px);font-weight:900;color:#fff;letter-spacing:2px;'
           + 'text-shadow:0 0 24px ' + _accent + ',0 0 48px ' + _accent + '88;margin-bottom:6px;">' + heroName + '</div>'
+        + _rarSumStarsHtml(tier, 0.6, true)   /* ★ v5.538.0 */
         + '<div style="font-size:16px;color:#d8d0ff;margin-bottom:22px;">加入了你的冒險者行列!</div>'
         + '<button onclick="playSfx(\'sfx-confirm\',0.6);(function(){var w=document.getElementById(\'_summon-ticket-result\');if(w)w.remove();if(typeof _openSummonTicketModal===\'function\')_openSummonTicketModal();})()" '
           + 'style="padding:13px 40px;font-size:20px;font-weight:900;background:linear-gradient(135deg,' + _accent + ',rgba(255,210,90,0.9));'
@@ -45268,6 +45269,13 @@ function _showSummonResults(results){
     content += '<div class="summon-result-card' + (_isRare?' rare':'') + '" style="animation-delay:' + _delay + 's;">'
       + '<span class="sric">' + (r.icon || '🎁') + '</span>'
       + '<div class="srnm">' + _name + '</div>'
+      + (function(){ try{   /* ★ v5.538.0 結果卡小星星(英雄/寵物/裝備/至寶)依序亮起 */
+          var _k = r.kind === 'rare_hero' ? (r._rarityTier || _getHeroRarity(r.heroName))
+                 : r.kind === 'rare_pet' ? (r._rarityTier || window._petRarityOf(r.petName || r.name))
+                 : r.kind === 'gear' ? ((GEAR_DB[r.gearItemId] || {}).r)
+                 : r.kind === 'random_treasure' ? ((TAIWAN_TREASURES[r.treasureId] || {}).rarity) : '';
+          return _k ? _rarSumStarsHtml(_k, +_delay + 0.5, false, true) : '';
+        }catch(_eSs){ return ''; } })()
       + (r.qty > 1 ? '<div class="srqty">' + _qtyStr + '</div>' : '')
       + (r._dupConverted ? '<div style="font-size:10px;color:#7fe7c4;margin-top:2px;line-height:1.1;font-weight:700;">🔄 重複轉換</div>' : '')
       + (r.kind === 'rare_pet' ? '<div style="font-size:10px;color:#aaffcc;margin-top:2px;line-height:1.1;font-weight:700;">🐾 直接馴養成功</div>' : '')
@@ -45382,6 +45390,7 @@ function _showSummonRareHeroPreview(rareResults){
     // 名稱
     html += '<div style="font-size:38px;font-weight:900;color:#ffe066;letter-spacing:5px;'
       + 'text-shadow:0 0 14px rgba(255,200,80,0.85);">' + heroName + '</div>';
+    try{ html += _rarSumStarsHtml((typeof _getHeroRarity === 'function') ? _getHeroRarity(heroName) : '', 1.0 + idx * 2.4, true); }catch(_eSt){}   /* ★ v5.538.0 星星逐一亮起+音效 */
     // 技能
     if(heroDb){
       html += '<div style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px;">';
@@ -45448,6 +45457,7 @@ window._petSummonFullCardHtml = function(pn, tier){
   // 名稱 + 稀有徽章
   h += '<div style="font-size:32px;font-weight:900;color:#aaffcc;margin:10px 0 6px;">' + pn + ' '
     + ((typeof window._petRarityBadgeHtml === 'function') ? window._petRarityBadgeHtml(pn, 19) : '') + '</div>';
+  h += _rarSumStarsHtml(t, 1.0, true);   /* ★ v5.538.0 召喚寵物:星星逐一亮起+音效 */
   // 型別
   if(typeLabel){
     h += '<div style="display:inline-block;font-size:16px;font-weight:800;color:#0d1810;'
@@ -48225,7 +48235,7 @@ function _renderBackpackInto(container, showUse, mode){
         <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
           <div style="font-size:28px;flex-shrink:0;">${def.icon}</div>
           <div style="font-size:22px;font-weight:800;color:#ddeeff;flex:1;min-width:0;
-            white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${def.name}</div>
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(function(){ var _m = /^summon_ticket_(ur|ssr|sr)(_|$)/.exec(id); return _m ? _rarTagHtml(def.name, _m[1].toUpperCase()) : def.name; })()}</div>
           <button onclick="_showBagItemTip('${id}',this)" style="flex-shrink:0;width:40px;height:40px;font-size:22px;font-weight:900;
             background:rgba(80,100,180,0.4);border:2px solid rgba(100,150,255,0.7);
             color:#88aaff;border-radius:50%;cursor:pointer;font-family:inherit;
@@ -48286,7 +48296,7 @@ function _renderBackpackInto(container, showUse, mode){
     row.innerHTML=`
       <div style="font-size:84px;flex-shrink:0;">${def.icon}</div>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:44px;font-weight:900;color:#ddeeff;">${def.name}</div>
+        <div style="font-size:44px;font-weight:900;color:#ddeeff;">${(function(){ var _m = /^summon_ticket_(ur|ssr|sr)(_|$)/.exec(id); return _m ? _rarTagHtml(def.name, _m[1].toUpperCase()) : def.name; })()}</div>
         <div style="font-size:34px;color:#ffffff;margin-top:2px;line-height:1.4;">${def.desc.split('\\n').join('<br>')}${(def._gmReward && window._gmTicketDescTail)?('<br><span style=\"color:#ffcf6a;font-weight:800;\">'+String(window._gmTicketDescTail(id)).replace(/[<>]/g,'')+'</span>'):''}${''/* ★ v5.367.0(2026-11-09 老師「背包關於卷編號這些不需要對玩家說明」)— 移除券編號/舊制券說明尾巴(window._ticketDescTail 保留,GM 後台「查詢券編號」照舊可查) */}</div>
       </div>
       <div style="font-size:48px;font-weight:900;color:#ffee88;min-width:36px;text-align:center;">×${cnt}</div>
@@ -56441,8 +56451,8 @@ function _heroRarityBadge(heroName, cardImgHeight){
     + 'box-shadow:' + _shadow + ';'
     + 'color:' + _color + ';'
     + 'text-shadow:' + (_r === 'SSR' ? '0 1px 3px rgba(0,0,0,0.5)' : (_r === 'R' ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 1px rgba(255,255,255,0.6)')) + ';'
-    + 'pointer-events:none;'
-    + '">' + _r + '</div>';
+    + 'pointer-events:none;text-align:center;'
+    + '">' + _r + _rarStarsHtml(_r) + '</div>';   /* ★ v5.538.0 徽章下方小星星 */
 }
 // 把彩虹動畫 keyframes 注入 document(只注一次)
 (function _injectRarityCSS(){
@@ -73256,6 +73266,60 @@ window._petTameHistory = window._petTameHistory || [];
         + '.lx-rbadge{display:inline-block;text-align:center;vertical-align:middle;}';
       (document.head || document.documentElement).appendChild(st);
     }
+  }catch(_){}
+})();
+/* ★ v5.538.0(2026-12-04・老師「英雄 UR/SSR/SR/R 徽章、掉落裝備物品、合成丹藥及丹方都有星星;抽中英雄和寵物時,顯示完圖片卡後星星逐一發光亮起並有音效」)
+   煉丹稀有度:仙品 4、極品 3、上品 2、凡品 1。_rarStarsTxt(k)=純文字星星(提示/下拉選單用)。
+   _rarSumStarsHtml(k, 延遲秒, 要不要音效, 小尺寸)=召喚用「空星→逐一亮起」星列;音效由 animationstart 事件觸發(Web Audio 合成叮聲,一顆比一顆高,最後一顆拉長),遵守靜音與音效音量。 */
+(function(){
+  if(window._rarSumStarsHtml) return;
+  var N = window._RAR_STAR_N || (window._RAR_STAR_N = {});
+  N['凡品'] = 1; N['上品'] = 2; N['極品'] = 3; N['仙品'] = 4;
+  window._rarStarsTxt = function(k){ var n = (window._RAR_STAR_N || {})[k]; return n ? new Array(n + 1).join('★') : ''; };
+  window._rarSumStarsHtml = function(k, delay, sfx, small){
+    var n = (window._RAR_STAR_N || {})[k]; if(!n) return '';
+    var h = '<div class="lx-sumstars' + (sfx ? ' sfx' : '') + (small ? ' sm' : '') + '">';
+    for(var i = 0; i < n; i++) h += '<i data-i="' + i + '" data-n="' + n + '" style="animation-delay:' + ((delay || 0) + i * (small ? 0.18 : 0.38)).toFixed(2) + 's">★</i>';
+    return h + '</div>';
+  };
+  try{
+    if(!document.getElementById('lx-sumstars-css')){
+      var st = document.createElement('style'); st.id = 'lx-sumstars-css';
+      st.textContent = '.lx-sumstars{display:flex;justify-content:center;gap:.14em;font-size:clamp(30px,3.6vw,44px);line-height:1;margin:4px 0 6px;pointer-events:none;}'
+        + '.lx-sumstars.sm{font-size:15px;gap:1px;margin:2px 0 0;}'
+        + '.lx-sumstars i{font-style:normal;display:inline-block;animation:lxStarOn .5s cubic-bezier(.2,1.5,.4,1) both;}'
+        + '.lx-sumstars.sm i{animation-duration:.35s;}'
+        + '@keyframes lxStarOn{0%{transform:scale(.55);color:rgba(255,255,255,.16);text-shadow:none;}55%{transform:scale(1.6);color:#fffbe0;text-shadow:0 0 14px #ffe066,0 0 30px #ffb300;}100%{transform:scale(1);color:#ffd84a;text-shadow:0 0 8px #ffcc33,0 0 18px rgba(255,170,0,.75);}}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+  }catch(_){}
+  function chime(i, n){
+    try{
+      if(typeof _sfxMuted !== 'undefined' && _sfxMuted) return;
+      var ac = (typeof AC !== 'undefined' && AC) ? AC : null;
+      if(!ac){ try{ playSfx('sfx-gentle', 0.5); }catch(_){} return; }
+      if(ac.state === 'suspended'){ try{ ac.resume(); }catch(_){} }
+      var uv = (typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1; if(uv <= 0) return;
+      var steps = [0, 2, 4, 7, 9, 12], last = (i === n - 1);
+      var f = 880 * Math.pow(2, (steps[i] || 0) / 12), t0 = ac.currentTime, len = last ? 1.1 : 0.5;
+      [[f, 'triangle', 0.16], [f * 2, 'sine', 0.05], [last ? f * 1.5 : 0, 'sine', 0.06]].forEach(function(p){
+        if(!p[0]) return;
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = p[1]; o.frequency.value = p[0];
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(p[2] * uv, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+        o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + len + 0.05);
+      });
+    }catch(_){}
+  }
+  try{
+    document.addEventListener('animationstart', function(e){
+      if(!e || e.animationName !== 'lxStarOn') return;
+      var t = e.target, p = t && t.parentNode;
+      if(!p || !p.classList || !p.classList.contains('sfx')) return;
+      chime(parseInt(t.getAttribute('data-i'), 10) || 0, parseInt(t.getAttribute('data-n'), 10) || 1);
+    }, true);
   }catch(_){}
 })();
 // 稀有度定案(2026-07-03 老師裁決):SSR 8 / SR 13 / R 7
