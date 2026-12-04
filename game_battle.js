@@ -19769,8 +19769,8 @@ function _BV_RAW(fn){
 window._BV_RAW = _BV_RAW;
 window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   // 英雄名(依爆發施法者 name) → 爆發時播放
-  '藝天使．克雷爾': { url: _BV_RAW('天界彩繪動畫.mp4') },
-  '主神奧汀':       { url: _BV_RAW('諸神的黃昏.mp4') },
+  '藝天使．克雷爾': { url: _BV_RAW('天界彩繪動畫.mp4'), skinUrls:{ ur_claire_cst2:_BV_RAW('藝天使_星夜畫境動畫.mp4') } },
+  '主神奧汀':       { url: _BV_RAW('諸神的黃昏.mp4'), skinUrls:{ ur_odin_cst2:_BV_RAW('主神奧汀_北境狼王動畫.mp4') } },
   // ★ v4.40.0 — 大天狗(神威‧風獵動畫)。戰鬥爆發自動走 execBurst→_playBurstVideo;
   //   圖鑑欣賞自動走 _codexVideoUrlFor→_codexPlayHeroAnim。未來新增 SSR 爆發動畫只加一筆即雙處生效。
   '大天狗':         { url: _BV_RAW('神威風獵動畫.mp4') },
@@ -19812,12 +19812,12 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   //   標準流程一筆=戰鬥爆發+圖鑑欣賞雙處自動生效;冒險開戰預熱(game_adv.js ③)也自動納入。
   //   三位皆玩家 UR 英雄、無 BOSS 版 → 不帶 bossSide。影片全程只有音效、無音樂無人聲(2026-10-18 裁定)。
   //   檔案為 540×960 faststart 輕量版(各約 1.4～1.9MB);本筆上線前尚無玩家抓過這三個檔名,不需 bump _BV_ASSET_VER。
-  '天照大神': { url: _BV_RAW('天照大神動畫.mp4') },
+  '天照大神': { url: _BV_RAW('天照大神動畫.mp4'), skinUrls:{ ur_amaterasu_cst2:_BV_RAW('天照大神_夏祭花火動畫.mp4') } },
   '月讀大神': { url: _BV_RAW('月讀大神動畫.mp4') },
-  '究極神兵': { url: _BV_RAW('究極神兵動畫.mp4') },
+  '究極神兵': { url: _BV_RAW('究極神兵動畫.mp4'), skinUrls:{ ur_shinhei_cst2:_BV_RAW('究極神兵_赤焰決戰型態動畫.mp4') } },
   // ★ v5.391.0 — 第七、八隻 UR 爆發動畫(2026-11-13 老師 Google Vids 生成;540×960 輕量版;新檔名、無舊快取 ⇒ 不需 bump _BV_ASSET_VER)
-  '媽祖': { url: _BV_RAW('媽祖動畫.mp4') },
-  '鄭成功': { url: _BV_RAW('鄭成功動畫.mp4') },
+  '媽祖': { url: _BV_RAW('媽祖動畫.mp4'), skinUrls:{ ur_mazu_cst2:_BV_RAW('媽祖_海天巡航動畫.mp4') } },
+  '鄭成功': { url: _BV_RAW('鄭成功動畫.mp4'), skinUrls:{ ur_koxinga_cst2:_BV_RAW('鄭成功_延平破浪動畫.mp4') } },
   // ★ v5.412.0(2026-11-15)— 中國關《繪卷新章》七位 SSR 爆發動畫(老師 Gemini 生成、Claude 剪成 6 秒 540×960 輕量版;只有音效)。
   //   標準流程一筆=戰鬥爆發+圖鑑欣賞雙處自動生效;七位皆招募英雄、無 BOSS 版 ⇒ 不帶 bossSide;新檔名無舊快取 ⇒ 不需 bump _BV_ASSET_VER。
   //   影片未上傳前 _playBurstVideo 的 onerror/5s 兜底自動退回 BURST_GIF_DB 既有 GIF。
@@ -19897,7 +19897,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '喚龍使‧蜜鶴林':  { url: _BV_RAW('喚龍使‧蜜鶴林動畫.mp4') },
   // ★ v5.496.0(老師 11-30)魔劍姬動畫拆兩段:第一段=爆發「魔尊覺醒」時播(本筆,新檔名);
   //   第二段=爆發後 0 消耗 S1「神魔滅殺」點選敵方目標後播(_SKILL_VIDEO_DB 的 神魔滅斬動畫.mp4,同檔名換片 ⇒ _BV_ASSET_VER '8'→'9')
-  '魔劍姬‧伊莉雅':  { url: _BV_RAW('魔劍姬‧伊莉雅動畫.mp4') },
+  '魔劍姬‧伊莉雅':  { url: _BV_RAW('魔劍姬‧伊莉雅動畫.mp4'), skinUrls:{ ur_ilya_cst2:_BV_RAW('魔劍姬_白銀聖劍姬動畫.mp4') } },
   // ★ v5.501.0(老師 11-30 23:52)R 卡爆發動畫(第 1 批 4 位;新檔名,不需 bump _BV_ASSET_VER;美人魚‧角角同檔名換片 ⇒ '9'→'10')
   '電腦繪圖師':     { url: _BV_RAW('電腦繪圖師動畫.mp4'), skinUrls: { graphic_boy_lv10: _BV_RAW('電腦繪圖師_LV10男孩動畫.mp4') } },   /* ★ v5.529.0 異性版/Lv 造型專屬爆發動畫 */
   '程式設計師':     { url: _BV_RAW('程式設計師動畫.mp4'), skinUrls: { quantum_code: _BV_RAW('程式設計師_量子編碼動畫.mp4') } },   /* ★ v5.528.0 商店皮膚「量子編碼」專屬爆發動畫 */
