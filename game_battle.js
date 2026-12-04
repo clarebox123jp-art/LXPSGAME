@@ -7719,6 +7719,17 @@ function newHero(name,side,pos){
       }
     }
   }catch(_eCnBuff){ console.warn('[v5.62.0 中國關敵人強化]', _eCnBuff); }
+  // ★ v5.549.0 台灣第三章部族傳說試煉(BOSS+精英):難度對齊中國關,同樣 HP×2、攻擊/特技/速度×1.5(守門:冒險+台灣關+p2+第三章敵人名單)
+  try{
+    if(side === 'p2' && (typeof _adventureMode !== 'undefined' && _adventureMode)
+       && (typeof _adventureStage !== 'undefined' && _adventureStage === 'taiwan')
+       && Array.isArray(window._TWI_ENEMY_NAMES) && window._TWI_ENEMY_NAMES.indexOf(name) >= 0){
+      _hp  = Math.max(1, Math.floor(_hp  * CHINA_ENEMY_HP_MULT));
+      _atk = Math.max(1, Math.floor(_atk * CHINA_ENEMY_ATK_MULT));
+      _sp  = Math.max(1, Math.floor(_sp  * CHINA_ENEMY_ATK_MULT));
+      _spd = Math.max(1, Math.floor(_spd * CHINA_ENEMY_ATK_MULT));
+    }
+  }catch(_eTwiBuff){ console.warn('[v5.549.0 第三章敵人強化]', _eTwiBuff); }
   return (function(){
     const _h = {
     name,side,pos,
@@ -58600,7 +58611,8 @@ function startTurn(){
   // ★ v3.14.6 — PvP 連線對戰:① 握手閘門(編組完成、雙方隊伍未交換前攔下,等握手)
   //   ② 房主每手推送(host 在每位行動者回合開始時推送權威戰局 wire,內含自我守門)
   try{ if(typeof window._pvpSyncGate === 'function' && window._pvpSyncGate()) return; }catch(_ePvpGate){}
-  try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && typeof window._cn2RoundBond === 'function') window._cn2RoundBond(); }catch(_eCn2Rb1){}   // ★ v5.295.0 第 1 回合:羈絆橫幅+師徒能量(PvP 閘門之後;之後由 nextRound 每回合呼叫,內部每回合只算一次)
+  try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && typeof window._cn2RoundBond === 'function') window._cn2RoundBond(); }catch(_eCn2Rb1){}
+  try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && typeof window._twiBattleStart === 'function') window._twiBattleStart(); }catch(_eTwiBs){}   // ★ v5.549.0 部族羈絆宣告＋第 1 回合 HP 快照   // ★ v5.295.0 第 1 回合:羈絆橫幅+師徒能量(PvP 閘門之後;之後由 nextRound 每回合呼叫,內部每回合只算一次)
   // ★ v5.282.0 — 英魂陣型:戰鬥開始(round 1)依出戰成員判定一次(之後成員倒下陣型不變),G._fmDone 防重複
   //   位置在 PvP 閘門之後、房主推送之前 ⇒ 第一次推送就帶著陣型與加成後的 HP
   try{
@@ -83131,9 +83143,20 @@ window._buildTaiwanBossTeam = function(bossId){
   if(!boss) return [];
   const bossElem = TAIWAN_BOSS_ELEMENT[bossId] || 'fire';
   // 單獨 BOSS 陣容(pos=0)
-  return [
+  const _team = [
     { name: boss.name, element: bossElem, isMainBoss: true },
   ];
+  // ★ v5.549.0 第三章部族傳說試煉:BOSS 後面帶 2 隻「精英・」小怪同場(老師:同行小怪提高成精英、難度對齊中國關)
+  try{
+    const _twiB = (window._TWI && window._TWI.byBossId) ? window._TWI.byBossId[bossId] : null;
+    if(_twiB && Array.isArray(_twiB.minions)){
+      _twiB.minions.forEach(function(m){
+        const en = window._TWI.eliteOf ? window._TWI.eliteOf(m) : null;
+        if(en && typeof HERO_DB !== 'undefined' && HERO_DB[en]) _team.push({ name: en, element: (window._TWI.elites[en] || {}).elem || bossElem, isElite: true });
+      });
+    }
+  }catch(_eTwiEl){ console.warn('[v5.549.0 第三章精英小怪]', _eTwiEl); }
+  return _team;
 };
 
 window._TAIWAN_BOSS_DROPS = {
@@ -94725,5 +94748,279 @@ window._FM_DEFS = {
   }
 })();
 // ★★★ v5.541.0 台灣部族傳說勇士 獨特機制 END ★★★
+
+// ★★★ v5.549.0 部族勇士強化:6 種新機制 + 部族羈絆 + 災禍球靈厄運傳染(老師 2026-12-04「照建議」)★★★
+//   瓦旦   戰鬥任務:射中 10 箭完成 1 次 ⇒ 能量+1、敵方全體造成傷害永久 -5%(最多 -20%)
+//   比勇   元素反應:火屬性傷害打到水屬性/遲緩中的對手 ⇒ 蒸氣爆(特技60%＋破防1回合,每敵每回合1次)
+//   馬耀   護盾轉傷害:全部落出擊最後以我方護盾總量40%打1名對手(必中)
+//   拉瓦斯 連擊計數:刺球數滿12 ⇒ 五年大福(4 顆全福球＋全隊攻擊強化2回合)
+//   巴冷   時間回溯:蛇王之盾後,HP 比 2 回合前掉最多的夥伴回到 2 回合前的 HP,並解除這段期間被上的不利狀態
+//   希瑪拉歐 全場天氣:飛魚季「漲潮」我方水傷+15%、敵方速度-10%;非飛魚季「平靜海」雙方治療+20%
+//   部族羈絆:隊上部族勇士 2/3/4 位 ⇒ 受傷-5% / 每回合回3%HP / 傷害+10%
+//   災禍球靈 厄運傳染:對手倒下時不利狀態傳給他HP最低的夥伴
+//   鬥技場一律減半。狀態綁戰鬥序號 _cstBidD(),不寫存檔、不碰雲端。
+;(function(){
+  var W = window;
+  function _alive(arr){ return (arr || []).filter(function(x){ return x && x.curHp > 0; }); }
+  function _bid(){ try{ return _cstBidD(); }catch(_){ return 0; } }
+  function _rd(){ try{ return (typeof G !== 'undefined' && G && G.round) || 1; }catch(_){ return 1; } }
+  function _say(m){ try{ log(m); }catch(_){} }
+  function _ban(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffd27a', ms || 900); }catch(_){} }
+  function _rc(h){ try{ if(h) renderCard(h); }catch(_){} }
+  function _rnd(a){ return a.length ? a[Math.floor(Math.random() * a.length)] : null; }
+  function _spv(a){ try{ return W._lxpsSpv(a); }catch(_){ return Math.floor(((a && a.sp) || 0) * (1 + ((a && a.sp) || 0) * 0.01)); } }
+  function _atkv(a){ return Math.floor(((a && a.atk) || 0) * (1 + ((a && a.atk) || 0) * 0.01)); }
+  function _arena(){ try{ return (typeof _adventureMode === 'undefined') || !_adventureMode; }catch(_){ return false; } }
+  function _half(v){ return _arena() ? v / 2 : v; }
+  function _st(h){ if(!h) return {}; var b = _bid(); if(!h._twiM2 || h._twiM2.bid !== b) h._twiM2 = { bid:b }; return h._twiM2; }
+  function _gs(){ var b = _bid(); if(typeof G === 'undefined' || !G) return { quest:{}, steam:{}, hist:{p1:{},p2:{}}, bondAnn:{} }; if(!G._twiS2 || G._twiS2.bid !== b) G._twiS2 = { bid:b, quest:{}, steam:{}, hist:{p1:{},p2:{}}, bondAnn:{} }; return G._twiS2; }
+  function _trait(h, k){ try{ var tl = W._cn2TraitsOf ? W._cn2TraitsOf(h) : null; if(!tl || (W._cn2TraitOff && W._cn2TraitOff(h))) return null; for(var i = 0; i < tl.length; i++){ if(tl[i] && tl[i].k === k) return tl[i]; } }catch(_){} return null; }
+  function _heal(h, amt, by){
+    if(!h || h.curHp <= 0 || !(amt > 0)) return 0;
+    var b0 = h.curHp;
+    try{ doHeal(h, Math.max(1, Math.floor(amt)), { actor: by || h, isHeal:true, noDice:true, noWarhorn:true }); }
+    catch(_){ h.curHp = Math.min(h.hp, h.curHp + Math.floor(amt)); }
+    _rc(h); return Math.max(0, h.curHp - b0);
+  }
+  function _buff(h, b, d){ try{ if(W._cn2ApplyBuff) W._cn2ApplyBuff(h, { b:b, d:d || 1 }); else addBuff(h, b, d || 1); }catch(_){} }
+  function _hit(a, t, amt, elem, extra){
+    if(!t || t.curHp <= 0) return;
+    var o = { actor:a, isSkill:true, element:elem, elem:elem, noCounter:true };
+    if(extra) for(var k in extra) o[k] = extra[k];
+    try{ doDmg(t, Math.max(1, Math.floor(amt)), o); }catch(_e){ console.warn('[TWI2 hit]', _e); }
+    _rc(t);
+  }
+  function _fish(){ try{ return W._twiFishSeason ? W._twiFishSeason() : true; }catch(_){ return true; } }
+  function _heroNames(){ try{ return (W._TWI && W._TWI.heroNames) || []; }catch(_){ return []; } }
+  // 部族羈絆人數(出戰名單內,不論存活)
+  function _bond(side){ try{ var hn = _heroNames(); return (G[side] || []).filter(function(x){ return x && hn.indexOf(x.name) >= 0; }).length; }catch(_){ return 0; } }
+  function _seaOf(side){ var x = _alive(G[side]).filter(function(h){ return _trait(h, 'twiSea'); })[0]; return x ? { h:x, t:_trait(x, 'twiSea') } : null; }
+  // HP/不利狀態快照(每回合開始一次)
+  function _snap(){
+    var S = _gs(), r = _rd();
+    ['p1','p2'].forEach(function(sd){
+      (G[sd] || []).forEach(function(h){
+        if(!h || !h.name) return;
+        var L = S.hist[sd][h.name] || (S.hist[sd][h.name] = []);
+        if(L.length && L[L.length - 1].r === r) return;
+        L.push({ r:r, hp:h.curHp, st:(h.status || []).map(function(x){ return x && x.type; }) });
+        if(L.length > 4) L.shift();
+      });
+    });
+  }
+  // 漲潮:敵方速度 -10%(季節或希瑪拉歐倒下時還原)
+  function _tide(){
+    var b = _bid();
+    ['p1','p2'].forEach(function(sd){
+      var opp = sd === 'p1' ? 'p2' : 'p1', sea = _seaOf(sd), on = !!(sea && _fish());
+      (G[opp] || []).forEach(function(h){
+        if(!h) return;
+        var tg = h._twiTide && h._twiTide.bid === b ? h._twiTide : null;
+        if(on && !tg && h.curHp > 0){
+          var d = Math.max(1, Math.floor((h.spd || 0) * _half(sea.t.spd || 10) / 100));
+          h.spd = Math.max(1, (h.spd || 0) - d); h._twiTide = { bid:b, d:d }; _rc(h);
+        } else if(!on && tg){
+          h.spd = (h.spd || 0) + tg.d; h._twiTide = null; _rc(h);
+        }
+      });
+      if(on && !_st(sea.h).tideAnn){ _st(sea.h).tideAnn = _rd(); _say('🌊 [' + sea.h.name + '] 全場天氣「漲潮」:我方水屬性傷害+' + _half(sea.t.dmg || 15) + '%,敵方全體速度-' + _half(sea.t.spd || 10) + '%!'); }
+      if(sea && !on && _st(sea.h).tideAnn){ _st(sea.h).tideAnn = 0; _say('🌅 [' + sea.h.name + '] 全場天氣「平靜海」:敵我雙方受到的治療+' + _half(sea.t.heal || 20) + '%!'); }
+    });
+  }
+
+  // ════════ 第 1 回合:羈絆宣告＋快照＋天氣 ════════
+  W._twiBattleStart = function(){
+    try{
+      if(typeof G === 'undefined' || !G) return;
+      var S = _gs();
+      ['p1','p2'].forEach(function(sd){
+        var n = _bond(sd);
+        if(n >= 2 && !S.bondAnn[sd]){
+          S.bondAnn[sd] = 1;
+          var fx = ['受到的傷害-' + _half(5) + '%'];
+          if(n >= 3) fx.push('每回合開始恢復最大HP ' + _half(3) + '%');
+          if(n >= 4) fx.push('造成的傷害+' + _half(10) + '%');
+          _say('🪶 部族羈絆 ×' + n + '!部族勇士並肩作戰:' + fx.join('、') + '!');
+          var hn = _heroNames();
+          (G[sd] || []).forEach(function(h){ if(h && hn.indexOf(h.name) >= 0) _ban(h, '🪶 部族同心 ×' + n, '#ffd27a', 1200); });
+        }
+      });
+      _snap(); _tide();
+    }catch(_e){ console.warn('[v5.549.0 TWI 開場]', _e); }
+  };
+
+  // ════════ 每回合開始 ════════
+  var _rp0 = W._twiRoundProc;
+  W._twiRoundProc = function(){
+    var r0 = (typeof G !== 'undefined' && G && G._twiS2 && G._twiS2.bid === _bid()) ? G._twiS2.lastR : null;
+    try{ if(typeof _rp0 === 'function') _rp0.apply(this, arguments); }catch(_e0){ console.warn('[v5.549.0 TWI 回合(原)]', _e0); }
+    try{
+      if(typeof G === 'undefined' || !G) return;
+      var S = _gs();
+      if(S.lastR === _rd()) return; S.lastR = _rd();
+      if(!S.bondAnn.p1 && !S.bondAnn.p2) W._twiBattleStart();
+      ['p1','p2'].forEach(function(sd){
+        if(_bond(sd) >= 3){
+          var pc = _half(3), tot = 0;
+          _alive(G[sd]).forEach(function(h){ tot += _heal(h, h.hp * pc / 100, h); });
+          if(tot > 0) _say('🪶 部族羈絆:全隊各恢復最大HP ' + pc + '%!');
+        }
+      });
+      _snap(); _tide();
+    }catch(_e){ console.warn('[v5.549.0 TWI 回合]', _e); }
+  };
+
+  // ════════ 技能 fx 新鍵 ════════
+  var _rf0 = W._twiRunFx;
+  W._twiRunFx = function(a, fx, side, opts){
+    try{ if(typeof _rf0 === 'function') _rf0.apply(this, arguments); }catch(_e0){ console.warn('[v5.549.0 TWI fx(原)]', _e0); }
+    try{
+      if(!a || !fx || typeof G === 'undefined' || !G) return;
+      opts = opts || {};
+      var S = _gs(), opp = side === 'p1' ? 'p2' : 'p1';
+      var mult = (typeof opts.mult === 'number' && opts.mult > 0) ? opts.mult : 1;
+      // 瓦旦 戰鬥任務
+      var qt = fx.twiQuest ? _trait(a, 'twiQuest') : null;
+      if(qt){
+        var q = S.quest[side] || (S.quest[side] = { hits:0, n:0 });
+        var mx = Math.floor((qt.max || 20) / (qt.v || 5)), per = qt.per || 10;
+        if(q.n < mx){
+          var k = fx.twiQuest === 'split' ? Math.max(1, _alive(G[opp]).length) : (+fx.twiQuest || 0);
+          q.hits += k;
+          var done = 0;
+          while(q.hits >= per && q.n < mx){ q.hits -= per; q.n++; done++; }
+          if(done){
+            var e0 = G.energy[side] || 0; G.energy[side] = Math.min(10, e0 + done);
+            _say('🏹☀️ [' + a.name + '] 戰鬥任務「射下第二個太陽」完成!(第 ' + q.n + ' 次)我方能量 +' + (G.energy[side] - e0) + ',敵方全體造成的傷害永久降低 ' + _half(q.n * (qt.v || 5)) + '%!');
+            _ban(a, '🏹 任務完成 ' + q.n + '/' + mx, '#ffcf6a', 1300);
+            try{ if(typeof showPopup === 'function') showPopup(a, '+' + done + 'E', 'energy'); }catch(_){}
+          } else _say('🏹 [' + a.name + '] 射日任務進度:' + q.hits + '/' + per + ' 箭(已完成 ' + q.n + ' 次)');
+        }
+      }
+      // 馬耀 芒草盾擊
+      if(fx.twiBash){
+        var tot = 0;
+        _alive(G[side]).forEach(function(f){ (f.buffs || []).forEach(function(b){ if(b && b.type === 'shield' && b.val > 0) tot += b.val; }); });
+        var tg = _rnd(_alive(G[opp]));
+        if(tot > 0 && tg){
+          var amt = tot * (fx.twiBash.p || 40) / 100 * mult; amt = _half(amt);
+          _say('🌾💥 [' + a.name + '] 芒草盾擊!全隊護盾共 ' + tot + ' 點,化成力量撞向 [' + tg.name + ']!');
+          _ban(a, '🌾 芒草盾擊', '#9be0ff', 1000);
+          _hit(a, tg, amt, 'water', { skillLabel:'芒草盾擊', mustHit:true, ignoreEvasion:true });
+        }
+      }
+      // 巴冷 鬼湖倒影
+      if(fx.twiRewind){
+        var back = fx.twiRewind.back || 2, r = _rd(), best = null, bestD = 0, bestSnap = null;
+        _alive(G[side]).forEach(function(f){
+          var L = (S.hist[side] || {})[f.name] || [];
+          var sn = null;
+          for(var i = 0; i < L.length; i++){ if(L[i].r <= r - back){ sn = L[i]; } }
+          if(!sn && L.length) sn = L[0];
+          if(!sn) return;
+          var d = sn.hp - f.curHp;
+          if(d > bestD){ bestD = d; best = f; bestSnap = sn; }
+        });
+        if(best){
+          var got = _heal(best, _half(bestD), a);
+          var keep = bestSnap.st || [], before = (best.status || []).length;
+          if(Array.isArray(best.status)) best.status = best.status.filter(function(x){ return x && keep.indexOf(x.type) >= 0; });
+          var rm = before - (best.status || []).length;
+          _rc(best);
+          _say('🪞🌸 [' + a.name + '] 鬼湖倒影!湖面映出 ' + back + ' 回合前的 [' + best.name + ']:恢復 ' + got + ' HP' + (rm > 0 ? ',並解除這段期間被上的 ' + rm + ' 個不利狀態' : '') + '!');
+          _ban(best, '🪞 時間回溯', '#c8b0ff', 1100);
+        }
+      }
+      // 拉瓦斯 刺球數
+      var ct = _trait(a, 'twiCombo');
+      if(ct && (fx.twiBall || (fx.dmg && a.side === side))){
+        var add = ((fx.dmg && fx.dmg.t !== 'split' && fx.dmg.t !== 'all') ? (fx.dmg.h || 1) : 0) + (fx.twiBall ? (fx.twiBall.n || 0) : 0);
+        if(add > 0){
+          var s = _st(a), need = ct.n || 12;
+          s.combo = (s.combo || 0) + add;
+          if(s.combo >= need){
+            s.combo = 0;
+            var nb = _arena() ? 2 : 4;
+            _say('🎋🌟 [' + a.name + '] 刺球數滿 ' + need + '!發動「五年大福」:' + nb + ' 顆藤球全部是福球!');
+            _ban(a, '🌟 五年大福!', '#ffe07a', 1300);
+            for(var j = 0; j < nb; j++){ var f2 = _rnd(_alive(G[side])); if(!f2) break; _heal(f2, _atkv(a) * 0.4 * mult, a); _buff(f2, 'dmgup', 1); _ban(f2, '🎋 福球!', '#ffe07a', 800); }
+            _alive(G[side]).forEach(function(f){ _buff(f, 'dmgup', 2); });
+          } else _say('🎋 [' + a.name + '] 刺球數 ' + s.combo + '/' + need);
+        }
+      }
+    }catch(_e){ console.warn('[v5.549.0 TWI fx]', _e); }
+  };
+
+  // ════════ doDmg 外層:任務減傷/羈絆/漲潮(前)、蒸氣爆/厄運傳染(後)════════
+  if(typeof doDmg === 'function'){
+    var _o = doDmg;
+    doDmg = function(target, rawDmg, opts){
+      var act = opts && opts.actor, pre = null, wasAlive = !!(target && target.curHp > 0);
+      try{
+        if(wasAlive && typeof G !== 'undefined' && G && typeof rawDmg === 'number' && rawDmg > 0 && act && act.side && act.side !== target.side){
+          var S = _gs(), f = 1;
+          var q = S.quest[target.side];
+          if(q && q.n > 0){ var qt = null; _alive(G[target.side]).concat(G[target.side] || []).some(function(h){ qt = _trait(h, 'twiQuest'); return !!qt; }); f *= 1 - _half(q.n * ((qt && qt.v) || 5)) / 100; }
+          if(_bond(target.side) >= 2) f *= 1 - _half(5) / 100;
+          if(_bond(act.side) >= 4) f *= 1 + _half(10) / 100;
+          var el = (opts && (opts.element || opts.elem)) || act.element;
+          if(el === 'water' && _fish()){ var sea = _seaOf(act.side); if(sea) f *= 1 + _half(sea.t.dmg || 15) / 100; }
+          if(f !== 1) rawDmg = Math.max(1, Math.floor(rawDmg * f));
+          if(Array.isArray(target.status)) pre = target.status.slice();
+        }
+      }catch(_ePre){}
+      var args = Array.prototype.slice.call(arguments); args[1] = rawDmg;
+      var r = _o.apply(this, args);
+      try{
+        if(act && target && act.side !== target.side && typeof G !== 'undefined' && G){
+          var S2 = _gs();
+          // 蒸氣爆
+          var tsm = (!opts || !opts._twiSteam) ? _trait(act, 'twiSteam') : null;
+          var el2 = (opts && (opts.element || opts.elem)) || act.element;
+          if(tsm && el2 === 'fire' && target.curHp > 0 && act.curHp > 0){
+            var wet = target.element === 'water' || (target.status || []).some(function(x){ return x && x.type === 'spddown'; });
+            var key = _bid() + ':' + _rd() + ':' + target.side + ':' + target.name;
+            if(wet && !S2.steam[key]){
+              S2.steam[key] = 1;
+              _say('💨 [' + act.name + '] 火水相遇!蒸氣爆炸開了 [' + target.name + ']!');
+              _ban(target, '💨 蒸氣爆', '#e0f0ff', 900);
+              _hit(act, target, _half(_spv(act) * (tsm.p || 60) / 100), 'fire', { skillLabel:'蒸氣爆', _twiSteam:true, isAoe:false });
+              if(target.curHp > 0 && W._cn2ApplySt) W._cn2ApplySt(target, { st:'breakDef', d:1 });
+            }
+          }
+          // 厄運傳染
+          if(wasAlive && target.curHp <= 0 && pre && pre.length){
+            var opp = target.side === 'p1' ? 'p2' : 'p1';
+            var src = _alive(G[opp]).filter(function(h){ return _trait(h, 'twiContagion'); })[0];
+            if(src){
+              var rec = _alive(G[target.side]).sort(function(x, y){ return x.curHp - y.curHp; })[0];
+              if(rec && W._cn2ApplySt){
+                var n = 0;
+                pre.forEach(function(x){ if(!x || !x.type) return; try{ W._cn2ApplySt(rec, { st:x.type, d:Math.max(1, x.dur || 1) }); n++; }catch(_){} });
+                if(n){ _say('🌀 [' + src.name + '] 厄運傳染![' + target.name + '] 身上的 ' + n + ' 個不利狀態傳給了 [' + rec.name + ']!'); _ban(rec, '🌀 厄運傳染', '#c080ff', 1000); }
+              }
+            }
+          }
+        }
+      }catch(_ePost){ console.warn('[v5.549.0 TWI doDmg]', _ePost); }
+      return r;
+    };
+  }
+
+  // ════════ doHeal 外層:平靜海(非飛魚季)雙方治療 +20% ════════
+  if(typeof doHeal === 'function'){
+    var _h0 = doHeal;
+    doHeal = function(target, rawAmt, opts){
+      try{
+        if(typeof rawAmt === 'number' && rawAmt > 0 && typeof G !== 'undefined' && G && !_fish()){
+          var sea = _seaOf('p1') || _seaOf('p2');
+          if(sea){ var args = Array.prototype.slice.call(arguments); args[1] = Math.floor(rawAmt * (1 + _half(sea.t.heal || 20) / 100)); return _h0.apply(this, args); }
+        }
+      }catch(_){}
+      return _h0.apply(this, arguments);
+    };
+  }
+})();
+// ★★★ v5.549.0 部族勇士強化 END ★★★
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_battle.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
