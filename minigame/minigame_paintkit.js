@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.8' };   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.2.9' };   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -684,25 +684,37 @@ K.palmGuard = function(o){
    .seg(ctx, src, a, b, w, al, lk):從 a 到 b 一顆一顆蓋軟邊圓點;src = 要取色的畫布(通常就是作用圖層本身);lk = 阿爾法鎖定(只畫在有顏色的地方)
    取色:把取色範圍縮到 6×6 小畫布再讀像素(很省),用透明度加權平均;透明的地方不改變筆上的顏色。 */
 K.mixer = function(o){
-  var M = { amt: clamp(o.amt == null ? 0.5 : o.amt, 0, 1), rng: clamp(o.rng == null ? 0.5 : o.rng, 0, 1) }, tc = document.createElement('canvas'), tx, n = 0;
+  var M = { amt: clamp(o.amt == null ? 0.5 : o.amt, 0, 1), rng: clamp(o.rng == null ? 0.5 : o.rng, 0, 1) };
   var h = String(o.hex || '#000000').replace('#', ''); if(h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
   M.b = { r: parseInt(h.substr(0, 2), 16) || 0, g: parseInt(h.substr(2, 2), 16) || 0, b: parseInt(h.substr(4, 2), 16) || 0 }; M.c = { r: M.b.r, g: M.b.g, b: M.b.b };
-  tc.width = tc.height = 6; try{ tx = tc.getContext('2d', { willReadFrequently: true }); }catch(e){ tx = null; } if(!tx) tx = tc.getContext('2d');
-  function sample(src, x, y, R){ var d, i, sr = 0, sg = 0, sb = 0, sa = 0, a, sw = src.width, sh = src.height, x0 = Math.max(0, Math.floor(x - R)), y0 = Math.max(0, Math.floor(y - R)), x1 = Math.min(sw, Math.ceil(x + R)), y1 = Math.min(sh, Math.ceil(y + R));
-    if(x1 - x0 < 1 || y1 - y0 < 1) return null;
-    try{ tx.clearRect(0, 0, 6, 6); tx.drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, 6, 6); d = tx.getImageData(0, 0, 6, 6).data; }catch(e){ return null; }
-    for(i = 0; i < d.length; i += 4){ a = d[i + 3]; sr += d[i] * a; sg += d[i + 1] * a; sb += d[i + 2] * a; sa += a; }
-    if(sa < 1) return { a: 0 }; return { r: sr / sa, g: sg / sa, b: sb / sa, a: sa / (36 * 255) }; }
+  /* ★ v1.2.9(2026-12-04・老師「混色筆用起來卡卡的不順」)— 原本每 1~2 顆圓點就從畫布讀一次像素(drawImage→getImageData),
+     每讀一次都要等顯示卡把前面的筆跡畫完再送回來,一筆上百次 ⇒ 卡。改成:畫布切成 128×128 小格,這一筆第一次碰到某一格才讀一次、記在記憶體,
+     之後取色都在記憶體裡算(一筆通常只讀幾格);圓點間距 0.25→0.3 筆寬、不再每顆 save/restore。 */
+  var TS = 128, tiles = {}, srcC = null;
+  function tile(src, tx, ty){ var k = tx + '_' + ty, t = tiles[k], w, hh;
+    if(t !== undefined) return t;
+    w = Math.min(TS, src.width - tx * TS); hh = Math.min(TS, src.height - ty * TS); t = null;
+    if(w > 0 && hh > 0){ try{ t = { d: src.getContext('2d').getImageData(tx * TS, ty * TS, w, hh).data, w: w }; }catch(e){ t = null; } }
+    tiles[k] = t; return t; }
+  function sample(src, x, y, R){ var i, j, px, py, t, q, a, sr = 0, sg = 0, sb = 0, sa = 0, cnt = 0, sw = src.width, sh = src.height, x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(sw - 1, x + R), y1 = Math.min(sh - 1, y + R);
+    if(src !== srcC){ tiles = {}; srcC = src; }
+    if(x1 - x0 < 0.5 || y1 - y0 < 0.5) return null;
+    for(j = 0; j < 6; j++){ py = Math.floor(y0 + (y1 - y0) * (j + 0.5) / 6); for(i = 0; i < 6; i++){ px = Math.floor(x0 + (x1 - x0) * (i + 0.5) / 6);
+      t = tile(src, Math.floor(px / TS), Math.floor(py / TS)); cnt++; if(!t) continue;
+      q = ((py % TS) * t.w + (px % TS)) * 4; a = t.d[q + 3]; sr += t.d[q] * a; sg += t.d[q + 1] * a; sb += t.d[q + 2] * a; sa += a; } }
+    if(sa < 1) return { a: 0 }; return { r: sr / sa, g: sg / sa, b: sb / sa, a: sa / (cnt * 255) }; }
   M.col = function(){ return 'rgb(' + Math.round(M.c.r) + ',' + Math.round(M.c.g) + ',' + Math.round(M.c.b) + ')'; };
   /* 一顆圓點:先沾底下的顏色、再慢慢補回一點筆的顏色(混色程度越低補越多),最後蓋上去 */
-  M.dab = function(ctx, src, x, y, r, al, lk){ var s, k, g, col;
-    if(M.amt > 0 && (n++ % 2 === 0 || r > 18)){ s = sample(src, x, y, Math.max(1.5, r * (0.6 + 2.4 * M.rng))); if(s && s.a > 0.01){ k = M.amt * 0.55 * Math.min(1, s.a * 1.3); M.c.r += (s.r - M.c.r) * k; M.c.g += (s.g - M.c.g) * k; M.c.b += (s.b - M.c.b) * k; } }
-    k = (1 - M.amt) * 0.12; M.c.r += (M.b.r - M.c.r) * k; M.c.g += (M.b.g - M.c.g) * k; M.c.b += (M.b.b - M.c.b) * k;
-    col = M.col(); ctx.save(); if(lk) ctx.globalCompositeOperation = 'source-atop';
-    g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(0.55, col); g.addColorStop(1, 'rgba(' + Math.round(M.c.r) + ',' + Math.round(M.c.g) + ',' + Math.round(M.c.b) + ',0)');
-    ctx.globalAlpha = clamp(al, 0.02, 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
-  M.seg = function(ctx, src, a, b, w, al, lk){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), r = Math.max(1, w / 2), nn = Math.max(1, Math.ceil(d / Math.max(0.8, r * 0.25))), i, u;
-    for(i = 1; i <= nn; i++){ u = i / nn; M.dab(ctx, src, a.x + dx * u, a.y + dy * u, r, al, lk); } };
+  M.dab = function(ctx, src, x, y, r, al, lk){ var s, k, g, col, cr, cg, cb;
+    if(M.amt > 0){ s = sample(src, x, y, Math.max(1.5, r * (0.6 + 2.4 * M.rng))); if(s && s.a > 0.01){ k = M.amt * 0.33 * Math.min(1, s.a * 1.3); M.c.r += (s.r - M.c.r) * k; M.c.g += (s.g - M.c.g) * k; M.c.b += (s.b - M.c.b) * k; } }
+    k = (1 - M.amt) * 0.14; M.c.r += (M.b.r - M.c.r) * k; M.c.g += (M.b.g - M.c.g) * k; M.c.b += (M.b.b - M.c.b) * k;
+    cr = Math.round(M.c.r); cg = Math.round(M.c.g); cb = Math.round(M.c.b); col = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
+    g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(0.55, col); g.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    ctx.globalAlpha = clamp(al, 0.02, 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+  M.seg = function(ctx, src, a, b, w, al, lk){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), r = Math.max(1, w / 2), nn = Math.max(1, Math.ceil(d / Math.max(0.8, r * 0.3))), i, u, ga = ctx.globalAlpha, gc = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = lk ? 'source-atop' : 'source-over';
+    for(i = 1; i <= nn; i++){ u = i / nn; M.dab(ctx, src, a.x + dx * u, a.y + dy * u, r, al, lk); }
+    ctx.globalAlpha = ga; ctx.globalCompositeOperation = gc; };
   return M;
 };
 /* 重播:把一筆的原始輸入重新跑一次(收筆時套「頭尾變細」整筆重畫) */
