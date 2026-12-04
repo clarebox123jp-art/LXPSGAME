@@ -7470,17 +7470,41 @@
   //   汙染 SSR/UR = 持有中、帳本只有別人 uid 的取得紀錄、沒有本人真正取得紀錄(本人 pollution_attrib「正式解鎖」不算,老師裁定一律回收)。
   //   _plReclaimList:要回收的英雄;_plKeepSet 改成「還沒回收的汙染英雄」⇒ 清紀錄時先留著別人紀錄當證據,英雄收回後再清。
   var _PL_NOT_GENUINE = { admin_delete:1, audit_error_recovered:1, migration_seal:1, pollution_attrib:1, player_confirmed:1, legacy_grandfather:1 };
-  var _plReclaimList = function(d, u12){
+  // ★ v5.545.0(2026-12-04・老師「被汙染的角色要確實收回」→ 實查發現清單 155 位/3118 隻,其中約一半「本人帳號比別人紀錄更早就持有」
+  //   ⇒ 老師裁定「只收可能真汙染」):本人永久擁有證明 heroOwnLedger_s(帳號 u 必須是本人)裡,這隻英雄最早的獲得/持有時間
+  //   (f/l/w,且晚於整帳重置分界 _lastResetAt)若早於「第一筆別人 uid 的取得紀錄」⇒ 先有自己的才混進別人紀錄 = 不是汙染,保留不收。
+  //   d._plLedgers(選填):呼叫端可放三槽各自的 heroOwnLedger_s 字串陣列,逐英雄取最早;沒有就只看 d.heroOwnLedger_s。
+  var _plOwnEarliest = function(d, u12){
+    var out = {}, cut = +(d && d._lastResetAt) || 0;
+    var list = (d && Array.isArray(d._plLedgers) && d._plLedgers.length) ? d._plLedgers : [d && d.heroOwnLedger_s];
+    list.forEach(function(raw){
+      var L = null; try{ L = (typeof raw === 'string' && raw) ? JSON.parse(raw) : null; }catch(_){ L = null; }
+      var H = (L && L.h && typeof L.h === 'object') ? L.h : null; if(!H) return;
+      Object.keys(H).forEach(function(n){
+        var e = H[n]; if(!e || typeof e !== 'object') return;
+        if(!e.u || String(e.u).slice(0, 12) !== u12) return;   // 不是本人帳號蓋的證明不算
+        [e.f, e.l, e.w].forEach(function(v){ v = +v || 0; if(v > cut && (!(out[n] > 0) || v < out[n])) out[n] = v; });
+      });
+    });
+    return out;
+  };
+  window._lxpsPlOwnEarliest = _plOwnEarliest;
+  var _plReclaimList = function(d, u12, keptOut){
     var own = {}, foreign = {};
     _plArr(d, '_heroUnlockHistory').forEach(function(e){
       if(!e || !e.name) return;
-      if(e.uid && String(e.uid).slice(0, 12) !== u12){ foreign[e.name] = 1; return; }
+      if(e.uid && String(e.uid).slice(0, 12) !== u12){ var _fa = +e.at || 0; if(!(foreign[e.name] > 0) || (_fa > 0 && _fa < foreign[e.name])) foreign[e.name] = _fa || foreign[e.name] || 1; return; }
       if(!_PL_NOT_GENUINE[String(e.source || '')]) own[e.name] = 1;
     });
     var init = {}; try{ (window._ARENA_INITIAL_HEROES || []).forEach(function(n){ init[n] = 1; }); }catch(_){}
+    var early = _plOwnEarliest(d, u12);
     return _plOwnedList(d).filter(function(n){
       if(!n || init[n] || !foreign[n] || own[n] || !_plHigh(n)) return false;
       try{ if(window._isProtagHero && window._isProtagHero(n)) return false; }catch(_){}
+      if(early[n] > 0 && early[n] < foreign[n]){   // ★ v5.545.0 本人較早就有 ⇒ 保留
+        if(Array.isArray(keptOut)) keptOut.push({ name: n, own: early[n], foreign: foreign[n] });
+        return false;
+      }
       return true;
     });
   };
@@ -7510,7 +7534,8 @@
         d._plU12 = u12;
         var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
         var keepS = _plKeepSet(d);
-        var reclaimHigh = _plReclaimList(d, u12);
+        var _ownEarlyK = [];   // ★ v5.545.0 本人較早就有、保留不收的
+        var reclaimHigh = _plReclaimList(d, u12, _ownEarlyK);
         _plArr(d, '_heroUnlockHistory').forEach(function(e){
           if(!_plStrip(e, u12, '_heroUnlockHistory', keepS)) return;
           nForeign++; nHero++;
@@ -7529,7 +7554,7 @@
         });
         var bk = null; try{ bk = (typeof d._pollutionStripBackup_s === 'string') ? JSON.parse(d._pollutionStripBackup_s) : null; }catch(_){ bk = null; }
         rows.push({ uid: uid, name: String(d.displayName || d.name || ''), email: String(d.email || ''),
-          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, reclaimHigh: reclaimHigh.map(function(n){ return { name: n, rar: _plRar(n) }; }), keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
+          foreign: nForeign, hero: nHero, tre: nTre, heroNames: Object.keys(heroNames), srcs: srcs, urOwned: ur, lowLegit: lowNeed, reclaimHigh: reclaimHigh.map(function(n){ return { name: n, rar: _plRar(n) }; }), ownEarly: _ownEarlyK.map(function(x){ return x.name; }), keptHigh: Object.keys(keepS).filter(function(n){ return lowNeed.indexOf(n) >= 0; }),
           backups: Array.isArray(bk) ? bk.length : 0 });
       }catch(_eRow){}
     });
@@ -7585,7 +7610,7 @@
   // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
   //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;
   //   打開工具先讀快取;版本不同才要求重新清查。
-  window._LXPS_PLC_RULE = 'v5.525.0';   /* ★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
+  window._LXPS_PLC_RULE = 'v5.545.0';   /* ★ v5.545.0 本人較早就有的保留(只收可能真汙染)｜★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
   window._fbAdminPlcCacheLoad = async function(){
     var sn = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'));
     if(!sn.exists()) return null;
