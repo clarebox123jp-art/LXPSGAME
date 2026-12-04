@@ -83170,10 +83170,10 @@ window._onTaiwanBossDefeated = function(){
   const _diff = (typeof _advPlayerDifficulty !== 'undefined') ? _advPlayerDifficulty : '普通';
   let _dropRate = 0.15; // 預設 普通 15%
   if(_diff && _diff.indexOf('沒自信') >= 0) _dropRate = 0.075;
-  // ★ v5.541.0 — 部族傳說試煉(台灣關第三章):第一次通過 ⇒ 傳說勇士必定加入,該勇士的至寶也必定掉落(老師:「各關卡可獲得該英雄的至寶」)
+  // ★ v5.541.0 — 部族傳說試煉(台灣關第三章):第一次通過 ⇒ 傳說勇士必定加入;該勇士的至寶 v5.547.0 起改 25% 掉落(沒掉落給賣錢物品安慰獎)
   const _twiStage = (window._TWI && window._TWI.byBossId) ? window._TWI.byBossId[bossId] : null;
   if(_twiStage){
-    _dropRate = 1;
+    _dropRate = 0.25;   // ★ v5.547.0 老師:「至寶不要百分百掉落,機率改成 25%」(不分難度;掉寶加成照常套用,上限 95%)
     try{
       const _twiHero = _twiStage.hero;
       const _twiOwned = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : [];
@@ -83232,7 +83232,7 @@ window._onTaiwanBossDefeated = function(){
     }
   }catch(_){}
 
-  if(_twiStage) _dropRate = 1;   // ★ v5.541.0 部族傳說:加成上限 0.95 不適用,必定掉落
+  // ★ v5.547.0 部族傳說至寶改 25%(原 v5.541.0 這裡強制 100%,已移除);勇士第一次通過仍必定加入
   // 已擁有 → 100% 給卷軸(避免空手而歸 + 加速練等)
   const _alreadyHas = !!_getTaiwanTreasureRecord(boss.treasure);
   const _rolledDrop = !_alreadyHas && (Math.random() < _dropRate);
