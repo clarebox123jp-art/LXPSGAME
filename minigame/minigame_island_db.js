@@ -50,7 +50,7 @@ window.ISL_DB = (function(){
   'use strict';
 
   var D = {};
-  D.VER = 'v1.544.0';   /* ★ v1.544.0 本檔未改內容,只跟 sea_db(D.FG 前景遮蔽)同步版號 */ void 'v1.542.0';   /* ★ v1.542.0 檔尾 D.DRESS_SLOTS/D.DRESS/D.DRESS_RULE(裝飾打扮)+公告 */ void 'v1.539.0';   /* ★ v1.539.0 進化食物小怪 10%、頭目 75% */ void 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
+  D.VER = 'v1.547.0';   /* ★ v1.547.0 裝飾品製作配方 D.DRESS_COST */ void 'v1.544.0';   /* ★ v1.544.0 本檔未改內容,只跟 sea_db(D.FG 前景遮蔽)同步版號 */ void 'v1.542.0';   /* ★ v1.542.0 檔尾 D.DRESS_SLOTS/D.DRESS/D.DRESS_RULE(裝飾打扮)+公告 */ void 'v1.539.0';   /* ★ v1.539.0 進化食物小怪 10%、頭目 75% */ void 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
   void 'v1.455.0';   /* ★ v1.455.0(2026-11-24・老師「荒島新增飢餓值」)— 本檔實質異動:檔尾新增 D.HUNGER/HUNGER_STAGE/FOOD_GRP/FOOD_FULL/PET_NO_FOOD/DIET/PET_DIET、新物品 🐛 bug(ITEM_ORDER/SHOP.sell/4 區 pick)、D.SK_HUN_PATCH 改 10 個天賦節點效果與說明、D.LOG 一筆 */
   void 'v1.454.0';   /* ★ v1.454.0(2026-11-24・老師「主角與營地裝飾互動」)— 本檔實質異動:檔尾新增 D.DECO_ACT(營地裝飾互動表)+ 坐/躺動作圖 24 張圖鍵 + D.LOG 一筆 */
   void 'v1.399.0';   /* ★ v1.399.0(2026-10-18・老師「荒島求生新增尋寶系統」)— 本檔實質異動:檔尾新增 D.TREASURE(全部數字)/D.TREASURE_COL(11 件收藏品,同時登記為室內裝飾 D.DECOS)/D.TOOLS 自製羅盤(needZone:'cave')/D.IMG 24 張尋寶圖＋點擊星星.gif;D.STATS 四維、5 隻寵物天賦、4 件配件、2 件防具、水晶風鈴的說明文字補上尋寶效果;D.LOG 一筆。 */   void 'v1.396.0';   /* ★ v1.396.0(2026-10-13)— D.STATS 腳程說明補上「走路/奔跑速度最多 +50%、野外少遇到魔物最多 −50%」(公式在 index islMoveBonus/islEncDodge) */  void 'v1.394.0';   /* ★ v1.394.0(2026-10-12・老師「智取改成不再是相同的回答,把原本的提示改成隨機情境(依天氣、晝夜、現場環境),讓玩家選擇正確的措施才會成功造成傷害」)— 本檔實質異動:檔尾新增 D.WIT_ZT(區域→環境標籤)/D.WIT_ZT_N/D.WIT_CAT(弱點類別名)/D.WIT_SC(86 題情境);D.LOG 一筆。D.WIT_HINT 保留不再讀取。 */
@@ -6805,6 +6805,45 @@ window.ISL_DB = (function(){
   ];
   D.DRESS_RULE = { trN:8, trR:30, dupShell:30, evoN:4, evoR:15, sMin:6, sMax:120, step:3, rotStep:15 };
   (function(){ for(var i = 0; i < D.DRESS.length; i++) D.IMG['dress_' + D.DRESS[i].id] = 'island_dress_' + D.DRESS[i].id + '.png'; })();   /* ★ v1.542.0 30 張裝飾品圖(ChatGPT 繪製,綠幕去背,最長邊 256px) */
+  /* ★ v1.547.0(2026-12-05・老師「裝飾品可以製作,材料種類和數量要合理」)— 每件裝飾品的製作配方。
+     原則:只用本島就採得到的材料(木/石/纖維/大葉/蘆葦/海廢/淡水/野果/魚/種子/貝殼/卵石/羽毛/鐵礦/水晶/草藥),
+       小朋友不用先去外島或打頭目;花類用「種子+淡水」(跟花圃同一套)、金屬鈴鐺/眼鏡框用鐵礦、鏡片用水晶、布料用纖維+野果染色。
+       便宜(嘴咬小物 3~5 份)→ 一般(8~12 份)→ 豪華(貝殼王冠/小翅膀/小背包 15~20 份,含水晶)。
+     製作:要先蓋 🛠 製作台;即做即得,不花 AP(純外觀);跟製作工具一樣吃「巧手 Lv7 −20%」「製作台 Lv3 −20%」折扣。
+     入口:裝飾打扮視窗點沒有的裝飾 → 下方出現配方與「🔨 製作」;製作台視窗多一顆「✨ 裝飾品製作」。 */
+  D.DRESS_COST = {
+    flowercrown:{ seed:4, fiber:3, leaf:2, water:1 },
+    strawhat:   { reed:6, fiber:4 },
+    piratehat:  { fiber:6, trash:4, feather:1 },
+    shellcrown: { shell:10, pebble:4, crystal:1 },
+    bow:        { fiber:5, berry:2 },
+    starshades: { trash:4, crystal:1, berry:2 },
+    goggles:    { trash:3, crystal:1, fiber:3 },
+    eyepatch:   { fiber:4, leaf:3 },
+    roundglass: { ore:2, crystal:2 },
+    rose:       { seed:3, water:2, herb:1 },
+    driedfish:  { fish:3, fiber:1 },
+    bone:       { wood:3, stone:1 },
+    leaf:       { leaf:2, water:1 },
+    shellneck:  { shell:6, fiber:3 },
+    scarf:      { fiber:8, berry:2 },
+    bellcollar: { ore:3, fiber:4, pebble:1 },
+    lei:        { seed:4, fiber:4, leaf:2, water:1 },
+    hibiscus:   { seed:2, water:2, leaf:1 },
+    feather:    { feather:3, fiber:1 },
+    pearlring:  { shell:6, crystal:1, ore:1 },
+    braid:      { fiber:6, reed:2 },
+    shellanklet:{ shell:5, fiber:3 },
+    leafguard:  { leaf:6, fiber:3 },
+    tailbow:    { fiber:4, berry:1 },
+    tailbell:   { ore:2, fiber:3, pebble:1 },
+    backpack:   { fiber:10, leaf:4, wood:3 },
+    wings:      { feather:12, fiber:4, wood:2 },
+    leafcape:   { leaf:10, fiber:5 },
+    grassskirt: { reed:6, fiber:6, leaf:2 },
+    toolpouch:  { fiber:8, ore:2, wood:2 }
+  };
+  (function(){ for(var i = 0; i < D.DRESS.length; i++){ if(D.DRESS_COST[D.DRESS[i].id]) D.DRESS[i].cost = D.DRESS_COST[D.DRESS[i].id]; } })();
   D.dressDef = function(id){ for(var i = 0; i < D.DRESS.length; i++){ if(D.DRESS[i].id === id) return D.DRESS[i]; } return null; };
   D.dressSlot = function(k){ for(var i = 0; i < D.DRESS_SLOTS.length; i++){ if(D.DRESS_SLOTS[i].k === k) return D.DRESS_SLOTS[i]; } return null; };
 
