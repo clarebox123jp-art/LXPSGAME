@@ -16738,6 +16738,7 @@ window._lxpsQuizPlay = function(id, btn){
       'letter-spacing:1px;line-height:1.5;border-radius:.7em;border:2px solid rgba(255,224,80,.75);background:rgba(255,200,50,.16);color:#ffe050;',
       'cursor:pointer;font-family:inherit;touch-action:manipulation;}',
       '.lxps-qplay.playing{background:rgba(255,224,80,.45);color:#fff;}',
+      '.lxps-qpic[src*="know_"]{height:5.6em;max-width:46%;object-fit:cover;}',   // ★ v5.566.0 知識插圖題圖放大(繪本插圖需要看得清楚)
       '.lxps-qplay:disabled{opacity:.7;cursor:default;}'
     ].join('');
     document.head.appendChild(st);
@@ -58187,7 +58188,7 @@ function _renderHeroDetail(name, box) {
                 + '-webkit-tap-highlight-color:transparent;user-select:none;white-space:nowrap;">⬆ +' + _sbSum + '</span>';
             }
             return `<div style="background:rgba(255,255,255,0.06);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;${tBonus>0?'border:1.5px solid rgba(255,200,80,0.35);':''}">
-              <span style="font-size:22px;cursor:pointer;line-height:1.25;" onclick="event.stopPropagation();toggleStatPopup(this,\'${stat}\',48)">${icon} ${lbl} <span style="font-size:14px;color:#aaa;vertical-align:middle;opacity:0.7;">?</span></span>
+              <span style="font-size:22px;cursor:pointer;line-height:1.25;" onclick="event.stopPropagation();toggleStatPopup(this,\'${stat}\',48)">${icon} ${lbl}${(typeof window._lxpsStatRecStar === 'function') ? window._lxpsStatRecStar(name, stat) : ''} <span style="font-size:14px;color:#aaa;vertical-align:middle;opacity:0.7;">?</span></span>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
                 <span style="font-size:26px;font-weight:700;color:#ffe8a0;white-space:nowrap;">${totalDisplay}${_sbBtnHtml}</span>
               ${(()=>{
@@ -58960,6 +58961,52 @@ window._eatCapsule = async function(name, stat){
     console.warn('[_eatCapsule]', _e);
     try{ _showInGameToast('吃膠囊失敗,請重試', '#ff6644', 2000); }catch(_){}
   }
+};
+
+// ★ v5.566.0(2026-12-05・老師「所有英雄圖鑑的素質點投資時,可以看到推薦提升屬性『星星』(最主要2顆星、次要1顆星)
+//   標籤在HP、攻擊、特技、速度的右邊,然後才是『?』說明鍵」)
+//   推薦口徑(純顯示,不改任何數值):
+//   ① 主要(★★):數技能/爆發/天賦說明裡「依攻擊 / 攻擊值的X%」與「依特技 / 特技值的X%」出現次數,多的那一項;
+//      一樣多看基礎配點高的;都沒有(純坦克/純輔助)⇒ 坦克選 HP、其他選特技。
+//   ② 次要(★):坦克 → HP(主要已是 HP 就改攻擊/特技較多者);治療 → HP(撐得久才補得到人);
+//      控場 → 速度(先出手先控);輸出 → 基礎速度 ≥ 基礎 HP/1.3 的一半就選速度,否則選 HP。
+//   結果依英雄名快取(資料在遊戲中不會變)。
+window._LXPS_STAT_REC = window._LXPS_STAT_REC || {};
+window._lxpsStatRec = function(name){
+  try{
+    if(!name) return null;
+    if(window._LXPS_STAT_REC[name]) return window._LXPS_STAT_REC[name];
+    var b = (typeof HERO_DB !== 'undefined') ? HERO_DB[name] : null;
+    if(!b) return null;
+    var txt = '';
+    function _add(o){ if(!o) return; if(typeof o === 'string'){ txt += o + '\n'; return; } ['d','fd','desc'].forEach(function(k){ if(typeof o[k] === 'string') txt += o[k] + '\n'; }); }
+    _add(b.s1); _add(b.s2);
+    try{ if(typeof BURST_DB !== 'undefined') _add(BURST_DB[name]); }catch(_){}
+    try{ if(typeof HERO_TRAIT !== 'undefined') _add(HERO_TRAIT[name]); }catch(_){}
+    var nA = (txt.match(/攻擊(?:值)?(?:的)?\s*\d+\s*%|依攻擊|以攻擊/g) || []).length;
+    var nS = (txt.match(/特技(?:值)?(?:的)?\s*\d+\s*%|依特技|以特技/g) || []).length;
+    var types = [];
+    try{ types = (typeof _heroSkillTypes === 'function') ? _heroSkillTypes(name) : []; }catch(_){}
+    var isTank = types.indexOf('tank') >= 0, isHeal = types.indexOf('heal') >= 0, isCtrl = types.indexOf('ctrl') >= 0;
+    var hp = (b.hp || 0) / 1.3, atk = b.atk || 0, sp = b.sp || 0, spd = b.spd || 0;
+    var off = nA > nS ? 'atk' : (nS > nA ? 'sp' : (atk > sp ? 'atk' : (sp > atk ? 'sp' : null)));
+    var pri, sec;
+    if(!nA && !nS && isTank) pri = 'hp';
+    else pri = off || (isTank ? 'hp' : 'sp');
+    if(isTank) sec = pri === 'hp' ? (off || (atk >= sp ? 'atk' : 'sp')) : 'hp';
+    else if(isHeal) sec = 'hp';
+    else if(isCtrl) sec = 'spd';
+    else sec = (spd >= hp / 2) ? 'spd' : 'hp';
+    if(sec === pri) sec = pri === 'hp' ? 'spd' : 'hp';
+    return (window._LXPS_STAT_REC[name] = { pri: pri, sec: sec });
+  }catch(_e){ return null; }
+};
+window._lxpsStatRecStar = function(name, stat){
+  var r = window._lxpsStatRec(name);
+  if(!r) return '';
+  if(r.pri === stat) return ' <span title="推薦優先投資(最主要)" style="font-size:16px;color:#ffd54a;vertical-align:middle;letter-spacing:-2px;text-shadow:0 0 6px rgba(255,200,60,.7);white-space:nowrap;">★★</span>';
+  if(r.sec === stat) return ' <span title="推薦投資(次要)" style="font-size:16px;color:#ffe9a8;vertical-align:middle;text-shadow:0 0 5px rgba(255,220,120,.5);">★</span>';
+  return '';
 };
 
 function investStat(name, stat) {

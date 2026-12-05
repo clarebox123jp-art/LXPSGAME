@@ -1700,3 +1700,238 @@ try{
     );
   }
 }catch(_eTwiQ){ console.warn('[v5.541.0 TWI 題庫]', _eTwiQ); }
+
+// ★ v5.566.0(2026-12-05・老師「台灣關卡第三關的原住民題庫新增各族的生活文化與藝術、服飾等特色各 30 題」)—
+//   部族傳說 6 關各 +30 題(id 39481~39660;每關 沒自信2選/普通3選/我很會4選 各 10 題),題材:服飾、織布刺繡、樂器、
+//   雕刻與工藝、飲食、家屋、祭儀活動等生活文化;避開 v5.541.0 已出過的傳說題。只附加、不改動既有題目。
+try{
+  if(typeof TAIWAN_QUIZ_DB !== 'undefined' && !TAIWAN_QUIZ_DB.some(function(q){ return q && q.id === 39481; })){
+    TAIWAN_QUIZ_DB.push(
+      {id:39481,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族傳統服飾最常用哪一種顏色?',options:['紅色','淡綠色'],answer:'A'},
+      {id:39482,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族婦女擅長用什麼植物的纖維織布?',options:['塑膠繩','苧麻'],answer:'B'},
+      {id:39483,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族常把米放進什麼裡面烤,做成香香的飯?',options:['竹筒','鐵罐'],answer:'A'},
+      {id:39484,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族有名的傳統樂器,放在嘴邊彈奏的是?',options:['小喇叭','口簧琴'],answer:'B'},
+      {id:39485,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族傳統服飾上常見的幾何圖案是?',options:['菱形紋','卡通圖案'],answer:'A'},
+      {id:39486,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族人背重物時,常用什麼工具?',options:['行李箱','竹編的背簍'],answer:'B'},
+      {id:39487,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族常用的香料「馬告」是什麼?',options:['山胡椒樹的果實','一種海魚'],answer:'A'},
+      {id:39488,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族的穀倉為什麼要架高?',options:['為了看風景','防潮又防老鼠'],answer:'B'},
+      {id:39489,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'「泰雅」這個族名常被解釋為什麼意思?',options:['真正的人、勇敢的人','會飛的人'],answer:'A'},
+      {id:39490,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'沒自信',question:'泰雅族的獵人上山打獵,主要靠什麼?',options:['開車到處找','熟悉山林和設陷阱的本領'],answer:'B'},
+      {id:39491,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族織布時,常用哪一種植物把線染成紅褐色?',options:['薯榔','玫瑰花','咖啡豆'],answer:'A'},
+      {id:39492,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族服飾上的菱形紋,常被說成像什麼?',options:['祖先的眼睛,守護族人','電視螢幕','一塊餅乾'],answer:'A'},
+      {id:39493,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族把很多小貝殼磨成珠子縫在衣服上,這種衣服叫?',options:['貝珠衣','羽絨衣','雨衣'],answer:'A'},
+      {id:39494,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'貝珠衣在泰雅族中通常代表什麼?',options:['珍貴與身分地位','下雨天穿的衣服','小孩的玩具'],answer:'A'},
+      {id:39495,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'傳統上,泰雅族女子要學會什麼技能,才被認為長大能獨當一面?',options:['織布','開車','打電腦'],answer:'A'},
+      {id:39496,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族傳統的紋面,男子主要紋在哪裡?',options:['額頭和下巴','手臂','腳底'],answer:'A'},
+      {id:39497,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族主要分布在下列哪些地方?',options:['桃園復興、新竹尖石、宜蘭大同','屏東霧台、台東蘭嶼','澎湖、金門'],answer:'A'},
+      {id:39498,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族每年感謝祖先、祈求平安的重要祭典是?',options:['祖靈祭','飛魚祭','豐年祭'],answer:'A'},
+      {id:39499,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族的口簧琴,通常用什麼材料做成?',options:['竹片和金屬簧片','玻璃','紙板'],answer:'A'},
+      {id:39500,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'普通',question:'泰雅族把小米和肉一起醃起來,目的是什麼?',options:['讓食物可以保存很久','讓食物變冰','讓食物變甜'],answer:'A'},
+      {id:39501,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族傳統織布用的織布機,是怎麼撐住的?',options:['用腰背帶撐住的水平背帶織布機','電動縫紉機','大型工廠機器','釘在牆上的畫架'],answer:'A'},
+      {id:39502,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族服飾以紅色為主,常被解釋為代表什麼?',options:['愛吃番茄','隨便挑的顏色','今年的流行色','血液與生命力,也能避邪'],answer:'D'},
+      {id:39503,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族女子的紋面,除了額頭,還紋在哪裡?',options:['鼻尖','眉毛上','兩頰(從耳朵到嘴角)','只有下巴'],answer:'C'},
+      {id:39504,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'「馬告」在泰雅族生活中常被用來做什麼?',options:['做衣服','料理調味,味道像胡椒','蓋房子','當柴燒'],answer:'B'},
+      {id:39505,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'把苧麻變成可以織布的線,下列哪個順序最合理?',options:['採收→刮取纖維→煮洗曬乾→捻成線','直接把葉子拿去織','先織布再種苧麻','把苧麻燒成灰'],answer:'A'},
+      {id:39506,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族傳統家屋常用哪些材料蓋成?',options:['鋼筋水泥','冰塊','玻璃帷幕','竹子、木頭和茅草'],answer:'D'},
+      {id:39507,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族的口簧琴,傳統上除了演奏,還常用來做什麼?',options:['打獵射擊','煮飯','向喜歡的人表達心意','洗衣服'],answer:'C'},
+      {id:39508,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族的祖訓 Gaga 也教族人在山林中要怎麼做?',options:['想打多少就打多少','分享獵物、遵守規矩','自己一個人吃完','隨便砍樹'],answer:'B'},
+      {id:39509,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族背簍的背帶,背重物時常掛在哪裡?',options:['額頭','腳踝','手指','膝蓋'],answer:'A'},
+      {id:39510,grade:'台灣環島',subject:'台灣環島',bossId:'twi_atayal_suns',difficulty:'我很會',question:'泰雅族織布時,用不同顏色的線挑出花紋的方法叫?',options:['印刷','噴漆','貼貼紙','挑織'],answer:'D'},
+      {id:39511,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族傳統衣服和帽子,常用什麼動物的皮製作?',options:['塑膠皮','山羌或鹿的皮'],answer:'B'},
+      {id:39512,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族男子盛裝時,常穿什麼顏色為底的長背心?',options:['白色','粉紅色'],answer:'A'},
+      {id:39513,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族人最擅長的傳統活動是?',options:['衝浪','狩獵'],answer:'B'},
+      {id:39514,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'「布農」這個族名的意思是?',options:['人','大海'],answer:'A'},
+      {id:39515,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族嬰兒祭時,會幫嬰兒戴上什麼?',options:['安全帽','項鍊'],answer:'B'},
+      {id:39516,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族的傳統家屋,有很多是用什麼蓋成的?',options:['石板','冰塊'],answer:'A'},
+      {id:39517,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族的「弓琴」是怎麼發出聲音的?',options:['用力敲鼓','撥動弓形樂器上的弦'],answer:'B'},
+      {id:39518,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族人背東西,常用什麼?',options:['揹網或背簍','手推車'],answer:'A'},
+      {id:39519,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族人上山打獵前,會怎麼做?',options:['什麼都不用管','遵守禁忌和規矩'],answer:'B'},
+      {id:39520,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'沒自信',question:'布農族人居住在高山,傳統上最常吃的肉來自?',options:['打獵得到的山豬、山羌','海裡的鯨魚'],answer:'A'},
+      {id:39521,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族為什麼用獸皮做衣服和帽子?',options:['因為很香','保暖又耐用,適合高山','為了好玩'],answer:'B'},
+      {id:39522,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族男子長背心的背後,常有什麼?',options:['英文字','色彩鮮豔的幾何圖案','卡通貼紙'],answer:'B'},
+      {id:39523,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'射耳祭除了練習射箭,也包含什麼意義?',options:['比賽誰跑得快','祈求狩獵豐收、教導男孩成長','慶祝新年放煙火'],answer:'B'},
+      {id:39524,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族的嬰兒祭,主要是在祈求什麼?',options:['天氣變冷','嬰兒平安長大','魚抓很多'],answer:'B'},
+      {id:39525,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族人打到獵物後,通常會怎麼做?',options:['自己偷偷藏起來','和族人分享','直接丟掉'],answer:'B'},
+      {id:39526,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族傳統的家,通常是什麼樣的家庭?',options:['每個人住單人房','好幾代住在一起的大家族','住在船上'],answer:'B'},
+      {id:39527,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族把收成的小米放在哪裡保存?',options:['冰箱','穀倉','河裡'],answer:'B'},
+      {id:39528,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族的歌謠,常在什麼時候吟唱?',options:['只有上學時','祭儀和工作的時候','只有洗澡時'],answer:'B'},
+      {id:39529,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族的弓琴演奏時,常把弓的一端放在哪裡共鳴?',options:['肚子','嘴巴','腳底'],answer:'B'},
+      {id:39530,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'普通',question:'布農族婦女傳統服飾的特色是?',options:['全身白色羽毛','深色布上有彩色織紋','透明塑膠'],answer:'B'},
+      {id:39531,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族製作獸皮衣帽,需要哪一種技藝?',options:['吹玻璃','鞣皮(處理皮革)','燒陶','打鐵'],answer:'B'},
+      {id:39532,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'下列哪一個鄉是布農族居住的地方?',options:['南投縣信義鄉','台東縣蘭嶼鄉','屏東縣霧台鄉','宜蘭縣大同鄉'],answer:'A'},
+      {id:39533,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族重視「分享」,獵物通常會怎麼處理?',options:['全部賣掉','埋進土裡','只給一個人吃','分給親友和部落'],answer:'D'},
+      {id:39534,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族的小米祭儀特別多,最可能的原因是?',options:['小米很難吃','為了多放假','小米是重要主食,從播種到收成都要祈福','小米會說話'],answer:'C'},
+      {id:39535,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族的八部合音,通常在什麼時候吟唱?',options:['冬天放煙火時','小米播種之前的祭儀','颱風天','端午節'],answer:'B'},
+      {id:39536,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族的射耳祭,通常在每年什麼時候舉行?',options:['四、五月','十二月','九月','一月'],answer:'A'},
+      {id:39537,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族認為一個人的能力,要靠什麼累積?',options:['抽籤決定','用錢買來','天生就決定好了','學習和實際勞動、打獵'],answer:'D'},
+      {id:39538,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族獵人在山上會設置什麼來捕獵?',options:['紅綠燈','自動販賣機','陷阱','溜滑梯'],answer:'C'},
+      {id:39539,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族同一個氏族的人,傳統上有什麼規矩?',options:['一定要住在同一間房','不能互相結婚','一定要同一天生日','不能互相說話'],answer:'B'},
+      {id:39540,grade:'台灣環島',subject:'台灣環島',bossId:'twi_bunun_flood',difficulty:'我很會',question:'布農族人在高山上傳統的生活方式,最需要哪一種精神?',options:['團結合作、互相幫忙','各自為政','只靠運氣','什麼都不準備'],answer:'A'},
+      {id:39541,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族傳統服飾最常見的主要顏色是?',options:['紅色','灰色'],answer:'A'},
+      {id:39542,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族男子傳統上會背一種小袋子,放隨身物品,叫做?',options:['書包','情人袋'],answer:'B'},
+      {id:39543,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族有名的「石頭火鍋」,是怎麼把食物煮熟的?',options:['把燒熱的石頭放進湯裡','用微波爐加熱'],answer:'A'},
+      {id:39544,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族常吃的「藤心」來自哪一種植物?',options:['香蕉樹','黃藤'],answer:'B'},
+      {id:39545,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'北部的阿美族人,常稱自己為什麼?',options:['Pangcah(邦查)','Tatala'],answer:'A'},
+      {id:39546,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族豐年祭時,族人常穿什麼?',options:['睡衣','傳統盛裝服飾'],answer:'B'},
+      {id:39547,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族的年輕男子,傳統上在哪裡接受訓練?',options:['集會所(會所)','遊樂園'],answer:'A'},
+      {id:39548,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族婦女盛裝時,頭上常戴什麼?',options:['安全帽','美麗的頭飾'],answer:'B'},
+      {id:39549,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族會把檳榔樹的哪個部位當作食物?',options:['嫩心(檳榔心)','樹根的泥土'],answer:'A'},
+      {id:39550,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'沒自信',question:'阿美族的太巴塱部落,有名的作物是?',options:['蘋果','紅糯米'],answer:'B'},
+      {id:39551,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族的情人袋,傳統上有什麼用途?',options:['裝垃圾','當帽子戴','裝隨身物品,也能表達心意'],answer:'C'},
+      {id:39552,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族的石頭火鍋,常用什麼當作鍋子?',options:['鐵鍋','塑膠杯','檳榔葉鞘或木桶'],answer:'C'},
+      {id:39553,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族男子在豐年祭時,頭上常戴什麼?',options:['毛線帽','鴨舌帽','羽毛頭飾'],answer:'C'},
+      {id:39554,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族的傳統工藝中,哪一項很有名?',options:['製造汽車','組裝電腦','製作陶器'],answer:'C'},
+      {id:39555,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'現在阿美族的服飾上,常縫上什麼讓衣服閃閃發亮?',options:['釘子','樹葉','亮片和珠子'],answer:'C'},
+      {id:39556,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'下列哪一種是阿美族傳統的捕魚工具?',options:['炸彈','電腦','用竹子編成的魚筌'],answer:'C'},
+      {id:39557,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族的歌謠常常怎麼唱?',options:['只能一個人獨唱','全部用念的','一人領唱、大家應和'],answer:'C'},
+      {id:39558,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族的傳統家屋常用什麼材料蓋成?',options:['玻璃','鋼板','竹子、木頭和茅草'],answer:'C'},
+      {id:39559,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族的太巴塱、馬太鞍部落位在哪一個縣?',options:['澎湖縣','新竹縣','花蓮縣'],answer:'C'},
+      {id:39560,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'普通',question:'阿美族石頭火鍋的石頭,要先怎麼處理?',options:['放進冰箱','塗上油漆','用火燒得很熱'],answer:'C'},
+      {id:39561,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族的陶器,傳統上多由誰製作?',options:['只有頭目','外國人','婦女','小孩'],answer:'C'},
+      {id:39562,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族的「巴格浪」(Pakelang)是什麼樣的儀式?',options:['新年放煙火','祭典結束後回到日常生活的儀式,常一起捕魚聚餐','開學典禮','颱風天躲雨'],answer:'B'},
+      {id:39563,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族年齡階級中,同一級的青年會怎麼做?',options:['一起接受訓練、一起服務部落','各自去旅行','互相打架比賽','彼此都不認識'],answer:'A'},
+      {id:39564,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族男子盛裝時,腰間常掛著什麼?',options:['雨傘','手機','便當盒','佩刀'],answer:'D'},
+      {id:39565,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族的「阿里鳳鳳」(Alivongvong)是用什麼包成的米食?',options:['報紙','鋁箔紙','林投葉編成的小籃子','塑膠袋'],answer:'C'},
+      {id:39566,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族豐年祭跳舞時,常用什麼方式牽手?',options:['不牽手各跳各的','雙手交叉牽著旁邊的人','用繩子綁住','戴手套'],answer:'B'},
+      {id:39567,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族的捕魚器「魚筌」,是用什麼編成的?',options:['竹子或藤','鐵絲','塑膠','玻璃'],answer:'A'},
+      {id:39568,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族的港口部落,位在哪一條溪的出海口附近?',options:['淡水河','濁水溪','高屏溪','秀姑巒溪'],answer:'D'},
+      {id:39569,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族的情人袋,又被稱為什麼?',options:['便當袋','書包','檳榔袋','購物袋'],answer:'C'},
+      {id:39570,grade:'台灣環島',subject:'台灣環島',bossId:'twi_amis_giant',difficulty:'我很會',question:'阿美族把山上和海邊的食物都運用得很好,說明了什麼?',options:['只會買外食','懂得善用身邊的自然資源','不喜歡大自然','食物都從國外來'],answer:'B'},
+      {id:39571,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族有名的傳統笛子,可以用鼻子吹的叫?',options:['直笛','鼻笛'],answer:'B'},
+      {id:39572,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族傳統服飾,常以什麼顏色為底?',options:['黑色','粉紅色'],answer:'A'},
+      {id:39573,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族服飾上的美麗圖案,常用什麼方法做出來?',options:['噴漆','刺繡'],answer:'B'},
+      {id:39574,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族的頭目,頭上可以插哪一種鳥的羽毛?',options:['熊鷹','雞'],answer:'A'},
+      {id:39575,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族的傳統美食「吉拿富」(Cinavu),外面用什麼包?',options:['紙','葉子'],answer:'B'},
+      {id:39576,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族人常吃的主食作物之一是?',options:['芋頭','漢堡'],answer:'A'},
+      {id:39577,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族會把芋頭做成什麼,方便保存很久?',options:['芋頭冰淇淋','芋頭乾'],answer:'B'},
+      {id:39578,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族的木雕,常刻在家屋的哪裡?',options:['柱子和門楣','屋外的汽車上'],answer:'A'},
+      {id:39579,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族的鼻笛,聲音聽起來怎麼樣?',options:['像鞭炮一樣響','悠揚、帶點思念的感覺'],answer:'B'},
+      {id:39580,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'沒自信',question:'排灣族頭目家前面,常立著什麼?',options:['石柱或石雕','自動販賣機'],answer:'A'},
+      {id:39581,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族的鼻笛,常在什麼時候吹奏?',options:['表達思念或心意的時候','上課點名時','吃飯之前'],answer:'A'},
+      {id:39582,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'熊鷹羽毛在排灣族中代表什麼?',options:['身分與榮耀','生病了','天氣要變了'],answer:'A'},
+      {id:39583,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'吉拿富裡面包的是什麼?',options:['小米或芋頭粉加上肉','巧克力','冰塊'],answer:'A'},
+      {id:39584,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族的衣服和頭飾上,常用什麼來表現家族身分?',options:['特定的圖紋與裝飾','名牌','條碼'],answer:'A'},
+      {id:39585,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族傳統家屋的屋簷下,常有什麼?',options:['雕刻的木板','霓虹燈','冷氣機'],answer:'A'},
+      {id:39586,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族的婚禮中,常見的傳統活動是?',options:['盪鞦韆','跳傘','賽車'],answer:'A'},
+      {id:39587,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族的頭目,在部落中負責什麼?',options:['照顧族人、主持祭儀','只負責睡覺','到處賣東西'],answer:'A'},
+      {id:39588,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族的陶壺上,常見的圖案是?',options:['百步蛇','飛機','恐龍'],answer:'A'},
+      {id:39589,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族男女盛裝時,都喜歡配戴什麼?',options:['頭飾和珠串','領帶','太陽眼鏡'],answer:'A'},
+      {id:39590,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'普通',question:'排灣族常用的板岩,除了蓋房子還能拿來做什麼?',options:['當作石板烤肉','做成衣服','直接拿來吃'],answer:'A'},
+      {id:39591,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族的雙管笛,兩根管子的差別是?',options:['一根只是裝飾','一根用來喝水','兩根都吹不出聲音','一根吹旋律,一根吹持續的低音'],answer:'D'},
+      {id:39592,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族的熊鷹羽毛為什麼不能隨便戴?',options:['羽毛太貴','戴了會過敏','只有特定身分或有榮譽的人才能戴','怕被風吹走'],answer:'C'},
+      {id:39593,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'吉拿富的內層,常用哪一種葉子包?',options:['香蕉皮','假酸漿葉','高麗菜葉','竹筍殼'],answer:'B'},
+      {id:39594,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族琉璃珠中的「孔雀之珠」,傳統上象徵什麼?',options:['愛情','考試滿分','下雨','生病'],answer:'A'},
+      {id:39595,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族頭目家屋前的廣場,常用來做什麼?',options:['停車','專門曬衣服','擺攤賣東西','舉行祭儀和聚會'],answer:'D'},
+      {id:39596,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族的竹編、藤編,常做成什麼生活用品?',options:['手機','鞋櫃','背簍和籃子','冰箱'],answer:'C'},
+      {id:39597,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族用石板烤肉時,石板要先怎麼處理?',options:['冰得很冰','用火燒熱','塗上油漆','泡水一整天'],answer:'B'},
+      {id:39598,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族的盪鞦韆活動中,通常是誰坐在鞦韆上?',options:['新娘或少女','頭目自己','小狗','觀光客'],answer:'A'},
+      {id:39599,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族木雕作品中的人像,通常代表什麼?',options:['卡通人物','外國明星','學校老師','祖先'],answer:'D'},
+      {id:39600,grade:'台灣環島',subject:'台灣環島',bossId:'twi_paiwan_ball',difficulty:'我很會',question:'排灣族刺繡中,用線交叉成「X」形的針法叫?',options:['結繩','印染','十字繡','編髮'],answer:'C'},
+      {id:39601,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族常自稱是哪一種動物的傳人?',options:['雲豹','老虎'],answer:'A'},
+      {id:39602,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族盛裝時,常戴什麼樣的頭飾?',options:['鐵做的頭盔','用花和羽毛裝飾的頭飾'],answer:'B'},
+      {id:39603,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族小米收穫祭時,有名的活動是?',options:['盪鞦韆','划龍舟'],answer:'A'},
+      {id:39604,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族的頭目和勇士,可以戴哪一種羽毛?',options:['孔雀羽毛','熊鷹羽毛'],answer:'B'},
+      {id:39605,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族常吃、用葉子包起來的傳統美食是?',options:['吉拿富(奇拿富)','披薩'],answer:'A'},
+      {id:39606,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族的服飾上,常見的裝飾方法是?',options:['貼貼紙','刺繡和珠繡'],answer:'B'},
+      {id:39607,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族的傳統服飾,傳統上是誰親手縫製的?',options:['部落裡的婦女','機器人'],answer:'A'},
+      {id:39608,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族人擅長哪一種藝術?',options:['做機器人','木雕'],answer:'B'},
+      {id:39609,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族茂林多納部落有名的祭典是?',options:['黑米祭','端午節'],answer:'A'},
+      {id:39610,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'沒自信',question:'魯凱族主要的傳統作物之一是?',options:['西瓜','小米'],answer:'B'},
+      {id:39611,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族盪鞦韆時,通常是誰坐在鞦韆上?',options:['老人家','少女','小狗'],answer:'B'},
+      {id:39612,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'盪鞦韆在魯凱族中,也是什麼的好機會?',options:['考試','青年男女表達心意','買賣東西'],answer:'B'},
+      {id:39613,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族的黑米祭,主要在感謝什麼?',options:['下雪','豐收,並感念黑米曾經救了族人','打贏比賽'],answer:'B'},
+      {id:39614,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族男子的背心,常以什麼顏色為底?',options:['粉紅色','黑色','透明'],answer:'B'},
+      {id:39615,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族頭飾上的熊鷹羽毛,代表什麼?',options:['年紀幾歲','身分與榮譽','吃了幾碗飯'],answer:'B'},
+      {id:39616,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族的家業,傳統上通常由誰繼承?',options:['最小的孩子','長子(第一個孩子)','鄰居'],answer:'B'},
+      {id:39617,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族的石板屋,為什麼夏天比較涼快?',options:['裝了冷氣','石板厚,可以隔熱','屋頂開了大洞'],answer:'B'},
+      {id:39618,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'被稱為「雲豹的故鄉」的舊好茶部落,在哪一個縣?',options:['宜蘭縣','屏東縣','嘉義縣'],answer:'B'},
+      {id:39619,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族的項鍊和頭飾,常用什麼做成?',options:['塑膠積木','琉璃珠和小珠子','紅磚'],answer:'B'},
+      {id:39620,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'普通',question:'魯凱族的木雕,常刻在哪裡?',options:['電線桿','家屋的立柱和門楣','汽車上'],answer:'B'},
+      {id:39621,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族盪鞦韆時,男子通常負責什麼?',options:['在旁邊推鞦韆,表現力氣和心意','坐上去盪','在旁邊賣票','在旁邊拍照'],answer:'A'},
+      {id:39622,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族自稱雲豹的傳人,所以傳統上族人會怎麼對待雲豹?',options:['養雲豹當寵物','把雲豹趕走','拿雲豹皮做衣服','不獵捕雲豹'],answer:'D'},
+      {id:39623,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族的黑米祭,在哪一個部落最有名?',options:['蘭嶼的部落','台北的大樓','高雄茂林的多納部落','澎湖的海邊'],answer:'C'},
+      {id:39624,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'熊鷹羽毛為什麼這麼珍貴?',options:['因為很香','熊鷹是稀有的猛禽,要有資格才能戴','因為可以吃','因為會發光'],answer:'B'},
+      {id:39625,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族的刺繡中,常出現哪些圖案?',options:['百步蛇、人像和百合花','汽車','漢堡','英文字母'],answer:'A'},
+      {id:39626,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族的小米收穫祭,大約在什麼季節舉行?',options:['冬天下雪時','春天播種前','颱風夜','夏天收成之後'],answer:'D'},
+      {id:39627,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族和排灣族一樣,把陶壺視為什麼?',options:['垃圾桶','玩具','家族重要的傳家之寶','花瓶'],answer:'C'},
+      {id:39628,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'魯凱族的頭目家族,傳統上負責什麼?',options:['開汽車工廠','領導部落、主持祭儀','經營銀行','管理商店街'],answer:'B'},
+      {id:39629,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'雲豹帶領祖先找新家園的傳說中,雲豹最後怎麼了?',options:['停在一個地方不肯走,族人就在那裡定居','飛上天空','游到海裡','變成石頭'],answer:'A'},
+      {id:39630,grade:'台灣環島',subject:'台灣環島',bossId:'twi_rukai_mist',difficulty:'我很會',question:'屏東縣霧台鄉的魯凱族部落,以什麼聞名?',options:['海邊衝浪','沙漠','摩天大樓','石板屋、石板路和雕刻藝術'],answer:'D'},
+      {id:39631,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族男子傳統上穿什麼?',options:['西裝','丁字褲'],answer:'B'},
+      {id:39632,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族男子參加重要儀式時,頭上戴什麼?',options:['銀盔(銀帽)','草帽'],answer:'A'},
+      {id:39633,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族婦女有名的傳統舞蹈是?',options:['芭蕾舞','頭髮舞'],answer:'B'},
+      {id:39634,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族以前被稱為什麼族?',options:['雅美族','阿美族'],answer:'A'},
+      {id:39635,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族人常在哪裡乘涼、看海、聊天?',options:['地下室','涼台'],answer:'B'},
+      {id:39636,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族傳統的主食有哪些?',options:['芋頭和地瓜','薯條和可樂'],answer:'A'},
+      {id:39637,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族的銀盔是用什麼做的?',options:['紙板','銀片敲打而成'],answer:'B'},
+      {id:39638,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族人用陶土捏成的小人偶,叫做?',options:['陶偶','布偶'],answer:'A'},
+      {id:39639,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族拼板舟上,常畫哪三種顏色?',options:['粉紅、紫、金','紅、白、黑'],answer:'B'},
+      {id:39640,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'沒自信',question:'達悟族男子的勇士舞,常表現出什麼?',options:['勇士的氣勢','想睡覺的樣子'],answer:'A'},
+      {id:39641,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族婦女跳頭髮舞時,會怎麼做?',options:['戴上帽子','拿著雨傘','甩動長長的頭髮'],answer:'C'},
+      {id:39642,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'頭髮舞的動作,常被形容像什麼?',options:['火車','飛機','海浪'],answer:'C'},
+      {id:39643,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族的銀盔,通常在什麼場合配戴?',options:['睡覺時','上學時','新船下水等重要祭典'],answer:'C'},
+      {id:39644,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族的涼台是怎麼蓋的?',options:['用水泥灌成','用玻璃蓋成','用木頭和竹子架高,很通風'],answer:'C'},
+      {id:39645,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族的傳統家屋,除了地下屋還有什麼?',options:['摩天大樓','帳篷','工作房和涼台'],answer:'C'},
+      {id:39646,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族男子的丁字褲,適合什麼樣的環境?',options:['下雪的高山','乾燥的沙漠','炎熱又常下海的海島'],answer:'C'},
+      {id:39647,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族的陶偶,常捏出什麼樣子?',options:['恐龍','機器人','生活情景,像捕魚、划船的人'],answer:'C'},
+      {id:39648,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族婦女傳統上會配戴什麼裝飾?',options:['金色皇冠','手錶','珠串胸飾'],answer:'C'},
+      {id:39649,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'蘭嶼的羊,通常是怎麼養的?',options:['養在大樓裡','關在籠子裡不出門','在島上自由放養'],answer:'C'},
+      {id:39650,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'普通',question:'達悟族的銀盔,過去的銀片從哪裡來?',options:['從海裡撿來','從樹上長出來','用交換得到的銀幣敲製'],answer:'C'},
+      {id:39651,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族的藤盔和藤甲,是用什麼編成的?',options:['鐵','藤','布','塑膠'],answer:'B'},
+      {id:39652,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族拼板舟上畫的「船眼」,有什麼意思?',options:['讓船看清方向、保佑平安','只是為了好看','是船的編號','是廣告'],answer:'A'},
+      {id:39653,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族的大型拼板舟,通常要幾個人一起划?',options:['1個人','只靠機器','不用划','很多人(約6到10人)'],answer:'D'},
+      {id:39654,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族在新屋落成或新船下水時,常把什麼堆起來展示?',options:['金條','玩具','芋頭','書本'],answer:'C'},
+      {id:39655,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族的傳統衣服布料,過去主要用什麼植物的纖維織成?',options:['尼龍','苧麻等麻類','羊毛','絲綢'],answer:'B'},
+      {id:39656,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族觀察月亮的變化,主要用來決定什麼?',options:['捕魚和祭儀的時間','考試日期','生日','打掃時間'],answer:'A'},
+      {id:39657,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族的拼板舟,不用鐵釘,而是怎麼固定?',options:['用膠帶貼','用繩子隨便綁','不用固定','用木釘和接合技術拼起來'],answer:'D'},
+      {id:39658,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'達悟族把飛魚分類,其中有一類只有誰能吃?',options:['遊客','貓','老人','小孩'],answer:'C'},
+      {id:39659,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'下列哪一組最能代表蘭嶼達悟族的藝術?',options:['摩天大樓','拼板舟、陶偶、銀盔','油畫肖像','機器人'],answer:'B'},
+      {id:39660,grade:'台灣環島',subject:'台灣環島',bossId:'twi_tao_wave',difficulty:'我很會',question:'頭髮舞為什麼特別有力量?',options:['婦女留長髮,甩起來像海浪一樣有力','因為沒有音樂','因為很簡單','因為要比賽'],answer:'A'}
+    );
+  }
+}catch(_eTwiQ2){ console.warn('[v5.566.0 TWI 文化題庫]', _eTwiQ2); }
+
+// ═══════════════════════════════════════════════════════════════════
+// ★ v5.566.0(2026-12-05・老師「所有關卡的知識預習新增重要插圖(GPT 生成),插圖也出現在戰鬥的對應考題中」)
+//   LXPS_KNOW_IMG:每張插圖 = 檔名 f(放 minigame/img/)、所屬知識預習章節 s、圖說 c、題幹關鍵字 k、洩題字 h。
+//   ① 知識預習:章節內第一個提到關鍵字的段落後面插圖(game_battle.js _renderBrowseTab)。
+//   ② 考題:題幹含關鍵字、且「正確答案」不含洩題字 h 的題目,自動補 q.pic(沿用 v5.145.0 題圖機制;
+//      洩題守則:圖只配題幹主體,圖會露出答案的題目不配)。已有 pic 的題目不動。
+//   範圍:日本/中國/埃及依題庫 grade 分關;台灣依 bossId 對到同一關,避免跨關誤配。
+// ═══════════════════════════════════════════════════════════════════
+try{
+  window.LXPS_KNOW_IMG = [{"f":"know_jp_tengu.webp","s":["jp_yokai"],"c":"天狗","k":["天狗"],"h":[]},{"f":"know_jp_kappa.webp","s":["jp_yokai"],"c":"河童","k":["河童"],"h":["盤","水"]},{"f":"know_jp_fujin.webp","s":["jp_yokai"],"c":"風神背著裝風的大袋子","k":["風神"],"h":["袋"]},{"f":"know_jp_raijin.webp","s":["jp_yokai"],"c":"雷神與一圈太鼓","k":["雷神"],"h":["鼓"]},{"f":"know_jp_tanuki.webp","s":["jp_yokai"],"c":"會變身的狸","k":["狸"],"h":["狸","變身"]},{"f":"know_jp_yukionna.webp","s":["jp_yokai"],"c":"雪女","k":["雪女"],"h":["雪女","凍"]},{"f":"know_jp_fuji.webp","s":["jp_geography"],"c":"富士山","k":["富士山"],"h":[]},{"f":"know_jp_kiji.webp","s":["jp_geography"],"c":"綠雉(日本國鳥)","k":["綠雉","國鳥"],"h":["綠雉"]},{"f":"know_jp_tancho.webp","s":["jp_geography"],"c":"丹頂鶴","k":["丹頂鶴","西伯利亞"],"h":["丹頂鶴"]},{"f":"know_jp_nara_deer.webp","s":["jp_geography"],"c":"奈良公園的鹿","k":["奈良"],"h":["鹿"]},{"f":"know_jp_samurai.webp","s":["jp_history"],"c":"武士與武士刀","k":["武士"],"h":["刀","軍人"]},{"f":"know_jp_ninja.webp","s":["jp_history"],"c":"忍者","k":["忍者"],"h":["暗中"]},{"f":"know_jp_kyoto.webp","s":["jp_history"],"c":"京都古寺","k":["京都"],"h":["京都"]},{"f":"know_jp_orochi.webp","s":["jp_myth"],"c":"八岐大蛇","k":["八岐大蛇","大蛇"],"h":["8","八","須佐之男","草薙"]},{"f":"know_jp_regalia.webp","s":["jp_myth"],"c":"三神器:劍、鏡、勾玉","k":["三神器","勾玉","八咫鏡"],"h":["劍、鏡、勾玉","勾玉"]},{"f":"know_jp_momotaro.webp","s":["jp_myth"],"c":"桃太郎和夥伴","k":["桃太郎"],"h":["狗","猴","雉","桃","鬼"]},{"f":"know_jp_urashima.webp","s":["jp_myth"],"c":"浦島太郎與海龜","k":["浦島太郎"],"h":["海龜","龜"]},{"f":"know_jp_sushi.webp","s":["jp_food"],"c":"壽司","k":["壽司"],"h":["壽司"]},{"f":"know_jp_ramen.webp","s":["jp_food"],"c":"拉麵","k":["拉麵"],"h":["拉麵"]},{"f":"know_jp_soba.webp","s":["jp_food"],"c":"年越蕎麥麵","k":["跨年","年越","新年"],"h":["蕎麥"]},{"f":"know_jp_wagashi.webp","s":["jp_food"],"c":"抹茶與和菓子","k":["和菓子","抹茶","甜點"],"h":["和菓子","抹茶"]},{"f":"know_jp_kimono.webp","s":["jp_culture"],"c":"和服與浴衣","k":["和服","浴衣","傳統服裝"],"h":["和服","浴衣"]},{"f":"know_jp_hanami.webp","s":["jp_culture"],"c":"花見(賞櫻)","k":["賞櫻","花見","櫻花"],"h":["花見","櫻花"]},{"f":"know_jp_torii.webp","s":["jp_culture"],"c":"神社與鳥居(初詣)","k":["神社","初詣"],"h":["初詣","神社"]},{"f":"know_cn_ninetail.webp","s":["cn_fengshen_court"],"c":"九尾狐","k":["九尾狐"],"h":["妲己"]},{"f":"know_cn_moqilin.webp","s":["cn_fengshen_court"],"c":"聞仲與墨麒麟","k":["聞仲","墨麒麟"],"h":["聞仲","墨麒麟"]},{"f":"know_cn_nezha.webp","s":["cn_fengshen_hero"],"c":"哪吒的法寶","k":["哪吒","風火輪","乾坤圈","混天綾"],"h":["風火輪","乾坤圈","混天綾","太乙","蓮"]},{"f":"know_cn_jiang.webp","s":["cn_fengshen_hero"],"c":"姜太公釣魚","k":["姜太公","姜子牙","釣魚"],"h":["願者上鉤","四不像"]},{"f":"know_cn_sibuxiang.webp","s":["cn_fengshen_hero"],"c":"神獸四不像","k":["四不像","坐騎"],"h":["四不像"]},{"f":"know_cn_jingubang.webp","s":["cn_xiyou_havoc"],"c":"如意金箍棒","k":["金箍棒"],"h":["東海龍宮","龍宮"]},{"f":"know_cn_jindouyun.webp","s":["cn_xiyou_havoc"],"c":"筋斗雲","k":["筋斗"],"h":["十萬八千里"]},{"f":"know_cn_bagua.webp","s":["cn_xiyou_havoc"],"c":"八卦爐","k":["八卦爐","火眼金睛"],"h":["火眼金睛"]},{"f":"know_cn_shuilian.webp","s":["cn_xiyou_havoc"],"c":"花果山水簾洞","k":["水簾洞","花果山"],"h":["水簾洞","花果山"]},{"f":"know_cn_bajiao.webp","s":["cn_xiyou_journey"],"c":"火焰山與芭蕉扇","k":["芭蕉扇","火焰山","鐵扇"],"h":["鐵扇公主","芭蕉扇"]},{"f":"know_cn_hulu.webp","s":["cn_xiyou_journey"],"c":"紫金葫蘆","k":["葫蘆","金角","銀角"],"h":["葫蘆"]},{"f":"know_cn_dingpa.webp","s":["cn_xiyou_journey"],"c":"九齒釘耙","k":["釘耙","豬八戒"],"h":["天蓬","釘耙","裡外不是人"]},{"f":"know_cn_renshenguo.webp","s":["cn_xiyou_journey"],"c":"人參果","k":["人參果","五莊觀"],"h":["人參果","觀音"]},{"f":"know_cn_qinglong.webp","s":["cn_sanguo_heroes"],"c":"青龍偃月刀","k":["關羽"],"h":["青龍偃月刀","刀","華佗"]},{"f":"know_cn_zhangba.webp","s":["cn_sanguo_heroes"],"c":"丈八蛇矛","k":["張飛"],"h":["丈八蛇矛","蛇矛"]},{"f":"know_cn_huaji.webp","s":["cn_sanguo_heroes"],"c":"方天畫戟","k":["呂布"],"h":["方天畫戟","戟","丁原","董卓","王允"]},{"f":"know_cn_chitu.webp","s":["cn_sanguo_heroes"],"c":"赤兔馬","k":["赤兔"],"h":["赤兔"]},{"f":"know_cn_caochuan.webp","s":["cn_sanguo_wisdom"],"c":"草船借箭","k":["草船","借箭"],"h":["大霧","十萬"]},{"f":"know_cn_muniu.webp","s":["cn_sanguo_wisdom"],"c":"木牛流馬","k":["木牛流馬","運糧"],"h":["木牛流馬"]},{"f":"know_cn_kongcheng.webp","s":["cn_sanguo_wisdom"],"c":"空城計","k":["空城計","城樓"],"h":["司馬懿","彈琴"]},{"f":"know_cn_chibi.webp","s":["cn_sanguo_wisdom"],"c":"赤壁火攻","k":["赤壁","火攻"],"h":["火攻","東風"]},{"f":"know_cn_oracle.webp","s":["cn_history"],"c":"甲骨文","k":["甲骨文","龜甲"],"h":["甲骨文"]},{"f":"know_cn_wall.webp","s":["cn_history"],"c":"萬里長城","k":["長城"],"h":["長城","游牧"]},{"f":"know_cn_terracotta.webp","s":["cn_history"],"c":"兵馬俑","k":["兵馬俑"],"h":["兵馬俑","秦始皇","西安"]},{"f":"know_cn_compass.webp","s":["cn_history"],"c":"四大發明","k":["四大發明","指南針","造紙","印刷"],"h":["指南針","造紙","印刷","火藥"]},{"f":"know_cn_dragonboat.webp","s":["cn_geo"],"c":"端午節:龍舟與粽子","k":["端午","龍舟","粽子"],"h":["屈原"]},{"f":"know_cn_mooncake.webp","s":["cn_geo"],"c":"中秋節賞月吃月餅","k":["中秋","月餅"],"h":["月餅","賞月"]},{"f":"know_cn_panda.webp","s":["cn_geo"],"c":"大貓熊","k":["貓熊","熊貓"],"h":["四川"]},{"f":"know_cn_potala.webp","s":["cn_geo"],"c":"青藏高原與布達拉宮","k":["青藏","布達拉宮","犛牛"],"h":["屋脊","青藏"]},{"f":"know_tw_101.webp","s":["tw_taipei101"],"c":"台北 101(像一節節竹子)","k":["101"],"h":["竹","信義","101"]},{"f":"know_tw_101fire.webp","s":["tw_taipei101"],"c":"101 跨年煙火","k":["跨年","煙火"],"h":["煙火"]},{"f":"know_tw_bubbletea.webp","s":["tw_ximen"],"c":"珍珠奶茶","k":["珍珠奶茶","珍珠"],"h":["木薯","台中"]},{"f":"know_tw_indigo.webp","s":["tw_sanxia"],"c":"三峽藍染","k":["藍染","馬藍","山藍"],"h":["馬藍","山藍","藍染"]},{"f":"know_tw_niujiao.webp","s":["tw_sanxia"],"c":"三峽金牛角麵包","k":["金牛角"],"h":["金牛角"]},{"f":"know_tw_stinkytofu.webp","s":["tw_shenkeng"],"c":"深坑臭豆腐","k":["臭豆腐","豆腐"],"h":["臭豆腐","豆腐"]},{"f":"know_tw_pineapplecake.webp","s":["tw_taichung"],"c":"鳳梨酥","k":["鳳梨酥","土鳳梨"],"h":["鳳梨酥","土鳳梨"]},{"f":"know_tw_suncake.webp","s":["tw_taichung"],"c":"太陽餅","k":["太陽餅","糕點"],"h":["太陽餅"]},{"f":"know_tw_bawan.webp","s":["tw_changhua"],"c":"彰化肉圓","k":["肉圓"],"h":["肉圓","番薯"]},{"f":"know_tw_luroufan.webp","s":["tw_changhua"],"c":"滷肉飯與八角","k":["滷肉","爌肉","八角"],"h":["豬肉","八角"]},{"f":"know_tw_buddha.webp","s":["tw_changhua"],"c":"八卦山大佛","k":["八卦山","大佛"],"h":["大佛"]},{"f":"know_tw_roundhouse.webp","s":["tw_changhua"],"c":"扇形車庫","k":["扇形車庫","車庫"],"h":["火車頭","扇形"]},{"f":"know_tw_sunmoon.webp","s":["tw_sunmoon"],"c":"日月潭與拉魯島","k":["日月潭","拉魯島","光華島"],"h":["拉魯島","日潭","南投"]},{"f":"know_tw_chuyin.webp","s":["tw_sunmoon"],"c":"邵族杵音","k":["杵音","邵族"],"h":["邵族","杵音"]},{"f":"know_tw_shenmu.webp","s":["tw_alishan"],"c":"阿里山神木(紅檜)","k":["神木","紅檜"],"h":["紅檜"]},{"f":"know_tw_alishantrain.webp","s":["tw_alishan"],"c":"阿里山森林小火車","k":["小火車","林業鐵路","森林"],"h":["小火車"]},{"f":"know_tw_yushan.webp","s":["tw_yushan"],"c":"玉山","k":["玉山"],"h":["3952","玉山","閃耀","嘉義、南投、高雄"]},{"f":"know_tw_coconutcrab.webp","s":["tw_lanyu"],"c":"椰子蟹","k":["椰子蟹","甲殼"],"h":["椰子蟹"]},{"f":"know_tw_underground.webp","s":["tw_lanyu"],"c":"蘭嶼地下屋","k":["地下屋"],"h":["地下屋","颱風"]},{"f":"know_tw_tatala.webp","s":["tw_lanyu","twi_tao"],"c":"拼板舟(tatala)","k":["拼板舟","tatala"],"h":["拼板舟"]},{"f":"know_tw_dingbiancuo.webp","s":["tw2_keelung"],"c":"鼎邊趖","k":["鼎邊趖"],"h":["鼎邊趖"]},{"f":"know_tw_sandwich.webp","s":["tw2_keelung"],"c":"營養三明治","k":["營養三明治","三明治"],"h":["營養三明治","三明治"]},{"f":"know_tw_waterlantern.webp","s":["tw2_keelung"],"c":"中元祭放水燈","k":["中元祭","水燈"],"h":["放水燈","水燈"]},{"f":"know_tw_ageh.webp","s":["tw2_tamsui"],"c":"淡水阿給","k":["阿給"],"h":["冬粉","阿給"]},{"f":"know_tw_hongmao.webp","s":["tw2_tamsui"],"c":"紅毛城","k":["紅毛城"],"h":["西班牙","荷蘭","紅毛城"]},{"f":"know_tw_jiufen.webp","s":["tw2_jiufen"],"c":"九份老街紅燈籠","k":["九份","老街","燈籠"],"h":["紅燈籠","金礦"]},{"f":"know_tw_taroball.webp","s":["tw2_jiufen"],"c":"九份芋圓","k":["芋圓"],"h":["芋圓","芋頭"]},{"f":"know_tw_goldbrick.webp","s":["tw2_jiufen"],"c":"黃金博物館的大金磚","k":["金瓜石","黃金","金磚","金礦"],"h":["金礦","黃金"]},{"f":"know_tw_swordlion.webp","s":["tw2_tainan"],"c":"安平劍獅","k":["劍獅"],"h":["寶劍","劍","辟邪"]},{"f":"know_tw_anping.webp","s":["tw2_tainan"],"c":"安平古堡(熱蘭遮城)","k":["安平古堡","熱蘭遮城"],"h":["熱蘭遮城","荷蘭","鄭成功"]},{"f":"know_tw_kaohsiungport.webp","s":["tw2_kaohsiung"],"c":"高雄港","k":["高雄港","港都","港口"],"h":["港都","高雄港"]},{"f":"know_tw_lovebiver.webp","s":["tw2_kaohsiung"],"c":"愛河夜景","k":["愛河"],"h":["愛河"]},{"f":"know_tw_lighthouse.webp","s":["tw2_kenting"],"c":"鵝鑾鼻燈塔","k":["燈塔","鵝鑾鼻"],"h":["東亞之光","燈塔"]},{"f":"know_tw_luoshanfeng.webp","s":["tw2_kenting"],"c":"落山風","k":["落山風","恆春"],"h":["落山風"]},{"f":"know_tw_yanzikou.webp","s":["tw2_taroko"],"c":"太魯閣燕子口","k":["燕子口","峽谷","立霧溪"],"h":["燕子口","立霧溪","大理石"]},{"f":"know_tw_guishan.webp","s":["tw2_yilan"],"c":"龜山島","k":["龜山島"],"h":["烏龜","龜"]},{"f":"know_tw_sanxingcong.webp","s":["tw2_yilan"],"c":"三星蔥","k":["三星蔥","蔥"],"h":["三星蔥"]},{"f":"know_tw_basalt.webp","s":["tw2_penghu"],"c":"澎湖玄武岩","k":["玄武岩"],"h":["玄武岩","六角"]},{"f":"know_tw_shihu.webp","s":["tw2_penghu"],"c":"七美雙心石滬","k":["石滬","雙心"],"h":["捕魚","七美"]},{"f":"know_tw_windlion.webp","s":["tw2_kinmen"],"c":"金門風獅爺","k":["風獅爺"],"h":["風獅爺","鎮風","止煞"]},{"f":"know_tw_yanweiji.webp","s":["tw2_kinmen"],"c":"閩南古厝燕尾脊","k":["燕尾脊","古厝","閩南"],"h":["燕尾脊"]},{"f":"know_tw_kinmenknife.webp","s":["tw2_kinmen"],"c":"金門菜刀與貢糖","k":["菜刀","貢糖","砲彈"],"h":["砲彈"]},{"f":"know_twi_shootsun.webp","s":["twi_atayal"],"c":"射日傳說","k":["射日","太陽"],"h":["兩個","月亮","橘子"]},{"f":"know_twi_atayal_loom.webp","s":["twi_atayal"],"c":"泰雅族水平背帶織布機","k":["織布","苧麻"],"h":["苧麻","織布"]},{"f":"know_twi_atayal_jaw.webp","s":["twi_atayal"],"c":"口簧琴","k":["口簧琴","樂器"],"h":["口簧琴"]},{"f":"know_twi_atayal_maqaw.webp","s":["twi_atayal"],"c":"馬告(山胡椒)","k":["馬告","山胡椒","香料"],"h":["馬告","山胡椒"]},{"f":"know_twi_bunun_bird.webp","s":["twi_bunun"],"c":"紅嘴黑鵯","k":["紅嘴黑鵯","取火","火種"],"h":["紅嘴黑鵯"]},{"f":"know_twi_bunun_song.webp","s":["twi_bunun"],"c":"八部合音","k":["八部合音","合音"],"h":["八部合音"]},{"f":"know_twi_bunun_vest.webp","s":["twi_bunun"],"c":"布農族白色長背心","k":["背心","皮帽","皮衣"],"h":["白色","山羌","鹿"]},{"f":"know_twi_bunun_crab.webp","s":["twi_bunun"],"c":"洪水傳說","k":["洪水","巨蟒","蟒蛇"],"h":["螃蟹","玉山"]},{"f":"know_twi_amis_stone.webp","s":["twi_amis"],"c":"阿美族石頭火鍋","k":["石頭火鍋","燒熱的石頭"],"h":["石頭火鍋"]},{"f":"know_twi_amis_bag.webp","s":["twi_amis"],"c":"情人袋(檳榔袋)","k":["情人袋","檳榔袋","小袋子"],"h":["情人袋","檳榔袋"]},{"f":"know_twi_amis_dance.webp","s":["twi_amis"],"c":"阿美族豐年祭","k":["豐年祭"],"h":["豐年祭"]},{"f":"know_twi_amis_alifongfong.webp","s":["twi_amis"],"c":"阿里鳳鳳","k":["阿里鳳鳳","林投"],"h":["林投","阿里鳳鳳"]},{"f":"know_twi_paiwan_ball.webp","s":["twi_paiwan"],"c":"五年祭刺球","k":["五年祭","刺球","藤球"],"h":["竹竿","藤","每五年"]},{"f":"know_twi_paiwan_beads.webp","s":["twi_paiwan"],"c":"排灣族琉璃珠","k":["琉璃珠"],"h":["愛情","琉璃珠"]},{"f":"know_twi_paiwan_pot.webp","s":["twi_paiwan"],"c":"陶壺與百步蛇紋","k":["陶壺","百步蛇"],"h":["百步蛇","陶壺"]},{"f":"know_twi_paiwan_flute.webp","s":["twi_paiwan"],"c":"鼻笛與雙管笛","k":["鼻笛","雙管笛","笛"],"h":["鼻笛","雙管笛"]},{"f":"know_twi_cinavu.webp","s":["twi_paiwan","twi_rukai"],"c":"吉拿富","k":["吉拿富"],"h":["假酸漿","月桃"]},{"f":"know_twi_rukai_lily.webp","s":["twi_rukai"],"c":"百合花","k":["百合"],"h":["百合"]},{"f":"know_twi_rukai_leopard.webp","s":["twi_rukai"],"c":"雲豹","k":["雲豹"],"h":["雲豹"]},{"f":"know_twi_rukai_slate.webp","s":["twi_rukai"],"c":"魯凱族石板屋","k":["石板屋","石板"],"h":["石板屋"]},{"f":"know_twi_rukai_swing.webp","s":["twi_rukai"],"c":"收穫祭盪鞦韆","k":["鞦韆"],"h":["盪鞦韆","鞦韆"]},{"f":"know_twi_tao_helmet.webp","s":["twi_tao"],"c":"達悟族銀盔","k":["銀盔"],"h":["銀盔"]},{"f":"know_twi_tao_platform.webp","s":["twi_tao"],"c":"涼台","k":["涼台"],"h":["涼台"]},{"f":"know_twi_tao_flyingfish.webp","s":["twi_tao"],"c":"飛魚","k":["飛魚"],"h":["飛魚季","黑翅"]},{"f":"know_twi_tao_hairdance.webp","s":["twi_tao"],"c":"達悟族頭髮舞","k":["頭髮舞","舞蹈"],"h":["頭髮舞"]},{"f":"know_eg_nile.webp","s":["eg_geography"],"c":"尼羅河與兩岸綠地","k":["尼羅河","氾濫","黑土地"],"h":["尼羅河","黑土地","氾濫","地中海","由南向北"]},{"f":"know_eg_papyrus.webp","s":["eg_geography"],"c":"紙莎草","k":["紙莎草"],"h":["紙莎草"]},{"f":"know_eg_hieroglyph.webp","s":["eg_pharaoh"],"c":"象形文字","k":["象形文字","圖畫文字"],"h":["象形文字"]},{"f":"know_eg_rosetta.webp","s":["eg_pharaoh"],"c":"羅塞塔石碑","k":["羅塞塔","石碑"],"h":["羅塞塔"]},{"f":"know_eg_pharaohmask.webp","s":["eg_pharaoh"],"c":"法老的頭飾","k":["法老"],"h":["法老","神在人間"]},{"f":"know_eg_weighing.webp","s":["eg_gods"],"c":"秤心儀式","k":["秤心"],"h":["秤心"]},{"f":"know_eg_sunboat.webp","s":["eg_gods"],"c":"太陽神拉的太陽船","k":["太陽船","太陽神"],"h":["拉","Ra"]},{"f":"know_eg_anubis.webp","s":["eg_gods"],"c":"阿努比斯","k":["阿努比斯","胡狼"],"h":["阿努比斯"]},{"f":"know_eg_pyramids.webp","s":["eg_pyramid"],"c":"吉薩金字塔","k":["金字塔"],"h":["陵墓","古夫","金字塔"]},{"f":"know_eg_sphinx.webp","s":["eg_pyramid"],"c":"人面獅身像","k":["人面獅身","獅子身體"],"h":["人面獅身"]},{"f":"know_eg_mummy.webp","s":["eg_pyramid"],"c":"木乃伊","k":["木乃伊","遺體"],"h":["木乃伊","泡鹼"]},{"f":"know_eg_canopic.webp","s":["eg_pyramid"],"c":"卡諾卜罈","k":["卡諾卜","內臟"],"h":["卡諾卜"]},{"f":"know_eg_bastet.webp","s":["eg_animals"],"c":"女神芭絲特與貓","k":["芭絲特","貓"],"h":["貓"]},{"f":"know_eg_crocodile.webp","s":["eg_animals"],"c":"尼羅鱷","k":["鱷","索貝克"],"h":["尼羅鱷","鱷"]},{"f":"know_eg_cobra.webp","s":["eg_animals"],"c":"王冠上的聖蛇","k":["眼鏡蛇","聖蛇","王冠"],"h":["眼鏡蛇"]},{"f":"know_eg_scarab.webp","s":["eg_animals"],"c":"聖甲蟲","k":["聖甲蟲","糞金龜","甲蟲"],"h":["聖甲蟲"]}];
+  window.LXPS_KNOW_TWBOSS = {"tw_taipei101":"taipei_101_warlord","tw_ximen":"ximen_pearl","tw_sanxia":"sanxia_indigo","tw_shenkeng":"shenkeng_tofu","tw_taichung":"taichung_pineapple","tw_changhua":"changhua_braised","tw_sunmoon":"sun_moon_mirror_boss","tw_alishan":"alishan_tree","tw_yushan":"yushan_giant","tw_lanyu":"lanyu_octopus","tw2_keelung":"keelung_ghostport","tw2_tamsui":"tamsui_sunset","tw2_jiufen":"jiufen_goldmine","tw2_tainan":"tainan_anping","tw2_kaohsiung":"kaohsiung_steel","tw2_kenting":"kenting_lighthouse","tw2_taroko":"taroko_marble","tw2_yilan":"yilan_turtle","tw2_penghu":"penghu_basalt","tw2_kinmen":"kinmen_windlion","twi_atayal":"twi_atayal_suns","twi_bunun":"twi_bunun_flood","twi_amis":"twi_amis_giant","twi_paiwan":"twi_paiwan_ball","twi_rukai":"twi_rukai_mist","twi_tao":"twi_tao_wave"};
+  (function(){
+    var IMG = window.LXPS_KNOW_IMG, TWB = window.LXPS_KNOW_TWBOSS;
+    function ansText(q){ try{ var i = 'ABCD'.indexOf(String(q.answer||'').trim().toUpperCase()); return (i >= 0 && q.options) ? String(q.options[i]||'') : String(q.answer||''); }catch(e){ return ''; } }
+    function pick(q, ok){
+      var t = String(q.question||''), a = ansText(q);
+      for(var i=0;i<IMG.length;i++){
+        var e = IMG[i];
+        if(!ok(e)) continue;
+        var hit = false;
+        for(var j=0;j<e.k.length;j++){ if(t.indexOf(e.k[j]) >= 0){ hit = true; break; } }
+        if(!hit) continue;
+        var leak = false;
+        for(var m=0;m<e.h.length;m++){ if(a.indexOf(e.h[m]) >= 0){ leak = true; break; } }
+        if(leak) continue;
+        return e.f;
+      }
+      return null;
+    }
+    var n = 0;
+    var GRADE = { '日本關':'jp_', '中國關':'cn_', '埃及':'eg_' };
+    if(typeof ADV_QUIZ_DB !== 'undefined') ADV_QUIZ_DB.forEach(function(q){
+      var pre = GRADE[q.grade]; if(!pre || q.pic) return;
+      var f = pick(q, function(e){ return e.s[0].indexOf(pre) === 0; });
+      if(f){ q.pic = f; n++; }
+    });
+    if(typeof TAIWAN_QUIZ_DB !== 'undefined') TAIWAN_QUIZ_DB.forEach(function(q){
+      if(q.pic || !q.bossId) return;
+      var f = pick(q, function(e){ for(var i=0;i<e.s.length;i++){ if(TWB[e.s[i]] === q.bossId) return true; } return false; });
+      if(f){ q.pic = f; n++; }
+    });
+    window._LXPS_KNOW_PIC_N = n;
+  })();
+}catch(_eKnowImg){ try{ console.warn('[知識插圖] 載入失敗', _eKnowImg); }catch(_){} }

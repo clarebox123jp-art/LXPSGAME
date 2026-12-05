@@ -12220,7 +12220,8 @@ function _buildHeroPickNodes(){
       //   目的＝老師：「如此玩家仍可以自主選擇適合且想練的英雄」——不必按推薦陣容也看得出誰對得上這一關。
       //   ⚠ 覆蓋層 height 固定 120px＝卡片圖高，靠 justify-content:flex-end 貼齊圖片底緣（不會壓到下方名字列）；
       //     稀有度徽章在左上角 top:6px，兩者不重疊；pointer-events:none → 點卡片選人的行為零改動。
-      + ((typeof window._lxpsHeroNeedChips === 'function') ? window._lxpsHeroNeedChips(name, 2) : '');
+      + ((typeof window._lxpsHeroNeedChips === 'function') ? window._lxpsHeroNeedChips(name, 2) : '')
+      + ((typeof window._twiAceRibbon === 'function') ? window._twiAceRibbon(name) : '');   // ★ v5.566.0 部族勇士本關剋星
       node.onclick = () => focusHero(idx, name);
       if(_heroPickSelected.includes(name)){
         // ★ v3.11.11 — 選中時:綠邊 + 綠底,但保留稀有度發光暈圈(讓玩家仍看得出稀有度)
@@ -14228,7 +14229,9 @@ function updatePickedBadges(){
             // ── 上排徽章：🎯 本關剋星（推薦引擎剋星保障席）／⚠ 有待提升（整備度不足）──
             var _bdg = '';
             try{
-              if(window._lxpsCounterAces && window._lxpsCounterAces[n]) _bdg += '<span class="lxps-ace-badge">🎯 本關剋星</span>';
+              var _twiAceB = (typeof window._twiAceBadge === 'function') ? window._twiAceBadge(n) : '';   // ★ v5.566.0 部族勇士本關剋星(優先,不重複掛)
+              if(_twiAceB) _bdg += _twiAceB;
+              else if(window._lxpsCounterAces && window._lxpsCounterAces[n]) _bdg += '<span class="lxps-ace-badge">🎯 本關剋星</span>';
             }catch(_eAB){}
             try{
               var _pk2 = (typeof window._lxpsPrepCheck === 'function') ? window._lxpsPrepCheck(n) : null;
@@ -90902,8 +90905,29 @@ window._showPreviewPage = function(stage, focusSectionId){
         // 段落內容(★大字、寬行距、舒適閱讀,粗體關鍵字綠色 ★)
         html += '<div style="padding:38px 44px;">';
         if(Array.isArray(section.paragraphs)){
-          section.paragraphs.forEach(p => {
+          // ★ v5.566.0 知識插圖:每張圖放在章節中第一個提到它關鍵字的段落後面(沒提到就放最後一段後)
+          const _kAt = {};
+          try{
+            const _kImgs = (window.LXPS_KNOW_IMG || []).filter(e => e && e.s && e.s.indexOf(section.id) >= 0);
+            const _plain = section.paragraphs.map(p => String(p || '').replace(/<[^>]+>/g, ''));
+            _kImgs.forEach(e => {
+              let at = _plain.length - 1;
+              for(let i = 0; i < _plain.length; i++){ if(e.k.some(k => _plain[i].indexOf(k) >= 0)){ at = i; break; } }
+              (_kAt[at] = _kAt[at] || []).push(e);
+            });
+          }catch(_eK){}
+          section.paragraphs.forEach((p, pIdx) => {
             html += '<div style="font-size:36px;line-height:2;color:#f0f5ff;margin-bottom:30px;letter-spacing:1px;text-indent:2em;">' + _highlightKeywords(p) + '</div>';
+            if(_kAt[pIdx]){
+              html += '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin:0 0 36px;">';
+              _kAt[pIdx].forEach(e => {
+                html += '<figure style="margin:0;flex:1 1 440px;max-width:' + (_kAt[pIdx].length > 1 ? '500px' : '640px') + ';background:rgba(255,255,255,0.06);border:2.5px solid rgba(255,214,51,0.45);border-radius:18px;overflow:hidden;">' +
+                  '<img src="minigame/img/' + String(e.f).replace(/[^A-Za-z0-9_.\-]/g, '') + '" alt="' + e.c + '" loading="lazy" draggable="false" style="display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;" onerror="this.parentNode.remove()">' +
+                  '<figcaption style="padding:12px 18px;font-size:28px;font-weight:800;color:#ffe066;text-align:center;letter-spacing:2px;">🖼️ ' + e.c + '</figcaption>' +
+                '</figure>';
+              });
+              html += '</div>';
+            }
           });
         }
 
@@ -95543,3 +95567,57 @@ window._FM_DEFS = {
   (function _loop(){ if(_install() || ++_tries > 60) return; setTimeout(_loop, 500); })();
 })();
 // ★★★ v5.551.0 台灣部族傳說勇士 二次元動漫風立繪 特效+動作 END ★★★
+
+
+// ★★★ v5.566.0 部族勇士「本關剋星」START ★★★
+//   老師 2026-12-05「使用原住民各關代表英雄進自己的關卡 BOSS 戰鬥,可以獲得全能力 +30% 的特殊效果直到戰鬥結束,
+//   編組頁也會標註本關剋星」。
+//   ・判定:冒險模式・台灣關・目前選的關卡是第三章《部族傳說》(window._TWI.byBossId)・不是小怪/菁英小戰(_advMiniBattleActive);
+//     出戰的我方英雄名 = 該關 hero(例:射日勇士・瓦旦 ↔ twi_atayal_suns)。
+//   ・效果:HP 上限/攻擊/特技/速度 ×1.3(目前 HP 等比例放大),只改這場戰鬥的單位物件,不寫存檔、不碰雲端;
+//     掛在 _twiBattleStart(第 1 回合開場)前面,每個單位只加一次(h._twiAce)。
+//   ・編組頁:英雄卡片(hpick-adv-node)上方金色緞帶、已選隊員卡第一列徽章「🎯 本關剋星・全能力+30%」。
+;(function(){
+  var W = window;
+  W._twiAceHeroOf = function(forBattle){
+    try{
+      if(typeof _adventureStage === 'undefined' || _adventureStage !== 'taiwan') return null;
+      if(forBattle){
+        if(typeof _adventureMode === 'undefined' || !_adventureMode) return null;
+        if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return null;
+      }
+      var T = W._TWI, b = (T && T.byBossId) ? T.byBossId[W._advSelectedTaiwanBoss] : null;
+      return (b && b.hero) || null;
+    }catch(_){ return null; }
+  };
+  W._twiAceIs = function(name){ var h = W._twiAceHeroOf(false); return !!(h && name === h); };
+  W._twiAceBadge = function(name){ return W._twiAceIs(name) ? '<span class="lxps-ace-badge" title="帶這位勇士打自己的傳說關卡 BOSS,戰鬥中全能力 +30%">🎯 本關剋星・全能力+30%</span>' : ''; };
+  W._twiAceRibbon = function(name){
+    if(!W._twiAceIs(name)) return '';
+    return '<div style="position:absolute;left:0;right:0;top:30px;display:flex;justify-content:center;z-index:5;pointer-events:none;">'
+      + '<span style="background:linear-gradient(135deg,rgba(150,105,10,.96),rgba(80,55,4,.96));border:2px solid #ffd257;border-radius:10px;padding:2px 8px;'
+      + 'font-size:14px;font-weight:900;color:#ffe27a;white-space:nowrap;box-shadow:0 0 10px rgba(255,200,60,.6);">🎯 本關剋星 +30%</span></div>';
+  };
+  W._twiAceApply = function(){
+    try{
+      if(typeof G === 'undefined' || !G || !G.p1) return;
+      var hn = W._twiAceHeroOf(true); if(!hn) return;
+      (G.p1 || []).forEach(function(h){
+        if(!h || h.name !== hn || h._twiAce) return;
+        h._twiAce = 1;
+        var r = (h.hp > 0) ? (h.curHp / h.hp) : 1;
+        ['atk','sp','spd'].forEach(function(k){ if(typeof h[k] === 'number') h[k] = Math.round(h[k] * 1.3); });
+        if(typeof h.hp === 'number'){ h.hp = Math.round(h.hp * 1.3); if(h.curHp > 0) h.curHp = Math.max(1, Math.round(h.hp * r)); }
+        try{ log('🎯 [' + hn + '] 回到自己族人的傳說之地,成為「本關剋星」!全能力 +30%,直到戰鬥結束!'); }catch(_){}
+        try{ bannerFX(h, '🎯 本關剋星 全能力+30%', '#ffd257', 1600); }catch(_){}
+        try{ renderCard(h); }catch(_){}
+      });
+    }catch(_e){ console.warn('[v5.566.0 部族本關剋星]', _e); }
+  };
+  var _bs0 = W._twiBattleStart;
+  W._twiBattleStart = function(){
+    try{ W._twiAceApply(); }catch(_){}
+    if(typeof _bs0 === 'function') return _bs0.apply(this, arguments);
+  };
+})();
+// ★★★ v5.566.0 部族勇士「本關剋星」END ★★★
