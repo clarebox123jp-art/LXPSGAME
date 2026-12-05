@@ -45484,6 +45484,39 @@ function doSummon(times){
 }
 
 // 顯示召喚結果(1 次或 10 次)
+// ★ v5.570.0(2026-12-05 老師:沒有圖示的背包物品/商店商品改 GPT 去背小插圖,所有場合含召喚結果)
+//   圖檔 items/item_<id>.webp(128px);gm_ 開頭的 GM 卷沿用同名一般卷;肖像商品直接顯示肖像縮圖;讀不到退回原 emoji。
+(function(){
+  var V = '1';
+  var IDS = 'hero_exp_book,skill_upgrade_book,gear_grind_agent,gear_reroll_agent,stat_reset_book,skill_reset_book,hero_level_reset_potion,antique_teacup,apricot_rouge,dark_matter,dark_crystal_core,hero_exp_book_deluxe,hero_exp_book_premium,summon_ticket_ur_swap,summon_ticket_ssr_swap,summon_ticket_sr_swap,pet_food_basic,pet_summon_ticket,pet_training_book,pet_retrain_book,pet_food_adv,pet_food_top,burst_upgrade_fruit,burst_reset_potion,treasure_exp_scroll,capsule_hp,capsule_atk,capsule_sp,capsule_spd,capsule_reset_potion,treasure_reset_potion,summon_ticket_ssr,summon_ticket_sr,summon_ticket_ssr_pick,summon_ticket_ur_pick,summon_ticket_sr_pick,summon_ticket_treasure,summon_ticket_treasure_pick,soul_shard_ssr,soul_shard_sr,tw_braised_jar,tw_pineapple_glaze,tw_fermented_block,tw_ancient_branch,tw_deep_tentacle,tw_indigo_crystal,tw_pearl_giant,tw_mirror_shard,tw_skybreaker_core,tw_yushan_core,summon_crystal,wb_entry_ticket,half_tea,picked_flower,damaged_bamboo,unknown_egg,stolen_cucumber,bitten_onigiri,ice_shard,yokai_marble,tengu_fan,oni_sake_cup,kyuubi_fur,dragon_scale,crow_feather,mystic_leaf,oni_arm_bone,star_bear_fang,sessho_stone,fox_tube,eg_mummy_cloth,eg_cobra_fang,eg_canopic_shard,eg_totem_fragment,eg_scorpion_sting,eg_cactus_needle,cn_fox_tail,cn_soldier_talisman,cn_stone_shard,cn_patrol_gong,cn_spider_silk,cn_bone_piece,cn_yellow_scarf,cn_rattan_piece,cn_crossbow_bolt,eg_pharaoh_mask,eg_cleopatra_pearl,cst_pick_r'.split(',');
+  var SET = {}; IDS.forEach(function(k){ SET[k] = 1; });
+  window._LXPS_ITEM_IMG_SET = SET;
+  function _key(id){ id = String(id || ''); if(SET[id]) return id; var m = id.replace(/^gm_/, ''); return SET[m] ? m : ''; }
+  function _esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  window._bpItemImgUrl = function(id){
+    try{
+      var d = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? BACKPACK_ITEM_DEF[id] : null;
+      if(d && d.type === 'portrait' && d.heroName && d.portraitId && typeof HERO_PORTRAIT_LIBRARY !== 'undefined'){
+        var lib = HERO_PORTRAIT_LIBRARY[d.heroName], e = lib && lib.find(function(p){ return p.id === d.portraitId; });
+        if(e && e.url) return e.url;
+      }
+    }catch(_){}
+    var k = _key(id); return k ? './items/item_' + k + '.webp?v=' + V : '';
+  };
+  // size:數字=px,或 CSS 長度字串(如 '1em')
+  window._bpIconHtml = function(id, size, fallback){
+    var d = null; try{ d = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? BACKPACK_ITEM_DEF[id] : null; }catch(_){}
+    var em = fallback || (d && d.icon) || '📦';
+    var u = window._bpItemImgUrl(id);
+    if(!u) return em;
+    var sz = (typeof size === 'number') ? size + 'px' : (size || '1em');
+    var por = !!(d && d.type === 'portrait'), pos = 'center 20%';
+    if(por){ try{ var lib = HERO_PORTRAIT_LIBRARY[d.heroName], e = lib && lib.find(function(p){ return p.id === d.portraitId; }); if(e && e.objPos) pos = e.objPos; }catch(_){} }
+    return '<img class="lxps-itimg" src="' + _esc(u) + '" alt="" draggable="false" data-em="' + _esc(em) + '"'
+      + ' style="width:' + sz + ';height:' + sz + ';object-fit:' + (por ? 'cover;object-position:' + pos + ';border-radius:18%' : 'contain') + ';vertical-align:middle;display:inline-block;"'
+      + ' onerror="this.replaceWith(document.createTextNode(this.dataset.em||\'\'))">';
+  };
+})();
 function _showSummonResults(results){
   const fx = document.getElementById('summon-fx-layer');
   if(!fx) return;
@@ -45543,7 +45576,7 @@ function _showSummonResults(results){
     const _name = r.kind==='rare_hero' ? r.heroName : r.name;
     const _qtyStr = r.qty > 1 ? '×' + r.qty : '';
     content += '<div class="summon-result-card' + (_isRare?' rare':'') + '" style="animation-delay:' + _delay + 's;">'
-      + '<span class="sric">' + (r.icon || '🎁') + '</span>'
+      + '<span class="sric">' + (r.id && r.kind !== 'rare_hero' && r.kind !== 'rare_pet' && r.kind !== 'cst_star' && r.kind !== 'gear' && r.kind !== 'random_treasure' ? window._bpIconHtml(r.id, '1.15em', r.icon || '🎁') : (r.icon || '🎁')) + '</span>'
       + '<div class="srnm">' + _name + '</div>'
       + (function(){ try{   /* ★ v5.538.0 結果卡小星星(英雄/寵物/裝備/至寶)依序亮起 */
           var _k = r.kind === 'rare_hero' ? (r._rarityTier || _getHeroRarity(r.heroName))
@@ -46009,13 +46042,13 @@ function _renderShopProductsInner(){
             onmouseout="this.style.transform='scale(1)'"></div>`;
       } else {
         // fallback:沒找到 URL,仍用 emoji
-        _topVisualHtml = `<div style="font-size:44px;text-align:center;line-height:1;margin-top:4px;">${prod.icon}</div>`;
+        _topVisualHtml = `<div style="font-size:44px;text-align:center;line-height:1;margin-top:4px;">${window._bpIconHtml(prod.id, 64, prod.icon)}</div>`;
       }
       // 肖像商品移除 ? 按鈕(縮圖本身可放大)
       _detailBtnHtml = '';
     } else {
       // 非肖像商品:維持原本 emoji + ? 按鈕
-      _topVisualHtml = `<div style="font-size:44px;text-align:center;line-height:1;margin-top:4px;">${prod.icon}</div>`;
+      _topVisualHtml = `<div style="font-size:44px;text-align:center;line-height:1;margin-top:4px;">${window._bpIconHtml(prod.id, 64, prod.icon)}</div>`;
       _detailBtnHtml = `<button onclick="_showShopDetail('${prod.id}')" title="查看詳細介紹" style="
         position:absolute;top:6px;right:6px;width:30px;height:30px;font-size:18px;font-weight:900;
         background:rgba(80,120,200,0.35);border:1.5px solid #88bbff;color:#cfe4ff;
@@ -46103,7 +46136,7 @@ function _showShopDetail(productId){
       border:2.5px solid rgba(255,180,50,0.7);border-radius:18px;max-width:680px;width:100%;max-height:90vh;
       overflow-y:auto;padding:28px 32px;box-shadow:0 0 50px rgba(255,180,50,0.4);">
       <div style="display:flex;gap:20px;align-items:center;margin-bottom:18px;">
-        <div style="font-size:96px;line-height:1;flex-shrink:0;">${prod.icon}</div>
+        <div style="font-size:96px;line-height:1;flex-shrink:0;">${window._bpIconHtml(prod.id, 110, prod.icon)}</div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:34px;font-weight:900;color:#ffcc44;letter-spacing:2px;line-height:1.2;">${prod.name}</div>
           <div style="font-size:20px;color:#ffdd88;margin-top:8px;">${_stockInfo}</div>
@@ -47375,7 +47408,7 @@ window._lxpsOpenSellList = function(cat){
         window[key] = q;
         var dis = (mx <= 0);
         h += '<div class="sl-row">'
-          + '<div class="sl-ic">' + esc(r.def.icon || '📦') + '</div>'
+          + '<div class="sl-ic">' + window._bpIconHtml(r.id, '100%', esc(r.def.icon || '📦')) + '</div>'
           + '<div class="sl-info"><div class="sl-nm">' + esc(r.def.name || r.id) + ' <span style="color:#ffe08a;">×' + r.n + '</span></div>'
           +   '<div class="sl-meta">💰 ' + T('一個 ', '單價 ') + (r.def.sellPrice || 0).toLocaleString()
           +     (r.id === 'burst_upgrade_fruit' ? ' ・ 🍑 ' + T('今天還能賣 ', '今日剩 ') + Math.max(0, mx) + T(' 顆', ' 顆可賣') : '') + '</div></div>'
@@ -48388,7 +48421,7 @@ function _showBagItemTip(id, el){
   const sellTxt = isSell ? '<br><span style="color:#ffaa44;">🛒 賣出：'+(def.sellPrice||0).toLocaleString()+' 💰</span>' : '';
   t.innerHTML =
     '<div style="font-size:30px;font-weight:900;color:#ddeeff;margin-bottom:8px;">'+
-    def.icon+' '+def.name+'</div>'+
+    window._bpIconHtml(id, 40)+' '+def.name+'</div>'+
     (def.desc||'')+sellTxt;
   const r2 = el.getBoundingClientRect();
   const tipW = 480;
@@ -48429,7 +48462,7 @@ function _bagTicketOverviewHtml(){   /* ★ v5.367.0(2026-11-09 老師「上面�
       var _cntColor = _has ? '#fff' : '#7f8aa0';
       return '<div style="flex:1 1 200px;min-width:180px;background:rgba(0,4,22,0.55);border:2px solid ' + _bd + (_has?'':'55') + ';'
         +   'border-radius:12px;padding:10px 8px;text-align:center;' + (_has?'':'opacity:0.72;') + '">'
-        +   '<div style="font-size:44px;line-height:1;">' + t.icon + '</div>'
+        +   '<div style="font-size:44px;line-height:1;">' + window._bpIconHtml(t.id, 56, t.icon) + '</div>'
         +   '<div style="font-size:28px;font-weight:900;color:' + t.accent + ';margin-top:6px;letter-spacing:0.5px;line-height:1.2;">' + t.label + '</div>'
         +   '<div style="font-size:40px;font-weight:900;color:' + _cntColor + ';margin-top:2px;">×' + _n + '</div>'
         + '</div>';
@@ -48460,7 +48493,7 @@ function _gmOverviewHtml(){
       _tail = String(_tail).replace(/[<>&]/g,'');
       return '<div style="flex:1 1 220px;min-width:200px;background:rgba(30,16,0,0.55);border:2px solid ' + t.accent + ';'
         +   'border-radius:12px;padding:10px 8px;text-align:center;">'
-        +   '<div style="font-size:44px;line-height:1;">' + t.icon + '</div>'
+        +   '<div style="font-size:44px;line-height:1;">' + window._bpIconHtml(_gmId, 56, t.icon) + '</div>'
         +   '<div style="font-size:26px;font-weight:900;color:' + t.accent + ';margin-top:6px;letter-spacing:0.3px;line-height:1.2;">' + t.label + '</div>'
         +   '<div style="font-size:38px;font-weight:900;color:#fff;margin-top:2px;">×' + _n + '</div>'
         +   '<div style="font-size:18px;color:#ffe6b0;margin-top:3px;line-height:1.3;">' + _tail + '</div>'
@@ -48514,7 +48547,7 @@ function _renderBackpackInto(container, showUse, mode){
       // ★ 主資訊列（圖示+名稱+?+數量）
       let _html = `
         <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
-          <div style="font-size:28px;flex-shrink:0;">${def.icon}</div>
+          <div style="font-size:28px;flex-shrink:0;line-height:1;">${window._bpIconHtml(id, 34)}</div>
           <div style="font-size:22px;font-weight:800;color:#ddeeff;flex:1;min-width:0;
             white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(function(){ var _m = /^summon_ticket_(ur|ssr|sr)(_|$)/.exec(id); return _m ? _rarTagHtml(def.name, _m[1].toUpperCase()) : def.name; })()}</div>
           <button onclick="_showBagItemTip('${id}',this)" style="flex-shrink:0;width:40px;height:40px;font-size:22px;font-weight:900;
@@ -48575,7 +48608,7 @@ function _renderBackpackInto(container, showUse, mode){
     row.style.cssText='display:flex;align-items:center;gap:14px;padding:14px 16px;'+
       'background:rgba(15,20,40,0.75);border:1.5px solid rgba(100,150,255,0.25);border-radius:12px;';
     row.innerHTML=`
-      <div style="font-size:84px;flex-shrink:0;">${def.icon}</div>
+      <div style="font-size:84px;flex-shrink:0;line-height:1;">${window._bpIconHtml(id, 84)}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-size:44px;font-weight:900;color:#ddeeff;">${(function(){ var _m = /^summon_ticket_(ur|ssr|sr)(_|$)/.exec(id); return _m ? _rarTagHtml(def.name, _m[1].toUpperCase()) : def.name; })()}</div>
         <div style="font-size:34px;color:#ffffff;margin-top:2px;line-height:1.4;">${def.desc.split('\\n').join('<br>')}${(def._gmReward && window._gmTicketDescTail)?('<br><span style=\"color:#ffcf6a;font-weight:800;\">'+String(window._gmTicketDescTail(id)).replace(/[<>]/g,'')+'</span>'):''}${''/* ★ v5.367.0(2026-11-09 老師「背包關於卷編號這些不需要對玩家說明」)— 移除券編號/舊制券說明尾巴(window._ticketDescTail 保留,GM 後台「查詢券編號」照舊可查) */}</div>
@@ -79135,7 +79168,7 @@ function openMonsterDetail(name) {
         const _id = t.map[name];
         const _def = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? BACKPACK_ITEM_DEF[_id] : null;
         if(!_def) return;
-        _sellRows += _row(_def.icon || '🎁', _def.name || _id, t.rate, _def.sellPrice);
+        _sellRows += _row(window._bpIconHtml(_id, 34, _def.icon || '🎁'), _def.name || _id, t.rate, _def.sellPrice);
       });
       if(_sellRows){
         _rows.push(`<div style="font-size:20px;color:#ffcc88;font-weight:800;margin:4px 0 2px;">🎁 戰利品(可賣錢)</div>` + _sellRows);
@@ -90045,7 +90078,14 @@ window._lxpsDropChipsHtml = function(drops){
   order.forEach(function(k){
     var o = map[k], c = window._lxpsDropColor(o.probe);
     var txt = esc(o.base) + (o.cnt > 1 ? ' × ' + o.cnt : '') + esc(o.suf);
-    h += '<span style="display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid ' + c + '88;background:' + c + '22;color:' + c + ';font-weight:800;white-space:nowrap;">' + esc(o.icon) + ' ' + txt + '</span>';
+    var _ic = esc(o.icon);
+    try{   /* ★ v5.570.0 掉落物品改顯示道具小插圖 */
+      if(!window.__lxpsDropNm){ var nm = {}; Object.keys(BACKPACK_ITEM_DEF).forEach(function(id){ var dd = BACKPACK_ITEM_DEF[id]; if(dd && dd.name && !nm[dd.name]) nm[dd.name] = id; }); window.__lxpsDropNm = nm; }
+      var _al = { '🍑':'burst_upgrade_fruit', '📘':'skill_upgrade_book', '📕':'hero_exp_book_deluxe', '📗':'hero_exp_book' };
+      var _iid = (o.probe && o.probe.id) || window.__lxpsDropNm[o.base] || _al[o.icon] || '';
+      if(_iid && window._bpItemImgUrl(_iid)) _ic = window._bpIconHtml(_iid, '1.5em', _ic);
+    }catch(_){}
+    h += '<span style="display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid ' + c + '88;background:' + c + '22;color:' + c + ';font-weight:800;white-space:nowrap;">' + _ic + ' ' + txt + '</span>';
   });
   return h + '</div>';
 };
