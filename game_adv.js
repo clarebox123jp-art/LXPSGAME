@@ -33345,8 +33345,8 @@ const BACKPACK_ITEM_DEF = {
   'pet_food_adv':   { name:'高級寵物飼料',   icon:'🍖', desc:'香氣四溢的高級飼料,寵物聞到就走不動了。冒險戰鬥中攜帶「未馴養」的寵物時,按下 🐾 馴養按鈕餵食,大幅提高馴養成功率!(基礎成功率 60%,會依寵物稀有度調整)', type:'sell_only', sellPrice:600 },
   'pet_food_top':   { name:'頂級寵物飼料',   icon:'🍱', desc:'傳說級的夢幻飼料,任何寵物都無法抗拒。冒險戰鬥中攜帶「未馴養」的寵物時,按下 🐾 馴養按鈕餵食,幾乎必定成功!(基礎成功率 100%,會依寵物稀有度調整)', type:'sell_only', sellPrice:2500 },
   'burst_upgrade_fruit': { name:'超越極限果實', icon:'🍑', desc:'傳說中的靈果，蘊含突破極限的能量。使用後可為選定英雄的極限爆發升1級（最高+4級）。', type:'use', useLabel:'使用（升級爆發）', sellPrice:5000 },  // ★ v3.13.72 — 開放販售:5000/顆、每日上限5顆(走「+/-數量」個別賣出;SHOP_SELL_ITEMS 不含它→「一鍵賣出」不會誤殺)
-  // ★ v1.0.20260424.0740 — 極限重置藥水
-  'burst_reset_potion': { name:'極限重置藥水', icon:'⚗️', desc:'神秘煉金師調配的逆轉之藥，可將1名英雄的極限爆發等級歸零，並退還曾消耗的「超越極限果實」。', type:'use', useLabel:'使用（重置爆發）', sellPrice:2500 },
+  // ★ v1.0.20260424.0740 — 極限爆發重置藥水
+  'burst_reset_potion': { name:'極限爆發重置藥水', icon:'⚗️', desc:'神秘煉金師調配的逆轉之藥，可將1名英雄的極限爆發等級歸零，並退還曾消耗的「超越極限果實」。', type:'use', useLabel:'使用（重置爆發）', sellPrice:2500 },
   // ★ v1.0.20260428.3720 — 至寶經驗卷軸(打 BOSS 沒掉到至寶或重複掉落時獲得)
   'treasure_exp_scroll': { name:'至寶經驗卷軸', icon:'📜', desc:'蘊含古老知識的金邊卷軸，使用後可為選定的至寶 +10 經驗值,有助於提升至寶等級。', type:'use', useLabel:'使用（選擇至寶）' },
   // ★ v3.13.83 — 極限膠囊 ×4(突破素質投資上限的付費道具,每週商店各限購 1 顆 5 萬)。
@@ -33617,8 +33617,8 @@ const SHOP_PRODUCTS = [
   { id:'burst_upgrade_fruit', name:'超越極限果實', icon:'🍑',
     desc:'傳說中的靈果，蘊含突破極限的能量。使用後可為選定英雄的極限爆發升1級（最高+4級）。魔法商店每日只販售1顆，也可能在挑戰BOSS後低機率掉落。',
     price:10000, stock:'每日1個', dailyLimit:1 },
-  // ★ v1.0.20260424.0740 — 極限重置藥水(每日限購1顆)
-  { id:'burst_reset_potion', name:'極限重置藥水', icon:'⚗️',
+  // ★ v1.0.20260424.0740 — 極限爆發重置藥水(每日限購1顆)
+  { id:'burst_reset_potion', name:'極限爆發重置藥水', icon:'⚗️',
     desc:'神秘煉金師調配的逆轉之藥，色澤如琥珀，氣味如花蜜。使用後可將1名英雄的極限爆發等級歸零，並完整退還此英雄已消耗的「超越極限果實」(每等級退1顆)。每日商店限購1顆。',
     price:5000, stock:'每日1個', dailyLimit:1 },
   // ★ v1.1.0 — 至寶重置藥水(每日限購1瓶)
@@ -45636,7 +45636,7 @@ window._shopProductCat = function(p){
   var def = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? (BACKPACK_ITEM_DEF[id] || {}) : {};
   if(def.type === 'portrait' || /_portrait$/.test(id)) return 'portrait';   // 肖像(所有 *_portrait)
   if(id.indexOf('pet_food') === 0 || id === 'pet_retrain_book') return 'pet';  // 寵物飼料 ×3 + 寵物重新訓練書(v4.14.0)
-  if(/reset/.test(id)) return 'reset';                                      // 還原/重置(極限膠囊重置藥水/素質重置藥水/技能重置藥水/極限重置藥水/至寶重置藥水)
+  if(/reset/.test(id)) return 'reset';                                      // 還原/重置(極限膠囊重置藥水/素質重置藥水/技能重置藥水/極限爆發重置藥水/至寶重置藥水)
   if(id === 'summon_crystal' || /summon/.test(id)) return 'summon';         // 召喚水晶
   return 'enhance';                                                         // 其餘=強化(英雄經驗書/極限膠囊×4/超越極限果實)
 };
@@ -48716,8 +48716,8 @@ function useBackpackItem(id){
     }, 200);
 
   } else if(id==='burst_reset_potion'){
-    // ★ v1.0.20260424.0740 — 極限重置藥水:重置選定英雄的極限爆發等級並退還果實
-    _backpackOpenHeroSelect('⚗️ 極限重置藥水', '選擇要重置極限爆發的英雄', async name=>{
+    // ★ v1.0.20260424.0740 — 極限爆發重置藥水:重置選定英雄的極限爆發等級並退還果實
+    _backpackOpenHeroSelect('⚗️ 極限爆發重置藥水', '選擇要重置極限爆發的英雄', async name=>{
       const lv = (_heroBurstLevels && _heroBurstLevels[name]) || 0;
       if(lv <= 0){
         _showInGameToast(`[${name}] 的極限爆發等級為 0，無需重置。`, '#ff8844', 2000); return;
@@ -58543,7 +58543,7 @@ function upgradeBurst(name) {
       使用 <span style="color:#ffcc44;font-weight:800;">1 顆</span> 超越極限果實<br>
       提升 <span style="color:#ff9966;font-weight:800;">【${name}】</span> 的極限爆發<br>
       Lv.${curLv+1} → <span style="color:#ffcc44;font-weight:900;">Lv.${nextLv+1}</span>（效果 +${nextLv*10}%）
-    </div><!-- ★ v5.384.0 老師 2026-11-11:刪除「此操作無法反悔」(商店有極限重置藥水) -->
+    </div><!-- ★ v5.384.0 老師 2026-11-11:刪除「此操作無法反悔」(商店有極限爆發重置藥水) -->
     <div style="display:flex;gap:calc(var(--u)*0.5);justify-content:center;flex-wrap:wrap;">
       <button id="_burst_yes" style="padding:calc(var(--u)*0.45) calc(var(--u)*1.2);font-size:calc(var(--u)*1.05);font-weight:800;white-space:nowrap;
         background:rgba(255,140,0,0.25);border:max(2px,calc(var(--u)*0.09)) solid #ffaa44;color:#ffcc88;
