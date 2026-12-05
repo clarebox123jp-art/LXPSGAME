@@ -49250,7 +49250,7 @@ function _renderBackpackInto(container, showUse, mode){
       </div>
       <div style="font-size:48px;font-weight:900;color:#ffee88;min-width:36px;text-align:center;">×${cnt}</div>
       ${showUse && !isSellOnly
-        ? `<button onclick="playSfx('sfx-equip',0.5);useBackpackItem('${id}')" style="padding:8px 18px;font-size:40px;font-weight:800;
+        ? `<button onclick="window._lxpsUseSfx?_lxpsUseSfx('${id}'):playSfx('sfx-equip',0.5);useBackpackItem('${id}')" style="padding:8px 18px;font-size:40px;font-weight:800;
             background:rgba(50,120,220,0.35);border:2px solid #4499ff;color:#88ccff;
             border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">${def.useLabel}</button>`
         : isSellOnly

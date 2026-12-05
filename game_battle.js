@@ -1757,7 +1757,7 @@ function noise(dur,vol){
       (function next(){
         if(i >= lim || i >= HOT.length) return;
         var _id = HOT[i++];
-        try{ if(window._LXPS_CLICK_SFX && window._LXPS_CLICK_SFX[_id] && window._lxpsBtnSfxOn && !window._lxpsBtnSfxOn()){ lim++; next(); return; } }catch(_){}   // ★ v5.390.0 點擊聲關閉 ⇒ 不解碼
+        try{ if(window._LXPS_CLICK_SFX && window._LXPS_CLICK_SFX[_id] && ((window._lxpsBtnSfxOn && !window._lxpsBtnSfxOn()) || window._lxpsSynth)){ lim++; next(); return; } }catch(_){}   // ★ v5.390.0 點擊聲關閉 ⇒ 不解碼;★ v5.577.0 點擊聲改程式合成 ⇒ 一律不解碼 mp3
         W.load(_id, null, function(){ setTimeout(next, 120); });
       })();
     }, 4000);
@@ -1800,12 +1800,94 @@ function noise(dur,vol){
 window._LXPS_CLICK_SFX = { 'sfx-sel':1, 'sfx-gentle':1, 'sfx-cancel':1, 'sfx-confirm':1, 'sfx-confirm2':1 };
 window._lxpsBtnSfxOn = function(){
   try{ var p = localStorage.getItem('lxps_btn_sfx'); if(p === 'on') return true; if(p === 'off') return false; }catch(_){}
-  return !window._lxpsIsIOS;
+  return true;   /* ★ v5.577.0 點擊聲改程式合成(不讀檔、不建播放器)⇒ iPad 也預設開;自己關過的照舊關 */
 };
 window._lxpsBtnSfxSet = function(on){
   try{ localStorage.setItem('lxps_btn_sfx', on ? 'on' : 'off'); }catch(_){}
   try{ var b = document.getElementById('ctrl-btnsfx-tg'); if(b) window._lxpsBtnSfxPaint(b); }catch(_){}
 };
+/* ★ v5.577.0(2026-12-05・老師聽過「音效工作區」後「除了小動物叫聲,其他全部先套用」)— 程式合成音效:
+   不讀任何音效檔(0 KB、不用網路),直接用主程式那顆 AC + _getMasterGain(iPad 多開 AudioContext 會打斷 BGM,不另建)。
+   ①按鈕點擊:sfx-sel→喀、sfx-gentle→啵、sfx-cancel→咚、sfx-confirm/confirm2→叮(playSfx 入口改走這裡,原 mp3 不再解碼);
+     0.06 秒內同一類只響一次(狂點不吵)。②翻書:知識預習開啟/分頁/闔上、主線劇情下一句。③背包「使用」依道具種類發聲。
+   一律尊重 _sfxMuted、使用者音效音量、按鈕點擊聲開關。合成失敗 ⇒ 回 false,呼叫端照舊播原音效。 */
+window._lxpsSynth = (function(){
+  var _nb = null, _last = {};
+  function ok(){ try{ return typeof AC !== 'undefined' && AC && AC.state !== 'closed'; }catch(_){ return false; } }
+  function now(){ try{ if(AC.state === 'suspended') AC.resume(); }catch(_){} return _safeAcTime(); }
+  function out(){ return _getMasterGain(); }
+  function vmul(){
+    var u = (typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1;
+    var p = (typeof _gamePaused !== 'undefined' && _gamePaused) ? 0.5 : 1;
+    var d = (typeof window._lxpsEarDuckSfxMul === 'number') ? window._lxpsEarDuckSfxMul : 1;
+    return 0.75 * u * p * d;
+  }
+  function tone(o, M){
+    var t = now() + (o.at || 0), osc = AC.createOscillator(), g = AC.createGain(), dur = o.dur || 0.1, last = g, v = Math.max(0.0002, (o.v || 0.3) * M);
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f, t);
+    if(o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+    if(o.f3) osc.frequency.exponentialRampToValueAtTime(o.f3, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.atk || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    if(o.lp){ var f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; g.connect(f); last = f; }
+    last.connect(out()); osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  function noise(o, M){
+    if(!_nb){ var n = AC.sampleRate, b = AC.createBuffer(1, n, n), d = b.getChannelData(0), i; for(i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; _nb = b; }
+    var t = now() + (o.at || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), dur = o.dur || 0.1, v = Math.max(0.0002, (o.v || 0.3) * M);
+    s.buffer = _nb; s.loop = true; f.type = o.ft || 'bandpass'; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.f || 2000, t); if(o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.atk || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(out()); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+  }
+  var S = {
+    tick: function(M){ noise({ f:4500, q:3, dur:0.025, v:0.3, atk:0.001 }, M); tone({ f:1800, f2:900, dur:0.03, v:0.12, type:'triangle' }, M); },
+    pop: function(M){ tone({ f:700, f2:280, dur:0.07, v:0.32, atk:0.002 }, M); },
+    wood: function(M){ tone({ f:520, f2:430, dur:0.06, v:0.35, type:'triangle', atk:0.001 }, M); noise({ f:1600, q:4, dur:0.03, v:0.12, atk:0.001 }, M); },
+    ok: function(M){ tone({ f:1320, dur:0.25, v:0.2 }, M); tone({ f:1980, dur:0.18, v:0.07 }, M); },
+    back: function(M){ tone({ f:300, f2:180, dur:0.12, v:0.32, atk:0.003 }, M); },
+    tab: function(M){ tone({ f:880, dur:0.05, v:0.18, type:'triangle' }, M); tone({ at:0.05, f:1175, dur:0.07, v:0.18, type:'triangle' }, M); },
+    no: function(M){ tone({ f:220, dur:0.08, v:0.22, type:'square', lp:900 }, M); tone({ at:0.1, f:180, dur:0.12, v:0.22, type:'square', lp:900 }, M); },
+    flip1: function(M){ noise({ f:1200, f2:4200, q:0.8, dur:0.22, v:0.32, atk:0.03 }, M); noise({ at:0.12, f:3000, f2:1500, q:1.2, dur:0.12, v:0.12 }, M); },
+    flip2: function(M){ noise({ f:2500, f2:6000, q:1, dur:0.11, v:0.38, atk:0.008 }, M); tone({ at:0.09, f:180, f2:120, dur:0.05, v:0.08, type:'triangle' }, M); },
+    flip3: function(M){ var i; for(i = 0; i < 3; i++) noise({ at:i * 0.09, f:1800 + i * 400, f2:5000, q:1, dur:0.1, v:0.28, atk:0.008 }, M); },
+    flip4: function(M){ noise({ f:900, f2:400, q:0.7, dur:0.12, v:0.3 }, M); tone({ at:0.08, f:140, f2:70, dur:0.12, v:0.35 }, M); noise({ at:0.08, ft:'lowpass', f:600, dur:0.08, v:0.25 }, M); },
+    potion: function(M){ var i; for(i = 0; i < 3; i++) tone({ at:i * 0.16, f:260, f2:140, dur:0.12, v:0.3, atk:0.01 }, M); for(i = 0; i < 6; i++) tone({ at:0.5 + i * 0.05 + Math.random() * 0.02, f:700 + Math.random() * 900, f2:1600 + Math.random() * 800, dur:0.05, v:0.1 }, M); },
+    heal: function(M){ [523, 659, 784, 1047].forEach(function(f, i){ tone({ at:i * 0.09, f:f, dur:0.45 - i * 0.05, v:0.16, atk:0.02 }, M); }); },
+    eat: function(M){ [0, 0.2, 0.4].forEach(function(at){ noise({ at:at, f:2200, q:0.7, dur:0.09, v:0.35, atk:0.003 }, M); noise({ at:at + 0.04, f:1200, q:1, dur:0.06, v:0.2, atk:0.003 }, M); }); },
+    magic: function(M){ [1047, 1319, 1568, 2093, 2637].forEach(function(f, i){ tone({ at:i * 0.055, f:f, dur:0.35, v:0.11 }, M); tone({ at:i * 0.055 + 0.01, f:f * 2.01, dur:0.2, v:0.03 }, M); }); },
+    scroll: function(M){ noise({ f:800, f2:3000, q:0.8, dur:0.3, v:0.25, atk:0.05 }, M); [784, 988, 1175].forEach(function(f, i){ tone({ at:0.25 + i * 0.08, f:f, dur:0.4, v:0.13, type:'triangle' }, M); }); },
+    buff: function(M){ tone({ f:400, f2:1200, dur:0.22, v:0.22, type:'triangle' }, M); tone({ at:0.18, f:1200, dur:0.2, v:0.14 }, M); },
+    coin: function(M){ tone({ f:1568, dur:0.12, v:0.18, type:'square', lp:4000 }, M); tone({ at:0.09, f:2093, dur:0.3, v:0.16, type:'square', lp:4000 }, M); }
+  };
+  /* play(名稱, 音量倍率 0~1) ⇒ true 已發聲 / false 沒發聲(呼叫端可改播原音效) */
+  function play(name, vol){
+    try{
+      if(!S[name] || !ok()) return false;
+      if(typeof _sfxMuted !== 'undefined' && _sfxMuted) return true;
+      var t = Date.now(); if(_last[name] && t - _last[name] < 60) return true; _last[name] = t;
+      S[name](vmul() * (typeof vol === 'number' ? vol : 1));
+      return true;
+    }catch(_e){ return false; }
+  }
+  var CLICK = { 'sfx-sel':'tick', 'sfx-gentle':'pop', 'sfx-cancel':'back', 'sfx-confirm':'ok', 'sfx-confirm2':'ok' };
+  /* 背包道具 → 使用音效種類 */
+  function useKind(id){
+    var d = null, n = '', ty = '';
+    try{ d = (typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[id]) || null; }catch(_){}
+    n = String((d && d.name) || id || ''); ty = String((d && d.type) || '');
+    if(/幣|coin|金幣|錢/.test(n + id)) return 'coin';
+    if(/藥水|藥劑|potion|elixir/i.test(n + id)) return 'potion';
+    if(ty === 'heal' || ty === 'regen' || /恢復|補血|治療|回復/.test(n)) return 'heal';
+    if(/料理|食|飯|糖|果|餅|肉|魚|湯|food|meal/i.test(n + id)) return 'eat';
+    if(/書|卷|經驗|scroll|book|exp/i.test(n + id)) return 'scroll';
+    if(ty === 'buff' || /提升|強化|研磨|洗鍊/.test(n)) return 'buff';
+    return 'magic';
+  }
+  return { play: play, click: CLICK, useKind: useKind, has: function(n){ return !!S[n]; } };
+})();
+/* 背包「使用」鈕:依道具種類發聲(合成不行 ⇒ 照舊 sfx-equip) */
+window._lxpsUseSfx = function(id){ try{ if(window._lxpsSynth.play(window._lxpsSynth.useKind(id), 0.9)) return; }catch(_){} try{ playSfx('sfx-equip', 0.5); }catch(_){} };
 window._lxpsBtnSfxPaint = function(b){
   var on = window._lxpsBtnSfxOn();
   b.textContent = on ? '開' : '關';
@@ -1825,6 +1907,7 @@ function playSfx(id, vol, fadeStartMs){
   }catch(_){}
   if(_sfxMuted) return;
   try{ if(window._LXPS_CLICK_SFX[id] && !window._lxpsBtnSfxOn()) return; }catch(_){}   // ★ v5.390.0 按鈕點擊聲關閉時不播
+  try{ var _syn = window._lxpsSynth; if(_syn && _syn.click[id] && _syn.play(_syn.click[id], Math.min(1, (vol || 0.7) / 0.5))) return; }catch(_){}   // ★ v5.577.0 按鈕點擊改程式合成(不讀 mp3)
   let el=document.getElementById(id);
   /* ★ v5.492.0(老師 2026-11-30「每個特效都要有對應音效,先找現有的」)— 爆發 GIF 表裡有 9 個音效 id 從來沒有對應的 <audio>
      (sfx-fire/burn/shield/magic/bell/water/darkness/attack/sword-slash),以前一直靜音;改借最接近的現有音效。 */
@@ -91253,21 +91336,24 @@ window._showPreviewPage = function(stage, focusSectionId){
     }
 
     // 綁定分頁按鈕
+    /* ★ v5.577.0 知識預習改翻書音效:切分頁=俐落翻頁、返回=闔上書本、打開=輕翻一頁(合成失敗照舊原音效) */
+    function _pvBook(n, fb, v){ try{ if(window._lxpsSynth && window._lxpsSynth.play(n)) return; }catch(_){} try{ playSfx(fb, v); }catch(_){} }
     document.getElementById('preview-tab-browse').onclick = function(){
-      try{ playSfx('sfx-sel', 0.4); }catch(_){}
+      _pvBook('flip2', 'sfx-sel', 0.4);
       _switchTab('browse');
     };
     document.getElementById('preview-tab-quiz').onclick = function(){
-      try{ playSfx('sfx-sel', 0.4); }catch(_){}
+      _pvBook('flip2', 'sfx-sel', 0.4);
       _switchTab('quiz');
     };
     // 返回按鈕
     document.getElementById('preview-back-btn').onclick = function(){
-      try{ playSfx('sfx-cancel', 0.5); }catch(_){}
+      _pvBook('flip4', 'sfx-cancel', 0.5);
       ov.remove();
     };
 
     // 初始顯示瀏覽分頁
+    try{ if(window._lxpsSynth) window._lxpsSynth.play('flip1'); }catch(_){}
     _renderBrowseTab();
 
     // ★ v1.0.20260501.5050 — 若指定了 focusSectionId,延遲一下讓 DOM 渲染完再滾動到該章節
