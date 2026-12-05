@@ -43822,26 +43822,49 @@ function showPopup(h, val, type, _revQ){
       delay += (window._POPUP_FX_DELAY_MS!=null ? window._POPUP_FX_DELAY_MS : 300);
     }
   }catch(_eFd){}
+  /* ★ v5.569.0(老師「戰鬥數字優化」)— 防重疊+分級:
+     · 同一張卡:新數字出現的那一刻,把還在畫面上的舊數字整排往上推一格(向上推擠),並左右隨機錯開(--sx)、左右交替扇形散開(--ad)
+     · 暴擊數字後面加「!」;文字帶 🛡/護盾 的一律走青色護盾樣式
+     · 等待中的數字用 animation-delay(CSS 端 fill both 讓它等待時隱形),不再先開動畫再打開透明度 */
+  const _sStr = String(val);
+  let _cls = type;
+  if(type !== 'dmg' && type !== 'dmg-crit' && /🛡|護盾/.test(_sStr)) _cls += ' shield';
+  let _txt = val;
+  if(type === 'dmg-crit' && /^[\-−+]?\d[\d,]*$/.test(_sStr)) _txt = _sStr + '!';
+  const _px = 1;   /* body 模式(龍王)的 inline scale 會被動畫 transform 蓋掉,字是原尺寸,位移也用原尺寸 */
+  const _laneKey = cardKey + (type==='heal' ? '-h' : '-d');   /* 治療錨點在卡片下方(0.72),其他都在上方(0.22),同錨點共用一排推擠 */
+  const _lh = ((type === 'dmg-crit') ? 74 : 56) * _px;   /* 推擠一格的高度(邏輯 px) */
+  /* 外層 .popup-w 負責「被往上推」(transition transform),內層 .popup 負責彈飄淡動畫,兩者都只動 transform/opacity */
+  const w=document.createElement('div');
+  w.className='popup-w';
   const p=document.createElement('div');
-  p.className='popup '+type;
-  p.textContent=val;
+  p.className='popup '+_cls;
+  p.textContent=_txt;
+  p.style.cssText='left:0;top:0;';
+  w.appendChild(p);
   if(_useBodyMode){
-    p.style.cssText='left:'+x+'px;top:'+y+'px;'
-      + 'position:fixed;opacity:0;transition:opacity 0.05s;'
-      + 'z-index:10500;'
-      + 'transform:scale('+scale+');transform-origin:left top;'
-      + 'pointer-events:none;';
-    document.body.appendChild(p);
+    w.style.cssText='left:'+x+'px;top:'+y+'px;position:fixed;z-index:10500;';
+    document.body.appendChild(w);
   }else{
-    p.style.cssText='left:'+x+'px;top:'+y+'px;position:absolute;opacity:0;transition:opacity 0.05s;';
-    gc.appendChild(p);
+    w.style.cssText='left:'+x+'px;top:'+y+'px;';
+    gc.appendChild(w);
   }
+  p.style.setProperty('--sx', (((Math.random() * 2 - 1) * 26) * _px).toFixed(1) + 'px');
+  const _seq = (_popSeq[_laneKey] = (_popSeq[_laneKey] || 0) + 1);
+  p.style.setProperty('--ad', String(_seq % 2 ? 1 : -1));   /* 左右交替 = 扇形散開 */
+  p.style.animationDelay = delay + 'ms';
+  /* 輪到這顆出現時:同一張卡還在畫面上的舊數字整排往上推一格 */
   setTimeout(function(){
-    p.style.opacity='1';
-    p.style.transition='';
+    try{
+      const _arr = (_popLanes[_laneKey] || []).filter(function(o){ return o.w.parentNode; });
+      _arr.forEach(function(o){ o.lv++; o.w.style.transform = 'translateY(' + (-o.lv * o.h) + 'px)'; });
+      _arr.push({ w:w, lv:0, h:_lh });
+      _popLanes[_laneKey] = _arr;
+    }catch(_ePush){}
   }, delay);
-  setTimeout(function(){if(p.parentNode)p.remove();},2100+delay);
+  setTimeout(function(){if(w.parentNode)w.remove();},1900+delay);
 }
+var _popLanes = {}, _popSeq = {};   /* ★ v5.569.0 showPopup 推擠用:卡片 → 畫面上的數字 */
 
 // ══════════════════════════════════════════════════════════════════
 // ★ v1.0.20260423.0100 — 多段傷害/治療「合計」統計顯示

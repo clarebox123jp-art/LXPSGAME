@@ -518,35 +518,138 @@ body.wb-in-worldboss-battle .popup {
 }
 
 /* POPUPS */
-.popup{position:absolute;font-size:64px;font-weight:700;pointer-events:none;z-index:200;text-shadow:2px 2px 0 #000,0 0 12px rgba(0,0,0,0.8);white-space:nowrap;transform:translateX(-50%);}
-@keyframes dmgArcJump{
-  0%  {transform:translate(-50%,0) scale(0.6);opacity:1}
-  20% {transform:translate(-40%,-60px) scale(1.2);opacity:1}
-  50% {transform:translate(-30%,-110px) scale(1.05);opacity:1}
-  80% {transform:translate(-20%,-130px) scale(0.95);opacity:0.7}
-  100%{transform:translate(-10%,-150px) scale(0.8);opacity:0}
+/* ★ v5.569.0(老師 2026-12-05「戰鬥數字優化」4 點)— 冒險/龍王/鬥技場共用 showPopup 的飄字全面改版:
+   1) 彈、飄、淡:出現 0.1 秒內從 140~150% 縮回 100%(撞擊感)→ 傷害拋物線散開、治療/護盾垂直緩升 → 最後 15% 快速淡出
+   2) 分級:普通傷害較小、淺白、略透明;暴擊 1.4 倍金橘字+「!」+閃光底;治療綠、護盾青
+   3) 防重疊:同一張卡新數字出現時,外層 .popup-w 把還在畫面上的舊數字整排往上推一格;--sx 隨機左右、--ad 左右交替扇形
+   4) 抗背景:所有飄字一律 8 方向深色描邊+半透明黑影,雪地/亮光特效上也看得清楚
+   只用 transform/opacity 動畫(iPad 合成層處理,不重排版面);等待中的數字用 animation-delay+fill both 隱藏,
+   取代舊版先 opacity:0 再打開(舊版動畫在等待期間就偷跑,0.3 秒延遲會把開頭吃掉)。 */
+.popup{position:absolute;font-size:64px;font-weight:700;pointer-events:none;z-index:200;white-space:nowrap;transform:translateX(-50%);
+  --pg:rgba(0,0,0,0);
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 5px 12px rgba(0,0,0,0.75),0 0 18px var(--pg);}
+.popup-w{position:absolute;width:0;height:0;z-index:200;pointer-events:none;transform:translateY(0);transition:transform .14s ease-out;}
+body.wb-in-worldboss-battle .popup-w{z-index:9100;}
+@keyframes lxDmgPop{   /* ★ 連續曲線(自動產生,配 linear):0.1 秒內 145%→100%,位置一路順滑,最後快速淡出 */
+  0%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -0px)) scale(1.45);opacity:0.0}
+  2%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 2.4px),calc(var(--sy,0px) + -4px)) scale(1.239);opacity:0.92}
+  4%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 4.7px),calc(var(--sy,0px) + -7.8px)) scale(1.098);opacity:0.92}
+  6%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 7px),calc(var(--sy,0px) + -11.6px)) scale(1.021);opacity:0.92}
+  8%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 9.2px),calc(var(--sy,0px) + -15.2px)) scale(1);opacity:0.92}
+  11%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 12.5px),calc(var(--sy,0px) + -20.5px)) scale(1);opacity:0.92}
+  15%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 16.7px),calc(var(--sy,0px) + -27.1px)) scale(1);opacity:0.92}
+  20%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 21.8px),calc(var(--sy,0px) + -34.8px)) scale(1);opacity:0.92}
+  26%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 27.6px),calc(var(--sy,0px) + -43.2px)) scale(1);opacity:0.92}
+  33%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 33.9px),calc(var(--sy,0px) + -51.9px)) scale(1);opacity:0.92}
+  41%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 40.5px),calc(var(--sy,0px) + -60.3px)) scale(1);opacity:0.92}
+  50%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 47px),calc(var(--sy,0px) + -68.1px)) scale(1);opacity:0.92}
+  60%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 53.3px),calc(var(--sy,0px) + -74.7px)) scale(1);opacity:0.92}
+  70%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 58.4px),calc(var(--sy,0px) + -79.3px)) scale(1);opacity:0.92}
+  78%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 61.7px),calc(var(--sy,0px) + -81.8px)) scale(1);opacity:0.92}
+  84%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 63.6px),calc(var(--sy,0px) + -83px)) scale(0.98);opacity:0.893}
+  89%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 64.8px),calc(var(--sy,0px) + -83.6px)) scale(0.955);opacity:0.717}
+  94%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 65.6px),calc(var(--sy,0px) + -83.9px)) scale(0.93);opacity:0.439}
+  100%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 66px),calc(var(--sy,0px) + -84px)) scale(0.9);opacity:-0.0}
 }
-@keyframes healFloat{
-  0%  {transform:translate(-50%,0) scale(0.8);opacity:1}
-  40% {transform:translate(-50%,-50px) scale(1.1);opacity:1}
-  100%{transform:translate(-50%,-120px) scale(0.9);opacity:0}
+@keyframes lxCritPop{   /* ★ 連續曲線(自動產生,配 linear):0.1 秒內 150%→100%,位置一路順滑,最後快速淡出 */
+  0%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -0px)) scale(1.5);opacity:0.0}
+  2%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 2.9px),calc(var(--sy,0px) + -4.9px)) scale(1.266);opacity:1}
+  4%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 5.7px),calc(var(--sy,0px) + -9.7px)) scale(1.109);opacity:1}
+  6%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 8.4px),calc(var(--sy,0px) + -14.4px)) scale(1.024);opacity:1}
+  8%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 11.1px),calc(var(--sy,0px) + -18.9px)) scale(1);opacity:1}
+  11%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 15.1px),calc(var(--sy,0px) + -25.4px)) scale(1);opacity:1}
+  15%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 20.3px),calc(var(--sy,0px) + -33.6px)) scale(1);opacity:1}
+  20%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 26.5px),calc(var(--sy,0px) + -43.1px)) scale(1);opacity:1}
+  26%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 33.5px),calc(var(--sy,0px) + -53.5px)) scale(1);opacity:1}
+  33%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 41.1px),calc(var(--sy,0px) + -64.2px)) scale(1);opacity:1}
+  41%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 49.1px),calc(var(--sy,0px) + -74.7px)) scale(1);opacity:1}
+  50%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 57px),calc(var(--sy,0px) + -84.3px)) scale(1);opacity:1}
+  60%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 64.6px),calc(var(--sy,0px) + -92.5px)) scale(1);opacity:1}
+  70%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 70.8px),calc(var(--sy,0px) + -98.2px)) scale(1);opacity:1}
+  78%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 74.8px),calc(var(--sy,0px) + -101.3px)) scale(1);opacity:1}
+  84%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 77px),calc(var(--sy,0px) + -102.7px)) scale(0.98);opacity:0.97}
+  89%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 78.5px),calc(var(--sy,0px) + -103.5px)) scale(0.955);opacity:0.779}
+  94%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 79.5px),calc(var(--sy,0px) + -103.9px)) scale(0.93);opacity:0.477}
+  100%{transform:translate(calc(-50% + var(--sx,0px) + var(--ad,1) * 80px),calc(var(--sy,0px) + -104px)) scale(0.9);opacity:-0.0}
+}
+@keyframes lxCritFlash{
+  0%  {transform:scale(0.3) rotate(0deg);opacity:0}
+  12% {transform:scale(1.1) rotate(12deg);opacity:1}
+  45% {transform:scale(1.25) rotate(30deg);opacity:0.55}
+  100%{transform:scale(1.35) rotate(45deg);opacity:0}
+}
+@keyframes lxRise{   /* ★ 連續曲線(自動產生,配 linear):0.1 秒內 135%→100%,位置一路順滑,最後快速淡出 */
+  0%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -0px)) scale(1.35);opacity:0.0}
+  2%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -2.9px)) scale(1.186);opacity:1}
+  4%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -5.8px)) scale(1.076);opacity:1}
+  6%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -8.6px)) scale(1.017);opacity:1}
+  8%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -11.5px)) scale(1);opacity:1}
+  11%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -15.7px)) scale(1);opacity:1}
+  15%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -21.2px)) scale(1);opacity:1}
+  20%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -27.9px)) scale(1);opacity:1}
+  26%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -35.8px)) scale(1);opacity:1}
+  33%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -44.6px)) scale(1);opacity:1}
+  41%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -54.3px)) scale(1);opacity:1}
+  50%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -64.6px)) scale(1);opacity:1}
+  60%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -75.2px)) scale(1);opacity:1}
+  70%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -84.7px)) scale(1);opacity:1}
+  78%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -91.5px)) scale(1);opacity:1}
+  84%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -96px)) scale(0.99);opacity:0.97}
+  89%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -99.3px)) scale(0.978);opacity:0.779}
+  94%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -102px)) scale(0.965);opacity:0.477}
+  100%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -104px)) scale(0.95);opacity:-0.0}
 }
 @keyframes elemMod{
-  0%  {transform:translate(-50%,0) scale(0.7);opacity:1}
-  30% {transform:translate(-50%,-40px) scale(1.15);opacity:1}
+  0%  {transform:translate(-50%,0) scale(1.4);opacity:0}
+  3%  {transform:translate(-50%,0) scale(1.38);opacity:1}
+  8%  {transform:translate(-50%,0) scale(1);opacity:1}
+  85% {transform:translate(-50%,-80px) scale(1);opacity:1}
   100%{transform:translate(-50%,-90px);opacity:0}
 }
-@keyframes floatUp{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-100px);opacity:0}}
-.popup.dmg{color:#ffffff;text-shadow:0 0 10px rgba(255,80,80,0.9),2px 2px 0 #000;animation:dmgArcJump 2s ease-out forwards;}
-.popup.dmg-crit{color:#ffe820;font-size:128px;font-weight:700;text-shadow:0 0 20px rgba(255,230,0,1),0 0 40px rgba(255,180,0,0.8),3px 3px 0 #000;animation:dmgArcJump 2s ease-out forwards;}
-.popup.heal{color:#55ff88;text-shadow:0 0 12px rgba(60,220,100,0.9),2px 2px 0 #000;animation:healFloat 2s ease-out forwards;}
-.popup.energy{color:#4a9eff;animation:floatUp 0.85s ease-out forwards;}
-.popup.miss{color:#dddddd;font-size:36px;font-style:italic;letter-spacing:4px;text-shadow:0 0 16px rgba(220,220,220,0.9),0 0 32px rgba(180,180,180,0.5),2px 2px 0 #000;animation:floatUp 0.85s ease-out forwards;}
-.popup.elem-adv{color:#ffee44;font-size:32px;text-shadow:0 0 10px rgba(255,220,50,0.9),2px 2px 0 #000;animation:elemMod 2s ease-out forwards;}
-.popup.elem-dis{color:#66aaff;font-size:32px;text-shadow:0 0 10px rgba(80,160,255,0.9),2px 2px 0 #000;animation:elemMod 2s ease-out forwards;}
+@keyframes floatUp{   /* ★ 連續曲線(自動產生,配 linear):0.1 秒內 130%→100%,位置一路順滑,最後快速淡出 */
+  0%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -0px)) scale(1.3);opacity:0.0}
+  2%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -3.2px)) scale(1.159);opacity:1}
+  4%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -6.3px)) scale(1.065);opacity:1}
+  6%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -9.4px)) scale(1.014);opacity:1}
+  8%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -12.5px)) scale(1);opacity:1}
+  11%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -17px)) scale(1);opacity:1}
+  15%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -22.9px)) scale(1);opacity:1}
+  20%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -30px)) scale(1);opacity:1}
+  26%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -38.2px)) scale(1);opacity:1}
+  33%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -47.3px)) scale(1);opacity:1}
+  41%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -57px)) scale(1);opacity:1}
+  50%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -67px)) scale(1);opacity:1}
+  60%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -76.9px)) scale(1);opacity:1}
+  70%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -85.4px)) scale(1);opacity:1}
+  78%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -91.1px)) scale(1);opacity:1}
+  84%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -94.7px)) scale(1);opacity:0.97}
+  89%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -97.1px)) scale(1);opacity:0.779}
+  94%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -98.9px)) scale(1);opacity:0.477}
+  100%{transform:translate(calc(-50% + var(--sx,0px)),calc(var(--sy,0px) + -100px)) scale(1);opacity:-0.0}
+}
+/* 普通傷害:小一號、淺白、略透明 */
+.popup.dmg{font-size:56px;color:#f3f3f3;--pg:rgba(255,70,70,0.55);animation:lxDmgPop 1.25s linear both;}
+/* 暴擊/弱點:1.43 倍(80px)、金橘色、數字後加「!」(JS)、背後閃光放射圖 */
+.popup.dmg-crit{color:#ffc21a;font-size:80px;font-weight:900;--pg:rgba(255,150,0,0.95);animation:lxCritPop 1.4s linear both;}
+.popup.dmg-crit::before{content:'';position:absolute;left:50%;top:50%;width:2.4em;height:2.4em;margin:-1.2em 0 0 -1.2em;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,250,210,0.95) 0%,rgba(255,200,60,0.6) 22%,rgba(255,140,0,0.22) 46%,rgba(255,120,0,0) 66%),
+             repeating-conic-gradient(from 0deg,rgba(255,225,110,0.4) 0deg 6deg,rgba(255,225,110,0) 6deg 30deg);
+  animation:lxCritFlash 0.5s ease-out both;animation-delay:inherit;}
+.popup.crit{color:#ffc21a;font-size:56px;--pg:rgba(255,150,0,0.9);animation:lxRise 1.3s linear both;}
+/* 治療:綠色、垂直緩升(跟傷害往旁邊散開相反) */
+.popup.heal{color:#5dff8f;--pg:rgba(40,220,100,0.8);animation:lxRise 1.4s linear both;}
+/* 護盾:青色、垂直緩升(BLOCK、🛡+N、文字含「護盾」的都走這個) */
+.popup.block,.popup.shield{color:#6fe6ff;--pg:rgba(40,190,255,0.85);animation:lxRise 1.4s linear both;}
+.popup.block{font-size:52px;}
+.popup.energy{color:#4a9eff;--pg:rgba(60,140,255,0.6);animation:floatUp 0.9s linear both;}
+.popup.energy.shield{color:#6fe6ff;--pg:rgba(40,190,255,0.85);animation:lxRise 1.4s linear both;}
+.popup.spd{color:#9fe0ff;font-size:44px;--pg:rgba(120,200,255,0.6);animation:floatUp 0.9s linear both;}
+.popup.miss{color:#dddddd;font-size:36px;font-style:italic;letter-spacing:4px;--pg:rgba(200,200,200,0.6);animation:floatUp 0.85s linear both;}
+.popup.elem-adv{color:#ffee44;font-size:32px;--pg:rgba(255,220,50,0.9);animation:elemMod 1.6s ease-out both;}
+.popup.elem-dis{color:#66aaff;font-size:32px;--pg:rgba(80,160,255,0.9);animation:elemMod 1.6s ease-out both;}
 /* ★ v1.0.20260424.1060 — 雙重屬性相剋強化版顯示(技能屬性 + 角色屬性都對應) */
-.popup.elem-adv-strong{color:#ff6622;font-size:38px;font-weight:900;text-shadow:0 0 14px rgba(255,100,30,1),0 0 28px rgba(255,140,40,0.8),2px 2px 0 #000;animation:elemMod 2.2s ease-out forwards;}
-.popup.elem-dis-strong{color:#22ddff;font-size:38px;font-weight:900;text-shadow:0 0 14px rgba(60,200,255,1),0 0 28px rgba(100,210,255,0.7),2px 2px 0 #000;animation:elemMod 2.2s ease-out forwards;}
+.popup.elem-adv-strong{color:#ff6622;font-size:38px;font-weight:900;--pg:rgba(255,100,30,1);animation:elemMod 1.8s ease-out both;}
+.popup.elem-dis-strong{color:#22ddff;font-size:38px;font-weight:900;--pg:rgba(60,200,255,1);animation:elemMod 1.8s ease-out both;}
 /* ★ v1.0.20260423.0100 — 多段傷害/治療 合計數字 視覺 */
 .popup.total-dmg, .popup.total-heal{
   font-size:80px;font-weight:900;letter-spacing:2px;z-index:220;
@@ -555,13 +658,13 @@ body.wb-in-worldboss-battle .popup {
 }
 .popup.total-dmg{
   color:#ffeeaa;
-  text-shadow:0 0 16px rgba(255,200,60,1),0 0 36px rgba(255,130,0,0.85),0 0 64px rgba(255,90,30,0.6),3px 3px 0 #000;
-  animation:totalBurst 2.0s cubic-bezier(0.22,1.5,0.36,1) forwards;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 0 16px rgba(255,200,60,1),0 0 36px rgba(255,130,0,0.85),0 5px 12px rgba(0,0,0,0.75);
+  animation:totalBurst 1.8s linear both;
 }
 .popup.total-heal{
   color:#ccffdd;
-  text-shadow:0 0 16px rgba(120,255,160,1),0 0 36px rgba(50,220,120,0.85),0 0 64px rgba(30,180,80,0.6),3px 3px 0 #000;
-  animation:totalBurst 2.0s cubic-bezier(0.22,1.5,0.36,1) forwards;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 0 16px rgba(120,255,160,1),0 0 36px rgba(50,220,120,0.85),0 5px 12px rgba(0,0,0,0.75);
+  animation:totalBurst 1.8s linear both;
 }
 .popup.total-dmg .total-label, .popup.total-heal .total-label{
   font-size:26px;font-weight:700;letter-spacing:4px;opacity:0.95;
@@ -569,12 +672,13 @@ body.wb-in-worldboss-battle .popup {
 }
 .popup.total-dmg .total-label{color:#ffdd66;}
 .popup.total-heal .total-label{color:#88ff99;}
-@keyframes totalBurst{
-  0%  {transform:translate(-50%,-50%) scale(0.35);opacity:0;filter:blur(6px);}
-  18% {transform:translate(-50%,-50%) scale(1.45);opacity:1;filter:blur(0);}
-  40% {transform:translate(-50%,-50%) scale(1.15);opacity:1;filter:blur(0);}
-  70% {transform:translate(-50%,-50%) scale(1.05);opacity:0.85;filter:blur(0);}
-  100%{transform:translate(-50%,-50%) scale(1.0);opacity:0;filter:blur(2px);}
+@keyframes totalBurst{   /* ★ v5.569.0 拿掉 filter:blur(iPad 吃效能),改成 0.1 秒內 1.5→1 的撞擊彈跳,最後快速淡出 */
+  0%  {transform:translate(-50%,-50%) scale(1.5);opacity:0;}
+  2%  {transform:translate(-50%,-50%) scale(1.48);opacity:1;}
+  6%  {transform:translate(-50%,-50%) scale(0.97);opacity:1;}
+  9%  {transform:translate(-50%,-50%) scale(1.0);opacity:1;}
+  85% {transform:translate(-50%,-50%) scale(1.04);opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(1.0);opacity:0;}
 }
 /* ★ v1.0.20260423.0100 — 吸血鬼靈魂收割可處決目標高亮（持續脈動） */
 .card.reap-eligible{
