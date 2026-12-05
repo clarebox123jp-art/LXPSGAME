@@ -43421,7 +43421,8 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
     var S = [];
     for(var i = 0; i < n; i++){
       var fx, fy;
-      if(ten){ var u = i / (n - 1); fx = 0.12 + u * 0.76 + (Math.random() - 0.5) * 0.03; fy = 0.30 - Math.sin(u * Math.PI) * 0.12 + (Math.random() - 0.5) * 0.06; }
+      /* ★ v5.573.0 老師「十一顆星星初始位置改成不同的高低位置且有上下懸浮動態」:高度依序錯落(相鄰不同高)＋小亂數 */
+      if(ten){ var u = i / (n - 1); fx = 0.10 + u * 0.80 + (Math.random() - 0.5) * 0.025; fy = 0.17 + (((i * 7) % n) / (n - 1)) * 0.30 + (Math.random() - 0.5) * 0.04; }
       else { fx = 0.5; fy = 0.34; }
       S.push({ fx: fx, fy: fy, ph: Math.random() * 6.28, hue: 40 + Math.random() * 20, dx: (Math.random() - 0.5) * 0.25, rare: !!rare[i], gold: !!gold[i], k: i });
     }
@@ -43463,7 +43464,7 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
         var s = S[i], ts = T_IN + i * GAP, p = ease((t - ts) / FLY);
         if(t < ts) continue;
         if(p > 0 && p < 0.25 && sfxStar <= i){ sfxStar = i + 1; if(i % 3 === 0 || !ten){ try{ playSfx('sfx-gentle', ten ? 0.25 : 0.5); }catch(_){} } }
-        var hx = s.fx * W, hy = s.fy * H;
+        var hx = s.fx * W, hy = s.fy * H + Math.sin(t / (520 + (s.k % 4) * 90) + s.ph) * H * (ten ? 0.022 : 0.014) * p;   /* ★ v5.573.0 上下懸浮 */
         var x = VPX * W + (hx - VPX * W) * p, y = VPY * H + (hy - VPY * H) * p;
         var r = base * (0.15 + 0.85 * p) * (1 + 0.12 * Math.sin(t / 180 + s.ph));
         var hue = s.hue, rainbow = 0, golden = 0, rot = t / 900 + s.ph;
@@ -45897,11 +45898,31 @@ function _lxpsSumCss(){
     'background:radial-gradient(ellipse 60% 34% at 50% 50%,rgba(140,170,255,.55),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 14px),linear-gradient(180deg,#1a2a6c,#0d1540 60%,#0a0f30);}',
     '.lxsr2-row.one .lxsr2-bk::after{font-size:110px;}',
     '@keyframes lxsr2Bk{0%,49.9%{opacity:1;}50%,100%{opacity:0;}}',
+    /* ★ v5.573.0 新角色/寵物:翻完後從該卡發光彈出 */
+    '.lxsr2-c.pop{z-index:4;animation:lxsr2PopFl .55s ease-out both;}',
+    '@keyframes lxsr2PopFl{0%{transform:scale(1);filter:brightness(1);}45%{transform:scale(1.14);filter:brightness(2.3) drop-shadow(0 0 26px #fff);}100%{transform:scale(1.06);filter:brightness(1.25) drop-shadow(0 0 14px rgba(255,255,255,.7));}}',
+    '.lxsr2-burst{position:absolute;left:50%;top:45%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle,#fff 0%,rgba(255,250,220,.9) 25%,rgba(255,200,120,.45) 50%,transparent 72%);animation:lxsr2Burst .6s ease-out both;}',
+    '.t-UR .lxsr2-burst{background:radial-gradient(circle,#fff 0%,rgba(255,230,255,.9) 22%,rgba(150,200,255,.5) 48%,transparent 72%);}',
+    '.t-SR .lxsr2-burst{background:radial-gradient(circle,#fff 0%,rgba(240,225,255,.9) 25%,rgba(170,120,255,.45) 50%,transparent 72%);}',
+    '@keyframes lxsr2Burst{0%{transform:scale(.2);opacity:1;}70%{opacity:.9;}100%{transform:scale(28);opacity:0;}}',
     /* 背後光暈(稀有度) */
-    '.lxsr2-au{position:absolute;inset:-14% -46%;pointer-events:none;opacity:0;filter:blur(12px);animation:lxsr2Au 2.6s ease-in-out calc(var(--d) + .35s) infinite both;}',
-    '@keyframes lxsr2Au{0%{opacity:0;transform:scale(.7);}18%{opacity:1;transform:scale(1.08);}55%{opacity:.82;transform:scale(1);}100%{opacity:1;transform:scale(1.05);}}',
+    '.lxsr2-au{position:absolute;inset:-14% -46%;pointer-events:none;opacity:0;filter:blur(12px);animation:lxsr2Au .7s ease-out calc(var(--d) + .3s) both,lxsr2Breath 2.4s ease-in-out calc(var(--d) + 1s) infinite alternate;}',
+    '@keyframes lxsr2Au{0%{opacity:0;transform:scale(.6);}60%{opacity:1;transform:scale(1.12);}100%{opacity:.9;transform:scale(1);}}',
+    /* ★ v5.573.0 老師「SSR 和 SR 角色卡上出現發光粒子和呼吸光暈」 */
+    '@keyframes lxsr2Breath{0%{opacity:.5;transform:scale(.94);}100%{opacity:1;transform:scale(1.1);}}',
+    '.lxsr2-c.fx .lxsr2-fr{animation:lxsr2RimB 2.4s ease-in-out calc(var(--d) + 1s) infinite alternate;}',
+    '@keyframes lxsr2RimB{0%{filter:brightness(1);}100%{filter:brightness(1.45);}}',
+    '.lxsr2-pt{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible;}',
+    '.lxsr2-pt i{position:absolute;bottom:8%;width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0%,#fff 22%,var(--pc) 50%,transparent 74%);box-shadow:0 0 10px 4px var(--pg),0 0 22px 6px var(--pg);animation:lxsr2Pt var(--du) ease-out calc(var(--d) + .6s + var(--dl)) infinite;}',
+    '@keyframes lxsr2Pt{0%{opacity:0;transform:translate(0,0) scale(.4);}15%{opacity:1;}70%{opacity:.85;}100%{opacity:0;transform:translate(var(--dx),-330%) scale(1);}}',
+    '.lxsr2-row.one .lxsr2-pt i{animation-name:lxsr2Pt1;}',
+    '@keyframes lxsr2Pt1{0%{opacity:0;transform:translate(0,0) scale(.4);}15%{opacity:1;}70%{opacity:.85;}100%{opacity:0;transform:translate(var(--dx),-480%) scale(1.2);}}',
+    '.t-SSR .lxsr2-pt i{--pc:#ffe08a;--pg:rgba(255,170,40,.85);}',
+    '.t-SR .lxsr2-pt i{--pc:#e2ccff;--pg:rgba(170,110,255,.85);}',
+    '.t-UR .lxsr2-pt i{--pc:#ffd6f6;--pg:rgba(120,220,255,.85);animation-name:lxsr2Pt,lxsr2PtHue;animation-duration:var(--du),3s;animation-timing-function:ease-out,linear;animation-iteration-count:infinite,infinite;}',
+    '@keyframes lxsr2PtHue{to{filter:hue-rotate(360deg);}}',
     '.t-SSR .lxsr2-au{background:radial-gradient(ellipse 50% 46% at 50% 32%,rgba(255,236,170,.95),rgba(255,166,40,.75) 38%,rgba(255,120,20,.25) 62%,transparent 78%);}',
-    '.t-UR .lxsr2-au{background:conic-gradient(from 0deg,#ff5c8a,#ffb347,#fff36b,#5cff9d,#4fe3ff,#8a7bff,#ff6bf0,#ff5c8a);-webkit-mask:radial-gradient(ellipse 54% 50% at 50% 36%,#000 38%,rgba(0,0,0,.6) 60%,transparent 80%);mask:radial-gradient(ellipse 54% 50% at 50% 36%,#000 38%,rgba(0,0,0,.6) 60%,transparent 80%);animation:lxsr2Au 2.6s ease-in-out calc(var(--d) + .35s) infinite both,lxsr2Hue 4s linear infinite;}',
+    '.t-UR .lxsr2-au{background:conic-gradient(from 0deg,#ff5c8a,#ffb347,#fff36b,#5cff9d,#4fe3ff,#8a7bff,#ff6bf0,#ff5c8a);-webkit-mask:radial-gradient(ellipse 54% 50% at 50% 36%,#000 38%,rgba(0,0,0,.6) 60%,transparent 80%);mask:radial-gradient(ellipse 54% 50% at 50% 36%,#000 38%,rgba(0,0,0,.6) 60%,transparent 80%);animation:lxsr2Au .7s ease-out calc(var(--d) + .3s) both,lxsr2Breath 2.4s ease-in-out calc(var(--d) + 1s) infinite alternate,lxsr2Hue 4s linear infinite;}',
     '@keyframes lxsr2Hue{to{filter:blur(12px) hue-rotate(360deg);}}',
     '.t-SR .lxsr2-au{background:radial-gradient(ellipse 48% 44% at 50% 34%,rgba(230,205,255,.9),rgba(160,100,255,.7) 40%,rgba(110,60,220,.22) 64%,transparent 78%);}',
     '.t-R .lxsr2-au{inset:-6% -26%;background:radial-gradient(ellipse 50% 46% at 50% 40%,rgba(160,210,255,.5),rgba(80,140,230,.22) 50%,transparent 75%);}',
@@ -45987,13 +46008,81 @@ function _lxpsSumCardHtml(r, i, n, single){
   var stars = '';
   try{ if(starKey && typeof window._rarSumStarsHtml === 'function') stars = window._rarSumStarsHtml(starKey, d + 0.55, false, true); }catch(_){}
   var tierTxt = (isHero || r.kind === 'rare_pet') ? tier : (r.kind === 'random_treasure' ? '至寶' : '');
-  return '<div class="lxsr2-c t-' + tier + ' k-' + kind + '" style="--d:' + d.toFixed(2) + 's">'
+  var fxOn = (isHero || r.kind === 'rare_pet') && (tier === 'UR' || tier === 'SSR' || tier === 'SR'), pts = '';
+  if(fxOn){ var np = single ? 20 : 11; for(var q = 0; q < np; q++){ var lft = -6 + Math.random() * 104, sz = (single ? 11 : 7) + Math.random() * (single ? 12 : 7);
+    pts += '<i style="left:' + lft.toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--dx:' + ((Math.random() - 0.5) * 60).toFixed(0) + 'px;--du:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--dl:' + (Math.random() * 2).toFixed(2) + 's;bottom:' + (6 + Math.random() * 30).toFixed(0) + '%"></i>'; } }
+  return '<div class="lxsr2-c t-' + tier + ' k-' + kind + (fxOn ? ' fx' : '') + '" data-i="' + i + '" style="--d:' + d.toFixed(2) + 's">'
     + '<div class="lxsr2-au"></div>'
     + '<div class="lxsr2-fr"></div><div class="lxsr2-in">' + art
     + (tierTxt ? '<div class="lxsr2-tier">' + tierTxt + '</div>' : '')
     + '<div class="lxsr2-ft"><div class="lxsr2-nm">' + _lxpsSumEsc(nm) + '</div>'
     + (r.qty > 1 ? '<div class="lxsr2-qty">×' + r.qty + '</div>' : '')
-    + stars + chips + '</div><div class="lxsr2-sw"></div></div><div class="lxsr2-bk"></div></div>';
+    + stars + chips + '</div><div class="lxsr2-sw"></div></div>' + (pts ? '<div class="lxsr2-pt">' + pts + '</div>' : '') + '<div class="lxsr2-bk"></div></div>';
+}
+function _lxpsSumFlipEnd(n){ return n === 1 ? 0.35 + 0.46 : 0.4 + (n - 1) * 0.11 + 0.46; }
+/* ★ v5.573.0 老師「出現未收錄新角色或寵物,在十一張牌翻完後,從那張角色的位置發光彈出來」
+   ＋「同時出現 SSR 和 SR 時,兩張獨立分開,依十一張的左右位置一張在左、一張在右」:
+   每位新角色/寵物各自一張介紹卡(沿用原英雄卡/寵物卡內容),依抽到的順序由左到右排,依序從自己那張牌發光飛出。 */
+function _lxpsSumGrabPanel(r){
+  var pet = (r.kind === 'rare_pet'), id = pet ? 'summon-rare-pet-preview-ov' : 'summon-rare-preview-ov';
+  try{ var o0 = document.getElementById(id); if(o0) o0.remove(); }catch(_){}
+  if(pet) _showSummonRarePetPreview([r]); else _showSummonRareHeroPreview([r]);
+  var tmp = document.getElementById(id); if(!tmp) return null;
+  var inner = tmp.firstElementChild; if(!inner){ tmp.remove(); return null; }
+  try{ inner.querySelectorAll('button').forEach(function(b){ if((b.getAttribute('onclick') || '').indexOf('preview-ov') >= 0){ var pn = b.parentNode; (pn && pn !== inner ? pn : b).remove(); } }); }catch(_){}
+  tmp.remove();
+  return inner;
+}
+function _lxpsSumNewArrivals(items){
+  if(!items || !items.length) return;
+  var k = items.length, GAP = 650;
+  try{ var o0 = document.getElementById('lxsr2-new-ov'); if(o0) o0.remove(); }catch(_){}
+  var ov = document.createElement('div'); ov.id = 'lxsr2-new-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9972;background:rgba(5,3,15,0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;transition:background-color .6s ease;';   /* 先透明,讓牌上的發光看得到;第一張飛出時才變暗 */
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:' + (k > 1 ? 22 : 0) + 'px;align-items:center;justify-content:center;max-width:98vw;';
+  ov.appendChild(row);
+  var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '🎉 太棒了!';
+  btn.style.cssText = 'padding:12px 48px;font-size:22px;font-weight:800;background:linear-gradient(135deg,rgba(180,100,40,0.9),rgba(220,140,60,0.9));border:2.5px solid rgba(255,220,150,0.9);color:#fff;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:3px;box-shadow:0 0 18px rgba(255,180,80,0.6);opacity:0;transition:opacity .3s;';
+  btn.onclick = function(){ try{ playSfx('sfx-confirm', 0.6); }catch(_){} ov.remove(); };
+  ov.appendChild(btn);
+  var panels = items.map(function(it){
+    var p = null; try{ p = _lxpsSumGrabPanel(it.r); }catch(e){ try{ console.warn('[召喚新角色卡]', e); }catch(_){} }
+    if(p){
+      p.style.maxWidth = 'min(' + Math.floor(94 / k) + 'vw,' + (k > 1 ? 620 : 720) + 'px)';
+      p.style.maxHeight = '80vh'; p.style.flex = '0 1 auto'; p.style.minWidth = '0'; p.style.boxSizing = 'border-box';
+      if(k > 1) p.style.padding = '20px';
+      p.style.opacity = '0'; row.appendChild(p);
+    }
+    return p;
+  });
+  document.body.appendChild(ov);
+  try{ if(typeof window._lxpsFaceFitIn === 'function') window._lxpsFaceFitIn(ov); }catch(_){}
+  items.forEach(function(it, j){
+    setTimeout(function(){
+      var card = null;
+      try{ card = document.querySelector('#summon-fx-layer .lxsr2-c[data-i="' + it.i + '"]'); }catch(_){}
+      try{ if(card){ card.classList.add('pop'); var b = document.createElement('div'); b.className = 'lxsr2-burst'; card.appendChild(b); } }catch(_){}
+      try{ playSfx('sfx-medal-unlock', 0.45); }catch(_){}
+      setTimeout(function(){
+        if(j === 0) ov.style.backgroundColor = 'rgba(5,3,15,0.86)';
+        var p = panels[j]; if(!p) return;
+        p.style.opacity = '1';
+        try{
+          if(!card || !p.animate) return;
+          var cr = card.getBoundingClientRect(), ir = p.getBoundingClientRect();
+          if(!cr.width || !ir.width) return;
+          var dx = (cr.left + cr.width / 2) - (ir.left + ir.width / 2), dy = (cr.top + cr.height / 2) - (ir.top + ir.height / 2), sc = Math.max(0.08, Math.min(1, cr.width / ir.width));
+          p.animate([
+            { transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity:0.15, filter:'brightness(2.6)' },
+            { transform:'translate(' + (dx * 0.15) + 'px,' + (dy * 0.15) + 'px) scale(1.04)', opacity:1, filter:'brightness(1.4)', offset:0.7 },
+            { transform:'none', opacity:1, filter:'brightness(1)' }
+          ], { duration:620, easing:'cubic-bezier(.2,.8,.3,1)' });
+        }catch(_){}
+      }, 420);
+    }, j * GAP);
+  });
+  setTimeout(function(){ btn.style.opacity = '1'; }, (k - 1) * GAP + 1100);
 }
 function _lxpsSumResultsBuild(results){
   _lxpsSumCss();
@@ -46110,8 +46199,21 @@ function _showSummonResults(results){
   fx.appendChild(ov);
   }   /* ★ v5.571.0 舊版結果視窗 fallback 結束 */
   // 若含稀有角色,在結果視窗上方額外顯示角色預覽(類似新角色登場視窗)
-  /* ★ v5.565.0 老師「召喚出命星的時候也要跳出獲得的英雄卡」:命星(重複角色轉命星)也一起進英雄卡預覽 */
-  const _rareHeroResults = results.filter(r => r.kind === 'rare_hero' || (r.kind === 'cst_star' && r.heroName));
+  /* ★ v5.573.0 老師「已經出現過重複角色不用再額外跳角色卡」:只有新角色(rare_hero)/新寵物跳介紹卡,命星(重複)不跳(取代 v5.565.0);
+     新版畫面:十一張牌翻完後,每位新角色/寵物各自一張卡,依位置左右排、從那張牌發光彈出 */
+  if(_lxsr2Ok){
+    const _newItems = results.map((r, i) => ({ r: r, i: i })).filter(o => o.r && (o.r.kind === 'rare_hero' || o.r.kind === 'rare_pet'));
+    if(_newItems.length){
+      setTimeout(()=>{
+        try{ _lxpsSumNewArrivals(_newItems); }
+        catch(e){ try{ console.warn('[召喚新角色卡]', e); }catch(_){}
+          try{ const _h = _newItems.filter(o => o.r.kind === 'rare_hero').map(o => o.r); if(_h.length) _showSummonRareHeroPreview(_h); }catch(_){}
+          try{ const _p = _newItems.filter(o => o.r.kind === 'rare_pet').map(o => o.r); if(_p.length) _showSummonRarePetPreview(_p); }catch(_){} }
+      }, Math.round(_lxpsSumFlipEnd(results.length) * 1000) + 200);
+    }
+    return;
+  }
+  const _rareHeroResults = results.filter(r => r.kind === 'rare_hero');
   if(_rareHeroResults.length){
     setTimeout(()=>{
       try{ _showSummonRareHeroPreview(_rareHeroResults); }catch(e){ console.warn('[召喚角色預覽]', e); }
