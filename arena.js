@@ -1542,8 +1542,49 @@
       const sdk = await _getFsAdminSdk();
       const { doc, getDoc, updateDoc } = sdk || {};
       if (!doc || !getDoc || !updateDoc) return { ok:false, reason:'sdk_not_ready' };
-      // 1. 先讀最新值(避免本機快取錯)
       const _ref = doc(window._fbDb, 'players', uid);
+      /* ★ v5.567.0(老師「修漏洞」)— 原本「先讀再寫」兩步分開:兩台裝置同時按「使用」都讀到同一張 ⇒ 只扣 1 張卻進場 2 次。
+         改用 Firestore 交易:讀＋扣在同一筆交易完成,同時有人動到就自動重試;字串版背包若也帶這張券,一併同步,避免日後存檔把舊數量蓋回。 */
+      const _rtx = window._fbFns && window._fbFns.runTransaction;
+      if (typeof _rtx === 'function') {
+        const _txR = await _rtx(window._fbDb, async function(tx) {
+          const _s2 = await tx.get(_ref);
+          const _d2 = (_s2.exists() && _s2.data()) || {};
+          const _bp2 = _d2.playerBackpack || {};
+          const _c2 = parseInt(_bp2.arena_entry_ticket, 10) || 0;
+          if (_c2 <= 0) return { ok:false, remain:0 };
+          const _n2 = _c2 - 1;
+          const _up = {
+            ['playerBackpack.arena_entry_ticket']: _n2,
+            ['adminLog.arenaCompensation.' + Date.now()]: {
+              ts: Date.now(), action: 'use_ticket', n: -1,
+              reason: '玩家使用 1 張鬥技場入場券換取 1 場額外進場', by: 'player',
+            },
+          };
+          try {
+            if (typeof _d2.playerBackpack_s === 'string') {
+              const _ps = JSON.parse(_d2.playerBackpack_s);
+              if (_ps && typeof _ps === 'object' && Object.prototype.hasOwnProperty.call(_ps, 'arena_entry_ticket')) {
+                _ps.arena_entry_ticket = _n2;
+                _up.playerBackpack_s = JSON.stringify(_ps);
+              }
+            }
+          } catch (_eS) {}
+          tx.update(_ref, _up);
+          return { ok:true, remain:_n2 };
+        });
+        if (!_txR.ok) {
+          window._arenaMyTicketCount = 0;
+          try { localStorage.setItem(ARENA_TICKET_LS_KEY, '0'); } catch (_) {}
+          return { ok:false, reason:'no_ticket', remain:0 };
+        }
+        window._arenaMyTicketCount = _txR.remain;
+        try { localStorage.setItem(ARENA_TICKET_LS_KEY, String(_txR.remain)); } catch (_) {}
+        window._arenaNextBattleFromTicket = true;
+        console.log('[arena ticket] ✅(交易)使用 1 張入場券, 剩餘 ' + _txR.remain + '/' + ARENA_TICKET_MAX);
+        return { ok:true, remain:_txR.remain, max:ARENA_TICKET_MAX };
+      }
+      // (舊路徑:沒有交易函式時才用)1. 先讀最新值(避免本機快取錯)
       const _snap = await getDoc(_ref);
       const _bp = (_snap.exists() && _snap.data() && _snap.data().playerBackpack) || {};
       const _cur = parseInt(_bp.arena_entry_ticket, 10) || 0;
