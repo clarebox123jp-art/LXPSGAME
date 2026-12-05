@@ -543,7 +543,7 @@ function _isPlayerHero(target){
 //   防卡死設計(三重):① 頁面一律先顯示在遮罩下方(非阻塞)② 遮罩可「點一下關閉」③ 12 秒自動關閉安全網。
 // ══════════════════════════════════════════════════════
 (function(){
-  var _CAT_GIF = './' + encodeURIComponent('貓咪讀取中.gif');
+  var _CAT_GIF = window._lxpsUiFx ? window._lxpsUiFx('貓咪讀取中') : ('./' + encodeURIComponent('貓咪讀取中.gif')); /* ★ v5.562.0 新版 webp(fx/ui,失敗自動退回 gif) */
   var _loadedUrlSet = {};                 // 本 session 已載過的 URL(避免重複顯示遮罩)
   window._LXPS_LOADED_URLS = _loadedUrlSet;
   var _safetyTimer = null;
@@ -2403,7 +2403,7 @@ function _levelUpGifOverlay(imgEl){
   const cs = getComputedStyle(parent);
   if(cs.position === 'static') parent.style.position = 'relative';
   const fx = document.createElement('img');
-  fx.src = 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E5%8D%87%E7%B4%9A.gif';
+  fx.src = window._lxpsUiFx ? window._lxpsUiFx('升級') : 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E5%8D%87%E7%B4%9A.gif'; /* ★ v5.562.0 新版 webp(fx/ui,失敗自動退回 gif) */
   fx.style.cssText = 'position:absolute;left:50%;top:50%;width:260px;height:260px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;opacity:0.95;mix-blend-mode:screen;';
   parent.appendChild(fx);
   setTimeout(()=>{
@@ -2421,7 +2421,7 @@ function _treasureLevelUpGifOverlay(imgEl){
   const cs = getComputedStyle(parent);
   if(cs.position === 'static') parent.style.position = 'relative';
   const fx = document.createElement('img');
-  fx.src = 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E8%87%B3%E5%AF%B6%E5%8D%87%E7%B4%9A.gif';
+  fx.src = window._lxpsUiFx ? window._lxpsUiFx('至寶升級') : 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E8%87%B3%E5%AF%B6%E5%8D%87%E7%B4%9A.gif'; /* ★ v5.562.0 新版 webp(fx/ui,失敗自動退回 gif) */
   fx.style.cssText = 'position:absolute;left:50%;top:50%;width:280px;height:280px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;opacity:0.95;mix-blend-mode:screen;';
   parent.appendChild(fx);
   setTimeout(()=>{
@@ -2491,7 +2491,7 @@ function _showVictoryBurstGif(){
   }
   const fx = document.createElement('img');
   fx.id = '_victory-burst-gif';
-  fx.src = 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E9%87%91%E8%89%B2%E5%85%89%E8%BC%9D%E7%88%86%E6%95%A3.gif';
+  fx.src = window._lxpsUiFx ? window._lxpsUiFx('金色光輝爆散') : 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E9%87%91%E8%89%B2%E5%85%89%E8%BC%9D%E7%88%86%E6%95%A3.gif'; /* ★ v5.562.0 新版 webp(fx/ui,失敗自動退回 gif) */
   fx.style.cssText = [
     'position:fixed',
     'top:50%;left:50%',

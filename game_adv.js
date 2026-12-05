@@ -7506,7 +7506,7 @@ window._showChinaMap = function(opts){
       }
       return out;
     })();
-    const _gatherGif = _CN_BG_BASE + encodeURIComponent('光暈亮星.gif') + '?v=1';
+    const _gatherGif = window._lxpsUiFx ? window._lxpsUiFx('光暈亮星') : (_CN_BG_BASE + encodeURIComponent('光暈亮星.gif') + '?v=1');   /* ★ v5.562.0 新版 webp(失敗自動退回 gif) */
     _picked.forEach(function(sp){
       const dot = document.createElement('div');
       dot.className = 'alch-gather-dot';
@@ -8045,7 +8045,7 @@ window._alchShowGifFX = function(gifName, opts){
     // 中央 gif
     if(gifName){
       var img = document.createElement('img');
-      img.src = _CN_BG_BASE + encodeURIComponent(gifName) + '?v=1';
+      img.src = (window._lxpsUiFx && /^(金色光圈|煙霧爆開)\.gif$/.test(gifName)) ? window._lxpsUiFx(gifName.replace(/\.gif$/, '')) : (_CN_BG_BASE + encodeURIComponent(gifName) + '?v=1');   /* ★ v5.562.0 煉丹成功/失敗改新版 webp(失敗自動退回 gif) */
       img.alt = '';
       img.style.cssText = 'width:' + size + ';height:' + size + ';object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,220,120,0.6));animation:alchFxPop 0.35s ease-out;';
       img.onerror = function(){ this.style.display = 'none'; };
@@ -41538,17 +41538,20 @@ function closeShopOverlay(){
 
 
 // 召喚池資源 URL
-const SUMMON_FX_SMOKE_GIF  = './%E5%8F%AC%E5%96%9A%E7%85%99%E7%81%AB.gif';
-const SUMMON_FX_REVEAL_GIF = './%E5%8F%AC%E5%96%9A%E8%A7%92%E8%89%B2.gif';
+/* ★ v5.562.0 老師「戰鬥以外的特效 gif 全部改用新繪製的 webp 動畫」— 召喚特效一律改讀 fx/ui/同名.webp(index.html 的 _lxpsUiFx);
+   webp 讀不到時 index.html 的全域攔截會自動換回原本的 .gif(第二個參數只在 _lxpsUiFx 不存在時用)。 */
+const _lxpsUiFxOr = function(n, g){ try{ return window._lxpsUiFx ? window._lxpsUiFx(n) : g; }catch(_){ return g; } };
+const SUMMON_FX_SMOKE_GIF  = _lxpsUiFxOr('召喚煙火', './%E5%8F%AC%E5%96%9A%E7%85%99%E7%81%AB.gif');
+const SUMMON_FX_REVEAL_GIF = _lxpsUiFxOr('召喚角色', './%E5%8F%AC%E5%96%9A%E8%A7%92%E8%89%B2.gif');
 // ★ v1.1.0 — 萬物創生特效(專供「隨機台灣至寶 2%」使用,呈現超稀有儀式感)
 //   優先用 GitHub 上的「萬物創生.gif」(若不存在,fallback 到既有的角色 reveal GIF + 強化濾鏡)
-const SUMMON_FX_TREASURE_GIF = './%E8%90%AC%E7%89%A9%E5%89%B5%E7%94%9F.gif';
+const SUMMON_FX_TREASURE_GIF = _lxpsUiFxOr('萬物創生', './%E8%90%AC%E7%89%A9%E5%89%B5%E7%94%9F.gif');
 // ★ v1.0.20260424.1130 — 新版「召喚煙火 2」特效:用於非角色/非果實的普通獎勵召喚
-const SUMMON_FX_SMOKE2_GIF = './%E5%8F%AC%E5%96%9A%E7%85%99%E7%81%AB2.gif';
+const SUMMON_FX_SMOKE2_GIF = _lxpsUiFxOr('召喚煙火2', './%E5%8F%AC%E5%96%9A%E7%85%99%E7%81%AB2.gif');
 // ★ v1.0.20260424.1230 — 區分單抽/十連抽的專屬開場特效
-const SUMMON_FX_1X_GIF  = './%E5%8F%AF%E6%84%9B%E6%B5%81%E6%98%9F.gif';   // 單抽:可愛流星
-const SUMMON_FX_FRUIT_GIF = './%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.gif';   // ★ v3.17.5 召喚到超越極限果實:金色光圈(與角色召喚區別)
-const SUMMON_FX_10X_GIF = './%E5%8D%81%E9%80%A3%E6%8A%BD.gif';            // 十連抽:豪華演出(★ v4.13.3 起改用 mp4 全畫面動畫,此 gif const 保留備用不刪)
+const SUMMON_FX_1X_GIF  = _lxpsUiFxOr('可愛流星', './%E5%8F%AF%E6%84%9B%E6%B5%81%E6%98%9F.gif');   // 單抽:可愛流星
+const SUMMON_FX_FRUIT_GIF = _lxpsUiFxOr('金色光圈', './%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.gif');   // ★ v3.17.5 召喚到超越極限果實:金色光圈(與角色召喚區別)
+const SUMMON_FX_10X_GIF = _lxpsUiFxOr('十連抽', './%E5%8D%81%E9%80%A3%E6%8A%BD.gif');            // 十連抽:豪華演出(★ v4.13.3 起改用 mp4 全畫面動畫,此 gif const 保留備用不刪)
 // ★ v4.13.3 — 十連抽開場改「全畫面動畫(可跳過)」:移除原 gif 特效 + 三層音效,改播 十連抽.mp4(1280×720·10 秒·自帶音軌);結果卡的 reveal gif/音效不動
 const SUMMON_FX_10X_MP4 = './%E5%8D%81%E9%80%A3%E6%8A%BD.mp4';
 
@@ -76439,7 +76442,7 @@ window._petPlayHideSeek = function(pn, slotIdx){
     function spawnStar(px, py, tier){
       try{
         var im = document.createElement('img');
-        im.src = RAW + encodeURIComponent('點擊星星.gif');
+        im.src = window._lxpsUiFx ? window._lxpsUiFx('點擊星星') : (RAW + encodeURIComponent('點擊星星.gif'));   /* ★ v5.562.0 新版 webp(失敗自動退回 gif) */
         im.style.cssText = 'position:absolute;left:' + Math.round(px - 36) + 'px;top:' + Math.round(py - 36) + 'px;width:72px;height:72px;pointer-events:none;z-index:10;'
           + (STAR_FILTER[tier] && STAR_FILTER[tier] !== 'none' ? ('filter:' + STAR_FILTER[tier] + ';-webkit-filter:' + STAR_FILTER[tier] + ';') : '');
         field.appendChild(im);
