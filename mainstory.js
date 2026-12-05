@@ -4005,7 +4005,7 @@
       try{ ov._scLines = lines; ov._scIdx = curIdx; }catch(_sc){}   /* ★ v5.575.0 劇情立繪:讓 game_adv.js 立繪層知道本場景有誰、這句誰說 */
       var whoTxt = _msWho(line.who);
       dialogWrap.innerHTML =
-        (whoTxt ? ("<div style=\"font-size:30px;font-weight:900;color:#ffcc66;letter-spacing:2px;margin-bottom:14px;\">" + whoTxt + "</div>") : "") +   // ★ v4.78.0 說話者名字略縮小(38→30·劇情專屬姓名變長後不擠壓對白)
+        (whoTxt ? ("<div style=\"font-size:30px;font-weight:900;color:#ffcc66;letter-spacing:2px;margin-bottom:14px;\">" + whoTxt + "</div>") : "<div style=\"font-size:30px;font-weight:900;letter-spacing:2px;margin-bottom:14px;visibility:hidden;\">　</div>") +   /* ★ v5.579.0 旁白也留名字列高度,對話框不忽高忽低 */   // ★ v4.78.0 說話者名字略縮小(38→30·劇情專屬姓名變長後不擠壓對白)
         "<div id=\"ms-dlg-text\" style=\"font-size:46px;color:#fff;letter-spacing:1px;line-height:1.7;min-height:120px;font-weight:600;\"></div>" +
         _msNavBarHtml();   // ★ v4.72.0 上一句/下一句 導覽列
       textEl = _msQ("ms-dlg-text");    /* ★★ v4.89.0 根因修復:舊碼 document.getElementById 會抓到上一場景殘留的同名元素(見上方 _msQ 說明)→ 打字打進看不見的舊框,新場景只剩說話者名字 */
