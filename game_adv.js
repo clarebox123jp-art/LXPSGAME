@@ -45517,10 +45517,181 @@ function doSummon(times){
       + ' onerror="this.replaceWith(document.createTextNode(this.dataset.em||\'\'))">';
   };
 })();
+/* ★ v5.571.0(2026-12-05・老師「十連抽的結果畫面改成這樣」附參考圖:直立長條卡一字排開)— 召喚結果畫面改版:
+   ① 10+1 連抽 11 張、單抽 1 張大卡,直立長條卡一字排開,卡頂尖角外框,深藍夜空背景;
+   ② 角色/命星卡=英雄立繪塞滿整張卡;寵物/至寶=去背圖;其餘道具=淺色底+大圖示;
+   ③ 稀有度用卡片外框色＋背後光暈區分(配合 v5.534/543/564 星星配色):UR 炫彩、SSR 金橘、SR 紫、R 淡藍、普通銀;
+   ④ 卡底:名字、小星星(逐一亮起)、數量、重複角色→命星 +1/重複轉化/直接馴養/願望實現標籤;
+   ⑤ 抽到稀有英雄/寵物仍會跳出原本的英雄卡/寵物卡預覽(流程不變)。整個畫面在 #gc(1920 設計寬)內,iPad/手機橫向跟著縮放。 */
+function _lxpsSumTier(r){
+  try{
+    if(!r) return 'N';
+    if(r.kind === 'rare_hero' || r.kind === 'cst_star') return r._rarityTier || ((typeof _getHeroRarity === 'function') ? _getHeroRarity(r.heroName || r.name) : 'SR') || 'SR';
+    if(r.kind === 'rare_pet') return r._rarityTier || ((typeof window._petRarityOf === 'function') ? window._petRarityOf(r.petName || r.name) : 'R');
+    if(r.kind === 'random_treasure'){
+      var t = (typeof TAIWAN_TREASURES === 'object' && TAIWAN_TREASURES[r.treasureId]) || {};
+      return ({ mythic:'UR', legend:'SSR', legendary:'SSR', epic:'SR', rare:'R' })[t.rarity] || 'SSR';
+    }
+    if(r._dupConverted && r._dupTier) return r._dupTier;
+    return r.isRare ? 'R' : 'N';
+  }catch(_){ return 'N'; }
+}
+function _lxpsSumEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
+function _lxpsSumCss(){
+  if(document.getElementById('lxsr2-css')) return;
+  var st = document.createElement('style'); st.id = 'lxsr2-css';
+  st.textContent = [
+    '.lxsr2-ov{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 48px;overflow:hidden;',
+    'background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(70,90,190,.45),transparent 70%),linear-gradient(180deg,#050822 0%,#0d1645 55%,#070b28 100%);',
+    'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;animation:newHeroOvFadeIn .35s ease-out;}',
+    '.lxsr2-ov::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background-image:',
+    'radial-gradient(2px 2px at 7% 14%,#fff 50%,transparent 52%),radial-gradient(1.5px 1.5px at 19% 71%,#cfe0ff 50%,transparent 52%),radial-gradient(2.5px 2.5px at 31% 9%,#fff 50%,transparent 52%),',
+    'radial-gradient(1.5px 1.5px at 44% 88%,#fff 50%,transparent 52%),radial-gradient(2px 2px at 57% 6%,#dfe9ff 50%,transparent 52%),radial-gradient(1.5px 1.5px at 66% 79%,#fff 50%,transparent 52%),',
+    'radial-gradient(2.5px 2.5px at 78% 16%,#fff 50%,transparent 52%),radial-gradient(1.5px 1.5px at 88% 63%,#cfe0ff 50%,transparent 52%),radial-gradient(2px 2px at 95% 30%,#fff 50%,transparent 52%),',
+    'radial-gradient(1.5px 1.5px at 3% 52%,#fff 50%,transparent 52%),radial-gradient(1.5px 1.5px at 50% 50%,#fff 50%,transparent 52%),radial-gradient(2px 2px at 71% 45%,#e6eeff 50%,transparent 52%);}',
+    '.lxsr2-hd{position:relative;z-index:2;text-align:center;line-height:1.3;}',
+    '.lxsr2-tt{font-size:36px;font-weight:900;color:#eadcff;letter-spacing:3px;text-shadow:0 0 18px rgba(160,130,255,.8);}',
+    '.lxsr2-sub{font-size:19px;color:#ffc27a;margin-top:2px;}',
+    '.lxsr2-dup{display:inline-block;font-size:18px;color:#8ff0cc;background:rgba(20,70,55,.6);border:1px solid rgba(120,230,190,.55);border-radius:10px;padding:5px 14px;margin-top:8px;}',
+    '.lxsr2-row{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:16px;width:100%;perspective:1400px;}',
+    '.lxsr2-c{--cp:polygon(50% 0,100% 6.5%,100% 100%,0 100%,0 6.5%);position:relative;flex:0 1 152px;min-width:0;aspect-ratio:9/26;',
+    'animation:lxsr2Pop .28s ease-out both,lxsr2Flip .46s ease-in-out var(--d) both;}',
+    '.lxsr2-row.one .lxsr2-c{--cp:polygon(50% 0,100% 5%,100% 100%,0 100%,0 5%);flex:0 0 330px;aspect-ratio:10/19;}',
+    /* 老師:十一張由左而右陸續快速翻開 ⇒ 先一起亮出卡背,再依序翻面 */
+    '@keyframes lxsr2Pop{0%{opacity:0;}100%{opacity:1;}}',
+    '@keyframes lxsr2Flip{0%{transform:perspective(1000px) rotateY(0);}49.9%{transform:perspective(1000px) rotateY(90deg) scale(1.04);}50%{transform:perspective(1000px) rotateY(-90deg) scale(1.04);}100%{transform:perspective(1000px) rotateY(0);}}',
+    '.lxsr2-bk{position:absolute;inset:0;z-index:5;clip-path:var(--cp);pointer-events:none;background:linear-gradient(170deg,#eef4ff 0%,#9fb6e6 40%,#5a6fae 75%,#c9d6f2 100%);animation:lxsr2Bk .46s linear var(--d) both;}',
+    '.lxsr2-bk::after{content:"✦";position:absolute;inset:4px;clip-path:var(--cp);display:flex;align-items:center;justify-content:center;font-size:56px;color:#ffe9a8;text-shadow:0 0 12px #ffd25a,0 0 26px #8ab4ff;',
+    'background:radial-gradient(ellipse 60% 34% at 50% 50%,rgba(140,170,255,.55),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 14px),linear-gradient(180deg,#1a2a6c,#0d1540 60%,#0a0f30);}',
+    '.lxsr2-row.one .lxsr2-bk::after{font-size:110px;}',
+    '@keyframes lxsr2Bk{0%,49.9%{opacity:1;}50%,100%{opacity:0;}}',
+    /* 背後光暈(稀有度) */
+    '.lxsr2-au{position:absolute;inset:-14% -46%;pointer-events:none;opacity:0;filter:blur(12px);animation:lxsr2Au 2.6s ease-in-out calc(var(--d) + .35s) infinite both;}',
+    '@keyframes lxsr2Au{0%{opacity:0;transform:scale(.7);}18%{opacity:1;transform:scale(1.08);}55%{opacity:.82;transform:scale(1);}100%{opacity:1;transform:scale(1.05);}}',
+    '.t-SSR .lxsr2-au{background:radial-gradient(ellipse 50% 46% at 50% 32%,rgba(255,236,170,.95),rgba(255,166,40,.75) 38%,rgba(255,120,20,.25) 62%,transparent 78%);}',
+    '.t-UR .lxsr2-au{background:conic-gradient(from 0deg,#ff5c8a,#ffb347,#fff36b,#5cff9d,#4fe3ff,#8a7bff,#ff6bf0,#ff5c8a);-webkit-mask:radial-gradient(ellipse 54% 50% at 50% 36%,#000 38%,rgba(0,0,0,.6) 60%,transparent 80%);mask:radial-gradient(ellipse 54% 50% at 50% 36%,#000 38%,rgba(0,0,0,.6) 60%,transparent 80%);animation:lxsr2Au 2.6s ease-in-out calc(var(--d) + .35s) infinite both,lxsr2Hue 4s linear infinite;}',
+    '@keyframes lxsr2Hue{to{filter:blur(12px) hue-rotate(360deg);}}',
+    '.t-SR .lxsr2-au{background:radial-gradient(ellipse 48% 44% at 50% 34%,rgba(230,205,255,.9),rgba(160,100,255,.7) 40%,rgba(110,60,220,.22) 64%,transparent 78%);}',
+    '.t-R .lxsr2-au{inset:-6% -26%;background:radial-gradient(ellipse 50% 46% at 50% 40%,rgba(160,210,255,.5),rgba(80,140,230,.22) 50%,transparent 75%);}',
+    '.t-N .lxsr2-au{display:none;}',
+    /* 外框與卡面 */
+    '.lxsr2-fr{position:absolute;inset:0;clip-path:var(--cp);background:var(--rim);}',
+    '.t-UR{--rim:linear-gradient(160deg,#fff 0%,#ff9ad0 18%,#ffe27a 36%,#8cffc4 54%,#86d8ff 72%,#c6a2ff 88%,#fff 100%);--art:linear-gradient(180deg,#3a1f6e,#1b1240 70%,#120c2c);}',
+    '.t-SSR{--rim:linear-gradient(170deg,#fffbe0 0%,#ffd76a 22%,#e89a1e 55%,#ffe7a0 78%,#b36a08 100%);--art:linear-gradient(180deg,#5a3510,#2c1a10 72%,#1a1008);}',
+    '.t-SR{--rim:linear-gradient(170deg,#f6ecff 0%,#c79bff 28%,#8a52e6 60%,#e2ccff 82%,#5b2fb2 100%);--art:linear-gradient(180deg,#3a2470,#1d1442 72%,#120c2c);}',
+    '.t-R{--rim:linear-gradient(170deg,#f2f8ff 0%,#a9d0f5 35%,#6c9fd6 70%,#cfe3fa 100%);--art:linear-gradient(180deg,#24406e,#15233f 72%,#0e172c);}',
+    '.t-N{--rim:linear-gradient(170deg,#f5f7fb 0%,#c3ccdb 40%,#8d99ae 75%,#dde3ee 100%);--art:linear-gradient(180deg,#2c3650,#1a2134 72%,#111726);}',
+    '.lxsr2-in{position:absolute;inset:4px;clip-path:var(--cp);overflow:hidden;background:var(--art);}',
+    '.lxsr2-row.one .lxsr2-in{inset:6px;}',
+    '.lxsr2-c.k-item .lxsr2-in,.lxsr2-c.k-obj .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#eef3fb 0%,#dbe4f2 55%,#b9c6dc 100%);}',
+    '.lxsr2-c.k-item.t-R .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#eef6ff 0%,#d3e6fb 55%,#a9c6ea 100%);}',
+    '.lxsr2-c.k-obj.t-SSR .lxsr2-in,.lxsr2-c.k-item.t-SSR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,240,.98),rgba(255,250,220,0) 70%),linear-gradient(180deg,#fff8e4 0%,#f8e2b0 55%,#dfb56a 100%);}',
+    '.lxsr2-c.k-obj.t-UR .lxsr2-in,.lxsr2-c.k-item.t-UR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.98),rgba(255,255,255,0) 70%),linear-gradient(180deg,#fff0fb 0%,#e8e2ff 45%,#cfe9ff 100%);}',
+    '.lxsr2-c.k-obj.t-SR .lxsr2-in,.lxsr2-c.k-item.t-SR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.96),rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6efff 0%,#e2d3fb 55%,#bfa4ea 100%);}',
+    '.lxsr2-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}',
+    '.lxsr2-c.k-obj .lxsr2-img{inset:9% 6% 32% 6%;width:88%;height:59%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(40,50,80,.35));}',
+    '.lxsr2-emo{position:absolute;left:0;right:0;top:18%;height:42%;display:flex;align-items:center;justify-content:center;font-size:78px;line-height:1;filter:drop-shadow(0 6px 8px rgba(40,50,80,.35));}',
+    '.lxsr2-row.one .lxsr2-emo{font-size:150px;}',
+    '.lxsr2-tier{position:absolute;top:7.5%;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.8);}',
+    '.lxsr2-row.one .lxsr2-tier{font-size:26px;top:6%;}',
+    '.t-UR .lxsr2-tier{color:#fff;text-shadow:0 0 2px #50207a,0 0 8px #ff6bf0,0 0 14px #4fe3ff;}',
+    '.t-SSR .lxsr2-tier{color:#ffe38a;text-shadow:0 0 2px #5a3000,0 0 8px #ff9a1f;}',
+    '.t-SR .lxsr2-tier{color:#f0e0ff;text-shadow:0 0 2px #2a1060,0 0 8px #a46bff;}',
+    '.lxsr2-ft{position:absolute;left:0;right:0;bottom:0;padding:26px 4px 10px;text-align:center;background:linear-gradient(180deg,rgba(8,10,30,0) 0%,rgba(8,10,30,.72) 34%,rgba(8,10,30,.9) 100%);}',
+    '.lxsr2-nm{font-size:18px;font-weight:800;color:#fff;line-height:1.15;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;}',
+    '.lxsr2-row.one .lxsr2-nm{font-size:28px;}',
+    '.lxsr2-qty{font-size:20px;font-weight:900;color:#ffe066;line-height:1.1;margin-top:2px;text-shadow:0 1px 3px #000;}',
+    '.lxsr2-row.one .lxsr2-qty{font-size:30px;}',
+    '.lxsr2-chip{display:inline-block;font-size:13px;font-weight:800;line-height:1.2;border-radius:8px;padding:2px 5px;margin-top:3px;}',
+    '.lxsr2-row.one .lxsr2-chip{font-size:19px;padding:3px 10px;}',
+    '.lxsr2-chip.cst{color:#3a2200;background:linear-gradient(180deg,#fff1b0,#ffc847);}',
+    '.lxsr2-chip.void{color:#e8e0ff;background:#3a2c66;border:1px solid #8a7bff;}',
+    '.lxsr2-chip.dup{color:#063a2a;background:linear-gradient(180deg,#b8ffe2,#5fe0ad);}',
+    '.lxsr2-chip.pet{color:#073a1a;background:linear-gradient(180deg,#d4ffe0,#7fe8a0);}',
+    '.lxsr2-chip.wish{color:#3a1600;background:#ffd23a;}',
+    '.lxsr2-c .lx-sumstars.sm{font-size:17px;margin:3px 0 0;}',
+    '.lxsr2-row.one .lx-sumstars.sm{font-size:30px;gap:3px;}',
+    '.t-UR .lx-sumstars i{animation-name:lxsr2StarUR;}',
+    '@keyframes lxsr2StarUR{0%{transform:scale(.55);color:rgba(255,255,255,.16);text-shadow:none;}55%{transform:scale(1.6);color:#fff;text-shadow:0 0 14px #fff,0 0 30px #ff6bf0;}100%{transform:scale(1);color:#fff;text-shadow:0 0 4px #ff6bf0,0 0 10px #4fe3ff,0 0 16px #fff36b;}}',
+    '.t-SR .lx-sumstars i{animation-name:lxsr2StarSR;}',
+    '@keyframes lxsr2StarSR{0%{transform:scale(.55);color:rgba(255,255,255,.16);text-shadow:none;}55%{transform:scale(1.5);color:#fffbe0;text-shadow:0 0 12px #fff6b0;}100%{transform:scale(1);color:#fff6b0;text-shadow:0 0 1px #6b3d00,0 0 6px rgba(255,250,200,.9);}}',
+    /* 稀有卡掃光 */
+    '.lxsr2-sw{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:lxsr2Sw 1s ease-in-out calc(var(--d) + .5s) both;}',
+    '.t-R .lxsr2-sw,.t-N .lxsr2-sw{display:none;}',
+    '@keyframes lxsr2Sw{0%{transform:translateX(-120%);}100%{transform:translateX(120%);}}',
+    /* iPad(4:3,#gc 較高、整體縮比較小):字放大 */
+    'body.gc-tall .lxsr2-row:not(.one) .lxsr2-nm{font-size:23px;}body.gc-tall .lxsr2-row:not(.one) .lxsr2-qty{font-size:24px;}body.gc-tall .lxsr2-row:not(.one) .lxsr2-chip{font-size:16px;}body.gc-tall .lxsr2-row:not(.one) .lx-sumstars.sm{font-size:21px;}body.gc-tall .lxsr2-tt{font-size:44px;}body.gc-tall .lxsr2-sub,body.gc-tall .lxsr2-dup{font-size:23px;}body.gc-tall .lxsr2-tier{font-size:20px;}',
+    '.lxsr2-btn{position:relative;z-index:2;padding:12px 56px;font-size:26px;font-weight:800;letter-spacing:4px;color:#fff;cursor:pointer;font-family:inherit;',
+    'background:linear-gradient(135deg,rgba(110,80,210,.9),rgba(160,110,240,.9));border:2px solid rgba(225,195,255,.9);border-radius:12px;box-shadow:0 0 18px rgba(180,130,255,.55);',
+    'opacity:0;animation:newHeroOvFadeIn .4s ease-out var(--d) both;}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(st);
+}
+function _lxpsSumCardHtml(r, i, n, single){
+  var tier = _lxpsSumTier(r), d = single ? 0.35 : (0.4 + i * 0.11), kind = 'item', art = '', nm = '', starKey = '', chips = '';
+  var hn = r.heroName || '', isHero = (r.kind === 'rare_hero' || r.kind === 'cst_star') && hn;
+  if(isHero){
+    nm = hn; starKey = tier;
+    var src = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[hn]) || '';
+    var pos = 'center 15%'; try{ if(typeof getHeroObjPos === 'function') pos = getHeroObjPos(hn) || pos; }catch(_){}
+    if(src){ kind = 'hero'; art = '<img class="lxsr2-img" src="' + _lxpsSumEsc(src) + '" style="object-position:' + _lxpsSumEsc(pos) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';"><div class="lxsr2-emo" style="display:none">' + (r.icon || '⭐') + '</div>'; }
+  } else if(r.kind === 'rare_pet'){
+    nm = r.petName || r.name; starKey = tier;
+    var ps = (typeof window._petNobgUrl === 'function') ? window._petNobgUrl(nm) : '';
+    if(ps){ kind = 'obj'; art = '<img class="lxsr2-img" src="' + _lxpsSumEsc(ps) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';"><div class="lxsr2-emo" style="display:none">🐾</div>'; }
+  } else if(r.kind === 'random_treasure'){
+    var T = (typeof TAIWAN_TREASURES === 'object' && TAIWAN_TREASURES[r.treasureId]) || {};
+    nm = T.name || r.name; starKey = T.rarity || '';
+    if(T.iconUrl){ kind = 'obj'; art = '<img class="lxsr2-img" src="' + _lxpsSumEsc(T.iconUrl) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';"><div class="lxsr2-emo" style="display:none">' + (r.icon || '🏆') + '</div>'; }
+  } else if(r.kind === 'gear'){
+    nm = r.name; try{ starKey = (GEAR_DB[r.gearItemId] || {}).r || ''; }catch(_){}
+  }
+  if(!nm) nm = String(r.name || '').replace(/\(.*?\)|（.*?）/g, '');
+  if(!art){ kind = 'item'; var _ii = (r.id && typeof window._bpIconHtml === 'function' && window._bpItemImgUrl(r.id)) ? window._bpIconHtml(r.id, '1.25em', r.icon || '🎁') : (r.icon || '🎁'); art = '<div class="lxsr2-emo">' + _ii + '</div>'; }
+  if(r.kind === 'cst_star') chips += '<div class="lxsr2-chip ' + (r._cstVoid ? 'void">🌑 已滿 6 命→虛無命星' : 'cst">✨ 重複→命星 +1') + '</div>';
+  if(r._dupConverted) chips += '<div class="lxsr2-chip dup">🔄 重複轉化</div>';
+  if(r.kind === 'rare_pet') chips += '<div class="lxsr2-chip pet">🐾 直接馴養</div>';
+  if(r._wished) chips += '<div class="lxsr2-chip wish">🌠 願望實現!</div>';
+  var stars = '';
+  try{ if(starKey && typeof window._rarSumStarsHtml === 'function') stars = window._rarSumStarsHtml(starKey, d + 0.55, false, true); }catch(_){}
+  var tierTxt = (isHero || r.kind === 'rare_pet') ? tier : (r.kind === 'random_treasure' ? '至寶' : '');
+  return '<div class="lxsr2-c t-' + tier + ' k-' + kind + '" style="--d:' + d.toFixed(2) + 's">'
+    + '<div class="lxsr2-au"></div>'
+    + '<div class="lxsr2-fr"></div><div class="lxsr2-in">' + art
+    + (tierTxt ? '<div class="lxsr2-tier">' + tierTxt + '</div>' : '')
+    + '<div class="lxsr2-ft"><div class="lxsr2-nm">' + _lxpsSumEsc(nm) + '</div>'
+    + (r.qty > 1 ? '<div class="lxsr2-qty">×' + r.qty + '</div>' : '')
+    + stars + chips + '</div><div class="lxsr2-sw"></div></div><div class="lxsr2-bk"></div></div>';
+}
+function _lxpsSumResultsBuild(results){
+  _lxpsSumCss();
+  var n = results.length, single = (n === 1), h = '';
+  var rareN = results.filter(function(r){ return r && (r.isRare || r.kind === 'rare_hero'); }).length;
+  if(single){
+    var r0 = results[0];
+    h += '<div class="lxsr2-tt">' + ((r0.isRare || r0.kind === 'rare_hero') ? '🌟 稀有獲得! 🌟' : '✨ 召喚結果 ✨') + '</div>';
+  } else {
+    h += '<div class="lxsr2-tt">' + (n === 11 ? '✨ 10 + 1 連續召喚結果 ✨' : '✨ 連續召喚 ' + n + ' 次結果 ✨') + '</div>';
+    if(n === 11) h += '<div class="lxsr2-sub">🎁 額外贈送 1 次免費召喚!' + (rareN ? '　🌟 含 ' + rareN + ' 件稀有獎勵!' : '') + '</div>';
+    else if(rareN) h += '<div class="lxsr2-sub">🌟 含 ' + rareN + ' 件稀有獎勵!</div>';
+  }
+  var dupN = results.filter(function(r){ return r && r._dupConverted; }).length;
+  if(dupN) h += '<div class="lxsr2-dup">🔄 抽到 ' + dupN + ' 隻重複的稀有英雄,已自動轉換為對應獎勵,沒有損失!</div>';
+  var row = '';
+  results.forEach(function(r, i){ row += _lxpsSumCardHtml(r, i, n, single); });
+  var btnD = single ? 1.0 : (0.4 + n * 0.11 + 0.4);
+  return '<div class="lxsr2-hd">' + h + '</div><div class="lxsr2-row' + (single ? ' one' : (n > 11 ? ' many' : '')) + '">' + row + '</div>'
+    + '<button class="lxsr2-btn" style="--d:' + btnD.toFixed(2) + 's" onclick="(function(){playSfx(\'sfx-confirm\',0.6);_dismissSummonResults();})()">確 認</button>';
+}
 function _showSummonResults(results){
   const fx = document.getElementById('summon-fx-layer');
   if(!fx) return;
   fx.style.display = 'block';
+  /* ★ v5.571.0 新版結果畫面(直立長卡一字排開);若產生失敗才退回下方舊版網格 */
+  let _lxsr2Ok = false;
+  try{ fx.innerHTML = '<div class="lxsr2-ov">' + _lxpsSumResultsBuild(results) + '</div>'; _lxsr2Ok = true; }
+  catch(_eSr2){ try{ console.warn('[v5.571.0 新版召喚結果失敗→舊版]', _eSr2); }catch(_){} }
+  if(!_lxsr2Ok){
   // 結果視窗
   const ov = document.createElement('div');
   ov.style.cssText = [
@@ -45605,6 +45776,7 @@ function _showSummonResults(results){
   ov.appendChild(card);
   fx.innerHTML = '';
   fx.appendChild(ov);
+  }   /* ★ v5.571.0 舊版結果視窗 fallback 結束 */
   // 若含稀有角色,在結果視窗上方額外顯示角色預覽(類似新角色登場視窗)
   /* ★ v5.565.0 老師「召喚出命星的時候也要跳出獲得的英雄卡」:命星(重複角色轉命星)也一起進英雄卡預覽 */
   const _rareHeroResults = results.filter(r => r.kind === 'rare_hero' || (r.kind === 'cst_star' && r.heroName));
