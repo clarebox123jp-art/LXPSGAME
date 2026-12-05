@@ -43037,10 +43037,14 @@ function _playSummon10xFx(onDone){
    ①0.3s 起星星從畫面深處(消失點)一顆顆飛出、由小變大定位 ②有 SSR 以上:那一顆放大、彩虹光芒旋轉＋音效
    ③全部星星拖著光尾往下掉落 ④落地閃光 → 收尾呼叫 onDone(接原本的 reveal / 結果視窗)。
    右下角「跳過 ⏭」;任何錯誤或 9 秒看門狗都直接收尾,不卡召喚。 */
-function _lxpsStarOpen(n, rareIdx, onDone){
+function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
+  /* ★ v5.565.0 老師「音效是否有點大聲」:開場各音效音量約降 4～5 成(0.25～0.55) */
   var done = false, ov = null, cv = null, ctx = null, raf = 0, wd = null, t0 = 0, sfxRare = false, sfxFall = false, sfxStar = 0;
   var rare = {}; (rareIdx || []).forEach(function(i){ rare[i] = 1; });
-  var hasRare = (rareIdx || []).length > 0, ten = n > 1;
+  /* ★ v5.565.0 老師「SR 獎勵出現時有金色的放大光芒(跟 SSR 的彩色做區分)」:goldIdx = SR 獎勵位置 */
+  var gold = {}; (goldIdx || []).forEach(function(i){ if(!rare[i]) gold[i] = 1; });
+  var hasGold = Object.keys(gold).length > 0, sfxGold = false;
+  var hasRare = (rareIdx || []).length > 0 || hasGold, ten = n > 1;
   /* 時間軸(ms) */
   var T_IN = 300, GAP = ten ? 120 : 0, FLY = 650;
   var T_HOLD = T_IN + (n - 1) * GAP + FLY + 250;
@@ -43086,7 +43090,7 @@ function _lxpsStarOpen(n, rareIdx, onDone){
       var fx, fy;
       if(ten){ var u = i / (n - 1); fx = 0.12 + u * 0.76 + (Math.random() - 0.5) * 0.03; fy = 0.30 - Math.sin(u * Math.PI) * 0.12 + (Math.random() - 0.5) * 0.06; }
       else { fx = 0.5; fy = 0.34; }
-      S.push({ fx: fx, fy: fy, ph: Math.random() * 6.28, hue: 40 + Math.random() * 20, dx: (Math.random() - 0.5) * 0.25, rare: !!rare[i], k: i });
+      S.push({ fx: fx, fy: fy, ph: Math.random() * 6.28, hue: 40 + Math.random() * 20, dx: (Math.random() - 0.5) * 0.25, rare: !!rare[i], gold: !!gold[i], k: i });
     }
     var VPX = 0.5, VPY = 0.42;   /* 消失點(遠方) */
     function ease(x){ return x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3); }
@@ -43100,6 +43104,19 @@ function _lxpsStarOpen(n, rareIdx, onDone){
       g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
     }
+    /* ★ v5.565.0 老師「兩種放射線也要有漸層光暈」:每道光束 = 外層寬柔光 + 內層亮芯,都由中心往外漸層淡出 */
+    function ray(ang, L, wOut, wIn, rgb, a){
+      var lg = ctx.createLinearGradient(0, 0, Math.cos(ang) * L, Math.sin(ang) * L);
+      lg.addColorStop(0, 'rgba(' + rgb + ',' + (a * 0.55) + ')'); lg.addColorStop(0.55, 'rgba(' + rgb + ',' + (a * 0.22) + ')'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang - wOut) * L, Math.sin(ang - wOut) * L); ctx.lineTo(Math.cos(ang + wOut) * L, Math.sin(ang + wOut) * L); ctx.fill();
+      var L2 = L * 0.92, ig = ctx.createLinearGradient(0, 0, Math.cos(ang) * L2, Math.sin(ang) * L2);
+      ig.addColorStop(0, 'rgba(255,255,255,' + a + ')'); ig.addColorStop(0.25, 'rgba(' + rgb + ',' + (a * 0.95) + ')'); ig.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = ig; ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang - wIn) * L2, Math.sin(ang - wIn) * L2); ctx.lineTo(Math.cos(ang + wIn) * L2, Math.sin(ang + wIn) * L2); ctx.fill();
+    }
+    function hsl2rgb(h){ h = ((h % 360) + 360) % 360 / 60; var c = 1, x = 1 - Math.abs(h % 2 - 1), m = [[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h) % 6];
+      return Math.round(70 + m[0] * 185) + ',' + Math.round(70 + m[1] * 185) + ',' + Math.round(70 + m[2] * 185); }
     function frame(now){
       if(done) return;
       if(!t0) t0 = now;
@@ -43112,46 +43129,78 @@ function _lxpsStarOpen(n, rareIdx, onDone){
       for(var i = 0; i < S.length; i++){
         var s = S[i], ts = T_IN + i * GAP, p = ease((t - ts) / FLY);
         if(t < ts) continue;
-        if(p > 0 && p < 0.25 && sfxStar <= i){ sfxStar = i + 1; if(i % 3 === 0 || !ten){ try{ playSfx('sfx-gentle', ten ? 0.45 : 0.9); }catch(_){} } }
+        if(p > 0 && p < 0.25 && sfxStar <= i){ sfxStar = i + 1; if(i % 3 === 0 || !ten){ try{ playSfx('sfx-gentle', ten ? 0.25 : 0.5); }catch(_){} } }
         var hx = s.fx * W, hy = s.fy * H;
         var x = VPX * W + (hx - VPX * W) * p, y = VPY * H + (hy - VPY * H) * p;
         var r = base * (0.15 + 0.85 * p) * (1 + 0.12 * Math.sin(t / 180 + s.ph));
-        var hue = s.hue, rainbow = 0, rot = t / 900 + s.ph;
+        var hue = s.hue, rainbow = 0, golden = 0, rot = t / 900 + s.ph;
+        /* ★ v5.565.0 SR:金色放大光芒(不變色、金色光束) */
+        if(s.gold && t >= T_HOLD){
+          var gp = Math.min(1, (t - T_HOLD) / 450); golden = gp;
+          if(!sfxGold){ sfxGold = true; try{ playSfx('sfx-medal-unlock', 0.5); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-gentle', 0.45); }catch(_){} }, 260); }catch(_){} }
+          r *= 1 + gp * (ten ? 1.2 : 0.7) + 0.1 * Math.sin(t / 110);
+          hue = 45; rot = t / 400;
+        }
         /* ② 彩色光芒 */
         if(s.rare && t >= T_HOLD){
           var rp = Math.min(1, (t - T_HOLD) / 500); rainbow = rp;
-          if(!sfxRare){ sfxRare = true; try{ playSfx('sfx-burst-ready', 1.0); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-goddess', 1.0); }catch(_){} }, 220); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-medal-unlock', 0.9); }catch(_){} }, 520); }catch(_){} }
+          if(!sfxRare){ sfxRare = true; try{ playSfx('sfx-burst-ready', 0.55); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-goddess', 0.55); }catch(_){} }, 220); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-medal-unlock', 0.5); }catch(_){} }, 520); }catch(_){} }
           r *= 1 + rp * (ten ? 1.6 : 0.9) + 0.15 * Math.sin(t / 90);
           hue = (t / 4) % 360; rot = t / 260;
         }
+        var rH = r, fxA = 1;   /* ★ v5.565.0 光芒/光暈用的半徑與透明度:掉落時不跟著星星放大到蓋滿畫面,並快速淡出 */
         /* ③ 掉落 */
         var tf = T_FALL + i * FGAP, fp = (t - tf) / FALL;
         if(fp > 0){
-          if(!sfxFall){ sfxFall = true; try{ playSfx('sfx-fantasy', 0.95); }catch(_){} }
+          if(!sfxFall){ sfxFall = true; try{ playSfx('sfx-fantasy', 0.5); }catch(_){} }
           if(fp >= 1) continue;
           var e = fp * fp;
           var x0 = x, y0 = y;
-          x = x0 + s.dx * W * e; y = y0 + (H * 1.15 - y0) * e;
-          /* 光尾 */
-          var tl = Math.min(H * 0.45, 40 + fp * H * 0.6), ang = Math.atan2(H * 1.15 - y0, s.dx * W), tx = x - Math.cos(ang) * tl, ty = y - Math.sin(ang) * tl;
-          var lg = ctx.createLinearGradient(x, y, tx, ty);
-          if(rainbow){ for(var c = 0; c <= 6; c++) lg.addColorStop(c / 6, 'hsla(' + ((hue + c * 50) % 360) + ',100%,65%,' + (0.9 * (1 - c / 6)) + ')'); }
-          else { lg.addColorStop(0, 'hsla(' + hue + ',100%,85%,0.9)'); lg.addColorStop(1, 'hsla(' + hue + ',100%,70%,0)'); }
-          ctx.strokeStyle = lg; ctx.lineWidth = r * (rainbow ? 1.1 : 0.8); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+          /* ★ v5.565.0 老師「所有星星掉落的方向都改成飛向下方鏡頭近處,有獲得到玩家手中的視覺感」:
+             全部飛向畫面下方正中(鏡頭前),越近越大,像落進玩家手裡 */
+          var gx = W * 0.5 + (s.fx - 0.5) * W * 0.55, gy = H * 1.04;
+          x = x0 + (gx - x0) * e; y = y0 + (gy - y0) * e;
+          rH = r * (1 + e * 0.8); fxA = Math.max(0, 1 - fp * 2.2);
+          r *= 1 + e * (ten ? 2.2 : 2.6); ctx.globalAlpha = fp > 0.7 ? Math.max(0, 1 - (fp - 0.7) / 0.3) : 1;   /* 最後 3 成淡出,不疊成一片白 */
+          /* 光尾:朝來的方向(往畫面深處)拖回去 */
+          var tl = Math.min(H * 0.5, 30 + fp * H * 0.55), ang = Math.atan2(gy - y0, gx - x0), tx = x - Math.cos(ang) * tl, ty = y - Math.sin(ang) * tl;
+          /* ★ v5.565.0 老師「掉落的尾巴線也要有漸層光暈」:外層寬柔光 → 中層彩色 → 內層白芯,三層都從星星往尾端漸層淡出 */
+          var tw = (rainbow || golden) ? 1.1 : 0.8;
+          function trail(wMul, aMul, core){
+            var lg = ctx.createLinearGradient(x, y, tx, ty);
+            if(core){ lg.addColorStop(0, 'rgba(255,255,255,' + aMul + ')'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); }
+            else if(rainbow){ for(var c = 0; c <= 6; c++) lg.addColorStop(c / 6, 'hsla(' + ((hue + c * 50) % 360) + ',100%,65%,' + (aMul * (1 - c / 6)) + ')'); }
+            else { lg.addColorStop(0, 'hsla(' + hue + ',100%,' + (golden ? 65 : 80) + '%,' + aMul + ')'); lg.addColorStop(0.6, 'hsla(' + hue + ',100%,70%,' + (aMul * 0.35) + ')'); lg.addColorStop(1, 'hsla(' + hue + ',100%,70%,0)'); }
+            /* ★ v5.565.0 老師「所有尾巴末端變細」:改成星星端粗、尾端尖的楔形(不再是等寬線) */
+            var hw = Math.min(r, rH * 1.8) * tw * wMul * 0.5, px = -Math.sin(ang), py = Math.cos(ang);
+            ctx.fillStyle = lg; ctx.beginPath();
+            ctx.moveTo(x + px * hw, y + py * hw);
+            ctx.quadraticCurveTo(x + px * hw * 0.5 - Math.cos(ang) * tl * 0.45, y + py * hw * 0.5 - Math.sin(ang) * tl * 0.45, tx, ty);
+            ctx.quadraticCurveTo(x - px * hw * 0.5 - Math.cos(ang) * tl * 0.45, y - py * hw * 0.5 - Math.sin(ang) * tl * 0.45, x - px * hw, y - py * hw);
+            ctx.arc(x, y, hw, ang - Math.PI / 2, ang + Math.PI / 2, false);
+            ctx.closePath(); ctx.fill();
+          }
+          trail(2.4, 0.12, false); trail(1.6, 0.25, false); trail(1.0, 0.9, false); trail(0.4, 0.95, true);
         }
         /* 光暈＋星體 */
+        if(golden){
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-t / 900);
+          for(var gk = 0; gk < 8; gk++){ ray(gk * Math.PI / 4, rH * (3.1 + 0.5 * Math.sin(t / 140 + gk)), 0.2, 0.07, (gk % 2) ? '255,225,110' : '255,195,60', 0.85 * golden * fxA); }
+          ctx.restore();
+          glow(x, y, rH * 3.2, 'rgba(255,200,60,A)', 0.6 * golden * fxA);
+        }
         if(rainbow){
           ctx.save(); ctx.translate(x, y); ctx.rotate(t / 700);
-          for(var k = 0; k < 12; k++){ ctx.fillStyle = 'hsla(' + ((hue + k * 30) % 360) + ',100%,65%,' + (0.35 * rainbow) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); var a1 = k * Math.PI / 6, L = r * (3.2 + 0.6 * Math.sin(t / 120 + k)); ctx.lineTo(Math.cos(a1 - 0.07) * L, Math.sin(a1 - 0.07) * L); ctx.lineTo(Math.cos(a1 + 0.07) * L, Math.sin(a1 + 0.07) * L); ctx.fill(); }
+          for(var k = 0; k < 12; k++){ ray(k * Math.PI / 6, rH * (3.5 + 0.6 * Math.sin(t / 120 + k)), 0.16, 0.055, hsl2rgb(hue + k * 30), 0.85 * rainbow * fxA); }
           ctx.restore();
-          glow(x, y, r * 3.4, 'hsla(' + hue + ',100%,70%,A)', 0.55 * rainbow);
-          glow(x, y, r * 2.0, 'hsla(' + ((hue + 120) % 360) + ',100%,75%,A)', 0.45 * rainbow);
+          glow(x, y, rH * 3.4, 'hsla(' + hue + ',100%,70%,A)', 0.55 * rainbow * fxA);
+          glow(x, y, rH * 2.0, 'hsla(' + ((hue + 120) % 360) + ',100%,75%,A)', 0.45 * rainbow * fxA);
         }
-        glow(x, y, r * 2.6, 'hsla(' + hue + ',100%,75%,A)', 0.5);
+        glow(x, y, Math.min(r, rH * 1.6) * 2.6, 'hsla(' + hue + ',100%,75%,A)', 0.5);
         starShape(x, y, r, rot);
-        ctx.fillStyle = rainbow ? 'hsl(' + hue + ',100%,' + (88 - 10 * rainbow) + '%)' : 'hsl(' + hue + ',100%,88%)'; ctx.fill();
+        ctx.fillStyle = rainbow ? 'hsl(' + hue + ',100%,' + (88 - 10 * rainbow) + '%)' : golden ? 'hsl(45,100%,' + (88 - 22 * golden) + '%)' : 'hsl(' + hue + ',100%,88%)'; ctx.fill();
         glow(x, y, r * 0.7, 'rgba(255,255,255,A)', 0.95);
+        ctx.globalAlpha = 1;
       }
       /* ④ 落地閃光 */
       var tl2 = T_FALL + (n - 1) * FGAP + FALL * 0.7;
@@ -43172,9 +43221,9 @@ function _lxpsStarOpen(n, rareIdx, onDone){
   }catch(_e){ try{ console.warn('[召喚星星開場]', _e); }catch(_){} finish(); }
 }
 /* SSR 以上(含 UR)才變彩色:英雄、寵物、命星都算 */
-function _lxpsStarRareIdx(results){
+function _lxpsStarRareIdx(results, tier){
   var a = [];
-  try{ (results || []).forEach(function(r, i){ if(r && (r._rarityTier === 'SSR' || r._rarityTier === 'UR')) a.push(i); }); }catch(_){}
+  try{ (results || []).forEach(function(r, i){ if(r && (tier ? r._rarityTier === tier : (r._rarityTier === 'SSR' || r._rarityTier === 'UR'))) a.push(i); }); }catch(_){}
   return a;
 }
 window._lxpsStarOpen = _lxpsStarOpen;
@@ -44825,7 +44874,7 @@ function _showSummonTicketResult(tier, heroName){
       var _tkWatch = setTimeout(function(){ _tkRescue('逾時:12 秒內沒有出現結果視窗'); }, 12000);
       try{
         /* ★ v5.564.0 召喚卷也走星星開場:SSR/UR 卷那顆星變彩色 */
-        (typeof _lxpsStarOpen === 'function' ? function(cb){ _lxpsStarOpen(1, (tier === 'SSR' || tier === 'UR') ? [0] : [], cb); } : _playSummon1xFx)(function(){
+        (typeof _lxpsStarOpen === 'function' ? function(cb){ _lxpsStarOpen(1, (tier === 'SSR' || tier === 'UR') ? [0] : [], cb, tier === 'SR' ? [0] : []); } : _playSummon1xFx)(function(){
           try{
             _playSummonRevealFx(function(){
               try{
@@ -45410,7 +45459,7 @@ function doSummon(times){
   /* ★ v5.564.0 開場改「星星從遠方出現 → SSR 以上那顆變彩色＋音效 → 星星掉落」(十連抽 11 顆、單抽 1 顆);星星開場不存在才走舊版 */
   const _starRare = _lxpsStarRareIdx(results);
   const _openerFx = (typeof _lxpsStarOpen === 'function')
-    ? function(cb){ _lxpsStarOpen(results.length, _starRare, cb); }
+    ? function(cb){ _lxpsStarOpen(results.length, _starRare, cb, _lxpsStarRareIdx(results, 'SR')); }
     : ((times === 10) ? _playSummon10xFx : _playSummon1xFx);
   if(_hasRandomTreasure){
     // 開場 → 萬物創生(最豪華)→ 結果
@@ -45523,7 +45572,8 @@ function _showSummonResults(results){
   fx.innerHTML = '';
   fx.appendChild(ov);
   // 若含稀有角色,在結果視窗上方額外顯示角色預覽(類似新角色登場視窗)
-  const _rareHeroResults = results.filter(r => r.kind === 'rare_hero');
+  /* ★ v5.565.0 老師「召喚出命星的時候也要跳出獲得的英雄卡」:命星(重複角色轉命星)也一起進英雄卡預覽 */
+  const _rareHeroResults = results.filter(r => r.kind === 'rare_hero' || (r.kind === 'cst_star' && r.heroName));
   if(_rareHeroResults.length){
     setTimeout(()=>{
       try{ _showSummonRareHeroPreview(_rareHeroResults); }catch(e){ console.warn('[召喚角色預覽]', e); }
@@ -45616,6 +45666,10 @@ function _showSummonRareHeroPreview(rareResults){
     // 名稱
     html += '<div style="font-size:38px;font-weight:900;color:#ffe066;letter-spacing:5px;'
       + 'text-shadow:0 0 14px rgba(255,200,80,0.85);">' + heroName + '</div>';
+    if(r.kind === 'cst_star'){   /* ★ v5.565.0 命星:名字下方註明是命星 */
+      html += '<div style="font-size:18px;font-weight:800;color:#ffe08a;letter-spacing:2px;margin-top:-6px;">'
+        + (r._cstVoid ? '🌑 已滿 6 命:獲得虛無的命星(可拿去合成)' : '✨ 已經擁有這位英雄 → 獲得命星 +1') + '</div>';
+    }
     try{ html += _rarSumStarsHtml((typeof _getHeroRarity === 'function') ? _getHeroRarity(heroName) : '', 1.0 + idx * 2.4, true); }catch(_eSt){}   /* ★ v5.538.0 星星逐一亮起+音效 */
     // 技能
     if(heroDb){
