@@ -4002,6 +4002,7 @@
         if(line && line.sfxHold){ _msPlayHeldSfx(line.sfx, line.sfxHold); }        // ★ v4.77.0 持續型動作音(loop·sfxHold 毫秒後淡出停)
         else if(line && line.sfx){ _msPlaySfx(line.sfx, null, line.sfxMax); }      // ★ v4.70.0 對白動作音(單發·缺檔靜默)·★ v4.89.0 sfxMax=最長播放毫秒(到點淡出)
       }catch(_){}
+      try{ ov._scLines = lines; ov._scIdx = curIdx; }catch(_sc){}   /* ★ v5.575.0 劇情立繪:讓 game_adv.js 立繪層知道本場景有誰、這句誰說 */
       var whoTxt = _msWho(line.who);
       dialogWrap.innerHTML =
         (whoTxt ? ("<div style=\"font-size:30px;font-weight:900;color:#ffcc66;letter-spacing:2px;margin-bottom:14px;\">" + whoTxt + "</div>") : "") +   // ★ v4.78.0 說話者名字略縮小(38→30·劇情專屬姓名變長後不擠壓對白)

@@ -81956,7 +81956,7 @@ window._showGearSlotPicker = function(heroName, slot){
     }
     const badge = mine
       ? '<span style="font-size:12px;color:#88ffbb;border:1px solid rgba(120,255,160,0.5);border-radius:6px;padding:1px 6px;">裝備中</span>'
-      : (elsewhere ? '<span style="font-size:12px;color:#ffcc88;border:1px solid rgba(255,200,120,0.5);border-radius:6px;padding:1px 6px;">裝備中:' + elsewhere + '</span>' : '');
+      : (elsewhere ? '<span style="font-size:12px;color:#ffcc88;border:1px solid rgba(255,200,120,0.5);border-radius:6px;padding:1px 6px;">裝備中:' + elsewhere + (window._lxpsChibiHtml ? window._lxpsChibiHtml(elsewhere, 2.2) : '') + '</span>' : '');
     return '<div style="background:rgba(0,0,0,0.4);border:1.5px solid ' + rc + '55;border-radius:12px;padding:12px 14px;margin-bottom:10px;">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
       // ★ v5.381.0(老師「我希望是縮小圖片」)左側 76px 裝備縮圖(讀不到圖退回 emoji)
@@ -82618,7 +82618,7 @@ window.openGearGalleryPage = function(){
         const afHtml = (x.inst.affixes || []).map(function(af){ return '<span style="color:#aaddff;">◆ ' + _esc(_gearAffixText(af)) + '</span>'; }).join('<br>');
         html += '<div style="margin-top:8px;background:rgba(0,0,0,0.3);border:1px solid ' + rc + '55;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;">' +
           (x.inst.equippedTo
-            ? '<span style="color:#88ffaa;font-weight:800;">⚔ ' + (_cute ? '穿在' : '裝備中:') + _esc(x.inst.equippedTo) + (_cute ? ' 身上!' : '') + '</span>'
+            ? '<span style="color:#88ffaa;font-weight:800;">⚔ ' + (_cute ? '穿在' : '裝備中:') + _esc(x.inst.equippedTo) + (window._lxpsChibiHtml ? window._lxpsChibiHtml(x.inst.equippedTo, 1.8) : '') + (_cute ? ' 身上!' : '') + '</span>'
             : '<span style="color:#8898b0;">🎒 ' + (_cute ? '放在背包裡' : '未裝備(背包)') + '</span>') +
           (x.inst.gifted ? ' <span style="color:#ff9ac0;font-size:12px;">🎁 ' + (_cute ? '好友送的' : '受贈品') + '</span>' : '') +
           '<br>' + (afHtml || '<span style="color:#8898b0;">(無詞條)</span>') +
@@ -83763,7 +83763,7 @@ function _renderTaiwanTreasureGrid(){
     // ★ v1.1.0 — 顯示裝備英雄(若有)
     const _equippedTo = (owned && rec.equippedTo) ? rec.equippedTo : '';
     const _equippedHtml = _equippedTo
-      ? '<div style="display:inline-block;margin-top:4px;padding:3px 9px;font-size:13px;font-weight:700;background:rgba(120,255,180,0.18);border:1.5px solid rgba(120,255,180,0.55);border-radius:8px;color:#88ffaa;letter-spacing:0.5px;">⚔ ' + _equippedTo + '</div>'
+      ? '<div style="display:inline-block;margin-top:4px;padding:3px 9px;font-size:13px;font-weight:700;background:rgba(120,255,180,0.18);border:1.5px solid rgba(120,255,180,0.55);border-radius:8px;color:#88ffaa;letter-spacing:0.5px;">⚔ ' + _equippedTo + (window._lxpsChibiHtml ? window._lxpsChibiHtml(_equippedTo, 1.9) : '') + '</div>'
       : (owned ? '<div style="margin-top:4px;font-size:12px;color:#777;">未裝備</div>' : '');
 
     // ★ v3.12.15(2026-05-31)— 未獲得卡片改用灰階圖+顯示真實名稱,類似英雄圖鑑「未相遇」

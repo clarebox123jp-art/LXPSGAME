@@ -58684,7 +58684,7 @@ function _renderHeroDetail(name, box) {
      <!-- 左欄：名稱/Lv/EXP + stats + 天賦 -->
      <div class="_hd-colL" style="flex:1 1 420px;min-width:min(100%,380px);display:flex;flex-direction:column;gap:8px;">
       <div style="flex:0 0 auto;">
-        <div data-noscale style="font-size:56px;font-weight:900;color:var(--gold2,#f0c060);margin-bottom:4px;">${(typeof window._heroDisplayName==='function'?window._heroDisplayName(name):name)}${!_heroIsUnlocked?'<span style="font-size:24px;color:#888;background:rgba(100,100,100,0.25);border:1.5px solid #666;border-radius:8px;padding:4px 12px;margin-left:14px;vertical-align:middle;">🔒 未收錄</span>':''}${(typeof JAPAN_EXCLUSIVE_HEROES !== 'undefined' && JAPAN_EXCLUSIVE_HEROES.has(name))?'<span style="font-size:22px;color:#ffcc44;background:rgba(255,180,50,0.2);border:1.5px solid rgba(255,200,60,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🗾 日本關卡機率獲得</span>':((typeof EVENT_ONLY_HEROES !== 'undefined' && EVENT_ONLY_HEROES.has(name))?((name==='小力'||name==='幼兒園小孩')?'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🏅 答題獎章獲得</span>':'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🎪 活動獲得</span>'):'')}</div>
+        <div data-noscale style="font-size:56px;font-weight:900;color:var(--gold2,#f0c060);margin-bottom:4px;">${(typeof window._heroDisplayName==='function'?window._heroDisplayName(name):name)}${window._lxpsChibiHtml?window._lxpsChibiHtml(name,1.6):''}${!_heroIsUnlocked?'<span style="font-size:24px;color:#888;background:rgba(100,100,100,0.25);border:1.5px solid #666;border-radius:8px;padding:4px 12px;margin-left:14px;vertical-align:middle;">🔒 未收錄</span>':''}${(typeof JAPAN_EXCLUSIVE_HEROES !== 'undefined' && JAPAN_EXCLUSIVE_HEROES.has(name))?'<span style="font-size:22px;color:#ffcc44;background:rgba(255,180,50,0.2);border:1.5px solid rgba(255,200,60,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🗾 日本關卡機率獲得</span>':((typeof EVENT_ONLY_HEROES !== 'undefined' && EVENT_ONLY_HEROES.has(name))?((name==='小力'||name==='幼兒園小孩')?'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🏅 答題獎章獲得</span>':'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🎪 活動獲得</span>'):'')}</div>
         ${(() => {
           // ★ v3.13.87 — 詳情頁稀有度來源標籤:UR=成績特優獎勵 / R=初始校園英雄(排除答題獎章的小力/幼兒園)
           try{
@@ -74506,7 +74506,7 @@ window._togglePetMiniCodex = function(pn, heroName){
     m.innerHTML = '<div style="background:linear-gradient(160deg,rgba(16,28,22,0.98),rgba(8,14,12,0.98));border:2px solid rgba(255,220,130,0.65);border-radius:20px;max-width:640px;width:100%;max-height:92vh;overflow-y:auto;padding:24px 26px;box-shadow:0 0 50px rgba(255,220,130,0.25);text-align:center;">'
       + '<div id="_pmc-img-wrap" style="height:220px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;"></div>'
       + '<div style="font-size:34px;font-weight:900;color:#ffe9a8;letter-spacing:2px;">' + pn + ' ' + _rBadge + '</div>'
-      + (heroName ? ('<div style="font-size:18px;color:#aac;margin-top:2px;">🤝 ' + (_cute ? '跟著' : '跟隨英雄') + ' [' + heroName + ']</div>') : '')
+      + (heroName ? ('<div style="font-size:18px;color:#aac;margin-top:2px;">🤝 ' + (_cute ? '跟著' : '跟隨英雄') + ' [' + heroName + ']' + (window._lxpsChibiHtml ? window._lxpsChibiHtml(heroName, 2) : '') + '</div>') : '')
       + '<div style="margin:10px 0 4px;">' + _tameChip + '</div>'
       + (_eff ? ('<div style="font-size:22px;font-weight:900;color:#9fe0ff;margin:14px 0 4px;">🛡 功能效果</div><div style="font-size:20px;color:#d8f0ff;line-height:1.6;">' + _eff + '</div>') : '')
       + (_bio ? ('<div style="font-size:18px;color:#b8c8b0;margin-top:8px;line-height:1.5;">📖 ' + _bio + '</div>') : '')
@@ -79061,7 +79061,7 @@ function _buildPetPage(){
           const _tr = (window._tamedPets && window._tamedPets[name]) || {};
           _statusLine = `<div style="padding:0 9px;text-align:center;font-size:21px;font-weight:900;color:#aaffcc;line-height:1.35;">🎓 已馴養　Lv.${_tr.lv||1}</div>`;
           if(_tr.followTo){
-            _followLine = `<div style="padding:0 9px 3px;text-align:center;font-size:20px;font-weight:800;color:#ffd88a;line-height:1.3;">🤝 跟隨:${_tr.followTo}</div>`;
+            _followLine = `<div style="padding:0 9px 3px;text-align:center;font-size:20px;font-weight:800;color:#ffd88a;line-height:1.3;">🤝 跟隨:${_tr.followTo}${window._lxpsChibiHtml?window._lxpsChibiHtml(_tr.followTo,1.8):''}</div>`;
           }
         } else if(isCol){
           // 出現並攜帶過=「已相遇」(尚未收錄馴養);已馴養時此分支不進 → 已馴養取代已相遇
@@ -90806,6 +90806,411 @@ window._lxpsDropChipsHtml = function(drops){
   };
 })();
 // ★★★ v5.557.0 難度星級小視窗 END ★★★
+// ★★★ v5.575.0 Q版三頭身小圖(老師 2026-12-05 需求2)START ★★★
+//   chibi/<英雄名>.webp(去背、高 260px)。用在:英雄圖鑑右側名稱右邊、裝備/至寶/寵物圖鑑「目前裝在(跟著)哪位英雄」名字旁。
+//   只列已經做好圖的英雄;以後新做一批,把名字補進 _LXPS_CHIBI 即可(沒列到的英雄不顯示、不會出現破圖)。
+//   排版:一律跟在文字後面的行內小圖(不用絕對定位),不會蓋住任何文字或按鈕。
+window._LXPS_CHIBI = window._LXPS_CHIBI || ['劍士','祭司','火法師','大力士','冰法師','神射手','刺客','聖騎士'];
+window._lxpsChibiHtml = function(name, em){
+  try{
+    name = String(name || '');
+    if(!name || window._LXPS_CHIBI.indexOf(name) < 0) return '';
+    var v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['game_adv.js']) || '';
+    return '<img class="lxps-chibi" alt="" draggable="false" src="./chibi/' + encodeURIComponent(name) + '.webp?v=' + v + '"'
+      + ' style="height:' + (em || 1.8) + 'em;width:auto;vertical-align:middle;margin-left:.25em;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));"'
+      + ' onerror="this.remove()">';
+  }catch(_){ return ''; }
+};
+// ★★★ v5.575.0 Q版三頭身小圖 END ★★★
+// ★★★ v5.575.0 劇情對白立繪(老師 2026-12-05 需求1)START ★★★
+//   冒險模式所有劇情對白(主線故事、冒險關卡過場、BOSS 開場、台灣 BOSS 對白)在對話框上方
+//   並排顯示說話者的去背立繪:說話的人亮、沒說話的變暗;腳底站同一條地平線,保留身高差;
+//   自動算大小 → 最高的頭不超出畫面頂、最矮的臉不被對話框蓋住。
+//   ・不改任何對白流程:每 200ms 看「哪個對話框正在顯示」,讀說話者與這句台詞,畫在對話框後面一層。
+//   ・立繪層 pointer-events:none(點擊照樣穿過去推進對白);對話框下緣以下裁掉(=站在對話框後面)。
+//   ・去背圖在 cast/<原立繪檔名>.webp;沒有去背圖 → 圓形頭像牌(原圖或 emoji)站在地平線上,不破圖。
+//   ・關閉開關:window._SC_CAST_OFF = true。
+(function(){
+  'use strict';
+  var W = window;
+  if(W._scCastInstalled) return; W._scCastInstalled = true;
+  /* 去背圖清單 { 原立繪檔名(無副檔名) : [寬, 高, 半身圖?1:0, 臉中心高度比, 臉高比] } —— 由工具產生
+   *   (isnet-anime 去背、裁到人物外框、高 ≤560;臉用動漫臉偵測量出,量不到的沒有後兩格) */
+  var CAST = {"101大樓BOSS":[470,560,0,0,0,0.013,1.0],"5年2班許同學設計 死靈法師":[487,560,0,0,0,0.0,1.0],"BOSS杏花妖":[297,465,0,0.14,0.14,0.0,1.0],"主廚":[306,560,0,0.0838,0.19720000000000001,0.0,1.0],"主神奧汀":[324,560,1,0.644,0.15225,0.0,1.0],"九尾空貓怪(精美版)":[525,554,0,0.3,0.3,0.0,1.0],"二口女":[206,348,0,0.1814,0.4756,0.0,1.0],"二宮尊德像":[185,372,1,0,0,0.0,1.0],"五年祭刺球手・拉瓦斯":[329,560,0,0,0,0.088,0.985],"仙人掌怪":[302,269,0,0,0,0.0,1.0],"偵探":[296,560,0,0,0,0.118,0.892],"偶像歌手":[286,560,0,0.0956,0.22039999999999998,0.0,0.972],"偷摘花的頑皮精靈":[156,296,1,0,0,0.0,0.917],"偷竹筍的哥布林":[165,245,0,0,0,0.0,1.0],"偷鳥蛋的鳥人哈維":[185,300,1,0.2046,0.45965,0.0,1.0],"兀突骨":[408,560,0,0,0,0.0,0.806],"光法師LV20":[384,560,0,0.06,0.12,0.062,0.75],"八歧大蛇(精美版)":[482,560,0,0,0,0.0,1.0],"典韋":[462,560,0,0.0508,0.08845,0.0,1.0],"冰法師LV20":[307,560,0,0.055,0.11,0.007,0.928],"凡人LV20":[247,560,0,0.06,0.12,0.13,1.0],"刺客LV20":[420,560,0,0.065,0.13,0.0,0.919],"劉備":[437,560,0,0.11660000000000001,0.1624,0.0,1.0],"劍士LV20":[335,560,0,0.1,0.14,0.173,1.0],"動物學家LV10":[270,560,0,0.06,0.12,0.0,1.0],"占星師LV20":[397,560,0,0.05,0.1,0.285,0.768],"卡諾卜壇怪":[234,219,0,0,0,0.017,0.97],"厄運藤球BOSS":[290,291,0,0,0,0.0,1.0],"吟遊詩人LV20":[339,476,0,0.185,0.13,0.009,0.9],"吸血鬼LV20":[362,560,1,0.065,0.13,0.102,1.0],"呂布":[367,560,1,0.1898,0.11745,0.0,1.0],"周瑜":[454,560,0,0,0,0.0,1.0],"哪吒":[424,560,0,0.09659999999999999,0.15514999999999998,0.075,0.934],"唐三藏":[431,560,0,0,0,0.007,0.933],"喚龍使_蜜鶴林":[340,560,0,0.25839999999999996,0.17109999999999997,0.0,1.0],"地府酋長":[327,560,1,0,0,0.034,1.0],"埃及豔后":[393,560,0,0.1034,0.2001,0.115,1.0],"基隆BOSS":[530,560,0,0,0,0.0,1.0],"堵河巨蟒BOSS":[498,560,0,0,0,0.012,0.986],"墾丁BOSS":[547,560,0,0.189,0.319,0.0,1.0],"大刀勇士":[373,560,0,0,0,0.0,1.0],"大力士LV20":[408,551,0,0.08,0.16,0.0,0.944],"大天狗LV20":[416,560,0,0.16,0.17,0.0,1.0],"大鵬金翅鵰":[408,560,0,0,0,0.0,1.0],"天兵殘影":[247,560,0,0,0,0.0,0.98],"天照大神":[397,560,0,0.0896,0.1624,0.126,0.829],"天秤星神_場景":[379,560,0,0,0,0.029,0.979],"天蠍星神_場景":[373,560,0,0.3142,0.23055,0.0,1.0],"太空人":[343,560,0,0.11480000000000001,0.13194999999999998,0.02,1.0],"太魯閣BOSS":[374,379,0,0,0,0.241,1.0],"女僕貓 米鈴":[349,560,0,0.6282,0.0783,0.0,1.0],"妲己":[411,560,1,0.1076,0.14789999999999998,0.056,0.983],"姜子牙":[377,560,0,0,0,0.0,1.0],"媽祖":[406,560,0,0.1688,0.16820000000000002,0.0,1.0],"孟獲":[403,560,0,0,0,0.0,1.0],"孫悟空":[406,560,0,0.1898,0.16095,0.0,1.0],"學者LV20":[220,560,0,0.06,0.12,0.1,1.0],"守衛LV20":[315,560,0,0.05,0.1,0.048,0.879],"宙斯":[441,560,1,0.24000000000000002,0.22475,0.0,1.0],"宜蘭BOSS":[571,502,0,0,0,0.033,1.0],"寶箱怪":[303,337,0,0,0,0.0,0.993],"射手星神_場景":[431,560,0,0,0,0.0,1.0],"射日勇士・瓦旦":[397,560,0,0,0,0.0,0.942],"小丑":[312,560,0,0.2276,0.18415,0.0,1.0],"小劇團員LV10":[385,560,0,0.12,0.2,0.0,1.0],"小力LV10":[274,560,0,0.21,0.18,0.0,1.0],"小惡魔":[243,249,0,0,0,0.0,1.0],"小鬼貓兔":[355,471,0,0,0,0.0,0.848],"巡山小妖":[311,560,0,0,0,0.0,1.0],"巡海夜叉":[419,560,0,0,0,0.0,0.959],"巨蟹星神_場景":[369,560,1,0.11120000000000001,0.1508,0.0,0.978],"巫女LV20":[380,560,0,0.065,0.13,0.0,0.921],"布丁奶茶獸":[505,342,0,0,0,0.141,0.891],"幼兒園小孩LV10":[485,560,0,0.165,0.33,0.0,1.0],"幽幽":[322,479,0,0,0,0.022,0.913],"座敷童子":[124,332,0,0.2066,0.44515,0.0,1.0],"弦樂團員LV10":[271,560,0,0.075,0.15,0.0,1.0],"張飛":[380,560,0,0.3674,0.13485,0.0,0.992],"御雲使_沐雲雪":[369,499,0,0.2652,0.47705000000000003,0.0,1.0],"怒海狂浪BOSS":[573,560,0,0,0,0.0,0.993],"愛喝茶的史萊姆":[173,195,0,0,0,0.0,0.96],"我的豚豚":[322,549,0,0,0,0.0,1.0],"拘留者":[401,560,0,0.1586,0.33640000000000003,0.0,1.0],"拼板舟飛魚勇士・希瑪拉歐":[384,560,0,0.13979999999999998,0.2697,0.0,0.94],"摩羯星神_場景":[359,560,0,0,0,0.1,0.9],"操偶師":[524,558,0,0.3362,0.23055,0.0,1.0],"救醫馬":[415,548,0,0,0,0.092,0.954],"敖丙":[462,560,0,0,0,0.0,0.918],"日月潭BOSS":[475,560,0,0.2342,0.44079999999999997,0.0,1.0],"星熊童子":[281,354,0,0.1268,0.10294999999999999,0.0,1.0],"時空法師LV20":[425,560,0,0.07,0.12,0.016,0.845],"暗法師LV20":[405,560,0,0.09,0.09,0.022,0.83],"曹操":[402,560,0,0,0,0.127,0.846],"月讀大神":[308,560,0,0,0,0.0,1.0],"木乃伊貓":[225,271,0,0,0,0.044,1.0],"木葉天狗":[298,389,0,0,0,0.114,1.0],"木靈使LV20":[459,489,0,0.415,0.27,0.0,1.0],"木鹿大王":[399,560,0,0.11480000000000001,0.13194999999999998,0.0,0.837],"東海龍王":[400,560,0,0,0,0.0,1.0],"楊戩":[339,560,0,0,0,0.0,1.0],"機械師LV20":[320,560,1,0.145,0.15,0.0,1.0],"機關王選手":[497,316,0,0.245,0.4495,0.0,1.0],"武器精靈":[369,560,0,0.1406,0.26389999999999997,0.003,1.0],"武士LV20":[302,560,0,0.06,0.12,0.0,0.868],"武鬥家LV20":[232,560,0,0.06,0.12,0.116,0.966],"死神":[417,560,0,0,0,0.149,0.928],"殺生石":[229,275,0,0,0,0.004,1.0],"水狐":[362,560,0,0,0,0.003,1.0],"水瓶星神_場景":[367,560,0,0.06420000000000001,0.1508,0.011,0.872],"沙悟淨":[528,560,0,0,0,0.0,1.0],"沙漠毒蠍":[230,272,1,0,0,0.03,0.97],"河童":[176,339,0,0,0,0.0,0.977],"法老王BOSS":[417,560,0,0.08159999999999999,0.1624,0.005,0.947],"流沙眼鏡蛇":[215,282,1,0,0,0.042,0.995],"海岸守護勇士・馬耀":[414,560,0,0.1784,0.17834999999999998,0.0,1.0],"淡水BOSS":[516,560,0,0.4578,0.13194999999999998,0.0,1.0],"滷肉飯BOSS":[309,267,0,0,0,0.003,0.715],"漫畫家":[422,560,0,0.097,0.2175,0.0,1.0],"澎湖BOSS":[472,560,0,0,0,0.0,1.0],"火柴人":[341,547,0,0,0,0.021,1.0],"火法師LV20":[401,560,0,0.08,0.12,0.082,0.888],"火爆女孩":[305,560,0,0.15239999999999998,0.2436,0.0,0.987],"炎火超少女":[186,560,0,0.1724,0.2871,0.0,1.0],"炸彈客":[247,560,0,0,0,0.0,1.0],"烏鴉天狗":[280,367,0,0,0,0.211,1.0],"煉丹小藥童":[289,560,0,0,0,0.0,1.0],"煉金術師3":[438,560,0,0.215,0.17,0.0,1.0],"牛魔王":[432,560,0,0,0,0.012,1.0],"牡羊星神_場景":[377,560,0,0,0,0.0,1.0],"狐妖小卒":[347,560,0,0.11879999999999999,0.16095,0.0,0.98],"獅子星神_場景":[367,560,0,0,0,0.109,1.0],"獨眼小僧":[157,348,0,0,0,0.0,0.943],"玉山BOSS":[568,560,0,0,0,0.016,0.996],"玉山取火獵人・比勇":[430,560,0,0,0,0.0,1.0],"玉藻前LV20":[447,560,1,0.095,0.15,0.0,0.989],"珍奶BOSS":[417,560,0,0,0,0.014,0.998],"琵琶精":[370,560,0,0.12499999999999999,0.13774999999999998,0.0,0.814],"甘寧":[445,560,0,0.1368,0.20444999999999997,0.0,1.0],"生化人":[396,560,1,0,0,0.0,1.0],"田徑隊員":[208,312,0,0.28,0.3625,0.0,1.0],"白象精":[465,560,0,0,0,0.0,1.0],"白骨夫人":[417,560,0,0,0,0.0,1.0],"白骨小兵":[309,560,0,0,0,0.275,1.0],"直笛團員":[165,335,0,0.1482,0.3248,0.0,1.0],"石磯童子":[370,560,0,0,0,0.076,0.927],"祝融夫人":[408,560,0,0.1858,0.13194999999999998,0.0,1.0],"神偷LV20":[240,560,0,0.07,0.14,0.0,1.0],"神射手LV20":[390,560,0,0.06,0.12,0.074,1.0],"神槍手":[343,560,0,0,0,0.0,1.0],"神秘圖騰":[171,270,0,0,0,0.023,1.0],"祭司LV20":[410,560,0,0.075,0.11,0.302,0.9],"科學發明家":[233,560,0,0,0,0.0,0.961],"程式設計師LV10":[422,560,1,0.085,0.17,0.0,0.806],"究極神兵":[399,560,0,0,0,0.0,0.882],"窮奇":[450,560,0,0,0,0.156,0.982],"管狐":[259,341,0,0,0,0.004,1.0],"籃球隊員LV10":[380,560,0,0.16,0.12,0.0,0.989],"紅孩兒":[485,560,0,0,0,0.0,0.951],"紅色玩家":[205,509,0,0,0,0.0,1.0],"綠竹筍小妖":[175,357,0,0.4334,0.5408499999999999,0.0,1.0],"維京海盜船長":[387,560,0,0,0,0.098,1.0],"維蘇威火山龍王":[524,481,0,0,0,0.0,1.0],"網路駭客":[380,560,0,0,0,0.216,0.908],"美人魚_角角":[373,560,0,0.1386,0.25665,0.0,1.0],"美容師":[290,560,0,0.0992,0.1943,0.0,1.0],"聖冥法師":[373,560,0,0.09240000000000001,0.17834999999999998,0.0,1.0],"聖甲蟲":[259,223,0,0,0,0.089,0.931],"聖騎士LV20":[380,560,0,0.05,0.1,0.079,0.997],"聞太師":[468,560,0,0.2296,0.11165,0.0,1.0],"臭豆腐BOSS":[408,523,0,0.17,0.26,0.0,1.0],"舞者LV20":[368,560,0,0.16,0.12,0.014,0.992],"茨木童子":[267,376,0,0.3308,0.4437,0.0,1.0],"茶葉精靈":[171,305,1,0,0,0.0,1.0],"菇女":[326,560,0,0.2758,0.3132,0.0,1.0],"華雄":[363,560,0,0,0,0.0,0.964],"藍染BOSS":[433,560,0,0.23659999999999998,0.3654,0.0,1.0],"藝天使":[411,560,0,0.151,0.15225,0.0,1.0],"藤甲兵":[347,560,0,0.1058,0.17545,0.13,1.0],"蘭嶼BOSS":[488,560,0,0,0,0.0,1.0],"處女星神_場景":[307,560,0,0.12219999999999999,0.15805,0.0,0.987],"蚩尤":[396,560,0,0,0,0.0,1.0],"蜘蛛精":[421,560,0,0.12299999999999998,0.15225,0.0,1.0],"蠍子精":[422,560,0,0.2042,0.1508,0.0,1.0],"許褚":[416,560,0,0,0,0.0,1.0],"諸葛亮":[320,560,0,0,0,0.075,0.925],"警長LV20":[347,560,0,0.105,0.09,0.354,1.0],"豬八戒":[394,560,0,0,0,0.0,1.0],"貂蟬":[373,560,1,0.11120000000000001,0.1508,0.008,1.0],"貓人族長":[320,560,0,0,0,0.0,1.0],"貔貅":[449,560,0,0,0,0.0,1.0],"超鬼神王":[392,560,0,0.7288,0.13194999999999998,0.0,1.0],"趙公明":[433,560,0,0,0,0.0,1.0],"趙雲":[420,560,0,0,0,0.0,1.0],"軍師LV20":[355,560,1,0.21,0.12,0.0,0.963],"轉學生學霸":[399,560,0,0.2298,0.24795,0.0,1.0],"連弩兵":[395,560,0,0.157,0.1885,0.005,1.0],"鄭成功":[318,560,0,0,0,0.0,0.984],"酒吞童子":[227,351,0,0,0,0.0,1.0],"金光聖母":[443,560,1,0.0494,0.1421,0.0,0.808],"金牛星神_場景":[389,560,0,0,0,0.046,0.943],"金角大王":[306,560,0,0,0,0.0,1.0],"金門BOSS":[604,555,0,0,0,0.0,0.924],"銀角大王":[399,560,0,0.1154,0.1421,0.06,0.972],"鋁合金暴龍":[360,560,0,0,0,0.006,1.0],"鐵匠":[372,560,1,0.2072,0.1653,0.0,0.976],"關羽":[355,560,0,0.1896,0.1189,0.0,1.0],"阿蘇火山龍王":[412,560,0,0,0,0.0,1.0],"阿里嘎蓋BOSS":[422,560,0,0.17,0.21025,0.0,1.0],"陰陽師LV20":[410,560,0,0.1,0.14,0.0,1.0],"雅典娜":[373,560,1,0.2398,0.13194999999999998,0.107,0.863],"雉雞精":[349,560,0,0.19419999999999998,0.11455,0.032,1.0],"雙子星神_場景":[322,560,0,0.10840000000000001,0.17834999999999998,0.0,1.0],"雙日烈焰BOSS":[519,276,0,0.23759999999999998,0.33640000000000003,0.0,1.0],"雙星姊妹":[524,509,0,0.1852,0.25955,0.0,1.0],"雙魚星神_場景":[367,560,0,0.09179999999999999,0.13194999999999998,0.019,0.935],"雪女":[224,384,0,0.261,0.45675,0.0,1.0],"雷法師LV20":[449,560,0,0.075,0.11,0.305,0.682],"電腦繪圖師LV10":[406,560,0,0.11,0.22,0.0,1.0],"電腦老師":[269,560,0,0,0,0.0,1.0],"青炎龍王":[376,560,0,0,0,0.005,1.0],"青獅精":[375,560,0,0,0,0.0,0.848],"風術士":[379,560,0,0.08940000000000001,0.2001,0.0,1.0],"高雄BOSS":[601,560,0,0,0,0.0,1.0],"鬼湖百合公主・巴冷":[429,560,0,0.09219999999999999,0.18705,0.0,0.909],"魔劍姬_伊莉雅":[406,560,1,0.1786,0.15514999999999998,0.032,0.958],"魔法少女":[401,560,0,0.217,0.21025,0.0,1.0],"魔界花使_朱玥":[215,560,0,0.0902,0.18705,0.0,1.0],"魔禮青":[361,560,0,0,0,0.0,1.0],"魔術師":[375,560,0,0.17300000000000001,0.1885,0.0,1.0],"鳳凰":[550,560,0,0,0,0.0,1.0],"鳳梨酥BOSS":[323,560,0,0,0,0.0,1.0],"麻吉喵Nico":[432,528,1,0,0,0.053,0.942],"黃巾賊":[321,560,0,0.1636,0.0899,0.087,1.0],"黃蓋":[377,560,1,0,0,0.0,1.0],"黃袍怪":[652,560,0,0.2846,0.2349,0.0,1.0],"黑暗球_希望型態":[47,62,0,0,0,0.0,0.745],"點心師傅":[257,560,0,0.11480000000000001,0.17545,0.0,1.0]};
+  /* 劇情對白不用 Q 版圖(老師 2026-12-05):預設立繪是 Q 版的英雄改用這張非 Q 版肖像 */
+  var DLG = {"光法師":"光法師LV20","冰法師":"冰法師LV20","凡人":"凡人LV20","刺客":"刺客LV20","劍士":"劍士LV20","占星師":"占星師LV20","大力士":"大力士LV20","守衛":"守衛LV20","暗法師":"暗法師LV20","武鬥家":"武鬥家LV20","火法師":"火法師LV20","煉金術師":"煉金術師3","神偷":"神偷LV20","神射手":"神射手LV20","祭司":"祭司LV20","聖騎士":"聖騎士LV20","舞者":"舞者LV20","警長":"警長LV20","軍師":"軍師LV20","雷法師":"雷法師LV20","吟遊詩人":"吟遊詩人LV20","吸血鬼":"吸血鬼LV20","學者":"學者LV20","動物學家":"動物學家LV10","時空法師":"時空法師LV20","木靈使":"木靈使LV20","機械師":"機械師LV20","武士":"武士LV20","陰陽師":"陰陽師LV20","小力":"小力LV10","籃球隊員":"籃球隊員LV10","幼兒園小孩":"幼兒園小孩LV10","巫女":"巫女LV20","電腦繪圖師":"電腦繪圖師LV10","程式設計師":"程式設計師LV10","弦樂團員":"弦樂團員LV10","小劇團員":"小劇團員LV10","九尾空貓怪":"九尾空貓怪(精美版)","八岐大蛇":"八歧大蛇(精美版)","大天狗":"大天狗LV20","玉藻前":"玉藻前LV20"};
+  /* 體型倍率:只給巨大的魔物/BOSS(頭一樣大、身體再大一點);其他人一律 1 */
+  var HT = {"偷喝茶的史萊姆":0.6,"聖甲蟲":0.6,"神秘圓罐":0.6,"管狐":0.6,"殺生石分身":0.6,"麻吉喵‧Nico":0.72,"小力":0.72,"幼兒園小孩":0.72,"我的豚豚":0.72,"小鬼貓與兔":0.72,"布奶鳥獸":0.72,"幽幽":0.72,"綠竹筍小妖":0.72,"茶葉精靈":0.72,"偷摘花的頑皮妖精":0.72,"小惡魔":0.72,"寶箱怪":0.72,"木乃伊貓":0.72,"卡諾卜壇怪":0.72,"沙漠毒蠍":0.72,"仙人掌怪":0.72,"座敷童子":0.72,"獨眼小僧":0.72,"河童":0.72,"狐妖小卒":0.72,"石磯童子":0.72,"水狐":0.72,"菇女":0.72,"米鈴":0.72,"煉丹小藥童":0.8,"流沙眼鏡蛇":0.8,"貔貅":0.8,"偷鳥蛋的鳥人哈維":0.8,"偷竹筍的哥布林":0.8,"雙星姊妹":0.8,"紅孩兒":0.8,"哪吒":0.8,"小丑":0.8,"巡山小妖":0.8,"白骨小兵":0.8,"籃球隊員":0.86,"直笛團員":0.86,"田徑隊員":0.86,"電腦繪圖師":0.86,"程式設計師":0.86,"弦樂團員":0.86,"小劇團員":0.86,"學霸(轉學生)":0.86,"巫女":0.86,"火柴人":0.86,"魔法少女":0.86,"炎火超少女":0.86,"偶像歌手":0.86,"機關王雙人組":0.86,"大力士":1.15,"貓人族長":1.15,"大刀勇士":1.15,"維京海盜船長":1.15,"地府酋長":1.15,"救醫馬":1.15,"科技生化人":1.15,"武器精靈":1.15,"天神宙斯":1.15,"主神奧汀":1.15,"地獄將軍":1.15,"死神":1.15,"究極神兵":1.15,"牛魔王":1.15,"呂布":1.15,"典韋":1.15,"許褚":1.15,"張飛":1.15,"關羽":1.15,"豬八戒":1.15,"金角大王":1.15,"銀角大王":1.15,"兀突骨":1.15,"孟獲":1.15,"木鹿大王":1.15,"魔禮青":1.15,"巡海夜叉":1.15,"大天狗":1.15,"酒吞童子":1.15,"茨木童子":1.15,"星熊童子":1.15,"法老王":1.15,"九尾空貓怪":1.15,"黑暗球‧希望型態":1.15,"超鬼神王":1.15,"窮奇":1.15,"熔岩巨人":1.28,"鋁合金暴龍":1.28,"青炎龍王":1.28,"阿蘇火山龍王":1.28,"八岐大蛇":1.28,"蚩尤":1.28,"東海龍王":1.28,"大鵬金翅鵰":1.28,"鳳凰":1.28,"山岳禁咒・崩天巨人":1.28,"峽谷石魔・大理石巨蟒":1.28,"港都鋼魔・貨櫃機甲獸":1.28,"變身巨人・阿里嘎蓋":1.28,"堵河巨蟒・洪水之主":1.28,"深海惡靈・觸手大蛟":1.28,"山靈古魔・千年怒木":1.28,"玄武海魔・雙心石滬龍":1.28,"暗魔將·血":1.15,"油膩魔王・滷汁大鍋":1.15,"酥脆狂魔・熱浪糕師":1.15,"臭氣魔王・發酵公":1.15,"染靈幻魔・藍色憂鬱":1.15,"珍奶吸魂魔・大波霸":1.15,"水靈反魔・倒映女":1.15,"摩天魔將・夜空爆裂者":1.15,"雨港饕鬼・鼎邊阿飄":1.15,"河口夕魔・阿給大胃王":1.15,"山城礦魔・黃金芋圓怪":1.15,"古堡砲魔・紅毛大砲將":1.15,"燈塔光魔・落山風燈靈":1.15,"龜嶼蔥靈・三星神龜":1.15,"風獅魔將・鎮風獅爺王":1.15,"雙日烈焰・烈日雙子":1.15,"厄運藤球・災禍球靈":1.15,"鬼湖迷霧・試煉濃霧":1.15,"怒海狂浪・夜海試煉":1.15,"精英・偷竹筍的哥布林":0.84,"精英・綠竹筍小妖":0.76,"精英・偷鳥蛋的鳥人哈維":0.84,"精英・偷喝茶的史萊姆":0.63,"精英・茶葉精靈":0.76,"精英・偷摘花的頑皮妖精":0.76};
+  function ver(){ try{ return (W._LXPS_FILE_VERSIONS && W._LXPS_FILE_VERSIONS['game_adv.js']) || ''; }catch(_){ return ''; } }
+  function baseOf(u){
+    try{
+      u = String(u || ''); if(!u || u.indexOf('data:') === 0) return '';
+      u = u.split('?')[0].split('#')[0]; u = u.substring(u.lastIndexOf('/') + 1);
+      try{ u = decodeURIComponent(u); }catch(_){}
+      return u.replace(/\.(png|webp|jpe?g|gif)$/i, '');
+    }catch(_){ return ''; }
+  }
+  function stripEmo(s){
+    return String(s || '').replace(/[ -⯿️‍]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g, '').replace(/^[\s:：\]\[]+|[\s:：]+$/g, '').trim();
+  }
+  function emoOf(s){ var m = String(s || '').match(/^\s*((?:[\uD83C-\uD83E][\uDC00-\uDFFF]|[☀-➿])️?)/); return m ? m[1] : ''; }
+  function heroDb(){ try{ return (typeof HERO_DB !== 'undefined') ? HERO_DB : null; }catch(_){ return null; } }
+  function heroImgs(){ try{ return (typeof HERO_IMGS !== 'undefined') ? HERO_IMGS : null; }catch(_){ return null; } }
+  var _names = null;
+  function allNames(){
+    if(_names) return _names;
+    var o = {}, d = heroDb(), im = heroImgs(), k;
+    if(d) for(k in d) o[k] = 1;
+    if(im) for(k in im) o[k] = 1;
+    _names = Object.keys(o).sort(function(a,b){ return b.length - a.length; });
+    return _names;
+  }
+  /* 名稱 → 英雄/魔物鍵(完全相符 → 去「精英・」→ 互相包含,取最長) */
+  function resolveName(label){
+    var s = stripEmo(label); if(!s) return '';
+    var d = heroDb(), im = heroImgs();
+    if((d && d[s]) || (im && im[s])) return s;
+    var t = s.replace(/^精英[・‧·]/, '');
+    if((d && d[t]) || (im && im[t])) return t;
+    var ns = allNames(), i;
+    for(i = 0; i < ns.length; i++){ if(ns[i].length >= 2 && s.indexOf(ns[i]) >= 0) return ns[i]; }
+    for(i = 0; i < ns.length; i++){ if(s.length >= 2 && ns[i].indexOf(s) >= 0) return ns[i]; }
+    return '';
+  }
+  function team(){
+    var out = [];
+    try{ if(W.G && W.G.p1 && W.G.p1.length){ W.G.p1.forEach(function(h){ if(h && h.name && out.indexOf(h.name) < 0) out.push(h.name); }); } }catch(_){}
+    if(!out.length){ try{ if(typeof _heroPickSelected !== 'undefined' && _heroPickSelected) _heroPickSelected.forEach(function(n){ if(n && out.indexOf(n) < 0) out.push(n); }); }catch(_){} }
+    return out.slice(0, 4);
+  }
+  function isProtag(n){ return !!n && (n === W._PROTAG_HERO_NAME || n === W._PROTAG_SSR_NAME); }
+  /* 一個角色的圖:{src, cut(是否去背), w, h, f(身高倍率), emo} */
+  function castPic(b, f, emo){
+    var c = CAST[b]; if(!c) return null;
+    var bust = !!c[2], fh = c[4] || 0, cy = c[3] || 0;
+    if(!fh){ fh = bust ? 0.4 : 0.2; cy = bust ? 0.25 : 0.1; }   /* 量不到 → 依身形估整顆頭 */   /* 量不到臉 → 依身形估 */
+    fh = Math.max(0.07, Math.min(0.6, fh));   /* fh = 整顆頭(頭頂到下巴)占圖高比例 */   /* 全身像臉框常只量到眼睛到下巴 → 下限 0.12,避免被放太大 */
+    return { src: './cast/' + encodeURIComponent(b) + '.webp?v=' + ver(), cut: true, bust: bust, w: c[0], h: c[1], f: f, emo: emo, fh: fh, hc: cy, x0: (c[5] != null ? c[5] : 0), x1: (c[6] || 1), fb: Math.min(0.9, cy + fh * 0.6) };
+  }
+  var SC_SCALE = { '小劇團員': 1.1, '大力士': 1.05, '冰法師': 1.05, '守衛': 1.1, '占星師': 0.95, '神射手': 0.9, '武鬥家': 1.05, '煉金術師': 1.6, '聖騎士': 1.05, '軍師': 1.3, '陰陽師': 1.2, '吸血鬼': 1.15, '機械師': 1.1, '程式設計師': 1.1, '警長': 0.95 };   /* 後半為 Claude 依老師標準判斷 */   /* 老師個別指定的大小 */
+  function picOf(key, label, side){
+    var im = heroImgs(), d = heroDb(), url = (im && key) ? im[key] : '';
+    var f = 1;   /* 老師 2026-12-05「頭的尺寸還是差很多」→ BOSS 也不再整體放大,頭一律等大 */
+    var emo = (d && d[key] && d[key].emoji) || emoOf(label) || (side === 'R' ? '👹' : '🙂');
+    if(isProtag(key)){
+      var sv = protagSvg();
+      if(sv) return { svg: sv.svg, cut: true, w: sv.w, h: sv.h, f: 1, emo: emo, fh: 0.075, fb: 0.13 };
+    }
+    var p = null;
+    if(DLG[key]) p = castPic(DLG[key], f, emo);                       /* 非 Q 版肖像 */
+    if(!p){ var ob = W._scOrigImg ? W._scOrigImg[key] : ''; if(ob) p = castPic(ob, f, emo); }   /* 原始預設立繪 */
+    if(!p) p = castPic(baseOf(url), f, emo);                           /* 目前立繪 */
+    if(p) return p;
+    return { src: url || '', cut: false, w: 1, h: 1.35, f: 1, emo: emo, miss: true, fh: 0.42, fb: 0.62 };
+  }
+  /* 主角:用造型工房的全身 SVG,拿掉卡片背景 */
+  var _pv = { sig: '', v: null };
+  function protagSvg(){
+    try{
+      if(typeof W._avatarRenderSVG !== 'function') return null;
+      var cfg = (W._avatarLocalCard && W._avatarLocalCard.cfg) || (W._avatarDefaultCfg && W._avatarDefaultCfg());
+      if(!cfg) return null;
+      var sig = JSON.stringify(cfg);
+      if(_pv.sig === sig && _pv.v) return _pv.v;
+      var svg = String(W._avatarRenderSVG(cfg, null, false) || '');
+      if(!svg) return null;
+      svg = svg.replace(/<defs><linearGradient id="avbg[^]*?<\/defs>/, '')
+               .replace(/<rect x="0" y="0" width="[\d.]+" height="[\d.]+" fill="[^"]*"\/>/, '')
+               .replace(/<image [^>]*preserveAspectRatio="xMidYMid slice"\/>/, '');
+      var tf = null;
+      try{ tf = (typeof AVATAR_IMG_TF !== 'undefined') ? (AVATAR_IMG_TF[cfg.body] || AVATAR_IMG_TF[0]) : null; }catch(_){}
+      var w = 360, h = 480;
+      if(tf && tf.w && tf.h){
+        svg = svg.replace(/viewBox="[^"]*"/, 'viewBox="' + tf.x + ' ' + tf.y + ' ' + tf.w + ' ' + tf.h + '"');
+        w = tf.w; h = tf.h;
+      }
+      svg = svg.replace(/<svg /, '<svg preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%;display:block" ').replace(/ (width|height)="[^"]*%?"(?=[^>]*>)/, '');
+      _pv = { sig: sig, v: { svg: svg, w: w, h: h, kid: (cfg.body === 2 || cfg.body === 3) } };
+      return _pv.v;
+    }catch(_){ return null; }
+  }
+
+  /* ── 各種對話框:回傳 {root, box, cast:[{key,label,side}], spk:[key...]} 或 null ── */
+  function visible(el){
+    if(!el || !el.isConnected) return false;
+    var r = el.getBoundingClientRect(); if(r.width < 40 || r.height < 30) return false;
+    var cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false;
+    return true;
+  }
+  function rootOf(el){ var r = el; while(r.parentElement && r.parentElement !== document.body) r = r.parentElement; return r; }
+  function addCast(cast, key, label, side){
+    if(key === '__hero' || isProtag(key)) return { key: key, label: label, side: side };   /* 老師 2026-12-05:主角在劇情對白中不顯示立繪 */
+    for(var i = 0; i < cast.length; i++) if(cast[i].key === key) return cast[i];
+    var c = { key: key, label: label, side: side }; cast.push(c); return c;
+  }
+  /* 一句台詞的說話者:「emoji 名字:「…」」開頭 → 那個人;旁白句中「…」隊長說 → 隊長(第 1 位);「…」大家/隊員 → 全隊 */
+  function lineSpeaker(text, fallbackLabel){
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    var m = t.match(/^([^「」:：]{1,14})[:：]\s*(.*)$/);
+    var label = fallbackLabel || '', body = t;
+    if(m){ label = m[1]; body = m[2]; }
+    var nm = stripEmo(label);
+    if(/旁白/.test(nm) || !nm){
+      if(/^「[^」]*」[^「]{0,6}隊長/.test(body) || /隊長[^「」]{0,6}[:：說喊]\s*「/.test(body)) return { who: '隊長' };
+      if(/^「[^」]*」[^「]{0,8}(隊員|大家|小隊)/.test(body)) return { who: '全隊' };
+      return { who: '' };
+    }
+    if(/隊長/.test(nm)) return { who: '隊長' };
+    return { who: nm, label: label };
+  }
+  function advSceneLines(){
+    try{
+      var arr = (typeof W._getAdvSceneArray === 'function' && typeof _adventureStage !== 'undefined') ? W._getAdvSceneArray(_adventureStage) : null;
+      var sc = (arr && typeof _advSceneIdx !== 'undefined') ? arr[_advSceneIdx] : null;
+      return (sc && sc.dialogs) ? sc.dialogs : [];
+    }catch(_){ return []; }
+  }
+  function castFromLines(cast, lines, fb){
+    (lines || []).forEach(function(l){
+      var sp = lineSpeaker(typeof l === 'string' ? l : (l && l.text), fb);
+      if(sp.who && sp.who !== '隊長' && sp.who !== '全隊'){
+        var k = resolveName(sp.who);
+        if(k && team().indexOf(k) >= 0) return;
+        addCast(cast, k || ('npc:' + sp.who), sp.label || sp.who, 'R');
+      }
+    });
+  }
+  function speakKeys(sp, cast){
+    if(!sp || !sp.who) return [];
+    var tm = team();
+    if(sp.who === '隊長') return tm.length ? [tm[0]] : [];
+    if(sp.who === '全隊') return tm.slice();
+    var k = resolveName(sp.who);
+    return [k || ('npc:' + sp.who)];
+  }
+  var PROVIDERS = [
+    /* 主線故事 */
+    function(){
+      var ov = document.getElementById('mainstory-overlay'); if(!ov) return null;
+      var box = ov.querySelector('.ms-dlg-wrap'); if(!visible(box)) return null;
+      var lines = ov._scLines || [], idx = ov._scIdx | 0, cast = [];
+      var map = function(who){ if(who === '__hero') return W._PROTAG_HERO_NAME || '__hero'; return resolveName(who) || ('npc:' + who); };
+      lines.forEach(function(l){ if(l && l.who && l.who !== '__narr') addCast(cast, map(l.who), l.who === '__hero' ? '' : l.who, (l.who !== '__hero' && /魔|妖|BOSS|怪|鬼/.test(l.who)) ? 'R' : 'L'); });
+      var cur = lines[idx], spk = (cur && cur.who && cur.who !== '__narr') ? [map(cur.who)] : [];
+      return { root: ov, box: box, cast: cast, spk: spk, sig: 'ms' + idx + '|' + (cur ? cur.who : '') };
+    },
+    /* 冒險關卡過場對白(貓空/日本/埃及/中國/台灣…共用 adv-dialog-box) */
+    function(){
+      var box = document.getElementById('adv-dialog-box'); if(!visible(box)) return null;
+      var cp = document.getElementById('adv-choice-panel'); if(cp && cp.children.length && visible(cp)) return null;   /* 選擇面板出來時不擋 */
+      var tx = document.getElementById('adv-dialog-text'), sp = document.getElementById('adv-dialog-speaker');
+      var txt = tx ? tx.textContent : '', fb = sp ? sp.textContent : '';
+      var cast = [];
+      team().forEach(function(n){ addCast(cast, n, n, 'L'); });
+      castFromLines(cast, advSceneLines(), fb);
+      var s = lineSpeaker(txt, fb), ks = speakKeys(s, cast);
+      ks.forEach(function(k){ addCast(cast, k, s.label || s.who, 'R'); });
+      return { root: rootOf(box), box: box, cast: cast, spk: ks, sig: 'adv' + txt.slice(0, 40) };
+    },
+    /* BOSS 戰前開場白 */
+    function(){
+      var ov = document.getElementById('adv-boss-intro'); if(!ov || !ov.classList.contains('show')) return null;
+      var box = document.getElementById('adv-boss-intro-box') || ov; if(!visible(box)) return null;
+      var nmEl = document.getElementById('adv-boss-intro-name'), nm = nmEl ? nmEl.textContent : '';
+      var k = resolveName(nm);
+      if(!k){ try{ if(W.G && W.G.p2){ var b = W.G.p2.filter(function(h){ return h && h.isBoss; })[0] || W.G.p2[0]; if(b) k = b.name; } }catch(_){} }
+      var cast = []; team().forEach(function(n){ addCast(cast, n, n, 'L'); });
+      if(k) addCast(cast, k, nm, 'R');
+      return { root: ov, box: box, cast: cast, spk: k ? [k] : [], sig: 'bi' + nm };
+    },
+    /* 台灣關 BOSS 對白 */
+    function(){
+      var ov = document.getElementById('taiwan-dialog-overlay'); if(!ov) return null;
+      var box = document.getElementById('taiwan-dialog-box'); if(!visible(box)) return null;
+      var nmEl = box.querySelector('div > div:nth-child(2)'), nm = nmEl ? nmEl.textContent : '';
+      var k = resolveName(nm);
+      var cast = []; team().forEach(function(n){ addCast(cast, n, n, 'L'); });
+      if(k) addCast(cast, k, nm, 'R'); else if(nm) addCast(cast, 'npc:' + nm, nm, 'R');
+      var old = document.getElementById('taiwan-dialog-boss-img'); if(old) old.style.display = 'none';
+      return { root: ov, box: box, cast: cast, spk: [k || ('npc:' + nm)], sig: 'tw' + nm };
+    }
+  ];
+
+  /* ── 畫面 ── */
+  var layer = null, cur = { key: '' }, missing = W._scCastMissing = W._scCastMissing || {};
+  function ensureLayer(root){
+    if(!layer){
+      layer = document.createElement('div');
+      layer.id = 'sc-cast-layer';
+      layer.setAttribute('data-lxps-no-pczoom', '1');
+      layer.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;overflow:hidden;';
+    }
+    var z = 0; try{ z = parseInt(getComputedStyle(root).zIndex, 10) || 0; }catch(_){}
+    layer.style.zIndex = String(z);
+    if(layer.previousElementSibling !== root || layer.parentNode !== document.body){
+      try{ root.insertAdjacentElement('afterend', layer); }catch(_){ document.body.appendChild(layer); }
+    }
+    return layer;
+  }
+  function removeLayer(){ if(layer && layer.parentNode) layer.parentNode.removeChild(layer); cur = { key: '' }; }
+  /* 對話框上緣;框外凸出的小按鈕(例如「⏭ 跳過劇情」)另外挖洞,不被立繪蓋住 */
+  function boxEdge(box){
+    var t = box.getBoundingClientRect().top, notches = [];
+    try{
+      Array.prototype.forEach.call(box.children, function(c){
+        var cs = getComputedStyle(c); if(cs.position !== 'absolute' || cs.display === 'none' || cs.visibility === 'hidden') return;
+        var r = c.getBoundingClientRect(); if(r.height > 0 && r.top < t - 2 && r.bottom > t - 120 && r.width < 400) notches.push(r);
+      });
+    }catch(_){}
+    return { top: t, notches: notches };
+  }
+  function clipPoly(vw, edge){
+    var t = edge.top, pts = ['0 0', vw + 'px 0', vw + 'px ' + t + 'px'];
+    edge.notches.sort(function(a, b){ return b.left - a.left; }).forEach(function(r){
+      var y = Math.max(0, r.top - 4);
+      pts.push((r.right + 4) + 'px ' + t + 'px', (r.right + 4) + 'px ' + y + 'px', (r.left - 4) + 'px ' + y + 'px', (r.left - 4) + 'px ' + t + 'px');
+    });
+    pts.push('0 ' + t + 'px');
+    return 'polygon(' + pts.join(',') + ')';
+  }
+  function figHtml(c, p){
+    var nm = stripEmo(c.label || c.key).replace(/^npc:/, '');
+    if(p.svg) return '<div class="sc-img">' + p.svg + '</div>';
+    if(p.cut) return '<img class="sc-img" draggable="false" src="' + p.src + '" alt="">';
+    /* 沒有去背圖:圓形頭像牌 + 名字 */
+    var face = p.src ? '<img src="' + p.src + '" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 15%;" onerror="this.remove()">' : '';
+    return '<div class="sc-img sc-token"><div class="sc-tk-face"><span>' + p.emo + '</span>' + face + '</div><div class="sc-tk-nm">' + nm.replace(/</g, '&lt;') + '</div></div>';
+  }
+  function injectCss(){
+    if(document.getElementById('sc-cast-css')) return;
+    var st = document.createElement('style'); st.id = 'sc-cast-css';
+    st.textContent =
+      '#sc-cast-layer .sc-fig{position:absolute;bottom:0;transform-origin:50% 100%;transition:filter .25s ease,transform .25s ease,left .3s ease,opacity .3s ease;will-change:filter,transform;}' +
+      '#sc-cast-layer .sc-img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-select:none;}' +
+      '#sc-cast-layer .sc-fig.sc-on{filter:drop-shadow(0 0 10px rgba(255,240,200,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.45));transform:scale(1.03);z-index:3;}' +
+      '#sc-cast-layer .sc-fig.sc-off{filter:brightness(.36) saturate(.55) drop-shadow(0 4px 8px rgba(0,0,0,.4));z-index:1;}' +
+      '#sc-cast-layer .sc-flip .sc-img{transform:scaleX(-1);}' +
+      '#sc-cast-layer .sc-token{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}' +
+      '#sc-cast-layer .sc-tk-face{position:relative;width:78%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#5a4a7a,#231a33);border:3px solid rgba(255,220,150,.85);box-shadow:0 4px 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}' +
+      '#sc-cast-layer .sc-tk-face span{position:absolute;font-size:calc(var(--scw) * .42);line-height:1;}' +
+      '#sc-cast-layer .sc-tk-face img{position:absolute;inset:0;}' +
+      '#sc-cast-layer .sc-tk-nm{margin:6px 0 38%;padding:2px 10px;border-radius:10px;background:rgba(20,12,34,.85);color:#ffd98a;font-weight:800;font-size:calc(var(--scw) * .13);white-space:nowrap;}';
+    document.head.appendChild(st);
+  }
+  function render(info){
+    injectCss();
+    var L = ensureLayer(info.root);
+    var vw = W.innerWidth || document.documentElement.clientWidth, vh = W.innerHeight || document.documentElement.clientHeight;
+    var br = info.box.getBoundingClientRect();
+    var edge = boxEdge(info.box), boxTop = edge.top, boxH = Math.max(40, br.bottom - boxTop);
+    /* 順序:我方(L)由左往右;對手/NPC(R)排右邊 */
+    var cast = info.cast.slice(0, 7);
+    var Ls = cast.filter(function(c){ return c.side !== 'R'; }), Rs = cast.filter(function(c){ return c.side === 'R'; });
+    var list = Ls.concat(Rs);
+    if(!list.length){ removeLayer(); return; }
+    var pics = list.map(function(c){
+      var p = picOf(c.key.indexOf('npc:') === 0 ? '' : c.key, c.label, c.side);
+      if(p.miss) missing[c.key.replace(/^npc:/, '')] = 1;
+      p.a = p.f / p.fh;                               /* 圖片高度 = 臉高 × a(臉一樣大) */
+      p.bust = !!(p.bust || !p.cut);                  /* 半身圖/頭像牌:圖只到腰,虛擬全身 = a ÷ 0.55 */
+      p.av = p.bust ? p.a / 0.55 : p.a;               /* 含看不到的腳,全身高(臉高單位) */
+      p.fu = p.av - p.a * p.fb;                       /* 臉下緣到腳底(臉高單位) */
+      return p;
+    });
+    /* ★ 老師 2026-12-05(二):高低要平衡 → 每個人都只露「腰部以上」:各自的腰對齊對話框上緣,頭頂自然同高 */
+    pics.forEach(function(p, i){
+      var hc = (p.hc != null) ? p.hc : p.fb - p.fh * 0.6;
+      p.ht = Math.max(0, p.a * hc - 0.5);            /* 圖上緣到頭頂(臉高單位) */
+      var body = p.a - p.ht;                          /* 頭頂到圖下緣 */
+      if(p.bust) p.wu = Math.min(body, 2.4);          /* 半身圖:圖本身就到胸腰 */
+      else p.wu = Math.max(1.6, Math.min(3.3, body * 0.45));   /* 頭頂到腰:一般 ≈3 個頭,矮小/大頭身材較少 */
+      if(p.wu < 2.3){ var k = Math.min(1.3, 2.3 / p.wu); p.a *= k; p.ht *= k; p.wu *= k; }   /* 小朋友略放大,頭別差太多 */
+      if(!p.bust) p.wu += 0.55;                       /* 老師:腰要露出來(羽化在腰下方) */
+      p.wu = Math.min(p.wu, p.a - p.ht);              /* 圖不夠長就以圖下緣為準 */
+      var ck = String(list[i].key).replace(/^npc:/, ''), ks = SC_SCALE[ck] || 1;
+      if(list[i].side === 'R'){ ks *= 1.25; p.boss = true; }   /* 老師:魔王都再放大、站高一點 */
+      if(ks !== 1){ p.a *= ks; p.ht *= ks; p.wu *= ks; }
+      if(p.boss) p.wu = Math.min(p.wu + 0.6 * ks, p.a - p.ht);   /* 多露一點身體 → 頭更高,羽化仍藏在框裡 */
+    });
+    var maxW = 0;
+    pics.forEach(function(p){ if(!p.boss) maxW = Math.max(maxW, p.wu); });
+    if(!maxW) pics.forEach(function(p){ maxW = Math.max(maxW, p.wu); });
+    var topM = Math.max(8, vh * 0.04);
+    try{ Array.prototype.forEach.call(document.querySelectorAll('button'), function(b){ if(!b.offsetParent) return; var r = b.getBoundingClientRect(); if(r.width && r.top < vh * 0.15 && r.bottom < boxTop - 40) topM = Math.max(topM, r.bottom + 4); }); }catch(_){}   /* 頭不要蓋到上方按鈕(快轉、影音設定…) */
+    var T = Math.min((boxTop - topM) / Math.max(1, maxW), vh * 0.2);
+    pics.forEach(function(p){ var lim = (boxTop - topM) / T; if(p.boss && p.wu > lim){ var r = lim / p.wu; p.a *= r; p.ht *= r; p.wu = lim; } });   /* 魔王頭頂不出畫面 */
+    var xR = vw;   /* 右側直立面板(冒險「法寶」欄)不擋 */
+    try{ var tb = document.getElementById('adv-treasure-bar'); if(tb && visible(tb)){ var tr = tb.getBoundingClientRect(); if(tr.left > vw * 0.6 && tr.top < boxTop) xR = tr.left - 6; } }catch(_){}
+    var mg = Math.max(6, vw * 0.02), avail = xR - mg * 2, gap = Math.max(4, vw * 0.006);
+    var both = Ls.length && Rs.length, midMin = both ? vw * 0.08 : 0;
+    var nL = Ls.length, n = pics.length;
+    var widths = pics.map(function(p){ return T * p.a * (p.w / p.h) * ((p.x1 || 1) - (p.x0 || 0)); });   /* 只算腰部以上看得到的寬度 */
+    function groupSpan(ws, ov){ if(!ws.length) return 0; var t = 0; ws.forEach(function(w, i){ t += (i < ws.length - 1) ? w * (1 - ov) + (ov ? 0 : gap) : w; }); return t; }
+    var wl = widths.slice(0, nL), wr = widths.slice(nL), ov = 0;
+    var need = function(o){ return groupSpan(wl, o) + groupSpan(wr, o) + (both ? midMin : 0); };
+    if(need(0) > avail){ ov = 0.2; }                  /* 每人至少露出 80% */
+    if(need(ov) > avail){                             /* 還放不下 → 一起縮小(臉仍一樣大,腳底線跟著算) */
+      var sc = avail / need(ov); T *= sc; widths = widths.map(function(w){ return w * sc; }); wl = widths.slice(0, nL); wr = widths.slice(nL);
+    }
+    var G = boxTop;
+    var s = T;
+    var xs = [];
+    if(both){                                         /* 我方靠左、敵方靠右,中間留空 */
+      var x1 = mg; wl.forEach(function(w){ xs.push(x1); x1 += ov ? w * (1 - ov) : w + gap; });
+      var x2 = mg + avail - groupSpan(wr, ov); wr.forEach(function(w){ xs.push(x2); x2 += ov ? w * (1 - ov) : w + gap; });
+    } else {                                          /* 只有一方:置中排 */
+      var sp = groupSpan(widths, ov), x0 = mg + (avail - sp) / 2;
+      widths.forEach(function(w){ xs.push(x0); x0 += ov ? w * (1 - ov) : w + gap; });
+    }
+    var html = '';
+    info.boxTop = boxTop;
+    list.forEach(function(c, i){ html += figOne(c, pics[i], xs[i], widths[i], G, s, vh, info); });
+    L.style.clipPath = clipPoly(vw, edge);
+    L.style.webkitClipPath = L.style.clipPath;
+    var key = list.map(function(c){ return c.key; }).join('|') + '#' + Math.round(vw) + 'x' + Math.round(vh) + '#' + Math.round(boxTop);
+    if(cur.key !== key){ L.innerHTML = html; cur.key = key; }
+    /* 亮/暗只切 class(不重建圖片,避免閃爍) */
+    Array.prototype.forEach.call(L.children, function(el){
+      var on = info.spk.indexOf(el.getAttribute('data-k')) >= 0;
+      el.classList.toggle('sc-on', on); el.classList.toggle('sc-off', !on);
+    });
+  }
+  function figOne(c, p, x, w, G, s, vh, info){
+    var h = s * p.a;
+    G = G + s * (p.a - p.ht - p.wu);                /* 腰對齊對話框上緣,腰以下藏進框裡 */
+    var cutY = s * (p.a - p.ht - p.wu), fea = Math.max(12, s * 0.55);   /* 老師:靠近對話框的腰部用透明羽化消失 */
+    G += fea * 0.75;                                 /* 老師:整體再低一點,羽化下半段藏進對話框,不露出背景 */
+    var mk = 'linear-gradient(to top,transparent ' + cutY.toFixed(1) + 'px,#000 ' + (cutY + fea).toFixed(1) + 'px)';
+    var flip = (c.side === 'R') ? ' sc-flip' : '';
+    if(!p.cut || p.svg) flip = '';
+    if(c.side === 'R' && W._SC_NO_FLIP) flip = '';
+    var x0 = p.x0 || 0, x1 = p.x1 || 1, fw = w / (x1 - x0);
+    x = x - (flip ? 1 - x1 : x0) * fw; w = fw;
+    return '<div class="sc-fig' + flip + '" data-k="' + String(c.key).replace(/"/g, '&quot;') + '" style="--scw:' + w.toFixed(1) + 'px;left:' + x.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;bottom:' + (vh - G).toFixed(1) + 'px;-webkit-mask-image:' + mk + ';mask-image:' + mk + ';">' + figHtml(c, p) + '</div>';
+  }
+  function tick(){
+    if(W._SC_CAST_OFF){ removeLayer(); return; }
+    var info = null;
+    for(var i = 0; i < PROVIDERS.length && !info; i++){ try{ info = PROVIDERS[i](); }catch(e){ info = null; } }
+    if(!info || !info.cast.length){ if(layer && layer.parentNode) removeLayer(); return; }
+    try{ render(info); }catch(e){ try{ console.warn('[劇情立繪]', e); }catch(_){} }
+  }
+  /* 記下每位英雄「原始立繪」檔名(換造型後那張沒去背時退回原始的) */
+  try{
+    W._scOrigImg = {};
+    var im0 = heroImgs(); if(im0) for(var n in im0){ W._scOrigImg[n] = baseOf(im0[n]); }
+  }catch(_){}
+  setInterval(tick, 200);
+  W.addEventListener('resize', function(){ cur.key = ''; tick(); });
+  W._scCastTick = tick;
+  /* 缺圖清單:console 打 _scCastReport() */
+  W._scCastReport = function(){
+    var im = heroImgs() || {}, out = [];
+    allNames().forEach(function(n){ if(isProtag(n)) return; var p = picOf(n, n, 'L'); if(p && p.miss) out.push(n); });
+    return { 沒有去背圖的角色: out, 本次劇情遇到的: Object.keys(missing) };
+  };
+})();
+// ★★★ v5.575.0 劇情對白立繪 END ★★★
 window._advSystemReady = true;
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_adv.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
