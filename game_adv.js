@@ -46141,6 +46141,18 @@ function _showSummonResults(results){
   let _lxsr2Ok = false;
   try{ fx.innerHTML = '<div class="lxsr2-ov">' + _lxpsSumResultsBuild(results) + '</div>'; _lxsr2Ok = true; }
   catch(_eSr2){ try{ console.warn('[v5.571.0 新版召喚結果失敗→舊版]', _eSr2); }catch(_){} }
+  /* ★ v5.578.0(2026-12-05・老師「召喚星空十連抽結果的翻卡增加自製翻書音效」)
+     每張卡翻到一半(--d + 0.23s)播一聲合成翻頁(game_battle.js _lxpsSynth flip1~4 輪流,避開同聲 60ms 節流);
+     卡片已被關掉就不播;沒有合成器時不出聲(不退回 mp3)。 */
+  if(_lxsr2Ok) try{
+    var _sfCards = fx.querySelectorAll('.lxsr2-c');
+    Array.prototype.forEach.call(_sfCards, function(c, i){
+      var _d = parseFloat(c.style.getPropertyValue('--d')) || 0;
+      setTimeout(function(){
+        try{ if(c.isConnected && window._lxpsSynth) window._lxpsSynth.play('flip' + (1 + (i % 4)), _sfCards.length > 1 ? 0.8 : 1); }catch(_){}
+      }, Math.round((_d + 0.23) * 1000));
+    });
+  }catch(_){}
   if(!_lxsr2Ok){
   // 結果視窗
   const ov = document.createElement('div');

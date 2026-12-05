@@ -1887,6 +1887,34 @@ window._lxpsSynth = (function(){
   return { play: play, click: CLICK, useKind: useKind, has: function(n){ return !!S[n]; } };
 })();
 /* 背包「使用」鈕:依道具種類發聲(合成不行 ⇒ 照舊 sfx-equip) */
+/* ★ v5.578.0(2026-12-05・老師「檢查所有可以增加自製音效的地方,都補上」)點擊保底音:
+   按下按鈕/可點的東西,同一下點擊裡遊戲沒有播任何音效時,補一聲輕「喀」(合成音,不讀檔)。
+   按鈕點擊聲開關關掉、靜音時不補;畫布、輸入框、拉桿、影片不補。 */
+(function(){
+  try{
+    var S = window._lxpsSynth, p0 = S && S.play;
+    if(p0) S.play = function(){ window._lxpsSfxStamp = Date.now(); return p0.apply(S, arguments); };
+  }catch(_){}
+  function hit(t){
+    try{
+      if(!t || !t.closest) return null;
+      if(t.closest('canvas,input[type=text],input[type=number],input[type=range],input[type=password],textarea,[contenteditable],select,video')) return null;
+      return t.closest('button,[onclick],[role=button],a[href],label,summary,input[type=checkbox],input[type=radio]');
+    }catch(_){ return null; }
+  }
+  document.addEventListener('click', function(ev){
+    var el = hit(ev.target); if(!el || el.disabled) return;
+    var t0 = Date.now();
+    setTimeout(function(){
+      try{
+        if((window._lxpsSfxStamp || 0) >= t0 - 5) return;
+        if(typeof _sfxMuted !== 'undefined' && _sfxMuted) return;
+        if(window._lxpsBtnSfxOn && !window._lxpsBtnSfxOn()) return;
+        if(window._lxpsSynth) window._lxpsSynth.play('tick', 0.5);
+      }catch(_){}
+    }, 0);
+  }, true);
+})();
 window._lxpsUseSfx = function(id){ try{ if(window._lxpsSynth.play(window._lxpsSynth.useKind(id), 0.9)) return; }catch(_){} try{ playSfx('sfx-equip', 0.5); }catch(_){} };
 window._lxpsBtnSfxPaint = function(b){
   var on = window._lxpsBtnSfxOn();
@@ -1896,6 +1924,7 @@ window._lxpsBtnSfxPaint = function(b){
 };
 
 function playSfx(id, vol, fadeStartMs){
+  window._lxpsSfxStamp = Date.now();   // ★ v5.578.0 點擊保底音:這下點擊已經有音效
   // ★ v3.3.3 — FX 同步:把音效事件加入佇列(client 後續會重播)
   //   ⚠ 注意:client 重播時會「再次」播放,所以這個 wrap 必須只在房主端 capture,
   //   不能在 client 端 capture(否則 client 收到自己 capture 的事件會再播一次造成回授)
