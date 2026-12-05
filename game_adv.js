@@ -43030,6 +43030,155 @@ function _playSummon10xFx(onDone){
   }catch(_e){ _finish(); }
 }
 
+/* ★ v5.564.0(2026-12-05・老師「十連抽改成用新的流星雨,先從遠方出現 11 顆小星星,有出現 SSR 稀有度獎勵時,
+     其中一顆星星會變成彩色光芒和音效,然後星星才掉落」「如果是單一抽,有出現 SSR 以上獎勵也是變成彩色後掉落」)
+   _lxpsStarOpen(n, rareIdx, onDone):全螢幕即時繪製(canvas)的召喚開場,取代 十連抽.mp4 與單抽 可愛流星。
+     n=星星數(十連抽 11、單抽 1);rareIdx=要變彩色的星星索引陣列(結果中 SSR/UR 的位置,沒有就空陣列)。
+   ①0.3s 起星星從畫面深處(消失點)一顆顆飛出、由小變大定位 ②有 SSR 以上:那一顆放大、彩虹光芒旋轉＋音效
+   ③全部星星拖著光尾往下掉落 ④落地閃光 → 收尾呼叫 onDone(接原本的 reveal / 結果視窗)。
+   右下角「跳過 ⏭」;任何錯誤或 9 秒看門狗都直接收尾,不卡召喚。 */
+function _lxpsStarOpen(n, rareIdx, onDone){
+  var done = false, ov = null, cv = null, ctx = null, raf = 0, wd = null, t0 = 0, sfxRare = false, sfxFall = false, sfxStar = 0;
+  var rare = {}; (rareIdx || []).forEach(function(i){ rare[i] = 1; });
+  var hasRare = (rareIdx || []).length > 0, ten = n > 1;
+  /* 時間軸(ms) */
+  var T_IN = 300, GAP = ten ? 120 : 0, FLY = 650;
+  var T_HOLD = T_IN + (n - 1) * GAP + FLY + 250;
+  var T_RARE = hasRare ? 1300 : 0;
+  var T_FALL = T_HOLD + T_RARE, FALL = ten ? 1000 : 800, FGAP = ten ? 45 : 0;
+  var T_END = T_FALL + (n - 1) * FGAP + FALL + 350;
+  function finish(){
+    if(done) return; done = true;
+    try{ cancelAnimationFrame(raf); }catch(_){} try{ clearTimeout(wd); }catch(_){}
+    try{ if(ov) ov.style.opacity = '0'; }catch(_){}
+    try{ if(onDone) onDone(); }catch(_){}
+    setTimeout(function(){ try{ if(ov && ov.parentNode) ov.parentNode.removeChild(ov); }catch(_){} }, 420);
+  }
+  try{
+    try{ var _o = document.getElementById('summon-fx-layer'); if(_o){ _o.innerHTML = ''; } }catch(_){}
+    ov = document.createElement('div');
+    ov.id = '_summon-star-ov';
+    ov.setAttribute('data-lxps-no-pczoom', '1');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;opacity:0;transition:opacity 0.35s ease;overflow:hidden;'
+      + 'background:radial-gradient(ellipse at 50% 38%,rgba(40,30,95,0.93),rgba(6,4,24,0.97) 70%);';
+    cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+    ov.appendChild(cv);
+    if(ten){
+      var sk = document.createElement('button');
+      sk.type = 'button'; sk.textContent = '跳過 ⏭';
+      sk.style.cssText = 'position:absolute;right:18px;bottom:18px;z-index:5;padding:10px 22px;font-size:18px;font-weight:bold;color:#fff;'
+        + 'background:rgba(0,0,0,0.55);border:2px solid rgba(255,255,255,0.75);border-radius:26px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+      sk.addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} finish(); });
+      ov.appendChild(sk);
+    }
+    document.body.appendChild(ov);
+    ctx = cv.getContext('2d');
+    if(!ctx){ finish(); return; }
+    var W = 0, H = 0, DPR = Math.min(1.5, window.devicePixelRatio || 1);
+    function size(){ W = window.innerWidth || 800; H = window.innerHeight || 600; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+    size();
+    /* 背景小星點 */
+    var bg = []; for(var b = 0; b < 70; b++) bg.push({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.1, p: Math.random() * 6.28 });
+    /* 星星定位:十連抽排成上方一道弧,單抽在正中偏上 */
+    var S = [];
+    for(var i = 0; i < n; i++){
+      var fx, fy;
+      if(ten){ var u = i / (n - 1); fx = 0.12 + u * 0.76 + (Math.random() - 0.5) * 0.03; fy = 0.30 - Math.sin(u * Math.PI) * 0.12 + (Math.random() - 0.5) * 0.06; }
+      else { fx = 0.5; fy = 0.34; }
+      S.push({ fx: fx, fy: fy, ph: Math.random() * 6.28, hue: 40 + Math.random() * 20, dx: (Math.random() - 0.5) * 0.25, rare: !!rare[i], k: i });
+    }
+    var VPX = 0.5, VPY = 0.42;   /* 消失點(遠方) */
+    function ease(x){ return x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3); }
+    function starShape(x, y, r, rot){
+      ctx.beginPath();
+      for(var j = 0; j < 10; j++){ var a = rot + j * Math.PI / 5 - Math.PI / 2, rr = (j % 2) ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      ctx.closePath();
+    }
+    function glow(x, y, r, col, a){
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    }
+    function frame(now){
+      if(done) return;
+      if(!t0) t0 = now;
+      var t = now - t0, M = Math.min(W, H), base = M * (ten ? 0.022 : 0.04);
+      if((window.innerWidth || 0) !== W || (window.innerHeight || 0) !== H) size();
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      for(var b = 0; b < bg.length; b++){ var q = bg[b]; ctx.globalAlpha = 0.25 + 0.35 * Math.sin(t / 500 + q.p) * 0.5 + 0.175; ctx.fillStyle = '#cfd8ff'; ctx.fillRect(q.x * W, q.y * H, q.r, q.r); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter';
+      for(var i = 0; i < S.length; i++){
+        var s = S[i], ts = T_IN + i * GAP, p = ease((t - ts) / FLY);
+        if(t < ts) continue;
+        if(p > 0 && p < 0.25 && sfxStar <= i){ sfxStar = i + 1; if(i % 3 === 0 || !ten){ try{ playSfx('sfx-gentle', ten ? 0.45 : 0.9); }catch(_){} } }
+        var hx = s.fx * W, hy = s.fy * H;
+        var x = VPX * W + (hx - VPX * W) * p, y = VPY * H + (hy - VPY * H) * p;
+        var r = base * (0.15 + 0.85 * p) * (1 + 0.12 * Math.sin(t / 180 + s.ph));
+        var hue = s.hue, rainbow = 0, rot = t / 900 + s.ph;
+        /* ② 彩色光芒 */
+        if(s.rare && t >= T_HOLD){
+          var rp = Math.min(1, (t - T_HOLD) / 500); rainbow = rp;
+          if(!sfxRare){ sfxRare = true; try{ playSfx('sfx-burst-ready', 1.0); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-goddess', 1.0); }catch(_){} }, 220); }catch(_){} try{ setTimeout(function(){ try{ playSfx('sfx-medal-unlock', 0.9); }catch(_){} }, 520); }catch(_){} }
+          r *= 1 + rp * (ten ? 1.6 : 0.9) + 0.15 * Math.sin(t / 90);
+          hue = (t / 4) % 360; rot = t / 260;
+        }
+        /* ③ 掉落 */
+        var tf = T_FALL + i * FGAP, fp = (t - tf) / FALL;
+        if(fp > 0){
+          if(!sfxFall){ sfxFall = true; try{ playSfx('sfx-fantasy', 0.95); }catch(_){} }
+          if(fp >= 1) continue;
+          var e = fp * fp;
+          var x0 = x, y0 = y;
+          x = x0 + s.dx * W * e; y = y0 + (H * 1.15 - y0) * e;
+          /* 光尾 */
+          var tl = Math.min(H * 0.45, 40 + fp * H * 0.6), ang = Math.atan2(H * 1.15 - y0, s.dx * W), tx = x - Math.cos(ang) * tl, ty = y - Math.sin(ang) * tl;
+          var lg = ctx.createLinearGradient(x, y, tx, ty);
+          if(rainbow){ for(var c = 0; c <= 6; c++) lg.addColorStop(c / 6, 'hsla(' + ((hue + c * 50) % 360) + ',100%,65%,' + (0.9 * (1 - c / 6)) + ')'); }
+          else { lg.addColorStop(0, 'hsla(' + hue + ',100%,85%,0.9)'); lg.addColorStop(1, 'hsla(' + hue + ',100%,70%,0)'); }
+          ctx.strokeStyle = lg; ctx.lineWidth = r * (rainbow ? 1.1 : 0.8); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+        }
+        /* 光暈＋星體 */
+        if(rainbow){
+          ctx.save(); ctx.translate(x, y); ctx.rotate(t / 700);
+          for(var k = 0; k < 12; k++){ ctx.fillStyle = 'hsla(' + ((hue + k * 30) % 360) + ',100%,65%,' + (0.35 * rainbow) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); var a1 = k * Math.PI / 6, L = r * (3.2 + 0.6 * Math.sin(t / 120 + k)); ctx.lineTo(Math.cos(a1 - 0.07) * L, Math.sin(a1 - 0.07) * L); ctx.lineTo(Math.cos(a1 + 0.07) * L, Math.sin(a1 + 0.07) * L); ctx.fill(); }
+          ctx.restore();
+          glow(x, y, r * 3.4, 'hsla(' + hue + ',100%,70%,A)', 0.55 * rainbow);
+          glow(x, y, r * 2.0, 'hsla(' + ((hue + 120) % 360) + ',100%,75%,A)', 0.45 * rainbow);
+        }
+        glow(x, y, r * 2.6, 'hsla(' + hue + ',100%,75%,A)', 0.5);
+        starShape(x, y, r, rot);
+        ctx.fillStyle = rainbow ? 'hsl(' + hue + ',100%,' + (88 - 10 * rainbow) + '%)' : 'hsl(' + hue + ',100%,88%)'; ctx.fill();
+        glow(x, y, r * 0.7, 'rgba(255,255,255,A)', 0.95);
+      }
+      /* ④ 落地閃光 */
+      var tl2 = T_FALL + (n - 1) * FGAP + FALL * 0.7;
+      if(t > tl2){
+        var fl = Math.min(1, (t - tl2) / 250) * Math.max(0, 1 - (t - tl2 - 250) / 400);
+        ctx.globalCompositeOperation = 'source-over';
+        var fg = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, Math.max(W, H));
+        fg.addColorStop(0, hasRare ? 'rgba(255,220,255,' + (0.85 * fl) + ')' : 'rgba(255,240,200,' + (0.7 * fl) + ')'); fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      if(t >= T_END){ finish(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(function(){ try{ ov.style.opacity = '1'; }catch(_){} });
+    raf = requestAnimationFrame(frame);
+    wd = setTimeout(finish, T_END + 4000);
+  }catch(_e){ try{ console.warn('[召喚星星開場]', _e); }catch(_){} finish(); }
+}
+/* SSR 以上(含 UR)才變彩色:英雄、寵物、命星都算 */
+function _lxpsStarRareIdx(results){
+  var a = [];
+  try{ (results || []).forEach(function(r, i){ if(r && (r._rarityTier === 'SSR' || r._rarityTier === 'UR')) a.push(i); }); }catch(_){}
+  return a;
+}
+window._lxpsStarOpen = _lxpsStarOpen;
+
 // ════════════════════════════════════════════════════════════
 // ★ v3.11.23 — 召喚卷使用系統(知識王持之以恆獎勵)
 //   - SSR 卷:必得隨機「未收錄 SSR」(SUMMON_RARE_HEROES 中未持有者)
@@ -44675,7 +44824,8 @@ function _showSummonTicketResult(tier, heroName){
       };
       var _tkWatch = setTimeout(function(){ _tkRescue('逾時:12 秒內沒有出現結果視窗'); }, 12000);
       try{
-        _playSummon1xFx(function(){
+        /* ★ v5.564.0 召喚卷也走星星開場:SSR/UR 卷那顆星變彩色 */
+        (typeof _lxpsStarOpen === 'function' ? function(cb){ _lxpsStarOpen(1, (tier === 'SSR' || tier === 'UR') ? [0] : [], cb); } : _playSummon1xFx)(function(){
           try{
             _playSummonRevealFx(function(){
               try{
@@ -45257,7 +45407,11 @@ function doSummon(times){
   const _hasRareHero = results.some(r => r.kind === 'rare_hero' || r.kind === 'rare_pet');                              // ★ v3.17.5;v4.1.0 含寵物
   const _hasFruitOnly = !_hasRareHero && results.some(r => r.kind === 'burst_fruit' || r.kind === 'burst_fruit_alt');   // ★ v3.17.5 只有果實、無稀有角色
   // 依 times 選擇開場特效
-  const _openerFx = (times === 10) ? _playSummon10xFx : _playSummon1xFx;
+  /* ★ v5.564.0 開場改「星星從遠方出現 → SSR 以上那顆變彩色＋音效 → 星星掉落」(十連抽 11 顆、單抽 1 顆);星星開場不存在才走舊版 */
+  const _starRare = _lxpsStarRareIdx(results);
+  const _openerFx = (typeof _lxpsStarOpen === 'function')
+    ? function(cb){ _lxpsStarOpen(results.length, _starRare, cb); }
+    : ((times === 10) ? _playSummon10xFx : _playSummon1xFx);
   if(_hasRandomTreasure){
     // 開場 → 萬物創生(最豪華)→ 結果
     _openerFx(()=>{
