@@ -15210,6 +15210,17 @@ function _playBossIntro(bossName, onDone){
     if(_ok2) return;
   }
   if(!_cfg){ try{ onDone(); }catch(_){} return; }
+  // ★ v5.574.0 — 老師:九尾空貓怪/杏花妖/黑暗球也加新登場特效 ⇒ 影片「播完」後接程式繪製特效(BOSS 立繪砸進場＋名字台詞);
+  //   按「跳過動畫」= 兩段一起跳過直接開打(_bi2SkipAll)。特效不支援/失敗 ⇒ 照舊直接開打。
+  var _bi2SkipAll = false, _realDone = onDone;
+  onDone = function(){
+    if(!_bi2SkipAll && typeof window._bi2Play === 'function'){
+      var _okMk = false;
+      try{ _okMk = window._bi2Play('MK:' + bossName, _realDone); }catch(_){ _okMk = false; }
+      if(_okMk) return;
+    }
+    try{ _realDone(); }catch(_){}
+  };
   var _done = false, _ov = null, _to = null;
   function _finish(){
     if(_done) return; _done = true;
@@ -15233,7 +15244,7 @@ function _playBossIntro(bossName, onDone){
     var btn = document.createElement('button');
     btn.type = 'button'; btn.textContent = '⏭ 跳過動畫';
     btn.style.cssText = 'position:absolute;top:16px;right:16px;z-index:5;padding:10px 16px;font-size:16px;font-weight:700;background:rgba(20,20,30,0.72);border:2px solid rgba(255,255,255,0.55);color:#fff;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:1px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;';
-    btn.addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} _finish(); });
+    btn.addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} _bi2SkipAll = true; _finish(); });
     _ov.appendChild(btn);
     document.body.appendChild(_ov);
     // 同時起該 BOSS 戰鬥 BGM(走遊戲 bgm 系統·尊重靜音設定·並可無縫銜接進戰鬥)
@@ -15267,6 +15278,12 @@ try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBo
 // ════════════════════════════════════════════════════════════════════
 (function(){
   var _JP = ['大天狗','酒吞童子','玉藻前','八岐大蛇'];
+  // ★ v5.574.0 — 貓空三 BOSS(影片播完後接的特效)
+  var _MK = {
+    '九尾空貓怪':      { color:'#7fd0ff', sun:'#3a6cff', emoji:'🐱', bgm:'bgm-boss-01' },
+    '杏花妖':          { color:'#ff8fc8', sun:'#ff4fa0', emoji:'🌸', bgm:'bgm-boss-apricot' },
+    '黑暗球‧希望型態': { color:'#b061ff', sun:'#5a1aa8', emoji:'🌑', bgm:'bgm-boss-darkorb' }
+  };
   var _JP_COLOR = { '大天狗':'#5fe39a', '酒吞童子':'#ff4a3a', '玉藻前':'#ffc94d', '八岐大蛇':'#b46cff' };
   var _ELEM_COLOR = { fire:'#ff5a2a', water:'#3ab0ff', grass:'#5fd36a', wood:'#5fd36a', light:'#ffe066',
     dark:'#b061ff', earth:'#d89a4a', ground:'#d89a4a', wind:'#6fe0c0', thunder:'#ffe23a', ice:'#9fe8ff' };
@@ -15323,6 +15340,14 @@ try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBo
       return { kind:'jp', bosses:[{ name:n, img:_img(n), emoji:'👹' }], title:n,
         sub:bio.role || '日本妖怪大 BOSS', quote:(bio.quote || '').replace(/[「」]/g, ''),
         color:_JP_COLOR[n] || '#ff4a3a', tape:'⚠ 大妖現身 ⚠', dur:4800, stage:'japan' };
+    }
+    if(key.indexOf('MK:') === 0){
+      var mn = key.slice(3), mb = _bio(mn) || {}, mk = _MK[mn];
+      if(!mk) return null;
+      var mq = (mb.quote || '').replace(/[「」]/g, '');
+      if(mq.length > 30) mq = '';
+      return { kind:'jp', bosses:[{ name:mn, img:_img(mn), emoji:mk.emoji }], title:mn, sub:mb.role || '貓空大 BOSS', quote:mq,
+        color:mk.color, sun:mk.sun, tape:'⚠ 大 BOSS 現身 ⚠', dur:4800, stage:'maokong', bgm:mk.bgm };
     }
     if(key === 'EG'){
       return { kind:'eg', bosses:[{ name:'法老王', img:_img('法老王'), emoji:'🏺' }, { name:'埃及豔后', img:_img('埃及豔后'), emoji:'🐍' }],
@@ -15500,7 +15525,9 @@ try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBo
       });
       var extra = '', front = '';
       if(cfg.kind === 'jp'){
-        extra = '<div class="_bi2-sun" style="background:radial-gradient(circle,#ff3b2f 0%,#c8141e 62%,rgba(200,20,30,0) 70%);"></div>';
+        extra = cfg.sun
+          ? '<div class="_bi2-sun" style="background:radial-gradient(circle,' + cfg.sun + ' 0%,' + _hexA(cfg.sun, .75) + ' 62%,' + _hexA(cfg.sun, 0) + ' 70%);"></div>'
+          : '<div class="_bi2-sun" style="background:radial-gradient(circle,#ff3b2f 0%,#c8141e 62%,rgba(200,20,30,0) 70%);"></div>';
       } else if(cfg.kind === 'eg'){
         extra = '<div class="_bi2-sun" style="background:radial-gradient(circle,#fff2b0 0%,#ffcf4a 40%,rgba(255,170,40,0) 70%);"></div>';
       } else {
@@ -15543,11 +15570,13 @@ try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBo
       try{
         var bgm = null;
         try{ if(typeof _detectCurrentBgm === 'function') bgm = _detectCurrentBgm(); }catch(_){}
+        if(cfg.bgm) bgm = cfg.bgm;
         if(!bgm || bgm === 'bgm-adv-scene') bgm = { japan:'bgm-japan-boss', egypt:'bgm-egypt-boss', taiwan:'bgm-taiwan-boss' }[cfg.stage];
         if(bgm && typeof bgmFadeTo === 'function') bgmFadeTo(bgm, 300);
       }catch(_){}
       try{ if(typeof playSfx === 'function') playSfx(cfg.kind === 'tw' ? 'sfx-thunder-fury' : 'sfx-gong', 0.6); }catch(_){}
       requestAnimationFrame(function(){ try{ ov.style.opacity = '1'; }catch(_){} });
+      setTimeout(function(){ try{ if(!_done) ov.style.opacity = '1'; }catch(_){} }, 60);   // 保險:rAF 被節流時也一定淡入
       // 開場警示帶先跑 → 立繪載好(或最多 1.3 秒)再「砸」進場
       var t0 = Date.now(), started = false;
       function _go(){
@@ -15574,7 +15603,7 @@ try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBo
     return true;
   };
   window._bi2Keys = function(){
-    var out = _JP.map(function(n){ return { k:'JP:' + n, name:n }; }).concat([{ k:'EG', name:'法老王 ＆ 埃及豔后' }]);
+    var out = Object.keys(_MK).map(function(n){ return { k:'MK:' + n, name:n }; }).concat(_JP.map(function(n){ return { k:'JP:' + n, name:n }; })).concat([{ k:'EG', name:'法老王 ＆ 埃及豔后' }]);
     try{ Object.keys(TAIWAN_BOSSES).forEach(function(id){ out.push({ k:'TW:' + id, name:TAIWAN_BOSSES[id].name }); }); }catch(_){}
     return out;
   };
