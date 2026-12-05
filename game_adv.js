@@ -15197,11 +15197,18 @@ function _bossIntroDetect(){
     if(_names.indexOf('九尾空貓怪') >= 0) return '九尾空貓怪';
     if(_names.indexOf('杏花妖') >= 0) return '杏花妖';
     if(_names.indexOf('黑暗球‧希望型態') >= 0) return '黑暗球‧希望型態';
+    // ★ v5.570.0 — 日本四妖/埃及雙王/台灣全部 BOSS:程式繪製登場動畫(_bi2Detect 只認 BOSS 戰,小怪戰回 null)
+    if(typeof window._bi2Detect === 'function'){ var _k2 = window._bi2Detect(_names); if(_k2) return _k2; }
   }catch(_){}
   return null;
 }
 function _playBossIntro(bossName, onDone){
   var _cfg = _BOSS_INTRO_MAP[bossName];
+  if(!_cfg && typeof window._bi2Play === 'function'){
+    var _ok2 = false;
+    try{ _ok2 = window._bi2Play(bossName, onDone); }catch(_){ _ok2 = false; }
+    if(_ok2) return;
+  }
   if(!_cfg){ try{ onDone(); }catch(_){} return; }
   var _done = false, _ov = null, _to = null;
   function _finish(){
@@ -15247,6 +15254,331 @@ function _playBossIntro(bossName, onDone){
   }catch(_e){ _finish(); }
 }
 try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBossIntro; }catch(_){}
+
+// ════════════════════════════════════════════════════════════════════
+// ★ v5.570.0 — 日本四妖 / 埃及雙王 / 台灣全部 BOSS 登場動畫(老師 12-05:比照杏花妖登場,全畫面、可跳過;
+//   台灣關要有氣勢震撼)。
+// 做法:不新增影片 → 直接用該 BOSS 戰鬥中本來就在用的立繪(HERO_IMGS,瀏覽器已快取或戰鬥本來就要載),
+//   畫面全部用 CSS transform/opacity 動畫(iPad 走 GPU、不吃 CPU),零新素材。
+// 觸發:掛在既有 _bossIntroDetect/_playBossIntro(advStartBattle 最頂)→ 時機/重入/每次都播 與杏花妖完全相同。
+// 只認 BOSS 戰:日本/埃及看 G.p2 是否含主 BOSS(小怪戰陣容不含);台灣看「玩家選的 BOSS」且其名在 G.p2;
+//   _advMiniBattleActive(小怪戰)一律不播。
+// 安全:任何例外/逾時一律 _finish 收場;圖載入失敗改顯示 BOSS 表情符號,絕不卡關。
+// ════════════════════════════════════════════════════════════════════
+(function(){
+  var _JP = ['大天狗','酒吞童子','玉藻前','八岐大蛇'];
+  var _JP_COLOR = { '大天狗':'#5fe39a', '酒吞童子':'#ff4a3a', '玉藻前':'#ffc94d', '八岐大蛇':'#b46cff' };
+  var _ELEM_COLOR = { fire:'#ff5a2a', water:'#3ab0ff', grass:'#5fd36a', wood:'#5fd36a', light:'#ffe066',
+    dark:'#b061ff', earth:'#d89a4a', ground:'#d89a4a', wind:'#6fe0c0', thunder:'#ffe23a', ice:'#9fe8ff' };
+
+  function _img(name){
+    try{ var H = (typeof HERO_IMGS !== 'undefined') ? HERO_IMGS : (window.HERO_IMGS || {}); return H[name] || ''; }catch(_){ return ''; }
+  }
+  function _bio(name){
+    try{ return (typeof HERO_BIO !== 'undefined' && HERO_BIO[name]) || null; }catch(_){ return null; }
+  }
+  function _twBoss(id){
+    try{ return (typeof TAIWAN_BOSSES !== 'undefined' && TAIWAN_BOSSES[id]) || null; }catch(_){ return null; }
+  }
+  function _esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  // 台灣 BOSS 喊話:取 desc 最後一句(太長就不顯示)
+  function _shout(desc){
+    try{
+      var parts = String(desc || '').split(/[!！~～]/).map(function(s){ return s.trim(); }).filter(Boolean);
+      var last = parts.length ? parts[parts.length - 1] : '';
+      last = last.replace(/^[,，、。]+/, '');
+      if(last.length >= 4 && last.length <= 22) return last + '!';
+    }catch(_){}
+    return '';
+  }
+
+  // ── 偵測:回傳 'JP:名' / 'EG' / 'TW:id';非本批 BOSS 戰回 null ──
+  window._bi2Detect = function(names){
+    try{
+      if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return null;
+      var st = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
+      if(st === 'japan'){
+        var main = window._currentBossVariantInfo && window._currentBossVariantInfo.main;
+        if(main && _JP.indexOf(main) >= 0 && names.indexOf(main) >= 0) return 'JP:' + main;
+        for(var i = 0; i < _JP.length; i++) if(names.indexOf(_JP[i]) >= 0) return 'JP:' + _JP[i];
+        return null;
+      }
+      if(st === 'egypt'){
+        if(names.indexOf('法老王') >= 0 || names.indexOf('埃及豔后') >= 0) return 'EG';
+        return null;
+      }
+      if(st === 'taiwan'){
+        var id = window._advSelectedTaiwanBoss, b = _twBoss(id);
+        if(b && b.name && names.indexOf(b.name) >= 0) return 'TW:' + id;
+        return null;
+      }
+    }catch(_){}
+    return null;
+  };
+
+  // ── 依 key 組出畫面設定 ──
+  function _cfgOf(key){
+    if(key.indexOf('JP:') === 0){
+      var n = key.slice(3), bio = _bio(n) || (n === '八岐大蛇' ? { role:'八頭八尾的遠古大蛇', quote:'八顆頭一起醒來,誰也別想逃!' } : {});
+      return { kind:'jp', bosses:[{ name:n, img:_img(n), emoji:'👹' }], title:n,
+        sub:bio.role || '日本妖怪大 BOSS', quote:(bio.quote || '').replace(/[「」]/g, ''),
+        color:_JP_COLOR[n] || '#ff4a3a', tape:'⚠ 大妖現身 ⚠', dur:4800, stage:'japan' };
+    }
+    if(key === 'EG'){
+      return { kind:'eg', bosses:[{ name:'法老王', img:_img('法老王'), emoji:'🏺' }, { name:'埃及豔后', img:_img('埃及豔后'), emoji:'🐍' }],
+        title:'法老王 ＆ 埃及豔后', sub:'黃金王座的雙王', quote:'太陽不落,吾之王權永世長存!',
+        color:'#ffcf4a', tape:'⚠ 雙王降臨 ⚠', dur:5000, stage:'egypt' };
+    }
+    if(key.indexOf('TW:') === 0){
+      var id = key.slice(3), b = _twBoss(id);
+      if(!b) return null;
+      var el = b.elem || b.element || '';
+      // 部族傳說(第三章):尊重文化,不稱「魔王」,改「傳說試煉」
+      var tribe = id.indexOf('twi_') === 0 || !!(window._TWI && window._TWI.byBossId && window._TWI.byBossId[id]);
+      return { kind:'tw', bosses:[{ name:b.name, img:_img(b.name), emoji:b.bossEmoji || b.emoji || '👹' }],
+        title:b.name, sub:b.location || '台灣關 BOSS', quote:_shout(b.desc),
+        color:_ELEM_COLOR[el] || '#ff3b3b', tape:tribe ? '⚠ 部族傳說 ・ 試煉來臨 ⚠' : '⚠ WARNING ・ 魔王來襲 ⚠',
+        stamp:tribe ? '傳 說 試 煉' : '魔 王 降 臨', dur:6200, stage:'taiwan' };
+    }
+    return null;
+  }
+
+  var _CSS = [
+    '#_bi2{position:fixed;inset:0;z-index:2147483646;background:#000;opacity:0;transition:opacity .35s ease;overflow:hidden;font-family:inherit;-webkit-user-select:none;user-select:none;}',
+    '#_bi2 *{box-sizing:border-box;}',
+    '._bi2-stage{position:absolute;inset:0;overflow:hidden;}',
+    '._bi2-bg{position:absolute;inset:0;}',
+    '._bi2-rays{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;opacity:0;will-change:transform;',
+    '  background:repeating-conic-gradient(from 0deg,var(--c2) 0deg 5deg,transparent 5deg 15deg);}',
+    '.on ._bi2-rays{animation:bi2fadeIn .5s ease .05s forwards,bi2spin 14s linear infinite;}',
+    '._bi2-sun{position:absolute;left:50%;top:44%;width:62vmin;height:62vmin;margin:-31vmin 0 0 -31vmin;border-radius:50%;opacity:0;transform:scale(.3);}',
+    '.on ._bi2-sun{animation:bi2sun .7s cubic-bezier(.2,1.3,.4,1) forwards;}',
+    '._bi2-tape{position:absolute;left:-10%;width:120%;height:9vmin;min-height:34px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;',
+    '  font-weight:900;font-size:4.6vmin;letter-spacing:.35em;color:#111;text-shadow:0 0 2px rgba(255,255,255,.6);',
+    '  background:repeating-linear-gradient(-45deg,var(--c) 0 22px,#111 22px 44px);box-shadow:0 0 22px var(--c2);}',
+    '._bi2-tape span{background:var(--c);padding:0 1.2em;border-radius:4px;}',
+    '._bi2-t1{top:9%;transform:translateX(-110%) rotate(-4deg);animation:bi2tapeL .45s cubic-bezier(.2,1,.3,1) forwards;}',
+    '._bi2-t2{bottom:9%;transform:translateX(110%) rotate(-4deg);animation:bi2tapeR .45s cubic-bezier(.2,1,.3,1) .08s forwards;}',
+    '.on ._bi2-t1,.on ._bi2-t2{animation-name:bi2tapeOut;animation-duration:.4s;animation-delay:.05s;animation-fill-mode:forwards;}',
+    '._bi2-boss{position:absolute;left:50%;top:41%;width:0;height:0;}',
+    '._bi2-boss img,._bi2-boss .emo{position:absolute;left:50%;top:50%;max-height:62vh;max-width:78vw;transform:translate(-50%,-50%) scale(2.2);opacity:0;will-change:transform,opacity;}',
+    '._bi2-boss .emo{font-size:38vmin;line-height:1;}',
+    '._bi2-boss img{border:max(2px,.45vmin) solid var(--c);border-radius:1.2vmin;box-shadow:0 0 0 max(1px,.25vmin) #000,0 0 5vmin var(--c),0 1.5vmin 4vmin rgba(0,0,0,.8);}',
+    '._bi2-glow{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;opacity:0;',
+    '  background:radial-gradient(circle,var(--c2) 0%,transparent 66%);}',
+    '.on ._bi2-boss img,.on ._bi2-boss .emo{animation:bi2slam .55s cubic-bezier(.25,1.5,.45,1) forwards,bi2breathe 2.4s ease-in-out .7s infinite;}',
+    '.on ._bi2-glow{animation:bi2fadeIn .4s ease .3s forwards;}',
+    '._bi2-eg ._bi2-boss img,._bi2-eg ._bi2-boss .emo{max-width:44vw;max-height:58vh;}',
+    '._bi2-eg .bL{left:27%;}._bi2-eg .bR{left:73%;}',
+    '.on._bi2-eg .bL img,.on._bi2-eg .bL .emo{animation:bi2fromL .6s cubic-bezier(.25,1.4,.45,1) forwards,bi2breathe 2.4s ease-in-out .8s infinite;}',
+    '.on._bi2-eg .bR img,.on._bi2-eg .bR .emo{animation:bi2fromR .6s cubic-bezier(.25,1.4,.45,1) .18s forwards,bi2breathe 2.4s ease-in-out 1s infinite;}',
+    '._bi2-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;}',
+    '.on ._bi2-flash{animation:bi2flash .5s ease-out .12s;}',
+    '._bi2-ring{position:absolute;left:50%;top:44%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:1.4vmin solid var(--c);opacity:0;}',
+    '.on ._bi2-ring{animation:bi2ring .8s ease-out .15s forwards;}',
+    '.on ._bi2-ring.r2{animation-delay:.35s;}',
+    '._bi2-slash{position:absolute;left:-20%;top:40%;width:140%;height:3vmin;background:linear-gradient(90deg,transparent,#fff 30%,var(--c) 60%,transparent);',
+    '  transform:rotate(-14deg) scaleX(0);transform-origin:left center;opacity:.95;}',
+    '.on ._bi2-slash{animation:bi2slash .5s cubic-bezier(.5,0,.3,1) .05s forwards;}',
+    '._bi2-name{position:absolute;left:0;right:0;bottom:7%;text-align:center;opacity:0;transform:translateY(40px);}',
+    '.on ._bi2-name{animation:bi2up .5s cubic-bezier(.2,1.3,.4,1) .75s forwards;}',
+    '._bi2-sub{display:inline-block;font-size:max(14px,2.8vmin);font-weight:800;color:#fff;letter-spacing:.3em;padding:.25em 1.2em;margin-bottom:.4em;',
+    '  background:linear-gradient(90deg,transparent,rgba(0,0,0,.72) 15%,rgba(0,0,0,.72) 85%,transparent);border-top:2px solid var(--c);border-bottom:2px solid var(--c);}',
+    '._bi2-title{font-size:max(28px,8.2vmin);font-weight:900;line-height:1.1;color:#fff;letter-spacing:.06em;padding:0 3vw;',
+    '  -webkit-text-stroke:max(1.5px,.35vmin) #1a0a00;paint-order:stroke fill;text-shadow:0 0 18px var(--c),0 0 4px var(--c),0 5px 0 rgba(0,0,0,.6);}',
+    '._bi2-quote{margin-top:.5em;font-size:max(14px,3.1vmin);font-weight:700;color:#fff;opacity:0;text-shadow:0 2px 6px #000,0 0 10px var(--c2);}',
+    '.on ._bi2-quote{animation:bi2fadeIn .5s ease 1.4s forwards;}',
+    '._bi2-bars:before,._bi2-bars:after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:3;transition:height .45s cubic-bezier(.3,1,.3,1);}',
+    '._bi2-bars:before{top:0;}._bi2-bars:after{bottom:0;}',
+    '.on._bi2-bars:before,.on._bi2-bars:after{height:6vh;}',
+    '._bi2-pt{position:absolute;top:-6vh;left:var(--x);width:var(--s);height:var(--s);opacity:0;will-change:transform;}',
+    '.on ._bi2-pt{animation:bi2fall var(--d) linear var(--w) infinite;}',
+    '._bi2-pt.up{top:auto;bottom:-4vh;}',
+    '.on ._bi2-pt.up{animation-name:bi2rise;}',
+    // 台灣:震撼加強
+    '._bi2-bolt{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;}',
+    '._bi2-crack{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;opacity:0;}',
+    '._bi2-crack path{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;filter:drop-shadow(0 0 6px var(--c));}',
+    '.on ._bi2-crack{animation:bi2fadeIn .1s linear .1s forwards;}',
+    '.on ._bi2-crack path{animation:bi2draw .5s ease-out .12s forwards;}',
+    '.on ._bi2-crack path:nth-child(2){animation-delay:.25s;}.on ._bi2-crack path:nth-child(3){animation-delay:.4s;}',
+    '.on ._bi2-bolt.b1{animation:bi2bolt .9s steps(1) .02s;}',
+    '.on ._bi2-bolt.b2{animation:bi2bolt .9s steps(1) 2.05s;}',
+    '._bi2-stamp{position:absolute;left:50%;top:22%;font-size:max(40px,13vmin);font-weight:900;color:#ff2a2a;letter-spacing:.12em;white-space:nowrap;',
+    '  -webkit-text-stroke:max(2px,.5vmin) #fff;paint-order:stroke fill;text-shadow:0 0 30px #ff0000,0 6px 0 #400;opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-8deg);}',
+    '.on ._bi2-stamp{animation:bi2stamp .45s cubic-bezier(.3,1.6,.5,1) 2s forwards,bi2stampOut .4s ease 3.7s forwards;}',
+    '.on._bi2-tw ._bi2-stage{animation:bi2quake .55s linear .1s,bi2quake .5s linear 2.02s,bi2quakeS 1.6s linear 2.6s;}',
+    '.on._bi2-jp ._bi2-stage,.on._bi2-eg ._bi2-stage{animation:bi2quake .45s linear .15s;}',
+    '.on._bi2-tw ._bi2-boss img,.on._bi2-tw ._bi2-boss .emo{animation:bi2slam .55s cubic-bezier(.25,1.5,.45,1) forwards,bi2push 5s ease-out .6s forwards;}',
+    '._bi2-vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,0,0,.55) 100%);}',
+    '.on ._bi2-vig{animation:bi2pulse 1s ease-in-out .3s infinite;}',
+    '.on._bi2-tw ._bi2-flash{animation:bi2flash .5s ease-out .12s,bi2flashR .5s ease-out 2.02s;}',
+    '._bi2-skip{position:absolute;top:16px;right:16px;z-index:9;padding:10px 16px;font-size:16px;font-weight:700;background:rgba(20,20,30,.72);border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:1px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}',
+    '@keyframes bi2fadeIn{to{opacity:1}}',
+    '@keyframes bi2spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}',
+    '@keyframes bi2sun{to{opacity:1;transform:scale(1)}}',
+    '@keyframes bi2tapeL{to{transform:translateX(0) rotate(-4deg)}}',
+    '@keyframes bi2tapeR{to{transform:translateX(0) rotate(-4deg)}}',
+    '@keyframes bi2tapeOut{from{transform:translateX(0) rotate(-4deg);opacity:1}to{transform:translateX(0) rotate(-4deg) scaleY(0);opacity:0}}',
+    '@keyframes bi2slam{0%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}55%{opacity:1;transform:translate(-50%,-50%) scale(.94)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
+    '@keyframes bi2fromL{0%{opacity:0;transform:translate(-160%,-50%) scale(1.2)}60%{opacity:1;transform:translate(-44%,-50%) scale(.97)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
+    '@keyframes bi2fromR{0%{opacity:0;transform:translate(60%,-50%) scale(1.2)}60%{opacity:1;transform:translate(-56%,-50%) scale(.97)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
+    '@keyframes bi2breathe{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-51.5%) scale(1.03)}}',
+    '@keyframes bi2flash{0%{opacity:.95}100%{opacity:0}}',
+    '@keyframes bi2flashR{0%{opacity:.85;background:#ff3030}100%{opacity:0;background:#ff3030}}',
+    '@keyframes bi2ring{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(5.5)}}',
+    '@keyframes bi2slash{0%{transform:rotate(-14deg) scaleX(0);opacity:1}60%{transform:rotate(-14deg) scaleX(1);opacity:1}100%{transform:rotate(-14deg) scaleX(1);opacity:0}}',
+    '@keyframes bi2up{to{opacity:1;transform:translateY(0)}}',
+    '@keyframes bi2fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),112vh) rotate(540deg)}}',
+    '@keyframes bi2rise{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-100vh) scale(.3)}}',
+    '@keyframes bi2push{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}',
+    '@keyframes bi2pulse{0%,100%{opacity:.25}50%{opacity:.9}}',
+    '@keyframes bi2draw{to{stroke-dashoffset:0}}',
+    '@keyframes bi2bolt{0%{opacity:1}12%{opacity:0}22%{opacity:1}34%{opacity:0}100%{opacity:0}}',
+    '@keyframes bi2stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}',
+    '@keyframes bi2stampOut{to{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(-8deg)}}',
+    '@keyframes bi2quake{0%,100%{transform:translate(0,0)}10%{transform:translate(-14px,9px)}20%{transform:translate(12px,-10px)}30%{transform:translate(-10px,-6px)}40%{transform:translate(9px,8px)}55%{transform:translate(-6px,4px)}70%{transform:translate(4px,-4px)}85%{transform:translate(-2px,2px)}}',
+    '@keyframes bi2quakeS{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}}'
+  ].join('\n');
+
+  function _ensureCss(){
+    if(document.getElementById('_bi2-css')) return;
+    var s = document.createElement('style'); s.id = '_bi2-css'; s.textContent = _CSS;
+    (document.head || document.body).appendChild(s);
+  }
+  function _hexA(hex, a){
+    var h = String(hex).replace('#', ''); if(h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function _particles(kind, c){
+    var html = '', n = kind === 'tw' ? 16 : 12, i;
+    try{ if(document.body.classList.contains('lxps-lite')) n = Math.round(n / 2); }catch(_){}   // 流暢模式:粒子減半
+    for(i = 0; i < n; i++){
+      var x = (Math.random() * 100).toFixed(1) + '%', s, d = (2.6 + Math.random() * 2.2).toFixed(2) + 's',
+          w = (Math.random() * 2.4).toFixed(2) + 's', dx = ((Math.random() - .5) * 30).toFixed(1) + 'vw', bg;
+      if(kind === 'jp'){ s = (1.2 + Math.random() * 1.4).toFixed(2) + 'vmin'; bg = 'background:' + c + ';border-radius:60% 0 60% 0;opacity:.8;'; html += '<i class="_bi2-pt" style="--x:'+x+';--s:'+s+';--d:'+d+';--w:'+w+';--dx:'+dx+';'+bg+'"></i>'; }
+      else if(kind === 'eg'){ s = (.5 + Math.random() * .8).toFixed(2) + 'vmin'; bg = 'background:#ffd98a;border-radius:50%;box-shadow:0 0 6px #ffcf4a;'; html += '<i class="_bi2-pt up" style="--x:'+x+';--s:'+s+';--d:'+d+';--w:'+w+';--dx:'+dx+';'+bg+'"></i>'; }
+      else { s = (.5 + Math.random() * 1).toFixed(2) + 'vmin'; bg = 'background:#ffb347;border-radius:50%;box-shadow:0 0 8px ' + c + ',0 0 3px #fff;'; html += '<i class="_bi2-pt up" style="--x:'+x+';--s:'+s+';--d:'+d+';--w:'+w+';--dx:'+dx+';'+bg+'"></i>'; }
+    }
+    return html;
+  }
+  function _bg(cfg){
+    var c = cfg.color;
+    if(cfg.kind === 'jp') return 'background:radial-gradient(ellipse at 50% 44%,' + _hexA(c, .35) + ' 0%,#1a0610 45%,#05020a 100%);';
+    if(cfg.kind === 'eg') return 'background:radial-gradient(ellipse at 50% 40%,#7a4a10 0%,#3a1e06 45%,#0d0602 100%);';
+    return 'background:radial-gradient(ellipse at 50% 46%,' + _hexA(c, .45) + ' 0%,#2a0404 38%,#050000 100%);';
+  }
+
+  // ── 播放:回傳 true = 已接手(之後一定會呼叫 onDone 一次);false = 沒接手 ──
+  window._bi2Play = function(key, onDone){
+    var cfg = null;
+    try{ cfg = _cfgOf(String(key || '')); }catch(_){ cfg = null; }
+    if(!cfg) return false;
+    var _done = false, ov = null, timers = [];
+    function _finish(){
+      if(_done) return; _done = true;
+      timers.forEach(function(t){ try{ clearTimeout(t); }catch(_){} });
+      try{ document.removeEventListener('keydown', _onKey, true); }catch(_){}
+      try{ if(ov) ov.style.opacity = '0'; }catch(_){}
+      try{ onDone(); }catch(_){}
+      setTimeout(function(){ try{ if(ov && ov.parentNode) ov.parentNode.removeChild(ov); }catch(_){} }, 460);
+    }
+    function _onKey(e){ if(e && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')){ try{ e.preventDefault(); }catch(_){} _finish(); } }
+    try{
+      _ensureCss();
+      var c = cfg.color, c2 = _hexA(c, .28);
+      ov = document.createElement('div');
+      ov.id = '_bi2';
+      ov.className = '_bi2-' + cfg.kind + ' _bi2-bars';
+      ov.style.setProperty('--c', c); ov.style.setProperty('--c2', c2);
+      var bossHtml = '';
+      cfg.bosses.forEach(function(b, i){
+        var pos = cfg.bosses.length > 1 ? (i === 0 ? ' bL' : ' bR') : '';
+        bossHtml += '<div class="_bi2-boss' + pos + '"><div class="_bi2-glow"></div>'
+          + (b.img ? '<img alt="" draggable="false" data-emo="' + _esc(b.emoji) + '" src="' + _esc(b.img) + '">' : '<div class="emo">' + _esc(b.emoji) + '</div>')
+          + '</div>';
+      });
+      var extra = '', front = '';
+      if(cfg.kind === 'jp'){
+        extra = '<div class="_bi2-sun" style="background:radial-gradient(circle,#ff3b2f 0%,#c8141e 62%,rgba(200,20,30,0) 70%);"></div>';
+      } else if(cfg.kind === 'eg'){
+        extra = '<div class="_bi2-sun" style="background:radial-gradient(circle,#fff2b0 0%,#ffcf4a 40%,rgba(255,170,40,0) 70%);"></div>';
+      } else {
+        var bolt = function(cls, d){ return '<svg class="_bi2-bolt ' + cls + '" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="' + d + '" fill="none" stroke="#fff" stroke-width=".7" style="filter:drop-shadow(0 0 2px ' + c + ')"/></svg>'; };
+        front = bolt('b1', 'M18 0 L24 18 L16 22 L27 44 L21 47 L30 66')
+          + bolt('b2', 'M82 0 L76 15 L85 20 L72 41 L79 44 L68 62')
+          + '<svg class="_bi2-crack" viewBox="0 0 1000 460" preserveAspectRatio="none">'
+          + '<path d="M500 460 L470 380 L520 330 L480 250 L530 190 L505 120"/>'
+          + '<path d="M500 460 L380 420 L330 360 L220 350 L150 290 L40 270"/>'
+          + '<path d="M500 460 L620 410 L690 370 L780 375 L860 300 L980 285"/></svg>'
+          + '<div class="_bi2-stamp">' + _esc(cfg.stamp || '魔 王 降 臨') + '</div><div class="_bi2-vig"></div>';
+      }
+      ov.innerHTML =
+        '<div class="_bi2-stage">'
+        + '<div class="_bi2-bg" style="' + _bg(cfg) + '"></div>'
+        + '<div class="_bi2-rays"></div>' + extra
+        + '<div class="_bi2-ring"></div><div class="_bi2-ring r2"></div>'
+        + (cfg.kind === 'jp' ? '<div class="_bi2-slash"></div>' : '')
+        + bossHtml + front + _particles(cfg.kind, c)
+        + '<div class="_bi2-flash"></div>'
+        + '<div class="_bi2-name"><div class="_bi2-sub">' + _esc(cfg.sub) + '</div>'
+        + '<div class="_bi2-title">' + _esc(cfg.title) + '</div>'
+        + (cfg.quote ? '<div class="_bi2-quote">「' + _esc(cfg.quote) + '」</div>' : '') + '</div>'
+        + '<div class="_bi2-tape _bi2-t1"><span>' + _esc(cfg.tape) + '</span></div>'
+        + '<div class="_bi2-tape _bi2-t2"><span>' + _esc(cfg.tape) + '</span></div>'
+        + '</div>';
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = '_bi2-skip'; btn.textContent = '⏭ 跳過動畫';
+      btn.addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} _finish(); });
+      ov.appendChild(btn);
+      // 圖片載入失敗 → 換成表情符號
+      Array.prototype.forEach.call(ov.querySelectorAll('img'), function(im){
+        im.addEventListener('error', function(){
+          try{ var d = document.createElement('div'); d.className = 'emo'; d.textContent = im.getAttribute('data-emo') || '👹'; im.parentNode.replaceChild(d, im); }catch(_){}
+        });
+      });
+      document.body.appendChild(ov);
+      document.addEventListener('keydown', _onKey, true);
+      // BGM:直接起「這場 BOSS 戰本來要播的那首」(與戰鬥同一判斷,進戰鬥無縫銜接)
+      try{
+        var bgm = null;
+        try{ if(typeof _detectCurrentBgm === 'function') bgm = _detectCurrentBgm(); }catch(_){}
+        if(!bgm || bgm === 'bgm-adv-scene') bgm = { japan:'bgm-japan-boss', egypt:'bgm-egypt-boss', taiwan:'bgm-taiwan-boss' }[cfg.stage];
+        if(bgm && typeof bgmFadeTo === 'function') bgmFadeTo(bgm, 300);
+      }catch(_){}
+      try{ if(typeof playSfx === 'function') playSfx(cfg.kind === 'tw' ? 'sfx-thunder-fury' : 'sfx-gong', 0.6); }catch(_){}
+      requestAnimationFrame(function(){ try{ ov.style.opacity = '1'; }catch(_){} });
+      // 開場警示帶先跑 → 立繪載好(或最多 1.3 秒)再「砸」進場
+      var t0 = Date.now(), started = false;
+      function _go(){
+        if(started || _done) return; started = true;
+        var wait = Math.max(0, 650 - (Date.now() - t0));
+        timers.push(setTimeout(function(){
+          if(_done) return;
+          try{ ov.classList.add('on'); }catch(_){}
+          try{ if(typeof playSfx === 'function') playSfx(cfg.kind === 'tw' ? 'sfx-earthquake' : 'sfx-explode', 0.55); }catch(_){}
+          if(cfg.kind === 'tw') timers.push(setTimeout(function(){ try{ if(!_done && typeof playSfx === 'function') playSfx('sfx-explode', 0.7); }catch(_){} }, 2000));
+          timers.push(setTimeout(_finish, cfg.dur));
+        }, wait));
+      }
+      var imgs = ov.querySelectorAll('img'), left = imgs.length;
+      if(!left) _go();
+      Array.prototype.forEach.call(imgs, function(im){
+        if(im.complete){ if(--left <= 0) _go(); return; }
+        var f = function(){ if(--left <= 0) _go(); };
+        im.addEventListener('load', f); im.addEventListener('error', f);
+      });
+      timers.push(setTimeout(_go, 1300));
+      timers.push(setTimeout(_finish, 1300 + cfg.dur + 2500));   // 硬上限保險
+    }catch(_e){ _finish(); }
+    return true;
+  };
+  window._bi2Keys = function(){
+    var out = _JP.map(function(n){ return { k:'JP:' + n, name:n }; }).concat([{ k:'EG', name:'法老王 ＆ 埃及豔后' }]);
+    try{ Object.keys(TAIWAN_BOSSES).forEach(function(id){ out.push({ k:'TW:' + id, name:TAIWAN_BOSSES[id].name }); }); }catch(_){}
+    return out;
+  };
+})();
 
 function advStartBattle(){
   // ★ v3.16.34 — BOSS 登場動畫hook:偵測本場是否為本批 BOSS,是則先播動畫,播完再重入續跑戰鬥。
