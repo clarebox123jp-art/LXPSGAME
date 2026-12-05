@@ -1718,7 +1718,7 @@
       //   兩者都「先落地」:即使下面延後到打完戰鬥才重載,基線/計數也已寫入,迴圈保護語意不變。
       try{ localStorage.setItem('_lxpsAuthRestoreSeen', String(ts)); }catch(_ePersist){}
       try{ sessionStorage.setItem('lxps_quiet_reload', String(Date.now())); }catch(_eQr){}   // ★ v5.305.0 這次自動重整後,純提醒類視窗不再重播
-      try{ var _ck='_lxpsAuthReloadCnt_'+(window._gUserId||'nouid'); var _cc=(parseInt(sessionStorage.getItem(_ck)||'0',10)||0)+1; sessionStorage.setItem(_ck,String(_cc)); }catch(_eCnt){}
+      try{ window._lxpsArCntBump(); }catch(_eCnt){}   // ★ v5.581.0 斷路器改成「10 分鐘內」計數(舊版只增不減,同分頁 3 次老師改動後就永久不擋)
       // ★ v3.16.82 — 戰鬥中不硬重載(老師需求:學生練到一半的進度別被「老師更新資料」中斷而回溯)。
       //   比照既有「即時版本更新」延後機制(_isInBattleNow + _flushPendingUpdateIfAny):戰鬥中先提示「打完回關卡選擇自動套用」,
       //   輪詢等玩家回到非戰鬥畫面再重載;附 15 分鐘最長等待保險,偵測異常時超時也會重載(吃權威雲端,絕不永久卡在過時資料)。
@@ -1745,6 +1745,25 @@
       try{ if(typeof _showInGameToast === 'function') _showInGameToast('🎁 老師更新了你的帳號資料,正在重新載入以套用最新進度…', '#88dd88', 2200); }catch(_){}
       setTimeout(_doAuthReload, 1800);
     };
+    /* ★ v5.581.0 — 老師改動重載斷路器:只數「最近 10 分鐘內」的重載次數(防無限重載迴圈的原意不變);
+       舊版 sessionStorage 計數只增不減 ⇒ 同一分頁經過 3 次老師改動後,之後的老師改動永遠擋不住舊資料寫回。
+       值格式 "次數|第一次時間";舊格式(純數字)視為已過期。 */
+    window._lxpsArCnt = function(){
+      try{
+        var v = String(sessionStorage.getItem('_lxpsAuthReloadCnt_' + (window._gUserId || 'nouid')) || '');
+        var p = v.split('|'); if(p.length < 2) return 0;
+        var n = parseInt(p[0], 10) || 0, t0 = parseInt(p[1], 10) || 0;
+        if(!t0 || (Date.now() - t0) > 10 * 60 * 1000) return 0;
+        return n;
+      }catch(_){ return 0; }
+    };
+    window._lxpsArCntBump = function(){
+      try{
+        var k = '_lxpsAuthReloadCnt_' + (window._gUserId || 'nouid'), n = window._lxpsArCnt(), t0 = Date.now();
+        if(n > 0){ var p = String(sessionStorage.getItem(k) || '').split('|'); t0 = parseInt(p[1], 10) || t0; }
+        sessionStorage.setItem(k, (n + 1) + '|' + t0);
+      }catch(_){}
+    };
     /* ★ v5.523.0 — 給存檔守門 _lxpsStaleWriteBlocked 用:存檔「當下」就發現雲端有比本機更新的老師改動戳記時,
        直接走同一套「鎖存＋重新載入」(不必等即時監聽送達)。沿用監聽的同一個斷路器(同分頁最多 3 次),
        超過就回 false ⇒ 守門不擋(維持舊行為,絕不讓學生卡在永遠不能存檔)。 */
@@ -1752,7 +1771,7 @@
       try{
         if(window._authoritativeReloadTriggered) return true;
         var _cnt = 0;
-        try{ _cnt = parseInt(sessionStorage.getItem('_lxpsAuthReloadCnt_' + (window._gUserId || 'nouid')) || '0', 10) || 0; }catch(_eC){}
+        try{ _cnt = window._lxpsArCnt(); }catch(_eC){}
         if(_cnt >= 3) return false;
         window._authoritativeReloadTriggered = true;
         _onAuthoritativeRestore(ts);
@@ -1782,7 +1801,7 @@
         try{ var _persRA = parseInt(localStorage.getItem('_lxpsAuthRestoreSeen') || '0', 10); if(!isNaN(_persRA) && _persRA > _seenRA) _seenRA = _persRA; }catch(_ePR){}
         // ★ v3.16.24 — 硬性斷路器:同一分頁同帳號權威重載達 3 次後不再重載(防任何殘留迴圈·寧可手動重整也不卡死)。
         var _arCnt = 0;
-        try{ _arCnt = parseInt(sessionStorage.getItem('_lxpsAuthReloadCnt_' + (window._gUserId || 'nouid')) || '0', 10) || 0; }catch(_eAC){}
+        try{ _arCnt = window._lxpsArCnt(); }catch(_eAC){}
         if(_cloudRA > 0 && _cloudRA > _seenRA && !window._authoritativeReloadTriggered && _arCnt < 3){
           window._authoritativeReloadTriggered = true;
           _onAuthoritativeRestore(_cloudRA);
@@ -2045,12 +2064,31 @@
   window._lxpsBumpCloudBase = function(t){
     try{ t = +t || 0; if(t > (+window._lxpsCloudBaseAt || 0)) window._lxpsCloudBaseAt = t; }catch(_){}
   };
+  // ★ v5.523.0/v5.581.0 老師改動戳記守門(獨立出來,給 _lxpsStaleWriteBlocked 在保險絲之前呼叫)
+  window._lxpsGmStampBlocked = function(existing, where){
+    try{
+      var _gmRA = +(existing && existing._authoritativeRestoreAt) || 0;
+      if(_gmRA > 0 && typeof window._lxpsAuthRestoreFromSave === 'function'){
+        var _gmSeen = +window._mySessionRestoreSeen || 0;
+        try{ var _gmPs = parseInt(localStorage.getItem('_lxpsAuthRestoreSeen') || '0', 10); if(!isNaN(_gmPs) && _gmPs > _gmSeen) _gmSeen = _gmPs; }catch(_){}
+        if(_gmRA > _gmSeen && window._lxpsAuthRestoreFromSave(_gmRA)){
+          console.error('🛡️ [老師改動守門 v5.523.0] 拒絕寫入 ' + where + ' — 雲端有本台沒看過的老師改動,改為重新載入最新進度',
+            { cloudRestoreAt: new Date(_gmRA).toLocaleString(), seen: _gmSeen ? new Date(_gmSeen).toLocaleString() : '(無)' });
+          return true;
+        }
+      }
+    }catch(_eGmRA){}
+    return false;
+  };
   window._lxpsStaleWriteBlocked = function(existing, where, uid){
     try{
       if(!uid || uid !== window._gUserId) return false;          // 只守「自己帳號」的寫入(GM 改別人帳號不受影響)
-      if(window._lxpsStaleGuardOff) return false;               // 本頁已觸發過重整保險絲 ⇒ 不再擋(絕不讓學生卡在不能存檔)
       if(window._lxpsStaleBlocked) return true;
       if(!existing || typeof existing !== 'object') return false;
+      // ★ v5.581.0 老師改動戳記檢查移到「重整保險絲」之前:保險絲只關掉「別台裝置比較新」的判斷,
+      //   老師的改動(收回/救回/發獎)一律要擋(它有自己的 10 分鐘斷路器,不會卡死)。
+      if(window._lxpsGmStampBlocked(existing, where)) return true;
+      if(window._lxpsStaleGuardOff) return false;               // 本頁已觸發過重整保險絲 ⇒ 不再擋(絕不讓學生卡在不能存檔)
       var _mySid = window._mySessionId;
       var _base = +window._lxpsCloudBaseAt || 0;
       // ★ v5.473.0 乙(2026-11-29 張書語存檔退回):本台這次「沒有成功從雲端讀到」存檔(基準=0),記憶體可能是本機舊備份
@@ -2063,20 +2101,9 @@
       /* ★ v5.523.0(老師「GM 獎勵不可被舊存檔蓋回」)— 老師改動戳記守門:
          雲端這份文件的 _authoritativeRestoreAt(GM 補償/發獎/還原時蓋的)比本台載入時看過的還新 ⇒
          本台記憶體裡沒有這次老師的改動,這次存檔會把剛發的知識幣/背包蓋回舊值 ⇒ 擋下並走「鎖存＋重新載入」。
-         舊版只靠即時監聽事後發現,監聽送達之前的那一次存檔擋不到;且監聽觸發 3 次後就不再重載,之後的存檔照樣蓋掉。 */
-      try{
-        var _gmRA = +existing._authoritativeRestoreAt || 0;
-        if(_gmRA > 0 && typeof window._lxpsAuthRestoreFromSave === 'function'){
-          var _gmSeen = +window._mySessionRestoreSeen || 0;
-          try{ var _gmPs = parseInt(localStorage.getItem('_lxpsAuthRestoreSeen') || '0', 10); if(!isNaN(_gmPs) && _gmPs > _gmSeen) _gmSeen = _gmPs; }catch(_){}
-          if(_gmRA > _gmSeen && window._lxpsAuthRestoreFromSave(_gmRA)){
-            console.error('🛡️ [老師改動守門 v5.523.0] 拒絕寫入 ' + where + ' — 雲端有本台沒看過的老師改動,改為重新載入最新進度',
-              { cloudRestoreAt: new Date(_gmRA).toLocaleString(), seen: _gmSeen ? new Date(_gmSeen).toLocaleString() : '(無)' });
-            return true;
-          }
-        }
-      }catch(_eGmRA){}
-      if(!_mySid) return false;                                 // 沒有 session ⇒ 不判定(交給其他守門)
+         舊版只靠即時監聽事後發現,監聽送達之前的那一次存檔擋不到;且監聽觸發 3 次後就不再重載,之後的存檔照樣蓋掉。
+         ★ v5.581.0 本段搬到上面 _lxpsGmStampBlocked(保險絲之前)。 */
+      if(!_mySid) return false;                                // 沒有 session ⇒ 不判定(交給其他守門)
       // 主檔帶有登入權:本台的登入已確認送達,但雲端登入權已是別台 ⇒ 本台其實已被踢(監聽斷線沒收到通知),不准再寫
       if(where === 'main' && window._sessionClaimConfirmed === true
          && existing.activeSession && existing.activeSession !== _mySid
@@ -2461,7 +2488,9 @@
           // 讀一次既有主文件,供「倒退守門」+「unlockedHeroes 聯集」共用(避免重複 getDoc)
           let _exGate = null;
           try {
-            const _exSnapGate = await getDoc(doc(_fbDb, 'players', uid));
+            // ★ v5.581.0 學生存檔一律向伺服器讀(getDocFromServer):離線時 getDoc 會回本機快取的舊主檔,
+            //   守門看不到老師的新改動就放行、寫入排隊到連線後蓋掉老師改動。讀不到伺服器 ⇒ 走下面的「保守拒絕」。
+            const _exSnapGate = await ((!_adminForce && typeof getDocFromServer === 'function') ? getDocFromServer : getDoc)(doc(_fbDb, 'players', uid));
             _exGate = _exSnapGate.exists() ? (_exSnapGate.data() || {}) : null;
           } catch(_eRead){
             // ★ v3.13.90(乙-1)— 比對用讀取失敗 → 無法確認是否倒退 → 保守拒絕整份存檔(非管理員救援)
@@ -4308,6 +4337,14 @@
              && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing, 'live', uid)){
             return { written: false, reason: 'stale_session', rejectReasons: [] };
           }
+          // ★ v5.581.0 也看主檔的老師改動戳記(有些老師工具只蓋主檔;舊平板寫 live 一樣要擋)
+          if(!(data && (data._adminForceRestore || data._adminRescueSignal)) && uid === window._gUserId
+             && typeof window._lxpsGmStampBlocked === 'function'){
+            const _mSnapL = await tx.get(doc(_fbDb, 'players', uid));
+            if(_mSnapL.exists() && window._lxpsGmStampBlocked(_mSnapL.data(), 'live(主檔戳記)')){
+              return { written: false, reason: 'stale_session', rejectReasons: [] };
+            }
+          }
           // ★ v5.473.0 甲 — live 槽也不准大幅倒退(三槽合併時消耗品取最新的槽,live 被舊資料蓋掉一樣會害到主檔)
           if(!(data && (data._adminForceRestore || data._adminRescueSignal))
              && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_existing, data, uid)){
@@ -4567,6 +4604,11 @@
         const _liveSnap2 = await getDoc(_liveRef2);
         if(_liveSnap2.exists()){
           const _existing2 = _liveSnap2.data() || {};
+          // ★ v5.581.0 沒摘要的路徑也要過「過時裝置/老師改動」守門(原本完全跳過)
+          if(!(data && (data._adminForceRestore || data._adminRescueSignal))
+             && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing2, 'live', uid)){
+            return false;
+          }
           // 皮膚/選擇聯集
           if(data && (data.heroPortraitUnlocked || data.heroPortraitChoice)){
             const _patch = {};
@@ -4593,7 +4635,7 @@
             return false;
           }
         }
-      } catch(_eNoSum) { console.warn('[v3.11.3 無摘要保險] 雲端比對失敗,仍允許寫入', _eNoSum); }
+      } catch(_eNoSum) { console.warn('[v3.11.3 無摘要保險] 雲端比對失敗 ⇒ v5.581.0 起不寫(讀不到雲端就不拿本機資料蓋)', _eNoSum); return false; }
       await setDoc(doc(_fbDb, 'players', uid, 'saves', 'live'), _noSumWriteData, { merge: true });
       return true;
     } catch(e) {
@@ -4734,6 +4776,14 @@
         if(_existing && !(data._adminForceRestore || data._adminRescueSignal)
            && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing, 'safe', uid)){
           return { written: false, reason: 'stale_session', prevSummary: _existing._dataSummary || null, newSummary: data._dataSummary || null };
+        }
+        // ★ v5.581.0 也看主檔的老師改動戳記(有些老師工具只蓋主檔;舊平板寫 safe 一樣要擋)
+        if(!(data._adminForceRestore || data._adminRescueSignal) && uid === window._gUserId
+           && typeof window._lxpsGmStampBlocked === 'function'){
+          const _mSnapS = await tx.get(doc(_fbDb, 'players', uid));
+          if(_mSnapS.exists() && window._lxpsGmStampBlocked(_mSnapS.data(), 'safe(主檔戳記)')){
+            return { written: false, reason: 'stale_session', prevSummary: _existing ? (_existing._dataSummary || null) : null, newSummary: data._dataSummary || null };
+          }
         }
         // ★ v5.473.0 甲 — safe 槽同樣不准大幅倒退
         if(_existing && !(data._adminForceRestore || data._adminRescueSignal)
@@ -7595,6 +7645,8 @@
         if(Array.isArray(keptOut)) keptOut.push({ name: n, own: gmOk[n], foreign: foreign[n], gm: 1 });
         return false;
       }
+      // ★ v5.581.0 老師課堂親自確認持有(封存證據來源 teacher)⇒ 一律保留,不比時間
+      try{ var _tp = d && d._plProof && d._plProof[n]; if(Array.isArray(_tp) && _tp[1] === 'teacher'){ if(Array.isArray(keptOut)) keptOut.push({ name: n, own: +_tp[0] || 1, foreign: foreign[n], gm: 1 }); return false; } }catch(_eTp){}
       if(early[n] > 0 && early[n] < foreign[n]){   // ★ v5.545.0 本人較早就有 ⇒ 保留
         if(Array.isArray(keptOut)) keptOut.push({ name: n, own: early[n], foreign: foreign[n] });
         return false;
@@ -7613,7 +7665,7 @@
     var by = (window._fbUser && window._fbUser.email) || 'admin', now = Date.now();
     var r = await window._lxpsAdminApplyAllSlots(uid, function(d, slot){
       return window._lxpsSlotGrantHeroesPatch(d, names, {
-        at: now, source: 'admin_grant', by: by, uid: uid, slot: slot,
+        at: now, source: 'admin_grant', by: by, uid: uid, slot: slot, restoreGrowth: true,
         reason: '老師確認合法(汙染清理名單)', extra: { teacherConfirmed: true }
       });
     }, { label: '老師確認合法', stampRestore: false, lastAction: { type: 'teacher_confirm', count: names.length, at: now, by: by } });
@@ -7726,7 +7778,7 @@
   // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
   //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;
   //   打開工具先讀快取;版本不同才要求重新清查。
-  window._LXPS_PLC_RULE = 'v5.580.0';   /* ★ v5.580.0 命星帳本本人抽到的時間也算本人較早持有(P1HT4g 10 位 SSR 誤收)｜★ v5.545.0 本人較早就有的保留(只收可能真汙染)｜★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
+  window._LXPS_PLC_RULE = 'v5.581.0';   /* ★ v5.581.0 老師課堂確認持有(gm_heroProof src=teacher)一律保留 ｜★ v5.580.0 命星帳本本人抽到的時間也算本人較早持有(P1HT4g 10 位 SSR 誤收)｜★ v5.545.0 本人較早就有的保留(只收可能真汙染)｜★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
   window._fbAdminPlcCacheLoad = async function(){
     var sn = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'));
     if(!sn.exists()) return null;
@@ -11643,7 +11695,8 @@
         equipmentData: _gd, equipmentData_s: JSON.stringify(_gd),
         _equipUnlockHistory: _hist, _equipUnlockHistory_s: JSON.stringify(_hist)
       };
-      if(_t.label === '主檔'){ _patch._authoritativeRestoreAt = _now; _mainCount = Object.keys(_gd.instances).length; }
+      _patch._authoritativeRestoreAt = _now;   // ★ v5.581.0 三槽都蓋(舊平板寫 live/safe 也擋得到;同一時間值不會重整迴圈)
+      if(_t.label === '主檔'){ _mainCount = Object.keys(_gd.instances).length; }
       await setDoc(_t.ref, _patch, { merge: true });
       _wrote.push(_t.label);
     }
@@ -11710,7 +11763,7 @@
         equipmentData: _gd, equipmentData_s: JSON.stringify(_gd),
         _equipUnlockHistory: _hist, _equipUnlockHistory_s: JSON.stringify(_hist)
       };
-      if(_t.label === '主檔') _patch._authoritativeRestoreAt = _now;
+      _patch._authoritativeRestoreAt = _now;   // ★ v5.581.0 三槽都蓋
       await setDoc(_t.ref, _patch, { merge: true });
       _wrote.push(_t.label);
     }
@@ -14134,6 +14187,16 @@
     }catch(_){}
     return at;
   };
+  // ★ v5.581.0 被收回英雄的培養備份 { 英雄: { at, g: { 養成表: 值 } } },最多留 300 隻(最新的)
+  window._lxpsGrowthStashRead = function(d){
+    try{ var p = (d && typeof d._heroGrowthStash_s === 'string' && d._heroGrowthStash_s) ? JSON.parse(d._heroGrowthStash_s) : null; if(p && typeof p === 'object' && !Array.isArray(p)) return p; }catch(_){}
+    return {};
+  };
+  window._lxpsGrowthStashStr = function(o){
+    var ks = Object.keys(o || {});
+    if(ks.length > 300){ ks.sort(function(a, b){ return (+(o[b] && o[b].at) || 0) - (+(o[a] && o[a].at) || 0); }); var k2 = {}; ks.slice(0, 300).forEach(function(k){ k2[k] = o[k]; }); o = k2; }
+    return JSON.stringify(o || {});
+  };
   window._lxpsSlotRemoveHeroesPatch = function(d, names, meta){
     d = d || {}; meta = meta || {};
     var _list = (Array.isArray(names) ? names : []).filter(Boolean);
@@ -14147,15 +14210,21 @@
       _patch.unlockedHeroes = _kept;
       try{ _patch.unlockedHeroes_s = JSON.stringify(_kept); }catch(_){}
     }
+    // ★ v5.581.0 收回前把培養(技能/爆發/天賦/經驗/素質/膠囊/等級)備份到 _heroGrowthStash_s,
+    //   老師之後救回時可以原樣還原(舊版只還得回等級,培養永久消失)。
+    var _gStash = window._lxpsGrowthStashRead(d), _gHit = false;
     window._LXPS_GROWTH_KEYS.forEach(function(k){
       var _src = _lxpsSlotObj(d, k);
       if(!_src) return;
       var _o = Object.assign({}, _src); var _hit = false;
-      _list.forEach(function(n){ if(n in _o){ delete _o[n]; _hit = true; } });
+      _list.forEach(function(n){ if(n in _o){
+        try{ var _gv = JSON.parse(JSON.stringify(_o[n])); var _ge = _gStash[n]; if(!_ge || _ge.at !== _now) _ge = _gStash[n] = { at: _now, g: {} }; _ge.g[k] = _gv; _gHit = true; }catch(_eGs){}
+        delete _o[n]; _hit = true; } });
       if(!_hit) return;
       _patch[k] = _o;
       try{ _patch[k+'_s'] = JSON.stringify(_o); }catch(_){}
     });
+    if(_gHit){ try{ _patch._heroGrowthStash_s = window._lxpsGrowthStashStr(_gStash); }catch(_eGs2){} }
     var _tre = _lxpsSlotObj(d, 'taiwanTreasureData');
     if(_tre){
       var _tc = {}; var _tHit = false;
@@ -14213,6 +14282,25 @@
     });
     _patch.heroLevels = _lvo;
     try{ _patch.heroLevels_s = JSON.stringify(_lvo); }catch(_){}
+    // ★ v5.581.0 老師救回/確認時,把收回當時備份的培養原樣還原(該槽現在沒有這隻的培養才還;等級取較高)
+    if(meta.restoreGrowth){
+      try{
+        var _gs = window._lxpsGrowthStashRead(d), _gsHit = false;
+        _list.forEach(function(n){
+          var _ge = _gs[n]; if(!_ge || !_ge.g) return;
+          Object.keys(_ge.g).forEach(function(k){
+            if(window._LXPS_GROWTH_KEYS.indexOf(k) < 0) return;
+            if(k === 'heroLevels'){ var _lv0 = Math.min(50, +_ge.g[k] || 0); if(_lv0 > (+_lvo[n] || 0)){ _lvo[n] = _lv0; _patch.heroLevels = _lvo; _patch.heroLevels_s = JSON.stringify(_lvo); } return; }
+            var _cur = _patch[k] || Object.assign({}, _lxpsSlotObj(d, k) || {});
+            if(n in _cur) return;
+            _cur[n] = _ge.g[k]; _patch[k] = _cur;
+            try{ _patch[k + '_s'] = JSON.stringify(_cur); }catch(_){}
+          });
+          delete _gs[n]; _gsHit = true;
+        });
+        if(_gsHit) _patch._heroGrowthStash_s = window._lxpsGrowthStashStr(_gs);
+      }catch(_eGr){ console.warn('[培養還原 v5.581.0] 失敗(英雄照樣救回,只少培養)', _eGr); }
+    }
     var _hist = _lxpsSlotArr(d, '_heroUnlockHistory');
     _hist = _hist ? _hist.slice() : [];
     _list.forEach(function(n){
@@ -14981,7 +15069,7 @@
         });
         var _p = window._lxpsSlotGrantHeroesPatch(d, _names, {
           at:_now, by:_adminEmail, uid:uid, slot:slot, levels:_want,
-          source:'admin_grant',
+          source:'admin_grant', restoreGrowth:true,   // ★ v5.581.0 連培養一起還
           extra:{ auditRestored:true, restoredBy:_adminEmail },
           reason:'帳號救援·永久復原系統誤判回收的英雄'
         });
@@ -22605,7 +22693,7 @@
       }catch(_eTdA){ console.warn('[UR 券回收] 券實例同步失敗(背包已扣・下次登入對帳會自行收斂)', _eTdA); }
       // ★ 主檔蓋 _authoritativeRestoreAt：在線學生會走乾淨重載，
       //   擋掉「本機殘留券被 autosave 整包寫回三槽」那條復活路徑。
-      if(_t.label === '主檔') _patch._authoritativeRestoreAt = _now;
+      _patch._authoritativeRestoreAt = _now;   // ★ v5.581.0 三槽都蓋(原本只蓋主檔 ⇒ 舊平板可從 live/safe 寫回已收回的券)
       await setDoc(_t.ref, _patch, { merge: true });
       _wrote.push(_t.label);
     }
@@ -22730,7 +22818,7 @@
         var _tdB = window._lxpsRevokeTicketInstInSlot(_d, _thisRemoved);
         if(_tdB){ _patch.ticketData = _tdB; _patch.ticketData_s = JSON.stringify(_tdB); }
       }catch(_eTdB){ console.warn('[泛化券回收] 券實例同步失敗(背包已扣・下次登入對帳會自行收斂)', _eTdB); }
-      if(_t.label === '主檔') _patch._authoritativeRestoreAt = _now;
+      _patch._authoritativeRestoreAt = _now;   // ★ v5.581.0 三槽都蓋
       await setDoc(_t.ref, _patch, { merge: true });
       _wrote.push(_t.label);
     }
@@ -24847,7 +24935,8 @@
             if(_battleSnapRaw){
               const _snap = JSON.parse(_battleSnapRaw);
               // 只搶救「有效快照」:有 stage 且 < 24 小時
-              const _isValid = _snap && _snap.stage
+              // ★ v5.581.0 快照必須標明主人就是前一位(沒標主人的舊快照或別人的一律不搬,防共用平板把甲的戰鬥記到乙)
+              const _isValid = _snap && _snap.stage && _snap.ownerUid && _snap.ownerUid === _lastUid
                 && (_snap.ts && (Date.now() - _snap.ts) < 24*60*60*1000)
                 && _snap.battleState && _snap.battleState.p1 && _snap.battleState.p1.length;
               if(_isValid){
@@ -25298,7 +25387,8 @@
         // 驗證 handoff 內容並寫回 adv_battle_snap
         if(_handoff && _handoff.snap){
           const _hSnap = _handoff.snap;
-          const _isValid = _hSnap.stage
+          // ★ v5.581.0 只收「主人就是我」的快照(舊版沒標主人的 handoff 可能是別人的戰鬥 ⇒ 不收)
+          const _isValid = _hSnap.stage && _hSnap.ownerUid === user.uid
             && (_hSnap.ts && (Date.now() - _hSnap.ts) < 24*60*60*1000)
             && _hSnap.battleState && _hSnap.battleState.p1 && _hSnap.battleState.p1.length;
           if(_isValid){

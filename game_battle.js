@@ -74080,6 +74080,10 @@ function _saveBattleRoundSnapshot(){
         };
       }
     }catch(_eWbSnap){ console.warn('[v5.447.0 龍王戰快照]', _eWbSnap); }
+    // ★ v5.581.0 共用平板:沒有登入帳號(閒置自動登出後、離開頁面又觸發存檔)就不存;快照標上主人 uid,
+    //   換帳號搬移 handoff 時只搬「主人就是前一位」的快照(防甲的戰鬥被記到乙)。
+    if(!window._gUserId) return;
+    snap.ownerUid = window._gUserId;
     localStorage.setItem('adv_battle_snap', JSON.stringify(snap));
     // ★ v4.47.0 任務D — 快照寫入診斷 log(每回合一筆·供 BUG 回報 console 追溯快照最後存在時間點)
     try{ console.log('[續戰診斷 v4.47.0] 已存戰鬥快照 stage=' + snap.stage + ' round=' + snap.round + (snap.isArena ? ' (鬥技場)' : '')); }catch(_){}
@@ -89071,6 +89075,12 @@ function _advCheckCrashRecovery(){
     const snap = JSON.parse(raw);
     if(!snap || !snap.stage){
       try{ console.log('[續戰診斷 v4.47.0] 快照內容無效(無 stage)→ 不彈續戰提示'); }catch(_){}
+      return;
+    }
+    // ★ v5.581.0 快照有標主人、而且不是目前登入的帳號 ⇒ 別人的戰鬥,清掉不續
+    if(snap.ownerUid && window._gUserId && snap.ownerUid !== window._gUserId){
+      try{ console.warn('[續戰診斷 v5.581.0] 快照主人不是目前帳號 ⇒ 清除並不彈續戰提示'); }catch(_){}
+      try{ localStorage.removeItem('adv_battle_snap'); }catch(_){}
       return;
     }
     // 超過24小時的快照忽略

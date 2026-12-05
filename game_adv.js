@@ -23963,6 +23963,12 @@ window._lxpsCloudInstantUnlock = function(patch, label){
     const _fns = window._fbFns;
     if(!_uid || !window._fbDb || !_fns || typeof _fns.updateDoc !== 'function' || typeof _fns.doc !== 'function') return;
     if(!patch || typeof patch !== 'object' || Object.keys(patch).length === 0) return;
+    // ★ v5.581.0 與 gameCloudSave 同一套「記憶體是誰的」守門:分頁已讓位、記憶體屬於別的帳號、被踢/過時/老師改動待重載 ⇒ 不寫
+    if(window._lxpsTabYielded || window._kickedFromSession || window._lxpsStaleBlocked || window._authoritativeReloadTriggered) return;
+    if(window._memoryOwnerUid && window._memoryOwnerUid !== _uid){
+      try{ console.warn('⛔ [即時寫入 v5.581.0] 記憶體擁有者與登入帳號不同 ⇒ 不寫', label || ''); }catch(_){}
+      return;
+    }
     // 管理員擁有全部,不需即時寫(避免無謂寫入)
     try{ if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return; }catch(_){}
     const _ref = _fns.doc(window._fbDb, 'players', _uid);

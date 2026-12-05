@@ -17,6 +17,25 @@
 // ════════════════════════════════════════════════════════════════════════
 
 window.GAME_CHANGELOG = [
+  // v5.581.0 — 存檔守門補強(共用平板/換裝置)＋老師課堂確認持有(GM 專用,adminOnly)
+  // ★ v5.581.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.559.0 那筆退場。
+  {
+    ver: 'v5.581.0',
+    date: '2026-12-06',
+    adminOnly: true,
+    title: '🛡 存檔守門補強＋老師課堂確認持有',
+    brief: [
+      '🛡 共用平板、換裝置玩更安全:老師(GM)改過的存檔,三個存檔位置都會記號,沒重新整理的舊平板寫不回去;離線時不會用舊資料蓋雲端;換帳號不會接到上一位同學的戰鬥。',
+      '✅ 老師在課堂上親自確認的英雄會永久記錄,汙染清查一律保留,不會再被收走。',
+      '♻ 被收走的英雄,收走時會先備份等級與技能培養;救回時自動還原。'
+    ],
+    items: [
+      '★ v5.581.0【守門】game_cloud.js GM 裝備發放/刪除、UR 卷收回、背包收回四處寫三槽時都蓋 _authoritativeRestoreAt(原本只蓋主檔);live/safe 交易同時讀主檔,主檔有老師戳記且本機未載入 ⇒ 擋;抽出 _lxpsGmStampBlocked,放在保險絲 _lxpsStaleGuardOff 之前(保險絲不再關掉老師戳記);斷路器 _lxpsAuthReloadCnt 改 10 分鐘視窗(count|firstAt);live 無摘要路徑也走 _lxpsStaleWriteBlocked,讀取失敗改不寫;主檔閘門讀取非 GM 改 getDocFromServer(離線不寫)。',
+      '★ v5.581.0【換帳號】game_battle.js 戰鬥快照加 ownerUid,續戰檢查不符即丟棄;game_cloud.js 換帳號交接要求快照 ownerUid 相符;game_adv.js _lxpsCloudInstantUnlock 在分頁讓出/被踢/守門擋下/重新載入中/記憶體擁有者不符時不寫。',
+      '★ v5.581.0【證據】gm_heroProof src=teacher(老師課堂確認)永不被覆蓋;_plReclaimList 遇 teacher 證據一律保留;幻影清查分析認 teacher 證據為強證據;救回/回收前自動 proofSaveOne 封存該生證據;殭屍清查跳過老師發放(_lxpsLedgerGmGranted)與 teacher 證據的英雄;_LXPS_PLC_RULE → v5.581.0。',
+      '★ v5.581.0【培養備份】_lxpsSlotRemoveHeroesPatch 收回時把等級/技能/爆發/天賦/經驗存進 _heroGrowthStash_s(上限 300 筆);_fbAdminRestoreLostHeroes/_fbAdminPlTeacherConfirm 帶 restoreGrowth:該槽沒有培養才還原,等級取大(上限 50),用過即刪。'
+    ],
+  },
   // v5.580.0 — GM 幻影英雄清查・一鍵救回＋汙染回收認得命星帳本(GM 專用,adminOnly)
   // ★ v5.580.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.558.0 那筆退場。
   {
@@ -327,23 +346,7 @@ window.GAME_CHANGELOG = [
       '★ v5.560.0【說明頁】C.renderInfo():即時讀 ADV_STAGES(desc/starsRange)、ADV_CONFIDENCE_DROP_MULT、_GEAR_DROP_CFG、HERO_DB.exp×0.1%(爆發果實)、ADV_BOSS_VARIANTS/TAIWAN_BOSSES/_TWI/_CN2、TAIWAN_TREASURES、_japanCheckUnlock、_heroLevels;只寫在結算程式內的機率集中於 R 表並註明出處。純顯示層,零機制改動。'
     ],
   },
-  // v5.559.0 — 近期活動新增台灣第三章《部族傳說》與六位傳說勇士、新至寶介紹(玩家公告)
-  // ★ v5.559.0 — 日誌固定保留 20 筆(鐵律),本輪新增 ⇒ 最舊的 v5.540.0 那筆退場。
-  {
-    ver: 'v5.559.0',
-    date: '2026-12-05',
-    title: '🪶 近期活動新增「台灣第三章・部族傳說」介紹',
-    brief: [
-      '🪶 「🎉 近期活動與新角色」最上面多了一張新介紹卡:台灣第三章《部族傳說》6 段原住民族傳說關卡(泰雅、布農、阿美、排灣、魯凱、達悟)。',
-      '🏹 每一關都看得到傳說故事、試煉 BOSS、建議等級,以及通關後會加入的傳說勇士(SSR)的天賦與招式。',
-      '💎 6 件新至寶也都整理好了:基本能力加成,還有裝備給對應勇士才有的專屬效果。部族羈絆、動漫風立繪與傳說原畫造型也一起介紹。',
-      '🗺 台灣地圖「第三章」分頁的副標改成「部族傳說 ★9」,和新的難度星級一致。'
-    ],
-    items: [
-      '★ v5.559.0【介紹卡】game_battle.js 近期活動主題清單置頂新增 id:twi「NEW!台灣第三章《部族傳說》・六位傳說勇士」,詳細內容 buildTwiTribeSection():全部即時讀 hero_db.js window._TWI(heroes/bosses/treasure.excl/lore)與 _TWI_CLASSIC_SKINS,星級、建議等級、至寶效果零手抄;_TWI 不存在時整張不列出。簡單風/精緻風雙版;卡尾附「各部落版本不同、勇士為傳說角色非真實人物、尊重文化」提醒。純顯示層,零機制改動。',
-      '★ v5.559.0【副標】依老師 12-05「台灣地圖『第三章』分頁的副標『部族傳說 ★6』改成★9」:game_adv.js 台灣地圖章節分頁第三章副標 ★6→★9(v5.557.0 星級重算後第三章 6 關皆為★9)。'
-    ],
-  },
+  // v5.559.0 — 近期活動新增台灣第三章《部族傳說》與六位傳說勇士、新至寶介紹(玩家公告)(已退場;v5.581.0 那輪移除)
   // v5.558.0 — 部族傳說 4 位勇士「傳說原畫」造型補上舊畫風爆發動畫(玩家公告)(已退場;v5.580.0 那輪移除)
   // v5.557.0 — 全部關卡難度星級統一重算(玩家公告)(已退場;v5.579.0 那輪移除)
   // v5.556.0 — 部族傳說 6 位勇士的動漫風立繪有新爆發動畫(玩家公告)(已退場;v5.578.0 那輪移除)
