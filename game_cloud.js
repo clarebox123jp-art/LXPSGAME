@@ -6331,6 +6331,16 @@
       return function(){};
     }
   };
+  /* ★ v5.576.0 GM 版面調整(Ctrl+U / 影音設定選單;ui_layout.js)— GM 版面調整的雲端讀寫(ui_layout.js 使用)。
+     gameConfig/uiLayout:已發布版面(登入者可讀、只有 GM 能寫,沿用 gameConfig 既有規則);
+     gameConfig/gm_uiLayoutHist:最近 20 次發布紀錄(gm_ 前綴＝只有 GM 能讀寫)。 */
+  window._fbUiLayout = {
+    get: function(){ return getDoc(doc(_fbDb, 'gameConfig', 'uiLayout')).then(function(s){ return s.exists() ? s.data() : null; }); },
+    watch: function(cb, onErr){ return onSnapshot(doc(_fbDb, 'gameConfig', 'uiLayout'), function(s){ cb(s.exists() ? s.data() : null); }, function(e){ if(onErr) onErr(e); }); },
+    save: function(x){ return setDoc(doc(_fbDb, 'gameConfig', 'uiLayout'), x); },
+    histGet: function(){ return getDoc(doc(_fbDb, 'gameConfig', 'gm_uiLayoutHist')).then(function(s){ return s.exists() ? s.data() : null; }); },
+    histSave: function(x){ return setDoc(doc(_fbDb, 'gameConfig', 'gm_uiLayoutHist'), x); }
+  };
 
   // ══════════════════════════════════════════════════════════════════
   // ★ v3.29.0 — 🎓 課堂獎勵加成(GM 開關·gameConfig/classRewardBoost)後端讀取
