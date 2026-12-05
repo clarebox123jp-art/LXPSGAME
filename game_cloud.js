@@ -7518,9 +7518,61 @@
         [e.f, e.l, e.w].forEach(function(v){ v = +v || 0; if(v > cut && (!(out[n] > 0) || v < out[n])) out[n] = v; });
       });
     });
+    // ★ v5.580.0(玩家回報 P1HT4g「米鈴、鳳凰等 10 位 SSR 是我原本就有的」被汙染回收收走)
+    //   永久擁有證明 10/19(v5.280.0)才開始記、取得歷程只留 200 筆 ⇒ 半年前自己抽到的紀錄早被擠掉,
+    //   只剩共用平板混進來的別人紀錄 ⇒ 被誤判汙染。命星帳本(constellationData.hist)也有本人抽到的時間:
+    //   本人 uid、k='get'(召喚/召喚卷抽到同一隻)⇒ 那個時間點本人一定已經擁有這隻,也算「本人最早持有」。
+    //   d._plCstHist(選填):呼叫端放合併後的命星 hist 陣列。
+    try{
+      (Array.isArray(d && d._plCstHist) ? d._plCstHist : []).forEach(function(h){
+        if(!h || h.k !== 'get' || !h.h) return;
+        if(!h.uid || String(h.uid).slice(0, 12) !== u12) return;
+        var s = String(h.s || '');
+        if(!(s === 'summon' || s.indexOf('ticket_') === 0)) return;
+        var v = +h.at || 0;
+        if(v > cut && (!(out[h.h] > 0) || v < out[h.h])) out[h.h] = v;
+      });
+    }catch(_eCst){}
+    // ★ v5.580.0(老師 2026-12-06「取得紀錄只留 200 筆讓我誤判好多學生,要永久記住他們真正自己獲得的角色」)
+    //   本人獨立證據也算「本人最早持有」:
+    //   d._plArena = { 英雄: 最早出戰時間 }(鬥技場 arenaBattles,伺服器端以登入帳號寫,6 月起)
+    //   d._plProof = { 英雄: [時間, 來源] }(GM「📌 封存早期證據」存在 gameConfig/gm_heroProof_<uid> 的永久副本,不會被擠掉)
+    //   主檔 _activityHistory 本人 uid、帶 hero 欄的紀錄(例:代表英雄滿等獎勵)
+    var _put = function(n, v){ v = +v || 0; if(n && v > cut && (!(out[n] > 0) || v < out[n])) out[n] = v; };
+    try{ var _ar = (d && d._plArena) || {}; Object.keys(_ar).forEach(function(n){ _put(n, _ar[n]); }); }catch(_eAr){}
+    try{ var _pf = (d && d._plProof) || {}; Object.keys(_pf).forEach(function(n){ var x = _pf[n]; _put(n, Array.isArray(x) ? x[0] : x); }); }catch(_ePf){}
+    try{ _plArr(d || {}, '_activityHistory').forEach(function(e){ if(e && e.hero && e.uid && String(e.uid).slice(0, 12) === u12) _put(e.hero, e.at); }); }catch(_eAc){}
     return out;
   };
   window._lxpsPlOwnEarliest = _plOwnEarliest;
+  // 鬥技場出戰 → { uid: { 英雄: 最早時間 } };封存證據 → { uid: { 英雄: [時間, 來源] } }(全校一次讀,給清查/回收判定用)
+  window._lxpsPlLoadArena = async function(uid){
+    var out = {};
+    try{
+      var col = collection(_fbDb, 'arenaBattles');
+      var snap = await getDocs(uid ? query(col, where('uid', '==', uid)) : col);
+      snap.forEach(function(ds){
+        var v = ds.data() || {}, u = String(v.uid || ''), ts = +v.ts || 0;
+        if(!u || !(ts > 0) || !Array.isArray(v.heroes)) return;
+        var m = out[u] || (out[u] = {});
+        v.heroes.forEach(function(h){ var n = (h && typeof h === 'object') ? (h.name || h.n || '') : String(h || ''); if(n && (!m[n] || ts < m[n])) m[n] = ts; });
+      });
+    }catch(e){ console.warn('[汙染判定] 鬥技場紀錄讀取失敗(只少這項證據)', e); }
+    return out;
+  };
+  window._lxpsPlLoadProof = async function(uid){
+    var out = {};
+    try{
+      if(uid){
+        var s = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_heroProof_' + uid));
+        if(s.exists()){ try{ out[uid] = JSON.parse((s.data() || {}).h_s || '{}') || {}; }catch(_){ } }
+      }else{
+        var all = await getDocs(collection(_fbDb, 'gameConfig'));
+        all.forEach(function(ds){ if(ds.id.indexOf('gm_heroProof_') === 0){ try{ out[ds.id.slice(13)] = JSON.parse((ds.data() || {}).h_s || '{}') || {}; }catch(_){ } } });
+      }
+    }catch(e){ console.warn('[汙染判定] 封存證據讀取失敗(只少這項證據)', e); }
+    return out;
+  };
   var _plReclaimList = function(d, u12, keptOut){
     var own = {}, foreign = {};
     _plArr(d, '_heroUnlockHistory').forEach(function(e){
@@ -7584,6 +7636,8 @@
     if(typeof _fbDb === 'undefined' || !_fbDb) throw new Error('_fbDb 未就緒');
     if(typeof onProg === 'function') onProg('讀取全校主檔中…(約 1 分鐘)');
     var snap = await getDocs(collection(_fbDb, 'players'));
+    if(typeof onProg === 'function') onProg('讀取鬥技場出戰紀錄與封存證據中…');
+    var _arA = await window._lxpsPlLoadArena(''), _pfA = await window._lxpsPlLoadProof('');   // ★ v5.580.0 本人獨立證據
     var who = {}, rows = [], total = 0, scanned = 0;
     snap.forEach(function(ds){ try{ var d = ds.data() || {}; who[String(ds.id).slice(0, 12)] = { uid: ds.id, name: String(d.displayName || d.name || ''), email: String(d.email || '') }; }catch(_){} });
     snap.forEach(function(ds){
@@ -7591,6 +7645,9 @@
       try{
         var uid = ds.id, u12 = String(uid).slice(0, 12), d = ds.data() || {};
         d._plU12 = u12;
+        if(_arA[uid]) d._plArena = _arA[uid];
+        if(_pfA[uid]) d._plProof = _pfA[uid];
+        try{ if(typeof d.constellationData_s === 'string' && d.constellationData_s && typeof window._lxpsCstMerge === 'function'){ var _cm = window._lxpsCstMerge([d.constellationData_s]); if(_cm && Array.isArray(_cm.hist)) d._plCstHist = _cm.hist; } }catch(_eCh){}   // ★ v5.580.0 命星帳本本人抽到的時間也算本人較早持有
         var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
         var keepS = _plKeepSet(d);
         var _ownEarlyK = [];   // ★ v5.545.0 本人較早就有、保留不收的
@@ -7669,7 +7726,7 @@
   // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
   //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;
   //   打開工具先讀快取;版本不同才要求重新清查。
-  window._LXPS_PLC_RULE = 'v5.545.0';   /* ★ v5.545.0 本人較早就有的保留(只收可能真汙染)｜★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
+  window._LXPS_PLC_RULE = 'v5.580.0';   /* ★ v5.580.0 命星帳本本人抽到的時間也算本人較早持有(P1HT4g 10 位 SSR 誤收)｜★ v5.545.0 本人較早就有的保留(只收可能真汙染)｜★ v5.525.0 SSR/UR 汙染一律回收 */ var _plcRuleOld = 'v5.524.4';   /* ★ v5.524.4 老師發放改認學生收件箱 ⇒ 舊清查結果作廢 */   // ⚠ 汙染清理/UR 對帳判定標準有改時要跟著改,舊快取就會被標成過期
   window._fbAdminPlcCacheLoad = async function(){
     var sn = await getDocFromServer(doc(_fbDb, 'gameConfig', 'gm_plclean_cache'));
     if(!sn.exists()) return null;
@@ -13939,8 +13996,8 @@
   // 修法:所有 GM 端增刪一律走本函式。builder 收到「該槽自己的資料」、回傳「該槽自己的 patch」
   //   ⇒ 三槽各自計算。★★ 不可改成「同一份 patch 寫三槽」★★ —— 那會把主檔的值倒灌進
   //   live/safe,把學生在別台剛練的等級/剛拿的道具整組蓋掉。
-  // ⚠ 只有主檔蓋 _authoritativeRestoreAt(在線學生走既有 piece3 乾淨重載);live/safe 蓋了
-  //   只會讓畫面重複閃(同 v5.92.0 裁定)。
+  // ⚠ 主檔蓋 _authoritativeRestoreAt(在線學生走既有 piece3 乾淨重載);★ v5.580.0 起 live/safe 也蓋同一個值
+  //   (給存檔守門擋舊平板寫回備用槽用;即時監聽只聽主檔,不會多閃 —— 原 v5.92.0「只蓋主檔」已不適用)。
   // ⚠ savedAt 預設不動:純移除不碰消耗型欄位,亂 bump 會讓剛寫的槽變「最新槽」,
   //   反而讓該槽較舊的背包/知識幣被當權威。只有動到 playerBackpack 的呼叫端才傳 bumpSavedAt:true。
   // ⚠ 主檔失敗 = 整支 throw(不留半套);live/safe 失敗只記紅字,回傳值帶得出來讓 UI 提醒老師重試。
@@ -13985,6 +14042,13 @@
           _patch._adminForceRestore = true;
           if(opts.rescueSignal) _patch._adminRescueSignal = opts.rescueSignal;
           if(opts.lastAction)   _patch._adminLastAction   = opts.lastAction;
+        } else if(opts.stampRestore !== false){
+          // ★ v5.580.0(老師 2026-12-06「不可以再讓沒有重新整理的舊資料覆蓋新存檔」)— live/safe 也蓋同一個老師改動戳記。
+          //   實案 P1HT4g:12/4 汙染回收三槽都收乾淨了,之後一台沒重新整理的舊平板存檔,主檔被守門擋下(主檔有戳記),
+          //   但 live/safe 沒戳記、且槽裡 _saveSid 還是那台舊平板自己的 ⇒ 守門判「本台自己寫的」放行 ⇒ 10 隻回收英雄被寫回兩個備用槽。
+          //   蓋了之後 _lxpsStaleWriteBlocked 寫 live/safe 時一樣看得到「本台沒看過的老師改動」⇒ 擋下並重新載入。
+          //   同一個時間值 ⇒ 重新載入後的基線(三槽戳記取最大)剛好等於它,不會重複重載;即時監聽只聽主檔,畫面不會多閃。
+          _patch._authoritativeRestoreAt = _now;
         }
         if(opts.bumpSavedAt === true) _patch.savedAt = _now;
         await setDoc(_t.ref, _patch, { merge: true });
