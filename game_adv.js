@@ -45934,6 +45934,10 @@ function _lxpsSumTier(r){
       var t = (typeof TAIWAN_TREASURES === 'object' && TAIWAN_TREASURES[r.treasureId]) || {};
       return ({ mythic:'UR', legend:'SSR', legendary:'SSR', epic:'SR', rare:'R' })[t.rarity] || 'SSR';
     }
+    if(r.kind === 'gear'){   /* ★ v5.589.0 裝備依稀有度上框色:稀有=藍、史詩=紫、傳說=金、神話=彩虹 */
+      var gr = ''; try{ gr = (GEAR_DB[r.gearItemId] || {}).r || ''; }catch(_){}
+      return ({ rare:'R', epic:'SR', legend:'SSR', mythic:'UR' })[gr] || 'R';
+    }
     if(r._dupConverted && r._dupTier) return r._dupTier;
     return r.isRare ? 'R' : 'N';
   }catch(_){ return 'N'; }
@@ -46045,7 +46049,28 @@ function _lxpsSumCss(){
     'body.gc-tall .lxsr2-row:not(.one) .lxsr2-nm{font-size:23px;}body.gc-tall .lxsr2-row:not(.one) .lxsr2-qty{font-size:24px;}body.gc-tall .lxsr2-row:not(.one) .lxsr2-chip{font-size:16px;}body.gc-tall .lxsr2-row:not(.one) .lx-sumstars.sm{font-size:21px;}body.gc-tall .lxsr2-tt{font-size:44px;}body.gc-tall .lxsr2-sub,body.gc-tall .lxsr2-dup{font-size:23px;}body.gc-tall .lxsr2-tier{font-size:20px;}',
     '.lxsr2-btn{position:relative;z-index:2;padding:12px 56px;font-size:26px;font-weight:800;letter-spacing:4px;color:#fff;cursor:pointer;font-family:inherit;',
     'background:linear-gradient(135deg,rgba(110,80,210,.9),rgba(160,110,240,.9));border:2px solid rgba(225,195,255,.9);border-radius:12px;box-shadow:0 0 18px rgba(180,130,255,.55);',
-    'opacity:0;animation:newHeroOvFadeIn .4s ease-out var(--d) both;}'
+    'opacity:0;animation:lxsr2BtnIn .4s ease-out var(--d) both;}',
+    /* ★ v5.589.0 根因修正:舊寫法借用 game_battle.js 的 newHeroOvFadeIn,那段動畫只有「小力/幼兒園小孩新英雄公告」跑過才存在
+       ⇒ 沒看過那個公告的人,確認鈕永遠 opacity:0 看不見(老師 12-06「每日一抽卡在獎勵畫面離不開」)。改用自己的動畫。 */
+    '@keyframes lxsr2BtnIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
+    '@keyframes newHeroOvFadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}',
+    '.lxsr2-btn.lxsr2-force{opacity:1 !important;animation:none !important;}',
+    '#lxsr2-safe-x{position:fixed;right:14px;bottom:14px;z-index:2147483000;padding:12px 30px;font-size:20px;font-weight:900;letter-spacing:3px;color:#fff;cursor:pointer;border-radius:12px;border:2px solid #fff;background:linear-gradient(135deg,#7a4fe0,#b06cff);box-shadow:0 0 0 3px rgba(150,100,255,.6),0 6px 18px rgba(0,0,0,.45);font-family:inherit;}',
+    /* 裝備:稀有度字樣 */
+    '.lxsr2-c.k-gear .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#eef6ff 0%,#d3e6fb 55%,#a9c6ea 100%);}',
+    '.lxsr2-c.k-gear.t-SR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.96),rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6efff 0%,#e2d3fb 55%,#bfa4ea 100%);}',
+    '.lxsr2-c.k-gear.t-SSR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,240,.98),rgba(255,250,220,0) 70%),linear-gradient(180deg,#fff8e4 0%,#f8e2b0 55%,#dfb56a 100%);}',
+    '.lxsr2-c.k-gear.t-UR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.98),rgba(255,255,255,0) 70%),linear-gradient(180deg,#fff0fb 0%,#e8e2ff 45%,#cfe9ff 100%);}',
+    '.lxsr2-c.k-gear .lxsr2-gimg{position:absolute;left:8%;right:8%;top:16%;height:46%;display:flex;align-items:center;justify-content:center;}',
+    '.lxsr2-c.k-gear .lxsr2-gimg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(30,20,60,.35));}',
+    '.lxsr2-c.k-gear .lxsr2-gimg span{font-size:56px;line-height:1;}',
+    '.lxsr2-row.one .lxsr2-c.k-gear .lxsr2-gimg span{font-size:120px;}',
+    '.lxsr2-gtag{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;padding:2px 10px;border-radius:99px;font-size:15px;font-weight:900;letter-spacing:1px;color:#fff;background:var(--gc,#4aa8ff);border:1.5px solid #fff;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 0 10px var(--gc,#4aa8ff);}',
+    '.lxsr2-row.one .lxsr2-gtag{font-size:22px;padding:3px 16px;}',
+    '.lxsr2-c.k-gear .lxsr2-tier{font-size:19px;letter-spacing:2px;-webkit-text-stroke:3.5px rgba(18,10,40,.9);paint-order:stroke fill;text-shadow:0 2px 4px rgba(0,0,0,.5);}',
+    '.lxsr2-c.k-gear.t-R .lxsr2-tier{color:#8fe4ff;}.lxsr2-c.k-gear.t-SR .lxsr2-tier{color:#d6b0ff;}.lxsr2-c.k-gear.t-SSR .lxsr2-tier{color:#ffd166;}.lxsr2-c.k-gear.t-UR .lxsr2-tier{color:#fff;}',
+    '.lxsr2-row.one .lxsr2-c.k-gear .lxsr2-tier{font-size:30px;}',
+    '.lxsr2-c.t-UR .lxsr2-gtag{background:linear-gradient(90deg,#ff5ea8,#ffb627,#33d6ff,#a06bff);}'
   ].join('');
   (document.head || document.documentElement).appendChild(st);
 }
@@ -46066,7 +46091,14 @@ function _lxpsSumCardHtml(r, i, n, single){
     nm = T.name || r.name; starKey = T.rarity || '';
     if(T.iconUrl){ kind = 'obj'; art = '<img class="lxsr2-img" src="' + _lxpsSumEsc(T.iconUrl) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';"><div class="lxsr2-emo" style="display:none">' + (r.icon || '🏆') + '</div>'; }
   } else if(r.kind === 'gear'){
-    nm = r.name; try{ starKey = (GEAR_DB[r.gearItemId] || {}).r || ''; }catch(_){}
+    nm = r.name; var gd = null; try{ gd = GEAR_DB[r.gearItemId] || null; starKey = (gd || {}).r || ''; }catch(_){}
+    /* ★ v5.589.0 老師「抽到裝備要顯示裝備的圖片,還要有不同稀有度的文字和顏色框」 */
+    var gIco = (gd && gd.icon) || r.icon || '🛡️', gRar = null; try{ gRar = (typeof GEAR_RARITY !== 'undefined' && gd) ? GEAR_RARITY[gd.r] : null; }catch(_){}
+    var gImg = (gd && gd.img) ? ('./' + encodeURIComponent(gd.img) + '?v=1') : '';
+    kind = 'gear';
+    art = '<div class="lxsr2-gimg">' + (gImg ? '<img src="' + _lxpsSumEsc(gImg) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\';"><span style="display:none">' + gIco + '</span>' : '<span>' + gIco + '</span>') + '</div>';
+    if(gRar) chips += '<div class="lxsr2-gtag" style="--gc:' + gRar.color + '">' + gRar.name + '裝備</div>';
+    if(gd && gd.n) nm = gd.n;
   }
   if(!nm) nm = String(r.name || '').replace(/\(.*?\)|（.*?）/g, '');
   if(!art){ kind = 'item'; var _ii = (r.id && typeof window._bpIconHtml === 'function' && window._bpItemImgUrl(r.id)) ? window._bpIconHtml(r.id, '1.25em', r.icon || '🎁') : (r.icon || '🎁'); art = '<div class="lxsr2-emo">' + _ii + '</div>'; }
@@ -46077,6 +46109,7 @@ function _lxpsSumCardHtml(r, i, n, single){
   var stars = '';
   try{ if(starKey && typeof window._rarSumStarsHtml === 'function') stars = window._rarSumStarsHtml(starKey, d + 0.55, false, true); }catch(_){}
   var tierTxt = (isHero || r.kind === 'rare_pet') ? tier : (r.kind === 'random_treasure' ? '至寶' : '');
+  if(r.kind === 'gear'){ try{ var _gr2 = GEAR_RARITY[(GEAR_DB[r.gearItemId] || {}).r]; if(_gr2) tierTxt = _gr2.name; }catch(_){} }
   var fxOn = (isHero || r.kind === 'rare_pet') && (tier === 'UR' || tier === 'SSR' || tier === 'SR'), pts = '';
   if(fxOn){ var np = single ? 20 : 11; for(var q = 0; q < np; q++){ var lft = -6 + Math.random() * 104, sz = (single ? 11 : 7) + Math.random() * (single ? 12 : 7);
     pts += '<i style="left:' + lft.toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--dx:' + ((Math.random() - 0.5) * 60).toFixed(0) + 'px;--du:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--dl:' + (Math.random() * 2).toFixed(2) + 's;bottom:' + (6 + Math.random() * 30).toFixed(0) + '%"></i>'; } }
@@ -46634,7 +46667,44 @@ function _lxpsSumResultsBuild(results){
   results.forEach(function(r, i){ row += _lxpsSumCardHtml(r, i, n, single); });
   var btnD = single ? 1.0 : (0.4 + n * 0.11 + 0.4);
   return '<div class="lxsr2-hd">' + h + '</div><div class="lxsr2-row' + (single ? ' one' : (n > 11 ? ' many' : '')) + '">' + row + '</div>'
-    + '<button class="lxsr2-btn" style="--d:' + btnD.toFixed(2) + 's" onclick="(function(){playSfx(\'sfx-confirm\',0.6);_dismissSummonResults();})()">確 認</button>';
+    + '<button class="lxsr2-btn" style="--d:' + btnD.toFixed(2) + 's" onclick="(function(){try{playSfx(\'sfx-confirm\',0.6);}catch(_){}_dismissSummonResults();})()">確 認</button>';
+}
+/* ★ v5.589.0 召喚結果保險(老師 12-06「每日一抽卡在獎勵結果畫面離不開」):
+   ①螢幕太矮(單抽大卡 330×627)⇒ 卡片列等比縮小,確認鈕一定留在畫面內;
+   ②確認鈕出現時間過了仍看不到/被擋/在畫面外 ⇒ 強制顯示,並在右下角補一顆固定的「確 認」。 */
+function _lxpsSumFitAndGuard(fx, n){
+  var fit = function(){
+    try{
+      var ov = fx.querySelector('.lxsr2-ov'), row = fx.querySelector('.lxsr2-row'), hd = fx.querySelector('.lxsr2-hd'), bt = fx.querySelector('.lxsr2-btn');
+      if(!ov || !row || !bt) return;
+      row.style.transform = ''; row.style.margin = '';
+      var cs = getComputedStyle(ov), gap = parseFloat(cs.rowGap || cs.gap) || 22;
+      var avail = ov.clientHeight - (hd ? hd.offsetHeight : 0) - bt.offsetHeight - gap * 2 - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 6;
+      var rh = row.offsetHeight;
+      if(rh > avail && avail > 60){
+        var k = Math.max(0.3, avail / rh);
+        row.style.transform = 'scale(' + k.toFixed(3) + ')'; row.style.transformOrigin = 'center center';
+        row.style.margin = (-(rh * (1 - k)) / 2).toFixed(1) + 'px 0';
+      }
+    }catch(_){}
+  };
+  try{ requestAnimationFrame(fit); setTimeout(fit, 300); }catch(_){ fit(); }
+  var btnD = (n === 1) ? 1.0 : (0.4 + n * 0.11 + 0.4);
+  setTimeout(function(){
+    try{
+      var bt = fx.querySelector('.lxsr2-btn'); if(!bt || !bt.isConnected) return;
+      var op = parseFloat(getComputedStyle(bt).opacity);
+      if(!(op > 0.6)) bt.classList.add('lxsr2-force');
+      var r = bt.getBoundingClientRect(), ok = r.width > 20 && r.height > 10 && r.top >= 0 && r.bottom <= (window.innerHeight || 9999) && r.left >= 0 && r.right <= (window.innerWidth || 9999);
+      if(ok){ var el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); ok = !!el && (el === bt || bt.contains(el)); }
+      if(!ok && !document.getElementById('lxsr2-safe-x')){
+        var sb = document.createElement('button'); sb.type = 'button'; sb.id = 'lxsr2-safe-x'; sb.textContent = '確 認';
+        sb.onclick = function(){ try{ playSfx('sfx-confirm', 0.6); }catch(_){} try{ _dismissSummonResults(); }catch(_){ try{ fx.innerHTML = ''; fx.style.display = 'none'; }catch(__){} } try{ sb.remove(); }catch(_){} };
+        document.body.appendChild(sb);
+        try{ console.warn('[v5.589.0 召喚結果保險] 確認鈕看不到 ⇒ 補右下角固定確認鈕', r); }catch(_){}
+      }
+    }catch(_){}
+  }, Math.round((btnD + 1.0) * 1000));
 }
 function _showSummonResults(results){
   const fx = document.getElementById('summon-fx-layer');
@@ -46647,6 +46717,7 @@ function _showSummonResults(results){
   /* ★ v5.578.0(2026-12-05・老師「召喚星空十連抽結果的翻卡增加自製翻書音效」)
      每張卡翻到一半(--d + 0.23s)播一聲合成翻頁(game_battle.js _lxpsSynth flip1~4 輪流,避開同聲 60ms 節流);
      卡片已被關掉就不播;沒有合成器時不出聲(不退回 mp3)。 */
+  if(_lxsr2Ok) try{ _lxpsSumFitAndGuard(fx, results.length); }catch(_eFg){}
   if(_lxsr2Ok) try{
     var _sfCards = fx.querySelectorAll('.lxsr2-c');
     Array.prototype.forEach.call(_sfCards, function(c, i){
@@ -46777,6 +46848,7 @@ function _dismissSummonResults(){
   try{ if(typeof window._lxpsInstantPersist === 'function') window._lxpsInstantPersist('召喚結果確認'); }catch(_){}
   const fx = document.getElementById('summon-fx-layer');
   if(fx){ fx.innerHTML = ''; fx.style.display = 'none'; }
+  try{ var _sx = document.getElementById('lxsr2-safe-x'); if(_sx) _sx.remove(); }catch(_){}   /* ★ v5.589.0 */
   // 解鎖按鈕
   const btn1 = document.getElementById('summon-1x-btn');
   const btn10 = document.getElementById('summon-10x-btn');
