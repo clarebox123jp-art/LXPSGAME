@@ -2091,19 +2091,82 @@
   //   _lxpsRevBase === null(還沒從雲端讀到)⇒ 不判定(交給「雲端沒讀到守門」)。
   window._lxpsRevBase = (typeof window._lxpsRevBase === 'number') ? window._lxpsRevBase : null;
   window._lxpsRevOf = function(d){ var r = d && +d._rev; return (r && isFinite(r) && r > 0) ? Math.floor(r) : 0; };
-  window._lxpsRevNext = function(){ return (typeof window._lxpsRevBase === 'number') ? window._lxpsRevBase + 1 : 0; };
+  /* ★ v5.583.0(老師手機一直跳「請先關閉其他裝置」根因)— 本頁自己的存檔不可以被當成「別人寫的」:
+     v5.582.0 主檔/live 兩個交易同時跑、或兩次存檔重疊(手機網路慢時常見)⇒ 第二個交易讀到「本頁剛寫、但還沒推進基準」的號碼
+     ⇒ 誤判成別台寫的 ⇒ 重整;10 分鐘兩次就跳「別的平板也開著」。
+     修法:① 每次存檔都拿「本頁沒用過」的新號碼(_lxpsRevMine 記本頁發出去的最大號碼,號碼不重複);
+          ② 雲端那份是「本頁這個登入編號」寫的,而且號碼是本頁發出去的 ⇒ 是自己的,不擋。
+     登入編號(_mySessionId)每頁不同,所以別的分頁/別台平板絕不會被當成自己。 */
+  window._lxpsRevMine = +window._lxpsRevMine || 0;
+  window._lxpsRevNext = function(){
+    if(typeof window._lxpsRevBase !== 'number') return 0;
+    var n = Math.max(window._lxpsRevBase, +window._lxpsRevMine || 0) + 1;
+    window._lxpsRevMine = n;
+    return n;
+  };
   window._lxpsRevCommit = function(r){ try{ r = +r || 0; if(r > 0 && typeof window._lxpsRevBase === 'number' && r > window._lxpsRevBase) window._lxpsRevBase = r; }catch(_){} };
+  window._lxpsRevIsMine = function(existing, rev){
+    try{
+      var _sid = window._mySessionId ? String(window._mySessionId).slice(0, 48) : '';
+      return !!(_sid && existing && existing._saveSid === _sid && rev > 0 && rev <= (+window._lxpsRevMine || 0));
+    }catch(_){ return false; }
+  };
   window._lxpsRevBlocked = function(existing, where){
     try{
       if(typeof window._lxpsRevBase !== 'number') return false;
       var _cur = window._lxpsRevOf(existing);
       if(_cur <= window._lxpsRevBase) return false;
+      if(window._lxpsRevIsMine(existing, _cur)) return false;   // ★ v5.583.0 本頁自己剛寫的(另一個交易還沒推進基準)⇒ 不擋
       console.error('🛡️ [存檔修訂號守門 v5.582.0] 拒絕寫入 ' + where + ' — 雲端修訂號 ' + _cur + ' 比本頁基準 ' + window._lxpsRevBase
         + ' 新(別的分頁/裝置/老師在本頁載入後寫過),改為重新載入最新進度');
       window._lxpsStaleBlocked = true;
       try{ var _exAt0 = +(existing && existing.savedAt) || 0; setTimeout(function(){ try{ window._lxpsOnStaleSession(where, _exAt0); }catch(_){} }, 0); }catch(_){}
       return true;
     }catch(_e){ return false; }
+  };
+  /* ★ v5.583.0 修訂號柵欄(換裝置/接管時用):把主檔的 _rev 推到「三槽最大 + 1」,只改號碼、不動存檔內容與 savedAt。
+     live/safe 寫入時也會比對主檔的修訂號 ⇒ 柵欄之前載入的任何分頁/平板(號碼都比柵欄小)三個槽都寫不進去。
+     讀不到雲端/逾時 ⇒ 回 0(登入照常,交給既有的登入權與交接守門)。 */
+  window._lxpsRevFence = async function(uid, sid){
+    try{
+      if(!uid || typeof _fbDb === 'undefined' || !_fbDb || typeof runTransaction !== 'function') return 0;
+      var _rd = (typeof getDocFromServer === 'function') ? getDocFromServer : getDoc;
+      var _tmo = function(ms, v){ return new Promise(function(r){ setTimeout(function(){ r(v); }, ms); }); };
+      var _slotRevs = await Promise.race([
+        Promise.all(['live', 'safe'].map(function(s){
+          return _rd(doc(_fbDb, 'players', uid, 'saves', s)).then(function(sn){ return (sn && sn.exists()) ? window._lxpsRevOf(sn.data()) : 0; }).catch(function(){ return 0; });
+        })),
+        _tmo(5000, [0, 0])
+      ]);
+      var _slotMax = 0;
+      (_slotRevs || []).forEach(function(r){ if(r > _slotMax) _slotMax = r; });
+      var _mainRef = doc(_fbDb, 'players', uid);
+      var _n = await Promise.race([
+        runTransaction(_fbDb, async function(tx){
+          var s = await tx.get(_mainRef);
+          if(!s.exists()) return 0;
+          var n = Math.max(window._lxpsRevOf(s.data()), _slotMax) + 1;
+          // _saveSid 也改成本台:舊頁面被擋過時本頁號碼可能剛好等於柵欄號碼,不能讓它把柵欄當成「自己寫的」(_lxpsRevIsMine 要求身分相同)
+          tx.update(_mainRef, { _rev: n, _revFenceAt: Date.now(), _revFenceSid: String(sid || '').slice(0, 48), _saveSid: String(sid || '').slice(0, 48) });
+          return n;
+        }).catch(function(e){ console.warn('[修訂號柵欄] 寫入失敗(登入照常)', e && (e.code || e.message)); return 0; }),
+        _tmo(6000, 0)
+      ]);
+      if(_n > 0) console.warn('🛡️ [修訂號柵欄 v5.583.0] 換裝置/接管:雲端修訂號推到 ' + _n + ' ⇒ 之前開著的分頁/平板之後的存檔一律寫不進雲端');
+      return _n || 0;
+    }catch(_e){ return 0; }
+  };
+  // ★ v5.583.0「在這台繼續(接管)」:記下旗標後重整 ⇒ 重整回來的登入視同親自登入(別台登出)＋修訂號柵欄＋讀雲端最新修訂版
+  window._lxpsTakeoverHere = function(){
+    try{
+      if(!window._gUserId) return false;
+      sessionStorage.setItem('lxps_takeover', JSON.stringify({ uid: String(window._gUserId), at: Date.now() }));
+      window._lxpsStaleBlocked = true;   // 重整前本頁絕不再寫雲端(記憶體可能是舊的)
+      try{ if(window._safeSlotInterval){ clearInterval(window._safeSlotInterval); window._safeSlotInterval = null; } }catch(_){}
+      try{ if(typeof window._lxpsReloadKeepLogin === 'function'){ window._lxpsReloadKeepLogin(); return true; } }catch(_){}
+      location.reload();
+      return true;
+    }catch(_){ return false; }
   };
   // ★ v5.582.0 「本頁暫停存檔」提示(取代舊版保險絲的「照常存檔」):不自動重整、不關閉,學生按鈕才重新整理
   window._lxpsShowSaveFrozen = function(kind){
@@ -2113,14 +2176,22 @@
         ? '遊戲有新版本了。為了保護你的進度,舊版本先暫停存檔。<br>請按下面的按鈕重新整理,換成新版本繼續玩(你的進度都在雲端,不會不見)。'
         : (kind === 'gm')
         ? '老師剛剛幫你的帳號更新了資料(例如發獎勵或整理英雄)。<br>為了不把老師的更新蓋掉,這一頁先暫停存檔。<br>請按下面的按鈕重新整理,載入最新的資料。'
-        : '這個帳號在<b>別的分頁或別台平板</b>也開著。<br>為了保護你的進度,這一頁先暫停存檔。<br>請先關掉其他分頁/平板上的遊戲,再按下面的按鈕重新整理。';
+        : '這個帳號在<b>別的分頁或別台裝置</b>也有存檔。<br>為了保護你的進度,這一頁先暫停存檔。<br>按「📲 在這台繼續」:這台取得使用權,其他裝置會自動登出,並載入雲端最新的進度。';
+      var _tkBtn = (kind === 'multi')
+        ? '<button id="_lxps-save-frozen-tk" style="padding:12px 30px;margin:0 6px 10px;font-size:22px;font-weight:900;border-radius:14px;border:2px solid #66ddaa;background:#0c3a26;color:#aaffdd;cursor:pointer;">📲 在這台繼續</button>'
+        : '';
       var el = document.createElement('div');
       el.id = '_lxps-save-frozen';
       el.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(5,10,25,0.92);display:flex;align-items:center;justify-content:center;padding:20px;';
       el.innerHTML = '<div style="max-width:560px;background:#141c33;border:2px solid #ffcc55;border-radius:18px;padding:26px 24px;text-align:center;color:#fff;font-size:20px;line-height:1.7;">'
         + '<div style="font-size:42px;margin-bottom:8px;">🛡️</div>' + msg
-        + '<div style="margin-top:20px;"><button id="_lxps-save-frozen-btn" style="padding:12px 34px;font-size:22px;font-weight:900;border-radius:14px;border:2px solid #ffcc55;background:#3a2c08;color:#ffdd88;cursor:pointer;">🔄 重新整理</button></div></div>';
+        + '<div style="margin-top:20px;">' + _tkBtn + '<button id="_lxps-save-frozen-btn" style="padding:12px 34px;margin:0 6px 10px;font-size:22px;font-weight:900;border-radius:14px;border:2px solid #ffcc55;background:#3a2c08;color:#ffdd88;cursor:pointer;">🔄 重新整理</button></div></div>';
       document.body.appendChild(el);
+      var tk = document.getElementById('_lxps-save-frozen-tk');
+      if(tk) tk.onclick = function(){
+        tk.disabled = true; tk.textContent = '⏳ 取得使用權中…';
+        if(!(typeof window._lxpsTakeoverHere === 'function' && window._lxpsTakeoverHere())){ try{ location.reload(); }catch(_){} }
+      };
       var b = document.getElementById('_lxps-save-frozen-btn');
       if(b) b.onclick = function(){
         b.disabled = true; b.textContent = '⏳ 重新整理中…';
@@ -24827,6 +24898,22 @@
       } catch(_eAR) {
         console.warn('[禁止自動登入] 例外,放行避免鎖死', _eAR);
       }
+      // ★ v5.583.0「在這台繼續(接管)」:本頁按了接管鈕後重整回來 ⇒ 視同親自登入(取得使用權、把別台登出),
+      //   並在讀檔前蓋上修訂號柵欄(別台之後的存檔一律寫不進雲端)。旗標只認 2 分鐘內、同一個帳號、只用一次。
+      try{
+        const _tkRaw = sessionStorage.getItem('lxps_takeover');
+        if(_tkRaw){
+          sessionStorage.removeItem('lxps_takeover');
+          const _tk = JSON.parse(_tkRaw) || {};
+          if(_tk.uid === user.uid && (Date.now() - (+_tk.at || 0)) < 2 * 60 * 1000){
+            _lgKind = 'active';
+            window._lxpsTakeoverThisLoad = true;
+            try{ _lgActiveLoginMark(user.uid); }catch(_){}
+            try{ sessionStorage.removeItem('lxps_stale_reload_' + user.uid); }catch(_){}   // 接管後重新計算重整保險絲
+            _fbDiag('在這台繼續(接管):取得使用權、別台登出、讀雲端最新修訂版', 'warn');
+          }
+        }
+      }catch(_eTk){}
       // ════════════════════════════════════════════════════════════
       // ★ v3.10.1 攔截結束 — 以下沿用原本維修/停權檢查流程
       // ════════════════════════════════════════════════════════════
@@ -25370,14 +25457,24 @@
                 + '<div style="font-size:calc(var(--sp)*3);margin-bottom:calc(var(--sp)*0.5);">📱</div>'
                 + '<div style="font-size:calc(var(--sp)*1.5);font-weight:900;color:#aaccff;margin-bottom:calc(var(--sp)*0.8);">' + (_cu2 ? '這個帳號正在別台玩' : '此帳號正在另一台裝置使用中') + '</div>'
                 + '<div style="font-size:calc(var(--sp)*1.05);line-height:1.7;color:#bbcce0;margin-bottom:calc(var(--sp)*1.1);">'
-                + (_cu2 ? '為了不打斷另一台的遊戲,這裡先登出了。<br>想在這裡玩,請按首頁的「開始遊戲」<b style="color:#ffcc66;">登入你自己的帳號</b>。'
-                        : '為了不中斷另一台裝置的遊戲,本裝置已登出。<br>要在這台裝置遊玩,請從首頁<b style="color:#ffcc66;">重新登入自己的帳號</b>。')
+                + (_cu2 ? '為了不打斷另一台的遊戲,這裡先登出了。<br>想改在這台玩,按「📲 在這台登入並繼續」:另一台會自動登出,你的進度會從雲端最新的那份接著玩。'
+                        : '為了不中斷另一台裝置的遊戲,本裝置已登出。<br>要改在這台裝置遊玩,請按「📲 在這台登入並繼續」:另一台會自動登出,並載入雲端最新進度。')
                 + '</div>'
-                + '<button id="_auto-login-blocked-btn" style="width:100%;min-height:48px;padding:calc(var(--sp)*0.7);font-size:calc(var(--sp)*1.15);font-weight:900;'
-                + 'background:linear-gradient(135deg,rgba(80,150,255,0.35),rgba(40,100,200,0.35));border:2px solid #66aaff;color:#cce4ff;border-radius:calc(var(--sp)*0.7);cursor:pointer;font-family:inherit;">'
-                + (_cu2 ? '🔑 我知道了' : '🔑 我知道了,去登入') + '</button></div>';
+                // ★ v5.583.0 直接在這台親自登入(= 取得使用權、另一台登出、讀雲端最新修訂版),不用先去關另一台
+                + '<button id="_auto-login-blocked-tk" style="width:100%;min-height:48px;padding:calc(var(--sp)*0.7);margin-bottom:calc(var(--sp)*0.6);font-size:calc(var(--sp)*1.15);font-weight:900;'
+                + 'background:linear-gradient(135deg,rgba(60,200,140,0.35),rgba(20,120,80,0.35));border:2px solid #66ddaa;color:#ccffe8;border-radius:calc(var(--sp)*0.7);cursor:pointer;font-family:inherit;">'
+                + '📲 在這台登入並繼續</button>'
+                + '<button id="_auto-login-blocked-btn" style="width:100%;min-height:48px;padding:calc(var(--sp)*0.7);font-size:calc(var(--sp)*1.05);font-weight:900;'
+                + 'background:rgba(60,70,90,0.5);border:2px solid #556677;color:#aabbcc;border-radius:calc(var(--sp)*0.7);cursor:pointer;font-family:inherit;">'
+                + '先不要</button></div>';
               document.body.appendChild(_sp);
               const _spB = document.getElementById('_auto-login-blocked-btn'); if(_spB) _spB.onclick = function(){ _sp.remove(); };
+              const _spT = document.getElementById('_auto-login-blocked-tk');
+              if(_spT) _spT.onclick = function(){
+                _sp.remove();
+                try{ if(typeof loginGateGoogle === 'function'){ loginGateGoogle(); return; } }catch(_){}
+                try{ if(typeof window.loginGateGoogle === 'function'){ window.loginGateGoogle(); } }catch(_){}
+              };
             }catch(_eSpUi){}
             return;
           }
@@ -25404,6 +25501,16 @@
         }
       }catch(_eHI){ window._lxpsHandoffInPending = false; }
       if(_lxpsEpochStale('等待上一台交接後')) return;   // ★ v5.506.0
+      // ★ v5.583.0 換裝置/接管:上一台交接完(或沒回應)之後、本台讀檔之前,把雲端修訂號往上推一號(柵欄)。
+      //   本台讀到的基準 = 柵欄號碼;上一台(或任何還開著的舊分頁)記憶體裡的號碼都比較小 ⇒ 之後它再存檔,三個存檔槽一律寫不進去。
+      try{
+        const _fenceLocal = !!(_prevSess && _prevSess.sid && typeof window._lxpsSessionIsLocal === 'function' && window._lxpsSessionIsLocal(_prevSess.sid, user.uid));
+        if(typeof window._lxpsRevFence === 'function'
+           && (window._lxpsTakeoverThisLoad || (_lgKind === 'active' && _prevSess && _prevSess.sid && _prevSess.sid !== _sid && !_fenceLocal))){
+          await window._lxpsRevFence(user.uid, _sid);
+        }
+      }catch(_eFence){}
+      if(_lxpsEpochStale('修訂號柵欄後')) return;
       // ★ 2. 從雲端讀取最新進度(此時 A 電腦的存檔權已被搶走,雲端是 A 最後寫入版)
       //   ★ v5.506.0 — gameCloudLoad 現在會自己重試到「主檔＋兩個存檔槽都從伺服器讀到最新」為止(game_adv.js);
       //     讀取成功才算登入成功(開始 30 分鐘保障、通知練習營可以進入遊戲)。還沒成功 ⇒ 畫面是「讀取存檔中/再試一次」,不會登出。

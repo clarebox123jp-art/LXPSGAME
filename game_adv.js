@@ -32862,7 +32862,7 @@ function _saveKey(key) {
 //        ③ 成功載入才設 window._progressLoaded=true，gameCloudSave 會檢查此 flag 拒絕空白覆蓋
 window.gameCloudLoad = async function(uid) {
   // ★ v5.473.0 乙 — 每次載入先把「雲端基準」歸零:這次沒成功讀到雲端 ⇒ 基準維持 0 ⇒ 整份存檔一律被擋(game_cloud.js _lxpsStaleWriteBlocked)
-  try{ window._lxpsCloudBaseAt = 0; window._lxpsRevBase = null; window._lxpsLoadSnap = null; window._lxpsLoadInfo = null; }catch(_){}
+  try{ window._lxpsCloudBaseAt = 0; window._lxpsRevBase = null; window._lxpsRevMine = 0; window._lxpsLoadSnap = null; window._lxpsLoadInfo = null; }catch(_){}
   // ★ v3.13.17(2026-06-02) — 無訪客模式 + uid 權威化:
   //   以前 loginGateGoogle / 進關卡重讀會用 gameCloudLoad()(不帶 uid)→ uid===undefined
   //   → _fbLoad(undefined) 回 null → 被當「新玩家」設 _progressLoaded=true → autosave 空白覆蓋雲端。
