@@ -1375,6 +1375,15 @@ async function _showAdminStatsPanelImpl(){
           <div style="font-size:11px;color:#888;text-align:center;margin-top:6px;">
             點選左側項目 →
           </div>
+          <!-- ★ v5.584.0 GM 保持登入(不自動登出)— 只有 GM 帳號看得到(整個 GM 面板只對 GM 開),記在這台裝置 -->
+          <label id="_admin-keep-login-wrap" style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 10px;border-radius:9px;
+            background:rgba(80,200,140,0.12);border:1.5px solid rgba(120,220,170,0.55);cursor:pointer;user-select:none;">
+            <input type="checkbox" id="_admin-keep-login" style="width:20px;height:20px;flex:none;cursor:pointer;accent-color:#44cc88;">
+            <span style="font-size:14px;font-weight:900;color:#bff5d8;line-height:1.3;">🔒 保持登入<br><span style="font-size:11px;font-weight:700;color:#9fd6b8;">(這台不自動登出)</span></span>
+          </label>
+          <div id="_admin-keep-login-hint" style="font-size:11px;color:#9aa;line-height:1.5;margin-top:6px;">
+            勾選後這台不會因閒置或共用裝置保護被登出。GM 在別台登入時,這台會先把進度存上雲端再登出。
+          </div>
         </div>
 
         <!-- 項目清單(可捲動) -->
@@ -5182,6 +5191,32 @@ async function _showAdminStatsPanelImpl(){
 
   document.getElementById('_admin-close').onclick = _closeAdminPanel;
   pop.onclick = (ev) => { if(ev.target === pop) _closeAdminPanel(); };
+
+  // ★ v5.584.0 GM 保持登入(不自動登出)勾選
+  (function _initGmKeepLogin(){
+    var _cb = document.getElementById('_admin-keep-login');
+    var _hint = document.getElementById('_admin-keep-login-hint');
+    var _wrap = document.getElementById('_admin-keep-login-wrap');
+    if(!_cb) return;
+    var _ok = (typeof window._lxpsGmKeepSet === 'function') && (typeof window._isAdminUser === 'function') && window._isAdminUser();
+    if(!_ok){ if(_wrap) _wrap.style.display = 'none'; if(_hint) _hint.style.display = 'none'; return; }
+    try{ _cb.checked = !!window._lxpsGmKeepOn(); }catch(_){ _cb.checked = false; }
+    function _paint(){
+      if(!_hint) return;
+      _hint.innerHTML = _cb.checked
+        ? '<b style="color:#aaffcc;">✅ 已開啟</b>:這台不會因閒置或共用裝置保護被登出。GM 在別台登入時,這台會先把進度存上雲端再登出。'
+        : '勾選後這台不會因閒置或共用裝置保護被登出。GM 在別台登入時,這台會先把進度存上雲端再登出。';
+    }
+    _paint();
+    _cb.onchange = function(){
+      var _want = !!_cb.checked;
+      _cb.disabled = true;
+      Promise.resolve(window._lxpsGmKeepSet(_want)).then(function(r){
+        if(!r){ _cb.checked = !_want; try{ if(typeof window._showSimpleToast === 'function') window._showSimpleToast('⚠ 設定失敗,請重新登入 GM 帳號後再試', 'warn'); }catch(_){} }
+        else { try{ if(typeof window._showSimpleToast === 'function') window._showSimpleToast(_want ? '🔒 已開啟保持登入(這台不自動登出)' : '已關閉保持登入(恢復 30 分鐘閒置登出)', 'ok'); }catch(_){} }
+      }).catch(function(){ _cb.checked = !_want; }).then(function(){ _cb.disabled = false; _paint(); });
+    };
+  })();
 
   // ════════════════════════════════════════════════════════════════════
   // ★ v3.10.11 — Sidebar 渲染 + section 切換邏輯

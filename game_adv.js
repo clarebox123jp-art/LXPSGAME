@@ -28127,6 +28127,12 @@ window._clearAccountLocalData = function(reason){
     if(!_idleManual && typeof window._lxpsGuardedSignOut === 'function'){
       let _pre = 'ok';
       try{ _pre = await _withTimeout(window._lxpsGuardedSignOut({ uid: _idleUid, kind: 'auto', reason: 'idle', dryRun: true }), 4000); }catch(_ePre){ _pre = 'ok'; }
+      if(_pre === 'gm_keep'){   // ★ v5.584.0 GM 保持登入 ⇒ 取消這次登出並停掉閒置計時
+        try{ const _dmK = document.getElementById('_idle-logout-done'); if(_dmK) _dmK.remove(); }catch(_){}
+        _loggingOut = false;
+        try{ window._idleAutoLogoutStop(); }catch(_){}
+        return;
+      }
       if(_pre === 'shielded'){
         console.warn('🛡️ [閒置自動登出 v5.506.0] 成功登入未滿 30 分鐘 ⇒ 取消這次登出');
         try{ const _dm = document.getElementById('_idle-logout-done'); if(_dm) _dm.remove(); }catch(_){}
@@ -28190,7 +28196,10 @@ window._clearAccountLocalData = function(reason){
       console.warn('🛡️ [閒置自動登出 v5.506.0] 登出沒有執行(' + _idleSo + ')');
       try{ sessionStorage.removeItem('lxps_just_logged_out'); }catch(_){}
       _loggingOut = false;
-      if(_idleSo === 'shielded'){
+      if(_idleSo === 'gm_keep'){   // ★ v5.584.0 GM 保持登入:不登出、不停用分頁
+        try{ const _dm3 = document.getElementById('_idle-logout-done'); if(_dm3) _dm3.remove(); }catch(_){}
+        try{ window._idleAutoLogoutStop(); }catch(_){}
+      } else if(_idleSo === 'shielded'){
         try{ const _dm2 = document.getElementById('_idle-logout-done'); if(_dm2) _dm2.remove(); }catch(_){}
         try{ window._idleAutoLogoutStart(_idleUid); }catch(_){}
       } else {
@@ -28217,6 +28226,7 @@ window._clearAccountLocalData = function(reason){
   function _tick(){
     if(_isStopped || _loggingOut) return;
     if(window._lxpsGmTrustedNoIdle) return;  // ★ v3.16.32 GM 信任裝置免閒置登出(雙保險;_idleAutoLogoutStop 已停計時器)
+    try{ if(typeof window._lxpsGmKeepOn === 'function' && window._lxpsGmKeepOn()){ if(_warningShown) _closeWarning('gm_keep'); _lastActivityTs = _now(); return; } }catch(_){}   // ★ v5.584.0 GM 保持登入
     if(!window._gUserId) return;  // 訪客模式不啟用(沒帳號可登出)
     // ★ v5.506.0 登入守護 — 成功登入後 30 分鐘保障期內不判定閒置(保障期一過立刻照原規則判定,真的 30 分鐘沒操作照樣登出)
     try{
@@ -28307,6 +28317,9 @@ window._clearAccountLocalData = function(reason){
     // ★ v5.248.0 — 新登入 = 新的 30 分鐘:裝置層紀錄立刻改寫成這位、現在(覆蓋上一位逾時的紀錄)
     _lsLastFlushTs = 0;
     _flushToStorage(true);
+
+    // ★ v5.584.0 GM 保持登入 ⇒ 不啟動閒置計時(_tick 也有一道,雙保險)
+    try{ if(typeof window._lxpsGmKeepOn === 'function' && window._lxpsGmKeepOn()){ console.log('⏰ [閒置自動登出] GM 已勾選「保持登入」→ 本裝置不閒置登出'); try{ window._idleAutoLogoutStop(); }catch(_){} return; } }catch(_){}
 
     if(!_isStopped) return;  // 已啟動就不重複
     _isStopped = false;

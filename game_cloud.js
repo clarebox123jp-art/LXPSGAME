@@ -1248,6 +1248,10 @@
     }
     const uid = cur.uid;
     if(kind === 'auto' || kind === 'block'){
+      if(window._lxpsGmKeepFor(uid, cur.email)){   // ★ v5.584.0 GM 保持登入 ⇒ 程式自動登出一律不執行
+        _lgDiag('不登出(' + reason + '):GM 已勾選「保持登入」');
+        return 'gm_keep';
+      }
       if(window._lxpsShieldActive(uid)){
         _lgDiag('不登出(' + reason + '):' + (cur.email || '') + ' 成功登入未滿 30 分鐘,保障期內不自動登出');
         return 'shielded';
@@ -1304,7 +1308,50 @@
     return 'done';
   };
   // 登出沒有執行(呼叫端用來決定「取消登出」或「只停用這個分頁」)
-  window._lxpsSignOutRefused = function(r){ return r === 'other_user' || r === 'shielded' || r === 'other_tab' || r === 'persisted_other' || r === 'signin_replaced' || r === 'same_browser'; };   // ★ v5.525.8 加 same_browser
+  window._lxpsSignOutRefused = function(r){ return r === 'other_user' || r === 'shielded' || r === 'other_tab' || r === 'persisted_other' || r === 'signin_replaced' || r === 'same_browser' || r === 'gm_keep'; };   // ★ v5.525.8 加 same_browser ｜ ★ v5.584.0 加 gm_keep
+
+  /* ★★ v5.584.0(老師「GM 登錄遊戲新增一個保持登入、不會自動登出的權限勾選」)— GM 保持登入 ★★
+     ・只有 GM 帳號能用:旗標記在這台裝置 localStorage `lxps_gm_keep@@<uid>`(含 @@ ⇒ 不被分帳號層改名;小遊戲讀同一把),
+       每次使用都再比對 email 是 GM ⇒ 學生帳號就算本機被寫了這把 key 也沒有作用。
+     ・勾選後:不做閒置 30 分鐘自動登出、重新載入時不被「閒置逾時否決/共用裝置保護」登出(自動還原放行,但仍算被動還原,不搶別台的登入權)。
+     ・不影響:手動登出、維修/休息/停權登出、GM 在另一台親自登入或按「📲 在這台繼續」的接管
+       (接管時本台照 v5.443.0 交接:先把最新進度存上雲端(照 v5.582.0 修訂號比對)⇒ 回條 done ⇒ 自動登出)。
+     ・雲端登入權記 sessionKeep:另一台登入時即使本台很久沒存檔,也一定等本台交接完才讀檔。 */
+  window._lxpsGmKeepKey = function(uid){ return 'lxps_gm_keep@@' + String(uid || ''); };
+  window._lxpsGmKeepFor = function(uid, email){
+    try{
+      if(!uid || localStorage.getItem(window._lxpsGmKeepKey(uid)) !== '1') return false;
+      if(typeof window._lxpsIsAdminEmail === 'function') return !!window._lxpsIsAdminEmail(email);
+      return false;
+    }catch(_){ return false; }
+  };
+  window._lxpsGmKeepOn = function(){
+    try{
+      var u = window._fbUser || (_fbAuth && _fbAuth.currentUser) || null;
+      if(!u || !u.uid) return false;
+      return window._lxpsGmKeepFor(u.uid, u.email);
+    }catch(_){ return false; }
+  };
+  window._lxpsGmKeepSet = async function(on){
+    var u = null; try{ u = window._fbUser || _fbAuth.currentUser; }catch(_){}
+    if(!u || !u.uid || !(typeof window._lxpsIsAdminEmail === 'function' && window._lxpsIsAdminEmail(u.email))) return false;
+    try{ if(on) localStorage.setItem(window._lxpsGmKeepKey(u.uid), '1'); else localStorage.removeItem(window._lxpsGmKeepKey(u.uid)); }catch(_){ return false; }
+    try{
+      if(on){ if(typeof window._idleAutoLogoutStop === 'function') window._idleAutoLogoutStop(); }
+      else if(!window._lxpsGmTrustedNoIdle && typeof window._idleAutoLogoutStart === 'function') window._idleAutoLogoutStart(u.uid);
+    }catch(_){}
+    // 本頁持有登入權 ⇒ 雲端標記(另一台登入時要等本台交接)
+    try{
+      if(window._sessionClaimConfirmed === true && window._mySessionId && _fbDb){
+        await Promise.race([
+          updateDoc(doc(_fbDb, 'players', u.uid), { sessionKeep: !!on }).catch(function(e){ console.warn('[GM 保持登入] 雲端標記失敗', e); }),
+          new Promise(function(r){ setTimeout(r, 4000); })
+        ]);
+      }
+    }catch(_){}
+    try{ _lgDiag('GM 保持登入:' + (on ? '開啟' : '關閉'), 'info'); }catch(_){}
+    return true;
+  };
 
   // ── 「雲端存檔讀取成功」＝登入成功:開始 30 分鐘保障 ──
   window._lxpsLoginSucceeded = function(uid){
@@ -1615,13 +1662,15 @@
     try{ if(typeof window._lxpsLocalSessionAdd === 'function') window._lxpsLocalSessionAdd(uid, sessionId); }catch(_eLs){}   // ★ v5.525.8 記下「這個瀏覽器建立的登入權」(先記再寫雲端,別的分頁收到通知時一定查得到)
     const _sk = (meta && meta.kind === 'passive') ? 'passive' : 'active';
     const _sl = (meta && +meta.loginAt > 0) ? +meta.loginAt : Date.now();
+    let _skp = false; try{ _skp = !!window._lxpsGmKeepFor(uid, (window._fbUser && window._fbUser.uid === uid) ? window._fbUser.email : (_fbAuth.currentUser && _fbAuth.currentUser.uid === uid ? _fbAuth.currentUser.email : '')); }catch(_){}   // ★ v5.584.0
     try{ window._lxpsLoginLogged = window._lxpsLoginLogged || {}; if(!window._lxpsLoginLogged[uid]){ window._lxpsLoginLogged[uid] = 1; window._fbLogSessionEvent(uid, 'in', _sk); } }catch(_eLL){}   // ★ v5.523.9 登入紀錄(同一頁同帳號只記一次)
     try {
       await updateDoc(doc(_fbDb, 'players', uid), {
         activeSession: sessionId,
         sessionAt: Date.now(),
         sessionKind: _sk,
-        sessionLoginAt: _sl
+        sessionLoginAt: _sl,
+        sessionKeep: _skp   // ★ v5.584.0 GM 保持登入的裝置(另一台登入時一定等它交接)
       });
       window._sessionClaimConfirmed = true;
       window._sessionClaimConfirmedAt = Date.now();
@@ -1629,7 +1678,7 @@
     } catch(e) {
       // 文件不存在時用 setDoc
       try {
-        await setDoc(doc(_fbDb, 'players', uid), { activeSession: sessionId, sessionAt: Date.now(), sessionKind: _sk, sessionLoginAt: _sl }, { merge: true });
+        await setDoc(doc(_fbDb, 'players', uid), { activeSession: sessionId, sessionAt: Date.now(), sessionKind: _sk, sessionLoginAt: _sl, sessionKeep: _skp }, { merge: true });
         window._sessionClaimConfirmed = true;
         window._sessionClaimConfirmedAt = Date.now();
         window._sessionClaimConfirmedFor = uid;
@@ -2383,7 +2432,8 @@
       if(!_snap || !_snap.exists()) return null;
       var d = _snap.data() || {};
       return { sid: d.activeSession || null, saveSid: d._saveSid || null, savedAt: +d.savedAt || 0,
-               sessionAt: +d.sessionAt || 0, loginAt: +d.sessionLoginAt || 0, kind: d.sessionKind || '' };   // ★ v5.506.0 後三項給「被動還原不搶登入權」判斷用
+               sessionAt: +d.sessionAt || 0, loginAt: +d.sessionLoginAt || 0, kind: d.sessionKind || '',   // ★ v5.506.0 後三項給「被動還原不搶登入權」判斷用
+               keep: d.sessionKeep === true };   // ★ v5.584.0 上一台是 GM 保持登入(一直開著)
     }catch(_){ return null; }
   };
   // 新裝置:等舊裝置交接(回傳 'none' | 'done' | 'skip' | 'timeout' | 'timeout_saving')
@@ -2392,7 +2442,8 @@
       try{
         if(!uid || !mySid || !prev || !prev.sid || prev.sid === mySid){ resolve('none'); return; }
         // 上一台最後一次存檔已超過 40 分鐘(還開著的裝置 30 分鐘沒動作就會被強制登出)⇒ 那台早就不在線上,不用等
-        if(prev.saveSid === prev.sid && prev.savedAt > 0 && (Date.now() - prev.savedAt) > 40 * 60 * 1000){ resolve('none_idle'); return; }
+        //   ★ v5.584.0 上一台是 GM「保持登入」⇒ 不會被閒置登出,很久沒存檔也可能還開著 ⇒ 一定等它交接
+        if(!prev.keep && prev.saveSid === prev.sid && prev.savedAt > 0 && (Date.now() - prev.savedAt) > 40 * 60 * 1000){ resolve('none_idle'); return; }
         if(typeof onSnapshot !== 'function' || typeof _fbDb === 'undefined' || !_fbDb){ resolve('none'); return; }
       }catch(_){ resolve('none'); return; }
       var _cute = (window._artStyle === 'cute');
@@ -24610,9 +24661,13 @@
         //   **同一個帳號 + 已超過 30 分鐘** ⇒ 這次還原一律當成陌生人:不吃信任裝置倒數放行,
         //   連自家 reload／跨程式交接鑰匙也不放行(那兩把鑰匙只有幾十秒效期,本來就不可能合法跨越 30 分鐘)。
         //   ⚠ 只看「不是本頁主動登入、也不是 redirect 登入回程」的情境:學生剛剛自己按登入,舊紀錄當然是舊的,不能誤擋。
+        // ★ v5.584.0 GM 保持登入:這台裝置的 GM 帳號自動還原一律放行(不吃閒置逾時否決、不被共用裝置保護登出;仍是被動還原,不搶別台登入權)
+        let _gmKeepRestore = false;
+        try{ _gmKeepRestore = !!(user && user.uid && window._lxpsGmKeepFor(user.uid, user.email)); }catch(_eGk){}
+        if(_gmKeepRestore && _isAutoRestore){ try{ _fbDiag('onAuth:GM 已勾選「保持登入」→ 自動還原放行', 'info'); }catch(_){} }
         let _idleExpiredRestore = false;
         try{
-          if(!_activeThisPage && !_pendingRedirect && user && user.uid){
+          if(!_gmKeepRestore && !_activeThisPage && !_pendingRedirect && user && user.uid){
             const _il = JSON.parse(localStorage.getItem('lxps_idle_last') || 'null');
             if(_il && _il.uid === user.uid && (Date.now() - (Number(_il.t) || 0)) >= 30 * 60 * 1000){
               _idleExpiredRestore = true;
@@ -24755,7 +24810,7 @@
         // ★ v5.304.0 — 這一輪等待期間,同一位學生已經親自登入成功(同 uid、新的 User 物件/序號前進)⇒
         //   不是殘留帳號,改當主動登入跑完;Firebase 不會為同一個帳號再觸發新的一輪,這裡若登出就沒人接手。
         let _sameUidReSignedIn = false;
-        if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted){
+        if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_gmKeepRestore){
           try{ _sameUidReSignedIn = _lxpsSameUidReSignedIn(user, _lxpsRoundSignInGen); }catch(_){}
           if(_sameUidReSignedIn){
             _fbDiag('onAuth:殘留帳號那一輪等待期間,本人(' + (user.email || String(user.uid).slice(0, 8)) + ')已親自登入成功 → 改當主動登入,不登出', 'warn');
@@ -24764,7 +24819,7 @@
           }
         }
         let _blkTakeover = false;   // ★ v5.506.0 攔截途中發現本人已親自登入 ⇒ 這一輪改當主動登入跑完
-        _lgBlock: if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_sameUidReSignedIn){   // ★ v5.248.0 加 || _idleExpiredRestore ｜ ★ v5.304.0 加 && !_sameUidReSignedIn
+        _lgBlock: if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_sameUidReSignedIn && !_gmKeepRestore){   // ★ v5.584.0 加 && !_gmKeepRestore   // ★ v5.248.0 加 || _idleExpiredRestore ｜ ★ v5.304.0 加 && !_sameUidReSignedIn
           // ★ v5.248.0 — 上面自家 reload／交接鑰匙分支可能已把本頁標成「主動登入」;逾時情境要撤回,不留後門
           if(_idleExpiredRestore){ try{ window._lxpsActiveSignInThisPageload = false; }catch(_){} }
           console.warn('[禁止自動登入 v3.10.1] 偵測到 Firebase 自動還原 token,' +
@@ -25434,7 +25489,8 @@
           const _nowT = Date.now();
           const _oClaimAt = Math.max(+_prevSess.loginAt || 0, +_prevSess.sessionAt || 0);
           const _oLive = (_prevSess.sessionAt > 0 && (_nowT - _prevSess.sessionAt) < 40 * 60 * 1000)
-                      || (_prevSess.saveSid === _prevSess.sid && _prevSess.savedAt > 0 && (_nowT - _prevSess.savedAt) < 40 * 60 * 1000);
+                      || (_prevSess.saveSid === _prevSess.sid && _prevSess.savedAt > 0 && (_nowT - _prevSess.savedAt) < 40 * 60 * 1000)
+                      || _prevSess.keep === true;   // ★ v5.584.0 GM 保持登入的那台一直算在線上(要換到這台請親自登入/按接管)
           const _myActAt = (typeof window._lxpsActiveLoginAt === 'function') ? window._lxpsActiveLoginAt(user.uid) : 0;
           const _oIsPassiveThief = (_prevSess.kind === 'passive' && typeof window._lxpsShieldActive === 'function' && window._lxpsShieldActive(user.uid));
           // ★ v5.525.8 登入權在「這個瀏覽器的另一個分頁」⇒ 不是別台裝置;這裡登出會把那一頁(和創藝工坊等小遊戲分頁)一起登出 ⇒ 不擋,照一般流程(那一頁會自己停用)
