@@ -47147,9 +47147,12 @@ function _renderShopProductsInner(){
     // ★ v5.314.0 R 自選命星:全部 R 卡滿命 / 手上的已夠用 / 資料載入中 ⇒ 按鈕灰掉並寫出原因(裁定 2乙)
     let _cstRLock = '';
     try{ if(prod.id === 'cst_pick_r') _cstRLock = (typeof window._cstRShopLock === 'function') ? window._cstRShopLock() : '命座未開放'; }catch(_){ _cstRLock = ''; }
-    const _isCapped = _isDailyCapped || _isWeeklyCapped || _isMonthlyCapped || !!_cstRLock;
+    // ★ v5.587.0(老師 2026-12-06「沒擁有的英雄,改成不能買他的肖像」)— 沒有該英雄 ⇒ 按鈕灰、寫「🔒 先取得英雄」;仍可點(點了說明原因,不扣幣)
+    const _needHero = !_alreadyOwned && _shopPortraitNeedsHero(prod);
+    const _isCapped = _isDailyCapped || _isWeeklyCapped || _isMonthlyCapped || !!_cstRLock || _needHero;
     const _btnEnabled = !_alreadyOwned && !_isCapped && canAfford;
     const _btnLabel   = _alreadyOwned ? '✓ 已擁有'
+                     : _needHero ? '🔒 先取得英雄'
                      : (_cstRLock && !_isWeeklyCapped) ? ('🌟 ' + _cstRLock)
                      : _isCapped ? '⏰ 售完'
                      : '💰 購買';
@@ -47157,6 +47160,7 @@ function _renderShopProductsInner(){
     const _btnBg      = (_alreadyOwned || _isCapped) ? 'rgba(40,40,40,0.3)' : (canAfford ? 'rgba(50,160,50,0.35)' : 'rgba(40,40,40,0.3)');
     const _btnBorder  = (_alreadyOwned || _isCapped) ? '#555' : (canAfford ? '#44ff88' : '#555');
     const _stockTxt   = _alreadyOwned ? '已擁有'
+                     : _needHero ? '還沒有這位英雄'
                      : prod.monthlyLimit > 0
                        ? `本月剩 ${Math.max(0,prod.monthlyLimit-_shopMonthlyBought(prod.id))}/${prod.monthlyLimit}`   /* ★ v5.227.0 */
                      : prod.weeklyLimit > 0
@@ -47242,8 +47246,8 @@ function _renderShopProductsInner(){
       <div style="font-size:15px;color:${_alreadyOwned?'#666':(canAfford?(_onSale?'#ff99bb':'#ffe066'):'#888')};text-align:center;line-height:1.2;">${_alreadyOwned?'—':'合計 '+total.toLocaleString()+'💰'}</div>
       <button onclick="shopBuyItem('${prod.id}')" style="padding:8px 6px;font-size:18px;font-weight:800;
         background:${_btnBg};border:1.5px solid ${_btnBorder};color:${_btnColor};
-        border-radius:8px;cursor:pointer;font-family:inherit;letter-spacing:1px;
-        ${_btnEnabled?'':'pointer-events:none;'}">${_btnLabel}</button>
+        border-radius:8px;cursor:${_needHero?'not-allowed':'pointer'};font-family:inherit;letter-spacing:1px;
+        ${(_btnEnabled||_needHero)?'':'pointer-events:none;'}">${_btnLabel}</button>
       ${_isDailyCapped ? `<div style="font-size:13px;color:#ffaa66;text-align:center;line-height:1.3;">🕐 08:00 重置<br>剩 ${_shopResetCountdown()}</div>` : ''}`;
     list.appendChild(cell);
   });
@@ -47620,6 +47624,8 @@ function _shopGetEligibleDiscountIds(){
                        || (typeof backpackGet === 'function' && backpackGet(prod.id) > 0);
       if(alreadyOwned) return;
     }
+    // ★ v5.587.0 沒有該英雄的肖像買不了 ⇒ 不抽成特價
+    if(_shopPortraitNeedsHero(prod)) return;
     // ★ v3.13.83 — 已達每週限購上限的商品(膠囊)排除,避免「打折卻買不了」的困惑
     if(prod.weeklyLimit > 0 && typeof _shopWeeklyBought === 'function' && _shopWeeklyBought(prod.id) >= prod.weeklyLimit) return;
     /* ★ v5.227.0 — 每月限購已領完的同樣排除(免費商品本來就 price<=0 進不來,這行是給日後其他月限商品用的) */
@@ -47658,6 +47664,25 @@ function _shopGetEffectivePrice(prod){
   return basePrice;
 }
 
+/* ★ v5.587.0(老師 2026-12-06「沒擁有的英雄,改成不能買他的肖像」)
+   肖像商品(含傳說原畫、異性版、7 折特價)⇒ 玩家沒有該英雄就不能買。
+   英雄清單一律讀 advGetUnlockedHeroes()(雲端載入後的已擁有英雄;換裝置/舊存檔都以它為準)。
+   已經買過(肖像已解鎖)的不在這裡擋,維持「✓ 已擁有」;沒英雄時先買下的舊肖像保留不動,抽到英雄後照常可用。
+   讀不到英雄清單 ⇒ 視為沒有(寧可先不讓買,也不讓學生白花錢)。 */
+function _shopPortraitNeedsHero(prod){
+  try{
+    if(!prod || !prod.id) return false;
+    const d = (typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[prod.id]) || null;
+    if(!d || d.type !== 'portrait' || !d.heroName) return false;
+    if(d.portraitId && typeof _heroPortraitUnlocked !== 'undefined'
+       && (_heroPortraitUnlocked[d.heroName] || []).includes(d.portraitId)) return false;
+    const L = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : null;
+    if(!Array.isArray(L)) return true;
+    return L.indexOf(d.heroName) < 0;
+  }catch(_){ return true; }
+}
+window._shopPortraitNeedsHero = _shopPortraitNeedsHero;
+
 async function shopBuyItem(id, _portraitConfirmed){
   // ★ v3.5.53 — 0.8 秒冷卻(防玩家連點寫雲端爆炸)
   // ★ v3.16.46 — 肖像確認 OK 後以 _portraitConfirmed=true 重跑,不再受 800ms 冷卻擋(否則確認常被冷卻吃掉)
@@ -47675,6 +47700,13 @@ async function shopBuyItem(id, _portraitConfirmed){
       _showInGameToast(`✨ 「${prod.name}」已擁有，無需再購買！`, '#ffaa44', 2500); return;
     }
     if(qty > 1){ _showInGameToast(`此商品限購 1 次`, '#ffaa44', 2000); return; }
+  }
+  // ★ v5.587.0 購買函式本身也擋:沒有該英雄不能買他的肖像(不只靠按鈕變灰;不扣幣)
+  if(_shopPortraitNeedsHero(prod)){
+    try{ if(!(window._lxpsSynth && window._lxpsSynth.play('no', 0.8))) playSfx('sfx-cancel', 0.4); }catch(_){}
+    const _nhDef = BACKPACK_ITEM_DEF[id] || {};
+    _showInGameToast(`🔒 你還沒有「${_nhDef.heroName || '這位英雄'}」，要先取得英雄才能買他的肖像喔！`, '#ffaa44', 3000);
+    return;
   }
   // ★ 每日限購檢查
   if(prod.dailyLimit > 0){
