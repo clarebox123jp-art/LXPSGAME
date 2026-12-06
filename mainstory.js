@@ -1194,6 +1194,14 @@
     if(!list.length){ if(onDone) onDone(); return; }
     var _nw = newSet || {};
     var _isNew = function(nm){ try{ return !!_nw[nm]; }catch(_){ return false; } };
+    /* ★ v5.586.0 老師 2026-12-06「主線劇情解鎖 R 卡和 SR 那幾隻時也要出現這個收錄畫面」:
+       改用召喚同款全畫面「獲得角色」(新解鎖=獲得角色;原本就有=夥伴加入隊伍),一位一位按確認;開不出來才走下面舊大卡 */
+    try{
+      if(typeof window._lxpsHeroGetShow === "function"){
+        var _hgList = list.map(function(nm){ var lb = ""; try{ lb = _msStoryName(nm); }catch(_){} return { name: nm, label: (lb && lb !== nm) ? lb : "", join: !_isNew(nm) }; });
+        if(window._lxpsHeroGetShow(_hgList, function(){ if(onDone) try{ onDone(); }catch(_){} })) return;
+      }
+    }catch(_eHg){ try{ console.warn("[主線·獲得角色全畫面]", _eHg); }catch(_){} }
     var idx = 0, closed = false;
     var ov = document.createElement("div");
     ov.id = "ms-join-reveal";
