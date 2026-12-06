@@ -3829,7 +3829,7 @@ html.isl-direct #isl-direct-veil{ display:flex; }
 /* ══ ★ v1.554.0 荒島戰鬥:戰棋格子站位/腳下小血條/絕招臉部特寫(#isl-battle.grid 才生效;ISL_BT_GRID=false 時完全回舊版) ══ */
 #isl-battle.grid .bt-top{display:none !important;}
 #isl-battle.grid .bt-side, #island-root.ipad #isl-battle.grid .bt-side{left:10px !important;top:8px !important;bottom:auto !important;max-width:none !important;}
-#isl-battle.grid .bt-grid{position:absolute;left:2.5%;right:2.5%;bottom:2%;height:80%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);gap:9px 10px;transform:perspective(1400px) rotateX(38deg);transform-origin:50% 100%;pointer-events:none;z-index:1;}
+#isl-battle.grid .bt-grid{position:absolute;left:2.5%;right:2.5%;bottom:2%;height:80%;display:block;transform:perspective(1400px) rotateX(38deg);transform-origin:50% 100%;pointer-events:none;z-index:1;}
 #isl-battle.grid .bt-grid .gt{display:block;border-radius:14px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.34);box-shadow:inset 0 0 12px rgba(255,255,255,.1);transition:background .25s,border-color .25s,box-shadow .25s;}
 #isl-battle.grid .bt-grid .gt.pz.occ{background:rgba(90,180,255,.34);border-color:rgba(170,225,255,.85);}
 #isl-battle.grid .bt-grid .gt.mz.occ{background:rgba(255,120,100,.3);border-color:rgba(255,185,165,.8);}
@@ -3865,7 +3865,7 @@ html.isl-direct #isl-direct-veil{ display:flex; }
 /* ★ v1.554.0 走位腳印格、BOSS 預警紅格、頭上確定鈕 */
 #island-root #isl-battle.grid .bt-grid .gt.mv{pointer-events:auto;cursor:pointer;border:3px dashed #ffd166 !important;background:rgba(255,209,102,.34) !important;box-shadow:0 0 12px rgba(255,209,102,.7) inset;}
 #island-root #isl-battle.grid .bt-grid .gt.mv::after{content:'👣';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.85;}
-#island-root #isl-battle.grid .bt-grid .gt{position:relative;}
+#island-root #isl-battle.grid .bt-grid .gt{position:absolute;}
 #island-root #isl-battle.grid .bt-grid .gt.mv:hover{background:rgba(255,209,102,.42) !important;}
 #island-root #isl-battle.grid .bt-grid .gt.warn{background:rgba(255,40,40,.42) !important;border-color:#ff5a5a !important;box-shadow:inset 0 0 0 3px rgba(255,80,80,.9),0 0 18px rgba(255,40,40,.95) !important;animation:islWarnFl .55s ease-in-out infinite alternate;}
 #island-root #isl-battle.grid .bt-grid .gt.warn.warnc,#island-root #isl-battle.grid .bt-grid .gt.rg.rgc{background:rgba(255,0,0,.62) !important;border-color:#fff !important;box-shadow:inset 0 0 0 4px #ff1f1f,0 0 22px #ff0000 !important;animation:islCtrFl .16s steps(2,start) infinite !important;}
@@ -3881,6 +3881,31 @@ html.isl-direct #isl-direct-veil{ display:flex; }
 #isl-battle .bt-mvsw{position:absolute;left:50%;top:34%;transform:translateX(-50%);z-index:29;min-height:0;padding:3px 9px;border-radius:12px;font-size:14px;font-weight:900;color:#3a2a00;background:#ffd166;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap;animation:btMvSw 1s ease-in-out infinite alternate;}
 @keyframes btMvSw{from{transform:translateX(-50%) translateY(0);}to{transform:translateX(-50%) translateY(-4px);}}
 #island-root.ipad #isl-battle .bt-mvsw{font-size:19px;padding:5px 12px;}
+/* ★ v1.567.0 夥伴頭上指令列(預約下次行動)、預約徽章、魔物集火標記 */
+#isl-battle .bt-cmdq{position:absolute;left:50%;top:30%;transform:translate(-50%,-100%);display:flex;gap:5px;z-index:31;white-space:nowrap;padding:5px;border-radius:16px;background:rgba(10,28,44,.88);border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 12px rgba(0,0,0,.55);animation:btCmdIn .18s ease-out;}
+@keyframes btCmdIn{from{opacity:0;transform:translate(-50%,-90%) scale(.9);}to{opacity:1;transform:translate(-50%,-100%) scale(1);}}
+#isl-battle .bt-cmdq button{min-height:0;min-width:0;margin:0;padding:4px 8px;border-radius:11px;font-size:20px;line-height:1.05;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.85);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;}
+#isl-battle .bt-cmdq button span{font-size:13px;} #isl-battle .bt-cmdq button b{font-size:11px;color:#ffd166;} #isl-battle .bt-cmdq button b.rd{color:#ff8a6a;}
+#isl-battle .bt-cmdq .a{background:linear-gradient(180deg,#ff8a5c,#c4421d);} #isl-battle .bt-cmdq .s{background:linear-gradient(180deg,#b98cff,#6b3fc4);} #isl-battle .bt-cmdq .p{background:linear-gradient(180deg,#5fc8ff,#1f74b8);} #isl-battle .bt-cmdq .i{background:linear-gradient(180deg,#8fd9a8,#2e8a52);}
+#isl-battle .bt-cmdq .x{background:linear-gradient(180deg,#8a96a8,#4a5466);justify-content:center;font-size:16px;padding:4px 7px;}
+#island-root.ipad #isl-battle .bt-cmdq button{font-size:26px;padding:6px 11px;} #island-root.ipad #isl-battle .bt-cmdq button span{font-size:16px;} #island-root.ipad #isl-battle .bt-cmdq button b{font-size:13px;}
+@media (orientation:landscape) and (max-height:520px){ #isl-battle .bt-cmdq{gap:3px;padding:3px;} #isl-battle .bt-cmdq button{font-size:17px;padding:3px 6px;} #isl-battle .bt-cmdq button span{font-size:12px;} }
+#isl-battle .bt-mvarrs{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:27;}
+#isl-battle .bt-mvarr{position:absolute;width:calc(var(--sz) * 1.25);height:calc(var(--sz) * 1.25);margin:0;padding:0;border:0;background:transparent;box-shadow:none;min-height:0;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%) rotate(var(--a));display:flex;align-items:center;justify-content:center;}
+#isl-battle .bt-mvarr i{display:block;width:var(--sz);height:calc(var(--sz) * .6);animation:btMvBreath 1.3s ease-in-out infinite;}
+#isl-battle .bt-mvarr svg{width:100%;height:100%;overflow:visible;}
+#isl-battle .bt-mvarr path{fill:#ffd84a;stroke:#fff;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,200,40,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+#isl-battle .bt-mvarr:active i{transform:scale(.9);}
+@keyframes btMvBreath{0%,100%{opacity:.45;transform:translateX(-12%) scale(.9);}50%{opacity:1;transform:translateX(12%) scale(1.06);}}
+.isl-rsvbox .it.off{opacity:.5;filter:grayscale(.6);}
+#isl-battle .bt-rsv{position:absolute;left:50%;top:32%;transform:translate(-50%,-100%);z-index:28;padding:2px 7px 2px 5px;border-radius:12px;font-size:17px;font-weight:900;line-height:1.15;color:#2b1d00;background:linear-gradient(180deg,#fff1b8,#ffd166);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap;}
+#isl-battle .bt-rsv small{font-size:11px;margin-right:2px;}
+#island-root.ipad #isl-battle .bt-rsv{font-size:22px;} #island-root.ipad #isl-battle .bt-rsv small{font-size:14px;}
+#isl-battle .bt-fcs{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:28;padding:2px 9px;border-radius:14px;font-size:20px;font-weight:900;line-height:1.1;color:#fff;background:linear-gradient(180deg,#ff5a5a,#b3001b);border:2px solid #fff;box-shadow:0 0 10px rgba(255,60,60,.9);pointer-events:none;white-space:nowrap;animation:btFcs 1.1s ease-in-out infinite;}
+#isl-battle .bt-fcs small{font-size:13px;margin-left:2px;}
+@keyframes btFcs{0%,100%{box-shadow:0 0 6px rgba(255,60,60,.7);}50%{box-shadow:0 0 16px rgba(255,90,90,1);}}
+#island-root.ipad #isl-battle .bt-fcs{font-size:26px;} #island-root.ipad #isl-battle .bt-fcs small{font-size:16px;}
+
 
 /* ── ★ v1.554.0 戰鬥編組視窗/入口鈕、技能範圍閃格 ── */
 #isl-modal .box.isl-fmbox{width:min(96%,860px) !important;}
@@ -3983,7 +4008,7 @@ canvas.isl-fscv{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#0
 @keyframes islCutTxtL{0%,10%{opacity:0;margin-left:60px;}24%{opacity:1;margin-left:0;}100%{opacity:1;margin-left:0;}}
 @keyframes islCutTxtR{0%,10%{opacity:0;margin-right:60px;}24%{opacity:1;margin-right:0;}100%{opacity:1;margin-right:0;}}
 @keyframes islCutShine{from{background-position:100% 0;}to{background-position:0 0;}}
-@media (orientation:landscape) and (max-height:520px){ #isl-battle .bt-cut{width:min(40vw,330px);height:min(62vh,260px);} #isl-battle.grid .bt-grid{gap:5px 6px;height:70%;} #isl-battle.grid .bt-grid .gt{border-radius:9px;} }
+@media (orientation:landscape) and (max-height:520px){ #isl-battle .bt-cut{width:min(40vw,330px);height:min(62vh,260px);} #isl-battle.grid .bt-grid{height:70%;} #isl-battle.grid .bt-grid .gt{border-radius:9px;} }
 </style>
 <div id="isl-direct-veil"><div class="dot">⏳</div><div class="msg">載入中…</div></div><!-- ★ v1.425.0 預設字改中性:三個直入模式(island/art/designer)各自在下方 script 立刻換成自己的字,不再讓創藝/設計師先閃「荒島求生」 -->
 <script>
@@ -5323,6 +5348,9 @@ window.islDirectVeilOff = function(){
 .isl-bag-slot.has{ border-color:rgba(123,237,159,.5); box-shadow:0 3px 10px rgba(0,0,0,.3),0 0 12px rgba(123,237,159,.14); }
 .isl-bag-slot .n{position:absolute;right:6px;bottom:4px;font-size:30px;font-weight:900;background:rgba(0,0,0,.6);border-radius:999px;padding:0 8px;}
 .isl-bag-slot .q{position:absolute;left:6px;top:4px;font-size:24px;color:#ffd166;}
+.isl-bag-slot .lk{position:absolute;right:6px;top:4px;font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px #000);pointer-events:none;}   /* ★ v1.567.0 上鎖標記 */
+.isl-lknote{font-size:16px;margin:2px 0 6px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe6ee;}
+.isl-lknote.on{background:rgba(255,209,102,.16);color:#ffe39a;font-weight:700;}
 .isl-bag-slot.sel{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.55),0 3px 10px rgba(0,0,0,.3);}   /* ★ v1.271.0 選取存入模式已勾選格 */
 .isl-bag-slot .chk{position:absolute;right:6px;top:4px;bottom:auto;font-size:26px;z-index:2;}   /* ★ v1.273.0 老師「勾選方塊位置改成右上角」— 原本壓在右下角,跟 ×N 數量(v1.240.0 起 .n 釘右下)疊在同一個角落 */
 .isl-bag-slot .fx{display:block;font-size:15px;line-height:1.15;color:#9fe8ff;font-weight:700;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* ★ v1.273.0 物品包格底下一行戰鬥效果(讀 D.BT_ITEMS + islBtItemFxText,沒登記的不顯示) */
@@ -5937,6 +5965,33 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
 #isl-battle .bt-acts button{position:relative;width:96px;height:74px;border-radius:14px;border:3px solid rgba(255,255,255,.4);background:linear-gradient(180deg,#2f7ba6,#1d5677);color:#fff;font-size:32px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.35);} #isl-battle .bt-acts button small{font-size:13px;white-space:nowrap;} #isl-battle .bt-acts button:disabled{opacity:.35;} #isl-battle .bt-acts.off{pointer-events:none;}   /* ★ v1.314.0 老師「戰鬥指令再縮小些,不要跑去第二行」— PC/一般版面這顆按鈕自 v1.192.0 放大到 124×96 後從未跟著縮過,疊上 v1.313.0 的「🎯特殊指令」收合鈕後,滿編仍可能有 緊急包紮/絕招/🎯收合鈕/攻擊/智取/防禦/道具/換武器/逃跑 共 9 顆,124px×9+間距遠超一般桌機視窗在 zoom:1.3 下的可視寬度,必定換行。改成 96×74(icon 32px/文字 13px),9 顆連間距約 900px,一般桌機視窗都裝得下一整排;iPad(81×63)與手機(81×78)兩個既有斷點尺寸不動,本來就比這次調整後的值還小或相近,不會受影響。 */   /* ★ v1.192.0 圖示 28→42px(icon)、文字 14→21px(small)= 再放大 50%(老師需求);按鈕框 92×74→124×96,足夠裝下放大後的內容又不會浪費太多版面;★ v1.220.0 純白半透明平塗改跟全站 .isl-btn 一致的海洋藍漸層+厚度陰影;★ v1.299.0 老師「下方指令文字縮小一些不要有兩行字」— 21px 時「戰場急救」這種 4 字名稱在 124px 寬按鈕裡會被擠成兩行(疊上指令鈕本來就有的「名稱<br>⚡花費」兩行結構,變成三行擠成一團),縮到 16px+white-space:nowrap 後名稱本身穩定維持一行,指令鈕原本「名稱/⚡花費」的兩行結構不受影響;button 補 position:relative,當長按說明泡泡(.bt-tip)的定位基準 */
 #isl-battle .bt-acts .bt-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:220px;background:linear-gradient(160deg,rgba(20,40,56,.97),rgba(6,16,24,.97));border:2px solid rgba(124,196,232,.85);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.4;font-weight:400;color:#fff;text-align:left;white-space:normal;z-index:80;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5);}   /* ★ v1.299.0 老師「長按指令可以在該指令上方暫時開啟指令效果說明,放開後關閉說明」— 泡泡貼在被長按的那顆按鈕正上方(bottom:calc(100%+間距),比照 .isl-ab .tip 同一種「浮在觸發元素正上方」既有慣例),差別只在這裡是長按顯示/放開消失,不是點擊常駐切換;見 islBtActsBindTip() 說明 */
 #island-root.ipad #isl-battle .bt-acts .bt-tip{font-size:22px;max-width:320px;padding:10px 14px;}
+
+/* ★ v1.567.0 主角頭上的環形指令(#isl-bt-acts.bt-ring):主環 6 顆圓球、外圈展開次項目;底部只留戰鬥 LOG(字放大) */
+#isl-battle .bt-ring{position:absolute;left:0;top:0;width:0;height:0;z-index:26;--rs:60px;transition:opacity .2s;}
+#isl-battle .bt-ring.off{opacity:0;pointer-events:none;}
+#isl-battle .bt-ring.off *{pointer-events:none !important;}
+#isl-battle .bt-ring .rg-hub{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(10,30,46,.55) 0 52%,rgba(10,30,46,.2) 53%);border:3px solid rgba(255,214,140,.55);box-shadow:0 0 0 6px rgba(80,60,20,.25),inset 0 0 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#isl-battle .bt-ring .rg-hub::before{content:'';position:absolute;inset:-9px;border-radius:50%;border:5px dotted rgba(255,214,140,.45);}
+#isl-battle .bt-ring .rg-hub span{font-size:calc(var(--rs) * .42);opacity:.75;}
+#isl-battle .bt-ring[data-open] .rg-hub span{font-size:0;} #isl-battle .bt-ring[data-open] .rg-hub span::after{content:'✕';font-size:calc(var(--rs) * .45);opacity:1;color:#fff;}
+#isl-battle .bt-ring button{position:absolute;transform:translate(-50%,-50%);width:var(--rs);height:var(--rs);border-radius:50%;padding:0;margin:0;min-height:0;min-width:0;border:3px solid rgba(255,255,255,.9);color:#fff;font-size:calc(var(--rs) * .4);line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 -4px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.25);cursor:pointer;background:radial-gradient(circle at 35% 30%,#5fb3e8,#1d5677 70%);transition:transform .12s,filter .12s;}
+#isl-battle .bt-ring button small{font-size:calc(var(--rs) * .25);font-weight:900;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8);line-height:1.05;text-align:center;}
+#isl-battle .bt-ring button:hover{filter:brightness(1.15);} #isl-battle .bt-ring button:active{transform:translate(-50%,-50%) scale(.92);}
+#isl-battle .bt-ring button:disabled{opacity:.38;filter:grayscale(.6);}
+#isl-battle .bt-ring .rm.a{background:radial-gradient(circle at 35% 30%,#ff9a6a,#b8361a 72%);} #isl-battle .bt-ring .rm.s{background:radial-gradient(circle at 35% 30%,#c9a2ff,#5d32b8 72%);}
+#isl-battle .bt-ring .rm.w{background:radial-gradient(circle at 35% 30%,#ffd98a,#b77a14 72%);} #isl-battle .bt-ring .rm.d{background:radial-gradient(circle at 35% 30%,#8fd0ff,#1f5f9e 72%);}
+#isl-battle .bt-ring .rm.i{background:radial-gradient(circle at 35% 30%,#8fe0a8,#237a45 72%);} #isl-battle .bt-ring .rm.o{background:radial-gradient(circle at 35% 30%,#b9c4d4,#4a5466 72%);}
+#isl-battle .bt-ring .rm.on{box-shadow:0 0 0 4px #ffd166,0 0 18px rgba(255,209,102,.9);}
+#isl-battle .bt-ring .rs{display:none;} #isl-battle .bt-ring .rs.on{display:block;}
+#isl-battle .bt-ring .rs button{width:var(--pw);height:var(--ph);border-radius:calc(var(--ph) / 2);flex-direction:row;justify-content:flex-start;gap:.35em;padding:0 .7em 0 .55em;font-size:calc(var(--rs) * .36);animation:btRsIn .16s ease-out both;background:radial-gradient(circle at 35% 30%,#4a6a86,#152a3c 72%);border-color:#ffd166;}
+#isl-battle .bt-ring .rs button small{font-size:calc(var(--rs) * .22);text-align:left;line-height:1.12;white-space:nowrap;}   /* ★ v1.567.0 次選單長條膠囊:圖示在左、字在右 */
+#isl-battle .bt-ring .rs button.sp{border-color:#8fd3ff;} #isl-battle .bt-ring .rs button.cmd{border-color:#5fe0c0;} #isl-battle .bt-ring .rs button.med{border-color:#ff9fb0;}
+@keyframes btRsIn{from{opacity:0;transform:translate(-50%,-50%) scale(.5);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+#isl-battle .bt-ring .bt-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:linear-gradient(160deg,rgba(20,40,56,.97),rgba(6,16,24,.97));border:2px solid rgba(124,196,232,.85);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.4;font-weight:700;color:#fff;z-index:90;pointer-events:none;white-space:normal;text-align:left;}
+#island-root.ipad #isl-battle .bt-ring .bt-tip{font-size:20px;max-width:320px;}
+#isl-battle .bt-log{font-size:22px !important;margin:0 12px 10px !important;min-height:52px;}
+#island-root.ipad #isl-battle .bt-log{font-size:30px !important;}
+@media (orientation:landscape) and (max-height:520px){ #isl-battle .bt-log{font-size:16px !important;min-height:0;margin:0 6px 4px !important;} }
 #isl-battle .bt-qte{position:absolute;left:50%;top:auto;bottom:6px;transform:translateX(-50%);width:min(92%,620px);background:linear-gradient(160deg,rgba(20,30,42,.96),rgba(6,10,16,.96));border:3px solid #ffd166;border-radius:16px;padding:12px 14px;z-index:20;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 20px rgba(255,209,102,.2);}   /* ★ v1.283.0 老師「道具視窗要在最高階層不被角色擋住」— 這個容器同時是攻擊 QTE 與道具/戰術選單共用的殼(islBtItemOpen 等寫進同一個 #isl-bt-qte),根因是 .bt-fig.biggon(寵物放技能時暫時放大 2 秒)z-index:15 比這裡的舊值 5 還高,寵物剛好在放大的那 2 秒點開道具就會被蓋住;改成 20,穩穩蓋過場上所有立繪(含 biggon) */
 #isl-battle .bt-qte .tt{font-size:16px;margin-bottom:8px;}
 /* ══ ★ v1.164.0(P2 組隊戰鬥)— 隊伍 HP 欄列表 + 站位陣型 + 目標指示 ══
@@ -6723,6 +6778,24 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
  *   兩顆改由 #isl-bt-side 這個橫向 flex 容器統一定位,原本各自寫死的 position:absolute / left / bottom
  *   (含 iPad 與 ≤620px 兩個斷點的覆寫)一律改回 static 交給容器排,避免兩套定位打架。
  * ══════════════════════════════════════════════════════════════════════════ */
+/* ★ v1.567.0 頂部行動順序條(比照大對抗 #turn-order-bar) */
+#isl-battle .bt-tob{position:absolute;top:8px;right:12px;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;--tw:92px;--th:60px;--ts:1.1;}
+#isl-battle .bt-tob .tfl{flex:none;display:flex;flex-direction:column;align-items:center;margin-right:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+#isl-battle .bt-tob .tfl b{font-size:calc(var(--th) * .44);line-height:1;}
+#isl-battle .bt-tob .trd{font-size:calc(var(--th) * .3);font-weight:900;color:#ffe9a8;background:rgba(10,20,40,.78);border:1px solid rgba(255,220,120,.6);border-radius:8px;padding:1px 5px;white-space:nowrap;}
+#isl-battle .bt-tob .tsl{display:flex;align-items:center;min-width:0;}
+#isl-battle .bt-tob .tsl1{position:relative;flex:none;width:var(--tw);height:var(--th);margin-right:calc(var(--tw) * -.1);clip-path:polygon(calc(var(--th) * .22) 0%,100% 0%,calc(100% - var(--th) * .22) 100%,0% 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;box-sizing:border-box;transition:opacity .3s,filter .3s,transform .3s;}
+#isl-battle .bt-tob .tsl1.p{background:linear-gradient(135deg,#1a4a8a,#0d2a55);}
+#isl-battle .bt-tob .tsl1.m{background:linear-gradient(135deg,#8a1a1a,#550d0d);}
+#isl-battle .bt-tob .tsl1.on{background:linear-gradient(135deg,#ffd75e,#e09a12);transform:scale(1.14);z-index:2;}
+#isl-battle .bt-tob .tsl1.on .tnm{color:#3a2000;text-shadow:none;}
+#isl-battle .bt-tob .tsl1.done{opacity:.4;filter:grayscale(.85);}
+#isl-battle .bt-tob .tsl1.dead{opacity:.2;filter:grayscale(1);}
+#isl-battle .bt-tob .tav{flex:none;width:calc(var(--th) * .84);height:calc(var(--th) * .84);border-radius:50%;overflow:hidden;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);position:relative;display:flex;align-items:center;justify-content:center;}
+#isl-battle .bt-tob .tav canvas{width:100%;height:100%;display:block;}
+#isl-battle .bt-tob .tav .te{font-size:calc(var(--th) * .5);line-height:1;}
+#isl-battle .bt-tob .tav.chb .cw{position:absolute;left:50%;top:0;width:64px;height:64px;margin-left:-32px;transform:translateY(-4%) scale(var(--ts));transform-origin:50% 0;}
+#isl-battle .bt-tob .tnm{flex:none;max-width:100%;font-size:calc(var(--th) * .22);font-weight:900;line-height:1.15;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #isl-battle .bt-side{position:absolute;left:26%;top:10px;z-index:7;display:flex;gap:8px;align-items:flex-start;flex-wrap:nowrap;max-width:22%;}   /* ★ v1.288.0 老師「左下方自動技能、全力進攻兩顆按鈕移到上方主角 HP 框和 VS 之間」— 由畫面左下(left:12px;bottom:14px)改貼上緣、橫排在雙方血條列中間的留白帶。⚠ 座標用 % 不用 px:.bt-team 本身是 flex:0 0 24%,寫死 px 在不同寬度的裝置上會壓到血條;left:26% 剛好讓開我方那一欄,max-width:22% 讓兩顆鈕最右緣停在 48% 之前,不會撞到置中的 .bt-vs。⚠ z-index 由 6 提到 7,蓋過 .bt-top 那一列才點得到。 */
 #isl-battle .bt-tac,#isl-battle .bt-auto{position:static !important;left:auto !important;bottom:auto !important;flex:0 0 auto;}
 #island-root.ipad #isl-battle .bt-side{left:26%;top:14px;bottom:auto;gap:12px;}
@@ -7142,7 +7215,7 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
   #isl-battle .bt-hpbox .bcd{ min-width:16px !important; height:15px !important; font-size:11px !important; }
   #isl-battle .bt-vs{ display:none !important; }
   #isl-battle .bt-fig .nt{ top:-20px !important; font-size:11px !important; padding:1px 7px !important; }
-  #isl-battle .bt-log{ min-height:0 !important; margin:0 6px !important; padding:3px 10px !important; font-size:13px !important; line-height:1.3 !important; border-radius:9px !important; }
+  #isl-battle .bt-log{ min-height:0 !important; margin:0 6px 4px !important; padding:4px 10px !important; font-size:16px !important; line-height:1.3 !important; border-radius:9px !important; }   /* ★ v1.567.0 指令改到主角頭上,底部只留 LOG:字 13→16px,左邊讓給自動/戰術/存檔鈕 */
   #isl-battle .bt-acts{ padding:3px 6px 4px 150px !important; gap:5px !important; row-gap:4px !important; }
   #isl-battle .bt-acts button{ width:66px !important; height:48px !important; font-size:20px !important; border-radius:10px !important; border-width:2px !important; }
   #isl-battle .bt-acts button small{ font-size:11px !important; }
@@ -8652,6 +8725,41 @@ img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255
 .isl-pc3 .pc3-lg{ font-size:.68em; opacity:.65; }
 #island-root #isl-modal .box.isl-pcard3-box > .row{ flex-wrap:nowrap !important; justify-content:center; gap:.35em !important; margin-top:8px !important; overflow:hidden; }
 #island-root #isl-modal .box.isl-pcard3-box > .row .isl-btn{ font-size:var(--pc3b,18px) !important; padding:.45em .55em !important; margin:0 !important; min-height:0 !important; min-width:0 !important; flex:0 0 auto; white-space:nowrap; }
+
+/* ★ v1.567.0 戰鬥中夥伴卡/魔物卡(沿用 .isl-pc3 三欄;手機分頁) */
+.isl-pc3 .pc3-bt{ border-radius:12px; padding:.45em .6em; background:rgba(120,20,20,.32); border-left:4px solid #ff8a6a; display:flex; flex-direction:column; gap:.25em; }
+.isl-pc3 .pc3-bt .hd{ color:#ffc9b8; } .isl-pc3 .pc3-bt .dn{ font-size:.8em; color:#ffb3b3; }
+.isl-pc3 .pc3-bt .bl{ font-size:.9em; display:flex; flex-wrap:wrap; align-items:center; gap:.15em .45em; }
+.isl-pc3 .pc3-bt .bl small{ font-size:.85em; opacity:.85; }
+.isl-pc3 .pc3-bar{ flex:1 1 6em; min-width:5em; height:.6em; border-radius:.35em; background:rgba(0,0,0,.4); overflow:hidden; }
+.isl-pc3 .pc3-bar i{ display:block; height:100%; background:linear-gradient(90deg,#4cd17a,#a8ffc6); }
+.isl-pc3 .pc3-bar.sp i{ background:linear-gradient(90deg,#ffd166,#ff6a4d); } .isl-pc3 .pc3-bar.m i{ background:linear-gradient(90deg,#ff5a5a,#ffb36b); }
+.isl-pc3 .pc3-bt .st3{ display:flex; flex-wrap:wrap; gap:.2em .8em; font-weight:900; font-size:1em; }
+.isl-pc3 .isl-btst{ font-size:.82em !important; line-height:1.35; margin:.15em 0 0; } .isl-pc3 .isl-btst p{ font-size:1em !important; margin:.1em 0 !important; line-height:1.35; } .isl-pc3 .isl-btst b{ font-size:1em !important; }   /* ★ v1.567.0 卡片裡的站位/狀態字跟卡片同一級(原本吃到 islModal 大字) */
+.isl-pc3 .pc3-bt .isl-btst{ font-size:.85em; } .isl-pc3 .pc3-bt .isl-btst p{ margin:.15em 0; }
+.isl-pc3 .pc3-bt .rv{ font-size:.88em; padding:.2em .4em; border-radius:8px; background:rgba(255,209,102,.16); } .isl-pc3 .pc3-bt .rv b{ color:#ffd166; } .isl-pc3 .pc3-bt .rv span{ opacity:.75; }
+.isl-pc3 .pc3-bsk{ border-radius:12px; padding:.4em .6em; background:rgba(40,30,80,.5); border-left:4px solid #b98cff; }
+.isl-pc3 .pc3-bsk .hd{ color:#dcc8ff; } .isl-pc3 .pc3-bsk .ln{ font-size:.9em; margin-top:.15em; }
+.isl-pc3 .pc3-bsk .w{ color:#ffb3b3; font-weight:700; } .isl-pc3 .pc3-bsk .k{ color:#9be49b; font-weight:700; } .isl-pc3 .pc3-bsk .rg{ margin-left:.4em; font-size:.88em; opacity:.85; }
+.isl-pc3 .pc3-bsk .nt{ font-size:.78em; opacity:.8; margin-top:.2em; }
+.isl-pc3.mon .pc3-l{ background:linear-gradient(180deg,rgba(217,95,95,.18),rgba(255,255,255,.04)); }
+.isl-pc3.mon .pc3-pic{ background:radial-gradient(circle at 50% 60%,rgba(255,200,200,.14),rgba(0,0,0,.25) 70%); }
+.isl-pc3.mon .pc3-box.tg{ border-left-color:#ffb36b; } .isl-pc3.mon .pc3-box.blk{ border-left-color:#8a96a8; }
+.isl-pc3 .pc3-sk.m{ border-left-color:#ff8a6a; background:rgba(80,30,20,.45); }
+.isl-pc3 .pc3-weak{ border-radius:12px; padding:.45em .6em; background:rgba(255,255,255,.07); border-left:4px solid #ffd166; }
+.isl-pc3 .pc3-weak .qq{ font-size:1.6em; font-weight:900; letter-spacing:.2em; color:#ffd166; text-align:center; }
+.isl-pc3 .pc3-weak.ok{ background:rgba(60,50,10,.5); } .isl-pc3 .pc3-weak .wk{ font-size:1.12em; font-weight:900; color:#fff1b8; }
+.isl-pc3 .pc3-weak .tg{ font-size:.66em; padding:.05em .45em; margin-left:.3em; border-radius:.5em; background:#ffd166; color:#2b1d00; vertical-align:middle; }
+.isl-pc3 .pc3-lv .fc{ font-weight:900; color:#fff; background:#d62b3a; border-radius:.6em; padding:.05em .5em; font-size:.85em; } .isl-pc3 .pc3-lv .tgt{ font-size:.8em; color:#ffd9a0; }
+#isl-modal .isl-rsvbox .isl-rsvp{ font-size:17px; line-height:1.5; } #isl-modal .isl-rsvbox .isl-rsvp small{ font-size:14px; opacity:.85; }
+#isl-modal .isl-rsvbox .isl-rsvl{ display:flex; flex-direction:column; gap:6px; text-align:left; margin:6px 0; }
+#isl-modal .isl-rsvbox .isl-rsvl .it{ padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.08); border-left:4px solid #b98cff; font-size:16px; }
+#isl-modal .isl-rsvbox .isl-rsvl .it.on{ background:rgba(255,209,102,.2); border-left-color:#ffd166; }
+#isl-modal .isl-rsvbox .isl-rsvl .it .cd{ margin-left:8px; font-weight:700; color:#ffd9a0; } #isl-modal .isl-rsvbox .isl-rsvl .it .ds{ display:block; font-size:14px; opacity:.88; } #isl-modal .isl-rsvbox .isl-rsvl .it .tg{ font-style:normal; font-size:12px; margin-left:6px; padding:1px 6px; border-radius:8px; background:#ffd166; color:#2b1d00; }
+#island-root.ipad #isl-modal .isl-rsvbox .isl-rsvp{ font-size:21px; } #island-root.ipad #isl-modal .isl-rsvbox .isl-rsvl .it{ font-size:20px; } #island-root.ipad #isl-modal .isl-rsvbox .isl-rsvl .it .ds{ font-size:17px; }
+.pc3ph .isl-pc3.bt .pc3-l, .pc3ph .isl-pc3.mon .pc3-l{ grid-template-columns:10em minmax(0,1fr) !important; }
+.pc3ph .isl-pc3.bt .pc3-l .pc3-pic, .pc3ph .isl-pc3.mon .pc3-l .pc3-pic{ height:10em; grid-row:1 / span 6; }
+.pc3ph .isl-pc3.mon .pc3-r{ grid-template-columns:minmax(0,1fr) !important; } .pc3ph .isl-pc3.mon .pc3-r > *{ grid-column:1 !important; }
 /* ★ v1.563.0 手機分頁版(.pc3ph 由 islPcard3Phone 加上;選擇器全部帶 .pc3ph,電腦/iPad 不受影響) */
 .isl-pc3tabs{ display:none; }
 #island-root #isl-modal .box.isl-pcard3-box.pc3ph{ width:99% !important; max-height:98% !important; height:98% !important; padding:6px 8px !important; display:flex; flex-direction:column; }
@@ -8765,6 +8873,32 @@ img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255
 #isl-cmdring .cr-it.off{ border-color:rgba(255,255,255,.35); filter:grayscale(.85) brightness(.8); }
 #isl-cmdring.open .cr-it:active{ transform:translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) scale(.92); }
 #island-root.inbattle #isl-cmdring{ visibility:hidden; }
+/* ★ v1.567.0 老師「物品包按鈕改成常駐於右下(技能的下方)」— #isl-bag-fab 佔右下角;野外的 🎯技能 環往上挪一格疊在它上面,
+   採集/動作大圓鈕(!)與 ⚔️編組、🧭尋寶往左挪一格。營地右下由 islBagFabPos() 依右側選單寬度算 right。上方 HUD 的 🎒 藥丸藏起來(不重複)。 */
+#isl-hud-bag{ display:none !important; }
+#isl-bag-fab{ position:absolute; right:30px; bottom:18px; width:80px; height:80px; border-radius:50%; z-index:11; padding:0; background:radial-gradient(circle at 35% 30%,#b9844a,#5b3716); border:3px solid #ffd166; color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.45); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+#isl-bag-fab.hidden{ display:none; }
+#isl-bag-fab .ic{ font-size:34px; display:flex; align-items:center; justify-content:center; height:40px; }
+#isl-bag-fab .ic img{ width:40px; height:40px; object-fit:contain; }
+#isl-bag-fab small{ font-size:13px; font-weight:900; margin-top:2px; text-shadow:0 1px 2px #000; }
+#isl-bag-fab small.full{ color:#ff8a8a; }
+#isl-bag-fab:active{ transform:scale(.93); }
+#isl-cmdring{ bottom:112px; }
+#isl-act-btn{ right:124px; }
+#isl-form-btn{ right:232px; }
+#isl-tr-btns{ right:232px; }
+#island-root.ipad #isl-bag-fab{ right:28px; width:90px; height:90px; } #island-root.ipad #isl-bag-fab .ic{ font-size:38px; height:46px; } #island-root.ipad #isl-bag-fab .ic img{ width:46px; height:46px; } #island-root.ipad #isl-bag-fab small{ font-size:15px; }
+#island-root.ipad #isl-cmdring{ bottom:124px; }
+#island-root.ipad #isl-act-btn{ right:132px; }
+#island-root.ipad #isl-form-btn{ right:254px; }
+#island-root.ipad #isl-tr-btns{ right:254px; }
+@media (max-height:520px){
+  #isl-bag-fab{ right:22px; bottom:12px; width:62px; height:62px; border-width:2px; } #isl-bag-fab .ic{ font-size:26px; height:30px; } #isl-bag-fab .ic img{ width:30px; height:30px; } #isl-bag-fab small{ font-size:10.5px; }
+  #isl-cmdring{ bottom:86px; }
+  #isl-act-btn{ right:94px; bottom:12px; }
+  #island-root #isl-form-btn{ right:190px; }
+  #island-root #isl-tr-btns{ right:190px; }
+}
 @media (max-height:520px){
   #isl-cmdring{ right:24px; bottom:112px; width:60px; height:60px; --r:96px; --it:56px; }
   #isl-cmdring .cr-tog{ border-width:2px; } #isl-cmdring .cr-tog .ic{ font-size:25px; } #isl-cmdring .cr-tog small{ font-size:10px; }
@@ -8865,6 +8999,7 @@ img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255
       <div id="isl-camp-side"></div>
       <div id="isl-camp-joy" class="float" title="手指按住營地任何空地拖曳就會出現方向盤(拖到外圈邊緣自動奔跑)"><div class="knob"></div></div><div id="isl-camp-movebtns"><button id="isl-camp-jump-btn" title="跳躍(鍵盤:空白鍵)">🪽</button><button id="isl-camp-sit-btn" title="坐下休息(每秒回體力,再按一次起身)">🪑</button></div><!-- ★ v1.276.0 老師需求「移除跑步鍵、保留跳躍鍵(放大並移到方向盤右側)」— 👟 奔跑鈕已移除,奔跑改由方向盤拖到外圈邊緣自動觸發 --><!-- ★ v1.244.0 老師「營地中的主角移動也增加小方向盤移動方式」— #isl-camp-joy 固定在左下角(不像野外那顆是「按哪裡冒哪裡」:營地的單指手勢已被 點地走路/裝飾拖曳/雙指縮放 瓜分,固定式方向盤才不會跟它們打架),拖曳知道方向後寫進 _IS.campJoy,islCampTick 跟鍵盤同一條 manual 路徑吃 --><!-- ★ v1.212.0 老師「讓營地的主角也具備完整的野外移動指令功能」— 比照野外 #isl-movebtns,掛在 #isl-camp 底下(不是 #isl-camp-grid 裡面),才不會被雙指縮放/平移的 transform 一起吃到;鍵盤 WASD/方向鍵即時移動、Shift/雙擊點地=跑步、空白鍵=跳躍(純視覺,見 islCampMoveBind/islCampTick) -->
     </div>
+    <button id="isl-bag-fab" class="hidden" type="button" onclick="islBagOpen()" title="物品包"><span class="ic">🎒</span><small id="isl-bag-fab-n"></small></button><!-- ★ v1.567.0 老師「物品包按鈕改成常駐於右下(技能的下方)」:野外/營地/大地圖右下角常駐(islBagFabPos) -->
     <div id="isl-act" class="hidden">
       <div id="isl-act-top"><span id="isl-act-name">活動</span><div class="tbar"><i id="isl-act-tbar" style="width:100%"></i></div><span class="tnum" id="isl-act-tnum">30</span><span class="prog" id="isl-act-prog"></span></div>
       <div id="isl-act-body"></div>
@@ -8947,7 +9082,7 @@ img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255
 (function(){
 'use strict';
 
-var MG_VER = 'v1.568.0'; /* ★ v1.568.0(2026-12-07・老師「荒島主角跳躍也像中國繪卷那樣升高」)跳躍改拋物線、一般跳升高 32→42px、影子留地面縮小;野外跳過障礙時人物沿弧線真的飛到落點(不再瞬移) */ void 'v1.567.0'; /* ★ v1.567.0(2026-12-07・老師「還有什麼物品沒有圖片就一起畫」)荒島 21 個物品補圖:頭目喚醒鈴、小昆蟲、19 種夥伴進化食材 */ void 'v1.566.0'; /* ★ v1.566.0(2026-12-06・夜間監督省流量)荒島小木屋五張房間圖 PNG→WebP,進小木屋少下載約 8MB,畫面不變 */ void 'v1.565.0'; /* ★ v1.565.0(2026-12-06・老師「GM 保持登入、不會自動登出」)GM 帳號在這台勾了保持登入(大對抗 GM 選單,lxps_gm_keep@@uid)⇒ 小遊戲也不閒置登出、重新載入不被共用裝置保護登出(mgGmKeep) */ void 'v1.564.0'; /* ★ v1.564.0(2026-12-06・老師「荒島戰鬥大絕招左上角寵物特寫頭像有些位置太低看不到眼睛,以眼睛為中心重新調整」)133 張夥伴(幼年/成年,進化分支共用成年圖)與魔物/BOSS 站姿圖逐張量眼睛座標 ISL_BT_EYE,特寫改成眼睛對準內切圓圓心、整張圖照比例畫;表上沒有的新角色用自動估頭位置當預設;放大上限依畫布換算(iPad 高解析度不再縮小) */ void 'v1.563.0'; /* ★ v1.563.0(2026-12-06・老師荒島四項)①營地聚餐全隊飽足 +50%(islFeastHun)②手機夥伴卡改三分頁「簡介/技能/能力」固定字級(islPcard3Phone、.pc3ph)+小視窗/排序鈕字放大 ③營地左側夥伴小格圖片置中 ④營地方向盤改浮動(按哪裡冒哪裡,islCampMoveBind fdown/fmove) */ void 'v1.562.0'; /* ★ v1.562.0(2026-12-06・老師「共用平板及換裝置讀到舊記錄導致檔案異常,徹底根治」)荒島存檔版本號 rev+一律交易寫入、覆蓋要玩家選且先備份雲端、舊版程式 15 分鐘後停寫雲端、信件領取交易、答題暫存防重複、直接換帳號清掉上一位成績 */ void 'v1.561.0'; /* ★ v1.561.0(2026-12-06・老師「荒島戰鬥站位效果調整」)站位改最後排/後排/中排/前排四段,加命中(攻擊 QTE 綠區)與迴避(閃避時間窗) */ void 'v1.560.0'; /* ★ v1.560.0(2026-12-06・老師「企鵝在營地底部被裁切」)營地夥伴圖片改強制 block 貼底、容器不再裁切 */ void 'v1.559.0'; /* ★ v1.559.0(2026-12-06・老師「荒島、小遊戲、創藝工坊的所有按鍵也適當加上內建音效」)按鈕依意思配合成音:關閉返回=咚、確定送出=叮、分頁=兩段輕音、鎖住=低音,其他大廳啵/荒島叩/工坊喀 */ void 'v1.558.0'; /* ★ v1.558.0(2026-12-06・老師「夜晚時遮擋的圖案顏色不正確」)在野外待到天黑時,背景換成夜景但前景遮擋片還是白天的圖 ⇒ islZoneBgRepaint 換背景時一起呼叫 islFgRepaint 換成夜景版前景圖;另外背景鍵帶 zone_ 前綴、前景清單沒有,舊版比對永遠落空,連天黑後才進野外也是白天前景圖(islFgKey 統一去前綴) */ void 'v1.557.0'; /* ★ v1.557.0(2026-12-06・老師「荒島更新內容 增加戰鬥系統、寵物進化系統 介紹」)🆕 近期更新內容最上面加「格子戰棋」「夥伴進化」「自由的裝飾打扮」三張圖文卡;老師「有新內容只出現一次,之後隨時去選單看」⇒ 每個內容版本(ISL_NEWS2.ver)只自動跳一次、營地選單人人可看 */ void 'v1.556.0'; /* ★ v1.556.0 (2026-12-05・老師「荒島戰鬥畫面改版」,原預約 v1.554.0)戰棋格子站位 3×8、腳下小血條、絕招臉部特寫、黑底特效改即時繪製、前中後排攻防、戰鬥編組、遠距武器、技能範圍(單一/直線/橫線/十字/大十字/六格/九格/前後半場/全部/全場)、走位、BOSS 蓄力紅地板、QTE 距離 */ void 'v1.555.0'; /* ★ v1.555.0 荒島動作合成音效(跳/砍/採/釣/生火/蓋/煮/摸/餵)＋點擊保底音(v1.554.0 已被荒島戰鬥改版那串預約) */ void 'v1.553.0'; /* ★ v1.553.0(2026-12-05・老師「荒島所有小動物新增各自的移動動態」「野外夥伴蛇形跟隨主角、坐下陪休息、發呆 10 秒各自漫遊、鳥停樹梢岩頂、水生停水域、野外飢餓標籤+點夥伴開視窗」「主角伸手摸摸、夥伴靠近面向主角、頭頂冒愛心」「外島夥伴也要做」「去背用輪廓判定」)islPetMv、islFpets 系列、islPetPatAct;66 張夥伴姿態圖清殘塊 */ void 'v1.552.0'; /* ★ v1.552.0(原排 549 號,549/550/551 已被別串用掉,疊上改 552)(2026-12-05・老師「荒島有些地區的下方該遮擋主角的地方沒做好,檢查並補完整」;老師在格子編輯頁親手改好溪流,其他 33 張照同一邏輯)野外/外島/海底/地下 34 張地圖整張重標可走格(樹木岩石只底部擋路、樹冠岩頂可走並蓋住主角、高台崖頂不可走、最下排不可走),前景圖改 img/island_fg2_*.webp(D.FG2 在 sea_db 檔尾,舊 island_fg_*.webp 移除) */ void 'v1.551.0'; /* ★ v1.551.0 按鈕點擊、翻書、使用道具改即時合成音效(主遊戲 v5.577.0,別串) */ void 'v1.550.0'; /* ★ v1.550.0 GM 版面調整(Ctrl+U、荒島 ⚙ 設定、大廳 🛠 鈕;共用 ../ui_layout.js) ｜ ★ v1.549.0(2026-12-05)創藝工坊角色皮膚參考圖新增「🧸 Q版三頭身」分類 */ void 'v1.548.0'; /* ★ v1.548.0(2026-12-05・老師「進化條件改收合按鈕、展開字放大」「所有進化道具尋寶掉率 25%」「成長率 A~E 一律英文字母不同顏色」)islEvoBoxHtml(rec,1)+islEvoPop、sea_db 檔尾 PET_EVO_RULE.trP/trNoBossP=25、islGlHtml(A 彩虹/B 金/C 紫/D 藍/E 灰,照稀有度配色) */ void 'v1.547.0'; /* ★ v1.547.0(原排 545→546 號,兩次被別串佔用,疊上改 547 號)(2026-12-05・老師「裝飾品可以製作,材料種類和數量要合理」「裝飾可以送好友」)裝飾打扮點沒有的裝飾→配方+🔨製作;製作台加「✨ 裝飾品製作」;💌留言附禮多「✨ 裝飾品」(送出後自己沒有,好友已有改給材料) */ void 'v1.546.0'; /* ★ v1.546.0(2026-12-05・老師「戰鬥數字優化」)小遊戲對戰+荒島戰鬥飄字:彈飄淡連續曲線、暴擊金橘大字+閃光、治療綠/護盾青、向上推擠、深色描邊 ｜★ v1.545.0(2026-12-05・老師「WebP 特效再優化」)fx/ui 20 個特效第二版(漸層光暈/白光更亮/圖案隨機大小角度);MG_FX 的 fx/ui 網址加 ?v=2 讓已快取裝置重抓 */ void 'v1.544.0'; /* ★ v1.544.0(2026-12-05・老師「荒島所有地圖通行/跳過低矮障礙(含營地裝飾)＋野外前景去背遮蔽主角、障礙只看底部」)野外 29 區 47 張前景圖 img/island_fg_*.webp(D.FG 在 sea_db 檔尾,islFgBuild/islFgTick)、樹冠/岩石上半部開放只留底部擋路、遺跡神殿右半邊石板地改可走、營地跳躍可越過矮裝飾(islCampJumpPlan) */ void 'v1.543.0'; /* ★ v1.543.0(2026-12-05・老師「荒島夥伴進化:換分支」)已進化的夥伴在夥伴卡按「🔄 換分支」,用 1 個進化食物換到另一條路(等級/親密度/裝備/原天賦技能保留),戰鬥中不能換 */ void 'v1.542.0'; /* ★ v1.542.0(2026-12-05・老師荒島六項)帳號鈕移到最左、尋寶掉進化食物與裝飾品、飾品改名配件、30 種裝飾品＋裝飾打扮(ChatGPT 繪製圖 img/island_dress_*.png)、敲釘子隨機形狀、營地長按視窗上鎖/解鎖;v1.540.0 本機版號作廢(v1.541.0 已被非戰鬥特效 WebP 使用,疊上來改 v1.542.0) */ void 'v1.541.0'; /* ★ v1.541.0 非戰鬥特效改新繪製 WebP(fx/ui) */ void 'v1.539.0'; /* ★ v1.539.0(2026-12-04・老師「外島的寵物也要有幼年期和進化後成熟期的區別」)外島 12 位夥伴進化(資料在 sea_db 檔尾);進化食物小怪 10%/頭目 75%;順修主島打怪不掉進化食物(islSeaOn 永遠為真) */ void 'v1.538.1'; /* ★ v1.538.1(2026-12-04・老師「創藝工坊的混色筆用起來卡卡的不順」)— 混色筆取色分格讀一次(paintkit v1.2.9),創藝工坊與美術設計師共用 */ void 'v1.538.0'; /* ★ v1.538.0(2026-12-04・老師「寵物卡五維親密度顯示 999,改成百分比(最高 100)」)夥伴卡雷達圖親密度改顯示 0~100% */ void 'v1.537.0'; /* ★ v1.537.0(2026-12-04・老師「美術設計師觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 設計師 v1.4.6 防手掌第二層:用過觸控筆後面板上的手指要乾淨點一下才算;筆/滑鼠/繪圖板筆不受影響 */ void 'v1.536.0'; /* ★ v1.536.0(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 創藝工坊作品/關卡草稿打開前先抓雲端最新、還沒儲存的畫上雲、MG_CSYNC openId 可給陣列(ART v1.4.4、DSG v1.4.5) */ void 'v1.535.0'; /* ★ v1.535.0(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端」)— MG_CSYNC.pull:打開作品前先比雲端,別台較新就先下載(DSG v1.4.4) */ void 'v1.534.0'; /* ★ v1.534.0(2026-12-04・老師)— 荒島夥伴稀有度標籤下方加小星星(SSR 4、SR 3、R 2、N 1,islPetGrHtml) */ void 'v1.533.1'; /* ★ v1.533.1(2026-12-04・老師)— 創藝工坊畫畫題「🖼 參考示範」(ART v1.4.2) */ void 'v1.532.0'; /* ★ v1.532.0(2026-12-04・老師)— 開機攔截第八把鑰匙:同瀏覽器另一個分頁正用同一帳號在玩(當面確認)就不登出,荒島開著再開小遊戲頁不會一起被登出 */ void 'v1.531.0'; /* ★ v1.531.0(2026-12-04・老師)— 🍽 荒島補 ⚡AP 的料理每天(荒島第 N 天)最多吃 5 份(所有種類合計),超過主角頭上冒「吃不下了」泡泡;計數 ISL.apEat 隨存檔進雲端(依帳號)。見 islEatApFull。 */ void 'v1.530.0'; /* ★ v1.530.0(2026-12-04・老師)— 🌟 荒島夥伴進化分支:19 位幼年/成熟期(新幼年圖 152 張、黑熊/獼猴成熟期重畫)、Lv40+親密度100%+進化食物、A/B 分支(能力×1.2、第二天賦、多一招技能)、進化特效與獎勵畫面、幼年食性(🍼 喝奶)、進化食物掉落與賣 250、NPC 4 位野外再遇到、放生已進化 100% 必得進化食物 */ void 'v1.529.0'; /* ★ v1.529.0(2026-12-03・老師)— 主角選單:換造型移到狀態、製作改名工具;回憶移到探索;點營火可以生火/聚餐/烹飪 */ void 'v1.528.0'; /* ★ v1.528.0(2026-12-03・老師)— 夥伴圖鑑併進夥伴小屋(新增「❔ 未取得」篩選看還沒拿到的種類與取得方式);夥伴裝備移到夥伴小屋旁 */ void 'v1.527.0'; /* ★ v1.527.0(2026-12-03・老師)— 補夥伴、夥伴小屋、夥伴更新 3 個選單圖示(GPT 依現有畫風生成) */ void 'v1.526.0'; /* ★ v1.526.0(2026-12-03・老師)— 修:快取太大時 Chrome 列不出清單,素材對帳誤判全部不見、每次開機重補 879 個;營地右側選單重新分類 */ void 'v1.525.0'; /* ★ v1.525.0(2026-12-03・老師)— 接在 v1.524.0(主角跑步/跳躍圖)之後合併 v1.520.0~v1.523.0:野外技能確認視窗、待布置選送進小屋/放進營地、小木屋家具障礙與遮擋、水池與淺水水花漣漪 */ void 'v1.523.0'; /* ★ v1.523.0(2026-12-03・老師)— 水池裝飾可走進去(跳入水花+水聲、水中漣漪踩水聲),野外岸邊淺水可下水 */ void 'v1.522.0'; /* ★ v1.522.0(2026-12-03・老師)— 小木屋家具有障礙(繞路/貼牆滑)與前後遮擋 */ void 'v1.521.0'; /* ★ v1.521.0(2026-12-03・老師)— 營地左側待布置的裝飾點一下可選送進小屋或放進營地 */ void 'v1.520.0'; /* ★ v1.520.0(2026-12-03・老師)— 野外技能環狀列表點了先跳說明,確認使用(⚡AP)/取消 */ void 'v1.524.0'; /* ★ v1.524.0(2026-12-03・老師)— 荒島主角 12 種髮型:跳躍蹲下/空中/落地格頭過大縮回正常比例;跑步側面第1、3格改成手前擺/後擺且手腳前後相反 */ void 'v1.519.0'; /* ★ v1.519.0(2026-12-03・老師)— 戰鬥 SP 條改淡藍色、寵物 SP 條標「SP」;受傷數字只顯示最後扣的值(不再顯示括號減傷);營地防衛戰首次開戰教學(暫停→選工具→點魔物,遮罩亮區+手指)+ ? 隨時重看 */ void 'v1.518.0'; /* ★ v1.518.0(2026-12-03・老師)— 荒島野外右下角新增 🎯 野外技能環狀列表:點一下展開/收合,技能直接使用(AP 不夠/今天用過變灰) */ void 'v1.517.0'; /* ★ v1.517.0(2026-12-03・老師)— 荒島 🎯 特殊指令面板重新排版:左欄指令格直排+右欄已解鎖卡片兩欄、一條捲軸、卡片標示已裝在第幾格、有空格時點卡片直接裝上(iPad/手機橫式各自調整) */ void 'v1.516.0'; /* ★ v1.516.0(2026-12-03・老師)— 小遊戲分頁報到 lxps_mg_lease@@device,大對抗(v5.525.8)開機攔截/自動登出前看得到創藝工坊等分頁正在用,不再一起登出 */ void 'v1.515.0'; /* ★ v1.515.0(2026-12-03・老師)— 創藝工坊:Mac 繪圖板/觸控筆壓力一直是 0 時畫不出來(改成照常畫)、美術設計師荒島裝飾投稿門檻 300 步(paintkit v1.2.8 / designer v1.4.3 / designer_db v1.3.4) */ void 'v1.514.0'; /* ★ v1.514.0(2026-12-03・老師)— iPad 用過觸控筆改手指,功能鍵點不動(防手掌卡住自救、iPad 不用接觸面判斷手掌)(art v1.4.1 / designer v1.4.2 / paintkit v1.2.7) */ void 'v1.513.0'; /* ★ v1.513.0(2026-12-03・老師)— 創藝工坊:美術設計師用過觸控筆改手指按鈕全沒反應(防手掌卡住自救)、觸控筆點左右面板修好、✋移動工具(確認/取消)、左欄分筆刷/工具兩類+關卡畫布 PC 版面完整、向量外框/填色「無」、地圖名稱一律顯示、洗筆提示修正(art v1.4.0 / designer v1.4.1 / paintkit v1.2.5) */ void 'v1.512.0'; /* ★ v1.512.0(2026-12-03・老師荒島三項)— ①戰鬥難度平衡(sea_db 檔尾 v1.512.0:MON_LV_ATK 0.14、PARTY_ATK_PER_ALLY 0.22、BOSS_RULE.hpMul/atkMul/helperMul/adj;index islMonMake/islBtAddMon)②打贏野外小怪/頭目回到場景後做一次野生夥伴遭遇判定,頭目再遇到機率 ×2(islPetEncounterRoll/islPetDupRoll 第二參數)+夥伴加入全畫面演出與分段音效(islPetJoinFx/islPjConfHtml)③營地互動中主角深度改用互動家具底線、互動中的家具不整件蓋住主角(islOccBaseOf/islOccTick);sea_db ?v= v1.512.0,island_db 不動 */ void 'v1.511.0'; /* ★ v1.511.0(2026-12-02・老師「創藝工坊:解鎖美術設計師更好過(A)、畫圖更順更穩、版面更直覺」)— ART v1.3.9 / DSG v1.4.0 */ void 'v1.510.0'; /* ★ v1.510.0(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 多視窗:工具列讓開系統視窗按鈕+畫布左下 ↶↷ 浮動鈕、多指輕點被系統取消也照算(原生 touch 備用判斷)、防手掌卡住自救 — ART v1.3.8 / DSG v1.3.9 / paintkit v1.2.4 */ void 'v1.509.0'; /* ★ v1.509.0(2026-12-02 11:32~11:35・老師:①美術設計師和自由創作都新增畫布旋轉(可輸入角度)②防抖更有感 ③防止手掌壓到左右面板 ④混色筆可調混色範圍)— ART v1.3.7 / DSG v1.3.8 / paintkit v1.2.3 */ void 'v1.508.0'; /*★ v1.508.0(2026-12-02 11:14・老師兩項)— ①設計師選色區「🕘 最近用過的顏色」10 格(DSG v1.3.7 rcUse/rcPaint)②秀拉點描關點一下立刻出完整圓點、手指也能點(ART v1.3.6);只改 art.js、designer.js、index 版號+sw */ void 'v1.507.0'; /* ★ v1.507.0(2026-12-02 10:26・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加 ⬇️ 下載圖片(透明/白色背景 PNG,ART v1.3.5 wkDownload);10:29「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」— 設計師 DSG v1.3.6 物件層點陣化成「物件轉圖」圖層(objRasterAsk/objRaster);只改 art.js、designer.js、index 版號+sw */ void 'v1.506.0'; /* ★ v1.506.0 「確認繳交」改「甄選投稿」+說明;皮膚參考加「新皮膚」組 */ void 'v1.505.0'; /* ★ v1.505.0 圖層透明度放大調節條(iPad) */ void 'v1.504.0'; /* ★ v1.504.0(2026-12-02 09:46・老師「繳交的髮型要求刪除」)— 美術設計師皮膚繳交基本標準移除「💇 有頭髮」(DSG v1.3.3);其餘不變 */ void 'v1.503.0'; /* ★ v1.503.0(2026-12-02 09:07・老師「黃懋安和陳叡智在創藝工坊玩一關就會突然登出」「現在做」;09:14「沒有錯誤回報可以按」)— 小遊戲版登入守護:登入盾 30 分鐘(mgShieldStart)、假登出救回條件修正(上一位登出不再擋下一位、救回中重複 null 吞掉、上限 12 次)、IndexedDB 一直斷 ⇒ 分頁改 SESSION 保存再接回(重試 3 次)、不救的原因寫進登入紀錄(40 筆);登入異常自動回報(mgAuthPendMark/mgAuthAutoReport → bugReports page minigame-auth) */ void 'v1.502.0'; void 'v1.501.0'; /* ★ v1.502.0(2026-12-02 07:26・老師「優化美術設計師的筆刷:畫布解析度 +50%(舊存檔也套用)、右上角畫布顯示比例長條、液化更清晰+可調擴散度」「改好上傳」)— 只改設計師兩支檔(DSG_FILE_VER v1.3.2)+ sw;小遊戲本體/荒島/創藝零改動(island_db ?v= 不跟) */ void 'v1.500.0'; /* ★ v1.501.0(2026-12-02)老師:這次寵物技能和圖鑑大改版做成「🆕 近期更新內容」公告(07:12 改名、補稀有度/成長率/重複遇到/放生/阿獺新商品說明)— 每天第一次回營地自動跳(仿大對抗新角公告:✕ 關閉/🌙 今日不再顯示/📖 去夥伴圖鑑),公告到 12/16,營地選單可重看(islPetNews2Open/islPetNews2Auto/ISL_NEWS2) */ /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
+var MG_VER = 'v1.569.0'; /* ★ v1.569.0(本來是 v1.567.0,版號被別的工作串的 v1.567.0 物品補圖/v1.568.0 跳躍佔用,疊上改下一號)荒島戰鬥十項:⑩頂部行動順序條(比照大對抗:🚩第幾回+平行四邊形格,我方藍/敵方紅,輪到的金框排第一、已行動變淡;只放圓框頭像不放名字) ★ v1.567.0(2026-12-06・老師荒島戰鬥三項)①戰鬥中點夥伴開的卡改用營地夥伴卡排版(左立繪個性職能+戰鬥中 HP/SP/站位/狀態/預約、中技能天賦+這場技能冷卻範圍、右等級雷達;手機三分頁)②點夥伴頭上浮出 ⚔攻擊/✨技能/📍站位/📋詳細 指令列,預約牠下次行動(SP 夠才放技能,不夠照平常行動、預約保留),頭上徽章顯示預約③魔物卡同款排版,智取成功過揭露弱點(ISL.witKnow),🎯集中攻擊讓全部夥伴優先打牠,近戰被前方魔物擋住先打擋路的、會飛的夥伴越過去,目標倒下自動取消 ④敵方格子改成與我方鏡像對齊、雙方中間距離加大 ⑤戰鬥指令改主角頭頂環形選單(大項展開次項),底部只留戰鬥紀錄並放大字 ⑥荒島 🎒 物品包常駐右下(技能下方)+物品上鎖(回營不存倉庫、不會被賣) ⑦天賦星盤點亮/重開保持原本位置與縮放 ⑧預約站位顯示兩格之間的呼吸箭頭、已被預約的格子別隻不能選、點箭頭確認取消 ⑨指令環按鈕與字放大、整圈自動避開所有角色的臉與固定按鈕、次選單改長條膠囊樓梯狀排列 */ void 'v1.568.0'; /* ★ v1.568.0(2026-12-07・老師「荒島主角跳躍也像中國繪卷那樣升高」)跳躍改拋物線、一般跳升高 32→42px、影子留地面縮小;野外跳過障礙時人物沿弧線真的飛到落點(不再瞬移) */ void 'v1.567.0'; /* ★ v1.567.0(2026-12-07・老師「還有什麼物品沒有圖片就一起畫」)荒島 21 個物品補圖:頭目喚醒鈴、小昆蟲、19 種夥伴進化食材 */ void 'v1.566.0'; /* ★ v1.566.0(2026-12-06・夜間監督省流量)荒島小木屋五張房間圖 PNG→WebP,進小木屋少下載約 8MB,畫面不變 */ void 'v1.565.0'; /* ★ v1.565.0(2026-12-06・老師「GM 保持登入、不會自動登出」)GM 帳號在這台勾了保持登入(大對抗 GM 選單,lxps_gm_keep@@uid)⇒ 小遊戲也不閒置登出、重新載入不被共用裝置保護登出(mgGmKeep) */ void 'v1.564.0'; /* ★ v1.564.0(2026-12-06・老師「荒島戰鬥大絕招左上角寵物特寫頭像有些位置太低看不到眼睛,以眼睛為中心重新調整」)133 張夥伴(幼年/成年,進化分支共用成年圖)與魔物/BOSS 站姿圖逐張量眼睛座標 ISL_BT_EYE,特寫改成眼睛對準內切圓圓心、整張圖照比例畫;表上沒有的新角色用自動估頭位置當預設;放大上限依畫布換算(iPad 高解析度不再縮小) */ void 'v1.563.0'; /* ★ v1.563.0(2026-12-06・老師荒島四項)①營地聚餐全隊飽足 +50%(islFeastHun)②手機夥伴卡改三分頁「簡介/技能/能力」固定字級(islPcard3Phone、.pc3ph)+小視窗/排序鈕字放大 ③營地左側夥伴小格圖片置中 ④營地方向盤改浮動(按哪裡冒哪裡,islCampMoveBind fdown/fmove) */ void 'v1.562.0'; /* ★ v1.562.0(2026-12-06・老師「共用平板及換裝置讀到舊記錄導致檔案異常,徹底根治」)荒島存檔版本號 rev+一律交易寫入、覆蓋要玩家選且先備份雲端、舊版程式 15 分鐘後停寫雲端、信件領取交易、答題暫存防重複、直接換帳號清掉上一位成績 */ void 'v1.561.0'; /* ★ v1.561.0(2026-12-06・老師「荒島戰鬥站位效果調整」)站位改最後排/後排/中排/前排四段,加命中(攻擊 QTE 綠區)與迴避(閃避時間窗) */ void 'v1.560.0'; /* ★ v1.560.0(2026-12-06・老師「企鵝在營地底部被裁切」)營地夥伴圖片改強制 block 貼底、容器不再裁切 */ void 'v1.559.0'; /* ★ v1.559.0(2026-12-06・老師「荒島、小遊戲、創藝工坊的所有按鍵也適當加上內建音效」)按鈕依意思配合成音:關閉返回=咚、確定送出=叮、分頁=兩段輕音、鎖住=低音,其他大廳啵/荒島叩/工坊喀 */ void 'v1.558.0'; /* ★ v1.558.0(2026-12-06・老師「夜晚時遮擋的圖案顏色不正確」)在野外待到天黑時,背景換成夜景但前景遮擋片還是白天的圖 ⇒ islZoneBgRepaint 換背景時一起呼叫 islFgRepaint 換成夜景版前景圖;另外背景鍵帶 zone_ 前綴、前景清單沒有,舊版比對永遠落空,連天黑後才進野外也是白天前景圖(islFgKey 統一去前綴) */ void 'v1.557.0'; /* ★ v1.557.0(2026-12-06・老師「荒島更新內容 增加戰鬥系統、寵物進化系統 介紹」)🆕 近期更新內容最上面加「格子戰棋」「夥伴進化」「自由的裝飾打扮」三張圖文卡;老師「有新內容只出現一次,之後隨時去選單看」⇒ 每個內容版本(ISL_NEWS2.ver)只自動跳一次、營地選單人人可看 */ void 'v1.556.0'; /* ★ v1.556.0 (2026-12-05・老師「荒島戰鬥畫面改版」,原預約 v1.554.0)戰棋格子站位 3×8、腳下小血條、絕招臉部特寫、黑底特效改即時繪製、前中後排攻防、戰鬥編組、遠距武器、技能範圍(單一/直線/橫線/十字/大十字/六格/九格/前後半場/全部/全場)、走位、BOSS 蓄力紅地板、QTE 距離 */ void 'v1.555.0'; /* ★ v1.555.0 荒島動作合成音效(跳/砍/採/釣/生火/蓋/煮/摸/餵)＋點擊保底音(v1.554.0 已被荒島戰鬥改版那串預約) */ void 'v1.553.0'; /* ★ v1.553.0(2026-12-05・老師「荒島所有小動物新增各自的移動動態」「野外夥伴蛇形跟隨主角、坐下陪休息、發呆 10 秒各自漫遊、鳥停樹梢岩頂、水生停水域、野外飢餓標籤+點夥伴開視窗」「主角伸手摸摸、夥伴靠近面向主角、頭頂冒愛心」「外島夥伴也要做」「去背用輪廓判定」)islPetMv、islFpets 系列、islPetPatAct;66 張夥伴姿態圖清殘塊 */ void 'v1.552.0'; /* ★ v1.552.0(原排 549 號,549/550/551 已被別串用掉,疊上改 552)(2026-12-05・老師「荒島有些地區的下方該遮擋主角的地方沒做好,檢查並補完整」;老師在格子編輯頁親手改好溪流,其他 33 張照同一邏輯)野外/外島/海底/地下 34 張地圖整張重標可走格(樹木岩石只底部擋路、樹冠岩頂可走並蓋住主角、高台崖頂不可走、最下排不可走),前景圖改 img/island_fg2_*.webp(D.FG2 在 sea_db 檔尾,舊 island_fg_*.webp 移除) */ void 'v1.551.0'; /* ★ v1.551.0 按鈕點擊、翻書、使用道具改即時合成音效(主遊戲 v5.577.0,別串) */ void 'v1.550.0'; /* ★ v1.550.0 GM 版面調整(Ctrl+U、荒島 ⚙ 設定、大廳 🛠 鈕;共用 ../ui_layout.js) ｜ ★ v1.549.0(2026-12-05)創藝工坊角色皮膚參考圖新增「🧸 Q版三頭身」分類 */ void 'v1.548.0'; /* ★ v1.548.0(2026-12-05・老師「進化條件改收合按鈕、展開字放大」「所有進化道具尋寶掉率 25%」「成長率 A~E 一律英文字母不同顏色」)islEvoBoxHtml(rec,1)+islEvoPop、sea_db 檔尾 PET_EVO_RULE.trP/trNoBossP=25、islGlHtml(A 彩虹/B 金/C 紫/D 藍/E 灰,照稀有度配色) */ void 'v1.547.0'; /* ★ v1.547.0(原排 545→546 號,兩次被別串佔用,疊上改 547 號)(2026-12-05・老師「裝飾品可以製作,材料種類和數量要合理」「裝飾可以送好友」)裝飾打扮點沒有的裝飾→配方+🔨製作;製作台加「✨ 裝飾品製作」;💌留言附禮多「✨ 裝飾品」(送出後自己沒有,好友已有改給材料) */ void 'v1.546.0'; /* ★ v1.546.0(2026-12-05・老師「戰鬥數字優化」)小遊戲對戰+荒島戰鬥飄字:彈飄淡連續曲線、暴擊金橘大字+閃光、治療綠/護盾青、向上推擠、深色描邊 ｜★ v1.545.0(2026-12-05・老師「WebP 特效再優化」)fx/ui 20 個特效第二版(漸層光暈/白光更亮/圖案隨機大小角度);MG_FX 的 fx/ui 網址加 ?v=2 讓已快取裝置重抓 */ void 'v1.544.0'; /* ★ v1.544.0(2026-12-05・老師「荒島所有地圖通行/跳過低矮障礙(含營地裝飾)＋野外前景去背遮蔽主角、障礙只看底部」)野外 29 區 47 張前景圖 img/island_fg_*.webp(D.FG 在 sea_db 檔尾,islFgBuild/islFgTick)、樹冠/岩石上半部開放只留底部擋路、遺跡神殿右半邊石板地改可走、營地跳躍可越過矮裝飾(islCampJumpPlan) */ void 'v1.543.0'; /* ★ v1.543.0(2026-12-05・老師「荒島夥伴進化:換分支」)已進化的夥伴在夥伴卡按「🔄 換分支」,用 1 個進化食物換到另一條路(等級/親密度/裝備/原天賦技能保留),戰鬥中不能換 */ void 'v1.542.0'; /* ★ v1.542.0(2026-12-05・老師荒島六項)帳號鈕移到最左、尋寶掉進化食物與裝飾品、飾品改名配件、30 種裝飾品＋裝飾打扮(ChatGPT 繪製圖 img/island_dress_*.png)、敲釘子隨機形狀、營地長按視窗上鎖/解鎖;v1.540.0 本機版號作廢(v1.541.0 已被非戰鬥特效 WebP 使用,疊上來改 v1.542.0) */ void 'v1.541.0'; /* ★ v1.541.0 非戰鬥特效改新繪製 WebP(fx/ui) */ void 'v1.539.0'; /* ★ v1.539.0(2026-12-04・老師「外島的寵物也要有幼年期和進化後成熟期的區別」)外島 12 位夥伴進化(資料在 sea_db 檔尾);進化食物小怪 10%/頭目 75%;順修主島打怪不掉進化食物(islSeaOn 永遠為真) */ void 'v1.538.1'; /* ★ v1.538.1(2026-12-04・老師「創藝工坊的混色筆用起來卡卡的不順」)— 混色筆取色分格讀一次(paintkit v1.2.9),創藝工坊與美術設計師共用 */ void 'v1.538.0'; /* ★ v1.538.0(2026-12-04・老師「寵物卡五維親密度顯示 999,改成百分比(最高 100)」)夥伴卡雷達圖親密度改顯示 0~100% */ void 'v1.537.0'; /* ★ v1.537.0(2026-12-04・老師「美術設計師觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 設計師 v1.4.6 防手掌第二層:用過觸控筆後面板上的手指要乾淨點一下才算;筆/滑鼠/繪圖板筆不受影響 */ void 'v1.536.0'; /* ★ v1.536.0(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 創藝工坊作品/關卡草稿打開前先抓雲端最新、還沒儲存的畫上雲、MG_CSYNC openId 可給陣列(ART v1.4.4、DSG v1.4.5) */ void 'v1.535.0'; /* ★ v1.535.0(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端」)— MG_CSYNC.pull:打開作品前先比雲端,別台較新就先下載(DSG v1.4.4) */ void 'v1.534.0'; /* ★ v1.534.0(2026-12-04・老師)— 荒島夥伴稀有度標籤下方加小星星(SSR 4、SR 3、R 2、N 1,islPetGrHtml) */ void 'v1.533.1'; /* ★ v1.533.1(2026-12-04・老師)— 創藝工坊畫畫題「🖼 參考示範」(ART v1.4.2) */ void 'v1.532.0'; /* ★ v1.532.0(2026-12-04・老師)— 開機攔截第八把鑰匙:同瀏覽器另一個分頁正用同一帳號在玩(當面確認)就不登出,荒島開著再開小遊戲頁不會一起被登出 */ void 'v1.531.0'; /* ★ v1.531.0(2026-12-04・老師)— 🍽 荒島補 ⚡AP 的料理每天(荒島第 N 天)最多吃 5 份(所有種類合計),超過主角頭上冒「吃不下了」泡泡;計數 ISL.apEat 隨存檔進雲端(依帳號)。見 islEatApFull。 */ void 'v1.530.0'; /* ★ v1.530.0(2026-12-04・老師)— 🌟 荒島夥伴進化分支:19 位幼年/成熟期(新幼年圖 152 張、黑熊/獼猴成熟期重畫)、Lv40+親密度100%+進化食物、A/B 分支(能力×1.2、第二天賦、多一招技能)、進化特效與獎勵畫面、幼年食性(🍼 喝奶)、進化食物掉落與賣 250、NPC 4 位野外再遇到、放生已進化 100% 必得進化食物 */ void 'v1.529.0'; /* ★ v1.529.0(2026-12-03・老師)— 主角選單:換造型移到狀態、製作改名工具;回憶移到探索;點營火可以生火/聚餐/烹飪 */ void 'v1.528.0'; /* ★ v1.528.0(2026-12-03・老師)— 夥伴圖鑑併進夥伴小屋(新增「❔ 未取得」篩選看還沒拿到的種類與取得方式);夥伴裝備移到夥伴小屋旁 */ void 'v1.527.0'; /* ★ v1.527.0(2026-12-03・老師)— 補夥伴、夥伴小屋、夥伴更新 3 個選單圖示(GPT 依現有畫風生成) */ void 'v1.526.0'; /* ★ v1.526.0(2026-12-03・老師)— 修:快取太大時 Chrome 列不出清單,素材對帳誤判全部不見、每次開機重補 879 個;營地右側選單重新分類 */ void 'v1.525.0'; /* ★ v1.525.0(2026-12-03・老師)— 接在 v1.524.0(主角跑步/跳躍圖)之後合併 v1.520.0~v1.523.0:野外技能確認視窗、待布置選送進小屋/放進營地、小木屋家具障礙與遮擋、水池與淺水水花漣漪 */ void 'v1.523.0'; /* ★ v1.523.0(2026-12-03・老師)— 水池裝飾可走進去(跳入水花+水聲、水中漣漪踩水聲),野外岸邊淺水可下水 */ void 'v1.522.0'; /* ★ v1.522.0(2026-12-03・老師)— 小木屋家具有障礙(繞路/貼牆滑)與前後遮擋 */ void 'v1.521.0'; /* ★ v1.521.0(2026-12-03・老師)— 營地左側待布置的裝飾點一下可選送進小屋或放進營地 */ void 'v1.520.0'; /* ★ v1.520.0(2026-12-03・老師)— 野外技能環狀列表點了先跳說明,確認使用(⚡AP)/取消 */ void 'v1.524.0'; /* ★ v1.524.0(2026-12-03・老師)— 荒島主角 12 種髮型:跳躍蹲下/空中/落地格頭過大縮回正常比例;跑步側面第1、3格改成手前擺/後擺且手腳前後相反 */ void 'v1.519.0'; /* ★ v1.519.0(2026-12-03・老師)— 戰鬥 SP 條改淡藍色、寵物 SP 條標「SP」;受傷數字只顯示最後扣的值(不再顯示括號減傷);營地防衛戰首次開戰教學(暫停→選工具→點魔物,遮罩亮區+手指)+ ? 隨時重看 */ void 'v1.518.0'; /* ★ v1.518.0(2026-12-03・老師)— 荒島野外右下角新增 🎯 野外技能環狀列表:點一下展開/收合,技能直接使用(AP 不夠/今天用過變灰) */ void 'v1.517.0'; /* ★ v1.517.0(2026-12-03・老師)— 荒島 🎯 特殊指令面板重新排版:左欄指令格直排+右欄已解鎖卡片兩欄、一條捲軸、卡片標示已裝在第幾格、有空格時點卡片直接裝上(iPad/手機橫式各自調整) */ void 'v1.516.0'; /* ★ v1.516.0(2026-12-03・老師)— 小遊戲分頁報到 lxps_mg_lease@@device,大對抗(v5.525.8)開機攔截/自動登出前看得到創藝工坊等分頁正在用,不再一起登出 */ void 'v1.515.0'; /* ★ v1.515.0(2026-12-03・老師)— 創藝工坊:Mac 繪圖板/觸控筆壓力一直是 0 時畫不出來(改成照常畫)、美術設計師荒島裝飾投稿門檻 300 步(paintkit v1.2.8 / designer v1.4.3 / designer_db v1.3.4) */ void 'v1.514.0'; /* ★ v1.514.0(2026-12-03・老師)— iPad 用過觸控筆改手指,功能鍵點不動(防手掌卡住自救、iPad 不用接觸面判斷手掌)(art v1.4.1 / designer v1.4.2 / paintkit v1.2.7) */ void 'v1.513.0'; /* ★ v1.513.0(2026-12-03・老師)— 創藝工坊:美術設計師用過觸控筆改手指按鈕全沒反應(防手掌卡住自救)、觸控筆點左右面板修好、✋移動工具(確認/取消)、左欄分筆刷/工具兩類+關卡畫布 PC 版面完整、向量外框/填色「無」、地圖名稱一律顯示、洗筆提示修正(art v1.4.0 / designer v1.4.1 / paintkit v1.2.5) */ void 'v1.512.0'; /* ★ v1.512.0(2026-12-03・老師荒島三項)— ①戰鬥難度平衡(sea_db 檔尾 v1.512.0:MON_LV_ATK 0.14、PARTY_ATK_PER_ALLY 0.22、BOSS_RULE.hpMul/atkMul/helperMul/adj;index islMonMake/islBtAddMon)②打贏野外小怪/頭目回到場景後做一次野生夥伴遭遇判定,頭目再遇到機率 ×2(islPetEncounterRoll/islPetDupRoll 第二參數)+夥伴加入全畫面演出與分段音效(islPetJoinFx/islPjConfHtml)③營地互動中主角深度改用互動家具底線、互動中的家具不整件蓋住主角(islOccBaseOf/islOccTick);sea_db ?v= v1.512.0,island_db 不動 */ void 'v1.511.0'; /* ★ v1.511.0(2026-12-02・老師「創藝工坊:解鎖美術設計師更好過(A)、畫圖更順更穩、版面更直覺」)— ART v1.3.9 / DSG v1.4.0 */ void 'v1.510.0'; /* ★ v1.510.0(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 多視窗:工具列讓開系統視窗按鈕+畫布左下 ↶↷ 浮動鈕、多指輕點被系統取消也照算(原生 touch 備用判斷)、防手掌卡住自救 — ART v1.3.8 / DSG v1.3.9 / paintkit v1.2.4 */ void 'v1.509.0'; /* ★ v1.509.0(2026-12-02 11:32~11:35・老師:①美術設計師和自由創作都新增畫布旋轉(可輸入角度)②防抖更有感 ③防止手掌壓到左右面板 ④混色筆可調混色範圍)— ART v1.3.7 / DSG v1.3.8 / paintkit v1.2.3 */ void 'v1.508.0'; /*★ v1.508.0(2026-12-02 11:14・老師兩項)— ①設計師選色區「🕘 最近用過的顏色」10 格(DSG v1.3.7 rcUse/rcPaint)②秀拉點描關點一下立刻出完整圓點、手指也能點(ART v1.3.6);只改 art.js、designer.js、index 版號+sw */ void 'v1.507.0'; /* ★ v1.507.0(2026-12-02 10:26・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加 ⬇️ 下載圖片(透明/白色背景 PNG,ART v1.3.5 wkDownload);10:29「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」— 設計師 DSG v1.3.6 物件層點陣化成「物件轉圖」圖層(objRasterAsk/objRaster);只改 art.js、designer.js、index 版號+sw */ void 'v1.506.0'; /* ★ v1.506.0 「確認繳交」改「甄選投稿」+說明;皮膚參考加「新皮膚」組 */ void 'v1.505.0'; /* ★ v1.505.0 圖層透明度放大調節條(iPad) */ void 'v1.504.0'; /* ★ v1.504.0(2026-12-02 09:46・老師「繳交的髮型要求刪除」)— 美術設計師皮膚繳交基本標準移除「💇 有頭髮」(DSG v1.3.3);其餘不變 */ void 'v1.503.0'; /* ★ v1.503.0(2026-12-02 09:07・老師「黃懋安和陳叡智在創藝工坊玩一關就會突然登出」「現在做」;09:14「沒有錯誤回報可以按」)— 小遊戲版登入守護:登入盾 30 分鐘(mgShieldStart)、假登出救回條件修正(上一位登出不再擋下一位、救回中重複 null 吞掉、上限 12 次)、IndexedDB 一直斷 ⇒ 分頁改 SESSION 保存再接回(重試 3 次)、不救的原因寫進登入紀錄(40 筆);登入異常自動回報(mgAuthPendMark/mgAuthAutoReport → bugReports page minigame-auth) */ void 'v1.502.0'; void 'v1.501.0'; /* ★ v1.502.0(2026-12-02 07:26・老師「優化美術設計師的筆刷:畫布解析度 +50%(舊存檔也套用)、右上角畫布顯示比例長條、液化更清晰+可調擴散度」「改好上傳」)— 只改設計師兩支檔(DSG_FILE_VER v1.3.2)+ sw;小遊戲本體/荒島/創藝零改動(island_db ?v= 不跟) */ void 'v1.500.0'; /* ★ v1.501.0(2026-12-02)老師:這次寵物技能和圖鑑大改版做成「🆕 近期更新內容」公告(07:12 改名、補稀有度/成長率/重複遇到/放生/阿獺新商品說明)— 每天第一次回營地自動跳(仿大對抗新角公告:✕ 關閉/🌙 今日不再顯示/📖 去夥伴圖鑑),公告到 12/16,營地選單可重看(islPetNews2Open/islPetNews2Auto/ISL_NEWS2) */ /* ★ v1.500.0(2026-12-02)老師「治療型寵物都要有一招復活技能可替換」+「全體復活30%(65%)、全體免疫1次傷害、1位友方免疫1次倒下、全體預防1次不利狀態、1位友方反射1次傷害、全體受傷減半2回合、1位友方傷害加倍3次、1位友方連續行動2次持續2回合」:15 招新技能放進第2招專屬池 s5(治療型 8 種各一招復活;特別強的放傳說/阿獺換購/外島),引擎 islBtPxSpecial + islBtHurtUnit/islBtBossDmg/islBtAllySeq/不利狀態掛點 */ /* ★ v1.499.0(2026-12-02)老師:夥伴圖鑑卡顯示成長率(總評+體攻防速)、篩選新增成長率 A~E 列、排序新增成長率;01:07 追加:圖鑑卡顯示稀有度、篩選新增稀有度 N~SSR 列、排序新增稀有度;📘 訓練書換技能的「學會」鈕放進每個新技能卡框內右側(下方只留取消) */ /* ★ v1.498.0(2026-12-02)老師:夥伴卡下方新增 ◀上一隻/☆加到最愛/下一隻▶(順序照圖鑑或小屋目前的篩選排序,其他入口=全部夥伴),夥伴圖鑑、夥伴小屋、選隊友篩選新增「⭐ 最愛」(個體 rec.fav) */ /* ★ v1.497.0(2026-12-02)老師「夥伴卡點了後要過3-5秒才開啟視窗」:islPcard3Fit 逐步縮字改二分搜尋+按鈕列比例估算、量測時 #isl-modal contain:strict、大圖 decoding=async */ /* ★ v1.496.0(2026-12-02)老師:荒島夥伴卡改成左(大圖+個性+職能+生態)、中(技能+天賦+裝備含效果)、右(等級+五維雷達 體攻防速親密度+成長率)、下(指令一行)四區、一頁完整顯示(islPcard3Html/islPcard3Radar/islPcard3Fit) */ /* ★ v1.495.0(2026-12-01)老師三件:①野外/營地席地坐固定 lie 圖正面第 1 格(雙手撐地坐),不再接後面像躺下的格,面向側邊也用正面列 ②營地前後景深遮擋 islOccTick(除地面類/田以外的設施與裝飾,底線在主角或夥伴腳底前面且重疊就複製一份疊在該角色上面;主角/夥伴依腳底排前後 z 10+2×名次)③營地夥伴卡改橫式大框(islModal wide + .isl-pcard-box/.isl-pcard2 兩欄,PC 字級約 ×1.25,iPad 按鈕縮小,手機橫放兩欄小字) */ void 'v1.493.0'; /* ★ v1.494.0(2026-12-01)坐下改成跳躍鈕下方新增一顆 🪑 鈕(野外 #isl-sit-btn/營地 #isl-camp-sit-btn,再按起身;☰ 選單裡的坐下鈕移除);野外坐下改用既有席地坐動作圖(island_lie_*,12 種造型都有),不再站著 */ void 'v1.492.0'; /* ★ v1.493.0(2026-12-01)①絞殺巨木靈自我回血下修(光合 25/15/5→12/7/3%、冷卻 4→5;絞殺纏繞回血每次上限 3%)②坐下休息改每秒 +2、天賦強身Ⅰ~Ⅳ 每階再 +1(islRestHpSec)③任何區域地圖都能原地坐下回血(☰ 更多 → 🛋 坐下休息,islZoneSitStart) */ void 'v1.491.0'; /* ★ v1.492.0(2026-12-01)營地裝飾阻擋範圍依圖片透明度精細化 */ /* ★ v1.491.0(2026-12-01)戰鬥傷害/治療飄字晚 0.3 秒(小遊戲＋荒島)*/   /* ★ v1.490.0(2026-11-30・荒島寵物/魔物/頭目技能改播冒險 WebP 特效+音效,位置依隊伍) */ void 'v1.489.0';   /* ★ v1.489.0(2026-11-30 20:02・老師手機截圖「營地左側三個寵物按鈕圖片沒有對齊而且太小;移動和跳躍的按鈕蓋到營地;戰鬥下方選單被擠成兩行;武器跑到頭頂上」)— 只動手機橫式:①islCampPhoneSide 量營地左右模糊補邊空白帶,方向盤 transform 縮進左帶底部、🪽跳躍鈕移到右帶與方向盤同高、縮放條兩列(.nrw)、取消修改/儲存配置上下疊、隨身夥伴列表 .strip(圖依剩餘高度放到最大 46px、置中);②戰鬥行動列 nowrap、按鈕 flex 等分最寬 66px、左側留 168px 給自動/全力/存檔;③.wp 武器改用立繪框比例(PC 數值不變)。iPad/PC 不受影響。只改本檔+sw */ void 'v1.488.0';   /*★ v1.488.0(2026-11-30 19:2x・老師「我測過小遊戲技能特效了,做荒島技能特效」)— 荒島戰鬥 D.BT_FX 用到的 GIF 有 35 支在重做清單 ⇒ islBtGif 改讀 ../fx/rm/同名.webp(有 Blob 快取用 blob 網址、讀不到退回原 GIF);黑面琵鷺 sweepbill 的 無盡長眠.gif(照片)換通用模板 tpl/T17 暗屬性單體(施放者身上 漣漪 也換 WebP)。程式搜尋 islBtFxWebpKey / ISL_FX_SUB。island_db 不動。只改本檔+sw */ void 'v1.487.0';   /*★ v1.487.0(2026-11-30 18:20・老師 11-30 裁定乙「技能特效接進小遊戲」)— 極限爆發 WebP:24 位新畫英雄(呂布/蚩尤/諸葛亮/Nico/沐雲雪/鋁合金暴龍/雙星/炸彈客/地府酋長/維京/神槍手/操偶師/美人魚/幽幽/豚豚/小鬼貓與兔/金牛/雙子/天秤/天蠍/射手/摩羯/水瓶/張飛)改在卡上依段落播 ../fx/burst(不播全螢幕 GIF);其餘 51 位爆發 GIF 是重做清單上的 ⇒ 全螢幕改讀 ../fx/rm 同名 WebP,讀不到退回 GIF;WebP 不支援全照舊。程式搜尋 MG_LXFX / mgFx。只改本檔+sw */ void 'v1.486.0';   /* ★ v1.486.0(2026-11-30 14:29・老師「還是有學生一直無法保持登入,一直變成訪客,說有別的分頁開遊戲所以登出,但並沒有別的分頁」「希望這個問題徹底解決」+「美術設計的參考圖新增隱藏參考圖的圖層」)— ①假登出救回 mgAuthRescueOk/mgAuthRescue:iPad IndexedDB 暫時讀不到 ⇒ Firebase 誤判別分頁登出 ⇒ 用記憶體同帳號 updateCurrentUser 救回,不往下傳 null(進度不動);②iframe 內(大對抗完整下載借載本頁)不做共用裝置登出;③設計師 v1.3.0 參考圖層 👁/🚫;14:41 追加 ④設計師 v1.3.1 向量筆/長按形狀畫進目前圖層(剪刀可剪下搬移)、預設筆刷粗細 12→6(DSG_FILE_VER v1.3.1) */ void 'v1.485.0';   /* ★ v1.485.0(2026-11-29 09:30・老師「營地左上方三個寵物列表會擋到上方建築,移到營地造景下面、直式排列;不要影響營地調整的復原動作按鈕」— 手機橫放放不下時,隨身夥伴列表原本改橫排到縮放條右邊(擋建築);改成固定直排在營地造景下方,放不下就逐步縮小圖示(.mini + --pls,最小 18px,只留圖+標記),不再橫排。同日 09:32 老師又要「復原和保存的按鈕移到營地造景按鈕的下方」⇒ ↩ 取消修改/💾 儲存配置改排在營地造景「下一列」(左右並排),夥伴列表再往下;夥伴列表下限改用方向盤圓形輪廓(靠左窄列表可略低於方向盤方框上緣)。只動 islCampLeftLayout 與 .mini CSS。) */ void 'v1.484.0';   /* ★ v1.484.0(2026-11-29 01:52・老師「荒島求生的商店和尋寶新增:①不同種類(哺乳類、爬蟲類、鳥類、兩棲類、昆蟲、魚類…)寵物出現率提升 3 倍的道具(持續遊戲時間 2 天),商店每日限購 1 個(100 元)②改變動物性格的道具(永久,可無限改變),商店每日限購 1 個(200 元)」)— ①🎐 招引香 8 類(ISL_PI.LURE:哺乳/鳥/爬蟲/兩生/昆蟲/魚/甲殼/軟體;OF 表把 31 種夥伴分類):阿獺 8 種合計每天限購 1 個(ISL.shop.lrDay)、存 ISL.lure.inv;到 🏡 夥伴小屋「🎐 招引香」點燃,ISL.lure.on[類]=有效到第幾個島上日(今天+明天,再點往後延 2 天);效果 = islPetDupRoll 已擁有種類再遇到機率 ×3(一般 6/8%→18/24%、傳說 2%→6%;沒收服的本來就一定遇到)。②🍵 性格花草茶(ISL_PI.PTEA,ISL.ptea 持有數,ISL.shop.ptDay 每天限購 1):夥伴卡/夥伴小屋「🍵 換個性」自己選新個性,永久、可一直換。③尋寶:普通寶藏 10% 招引香、稀有寶藏 20% 招引香+10% 性格花草茶(隨機類別,有夥伴才掉)。sea_db 只加 D.LOG。 */ void 'v1.483.0';   /* ★ v1.483.0(2026-11-28 23:19・老師看完寵物強度評估選「甲。回SP都改成自己行動才回」)— ①夥伴/好友 SP 只在自己行動時累積 +D.BT.PET_SP_GAIN(23:50 老師定 25,約 4 回合一招;舊制任何角色行動全隊 +25 ⇒ 滿編時每回合都滿),新增 islBtPetSpPer,islBtGaugeTick(self) 只加 self;夥伴預覽「(自己每行動一次 +N%)」、說明頁選招式卡補一句。②甲案(sea_db 檔尾 v1.483.0 區塊):PARTY_HP_PER_ALLY 0.10→0.15、PARTY_ATK_PER_ALLY 0.25→0.27、BOSS_RULE.hpPerAlly 0.30→0.42(只在帶夥伴時魔物變強,單人不變)。沙盤平均勝率:個體化前 52%、v1.482 69%、本版(+25)約 45%(N/E 31%、SSR/A 66%);報告 claude/荒島寵物強度評估_v1.482.md。對應 minigame_sw.js v1.483.0、sea_db ?v=v1.483.0。 */ void 'v1.482.0';   /* ★ v1.482.0(2026-11-28 18:50・老師「夥伴裝備裡的『技能計量』也改叫 SP」)— islPxInit 的 SP 改名迴圈多掃 db.PET_GEAR 的 d(蜂蜜小陶罐「技能計量充能速度 +25%」→「SP 充能速度 +25%」),island_db 零改動;只動顯示文字。對應 minigame_sw.js v1.482.0。 */ void 'v1.481.0';   /* ★ v1.481.0(2026-11-28 17:57・老師「寵物改成 1 個天賦、2 招技能共用 SP」;設計書 claude/荒島寵物天賦1技能2_修改設計.md;裁定 Q1 乙/Q2 甲/Q3 甲+改叫 SP/Q4 照建議)— 每隻天賦 5 選 1(原天賦 40%+專屬池 4 個各 15%,抽到專屬就取代原天賦)、技能 = 原專屬指令 + 專屬池 1 招、取消公共冷卻、寵物「技能計量」改叫 SP、訓練書改 1 步、職能權重重配、舊存檔天賦用固定種子重抽並補送 1 本訓練書(index) */ void 'v1.480.0';   /* ★ v1.480.0(2026-11-28 14:14・老師「荒島寵物職能定位,做第 1 輪實作」;設計書 claude/荒島寵物職能定位_設計書.md;裁定:職能顯示主職能+副職能、職能影響一般戰鬥的自動輪招和被盯上機率、夜襲守衛戰寵物不用技能不受職能影響)— 純 index 改動(island_db 零改動):①新純函式 islPetRole(rec[,tl,sk]) 執行時算職能不存檔(存檔不動、不需轉換):原專屬指令與原天賦 ×2、這一隻天生 2 天賦 2 技能 ×1,依效果鍵查表 ISL_ROLE_FX/ISL_ROLE_TAL 給攻/坦/療/控/輔分數,主職能=最高、副職能=第二高且 ≥ 主 60%、前兩名差 <10% 且三項以上 ≥75% ⇒ 🔰全能(門檻都是 ISL_ROLE 常數);②顯示:夥伴卡、加入視窗、夥伴小屋卡、重複遭遇/放生三選一小卡、編組格、編組選人卡、戰鬥血條旁標籤與單位預覽;夥伴小屋加「職能」篩選(主或副符合)與排序;訓練書第 2 步每個候選招顯示「換後職能:A → B」;夥伴說明頁新增職能卡(ISL_PET_NEWS_V 4→5);③戰鬥:islBtMakeAllies 單位帶 role;islBtCmdPick 自動輪招——💚治療在隊友(含主角)體力 <60% 或有人倒下時優先補血招、🛡坦克優先護盾/嘲諷/護體招、🌀控場優先控制招,沒有符合的招就維持原本輪流,冷卻/計量/公共冷卻/治療值不值得放全照舊;islBtMonPickTarget 被盯上權重再乘 🛡 +10%、💚/✨ −10%(與個性相乘);④夜襲守衛戰(islDef* 獨立流程)完全不讀職能。⚠ 未在 iPad 實機看過各畫面。)   */   void 'v1.479.0';   /* ★ v1.479.0(2026-11-28 13:10・老師「主角防卡死:被自己的障礙物圍住時,點營地任何空白區域就自動跳起跨越障礙到那個位置」)— islCampWalkTo:islCampPath 回 null(找不到路)⇒ _IS.campWalk.hop,islJump 跳躍弧線+0.62 秒直線滑到目的地(不看障礙),落地照常 cb;toast「🦘 被圍住了,跳過去!」。只改本檔+sw */ void 'v1.478.0';   /* ★ v1.478.0(2026-11-28 13:03・老師兩項)— ①營地「💾 儲存配置」鈕(跟 ↩ 取消修改一起出現、排右邊;按下存檔+清掉取消步驟,islCampLayoutSave)②營地障礙物:已擺好的設施/裝飾腳底區當障礙(量 DOM,石板路/木橋/花拱門/地毯/野餐墊/坐墊可踩),主角點地走路 A* 繞路、方向盤撞到貼著滑,營地寵物漫步也避開/繞路(islCampObsList/islCampPath/islCampMoveSlide/islCampPetStep)。只改本檔+sw */ void 'v1.477.0';   /* ★ v1.477.0(2026-11-28 13:00・老師「營地放大時畫面鎖定主角人物為中心」)— 營地視角放大(>100%)時 islCampViewApply 先把視角中心對準主角(islCampFollowAim,靠邊照舊夾邊界),主角每次移動 islCampCharPlace → islCampFollowNow 重套;雙指/滾輪/縮放條放大縮小都以主角為中心;100% 全貌、小木屋內不跟。只改本檔+sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.476.0';   /* ★ v1.476.0(2026-11-28 11:10・老師四項)— ①營地擺設上鎖:設施/裝飾存 lock:1,上鎖的拖不動、不能縮放/翻轉/轉向/換圖層/重設;🏕 營地造景清單每列 🔒/🔓 + 全部上鎖/解鎖 ②↩ 取消修改:搬家/縮放/翻轉/轉向/圖層/重設前拍快照(_IS.campUndo 最多 30 步,不存檔),營地造景下方按一次退一步 ③營地造景上方縮放條 #isl-camp-zoom(與雙指/滾輪共用 _IS.campCam)④左側 🐾 隨身夥伴列表(🍖 餓了/💢 鬧脾氣標記),點一下開 islCampPetQuick(餵食/💗摸摸/夥伴卡;餵完回小視窗),營地走動的夥伴改成點一下就開;左側排版 islCampLeftLayout。只改 index + sw,island_db 不動(?v= 仍 v1.456.0) */ void 'v1.475.0';   /* ★ v1.475.0(2026-11-28 09:25・老師「《荒島的夜襲》手機模式右下角的寵物蓋住橡膠手套的選項,無法使用。把下方武器按鈕置於最頂,不要被好友或寵物蓋住」)— #isl-def-tools z-index 4→30(寵物 6/7、好友 3、閃紅光 8)、整列 pointer-events:none 只讓按鈕吃點擊;寵物開場位置/拖曳上限改避開武器列(islDefToolTop)。只改本檔+sw,island_db 不動 */ void 'v1.474.0';   /* ★ v1.474.0(2026-11-28 07:51・老師「荒島家具互動的調整位置,增加自由旋轉(順/逆時針一次 30 度)躺下時的角度,自動儲存角度和左右高低位置,下次和相同方向的家具互動時以調整後的角度位置來躺」)— 互動操作列躺下多「角度 ↺ ↻ ⟲」,位置/角度改存 ISL.actAdj(同種家具+同方向共用,小木屋另記;舊 deco.ax/ay 為退路);程式搜尋 v1.474.0。island_db 零改動 */   void 'v1.473.0';   /* ★ v1.473.0(2026-11-27 22:00・老師「繼續 外島 12 種夥伴的專屬天賦和技能」;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)— ISL_PX.T/S/POOL 補外島 12 種(各 4 天賦+4 技能,只用既有效果鍵,冰凍/破甲/處決走 islSeaCmdOnHit;招牌機制不進池);舊外島夥伴讀檔 islPxFill 固定種子自動補抽;說明頁 ISL_PET_NEWS_V 3→4(即將推出→外島 NEW 卡)。 */
 void 'v1.472.0';   /* ★ v1.472.0(2026-11-27 21:10・老師「寵物個體化第 3 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 5/9/11 節,裁定 D/L/M/N)— ①本島 19 種專屬池 ISL_PX(各 4 天賦+4 技能,每隻隨機帶 2+2;舊存檔用 uid|id 固定種子補抽;外島 12 種下一次)②天賦走 islPetTal/islPartyTal 單一出口(+islPxTal,數值吃品級)③戰鬥 3 招:u.xcmds/u.xcd,每招各自冷卻+公共冷卻 2,自動 islBtCmdPick、手動預覽視窗每招一顆鈕④📘 訓練書 ISL.pxBook(阿獺常駐 500/萬獸之王 400,夥伴卡「換技能」自選)⑤星盤馴獸星域 islPxInit 只改效果與說明(幸運 8%/馴獸之心 SR+3 SSR+1/心有靈犀 傳承 50%/羈絆守護 升階+3/萬獸共鳴 每隻 SR+ +1% 最多 3/萬獸之王 升階+5 訓練書 8 折)⑥說明頁 ISL_PET_NEWS_V 2→3;反彈/自我修復/每回合補全隊/閃開 四條戰鬥紀錄改成通用文字。 */
 void 'v1.471.0';   /* ★ v1.471.0(2026-11-27 21:01・老師「遇到寵物如果身上剛好沒有攜帶食物,寵物現在會留在原地等待(用寵物在營地的角色圖即可),最多等到主角睡覺之前都可以來招募。主角睡覺後寵物就會離去等下次再遇。」)— 一般遭遇(islPetEncounterOpen)與重複遭遇(islPetDupOpen)沒食物 ⇒ islPetWaitAdd 登記 ISL.petWait(種類/區/日/座標/重複時先抽好的那一隻),場景畫營地同款角色圖+「🍽 等你帶○○來」泡泡(islPetWaitPaint,進場景時畫);主角走近 <100px 自動再開遭遇視窗(islTick 移動時 islPetWaitNear;走開 >150px 才再觸發);送出食物 islPetWaitDel;睡覺換日 islNewDay → islPetWaitClear(日誌「等不到你,回到森林裡了」)。等待的那一隻跨重讀檔編號被占用 ⇒ islPetGet 重新給號。含 v1.470.0(寵物個體化第 2 輪,尚未上傳)。island_db 零改動。 */
 void 'v1.470.0';   /* ★ v1.470.0(2026-11-27 20:35・老師「寵物個體化第 2 輪」;設計書 claude/荒島寵物個體化_設計書.md 第 7/8/10 節)— ①重複遭遇:這一區沒有沒收服的夥伴時,已擁有的種類採集類活動成功 6% 再遇到(同種一天 1 次,ISL.petDupDay),🌈 傳說擁有過後在原調查區 2%;以前答過題 ⇒ 送喜歡的食物就加入(裁定 E);NPC 4 位唯一;阿獺換購的在夥伴卡「🦦 再換一隻」。②營地空間提示「還能再收留幾隻(n/2)」+ 先看新來這一隻(islPetMiniHtml)。③滿 2 隻 ⇒ 三選一 islPetDupChoose(放生一隻舊的換新的/放棄新的,食物不退)。④🍃 放生 islPetReleaseOpen:裝備卸回、離開編組/出來逛,回饋貝幣 N20/R40/SR80/SSR150 + 1 份最愛食物,經驗傳承 30% 自選對象(可給三選一的新來的),離別禮 🍇 islPetReleaseFruitP,SR 以上再確認,日誌附自然教育小語;放生最後一隻可以,圖鑑保留(petDex),之後再遇到送食物就回來;傳說任務改看 islPetEver。⑤⬆ 打倒頭目升階:撐到戰鬥結束(沒倒下、沒被旋風吹走 _wasGone)的夥伴每隻頭目 10%(islPetsGainAfterWin)。⑥同種 2 隻前置:islPetCount 改「幾種」、islPetIndN 個體數、選隊友一隻一張卡(同格換同種另一隻 OK)、圖鑑 ×2/🍃、物品包餵食/飽足標籤/夜襲守衛改個體、章節外島夥伴數只算種類。⑦📢 說明頁 ISL_PET_NEWS_V 1→2(三張 NEW 卡)。island_db 零改動。 */
@@ -20765,10 +20900,26 @@ function islLackBind(root){
   var bs = (root || $('isl-modal')).querySelectorAll('button[data-lack]'), i;
   for(i = 0; i < bs.length; i++){ bs[i].onclick = function(ev){ ev.stopPropagation(); islLackOpen(this.getAttribute('data-lack')); }; }
 }
+/* ★ v1.567.0 老師「物品包可以設定哪些上鎖,回營地不會被存入倉庫,也不會被賣出」— 以「物品種類(id)」上鎖(同一種東西各品質、
+   拆成好幾疊也一起鎖,學生不用一疊一疊設),存在 ISL.bagLock={id:1}(跟著整份荒島存檔上雲)。上鎖只擋「存入倉庫」(一鍵全放/選取存入)
+   與「賣出」(單個賣/一鍵賣普通材料/商店賣東西);吃、餵、建造、製作、丟掉照常可以用。 */
+function islBagLocked(id){ return !!(ISL && ISL.bagLock && ISL.bagLock[id]); }
+function islBagLockedQ(id, q){ if(!islBagLocked(id)) return 0; var s = ISL.bag.slots, i, n = 0; for(i = 0; i < s.length; i++){ if(s[i] && s[i].id === id && s[i].q === q) n += s[i].n; } return n; }
+function islHaveQS(id, q){ return Math.max(0, islHaveQ(id, q) - islBagLockedQ(id, q)); }   /* 商店「賣東西」可賣數量:扣掉物品包裡上鎖的 */
+function islBagUnlockedN(){ var s = ISL.bag.slots, i, n = 0; for(i = 0; i < s.length; i++){ if(s[i] && !islBagLocked(s[i].id)) n++; } return n; }
+window.islBagLockTog = function(id){
+  if(!ISL) return;
+  if(!ISL.bagLock) ISL.bagLock = {};
+  if(ISL.bagLock[id]) delete ISL.bagLock[id]; else ISL.bagLock[id] = 1;
+  var d = islItemDef(id);
+  try{ playSfx(ISL.bagLock[id] ? 'sfx-equip' : 'sfx-tap', 0.35); }catch(_ls){}
+  toast(ISL.bagLock[id] ? ('🔒 ' + d.n + ' 已上鎖:回營地不會放進倉庫,也不會被賣掉') : ('🔓 ' + d.n + ' 已解鎖'));
+  islSave('bagLock');
+};
 /* 回營一鍵全放(27.1) */
 function islDepositAll(){
   var s = ISL.bag.slots, i, left = [], put, cat;
-  for(i = 0; i < s.length; i++){ put = islStoreAdd(s[i].id, s[i].q, s[i].n); if(put < s[i].n){ s[i].n -= put; left.push(s[i]); } }
+  for(i = 0; i < s.length; i++){ if(islBagLocked(s[i].id)){ left.push(s[i]); continue; } put = islStoreAdd(s[i].id, s[i].q, s[i].n); if(put < s[i].n){ s[i].n -= put; left.push(s[i]); } }
   ISL.bag.slots = left;
   islHud();
 }
@@ -21970,6 +22121,7 @@ function islHud(){
   try{ islAilPaint(); }catch(_ap){}   /* ★ v1.160.0 🤒 不良狀態藥丸 */
   var sv = $('isl-hud-save'); if(sv){ if(MG.user) sv.classList.remove('off'); else sv.classList.add('off'); }
   $('isl-hud-bag').innerHTML = islIcoHtml('ui_bag', '🎒', _hi) + ' ' + islBagCount() + '/' + ISL.bag.cap;
+  try{ var _bfi = document.querySelector('#isl-bag-fab .ic'); if(_bfi && !_bfi._set){ _bfi._set = 1; _bfi.innerHTML = islIcoHtml('ui_bag', '🎒', 46); } islBagFabPos(); }catch(_bfp){}   /* ★ v1.567.0 右下 🎒 */
   if(_IS.hudTip) islHudTipPaint(_IS.hudTip);   /* ★ v1.124.0 說明視窗開著時,數值改變即時跟著更新 */
   try{ islCmdRingPaint(); }catch(_cr){}   /* ★ v1.518.0 AP 變動的共同收口點(見上方 v1.275.0 說明)⇒ 環狀技能列表的可用/變灰跟著即時更新 */
   islHudFit();   /* ★ v1.262.0 最後一道保險:量完真的還是放不下就自動再收一級(見 islHudFit) */
@@ -22731,6 +22883,20 @@ function islFxOnCampChar(key){
 }
 
 /* ── 畫面切換 ── */
+/* ★ v1.567.0 右下常駐 🎒 物品包鈕:顯示/數量/位置(營地要避開右側選單) */
+function islBagFabPos(){
+  var b = $('isl-bag-fab'), sc = _IS.screen, on, camp, side, cr, sr, k, n;
+  if(!b) return;
+  on = !!ISL && (sc === 'zone' || sc === 'camp' || sc === 'map');
+  b.classList.toggle('hidden', !on);
+  if(!on) return;
+  n = $('isl-bag-fab-n'); if(n){ n.textContent = islBagCount() + '/' + ISL.bag.cap; n.classList.toggle('full', islBagCount() >= ISL.bag.cap); }
+  if(sc === 'camp'){
+    camp = $('isl-camp'); side = $('isl-camp-side');
+    if(camp && side && side.offsetWidth){ cr = camp.getBoundingClientRect(); sr = side.getBoundingClientRect(); k = (camp.offsetWidth && cr.width) ? cr.width / camp.offsetWidth : 1; b.style.right = Math.round((cr.right - sr.left) / k + 14) + 'px'; }
+  } else b.style.right = '';
+}
+(function(){ var t = null; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(function(){ try{ islBagFabPos(); }catch(_e){} }, 200); }); })();
 function islShowScreen(name){
   if(_IS.hudTip) islHudTipClose();   /* ★ v1.124.0 換畫面就收掉 HUD 說明小視窗 */
   var all = ['isl-create','isl-map-wrap','isl-zone','isl-camp','isl-act','isl-def','isl-battle'], i;   /* ★ v1.91.0 +isl-def 防衛戰;★ v1.121.0 +isl-battle */
@@ -22740,7 +22906,8 @@ function islShowScreen(name){
   _IS.screen = name;
   try{ $('island-root').classList.toggle('isl-def-on', name === 'def'); document.body.classList.toggle('isl-def-on', name === 'def'); }catch(_dr){}   /* ★ v1.282.0 老師「擊退提示訊息移到最上方」;★ v1.288.0 真正生效的是 body 這一份——#toast 掛在 body 直下,不是 #island-root 的子孫(見該條 CSS 說明)。#island-root 那一份刻意保留,萬一日後有規則想針對根容器還用得到。 */
   if(name !== 'zone') islZoneStop();
-  if(name === 'camp') setTimeout(function(){ try{ islCampLeftLayout(); islCampZoomSync(); }catch(_cl){} }, 0);   /* ★ v1.476.0 營地畫面真的顯示後再排左側一整排(隱藏時量不到高度) */
+  if(name === 'camp') setTimeout(function(){ try{ islCampLeftLayout(); islCampZoomSync(); }catch(_cl){} try{ islBagFabPos(); }catch(_bf){} }, 0);
+  try{ islBagFabPos(); }catch(_bf2){}   /* ★ v1.567.0 */   /* ★ v1.476.0 營地畫面真的顯示後再排左側一整排(隱藏時量不到高度) */
   if(name !== 'camp') islCampPetsStop();   /* ★ v1.197.0 離開營地就停掉寵物漫步計時器,不留孤兒 setInterval */
   if(name !== 'camp' && name !== 'act') islCabinClose(true);   /* ★ v1.333.0 離開營地就收起小木屋室內(活動畫面疊在營地上時不收,做完家具回來還在屋裡) */
   if(name !== 'camp') islCampJoyStop();   /* ★ v1.247.0 離開營地就清空方向盤殘留向量,比照上面 islZoneStop() 對野外搖桿的做法(見 islCampJoyStop 說明) */
@@ -28017,10 +28184,11 @@ window.islCampSideToggle = function(){
   try{ localStorage.setItem('isl_side_collapsed', side.classList.contains('collapsed') ? '1' : '0'); }catch(e){}
   var tgl = side.querySelector('.tgl'); if(tgl) tgl.textContent = side.classList.contains('collapsed') ? '◀' : '▶';
   playSfx('sfx-tap', 0.25);
+  try{ islBagFabPos(); setTimeout(function(){ try{ islBagFabPos(); }catch(_e){} }, 320); }catch(_bf){}   /* ★ v1.567.0 側欄寬度變了,右下 🎒 跟著挪 */
   islCampViewFit();   /* 側欄寬度變了,視窗可用寬度跟著變,重新 fit 讓建造區域立刻補滿新騰出的空間 */
 };
 function islCampDepositAsk(){
-  if(!ISL.bag.slots.length) return;
+  if(!ISL.bag.slots.length || !islBagUnlockedN()) return;   /* ★ v1.567.0 全部都上鎖就不必問 */
   islModal('<h3>🎒 → 🏚</h3><p>把物品包的東西放進倉庫?(建造、生火會直接讀兩邊合計,不用手動搬)</p>', [
     { t: '先留著', cls: 'ghost' },
     { t: '選取存入', cls: '', cb: function(){ _IS.bagSelOn = true; _IS.bagSel = {}; islBagOpen(); } },   /* ★ v1.271.0 老師需求「新增選取存入」— 進物品包勾選模式,見 islBagOpen */
@@ -30141,7 +30309,8 @@ function islModalScrollY(){ var bd = $('isl-modal') ? $('isl-modal').querySelect
    ・數量只存執行期 _IS.itemQ,每次點開都回到 1;按 ＋/− 只改數字與按鈕字,不重畫整個視窗。 */
 function islBagItemOpen(it, s){
   var d = islItemDef(it.id), bts = [{ t: '關閉', cls: 'ghost', cb: function(){ islBagOpen(); } }], db = islDB(),
-      canSell = (_IS.screen === 'camp' && db.SHOP && db.SHOP.sell && db.SHOP.sell[it.id] > 0), unit = canSell ? islSellUnit(it.id, it.q) : 0, h, iDel, iSell = -1;
+      lk = islBagLocked(it.id),   /* ★ v1.567.0 上鎖的不顯示賣出 */
+      canSell = (!lk && _IS.screen === 'camp' && db.SHOP && db.SHOP.sell && db.SHOP.sell[it.id] > 0), unit = canSell ? islSellUnit(it.id, it.q) : 0, h, iDel, iSell = -1;
   _IS.itemQ = { del: 1, sell: 1, max: it.n, unit: unit };
   if(d.cat === 'dish') bts.push({ t: '🍽 吃 1 個', cls: 'gold', cb: function(){ islEatDish(it, s); } });
   try{ if(islIsFood(it.id) && islHunCfg() && (ISL.pets || []).length) bts.push({ t: '🐾 餵夥伴', cls: 'gold', cb: function(){ islBagFeedPick(it); } }); }catch(_bf){}   /* ★ v1.456.0 */
@@ -30162,8 +30331,11 @@ function islBagItemOpen(it, s){
       toast('💰 賣出 ' + d.n + ' ×' + n + ' → 🐚+' + val); islHud(); islBagOpen(); islSave('shop');
     } });
   }
+  bts.splice(1, 0, { t: lk ? '🔓 解鎖' : '🔒 上鎖', cls: lk ? '' : 'gold', cb: function(){ islBagLockTog(it.id); islBagItemOpen(it, s); } });   /* ★ v1.567.0 上鎖/解鎖(放在「關閉」後面第一顆) */
+  if(iDel >= 1) iDel++; if(iSell >= 1) iSell++;
   _IS.itemQ.iDel = iDel; _IS.itemQ.iSell = iSell;
-  h = '<h3>' + d.e + ' ' + islEsc(d.n) + (it.q > 1 ? ' ' + islQStar(it.q) : '') + ' ×' + it.n + '</h3><p>' + (d.cat === 'dish' ? islDishText(d, it.q) + islHunDishTag(it.id, it.q) + islEatApNote(d) : (it.q === 3 ? '品質極佳,建造時 1 個當 2 個!' : (it.q === 2 ? '品質不錯。' : '普通品質。'))) + '</p>';
+  h = '<h3>' + (lk ? '🔒 ' : '') + d.e + ' ' + islEsc(d.n) + (it.q > 1 ? ' ' + islQStar(it.q) : '') + ' ×' + it.n + '</h3>'
+    + '<p class="isl-lknote' + (lk ? ' on' : '') + '">' + (lk ? '🔒 已上鎖:回營地不會放進倉庫,也不會被賣掉(吃、建造、製作照常可以用)' : '🔓 沒上鎖。按「🔒 上鎖」後,回營地不會被存進倉庫、也不會被賣掉。') + '</p><p>' + (d.cat === 'dish' ? islDishText(d, it.q) + islHunDishTag(it.id, it.q) + islEatApNote(d) : (it.q === 3 ? '品質極佳,建造時 1 個當 2 個!' : (it.q === 2 ? '品質不錯。' : '普通品質。'))) + '</p>';
   h += '<div class="isl-iq"><span class="lb">🗑 丟掉</span><button type="button" onclick="islItemQ(\'del\',-1)">－</button><b class="n" id="isl-iq-del">1</b><button type="button" onclick="islItemQ(\'del\',1)">＋</button><button type="button" onclick="islItemQ(\'del\',\'max\')">全部</button><span>個</span></div>';
   if(canSell) h += '<div class="isl-iq"><span class="lb">💰 賣出</span><button type="button" onclick="islItemQ(\'sell\',-1)">－</button><b class="n" id="isl-iq-sell">1</b><button type="button" onclick="islItemQ(\'sell\',1)">＋</button><button type="button" onclick="islItemQ(\'sell\',\'max\')">全部</button><span>個</span><span class="pv">🐚 <span id="isl-iq-sv">' + unit + '</span></span></div>';
   islModal(h, bts);
@@ -30276,11 +30448,13 @@ window.islBagOpen = function(){
   for(bi = 0; bi < bList.length; bi++){
     i = bList[bi].i;
     bSp = (typeof islBtItemSpec === 'function') ? islBtItemSpec(s[i].id) : null; bFx = bSp ? '⚔ ' + islBtItemFxText(bSp) : '';
-    if(selMode){
+    if(selMode && islBagLocked(s[i].id)){   /* ★ v1.567.0 上鎖的不能勾選存入 */
+      h += islQTileHtml({ id: s[i].id, q: s[i].q || 1, n: s[i].n, attrs: 'data-act="lkno" data-i="' + i + '" style="opacity:.55"', extra: '<span class="lk">🔒</span>', fx: bFx });
+    } else if(selMode){
       bQ = (_IS.bagSel && _IS.bagSel.hasOwnProperty(i)) ? Math.min(_IS.bagSel[i], s[i].n) : 0;
       h += islQTileHtml({ id: s[i].id, q: s[i].q || 1, n: s[i].n, attrs: 'data-act="selchk" data-i="' + i + '"', qty: bQ, label: '存入', sattrs: 'data-i="' + i + '"', fx: bFx });
     } else {
-      h += islQTileHtml({ id: s[i].id, q: s[i].q || 1, n: s[i].n, attrs: 'data-i="' + i + '"', fx: bFx });
+      h += islQTileHtml({ id: s[i].id, q: s[i].q || 1, n: s[i].n, attrs: 'data-i="' + i + '"', fx: bFx, extra: islBagLocked(s[i].id) ? '<span class="lk">🔒</span>' : '' });
     }
   }
   if(bCfg.g === 'all'){ for(bi = s.length; bi < ISL.bag.cap; bi++) h += '<div class="isl-bag-slot" style="opacity:.35"></div>'; }
@@ -30321,6 +30495,7 @@ window.islBagOpen = function(){
       if(vq > 0) _IS.bagSel[i] = vq; else delete _IS.bagSel[i];
       _IS.bagScrollY = islModalScrollY(); playSfx('sfx-tap', 0.15); islBagOpen(); return;
     }
+    if(act === 'lkno'){ toast('🔒 這個已上鎖,不會存入倉庫(點物品包裡的它可以解鎖)'); return; }   /* ★ v1.567.0 */
     if(act === 'dep'){ islDepositAll(); playSfx('sfx-coin', 0.4); islModalClose(); islBagOpen(); islSave('deposit'); return; }
     if(act === 'bulksell'){ islBulkSellAsk(); return; }   /* ★ v1.391.0 一鍵賣 ★ 普通材料(先確認) */
     if(act === 'selcancel'){ _IS.bagSel = null; _IS.bagSelOn = false; islBagOpen(); return; }   /* ★ v1.271.0 */
@@ -30338,7 +30513,7 @@ window.islBagOpen = function(){
       for(kk in (_IS.bagSel || {})){ if(_IS.bagSel.hasOwnProperty(kk)) keys.push(parseInt(kk, 10)); }
       if(!keys.length){ toast('還沒勾選要存入的東西'); return; }
       for(j = 0; j < keys.length; j++){
-        slot = s[keys[j]]; if(!slot) continue;
+        slot = s[keys[j]]; if(!slot || islBagLocked(slot.id)) continue;   /* ★ v1.567.0 上鎖的不存 */
         wantQ = Math.min(_IS.bagSel[keys[j]] || slot.n, slot.n);   /* ★ v1.278.0 改用步進器選定的數量,不再一律整疊搬走 */
         put = islStoreAdd(slot.id, slot.q, wantQ);
         if(put >= wantQ){ slot.n -= wantQ; if(slot.n <= 0) s[keys[j]] = null; movedAny = true; }
@@ -31295,7 +31470,7 @@ function islPcNavIds(back, id){
    左 = 名字/品級 + 完整大圖 + 個性 + 職能 + 小字生態習性(與食性);中 = 技能 2 招(含效果)+ 天賦 + 夥伴裝備(含效果);
    右 = 等級/經驗 + 血量飽足 + 五維雷達(體/攻/防/速/親密度,頂點標成長率字母與數值) + 品級;下 = islModal 按鈕列(CSS 強制一行)。
    字級全部用 em 跟著 --pc3f;islPcard3Fit() 依框寬算基準字級,內容超出一頁就逐步縮小,按鈕列擠不下也逐步縮小字級。 */
-function islPcard3Html(k, rec, p, cmd, ps, pid){
+function islPcard3Html(k, rec, p, cmd, ps, pid, bt){   /* ★ v1.567.0 bt={l,m}:戰鬥中的夥伴卡(左欄生態換成戰鬥資訊、中欄最上面加這場的技能狀態、右欄不顯示營地血量) */
   var db = islDB(), h = '', P = islPetPsDef(rec), G = ISL_PI.GR[rec.gr] || ISL_PI.GR.R, r = islPetRole(rec), B = db.PET_BOND, bd = B[rec.bond] || B[0],
       nxt, xpPct, gi, gd, c2, cdN, pd, DT, fv, T = db.PET_TYPES[p.type];
   nxt = (rec.lv >= db.PET_LV.MAX) ? 0 : (db.PET_LV.XP_BASE + db.PET_LV.XP_STEP * (rec.lv - 1));
@@ -31308,12 +31483,14 @@ function islPcard3Html(k, rec, p, cmd, ps, pid){
   h += '<div class="pc3-box ps"><div class="hd">💗 個性 ' + (P ? islPetPsHtml(rec) : '<span class="isl-pps">—</span>') + '</div>' + (P ? '<div class="ds">' + islEsc(P.d) + '<i>(' + islEsc(P.fx) + ')</i></div>' : '') + '</div>';
   h += '<div class="pc3-box rl"><div class="hd">🎖 職能 ' + islPetRoleHtml(rec) + '</div><div class="ds">' + islEsc(islPetRoleDesc(r)) + (T ? '<i>(站位:' + T.e + islEsc(T.n) + ';換了天賦、技能,職能會跟著變)</i>' : '') + '</div></div>';
   pd = islPetDietOf(rec); DT = db.DIET && db.DIET[pd.d]; fv = pd.f ? islItemDef(pd.f) : null;
+  if(bt && bt.l) h += bt.l; else
   h += islEvoDef(k) ? '<div class="pc3-eco evo">' + islEvoSciHtml(k, rec) + '</div>' : '<div class="pc3-eco"><b>🔬 生態習性</b> ' + islEsc(p.sci) + (pd.real ? ' 真實的牠' + islEsc(pd.real) + '。' : '') +
        '<br>' + (DT ? '🍽 ' + DT.e + islEsc(DT.n) : '') + (fv ? '　❤ 最愛 ' + fv.e + islEsc(fv.n) : '') + '　(真實野外不可以餵野生動物喔!)' + '</div>';
-  if(islPetSulk(rec) && islHunCfg()) h += '<div class="pc3-warn">💢 餓太久鬧脾氣了,不肯出門。餵牠吃東西,親密度回到 ' + islHunCfg().bond.sulkBack + ' 就會和好!</div>';
+  if(!bt && islPetSulk(rec) && islHunCfg()) h += '<div class="pc3-warn">💢 餓太久鬧脾氣了,不肯出門。餵牠吃東西,親密度回到 ' + islHunCfg().bond.sulkBack + ' 就會和好!</div>';
   h += '</div>';
   /* ── 中 ── */
   h += '<div class="pc3-col pc3-m">';
+  if(bt && bt.m) h += bt.m;
   cdN = islPetCmdCd(cmd.cd, ps.cdCut);
   h += '<div class="pc3-sk"><div class="hd"><span class="no">技能 1</span>' + cmd.e + ' <b>' + islEsc(cmd.n) + '</b><span class="tg">專屬・固定</span><span class="cd">⏳ 冷卻 ' + (cdN !== cmd.cd ? cmd.cd + '→' + cdN : cmd.cd) + ' 回合</span></div><div class="ds">' + islEsc(cmd.d) + '</div></div>';
   c2 = (rec.sk && rec.sk.length) ? ISL_PX.S[rec.sk[0]] : null;
@@ -31327,7 +31504,7 @@ function islPcard3Html(k, rec, p, cmd, ps, pid){
   /* ── 右 ── */
   h += '<div class="pc3-col pc3-r">';
   h += '<div class="pc3-lv"><span class="lv">Lv.<b>' + rec.lv + '</b></span><span class="xp">' + (nxt ? 'EXP ' + rec.xp + ' / ' + nxt : '已滿級') + '</span><div class="bar"><i style="width:' + xpPct + '%"></i></div></div>';
-  h += '<div class="pc3-hp">' + islPetHpTag(rec) + ' ' + islPetHunTag(rec) + (islPetDown(rec) ? '<div class="dn">睡一覺到明天(或用復活道具)才會醒來</div>' : '') + '</div>';
+  if(!bt) h += '<div class="pc3-hp">' + islPetHpTag(rec) + ' ' + islPetHunTag(rec) + (islPetDown(rec) ? '<div class="dn">睡一覺到明天(或用復活道具)才會醒來</div>' : '') + '</div>';
   h += islPcard3Radar(k, rec, ps);
   h += '<div class="pc3-gd">' + islPetGrHtml(rec) + ' ' + islEsc(G.n) + ' 基礎 ×' + G.st + '　' + bd.e + ' ' + islEsc(bd.n) + ':' + islEsc(bd.d) + '</div>';
   h += '<div class="pc3-lg">成長率 ' + islGlHtml('A') + ' 最快 → ' + islGlHtml('E') + ' 最慢;圖形滿格 = 同等級 SSR、成長全 ' + islGlHtml('A') + '</div>';
@@ -31405,15 +31582,16 @@ function islPcard3Phone(box, bd, row){
   try{ ph = window.matchMedia('(orientation:landscape) and (max-height:520px), (max-width:600px)').matches; }catch(_mq){}
   if(!ph || !pc) return false;
   box.classList.add('pc3ph');
-  T = _IS.pc3Tab || 'l'; pc.setAttribute('data-tab', T);
+  var _tk = pc.getAttribute('data-tk') || 'pc3Tab', _tl = (pc.getAttribute('data-tl') || '🐾 簡介|⚔ 技能|📊 能力').split('|');   /* ★ v1.567.0 戰鬥夥伴卡/魔物卡各自的分頁名稱與記憶 */
+  T = _IS[_tk] || 'l'; pc.setAttribute('data-tab', T);
   tb = box.querySelector('.isl-pc3tabs');
   if(!tb){
     nm = pc.querySelector('.pc3-nm');
     tb = document.createElement('div'); tb.className = 'isl-pc3tabs';
     tb.innerHTML = '<span class="tn">' + (nm ? nm.innerHTML : '') + '</span>' +
-      '<button type="button" data-t="l">🐾 簡介</button><button type="button" data-t="m">⚔ 技能</button><button type="button" data-t="r">📊 能力</button>';
+      '<button type="button" data-t="l">' + _tl[0] + '</button><button type="button" data-t="m">' + _tl[1] + '</button><button type="button" data-t="r">' + _tl[2] + '</button>';
     pc.parentNode.insertBefore(tb, pc);
-    tb.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('button[data-t]'); if(!b) return; ev.stopPropagation(); _IS.pc3Tab = b.getAttribute('data-t'); pc.setAttribute('data-tab', _IS.pc3Tab); islPcard3TabMark(tb, _IS.pc3Tab); if(bd) bd.scrollTop = 0; try{ playSfx('sfx-tap', 0.25); }catch(_s){} });
+    tb.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('button[data-t]'); if(!b) return; ev.stopPropagation(); _IS[_tk] = b.getAttribute('data-t'); pc.setAttribute('data-tab', _IS[_tk]); islPcard3TabMark(tb, _IS[_tk]); if(bd) bd.scrollTop = 0; try{ playSfx('sfx-tap', 0.25); }catch(_s){} });
   }
   islPcard3TabMark(tb, T);
   f = (box.clientWidth || 800) < 640 ? 14 : 15;
@@ -38381,7 +38559,7 @@ function islHaveQ(id, q){
 function islSellTakeQ(id, q, n){
   var db = islDB(), base = db.SHOP.sell[id] || 0, sl = ISL.bag.slots, i, it, take, val = 0, sold = 0;
   for(i = sl.length - 1; i >= 0 && n > 0; i--){
-    if(sl[i].id === id && sl[i].q === q){ take = Math.min(sl[i].n, n); sl[i].n -= take; n -= take; sold += take; val += take * islSellUnit(id, q); if(sl[i].n <= 0) sl.splice(i, 1); }
+    if(sl[i].id === id && sl[i].q === q && !islBagLocked(id)){   /* ★ v1.567.0 物品包上鎖的不賣 */ take = Math.min(sl[i].n, n); sl[i].n -= take; n -= take; sold += take; val += take * islSellUnit(id, q); if(sl[i].n <= 0) sl.splice(i, 1); }
   }
   it = ISL.store.items[id];
   if(it && n > 0 && (it['s' + q] || 0) > 0){ take = Math.min(it['s' + q], n); it['s' + q] -= take; n -= take; sold += take; val += take * islSellUnit(id, q); }
@@ -38389,7 +38567,7 @@ function islSellTakeQ(id, q, n){
 }
 /* 步進器當下的數量(只存在執行期,不進存檔) */
 function islSellQty(id, q){
-  var mx = islHaveQ(id, q), v;
+  var mx = islHaveQS(id, q), v;
   if(!_IS.sellQ) _IS.sellQ = {};
   v = _IS.sellQ[id + '|' + q];
   if(!v || v < 1) v = 1;
@@ -38397,7 +38575,7 @@ function islSellQty(id, q){
   return mx > 0 ? v : 0;
 }
 function islSellQtySet(id, q, v){
-  var mx = islHaveQ(id, q);
+  var mx = islHaveQS(id, q);
   if(!_IS.sellQ) _IS.sellQ = {};
   _IS.sellQ[id + '|' + q] = islClamp(v, 1, Math.max(1, mx));
 }
@@ -38413,7 +38591,7 @@ function islSellTake(id, n){
   var db = islDB(), base = db.SHOP.sell[id] || 0, q, i, s = ISL.bag.slots, it, take, val = 0, sold = 0, mul;
   for(q = 1; q <= 3 && n > 0; q++){
     mul = q;   /* ★ v1.119.0 老師:★ 原價、★★ ×2、★★★ ×3 */
-    for(i = s.length - 1; i >= 0 && n > 0; i--){ if(s[i].id === id && s[i].q === q){ take = Math.min(s[i].n, n); s[i].n -= take; n -= take; sold += take; val += take * islSellUnit(id, mul); if(s[i].n <= 0) s.splice(i, 1); } }
+    for(i = s.length - 1; i >= 0 && n > 0; i--){ if(s[i].id === id && s[i].q === q && !islBagLocked(id)){ take = Math.min(s[i].n, n); s[i].n -= take; n -= take; sold += take; val += take * islSellUnit(id, mul); if(s[i].n <= 0) s.splice(i, 1); } }
     it = ISL.store.items[id];
     if(it && n > 0 && it['s' + q] > 0){ take = Math.min(it['s' + q], n); it['s' + q] -= take; n -= take; sold += take; val += take * islSellUnit(id, mul); }
   }
@@ -38434,7 +38612,7 @@ function islBulkSellList(){
   var db = islDB(), L = (db.SHOP && db.SHOP.bulkSell) || [], s = ISL.bag.slots, i, j, out = [], m = {}, id, Q = islBulkQ(), key;
   for(i = 0; i < s.length; i++){
     id = s[i].id;
-    if(!Q[s[i].q] || L.indexOf(id) < 0 || !(db.SHOP.sell[id] > 0)) continue;
+    if(!Q[s[i].q] || L.indexOf(id) < 0 || !(db.SHOP.sell[id] > 0) || islBagLocked(id)) continue;   /* ★ v1.567.0 上鎖的不賣 */
     key = id + '|' + s[i].q;
     if(!m.hasOwnProperty(key)){ m[key] = out.length; out.push({ id: id, q: s[i].q, n: 0, val: 0 }); }
     out[m[key]].n += s[i].n;
@@ -38456,7 +38634,7 @@ function islBulkSellAsk(){
       var s = ISL.bag.slots, k, sold = 0, val = 0, ok = {}, x;
       for(x = 0; x < L.length; x++) ok[L[x].id + '|' + L[x].q] = 1;
       for(k = s.length - 1; k >= 0; k--){
-        if(ok.hasOwnProperty(s[k].id + '|' + s[k].q)){ sold += s[k].n; val += s[k].n * islSellUnit(s[k].id, s[k].q); s.splice(k, 1); }
+        if(ok.hasOwnProperty(s[k].id + '|' + s[k].q) && !islBagLocked(s[k].id)){ sold += s[k].n; val += s[k].n * islSellUnit(s[k].id, s[k].q); s.splice(k, 1); }
       }
       val = Math.round(val);
       if(sold <= 0){ toast('沒有可以賣的'); islBagOpen(); return; }
@@ -38522,7 +38700,7 @@ window.islShopOpen = function(tab){
     if(!_IS.sellPick) _IS.sellPick = {};
     for(i = 0; i < db.ITEM_ORDER.length; i++){
       k = db.ITEM_ORDER[i]; if(!S.sell[k] || islHave(k) <= 0) continue;
-      for(qq = 3; qq >= 1; qq--){ hv = islHaveQ(k, qq); if(hv > 0) spRows.push({ id: k, q: qq, n: hv, o: i * 4 + (3 - qq) }); }
+      for(qq = 3; qq >= 1; qq--){ hv = islHaveQS(k, qq); if(hv > 0) spRows.push({ id: k, q: qq, n: hv, o: i * 4 + (3 - qq) }); }
     }
     spList = islSortRows('sell', spRows);
     for(spi = 0; spi < spList.length; spi++){
@@ -38629,7 +38807,7 @@ window.islShopOpen = function(tab){
     if(a === 'qstep' || a === 'spick'){
       var pp2 = String(kk || '').split('|'), pq = parseInt(pp2[1], 10), pv;
       if(!_IS.sellPick) _IS.sellPick = {};
-      pv = islQStep(_IS.sellPick.hasOwnProperty(kk) ? _IS.sellPick[kk] : 0, a === 'spick' ? 'tog' : t.getAttribute('data-d'), islHaveQ(pp2[0], pq), 0);
+      pv = islQStep(_IS.sellPick.hasOwnProperty(kk) ? _IS.sellPick[kk] : 0, a === 'spick' ? 'tog' : t.getAttribute('data-d'), islHaveQS(pp2[0], pq), 0);
       if(pv > 0) _IS.sellPick[kk] = pv; else delete _IS.sellPick[kk];
       _IS.shopScrollY = islModalScrollY(); playSfx('sfx-tap', 0.15); islShopOpen('sell'); return;
     }
@@ -38650,7 +38828,7 @@ window.islShopOpen = function(tab){
     /* ★ v1.134.0 數量步進器:只改那一列的數字,不重畫面板(重畫會讓捲軸跳回頂端) */
     if(a === 'sq'){
       var sd = t.getAttribute('data-d'), sq = parseInt(t.getAttribute('data-q'), 10);
-      if(sd === 'max') islSellQtySet(kk, sq, islHaveQ(kk, sq));
+      if(sd === 'max') islSellQtySet(kk, sq, islHaveQS(kk, sq));
       else islSellQtySet(kk, sq, islSellQty(kk, sq) + parseInt(sd, 10));
       islSellRowPaint(kk, sq); playSfx('sfx-tap', 0.2); return;
     }
@@ -39998,7 +40176,15 @@ window.islSkOpen = function(){
   h += '</div></div>';   /* /.isl-sk-cols /.bd */
   h += '</div>';   /* /.isl-bagbox */
   islPanel(h, function(t){ var act = t.getAttribute('data-act'); if(act === 'close') islModalClose(); }, { wide: true });   /* ★ v1.196.0 老師回報「天賦星域✕按了無效,按外面可以關閉」根治:islPanel 的 onTap 回呼傳進來的是「被點到的 DOM 元素」,不是 data-act 字串本身(對照 islStoreOpen 等其餘面板都是 function(t){ var a=t.getAttribute('data-act'); ... }這種寫法);這裡舊版直接把參數當成字串比較(act==='close'),元素物件永遠不會全等於字串 'close',判斷式恆假,✕ 因此按了沒反應——點背景關得掉是因為那條路走的是 islPanel 自己的 m.onclick 邊界判斷,不經過這支回呼。 */
-  setTimeout(function(){ islSkFit(true); islSkBindPinch(); islSkBindDrag(); islSkCenter(); }, 30);   /* ★ v1.240.0 全螢幕星盤:按住拖曳平移+開窗置中 */   /* 面板要先進 DOM 才量得到可視寬度;開窗一律先回到「剛好一頁」 */
+  setTimeout(function(){
+    /* ★ v1.567.0 老師「天賦星盤投資後保持座標,不要每次都移回中心」— 星盤捲動位置記在 _IS.skPos(執行期,不進存檔),
+       縮放沿用 _IS.skZoom;點亮節點後重畫、或關掉再打開,都回到剛剛看的位置與縮放。只有這次開遊戲第一次打開才置中。 */
+    var P = _IS.skPos, w;
+    islSkFit(!P); islSkBindPinch(); islSkBindDrag();
+    w = document.querySelector('#isl-modal .isl-sk-wrap');
+    if(P && w){ w.scrollLeft = P.l; w.scrollTop = P.t; } else islSkCenter();
+    if(w){ _IS.skPos = { l: w.scrollLeft, t: w.scrollTop }; w.addEventListener('scroll', function(){ _IS.skPos = { l: w.scrollLeft, t: w.scrollTop }; }, { passive: true }); }
+  }, 30);   /* ★ v1.240.0 全螢幕星盤:按住拖曳平移+開窗置中 */   /* 面板要先進 DOM 才量得到可視寬度;開窗一律先回到「剛好一頁」 */
   (function(){
     var m = $('isl-modal'), bs = m.querySelectorAll('[data-sk]'), k;
     for(k = 0; k < bs.length; k++){
@@ -42037,7 +42223,10 @@ var ISL_BT_SLOT_P = [[1, 3], [0, 2], [2, 2], [1, 1], [0, 0], [2, 0]];   /* 友�
 var ISL_BT_SLOT_M = [[1, 4], [0, 5], [2, 5], [1, 6], [0, 7], [2, 7]];   /* 敵方:左右對稱 */
 var ISL_BT_SLOT_MB = [[0, 4], [2, 4], [1, 4], [0, 7], [2, 7]];   /* 有頭目時:頭目站 [1,6],幫手/部位站在頭目前方兩側 */
 function islBtGridOn(){ return !!ISL_BT_GRID; }
-function islBtGridHtml(){ var h = '<div class="bt-grid" id="isl-bt-grid">', r, c; for(r = 0; r < ISL_BT_GRID_R; r++){ for(c = 0; c < ISL_BT_GRID_C; c++) h += '<i class="gt ' + (c < ISL_BT_GRID_C / 2 ? 'pz' : 'mz') + '"></i>'; } return h + '</div>'; }
+/* ★ v1.567.0 老師「右側敵方區的地板格子尺寸不正確,改成對齊左側(鏡像);敵我中間距離加大」— 根因:CSS grid 排的格子在外層 zoom(PC 放大 1.5)+ 3D 透視下,Chrome 把右半邊格子算錯(高度多乘一次放大)。
+   改成每格自己用百分比絕對定位(不靠 CSS grid),左右半邊左右對稱;中間留 ISL_BT_GRID_MID% 空隙。 */
+var ISL_BT_GRID_MID = 6;
+function islBtGridHtml(){ var h = '<div class="bt-grid" id="isl-bt-grid">', r, c, hc = ISL_BT_GRID_C / 2, zw = (100 - ISL_BT_GRID_MID) / 2, cw = zw / hc, rh = 100 / ISL_BT_GRID_R, x; for(r = 0; r < ISL_BT_GRID_R; r++){ for(c = 0; c < ISL_BT_GRID_C; c++){ x = c < hc ? c * cw : 50 + ISL_BT_GRID_MID / 2 + (c - hc) * cw; h += '<i class="gt ' + (c < hc ? 'pz' : 'mz') + '" style="left:calc(' + x.toFixed(3) + '% + 4px);width:calc(' + cw.toFixed(3) + '% - 8px);top:calc(' + (r * rh).toFixed(3) + '% + 4px);height:calc(' + rh.toFixed(3) + '% - 8px)"></i>'; } } return h + '</div>'; }
 function islBtGridTile(r, c){ var g = $('isl-bt-grid'); return g ? g.children[r * ISL_BT_GRID_C + c] : null; }
 function islBtGridSlot(sd){
   var B = _islBt, i, n = 0, hasBoss = false, bossSeen = false, L, un;
@@ -42194,7 +42383,7 @@ function islBtMvSlide(sd){
     if(el.animate && _islBtCanTr && (oL !== nL || oB !== nB)) el.animate([{ translate: (oL - nL) + 'px ' + (nB - oB) + 'px' }, { translate: '0px 0px' }], { duration: 340, easing: 'ease-out' });
   }catch(e){}
 }
-function islBtMvApply(sides){ var B = _islBt, i, sd; for(i = 0; i < sides.length; i++){ sd = sides[i]; islBtPosRe(sd === 'p' ? B.hero : islBtUnit(sd), sd); islBtMvSlide(sd); } islBtGridPaint(); }
+function islBtMvApply(sides){ var B = _islBt, i, sd; for(i = 0; i < sides.length; i++){ sd = sides[i]; islBtPosRe(sd === 'p' ? B.hero : islBtUnit(sd), sd); islBtMvSlide(sd); } islBtGridPaint(); if(sides.indexOf('p') >= 0) setTimeout(function(){ try{ islBtRingPos(); }catch(_rp){} }, 360); }
 function islBtMvBubble(on){
   var el = islBtEl('p'), q = el && el.querySelector('.bt-mvq');
   if(q && q.parentNode) q.parentNode.removeChild(q);
@@ -42473,6 +42662,7 @@ function islBtGridRelayout(){
   L = ['p']; for(i = 0; i < B.allies.length; i++) L.push(B.allies[i].side); for(i = 0; i < B.ms.length; i++) L.push(B.ms[i].side);
   for(i = 0; i < L.length; i++) islBtGridPos(L[i], islBtEl(L[i]));
   islBtGridPaint();
+  try{ islBtMvArrPaint(); }catch(_ma){}   /* ★ v1.567.0 視窗大小變了,箭頭跟著格子重算 */
 }
 var _islBtGridRz = 0;
 try{ window.addEventListener('resize', function(){ clearTimeout(_islBtGridRz); _islBtGridRz = setTimeout(function(){ try{ islBtGridRelayout(); }catch(_e){} }, 150); }); }catch(_gr){}
@@ -42856,7 +43046,7 @@ function islBtOpen(resume){   /* ★ v1.410.0 resume=從戰鬥存檔接續:開�
   /* ★ v1.165.0 🎯 已裝設的「戰鬥」類特殊指令,每一個各自一顆按鈕(一場各用一次,AP 另計) */
   var _cmdH = '', _cl = islCmdEquipped('battle'), _ci, _cd;
   for(_ci = 0; _ci < _cl.length; _ci++){ _cd = db.SK_CMDS[_cl[_ci]]; _cmdH += '<button data-a="cmd:' + _cl[_ci] + '" class="cmd">' + _cd.e + '<small>' + islEsc(_cd.n) + '<br>⚡' + _cd.ap + '</small></button>'; }
-  h += '<div class="bt-acts" id="isl-bt-acts">' + islBtActsHtml() + '</div>';   /* ★ v1.228.0 動作列抽成 islBtActsHtml(換武器後要重畫);_cmdH 保留不用 */ void _cmdH;
+  h += '<div class="bt-ring off" id="isl-bt-acts">' + islBtActsHtml() + '</div>';   /* ★ v1.567.0 動作列改成主角頭上的環形圓鈕(id 不變,舊程式照用) */   /* ★ v1.228.0 動作列抽成 islBtActsHtml(換武器後要重畫);_cmdH 保留不用 */ void _cmdH;
   /* ★ v1.263.0 老師「保守治療按鈕移到自動技能的右邊,兩顆鈕同一排不要擋住戰鬥 LOG 條」—
      v1.260.0 把兩顆改成左下角直向疊放(戰術 bottom:100px / 自動 bottom:14px),但 .bt-log(「你的回合:選一個行動」那條)
      是正常流排在 .bt-acts 正上方的區塊,上面那顆剛好壓在它身上。改成兩顆一起放進同一個橫向 flex 容器 #isl-bt-side,
@@ -42896,7 +43086,8 @@ function islBtOpen(resume){   /* ★ v1.410.0 resume=從戰鬥存檔接續:開�
   islBtLog(db.BT.lines.open[Math.floor(Math.random() * db.BT.lines.open.length)] + (B.ms.length > 1 ? ' 一共 <b>' + B.ms.length + '</b> 隻!(點牠們可以換鎖定目標)' : ' ' + islEsc(m.d)) + (ISL.stats.wit >= 8 && m.hint ? ' 💡' + islEsc(m.hint) : '') + islHunBtNote());   /* ★ v1.455.0 肚子餓提示 */
   B.busy = false;
   fastest = 0; for(i = 0; i < B.ms.length; i++){ if(B.ms[i].spd > fastest) fastest = B.ms[i].spd; }
-  if(fastest > ps.spd && !ps.first && m.stun <= 0){ islBtLog('⚡ 對方比較快,先出手!'); B.busy = true; B.allyDone = true;   /* 對方先手的那一輪,隊友跟主角一起排在後面行動 */ setTimeout(islBtMonTurn, 900); }
+  B.tobDone = {}; B.tobPh = 'p'; B.tobCur = 'p';
+  if(fastest > ps.spd && !ps.first && m.stun <= 0){ islBtLog('⚡ 對方比較快,先出手!'); B.busy = true; B.allyDone = true; B.tobPh = 'm'; B.tobCur = null; B.tobPre = 1;   /* 對方先手的那一輪,隊友跟主角一起排在後面行動 */ setTimeout(islBtMonTurn, 900); }
   else islBtPlayerTurn();
 }
 /* ★ v1.167.0 開戰當下就生效的隊伍天賦:
@@ -43223,6 +43414,13 @@ function islBtPickTargetEv(ev){
   if(!t) return;
   s = t.getAttribute('data-s');
   if(s.charAt(0) !== 'm'){
+    var _cu = islBtAllyBySide(s);
+    if(_cu && _cu.t === 'pet' && !_cu.down){   /* ★ v1.567.0 點夥伴:第一下=支援目標+頭上指令列;再點一下收起指令列 */
+      playSfx('sfx-tap', 0.3);
+      if(B.ft !== s){ B.ft = s; islBtFtPaint(); islBtLog('💚 支援目標:' + islEsc(_cu.n) + '。頭上的指令可以預約牠下次行動:⚔ 攻擊/✨ 技能/📍 站位,📋 看詳細資料。'); islBtCmdBarOpen(s); return; }
+      if(B._cmdSd === s) islBtCmdBarClose(); else islBtCmdBarOpen(s);
+      return;
+    }
     /* ★ v1.261.0 老師「手動攻擊或使用技能時可以選中友方目標進行補助行動」— 第一下=設成支援目標(綠箭頭),已是支援目標再點一下才開預覽 */
     if(B.ft !== s){ var _fu = islBtFtUnit(s); B.ft = s; playSfx('sfx-tap', 0.3); islBtFtPaint(); islBtLog('💚 支援目標:' + (s === 'p' ? '你自己' : islEsc(_fu ? _fu.n : '')) + '——緊急包紮、治療道具、寵物手動施放的治療/復活都會給他。(再點一下看能力)'); return; }
     islBtUnitPreview(s); return;
@@ -43239,7 +43437,426 @@ function islBtPickTargetEv(ev){
 }
 /* ★ v1.195.0 老師需求①:點擊主角/隊友的頭像或血條列,彈出能力與狀態預覽小視窗(islModal 本身點背景/✕/ESC 都能關,不必額外寫關閉邏輯)。
    讀的是「戰鬥中當下」的數值(含護盾/暈眩/冷卻等臨時狀態),不是存檔面板那種靜態總覽,更貼近「這場戰鬥打到這裡他現在什麼狀態」。 */
+/* ══ ★ v1.567.0(2026-12-06・老師「戰鬥中點寵物開的卡改成營地排版」「點寵物頭上浮出 攻擊/技能/站位 指令,下次行動且 SP 夠時執行」
+      「魔物卡重新排版,智取成功過揭露弱點;集中攻擊讓全部寵物優先集火,前方有魔物擋著時近戰先打擋路的」)══
+   ① 夥伴卡:islBtPetCardOpen 直接用營地的 islPcard3Html(左大圖/個性職能、中技能天賦、右等級雷達;手機三分頁),
+      左欄生態那格換成「⚔ 戰鬥中」(HP/SP/攻防速/站位/有利有害狀態/預約),中欄最上面多一格「這場的技能狀態」(冷卻剩幾回合、範圍)。
+   ② 頭上指令列 .bt-cmdq:點我方夥伴(第一下照舊設成支援目標)⇒ 頭上浮出 ⚔攻擊/✨技能/📍站位/📋詳細/✕。
+      設定的是「下次行動預約」u.rsv = { a:'atk'|'sk', k:技能鍵, mv:[列差,欄差] }:
+        輪到牠時先走位(不算行動)→ 預約攻擊 = 這次只普攻;預約技能 = SP 滿且那招冷卻好就放,不夠就照平常行動、預約留著。
+      頭上小徽章 .bt-rsv 顯示預約了什麼。預約存在戰鬥單位上,⏸ 戰鬥存檔一起存。
+   ③ 魔物卡:islBtMonCardOpen 同一套三欄排版;ISL.witKnow[魔物種類]=1(智取答對時記下)才揭露弱點,否則「？？？」。
+      🎯 集中攻擊 B.fcs = 魔物 side:夥伴(和好友)行動時把目標換成牠;近戰夥伴被同列前方魔物擋住就改打擋路的(會飛的夥伴越過去);
+      目標倒下自動取消。⚠ B.focus 是弓箭「專注」層數,集火另用 B.fcs。 */
+var ISL_BT_PET_FLY = { albatross: 1, barbet: 1, bluemagpie: 1, eagle: 1, gull: 1, macaw: 1, owl: 1, puffin: 1, snowyowl: 1, spoonbill: 1, firefly: 1, swallowtail: 1 };
+function islBtUnitRanged(u){ return !!(u && u.t === 'pet' && ISL_BT_PET_FLY[u.k]); }
+function islBtAllyBySide(sd){ var B = _islBt, i; if(!B) return null; for(i = 0; i < B.allies.length; i++){ if(B.allies[i].side === sd) return B.allies[i]; } return null; }
+function islBtBarHtml(v, mx, cls){ return '<span class="pc3-bar ' + (cls || '') + '"><i style="width:' + Math.max(0, Math.min(100, mx ? v / mx * 100 : 0)).toFixed(1) + '%"></i></span>'; }
+/* 預約的文字(卡片與頭上徽章共用) */
+function islBtRsvTxt(u){
+  var r = u && u.rsv, a = [], c, d;
+  if(!r) return '';
+  if(r.mv){ d = r.mv; a.push('📍 ' + (d[1] > 0 ? '往前一格' : (d[1] < 0 ? '往後一格' : (d[0] < 0 ? '往上一格' : '往下一格')))); }
+  if(r.a === 'atk') a.push('⚔ 普通攻擊');
+  else if(r.a === 'sk'){ c = islPxCmd(r.k); if(c) a.push('✨ ' + (c.e || '') + c.n); }
+  return a.join('、');
+}
+function islBtRsvIcons(u){ var r = u && u.rsv, s = '', c; if(!r) return ''; if(r.mv) s += '📍'; if(r.a === 'atk') s += '⚔'; else if(r.a === 'sk'){ c = islPxCmd(r.k); s += (c && c.e) || '✨'; } return s; }
+/* 頭上的預約徽章、魔物身上的集火標記;集火目標倒下就自動取消(islBtHp 每次刷新都會呼叫) */
+/* ══ ★ v1.567.0(2026-12-07・老師「戰鬥畫面頂部新增行動順序條(做法同冒險模式的戰鬥),用圖案+名稱來代表」)══
+   比照大對抗 renderTurnOrderBar:最左 🚩 旗子+第幾回合,後面平行四邊形格子一格一位(我方藍、敵方紅),
+   還沒行動的照「接下來的順序」排前面、正在行動的那位放第一格金框放大,已行動的變淡排後面,倒下的最淡排最後。
+   荒島的順序本來就固定:主角 → 夥伴(islBtAllyCmp 同一支排序)→ 魔物(依出場順序);對方較快開場那一輪是魔物先動。
+   ⚠ 只是顯示,不改任何出手順序;暴風捲(亂序)那一輪照實際亂掉的順序在 islBtTobStep 裡跟著亮。
+   圖案:夥伴/魔物用站姿圖以眼睛座標表(ISL_BT_EYE)對準圓心裁成頭像,主角/借用好友用像素小人頭部。只在戰棋版面(ISL_BT_GRID)顯示。 */
+function islBtTobStep(list, i){
+  var B = _islBt; if(!B) return;
+  if(!B.tobDone) B.tobDone = {};
+  if(i > 0 && list[i - 1]) B.tobDone[list[i - 1].side] = 1;
+  B.tobCur = (i < list.length) ? list[i].side : null;
+  if(i >= list.length && B.tobPre && B.tobPh === 'm') B.tobPre = 0;
+  try{ islBtTobPaint(); }catch(_e){}
+}
+function islBtTobDead(sd){ var B = _islBt, u; if(sd === 'p') return ISL.hp <= 0; u = islBtUnit(sd); return !u || (sd.charAt(0) === 'm' ? u.hp <= 0 : !!u.down); }
+function islBtTobOrder(){
+  var B = _islBt, ph = B.tobPh || 'p', D = B.tobDone || {}, seq = [], ord, A = [], M = [], i, sd, pend = [], acted = [], dead = [], cur = B.tobCur;
+  A = B.allies.slice().sort(islBtAllyCmp).map(function(u){ return u.side; });
+  M = B.ms.map(function(u){ return u.side; });
+  ord = ph === 'a' ? ['a', 'm', 'p'] : (ph === 'm' ? ['m', 'p', 'a'] : ['p', 'a', 'm']);
+  for(i = 0; i < 3; i++) seq = seq.concat(ord[i] === 'p' ? ['p'] : (ord[i] === 'a' ? A : M));
+  for(i = 0; i < seq.length; i++){
+    sd = seq[i];
+    if(islBtTobDead(sd)) dead.push(sd);
+    else if(sd === cur) pend.unshift(sd);
+    else if(D[sd]) acted.push(sd);
+    else pend.push(sd);
+  }
+  if(cur && pend[0] !== cur && !islBtTobDead(cur)){ pend = pend.filter(function(x){ return x !== cur; }); pend.unshift(cur); }
+  return { pend: pend, acted: acted, dead: dead };
+}
+function islBtTobName(sd){
+  var u; if(sd === 'p') return (ISL.char && ISL.char.name) || '我';
+  u = islBtUnit(sd); if(!u) return '';
+  return u.n;   /* 魔物名字本來就帶 A/B/C 代號 */
+}
+function islBtTobAvatar(sd){
+  var B = _islBt, u = sd === 'p' ? null : islBtUnit(sd), d = document.createElement('div'), key = '', fk, cv, img, ek;
+  d.className = 'tav';
+  if(sd === 'p' || (u && u.t === 'friend')){
+    d.className += ' chb'; d.innerHTML = '<div class="cw">' + islChibiHtml(sd === 'p' ? ISL.char : (u.char || null), 'idle') + '</div>';
+    if(u && !u.char){ d.className = 'tav'; d.innerHTML = '<span class="te">' + (u.e || '🧑') + '</span>'; }
+    return d;
+  }
+  if(!u) return d;
+  if(sd.charAt(0) === 'm'){ key = 'bt_m_' + u.k + '_idle'; if(!islImgUrl(key) || islPicOkSync(key) === false) key = islMonPicKey(u.k) || ''; }
+  else if(u.t === 'pet'){ fk = islPetFk(u.k, u.rec || 'adult'); key = 'bt_pet_' + fk + '_idle'; if(!islImgUrl(key) || islPicOkSync(key) === false) key = 'bt_pet_' + fk + '_skill'; }
+  if(!key || !islImgUrl(key)){ d.innerHTML = '<span class="te">' + (u.e || '❓') + '</span>'; return d; }
+  cv = document.createElement('canvas'); cv.width = cv.height = 112; d.appendChild(cv);
+  ek = key.replace(/^bt_/, '').replace(/_(idle|skill)$/, '');
+  img = new Image();
+  img.onload = function(){
+    try{
+      var x = cv.getContext('2d'), W = cv.width, e = islBtEyeOf(img, ek), k = Math.min(3.2 * W / 112, W * 0.9 / Math.max(1, e.s * 1.5));
+      x.imageSmoothingEnabled = sd.charAt(0) === 'm'; x.imageSmoothingQuality = 'high';
+      x.drawImage(img, W * 0.5 - e.x * k, W * 0.46 - e.y * k, img.naturalWidth * k, img.naturalHeight * k);
+    }catch(_d){ d.innerHTML = '<span class="te">' + (u.e || '❓') + '</span>'; }
+  };
+  img.onerror = function(){ d.innerHTML = '<span class="te">' + (u.e || '❓') + '</span>'; };
+  img.src = islImgUrl(key);
+  return d;
+}
+function islBtTobPaint(){
+  var B = _islBt, host = $('isl-battle'), bar, o, all, sig, i, sd, el, fl, side, sr, hr, avail, n, w;
+  if(!B || !host || !islBtGridOn()) return;
+  bar = $('isl-bt-tob');
+  if(B.over){ if(bar) bar.style.display = 'none'; return; }
+  if(!bar){ bar = document.createElement('div'); bar.id = 'isl-bt-tob'; bar.className = 'bt-tob'; bar.innerHTML = '<div class="tfl"><b>🚩</b><span class="trd"></span></div><div class="tsl"></div>'; host.appendChild(bar); B._tobEl = {}; }
+  if(!B._tobEl) B._tobEl = {};
+  bar.style.display = '';
+  o = islBtTobOrder(); all = o.pend.concat(o.acted, o.dead);
+  /* 位置:避開左上角自動技能/全力進攻/存檔那排,在剩下的寬度裡置中 */
+  side = $('isl-bt-side'); hr = host.getBoundingClientRect(); sr = side ? side.getBoundingClientRect() : null;
+  var K = (host.offsetWidth ? hr.width / host.offsetWidth : 1) || 1;   /* PC 放大/手機縮放:螢幕座標換回版面座標 */
+  var L = (sr && sr.width && (sr.top - hr.top) / K < 120) ? Math.round((sr.right - hr.left) / K + 14) : 12;
+  avail = host.offsetWidth - L - 12; n = all.length;
+  /* ★ 老師「尺寸縮小些,不用顯示名稱,看得到圓框內頭像含完整眼睛就好」:高度跟畫面高走(手機 ~34、PC/iPad ~48),寬 = 高×1.3 */
+  var th = Math.round(Math.max(32, Math.min(48, (host.offsetHeight || 600) * 0.07)));
+  w = Math.round(th * 1.3); if(n * w * 0.9 + th * 1.4 > avail){ w = Math.max(th, Math.floor((avail - th * 1.4) / (n * 0.9))); }
+  sig = all.join(',') + '|' + o.pend[0] + '|' + o.acted.length + '|' + o.dead.length + '|' + (B.turn || 1) + '|' + L + '|' + w;
+  if(bar._sig === sig) return; bar._sig = sig;
+  bar.style.left = L + 'px'; bar.style.setProperty('--tw', w + 'px'); bar.style.setProperty('--th', th + 'px'); bar.style.setProperty('--ts', (th * 0.84 / 30).toFixed(3));
+  bar.querySelector('.trd').textContent = '第' + Math.max(1, B.turn || 1) + '回';
+  fl = bar.querySelector('.tsl');
+  for(i = 0; i < all.length; i++){
+    sd = all[i]; el = B._tobEl[sd];
+    if(!el){
+      el = document.createElement('div'); el.setAttribute('data-s', sd);
+      el.appendChild(islBtTobAvatar(sd));
+      B._tobEl[sd] = el;
+    }
+    el.title = islBtTobName(sd);   /* 名稱不顯示(老師指定),只留滑鼠提示 */
+    el.className = 'tsl1 ' + (sd.charAt(0) === 'm' ? 'm' : 'p') + (i === 0 && o.pend.length ? ' on' : '') + (o.acted.indexOf(sd) >= 0 ? ' done' : '') + (o.dead.indexOf(sd) >= 0 ? ' dead' : '');
+    fl.appendChild(el);
+  }
+  for(sd in B._tobEl){ if(all.indexOf(sd) < 0 && B._tobEl[sd].parentNode) B._tobEl[sd].parentNode.removeChild(B._tobEl[sd]); }
+}
+function islBtMarkPaint(){
+  var B = _islBt, i, u, el, b, s, f;
+  if(!B) return;
+  try{ islBtTobPaint(); }catch(_tb){}   /* ★ v1.567.0 行動順序條(倒下/復活/分裂都跟著血量更新一起刷) */
+  if(B._cmdSd){ u = islBtAllyBySide(B._cmdSd); if(B.over || !u || u.down) islBtCmdBarClose(); }
+  if(B.fcs){ f = islBtUnit(B.fcs); if(!f || f.hp <= 0 || B.ms.indexOf(f) < 0){ B.fcs = null; if(!B.over) islBtLog('🎯 集火的目標倒下了,集中攻擊自動取消(夥伴回到平常的打法)。'); } }
+  for(i = 0; i < B.allies.length; i++){
+    u = B.allies[i]; el = islBtEl(u.side); if(!el) continue;
+    if(u.down && u.rsv) u.rsv = null;
+    s = (u.t === 'pet' && !B.over) ? islBtRsvIcons(u) : '';
+    b = el.querySelector('.bt-rsv');
+    if(!s){ if(b && b.parentNode) b.parentNode.removeChild(b); continue; }
+    if(!b){ b = document.createElement('div'); b.className = 'bt-rsv'; el.appendChild(b); }
+    if(b.getAttribute('data-s') !== s){ b.setAttribute('data-s', s); b.innerHTML = '<small>下次</small>' + s; b.title = '下次行動:' + islBtRsvTxt(u); }
+  }
+  for(i = 0; i < B.ms.length; i++){
+    u = B.ms[i]; el = islBtEl(u.side); if(!el) continue;
+    b = el.querySelector('.bt-fcs');
+    if(B.fcs === u.side && u.hp > 0 && !B.over){ if(!b){ b = document.createElement('div'); b.className = 'bt-fcs'; b.innerHTML = '🎯<small>集火</small>'; el.appendChild(b); } }
+    else if(b && b.parentNode) b.parentNode.removeChild(b);
+  }
+  try{ islBtMvArrPaint(); }catch(_ma){}   /* ★ v1.567.0 站位預約箭頭 */
+}
+/* ── ② 頭上指令列 ── */
+function islBtCmdBarClose(){ Array.prototype.forEach.call(document.querySelectorAll('#isl-battle .bt-cmdq'), function(x){ if(x.parentNode) x.parentNode.removeChild(x); }); if(_islBt) _islBt._cmdSd = null; }
+function islBtCmdBarOpen(sd){
+  var B = _islBt, u = islBtAllyBySide(sd), el = islBtEl(sd), q, sk;
+  islBtCmdBarClose();
+  if(!B || B.over || !u || u.t !== 'pet' || u.down || !el) return;
+  B._cmdSd = sd;
+  sk = islBtGaugeReady(u) ? '<b class="rd">SP滿</b>' : '<b>' + Math.min(100, u.gauge || 0) + '%</b>';
+  q = document.createElement('div'); q.className = 'bt-cmdq';
+  q.innerHTML = '<button type="button" class="a" data-c="atk">⚔<span>攻擊</span></button>' +
+    '<button type="button" class="s" data-c="sk">✨<span>技能</span>' + sk + '</button>' +
+    '<button type="button" class="p" data-c="mv">📍<span>站位</span></button>' +
+    '<button type="button" class="i" data-c="info">📋<span>詳細</span></button>' +
+    '<button type="button" class="x close" data-c="x" aria-label="關閉">✕</button>';
+  q.addEventListener('click', function(ev){
+    var t = ev.target.closest ? ev.target.closest('button[data-c]') : null, c;
+    ev.stopPropagation(); if(!t) return;
+    c = t.getAttribute('data-c'); playSfx('sfx-tap', 0.3);
+    if(c === 'x'){ islBtCmdBarClose(); return; }
+    if(c === 'atk'){ islBtRsvSet(u, 'atk'); islBtCmdBarClose(); return; }
+    if(c === 'sk'){ islBtCmdBarClose(); islBtRsvSkOpen(u); return; }
+    if(c === 'mv'){ islBtCmdBarClose(); islBtRsvMvOpen(u); return; }
+    if(c === 'info'){ islBtCmdBarClose(); islBtPetCardOpen(sd); }
+  });
+  el.appendChild(q);
+}
+function islBtRsvSet(u, a, k){
+  var B = _islBt, c;
+  if(!B || B.over || !u) return;
+  if(!u.rsv) u.rsv = {};
+  if(a === 'atk'){ u.rsv.a = 'atk'; delete u.rsv.k; islBtLog('⚔ 已預約:' + islEsc(u.n) + ' 下次行動只用普通攻擊' + (B.fcs ? '(打 🎯 集火目標)' : '') + '。'); }
+  else if(a === 'sk'){ c = islPxCmd(k); if(!c) return; u.rsv.a = 'sk'; u.rsv.k = k; islBtLog('✨ 已預約:' + islEsc(u.n) + ' 下次行動、SP 滿而且冷卻好了就放「' + (c.e || '') + islEsc(c.n) + '」' + ((u.gauge || 0) < 100 ? '(現在 SP ' + Math.min(100, u.gauge || 0) + '%,還差 ' + (100 - Math.min(100, u.gauge || 0)) + '%)' : '') + '。'); }
+  playSfx('sfx-ok', 0.3); islBtMarkPaint();
+}
+function islBtRsvClear(u, part){ if(!u || !u.rsv) return; if(part === 'mv') delete u.rsv.mv; else if(part === 'act'){ delete u.rsv.a; delete u.rsv.k; } else u.rsv = null; if(u.rsv && !u.rsv.mv && !u.rsv.a) u.rsv = null; islBtMarkPaint(); }
+/* ✨ 技能:選要哪一招(SP 不夠顯示還差多少;SP 滿、冷卻好、現在沒有動畫在跑 ⇒ 也可以「⚡ 現在就放」=舊的手動插隊) */
+function islBtRsvSkOpen(u){
+  var B = _islBt, L = islBtCmdKeys(u), i, c, cd, g = Math.min(100, u.gauge || 0), h, btns = [], now = islBtGaugeReady(u) && !B.busy, cur = u.rsv && u.rsv.a === 'sk' ? u.rsv.k : '';
+  if(!B || B.over) return;
+  h = '<h3>✨ ' + u.e + ' ' + islEsc(u.n) + ' 下次要用哪一招?</h3><p class="isl-rsvp">⚡ SP <b style="color:' + (g >= 100 ? '#ff6a4d' : '#ffd166') + '">' + g + '%</b>' + (g >= 100 ? '(滿了!)' : '　還差 <b>' + (100 - g) + '%</b>(牠每行動一次 +' + islBtPetSpPer(u) + '%)') + '<br><small>預約後:輪到牠、SP 滿而且這招冷卻好了就放;還不行的話,牠先照平常行動,預約會留著。</small></p><div class="isl-rsvl">';
+  for(i = 0; i < L.length; i++){
+    c = islPxCmd(L[i]); if(!c) continue; cd = islBtCdOf(u, L[i]);
+    h += '<div class="it' + (cur === L[i] ? ' on' : '') + '"><b>' + (c.e || '') + ' ' + islEsc(c.n) + '</b>' + (cur === L[i] ? '<i class="tg">已預約</i>' : '') + '<span class="cd">' + (cd > 0 ? '⏳ 冷卻還要 ' + cd + ' 回合' : '✔ 冷卻好了') + '</span><span class="ds">' + islEsc(c.d) + '</span></div>';
+    btns.push({ t: (c.e || '✨') + ' 預約 ' + c.n, cls: cur === L[i] ? 'gold' : '', cb: (function(k){ return function(){ islBtRsvSet(u, 'sk', k); }; })(L[i]) });
+    if(now && cd <= 0) btns.push({ t: '⚡ 現在就放 ' + c.n, cls: 'gold', cb: (function(k){ return function(){ islBtRsvClear(u, 'act'); islBtManualCast(u.side, k); }; })(L[i]) });
+  }
+  h += '</div>';
+  if(cur) btns.push({ t: '✖ 取消技能預約', cls: 'ghost', cb: function(){ islBtRsvClear(u, 'act'); playSfx('sfx-cancel', 0.3); islBtLog('✖ 取消了 ' + islEsc(u.n) + ' 的技能預約。'); } });
+  btns.push({ t: '關閉', cls: 'ghost' });
+  islModal(h, btns);
+  try{ $('isl-modal').firstElementChild.classList.add('isl-rsvbox'); }catch(_e){}
+}
+/* 📍 站位:上/下/往前/往後一格(沿用走位規則:相鄰一格,站著夥伴就互換;輪到牠行動時才走,不算行動) */
+/* ★ v1.567.0 老師「夥伴預約站位後,兩格之間出現呼吸閃爍箭頭指向要移動的方向;已被預約站位的格子別隻不能再預約;
+   再按一次箭頭可以確認是否取消該預約站位」— 目標格 = 目前格子 + rsv.mv。箭頭畫在 #isl-bt-stage 的 .bt-mvarrs 圖層
+   (格子本身 pointer-events:none 又在角色底下,箭頭要能點,所以另開一層),位置量兩格實際投影後的中心點(含透視),
+   角度也照投影後的方向,看起來是「躺在地板上」從這格指到那格。 */
+function islBtRsvMvTo(u){ var sl, m = u && u.rsv && u.rsv.mv; if(!m || u.down) return null; sl = islBtGridSlot(u.side); return sl ? [sl[0] + m[0], sl[1] + m[1]] : null; }
+function islBtRsvMvTaken(r, c, me){
+  var B = _islBt, i, a, t;
+  if(!B) return null;
+  for(i = 0; i < B.allies.length; i++){ a = B.allies[i]; if(a.side === me || a.t !== 'pet' || a.down) continue; t = islBtRsvMvTo(a); if(t && t[0] === r && t[1] === c) return a; }
+  return null;
+}
+function islBtMvArrPaint(){
+  var B = _islBt, st = $('isl-bt-stage'), lay, i, u, to, sl, t0, t1, r0, r1, sr, k, x0, y0, x1, y1, ang, sz, el, keep = {}, L, j;
+  if(!st) return;
+  lay = st.querySelector('.bt-mvarrs');
+  if(!B || B.over || !islBtGridOn()){ if(lay) lay.innerHTML = ''; return; }
+  if(!lay){
+    lay = document.createElement('div'); lay.className = 'bt-mvarrs'; st.appendChild(lay);
+    lay.addEventListener('click', function(ev){
+      var t = ev.target, sd, uu;
+      while(t && t !== lay && !(t.getAttribute && t.getAttribute('data-u'))) t = t.parentNode;
+      if(!t || t === lay) return;
+      ev.stopPropagation(); ev.preventDefault();
+      sd = t.getAttribute('data-u'); uu = islBtAllyBySide(sd);
+      if(!uu || !uu.rsv || !uu.rsv.mv) return;
+      playSfx('sfx-tap', 0.3);
+      islModal('<h3>📍 取消站位預約?</h3><p>' + uu.e + ' <b>' + islEsc(uu.n) + '</b> 預約了下次行動前' + islBtMvDirTxt(uu.rsv.mv) + '。<br>要取消這個站位預約嗎?</p>', [
+        { t: '保留', cls: 'ghost' },
+        { t: '✖ 取消站位預約', cls: 'warn', cb: function(){ islBtRsvClear(uu, 'mv'); playSfx('sfx-cancel', 0.3); islBtLog('✖ 取消了 ' + islEsc(uu.n) + ' 的站位預約。'); islBtMarkPaint(); } }
+      ]);
+    });
+  }
+  sr = st.getBoundingClientRect(); k = (st.offsetWidth && sr.width) ? sr.width / st.offsetWidth : 1;
+  for(i = 0; i < B.allies.length; i++){
+    u = B.allies[i]; to = islBtRsvMvTo(u); sl = islBtGridSlot(u.side);
+    if(!to || !sl) continue;
+    t0 = islBtGridTile(sl[0], sl[1]); t1 = islBtGridTile(to[0], to[1]);
+    if(!t0 || !t1) continue;
+    r0 = t0.getBoundingClientRect(); r1 = t1.getBoundingClientRect();
+    x0 = (r0.left + r0.width / 2 - sr.left) / k; y0 = (r0.top + r0.height / 2 - sr.top) / k;
+    x1 = (r1.left + r1.width / 2 - sr.left) / k; y1 = (r1.top + r1.height / 2 - sr.top) / k;
+    ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+    sz = Math.round(Math.max(34, Math.min(84, Math.min(r0.width, r0.height * 1.6) / k * 0.5)));
+    el = lay.querySelector('[data-u="' + u.side + '"]');
+    if(!el){ el = document.createElement('button'); el.type = 'button'; el.className = 'bt-mvarr'; el.setAttribute('data-u', u.side); el.innerHTML = '<i><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 22 H58 V6 L96 30 L58 54 V38 H4 Z"/></svg></i>'; lay.appendChild(el); }
+    el.title = u.n + ' 預約' + islBtMvDirTxt(u.rsv.mv) + '(再按一次可以取消)';
+    el.style.left = ((x0 + x1) / 2) + 'px'; el.style.top = ((y0 + y1) / 2) + 'px';
+    el.style.setProperty('--sz', sz + 'px'); el.style.setProperty('--a', ang.toFixed(1) + 'deg');
+    keep[u.side] = 1;
+  }
+  L = lay.querySelectorAll('.bt-mvarr');
+  for(j = 0; j < L.length; j++){ if(!keep[L[j].getAttribute('data-u')]) lay.removeChild(L[j]); }
+}
+function islBtMvDirTxt(m){ return !m ? '' : (m[1] > 0 ? '往前一格' : (m[1] < 0 ? '往後一格' : (m[0] < 0 ? '往上一格' : '往下一格'))); }
+function islBtRsvMvOpen(u){
+  var B = _islBt, sl, D = [[0, 1, '➡ 往前一格'], [0, -1, '⬅ 往後一格'], [-1, 0, '⬆ 往上一格'], [1, 0, '⬇ 往下一格']], i, r, c, ok, btns = [], h, P, who, cur = u.rsv && u.rsv.mv;
+  if(!B || B.over) return;
+  sl = islBtGridSlot(u.side); if(!sl) return;
+  P = ISL_BT_POS[u._posK] || ISL_BT_POS.m;
+  h = '<h3>📍 ' + u.e + ' ' + islEsc(u.n) + ' 下次行動前要走到哪?</h3><p class="isl-rsvp">' + (islBtPosTxt(u) || '📍 站位:<b>' + P.n + '</b>') + '<br><small>前排攻擊、命中比較高但比較常被打;後排比較安全。輪到牠時先走過去(不算行動),那一格站著隊友就互換。</small></p><div class="isl-rsvl">';
+  for(i = 0; i < D.length; i++){
+    r = sl[0] + D[i][0]; c = sl[1] + D[i][1]; ok = r >= 0 && r < ISL_BT_GRID_R && c >= 0 && c < ISL_FORM_C;
+    if(!ok) continue;
+    who = islBtMvWhoAny(r, c, u.side);
+    var _tk = islBtRsvMvTaken(r, c, u.side);   /* ★ v1.567.0 別隻已經預約要走去這格 ⇒ 不能再選 */
+    if(_tk){ h += '<div class="it off"><b>' + D[i][2] + '</b><span class="cd">🔒 已經被 ' + islEsc(_tk.n) + ' 預約要走過去了</span></div>'; continue; }
+    h += '<div class="it' + (cur && cur[0] === D[i][0] && cur[1] === D[i][1] ? ' on' : '') + '"><b>' + D[i][2] + '</b><span class="cd">→ ' + ISL_BT_POS[c >= 3 ? 'f' : (c === 2 ? 'm' : (c === 1 ? 'b' : 'bb'))].n + (who ? '(和 ' + islEsc(who) + ' 換位)' : '') + '</span></div>';
+    btns.push({ t: D[i][2], cls: cur && cur[0] === D[i][0] && cur[1] === D[i][1] ? 'gold' : '', cb: (function(d){ return function(){ if(!u.rsv) u.rsv = {}; u.rsv.mv = [d[0], d[1]]; playSfx('sfx-ok', 0.3); islBtLog('📍 已預約:' + islEsc(u.n) + ' 下次行動前' + d[2].replace(/^\S+ /, '') + '。'); islBtMarkPaint(); }; })(D[i]) });
+  }
+  h += '</div>';
+  if(cur) btns.push({ t: '✖ 取消站位預約', cls: 'ghost', cb: function(){ islBtRsvClear(u, 'mv'); playSfx('sfx-cancel', 0.3); islBtLog('✖ 取消了 ' + islEsc(u.n) + ' 的站位預約。'); } });
+  btns.push({ t: '關閉', cls: 'ghost' });
+  islModal(h, btns);
+  try{ $('isl-modal').firstElementChild.classList.add('isl-rsvbox'); }catch(_e){}
+}
+function islBtMvWhoAny(r, c, me){ var M = islBtFormMap(), k, u; for(k in M){ if(M.hasOwnProperty(k) && k !== me && M[k] && M[k][0] === r && M[k][1] === c){ u = (k === 'p') ? null : islBtUnit(k); return k === 'p' ? '你' : (u ? u.n : ''); } } return ''; }
+/* 輪到牠行動時:先走位,再看攻擊/技能預約;回傳 true = 這一動已經交給預約處理 */
+function islBtRsvRun(u, next){
+  var B = _islBt, r = u.rsv, M, from, to, other = null, k, c;
+  if(!B || !r) return false;
+  if(r.mv){
+    if(islBtGridOn()){
+      M = islBtFormMap(); from = M[u.side];
+      if(from){
+        to = [from[0] + r.mv[0], from[1] + r.mv[1]];
+        if(to[0] >= 0 && to[0] < ISL_BT_GRID_R && to[1] >= 0 && to[1] < ISL_FORM_C){
+          if(B.mvPend){ try{ islBtMvOk(true); }catch(_m){} }
+          for(k in M){ if(M.hasOwnProperty(k) && k !== u.side && M[k] && M[k][0] === to[0] && M[k][1] === to[1]) other = k; }
+          if(other) M[other] = [from[0], from[1]];
+          M[u.side] = to;
+          islBtMvApply(other ? [u.side, other] : [u.side]);
+          islBtLog('📍 ' + islEsc(u.n) + ' 照預約走到' + (ISL_BT_POS[u._posK] || ISL_BT_POS.m).n + (other ? '(和 ' + islEsc(other === 'p' ? '你' : ((islBtUnit(other) || {}).n || '')) + ' 換位)' : '') + '。');
+        } else islBtLog('📍 ' + islEsc(u.n) + ' 想照預約走位,可是那邊已經沒有格子了,這次不走。');
+      }
+    }
+    delete r.mv;
+    if(!r.a){ u.rsv = null; islBtMarkPaint(); }
+  }
+  if(!u.rsv) return false;
+  if(r.a === 'atk'){ islBtRsvClear(u, 'act'); islBtAllyBasic(u, next); return true; }
+  if(r.a === 'sk'){
+    c = islPxCmd(r.k);
+    if(!c || islBtCmdKeys(u).indexOf(r.k) < 0){ islBtRsvClear(u, 'act'); return false; }
+    if((u.gauge || 0) >= 100 && islBtCdOf(u, r.k) <= 0){
+      k = r.k; islBtRsvClear(u, 'act');
+      islBtCmdUse(u, k); islBtGaugePaint(); islBtPetCmd(u, c, next); return true;
+    }
+    islBtLog('⏳ ' + islEsc(u.n) + ' 預約的「' + (c.e || '') + islEsc(c.n) + '」' + ((u.gauge || 0) < 100 ? '還差 ' + (100 - Math.min(100, u.gauge || 0)) + '% SP' : '還在冷卻') + ',這次先照平常行動,預約留著。');
+  }
+  islBtMarkPaint();
+  return false;
+}
+/* ── ③ 集中攻擊:夥伴行動前把目標換成集火對象(近戰被擋 ⇒ 打擋路的),行動完換回主角原本鎖定的目標 ── */
+function islBtFcsSwap(u){
+  var B = _islBt, f, t, bk, sv, i;
+  if(!B || !B.fcs || B.over) return null;
+  f = islBtUnit(B.fcs);
+  if(!f || f.hp <= 0){ B.fcs = null; islBtMarkPaint(); return null; }
+  t = f;
+  if(!islBtUnitRanged(u)){ bk = islBtBlocker(f); if(bk){ t = bk; islBtLog('🛡 ' + islEsc(bk.n) + ' 擋在 🎯' + islEsc(f.n) + ' 前面,' + islEsc(u.n) + ' 近戰打不到,先打擋路的 ' + islEsc(bk.n) + '!'); } }
+  if(t === B.m) return null;
+  sv = { m: B.m, mi: B.mi, brk: B.brk, defDown: B.defDown };
+  for(i = 0; i < B.ms.length; i++){ if(B.ms[i] === t) B.mi = i; }
+  B.m = t; B.brk = 0; B.defDown = 0;
+  return sv;
+}
+function islBtFcsRestore(sv){
+  var B = _islBt;
+  if(!B || !sv || !sv.m || sv.m.hp <= 0 || B.ms.indexOf(sv.m) < 0) return;
+  B.m = sv.m; B.mi = B.ms.indexOf(sv.m); B.brk = sv.brk; B.defDown = sv.defDown;
+  try{ islBtRepaintSides(); }catch(_r){}
+}
+window.islBtFcsSet = function(sd){
+  var B = _islBt, m = islBtUnit(sd), al;
+  if(!B || B.over) return;
+  if(m) sd = m.side;
+  if(!sd || B.fcs === sd){ B.fcs = null; playSfx('sfx-cancel', 0.3); islBtLog('✖ 取消集中攻擊,夥伴回到平常的打法(跟著你鎖定的目標)。'); islBtMarkPaint(); return; }
+  if(!m || m.hp <= 0) return;
+  B.fcs = sd; playSfx('sfx-ok', 0.35);
+  al = islBtBlocker(m);
+  islBtLog('🎯 集中攻擊 ' + m.e + ' ' + islEsc(m.n) + '!全部夥伴優先打牠' + (al ? '——不過前面有 ' + islEsc(al.n) + ' 擋著,近戰的夥伴會先打 ' + islEsc(al.n) + '(會飛的夥伴可以越過去)。' : '。'));
+  islBtMarkPaint();
+};
+/* ── ① 戰鬥中的夥伴卡(營地排版+戰鬥資訊) ── */
+function islBtPetCardOpen(sd){
+  var B = _islBt, db = islDB(), u = islBtAllyBySide(sd), rec, p, cmd, ps, h, L, i, c, cd, g, bl, bm, btns = [], nav = [], ni, rv;
+  if(!B || !u || u.t !== 'pet') return;
+  rec = u.rec || islPetSave(u.pid || u.k); p = db.PETS[u.k]; if(!rec || !p){ islBtUnitPreviewOld(sd); return; }
+  cmd = db.PET_CMDS[p.cmd]; ps = islPetStats(u.k, rec.lv, rec.bond, rec);
+  g = Math.min(100, u.gauge || 0); rv = islBtRsvTxt(u);
+  bl = '<div class="pc3-bt"><div class="hd">⚔ 戰鬥中' + (u.down ? ' <span class="dn">💤 倒下</span>' : '') + '</div>' +
+    '<div class="bl">❤️ HP <b>' + Math.max(0, u.hp) + '</b>/' + u.hpMax + islBtBarHtml(u.hp, u.hpMax, 'hp') + '</div>' +
+    '<div class="bl">⚡ SP <b style="color:' + (g >= 100 ? '#ff6a4d' : '#ffd166') + '">' + g + '%</b>' + islBtBarHtml(g, 100, 'sp') + '<small>' + (g >= 100 ? '滿了!' : '每行動 +' + islBtPetSpPer(u) + '%') + '</small></div>' +
+    '<div class="st3"><span>⚔ ' + u.atk + '</span><span>🛡 ' + u.def + '</span><span>💨 ' + islNum1(u.spd) + '</span>' + (u.shield > 0 ? '<span>🛡+' + u.shield + '</span>' : '') + '</div>' +
+    '<div class="bl">' + (islBtUnitRanged(u) ? '🪶 會飛:集中攻擊時可以越過前排' : '🐾 近戰:集中攻擊時會被前排擋住') + (islBtGridOn() ? '・命中 ' + islBtPetHitP(u, B.m) + '%・迴避 ' + Math.round(islBtPetEvaP(u, B.m)) + '%' : '') + '</div>' +
+    (islBtGridOn() ? islBtStatusHtml(sd) : '') +
+    '<div class="rv">' + (rv ? '📌 下次行動:<b>' + rv + '</b>' : '📌 下次行動:<span>沒有預約(自己判斷)</span>') + '</div></div>';
+  bm = '<div class="pc3-bsk"><div class="hd">⏱ 這場的技能狀態</div>';
+  L = islBtCmdKeys(u);
+  for(i = 0; i < L.length; i++){ c = islPxCmd(L[i]); if(!c) continue; cd = islBtCdOf(u, L[i]); bm += '<div class="ln">' + (c.e || '') + ' <b>' + islEsc(c.n) + '</b> ' + (cd > 0 ? '<span class="w">⏳ 還要 ' + cd + ' 回合</span>' : '<span class="k">✔ 可用</span>') + (islBtGridOn() && islRgPetShow(c) ? '<span class="rg">🎯 ' + islRgLbl(islRgPetShow(c)) + '</span>' : '') + '</div>'; }
+  bm += '<div class="nt">' + (islBtPetManual() ? '✋ 手動模式:牠自己只普攻,技能要你預約或按「現在就放」' : '🤖 自動模式:SP 滿、冷卻好就自己挑一招') + '</div></div>';
+  h = islPcard3Html(u.k, rec, p, cmd, ps, rec.id, { l: bl, m: bm });
+  h = h.replace('<div class="isl-pc3">', '<div class="isl-pc3 bt" data-tk="pc3TabBt" data-tl="⚔ 戰鬥|✨ 技能|📊 能力">');
+  if(!B.over && !u.down){
+    btns.push({ t: '⚔ 預約攻擊', cls: u.rsv && u.rsv.a === 'atk' ? 'gold' : '', cb: function(){ islBtRsvSet(u, 'atk'); } });
+    btns.push({ t: '✨ 預約技能', cls: islBtGaugeReady(u) ? 'gold' : '', cb: function(){ islBtRsvSkOpen(u); } });
+    if(islBtGridOn()) btns.push({ t: '📍 預約站位', cls: u.rsv && u.rsv.mv ? 'gold' : '', cb: function(){ islBtRsvMvOpen(u); } });
+    if(u.rsv) btns.push({ t: '✖ 取消預約', cls: 'ghost', cb: function(){ islBtRsvClear(u); playSfx('sfx-cancel', 0.3); islBtLog('✖ 取消了 ' + islEsc(u.n) + ' 的所有預約。'); } });
+  }
+  for(i = 0; i < B.allies.length; i++){ if(B.allies[i].t === 'pet') nav.push(B.allies[i].side); }
+  ni = nav.indexOf(sd);
+  if(nav.length > 1){ btns.unshift({ t: '◀ 上一隻', cls: 'ghost', cb: function(){ islBtPetCardOpen(nav[(ni - 1 + nav.length) % nav.length]); } }); btns.push({ t: '下一隻 ▶', cls: 'ghost', cb: function(){ islBtPetCardOpen(nav[(ni + 1) % nav.length]); } }); }
+  btns.push({ t: '關閉', cls: 'ghost' });
+  islModal(h, btns, { wide: true });
+  try{ $('isl-modal').firstElementChild.classList.add('isl-pcard3-box'); }catch(_pcb){}
+  islPcard3Fit();
+}
+/* ── ③ 戰鬥中的魔物卡 ── */
+function islBtMonWeakHtml(u){
+  var db = islDB(), know = !!(ISL.witKnow && ISL.witKnow[u.k]), tl, cat;
+  if(!u.tool) return '<div class="pc3-weak"><div class="hd">🧠 智取弱點</div><div class="ds">這隻沒有可以智取的弱點,靠武器和夥伴打吧。</div></div>';
+  if(!know) return '<div class="pc3-weak q"><div class="hd">🧠 智取弱點</div><div class="qq">？？？</div><div class="ds">對這種魔物「智取」成功一次,就會揭露牠的弱點。</div></div>';
+  tl = db.defTool ? db.defTool(u.tool) : null; cat = (db.WIT_CAT && db.WIT_CAT[u.tool]) || '';
+  return '<div class="pc3-weak ok"><div class="hd">🧠 智取弱點 <span class="tg">已揭露</span></div><div class="wk">' + (tl ? tl.e + ' ' : '💡 ') + '牠' + islEsc(cat || '有弱點') + '</div>' + (u.hint ? '<div class="ds">💡 ' + islEsc(u.hint) + '</div>' : '') + (u.why ? '<div class="ds"><i>🔬 ' + islEsc(u.why) + '</i></div>' : '') + '</div>';
+}
+function islBtMonCardOpen(sd){
+  var B = _islBt, db = islDB(), u = islBtUnit(sd), key, url, mt, W = db.WP_TYPES || {}, a = [], b = [], i, h, btns = [], nav = [], ni, bk, sk, M, L;
+  if(!B || !u || sd.charAt(0) !== 'm'){ return; } sd = u.side;
+  key = 'bt_m_' + u.k + '_idle'; url = islPicOkSync(key) ? islImgUrl(key) : (islMonPicKey(u.k) ? islImgUrl(islMonPicKey(u.k)) : '');
+  mt = db.MON_TAGS ? db.MON_TAGS[islMonTag(u)] : null;
+  if(mt){ for(i = 0; i < mt.strong.length; i++) if(W[mt.strong[i]]) a.push(W[mt.strong[i]].e + W[mt.strong[i]].n); for(i = 0; i < mt.weak.length; i++) if(W[mt.weak[i]]) b.push(W[mt.weak[i]].e + W[mt.weak[i]].n); }
+  bk = islBtBlocker(u);
+  h = '<div class="isl-pc3 mon" data-tk="pc3TabMon" data-tl="📖 簡介|🧠 弱點招式|📊 狀態">';
+  h += '<div class="pc3-col pc3-l"><div class="pc3-nm">' + u.e + ' <b>' + islEsc(u.n) + '</b>' + (u.boss ? '<span class="lg">👑 頭目</span>' : '') + '</div>' +
+    '<div class="pc3-pic mon">' + (url ? '<img src="' + url + '" alt="" decoding="async">' : '<span>' + u.e + '</span>') + '</div>' +
+    (mt ? '<div class="pc3-box tg"><div class="hd">' + mt.e + ' 屬性:' + islEsc(mt.n) + '</div><div class="ds">⬆ 用這些武器打牠比較痛(×' + db.TYPE_MUL.strong + '):' + (a.join('、') || '—') + '<br>⬇ 這些武器打牠吃虧(×' + db.TYPE_MUL.weak + '):' + (b.join('、') || '—') + '</div></div>' : '') +
+    (u.d ? '<div class="pc3-eco">' + islEsc(u.d) + '</div>' : '') + '</div>';
+  M = db.MON_SKILL || {}; L = u.boss ? (u.boss.skills || []) : (M[u.k] ? [M[u.k]] : []);
+  h += '<div class="pc3-col pc3-m">' + islBtMonWeakHtml(u);
+  for(i = 0; i < L.length; i++){ sk = islRgMonShow(u, L[i]); h += '<div class="pc3-sk m"><div class="hd">' + (L[i].e || '✨') + ' <b>' + islEsc(L[i].n) + '</b>' + (sk ? '<span class="tg">範圍:' + islEsc(islRgLbl(sk)) + '</span>' : '') + '</div>' + (L[i].hint || L[i].tele ? '<div class="ds">' + islEsc(L[i].tele || '') + (L[i].hint ? ' ' + islEsc(L[i].hint) : '') + '</div>' : '') + '</div>'; }
+  if(!L.length) h += '<div class="pc3-sk m"><div class="hd">✨ 招式</div><div class="ds">只會普通攻擊。</div></div>';
+  h += '<div class="pc3-box blk"><div class="hd">🛡 前面有沒有擋路的?</div><div class="ds">' + (bk ? '有!前面的 ' + bk.e + ' ' + islEsc(bk.n) + ' 擋著——近戰(主角近戰武器、不會飛的夥伴)會先打到牠;弓、迴力鏢和會飛的夥伴可以越過去。' : '沒有,近戰也可以直接打到牠。') + '</div></div></div>';
+  h += '<div class="pc3-col pc3-r"><div class="pc3-lv"><span class="lv">Lv.<b>' + u.lv + '</b></span>' + (B.fcs === sd ? '<span class="fc">🎯 集火中</span>' : '') + (B.mi === B.ms.indexOf(u) ? '<span class="tgt">🔻 你鎖定的目標</span>' : '') + '</div>' +
+    '<div class="pc3-bt m"><div class="bl">❤️ HP <b>' + Math.max(0, u.hp) + '</b>/' + u.hpMax + islBtBarHtml(u.hp, u.hpMax, 'hp m') + '</div>' +
+    '<div class="st3"><span>⚔ ' + u.atk + '</span><span>🛡 ' + u.def + '</span><span>💨 ' + islNum1(u.spd) + '</span></div>' + (islBtGridOn() ? islBtStatusHtml(sd) : '') + '</div>' +
+    '<div class="pc3-note">🎯 按「集中攻擊」:全部夥伴優先打這隻(牠倒下就自動取消)。主角的目標還是點魔物來換。</div></div></div>';
+  if(!B.over && u.hp > 0) btns.push(B.fcs === sd ? { t: '✖ 取消集中攻擊', cls: 'ghost', cb: function(){ islBtFcsSet(sd); } } : { t: '🎯 集中攻擊', cls: 'gold', cb: function(){ islBtFcsSet(sd); } });
+  for(i = 0; i < B.ms.length; i++){ if(B.ms[i].hp > 0) nav.push(B.ms[i].side); }
+  ni = nav.indexOf(sd);
+  if(nav.length > 1 && ni >= 0){ btns.unshift({ t: '◀ 上一隻', cls: 'ghost', cb: function(){ islBtMonCardOpen(nav[(ni - 1 + nav.length) % nav.length]); } }); btns.push({ t: '下一隻 ▶', cls: 'ghost', cb: function(){ islBtMonCardOpen(nav[(ni + 1) % nav.length]); } }); }
+  btns.push({ t: '關閉', cls: 'ghost' });
+  islModal(h, btns, { wide: true });
+  try{ $('isl-modal').firstElementChild.classList.add('isl-pcard3-box'); }catch(_pcb){}
+  islPcard3Fit();
+}
+
 function islBtUnitPreview(side){
+  try{ var _u0; if(side.charAt(0) === 'm'){ islBtMonCardOpen(side); playSfx('sfx-tap', 0.25); return; } _u0 = islBtAllyBySide(side); if(_u0 && _u0.t === 'pet' && (_u0.rec || islPetSave(_u0.pid || _u0.k))){ islBtPetCardOpen(side); playSfx('sfx-tap', 0.25); return; } }catch(_e7){}   /* ★ v1.567.0 魔物/夥伴改開營地排版的卡 */
+  islBtUnitPreviewOld(side);
+}
+function islBtUnitPreviewOld(side){
   try{
     var B = _islBt, db = islDB(), h = '', u, i, ps, p, cmd;
     if(!B) return;
@@ -43407,6 +44024,7 @@ function islBtHp(){
   islBtGaugePaint();   /* ★ v1.258.0 一定要排在上面 box.className 整串覆寫之後,.gready 才不會被洗掉 */
   islBtFtPaint();   /* ★ v1.261.0 同理:支援目標綠框也要排在 className 覆寫之後 */
   if(islBtGridOn()) islBtGridPaint();   /* ★ v1.554.0 格子顏色(目標/支援/倒下)跟著血條一起刷新 */
+  try{ islBtMarkPaint(); }catch(_mk){}   /* ★ v1.567.0 預約徽章/集火標記 */
   islHud();
 }
 function islBtLog(txt){ var l = $('isl-bt-log'); if(!l) return; l.innerHTML = txt; l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); }
@@ -45122,6 +45740,8 @@ function islBtActs(on){
     bs[i].disabled = !on || (k === 'wit' && (_islBt.witCd || 0) > 0) || (k.indexOf('cmd:') === 0 && _islBt.cmdUsed && _islBt.cmdUsed[k.substring(4)]) || (k === 'bnd' && _islBt.bnd >= islSkEff('bandageN')) || (k === 'sk' && !islBtSpReady()) || (k.indexOf('sp:') === 0 && !islBtSpCan(k.substring(3)));   /* ★ v1.445.0 */   /* ★ v1.447.0 SP 技不夠 SP/不能用就變灰 */
   }
   a.classList.toggle('off', !on);
+  if(!on) a.removeAttribute('data-open');   /* ★ v1.567.0 選了動作就收起次項目 */
+  try{ islBtRingPos(); }catch(_rp){}
   var _wb = a.querySelector('button[data-a="wit"] small'); if(_wb) _wb.textContent = ((_islBt.witCd || 0) > 0) ? '智取(' + _islBt.witCd + ')' : '智取';   /* ★ v1.226.0 顯示冷卻 */
 }
 /* ══ ★ v1.241.0(老師「海鷗小白天賦修正:每回合恢復 HP 最少的友方 10% HP」)══
@@ -45193,6 +45813,7 @@ function islBtPlayerTurn(){
   islBtGridAct('p');   /* ★ v1.554.0 輪到誰誰的格子亮 */
   if(B.mvPend){ B.mvT = B.turn; B.mvPend = null; islBtMvBubble(false); }   /* ★ 上回合走了沒按確定 ⇒ 算確定 */
   B.turn++;
+  B.tobPh = 'p'; B.tobCur = 'p'; B.tobDone = {}; try{ islBtTobPaint(); }catch(_tb){}   /* ★ v1.567.0 新的一輪:行動順序條重排、主角亮起 */
   /* ★ v1.164.0 新的一輪:隊友回合重新開放、全隊增益/敵方減益各扣 1 回合、夥伴指令冷卻各扣 1 */
   B.allyDone = false; B.swapHalf = false; B.ftUse = false; if(B.p.brace > 0) B.p.brace--;   /* ★ v1.261.0 ftUse 保險歸零 */   /* ★ v1.229.0 B5 架槍撐到你下一回合 */ islBtTickBuffs(); islBtRegenTick(); islBtTalHealTick();   /* ★ v1.241.0 海鷗小白「銜草療傷」每回合自動治療 */ islBtSelfRegenTick(); islBtPartyTalTick();   /* ★ v1.243.0 綠蠵龜「每回合自癒」+ 梅花鹿「每回合解狀態+全隊回血」 */ B.heroTgt = null;   /* ★ v1.228.0 換武器半回合只算當回合 */ if(B.witCd > 0) B.witCd--; if(islBtStatusTick()) return;   /* ★ v1.226.0 智取冷卻/燒燙傷/減速 */   /* ★ v1.213.0 老師「技能清單稽核:補齊持續恢復HP」— 跟 buff 倒數同一個地方結算,每回合開頭觸發一次 */
   for(i = 0; i < B.allies.length; i++){ if(B.allies[i].cmd) islBtCdDown(B.allies[i], 1); else if(B.allies[i].cd > 0) B.allies[i].cd--; }   /* ★ v1.472.0 寵物 3 招各自 −1 */
@@ -45430,7 +46051,129 @@ function islBtSpearPre(m, S, next){
   return true;
 }
 /* 動作列(開戰與換武器後共用) */
+/* ══ ★ v1.567.0(老師「下方戰鬥指令改移到主角頭頂上,圓球按鈕環型排列;每個大項目按下去再展開次項目」
+      「底部的技能按鈕都統整到環型內後,底部只保留戰鬥 LOG 和預警提示,字再放大」)══
+   主環 6 顆:⚔攻擊、✨技能(絕招/SP 技/特殊指令)、🧠智取、🛡防禦、🎒道具(道具/緊急包紮)、🏃其他(換武器/逃跑)。
+   次項目的按鈕 data-a 與舊動作列完全相同(islBtAction/islBtActs 變灰/長按說明全部照舊),只是放進 .rs[data-g] 群組;
+   大項目 data-a="grp:鍵" 只負責展開(不算行動)。位置由 islBtRingPos 依主角立繪算(PC 放大、iPad、手機都量實際尺寸)。
+   輪到主角、按鈕可按時才出現(.off 淡出),選了動作就收起來。 */
 function islBtActsHtml(){
+  var db = islDB(), h = '', _cl = islCmdEquipped('battle'), _ci, _cd, sk = '', it = '', mo = '';
+  if(islSkActDef()) sk += '<button data-a="sk" class="rb sk">✨<small>' + islEsc(islSkActDef().d.n) + '</small></button>';
+  sk += '<button data-a="sp:rally" class="rb sp">📣<small>號令夥伴<br>SP' + islBtSpCost('rally') + '</small></button><button data-a="sp:guard" class="rb sp">🛡<small>強化防禦<br>SP' + islBtSpCost('guard') + '</small></button><button data-a="sp:wit" class="rb sp">🎯<small>精準智取<br>SP' + islBtSpCost('wit') + '</small></button>';
+  for(_ci = 0; _ci < _cl.length; _ci++){ _cd = db.SK_CMDS[_cl[_ci]]; sk += '<button data-a="cmd:' + _cl[_ci] + '" class="rb cmd">' + _cd.e + '<small>' + islEsc(_cd.n) + '<br>⚡' + _cd.ap + '</small></button>'; }
+  it += '<button data-a="item" class="rb">🎒<small>用道具</small></button>';
+  if(islSkEff('bandageN') > 0) it += '<button data-a="bnd" class="rb med">🩹<small>緊急包紮</small></button>';
+  if(ISL.weapons && ISL.weapons.length > (islWeaponCur() ? 1 : 0)) mo += '<button data-a="swap" class="rb">🔁<small>換武器</small></button>';
+  mo += '<button data-a="run" class="rb">🏃<small>逃跑</small></button>';
+  h += '<div class="rg-hub" data-hub="1"><span>⚙</span></div>';
+  h += '<button data-a="atk" class="rm a">⚔<small>攻擊</small></button>';
+  h += '<button data-a="grp:sk" class="rm g s">✨<small>技能</small></button>';
+  h += '<button data-a="wit" class="rm w">🧠<small>智取</small></button>';
+  h += '<button data-a="def" class="rm d">🛡<small>防禦</small></button>';
+  h += '<button data-a="grp:item" class="rm g i">🎒<small>道具</small></button>';
+  h += '<button data-a="grp:more" class="rm g o">🏃<small>其他</small></button>';
+  h += '<div class="rs" data-g="sk">' + sk + '</div><div class="rs" data-g="item">' + it + '</div><div class="rs" data-g="more">' + mo + '</div>';
+  return h;
+}
+function islBtRingGrp(g){
+  var box = $('isl-bt-acts'), cur;
+  if(!box) return;
+  cur = box.getAttribute('data-open') || '';
+  if(!g || cur === g) box.removeAttribute('data-open'); else box.setAttribute('data-open', g);
+  try{ playSfx('sfx-tap', 0.25); }catch(_s){}
+  islBtRingPos();
+}
+/* 把環放在主角頭頂:主環 6 顆繞著中心;展開的次項目排在外圈,以那顆大項目的方向為中心,超出畫面就整串轉到看得到的那一邊 */
+/* ★ v1.567.0 指令環要避開的範圍:每位在場角色立繪上半部(臉)+畫面上固定的按鈕列與戰鬥紀錄(座標換算成 #isl-battle 內、未縮放) */
+function islBtRingObs(br, k){
+  var B = _islBt || { allies: [], ms: [] }, o = [], sds = ['p'], q, el, f, r, L;
+  for(q = 0; q < B.allies.length; q++) if(!B.allies[q].down) sds.push(B.allies[q].side);
+  for(q = 0; q < B.ms.length; q++) if(B.ms[q].hp > 0) sds.push(B.ms[q].side);
+  for(q = 0; q < sds.length; q++){
+    el = islBtEl(sds[q]); if(!el) continue; f = el.querySelector('.fig') || el; r = f.getBoundingClientRect(); if(!r.width) continue;
+    o.push([(r.left - br.left) / k + r.width / k * 0.12, (r.top - br.top) / k, (r.right - br.left) / k - r.width / k * 0.12, (r.top - br.top) / k + r.height / k * 0.5]);
+  }
+  L = document.querySelectorAll('#isl-battle .bt-side, #isl-battle .bt-log, #isl-battle .bt-tac, #isl-battle .bt-auto, #isl-battle .bt-tob');
+  for(q = 0; q < L.length; q++){ r = L[q].getBoundingClientRect(); if(!r.width || !r.height) continue; o.push([(r.left - br.left) / k - 6, (r.top - br.top) / k - 6, (r.right - br.left) / k + 6, (r.bottom - br.top) / k + 6]); }
+  return o;
+}
+/* 一組圓形按鈕(中心點陣列、半徑 rr)蓋到 OB 的總面積(用外接方形近似) */
+function islBtRingOv(P, rr, OB){
+  var t = 0, i, j, ix, iy;
+  for(i = 0; i < P.length; i++){ for(j = 0; j < OB.length; j++){ ix = Math.min(P[i][0] + rr, OB[j][2]) - Math.max(P[i][0] - rr, OB[j][0]); iy = Math.min(P[i][1] + rr, OB[j][3]) - Math.max(P[i][1] - rr, OB[j][1]); if(ix > 0 && iy > 0) t += ix * iy; } }
+  return t;
+}
+function islBtRingPos(){
+  var box = $('isl-bt-acts'), bt = $('isl-battle'), el = islBtEl('p'), br, er, k, W, H, S, R, R2, cx, cy, i, a, L, n, g, sub, ang = {}, x, y, top, bot, hub, main, step, a0, off, ok, pos, j, dA;
+  if(!box || !bt || !el || !box.classList.contains('bt-ring')) return;
+  br = bt.getBoundingClientRect(); er = el.getBoundingClientRect();
+  k = (bt.offsetWidth > 0 && br.width > 0) ? br.width / bt.offsetWidth : 1;
+  W = bt.clientWidth; H = bt.clientHeight; if(!W || !H || !er.width) return;
+  S = Math.round(Math.max(54, Math.min(94, H * 0.112, W * 0.078)));   /* ★ v1.567.0 老師「按鈕圓圈和文字都放大些,更好按」:約 ×1.3 */
+  R = Math.round(S * 1.18); R2 = Math.round(R + S * 1.12);
+  top = Math.max(S * 0.6, H * 0.09); bot = H * 0.8;
+  cx = (er.left + er.width / 2 - br.left) / k; cy = (er.top + er.height * 0.16 - br.top) / k - R - S * 0.5;   /* 首選:整圈放在頭頂上方 */
+  /* ★ v1.567.0 老師「戰鬥指令環不要蓋住角色的臉」— 不只主角:量所有在場角色(主角/夥伴/好友/魔物)立繪上半部當「臉」,
+     在主角周圍試 30 多個候選位置,挑蓋到臉面積最少的(同分取離首選最近的);整圈範圍 = 主環半徑 R + 半顆按鈕。 */
+  var OB = islBtRingObs(br, k);   /* 臉+畫面上固定按鈕(自動技能/全力進攻/存檔/戰鬥紀錄)的範圍 */
+  (function(){
+  var S0 = S, fi2, fac = [1, 0.9, 0.8, 0.72], bestAll = null;
+  for(fi2 = 0; fi2 < fac.length; fi2++){
+    S = Math.max(40, Math.round(S0 * fac[fi2])); R = Math.round(S * 1.18); R2 = Math.round(R + S * 1.12);
+    var faces = OB, best = null, q, Rt = R + S / 2 + 4, x0 = cx, y0 = cy, hx = (er.left + er.width / 2 - br.left) / k, hy = (er.top + er.height * 0.5 - br.top) / k, C = [], dx, dy, X, Y, sc, ov, ix, iy;
+    C.push([x0, y0]);
+    for(dy = -1; dy <= 3; dy++){ for(dx = -4; dx <= 4; dx++){ C.push([hx + dx * Rt * 0.6, y0 + dy * Rt * 0.5]); } }
+    for(Y = top + Rt; Y <= bot - Rt + 1; Y += Rt * 0.3){ for(X = Rt + 4; X <= W - Rt - 4 + 1; X += Rt * 0.3) C.push([X, Y]); }   /* 主角附近都擠滿時,整個戰場找空地 */
+    for(q = 0; q < C.length; q++){
+      X = Math.max(Rt + 4, Math.min(W - Rt - 4, C[q][0])); Y = Math.max(top + Rt, Math.min(bot - Rt, C[q][1]));
+      var PP = [], qi, nn = box.querySelectorAll(':scope > .rm').length || 6; for(qi = 0; qi < nn; qi++){ var aa = (-90 + 360 / nn * qi) * Math.PI / 180; PP.push([X + Math.cos(aa) * R, Y + Math.sin(aa) * R]); }
+      ov = islBtRingOv(PP, S * 0.5, faces) + islBtRingOv([[X, Y]], R * 0.45, faces) * 0.5;   /* 六顆按鈕本身+中間圓盤(半透明,權重低) */
+      sc = ov * 10 + Math.hypot(X - x0, Y - y0) * 0.6;
+      if(!best || sc < best[2]) best = [X, Y, sc, ov];
+    }
+    if(best && (!bestAll || best[3] < bestAll[0][3])) bestAll = [best, S, R, R2];
+    if(best && best[3] <= 0) break;   /* ★ v1.567.0 找到完全不蓋臉的位置就用這個大小;手機太擠才一階一階縮小(最多到 72%) */
+  }
+  if(bestAll){ best = bestAll[0]; S = bestAll[1]; R = bestAll[2]; R2 = bestAll[3]; }
+    if(best){ cx = best[0]; cy = best[1]; }
+  })();
+  cx = Math.max(R + S / 2 + 6, Math.min(W - R - S / 2 - 6, cx)); cy = Math.max(top + R + S / 2, Math.min(bot - R - S / 2, cy));
+  box.style.setProperty('--rs', S + 'px');
+  hub = box.querySelector('.rg-hub'); if(hub){ hub.style.left = cx + 'px'; hub.style.top = cy + 'px'; hub.style.width = hub.style.height = Math.round(R * 1.25) + 'px'; }
+  main = box.querySelectorAll(':scope > .rm'); n = main.length;
+  for(i = 0; i < n; i++){ a = (-90 + 360 / n * i) * Math.PI / 180; x = cx + Math.cos(a) * R; y = cy + Math.sin(a) * R; main[i].style.left = x + 'px'; main[i].style.top = y + 'px'; g = main[i].getAttribute('data-a'); if(g.indexOf('grp:') === 0) ang[g.substring(4)] = a; }
+  g = box.getAttribute('data-open') || '';
+  for(i = 0; i < n; i++){ var ga = main[i].getAttribute('data-a'); main[i].classList.toggle('on', ga === 'grp:' + g); }
+  L = box.querySelectorAll(':scope > .rs');
+  for(i = 0; i < L.length; i++) L[i].classList.toggle('on', L[i].getAttribute('data-g') === g);
+  if(!g || ang[g] == null) return;
+  sub = box.querySelectorAll('.rs[data-g="' + g + '"] > button'); if(!sub.length) return;
+  /* ★ v1.567.0 老師「次選單展開時用長型按鈕樓梯狀排列,跟主選單圓型做區分」— 次項目改成長條膠囊鈕,從被按的大項目往外
+     一階一階排(每階往外縮排一點)。試 往右下/右上/左下/左上 × 起始高度 幾種排法,挑「全部在畫面內、不蓋到臉/固定按鈕/主環」的那一種。 */
+  (function(){
+    var pw = Math.round(S * 2.35), ph = Math.round(S * 0.74), gap = Math.max(5, Math.round(S * 0.1)), stp = Math.round(S * 0.42), par = null, PX, PY, OB2 = OB.slice(), q, sx, sy, st, P3, best = null, sc, ov, ii, X, Y, fit;
+    for(q = 0; q < main.length; q++){ var r0 = parseFloat(main[q].style.left), r1 = parseFloat(main[q].style.top); OB2.push([r0 - S * 0.5, r1 - S * 0.5, r0 + S * 0.5, r1 + S * 0.5]); if(main[q].getAttribute('data-a') === 'grp:' + g) par = [r0, r1]; }
+    if(!par) return;
+    PX = par[0]; PY = par[1];
+    box.style.setProperty('--pw', pw + 'px'); box.style.setProperty('--ph', ph + 'px');
+    var exs = [0, S * 0.6, S * 1.2, S * 2.2, S * 3.4], ex, ei;
+    for(ei = 0; ei < exs.length; ei++){ ex = exs[ei]; for(sx = -1; sx <= 1; sx += 2){ for(sy = -1; sy <= 1; sy += 2){ for(st = 0; st < sub.length; st++){
+      P3 = []; fit = true; ov = 0;
+      for(ii = 0; ii < sub.length; ii++){
+        X = cx + sx * (R + S * 0.5 + 8 + ex + pw / 2 + ii * stp); Y = PY + sy * (ii - st) * (ph + gap);   /* 從主環外緣開始排,不壓到主環的圓鈕 */
+        if(X - pw / 2 < 2 || X + pw / 2 > W - 2 || Y - ph / 2 < top * 0.55 || Y + ph / 2 > H - 2) fit = false;
+        P3.push([X, Y]);
+        for(q = 0; q < OB2.length; q++){ var ix = Math.min(X + pw / 2, OB2[q][2]) - Math.max(X - pw / 2, OB2[q][0]), iy = Math.min(Y + ph / 2, OB2[q][3]) - Math.max(Y - ph / 2, OB2[q][1]); if(ix > 0 && iy > 0) ov += ix * iy; }
+      }
+      sc = (fit ? 0 : 1e9) + ov * 10 + Math.abs(st - (sub.length - 1) / 2) * 30 + (sx * (PX - cx) < 0 ? 400 : 0) + ex * 6;   /* 同分偏好:往外長、以大項目為中段 */
+      if(!best || sc < best[1]) best = [P3, sc];
+    } } } }
+    for(ii = 0; ii < sub.length; ii++){ sub[ii].style.left = best[0][ii][0] + 'px'; sub[ii].style.top = best[0][ii][1] + 'px'; sub[ii].style.animationDelay = (ii * 0.04) + 's'; }
+  })();
+}
+(function(){ var t = null; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(function(){ try{ islBtRingPos(); }catch(_e){} }, 120); }); })();
+function islBtActsHtmlOld(){
   var db = islDB(), h = '', _cl = islCmdEquipped('battle'), _ci, _cd;
   if(islSkEff('bandageN') > 0) h += '<button data-a="bnd" class="med">🩹<small>緊急包紮</small></button>';
   if(islSkActDef()) h += '<button data-a="sk" class="sk">✨<small>' + islEsc(islSkActDef().d.n) + '</small></button>';
@@ -45482,7 +46225,10 @@ function islBtActTip(a){
     swap: '換成另一把武器;換完的這回合攻擊傷害打對折,同一回合再換第二次會直接結束回合。',
     run: '試著逃離這場戰鬥,成功率跟腳程有關;逃不掉就換魔物行動。',
     bnd: '花一次緊急包紮的機會,立刻回復自己(點亮對應天賦後全隊)一定比例的體力,每場戰鬥限用幾次。',
-    cmdmore: '展開/收合已裝設的特殊指令。',   /* ★ v1.313.0 */
+    cmdmore: '展開/收合已裝設的特殊指令。',
+    'grp:sk': '展開技能:✨ 絕招、💠 SP 技(號令夥伴/強化防禦/精準智取)和裝設的 🎯 特殊指令。',
+    'grp:item': '展開道具:🎒 用物品包裡的東西、🩹 緊急包紮。',
+    'grp:more': '展開其他:🔁 換武器、🏃 逃跑。',   /* ★ v1.313.0 */
     spmore: '展開/收合 SP 技:花主角的 SP 號令夥伴、強化防禦或精準智取(花掉的 SP 會讓絕招晚一點集滿)。',   /* ★ v1.447.0 */
     'sp:rally': '花 SP 50:選一位夥伴,牠的 SP 立刻集滿、冷卻 −1 回合;不算主角這回合的行動,號令完還能照常行動(每回合 1 次)。',
     'sp:guard': '花 SP 34 並防禦:除了原本的防禦效果,到你下個回合前全隊受到的傷害再 −30%,而且不會中暈眩、中毒、燒傷、緩速等附加狀態。',
@@ -45521,12 +46267,14 @@ function islBtActsBindTip(){
     clearTip();
     _islBtTipBtn = null;
     if(wasShown || !btn) return;   /* 長按已經開過說明泡泡 → 放開只收掉泡泡,不觸發指令(比照全站「長按看說明/短按才動作」的既有慣例) */
+    if((btn.getAttribute('data-a') || '').indexOf('grp:') === 0){ islBtRingGrp(btn.getAttribute('data-a').substring(4)); return; }   /* ★ v1.567.0 環形大項目:只展開次項目 */
     if(btn.getAttribute('data-a') === 'cmdmore'){ islBtCmdToggle(); return; }
     if(btn.getAttribute('data-a') === 'spmore'){ islBtSpToggle(); return; }   /* ★ v1.447.0 */   /* ★ v1.313.0 收合鈕只是展開/收合面板,不算一次戰鬥行動,不吃 B.busy 守門,點的當下就能切換 */
     var B = _islBt; if(!B || B.busy || B.over) return;
     islBtAction(btn.getAttribute('data-a'));
   }
   function cancel(){ if(_islBtTipT){ clearTimeout(_islBtTipT); _islBtTipT = null; } clearTip(); _islBtTipBtn = null; }
+  box.onclick = function(ev){ var t = ev.target; if(t && t.closest && t.closest('.rg-hub')){ box.removeAttribute('data-open'); islBtRingPos(); } };   /* ★ v1.567.0 點中間收起次項目 */
   box.onmousedown = function(ev){ if(ev.button === 0) down(ev); };
   box.onmouseup = up;
   box.onmouseleave = cancel;
@@ -45846,7 +46594,7 @@ function islBtOutwit(){
     if(_spW){ B._spWit = false; B.spG = Math.max(0, (B.spG || 0) - islBtSpCost('wit')); islBtSpUpdate(); islBtLog('💠 花 ' + islBtSpCost('wit') + ' SP 精準智取!'); }   /* ★ v1.447.0 選了做法才扣 SP */
     q.onclick = null; q.classList.add('hidden'); islBtWitHint(null); B._witOpen = false; B.outwit = true; B.witCd = (db.BT.WIT_CD || 3);   /* ★ v1.226.0 冷卻制 */
     var _wsc = Q.sc; m._witQ = null; m._witLast = _wsc.id;
-    if(t.getAttribute('data-o') === '0'){ playSfx('sfx-quiz-correct', 0.5); islBtSetState('p', 'atk', 600); islBtFxEv('outwit', 'p', m.side); setTimeout(function(){ if(!_islBt) return; var _owW = _spW ? islBtWitDmg(m, true) : islBtWitDmg(m), _owd = _owW.dmg; if(!_spW) m.witN = _owW.n + 1;   /* ★ v1.447.0 精準智取:不打折、也不累加次數 */ m.hp = Math.max(0, m.hp - _owd);   /* ★ v1.393.0 改走 islBtWitDmg(巧思公式+同一隻每次減半) */   /* ★ v1.284.0 老師「智取傷害改成玩家攻擊力的2倍+目標最大HP的20%」,取代原本 max(固定值,12%最大HP)(v1.225.0) */ if(m.tele){ var _tS = islBtMonSkillDef(m); m.tele = false; m.teleS = null; m.skCd = _tS ? _tS.cd : 2; islBtLog('🔍 看穿了!' + islEsc(m.n) + ' 的「' + (_tS ? islEsc(_tS.n) : '') + '」被你取消了。'); } if(m.hardT > 0 && typeof m._def0 === 'number'){ m.def = m._def0; m.hardT = 0; } m.hideT = 0; if(m.boss) islBtToughHit(m, db.BOSS_RULE.tough.wit); if(islSeaOn()) islSeaOutwit(m);   /* ★ v1.384.0 火把融霜凍/鏡子照亮黑暗/鐮刀割斷纏繞 */   /* ★ v1.226.0 預告中用對工具 = 取消招式;★ v1.227.0 頭目削韌 */ m.stun = Math.max(m.stun, db.BT.OUTWIT_STUN); playSfx('sfx-normalatk', 0.45); islBtSetState('m', 'stun', 0); islBtFx('m', 'dizzy', 150); islBtFloat('m', '−' + _owd, 'combo'); islBtHp(); islBtLog('✓ 有效!' + islEsc(_wsc.why) + ' ' + islEsc(m.n) + ' 受到 −' + _owd + ',暈了 ' + db.BT.OUTWIT_STUN + ' 回合。' + (_owW.n ? '(第 ' + (_owW.n + 1) + ' 次智取牠,牠學乖了,威力只剩 ' + Math.round(_owW.k * 100) + '%)' : '')); islStatGain('wit', 1); if(m.hp <= 0){ islBtOnMonDown(m, function(){ islBtMonTurn(); }); return; } setTimeout(islBtMonTurn, 1100); }, 380); }
+    if(t.getAttribute('data-o') === '0'){ try{ if(!ISL.witKnow) ISL.witKnow = {}; if(!ISL.witKnow[m.k]){ ISL.witKnow[m.k] = 1; toast('🧠 識破了 ' + m.n + ' 的弱點!點牠打開魔物卡就看得到'); } }catch(_wk){}   /* ★ v1.567.0 智取成功 ⇒ 魔物卡揭露弱點 */ playSfx('sfx-quiz-correct', 0.5); islBtSetState('p', 'atk', 600); islBtFxEv('outwit', 'p', m.side); setTimeout(function(){ if(!_islBt) return; var _owW = _spW ? islBtWitDmg(m, true) : islBtWitDmg(m), _owd = _owW.dmg; if(!_spW) m.witN = _owW.n + 1;   /* ★ v1.447.0 精準智取:不打折、也不累加次數 */ m.hp = Math.max(0, m.hp - _owd);   /* ★ v1.393.0 改走 islBtWitDmg(巧思公式+同一隻每次減半) */   /* ★ v1.284.0 老師「智取傷害改成玩家攻擊力的2倍+目標最大HP的20%」,取代原本 max(固定值,12%最大HP)(v1.225.0) */ if(m.tele){ var _tS = islBtMonSkillDef(m); m.tele = false; m.teleS = null; m.skCd = _tS ? _tS.cd : 2; islBtLog('🔍 看穿了!' + islEsc(m.n) + ' 的「' + (_tS ? islEsc(_tS.n) : '') + '」被你取消了。'); } if(m.hardT > 0 && typeof m._def0 === 'number'){ m.def = m._def0; m.hardT = 0; } m.hideT = 0; if(m.boss) islBtToughHit(m, db.BOSS_RULE.tough.wit); if(islSeaOn()) islSeaOutwit(m);   /* ★ v1.384.0 火把融霜凍/鏡子照亮黑暗/鐮刀割斷纏繞 */   /* ★ v1.226.0 預告中用對工具 = 取消招式;★ v1.227.0 頭目削韌 */ m.stun = Math.max(m.stun, db.BT.OUTWIT_STUN); playSfx('sfx-normalatk', 0.45); islBtSetState('m', 'stun', 0); islBtFx('m', 'dizzy', 150); islBtFloat('m', '−' + _owd, 'combo'); islBtHp(); islBtLog('✓ 有效!' + islEsc(_wsc.why) + ' ' + islEsc(m.n) + ' 受到 −' + _owd + ',暈了 ' + db.BT.OUTWIT_STUN + ' 回合。' + (_owW.n ? '(第 ' + (_owW.n + 1) + ' 次智取牠,牠學乖了,威力只剩 ' + Math.round(_owW.k * 100) + '%)' : '')); islStatGain('wit', 1); if(m.hp <= 0){ islBtOnMonDown(m, function(){ islBtMonTurn(); }); return; } setTimeout(islBtMonTurn, 1100); }, 380); }
     else { playSfx('sfx-ng', 0.4); islBtLog('✗ 這樣沒用!' + islEsc(_wsc.why) + ' ' + islEsc(m.n) + ' 趁機撲過來——'); setTimeout(islBtMonTurn, 900); }
   };
 }
@@ -45873,6 +46621,7 @@ function islBtMonTurn(){
   if(!B || B.over) return;
   B.busy = true; islBtActs(false);
   if(!B.allyDone){ B.allyDone = true; islBtSpGain(); islBtGaugeTick();   /* ★ v1.446.0 主角自己這輪行動完才回 SP(放絕招那一輪不回) */   /* ★ v1.258.0 主角剛結束這一輪的行動(含暈眩跳過/逃跑失敗)→ 全部寵物技能計量 +25% */ islBtAllyTurn(function(){ if(_islBt && !_islBt.over) islBtMonTurn(); }); return; }
+  B.tobPh = 'm'; B.tobCur = null; if(!B.tobDone) B.tobDone = {}; B.tobDone.p = 1;
   alive = islBtAliveMons();
   if(!alive.length){ return; }   /* 理論上不會走到:最後一隻倒下時 islBtOnMonDown 已經結算 */
   islBtMonSeq(alive, 0);
@@ -45881,6 +46630,7 @@ function islBtMonTurn(){
 function islBtMonSeq(list, i){
   var B = _islBt;
   if(!B || B.over) return;
+  islBtTobStep(list, i);   /* ★ v1.567.0 行動順序條 */
   if(i >= list.length){ setTimeout(islBtPlayerTurn, 700); return; }
   if(list[i].hp <= 0){ islBtMonSeq(list, i + 1); return; }
   islBtMonAct(list[i], function(){ islBtMonSeq(list, i + 1); });
@@ -46766,18 +47516,20 @@ function islBtMonAct(m, next){
 /* ══ 🐾 隊友回合:每位活著的隊友自動行動(冷卻好了就放專屬指令,否則普通攻擊)══
    ⚠ 刻意做成自動而非讓學生逐一下指令:一場戰鬥要點 4 次選單,對中低年級太冗長,
      而且「我挑的隊友會自己做對的事」正是組隊的樂趣。 */
+function islBtAllyCmp(a, b){
+  var B = _islBt, db = islDB(), fa = (a.cmd && db.PET_CMDS[a.cmd] && db.PET_CMDS[a.cmd].fx.first && a.cd <= 0) ? 1 : 0,
+      fb = (b.cmd && db.PET_CMDS[b.cmd] && db.PET_CMDS[b.cmd].fx.first && b.cd <= 0) ? 1 : 0;
+  if(fa !== fb) return fb - fa;
+  if(B && B.headwind) return (a.spd || 0) - (b.spd || 0);   /* ★ v1.384.0 颶風元靈第二階段「逆風」:最慢的先動 */
+  return a.row - b.row;
+}
 function islBtAllyTurn(done){
   var B = _islBt, list, i;
   if(!B || B.over){ done(); return; }
   list = islBtAliveAllies();
   /* ★ 指令帶 fx.first(領角鴞 靜音俯衝)且冷卻好了的,這一輪排在所有隊友最前面出手 */
-  list.sort(function(a, b){
-    var db = islDB(), fa = (a.cmd && db.PET_CMDS[a.cmd] && db.PET_CMDS[a.cmd].fx.first && a.cd <= 0) ? 1 : 0,
-        fb = (b.cmd && db.PET_CMDS[b.cmd] && db.PET_CMDS[b.cmd].fx.first && b.cd <= 0) ? 1 : 0;
-    if(fa !== fb) return fb - fa;
-    if(B.headwind) return (a.spd || 0) - (b.spd || 0);   /* ★ v1.384.0 颶風元靈第二階段「逆風」:最慢的先動 */
-    return a.row - b.row;
-  });
+  list.sort(islBtAllyCmp);   /* ★ v1.567.0 比較函式抽出來,頂部行動順序條預測順序也用同一支 */
+  B.tobPh = 'a'; B.tobCur = null; if(!B.tobDone) B.tobDone = {}; B.tobDone.p = 1;
   if(B.shuffleT > 0){ B.shuffleT = 0; list = shuffle(list); islBtLog('🌀 被暴風捲吹得東倒西歪,夥伴的出手順序亂掉了!'); }   /* ★ v1.384.0 暴風捲 */
   B.allyFirst = list.length ? list[0].side : null;   /* ★ v1.167.0 這一輪誰第一個出手(天賦 firstDmgP 要用) */
   for(i = 0; i < list.length; i++){ list[i]._twiceNow = 0; if(list[i]._twiceT > 0){ list[i]._twiceT--; list[i]._twiceNow = 1; } }   /* ★ v1.500.0 連續行動:這一輪可以多動一次 */
@@ -46786,6 +47538,7 @@ function islBtAllyTurn(done){
 function islBtAllySeq(list, i, done){
   var B = _islBt;
   if(!B || B.over) return;
+  islBtTobStep(list, i);   /* ★ v1.567.0 行動順序條:前一位標已行動、這一位亮起 */
   if(i >= list.length){ done(); return; }
   if(list[i].down){ islBtAllySeq(list, i + 1, done); return; }
   islBtAllyAct(list[i], function(){
@@ -46912,7 +47665,14 @@ function islBtFriendAct(u, d, next){
   if(islBtAnyNewDown()){ setTimeout(function(){ if(_islBt && !_islBt.over) islBtOnMonDown(m, next); }, (hits - 1) * 300 + 200); return; }
   setTimeout(next, 800 + (hits - 1) * 300);
 }
+/* ★ v1.567.0 集中攻擊:夥伴/好友行動前把目標換成集火對象,行動完換回主角原本鎖定的目標 */
 function islBtAllyAct(u, next){
+  var sv = null;
+  try{ sv = islBtFcsSwap(u); }catch(_fs){ sv = null; }
+  if(!sv){ islBtAllyActRaw(u, next); return; }
+  islBtAllyActRaw(u, function(){ try{ islBtFcsRestore(sv); }catch(_fr){} next(); });
+}
+function islBtAllyActRaw(u, next){
   var B = _islBt, db = islDB(), cmd = u.cmd ? db.PET_CMDS[u.cmd] : null, useCmd;
   if(!B || B.over) return;
   if(!islBtAliveMons().length){ next(); return; }
@@ -46923,6 +47683,7 @@ function islBtAllyAct(u, next){
      順便讓這個欄位本身不再是死的。寫法比照魔物那邊(islBtMonAct)。 */
   if(u.stun > 0){ u.stun--; islBtSetState(u.side, 'stun', 0); islBtFx(u.side, 'dizzy', 140); islBtLog('😵 ' + islEsc(u.n) + ' 暈眩中,動不了!'); setTimeout(function(){ if(_islBt && !_islBt.over){ if(u.stun <= 0) islBtSetState(u.side, 'idle', 0); next(); } }, 1000); return; }
   if(u.restT > 0){ u.restT--; islBtSetState(u.side, 'def', 900); islBtLog('🐢 ' + islEsc(u.n) + ' 還縮在殼裡休息,這回合不能行動。'); setTimeout(function(){ if(_islBt && !_islBt.over){ islBtSetState(u.side, 'idle', 0); next(); } }, 900); return; }   /* ★ v1.384.0 象龜縮進殼裡的代價 */
+  if(u.t === 'pet' && u.rsv && islBtRsvRun(u, next)) return;   /* ★ v1.567.0 頭上指令列的預約(走位→攻擊/技能) */
   if(u.t === 'friend'){ var _fs = islBtFriendSkPick(u); if(_fs){ islBtFriendSkCast(u, _fs, next); return; } islBtAllyBasic(u, next); return; }   /* ★ v1.385.0 好友隊友:計量滿就自動挑一招(不吃手動模式),否則普攻 */
   useCmd = !!(cmd && (u.gauge || 0) >= 100 && !islBtPetManual());
   if(useCmd){ var _pk2 = islBtCmdPick(u); if(_pk2){ islBtCmdUse(u, _pk2); islBtGaugePaint(); islBtPetCmd(u, islPxCmd(_pk2), next); return; } useCmd = false; }   /* ★ v1.472.0 3 招自動挑一招(islBtCmdPick 已含治療需要/象龜無敵判斷);下面舊判斷保留但不會再進 */   /* ★ v1.258.0 老師需求①:自動施放要「冷卻好+計量滿 100」;✋ 手動模式輪到自己一律只普攻,施放交給玩家點寵物插隊 */
