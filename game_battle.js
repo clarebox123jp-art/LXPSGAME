@@ -143,7 +143,7 @@ function _isPlayerHero(target){
     _priorityImages.push(_gB + encodeURIComponent('自然教室(精美版).png'));    // 精美自然教室
     _priorityImages.push(_gB + encodeURIComponent('召喚星空(精美版).png'));    // 每日召喚(精美版)
   } else {
-    _priorityImages.push(_gB + '%E9%81%8A%E6%88%B2%E5%B0%81%E9%9D%A2.png');    // 遊戲封面
+    // ★ v5.588.0 遊戲封面.png(2.4MB)不再開機預載:v5.429.0 起首頁封面改 WebP 輪替,舊 PNG 只是 main.css 退路
     _priorityImages.push(_gB + '%E5%8A%9B%E8%A1%8C%E6%A0%A1%E9%96%80.png');    // 力行校門(關卡主頁)
     _priorityImages.push(_gB + encodeURIComponent('召喚星空(可愛版).png'));    // 每日召喚(可愛版)
   }

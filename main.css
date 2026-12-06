@@ -944,7 +944,8 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
 .bcard-item span{color:#ffffff;display:block;font-size:18px;font-weight:500}
 
 /* OVERLAY */
-#overlay{position:absolute;inset:0;background:url("https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/%E9%81%8A%E6%88%B2%E5%B0%81%E9%9D%A2.png") center/cover no-repeat;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+/* ★ v5.588.0 退路封面改同站 WebP(遊戲封面.webp 256KB,原 raw.githubusercontent 上的 PNG 2.4MB 每次開機都會先抓一次,且跟 v5.429.0 WebP 輪替封面重複) */
+#overlay{position:absolute;inset:0;background:url("%E9%81%8A%E6%88%B2%E5%B0%81%E9%9D%A2.webp") center/cover no-repeat;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
 #overlay-canvas{position:absolute;inset:0;pointer-events:none;z-index:1}
 /* battle panels always visible */
 
