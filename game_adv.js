@@ -28710,7 +28710,7 @@ function _buildSafeData() {
                 coverMode: (function(){ try{ return (window._lxpsCover && window._lxpsCover.mode === 'img') ? 'img' : 'txt'; }catch(_){ return 'txt'; } })(),
                 /* ★ v5.438.0(老師「欣賞片頭動畫…可以設定成預設動畫,可以只播一首或是兩首輪流」)—
                    opMode = 開遊戲自動播放的片頭動畫:'alt' 兩首輪流 / 'main' 只播星光覺醒 / 'isl' 只播潮聲裡的勇氣。邏輯在 index.html #lxps-op-js。 */
-                opMode: (function(){ var m = window._lxpsOpMode; return (m === 'main' || m === 'isl') ? m : 'alt'; })(),
+                opMode: (function(){ var m = window._lxpsOpMode; return (m === 'main' || m === 'isl' || m === 'off') ? m : 'alt'; })(),   /* ★ v5.592.0 'off' = 不播片頭曲 */
                 // ★ v5.37.0 — 使用者音量(0~100·音量面板)持久化
                 bgmVol: Math.round(((typeof window._bgmUserVol === 'number') ? window._bgmUserVol : 1) * 100),
                 sfxVol: Math.round(((typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1) * 100) },
