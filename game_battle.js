@@ -1468,6 +1468,13 @@ function _checkBlindMiss(actor, actionType){
   const _isStrong = !!_fc._strong;
   let _missRate = _isStrong ? 0.75 : 0.50;  // ★ v3.13.46 老師規格:普通命中-50% / 強力命中-75%
   try{ const _de=getElemData(actor.element); if(_de&&_de.bonus_hit_pct) _missRate=Math.max(0,_missRate-_de.bonus_hit_pct); }catch(_){}   // ★ v5.494.0 暗屬性:命中 +15%(失明 MISS 率 -15 個百分點)
+  // ★ v5.590.0(老師:讓命中率可以提高失明時的行動成功率)— 至寶＋裝備命中率按比例降低失明失敗率:
+  //   失敗率 × (1 − 命中率%),命中最多算到 90%。例:普通失明 50%、命中 +30% → 失敗 35%;強力失明 75% → 52.5%。
+  try{
+    let _bhit = ((actor._treasureEff && actor._treasureEff.hitRate) || 0) + ((typeof _gearVal === 'function') ? (_gearVal(actor, 'hit', 'atk') || 0) : 0);
+    _bhit = Math.max(0, Math.min(90, _bhit));
+    if(_bhit > 0) _missRate = _missRate * (1 - _bhit / 100);
+  }catch(_eBlindHit){}
   if(Math.random() < _missRate){
     const _label = _isStrong ? '強力失明' : '失明';
     const _verb = actionType === 'skill' ? '技能施展'
@@ -78102,7 +78109,7 @@ const TAIWAN_TREASURES = {
   alishan_tea_staff: {
     id: 'alishan_tea_staff',
     name: '阿里山神木茶杖',
-    rarity: 'epic',
+    rarity: 'legend', // ★ v5.590.0 稀有度重審(史詩→傳說)
     slot: 'weapon',
     icon: '🪄',
     iconUrl: './' + encodeURIComponent('阿里山神木茶杖.png'),
@@ -78128,14 +78135,14 @@ const TAIWAN_TREASURES = {
   lanyu_bow: {
     id: 'lanyu_bow',
     name: '蘭嶼拼板舟神弓',
-    rarity: 'epic',
+    rarity: 'rare', // ★ v5.590.0 稀有度重審(史詩→稀有)
     slot: 'weapon',
     icon: '🏹',
     iconUrl: './' + encodeURIComponent('蘭嶼拼板舟神弓.png'),
     desc: '紅白黑三色繪紋的流線型長弓,箭矢射出時帶有飛魚的幻影。',
     baseStats: { hp: 0, atk: 5, sp: 10, spd: 0 },
     specialEffects: { hitRate: 30 }, // 命中率 +30%
-    abilityText: '基礎攻擊+5、特技+10;命中率 +30%',
+    abilityText: '基礎攻擊+5、特技+10;命中率 +30%(抵銷對手閃避;失明時行動失敗機率也按比例降低)',
     bossId: 'lanyu_octopus',
   },
   // ─── 防具 (Armor) ───
@@ -78169,7 +78176,7 @@ const TAIWAN_TREASURES = {
   sanxia_indigo_robe: {
     id: 'sanxia_indigo_robe',
     name: '三峽藍染雲袖',
-    rarity: 'epic',
+    rarity: 'legend', // ★ v5.590.0 稀有度重審(史詩→傳說)
     slot: 'armor',
     icon: '🎽',
     iconUrl: './' + encodeURIComponent('三峽藍染雲袖.png'),
@@ -78387,7 +78394,7 @@ const TAIWAN_TREASURES = {
 
     id: 'qinglong_blade',
     name: '青龍偃月刀',
-    rarity: 'mythic', slot: 'weapon', icon: '🗡️',
+    rarity: 'legend', slot: 'weapon', icon: '🗡️', // ★ v5.590.0 稀有度重審(神話→傳說)
     iconUrl: './' + encodeURIComponent('青龍偃月刀.webp'),
     desc: '重八十二斤的冷豔鋸,刀身蟠著青龍紋,武聖關羽憑它溫酒斬華雄、過五關斬六將。',
     baseStats: { hp: 0, atk: 15, sp: 0, spd: 0 },
