@@ -282,7 +282,8 @@ function cloudSync(cb){
       ptsSanitize(m, cloud);
       d = cloudDoc(m, uid);
       if(A.txLite === 2){ d = { uid: uid, v: d.v, at: d.at, name: d.name, ver: d.ver, stars: d.stars, first: d.first, builds: d.builds, tut: d.tut, pts: d.pts }; }   /* 舊版規則:只寫 v1.0 欄位(新欄位留在本機,規則更新後自動補上) */
-      tx.set(ref, d);
+      /* ★ 小遊戲 v1.562.0 退一步模式(txLite 2)只帶舊版欄位 ⇒ 改成 merge 寫入,雲端已有的新欄位(畫作進度、排行積分明細等)保留不被整份蓋掉 */
+      if(A.txLite === 2) tx.set(ref, d, { merge: true }); else tx.set(ref, d);
       if(A.txLite){ lq = []; return m; }   /* 帳本/排行的規則還沒發布 ⇒ 這次只存主檔,存檔本身不受影響 */
       for(i = 0; i < lq.length && f; i++){ e = lq[i];
         tx.set(ref.collection('ledger').doc(), { uid: uid, at: f.serverTimestamp(), dev: DEV, ver: ART_VER, k: e.k, id: e.id, st: e.st, g: e.g, r: e.r, day: e.day, cl: e.cl }); }

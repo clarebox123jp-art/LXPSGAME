@@ -1772,7 +1772,13 @@
         if(window._authoritativeReloadTriggered) return true;
         var _cnt = 0;
         try{ _cnt = window._lxpsArCnt(); }catch(_eC){}
-        if(_cnt >= 3) return false;
+        // ★ v5.582.0 斷路器改成「不放行」:舊版第 3 次後回 false ⇒ 舊記憶體照樣寫回,把老師的改動蓋掉。
+        //   現在停止本頁存檔、不再自動重整(避免迴圈),請學生按「重新整理」。
+        if(_cnt >= 3){
+          window._lxpsStaleBlocked = true;
+          try{ if(typeof window._lxpsShowSaveFrozen === 'function') window._lxpsShowSaveFrozen('gm'); }catch(_){}
+          return true;
+        }
         window._authoritativeReloadTriggered = true;
         _onAuthoritativeRestore(ts);
         return true;
@@ -2080,6 +2086,49 @@
     }catch(_eGmRA){}
     return false;
   };
+  // ★ v5.582.0 存檔修訂號(_rev):整數、只增不減。本頁載入時記下三槽最大值(_lxpsRevBase),
+  //   每次整份存檔寫 _rev = 基準+1,寫成功才把基準推到新值。雲端修訂號 > 本頁基準 ⇒ 別人寫過 ⇒ 擋。
+  //   _lxpsRevBase === null(還沒從雲端讀到)⇒ 不判定(交給「雲端沒讀到守門」)。
+  window._lxpsRevBase = (typeof window._lxpsRevBase === 'number') ? window._lxpsRevBase : null;
+  window._lxpsRevOf = function(d){ var r = d && +d._rev; return (r && isFinite(r) && r > 0) ? Math.floor(r) : 0; };
+  window._lxpsRevNext = function(){ return (typeof window._lxpsRevBase === 'number') ? window._lxpsRevBase + 1 : 0; };
+  window._lxpsRevCommit = function(r){ try{ r = +r || 0; if(r > 0 && typeof window._lxpsRevBase === 'number' && r > window._lxpsRevBase) window._lxpsRevBase = r; }catch(_){} };
+  window._lxpsRevBlocked = function(existing, where){
+    try{
+      if(typeof window._lxpsRevBase !== 'number') return false;
+      var _cur = window._lxpsRevOf(existing);
+      if(_cur <= window._lxpsRevBase) return false;
+      console.error('🛡️ [存檔修訂號守門 v5.582.0] 拒絕寫入 ' + where + ' — 雲端修訂號 ' + _cur + ' 比本頁基準 ' + window._lxpsRevBase
+        + ' 新(別的分頁/裝置/老師在本頁載入後寫過),改為重新載入最新進度');
+      window._lxpsStaleBlocked = true;
+      try{ var _exAt0 = +(existing && existing.savedAt) || 0; setTimeout(function(){ try{ window._lxpsOnStaleSession(where, _exAt0); }catch(_){} }, 0); }catch(_){}
+      return true;
+    }catch(_e){ return false; }
+  };
+  // ★ v5.582.0 「本頁暫停存檔」提示(取代舊版保險絲的「照常存檔」):不自動重整、不關閉,學生按鈕才重新整理
+  window._lxpsShowSaveFrozen = function(kind){
+    try{
+      if(document.getElementById('_lxps-save-frozen')) return;
+      var msg = (kind === 'outdated')
+        ? '遊戲有新版本了。為了保護你的進度,舊版本先暫停存檔。<br>請按下面的按鈕重新整理,換成新版本繼續玩(你的進度都在雲端,不會不見)。'
+        : (kind === 'gm')
+        ? '老師剛剛幫你的帳號更新了資料(例如發獎勵或整理英雄)。<br>為了不把老師的更新蓋掉,這一頁先暫停存檔。<br>請按下面的按鈕重新整理,載入最新的資料。'
+        : '這個帳號在<b>別的分頁或別台平板</b>也開著。<br>為了保護你的進度,這一頁先暫停存檔。<br>請先關掉其他分頁/平板上的遊戲,再按下面的按鈕重新整理。';
+      var el = document.createElement('div');
+      el.id = '_lxps-save-frozen';
+      el.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(5,10,25,0.92);display:flex;align-items:center;justify-content:center;padding:20px;';
+      el.innerHTML = '<div style="max-width:560px;background:#141c33;border:2px solid #ffcc55;border-radius:18px;padding:26px 24px;text-align:center;color:#fff;font-size:20px;line-height:1.7;">'
+        + '<div style="font-size:42px;margin-bottom:8px;">🛡️</div>' + msg
+        + '<div style="margin-top:20px;"><button id="_lxps-save-frozen-btn" style="padding:12px 34px;font-size:22px;font-weight:900;border-radius:14px;border:2px solid #ffcc55;background:#3a2c08;color:#ffdd88;cursor:pointer;">🔄 重新整理</button></div></div>';
+      document.body.appendChild(el);
+      var b = document.getElementById('_lxps-save-frozen-btn');
+      if(b) b.onclick = function(){
+        b.disabled = true; b.textContent = '⏳ 重新整理中…';
+        try{ if(kind === 'outdated' && typeof window._lxpsSyncThenHardRefresh === 'function'){ window._lxpsSyncRefreshInFlight = false; window._lxpsSyncThenHardRefresh('outdated_frozen'); return; } }catch(_){}
+        try{ if(typeof window._lxpsReloadKeepLogin === 'function'){ window._lxpsReloadKeepLogin(); return; } }catch(_){} try{ location.reload(); }catch(_){}
+      };
+    }catch(_){}
+  };
   window._lxpsStaleWriteBlocked = function(existing, where, uid){
     try{
       if(!uid || uid !== window._gUserId) return false;          // 只守「自己帳號」的寫入(GM 改別人帳號不受影響)
@@ -2088,6 +2137,10 @@
       // ★ v5.581.0 老師改動戳記檢查移到「重整保險絲」之前:保險絲只關掉「別台裝置比較新」的判斷,
       //   老師的改動(收回/救回/發獎)一律要擋(它有自己的 10 分鐘斷路器,不會卡死)。
       if(window._lxpsGmStampBlocked(existing, where)) return true;
+      // ★ v5.582.0 存檔修訂號守門(根治「舊分頁/舊平板/斷線排隊的存檔蓋掉新進度」):
+      //   每次整份存檔都帶 _rev = 本頁載入時看到的最大修訂號 + 1;雲端修訂號比本頁基準還大 ⇒ 有別的分頁/裝置/老師在本頁載入後寫過
+      //   ⇒ 不准寫、改為重新載入。只比對整數、不看各台平板的時鐘,也不受重整保險絲影響(保險絲已改成「停存檔+請重新整理」)。
+      if(typeof window._lxpsRevBlocked === 'function' && window._lxpsRevBlocked(existing, where)) return true;
       if(window._lxpsStaleGuardOff) return false;               // 本頁已觸發過重整保險絲 ⇒ 不再擋(絕不讓學生卡在不能存檔)
       var _mySid = window._mySessionId;
       var _base = +window._lxpsCloudBaseAt || 0;
@@ -2411,9 +2464,11 @@
       var _fl = []; try{ _fl = JSON.parse(sessionStorage.getItem(_fk) || '[]') || []; }catch(_){ _fl = []; }
       _fl = _fl.filter(function(t){ return Date.now() - t < 10 * 60 * 1000; });
       if(_fl.length >= 2){
-        console.warn('[過時裝置守門 v5.442.0] 10 分鐘內已重整 2 次 ⇒ 本頁停用守門,照常存檔');
-        window._lxpsStaleGuardOff = true; window._lxpsStaleBlocked = false; window._lxpsStaleHandled = false;
-        try{ if(typeof window._lxpsBumpCloudBase === 'function') window._lxpsBumpCloudBase(exAt); }catch(_){}
+        // ★ v5.582.0 保險絲改成「不放行」:舊版在這裡關掉守門照常存檔 ⇒ 兩個分頁/兩台平板同時開著時,舊的那個會把新進度蓋掉。
+        //   現在:停止本頁所有存檔(_lxpsStaleBlocked 保持 true),不再自動重整(避免重整迴圈),改顯示請學生關掉其他分頁/平板後按「重新整理」。
+        console.error('[過時裝置守門 v5.582.0] 10 分鐘內已重整 2 次仍有別處在寫 ⇒ 本頁停止存檔,請學生關掉其他分頁/裝置後重新整理');
+        window._lxpsStaleBlocked = true;
+        try{ if(typeof window._lxpsShowSaveFrozen === 'function') window._lxpsShowSaveFrozen('multi'); }catch(_){}
         return;
       }
       _fl.push(Date.now()); sessionStorage.setItem(_fk, JSON.stringify(_fl));
@@ -2689,6 +2744,29 @@
         }
       } catch(_eMainGate){ console.warn('[_fbSave 主文件守門] 非預期例外,保守放行', _eMainGate); }
       // ★ merge:true 保留 representativeHero / friends 等欄位不被覆蓋
+      // ★ v5.582.0 學生自己的「整份存檔」改用交易寫入:交易內再向伺服器確認一次修訂號與老師戳記才寫。
+      //   堵住兩個洞:① 上面讀完到真正寫入之間,別台/老師剛好寫入(讀寫空窗);
+      //              ② 斷線時普通 setDoc 會排隊、連線後才送出蓋掉新進度(交易離線一定失敗,不會排隊)。
+      const _fullOwn = !!(_writeData && uid === window._gUserId
+        && !(_writeData._adminForceRestore || _writeData._adminRescueSignal)
+        && ((_writeData._dataSummary && typeof _writeData._dataSummary === 'object')
+            || Array.isArray(_writeData.unlockedHeroes)
+            || (_writeData.heroLevels && typeof _writeData.heroLevels === 'object')));
+      if(_fullOwn && typeof runTransaction === 'function'){
+        const _mainRef = doc(_fbDb, 'players', uid);
+        const _txr = await runTransaction(_fbDb, async (tx) => {
+          const _s = await tx.get(_mainRef);
+          if(_s.exists()){
+            const _cur = _s.data() || {};
+            if(window._lxpsStaleBlocked) return false;
+            if(typeof window._lxpsGmStampBlocked === 'function' && window._lxpsGmStampBlocked(_cur, 'main(交易)')) return false;
+            if(typeof window._lxpsRevBlocked === 'function' && window._lxpsRevBlocked(_cur, 'main(交易)')) return false;
+          }
+          tx.set(_mainRef, _writeData, { merge: true });
+          return true;
+        });
+        return _txr === true;
+      }
       await setDoc(doc(_fbDb, 'players', uid), _writeData, { merge: true });
       return true;
     } catch(e) {
@@ -4341,7 +4419,8 @@
           if(!(data && (data._adminForceRestore || data._adminRescueSignal)) && uid === window._gUserId
              && typeof window._lxpsGmStampBlocked === 'function'){
             const _mSnapL = await tx.get(doc(_fbDb, 'players', uid));
-            if(_mSnapL.exists() && window._lxpsGmStampBlocked(_mSnapL.data(), 'live(主檔戳記)')){
+            if(_mSnapL.exists() && (window._lxpsGmStampBlocked(_mSnapL.data(), 'live(主檔戳記)')
+               || (typeof window._lxpsRevBlocked === 'function' && window._lxpsRevBlocked(_mSnapL.data(), 'live(主檔修訂號)')))){
               return { written: false, reason: 'stale_session', rejectReasons: [] };
             }
           }
@@ -4601,7 +4680,8 @@
       let _noSumWriteData = data;
       try {
         const _liveRef2 = doc(_fbDb, 'players', uid, 'saves', 'live');
-        const _liveSnap2 = await getDoc(_liveRef2);
+        // ★ v5.582.0 向伺服器讀(getDoc 離線時回本機快取舊資料 ⇒ 守門看不到別人的新存檔)
+        const _liveSnap2 = await ((!(data && (data._adminForceRestore || data._adminRescueSignal)) && typeof getDocFromServer === 'function') ? getDocFromServer : getDoc)(_liveRef2);
         if(_liveSnap2.exists()){
           const _existing2 = _liveSnap2.data() || {};
           // ★ v5.581.0 沒摘要的路徑也要過「過時裝置/老師改動」守門(原本完全跳過)
@@ -4781,7 +4861,8 @@
         if(!(data._adminForceRestore || data._adminRescueSignal) && uid === window._gUserId
            && typeof window._lxpsGmStampBlocked === 'function'){
           const _mSnapS = await tx.get(doc(_fbDb, 'players', uid));
-          if(_mSnapS.exists() && window._lxpsGmStampBlocked(_mSnapS.data(), 'safe(主檔戳記)')){
+          if(_mSnapS.exists() && (window._lxpsGmStampBlocked(_mSnapS.data(), 'safe(主檔戳記)')
+             || (typeof window._lxpsRevBlocked === 'function' && window._lxpsRevBlocked(_mSnapS.data(), 'safe(主檔修訂號)')))){
             return { written: false, reason: 'stale_session', prevSummary: _existing ? (_existing._dataSummary || null) : null, newSummary: data._dataSummary || null };
           }
         }
@@ -9760,6 +9841,8 @@
         window._lxpsPatchOwnLedger(Object.assign({}, _dR, { heroOwnLedger_s: JSON.stringify(_mgR) }), payload, payload.unlockedHeroes.filter(Boolean), Date.now(), 'admin_restore', uid, 'acq');
       }
     }catch(_eRL){ console.warn('[急救 v5.281.0] 永久證明補記失敗(不影響還原)', _eRL); }
+    // ★ v5.582.0 蓋老師改動戳記:學生還開著的舊分頁/舊平板偵測到後會重新載入,不會把還原蓋回去(舊版沒蓋)
+    if(!(payload && payload._authoritativeRestoreAt)) payload = Object.assign({}, payload, { _authoritativeRestoreAt: Date.now() });
     // 用 setDoc + merge:true 保留未提及的欄位(如 _countedInStats、email、displayName 等)
     await setDoc(doc(_fbDb, 'players', uid), payload, { merge: true });
     console.info('✅ [急救] 已還原玩家資料', uid, payload);
@@ -10252,6 +10335,7 @@
         heroLevels: _cleanLv,
         heroLevels_s: JSON.stringify(_cleanLv),   // ★ v3.15.96 — 同步寫字串版,否則載入優先採信舊 _s 會把剛清掉的污染復活
         _adminForceRestore: true,
+        _authoritativeRestoreAt: Date.now(),      // ★ v5.582.0 蓋老師改動戳記:舊分頁不會把清掉的污染寫回
       }, { merge: true });
       console.log('✅ 已寫主文件 (清掉 ' + _pollution.length + ' 個污染)');
       // 也寫 live 槽
@@ -11211,7 +11295,8 @@
         tamedPets_s: JSON.stringify(_pets),
         _petTameHistory: _hist,
         _petTameHistory_s: JSON.stringify(_hist),
-        petsEverCollected: _ever
+        petsEverCollected: _ever,
+        _authoritativeRestoreAt: Date.now()   // ★ v5.582.0 蓋老師改動戳記:舊分頁/舊平板不會把剛發的寵物蓋掉
       }, { merge: true });
       _wrote.push(_t.label);
       if(_t.mustExist){ _finalLv = ((_pets[_pn] && _pets[_pn].lv)|0) || _lv; }
@@ -11422,7 +11507,8 @@
       // reroll 模式:lv/exp/aff/followTo 全不動
       await setDoc(_sd.t.ref, {
         tamedPets: _sd.pets,
-        tamedPets_s: JSON.stringify(_sd.pets)
+        tamedPets_s: JSON.stringify(_sd.pets),
+        _authoritativeRestoreAt: Date.now()   // ★ v5.582.0 蓋老師改動戳記(同上)
       }, { merge: true });
       _wrote.push(_sd.t.label);
     }
@@ -25237,8 +25323,11 @@
       try{ if(typeof window._campStart === 'function') window._campStart(user); }catch(_eCampS){ console.warn('[練習營] 啟動失敗', _eCampS); }
       window._kickedFromSession = false;
       // ★ 1. 先建立 session 並踢掉其他裝置(讓 A 電腦的下次心跳會發現自己被踢)
-      const _sid = localStorage.getItem('lxps_session_' + user.uid) || (Math.random().toString(36).slice(2) + Date.now().toString(36));
-      localStorage.setItem('lxps_session_' + user.uid, _sid);
+      // ★ v5.582.0 登入編號改成「每次開頁/每次登入都重新產生」(舊版存在 localStorage,同一台的所有分頁、每次重整都用同一個編號
+      //   ⇒ 放了好幾天的舊分頁醒來存檔,守門以為是「本台自己寫的」直接放行,把新進度蓋回舊的)。
+      //   同一個瀏覽器的其他分頁仍可由 lxps_local_sessions@@device 認出來(_lxpsSessionIsLocal),不會被當成別台裝置而登出。
+      const _sid = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      try{ localStorage.removeItem('lxps_session_' + user.uid); }catch(_){}
       window._mySessionId = _sid;
       // ★ v5.443.0 登入交接 — 搶登入權之前先記下「目前是哪一台持有登入」(最多 3 秒;讀不到就照舊流程)
       let _prevSess = null;
@@ -25308,7 +25397,9 @@
       // ★ v5.443.0 登入交接 — 上一台還持有登入 ⇒ 先等它把最後進度存到雲端(它沒回應 4 秒就不等;有回應最多等 12 秒),
       //   之後才下載雲端,確保讀到的一定是最新版存檔。同一台重新整理(sid 相同)不等。
       try{
-        if(_prevSess && _prevSess.sid && _prevSess.sid !== _sid && typeof window._lxpsAwaitSessionHandoff === 'function'){
+        // ★ v5.582.0 登入編號每頁不同:上一個持有者若是「這個瀏覽器自己的分頁/上一次重整」就不等交接(與舊版同一台不等的行為一致)
+        const _prevLocal = !!(_prevSess && _prevSess.sid && typeof window._lxpsSessionIsLocal === 'function' && window._lxpsSessionIsLocal(_prevSess.sid, user.uid));
+        if(_prevSess && _prevSess.sid && _prevSess.sid !== _sid && !_prevLocal && typeof window._lxpsAwaitSessionHandoff === 'function'){
           await window._lxpsAwaitSessionHandoff(user.uid, _sid, _prevSess);
         }
       }catch(_eHI){ window._lxpsHandoffInPending = false; }
@@ -26160,6 +26251,10 @@
           if(!window._gUserId) return { written: false, reason: 'no_uid' };
           if(!window._progressLoaded) return { written: false, reason: 'progress_not_loaded' };
           if(window._kickedFromSession) return { written: false, reason: 'kicked' };
+          // ★ v5.582.0 讓位給新分頁的舊分頁、已被擋下的過時頁、舊版本程式 ⇒ safe 槽也不寫(舊版只有主存檔有檢查)
+          if(window._lxpsTabYielded) return { written: false, reason: 'tab_yielded' };
+          if(window._lxpsStaleBlocked) return { written: false, reason: 'stale_blocked' };
+          if(typeof window._lxpsOutdatedBlocksSave === 'function' && window._lxpsOutdatedBlocksSave('safe')) return { written: false, reason: 'outdated' };
           /* ★ v5.291.0 — 比照主存檔 gameCloudSave 的三道守門(safe 槽原本缺):
            *   ① 老師剛對這個帳號做了補償/刪除/還原(重載前)⇒ 舊畫面的記憶體是過時的,不准寫 safe 槽
            *     (舊版:5 分鐘定時/離頁/閒置登出把舊狀態寫進 safe,下次登入三槽合併 ⇒ 老師的操作被部分還原);
@@ -26180,6 +26275,8 @@
           if(!_candidate || !_candidate._dataSummary){
             return { written: false, reason: 'candidate_no_summary' };
           }
+          // ★ v5.582.0 safe 槽帶「目前基準」的修訂號(不往上加;往上加只由主存檔做)
+          try{ if(typeof window._lxpsRevBase === 'number') _candidate._rev = window._lxpsRevBase; }catch(_){}
           const _result = await window._fbWriteSafeIfHealthier(window._gUserId, _candidate);
           if(_result.written){
             console.info('🛡️ [safe 槽] 已備份 ('+reason+'):',
@@ -30675,6 +30772,23 @@
       function _readMeta(uid){ try{ return JSON.parse(localStorage.getItem(_metaKey(uid)) || '{}') || {}; }catch(_){ return {}; } }
       function _writeMeta(uid, m){ try{ localStorage.setItem(_metaKey(uid), JSON.stringify(m)); }catch(_){} }
       function _isAdmin(){ try{ return typeof window._isAdminUser === 'function' && window._isAdminUser(); }catch(_){ return false; } }
+      // ★ v5.582.0 作答暫存防重複送出(多分頁、主程式與小遊戲共用同一個暫存鍵):
+      //   每題有編號 i;transaction 內比對雲端 quizAcc.ids(最近 ACC_IDS_CAP 個已計入的編號)⇒ 已計入的跳過;
+      //   送完只把「這次送出的那幾筆」從暫存移除(依內容比對,不用位置),別的分頁剛加的題目不會被誤刪。
+      const ACC_IDS_CAP = 400;
+      function _accItemId(){ return Math.random().toString(36).slice(2, 8) + (Date.now() % 1679616).toString(36); }
+      function _accFilterNew(qa, pend){
+        const prev = (qa && typeof qa.ids === 'string' && qa.ids) ? qa.ids.split(',') : [];
+        const seen = new Set(prev);
+        const fresh = [];
+        pend.forEach(function(p){ if(!p || !p.k) return; if(p.i){ if(seen.has(p.i)) return; seen.add(p.i); prev.push(p.i); } fresh.push(p); });
+        return { fresh: fresh, ids: prev.slice(-ACC_IDS_CAP).join(',') };
+      }
+      function _accRemoveSent(now, sent){
+        const cnt = new Map();
+        sent.forEach(function(p){ const s = JSON.stringify(p); cnt.set(s, (cnt.get(s) || 0) + 1); });
+        return now.filter(function(p){ const s = JSON.stringify(p); const c = cnt.get(s) || 0; if(c > 0){ cnt.set(s, c - 1); return false; } return true; });
+      }
 
       // ════════════════════════════════════════════════════════════════
       // ★ v5.389.0(2026-11-12・老師「設計獎章可獲得UR自選:1.不重複題目累積答對1000題 2.不重複題目累積答對3000題(不用連續)」→ 22:46 更正為 2000/4000/6000 題,各 UR 自選＋10 水晶＋10 萬幣;22:47「是累積答對不重複的題目」)
@@ -30750,7 +30864,8 @@
           const uid = window._gUserId; if(!uid || !q) return;
           const k = qKey(q); if(!k) return;
           const p = _readPend(uid);
-          p.push({ k: k, s: _normSubj(q.subject), ok: ok ? 1 : 0, w: getWeekKey(), t: Date.now(), src: src || '' });
+          // ★ v5.582.0 每題作答給一個編號 i ⇒ 雲端記得最近送過的編號(quizAcc.ids),兩個分頁/主程式+小遊戲同時送也不會重複計算
+          p.push({ k: k, s: _normSubj(q.subject), ok: ok ? 1 : 0, w: getWeekKey(), t: Date.now(), src: src || '', i: _accItemId() });
           _writePend(uid, p);
           if(_timer) clearTimeout(_timer);
           _timer = setTimeout(function(){ _timer = 0; flushNow().catch(function(){}); }, p.length >= 15 ? 500 : 15000);
@@ -30778,7 +30893,8 @@
               const wq = Object.assign({}, (same && qa.wq && typeof qa.wq === 'object') ? qa.wq : {});
               let wa = same ? (qa.wa || 0) : 0, wc = same ? (qa.wc || 0) : 0;
               let keyN = Object.keys(wq).length;
-              pend.forEach(function(p){
+              const _af = _accFilterNew(qa, pend);
+              _af.fresh.forEach(function(p){
                 const s = subj[p.s] || { a: 0, c: 0 };
                 subj[p.s] = { a: (s.a || 0) + 1, c: (s.c || 0) + (p.ok ? 1 : 0) };
                 tot.a += 1; tot.c += (p.ok ? 1 : 0);
@@ -30786,10 +30902,10 @@
                   wq[p.k] = p.ok ? 1 : 0; keyN++; wa++; if(p.ok) wc++;
                 }
               });
-              const nqa = { v: 1, subj: subj, tot: tot, wk: curWk, wq: wq, wa: wa, wc: wc, updatedAt: Date.now() };
+              const nqa = { v: 1, subj: subj, tot: tot, wk: curWk, wq: wq, wa: wa, wc: wc, ids: _af.ids, updatedAt: Date.now() };
               // ★ v5.389.0 不重複答對題數(獎章「兩千題智者/四千題博士/六千題傳奇」):quizUC 是獨立欄位,
               //   用欄位路徑只改 n/s/v ⇒ 不會蓋掉 rw(獎章 UR 領取記號)。第一次建立時先收本週已答對的題鍵。
-              const uc = _ucMerge(d.quizUC, qa, pend);
+              const uc = _ucMerge(d.quizUC, qa, _af.fresh);
               const upd = { uid: uid, quizAcc: nqa };
               if(uc.changed){ upd['quizUC.v'] = 1; upd['quizUC.n'] = uc.n; upd['quizUC.s'] = uc.s; upd['quizUC.at'] = Date.now(); }
               if(snap.exists()) tx.update(PRIV_DOC(uid), upd);
@@ -30798,7 +30914,7 @@
             });
             // 只移除這次送出的(送出途中又答的題目保留)
             const now = _readPend(uid);
-            _writePend(uid, now.slice(n));
+            _writePend(uid, _accRemoveSent(now, pend));
             // ★ v5.389.0 不重複答對題數 → 獎章檢查(game_adv.js window._quizUcCheck;內部自己守門)
             try{ if(res && typeof res.ucN === 'number'){ window._quizUcN = res.ucN; if(typeof window._quizUcCheck === 'function') window._quizUcCheck(res.ucN); } }catch(_eUc){}
           }

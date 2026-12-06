@@ -30837,6 +30837,10 @@ function _lxpsFreeLocalStorageQuota(currentUid){
 async function gameCloudSave() {
   // ★ v5.369.0 已讓出給別的分頁(index.html _lxpsMediaGuard.yieldHere)⇒ 這裡的進度是舊的,一律不存(避免蓋掉新分頁的進度)
   if(window._lxpsTabYielded) return false;
+  // ★ v5.582.0 本頁已被判定過時(別處寫過更新的進度/保險絲已停存檔)⇒ 不存(等重新整理)
+  if(window._lxpsStaleBlocked) return false;
+  // ★ v5.582.0 舊版本程式:偵測到新版本後只給 10 分鐘緩衝,之後一律不准舊程式寫雲端(改請學生重新整理)
+  if(typeof window._lxpsOutdatedBlocksSave === 'function' && window._lxpsOutdatedBlocksSave('main')) return false;
   // ★★★ v3.13.17(2026-06-02) 保護層 0:無訪客模式 → 沒有效帳號一律不存檔 ★★★
   //   方針:絕不寫任何「沒帳號」的本地存檔(lxps_guest_progress / lxps_null_progress),
   //         那些殘留正是「玩一半被本地訪客資源汙染 / 跳回首頁剩初始 8 隻」的來源。
@@ -31113,6 +31117,9 @@ async function gameCloudSave() {
   if(window._gUserId) {
     _cloudOk = false;
     const _saveOps = [];
+    // ★ v5.582.0 存檔修訂號:這次存檔 = 基準 + 1(主檔與 live 同一個號碼);寫成功才推進基準
+    var _revThis = 0;
+    try{ _revThis = (typeof window._lxpsRevNext === 'function') ? window._lxpsRevNext() : 0; if(_revThis > 0) data._rev = _revThis; }catch(_){}
     if(window._fbSaveLive) _saveOps.push({ name: 'live',   p: window._fbSaveLive(window._gUserId, data) });
     if(window._fbSave)     _saveOps.push({ name: 'legacy', p: window._fbSave(window._gUserId, data) });
     if(_saveOps.length > 0){
@@ -31123,6 +31130,8 @@ async function gameCloudSave() {
         if(_ok > 0) _cloudOk = true;
         // ★ v5.442.0 — 本台成功寫入 ⇒ 基準推進到這份存檔的時間(過時裝置守門用)
         if(_ok > 0){ try{ if(typeof window._lxpsBumpCloudBase === 'function') window._lxpsBumpCloudBase(data.savedAt); }catch(_){} }
+        // ★ v5.582.0 任一槽寫成功 ⇒ 修訂號基準推進到這次的號碼(另一槽就算失敗,號碼也只會 ≤ 基準,不會誤擋自己)
+        if(_ok > 0 && _revThis > 0){ try{ window._lxpsRevCommit(_revThis); }catch(_){} }
         if(_ok > 0 && _failed.length === 0){
           /* ★ v3.16.56 — 移除「☁️ 雲端已同步」戰鬥 LOG 洗頻(存檔極頻繁·改僅 console) */
           try{ console.log('☁️ 雲端已同步'); }catch(_){}
@@ -32853,7 +32862,7 @@ function _saveKey(key) {
 //        ③ 成功載入才設 window._progressLoaded=true，gameCloudSave 會檢查此 flag 拒絕空白覆蓋
 window.gameCloudLoad = async function(uid) {
   // ★ v5.473.0 乙 — 每次載入先把「雲端基準」歸零:這次沒成功讀到雲端 ⇒ 基準維持 0 ⇒ 整份存檔一律被擋(game_cloud.js _lxpsStaleWriteBlocked)
-  try{ window._lxpsCloudBaseAt = 0; window._lxpsLoadSnap = null; window._lxpsLoadInfo = null; }catch(_){}
+  try{ window._lxpsCloudBaseAt = 0; window._lxpsRevBase = null; window._lxpsLoadSnap = null; window._lxpsLoadInfo = null; }catch(_){}
   // ★ v3.13.17(2026-06-02) — 無訪客模式 + uid 權威化:
   //   以前 loginGateGoogle / 進關卡重讀會用 gameCloudLoad()(不帶 uid)→ uid===undefined
   //   → _fbLoad(undefined) 回 null → 被當「新玩家」設 _progressLoaded=true → autosave 空白覆蓋雲端。
@@ -33114,6 +33123,10 @@ window.gameCloudLoad = async function(uid) {
       var _bMax = 0;
       _bSlots.forEach(function(s){ var t = (s && typeof s.savedAt === 'number') ? s.savedAt : 0; if(t > _bMax) _bMax = t; });
       window._lxpsCloudBaseAt = _bMax || Date.now();
+      // ★ v5.582.0 存檔修訂號基準 = 三槽最大 _rev(還沒有修訂號的舊存檔 = 0)
+      var _rvMax = 0;
+      _bSlots.forEach(function(s){ var r = (typeof window._lxpsRevOf === 'function') ? window._lxpsRevOf(s) : 0; if(r > _rvMax) _rvMax = r; });
+      window._lxpsRevBase = _rvMax;
     }
   }catch(_eBase){}
   /* ★ v5.280.0 永久擁有證明登入對帳(老師 2026-10-19「獲得角色要永久保留不可刪除」):
@@ -86173,7 +86186,8 @@ function _sessionReclaim(){
   // 產生新 sessionId 重新取得控制
   if(!window._gUserId) return;
   const newSid = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  localStorage.setItem('lxps_session_' + window._gUserId, newSid);
+  // ★ v5.582.0 登入編號只存在本頁記憶體(不再寫 localStorage 讓別的分頁共用);記進「本瀏覽器的登入權」清單
+  try{ if(typeof window._lxpsLocalSessionAdd === 'function') window._lxpsLocalSessionAdd(window._gUserId, newSid); }catch(_){}
   window._mySessionId = newSid;
   // ★ v5.442.0(玩家回報「召喚水晶全都不見了」根因之一)— 重新取得控制後一定要「重整讀雲端最新進度」:
   //   舊版取回控制就直接沿用本台記憶體繼續玩/存檔。被踢的這台通常已經好幾天沒更新(另一台一直在玩),
