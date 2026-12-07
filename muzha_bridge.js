@@ -1,4 +1,4 @@
-/* 小英雄大對抗 — 木柵秘林迷宮連接層 muzha_bridge.js(v5.594.0)
+/* 小英雄大對抗 — 木柵秘林迷宮連接層 muzha_bridge.js(v5.596.0)
    載入順序:game_adv.js、mainstory.js 之後(要用 BACKPACK_ITEM_DEF / SHOP_PRODUCTS / backpackAdd 等)。
    載入失敗只影響木柵秘林迷宮(入口不出現),遊戲其餘照常。 */
 // ════════════════════════════════════════════════════════════════════════════
@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 (function(){
   var W = window;
-  var MZ_VER = 'v5.594.0';
+  var MZ_VER = 'v5.596.0';   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
   W._muzhaOpen = false;   // 雲端 gameConfig/stageGates.muzhaOpen === true 才對學生開放
   W._mzIsGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
   W._mzOpenForMe = function(){ return W._mzIsGM() || W._muzhaOpen === true; };
@@ -134,6 +134,11 @@
       var nm = '';
       try{ nm = (typeof _playerName !== 'undefined' && _playerName) || ''; }catch(_){}
       return { gm: W._mzIsGM(), open: W._muzhaOpen === true, login: !!W._gUserId, seeds: W._mzSeedCounts(), name: nm };
+    },
+    // 玩家擁有的英雄(主遊戲名稱陣列);迷宮編組只讓選「已擁有＋已做進迷宮」的英雄。讀不到回 [](不放行,不回 null 免得變成全部可選)
+    heroes: function(){
+      try{ var a = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : []; return Array.isArray(a) ? a.slice() : []; }
+      catch(_){ return []; }
     },
     useSeed: function(star){
       star = Math.round(Number(star));
