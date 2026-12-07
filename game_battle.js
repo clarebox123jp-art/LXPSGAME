@@ -76168,6 +76168,7 @@ function ctrlQuit(){
   try{ if(typeof gameCloudSave === 'function' && window._gUserId){ Promise.resolve(gameCloudSave()).catch(function(){}); } }catch(_){}
   try{ if(window._lxpsMediaGuard) window._lxpsMediaGuard.stopAll(); else _bgmMuted=true; }catch(_){ _bgmMuted=true; }
   try{ localStorage.removeItem('lxps_xtab_signin'); }catch(_){}
+  try{ if(typeof window._lxpsLeaseRelease === 'function') window._lxpsLeaseRelease(); }catch(_){}   /* ★ v5.600.0(2026-12-07・老師「遊戲已經在另一個分頁打開的視窗常常出現,而且點了在這裡繼續玩也沒有反應」) 結束遊戲也收回「這個分頁正在玩」的租約(之後也不再報到)⇒ 重開遊戲不會被自己擋下 */
   window._lxpsXtabSelf = null;
   clearTurnTimer();
   // Try to close the window/tab

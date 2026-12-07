@@ -1070,6 +1070,7 @@
         const cur = _fbAuth && _fbAuth.currentUser;
         if(!uid || !cur || cur.uid !== uid || String(p.uid || '') !== String(uid)) return;
         if(window._lxpsLoginState !== 'ok' || window._lxpsTabYielded || window._kickedFromSession || window._lxpsOtherTabOwnsLogin) return;
+        if(window._lxpsGmToolTab && window._lxpsGmToolTab()) return;   // ★ v5.600.0 GM 查詢分頁不算
         localStorage.setItem('lxps_mg_pong@@device', JSON.stringify({ id: p.id, uid: String(uid), tab: _lgTabId, src: 'main', t: Date.now() }));
       }catch(_){}
     });
@@ -1105,6 +1106,7 @@
       if(!uid || !cur || cur.uid !== uid) return;
       if(window._lxpsLoginState !== 'ok') return;
       if(window._lxpsTabYielded || window._kickedFromSession || window._lxpsOtherTabOwnsLogin) return;
+      if((window._lxpsMediaGuard && window._lxpsMediaGuard.quit) || (window._lxpsGmToolTab && window._lxpsGmToolTab())) return;   // ★ v5.600.0 按過「結束遊戲」/GM 查詢分頁 ⇒ 不算正在玩
       const s = _lgShieldLoad();
       const myAt = (s && s.uid === uid) ? s.at : (window._lxpsLoginOkAt || 0);
       const l = _lgLeaseRead();
@@ -1123,6 +1125,14 @@
   };
   const _lgLeaseRelease = function(){
     try{ const l = _lgLeaseRead(); if(l && l.tab === _lgTabId) localStorage.removeItem(_LG_LEASE_KEY); }catch(_){}
+  };
+  /* ★ v5.600.0(2026-12-07・老師「遊戲已經在另一個分頁打開的視窗常常出現,而且點了在這裡繼續玩也沒有反應」)
+     ① 頁面關掉/離開(pagehide)就收回租約:iPad 主畫面 App 滑掉重開、分頁關掉後 30 秒內重開,不再被自己剛關掉的那一頁擋住(從返回快取回來會照常每 5 秒重新報到)
+     ② 接手通行證 _lxpsXtabTakePass:按過「▶ 在這裡繼續玩」的這個分頁,2 分鐘內不再被「別的分頁還在報到」擋下 */
+  window._lxpsLeaseRelease = function(){ try{ _lgLeaseRelease(); }catch(_){} };
+  try{ window.addEventListener('pagehide', function(){ try{ _lgLeaseRelease(); }catch(_){} }); }catch(_){}
+  window._lxpsXtabTakePass = function(uid){
+    try{ const o = _lgJson(sessionStorage.getItem('lxps_xtab_take')); const age = Date.now() - (+(o && o.t) || 0); return !!(o && uid && o.uid === String(uid) && age >= 0 && age < 120000); }catch(_){ return false; }
   };
 
   // ── 直接看 Firebase 存在瀏覽器裡的登入紀錄(整個瀏覽器共用的那一份),本頁 SDK 還沒同步時也看得到 ──
@@ -1256,11 +1266,11 @@
         _lgDiag('不登出(' + reason + '):' + (cur.email || '') + ' 成功登入未滿 30 分鐘,保障期內不自動登出');
         return 'shielded';
       }
-      if(window._lxpsOtherTabLive(uid)){
+      if(!window._lxpsXtabTakePass(uid) && window._lxpsOtherTabLive(uid)){   // ★ v5.600.0 按過「在這裡繼續玩」⇒ 不再因別的分頁而停在原畫面
         _lgDiag('不登出(' + reason + '):另一個分頁正在用這個帳號');
         return 'other_tab';
       }
-      if(await window._lxpsMgTabProbe(uid, 1500)){   // ★ v5.525.8 小遊戲分頁(創藝工坊/荒島/設計師)此刻正在用這個帳號(當面確認過還活著)
+      if(!window._lxpsXtabTakePass(uid) && await window._lxpsMgTabProbe(uid, 1500)){   // ★ v5.525.8 小遊戲分頁(創藝工坊/荒島/設計師)此刻正在用這個帳號(當面確認過還活著)
         _lgDiag('不登出(' + reason + '):小遊戲分頁正在用這個帳號');
         return 'other_tab';
       }
@@ -1658,6 +1668,7 @@
     return l;
   };
   window._fbCreateSession = async function(uid, sessionId, meta) {
+    if(window._lxpsGmToolTab && window._lxpsGmToolTab()){ try{ console.log('[Session] ★ v5.600.0 GM 查詢分頁(?gmtool=1)不搶登入權'); }catch(_){} return; }
     window._sessionClaimConfirmed = false;
     try{ if(typeof window._lxpsLocalSessionAdd === 'function') window._lxpsLocalSessionAdd(uid, sessionId); }catch(_eLs){}   // ★ v5.525.8 記下「這個瀏覽器建立的登入權」(先記再寫雲端,別的分頁收到通知時一定查得到)
     const _sk = (meta && meta.kind === 'passive') ? 'passive' : 'active';
@@ -1731,6 +1742,7 @@
     if(!window._gUserId || !window._mySessionId) return;
     if(typeof _fbDb === 'undefined' || !_fbDb) return;
     if(typeof onSnapshot !== 'function' || typeof doc !== 'function') return;
+    if(window._lxpsGmToolTab && window._lxpsGmToolTab()) return;   // ★ v5.600.0 GM 查詢分頁沒有登入權可被踢
 
     const _installedAt = Date.now();
     const GRACE_MS = 4000;  // session 建立寫入傳播緩衝，避免剛登入/剛取回就誤判被踢
@@ -24617,7 +24629,17 @@
             _fbDiag('onAuth:同一個瀏覽器的小遊戲分頁正在用這個帳號玩 → 放行(不登出,以免把小遊戲分頁一起登出)', 'info');
           }
         }catch(_eMgL){}
-        const _isAutoRestore = !_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload && !_mgTabContinue;   // ★ v5.175.0（舊:尾端沒有 && !_appHandoff）｜★ v5.379.0 加 && !_sameSessionReload ｜★ v5.525.8 加 && !_mgTabContinue
+        /* ★ v5.600.0(2026-12-07・老師「遊戲已經在另一個分頁打開的視窗常常出現,而且點了在這裡繼續玩也沒有反應」) 第七道放行:這個分頁剛按「▶ 在這裡繼續玩」(2 分鐘內的接手通行證)
+           ＋這個帳號 30 分鐘內在這台有人操作(lxps_idle_last)⇒ 就是剛剛在另一個分頁玩的同一位,改在這裡接著玩。
+           放著沒人碰的帳號(30 分鐘無操作)不算,照樣攔(共用平板防線不變)。 */
+        let _takeContinue = false;
+        try{
+          if(!_activeThisPage && user && user.uid && window._lxpsXtabTakePass(user.uid)){
+            const _il = JSON.parse(localStorage.getItem('lxps_idle_last') || 'null');
+            if(_il && String(_il.uid || '') === String(user.uid) && (Date.now() - (Number(_il.t) || 0)) < 30 * 60 * 1000){ _takeContinue = true; _fbDiag('onAuth:按過「在這裡繼續玩」且這個帳號 30 分鐘內在這台有人操作 → 改在這個分頁繼續', 'info'); }
+          }
+        }catch(_eTk){}
+        const _isAutoRestore = !_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload && !_mgTabContinue && !_takeContinue;   // ★ v5.175.0（舊:尾端沒有 && !_appHandoff）｜★ v5.379.0 加 && !_sameSessionReload ｜★ v5.525.8 加 && !_mgTabContinue
         /* ★★ v5.366.0(2026-11-08・老師「莫名地一直自動登出,無法正常遊玩」)★★
            根因(實際發生):同一台電腦的同一個瀏覽器同時開著兩個遊戲分頁。A 分頁按登入成功後,Firebase 會把登入狀態同步給 B 分頁;
              B 分頁沒有按過登入 ⇒ 被當成「共用平板殘留帳號」⇒ B 執行 signOut ⇒ 登出是全瀏覽器共用的,A 分頁也跟著被登出 ⇒ 再登入又被踢,無限循環。
@@ -24649,6 +24671,7 @@
             /* ★ v5.506.0 登入守護 — 不只看「2 分鐘內」:另一個分頁此刻正在用這個帳號玩(分頁租約 30 秒內有報到)⇒ 一樣不登出。
                舊版超過 2 分鐘就照樣把帳號登出,而登出是整個瀏覽器共用的 ⇒ 正在玩的那個分頁跟著被登出。 */
             try{ if(!_xtHit && typeof window._lxpsOtherTabLive === 'function' && window._lxpsOtherTabLive(user.uid)) _xtHit = true; }catch(_eLs){}
+            try{ if(_xtHit && window._lxpsXtabTakePass(user.uid)){ _xtHit = false; _fbDiag('onAuth:這個分頁剛按過「在這裡繼續玩」→ 不再擋', 'info'); } }catch(_eTp){}   // ★ v5.600.0
             if(_xtHit){
               _fbDiag('onAuth:同一帳號 2 分鐘內剛在本機另一個分頁登入 → 這個分頁不登出(避免把另一個分頁一起登出),改顯示請關閉分頁', 'warn');
               window._lxpsOtherTabOwnsLogin = true;
