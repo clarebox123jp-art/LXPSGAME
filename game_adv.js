@@ -45036,7 +45036,7 @@ async function _urSwapRun(fromName, toName){
       /* 雲端沒成功 ⇒ 本機一個位元組都沒改、券也沒扣 ⇒ 什麼都沒發生,請學生再試一次 */
       try{ localStorage.removeItem('lxps_urswap_txn'); }catch(_){}
       var _why = (_r && _r.reason) || 'unknown';
-      _urSwapFail(_why === 'not_owned' ? '你已經沒有這隻 ' + _R + ' 了'
+      _urSwapFail(_why === 'not_owned' ? '雲端存檔裡已經沒有「' + fromName + '」了(這台平板顯示的是舊資料),請重新整理頁面再看看'   /* ★ v5.598.0 */
                 : _why === 'target_owned' ? '你已經有這隻 ' + _R + ' 了'
                 : '雲端沒有寫入成功(' + _why + '),你的替換' + _U + '沒有被扣掉,請再試一次');
       return;

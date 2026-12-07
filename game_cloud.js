@@ -15986,6 +15986,22 @@
     ];
     const _wrote = [];
     let _moved = [];
+    /* ★ v5.598.0(2026-12-07・老師「謝承軒剛才使用UR替換卷,結果從原本的天使留著之外還多了魔劍和神兵,嚴重BUG」)
+       【漏洞】資格複查(主檔有沒有 from、是不是已經有 to)原本放在迴圈裡「主檔」那一輪 ⇒ 那時 live、safe 兩槽已經寫進 to
+         (連同 ticket_ur_swap 的正規獲得證明)。主檔判定 not_owned 回失敗、券也不扣,但兩個殘槽下次登入被合併回來
+         ⇒ 平板顯示的是雲端早就沒有的舊英雄(例如被收回的藝天使)時,每按一次就白拿一隻 UR。
+       【修法】任何一槽都還沒寫之前,先向伺服器讀主檔做資格複查;不過就直接回失敗,三槽一個位元組都不動。
+         寫入順序(live → safe → 主檔)與迴圈內主檔那一輪的複查都保留(縱深防禦)。 */
+    try{
+      let _pre = null;
+      try{ _pre = await _gds(_targets[2].ref); }catch(_eP1){ _pre = null; }
+      const _preEx = _pre && ((typeof _pre.exists === 'function') ? _pre.exists() : !!_pre.exists);
+      if(!_preEx) return { ok:false, reason:(_pre ? 'player_not_found' : 'precheck_read_failed'), slots:_wrote };
+      const _preD = _pre.data() || {};
+      const _preList = Array.isArray(_preD.unlockedHeroes) ? _preD.unlockedHeroes : [];
+      if(_preList.indexOf(fromName) < 0) return { ok:false, reason:'not_owned', slots:_wrote };
+      if(_preList.indexOf(toName) >= 0)  return { ok:false, reason:'target_owned', slots:_wrote };
+    }catch(_ePre){ return { ok:false, reason:'precheck_failed', slots:_wrote }; }
     try{
       for(let i = 0; i < _targets.length; i++){
         const _t = _targets[i];
