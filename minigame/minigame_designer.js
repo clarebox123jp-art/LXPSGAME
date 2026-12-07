@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.5.2';   /* ★ v1.5.2(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 參考圖只載一次、濃淡只改透明度;滑桿防手掌(MGPK v1.3.2) */ void 'v1.5.1'; var _VER151 =   /* ★ v1.5.1(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒(實際時間在 MGPK.qsHoldMs) */ void 'v1.5.0'; var _VER150 =   /* ★ v1.5.0(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 沒改不存不上傳、雲端逾時提示並另存副本、訪客作品可搬到名下、存檔中筆畫不漏、投稿對回/逾時、指標被搶走、剪下圖先放回、最小字級、只讀本人作品、橡皮擦/像素不頓、舊平板復原 15 步、接 MGPK v1.3.0 */ void 'v1.4.9';   /* ★ v1.4.9(2026-12-07)存檔後「不存檔退出」不再刪整件、登入未確定不清本機作品 */ void 'v1.4.8';   /* ★ v1.4.8(2026-12-05)參考圖支援 repo 子資料夾(Q版三頭身 chibi/) */ void 'v1.4.7';   /* ★ v1.4.7(2026-12-04・老師「混色筆用起來卡卡的不順」)— 混色筆取色改分格讀一次(paintkit v1.2.9)、下筆前快照改畫布複製 */ void 'v1.4.6';   /* ★ v1.4.6(2026-12-04・老師「觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 用過觸控筆後,面板上的手指要「乾淨點一下」才算(多點/按太久/有移動/筆在動或懸停都不算);筆懸停時手指按下不算;筆剛用過不觸發兩指復原。觸控筆、滑鼠、繪圖板筆不受影響 */ void 'v1.4.5';   /* ★ v1.4.5(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 🕘 最近用過的顏色(dsg_rc_<uid>)加進帳號設定一起同步 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端,修好。讓學生不管在哪個平台開啟都是最新進度」)— ①打開作品前先問雲端,別台畫得比較新就先下載(openDraft→MG_CSYNC.pull),不會拿舊版畫下去把新版蓋掉 ②編輯中每 1 分鐘備份(原 5 分鐘) ③共用平板:換人/進場時清掉前一位「已上雲」的草稿(沒上雲的照舊留 7 天) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-03・老師「荒島裝飾的投稿步數限制降低至 300」)— D.QUALITY.deco.ops 300;老師台存過的舊值 500 視同預設(qOf) */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-03・老師「iPad 用過觸控筆改手指,功能鍵都點不動,連返回工作室都不行」)— 防手掌卡住自救(筆按著最多算 4 秒、懸停=放開)、iPad 不用接觸面大小判斷手掌 */ void 'v1.4.1'; void 'v1.4.0';   /* ★ v1.4.1(2026-12-03・老師)— 觸控筆點左右面板(palmBind 放行 MGPK.penOwn)、✋ 移動(moveStart,V 鍵)、自由手繪左欄分 🖌 筆刷 / 🧰 工具、向量外框也能選 🚫 無(畫布描邊不畫 'none') */ void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.5.3';   /* ★ v1.5.3(2026-12-07・老師「骨架可以替換和移動位置＋三~七頭身,已經在畫的也能換」) 🦴 身材比例(幾頭身)一鍵換、換範本/換比例保留位置、⊙ 放回中間 */ void 'v1.5.2';   /* ★ v1.5.2(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 參考圖只載一次、濃淡只改透明度;滑桿防手掌(MGPK v1.3.2) */ void 'v1.5.1'; var _VER151 =   /* ★ v1.5.1(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒(實際時間在 MGPK.qsHoldMs) */ void 'v1.5.0'; var _VER150 =   /* ★ v1.5.0(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 沒改不存不上傳、雲端逾時提示並另存副本、訪客作品可搬到名下、存檔中筆畫不漏、投稿對回/逾時、指標被搶走、剪下圖先放回、最小字級、只讀本人作品、橡皮擦/像素不頓、舊平板復原 15 步、接 MGPK v1.3.0 */ void 'v1.4.9';   /* ★ v1.4.9(2026-12-07)存檔後「不存檔退出」不再刪整件、登入未確定不清本機作品 */ void 'v1.4.8';   /* ★ v1.4.8(2026-12-05)參考圖支援 repo 子資料夾(Q版三頭身 chibi/) */ void 'v1.4.7';   /* ★ v1.4.7(2026-12-04・老師「混色筆用起來卡卡的不順」)— 混色筆取色改分格讀一次(paintkit v1.2.9)、下筆前快照改畫布複製 */ void 'v1.4.6';   /* ★ v1.4.6(2026-12-04・老師「觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 用過觸控筆後,面板上的手指要「乾淨點一下」才算(多點/按太久/有移動/筆在動或懸停都不算);筆懸停時手指按下不算;筆剛用過不觸發兩指復原。觸控筆、滑鼠、繪圖板筆不受影響 */ void 'v1.4.5';   /* ★ v1.4.5(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 🕘 最近用過的顏色(dsg_rc_<uid>)加進帳號設定一起同步 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端,修好。讓學生不管在哪個平台開啟都是最新進度」)— ①打開作品前先問雲端,別台畫得比較新就先下載(openDraft→MG_CSYNC.pull),不會拿舊版畫下去把新版蓋掉 ②編輯中每 1 分鐘備份(原 5 分鐘) ③共用平板:換人/進場時清掉前一位「已上雲」的草稿(沒上雲的照舊留 7 天) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-03・老師「荒島裝飾的投稿步數限制降低至 300」)— D.QUALITY.deco.ops 300;老師台存過的舊值 500 視同預設(qOf) */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-03・老師「iPad 用過觸控筆改手指,功能鍵都點不動,連返回工作室都不行」)— 防手掌卡住自救(筆按著最多算 4 秒、懸停=放開)、iPad 不用接觸面大小判斷手掌 */ void 'v1.4.1'; void 'v1.4.0';   /* ★ v1.4.1(2026-12-03・老師)— 觸控筆點左右面板(palmBind 放行 MGPK.penOwn)、✋ 移動(moveStart,V 鍵)、自由手繪左欄分 🖌 筆刷 / 🧰 工具、向量外框也能選 🚫 無(畫布描邊不畫 'none') */ void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -1391,10 +1391,41 @@ function pzPreset(id){ var i; for(i = 0; i < D.POSES.length; i++){ if(D.POSES[i]
 /* 範本只有 15 個關節:脊椎 s1~s3 在腰與頸之間平均補(★ 13:19 脊椎多 3 節);臉方向點 fc 放在頭球正前方 */
 function pzP2(id){ var P = pzPreset(id).j, o = {}, k, i, t; for(k in P){ if(P.hasOwnProperty(k)) o[k] = P[k]; }
   for(i = 1; i <= 3; i++){ t = i / 4; if(!o['s' + i]) o['s' + i] = [P.p[0] + (P.n[0] - P.p[0]) * t, P.p[1] + (P.n[1] - P.p[1]) * t]; } return o; }
-function pzHeadR(W){ return W * 0.075; }
+function pzHeadR(W, hb){ if(hb > 0 && D.POSE_HB && D.POSE_HB[hb]){ var K = D.KINDS.skin, H = W * K.H / K.W; return H * D.POSE_HB_T / hb / 2; } return W * 0.075; }   /* ★ v1.5.3 幾頭身:頭的半徑跟著比例 */
+/* ★ v1.5.3 某個頭身比例「站好」的關節(畫布像素,z=0)。hb=0 ⇒ 原本的站好範本 */
+function pzStandHB(hb, W, H){
+  var o = {}, k, P, Q = hb > 0 && D.POSE_HB ? D.POSE_HB[hb] : null, T, top, u, cx, ny, sy, hipY, fy, i, t;
+  if(!Q){ P = pzP2('stand'); for(k in P){ if(P.hasOwnProperty(k)) o[k] = [P[k][0] * W, P[k][1] * H, 0]; } pzFixFc(o, W, 0); return o; }
+  T = D.POSE_HB_T * H; fy = 0.92 * H; top = fy - T; u = T / hb; cx = W / 2;
+  ny = top + u * (1 + Q.nk); sy = ny + u * Q.sd; hipY = fy - u * Q.lg;
+  o.h = [cx, top + u / 2, 0]; o.n = [cx, ny, 0]; o.p = [cx, hipY - u * 0.1, 0];
+  o.ls = [cx - u * Q.sh, sy, 0]; o.rs = [cx + u * Q.sh, sy, 0];
+  o.le = [o.ls[0] - u * 0.07, sy + u * Q.ar / 2, 0]; o.re = [o.rs[0] + u * 0.07, sy + u * Q.ar / 2, 0];
+  o.lh = [o.ls[0] - u * 0.11, sy + u * Q.ar, 0]; o.rh = [o.rs[0] + u * 0.11, sy + u * Q.ar, 0];
+  o.lp = [cx - u * Q.hp, hipY, 0]; o.rp = [cx + u * Q.hp, hipY, 0];
+  o.lk = [o.lp[0] - u * 0.02, hipY + u * Q.lg / 2, 0]; o.rk = [o.rp[0] + u * 0.02, hipY + u * Q.lg / 2, 0];
+  o.lf = [o.lp[0] - u * 0.04, fy, 0]; o.rf = [o.rp[0] + u * 0.04, fy, 0];
+  for(i = 1; i <= 3; i++){ t = i / 4; o['s' + i] = [cx, o.p[1] + (ny - o.p[1]) * t, 0]; }
+  pzFixFc(o, W, hb); return o;
+}
+/* ★ v1.5.3 換身材比例:每節骨頭方向不變、長度換成新比例;腰的左右位置、腳底高度留在原地(已經在畫的作品也能換) */
+function pzRetarget(j, hb, W, H){
+  var St = pzStandHB(hb, W, H), o = {}, i, k, pa, d, ln, L, R = pzHeadR(W, hb), gy0 = Math.max(j.lf[1], j.rf[1]), dy;
+  o.p = [j.p[0], j.p[1], j.p[2]];
+  for(i = 1; i < D.POSE_ORD.length; i++){ k = D.POSE_ORD[i]; pa = D.POSE_PAR[k];
+    L = k === 'fc' ? R : v3len(v3sub(St[k], St[pa]));
+    d = j[k] && j[pa] ? v3sub(j[k], j[pa]) : v3sub(St[k], St[pa]); ln = v3len(d);
+    if(ln < 1e-6){ d = v3sub(St[k], St[pa]); ln = v3len(d) || 1; }
+    o[k] = [o[pa][0] + d[0] / ln * L, o[pa][1] + d[1] / ln * L, o[pa][2] + d[2] / ln * L]; }
+  dy = gy0 - Math.max(o.lf[1], o.rf[1]);
+  for(k in o){ if(o.hasOwnProperty(k)) o[k] = [Math.round(o[k][0] * 100) / 100, Math.round((o[k][1] + dy) * 100) / 100, Math.round(o[k][2] * 100) / 100]; }
+  return o;
+}
+/* ★ v1.5.3 把整個人搬到某處:腰的左右 = x、腳底 = gy(換範本時留在原本的位置) */
+function pzPlace(j, x, gy){ var dx = x - j.p[0], dy = gy - Math.max(j.lf[1], j.rf[1]), k; for(k in j){ if(j.hasOwnProperty(k)) j[k] = [j[k][0] + dx, j[k][1] + dy, j[k][2]]; } return j; }
 /* 身體前方(視角或世界都可用):(左肩−右肩)×(頸−胸椎下) */
 function pzFwd(J){ var a = v3sub(J.ls, J.rs), b = v3sub(J.n, J.s2 || J.p), f = v3cross(a, b), l = v3len(f) || 1; return [f[0] / l, f[1] / l, f[2] / l]; }
-function pzFixFc(j, W){ var f = pzFwd(j), R = pzHeadR(W); j.fc = [j.h[0] + f[0] * R, j.h[1] + f[1] * R, j.h[2] + f[2] * R]; }
+function pzFixFc(j, W, hb){ var f = pzFwd(j), R = pzHeadR(W, hb); j.fc = [j.h[0] + f[0] * R, j.h[1] + f[1] * R, j.h[2] + f[2] * R]; }
 /* ★ v1.2.3 走路/奔跑:真 3D 範本(D.POSE_SAG)。從「站好」的骨頭出發逐節旋轉 ⇒ 骨頭長度完全不變,轉到任何角度都對。
    座標:x 右、y 下、z 朝鏡頭 = 人物正前方(正面視角時人物面向我們)。rx = 繞左右軸前後擺(正 = 往前)、ry = 繞直立軸扭轉。 */
 function pzRotX(v, a){ var c = Math.cos(a), s = Math.sin(a); return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]; }
@@ -1419,7 +1450,12 @@ function pzFromSag(id, W, H){
   pzFixFc(o, W);
   return o;
 }
-function pzFrom(id, W, H){
+/* ★ v1.5.3 範本 + 幾頭身:站好直接用該比例的站姿,其他範本先照原本比例做好再換比例 */
+function pzFrom(id, W, H, hb){
+  if(hb > 0 && D.POSE_HB && D.POSE_HB[hb]) return id === 'stand' || !id ? pzStandHB(hb, W, H) : pzRetarget(pzFrom0(id, W, H), hb, W, H);
+  return pzFrom0(id, W, H);
+}
+function pzFrom0(id, W, H){
   if(D.POSE_SAG && D.POSE_SAG[id] && id !== 'stand') return pzFromSag(id, W, H);
   var R = pzP2('stand'), P = pzP2(id), zb = D.POSE_ZB[id] || {}, o = {}, i, k, pa, dx, dy, d, L, s, z;
   o.p = [P.p[0] * W, P.p[1] * H, 0];
@@ -1434,9 +1470,9 @@ function pzFrom(id, W, H){
 }
 function pzEnsure(g, W, H){ var k, ok = !!(g.j && g.j.p && g.j.p.length === 3 && g.j.n && g.j.h), i, t;
   if(ok){ for(i = 1; i <= 3; i++){ t = i / 4; if(!(g.j['s' + i] && g.j['s' + i].length === 3)) g.j['s' + i] = [g.j.p[0] + (g.j.n[0] - g.j.p[0]) * t, g.j.p[1] + (g.j.n[1] - g.j.p[1]) * t, g.j.p[2] + (g.j.n[2] - g.j.p[2]) * t]; }
-    if(!(g.j.fc && g.j.fc.length === 3)) pzFixFc(g.j, W);
+    if(!(g.j.fc && g.j.fc.length === 3)) pzFixFc(g.j, W, g.hb);
     for(k in D.POSE_PAR){ if(D.POSE_PAR.hasOwnProperty(k) && !(g.j[k] && g.j[k].length === 3)) ok = false; } }
-  if(!ok) g.j = pzFrom(g.id || 'stand', W, H);
+  if(!ok) g.j = pzFrom(g.id || 'stand', W, H, g.hb);
   if(typeof g.yw !== 'number') g.yw = 0; if(typeof g.pt !== 'number') g.pt = 0; if(!(g.zm > 0)) g.zm = 1; }
 /* 視角:以腰 p 為中心,先左右轉 yw、再上下俯仰 pt、再拉近拉遠 zm;正交投影(畫面 x,y = 視角空間 x,y)。zm 只改看的大小,不改姿勢 */
 function pzVw(g){
@@ -1500,7 +1536,7 @@ function pzMirror(g){ var cx = g.j.p[0], o = {}, k, s;
   g.j = o; g.yw = -g.yw; }
 /* 畫人偶:遠的先畫、近的後畫;左半邊藍、右半邊橘,讓轉身時分得出左右;近的粗一點、遠的淡一點;頭上的眼睛標出臉朝哪 */
 function pzDraw(x, g, W, H, edit){
-  var V = pzAll(g), items = [], i, b, a0, a1, zc = V.p[2], dep, it, k, ZM = g.zm > 0 ? g.zm : 1, R = pzHeadR(W) * ZM;
+  var V = pzAll(g), items = [], i, b, a0, a1, zc = V.p[2], dep, it, k, ZM = g.zm > 0 ? g.zm : 1, R = pzHeadR(W, g.hb) * ZM;
   var TH = { s1: 0.05, s2: 0.05, s3: 0.05, n: 0.04, h: 0.03, ls: 0.026, rs: 0.026, le: 0.034, re: 0.034, lh: 0.028, rh: 0.028, lp: 0.03, rp: 0.03, lk: 0.046, rk: 0.046, lf: 0.038, rf: 0.038, sh: 0.03 };
   function col(k){ return k.charAt(0) === 'l' ? '#2f7de1' : (k.charAt(0) === 'r' ? '#f0811f' : '#7a5cd6'); }
   function dsc(z){ return Math.max(0.75, Math.min(1.3, 1 + (z - zc) / (H * 1.4))); }
@@ -1586,13 +1622,13 @@ function pzDraw(x, g, W, H, edit){
 }
 /* 把手位置:頭的把手放在頭頂(拖它 = 脖子彎、歪頭點頭),其餘就在關節上;臉方向點 fc 在鼻樑(拖它 = 轉頭) */
 function pzHandleAt(V, k, R){ if(k !== 'h') return V[k]; var u = v3sub(V.h, V.n), l = v3len(u) || 1; return [V.h[0] + u[0] / l * R * 0.95, V.h[1] + u[1] / l * R * 0.95, V.h[2] + u[2] / l * R * 0.95]; }
-function pzHit(g, px, py){ var V = pzAll(g), E = S.ed, best = null, bd = 1e9, k, d, hp, R = pzHeadR(E.d.W) * (g.zm > 0 ? g.zm : 1), lim = Math.min(E.d.W * 0.11, Math.max(E.d.W * 0.05, 30 / (E.k || 1)));
+function pzHit(g, px, py){ var V = pzAll(g), E = S.ed, best = null, bd = 1e9, k, d, hp, R = pzHeadR(E.d.W, g.hb) * (g.zm > 0 ? g.zm : 1), lim = Math.min(E.d.W * 0.11, Math.max(E.d.W * 0.05, 30 / (E.k || 1)));
   for(k in V){ if(!V.hasOwnProperty(k)) continue; hp = pzHandleAt(V, k, R); d = Math.sqrt(Math.pow(hp[0] - px, 2) + Math.pow(hp[1] - py, 2)) - (k === 'p' ? 4 : 0) - (k === 'fc' ? 3 : 0); if(d < bd){ bd = d; best = k; } }
   return bd <= lim ? best : null; }
 /* 骨架自己的復原/重做(不存檔,最多 30 步;有新動作就清掉重做) */
 function pzPush(s){ var E = S.ed; E.pzU = E.pzU || []; E.pzU.push(s); if(E.pzU.length > 30) E.pzU.shift(); E.pzR = []; }
 function pzSnap(){ var E = S.ed, g = E.d.guide; if(!g || g.t !== 'pose') return; pzPush(JSON.stringify(g)); }
-function pzApply(g, o){ g.j = o.j; g.yw = o.yw || 0; g.pt = o.pt || 0; g.zm = o.zm > 0 ? o.zm : 1; if(o.id) g.id = o.id; }
+function pzApply(g, o){ g.j = o.j; g.yw = o.yw || 0; g.pt = o.pt || 0; g.zm = o.zm > 0 ? o.zm : 1; if(o.id) g.id = o.id; g.hb = o.hb > 0 ? o.hb : 0; }   /* ★ v1.5.3 比例跟著復原/我的姿勢 */
 /* ★ 13:19 我的姿勢:玩家自己存、自己命名;存在這台平板(依帳號分開),登入時另備份到雲端 designDrafts/{uid}/_poses.json(「☁ 從雲端找回」會一起找回) */
 function pzMineKey(){ return 'dsg_poses_' + (S.guest ? 'guest' : S.uid); }
 function pzMine(){ var a; try{ a = JSON.parse(lsGet(pzMineKey()) || '[]'); }catch(e){ a = []; } return a && a.push ? a : []; }
@@ -1641,7 +1677,7 @@ function pzCmd(c){
     if(wordHits(nm).length){ toast('⚠ 這個名字有不適合的字詞,請換一個'); return; }
     a = pzMine(); j2 = -1; for(i = 0; i < a.length; i++){ if(a[i].n === nm) j2 = i; }
     if(j2 < 0 && a.length >= D.POSE_MINE_MAX){ toast('我的姿勢最多存 ' + D.POSE_MINE_MAX + ' 個,先刪掉不要的'); return; }
-    o = { n: nm, j: JSON.parse(JSON.stringify(g.j)), yw: g.yw, pt: g.pt, zm: g.zm, at: now(), W: E.d.W };   /* ★ v1.3.2 記下存的時候畫布寬(換解析度後照比例套用) */
+    o = { n: nm, j: JSON.parse(JSON.stringify(g.j)), yw: g.yw, pt: g.pt, zm: g.zm, hb: g.hb || 0, at: now(), W: E.d.W };   /* ★ v1.5.3 存下幾頭身 */   /* ★ v1.3.2 記下存的時候畫布寬(換解析度後照比例套用) */
     if(j2 >= 0) a[j2] = o; else a.push(o);
     pzMineSet(a, true); E.pzName = ''; sfx('sfx-sel', 0.3); libPaint(); toast(j2 >= 0 ? '💾 「' + nm + '」更新好了' : '💾 存好了:「' + nm + '」'); return; }
   else if(c.indexOf('ld:') === 0 || c.indexOf('del:') === 0){
@@ -1657,7 +1693,13 @@ function pzCmd(c){
       if(z1 === z0){ E.pzU.pop(); toast(c === 'zin' ? '已經最近了' : '已經最遠了'); return; } g.zm = z1; }
     else if(c === 'fwd' || c === 'back'){ if(!E.pj){ E.pzU.pop(); toast(T({ c: '先點一個圓點(手、手肘、膝蓋、腳、頭、脊椎…),再按向前/向後', p: '請先選取關節,再調整前後' })); return; }
       if(!pzNudge(g, E.pj, c === 'fwd')){ E.pzU.pop(); toast(c === 'fwd' ? '這一節已經正對著你了' : '這一節已經背對著你了'); return; } }
-    else if(c === 'reset'){ g.j = pzFrom(g.id || 'stand', E.d.W, E.d.H); g.yw = 0; g.pt = 0; g.zm = 1; msg = '↺ 回到範本的樣子'; }
+    else if(c === 'reset'){ var rp = [g.j.p[0], Math.max(g.j.lf[1], g.j.rf[1])]; g.j = pzPlace(pzFrom(g.id || 'stand', E.d.W, E.d.H, g.hb), rp[0], rp[1]); g.yw = 0; g.pt = 0; g.zm = 1; msg = '↺ 回到範本的樣子'; }   /* ★ v1.5.3 位置不動 */
+    else if(c.indexOf('hb:') === 0){ var nh = +c.slice(3) || 0, hbN = '';   /* ★ v1.5.3 換身材比例(姿勢、位置不變) */
+      if((g.hb || 0) === nh){ E.pzU.pop(); return; }
+      g.j = pzRetarget(g.j, nh, E.d.W, E.d.H); g.hb = nh;
+      for(i = 0; i < D.POSE_HB_LIST.length; i++){ if(D.POSE_HB_LIST[i].hb === nh) hbN = D.POSE_HB_LIST[i].n; }
+      msg = '📏 換成' + (nh ? hbN : '原本的比例') + '了'; }
+    else if(c === 'center'){ g.j = pzPlace(g.j, E.d.W / 2, E.d.H * 0.92); g.zm = 1; msg = '⊙ 放回畫布中間了'; }   /* ★ v1.5.3 */
   }
   sfx('sfx-sel', 0.3); guideDraw(); libPaint(); lyPanel(); dirty(); if(msg) toast(msg);
 }
@@ -1716,11 +1758,15 @@ function libPaint(){
   } else if(E.tab === 'pose'){   /* ★ v1.0.3 🦴 人物動作骨架 */
     var gp = E.d.guide && E.d.guide.t === 'pose' ? E.d.guide : null;
     /* ★ v1.0.5 3D 關節人偶:範本只是起手式,關節可以拖、視角可以轉 */
-    h += '<div class="dsg-sec">🦴 3D 動作骨架</div><div style="font-size:1.8vmin;opacity:.9;margin-bottom:.8vmin">' + esc(T({ c: '拖圓點彎手腳和頭,拖中間的 ✥ 方塊移動整個人,拖空白的地方把人偶轉一圈看。擺好了按「🖌 開始畫」照著畫;骨架不會出現在作品裡。', p: '拖曳圓點調整關節、拖曳 ✥ 移動人偶、拖曳空白處旋轉 3D 視角;完成後按「開始畫」描繪。骨架不會納入作品。' })) + '</div>';
+    h += '<div class="dsg-sec">🦴 3D 動作骨架</div><div style="font-size:1.8vmin;opacity:.9;margin-bottom:.8vmin">' + esc(T({ c: '拖圓點彎手腳和頭,拖中間的 ✥ 方塊把整個人移到想要的位置,拖空白的地方把人偶轉一圈看。可以換姿勢、換幾頭身,人會留在原來的位置。擺好了按「🖌 開始畫」照著畫;骨架不會出現在作品裡。', p: '拖曳圓點調整關節、拖曳 ✥ 移動人偶、拖曳空白處旋轉 3D 視角;完成後按「開始畫」描繪。骨架不會納入作品。' })) + '</div>';
     h += '<div class="dsg-sec">① ' + esc(T({ c: '先選一個起手姿勢', p: '起手範本' })) + '</div><div class="dsg-chips">';
     for(i = 0; i < D.POSES.length; i++) h += '<button data-gp="' + D.POSES[i].id + '"' + (gp && gp.on && gp.id === D.POSES[i].id ? ' class="on"' : '') + '>' + D.POSES[i].e + '<span class="lb"> ' + esc(D.POSES[i].n) + '</span></button>';
     h += '<button data-gp=""' + (!gp || !gp.on ? ' class="on"' : '') + '>🙈<span class="lb"> 不顯示</span></button></div>';
     if(gp && gp.on && !locked()){
+      /* ★ v1.5.3 身材比例(幾頭身):已經在畫的作品也能換,姿勢和位置不變 */
+      h += '<div class="dsg-sec">📏 ' + esc(T({ c: '身材比例(幾頭身)', p: '身材比例' })) + '</div><div class="dsg-chips dsg-pzrow">';
+      for(i = 0; i < D.POSE_HB_LIST.length; i++) h += '<button data-pz="hb:' + D.POSE_HB_LIST[i].hb + '"' + ((gp.hb || 0) === D.POSE_HB_LIST[i].hb ? ' class="on"' : '') + '>' + D.POSE_HB_LIST[i].e + '<span class="lb"> ' + esc(D.POSE_HB_LIST[i].n) + '</span></button>';
+      h += '</div>';
       h += '<div class="dsg-sec">② ' + esc(T({ c: '轉個角度看', p: '視角' })) + '</div><div class="dsg-chips dsg-pzrow">';
       for(i = 0; i < D.POSE_VIEWS.length; i++) h += '<button data-pz="v:' + D.POSE_VIEWS[i].id + '"' + (Math.round(gp.yw || 0) === D.POSE_VIEWS[i].y && Math.round(gp.pt || 0) === D.POSE_VIEWS[i].p ? ' class="on"' : '') + '>' + D.POSE_VIEWS[i].e + '<span class="lb"> ' + esc(D.POSE_VIEWS[i].n) + '</span></button>';
       h += '</div><div class="dsg-pzv" id="dsg-pzv">' + esc(pzViewTxt()) + '</div>';
@@ -1730,7 +1776,7 @@ function libPaint(){
       h += '<button data-pz="undo">↶<span class="lb"> 復原</span></button><button data-pz="redo">↷<span class="lb"> 重做</span></button>';
       h += '<button data-pz="fwd"' + (pjOk ? '' : ' style="opacity:.5"') + '>⏫<span class="lb"> 向前</span></button><button data-pz="back"' + (pjOk ? '' : ' style="opacity:.5"') + '>⏬<span class="lb"> 向後</span></button>';
       h += '<button data-pz="zin">🔍<span class="lb"> 拉近</span></button><button data-pz="zout">🔭<span class="lb"> 拉遠</span></button>';
-      h += '<button data-pz="mirror">🪞<span class="lb"> 左右相反</span></button><button data-pz="reset">↺<span class="lb"> 回到範本</span></button></div>';
+      h += '<button data-pz="mirror">🪞<span class="lb"> 左右相反</span></button><button data-pz="reset">↺<span class="lb"> 回到範本</span></button><button data-pz="center">⊙<span class="lb"> 放回中間</span></button></div>';
       h += '<div class="dsg-tip">' + esc(T({ c: '💡 點一個圓點選好關節,按「⏫ 向前 / ⏬ 向後」它就往你這邊或往後轉一點(選 ✥ 是整個人前傾/後仰)。頭頂的圈 = 歪頭點頭,鼻子的紅點 = 轉頭;頭上的十字線交叉的地方就是臉的正中間。', p: '選取關節後以「向前/向後」調整前後角度(選取 ✥ 為全身前傾/後仰);頭頂圈調整頸部,鼻樑紅點調整面向;十字線交點即臉部中心。' })) + '</div>';
       /* ★ 13:19/13:24 老師「玩家可以自己儲存調整好的姿勢並命名」 */
       var mine = pzMine();
@@ -1862,7 +1908,7 @@ function libClick(ev){
   if(gk === 'tab'){ sfx('sfx-sel', 0.3); E.tab = gv; pmApply(); tabsPaint(); libPaint(); return; }
   if(gk === 'gp' || gk === 'gr'){ sfx('sfx-sel', 0.3); var oa = (E.d.guide && E.d.guide.a) || 0.35, og = E.d.guide && E.d.guide.t === 'pose' ? E.d.guide : null;
     if(gk === 'gp' && og) pzSnap();   /* ★ v1.0.5 換範本前記一步,按「↶ 骨架上一步」可以回來 */
-    E.d.guide = gv ? (gk === 'gp' ? { t: 'pose', id: gv, on: 1, a: oa, j: pzFrom(gv, E.d.W, E.d.H), yw: og ? (og.yw || 0) : 0, pt: og ? (og.pt || 0) : 0 } : { t: 'ref', src: gv, on: 1, a: oa }) : null;
+    E.d.guide = gv ? (gk === 'gp' ? { t: 'pose', id: gv, on: 1, a: oa, hb: og ? (og.hb || 0) : 0, zm: og && og.zm > 0 ? og.zm : 1, j: (og && og.j && og.j.p && og.j.lf && og.j.rf) ? pzPlace(pzFrom(gv, E.d.W, E.d.H, og.hb), og.j.p[0], Math.max(og.j.lf[1], og.j.rf[1])) : pzFrom(gv, E.d.W, E.d.H, og ? og.hb : 0), yw: og ? (og.yw || 0) : 0, pt: og ? (og.pt || 0) : 0 }   /* ★ v1.5.3 換姿勢:幾頭身、位置、遠近都留著 */ : { t: 'ref', src: gv, on: 1, a: oa }) : null;
     /* ★ v1.2.3 走路/奔跑是前後擺動,正面看手腳幾乎重疊 ⇒ 原本在正面視角時自動轉到「斜側」(35°)讓學生一眼看出步伐 */
     if(gk === 'gp' && E.d.guide && D.POSE_SAG && D.POSE_SAG[gv] && !Math.round(E.d.guide.yw || 0) && !Math.round(E.d.guide.pt || 0)){ E.d.guide.yw = 35; E.d.guide.pt = -8; }
     E.pj = null; pmApply(); libPaint(); lyPanel(); dirty(); if(gv) toast(gk === 'gp' ? T({ c: '🦴 人偶擺好了!拖圓點彎手腳,拖空白處轉一圈看', p: '🦴 已載入範本:拖曳關節調整姿勢,拖曳空白處旋轉視角' }) : '🖼 參考圖片放在畫布下面了,看著它自己畫出來吧!'); return; }
