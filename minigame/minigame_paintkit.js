@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.3.1' };   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.3.2' };   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -810,15 +810,31 @@ K.palmGuard = function(o){
   function big(e){ return !K.isPad && penRecent() && ((e.width || 0) >= 60 || (e.height || 0) >= 60); }
   function kill(e){ e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
   function on(t, f, opt){ root.addEventListener(t, f, opt); H.push([t, f, opt]); }
+  /* ★ v1.3.2(2026-12-07・老師「創藝工坊常常發生線條畫一畫,筆刷粗細突然變成100超粗、防抖也是會突然變成100」)滑桿防手掌:
+     根因 = 手掌先壓在滑桿上(那時還沒開始畫,舊防線放行)→ 筆開始畫、手掌一路滑 ⇒ 滑桿被拖到最右邊 100。
+     ① 手指按著滑桿時,畫布上一開始畫 ⇒ 滑桿立刻退回手指按下前的數值,這根手指之後的拖動全部不算,直到放開
+     ② 被判成手掌(正在畫/筆剛離開)的滑桿觸碰,也鎖住不讓它改值(只靠 preventDefault 擋不住 iPad 原生滑桿) */
+  var rl = {};   /* key(p+pointerId / t+identifier) → { el, v0, lock } */
+  function rangeOf(t){ return (t && t.nodeType === 1 && t.tagName === 'INPUT' && String(t.type).toLowerCase() === 'range') ? t : null; }
+  function rlAdd(key, el, lock){ if(!el) return; var o = rl[key]; if(o && o.el === el){ if(lock) o.lock = true; return; } rl[key] = { el: el, v0: el.value, lock: !!lock }; }
+  function rlRevert(o){ if(String(o.el.value) === String(o.v0)) return; G.rev = 1; try{ o.el.value = o.v0; o.el.dispatchEvent(new Event('input', { bubbles: true })); o.el.dispatchEvent(new Event('change', { bubbles: true })); }catch(_){} G.rev = 0; }
+  function rlLockAll(){ var k; for(k in rl){ if(rl.hasOwnProperty(k)){ rl[k].lock = true; rlRevert(rl[k]); } } }
+  function rlDrop(key){ var o = rl[key]; if(!o) return; if(!o.lock){ delete rl[key]; return; } rlRevert(o); o.dying = 1;   /* 放開後滑桿可能還會補送一次 change ⇒ 再鎖 0.4 秒 */
+    setTimeout(function(){ if(rl[key] === o){ rlRevert(o); delete rl[key]; } }, 400); }
+  function rlLocked(el){ var k; for(k in rl){ if(rl.hasOwnProperty(k) && rl[k].lock && rl[k].el === el) return rl[k]; } return null; }
+  function rlGuard(e){ if(G.rev) return; var o = rlLocked(e.target); if(!o) return; try{ e.target.value = o.v0; }catch(_){} e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+  on('input', rlGuard, true); on('change', rlGuard, true);
   on('pointerdown', function(e){
     if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = G.penSeen = now(); }
-    if(inside(e.target)){ G.draw[e.pointerId] = { t: e.pointerType || 1, at: now() }; G.seq++; return; }
+    if(inside(e.target)){ G.draw[e.pointerId] = { t: e.pointerType || 1, at: now() }; G.seq++; rlLockAll(); return; }   /* ★ v1.3.2 開始畫 ⇒ 按著的滑桿退回原值並鎖住 */
     if(e.pointerType !== 'touch' || K.penOwn(e.clientX, e.clientY)) return;   /* ★ v1.2.5 筆自己帶出來的觸碰不擋 */
+    var rg = rangeOf(e.target); if(rg) rlAdd('p' + e.pointerId, rg, false);
     if(palmFree(e.target) && !drawingNow() && !G.penDown && !big(e)) return;   /* ★ v1.3.0 ↶↷/色票:只在畫布上真的有東西按著時才擋 */
-    if(drawing(e.clientX, e.clientY) || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
-  on('pointermove', function(e){ if(e.pointerType === 'pen'){ if(e.buttons || e.pressure > 0) G.penAt = now(); else G.penDown = false; } if(G.draw[e.pointerId]) G.draw[e.pointerId].at = now(); if(bad[e.pointerId]) kill(e); }, true);
+    if(drawing(e.clientX, e.clientY) || penBusy() || big(e)){ bad[e.pointerId] = 1; if(rg) rlAdd('p' + e.pointerId, rg, true); kill(e); } }, true);
+  on('pointermove', function(e){ if(e.pointerType === 'pen'){ if(e.buttons || e.pressure > 0) G.penAt = now(); else G.penDown = false; } if(G.draw[e.pointerId]) G.draw[e.pointerId].at = now(); if(bad[e.pointerId] || (rl['p' + e.pointerId] && rl['p' + e.pointerId].lock)) kill(e); }, true);
   function up(e){ if(e.pointerType === 'pen'){ G.penDown = false; G.penAt = now(); }
     if(G.draw[e.pointerId]){ delete G.draw[e.pointerId]; G.upAt = now(); G.upX = e.clientX; G.upY = e.clientY; }   /* ★ v1.3.0 記住放開位置 */
+    rlDrop('p' + e.pointerId);   /* ★ v1.3.2 */
     if(bad[e.pointerId]){ delete bad[e.pointerId]; kill(e); } }
   on('pointerup', up, true); on('pointercancel', up, true);
   /* iOS:touchstart/touchend 擋掉才不會合成 click */
@@ -826,16 +842,18 @@ K.palmGuard = function(o){
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target) || K.penOwn(t.clientX, t.clientY)) continue;
       r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
       tch[t.identifier] = G.seq;
+      var rgT = rangeOf(t.target); if(rgT) rlAdd('t' + t.identifier, rgT, false);   /* ★ v1.3.2 滑桿防手掌 */
       if(palmFree(t.target) && !drawingNow() && !G.penDown && !(r >= 30 && penRecent() && !K.isPad)) continue;   /* ★ v1.3.0 */
-      if(drawing(t.clientX, t.clientY) || penBusy() || (r >= 30 && penRecent() && !K.isPad)) rej = true; }
+      if(drawing(t.clientX, t.clientY) || penBusy() || (r >= 30 && penRecent() && !K.isPad)){ rej = true; if(rgT) rlAdd('t' + t.identifier, rgT, true); } }
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   on('touchend', function(e){ var i, t, rej = false;
-    for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(!tch.hasOwnProperty(t.identifier)) continue;
+    for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; rlDrop('t' + t.identifier); if(!tch.hasOwnProperty(t.identifier)) continue;
       if(tch[t.identifier] !== G.seq || (palmFree(t.target) ? drawingNow() : drawing(t.clientX, t.clientY))) rej = true; delete tch[t.identifier]; }   /* ★ v1.3.0 同上:0.2 秒/離筆跡近才擋;↶↷/色票只看「現在按著」 */
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   /* ★ v1.2.4 多視窗時系統可能吞掉 pointerup/pointercancel ⇒ 「正在畫」卡住、面板按鈕全部被擋。所有手指與筆都離開螢幕(touches 0)時,
      把觸控/筆的「正在畫」紀錄清掉、筆也視為放開;另外遺失捕捉也清 */
-  function tclr(e){ var k; if(e.touches && e.touches.length) return; for(k in G.draw){ if(G.draw.hasOwnProperty(k) && G.draw[k].t !== 'mouse'){ delete G.draw[k]; G.upAt = now(); } } if(G.penDown){ G.penDown = false; G.penAt = now(); } }
+  on('touchmove', function(e){ var i, t, o; for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; o = rl['t' + t.identifier]; if(o && o.lock && !o.dying){ if(e.cancelable) e.preventDefault(); return; } } }, { capture: true, passive: false });   /* ★ v1.3.2 鎖住的滑桿觸碰不准拖 */
+  function tclr(e){ var k; if(e.type === 'touchcancel'){ for(k in rl){ if(rl.hasOwnProperty(k) && k.charAt(0) === 't') rlDrop(k); } } if(e.touches && e.touches.length) return;for(k in G.draw){ if(G.draw.hasOwnProperty(k) && G.draw[k].t !== 'mouse'){ delete G.draw[k]; G.upAt = now(); } } if(G.penDown){ G.penDown = false; G.penAt = now(); } }
   function tclrW(e){ if(root._mgPalm === G && document.documentElement.contains(root)) tclr(e); else { window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); } }   /* 掛在 window 捕捉階段:比本面板自己的 touchend(會 stopImmediatePropagation)先跑 */
   window.addEventListener('touchend', tclrW, { capture: true, passive: true }); window.addEventListener('touchcancel', tclrW, { capture: true, passive: true });
   on('lostpointercapture', function(e){ if(G.draw[e.pointerId] && e.pointerType !== 'mouse'){ delete G.draw[e.pointerId]; G.upAt = now(); } }, true);
