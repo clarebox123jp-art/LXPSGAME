@@ -3786,10 +3786,29 @@
           _autoDel.forEach(function(n){ delete _final[n]; _removed.push(n); });
         }
       }catch(_eAD){ try{ console.warn('[v5.281.0 自動刪除寫回英雄] 例外(本次不刪)', _eAD); }catch(_){} _autoDel = []; }
+      // ③-d ★ v5.603.0 UR 最後防線(老師「不要再有學生跟我說突然出現不是自己的 UR」):
+      //   這次對帳「補進來」(主清單原本沒有)的 UR,查不到正規來源(_lxpsURProofCheck)⇒ 不補。主清單原本就有的一隻都不動
+      //   (那些由顯示端暫扣、回報老師,不改學生資料)。GM 帳號不做;例外一律不擋。
+      var _urBlocked = [];
+      try{
+        var _isAdmU = false; try{ _isAdmU = typeof window._isAdminUser === 'function' && !!window._isAdminUser(); }catch(_){}
+        var _addUR = _isAdmU ? [] : _added.filter(function(n){ try{ return typeof window._lxpsIsUR === 'function' && !!window._lxpsIsUR(n); }catch(_){ return false; } });
+        var _glR = (typeof window._lxpsURGrantFor === 'function') ? window._lxpsURGrantFor(uid) : null;   // 名單還沒讀過 ⇒ null ⇒ 這段不擋
+        if(_glR && _addUR.length && typeof window._lxpsURProofCheck === 'function'){
+          var _urHist = []; _all.forEach(function(s){ _lxpsArrFromSlot(s, '_heroUnlockHistory').forEach(function(e){ if(e && e.name) _urHist.push(e); }); });
+          var _urR = window._lxpsURProofCheck({ hist: _urHist, ledger: L, u12: u12, names: _addUR, extra: _glR });
+          _urR.bad.forEach(function(n){ delete _final[n]; var _ai = _added.indexOf(n); if(_ai >= 0) _added.splice(_ai, 1); _urBlocked.push(n); });
+          if(_urBlocked.length){ try{ console.warn('[v5.603.0 UR 最後防線] 登入對帳:其他存檔槽/證明想補進的 UR 查不到正規來源 ⇒ 不補', _urBlocked); }catch(_){} }
+        }
+      }catch(_eUrB){ _urBlocked = []; }
       // ④ 清單裡的每一隻都記「看見持有」(弱):舊英雄紀錄早被擠掉的靠它保住;有過移除紀錄的,這筆不算擁有。
+      //   ★ v5.603.0 查不到正規來源的 UR 不記(避免「看見持有」把來路不明的 UR 洗成擁有證明)
       var _now = Date.now();
       Object.keys(_final).forEach(function(n){
-        if(!window._lxpsHeroLedgerOwned(L, n)) window._lxpsHeroLedgerHeld(L, n, _now, 'legacy_owned', u12);
+        if(!window._lxpsHeroLedgerOwned(L, n)){
+          try{ var _glR4 = (typeof window._lxpsURGrantFor === 'function') ? window._lxpsURGrantFor(uid) : null; if(_glR4 && typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n) && !_glR4[n] && typeof window._lxpsURProofCheck === 'function'){ var _hl = []; _all.forEach(function(s){ _lxpsArrFromSlot(s, '_heroUnlockHistory').forEach(function(e){ if(e && e.name === n) _hl.push(e); }); }); if(window._lxpsURProofCheck({ hist: _hl, ledger: L, u12: u12, names: [n] }).bad.length) return; } }catch(_){}
+          window._lxpsHeroLedgerHeld(L, n, _now, 'legacy_owned', u12);
+        }
       });
       if(_mainCut > (+data._lastResetAt || 0)) data._lastResetAt = _mainCut;   // 學生端記憶體也要知道重置分界(審查發現合併路徑會漏)
       // ⑤ 補回的英雄:八張養成表從各槽取最高值(主檔已有的不動)
@@ -9350,6 +9369,93 @@
       (Array.isArray(hist) ? hist : []).forEach(function(e){ if(e && e.name === name && (!last || (+e.at || 0) >= (+last.at || 0))) last = e; });
       return !!(last && String(last.source || '') === 'admin_delete' && (last.urSwap || last.swapTo));
     }catch(_){ return false; }
+  };
+  // ════════════════════════════════════════════════════════════════════
+  // ★★ v5.603.0 UR 來源查證(老師 2026-12-07「不要再有學生跟我說突然出現不是自己的 UR」;
+  //    UR 鐵則「UR 必須符合之前嚴格的獎勵名單比對,以及老師直接發放名單比對。如果不是,就不要歸還」)★★
+  //   純函式、不讀寫雲端。登入/合併/顯示/存檔守門與 GM 全校掃描共用同一套判定。
+  //   一隻 UR 算「查得到正規來源」= 下列任一,而且時間晚於這帳號最後一次移除它:
+  //     ① 本人(uid 前 12 碼相同,或舊紀錄沒寫 uid)的解鎖紀錄,來源是老師發放類
+  //        (admin_* 但不是 admin_delete、gm_*、compensation、student_designer、event_quest、pollution_attrib)
+  //        或 UR 自選卷 ticket_ur_pick;
+  //     ② UR 替換卷 ticket_ur_swap,而且往回追換出那隻是 ① 的來源(_lxpsURSwapOrigin 不是 unknown);
+  //     ③ 永久擁有證明上本人、老師發放(_lxpsLedgerGmGranted)或本人「實際獲得」且來源是 UR 正規來源;
+  //     ④ 呼叫端額外給的證據 extra[name](例:學生自己的課堂獎勵信箱裡已領、含這隻 UR 的獎勵)。
+  //   「看見持有/舊槽補回/封存/舊帳號沿用」等軟來源、召喚/掉落/鬥技場等一律不算。
+  //   o = { hist:[解鎖流水帳], ledger:證明(字串或物件), u12, names:[要查的 UR], extra:{name:說明} }
+  //   回傳 { ok:{name:'理由'}, bad:[name...] }
+  // ════════════════════════════════════════════════════════════════════
+  window._lxpsURSrcLegit = function(src){
+    var s = String(src || '');
+    if(!s || s === 'admin_delete') return false;
+    if(s === 'ticket_ur_pick' || s === 'ticket_ur_swap') return true;
+    if(/^(admin_|gm_)/.test(s)) return true;
+    return /^(compensation|student_designer|event_quest|pollution_attrib)$/.test(s);
+  };
+  // ★ v5.603.0 GM:發布「老師直接發放 UR 名單」gameConfig/urGrantList = { v, at, n, m:{ uid前12碼:[UR...] } }
+  //   來源 = 嚴格 UR 對帳(_fbAdminScanURTicketAudit)每位學生的 gmHeroes(GM 送禮紀錄＋虛寶序號＋全體獎勵,只算本人)。
+  //   只寫這一份設定文件(不含姓名/信箱),不動學生資料。學生端讀它當「老師直接發放名單」比對。
+  window._fbAdminPublishURGrantList = async function(){
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())) throw new Error('只有 GM 可以發布');
+    var F = window._fbFns;
+    if(!window._fbDb || !F || typeof window._fbAdminScanURTicketAudit !== 'function') throw new Error('雲端尚未就緒');
+    var R = await window._fbAdminScanURTicketAudit();
+    var m = {}, st = 0, hn = 0;
+    ((R && R.rows) || []).forEach(function(r){
+      if(!r || !r.uid) return;
+      var hs = (Array.isArray(r.gmHeroes) ? r.gmHeroes : []).filter(function(n){ try{ return !!window._lxpsIsUR(n); }catch(_){ return false; } });
+      if(!hs.length) return;
+      var k = String(r.uid).slice(0, 12);
+      m[k] = Array.from(new Set((m[k] || []).concat(hs)));
+    });
+    Object.keys(m).forEach(function(k){ st++; hn += m[k].length; });
+    await F.setDoc(F.doc(window._fbDb, 'gameConfig', 'urGrantList'), { v: 1, at: Date.now(), n: st, m: m });
+    return { students: st, heroes: hn };
+  };
+  window._lxpsURProofCheck = function(o){
+    var out = { ok:{}, bad:[] };
+    try{
+      o = o || {};
+      var u12 = String(o.u12 || '').slice(0, 12);
+      var extra = (o.extra && typeof o.extra === 'object') ? o.extra : {};
+      var mine = function(e){ return !e.uid || !u12 || String(e.uid).slice(0, 12) === u12; };
+      var hist = (Array.isArray(o.hist) ? o.hist : []).filter(function(e){ return e && e.name && mine(e); });
+      var L = null;
+      try{ L = (typeof o.ledger === 'string') ? window._lxpsHeroLedgerParse(o.ledger) : o.ledger; }catch(_){ L = null; }
+      if(!L || !L.h) L = { v:1, h:{} };
+      var gmL = {};
+      try{ if(typeof window._lxpsLedgerGmGranted === 'function') gmL = window._lxpsLedgerGmGranted(L, u12) || {}; }catch(_){ gmL = {}; }
+      var isGmSrc = function(s){ s = String(s || ''); return s !== 'ticket_ur_pick' && s !== 'ticket_ur_swap' && window._lxpsURSrcLegit(s); };
+      (Array.isArray(o.names) ? o.names : []).forEach(function(n){
+        if(!n) return;
+        var lastRem = 0;
+        hist.forEach(function(e){ if(e.name === n && (e.source === 'admin_delete' || e.source === 'audit_error_recovered')){ var a = +e.at || 0; if(a > lastRem) lastRem = a; } });
+        var le = L.h[n] || null;
+        if(le && le.u && String(le.u).slice(0, 12) !== u12) le = null;
+        if(le && (+le.r || 0) > lastRem) lastRem = +le.r || 0;
+        var why = '';
+        // ① ② 解鎖紀錄
+        hist.forEach(function(e){
+          if(why || e.name !== n || (+e.at || 0) <= lastRem) return;
+          var s = String(e.source || '');
+          if(s === 'ticket_ur_swap'){
+            var org = 'unknown';
+            try{ org = window._lxpsURSwapOrigin(hist, n, function(nm, rec){ return !!(gmL[nm] || (rec && isGmSrc(rec.source))); }, (+e.at || 0) + 1); }catch(_){ org = 'unknown'; }
+            if(org !== 'unknown') why = 'UR 替換卷換來(原本' + (org === 'gm' ? '老師發放' : 'UR 自選卷') + ')';
+          } else if(s === 'ticket_ur_pick') why = 'UR 自選卷';
+          else if(isGmSrc(s)) why = '老師發放(' + s + ')';
+        });
+        // ③ 永久擁有證明
+        if(!why && le){
+          if(gmL[n] && (+gmL[n] || 0) > lastRem) why = '老師發放(永久擁有證明)';
+          else if((+le.l || 0) > lastRem && (+le.l || 0) > (+le.r || 0) && window._lxpsURSrcLegit(le.ls) && le.ls !== 'ticket_ur_swap') why = '永久擁有證明(' + le.ls + ')';
+        }
+        // ④ 呼叫端額外證據
+        if(!why && extra[n]) why = String(extra[n]);
+        if(why) out.ok[n] = why; else out.bad.push(n);
+      });
+    }catch(e){ try{ console.warn('[v5.603.0 UR 來源查證] 例外(本次全部當作查得到,不擋)', e); }catch(_){} out.bad = []; }
+    return out;
   };
   // ★ v5.370.0 — 舊口徑誤寄的問卷自動解除:問卷只有「💨券消失」(可含 ⏳未領),
   //   且問卷是舊版算的(沒有 usedStar 欄位),本機命座帳本查得到換命星次數足以補上缺口 ⇒ 不是真的少券。

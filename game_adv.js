@@ -23458,6 +23458,151 @@ const ADMIN_ALL_HEROES = [
   try{ document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') _bye(); }); }catch(_){}
 })();
 
+/* ════════════════════════════════════════════════════════════════════════
+ * ★★ v5.603.0 UR 最後防線(老師 2026-12-07「不要再有學生跟我說突然出現不是自己的 UR」;
+ *    UR 鐵則「UR 必須符合之前嚴格的獎勵名單比對,以及老師直接發放名單比對。如果不是,就不要歸還」)★★
+ *   英雄清單的每一條補回路徑(三槽合併、舊平板寫回、自癒、待同步佇列、流水帳救援…)最後都經過 advGetUnlockedHeroes,
+ *   所以在它的出口查證:清單裡的 UR 若查不到正規來源(window._lxpsURProofCheck,與 GM 全校掃描同一套判定)⇒
+ *     ・畫面、選角、戰鬥、圖鑑一律看不到、用不到(暫扣);
+ *     ・自動送一筆「🛡 UR 守門」回報給老師(bugReports page 'ur-guard',同一組 24 小時只送一次,學生看不到這筆);
+ *     ・存檔時原樣保留在雲端清單(_lxpsURHeldSave)⇒ 不改學生雲端資料,老師查證後可放行或收回。
+ *   新獲得:advSaveUnlockedHero 遇到 UR 而來源不是正規來源 ⇒ 直接不給(不進本機、不進雲端)。
+ *   只在「這個帳號的資料已載入完成、永久擁有證明已載入、本機清單屬於這個帳號」時才判定;
+ *   任何一項沒就緒或發生例外 ⇒ 不擋(避免 v3.16.14~17 那種時序誤判把學生自己的角色藏起來)。GM 帳號不做。
+ * ════════════════════════════════════════════════════════════════════════ */
+(function(){
+  var W = window;
+  var _ck = null, _cHide = [];
+  W._lxpsURHidden = [];
+  W._lxpsURGuardExtra = W._lxpsURGuardExtra || {};   // 預留:老師核可名單 { 英雄名:'說明' }
+  function _isUR(n){ try{ return typeof W._lxpsIsUR === 'function' && !!W._lxpsIsUR(n); }catch(_){ return false; } }
+  // 老師直接發放 UR 名單(GM「🛡 發布老師直接發放 UR 名單」寫的 gameConfig/urGrantList)。
+  //   每次開頁讀一次雲端;讀到後記在本機(下次登入對帳時同步可用)。老師還沒發布過/讀不到 ⇒ 不暫扣(只擋新獲得的不正規來源)。
+  var _gl = { uid: null, st: 0, m: null };   // st: 0 未讀 1 讀取中 2 有名單 3 沒有名單
+  function _glKey(uid){ return 'lxps_urgrant_' + uid; }
+  W._lxpsURGrantFor = function(uid){   // 回傳 { 英雄名:'老師直接發放名單' } 或 null(名單未知)
+    try{
+      uid = uid || W._gUserId; if(!uid) return null;
+      var arr = null;
+      if(_gl.uid === uid && _gl.st === 2) arr = _gl.m;
+      else { var raw = localStorage.getItem(_glKey(uid)); if(raw){ var o = JSON.parse(raw); if(o && Array.isArray(o.h)) arr = o.h; } }
+      if(!arr) return null;
+      var ex = {}; arr.forEach(function(n){ ex[n] = '老師直接發放名單'; }); return ex;
+    }catch(_){ return null; }
+  };
+  function _glLoad(){
+    var uid = W._gUserId, F = W._fbFns;
+    if(!uid || !W._fbDb || !F || typeof F.getDoc !== 'function') return;
+    if(_gl.uid === uid && _gl.st >= 1) return;
+    _gl = { uid: uid, st: 1, m: null };
+    F.getDoc(F.doc(W._fbDb, 'gameConfig', 'urGrantList')).then(function(s){
+      if(_gl.uid !== uid) return;
+      if(!s || !s.exists()){ _gl.st = 3; return; }
+      var d = s.data() || {}, h = (d.m && Array.isArray(d.m[String(uid).slice(0, 12)])) ? d.m[String(uid).slice(0, 12)] : [];
+      _gl.st = 2; _gl.m = h.slice();
+      try{ localStorage.setItem(_glKey(uid), JSON.stringify({ at: Date.now(), h: h })); }catch(_){}
+      _ck = null;
+    }, function(){ if(_gl.uid === uid) _gl.st = 0; });
+  }
+  function _heldKey(){ return 'lxps_urheld_' + (W._gUserId || ''); }
+  function _heldGet(){ try{ var a = JSON.parse(localStorage.getItem(_heldKey()) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; } }
+  function _heldSet(a){ try{ if(W._gUserId) localStorage.setItem(_heldKey(), JSON.stringify(a)); }catch(_){} }
+  W._lxpsURGuardOn = function(){
+    try{
+      if(typeof W._isAdminUser === 'function' && W._isAdminUser()) return false;
+      var uid = W._gUserId; if(!uid) return false;
+      if(W._progressLoaded !== true) return false;
+      if(typeof W._lxpsURProofCheck !== 'function' || typeof W._lxpsHLReady !== 'function' || !W._lxpsHLReady()) return false;
+      var su = localStorage.getItem('adv_unlocked_heroes_uid'); if(su && su !== uid) return false;
+      _glLoad();
+      if(!(_gl.uid === uid && _gl.st === 2)) return false;   // 老師直接發放名單這次開頁還沒讀到 ⇒ 不暫扣
+      return true;
+    }catch(_){ return false; }
+  };
+  W._lxpsURGuardEval = function(list){
+    try{
+      if(!W._lxpsURGuardOn()) return [];
+      var urs = (Array.isArray(list) ? list : []).filter(_isUR);
+      var raw = localStorage.getItem('adv_hero_unlock_history') || '';
+      var L = W._lxpsHLMem.L, sub = {};
+      var held0 = _heldGet();
+      var names = urs.concat(held0.filter(function(n){ return urs.indexOf(n) < 0; }));
+      if(!names.length){ W._lxpsURHidden = []; return []; }
+      names.forEach(function(n){ if(L.h[n]) sub[n] = L.h[n]; });
+      var key = W._gUserId + '|' + names.join(',') + '|' + raw.length + '|' + raw.slice(-80) + '|' + JSON.stringify(sub) + '|' + JSON.stringify(W._lxpsURGuardExtra) + '|' + JSON.stringify(_gl.m);
+      if(key === _ck) return _cHide.slice();
+      var hist = []; try{ hist = JSON.parse(raw || '[]'); if(!Array.isArray(hist)) hist = []; }catch(_){ hist = []; }
+      var ex = Object.assign({}, W._lxpsURGuardExtra || {}, W._lxpsURGrantFor(W._gUserId) || {});
+      var r = W._lxpsURProofCheck({ hist: hist, ledger: L, u12: String(W._gUserId).slice(0, 12), names: names, extra: ex });
+      // 暫扣名單(存檔時要原樣保留):這次查不到的 + 之前暫扣、還查不到、也沒被老師移除的
+      var held = r.bad.filter(function(n){ try{ return !(W._lxpsHLIsRemoved && W._lxpsHLIsRemoved(n)); }catch(_){ return true; } });
+      _heldSet(held);
+      _ck = key; _cHide = r.bad.slice(); W._lxpsURHidden = r.bad.slice(); W._lxpsURProofLast = r;
+      if(r.bad.length){
+        try{ if(!W._lxpsURGuardLogTs || Date.now() - W._lxpsURGuardLogTs > 5000){ W._lxpsURGuardLogTs = Date.now(); console.warn('[v5.603.0 UR 最後防線] 查不到正規來源,暫不顯示:', r.bad, '查得到:', r.ok); } }catch(_){}
+        try{ setTimeout(function(){ W._lxpsURGuardReport(r.bad, hist, L); }, 4000); }catch(_){}
+      }
+      return r.bad.slice();
+    }catch(e){ try{ console.warn('[v5.603.0 UR 最後防線] 例外(本次不擋)', e); }catch(_){} return []; }
+  };
+  // 存檔用:清單 + 暫扣的 UR(原樣寫回雲端,不改學生資料)
+  W._lxpsURHeldSave = function(list){
+    try{
+      if(!W._lxpsURGuardOn()) return list;
+      var out = Array.isArray(list) ? list.slice() : [];
+      _heldGet().concat(W._lxpsURHidden || []).forEach(function(n){
+        if(!n || out.indexOf(n) >= 0) return;
+        try{ if(W._lxpsHLIsRemoved && W._lxpsHLIsRemoved(n)) return; }catch(_){}
+        out.push(n);
+      });
+      return out;
+    }catch(_){ return list; }
+  };
+  // 新獲得的 UR:來源必須是正規來源
+  W._lxpsURGuardAcqOk = function(name, source){
+    try{
+      if(!_isUR(name)) return true;
+      if(typeof W._isAdminUser === 'function' && W._isAdminUser()) return true;
+      if(typeof W._lxpsURSrcLegit !== 'function') return true;
+      if(W._lxpsURSrcLegit(source)) return true;
+      try{ console.warn('[v5.603.0 UR 最後防線] 擋下來源不正規的 UR 獲得:', name, source); }catch(_){}
+      try{ setTimeout(function(){ W._lxpsURGuardReport([name], null, null, '獲得來源「' + String(source || '') + '」不是 UR 正規來源,已擋下沒有給'); }, 1500); }catch(_){}
+      return false;
+    }catch(_){ return true; }
+  };
+  // 回報給老師(GM「接收錯誤回報」看得到;同一位學生同一組 UR 24 小時只送一次)
+  W._lxpsURGuardReport = function(names, hist, L, note){
+    try{
+      var uid = W._gUserId, F = W._fbFns;
+      if(!uid || !W._fbDb || !F || typeof F.setDoc !== 'function' || !names || !names.length) return;
+      var nm = names.slice().sort().join('、');
+      var tk = 'lxps_urguard_rep_' + uid, mem = {};
+      try{ mem = JSON.parse(localStorage.getItem(tk) || '{}') || {}; }catch(_){ mem = {}; }
+      var sig = nm + '|' + (note ? 'acq' : 'hold');
+      if(mem[sig] && Date.now() - mem[sig] < 24 * 3600 * 1000) return;
+      mem[sig] = Date.now(); try{ localStorage.setItem(tk, JSON.stringify(mem)); }catch(_){}
+      var u12 = String(uid).slice(0, 12);
+      var fmt = function(t){ try{ var d = new Date(+t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }catch(_){ return String(t); } };
+      var txt = '【🛡 UR 守門自動回報 v5.603.0】\n' + (note ? note : '這位同學的英雄清單裡有查不到正規來源的 UR,已暫時不顯示、不能使用(雲端清單原樣保留,沒有刪除)。') +
+        '\nUR:' + nm + '\n判定:本人解鎖紀錄/永久擁有證明裡,找不到老師發放、UR 自選卷、UR 替換卷(換出那隻也要是正規來源)等紀錄。' +
+        '\n處理:老師可到 GM「👤 學生資產總覽」或「UR 對帳」查證;確認是學生的,用老師發放/救援補一筆紀錄即會自動恢復顯示。';
+      names.forEach(function(n){
+        txt += '\n── ' + n;
+        try{ (Array.isArray(hist) ? hist : []).filter(function(e){ return e && e.name === n; }).slice(-8).forEach(function(e){ txt += '\n　' + fmt(e.at) + ' ' + String(e.source || '') + (e.uid ? (String(e.uid).slice(0, 12) === u12 ? '(本人)' : '(別的帳號 ' + String(e.uid).slice(0, 6) + '…)') : '(無uid)'); }); }catch(_){}
+        try{ var le = L && L.h && L.h[n]; if(le) txt += '\n　證明 f=' + String(le.fs || '') + ' l=' + String(le.ls || '') + '@' + fmt(le.l) + ' w=' + String(le.ws || '') + ' r=' + String(le.rs || ''); }catch(_){}
+      });
+      txt += '\n版本:' + String(W._GAME_LOADED_VERSION || '') + ' UA:' + String(navigator.userAgent || '').slice(0, 140);
+      var id = 'bug_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      var em = ''; try{ em = String((W._fbUser && W._fbUser.email) || ''); }catch(_){}
+      F.setDoc(F.doc(W._fbDb, 'bugReports', id), {
+        id: id, email: em.slice(0, 200), uid: String(uid).slice(0, 200), content: txt.slice(0, 7950), page: 'ur-guard',
+        version: String(W._GAME_LOADED_VERSION || ''), timestamp: Date.now(),
+        _userText: '(系統自動回報:擋下查不到來源的 UR)', _hasConsoleDump: false, categories: []
+      }).catch(function(e){ try{ console.warn('[v5.603.0 UR 守門回報] 送不出去', e); }catch(_){} });
+    }catch(_){}
+  };
+})();
+
 function advGetUnlockedHeroes() {
   // ★ v1.0.20260507.5610 — 管理員直接擁有所有 47 隻英雄
   //   寫到 localStorage 中,讓每個依賴此 list 的其他系統都能讀到
@@ -23742,6 +23887,13 @@ function advGetUnlockedHeroes() {
       }
     }
   }catch(_eAr){ /* 例外 → 不過濾(保守保留) */ }
+  // ★ v5.603.0 UR 最後防線:查不到正規來源的 UR 不顯示、不能用(唯讀:不寫回 localStorage;存檔由 _lxpsURHeldSave 原樣保留)
+  try{
+    if(typeof window._lxpsURGuardEval === 'function'){
+      var _urHide = window._lxpsURGuardEval(_list);
+      if(_urHide.length) _list = _list.filter(function(_n){ return _urHide.indexOf(_n) < 0; });
+    }
+  }catch(_eUrG){}
   // ★ PHASE 2 A1 — 主角:預設持有(閘門開放時強制補入·idempotent),不在召喚池、綁本帳號
   try{ if(window._protagHeroOpenForMe && window._protagHeroOpenForMe() && window._PROTAG_HERO_NAME && _list.indexOf(window._PROTAG_HERO_NAME) < 0) _list.push(window._PROTAG_HERO_NAME); }catch(_){}
   return _list;
@@ -24140,6 +24292,8 @@ window._lxpsIsOwnDesignerHero = function(email, name){
 
 function advSaveUnlockedHero(name, source) {
   source = source || 'other';
+  // ★ v5.603.0 UR 最後防線:UR 只能從正規來源獲得(老師發放/UR 自選卷/UR 替換卷/設計者本人…),其他來源一律不給
+  try{ if(typeof window._lxpsURGuardAcqOk === 'function' && !window._lxpsURGuardAcqOk(name, source)) return; }catch(_eUrA){}
   try {
     const list = advGetUnlockedHeroes();
     const _isNew = !list.includes(name);
@@ -28542,7 +28696,7 @@ function _buildSafeData() {
     //   舊存檔沒有此欄(寬鬆遷移):缺就接受 + 下次存檔補戳(來源是 players/{uid} 路徑,本來就安全)。
     ownerUid: (typeof window._lxpsAuthUid === 'function' ? window._lxpsAuthUid() : (window._gUserId || null)),
     // ── 玩家行為資料 ──
-    unlockedHeroes: advGetUnlockedHeroes(),  // 只存名字
+    unlockedHeroes: (function(){ var _ul = advGetUnlockedHeroes(); try{ if(typeof window._lxpsURHeldSave === 'function') _ul = window._lxpsURHeldSave(_ul); }catch(_){} return _ul; })(),  // 只存名字 ★ v5.603.0 暫扣的 UR 原樣保留(不改學生雲端資料)
     // ★ v3.11.10(2026-05-28) — 解鎖紀錄(每次新解鎖會 push 一筆,讓老師查證學生回報真假)
     //   字串版用來繞過 Firebase merge:true 不會刪除陣列舊元素的限制
     _heroUnlockHistory: _heroUnlockHistory,
@@ -38170,7 +38324,7 @@ window._showBugReportDialog = function(pageContext, opts){
   const _renderMyBugReplies = (list) => {
     if(!_repliesListEl) return;
     // ★ v5.524.8 — 系統自動送出的「登入異常」回報(小遊戲 page 'minigame-auth')不是學生自己寫的,學生端不顯示(老師 GM 照常看得到)
-    if(Array.isArray(list)) list = list.filter(function(x){ return !(x && x.page === 'minigame-auth'); });
+    if(Array.isArray(list)) list = list.filter(function(x){ return !(x && (x.page === 'minigame-auth' || x.page === 'ur-guard')); });   // ★ v5.603.0 UR 守門自動回報也不給學生看
     if(!Array.isArray(list) || list.length === 0){
       _repliesListEl.innerHTML = '<div style="padding:' + _S(20) + 'px;color:#aaa;font-size:' + _S(13) + 'px;text-align:center;">'
         + '📭 你還沒有送出過任何回報' + '</div>';
