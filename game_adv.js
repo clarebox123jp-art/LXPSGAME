@@ -58657,7 +58657,7 @@ function _showHeroTreasureSlotPicker(heroName, slotIdx){
       }
     } else if(rec.equippedTo){
       // 已裝在其他英雄
-      _stateTag = `<span style="font-size:14px;color:#ff8888;font-weight:800;letter-spacing:1px;">⚠ 已裝在 ${rec.equippedTo}（會自動卸下）</span>`;
+      _stateTag = `<span style="font-size:14px;color:#ff8888;font-weight:800;letter-spacing:1px;">⚠ 已裝在 ${(window._lxpsHeroTag ? window._lxpsHeroTag(rec.equippedTo, 2.8) : rec.equippedTo)}（會自動卸下）</span>`;
     }
 
     const _click = _disabled ? '' :
@@ -75159,7 +75159,7 @@ window._togglePetMiniCodex = function(pn, heroName){
     m.innerHTML = '<div style="background:linear-gradient(160deg,rgba(16,28,22,0.98),rgba(8,14,12,0.98));border:2px solid rgba(255,220,130,0.65);border-radius:20px;max-width:640px;width:100%;max-height:92vh;overflow-y:auto;padding:24px 26px;box-shadow:0 0 50px rgba(255,220,130,0.25);text-align:center;">'
       + '<div id="_pmc-img-wrap" style="height:220px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;"></div>'
       + '<div style="font-size:34px;font-weight:900;color:#ffe9a8;letter-spacing:2px;">' + pn + ' ' + _rBadge + '</div>'
-      + (heroName ? ('<div style="font-size:18px;color:#aac;margin-top:2px;">🤝 ' + (_cute ? '跟著' : '跟隨英雄') + ' [' + heroName + ']' + (window._lxpsChibiHtml ? window._lxpsChibiHtml(heroName, 2) : '') + '</div>') : '')
+      + (heroName ? ('<div style="font-size:18px;color:#aac;margin-top:2px;">🤝 ' + (_cute ? '跟著' : '跟隨英雄') + ' ' + (window._lxpsHeroTag ? window._lxpsHeroTag(heroName, 3.2) : heroName) + '</div>') : '')
       + '<div style="margin:10px 0 4px;">' + _tameChip + '</div>'
       + (_eff ? ('<div style="font-size:22px;font-weight:900;color:#9fe0ff;margin:14px 0 4px;">🛡 功能效果</div><div style="font-size:20px;color:#d8f0ff;line-height:1.6;">' + _eff + '</div>') : '')
       + (_bio ? ('<div style="font-size:18px;color:#b8c8b0;margin-top:8px;line-height:1.5;">📖 ' + _bio + '</div>') : '')
@@ -79716,7 +79716,7 @@ function _buildPetPage(){
           const _tr = (window._tamedPets && window._tamedPets[name]) || {};
           _statusLine = `<div style="padding:0 9px;text-align:center;font-size:21px;font-weight:900;color:#aaffcc;line-height:1.35;">🎓 已馴養　Lv.${_tr.lv||1}</div>`;
           if(_tr.followTo){
-            _followLine = `<div style="padding:0 9px 3px;text-align:center;font-size:20px;font-weight:800;color:#ffd88a;line-height:1.3;">🤝 跟隨:${_tr.followTo}${window._lxpsChibiHtml?window._lxpsChibiHtml(_tr.followTo,1.8):''}</div>`;
+            _followLine = `<div style="padding:0 9px 3px;text-align:center;font-size:20px;font-weight:800;color:#ffd88a;line-height:1.3;">🤝 跟隨:${(window._lxpsHeroTag ? window._lxpsHeroTag(_tr.followTo, 3) : _tr.followTo)}</div>`;
           }
         } else if(isCol){
           // 出現並攜帶過=「已相遇」(尚未收錄馴養);已馴養時此分支不進 → 已馴養取代已相遇
@@ -79921,7 +79921,7 @@ function _showPetDetail(petName){
             const _bn = window._petStatBonusFull(petName, _tr.lv, _tr);
             const _expPct = (_tr.lv>=20) ? 100 : Math.max(0, Math.min(100, Math.round((_tr.exp||0))));
             const _followTxt = _tr.followTo
-              ? (_cute ? ('現在跟著 <b style="color:#ffee88;">'+_tr.followTo+'</b>!') : ('目前跟隨英雄:<b style="color:#ffee88;">'+_tr.followTo+'</b>'))
+              ? (_cute ? ('現在跟著 <b style="color:#ffee88;">'+(window._lxpsHeroTag ? window._lxpsHeroTag(_tr.followTo, 3) : _tr.followTo)+'</b>!') : ('目前跟隨英雄:<b style="color:#ffee88;">'+(window._lxpsHeroTag ? window._lxpsHeroTag(_tr.followTo, 3) : _tr.followTo)+'</b>'))
               : (_cute ? '還沒有跟隨的英雄' : '尚未設定跟隨英雄');
             return '<div style="margin-top:14px;padding:18px 20px;background:rgba(20,60,40,0.55);border:1.5px solid rgba(120,255,180,0.5);border-radius:12px;">'
               + '<div style="font-size:23px;color:#aaffcc;font-weight:900;margin-bottom:8px;">🎓 '+(_cute?'收錄馴養完成!已經是你的寵物了!':'已收錄馴養')+'　Lv.'+(_tr.lv||1)+(_gt?('　<span style="font-size:17px;color:#99ccbb;">('+_gt.label+')</span>'):'')+'</div>'
@@ -91468,14 +91468,21 @@ window._lxpsDropChipsHtml = function(drops){
 //   chibi/<英雄名>.webp(去背、高 260px)。用在:英雄圖鑑右側名稱右邊、裝備/至寶/寵物圖鑑「目前裝在(跟著)哪位英雄」名字旁。
 //   只列已經做好圖的英雄;以後新做一批,把名字補進 _LXPS_CHIBI 即可(沒列到的英雄不顯示、不會出現破圖)。
 //   排版:一律跟在文字後面的行內小圖(不用絕對定位),不會蓋住任何文字或按鈕。
-window._LXPS_CHIBI = window._LXPS_CHIBI || ['劍士','祭司','火法師','大力士','冰法師','神射手','刺客','聖騎士'];
-window._lxpsChibiHtml = function(name, em){
+window._LXPS_CHIBI = window._LXPS_CHIBI || ["劍士","祭司","火法師","大力士","冰法師","神射手","刺客","聖騎士","光法師","凡人","動物學家","占星師","吟遊詩人","吸血鬼","呂布","喚龍使‧蜜鶴林","地府酋長","地獄將軍","大天狗","天神宙斯","學者","學霸(轉學生)","守衛","小劇團員","小力","巫女","布奶鳥獸","幽幽","弦樂團員","拘留者","操偶師","救醫馬","時空法師","暗法師","暗魔將·血","木靈使","機械師","武器精靈","武士","武鬥家","死神","水狐","法老王","火柴人","火爆女","炸彈客","煉金術師","玉藻前","田徑隊員","直笛團員","神偷","科技生化人","程式設計師","究極神兵","窮奇","籃球隊員","紅色玩家","美人魚‧角角","舞者","菇女","超鬼神王","酒吞童子","鋁合金暴龍","關羽","阿蘇火山龍王","陰陽師","雅典娜","雙星姊妹","雷法師","電腦繪圖師","青炎龍王","魔劍姬‧伊莉雅","魔界花使‧朱玥","鳳凰"];   /* ★ v5.595.0(老師 2026-12-07「至寶、寵物和裝備圖鑑顯示目前裝在誰身上都改用q版站立小人物圖片+名稱」)原 8 位單張 Q 版+荒島式走路圖正面站立格 66 位 */
+window._lxpsHeroTag = function(name, em){   /* ★ v5.595.0 Q 版站立小人物在前、名字在後(沒有圖的英雄只顯示名字);name 會轉義 */
+  try{
+    var raw = String(name || ''), esc = raw.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+    var img = window._lxpsChibiHtml ? window._lxpsChibiHtml(raw, em || 2.4, 1) : '';
+    return img ? ('<span class="lxps-htag" style="display:inline-flex;align-items:center;gap:.2em;vertical-align:middle;line-height:1.1;">' + img + '<span>' + esc + '</span></span>') : esc;
+  }catch(_){ return String(name || ''); }
+};
+window._lxpsChibiHtml = function(name, em, front){
   try{
     name = String(name || '');
     if(!name || window._LXPS_CHIBI.indexOf(name) < 0) return '';
     var v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['game_adv.js']) || '';
     return '<img class="lxps-chibi" alt="" draggable="false" src="./chibi/' + encodeURIComponent(name) + '.webp?v=' + v + '"'
-      + ' style="height:' + (em || 1.8) + 'em;width:auto;vertical-align:middle;margin-left:.25em;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));"'
+      + ' style="height:' + (em || 1.8) + 'em;width:auto;vertical-align:middle;' + (front ? '' : 'margin-left:.25em;') + 'pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));"'
       + ' onerror="this.remove()">';
   }catch(_){ return ''; }
 };
