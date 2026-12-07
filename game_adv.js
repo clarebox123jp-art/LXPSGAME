@@ -45085,7 +45085,10 @@ function _urSwapDone(fromName, toName){
     while(t && t !== w && !(t.getAttribute && t.getAttribute('data-urswap'))) t = t.parentNode;
     if(t && t !== w) _urSwapClose();
   };
-  try{ playSfx('sfx-medal-unlock', 0.85); }catch(_){}
+  /* ★ v5.597.0(老師 2026-12-07「使用召喚卷召喚出英雄時要有全畫面的獲得動畫」)英雄替換卷(UR/SSR/SR)換到的新英雄也跑全畫面「獲得角色」,
+     確認後才看到下面這張「替換完成」說明(至寶/寵物/裝備已卸下的提醒還在);全畫面開不出來才只播原本音效 */
+  var _hgOk = false; try{ _hgOk = (typeof window._lxpsHeroGetShow === 'function') && window._lxpsHeroGetShow([{ name: toName, tier: _swapCurRar }]); }catch(_eHg){}
+  if(!_hgOk) try{ playSfx('sfx-medal-unlock', 0.85); }catch(_){}
 }
 /* 本機記憶體同步(雲端成功之後才呼叫)。★ 與 _fbURSwapApply 的 patch 必須一一對應,少搬一張表就會讓
    「畫面看到的」與「雲端存的」不一致,下次 gameCloudSave 還會把錯的寫回去。 */
