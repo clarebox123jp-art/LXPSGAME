@@ -26291,6 +26291,8 @@ async function advStartWinSequence() {
       });
     }
   }catch(_eForgeDrop){ console.warn('[v5.398.0 研磨劑/洗鍊劑 BOSS 掉落]', _eForgeDrop); }
+  // ★ v5.594.0 秘林種子:冒險 BOSS 10%、木柵防衛戰 BOSS 20%(× 掉寶倍率,上限 95%),和小怪合計每天最多 3 顆(muzha_bridge.js)
+  try{ if(typeof window._mzAdvSeedDrop === 'function') window._mzAdvSeedDrop('boss'); }catch(_eMzBoss){}
   if(_JAPAN_BOSS_DROPS[_mainBoss]){
     const _jd = _JAPAN_BOSS_DROPS[_mainBoss];
     // ★ v3.14.13(丙)— 龍王的祝福:物品掉寶率 +25%(上限 95%)
@@ -47146,7 +47148,8 @@ function _renderShopProductsInner(){
 
   // ★ 分類分頁:預設「召喚」(含置頂召喚水晶)·渲染 sticky 分頁列 + 依當前分頁過濾商品
   if(!window._shopActiveCat) window._shopActiveCat = 'summon';
-  const _shopBaseProducts = SHOP_PRODUCTS.slice().filter(p => !(_petClosedForMe && (p.id==='pet_food_basic' || p.id==='pet_food_adv' || p.id==='pet_food_top')));
+  const _shopBaseProducts = SHOP_PRODUCTS.slice().filter(p => !(_petClosedForMe && (p.id==='pet_food_basic' || p.id==='pet_food_adv' || p.id==='pet_food_top')))
+    .filter(p => !(p.id === 'mz_seed' && !(typeof window._mzOpenForMe === 'function' && window._mzOpenForMe())));   // ★ v5.594.0 秘林種子:迷宮對自己開放才上架(GM 測試期只有 GM 看得到)
   // 各分類商品數(分頁標籤顯示數量)
   const _catCount = {};
   _shopBaseProducts.forEach(p => { const c = window._shopProductCat(p); _catCount[c] = (_catCount[c]||0) + 1; });
@@ -47685,6 +47688,7 @@ function _shopGetEligibleDiscountIds(){
   if(typeof SHOP_PRODUCTS === 'undefined') return ids;
   SHOP_PRODUCTS.forEach(prod => {
     if(!prod || !prod.id || !(prod.price > 0)) return;
+    if(prod.id === 'mz_seed') return;      // ★ v5.594.0 秘林種子固定 1 萬(老師定價),不參加每日特價
     if(prod.id === 'cst_pick_r') return;   // ★ v5.314.0 R 自選命星固定 1 萬,不參加每日特價(老師「價值 1 萬」)
     // 一次性商品已擁有 → 排除
     if(prod.oneTime){
@@ -47814,6 +47818,34 @@ async function shopBuyItem(id, _portraitConfirmed){
   const total = effectivePrice * qty;
   if((_knowledgeCoins||0) < total){
     _showInGameToast('💰 知識幣不足！', '#ff6644', 2000); return;
+  }
+  // ★ v5.594.0 秘林種子(木柵秘林迷宮):先向雲端拿「本週第幾顆」號碼(每週限 5,換裝置/舊存檔蓋不掉),
+  //   拿到幾顆才扣幾顆的錢,年輪隨機(★70%/★★25%/★★★5%)放進背包 mz_seed_1/2/3;網路失敗不扣錢。
+  if(id === 'mz_seed'){
+    if(!(typeof window._mzOpenForMe === 'function' && window._mzOpenForMe() && typeof window._mzShopBuy === 'function')){
+      _showInGameToast('🌱 木柵秘林迷宮還沒開放,暫時不能買種子', '#ffaa44', 2600); return;
+    }
+    if(window._mzShopBusy) return;
+    window._mzShopBusy = true;
+    let _mzR = null;
+    try{ _mzR = await window._mzShopBuy(qty, effectivePrice); }catch(_eMz){ _mzR = null; }
+    window._mzShopBusy = false;
+    if(!_mzR || _mzR.error){ _showInGameToast('🌐 網路不穩,沒有扣錢,請稍後再買一次', '#ffaa44', 2800); return; }
+    if(_mzR.soldOut){
+      try{ _shopWeeklyRecordBuy(id, Math.max(0, prod.weeklyLimit - _shopWeeklyBought(id))); }catch(_){}
+      _showInGameToast('🌱 本週秘林種子已買滿 5 顆!下週一再來!', '#ff8844', 3000);
+      try{ _renderShopProducts(); }catch(_){}
+      return;
+    }
+    try{ _shopWeeklyRecordBuy(id, _mzR.got); }catch(_){}
+    const _mzStars = _mzR.stars.map(function(s){ return '★'.repeat(s); }).join('、');
+    _showInGameToast(`✅ 買到秘林種子 ×${_mzR.got}(年輪 ${_mzStars})!支出 ${(effectivePrice * _mzR.got).toLocaleString()} 知識幣`, '#44ff88', 3200);
+    try{ const _sfxMz = document.getElementById('sfx-sell-item'); if(_sfxMz){ _sfxMz.currentTime = 0; _sfxMz.volume = 0.595; _sfxMz.play().catch(()=>{}); } }catch(_){}
+    _syncCoinsDisplay();
+    _renderShopProducts();
+    _renderShopBagPanel();
+    try{ await gameCloudSave(); }catch(e){ console.error('[buy cloud save]', e); }
+    return;
   }
   const canAdd = _bpMaxFor(id) - backpackGet(id);
   if(canAdd < qty){
@@ -73986,6 +74018,8 @@ function advFinishMiniBattle(win) {
         _miniDrops.push({ icon:'📗', name:'英雄經驗值之書×1', sellPrice:null });
       }
     }
+    // ★ v5.594.0 秘林種子:冒險小怪每場 3%(× 掉寶倍率),雲端記號每天最多 3 顆;拿到另跳提示(muzha_bridge.js)
+    try{ if(typeof window._mzAdvSeedDrop === 'function') window._mzAdvSeedDrop('mob', _dropMult); }catch(_eMzDrop){}
     window._miniDrops = _miniDrops;
 
     const _unlocked = advGetUnlockedHeroes();
@@ -77165,6 +77199,8 @@ window._fbLoadStageGates = function(){
         window._STAGE_GATE_KEYS.forEach(function(k){ out[k] = (d[k] !== false); });
         window._stageGates = out;
         window._stageGateRetry = 0;
+        window._muzhaOpen = (d.muzhaOpen === true);   // ★ v5.594.0 木柵秘林迷宮對學生開放(fail-closed:沒有這欄=不開放)
+        try{ if(typeof window._mzRefreshEntry === 'function') window._mzRefreshEntry(); }catch(_){}
       }catch(_){ window._stageGates = null; }
       try{ if(typeof window._applyStageGateUi === 'function') window._applyStageGateUi(); }catch(_){}
     }).catch(function(){
