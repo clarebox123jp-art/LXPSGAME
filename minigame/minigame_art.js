@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.12';   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.14';   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -325,6 +325,7 @@ function loadFor(u, cb){
   A.dv = (loc && !loc.synced) ? 1 : 0; A.cleanDv = 0;   /* 本機有上次沒送到的 ⇒ 算 dirty */
   A.txLite = 0; A.permWarned = false; ledLoad();   /* ★ v1.1.0 帳本排隊頁(只讀這個 uid 的) */
   if(A.guest){ cb(); return; }
+  acctNote(u);   /* ★ v1.4.13 記住這台用過創藝工坊的帳號(🔀 轉移作品選對象用) */
   rosterLoad();
   var ref = cloudRef(uid);
   if(!ref){ cb(); return; }
@@ -808,8 +809,8 @@ function rankPanel(tab){
     h += '<div class="scard">⚔️ 比賽、🗓 每週主題得到的積分另外算,不受每日上限。每週一 08:00 重新計算。</div>';
     /* ★ v1.1.5(2026-11-08)每週一 08:00 結算,獎勵同時送到大對抗與荒島(設計書 9-3;大對抗 v5.363.0 結算、小遊戲 v1.426.0 荒島領獎) */
     h += '<div class="scard" style="line-height:1.7">🎁 <b>每週一 08:00 結算,獎勵送到大對抗 🗡 和荒島 🏝</b>(可以疊加)<br>'
-      + '🎨 個人榜 第 1 名:💰10 萬、🔮5、📖3、⭐SSR 自選命星|🐚2000<br>'
-      + '第 2~3 名:💰7 萬、🔮3、📖2|🐚1500;第 4~10 名:💰5 萬、🔮2、📖2|🐚1000<br>'
+      + '🎨 個人榜 第 1 名:💰10 萬、🔮5、📖3、🌟SSR 自選召喚卷|🐚2000<br>'   /* ★ v1.4.14(2026-12-07・老師)SSR 自選命星 → SSR 自選召喚卷;第 2~3 名加 SR 自選召喚卷 */
+      + '第 2~3 名:💰7 萬、🔮3、📖2、✨SR 自選召喚卷|🐚1500;第 4~10 名:💰5 萬、🔮2、📖2|🐚1000<br>'
       + '第 11~30 名:💰3 萬、🔮1、📖1|🐚600;第 31~50 名:💰1 萬、📖1|🐚300<br>'
       + '🏘 班級榜 第 1/2/3 名(班上有參加的同學都拿):💰3 萬🔮2|🐚800、💰2 萬🔮1|🐚500、💰1 萬🔮1|🐚300<br>'
       + '📈 進步之星(比上週多最多的前 10 名,個人榜前 10 名除外):💰2 萬、🔮1|🐚500<br>'
@@ -3692,11 +3693,14 @@ function artFresh(id, rec, go){ var uid = A.uid, done = false; try{ if(B.loading
     idbGet(uid + '|' + id, function(x){ if(A.uid !== uid) return; if(x && x.uid === uid && x.layers && x.layers.length){ toast('☁ 已換成雲端上最新的進度(' + (x.stamp || fmtStamp(x.t)) + ')'); go(x); } else go(rec); }); }); }
 function studioOpen(){
   idbGet(A.uid + '|sdraft', function(sd){ var ok = sd && sd.uid === A.uid && sd.layers && sd.layers.length;
-    studioOpen2(ok ? sd : null);
+    var sd2 = ok ? sd : null;
+    if(A.guest) studioOpen2(sd2, 0);
+    else idbList('guest|w', function(gl){ var n = 0, i; for(i = 0; i < gl.length; i++){ if(gl[i] && gl[i].uid === 'guest' && gl[i].id) n++; } studioOpen2(sd2, n); });   /* ★ v1.4.13 這台有沒有訪客作品 */
     /* ★ v1.4.4 別台有比較新的「還沒儲存的畫」⇒ 背景下載後畫室重畫一次 */
     if(!A.cv) artPull('sdraft', ok ? (+sd.t || 0) : 0, function(n){ if(n && $('art-cs') && !A.cv && !$('art-cv')){ modalClose(); studioOpen(); } }); });
 }
-function studioOpen2(sd){
+function studioOpen2(sd, gwN){
+  gwN = gwN | 0;
   idbList(A.uid + '|w', function(list){   /* ★ v1.4.10(2026-12-07・老師「創藝工坊全修」)第 11 項:手機直拿字太小 ⇒ 畫室字級加下限 max(12px,…);iPad 1.8vmin 以上本來就超過 12px,版面不變 */
     var h = '<h3>🎨 我的畫室</h3><p style="margin:0;color:#6b6178;font-size:2.2vmin;font-size:max(12px,2.2vmin)">' + (A.guest ? '訪客的作品只存在這台平板。' : '作品和設定會自動和雲端同步 ☁(換平板、平板被清掉都在);只有你登入時看得到。') + '</p>', i, w;
     csNow();
@@ -3705,11 +3709,12 @@ function studioOpen2(sd){
     list.sort(function(a, b){ return b.t - a.t; });
     h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(24vmin,1fr));gap:1.4vmin;margin-top:1.4vmin">';
     if(sd) h += '<div class="scard" style="grid-column:1/-1;background:#fff3b0;display:flex;align-items:center;gap:1.4vmin;flex-wrap:wrap">🩹 <b>上次還沒儲存的畫</b>(🕘 ' + fmtStamp(sd.t) + ')<span style="flex:1"></span><button class="abtn go" data-sdr="1" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">接著畫</button><button class="abtn ghost" data-sdx="1" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">丟掉</button></div>';   /* ★ v1.1.3 第 13 項 */
+    if(!A.guest && gwN > 0) h += '<div class="scard" style="grid-column:1/-1;background:#d8f0ff;display:flex;align-items:center;gap:1.4vmin;flex-wrap:wrap">👤 這台平板有 <b>' + gwN + '</b> 件「訪客」時畫的作品(沒有存到任何帳號)<span style="flex:1"></span><button class="abtn go" data-gmv="1" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">🔀 全部搬到我的帳號</button></div>';   /* ★ v1.4.13 訪客作品搬到自己帳號 */
     var hwShow = !A.guest && hwOpenList().length > 0;   /* ★ v1.4.12 老師有開作業上傳區 ⇒ 每件作品多一顆「📤 交作業」 */
     if(hwShow) h += '<div class="scard" style="grid-column:1/-1;background:#ffe2c6">📥 <b>老師開了作業</b>:' + hwOpenList().map(function(e){ return '「' + esc(e.title || '') + '」(' + evLeftTxt(e) + ')'; }).join('、') + '<br>在想交的作品按「📤 交作業」就會交給老師,截止前可以重交。</div>';
     h += '<button class="abtn go" data-new="1" style="min-height:18vmin;font-size:3vmin;font-size:max(12px,3vmin)">＋ 新畫布</button>';
     for(i = 0; i < list.length; i++){ w = list[i]; if(w.uid !== A.uid) continue;
-      h += '<div class="lvcard" style="flex-direction:column;align-items:stretch;margin:0"><img src="' + w.thumb + '" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:1vmin" alt=""><div style="font-size:1.9vmin;font-size:max(12px,1.9vmin);font-weight:900;margin-top:.5vmin;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(w.title || '我的作品') + '</div><div style="font-size:1.8vmin;font-size:max(12px,1.8vmin);color:#6b6178">💾 ' + esc(w.stamp || fmtStamp(w.t)) + '</div><div style="display:flex;gap:.8vmin;margin-top:.8vmin"><button class="abtn go" data-open="' + w.id + '" style="flex:1;font-size:2.2vmin;font-size:max(12px,2.2vmin)">開啟</button><button class="abtn ghost" data-sub="' + w.id + '" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">📤</button><button class="abtn ghost" data-del="' + w.id + '" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">🗑</button></div><div style="display:flex;gap:.8vmin;margin-top:.8vmin"><button class="abtn ghost" data-dl="' + w.id + '" title="把作品存成 PNG 圖片(可以去背)" style="flex:1;min-width:0;font-size:2.1vmin;font-size:max(12px,2.1vmin);background:rgba(40,150,90,.88);color:#fff">⬇️ ' + T({ c: '下載圖片', p: '下載圖片(PNG)' }) + '</button>' + (hwShow ? '<button class="abtn ghost" data-hw="' + w.id + '" title="把這件作品交到老師開的作業" style="flex:1;min-width:0;font-size:2.1vmin;font-size:max(12px,2.1vmin);background:rgba(230,120,40,.92);color:#fff">📤 ' + T({ c: '交作業', p: '繳交作業' }) + '</button>' : '') + '</div>' + (A.guest || !A.cs ? '' : '<div style="font-size:1.8vmin;font-size:max(12px,1.8vmin);color:#6b6178;margin-top:.4vmin">' + (A.cs.synced(w) ? '☁ 已同步' : '⏳ 等待上傳') + '</div>') + '</div>'; }
+      h += '<div class="lvcard" style="flex-direction:column;align-items:stretch;margin:0"><img src="' + w.thumb + '" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:1vmin" alt=""><div style="font-size:1.9vmin;font-size:max(12px,1.9vmin);font-weight:900;margin-top:.5vmin;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(w.title || '我的作品') + '</div><div style="font-size:1.8vmin;font-size:max(12px,1.8vmin);color:#6b6178">💾 ' + esc(w.stamp || fmtStamp(w.t)) + '</div><div style="display:flex;gap:.8vmin;margin-top:.8vmin"><button class="abtn go" data-open="' + w.id + '" style="flex:1;font-size:2.2vmin;font-size:max(12px,2.2vmin)">開啟</button><button class="abtn ghost" data-sub="' + w.id + '" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">📤</button><button class="abtn ghost" data-del="' + w.id + '" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">🗑</button></div><div style="display:flex;gap:.6vmin;margin-top:.8vmin"><button class="abtn ghost" data-dl="' + w.id + '" title="把作品存成 PNG 圖片(可以去背)" style="flex:1;min-width:0;padding-left:.4vmin;padding-right:.4vmin;font-size:2vmin;font-size:max(11px,2vmin);background:rgba(40,150,90,.88);color:#fff">⬇️ ' + T({ c: '下載', p: '下載' }) + '</button><button class="abtn ghost" data-up="' + w.id + '" title="把這件作品馬上備份到自己帳號的雲端" style="flex:1;min-width:0;padding-left:.4vmin;padding-right:.4vmin;font-size:2vmin;font-size:max(11px,2vmin);background:rgba(50,120,210,.9);color:#fff">☁️ ' + T({ c: '上傳', p: '上傳' }) + '</button><button class="abtn ghost" data-mv="' + w.id + '" title="把這件作品轉移到別的帳號" style="flex:1;min-width:0;padding-left:.4vmin;padding-right:.4vmin;font-size:2vmin;font-size:max(11px,2vmin);background:rgba(130,80,200,.9);color:#fff">🔀 ' + T({ c: '轉移', p: '轉移' }) + '</button></div>' + (hwShow ? '<button class="abtn ghost" data-hw="' + w.id + '" title="把這件作品交到老師開的作業" style="width:100%;margin-top:.6vmin;font-size:2.1vmin;font-size:max(12px,2.1vmin);background:rgba(230,120,40,.92);color:#fff">📤 ' + T({ c: '交作業', p: '繳交作業' }) + '</button>' : '') + (A.guest || !A.cs ? '' : '<div style="font-size:1.8vmin;font-size:max(12px,1.8vmin);color:#6b6178;margin-top:.4vmin">' + (A.cs.synced(w) ? '☁ 已同步' : '⏳ 等待上傳') + '</div>') + '</div>'; }
     h += '</div>';
     modal(h, [{ t: '回村子', cls: 'ghost' }], { onOpen: function(m){
       /* ★ v1.4.10(2026-12-07・老師「創藝工坊全修」)第 6 項:接著畫時把打開當下的草稿(draftRec)交給畫布,✖ 放棄時用它還原 */
@@ -3722,8 +3727,10 @@ function studioOpen2(sd){
            { t: '🗑 丟掉上次的,再開新的', cls: 'ghost', cb: function(){ confirmBox('確定丟掉上次還沒儲存的畫?(不能復原)', function(ok){ if(!ok){ studioOpen(); return; } sDraftCloudDel(); idbDel(A.uid + '|sdraft', function(){ sd = null; go(); }); }); } }]); }
       m.onclick = function(ev){ if(sd && upFind(ev.target, 'data-sdr')){ modalClose(); sdResume(); return; }
         if(sd && upFind(ev.target, 'data-sdx')){ confirmBox('丟掉這張還沒儲存的畫?(不能復原)', function(ok){ if(ok){ sDraftCloudDel(); idbDel(A.uid + '|sdraft', function(){ studioOpen(); }); } else studioOpen(); }); return; }
-        var t = upFind(ev.target, 'data-new') || upFind(ev.target, 'data-open') || upFind(ev.target, 'data-del') || upFind(ev.target, 'data-sub') || upFind(ev.target, 'data-wall') || upFind(ev.target, 'data-cloud') || upFind(ev.target, 'data-dl') || upFind(ev.target, 'data-hw'), id, j, rec = null;
+        var t = upFind(ev.target, 'data-new') || upFind(ev.target, 'data-open') || upFind(ev.target, 'data-del') || upFind(ev.target, 'data-sub') || upFind(ev.target, 'data-wall') || upFind(ev.target, 'data-cloud') || upFind(ev.target, 'data-dl') || upFind(ev.target, 'data-hw') || upFind(ev.target, 'data-up') || upFind(ev.target, 'data-mv') || upFind(ev.target, 'data-gmv'), id, j, rec = null;
         if(!t) return;
+        if(t.getAttribute('data-gmv')){ wkGuestMoveAll(); return; }   /* ★ v1.4.13 */
+        if((id = t.getAttribute('data-up') || t.getAttribute('data-mv'))){ for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j]; if(!rec || rec.uid !== A.uid) return; if(t.getAttribute('data-up')) wkUpload(rec); else wkMovePick(rec); return; }   /* ★ v1.4.13 ☁️ 上傳/🔀 轉移 */
         if((id = t.getAttribute('data-hw'))){ for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j]; if(rec && rec.uid === A.uid) hwPick(rec); return; }   /* ★ v1.4.12 📤 交作業 */
         if((id = t.getAttribute('data-dl'))){ for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j]; if(rec && rec.uid === A.uid) wkDownload(rec); return; }   /* ★ v1.3.5 ⬇️ 下載圖片 */
         if(t.getAttribute('data-wall')){ wallList(); return; }
@@ -3813,6 +3820,62 @@ function wkDownload(w){
         { onOpen: function(m){ mm = m; } });
     }
   }
+}
+/* ══ ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」)══
+   作品在這台存成 IndexedDB 鍵「帳號|作品id」、紀錄 uid = 帳號(訪客 = 'guest');雲端同步(MG_CSYNC)只上傳 uid 等於目前登入帳號的作品。
+   · ☁️ 上傳:這件馬上備份到自己帳號的雲端(訪客不能上傳,提示先轉移)
+   · 🔀 轉移:選這台用過創藝工坊的帳號(art_accts)⇒ 作品改掛到那個帳號(移動,不是複製;原帳號雲端那份留墓碑刪掉);
+     轉給自己 ⇒ 馬上上雲端;轉給別人 ⇒ 那個帳號在這台登入創藝工坊時自動上傳
+   · 登入後畫室出現「這台有 N 件訪客作品 → 🔀 全部搬到我的帳號」(許宇慶案:在家用訪客畫的作品沒有存到帳號)
+   Firestore/Storage 規則不用改(都是本人寫自己的 artWorks/{uid}) */
+function acctList(){ try{ var a = JSON.parse(lsGet('art_accts') || '[]'); return Array.isArray(a) ? a.filter(function(x){ return x && x.u; }) : []; }catch(e){ return []; } }
+function acctNote(u){ if(!u || !u.uid) return; var a = acctList().filter(function(x){ return x.u !== u.uid; }); a.unshift({ u: u.uid, n: String(uName(u) || u.email || '').slice(0, 40), t: now() }); lsSet('art_accts', JSON.stringify(a.slice(0, 30))); }
+function wkUpload(rec){
+  if(A.guest || !user()){ modal('<h3>☁️ 上傳</h3><p>現在是<b>訪客</b>,作品只存在這台平板,不能上傳雲端。</p><p>請先登入自己的帳號,再回畫室按「🔀 全部搬到我的帳號」;或按這件作品的「🔀 轉移」選自己的帳號。</p>', [{ t: '好', cb: studioOpen }]); return; }
+  if(!ownerOk()){ toast('登入還在確認中,等一下再按'); return; }
+  csNow(); if(!A.cs){ toast('雲端還沒準備好,等一下再按'); return; }
+  toast('☁️ 上傳中…');
+  var done = false, wt = setTimeout(function(){ if(done) return; done = true; toast('📶 網路不穩,沒有上傳成功,請再按一次'); }, 25000);
+  A.cs.put(rec, function(ok){ if(done) return; done = true; clearTimeout(wt); if(ok){ A.cloudOk = true; sfx('sfx-coin', 0.35); toast('☁️ 「' + (rec.title || '我的作品') + '」已上傳到你的雲端,換平板也找得到'); } else toast('📶 上傳失敗,請再按一次'); if($('art-cs') && !$('art-cv')){ modalClose(); studioOpen(); } });
+}
+function wkMovePick(rec){
+  var me = A.guest ? '' : A.uid, a = acctList().filter(function(x){ return x.u !== rec.uid; }), h, i, u = user();
+  if(me && me !== rec.uid && !a.some(function(x){ return x.u === me; })) a.unshift({ u: me, n: uName(u) });
+  h = '<h3>🔀 轉移作品</h3><div style="text-align:center"><img src="' + rec.thumb + '" alt="" style="max-width:50%;max-height:26vmin;background:#fff;border:.4vmin solid #3a2f45;border-radius:1.2vmin"></div><p>要把「<b>' + esc(rec.title || '我的作品') + '</b>」轉到哪一個帳號?<br><span class="asub">轉移是「搬過去」,原本這裡就不會再有這件作品。下面列的是在這台平板用過創藝工坊的帳號。</span></p>';
+  if(!a.length) h += '<p class="bad">這台平板還沒有其他帳號用過創藝工坊。請要接收的同學先在這台登入、打開一次創藝工坊,再回來轉移。</p>';
+  for(i = 0; i < a.length; i++) h += '<button class="abtn ' + (a[i].u === me ? 'go' : 'ghost') + '" data-mvto="' + i + '" style="display:block;width:100%;margin:.6vmin 0;text-align:left">👤 ' + esc(a[i].n || '(沒有名字的帳號)') + (a[i].u === me ? '(我自己)' : '') + '</button>';
+  modal(h, [{ t: '取消', cls: 'ghost', cb: studioOpen }], { onOpen: function(m){ m.onclick = function(e){ var t = upFind(e.target, 'data-mvto'), x; if(!t) return; x = a[+t.getAttribute('data-mvto')]; if(!x) return;
+    confirmBox('把「' + esc(rec.title || '我的作品') + '」轉給 <b>' + esc(x.n || '這個帳號') + '</b>?' + (x.u === me ? '' : '<br>轉過去以後這裡就沒有了;對方在這台登入創藝工坊時會自動存到他的雲端。'), function(ok){ if(!ok){ studioOpen(); return; }
+      wkMove(rec, x.u, function(r){ if(!r){ toast('轉移失敗,這台平板的空間可能不夠'); studioOpen(); return; } sfx('sfx-coin', 0.35); toast('🔀 已轉給 ' + (x.n || '對方') + (x.u === me ? ',也上傳到雲端了 ☁' : '')); studioOpen(); }); }); }; } });
+}
+/* 搬一件:放到目標帳號的鍵(id 撞到就換新 id)⇒ 刪掉原本的(原本是登入帳號 ⇒ 雲端那份也刪、留墓碑)⇒ 目標是自己 ⇒ 立刻上雲端。cb(新紀錄|null) */
+function wkMove(rec, toUid, cb){
+  var nr = {}, k, fromUid = rec.uid;
+  for(k in rec){ if(rec.hasOwnProperty(k)) nr[k] = rec[k]; }
+  nr.uid = toUid; nr.t = now(); nr.stamp = fmtStamp();
+  idbGet(toUid + '|' + rec.id, function(ex){
+    nr.id = ex ? ('w' + now().toString(36) + Math.random().toString(36).slice(2, 5)) : rec.id;
+    idbPut(toUid + '|' + nr.id, nr, function(ok){
+      if(!ok){ cb(null); return; }
+      idbDel(fromUid + '|' + rec.id, function(){
+        if(fromUid === A.uid && !A.guest) cloudWorkDel(rec.id);
+        if(toUid === A.uid && !A.guest) cloudWorkPut(nr);
+        cb(nr);
+      });
+    });
+  });
+}
+function wkGuestMoveAll(){
+  if(A.guest || !ownerOk()){ toast('要先登入自己的帳號'); return; }
+  idbList('guest|w', function(gl){
+    var a = gl.filter(function(r){ return r && r.uid === 'guest' && r.id; }), left = a.length, okN = 0;
+    if(!a.length){ toast('這台沒有訪客作品了'); studioOpen(); return; }
+    confirmBox('把這台平板上 <b>' + a.length + '</b> 件「訪客」作品全部搬到<b>你的帳號</b>(' + esc(uName(user())) + ')?<br>搬過來會自動上傳雲端,換平板也找得到。<br><span class="asub">如果有別人用訪客畫的作品,請不要搬,改用每件作品的「🔀 轉移」。</span>', function(ok){
+      if(!ok){ studioOpen(); return; }
+      toast('🔀 搬移中…');
+      a.forEach(function(r){ wkMove(r, A.uid, function(nr){ if(nr) okN++; left--; if(left === 0){ sfx('sfx-coin', 0.4); toast('🔀 搬好 ' + okN + ' 件訪客作品到你的帳號' + (okN < a.length ? '(' + (a.length - okN) + ' 件失敗,可以再按一次)' : '') + ',正在上傳雲端 ☁'); studioOpen(); } }); });
+    });
+  });
 }
 /* ══ ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)══
    沿用比賽/每週主題同一套雲端(artEvents,type:'hw')⇒ Firestore/Storage 規則不用改:
@@ -3922,7 +3985,13 @@ function ratioPick(){
 window.ARTW = { ver: ART_VER, enter: function(){ enter(); setTimeout(idbSweep, 4000); }, onUser: onUser, isOn: function(){ return A.on; },
   busy: function(){ return !!(A.on && (A.cv || A.lv)); },   /* ★ v1.3.3 正在畫圖/闖關 ⇒ 小遊戲本體的自動更新不打斷(改頂部提示) */
   flush: function(){ try{ if(A.on && isDirty()) saveNow(); }catch(e){} },
+  /* ★ v1.4.14 被別台登入(小遊戲 v1.585.0):關畫布(立刻存草稿＋送雲端)、送出排隊的草稿、進度立刻上雲,完成才回呼(最多 8 秒) */
+  flushAll: function(cb){ var done = false; function fin(){ if(done) return; done = true; if(cb) cb(); }
+    try{ if(A.cv && A.cv.close) A.cv.close(true); }catch(e){}
+    try{ cloudDraftFlush(); }catch(e){}
+    try{ if(A.on && A.save && !A.guest && ownerOk() && (isDirty() || (A.led && A.led.length))){ clearTimeout(A.wt); A.wt0 = 0; localWrite(false); cloudSync(function(){ fin(); }); setTimeout(fin, 8000); return; } }catch(e){}
+    fin(); },
   _mapBad: function(){ if(A.mapBad) return; A.mapBad = true; try{ if(A.screen === 'hub' && !$('art-modal')) paintHub(); }catch(e){} },   /* ★ v1.1.4 地圖圖片載不到 ⇒ 退回 SVG 村子 */
   _test: { canvasOpen: canvasOpen, lvStart: lvStart, demoOk: demoOk, demoDraw: demoDraw, merge: merge, norm: norm, resEarned: resEarned, evalDraw: evalDraw, weekKey: weekKey, dayKey: dayKey, dayAdd: dayAdd, A: A, SRV: SRV, DEV: DEV, ptsAdd: ptsAdd, ptsSanitize: ptsSanitize, cloudDoc: cloudDoc,
-    dailyList: dailyList, dailyHit: dailyHit, subjectCheck: subjectCheck, dotCount: dotCount, paintInfo: paintInfo, quizShuffle: quizShuffle, liteAuto: liteAuto, hasCard: hasCard, weekPts: weekPts, srvNow: srvNow, cloudSync: cloudSync, evRefresh: evRefresh, svgStyle: svgStyle, svgPrinciple: svgPrinciple, lvStart: lvStart, canvasOpen: canvasOpen, studioOpen: studioOpen, perfPts: perfPts, capNow: capNow, hwOpenList: hwOpenList, hwPick: hwPick, hwSubmit: hwSubmit, hwWall: hwWall, wkRender: wkRender, gmPanel: gmPanel } };
+    dailyList: dailyList, dailyHit: dailyHit, subjectCheck: subjectCheck, dotCount: dotCount, paintInfo: paintInfo, quizShuffle: quizShuffle, liteAuto: liteAuto, hasCard: hasCard, weekPts: weekPts, srvNow: srvNow, cloudSync: cloudSync, evRefresh: evRefresh, svgStyle: svgStyle, svgPrinciple: svgPrinciple, lvStart: lvStart, canvasOpen: canvasOpen, studioOpen: studioOpen, perfPts: perfPts, capNow: capNow, hwOpenList: hwOpenList, hwPick: hwPick, hwSubmit: hwSubmit, hwWall: hwWall, wkRender: wkRender, gmPanel: gmPanel, wkMove: wkMove, wkGuestMoveAll: wkGuestMoveAll, wkMovePick: wkMovePick, wkUpload: wkUpload, acctList: acctList, acctNote: acctNote, idbPut: idbPut, idbList: idbList } };
 })();

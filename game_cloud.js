@@ -1705,6 +1705,9 @@
         catch(e3) { console.warn('[Session] 建立失敗', e3); }
       }
     }
+    // ★ v5.602.0 一個帳號一台裝置(老師「登入冒險模式、小遊戲、荒島、創藝工坊時,其他裝置有未登出的任意遊戲都要先…登出、備份到雲端」):
+    //   另寫一份小小的登入權記號 players/{uid}/saves/sess,小遊戲(荒島/創藝工坊/設計師,v1.585.0 起)監聽它就知道別台登入了(主檔太大,小遊戲不聽主檔)。
+    try{ if(window._sessionClaimConfirmed === true && window._sessionClaimConfirmedFor === uid) setDoc(doc(_fbDb, 'players', uid, 'saves', 'sess'), { sid: String(sessionId), at: Date.now(), src: 'main' }).catch(function(){}); }catch(_eSm){}
   };
 
   // 心跳更新（保持 session 活躍）
@@ -2456,6 +2459,8 @@
         // 上一台最後一次存檔已超過 40 分鐘(還開著的裝置 30 分鐘沒動作就會被強制登出)⇒ 那台早就不在線上,不用等
         //   ★ v5.584.0 上一台是 GM「保持登入」⇒ 不會被閒置登出,很久沒存檔也可能還開著 ⇒ 一定等它交接
         if(!prev.keep && prev.saveSid === prev.sid && prev.savedAt > 0 && (Date.now() - prev.savedAt) > 40 * 60 * 1000){ resolve('none_idle'); return; }
+        // ★ v5.602.0 上一台是小遊戲(登入權編號 mg 開頭,開著時每 5 分鐘報到 sessionAt)且 12 分鐘沒報到 ⇒ 早就關了,不用等
+        if(!prev.keep && /^mg/.test(String(prev.sid)) && prev.sessionAt > 0 && (Date.now() - prev.sessionAt) > 12 * 60 * 1000){ resolve('none_idle'); return; }
         if(typeof onSnapshot !== 'function' || typeof _fbDb === 'undefined' || !_fbDb){ resolve('none'); return; }
       }catch(_){ resolve('none'); return; }
       var _cute = (window._artStyle === 'cute');
@@ -26317,7 +26322,7 @@
           const _r = await window._artRank.claimMyAward();
           if(_r && _r.why && _r.why.length){
             const _msg = '🎨 上週創藝工坊排行獎勵已自動入帳!(' + _r.why.join('、') + ')\n'
-              + '💰 ' + (_r.coins || 0) + ' 知識幣' + (_r.crystals ? ' / 🔮 ' + _r.crystals + ' 召喚水晶' : '') + (_r.books ? ' / 📖 ' + _r.books + ' 豪華經驗書' : '') + (_r.cst ? ' / ⭐ SSR 自選命星 ×' + _r.cst : '')
+              + '💰 ' + (_r.coins || 0) + ' 知識幣' + (_r.crystals ? ' / 🔮 ' + _r.crystals + ' 召喚水晶' : '') + (_r.books ? ' / 📖 ' + _r.books + ' 豪華經驗書' : '') + (_r.ssrPick ? ' / 🌟 SSR 自選召喚卷 ×' + _r.ssrPick : '') + (_r.srPick ? ' / ✨ SR 自選召喚卷 ×' + _r.srPick : '')   /* ★ v5.602.0 */
               + '\n🏝 荒島的貝幣獎勵,進荒島就會自動領。';
             if(typeof _showInGameToast === 'function') _showInGameToast(_msg, '#f8b4e0', 8000);
             else console.log('[創藝排行領獎]', _msg);
@@ -31942,7 +31947,10 @@
       const CLAIM_DOC = (uid, wk) => doc(_fbDb, 'minigameRankClaims', uid + '_art' + wk);
       const _KEEP = 4;
       const _ADMINS = ['clarebox123@gmail.com', 'clarebox123@lsps.tp.edu.tw', 'asemia@gmail.com'];
-      const _PERSONAL = [ [1, { coins: 100000, crystals: 5, books: 3, cst: 1 }], [3, { coins: 70000, crystals: 3, books: 2 }], [10, { coins: 50000, crystals: 2, books: 2 }],
+      // ★ v5.602.0(2026-12-07・老師「創藝工坊每週排行榜的獎勵「ssr自選命星」改成ssr自選召喚卷,這也可以選重複的獲得命星。第2-3名可增加獲得sr自選召喚卷」)
+      //   第 1 名 SSR 自選命星 → 🌟 SSR 自選召喚卷 1 張(ssrPick);第 2~3 名加 ✨ SR 自選召喚卷 1 張(srPick)。自選卷選已收錄的英雄 = 換 1 顆命星(召喚星空既有規則)。
+      //   券和金幣/水晶/書在同一個 transaction 進背包(跨裝置/多分頁不會重複);另記召喚卷帳本(ev:grant)供 GM 救援對帳。
+      const _PERSONAL = [ [1, { coins: 100000, crystals: 5, books: 3, ssrPick: 1 }], [3, { coins: 70000, crystals: 3, books: 2, srPick: 1 }], [10, { coins: 50000, crystals: 2, books: 2 }],
                           [30, { coins: 30000, crystals: 1, books: 1 }], [50, { coins: 10000, crystals: 0, books: 1 }] ];
       const _CLASS = [ { coins: 30000, crystals: 2 }, { coins: 20000, crystals: 1 }, { coins: 10000, crystals: 1 } ];
       const _STAR = { coins: 20000, crystals: 1 };
@@ -31958,9 +31966,9 @@
       }
       // ── 純函式:一個人的結算格 → 大對抗獎勵(可單元測試) ──
       function rewardOf(e){
-        const o = { coins: 0, crystals: 0, books: 0, cst: 0, why: [] };
+        const o = { coins: 0, crystals: 0, books: 0, ssrPick: 0, srPick: 0, why: [] };   // ★ v5.602.0 cst(命星)改 ssrPick/srPick(自選召喚卷)
         if(!e) return o;
-        const add = (x, w) => { o.coins += x.coins || 0; o.crystals += x.crystals || 0; o.books += x.books || 0; o.cst += x.cst || 0; o.why.push(w); };
+        const add = (x, w) => { o.coins += x.coins || 0; o.crystals += x.crystals || 0; o.books += x.books || 0; o.ssrPick += x.ssrPick || 0; o.srPick += x.srPick || 0; o.why.push(w); };
         const r = e.r | 0, c = e.c | 0, s = e.s | 0;
         if(r > 0){ for(const [mx, x] of _PERSONAL){ if(r <= mx){ add(x, '個人榜第 ' + r + ' 名'); break; } } }
         if(c >= 1 && c <= 3) add(_CLASS[c - 1], '班級榜第 ' + c + ' 名');
@@ -32086,6 +32094,8 @@
             const bp = Object.assign({}, (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {});
             if(rw.crystals) bp['summon_crystal'] = Math.min(99, (bp['summon_crystal'] || 0) + rw.crystals);
             if(rw.books) bp['hero_exp_book_deluxe'] = Math.min(999, (bp['hero_exp_book_deluxe'] || 0) + rw.books);
+            if(rw.ssrPick) bp['summon_ticket_ssr_pick'] = (parseInt(bp['summon_ticket_ssr_pick'], 10) || 0) + rw.ssrPick;   // ★ v5.602.0
+            if(rw.srPick) bp['summon_ticket_sr_pick'] = (parseInt(bp['summon_ticket_sr_pick'], 10) || 0) + rw.srPick;       // ★ v5.602.0
             const nc = Object.assign({}, claimed); nc[wk] = Date.now();
             tx.set(CLAIM_DOC(uid, wk), { uid: uid, weekKey: 'art' + wk, rank: mine.r | 0, gid: 'art', at: Date.now() });
             tx.set(PLAYER_DOC(uid), { knowledgeCoins: (data.knowledgeCoins || 0) + rw.coins, playerBackpack: bp, playerBackpack_s: JSON.stringify(bp), artRankClaimed: nc }, { merge: true });
@@ -32099,19 +32109,17 @@
             if(typeof _playerBackpack === 'object' && _playerBackpack){
               if(rw.crystals) _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal'] || 0) + rw.crystals);
               if(rw.books) _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe'] || 0) + rw.books);
+              if(rw.ssrPick) _playerBackpack['summon_ticket_ssr_pick'] = (parseInt(_playerBackpack['summon_ticket_ssr_pick'], 10) || 0) + rw.ssrPick;   // ★ v5.602.0
+              if(rw.srPick) _playerBackpack['summon_ticket_sr_pick'] = (parseInt(_playerBackpack['summon_ticket_sr_pick'], 10) || 0) + rw.srPick;
             }
+            try{ if(typeof window._recordTicketLedger === 'function'){ if(rw.ssrPick) window._recordTicketLedger('grant', 'summon_ticket_ssr_pick', rw.ssrPick, 'artRank_' + wk); if(rw.srPick) window._recordTicketLedger('grant', 'summon_ticket_sr_pick', rw.srPick, 'artRank_' + wk); } }catch(_eTl){}   // ★ v5.602.0 召喚卷帳本
             if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
             if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
             const why = '創藝工坊週排行獎勵(' + rw.why.join('、') + ')';
             if(typeof _logCrystalTx === 'function' && rw.crystals) _logCrystalTx(rw.crystals, why);
             if(typeof _logCoinTx === 'function' && rw.coins) _logCoinTx(rw.coins, why);
           }catch(_se){ console.warn('[ArtRank claim] 本地同步', _se); }
-          // 第 1 名:SSR 自選命星(固定單號,重跑不重複;失敗只記錄,其他獎勵已入帳)
-          if(rw.cst > 0){
-            try{
-              if(typeof window._fbCstGrantMany === 'function') await window._fbCstGrantMany(uid, [{ k: '#pick_SSR', n: rw.cst }], { by: 'artRank', why: '創藝工坊週排行第 1 名', idBase: 'c_artRank_' + wk, quiet: true });
-            }catch(_ec){ console.warn('[ArtRank] 命星發放失敗(其他獎勵已入帳)', _ec); }
-          }
+          // ★ v5.602.0 第 1 名原本另發 SSR 自選命星(_fbCstGrantMany),改成 SSR 自選召喚卷,已在上面同一個 transaction 進背包
           return Object.assign({ weekKey: wk }, rw);
         }catch(e){
           if(e && e.code === 'permission-denied') console.warn('[ArtRank] 認領文件寫入被 rules 拒絕 → 本次不發獎,下次登入再試');
