@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.2.9' };   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.3.0' };   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -168,6 +168,26 @@ function prune(v, closed, minDeg){ var ch = true, i, a, b, c, ang, n;
       ang = Math.abs(Math.atan2(a.y - b.y, a.x - b.x) - Math.atan2(c.y - b.y, c.x - b.x)) * 180 / Math.PI; if(ang > 180) ang = 360 - ang;
       if(ang > 180 - minDeg){ v.splice(i, 1); ch = true; break; } } }
   return v; }
+/* ★ v1.3.0 套圓:回傳弧線形狀或 null(p = 重新取樣過的點) */
+function fitArc(p, diag){
+  var n = p.length, c = centroid(p), i, x, y, z, Sxx = 0, Syy = 0, Sxy = 0, Sxz = 0, Syz = 0, Sz = 0, det, D, E, cx, cy, r, err = 0, a0, a1, prev, sw = 0, da, out = [], m, t;
+  for(i = 0; i < n; i++){ x = p[i].x - c.x; y = p[i].y - c.y; z = x * x + y * y; Sxx += x * x; Syy += y * y; Sxy += x * y; Sxz += x * z; Syz += y * z; Sz += z; }
+  /* 解 [Sxx Sxy][D] = -[Sxz]、[Sxy Syy][E] = -[Syz](中心化後 x、y 平均是 0) */
+  det = Sxx * Syy - Sxy * Sxy; if(Math.abs(det) < 1e-9) return null;
+  D = -(Sxz * Syy - Syz * Sxy) / det; E = -(Sxx * Syz - Sxy * Sxz) / det;
+  cx = -D / 2; cy = -E / 2; r = Math.sqrt(cx * cx + cy * cy + Sz / n); cx += c.x; cy += c.y;
+  if(!(r > 6) || r > diag * 4) return null;   /* 半徑太大 ⇒ 幾乎是直線(交給直線/折線) */
+  for(i = 0; i < n; i++) err += Math.abs(dist(p[i], { x: cx, y: cy }) - r); err /= n;
+  if(err > r * 0.07 || err > diag * 0.045) return null;
+  /* 累計轉過的角度(方向照手畫的方向) */
+  prev = Math.atan2(p[0].y - cy, p[0].x - cx); a0 = prev;
+  for(i = 1; i < n; i++){ t = Math.atan2(p[i].y - cy, p[i].x - cx); da = t - prev; if(da > Math.PI) da -= 2 * Math.PI; if(da < -Math.PI) da += 2 * Math.PI; sw += da; prev = t; }
+  if(Math.abs(sw) < 25 * Math.PI / 180 || Math.abs(sw) > 330 * Math.PI / 180) return null;
+  m = Math.max(12, Math.ceil(Math.abs(sw) * r / 6)); if(m > 90) m = 90;
+  for(i = 0; i <= m; i++){ t = a0 + sw * i / m; out.push({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r }); }
+  a1 = a0 + sw;
+  return { k: 'poly', pts: out, closed: false, arc: { cx: cx, cy: cy, r: r, a0: a0, a1: a1 }, n: '弧線' };
+}
 K.recog = function(raw){
   if(!raw || raw.length < 4) return null;
   var L = plen(raw), p, c, i, closed, diag, mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9, sxx = 0, syy = 0, sxy = 0, dx, dy, th, ux, uy, a, b, err, v, e2, ce, ang, sh;
@@ -180,10 +200,13 @@ K.recog = function(raw){
     /* 直線:每一點離頭尾連線都很近 */
     var md = 0; for(i = 0; i < p.length; i++){ e2 = segDist(p[i], p[0], p[p.length - 1]); if(e2 > md) md = e2; }
     if(md < Math.max(6, dist(p[0], p[p.length - 1]) * 0.07)) return { k: 'line', a: { x: raw[0].x, y: raw[0].y }, b: { x: raw[raw.length - 1].x, y: raw[raw.length - 1].y }, n: '直線' };
+    /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)弧線辨識(原本這裡直接 return null):
+       用最小平方法套一個圓(Kasa 法),每一點離圓周都很近、而且彎過的角度在 25°~330° 之間 ⇒ 弧線。
+       要在「折線」之前判斷(弧線簡化後也常常只剩 3~5 個轉角)。回傳 k:'poly' 開放折線(沿圓弧取點),兩邊程式不用新增形狀種類就能畫。 */
+    var arc = fitArc(p, diag); if(arc) return arc;
     v = prune(dp(p, diag * 0.06), false, 25);
     if(v.length >= 3 && v.length <= 6) return { k: 'poly', pts: v, closed: false, n: '折線' };
-    /* 弧線:用圓去套 */
-    c = centroid(p); return null;
+    return null;
   }
   /* 封閉:先用主軸(PCA)套橢圓,誤差小就是圓/橢圓;不然找轉角當多邊形 */
   c = centroid(p);
@@ -222,7 +245,7 @@ K.recog = function(raw){
   }
   return { k: 'poly', pts: v, closed: true, n: v.length === 5 ? '五邊形' : v.length === 6 ? '六邊形' : '多邊形' };
 };
-K.shapeCopy = function(s){ var o = {}, k, i; for(k in s){ if(s.hasOwnProperty(k)) o[k] = s[k]; } if(s.pts){ o.pts = []; for(i = 0; i < s.pts.length; i++) o.pts.push({ x: s.pts[i].x, y: s.pts[i].y }); } if(s.a) o.a = { x: s.a.x, y: s.a.y }; if(s.b) o.b = { x: s.b.x, y: s.b.y }; return o; };
+K.shapeCopy = function(s){ var o = {}, k, i; for(k in s){ if(s.hasOwnProperty(k)) o[k] = s[k]; } if(s.pts){ o.pts = []; for(i = 0; i < s.pts.length; i++) o.pts.push({ x: s.pts[i].x, y: s.pts[i].y }); } if(s.a) o.a = { x: s.a.x, y: s.a.y }; if(s.b) o.b = { x: s.b.x, y: s.b.y }; if(s.arc) o.arc = { cx: s.arc.cx, cy: s.arc.cy, r: s.arc.r, a0: s.arc.a0, a1: s.arc.a1 }; return o; };
 /* 沿著形狀走一圈的點(給各自的筆刷照原本的質感重畫一次) */
 K.shapePts = function(s, step){
   var o = [], i, j, n, a, b, t, c, cs, sn, pts;
@@ -236,17 +259,56 @@ K.shapePts = function(s, step){
 };
 K.shapeCenter = function(s){ if(s.k === 'line') return { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 }; if(s.k === 'ellipse') return { x: s.cx, y: s.cy }; return centroid(s.pts); };
 /* 辨識完手還沒放開:繼續拖可以調整 — 直線拉另一端;圓/橢圓放大縮小;多邊形放大縮小+轉方向(以中心為準) */
-K.shapeAdjust = function(s0, p0, p){
+/* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)QuickShape 吸附:辨識完、另一指按住 ⇒
+   直線吸到 45° 倍數(長度不變)、圓/橢圓變正圓、四邊形變正方形、三角形/多邊形變正多邊形(角度吸到 15° 倍數)、折線每段吸 45°、弧線吸成 90°/180°/270° 的正圓弧 */
+function snapAng(a, st){ return Math.round(a / st) * st; }
+K.shapeSnap = function(s0){
+  var s = K.shapeCopy(s0), c, i, n, L, a, rr, q, pts, A, st;
+  if(s.k === 'line'){ L = dist(s.a, s.b); a = snapAng(Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x), Math.PI / 4); s.b = { x: s.a.x + Math.cos(a) * L, y: s.a.y + Math.sin(a) * L }; return s; }
+  if(s.k === 'ellipse'){ rr = (s.rx + s.ry) / 2; s.rx = s.ry = rr; s.rot = 0; s.n = '正圓'; return s; }
+  if(!s.pts || s.pts.length < 2) return s;
+  if(s.arc){ A = s.arc; st = Math.PI / 2; a = A.a1 - A.a0; a = (a < 0 ? -1 : 1) * Math.max(st, snapAng(Math.abs(a), st)); n = s.pts.length - 1; pts = [];
+    for(i = 0; i <= n; i++){ q = A.a0 + a * i / n; pts.push({ x: A.cx + Math.cos(q) * A.r, y: A.cy + Math.sin(q) * A.r }); } s.pts = pts; s.arc.a1 = A.a0 + a; return s; }
+  if(!s.closed){ pts = [{ x: s.pts[0].x, y: s.pts[0].y }];
+    for(i = 1; i < s.pts.length; i++){ L = dist(s.pts[i - 1], s.pts[i]); a = snapAng(Math.atan2(s.pts[i].y - s.pts[i - 1].y, s.pts[i].x - s.pts[i - 1].x), Math.PI / 4); pts.push({ x: pts[i - 1].x + Math.cos(a) * L, y: pts[i - 1].y + Math.sin(a) * L }); }
+    s.pts = pts; return s; }
+  n = s.pts.length; c = centroid(s.pts); rr = 0; for(i = 0; i < n; i++) rr += dist(s.pts[i], c); rr /= n;
+  a = Math.atan2(s.pts[0].y - c.y, s.pts[0].x - c.x);
+  a = n === 4 ? snapAng(a - Math.PI / 4, Math.PI / 2) + Math.PI / 4 : (n === 3 ? snapAng(a + Math.PI / 2, Math.PI * 2 / 3) - Math.PI / 2 : snapAng(a, Math.PI / 12));   /* 正方形擺正、正三角形尖端朝上 */
+  pts = []; for(i = 0; i < n; i++){ q = a + i * Math.PI * 2 / n * (polyCW(s.pts) ? 1 : -1); pts.push({ x: c.x + Math.cos(q) * rr, y: c.y + Math.sin(q) * rr }); }
+  s.pts = pts; s.n = n === 4 ? '正方形' : n === 3 ? '正三角形' : '正' + n + '邊形'; return s;
+};
+function polyCW(v){ var i, a = 0; for(i = 0; i < v.length; i++){ a += v[i].x * v[(i + 1) % v.length].y - v[(i + 1) % v.length].x * v[i].y; } return a >= 0; }
+/* ★ v1.3.0 另一指按住偵測:整頁(捕捉階段)數目前按著的指標數 ≥ 2 ⇒ 吸附;超過 6 秒沒消息的紀錄當成遺失清掉 */
+var qsPtr = {};
+K.qsSnapHeld = function(){ var k, n = 0, t = now(); for(k in qsPtr){ if(qsPtr.hasOwnProperty(k)){ if(t - qsPtr[k] > 6000) delete qsPtr[k]; else n++; } } return n >= 2; };
+if(typeof document !== 'undefined' && !document._mgpkQsPtr){ document._mgpkQsPtr = 1;
+  document.addEventListener('pointerdown', function(e){ qsPtr[e.pointerId] = now(); }, true);
+  document.addEventListener('pointermove', function(e){ if(qsPtr.hasOwnProperty(e.pointerId)) qsPtr[e.pointerId] = now(); }, true);
+  document.addEventListener('pointerup', function(e){ delete qsPtr[e.pointerId]; }, true);
+  document.addEventListener('pointercancel', function(e){ delete qsPtr[e.pointerId]; }, true); }
+/* ★ v1.3.0 snap:true/false 強制;不給 ⇒ 自動看「有沒有另一指按住」(K.qsSnapHeld) */
+K.shapeAdjust = function(s0, p0, p, snap){
+  if(snap === undefined) snap = K.qsSnapHeld();
+  var r0 = shapeAdjust0(s0, p0, p); return snap ? K.shapeSnap(r0) : r0; };
+function shapeAdjust0(s0, p0, p){
   var s = K.shapeCopy(s0), c = K.shapeCenter(s0), d0 = dist(p0, c), d1 = dist(p, c), f = d0 > 4 ? clamp(d1 / d0, 0.1, 10) : 1, r, i, cs, sn, dx, dy;
   if(s.k === 'line'){ s.b = { x: p.x, y: p.y }; return s; }
   if(s.k === 'ellipse'){ s.rx = s0.rx * f; s.ry = s0.ry * f; return s; }
   r = d0 > 4 ? Math.atan2(p.y - c.y, p.x - c.x) - Math.atan2(p0.y - c.y, p0.x - c.x) : 0; cs = Math.cos(r); sn = Math.sin(r);
   for(i = 0; i < s.pts.length; i++){ dx = (s0.pts[i].x - c.x) * f; dy = (s0.pts[i].y - c.y) * f; s.pts[i] = { x: c.x + dx * cs - dy * sn, y: c.y + dx * sn + dy * cs }; }
+  if(s.arc){ dx = (s0.arc.cx - c.x) * f; dy = (s0.arc.cy - c.y) * f; s.arc = { cx: c.x + dx * cs - dy * sn, cy: c.y + dx * sn + dy * cs, r: s0.arc.r * f, a0: s0.arc.a0 + r, a1: s0.arc.a1 + r }; }   /* ★ v1.3.0 弧線的圓心/半徑跟著縮放旋轉(吸附要用) */
   return s;
-};
+}
 /* 長按偵測器:筆畫中一直呼叫 move(x,y);同一個地方(半徑 tolPx)停住 ms 毫秒就呼叫 fire()。progress() 給畫面畫倒數圈 */
+/* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)QuickShape 長按時間 2 秒 → 0.6 秒(跟 Procreate 差不多),做成可調參數 K.qsHoldMs;
+   兩邊程式原本都寫死 holdTimer(2000, …) ⇒ 傳 2000 或不傳一律改用 K.qsHoldMs(不用改 art.js/designer.js 就生效);這台可用 localStorage mgpk_qsms(300~3000)微調 */
+K.qsHoldMs = 600;
+try{ (function(){ var v = +localStorage.getItem('mgpk_qsms'); if(v >= 300 && v <= 3000) K.qsHoldMs = v; })(); }catch(_qm){}
 K.holdTimer = function(ms, tolPx, fire){
   var H = { x: 0, y: 0, t: 0, on: false, done: false, tm: 0 };
+  if(ms == null || ms === 2000) ms = K.qsHoldMs;
+  H.ms = ms;
   H.move = function(x, y, tol){ var t2 = tol || tolPx; if(H.done) return; if(!H.on || Math.abs(x - H.x) + Math.abs(y - H.y) > t2){ H.x = x; H.y = y; H.t = now(); H.on = true; clearTimeout(H.tm); H.tm = setTimeout(function(){ if(H.on && !H.done){ H.done = true; fire(H.x, H.y); } }, ms); } };
   H.stop = function(){ clearTimeout(H.tm); H.on = false; };
   H.reset = function(){ clearTimeout(H.tm); H.on = false; H.done = false; };
@@ -312,7 +374,12 @@ K.floatDrag = function(F, st, p, mode){
     var deg = (F0.rot + f) * 180 / Math.PI, sd = Math.round(deg / 45) * 45; if(!F0.q && Math.abs(deg - sd) < 4) f = sd * Math.PI / 180 - F0.rot;   /* 接近 0/45/90 度自動吸過去 */
     if(F0.q){ cs = Math.cos(f); sn = Math.sin(f); F.q = F0.q.map(function(o){ var x = o.x - c0.x, y = o.y - c0.y; return { x: c0.x + x * cs - y * sn, y: c0.y + x * sn + y * cs }; }); } else F.rot = F0.rot + f; return; }
   if(mode === 'dist' && k.charAt(0) === 'c'){ ci = +k.charAt(1); F.q = st.Q0.map(function(o){ return { x: o.x, y: o.y }; }); F.q[ci] = { x: st.Q0[ci].x + dx, y: st.Q0[ci].y + dy }; return; }
-  if(F0.q) return;   /* 已經扭曲過:只能移動/旋轉/再拉角 */
+  /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲過再切回等比/自由,原本拉角直接 return 沒反應 ⇒
+     已經扭曲過(F.q)時:拉角 = 扭曲(只動那一角);拉邊中點 = 那條邊的兩個角一起平移 */
+  if(F0.q){ Q = st.Q0;
+    if(k.charAt(0) === 'c'){ ci = +k.charAt(1); F.q = Q.map(function(o){ return { x: o.x, y: o.y }; }); F.q[ci] = { x: Q[ci].x + dx, y: Q[ci].y + dy }; }
+    else if(k.charAt(0) === 'e'){ ci = +k.charAt(1); F.q = Q.map(function(o){ return { x: o.x, y: o.y }; }); F.q[ci] = { x: Q[ci].x + dx, y: Q[ci].y + dy }; F.q[(ci + 1) % 4] = { x: Q[(ci + 1) % 4].x + dx, y: Q[(ci + 1) % 4].y + dy }; }
+    return; }
   cs = Math.cos(F0.rot); sn = Math.sin(F0.rot); Q = st.Q0;
   if(k.charAt(0) === 'c'){ ci = +k.charAt(1); O = Q[(ci + 2) % 4];
     du0 = (Q[ci].x - O.x) * cs + (Q[ci].y - O.y) * sn; dv0 = -(Q[ci].x - O.x) * sn + (Q[ci].y - O.y) * cs;
@@ -331,8 +398,8 @@ K.floatFlip = function(F, axis){ var q;
   if(axis === 'h') F.sx = -F.sx; else F.sy = -F.sy; };
 K.floatRot90 = function(F){ if(F.q){ var c = centroid(F.q); F.q = F.q.map(function(o){ return { x: c.x - (o.y - c.y), y: c.y + (o.x - c.x) }; }); return; } F.rot += Math.PI / 2; };
 /* 三角形 s → d 的仿射對應,畫一塊(稍微外擴半個像素避免接縫) */
-function triDraw(ctx, img, s0, s1, s2, d0, d1, d2){
-  var den = s0.x * (s1.y - s2.y) + s1.x * (s2.y - s0.y) + s2.x * (s0.y - s1.y), a, b, c, d, e, f, cx, cy, k = 1.02;
+function triDraw(ctx, img, s0, s1, s2, d0, d1, d2, kk){
+  var den = s0.x * (s1.y - s2.y) + s1.x * (s2.y - s0.y) + s2.x * (s0.y - s1.y), a, b, c, d, e, f, cx, cy, k = kk || 1.02;   /* ★ v1.3.0 kk = 外擴倍數(精確算法退回時給 1 = 不重疊) */
   if(Math.abs(den) < 1e-6) return;
   a = (d0.x * (s1.y - s2.y) + d1.x * (s2.y - s0.y) + d2.x * (s0.y - s1.y)) / den;
   b = (d0.y * (s1.y - s2.y) + d1.y * (s2.y - s0.y) + d2.y * (s0.y - s1.y)) / den;
@@ -345,7 +412,50 @@ function triDraw(ctx, img, s0, s1, s2, d0, d1, d2){
   ctx.moveTo(cx + (d0.x - cx) * k, cy + (d0.y - cy) * k); ctx.lineTo(cx + (d1.x - cx) * k, cy + (d1.y - cy) * k); ctx.lineTo(cx + (d2.x - cx) * k, cy + (d2.y - cy) * k); ctx.closePath(); ctx.clip();
   ctx.transform(a, b, c, d, e, f); ctx.drawImage(img, 0, 0); ctx.restore(); }
 function bil(q, u, v){ var tx = q[0].x + (q[1].x - q[0].x) * u, ty = q[0].y + (q[1].y - q[0].y) * u, bx = q[3].x + (q[2].x - q[3].x) * u, by = q[3].y + (q[2].y - q[3].y) * u; return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v }; }
-/* 把浮動圖片畫到 ctx(ctx 目前的座標系 = 畫布座標);fine = 交出去時用細一點的網格 */
+/* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲「✅ 確認」改用精確算法(修:確定後出現格狀細線)
+   根因:三角形剪裁區外擴 1.02 倍,相鄰三角形重疊處被畫兩次 ⇒ 半透明的地方多一條較深的格線。
+   做法:逐像素「反向雙線性」— 每個目標像素反推它在原圖的 (u,v),再對原圖做雙線性取樣(預乘 alpha,邊緣自然反鋸齒),
+   每個像素只寫一次 ⇒ 沒有重疊、沒有縫。先畫到外框大小的暫存畫布,再 drawImage 回去(globalAlpha/阿爾法鎖定等合成設定照常有效)。
+   拖曳中的預覽(fine=false)維持原本的快速三角形網格。呼叫點:minigame_art.js 變形確認(PK.floatDraw(tgt…, F, true))、minigame_designer.js(PK.floatDraw(tc…, f.F, true))。
+   原圖讀不到像素(跨網域)或範圍太大(> 1600 萬像素)⇒ 退回不外擴的網格畫法。 */
+function cr2(ax, ay, bx, by){ return ax * by - ay * bx; }
+function warpExact(ctx, F){
+  var q = F.q, w = F.w, h = F.h, sd, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, bw, bh, cw = 0, ch = 0, tf = null, out, ox, od, ex, ey, fx, fy, gx, gy, k2, px, py, hx, hy, k0, k1, u, v, disc, sq, v1, v2, den, sx, sy, ix, iy, tx, ty, a00, a10, a01, a11, o, j, R, G, B, A, wgt, pp, okp;
+  for(i = 0; i < 4; i++){ x0 = Math.min(x0, q[i].x); y0 = Math.min(y0, q[i].y); x1 = Math.max(x1, q[i].x); y1 = Math.max(y1, q[i].y); }
+  x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; x1 = Math.ceil(x1) + 1; y1 = Math.ceil(y1) + 1;
+  try{ tf = ctx.getTransform ? ctx.getTransform() : null; }catch(_t){ tf = null; }
+  if(tf && tf.a === 1 && tf.b === 0 && tf.c === 0 && tf.d === 1 && ctx.canvas){   /* 畫布座標 = 像素座標 ⇒ 只算畫布裡看得到的部分 */
+    cw = ctx.canvas.width; ch = ctx.canvas.height; x0 = Math.max(x0, -Math.round(tf.e)); y0 = Math.max(y0, -Math.round(tf.f)); x1 = Math.min(x1, cw - Math.round(tf.e)); y1 = Math.min(y1, ch - Math.round(tf.f)); }
+  bw = x1 - x0; bh = y1 - y0; if(bw < 1 || bh < 1) return true;
+  if(bw * bh > 16000000) return false;
+  try{ sd = F.c.getContext('2d').getImageData(0, 0, w, h).data; }catch(_s){ return false; }
+  out = document.createElement('canvas'); out.width = bw; out.height = bh; ox = out.getContext('2d'); od = ox.createImageData(bw, bh); var odd = od.data;
+  ex = q[1].x - q[0].x; ey = q[1].y - q[0].y; fx = q[3].x - q[0].x; fy = q[3].y - q[0].y; gx = q[0].x - q[1].x + q[2].x - q[3].x; gy = q[0].y - q[1].y + q[2].y - q[3].y;
+  k2 = cr2(gx, gy, fx, fy);
+  function tex(X, Y){ return (X < 0 || Y < 0 || X >= w || Y >= h) ? 0 : 1; }
+  for(j = 0; j < bh; j++){ py = y0 + j + 0.5;
+    for(i = 0; i < bw; i++){ px = x0 + i + 0.5; hx = px - q[0].x; hy = py - q[0].y;
+      k1 = cr2(ex, ey, fx, fy) + cr2(hx, hy, gx, gy); k0 = cr2(hx, hy, ex, ey); okp = false;
+      /* p = q0 + u·e + v·f + u·v·g ⇒ v 的二次式 k2·v² + k1·v + k0 = 0 */
+      if(Math.abs(k2) < 1e-7){ if(Math.abs(k1) < 1e-9) continue; v = -k0 / k1; den = ex + gx * v; u = Math.abs(den) > 1e-7 ? (hx - fx * v) / den : (hy - fy * v) / (ey + gy * v || 1e-7); okp = true; }
+      else { disc = k1 * k1 - 4 * k0 * k2; if(disc < 0) continue; sq = Math.sqrt(disc);
+        for(pp = 0; pp < 2 && !okp; pp++){ v = pp === 0 ? (-k1 - sq) / (2 * k2) : (-k1 + sq) / (2 * k2);
+          den = ex + gx * v; u = Math.abs(den) > Math.abs(ey + gy * v) ? (hx - fx * v) / den : (hy - fy * v) / ((ey + gy * v) || 1e-7);
+          if(u > -0.02 && u < 1.02 && v > -0.02 && v < 1.02) okp = true; } }
+      if(!okp) continue;
+      sx = u * w - 0.5; sy = v * h - 0.5;
+      if(sx < -1 || sy < -1 || sx > w || sy > h) continue;
+      ix = Math.floor(sx); iy = Math.floor(sy); tx = sx - ix; ty = sy - iy;
+      R = 0; G = 0; B = 0; A = 0;
+      /* 四個鄰點雙線性(預乘 alpha;原圖外面當透明 ⇒ 邊緣自然淡出) */
+      for(pp = 0; pp < 4; pp++){ var X = ix + (pp & 1), Y = iy + (pp >> 1); if(!tex(X, Y)) continue;
+        wgt = ((pp & 1) ? tx : 1 - tx) * ((pp >> 1) ? ty : 1 - ty); if(wgt <= 0) continue; o = (Y * w + X) * 4; a00 = sd[o + 3] * wgt;
+        R += sd[o] * a00; G += sd[o + 1] * a00; B += sd[o + 2] * a00; A += a00; }
+      if(A < 0.5) continue;
+      o = (j * bw + i) * 4; odd[o] = R / A; odd[o + 1] = G / A; odd[o + 2] = B / A; odd[o + 3] = A; } }
+  ox.putImageData(od, 0, 0); ctx.drawImage(out, x0, y0); return true;
+}
+/* 把浮動圖片畫到 ctx(ctx 目前的座標系 = 畫布座標);fine = 交出去時(✅ 確認)用精確算法 */
 K.floatDraw = function(ctx, F, fine, alpha){
   ctx.save(); if(alpha != null) ctx.globalAlpha = alpha;
   if(!F.q){ ctx.translate(F.tx, F.ty); ctx.rotate(F.rot); ctx.scale(F.sx, F.sy); ctx.drawImage(F.c, -F.w / 2, -F.h / 2); ctx.restore(); return; }
@@ -353,10 +463,11 @@ K.floatDraw = function(ctx, F, fine, alpha){
   /* 剛好是平行四邊形 ⇒ 一次畫完(沒有接縫) */
   if(Math.abs(q[0].x + q[2].x - q[1].x - q[3].x) < 0.5 && Math.abs(q[0].y + q[2].y - q[1].y - q[3].y) < 0.5){
     ctx.transform((q[1].x - q[0].x) / w, (q[1].y - q[0].y) / w, (q[3].x - q[0].x) / h, (q[3].y - q[0].y) / h, q[0].x, q[0].y); ctx.drawImage(F.c, 0, 0); ctx.restore(); return; }
+  if(fine){ var okW = false; try{ okW = warpExact(ctx, F); }catch(_w){ okW = false; } if(okW){ ctx.restore(); return; } }   /* ★ v1.3.0 確認 = 精確算法 */
   for(j = 0; j < n; j++){ v0 = j / n; v1 = (j + 1) / n;
     for(i = 0; i < n; i++){ u0 = i / n; u1 = (i + 1) / n; A = bil(q, u0, v0); B = bil(q, u1, v0); C = bil(q, u1, v1); D = bil(q, u0, v1);
-      triDraw(ctx, F.c, { x: u0 * w, y: v0 * h }, { x: u1 * w, y: v0 * h }, { x: u1 * w, y: v1 * h }, A, B, C);
-      triDraw(ctx, F.c, { x: u0 * w, y: v0 * h }, { x: u1 * w, y: v1 * h }, { x: u0 * w, y: v1 * h }, A, C, D); } }
+      triDraw(ctx, F.c, { x: u0 * w, y: v0 * h }, { x: u1 * w, y: v0 * h }, { x: u1 * w, y: v1 * h }, A, B, C, fine ? 1 : 0);
+      triDraw(ctx, F.c, { x: u0 * w, y: v0 * h }, { x: u1 * w, y: v1 * h }, { x: u0 * w, y: v1 * h }, A, C, D, fine ? 1 : 0); } }
   ctx.restore();
 };
 /* 把手(hs = 半徑,畫布單位) */
@@ -380,6 +491,27 @@ K.lassoDraw = function(ctx, pts, s){ if(!pts || pts.length < 2) return; var i; c
 /* ══ 3 色彩選擇器:外圍環 = 色相、裡面三角形 = 明度+彩度(白/黑/純色三個角)══
    K.wheel(parent, { size, hex, onChange(hex, final), gray:false })
    回傳 { set(hex), get(), el, destroy() };正在拖的時候外面 set 不會打斷手指 */
+/* ══ ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)最近 10 色 ══
+   K.recent.list() → ['#rrggbb', …](新的在前)  K.recent.push(hex) 記一筆(重複的移到最前)  K.recent.clear()
+   K.recent.bar(parent, onPick(hex)) → { el, paint(), destroy() } 一排小圓點(沒有紀錄時不佔位置);任何一處 push 後所有 bar 自動更新
+   存在 localStorage 'mgpk_recent'(創藝工坊與美術設計師共用)。K.wheel、K.wheelPop 已經內建,其他地方要記錄就呼叫 push。 */
+K.recent = (function(){
+  var KEY = 'mgpk_recent', MAX = 10, bars = [], R = {};
+  function norm(h){ h = String(h || '').toLowerCase(); if(/^#[0-9a-f]{3}$/.test(h)) h = '#' + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2) + h.charAt(3) + h.charAt(3); return /^#[0-9a-f]{6}$/.test(h) ? h : null; }
+  R.list = function(){ var a; try{ a = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){ a = []; } if(!(a instanceof Array)) a = []; return a.filter(function(x){ return !!norm(x); }).slice(0, MAX); };
+  R.push = function(hex){ var h = norm(hex), a, i; if(!h) return; a = R.list(); for(i = a.length - 1; i >= 0; i--){ if(a[i] === h) a.splice(i, 1); } a.unshift(h); a = a.slice(0, MAX);
+    try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} for(i = 0; i < bars.length; i++) bars[i].paint(); };
+  R.clear = function(){ var i; try{ localStorage.removeItem(KEY); }catch(e){} for(i = 0; i < bars.length; i++) bars[i].paint(); };
+  R.bar = function(parent, onPick){ var el = document.createElement('div'), B = { el: el };
+    el.style.cssText = 'display:flex;align-items:center;gap:.5vmin;flex-wrap:wrap;justify-content:center;margin-top:.4vmin;font:900 clamp(10px,1.5vmin,14px) sans-serif;color:#6b6178';
+    B.paint = function(){ var a = R.list(), h = '', i; if(a.length){ h = '<span title="最近用過的顏色">🕘</span>'; for(i = 0; i < a.length; i++) h += '<span data-rc="' + a[i] + '" title="' + a[i] + '" style="width:2.8vmin;height:2.8vmin;min-width:16px;min-height:16px;border-radius:50%;border:.25vmin solid #3a2f45;display:inline-block;cursor:pointer;background:' + a[i] + '"></span>'; }
+      if(el.innerHTML !== h) el.innerHTML = h; el.style.display = a.length ? 'flex' : 'none'; };
+    el.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    el.onclick = function(e){ var t = e.target; while(t && t !== el && !(t.getAttribute && t.getAttribute('data-rc'))) t = t.parentNode; if(!t || t === el) return; e.stopPropagation(); if(onPick) onPick(t.getAttribute('data-rc')); };
+    B.destroy = function(){ var i = bars.indexOf(B); if(i >= 0) bars.splice(i, 1); if(el.parentNode) el.parentNode.removeChild(el); };
+    if(parent) parent.appendChild(el); bars.push(B); B.paint(); return B; };
+  return R;
+})();
 K.wheel = function(parent, o){
   o = o || {};
   var W = { h: 0, s: 1, v: 1, drag: null, dead: false }, cv = document.createElement('canvas'), x, N, dpr = Math.min(2, window.devicePixelRatio || 1), ring = null, R0, R1, RT, cx, cy;
@@ -396,6 +528,9 @@ K.wheel = function(parent, o){
     hrow.onclick = function(e){ var t = e.target, i, hh; e.stopPropagation(); while(t && t !== hrow && !(t.getAttribute && (t.getAttribute('data-hm') || t.getAttribute('data-hh')))) t = t.parentNode; if(!t || t === hrow) return;
       if(t.getAttribute('data-hm')){ for(i = 0; i < HM.length; i++){ if(HM[i][0] === W.hm){ W.hm = HM[(i + 1) % HM.length][0]; break; } } try{ localStorage.setItem('mgpk_harm', W.hm); }catch(_s){} paint(); return; }
       hh = +t.getAttribute('data-hh'); W.h = ((hh % 360) + 360) % 360; if(W.s < 0.05) W.s = 0.8; if(W.v < 0.05) W.v = 0.8; paint(); emit(true); }; }
+  /* ★ v1.3.0 最近 10 色(Procreate「歷史」):選色器下面一排小圓點,點一下直接用;o.recent === false 不顯示;資料在 localStorage mgpk_recent(兩個編輯器共用) */
+  var rrow = null;
+  if(o.recent !== false){ rrow = K.recent.bar(parent, function(hx){ W.set(hx); emit(true); }); }
   function harmPaint(){ if(!hrow) return; var hs = harmH(), h = '', i, nm = '🎡 配色'; for(i = 0; i < HM.length; i++){ if(HM[i][0] === W.hm) nm = HM[i][1]; }
     h = '<button data-hm="1" title="色彩和諧:點一下換模式" style="font:inherit;padding:.25vmin .8vmin;border-radius:1vmin;border:.25vmin solid #3a2f45;background:' + (W.hm === 'off' ? '#fff' : '#ffd93b') + ';cursor:pointer">' + (W.hm === 'off' ? nm : '🎡 ' + nm) + '</button>';
     for(i = 0; i < hs.length; i++){ var c2 = K.hsv2hex(hs[i], Math.max(W.s, 0.15), Math.max(W.v, 0.2)); h += '<span data-hh="' + Math.round(((hs[i] % 360) + 360) % 360) + '" data-sw="' + c2 + '" title="點一下用這個顏色" style="width:3.2vmin;height:3.2vmin;border-radius:50%;border:.3vmin solid #3a2f45;display:inline-block;cursor:pointer;background:' + c2 + '"></span>'; }
@@ -408,7 +543,10 @@ K.wheel = function(parent, o){
     rx.putImageData(id, 0, 0); ring = c; }
   function verts(){ var a = W.h * Math.PI / 180; return [{ x: cx + Math.cos(a) * RT, y: cy + Math.sin(a) * RT }, { x: cx + Math.cos(a + 2.0944) * RT, y: cy + Math.sin(a + 2.0944) * RT }, { x: cx + Math.cos(a + 4.18879) * RT, y: cy + Math.sin(a + 4.18879) * RT }]; }   /* 純色、白、黑 */
   function bary(p, V){ var a = V[0], b = V[1], c = V[2], den = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y), l1 = ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / den, l2 = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / den; return [l1, l2, 1 - l1 - l2]; }
-  function triImg(){ var V = verts(), mnx = Math.floor(Math.min(V[0].x, V[1].x, V[2].x)), mxx = Math.ceil(Math.max(V[0].x, V[1].x, V[2].x)), mny = Math.floor(Math.min(V[0].y, V[1].y, V[2].y)), mxy = Math.ceil(Math.max(V[0].y, V[1].y, V[2].y)),
+  /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)三角形只跟色相、尺寸有關 ⇒ 快取起來,在三角形裡拖(只改明度彩度)不再每次重算整塊像素 */
+  var triC = null, triK = '';
+  function triImg(){ var tk = N + '_' + W.h; if(triC && triK === tk) return triC; triK = tk; triC = triImg0(); return triC; }
+  function triImg0(){ var V = verts(), mnx = Math.floor(Math.min(V[0].x, V[1].x, V[2].x)), mxx = Math.ceil(Math.max(V[0].x, V[1].x, V[2].x)), mny = Math.floor(Math.min(V[0].y, V[1].y, V[2].y)), mxy = Math.ceil(Math.max(V[0].y, V[1].y, V[2].y)),
       w = mxx - mnx + 1, h = mxy - mny + 1, id = x.createImageData(w, h), d = id.data, i, j, b, hc = K.hex2rgb(K.hsv2hex(W.h, 1, 1)), q, e, al;
     for(j = 0; j < h; j++){ for(i = 0; i < w; i++){ b = bary({ x: mnx + i + 0.5, y: mny + j + 0.5 }, V); e = Math.min(b[0], b[1], b[2]); if(e < -0.012) continue;
       al = clamp((e + 0.012) / 0.012, 0, 1); b[0] = Math.max(0, b[0]); b[1] = Math.max(0, b[1]); b[2] = Math.max(0, b[2]); var sm = b[0] + b[1] + b[2]; b[0] /= sm; b[1] /= sm;
@@ -431,12 +569,13 @@ K.wheel = function(parent, o){
   cv.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); size(); var p = pos(e), r = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
     W.drag = r >= R0 - N * 0.02 ? 'h' : 'sv'; try{ cv.setPointerCapture(e.pointerId); }catch(_){} act(e, false); });
   cv.addEventListener('pointermove', function(e){ if(!W.drag) return; e.preventDefault(); act(e, false); });
-  function up(e){ if(!W.drag) return; act(e, true); W.drag = null; }
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function(){ W.drag = null; });
+  function up(e){ if(!W.drag) return; act(e, true); W.drag = null; K.recent.push(W.get()); }   /* ★ v1.3.0 放開 = 選定 ⇒ 記進最近顏色 */
+  /* ★ v1.3.0 被系統取消(pointercancel,例如多工手勢)時也要送出 final,不然外面停在「預覽中」的顏色 */
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function(){ if(!W.drag) return; W.drag = null; emit(true); K.recent.push(W.get()); });
   W.set = function(hex){ if(W.drag) return; var hv = K.hex2hsv(hex); if(hv.s > 0.01 && hv.v > 0.01) W.h = hv.h; W.s = hv.s; W.v = hv.v; paint(); };
   W.get = function(){ return K.hsv2hex(W.h, W.s, W.v); };
   W.paint = paint;
-  W.destroy = function(){ W.dead = true; if(cv.parentNode) cv.parentNode.removeChild(cv); if(hrow && hrow.parentNode) hrow.parentNode.removeChild(hrow); };
+  W.destroy = function(){ W.dead = true; if(cv.parentNode) cv.parentNode.removeChild(cv); if(hrow && hrow.parentNode) hrow.parentNode.removeChild(hrow); if(rrow) rrow.destroy(); };
   W.set(o.hex || '#2e6fd8');
   setTimeout(paint, 0); setTimeout(paint, 120);
   return W;
@@ -454,8 +593,12 @@ K.wheelPop = function(hex, cb, title, anchor){
   w = K.wheel(box, { hex: hex, onChange: function(h){ cur = h; show(); } }); show();
   function close(){ w.destroy(); if(m.parentNode) m.parentNode.removeChild(m); }
   m.querySelector('.pkno').onclick = function(e){ e.stopPropagation(); close(); };
-  m.querySelector('.pkok').onclick = function(e){ e.stopPropagation(); close(); cb(cur); };
-  m.addEventListener('pointerdown', function(e){ if(e.target === m) close(); });
+  m.querySelector('.pkok').onclick = function(e){ e.stopPropagation(); close(); K.recent.push(cur); cb(cur); };
+  /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)點外面關閉:原本 pointerdown 就關 ⇒ 接下來的 click 穿透到底下的按鈕(誤按)。
+     改成按下與放開都在灰色背景上、在 click 時才關,並把這個 click 擋下來 */
+  var bgDown = false;
+  m.addEventListener('pointerdown', function(e){ bgDown = e.target === m; });
+  m.addEventListener('click', function(e){ if(e.target === m && bgDown){ e.stopPropagation(); e.preventDefault(); close(); } bgDown = false; });
   return m;
 };
 
@@ -487,8 +630,10 @@ K.colorDrag = function(o){
   function cancel(e){ if(!D || e.pointerId !== D.id) return; if(D.held && o.cancel) o.cancel(); clean(); }
   o.root.addEventListener('pointerdown', down, true);
   window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
-  o.root.addEventListener('click', function(e){ if(eat){ e.stopPropagation(); e.preventDefault(); eat = false; } }, true);
-  return { destroy: function(){ clean(); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); } };
+  function clk(e){ if(eat){ e.stopPropagation(); e.preventDefault(); eat = false; } }
+  o.root.addEventListener('click', clk, true);
+  /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)destroy 也移除 root 上的 pointerdown/click(原本留著 ⇒ 重開編輯器會疊好幾份) */
+  return { destroy: function(){ clean(); o.root.removeEventListener('pointerdown', down, true); o.root.removeEventListener('click', clk, true); window.removeEventListener('pointermove', move, { passive: false }); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); } };
 };
 
 /* ══ 浮動小工具列(臨界值條、變形工具列)— 掛在畫布區上方 ══ */
@@ -632,12 +777,31 @@ K.stroke = function(o){
    ④先放上去的手掌:手指還沒離開時畫布就開始畫 ⇒ 放開時不當成點擊(不會按到按鈕)
    觸控筆與滑鼠永遠不擋(筆要能點按鈕)。回傳 { busy() 現在是不是在畫, destroy() } */
 K.isPad = (function(){ try{ var ua = navigator.userAgent || ''; return /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1); }catch(e){ return false; } })();
+/* ★ v1.3.0 不受「剛畫完」限制的按鈕(依兩邊實際的標記):
+   ↶↷ = data-c / data-k / data-m / data-pz 值是 undo、redo,以及 data-wur(多視窗浮動鈕);
+   色票 = data-sw(創藝工坊)、data-pc(美術設計師)、data-hh(配色)、data-rc(最近顏色)、#art-cv-cur、#dsg-cur;其他地方要不擋可加 data-mgpk-free */
+K.palmUpMs = 200;
+function palmFree(t){ var n = 0, v, a, i, A = ['data-c', 'data-k', 'data-m', 'data-pz'], F = ['data-wur', 'data-sw', 'data-pc', 'data-hh', 'data-rc', 'data-mgpk-free'];
+  while(t && t.nodeType === 1 && n < 6){
+    for(i = 0; i < A.length; i++){ v = t.getAttribute(A[i]); if(v === 'undo' || v === 'redo') return true; }
+    for(i = 0; i < F.length; i++){ if(t.hasAttribute && t.hasAttribute(F[i])) return true; }
+    a = t.id; if(a === 'art-cv-cur' || a === 'dsg-cur') return true;
+    t = t.parentNode; n++; }
+  return false; }
+K.palmFree = palmFree;
 K.palmGuard = function(o){
   var root = o.root, inA = o.inArea, G = { draw: {}, upAt: 0, penDown: false, penAt: 0, penSeen: 0, seq: 0 }, bad = {}, tch = {}, killUntil = 0, H = [];
   if(!root || root._mgPalm) return root ? root._mgPalm : null;
   /* ★ v1.2.6(2026-12-03・老師「用過觸控筆後改用手指,除了畫線以外什麼功能鍵都點不動」)— 自救:畫布上「按著」的紀錄或「筆按著」超過 4 秒沒有任何動靜
      ⇒ 當成放開事件被系統吃掉,自動清掉;筆懸停 = 已放開;接觸面大才當手掌的判斷只在 3 分鐘內用過筆時做,門檻放寬(半徑 30px/寬 60px) */
-  function drawing(){ var k, n = now(), any = false; for(k in G.draw){ if(G.draw.hasOwnProperty(k)){ if(n - G.draw[k].at > 4000) delete G.draw[k]; else any = true; } } return any || n - G.upAt < 500; }
+  /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)畫完 0.5 秒內手指點面板會被吃掉 ⇒
+     ①「剛放開」的保護時間 0.5 秒 → 0.2 秒(K.palmUpMs 可調);0.2~0.5 秒之間只擋「離最後筆跡放開處 140px 內」的觸碰(手掌通常落在剛畫的地方旁邊)
+     ②↶↷、色票、最近顏色這些按鈕不受「剛放開」限制(palmFree 依實際標記判斷;畫布上還有東西按著時照樣擋,那才是真的手掌) */
+  function drawingNow(){ var k, n = now(), any = false; for(k in G.draw){ if(G.draw.hasOwnProperty(k)){ if(n - G.draw[k].at > 4000) delete G.draw[k]; else any = true; } } return any; }
+  function drawing(x, y){ var n = now(), dt = n - G.upAt; if(drawingNow()) return true;
+    if(dt < K.palmUpMs) return true;
+    if(dt < 500 && x != null && G.upX != null && Math.abs(x - G.upX) + Math.abs(y - G.upY) < 140) return true;
+    return false; }
   function penBusy(){ return (G.penDown && now() - G.penAt < 4000) || now() - G.penAt < 600; }
   function penRecent(){ return G.penSeen && now() - G.penSeen < 180000; }
   function inside(t){ try{ return !!inA(t); }catch(e){ return true; } }
@@ -650,10 +814,11 @@ K.palmGuard = function(o){
     if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = G.penSeen = now(); }
     if(inside(e.target)){ G.draw[e.pointerId] = { t: e.pointerType || 1, at: now() }; G.seq++; return; }
     if(e.pointerType !== 'touch' || K.penOwn(e.clientX, e.clientY)) return;   /* ★ v1.2.5 筆自己帶出來的觸碰不擋 */
-    if(drawing() || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
+    if(palmFree(e.target) && !drawingNow() && !G.penDown && !big(e)) return;   /* ★ v1.3.0 ↶↷/色票:只在畫布上真的有東西按著時才擋 */
+    if(drawing(e.clientX, e.clientY) || penBusy() || big(e)){ bad[e.pointerId] = 1; kill(e); } }, true);
   on('pointermove', function(e){ if(e.pointerType === 'pen'){ if(e.buttons || e.pressure > 0) G.penAt = now(); else G.penDown = false; } if(G.draw[e.pointerId]) G.draw[e.pointerId].at = now(); if(bad[e.pointerId]) kill(e); }, true);
   function up(e){ if(e.pointerType === 'pen'){ G.penDown = false; G.penAt = now(); }
-    if(G.draw[e.pointerId]){ delete G.draw[e.pointerId]; G.upAt = now(); }
+    if(G.draw[e.pointerId]){ delete G.draw[e.pointerId]; G.upAt = now(); G.upX = e.clientX; G.upY = e.clientY; }   /* ★ v1.3.0 記住放開位置 */
     if(bad[e.pointerId]){ delete bad[e.pointerId]; kill(e); } }
   on('pointerup', up, true); on('pointercancel', up, true);
   /* iOS:touchstart/touchend 擋掉才不會合成 click */
@@ -661,11 +826,12 @@ K.palmGuard = function(o){
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(t.touchType === 'stylus' || inside(t.target) || K.penOwn(t.clientX, t.clientY)) continue;
       r = Math.max(t.radiusX || t.webkitRadiusX || 0, t.radiusY || t.webkitRadiusY || 0);
       tch[t.identifier] = G.seq;
-      if(drawing() || penBusy() || (r >= 30 && penRecent() && !K.isPad)) rej = true; }
+      if(palmFree(t.target) && !drawingNow() && !G.penDown && !(r >= 30 && penRecent() && !K.isPad)) continue;   /* ★ v1.3.0 */
+      if(drawing(t.clientX, t.clientY) || penBusy() || (r >= 30 && penRecent() && !K.isPad)) rej = true; }
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   on('touchend', function(e){ var i, t, rej = false;
     for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; if(!tch.hasOwnProperty(t.identifier)) continue;
-      if(tch[t.identifier] !== G.seq || drawing()) rej = true; delete tch[t.identifier]; }
+      if(tch[t.identifier] !== G.seq || (palmFree(t.target) ? drawingNow() : drawing(t.clientX, t.clientY))) rej = true; delete tch[t.identifier]; }   /* ★ v1.3.0 同上:0.2 秒/離筆跡近才擋;↶↷/色票只看「現在按著」 */
     if(rej){ killUntil = now() + 600; kill(e); } }, { capture: true, passive: false });
   /* ★ v1.2.4 多視窗時系統可能吞掉 pointerup/pointercancel ⇒ 「正在畫」卡住、面板按鈕全部被擋。所有手指與筆都離開螢幕(touches 0)時,
      把觸控/筆的「正在畫」紀錄清掉、筆也視為放開;另外遺失捕捉也清 */
@@ -675,6 +841,7 @@ K.palmGuard = function(o){
   on('lostpointercapture', function(e){ if(G.draw[e.pointerId] && e.pointerType !== 'mouse'){ delete G.draw[e.pointerId]; G.upAt = now(); } }, true);
   on('click', function(e){ if(now() < killUntil && !inside(e.target) && e.pointerType !== 'pen' && e.pointerType !== 'mouse' && e.isTrusted && !K.penOwn(e.clientX, e.clientY, e)) kill(e); }, true);   /* ★ v1.2.5 補按的、筆尖位置的點擊不擋 */
   G.busy = function(){ return drawing(); };
+  G.free = palmFree;
   G.destroy = function(){ var i; for(i = 0; i < H.length; i++) root.removeEventListener(H[i][0], H[i][1], H[i][2]); window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); root._mgPalm = null; };
   root._mgPalm = G; return G;
 };
@@ -683,6 +850,21 @@ K.palmGuard = function(o){
    K.mixer({ hex 筆的顏色, amt 0~1 混色程度(0 = 幾乎只畫筆的顏色、1 = 大部分是底下的顏色), rng 0~1 混色範圍(取色範圍 = 筆刷半徑 × 0.6~3) })
    .seg(ctx, src, a, b, w, al, lk):從 a 到 b 一顆一顆蓋軟邊圓點;src = 要取色的畫布(通常就是作用圖層本身);lk = 阿爾法鎖定(只畫在有顏色的地方)
    取色:把取色範圍縮到 6×6 小畫布再讀像素(很省),用透明度加權平均;透明的地方不改變筆上的顏色。 */
+/* ★ v1.3.0 軟邊圓點貼圖:中心到 55% 實心、外圈淡出(跟原本漸層一樣);DOT = 64px 遮罩畫一次,dotTint 依顏色上色並快取 */
+var DOT = 64, dotMask = null, dotCache = {}, dotKeys = [];
+function dotMaskC(){ if(dotMask) return dotMask; var c = document.createElement('canvas'), x, g; c.width = c.height = DOT; x = c.getContext('2d');
+  g = x.createRadialGradient(DOT / 2, DOT / 2, 0, DOT / 2, DOT / 2, DOT / 2); g.addColorStop(0, '#000'); g.addColorStop(0.55, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, DOT, DOT); dotMask = c; return c; }
+function dotTint(r, g, b){ var k, c, x, old;
+  r = Math.min(255, Math.round(r / 3) * 3); g = Math.min(255, Math.round(g / 3) * 3); b = Math.min(255, Math.round(b / 3) * 3);   /* 混色時顏色一直微變:每 3 階一張,肉眼看不出差別、快取命中率高 */
+  k = r + ',' + g + ',' + b; c = dotCache[k];
+  if(c) return c;
+  if(dotKeys.length >= 24){ old = dotKeys.shift(); c = dotCache[old]; delete dotCache[old]; }   /* 滿了就拿最舊的那張重新上色(不再新開畫布) */
+  if(!c){ c = document.createElement('canvas'); c.width = c.height = DOT; }
+  x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(dotMaskC(), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgb(' + k + ')'; x.fillRect(0, 0, DOT, DOT); x.globalCompositeOperation = 'source-over';
+  dotCache[k] = c; dotKeys.push(k);
+  return c; }
+K.dotTint = function(hex){ var c = K.hex2rgb(hex); return dotTint(c[0], c[1], c[2]); };   /* ★ v1.3.0 給其他筆刷(水彩、噴槍)也能用同一張圓點貼圖 */
 K.mixer = function(o){
   var M = { amt: clamp(o.amt == null ? 0.5 : o.amt, 0, 1), rng: clamp(o.rng == null ? 0.5 : o.rng, 0, 1) };
   var h = String(o.hex || '#000000').replace('#', ''); if(h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
@@ -708,9 +890,10 @@ K.mixer = function(o){
   M.dab = function(ctx, src, x, y, r, al, lk){ var s, k, g, col, cr, cg, cb;
     if(M.amt > 0){ s = sample(src, x, y, Math.max(1.5, r * (0.6 + 2.4 * M.rng))); if(s && s.a > 0.01){ k = M.amt * 0.33 * Math.min(1, s.a * 1.3); M.c.r += (s.r - M.c.r) * k; M.c.g += (s.g - M.c.g) * k; M.c.b += (s.b - M.c.b) * k; } }
     k = (1 - M.amt) * 0.14; M.c.r += (M.b.r - M.c.r) * k; M.c.g += (M.b.g - M.c.g) * k; M.c.b += (M.b.b - M.c.b) * k;
-    cr = Math.round(M.c.r); cg = Math.round(M.c.g); cb = Math.round(M.c.b); col = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
-    g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(0.55, col); g.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
-    ctx.globalAlpha = clamp(al, 0.02, 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+    cr = Math.round(M.c.r); cg = Math.round(M.c.g); cb = Math.round(M.c.b);
+    /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)不再每顆 createRadialGradient+arc:
+       用預先做好的軟邊圓點貼圖(dotTint:同一個顏色只上色一次,快取最近 24 色),每顆只要一次 drawImage */
+    ctx.globalAlpha = clamp(al, 0.02, 1); ctx.drawImage(dotTint(cr, cg, cb), x - r, y - r, r * 2, r * 2); };
   M.seg = function(ctx, src, a, b, w, al, lk){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), r = Math.max(1, w / 2), nn = Math.max(1, Math.ceil(d / Math.max(0.8, r * 0.3))), i, u, ga = ctx.globalAlpha, gc = ctx.globalCompositeOperation;
     ctx.globalCompositeOperation = lk ? 'source-atop' : 'source-over';
     for(i = 1; i <= nn; i++){ u = i / nn; M.dab(ctx, src, a.x + dx * u, a.y + dy * u, r, al, lk); }
@@ -747,25 +930,69 @@ K.adjustData = function(src, dst, o, mask){
   }
   return dst;
 };
-/* 模糊:預乘 alpha 後做 3 次方框模糊(接近高斯);只改遮罩範圍 */
+/* 模糊:預乘 alpha 後做 3 次方框模糊(接近高斯);只改遮罩範圍
+   ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)舊 iPad 閃退風險:原本每次(art.js 拖滑桿每一幀)都新配兩塊 W×H×4 的 Float32Array
+   (1600×1200 畫布 ≈ 每幀 61MB)⇒ ①兩塊緩衝區重複使用(只在需要更大時才重配)②有遮罩時只算「遮罩外框 + 3 倍模糊半徑」的範圍
+   ③另外提供 K.blurPreview(拖滑桿時用的縮小版快速預覽,跟 blurData 一樣的參數,直接改 img)。 */
+var blurBufA = null, blurBufB = null;
+function blurBufs(len){ if(!blurBufA || blurBufA.length < len){ blurBufA = new Float32Array(len); blurBufB = new Float32Array(len); } return [blurBufA, blurBufB]; }
+K.blurFree = function(){ blurBufA = blurBufB = null; pvBuf = null; };   /* ★ v1.3.0 離開調整時可呼叫,把緩衝區還給系統 */
+function maskBox(mask, w, h){ var x, y, o, x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for(y = 0; y < h; y++){ o = y * w * 4 + 3; for(x = 0; x < w; x++, o += 4){ if(mask[o]){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; } } }
+  return x1 < 0 ? null : { x0: x0, y0: y0, x1: x1, y1: y1 }; }
 K.blurData = function(img, rad, mask){
   rad = Math.round(rad || 0); if(rad < 1) return img;
-  var w = img.width, h = img.height, d = img.data, n = w * h, A = new Float32Array(n * 4), B = new Float32Array(n * 4), i, pass, x, y, c, acc, o, rr, src, dst, k;
-  for(i = 0; i < n; i++){ var al = d[i * 4 + 3] / 255; A[i * 4] = d[i * 4] * al; A[i * 4 + 1] = d[i * 4 + 1] * al; A[i * 4 + 2] = d[i * 4 + 2] * al; A[i * 4 + 3] = d[i * 4 + 3]; }
-  rr = Math.max(1, Math.round(rad / 1.7));
+  var W = img.width, H = img.height, d = img.data, rr = Math.max(1, Math.round(rad / 1.7)), bx0 = 0, by0 = 0, bx1 = W - 1, by1 = H - 1, mb, pad, w, h, n, bf, A, B, i, pass, x, y, c, acc, o, src, dst, k, inv, gi, al, a2, ia;
+  if(mask){ mb = maskBox(mask, W, H); if(!mb) return img; pad = rr * 3 + 2;
+    bx0 = Math.max(0, mb.x0 - pad); by0 = Math.max(0, mb.y0 - pad); bx1 = Math.min(W - 1, mb.x1 + pad); by1 = Math.min(H - 1, mb.y1 + pad); }
+  w = bx1 - bx0 + 1; h = by1 - by0 + 1; n = w * h; bf = blurBufs(n * 4); A = bf[0]; B = bf[1]; inv = 1 / (2 * rr + 1);
+  for(y = 0; y < h; y++){ for(x = 0; x < w; x++){ i = (y * w + x) * 4; gi = ((y + by0) * W + x + bx0) * 4; al = d[gi + 3] / 255; A[i] = d[gi] * al; A[i + 1] = d[gi + 1] * al; A[i + 2] = d[gi + 2] * al; A[i + 3] = d[gi + 3]; } }
   for(pass = 0; pass < 3; pass++){
     src = A; dst = B;
     for(y = 0; y < h; y++){ for(c = 0; c < 4; c++){ acc = 0; o = y * w;
       for(x = -rr; x <= rr; x++) acc += src[(o + clamp(x, 0, w - 1)) * 4 + c];
-      for(x = 0; x < w; x++){ dst[(o + x) * 4 + c] = acc / (2 * rr + 1); acc += src[(o + Math.min(w - 1, x + rr + 1)) * 4 + c] - src[(o + Math.max(0, x - rr)) * 4 + c]; } } }
+      for(x = 0; x < w; x++){ dst[(o + x) * 4 + c] = acc * inv; acc += src[(o + Math.min(w - 1, x + rr + 1)) * 4 + c] - src[(o + Math.max(0, x - rr)) * 4 + c]; } } }
     src = B; dst = A;
     for(x = 0; x < w; x++){ for(c = 0; c < 4; c++){ acc = 0;
       for(y = -rr; y <= rr; y++) acc += src[(clamp(y, 0, h - 1) * w + x) * 4 + c];
-      for(y = 0; y < h; y++){ dst[(y * w + x) * 4 + c] = acc / (2 * rr + 1); acc += src[(Math.min(h - 1, y + rr + 1) * w + x) * 4 + c] - src[(Math.max(0, y - rr) * w + x) * 4 + c]; } } }
+      for(y = 0; y < h; y++){ dst[(y * w + x) * 4 + c] = acc * inv; acc += src[(Math.min(h - 1, y + rr + 1) * w + x) * 4 + c] - src[(Math.max(0, y - rr) * w + x) * 4 + c]; } } }
   }
-  for(i = 0; i < n; i++){ k = mask ? mask[i * 4 + 3] / 255 : 1; if(!k) continue; var a2 = A[i * 4 + 3], ia = a2 > 0 ? 255 / a2 : 0;
-    d[i * 4] = Math.round(d[i * 4] + (clamp(A[i * 4] * ia, 0, 255) - d[i * 4]) * k); d[i * 4 + 1] = Math.round(d[i * 4 + 1] + (clamp(A[i * 4 + 1] * ia, 0, 255) - d[i * 4 + 1]) * k);
-    d[i * 4 + 2] = Math.round(d[i * 4 + 2] + (clamp(A[i * 4 + 2] * ia, 0, 255) - d[i * 4 + 2]) * k); d[i * 4 + 3] = Math.round(d[i * 4 + 3] + (a2 - d[i * 4 + 3]) * k); }
+  for(y = 0; y < h; y++){ for(x = 0; x < w; x++){ i = (y * w + x) * 4; gi = ((y + by0) * W + x + bx0) * 4; k = mask ? mask[gi + 3] / 255 : 1; if(!k) continue; a2 = A[i + 3]; ia = a2 > 0 ? 255 / a2 : 0;
+    d[gi] = Math.round(d[gi] + (clamp(A[i] * ia, 0, 255) - d[gi]) * k); d[gi + 1] = Math.round(d[gi + 1] + (clamp(A[i + 1] * ia, 0, 255) - d[gi + 1]) * k);
+    d[gi + 2] = Math.round(d[gi + 2] + (clamp(A[i + 2] * ia, 0, 255) - d[gi + 2]) * k); d[gi + 3] = Math.round(d[gi + 3] + (a2 - d[gi + 3]) * k); } }
+  return img;
+};
+/* ★ v1.3.0 快速預覽模糊:K.blurPreview(img, rad, mask) 參數跟 blurData 一樣、直接改 img。
+   做法:縮小 f 倍(f ≈ 模糊半徑/3,最多 8 倍)→ 小圖上做 blurData(半徑也縮 f 倍)→ 雙線性放大貼回(有遮罩照遮罩混合)。
+   1600×1200、模糊 30 時計算量約只有原本的 1/50;縮小用的緩衝區也重複使用。半徑 ≤ 3 直接用 blurData(本來就快)。
+   拖滑桿時用它,放開/按 ✅ 套用時再用 blurData 算一次正式的。 */
+var pvBuf = null;
+K.blurPreview = function(img, rad, mask){
+  rad = Math.round(rad || 0); if(rad < 1) return img;
+  var f = Math.min(8, Math.max(1, Math.floor(rad / 3))), W = img.width, H = img.height, d = img.data, sw, sh, sm, sd, x, y, i, j, o, gi, al, r, g, b, a, cnt, k, fx, fy, ix, iy, tx, ty, q0, q1, q2, q3, w00, w10, w01, w11, aa, ia, mb = null;
+  if(f < 2) return K.blurData(img, rad, mask);
+  if(mask){ mb = maskBox(mask, W, H); if(!mb) return img; }
+  sw = Math.ceil(W / f); sh = Math.ceil(H / f);
+  if(!pvBuf || pvBuf.length < sw * sh * 4) pvBuf = new Uint8ClampedArray(sw * sh * 4);
+  sd = pvBuf; sm = { width: sw, height: sh, data: sd.length === sw * sh * 4 ? sd : sd.subarray(0, sw * sh * 4) };
+  sd = sm.data;
+  /* 縮小:每格 f×f 取平均(預乘 alpha) */
+  for(y = 0; y < sh; y++){ for(x = 0; x < sw; x++){ r = g = b = a = 0; cnt = 0;
+    for(j = 0; j < f; j++){ if(y * f + j >= H) break; o = ((y * f + j) * W + x * f) * 4;
+      for(i = 0; i < f; i++, o += 4){ if(x * f + i >= W) break; al = d[o + 3]; r += d[o] * al; g += d[o + 1] * al; b += d[o + 2] * al; a += al; cnt++; } }
+    o = (y * sw + x) * 4; if(a > 0){ sd[o] = r / a; sd[o + 1] = g / a; sd[o + 2] = b / a; } else { sd[o] = sd[o + 1] = sd[o + 2] = 0; } sd[o + 3] = cnt ? a / cnt : 0; } }
+  K.blurData(sm, Math.max(1, Math.round(rad / f)), null);
+  /* 放大貼回(只貼遮罩外框裡) */
+  var X0 = mb ? mb.x0 : 0, Y0 = mb ? mb.y0 : 0, X1 = mb ? mb.x1 : W - 1, Y1 = mb ? mb.y1 : H - 1;
+  for(y = Y0; y <= Y1; y++){ fy = (y + 0.5) / f - 0.5; iy = Math.max(0, Math.min(sh - 1, Math.floor(fy))); ty = clamp(fy - iy, 0, 1); var iy2 = Math.min(sh - 1, iy + 1);
+    for(x = X0; x <= X1; x++){ gi = (y * W + x) * 4; k = mask ? mask[gi + 3] / 255 : 1; if(!k) continue;
+      fx = (x + 0.5) / f - 0.5; ix = Math.max(0, Math.min(sw - 1, Math.floor(fx))); tx = clamp(fx - ix, 0, 1); var ix2 = Math.min(sw - 1, ix + 1);
+      q0 = (iy * sw + ix) * 4; q1 = (iy * sw + ix2) * 4; q2 = (iy2 * sw + ix) * 4; q3 = (iy2 * sw + ix2) * 4;
+      w00 = (1 - tx) * (1 - ty) * sd[q0 + 3]; w10 = tx * (1 - ty) * sd[q1 + 3]; w01 = (1 - tx) * ty * sd[q2 + 3]; w11 = tx * ty * sd[q3 + 3]; aa = w00 + w10 + w01 + w11; ia = aa > 0 ? 1 / aa : 0;
+      d[gi] = Math.round(d[gi] + ((sd[q0] * w00 + sd[q1] * w10 + sd[q2] * w01 + sd[q3] * w11) * ia - d[gi]) * k);
+      d[gi + 1] = Math.round(d[gi + 1] + ((sd[q0 + 1] * w00 + sd[q1 + 1] * w10 + sd[q2 + 1] * w01 + sd[q3 + 1] * w11) * ia - d[gi + 1]) * k);
+      d[gi + 2] = Math.round(d[gi + 2] + ((sd[q0 + 2] * w00 + sd[q1 + 2] * w10 + sd[q2 + 2] * w01 + sd[q3 + 2] * w11) * ia - d[gi + 2]) * k);
+      d[gi + 3] = Math.round(d[gi + 3] + (aa - d[gi + 3]) * k); } }
   return img;
 };
 
@@ -820,7 +1047,7 @@ K.penLast = null;
 K.penOwn = function(x, y, e){ var d = K.penLast; if(e && (e._mgPen || e.pointerType === 'pen')) return true; if(!d || x == null) return false;
   if(!d.down && Date.now() - d.t > 800) return false; return Math.abs(x - d.x) + Math.abs(y - d.y) < 48; };
 K.penTap = (function(){
-  var P = null, synT = null, synAt = 0;
+  var P = null, synT = null, synAt = 0, synX = -1e9, synY = -1e9;
   function skip(t){ var tg = t && t.tagName, ty; if(!tg) return true; tg = tg.toUpperCase();
     if(tg === 'CANVAS' || tg === 'TEXTAREA' || tg === 'SELECT' || tg === 'OPTION' || tg === 'HTML' || tg === 'BODY') return true;
     if(tg === 'INPUT'){ ty = String(t.type || '').toLowerCase(); return !(ty === 'checkbox' || ty === 'radio' || ty === 'button' || ty === 'submit' || ty === 'color' || ty === 'file'); }
@@ -835,14 +1062,14 @@ K.penTap = (function(){
       if(hasData(t)) return t;
       t = t.parentNode; n++; } return null; }
   function contains(a, b){ return !!(a && b && (a === b || (a.contains && a.contains(b)))); }
-  function fire(el, x, y){ var ev; synAt = Date.now(); synT = el;
+  function fire(el, x, y){ var ev; synAt = Date.now(); synT = el; synX = x; synY = y;   /* ★ v1.3.0 記住補按位置 */
     try{ ev = new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0, detail: 1 }); ev._mgPen = 1; el.dispatchEvent(ev); }catch(_){ try{ el.click(); }catch(_2){} } }
   function settle(e, cancelled){ var d = P; if(!d || e.pointerId !== d.id) return; P = null;
     if(Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 18 || Date.now() - d.t > 2000) return;
     var up = cancelled ? d.t0 : (document.elementFromPoint(e.clientX, e.clientY) || e.target);
     if(!cancelled && !(contains(d.h, up) || contains(up, d.t0))) return;
     d.wait = setTimeout(function(){ if(d.got) return; if(!d.t0.isConnected) return; fire(d.t0, e.clientX, e.clientY); }, 80);
-    K._ptLast = d; }
+    d.ux = e.clientX; d.uy = e.clientY; K._ptLast = d; }
   if(typeof document === 'undefined' || document._mgpkPenTap) return { on: false };
   document._mgpkPenTap = 1;
   /* ★ v1.2.5 記住筆最後在哪裡按/放(K.penOwn 用):Windows 上 Chrome/Edge 的繪圖板筆常會「順便」送出觸控事件、或點擊被標成觸控,
@@ -851,15 +1078,20 @@ K.penTap = (function(){
   document.addEventListener('pointerdown', function(e){ penMark(e, true); }, true);
   document.addEventListener('pointerup', function(e){ penMark(e, false); }, true);
   document.addEventListener('pointercancel', function(e){ penMark(e, false); }, true);
-  document.addEventListener('pointerdown', function(e){ P = null; if(e.pointerType !== 'pen' || (e.button && e.button !== 0)) return;
+  document.addEventListener('pointerdown', function(e){ P = null; if(e.pointerType === 'pen') synT = null;   /* ★ v1.3.0 筆又按下一次 = 新的一下(連點兩下不會被當成遲到的 click 吃掉) */
+    if(e.pointerType !== 'pen' || (e.button && e.button !== 0)) return;
     if(skip(e.target)) return; var h = hot(e.target); if(!h) return;
     P = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), t0: e.target, h: h, got: false }; }, true);
   document.addEventListener('pointerup', function(e){ if(e.pointerType === 'pen') settle(e, false); }, true);
   document.addEventListener('pointercancel', function(e){ if(e.pointerType === 'pen') settle(e, true); }, true);
   document.addEventListener('click', function(e){
     if(!e.isTrusted) return;   /* 我們自己補的 */
-    var d = K._ptLast; if(d && !d.got && (contains(d.h, e.target) || contains(e.target, d.t0))){ d.got = true; clearTimeout(d.wait); }   /* 真的 click 有來 ⇒ 不補 */
-    if(synT && Date.now() - synAt < 800 && (contains(synT, e.target) || contains(e.target, synT))){ synT = null; e.stopPropagation(); e.preventDefault(); }   /* 補按過了,遲到的真 click 吃掉 */
+    /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)觸控筆偶爾按兩次 — 根因:面板按一下常會整個重畫(innerHTML),
+       遲到的真 click 落在「新的」按鈕上,跟補按的舊按鈕沒有包含關係 ⇒ 沒被認出來 ⇒ 又按一次。
+       改成:①真 click 跟筆放開處 ±12px 內也算「真的有來」(不補)②補按後 0.8 秒內、同位置 ±12px(或同一個按鈕)的真 click 一律吃掉(不只吃一次) */
+    var d = K._ptLast, nearD = d && d.ux != null && Math.abs(e.clientX - d.ux) <= 12 && Math.abs(e.clientY - d.uy) <= 12;
+    if(d && !d.got && (nearD || contains(d.h, e.target) || contains(e.target, d.t0))){ d.got = true; clearTimeout(d.wait); }   /* 真的 click 有來 ⇒ 不補 */
+    if(synT && Date.now() - synAt < 800 && ((Math.abs(e.clientX - synX) <= 12 && Math.abs(e.clientY - synY) <= 12) || contains(synT, e.target) || contains(e.target, synT))){ e.stopPropagation(); e.preventDefault(); }   /* 補按過了,遲到的真 click 吃掉 */
   }, true);
   /* Windows Ink 筆按住會跳右鍵選單:在按鈕上不要跳 */
   document.addEventListener('contextmenu', function(e){ if(e.pointerType === 'pen' || (P && Date.now() - P.t < 3000)){ if(hot(e.target)) e.preventDefault(); } }, true);
@@ -1011,5 +1243,88 @@ K.multiTap = function(o){
     if(!g.bad && !g.mv && g.n >= 2 && now() - g.t < 350) setTimeout(function(){ try{ o.fire(g.n, g.st, g.t); }catch(x){} }, 0); }   /* 等 pointer 那條路先跑完(它先執行就去重) */
   el.addEventListener('touchend', end, { capture: true, passive: true }); el.addEventListener('touchcancel', end, { capture: true, passive: true });
 };
+/* ══ ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)預測筆跡 ══
+   iPad Safari 沒有 getPredictedEvents ⇒ 自己用最後 2~3 點的速度往前推 ms 毫秒(預設 8ms),只畫在每幀重畫的預覽上,不寫進圖層。
+   K.predict(points, ms) points = [{x,y,t}, …](t = 毫秒,至少 2 點,用最後 3 點)⇒ 回傳 [{x,y}](0 或 1 點)
+   K.predictor() ⇒ { add(x,y,t), get(ms), reset() } 自己記最後 4 點,比較好接。轉急彎、停住、點太舊(> 50ms)時不預測。 */
+K.predict = function(P, ms){
+  var n = P ? P.length : 0, a, b, c, dt1, dt2, vx, vy, v2x, v2y, L, mx, my, lim, cosA;
+  ms = ms == null ? 8 : ms; if(n < 2) return [];
+  b = P[n - 2]; c = P[n - 1]; a = n >= 3 ? P[n - 3] : null;
+  dt1 = (c.t || 0) - (b.t || 0); if(!(dt1 > 0.5) || dt1 > 50) return [];
+  vx = (c.x - b.x) / dt1; vy = (c.y - b.y) / dt1;
+  if(a){ dt2 = (b.t || 0) - (a.t || 0);
+    if(dt2 > 0.5 && dt2 < 50){ v2x = (b.x - a.x) / dt2; v2y = (b.y - a.y) / dt2;
+      L = Math.sqrt(vx * vx + vy * vy) * Math.sqrt(v2x * v2x + v2y * v2y); cosA = L > 1e-9 ? (vx * v2x + vy * v2y) / L : 1;
+      if(cosA < 0.5) return [];   /* 轉角大於 60°:不猜 */
+      vx = vx * 0.65 + v2x * 0.35; vy = vy * 0.65 + v2y * 0.35; } }
+  mx = vx * ms; my = vy * ms; L = Math.sqrt(mx * mx + my * my);
+  if(L < 0.3) return [];
+  lim = Math.min(40, Math.max(2, Math.sqrt((c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y)) * 1.5));   /* 最多推「上一段 1.5 倍」且 ≤ 40 */
+  if(L > lim){ mx *= lim / L; my *= lim / L; }
+  return [{ x: c.x + mx, y: c.y + my }];
+};
+K.predictor = function(){ var R = { p: [] };
+  R.add = function(x, y, t){ R.p.push({ x: x, y: y, t: t == null ? now() : t }); if(R.p.length > 4) R.p.shift(); };
+  R.get = function(ms){ return K.predict(R.p, ms); };
+  R.reset = function(){ R.p = []; };
+  return R; };
+
+/* ══ ★ v1.3.0 筆尖紋理(鉛筆、蠟筆顆粒)══ 不下載圖片:用可重播亂數現場產生 64×64 小貼圖(可無縫重複),
+   K.grain(kind) ⇒ 64px canvas(alpha = 紙紋顆粒;'pencil' 細顆粒、'crayon' 粗顆粒+紙紋空洞)
+   K.grainBrush({ kind, hex }) ⇒ { seg(ctx, a, b, w, al), dab(ctx, x, y, r, al), setColor(hex) }
+   紋理用 createPattern 鋪滿、對齊畫布座標(像紙的紋路固定不動,跟 Procreate 的「顆粒:紋理化」一樣),同一個地方重複塗會慢慢補滿。 */
+var grainC = {};
+K.grain = function(kind){
+  kind = kind === 'crayon' ? 'crayon' : 'pencil';
+  if(grainC[kind]) return grainC[kind];
+  var S = 64, c = document.createElement('canvas'), x, id, d, i, j, o, rnd = K.rng(kind === 'crayon' ? 7331 : 4242), cell = 8, G = 64 / cell, vn = [], a, u, v, i0, j0, t;
+  c.width = c.height = S; x = c.getContext('2d'); id = x.createImageData(S, S); d = id.data;
+  for(i = 0; i < G * G; i++) vn.push(rnd());
+  function sm(q){ return q * q * (3 - 2 * q); }
+  function val(px, py){ var fx = px / cell, fy = py / cell, ix = Math.floor(fx), iy = Math.floor(fy), tx = sm(fx - ix), ty = sm(fy - iy), x0 = ix % G, y0 = iy % G, x1 = (ix + 1) % G, y1 = (iy + 1) % G;
+    var p00 = vn[y0 * G + x0], p10 = vn[y0 * G + x1], p01 = vn[y1 * G + x0], p11 = vn[y1 * G + x1]; return (p00 + (p10 - p00) * tx) + ((p01 + (p11 - p01) * tx) - (p00 + (p10 - p00) * tx)) * ty; }
+  for(j = 0; j < S; j++){ for(i = 0; i < S; i++){ o = (j * S + i) * 4; u = rnd();
+    if(kind === 'pencil'){ a = 0.35 + 0.65 * u; a = a * (0.75 + 0.25 * val(i, j)); }
+    else { v = val(i, j) * 0.7 + val((i * 2) % S, (j * 2) % S) * 0.3; t = v * 0.8 + u * 0.35; a = t < 0.42 ? 0 : clamp((t - 0.42) / 0.25, 0, 1); }   /* 蠟筆:紙紋低的地方塗不到(留白點) */
+    d[o] = d[o + 1] = d[o + 2] = 0; d[o + 3] = Math.round(255 * clamp(a, 0, 1)); } }
+  x.putImageData(id, 0, 0); grainC[kind] = c; return c; };
+K.grainBrush = function(o){
+  o = o || {}; var B = { kind: o.kind === 'crayon' ? 'crayon' : 'pencil' }, tint = null, pat = null, patCtx = null, hex = null;
+  B.setColor = function(h){ if(h === hex && tint) return; hex = h; var g = K.grain(B.kind), x;
+    if(!tint){ tint = document.createElement('canvas'); tint.width = g.width; tint.height = g.height; }
+    x = tint.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(g, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = h || '#000'; x.fillRect(0, 0, tint.width, tint.height); x.globalCompositeOperation = 'source-over'; pat = null; };
+  function pattern(ctx){ if(!pat || patCtx !== ctx){ pat = ctx.createPattern(tint, 'repeat'); patCtx = ctx; } return pat; }
+  B.dab = function(ctx, x, y, r, al){ var ga = ctx.globalAlpha; ctx.globalAlpha = clamp(al == null ? 1 : al, 0.02, 1); ctx.fillStyle = pattern(ctx); ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = ga; };
+  B.seg = function(ctx, a, b, w, al){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), r = Math.max(0.5, w / 2), sp = Math.max(0.6, r * (B.kind === 'crayon' ? 0.35 : 0.25)), n = Math.max(1, Math.ceil(d / sp)), i, u, ga = ctx.globalAlpha;
+    ctx.globalAlpha = clamp(al == null ? 1 : al, 0.02, 1); ctx.fillStyle = pattern(ctx); ctx.beginPath();
+    for(i = 1; i <= n; i++){ u = i / n; ctx.moveTo(a.x + dx * u + r, a.y + dy * u); ctx.arc(a.x + dx * u, a.y + dy * u, r, 0, Math.PI * 2); }
+    ctx.fill(); ctx.globalAlpha = ga; };   /* 一段的圓點合成一條路徑一次填 ⇒ 同一段內不會重疊變深(像真的鉛筆一筆) */
+  B.setColor(o.hex || '#000000');
+  return B; };
+
+/* ══ ★ v1.3.0 縮時錄影(骨架)══ K.timelapse({ src() → 要拍的 canvas(整張合成圖), w: 縮圖寬(預設 360), max: 最多幾格(預設 400), q: JPEG 品質(0.6) })
+   .snap() 每畫完一筆/每一步呼叫(0.25 秒內重複呼叫只拍一次);格數滿了就「隔一格丟一格」,永遠保留從頭到尾的過程
+   .count()  .frames() → dataURL 陣列  .play(canvasEl, fps, onEnd) → stop()  .clear()
+   目前只存在記憶體(換頁就沒了);要存雲端或匯出影片之後再接(舊 iPad 不支援 MediaRecorder 錄 canvas,所以先用圖片格子)。 */
+K.timelapse = function(o){
+  o = o || {}; var T = { f: [] }, last = 0, cv = null, W = o.w || 360, MAX = o.max || 400, Q = o.q || 0.6;
+  T.snap = function(force){ var c, x, h, t = now();
+    if(!force && t - last < 250) return false; last = t;
+    try{ c = o.src && o.src(); }catch(e){ c = null; } if(!c || !c.width) return false;
+    if(!cv) cv = document.createElement('canvas'); h = Math.max(1, Math.round(c.height * W / c.width)); if(cv.width !== W || cv.height !== h){ cv.width = W; cv.height = h; }
+    x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, h); x.drawImage(c, 0, 0, W, h);
+    try{ T.f.push(cv.toDataURL('image/jpeg', Q)); }catch(e2){ return false; }
+    if(T.f.length > MAX) T.f = T.f.filter(function(_, i){ return i % 2 === 0 || i === T.f.length - 1; });
+    return true; };
+  T.count = function(){ return T.f.length; };
+  T.frames = function(){ return T.f.slice(); };
+  T.clear = function(){ T.f = []; };
+  T.play = function(el, fps, onEnd){ var i = 0, img = new Image(), x = el.getContext('2d'), tm = 0, dead = false;
+    fps = fps || 15;
+    function next(){ if(dead) return; if(i >= T.f.length){ if(onEnd) onEnd(); return; } img.onload = function(){ if(dead) return; x.clearRect(0, 0, el.width, el.height); x.drawImage(img, 0, 0, el.width, el.height); tm = setTimeout(next, 1000 / fps); }; img.src = T.f[i++]; }
+    next(); return function(){ dead = true; clearTimeout(tm); }; };
+  return T; };
+
 window.MGPK = K;
 })();
