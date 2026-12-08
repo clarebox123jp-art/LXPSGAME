@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -1067,6 +1067,7 @@ function csNow(){
     base: function(u){ return 'artWorks/' + u; },
     sto: sto,
     recT: function(r){ return +r.t || 0; },
+    dayExtra: function(u){ var o = localLoad(u); if(!o) return null; return { prog: { v: o.v, stars: o.stars || {}, builds: o.builds || null, first: o.first || null, pen: o.pen || '' } }; },   /* ★ 夜間監督 sup/art-20261208 每日備份順便記村子進度(星星/建築),只給老師對照用 */
     listLocal: function(cb){ var uid = A.uid; idbList(uid + '|', function(a){ var o = [], i; for(i = 0; i < a.length; i++){ if(a[i] && a[i].uid === uid && a[i].id) o.push(a[i]); } cb(o); }); },   /* ★ v1.4.4 還沒儲存的畫 sdraft 也一起同步 */
     putLocal: function(r, cb){ idbPut(A.uid + '|' + r.id, r, cb); },
     delLocal: function(id, cb){ idbDel(A.uid + '|' + id, cb); },
@@ -1109,7 +1110,8 @@ function cloudRestore(){
       idbList(uid + '|', function(local){
         var have = {}, i, todo = [], got = 0, bad = 0;
         for(i = 0; i < local.length; i++) have[local[i].id] = 1;
-        res.items.forEach(function(it){ var nm = it.name; if(/\.json$/.test(nm) && !have[nm.replace(/\.json$/, '')]) todo.push(it); });
+        var dl0 = {}; try{ dl0 = JSON.parse(lsGet('artcs_dl_' + uid) || '{}') || {}; }catch(_d0){}   /* ★ 夜間監督 sup/art-20261208:刪除後雲端檔保留當備份 ⇒ 這條備用路徑要跳過已刪除的與 _ 開頭的系統檔 */
+        res.items.forEach(function(it){ var nm = it.name, id0 = nm.replace(/\.json$/, ''); if(/\.json$/.test(nm) && id0.charAt(0) !== '_' && !dl0[id0] && !have[id0]) todo.push(it); });
         if(!todo.length){ toast('☁ 雲端的作品這台都有了'); return; }
         todo.forEach(function(it){ it.getDownloadURL().then(function(u){ return fetch(u); }).then(function(r){ return r.json(); }).then(function(rec){
             if(rec && rec.uid === uid && rec.id){ idbPut(uid + '|' + rec.id, rec, function(){}); got++; } else bad++; })['catch'](function(){ bad++; })
@@ -1277,9 +1279,26 @@ function wallShow(ev, gm){
 }
 
 /* ══ 🧑‍🏫 老師台(只有 GM 看得到):開比賽/出每週主題、截止、匿名評分、公布、班級榜門檻 ══ */
+function gmBakBase(m){ var u = String((m.querySelector('#gm-bu') || {}).value || '').trim(), k = (m.querySelector('#gm-bk') || {}).value; if(!/^[A-Za-z0-9_-]{6,64}$/.test(u)) return null; return { uid: u, base: (k === 'dsg' ? 'designDrafts/' : 'artWorks/') + u, tf: k === 'dsg' ? 'at' : 't', kind: k }; }
+function gmBakErr(c){ return /unauthorized|permission/i.test(c) ? '雲端拒絕老師讀寫學生的作品資料夾:Storage 規則要加老師(GM)權限,見監督報告附的 storage 規則說明。' : ('讀取失敗:' + esc(c)); }
+function gmBakList(m){ var b = gmBakBase(m), el = m.querySelector('#gm-bl'); if(!el) return; if(!b){ el.innerHTML = '<p>請貼上正確的學生 uid。</p>'; return; } if(!window.MG_CSYNC_DAYS){ el.innerHTML = '<p>這版小遊戲沒有備份工具。</p>'; return; }
+  el.innerHTML = '<p>讀取中…</p>';
+  sto(function(s){ if(!s){ el.innerHTML = '<p>雲端連不上。</p>'; return; }
+    window.MG_CSYNC_DAYS.list(s, b.base, function(a){ var h = '', i, d, ex;
+      if(!a.length){ el.innerHTML = '<p>沒有找到每日備份(這位學生更新到新版後、第一次同步成功才會開始有;或老師帳號讀不到學生資料夾 ⇒ 請確認 Storage 規則)。</p>'; return; }
+      for(i = 0; i < a.length; i++){ d = a[i]; ex = d.extra && d.extra.prog ? d.extra.prog : null;
+        h += '<div class="lvcard"><span class="nm">🗓 ' + esc(String(d.key || '')) + ' <span class="asub">' + new Date(d.at || 0).toLocaleString() + '・作品 ' + (d.n | 0) + ' 件' + (ex && ex.stars ? '・星星關卡 ' + Object.keys(ex.stars).length + ' 個' : '') + '</span></span><button class="abtn go" data-br="' + esc(d.slot) + '" data-bk="' + esc(String(d.key || '')) + '">↩ 找回這天的作品</button></div>'; }
+      el.innerHTML = h;
+      el.onclick = function(e){ var t = upFind(e.target, 'data-br'); if(!t) return; e.stopPropagation(); var sl = t.getAttribute('data-br'), ky = t.getAttribute('data-bk');
+        if(!window.confirm('要把 ' + ky + ' 那天有、現在不見的作品找回給 ' + b.uid + ' 嗎?\n(現在的作品不會被改;會先另存一份目前的目錄)')) return;
+        t.disabled = true; t.textContent = '還原中…';
+        window.MG_CSYNC_DAYS.restore(s, b.base, sl, b.tf, function(r, c){ if(!r){ t.disabled = false; t.textContent = '↩ 找回這天的作品'; toast(gmBakErr(c).replace(/<[^>]*>/g, '')); return; }
+          t.textContent = '✅ 找回 ' + r.ok.length + ' 件' + (r.miss.length ? '(' + r.miss.length + ' 件雲端已沒有本體)' : '');
+          toast(r.ok.length ? '✅ 找回 ' + r.ok.length + ' 件,學生下次同步就會出現(還原前目錄另存:' + r.back + ')' : '這天的作品現在都還在,不用找回'); }); };
+    }); }); }
 function gmPanel(tab){
   if(!isGm()) return;
-  var fb = B.fbNow ? B.fbNow() : null, h = '<h3>🧑‍🏫 創藝工坊 老師台</h3><div class="tabs">', t = [['new', '➕ 開新活動'], ['list', '📋 活動列表'], ['set', '⚙ 設定']], i;
+  var fb = B.fbNow ? B.fbNow() : null, h = '<h3>🧑‍🏫 創藝工坊 老師台</h3><div class="tabs">', t = [['new', '➕ 開新活動'], ['list', '📋 活動列表'], ['set', '⚙ 設定'], ['bak', '🗓 每日備份']], i;
   tab = tab || 'list';
   for(i = 0; i < t.length; i++) h += '<button class="mini' + (tab === t[i][0] ? ' on' : '') + '" data-gt="' + t[i][0] + '">' + t[i][1] + '</button>';
   h += '</div><div id="art-gm">';
@@ -1294,9 +1313,13 @@ function gmPanel(tab){
     h += '<button class="abtn go" id="gm-create">✅ 建立並開始</button>';
   } else if(tab === 'set'){
     h += '<div class="scard">🏘 班級榜最低參加人數:<input type="text" id="gm-min" inputmode="numeric" maxlength="2" style="width:10vmin;text-align:center" value="' + minClass() + '"> 人<div class="asub">參加人數未達門檻的班級不給名次(第 17 項)。</div></div><button class="abtn go" id="gm-save">💾 儲存設定</button>';
+  } else if(tab === 'bak'){   /* ★ 夜間監督 sup/art-20261208 每日備份(老師 12-08「要」):查學生最近 7 天的作品目錄備份、把不見/誤刪的作品找回 */
+    h += '<div class="scard">學生 uid:<input type="text" id="gm-bu" maxlength="64" style="width:60%" placeholder="從大對抗 GM 查玩家複製 uid"> <select id="gm-bk"><option value="art">🎨 創藝工坊作品</option><option value="dsg">🧑‍🎨 美術設計師作品</option></select> <button class="abtn go" id="gm-bq">🔍 查備份</button>' +
+         '<div class="asub">學生每天第一次和雲端同步成功時自動備份一次,保留最近 7 天。還原只會「找回備份那天有、現在不見的作品」,現在的作品一件都不會被改或刪;還原前會先把現在的目錄另存一份。</div></div><div id="gm-bl"></div>';
   } else h += '<p>讀取中…</p>';
   h += '</div>';
   modal(h, [{ t: '關閉', cls: 'ghost' }], { onOpen: function(m){
+    if(m.querySelector('#gm-bq')) m.querySelector('#gm-bq').onclick = function(ev){ ev.stopPropagation(); gmBakList(m); };
     var bs = m.querySelectorAll('[data-gt]'), j;
     for(j = 0; j < bs.length; j++) bs[j].onclick = function(ev){ ev.stopPropagation(); gmPanel(this.getAttribute('data-gt')); };
     if(m.querySelector('#gm-type')) m.querySelector('#gm-type').onchange = function(){ m.querySelector('#gm-mins').value = this.value === 'week' || this.value === 'hw' ? '10080' : '15'; var ht = m.querySelector('#gm-hwtip'); if(ht) ht.style.display = this.value === 'hw' ? '' : 'none'; };
