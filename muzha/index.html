@@ -1593,9 +1593,9 @@ function vaultTick(dt){const V=S0.vault;if(!V)return;
 function enterVault(){const V=S0.vault;const ox=VRX*CW,oy=RH*CH,P=(x,y)=>({x:(ox+x)*T+T/2,y:(oy+y)*T+T/2+8});
  if(V.done){toast('寶物庫已經關閉了');return}
  if(!V.entered){V.entered=1;L.vault.seen=1;
-  [[6,3,2],[3,3,1],[9,3,1],[3,7,0],[6,7,0],[9,7,0]].forEach(([x,y,r])=>L.objs.push({k:'chest',rar:r,...P(x,y),lock:0,vault:1}));
-  [[4,5],[8,5],[5,1],[7,9]].forEach(([x,y])=>{if(Math.random()<.5)L.objs.push({k:'chest',rar:Math.random()<.3?1:0,...P(x,y),lock:0,vault:1})});
-  for(let i=0;i<5;i++){const q=P(2+Math.floor(Math.random()*9),2+Math.floor(Math.random()*7));const e=spawnEnemy('mimic',q.x,q.y,0,-9);e.awake=1;e.flee=1e9;e.vault=1}
+  [[6,3,2],[3,5,1],[9,5,0]].forEach(([x,y,r])=>L.objs.push({k:'chest',rar:r,...P(x,y),lock:0,vault:1}));   /* ★ 12-08 一關 5～8 分鐘：寶物庫寶箱 6+4→3+2、寶箱怪 5→3 */
+  [[6,7],[6,1]].forEach(([x,y])=>{if(Math.random()<.4)L.objs.push({k:'chest',rar:Math.random()<.3?1:0,...P(x,y),lock:0,vault:1})});
+  for(let i=0;i<3;i++){const q=P(2+Math.floor(Math.random()*9),2+Math.floor(Math.random()*7));const e=spawnEnemy('mimic',q.x,q.y,0,-9);e.awake=1;e.flee=1e9;e.vault=1}
   L.objs.push({k:'vexit',...P(6,9)})}
  const q=P(6,8);S0.x=q.x;S0.y=q.y;S0.gh=0;S0.iv=.8;sfx('portal');fx({k:'ring',x:S0.x,y:S0.y-30,r:70,c:'#ffd54a'});cam.x=S0.x-VW/SC/2;cam.y=S0.y-VH/SC/2;
  banner('寶物庫','90 秒內打倒寶箱怪、打開寶箱！')}
@@ -1847,17 +1847,17 @@ function endBattle(kind){const B=S0.bt;if(!B)return;S0.bt=null;S0.tele.length=0;
  B.ens.forEach(e=>{if(e.hp>0){e.calm=time+6;e.state='idle';e.awake=0}});
  S0.oocT=time+3;if(kind==='win'){S0.btCd=time+1;{const up=S0.team.filter(t=>!t.alive&&!t.port);up.forEach(t=>{t.alive=1;t.hp=Math.max(1,Math.round(t.mh*.3));t.st={}});if(up.length)toast('🌿 '+up.map(t=>t.d.n).join('、')+' 重新站起來了！',1800)}   /* ★ 12-08 打贏一場，倒下的隊友用 30% 血站起來 */if(!B.boss)toast('戰鬥勝利！',1400);return}
  S0.btCd=time+3;S0.iv=Math.max(S0.iv,1);
- if(B.boss){const b=L.boss;S0.boss=null;S0.ens=S0.ens.filter(e=>!e.boss);S0.doorsClosed=0;b.doors.forEach(([x,y])=>setT(x,y,G));$('boss').style.display='none';
+ if(B.boss){const b=L.boss;{const bb=S0.boss;if(bb&&bb.hp>0)b.hpKeep=Math.min(bb.mh,bb.hp+bb.mh*.2)}S0.boss=null;S0.ens=S0.ens.filter(e=>!e.boss);S0.doorsClosed=0;b.doors.forEach(([x,y])=>setT(x,y,G));$('boss').style.display='none';
   const cx=(b.rx*CW+CW/2)*T,cy=(b.ry*CH+CH/2)*T;let best=null,bd=1e9;b.doors.forEach(([x,y])=>{const dx=(x+.5)*T,dy=(y+.5)*T,dd=dist(dx,dy,S0.x,S0.y);if(dd<bd){bd=dd;best=[dx,dy]}});
   if(best){let ux=best[0]-cx,uy=best[1]-cy;if(Math.abs(ux)>Math.abs(uy)){ux=Math.sign(ux);uy=0}else{uy=Math.sign(uy);ux=0}S0.x=best[0]+ux*T*2;S0.y=best[1]+uy*T*2+6}
-  S0.gh=hAt(S0.x,S0.y-4);S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};toast('逃出 BOSS 房了！九尾空貓怪回復了體力…',2400);return}
+  S0.gh=hAt(S0.x,S0.y-4);S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};toast('逃出 BOSS 房了！九尾空貓怪回復了一點體力（20%）…',2400);return}
  const a0=Math.atan2(S0.y-B.y,S0.x-B.x);let ok=0;   /* 往圈外找一塊能站的空地(先找正後方，再慢慢轉角度) */
  for(const da of [0,.3,-.3,.6,-.6,1,-1,1.5,-1.5,2.2,-2.2,3.14]){for(let rr=B.r+40;rr<=B.r+220&&!ok;rr+=20){const nx=B.x+Math.cos(a0+da)*rr,ny=B.y+Math.sin(a0+da)*rr,tt=tAt(nx,ny-4);if(!blockedP(nx,ny,0)&&tt!==D&&tt!==CR&&tt!==LO&&tt!==SP&&hAt(nx,ny-4)<=1){S0.x=nx;S0.y=ny;S0.gh=hAt(nx,ny-4);ok=1}}if(ok)break}
  if(!ok){S0.x=S0.lastSafe.x;S0.y=S0.lastSafe.y;S0.gh=S0.lastSafe.gh||0}S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh}
  toast('成功逃跑！',1400)}
 /* ===== ★ 12-07 知識之星：戰鬥中隨機從天上掉下來，吃到 → 時間暫停答一題 → 答對施展「知識就是力量」 =====
    小怪瞬間全滅；BOSS 不會被秒殺，但扣最大 HP 的 25%(這下可以打倒 BOSS，無敵中也有效)。答錯星星就消失。 */
-const STAR_FIRST=[6,14],STAR_NEXT=[16,28],STAR_LIFE=15;
+const STAR_FIRST=[10,18],STAR_NEXT=[24,36],STAR_LIFE=15;   /* ★ 12-08 戰鬥中知識之星掉少一點 */
 const starRnd=(a)=>a[0]+Math.random()*(a[1]-a[0]);
 function starTick(B,dt){if(B.starT===undefined)B.starT=starRnd(STAR_FIRST);
  const s=B.star;
@@ -1898,7 +1898,7 @@ function btTick(dt,ix,iy){
  if(d>lim){S0.x=B.x+(S0.x-B.x)/d*lim;S0.y=B.y+(S0.y-B.y)/d*lim}
  const stuck=Math.hypot(S0.x-(B.px??S0.x),S0.y-(B.py??S0.y))<.6;B.px=S0.x;B.py=S0.y;   /* 被牆擋住、但一直往圈外推也算(迷宮常常走不到圈邊) */
  const out=(ix||iy)&&(ix*(S0.x-B.x)+iy*(S0.y-B.y))/Math.max(1,d)>.35&&(d>lim-6||(stuck&&d>B.r*.3));
- if(out){B.esc+=dt;if(B.esc>=5)endBattle('esc')}else B.esc=Math.max(0,B.esc-dt*2)}
+ if(out){B.esc+=dt;if(B.esc>=(B.boss?8:5))endBattle('esc')}   /* ★ 12-08 BOSS 戰要推圈外 8 秒才算逃跑(遠程風箏不會不小心跑掉) */else B.esc=Math.max(0,B.esc-dt*2)}
 function doSit(){if(!S0||paused)return;if(S0.bt){toast('戰鬥中不能坐下');return}if(S0.air>0||S0.roll>0)return;S0.sit=!S0.sit;if(S0.sit)toast('坐下休息：HP 和能量回復速度 +50%（一移動就站起來）',1600)}
 function drawBtRing(c){const B=S0.bt;if(!B)return;const a=Math.min(1,B.t*3);ctx.save();ctx.globalAlpha=a;
  ctx.fillStyle='rgba(15,0,25,.3)';ctx.beginPath();ctx.rect(cam.x-60,cam.y-60,c.vw+120,c.vh+120);ctx.moveTo(B.x+B.r,B.y);ctx.arc(B.x,B.y,B.r,0,7,true);ctx.fill('evenodd');
@@ -1920,7 +1920,7 @@ function bossFit(e){const tm=S0.team||[];if(!tm.length)return;const av=f=>tm.red
  let tf=Math.max(.75,Math.min(1,av(t=>t.mh)/360));if(!tm.some(t=>t.d.melee))tf*=.85;e.atk*=tf;e.fitP=1;e.fitT=tf;e.tired=0;e.fightT=0}
 function bossAsk(){showModal(`<div class="mhero" style="height:110px"><img class="m" src="img/m_cat.webp" alt="" style="filter:brightness(.25) drop-shadow(0 0 12px #f44)" onerror="this.remove()"></div><h2>⚠ 前方感受到強大的不友善氣息</h2><p class="cheer">要繼續前進嗎？（進去就要和 BOSS 戰鬥，記得先補血、整理裝備！）</p><div class="ch"><button id="bkY">⚔ 繼續前進</button><button id="bkN">↩ 先不要，回到門外</button></div>`,false);
  $('bkY').onclick=()=>{S0.bossOk=1;closeModal()};$('bkN').onclick=()=>{const p=S0.preBoss;if(p){S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh}}S0.bossAskT=time+4;closeModal();toast('準備好了再進來吧！',1600)}}
-function enterBoss(){const b=L.boss;S0.doorsClosed=1;b.doors.forEach(([x,y])=>setT(x,y,W));const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+4)*T+T/2;const e=spawnEnemy('cat',cx,cy,0,b.i);e.awake=1;S0.boss=e;bossFit(e);if(S0.tut){e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6}
+function enterBoss(){const b=L.boss;S0.doorsClosed=1;b.doors.forEach(([x,y])=>setT(x,y,W));const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+4)*T+T/2;const e=spawnEnemy('cat',cx,cy,0,b.i);e.awake=1;S0.boss=e;bossFit(e);if(b.hpKeep&&!S0.tut)e.hp=Math.max(1,Math.min(e.mh,Math.round(b.hpKeep)));   /* ★ 12-08 逃跑再進來：BOSS 只回 20%，不會全滿 */if(S0.tut){e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6}
  startBattle(e,1);bossIntro(e)}
 function bossDefeated(e){S0.bossDone=1;if(S0.team.every(t=>t.alive))S0.perfectB=1;{const g=gearDrop('boss');if(g)setTimeout(()=>toast('🎁 九尾空貓怪掉落裝備：'+g.rn+'・'+g.n+'（按 P 穿上）',3200),1800)}$('boss').style.display='none';L.boss.doors.forEach(([x,y])=>setT(x,y,G));S0.F.kc+=60;S0.F.book++;if(!S0.tut&&Math.random()<SEED_P.boss)gainSeed('九尾空貓怪');S0.ens.forEach(x=>{if(x!==e)x.hp=0});
  if(S0.tut){S0.won=1;setTimeout(victory,900);return}
