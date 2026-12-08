@@ -1606,7 +1606,7 @@ function openChest(o){const r=o.rar;const KC=kcRoll(r);const lines=[];const F=S0
  if(o.vault){for(const k in F){const d=F[k]-F0[k];if(d<=0)continue;if(k==='kc')F[k]=F0[k]+Math.round(d/2);else{let keep=0;for(let i=0;i<d;i++)if(Math.random()<.5)keep++;F[k]=F0[k]+keep}}lines.push('寶物庫寶箱：正式獎勵減半（局內照常）')}
  if(o.k==='chest'){o.open=1;o.ot=time}   /* ★ 12-09 老師：寶箱打開後留在地上變成「開著」的樣子(drawChestOpen)，依稀有度有不同特效＋音效 */
  chestSfx(r);if(r>=2){shake=Math.max(shake,r===3?7:4)}
- CPEND={s:S0,due:time+CHEST_WAIT[r]/1000,fn:()=>{showModal(`<h2>${RAR[r].n}打開了！</h2><div class="mhero">${r>=1?`<img class="fx" src="../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp" alt="">`:''}<img class="m" src="img/o_chest_open${r>=2?'_r':''}.webp" alt=""></div><div class="rbar" style="background:${RAR[r].c}"></div><div class="rwc">${lines.map((s,i)=>rwRow(S0.tut?String(s).replace('【正式】','【練習】'):s,i)).join('')}</div><p style="font-size:13px;color:#557">標「正式」的獎勵，打完這一局會一起放進你的帳號${BR?'':'（試玩版不會真的放進去）'}！</p><div class="row"><button class="mb pri" id="mOk">太棒了！</button></div>`,true);
+ CPEND={s:S0,due:time+CHEST_WAIT[r]/1000,fn:()=>{showModal(`<h2>${RAR[r].n}打開了！</h2><div class="mhero">${r>=1?`<img class="fx" src="../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp" alt="">`:''}<img class="m" src="img/o_chest_open${r>=2?'_r':''}.webp" alt=""></div><div class="rbar" style="background:${RAR[r].c}"></div><div class="rwc">${lines.map((s,i)=>rwRow(S0.tut?String(s).replace('【正式】','【練習】'):TRIAL?String(s).replace('【正式】',''):s,i)).join('')}</div><p style="font-size:13px;color:#557">${TRIAL?'🧪 試玩體驗版：這裡拿到的任何獎勵都<b>不會</b>發放到你的帳號。':'標「正式」的獎勵，打完這一局會一起放進你的帳號'+(BR?'':'（試玩版不會真的放進去）')+'！'}</p><div class="row"><button class="mb pri" id="mOk">太棒了！</button></div>`,true);
  $('mOk').onclick=()=>{closeModal();if(o.bossC){S0.bossCh=Math.max(0,(S0.bossCh||1)-1);if(!S0.bossCh&&!S0.won){S0.won=1;setTimeout(victory,600)}else if(S0.bossCh)toast('還有 '+S0.bossCh+' 個 BOSS 寶箱！',1800);return}if(r>=1&&!o.vault)pickBlessing(r===1?1:r===2?2:3)}}}}
 /* ★ 12-09 開寶箱音效依稀有度：木箱喀啦一聲、銀箱叮叮、金箱金幣嘩啦＋升級音、彩虹箱登場音＋風鈴＋掌聲 */
 const CHEST_WAIT=[350,500,850,1250];   /* 特效先播一下再跳獎勵視窗(毫秒)；用遊戲時間算(update 裡檢查)，暫停時一起停，不放進存檔 */
@@ -1625,8 +1625,11 @@ const REW={kc:'知識幣',exp:'英雄經驗值之書',book:'技能升級書',for
 const PK=Object.keys(PUZ),RK=Object.keys(REW);
 /* 正式版：從小英雄大對抗主畫面用 iframe 開，經 parent._mzBridge 拿種子、入帳獎勵；直接打開這頁＝試玩模式 */
 let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge}catch(e){BR=null}
-function seedsGet(){if(BR){try{return BR.info().seeds.slice(0,3)}catch(e){return [0,0,0]}}try{const a=JSON.parse(localStorage.getItem('mzrg_seeds2')||'null');if(Array.isArray(a)&&a.length===3)return a}catch(e){}return [2,1,1]}
-function seedsSet(a){if(BR)return;try{localStorage.setItem('mzrg_seeds2',JSON.stringify(a))}catch(e){}}
+/* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
+const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
+if(TRIAL)addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='trialTag';d.textContent='🧪 試玩體驗版・獎勵不會發放';d.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:40;padding:3px 14px;border-radius:999px;background:rgba(40,30,90,.82);border:2px solid #b9a8ff;color:#fff;font:bold 14px system-ui,sans-serif;pointer-events:none;white-space:nowrap';document.body.appendChild(d)});
+function seedsGet(){if(PAY){try{return BR.info().seeds.slice(0,3)}catch(e){return [0,0,0]}}try{const a=JSON.parse(localStorage.getItem('mzrg_seeds2')||'null');if(Array.isArray(a)&&a.length===3)return a}catch(e){}return [2,1,1]}
+function seedsSet(a){if(PAY)return;try{localStorage.setItem('mzrg_seeds2',JSON.stringify(a))}catch(e){}}
 function rollStar(){const p=Math.random();return p<.05?3:p<.30?2:1}
 function randSeed(){const subs=Object.keys(QDB);const p=Math.random();return {sub:subs[Math.floor(Math.random()*subs.length)],puz:PK[Math.floor(Math.random()*PK.length)],rew:RK[Math.floor(Math.random()*RK.length)],ring:p<.1?3:p<.35?2:1}}
 let seedInv=seedsGet();
@@ -1664,7 +1667,7 @@ function weekKey(){const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),
 function weekBuy(){try{const o=JSON.parse(localStorage.getItem('mzrg_week')||'{}');return o.wk===weekKey()?o.n:0}catch(e){return 0}}
 function weekBuyAdd(){try{localStorage.setItem('mzrg_week',JSON.stringify({wk:weekKey(),n:weekBuy()+1}))}catch(e){}}
 function gainSeed(why){if(S0&&S0.tut)return;const S=S0;const got=st=>{if(!st||!S)return;S.gotSeeds.push(st);addTxt(S0.x,S0.y-120,'得到秘林種子！','#9be38a',1);advSfx('sfx-medal-unlock',.8);toast(why+'掉出一顆秘林種子 '+'★'.repeat(st)+'（已放進背包）',3000)};
- if(BR){try{BR.gainSeed(why).then(got).catch(()=>{})}catch(e){}return}
+ if(PAY){try{BR.gainSeed(why).then(got).catch(()=>{})}catch(e){}return}
  const st=rollStar();seedInv=seedsGet();seedInv[st-1]++;seedsSet(seedInv);got(st)}
 function nextQ(easy){const pool=QDB[curSub()]||QDB['自然'];let c=pool.map((q,i)=>i).filter(i=>!qUsed.has(i));if(!c.length){qUsed.clear();c=pool.map((q,i)=>i)}
  if(easy){const e=c.filter(i=>pool[i][3]==='沒自信');if(e.length)c=e}const i=c[Math.floor(Math.random()*c.length)];qUsed.add(i);return pool[i]}
@@ -1819,8 +1822,8 @@ function questTick(){if(!S0||S0.tut||!S0.quests)return;
  for(const k in sn){const d=sn[k]-(pv[k]||0);if(d>0){if(k===q.id&&!o.c&&o.p<q.n){o.p=Math.min(q.n,o.p+d);ch=1;if(o.p>=q.n)toast('📅 每日委託完成！按 P 打開四人詳情領取獎勵',3000)}pv[k]=sn[k]}}if(ch)dqSet(o)}
 function questHtml(){if(!S0.quests)return '';const o=dqGet(),q=DQ[o.i];
  return '<div class="tiq"><b>📜 這局任務</b>（完成各送竹葉幣 30、正式知識幣 10）<ul>'+S0.quests.map(x=>{const Q=QPOOL[x.id];return '<li>'+(x.done?'✅ ':'⬜ ')+Q.t(x.n)+'　<small>'+Math.min(x.n,Q.g())+' / '+x.n+'</small></li>'}).join('')+'</ul>'
-  +'<b>📅 每日委託</b>（每天一次：正式知識幣 50＋技能升級書 1）<br>'+q.t+'　<small>'+o.p+' / '+q.n+'</small> '+(o.c?'<small>✅ 今天已領</small>':o.p>=q.n?(BR?'<button class="mb pri" id="dqC">🎁 領取</button>':'<small>（試玩版不會真的發獎）</small>'):'')+'</div>'}
-function dqClaim(){const o=dqGet();if(o.c||o.p<DQ[o.i].n||!BR)return;const b=$('dqC');if(b){b.disabled=true;b.textContent='領取中…'}
+  +'<b>📅 每日委託</b>（每天一次：正式知識幣 50＋技能升級書 1）<br>'+q.t+'　<small>'+o.p+' / '+q.n+'</small> '+(o.c?'<small>✅ 今天已領</small>':o.p>=q.n?(PAY?'<button class="mb pri" id="dqC">🎁 領取</button>':'<small>（'+(TRIAL?'試玩體驗版不發獎勵':'試玩版不會真的發獎')+'）</small>'):'')+'</div>'}
+function dqClaim(){const o=dqGet();if(o.c||o.p<DQ[o.i].n||!PAY)return;const b=$('dqC');if(b){b.disabled=true;b.textContent='領取中…'}
  _to(_p(()=>BR.dailyClaim()),15000).then(r=>{if(r&&(r.ok||r.already)){o.c=1;dqSet(o);toast(r.ok?'🎁 每日委託獎勵已放進帳號：知識幣 50、技能升級書 1':'今天的每日委託已經領過了',2600)}else toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)}).catch(()=>{toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)})}
 /* ===== ★ 12-08 老師：迷宮寶箱掉冒險裝備 =====
    正式版由主遊戲抽(BR.gearRoll，同名稱、圖、稀有度、能力)；試玩版用下面幾件示範。迷宮裡 P 鍵穿上；結束時最多選 1 件帶回冒險背包。 */
@@ -1836,7 +1839,7 @@ function mzEffTxt(e){const v=+e.v||0;switch(e.k){case 'hp':case 'hpMax':return '
 function gearTxtM(g){const a=(g.fx||[]).map(mzEffTxt);const n=a.filter(x=>x[0]==='（').length;return a.filter(x=>x[0]!=='（').concat(n?['另有 '+n+' 項只在冒險模式有效']:[])}
 function gearIco(g,px){px=px||36;return g.img?'<img src="'+esc(g.img)+'" alt="" style="width:'+px+'px;height:'+px+'px;object-fit:contain;vertical-align:middle" onerror="this.replaceWith(\''+esc(g.icon||'🛡')+'\')">':'<span style="font-size:'+Math.round(px*.8)+'px">'+esc(g.icon||'🛡')+'</span>'}
 function gearDrop(tier){if(!S0||S0.tut)return null;let g=null;
- if(BR){if(!RUN||!RUN.id)return null;try{g=BR.gearRoll(RUN.id,tier)}catch(e){g=null}}
+ if(PAY){if(!RUN||!RUN.id)return null;try{g=BR.gearRoll(RUN.id,tier)}catch(e){g=null}}
  else{const pool=LGEAR.filter(x=>tier==='boss'?x.r!=='rare':tier==='wood'?x.r==='rare':true);g=Object.assign({gid:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),local:1},pool[Math.floor(Math.random()*pool.length)])}
  if(!g)return null;S0.gearBag=S0.gearBag||[];S0.gearBag.push(g);return g}
 function eqSum(t){const b={hp:0,hpPct:0,atk:0,sp:0,spd:0,dr:0,allDmg:0,naDmg:0,skDmg:0,crit:0,dodge:0,regenPct:0,openShield:0,openEnergy:0};
@@ -1867,7 +1870,7 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
  $('mbox').classList.add('wide');TINFO=1;$('tiX').onclick=closeModal;if($('dqC'))$('dqC').onclick=dqClaim;
  $('mbox').querySelectorAll('.tie').forEach(b=>b.onclick=()=>gearEquip(b.dataset.g,+b.dataset.i));$('mbox').querySelectorAll('.tiu').forEach(b=>b.onclick=()=>gearOff(+b.dataset.i,b.dataset.g))}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&modalCanClose&&S0&&!S0.won&&!S0.dead)closeModal()});
-function openPause(){showModal(`<h2>暫停</h2><div class="ch"><button id="pR">▶ 繼續</button><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button><button id="pA">輔助模式：${assist?'開（敵人出招較慢、受到傷害 -40%、自動瞄準更遠）':'關'}</button><button id="pH">操作說明</button><button id="pN">放棄這局，回到標題${BR?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
+function openPause(){showModal(`<h2>暫停</h2><div class="ch"><button id="pR">▶ 繼續</button><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button><button id="pA">輔助模式：${assist?'開（敵人出招較慢、受到傷害 -40%、自動瞄準更遠）':'關'}</button><button id="pH">操作說明</button><button id="pN">放棄這局，回到標題${PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
  $('pR').onclick=closeModal;$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>help(openPause);$('pN').onclick=()=>{mzClearSave();S0=null;title()}}
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['滑鼠右鍵','防禦（剛舉起＝完美防禦）'],
@@ -2639,7 +2642,7 @@ function mzEndConfirm(fromResume){if(!S0||S0.dead||S0.won)return;
  showModal(`<h2>🏁 結束這場迷宮探索？</h2><p class="cheer">目前探索度 ${mzProg()}%。</p><p style="font-size:14px;color:#a33">⚠ 結束後，<b>還沒打開的寶箱全部放棄</b>，直接帶著現在拿到的獎勵離開這一關（不會再回來）。</p><div class="ch"><button id="enY">✅ 確定結束，帶獎勵離開</button><button id="enN">${fromResume?'↩ 不要，繼續探險':'↩ 再想想，繼續探險'}</button></div>`,false);
  $('enY').onclick=mzEndRun;$('enN').onclick=()=>{closeModal();if(fromResume)toast('歡迎回來！繼續探險吧！',2000)}}
 function mzEndRun(){S0.ended=1;S0.won=1;mzClearSave();advSfx('sfx-level-up',.6,300);
- showModal(`<h2>🏁 探索結束</h2><p class="cheer">辛苦了！這一趟探索了秘林的 ${mzProg()}%！</p>${stats()}<h3 style="margin:12px 0 4px">正式獎勵（一局結束時一次入帳）</h3>${BR?'<div id="payBox"></div>':rewardTable(0)}<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">再玩一次（新地圖）！</button></div>`,false);
+ showModal(`<h2>🏁 探索結束</h2><p class="cheer">辛苦了！這一趟探索了秘林的 ${mzProg()}%！</p>${stats()}<h3 style="margin:12px 0 4px">${TRIAL?'這局拿到的獎勵（🧪 試玩體驗版：不會發放）':'正式獎勵（一局結束時一次入帳）'}</h3>${PAY?'<div id="payBox"></div>':rewardTable(0)}<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">再玩一次（新地圖）！</button></div>`,false);
  $('mOk').onclick=title;if($('mX'))$('mX').onclick=()=>{try{BR.close()}catch(e){}};gearPickThen(false,'payBox')}
 let svSkip=0;
 function title(){if(!S0&&!svSkip){const sv=mzLoadSave();if(sv){svSkip=1;mzResumeAsk(sv);return}}svSkip=1;if(TUTL)tutRestore();if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
@@ -2661,7 +2664,7 @@ function title(){if(!S0&&!svSkip){const sv=mzLoadSave();if(sv){svSkip=1;mzResume
  <div class="ch"><button id="tA">🛡 輔助模式：${assist?'開':'關'}（敵人變慢、受傷變少）</button></div></div>
  <div class="plR"><div class="scene${lockd?' grown':''}" id="scn"><img class="bg" src="img/plant_bg.webp" alt="" onerror="this.style.visibility='hidden'"><img class="spr" src="img/plant_sprout.webp" alt="" onerror="this.remove()"><img class="tree" src="img/plant_tree.webp" alt="" onerror="this.remove()"><div class="slot" id="slot">${planted&&!planted.map?'<span class="sdS">🌱</span>':planted&&planted.map?'<span class="sdS">📜</span>':'<img class="sdS" src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')">'}</div><div class="glow"></div><div class="scnT">${lockd?'✨ 迷宮入口長出來了！':'把種子種進發光的空格'}</div></div>
  <div class="prev">${prevHtml(sub)}</div>
- <div class="row">${BR?'<button class="mb" id="tX">↩ 回到冒險</button>':''}<button class="mb" id="tH">操作說明</button><button class="mb pri" id="tS">${lockd?'⚔ 開始探索':'🌱 種下種子'}</button></div><p style="font-size:12px;color:#668;margin:4px 0 0">${BR?'每天前 3 局拿全部獎勵，之後拿一半。平板橫著拿更好玩！':'試玩版：獎勵不會真的放進帳號。'}</p></div></div>`,false);$('mbox').classList.add('wide');
+ <div class="row">${BR?'<button class="mb" id="tX">↩ 回到冒險</button>':''}<button class="mb" id="tH">操作說明</button><button class="mb pri" id="tS">${lockd?'⚔ 開始探索':'🌱 種下種子'}</button></div><p style="font-size:12px;color:#668;margin:4px 0 0">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。平板橫著拿更好玩！':TRIAL?'🧪 試玩體驗版：這裡拿到的任何獎勵都不會發放到你的帳號。':'試玩版：獎勵不會真的放進帳號。'}</p></div></div>`,false);$('mbox').classList.add('wide');
  $('tF').onclick=()=>formation(title);
  $('pSub').querySelectorAll('button').forEach(b=>b.onclick=()=>{subject=b.dataset.v;if(planted&&!planted.map)planted.sub=subject;saveOpt();title()});
  $('seedl').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;seedSel=n;planted=n?{ring:n,sub:subject,puz:PK[0],rew:RK[0]}:null;title()});
@@ -2669,7 +2672,7 @@ function title(){if(!S0&&!svSkip){const sv=mzLoadSave();if(sv){svSkip=1;mzResume
  if($('tX'))$('tX').onclick=()=>{try{BR.close()}catch(e){}};
  $('codeB').onclick=()=>{const s=parseCode($('codeIn').value);if(!s){$('codeIn').style.borderColor='#b3261e';$('codeIn').value='';$('codeIn').placeholder='種子碼格式不對，再看一次';return}planted=Object.assign({idx:-2},s);seedSel=0;title()};
  $('tA').onclick=()=>{assist=!assist;saveOpt();title()};$('tH').onclick=()=>help(title);
- const plantNow=()=>{if(planted&&!planted.map&&!planted.used){const st=planted.ring;if(BR){let ok=false;try{ok=BR.useSeed(st)}catch(e){}if(!ok){toast('背包裡沒有這種種子了',2200);planted=null;seedSel=0;return title()}}else{seedInv=seedsGet();if(!(seedInv[st-1]>0)){planted=null;seedSel=0;return title()}seedInv[st-1]--;seedsSet(seedInv)}planted.map=0;planted.used=1}grown={ring:planted?planted.ring:0};plantAnim(title)};
+ const plantNow=()=>{if(planted&&!planted.map&&!planted.used){const st=planted.ring;if(PAY){let ok=false;try{ok=BR.useSeed(st)}catch(e){}if(!ok){toast('背包裡沒有這種種子了',2200);planted=null;seedSel=0;return title()}}else{seedInv=seedsGet();if(!(seedInv[st-1]>0)){planted=null;seedSel=0;return title()}seedInv[st-1]--;seedsSet(seedInv)}planted.map=0;planted.used=1}grown={ring:planted?planted.ring:0};plantAnim(title)};
  const startGo=()=>{fixTeam();if(!teamK.length||!teamK.every(canUse)){toast('先選至少 1 位已擁有、已開放的英雄',2400);return title()}grown=null;go()};$('tS').onclick=()=>grown?formation(startGo):plantNow();const go=()=>{if(!go._ok){go._ok=1;$('load').style.display='flex';$('load').textContent='英雄準備中…';heroLoad(teamK).then(()=>{$('load').style.display='none';go();go._ok=0});return}newRun();runBegin();buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};const pb=()=>pickBlessing(1,()=>{toast('找到知識石碑、拿鑰匙、打倒 BOSS！',2600)},'出發前：選一個祝福');let seen=0;try{seen=localStorage.getItem('mzrg_tut')==='1'}catch(e){}if(seen)pb();else tutorial(pb)}}
 /* ===== ★ 12-08 老師：種種子畫面的獎勵即時預覽 ===== */
 function prevHtml(sub){const st=planted&&!planted.map?planted.ring:0,m=st?1+.5*(st-1):1;
@@ -2680,7 +2683,7 @@ function plantAnim(after){const sc=$('scn');if(!sc){after();return}$('tS').disab
 /* ===== ★ 12-08 老師：新手教學關 ===== */
 const TUT4=['archer','wood','fmage','guard'];   /* ★ v5.617.0 主線第八章：神射手、木靈使、火法師、守衛 */
 const TUT_SC=['s01','s03','s02','s06','s04','s05'];   /* ★ v5.632.0 老師：新手教學關用 6 張場景圖（起點竹林→打怪溪谷→解謎茶園→機關土地公廟→霧瀑峽谷→BOSS 古林遺跡） */
-function tutDone(){if(BR){try{const i=BR.info();if(!('dream' in i))return true;return i.dream>0}catch(e){return true}}try{return localStorage.getItem('mzrg_dream')==='1'}catch(e){return true}}
+function tutDone(){if(PAY){try{const i=BR.info();if(!('dream' in i))return true;return i.dream>0}catch(e){return true}}try{return localStorage.getItem('mzrg_dream')==='1'}catch(e){return true}}
 function tutRestore(){TUTL=0;if(tutPrev){teamK=tutPrev.teamK;leader=tutPrev.leader;tutPrev=null}const g=$('tutG');if(g)g.remove();document.body.classList.remove('tut');const s=$('svR');if(s)s.style.display=''}
 function tutIntro(){let seen=0;try{seen=localStorage.getItem('mzrg_story')==='1'}catch(e){}
  if(!seen)return story(STORY_IN,()=>{try{localStorage.setItem('mzrg_story','1')}catch(e){}tutStart()},1);
@@ -2725,7 +2728,7 @@ function tutFail(){S0.dead=1;setTimeout(()=>{showModal('<h2>大家都累倒了�
 function tutEnd(){S0.won=1;const g=$('tutG');if(g)g.remove();
  story(STORY_END,()=>{const fin=()=>{tutRestore();try{saveOpt()}catch(e){}
    showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
-  if(BR&&BR.tutDone){Promise.race([Promise.resolve().then(()=>BR.tutDone()),new Promise(r=>setTimeout(r,8000))]).then(fin,fin)}else{try{localStorage.setItem('mzrg_dream','1')}catch(e){}fin()}})}
+  if(PAY&&BR.tutDone){Promise.race([Promise.resolve().then(()=>BR.tutDone()),new Promise(r=>setTimeout(r,8000))]).then(fin,fin)}else{try{localStorage.setItem('mzrg_dream','1')}catch(e){}fin()}})}
 /* ★ v5.617.0 老師：對白改成經典 RPG 逐字「嗶嗶」打字聲（程式合成、音量小、說話的人音高不同；跳過／快轉就停，翻頁不再播攻擊音效） */
 const BLIP_F={'':[620,'triangle'],sword:[880,'square'],fmage:[1050,'square'],guard:[600,'square'],priest:[980,'triangle'],cat:[1250,'square']};
 function typeBlip(k,vol){if(!sndOn)return;try{const a=acx(),t=a.currentTime,[f,tp]=BLIP_F[k]||BLIP_F[''],o=a.createOscillator(),g=a.createGain();o.type=tp;o.frequency.value=f*(.97+Math.random()*.06);
@@ -2834,15 +2837,15 @@ function unstuck(){if(!S0||paused||S0.dead||S0.won)return;if(time<(S0.ustT||0)){
  fx({k:'ring',x:S0.x,y:S0.y,r:50,c:'#9be38a'});toast('脫困成功！繼續加油！',1400)}
 let RUN=null;
 const _p=f=>{try{return Promise.resolve(f())}catch(e){return Promise.reject(e)}};const _to=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r({error:true,reason:'timeout'}),ms))]);
-function runBegin(){RUN={id:null,full:true,pending:true};if(!BR){RUN.pending=false;return}const r=RUN;
+function runBegin(){RUN={id:null,full:true,pending:true};if(!PAY){RUN.pending=false;return}const r=RUN;
  _to(_p(()=>BR.startRun()),10000).then(o=>{if(!o||o.error)throw 0;r.pending=false;r.id=o.runId;r.full=!!o.full;toast(o.offline?'網路不穩：這局的正式獎勵先算減半':o.full?`今天第 ${o.n} 局：正式獎勵全額！`:'今天已經玩過 3 局：這局正式獎勵減半',2600)}).catch(()=>{r.pending=false;r.full=false})}
 function formalF(){const F=S0.F,m=ringRw();return {kc:F.kc*m,treasure:F.treasure*m,exp:F.exp*m,book:F.book*m,forge:F.forge*m,fruit:F.fruit*m,mimic:F.mimic}}
 /* ★ 12-08 結束時：這局的裝備最多選 1 件帶回冒險背包（左邊迷宮能力 → 右邊冒險能力），也可以都不帶；選完才和正式獎勵一起入帳 */
-function gearPickThen(half,box){const el=$(box);if(!BR||!el)return payout(half,box);const all=gearAll().filter(g=>!g.local);if(!all.length)return payout(half,box,null);let pick=null;
+function gearPickThen(half,box){const el=$(box);if(!PAY||!el)return payout(half,box);const all=gearAll().filter(g=>!g.local);if(!all.length)return payout(half,box,null);let pick=null;
  el.innerHTML='<p style="margin:4px 0"><b>🎒 選 1 件裝備帶回冒險背包</b>（也可以都不帶；選好按下面的按鈕，獎勵才會一起入帳）</p><div class="gpk">'+all.map(g=>'<div class="tib" data-g="'+esc(g.gid)+'" style="border-color:'+g.color+'">'+gearIco(g,44)+'<div><b style="color:'+g.color+'">'+esc(g.rn)+'</b>・'+esc(g.slotN)+'・<b>'+esc(g.n)+'</b><br><small>迷宮中：'+gearTxtM(g).join('、')+'</small><br><small>➡ 帶回冒險模式：<b>'+(g.adv||[]).map(esc).join('、')+'</b></small></div></div>').join('')+'</div><div class="row"><button class="mb pri" id="gpOk" disabled>✅ 帶這件回去</button><button class="mb" id="gpNo">都不帶</button></div>';
  el.querySelectorAll('.gpk .tib').forEach(d=>d.onclick=()=>{pick=d.dataset.g;el.querySelectorAll('.gpk .tib').forEach(x=>x.classList.toggle('sel',x===d));$('gpOk').disabled=false});
  $('gpOk').onclick=()=>{if(pick)payout(half,box,pick)};$('gpNo').onclick=()=>payout(half,box,null)}
-function payout(half,box,gid){if(!BR)return;const el=$(box);if(!el)return;const r=RUN;
+function payout(half,box,gid){if(!PAY)return;const el=$(box);if(!el)return;const r=RUN;
  if(!r||!r.id){el.innerHTML='<p>⚠ 這局沒有拿到開局號碼（網路不穩），獎勵沒有入帳。</p>';return}
  el.innerHTML='<p>獎勵入帳中…</p>';
  _to(_p(()=>BR.finish(r.id,formalF(),half,gid||null)),20000).then(o=>{if(!$(box))return;if(!o||o.error){$(box).innerHTML=`<p>⚠ 獎勵沒有入帳（${o&&o.reason==='short'?'這局不到 2 分鐘':o&&o.reason==='run'?'這局已經領過了':'網路不穩，請截圖給老師'}）。</p>${o&&o.reason!=='short'&&o.reason!=='run'?'<button class="mb" id="payRe">🔄 再試一次入帳</button>':''}`;if($('payRe'))$('payRe').onclick=()=>payout(half,box,gid);return}
@@ -2864,8 +2867,8 @@ function camp(){S0.team.forEach(t=>{if(!t.alive){t.alive=1;t.hp=Math.round(t.mh*
  showModal(`<h2>🔥 營地休息</h2><div class="npc"><img src="../fx/ui/%E6%B3%A1%E5%A5%BD%E4%B8%80%E6%9D%AF%E8%8C%B6.webp" alt=""><div class="say">喝杯熱茶，好好休息！<br>全隊回復一半血量，倒下的隊友也醒過來了。</div></div><div class="ch"><button id="cB">✨ 選一個稀有祝福</button><button id="cS">🍵 逛茶農阿伯的小攤（🍃 ${S0.coins}）</button></div><div class="row"><button class="mb pri" id="cE">看看這一層的成果！</button></div>`,false);
  const b=$('cB');if(S0.campBless){b.disabled=true;b.textContent='已選過祝福'}b.onclick=()=>{S0.campBless=1;pickBlessing(2,camp,'營地祝福（稀有）')};
  $('cS').onclick=()=>openShop(camp);$('cE').onclick=summary}
-function summary(){mzClearSave();showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2>🎉 第一層完成！</h2><p class="cheer">太厲害了！你們一起闖過了秘林！</p>${stats()}<h3 style="margin:12px 0 4px">正式獎勵（一局結束時一次入帳）</h3>${BR?'<div id="payBox"></div>':rewardTable(0)}<p style="font-size:13px;color:#557">${BR?'每天前 3 局拿全部獎勵，之後拿一半。第二層「溪谷茶園」快要開放了，敬請期待！':'試玩版不會真的放進帳號。第二層「溪谷茶園」快要開放了，敬請期待！'}</p><div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">再玩一次（新地圖）！</button></div>`,false);$('mOk').onclick=title;if($('mX'))$('mX').onclick=()=>{try{BR.close()}catch(e){}};gearPickThen(false,'payBox')}
-function gameOver(){if(S0&&S0.tut)return tutFail();S0.dead=1;mzClearSave();setTimeout(()=>{if(!S0||!S0.dead)return;showModal(`<div class="mhero" style="height:96px"><img class="fx" src="../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp" alt="" style="width:150px"></div><h2>大家都累倒了…</h2><p class="cheer">沒關係！多翻滾躲攻擊、記得換人上場，下次一定更好！</p>${stats()}<h3 style="margin:12px 0 4px">正式獎勵（努力的成果保留一半）</h3>${BR?'<div id="payBox"></div>':rewardTable(1)}<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">再挑戰一次！</button></div>`,false);$('mOk').onclick=title;if($('mX'))$('mX').onclick=()=>{try{BR.close()}catch(e){}};gearPickThen(true,'payBox')},700)}
+function summary(){mzClearSave();showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2>🎉 第一層完成！</h2><p class="cheer">太厲害了！你們一起闖過了秘林！</p>${stats()}<h3 style="margin:12px 0 4px">${TRIAL?'這局拿到的獎勵（🧪 試玩體驗版：不會發放）':'正式獎勵（一局結束時一次入帳）'}</h3>${PAY?'<div id="payBox"></div>':rewardTable(0)}<p style="font-size:13px;color:#557">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。第二層「溪谷茶園」快要開放了，敬請期待！':TRIAL?'🧪 試玩體驗版：獎勵不會發放。第二層「溪谷茶園」快要開放了，敬請期待！':'試玩版不會真的放進帳號。第二層「溪谷茶園」快要開放了，敬請期待！'}</p><div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">再玩一次（新地圖）！</button></div>`,false);$('mOk').onclick=title;if($('mX'))$('mX').onclick=()=>{try{BR.close()}catch(e){}};gearPickThen(false,'payBox')}
+function gameOver(){if(S0&&S0.tut)return tutFail();S0.dead=1;mzClearSave();setTimeout(()=>{if(!S0||!S0.dead)return;showModal(`<div class="mhero" style="height:96px"><img class="fx" src="../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp" alt="" style="width:150px"></div><h2>大家都累倒了…</h2><p class="cheer">沒關係！多翻滾躲攻擊、記得換人上場，下次一定更好！</p>${stats()}<h3 style="margin:12px 0 4px">${TRIAL?'這局拿到的獎勵（🧪 試玩體驗版：不會發放）':'正式獎勵（努力的成果保留一半）'}</h3>${PAY?'<div id="payBox"></div>':rewardTable(1)}<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">再挑戰一次！</button></div>`,false);$('mOk').onclick=title;if($('mX'))$('mX').onclick=()=>{try{BR.close()}catch(e){}};gearPickThen(true,'payBox')},700)}
 /* ===== ★ 12-08 老師：部分英雄技能加上耐力效果（回耐力、省耐力、短時間不耗耐力），說明自動接在技能後面 ===== */
 const teamSta=(v,txt)=>{staGain(hero(),v);addTxt(S0.x,S0.y-124,txt,'#ffe066',1)};
 const STA_SK={bball:{s2:()=>teamSta(25,'全隊耐力 +25')},priest:{s2:()=>teamSta(40,'全隊耐力 +40')},flute:{s2:()=>teamSt('staUp',15,'全隊耐力回復加快 15 秒')},

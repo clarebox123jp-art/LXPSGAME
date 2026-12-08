@@ -1770,6 +1770,18 @@ async function _showAdminStatsPanelImpl(){
             勾起來 = 全校學生都看得到、都能玩(會先問你一次)。
           </div>
         </div>
+        <!-- ★ 12-09 老師:「開放秘林迷宮的試玩體驗版讓學生試玩,體驗版中獲得的任何獎勵都不會發放(要告知學生)。」存 gameConfig/stageGates.muzhaTrial -->
+        <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(40,40,80,0.55);border:1px solid rgba(170,170,255,0.55);">
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+            <input type="checkbox" id="_admin-muzha-trial" style="width:20px;height:20px;cursor:pointer;">
+            <span style="flex:1;font-size:16px;font-weight:800;color:#eee;">🧪 木柵秘林迷宮「試玩體驗版」給學生玩(獎勵不發放)</span>
+            <span id="_admin-muzha-trial-state" style="font-size:14px;font-weight:900;color:#ffcc88;">讀取中...</span>
+          </label>
+          <div style="font-size:13px;color:#ccd;line-height:1.6;margin-top:6px;">
+            勾起來 = 學生看得到入口(標「🧪 試玩體驗版・獎勵不發放」),進去前會先跳說明;迷宮裡拿到的知識幣、書、裝備、種子、每日委託<b>全部不發</b>,冒險關卡不掉種子、超商不賣種子。<br>
+            上面「開放給學生」勾起來時,以正式版為準(這格不影響)。
+          </div>
+        </div>
       </div>
 
       <!-- ★ v4.21.0 — 寵物系統開關(由寵物小屋內移來:騰出小屋槽位空間,改在此後台一鍵切換全體開放/暫時關閉) -->
@@ -9727,6 +9739,34 @@ async function _showAdminStatsPanelImpl(){
         st.style.color = '#aaa'; st.textContent = '設定中...';
         let ok = false;
         try{ ok = (typeof window._fbSetMuzhaOpen === 'function') ? !!(await window._fbSetMuzhaOpen(want)) : false; }catch(_){ ok = false; }
+        cb.disabled = false;
+        if(!ok){ cb.checked = !want; st.style.color = '#ff6666'; st.textContent = '❌ 設定失敗,請稍後再試'; return; }
+        _show();
+      });
+    })();
+    // ★ 12-09 木柵秘林迷宮試玩體驗版(學生可玩、獎勵不發放)
+    (function _initMuzhaTrial(){
+      const cb = document.getElementById('_admin-muzha-trial');
+      const st = document.getElementById('_admin-muzha-trial-state');
+      if(!cb || !st) return;
+      function _show(){
+        const on = (window._muzhaTrial === true);
+        cb.checked = on;
+        st.style.color = on ? '#8fffb0' : '#ffcc88';
+        st.textContent = on ? (window._muzhaOpen === true ? '🟢 開著(目前正式版優先)' : '🟢 學生試玩中') : '⚪ 沒開';
+      }
+      setTimeout(_show, 1300);
+      reloadBtn.addEventListener('click', function(){ setTimeout(_show, 1300); });
+      cb.addEventListener('change', async function(){
+        const want = !!cb.checked;
+        const msg = want
+          ? '確定要開放「🌲 木柵秘林迷宮」試玩體驗版給全校學生嗎?\n\n學生會在「木柵防衛戰」下方看到入口(標「試玩體驗版・獎勵不發放」),進去前會先看到「獎勵都不會發放」的說明。\n迷宮裡拿到的任何獎勵都不會進學生帳號。'
+          : '確定要關掉試玩體驗版嗎?\n\n學生的入口會消失(除非上面「開放給學生」有勾)。';
+        if(!(await window._lxpsConfirm(msg))){ cb.checked = !want; return; }
+        cb.disabled = true;
+        st.style.color = '#aaa'; st.textContent = '設定中...';
+        let ok = false;
+        try{ ok = (typeof window._fbSetMuzhaTrial === 'function') ? !!(await window._fbSetMuzhaTrial(want)) : false; }catch(_){ ok = false; }
         cb.disabled = false;
         if(!ok){ cb.checked = !want; st.style.color = '#ff6666'; st.textContent = '❌ 設定失敗,請稍後再試'; return; }
         _show();

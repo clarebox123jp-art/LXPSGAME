@@ -16,17 +16,28 @@
 // ════════════════════════════════════════════════════════════════════════════
 (function(){
   var W = window;
-  var MZ_VER = 'v5.635.0';   // ★ v5.635.0 迷宮全英雄出手動作圖(普攻/技能)＋新「詠唱」動作圖(閉眼念咒、腳底氣流吹起頭髮衣服、依屬性腳底特效)、教學劇情四張 Q 版小人改高清(老師 12-09) ｜★ v5.632.0 小地圖標示玩家/小怪/BOSS/NPC/寶箱＋新手教學關 6 張場景圖＋角色擺設縮小(老師 12-09) ｜★ v5.622.0 迷宮劇情木靈使立繪＋友方腳底血條(老師 12-08) ｜★ v5.621.0 迷宮平衡(老師 12-08)：一關 5～8 分鐘、地圖 4×3、寶箱知識幣÷10、入帳上限 6 萬、楓之谷/RO 式好上手、遠程風箏 ｜★ v5.620.0 BOSS 只結算一次 ｜ ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
+  var MZ_VER = 'v5.636.0';   // ★ v5.636.0 試玩體驗版(老師 12-09：學生可玩、獎勵一律不發放、要告知學生) ｜★ v5.635.0 迷宮全英雄出手動作圖(普攻/技能)＋新「詠唱」動作圖(閉眼念咒、腳底氣流吹起頭髮衣服、依屬性腳底特效)、教學劇情四張 Q 版小人改高清(老師 12-09) ｜★ v5.632.0 小地圖標示玩家/小怪/BOSS/NPC/寶箱＋新手教學關 6 張場景圖＋角色擺設縮小(老師 12-09) ｜★ v5.622.0 迷宮劇情木靈使立繪＋友方腳底血條(老師 12-08) ｜★ v5.621.0 迷宮平衡(老師 12-08)：一關 5～8 分鐘、地圖 4×3、寶箱知識幣÷10、入帳上限 6 萬、楓之谷/RO 式好上手、遠程風箏 ｜★ v5.620.0 BOSS 只結算一次 ｜ ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
   W._muzhaOpen = false;   // 雲端 gameConfig/stageGates.muzhaOpen === true 才對學生開放
   W._mzIsGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
   W._mzOpenForMe = function(){ return W._mzIsGM() || W._muzhaOpen === true; };
+  // ★ 12-09 老師：「開放秘林迷宮的試玩體驗版讓學生試玩，體驗版中獲得的任何獎勵都不會發放(要告知學生)。」
+  //   雲端 gameConfig/stageGates.muzhaTrial === true(且沒有正式開放)→ 學生看得到入口(標「🧪 試玩體驗版」)、可以玩，
+  //   但這裡所有發東西的函式(入帳、種子、每日委託、教學幻境種子、扣種子、開局號碼)一律不做事；冒險關卡也不掉種子、超商不賣種子(仍看 _mzOpenForMe)。
+  W._muzhaTrial = false;
+  W._mzTrialOnly = function(){ return !W._mzIsGM() && W._muzhaOpen !== true && W._muzhaTrial === true; };
+  W._mzCanEnter = function(){ return W._mzOpenForMe() || W._mzTrialOnly(); };
   W._mzRefreshEntry = function(){
     try{
       var b = document.getElementById('adv-muzha-btn'); if(!b) return;
-      var on = W._mzOpenForMe();
+      var on = W._mzCanEnter(), trial = W._mzTrialOnly();
       b.style.display = on ? '' : 'none';
       var t = document.getElementById('adv-muzha-gmtag');
-      if(t) t.style.display = (on && W._muzhaOpen !== true) ? '' : 'none';
+      if(t){
+        var gmTest = on && W._muzhaOpen !== true && !trial;
+        var tx = trial ? '🧪 試玩體驗版・獎勵不發放' : (W._mzIsGM() && W._muzhaTrial === true && W._muzhaOpen !== true ? '🧪 學生試玩體驗中' : '🔧 GM 測試中');
+        if(t.textContent !== tx) t.textContent = tx;
+        t.style.display = (gmTest || trial) ? '' : 'none';
+      }
       // ★ v5.605.0 有沒結束的探險(迷宮每 8 秒存在這台裝置)→ 入口顯示「⏸ 未完成・探索度 xx%」
       var sv = null;
       try{ sv = JSON.parse(localStorage.getItem('mzsave_' + (W._gUserId || 'guest')) || 'null'); }catch(_){}
@@ -42,6 +53,18 @@
     }catch(_){}
   };
   setInterval(W._mzRefreshEntry, 1500);
+  // ★ 12-09 GM 寫「試玩體驗版」開關(只寫 muzhaTrial,merge)→ Promise<bool>
+  W._fbSetMuzhaTrial = function(on){
+    return new Promise(function(resolve){
+      try{
+        var F = W._fbFns;
+        if(!(F && F.setDoc && F.doc && W._fbDb) || !W._mzIsGM()){ resolve(false); return; }
+        F.setDoc(F.doc(W._fbDb, 'gameConfig', 'stageGates'), { muzhaTrial: !!on, muzhaTrialAt: Date.now() }, { merge: true })
+          .then(function(){ W._muzhaTrial = !!on; W._mzRefreshEntry(); resolve(true); })
+          .catch(function(){ resolve(false); });
+      }catch(_){ resolve(false); }
+    });
+  };
   // GM 寫開關(只寫 muzhaOpen 與時間/操作者,merge 不動其他關卡閘門欄位)→ Promise<bool>
   W._fbSetMuzhaOpen = function(on){
     return new Promise(function(resolve){
@@ -95,6 +118,7 @@
   W._mzSeedDropBusy = false;
   // 掉種子(冒險小怪/BOSS/迷宮內共用):每天最多 3 顆。回傳 Promise<star|0>
   W._mzGrantDropSeed = async function(srcLabel){
+    if(W._mzTrialOnly()) return 0;   // ★ 12-09 試玩體驗版不發種子
     var n = await _claimSlot('mzSeedDrop', W._mzDayKey(), 3, 3);
     if(n <= 0) return 0;
     var star = W._mzRollStar();
@@ -177,7 +201,7 @@
     info: function(){
       var nm = '';
       try{ nm = (typeof _playerName !== 'undefined' && _playerName) || ''; }catch(_){}
-      return { gm: W._mzIsGM(), open: W._muzhaOpen === true, login: !!W._gUserId, seeds: W._mzSeedCounts(), name: nm, uid: W._gUserId || '', dream: (function(){ try{ return backpackGet('mz_seed_0') || 0; }catch(_){ return 0; } })() };
+      return { gm: W._mzIsGM(), open: W._muzhaOpen === true, trial: W._mzTrialOnly(), login: !!W._gUserId, seeds: W._mzSeedCounts(), name: nm, uid: W._gUserId || '', dream: (function(){ try{ return backpackGet('mz_seed_0') || 0; }catch(_){ return 0; } })() };
     },
     // 玩家擁有的英雄(主遊戲名稱陣列);迷宮編組只讓選「已擁有＋已做進迷宮」的英雄。讀不到回 [](不放行,不回 null 免得變成全部可選)
     heroes: function(){
@@ -212,12 +236,14 @@
     },
     // ★ v5.605.0 新手教學完成:給一顆永久的「幻境種子」(只給一次,已有就不再給)
     tutDone: function(){
+      if(W._mzTrialOnly()) return true;   // ★ 12-09 試玩體驗版：不發任何獎勵
       try{
         if((backpackGet('mz_seed_0') || 0) < 1){ backpackAdd('mz_seed_0', 1, '木柵秘林迷宮新手教學完成'); if(typeof W.gameCloudSave === 'function') W.gameCloudSave(); }
         return true;
       }catch(_){ return false; }
     },
     useSeed: function(star){
+      if(W._mzTrialOnly()) return false;   // ★ 12-09 試玩體驗版：不發任何獎勵
       star = Math.round(Number(star));
       if(!(star >= 1 && star <= 3)) return false;
       try{
@@ -230,6 +256,7 @@
     // ★ 12-08 每日委託：遊戲日(和主遊戲同一天的算法)；領獎走雲端每日記號 _fbClaimDaily(換裝置、重整都不會重複)
     day: function(){ try{ return W._mzDayKey(); }catch(_){ return ''; } },
     dailyClaim: async function(){
+      if(W._mzTrialOnly()) return { error:true, trial:true };   // ★ 12-09 試玩體驗版：不發任何獎勵
       try{
         if(!W._gUserId || typeof W._fbClaimDaily !== 'function') return { error:true };
         var c = await W._fbClaimDaily('mzDaily', W._mzDayKey());
@@ -244,6 +271,7 @@
       }catch(e){ console.warn('[木柵秘林] 每日委託領取失敗', e); return { error:true }; }
     },
     gearRoll: function(runId, tier){
+      if(W._mzTrialOnly()) return null;   // ★ 12-09 試玩體驗版：不發任何獎勵
       try{
         if(typeof GEAR_DB === 'undefined' || typeof _gearRollAffixes !== 'function') return null;
         if(typeof W._gearAcqEnabled === 'function' && !W._gearAcqEnabled()) return null;
@@ -259,6 +287,7 @@
       }catch(e){ console.warn('[木柵秘林] 抽裝備失敗', e); return null; }
     },
     startRun: async function(){
+      if(W._mzTrialOnly()) return { error:true, trial:true };   // ★ 12-09 試玩體驗版：不發任何獎勵
       var id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       var n = await _claimSlot('mzRun', W._mzDayKey(), 3, 3);
       _runs[id] = { full: n > 0, paid: false, t: Date.now() };
@@ -269,6 +298,7 @@
     gainSeed: async function(src){ return await W._mzGrantDropSeed('迷宮-' + (src || '')); },
     // F:{kc,exp,book,forge,fruit,treasure,mimic} 已含年輪倍率;half:倒下保留一半
     finish: async function(runId, F, half, gid){
+      if(W._mzTrialOnly()) return { error:true, reason:'trial' };   // ★ 12-09 試玩體驗版：不發任何獎勵
       var R = _runs[runId];
       if(!R){
         // ★ v5.605.0 斷線/重新整理後續玩：從這台裝置找回開局號碼，並向雲端確認它真的開過局(新登記成功＝沒開過＝不認)
@@ -331,9 +361,16 @@
   // ── 開啟/關閉迷宮畫面 ──
   W._mzOpen = function(){
     try{
-      if(!W._mzOpenForMe()){ _showInGameToast('🌲 木柵秘林迷宮還在準備中,敬請期待!', '#ffaa44', 3000); return; }
+      if(!W._mzCanEnter()){ _showInGameToast('🌲 木柵秘林迷宮還在準備中,敬請期待!', '#ffaa44', 3000); return; }
       if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }
       if(document.getElementById('mz-overlay')) return;
+      // ★ 12-09 試玩體驗版：進去前先告訴學生「拿到的獎勵都不會發放」，按「我知道了」才進入
+      if(W._mzTrialOnly() && !W._mzTrialOk){
+        var msg = '🧪 木柵秘林迷宮【試玩體驗版】\n\n這是先給大家體驗的版本，在迷宮裡拿到的任何獎勵（知識幣、經驗書、技能書、裝備、秘林種子、每日委託…）都「不會」發放到你的帳號喔！\n\n只是先玩玩看、熟悉操作。準備好了就出發吧！';
+        var go = function(ok){ if(!ok) return; W._mzTrialOk = true; W._mzOpen(); setTimeout(function(){ W._mzTrialOk = false; }, 1500); };
+        try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
+        go(W.confirm(msg)); return;
+      }
       try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.6); }catch(_){}
       try{ if(typeof bgmStop === 'function') bgmStop(); }catch(_){}
       var ov = document.createElement('div');
