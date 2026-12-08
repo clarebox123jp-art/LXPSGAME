@@ -899,7 +899,7 @@ function tryFly(h){if(!FLOATK.has(h.k)||S0.fly>0||S0.roll>0||ctrlLocked(h))retur
 const RNGT={archer:14,zcg:10,ugod:10,odin:6,fmage:10,tmage:10,dmage:10,mazu:10,ama:10,onmyo:10,tamamo:10,tengu:10,tsuk:10};
 function naAtk(h){return Math.max(9,h.d.atk)}   /* ★ 12-08 普攻保底攻擊 9：攻擊低的英雄(守衛、火法師…)普攻不會打不動；技能不變 */
 function reachOf(h){return RNGT[h.k]?RNGT[h.k]*T:(h.d.cls==='c'?240:380)}
-function doAttack(){const h=hero();if(h.st.rest){toast('調息中，暫時不能出手');return}if(S0.atkT>0||S0.roll>0||ctrlLocked(h)||S0.guard||S0.chant)return;   /* ★ 跳躍中也能普攻 */
+function doAttack(){const h=hero();if(!folCtx())S0.lastAtkT=time;if(h.st.rest){toast('調息中，暫時不能出手');return}if(S0.atkT>0||S0.roll>0||ctrlLocked(h)||S0.guard||S0.chant)return;   /* ★ 跳躍中也能普攻 */
  const reach=reachOf(h)*(assist?1.35:1);const tg=nearest(h.d.melee?(assist?260:200):reach);if(tg)faceTo(tg);
  const twice=h.st.dribble?2:1;
  if(h.d.melee){S0.combo=(S0.comboT>0?S0.combo+1:0)%3;S0.comboT=.7;S0.atkT=recOf(h,.3);h.atkA=.3;const fin=S0.combo===2;const mul=fin?.9:.5;
@@ -1897,7 +1897,7 @@ function btTick(dt,ix,iy){
  const d=dist(S0.x,S0.y,B.x,B.y),lim=B.r-16;
  if(d>lim){S0.x=B.x+(S0.x-B.x)/d*lim;S0.y=B.y+(S0.y-B.y)/d*lim}
  const stuck=Math.hypot(S0.x-(B.px??S0.x),S0.y-(B.py??S0.y))<.6;B.px=S0.x;B.py=S0.y;   /* 被牆擋住、但一直往圈外推也算(迷宮常常走不到圈邊) */
- const out=(ix||iy)&&(ix*(S0.x-B.x)+iy*(S0.y-B.y))/Math.max(1,d)>.35&&(d>lim-6||(stuck&&d>B.r*.3));
+ const out=(ix||iy)&&(ix*(S0.x-B.x)+iy*(S0.y-B.y))/Math.max(1,d)>.35&&(d>lim-6||(stuck&&d>B.r*.3))&&!(B.boss&&time-(S0.lastAtkT||-99)<2);   /* ★ 12-08 BOSS 戰：一邊後退一邊攻擊(風箏)不算逃跑；停手 2 秒以上往外推才算 */
  if(out){B.esc+=dt;if(B.esc>=(B.boss?8:5))endBattle('esc')}   /* ★ 12-08 BOSS 戰要推圈外 8 秒才算逃跑(遠程風箏不會不小心跑掉) */else B.esc=Math.max(0,B.esc-dt*2)}
 function doSit(){if(!S0||paused)return;if(S0.bt){toast('戰鬥中不能坐下');return}if(S0.air>0||S0.roll>0)return;S0.sit=!S0.sit;if(S0.sit)toast('坐下休息：HP 和能量回復速度 +50%（一移動就站起來）',1600)}
 function drawBtRing(c){const B=S0.bt;if(!B)return;const a=Math.min(1,B.t*3);ctx.save();ctx.globalAlpha=a;
