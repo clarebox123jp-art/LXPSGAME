@@ -135,10 +135,11 @@ function layer(){ try{ if(typeof ensureFxLayer === 'function') ensureFxLayer(); 
 function rectOf(h){ try{ return (typeof cardRect === 'function') ? cardRect(h) : null; }catch(e){ return null; } }
 function sideRect(side){
   var gc = document.getElementById('gc'); if(!gc) return null;
-  var gr = gc.getBoundingClientRect(), sc = gr.width > 0 ? gr.width / 1920 : 1, L = 1e9, R = -1e9, B = -1e9, T = 1e9, n = 0, i, el, r;
+  var RB = window._lxpsRect || function(e){ return e.getBoundingClientRect(); };   /* ★ v5.627.0 同一格畫面共用量測結果(game_battle.js) */
+  var gr = RB(gc), sc = gr.width > 0 ? gr.width / 1920 : 1, L = 1e9, R = -1e9, B = -1e9, T = 1e9, n = 0, i, el, r;
   for(i = 0; i < 6; i++){
-    el = document.getElementById('card-' + side + '-' + i); if(!el || !el.offsetParent) continue;
-    r = el.getBoundingClientRect(); if(r.width <= 0) continue;
+    el = document.getElementById('card-' + side + '-' + i); if(!el) continue;   /* ★ v5.627.0 藏起來的卡寬度是 0,下一行就會略過(原本多查 offsetParent 會逼瀏覽器重排) */
+    r = RB(el); if(r.width <= 0) continue;
     L = Math.min(L, r.left); R = Math.max(R, r.right); B = Math.max(B, r.bottom); T = Math.min(T, r.top); n++;
   }
   if(!n) return null;
