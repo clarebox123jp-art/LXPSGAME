@@ -846,8 +846,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOu
   talentOnDmg(o);if(o.normal){mzOnHit(e,o);b3OnHit(e,o);b4OnHit(e,o)}b3Post(e,o,a)}
  if(e.hp<=0)killEnemy(e);return a}
 function talentOnDmg(o){const h=hero();if(h.k==='sword'&&(o.skill||o.fin)&&time>(h.tl||0)&&Math.random()<.3){h.tl=time+2;h.cd.s1=Math.max(0,h.cd.s1-R);h.cd.s2=Math.max(0,h.cd.s2-R);addTxt(S0.x,S0.y-90,'連斬！冷卻 -10 秒','#ffd54a')}}
-function killEnemy(e){if(e._killed)return;e._killed=1;e.hp=0;   /* ★ 12-08 防止追擊等效果讓同一隻怪(BOSS)被打倒兩次 */
- if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
+function killEnemy(e){if(e._killed)return;e._killed=1;/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
  if(e.boss){bossDefeated(e);return}
  let c=e.vault?60:e.ty==='mimic'?100:e.el?20:3+Math.floor(Math.random()*4);c=Math.round(c*blessing.coinMul);S0.coins+=c;addTxt(e.x,e.y-40,'+'+c+' 竹葉幣','#ffe27a');S0.en=Math.min(10,S0.en+.3*blessing.enMul);
  if(e.vault){if(!S0.vault.seed&&Math.random()<.15){S0.vault.seed=1;gainSeed('寶物庫的寶箱怪')}}
