@@ -34023,6 +34023,40 @@ window._lxpsCloudLoadBanner = function(msg){
     el.textContent = msg;
   }catch(_){}
 };
+/* ★ v5.613.0 登入讀檔前的版本閘門(見 _lxpsCloudLoadWithRetry 開頭說明)。回傳 true = 已開始更新換頁。 */
+window._lxpsLoginVerGate = async function(){
+  if(window._lxpsLoginVerGateDone) return false;
+  window._lxpsLoginVerGateDone = true;
+  try{
+    if(window._lxpsLoggedInThisSession !== true || !window._gUserId) return false;   /* 沒確定本人登入 ⇒ 重整會掉登入,不做 */
+    if(typeof window._lxpsEntryFetchText !== 'function' || typeof window._lxpsEntryVerCmp !== 'function') return false;
+    window._lxpsCloudLoadBanner('🔍 正在確認遊戲是不是最新版本…');
+    const txt = await window._lxpsEntryFetchText('version.json', 4000);
+    window._lxpsCloudLoadBanner(null);
+    if(!txt) return false;
+    let j = null; try{ j = JSON.parse(txt); }catch(_){ return false; }
+    const t = (j && typeof j === 'object' && j.files && typeof j.files === 'object') ? j.files : j;
+    const loc = window._LXPS_FILE_VERSIONS || {};
+    if(!t || typeof t !== 'object' || !t['index.html']) return false;
+    const changed = [];
+    Object.keys(t).forEach(function(f){
+      if(f.charAt(0) === '_' || typeof t[f] !== 'string' || !loc[f]) return;
+      if(window._lxpsEntryVerCmp(t[f], loc[f]) > 0) changed.push(f + ' ' + loc[f] + '→' + t[f]);
+    });
+    if(!changed.length){ console.log('[v5.613.0 登入版本閘門] 已是最新版,照常讀檔'); return false; }
+    const sig = Object.keys(t).sort().map(function(k){ return k + '=' + t[k]; }).join('|');
+    if(typeof window._lxpsEntryUpdAllow === 'function' && !window._lxpsEntryUpdAllow('login', sig)) return false;
+    console.warn('[v5.613.0 登入版本閘門] 線上有新版 ⇒ 不讀舊程式存檔,先更新(保留登入、素材保留):' + changed.join(' , '));
+    try{ window._lxpsEntryUpdOverlay('⬇ 發現新版本,先更新再進入遊戲…', '你的登入和存檔都會保留,只換程式;幾秒後自動重新開啟'); }catch(_){}
+    setTimeout(function(){
+      try{
+        if(typeof window._hardRefreshForPWAUpdate === 'function') window._hardRefreshForPWAUpdate();
+        else { try{ if(window._lxpsMarkIntentionalReload) window._lxpsMarkIntentionalReload(); }catch(_){} location.reload(); }
+      }catch(_){ try{ location.reload(); }catch(__){} }
+    }, 800);
+    return true;
+  }catch(_e){ try{ window._lxpsCloudLoadBanner(null); }catch(_){} return false; }
+};
 window._lxpsCloudLoadWithRetry = async function(uidArg, uidResolved){
   const _ctl = window._lxpsCloudLoadRetry;
   const _uid = uidResolved || uidArg || null;
@@ -34030,6 +34064,17 @@ window._lxpsCloudLoadWithRetry = async function(uidArg, uidResolved){
   const _authNow = function(){ try{ return (typeof window._lxpsAuthUid === 'function') ? window._lxpsAuthUid() : (window._gUserId || null); }catch(_){ return window._gUserId || null; } };
   const _loaded = function(){ return !!(_uid && window._progressLoaded === true && window._dataReadyForUid === _uid); };
   let _res, _lastReason = null;
+  /* ★ v5.613.0(2026-12-08・老師「登入時就在載入中請稍後那時一起檢查快取是否最新版,發現有更新就進行更新。
+       我們總是被舊快取影響導致有學生開到舊快取舊存檔,才會有解決不完的汙染問題」)
+     登入成功、還沒讀雲端存檔之前,先破快取查 version.json:線上比這台新 ⇒ 不讀檔、不存檔(舊程式一個位元組都不碰雲端存檔),
+     直接只清程式快取重新整理(素材保留、登入保留),由新版程式讀檔。查不到(4 秒)或已是最新 ⇒ 照常讀檔。
+     防迴圈:同一個線上版本 30 分鐘內最多自動更新 2 次(_lxpsEntryUpdAllow 'login');iOS 吞掉換頁 ⇒ 25 秒後收起畫面照常讀檔。 */
+  try{
+    if(_uid && await window._lxpsLoginVerGate()){
+      await new Promise(function(r){ setTimeout(r, 25000); });
+      try{ window._lxpsEntryUpdOverlay(null); }catch(_){}
+    }
+  }catch(_eVg){}
   for(let _i = 0; _i < _WAITS.length; _i++){
     if(_i > 0){
       // 還是同一位同學登入中才重試(已登出/已換人 ⇒ 停)
