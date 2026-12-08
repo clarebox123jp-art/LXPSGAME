@@ -92206,8 +92206,28 @@ window._lxpsChibiHtml = function(name, em, front){
     var bust = !!c[2], fh = c[4] || 0, cy = c[3] || 0;
     if(!fh){ fh = bust ? 0.4 : 0.2; cy = bust ? 0.25 : 0.1; }   /* 量不到 → 依身形估整顆頭 */   /* 量不到臉 → 依身形估 */
     fh = Math.max(0.07, Math.min(0.6, fh));   /* fh = 整顆頭(頭頂到下巴)占圖高比例 */   /* 全身像臉框常只量到眼睛到下巴 → 下限 0.12,避免被放太大 */
-    return { src: './cast/' + encodeURIComponent(b) + '.webp?v=' + ver(), cut: true, bust: bust, w: c[0], h: c[1], f: f, emo: emo, fh: fh, hc: cy, x0: (c[5] != null ? c[5] : 0), x1: (c[6] || 1), fb: Math.min(0.9, cy + fh * 0.6) };
+    return { src: './cast/' + encodeURIComponent(b) + '.webp?v=' + ver(), cut: true, bust: bust, w: c[0], h: c[1], f: f, emo: emo, fh: fh, hc: cy, x0: (c[5] != null ? c[5] : 0), x1: (c[6] || 1), fb: Math.min(0.9, cy + fh * 0.6), ex: EXPR[b] ? b : '' };
   }
+  /* ★ v5.606.0 老師 2026-12-08:劇情對白角色表情包(歡笑/憤怒/悲傷/疑惑/害羞/昏迷不醒)。
+   *   EXPR[立繪檔名] = 臉部貼片在原立繪的位置 [x,y,寬,高](原圖像素);cast_expr/<檔名>.webp = 6 張貼片橫排(順序同上)。
+   *   只換五官、疊在原立繪上;說話的人依台詞自動換表情,其他人維持原本表情。新角色進對話 → 做表情包後加進這張表即可。 */
+  var EXPR = {"火法師LV20":[151,46,84,83],"動物學家LV10":[115,34,68,65],"程式設計師LV10":[181,38,85,69],"電腦繪圖師LV10":[161,40,108,114],"直笛團員":[41,0,76,134],"弦樂團員LV10":[53,49,85,65],"小劇團員LV10":[181,35,82,88],"祭司LV20":[212,23,93,105],"田徑隊員":[33,70,83,63],"劍士LV20":[100,21,89,104],"籃球隊員LV10":[129,68,86,76],"刺客LV20":[149,32,113,108],"守衛LV20":[115,23,44,59],"臭豆腐BOSS":[154,88,119,122],"BOSS杏花妖":[28,39,86,99]};
+  var EXPR_KEYS = { joy: 1, angry: 2, sad: 3, confused: 4, shy: 5, faint: 6 };
+  /* 台詞 → 表情(1 歡笑 2 憤怒 3 悲傷 4 疑惑 5 害羞 6 昏迷;0 = 原本表情)。台詞物件可用 emo:'joy' 等直接指定 */
+  function moodOf(t){
+    t = String(t || ''); if(!t) return 0;
+    if(/昏倒|暈倒|昏迷|不省人事|頭好暈|頭暈|暈過去|昏過去|眼冒金星|撐不住了|眼前一黑/.test(t)) return 6;
+    if(/可惡|混帳|氣死|不可原諒|竟敢|休想|饒不了|豈有此理|大膽|找死|受死|閉嘴|滾開|住手|放肆|該死|憤怒|怒吼|生氣|太過分/.test(t)) return 2;
+    if(/嗚|對不起|抱歉|難過|傷心|哭|眼淚|淚水|失去了|不要走|好可憐|太慘|遺憾|捨不得|寂寞|孤單|嘆/.test(t)) return 3;
+    if(/害羞|臉紅|才不是|人家|喜歡你|不好意思|過獎|討厭啦|被誇/.test(t)) return 5;
+    if(/咦|奇怪|為什麼|怎麼回事|難道|到底是|搞不懂|怎麼會|是誰|發生什麼/.test(t)) return 4;
+    if(/哈哈|呵呵|嘻嘻|太好了|耶|成功了|好開心|好棒|萬歲|交給我|加油|沒問題|謝謝|好耶|太棒/.test(t)) return 1;
+    if(/[？?]\s*[」』"]?\s*$/.test(t)) return 4;
+    if(/[！!]/.test(t)) return 1;
+    return 0;
+  }
+  function lineMood(text, emo){ if(emo && EXPR_KEYS[emo]) return EXPR_KEYS[emo]; if(emo === 'normal') return 0; return moodOf(text); }
+  W._scMoodOf = moodOf;
   var SC_REF_WU = 4.0;   /* v5.579.0 固定基準:頭頂到對話框上緣 ≈ 4 個頭 */
   var SC_SCALE = { '小劇團員': 1.1, '大力士': 1.05, '冰法師': 1.05, '守衛': 1.1, '占星師': 0.95, '神射手': 0.9, '武鬥家': 1.05, '煉金術師': 1.6, '聖騎士': 1.05, '軍師': 1.3, '陰陽師': 1.2, '吸血鬼': 1.15, '機械師': 1.1, '程式設計師': 1.1, '警長': 0.95 };   /* 後半為 Claude 依老師標準判斷 */   /* 老師個別指定的大小 */
   function picOf(key, label, side){
@@ -92314,7 +92334,8 @@ window._lxpsChibiHtml = function(name, em, front){
       var map = function(who){ if(who === '__hero') return W._PROTAG_HERO_NAME || '__hero'; return resolveName(who) || ('npc:' + who); };
       lines.forEach(function(l){ if(l && l.who && l.who !== '__narr') addCast(cast, map(l.who), l.who === '__hero' ? '' : l.who, (l.who !== '__hero' && /魔|妖|BOSS|怪|鬼/.test(l.who)) ? 'R' : 'L'); });
       var cur = lines[idx], spk = (cur && cur.who && cur.who !== '__narr') ? [map(cur.who)] : [];
-      return { root: ov, box: box, cast: cast, spk: spk, sig: 'ms' + idx + '|' + (cur ? cur.who : '') };
+      var mt = cur ? String(cur.cute && W._artStyle === 'cute' ? cur.cute : (cur.text || '')) : '';
+      return { root: ov, box: box, cast: cast, spk: spk, sig: 'ms' + idx + '|' + (cur ? cur.who : ''), mood: lineMood(mt, cur && cur.emo) };
     },
     /* 冒險關卡過場對白(貓空/日本/埃及/中國/台灣…共用 adv-dialog-box) */
     function(){
@@ -92327,7 +92348,7 @@ window._lxpsChibiHtml = function(name, em, front){
       castFromLines(cast, advSceneLines(), fb);
       var s = lineSpeaker(txt, fb), ks = speakKeys(s, cast);
       ks.forEach(function(k){ addCast(cast, k, s.label || s.who, 'R'); });
-      return { root: rootOf(box), box: box, cast: cast, spk: ks, sig: 'adv' + txt.slice(0, 40) };
+      return { root: rootOf(box), box: box, cast: cast, spk: ks, sig: 'adv' + txt.slice(0, 40), mood: moodOf(txt) };
     },
     /* BOSS 戰前開場白 */
     function(){
@@ -92338,7 +92359,8 @@ window._lxpsChibiHtml = function(name, em, front){
       if(!k){ try{ if(W.G && W.G.p2){ var b = W.G.p2.filter(function(h){ return h && h.isBoss; })[0] || W.G.p2[0]; if(b) k = b.name; } }catch(_){} }
       var cast = []; team().forEach(function(n){ addCast(cast, n, n, 'L'); });
       if(k) addCast(cast, k, nm, 'R');
-      return { root: ov, box: box, cast: cast, spk: k ? [k] : [], sig: 'bi' + nm };
+      var bt = document.getElementById('adv-boss-intro-text');
+      return { root: ov, box: box, cast: cast, spk: k ? [k] : [], sig: 'bi' + nm, mood: moodOf(bt ? bt.textContent : '') };
     },
     /* 台灣關 BOSS 對白 */
     function(){
@@ -92349,7 +92371,8 @@ window._lxpsChibiHtml = function(name, em, front){
       var cast = []; team().forEach(function(n){ addCast(cast, n, n, 'L'); });
       if(k) addCast(cast, k, nm, 'R'); else if(nm) addCast(cast, 'npc:' + nm, nm, 'R');
       var old = document.getElementById('taiwan-dialog-boss-img'); if(old) old.style.display = 'none';
-      return { root: ov, box: box, cast: cast, spk: [k || ('npc:' + nm)], sig: 'tw' + nm };
+      var tt = document.getElementById('taiwan-dialog-text');
+      return { root: ov, box: box, cast: cast, spk: [k || ('npc:' + nm)], sig: 'tw' + nm, mood: moodOf(tt ? tt.textContent : '') };
     }
   ];
 
@@ -92395,6 +92418,11 @@ window._lxpsChibiHtml = function(name, em, front){
   function figHtml(c, p){
     var nm = stripEmo(c.label || c.key).replace(/^npc:/, '');
     if(p.svg) return '<div class="sc-img">' + p.svg + '</div>';
+    if(p.cut && p.ex && EXPR[p.ex]){
+      var e = EXPR[p.ex], pc = function(v, t){ return (v / t * 100).toFixed(3) + '%'; };
+      return '<div class="sc-img sc-exw"><img class="sc-exb" draggable="false" src="' + p.src + '" alt="">' +
+        '<div class="sc-ex" style="left:' + pc(e[0], p.w) + ';top:' + pc(e[1], p.h) + ';width:' + pc(e[2], p.w) + ';height:' + pc(e[3], p.h) + ';background-image:url(&quot;./cast_expr/' + encodeURIComponent(p.ex) + '.webp?v=' + ver() + '&quot;);"></div></div>';
+    }
     if(p.cut) return '<img class="sc-img" draggable="false" src="' + p.src + '" alt="">';
     /* 沒有去背圖:圓形頭像牌 + 名字 */
     var face = p.src ? '<img src="' + p.src + '" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 15%;" onerror="this.remove()">' : '';
@@ -92409,6 +92437,8 @@ window._lxpsChibiHtml = function(name, em, front){
       '#sc-cast-layer .sc-fig.sc-on{filter:drop-shadow(0 0 10px rgba(255,240,200,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.45));transform:scale(1.03);z-index:3;}' +
       '#sc-cast-layer .sc-fig.sc-off{filter:brightness(.36) saturate(.55) drop-shadow(0 4px 8px rgba(0,0,0,.4));z-index:1;}' +
       '#sc-cast-layer .sc-flip .sc-img{transform:scaleX(-1);}' +
+      '#sc-cast-layer .sc-exb{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-select:none;}' +
+      '#sc-cast-layer .sc-ex{position:absolute;background-repeat:no-repeat;background-size:600% 100%;opacity:0;transition:opacity .12s ease;pointer-events:none;}' +
       '#sc-cast-layer .sc-token{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}' +
       '#sc-cast-layer .sc-tk-face{position:relative;width:78%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#5a4a7a,#231a33);border:3px solid rgba(255,220,150,.85);box-shadow:0 4px 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}' +
       '#sc-cast-layer .sc-tk-face span{position:absolute;font-size:calc(var(--scw) * .42);line-height:1;}' +
@@ -92494,6 +92524,8 @@ window._lxpsChibiHtml = function(name, em, front){
     Array.prototype.forEach.call(L.children, function(el){
       var on = info.spk.indexOf(el.getAttribute('data-k')) >= 0;
       el.classList.toggle('sc-on', on); el.classList.toggle('sc-off', !on);
+      var ex = el.querySelector('.sc-ex');
+      if(ex){ var m = on ? (info.mood | 0) : 0; if(ex._m !== m){ ex._m = m; if(m) ex.style.backgroundPosition = ((m - 1) * 20) + '% 0'; ex.style.opacity = m ? '1' : '0'; } }
     });
   }
   function figOne(c, p, x, w, G, s, vh, info){
