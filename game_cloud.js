@@ -3636,12 +3636,22 @@
     var snap = await F.getDocs(F.query(F.collection(window._fbDb, 'minigameIsland', uid, 'archive'), F.orderBy('at', 'desc'), F.limit(Math.max(1, Math.min(200, opt.limit | 0 || 60)))));
     var out = [];
     snap.forEach(function(d){ var x = d.data() || {}; x._id = d.id; out.push(x); });
+    /* ★ 監督主管 12-08 荒島每日備份 minigameIsland/{uid}/daily/day0~day6(最近 7 天各一份)一起列出,按時間排進去;
+       _id 前面加 'daily:' 讓還原知道去 daily 拿。規則還沒發布/讀不到 ⇒ 安靜略過,原本的備份照常列。 */
+    try{
+      var dsnap = await F.getDocs(F.collection(window._fbDb, 'minigameIsland', uid, 'daily'));
+      dsnap.forEach(function(d){ var x = d.data() || {}; x._id = 'daily:' + d.id; x.why = x.why || ('📅 每日備份 ' + (x.date || '')); out.push(x); });
+      out.sort(function(a, b){ return (+b.at || 0) - (+a.at || 0); });
+    }catch(_eDaily){}
     return out;
   };
   window._lxpsIslArchiveRestore = async function(uid, arcId){
     var F = window._fbFns;
     if(!uid || !arcId || !window._fbDb || !F) throw new Error('雲端尚未就緒');
-    var aSnap = await F.getDoc(F.doc(window._fbDb, 'minigameIsland', uid, 'archive', arcId));
+    var _isDaily = String(arcId).indexOf('daily:') === 0;   /* ★ 監督主管 12-08 每日備份 daily/dayN */
+    if(_isDaily && !/^daily:day[0-6]$/.test(String(arcId))) throw new Error('每日備份編號不正確');
+    var aSnap = await F.getDoc(_isDaily ? F.doc(window._fbDb, 'minigameIsland', uid, 'daily', String(arcId).slice(6))
+                                        : F.doc(window._fbDb, 'minigameIsland', uid, 'archive', arcId));
     if(!aSnap.exists()) throw new Error('找不到這份備份');
     var a = aSnap.data() || {};
     var copy = JSON.parse(String(a.data_s || 'null'));
