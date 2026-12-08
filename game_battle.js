@@ -12629,6 +12629,38 @@ let _focusedHeroName = '';
 function focusHero(idx, name){
   _focusedHeroIdx = idx;
   _focusedHeroName = name;
+  const isPicked = _heroPickSelected.includes(name);
+  const full = _heroPickSelected.length>=4 && !isPicked;
+
+  // Hide empty state, show focus card
+  const emptyEl = document.getElementById('hpick-panel-empty');
+  const focus = document.getElementById('hpick-focus');
+  if(emptyEl) emptyEl.style.display='none';
+  // 確保 hero-pick-overlay 可見（從elem-pick點badge時overlay可能已被隱藏）
+  const hpo3 = document.getElementById('hero-pick-overlay');
+  if(hpo3 && hpo3.style.display==='none') hpo3.style.display='flex';
+  // 若其他 overlay 擋在前面才隱藏（不影響正常選英雄流程）
+  ['elem-pick-overlay','skill-replace-overlay'].forEach(function(id){
+    var ov=document.getElementById(id); if(ov&&ov.style.display==='flex') ov.style.display='none';
+  });
+
+  focus.className = isPicked ? 'picked-border' : '';
+  focus.innerHTML = _lxpsHeroFocusHtml(idx, name, { isPicked: isPicked, full: full });
+  focus.style.display='block';
+  // 預覽開啟時把 panel 升到最上層，蓋過所有其他區塊
+  const panel=document.getElementById('hpick-panel');
+  if(panel){ panel.scrollTop=0; panel.style.zIndex='50'; }
+  setTimeout(startIllusSparkles,50);
+}
+
+/* ★ v5.616.0(2026-12-08・老師「召喚星空的本週祈願、代表英雄點進去,都先顯示英雄簡介頁,格式和編組的英雄簡介頁一樣」)
+   原 focusHero 的畫面組裝抽成本函式,編組頁與 _lxpsHeroIntroShow(祈願/代表英雄)共用同一份 → 兩邊永遠長一樣。
+   opt.isPicked/full:編組頁的「邀請加入/離開隊伍」狀態(原邏輯不變)。
+   opt.intro:簡介頁模式 —— 不顯示「📖 圖鑑整備」、數值一律用冒險模式(自己的等級與加點);
+   opt.btnsHtml:取代左側直排按鈕(簡介頁換成「🌠 指定祈願」「⭐ 設為代表英雄」＋返回)。 */
+function _lxpsHeroFocusHtml(idx, name, opt){
+  opt = opt || {};
+  const _intro = !!opt.intro;
   let b = HERO_DB[name];
   if(b && typeof JP_BOSS_HERO_STATS !== 'undefined' && JP_BOSS_HERO_STATS[name]){
     const _heroStat = JP_BOSS_HERO_STATS[name];
@@ -12650,22 +12682,9 @@ function focusHero(idx, name){
     b = Object.assign({}, b, { hp:_cnStat.hp, atk:_cnStat.atk, sp:_cnStat.sp, spd:_cnStat.spd });
   }
   const av = AVATARS[name]||'🗡️';
-  const isPicked = _heroPickSelected.includes(name);
-  const full = _heroPickSelected.length>=4 && !isPicked;
-
-  // Hide empty state, show focus card
-  const emptyEl = document.getElementById('hpick-panel-empty');
-  const focus = document.getElementById('hpick-focus');
-  if(emptyEl) emptyEl.style.display='none';
-  // 確保 hero-pick-overlay 可見（從elem-pick點badge時overlay可能已被隱藏）
-  const hpo3 = document.getElementById('hero-pick-overlay');
-  if(hpo3 && hpo3.style.display==='none') hpo3.style.display='flex';
-  // 若其他 overlay 擋在前面才隱藏（不影響正常選英雄流程）
-  ['elem-pick-overlay','skill-replace-overlay'].forEach(function(id){
-    var ov=document.getElementById(id); if(ov&&ov.style.display==='flex') ov.style.display='none';
-  });
-
-  focus.className = isPicked ? 'picked-border' : '';
+  const isPicked = !!opt.isPicked;
+  const full = !!opt.full;
+  const _arenaView = !_intro && (window._isAdventurePickMode === false);   /* 簡介頁一律看冒險模式數值 */
   const lore = HERO_LORE[name] || '';
   const _s1meta2='🔷'+b.s1.c+(b.s1.p?' [被動]':'');
   const _s2meta2='🔷'+b.s2.c+(b.s2.p?' [被動]':'');
@@ -12715,7 +12734,7 @@ function focusHero(idx, name){
   //   _isAdventurePickMode === false 表示鬥技場(true = 冒險、undefined = 其他流程)
   //   鬥技場應顯示 Lv1 base、無投資、無等級加成、無至寶 — 與實戰一致
   //   鐵律 1.150
-  if(window._isAdventurePickMode === false){
+  if(_arenaView){
     _fInv = {};
     _fHp  = b.hp;
     _fAtk = b.atk;
@@ -12733,21 +12752,22 @@ function focusHero(idx, name){
     return '<div class="hf-stat '+cls+'" onclick="event.stopPropagation();toggleStatPopup(this,\''+key+'\',26)" style="cursor:pointer"><span class="hf-sl">'+label+'</span>'+valHtml+'</div>';
   }
 
-  focus.innerHTML=''
+  return ''
     +'<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">'
     +'<div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">'
+    +(opt.btnsHtml ? opt.btnsHtml : (''
     +'<button class="hf-invite" '+_inviteDisabled+' onclick="inviteHero('+idx+',\''+name+'\')" '
     +'style="flex-shrink:0;writing-mode:vertical-rl;text-orientation:mixed;padding:20px 14px;font-size:32px;letter-spacing:4px;min-height:140px;border-radius:10px;">'
     +_inviteLabel
     +'</button>'
-    +'<button class="hf-dismiss" onclick="dismissFocus()" style="writing-mode:vertical-rl;text-orientation:mixed;padding:12px 10px;font-size:24px;letter-spacing:3px;border-radius:8px;text-align:center;">↩ 返回</button>'
+    +'<button class="hf-dismiss" onclick="dismissFocus()" style="writing-mode:vertical-rl;text-orientation:mixed;padding:12px 10px;font-size:24px;letter-spacing:3px;border-radius:8px;text-align:center;">↩ 返回</button>'))
     +'</div>'
     +'<div style="flex:1;min-width:0;">'+_imgHtml+'</div>'
     +'</div>'
     +'<div style="display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">'
     +'<div class="hf-name" style="margin-bottom:0">'+name+'</div>'
     /* ★ v3.13.24(2026-06-02) — 鬥技場不能裝至寶/加點/升技,隱藏圖鑑整備按鈕(鐵律 1.153) */
-    +((window._isAdventurePickMode === false) ? '' :
+    +((_arenaView || _intro) ? (opt.badgeHtml || '') :
       (function(){
         /* ★ v5.86.0（2026-08-19·老師需求）— 整備度不足時，在本按鈕上方浮出紅字泡泡「⚠ 有待提升」。
            格式對齊知識王挑戰的「今天還可以參加」提示泡（帶下尖角、上下浮動）。
@@ -12790,12 +12810,63 @@ function focusHero(idx, name){
     +'</div>'
     +_trHtml
     +'<div class="hf-btns"></div>';
-  focus.style.display='block';
-  // 預覽開啟時把 panel 升到最上層，蓋過所有其他區塊
-  const panel=document.getElementById('hpick-panel');
-  if(panel){ panel.scrollTop=0; panel.style.zIndex='50'; }
-  setTimeout(startIllusSparkles,50);
 }
+
+/* ★ v5.616.0 英雄簡介頁(召喚星空「祈願」選英雄、冒險頁「設定代表英雄」共用)
+   畫面 = _lxpsHeroFocusHtml(與編組頁同一份),掛在 #gc 畫布內(和編組頁同一套縮放 → 字級、版面一模一樣)。
+   左側直排按鈕:opt.actionLabel(例「🌠 指定祈願」「⭐ 設為代表英雄」)＋「↩ 返回」。
+   opt.hideEl:開簡介頁時先藏起來的選單(祈願視窗/代表英雄選單),返回或按下動作鈕後還原 → 回到原本的選英雄畫面。
+   opt.onAction:按動作鈕要做的事(原本點英雄就直接做的動作)。回傳 false 表示開不了(呼叫端照舊直接做)。 */
+function _lxpsHeroIntroClose(){
+  var ov = document.getElementById('lxps-hintro');
+  if(!ov) return;
+  try{ var cv = ov.querySelector('canvas.sparkle-c'); if(cv && cv._stopSparkle) cv._stopSparkle(); }catch(_){}
+  try{ document.removeEventListener('keydown', ov._hiKey, true); }catch(_){}
+  var he = ov._hideEl, hp = ov._hidePrev;
+  ov.remove();
+  try{ if(he && he.isConnected) he.style.display = hp || ''; }catch(_){}
+}
+window._lxpsHeroIntroClose = _lxpsHeroIntroClose;
+window._lxpsHeroIntroShow = function(name, opt){
+  opt = opt || {};
+  try{
+    if(typeof HERO_DB === 'undefined' || !HERO_DB[name] || !HERO_DB[name].s1 || !HERO_DB[name].s2) return false;
+    var gc = document.getElementById('gc'); if(!gc) return false;
+    _lxpsHeroIntroClose();
+    var _vbtn = 'writing-mode:vertical-rl;text-orientation:mixed;';
+    var btns = (opt.actionLabel
+        ? '<button type="button" class="hf-invite" data-hi="act"' + (opt.actionDisabled ? ' disabled' : '') + ' style="flex-shrink:0;' + _vbtn + 'padding:20px 14px;font-size:32px;letter-spacing:4px;min-height:140px;border-radius:10px;">' + opt.actionLabel + '</button>'
+        : '')
+      + '<button type="button" class="hf-dismiss" data-hi="back" style="' + _vbtn + 'padding:12px 10px;font-size:24px;letter-spacing:3px;border-radius:8px;text-align:center;">↩ 返回</button>';
+    var html = _lxpsHeroFocusHtml(-1, name, { intro: true, btnsHtml: btns, badgeHtml: opt.badgeHtml || '' });
+    var ov = document.createElement('div');
+    ov.id = 'lxps-hintro';
+    ov.style.cssText = 'position:absolute;inset:0;z-index:8000;background:rgba(3,4,14,0.86);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 0 40px;box-sizing:border-box;';
+    var card = document.createElement('div');
+    card.id = 'lxps-hintro-card';
+    card.style.cssText = 'width:min(940px,94%);margin:auto 0;box-sizing:border-box;';
+    card.innerHTML = html;
+    ov.appendChild(card);
+    if(opt.hideEl){ ov._hideEl = opt.hideEl; ov._hidePrev = opt.hideEl.style.display; opt.hideEl.style.display = 'none'; }
+    var back = function(){ try{ playSfx('sfx-cancel', 0.5); }catch(_){} _lxpsHeroIntroClose(); };
+    ov.addEventListener('click', function(ev){
+      if(ev.target === ov){ back(); return; }
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-hi]') : null;
+      if(!t || t.disabled) return;
+      if(t.getAttribute('data-hi') === 'back'){ back(); return; }
+      if(t.getAttribute('data-hi') === 'act'){
+        _lxpsHeroIntroClose();
+        try{ if(typeof opt.onAction === 'function') opt.onAction(); }catch(e){ console.warn('[英雄簡介頁 動作]', e); }
+      }
+    });
+    ov._hiKey = function(ev){ if(ev.key === 'Escape' && document.getElementById('lxps-hintro') === ov){ ev.stopPropagation(); ev.preventDefault(); back(); } };
+    document.addEventListener('keydown', ov._hiKey, true);
+    gc.appendChild(ov);
+    try{ playSfx('sfx-sel', 0.5); }catch(_){}
+    setTimeout(function(){ try{ if(ov.isConnected) startIllusSparkles(name, ov); }catch(_){} }, 50);
+    return true;
+  }catch(e){ console.warn('[英雄簡介頁]', e); try{ _lxpsHeroIntroClose(); }catch(_){} return false; }
+};
 
 function inviteHero(idx, name){
   try{ if(window._RSV && window._RSV.blockInvite(name)){ try{ dismissFocus(); }catch(_){} return; } }catch(_eRsvInv){}   // ★ v5.378.0 後備書籤不可選前鋒英雄/好友英雄
@@ -72661,6 +72732,7 @@ function toggleStatPopup(el, statKey, numFontSize){
   pop.style.top = y + 'px';
   pop.style.position = 'absolute';
   pop.onclick = (e) => { e.stopPropagation(); pop.remove(); _statPopupEl=null; };
+  try{ if(el.closest && el.closest('#lxps-hintro')) pop.style.zIndex = '8100'; }catch(_){}   /* ★ v5.616.0 英雄簡介頁上方 */
   gc.appendChild(pop);
   _statPopupEl = pop;
   playSfx('sfx-sel',0.35);
@@ -72686,8 +72758,8 @@ function toggleHeroPreviewEquip(pos){
 
 
 // ====== GOLDEN SPARKLE ON HERO PICK ILLUSTRATION ======
-function startIllusSparkles(name){
-  var wrap=document.querySelector('.hf-illus-wrap');
+function startIllusSparkles(name, root){   /* ★ v5.616.0 root:英雄簡介頁指定自己那張立繪 */
+  var wrap=(root||document).querySelector('.hf-illus-wrap');
   if(!wrap) return;
   var existingCanvas=wrap.querySelector('canvas.sparkle-c');
   if(existingCanvas) return; // already running

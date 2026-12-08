@@ -68595,7 +68595,7 @@ function openSetRepHeroModal() {
     const _baseObjPos = (typeof getHeroThumbObjPos === 'function') ? getHeroThumbObjPos(name) : 'center center';
     const _objPos = (typeof _teamFormAdjustObjPos === 'function') ? _teamFormAdjustObjPos(name, _baseObjPos, 'grid') : _baseObjPos;
     cardsHTML +=
-      `<div onclick="_selectRepHero('${name}')" style="cursor:pointer;border-radius:12px;overflow:hidden;`
+      `<div onclick="_repHeroIntro('${name}')" style="cursor:pointer;border-radius:12px;overflow:hidden;`
       + `border:2.5px solid ${sel ? '#ffcc44' : 'rgba(212,168,67,0.3)'};`
       + `background:${sel ? 'rgba(80,60,0,0.5)' : 'rgba(10,12,25,0.9)'};`
       + `transition:0.15s;flex-shrink:0;width:130px;position:relative;">`
@@ -68616,6 +68616,19 @@ function openSetRepHeroModal() {
     + '</div></div>';
 
   document.body.appendChild(modal);
+}
+
+/* ★ v5.616.0 老師「代表英雄點進去先顯示英雄簡介頁」:先開簡介頁(和編組頁同一份),按「⭐ 設為代表英雄」才設定;返回回到代表英雄選單 */
+function _repHeroIntro(name){
+  try{
+    const cur = _myRepHero ? _myRepHero.name : null, isCur = (name === cur);
+    const lv = (typeof getHeroLevel === 'function') ? getHeroLevel(name) : 1;
+    const bdg = '<span style="display:inline-block;margin-left:4px;padding:6px 14px;font-size:22px;font-weight:700;border-radius:10px;border:2px solid rgba(212,168,67,0.7);background:linear-gradient(135deg,rgba(60,40,0,0.9),rgba(40,30,0,0.85));color:#ffe8a0;letter-spacing:1px;">'
+      + 'Lv' + lv + (isCur ? ' ・ ⭐ 目前的代表英雄' : '') + '</span>';
+    if(typeof window._lxpsHeroIntroShow === 'function' && window._lxpsHeroIntroShow(name, { actionLabel: isCur ? '✔ 目前代表' : '⭐ 設為代表', actionDisabled: isCur,
+        hideEl: document.getElementById('_rep-hero-modal'), badgeHtml: bdg, onAction: function(){ _selectRepHero(name); } })) return;
+  }catch(e){ console.warn('[代表英雄 簡介頁]', e); }
+  _selectRepHero(name);
 }
 
 async function _selectRepHero(name) {
@@ -91128,7 +91141,15 @@ function makeRadar(dims, size) {
           if(a === 'close'){ try{ playSfx('sfx-gentle', 0.5); }catch(_){} ov.remove(); return; }
           if(a === 'tab'){ _tab = (v === 'SR') ? 'SR' : 'SSR'; try{ playSfx('sfx-sel', 0.5); }catch(_){} _render(); return; }
           if(a === 'clear'){ _setWish(_tab, ''); return; }
-          if(a === 'pick'){ _setWish(_tab, v); return; }
+          if(a === 'pick'){
+            /* ★ v5.616.0 老師「點進去先顯示英雄簡介頁」:先開簡介頁(和編組頁同一份),按「🌠 指定祈願」才許願;返回回到祈願清單 */
+            var _tb = _tab, _x0 = _st()[_tb] || {}, _isSel = (_x0.h === v);
+            var _bdg = '<span style="display:inline-block;margin-left:4px;padding:6px 14px;font-size:22px;font-weight:700;border-radius:10px;border:2px solid rgba(255,214,120,0.75);background:linear-gradient(135deg,rgba(70,40,110,0.9),rgba(40,24,80,0.85));color:#ffe9a8;letter-spacing:1px;">'
+              + _tb + ' ・ ' + (_owned(v) ? ('⭐ 已擁有(命星 ' + _held(v) + '/6 → +1)') : '🆕 尚未擁有') + '</span>';
+            if(typeof W._lxpsHeroIntroShow === 'function' && W._lxpsHeroIntroShow(v, { actionLabel: _isSel ? '✔ 指定中' : '🌠 指定祈願', actionDisabled: _isSel, hideEl: ov, badgeHtml: _bdg,
+                onAction: function(){ _setWish(_tb, v); } })) return;
+            _setWish(_tab, v); return;
+          }
         });
         document.body.appendChild(ov);
       }
