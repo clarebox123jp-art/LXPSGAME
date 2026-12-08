@@ -2532,7 +2532,7 @@ function tutTick(dt){const tt=S0.tut,rm=roomOf(S0.x,S0.y),rx=rm?rm.rx:0;let s=tt
  if(s===2&&S0.key&&L.objs.some(o=>o.k==='pz'&&o.done))s=3;
  if(s===3&&L.objs.some(o=>o.k==='plate'&&o.done))s=4;
  if(s===4&&S0.boss)s=5;
- if(s!==tt.st){tt.st=s;tutShow();advSfx('sfx-powerup',.45)}
+ if(s!==tt.st){tt.st=s;tutShow();[0,70,140].forEach(d=>setTimeout(()=>typeBlip('',.05),d))}
  if(s===5&&S0.boss&&S0.boss.hp>0&&!S0.bossDone)orbTick(dt)}
 /* 光球：BOSS 戰每 5 秒冒一顆(最多 2 顆、12 秒後消失)；上場的英雄碰到＝光之一擊，扣 BOSS 最大血量 12% */
 const ORB_IM=new Image();ORB_IM.src='../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp';
@@ -2551,6 +2551,10 @@ function tutEnd(){S0.won=1;const g=$('tutG');if(g)g.remove();
  story(STORY_END,()=>{const fin=()=>{tutRestore();try{saveOpt()}catch(e){}
    showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
   if(BR&&BR.tutDone){Promise.race([Promise.resolve().then(()=>BR.tutDone()),new Promise(r=>setTimeout(r,8000))]).then(fin,fin)}else{try{localStorage.setItem('mzrg_dream','1')}catch(e){}fin()}})}
+/* ★ v5.617.0 老師：對白改成經典 RPG 逐字「嗶嗶」打字聲（程式合成、音量小、說話的人音高不同；跳過／快轉就停，翻頁不再播攻擊音效） */
+const BLIP_F={'':[620,'triangle'],sword:[880,'square'],fmage:[1050,'square'],guard:[600,'square'],priest:[980,'triangle'],cat:[1250,'square']};
+function typeBlip(k,vol){if(!sndOn)return;try{const a=acx(),t=a.currentTime,[f,tp]=BLIP_F[k]||BLIP_F[''],o=a.createOscillator(),g=a.createGain();o.type=tp;o.frequency.value=f*(.97+Math.random()*.06);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((vol||.045)*(tp==='square'?.8:1.4),t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+.045);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.05)}catch(e){}}
 /* 劇情對白：上方舞台(四張卡牌→跳出來)、下方對話框；點一下下一句 */
 const STORY_IN=[['','冒險卡牌盒裡，四張英雄卡突然抖了一下……','cards'],['','砰！','pop'],
  ['sword','咦？我的腳……可以動了！我從卡片裡跑出來了！'],
@@ -2590,8 +2594,8 @@ function story(lines,done,cards){let i=0,tm=0,cast=[];closeModal();paused=true;
   if(stg&&!cue&&stg.classList.contains('pop')){stg.classList.add('gone');setTimeout(()=>stg.remove(),500)}
   if(!cue){const ks=lines.slice(0,i+1).map(l=>l[0]).filter((x,j,a)=>x&&a.indexOf(x)===j);setCast(lines===STORY_END?['sword','priest','fmage','guard'].concat(ks.includes('cat')?['cat']:[]):ks,k)}
   $('snm').textContent=k?(k==='cat'?'九尾空貓怪':HD[k].n):'';
-  let n=0;clearInterval(tm);const el=$('stx');el.textContent='';tm=setInterval(()=>{n++;el.textContent=tx.slice(0,n);if(n>=tx.length)clearInterval(tm)},30)};
- const nx=e=>{if(e&&e.target&&e.target.id==='sSk')return;const el=$('stx'),tx=lines[i][1];if(el.textContent.length<tx.length){clearInterval(tm);el.textContent=tx;return}sfx('swing');i++;show()};
+  let n=0,bc=0;clearInterval(tm);const el=$('stx');el.textContent='';tm=setInterval(()=>{n++;el.textContent=tx.slice(0,n);if(!/[\s，。、！？…—～「」『』（）：；,.!?~()\-]/.test(tx[n-1]||' ')&&(bc++%2===0))typeBlip(k);if(n>=tx.length)clearInterval(tm)},30)};
+ const nx=e=>{if(e&&e.target&&e.target.id==='sSk')return;const el=$('stx'),tx=lines[i][1];if(el.textContent.length<tx.length){clearInterval(tm);el.textContent=tx;return}i++;show()};
  ov.addEventListener('pointerdown',nx);$('sSk').onclick=e=>{e.stopPropagation();end()};
  ov._k=e=>{if(!$('sty')){removeEventListener('keydown',ov._k);return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();nx()}};addEventListener('keydown',ov._k);
  addEventListener('resize',lay);show()}
