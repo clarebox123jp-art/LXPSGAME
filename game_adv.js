@@ -34470,12 +34470,12 @@ const SHOP_PRODUCTS = [
     price:1000, stock:'每日1個', dailyLimit:1, pinTop:true },
   // ★ v3.13.81 — 豪華典藏版經驗書(每本 5000 知識幣,每日限購 20 本;使用 +5000 EXP)
   { id:'hero_exp_book_premium', name:'英雄經驗值之書(豪華典藏版)', icon:'📚',
-    desc:'金黃光芒環繞的稀世珍本,蘊含驚人的英雄成長能量。使用後可為選定英雄增加 5000 點經驗值。每日商店限購 10 瓶。',
+    desc:'金黃光芒環繞的稀世珍本,蘊含驚人的英雄成長能量。使用後可為選定英雄增加 5000 點經驗值。每日商店限購 10 本。',
     price:5000, stock:'每日10個', dailyLimit:10 },
   // ★ v5.306.0(2026-10-28・老師「不思議超商追加技能升級書販賣,每天限購 10 本」)— 道具本體是既有 skill_upgrade_book(背包使用→選英雄升 1 個技能);
   //   分類自動落在「強化」(id 不含 reset/summon/pet_food)。
   { id:'skill_upgrade_book', name:'技能升級書', icon:'📖',
-    desc:'記載英雄招式奧義的祕笈。使用後選擇 1 名英雄,為他的一個技能提升 1 級。每日商店限購 10 瓶。',
+    desc:'記載英雄招式奧義的祕笈。使用後選擇 1 名英雄,為他的一個技能提升 1 級。每日商店限購 10 本。',
     price:2500, stock:'每日10個', dailyLimit:10 },   // 老師定價 2500
   // ★ v5.398.0(2026-11-14・老師「超商的強化類新增 1.裝備研磨劑,1萬知識幣 … 2.裝備洗鍊劑,5000知識幣」;15:47 更正「兩個商品都改成每週限購10個」)
   //   id 不含 reset/summon/pet_food ⇒ _shopProductCat 自動落在「💪 強化」。使用流程見 window._lxpsGearForge(本檔賣出清單區塊後面)。
@@ -47239,9 +47239,17 @@ function _lxpsSumFitAndGuard(fx, n){
   };
   try{ requestAnimationFrame(fit); setTimeout(fit, 300); }catch(_){ fit(); }
   var btnD = (n === 1) ? 1.0 : (0.4 + n * 0.11 + 0.4);
-  setTimeout(function(){
+  var _sgTries = 0;   /* ★ v5.607.0 */
+  setTimeout(function _sumGuardCheck(){
     try{
       var bt = fx.querySelector('.lxsr2-btn'); if(!bt || !bt.isConnected) return;
+      /* ★ v5.607.0(監督)— 抽到新角色/命星時,全畫面「獲得角色」(#lxhg-ov)或新角色飛出(#lxsr2-new-ov)正蓋在結果頁上面,
+         這是正常的:確認鍵等它關掉就看得到。舊版此時判成「看不到」⇒ 在右下角補一顆比全畫面還高的確認鍵,
+         剛好疊在全畫面自己的「確認」上 ⇒ 學生一按就把背後十連抽結果整個關掉。改成:被這兩層蓋住時先不補鍵,0.8 秒後再檢查一次。 */
+      var _showcase = document.getElementById('lxhg-ov') || document.getElementById('lxsr2-new-ov');
+      if(_showcase && _showcase.isConnected && getComputedStyle(_showcase).display !== 'none' && _sgTries < 150){
+        _sgTries++; setTimeout(_sumGuardCheck, 800); return;
+      }
       var op = parseFloat(getComputedStyle(bt).opacity);
       if(!(op > 0.6)) bt.classList.add('lxsr2-force');
       var r = bt.getBoundingClientRect(), ok = r.width > 20 && r.height > 10 && r.top >= 0 && r.bottom <= (window.innerHeight || 9999) && r.left >= 0 && r.right <= (window.innerWidth || 9999);
@@ -48647,13 +48655,36 @@ function openBackpackOverlay(){
     if(_gh) _gh.textContent = _gbCute ? '想知道最近拿到了什麼、召喚卷用到哪裡去了?' : '查詢近期獲得的道具、召喚卷使用紀錄、英雄與至寶';
   }catch(_eGb){}
   const ov = document.getElementById('backpack-overlay');
+  /* ★ v5.607.0(監督)— 從英雄頁上方「💰 知識幣 🎒」開背包:英雄頁 z-index 10000 比背包 750 高 ⇒ 背包開在英雄頁後面,
+     學生看起來「點了沒反應」。改成先把英雄頁暫時藏起來,關背包時再把英雄頁放回來(背包裡的小視窗圖層照舊不動)。 */
+  try{
+    const _hp = document.getElementById('hero-page-overlay');
+    if(_hp && _hp.style.display !== 'none' && getComputedStyle(_hp).display !== 'none'){
+      window._lxpsBagHidHeroPage = _hp.style.display || 'block';
+      _hp.style.display = 'none';
+    }
+  }catch(_eHp){}
   if(ov) ov.style.display='block';
   try{ window._lxpsBagCapRender(); }catch(_eCap){}   // ★ v5.387.0 格數列(_renderBackpackMain 也會畫;這裡保險)
 }
 
-function closeBackpackOverlay(){
+function closeBackpackOverlay(backToPrev){
   const ov = document.getElementById('backpack-overlay');
   if(ov) ov.style.display='none';
+  // ★ v5.607.0 從英雄頁開的背包:按背包自己的「返回」(backToPrev=true)⇒ 回到英雄頁;
+  //   用召喚卷/水晶等跳去別的畫面 ⇒ 英雄頁維持關閉(不蓋在新畫面上)
+  try{
+    if(window._lxpsBagHidHeroPage){
+      const _prevDisp = window._lxpsBagHidHeroPage;
+      window._lxpsBagHidHeroPage = null;
+      if(backToPrev === true){
+        const _hp = document.getElementById('hero-page-overlay');
+        if(_hp) _hp.style.display = _prevDisp;
+      } else if(typeof closeHeroPage === 'function'){
+        closeHeroPage();   // 跳去別的畫面 ⇒ 正式關閉英雄頁(跑原本的收尾:重畫圖鑑、徽章、隊伍編組返回)
+      }
+    }
+  }catch(_eHp){}
 }
 
 // ════════════════════════════════════════════════════════════════════

@@ -78113,7 +78113,7 @@ const TAIWAN_TREASURES = {
     desc: '金黃誘人的方塊狀掛飾,繫著大紅色的流蘇結。',
     baseStats: { hp: 0, atk: 0, sp: 0, spd: 15 },
     specialEffects: { dropRateBonus: 30 }, // 掉寶率 +30%
-    abilityText: '基礎速度+15、掉寶率 +30%',
+    abilityText: '基礎速度+15、掉寶機率變成原本的 1.3 倍',
     bossId: 'taichung_pineapple',
   },
   // ─── 武器 (Weapon) ───

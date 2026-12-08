@@ -21968,9 +21968,32 @@ async function _showAdminStatsPanelImpl(){
           + '</div>';
       }
 
+      // ★ v5.607.0 每日備份(最近 7 天)＋還原前備份:列出來讓老師挑日期還原
+      const _days = (d.daySlots || []);
+      html += '<div style="margin-top:10px;padding:10px;background:rgba(30,50,90,0.35);border:1px solid #6699dd;border-radius:6px;">'
+        + '<div style="color:#aaccff;font-weight:700;margin-bottom:6px;">🗓️ 每日備份(最近 7 天,每天第一次玩時自動存一份)</div>';
+      if(!_days.length){
+        html += '<div style="color:#aaa;font-size:13px;">還沒有每日備份(學生更新到 v5.607.0 之後玩過才會開始有)</div>';
+      } else {
+        _days.forEach(function(x){
+          const _when = x.at ? new Date(x.at).toLocaleString('zh-TW') : '(時間不明)';
+          const _name = x.slot === 'preRestore' ? '↩ 上次還原前的存檔' : ('📅 ' + _when.split(' ')[0]);
+          html += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;font-size:13px;color:#ddd;">'
+            + '<b style="min-width:150px;color:#ffee99;">' + _name + '</b>'
+            + '<span>英雄 ' + (x.unlockedCount || 0) + ' 位｜最高 Lv' + (x.maxHeroLv || 0) + '｜等級總和 ' + (x.totalHeroLv || 0)
+            + '｜知識幣 ' + (x.coins || 0).toLocaleString() + '｜道具 ' + (x.bagItems || 0) + ' 種｜' + _when + '</span>'
+            + '<button type="button" class="_admin-lv1-day-btn" data-slot="' + x.slot + '" style="padding:6px 12px;min-height:36px;border-radius:6px;border:1px solid #88aaff;background:rgba(60,90,160,0.5);color:#fff;cursor:pointer;">用這份還原</button>'
+            + '</div>';
+        });
+      }
+      html += '<div style="color:#99aabb;font-size:12px;margin-top:4px;">還原前會自動把目前的存檔備份成「上次還原前的存檔」,選錯可以再還原回來。</div></div>';
+
       diag.innerHTML = html;
       diag.style.display = 'block';
       panel.style.display = 'block';
+      diag.querySelectorAll('._admin-lv1-day-btn').forEach(function(b){
+        b.onclick = function(){ _doDayRestore(b.getAttribute('data-slot'), b); };
+      });
 
       // 重新啟用按鈕
       ['_admin-lv1-restore-safe', '_admin-lv1-restore-live', '_admin-lv1-restore-main']
@@ -22195,6 +22218,32 @@ async function _showAdminStatsPanelImpl(){
           _btnAuto.innerHTML = '✨ 一鍵自動還原最豐富版本';
         }
       };
+    }
+
+    // ─── ★ v5.607.0 從每日備份(day0~day6)或「上次還原前的存檔」還原 ───
+    async function _doDayRestore(slotName, btn){
+      const res = document.getElementById('_admin-lv1-result');
+      if(!_lv1DiagData){ res.style.color = '#ff8888'; res.textContent = '❌ 請先按「三槽深度掃描」'; return; }
+      const uid = _lv1DiagData.uid;
+      const x = (_lv1DiagData.daySlots || []).filter(function(s){ return s.slot === slotName; })[0];
+      if(!x){ res.style.color = '#ff8888'; res.textContent = '❌ 找不到這份備份,請重新掃描'; return; }
+      const _when = x.at ? new Date(x.at).toLocaleString('zh-TW') : '(時間不明)';
+      const _msg = '用「' + (slotName === 'preRestore' ? '上次還原前的存檔' : '每日備份 ' + _when) + '」還原:\n\n'
+        + '• 知識幣: ' + (x.coins || 0).toLocaleString() + '\n'
+        + '• 解鎖英雄: ' + (x.unlockedCount || 0) + ' 位\n'
+        + '• 最高等級: Lv' + (x.maxHeroLv || 0) + '\n'
+        + '• 等級總和: ' + (x.totalHeroLv || 0) + '\n\n'
+        + '這份之後學生新得到的東西會回到這一天的樣子。\n會先自動備份目前的存檔,再寫入「主文件 + live 槽」,確定?';
+      if(!(await window._lxpsConfirm(_msg))) return;
+      btn.disabled = true; const _t = btn.textContent; btn.textContent = '⏳ 還原中...';
+      try{
+        await window._fbRestoreFromSlot(uid, slotName);
+        res.style.color = '#88ff88';
+        res.innerHTML = '✅ 已用備份還原!請告知學生重新整理頁面。<br><span style="color:#ccc;">原本的存檔已自動備份成「上次還原前的存檔」。</span>';
+        try{ const _nd = await window._fbDiagnoseAllSlots(uid); _lv1DiagData = _nd; _renderDiag(_nd, uid); }catch(_){}
+      }catch(e){
+        res.style.color = '#ff6666'; res.innerHTML = '❌ 還原失敗:' + (e.code || e.message || e);
+      }finally{ btn.disabled = false; btn.textContent = _t; }
     }
 
     // ─── 按鈕 3-5:手動指定 safe / live / main 槽還原 ───

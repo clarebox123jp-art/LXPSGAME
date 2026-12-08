@@ -10216,15 +10216,80 @@
       result.recommendation = 'use_' + _bestKey;
     }
     result.scores = _scores;
+    // ★ v5.607.0 每日備份(saves/day0~day6,保留最近 7 天)⇒ 只列摘要給 GM 挑,不參與上面的自動推薦
+    result.daySlots = [];
+    const _dayNames = []; for(let _di = 0; _di < (window._LXPS_DAYSNAP_N || 7); _di++) _dayNames.push('day' + _di);
+    _dayNames.push('preRestore');   // 上一次 GM 還原前自動備份的那份
+    for(const _dn of _dayNames){
+      try{
+        const _ds = await getDocFromServer(doc(_fbDb, 'players', uid, 'saves', _dn));
+        if(!_ds.exists()) continue;
+        const d = _ds.data() || {}; const s = d._dataSummary || {};
+        result.daySlots.push({ slot: _dn, dayKey: d._daySnapKey || 0, at: d._daySnapAt || d._preRestoreAt || d.savedAt || 0,
+          unlockedCount: s.unlockedCount || (d.unlockedHeroes || []).length, maxHeroLv: s.maxHeroLv || 0, totalHeroLv: s.totalHeroLv || 0,
+          coins: s.coins || d.knowledgeCoins || 0, bagItems: s.bagItems || Object.keys(d.playerBackpack || {}).length });
+      }catch(_eDs){}
+    }
+    result.daySlots.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
     return result;
+  };
+
+  /* ★ v5.607.0(2026-12-08 監督・老師重點 6「誤刪要有可回溯的最近期備份」)
+     原本雲端只有一份 safe 備份,而且只看英雄數/等級判斷「比較健康」就覆蓋 ⇒ 至寶、裝備、命星、召喚卷、
+     中小量知識幣或道具不見時,5 分鐘內 safe 也會被同一份壞資料蓋掉,沒有「前幾天的版本」可以挑。
+     新增「每日備份」:每個帳號每天第一次 safe 檢查時,把同一份完整存檔另外寫一份到 saves/day{0..6}
+     (依日期輪替,保留最近 7 天;同一天只寫一次;空白帳號不寫)。這 7 份平常完全不被讀取、不參與登入選槽,
+     只給 GM「帳號重建＋Lv1 救援」挑日期還原。Firestore 規則 saves/{slot} 本人可寫,不用改規則。 */
+  window._LXPS_DAYSNAP_N = 7;
+  window._lxpsDaySlotOf = function(ts){
+    const d = new Date(ts);
+    const key = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    const dayNum = Math.floor((ts - d.getTimezoneOffset() * 60000) / 86400000);   // 本地日期的天數序號
+    const n = window._LXPS_DAYSNAP_N || 7;
+    return { key: key, slot: 'day' + (((dayNum % n) + n) % n) };
+  };
+  window._lxpsDaySnapMaybe = async function(uid, data){
+    try{
+      if(!uid || !data || !data._dataSummary) return { written: false, reason: 'bad_input' };
+      if(!((data._dataSummary.unlockedCount || 0) > 0)) return { written: false, reason: 'empty' };
+      const now = Date.now(); const ds = window._lxpsDaySlotOf(now);
+      const lk = 'lxps_daysnap@@' + uid;
+      let last = null; try{ last = localStorage.getItem(lk); }catch(_){}
+      if(last === String(ds.key)) return { written: false, reason: 'done_today' };
+      if(window._lxpsDaySnapBusy) return { written: false, reason: 'busy' };
+      window._lxpsDaySnapBusy = true;
+      try{
+        const snap = Object.assign({}, data, { _daySnapKey: ds.key, _daySnapAt: now, _daySnapSlot: ds.slot });
+        await setDoc(doc(_fbDb, 'players', uid, 'saves', ds.slot), snap);
+        try{ localStorage.setItem(lk, String(ds.key)); }catch(_){}
+        console.info('🗓️ [每日備份] 已寫入 ' + ds.slot + ' (' + ds.key + ')');
+        return { written: true, slot: ds.slot, key: ds.key };
+      } finally { window._lxpsDaySnapBusy = false; }
+    }catch(e){
+      console.warn('[每日備份] 寫入失敗(不影響遊戲與一般存檔)', e && e.message);
+      return { written: false, reason: 'exception' };
+    }
   };
 
   // 2) 從指定槽還原到主文件(把 safe 槽的舊資料複製回 players/{uid} 主文件 + saves/live)
   //    這樣下次學生登入,主程式會選到救援後的版本。
   window._fbRestoreFromSlot = async function(uid, slotName) {
     if(!uid) throw new Error('必須提供 uid');
-    if(slotName !== 'safe' && slotName !== 'live' && slotName !== 'main'){
-      throw new Error('slotName 必須是 safe / live / main');
+    if(slotName !== 'safe' && slotName !== 'live' && slotName !== 'main' && !/^day[0-6]$/.test(slotName) && slotName !== 'preRestore'){
+      throw new Error('slotName 必須是 safe / live / main / day0~day6 / preRestore');   // ★ v5.607.0 加每日備份與還原前備份
+    }
+    /* ★ v5.607.0 — 還原前先把「現在的主檔」整份備份到 saves/preRestore(比照荒島還原):
+       挑錯槽也能用同一個工具選 preRestore 還原回來。來源本身就是 preRestore 時不覆蓋它。 */
+    if(slotName !== 'preRestore'){
+      try{
+        const _cur = await getDocFromServer(doc(_fbDb, 'players', uid));
+        if(_cur.exists()){
+          const _bk = Object.assign({}, _cur.data(), { _preRestoreAt: Date.now(), _preRestoreBy: (window._fbUser && window._fbUser.email) || 'admin', _preRestoreBeforeSlot: slotName });
+          await setDoc(doc(_fbDb, 'players', uid, 'saves', 'preRestore'), _bk);
+        }
+      }catch(_ePre){
+        throw new Error('還原前備份目前存檔失敗,為了安全先不還原:' + ((_ePre && _ePre.message) || _ePre));
+      }
     }
 
     // 讀來源資料
@@ -26590,6 +26655,8 @@
           }
           // ★ v5.582.0 safe 槽帶「目前基準」的修訂號(不往上加;往上加只由主存檔做)
           try{ if(typeof window._lxpsRevBase === 'number') _candidate._rev = window._lxpsRevBase; }catch(_){}
+          // ★ v5.607.0 每日備份(一天一份、保留 7 天;上面的守門全部通過才會走到這裡;不等它,不影響 safe)
+          try{ if(window._lxpsDaySnapMaybe) window._lxpsDaySnapMaybe(window._gUserId, _candidate); }catch(_eDs){}
           const _result = await window._fbWriteSafeIfHealthier(window._gUserId, _candidate);
           if(_result.written){
             console.info('🛡️ [safe 槽] 已備份 ('+reason+'):',
