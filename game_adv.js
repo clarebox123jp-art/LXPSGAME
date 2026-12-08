@@ -47072,6 +47072,21 @@ function _lxpsSumNewArrivalsPanels(items){
     }catch(_){}
   }
 
+  /* ★ v5.613.0(2026-12-08・老師「十連抽出的 SSR 和 SR 全畫面收錄畫面沒有播放英雄爆發技動畫」)
+     原因①:SR 的爆發影片都綁在特定造型(劍士=sword_master…),剛抽到的人穿預設 Q 版 ⇒ _bvUrlFor 回 null ⇒ 不播。
+     收錄畫面是「介紹這位英雄」,不是戰鬥:依目前造型找不到時,改播這位英雄的原版影片(url),再沒有就播第一支造型影片。
+     原因②:影片要即時下載,1.5 秒內沒開播就改靜態 ⇒ 校網常來不及。改成開場先預載整批＋等待放寬到 4.5 秒。 */
+  function hgVideoUrl(name){
+    try{
+      var u = (typeof W._bvUrlFor === 'function') ? W._bvUrlFor(name) : null;
+      if(u) return u;
+      var e = W._BURST_VIDEO_DB && W._BURST_VIDEO_DB[name];
+      if(!e) return null;
+      if(e.url) return e.url;
+      if(e.skinUrls){ var k = Object.keys(e.skinUrls); if(k.length) return e.skinUrls[k[0]]; }
+    }catch(_){}
+    return null;
+  }
   function showOne(it, from, done){
     css();
     var d = info(it.name, it.tier, it.label), c = d.c, p = d.pic;
@@ -47162,8 +47177,7 @@ function _lxpsSumNewArrivalsPanels(items){
       if(was === 'play') startText(fast ? 0 : 0.45);
       else startText(Math.max(0.1, 0.95 - (Date.now() - tOpen) / 1000));
     }
-    var bvUrl = null;
-    try{ if(typeof W._bvUrlFor === 'function') bvUrl = W._bvUrlFor(it.name); }catch(_){}
+    var bvUrl = hgVideoUrl(it.name);
     var cfr = ov.querySelector('.cardf');
     if(bvUrl && cfr && !it.noVideo){
       vidState = 'load';
@@ -47173,7 +47187,7 @@ function _lxpsSumNewArrivalsPanels(items){
       v.playsInline = true; v.autoplay = false; v.controls = false; v.loop = false; v.preload = 'auto';
       v.className = 'bv';
       cfr.appendChild(v);
-      var giveUp = setTimeout(function(){ if(vidState === 'load'){ try{ console.info('[獲得角色] 爆發影片 1.5 秒內未能播放 → 靜態'); }catch(_){} vidEnd(true); } }, 1500);
+      var giveUp = setTimeout(function(){ if(vidState === 'load'){ try{ console.info('[獲得角色] 爆發影片 4.5 秒內未能播放 → 靜態'); }catch(_){} vidEnd(true); } }, 4500);   /* ★ v5.613.0 1.5 → 4.5 秒(校網下載 1MB 影片常超過 1.5 秒,老師 12-08 十連抽 SSR 沒播) */
       var hardCap = null;
       v.addEventListener('playing', function(){
         if(vidState !== 'load') return;
@@ -47185,10 +47199,19 @@ function _lxpsSumNewArrivalsPanels(items){
       v.addEventListener('error', function(){ clearTimeout(giveUp); if(vidState === 'load') vidEnd(true); else if(vidState === 'play') vidEnd(false); });
       var go = function(src){ if(vidState !== 'load' || !vid) return; v.src = src; try{ var pr = v.play(); if(pr && pr.catch) pr.catch(function(){ if(vidState === 'load') vidEnd(true); }); }catch(_){ vidEnd(true); } };
       var cached = null; try{ cached = (typeof W._bvBlobUrlFor === 'function') ? W._bvBlobUrlFor(bvUrl) : null; }catch(_){}
+      var fetching = false; try{ fetching = !!(W._BV_BLOB_FETCHING && W._BV_BLOB_FETCHING[bvUrl]); }catch(_){}
       if(cached) go(cached);
+      else if(fetching){   /* ★ v5.613.0 開場已經在預先下載這一支 ⇒ 等它下載好(最多到 giveUp),不重複下載 */
+        var pw = setInterval(function(){
+          if(vidState !== 'load'){ clearInterval(pw); return; }
+          var c2 = null; try{ c2 = W._bvBlobUrlFor(bvUrl); }catch(_){}
+          var f2 = false; try{ f2 = !!W._BV_BLOB_FETCHING[bvUrl]; }catch(_){}
+          if(c2){ clearInterval(pw); go(c2); } else if(!f2){ clearInterval(pw); go(bvUrl); }
+        }, 150);
+      }
       else if(IOS && typeof fetch === 'function' && W.URL && URL.createObjectURL){
         var ac = null; try{ ac = new AbortController(); }catch(_){}
-        setTimeout(function(){ if(vidState !== 'load' && ac) try{ ac.abort(); }catch(_){} }, 1600);
+        setTimeout(function(){ if(vidState !== 'load' && ac) try{ ac.abort(); }catch(_){} }, 4600);
         fetch(bvUrl, ac ? { signal: ac.signal } : undefined).then(function(r){ if(!r || !r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){
           var bu = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
           try{ if(W._BV_BLOB_CACHE && !W._BV_BLOB_CACHE[bvUrl]){ W._BV_BLOB_CACHE[bvUrl] = bu; if(W._BV_BLOB_ORDER) W._BV_BLOB_ORDER.push(bvUrl); } }catch(_){}
@@ -47229,6 +47252,8 @@ function _lxpsSumNewArrivalsPanels(items){
       var arr = (list || []).map(function(x){ return typeof x === 'string' ? { name:x } : { name: x.heroName || x.name, tier: x.tier || x._rarityTier, dup: !!x.dup, voidStar: !!x.voidStar, join: !!x.join, label: x.label || '' }; }).filter(function(x){ return x.name; });
       if(!arr.length){ if(onDone) onDone(); return false; }
       opt = opt || {};
+      /* ★ v5.613.0 一開場就把這批每位的爆發影片依序先下載(十連抽時後面幾位等前面的看完就已經下載好) */
+      try{ if(typeof W._bvPrefetchBlob === 'function') arr.forEach(function(x){ if(!x.noVideo){ var u = hgVideoUrl(x.name); if(u) W._bvPrefetchBlob(u); } }); }catch(_){}
       var i = 0;
       var next = function(){
         if(i >= arr.length){ if(onDone) try{ onDone(); }catch(_){} return; }
