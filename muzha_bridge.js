@@ -294,7 +294,7 @@
       F = F || {};
       // ★ 12-08 獎-3：有拿到的道具打折後至少 1 個(四捨五入)，不會 1 個打折變 0；二星 ×1.5 也會進位
       function q(v){ v = Number(v) || 0; return v > 0 ? Math.max(1, Math.round(v * m)) : 0; }
-      var kc = cap(Math.round((Number(F.kc) || 0) * m), 400000) + cap(q(F.treasure), 20) * 20 + cap(F.mimic, 10) * 30;
+      var kc = cap(Math.round((Number(F.kc) || 0) * m), 60000) + cap(q(F.treasure), 20) * 20 + cap(F.mimic, 10) * 30;
       var exp = cap(q(F.exp), 20), book = cap(q(F.book), 10), forge = cap(q(F.forge), 6), fruit = cap(q(F.fruit), 1);
       var out = [];
       try{
