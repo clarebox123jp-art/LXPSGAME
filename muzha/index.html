@@ -843,7 +843,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOu
   talentOnDmg(o);if(o.normal){mzOnHit(e,o);b3OnHit(e,o);b4OnHit(e,o)}b3Post(e,o,a)}
  if(e.hp<=0)killEnemy(e);return a}
 function talentOnDmg(o){const h=hero();if(h.k==='sword'&&(o.skill||o.fin)&&time>(h.tl||0)&&Math.random()<.3){h.tl=time+2;h.cd.s1=Math.max(0,h.cd.s1-R);h.cd.s2=Math.max(0,h.cd.s2-R);addTxt(S0.x,S0.y-90,'連斬！冷卻 -10 秒','#ffd54a')}}
-function killEnemy(e){e.hp=0;if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
+function killEnemy(e){if(e._killed)return;e._killed=1;/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
  if(e.boss){bossDefeated(e);return}
  let c=e.vault?60:e.ty==='mimic'?100:e.el?20:3+Math.floor(Math.random()*4);c=Math.round(c*blessing.coinMul);S0.coins+=c;addTxt(e.x,e.y-40,'+'+c+' 竹葉幣','#ffe27a');S0.en=Math.min(10,S0.en+.3*blessing.enMul);
  if(e.vault){if(!S0.vault.seed&&Math.random()<.15){S0.vault.seed=1;gainSeed('寶物庫的寶箱怪')}}
@@ -1917,7 +1917,7 @@ function bossAsk(){showModal(`<div class="mhero" style="height:110px"><img class
  $('bkY').onclick=()=>{S0.bossOk=1;closeModal()};$('bkN').onclick=()=>{const p=S0.preBoss;if(p){S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh}}S0.bossAskT=time+4;closeModal();toast('準備好了再進來吧！',1600)}}
 function enterBoss(){const b=L.boss;S0.doorsClosed=1;b.doors.forEach(([x,y])=>setT(x,y,W));const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+4)*T+T/2;const e=spawnEnemy('cat',cx,cy,0,b.i);e.awake=1;S0.boss=e;bossFit(e);if(S0.tut){e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6}
  startBattle(e,1);bossIntro(e)}
-function bossDefeated(e){S0.bossDone=1;if(S0.team.every(t=>t.alive))S0.perfectB=1;{const g=gearDrop('boss');if(g)setTimeout(()=>toast('🎁 九尾空貓怪掉落裝備：'+g.rn+'・'+g.n+'（按 P 穿上）',3200),1800)}$('boss').style.display='none';L.boss.doors.forEach(([x,y])=>setT(x,y,G));S0.F.kc+=60;S0.F.book++;if(!S0.tut&&Math.random()<SEED_P.boss)gainSeed('九尾空貓怪');S0.ens.forEach(x=>{if(x!==e)x.hp=0});
+function bossDefeated(e){if(S0.bossDone)return;S0.bossDone=1;if(S0.team.every(t=>t.alive))S0.perfectB=1;{const g=gearDrop('boss');if(g)setTimeout(()=>toast('🎁 九尾空貓怪掉落裝備：'+g.rn+'・'+g.n+'（按 P 穿上）',3200),1800)}$('boss').style.display='none';L.boss.doors.forEach(([x,y])=>setT(x,y,G));S0.F.kc+=60;S0.F.book++;if(!S0.tut&&Math.random()<SEED_P.boss)gainSeed('九尾空貓怪');S0.ens.forEach(x=>{if(x!==e)x.hp=0});
  if(S0.tut){S0.won=1;setTimeout(victory,900);return}
  /* ★ v5.617.0 BOSS 倒下必掉 3 個寶箱：這局答對題數決定等級（0~2 木、3~5 銀、6~9 金、10 題以上彩虹），免答題直接開，3 個都開完才結算 */
  const qk=S0.qOk||0,tt=qk>=10?3:qk>=6?2:qk>=3?1:0,rs=[tt,Math.random()<.5?tt:Math.max(0,tt-1),Math.max(0,tt-1)];S0.bossCh=3;
