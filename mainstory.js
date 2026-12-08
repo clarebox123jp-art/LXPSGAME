@@ -3412,6 +3412,8 @@
       rw.textContent = _msT("本場獎勵先前已領取,這次不重複發放。", "獎勵之前領過囉,這次不會再給一次!");
     }
     box.appendChild(rw);
+    /* ★ v5.633.0 主線勝利卡下方加四格表揚(勝利 Q 版小人) */
+    try{ if(typeof window._bstatVicBarMount === "function") window._bstatVicBarMount(rw, "ms-vicbar"); }catch(_eVb){}
     var hint = document.createElement("div");
     hint.textContent = _msT("(點畫面繼續)", "(點一下繼續)");
     hint.style.cssText = "margin-top:18px;font-size:17px;color:#c8d4e8;font-weight:600;";

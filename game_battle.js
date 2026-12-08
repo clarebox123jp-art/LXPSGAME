@@ -72053,8 +72053,19 @@ function showResult(win){
   // ── 4. 戰鬥統計欄 ──
   const statsBar = document.getElementById('battle-stats-bar');
   if(statsBar && G && G.battleStats){
-    const entries = Object.entries(G.battleStats);
+    // ★ v5.633.0 四格表揚抽成共用 window._bstatCardsHtml()(冒險小怪/BOSS/主線勝利畫面也用同一套)
     statsBar.innerHTML = '';
+    try{ statsBar.innerHTML = window._bstatCardsHtml(); }catch(_eBc){ statsBar.innerHTML = ''; }
+  }
+}
+
+
+// ★ v5.633.0 戰鬥表揚四格(最強輸出/最佳治療/靈活控場/最硬坦克)共用產生器:
+//   回傳四張 .bstat-card 的 HTML(沒有統計回傳 '')。鬥技場 showResult 的 #battle-stats-bar、
+//   冒險小怪結算、冒險 BOSS 戰績結算、主線勝利卡都用這一份(計算邏輯原封搬自 showResult)。
+window._bstatCardsHtml = function(){
+  if(typeof G === 'undefined' || !G || !G.battleStats) return '';
+    const entries = Object.entries(G.battleStats);
     if(entries.length){
       // 只從玩家方（p1）角色中選出各項第一
       const p1Entries = entries.filter(([,d])=>d.side==='p1');
@@ -72077,9 +72088,13 @@ function showResult(win){
         const [name, data] = entry;
         const val = data[valField] || 0;
         const av  = data.av || '🗡️';
+        // ★ v5.633.0 表揚格改放該角色的「勝利 Q 版小人」(跳躍動作表正面歡呼格;沒有就單張 Q 版+跳一下;都沒有才用原本 emoji)
+        let avHtml = '';
+        try{ if(typeof window._bstatVicChibi === 'function') avHtml = window._bstatVicChibi(name, av) || ''; }catch(_){ avHtml = ''; }
+        if(!avHtml) avHtml = `<div class="bstat-av">${av}</div>`;
         return `<div class="bstat-card ${cls}" style="animation:bstatFadeIn 0.5s ease-out both">
           <div class="bstat-title">${icon} ${title}</div>
-          <div class="bstat-av">${av}</div>
+          ${avHtml}
           <div class="bstat-name">${name}</div>
           <div class="bstat-val-row">
             <div class="bstat-val">${val.toLocaleString()}</div>
@@ -72088,14 +72103,106 @@ function showResult(win){
         </div>`;
       }
 
-      statsBar.innerHTML =
+      return (
         statCard('bstat-dmg',  '最強輸出', '⚔️',  topDmg,  'dmgReal',      '總傷害') +
         statCard('bstat-heal', '最佳治療', '💚',  topHeal, 'healReal',     '總治療量') +
         statCard('bstat-ctrl', '靈活控場', '🌀',  topCtrl, 'statusCount',  '施加狀態') +
-        statCard('bstat-tank', '最硬坦克', '🛡️',  topTank, 'hitsReceived', '受傷次數');
+        statCard('bstat-tank', '最硬坦克', '🛡️',  topTank, 'hitsReceived', '受傷次數'));
     }
+  return '';
+};
+// 把四格以「行內列」放到某個元素後面(冒險/主線勝利畫面用;同 id 先移除再放,重複呼叫不會疊兩排)
+window._bstatVicBarMount = function(afterEl, id, compact){   // compact=1:矮版(小人在左、字在右),給內容多的 BOSS 戰績結算用
+  try{
+    if(!afterEl || !afterEl.parentNode) return null;
+    var old = document.getElementById(id); if(old) old.remove();
+    var html = window._bstatCardsHtml(); if(!html) return null;
+    if(!document.getElementById('bstat-inline-css')){
+      var st = document.createElement('style'); st.id = 'bstat-inline-css';
+      st.textContent = '.bstat-inline{display:flex;justify-content:center;flex-wrap:nowrap;margin:10px auto 6px;max-width:100%;background:rgba(6,8,16,.72);border:1px solid rgba(212,168,67,.35);border-radius:14px;overflow:hidden}' +
+        '.bstat-inline .bstat-card{flex:1 1 0;min-width:0;max-width:170px;padding:8px 4px 8px}' +
+        '.bstat-inline .bstat-title{font-size:17px;letter-spacing:1px;margin-bottom:2px;white-space:nowrap}' +
+        '.bstat-inline .bstat-vic{transform:scale(.82);margin:-8px 0 -14px}' +
+        '.bstat-inline .bstat-name{font-size:15px;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}' +
+        '.bstat-inline .bstat-val{font-size:28px}.bstat-inline .bstat-label{font-size:14px;margin-left:4px;white-space:nowrap}' +
+        '.bstat-inline.compact{margin:6px auto 4px}' +
+        '.bstat-inline.compact .bstat-card{display:grid;grid-template-columns:78px 1fr;grid-template-rows:auto auto auto;align-items:center;justify-items:start;column-gap:2px;padding:4px 6px;max-width:220px}' +
+        '.bstat-inline.compact .bstat-vic,.bstat-inline.compact .bstat-av{grid-column:1;grid-row:1/4;transform:scale(.62);margin:-23px;transform-origin:50% 50%}' +
+        '.bstat-inline.compact .bstat-title{grid-column:2;font-size:14px;margin:0}' +
+        '.bstat-inline.compact .bstat-name{grid-column:2;font-size:13px}' +
+        '.bstat-inline.compact .bstat-val-row{grid-column:2;justify-content:flex-start}.bstat-inline.compact .bstat-val{font-size:22px}.bstat-inline.compact .bstat-label{font-size:12px}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var d = document.createElement('div'); d.id = id; d.className = 'bstat-inline' + (compact ? ' compact' : ''); d.innerHTML = html;
+    afterEl.parentNode.insertBefore(d, afterEl.nextSibling);
+    return d;
+  }catch(_){ return null; }
+};
+// ★★★ v5.633.0 戰鬥結算表揚格「勝利 Q 版小人」(老師 2026-12-09)START ★★★
+//   VICTORY/DEFEAT 下方四格(最強輸出/最佳治療/靈活控場/最硬坦克)原本只有一個 emoji,改成該角色的 Q 版小人:
+//   1) 有走/跑/跳動作表(walk/<名>_j.webp,名單 _CN_WALK_HEROES)→ 站著(走路圖正面停止格)→ 蹲下 → 雙手高舉跳起來歡呼 → 落地,循環;
+//   2) 只有單張 Q 版(chibi/<名>.webp,名單 _LXPS_CHIBI)→ 同一張圖跳一下＋壓扁回彈;
+//   3) 都沒有 → 原本的 emoji 放進同大小發光框、一樣跳一下(四格高度對齊)。腳下一圈發光(顏色跟著該格主題色)。
+//   圖載不到 → 自動換回 emoji,不破圖。只用現有圖、不寫存檔。鬥技場 showResult＋冒險小怪/BOSS/主線勝利畫面(_bstatVicBarMount)都用。
+//   關閉:window._BSTAT_VIC_OFF = true。
+window._bstatVicChibi = function(name, av){
+  if(window._BSTAT_VIC_OFF) return '';
+  name = String(name || '');
+  if(!name) return '';
+  var esc = function(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  if(!document.getElementById('bstat-vic-css')){
+    var st = document.createElement('style'); st.id = 'bstat-vic-css';
+    st.textContent =
+      '.bstat-vic{position:relative;width:124px;height:124px;margin:2px 0 -4px;pointer-events:none}' +
+      '.bstat-dmg .bstat-vic{color:#ff7744}.bstat-heal .bstat-vic{color:#44ee88}.bstat-ctrl .bstat-vic{color:#9b6dff}.bstat-tank .bstat-vic{color:#4a9eff}' +
+      '.bstat-vic-glow{position:absolute;left:50%;bottom:4px;width:104px;height:28px;margin-left:-52px;border-radius:50%;' +
+        'background:radial-gradient(ellipse at center,currentColor 0%,rgba(255,255,255,0) 70%);opacity:.55;animation:bstatVicGlow 2s ease-in-out infinite}' +
+      '.bstat-vic-halo{position:absolute;left:50%;top:50%;width:116px;height:116px;margin:-60px 0 0 -58px;border-radius:50%;' +
+        'background:radial-gradient(circle,currentColor 0%,rgba(255,255,255,0) 65%);opacity:.18;animation:bstatVicHalo 2s ease-in-out infinite}' +
+      '.bstat-vic-body{position:absolute;inset:0;animation:bstatVicHop 2s linear infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}' +
+      '.bstat-vic-stand,.bstat-vic-jump{position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 300%}' +
+      '.bstat-vic-stand{animation:bstatVicStand 2s infinite}' +
+      '.bstat-vic-jump{opacity:0;animation:bstatVicJumpOp 2s infinite,bstatVicJumpX 2s infinite}' +
+      '.bstat-vic-spark{position:absolute;color:#fff7c0;font-size:14px;opacity:0;text-shadow:0 0 6px currentColor;animation:bstatVicSpark 2s ease-out infinite}' +
+      '.bstat-vic-spark.s2{animation-delay:.12s;font-size:11px}.bstat-vic-spark.s3{animation-delay:.24s;font-size:12px}' +
+      '.bstat-vic-one{position:absolute;left:50%;bottom:8px;height:108px;width:auto;transform-origin:50% 100%;animation:bstatVicOne 2s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}' +
+      // 站立 0–40%、蹲 40–48%、起跳 48–56%、最高點高舉雙手 56–76%、下降 76–84%、落地 84–94%、站立
+      '@keyframes bstatVicStand{0%,39.9%{opacity:1}40%,93.9%{opacity:0}94%,100%{opacity:1}}' +
+      '@keyframes bstatVicJumpOp{0%,39.9%{opacity:0}40%,93.9%{opacity:1}94%,100%{opacity:0}}' +
+      '@keyframes bstatVicJumpX{0%,47.9%{background-position:0% 0%}48%,55.9%{background-position:33.333% 0%}56%,75.9%{background-position:66.667% 0%}76%,83.9%{background-position:33.333% 0%}84%,100%{background-position:100% 0%}}' +
+      '@keyframes bstatVicHop{0%,40%{transform:translateY(0)}48%{transform:translateY(0)}56%{transform:translateY(-10px)}66%{transform:translateY(-14px)}76%{transform:translateY(-10px)}84%,100%{transform:translateY(0)}}' +
+      '@keyframes bstatVicGlow{0%,40%,100%{opacity:.5;transform:scale(1)}66%{opacity:.25;transform:scale(.7)}88%{opacity:.8;transform:scale(1.15)}}' +
+      '@keyframes bstatVicHalo{0%,45%,100%{opacity:.12;transform:scale(.85)}66%{opacity:.4;transform:scale(1.15)}}' +
+      '@keyframes bstatVicSpark{0%,55%{opacity:0;transform:translateY(6px) scale(.4)}64%{opacity:1;transform:translateY(-4px) scale(1)}80%{opacity:0;transform:translateY(-14px) scale(.6)}100%{opacity:0}}' +
+      '@keyframes bstatVicOne{0%,40%,100%{transform:translateX(-50%) translateY(0) scale(1,1)}46%{transform:translateX(-50%) translateY(0) scale(1.08,.9)}60%{transform:translateX(-50%) translateY(-12px) scale(.95,1.06)}72%{transform:translateX(-50%) translateY(-12px) scale(1,1)}84%{transform:translateX(-50%) translateY(0) scale(1.08,.92)}90%{transform:translateX(-50%) translateY(0) scale(1,1)}}' +
+      '.bstat-vic-emo{position:absolute;left:50%;bottom:26px;font-size:60px;line-height:1;transform-origin:50% 100%;animation:bstatVicOne 2s ease-in-out infinite;filter:drop-shadow(0 0 10px currentColor)}' +
+      '@media (prefers-reduced-motion:reduce){.bstat-vic *{animation:none!important}.bstat-vic-jump{opacity:0!important}}';
+    (document.head || document.documentElement).appendChild(st);
   }
-}
+  var fallback = "var p=this.closest('.bstat-vic');if(p){var d=document.createElement('div');d.className='bstat-av';d.textContent=p.getAttribute('data-av')||'';p.replaceWith(d);}";
+  var sparks = '<span class="bstat-vic-spark" style="left:10px;top:18px">✦</span><span class="bstat-vic-spark s2" style="right:12px;top:10px">✦</span><span class="bstat-vic-spark s3" style="right:4px;top:44px">✦</span>';
+  var head = '<div class="bstat-vic" data-av="' + esc(av || '') + '"><div class="bstat-vic-halo"></div><div class="bstat-vic-glow"></div>';
+  var walk = window._CN_WALK_HEROES;
+  if(walk && walk.indexOf(name) >= 0){
+    var ver = window._CN_WALK_VER || '1';
+    var url = function(k){ return './walk/' + encodeURIComponent(name + '_' + k) + '.webp?v=' + encodeURIComponent(ver); };
+    var idle = ((window._CN_WALK_IDLE && window._CN_WALK_IDLE[name]) || '110').charAt(0);
+    var ix = ({'0':'0%','1':'33.333%','2':'66.667%','3':'100%'})[idle] || '33.333%';
+    return head + '<div class="bstat-vic-body">'
+      + '<div class="bstat-vic-stand" style="background-image:url(\'' + url('w') + '\');background-position:' + ix + ' 0%"></div>'
+      + '<div class="bstat-vic-jump" style="background-image:url(\'' + url('j') + '\')"></div>'
+      + '<img src="' + url('j') + '" alt="" style="display:none" onerror="' + fallback + '">'
+      + '</div>' + sparks + '</div>';
+  }
+  var chibi = window._LXPS_CHIBI;
+  if(chibi && chibi.indexOf(name) >= 0){
+    var v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['game_adv.js']) || '';
+    return head + '<img class="bstat-vic-one" alt="" draggable="false" src="./chibi/' + encodeURIComponent(name) + '.webp?v=' + encodeURIComponent(v) + '" onerror="' + fallback + '">' + sparks + '</div>';
+  }
+  // 3) 還沒有任何 Q 版圖 → 原本的 emoji 放進同樣大小的發光框、一樣跳一下(四格高度對齊)
+  return head + '<div class="bstat-vic-emo">' + esc(av || '🗡️') + '</div>' + sparks + '</div>';
+};
+// ★★★ v5.633.0 戰鬥結算表揚格「勝利 Q 版小人」END ★★★
 
 
 // ====== BATTLEFIELD CARD DISPLAY & FX ======

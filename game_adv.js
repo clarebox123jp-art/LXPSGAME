@@ -23107,6 +23107,11 @@ async function advShowBattleResult(win) {
     const _rewardEl = document.getElementById('adv-result-reward');
     if(_rewardEl) _rewardEl.innerHTML = '';
   }
+  // ★ v5.633.0 BOSS 戰績結算:勝利時在按鈕列上方加四格表揚(勝利 Q 版小人);敗北不放、清掉上一場的
+  try{
+    var _vbOld = document.getElementById('adv-result-vicbar'); if(_vbOld) _vbOld.remove();
+    if(win && typeof window._bstatVicBarMount === 'function'){ var _vbBody = document.getElementById('adv-result-body'); if(_vbBody) window._bstatVicBarMount(_vbBody, 'adv-result-vicbar', 1); }
+  }catch(_eVb2){}
   document.getElementById('adv-result-overlay').classList.add('show');
   // ★ v3.13.88 — 結算頁已正常顯示 → 清掉「保證顯示」watchdog(避免多餘的強制顯示)
   try{ if(window._advResultShowWatchdog){ clearTimeout(window._advResultShowWatchdog); window._advResultShowWatchdog = null; } }catch(_){}
@@ -74890,6 +74895,8 @@ function advFinishMiniBattle(win) {
   const _heroNamesEl = document.getElementById('adv-mini-result-heroes');
   if(_heroNamesEl && G.p1)
     _heroNamesEl.textContent = '出戰英雄：' + G.p1.map(h=>h.name).join(' ・ ');
+  // ★ v5.633.0 小怪勝利結算下方加四格表揚(勝利 Q 版小人)
+  try{ if(_heroNamesEl && typeof window._bstatVicBarMount === 'function') window._bstatVicBarMount(_heroNamesEl, 'adv-mini-vicbar'); }catch(_eVb){}
 
   // 儲存待確認流程參數（供按鈕回呼使用）
   window._advMiniResultPending = {
