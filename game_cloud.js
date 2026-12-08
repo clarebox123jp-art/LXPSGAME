@@ -4155,7 +4155,16 @@
       var _legacyMedalAcc = {};
       slots.forEach(function(s){
         var o = _lxpsObjFromSlot(s, 'playerMedals');
-        Object.keys(o).forEach(function(mid){ if(!(mid in _medalAcc) || (!_medalAcc[mid] && o[mid])) _medalAcc[mid] = o[mid]; });
+        Object.keys(o).forEach(function(mid){
+          if(!(mid in _medalAcc) || (!_medalAcc[mid] && o[mid])){ _medalAcc[mid] = o[mid]; return; }
+          // ★ v5.631.0 任一槽記「已領獎」就保留已領(舊版只取第一個有這枚獎章的槽 ⇒ 舊槽的 rewarded:false 會蓋掉已領 ⇒ 重複補發)
+          var a = _medalAcc[mid], b = o[mid];
+          if(a && typeof a === 'object' && b && typeof b === 'object' && ((b.rewarded && !a.rewarded) || (b.urGiven && !a.urGiven))){
+            var c = Object.assign({}, a);
+            ['rewarded', 'rewardedAt', 'retroRewardedAt', 'urGiven', 'urTid'].forEach(function(k){ if(b[k] && !c[k]) c[k] = b[k]; });
+            _medalAcc[mid] = c;
+          }
+        });
         var lo = _lxpsObjFromSlot(s, 'medals');
         Object.keys(lo).forEach(function(mid){ if(!(mid in _legacyMedalAcc) || (!_legacyMedalAcc[mid] && lo[mid])) _legacyMedalAcc[mid] = lo[mid]; });
       });
@@ -7711,6 +7720,38 @@
         return { ok:true };
       });
     }catch(e){ console.warn('[單場獎勵] 雲端領取記號失敗(本次不發)', name, k, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
+  };
+  // ★ v5.631.0(老師 12-09「這是什麼補發獎章,一直重複出現」)— 獎章獎勵「雲端領取記號」
+  //   players/{uid}._onceClaims.md_<獎章id> = 發獎時間。一般存檔不寫 _onceClaims,規則 claimsKept() 只准增加 ⇒ 舊槽/舊裝置蓋不回去。
+  //   一次交易處理多枚:回傳 { ok:[這次拿到記號、可以發的獎章], already:[早就有記號=發過] };讀寫失敗回 { error:true } ⇒ 呼叫端一律不發。
+  window._fbClaimMedalRetro = async function(ids){
+    var uid = window._gUserId;
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !Array.isArray(ids)) return { error:true, reason:'nouser' };
+    var list = [], keyOf = {};
+    ids.forEach(function(id){
+      if(typeof id !== 'string' || !id || keyOf[id]) return;
+      keyOf[id] = 'md_' + id.replace(/[^A-Za-z0-9_]/g, '_').slice(0, 100);
+      list.push(id);
+    });
+    if(!list.length) return { ok:[], already:[] };
+    try{
+      return await runTransaction(_fbDb, async function(tx){
+        var ref = doc(_fbDb, 'players', uid);
+        var snap = await tx.get(ref);
+        if(!snap.exists()) return { error:true, reason:'nodoc' };
+        var d = snap.data() || {};
+        var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
+        var ok = [], already = [], up = {}, now = Date.now();
+        list.forEach(function(id){
+          var k = keyOf[id];
+          if(oc[k] || up['_onceClaims.' + k]){ already.push(id); return; }
+          up['_onceClaims.' + k] = now;
+          ok.push(id);
+        });
+        if(ok.length) tx.update(ref, up);
+        return { ok:ok, already:already };
+      });
+    }catch(e){ console.warn('[獎章領取記號] 雲端交易失敗(本次不發)', e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
   };
   // ★ v5.523.5(老師「GM 查不到玩家的獎章,要補上」)— GM 唯讀:玩家獎章(三槽合併)＋答題獎章狀態＋一次性獎勵領取記號
   //   回傳 { medals:{id:{at,rewarded}}, uc:{n,rw,tk}|null, ucErr, extraUR:[{via,at}], once:{key:at}, legacy:{apology,member,special} }

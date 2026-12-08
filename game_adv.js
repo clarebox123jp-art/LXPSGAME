@@ -83064,6 +83064,13 @@ function _unlockMedal(id){
     //   旗標必須在 _saveMedals 之前寫入,否則本次寫入雲端的記錄不含 rewarded:true
     _medals[id].rewarded = true;
     _medals[id].rewardedAt = Date.now();
+    // ★ v5.631.0 同時在雲端留「這枚已發過」的領取記號(_onceClaims.md_<id>),存檔被蓋回 rewarded:false 也不會再被補發
+    try{
+      if(window._gUserId && typeof window._fbClaimMedalRetro === 'function'){
+        const _pc = window._fbClaimMedalRetro([id]);
+        if(_pc && typeof _pc.catch === 'function') _pc.catch(function(){});
+      }
+    }catch(_){}
     // 立即雲端同步(fire-and-forget,有 .catch 防 unhandled)
     if(typeof gameCloudSave === 'function'){
       const _p = gameCloudSave();
@@ -87073,10 +87080,24 @@ window._retroMedalRewardDone = false;  // 同 session 防重複觸發
 window._grantRetroactiveMedalRewards = async function(){
   try{
     if(window._retroMedalRewardDone) return; // 同 session 內不重跑
+    if(window._retroMedalRewardBusy) return; // ★ v5.631.0 同時只跑一次(登入 3 秒＋保底 8 秒兩個觸發點)
     if(typeof _medals !== 'object' || !_medals) return;
 
+    // ★ v5.631.0(老師 12-09「這是什麼補發獎章,一直重複出現」)
+    //   根因①:登入 3 秒/載入 8 秒就跑,不等雲端存檔讀完 ⇒ 看的是本機舊的獎章資料,常在雲端合併前就發。
+    //   根因②:「已補發」只記在存檔的 rewarded 旗標裡;存檔被舊槽/舊裝置/合併蓋回 rewarded:false ⇒ 每次登入又補發一次。
+    //   修法:登入玩家一定等雲端讀完(_cloudLoadDone 且 _progressLoaded)才判定;
+    //        發獎前先到雲端 players/{uid}._onceClaims.md_<獎章id> 用交易「沒記號才記號」,只有拿到記號的獎章才發。
+    //        已有記號 = 以前發過 ⇒ 只把本機補標成已領、不再發、不跳視窗。網路失敗 ⇒ 這次全部不發(下次再試)。
+    const _uidNow = window._gUserId || null;
+    if(_uidNow && !(window._cloudLoadDone === true && window._progressLoaded === true)){
+      window._retroMedalWaitN = (window._retroMedalWaitN || 0) + 1;
+      if(window._retroMedalWaitN <= 90) setTimeout(function(){ try{ window._grantRetroactiveMedalRewards(); }catch(_){} }, 2000);
+      return;
+    }
+
     // 收集所有「已解鎖但尚未領過獎勵」的獎章 id
-    const _pendingIds = [];
+    let _pendingIds = [];
     Object.keys(_medals).forEach(id => {
       const m = _medals[id];
       if(!m || typeof m !== 'object') return;
@@ -87088,6 +87109,33 @@ window._grantRetroactiveMedalRewards = async function(){
     if(_pendingIds.length === 0){
       window._retroMedalRewardDone = true;
       return; // 沒有需要補發的
+    }
+
+    // ★ v5.631.0 雲端領取記號:只發「這次才拿到記號」的獎章
+    if(_uidNow){
+      if(typeof window._fbClaimMedalRetro !== 'function') return;   // 雲端模組沒載到 ⇒ 不發(寧可晚點補)
+      window._retroMedalRewardBusy = true;
+      let _cr = null;
+      try{ _cr = await window._fbClaimMedalRetro(_pendingIds); }catch(_eCr){ _cr = null; }
+      window._retroMedalRewardBusy = false;
+      if(window._gUserId !== _uidNow) return;                        // 等雲端時換了帳號 ⇒ 不動
+      if(!_cr || _cr.error){
+        console.warn('[獎章補發 v5.631.0] 雲端領取記號失敗,這次不發(下次登入再試)', _cr && _cr.reason);
+        return;
+      }
+      const _already = Array.isArray(_cr.already) ? _cr.already : [];
+      if(_already.length){
+        // 以前已經發過(雲端有記號)⇒ 只補標成已領,不再發獎、不跳視窗
+        const _nowA = Date.now();
+        _already.forEach(id => { if(_medals[id] && typeof _medals[id] === 'object'){ _medals[id].rewarded = true; if(!_medals[id].rewardedAt) _medals[id].rewardedAt = _nowA; } });
+        console.warn('[獎章補發 v5.631.0] 這些獎章雲端記號顯示已發過,不重複發:', _already);
+        try{ if(typeof _saveMedals === 'function') _saveMedals(); }catch(_){}
+      }
+      _pendingIds = (Array.isArray(_cr.ok) ? _cr.ok : []).filter(id => _medals[id] && typeof _medals[id] === 'object' && _medals[id].rewarded !== true);
+      if(_pendingIds.length === 0){
+        window._retroMedalRewardDone = true;
+        return;
+      }
     }
 
     // 計算總水晶與總知識幣(按是否大類最難分流)
