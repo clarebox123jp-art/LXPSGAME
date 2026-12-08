@@ -10220,12 +10220,13 @@
     result.daySlots = [];
     const _dayNames = []; for(let _di = 0; _di < (window._LXPS_DAYSNAP_N || 7); _di++) _dayNames.push('day' + _di);
     _dayNames.push('preRestore');   // 上一次 GM 還原前自動備份的那份
+    _dayNames.push('preReset');     // ★ v5.608.0 上一次「帳號完全重置」前自動備份的那份
     for(const _dn of _dayNames){
       try{
         const _ds = await getDocFromServer(doc(_fbDb, 'players', uid, 'saves', _dn));
         if(!_ds.exists()) continue;
         const d = _ds.data() || {}; const s = d._dataSummary || {};
-        result.daySlots.push({ slot: _dn, dayKey: d._daySnapKey || 0, at: d._daySnapAt || d._preRestoreAt || d.savedAt || 0,
+        result.daySlots.push({ slot: _dn, dayKey: d._daySnapKey || 0, at: d._daySnapAt || d._preRestoreAt || d._preResetAt || d.savedAt || 0,
           unlockedCount: s.unlockedCount || (d.unlockedHeroes || []).length, maxHeroLv: s.maxHeroLv || 0, totalHeroLv: s.totalHeroLv || 0,
           coins: s.coins || d.knowledgeCoins || 0, bagItems: s.bagItems || Object.keys(d.playerBackpack || {}).length });
       }catch(_eDs){}
@@ -10275,8 +10276,8 @@
   //    這樣下次學生登入,主程式會選到救援後的版本。
   window._fbRestoreFromSlot = async function(uid, slotName) {
     if(!uid) throw new Error('必須提供 uid');
-    if(slotName !== 'safe' && slotName !== 'live' && slotName !== 'main' && !/^day[0-6]$/.test(slotName) && slotName !== 'preRestore'){
-      throw new Error('slotName 必須是 safe / live / main / day0~day6 / preRestore');   // ★ v5.607.0 加每日備份與還原前備份
+    if(slotName !== 'safe' && slotName !== 'live' && slotName !== 'main' && !/^day[0-6]$/.test(slotName) && slotName !== 'preRestore' && slotName !== 'preReset'){
+      throw new Error('slotName 必須是 safe / live / main / day0~day6 / preRestore / preReset');   // ★ v5.608.0 加完全重置前備份   // ★ v5.607.0 加每日備份與還原前備份
     }
     /* ★ v5.607.0 — 還原前先把「現在的主檔」整份備份到 saves/preRestore(比照荒島還原):
        挑錯槽也能用同一個工具選 preRestore 還原回來。來源本身就是 preRestore 時不覆蓋它。 */
@@ -24080,12 +24081,24 @@
   window._fbResetAndRebuildPlayer = async function(uid, rebuild) {
     if(!uid || !rebuild) throw new Error('uid 與 rebuild 為必要');
     // 1) 先讀現有資料(只為了保留登入身份 + 記錄被覆寫的 snapshot)
+    /* ★ v5.608.0(2026-12-08 老師指定「完全重置前也要自動備份」)
+       讀不到現有資料就不重置(原本讀失敗會用空白直接覆寫);讀到後先整份備份到 saves/preReset,
+       備份寫不進去也不重置。重置後若發現做錯,可在「帳號重建＋Lv1 救援」選「完全重置前的存檔」還原。 */
     let existing = {};
+    let _snapExists = false;
     try {
       const snap = await getDocFromServer(doc(_fbDb, 'players', uid));
-      if(snap.exists()) existing = snap.data() || {};
+      if(snap.exists()){ existing = snap.data() || {}; _snapExists = true; }
     } catch(e) {
-      console.warn('[_fbResetAndRebuildPlayer] 讀取現有資料失敗,將以空白起點覆寫', e);
+      throw new Error('讀不到這位玩家現在的存檔,為了安全先不重置:' + ((e && (e.code || e.message)) || e));
+    }
+    if(_snapExists){
+      try{
+        const _bk = Object.assign({}, existing, { _preResetAt: Date.now(), _preResetBy: rebuild.by || 'admin', _preResetReason: (rebuild.reason || '').slice(0, 500) });
+        await setDoc(doc(_fbDb, 'players', uid, 'saves', 'preReset'), _bk);
+      }catch(_ePre){
+        throw new Error('完全重置前備份目前存檔失敗,為了安全先不重置:' + ((_ePre && (_ePre.code || _ePre.message)) || _ePre));
+      }
     }
 
     // 2) 保留的「登入身份」欄位(不清掉這些,否則玩家下次登入會建空帳號)
@@ -24206,6 +24219,7 @@
     return {
       ok: true,
       uid,
+      backedUp: _snapExists,   // ★ v5.608.0 重置前已整份備份到 saves/preReset
       resetCount: _resetCount,
       cleared: _resetEntry.cleared,
       rebuilt: _resetEntry.rebuilt

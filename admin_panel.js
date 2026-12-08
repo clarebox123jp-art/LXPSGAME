@@ -3989,7 +3989,8 @@ async function _showAdminStatsPanelImpl(){
           <b style="color:#ff9999;">用於救援被其他帳號資料污染的玩家。</b><br>
           會<b style="color:#ff7777;">徹底清空</b>該玩家所有資料(角色/等級/技能/勳章/背包/補償紀錄/世界戰歷史),
           只保留登入身份(email + displayName),然後寫入你指定的角色、等級、資源。<br>
-          <span style="color:#ffaa66;">⚠ 此操作<b>不可逆</b>。需要雙重確認。重置歷史會記在 <code>_resetHistory</code> 欄位供事後稽核。</span>
+          <span style="color:#ffaa66;">⚠ 需要雙重確認。重置歷史會記在 <code>_resetHistory</code> 欄位供事後稽核。</span><br>
+          <span style="color:#aaddff;">🛟 重置前會自動把目前整份存檔備份起來(備份失敗就不重置);做錯可到「📦 存檔備份與還原」的 Lv1 救援按「三槽深度掃描」,再選「⚠ 完全重置前的存檔」還原。</span>
         </div>
 
         <!-- 學生查詢 -->
@@ -5345,7 +5346,7 @@ async function _showAdminStatsPanelImpl(){
       // ★ v3.13.27(2026-06-03) — 龍王 HP 救援
       { sec: '_admin-wb-rescue-section',        label: '🐉 龍王 HP 救援',         hint: '被 BUG 秒殺後可恢復龍王血量' },
       { sec: '_admin-arena-battles-section',    label: '⚔ 鬥技場戰鬥記錄審核',   hint: '依平均單回合傷害排序,偵測異常 BUG 傷害' },
-      { sec: '_admin-reset-section',            label: '⚠️ 帳號完全重置+重建',     hint: '危險!不可逆,最後手段' },
+      { sec: '_admin-reset-section',            label: '⚠️ 帳號完全重置+重建',     hint: '危險!最後手段;重置前自動備份整份存檔,做錯可在「📦 存檔備份與還原」還原(v5.608.0)' },
     ];
 
     const sidebarList = document.getElementById('_admin-sidebar-list');
@@ -5378,8 +5379,9 @@ async function _showAdminStatsPanelImpl(){
       { label:'👤 單一學生查詢',   secs:['_admin-stuasset-section','_admin-activity-section','_admin-onechk-section','_admin-assetled-section','_admin-acctlog-section','_admin-skin-recovery-section'] },
       { label:'🎁 發放與補償',     secs:['_admin-classreward-section','_admin-globalreward-section','_admin-redeem-section','_admin-comp-section','_admin-cst-section','_admin-gear-section'] },
       { label:'🎓 課堂教學',       secs:['_admin-classboost-section','_admin-dynquiz-section','_admin-livequiz-section','_admin-wq-section'] },
-      { label:'🔎 稽核與清查',     secs:['_admin-azheng-section','_admin-plclean-section','_admin-phantom-section','_admin-pollattr-section','_admin-deleted-hero-section','_admin-item-owner-section','_admin-uraaudit-section'] },
-      { label:'🚑 帳號修復',       secs:['_admin-rescue-req-section','_admin-acctxfer-section','_admin-rebuild-section','_admin-islarc-section','_admin-pw-section','_admin-reset-section'] },
+      // ★ v5.608.0(老師 12-08「GM 選單合併:簡單」)— 汙染英雄正式解鎖併入汙染清理、英雄誤刪救回併入幻影英雄、荒島存檔備份併入帳號重建(三組同性質,卡片內容一行未動)
+      { label:'🔎 稽核與清查',     secs:['_admin-plclean-section','_admin-phantom-section','_admin-item-owner-section','_admin-uraaudit-section','_admin-azheng-section'] },
+      { label:'🚑 帳號修復',       secs:['_admin-rescue-req-section','_admin-acctxfer-section','_admin-rebuild-section','_admin-pw-section','_admin-reset-section'] },
       { label:'🛠 系統',           secs:['_admin-bug-section','_admin-maint-section','_admin-gm-section','_admin-roster-promote-section','_admin-github-check-section'] },
       { label:'🐉 世界 BOSS',      secs:['_admin-wbboss-section','_admin-wblb-section','_admin-ticket-section'] },
       { label:'⚔ 鬥技場',         secs:['_admin-arena-preset-section','_admin-arena-battles-section'] },
@@ -5422,7 +5424,10 @@ async function _showAdminStatsPanelImpl(){
       //   兩者都是「進度掉了從雲端救回」,方法互補:重建=帳本反推只補不減(三槽都殘缺時最安全)、
       //   Lv1 救援=整槽複製(某槽完整時最快)。★ 刻意**兩張都保留**(只是同一頁上下兩塊),
       //   不退役任何一支 —— 早期盤點曾建議退役 Lv1 救援,但整槽複製是重建做不到的事。
-      { host:'_admin-rebuild-section',           merge:['_admin-lv1-section'] },
+      { host:'_admin-rebuild-section',           merge:['_admin-lv1-section','_admin-islarc-section'] },   // ★ v5.608.0 加荒島存檔備份 ⇒「📦 存檔備份與還原」
+      // ★ v5.608.0(老師 12-08「簡單」合併)— 同性質的清查/救回各併成一頁
+      { host:'_admin-phantom-section',           merge:['_admin-deleted-hero-section'] },
+      { host:'_admin-plclean-section',           merge:['_admin-pollattr-section'] },
       // ⑦ 全體稽核中心:五者都是「掃全體 → 列可疑 → 逐一處理」,老師平常一次要點好幾張
       //   ⚠ 原盤點評「高風險」是針對「重寫成共用分頁 UI」的做法;本輪改用 DOM 搬移
       //     ⇒ 五張卡的掃描邏輯／處理鈕／後端函式**一行未動**,只是變成同一頁的五個區塊。
@@ -5455,7 +5460,9 @@ async function _showAdminStatsPanelImpl(){
       '_admin-wbboss-section':            { label:'🐉 龍王控制台',       hint:'當前龍王切換/開戰/休戰 + 龍王的祝福 + 龍王 HP 救援(三合一)' },
       '_admin-roster-promote-section':    { label:'🎓 學年度名冊作業',   hint:'一鍵升年級產生新名冊 + 小遊戲排行榜姓名更新(每學年換名冊後各按一次)' },
       '_admin-onechk-section':            { label:'🔎 單人獎勵與召喚卷查核', hint:'該生拿過哪些券(名目/張數/時間/來源)+ 逐張召喚卷編號稽核(二合一,v5.281.0)' },
-      '_admin-rebuild-section':           { label:'🔧 帳號重建與 Lv1 救援', hint:'帳本反推只補不減 + Lv1 救援整槽複製(二合一)' },
+      '_admin-rebuild-section':           { label:'📦 存檔備份與還原', hint:'一鍵帳號重建(帳本反推只補不減) + Lv1 救援(三槽、每日備份、還原前/完全重置前備份) + 荒島存檔備份(三合一,v5.608.0)' },
+      '_admin-phantom-section':           { label:'👻 幻影英雄・誤刪救回', hint:'幻影英雄清查・救回 + 舊版英雄誤刪救回(二合一,v5.608.0)' },
+      '_admin-plclean-section':           { label:'🧹 汙染處理',         hint:'汙染紀錄清理＋UR 清查 + 汙染英雄正式解鎖(二合一,v5.608.0)' },
       // ★ v5.143.0 退役 // '_admin-backfill-players-section':  { label:'📊 統計數字校正',     hint:'回填總玩家數／手動設定總玩家數／設定累計冒險次數(三合一)' },
       '_admin-arena-switch-section':      { label:'⚔ 鬥技場開關',       hint:'入口開關 + 每週排名發獎開關(二合一)' },
       // ★ v5.212.0 — 六張入口開關卡合併後,host(維修模式)的側欄標題與標頭改成涵蓋全部的新名字
@@ -5617,6 +5624,11 @@ async function _showAdminStatsPanelImpl(){
       if(key === 'ura') key = '_admin-uraaudit-section';   // ★ v5.526.0 舊存的置頂鍵相容
       const c = _adminPinCatalog();
       for(let i = 0; i < c.length; i++){ if(c[i].key === key) return c[i]; }
+      // ★ v5.608.0 — 置頂過、後來被併進別張卡的項目:仍顯示,點了切到那張卡再捲到該區塊(_switchAdminSection 會處理)
+      if(_ADMIN_MERGED_SECS.has(key) && _secToItem[key]){
+        const _it = _secToItem[key];
+        return { key: key, sec: key, label: _ADMIN_ORIG_LABEL[key] || _it.label, hint: _it.hint || '', group: '' };
+      }
       return null;
     }
     function _adminPinEsc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -5905,6 +5917,94 @@ async function _showAdminStatsPanelImpl(){
     _adminApplySectionMerges();
     // ★ v5.349.0 — ⭐ 常用置頂(先畫本機/預設,再讀雲端更新)
     _adminPinLoad();
+
+    // ════════════════════════════════════════════════════════════════════
+    // ★★ v5.608.0(2026-12-08・老師「可讓我輸入文字搜尋功能」)— 🔍 選單搜尋 ★★
+    //   側欄最上方一個搜尋框:打字就列出名稱/說明/關鍵字含這些字的功能(空白隔開＝每個字都要有),
+    //   被合併進別張卡的區塊也找得到(點了切到那張卡並捲到該區塊)。退役的不列。清空或按 Esc 回到原本選單。
+    //   只加顯示層,原本的群組、合併、切換邏輯一行沒動。
+    // ════════════════════════════════════════════════════════════════════
+    (function _adminMenuSearch(){
+      try{
+        if(document.getElementById('_admin-menu-search')) return;
+        const _KW = {   // 名稱和說明裡沒有、但老師可能會打的字
+          '_admin-rebuild-section':   '備份 每日備份 還原 存檔 救回 救援 進度不見 三槽',
+          '_admin-lv1-section':       '備份 每日備份 還原 存檔 三槽 safe live',
+          '_admin-islarc-section':    '備份 還原 荒島 存檔',
+          '_admin-reset-section':     '重置 清空 汙染 重建 備份',
+          '_admin-comp-section':      '補償 補發 發東西 送禮',
+          '_admin-classreward-section': '發獎 獎勵 召喚卷 UR 送禮 課堂',
+          '_admin-globalreward-section': '發獎 全班 全校 送禮',
+          '_admin-maint-section':     '開關 維修 休息 荒島 創藝 設計師 關卡 寵物 鬥技場 開放',
+          '_admin-bug-section':       '回報 錯誤 bug 問題',
+          '_admin-stuasset-section':  '學生 查詢 英雄 至寶 道具 知識幣 刪除',
+          '_admin-activity-section':  '學生 查詢 紀錄 戰鬥 幣帳',
+          '_admin-pw-section':        '密碼 登入 信任裝置 解鎖',
+          '_admin-wbboss-section':    '龍王 世界BOSS 祝福 血量',
+          '_admin-uraaudit-section':  'UR 對帳 多抽 刪除',
+          '_admin-onechk-section':    'UR 券 召喚卷 對帳 學生',
+          '_admin-phantom-section':   '英雄不見 救回 誤刪',
+          '_admin-plclean-section':   '汙染 污染 共用 iPad 清理'
+        };
+        const _childToHost = {};
+        _ADMIN_MERGE_MAP.forEach(function(m){ m.merge.forEach(function(x){ _childToHost[x] = m.host; }); });
+        const _grpOf = {};
+        _renderGroups.forEach(function(g){ g.secs.forEach(function(s){ _grpOf[s] = g.label; }); });
+        const _norm = function(s){ return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/汙/g, '污'); };
+        const _cat = [];
+        SIDEBAR_ITEMS.forEach(function(it){
+          if(_ADMIN_RETIRED_SECS.indexOf(it.sec) >= 0) return;
+          if(!document.getElementById(it.sec)) return;
+          let _host = _childToHost[it.sec], _hops = 0;
+          while(_host && _childToHost[_host] && _hops++ < 5) _host = _childToHost[_host];   // 巢狀合併(例:排名發獎→鬥技場開關→總開關)
+          if(!_host && !_grpOf[it.sec]) return;   // 不在任何群組也不在合併卡裡 ⇒ 側欄本來就看不到,不列
+          const _label = _host ? (_ADMIN_ORIG_LABEL[it.sec] || it.label) : it.label;
+          const _where = _host ? ('在「' + ((_secToItem[_host] && _secToItem[_host].label) || '') + '」裡') : (_grpOf[it.sec] || '');
+          _cat.push({ sec: it.sec, label: _label, where: _where, hint: it.hint || '',
+            text: _norm(_label + ' ' + it.label + ' ' + (it.hint || '') + ' ' + _where + ' ' + (_KW[it.sec] || '') + ' ' + (_ADMIN_ORIG_LABEL[it.sec] || '')) });
+        });
+        const _esc = function(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'padding:8px 8px 6px;border-bottom:1px solid rgba(212,168,67,0.25);';
+        wrap.innerHTML = '<input id="_admin-menu-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 打字找功能(例:備份、UR、龍王)"'
+          + ' style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;font-size:16px;border-radius:9px;'
+          + 'border:1.5px solid rgba(212,168,67,0.65);background:rgba(20,24,40,0.95);color:#fff;font-family:inherit;outline:none;">';
+        const res = document.createElement('div');
+        res.id = '_admin-menu-search-res';
+        res.style.cssText = 'flex:1;overflow-y:auto;padding:8px;display:none;';
+        sidebarList.parentNode.insertBefore(wrap, sidebarList);
+        sidebarList.parentNode.insertBefore(res, sidebarList);
+        const inp = wrap.querySelector('input');
+        const _run = function(){
+          const q = (inp.value || '').trim();
+          if(!q){ res.style.display = 'none'; res.innerHTML = ''; sidebarList.style.display = ''; return; }
+          const toks = q.split(/\s+/).map(_norm).filter(Boolean);
+          const hits = _cat.filter(function(c){ return toks.every(function(t){ return c.text.indexOf(t) >= 0; }); });
+          sidebarList.style.display = 'none';
+          res.style.display = 'block';
+          res.innerHTML = '<div style="font-size:13px;color:#aab;margin:0 4px 6px;">找到 ' + hits.length + ' 項' + (hits.length ? '(點一下打開)' : '') + '</div>'
+            + (hits.length ? hits.map(function(c){
+                return '<button type="button" class="admin-sidebar-item _admin-search-hit" data-sec="' + _esc(c.sec) + '" title="' + _esc(c.hint) + '"'
+                  + ' style="display:block;width:100%;text-align:left;">'
+                  + _esc(c.label)
+                  + (c.where ? '<div style="font-size:12px;color:#9ab;font-weight:600;margin-top:2px;">' + _esc(c.where) + '</div>' : '')
+                  + '</button>';
+              }).join('')
+              : '<div style="padding:10px 6px;font-size:14px;color:#ccb;line-height:1.6;">找不到「' + _esc(q) + '」,換個字試試(例:學生、補償、開關、備份)。</div>');
+        };
+        inp.addEventListener('input', _run);
+        inp.addEventListener('keydown', function(ev){
+          if(ev.key === 'Escape' || ev.key === 'Esc'){ ev.preventDefault(); ev.stopPropagation(); inp.value = ''; _run(); }
+          else if(ev.key === 'Enter'){ const f = res.querySelector('._admin-search-hit'); if(f){ ev.preventDefault(); f.click(); } }
+        });
+        res.addEventListener('click', function(ev){
+          const b = ev.target.closest('._admin-search-hit');
+          if(!b || !b.dataset.sec) return;
+          res.querySelectorAll('._admin-search-hit').forEach(function(x){ x.classList.toggle('active', x === b); });
+          _switchAdminSection(b.dataset.sec, { nav:'menu' });
+        });
+      }catch(_eSearch){ console.warn('[GM 選單搜尋] 建立失敗(不影響其他功能)', _eSearch); }
+    })();
 
     // 綁定點擊
     sidebarList.addEventListener('click', (ev) => {
@@ -21409,6 +21509,7 @@ async function _showAdminStatsPanelImpl(){
         res.innerHTML = '✅ <b>重置完成!</b><br>'
           + '・帳號:' + (_resetTarget.email || _resetTarget.uid) + '<br>'
           + '・第 <b>' + result.resetCount + '</b> 次重置<br>'
+          + (result.backedUp ? '・🛟 重置前的存檔已自動備份,做錯可到「📦 存檔備份與還原」的 Lv1 救援按「三槽深度掃描」,再選「⚠ 完全重置前的存檔」還原<br>' : '')
           + '・新解鎖角色: ' + (result.rebuilt.unlockedHeroes.length) + ' 位<br>'
           + '・新知識幣: ' + result.rebuilt.coins + '<br>'
           + '・新背包物品: ' + Object.keys(result.rebuilt.backpack).length + ' 種<br>'
@@ -21977,7 +22078,7 @@ async function _showAdminStatsPanelImpl(){
       } else {
         _days.forEach(function(x){
           const _when = x.at ? new Date(x.at).toLocaleString('zh-TW') : '(時間不明)';
-          const _name = x.slot === 'preRestore' ? '↩ 上次還原前的存檔' : ('📅 ' + _when.split(' ')[0]);
+          const _name = x.slot === 'preRestore' ? '↩ 上次還原前的存檔' : x.slot === 'preReset' ? '⚠ 完全重置前的存檔' : ('📅 ' + _when.split(' ')[0]);   // ★ v5.608.0 加完全重置前備份
           html += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;font-size:13px;color:#ddd;">'
             + '<b style="min-width:150px;color:#ffee99;">' + _name + '</b>'
             + '<span>英雄 ' + (x.unlockedCount || 0) + ' 位｜最高 Lv' + (x.maxHeroLv || 0) + '｜等級總和 ' + (x.totalHeroLv || 0)
@@ -22228,7 +22329,7 @@ async function _showAdminStatsPanelImpl(){
       const x = (_lv1DiagData.daySlots || []).filter(function(s){ return s.slot === slotName; })[0];
       if(!x){ res.style.color = '#ff8888'; res.textContent = '❌ 找不到這份備份,請重新掃描'; return; }
       const _when = x.at ? new Date(x.at).toLocaleString('zh-TW') : '(時間不明)';
-      const _msg = '用「' + (slotName === 'preRestore' ? '上次還原前的存檔' : '每日備份 ' + _when) + '」還原:\n\n'
+      const _msg = '用「' + (slotName === 'preRestore' ? '上次還原前的存檔' : slotName === 'preReset' ? '完全重置前的存檔(' + _when + ')' : '每日備份 ' + _when) + '」還原:\n\n'
         + '• 知識幣: ' + (x.coins || 0).toLocaleString() + '\n'
         + '• 解鎖英雄: ' + (x.unlockedCount || 0) + ' 位\n'
         + '• 最高等級: Lv' + (x.maxHeroLv || 0) + '\n'
