@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 (function(){
   var W = window;
-  var MZ_VER = 'v5.604.0';   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
+  var MZ_VER = 'v5.615.0';   // ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
   W._muzhaOpen = false;   // 雲端 gameConfig/stageGates.muzhaOpen === true 才對學生開放
   W._mzIsGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
   W._mzOpenForMe = function(){ return W._mzIsGM() || W._muzhaOpen === true; };
@@ -27,6 +27,18 @@
       b.style.display = on ? '' : 'none';
       var t = document.getElementById('adv-muzha-gmtag');
       if(t) t.style.display = (on && W._muzhaOpen !== true) ? '' : 'none';
+      // ★ v5.605.0 有沒結束的探險(迷宮每 8 秒存在這台裝置)→ 入口顯示「⏸ 未完成・探索度 xx%」
+      var sv = null;
+      try{ sv = JSON.parse(localStorage.getItem('mzsave_' + (W._gUserId || 'guest')) || 'null'); }catch(_){}
+      var rt = document.getElementById('adv-muzha-resume');
+      if(sv && sv.seed && on){
+        if(!rt){ rt = document.createElement('span'); rt.id = 'adv-muzha-resume';
+          rt.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 10px;border-radius:999px;background:rgba(255,200,60,0.92);color:#3a2400;font-size:clamp(11px,1.2vw,15px);font-weight:900;white-space:nowrap;vertical-align:middle;animation:pulse 1.6s infinite;';
+          b.appendChild(rt); }
+        var txt = '⏸ 未完成的探險・探索度 ' + (Math.max(0, Math.min(100, Math.round(Number(sv.prog) || 0)))) + '%';
+        if(rt.textContent !== txt) rt.textContent = txt;
+        rt.style.display = '';
+      } else if(rt) rt.style.display = 'none';
     }catch(_){}
   };
   setInterval(W._mzRefreshEntry, 1500);
@@ -49,6 +61,7 @@
   var SEED_DESC = '木柵秘林迷宮用的神奇種子。到冒險關卡「🌲 木柵秘林迷宮」種下,可以自己選題庫、解謎類型、獎勵種類,一顆管整局。';
   try{
     if(typeof BACKPACK_ITEM_DEF !== 'undefined'){
+      BACKPACK_ITEM_DEF['mz_seed_0'] = { name:'幻境種子', icon:'🌰', desc:'完成木柵秘林迷宮新手教學得到的神奇種子。到「🌲 木柵秘林迷宮」種下就會長出迷宮入口的大樹;一般難度,永遠不會用完。', type:'sell_only' };
       BACKPACK_ITEM_DEF['mz_seed_1'] = { name:'秘林種子 ★',     icon:'🌱', desc:SEED_DESC + '年輪 1 圈:一般難度。', type:'sell_only' };
       BACKPACK_ITEM_DEF['mz_seed_2'] = { name:'秘林種子 ★★',   icon:'🌿', desc:SEED_DESC + '年輪 2 圈:敵人血量 +25%,正式獎勵 +50%。', type:'sell_only' };
       BACKPACK_ITEM_DEF['mz_seed_3'] = { name:'秘林種子 ★★★', icon:'🌳', desc:SEED_DESC + '年輪 3 圈:敵人血量 +50%,正式獎勵 +100%。', type:'sell_only' };
@@ -127,18 +140,74 @@
 
   // ── 開局號碼、獎勵入帳 ──
   var _runs = {};
+  function _runsKey(){ return 'mzruns_' + (W._gUserId || 'guest'); }
+  function _loadRuns(){ try{ return JSON.parse(localStorage.getItem(_runsKey()) || '{}') || {}; }catch(_){ return {}; } }
+  function _storeRuns(o){ try{ localStorage.setItem(_runsKey(), JSON.stringify(o)); }catch(_){} }
+  function _saveRun(id, R){ var o = _loadRuns(), now = Date.now();
+    for(var k in o){ if(!o[k] || now - (o[k].t || 0) > 3 * 864e5) delete o[k]; }   // 只留 3 天內
+    o[id] = { full: !!R.full, t: R.t, paid: false, gears: R.gears || {} }; _storeRuns(o); }
+  // ★ 12-08 老師：迷宮寶箱掉冒險裝備(同名稱、圖、稀有度、能力)。裝備由這裡抽(主遊戲 GEAR_DB/詞條引擎)，登記在這局的開局號碼底下；
+  //   一局結束最多選 1 件帶回，跟正式獎勵同一個雲端領取記號(一局一次、至少 2 分鐘、換裝置/重整不重複)。
+  var MZ_GEAR_W = { wood:{ rare:90, epic:10 }, silver:{ rare:55, epic:40, legend:5 }, gold:{ epic:60, legend:35, mythic:5 }, boss:{ legend:80, mythic:20 } };
+  var MZ_GEAR_MAX = 12;   // 一局最多登記 12 件
+  function _mzRunGet(runId){
+    var R = _runs[runId]; if(R) return R;
+    var Rs = _loadRuns()[runId]; if(!Rs || Rs.paid) return null;
+    R = _runs[runId] = { full: !!Rs.full, paid: false, t: Number(Rs.t) || Date.now(), gears: Rs.gears || {}, fromStore: true };
+    return R;
+  }
+  function _mzGearFx(itemId, affixes){
+    var d = GEAR_DB[itemId], fx = [], txt = [];
+    (d.eff || []).forEach(function(e){ fx.push(Object.assign({}, e)); txt.push(_gearEffText(e, null)); });
+    (affixes || []).forEach(function(af){
+      var def = GEAR_AFFIX_POOL.find(function(a){ return a.id === af.id; }); if(!def) return;
+      var e = Object.assign({}, def.eff); if(typeof def.dur === 'number') e.dur = def.dur; if(typeof af.v === 'number') e.v = af.v;
+      fx.push(e); txt.push('◆ ' + _gearAffixText(af));
+    });
+    return { fx: fx, txt: txt };
+  }
+  function _mzGearPub(gid, G){
+    var d = GEAR_DB[G.itemId], ra = GEAR_RARITY[d.r] || {}, si = GEAR_SLOT_INFO[d.slot] || {}, f = _mzGearFx(G.itemId, G.affixes);
+    var img = ''; try{ if(d.img) img = new URL(_GEAR_IMG_BASE + encodeURIComponent(d.img) + '?v=' + _GEAR_IMG_VER, location.href).href; }catch(_){}
+    return { gid: gid, itemId: G.itemId, n: d.n, icon: d.icon || '🛡', img: img, slot: d.slot, slotN: si.n || d.slot, r: d.r, rn: ra.name || '', color: ra.color || '#66ddff', fx: f.fx, adv: f.txt };
+  }
   var RW_NAME = { kc:'知識幣', exp:'英雄經驗值之書', book:'技能升級書', forge:'研磨劑或洗鍊劑', fruit:'超越極限果實', treasure:'答題寶物', mimic:'寶箱怪金幣' };
   W._mzBridge = {
     ver: MZ_VER,
     info: function(){
       var nm = '';
       try{ nm = (typeof _playerName !== 'undefined' && _playerName) || ''; }catch(_){}
-      return { gm: W._mzIsGM(), open: W._muzhaOpen === true, login: !!W._gUserId, seeds: W._mzSeedCounts(), name: nm };
+      return { gm: W._mzIsGM(), open: W._muzhaOpen === true, login: !!W._gUserId, seeds: W._mzSeedCounts(), name: nm, uid: W._gUserId || '', dream: (function(){ try{ return backpackGet('mz_seed_0') || 0; }catch(_){ return 0; } })() };
     },
     // 玩家擁有的英雄(主遊戲名稱陣列);迷宮編組只讓選「已擁有＋已做進迷宮」的英雄。讀不到回 [](不放行,不回 null 免得變成全部可選)
     heroes: function(){
       try{ var a = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : []; return Array.isArray(a) ? a.slice() : []; }
       catch(_){ return []; }
+    },
+    // ★ v5.605.0 迷宮編組頁用玩家冒險模式目前的皮膚(HERO_IMGS 是 const,iframe 讀不到 → 由這裡轉交;回傳完整網址,讀不到回 '')
+    heroImg: function(name){
+      try{ var u = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS && HERO_IMGS[name]) || ''; return u ? new URL(u, location.href).href : ''; }
+      catch(_){ return ''; }
+    },
+    // ★ v5.605.0 爆發特寫用的非 Q 版圖:目前皮膚不是 Q 版就用皮膚圖,是 Q 版就用 LV20/LV10 非 Q 版原圖(_scCardOf)
+    burstPic: function(name){
+      try{
+        var cur = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS && HERO_IMGS[name]) || '';
+        var bn = cur ? decodeURIComponent(String(cur).split('?')[0].split('/').pop()) : '';
+        if(bn && !/Q|縮圖/.test(bn)) return new URL(cur, location.href).href;
+        var c = (typeof W._scCardOf === 'function') ? W._scCardOf(name) : '';
+        return c ? new URL(c, location.href).href : '';
+      }catch(_){ return ''; }
+    },
+    heroPos: function(name){
+      try{ return (typeof getHeroThumbObjPos === 'function') ? (getHeroThumbObjPos(name) || '') : ''; }catch(_){ return ''; }
+    },
+    // ★ v5.605.0 新手教學完成:給一顆永久的「幻境種子」(只給一次,已有就不再給)
+    tutDone: function(){
+      try{
+        if((backpackGet('mz_seed_0') || 0) < 1){ backpackAdd('mz_seed_0', 1, '木柵秘林迷宮新手教學完成'); if(typeof W.gameCloudSave === 'function') W.gameCloudSave(); }
+        return true;
+      }catch(_){ return false; }
     },
     useSeed: function(star){
       star = Math.round(Number(star));
@@ -150,26 +219,75 @@
         return true;
       }catch(_){ return false; }
     },
+    // ★ 12-08 每日委託：遊戲日(和主遊戲同一天的算法)；領獎走雲端每日記號 _fbClaimDaily(換裝置、重整都不會重複)
+    day: function(){ try{ return W._mzDayKey(); }catch(_){ return ''; } },
+    dailyClaim: async function(){
+      try{
+        if(!W._gUserId || typeof W._fbClaimDaily !== 'function') return { error:true };
+        var c = await W._fbClaimDaily('mzDaily', W._mzDayKey());
+        if(c && c.already) return { already:true };
+        if(!(c && c.ok)) return { error:true };
+        addKnowledgeCoins(50, '木柵秘林迷宮每日委託');
+        backpackAdd('skill_upgrade_book', 1, '木柵秘林迷宮每日委託');
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { daily: W._mzDayKey(), kc: 50, book: 1 }); }catch(_){}
+        if(typeof W.gameCloudSave === 'function') W.gameCloudSave();
+        try{ _syncCoinsDisplay(); }catch(_){}
+        return { ok:true };
+      }catch(e){ console.warn('[木柵秘林] 每日委託領取失敗', e); return { error:true }; }
+    },
+    gearRoll: function(runId, tier){
+      try{
+        if(typeof GEAR_DB === 'undefined' || typeof _gearRollAffixes !== 'function') return null;
+        if(typeof W._gearAcqEnabled === 'function' && !W._gearAcqEnabled()) return null;
+        var R = _mzRunGet(runId); if(!R || R.paid) return null;
+        R.gears = R.gears || {}; if(Object.keys(R.gears).length >= MZ_GEAR_MAX) return null;
+        var w = MZ_GEAR_W[tier] || MZ_GEAR_W.wood;
+        var id = _gearRandomItemIdByRarity(_gearRollRarityW(w), null, null); if(!id || !GEAR_DB[id]) return null;
+        var G = { itemId: id, affixes: _gearRollAffixes(id), tier: (MZ_GEAR_W[tier] ? tier : 'wood') };
+        var gid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        R.gears[gid] = G;
+        try{ var all = _loadRuns(); if(all[runId]){ all[runId].gears = R.gears; _storeRuns(all); } }catch(_){}
+        return _mzGearPub(gid, G);
+      }catch(e){ console.warn('[木柵秘林] 抽裝備失敗', e); return null; }
+    },
     startRun: async function(){
       var id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       var n = await _claimSlot('mzRun', W._mzDayKey(), 3, 3);
       _runs[id] = { full: n > 0, paid: false, t: Date.now() };
+      _saveRun(id, _runs[id]);
+      try{ if(typeof W._fbClaimEvent === 'function') await W._fbClaimEvent('mzRunId', id + '_' + (n > 0 ? 'F' : 'H'), 3); }catch(_){}
       return { runId: id, full: n > 0, n: n, offline: n < 0 };
     },
     gainSeed: async function(src){ return await W._mzGrantDropSeed('迷宮-' + (src || '')); },
     // F:{kc,exp,book,forge,fruit,treasure,mimic} 已含年輪倍率;half:倒下保留一半
-    finish: async function(runId, F, half){
+    finish: async function(runId, F, half, gid){
       var R = _runs[runId];
-      if(!R || R.paid) return { error:true, reason:'run' };
+      if(!R){
+        // ★ v5.605.0 斷線/重新整理後續玩：從這台裝置找回開局號碼，並向雲端確認它真的開過局(新登記成功＝沒開過＝不認)
+        var Rs = _loadRuns()[runId];
+        if(!Rs || Rs.paid) return { error:true, reason:'run' };
+        var vf = (typeof W._fbClaimEvent === 'function') ? await W._fbClaimEvent('mzRunId', runId + '_' + (Rs.full ? 'F' : 'H'), 3) : { error:true };
+        if(!vf || vf.error || vf.ok) return { error:true, reason:'run' };
+        R = _runs[runId] = { full: !!Rs.full, paid: false, t: Number(Rs.t) || Date.now(), gears: Rs.gears || {}, fromStore: true };
+      }
+      if(R.paid) return { error:true, reason:'run' };
       if(Date.now() - R.t < 120000) return { error:true, reason:'short' };   // 一局至少 2 分鐘才入帳(防直接呼叫刷獎勵)
       R.paid = true;
+      try{ var all = _loadRuns(); if(all[runId]){ all[runId].paid = true; _storeRuns(all); } }catch(_){}
       var c = await (typeof W._fbClaimEvent === 'function' ? W._fbClaimEvent('mzPay', runId, 7) : Promise.resolve({ error:true }));
-      if(!(c && c.ok)) return { error:true, reason:'claim' };
+      if(c && c.already) return { error:true, reason:'run' };   // ★ 12-08 獎-4：雲端說這局已領過 ⇒ 直接顯示「這局已經領過了」，不再叫學生截圖重試
+      if(!(c && c.ok)){
+        // ★ v5.605.0 主管檢查:雲端領取失敗(不是已領過)→ 退回未領,學生可以再按一次重試(_fbClaimEvent 以 runId 去重,重試安全)
+        if(!c || c.error){ R.paid = false; try{ var al = _loadRuns(); if(al[runId]){ al[runId].paid = false; _storeRuns(al); } }catch(_){} }
+        return { error:true, reason:'claim' };
+      }
       var m = (R.full ? 1 : 0.5) * (half ? 0.5 : 1);
       function cap(v, mx){ v = Math.floor(Number(v) || 0); return Math.max(0, Math.min(mx, v)); }
       F = F || {};
-      var kc = cap(Math.round((Number(F.kc) || 0) * m), 3000) + cap(Math.floor((F.treasure || 0) * m), 20) * 20 + cap(F.mimic, 10) * 30;
-      var exp = cap((F.exp || 0) * m, 20), book = cap((F.book || 0) * m, 10), forge = cap((F.forge || 0) * m, 6), fruit = cap((F.fruit || 0) * m, 1);
+      // ★ 12-08 獎-3：有拿到的道具打折後至少 1 個(四捨五入)，不會 1 個打折變 0；二星 ×1.5 也會進位
+      function q(v){ v = Number(v) || 0; return v > 0 ? Math.max(1, Math.round(v * m)) : 0; }
+      var kc = cap(Math.round((Number(F.kc) || 0) * m), 3000) + cap(q(F.treasure), 20) * 20 + cap(F.mimic, 10) * 30;
+      var exp = cap(q(F.exp), 20), book = cap(q(F.book), 10), forge = cap(q(F.forge), 6), fruit = cap(q(F.fruit), 1);
       var out = [];
       try{
         if(kc > 0){ addKnowledgeCoins(kc, '木柵秘林迷宮'); out.push({ icon:'🪙', name:'知識幣', n:kc }); }
@@ -180,11 +298,24 @@
           backpackAdd(g[0], 1, '木柵秘林迷宮'); out.push({ icon:g[1], name:g[2], n:1 });
         }
         if(fruit > 0){ backpackAdd('burst_upgrade_fruit', fruit, '木柵秘林迷宮'); out.push({ icon:'🍑', name:'超越極限果實', n:fruit }); }
-        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { run: runId, full: R.full, half: !!half, kc: kc, exp: exp, book: book, forge: forge, fruit: fruit }); }catch(_){}
+        // ★ 12-08 帶回 1 件裝備：只認這局登記過的；稀有度必須是那種寶箱抽得到的；重整後從本機找回的，詞條重抽(本機資料不可信)
+        var gearNote = '';
+        if(gid && R.gears && R.gears[gid] && typeof GEAR_DB !== 'undefined'){
+          var G = R.gears[gid], gd = GEAR_DB[G.itemId], gw = MZ_GEAR_W[G.tier];
+          if(gd && gw && gw[gd.r]){
+            var af = R.fromStore ? _gearRollAffixes(G.itemId) : (G.affixes || []);
+            var gu = _gearGrant(G.itemId, 'muzha', { noSave: true });
+            if(gu){
+              try{ W._gearData.instances[gu].affixes = af.map(function(a){ var o = { id: a.id }; if(typeof a.v === 'number') o.v = a.v; return o; }); }catch(_){}
+              out.push({ icon: gd.icon || '🛡', name: ((GEAR_RARITY[gd.r] || {}).name || '') + '裝備・' + gd.n, n: 1, gear: 1 });
+            } else gearNote = 'full';
+          }
+        }
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { run: runId, full: R.full, half: !!half, kc: kc, exp: exp, book: book, forge: forge, fruit: fruit, gear: (gid && R.gears && R.gears[gid]) ? R.gears[gid].itemId : '' }); }catch(_){}
         if(typeof W.gameCloudSave === 'function') W.gameCloudSave();
         try{ _syncCoinsDisplay(); }catch(_){}
       }catch(e){ console.warn('[木柵秘林] 入帳失敗', e); }
-      return { ok:true, full: R.full, items: out };
+      return { ok:true, full: R.full, items: out, gearNote: (typeof gearNote !== 'undefined' ? gearNote : '') };
     },
     close: function(){ W._mzClose(); }
   };
