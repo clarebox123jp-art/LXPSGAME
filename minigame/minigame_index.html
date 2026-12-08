@@ -20514,6 +20514,34 @@ function islArchive(copy, why, from){
     })['catch'](function(e){ try{ console.warn('[island archive] 備份失敗(請確認 firestore.rules 已部署荒島備份規則)', e && (e.code || e.message)); }catch(_){} });
   }catch(e){}
 }
+/* ★ 監督主管 12-08(老師:「荒島和創藝要不要也做每日備份」→「要」;比照主遊戲 v5.606.0 _lxpsDaySnapMaybe)
+   荒島每日備份:每天第一次「雲端存檔成功」後,多寫一份到 minigameIsland/{uid}/daily/day0~day6(依本機日期輪替,保留最近 7 天)。
+   ・一天只寫一次(localStorage isl_daysnap_<uid> 記日期;失敗 30 分鐘後才再試)・空島(還沒創角)不寫・太大(>980KB)不寫
+   ・寫失敗一律忽略,不影響遊戲・登入讀檔**從來不讀**這裡,只給 GM「🏝 荒島存檔備份」挑日期還原。
+   ⚠ 需要 firestore.rules 的 minigameIsland/{uid}/daily/{slot} 規則(規則沒發布前寫入會被拒,這裡安靜略過)。 */
+var _islDaySnapFailAt = 0;
+function islDaySnapMaybe(copy){
+  try{
+    if(!copy || typeof copy !== 'object' || !MG.user || !MG.fb || !MG.fb.db || islLocalOnly()) return;
+    var uid = MG.user.uid;
+    if((copy.uid || uid) !== uid || !copy.char) return;
+    var now = new Date(), y = now.getFullYear(), mo = now.getMonth(), d = now.getDate();
+    var date = y + '-' + (mo < 9 ? '0' : '') + (mo + 1) + '-' + (d < 10 ? '0' : '') + d;
+    var key = 'isl_daysnap_' + uid;
+    try{ if(localStorage.getItem(key) === date) return; }catch(_){ return; }
+    if(_islDaySnapFailAt && islNow() - _islDaySnapFailAt < 30 * 60 * 1000) return;
+    var s = JSON.stringify(copy), bytes = s.length;
+    try{ bytes = unescape(encodeURIComponent(s)).length; }catch(_){}
+    if(bytes > 980000) return;
+    var slot = 'day' + (Math.floor(Date.UTC(y, mo, d) / 86400000) % 7);
+    MG.fb.db.collection('minigameIsland').doc(uid).collection('daily').doc(slot).set({
+      uid: uid, at: islNow(), date: date, slot: slot, why: '📅 每日備份 ' + date, from: 'daily',
+      day: copy.day || 0, shell: copy.shell || 0, codexN: (copy.codex && typeof copy.codex === 'object') ? Object.keys(copy.codex).length : 0,
+      created: copy.created || 0, updatedAt: copy.updatedAt || 0, ver: (typeof MG_VER !== 'undefined' ? MG_VER : ''), data_s: s
+    }).then(function(){ try{ localStorage.setItem(key, date); }catch(_){} _islDaySnapFailAt = 0; })
+      ['catch'](function(e){ _islDaySnapFailAt = islNow(); try{ console.warn('[island daily] 每日備份失敗(請確認 firestore.rules 已發布 daily 規則)', e && (e.code || e.message)); }catch(_){} });
+  }catch(e){}
+}
 function islMergeKeep(dst, src){
   var i, k, keys, seen;
   try{
@@ -20693,6 +20721,7 @@ function islSave(reason, force, now){   /* ★ v1.119.0 now=true:雲端立刻寫
          改成只看 `_IS.manualSave` 這個「還在等手動存檔結果」的旗標本身,不管是哪個 reason 觸發的
          成功都算數。 */
       if(_IS.manualSave){ if(_IS.saveWaitT){ clearTimeout(_IS.saveWaitT); _IS.saveWaitT = 0; } islSavedFlash(); }
+      try{ islDaySnapMaybe(payload); }catch(_eDs){}   /* ★ 監督主管 12-08 每日備份(一天一次,失敗不影響) */
       try{ islPublishCard(); }catch(_e){}
     }   /* ★ v1.104.0 丙 名片 */
     function fail(e){
