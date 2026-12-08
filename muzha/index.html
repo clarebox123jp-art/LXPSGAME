@@ -1935,8 +1935,8 @@ function pHit(o){const h=hero();if(S0.fly>0&&o.src&&o.src.d&&(o.src.d.cls==='m'|
 function eAI(e,dt){
  if(e.hp<=0)return;tickSt(e,dt,0);if(e.hp<=0)return;e.hurt=Math.max(0,e.hurt-dt);
  const sm=(e.st.magic?.5:1)*(e.agi||1);e.cd=e.cd.map(c=>Math.max(0,c-dt*sm));e.atkCd=Math.max(0,e.atkCd-dt*(e.agi||1));
- if(e.boss&&S0.bt){if(e.fightT>=15*((e.fitChk|0)+1)&&(e.fitChk|0)<4){e.fitChk=(e.fitChk|0)+1;const rt=Math.max(1,(e.mh-e.hp)/e.fightT/((e.fitD||1)*(1+.2*(e.tired||0)))),need=e.hp/rt,nf=Math.min(3,need/60);if(nf>(e.fitD||1)+.15){e.fitD=nf;toast('隊伍鼓起勇氣！對九尾空貓怪的傷害 +'+Math.round((e.fitD-1)*100)+'%',2400);addTxt(e.x,e.y-e.d.h-60,'勇氣加成','#7fe0ff',1)}}if(!e.st.invinc&&!e.napping){e.fightT=(e.fightT||0)+dt;const tg=Math.min(5,Math.max(0,Math.floor((e.fightT-40)/10)+1));if(tg>(e.tired||0)){e.tired=tg;addTxt(e.x,e.y-e.d.h-40,'累了！受到傷害 +'+tg*20+'%','#ffd54a',1);toast('九尾空貓怪累了！受到的傷害 +'+tg*20+'%，攻擊變弱',2000)}}}
- if(e.napping){if(e.st.sleep){e.hp=Math.min(e.mh,e.hp+e.mh*.015*dt);return}e.napping=0;e.state='idle'}
+ if(e.boss&&S0.bt){if(e.fightT>=15*((e.fitChk|0)+1)&&(e.fitChk|0)<12){e.fitChk=(e.fitChk|0)+1;const rt=Math.max(1,(e.mh-e.hp)/e.fightT/((e.fitD||1)*(1+.2*(e.tired||0)))),need=e.hp/rt,nf=Math.min(4,need/60);if(nf>(e.fitD||1)+.15){e.fitD=nf;toast('隊伍鼓起勇氣！對九尾空貓怪的傷害 +'+Math.round((e.fitD-1)*100)+'%',2400);addTxt(e.x,e.y-e.d.h-60,'勇氣加成','#7fe0ff',1)}}if(!e.st.invinc&&!e.napping){e.fightT=(e.fightT||0)+dt;const tg=Math.min(5,Math.max(0,Math.floor((e.fightT-40)/10)+1));if(tg>(e.tired||0)){e.tired=tg;addTxt(e.x,e.y-e.d.h-40,'累了！受到傷害 +'+tg*20+'%','#ffd54a',1);toast('九尾空貓怪累了！受到的傷害 +'+tg*20+'%，攻擊變弱',2000)}}}
+ if(e.napping){if(e.st.sleep){e.hp=Math.min(e.mh,e.hp+e.mh*.006*dt);return}   /* ★ 12-08 BOSS 睡覺回血 1.5%→0.6%/秒，勇氣加成最多 ×4、整場都會重算：弱隊也能在幾分鐘內打完 */e.napping=0;e.state='idle'}
  if(e.down>0){e.down-=dt;if(e.down<=0){e.tough=100}return}
  if(CTRL.some(k=>k!=='confuse'&&e.st[k]))return;
  const pd=dist(e.x,e.y,S0.x,S0.y);const pr=roomOf(S0.x,S0.y);
