@@ -23874,11 +23874,12 @@ const ADMIN_ALL_HEROES = [
   W._lxpsURGrantFor = function(uid){   // 回傳 { 英雄名:'老師直接發放名單' } 或 null(名單未知)
     try{
       uid = uid || W._gUserId; if(!uid) return null;
-      var arr = null;
-      if(_gl.uid === uid && _gl.st === 2) arr = _gl.m;
-      else { var raw = localStorage.getItem(_glKey(uid)); if(raw){ var o = JSON.parse(raw); if(o && Array.isArray(o.h)) arr = o.h; } }
+      var arr = null, tt = {};
+      if(_gl.uid === uid && _gl.st === 2){ arr = _gl.m; tt = _gl.t || {}; }
+      else { var raw = localStorage.getItem(_glKey(uid)); if(raw){ var o = JSON.parse(raw); if(o && Array.isArray(o.h)){ arr = o.h; tt = (o.t && typeof o.t === 'object') ? o.t : {}; } } }
       if(!arr) return null;
-      var ex = {}; arr.forEach(function(n){ ex[n] = '老師直接發放名單'; }); return ex;
+      // ★ v5.612.0 老師手動加入的帶時間 { why, t }(要晚於最後移除才算);其他是字串(只有沒被移除過才算)
+      var ex = {}; arr.forEach(function(n){ ex[n] = (+tt[n] > 0) ? { why: '老師直接發放名單', t: +tt[n] } : '老師直接發放名單'; }); return ex;
     }catch(_){ return null; }
   };
   function _glLoad(){
@@ -23890,8 +23891,9 @@ const ADMIN_ALL_HEROES = [
       if(_gl.uid !== uid) return;
       if(!s || !s.exists()){ _gl.st = 3; return; }
       var d = s.data() || {}, h = (d.m && Array.isArray(d.m[String(uid).slice(0, 12)])) ? d.m[String(uid).slice(0, 12)] : [];
-      _gl.st = 2; _gl.m = h.slice();
-      try{ localStorage.setItem(_glKey(uid), JSON.stringify({ at: Date.now(), h: h })); }catch(_){}
+      var t = (d.t && d.t[String(uid).slice(0, 12)] && typeof d.t[String(uid).slice(0, 12)] === 'object') ? d.t[String(uid).slice(0, 12)] : {};   // ★ v5.612.0
+      _gl.st = 2; _gl.m = h.slice(); _gl.t = t;
+      try{ localStorage.setItem(_glKey(uid), JSON.stringify({ at: Date.now(), h: h, t: t })); }catch(_){}
       _ck = null;
     }, function(){ if(_gl.uid === uid) _gl.st = 0; });
   }

@@ -9418,8 +9418,18 @@
       var k = String(r.uid).slice(0, 12);
       m[k] = Array.from(new Set((m[k] || []).concat(hs)));
     });
+    // ★ v5.612.0 老師 12-08:重新發布時保留老師手動修改(manual 手動加入、manualDel 手動移除、t 手動加入的時間),不再被整份重算蓋掉
+    var old = {};
+    try{ var os = await F.getDoc(F.doc(window._fbDb, 'gameConfig', 'urGrantList')); if(os && os.exists()) old = os.data() || {}; }catch(_){ old = {}; }
+    var manual = (old.manual && typeof old.manual === 'object') ? old.manual : {};
+    var manualDel = (old.manualDel && typeof old.manualDel === 'object') ? old.manualDel : {};
+    var tm = (old.t && typeof old.t === 'object') ? old.t : {};
+    Object.keys(manual).forEach(function(k){ if(Array.isArray(manual[k])) m[k] = Array.from(new Set((m[k] || []).concat(manual[k]))); });
+    Object.keys(manualDel).forEach(function(k){ if(!m[k] || !Array.isArray(manualDel[k])) return; m[k] = m[k].filter(function(n){ return manualDel[k].indexOf(n) < 0 || (Array.isArray(manual[k]) && manual[k].indexOf(n) >= 0); }); if(!m[k].length) delete m[k]; });
     Object.keys(m).forEach(function(k){ st++; hn += m[k].length; });
-    await F.setDoc(F.doc(window._fbDb, 'gameConfig', 'urGrantList'), { v: 1, at: Date.now(), n: st, m: m });
+    var nd = { v: 1, at: Date.now(), n: st, m: m, manual: manual, manualDel: manualDel, t: tm };
+    if(old.note) nd.note = String(old.note).slice(0, 2000);
+    await F.setDoc(F.doc(window._fbDb, 'gameConfig', 'urGrantList'), nd);
     return { students: st, heroes: hn };
   };
   window._lxpsURProofCheck = function(o){
@@ -9461,7 +9471,13 @@
           else if((+le.l || 0) > lastRem && (+le.l || 0) > (+le.r || 0) && window._lxpsURSrcLegit(le.ls) && le.ls !== 'ticket_ur_swap') why = '永久擁有證明(' + le.ls + ')';
         }
         // ④ 呼叫端額外證據
-        if(!why && extra[n]) why = String(extra[n]);
+        // ★ v5.612.0 老師 12-08:老師直接發放名單/額外證據也要晚於最後一次移除才算(林夏天藝天使:舊課堂獎勵在名單上,刪掉後被舊平板寫回會被放行)。
+        //   證據可以是字串(沒有時間 ⇒ 只有從沒被移除過才算)或 { why, t }(t = 老師加入名單的時間,要晚於最後移除)。
+        if(!why && extra[n]){
+          var ev = extra[n], et = (ev && typeof ev === 'object') ? (+ev.t || 0) : 0;
+          var ew = (ev && typeof ev === 'object') ? String(ev.why || '老師直接發放名單') : String(ev);
+          if(lastRem <= 0 || et > lastRem) why = ew;
+        }
         if(why) out.ok[n] = why; else out.bad.push(n);
       });
     }catch(e){ try{ console.warn('[v5.603.0 UR 來源查證] 例外(本次全部當作查得到,不擋)', e); }catch(_){} out.bad = []; }
