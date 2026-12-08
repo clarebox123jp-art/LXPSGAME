@@ -42610,11 +42610,11 @@ const SUMMON_RATES = [
      舊「全收錄轉寵物訓練書」在命座開放後已不會發生(已收錄英雄留在池中),一併移除。descC = 簡單風(鐵律 1.232)。
      (舊文保留備查:'未收錄之 SSR 角色「或」未馴養之 SSR 寵物,單次只會出其中 1 位(寵物直接馴養收服;英雄全收錄且寵物全馴養後,轉化為寵物訓練書 ×6)';SR 同,×3) */
   { kind:'rare_ssr',       pct: 5, label:'🌈 SSR 稀有角色/寵物',
-    desc:'SSR 英雄「或」未馴養之 SSR 寵物,單次只會出其中 1 位(寵物直接馴養收服)。⚠ 水晶召喚不保證未收錄:未收錄與已收錄英雄的出現機率相同;抽到已收錄英雄轉為該英雄命星 ×1(已滿 6 命轉為虛無的命星)。想必得未收錄 SSR,請使用 SSR 隨機召喚卷。',
-    descC:'可能出 SSR 英雄或 SSR 寵物(一次只出一位,寵物直接收服)。⚠ 用水晶召喚「不一定」是新英雄:還沒有的和已經有的英雄出現機會一樣,抽到已經有的英雄會變成他的命星 ×1(滿 6 命變成虛無的命星)。想要一定是新的 SSR 英雄,請用 SSR 召喚卷!' },
+    desc:'SSR 英雄「或」未馴養之 SSR 寵物,單次只會出其中 1 位(寵物直接馴養收服;每隻未馴養寵物與每位英雄出現機率相同)。⚠ 水晶召喚不保證未收錄:未收錄與已收錄英雄的出現機率相同;抽到已收錄英雄轉為該英雄命星 ×1(已滿 6 命轉為虛無的命星)。想必得未收錄 SSR,請使用 SSR 隨機召喚卷。',
+    descC:'可能出 SSR 英雄或 SSR 寵物(一次只出一位,寵物直接收服;每隻還沒收服的寵物和每位英雄機會一樣)。⚠ 用水晶召喚「不一定」是新英雄:還沒有的和已經有的英雄出現機會一樣,抽到已經有的英雄會變成他的命星 ×1(滿 6 命變成虛無的命星)。想要一定是新的 SSR 英雄,請用 SSR 召喚卷!' },
   { kind:'rare_sr',        pct:10, label:'⭐ SR 稀有角色/寵物',
-    desc:'SR 英雄「或」未馴養之 SR 寵物,單次只會出其中 1 位(寵物直接馴養收服)。⚠ 水晶召喚不保證未收錄:未收錄與已收錄英雄的出現機率相同;抽到已收錄英雄轉為該英雄命星 ×1(已滿 6 命轉為虛無的命星)。想必得未收錄 SR,請使用 SR 隨機召喚卷。',
-    descC:'可能出 SR 英雄或 SR 寵物(一次只出一位,寵物直接收服)。⚠ 用水晶召喚「不一定」是新英雄:還沒有的和已經有的英雄出現機會一樣,抽到已經有的英雄會變成他的命星 ×1(滿 6 命變成虛無的命星)。想要一定是新的 SR 英雄,請用 SR 召喚卷!' },
+    desc:'SR 英雄「或」未馴養之 SR 寵物,單次只會出其中 1 位(寵物直接馴養收服;每隻未馴養寵物與每位英雄出現機率相同)。⚠ 水晶召喚不保證未收錄:未收錄與已收錄英雄的出現機率相同;抽到已收錄英雄轉為該英雄命星 ×1(已滿 6 命轉為虛無的命星)。想必得未收錄 SR,請使用 SR 隨機召喚卷。',
+    descC:'可能出 SR 英雄或 SR 寵物(一次只出一位,寵物直接收服;每隻還沒收服的寵物和每位英雄機會一樣)。⚠ 用水晶召喚「不一定」是新英雄:還沒有的和已經有的英雄出現機會一樣,抽到已經有的英雄會變成他的命星 ×1(滿 6 命變成虛無的命星)。想要一定是新的 SR 英雄,請用 SR 召喚卷!' },
   // ★★ v5.101.0(老師 2026-08-21 裁定)— 新增「當期最新英雄」1% 專屬 spotlight 槽 ★★
   //   老師原話:「1% 專屬召喚『當期最新版本英雄』用。保留,以後沿用。」
   //             「1% 池是以後所有新關卡的新英雄(老師設計的)。學生設計 SSR 可以去黑暗球刷、
@@ -89617,7 +89617,7 @@ function makeRadar(dims, size) {
 
   /* ── 召喚權重(由 _rollOneSummon 的 SSR/SR 槽呼叫)──
      unowned/owned:呼叫端用與原本完全相同的濾網算好(關卡限定、測試期、資料未到齊…都已排除)
-     寵物比例維持原本(風險 B2):寵物機率 = 寵物數 /(未擁有英雄數 + 寵物數),和舊版一樣;剩下的機率才給英雄,英雄內部 未擁有×3/已擁有×1。
+     ★ v5.624.0 起寵物機率 = 寵物數 /(全部英雄數 + 寵物數)(見函式內說明)。舊說明:寵物比例維持原本(風險 B2):寵物機率 = 寵物數 /(未擁有英雄數 + 寵物數),和舊版一樣;剩下的機率才給英雄,英雄內部 未擁有×3/已擁有×1。
      ★ v5.396.0(老師 2026-11-14「召喚星空的加權修改：未擁有x1/已擁有x1」)英雄內部改 未擁有×1/已擁有×1(每位英雄機率相同);寵物比例照舊。
        改權重只改下面的 _CST_W_UNOWNED 一個數字(舊值 3)。
      回傳 null ⇒ 交回原本的程式處理(例如全部都被本批排除)。 */
@@ -89625,7 +89625,10 @@ function makeRadar(dims, size) {
     try{
       var U = unowned || [], O = owned || [], P = pets || [];
       if(!U.length && !O.length && !P.length) return null;
-      var petShare = (U.length + P.length) > 0 ? (P.length / (U.length + P.length)) : 0;
+      /* ★ v5.624.0(老師 2026-12-08「祈願了SSR和SR英雄，幾十抽都狂出寵物」)— 寵物比例分母改「全部英雄(未擁有+已擁有)+寵物」:
+         每隻未馴養寵物和每位英雄機會一樣。舊式 P/(U+P) 不算已擁有英雄 ⇒ 英雄收越齊寵物越多,全收時 SSR/SR 槽 100% 出寵物、祈願永遠等不到。
+         (舊值保留備查:var petShare = (U.length + P.length) > 0 ? (P.length / (U.length + P.length)) : 0;) */
+      var petShare = (U.length + O.length + P.length) > 0 ? (P.length / (U.length + O.length + P.length)) : 0;
       if(P.length && Math.random() < petShare){
         var pn = P[Math.floor(Math.random() * P.length)];
         return { kind:'rare_pet', name:pn, petName:pn, icon:'🐾', qty:1, isRare:true, _rarityTier:tier };
@@ -90897,6 +90900,7 @@ function makeRadar(dims, size) {
       if(!one || !ctx || ctx.block) return one;
       if(!(one.kind === 'rare_hero' || one.kind === 'cst_star')) return one;
       var t = one._rarityTier; if(t !== 'SSR' && t !== 'SR') return one;
+      if(one._spotlight) return one;   /* ★ v5.624.0 1%「當期最新英雄」是另外加送的新英雄,不拿去換願望(願望留給下一個 SSR 英雄) */
       var h = ctx[t]; if(!h) return one;
       ctx[t] = '';   /* 同一批只換一次 */
       if(_uid() !== ctx.uid) return one;
@@ -91088,7 +91092,7 @@ function makeRadar(dims, size) {
     var h = '<div class="wcard" role="dialog" aria-modal="true"><button type="button" class="wx" data-w="close" aria-label="關閉">✕</button>'
       + '<div class="wtitle">🌠 祈願之星</div>'
       + '<div class="wlore">每週可以各指定 <b>1 位 SSR</b> 和 <b>1 位 SR</b> 英雄。這週第一次在召喚星空召喚出 SSR(或 SR)英雄,或是第一次用 SSR(或 SR)<b>隨機召喚卷</b>時,<b>一定是你指定的英雄</b>!<br>'
-      + '願望實現後要等<b>下週一早上 8:00</b> 才能再許願;還沒實現前隨時可以換人。已經擁有的英雄會變成 1 顆命星(召喚星空和隨機召喚卷都一樣)。(寵物不算英雄)</div>'
+      + '願望實現後要等<b>下週一早上 8:00</b> 才能再許願;還沒實現前隨時可以換人。已經擁有的英雄會變成 1 顆命星(召喚星空和隨機召喚卷都一樣)。(抽到寵物或 1%「當期最新英雄」不算,願望會留著)</div>'
       + '<div class="wtabs">' + TIERS.map(function(k){
           var y = s[k], lab = y.used ? '✅ 已實現' : (y.h ? '🌠 UP中' : '可許願');
           return '<button type="button" class="wtab' + (k === t ? ' on' : '') + '" data-w="tab" data-v="' + k + '">' + k + '(' + lab + ')</button>';
