@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 (function(){
   var W = window;
-  var MZ_VER = 'v5.617.0';   // ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
+  var MZ_VER = 'v5.618.0';   // ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
   W._muzhaOpen = false;   // 雲端 gameConfig/stageGates.muzhaOpen === true 才對學生開放
   W._mzIsGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
   W._mzOpenForMe = function(){ return W._mzIsGM() || W._muzhaOpen === true; };
@@ -199,6 +199,14 @@
         return c ? new URL(c, location.href).href : '';
       }catch(_){ return ''; }
     },
+    // ★ v5.617.0 爆發三角特寫:主遊戲去背立繪＋臉部量測(hc 頭中心高度比、fh 整顆頭高比、x0/x1 腰上寬度範圍)
+    facePic: function(name){
+      try{
+        var p = (typeof W._scPicOf === 'function') ? W._scPicOf(name) : null;
+        if(!p || p.miss || !p.cut || !p.src || !p.fh) return null;
+        return { src: new URL(p.src, location.href).href, hc: p.hc, fh: p.fh, x0: p.x0, x1: p.x1 };
+      }catch(_){ return null; }
+    },
     heroPos: function(name){
       try{ return (typeof getHeroThumbObjPos === 'function') ? (getHeroThumbObjPos(name) || '') : ''; }catch(_){ return ''; }
     },
@@ -286,7 +294,7 @@
       F = F || {};
       // ★ 12-08 獎-3：有拿到的道具打折後至少 1 個(四捨五入)，不會 1 個打折變 0；二星 ×1.5 也會進位
       function q(v){ v = Number(v) || 0; return v > 0 ? Math.max(1, Math.round(v * m)) : 0; }
-      var kc = cap(Math.round((Number(F.kc) || 0) * m), 3000) + cap(q(F.treasure), 20) * 20 + cap(F.mimic, 10) * 30;
+      var kc = cap(Math.round((Number(F.kc) || 0) * m), 400000) + cap(q(F.treasure), 20) * 20 + cap(F.mimic, 10) * 30;
       var exp = cap(q(F.exp), 20), book = cap(q(F.book), 10), forge = cap(q(F.forge), 6), fruit = cap(q(F.fruit), 1);
       var out = [];
       try{
@@ -344,6 +352,7 @@
   W._mzClose = function(){
     try{ var ov = document.getElementById('mz-overlay'); if(ov) ov.remove(); }catch(_){}
     try{ _syncCoinsDisplay(); }catch(_){}
+    try{ var _ac = W._mzAfterClose; W._mzAfterClose = null; if(typeof _ac === 'function') _ac(); }catch(_){}   // ★ v5.617.0 主線第八章:迷宮關掉後續播劇情
   };
 })();
 // ★★★ v5.594.0 木柵秘林迷宮 END ★★★
