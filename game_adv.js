@@ -7723,10 +7723,400 @@ window._showChinaMap = function(opts){
 
   document.body.appendChild(ov);
   try{ window._cnPcZoomOverlay(ov); }catch(_){}   // ★ v5.384.0 PC 整頁(標題列/時空鈕/神農鼎鈕/圖釘/採集點)依螢幕放大
+  // ★ v5.605.0 — 九州輿圖可操作小人(代表英雄走/跑/跳;靠近圖釘出現「進入」鈕 → 原本的圖釘詳情)
+  try{ if(typeof window._cnWalkMount === 'function') window._cnWalkMount(mapInner, _cnPins.filter(_pinVisible).map(function(p){ return { x:p.x, y:p.y, label:p.label, route:(p.type === 'route'), open:function(){ _openPinDetail(p); } }; })); }catch(_eCnW){ console.warn('[九州輿圖 走路小人]', _eCnW); }
   // 地圖頁 BGM(素材未上傳前播放失敗自動靜默,不中斷)
   try{ if(typeof bgmFadeTo === 'function') bgmFadeTo('bgm-china-map', 700); }catch(_){}
   // ★ v5.56.0 — 初次進入九州輿圖:墨靈介紹神農鼎(intro 旗標上雲一次性·結束贈 4 張基礎配方)
   try{ setTimeout(function(){ if(typeof window._alchShowIntro === 'function') window._alchShowIntro(); }, 650); }catch(_){}
+};
+// ═══════════════════════════════════════════════════════════════════
+// ★ v5.605.0(老師 2026-12-06「走路角色先放在中國繪卷中可以在可移動範圍內自由移動、靠近關卡可進入，
+//   用玩家的代表英雄來呈現。如果該玩家的代表英雄還沒有走路圖就先用荒島主角代替」)
+//   九州輿圖可操作小人:點地面走過去(長距離自動跑步)、按住拖曳出現浮動方向盤、點小人或空白鍵跳一下;
+//   只能走在畫卷紙面(避開火焰山主峰、花果山群峰、捲軸軸桿與畫框);靠近圖釘跳出「進入」鈕 → 呼叫原本的圖釘詳情
+//   (鎖定規則、出發流程一行未改;原本直接點圖釘照常可用)。位置記在本機 'cnWalkPos'(localStorage 分帳號包裝自動加 @@uid)。
+//   省流量:只載代表英雄那一套 3 張 384×288 WebP(約 75KB);沒有動作圖的英雄或圖檔載入失敗 → 退回荒島主角 _主角_*.webp。
+//   舊平板:只在移動/跳躍時跑 requestAnimationFrame,停下即停;不寫雲端、不碰存檔。
+//   關閉:window._CN_WALK_OFF = true。
+// ═══════════════════════════════════════════════════════════════════
+window._CN_WALK_HEROES = ['籃球隊員','田徑隊員','直笛團員','電腦繪圖師','弦樂團員','程式設計師','雙星姊妹','小劇團員','學霸(轉學生)','動物學家','劍士','魔劍姬‧伊莉雅',
+  '祭司','巫女','陰陽師','刺客','暗魔將·血','玉藻前','地獄將軍','紅色玩家','吸血鬼','大天狗','雷法師','占星師',
+  '酒吞童子','暗法師','窮奇','武士','火法師','菇女','天神宙斯','冰法師','煉金術師','青炎龍王','時空法師','超鬼神王',
+  '地府酋長','雅典娜','火爆女','大力士','火柴人','學者','法老王','神射手','科技生化人','阿蘇火山龍王','死神','舞者',
+  '光法師','鋁合金暴龍','呂布','聖騎士','拘留者','救醫馬','武鬥家','操偶師','幽幽','布奶鳥獸','水狐','守衛',
+  '神偷','鳳凰','機械師','小力','究極神兵','武器精靈','木靈使','美人魚‧角角','魔界花使‧朱玥','炸彈客','凡人','喚龍使‧蜜鶴林',
+  '關羽','吟遊詩人'];
+window._CN_WALK_VER = window._CN_WALK_VER || '1';
+// 懸空移動的英雄(老師 2026-12-08「有些不是用走路而是用漂浮(懸空)的，移動方式要調整」):身體離地、停著也上下緩緩浮動、
+//   地上影子隨高度一大一小、移動時滑行並微微前傾(不踩步)。值=離地高度(小人格子高的比例)
+window._CN_WALK_FLOAT = { '幽幽': 0.16, '美人魚‧角角': 0.14, '御雲使‧沐雲雪': 0.14, '我的豚豚': 0.14, '幽魂暗狐': 0.14, '黑暗球‧希望型態': 0.16, '雙魚星神': 0.14, '死神': 0.12 };   // 死神:沒有雙腳,腳部已羽化淡出   // 第一類(老師 12-08「一二類先做」;還沒有動作圖的先列著,圖做好就自動生效)
+// 有翅膀/會飛的英雄(第二類):平常用腳走;長距離「跑」改成起飛——借跳躍圖騰空兩格交替拍翅、離地滑行並前傾,停下前降落
+window._CN_WALK_FLY = { '大天狗':1, '鳳凰':1, '藝天使．克雷爾':1, '窮奇':1, '水狐':1, '布奶鳥獸':1, '青炎龍王':1, '阿蘇火山龍王':1, '天神宙斯':1, '天照大神':1, '月讀大神':1 };
+// 停下來用的格(走路圖裡兩腳都著地的那一格,逐角色挑);三碼依序=正面/背面/側面的欄號。沒列到的用預設 110
+window._CN_WALK_IDLE = {"_主角":"110","光法師":"110","冰法師":"112","凡人":"110","刺客":"110","劍士":"110","動物學家":"110","占星師":"110","吟遊詩人":"110","吸血鬼":"110","呂布":"110","喚龍使‧蜜鶴林":"110","地府酋長":"000","地獄將軍":"110","大力士":"110","大天狗":"112","天神宙斯":"110","學者":"110","學霸(轉學生)":"112","守衛":"210","小劇團員":"110","小力":"310","巫女":"112","布奶鳥獸":"030","幽幽":"311","弦樂團員":"130","拘留者":"130","操偶師":"112","救醫馬":"110","時空法師":"110","暗法師":"112","暗魔將·血":"110","木靈使":"110","機械師":"110","武器精靈":"130","武士":"110","武鬥家":"110","死神":"112","水狐":"111","法老王":"210","火柴人":"112","火法師":"110","火爆女":"110","炸彈客":"112","煉金術師":"110","玉藻前":"112","田徑隊員":"110","直笛團員":"110","神偷":"110","神射手":"110","祭司":"100","科技生化人":"110","程式設計師":"100","究極神兵":"110","窮奇":"132","籃球隊員":"130","紅色玩家":"112","美人魚‧角角":"000","聖騎士":"112","舞者":"110","菇女":"112","超鬼神王":"110","酒吞童子":"110","鋁合金暴龍":"110","關羽":"110","阿蘇火山龍王":"310","陰陽師":"112","雅典娜":"110","雙星姊妹":"212","雷法師":"110","電腦繪圖師":"110","青炎龍王":"112","魔劍姬‧伊莉雅":"112","魔界花使‧朱玥":"110","鳳凰":"111"};
+// 可走區(★ 以「九州輿圖.webp 原圖」百分比座標標記,執行時依 object-fit:cover 的裁切換算到畫面上;圖釘仍用原本的容器座標):
+//   畫卷紙面多邊形,扣掉火焰山主峰、花果山群峰;捲軸軸桿與上下花邊在紙面外
+window._CN_WALK_AREA = {
+  imgW: 1536, imgH: 864,
+  paper: [[13,17],[30,15],[50,13],[70,11],[88,9],[97,9],[97,84],[80,86],[60,88],[40,89],[20,90],[13,89]],
+  block: [
+    [[53,22],[57,16],[61,22],[64,32],[66,44],[60,48],[53,46],[50,38]],          // 火焰山主峰
+    [[37,55],[41,49],[46,52],[49,61],[47,72],[40,75],[34,70],[35,61]]           // 花果山群峰
+  ]
+};
+window._cnWalkMount = function(mapInner, pins){
+  try{
+    if(window._CN_WALK_OFF || !mapInner) return;
+    try{ if(typeof mapInner._cnWalkCleanup === 'function') mapInner._cnWalkCleanup(); }catch(_){}   // 重複掛載時先拆掉舊的監聽
+    var offs = [];
+    var on = function(t, ev, fn, opt){ t.addEventListener(ev, fn, opt); offs.push(function(){ t.removeEventListener(ev, fn, opt); }); };
+    mapInner._cnWalkCleanup = function(){ offs.forEach(function(f){ try{ f(); }catch(_){} }); offs = []; };
+    var A = window._CN_WALK_AREA;
+    var inPoly = function(x, y, P){
+      var c = false;
+      for(var i = 0, j = P.length - 1; i < P.length; j = i++){
+        if(((P[i][1] > y) !== (P[j][1] > y)) && (x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0])) c = !c;
+      }
+      return c;
+    };
+    // 1% 一格的可走表(100×100,容器座標);依地圖實際顯示大小(object-fit:cover)把原圖座標換算過來,尺寸變了就重算
+    var G = new Uint8Array(10000), gW = 0, gH = 0, headPct = 12;
+    var buildGrid = function(){
+      if(gW === W && gH === H) return;
+      gW = W; gH = H;
+      var k = Math.max(W / A.imgW, H / A.imgH), dw = A.imgW * k, dh = A.imgH * k, ox = (W - dw) / 2, oy = (H - dh) / 2;
+      headPct = S / H * 100 * 0.95;   // 頭不可超出地圖上緣
+      for(var gy = 0; gy < 100; gy++) for(var gx = 0; gx < 100; gx++){
+        var ix = ((gx + 0.5) * W / 100 - ox) / dw * 100, iy = ((gy + 0.5) * H / 100 - oy) / dh * 100;
+        var ok = gx >= 2 && gx <= 97 && (gy + 0.5) >= headPct && gy <= 97 && inPoly(ix, iy, A.paper);
+        for(var b = 0; ok && b < A.block.length; b++) if(inPoly(ix, iy, A.block[b])) ok = false;
+        G[gy * 100 + gx] = ok ? 1 : 0;
+      }
+    };
+    var walkable = function(x, y){ var gx = Math.floor(x), gy = Math.floor(y); return gx >= 0 && gy >= 0 && gx < 100 && gy < 100 && G[gy * 100 + gx] === 1; };
+    var nearestWalk = function(x, y){
+      if(walkable(x, y)) return [x, y];
+      for(var r = 1; r < 60; r++) for(var a = 0; a < 16; a++){
+        var ax = x + r * Math.cos(a * Math.PI / 8), ay = y + r * Math.sin(a * Math.PI / 8);
+        if(walkable(ax, ay)) return [Math.floor(ax) + 0.5, Math.floor(ay) + 0.5];
+      }
+      return [30, 58];
+    };
+    // ── 角色圖 ──
+    var rep = null;
+    try{ rep = (window._myRepHero && window._myRepHero.name) || null; }catch(_){}
+    var heroKey = (rep && window._CN_WALK_HEROES.indexOf(rep) >= 0) ? rep : '_主角';
+    var src = function(k, s){ return './walk/' + encodeURIComponent(k + '_' + s) + '.webp?v=' + window._CN_WALK_VER; };
+    var sheets = { w: null, r: null, j: null };
+    var loadSheet = function(s){
+      var im = new Image();
+      im.onload = function(){ sheets[s] = im.src; if(s === 'w') draw(true); };
+      im.onerror = function(){ if(heroKey !== '_主角'){ heroKey = '_主角'; sheets = { w:null, r:null, j:null }; ['w','r','j'].forEach(loadSheet); } };
+      im.src = src(heroKey, s);
+    };
+    // ── DOM ──
+    ['cn-walker','cn-walk-go','cn-walk-joy'].forEach(function(id){ var o = document.getElementById(id); if(o) o.remove(); });
+    var wk = document.createElement('div');
+    wk.id = 'cn-walker';
+    wk.style.cssText = 'position:absolute;left:0;top:0;z-index:11;pointer-events:none;';
+    if(!document.getElementById('cn-walk-css')){
+      var css = document.createElement('style'); css.id = 'cn-walk-css';
+      css.textContent = '@keyframes cnFloatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7%)}}' +
+        '@keyframes cnFloatSh{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(0.8);opacity:0.7}}' +
+        '@media (prefers-reduced-motion:reduce){#cn-walker .cnw-bob,#cn-walker .cnw-sh{animation-duration:4s!important}}';
+      document.head.appendChild(css);
+    }
+    var bob = document.createElement('div');   // 懸空英雄的上下浮動層(CSS 動畫,停著也不用跑 requestAnimationFrame)
+    bob.className = 'cnw-bob';
+    bob.style.cssText = 'position:absolute;left:0;top:0;';
+    var sp = document.createElement('div');
+    sp.style.cssText = 'position:absolute;left:0;top:0;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px rgba(40,20,0,0.55));';
+    var sh = document.createElement('div');
+    sh.className = 'cnw-sh';
+    sh.style.cssText = 'position:absolute;border-radius:50%;background:rgba(40,20,0,0.35);';
+    var shIn = document.createElement('div');   // 影子本體(外層 sh 給跳躍縮放,內層給浮動呼吸,兩個 transform 不打架)
+    shIn.style.cssText = 'width:100%;height:100%;border-radius:50%;background:inherit;';
+    sh.style.background = 'none'; shIn.style.background = 'rgba(40,20,0,0.35)'; sh.appendChild(shIn);
+    bob.appendChild(sp); wk.appendChild(sh); wk.appendChild(bob);
+    var floatH = function(){ return +(window._CN_WALK_FLOAT || {})[heroKey] || 0; };
+    var floatOn = null;
+    var applyFloat = function(){
+      var fh = floatH(), onF = fh > 0;
+      if(onF === floatOn) return;
+      floatOn = onF;
+      bob.style.top = Math.round(-S * fh) + 'px';
+      bob.style.animation = onF ? 'cnFloatBob 1.6s ease-in-out infinite' : 'none';
+      shIn.style.animation = onF ? 'cnFloatSh 1.6s ease-in-out infinite' : 'none';
+      shIn.style.opacity = onF ? '0.75' : '';
+    };
+    mapInner.appendChild(wk);
+    var goBtn = document.createElement('button');
+    goBtn.id = 'cn-walk-go';
+    goBtn.style.cssText = 'position:absolute;z-index:12;display:none;transform:translate(-50%,-100%);padding:10px 18px;min-height:46px;' +
+      'font-size:19px;font-weight:900;letter-spacing:2px;color:#fff;border-radius:999px;border:2.5px solid #ffd27a;cursor:pointer;font-family:inherit;' +
+      'background:linear-gradient(135deg,#c0392b,#8e1d10);box-shadow:0 0 18px rgba(255,190,90,0.8),0 4px 10px rgba(0,0,0,0.5);white-space:nowrap;' +
+      'touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+    mapInner.appendChild(goBtn);
+    var joy = document.createElement('div');
+    joy.id = 'cn-walk-joy';
+    joy.style.cssText = 'position:absolute;z-index:13;display:none;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;' +
+      'background:rgba(30,16,6,0.28);border:3px solid rgba(255,215,140,0.75);box-shadow:0 0 14px rgba(0,0,0,0.35);';
+    var knob = document.createElement('div');
+    knob.style.cssText = 'position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;' +
+      'background:radial-gradient(circle at 35% 30%,#ffe9b8,#d79a3a);border:2px solid #fff4d6;';
+    joy.appendChild(knob); mapInner.appendChild(joy);
+    // ── 狀態 ──
+    var st = { x: 30, y: 58, dir: 0, flip: 1, mode: 'w', moving: false, frame: 0, ft: 0, jt: 0, path: null, jx: 0, jy: 0, joyOn: false };
+    try{
+      var sv = JSON.parse(localStorage.getItem('cnWalkPos') || 'null');
+      if(sv && isFinite(sv.x) && isFinite(sv.y)){ st.x = Math.max(1, Math.min(99, +sv.x)); st.y = Math.max(1, Math.min(99, +sv.y)); st.dir = sv.d | 0; st.flip = sv.f === -1 ? -1 : 1; }
+    }catch(_){}
+    var savePos = function(){ try{ localStorage.setItem('cnWalkPos', JSON.stringify({ x: +st.x.toFixed(1), y: +st.y.toFixed(1), d: st.dir, f: st.flip })); }catch(_){} };
+    var W = 0, H = 0, S = 0;
+    var measure = function(){
+      W = mapInner.clientWidth || 1; H = mapInner.clientHeight || 1;
+      S = Math.round(Math.max(64, Math.min(140, H * 0.17)));
+      sp.style.width = S + 'px'; sp.style.height = S + 'px';
+      sp.style.backgroundSize = (S * 4) + 'px ' + (S * 3) + 'px';
+      sh.style.width = Math.round(S * 0.46) + 'px'; sh.style.height = Math.round(S * 0.12) + 'px';
+      sh.style.left = Math.round(-S * 0.23) + 'px'; sh.style.top = Math.round(-S * 0.08) + 'px';
+      sp.style.left = Math.round(-S / 2) + 'px'; sp.style.top = Math.round(-S * 0.94) + 'px';
+      bob.style.width = S + 'px'; bob.style.height = S + 'px'; bob.style.left = '0px';
+      floatOn = null; applyFloat();
+      var fz = Math.round(Math.max(14, Math.min(19, S * 0.24)));
+      goBtn.style.fontSize = fz + 'px'; goBtn.style.minHeight = Math.max(40, Math.round(fz * 2.4)) + 'px'; goBtn.style.padding = '0 ' + Math.round(fz * 0.9) + 'px';
+      buildGrid();
+      if(!walkable(st.x, st.y)){ var nw2 = nearestWalk(st.x, st.y); st.x = nw2[0]; st.y = nw2[1]; }
+    };
+    var lastKey = '';
+    var draw = function(force){
+      var flyK = st.fly > 0.02 && st.jt <= 0 && sheets.j;   // 飛行中:用跳躍圖的騰空格
+      var m = flyK ? 'j' : st.mode, img = sheets[m] || sheets.w;
+      if(!img) return;
+      var key = img + '|' + S;
+      if(force || key !== lastKey){ lastKey = key; sp.style.backgroundImage = 'url("' + img + '")'; }
+      var idl = window._CN_WALK_IDLE[heroKey] || '110';
+      var f = flyK ? (1 + (st.frame & 1)) : (st.moving || st.jt > 0 ? st.frame : (+idl.charAt(st.dir) || 0));
+      sp.style.backgroundPosition = (-f * S) + 'px ' + (-st.dir * S) + 'px';
+      // 跳躍拋物線:角色整體往上升再落下,影子留在地面縮小變淡
+      var jp = st.jt > 0 ? Math.sin(Math.PI * Math.max(0, Math.min(1, 1 - st.jt / (4 / FPS.j)))) : 0;
+      var lift = Math.round(jp * S * 0.55 + (st.fly || 0) * S * 0.32);
+      applyFloat();
+      var tilt = (floatOn && st.moving && st.dir === 2 && st.jt <= 0) ? (st.mode === 'r' ? 10 : 6) : (flyK && st.dir === 2 ? Math.round(8 * st.fly) : 0);   // 懸空滑行時身體往前傾
+      sp.style.transform = 'translateY(' + (-lift) + 'px)' + (st.flip < 0 ? ' scaleX(-1)' : '') + (tilt ? ' rotate(' + tilt + 'deg)' : '');
+      var shk = Math.max(jp, (st.fly || 0) * 0.8);
+      sh.style.transform = shk ? 'scale(' + (1 - shk * 0.45).toFixed(3) + ')' : '';
+      sh.style.opacity = shk ? (1 - shk * 0.5).toFixed(3) : '';
+      wk.style.left = st.x + '%'; wk.style.top = st.y + '%';
+      wk.style.zIndex = String(10 + (st.y > 50 ? 2 : 1));
+      checkNear(); placeBtn();
+    };
+    // ── 靠近圖釘 → 進入鈕 ──
+    var near = null;
+    var checkNear = function(){
+      var best = null, bd = 1e9;
+      (pins || []).forEach(function(p){
+        var dx = (p.x - st.x) * W / 100, dy = (p.y - st.y) * H / 100, d = Math.sqrt(dx * dx + dy * dy);
+        if(d < bd){ bd = d; best = p; }
+      });
+      var hit = (best && bd < Math.max(S * 1.25, H * 0.12)) ? best : null;
+      if(hit === near) return;
+      near = hit;
+      if(!hit){ goBtn.style.display = 'none'; return; }
+      goBtn.textContent = (hit.route ? '⚔️ 進入 ' : '📖 看看 ') + hit.label;
+      goBtn.style.display = 'block';
+      placeBtn();
+    };
+    // 進入鈕跟著小人頭頂(不蓋住圖釘);靠畫面邊緣時往內收
+    var placeBtn = function(){
+      if(!near) return;
+      var bw = goBtn.offsetWidth || 160, half = bw / 2 / (W || 1) * 100;
+      goBtn.style.left = Math.max(half + 1, Math.min(99 - half, st.x)) + '%';
+      var topPx = st.y * H / 100 - S * (1.0 + floatH()) - 6;
+      if(topPx - (goBtn.offsetHeight || 46) < 2) topPx = st.y * H / 100 + (goBtn.offsetHeight || 46) + 8;   // 頭頂沒空間 → 放腳下
+      goBtn.style.top = topPx + 'px';
+    };
+    var openNear = function(){ if(near && typeof near.open === 'function'){ try{ playSfx('sfx-sel', 0.6); }catch(_){} near.open(); } };
+    on(goBtn, 'click', function(e){ e.stopPropagation(); openNear(); });
+    // ── A* 找路(1% 格、八方向) ──
+    var findPath = function(sx, sy, tx, ty){
+      var s = Math.floor(sy) * 100 + Math.floor(sx), t = Math.floor(ty) * 100 + Math.floor(tx);
+      if(s === t) return [[tx, ty]];
+      var gS = new Float32Array(10000).fill(1e9), from = new Int32Array(10000).fill(-1), closed = new Uint8Array(10000), open = [s];
+      gS[s] = 0;
+      var h = function(i){ var dx = Math.abs(i % 100 - t % 100), dy = Math.abs(((i / 100) | 0) - ((t / 100) | 0)); return Math.max(dx, dy) + 0.41 * Math.min(dx, dy); };
+      var guard = 0;
+      while(open.length && guard++ < 12000){
+        var bi = 0, bf = 1e9;
+        for(var k = 0; k < open.length; k++){ var f = gS[open[k]] + h(open[k]); if(f < bf){ bf = f; bi = k; } }
+        var c = open[bi]; open.splice(bi, 1);
+        if(c === t) break;
+        if(closed[c]) continue; closed[c] = 1;
+        var cx = c % 100, cy = (c / 100) | 0;
+        for(var ddy = -1; ddy <= 1; ddy++) for(var ddx = -1; ddx <= 1; ddx++){
+          if(!ddx && !ddy) continue;
+          var nx = cx + ddx, ny = cy + ddy;
+          if(nx < 0 || ny < 0 || nx > 99 || ny > 99) continue;
+          var n = ny * 100 + nx;
+          if(!G[n] || closed[n]) continue;
+          if(ddx && ddy && (!G[cy * 100 + nx] || !G[ny * 100 + cx])) continue;
+          var ng = gS[c] + (ddx && ddy ? 1.41 : 1);
+          if(ng < gS[n]){ gS[n] = ng; from[n] = c; open.push(n); }
+        }
+      }
+      if(from[t] < 0) return null;
+      var pts = [], i2 = t;
+      while(i2 !== s && i2 >= 0){ pts.unshift([i2 % 100 + 0.5, ((i2 / 100) | 0) + 0.5]); i2 = from[i2]; }
+      pts[pts.length - 1] = [tx, ty];
+      // 直線可通就跳點(路線更自然)
+      var los = function(ax, ay, bx, by){ var n2 = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) * 2); for(var q = 1; q < n2; q++){ if(!walkable(ax + (bx - ax) * q / n2, ay + (by - ay) * q / n2)) return false; } return true; };
+      var out = [], cur = [sx, sy], idx = 0;
+      while(idx < pts.length){
+        var far = idx;
+        for(var q2 = pts.length - 1; q2 > idx; q2--){ if(los(cur[0], cur[1], pts[q2][0], pts[q2][1])){ far = q2; break; } }
+        out.push(pts[far]); cur = pts[far]; idx = far + 1;
+      }
+      return out;
+    };
+    // ── 動畫迴圈:只在移動/跳躍時跑 ──
+    var raf = 0, lastT = 0, idleT = null;
+    var FPS = { w: 7, r: 10, j: 6 };
+    var face = function(dx, dy){
+      if(Math.abs(dx) * W > Math.abs(dy) * H * 0.9){ st.dir = 2; st.flip = dx < 0 ? -1 : 1; }
+      else { st.dir = dy > 0 ? 0 : 1; st.flip = 1; }
+    };
+    var stepTo = function(nx, ny){
+      if(walkable(nx, ny)){ st.x = nx; st.y = ny; return true; }
+      if(walkable(nx, st.y)){ st.x = nx; return true; }
+      if(walkable(st.x, ny)){ st.y = ny; return true; }
+      return false;
+    };
+    var loop = function(t){
+      raf = 0;
+      if(!wk.isConnected){ return; }
+      var dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
+      var speedPx = (st.mode === 'r' ? 0.42 : 0.2) * H;   // 每秒移動(畫面高的比例)
+      var moved = false;
+      if(st.joyOn && (st.jx || st.jy)){
+        var mag = Math.min(1, Math.sqrt(st.jx * st.jx + st.jy * st.jy));
+        if(st.jt <= 0) st.mode = mag > 0.65 ? 'r' : 'w';
+        speedPx = (mag > 0.65 ? 0.42 : 0.2) * H;
+        var vx = st.jx / (mag || 1) * speedPx * dt / W * 100, vy = st.jy / (mag || 1) * speedPx * dt / H * 100;
+        face(vx, vy); moved = stepTo(st.x + vx, st.y + vy);
+      } else if(st.path && st.path.length){
+        var tg = st.path[0], dxp = (tg[0] - st.x) * W / 100, dyp = (tg[1] - st.y) * H / 100, d = Math.sqrt(dxp * dxp + dyp * dyp), mv = speedPx * dt;
+        if(d <= mv){ st.x = tg[0]; st.y = tg[1]; st.path.shift(); }
+        else { st.x += dxp / d * mv / W * 100; st.y += dyp / d * mv / H * 100; }
+        if(d > 0.5) face(dxp, dyp);
+        moved = true;
+        if(!st.path.length) st.path = null;
+      }
+      st.moving = moved;
+      var canFly = !!(window._CN_WALK_FLY || {})[heroKey] && !floatH();
+      var flyT = (canFly && moved && st.mode === 'r' && st.jt <= 0) ? 1 : 0;
+      if(flyT && st.path && st.path.length === 1){   // 快到終點先降落
+        var lx = (st.path[0][0] - st.x) * W / 100, ly = (st.path[0][1] - st.y) * H / 100;
+        if(lx * lx + ly * ly < Math.pow(H * 0.09, 2)) flyT = 0;
+      }
+      st.fly = (st.fly || 0) + (flyT - (st.fly || 0)) * Math.min(1, dt * 6);
+      if(st.fly < 0.01) st.fly = 0;
+      if(st.jt > 0){ st.jt -= dt; if(st.jt <= 0){ st.jt = 0; st.mode = st.path && st.runPath ? 'r' : 'w'; } }
+      st.ft += dt;
+      var fps = st.fly > 0.02 && st.jt <= 0 ? 5 : (FPS[st.mode] || 7);
+      if(st.ft >= 1 / fps){ st.ft = 0; st.frame = (st.frame + 1) % 4; if(st.jt > 0 && st.frame === 0) st.frame = 3; }
+      draw();
+      if(st.moving || st.jt > 0 || st.joyOn || st.fly > 0){ raf = requestAnimationFrame(loop); }
+      else { st.mode = 'w'; st.frame = 0; draw(); lastT = 0; clearTimeout(idleT); idleT = setTimeout(savePos, 300); }
+    };
+    var kick = function(){ if(!raf){ lastT = 0; raf = requestAnimationFrame(loop); } };
+    var jump = function(){ if(st.jt > 0) return; st.mode = 'j'; st.jt = 4 / FPS.j; st.frame = 0; st.ft = 0; kick(); };
+    // ── 輸入:點地面走過去/拖曳方向盤/點小人跳 ──
+    var ratio = function(cx, cy){ var r = mapInner.getBoundingClientRect(); return [(cx - r.left) / r.width * 100, (cy - r.top) / r.height * 100, r]; };
+    var busy = function(){ return !!(document.getElementById('china-pin-detail') || document.getElementById('china-era-detail') || document.getElementById('alch-panel-overlay') || document.getElementById('alch-intro-modal')); };
+    var down = null, holdT = null;
+    var isUi = function(el){ return !!(el && el.closest && el.closest('.china-map-pin,.alch-gather-dot,button,#cn-walk-go')); };
+    var startJoy = function(){
+      if(!down) return;
+      st.joyOn = true; st.path = null; st.jx = st.jy = 0;
+      joy.style.left = down.rx + '%'; joy.style.top = down.ry + '%'; joy.style.display = 'block';
+      knob.style.transform = ''; kick();
+    };
+    var onDown = function(cx, cy, target){
+      if(busy() || isUi(target)) return false;
+      var q = ratio(cx, cy);
+      down = { cx: cx, cy: cy, rx: q[0], ry: q[1], t: Date.now(), sc: q[2].width / (W || 1) };
+      clearTimeout(holdT); holdT = setTimeout(startJoy, 220);
+      return true;
+    };
+    var onMove = function(cx, cy){
+      if(!down) return;
+      var dx = cx - down.cx, dy = cy - down.cy;
+      if(!st.joyOn && (dx * dx + dy * dy) > 144){ clearTimeout(holdT); startJoy(); }
+      if(st.joyOn){
+        var R = 48 * (down.sc || 1), d = Math.sqrt(dx * dx + dy * dy), k = d > R ? R / d : 1;
+        knob.style.transform = 'translate(' + (dx * k / (down.sc || 1)) + 'px,' + (dy * k / (down.sc || 1)) + 'px)';
+        st.jx = d < 6 ? 0 : dx / R; st.jy = d < 6 ? 0 : dy / R;
+        kick();
+      }
+    };
+    var onUp = function(cx, cy){
+      if(!down) return;
+      clearTimeout(holdT);
+      if(st.joyOn){ st.joyOn = false; st.jx = st.jy = 0; joy.style.display = 'none'; kick(); down = null; return; }
+      var q = ratio(cx, cy); down = null;
+      // 點到小人 → 跳
+      var hx = (q[0] - st.x) * W / 100, hy = (q[1] - (st.y - (0.47 + floatH()) * S / H * 100)) * H / 100;
+      if(Math.abs(hx) < S * 0.4 && Math.abs(hy) < S * 0.5){ jump(); return; }
+      var tg = nearestWalk(q[0], q[1]);
+      var path = findPath(st.x, st.y, tg[0], tg[1]);
+      if(!path) return;
+      var dist = Math.sqrt(Math.pow((tg[0] - st.x) * W / 100, 2) + Math.pow((tg[1] - st.y) * H / 100, 2));
+      st.runPath = dist > H * 0.35;
+      st.path = path; if(st.jt <= 0) st.mode = st.runPath ? 'r' : 'w';
+      kick();
+    };
+    if(window.PointerEvent){
+      on(mapInner, 'pointerdown', function(e){ if(e.button > 0) return; if(onDown(e.clientX, e.clientY, e.target)){ try{ mapInner.setPointerCapture(e.pointerId); }catch(_){} } });
+      on(mapInner, 'pointermove', function(e){ onMove(e.clientX, e.clientY); });
+      on(mapInner, 'pointerup', function(e){ onUp(e.clientX, e.clientY); });
+      on(mapInner, 'pointercancel', function(){ clearTimeout(holdT); down = null; st.joyOn = false; st.jx = st.jy = 0; joy.style.display = 'none'; kick(); });
+    } else {
+      on(mapInner, 'touchstart', function(e){ var t = e.changedTouches[0]; onDown(t.clientX, t.clientY, e.target); }, { passive: true });
+      on(mapInner, 'touchmove', function(e){ var t = e.changedTouches[0]; onMove(t.clientX, t.clientY); if(st.joyOn) e.preventDefault(); }, { passive: false });
+      on(mapInner, 'touchend', function(e){ var t = e.changedTouches[0]; onUp(t.clientX, t.clientY); });
+      on(mapInner, 'mousedown', function(e){ onDown(e.clientX, e.clientY, e.target); });
+      on(window, 'mousemove', function(e){ onMove(e.clientX, e.clientY); });
+      on(window, 'mouseup', function(e){ onUp(e.clientX, e.clientY); });
+    }
+    mapInner.style.touchAction = 'none';
+    // 電腦鍵盤:方向鍵/WASD 走(按住 Shift 跑)、空白鍵跳、Enter 進入
+    var keys = {};
+    var keyVec = function(){
+      var x = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), y = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+      var run = !!keys.Shift;
+      st.joyOn = !!(x || y); st.jx = x * (run ? 1 : 0.5); st.jy = y * (run ? 1 : 0.5);
+      if(st.joyOn){ st.path = null; kick(); }
+    };
+    var onKey = function(e){
+      if(!wk.isConnected){ mapInner._cnWalkCleanup(); return; }
+      if(busy()) return;
+      var tg = e.target; if(tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return;
+      var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if(k === ' '){ e.preventDefault(); jump(); return; }
+      if(k === 'Enter'){ if(near){ e.preventDefault(); openNear(); } return; }
+      if(/^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|w|a|s|d|Shift)$/.test(k)){ e.preventDefault(); keys[k] = true; keyVec(); }
+    };
+    var onKeyUp = function(e){ var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if(keys[k]){ keys[k] = false; keyVec(); } };
+    on(document, 'keydown', onKey); on(document, 'keyup', onKeyUp);
+    // 尺寸變化(轉向/PC 放大)
+    var onRs = function(){ if(!wk.isConnected){ mapInner._cnWalkCleanup(); return; } measure(); lastKey = ''; near = undefined; draw(true); };
+    on(window, 'resize', onRs);
+    measure();
+    loadSheet('w'); loadSheet('r'); loadSheet('j');
+    draw(true);
+    window._cnWalkDebug = { st: st, G: G, hero: function(){ return heroKey; } };
+  }catch(eW){ console.warn('[九州輿圖 走路小人]', eW); }
 };
 
 // ═══════════════════════════════════════════════════════════════════
