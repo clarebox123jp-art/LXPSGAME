@@ -411,11 +411,31 @@ function _isPlayerHero(target){
       ? ('載入場景圖片(0/' + _imagesToLoad.length + ')...')
       : '驗證快取...';
   }
+  /* ★ v5.606.0（夜間監督冒險主管・省流量）— 第一次打開／更新後重新整理時，Service Worker 還沒接手這一頁，
+     sw.js 的「.png 自動改抓同名 .webp」不會生效 ⇒ 上面 9 張場景圖直接下載 PNG（688×384，每張 0.5–0.8MB，合計約 5.4MB），
+     其實 repo 裡每張都有同名 WebP（每張 45–103KB，合計約 0.6MB，畫面相同）。
+     修法：只有「這一頁沒有 SW 接手」且「瀏覽器確定看得懂 WebP」才改抓 .webp；WebP 讀失敗自動退回原 PNG。
+     舊 iPad（看不懂 WebP）、已有 SW 接手（SW 本來就會換成 WebP）⇒ 行為完全不變。 */
+  var _bootPreWebp = false;
+  try{
+    var _bootNoSw = !(navigator.serviceWorker && navigator.serviceWorker.controller);
+    if(_bootNoSw){
+      var _bootCv = document.createElement('canvas'); _bootCv.width = 1; _bootCv.height = 1;
+      if(_bootCv.toDataURL('image/webp').indexOf('data:image/webp') === 0) _bootPreWebp = true;   // Chrome／Edge／Firefox
+      if(!_bootPreWebp){
+        var _bootUa = navigator.userAgent || '';
+        var _bootIos = /OS (\d+)_\d+(?:_\d+)? like Mac OS X/.exec(_bootUa);              // iPhone／iPad：iOS 14 起看得懂 WebP
+        var _bootSaf = /Version\/(\d+)[\d.]* (?:Mobile\/\S+ )?Safari\//.exec(_bootUa);  // iPad 桌面模式／Mac Safari：16 起一定看得懂
+        if((_bootIos && +_bootIos[1] >= 14) || (_bootSaf && +_bootSaf[1] >= 16)) _bootPreWebp = true;
+      }
+    }
+  }catch(_){ _bootPreWebp = false; }
   let _imgDone = 0;
   _imagesToLoad.forEach(url => {
     addTask();
     const img = new Image();
     let _resolved = false;
+    let _webpTry = (_bootPreWebp && /\.png$/i.test(url)) ? url.replace(/\.png$/i, '.webp') : null;   // ★ v5.606.0
     const onResolved = (ok) => {
       if(_resolved) return;
       _resolved = true;
@@ -427,8 +447,11 @@ function _isPlayerHero(target){
       bumpComplete(_msg);
     };
     img.onload  = () => onResolved(true);
-    img.onerror = () => onResolved(false);
-    img.src = url;
+    img.onerror = () => {
+      if(_webpTry){ _webpTry = null; img.src = url; return; }   // ★ v5.606.0 WebP 讀不到 ⇒ 退回原 PNG 再試一次
+      onResolved(false);
+    };
+    img.src = _webpTry || url;
     // 安全網:單張圖最多等 PER_IMG_TIMEOUT,避免單張卡住整體
     setTimeout(() => { if(!img.complete) onResolved(false); }, PER_IMG_TIMEOUT);
   });
