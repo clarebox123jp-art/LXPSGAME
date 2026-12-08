@@ -19692,6 +19692,7 @@ function boot(){
        (b) 本函式:自己加一道 8 秒逾時(比 SW 舊的 2.5 秒寬鬆很多,但仍有上限不會無限掛著),
            失敗或逾時再重試一次(間隔 1.2 秒),兩次都不行才 cb(null)。
      ⚠ 仍然維持「查不到就靜默維持現狀」的行為(離線時不要嚇小朋友),只是不再「幾乎必定查不到」。 */
+  var _mgVerFullN = 0;   /* ★ 監督主管 12-08:這次開機從正式 minigame_sw.js 讀到的版號(數字),0=還沒讀過 */
   /* ★ 夜間監督 sup/art-20261208(老師 12-06 已核准 2026-12-06-art-01,原 v1.567.0 版號被佔用未上線,重新疊上):
      開機時好幾處同時呼叫,一次開啟會把整支 minigame_sw.js(約 128KB)重抓 2~4 次。
      改成:同時間只發一支請求(其餘排隊共用結果);拿到版號後 20 秒內再問直接用剛拿到的,超過 20 秒照舊上網查。
@@ -19713,19 +19714,23 @@ function boot(){
         /* ★ v1.588.0(監督主管建議 2026-12-06-isl-03,老師已核准):先抓只有版號的小檔 minigame_ver.json(約 20 位元組),
            不再每次下載整支 130KB 的 minigame_sw.js。小檔抓不到／讀不出版號／版號比這頁自己還舊(代表小檔忘了同步)
            ⇒ 退回舊做法抓 minigame_sw.js 讀 MINI_VERSION,行為和以前完全一樣。 */
+        /* ★ 監督主管 12-08 補強(防小檔忘了同步):每次打開頁面的第一次檢查一律讀正式的 minigame_sw.js(MINI_VERSION 才是準的),
+           之後的定時檢查才改用小檔;小檔版號比「這頁自己」或「這次開機讀到的正式版號」還舊 ⇒ 不信它,改讀正式檔。
+           ⇒ 就算有人升版忘了改 minigame_ver.json,學生重新打開遊戲時仍一定查得到新版。 */
         var full = function(){
           return fetch('minigame_sw.js?ck=' + Date.now(), { cache: 'no-store' }).then(function(r){
             return (r && r.ok) ? r.text() : null;
           }).then(function(t){
             var m = t ? t.match(/MINI_VERSION\s*=\s*['"]([^'"]+)['"]/) : null;
+            if(m && mgVerNum(m[1]) > _mgVerFullN) _mgVerFullN = mgVerNum(m[1]);
             return m ? m[1] : null;
           });
         };
-        fetch('minigame_ver.json?ck=' + Date.now(), { cache: 'no-store' }).then(function(r){
+        (_mgVerFullN ? fetch('minigame_ver.json?ck=' + Date.now(), { cache: 'no-store' }).then(function(r){
           return (r && r.ok) ? r.json() : null;
-        })['catch'](function(){ return null; }).then(function(j){
+        })['catch'](function(){ return null; }) : Promise.resolve(null)).then(function(j){
           var v = (j && typeof j.v === 'string' && /^v\d+\.\d+\.\d+$/.test(j.v)) ? j.v : null;
-          if(v && mgVerNum(v) >= mgVerNum(MG_VER)) return v;
+          if(v && mgVerNum(v) >= mgVerNum(MG_VER) && mgVerNum(v) >= _mgVerFullN) return v;
           return full();
         }).then(function(v){ fin(v || null); })['catch'](function(){ fin(null); });
       }catch(e){ fin(null); }
@@ -23230,6 +23235,7 @@ function islModal(html, btns, opts){
     if(i >= 0 && btns[i] && btns[i].cb) btns[i].cb();
   };
 }
+function islModalShown(){ var m = $('isl-modal'); return !!(m && !m.classList.contains('hidden')); }   /* ★ 監督主管 12-08:鍵盤處理共用的「通用視窗開著嗎」 */
 function islModalClose(){ var m = $('isl-modal'); m.classList.add('hidden'); m.classList.remove('pc3on'); m.innerHTML = ''; m.onclick = null; _IS.bagSel = null; _IS.bagSelOn = false; _IS.storeSel = null; _IS.storeSelOn = false; _IS.sellPick = null; try{ islSfx('menuClose'); }catch(_mc){} }   /* ★ v1.215.0 老師「補完視窗關閉音效」— 這支是全荒島 56 處關閉呼叫的唯一出口,舊版完全靜音,補一處即全涵蓋 */   /* ★ v1.271.0 老師需求「物品包/倉庫新增選取存入/取出」— 選取狀態放在執行期 _IS,不是存檔欄位;背景點擊(非走 data-act=close 分支)也會直接呼叫這支,若不在這裡順手清空,關掉面板後下次從別的入口一般開啟物品包/倉庫會意外卡在勾選模式 */
 /* 對白框(主角內心話／小白):逐句點下一句,可跳過 */
 function islDialog(lines, opts, cb){
@@ -25871,7 +25877,7 @@ function islZoneBind(){
   window.addEventListener('touchend', function(ev){ if(_IS.joy){ var i; for(i = 0; i < ev.changedTouches.length; i++){ if(ev.changedTouches[i].identifier === _IS.joy.id) up(ev); } } });
   window.addEventListener('touchcancel', function(){ _IS.joy = null; joy.classList.remove('run'); hide('isl-joy'); });
   document.addEventListener('visibilitychange', function(){ if(document.hidden){ _IS.joy = null; joy.classList.remove('run'); hide('isl-joy'); } });
-  window.addEventListener('keydown', function(ev){ if(!_IS.on || _IS.screen !== 'zone') return; if(islIsTypingEv(ev)) return;   /* ★ v1.398.0 打字中不搶 WASD/空白/Enter(見 islIsTypingEv) */ var k = islKeyNorm(ev); _IS.keys[k] = true;   /* ★ v1.422.0 WASD/方向鍵改認實體鍵位 ev.code(見 islKeyNorm) */ if(k === ' ' || k === 'enter'){ if(!$('isl-act-btn').classList.contains('hidden')) window.islActBtnTap(); else if(k === ' ') islJump();   /* ★ v1.188.0 老師需求①:空白鍵原本只在「旁邊有東西可互動」時當確認鍵,現在附近沒東西時改成跳躍;Enter 鍵不受影響(維持只當確認鍵,不然智取答題等對話框裡按 Enter 會被誤判成跳躍) */ ev.preventDefault(); } if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].indexOf(k) >= 0){ _IS.path = null; islKeyMoveTapRun(k, ev);   /* ★ v1.279.0 方向鍵/WASD 連點兩下=跑步、跑步中再按任一方向鍵=停下,見 islKeyMoveTapRun 說明 */ ev.preventDefault(); } });
+  window.addEventListener('keydown', function(ev){ if(!_IS.on || _IS.screen !== 'zone') return; if(islIsTypingEv(ev)) return; if(islModalShown()) return;   /* ★ 監督主管 12-08:視窗(物品包/商店/確認窗)開著時,Enter/空白/WASD 不再穿透到底下的野外(以前會在背後觸發互動、走路或回營地) */   /* ★ v1.398.0 打字中不搶 WASD/空白/Enter(見 islIsTypingEv) */ var k = islKeyNorm(ev); _IS.keys[k] = true;   /* ★ v1.422.0 WASD/方向鍵改認實體鍵位 ev.code(見 islKeyNorm) */ if(k === ' ' || k === 'enter'){ if(!$('isl-act-btn').classList.contains('hidden')) window.islActBtnTap(); else if(k === ' ') islJump();   /* ★ v1.188.0 老師需求①:空白鍵原本只在「旁邊有東西可互動」時當確認鍵,現在附近沒東西時改成跳躍;Enter 鍵不受影響(維持只當確認鍵,不然智取答題等對話框裡按 Enter 會被誤判成跳躍) */ ev.preventDefault(); } if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].indexOf(k) >= 0){ _IS.path = null; islKeyMoveTapRun(k, ev);   /* ★ v1.279.0 方向鍵/WASD 連點兩下=跑步、跑步中再按任一方向鍵=停下,見 islKeyMoveTapRun 說明 */ ev.preventDefault(); } });
   islKeysReleaseBind();   /* ★ v1.268.0 舊碼在這裡直接綁 keyup;改走共用出口(見 islKeysReleaseBind 說明),因為營地那條路徑也需要它。舊行備查:window.addEventListener('keyup', function(ev){ _IS.keys[ev.key.toLowerCase()] = false; }); */
   /* ★ v1.276.0 老師「移除跑步鍵、保留跳躍鍵」— 👟 奔跑鈕與其 runOn/runOff 綁定整段移除(舊行備查:
      var runBtn=$('isl-run-btn'); function runOn(ev){_IS.runBtn=true;runBtn.classList.add('on');if(ev)ev.preventDefault();}
@@ -29940,7 +29946,8 @@ function islCampMoveBind(){
   islKeysReleaseBind();   /* ★ v1.268.0 營地也要綁「放開鍵盤」。舊碼只有 islZoneBind 綁,沒去過野外的人在營地按方向鍵會永遠停不下來(完整根因見 islKeysReleaseBind 上方說明)。 */
   window.addEventListener('keydown', function(ev){
     if(!_IS.on || _IS.screen !== 'camp') return;
-    if(islIsTypingEv(ev)) return;   /* ★ v1.398.0 打字中(好友碼等輸入框)不搶 WASD/空白鍵,也不讓角色跟著走(見 islIsTypingEv) */
+    if(islIsTypingEv(ev)) return;
+    if(islModalShown()) return;   /* ★ 監督主管 12-08:視窗開著時方向鍵/空白鍵不穿透到營地(空白鍵也還給視窗裡的按鈕) */   /* ★ v1.398.0 打字中(好友碼等輸入框)不搶 WASD/空白鍵,也不讓角色跟著走(見 islIsTypingEv) */
     /* ★ v1.344.0 移除 v1.333.0 的「在小木屋裡不收方向鍵」:主角現在會跟著進屋,方向鍵/WASD/空白鍵在屋內照常操作(islCampTick → islCabinTick) */
     var k = islKeyNorm(ev); _IS.keys[k] = true;   /* ★ v1.422.0 WASD/方向鍵改認實體鍵位 ev.code(見 islKeyNorm) */
     if(k === ' '){ islJump('isl-camp-char', true); ev.preventDefault(); }
