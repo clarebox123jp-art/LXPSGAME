@@ -1875,7 +1875,7 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
     try{ if(cfg.dsk && typeof window._avatarDskSrc === 'function') _dskSrc = window._avatarDskSrc(cfg.dsk); }catch(_eDsk){ _dskSrc = null; }
     /* ★ v5.458.0 職業立繪 / SR 職人立繪(cfg.jpi):設計師作品優先;沒有才看 jpi。同樣整張取代人物圖層,一律用少年人物框(不隨體型縮小)。 */
     if(!_dskSrc){
-      try{ if(cfg.jpi && typeof window._avatarJobSrc === 'function'){ _dskSrc = window._avatarJobSrc(cfg.jpi); if(_dskSrc) tf = (typeof window._avatarJobTf === 'function' ? window._avatarJobTf(cfg.jpi, portrait) : null) || AVATAR_IMG_TF[0]; } }catch(_eJpi){}
+      try{ if(cfg.jpi && typeof window._avatarJobSrc === 'function'){ _dskSrc = window._avatarJobSrc(cfg.jpi); if(_dskSrc) tf = (typeof window._avatarJobTf === 'function' ? window._avatarJobTf(cfg.jpi, portrait, _pRect) : null) || AVATAR_IMG_TF[0]; } }catch(_eJpi){}
     }
     if(_dskSrc){
       var _dskImg = '<image href="' + _dskSrc + '" xlink:href="' + _dskSrc + '" x="' + tf.x.toFixed(1) + '" y="' + tf.y.toFixed(1)
@@ -3475,8 +3475,36 @@ var AV_JOB_EYE = {
   job_potion_alt_1:100, job_potion_alt_2:150, job_potion_alt_3:95, job_potion_alt_4:90
 };
 var AV_JOB_PZ = 0.72, AV_JOB_PEYE = 112, AV_JOB_SMAX = 1.2, AV_JOB_FEET = 790, AV_JOB_FOOT_Y = 706;
-window._avatarJobTf = function(key, portrait){
+/* ★ v5.634.0(2026-12-09・老師「造型工坊的職人系列放大版有位置過低的問題,全部檢查一起修好」)
+ *   根因:SR 職人立繪特寫(名片/造型工房左預覽/戰鬥卡/圖鑑主角)一律把「眼睛線」放到 AV_JOB_PEYE,
+ *   但 AV_JOB_EYE 的 SR 眼睛線是早期目測值,和現在的圖差很多(魔法少女異性版寫 69、實際臉在 113),
+ *   臉被放到特寫框一半以下 → 頭頂空一大塊、身體被往下擠。另外特寫框會隨體型(幼兒)變,立繪卻固定用少年框,幼兒體型更歪。
+ *   修法:AV_JOB_FACE = 程式自動偵測(膚色區塊+眼睛暗點,偵測程式與對照圖在工作串交接筆記 v5627_jobpos)的每張圖
+ *   [臉中心 x, 臉中心 y, 臉高, 頭頂 y](504×720 圖座標;sr_manga 自動抓到胸口,改用放大量測值)。
+ *   特寫時直接依「實際特寫框 pRect」擺:臉中心水平置中、垂直放在框高 AV_JOB_FC 處;頭頂(含帽子)至少留 AV_JOB_TOPM,
+ *   不夠就把臉往下挪(最多到 AV_JOB_FCMAX),再不夠就等比縮小 → 頭永遠不被切。全身模式改用表裡的眼睛線推算。
+ *   單張偏了只改這張表;新加 SR 立繪要補一筆。 */
+var AV_JOB_FACE = {
+  sr_astro:[236,116,53,30], sr_astro_alt:[233,105,81,35], sr_beauty:[279,123,45,34], sr_beauty_alt:[269,113,62,23],
+  sr_chef:[242,142,41,65], sr_chef_alt:[300,121,63,48], sr_idol:[286,138,66,51], sr_idol_alt:[298,106,53,24],
+  sr_magicgirl:[266,195,60,117], sr_magicgirl_alt:[268,113,56,26], sr_manga:[273,189,42,106], sr_manga_alt:[271,112,47,22],
+  sr_pastry:[222,124,43,45], sr_pastry_alt:[249,159,78,35]
+};
+var AV_JOB_FS = 0.003428, AV_JOB_FC = 0.36, AV_JOB_FCMAX = 0.44, AV_JOB_TOPM = 0.03;
+function _avJobFaceKey(key){ key = String(key || ''); return AV_JOB_FACE[key] ? key : ''; }
+window._avatarJobTf = function(key, portrait, pRect){
+  var fk = _avJobFaceKey(key), f = fk ? AV_JOB_FACE[fk] : null;
+  if(f && portrait){
+    var r = pRect || { x: 26.1 + 314.7 * 250 / 504 - 59.0, y: 29.6, w: 118.0, h: 157.4 };   /* 沒給特寫框 = 少年框 */
+    var u = AV_JOB_FS * r.h, c = AV_JOB_FC, head = (f[1] - f[3]) * u / r.h;   /* head = 臉中心到頭頂佔框高比例 */
+    if(c - head < AV_JOB_TOPM){
+      c = Math.min(AV_JOB_FCMAX, AV_JOB_TOPM + head);
+      if(c - head < AV_JOB_TOPM){ u *= (c - AV_JOB_TOPM) / head; }
+    }
+    return { x: r.x + r.w / 2 - f[0] * u, y: r.y + r.h * c - f[1] * u, w: 504 * u, h: 720 * u };
+  }
   var e = AV_JOB_EYE[String(key || '')]; if(!e) return null;
+  if(f) e = Math.round(f[1] - f[2] * 0.05);   /* 全身模式:眼睛線≈臉中心略上 */
   var b = AVATAR_IMG_TF[0], k = b.h / 720, eye0 = AVATAR_HEAD_GEO[0].eyeY;
   var sc = Math.min(AV_JOB_SMAX, (AV_JOB_FEET - eye0) / (AV_JOB_FOOT_Y - e));
   /* 特寫/名片:頭比標準角色大,縮小到 AV_JOB_PZ 倍,眼睛線往下放到 AV_JOB_PEYE,頭頂與帽子才不會被切 */
