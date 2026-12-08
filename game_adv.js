@@ -44025,6 +44025,26 @@ function _playSummon10xFx(onDone){
    ①0.3s 起星星從畫面深處(消失點)一顆顆飛出、由小變大定位 ②有 SSR 以上:那一顆放大、彩虹光芒旋轉＋音效
    ③全部星星拖著光尾往下掉落 ④落地閃光 → 收尾呼叫 onDone(接原本的 reveal / 結果視窗)。
    右下角「跳過 ⏭」;任何錯誤或 9 秒看門狗都直接收尾,不卡召喚。 */
+/* ★ v5.626.0 召喚星星掛天上:第 i 顆星 = G 大調從 G5 往上第 i 個音(G A B C D E F♯ G A B C…),WebAudio 合成閃亮音(0 KB) */
+function _lxpsStarNote(i){
+  try{
+    try{ if(_sfxMuted) return; }catch(_m){}
+    if(typeof AC === 'undefined' || !AC || AC.state === 'closed') return;
+    try{ if(AC.state === 'suspended') AC.resume(); }catch(_r){}
+    var uv = (typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1; if(uv <= 0) return;
+    var STEP = [0, 2, 4, 5, 7, 9, 11], k = Math.max(0, i | 0), semi = Math.floor(k / 7) * 12 + STEP[k % 7];
+    var f = 783.99 * Math.pow(2, semi / 12);
+    var t = (typeof _safeAcTime === 'function') ? _safeAcTime() : AC.currentTime;
+    var out = (typeof _getMasterGain === 'function') ? _getMasterGain() : AC.destination;
+    [[f, 'triangle', 0.10, 0.55, 0], [f * 2, 'sine', 0.045, 0.35, 0], [f * 3, 'sine', 0.025, 0.18, 0.01], [f * 4.02, 'sine', 0.03, 0.12, 0.045]].forEach(function(o){
+      var osc = AC.createOscillator(), g = AC.createGain(), t1 = t + o[4], v = Math.max(0.0002, o[2] * uv);
+      osc.type = o[1]; osc.frequency.setValueAtTime(o[0], t1);
+      g.gain.setValueAtTime(0.0001, t1); g.gain.exponentialRampToValueAtTime(v, t1 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t1 + o[3]);
+      osc.connect(g); g.connect(out); osc.start(t1); osc.stop(t1 + o[3] + 0.03);
+    });
+  }catch(_){}
+}
+window._lxpsStarNote = _lxpsStarNote;
 function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
   /* ★ v5.565.0 老師「音效是否有點大聲」:開場各音效音量約降 4～5 成(0.25～0.55) */
   var done = false, ov = null, cv = null, ctx = null, raf = 0, wd = null, t0 = 0, sfxRare = false, sfxFall = false, sfxStar = 0;
@@ -44118,7 +44138,7 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
       for(var i = 0; i < S.length; i++){
         var s = S[i], ts = T_IN + i * GAP, p = ease((t - ts) / FLY);
         if(t < ts) continue;
-        if(p > 0 && p < 0.25 && sfxStar <= i){ sfxStar = i + 1; if(i % 3 === 0 || !ten){ try{ playSfx('sfx-gentle', ten ? 0.25 : 0.5); }catch(_){} } }
+        if(p > 0 && p < 0.25 && sfxStar <= i){ sfxStar = i + 1; _lxpsStarNote(i); }   /* ★ v5.626.0 老師 12-09:每顆星一個音階往上爬的閃亮音(11 顆=11 個音) */
         var hx = s.fx * W, hy = s.fy * H + Math.sin(t / (520 + (s.k % 4) * 90) + s.ph) * H * (ten ? 0.022 : 0.014) * p;   /* ★ v5.573.0 上下懸浮 */
         var x = VPX * W + (hx - VPX * W) * p, y = VPY * H + (hy - VPY * H) * p;
         var r = base * (0.15 + 0.85 * p) * (1 + 0.12 * Math.sin(t / 180 + s.ph));
@@ -46836,9 +46856,10 @@ function _lxpsSumNewArrivalsPanels(items){
     var cls = CLS[PC[n]] || CLS.other;
     var feat = sents(LORE[n], 64) || ((bio.trait || '') + (bio.trait ? '。' : '') + (bio.hobby ? '喜歡' + bio.hobby + '。' : ''));
     var sk = [];
-    if(tr) sk.push({ k:'天賦', n:(tr.icon ? tr.icon + ' ' : '') + (tr.name || ''), d: tr.sd || sd.trait || tr.desc || '' });
-    if(bu) sk.push({ k:'爆發', n:'💥 ' + (bu.n || ''), d: bu.sd || sd.burst || bu.d || '' });
-    if(sk.length < 2 && db.s1) sk.push({ k:'技能', n:'✨ ' + (db.s1.n || ''), d: db.s1.sd || sd.s1 || db.s1.d || '' });
+    /* ★ v5.626.0 老師 12-09:天賦→S1→S2→爆發 四框(天賦淡藍、爆發亮黃＋火光) */
+    if(tr) sk.push({ k:'天賦', cl:'tr', n:(tr.icon ? tr.icon + ' ' : '') + (tr.name || ''), d: tr.sd || sd.trait || tr.desc || '' });
+    ['s1', 's2'].forEach(function(kk){ var x = db[kk]; if(x && x.n) sk.push({ k:kk.toUpperCase(), cl:'sx', n:(x.n || '') + (x.p ? '(被動)' : ''), d: x.sd || sd[kk] || x.d || '' }); });
+    if(bu) sk.push({ k:'爆發', cl:'bu', n:'💥 ' + (bu.n || ''), d: bu.sd || sd.burst || bu.d || '' });
     sk.forEach(function(x){ x.d = sents(x.d, 46); });
     var p = null;
     try{ if(typeof W._scPicOf === 'function') p = W._scPicOf(n); }catch(_){}
@@ -46851,7 +46872,7 @@ function _lxpsSumNewArrivalsPanels(items){
     if(!card){ var im2 = g('HERO_IMGS') || {}; card = im2[n] || ''; }
     var nm = String(label || n), pre = '', main = nm, m = nm.match(/^(.+?)[・‧_](.+)$/);
     if(m){ pre = m[1]; main = m[2]; }
-    return { n:nm, pre:pre, main:main, rar:rar, c:RC[rar], cls:cls, role: bio.role || '', feat:feat, sk:sk.slice(0, 2), pic:p, card:card, emo: db.emoji || '' };
+    return { n:nm, pre:pre, main:main, rar:rar, c:RC[rar], cls:cls, role: bio.role || '', feat:feat, sk:sk.slice(0, 4), pic:p, card:card, emo: db.emoji || '' };
   }
 
   /* ── 合成音效(0 KB):呼嘯 → 重擊 → 閃亮和弦 → 星星叮 → 號角 ── */
@@ -46966,6 +46987,24 @@ function _lxpsSumNewArrivalsPanels(items){
       '#lxhg-ov .sk .k{flex:none;font-size:calc(var(--fs) * .82);font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border-radius:8px;padding:.25em .5em;margin-top:.12em;}',
       '#lxhg-ov .sk .sn{font-size:calc(var(--fs) * 1.02);font-weight:900;color:var(--t);}',
       '#lxhg-ov .sk .sd{font-size:calc(var(--fs) * .95);line-height:1.45;font-weight:700;color:#3a355e;}',
+      /* ★ v5.626.0 天賦淡藍、S1/S2 白底、爆發亮黃＋火光粒子 */
+      '#lxhg-ov .sk.tr{background:linear-gradient(135deg,#e3f3ff,#cfe8ff);border-color:#8cc8ff;}',
+      '#lxhg-ov .sk.tr .k{background:linear-gradient(135deg,#4aa8ff,#2f7fe0);}',
+      '#lxhg-ov .sk.tr .sn{color:#1d4f8f;}',
+      '#lxhg-ov .sk.sx .k{background:linear-gradient(135deg,#8a8fb0,#5f6486);}',
+      '#lxhg-ov .sk.bu{position:relative;background:linear-gradient(135deg,#fff36b,#ffd21f 60%,#ffb000);border-color:#ff9a1a;box-shadow:0 0 0 1.5px #fff6b0,0 0 14px rgba(255,150,20,.75),0 3px 10px rgba(160,70,0,.25);animation:lxhgBuGlow 1.3s ease-in-out infinite;}',
+      '#lxhg-ov .sk.bu.lnIn{animation:lxhgLn .5s cubic-bezier(.2,.8,.3,1) both,lxhgBuGlow 1.3s ease-in-out .5s infinite;}',
+      '@keyframes lxhgBuGlow{0%,100%{box-shadow:0 0 0 1.5px #fff6b0,0 0 12px rgba(255,150,20,.6),0 3px 10px rgba(160,70,0,.25)}50%{box-shadow:0 0 0 2px #fffbe0,0 0 26px rgba(255,110,0,.9),0 3px 10px rgba(160,70,0,.25)}}',
+      '#lxhg-ov .sk.bu .k{background:linear-gradient(135deg,#ff6a00,#e02a00);position:relative;z-index:1;}',
+      '#lxhg-ov .sk.bu .sb{position:relative;z-index:1;}',
+      '#lxhg-ov .sk.bu .sn{color:#a33000;}',
+      '#lxhg-ov .sk.bu .sd{color:#5a2a00;}',
+      '#lxhg-ov .sk.bu .fire{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:visible;}',
+      '#lxhg-ov .sk.bu .fire:before{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;border-radius:0 0 12px 12px;background:radial-gradient(ellipse 18% 100% at 12% 100%,rgba(255,80,0,.55),transparent 70%),radial-gradient(ellipse 20% 90% at 38% 100%,rgba(255,110,0,.5),transparent 70%),radial-gradient(ellipse 16% 100% at 63% 100%,rgba(255,70,0,.55),transparent 70%),radial-gradient(ellipse 20% 90% at 88% 100%,rgba(255,110,0,.5),transparent 70%);animation:lxhgFlick .9s ease-in-out infinite alternate;}',
+      '@keyframes lxhgFlick{0%{opacity:.55;transform:scaleY(.85)}100%{opacity:1;transform:scaleY(1.1)}}',
+      '#lxhg-ov .sk.bu .fire .em{position:absolute;bottom:6%;width:calc(var(--fs) * .6 * var(--es));height:calc(var(--fs) * .9 * var(--es));border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;',
+      '  background:radial-gradient(circle at 50% 68%,#fff 0%,#ffe66a 18%,#ff6a00 48%,#e02000 70%,rgba(200,20,0,0) 100%);opacity:0;box-shadow:0 0 6px rgba(255,90,0,.7);animation:lxhgEmber 1.8s ease-out var(--ed) infinite;}',
+      '@keyframes lxhgEmber{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.95}70%{opacity:.7}100%{opacity:0;transform:translate(var(--ex),calc(var(--fs) * -3.2)) scale(.15)}}',
       /* 右下角「獲得角色」＋確認 */
       '#lxhg-ov .foot{position:absolute;right:3%;bottom:3%;z-index:7;display:flex;align-items:center;gap:1em;}',
       '#lxhg-ov .get{font-size:calc(var(--fs) * 2.1);font-weight:900;letter-spacing:.12em;color:#fff;-webkit-text-stroke:3px var(--t);paint-order:stroke fill;text-shadow:0 4px 0 var(--t),0 6px 10px rgba(30,15,60,.5),0 0 14px var(--a);font-style:italic;opacity:0;}',
@@ -46990,7 +47029,7 @@ function _lxpsSumNewArrivalsPanels(items){
       '  #lxhg-ov .moon,#lxhg-ov .splash{top:27%;}',
       '  #lxhg-ov .por{bottom:auto;top:2%;}',
       '  #lxhg-ov .cardf{height:92%;}',
-      '  #lxhg-ov .info{left:4%;right:4%;top:49%;bottom:calc(var(--fs) * 4.2);justify-content:flex-start;overflow-y:auto;}',
+      '  #lxhg-ov .info{left:4%;right:4%;top:49%;bottom:calc(var(--fs) * 4.8);justify-content:flex-start;overflow-y:auto;}',
       '  #lxhg-ov .ghost{display:none;}',
       '  #lxhg-ov .nm{font-size:calc(var(--fs) * 2.3);}',
       '  #lxhg-ov .foot{left:4%;right:4%;justify-content:space-between;}',
@@ -47107,7 +47146,10 @@ function _lxpsSumNewArrivalsPanels(items){
     if(it.join && !it.dup) lines.push('<div class="dupb ln">🤝 夥伴加入隊伍<small>(原本就擁有)</small></div>');
     if(it.dup) lines.push('<div class="dupb ln">📖 已收錄<small>(' + (it.voidStar ? '命星已滿,轉化為虛無的命星' : '轉化為命星 ⭐+1') + ')</small></div>');
     if(d.feat) lines.push('<div class="feat ln">' + esc(d.feat) + '</div>');
-    d.sk.forEach(function(s){ lines.push('<div class="sk ln"><span class="k">' + s.k + '</span><div><div class="sn">' + esc(s.n) + '</div><div class="sd">' + esc(s.d) + '</div></div></div>'); });
+    d.sk.forEach(function(s){
+      var emb = ''; if(s.cl === 'bu'){ for(var q = 0; q < 18; q++) emb += '<i class="em" style="left:' + (4 + Math.round(Math.random() * 92)) + '%;--ed:' + (Math.random() * 1.8).toFixed(2) + 's;--es:' + (0.8 + Math.random() * 0.9).toFixed(2) + ';--ex:' + Math.round(Math.random() * 30 - 15) + 'px"></i>'; }
+      lines.push('<div class="sk ln ' + (s.cl || '') + '">' + (emb ? '<span class="fire">' + emb + '</span>' : '') + '<span class="k">' + s.k + '</span><div class="sb"><div class="sn">' + esc(s.n) + '</div><div class="sd">' + esc(s.d) + '</div></div></div>');
+    });
     ov.innerHTML = '<div class="bg"></div><canvas></canvas>'
       + '<div class="ghost">' + (p.src && p.cut ? '<img src="' + esc(p.src) + '" alt="">' : (d.card ? '<img src="' + esc(d.card) + '" alt="" data-card="1">' : '')) + '</div>'
       + '<div class="moon"></div><div class="splash">' + splash + '</div>'
@@ -47125,7 +47167,16 @@ function _lxpsSumNewArrivalsPanels(items){
     try{ var ci = ov.querySelector('.cardf img'); var ar = function(){ if(ci.naturalWidth) ov.style.setProperty('--car', (ci.naturalWidth / ci.naturalHeight).toFixed(3)); }; if(ci){ if(ci.complete) ar(); else ci.addEventListener('load', ar); } }catch(_){}
     var gh = ov.querySelector('.ghost');
     var gi = gh.querySelector('img'); if(gi){ if(gi.complete) placeGhost(gh, p); else gi.onload = function(){ placeGhost(gh, p); }; }
-    var onRs = function(){ placeGhost(gh, p); var t2 = W.innerWidth <= W.innerHeight; ov.classList.toggle('tall', t2); };
+    /* ★ v5.626.0 四個技能框:放不下就把右側文字整體縮小(最小 11px),不擠到「確認」鍵 */
+    var infEl = ov.querySelector('.info');
+    function fitInfo(){ try{
+      infEl.style.removeProperty('--fs');
+      var pr = document.createElement('span'); pr.style.cssText = 'position:absolute;visibility:hidden;font-size:var(--fs)'; infEl.appendChild(pr);
+      var fs = parseFloat(getComputedStyle(pr).fontSize) || 16; pr.remove();
+      for(var n = 0; n < 12 && infEl.scrollHeight > infEl.clientHeight + 1 && fs > 11; n++){ fs = Math.max(11, fs * 0.93); infEl.style.setProperty('--fs', fs.toFixed(2) + 'px'); }
+    }catch(_){} }
+    fitInfo();
+    var onRs = function(){ placeGhost(gh, p); var t2 = W.innerWidth <= W.innerHeight; ov.classList.toggle('tall', t2); fitInfo(); };
     W.addEventListener('resize', onRs);
     /* 月亮與水花 */
     var moon = ov.querySelector('.moon');
@@ -47193,6 +47244,8 @@ function _lxpsSumNewArrivalsPanels(items){
         if(vidState !== 'load') return;
         vidState = 'play'; clearTimeout(giveUp);
         cfr.classList.add('vplay');
+        /* ★ v5.626.0 老師 12-09「獲得角色動畫沒聽到音效」:影片原本一直靜音 → 開播後依音樂音量開聲(同戰鬥爆發影片) */
+        try{ if(typeof W._bvApplyBgmVol === 'function') W._bvApplyBgmVol(v); else { v.muted = false; v.defaultMuted = false; v.volume = 1; } }catch(_){}
         hardCap = setTimeout(function(){ if(vidState === 'play') vidEnd(false); }, Math.round(((isFinite(v.duration) && v.duration > 0 ? v.duration : 3) + 0.6) * 1000));
       });
       v.addEventListener('ended', function(){ clearTimeout(hardCap); if(vidState === 'play') vidEnd(false); });
