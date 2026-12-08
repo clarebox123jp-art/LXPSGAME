@@ -92353,6 +92353,8 @@ window._lxpsChibiHtml = function(name, em, front){
   /* ── 各種對話框:回傳 {root, box, cast:[{key,label,side}], spk:[key...]} 或 null ── */
   function visible(el){
     if(!el || !el.isConnected) return false;
+    /* ★ v5.629.0 戰鬥卡頓:自己或外層用 style 藏起來(display:none)就不用量尺寸(量尺寸會逼瀏覽器立刻重排整個畫面) */
+    for(var _pv = el; _pv && _pv !== document.body; _pv = _pv.parentElement){ if(_pv.style && _pv.style.display === 'none') return false; }
     var r = el.getBoundingClientRect(); if(r.width < 40 || r.height < 30) return false;
     var cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false;
     return true;
@@ -92643,8 +92645,11 @@ window._lxpsChibiHtml = function(name, em, front){
     if(fsSt.textContent !== css) fsSt.textContent = css;
     if(!fsSt.parentNode) (document.head || document.documentElement).appendChild(fsSt);
   }
+  /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 視窗寬高只在改變大小/轉向時重讀:每 0.2 秒讀 innerWidth 會逼瀏覽器整頁重排 */
+  var fsVW = W.innerWidth | 0, fsVH = W.innerHeight | 0;
+  try{ var _fsVwUpd = function(){ fsVW = W.innerWidth | 0; fsVH = W.innerHeight | 0; }; W.addEventListener('resize', _fsVwUpd); W.addEventListener('orientationchange', function(){ setTimeout(_fsVwUpd, 300); }); }catch(_){}
   function fsMeasure(){
-    var k = (W.innerWidth | 0) + 'x' + (W.innerHeight | 0) + '|' + (document.body ? document.body.className : '');
+    var k = fsVW + 'x' + fsVH + '|' + (document.body ? document.body.className : '');
     if(k !== fsKey){ fsKey = k; fsVal = {}; }
     var need = [];
     for(var id in FS_IDS){ if(fsVal[id] == null){ var el = document.getElementById(id); if(el) need.push([id, el]); } }
@@ -92663,11 +92668,25 @@ window._lxpsChibiHtml = function(name, em, front){
   }
   function fsFit(id){
     var el = document.getElementById(id); if(!el || fsVal[id] == null) return;
-    var full = fsFull(id, el), wd = el.clientWidth, base = fsVal[id];
-    if(!wd) return;
+    /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 這段每 0.2 秒跑一次,原本一開頭就量 clientWidth ⇒ 戰鬥中(對話框根本沒顯示)
+       也每 0.2 秒逼瀏覽器整頁重排一次。改成:文字、字級、視窗大小都跟上次量好時一樣就直接跳過,不量寬度。 */
+    var full0 = fsFull(id, el), qk = full0 + '|' + el.textContent.length + '|' + fsVal[id] + '|' + fsKey;
+    if(el._scFitQ === qk && el.isConnected) return;
+    if(el._scFitHid === qk) return;   /* 上次量到沒顯示(寬 0)、文字也沒變 ⇒ 等它真的出現(ResizeObserver 通知)再量 */
+    var full = full0, wd = el.clientWidth, base = fsVal[id];
+    if(!wd){
+      try{
+        if(typeof ResizeObserver === 'function'){
+          el._scFitHid = qk;
+          if(!el._scFitRO){ el._scFitRO = new ResizeObserver(function(){ el._scFitHid = null; try{ fsFit(id); }catch(_){} }); el._scFitRO.observe(el); }
+        }
+      }catch(_eRo){ el._scFitHid = null; }
+      return;
+    }
+    el._scFitHid = null;
     if(el.textContent.length > full.length) full = el.textContent;
     var key = full + '|' + wd + '|' + base;
-    if(el._scFitKey === key) return; el._scFitKey = key;
+    if(el._scFitKey === key){ el._scFitQ = qk; return; } el._scFitKey = key;
     var cs = getComputedStyle(el), pr = document.createElement('div');
     pr.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;padding:0;margin:0;border:0;height:auto;white-space:' + cs.whiteSpace + ';word-break:' + cs.wordBreak + ';overflow-wrap:' + cs.overflowWrap + ';font-family:' + cs.fontFamily + ';font-weight:' + cs.fontWeight + ';letter-spacing:' + cs.letterSpacing + ';line-height:1.55;width:' + wd + 'px;';
     pr.textContent = full;
@@ -92678,6 +92697,7 @@ window._lxpsChibiHtml = function(name, em, front){
     if(f < base - 0.05){ el.style.setProperty('font-size', f.toFixed(1) + 'px', 'important'); el.style.setProperty('height', (base * 1.55 * 3).toFixed(1) + 'px', 'important'); }
     else { el.style.removeProperty('font-size'); el.style.removeProperty('height'); }
     if(el.scrollHeight > el.clientHeight + 2) el.scrollTop = el.scrollHeight;
+    el._scFitQ = qk;   /* ★ v5.627.0 量好了,記下(寬度 0 = 沒顯示時不記,下次顯示會再量) */
   }
   try{ fsCss(); fsMeasure(); }catch(_){}
   try{   /* 新出現的對白框(主線每句重建 ms-dlg-text)在畫出來前就量好 */
@@ -92685,7 +92705,7 @@ window._lxpsChibiHtml = function(name, em, front){
     fsMo.observe(document.documentElement, { childList: true, subtree: true });
   }catch(_){}
   setInterval(function(){ try{ fsMeasure(); }catch(_){} }, 200);
-  setInterval(tick, 200);
+  setInterval(function(){ if(window.requestAnimationFrame) requestAnimationFrame(tick); else tick(); }, 200);   /* ★ v5.629.0 戰鬥卡頓:定時量測排在畫格開頭,不額外逼排版 */
   W.addEventListener('resize', function(){ cur.key = ''; tick(); });
   W._scCastTick = tick;
   W._scPicOf = function(n){ return picOf(n, n, 'L'); };

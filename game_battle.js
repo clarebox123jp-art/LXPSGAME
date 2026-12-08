@@ -2143,13 +2143,47 @@ function ensureFxLayer(){
   FX_LAYER.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:700';
   document.getElementById('gc').appendChild(FX_LAYER);
 }
+/* ★ v5.627.0(老師 12-09 鬥技場特效卡頓)— 量卡片/畫布位置的快取:同一格畫面內重複量同一個元素就用第一次的結果。
+   原本每跳一個傷害數字、每個特效都各自量一次位置,中間夾著卡片重畫 ⇒ 瀏覽器被逼著一格畫面重排十幾次
+   (實測一次爆發裡單一段程式就重排 14 次、iPad 模擬時一次 100ms 以上)。位置在同一格畫面內本來就不會變,
+   下一格畫面(或 120ms 後、視窗改大小)自動作廢重量。緊急關閉:window._LXPS_RECT_CACHE_OFF = true。 */
+var _lxRectC = null;
+function _lxRectClear(){ _lxRectC = null; }
+/* ★ v5.629.0 視窗大小變動計數(震動結束判斷要不要重算縮放) */
+try{ window._lxpsVpGen = 0; var _lxVpBump = function(){ window._lxpsVpGen = (window._lxpsVpGen || 0) + 1; }; window.addEventListener('resize', _lxVpBump); window.addEventListener('orientationchange', _lxVpBump); if(window.visualViewport) window.visualViewport.addEventListener('resize', _lxVpBump); }catch(_eVg){}
+window._lxpsRect = function(el){
+  if(!el) return null;
+  if(window._LXPS_RECT_CACHE_OFF || typeof Map !== 'function') return el.getBoundingClientRect();
+  if(!_lxRectC){
+    _lxRectC = new Map();
+    try{ requestAnimationFrame(_lxRectClear); }catch(_){}
+    setTimeout(_lxRectClear, 120);   /* 分頁在背景時 rAF 不跑,保底作廢 */
+  }
+  var r = _lxRectC.get(el);
+  if(!r){
+    /* ★ v5.629.0 第一次要量「畫布或卡片」時,把畫布＋全部戰鬥卡一次量好:
+       之後同一格畫面裡卡片重畫完再量別張卡,就不會又逼瀏覽器重排一次(實測一次爆發省下 5~8 次重排) */
+    if(!_lxRectC._pf && (el.id === 'gc' || (el.id && el.id.indexOf('card-p') === 0))){
+      _lxRectC._pf = true;
+      try{
+        var _pfG = document.getElementById('gc'); if(_pfG && !_lxRectC.has(_pfG)) _lxRectC.set(_pfG, _pfG.getBoundingClientRect());
+        var _pfL = document.querySelectorAll('[id^="card-p1-"],[id^="card-p2-"]');
+        for(var _pi = 0; _pi < _pfL.length; _pi++){ if(!_lxRectC.has(_pfL[_pi])) _lxRectC.set(_pfL[_pi], _pfL[_pi].getBoundingClientRect()); }
+      }catch(_ePf){}
+      r = _lxRectC.get(el);
+    }
+    if(!r){ r = el.getBoundingClientRect(); _lxRectC.set(el, r); }
+  }
+  return r;
+};
+try{ window.addEventListener('resize', _lxRectClear); window.addEventListener('orientationchange', _lxRectClear); }catch(_){}
 function cardRect(h){
   if(!h||h.side===undefined||h.pos===undefined) return null;
   var el=document.getElementById('card-'+h.side+'-'+h.pos);
   if(!el)return null;
   var gcEl=document.getElementById('gc');
-  var gcR=gcEl.getBoundingClientRect();
-  var r=el.getBoundingClientRect();
+  var gcR=window._lxpsRect(gcEl);   /* ★ v5.627.0 同一格畫面共用量測結果(原:gcEl.getBoundingClientRect()) */
+  var r=window._lxpsRect(el);        /* ★ v5.627.0(原:el.getBoundingClientRect()) */
   var sc=gcR.width>0?gcR.width/1920:1;
   return{x:(r.left-gcR.left)/sc+(r.width/sc)/2,y:(r.top-gcR.top)/sc+(r.height/sc)/2,w:r.width/sc,h:r.height/sc};
 }
@@ -16461,6 +16495,46 @@ function renderField(entranceMode){
     G.p2.forEach(h=>renderCard(h));
   }
 }
+/* ★ v5.627.0(老師 12-09「鬥技場放技能/爆發有點卡,擔心 iPad」)— 卡片「只改有變的地方」。
+   原本卡片每次重畫都 innerHTML 整張換掉(約 100 個文字元件),每個字都要重新排版;遊戲字型(M PLUS Rounded 1c)
+   排繁體字特別慢,iPad 模擬降速 4 倍時一張卡 0.2 秒、一次爆發打 4 張就卡 1 秒以上。
+   改成:新內容先在記憶體裡組好,再跟畫面上的逐一比對,只更新不同的文字/屬性、結構不同的才換掉;
+   最後畫面上的 DOM 跟 innerHTML 的結果完全相同(多出來的舊元素照樣移除),只是沒變的字不必重排。
+   緊急關閉(退回整張換掉):window._LXPS_MORPH_OFF = true。 */
+(function(){
+  var TPL = null;
+  function attrs(d, s){
+    var i, a, da = d.attributes, sa = s.attributes;
+    for(i = da.length - 1; i >= 0; i--){ a = da[i]; if(!s.hasAttribute(a.name)) d.removeAttribute(a.name); }
+    for(i = 0; i < sa.length; i++){ a = sa[i]; if(d.getAttribute(a.name) !== a.value) d.setAttribute(a.name, a.value); }
+  }
+  function kids(dst, src){
+    var d = dst.firstChild, s = src.firstChild, sN, dN;
+    while(s){
+      sN = s.nextSibling;
+      if(!d){ dst.appendChild(s); s = sN; continue; }
+      dN = d.nextSibling;
+      if(d.nodeType === s.nodeType && (d.nodeType !== 1 || d.tagName === s.tagName)){
+        if(d.nodeType === 1){ attrs(d, s); kids(d, s); }
+        else if(d.nodeValue !== s.nodeValue){ d.nodeValue = s.nodeValue; }
+      } else {
+        dst.replaceChild(s, d);
+      }
+      s = sN; d = dN;
+    }
+    while(d){ dN = d.nextSibling; dst.removeChild(d); d = dN; }
+  }
+  window._lxpsMorphHtml = function(el, html){
+    if(window._LXPS_MORPH_OFF || !el.firstChild){ el.innerHTML = html; return; }
+    try{
+      if(!TPL) TPL = document.createElement('template');
+      if(!('content' in TPL)){ el.innerHTML = html; return; }
+      TPL.innerHTML = html;
+      kids(el, TPL.content);
+      TPL.innerHTML = '';
+    }catch(_eM){ try{ console.warn('[卡片局部更新] 退回整張重畫', _eM); }catch(_){} el.innerHTML = html; }
+  };
+})();
 function renderCard(h){
   const el=document.getElementById(`card-${h.side}-${h.pos}`);
   if(!el) return;
@@ -16535,12 +16609,7 @@ function renderCard(h){
   const _cstA=(sl,sn)=>{ try{ if(!h._cst || typeof window._lxpsCstAddHtml!=='function') return ''; const _x=window._lxpsCstAddHtml(h, sl, {skName:sn}); return _x?` data-cstadd="${_esc(_x)}"`:''; }catch(_){ return ''; } };   // ★ v5.495.0 命星效果補充(只列已點亮)
   const s1dBtn=`<span class="csk-detail-btn" data-skname="${_esc(h.s1.n)}" data-skmeta="${_esc(s1meta)}" data-skdesc="${_esc(s1desc)}"${_cstA('s1',h.s1.n)} onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
   const s2dBtn=`<span class="csk-detail-btn" data-skname="${_esc(h.s2.n)}" data-skmeta="${_esc(s2meta)}" data-skdesc="${_esc(s2desc)}"${_cstA('s2',h.s2.n)} onclick="event.stopPropagation();showSkillDetailPopup(this)">?</span>`;
-  // 保存舊圖片避免iPad閃爍
-  const _illusOld = el.querySelector('.card-illus-space');
-  // ★ v4.18.0 — 排除寵物浮動去背圖(.pet-float-img),避免無英雄肖像時把寵物圖誤當肖像保存重用
-  const _imgOld = _illusOld ? _illusOld.querySelector('img:not(.pet-float-img)') : null;
-  if(_imgOld) _illusOld.removeChild(_imgOld); // 先把img從舊DOM取出保存
-  el.innerHTML=`<div class="card-inner">
+  const _rcHtml=`<div class="card-inner">
     <div class="card-illus"></div>
     <div class="card-header">
       <span class="card-icon-sm">${h.av}</span>
@@ -16810,6 +16879,32 @@ function renderCard(h){
     </div>
   </div>
   <div class="card-equip-ext">${equipExtHTML(h)}</div>`;
+  /* ★ v5.627.0(老師 12-09「鬥技場放技能/爆發有點卡,擔心 iPad」)— 卡片內容沒變就不重建:
+     實測鬥技場一場每秒重建卡片 11~18 次,每次整張卡的文字都要重新排版(中文網頁字型很慢),
+     iPad 模擬降速時 40 秒裡有 12~20 秒在排版 → 爆發/技能時一卡 1~4 秒。
+     條件(全部成立才跳過,任何一項不同就照舊整張重建):
+       ① 這次算出的卡片 HTML、肖像圖、寵物浮圖、稀有度判定都跟上次一樣;
+       ② 卡片目前的 DOM 跟上次畫完(含其他外掛收尾)時一模一樣(沒被別的程式改過)。
+     跳過時下面的 class / 點擊 / 發威標籤 等照常執行。緊急關閉:window._LXPS_RC_SKIP_OFF = true。 */
+  let _rcPetKey = '';
+  try{
+    var _pk1 = !!(window._petSysOpenForMe && window._petSysOpenForMe());
+    var _pk2 = (typeof _adventureMode !== 'undefined' && _adventureMode === true) || !!(window._wbInWorldBossMode || window._wbSoloPracticeMode);
+    var _pk3 = (_pk1 && h.side === 'p1' && !h._isFriendHero && _pk2 && typeof window._petFollowOf === 'function') ? (window._petFollowOf(h.name) || '') : '';
+    _rcPetKey = ((h.equip && h.equip.n) || '') + '/' + (h._followPet || '') + '/' + _pk3;
+  }catch(_ePk){ _rcPetKey = '?' + Math.random(); }
+  const _rcSig = _rcHtml + '\u0001' + imgUrl + '\u0001' + _rcPetKey + '\u0001' + (h._isCharmedEnemy ? 1 : 0) + '\u0001' + h.side;
+  let _rcSkip = false;
+  try{
+    _rcSkip = !window._LXPS_RC_SKIP_OFF && el._lxRcSig === _rcSig && typeof el._lxRcSnap === 'string' && el.innerHTML === el._lxRcSnap;
+  }catch(_eRs){ _rcSkip = false; }
+  if(!_rcSkip){
+  // 保存舊圖片避免iPad閃爍
+  const _illusOld = el.querySelector('.card-illus-space');
+  // ★ v4.18.0 — 排除寵物浮動去背圖(.pet-float-img),避免無英雄肖像時把寵物圖誤當肖像保存重用
+  const _imgOld = _illusOld ? _illusOld.querySelector('img:not(.pet-float-img)') : null;
+  if(_imgOld) _illusOld.removeChild(_imgOld); // 先把img從舊DOM取出保存
+  window._lxpsMorphHtml(el, _rcHtml);   /* ★ v5.627.0 只改有變的字(原:el.innerHTML=_rcHtml;) */
   try{ if(window._lxpsStRowFit) window._lxpsStRowFit(el); }catch(_eStFit){}   // ★ v5.495.0 狀態列單行直式標籤:超過能顯示的數量 ⇒ 收成「+N」
   const _illusNew = el.querySelector('.card-illus-space');
   if(_illusNew){
@@ -16916,6 +17011,14 @@ function renderCard(h){
       }
     }catch(_ePfb){ console.warn('[寵物浮動圖 v4.25.0]', _ePfb); }
   }
+  }   /* ★ v5.627.0 if(!_rcSkip) 結束 */
+  /* 跳過重建時,原本會被整張重建洗掉的爆發火焰也要跟著現況:現在不能爆發就拿掉(能爆發的由 updateBurstEffects 照舊管) */
+  if(_rcSkip){ try{ if(!(_burstReady(h.side) && _canBurst(h))) el.querySelectorAll('.burst-flame,.burst-label').forEach(function(e){ e.remove(); }); }catch(_eRsF){} }
+  /* 記下「這次畫完」的樣子:同步記一次,再等外掛收尾(_cardApply 等)跑完後補記一次 */
+  try{
+    el._lxRcSig = _rcSig; el._lxRcSnap = el.innerHTML;
+    if(!el._lxRcSnapQ){ el._lxRcSnapQ = 1; Promise.resolve().then(function(){ el._lxRcSnapQ = 0; try{ if(el._lxRcSig === _rcSig) el._lxRcSnap = el.innerHTML; }catch(_){} }); }
+  }catch(_eSn){ try{ el._lxRcSig = null; }catch(_){} }
   // classes
   let cls='card';
   if(h.curHp<=0){
@@ -17425,10 +17528,14 @@ function updateUI(){
   ['p1','p2'].forEach(s=>{
     G[s].forEach(h=>renderCard(h));
     const bar=document.getElementById(s==='p1'?'e1-bar':'e2-bar');
-    bar.innerHTML='';
-    for(let i=0;i<10;i++) bar.innerHTML+=`<div class="eslot ${i<G.energy[s]?'on':''}"></div>`;
-    bar.innerHTML+='<span class="ebar-v-label">能量</span>';
-    if(s==='p1'){ try{ if(window._RSV) bar.innerHTML+=window._RSV.phaseTag(); }catch(_eRsvTag){} }   // ★ v5.378.0 能量條旁「前鋒/後衛」
+    /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 原本每次刷新都清空重建 10 格(而且 += 每格重解析一次整條),
+       能量沒變也重建 ⇒ 格子的脈動動畫一直重來、整條重排。改成一次組好字串,跟上次一樣而且沒被改過就不動。
+       舊寫法(備查):bar.innerHTML=''; for(i<10) bar.innerHTML+=格子; bar.innerHTML+=標籤; p1 再 += 前鋒/後衛 */
+    let _ebHtml='';
+    for(let i=0;i<10;i++) _ebHtml+=`<div class="eslot ${i<G.energy[s]?'on':''}"></div>`;
+    _ebHtml+='<span class="ebar-v-label">能量</span>';
+    if(s==='p1'){ try{ if(window._RSV) _ebHtml+=window._RSV.phaseTag(); }catch(_eRsvTag){} }   // ★ v5.378.0 能量條旁「前鋒/後衛」
+    if(!(bar._lxEb===_ebHtml && bar.innerHTML===bar._lxEbSnap)){ bar.innerHTML=_ebHtml; bar._lxEb=_ebHtml; bar._lxEbSnap=bar.innerHTML; }
     // 滿格時加藍色火光
     if(G.energy[s]>=10) bar.classList.add('energy-full');
     else bar.classList.remove('energy-full');
@@ -18667,6 +18774,41 @@ function _canBurst(h){
   if(h.name==='貓人族長' && !(Array.isArray(h._catSprites) && h._catSprites.some(sp=>sp && (sp.hp||0)>0))) return false;
   return true;
 }
+/* ★ v5.627.0(老師 12-09「鬥技場放技能/爆發特效有點卡,擔心 iPad」)— 開戰時先把這場會用到的字型片段載好。
+   實測:遊戲用的 Google 字型(Noto Serif TC / M PLUS Rounded 1c)是切成上百個小片段、用到才下載;
+   爆發特寫的大字招式名(Noto Serif TC 800)、技能鈕、傷害數字一出現新字,就臨時下載一個片段,
+   載好的那一刻瀏覽器會把「整頁所有文字」重新排版一次 —— iPad 模擬降速時一次 0.2~0.8 秒,正好卡在爆發/技能那一下。
+   做法:開戰(每場一次)用 document.fonts.load 依場上英雄的名字/技能名/爆發名 + 數字符號先要字型,
+   讓下載與重排發生在開場這段,打起來就不會再臨時載。只是「提早載」,字型與畫面完全不變;不支援的瀏覽器直接略過。
+   緊急關閉:window._LXPS_FONT_PREWARM_OFF = true。 */
+window._lxpsBattleFontPrewarm = function(){
+  try{
+    if(window._LXPS_FONT_PREWARM_OFF || !document.fonts || typeof document.fonts.load !== 'function' || !G) return;
+    var names = '', bursts = '⚡😾';
+    ['p1','p2'].forEach(function(sd){
+      (G[sd] || []).forEach(function(h){
+        if(!h) return;
+        names += (h.name || '') + ((h.s1 && h.s1.n) || '') + ((h.s2 && h.s2.n) || '') + ((h.s1 && h.s1.d) || '') + ((h.s2 && h.s2.d) || '');
+        try{ var bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null; if(bd && bd.n) bursts += bd.n; }catch(_){}
+      });
+    });
+    var sym = '0123456789+-−!?%×÷/.,:;~()（）！？：、。・‧·「」【】★☆✦✧✸✺✵⭐💥🔥↑↓←→▲▼◆◇♥♡✗✓✔';
+    /* 傷害/狀態跳字會用到的字(由 game_battle.js 的 showPopup 字串與 STATUS_DESCS 名稱整理)＋畫面上現有的字 */
+    sym += '↑↩▲▼☁★☕⚔✨一不中之亂互亡人仁仿偶偷傷光免冰凍凡出到力加動勞化半印反只台合吸告命咒哭啼嗜嘲噬回境增夢天失女學宣封巫師幅幻度弱強彈形影復念怒怨恢息惑惜態憐戀技抗抵招挑捲摩擊操收效敵方明易星暈暴書會本查校標模機次死殘段殼毒治活流海消淨減瀕灌灣火炎為無燃燒爆特犬狂率生疑疫疲痺療發的盾眠眩眼睡破祝神禁福禱竹第箍籃緊緩罪羯者耗能舞茶萌藍藝虛血被詛認調諷護賜賦質超轉返迷速連遲避還釁量針鈴錮鎖閃阱防陷雙雲雷震靈韌音風驗魂魔魚鮮鵲麻龍️！（）🌀🌊🌿🎨🎭🎻🏀🐕🐟👻💀💕💤💥💧💨📚🔔🚫🛡🟥🦁🦄🪞';
+    try{ if(typeof STATUS_DESCS !== 'undefined') Object.keys(STATUS_DESCS).forEach(function(k){ sym += String(STATUS_DESCS[k] || '').split('：')[0]; }); }catch(_){}
+    try{ var _gcEl = document.getElementById('gc'); if(_gcEl) sym += (_gcEl.textContent || ''); }catch(_){}
+    var uniq = function(t){ var o = {}, r = ''; for(var i = 0; i < t.length; i++){ var c = t.charAt(i); if(!o[c]){ o[c] = 1; r += c; } } return r; };
+    var all = uniq(names + bursts + sym), bt = uniq(bursts + '0123456789+-−!?%×÷/.,:;~()（）！？：、。・「」【】★☆⭐💥🔥');
+    var jobs = [
+      ['800 120px "Noto Serif TC"', bt],     /* 爆發特寫大字 */
+      ['700 28px "Noto Serif TC"', all],     /* 技能鈕/爆發面板招式名 */
+      ['400 20px "M PLUS Rounded 1c"', all],
+      ['700 20px "M PLUS Rounded 1c"', all], /* 傷害數字/卡片 */
+      ['900 20px "M PLUS Rounded 1c"', all]  /* 暴擊數字 */
+    ];
+    jobs.forEach(function(j){ try{ var p = document.fonts.load(j[0], j[1]); if(p && p.catch) p.catch(function(){}); }catch(_){} });
+  }catch(_e){ try{ console.warn('[開戰字型預載]', _e); }catch(_){} }
+};
 // 記錄上一次各方是否有爆發就緒，避免重複播音效
 const _burstReadyPrev={p1:false,p2:false};
 function updateBurstEffects(){
@@ -18679,6 +18821,7 @@ function updateBurstEffects(){
     if(!G._bvPrewarmed){
       G._bvPrewarmed = true;
       if(typeof window._bvPrewarmBattle === 'function') window._bvPrewarmBattle();
+      try{ if(typeof window._lxpsBattleFontPrewarm === 'function') window._lxpsBattleFontPrewarm(); }catch(_eFw){}   /* ★ v5.627.0 */
     }
   }catch(_){}
   ['p1','p2'].forEach(side=>{
@@ -18692,6 +18835,21 @@ function updateBurstEffects(){
     G[side].forEach(h=>{
       const el=document.getElementById(`card-${side}-${h.pos}`);
       if(!el) return;
+      /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 已經有一模一樣的火焰+標籤就沿用,不拆掉重建
+         (原本每次刷新都重建 ⇒ 火焰動畫一直從頭播、卡片跟著重排)。條件不同時照舊移除重建。 */
+      try{
+        const _fOld = el.querySelectorAll('.burst-flame'), _lOld = el.querySelectorAll('.burst-label');
+        if(_fOld.length === 1 && _lOld.length === 1){
+          const _isBossK = !!(window._burstNoLimit && window._burstNoLimit(h));
+          const _petK = !!(window._petBurstUsable && window._petBurstUsable(h));
+          const _usedK = (!_isBossK) && (_burstUsedNum(h) >= window._burstMaxFor(h)) && !_petK;
+          if(ready && _canBurst(h) && !_usedK){
+            const _leftK = _isBossK || (_burstUsedNum(h) < window._burstMaxFor(h));
+            const _txtK = (!_leftK && _petK) ? '🐾 寵物爆發' : '⚡ 極限爆發';
+            if(_lOld[0].textContent === _txtK){ el.classList.add('burst-ready'); return; }
+          }
+        }
+      }catch(_eBfK){}
       // 移除舊的火焰元素
       el.querySelectorAll('.burst-flame,.burst-label').forEach(e=>e.remove());
       // ★ v1.0.20260422.0103 — UI 保險：即使 _canBurst 因故漏判，
@@ -19037,7 +19195,7 @@ function _showBurstCinematic(h, bd){
     'opacity:0;transition:opacity 0.15s ease-in;'
   ].join('');
   gc.appendChild(speedLines);
-  void speedLines.offsetWidth;
+  void getComputedStyle(speedLines).opacity;   /* ★ v5.629.0 只要先算好起始樣式讓淡入生效(原 offsetWidth 會逼整頁重排) */
   speedLines.style.opacity = '0.75';
   // 0.6秒後淡出效果線(★ v4.33.0:撐住模式不自動淡出,存參照給影片結束回呼收尾)
   // ★ v4.40.0(老師需求)— 集中效果線改「固定演出 3 秒」後淡出(影片路徑不再撐到影片結束)。
@@ -19059,7 +19217,7 @@ function _showBurstCinematic(h, bd){
     }, 700);
   }
   // 強制reflow再淡入
-  void imgPanel.offsetWidth;
+  void getComputedStyle(imgPanel).opacity;   /* ★ v5.629.0 同上(原:void imgPanel.offsetWidth) */
   imgPanel.style.opacity='1';
 
   // 2秒後淡出
@@ -19176,7 +19334,7 @@ function _showBurstGif(burstName){
       var _fsP = null;
       try{ _fsP = LXPS_FX.fsPlay(_fsId, ov); }catch(_eFsP){ _fsP = null; }
       if(_fsP){
-        void ov.offsetWidth;
+        void getComputedStyle(ov).opacity;   /* ★ v5.629.0 淡入只需起始樣式(原 offsetWidth 逼整頁重排) */
         ov.style.opacity='1';
         var _fsHold = Math.max(600, (LXPS_FX.fsDurMs(_fsId) || (dur || 2000)) - 500);
         setTimeout(()=>{
@@ -19202,7 +19360,7 @@ function _showBurstGif(burstName){
     ov.appendChild(img);
     gc.appendChild(ov);
 
-    void ov.offsetWidth;
+    void getComputedStyle(ov).opacity;   /* ★ v5.629.0 同上 */
     ov.style.opacity='1';
 
     setTimeout(()=>{
@@ -41382,8 +41540,11 @@ function doDmg(target, rawDmg, opts={}){
     playSfx('sfx-ko',0.85);
     const _dEl=document.getElementById('card-'+target.side+'-'+target.pos);
     if(_dEl){
-      _dEl.classList.remove('dead-anim');
-      void _dEl.offsetWidth;
+      /* ★ v5.629.0 戰鬥卡頓:原本一律 remove→讀 offsetWidth(逼整頁重排)→add;只有「本來就有」倒下動畫要重播時才需要重排 */
+      if(_dEl.classList.contains('dead-anim')){
+        _dEl.classList.remove('dead-anim');
+        void _dEl.offsetWidth;
+      }
       _dEl.classList.add('dead-anim');
     }
     // ★ v3.15.16 — 亡魂積怨改版(老師):地府酋長「自身倒下也不會清空」疊層加成。
@@ -43997,8 +44158,8 @@ function showPopup(h, val, type, _revQ){
   if(!el) return;
   const gc=document.getElementById('gc');
   if(!gc) return;
-  const gcR=gc.getBoundingClientRect();
-  const eR=el.getBoundingClientRect();
+  const gcR=window._lxpsRect(gc);   /* ★ v5.627.0 同一格畫面共用量測結果(原:gc.getBoundingClientRect()) */
+  const eR=window._lxpsRect(el);    /* ★ v5.627.0(原:el.getBoundingClientRect()) */
   const scale=gcR.width/1920;
 
   const _useBodyMode = (typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss');
@@ -44182,10 +44343,13 @@ function _screenShake2(){
   setTimeout(()=>{ gc.style.transform=baseTransform+' translate(6px,4px) rotate(0.4deg)'; },80);
   setTimeout(()=>{ gc.style.transform=baseTransform+' translate(-4px,2px) rotate(0.2deg)'; },160);
   setTimeout(()=>{ gc.style.transform=baseTransform+' translate(4px,-2px) rotate(-0.2deg)'; },240);
+  const _vpGen0 = window._lxpsVpGen || 0;   /* ★ v5.629.0 */
   setTimeout(()=>{
     gc.style.transition='';
     // 恢復正確的縮放（不能直接清空，要呼叫scaleToViewport）
-    if(typeof scaleToViewport==='function') scaleToViewport();
+    /* ★ v5.629.0 戰鬥卡頓:震動期間視窗大小沒變 ⇒ 直接還原開始時的縮放(結果相同),不必重量整個畫面;有變才重算 */
+    if(!window._LXPS_RECT_CACHE_OFF && (window._lxpsVpGen || 0) === _vpGen0 && baseTransform && baseTransform.indexOf('rotate(') < 0){ gc.style.transform = baseTransform; }
+    else if(typeof scaleToViewport==='function') scaleToViewport();
   },320);
 }
 function shake(target){
@@ -44199,20 +44363,27 @@ function shake(target){
         ? 'cardHitBobble 0.5s ease-out both, burstGlow 0.8s ease-in-out infinite'
         : 'cardHitBobble 0.5s ease-out both';
       // 先強制清除,再強制重設,確保動畫從 0% 重啟
+      /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 原本 void el.offsetWidth 逼整頁重排來讓動畫重來(一次爆發打 4 張卡就重排 4 次,
+         iPad 模擬一次 60ms 以上)。改成:先清掉動畫,等瀏覽器畫完一格(兩次 rAF)再掛上,效果一樣、晚約 1~2 格畫面(約 0.03 秒)。 */
       el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.setProperty('animation', animStr, 'important');
-      el.style.setProperty('transform-origin', 'center center', 'important');
-      el.style.setProperty('transition', 'none', 'important');
+      const _shTok = el._shakeTok = (el._shakeTok || 0) + 1;
+      const _shGo = function(){
+        if(el._shakeTok !== _shTok) return;
+        el.style.setProperty('animation', animStr, 'important');
+        el.style.setProperty('transform-origin', 'center center', 'important');
+        el.style.setProperty('transition', 'none', 'important');
+      };
+      try{ requestAnimationFrame(function(){ requestAnimationFrame(_shGo); }); }catch(_eShR){ void el.offsetWidth; _shGo(); }
       // 保留 class 以保留未來 CSS 查詢能力,但實際動畫由 inline style 驅動
       el.classList.add('card-hit');
       el._shakeTimer = setTimeout(()=>{
         el._shakeTimer = null;
+        el._shakeTok = (el._shakeTok || 0) + 1;   /* ★ v5.627.0 還沒掛上的動畫就不要再掛 */
         el.classList.remove('card-hit');
         el.style.removeProperty('animation');
         el.style.removeProperty('transform-origin');
         el.style.removeProperty('transition');
-      }, 520);
+      }, 560);   // ★ v5.627.0 動畫晚 1~2 格才掛上,收尾跟著晚 40ms(原 520)
       // 星星炸開特效
       _hitStarBurst(el);
       return;
@@ -44240,9 +44411,9 @@ function spawnAttackBeam(attacker, target){
     const srcEl = document.getElementById('card-'+attacker.side+'-'+attacker.pos);
     const dstEl = document.getElementById('card-'+target.side+'-'+target.pos);
     if(!srcEl || !dstEl) return;
-    const gcR = gc.getBoundingClientRect();
-    const sR  = srcEl.getBoundingClientRect();
-    const dR  = dstEl.getBoundingClientRect();
+    const gcR = window._lxpsRect(gc);       /* ★ v5.627.0 同一格畫面共用量測結果 */
+    const sR  = window._lxpsRect(srcEl);
+    const dR  = window._lxpsRect(dstEl);
     const scale = gcR.width / 1920 || 1;
     // 以 gc 原始 1920×1080 為座標基準(getBoundingClientRect 回傳的是 transform 後實際位置)
     const sx = (sR.left - gcR.left)/scale + sR.width /scale/2;
@@ -44294,8 +44465,8 @@ function spawnAttackBeam(attacker, target){
 function _hitStarBurst(cardEl){
   const gc=document.getElementById('gc');
   if(!gc||!cardEl) return;
-  const gcR=gc.getBoundingClientRect();
-  const eR=cardEl.getBoundingClientRect();
+  const gcR=window._lxpsRect(gc);       /* ★ v5.627.0 同一格畫面共用量測結果(原:getBoundingClientRect) */
+  const eR=window._lxpsRect(cardEl);
   const scale=gcR.width/1920;
   const cx=(eR.left-gcR.left)/scale + eR.width/scale/2;
   const cy=(eR.top-gcR.top)/scale + eR.height/scale/2;
@@ -76963,7 +77134,7 @@ window._scaleToViewportRetry = _scaleToViewportRetry;
       if(t && (t.id === '_gc_wrapper' || t.id === 'gc')) _fix(t);
     }, true);
   }catch(_){}
-  try{ setInterval(_sweep, 1000); }catch(_){}
+  try{ setInterval(function(){ if(window.requestAnimationFrame) requestAnimationFrame(_sweep); else _sweep(); }, 1000); }catch(_){}   /* ★ v5.629.0 戰鬥卡頓:定時量測排在畫格開頭,不額外逼排版 */
   try{ window.addEventListener('resize', _sweep); }catch(_){}
   try{ window.addEventListener('orientationchange', function(){ setTimeout(_sweep, 300); setTimeout(_sweep, 900); }); }catch(_){}
   try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(_sweep, 200); }); }catch(_){}
