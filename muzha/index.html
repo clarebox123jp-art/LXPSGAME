@@ -2,6 +2,81 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script id="lxps-png-gone">/* ★ v5.655.0(2026-12-09・老師裁定刪 PNG,去背圖留 256 色 PNG 給舊 iPad)— GitHub Pages 超過 1GB:
+   不透明圖只留 .webp＋.jpg;有透明的圖留 .webp＋同名 256 色 .png;icon-*.png、遊戲封面.png 原檔不動。
+   有離線快取(Service Worker)接管時由 SW 換格式;這段管「SW 還沒接管」(第一次開、硬重新整理、不支援 SW)與跨網域圖:
+   看得懂 WebP ⇒ .png 改抓 .webp;看不懂(iOS 13 以下)⇒ .webp 改抓同名 .png(256 色),.png 照抓。
+   HTML 寫死的 <img> 失敗 ⇒ 依序改試(WebP 機 .webp→.jpg;舊機 .png→.jpg)。 */
+(function(){
+  var W = false;
+  try{ var c = document.createElement('canvas'); c.width = c.height = 1; W = c.toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(e){}
+  /* iPad Safari 的 canvas 測不出 WebP ⇒ 再看 UA(iOS 14+、Safari 14+;與三套 SW 同規則) */
+  if(!W){ try{ var ua = navigator.userAgent || '', m = /OS (\d+)_\d+(?:_\d+)? like Mac OS X/.exec(ua), s = /Version\/(\d+)[\d.]* (?:Mobile\/\S+ )?Safari/.exec(ua);
+    if((m && +m[1] >= 14) || (!m && s && +s[1] >= 14)) W = true; }catch(e){} }
+  window._lxpsWebpOK = W;
+  /* 還是不確定 ⇒ 實際解碼一張 1×1 WebP,成功就改判看得懂(之後的圖改抓 WebP) */
+  if(!W){ try{ var t = new Image(); t.onload = function(){ if(t.width > 0){ W = true; window._lxpsWebpOK = true; } }; t.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'; }catch(e){} }
+  var RXP = /\.png(?=[?#]|$)/i, RXW = /\.webp(?=[?#]|$)/i, ICON = /(^|\/)icon-[^\/?#]*\.png/i, KEEP = /%E9%81%8A%E6%88%B2%E5%B0%81%E9%9D%A2\.png|遊戲封面\.png/i;
+  function noSW(){ try{ return !(navigator.serviceWorker && navigator.serviceWorker.controller); }catch(e){ return true; } }
+  /* 跨網域(raw.githubusercontent/jsDelivr)一律在這裡換:小遊戲的 SW 不管跨網域請求 */
+  function need(u){ try{ return noSW() || (/^https?:/i.test(u) && u.indexOf(location.origin + '/') !== 0); }catch(e){ return true; } }
+  function ok(u){ return typeof u === 'string' && u.indexOf('data:') !== 0 && u.indexOf('blob:') !== 0; }
+  function isPng(u){ return ok(u) && RXP.test(u) && !ICON.test(u) && !KEEP.test(u); }
+  function isWebp(u){ return ok(u) && RXW.test(u); }
+  /* 要換格式嗎?換成什麼(沒得換回 null) */
+  function alt(u){ if(W){ return isPng(u) ? u.replace(RXP, '.webp') : null; } return isWebp(u) ? u.replace(RXW, '.png') : null; }
+  window._lxpsPngAlt = function(u){ var a = alt(u); return a || u; };
+  try{
+    var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    if(d && d.set){
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get,
+        set: function(v){ try{ var a = need(v) && alt(v); this._lxpsPngTried = null; this._lxpsPng = a ? v : null; if(a) v = a;   /* 換新圖就重算(同一個 <img> 重複使用) */
+          /* 還沒放進畫面的 new Image() 失敗事件傳不到 document ⇒ 元素自己也掛一個(放進畫面的由 document 那個先接手) */
+          if(need(v) && (isPng(this._lxpsPng || v) || isWebp(this._lxpsPng || v)) && !this._lxpsErrHook){ this._lxpsErrHook = 1; this.addEventListener('error', onErr); } }catch(e){} return d.set.call(this, v); } });
+    }
+  }catch(e){}
+  function fixCss(v){ return (typeof v === 'string' && (v.indexOf('.png') !== -1 || v.indexOf('.webp') !== -1)) ? v.replace(/url\((['"]?)([^'")]+?)\1\)/gi, function(m0, q, u){ var a = need(u) && alt(u); return a ? 'url(' + q + a + q + ')' : m0; }) : v; }
+  try{
+    var P = (window.CSSStyleDeclaration || {}).prototype;
+    ['background', 'backgroundImage', 'cssText'].forEach(function(k){
+      var dd = P && Object.getOwnPropertyDescriptor(P, k);
+      if(dd && dd.set) Object.defineProperty(P, k, { configurable: true, enumerable: dd.enumerable, get: dd.get, set: function(v){ return dd.set.call(this, fixCss(v)); } });
+    });
+    if(P && P.setProperty){ var sp = P.setProperty; P.setProperty = function(n, v, pr){ return sp.call(this, n, fixCss(v), pr); }; }
+  }catch(e){}
+  function onErr(e){
+    var el = e.target;
+    if(!el || el.tagName !== 'IMG') return;
+    var orig = el._lxpsPng || el.getAttribute('src') || '';
+    var rx = isPng(orig) ? RXP : (isWebp(orig) ? RXW : null);
+    if(!rx) return;
+    var tried = el._lxpsPngTried || (el._lxpsPngTried = {});
+    tried[el.src] = 1;
+    var cands = W ? ['.webp', '.jpg'] : ['.png', '.jpg'], i, u, abs;
+    for(i = 0; i < cands.length; i++){
+      u = orig.replace(rx, cands[i]);
+      try{ abs = new URL(u, location.href).href; }catch(_u){ abs = u; }
+      if(tried[abs]) continue;
+      tried[abs] = 1;
+      if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      el._lxpsPng = orig; el.setAttribute('src', u);
+      return;
+    }
+  }
+  document.addEventListener('error', onErr, true);
+  /* HTML 寫死的 <img src="x.png">(解析器設的,不經過上面的 src 設定)⇒ 看得懂 WebP 時載完換成 .webp(去背圖的 .png 只是 256 色備用) */
+  /* innerHTML 塞進來的 <img> 也一樣 ⇒ 還沒有 SW 接管時盯著新加進畫面的圖;SW 接管後就停(SW 自己會換) */
+  function fixImg(el){ var a = el.getAttribute('src'); if(a && isPng(a) && need(el.src || a) && !el._lxpsPngTried && !el._lxpsPng) el.src = a; }
+  function fixTree(n){ try{ if(!W || !n || n.nodeType !== 1) return; if(n.tagName === 'IMG'){ fixImg(n); return; }
+    if(n.getElementsByTagName){ var L = n.getElementsByTagName('img'), i; for(i = 0; i < L.length; i++) fixImg(L[i]); } }catch(e){} }
+  function fixParsed(){ fixTree(document.documentElement); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixParsed); else fixParsed();
+  try{ if(W && noSW() && window.MutationObserver){
+    var mo = new MutationObserver(function(recs){ if(!noSW()){ mo.disconnect(); return; } for(var i = 0; i < recs.length; i++){ var ad = recs[i].addedNodes; for(var j = 0; j < ad.length; j++) fixTree(ad[j]); } });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  } }catch(e){}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -241,7 +316,7 @@ body.touch #qb{left:50%}
 #encf.on{animation:encF .55s ease-out}@keyframes encF{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
 #load{position:fixed;inset:0;z-index:30;background:#0d2216;display:flex;align-items:center;justify-content:center;font-size:18px}
 /* 老師 12-07：編組頁（冒險模式編組頁風格） */
-#form{position:fixed;inset:0;z-index:21;display:none;flex-direction:column;background:#080a18 url("../選隊友背景.png") center/cover no-repeat;color:#fff;font-family:'Huninn','M PLUS Rounded 1c',system-ui,sans-serif;overflow:hidden;touch-action:auto}
+#form{position:fixed;inset:0;z-index:21;display:none;flex-direction:column;background:#080a18 url("../選隊友背景.jpg") center/cover no-repeat;color:#fff;font-family:'Huninn','M PLUS Rounded 1c',system-ui,sans-serif;overflow:hidden;touch-action:auto}
 #form::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,20,.55),rgba(6,8,20,.2) 55%,rgba(6,8,20,.6));pointer-events:none}
 #form>*{position:relative}
 #form .fm-back{position:absolute;top:10px;left:10px;z-index:3;padding:6px 16px;font-size:17px;font-weight:700;background:rgba(20,20,40,.85);border:1.5px solid rgba(150,150,200,.4);color:#aabbff;border-radius:8px;cursor:pointer;min-height:40px}

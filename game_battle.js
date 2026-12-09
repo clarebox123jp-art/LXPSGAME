@@ -88546,6 +88546,7 @@ function _showNewHeroAnnouncement(forceShow){
       ['b', 't', 's'].forEach(function(t){ s += ln(C, P[t + '1'], on(t + '1')) + ln(P[t + '1'], P[t + '2'], on(t + '2')); });
       s += '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="url(#' + cid + 'g)" opacity="0.55"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="29" fill="#0c1240" stroke="#ffd97a" stroke-width="2.5"/>';
+      if(img) img = (window._lxpsPngAlt ? window._lxpsPngAlt(img) : img);   /* ★ v5.655.0 PNG 瘦身:SVG <image> ⇒ .webp/.jpg */
       if(img) s += '<image href="' + _esc2(img) + '" x="' + (cx - 27) + '" y="' + (cy - 27) + '" width="54" height="54" preserveAspectRatio="xMidYMin slice" clip-path="url(#' + cid + ')"/>';
       ['t1', 't2', 's1', 's2', 'b1', 'b2'].forEach(function(sl){
         const p = P[sl], o = on(sl);

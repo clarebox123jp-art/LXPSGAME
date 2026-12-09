@@ -64,7 +64,7 @@ const CACHEABLE_HOSTS = [
 ];
 // ★ v3.11.4 同源（GitHub Pages 本站）也要快取——v5.210.0 起主程式素材幾乎全走同源相對路徑
 try{ if(self.location && self.location.hostname && CACHEABLE_HOSTS.indexOf(self.location.hostname) === -1) CACHEABLE_HOSTS.push(self.location.hostname); }catch(_){}
-const SW_LIGHT_VERSION = 'v3.12.0';
+const SW_LIGHT_VERSION = 'v3.13.0';   // ★ v3.13.0(2026-12-09) PNG 瘦身:舊機 .webp→256 色 .png→.jpg;UA 判斷 WebP ｜ ★ v3.12.1(2026-12-09) PNG 已刪:png 抓不到改試 jpg/webp
 
 // ════════════════════════════════════════════════════════════════════════
 // ★ v3.11.2 — jsDelivr CDN 改寫(與 sw.js 同邏輯,繞 GitHub raw 429)
@@ -127,28 +127,80 @@ async function cdnFetch(req, opts){
 
 // ★ v3.11.3 — WebP 自動改寫(同 sw.js)：支援 webp 的瀏覽器(Accept 含 image/webp)抓 .png 改抓同名 .webp；
 //   PWA icon(/icon-*.png) 與舊 iPad(Accept 不含 webp) 及非 png 一律回原 URL → 行為不變。
+// ★ v3.13.0(2026-12-09・對應 v5.655.0)— PNG 瘦身:不透明 PNG 刪(留 .webp＋.jpg)、去背 PNG 改 256 色。
+//   看得懂 WebP(Accept 或 UA:iOS 14+/Safari 14+/Chrome/Firefox/Edge)⇒ .png 改抓 .webp;
+//   看不懂的舊機抓 .webp ⇒ 改抓同名 .png(256 色),再退 .jpg。JS fetch(Accept */*)不改寫。
+const LXPS_UA_WEBP = (function(){
+  try{
+    const ua = (self.navigator && self.navigator.userAgent) || '';
+    const m = /OS (\d+)_\d+(?:_\d+)? like Mac OS X/.exec(ua);
+    if(m) return +m[1] >= 14;
+    const s = /Version\/(\d+)[\d.]* (?:Mobile\/\S+ )?Safari/.exec(ua);
+    if(s && !/Chrome\/|Chromium\/|Edg\//.test(ua)) return +s[1] >= 14;
+    if(/Chrome\/|Firefox\/|Edg\//.test(ua)) return true;
+  }catch(_){}
+  return null;
+})();
+function webpOk(req){
+  const accept = (req.headers && req.headers.get && req.headers.get('Accept')) || '';
+  return accept.indexOf('image/webp') !== -1 || LXPS_UA_WEBP === true;
+}
+function isOldImg(req){
+  try{
+    const accept = (req.headers && req.headers.get && req.headers.get('Accept')) || '';
+    if(webpOk(req)) return false;
+    return accept.indexOf('image/') !== -1 || req.destination === 'image';
+  }catch(_){ return false; }
+}
 function pickAssetUrl(req){
   try{
     const url = req.url;
-    const accept = (req.headers && req.headers.get && req.headers.get('Accept')) || '';
-    if(/\.png(\?|$)/i.test(url)
-       && accept.indexOf('image/webp') !== -1
-       && !/\/icon-[^\/]*\.png(\?|$)/i.test(url)){
+    if(/\.png(\?|$)/i.test(url) && webpOk(req) && !/\/icon-[^\/]*\.png(\?|$)/i.test(url)){
       return url.replace(/\.png(\?|$)/i, '.webp$1');
+    }
+    if(/\.webp(\?|$)/i.test(url) && isOldImg(req)){
+      return url.replace(/\.webp(\?|$)/i, '.png$1');
     }
   }catch(_){}
   return req.url;
 }
-// 抓資源(webp-aware)：要 webp 先用 cors 抓 webp(可讀 status)，404/失敗退回原 png(走既有 cdnFetch，含 jsDelivr)
+// 抓資源(webp-aware)：先抓換過格式的 wantUrl(cors 可讀 status)，404/失敗再走換格式備援與原檔(cdnFetch，含 jsDelivr)
 async function assetFetch(req, wantUrl, opts){
+  const old = isOldImg(req);
   if(wantUrl !== req.url){
     try{
       const r = await fetch(wantUrl, Object.assign({ mode: 'cors', credentials: 'omit' }, opts || {}));
-      if(r && r.ok) return r;          // webp 存在 → 用它
+      if(r && r.ok) return r;          // 換過格式的檔存在 → 用它
     }catch(_){}
-    return cdnFetch(req, opts);        // webp 404/失敗 → 原 png 流程
+    if(old && /\.webp(\?|$)/i.test(req.url)){   // 舊機 .webp:.png 沒有 ⇒ .jpg,最後才原檔
+      const g = await pngGoneFetch(req, wantUrl, null, true);
+      if(g && g.ok) return g;
+      return cdnFetch(req, opts);
+    }
+    return pngGoneFetch(req, wantUrl, await cdnFetch(req, opts), old);
   }
-  return cdnFetch(req, opts);          // 非 png/舊機 → 原樣
+  return pngGoneFetch(req, wantUrl, await cdnFetch(req, opts), old);
+}
+// ★ v3.12.1(2026-12-09・老師裁定刪光 PNG)— 原 .png 抓不到 ⇒ 依序改試同名 .jpg、.webp(跳過已試過的 tried)
+// ★ v3.13.0 — old(看不懂 WebP):.png 只退 .jpg;.webp 依序 .png、.jpg
+async function pngGoneFetch(req, tried, res, old){
+  if(res && res.ok) return res;
+  let cands;
+  if(/\.png(\?|$)/i.test(req.url)){
+    cands = [req.url.replace(/\.png(\?|$)/i, '.jpg$1')];
+    if(!old) cands.push(req.url.replace(/\.png(\?|$)/i, '.webp$1'));
+  } else if(old && /\.webp(\?|$)/i.test(req.url)){
+    cands = [req.url.replace(/\.webp(\?|$)/i, '.png$1'), req.url.replace(/\.webp(\?|$)/i, '.jpg$1')];
+  } else {
+    return res;
+  }
+  for(const u of cands.filter(u => u !== tried)){
+    try{
+      const r = await fetch(u, { mode: 'cors', credentials: 'omit' });
+      if(r && r.ok) return r;
+    }catch(_){}
+  }
+  return res;
 }
 
 // ─── 判斷此請求是否該被快取 ───

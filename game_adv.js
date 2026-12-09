@@ -62729,7 +62729,7 @@ window._lxpsPWA = (function(){
                     type: 'PRECACHE_URLS',
                     urls: urls,
                     batchId: batchId,
-                    supportsWebp: (function(){ try{ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()
+                    supportsWebp: (function(){ try{ if(window._lxpsWebpOK === true) return true; /* ★ v5.655.0 iPad Safari canvas 測不出 WebP ⇒ 先看 #lxps-png-gone 的 UA 判斷 */ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()
                   });
                 }
               }catch(_eRs){}
@@ -62764,7 +62764,7 @@ window._lxpsPWA = (function(){
             console.log('[PWA v5.330.0] 回到前景(' + (tag || '') + '),立即接續完整下載');
             navigator.serviceWorker.controller.postMessage({
               type: 'PRECACHE_URLS', urls: urls, batchId: batchId,
-              supportsWebp: (function(){ try{ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()
+              supportsWebp: (function(){ try{ if(window._lxpsWebpOK === true) return true; /* ★ v5.655.0 iPad Safari canvas 測不出 WebP ⇒ 先看 #lxps-png-gone 的 UA 判斷 */ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()
             });
             var _stEl2 = document.getElementById('_pwa-install-status');
             if(_stEl2) _stEl2.textContent = '🔄 歡迎回來,正在接著下載…';
@@ -62845,7 +62845,7 @@ window._lxpsPWA = (function(){
           type: 'PRECACHE_URLS',
           urls: urls,
           batchId: batchId,
-          supportsWebp: (function(){ try{ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()
+          supportsWebp: (function(){ try{ if(window._lxpsWebpOK === true) return true; /* ★ v5.655.0 iPad Safari canvas 測不出 WebP ⇒ 先看 #lxps-png-gone 的 UA 判斷 */ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()
         });
 
         // 保險: 5 分鐘「無進度」超時(避免極端情況卡住)— ★ v5.141.0 改為停滯計時，每筆進度重新起算
@@ -63332,7 +63332,7 @@ window._lxpsPWA = (function(){
                   type: 'PRECACHE_URLS',
                   urls: urls,
                   batchId: batchId,
-                  supportsWebp: (function(){ try{ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()  // ★ v5.14.0 — SW 格式感知預載提示
+                  supportsWebp: (function(){ try{ if(window._lxpsWebpOK === true) return true; /* ★ v5.655.0 iPad Safari canvas 測不出 WebP ⇒ 先看 #lxps-png-gone 的 UA 判斷 */ return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_eW){ return false; } })()  // ★ v5.14.0 — SW 格式感知預載提示
                 });
               }); // 進遊戲 8 秒後再做, 不影響首屏(★ v5.390.0 iPad 改 90 秒後且停手 20 秒)
             }
@@ -90467,6 +90467,7 @@ function makeRadar(dims, size) {
     /* 核心 */
     s += '<circle cx="' + g.cx + '" cy="' + g.cy + '" r="58" fill="url(#cstGl)" opacity="' + (owned ? 0.55 : 0.12) + '"/>';
     s += '<circle cx="' + g.cx + '" cy="' + g.cy + '" r="52" fill="#0c1240" stroke="' + (owned ? '#ffd97a' : '#4a5488') + '" stroke-width="3"/>';
+    if(img) img = (window._lxpsPngAlt ? window._lxpsPngAlt(img) : img);   /* ★ v5.655.0 PNG 瘦身:SVG <image> ⇒ .webp/.jpg */
     if(img) s += '<image href="' + _esc(img) + '" x="' + (g.cx - 50) + '" y="' + (g.cy - 50) + '" width="100" height="100" preserveAspectRatio="xMidYMin slice" clip-path="url(#cstClip)" opacity="' + (owned ? 1 : 0.35) + '"/>';
     else s += '<text x="' + g.cx + '" y="' + (g.cy + 12) + '" text-anchor="middle" font-size="36" fill="#fff">⦿</text>';
     /* ★ v5.275.0 點亮回饋:頭像外圈呼吸光芒(平時透明,點亮成功後加 .on 跑 2 秒 = 兩次呼吸) */
@@ -91560,6 +91561,7 @@ function makeRadar(dims, size) {
   var _webp = null;
   function _supportsWebp(){
     if(_webp !== null) return _webp;
+    if(window._lxpsWebpOK === true){ _webp = true; return _webp; }   /* ★ v5.655.0 先看 #lxps-png-gone 的判斷(含 iPad UA) */
     try{ var c = document.createElement('canvas'); c.width = c.height = 1; _webp = c.toDataURL('image/webp').indexOf('data:image/webp') === 0; }catch(_){ _webp = false; }
     return _webp;
   }

@@ -348,6 +348,7 @@ function _imgLayer(imgFile, tf){
 }
 function _imgLayerSrc(src, tf){
   if(!src || !tf) return '';
+  src = (window._lxpsPngAlt ? window._lxpsPngAlt(src) : src);   /* ★ v5.655.0 PNG 瘦身:SVG <image> 沒有 error 備援 ⇒ 先換成 .webp/.jpg */
   return '<image href="' + src + '" xlink:href="' + src + '" x="' + tf.x + '" y="' + tf.y
     + '" width="' + tf.w + '" height="' + tf.h + '" preserveAspectRatio="xMidYMid meet"/>';
 }
@@ -1744,6 +1745,7 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
       }
       var s = tf.w / 504;
       var u = AVATAR_IMG_BASE + f + '?v=' + (window.AVATAR_DB_VERSION || '');
+      u = (window._lxpsPngAlt ? window._lxpsPngAlt(u) : u);   /* ★ v5.655.0 PNG 瘦身 ⇒ .webp/.jpg */
       if(item.b64){ u = item.b64; }   /* ★ v5.17.0 動態配件:base64 dataURI 直接當 src(來自 Firestore·天然免快取·不經 avatar_parts/ 路徑) */
       return '<image href="' + u + '" xlink:href="' + u + '" x="' + (tf.x + x504*s).toFixed(1)
         + '" y="' + (tf.y + y504*s).toFixed(1) + '" width="' + (w504*s).toFixed(1)
@@ -1787,6 +1789,7 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
         }
         if(bgd && bgd.file){
           var u = './' + encodeURI(bgd.file) + '?v=' + (window.AVATAR_DB_VERSION || '');
+          u = (window._lxpsPngAlt ? window._lxpsPngAlt(u) : u);   /* ★ v5.655.0 PNG 瘦身 */
           return '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>'
             + '<image href="' + u + '" xlink:href="' + u + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>';
         }
@@ -1878,6 +1881,7 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
       try{ if(cfg.jpi && typeof window._avatarJobSrc === 'function'){ _dskSrc = window._avatarJobSrc(cfg.jpi); if(_dskSrc) tf = (typeof window._avatarJobTf === 'function' ? window._avatarJobTf(cfg.jpi, portrait, _pRect) : null) || AVATAR_IMG_TF[0]; } }catch(_eJpi){}
     }
     if(_dskSrc){
+      _dskSrc = (window._lxpsPngAlt ? window._lxpsPngAlt(_dskSrc) : _dskSrc);   /* ★ v5.655.0 PNG 瘦身 */
       var _dskImg = '<image href="' + _dskSrc + '" xlink:href="' + _dskSrc + '" x="' + tf.x.toFixed(1) + '" y="' + tf.y.toFixed(1)
         + '" width="' + tf.w.toFixed(1) + '" height="' + tf.h.toFixed(1) + '" preserveAspectRatio="xMidYMid meet"/>';
       return '<svg viewBox="' + _pngVb + '" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="'
