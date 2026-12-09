@@ -92735,6 +92735,8 @@ window._lxpsChibiHtml = function(name, em, front){
   }
   function lineMood(text, emo){ if(emo && EXPR_KEYS[emo]) return EXPR_KEYS[emo]; if(emo === 'normal') return 0; return moodOf(text); }
   W._scMoodOf = moodOf;
+  /* ★ v5.682.0 召喚星空祈願英雄浮現用:回傳這位英雄的去背立繪資料(同劇情對白,含頭部位置) */
+  W._scCastPicOf = function(n){ try{ return picOf(n, n, 'L'); }catch(_){ return null; } };
   var SC_REF_WU = 4.0;   /* v5.579.0 固定基準:頭頂到對話框上緣 ≈ 4 個頭 */
   var SC_SCALE = { '小劇團員': 1.1, '大力士': 1.05, '冰法師': 1.05, '守衛': 1.1, '占星師': 0.95, '神射手': 0.9, '武鬥家': 1.05, '煉金術師': 1.6, '聖騎士': 1.05, '軍師': 1.3, '陰陽師': 1.2, '吸血鬼': 1.15, '機械師': 1.1, '程式設計師': 1.1, '警長': 0.95 };   /* 後半為 Claude 依老師標準判斷 */   /* 老師個別指定的大小 */
   function picOf(key, label, side){
