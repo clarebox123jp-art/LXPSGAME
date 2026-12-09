@@ -92254,6 +92254,11 @@ window._lxpsDropChipsHtml = function(drops){
 //   只列已經做好圖的英雄;以後新做一批,把名字補進 _LXPS_CHIBI 即可(沒列到的英雄不顯示、不會出現破圖)。
 //   排版:一律跟在文字後面的行內小圖(不用絕對定位),不會蓋住任何文字或按鈕。
 window._LXPS_CHIBI = window._LXPS_CHIBI || ["劍士","祭司","火法師","大力士","冰法師","神射手","刺客","聖騎士","光法師","凡人","動物學家","占星師","吟遊詩人","吸血鬼","呂布","喚龍使‧蜜鶴林","地府酋長","地獄將軍","大天狗","天神宙斯","學者","學霸(轉學生)","守衛","小劇團員","小力","巫女","布奶鳥獸","幽幽","弦樂團員","拘留者","操偶師","救醫馬","時空法師","暗法師","暗魔將·血","木靈使","機械師","武器精靈","武士","武鬥家","死神","水狐","法老王","火柴人","火爆女","炸彈客","煉金術師","玉藻前","田徑隊員","直笛團員","神偷","科技生化人","程式設計師","究極神兵","窮奇","籃球隊員","紅色玩家","美人魚‧角角","舞者","菇女","超鬼神王","酒吞童子","鋁合金暴龍","關羽","阿蘇火山龍王","陰陽師","雅典娜","雙星姊妹","雷法師","電腦繪圖師","青炎龍王","魔劍姬‧伊莉雅","魔界花使‧朱玥","鳳凰"];   /* ★ v5.595.0(老師 2026-12-07「至寶、寵物和裝備圖鑑顯示目前裝在誰身上都改用q版站立小人物圖片+名稱」)原 8 位單張 Q 版+荒島式走路圖正面站立格 66 位 */
+/* ★ v5.637.0 圖鑑名字旁改放「走路小人」(老師 2026-12-09「英雄圖鑑右半的走路小人哪些還沒有要補上、也要放正確。有好幾張放的是Q版原圖去背是錯的」):
+ *   chibiw/<英雄名>.webp = 荒島式走路圖(walk/<名>_w.webp,迷宮有的用 muzha/img/h_*_walk.webp)第 0 列正面站立格,依 _CN_WALK_IDLE 停止格切出、去透明邊。
+ *   _lxpsChibiHtml 先找這張名單;不在名單才退回 chibi/ 單張 Q 版(_LXPS_CHIBI 名單不動,迷宮教學卡、創藝工坊、勝利結算仍讀 chibi/)。
+ *   以後補畫走路圖:切好放 chibiw/ 並把名字加進這張名單即可。 */
+window._LXPS_HWALK = ["主神奧汀","光法師","冰法師","凡人","刺客","劍士","動物學家","占星師","吟遊詩人","吸血鬼","呂布","哪吒","喚龍使‧蜜鶴林","地府酋長","地獄將軍","大力士","大天狗","天神宙斯","媽祖","學者","學霸(轉學生)","守衛","小丑","小劇團員","小力","小鬼貓與兔","巫女","布奶鳥獸","幽幽","弦樂團員","御雲使‧沐雲雪","拘留者","操偶師","救醫馬","時空法師","暗法師","暗魔將·血","月讀大神","木靈使","楊戩","機械師","武器精靈","武士","武鬥家","死神","死靈法師","水狐","法老王","火柴人","火法師","火爆女","炸彈客","煉金術師","熔岩巨人","玉藻前","田徑隊員","直笛團員","神偷","神射手","祭司","科技生化人","程式設計師","究極神兵","窮奇","籃球隊員","米鈴","紅色玩家","美人魚‧角角","聖騎士","舞者","菇女","藝天使．克雷爾","警長","超鬼神王","軍師","鄭成功","酒吞童子","鋁合金暴龍","鐵匠","關羽","阿蘇火山龍王","陰陽師","雅典娜","雙星姊妹","雷法師","電腦繪圖師","青炎龍王","魔劍姬‧伊莉雅","魔界花使‧朱玥","鳳凰"];
 window._lxpsHeroTag = function(name, em){   /* ★ v5.595.0 Q 版站立小人物在前、名字在後(沒有圖的英雄只顯示名字);name 會轉義 */
   try{
     var raw = String(name || ''), esc = raw.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
@@ -92264,9 +92269,10 @@ window._lxpsHeroTag = function(name, em){   /* ★ v5.595.0 Q 版站立小人物
 window._lxpsChibiHtml = function(name, em, front){
   try{
     name = String(name || '');
-    if(!name || window._LXPS_CHIBI.indexOf(name) < 0) return '';
+    var _dir = (window._LXPS_HWALK && window._LXPS_HWALK.indexOf(name) >= 0) ? 'chibiw' : 'chibi';   /* ★ v5.637.0 走路小人優先 */
+    if(!name || (_dir === 'chibi' && window._LXPS_CHIBI.indexOf(name) < 0)) return '';
     var v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['game_adv.js']) || '';
-    return '<img class="lxps-chibi" alt="" draggable="false" src="./chibi/' + encodeURIComponent(name) + '.webp?v=' + v + '"'
+    return '<img class="lxps-chibi" alt="" draggable="false" src="./' + _dir + '/' + encodeURIComponent(name) + '.webp?v=' + v + '"'
       + ' style="height:' + (em || 1.8) + 'em;width:auto;vertical-align:middle;' + (front ? '' : 'margin-left:.25em;') + 'pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));"'
       + ' onerror="this.remove()">';
   }catch(_){ return ''; }
