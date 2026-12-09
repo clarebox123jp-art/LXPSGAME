@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 (function(){
   var W = window;
-  var MZ_VER = 'v5.661.0';   // ★ v5.661.0 秘林迷宮翻滾/受傷/勝利動作圖、天照大神上場 ｜★ v5.658.0 秘林迷宮竹林樹後遮擋/房間交界漸層/出手與腳步音效 ｜★ v5.655.0 muzha/index.html 加 PNG 已刪備援(#lxps-png-gone)、背景圖改 .jpg ｜ ★ v5.652.0 迷宮星數難度照說明(老師 12-09) ｜★ v5.651.0 迷宮敵人攻擊預警區不蓋角色(老師 12-09) ｜★ v5.650.0 迷宮月讀大神改大頭 Q 版(走路/跑步/跳躍/出手/詠唱五張重畫，老師 12-09) ｜★ v5.649.0 迷宮卡頓修正(文字快取、畫面外不畫、爆發特寫預畫、HUD 沒變不重寫) ｜★ v5.636.0 試玩體驗版(老師 12-09：學生可玩、獎勵一律不發放、要告知學生) ｜★ v5.635.0 迷宮全英雄出手動作圖(普攻/技能)＋新「詠唱」動作圖(閉眼念咒、腳底氣流吹起頭髮衣服、依屬性腳底特效)、教學劇情四張 Q 版小人改高清(老師 12-09) ｜★ v5.632.0 小地圖標示玩家/小怪/BOSS/NPC/寶箱＋新手教學關 6 張場景圖＋角色擺設縮小(老師 12-09) ｜★ v5.622.0 迷宮劇情木靈使立繪＋友方腳底血條(老師 12-08) ｜★ v5.621.0 迷宮平衡(老師 12-08)：一關 5～8 分鐘、地圖 4×3、寶箱知識幣÷10、入帳上限 6 萬、楓之谷/RO 式好上手、遠程風箏 ｜★ v5.620.0 BOSS 只結算一次 ｜ ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
+  var MZ_VER = 'v5.665.0';   // ★ v5.665.0 迷宮優先出沒答對過的題、正式版答題算進不重複答對題數 ｜★ v5.661.0 秘林迷宮翻滾/受傷/勝利動作圖、天照大神上場 ｜★ v5.658.0 秘林迷宮竹林樹後遮擋/房間交界漸層/出手與腳步音效 ｜★ v5.655.0 muzha/index.html 加 PNG 已刪備援(#lxps-png-gone)、背景圖改 .jpg ｜ ★ v5.652.0 迷宮星數難度照說明(老師 12-09) ｜★ v5.651.0 迷宮敵人攻擊預警區不蓋角色(老師 12-09) ｜★ v5.650.0 迷宮月讀大神改大頭 Q 版(走路/跑步/跳躍/出手/詠唱五張重畫，老師 12-09) ｜★ v5.649.0 迷宮卡頓修正(文字快取、畫面外不畫、爆發特寫預畫、HUD 沒變不重寫) ｜★ v5.636.0 試玩體驗版(老師 12-09：學生可玩、獎勵一律不發放、要告知學生) ｜★ v5.635.0 迷宮全英雄出手動作圖(普攻/技能)＋新「詠唱」動作圖(閉眼念咒、腳底氣流吹起頭髮衣服、依屬性腳底特效)、教學劇情四張 Q 版小人改高清(老師 12-09) ｜★ v5.632.0 小地圖標示玩家/小怪/BOSS/NPC/寶箱＋新手教學關 6 張場景圖＋角色擺設縮小(老師 12-09) ｜★ v5.622.0 迷宮劇情木靈使立繪＋友方腳底血條(老師 12-08) ｜★ v5.621.0 迷宮平衡(老師 12-08)：一關 5～8 分鐘、地圖 4×3、寶箱知識幣÷10、入帳上限 6 萬、楓之谷/RO 式好上手、遠程風箏 ｜★ v5.620.0 BOSS 只結算一次 ｜ ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
   W._muzhaOpen = false;   // 雲端 gameConfig/stageGates.muzhaOpen === true 才對學生開放
   W._mzIsGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
   W._mzOpenForMe = function(){ return W._mzIsGM() || W._muzhaOpen === true; };
@@ -196,8 +196,29 @@
     return { gid: gid, itemId: G.itemId, n: d.n, icon: d.icon || '🛡', img: img, slot: d.slot, slotN: si.n || d.slot, r: d.r, rn: ra.name || '', color: ra.color || '#66ddff', fx: f.fx, adv: f.txt };
   }
   var RW_NAME = { kc:'知識幣', exp:'英雄經驗值之書', book:'技能升級書', forge:'研磨劑或洗鍊劑', fruit:'超越極限果實', treasure:'答題寶物', mimic:'寶箱怪金幣' };
+  // ★ v5.665.0(老師 12-09「優先出現還沒做過的題目…秘林迷宮」)迷宮題目(muzha/index.html 的 QDB,270 題全部來自 ADV_QUIZ_DB)
+  //   用「題目文字＋科目」找回主題庫的題目(有題號)⇒ ① 出題時沒答對過的先出 ② 正式版(PAY)答題記進答對率/不重複答對題數(2000 題 UR)。
+  var _mzQMap = null;
+  function _mzQFind(text, subj){
+    try{
+      if(!text || typeof ADV_QUIZ_DB === 'undefined' || !Array.isArray(ADV_QUIZ_DB)) return null;
+      if(!_mzQMap){ _mzQMap = new Map(); ADV_QUIZ_DB.forEach(function(q){ if(!q || !q.question) return; var a = _mzQMap.get(q.question); if(!a){ a = []; _mzQMap.set(q.question, a); } a.push(q); }); }
+      var a = _mzQMap.get(String(text)); if(!a || !a.length) return null;
+      if(subj){ for(var i = 0; i < a.length; i++){ if(a[i].subject === subj) return a[i]; } }
+      return a[0];
+    }catch(_){ return null; }
+  }
   W._mzBridge = {
     ver: MZ_VER,
+    // ★ v5.665.0 這題(題目文字＋科目)玩家答對過了嗎?(找不到主題庫題目或沒登入 ⇒ false)
+    qSeen: function(text, subj){
+      try{ var q = _mzQFind(text, subj); return !!(q && W._quizAcc && typeof W._quizAcc.seenHas === 'function' && W._quizAcc.seenHas(q)); }catch(_){ return false; }
+    },
+    // ★ v5.665.0 記錄迷宮作答(試玩體驗版不記;答錯也記答對率,答對才算不重複答對題數)
+    qRecord: function(text, subj, ok){
+      if(W._mzTrialOnly()) return false;
+      try{ var q = _mzQFind(text, subj); if(!q || !W._quizAcc || typeof W._quizAcc.record !== 'function') return false; W._quizAcc.record(q, !!ok, 'muzha'); return true; }catch(_){ return false; }
+    },
     info: function(){
       var nm = '';
       try{ nm = (typeof _playerName !== 'undefined' && _playerName) || ''; }catch(_){}

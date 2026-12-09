@@ -3158,6 +3158,7 @@ function _kingDrawQuestions(subject, count){
     try{
       let _ex = _advExamPool(subject, '').filter(q => q && q.subject && q.subject.indexOf('考試複習｜') === 0);
       for(let i = _ex.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = _ex[i]; _ex[i] = _ex[j]; _ex[j] = t; }
+      _ex = _lxpsQUnseenFirst(_ex);   // ★ v5.665.0 沒答對過的排前面(挑戰範圍排序仍優先)
       try{ const _chO = (typeof window._advExamChalOrder === 'function') ? window._advExamChalOrder(_ex) : null; if(_chO) _ex = _chO; }catch(_){}   // ★ v5.289.0 挑戰範圍未答對題優先
       return _ex.slice(0, Math.min(count, _ex.length));
     }catch(_eEx){ return []; }
@@ -3186,7 +3187,9 @@ function _kingDrawQuestions(subject, count){
     const _j = Math.floor(Math.random() * (i + 1));
     [_arr[i], _arr[_j]] = [_arr[_j], _arr[i]];
   }
-  return _arr.slice(0, Math.min(count, _arr.length));
+  // ★ v5.665.0 知識王:沒答對過的題目排前面再取前 count 題(科目範圍不變;全部答對過就照原本隨機)
+  const _arr2 = _lxpsQUnseenFirst(_arr);
+  return _arr2.slice(0, Math.min(count, _arr2.length));
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -18762,6 +18765,32 @@ let _advSceneChoiceDone = false; // ★ 防止場景選題重複出現
 // ★ 近期出過的題目佇列（最多 24 題），用來減少短期內重複
 let _advRecentQuestionIds = [];
 
+// ★ v5.665.0(2026-12-09・老師「優先出現還沒做過的題目,讓玩家更快達到不重複 2000 題 UR」)
+//   答對過的題號 = 雲端 quizUC.s(window._quizAcc.seenHas,game_cloud.js);只在「同一批候選題」裡排優先,
+//   不改各模式題目範圍、不改難度選項數(沒自信 2 選/普通 3 選/我很會 4 選照舊)。
+//   _lxpsQUnseen(arr):有沒答對過的就只留那些,全部答對過就原樣回傳(回一般隨機)。
+//   _lxpsQUnseenFirst(arr):保持原本順序(已洗牌),沒答對過的排前面(洗牌袋/抽前 N 題用)。
+function _lxpsQSeenFn(){
+  try{ return (window._quizAcc && typeof window._quizAcc.seenHas === 'function' && window._gUserId) ? window._quizAcc.seenHas : null; }catch(_){ return null; }
+}
+function _lxpsQUnseen(arr){
+  try{
+    const f = _lxpsQSeenFn(); if(!f || !Array.isArray(arr) || arr.length < 2) return arr;
+    const u = arr.filter(q => q && !f(q));
+    return u.length ? u : arr;
+  }catch(_){ return arr; }
+}
+function _lxpsQUnseenFirst(arr){
+  try{
+    const f = _lxpsQSeenFn(); if(!f || !Array.isArray(arr) || arr.length < 2) return arr;
+    const a = [], b = [];
+    arr.forEach(q => { (q && !f(q) ? a : b).push(q); });
+    return a.length && b.length ? a.concat(b) : arr;
+  }catch(_){ return arr; }
+}
+window._lxpsQUnseen = _lxpsQUnseen;
+window._lxpsQUnseenFirst = _lxpsQUnseenFirst;
+
 function advPickQuestion() {
   // ★ v1.0.20260424.0680 — 照顧/狗狗題庫:不彈「重選題目」視窗,自動重洗繼續
   // ★ v3.11.2(2026-05-27) — 修補「會一直出同樣的題目」(BUG #3,玩家 5/27 9:49 回報)
@@ -18795,6 +18824,7 @@ function advPickQuestion() {
       try { log(`📚 [${_advPlayerSubject}] 本場題目用完,自動重洗(已答對的不會再出)。`); } catch(_){}
     }
     if (!_pool.length) return null;
+    _pool = _lxpsQUnseen(_pool);   // ★ v5.665.0 沒答對過的先出
     const _chosen = _pool[Math.floor(Math.random() * _pool.length)];
     // ★ v3.11.2 — 抽到後立刻 add 到 _advUsedQuestionIds(本場避免重複)
     //   只對五下自然 3 個科目加,不動照顧/狗狗的既有行為
@@ -18822,7 +18852,7 @@ function advPickQuestion() {
         const j = Math.floor(Math.random() * (i + 1));
         [_jpAll[i], _jpAll[j]] = [_jpAll[j], _jpAll[i]];
       }
-      window._japanShuffleBag = _jpAll;
+      window._japanShuffleBag = _lxpsQUnseenFirst(_jpAll);   // ★ v5.665.0 沒答對過的排前面
       // ★ v1.0.20260423.1500 — bag 重置時也清空 _miniQuizUsedIds,讓小怪戰和 BOSS 共用
       //   同一輪次的「未出題」狀態
       try{ if(window._miniQuizUsedIds) window._miniQuizUsedIds.clear(); }catch(_){}
@@ -18872,7 +18902,7 @@ function advPickQuestion() {
         const j = Math.floor(Math.random() * (i + 1));
         [_twPool[i], _twPool[j]] = [_twPool[j], _twPool[i]];
       }
-      window._taiwanShuffleBag = _twPool;
+      window._taiwanShuffleBag = _lxpsQUnseenFirst(_twPool);   // ★ v5.665.0 沒答對過的排前面
       try{ if(window._miniQuizUsedIds) window._miniQuizUsedIds.clear(); }catch(_){}
       try{ log('📚 [台灣關] 題庫已重新洗牌,共 ' + _twPool.length + ' 題。'); }catch(_){}
     }
@@ -18991,7 +19021,7 @@ function advPickQuestion() {
   //    2) 並額外以最近出過的 24 題為避免池，優先挑未在近期出現過的題
   const _recent = (_advRecentQuestionIds && _advRecentQuestionIds.length) ? _advRecentQuestionIds : [];
   const _fresh = pool.filter(q => !_recent.includes(q.id));
-  const _picked = _fresh.length ? _fresh : pool;
+  const _picked = _lxpsQUnseen(_fresh.length ? _fresh : pool);   // ★ v5.665.0 沒答對過的先出(龍王戰/鬥技場/冒險)
   const _chosen = _picked[Math.floor(Math.random() * _picked.length)] || null;
   // 維護最近出現佇列
   if(_chosen){
@@ -73257,7 +73287,7 @@ function _advMiniGetQuizPool(sceneIdx) {
         const j = Math.floor(Math.random() * (i + 1));
         [_jpAll[i], _jpAll[j]] = [_jpAll[j], _jpAll[i]];
       }
-      window._japanShuffleBag = _jpAll;
+      window._japanShuffleBag = _lxpsQUnseenFirst(_jpAll);   // ★ v5.665.0 沒答對過的排前面
       try{ log(`📚 [日本關] 題庫已重新洗牌,共 ${_jpAll.length} 題,下一輪前保證不重複。`); }catch(_){}
     }
     // 進一步過濾掉本場已抽的(_miniQuizUsedIds,同場小怪戰不重複);
@@ -73339,7 +73369,7 @@ function _advMiniQuizAsk(onDone) {
   if(!Array.isArray(window._miniRecentQuestionIds)) window._miniRecentQuestionIds = [];
   const _miniRecent = window._miniRecentQuestionIds;
   const _fresh = pool.filter(p => !_miniRecent.includes(p.id));
-  const _candidates = _fresh.length ? _fresh : pool;
+  const _candidates = _lxpsQUnseen(_fresh.length ? _fresh : pool);   // ★ v5.665.0 沒答對過的先出
   const q = _candidates[Math.floor(Math.random() * _candidates.length)];
   if(!q){ if(onDone) onDone(); return; }
   // 維護近期佇列:隨 pool 大小動態調整 window

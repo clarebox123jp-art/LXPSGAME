@@ -31304,6 +31304,51 @@
         const arr = Array.from(set);
         return { changed: changed, n: arr.length, s: arr.join(',') };
       }
+      // ════════════════════════════════════════════════════════════════
+      // ★ v5.665.0(2026-12-09・老師「為了讓玩家更快達到不重複2000題的UR獎勵,存檔時紀錄玩家做過的題目編號,
+      //   優先出現還沒做過的題目(尤其是隨機題目的知識王、龍王戰、秘林迷宮)」)
+      //   ・「做過的題號」直接用上面 quizUC.s(答對過的題鍵,雲端只由 flushNow 交易聯集長大)⇒ 不另存第二份、
+      //     存檔格式完全不變(舊存檔免升級)、換裝置登入讀 quizUC.s 就回來、舊資料只會聯集不會蓋掉。
+      //   ・記憶體 Set＋本機快取 localStorage lxps_qseen_<uid>(只聯集;登入前/斷線時也能用)＋暫存中答對的題。
+      //   ・出題端用 window._quizAcc.seenHas(q):同條件下沒答對過的先出;全部答對過才回一般隨機。
+      //     答錯的題目不算「做過」(還沒算進 2000 題),之後仍會優先出現,答對才算數。
+      // ════════════════════════════════════════════════════════════════
+      let _seenUid = '', _seen = new Set(), _seenSaveT = 0;
+      function _seenLsKey(uid){ return 'lxps_qseen_' + uid; }
+      function _seenEnsure(){
+        const uid = window._gUserId || '';
+        if(uid !== _seenUid){
+          _seenUid = uid; _seen = new Set();
+          if(_seenSaveT){ clearTimeout(_seenSaveT); _seenSaveT = 0; }
+          if(uid){
+            try{ const r = localStorage.getItem(_seenLsKey(uid)); if(r) r.split(',').forEach(function(k){ if(k) _seen.add(k); }); }catch(_){}
+            try{ _readPend(uid).forEach(function(p){ if(p && p.ok && p.k){ const kk = _ucKey(p.k); if(kk) _seen.add(kk); } }); }catch(_){}
+          }
+        }
+        return uid;
+      }
+      // 本機快取:localStorage 依「目前登入帳號」分 key(index.html 包裝),所以只在帳號沒換時寫;
+      //   讀雲端/送出後的整批併入當下就寫(now),單題答對 1.5 秒合併寫一次。
+      function _seenWriteNow(){
+        const uid = _seenUid; if(!uid || uid !== window._gUserId) return;
+        try{ localStorage.setItem(_seenLsKey(uid), Array.from(_seen).slice(-9000).join(',')); }catch(_){}
+      }
+      function _seenPersist(now){
+        if(now){ if(_seenSaveT){ clearTimeout(_seenSaveT); _seenSaveT = 0; } _seenWriteNow(); return; }
+        if(_seenSaveT) return;
+        _seenSaveT = setTimeout(function(){ _seenSaveT = 0; _seenWriteNow(); }, 1500);
+      }
+      function _seenAddStr(uid, str){
+        if(!uid || typeof str !== 'string' || !str || _seenEnsure() !== uid) return;
+        const n0 = _seen.size;
+        str.split(',').forEach(function(k){ if(k) _seen.add(k); });
+        if(_seen.size !== n0) _seenPersist(true);
+      }
+      function seenHas(q){
+        try{ if(!q || !_seenEnsure()) return false; const kk = _ucKey(qKey(q)); return !!kk && _seen.has(kk); }catch(_){ return false; }
+      }
+      function seenCount(){ try{ return _seenEnsure() ? _seen.size : 0; }catch(_){ return 0; } }
+
       // 讀自己的不重複答對題數與領取記號(獎章頁/登入補檢查用)
       async function readUc(){
         const uid = window._gUserId; if(!uid || !_fbDb) return null;
@@ -31316,6 +31361,7 @@
           // ★ v5.389.0 s = 答對過的題鍵串(獎章「📊 我的答題數」依題庫分類用);還沒建立時用本週答對的題鍵
           let ks = (u && typeof u.s === 'string') ? u.s : '';
           if(!u && d.quizAcc && d.quizAcc.wq){ ks = Object.keys(d.quizAcc.wq).filter(function(k){ return d.quizAcc.wq[k] === 1; }).map(_ucKey).join(','); }
+          try{ _seenAddStr(uid, ks); }catch(_){}   // ★ v5.665.0 雲端答對過的題號 ⇒ 優先出沒答對過的題
           return { n: n, s: ks, rw: (u && u.rw && typeof u.rw === 'object') ? u.rw : {}, has: !!u };
         }catch(e){ console.warn('[不重複答對] readUc 失敗', e); return null; }
       }
@@ -31354,6 +31400,7 @@
           // ★ v5.582.0 每題作答給一個編號 i ⇒ 雲端記得最近送過的編號(quizAcc.ids),兩個分頁/主程式+小遊戲同時送也不會重複計算
           p.push({ k: k, s: _normSubj(q.subject), ok: ok ? 1 : 0, w: getWeekKey(), t: Date.now(), src: src || '', i: _accItemId() });
           _writePend(uid, p);
+          if(ok){ try{ if(_seenEnsure() === uid){ const kk = _ucKey(k); if(kk && !_seen.has(kk)){ _seen.add(kk); _seenPersist(); } } }catch(_){} }   // ★ v5.665.0
           if(_timer) clearTimeout(_timer);
           _timer = setTimeout(function(){ _timer = 0; flushNow().catch(function(){}); }, p.length >= 15 ? 500 : 15000);
         }catch(e){ console.warn('[答對率] record 失敗', e); }
@@ -31397,12 +31444,13 @@
               if(uc.changed){ upd['quizUC.v'] = 1; upd['quizUC.n'] = uc.n; upd['quizUC.s'] = uc.s; upd['quizUC.at'] = Date.now(); }
               if(snap.exists()) tx.update(PRIV_DOC(uid), upd);
               else tx.set(PRIV_DOC(uid), { uid: uid, quizAcc: nqa, quizUC: { v: 1, n: uc.n, s: uc.s, at: Date.now() } });
-              return { wa: wa, wc: wc, wk: curWk, ucN: uc.n };
+              return { wa: wa, wc: wc, wk: curWk, ucN: uc.n, ucS: uc.s };
             });
             // 只移除這次送出的(送出途中又答的題目保留)
             const now = _readPend(uid);
             _writePend(uid, _accRemoveSent(now, pend));
             // ★ v5.389.0 不重複答對題數 → 獎章檢查(game_adv.js window._quizUcCheck;內部自己守門)
+            try{ if(res && res.ucS) _seenAddStr(uid, res.ucS); }catch(_){}   // ★ v5.665.0 交易後的雲端題號(含小遊戲/別台裝置答對的)
             try{ if(res && typeof res.ucN === 'number'){ window._quizUcN = res.ucN; if(typeof window._quizUcCheck === 'function') window._quizUcCheck(res.ucN); } }catch(_eUc){}
           }
           // 排行榜格子:每人最多 3 分鐘寫一次(本週第一次立即);管理員不上榜
@@ -31614,7 +31662,8 @@
         getTopN: getTopN, getMyRank: getMyRank, awardByRank: _awardByRank,
         trySettleLastWeek: trySettleLastWeek, claimMyAward: claimMyAward,
         adminLookup: adminLookup, adminWeekAll: adminWeekAll, getWeekKey: getWeekKey,
-        UC_CAP: UC_CAP, readUc: readUc, claimUc: claimUc, setUcTid: setUcTid   // ★ v5.389.0 不重複答對題數(獎章)
+        UC_CAP: UC_CAP, readUc: readUc, claimUc: claimUc, setUcTid: setUcTid,   // ★ v5.389.0 不重複答對題數(獎章)
+        seenHas: seenHas, seenCount: seenCount   // ★ v5.665.0 答對過的題號(出題優先出沒答對過的)
       };
       console.log('[答對率] ✅ 各科答對率＋每週答對率排行模組已掛載');
     })();

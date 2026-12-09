@@ -1860,24 +1860,32 @@ function gainSeed(why){if(S0&&S0.tut)return;const S=S0;const got=st=>{if(!st||!S
  if(PAY){try{BR.gainSeed(why).then(got).catch(()=>{})}catch(e){}return}
  const st=rollStar();seedInv=seedsGet();seedInv[st-1]++;seedsSet(seedInv);got(st)}
 function nextQ(easy){const pool=QDB[curSub()]||QDB['自然'];let c=pool.map((q,i)=>i).filter(i=>!qUsed.has(i));if(!c.length){qUsed.clear();c=pool.map((q,i)=>i)}
- if(easy){const e=c.filter(i=>pool[i][3]==='沒自信');if(e.length)c=e}const i=c[Math.floor(Math.random()*c.length)];qUsed.add(i);return pool[i]}
+ if(easy){const e=c.filter(i=>pool[i][3]==='沒自信');if(e.length)c=e}
+ /* ★ v5.665.0 老師 12-09：沒答對過的題目先出(主遊戲雲端「答對過的題號」，全部答對過才回一般隨機) */
+ if(BR&&BR.qSeen){try{const u=c.filter(i=>!BR.qSeen(pool[i][0],curSub()));if(u.length)c=u}catch(e){}}
+ const i=c[Math.floor(Math.random()*c.length)];qUsed.add(i);return pool[i]}
+/* ★ v5.665.0 正式版答題記進主遊戲答對率／不重複答對題數(2000 題 UR)；試玩體驗版不記 */
+function mzRec(q,ok){if(!PAY||!BR||!BR.qRecord||!q)return;try{BR.qRecord(q[0],curSub(),!!ok)}catch(e){}}
 let modalCanClose=false;
 /* 答對：答對音效＋能量獎勵音效(有回血祝福再加治療音效) */
 function qSnd(){advSfx('sfx-quiz-correct',.7);advSfx('sfx-reward-energy',.55,350);if(blessing.quizHeal)advSfx('sfx-heal',.5,500)}
 function quiz(n,title,rar,cb){let k=0;S0.qAll;
  function ask(){const q=nextQ(rar===0);const opts=q[1].map((s,i)=>({s,i})).sort(()=>Math.random()-.5);
   advSfx('sfx-gentle',.45);showModal(`<h2>${title}</h2><p>${n>1?`第 ${k+1}／${n} 題（要連續答對）`:(quiz.hint||'答對就打開')}　<span style="color:#668;font-size:13px">科目：${curSub()}${planted?'（種子鎖定）':''}</span></p><div class="q">${esc(q[0])}</div><div class="ch">${opts.map(o=>`<button data-i="${o.i}">${esc(o.s)}</button>`).join('')}</div><p id="qres"></p>`,false);
-  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];S0.qAll++;$('mbox').querySelectorAll('.ch button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.style.borderColor='#1f7a45',x.style.background='#e6f6ea'});
+  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];S0.qAll++;mzRec(q,ok);$('mbox').querySelectorAll('.ch button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.style.borderColor='#1f7a45',x.style.background='#e6f6ea'});
    if(ok){qSnd();S0.qOk++;S0.en=Math.min(10,S0.en+2*blessing.enMul);if(blessing.quizHeal)S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*blessing.quizHeal,1)});k++;
     if(k>=n){$('qres').innerHTML='<span class="ok">答對了！能量 +2</span>';setTimeout(()=>{closeModal();cb(true)},650)}else{$('qres').innerHTML='<span class="ok">答對了！下一題…</span>';setTimeout(ask,650)}}
    else{advSfx('sfx-quiz-wrong',.7);b.style.borderColor='#b3261e';b.style.background='#fdecea';$('qres').innerHTML='<span class="ng">答錯了。</span>正確答案是「'+esc(q[1][q[2]])+'」。鎖住 20 秒後再換一題試試。<div class="row"><button class="mb pri" id="qok">知道了</button></div>';$('qok').onclick=()=>{closeModal();cb(false)}}})}
  ask()}
-function matchGame(cb){advSfx('sfx-gentle',.45);const pool=QDB[curSub()]||QDB['自然'];let c=pool.filter(q=>q[1][q[2]].length<=12&&q[0].length<=46);if(c.length<3)c=pool;const qs=c.slice().sort(()=>Math.random()-.5).slice(0,3);
+function matchGame(cb){advSfx('sfx-gentle',.45);const pool=QDB[curSub()]||QDB['自然'];let c=pool.filter(q=>q[1][q[2]].length<=12&&q[0].length<=46);if(c.length<3)c=pool;const mzSh=a=>a.slice().sort(()=>Math.random()-.5);let qs;
+ /* ★ v5.665.0 沒答對過的題目先放進配對(不夠 3 題才補答對過的) */
+ if(BR&&BR.qSeen){try{const u=[],s=[];c.forEach(q=>(BR.qSeen(q[0],curSub())?s:u).push(q));qs=mzSh(u).concat(mzSh(s)).slice(0,3)}catch(e){qs=null}}
+ if(!qs||qs.length<3)qs=mzSh(c).slice(0,3);
  const ans=qs.map((q,i)=>({i,s:q[1][q[2]]})).sort(()=>Math.random()-.5);let sel=-1,got=0;
  showModal(`<h2>${PUZD.match}</h2><p>先點左邊的題目，再點右邊對的答案。<span style="color:#668;font-size:13px">科目：${curSub()}</span></p><div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px"><div class="ch" id="mq">${qs.map((q,i)=>`<button data-i="${i}" style="font-size:14px">${esc(q[0])}</button>`).join('')}</div><div class="ch" id="ma">${ans.map(a=>`<button data-i="${a.i}" style="text-align:center">${esc(a.s)}</button>`).join('')}</div></div><p id="qres"></p>`,false);
  const qb=[...$('mq').children],ab=[...$('ma').children];
  qb.forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=+b.dataset.i;qb.forEach(x=>{if(!x.disabled)x.style.borderColor=''});b.style.borderColor='#2f7fd0'});
- ab.forEach(b=>b.onclick=()=>{if(b.disabled||sel<0)return;S0.qAll++;const i=+b.dataset.i;
+ ab.forEach(b=>b.onclick=()=>{if(b.disabled||sel<0)return;S0.qAll++;const i=+b.dataset.i;mzRec(qs[sel],i===sel);
   if(i===sel){qSnd();S0.qOk++;S0.en=Math.min(10,S0.en+2*blessing.enMul);if(blessing.quizHeal)S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*blessing.quizHeal,1)});[qb[sel],b].forEach(x=>{x.disabled=true;x.style.background='#e6f6ea';x.style.borderColor='#1f7a45';x.classList.add('mdone')});sel=-1;got++;
    if(got>=3){$('qres').innerHTML='<span class="ok">全部配對成功！</span>';setTimeout(()=>{closeModal();cb(true)},700)}}
   else{b.style.borderColor='#b3261e';b.style.background='#fdecea';[...qb,...ab].forEach(x=>x.disabled=true);advSfx('sfx-quiz-wrong',.7);$('qres').innerHTML='<span class="ng">配錯了。</span>「'+esc(qs[sel][0])+'」的答案是「'+esc(qs[sel][1][qs[sel][2]])+'」。石碑鎖住 20 秒後換一組。<div class="row"><button class="mb pri" id="qok">知道了</button></div>';$('qok').onclick=()=>{closeModal();cb(false)}}})}
