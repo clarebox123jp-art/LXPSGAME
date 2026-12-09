@@ -690,9 +690,9 @@ const BLK=[
  {id:'brook',n:'小溪木橋',m:['...........','~~~~===~~~~','~~~~===~~~~','...........','...........','...........','.r.......r.','~~o~~~~~o~~','...........']}
 ];
 const BLK_RIVER=['meadow','rocks','swamp','cross','tea'];
-/* ★ 12-08 老師：房間改用 Gemini 畫的整張場景圖(img/sc_*.webp)，每張背景都不同、道路分岔不同；可走範圍照圖一格一格標(# 樹叢岩壁 . 草地 p 路 ~ 深水 s 淺水 = 橋 ^ 高台 + 石階)。
+/* ★ 12-08 老師：房間改用 Gemini 畫的整張場景圖(img/sc_*.webp)，每張背景都不同、道路分岔不同；可走範圍照圖一格一格標(# 樹叢岩壁 . 草地 p 路 ~ 深水 s 淺水 = 橋 ^ 高台 + 石階 f 竹林/樹木邊緣：可以走進去，會被前景的竹葉樹葉擋住 ★ v5.658.0)。
    ex＝這張圖四邊哪些出口畫得出來(N E S W)，房間只抽得到出口相容的圖；沒開的出口用樹叢擋住。舊存檔(沒有 scv)照舊用地磚。 */
-const SCNE=[{id:'s01',n:'竹林小徑',ex:'NESW',m:["#####...#####", "####..p..####", "###..pp...###", "#..##p#.#....", ".pppppp.##...", "pp.....#pp#pp", "..###..#ppp..", "#.###.ppp.pp.", "#####.p.....#", "###...p.#####", "#####.p.#####"]},{id:'s02',n:'茶園梯田',ex:'NESW',m:["#####.pp#####", "######pp#####", "#######p#####", "###..^^p#.###", ".pppp#+pp....", "pp...pppppppp", "#####..p#####", "#####..p#####", "#####pp.#####", "#####p..#####", "#####pp.#####"]},{id:'s03',n:'山澗溪谷',ex:'NESW',m:["######pp#####", "####..p..####", "#~~..pp..####", "#~~~.p.p.####", ".ppp.p.#####.", "pp..pppp....p", "#.##.pppppppp", "#.##.p.p.#.##", "#~~~~~==~~~##", "#~~~~pp~~~.##", "#####pp######"]},{id:'s04',n:'霧瀑峽谷',ex:'ESW',m:["######~######", "##^^^^~######", "#####+~~#####", "#....+~~....#", ".ppp..~~.ppp.", "pp..pp.~.p.pp", ".....pp==....", "#.^+..~==~~.#", "##^^+..pp..##", "####+.pp..###", "######pp#####"]},{id:'s05',n:'古林遺跡',ex:'NESW',m:["#####.pp#####", "#####pp######", "##.ppp.##.###", "##.ppp.##..##", "pppppp..pppp.", "p...ppppppppp", ".##.##.p...#.", "#.##..p..^^^.", "#..#.pp..#+#.", "###..pp...+..", "#####pp######"]},{id:'s06',n:'土地公廟',ex:'ESW',m:["######p######", "#####^+^#####", "###..^#^.####", "#....^^^..###", "..p..+#+.....", "..ppppppppppp", "#..p..pppppp.", "#.^+..pp....#", "##^^+.pp.####", "####+.pp.####", "######pp#####"]}];let SCN_ON=1;const SCN_D='NESW';
+const SCNE=[{id:'s01',n:'竹林小徑',ex:'NESW',m:["#####...#####", "###f..p..f###", "#ff..pp...ff#", "#..##p#.f....", ".pppppp.##...", "pp.....fpp#pp", "..fff..#ppp..", "#.###.ppp.pp.", "#f###.p.....#", "###...p.ffff#", "#####.p.#####"]},{id:'s02',n:'茶園梯田',ex:'NESW',m:["#####.pp#####", "######pp#####", "#######p#####", "###..^^p#.###", ".pppp#+pp....", "pp...pppppppp", "#####..p#####", "#####..p#####", "#####pp.#####", "#####p..#####", "#####pp.#####"]},{id:'s03',n:'山澗溪谷',ex:'NESW',m:["######pp#####", "###f..p..####", "#~~..pp..####", "#~~~.p.p.####", ".ppp.p.#####.", "pp..pppp####p", "#.##.pppppppp", "#.##.p.p.#.f#", "#~~~~~==~~~##", "#~~~~pp~~~.##", "#####pp######"]},{id:'s04',n:'霧瀑峽谷',ex:'ESW',m:["######~######", "##^^^^~######", "#####+~~#####", "#....+~~....#", ".ppp..~~.ppp.", "pp..pp.~.p.pp", ".....pp==....", "#.^+..~==~~.#", "##^^+..pp..f#", "####+.pp..f##", "######pp#####"]},{id:'s05',n:'古林遺跡',ex:'NESW',m:["#####.pp#####", "#####pp######", "##.ppp.##.###", "##.ppp.##..##", "pppppp..pppp.", "p...ppppppppp", ".##.##.p...#.", "#.##..p..^^^.", "#..#.pp..#+#.", "###..pp...+..", "#####pp######"]},{id:'s06',n:'土地公廟',ex:'ESW',m:["######p######", "#####^+^#####", "###..^#^.####", "#....^^^..###", "..p..+#+.....", "..ppppppppppp", "#..p..pppppp.", "#.^+..pp....#", "##^^+.pp.fff#", "####+.pp.####", "######pp#####"]}];let SCN_ON=1;const SCN_D='NESW';
 /* 老師 12-07：地圖上的圖全部用 Gemini 生成（img/t_*.webp），一格一格照地圖鋪，所以圖和可走範圍 100% 對準。程式只負責擺放，不再自己畫地磚。 */
 function genLevel(seed,dim){const dm=dim||(TUTL?[7,5]:MZ_DIM);setDims(dm[0],dm[1]);let k=0,L0;do{L0=genLevel0(seed+k*7919);k++}while(!L0.ok&&k<20);L0.seed=seed;L0.scv=SCN_ON&&!TUTL?1:0;L0.tries=k;L0.dim=dm.slice();return L0}
 function genLevel0(seed){
@@ -721,11 +721,16 @@ function genLevel0(seed){
  let sbag=[];const scPick=m=>{if(TUTL)return SCNE.find(x=>x.id===TUT_SC[m.rx]);const ok=s=>[0,1,2,3].every(d=>!m.o[d]||s.ex.includes(SCN_D[d]));if(m.kind==='boss'){const sb=SCNE.find(x=>x.id==='s05'&&ok(x));if(sb)return sb}for(let k=0;k<2;k++){if(!sbag.length)sbag=SCNE.map((x,i)=>i).sort(()=>r()-.5);for(let j=sbag.length-1;j>=0;j--){const c=SCNE[sbag[j]];if(ok(c)){sbag.splice(j,1);return c}}sbag=[]}return SCNE.find(ok)};
  if(SCN_ON||TUTL)rooms.forEach(m=>{if(m.kind==='void')return;const sc=scPick(m);if(!sc)return;m.sc=sc.id;m.blk='sc';m.bn=sc.n;const ox=m.rx*CW,oy=m.ry*CH;
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){let ch=sc.m[y][x];if((x===0||y===0||x===CW-1||y===CH-1))ch='#';let v=G,h=0;
-   switch(ch){case '#':v=W;break;case '~':v=D;break;case 's':v=S;break;case 'p':v=P_;break;case 'o':v=ST;break;case '=':v=B;break;case '^':h=1;break;case '+':v=STR;h=1;break}
+   switch(ch){case '#':v=W;break;case 'f':v=G;break;case '~':v=D;break;case 's':v=S;break;case 'p':v=P_;break;case 'o':v=ST;break;case '=':v=B;break;case '^':h=1;break;case '+':v=STR;h=1;break}
    set(ox+x,oy+y,v);e[(oy+y)*WW+ox+x]=h}
   m.shut=[0,1,2,3].filter(d=>!m.o[d]&&sc.ex.includes(SCN_D[d]));
   if(m.o[0])for(let x=5;x<=7;x++)set(ox+x,oy,sc.m[0][x]==='p'?P_:G);if(m.o[2])for(let x=5;x<=7;x++)set(ox+x,oy+CH-1,sc.m[CH-1][x]==='p'?P_:G);
   if(m.o[3])for(let y=4;y<=6;y++)set(ox,oy+y,sc.m[y][0]==='p'?P_:G);if(m.o[1])for(let y=4;y<=6;y++)set(ox+CW-1,oy+y,sc.m[y][CW-1]==='p'?P_:G)});
+ /* ★ v5.658.0 老師 12-09「看得到的路卻過不去」：兩間相連的場景房，交界那一排如果兩邊圖上都是草地/路，就整段打通(不只中間三格)，看起來自然接起來 */
+ rooms.forEach(m=>{if(!m.sc)return;const sa=SCNE.find(x=>x.id===m.sc),ox=m.rx*CW,oy=m.ry*CH,okc=c=>c==='.'||c==='p';
+  [1,2].forEach(d=>{if(!m.o[d])return;const n=R_(m.rx+DIR[d][0],m.ry+DIR[d][1]);if(!n||!n.sc)return;const sb=SCNE.find(x=>x.id===n.sc);
+   if(d===1){for(let y=1;y<CH-1;y++){const ca=sa.m[y][CW-1],cb=sb.m[y][0];if(okc(ca)&&okc(cb)&&okc(sa.m[y][CW-2])&&okc(sb.m[y][1])){set(ox+CW-1,oy+y,ca==='p'?P_:G);set(ox+CW,oy+y,cb==='p'?P_:G)}}}
+   else{for(let x=1;x<CW-1;x++){const ca=sa.m[CH-1][x],cb=sb.m[0][x];if(okc(ca)&&okc(cb)&&okc(sa.m[CH-2][x])&&okc(sb.m[1][x])){set(ox+x,oy+CH-1,ca==='p'?P_:G);set(ox+x,oy+CH,cb==='p'?P_:G)}}}})});
  rooms.forEach(m=>{if(m.kind==='void'||m.sc)return;let b;if(m.kind||TUTL)b=BLK[0];else if(m.rx===rc){{const id=BLK_RIVER[Math.floor(r()*BLK_RIVER.length)];b=BLK.find(x=>x.id===id)}}else b=draw();m.blk=b.id;m.bn=b.n;
   const ox=m.rx*CW,oy=m.ry*CH;
   for(let y=0;y<9;y++)for(let x=0;x<11;x++){const ch=m.kind==='boss'?(b.m[y][x]==='#'?'#':'.'):b.m[y][x];const X=ox+1+x,Y=oy+1+y;let v=G,h=0;
@@ -993,7 +998,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOu
  if(e.down)a*=1.5;if(e.st.vuln&&!o.dot)a*=1+(e.st.vuln.v||.25);if(e.st.sleep&&e.boss)a*=1.5;if(e.boss&&e.tired)a*=1+.2*e.tired;if(e.boss&&e.fitD)a*=e.fitD;if(o.blk&&!e.down){a*=.5;addTxt(e.x,e.y-e.d.h-26,'格擋','#9fd0ff');advSfx('sfx-guard',.6)}if(o.pierced)addTxt(e.x,e.y-e.d.h-26,'貫穿格擋','#ffb020');if(o.back)addTxt(e.x,e.y-e.d.h-44,'背擊！','#ff9a3c');
  if(e.st.shield&&!o.dot&&!o.ignore){const ab=Math.min(e.st.shield.v,a);e.st.shield.v-=ab;a-=ab;if(e.st.shield.v<=0)delete e.st.shield}
  a=Math.max(o.dot?1:1,Math.round(a));e.hp-=a;e.hurt=.18;
- if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);sfx(o.crit?'crit':'hit');
+ if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);hitSnd(e,o);
   if(!e.boss&&!e.napping){const kb=(o.fin?22:o.skill?14:7)*(o.crit?1.4:1)*(e.el?.6:1);const ka=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<4;i++)stepE(e,Math.cos(ka)*kb/4,Math.sin(ka)*kb/4)}
   fx({k:'spark',x:e.x,y:e.y-(e.gh||0)*12-e.d.h*.5,c:o.crit?'#ffb020':'#fff',life:.22})}
  addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,(o.crit?'暴擊 ':'')+a,o.dot?'#c9f':o.crit?'#ffb020':'#fff',o.crit||a>80);
@@ -1062,7 +1067,7 @@ function doAttack(){const h=hero();if(!folCtx())S0.lastAtkT=time;if(h.st.rest){t
  if(h.d.melee){S0.combo=(S0.comboT>0?S0.combo+1:0)%3;S0.comboT=.7;S0.atkT=recOf(h,.3);h.atkA=.3;const fin=S0.combo===2;const mul=fin?.9:.5;
   if(tg&&dist(S0.x,S0.y,tg.x,tg.y)>70&&dist(S0.x,S0.y,tg.x,tg.y)<200){const ang=Math.atan2(tg.y-S0.y,tg.x-S0.x);tryMove(Math.cos(ang)*28,Math.sin(ang)*28)}
   const ang=tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):(S0.face>0?0:Math.PI);
-  for(let i=0;i<twice;i++)S0.sched.push({t:.08+i*.12,f:()=>{sfx('swing');fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:fin?'#ffe680':'#fff'});
+  for(let i=0;i<twice;i++)S0.sched.push({t:.08+i*.12,f:()=>{swingSnd(h,fin);fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:fin?'#ffe680':'#fff'});
    enemiesNear(S0.x,S0.y,92).forEach(e=>{const ea=Math.atan2(e.y-S0.y,e.x-S0.x);let da=Math.abs(((ea-ang)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1.2||dist(S0.x,S0.y,e.x,e.y)<36){dmgEnemy(e,naAtk(h)*mul,{normal:1,fin});if(h.k==='flute'&&Math.random()<.5)addSt(e,'confuse',1)}})}});
  }else{S0.atkT=recOf(h,.42);h.atkA=.25;if(!tg){fx({k:'ring',x:S0.x,y:S0.y-30,r:20,c:'#fff'});return}
   for(let i=0;i<twice;i++)S0.sched.push({t:i*.12,f:()=>shoot(tg,naAtk(h)*.75,{normal:1},h.k==='bball'?'#ff9a3c':'#9fe8ff',h.k==='flute')})}}
@@ -1081,7 +1086,7 @@ function pjDraw(p){if(p.k===undefined){const t=S0.team[p.act!=null?p.act:S0.ai];
  const gd=ctx.createRadialGradient(0,0,1,0,0,w*.55);gd.addColorStop(0,'rgba(255,255,255,.35)');gd.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gd;ctx.beginPath();ctx.arc(0,0,w*.55,0,7);ctx.fill();
  const ang=Math.atan2(p.vy,p.vx);ctx.rotate(ang);ctx.drawImage(im,-w*.62,-h/2,w,h)
  ctx.restore();return true}
-function shoot(tg,dmg,o,c,flute){const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,r:12,own:'p',dmg,o,c,life:1.2,tg,flute})}
+function shoot(tg,dmg,o,c,flute){const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);o=Object.assign({hs:shotSnd(hero())},o);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,r:12,own:'p',dmg,o,c,life:1.2,tg,flute})}
 function useSkill(n,mul){const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}
  if(h.cd[n]>0){toast(s.n+' 冷卻中 '+Math.ceil(h.cd[n])+' 秒');return}
  const ok=SK[h.k][n](h);if(ok===false)return;try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}h.cd[n]=cdOf(h,s.c*R)*((mul||1)>1?1.5:1);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
@@ -1128,13 +1133,78 @@ function bgmTick(){const now=performance.now(),dt=Math.min(.1,(now-(bgmLast||now
   if(on&&a.paused&&!(a.ended&&!a.loop&&!BGM_KEEP.includes(k))&&now>a._try){a._try=now+1000;a.play().catch(()=>{})}
   a._v=Math.max(0,Math.min(1,a._v+(tg-a._v)*Math.min(1,dt*(on?2.5:4))));if(a._g)a._g.gain.value=a._v;else a.volume=a._v;
   if(!on&&!a.paused&&a._v<.01){a.pause();a._v=0;if(a._g)a._g.gain.value=0}}}
-function advK(k){if(k==='swing'){const h=S0&&hero();return advSfx(h&&h.d.melee?'sfx-sword':'sfx-shoot',.32)}const m=ADVK[k];return !!m&&advSfx(m[0],m[1])}
-/* 腳步聲(荒島)：走路＝屋內走路.mp3、跑步＝跑.mp3，循環播放，真的有移動才播 */
-const STEP_SRC={w:'../minigame/audio/'+encodeURIComponent('屋內走路')+'.mp3',r:'../'+encodeURIComponent('跑')+'.mp3'};let stepK='',stepNode=null,stepPX=0,stepPY=0;
-function stepSync(k){if(!sndOn)k='';if(k===stepK)return;stepK=k;if(stepNode){try{stepNode.stop()}catch(e){}stepNode=null}if(!k)return;
- advBuf(STEP_SRC[k]).then(b=>{if(!b||stepK!==k||stepNode)return;const a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;g.gain.value=k==='r'?.45:.55;s.connect(g);g.connect(a.destination);s.start();stepNode=s})}
-function stepTick(){if(!S0||paused||S0.dead){stepSync('');return}const mv=Math.hypot(S0.x-stepPX,S0.y-stepPY);stepPX=S0.x;stepPY=S0.y;
- stepSync(S0.moving&&mv>.3&&mv<60&&!(S0.air>0)&&!(S0.roll>0)?(S0.moving===2?'r':'w'):'')}
+function advK(k){if(k==='swing'){cbS('swing',S0&&S0.x,.8);return true}const m=ADVK[k];return !!m&&advSfx(m[0],m[1])}
+/* ★ v5.658.0 腳步聲重做(老師 12-09：用屋內走路的錄音不對)：
+   每一步跟走路動畫同步(走路 8 格/秒、跑步 11 格/秒，4 格一輪踩兩步)，聲音照腳下地面變：
+   草地＝沙沙、泥土路＝沙礫、木橋＝咚咚木頭聲、淺水＝啪啦水聲、石頭/石階＝喀喀、泥沼＝啵唧；左右腳音高略不同；跳起落地有一聲。 */
+const FSB={};let fsPh=-1,fsAir=0,fsFoot=0;
+function fsMk(kind){const a=acx(),sr=a.sampleRate;const out=[];
+ const bq=(d,type,f,Q)=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*Q),cs=Math.cos(w);let b0,b1,b2,a0=1+al,a1=-2*cs,a2=1-al;
+  if(type==='lp'){b0=(1-cs)/2;b1=1-cs;b2=(1-cs)/2}else if(type==='hp'){b0=(1+cs)/2;b1=-(1+cs);b2=(1+cs)/2}else{b0=al;b1=0;b2=-al}
+  let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<d.length;i++){const x=d[i],y=(b0*x+b1*x1+b2*x2-a1*y1-a2*y2)/a0;x2=x1;x1=x;y2=y1;y1=y;d[i]=y}return d};
+ const nz=n=>{const d=new Float32Array(n);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return d};
+ for(let v=0;v<4;v++){const dur={grass:.17,dirt:.13,wood:.16,water:.26,stone:.09,mud:.2}[kind]||.15,n=Math.floor(sr*dur),b=a.createBuffer(1,n,sr),o=b.getChannelData(0),r=.9+Math.random()*.2;
+  const env=(i,at,dc)=>{const t=i/sr;return t<at?t/at:Math.exp(-(t-at)/dc)};
+  if(kind==='grass'){const x=bq(bq(nz(n),'bp',2300*r,.7),'hp',900,.7),y=bq(nz(n),'bp',4200*r,1.2);for(let i=0;i<n;i++){const t=i/sr;o[i]=x[i]*env(i,.006,.045)+y[i]*.35*env(i,.03,.05)*(t>.02?1:0)+Math.sin(2*Math.PI*85*t)*.35*Math.exp(-t/.025)}}
+  else if(kind==='dirt'){const x=bq(nz(n),'bp',1300*r,.9);for(let i=0;i<n;i++){const t=i/sr;const grit=Math.random()<.04?(Math.random()*2-1)*1.6:0;o[i]=(x[i]+grit*.6)*env(i,.004,.035)+Math.sin(2*Math.PI*95*t)*.55*Math.exp(-t/.03)}bq(o,'lp',5200,.7)}
+  else if(kind==='wood'){const x=bq(nz(n),'bp',900*r,3);for(let i=0;i<n;i++){const t=i/sr;o[i]=(Math.sin(2*Math.PI*155*r*t)*.9+Math.sin(2*Math.PI*330*r*t)*.4)*Math.exp(-t/.05)+x[i]*.5*env(i,.002,.015)}}
+  else if(kind==='water'){const x=bq(nz(n),'hp',900,.7),y=bq(nz(n),'bp',1800*r,1.5);for(let i=0;i<n;i++){const t=i/sr;let bub=0;if(t>.03)bub+=Math.sin(2*Math.PI*(600+t*4000)*r*t)*Math.exp(-(t-.03)/.03)*.35;o[i]=x[i]*env(i,.01,.06)*.8+y[i]*env(i,.04,.07)*.6+bub}}
+  else if(kind==='stone'){const x=bq(nz(n),'hp',2800,.8);for(let i=0;i<n;i++){const t=i/sr;o[i]=x[i]*env(i,.001,.012)+Math.sin(2*Math.PI*230*r*t)*.45*Math.exp(-t/.02)}}
+  else{const x=bq(nz(n),'lp',520*r,.8);for(let i=0;i<n;i++){const t=i/sr;o[i]=x[i]*env(i,.015,.07)*1.4+Math.sin(2*Math.PI*(140-t*300)*t)*.5*Math.exp(-t/.06)}}
+  let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(o[i]));if(m)for(let i=0;i<n;i++)o[i]/=m;const fd=Math.min(n,Math.floor(sr*.008));for(let i=0;i<fd;i++)o[n-1-i]*=i/fd;out.push(b)}
+ return out}
+function fsKind(){const ti=tAt(S0.x,S0.y-4);return ti===B?'wood':ti===S||ti===D?'water':ti===ST||ti===STR||ti===LO?'stone':ti===M?'mud':ti===P_?'dirt':'grass'}
+function fsPlay(kind,vol){if(!sndOn)return;try{const a=acx(),bs=FSB[kind]||(FSB[kind]=fsMk(kind)),s=a.createBufferSource(),g=a.createGain();s.buffer=bs[(Math.random()*bs.length)|0];fsFoot^=1;s.playbackRate.value=(fsFoot?1.05:.95)*(.97+Math.random()*.06);g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+function stepSync(){}
+function stepTick(){if(!S0||paused||S0.dead){fsPh=-1;return}const mv=Math.hypot(S0.x-stepPX,S0.y-stepPY);stepPX=S0.x;stepPY=S0.y;
+ const air=S0.air>0;if(fsAir&&!air)fsPlay(fsKind(),.55);fsAir=air;
+ if(!(S0.moving&&mv>.3&&mv<60)||air||S0.roll>0){fsPh=-1;return}
+ const run=S0.moving===2,ph=Math.floor(time*(run?11:8)/2);if(ph!==fsPh){const first=fsPh<0;fsPh=ph;if(!first)fsPlay(fsKind(),run?.5:.38)}}
+let stepPX=0,stepPY=0;
+/* ★ v5.658.0 出手與打中音效(老師 12-09：揮武器、射箭、投擲、魔法彈、打擊都要有聲音)：程式即時合成，左右聲道照畫面位置；隊友、小怪的聲音小一點 */
+let CBN=null;const CBL={};
+function cbNoise(){if(!CBN){const a=acx(),n=a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;CBN=b}return CBN}
+function cbS(k,x,vol){if(!sndOn||!k)return;const now=performance.now();if(CBL[k]&&now-CBL[k]<45)return;CBL[k]=now;
+ try{const a=acx(),t=a.currentTime+.005,out=a.createGain();out.gain.value=(vol==null?1:vol)*.55;
+ if(x!=null&&a.createStereoPanner){const pn=a.createStereoPanner(),sx=((x-cam.x)*SC/VW)*2-1;pn.pan.value=Math.max(-.6,Math.min(.6,sx*.6));out.connect(pn);pn.connect(a.destination)}else out.connect(a.destination);
+ const nz=(d,type,f0,f1,Q,v,dl,at)=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t0=t+(dl||0);s.buffer=cbNoise();f.type=type;f.Q.value=Q||1;f.frequency.setValueAtTime(f0,t0);if(f1&&f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+(at||.005));g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(f);f.connect(g);g.connect(out);s.start(t0,Math.random()*.5);s.stop(t0+d+.03)};
+ const tn=(type,f0,f1,d,v,dl,at)=>{const o=a.createOscillator(),g=a.createGain(),t0=t+(dl||0);o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+(at||.004));g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+d+.03)};
+ const j=1+(Math.random()-.5)*.12;
+ switch(k){
+  case 'swing':nz(.17,'bandpass',600*j,2400*j,1.2,.9,0,.04);break;                                   /* 揮拳、揮棍：呼 */
+  case 'blade':nz(.14,'bandpass',1300*j,3800*j,1.6,.85,0,.03);tn('triangle',2700*j,2300*j,.13,.06,.04);break;   /* 揮刀劍：咻＋刃光 */
+  case 'swingH':nz(.26,'bandpass',350*j,1600*j,1.3,1,0,.06);nz(.2,'bandpass',2000,4200,2,.3,.05);break;   /* 重揮 */
+  case 'eSwing':nz(.18,'bandpass',450*j,1700*j,1.2,.8,0,.05);break;                                  /* 小怪揮擊 */
+  case 'bow':tn('triangle',220*j,110*j,.13,.7);nz(.03,'highpass',3200,3200,.7,.45);nz(.22,'bandpass',3400,1300,3,.4,.02,.02);break;   /* 弓：嘣＋箭咻 */
+  case 'throw':nz(.15,'bandpass',450*j,1500*j,1.3,.85,0,.04);tn('sine',320*j,200*j,.05,.25);break;     /* 投擲：呼 */
+  case 'mFire':nz(.32,'lowpass',1000,300,.8,.9,0,.02);tn('sine',170,420,.26,.35);break;               /* 火球：轟 */
+  case 'mBolt':tn('square',1900*j,300,.1,.16);tn('sawtooth',950,120,.16,.16,.02);nz(.09,'highpass',3200,3200,.7,.4);break;   /* 雷：滋 */
+  case 'mWater':tn('sine',500*j,1100*j,.12,.4);tn('sine',720*j,1450*j,.1,.3,.05);nz(.15,'bandpass',1200,2400,1,.3);break;   /* 水彈：啵啵 */
+  case 'mLight':[1318,1760,2093].forEach((f,i)=>tn('triangle',f*j,f*j,.26,.2,i*.03,.006));nz(.2,'highpass',5000,5000,.7,.14);break;   /* 光：叮鈴 */
+  case 'mDark':tn('sawtooth',160*j,70,.3,.2);tn('sine',330*j,110,.26,.35);nz(.25,'lowpass',600,200,.7,.3);break;   /* 暗：嗡 */
+  case 'mWind':nz(.3,'bandpass',600*j,2900*j,2.5,.85,0,.08);break;                                   /* 風：咻—— */
+  case 'mNote':tn('triangle',784*j,784*j,.12,.35);tn('triangle',1047*j,1047*j,.16,.35,.08);break;    /* 音符：叮咚 */
+  case 'mCode':[880,1320,990].forEach((f,i)=>tn('square',f*j,f*j,.04,.11,i*.045));break;            /* 程式：嗶嗶嗶 */
+  case 'magic':tn('sine',420*j,1500*j,.18,.45);tn('triangle',1800*j,2400*j,.15,.15,.03);nz(.15,'highpass',4000,4000,.7,.15);break;   /* 魔法彈：咻嗚 */
+  case 'eMagic':tn('sine',600*j,1300*j,.14,.3);nz(.12,'highpass',3500,3500,.7,.12);break;
+  case 'hBlade':nz(.1,'highpass',2400,2400,.8,.8);tn('sine',170,60,.09,.75);break;                   /* 砍中：唰 */
+  case 'hBlunt':tn('sine',150*j,50,.13,1);nz(.07,'lowpass',1000,400,.8,.75);break;                   /* 打中：碰 */
+  case 'hArrow':tn('square',330*j,110,.05,.28);nz(.05,'bandpass',1900,900,2,.6);tn('sine',120,60,.07,.6);break;   /* 箭射中：噗 */
+  case 'hMagic':[1047,1568].forEach((f,i)=>tn('triangle',f*j,f*.8*j,.18,.16,i*.02));nz(.12,'bandpass',2600,1200,1,.6);tn('sine',210,80,.1,.6);break;   /* 魔法彈炸開：啵 */
+  case 'hFire':nz(.26,'lowpass',1700,300,.7,1);tn('sine',110,45,.2,.7);break;                        /* 火炸開：轟 */
+ }}catch(e){}}
+const HBLADE=new Set(['sword','mjj','guard','assn','xue','hellg','vamp','qiongqi','samurai']);
+const PJSND={fire:['mFire','hFire'],ball:['throw','hBlunt'],note:['mNote','hMagic'],vnote:['mNote','hMagic'],paint:['throw','hBlunt'],code:['mCode','hMagic'],star:['mLight','hMagic'],plane:['throw','hBlunt'],leaf:['throw','hBlade'],
+ ofuda:['throw','hMagic'],wind:['mWind','hBlade'],holy:['mLight','hMagic'],plasma:['gun','hMagic'],bolt:['mBolt','hMagic'],water:['mWater','hMagic'],cannon:['gunBig','hFire'],sun:['mLight','hFire'],moon:['mLight','hMagic']};
+const ELSND={fire:'mFire',thunder:'mBolt',water:'mWater',light:'mLight',dark:'mDark',wind:'mWind',grass:'mWind',earth:'magic'};
+function sndOf(h){if(!h)return ['swing','hBlunt'];if(h.d.melee)return HBLADE.has(h.k)?['blade','hBlade']:['swing','hBlunt'];if(h.k==='archer')return ['bow','hArrow'];
+ const p=PJSND[HPJ[h.k]];if(p)return p;const e=ELSND[CHANT_EL[h.k]];return [e||'magic',e==='mFire'?'hFire':'hMagic']}
+function sndVol(){return folCtx()?.5:1}
+function swingSnd(h,fin){const sv=sndOf(h);cbS(fin?'swingH':sv[0],S0.x,sndVol());if(fin&&sv[0]==='blade')cbS('blade',S0.x,sndVol()*.7)}
+function shotSnd(h){const sv=sndOf(h),v=sndVol();if(sv[0]==='gun'){if(!folCtx()||Math.random()<.6)advSfx('sfx-gunshot',.35*v)}else if(sv[0]==='gunBig')advSfx('sfx-gunshot-big',.4*v);else cbS(sv[0],S0.x,v);return sv[1]}
+function hitSnd(e,o){const v=sndVol();if(o.crit)sfx('crit');else if(o.fin||o.heavy)sfx('hit');const k=o.hs||sndOf(hero())[1];cbS(k,e.x,(o.crit||o.fin||o.heavy)?.7*v:v)}
 /* 技能特效圖(WebP 動畫)：一次抓成 Blob，每次播放各給一個網址(動畫從第一格開始) */
 const FXB={};function fxBlob(p){if(!FXB[p])FXB[p]=fetch('../fx/'+p.split('/').map(encodeURIComponent).join('/')+'.webp').then(r=>r.ok?r.blob():null).catch(()=>null);return FXB[p]}
 const WFX=[];
@@ -1551,9 +1621,9 @@ function atkDown(){if(!S0||paused||S0.chg||S0.chant||S0.guard)return;doAttack();
 function atkUp(){const c=S0&&S0.chg;if(!c)return;S0.chg=null;if(c.full&&S0.sweat<=0&&staUse(hero(),20))heavyAtk()}  /* ★ 12-08 重擊消耗耐力 20 */
 function chgTick(dt,locked){const c=S0.chg;if(!c)return;if(locked||S0.roll>0||S0.chant||!hero().alive){S0.chg=null;return}c.t+=dt;if(!c.full&&c.t>=CHG_T){c.full=1;sfx('chgFull');fx({k:'ring',x:S0.x,y:S0.y-30,r:46,c:'#ffe066'});addTxt(S0.x,S0.y-112,'蓄力完成！放開','#ffe066')}}
 function heavyAtk(){const h=hero();if(ctrlLocked(h)||S0.roll>0)return;const tg=nearest(h.d.melee?260:460);if(tg)faceTo(tg);S0.atkT=recOf(h,.55);h.atkA=.3;h.skA=.45;hitStop=Math.max(hitStop,.14);shake=Math.max(shake,11);sfx('heavy');addTxt(S0.x,S0.y-100,'重攻擊！','#ffb347',1);
- if(h.d.melee){const ang=tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):(S0.face>0?0:Math.PI);fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:'#ffb347'});fx({k:'area',x:S0.x,y:S0.y,r:130,c:'#ffb347'});
+ if(h.d.melee){const ang=tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):(S0.face>0?0:Math.PI);swingSnd(h,1);fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:'#ffb347'});fx({k:'area',x:S0.x,y:S0.y,r:130,c:'#ffb347'});
   enemiesNear(S0.x,S0.y,130).forEach(e=>{const ea=Math.atan2(e.y-S0.y,e.x-S0.x);const da=Math.abs(((ea-ang)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1.5||dist(S0.x,S0.y,e.x,e.y)<44){dmgEnemy(e,naAtk(h)*2.5,{normal:1,heavy:1});fx({k:'ring',x:e.x,y:e.y-30,r:70,c:'#ffb347'});fx({k:'ring',x:e.x,y:e.y-30,r:40,c:'#fff'});if(!e.boss&&e.hp>0){const d=dist(S0.x,S0.y,e.x,e.y)||1;e.kb={x:(e.x-S0.x)/d*620,y:(e.y-S0.y)/d*620,t:.22};e.hurt=.45;addTxt(e.x,e.y-e.d.h-20,'擊退！','#ffb347')}}})}
- else{if(!tg){fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#ffb347'});return}const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*640,vy:Math.sin(ang)*640,r:18,own:'p',dmg:naAtk(h)*2.5,o:{normal:1,heavy:1},c:'#ffb347',life:1.3,tg,big:1,pierce:1});addTxt(S0.x,S0.y-124,'貫穿！','#ffd36b')}}
+ else{if(!tg){fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#ffb347'});return}const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*640,vy:Math.sin(ang)*640,r:18,own:'p',dmg:naAtk(h)*2.5,o:{normal:1,heavy:1,hs:shotSnd(h)},c:'#ffb347',life:1.3,tg,big:1,pierce:1});addTxt(S0.x,S0.y-124,'貫穿！','#ffd36b')}}
 function guardOn(){if(!S0||paused||S0.chant||S0.guard)return;if(S0.sweat>0){staMsg('喘氣中，舉不起盾！');return}S0.guard=1;S0.guardT0=time;S0.chg=null}
 function guardOff(){if(S0)S0.guard=0}
 /* 魔法詠唱:按住 3 秒 ⇒ 範圍和效果 +50%(冷卻 +50%、爆發多扣 5 能量);沒唸完就放開 ⇒ 一般施放;被打中斷(有護盾不會)
@@ -2140,9 +2210,9 @@ function eAI(e,dt){
  if(e.boss){bossAI(e,dt,d2,slow);return}
  if(AIK[e.ty](e,d2))return;
  if(e.d.rng){if(d2<170)moveTo(e,e.x*2-tx,e.y*2-ty,e.d.mv*slow*dt);else if(d2>300)moveTo(e,tx,ty,e.d.mv*slow*dt);else strafe(e,dt*slow);
-  if(d2<380&&e.atkCd<=0){e.atkCd=2.2*(assist?1.3:1);const a=Math.atan2(ty-e.y,tx-e.x);S0.proj.push({x:e.x,y:e.y-30,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:10,own:'e',dmg:e.atk,c:'#ff8fd0',life:1.6,petal:1})}return}
- if(e.d.cls==='c'){if(d2>150)moveTo(e,tx,ty,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=2*(assist?1.3:1);const a=Math.atan2(ty-e.y,tx-e.x);windup(e,.55,tele({sh:'r',x:e.x,y:e.y,a,len:170,w:40,dur:.55,col:'o',ground:1}),o=>{hitAll(o,()=>{hurtHero(hero(),e.atk)});fx({k:'line',x:o.x,y:o.y,a:o.a,len:o.len,c:'#9be38a'})})}return}
- if(d2>58)moveTo(e,tx,ty,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=1.8*(assist?1.3:1);const a=Math.atan2(ty-e.y,tx-e.x);windup(e,.45,tele({sh:'f',x:e.x,y:e.y,r:78,a,sp:.75,dur:.45,col:'o'}),o=>{hitAll(o,()=>{hurtHero(hero(),e.atk)})})}}
+  if(d2<380&&e.atkCd<=0){e.atkCd=2.2*(assist?1.3:1);const a=Math.atan2(ty-e.y,tx-e.x);cbS('eMagic',e.x,.5);S0.proj.push({x:e.x,y:e.y-30,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:10,own:'e',dmg:e.atk,c:'#ff8fd0',life:1.6,petal:1})}return}
+ if(e.d.cls==='c'){if(d2>150)moveTo(e,tx,ty,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=2*(assist?1.3:1);const a=Math.atan2(ty-e.y,tx-e.x);windup(e,.55,tele({sh:'r',x:e.x,y:e.y,a,len:170,w:40,dur:.55,col:'o',ground:1}),o=>{cbS('eSwing',e.x,.6);hitAll(o,()=>{hurtHero(hero(),e.atk)});fx({k:'line',x:o.x,y:o.y,a:o.a,len:o.len,c:'#9be38a'})})}return}
+ if(d2>58)moveTo(e,tx,ty,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=1.8*(assist?1.3:1);const a=Math.atan2(ty-e.y,tx-e.x);windup(e,.45,tele({sh:'f',x:e.x,y:e.y,r:78,a,sp:.75,dur:.45,col:'o'}),o=>{cbS('eSwing',e.x,.6);hitAll(o,()=>{hurtHero(hero(),e.atk)})})}}
 function windup(e,t,o,cb){if(!(e.castN&&e.castAt===time)){e.castN=null;if(o)o.hide=1}else{const a=S0.txt;for(let j=a.length-1;j>=0;j--)if(a[j].s===e.castN&&a[j].t===0){a.splice(j,1);break}}   /* ★ 普攻、瞬發不畫預警圈;有讀條的強招才畫 */
  if(o&&o.a!==undefined&&Math.abs(Math.cos(o.a))>.2)e.face=Math.cos(o.a)>0?1:-1;e.state='wind';e.wt=t*(assist?1.4:1);e.act=()=>cb(o);o.dur=e.wt;e.wtMax=e.wt}
 function wander(e,dt){e.wanderT-=dt;if(e.wanderT<=0){e.wanderT=1.5+Math.random()*2;const a=Math.random()*6.28;e.wdx=Math.cos(a)*.4;e.wdy=Math.sin(a)*.4;if(Math.random()<.4)e.wdx=e.wdy=0}stepE(e,(e.wdx||0)*e.d.mv*dt,(e.wdy||0)*e.d.mv*dt)}
@@ -2244,7 +2314,7 @@ function update(dt){time+=dt;S0.t0+=dt;if(CPEND&&(CPEND.s!==S0||time>=CPEND.due)
  for(let i=S0.proj.length-1;i>=0;i--){const p=S0.proj[i];p.life-=dt;if(p.homing&&p.tg&&p.tg.hp>0){const a=Math.atan2(p.tg.y-30-p.y,p.tg.x-p.x);p.vx=Math.cos(a)*600;p.vy=Math.sin(a)*600}
   p.x+=p.vx*dt;p.y+=p.vy*dt;let hit=false;
   if(p.own==='p'){const run=()=>{for(const e of S0.ens){if(e.hp<=0||e.hidden||(p.hitS&&p.hitS.has(e)))continue;if(dist(p.x,p.y,e.x,e.y-e.d.h*.4)<p.r+(e.boss?40:22)){const cr=p.o.crit;dmgEnemy(e,p.dmg,Object.assign({},p.o));if(p.o.onCrit&&cr){S0.en=Math.min(10,S0.en+2);addTxt(S0.x,S0.y-100,'暴擊 +2 能量','#4fd2ff')}if(p.flute&&Math.random()<.5)addSt(e,'confuse',1);if(p.o.heavy){fx({k:'ring',x:p.x,y:p.y,r:72,c:p.c});fx({k:'ring',x:p.x,y:p.y,r:44,c:'#fff'});shake=Math.max(shake,7)}else fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}}};const A=p.act;if(A!==undefined&&A!==S0.ai&&S0.team[A]&&S0.team[A].alive&&S0.team[A].ps)withActor(A,run);else run()}
-  else{const hi=projHitTeam(p);if(hi>=0){const sr={x:p.x-p.vx*.2,y:p.y-p.vy*.2,gh:p.gh};withActor(hi,()=>hurtHero(hero(),p.dmg,{src:sr}));hit=true}}
+  else{const hi=projHitTeam(p);if(hi>=0){const sr={x:p.x-p.vx*.2,y:p.y-p.vy*.2,gh:p.gh};withActor(hi,()=>hurtHero(hero(),p.dmg,{src:sr}));cbS('hMagic',p.x,.45);hit=true}}
   if(!hit&&!p.homing&&solid(tAt(p.x,p.y+20),1,1))hit=true;
   if(hit||p.life<=0)S0.proj.splice(i,1)}
  // 預警
@@ -2322,6 +2392,8 @@ function natPick(r,a){let s=0;a.forEach(q=>s+=q[1]);let v=r()*s;for(const q of a
 function mzNatGen(L){const r=rngF((L.seed|0)+7777),t=L.t,isW=(x,y)=>x<0||y<0||x>=WW||y>=WH||t[y*WW+x]===W,nat=[],gr=[];
  const occ=new Set();(L.objs||[]).forEach(o=>occ.add(Math.floor((o.y-8)/T)*WW+Math.floor(o.x/T)));
  const shutT=new Set();(L.rooms||[]).forEach(m=>{if(!m.sc||!m.shut)return;const ox=m.rx*CW,oy=m.ry*CH;m.shut.forEach(d=>{(d===0?[[5,0],[6,0],[7,0]]:d===2?[[5,CH-1],[6,CH-1],[7,CH-1]]:d===3?[[0,4],[0,5],[0,6]]:[[CW-1,4],[CW-1,5],[CW-1,6]]).forEach(([x,y])=>shutT.add((oy+y)*WW+ox+x))})});
+  /* ★ v5.658.0 房間最外圈：圖上是草地/路、但其實不通的格子，種一排草叢竹叢擋起來(不會再「看得到路卻過不去」) */
+  (L.rooms||[]).forEach(m=>{if(!m.sc)return;const sc=SCNE.find(x=>x.id===m.sc);if(!sc)return;const ox=m.rx*CW,oy=m.ry*CH;for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){if(x&&y&&x<CW-1&&y<CH-1)continue;const i=(oy+y)*WW+ox+x;if(t[i]===W&&sc.m[y][x]!=='#')shutT.add(i)}});
  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){const i=y*WW+x,ti=t[i];if(scOf(x,y)&&!shutT.has(i))continue;
   if(ti===W){const nb=[[0,-1],[1,0],[0,1],[-1,0]].filter(([a,b])=>!isW(x+a,y+b));
    if(nb.length){nb.forEach(([a,b])=>{if(b>0){const n2=r()<.6?2:1;for(let j=0;j<n2;j++){const s=T*(1.15+r()*.4);nat.push({k:natPick(r,NAT_EDGE),x:(x+(n2>1?.25+j*.5:.5))*T+(r()-.5)*12,y:(y+1)*T+2+r()*6,s,f:r()<.5,ph:r()*6})}return}const s=T*(1.05+r()*.45),cx=(x+.5+a*.42)*T+(r()-.5)*12,cy=(y+.5+b*.3)*T+(r()-.5)*10-(b<0?MZ_RAISE*.5:0);nat.push({k:natPick(r,NAT_EDGE),x:cx,y:cy+s*.12,s,f:r()<.5,ph:r()*6})})}
@@ -2415,14 +2487,43 @@ function scFg(id){if(SCFG[id]!==undefined)return SCFG[id];const im=oImg('sc_'+id
  g.putImageData(d,0,0);c._kx=kx;c._ky=ky;return SCFG[id]=c}
 function drawScenes(x0,y0,x1,y1){for(let ry=Math.floor(y0/CH);ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.floor(x0/CW);rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;
  const im=oImg('sc_'+m.sc),X=rx*CW*T,Y=ry*CH*T;if(im)ctx.drawImage(im,X,Y,CW*T,CH*T);else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
+/* ★ v5.658.0 老師 12-09「竹林和樹木背後的遮擋」：照荒島野外前景遮蔽做法——竹林/樹木邊緣標 f 的格子可以走進去，
+   那格的竹葉樹葉另外切成前景(邊緣照顏色判斷葉子、不是方塊硬切)，照角色前後排序蓋上去：站在樹後面會被擋住(半透明看得到自己)，站在樹前面不會。 */
+const SCCA={};
+function scCano(id){if(SCCA[id]!==undefined)return SCCA[id];const im=oImg('sc_'+id),sc=SCNE.find(x=>x.id===id);if(!im||!sc)return null;
+ const cells=[];for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(sc.m[y][x]==='f'){let by=y;while(by+1<CH&&(sc.m[by+1][x]==='#'||sc.m[by+1][x]==='f'))by++;cells.push({x,y,by})}
+ if(!cells.length)return SCCA[id]={cells,c:null};
+ const w=im.naturalWidth,h=im.naturalHeight,kx=w/CW,ky=h/CH,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);
+ let d;try{d=g.getImageData(0,0,w,h)}catch(e){return SCCA[id]={cells,c:null}}const p=d.data,fw=kx*.32;
+ const open=(x,y)=>x>=0&&y>=0&&x<CW&&y<CH&&sc.m[y][x]!=='#'&&sc.m[y][x]!=='f';
+ for(let y=0;y<h;y++){const ty=Math.min(CH-1,(y/ky)|0);for(let x=0;x<w;x++){const tx=Math.min(CW-1,(x/kx)|0),i=(y*w+x)*4;if(sc.m[ty][tx]!=='f'){p[i+3]=0;continue}
+  const lx=x-tx*kx,ly=y-ty*ky;let dm=1e9;if(open(tx-1,ty))dm=Math.min(dm,lx);if(open(tx+1,ty))dm=Math.min(dm,kx-lx);if(open(tx,ty-1))dm=Math.min(dm,ly);if(open(tx,ty+1))dm=Math.min(dm,ky-ly);
+  if(dm<fw){const r=p[i],gg=p[i+1],b=p[i+2],lu=.3*r+.59*gg+.11*b,fol=lu<115||(gg>r+8&&lu<150);p[i+3]=Math.round(255*Math.min(1,dm/fw+(fol?.6:0)))}}}
+ g.putImageData(d,0,0);return SCCA[id]={cells,c,kx,ky}}
+function heroInCano(){if(!S0||!L)return false;const tx=Math.floor(S0.x/T),ty=Math.floor((S0.y-4)/T);for(const yy of [ty,ty-1]){const m=scOf(tx,yy);if(!m)continue;const sc=SCNE.find(x=>x.id===m.sc);if(sc&&sc.m[yy-m.ry*CH]&&sc.m[yy-m.ry*CH][tx-m.rx*CW]==='f')return true}return false}
+function canoPush(list,x0,y0,x1,y1){for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;
+ const C=scCano(m.sc);if(!C||!C.c)continue;const ox=m.rx*CW,oy=m.ry*CH;
+ for(const q of C.cells){const X=ox+q.x,Y=oy+q.y;if(X<x0-1||X>x1+1||Y<y0-2||Y>y1+2)continue;list.push({y:(oy+q.by+1)*T-2,f:()=>{ctx.save();ctx.globalAlpha=.86;ctx.drawImage(C.c,q.x*C.kx,q.y*C.ky,C.kx,C.ky,X*T,Y*T,T+.5,T+.5);ctx.restore()}})}}}
+/* ★ v5.658.0 老師 12-09「地圖間的銜接不自然、有明顯邊線」：兩張場景圖交界，各自把邊緣那一條鏡像翻過去、半透明漸層疊在對方身上，交界線上兩邊顏色一樣，看起來是慢慢過渡 */
+const SC_SEAM=64,SCSE={};
+function scSeam(id){if(SCSE[id])return SCSE[id];const im=oImg('sc_'+id);if(!im)return null;const w=im.naturalWidth,h=im.naturalHeight,fx=Math.max(4,Math.round(SC_SEAM*w/(CW*T))),fy=Math.max(4,Math.round(SC_SEAM*h/(CH*T)));
+ const mk=(cw,ch,dr,gx0,gy0,gx1,gy1)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.save();dr(g);g.restore();g.globalCompositeOperation='destination-in';const gd=g.createLinearGradient(gx0,gy0,gx1,gy1);gd.addColorStop(0,'rgba(0,0,0,.5)');gd.addColorStop(.55,'rgba(0,0,0,.2)');gd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gd;g.fillRect(0,0,cw,ch);return c};
+ return SCSE[id]={R:mk(fx,h,g=>{g.translate(fx,0);g.scale(-1,1);g.drawImage(im,w-fx,0,fx,h,0,0,fx,h)},0,0,fx,0),
+  L:mk(fx,h,g=>{g.translate(fx,0);g.scale(-1,1);g.drawImage(im,0,0,fx,h,0,0,fx,h)},fx,0,0,0),
+  B:mk(w,fy,g=>{g.translate(0,fy);g.scale(1,-1);g.drawImage(im,0,h-fy,w,fy,0,0,w,fy)},0,0,0,fy),
+  T:mk(w,fy,g=>{g.translate(0,fy);g.scale(1,-1);g.drawImage(im,0,0,w,fy,0,0,w,fy)},0,fy,0,0)}}
+function drawSeams(x0,y0,x1,y1){for(let ry=Math.max(0,Math.floor(y0/CH)-1);ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW)-1);rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;const A=scSeam(m.sc);if(!A)continue;
+ const X=rx*CW*T,Y=ry*CH*T;
+ if(rx+1<RW){const n=L.rooms[ry*RW+rx+1];const B2=n&&n.sc&&scSeam(n.sc);if(B2){const sx=X+CW*T;ctx.drawImage(A.R,sx,Y,SC_SEAM,CH*T);ctx.drawImage(B2.L,sx-SC_SEAM,Y,SC_SEAM,CH*T)}}
+ if(ry+1<RH){const n=L.rooms[(ry+1)*RW+rx];const B2=n&&n.sc&&scSeam(n.sc);if(B2){const sy=Y+CH*T;ctx.drawImage(A.B,X,sy,CW*T,SC_SEAM);ctx.drawImage(B2.T,X,sy-SC_SEAM,CW*T,SC_SEAM)}}}}
 function drawScFg(x,y,m){const c=scFg(m.sc);if(!c)return;const lx=x-m.rx*CW,ly=y-m.ry*CH,top=Math.max(0,ly*c._ky-SC_BAND*c._ky/T),bh=ly*c._ky-top;
- ctx.drawImage(c,lx*c._kx,top,c._kx,bh+c._ky,x*T,y*T-bh*T/c._ky,T+.5,(bh+c._ky)*T/c._ky)}
+ if(bh>.5)ctx.drawImage(c,lx*c._kx,top,c._kx,bh,x*T,y*T-bh*T/c._ky,T+.5,bh*T/c._ky)}   /* ★ v5.658.0 只畫牆上緣那條樹葉(不再把整格牆重畫一次，才不會蓋掉房間交界的漸層) */
 function draw(){if(paused)shake=0;const c=camPos();cam.x+=(c.x-cam.x)*.2;cam.y+=(c.y-cam.y)*.2;if(Math.abs(c.x-cam.x)>600||Math.abs(c.y-cam.y)>600){cam.x=c.x;cam.y=c.y}
  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#173d22';ctx.fillRect(0,0,cv.width,cv.height);
  const k=DPR*SC;ctx.setTransform(k,0,0,k,(-cam.x+sx)*k,(-cam.y+sy)*k);
  const x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(WW-1,Math.ceil((cam.x+c.vw)/T)),y1=Math.min(WH-1,Math.ceil((cam.y+c.vh)/T));
- drawScenes(x0,y0,x1,y1);
+ drawScenes(x0,y0,x1,y1);drawSeams(x0,y0,x1,y1);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x],hh=L.e[y*WW+x];const sm=scOf(x,y);if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()&&Math.floor(time*10)%2){ctx.fillStyle='rgba(255,200,0,.35)';ctx.fillRect(x*T,y*T,T,T)}}
  drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&S0.tut&&S0.tut.orbs)drawOrbs();drawBtRing(c);
  // 預警
@@ -2432,8 +2533,8 @@ function draw(){if(paused)shake=0;const c=camPos();cam.x+=(c.x-cam.x)*.2;cam.y+=
  /* ★ 12-09 效能：整張地圖的物件、怪物以前每一格全部都畫(畫面外也畫)；改成只畫畫面附近的(邊界留很寬，畫面上看起來完全一樣)。
     畫面外的怪物仍照常更新跳躍/動作計時(offTickE)。BOSS 一律照畫。緊急關閉：window._mzCullOff=1 */
  const CUL=!window._mzCullOff,vx0=cam.x,vy0=cam.y,vx1=cam.x+c.vw,vy1=cam.y+c.vh,inV=(x,y,mx,up,dn)=>!CUL||(x>vx0-mx&&x<vx1+mx&&y>vy0-dn&&y<vy1+up);
- const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({y:S0.y,f:()=>{drawPlayer();folBar()}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({y:t.ps.y,f:()=>withActor(i,()=>{drawPlayer();folBar()})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(y>0&&L.t[(y-1)*WW+x]!==W)list.push({y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else list.push({y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}natPush(list,y0,y1,cam.x,cam.x+c.vw);drawGI();drawPets();
- list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({y:S0.y,f:()=>{drawPlayer();folBar()}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({y:t.ps.y,f:()=>withActor(i,()=>{drawPlayer();folBar()})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(y>0&&L.t[(y-1)*WW+x]!==W)list.push({y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else list.push({y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}natPush(list,y0,y1,cam.x,cam.x+c.vw);canoPush(list,x0,y0,x1,y1);drawGI();drawPets();
+ list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(heroInCano()){ctx.save();ctx.globalAlpha=.4;drawPlayer();ctx.restore()}   /* ★ v5.658.0 躲在竹林樹後：再畫一層半透明的自己，看得到人在哪 */
  S0.proj.forEach(p=>{if(p.own==='p'&&pjDraw(p))return;ctx.fillStyle=p.c;ctx.beginPath();if(p.petal){ctx.ellipse(p.x,p.y,p.r,p.r*.55,Math.atan2(p.vy,p.vx),0,7)}else ctx.arc(p.x,p.y,pjSc(p)*p.r*(p.big?1.2:.8),0,7);ctx.fill();if(p.big){ctx.strokeStyle='#5a2a00';ctx.lineWidth=2;ctx.stroke()}});
  drawCanopies(cam.x,cam.y,c.vw,c.vh);
  S0.fx.forEach(drawFx);drawStars();if(STA.pos){staArc(...STA.pos);if(S0.sweat>0)sweatFx(...STA.pos);STA.pos=null}
