@@ -17751,7 +17751,7 @@
         // 基本
         uid: uid,   // ★ v5.247.0 供 GM 完整資料頁比對「寫入者是不是本人」
         name: _d.name || '', email: _d.email || '', knowledgeCoins: _d.knowledgeCoins || 0,
-        savedAt: _d.savedAt || 0, saveVersion: _d.v || 0,
+        savedAt: _d.savedAt || 0, saveVersion: _d.v || 0, saveFormat: _d._sv || 0,   // ★ v5.680.0 存檔格式版號(0 = 還沒用新版存過)
         friendshipHeart: (typeof _d.friendshipHeart === 'number') ? _d.friendshipHeart : 0,
         advBestScore: _d.advBestScore || 0,
         dailyFreeSummonDate: _d.dailyFreeSummonDate || '',

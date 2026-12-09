@@ -29545,6 +29545,8 @@ function _buildSafeData() {
         };
       }catch(_e){ return null; }
     })(),
+    // ★ v5.680.0 存檔格式版號(見 _applySafeData 前面的說明)
+    _sv: (+window._LXPS_SAVE_SV) || 1,
     // ★ 英雄強化教學:全體玩家是否已看過或勾選不再顯示(跨裝置雲端同步;預設 false=尚未看過)
     _heroUpgradeTutDone: !!window._heroUpgradeTutDone,
     _dataSummary: (function(){
@@ -29714,9 +29716,55 @@ function _lxpsPruneOrphanGrowthMaps(reason){
 }
 try{ window._lxpsPruneOrphanGrowthMaps = _lxpsPruneOrphanGrowthMaps; }catch(_){}
 
+// ════════════════════════════════════════════════════════════════════════
+// ★ v5.680.0(冒險主管 12-09・老師「存檔要有版本、可以搬移,做好轉 App 的後路」)
+//   存檔格式版號 _sv ＋ 自動升級舊存檔(SAVEFMT_BEGIN)
+//   ・_sv 是「存檔長什麼樣子」的版號,跟遊戲版號 v5.xxx 無關;只有存檔欄位的結構改了才 +1。
+//   ・舊存檔沒有 _sv ⇒ 當成 0。載入時依序跑 1、2、3… 的升級函式,跑完蓋上新版號。
+//   ・寫升級函式的規矩(以後要改存檔結構的人照做):
+//       ① 只能「新增或轉換」欄位,不可刪掉玩家的英雄、道具、紀錄(資產永久持有);
+//       ② 必須可以重複跑不出錯(舊版程式可能又把沒有 _sv 的存檔寫回來,會再升級一次);
+//       ③ 出錯就停在原地、不蓋版號,資料原樣交給遊戲,下次載入再試。
+//   ・存檔的 _sv 比本程式新(學生先用到新版程式) ⇒ 一律不動,記在 window._lxpsSaveNewerSv。
+// ════════════════════════════════════════════════════════════════════════
+window._LXPS_SAVE_SV = 1;
+window._LXPS_SAVE_MIGRATIONS = window._LXPS_SAVE_MIGRATIONS || {
+  // 1:基準格式(v5.680.0 當下的存檔欄位)。之前的存檔內容不用改,只補版號。
+  1: function(d){ return d; }
+};
+window._lxpsSaveMigrate = function(d){
+  try{
+    if(!d || typeof d !== 'object' || Array.isArray(d)) return d;
+    var cur = (+window._LXPS_SAVE_SV) || 1;
+    var sv = (typeof d._sv === 'number' && isFinite(d._sv) && d._sv > 0) ? Math.floor(d._sv) : 0;
+    if(sv > cur){
+      window._lxpsSaveNewerSv = sv;
+      try{ console.warn('[存檔格式] 這份存檔是較新版程式寫的(格式 ' + sv + ',本程式 ' + cur + '),原樣使用不升級'); }catch(_){}
+      return d;
+    }
+    var M = window._LXPS_SAVE_MIGRATIONS || {};
+    for(var v = sv + 1; v <= cur; v++){
+      var f = M[v];
+      if(typeof f === 'function'){
+        try{
+          var r = f(d);
+          if(r && typeof r === 'object' && !Array.isArray(r)) d = r;
+        }catch(e){
+          try{ console.warn('[存檔格式] 升級到格式 ' + v + ' 失敗,停在格式 ' + (v - 1) + '、資料原樣使用', e); }catch(_){}
+          return d;
+        }
+      }
+      d._sv = v;
+    }
+    return d;
+  }catch(_eSv){ return d; }
+};
+// (SAVEFMT_END)
+
 function _applySafeData(raw) {
   if(!raw) return;
-  const data = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+  let data = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+  try{ if(typeof window._lxpsSaveMigrate === 'function') data = window._lxpsSaveMigrate(data); }catch(_eSv){}   // ★ v5.680.0 舊存檔先升級到目前格式
   // ★ v4.90.0 主角技能繼承:載入雲端 protagBD(雲端無值則退回本地鏡像)
   try{ if(typeof window._pgiLoadBD === 'function') window._pgiLoadBD(data.protagBD); }catch(_ePgiL){}
   // ★ v3.16.5 — 擷取本 session 的權威 restore 基線:之後 onSnapshot 若看到雲端 _authoritativeRestoreAt 比此值新,
