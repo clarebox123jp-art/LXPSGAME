@@ -541,7 +541,7 @@ function chantFx(k,x,fy,dw,p){const el=chantEl(k),C=CHANT_COL[el]||CHANT_COL.lig
  ctx.restore()}
 const HROLL=new Set([]);
 /* ★ 12-08 maze-02：圖片網址版本號——同名圖改過就在這裡登記日期，學生平板才會換新圖(沒改過的圖不加，避免整批重新下載) */
-const IMVM={h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1208',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
+const IMVM={h_tsuk_walk:'1209q',h_tsuk_run:'1209q',h_tsuk_jump:'1209q',h_tsuk_atk:'1209q',h_tsuk_chant:'1209q',h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1208',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
 function imU(k){return 'img/'+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
 function heroLoad(ks){const ps=[];ks.forEach(k=>['walk','run','jump'].concat(HROLL.has(k)?['roll']:[],k==='sword'?['hit','win']:[],HATK.has(k)?['atk']:[],HCHANT.has(k)?['chant']:[]).forEach(s=>{const id='h_'+k+'_'+s;const o=IMG[id];if(o&&(o.complete||o._p)){if(o._p)ps.push(o._p);return}const im=new Image();im._p=new Promise(r=>{im.onload=()=>{im._p=null;r()};im.onerror=()=>{if(!im._r){im._r=1;im.src='img/'+id+'.webp?r='+Date.now();return}im._p=null;r()}});im.src=imU(id);IMG[id]=im;ps.push(im._p)}));
  return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,12000))])}
@@ -2545,8 +2545,8 @@ function stars(x,y){for(let i=0;i<3;i++){const a=time*5+i*2.1;ctx.fillStyle='#ff
 const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色在地圖上的比例不對，英雄縮小 50%（78→39；失明視野仍用原本的 78） */
 /* 老師 12-07：每位英雄圖裡的頭高(格子 96px 裡，量頭頂到下巴，不含帽子、皇冠、光環)與腳底位置。
    畫的時候以頭高 32 為準縮放(0.9～1.3 倍)，並以腳底對齊站立點，所以大家頭差不多大、腳都踩在同一條線上。 */
-const HEADH={angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:24,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:20,twin:30,ugod:24,violin:32,zcg:28,zoo:30};
-const FOOTY={guard:88,tsuk:88,sword:89,nerd:89,twin:89,zoo:89};
+const HEADH={angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:24,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30};
+const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
 function hScale(k){const h=HEADH[k];return h?Math.max(.9,Math.min(1.3,32/h)):1}
 function hFoot(k){return (FOOTY[k]||90)/CELL}
 const HURTC=document.createElement('canvas');HURTC.width=HURTC.height=96;
