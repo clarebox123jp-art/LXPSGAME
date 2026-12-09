@@ -9487,6 +9487,25 @@
       var gmL = {};
       try{ if(typeof window._lxpsLedgerGmGranted === 'function') gmL = window._lxpsLedgerGmGranted(L, u12) || {}; }catch(_){ gmL = {}; }
       var isGmSrc = function(s){ s = String(s || ''); return s !== 'ticket_ur_pick' && s !== 'ticket_ur_swap' && window._lxpsURSrcLegit(s); };
+      // ★ v5.645.0(2026-12-09・老師「陳廷羽剛才 UR 回去了,他立刻用替換卷換成天照,但是變成天照沒拿到,原本的也不見了」)
+      //   根因:往回追替換鏈時,換出那隻只認「自選卷/老師發放紀錄」,不認「老師直接發放名單」(extra) ⇒
+      //   靠名單放行的 UR(早期紀錄被擠掉)一換出去,換來的新 UR 就被當成來路不明暫扣。
+      //   修法:換出那隻在名單上、而且名單時間晚於它最後一次「不是被替換卷換掉」的移除 ⇒ 算正規來源。
+      var extraOk = function(nm){
+        try{
+          var ev = extra[nm]; if(!ev) return false;
+          var et = (typeof ev === 'object') ? (+ev.t || 0) : 0, rem = 0, swapAt = {};
+          hist.forEach(function(e){
+            if(e.name !== nm) return;
+            var s = String(e.source || ''), a = +e.at || 0;
+            if(s === 'admin_delete' && (e.urSwap || e.swapTo)){ swapAt[a] = 1; return; }
+            if((s === 'admin_delete' || s === 'audit_error_recovered') && a > rem) rem = a;
+          });
+          var lx = L.h[nm];
+          if(lx && (!lx.u || String(lx.u).slice(0, 12) === u12) && (+lx.r || 0) > rem && !swapAt[+lx.r || 0]) rem = +lx.r || 0;
+          return rem <= 0 || et > rem;
+        }catch(_){ return false; }
+      };
       (Array.isArray(o.names) ? o.names : []).forEach(function(n){
         if(!n) return;
         var lastRem = 0;
@@ -9501,7 +9520,7 @@
           var s = String(e.source || '');
           if(s === 'ticket_ur_swap'){
             var org = 'unknown';
-            try{ org = window._lxpsURSwapOrigin(hist, n, function(nm, rec){ return !!(gmL[nm] || (rec && isGmSrc(rec.source))); }, (+e.at || 0) + 1); }catch(_){ org = 'unknown'; }
+            try{ org = window._lxpsURSwapOrigin(hist, n, function(nm, rec){ return !!(gmL[nm] || (rec && isGmSrc(rec.source)) || (nm !== n && extraOk(nm))); }, (+e.at || 0) + 1); }catch(_){ org = 'unknown'; }
             if(org !== 'unknown') why = 'UR 替換卷換來(原本' + (org === 'gm' ? '老師發放' : 'UR 自選卷') + ')';
           } else if(s === 'ticket_ur_pick') why = 'UR 自選卷';
           else if(isGmSrc(s)) why = '老師發放(' + s + ')';
