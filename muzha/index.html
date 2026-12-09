@@ -2323,7 +2323,11 @@ function drawCanopies(vx,vy,vw,vh){if(!L.fg||!L.fg.length)return;const hx=S0.x,h
  S0.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;if(Math.hypot(e.x-S0.x,e.y-S0.y)>230)return;const f=out.find(q=>q.a>.6&&Math.hypot(q.x-e.x,q.y-(e.y-20))<q.r);if(!f)return;
   ctx.save();ctx.strokeStyle='rgba(255,70,60,'+(.55+.3*Math.sin(time*8)).toFixed(2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(e.x,e.y,22,10,0,0,7);ctx.stroke();
   ctx.fillStyle='#ff5a4a';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.font='bold 20px system-ui,sans-serif';ctx.textAlign='center';ctx.strokeText('!',e.x,e.y-34);ctx.fillText('!',e.x,e.y-34);ctx.restore()});
- if(S0.tele.length){ctx.save();ctx.globalAlpha=.65;S0.tele.forEach(drawTele);ctx.restore()}}
+ if(S0.tele.length){ctx.save();
+  /* ★ 12-09(老師「迷宮中的敵人攻擊範圍預警區不要覆蓋到角色」)樹冠上面這層只畫外框、不塗滿,並在每個角色身上挖洞(主角、隊友、怪物),預警區不會蓋到人 */
+  const cut=new Path2D();cut.rect(cam.x-50,cam.y-50,9999,9999);const hole=(x,y,big)=>{const w=big?44:30,h=big?120:84;cut.rect(x+w,y-h,-2*w,h+12)};
+  hole(S0.x,S0.y);(S0.team||[]).forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)hole(t.ps.x,t.ps.y)});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden)hole(e.x,e.y,e.boss)});
+  ctx.clip(cut,'evenodd');ctx.globalAlpha=.85;S0.tele.forEach(o=>drawTele(o,1));ctx.restore()}}
 let cam={x:0,y:0};
 /* ★ 12-08 場景圖房間：整張圖當地面；樹叢上緣另外切一條前景(只取深色樹葉)，角色走到樹叢上方時腳會被樹叢上緣擋住 */
 function scOf(tx,ty){if(!L||!L.rooms)return null;const rx=(tx/CW)|0,ry=(ty/CH)|0;if(tx<0||ty<0||rx>=RW||ry>=RH)return null;const m=L.rooms[ry*RW+rx];return m&&m.sc?m:null}
@@ -2388,7 +2392,8 @@ function draw(){if(paused)shake=0;const c=camPos();cam.x+=(c.x-cam.x)*.2;cam.y+=
 function drawCliffs(x0,y0,x1,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const h=L.e[y*WW+x];if(!h||scOf(x,y))continue;const X=x*T,Y=y*T;
   const s=y+1<WH?L.e[(y+1)*WW+x]:0;if(s<h&&L.t[y*WW+x]!==STR){const fh=12*(h-s);const cf=oImg('t_cliff');if(cf){const sw=cf.naturalWidth/6;ctx.drawImage(cf,(x%6)*sw,0,sw,cf.naturalHeight,X,Y+T,T+.5,fh)}else{ctx.fillStyle='#7a6448';ctx.fillRect(X,Y+T,T,fh);ctx.fillStyle='#5e4b34';for(let i=0;i<T;i+=12)ctx.fillRect(X+i,Y+T,2,fh)}ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(X,Y+T+fh,T,6)}
   ctx.fillStyle='rgba(60,40,20,.55)';if(x>0&&L.e[y*WW+x-1]<h)ctx.fillRect(X,Y,3,T);if(x+1<WW&&L.e[y*WW+x+1]<h)ctx.fillRect(X+T-3,Y,3,T);if(y>0&&L.e[(y-1)*WW+x]<h){ctx.fillStyle='rgba(255,255,230,.5)';ctx.fillRect(X,Y,T,2)}}}
-function drawTele(o){if(o.hide)return;const p=Math.min(1,o.t/o.dur);const red=o.col==='r';const base=red?'255,60,50':'255,150,40';ctx.save();
+function drawTele(o,line){if(o.hide)return;const p=Math.min(1,o.t/o.dur);const red=o.col==='r';const base=red?'255,60,50':'255,150,40';ctx.save();
+ if(line){drawTeleLine(o,base,p);ctx.restore();return}   /* ★ 12-09 樹冠上那層:只畫外框＋進度線,不塗滿 */
  ctx.fillStyle=`rgba(${base},${.12+.12*p})`;ctx.strokeStyle=`rgba(${base},.9)`;ctx.lineWidth=2.5;
  if(o.sh==='c'){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=`rgba(${base},.35)`;ctx.beginPath();ctx.arc(o.x,o.y,o.r*p,0,7);ctx.fill();if(o.rock){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*p*.8,o.r*p*.5,0,0,7);ctx.fill()}}
  else if(o.sh==='r'){ctx.translate(o.x,o.y);ctx.rotate(o.a);ctx.fillRect(0,-o.w/2,o.len,o.w);ctx.strokeRect(0,-o.w/2,o.len,o.w);ctx.fillStyle=`rgba(${base},.35)`;ctx.fillRect(0,-o.w/2,o.len*p,o.w)}
@@ -2396,6 +2401,11 @@ function drawTele(o){if(o.hide)return;const p=Math.min(1,o.t/o.dur);const red=o.
  else if(o.sh==='all'){ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);o.safe.forEach(s=>{ctx.moveTo(s.x+s.r,s.y);ctx.arc(s.x,s.y,s.r,0,Math.PI*2,true)});ctx.fillStyle=`rgba(${base},${.3+.35*p})`;ctx.fill('evenodd');
   o.safe.forEach(s=>{ctx.strokeStyle='#7fff9a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.stroke();ctx.fillStyle='#d6ffe0';ctx.font='bold 16px '+FNT;ctx.textAlign='center';ctx.fillText('安全',s.x,s.y+6)})}
  ctx.restore()}
+function drawTeleLine(o,base,p){ctx.strokeStyle=`rgba(${base},.95)`;ctx.lineWidth=3;ctx.setLineDash([10,6]);
+ if(o.sh==='c'){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1,o.r*p),0,7);ctx.stroke()}
+ else if(o.sh==='r'){ctx.translate(o.x,o.y);ctx.rotate(o.a);ctx.strokeRect(0,-o.w/2,o.len,o.w);ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(o.len*p,-o.w/2);ctx.lineTo(o.len*p,o.w/2);ctx.stroke()}
+ else if(o.sh==='f'){ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.arc(o.x,o.y,o.r,o.a-o.sp,o.a+o.sp);ctx.closePath();ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1,o.r*p),o.a-o.sp,o.a+o.sp);ctx.stroke()}
+ else if(o.sh==='all'){ctx.setLineDash([]);o.safe.forEach(s=>{ctx.strokeStyle='#7fff9a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.stroke()})}}
 function drawFx(f){if(f.k==='mdie'){drawMDie(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
  if(f.k==='spark'){const big=f.c!=='#fff';ctx.globalAlpha=1-p;
   ctx.strokeStyle=big?'#ffd54a':'#fff';ctx.lineWidth=(big?5:3)*(1-p)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,(10+p*(big?46:30)),(10+p*(big?46:30))*.7,0,0,7);ctx.stroke();
