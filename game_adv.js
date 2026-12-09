@@ -46677,6 +46677,29 @@ function _lxpsSumCss(){
     '@keyframes lxsr2BtnIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
     '@keyframes newHeroOvFadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}',
     '.lxsr2-btn.lxsr2-force{opacity:1 !important;animation:none !important;}',
+    /* ★ v5.638.0 老師 12-09:十一連抽/單抽的 UR/SSR/SR 角色卡翻開時先不露角色,只亮卡片形狀的稀有度亮光(呼吸＋放射線散出卡片邊緣);
+       其他獎勵翻完後,由左而右一張一張亮光擴大成全螢幕接「獲得角色」展示,確認後才換下一張 */
+    '.lxsr2-gl{display:none;}',
+    '.lxsr2-c.hold .lxsr2-in,.lxsr2-c.hold .lxsr2-pt,.lxsr2-c.hold .lxsr2-au{visibility:hidden;}',
+    '.lxsr2-c.hold .lxsr2-gl,#lxsr2-zoom .lxsr2-gl{display:block;position:absolute;inset:0;z-index:4;pointer-events:none;}',
+    '.lxsr2-gl s{position:absolute;left:50%;top:50%;width:560%;aspect-ratio:1/1;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--glr) 0deg 3.5deg,transparent 3.5deg 15deg);-webkit-mask:radial-gradient(circle,#000 10%,rgba(0,0,0,.6) 28%,transparent 60%);mask:radial-gradient(circle,#000 10%,rgba(0,0,0,.6) 28%,transparent 60%);animation:lxsr2Ray 10s linear infinite,lxsr2RayB 1.7s ease-in-out infinite alternate;}',
+    '.lxsr2-gl s+s{width:440%;background:repeating-conic-gradient(from 7deg,var(--glr) 0deg 2deg,transparent 2deg 11deg);animation:lxsr2Ray2 14s linear infinite,lxsr2RayB 1.7s ease-in-out -.85s infinite alternate;}',
+    '@keyframes lxsr2Ray{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}',
+    '@keyframes lxsr2Ray2{from{transform:translate(-50%,-50%) rotate(360deg);}to{transform:translate(-50%,-50%) rotate(0deg);}}',
+    '@keyframes lxsr2RayB{0%{opacity:.35;}100%{opacity:1;}}',
+    '.lxsr2-gl b{position:absolute;inset:0;clip-path:var(--cp);background:var(--glc);animation:lxsr2GlB 1.7s ease-in-out infinite alternate;}',
+    '.lxsr2-gl b::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 40% at 50% 48%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);}',
+    '.lxsr2-gl i{position:absolute;inset:-14% -42%;border-radius:40%;background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--glg),transparent 72%);filter:blur(10px);animation:lxsr2GlH 1.7s ease-in-out infinite alternate;}',
+    '@keyframes lxsr2GlB{0%{filter:brightness(.9);}100%{filter:brightness(1.25);}}',
+    '@keyframes lxsr2GlH{0%{opacity:.55;transform:scale(.96);}100%{opacity:1;transform:scale(1.12);}}',
+    '.lxsr2-c.t-SSR,#lxsr2-zoom.t-SSR{--glc:linear-gradient(170deg,#fffbe6 0%,#ffe08a 32%,#ffb02e 68%,#fff3c4 100%);--glg:rgba(255,176,40,.95);--glr:rgba(255,226,140,.8);}',
+    '.lxsr2-c.t-SR,#lxsr2-zoom.t-SR{--glc:linear-gradient(170deg,#fbf5ff 0%,#dcc0ff 32%,#a46bff 68%,#efe2ff 100%);--glg:rgba(170,110,255,.95);--glr:rgba(225,200,255,.8);}',
+    '.lxsr2-c.t-UR,#lxsr2-zoom.t-UR{--glc:linear-gradient(160deg,#fff 0%,#ffb0dc 18%,#fff0a0 36%,#b0ffd8 54%,#a8e4ff 72%,#dcc8ff 88%,#fff 100%);--glg:rgba(255,170,240,.9);--glr:rgba(255,255,255,.75);}',
+    '.lxsr2-c.t-UR .lxsr2-gl,#lxsr2-zoom.t-UR .lxsr2-gl{animation:lxsr2PtHue 4s linear infinite;}',
+    '.lxsr2-c.rv .lxsr2-in{animation:lxsr2Rv .6s ease-out both;}',
+    '@keyframes lxsr2Rv{0%{opacity:.1;filter:brightness(3);}100%{opacity:1;filter:none;}}',
+    '#lxsr2-zoom{position:fixed;z-index:2147481900;pointer-events:none;transform-origin:50% 50%;will-change:transform;}',
+    '#lxsr2-zoom .lxsr2-wf{position:fixed;inset:0;background:#fff;opacity:0;}',
     '#lxsr2-safe-x{position:fixed;right:14px;bottom:14px;z-index:2147483000;padding:12px 30px;font-size:20px;font-weight:900;letter-spacing:3px;color:#fff;cursor:pointer;border-radius:12px;border:2px solid #fff;background:linear-gradient(135deg,#7a4fe0,#b06cff);box-shadow:0 0 0 3px rgba(150,100,255,.6),0 6px 18px rgba(0,0,0,.45);font-family:inherit;}',
     /* 裝備:稀有度字樣 */
     '.lxsr2-c.k-gear .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#eef6ff 0%,#d3e6fb 55%,#a9c6ea 100%);}',
@@ -46733,15 +46756,16 @@ function _lxpsSumCardHtml(r, i, n, single){
   var tierTxt = (isHero || r.kind === 'rare_pet') ? tier : (r.kind === 'random_treasure' ? '至寶' : '');
   if(r.kind === 'gear'){ try{ var _gr2 = GEAR_RARITY[(GEAR_DB[r.gearItemId] || {}).r]; if(_gr2) tierTxt = _gr2.name; }catch(_){} }
   var fxOn = (isHero || r.kind === 'rare_pet') && (tier === 'UR' || tier === 'SSR' || tier === 'SR'), pts = '';
+  var hold = isHero && (tier === 'UR' || tier === 'SSR' || tier === 'SR');   /* ★ v5.638.0 先只亮卡形亮光,最後逐張展示 */
   if(fxOn){ var np = single ? 20 : 11; for(var q = 0; q < np; q++){ var lft = -6 + Math.random() * 104, sz = (single ? 11 : 7) + Math.random() * (single ? 12 : 7);
     pts += '<i style="left:' + lft.toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--dx:' + ((Math.random() - 0.5) * 60).toFixed(0) + 'px;--du:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--dl:' + (Math.random() * 2).toFixed(2) + 's;bottom:' + (6 + Math.random() * 30).toFixed(0) + '%"></i>'; } }
-  return '<div class="lxsr2-c t-' + tier + ' k-' + kind + (fxOn ? ' fx' : '') + '" data-i="' + i + '" style="--d:' + d.toFixed(2) + 's">'
+  return '<div class="lxsr2-c t-' + tier + ' k-' + kind + (fxOn ? ' fx' : '') + (hold ? ' hold' : '') + '" data-i="' + i + '" style="--d:' + d.toFixed(2) + 's">'
     + '<div class="lxsr2-au"></div>'
     + '<div class="lxsr2-fr"></div><div class="lxsr2-in">' + art
     + (tierTxt ? '<div class="lxsr2-tier">' + tierTxt + '</div>' : '')
     + '<div class="lxsr2-ft"><div class="lxsr2-nm">' + _lxpsSumEsc(nm) + '</div>'
     + (r.qty > 1 ? '<div class="lxsr2-qty">×' + r.qty + '</div>' : '')
-    + stars + chips + '</div><div class="lxsr2-sw"></div></div>' + (pts ? '<div class="lxsr2-pt">' + pts + '</div>' : '') + '<div class="lxsr2-bk"></div></div>';
+    + stars + chips + '</div><div class="lxsr2-sw"></div></div>' + (pts ? '<div class="lxsr2-pt">' + pts + '</div>' : '') + (hold ? '<div class="lxsr2-gl"><s></s><s></s><i></i><b></b></div>' : '') + '<div class="lxsr2-bk"></div></div>';
 }
 function _lxpsSumFlipEnd(n){ return n === 1 ? 0.35 + 0.46 : 0.4 + (n - 1) * 0.11 + 0.46; }
 /* ★ v5.573.0 老師「出現未收錄新角色或寵物,在十一張牌翻完後,從那張角色的位置發光彈出來」
@@ -46757,23 +46781,60 @@ function _lxpsSumGrabPanel(r){
   tmp.remove();
   return inner;
 }
+/* ★ v5.638.0 亮光卡:翻開角色(露出卡面)、全部翻開、亮光擴大成全螢幕 */
+function _lxpsSumReveal(card){
+  if(!card || !card.classList.contains('hold')) return;
+  card.classList.remove('hold'); card.classList.add('rv');
+}
+function _lxpsSumRevealAll(){ try{ document.querySelectorAll('#summon-fx-layer .lxsr2-c.hold').forEach(_lxpsSumReveal); }catch(_){} }
+function _lxpsSumZoom(card, go){
+  var r = null; try{ r = card.getBoundingClientRect(); }catch(_){}
+  if(!r || !r.width){ go(); return; }
+  var tm = (card.className.match(/\bt-(UR|SSR|SR)\b/) || [])[1] || 'SSR';
+  try{ var z0 = document.getElementById('lxsr2-zoom'); if(z0) z0.remove(); }catch(_){}
+  var z = document.createElement('div'); z.id = 'lxsr2-zoom'; z.className = 't-' + tm;
+  var cp = ''; try{ cp = getComputedStyle(card).getPropertyValue('--cp'); }catch(_){}
+  z.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;' + (cp ? '--cp:' + cp + ';' : '');
+  z.innerHTML = '<div class="lxsr2-gl"><s></s><s></s><i></i><b></b></div><div class="lxsr2-wf"></div>';
+  document.body.appendChild(z);
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var sc = Math.max(vw / r.width, vh / r.height) * 1.9;
+  var dx = vw / 2 - (r.left + r.width / 2), dy = vh / 2 - (r.top + r.height / 2);
+  try{ card.style.visibility = 'hidden'; }catch(_){}
+  try{ playSfx('sfx-medal-unlock', 0.5); }catch(_){}
+  var DUR = 720, fired = false;
+  var fire = function(){ if(fired) return; fired = true;
+    try{ card.style.visibility = ''; }catch(_){}
+    go();
+    setTimeout(function(){ try{ z.animate([{ opacity:1 }, { opacity:0 }], { duration:350, fill:'forwards' }); }catch(_){} setTimeout(function(){ try{ z.remove(); }catch(_){} }, 380); }, 120); };
+  try{
+    z.animate([{ transform:'translate(0,0) scale(1)' }, { transform:'translate(' + (dx * 0.25).toFixed(1) + 'px,' + (dy * 0.25).toFixed(1) + 'px) scale(1.25)', offset:0.3 }, { transform:'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sc.toFixed(2) + ')' }],
+      { duration:DUR, easing:'cubic-bezier(.55,0,.75,.35)', fill:'forwards' });
+    var wf = z.querySelector('.lxsr2-wf');
+    if(wf) wf.animate([{ opacity:0 }, { opacity:0, offset:0.55 }, { opacity:1 }], { duration:DUR, fill:'forwards' });
+  }catch(_){ }
+  setTimeout(fire, DUR + 30);
+}
 /* ★ v5.586.0 新英雄改走全畫面「獲得角色」(依牌位左→右一位一位,按確認換下一位);寵物維持原本彈出卡 */
 function _lxpsSumNewArrivals(items){
   if(!items || !items.length) return;
   var heroes = items.filter(function(o){ return o && o.r && (o.r.kind === 'rare_hero' || (o.r.kind === 'cst_star' && o.r.heroName)); }).sort(function(a, b){ return a.i - b.i; });
   var pets = items.filter(function(o){ return o && o.r && o.r.kind === 'rare_pet'; });
-  if(!heroes.length || typeof window._lxpsHeroGetShow !== 'function'){ if(pets.length) _lxpsSumNewArrivalsPanels(pets); return; }
+  if(!heroes.length || typeof window._lxpsHeroGetShow !== 'function'){ _lxpsSumRevealAll(); if(pets.length) _lxpsSumNewArrivalsPanels(pets); return; }
   var cardOf = function(k){ try{ return document.querySelector('#summon-fx-layer .lxsr2-c[data-i="' + heroes[k].i + '"]'); }catch(_){ return null; } };
   var started = window._lxpsHeroGetShow(heroes.map(function(o){ return { name: o.r.heroName || o.r.name, tier: o.r._rarityTier, dup: o.r.kind === 'cst_star', voidStar: !!o.r._cstVoid }; }),
-    function(){ if(pets.length) try{ _lxpsSumNewArrivalsPanels(pets); }catch(e){ try{ console.warn('[召喚新寵物卡]', e); }catch(_){} } },
+    function(){ _lxpsSumRevealAll(); if(pets.length) try{ _lxpsSumNewArrivalsPanels(pets); }catch(e){ try{ console.warn('[召喚新寵物卡]', e); }catch(_){} } },
     { before: function(k, go){
+        if(k > 0) try{ _lxpsSumReveal(cardOf(k - 1)); }catch(_){}
         var card = cardOf(k);
+        /* ★ v5.638.0 亮光卡 → 亮光擴大成全螢幕接展示 */
+        if(card && card.classList.contains('hold')){ try{ _lxpsSumZoom(card, go); }catch(_){ go(); } return; }
         try{ if(card){ card.classList.add('pop'); var b = document.createElement('div'); b.className = 'lxsr2-burst'; card.appendChild(b); } }catch(_){}
         try{ playSfx('sfx-medal-unlock', 0.45); }catch(_){}
         setTimeout(go, card ? 480 : 0);
       },
       from: function(k){ var c = cardOf(k); if(!c) return null; var r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } });
-  if(!started){ var _old = items.filter(function(o){ return o.r.kind !== 'cst_star'; }); if(_old.length) _lxpsSumNewArrivalsPanels(_old); }
+  if(!started){ _lxpsSumRevealAll(); var _old = items.filter(function(o){ return o.r.kind !== 'cst_star'; }); if(_old.length) _lxpsSumNewArrivalsPanels(_old); }
 }
 function _lxpsSumNewArrivalsPanels(items){
   if(!items || !items.length) return;
@@ -47509,10 +47570,10 @@ function _showSummonResults(results){
     if(_newItems.length){
       setTimeout(()=>{
         try{ _lxpsSumNewArrivals(_newItems); }
-        catch(e){ try{ console.warn('[召喚新角色卡]', e); }catch(_){}
+        catch(e){ try{ console.warn('[召喚新角色卡]', e); }catch(_){} _lxpsSumRevealAll();
           try{ const _h = _newItems.filter(o => o.r.kind === 'rare_hero').map(o => o.r); if(_h.length) _showSummonRareHeroPreview(_h); }catch(_){}
           try{ const _p = _newItems.filter(o => o.r.kind === 'rare_pet').map(o => o.r); if(_p.length) _showSummonRarePetPreview(_p); }catch(_){} }
-      }, Math.round(_lxpsSumFlipEnd(results.length) * 1000) + 200);
+      }, Math.round(_lxpsSumFlipEnd(results.length) * 1000) + 650);   /* ★ v5.638.0 翻完先讓亮光卡呼吸一下再展示 */
     }
     return;
   }
