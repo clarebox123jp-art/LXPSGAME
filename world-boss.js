@@ -2456,7 +2456,7 @@
       var ov = document.createElement('div');
       ov.id = '_wb-dragon-burst-ov';
       ov.style.cssText = 'position:fixed;left:' + Math.round(gr.left) + 'px;top:' + Math.round(gr.top) + 'px;width:' + Math.round(gr.width) + 'px;height:' + h + 'px;'
-        + 'z-index:650;background:#000;opacity:0;transition:opacity 0.3s ease;overflow:hidden;cursor:pointer;'
+        + 'z-index:10450;background:#000;opacity:0;transition:opacity 0.3s ease;overflow:hidden;cursor:pointer;'   /* ★ v5.639.0 650 → 10450:龍王爆發影片在最上層,龍王戰全螢幕火光(z10300/10400)、戰鬥色光都不能蓋住它(老師 12-09) */
         + '-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 26px),transparent 100%);';
       var v = document.createElement('video');
       v.src = './' + encodeURIComponent(cfg.mp4);

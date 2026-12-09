@@ -20654,11 +20654,16 @@ function _ensureBurstVideoStyle(){
     //   ★ v5.489.0(老師 2026-11-30:「英雄爆發技能的動畫要在放射狀的效果線 GIF 動畫之上」)— z-index 461 → 463:
     //   影片壓在集中效果線(z462)之上,仍在招式名大字(z465)與技能 GIF(z468)之下;集中線只剩影片以外的區域看得到。
     //   (原 z-index:461 保留備查)
-    '#_bv-overlay{position:absolute;right:0;top:0;width:600px;height:100%;z-index:463;'+
+    //   ★ v5.639.0(老師 12-09「施展爆發時的爆發動畫影片不要被全螢幕色光遮罩蓋住,要在最上層」)— 463 → 1500,
+    //   而且播放時整個影片層搬到 body 最上層(.top,見 _playBurstVideo):全螢幕色光(flashScreen/fx-layer z700)、
+    //   BOSS 暗幕與招式名大字(z465)、技能全螢幕特效(z468)、龍王戰全螢幕火光(body z10300/10400)都只能在影片底下。
+    //   特效照樣播,只是不再蓋住影片。z-index:1500 是搬不出去時(找不到 #gc 等)的保底值。
+    '#_bv-overlay{position:absolute;right:0;top:0;width:600px;height:100%;z-index:1500;'+
     'pointer-events:none;opacity:0;transition:opacity .45s ease;display:flex;'+
     'align-items:center;justify-content:center;overflow:hidden;}'+
     '#_bv-overlay.show{opacity:1;}'+
     '#_bv-overlay video{width:100%;height:100%;object-fit:cover;object-position:center;display:block;}'+
+    '#_bv-overlay.top{position:fixed;right:auto;z-index:10450;transform-origin:0 0;}'+
     // ★ v4.33.0(任務2)— 跳過鈕:overlay 本身 pointer-events:none,鈕單獨開 auto 才點得到。
     '#_bv-skip{position:absolute;right:10px;bottom:8px;z-index:62;pointer-events:auto;cursor:pointer;'+
     'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;font-size:15px;font-weight:800;color:#fff;'+
@@ -20925,7 +20930,39 @@ function _playBurstVideo(url, onEnd){
       _skip.onclick = function(ev){ try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){} _cleanup(); };
       ov.appendChild(_skip);
     }catch(_eSkip){}
-    host.appendChild(ov);
+    /* ★ v5.639.0(老師 12-09「爆發影片要在最上層,不要被全螢幕色光遮罩蓋住」)
+       影片層改掛在 body、position:fixed、z-index:10450(高於所有戰鬥特效,低於 10500 以上的提示視窗),
+       位置/大小照舊對齊戰鬥畫面 #gc 右側 600 設計 px 整片高,用 transform:scale 跟著畫面縮放(跳過鈕大小也不變)。
+       量位置用 v5.629.0 的 _lxpsRect(同一格畫面共用量測,不多逼重排);每 0.4 秒重對一次(iPad 轉向/視窗改大小),
+       戰鬥畫面不見了(離開戰鬥)就先藏起來。緊急關閉:window._LXPS_BV_TOP_OFF = true ⇒ 回到舊做法掛在 #gc 裡(z1500)。 */
+    var _topMode = false, _placeId = null;
+    var _place = function(){
+      try{
+        if(!ov.parentNode){ if(_placeId){ clearInterval(_placeId); _placeId = null; } return; }
+        var r = (typeof window._lxpsRect === 'function') ? window._lxpsRect(host) : host.getBoundingClientRect();
+        if(!r || !(r.width > 0) || !(r.height > 0)){ ov.style.visibility = 'hidden'; return; }
+        var s = r.width / 1920;
+        ov.style.visibility = '';
+        ov.style.left = (r.right - 600 * s) + 'px';
+        ov.style.top = r.top + 'px';
+        ov.style.height = (r.height / s) + 'px';
+        ov.style.transform = 'scale(' + s + ')';
+      }catch(_ePl){}
+    };
+    try{
+      if(!window._LXPS_BV_TOP_OFF && host && host.id === 'gc' && document.body){
+        ov.classList.add('top');
+        ov.setAttribute('data-lxps-no-pczoom', '1');
+        _topMode = true;
+      }
+    }catch(_eTop){ _topMode = false; }
+    if(_topMode){
+      document.body.appendChild(ov);
+      _place();
+      try{ _placeId = setInterval(_place, 400); }catch(_){}
+    } else {
+      host.appendChild(ov);
+    }
     // ★ v4.38.0 — 淡入時機改「影片可顯示畫面(有第一幀)時」才顯示,而非立即淡入空白 overlay。
     //   →影片與右側靜態特寫圖同時呈現、並在就緒瞬間完全覆蓋(取代)特寫圖,消除
     //     「特寫圖先出現、影片載入慢才姍姍現身」的時序落差(老師回報的問題根因)。
