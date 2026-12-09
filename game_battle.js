@@ -35415,6 +35415,111 @@ function _wbContribUid(opts){
   }catch(_){}
   return window._gUserId || 'solo_user';
 }
+// ★★★ 星級平衡 START(老師 2026-12-08:依星級統一敵人傷害與血量)★★★
+//   最高難度(★10)基準:高端隊伍不防禦時
+//     王普攻:最軟的人掉 40–50% HP、坦克 10–20%;王爆發:最軟 80–90%、坦克 30–50%
+//     菁英傷害 = 王的 50%、小怪 = 王的 25%;血量控制戰鬥時間(★10 王戰 5 分鐘內)
+//   星級每低 1 星:傷害 ×0.69、血量 ×0.67(星級分數本身就是 log2 戰力)
+//   多 BOSS 關(王＋王/菁英兩隻以上):整關總傷害壓到約一隻王的份量(老師 2026-12-09)
+//   只作用在冒險模式的敵人(不含龍王、鬥技場、PvP);找不到星級分數的關卡維持原狀。
+;(function(){
+  var W = window;
+  var SB = W._LXPS_SB = W._LXPS_SB || {
+    on: true,
+    N10: 200,     // ★10 王普攻原始傷害
+    S10: 290,     // ★10 王技能原始傷害(普攻與爆發之間)
+    B10: 360,     // ★10 王爆發原始傷害
+    kD: 0.54,     // 每低 1 星傷害 ×2^-0.54(≈0.69);★2 約等於現在木柵的強度
+    kH: 0.58,     // 每低 1 星血量 ×2^-0.58(≈0.67);低星關打得快、低等學生不拖
+    mini: 0.4,    // 沒有王的小怪戰,總血量是王戰的 40%
+    fN: 0.29, fS: 0.35, fB: 0.41,   // 不論減傷多高,至少保留原始的比例(讓坦克也有感)
+    H10: 7200,    // ★10 王戰全場「無防禦換算」總血量:高端隊每回合約 600 × 12 回合(每回合約 25 秒 ⇒ 5 分鐘)
+    rElite: 0.5, rMob: 0.25,
+    skRef: 1.7,   // 技能/爆發原始傷害 ≈ 特技 × 1.7(全關卡中位數)
+    comp: 0.5     // 各王技能強弱差距壓縮(開根號),保留個性又不會一招秒殺
+  };
+  function stageScore(){
+    try{
+      if(typeof _adventureMode === 'undefined' || !_adventureMode) return null;
+      if(W._wbInWorldBossMode || (typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss')) return null;
+      if(typeof W._lxpsStarScoreNow !== 'function') return null;
+      var sc = W._lxpsStarScoreNow(); if(!sc) return null;
+      var s = +sc[0];   // 有範圍時(同關多個王、小怪戰)取最低星,保護低等玩家
+      var d = (typeof _advPlayerDifficulty !== 'undefined' && _advPlayerDifficulty) || '';
+      var m = (typeof ADV_CONFIDENCE_HP_MULT !== 'undefined' && ADV_CONFIDENCE_HP_MULT[String(d).split('（')[0]]) || 1;
+      s += Math.log(m) / Math.LN2;
+      return Math.max(1, Math.min(10, s));
+    }catch(_){ return null; }
+  }
+  function role(h, list){
+    try{
+      var isB = (typeof _gearIsAdvBoss === 'function') && _gearIsAdvBoss(h);
+      if(isB){
+        var bs = list.filter(function(x){ return x && typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(x); });
+        var main = bs.filter(function(x){ return x._isMainBoss; })[0] || bs.reduce(function(m, x){ return (x._sbBaseHp || x.hp) > (m._sbBaseHp || m.hp) ? x : m; }, bs[0]);
+        return h === main ? 1 : SB.rElite;
+      }
+      if((typeof W._isEliteEnemy === 'function' && W._isEliteEnemy(h)) || /^精英・/.test(h.name || '')) return SB.rElite;
+      return SB.rMob;
+    }catch(_){ return SB.rMob; }
+  }
+  // 戰鬥開始時呼叫一次:設定每個敵人的血量與傷害係數
+  W._lxpsStarBalApply = function(){
+    try{
+      if(!SB.on || typeof G === 'undefined' || !G || !G.p2 || !G.p2.length) return;
+      var s = stageScore(); if(s == null) return;
+      var fD = Math.pow(2, SB.kD * (s - 10)), fH = Math.pow(2, SB.kH * (s - 10));
+      G.p2.forEach(function(h){ if(h && h._sbBaseHp == null) h._sbBaseHp = h.hp; });
+      var rs = G.p2.map(function(h){ return (h && h.hp > 0) ? role(h, G.p2) : 0; });
+      var sumR = rs.reduce(function(a, b){ return a + b; }, 0) || 1;
+      var hasBoss = rs.some(function(r){ return r >= 1; });
+      var budget = SB.H10 * fH * (hasBoss ? 1 : SB.mini);
+      // 多 BOSS 關:王與菁英(份量 ≥0.5)加總超過一隻王時,全隊傷害等比例壓回一隻王的份量
+      var heavy = hasBoss ? rs.reduce(function(a, r){ return a + (r >= SB.rElite ? r : 0); }, 0) : 0;
+      var dm = heavy > 1 ? 1 / heavy : 1;
+      G.p2.forEach(function(h, i){
+        if(!h || !(h.hp > 0)) return;
+        var r = rs[i];
+        var def = (typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(h)) ? Math.min(0.6, (h.atk || 0) * 0.01) : 0;
+        var hp = Math.max(1, Math.round(budget * r / sumR * (1 - def)));   // 王自帶的攻擊值減傷越高,血量越少,讓實際要打的量一樣
+        h.hp = hp; h.curHp = hp;
+        h._sb = { s: s, f: fD * dm, r: r, atk: Math.max(1, h.atk || 1), sp: Math.max(1, h.sp || 1) };
+      });
+      try{ if(typeof _advBossTeamSaved !== 'undefined' && _advBossTeamSaved) _advBossTeamSaved = JSON.parse(JSON.stringify(G.p2)); }catch(_){}
+      try{ if(typeof log === 'function') log('⭐ 星級平衡:本關 ★' + Math.floor(s + 1e-9) + '(敵人血量與傷害依星級設定)'); }catch(_){}
+    }catch(e){ try{ console.warn('[星級平衡] 套用失敗', e); }catch(_){} }
+  };
+  // doDmg 開頭呼叫:回傳換算後的原始傷害,並在 opts 記下保底比例
+  W._lxpsStarBalRaw = function(target, raw, opts){
+    try{
+      var a = opts && opts.actor;
+      if(!SB.on || !a || !a._sb || a.side !== 'p2' || !target || target.side !== 'p1' || !(raw > 0)) return raw;
+      if(opts.isHeal || opts.isRebound || opts.isReflect || opts.fixedDmg || opts._isDot || opts._fromBurn || opts._sbDone) return raw;
+      var k = a._sb, base, kind;
+      var bw = W._burstWatch;
+      if(W._burstCastActive && bw && bw.h === a){ kind = 'B'; base = SB.B10; }
+      else if(!opts.isSkill && Math.abs(raw - (a.atk || 0)) < 0.5 && !(typeof _curSkillName !== 'undefined' && _curSkillName && W._sbInSkill)){ kind = 'N'; base = SB.N10; }
+      else { kind = 'S'; base = SB.S10; }
+      var ratio = kind === 'N' ? raw / k.atk : raw / (k.sp * SB.skRef);
+      ratio = Math.min(1.6, Math.pow(Math.max(0.05, ratio), SB.comp));
+      if(kind === 'B') ratio = Math.max(0.85, ratio);
+      var val = Math.max(1, Math.round(base * k.f * k.r * ratio));
+      // 同一次行動(多段、全體連打)打同一個人,總傷害不超過該招種的上限,避免一招全滅
+      var seq = (typeof G !== 'undefined' && G && G._actSeq) || 0;
+      var tk = target._sbAct;
+      if(!tk || tk.seq !== seq || tk.a !== a){ tk = target._sbAct = { seq: seq, a: a, sum: 0 }; }
+      var cap = Math.round(base * k.f * k.r * (kind === 'B' ? 1.1 : 1.25));
+      val = Math.max(1, Math.min(val, cap - tk.sum));
+      tk.sum += val;
+      opts._sbDone = 1; opts._sbKind = kind;
+      return val;
+    }catch(_){ return raw; }
+  };
+  W._lxpsStarBalFloor = function(opts){
+    var k = opts && opts._sbKind; return k === 'B' ? SB.fB : (k === 'S' ? SB.fS : (k === 'N' ? SB.fN : 0));
+  };
+})();
+// ★★★ 星級平衡 END ★★★
 function doDmg(target, rawDmg, opts={}){
   // opts: {ignoreBuffs, ignoreEvasion, piercing, isSkill}
   try{ if(window.LXPS_FX && LXPS_FX.noteHit) LXPS_FX.noteHit(target, opts); }catch(_eFxH){}   /* ★ v5.492.0 爆發 WebP:記錄這次爆發打到誰(只記,不影響傷害) */
@@ -35425,6 +35530,8 @@ function doDmg(target, rawDmg, opts={}){
   if(rawDmg > 0 && target && window._SR7){ try{ const _sr7r = window._SR7.preDmg(target, rawDmg, opts || {}); if(_sr7r === -1) return 0; if(typeof _sr7r === 'number' && _sr7r > 0) rawDmg = _sr7r; }catch(_eSr7Pd){} }
   // ✨ v5.272.0 命星 沐雲雪 b2 雙虹 50%/射手星神 s2 箭囊(G._cstMyHalf、actor._cstSgQv 只由點亮的命星寫入 ⇒ 未點亮時條件恆不成立)
   if(rawDmg > 0 && opts && typeof G !== 'undefined' && G && (G._cstMyHalf || (opts.actor && opts.actor._cstSgQv))){ try{ rawDmg = window._cstS9Raw(target, rawDmg, opts); }catch(_eCstS9R){} }
+  /* ★ v5.654.0 星級平衡:冒險關敵人的原始傷害依關卡星級換算(見上方 _lxpsStarBalRaw) */
+  if(rawDmg > 0 && window._lxpsStarBalRaw && opts && opts.actor){ try{ rawDmg = window._lxpsStarBalRaw(target, rawDmg, opts); }catch(_eSb){} }
   // ★ v5.30.0 — 丙案 BOSS 傷害下限基準:進入 doDmg 的最原始傷害(在任何 hook 修改前快照)
   if(typeof opts._gearBossOrig !== 'number') opts._gearBossOrig = rawDmg;
   if(opts && (opts._cstRN || opts._cstG9)){ opts._cstRN = 0; opts._cstG9 = null; }   // ★ v5.262.0 命座 G8/G9:同一個 opts 被重用打下一擊時,命星反應數/命星增傷合計從 0 算(這兩欄只由命星程式寫入;沒有命星時條件恆不成立)
@@ -39942,7 +40049,7 @@ function doDmg(target, rawDmg, opts={}){
   // ★ 減傷保底：所有減傷效果後最低傷害為1（無敵/護盾/閃避已在上方 return，不受影響）
   if(dmg > 0) dmg = Math.max(1, dmg);
 
-  if(dmg > 0 && target && typeof _isPlayerHero === 'function' && _isPlayerHero(target)
+  if(dmg > 0 && !(opts && opts._sbKind) && target && typeof _isPlayerHero === 'function' && _isPlayerHero(target)   // ★ v5.654.0 星級平衡:冒險敵人攻擊改由星級決定,不再疊「血越多越減傷」
      && !(typeof _isBossVerStat === 'function' && _isBossVerStat(target))){
     const _hpReducePct = Math.min(0.50, (target.hp || 0) * 0.002);  // 上限 50%
     if(_hpReducePct > 0){
@@ -40171,10 +40278,10 @@ function doDmg(target, rawDmg, opts={}){
        && !opts._isDot && !opts._fromBurn && !opts._wbBurstMinHalf
        && typeof opts._gearBossOrig === 'number' && opts._gearBossOrig > 0
        && target && target.side === 'p1' && target.curHp > 0
-       && a && typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(a)){
+       && a && ((typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(a)) || opts._sbKind)){   // ★ v5.654.0 星級平衡:菁英/小怪也有保底
       // ★ v5.77.0 — 「發威狀態」BOSS 的爆發下限由 40% 提升為 50%(老師裁定·對齊龍王爆發口徑);
       //   其餘 BOSS 攻擊維持 v5.30.0 的 40% 零改動。舊行備查:const _gBossFloor = Math.ceil(opts._gearBossOrig * 0.4);
-      const _gBossRate = opts._bossRageBurst ? 0.5 : 0.4;
+      const _gBossRate = opts._sbKind ? Math.max(window._lxpsStarBalFloor(opts), opts._bossRageBurst ? 0.5 : 0) : (opts._bossRageBurst ? 0.5 : 0.4);   // ★ v5.654.0 星級平衡:普攻/技能/爆發各自保底(原:opts._bossRageBurst ? 0.5 : 0.4)
       const _gBossFloor = Math.ceil(opts._gearBossOrig * _gBossRate);
       if(dmg < _gBossFloor){
         try{ log(`💥 [${target.name}] ${opts._bossRageBurst ? '發威狀態的爆發之力' : 'BOSS 之力'}貫穿層層防禦!傷害至少保留 ${Math.round(_gBossRate*100)}%(${dmg} → ${_gBossFloor})`); }catch(_){}

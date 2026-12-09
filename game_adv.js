@@ -16497,6 +16497,8 @@ function advStartBattle(){
       try{ if(typeof log==='function') log('🗾 日本菁英小怪能力強化 +20%（HP / ATK / 特技 / 速度）'); }catch(_){}
     }
   }catch(_jpeE){ console.warn('[日本菁英+20%] 套用失敗:', _jpeE); }
+  // ★ v5.654.0 星級平衡(老師 2026-12-09):依關卡星級設定敵人血量與傷害(龍王、主線劇情不套用)
+  try{ if(typeof window._lxpsStarBalApply === 'function') window._lxpsStarBalApply(); }catch(_eSbA){}
   // ★ 日本關八岐大蛇：玩家在 _showYamataTreasureChoice 選擇使用三神器時，套用 HP/ATK/SP 各 -20%
   //   未選擇使用（或路線非 yamata）時 _applyJapanYamataWeaken 回傳 1.00，不套用任何弱化
   //   戰鬥勝利後神器在 advStartWinSequence 內清空、大蛇重鎖；失敗則保留神器可重挑戰
