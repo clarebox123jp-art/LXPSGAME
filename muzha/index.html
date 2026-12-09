@@ -1117,15 +1117,18 @@ const ADVK={hit:['sfx-normalatk',.55],crit:['sfx-crit',.8],kill:['sfx-ko',.7],hu
    寶箱怪、寶物庫：寶箱怪BGM；BOSS：九尾空貓怪BOSS戰，血量剩 35% 換黑暗球 希望型態 BOSS戰；勝利 Win；全滅 戰鬥失敗 */
 const BGMF={scene:'muzha/bgm/mz_scene.m4a',march:'muzha/bgm/mz_march.m4a',b1:'muzha/bgm/mz_b1.m4a',b2:'muzha/bgm/mz_b2.m4a',b3:'muzha/bgm/mz_b3.m4a',b4:'muzha/bgm/mz_b4.m4a',b5:'muzha/bgm/mz_b5.m4a',
  boss:'muzha/bgm/mz_boss.m4a',boss2:'muzha/bgm/mz_boss2.m4a',apricot:'muzha/bgm/mz_apricot.m4a',devil:'muzha/bgm/mz_devil.m4a',chest:'muzha/bgm/mz_chest.m4a',win:'muzha/bgm/mz_win.m4a',lose:'muzha/bgm/mz_lose.m4a'};
-const BGM_VOL=.4,BGM_ONCE=['win','lose','scene','march'],BGM_KEEP=['scene','march'];
+/* ★ v5.670.0 老師:迷宮首頁、迷宮內探索都用木柵防衛戰的關卡曲(貓空冒險,循環);BOSS 戰沿用木柵 BOSS 曲;發現寶箱怪就播寶箱怪BGM */
+const BGM_VOL=.4,BGM_ONCE=['win','lose'],BGM_KEEP=['scene'];
 let bgmKey='',bgmEls={},bgmBtN=0,bgmBtRef=null,bgmBtKey='',bgmExIdx=0,bgmLast=0;
 function bgmEl(k){if(!bgmEls[k]){const a=new Audio('../'+BGMF[k].split('/').map(encodeURIComponent).join('/'));a.preload='auto';a.loop=!BGM_ONCE.includes(k);a.volume=1;a._try=0;a._v=0;try{const c=acx(),s=c.createMediaElementSource(a),g=c.createGain();g.gain.value=0;s.connect(g);g.connect(c.destination);a._g=g}catch(e){a._g=null;a.volume=0}
   a.addEventListener('ended',()=>{if(bgmKey===k&&BGM_KEEP.includes(k)){bgmExIdx++;a.currentTime=0}});bgmEls[k]=a}return bgmEls[k]}
-function bgmWant(){if(!S0)return 'march';if(S0.dead)return 'lose';if(S0.won)return 'win';const B=S0.bt;
+function mimicSeen(){try{if(!S0||!S0.ens)return false;return S0.ens.some(e=>e.ty==='mimic'&&e.hp>0&&!e.hidden&&e.awake)}catch(e){return false}}
+function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)return 'win';const B=S0.bt;
  if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k=bgmBtN%2?'apricot':'devil';else k='b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
-  if(bgmBtKey==='boss'){const b=(B.ens||[]).find(e=>e.d&&e.d.boss);if(b&&b.hp>0&&b.hp<b.mh*.35)return 'boss2'}return bgmBtKey}
+  if(bgmBtKey==='boss'){const b=(B.ens||[]).find(e=>e.d&&e.d.boss);if(b&&b.hp>0&&b.hp<b.mh*.35)return 'boss2'}else if((B.ens||[]).some(e=>e.ty==='mimic'&&e.hp>0&&!e.hidden))return 'chest';return bgmBtKey}
  if(S0.vault&&S0.vault.entered&&!S0.vault.done&&inVault(S0.y))return 'chest';
- return BGM_KEEP[bgmExIdx%2]}
+ if(mimicSeen())return 'chest';
+ return 'scene'}
 function bgmTick(){const now=performance.now(),dt=Math.min(.1,(now-(bgmLast||now))/1000);bgmLast=now;
  const want=(sndOn&&!document.hidden)?bgmWant():'';
  if(want&&want!==bgmKey){const a=bgmEl(want);if(!BGM_KEEP.includes(want)||a.ended)try{a.currentTime=0}catch(e){}a._try=0}
