@@ -9106,10 +9106,15 @@
     if(!id) return false;
     try {
       const _reply = (replyText || '').toString().slice(0, 4000);
+      // ★ v5.659.0(2026-12-09・學生回報主管)— 系統自動回報(UR 守門 ur-guard、小遊戲登入異常 minigame-auth)學生端本來就不顯示,
+      //   但舊版寫回覆時 adminReplyRead:false ⇒ 學生登入會跳「老師回信」小視窗,看到老師給自己的內部註記。
+      //   這兩種回報的回覆一律直接標已讀(只當老師的處理紀錄)。
+      let _sysPage = false;
+      try{ const _s = await getDoc(doc(_fbDb, 'bugReports', id)); const _pg = _s.exists() ? String((_s.data() || {}).page || '') : ''; _sysPage = (_pg === 'ur-guard' || _pg === 'minigame-auth'); }catch(_){}
       await updateDoc(doc(_fbDb, 'bugReports', id), {
         adminReply: _reply,
         adminReplyTs: Date.now(),
-        adminReplyRead: false,
+        adminReplyRead: _sysPage,
       });
       console.info('✅ [BUG 回報] 管理員回覆已儲存', { id, len: _reply.length });
       return true;
@@ -9161,7 +9166,9 @@
         // 有 adminReply 但 adminReplyRead 為 false / 未設 → 算未讀
         const _hasReply = !!(v.adminReply && v.adminReply.toString().trim());
         const _isRead = (v.adminReplyRead === true);
-        if(_hasReply && !_isRead){
+        // ★ v5.659.0 — 系統自動回報(ur-guard / minigame-auth)學生看不到原回報,老師的處理註記也不跳「老師回信」通知
+        const _sysPage = (v.page === 'ur-guard' || v.page === 'minigame-auth');
+        if(_hasReply && !_isRead && !_sysPage){
           // ★ v3.12.5 — 原回報內容摘要(最多 120 字,給玩家看「我當時回什麼」的提示)
           let _excerpt = '';
           try{
