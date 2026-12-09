@@ -1663,6 +1663,7 @@ function _showTaiwanDifficultySelect(bossId, onSelected){
       '<div style="font-size:72px;font-weight:900;color:'+d.color+';letter-spacing:5px;margin-bottom:14px;">'+d.label+'</div>' +
       '<div style="display:inline-block;padding:8px 22px;font-size:32px;background:'+d.color+';color:#000;border-radius:8px;font-weight:800;margin-bottom:22px;">'+d.sub+'</div>' +
       '<div style="font-size:28px;color:#ddccee;line-height:1.6;">'+d.desc+'</div>' +
+      (window._lxpsConfLabel ? '<div style="margin-top:12px;font-size:24px;font-weight:800;color:#ffe9a8;">'+window._lxpsConfLabel(d.key, bossId)+'</div>' : '') +   // ★ v5.657.0 實際獎勵倍率
       // ★ v5.557.0 每張難度卡顯示這個難度下的 BOSS 星級＋獎勵變化
       (function(){ try{ var _sc = window._LXPS_STAR_SCORE && window._LXPS_STAR_SCORE.taiwan[bossId]; if(_sc == null) return '';
         var _n = window._lxpsStarsFor(_sc, d.key);
@@ -6342,7 +6343,7 @@ const ADV_SCENES = {
       // ★ 第二場：問自信程度（決定題目難度 + 經驗/金幣/BOSS分數加成）
       choiceType: 'difficulty',
       choiceTitle: '💪 你對這一科有多少把握？',
-      choices: ['沒自信（輕鬆模式 +0%）', '普通（標準模式 +25%）', '我很會（挑戰模式 +50%）'],
+      choices: ['沒自信（輕鬆・2 選 1）', '普通（標準・3 選 1）', '我很會（挑戰・4 選 1・獎勵最多）'],   /* ★ v5.657.0 拿掉固定 +0%/+25%/+50%(倍率改依關卡星級,選完會跳小視窗顯示) */
     },
     {
       key:'teagarden',
@@ -6551,7 +6552,7 @@ ADV_SCENES.egypt = {
       ],
       choiceType:'difficulty',
       choiceTitle:'🏜 你對挑戰金字塔雙王有多少把握？(影響雙王 BOSS 的 HP)',
-      choices: ['沒自信（輕鬆模式 +0%）', '普通（標準模式 +25%）', '我很會（挑戰模式 +50%）'],
+      choices: ['沒自信（輕鬆・2 選 1）', '普通（標準・3 選 1）', '我很會（挑戰・4 選 1・獎勵最多）'],   /* ★ v5.657.0 拿掉固定 +0%/+25%/+50%(倍率改依關卡星級,選完會跳小視窗顯示) */
     },
     {
       key:'egypt-entrance',
@@ -6818,7 +6819,7 @@ ADV_SCENES.china = {
       ],
       choiceType:'difficulty',
       choiceTitle:'🏯 你對挑戰妖王有多少把握?(影響妖王 BOSS 的 HP)',
-      choices: ['沒自信（輕鬆模式 +0%）', '普通（標準模式 +25%）', '我很會（挑戰模式 +50%）'],
+      choices: ['沒自信（輕鬆・2 選 1）', '普通（標準・3 選 1）', '我很會（挑戰・4 選 1・獎勵最多）'],   /* ★ v5.657.0 拿掉固定 +0%/+25%/+50%(倍率改依關卡星級,選完會跳小視窗顯示) */
       // ★ v5.50.0 — 階段①劇情對白依路線切換(老師需求;{CHINA_TREASURE_STATUS} token 各版保留·上方 dialogs 為通用兜底)
       dialogsByVariant:{
         fengshen: [
@@ -14002,6 +14003,53 @@ const ADV_CONFIDENCE_HP_MULT   = { '沒自信':1.00, '普通':1.25, '我很會':
 //   設計權衡:老師決定推翻 v1.0.20260501.4720 的「只給英雄獎勵特例」設計,
 //             改為全面準位提升,鼓勵挑戰高難度。
 const ADV_CONFIDENCE_DROP_MULT = { '沒自信':0.50, '普通':1.00, '我很會':1.50 };
+// ★★★ v5.657.0「我很會」值得挑戰(老師 2026-12-09「依你建議開工」)START ★★★
+//   依模擬(答題納入,288 場):低星關選我很會幾乎不多花時間、高星關要多花 20~30% 時間 ⇒ 獎勵倍率依關卡星級分兩組;
+//   我很會是 4 選 1,答對比較難 ⇒ 每答對 1 題的結算加成 沒自信 +8%/普通 +10%/我很會 +12%(只獎勵真的會的學生)。
+//   星級 = 關卡基本星級分數(不含難度);★6 以上用 high;沒有星級(主線劇情、龍王、迷宮…)維持舊值 old。
+//   作法:開戰時(advStartBattle)與難度選單顯示時,把 ADV_CONFIDENCE_MULT / ADV_CONFIDENCE_DROP_MULT 的數值就地換成該組(物件本身不換,所有舊讀取點自動吃到)。
+//   緊急關閉:window._LXPS_CONF_OFF = true ⇒ 一律舊值。
+window._LXPS_CONF_TBL = {
+  old:  { conf:{ '沒自信':1.00, '普通':1.25, '我很會':1.50 }, drop:{ '沒自信':0.50, '普通':1.00, '我很會':1.50 } },
+  low:  { conf:{ '沒自信':1.00, '普通':1.10, '我很會':1.20 }, drop:{ '沒自信':0.90, '普通':1.00, '我很會':1.10 } },
+  high: { conf:{ '沒自信':1.00, '普通':1.35, '我很會':1.80 }, drop:{ '沒自信':0.80, '普通':1.10, '我很會':1.40 } }
+};
+window._LXPS_QUIZ_PER = { '沒自信':0.08, '普通':0.10, '我很會':0.12 };
+window._lxpsDiffKey = function(d){ d = String(d || ''); if(d.indexOf('我很會') === 0 || d.indexOf('我很強') === 0) return '我很會'; if(d.indexOf('沒自信') === 0) return '沒自信'; return '普通'; };
+// 關卡星級組別:'low' / 'high' / 'old'(沒有星級)
+window._lxpsConfBandOf = function(bossId){
+  try{
+    if(window._LXPS_CONF_OFF) return 'old';
+    if(typeof _adventureMode !== 'undefined' && !_adventureMode && !bossId) return 'old';
+    if(window._wbInWorldBossMode || (typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss')) return 'old';
+    if(typeof window._lxpsStarScoreNow !== 'function') return 'old';
+    var sc = window._lxpsStarScoreNow(bossId); if(!sc) return 'old';
+    return (+sc[0] >= 6) ? 'high' : 'low';
+  }catch(_){ return 'old'; }
+};
+window._lxpsConfApply = function(band){
+  try{
+    var t = window._LXPS_CONF_TBL[band] || window._LXPS_CONF_TBL.old;
+    ['沒自信','普通','我很會'].forEach(function(k){
+      var lbl = { '沒自信':'沒自信（輕鬆模式）', '普通':'普通（標準模式）', '我很會':'我很會（挑戰模式）' }[k];
+      ADV_CONFIDENCE_MULT[k] = t.conf[k]; ADV_CONFIDENCE_MULT[lbl] = t.conf[k];
+      ADV_CONFIDENCE_DROP_MULT[k] = t.drop[k]; ADV_CONFIDENCE_DROP_MULT[lbl] = t.drop[k];
+    });
+    window._lxpsConfBand = band;
+  }catch(e){ try{ console.warn('[v5.657.0 難度獎勵倍率]', e); }catch(_){} }
+};
+// 每答對 1 題的結算加成(依目前難度)
+window._lxpsQuizPer = function(){ try{ return window._LXPS_CONF_OFF ? 0.08 : (window._LXPS_QUIZ_PER[window._lxpsDiffKey(_advPlayerDifficulty)] || 0.08); }catch(_){ return 0.08; } };
+// 難度選單用的小字:「經驗 ×1.8・寶物 ×1.4・每題 +12%」
+window._lxpsConfLabel = function(diff, bossId){
+  try{
+    var k = window._lxpsDiffKey(diff), band = window._lxpsConfBandOf(bossId);
+    var t = window._LXPS_CONF_TBL[band] || window._LXPS_CONF_TBL.old;
+    var f = function(x){ return (Math.round(x * 100) / 100).toString(); };
+    return '經驗 ×' + f(t.conf[k]) + '・寶物 ×' + f(t.drop[k]) + (band === 'old' ? '' : '・每答對 +' + Math.round((window._LXPS_QUIZ_PER[k] || 0.08) * 100) + '%');
+  }catch(_){ return ''; }
+};
+// ★★★ v5.657.0「我很會」值得挑戰 END ★★★
 // helper:取當前掉落率倍率(吃玩家選的難度)
 function _advDropRateMult(){
   return (typeof ADV_CONFIDENCE_DROP_MULT !== 'undefined' && ADV_CONFIDENCE_DROP_MULT[_advPlayerDifficulty]) || 1.00;
@@ -15491,9 +15539,10 @@ window._advShowJapanDifficulty = function(callback){
     'font-family:\'M PLUS Rounded 1c\',\'Nunito\',sans-serif;';
 
   const opts = [
-    { label:'🌸 沒自信',       sub:'輕鬆模式 +0%',    key:'沒自信', color:'#88cc88', glow:'rgba(100,220,140,0.45)' },
-    { label:'🎴 普通',         sub:'標準模式 +25%',   key:'普通',   color:'#4a9eff', glow:'rgba(74,158,255,0.45)' },
-    { label:'🗡️ 我很會',       sub:'挑戰模式 +50%',   key:'我很會', color:'#ff6644', glow:'rgba(255,100,70,0.45)' },
+    /* ★ v5.657.0 小字改顯示實際倍率(依關卡星級);原:輕鬆模式 +0% / 標準模式 +25% / 挑戰模式 +50% */
+    { label:'🌸 沒自信',       sub:(window._lxpsConfLabel ? window._lxpsConfLabel('沒自信') : '輕鬆模式'),    key:'沒自信', color:'#88cc88', glow:'rgba(100,220,140,0.45)' },
+    { label:'🎴 普通',         sub:(window._lxpsConfLabel ? window._lxpsConfLabel('普通') : '標準模式'),   key:'普通',   color:'#4a9eff', glow:'rgba(74,158,255,0.45)' },
+    { label:'🗡️ 我很會',       sub:(window._lxpsConfLabel ? window._lxpsConfLabel('我很會') : '挑戰模式'),   key:'我很會', color:'#ff6644', glow:'rgba(255,100,70,0.45)' },
   ];
 
   const btnHtml = opts.map((o,i) => (
@@ -16499,6 +16548,7 @@ function advStartBattle(){
   }catch(_jpeE){ console.warn('[日本菁英+20%] 套用失敗:', _jpeE); }
   // ★ v5.654.0 星級平衡(老師 2026-12-09):依關卡星級設定敵人血量與傷害(龍王、主線劇情不套用)
   try{ if(typeof window._lxpsStarBalApply === 'function') window._lxpsStarBalApply(); }catch(_eSbA){}
+  try{ if(typeof window._lxpsConfApply === 'function') window._lxpsConfApply(window._lxpsConfBandOf()); }catch(_eCfA){}   // ★ v5.657.0 獎勵倍率依關卡星級
   // ★ 日本關八岐大蛇：玩家在 _showYamataTreasureChoice 選擇使用三神器時，套用 HP/ATK/SP 各 -20%
   //   未選擇使用（或路線非 yamata）時 _applyJapanYamataWeaken 回傳 1.00，不套用任何弱化
   //   戰鬥勝利後神器在 advStartWinSequence 內清空、大蛇重鎖；失敗則保留神器可重挑戰
@@ -22783,8 +22833,9 @@ async function advShowBattleResult(win) {
   // 沒自信（簡單）×1.0　普通×1.25　我很會（困難）×1.50
   const _diffKey3 = (_advPlayerDifficulty==='沒自信（輕鬆模式）'||_advPlayerDifficulty==='沒自信') ? '沒自信'
                   : (_advPlayerDifficulty==='我很會（挑戰模式）'||_advPlayerDifficulty==='我很會') ? '我很會' : '普通';
-  const _diffMult3 = _diffKey3==='沒自信' ? 1.0 : _diffKey3==='我很會' ? 1.50 : 1.25;
-  const _diffLabel3 = _diffKey3==='沒自信' ? '（無加成）' : _diffKey3==='我很會' ? '（×1.5）' : '（×1.25）';
+  /* ★ v5.657.0 分數倍率改讀 ADV_CONFIDENCE_MULT(依關卡星級分組);舊行:_diffMult3 = 沒自信 1.0 / 我很會 1.50 / 普通 1.25 */
+  const _diffMult3 = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_diffKey3]) || 1.0;
+  const _diffLabel3 = _diffMult3 === 1 ? '（無加成）' : ('（×' + (Math.round(_diffMult3 * 100) / 100) + '）');
   const score = Math.round(baseScore * _diffMult3);
   const maxScore = Math.round(100 * _diffMult3);
 
@@ -22819,7 +22870,7 @@ async function advShowBattleResult(win) {
           G.p2.forEach(h => { if(h && h.name && !h._isBossClone) _baseBossExp += _calcBaseExpFromName(h.name); });
         }
         if(_baseBossExp === 0) _baseBossExp = 100;
-        const _ratioPanel = Math.min(2.0, 1.0 + correct*0.08 + Math.max(0, 20-rounds)*0.02 + (stats.totalQuizScore||0)*0.0005);
+        const _ratioPanel = Math.min(2.0, 1.0 + correct*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) +   /* ★ v5.657.0 每題加成依難度(原 0.08) */ Math.max(0, 20-rounds)*0.02 + (stats.totalQuizScore||0)*0.0005);
         const _ratioAddPanel = _ratioPanel - 1;
         // 自信(同 HP 倍率)
         const _confMultPanel = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
@@ -23012,7 +23063,7 @@ async function advShowBattleResult(win) {
 
       // ★ v1.0.20260512.6360 — 加法疊加各項加成 %
       //   答題:1 + correct*0.08 + max(0, 20-rounds)*0.02 + score*0.0005,clamp 到 2.0
-      const _ratioL = Math.min(2.0, 1.0 + correct*0.08 + Math.max(0,20-rounds)*0.02 + (stats.totalQuizScore||0)*0.0005);
+      const _ratioL = Math.min(2.0, 1.0 + correct*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) +   /* ★ v5.657.0 每題加成依難度(原 0.08) */ Math.max(0,20-rounds)*0.02 + (stats.totalQuizScore||0)*0.0005);
       const _ratioAddL = _ratioL - 1;
       // 自信加成
       const _confMultL = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
@@ -26737,7 +26788,7 @@ async function advStartWinSequence() {
     const _correctC = (_advStats && _advStats.correctCount) || 0;
     const _roundsC  = (_advStats && _advStats.rounds) || 1;
     const _scoreC   = (_advStats && _advStats.totalQuizScore) || 0;
-    const _ratioC = Math.min(2.0, 1.0 + _correctC*0.08 + Math.max(0,20-_roundsC)*0.02 + _scoreC*0.0005);
+    const _ratioC = Math.min(2.0, 1.0 + _correctC*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) +   /* ★ v5.657.0 每題加成依難度(原 0.08) */ Math.max(0,20-_roundsC)*0.02 + _scoreC*0.0005);
     const _confMultC = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
     const _streakAddC = Math.max(0, Math.min(9, ((_advStats && _advStats.maxStreak) || 0) - 1)) * 0.05;
     // 評分加成(加法)
@@ -40898,7 +40949,7 @@ async function grantBattleExp(win, stats) {
   const rounds  = stats && stats.rounds ? stats.rounds : 1;
   const score   = stats && stats.totalQuizScore ? stats.totalQuizScore : 0;
   const ratio = Math.min(2.0,
-    1.0 + correct*0.08 + Math.max(0,20-rounds)*0.02 + score*0.0005
+    1.0 + correct*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) + Math.max(0,20-rounds)*0.02 + score*0.0005   /* ★ v5.657.0 每題加成依難度(原 correct*0.08) */
   );
   const _ratioAdd = ratio - 1; // 答題加成 % 部分(0~1.0)
   // 自信(同 HP 倍率):沒自信+0% / 普通+25% / 我很會+50%
@@ -74197,6 +74248,9 @@ function advStartMiniBattle(nextSceneIdx) {
       }catch(_){}
     }
 
+    // ★ v5.657.0 小怪戰/菁英戰也套用星級平衡(v5.654.0 只接在 advStartBattle,小怪戰沒套到)與難度獎勵倍率
+    try{ if(typeof window._lxpsStarBalApply === 'function') window._lxpsStarBalApply(); }catch(_eSbM){}
+    try{ if(typeof window._lxpsConfApply === 'function') window._lxpsConfApply(window._lxpsConfBandOf()); }catch(_eCfM){}
     // ── 重置戰鬥狀態（同 advStartBattle）
     G.inv2   = [null, null, null];
     G.energy = {p1:2, p2:2};
@@ -92352,7 +92406,8 @@ window._lxpsDropChipsHtml = function(drops){
       box.innerHTML = '<div class="t">⚔️ 關卡難度' + (sc[2] ? '・' + String(sc[2]).replace(/[<>&]/g, '') : '') + '</div>'
         + '<div class="row">' + html + '</div>'
         + '<div class="n">' + (LABEL[k] || k) + '　' + (range ? ('★' + lo1 + ' ～ ★' + n1) : ('★' + n1)) + (n1 !== n0 ? ('　<span style="font-size:12px;color:#cfc4e6;">(原 ★' + n0 + ')</span>') : '') + '</div>'
-        + '<div class="r">BOSS 血量 ×' + _mult(k).toFixed(2) + '　' + rTxt + '</div>';
+        + '<div class="r">' + rTxt + '</div>'   /* ★ v5.657.0 拿掉「BOSS 血量 ×1.50」(星級平衡後不準),改顯示實際獎勵倍率 */
+        + (W._lxpsConfLabel ? '<div class="r" style="color:#ffe9a8;">' + W._lxpsConfLabel(k, opts.bossId) + '</div>' : '');
       void box.offsetWidth; box.classList.add('on');
       try{ if(n1 > n0 && typeof playSfx === 'function') playSfx('sfx-medal-unlock', 0.5); }catch(_){}
       if(_hideT) clearTimeout(_hideT);

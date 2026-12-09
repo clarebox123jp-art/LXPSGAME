@@ -35473,6 +35473,7 @@ function _wbContribUid(opts){
 //   星級每低 1 星:傷害 ×0.69、血量 ×0.67(星級分數本身就是 log2 戰力)
 //   多 BOSS 關(王＋王/菁英兩隻以上):整關總傷害壓到約一隻王的份量(老師 2026-12-09)
 //   只作用在冒險模式的敵人(不含龍王、鬥技場、PvP);找不到星級分數的關卡維持原狀。
+//   ★ v5.657.0 補:小怪戰/菁英戰(advStartMiniBattle)原本沒有呼叫,v5.654.0 只套到 BOSS 戰 ⇒ 現在也套用。
 ;(function(){
   var W = window;
   var SB = W._LXPS_SB = W._LXPS_SB || {
@@ -35536,7 +35537,8 @@ function _wbContribUid(opts){
         h.hp = hp; h.curHp = hp;
         h._sb = { s: s, f: fD * dm, r: r, atk: Math.max(1, h.atk || 1), sp: Math.max(1, h.sp || 1) };
       });
-      try{ if(typeof _advBossTeamSaved !== 'undefined' && _advBossTeamSaved) _advBossTeamSaved = JSON.parse(JSON.stringify(G.p2)); }catch(_){}
+      // ★ v5.657.0 小怪戰也會呼叫本函式:小怪戰時 _advBossTeamSaved 是「等一下的 BOSS 備份」,不可被小怪覆蓋
+      try{ if(typeof _advBossTeamSaved !== 'undefined' && _advBossTeamSaved && !(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive)) _advBossTeamSaved = JSON.parse(JSON.stringify(G.p2)); }catch(_){}
       try{ if(typeof log === 'function') log('⭐ 星級平衡:本關 ★' + Math.floor(s + 1e-9) + '(敵人血量與傷害依星級設定)'); }catch(_){}
     }catch(e){ try{ console.warn('[星級平衡] 套用失敗', e); }catch(_){} }
   };
