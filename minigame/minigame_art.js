@@ -1353,6 +1353,43 @@ function gmOrphList(m, kf, el){ var b = gmBakBase(m, kf); el = el || m.querySele
             bt.textContent = '✅ 已找回 ' + r.ok.length + ' 件'; toast('✅ 找回 ' + r.ok.length + ' 件,學生下次打開就會出現(原清單另存:' + r.back + ')'); }); };
       }); });
     })['catch'](function(e){ el.innerHTML = '<p>' + gmBakErr(String((e && (e.code || e.message)) || e)) + '</p>'; }); }); }
+/* ★ v1.4.20(2026-12-09・老師「莊允樂的美術設計師作品有兩張沒有同步到雲端。讓老師可以一鍵復原」)
+   ⚡ 一鍵找回全部不見的作品:輸入學生 → 按一下 ⇒ 美術設計師作品＋創藝工坊作品一起查,
+   「雲端有作品本體、清單上沒登記」的全部找回(學生自己按刪除的〔清單上有刪除記號〕不動,要找回那種請用 🔎 逐件勾選)。
+   找回前列出作品名稱請老師確認一次;找回做法同 gmOrphRestore(先另存目前清單、只加不刪、寫完再讀一次確認)。 */
+function gmOrphScan(s, b, cb){ var cat = {};
+  gmOrphJ(s.ref(b.base + '/_sync.json')).then(function(c){ cat = c || {}; }, function(){ cat = {}; }).then(function(){ return s.ref(b.base).listAll(); }).then(function(r){
+    var idx = cat.idx || {}, del = cat.del || {}, ids = [], i, nm;
+    for(i = 0; i < r.items.length; i++){ nm = r.items[i].name; if(!/\.json$/.test(nm) || nm.charAt(0) === '_') continue; nm = nm.replace(/\.json$/, ''); if(!idx.hasOwnProperty(nm) && !del.hasOwnProperty(nm)) ids.push(nm); }
+    if(!ids.length){ cb(null, []); return; }
+    var rows = [], left = ids.length;
+    ids.forEach(function(id, k){ gmOrphJ(s.ref(b.base + '/' + id + '.json')).then(function(rec){ rows[k] = { id: id, rec: rec }; }, function(){ rows[k] = { id: id, rec: null }; }).then(function(){ if(--left) return;
+      cb(null, rows.filter(function(w){ return !!w.rec; })); }); });
+  })['catch'](function(e){ cb(String((e && (e.code || e.message)) || e), null); }); }
+function gmOrphAll(m){ var el = m.querySelector('#gm-bl'); if(!el) return;
+  var bd = gmBakBase(m, 'dsg'), ba = gmBakBase(m, 'art'); if(!bd || !ba){ el.innerHTML = '<p>請輸入學生姓名、學號或 uid。</p>'; return; }
+  var who = String((m.querySelector('#gm-bw') || {}).textContent || '').replace(/^\s*👤\s*/, '') || bd.uid;
+  el.innerHTML = '<p>⚡ 查詢中…</p>';
+  sto(function(s){ if(!s){ el.innerHTML = '<p>雲端連不上。</p>'; return; }
+    gmOrphScan(s, bd, function(e1, rd){ gmOrphScan(s, ba, function(e2, ra){
+      if(e1 && e2){ el.innerHTML = '<p>' + gmBakErr(e1) + '</p>'; return; }
+      rd = rd || []; ra = ra || [];
+      var nm = function(w){ return String(w.rec.title || w.rec.nm || w.rec.name || '(沒有名字)'); };
+      if(!rd.length && !ra.length){ el.innerHTML = '<p>✅ ' + esc(who) + ' 雲端上的作品都在清單裡,沒有不見的。</p>' + (e1 || e2 ? '<p class="asub">(有一種作品讀不到:' + esc(e1 || e2) + ')</p>' : ''); return; }
+      var msg = '要把 ' + who + ' 不見的作品全部找回嗎?\n' + (rd.length ? '\n🧑‍🎨 美術設計師作品 ' + rd.length + ' 件:' + rd.map(nm).join('、') : '') + (ra.length ? '\n🎨 創藝工坊作品 ' + ra.length + ' 件:' + ra.map(nm).join('、') : '') + '\n\n(現在的作品不會被改;會先另存一份目前的清單)';
+      el.innerHTML = '<p>找到不見的作品:美術設計師 ' + rd.length + ' 件、創藝工坊 ' + ra.length + ' 件。</p>';
+      if(!window.confirm(msg)){ el.innerHTML += '<p class="asub">已取消,沒有改任何東西。</p>'; return; }
+      el.innerHTML = '<p>↩ 找回中…</p>';
+      var out = [], bad = [];
+      function one(b, rows, lbl, nx){ if(!rows.length){ nx(); return; }
+        gmOrphRestore(s, b, rows.map(function(w){ return w.id; }), function(r, c){
+          if(r){ var got = rows.filter(function(w){ return r.ok.indexOf(w.id) >= 0; }); out.push(lbl + ' ' + r.ok.length + ' 件:' + got.map(nm).join('、')); if(r.ok.length < rows.length) bad.push(lbl + ' 有 ' + (rows.length - r.ok.length) + ' 件沒找回'); }
+          else bad.push(lbl + ':' + gmBakErr(c).replace(/<[^>]*>/g, ''));
+          nx(); }); }
+      one(bd, rd, '🧑‍🎨 美術設計師作品', function(){ one(ba, ra, '🎨 創藝工坊作品', function(){
+        el.innerHTML = (out.length ? '<p>✅ 已找回 ' + esc(who) + ' 的作品,學生下次打開/同步就會出現:</p><ul>' + out.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + (bad.length ? '<p style="color:#c0392b">⚠ ' + esc(bad.join(';')) + '</p>' : '');
+        toast(out.length ? '✅ 已找回作品' : '⚠ 沒有找回成功'); }); });
+    }); }); }); }
 function gmOrphRestore(s, b, pick, cb){ var t = Date.now(), back = '_prerestore_' + t + '.json', cur = null, ok = [];
   function code(e){ return String((e && (e.code || e.message)) || e || ''); }
   gmOrphJ(s.ref(b.base + '/_sync.json')).then(function(c){ cur = c; }, function(){ cur = null; }).then(function(){
@@ -1386,13 +1423,14 @@ function gmPanel(tab){
   } else if(tab === 'set'){
     h += '<div class="scard">🏘 班級榜最低參加人數:<input type="text" id="gm-min" inputmode="numeric" maxlength="2" style="width:10vmin;text-align:center" value="' + minClass() + '"> 人<div class="asub">參加人數未達門檻的班級不給名次(第 17 項)。</div></div><button class="abtn go" id="gm-save">💾 儲存設定</button>';
   } else if(tab === 'bak'){   /* ★ 夜間監督 sup/art-20261208 每日備份(老師 12-08「要」):查學生最近 7 天的作品目錄備份、把不見/誤刪的作品找回 */
-    h += '<div class="scard">學生:<input type="text" id="gm-bu" maxlength="64" style="width:60%" placeholder="姓名、學號(lsps110064)、班級座號(605 16)或 uid"> <span id="gm-bw" style="color:#7a5"></span> <select id="gm-bk"><option value="art">🎨 創藝工坊作品</option><option value="dsg">🧑‍🎨 美術設計師作品</option></select> <button class="abtn go" id="gm-bq">🔍 查備份</button> <button class="abtn" id="gm-bo">🔎 找回不在清單上的作品</button>' +
+    h += '<div class="scard">學生:<input type="text" id="gm-bu" maxlength="64" style="width:60%" placeholder="姓名、學號(lsps110064)、班級座號(605 16)或 uid"> <span id="gm-bw" style="color:#7a5"></span> <select id="gm-bk"><option value="art">🎨 創藝工坊作品</option><option value="dsg">🧑‍🎨 美術設計師作品</option></select> <button class="abtn go" id="gm-bq">🔍 查備份</button> <button class="abtn" id="gm-bo">🔎 找回不在清單上的作品</button> <button class="abtn go" id="gm-ball">⚡ 一鍵找回全部不見的作品</button>' +
          '<div class="asub">學生每天第一次和雲端同步成功時自動備份一次,保留最近 7 天。還原只會「找回備份那天有、現在不見的作品」,現在的作品一件都不會被改或刪;還原前會先把現在的目錄另存一份。</div></div><div id="gm-bl"></div>';
   } else h += '<p>讀取中…</p>';
   h += '</div>';
   modal(h, [{ t: '關閉', cls: 'ghost' }], { onOpen: function(m){
     if(m.querySelector('#gm-bq')) m.querySelector('#gm-bq').onclick = function(ev){ ev.stopPropagation(); gmWhoThen(m, gmBakList); };
     if(m.querySelector('#gm-bo')) m.querySelector('#gm-bo').onclick = function(ev){ ev.stopPropagation(); gmWhoThen(m, gmOrphBoth); };   /* ★ v1.4.17 */
+    if(m.querySelector('#gm-ball')) m.querySelector('#gm-ball').onclick = function(ev){ ev.stopPropagation(); gmWhoThen(m, gmOrphAll); };   /* ★ v1.4.20 */
     var bs = m.querySelectorAll('[data-gt]'), j;
     for(j = 0; j < bs.length; j++) bs[j].onclick = function(ev){ ev.stopPropagation(); gmPanel(this.getAttribute('data-gt')); };
     if(m.querySelector('#gm-type')) m.querySelector('#gm-type').onchange = function(){ m.querySelector('#gm-mins').value = this.value === 'week' || this.value === 'hw' ? '10080' : '15'; var ht = m.querySelector('#gm-hwtip'); if(ht) ht.style.display = this.value === 'hw' ? '' : 'none'; };
