@@ -873,5 +873,31 @@ D.PERF_PER_DAY = 2;  /* 3 → 2:同一關每天最多拿 2 次表現分 */
 D.RANK_FROM = 20261123;
 D.VER = 'v1.2.4';   /* ★ v1.2.4(2026-11-19)RUBRIC.thirds 說明改成放寬後的標準 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-19)降基本分、保留答題品質(見上方) */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-13)TUT.canvas 第 2 步文字:選色器固定右上、圖層獨立小視窗捲動 */ void 'v1.2.0';
 
+/* ★ v1.2.5(2026-12-10・老師「要做」:創藝主管四角度建議第 3 件「評分和獎勵在學生平板上算」)評分/獎勵規則集中成純函式 D.RULES:
+   只吃資料(存檔物件、量好的數字)、不碰畫面和平板狀態 ⇒ 以後轉 App 或改由伺服器判定時,伺服器載入這支同一份規則即可,不用重寫。
+   minigame_art.js 的 starsByMiss/completeScore/系統初評/resEarned/resNow/totalStars 一律改呼叫這裡(數值與公式和原本完全一樣)。 */
+D.RULES = (function(){
+  function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
+  function find(a, id){ var i; for(i = 0; i < (a || []).length; i++){ if(a[i].id === id) return a[i]; } return null; }
+  var R = { ver: 1 };
+  /* 答錯次數 → 星數(老師 12-02 選 A:錯一半以內 ⭐⭐) */
+  R.starsByMiss = function(miss, rounds){ var r = Math.max(1, rounds || 1); if(miss <= 0) return 3; if(miss <= Math.ceil(r / 2)) return 2; return 1; };
+  /* 自由題完成度 0~25:塗滿比例 cover(0~1)+筆畫數+圖層數 */
+  R.completeScore = function(cover, strokes, layers){ return Math.min(25, Math.round(cover * 30) + Math.min(6, Math.floor((strokes || 0) / 15)) + Math.min(4, (layers || 1) * 1)); };
+  /* 比賽/主題系統初評 0~100 = 星數 × 25 + 完成度 */
+  R.sysScore = function(stars, complete){ return Math.max(0, Math.min(100, Math.round(stars * 25 + complete))); };
+  R.totalStars = function(s){ var t = 0, k; for(k in (s && s.stars) || {}){ if(has(s.stars, k)) t += s.stars[k] | 0; } return t; };
+  /* 資源 = 各關星數 × 難度 × RES_K(分到該工坊的資源)+ 每日挑戰獎勵;不另存 ⇒ 合併存檔不會變多變少 */
+  R.resEarned = function(s){ var r = { paint: 0, idea: 0, mat: 0 }, k, L, W, j, n, dd, c; s = s || {};
+    for(k in (s.stars || {})){ if(!has(s.stars, k)) continue; L = D.LEVELS[k]; if(!L) continue; W = find(D.WORKSHOPS, L.ws); if(!W) continue; n = (s.stars[k] | 0) * L.diff * D.RES_K;
+      for(j = 0; j < W.res.length; j++) r[W.res[j]] += n; }
+    for(k in (s.dq || {})){ if(!has(s.dq, k)) continue; dd = find(D.DAILY, k.split('_')[1]); if(!dd) continue; for(c in dd.r){ if(has(dd.r, c)) r[c] += dd.r[c]; } }
+    return r; };
+  /* 目前資源 = 賺到的 − 已建造的花費 */
+  R.resNow = function(s){ var r = R.resEarned(s), k, b, c; for(k in ((s && s.builds) || {})){ if(!has(s.builds, k)) continue; b = find(D.BUILDS, k); if(!b) continue; for(c in b.cost){ if(has(b.cost, c)) r[c] -= b.cost[c]; } } return r; };
+  return R;
+})();
+D.VER = 'v1.2.5';
+
 window.ART_DB = D;
 })();
