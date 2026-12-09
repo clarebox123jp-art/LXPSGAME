@@ -9315,17 +9315,19 @@ async function _showAdminStatsPanelImpl(){
         box.innerHTML = h;
         return;
       }
-      const w = wishOf(x); let h = '<div style="background:rgba(30,90,50,0.3);border-radius:8px;padding:10px;"><div style="font-weight:800;color:#c8ffd6;margin-bottom:6px;">🎁 從學生希望的獎勵中勾選並發送</div>';
-      if(!w.a.length) h += '<div style="color:#ffd45a;margin-bottom:6px;">這件作品沒有勾希望獎勵(可能是舊版繳交)。下面列出全部項目讓老師選。</div>';
-      const keys = w.a.length ? w.a : Object.keys(WISH);
-      const row = function(k, inner){ return '<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0;font-size:14px;"><input type="checkbox" data-rk="' + k + '" style="width:20px;height:20px;"> ' + WISH[k].e + ' ' + WISH[k].n + ' ' + inner + '</label>'; };
+      // ★ v5.643.0(2026-12-09・老師「老師審核作品,當面確認通過,還要確認發甚麼獎勵給他,不是他勾什麼就給他」)
+      //   以前只列學生勾的那幾項 ⇒ 改成全部獎勵都列、全部預設不勾;學生勾的只加「⭐ 學生希望」小標籤當參考,發什麼由老師決定
+      const w = wishOf(x); let h = '<div style="background:rgba(30,90,50,0.3);border-radius:8px;padding:10px;"><div style="font-weight:800;color:#c8ffd6;margin-bottom:4px;">🎁 老師決定要發的獎勵(先當面看過作品,再勾要給的項目和數量)</div>'
+        + '<div style="font-size:12.5px;color:#d8f5e0;margin-bottom:6px;">學生希望:' + (w.a.length ? w.a.map(function(k){ return WISH[k].e + (k === 'oth' ? '其他「' + _e(w.t) + '」' : WISH[k].n); }).join('、') : '沒有勾') + ' ・ 只是參考,不會自動發,也不限只能發這幾種。</div>';
+      const keys = Object.keys(WISH);
+      const row = function(k, inner){ return '<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0;font-size:14px;"><input type="checkbox" data-rk="' + k + '" style="width:20px;height:20px;"> ' + WISH[k].e + ' ' + WISH[k].n + (w.a.indexOf(k) >= 0 ? ' <span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:#ffd23a;color:#3a1600;font-weight:800;">⭐ 學生希望</span>' : '') + ' ' + inner + '</label>'; };
       const num = function(k, v, mx){ return '<input type="number" data-rq="' + k + '" value="' + v + '" min="1" max="' + mx + '" style="width:110px;padding:5px;font-size:14px;border-radius:6px;border:1px solid #9effb0;background:rgba(0,0,0,0.4);color:#fff;">'; };
       keys.forEach(function(k){
         if(k === 'ur' || k === 'ssr' || k === 'tre') h += row(k, '× ' + num(k, 1, 10) + ' 張(GM 獎勵自選卷,送到大對抗)');
         else if(k === 'coin') h += row(k, num(k, 10000, 1000000) + ' 知識幣(送到大對抗)');
         else if(k === 'shell') h += row(k, num(k, 300, 99999) + ' 貝幣(寄到荒島信箱)');
         else if(k === 'mat'){ let o = '<select data-rmat style="padding:5px;font-size:14px;border-radius:6px;background:#223;color:#fff;border:1px solid #9effb0;">'; MATS.forEach(function(m){ o += '<option value="' + m[0] + '">' + m[1] + '</option>'; }); o += '</select>'; h += row(k, o + ' × ' + num(k, 3, 999) + '(寄到荒島信箱)'); }
-        else if(k === 'oth') h += row(k, '學生寫:「' + _e(w.t || '—') + '」 <input type="text" data-roth maxlength="60" placeholder="老師要給什麼(寫在通知裡,請自行發放)" style="flex:1;min-width:180px;padding:5px;font-size:14px;border-radius:6px;border:1px solid #9effb0;background:rgba(0,0,0,0.4);color:#fff;">');
+        else if(k === 'oth') h += row(k, (w.a.indexOf('oth') >= 0 ? '學生寫:「' + _e(w.t || '—') + '」 ' : '') + '<input type="text" data-roth maxlength="60" placeholder="老師要給什麼(寫在通知裡,請自行發放)" style="flex:1;min-width:180px;padding:5px;font-size:14px;border-radius:6px;border:1px solid #9effb0;background:rgba(0,0,0,0.4);color:#fff;">');
       });
       h += '<textarea data-rmsg maxlength="150" rows="2" style="width:100%;box-sizing:border-box;margin-top:6px;padding:8px;font-size:14px;border-radius:7px;border:1px solid #9effb0;background:rgba(0,0,0,0.4);color:#fff;font-family:inherit;">謝謝你設計的「' + _e(x.title) + '」,老師很喜歡!這是給你的獎勵。</textarea>';
       h += '<div style="display:flex;gap:8px;margin-top:6px;"><button data-act="rwgo" style="' + btnCss('#9effb0') + '">🎁 確定發送</button><button data-act="close" style="' + btnCss('#888') + '">取消</button></div><div data-msg style="font-size:13px;color:#c8ffd6;margin-top:4px;"></div></div>';
