@@ -1212,6 +1212,10 @@ K.opPopClose = function(){ var o = document.getElementById('mgpk-oppop'); if(o &
    修法:只管 pointerType === 'pen' 在 <input type=range> 上按下 ⇒ 我們自己接手:抓住這支筆(setPointerCapture),
    依筆的水平位置換算數值、送出 input 事件(跟手拖一樣即時),放開送 change。另外所有滑桿加 touch-action:none,不讓筆被當成捲動。
    滑鼠、手指完全不受影響;停用中的滑桿不理。 */
+/* ★ v1.4.22(2026-12-09・老師「如果學生在阿爾法鎖定的色彩區塊以外的地方嘗試畫圖,彈出提示『無法在鎖定色彩區以外的地方畫圖喔』」)
+   K.lkOutside(圖層畫布, x, y):那一點是不是透明(= 鎖定色彩區以外);讀 1 個像素,呼叫端自己節流。K.lkTip(toast):3 秒內只提示一次。 */
+K.lkOutside = function(cv, x, y){ try{ x = Math.floor(x); y = Math.floor(y); if(!cv || x < 0 || y < 0 || x >= cv.width || y >= cv.height) return true; return cv.getContext('2d').getImageData(x, y, 1, 1).data[3] < 8; }catch(e){ return false; } };
+K.lkTip = function(toast){ var n = Date.now(); if(n - (K._lkTipAt || 0) < 3000) return; K._lkTipAt = n; try{ toast('🔒 無法在鎖定色彩區以外的地方畫圖喔'); }catch(e){} };
 K.penRange = (function(){
   var R = null;
   if(typeof document === 'undefined' || document._mgpkPenRange) return { on: false };
