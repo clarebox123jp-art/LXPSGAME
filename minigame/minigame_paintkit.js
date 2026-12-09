@@ -822,8 +822,40 @@ K.palmGuard = function(o){
   function rlDrop(key){ var o = rl[key]; if(!o) return; if(!o.lock){ delete rl[key]; return; } rlRevert(o); o.dying = 1;   /* 放開後滑桿可能還會補送一次 change ⇒ 再鎖 0.4 秒 */
     setTimeout(function(){ if(rl[key] === o){ rlRevert(o); delete rl[key]; } }, 400); }
   function rlLocked(el){ var k; for(k in rl){ if(rl.hasOwnProperty(k) && rl[k].lock && rl[k].el === el) return rl[k]; } return null; }
-  function rlGuard(e){ if(G.rev) return; var o = rlLocked(e.target); if(!o) return; try{ e.target.value = o.v0; }catch(_){} e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+  /* ★ v1.4.21(2026-12-09・老師「美術工作坊的筆刷還是會突然莫名變成100%,請仔細修正不要再發生」)滑桿閘門:
+     滑桿只有「真的有手指/筆/滑鼠按在它上面而且拖動過」或「它有焦點時剛按了鍵盤」才准改值;其他來源(碰一下就跳、手掌壓著、
+     系統補送的事件、按住紀錄卡住)送來的改值一律退回上一個數值,遊戲裡的粗細/透明度/防抖完全不會變。
+     手指要從圓鈕附近開始拖(跟 iPad 原生滑桿一樣),點在軌道別處不會跳;滑鼠點軌道照常(電腦上是故意的)。 */
+  var gA = {}, gV = (typeof WeakMap !== 'undefined') ? new WeakMap() : null, gKeyAt = 0;
+  function gThumbNear(el, x){ try{ var rc = el.getBoundingClientRect(), mn = parseFloat(el.min), mx = parseFloat(el.max), v = parseFloat(el.value), tw, cx, zone;
+      if(isNaN(mn)) mn = 0; if(isNaN(mx)) mx = 100; if(!(rc.width > 4) || mx <= mn || isNaN(v)) return true;
+      tw = Math.min(rc.height || 16, 22, rc.width / 4); cx = rc.left + tw / 2 + (v - mn) / (mx - mn) * (rc.width - tw);
+      zone = Math.max(28, rc.height || 0, tw * 1.5); return Math.abs(x - cx) <= zone; }catch(_){ return true; } }
+  function gStart(key, el, x, y, kind){ if(gV && !gV.has(el)) gV.set(el, el.value);
+    gA[key] = { el: el, x: x, y: y, mv: kind === 'mouse', at: now(), ok: kind === 'mouse' || kind === 'pen' || gThumbNear(el, x), end: 0 }; }
+  function gMove(key, x, y){ var a = gA[key]; if(a && !a.end) a.at = now(); if(a && !a.mv && !a.end && Math.abs(x - a.x) + Math.abs(y - a.y) >= 6) a.mv = true; }
+  function gEnd(key){ var a = gA[key]; if(!a || a.end) return; a.end = now(); setTimeout(function(){ if(gA[key] === a) delete gA[key]; }, 600); }
+  function gOk(el){ var k, a, n = now(); for(k in gA){ if(gA.hasOwnProperty(k)){ a = gA[k]; if(a.el === el && a.mv && a.ok && (a.end ? n - a.end < 600 : n - a.at < 3000)) return true;   /* 放開事件被系統吃掉也不會一直放行:3 秒沒動就不算按著 */ } }
+    return n - gKeyAt < 800 && document.activeElement === el; }
+  function gBlock(e, el){ var pv = gV ? gV.get(el) : null; e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if(pv != null){ try{ el.value = pv; }catch(_){} } else if(typeof o.resync === 'function'){ setTimeout(function(){ try{ o.resync(); }catch(_){} }, 0); }
+    G.blocked = (G.blocked || 0) + 1; }
+  function rlGuard(e){ if(G.rev) return; var el = e.target, o2 = rlLocked(el);
+    if(o2){ try{ el.value = o2.v0; }catch(_){} e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); return; }
+    if(!rangeOf(el)) return;
+    if(!e.isTrusted || gOk(el)){ if(gV) gV.set(el, el.value); return; }   /* 程式送的(放大調節條、筆接手、還原)或真的拖動 ⇒ 記下新值 */
+    gBlock(e, el); }
   on('input', rlGuard, true); on('change', rlGuard, true);
+  on('keydown', function(){ gKeyAt = now(); }, true);
+  /* 追蹤「誰按在哪條滑桿上」:放在其他防手掌監聽之前(那些會 stopImmediatePropagation) */
+  function gSeed(){ if(!gV || !root.querySelectorAll) return; try{ var q = root.querySelectorAll('input[type=range]'), i; for(i = 0; i < q.length; i++) if(!gV.has(q[i])) gV.set(q[i], q[i].value); }catch(_){} }   /* 每次按下先記住所有滑桿目前的值(之後被亂改才退得回來) */
+  on('pointerdown', function(e){ gSeed(); var rg = rangeOf(e.target); if(rg) gStart('p' + e.pointerId, rg, e.clientX, e.clientY, e.pointerType || 'mouse'); }, true);
+  on('pointermove', function(e){ gMove('p' + e.pointerId, e.clientX, e.clientY); }, true);
+  on('pointerup', function(e){ gEnd('p' + e.pointerId); }, true); on('pointercancel', function(e){ var a = gA['p' + e.pointerId]; if(a && a.mv) gEnd('p' + e.pointerId); }, true);   /* iOS 原生滑桿接手時會送 cancel ⇒ 改看 touch */
+  on('touchstart', function(e){ var i, t, rg; gSeed(); for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; rg = rangeOf(t.target); if(rg) gStart('t' + t.identifier, rg, t.clientX, t.clientY, t.touchType === 'stylus' ? 'pen' : 'touch'); } }, { capture: true, passive: true });
+  on('touchmove', function(e){ var i, t; for(i = 0; e.changedTouches && i < e.changedTouches.length; i++){ t = e.changedTouches[i]; gMove('t' + t.identifier, t.clientX, t.clientY); } }, { capture: true, passive: true });
+  function gTEnd(e){ var i; for(i = 0; e.changedTouches && i < e.changedTouches.length; i++) gEnd('t' + e.changedTouches[i].identifier); }
+  on('touchend', gTEnd, { capture: true, passive: true }); on('touchcancel', gTEnd, { capture: true, passive: true });
   on('pointerdown', function(e){
     if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = G.penSeen = now(); }
     if(inside(e.target)){ G.draw[e.pointerId] = { t: e.pointerType || 1, at: now() }; G.seq++; rlLockAll(); return; }   /* ★ v1.3.2 開始畫 ⇒ 按著的滑桿退回原值並鎖住 */
@@ -1186,26 +1218,34 @@ K.penRange = (function(){
   document._mgpkPenRange = 1;
   try{ var st = document.createElement('style'); st.id = 'mgpk-pen-range-css'; st.textContent = 'input[type=range]{touch-action:none}'; (document.head || document.documentElement).appendChild(st); }catch(_){}
   function isR(t){ return !!(t && t.tagName && t.tagName.toUpperCase() === 'INPUT' && String(t.type || '').toLowerCase() === 'range' && !t.disabled); }
-  function setFrom(el, x){
-    var rc = el.getBoundingClientRect(), mn = parseFloat(el.min), mx = parseFloat(el.max), stp = parseFloat(el.step), tw, u, v, old;
-    if(isNaN(mn)) mn = 0; if(isNaN(mx)) mx = 100; if(!(rc.width > 4) || mx <= mn) return;
-    tw = parseFloat(el.getAttribute('data-tw')) || Math.min(rc.height || 16, 22, rc.width / 4);   /* 圓鈕寬度:頭尾各留半顆,跟原生滑桿手感一樣(★ v1.2.2 放大調節條帶 data-tw 指定它的圓鈕寬) */
-    u = clamp((x - rc.left - tw / 2) / Math.max(1, rc.width - tw), 0, 1);
-    v = mn + (mx - mn) * u;
-    if(!isNaN(stp) && stp > 0) v = mn + Math.round((v - mn) / stp) * stp;
-    v = clamp(v, mn, mx); old = el.value; el.value = String(v);
+  /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)筆碰到滑桿不再「點哪跳哪」:
+     舊版筆一按下就把數值跳到筆尖位置(筆經過滑桿右半邊 = 突然變很大/100%),放開事件被系統吃掉時,之後畫畫筆往右移數值還會跟著跑。
+     改成:① 按下不改值,要沿著滑桿左右拖超過 6px 才開始,依「拖了多少」加減(從原本的數值出發)
+     ② 筆離開滑桿上下太遠 ⇒ 退回按下前的數值並結束 ③ 筆已經沒有接觸(沒按鍵、沒壓力)⇒ 當作放開 */
+  function geo(el){ var rc = el.getBoundingClientRect(), mn = parseFloat(el.min), mx = parseFloat(el.max), stp = parseFloat(el.step);
+    if(isNaN(mn)) mn = 0; if(isNaN(mx)) mx = 100; return { rc: rc, mn: mn, mx: mx, stp: stp, tw: parseFloat(el.getAttribute('data-tw')) || Math.min(rc.height || 16, 22, rc.width / 4) }; }
+  function put(el, v){ var old = el.value; el.value = String(v);
     if(el.value !== old){ try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(_){ try{ var e1 = document.createEvent('Event'); e1.initEvent('input', true, true); el.dispatchEvent(e1); }catch(_2){} } R.ch = true; } }
+  function setFrom(el, x, y){
+    var g = geo(el), rc = g.rc, v;
+    if(!(rc.width > 4) || g.mx <= g.mn) return;
+    if(y != null && (y < rc.top - Math.max(40, rc.height * 1.5) || y > rc.bottom + Math.max(40, rc.height * 1.5))){ if(R.go){ put(el, R.v0); R.go = false; } R.x0 = x; return; }   /* 離開滑桿太遠 ⇒ 退回 */
+    if(!R.go){ if(Math.abs(x - R.x0) < 6) return; R.go = true; R.x0 = x; return; }
+    v = R.n0 + (x - R.x0) / Math.max(1, rc.width - g.tw) * (g.mx - g.mn);
+    if(!isNaN(g.stp) && g.stp > 0) v = g.mn + Math.round((v - g.mn) / g.stp) * g.stp;
+    put(el, clamp(v, g.mn, g.mx)); }
   function fin(e){ if(!R || e.pointerId !== R.id) return; var d = R; R = null;
     try{ d.el.releasePointerCapture(e.pointerId); }catch(_){}
     if(d.ch){ try{ d.el.dispatchEvent(new Event('change', { bubbles: true })); }catch(_){ try{ var e2 = document.createEvent('Event'); e2.initEvent('change', true, true); d.el.dispatchEvent(e2); }catch(_2){} } } }
   document.addEventListener('pointerdown', function(e){
     if(e.pointerType !== 'pen' || (e.button && e.button !== 0) || !isR(e.target)) return;
-    R = { id: e.pointerId, el: e.target, ch: false };
+    R = { id: e.pointerId, el: e.target, ch: false, x0: e.clientX, v0: e.target.value, n0: parseFloat(e.target.value) || 0, go: false };
     try{ e.target.setPointerCapture(e.pointerId); }catch(_){}
     if(e.cancelable) e.preventDefault();   /* 原生滑桿 + 捲動手勢都不要搶 */
-    try{ e.target.focus({ preventScroll: true }); }catch(_f){}
-    setFrom(e.target, e.clientX); }, true);
-  document.addEventListener('pointermove', function(e){ if(!R || e.pointerId !== R.id) return; if(e.cancelable) e.preventDefault(); setFrom(R.el, e.clientX); }, true);
+    try{ e.target.focus({ preventScroll: true }); }catch(_f){} }, true);
+  document.addEventListener('pointermove', function(e){ if(!R || e.pointerId !== R.id) return;
+    if(e.pointerType === 'pen' && !(e.buttons & 1) && !(e.pressure > 0)){ fin(e); return; }   /* 筆已經離開螢幕(只是懸停)⇒ 放開 */
+    if(e.cancelable) e.preventDefault(); setFrom(R.el, e.clientX, e.clientY); }, true);
   document.addEventListener('pointerup', fin, true);
   document.addEventListener('pointercancel', fin, true);
   document.addEventListener('lostpointercapture', function(e){ if(R && e.pointerId === R.id) fin(e); }, true);
