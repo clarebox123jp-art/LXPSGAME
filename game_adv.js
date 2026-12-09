@@ -2823,6 +2823,18 @@ window._kingConsumePendingTickets = async function(){
         const _add = _expectFromLedger - _actual;
         if(typeof backpackAdd === 'function') backpackAdd(_tid, _add);
         _changed = true;
+        // ★ v5.677.0(學生回報主管「無限洗資源」)補回的卷是「用掉累積天數」換來的 ⇒ 天數一併歸零、今天標成已計過。
+        //   舊版只補卷、天數還是雲端的 9 天 ⇒ 斷網領卷→重開補卷→再打一次今天的知識王又達標再領,可一直循環。
+        try{
+          const _kcP = window._kingChallenge;
+          if(_kcP && typeof _kcP === 'object'){
+            const _tiers = {}; _unsynced.forEach(function(x){ if(x && x.ticket === _tid && x.tier) _tiers[x.tier] = 1; });
+            const _td = (typeof _kingGetTodayStr === 'function') ? _kingGetTodayStr() : '';
+            if(_tiers.ssr){ _kcP._ssrStreakDays = 0; if(_td) _kcP._ssrLastCountDate = _td; }
+            if(_tiers.sr){ _kcP._srStreakDays = 0; if(_td) _kcP._srLastCountDate = _td; }
+            try{ window._kingStreakJustClaimed = Date.now(); }catch(_){}   // 讓天數倒退守門放行這次歸零
+          }
+        }catch(_eRst){}
         console.warn('[召喚卷保底 v5.101.0] 雲端缺 ' + _add + ' 張 ' + _tid
           + '(帳本應有 ' + _expectFromLedger + ' / 背包現有 ' + _cur + ' / 帳本實查已使用 ' + _usedAfter + '),已補回背包');
       } else if(_usedAfter > 0 && _cur < _expectFromLedger){
@@ -5072,7 +5084,30 @@ function _kingShowResultPopup(){
 }
 
 // ── 領獎：發物品 + 雲端清理 + streak 計算 ──
+// ★ v5.677.0(學生回報主管「無限洗資源」)每天一次改由雲端交易領取記號把關(_dailyClaims.king = 遊戲日)。
+//   舊版只靠存檔裡的 _todayClaimed:按「領取獎勵」前先斷網 ⇒ 存檔沒上雲 ⇒ 重開後今天又能再打再領(水晶/書/持之以恆天數),可一直循環。
 function _kingClaimRewards(){
+  if(window._kingClaimBusy) return;
+  const _kc0 = window._kingChallenge;
+  const _td0 = _kingGetTodayStr();
+  let _adm = false; try{ _adm = (typeof window._isAdminUser === 'function' && window._isAdminUser()); }catch(_){}
+  if(!window._gUserId || typeof window._fbClaimDaily !== 'function' || _adm) return _kingClaimRewardsGo();
+  window._kingClaimBusy = true;
+  Promise.resolve(window._fbClaimDaily('king', _td0)).then(function(r){
+    window._kingClaimBusy = false;
+    if(r && r.ok) return _kingClaimRewardsGo();
+    if(r && r.already){
+      try{ _kc0._todayClaimed = true; _kc0._todayDateStr = _td0; _kc0._snapshot = null; _kc0._isPlaying = false; }catch(_){}
+      try{ _kingSaveToCloud(); }catch(_){}
+      try{ _kingRemovePopup(); _kingUpdateFloatBtn(); }catch(_){}
+      try{ _kingSwitchBackToAdvBgm(); }catch(_){}
+      try{ _showInGameToast('今天的知識王獎勵已經領過了(在別台裝置或上次已領),這次不會再發', '#ff8844', 4500); }catch(_){}
+      return;
+    }
+    try{ _showInGameToast('☁ 網路不穩,獎勵還沒領到;請確認網路後再按一次「領取獎勵」', '#ff8844', 4500); }catch(_){}
+  }, function(){ window._kingClaimBusy = false; try{ _showInGameToast('☁ 網路不穩,獎勵還沒領到;請再按一次「領取獎勵」', '#ff8844', 4500); }catch(_){} });
+}
+function _kingClaimRewardsGo(){
   const _kc = window._kingChallenge;
   const _score = _kc._curScore;
   const _rewards = _kingCalcRewards(_score);
@@ -24634,8 +24669,9 @@ window._lxpsCloudInstantUnlock = function(patch, label){
     if(!patch || typeof patch !== 'object' || Object.keys(patch).length === 0) return;
     // ★ v5.581.0 與 gameCloudSave 同一套「記憶體是誰的」守門:分頁已讓位、記憶體屬於別的帳號、被踢/過時/老師改動待重載 ⇒ 不寫
     if(window._lxpsTabYielded || window._kickedFromSession || window._lxpsStaleBlocked || window._authoritativeReloadTriggered) return;
-    if(window._memoryOwnerUid && window._memoryOwnerUid !== _uid){
-      try{ console.warn('⛔ [即時寫入 v5.581.0] 記憶體擁有者與登入帳號不同 ⇒ 不寫', label || ''); }catch(_){}
+    // ★ v5.677.0 擁有者章是空的(還沒載入完成/剛被換帳號清理)也不寫:舊版空章放行,共用平板換人空檔可能寫錯人
+    if(window._memoryOwnerUid !== _uid){
+      try{ console.warn('⛔ [即時寫入 v5.581.0/v5.677.0] 記憶體擁有者與登入帳號不同(或尚未載入完成)⇒ 不寫', label || ''); }catch(_){}
       return;
     }
     // 管理員擁有全部,不需即時寫(避免無謂寫入)
@@ -29150,6 +29186,15 @@ function _buildSafeData() {
       if(Array.isArray(_parsedT)) _treasureUnlockHistory = _parsedT.slice(-200);
     }
   }catch(_eTHistRead){ console.warn('[_buildSafeData] _treasureUnlockHistory 讀取失敗', _eTHistRead); }
+  // ★ v5.677.0(學生回報主管)英雄/至寶取得帳本只存本人的紀錄(沒標 uid 的舊紀錄照留);別人帳號的紀錄不再跟著存上雲端
+  try{
+    const _u12B = String(window._memoryOwnerUid || window._gUserId || '').slice(0, 12);
+    if(_u12B){
+      const _ownB = function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _u12B); };
+      _heroUnlockHistory = _heroUnlockHistory.filter(_ownB);
+      _treasureUnlockHistory = _treasureUnlockHistory.filter(_ownB);
+    }
+  }catch(_eOwnB){}
   // ★ v3.11.35 階段 4a(2026-05-29) — 戰鬥結果紀錄(配合 _advRecordBattleResult)
   let _battleHistory = [];
   try{
@@ -29205,13 +29250,18 @@ function _buildSafeData() {
       _activityHistory = _mine(_activityHistory);
     }
   }catch(_eMine){ console.warn('[_buildSafeData] 本人帳本過濾失敗(照舊上傳)', _eMine); }
-  return {
+  const _lxpsSD = {
     v: SAVE_DATA_VERSION,           // 版本號
     savedAt: Date.now(),
     // ★ v3.13.64 — 內容自證身分:把「這份存檔屬於哪個 uid」寫進資料本身。
     //   載入時若 ownerUid 有值且≠現在登入 uid → 判定外來資料,拒絕套用(走載入失敗視窗)。
     //   舊存檔沒有此欄(寬鬆遷移):缺就接受 + 下次存檔補戳(來源是 players/{uid} 路徑,本來就安全)。
-    ownerUid: (typeof window._lxpsAuthUid === 'function' ? window._lxpsAuthUid() : (window._gUserId || null)),
+    // ★ v5.677.0 改成「記憶體實際屬於誰」優先(_memoryOwnerUid,從雲端載入成功才設);舊版取目前登入者 ⇒
+    //   共用平板背景舊分頁(記憶體是上一位同學)寫本機暫存時會標成新同學的 uid,蓋不住汙染。尚未載入完成時照舊取登入者。
+    ownerUid: (window._memoryOwnerUid || (typeof window._lxpsAuthUid === 'function' ? window._lxpsAuthUid() : (window._gUserId || null))),
+    // ★ v5.677.0 本機暫存身分章:打包當下記憶體確定屬於誰(沒載入完成 = '')。本機暫存回寫雲端/換人轉交只認有這個章且相符的
+    //   (舊版寫的暫存沒有章 ⇒ 一律不套用,因為舊版在共用平板可能把上一位的記憶體標成新同學)。
+    _memOwner: (window._memoryOwnerUid && window._progressLoaded === true) ? String(window._memoryOwnerUid) : '',
     // ── 玩家行為資料 ──
     unlockedHeroes: (function(){ var _ul = advGetUnlockedHeroes(); try{ if(typeof window._lxpsURHeldSave === 'function') _ul = window._lxpsURHeldSave(_ul); }catch(_){} return _ul; })(),  // 只存名字 ★ v5.603.0 暫扣的 UR 原樣保留(不改學生雲端資料)
     // ★ v3.11.10(2026-05-28) — 解鎖紀錄(每次新解鎖會 push 一筆,讓老師查證學生回報真假)
@@ -29222,10 +29272,14 @@ function _buildSafeData() {
     _skinUnlockHistory: _skinUnlockHistory,
     _skinUnlockHistory_s: JSON.stringify(_skinUnlockHistory),
     // ★ v3.13.48 — 知識幣帳本(雙寫:物件 + 字串)
-    _coinTransactions: _coinTransactions,
+    // ★ v5.677.0(老師「學生雲端存檔過大可能無法繼續存檔」)存檔減肥:知識幣/水晶帳本、活動紀錄、裝備取得紀錄
+    //   原本「陣列+字串」同一份存兩次(最大的學生光這幾項就重複 190KB,整份逼近 Firestore 1MB 上限)。
+    //   所有讀取點本來就「陣列沒有就讀字串版」(_applySafeData / 三槽合併 _lxpsArrFromSlot / 裝備 readArr / GM 工具 arrOf 等)
+    //   ⇒ 陣列版改寫 null(merge:true 也會把雲端舊陣列換成 null),只留字串版;內容一筆都不少(無損)。
+    _coinTransactions: null,
     _coinTransactions_s: JSON.stringify(_coinTransactions),
     // ★ v3.13.58(2026-06-05)— 召喚水晶帳本(雙寫:物件 + 字串,模式同知識幣)
-    _crystalTransactions: _crystalTransactions,
+    _crystalTransactions: null,   // ★ v5.677.0 存檔減肥(只留字串版)
     _crystalTransactions_s: JSON.stringify(_crystalTransactions),
     // ★ v3.11.34(2026-05-29) — 至寶解鎖紀錄(同樣模式)
     _treasureUnlockHistory: _treasureUnlockHistory,
@@ -29237,7 +29291,7 @@ function _buildSafeData() {
     _fruitHistory: _fruitHistory,
     _fruitHistory_s: JSON.stringify(_fruitHistory),
     // ★ v3.13.94 — 統一活動紀錄(雙寫:物件 + 字串,模式同 _coinTransactions)
-    _activityHistory: _activityHistory,
+    _activityHistory: null,   // ★ v5.677.0 存檔減肥(只留字串版)
     _activityHistory_s: JSON.stringify(_activityHistory),
     // ★ v5.252.0 — 道具獲得帳本(只寫字串版,學生「📜 最近獲得」清單讀)
     _itemGainLog_s: JSON.stringify(_itemGainLog),
@@ -29350,7 +29404,7 @@ function _buildSafeData() {
     //   ⚠ 券的「已用清單 used」與「歷來離開數 un」是防複製的核心，缺一不可上雲。
     ticketData: (function(){ try{ return (typeof window._ticketDataForCloud === 'function') ? window._ticketDataForCloud() : { v:1, inst:{}, used:[], un:{}, bf:false }; }catch(_){ return { v:1, inst:{}, used:[], un:{}, bf:false }; } })(),
     ticketData_s: (function(){ try{ return JSON.stringify((typeof window._ticketDataForCloud === 'function') ? window._ticketDataForCloud() : { v:1, inst:{}, used:[], un:{}, bf:false }); }catch(_){ return JSON.stringify({ v:1, inst:{}, used:[], un:{}, bf:false }); } })(),
-    _equipUnlockHistory: Array.isArray(window._equipUnlockHistory) ? window._equipUnlockHistory.slice(-300) : [],
+    _equipUnlockHistory: null,   // ★ v5.677.0 存檔減肥(只留字串版;裝備 readArr 本來就先讀字串版)
     _equipUnlockHistory_s: (function(){ try{ return JSON.stringify((window._equipUnlockHistory||[]).slice(-300)); }catch(_){ return JSON.stringify([]); } })(),
     giftReceivedLedger: (window._giftReceivedLedger && typeof window._giftReceivedLedger === 'object') ? window._giftReceivedLedger : {},
     giftReceivedLedger_s: (function(){ try{ return JSON.stringify(window._giftReceivedLedger || {}); }catch(_){ return JSON.stringify({}); } })(),
@@ -29613,6 +29667,9 @@ function _buildSafeData() {
     })()
     // ★ 不儲存：英雄數值/技能效果/物品內容（這些從程式碼讀最新版）
   };
+  // ★ v5.677.0 存檔大小最後防線(超過 850KB 才裁最舊流水紀錄;見 game_cloud.js _lxpsSlimForSize)
+  try{ if(typeof window._lxpsSlimForSize === 'function') return window._lxpsSlimForSize(_lxpsSD); }catch(_eSlim){}
+  return _lxpsSD;
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -29925,7 +29982,17 @@ function _applySafeData(raw) {
   //   避免:玩家在 A 裝置解鎖鳳凰但沒同步成功 → B 裝置登入時雲端沒紀錄,
   //         A 裝置再開時若直接覆蓋,本地的鳳凰紀錄會消失
   try{
-    const _cloudHistory = Array.isArray(data._heroUnlockHistory) ? data._heroUnlockHistory : [];
+    let _cloudHistory = Array.isArray(data._heroUnlockHistory) ? data._heroUnlockHistory : [];
+    // ★ v5.677.0(學生回報主管「突然多出不是自己的角色」)雲端那份也只留本人(或沒標 uid 的舊紀錄)。
+    //   舊版只濾本機 ⇒ 別人的紀錄一旦混進雲端就永遠跟著存、還可能被當成「解鎖證明」。GM 補發的紀錄都帶學生本人 uid,不受影響。
+    try{
+      const _u12C = String(window._gUserId || '').slice(0, 12);
+      if(_u12C){
+        const _n0 = _cloudHistory.length;
+        _cloudHistory = _cloudHistory.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _u12C); });
+        if(_cloudHistory.length < _n0) console.warn('🧹 [v5.677.0 英雄帳本] 去掉別人帳號的紀錄 ' + (_n0 - _cloudHistory.length) + ' 筆');
+      }
+    }catch(_eOwnC){}
     let _localHistory = [];
     try{
       const _raw = localStorage.getItem('adv_hero_unlock_history');
@@ -30018,7 +30085,9 @@ function _applySafeData(raw) {
 
   // ★ v3.11.34(2026-05-29) — 至寶解鎖紀錄合併(模式同 _heroUnlockHistory)
   try{
-    const _cloudT = Array.isArray(data._treasureUnlockHistory) ? data._treasureUnlockHistory : [];
+    let _cloudT = Array.isArray(data._treasureUnlockHistory) ? data._treasureUnlockHistory : [];
+    // ★ v5.677.0 雲端那份也只留本人(同上英雄帳本)
+    try{ const _u12CT = String(window._gUserId || '').slice(0, 12); if(_u12CT) _cloudT = _cloudT.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _u12CT); }); }catch(_eOwnCT){}
     let _localT = [];
     try{
       const _rawT = localStorage.getItem('adv_treasure_unlock_history');
@@ -30228,6 +30297,9 @@ function _applySafeData(raw) {
       console.warn('[跨帳號污染守門 v3.15.40] 偵測六大表記憶體屬於前位帳號 (' +
         String(_storedUidGuard).slice(0,8) + '... ≠ ' + _curUidForGuard.slice(0,8) + '...),' +
         '在合併前清空記憶體,改用雲端版覆蓋');
+      // ★ v5.677.0 舊版這裡只清英雄養成表/友情/知識王,英雄清單、背包、裝備、券、寵物、至寶等其他記憶體照樣被併進新帳號
+      //   ⇒ 改成先跑完整的換帳號清理(與換人登入同一套),再交給下面用雲端版重建。載入流程結束時會重新蓋本人擁有者章。
+      try { if(typeof window._clearAccountLocalData === 'function') window._clearAccountLocalData('owner_mismatch_apply'); }catch(_eCA){}
       try { if(typeof _heroLevels       === 'object' && _heroLevels)       Object.keys(_heroLevels).forEach(k => delete _heroLevels[k]); }catch(_){}
       try { if(typeof _heroExp          === 'object' && _heroExp)          Object.keys(_heroExp).forEach(k => delete _heroExp[k]); }catch(_){}
       try { if(typeof _heroSkillLevels  === 'object' && _heroSkillLevels)  Object.keys(_heroSkillLevels).forEach(k => delete _heroSkillLevels[k]); }catch(_){}
@@ -33618,6 +33690,7 @@ window.gameCloudLoad = async function(uid) {
     window._lxpsAuthoritativeLoad = false;
     window._lxpsAuthoritativeGmFresh = false;
     window._lxpsAuthoritativeData = null;
+    window._lxpsAuthoritativeDataUid = null;   // ★ v5.677.0
     if(window._fbLoadSlot && window._fbLoad){
       const _rrT0 = Date.now();   // ★ v5.506.0
       /* ★ v5.523.1(老師「繼續優化」— 登入讀檔更耐壅塞,仍保證三槽都是伺服器最新資料)
@@ -33758,6 +33831,7 @@ window.gameCloudLoad = async function(uid) {
           }
         }catch(_eFloor){ _flooredMain = _main; }
         window._lxpsAuthoritativeData = _flooredMain;
+        window._lxpsAuthoritativeDataUid = uid;   // ★ v5.677.0 記下這份權威資料是誰的(下面三槽歸一寫入前比對)
         return _flooredMain;
       }
       // ★ 主檔缺、主檔時間落後某槽(_mainTimeFresh=false·該次主檔存檔延遲/失敗、槽卻寫成功)、或某槽英雄更豐富 → 合併保底,只增不減不遺失
@@ -33957,7 +34031,16 @@ window.gameCloudLoad = async function(uid) {
   //   onSnapshot 同 ts 不會觸發重載(避免動到重載斷路器邏輯)。
   // ════════════════════════════════════════════════════════════════════
   try{
-    if(window._lxpsAuthoritativeLoad && window._lxpsAuthoritativeGmFresh && window._lxpsAuthoritativeData
+    // ★ v5.677.0 共用平板快速換人:兩輪登入讀檔交錯時,全域的權威資料可能是另一位的 ⇒ 資料主人、資料內 ownerUid、
+    //   目前登入者三者都必須是這個 uid 才寫(否則跳過,下次正常存檔會自癒)
+    var _authUidOk = false;
+    try{
+      var _ac0 = window._lxpsAuthoritativeData;
+      _authUidOk = (window._lxpsAuthoritativeDataUid === uid)
+        && (!_ac0 || !_ac0.ownerUid || _ac0.ownerUid === uid)
+        && (typeof window._lxpsAuthUid !== 'function' || window._lxpsAuthUid() === uid);
+    }catch(_eAU){ _authUidOk = false; }
+    if(window._lxpsAuthoritativeLoad && window._lxpsAuthoritativeGmFresh && window._lxpsAuthoritativeData && _authUidOk
        && typeof setDoc === 'function' && typeof doc === 'function' && _fbDb){
       var _authClean = window._lxpsAuthoritativeData;
       Promise.resolve()
@@ -44938,7 +45021,8 @@ async function _useSummonTicket(tier){
       //   補一道即時落地（含重試 2 次），與自選券同口徑；_progressLoaded 未就緒時自動略過。
       try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('隨機召喚卷:' + _ticketId); }catch(_eIbp){}
       try{ _lxpsSummonTxnStage('charged'); }catch(_eTx3){}   /* ★ v5.227.0 兩件事本機都做完了;雲端若只落地一半,下次開機由 _lxpsSummonTxnRecover 補齊 */
-      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+      /* ★ v5.677.0 整份存檔寫成功(英雄+扣券一起在雲端)⇒ 對帳帳本收掉,不留著讓之後的替換/重整誤補 */
+      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === _picked && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       // 關面板 + 用召喚開場動畫呈現抽到的英雄(沿用單抽特效層)
       const _m = document.getElementById('_summon-ticket-modal'); if(_m) _m.remove();
@@ -45352,7 +45436,8 @@ async function _useSummonTicketPick(tier, heroName){
         }
       }catch(_eInstPick){ console.warn('[自選券無條件權威寫 v3.16.93 / v5.91.0]', _eInstPick); }
       try{ _lxpsSummonTxnStage('charged'); }catch(_eTxP3){}   /* ★ v5.227.0 本機兩件事都做完;雲端若只落地一半,下次開機由 _lxpsSummonTxnRecover 補齊 */
-      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+      /* ★ v5.677.0 整份存檔寫成功 ⇒ 對帳帳本收掉(同上) */
+      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === heroName && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       const _m = document.getElementById('_summon-ticket-pick-modal'); if(_m) _m.remove();
       _showSummonTicketResult(tier, heroName);
@@ -45787,6 +45872,9 @@ async function _urSwapRun(fromName, toName){
     try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist(_cf.name); }catch(_){}
     try{ if(typeof window._logActivity === 'function') window._logActivity('ur_swap', { from: fromName, to: toName, rar: _R }); }catch(_){}
     try{ localStorage.removeItem('lxps_urswap_txn'); }catch(_){}
+    /* ★ v5.677.0(學生回報主管「無限洗資源」)換掉的正是剛用召喚卷抽到的英雄 ⇒ 那筆召喚對帳一定要清掉,
+       否則重整時對帳看到「英雄不在、券已扣」會再補發一次(抽→換→重整→再換,可一直多拿) */
+    try{ var _stx = _lxpsSummonTxnRead(); if(_stx && _stx.hero === fromName) _lxpsSummonTxnClear(); }catch(_eStx){}
     try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
     try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
 
@@ -51237,6 +51325,8 @@ function useBackpackItem(id){
           // 重置至寶
           _data[treasureId].lv = 1;
           _data[treasureId].exp = 0;
+          // ★ v5.677.0(學生回報主管「無限洗資源」)投資點數也歸零:舊版退了卷軸和知識幣,卻留著 Lv.1 不該有的投資點加成
+          _data[treasureId].invested = { hp:0, atk:0, sp:0, spd:0 };
           try{ window._lxpsMarkTrReset(treasureId); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
           if(typeof _saveTaiwanTreasureData === 'function') _saveTaiwanTreasureData();
           // 退回卷軸 + 知識幣
@@ -70519,8 +70609,9 @@ window._giftAddHeart = async function(amount){
     try{
       const _curSsr = (typeof backpackGet === 'function') ? backpackGet('summon_ticket_ssr') : 0;
       if(_curSsr >= 99){
-        // SSR 卷已滿 → 維持友情之心在 99 + 給補償
-        window._friendshipHeart = 99;
+        // SSR 卷已滿 → 給補償
+        // ★ v5.677.0(學生回報主管「無限洗資源」)補償也要「用掉 100 顆心」;舊版停在 99 ⇒ 之後每送一次禮(+1 心)就又拿一次 1 萬幣+5 本書
+        window._friendshipHeart = Math.max(0, window._friendshipHeart - 100);
         if(typeof _knowledgeCoins !== 'undefined'){
           _knowledgeCoins = (_knowledgeCoins||0) + 10000;
           try{ if(typeof _logCoinTx === 'function') _logCoinTx(10000, '收入:友情之心滿額補償(SSR卷已滿)'); }catch(_){}   // ★ v5.247.0
@@ -70849,6 +70940,48 @@ window._giftConfirmSend = async function(friendIdx, giftId){
     }
   }catch(eDeduct){ console.error('[v3.12.0 送禮扣自己]', eDeduct); }
 
+  // ★ v5.677.0(學生回報主管「無限洗資源」)先把「扣款+今天送過這位」存上雲端,確認成功才把禮物寄給對方。
+  //   舊版先寄禮物、扣款等之後的自動存檔 ⇒ 寄出後馬上關掉 App,雲端的錢/水晶/每日上限都沒變 ⇒ 可以一直送(對方一直收)。
+  const _giftRefund = function(){
+    try{
+      const c = g.cost;
+      if(c.type === 'coins'){
+        _knowledgeCoins = (_knowledgeCoins||0) + c.amount;
+        try{ if(typeof _logCoinTx === 'function') _logCoinTx(c.amount, '退款:送禮失敗'); }catch(_){}
+        if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay();
+      } else if(c.type === 'crystal'){
+        if(typeof backpackAdd === 'function') backpackAdd('summon_crystal', c.amount, '送禮失敗退回');
+        if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
+      } else if(c.type === 'backpack' && c.key){
+        if(typeof backpackAdd === 'function') backpackAdd(c.key, c.amount);
+      }
+    }catch(_eRefund){}
+    try{ const _su = (window._giftHistory && window._giftHistory.sentUids) || []; const _ix = _su.indexOf(f.uid); if(_ix >= 0 && !_giftSentBefore) _su.splice(_ix, 1); }catch(_){}
+  };
+  let _giftSentBefore = false;
+  try{
+    window._giftMaybeResetHistory();
+    window._giftHistory.sentUids = window._giftHistory.sentUids || [];
+    _giftSentBefore = window._giftHistory.sentUids.indexOf(f.uid) >= 0;
+    if(!_giftSentBefore) window._giftHistory.sentUids.push(f.uid);
+  }catch(_eGh){}
+  if(window._gUserId && typeof gameCloudSave === 'function'){
+    let _preOk = false;
+    try{
+      window._lxpsCloudSaveForceNext = true;
+      _preOk = await Promise.race([
+        Promise.resolve(gameCloudSave()).catch(function(){ return false; }),
+        new Promise(function(r){ setTimeout(function(){ r(false); }, 12000); })
+      ]);
+    }catch(_ePre){ _preOk = false; }
+    if(!_preOk){
+      _giftRefund();
+      try{ window._lxpsCloudSaveForceNext = true; Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+      bannerFX(null, '☁ 網路不穩,扣款沒有存進雲端 ⇒ 禮物沒有送出、已經退還,請稍後再送', '#ff8844', 4200);
+      return;
+    }
+  }
+
   // 寫入對方 pendingGifts(跨玩家 Firestore 寫入,需要 Rules 開放)
   let _sentOk = false;
   // ★ v3.14.4 — 勉勵話索引(老師需求 3):取 dialog 勾選,預設 0
@@ -70870,21 +71003,9 @@ window._giftConfirmSend = async function(friendIdx, giftId){
   }catch(eSend){ console.error('[v3.12.0 寫入 pendingGifts]', eSend); }
 
   if(!_sentOk){
-    // 寫入失敗 → 把扣掉的還回去,提示老師(Rules 沒開)
-    // ★ v3.12.2(2026-05-30) — 'crystal' 通道改走 backpack
-    try{
-      const c = g.cost;
-      if(c.type === 'coins'){
-        _knowledgeCoins = (_knowledgeCoins||0) + c.amount;
-        try{ if(typeof _logCoinTx === 'function') _logCoinTx(c.amount, '退款:送禮失敗'); }catch(_){}   // ★ v5.247.0
-        if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay();
-      } else if(c.type === 'crystal'){
-        if(typeof backpackAdd === 'function') backpackAdd('summon_crystal', c.amount, '送禮失敗退回');
-        if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
-      } else if(c.type === 'backpack' && c.key){
-        if(typeof backpackAdd === 'function') backpackAdd(c.key, c.amount);
-      }
-    }catch(_eRefund){}
+    // 寫入失敗 → 把扣掉的還回去(含「今天送過」標記),並再存一次讓雲端也退回(★ v5.677.0 共用 _giftRefund)
+    _giftRefund();
+    try{ window._lxpsCloudSaveForceNext = true; if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
     bannerFX(null, '⚠ 送禮未成功(已自動退還):可能今日已送過此好友,或請老師確認 Firestore 設定', '#ff8844', 4200);
     return;
   }

@@ -5624,6 +5624,8 @@ window._logActivity = _logActivity;
       var _p = (pay && typeof pay === 'object') ? pay : {};
       var _z = parseInt(_p.zheng, 10) || 0;
       if(_p.state === null && _z === 0 && !(parseInt(_p.total, 10) > 0)) return;   // PvP 防重複發證的空回傳
+      if(_p.dup) return;   // ★ v5.677.0 同一場第二次結算被擋下(沒發證)⇒ 不記成一場
+
       var _team = [];
       try{ if(typeof G !== 'undefined' && G && Array.isArray(G.p1)) _team = G.p1.map(function(h){ return h && h.name; }).filter(Boolean).slice(0, 6); }catch(_){}
       var _isPvp = false; try{ _isPvp = !!(window._pvpCtx && window._pvpCtx.battleLive); }catch(_){}
@@ -74722,6 +74724,7 @@ function _saveBattleRoundSnapshot(){
     //   換帳號搬移 handoff 時只搬「主人就是前一位」的快照(防甲的戰鬥被記到乙)。
     if(!window._gUserId) return;
     snap.ownerUid = window._gUserId;
+    try{ if(snap.isArena && window._arenaCurBattleId) snap.arenaBid = window._arenaCurBattleId; }catch(_){}   // ★ v5.677.0 鬥技場場次編號(同一場只結算一次)
     localStorage.setItem('adv_battle_snap', JSON.stringify(snap));
     // ★ v4.47.0 任務D — 快照寫入診斷 log(每回合一筆·供 BUG 回報 console 追溯快照最後存在時間點)
     try{ console.log('[續戰診斷 v4.47.0] 已存戰鬥快照 stage=' + snap.stage + ' round=' + snap.round + (snap.isArena ? ' (鬥技場)' : '')); }catch(_){}
@@ -78089,7 +78092,7 @@ document.addEventListener('visibilitychange', function(){
       if(typeof _buildSafeData === 'function'){
         const _bkUid = (typeof window._lxpsResolveUid === 'function')
           ? window._lxpsResolveUid() : (window._gUserId || null);
-        if(_bkUid){
+        if(_bkUid && window._lxpsLocalProgressOk(_bkUid)){   // ★ v5.677.0 記憶體不是這個帳號的就不寫
           const _safeData = _buildSafeData();
           localStorage.setItem('lxps_' + _bkUid + '_progress', JSON.stringify(_safeData));
         }
@@ -78285,7 +78288,7 @@ window.addEventListener('pagehide', function(e){
     // ★ v3.13.17 — 無訪客模式:沒有效帳號就不寫進度存檔(不重建 lxps_guest_progress 污染源)
     const _phUid = (typeof window._lxpsResolveUid === 'function')
       ? window._lxpsResolveUid() : (window._gUserId || null);
-    if(_phUid){
+    if(_phUid && window._lxpsLocalProgressOk(_phUid)){   // ★ v5.677.0 記憶體不是這個帳號的就不寫
       localStorage.setItem('lxps_' + _phUid + '_progress', JSON.stringify(data));
     }
     if(window._advBattleResultShown){
@@ -83574,7 +83577,39 @@ window._gearGiftSend = async function(eqUid, friendIdx, heroName, slot){
       const _st = (typeof window._giftGetStateForFriend === 'function') ? window._giftGetStateForFriend(f.uid) : { canSend:true };
       if(!_st.canSend){ try{ bannerFX(null, '⛔ ' + (_st.reason || '今日已送過這位好友'), '#ff8844', 2200); }catch(_){} return; }
     }catch(_){}
-    // ① 先寫對方 pendingGifts(成功才刪本地 → 失敗零損失,不需退款)
+    // ★ v5.677.0(學生回報主管「無限洗資源」)改成:先在本機移除+記帳+標記今天送過 ⇒ 存上雲端成功 ⇒ 才寄給對方。
+    //   舊版先寄給對方、之後才存「自己少了這件」⇒ 寄出後馬上關 App,雲端那件還在 ⇒ 同一件裝備可以一直送(複製裝備)。
+    const _wasGifted = !!inst.gifted;
+    const _heart = _wasGifted ? 0 : (_GEAR_GIFT_HEART[def.r] || 2);
+    const rn = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].name) || '稀有';
+    let _gSentBefore = false;
+    _gearWriteLedger(eqUid, inst.itemId, 'gift_sent', null, 'gift_sent');
+    delete window._gearData.instances[eqUid];
+    try{ window._giftMaybeResetHistory(); window._giftHistory.sentUids = window._giftHistory.sentUids || [];
+         _gSentBefore = window._giftHistory.sentUids.indexOf(f.uid) >= 0;
+         if(!_gSentBefore) window._giftHistory.sentUids.push(f.uid); }catch(_){}
+    const _gRestore = function(){
+      try{ window._gearData.instances[eqUid] = inst; }catch(_){}
+      try{ _gearWriteLedger(eqUid, inst.itemId, 'gift_refund', null, 'gift_refund'); }catch(_){}   // 較新的一筆「不是移除」⇒ 合併時算回擁有
+      try{ const _su = window._giftHistory.sentUids || []; const _ix = _su.indexOf(f.uid); if(_ix >= 0 && !_gSentBefore) _su.splice(_ix, 1); }catch(_){}
+      try{ window._lxpsCloudSaveForceNext = true; if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+    };
+    if(window._gUserId && typeof gameCloudSave === 'function'){
+      let _preOk = false;
+      try{
+        window._lxpsCloudSaveForceNext = true;
+        _preOk = await Promise.race([
+          Promise.resolve(gameCloudSave()).catch(function(){ return false; }),
+          new Promise(function(r){ setTimeout(function(){ r(false); }, 12000); })
+        ]);
+      }catch(_ePre){ _preOk = false; }
+      if(!_preOk){
+        _gRestore();
+        try{ bannerFX(null, '☁ 網路不穩,沒有存進雲端 ⇒ 裝備沒有送出、還在你身上,請稍後再送', '#ff8844', 3600); }catch(_){}
+        return;
+      }
+    }
+    // ① 寫對方 pendingGifts
     let _sentOk = false;
     try{
       if(typeof window._fbSendGift === 'function'){
@@ -83589,17 +83624,11 @@ window._gearGiftSend = async function(eqUid, friendIdx, heroName, slot){
       }
     }catch(_eSend){ console.error('[裝備送禮] 寫入 pendingGifts 失敗', _eSend); }
     if(!_sentOk){
+      _gRestore();   // ★ v5.677.0 寄送失敗 ⇒ 裝備還原、雲端再存一次
       try{ bannerFX(null, '⚠ 送禮未成功(裝備仍在你身上):可能今日已送過此好友', '#ff8844', 3600); }catch(_){}
       return;
     }
-    // ② 移除本地實例(帳本 source:'gift_sent' → 多槽合併稽核感知不復活)+ 記錄與心數
-    const _wasGifted = !!inst.gifted;
-    const _heart = _wasGifted ? 0 : (_GEAR_GIFT_HEART[def.r] || 2);
-    const rn = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].name) || '稀有';
-    _gearWriteLedger(eqUid, inst.itemId, 'gift_sent', null, 'gift_sent');
-    delete window._gearData.instances[eqUid];
-    try{ window._giftMaybeResetHistory(); window._giftHistory.sentUids = window._giftHistory.sentUids || [];
-         if(window._giftHistory.sentUids.indexOf(f.uid) < 0) window._giftHistory.sentUids.push(f.uid); }catch(_){}
+    // ② 記錄與心數(本地實例在上面已移除並存上雲端)
     try{
       if(typeof window._giftLogAdd === 'function'){
         window._giftLogAdd('sent', { uid:f.uid,
@@ -85457,8 +85486,18 @@ window._lxpsResolveUid = function(){
     try{ window._lxpsLoggedInThisSession = true; }catch(_){}   // 確認登入中,保 showLoginGate 快速路徑順暢
     return window._gUserId;
   }
+  /* ★ v5.677.0(2026-12-09・學生回報主管「不要再有學生突然多出不是自己的角色」)
+     共用平板:上一位同學的遊戲分頁留在背景,下一位在新分頁登入 ⇒ 舊分頁收到新同學的登入、被停用(_gUserId 清空),
+     但記憶體裡還是上一位的英雄/道具。舊版這裡會把 _gUserId「修復」成新同學 ⇒ 舊分頁切背景/關閉時把上一位的記憶體
+     寫成新同學的本機暫存(lxps_<新同學>_progress + 待回寫),新同學下次登入就被併進別人的角色。
+     現在:本頁已讓位給別的分頁/帳號,或記憶體屬於另一個帳號 ⇒ 不修復、回 null(不寫任何本機進度)。 */
+  try{ if(window._lxpsOtherTabOwnsLogin || window._lxpsTabYielded) return null; }catch(_){}
   try{
     var _cu = (window._fbAuth && window._fbAuth.currentUser) ? window._fbAuth.currentUser : null;
+    if(_cu && _cu.uid && window._memoryOwnerUid && window._memoryOwnerUid !== _cu.uid){
+      console.warn('⛔ [帳號修復 v5.677.0] 記憶體屬於另一個帳號,不把 _gUserId 補成目前登入者(防共用平板汙染)');
+      return null;
+    }
     if(_cu && _cu.uid){
       window._gUserId = _cu.uid;   // 修復 window 上的 uid(跨 script block 通用)
       try{ window._lxpsLoggedInThisSession = true; }catch(_){}
@@ -85468,6 +85507,16 @@ window._lxpsResolveUid = function(){
     }
   }catch(_){}
   return null;
+};
+// ★ v5.677.0 — 寫「本機進度暫存 lxps_<uid>_progress」前的擁有者檢查:記憶體確定是這個帳號的(已從雲端載入完成、擁有者戳記相同、本頁沒讓位)才寫
+window._lxpsLocalProgressOk = function(uid){
+  try{
+    if(!uid) return false;
+    if(window._lxpsOtherTabOwnsLogin || window._lxpsTabYielded) return false;
+    if(window._progressLoaded !== true) return false;
+    if(window._memoryOwnerUid !== uid) return false;
+    return true;
+  }catch(_){ return false; }
 };
 
 // ★ v3.13.17 — 一律踢回首頁:關閉所有關卡/戰鬥 overlay + 顯示登入閘門,要求重新登入確認。
@@ -85895,7 +85944,7 @@ window._lxpsHandleDisconnect = function(){
   var uid = window._gUserId || (typeof window._lxpsResolveUid === 'function' ? window._lxpsResolveUid() : null);
   // ① 先把當前進度暫存到本機,並打上待回寫旗標(撐過重新整理)
   try{
-    if(uid && typeof _buildSafeData === 'function'){
+    if(uid && typeof _buildSafeData === 'function' && window._lxpsLocalProgressOk(uid)){   // ★ v5.677.0 記憶體不是這個帳號的就不暫存
       var _d = _buildSafeData();
       localStorage.setItem('lxps_' + uid + '_progress', JSON.stringify(_d));
       localStorage.setItem('lxps_' + uid + '_pendingFlush', '1');
@@ -85933,6 +85982,13 @@ window._lxpsFlushPendingToCloud = async function(fromVerifiedEntry){
     var localData = null;
     try{ localData = raw ? JSON.parse(raw) : null; }catch(_){ localData = null; }
     if(!localData){ try{ localStorage.removeItem('lxps_' + uid + '_pendingFlush'); }catch(_){}; return; }
+    // ★ v5.677.0 暫存必須標明是這個帳號的(ownerUid);沒標或標別人 ⇒ 是共用平板殘留,不套用、撤掉待回寫
+    if(!localData.ownerUid || localData.ownerUid !== uid || localData._memOwner !== uid){
+      console.warn('⛔ [回寫雲端 v5.677.0] 本機暫存的擁有者不是目前帳號(或沒有身分章)⇒ 不套用,撤掉待回寫');
+      try{ localStorage.removeItem('lxps_' + uid + '_pendingFlush'); }catch(_){}
+      return;
+    }
+    if(window._memoryOwnerUid !== uid) return;   // 記憶體還不是這個帳號的(換帳號載入中)⇒ 先不動,下次再試
 
     if(fromVerifiedEntry){
       // 記憶體 = 剛載入的雲端最新版;只有本機暫存「更豐富」才補回 + 回寫,否則信任雲端
@@ -89805,6 +89861,14 @@ function _advCheckCrashRecovery(){
     //   凍結保護(_advHasPendingBattle 讀同 key)已自動生效:玩家必須先打完或放棄。
     // ════════════════════════════════════════════════════════════════
     if(snap.isArena === true || snap.stage === 'arena'){
+      // ★ v5.677.0 這一場已經結算過(斷網打完/放棄過,雲端還留著舊快照)⇒ 不跳續戰框、直接清掉(不會再發一次鬥技之證)
+      try{
+        if(snap.arenaBid && typeof window._arenaBattleSettled === 'function' && window._arenaBattleSettled(snap.arenaBid)){
+          console.warn('⛔ [鬥技場 v5.677.0] 快照的場次已結算過 ⇒ 清掉,不再續戰');
+          try{ if(typeof _arenaClearBattleSnap === 'function') _arenaClearBattleSnap(); }catch(_){}
+          return;
+        }
+      }catch(_eAS){}
       try{
         const _oldAB = document.getElementById('adv-crash-recovery-box');
         if(_oldAB && _oldAB.remove) _oldAB.remove();
@@ -90590,6 +90654,16 @@ function _advRestoreInstallAllDeadWatchdog(){
 // ════════════════════════════════════════════════════════════════════
 function _arenaRestoreBattleState(snap, bs){
   bs = bs || (snap && snap.battleState) || {};
+  // ★ v5.677.0 續戰沿用原本的場次編號;這一場已經結算過(斷網打完/放棄過)⇒ 不再續戰、清掉快照
+  try{
+    window._arenaCurBattleId = (snap && snap.arenaBid) || null;
+    if(snap && snap.arenaBid && typeof window._arenaBattleSettled === 'function' && window._arenaBattleSettled(snap.arenaBid)){
+      window._arenaCurBattleId = null;
+      try{ if(typeof _arenaClearBattleSnap === 'function') _arenaClearBattleSnap(); }catch(_){}
+      try{ _showInGameToast('這場鬥技場戰鬥已經結算過了,不能再續戰', '#ff8855', 3200); }catch(_){}
+      return;
+    }
+  }catch(_eBid){}
   // ── 關掉所有可能擋住戰場的 overlay ──
   ['overlay','adventure-overlay','hero-pick-overlay','skill-replace-overlay',
    'elem-pick-overlay','result-overlay'].forEach(function(id){
@@ -90689,9 +90763,11 @@ function _arenaRestoreBattleState(snap, bs){
 //   場次在開戰 startTurn 第 1 回合已扣,放棄不重扣(這場本來就算用掉)。
 function _arenaDiscardAsLoss(snap){
   try{ if(typeof _arenaClearBattleSnap === 'function') _arenaClearBattleSnap(); }catch(_){}
-  try{ window._arenaSettleReward && window._arenaSettleReward('lose'); }
+  var _dupR = null;
+  try{ window._arenaCurBattleId = (snap && snap.arenaBid) || null; }catch(_){}   // ★ v5.677.0 同一場只結算一次
+  try{ _dupR = window._arenaSettleReward && window._arenaSettleReward('lose'); }
   catch(e){ console.warn('[鬥技放棄記敗] settle 例外', e); }
-  try{ _showInGameToast('🏳 已放棄上次鬥技場戰鬥,記為一場戰敗(鬥技之證 +1)', '#ff8855', 3200); }catch(_){}
+  try{ _showInGameToast((_dupR && _dupR.dup) ? '🏳 已清掉上次的鬥技場戰鬥(這場之前已經結算過)' : '🏳 已放棄上次鬥技場戰鬥,記為一場戰敗(鬥技之證 +1)', '#ff8855', 3200); }catch(_){}
 }
 
 // ★ v3.13.29 — 清掉鬥技場戰鬥快照(local + 雲端)

@@ -122,7 +122,7 @@ function norm(s, uid){
   if(isObj(s.ej)) for(k in s.ej){ if(s.ej.hasOwnProperty(k) && /^e\d{8}[a-z0-9]{3,8}$/.test(k)) o.ej[k] = 1; }
   if(isObj(s.pos)) for(k in s.pos){ if(s.pos.hasOwnProperty(k) && buildDef(k) && s.pos[k] && s.pos[k].length === 3) o.pos[k] = [clamp(+s.pos[k][0] || 0, 20, 1580), clamp(+s.pos[k][1] || 0, 120, 880), +s.pos[k][2] || 0]; }
   if(isObj(s.pen) && typeof s.pen.n === 'string') o.pen = { n: penOk(s.pen.n) ? s.pen.n : '', t: +s.pen.t || 0 };
-  for(k in o.pd){ if(o.pd.hasOwnProperty(k)){ n = pdSum(o.pd[k]); if(n > (o.pts[k] | 0)) o.pts[k] = n; } }
+  for(k in o.pd){ if(o.pd.hasOwnProperty(k)){ n = Math.min(pdSum(o.pd[k]), capNow()); if(n > (o.pts[k] | 0)) o.pts[k] = n; } }   /* ★ v1.611.0 各裝置加總也不超過每日上限(多台離線各刷一份上限) */
   return o;
 }
 function pdSum(m){ var t = 0, k; for(k in m){ if(m.hasOwnProperty(k)) t += m[k] | 0; } return Math.min(5000, t); }
@@ -145,7 +145,7 @@ function merge(a, b, uid){
     for(k in (s.pos || {})){ if(s.pos.hasOwnProperty(k) && (!o.pos[k] || s.pos[k][2] > o.pos[k][2])) o.pos[k] = s.pos[k].slice(); }
     if(s.pen && (+s.pen.t || 0) >= o.pen.t && s.pen.n) o.pen = { n: s.pen.n, t: +s.pen.t || 0 };
   }
-  for(k in o.pd){ if(o.pd.hasOwnProperty(k)){ n = pdSum(o.pd[k]); if(n > (o.pts[k] | 0)) o.pts[k] = n; } }
+  for(k in o.pd){ if(o.pd.hasOwnProperty(k)){ n = Math.min(pdSum(o.pd[k]), capNow()); if(n > (o.pts[k] | 0)) o.pts[k] = n; } }   /* ★ v1.611.0 合併後每天也不超過每日上限 */
   return o;
 }
 /* ★ v1.1.0 加積分(每日上限由「全部裝置加總」判斷,記在本機裝置那一格) */
@@ -1088,7 +1088,7 @@ function cloudWorkPut(rec, isDraft){
 function cloudWorkDel(id){ if(A.guest || !A.uid) return; csNow(); if(A.cs) A.cs.del(id); }   /* ★ 夜間監督 sup/art-20261208(七大重點第 6 項):雲端縮圖 .jpg 不再立刻刪,和 .json 一起留著當誤刪備份(目錄墓碑已讓它不顯示) */
 var cdT = {};
 var cdR = {};
-function cloudDraftSoon(rec){ if(A.guest) return; clearTimeout(cdT[rec.id]); cdR[rec.id] = rec; cdT[rec.id] = setTimeout(function(){ delete cdR[rec.id]; cloudWorkPut(rec, true); }, 20000); }   /* 草稿 20 秒合併一次上傳 */
+function cloudDraftSoon(rec){ if(A.guest) return; if(A.staleBase && A.staleBase[rec.id]) return;   /* ★ v1.611.0 打開時沒確認到雲端 ⇒ 草稿先只存這台,不蓋雲端(別台可能有較新版) */ clearTimeout(cdT[rec.id]); cdR[rec.id] = rec; cdT[rec.id] = setTimeout(function(){ delete cdR[rec.id]; cloudWorkPut(rec, true); }, 20000); }   /* 草稿 20 秒合併一次上傳 */
 /* ★ v1.4.4 切到別的 App/關畫面/關分頁:排隊中的草稿立刻上傳(原本要等 20 秒,學生直接關平板就沒傳上去) */
 function cloudDraftFlush(){ var k, r; for(k in cdR){ if(cdR.hasOwnProperty(k)){ r = cdR[k]; clearTimeout(cdT[k]); delete cdR[k]; if(r && r.uid === A.uid) cloudWorkPut(r, true); } } }
 try{ document.addEventListener('visibilitychange', function(){ if(document.hidden) cloudDraftFlush(); }); window.addEventListener('pagehide', cloudDraftFlush); }catch(_cf){}
@@ -1098,7 +1098,16 @@ function sDraftCloudDel(){ if(A.guest || !A.uid) return; clearTimeout(cdT.sdraft
    排隊中還沒上傳的那份也取消。草稿沒有縮圖 jpg,所以不用 cloudWorkDel 去刪 Storage 圖。 */
 function draftCloudDel(id){ if(!id) return; clearTimeout(cdT[id]); delete cdR[id]; if(A.guest || !A.uid) return; csNow(); if(A.cs) A.cs.del(id); }
 /* ★ v1.4.4 打開作品/草稿前先問雲端:別台畫得比較新 ⇒ 先下載換掉這台的舊版。cb(換了沒) */
-function artPull(id, localT, cb){ if(A.guest || !A.uid || !ownerOk()){ cb(false); return; } csNow(); if(!A.cs || !A.cs.pull){ cb(false); return; } var uid = A.uid; A.cs.pull(id, localT, function(n){ cb(!!n && A.uid === uid); }); }
+/* ★ v1.611.0(學生回報主管「作品不見/被蓋掉」)cb 第二個參數 = 沒確認到雲端的原因('timeout'/'net'/錯誤);
+   沒確認到就記在 A.staleBase[id] = 打開時那份的時間 ⇒ 存檔前先比對雲端,雲端比較新就另存副本,不蓋掉別台畫的新版(比照設計師 staleResolve) */
+function artPull(id, localT, cb){ if(A.guest || !A.uid || !ownerOk()){ cb(false); return; } csNow(); if(!A.cs || !A.cs.pull){ cb(false); return; } var uid = A.uid; A.cs.pull(id, localT, function(n, e){ var got = !!n && A.uid === uid; if(A.uid === uid){ if(!got && e){ A.staleBase[id] = (+localT || 1); } else delete A.staleBase[id]; } cb(got, got ? null : e); }); }
+A.staleBase = A.staleBase || {};
+/* 雲端這件的時間比 base 新嗎?cb(true=較新或查不到〔保守〕, false=沒有比較新) */
+function artCloudNewer(id, base, cb){ var uid = A.uid;
+  sto(function(s){ if(!s || A.uid !== uid){ cb(true); return; }
+    try{ s.ref('artWorks/' + uid + '/' + id + '.json').getMetadata().then(function(md){ if(A.uid !== uid){ cb(true); return; }
+        var mt = +((md && md.customMetadata && md.customMetadata.t) || 0) || Date.parse((md && md.updated) || '') || 0; cb(mt > (+base || 0) + 1000); },
+      function(e){ var nf = !!(e && (e.code === 'storage/object-not-found' || /not.?found|404/i.test(String(e.message || '')))); cb(!nf); }); }catch(e2){ cb(true); } }); }
 function cloudRestore(){
   if(A.guest){ toast('登入後才有雲端備份'); return; }
   csNow(); if(A.cs){ toast('☁ 正在和雲端同步…'); A.cs.sync(true, function(okk){ var st = A.cs.status(); toast(okk ? '☁ 同步完成,這台和雲端一樣了' : ('☁ ' + (st.msg || '同步沒有成功'))); if(!$('art-cv') && !$('art-lv')){ modalClose(); studioOpen(); } }); return; }   /* ★ v1.1.8 手動保險 = 立刻雙向同步一次 */
@@ -3528,6 +3537,20 @@ function canvasOpen(opt){
     if(!opt.workId) opt.workId = 'w' + now().toString(36);
     if(S.adj) adjEnd(true);
     if(S.float) floatCommit();
+    /* ★ v1.611.0(學生回報主管「作品不見/被蓋掉」)打開這件時雲端沒回應(A.staleBase)⇒ 存之前先看雲端:
+       別台存過比較新的 ⇒ 這次另存成「副本」(新編號),兩份都留;雲端沒比較新 ⇒ 照常存,之後不用再比 */
+    var _sbId = opt.workId, _sb = (!A.guest && A.staleBase) ? A.staleBase[_sbId] : 0;
+    if(_sb){
+      if(S.sbBusy) return; S.sbBusy = 1; toast('☁ 先比對雲端上的版本…');
+      var _sbUid = A.uid;
+      artCloudNewer(_sbId, _sb, function(newer){ S.sbBusy = 0;
+        if(A.uid !== _sbUid){ toast('帳號已經換人,這次沒有儲存'); return; }   /* 共用平板:比對期間換人 ⇒ 不可存進下一位 */
+        delete A.staleBase[_sbId];
+        if(newer){ opt.workId = 'w' + now().toString(36); opt.title = String(opt.title || '我的作品').replace(/(副本)$/, '') + '(副本)'; A.cvId = opt.workId;
+          toast('☁ 雲端有這件作品在別台畫的較新版本,這次另存成「副本」,兩份都保留'); }
+        saveWork(); });
+      return;
+    }
     var th = flatten(320).toDataURL('image/jpeg', 0.82), rec = { uid: A.uid, id: opt.workId, t: now(), stamp: fmtStamp(), title: opt.title || '我的作品', ratio: ratio, thumb: th, lnames: lnames(), lprops: lprops(),layers: S.layers.map(function(l){ return l.c.toDataURL('image/png'); }) };
     idbPut(A.uid + '|' + opt.workId, rec, function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey){ idbDel(sKey); sDraftCloudDel(); } sfx('sfx-coin', 0.4); toast((A.guest ? '💾 已存到你的畫室(這台平板)' : '💾 已存到你的畫室,也備份到雲端 ☁') + '・' + rec.stamp); } else toast('儲存失敗:這台平板的空間可能不夠'); });
     cloudWorkPut(rec);   /* ★ v1.1.0 第 3 項 */
@@ -3549,7 +3572,7 @@ function canvasOpen(opt){
   /* 有沒交件的草稿 ⇒ 問要不要接著畫(只找本人 uid 的) */
   if(draftAsk) idbGet(draftKey, function(r0){ if(S.closed) return;
    /* ★ v1.4.4 關卡草稿:先問雲端,別台畫得比較新就用雲端那份 */
-   artPull('draft_' + dId, (r0 && r0.uid === A.uid) ? (+r0.t || 0) : 0, function(n){ if(S.closed) return; if(n) idbGet(draftKey, step); else step(r0); });
+   artPull('draft_' + dId, (r0 && r0.uid === A.uid) ? (+r0.t || 0) : 0, function(n){ if(S.closed) return; if(n) idbGet(draftKey, step); else step(r0); });   /* ★ v1.611.0 沒確認到雲端 ⇒ artPull 已記 A.staleBase,這題草稿只存這台不蓋雲端 */
    function step(r){ if(S.closed) return; if(!r || r.uid !== A.uid || !r.layers || !r.layers.length){ tutAfter(); return; }
     confirmBox('上次這題還沒交件的畫,要接著畫嗎?', function(ok){ if(!ok){ idbDel(draftKey); if(A.uid === cvUid) draftCloudDel('draft_' + dId); tutAfter(); return; }   /* ★ v1.4.10(老師「創藝工坊全修」)第 4 項:不接著畫 ⇒ 雲端那份也刪(留墓碑),不會再被同步下載回來 */ draftLoad(r.layers, function(){ S.strokes = 3; if(r.tln && typeof r.tln === 'object') S.tlN = r.tln; }, r.lnames, r.lprops); tutAfter(); }); } });
   /* ★ v1.1.3(檢查報告第 4 項):草稿圖層全部載完(成功或壞掉)才一起換上,壞掉的略過;全壞 ⇒ 留一張新畫紙。原本壞一層整張畫布每幀出錯、畫不出來 */

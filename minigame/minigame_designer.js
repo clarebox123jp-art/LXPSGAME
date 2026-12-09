@@ -146,8 +146,11 @@ function myDrafts(cb){ var pre = (S.guest ? 'guest' : S.uid) + '|'; idbPre(pre, 
 function idbSweep(){ if(S.guest || !ownerOk()) return;   /* ★ v1.4.9 登入還沒確定(重開 App 頭幾秒常是訪客狀態)時不清,免得把本人的作品當成別人的刪掉 */
   var pre = S.uid + '|', CA = {}; idbAll(function(a){ var i, k, v, u, ca;
   for(i = 0; i < a.length; i++){ k = a[i].k; v = a[i].v; if(k.indexOf(pre) === 0 || !v) continue;
-    if(now() - (v.at || 0) > 7 * 86400000){ idbDel(k); continue; }
-    u = k.split('|')[0]; if(u === 'guest' || !v.d || !v.id) continue;
+    /* ★ v1.611.0(學生回報主管「作品不見」)舊版別人的草稿 7 天沒動就刪,不管有沒有上雲 ⇒ 沒同步成功的同學回來作品就不見了。
+       現在:已上雲的照舊清(下面);還沒上雲的留 60 天等他回來同步;訪客/壞資料照舊 7 天清 */
+    u = k.split('|')[0];
+    if(u === 'guest' || !v.d || !v.id){ if(now() - (v.at || 0) > 7 * 86400000) idbDel(k); continue; }
+    if(now() - (v.at || 0) > 60 * 86400000){ idbDel(k); continue; }
     if(!CA.hasOwnProperty(u)){ ca = null; try{ ca = JSON.parse(lsGet('dsgcs_ca_' + u) || 'null'); }catch(e){} CA[u] = (ca && typeof ca === 'object') ? ca : {}; }
     if(CA[u][v.id] >= (+v.at || 0)) idbDel(k); } }); }
 

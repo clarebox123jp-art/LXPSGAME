@@ -2118,6 +2118,96 @@
   };
 
   // ════════════════════════════════════════════════════════════════
+  // ★ v5.677.0(2026-12-09・老師「學生雲端存檔過大可能無法繼續存檔的問題要解決」)— 存檔大小工具
+  //   Firestore 單一文件上限 1 MiB(付費方案也一樣,不能加大)⇒ 只能讓存檔變小。
+  //   _lxpsDocBytes(obj):照 Firestore 官方算法估文件大小(字串=UTF-8 位元組+1、數字 8、布林/null 1、欄位名+1)。
+  //   _lxpsShrinkImgDataUrl(src, maxSide, maxChars):把 data: 圖縮成小圖(WebP→PNG),回 Promise<string|''>。
+  // ════════════════════════════════════════════════════════════════
+  window._lxpsDocBytes = function(v){
+    try{
+      var _enc = (typeof TextEncoder === 'function') ? new TextEncoder() : null;
+      var _sb = function(s){ return _enc ? _enc.encode(s).length : (unescape(encodeURIComponent(s)).length); };
+      var _f = function(x, depth){
+        if(depth > 40) return 8;
+        if(x === null || x === undefined) return 1;
+        var t = typeof x;
+        if(t === 'boolean') return 1;
+        if(t === 'number') return 8;
+        if(t === 'string') return _sb(x) + 1;
+        if(Array.isArray(x)){ var s = 0; for(var i = 0; i < x.length; i++) s += _f(x[i], depth + 1); return s; }
+        if(t === 'object'){ var s2 = 0; for(var k in x){ if(Object.prototype.hasOwnProperty.call(x, k)) s2 += _sb(k) + 1 + _f(x[k], depth + 1); } return s2; }
+        return 8;
+      };
+      return _f(v, 0) + 64;
+    }catch(_){ return 0; }
+  };
+  // 最後防線:整份存檔(_buildSafeData 產生的)超過 850KB 才動手,只裁「顯示用流水紀錄」最舊的部分,
+  //   英雄/至寶解鎖紀錄、擁有證明、召喚卷、裝備本體一律不動(永久資產帳本 assetLedger 子集合另有完整紀錄)。
+  //   減肥後全校最大約 720KB,正常碰不到;寧可少幾行舊流水帳,也不要整份存檔被 Firestore 拒收。
+  window._lxpsSlimForSize = function(sd){
+    try{
+      if(!sd || typeof sd !== 'object' || typeof window._lxpsDocBytes !== 'function') return sd;
+      var LIM = 850 * 1024;
+      var before = window._lxpsDocBytes(sd);
+      if(before <= LIM) return sd;
+      var plan = [['_activityHistory_s', 400], ['_itemGainLog_s', 150], ['_battleHistory_s', 100], ['_coinTransactions_s', 200],
+                  ['_crystalTransactions_s', 200], ['_equipUnlockHistory_s', 150], ['_fruitHistory_s', 100], ['_activityHistory_s', 200]];
+      var cut = [];
+      for(var i = 0; i < plan.length; i++){
+        var k = plan[i][0], keep = plan[i][1];
+        try{
+          var a = (typeof sd[k] === 'string') ? JSON.parse(sd[k]) : null;
+          if(Array.isArray(a) && a.length > keep){
+            sd[k] = JSON.stringify(a.slice(-keep));
+            var ak = k.slice(0, -2);
+            if(Array.isArray(sd[ak])) sd[ak] = sd[ak].slice(-keep);
+            cut.push(k + ':' + a.length + '→' + keep);
+          }
+        }catch(_eK){}
+        if(window._lxpsDocBytes(sd) <= LIM) break;
+      }
+      var after = window._lxpsDocBytes(sd);
+      sd._sizeTrim = { at: Date.now(), before: before, after: after, cut: cut.join(',').slice(0, 300) };
+      try{ console.warn('🧳 [存檔大小 v5.677.0] 存檔 ' + Math.round(before / 1024) + 'KB 超過 850KB ⇒ 裁掉最舊的流水紀錄 → ' + Math.round(after / 1024) + 'KB(' + cut.join(', ') + ')'); }catch(_){}
+      return sd;
+    }catch(_e){ return sd; }
+  };
+  window._lxpsShrinkMemo = window._lxpsShrinkMemo || {};
+  window._lxpsShrinkImgDataUrl = function(src, maxSide, maxChars){
+    return new Promise(function(resolve){
+      try{
+        if(typeof src !== 'string' || src.indexOf('data:') !== 0){ resolve(''); return; }
+        if(src.length <= maxChars){ resolve(src); return; }
+        var _mk = src.length + '|' + src.slice(-80);
+        if(window._lxpsShrinkMemo[_mk] !== undefined){ resolve(window._lxpsShrinkMemo[_mk]); return; }
+        var _done = false;
+        var _fin = function(r){ if(_done) return; _done = true; try{ window._lxpsShrinkMemo[_mk] = r; }catch(_){} resolve(r); };
+        setTimeout(function(){ _fin(''); }, 8000);
+        var im = new Image();
+        im.onload = function(){
+          try{
+            var w = im.naturalWidth || im.width || maxSide, h = im.naturalHeight || im.height || maxSide;
+            var side = maxSide, out = '';
+            for(var tries = 0; tries < 4 && !_done; tries++){
+              var sc = Math.min(1, side / Math.max(w, h));
+              var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+              var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+              var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, cw, ch);
+              out = cv.toDataURL('image/webp', 0.85);
+              if(out.indexOf('data:image/webp') !== 0) out = cv.toDataURL('image/png');   // 舊 iPad 不支援 WebP 編碼
+              if(out.length <= maxChars) break;
+              side = Math.round(side * 0.7);
+            }
+            _fin(out.length <= maxChars ? out : '');
+          }catch(_eC){ _fin(''); }   // 例:舊 Safari 畫 SVG 後畫布被鎖(SecurityError)
+        };
+        im.onerror = function(){ _fin(''); };
+        im.src = src;
+      }catch(_e){ resolve(''); }
+    });
+  };
+
+  // ════════════════════════════════════════════════════════════════
   // ★ v5.442.0(2026-11-22・玩家回報「召喚水晶全都不見了」,老師:「追因修好」)— 過時裝置寫入守門
   //   災情(lsps110041 帳本):知識幣在「約 130 萬」與「約 1~40 萬」之間來回跳,且每次跳回都「剛好等於
   //   幾天前某一筆的餘額」(11/9 20:31 的 1,356,853 在 11/13 原封不動復活、11/9 11:58 的 390,570 在 11/12 復活)。
@@ -2356,12 +2446,16 @@
       return { playerMedals: out, playerMedals_s: JSON.stringify(out), ids: changed };
     }catch(e){ return null; }
   };
-  window._lxpsRegressBlocked = function(existing, writeData, uid){
+  window._lxpsRegressBlocked = function(existing, writeData, uid, where){
     try{
       if(!uid || uid !== window._gUserId) return false;
       if(window._lxpsStaleGuardOff) return false;
       if(!existing || !writeData || typeof existing !== 'object') return false;
       if(window._mySessionId && existing._saveSid && existing._saveSid === window._mySessionId) return false;   // 雲端那份就是本頁寫的 ⇒ 之後的減少都是本頁自己的
+      // ★ v5.677.0(學生回報主管・換裝置/存檔遺失審查 B1)safe 備份槽原本沒有寫入者記號 ⇒ 本頁先賺幣(寫進 safe)再花掉,
+      //   就被誤判「不是本頁花的大幅倒退」⇒ 停存+整頁重整,重整前剛玩的進度沒存到(帳本 11/29~12/9 擋了 14 次 13 人)。
+      //   現在 safe 槽寫入時帶 _safeSid(本頁 session),雲端那份是本頁寫的 ⇒ 放行。
+      if(window._mySessionId && existing._safeSid && existing._safeSid === String(window._mySessionId).slice(0, 48)) return false;
       var S = window._lxpsLoadSnap;
       if(!S || S.uid !== uid) S = null;
       // 只跟「本頁載入時已知最新」或更新的那份比;比載入基準還舊的槽(例如凍結的 safe)不當比較對象(避免誤擋、重整迴圈)
@@ -2384,6 +2478,11 @@
         }
       }
       if(!why.length) return false;
+      // ★ v5.677.0 safe 只是「比較健康才更新」的保命底稿:擋下就好(不寫這一次),不要因為它把整頁停存重整 ⇒ 主檔/live 照常存
+      if(where === 'safe'){
+        try{ console.warn('🛡️ [只增不減守門 v5.677.0] safe 備份槽這次不更新(不重整):' + why.join(';')); }catch(_){}
+        return true;
+      }
       console.error('🛡️ [只增不減守門 v5.473.0] 拒絕寫入主檔 — 記憶體比雲端少很多,而且不是這一頁自己用掉的:' + why.join(';'));
       try{ window._lxpsRegressNote = why.join(';'); }catch(_){}
       // ★ v5.473.0 丙 — 擋下的事寫進永久資產帳本(每頁一次),GM 查帳本就看得到
@@ -5045,7 +5144,7 @@
         }
         // ★ v5.473.0 甲 — safe 槽同樣不准大幅倒退
         if(_existing && !(data._adminForceRestore || data._adminRescueSignal)
-           && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_existing, data, uid)){
+           && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_existing, data, uid, 'safe')){
           return { written: false, reason: 'regress_blocked', prevSummary: _existing._dataSummary || null, newSummary: data._dataSummary || null };
         }
         const _existingSummary = _existing ? _existing._dataSummary : null;
@@ -5109,6 +5208,17 @@
 
   // 儲存代表英雄
   window._fbSetRepHero = async function(uid, heroData) {
+    // ★ v5.677.0(學生回報主管・老師「學生雲端存檔過大要解決」)
+    //   ① 共用平板:記憶體屬於別的帳號(上一位同學)⇒ 不寫(防把上一位的代表英雄寫進這位的主檔)
+    try{ if(window._memoryOwnerUid && uid !== window._memoryOwnerUid){ console.warn('⛔ [代表英雄 v5.677.0] 記憶體擁有者不是這個帳號 ⇒ 不寫'); return false; } }catch(_){}
+    //   ② 主角自訂肖像是整張 SVG 圖(實測 3322 一張 841KB),整張塞進主檔 ⇒ 主檔逼近 Firestore 單一文件 1MB 上限、之後存檔整份失敗。
+    //      圖片網址是 data: 且超過 60KB ⇒ 先縮成 320px 小圖(WebP,不支援就 PNG)再寫;縮不了就不帶圖(好友那邊顯示預設圖)。
+    try{
+      if(heroData && typeof heroData.img === 'string' && heroData.img.indexOf('data:') === 0 && heroData.img.length > 60000 && typeof window._lxpsShrinkImgDataUrl === 'function'){
+        const _small = await window._lxpsShrinkImgDataUrl(heroData.img, 320, 60000);
+        heroData = Object.assign({}, heroData, { img: _small || '' });
+      }
+    }catch(_eShr){ try{ heroData = Object.assign({}, heroData, { img: '' }); }catch(_){} }
     try {
       await updateDoc(doc(_fbDb, 'players', uid), { representativeHero: heroData });
       return true;
@@ -12183,7 +12293,7 @@
       if(_hist.length > 300) _hist = _hist.slice(-300);
       const _patch = {
         equipmentData: _gd, equipmentData_s: JSON.stringify(_gd),
-        _equipUnlockHistory: _hist, _equipUnlockHistory_s: JSON.stringify(_hist)
+        _equipUnlockHistory: null, _equipUnlockHistory_s: JSON.stringify(_hist)   /* ★ v5.677.0 存檔減肥:只留字串版 */
       };
       _patch._authoritativeRestoreAt = _now;   // ★ v5.581.0 三槽都蓋(舊平板寫 live/safe 也擋得到;同一時間值不會重整迴圈)
       if(_t.label === '主檔'){ _mainCount = Object.keys(_gd.instances).length; }
@@ -12251,7 +12361,7 @@
       if(_hist.length > 300) _hist = _hist.slice(-300);
       const _patch = {
         equipmentData: _gd, equipmentData_s: JSON.stringify(_gd),
-        _equipUnlockHistory: _hist, _equipUnlockHistory_s: JSON.stringify(_hist)
+        _equipUnlockHistory: null, _equipUnlockHistory_s: JSON.stringify(_hist)   /* ★ v5.677.0 存檔減肥:只留字串版 */
       };
       _patch._authoritativeRestoreAt = _now;   // ★ v5.581.0 三槽都蓋
       await setDoc(_t.ref, _patch, { merge: true });
@@ -17751,12 +17861,16 @@
         _h.splice(_idx, 1);
         _patch._battleHistory = _h;
       } else if(type === 'coin_tx'){
-        let _h = Array.isArray(_d._coinTransactions) ? _d._coinTransactions.slice() : [];
+        // ★ v5.677.0 存檔減肥:知識幣帳本只存字串版(陣列版是 null)⇒ 先讀字串版,刪完兩個一起寫(陣列版維持 null)
+        let _h = Array.isArray(_d._coinTransactions) ? _d._coinTransactions.slice() : null;
+        if(!_h && typeof _d._coinTransactions_s === 'string'){ try{ const _pc = JSON.parse(_d._coinTransactions_s); if(Array.isArray(_pc)) _h = _pc; }catch(_){} }
+        if(!_h) _h = [];
         const _idx = _h.findIndex(e => e && e.at === entryKey.at && (!entryKey.id || e.id === entryKey.id));
         if(_idx < 0) throw new Error('找不到對應的幣帳紀錄');
         _removed = _h[_idx];
         _h.splice(_idx, 1);
-        _patch._coinTransactions = _h;
+        _patch._coinTransactions = null;
+        _patch._coinTransactions_s = JSON.stringify(_h);
       } else {
         throw new Error('未知 type=' + type);
       }
@@ -25538,7 +25652,10 @@
                   && _summaryTs
                   && (Date.now() - _summaryTs) < 7 * 24 * 60 * 60 * 1000  // 7 天內(比戰鬥快照寬鬆,日常進度更值得救)
                   && _progressObj._dataSummary
-                  && ((_progressObj._dataSummary.unlockedCount || 0) > 0 || (_progressObj._dataSummary.totalHeroLv || 0) > 0);
+                  && ((_progressObj._dataSummary.unlockedCount || 0) > 0 || (_progressObj._dataSummary.totalHeroLv || 0) > 0)
+                  // ★ v5.677.0 只轉交「確定是這位同學自己記憶體」打包的暫存(擁有者+身分章都相符);
+                  //   共用平板背景舊分頁可能把別人的進度寫在他的名下,舊版照轉 ⇒ 他下次登入被併進別人的角色
+                  && _progressObj.ownerUid === _lastUid && _progressObj._memOwner === _lastUid;
                 if(_isProgressValid){
                   const _progressHandoffKey = 'lxps_pending_progress_handoff_' + _lastUid;
                   const _progressHandoffPayload = {
@@ -25585,6 +25702,11 @@
           if(typeof window._clearAccountLocalData === 'function'){
             window._clearAccountLocalData('switch_account');
           }
+        } else if(window._memoryOwnerUid && window._memoryOwnerUid !== user.uid && typeof window._clearAccountLocalData === 'function'){
+          // ★ v5.677.0 快速換人:上一位手動登出時已刪掉 lxps_last_active_uid,而登出清理那一輪又因下一位已登入而提早結束
+          //   ⇒ 上面看不出換人,記憶體裡還是上一位的英雄/道具 ⇒ 先整個清掉再載入這位的
+          console.warn('🔄 [換帳號清理 v5.677.0] 記憶體屬於上一位(' + String(window._memoryOwnerUid).slice(0, 8) + '..)⇒ 清空後再載入本人');
+          window._clearAccountLocalData('owner_switch');
         }
         // 不論是否同帳號,都更新「本次活躍 uid」
         localStorage.setItem('lxps_last_active_uid', user.uid);
@@ -25999,7 +26121,14 @@
             // 必須在 7 天內,且有 progressRaw(本機 handoff 才有,雲端 handoff 只有摘要)
             const _phAgeOk = _phPayload && _phPayload.savedAt
               && (Date.now() - _phPayload.savedAt) < 7 * 24 * 60 * 60 * 1000;
-            if(_phAgeOk && _phPayload.progressRaw){
+            // ★ v5.677.0 轉交的暫存必須確定是本人的(來源帳號、擁有者、身分章三者都是這個 uid),否則丟掉
+            let _phOwnOk = false;
+            try{ const _po = JSON.parse(_phPayload.progressRaw || 'null'); _phOwnOk = !!(_po && _phPayload.fromUid === user.uid && _po.ownerUid === user.uid && _po._memOwner === user.uid); }catch(_){ _phOwnOk = false; }
+            if(_phAgeOk && _phPayload.progressRaw && !_phOwnOk){
+              console.warn('⛔ [本地存檔 handoff v5.677.0] 轉交的暫存不是本人的(或舊版沒有身分章)⇒ 丟掉,不套用');
+              try{ localStorage.removeItem(_progressHandoffKey); }catch(_){}
+            }
+            if(_phAgeOk && _phPayload.progressRaw && _phOwnOk){
               // 比對 handoff 摘要 vs 當前本地 progress
               const _curKey = 'lxps_' + user.uid + '_progress';
               const _curRaw = localStorage.getItem(_curKey);
@@ -26760,6 +26889,7 @@
           if(!_candidate || !_candidate._dataSummary){
             return { written: false, reason: 'candidate_no_summary' };
           }
+          try{ if(window._mySessionId) _candidate._safeSid = String(window._mySessionId).slice(0, 48); }catch(_){}   // ★ v5.677.0 safe 寫入者記號(只增不減守門認得是本頁寫的)
           // ★ v5.582.0 safe 槽帶「目前基準」的修訂號(不往上加;往上加只由主存檔做)
           try{ if(typeof window._lxpsRevBase === 'number') _candidate._rev = window._lxpsRevBase; }catch(_){}
           // ★ v5.607.0 每日備份(一天一份、保留 7 天;上面的守門全部通過才會走到這裡;不等它,不影響 safe)
@@ -33545,6 +33675,17 @@
           const now0 = Date.now();
           // (D) ★ v5.451.0 入帳中斷:雲端標已領(_claimStage 'tx')但領完沒存檔成功,超過 10 分鐘 ⇒ 讓它重新領一次
           //   (transaction 加在主檔的數字會被下次存檔蓋掉,重領時本機從最新存檔槽再加一次 ⇒ 只會入帳一次)
+          // ★ v5.677.0(學生回報主管「無限洗資源」)領獎那一頁「之後」自己又成功存過整份存檔(主檔 savedAt 比領獎晚、寫入者就是領獎那一頁)
+          //   ⇒ 獎勵已經跟著存進去了(只是領完 15 秒內那次立即存檔沒成功)⇒ 補標 'saved',不可重開。
+          //   舊版一律重開 ⇒ 領完馬上斷網、之後自動存檔把獎勵存進去,10 分鐘後重整就再領一次(可無限循環)。
+          if(p && p.claimedAt && p._claimStage === 'tx' && !p._gmCompensatedAt){
+            const _svSid = String(data._saveSid || '').slice(0, 48), _clSid = String(p._claimSid || '').slice(0, 48);
+            if(_clSid && _svSid === _clSid && (+data.savedAt || 0) > p.claimedAt + 1000){
+              await setDoc(PLAYER_DOC(uid), { wbPendingAward: { _claimStage: 'saved', _claimSavedAt: +data.savedAt || now0, _claimSavedBy: 'hk664' } }, { merge: true });
+              p = Object.assign({}, p, { _claimStage: 'saved' });
+              console.log('[v5.677.0 龍王獎勵] 領獎後那一頁已存過檔 ⇒ 確認入帳,不重開:' + p.roundKey);
+            }
+          }
           if(p && p.claimedAt && p._claimStage === 'tx' && !p._gmCompensatedAt
              && (now0 - p.claimedAt) > 10 * 60000 && (now0 - p.claimedAt) < 45 * 86400000){
             const np = Object.assign({}, p, { claimedAt: null, _claimStage: null, _reclaimFrom: p.claimedAt });

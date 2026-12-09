@@ -819,6 +819,8 @@
   window._arenaIncrementBattle = function() {
     const s = window._arenaGetDailyState();
     s.battlesPlayed = (s.battlesPlayed || 0) + 1;
+    // ★ v5.677.0(學生回報主管「無限洗資源」)每一場給一個場次編號,存進戰鬥快照;結算過的編號不再發第二次(見 _arenaSettleReward)
+    try { window._arenaCurBattleId = 'ab' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); } catch (_) {}
     _writeDailyState(s);
     try { window._lxpsCloudSaveForceNext = true; if (typeof window.gameCloudSave === 'function') Promise.resolve(window.gameCloudSave()).catch(function(){}); } catch (_) {}   // ★ v5.530.0 開打就上雲(別台立刻看得到)
     return s;
@@ -835,7 +837,24 @@
 
   // 結算發放鬥技之證 + 戰績統計
   // result: 'win' | 'draw' | 'lose'
+  // ★ v5.677.0 已結算的鬥技場場次(本機,每帳號一份,留最近 200 場)
+  //   舊漏洞:戰鬥快照先存上雲端 → 斷網打完/在續戰框按放棄(已發證)→ 重開時證採本機較新、快照卻採雲端舊的 ⇒ 同一場又跳續戰,可一直結算。
+  function _arenaSettledKey(){ return 'lxps_arena_settled_' + String(window._gUserId || 'guest').slice(0, 28); }
+  function _arenaSettledList(){ try { const a = JSON.parse(localStorage.getItem(_arenaSettledKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  window._arenaBattleSettled = function(bid){ return !!(bid && _arenaSettledList().indexOf(bid) >= 0); };
   window._arenaSettleReward = function(result) {
+    const _bid = window._arenaCurBattleId || null;
+    window._arenaCurBattleId = null;
+    if (_bid) {
+      const _sl = _arenaSettledList();
+      if (_sl.indexOf(_bid) >= 0) {
+        console.warn('⛔ [鬥技場 v5.677.0] 這一場(' + _bid + ')已經結算過 ⇒ 不再發鬥技之證');
+        const s0 = window._arenaGetDailyState();
+        return { zheng: 0, total: s0.zhengTotal || 0, lifetime: s0.zhengLifetimeTotal || 0, state: s0, dup: true };
+      }
+      _sl.push(_bid);
+      try { localStorage.setItem(_arenaSettledKey(), JSON.stringify(_sl.slice(-200))); } catch (_) {}
+    }
     const s = window._arenaGetDailyState();
     let zheng = 0;
     if (result === 'win')      { zheng = ARENA_CONFIG.REWARD_WIN;  s.wins   = (s.wins||0)   + 1; s.winsLifetime   = (s.winsLifetime||0)   + 1; }
