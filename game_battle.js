@@ -10349,6 +10349,84 @@ window._arenaListBannedUR = function(names){
 };
 
 // ════════════════════════════════════════════════════════════════════
+// ★★ v5.640.0（老師 2026-12-09 回報「鬥技場對手出現 ur 了」，截圖對手是 時空法師/唐三藏/藝天使．克雷爾/主角）★★
+//   【根因】鬥技場「📋 預設陣容 → 一鍵出戰」走 game_adv.js _applyPresetTeam 的鬥技分支，
+//           那裡自己從「全部英雄」亂抽 4 隻當對手：只擋 BOSS/日本菁英/活動限定，**沒擋 UR、也沒擋主角**，
+//           而且完全沒用畫面上預覽的對手（_previewEnemyNames）。v5.91.0 只在那條路擋「我方」UR，對手那段漏了。
+//   【修法】對手名單一律交給下面這兩支單一真相處理，三條開戰路（正常編組 confirmHeroPick／預設陣容一鍵出戰／
+//           中斷續戰還原）共用，日後再加新入口也只要呼叫它：
+//     ・_arenaEnemyHeroOk(n)：這隻能不能當鬥技場對手（與 arena.js _arenaIsTeamValid 同四層：HERO_DB 有、
+//                             非 BOSS/日本菁英/活動限定、非 UR；日本三妖怪英雄版白名單照舊放行）。
+//     ・_arenaSanitizeEnemyNames(names, mine)：逐格檢查，不合格（UR、和我方重複、重複、BOSS…）就在**原位置**
+//       換成「同主分類」（HERO_PRIMARY_CLASS：傷害/回復/控場/坦克）的合法英雄；同類沒有才換任意合法英雄。
+//       ⇒ 真人防守陣容含 UR 時陣容不會少人、角色定位也不變；原位置不動 ⇒ 雲端指定的屬性仍對得上。
+//   ⚠ 主角：預覽陣容本來就帶的照舊保留（既有行為），但「補人」絕不補主角。
+// ════════════════════════════════════════════════════════════════════
+window._arenaEnemyHeroOk = function(n){
+  try{
+    if(!n || typeof n !== 'string') return false;
+    if(typeof HERO_DB === 'undefined' || !HERO_DB[n]) return false;
+    if(window._arenaHeroBannedUR(n)) return false;
+    var _jpWL = (typeof JAPAN_BOSS_HEROES !== 'undefined' && JAPAN_BOSS_HEROES instanceof Set) ? JAPAN_BOSS_HEROES : (window.JAPAN_BOSS_HEROES || new Set());
+    if(_jpWL.has && _jpWL.has(n)) return true;
+    var _boss = (typeof BOSS_NAMES !== 'undefined' && Array.isArray(BOSS_NAMES)) ? BOSS_NAMES : (window.BOSS_NAMES || []);
+    if(_boss.indexOf(n) >= 0) return false;
+    if(typeof JAPAN_ARENA_EXCLUDE !== 'undefined' && JAPAN_ARENA_EXCLUDE.has(n)) return false;
+    if(typeof EVENT_ONLY_HEROES !== 'undefined' && EVENT_ONLY_HEROES.has(n)) return false;
+    return true;
+  }catch(_e){ return false; }
+};
+window._arenaHeroClassOf = function(n){
+  try{
+    var _pc = (typeof HERO_PRIMARY_CLASS !== 'undefined') ? HERO_PRIMARY_CLASS : (window.HERO_PRIMARY_CLASS || {});
+    return _pc[n] || 'dmg';
+  }catch(_){ return 'dmg'; }
+};
+window._arenaSanitizeEnemyNames = function(names, mine){
+  var _mine = Array.isArray(mine) ? mine : [];
+  var _src = Array.isArray(names) ? names.slice(0, 4) : [];
+  var _out = [];
+  var _fixed = [];
+  var _isProtag = function(n){ try{ return !!(window._isProtagHero && window._isProtagHero(n)); }catch(_){ return false; } };
+  // 先收下合格的（保留原位置）；預覽帶來的主角照舊保留
+  for(var i = 0; i < 4; i++){
+    var n = _src[i];
+    var ok = n && _out.indexOf(n) < 0 && _mine.indexOf(n) < 0
+      && (window._arenaEnemyHeroOk(n) || (_isProtag(n) && typeof HERO_DB !== 'undefined' && HERO_DB[n]));
+    _out.push(ok ? n : null);
+  }
+  var _pool = Object.keys(typeof HERO_DB !== 'undefined' ? HERO_DB : {}).filter(function(n){
+    return window._arenaEnemyHeroOk(n) && !_isProtag(n) && _mine.indexOf(n) < 0;
+  });
+  for(var j = 0; j < 4; j++){
+    if(_out[j]) continue;
+    var _was = _src[j] || '';
+    var _cls = _was ? window._arenaHeroClassOf(_was) : null;
+    var _free = _pool.filter(function(n){ return _out.indexOf(n) < 0; });
+    var _same = _cls ? _free.filter(function(n){ return window._arenaHeroClassOf(n) === _cls; }) : [];
+    var _from = _same.length ? _same : _free;
+    var _pick = _from.length ? _from[Math.floor(Math.random() * _from.length)] : null;
+    _out[j] = _pick;
+    if(_was) _fixed.push(_was + '→' + (_pick || '(無)'));
+  }
+  if(_fixed.length){ try{ console.warn('[v5.640.0 鬥技場對手清洗] 已換掉不能上場的對手:', _fixed.join('、')); }catch(_){} }
+  return _out.filter(Boolean);
+};
+// 依清洗後名單建出鬥技場對手（屬性：雲端/系統陣容指定的優先，沒指定才隨機；與 confirmHeroPick 原本寫法一致）
+window._arenaBuildEnemyTeam = function(mine){
+  var _names = window._arenaSanitizeEnemyNames((typeof _previewEnemyNames !== 'undefined' ? _previewEnemyNames : []) || [], mine);
+  var _team = _names.map(function(n, i){ return newHero(n, 'p2', i); });
+  var _elemKeys = Object.keys(ELEMENT_DB);
+  var _arenaElems = window._arenaPickedElements || null;
+  _team.forEach(function(h, _idx){
+    var _designed = _arenaElems && _arenaElems[_idx];
+    h.element = (_designed && ELEMENT_DB[_designed]) ? _designed : _elemKeys[Math.floor(Math.random() * _elemKeys.length)];
+    applyElemBonus(h);
+  });
+  return _team;
+};
+
+// ════════════════════════════════════════════════════════════════════
 // ★ v5.91.0（老師 2026-08-20 裁定甲）— 鬥技場「開始整裝」音效單一真相
 //   sfx-adv-start（開始整裝.mp3）原為冒險關卡「開始整隊，踏上冒險之旅」的出發音，
 //   老師裁定改為鬥技場專用：只在按下「單人挑戰／開始對戰」開戰那一刻播放。
@@ -14983,26 +15061,9 @@ function confirmHeroPick(){
   //   ⚠ 上游根治在 arena.js v5.91.0 的 _arenaIsTeamValid（上雲與抽池的共同守門）已補 UR 層；
   //     這裡是「已經抽到手上」的最後一道，兩層並存才擋得住舊資料。
   //   舊行備查：let p2names=(_previewEnemyNames||[]).filter(n=>!_heroPickSelected.includes(n)).slice(0,4);
-  let p2names=(_previewEnemyNames||[]).filter(n=>!_heroPickSelected.includes(n)
-    && !(typeof window._arenaHeroBannedUR === 'function' && window._arenaHeroBannedUR(n))).slice(0,4);
-  // ★ v5.91.0 — 補人池同步排除 UR（否則對手被剔掉 UR 後，補人時又補一隻 UR 進來）。舊行僅補此一條件。
-  if(p2names.length<4){ const extra=Object.keys(HERO_DB).filter(n=>!BOSS_NAMES.includes(n)&&!_heroPickSelected.includes(n)&&!p2names.includes(n)&&!(window._isProtagHero&&window._isProtagHero(n))&&!(typeof window._arenaHeroBannedUR === 'function'&&window._arenaHeroBannedUR(n))).sort(()=>Math.random()-0.5); p2names=[...p2names,...extra].slice(0,4); }
-  // Build p2: 確保至少一位治療型和一位攻擊型（已由預覽陣容保證）
-  G.p2 = p2names.map((n,i)=>newHero(n,'p2',i));
-  // ★ v3.13.15 — 鬥技場敵方元素優先使用雲端隊伍的指定元素,沒指定才隨機
-  //   配合 _arenaPickAITeam 把元素資訊塞在 window._arenaPickedElements
-  const elemKeys=Object.keys(ELEMENT_DB);
-  const _arenaElems = (typeof window._arenaPickedElements !== 'undefined' && window._arenaPickedElements)
-    ? window._arenaPickedElements : null;
-  G.p2.forEach(function(h,_idx){
-    const _designed = _arenaElems && _arenaElems[_idx];
-    if(_designed && ELEMENT_DB[_designed]){
-      h.element = _designed;
-    } else {
-      h.element = elemKeys[Math.floor(Math.random()*elemKeys.length)];
-    }
-    applyElemBonus(h);
-  });
+  // ★ v5.640.0 — 對手名單改走單一真相 _arenaBuildEnemyTeam（不合格者原位換同主分類，陣容不少人；屬性規則不變）。
+  //   舊寫法：先剔除再從尾端補（補人只擋 BOSS/主角/UR，沒擋日本菁英/活動限定，且剔除會讓雲端指定屬性錯位）。
+  G.p2 = window._arenaBuildEnemyTeam(_heroPickSelected);
   // 儲存當前對戰的 AI 隊伍資訊到 G(戰鬥畫面標題顯示用)
   try{ G._arenaCurrentAITeam = window._currentArenaAIPick || null; }catch(_){}
 
@@ -90388,6 +90449,25 @@ function _arenaRestoreBattleState(snap, bs){
   };
   G.p1 = (bs.p1||[]).map(_restoreHero);
   G.p2 = (bs.p2||[]).map(_restoreHero);
+  // ★ v5.640.0 — 續戰快照是舊版存的(可能是一鍵出戰打到 UR 那場)⇒ 還原時對手若有 UR/不合格者，
+  //   原位換成同主分類的合法英雄，血量照原本的百分比、倒下的維持倒下、屬性照舊。
+  try{
+    if(typeof window._arenaSanitizeEnemyNames === 'function'){
+      var _rsNames = G.p2.map(function(h){ return h && h.name; });
+      var _rsFixed = window._arenaSanitizeEnemyNames(_rsNames, G.p1.map(function(h){ return h && h.name; }));
+      if(_rsFixed.length === _rsNames.length){
+        G.p2 = G.p2.map(function(old, i){
+          if(!old || _rsFixed[i] === old.name) return old;
+          var nh = newHero(_rsFixed[i], 'p2', old.pos != null ? old.pos : i);
+          nh.element = old.element || nh.element;
+          try{ applyElemBonus(nh); }catch(_){}
+          var _ratio = (old.hp > 0) ? Math.max(0, Math.min(1, (old.curHp || 0) / old.hp)) : 0;
+          nh.curHp = (old.curHp || 0) <= 0 ? 0 : Math.max(1, Math.round(nh.hp * _ratio));
+          return nh;
+        });
+      }
+    }
+  }catch(_eRsUr){ console.warn('[v5.640.0 續戰對手清洗]', _eRsUr); }
   G.energy = {...(bs.energy||{p1:0,p2:0})};
   G.inv    = JSON.parse(JSON.stringify(bs.inv ||[]));
   G.inv2   = JSON.parse(JSON.stringify(bs.inv2||[]));

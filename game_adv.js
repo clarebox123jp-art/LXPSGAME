@@ -53348,16 +53348,28 @@ function _applyPresetTeam(slotIdx, overridePt, _prepAsked){
       return true;
     });
     const p1names = pt.heroes;
-    const pool = allHeroes.filter(n=>!p1names.includes(n));
-    const shuffled = pool.sort(()=>Math.random()-0.5).slice(0,4);
-    G.p2 = shuffled.map((name,i)=>{
-      const h = newHero(name,'p2',i);
-      // 隨機元素
-      const elems = ['fire','water','earth','wind','light','dark'];
-      h.element = elems[Math.floor(Math.random()*elems.length)];
-      if(typeof applyElemBonus==='function') applyElemBonus(h);
-      return h;
-    });
+    // ★★ v5.640.0（老師 12-09「鬥技場對手出現 ur 了」）— 本段就是根因：舊碼從上面 allHeroes 亂抽 4 隻，
+    //   allHeroes 沒擋 UR、也沒擋主角，而且不用畫面上預覽的對手 ⇒ 一鍵出戰會打到藝天使等 UR。
+    //   改為與正常編組開戰同一支 _arenaBuildEnemyTeam：用預覽對手（沒有就先抽一套），不合格者原位換同主分類。
+    //   舊碼備查：pool=allHeroes.filter(非我方).sort(隨機).slice(0,4)，屬性從 ['fire','water','earth','wind','light','dark'] 隨機。
+    if(typeof window._arenaBuildEnemyTeam === 'function'){
+      try{
+        if(!(typeof _previewEnemyNames !== 'undefined' && Array.isArray(_previewEnemyNames) && _previewEnemyNames.length)
+           && typeof _previewEnemyTeam === 'function') _previewEnemyTeam();
+      }catch(_ePv){}
+      G.p2 = window._arenaBuildEnemyTeam(p1names);
+      try{ G._arenaCurrentAITeam = window._currentArenaAIPick || null; }catch(_){}
+    } else {
+      const pool = allHeroes.filter(n=>!p1names.includes(n) && !(typeof window._arenaHeroBannedUR === 'function' && window._arenaHeroBannedUR(n)) && !(window._isProtagHero && window._isProtagHero(n)));
+      const shuffled = pool.sort(()=>Math.random()-0.5).slice(0,4);
+      const elems = Object.keys(typeof ELEMENT_DB !== 'undefined' ? ELEMENT_DB : {fire:1,water:1,wind:1,light:1,dark:1});
+      G.p2 = shuffled.map((name,i)=>{
+        const h = newHero(name,'p2',i);
+        h.element = elems[Math.floor(Math.random()*elems.length)];
+        if(typeof applyElemBonus==='function') applyElemBonus(h);
+        return h;
+      });
+    }
     // ★ v3.13.27(2026-06-03) — 進戰鬥前設鬥技場 context 旗標(否則 startTurn safety net hide adventure-overlay 條件不成立)
     try{ window._arenaBgmContext = true; }catch(_){}
     // ★ v3.13.27 — 場次 +1 由 startTurn 處理(同主流程)
