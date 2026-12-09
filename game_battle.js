@@ -21021,6 +21021,57 @@ function _playBurstVideo(url, onEnd){
       document.body.appendChild(ov);
       _place();
       try{ _placeId = setInterval(_place, 400); }catch(_){}
+      /* ★ v5.656.0(老師 12-09「技能名稱移到最上層,比動畫更上層」)
+         招式名大字原本在 #gc 裡的 #burst-cinematic(z465),影片搬到 body 最上層後會被影片蓋住右半截。
+         ⇒ 把大字(#burst-cinematic 的子元素)搬進 body 上一個專用層 #_bv-name-top(z10460,比影片 10450 高),
+            位置/大小一樣對齊整個 #gc(1920 設計寬、scale 縮放),看起來和原本同一個位置;
+            BOSS 的紅色暗幕背景留在原本的 #burst-cinematic(仍在影片底下)。
+         淡出:用 MutationObserver 把 #burst-cinematic 的 opacity/transition 同步過來(原本各處淡出程式一行都不用改);
+         #burst-cinematic 被移除(淡完、換下一招)⇒ 這一層跟著移除。緊急關閉:window._LXPS_BV_NAME_TOP_OFF = true。 */
+      try{
+        var _cin = document.getElementById('burst-cinematic');
+        var _oldNt = document.getElementById('_bv-name-top'); if(_oldNt && _oldNt.parentNode) _oldNt.parentNode.removeChild(_oldNt);
+        if(!window._LXPS_BV_NAME_TOP_OFF && _cin && _cin.parentNode === host && _cin.firstChild){
+          var _nt = document.createElement('div');
+          _nt.id = '_bv-name-top';
+          _nt.setAttribute('data-lxps-no-pczoom', '1');
+          _nt.style.cssText = 'position:fixed;left:0;top:0;width:1920px;z-index:10460;pointer-events:none;transform-origin:0 0;'
+            + 'display:flex;flex-direction:column;align-items:center;justify-content:center;';
+          while(_cin.firstChild) _nt.appendChild(_cin.firstChild);
+          _nt.style.opacity = _cin.style.opacity || '';
+          _nt.style.transition = _cin.style.transition || '';
+          document.body.appendChild(_nt);
+          var _ntMo = null, _ntId = null;
+          var _ntEnd = function(){
+            try{ if(_ntMo){ _ntMo.disconnect(); _ntMo = null; } }catch(_){}
+            try{ if(_ntId){ clearInterval(_ntId); _ntId = null; } }catch(_){}
+            try{ if(_nt.parentNode) _nt.parentNode.removeChild(_nt); }catch(_){}
+          };
+          var _ntPlace = function(){
+            try{
+              if(!_cin.parentNode || !_nt.parentNode){ _ntEnd(); return; }
+              var r2 = (typeof window._lxpsRect === 'function') ? window._lxpsRect(host) : host.getBoundingClientRect();
+              if(!r2 || !(r2.width > 0) || !(r2.height > 0)){ _nt.style.visibility = 'hidden'; return; }
+              var s2 = r2.width / 1920;
+              _nt.style.visibility = '';
+              _nt.style.left = r2.left + 'px';
+              _nt.style.top = r2.top + 'px';
+              _nt.style.height = (r2.height / s2) + 'px';
+              _nt.style.transform = 'scale(' + s2 + ')';
+            }catch(_eNp){}
+          };
+          _ntPlace();
+          try{ _ntId = setInterval(_ntPlace, 200); }catch(_){}
+          try{
+            if(typeof MutationObserver === 'function'){
+              _ntMo = new MutationObserver(function(){
+                try{ _nt.style.transition = _cin.style.transition || ''; _nt.style.opacity = _cin.style.opacity || ''; }catch(_){}
+              });
+              _ntMo.observe(_cin, { attributes: true, attributeFilter: ['style'] });
+            }
+          }catch(_eMo){}
+        }
+      }catch(_eNt){}
     } else {
       host.appendChild(ov);
     }
