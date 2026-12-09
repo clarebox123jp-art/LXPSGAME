@@ -23902,6 +23902,36 @@ const ADMIN_ALL_HEROES = [
       _ck = null;
     }, function(){ if(_gl.uid === uid) _gl.st = 0; });
   }
+  // ★ v5.642.0(2026-12-09・老師「陳廷羽的社會 UR 被莫名收走…明明 GM 信箱有 UR 獎勵紀錄」)
+  //   根因:解鎖流水帳只留約 200 筆,UR 替換卷/早期自選卷那幾筆被擠掉 ⇒ 逐隻追不到來源 ⇒ 誤扣。
+  //   補一道「張數對帳」:本人 GM 信箱(課堂獎勵 gmClassReward:*)領到的 UR 張數(UR 自選卷＋直接發的 UR 英雄)
+  //   ≥ 手上 UR 總數 ⇒ 全部放行。只有真的有東西被暫扣時才去讀一次自己的雲端主檔(其他學生不多花讀取)。
+  var _rw = { uid: null, st: 0, n: -1 };   // st: 0 未讀 1 讀取中 2 已讀
+  W._lxpsURRewardCount = function(ch){
+    var n = 0;
+    try{
+      if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
+      (Array.isArray(ch) ? ch : []).forEach(function(c){
+        if(!c || !/^gmClassReward:/.test(String(c.by || ''))) return;
+        var df = c.diff || {}, ba = df.backpackAdded || {};
+        Object.keys(ba).forEach(function(k){ if(/ur_pick/.test(k)) n += Math.max(0, parseInt(ba[k], 10) || 0); });
+        (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) n++; });
+      });
+    }catch(_){}
+    return n;
+  };
+  function _rwLoad(){
+    var uid = W._gUserId, F = W._fbFns;
+    if(!uid || !W._fbDb || !F || typeof F.getDoc !== 'function') return;
+    if(_rw.uid === uid && _rw.st >= 1) return;
+    _rw = { uid: uid, st: 1, n: -1 };
+    F.getDoc(F.doc(W._fbDb, 'players', uid)).then(function(s){
+      if(_rw.uid !== uid) return;
+      var d = (s && s.exists()) ? (s.data() || {}) : {};
+      var a = W._lxpsURRewardCount(d._compensationHistory_s || d._compensationHistory || []);
+      _rw.st = 2; _rw.n = a; _ck = null;
+    }, function(){ if(_rw.uid === uid) _rw.st = 0; });
+  }
   function _heldKey(){ return 'lxps_urheld_' + (W._gUserId || ''); }
   function _heldGet(){ try{ var a = JSON.parse(localStorage.getItem(_heldKey()) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; } }
   function _heldSet(a){ try{ if(W._gUserId) localStorage.setItem(_heldKey(), JSON.stringify(a)); }catch(_){} }
@@ -23927,11 +23957,16 @@ const ADMIN_ALL_HEROES = [
       var names = urs.concat(held0.filter(function(n){ return urs.indexOf(n) < 0; }));
       if(!names.length){ W._lxpsURHidden = []; return []; }
       names.forEach(function(n){ if(L.h[n]) sub[n] = L.h[n]; });
-      var key = W._gUserId + '|' + names.join(',') + '|' + raw.length + '|' + raw.slice(-80) + '|' + JSON.stringify(sub) + '|' + JSON.stringify(W._lxpsURGuardExtra) + '|' + JSON.stringify(_gl.m);
+      var key = W._gUserId + '|' + names.join(',') + '|' + raw.length + '|' + raw.slice(-80) + '|' + JSON.stringify(sub) + '|' + JSON.stringify(W._lxpsURGuardExtra) + '|' + JSON.stringify(_gl.m) + '|' + _rw.n;
       if(key === _ck) return _cHide.slice();
       var hist = []; try{ hist = JSON.parse(raw || '[]'); if(!Array.isArray(hist)) hist = []; }catch(_){ hist = []; }
       var ex = Object.assign({}, W._lxpsURGuardExtra || {}, W._lxpsURGrantFor(W._gUserId) || {});
       var r = W._lxpsURProofCheck({ hist: hist, ledger: L, u12: String(W._gUserId).slice(0, 12), names: names, extra: ex });
+      // ★ v5.642.0 張數對帳:GM 信箱領到的 UR 張數 ≥ 手上 UR 總數 ⇒ 全部放行(還沒讀到張數 ⇒ 先去讀,讀到後重算)
+      if(r.bad.length){
+        if(!(_rw.uid === W._gUserId && _rw.st === 2)) _rwLoad();
+        else if(_rw.n >= urs.length){ r.bad.forEach(function(n){ r.ok[n] = 'GM 信箱 UR 獎勵 ' + _rw.n + ' 張 ≥ 持有 ' + urs.length + ' 隻'; }); r.bad = []; }
+      }
       // 暫扣名單(存檔時要原樣保留):這次查不到的 + 之前暫扣、還查不到、也沒被老師移除的
       var held = r.bad.filter(function(n){ try{ return !(W._lxpsHLIsRemoved && W._lxpsHLIsRemoved(n)); }catch(_){ return true; } });
       _heldSet(held);
