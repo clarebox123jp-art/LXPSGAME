@@ -12962,9 +12962,10 @@
     if(!_txResult || !_txResult.ok) return { ok: false, reason: (_txResult && _txResult.reason) || '兌換失敗' };
     // 標記成功 → 發獎到自己(複用 _fbCompensatePlayer,union 合併不降級)
     //   ★ 先標記再發獎:寧可偶爾(發獎異常時)漏發、由老師補,也不可「先發獎後標記失敗」造成重複刷
+    let _rdCmp = null;   // ★ v5.689.0 帶回這次寫進三槽的券編號
     try{
       if(typeof window._fbCompensatePlayer !== 'function') throw new Error('_fbCompensatePlayer 未載入');
-      await window._fbCompensatePlayer(_uid, Object.assign({}, _txResult.reward, {
+      _rdCmp = await window._fbCompensatePlayer(_uid, Object.assign({}, _txResult.reward, {
         reason: '虛寶序號兌換',
         summary: '虛寶序號:' + ((_txResult.itemsLabel || []).join(' + ') || _c),
         by: 'redeem:' + _c,
@@ -12995,7 +12996,8 @@
     // ★ v3.17.8 — 回傳結構化 reward,讓 client 領取後「即時把獎勵套進記憶體」(比照 v3.16.97 GM課堂獎勵修法,
     //   免疫 _lxpsMergeSlots 消耗型欄位「只取最新槽」— 若玩家兌換後沒有立刻重整就繼續遊戲,
     //   後續 autosave 帶著舊記憶體背包寫槽會把剛兌換的券沖掉,套進記憶體後就不會了)
-    return { ok: true, itemsLabel: _txResult.itemsLabel || [], reward: (_txResult.reward && typeof _txResult.reward === 'object') ? _txResult.reward : {} };
+    return { ok: true, itemsLabel: _txResult.itemsLabel || [], reward: (_txResult.reward && typeof _txResult.reward === 'object') ? _txResult.reward : {},
+             tkInst: (_rdCmp && _rdCmp.tkInst) || null };   // ★ v5.689.0
   };
 
   // ════════════════════════════════════════════════════════════════════
@@ -13274,14 +13276,15 @@
       try{
         if(typeof window._fbCompensatePlayer !== 'function') throw new Error('_fbCompensatePlayer 未載入');
         const _items = Array.isArray(_rw.items) ? _rw.items : [];
-        await window._fbCompensatePlayer(_uid, Object.assign({}, _rw.reward || {}, {
+        const _grCmp = await window._fbCompensatePlayer(_uid, Object.assign({}, _rw.reward || {}, {
           reason: '全體獎勵發放',
           summary: '全體獎勵：' + (_rw.title || '') + (_items.length ? ('（' + _items.join('、') + '）') : ''),
           by: 'globalReward:' + _rid,
         }));
         // ★ v3.17.8 — 一併帶 reward 原始 payload,讓登入端呼叫者能即時把 backpack 部分套進記憶體
         //   (比照 v3.16.97 GM課堂獎勵修法),免疫「沒重整就繼續遊戲→autosave 用舊背包沖掉剛領的獎勵」。
-        _newlyClaimed.push({ id: _rid, title: _rw.title || '全體獎勵', items: _items, note: _rw.note || '', reward: _rw.reward || {} });
+        //   ★ v5.689.0 再帶 tkInst(這次寫進三槽的券編號),畫面端用同一批編號,不另生
+        _newlyClaimed.push({ id: _rid, title: _rw.title || '全體獎勵', items: _items, note: _rw.note || '', reward: _rw.reward || {}, tkInst: (_grCmp && _grCmp.tkInst) || null });
         _toCacheAppend.push(_rid);
         await _mkClaimDoc();   // ★ v5.305.0 發獎成功後才建立永久認領文件
         // ★ v3.17.8 — 自寫一筆 _grClaimLog(self-write),供 _fbReconcileGlobalRewardTickets 登入回溯對帳
@@ -13840,9 +13843,10 @@
       return { ok: false, reason: '領取失敗,請稍後再試(未發放,可再試)' };
     }
     // ③ 已標記 → 以伺服器權威 reward 入帳(_fbCompensatePlayer 三槽 union/max,只增不減)
+    let _gmcrCmp = null;   // ★ v5.689.0 帶回這次寫進三槽的券編號
     try{
       if(typeof window._fbCompensatePlayer !== 'function') throw new Error('_fbCompensatePlayer 未載入');
-      await window._fbCompensatePlayer(_uid, Object.assign({}, _rw.reward || {}, {
+      _gmcrCmp = await window._fbCompensatePlayer(_uid, Object.assign({}, _rw.reward || {}, {
         reason: '課堂獎勵領取',
         summary: '課堂獎勵' + (_rw.merit ? ('（' + _rw.merit + '）') : '') + (_itemsLabel.length ? ('：' + _itemsLabel.join('、')) : ''),
         by: 'gmClassReward:' + rewardId,
@@ -13907,7 +13911,8 @@
       await setDoc(_playerRef, { _gmcrClaimed: _merged, _gmcrClaimLog: _log }, { merge: true });
     }catch(_eWr){ console.warn('[GM獎勵] 寫入已領紀錄失敗(不影響防重複·已標記)', _eWr); }
     // ★ v3.16.97 — 甲:回傳結構化 reward,讓 client 領取後「即時把獎勵套進記憶體背包」(防 autosave 覆蓋丟券)
-    return { ok: true, itemsLabel: _itemsLabel, merit: _rw.merit || '', reward: (_rw.reward && typeof _rw.reward === 'object') ? _rw.reward : {} };
+    return { ok: true, itemsLabel: _itemsLabel, merit: _rw.merit || '', reward: (_rw.reward && typeof _rw.reward === 'object') ? _rw.reward : {},
+             tkInst: (_gmcrCmp && _gmcrCmp.tkInst) || null };   // ★ v5.689.0
   };
 
   // ════════════════════════════════════════════════════════════════
@@ -19529,6 +19534,50 @@
       });
     }
 
+    // ★ v5.689.0(學生回報主管;老師 12-10 同意修「券被吃掉」)— 發召喚卷當下就把「券編號(實例)」一起寫進三槽。
+    //   根因:這裡以前只把背包數字 +N、不寫 ticketData 券實例。學生重新載入時 _ticketReconcile 用
+    //   「需補 = 背包 −(實例 + 歷來用掉 un)」補實例 ⇒ 只要學生用過同一種券(un>0),新發的券就被 un 抵掉 ⇒
+    //   背包投影成實例數 ⇒ 券消失(12-10 全校只讀掃描:25 人 35 張,其中 GM UR 自選卷 30 張/21 人)。
+    //   現在:每張新發的券在這裡產生唯一編號(uid前6-券碼-時間36進位-亂數4,和 _ticketNewTid 同格式),
+    //   主檔/live/safe 三槽的 ticketData_s 都加上「同一批」編號(載入時三槽 inst union ⇒ 任一槽有就算數);
+    //   補償紀錄 _entry.tkInst 也留一份(登入 hydrate 保險 _ticketAdoptFromHistory:某槽被舊存檔蓋掉、
+    //   編號不見又沒用過 ⇒ 自動撿回)。學生自己畫面領獎(課堂獎勵/序號/全體獎勵)回傳 tkInst,
+    //   畫面端改用同一批編號(_ticketApplyGrantMem),不再 backpackAdd 另生新編號 ⇒ 一張券不會變兩張。
+    const _tkGrant = {};
+    try{
+      if(typeof window._isTicketInstId === 'function' && _diff && _diff.backpackAdded){
+        const _tkU6 = String(uid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 6);
+        const _tkNow = Date.now();
+        Object.keys(_diff.backpackAdded).forEach(function(it){
+          if(!window._isTicketInstId(it)) return;
+          const _tkN = Math.max(0, Math.min(99, parseInt(_diff.backpackAdded[it], 10) || 0));
+          const _tkCode = (typeof window._ticketShortCode === 'function') ? window._ticketShortCode(it) : 'NXXX';
+          for(let i = 0; i < _tkN; i++){
+            let _tid = '';
+            do{ _tid = _tkU6 + '-' + _tkCode + '-' + (_tkNow + i).toString(36).toUpperCase() + '-' + (Math.random().toString(36) + '0000').slice(2, 6).toUpperCase(); }while(_tkGrant[_tid]);
+            _tkGrant[_tid] = { it: it, at: _tkNow + i, src: String(compensation.by || 'admin').slice(0, 24) };
+          }
+        });
+      }
+    }catch(_eTkG){ console.warn('[補償 v5.689.0] 產生券編號失敗(這次照舊只加背包)', _eTkG); }
+    const _tkHas = Object.keys(_tkGrant).length > 0;
+    // 把這批編號疊到某一槽既有的 ticketData 上(_s 字串優先,和載入端 _lxpsMergeSlots 同口徑;已用過的編號不放回)
+    const _tkMergeInto = function(slotDoc){
+      if(!_tkHas) return null;
+      let td = null;
+      try{ if(slotDoc && typeof slotDoc.ticketData_s === 'string' && slotDoc.ticketData_s){ const p = JSON.parse(slotDoc.ticketData_s); if(p && typeof p === 'object' && !Array.isArray(p)) td = p; } }catch(_){ td = null; }
+      if(!td && slotDoc && slotDoc.ticketData && typeof slotDoc.ticketData === 'object' && !Array.isArray(slotDoc.ticketData)){
+        try{ td = JSON.parse(JSON.stringify(slotDoc.ticketData)); }catch(_){ td = null; }
+      }
+      if(!td) td = { v:1, inst:{}, used:[], un:{}, bf:false };
+      if(!td.inst || typeof td.inst !== 'object' || Array.isArray(td.inst)) td.inst = {};
+      if(!Array.isArray(td.used)) td.used = [];
+      if(!td.un || typeof td.un !== 'object' || Array.isArray(td.un)) td.un = {};
+      td.v = 1;
+      Object.keys(_tkGrant).forEach(function(tid){ if(!td.inst[tid] && td.used.indexOf(tid) < 0) td.inst[tid] = Object.assign({}, _tkGrant[tid]); });
+      return td;
+    };
+
     // 7) 寫入補償歷史
     const _now = Date.now();
     const _existHistory = Array.isArray(existing._compensationHistory) ? existing._compensationHistory : [];
@@ -19587,6 +19636,7 @@
       // ★ v1.0.20260513.6450 — 把 diff 一併寫入,讓事後翻歷史也能看到「真的補了什麼」
       diff: _diff
     };
+    if(_tkHas) _entry.tkInst = _tkGrant;   // ★ v5.689.0 這次發的券編號(登入 hydrate 保險用)
     const _newHistory = [..._existHistory, _entry].slice(-30);  // 最多保留最近 30 筆
 
     // ★ v3.13.94 — B7 友情之心補償(+N,上限 99;保留現有再加上去)
@@ -19709,6 +19759,7 @@
 
     // (1) 主文件 — 照舊
     { const _lgM = _cmpLedger(existing); if(_lgM) payload.heroOwnLedger_s = _lgM; }   // ★ v5.281.0
+    { const _tdM = _tkMergeInto(existing); if(_tdM) payload.ticketData_s = JSON.stringify(_tdM); }   // ★ v5.689.0 主檔只寫字串版(merge:true 對 map 會深度合併)
     // ★ v5.523.0 — 改成「寫入前確認沒被別人改過」;衝突會拋 _lxpsCasConflict,由外層 _fbCompensatePlayer 重讀重算
     await window._lxpsCasWrite(doc(_fbDb, 'players', uid), existing, payload, true);
     console.info('✅ [補償 v3.9.0] (1/3) 主文件寫入完成 ' + uid);
@@ -19806,6 +19857,7 @@
       });
       // 直接 setDoc(不走 _fbSaveLive 的健康度守門,因為這是管理員授權的補償操作)
       { const _lgL = _cmpLedger(_existingLive); if(_lgL) _livePayload.heroOwnLedger_s = _lgL; }   // ★ v5.281.0
+      { const _tdL = _tkMergeInto(_existingLive); if(_tdL){ _livePayload.ticketData = _tdL; _livePayload.ticketData_s = JSON.stringify(_tdL); } }   // ★ v5.689.0 同一批券編號
       // ★ v5.523.0 — live 槽也蓋老師改動戳記(與主檔同值):本機過時的分頁之後想寫 live 會被 _lxpsStaleWriteBlocked 擋下
       if(typeof payload._authoritativeRestoreAt === 'number') _livePayload._authoritativeRestoreAt = payload._authoritativeRestoreAt;
       await window._lxpsCasWrite(_liveRef, _existingLive, _livePayload, false);   // ★ v5.523.0 寫入前確認沒被學生存檔改過
@@ -19926,6 +19978,7 @@
       // ★ 強制 setDoc(不走 _fbWriteSafeIfHealthier 的健康度守門)
       //   理由:這是管理員授權的補償操作,且我們已經做了 max-merge 確保 safe 不會被弱化
       { const _lgS = _cmpLedger(_existingSafe); if(_lgS) _safePayload.heroOwnLedger_s = _lgS; }   // ★ v5.281.0
+      { const _tdS = _tkMergeInto(_existingSafe); if(_tdS){ _safePayload.ticketData = _tdS; _safePayload.ticketData_s = JSON.stringify(_tdS); } }   // ★ v5.689.0 同一批券編號
       if(typeof payload._authoritativeRestoreAt === 'number') _safePayload._authoritativeRestoreAt = payload._authoritativeRestoreAt;   // ★ v5.523.0
       await window._lxpsCasWrite(_safeRef, _existingSafe, _safePayload, false);   // ★ v5.523.0 寫入前確認沒被學生存檔改過
       _safeWriteResult = { written: true, reason: 'force_write_admin_compensate' };
@@ -19987,6 +20040,7 @@
       ok: true,
       uid,
       count: _existCount + 1,
+      tkInst: _tkHas ? _tkGrant : null,   // ★ v5.689.0 這次寫進三槽的券編號(學生畫面領獎用同一批,不另生)
       cstStars: _cstRes,
       mergedUnlocked: _mergedUnlocked,
       mergedLevels: _mergedLevels,
@@ -27024,7 +27078,10 @@
           //   免疫玩家看到通知後點「稍後再看」繼續遊戲時,後續 autosave 用舊記憶體背包把剛領的獎勵沖掉。
           try{
             _list.forEach(function(_rw){
-              if(_rw && _rw.reward && _rw.reward.backpack && typeof _rw.reward.backpack === 'object' && typeof backpackAdd === 'function'){
+              // ★ v5.689.0 券類用雲端已寫好的同一批編號(tkInst),不再 backpackAdd 另生新編號(一張不會變兩張)
+              if(_rw && _rw.reward && _rw.reward.backpack && typeof _rw.reward.backpack === 'object' && typeof window._ticketApplyGrantMem === 'function'){
+                window._ticketApplyGrantMem(_rw.reward.backpack, _rw.tkInst || null, '全體獎勵');
+              } else if(_rw && _rw.reward && _rw.reward.backpack && typeof _rw.reward.backpack === 'object' && typeof backpackAdd === 'function'){
                 Object.keys(_rw.reward.backpack).forEach(function(_bk){
                   var _bq = Math.max(0, parseInt(_rw.reward.backpack[_bk], 10) || 0);
                   if(_bq > 0) backpackAdd(_bk, _bq);

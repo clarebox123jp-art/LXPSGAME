@@ -30884,6 +30884,7 @@ function _applySafeData(raw) {
       Object.keys(window._ticketData.inst).forEach(function(t){ if(_uSet[t]) delete window._ticketData.inst[t]; });
     }catch(_eTu){}
     window._ticketHydrated = true;
+    try{ if(typeof window._ticketAdoptFromHistory === 'function') window._ticketAdoptFromHistory(data); }catch(_eTkH){}   // ★ v5.689.0 先撿回發券紀錄裡的編號,再對帳
     window._ticketReconcile('登入 hydrate');
     window._ticketProjectBackpack();
     try{
@@ -35309,6 +35310,75 @@ window._ticketProjectBackpack = function(){
     });
   }catch(_e){ try{ console.warn('[_ticketProjectBackpack]', _e); }catch(_){} }
   finally{ window._ticketBusy = false; }
+};
+// ★★ v5.689.0(學生回報主管;老師 12-10 同意修「券被吃掉」)★★
+//   老師發券(課堂獎勵/序號/全體獎勵/GM 補發)現在由 _fbCompensatePlayer 在雲端三槽直接寫好「券編號」(tkInst)。
+//   這裡三支小工具讓記憶體也用「同一批編號」:
+//   ① _ticketAdoptInst(tkInst):把指定編號放進記憶體 inst(已在 inst 或已用過 used 的一律不放 ⇒ 用過的券不會復活)
+//   ② _ticketApplyGrantMem(backpack, tkInst, src):領獎後套記憶體 —— 券類用 ①(不再 backpackAdd 另生新編號,
+//      否則 autosave 把新編號存上去、載入時三槽 union ⇒ 一張變兩張);其他道具、或雲端沒回傳編號(舊版)才照舊 backpackAdd
+//   ③ _ticketAdoptFromHistory(data):登入 hydrate 保險 —— 補償紀錄裡記著的編號,如果某槽被舊存檔蓋掉、
+//      現在 inst 沒有、又不在 used(沒用過)⇒ 撿回來。只收本人 uid 開頭的編號(共用平板不會撿到別人的券)。
+window._ticketAdoptInst = function(tkInst){
+  var out = { n: 0, added: {} };
+  try{
+    if(!tkInst || typeof tkInst !== 'object') return out;
+    var d = window._ticketEnsure(), uSet = {};
+    d.used.forEach(function(t){ uSet[t] = 1; });
+    var u6 = String(window._gUserId || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 6);
+    Object.keys(tkInst).forEach(function(tid){
+      var r = tkInst[tid];
+      if(!r || typeof r !== 'object' || !r.it || !window._isTicketInstId(r.it)) return;
+      if(!u6 || String(tid).indexOf(u6 + '-') !== 0) return;          // 只收本人的編號
+      if(d.inst[tid] || uSet[tid]) return;                             // 已經有 / 已經用過 ⇒ 不動
+      d.inst[tid] = { it: r.it, at: (+r.at || Date.now()), src: String(r.src || 'grant').slice(0, 24) };
+      (out.added[r.it] = out.added[r.it] || []).push(tid);
+      out.n++;
+    });
+  }catch(_e){ try{ console.warn('[_ticketAdoptInst]', _e); }catch(_){} }
+  return out;
+};
+window._ticketApplyGrantMem = function(backpack, tkInst, src){
+  var covered = {};
+  try{
+    if(tkInst && typeof tkInst === 'object'){
+      Object.keys(tkInst).forEach(function(tid){ var r = tkInst[tid]; if(r && r.it && window._isTicketInstId(r.it)) covered[r.it] = 1; });
+      if(window._ticketHydrated){
+        var res = window._ticketAdoptInst(tkInst);
+        window._ticketProjectBackpack();
+        Object.keys(res.added).forEach(function(it){
+          var tids = res.added[it];
+          try{ if(window._lxpsAssetHint) window._lxpsAssetHint('b', it, tids.length, src || '獲得'); }catch(_){}
+          try{ if(typeof window._recordTicketLedger === 'function') window._recordTicketLedger('grant', it, tids.length, src || undefined, tids); }catch(_){}
+        });
+        if(res.n > 0){ try{ if(typeof window._lxpsScheduleBackpackSync === 'function') window._lxpsScheduleBackpackSync(); }catch(_){} }
+      }
+      // 還沒 hydrate ⇒ 什麼都不做:雲端三槽已有這批編號,載入時就會帶進來
+    }
+  }catch(_eAd){ try{ console.warn('[_ticketApplyGrantMem] 套用券編號失敗', _eAd); }catch(_){} }
+  try{
+    if(backpack && typeof backpack === 'object' && typeof backpackAdd === 'function'){
+      Object.keys(backpack).forEach(function(k){
+        if(covered[k]) return;
+        var q = Math.max(0, parseInt(backpack[k], 10) || 0);
+        if(q > 0) backpackAdd(k, q, src);
+      });
+    }
+  }catch(_eBp){ try{ console.warn('[_ticketApplyGrantMem] 套背包失敗', _eBp); }catch(_){} }
+};
+window._ticketAdoptFromHistory = function(data){
+  try{
+    if(!data || typeof data !== 'object') return 0;
+    var h = null;
+    try{ if(typeof data._compensationHistory_s === 'string' && data._compensationHistory_s) h = JSON.parse(data._compensationHistory_s); }catch(_){ h = null; }
+    if(!Array.isArray(h)) h = Array.isArray(data._compensationHistory) ? data._compensationHistory : [];
+    var all = {};
+    h.forEach(function(e){ if(e && e.tkInst && typeof e.tkInst === 'object') Object.keys(e.tkInst).forEach(function(tid){ all[tid] = e.tkInst[tid]; }); });
+    if(!Object.keys(all).length) return 0;
+    var res = window._ticketAdoptInst(all);
+    if(res.n > 0){ try{ console.log('[召喚卷ID v5.689.0] 從發券紀錄撿回 ' + res.n + ' 張券編號(某一槽被舊存檔蓋掉)'); }catch(_){} }
+    return res.n;
+  }catch(_e){ try{ console.warn('[_ticketAdoptFromHistory]', _e); }catch(_){} return 0; }
 };
 // 上雲用的乾淨副本
 window._ticketDataForCloud = function(){
@@ -41698,11 +41768,9 @@ async function _doRedeem(){
     // ★ v3.17.8 — 比照 v3.16.97:兌換成功即時把獎勵套進記憶體背包,票券成為當前真相,
     //   免疫玩家沒按「重新整理」就繼續遊戲時,後續 autosave 用舊記憶體背包把剛兌換的券沖掉。
     try{
-      if(r.reward && r.reward.backpack && typeof r.reward.backpack === 'object' && typeof backpackAdd === 'function'){
-        Object.keys(r.reward.backpack).forEach(function(_bk){
-          var _bq = Math.max(0, parseInt(r.reward.backpack[_bk], 10) || 0);
-          if(_bq > 0) backpackAdd(_bk, _bq, '兌換碼 ' + String(code || '').slice(0, 16));
-        });
+      if(r.reward && r.reward.backpack && typeof r.reward.backpack === 'object'){
+        // ★ v5.689.0 券類用雲端已寫好的同一批編號(r.tkInst),其他道具照舊 backpackAdd
+        window._ticketApplyGrantMem(r.reward.backpack, r.tkInst || null, '兌換碼 ' + String(code || '').slice(0, 16));
       }
     }catch(_eApplyMem){ console.warn('[序號兌換] 套記憶體背包失敗(不影響·重新整理會補)', _eApplyMem); }
     const listHtml = items.length
@@ -41901,11 +41969,10 @@ async function _claimGmClassRewardFromInbox(rid, btn){
     //   1.8s 內任何 autosave 都帶著它寫進槽(免疫 _lxpsMergeSlots 消耗型「最新槽」把雲端授予丟掉);
     //   backpackAdd 與 _fbCompensatePlayer 同目標(記憶體 0→qty·對齊雲端),reload 後再以雲端權威覆蓋,不重複加。
     try{
-      if(r.reward && r.reward.backpack && typeof r.reward.backpack === 'object' && typeof backpackAdd === 'function'){
-        Object.keys(r.reward.backpack).forEach(function(_bk){
-          var _bq = Math.max(0, parseInt(r.reward.backpack[_bk], 10) || 0);
-          if(_bq > 0) backpackAdd(_bk, _bq, 'GM課堂獎勵#' + String(rid || '').slice(0, 24));   // ★ v5.371.0 召喚卷帳本 grant 標這筆獎勵編號 ⇒ GM「各期獎勵總表」可精準追每張卷用在哪
-        });
+      if(r.reward && r.reward.backpack && typeof r.reward.backpack === 'object'){
+        // ★ v5.371.0 召喚卷帳本 grant 標這筆獎勵編號 ⇒ GM「各期獎勵總表」可精準追每張卷用在哪
+        // ★ v5.689.0 券類改用雲端已寫好的同一批編號(r.tkInst),不再 backpackAdd 另生新編號(一張不會變兩張)
+        window._ticketApplyGrantMem(r.reward.backpack, r.tkInst || null, 'GM課堂獎勵#' + String(rid || '').slice(0, 24));
       }
     }catch(_eApplyMem){ console.warn('[GM獎勵領取·甲] 套記憶體背包失敗(不影響·reload 會補)', _eApplyMem); }
     setTimeout(function(){ try{ window._lxpsReloadKeepLogin(); }catch(_e){ try{ location.reload(); }catch(__){} } }, 1800);   // ★ v5.141.0 — 自家重載設放行旗標
