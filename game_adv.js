@@ -5961,7 +5961,13 @@ function _advExchRefreshCfg(cb){
   setTimeout(fin, 2500);
   try{
     if(typeof window._fbGetExamChallenge !== 'function'){ fin(); return; }
-    window._fbGetExamChallenge().then(function(d){ window._lxpsExamChalCfgAt = Date.now(); window._lxpsExamChalCfg = d || null; fin(); }).catch(fin);
+    /* ★ v5.694.0(老師「開放設定…讀不到就退回預設」同類):讀失敗(Firebase 還沒好/網路斷)以前也記成「讀到了、雲端是空的」⇒
+       預設期限 2026-11-08 早就過了,學生看到「已結束」、答對不計,而且 _advExchState 會以為 GM 設定換期而清空進度。
+       現在:讀失敗不記讀取時間、不蓋掉之前讀到的好設定(下次打開面板再讀);雲端真的沒這份文件才算 null。 */
+    window._fbGetExamChallenge().then(function(d){
+      if(d && d.__readFail){ fin(); return; }
+      window._lxpsExamChalCfgAt = Date.now(); window._lxpsExamChalCfg = d || null; fin();
+    }).catch(fin);
   }catch(_){ fin(); }
 }
 // ── 登入提醒 / 挑戰面板 ──
@@ -42161,6 +42167,43 @@ window._refreshGmClassRewardBadge = _refreshGmClassRewardBadge;
     };
   }
   window._lxpsGmNudgeShowTest = _show;   // 測試用
+})();
+
+/* ★ v5.694.0(2026-12-10・老師「gm遊戲時右下角的回報視窗，改成只在遊戲首頁顯示」)
+ *   GM 右下角即時提醒(帳號救援申請＋錯誤回報 #_lxps-rescue-badge、收到設計師投稿 #_lxps-dsg-badge,game_cloud.js 建立)
+ *   只在遊戲首頁(#overlay)顯示:畫面上三個點最上層都屬於首頁才算在首頁;進冒險、戰鬥、召喚、鬥技場、迷宮等畫面
+ *   (或首頁上開了別的視窗)就加 body.lxps-gm-away 用 CSS 藏起來,回首頁再出現。監聽與數字照常更新,學生端沒有這兩個元件、不受影響。
+ *   _LXPS_GMNOTE_ANYWHERE = true 可恢復到處顯示。 */
+(function(){
+  try{
+    var st = document.createElement('style'); st.id = 'lxps-gmnote-home-css';
+    st.textContent = 'body.lxps-gm-away #_lxps-rescue-badge,body.lxps-gm-away #_lxps-dsg-badge{display:none !important;}';
+    (document.head || document.documentElement).appendChild(st);
+  }catch(_){}
+  function _onHome(){
+    try{
+      var ov = document.getElementById('overlay');
+      if(!ov) return true;
+      if(getComputedStyle(ov).display === 'none') return false;
+      var pts = [[0.5, 0.5], [0.3, 0.42], [0.7, 0.6]];
+      for(var i = 0; i < pts.length; i++){
+        // 手機畫面小,提醒框本身可能蓋到檢查點 ⇒ 跳過提醒框自己,看它底下是不是首頁(否則會一藏一現閃爍)
+        var els = document.elementsFromPoint(innerWidth * pts[i][0], innerHeight * pts[i][1]), el = null;
+        for(var j = 0; j < els.length; j++){ if(!(els[j].closest && els[j].closest('#_lxps-rescue-badge,#_lxps-dsg-badge'))){ el = els[j]; break; } }
+        if(!el || !el.closest || !el.closest('#overlay')) return false;
+      }
+      return true;
+    }catch(_){ return true; }
+  }
+  window._lxpsGmNoteHomeTick = function(){
+    try{
+      if(!document.body) return;
+      var has = document.getElementById('_lxps-rescue-badge') || document.getElementById('_lxps-dsg-badge');
+      var away = !!has && window._LXPS_GMNOTE_ANYWHERE !== true && !_onHome();
+      if(document.body.classList.contains('lxps-gm-away') !== away) document.body.classList.toggle('lxps-gm-away', away);
+    }catch(_){}
+  };
+  setInterval(window._lxpsGmNoteHomeTick, 700);
 })();
 
 function openShopOverlay(){
@@ -78498,10 +78541,22 @@ window._stageGateAdminHint = function(key){
   }catch(_){}
 };
 // 讀雲端關卡閘門(登入/進關卡頁時呼叫一次;讀不到 → 重試 5 次,期間 fail-open)
+/* ★ v5.694.0(老師「開放設定…過期就退回『只有 GM』這種還出現在什麼地方? 一起修好」)
+   木柵秘林迷宮開關(muzhaOpen/muzhaTrial)維持 fail-closed、不存本機快取(鐵律),但讀不到不再「試 5 次就放棄」:
+   Firebase 還沒好或讀失敗 ⇒ 3、6、12…最多 60 秒一直重問到成功為止(只有一個計時器),學生不會因為一次網路不穩整節課看不到迷宮入口。 */
+window._stageGateRetryLater = function(){
+  try{
+    if(window._stageGateRetryT) return;
+    if(window._fbAuth && !window._fbAuth.currentUser) return;   // 沒登入讀不到(要登入),登入後進關卡頁會再叫一次
+    window._stageGateRetry = (window._stageGateRetry || 0) + 1;
+    window._stageGateRetryT = setTimeout(function(){ window._stageGateRetryT = 0; try{ window._fbLoadStageGates(); }catch(_){} },
+      Math.min(60000, 3000 * Math.pow(2, Math.min(5, window._stageGateRetry - 1))));
+  }catch(_){}
+};
 window._fbLoadStageGates = function(){
   try{
     var F = window._fbFns;
-    if(!(F && F.getDoc && F.doc && window._fbDb)) return;
+    if(!(F && F.getDoc && F.doc && window._fbDb)){ window._stageGateRetryLater(); return; }
     F.getDoc(F.doc(window._fbDb, 'gameConfig', 'stageGates')).then(function(snap){
       try{
         var ex = false;
@@ -78517,10 +78572,7 @@ window._fbLoadStageGates = function(){
       }catch(_){ window._stageGates = null; }
       try{ if(typeof window._applyStageGateUi === 'function') window._applyStageGateUi(); }catch(_){}
     }).catch(function(){
-      try{
-        window._stageGateRetry = (window._stageGateRetry || 0) + 1;
-        if(window._stageGateRetry <= 5){ setTimeout(function(){ try{ window._fbLoadStageGates(); }catch(_){} }, 6000); }
-      }catch(_){}
+      try{ window._stageGateRetryLater(); }catch(_){}
     });
   }catch(_){}
 };

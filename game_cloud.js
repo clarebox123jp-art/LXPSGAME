@@ -6911,7 +6911,7 @@
     try{
       const snap = await getDoc(doc(_fbDb, 'gameConfig', 'examChallenge'));
       return snap.exists() ? (snap.data() || null) : null;
-    }catch(e){ console.warn('[考試複習挑戰] 讀取設定失敗', e); return null; }
+    }catch(e){ console.warn('[考試複習挑戰] 讀取設定失敗', e); return { __readFail: true }; }   // ★ v5.694.0 讀失敗≠雲端沒設定:回記號讓呼叫端別把「讀不到」當成「挑戰已結束」
   };
 
   // ★★ v5.116.0(老師需求:「讓 GM 可以勾選是否顯示各單元題庫，或出現在知識王、競技場、龍王戰」)★★
