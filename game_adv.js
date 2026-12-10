@@ -86770,6 +86770,7 @@ function openMedalPage(){
   const ov = document.getElementById('medal-page-overlay');
   if(!ov) return;
   ov.style.display = 'flex';
+  try{ if(window._m2){ window._m2.view = 'home'; window._m2.q = ''; window._m2.sub = ''; } }catch(_){}   // ★ v5.695.0 每次打開從手帳總覽開始(從冒險首頁追蹤框進來會帶 pop='trk')
   _loadMedals();
   // ★ v5.9.0 — 開獎章頁先補判主角類 20 枚(保底:等級/暱稱等無事件掛點的條件在這裡收網)
   try{ if(typeof window._protagMedalSweep === 'function') window._protagMedalSweep(); }catch(_eMdl){}
@@ -86987,6 +86988,12 @@ function _medalStickyHtml(cats, trk){
 }
 
 function _buildMedalPage(){
+  // ★ v5.695.0 新版冒險手帳獎章頁(_m2Render);關掉(_LXPS_MDL2_OFF)或畫失敗才走下面舊版清單
+  if(window._LXPS_MDL2_OFF !== true){ try{ if(_m2Render()) return; }catch(_eM2){ console.warn('[新版獎章頁] 失敗,改用舊版', _eM2); } }
+  try{ const _ovO = document.getElementById('medal-page-overlay'); if(_ovO) _ovO.classList.remove('mdl2'); const _elO = document.getElementById('medal-page-content'); if(_elO && _elO.querySelector('.m2-root')) _elO.innerHTML = ''; }catch(_){}
+  _buildMedalPageOld();
+}
+function _buildMedalPageOld(){
   const el = document.getElementById('medal-page-content');
   if(!el) return;
   try{ _medalCssEnsure(); }catch(_){}
@@ -87128,6 +87135,573 @@ function _buildMedalPage(){
   }
   el.innerHTML = html;
 }
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ★ v5.695.0(2026-12-10・老師「主遊戲的獎章頁重新優化成這樣」＋兩張參考圖:攤開的冒險手帳總覽 → 點分類看任務列)
+//   只改「呈現」:獎章資料 MEDAL_DEFS、解鎖/發獎規則(_unlockMedal、_medalRewardAmt、quizUC UR 卷)、追蹤存檔 _medalStats.medalTrack 全部不動。
+//   ① 總覽:手帳兩頁、5 張水彩邊分類卡(ui/medal/cat_*.webp)、總進度圓環、累計獎勵＋最接近完成的目標、銅銀金彩已獲得數、右上「近期成就」書籤。
+//   ② 分類頁:上方 5 個分類分頁、左欄分類大圖＋小分類清單(名稱 x/y)、右邊任務列(等級獎章、說明、進度、狀態、獎勵、📌追蹤)、右上搜尋、右下「追蹤目標」。
+//   ③ 五大類 = 舊分類歸併(_M2_GROUPS):答題學習/冒險征戰/英雄收藏/競技榮耀 + 課堂事蹟(老師 GM 獎勵的事蹟紀錄,唯讀;待領的按「領取」開 GM 獎勵箱)。
+//      MEDAL_DEFS 出現沒列到的舊分類 ⇒ 自動歸到「英雄收藏」最後,不會整類消失(v5.398.0 同型保險)。
+//   ④ 等級(銅/銀/金/彩)只是顯示用的分級,不影響獎勵:彩 = 額外送 UR 卷的、金 = 原本的「最難」(_MEDAL_TOP_TIER)、
+//      同一系列(id 結尾數字,如 answers_20/40/…)第一階 = 銅、後面階段 = 銀,其他 = 銅。
+//   ⑤ 紅點:待補發獎勵的獎章、還沒看過的新解鎖獎章(本機 lxps_mdl2_seen,分帳號;第一次用時把已解鎖的都算看過)、老師待領獎勵。
+//   ⑥ 追蹤目標沿用 _medalStats.medalTrack(只存 id,最多 3 個);冒險首頁顯示追蹤中的目標進度(window._m2HomeTrackPaint)。
+//   _LXPS_MDL2_OFF = true ⇒ 退回舊版清單。新版畫失敗也會自動退回舊版。
+// ═════════════════════════════════════════════════════════════════════════════
+const _M2_GROUPS = [
+  { k: 'quiz',  name: '答題學習', icon: '📝', subs: ['答題', '預習', '小博士', '小遊戲'] },
+  { k: 'adv',   name: '冒險征戰', icon: '⚔️', subs: ['主角', '戰鬥', '日本關', '台灣關', '埃及關', '中國古代關'] },
+  { k: 'hero',  name: '英雄收藏', icon: '🦸', subs: ['英雄', '寵物', '其他'] },
+  { k: 'arena', name: '競技榮耀', icon: '🏟', subs: ['鬥技場', '世界BOSS'] },
+  { k: 'class', name: '課堂事蹟', icon: '🏅', subs: [] }
+];
+const _M2_TIER_NAME = ['', '銅', '銀', '金', '彩'];
+window._m2 = window._m2 || { view: 'home', g: 'quiz', sub: '', q: '', pop: '' };
+function _m2Esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function _m2Cute(){ return window._artStyle === 'cute'; }
+function _m2Groups(){
+  const gs = _M2_GROUPS.map(function(g){ return { k: g.k, name: g.name, icon: g.icon, subs: g.subs.slice() }; });
+  const known = {}; gs.forEach(function(g){ g.subs.forEach(function(s){ known[s] = 1; }); });
+  MEDAL_DEFS.forEach(function(m){ if(m && m.cat && !known[m.cat]){ known[m.cat] = 1; gs[2].subs.push(m.cat); } });
+  gs.forEach(function(g){ if(g.k !== 'class') g.subs = g.subs.filter(function(s){ return MEDAL_DEFS.some(function(m){ return m.cat === s; }); }); });
+  return gs;
+}
+function _m2GroupOf(k){ return _m2Groups().find(function(g){ return g.k === k; }) || _m2Groups()[0]; }
+function _m2MedalsOf(g, sub){
+  if(!g || g.k === 'class') return [];
+  const subs = sub ? [sub] : g.subs;
+  return MEDAL_DEFS.filter(function(m){ return subs.indexOf(m.cat) >= 0; });
+}
+let _m2TierMap = null, _m2TierN = -1;
+function _m2Tier(m){
+  if(!_m2TierMap || _m2TierN !== MEDAL_DEFS.length){
+    _m2TierMap = {}; _m2TierN = MEDAL_DEFS.length;
+    const ser = {};
+    MEDAL_DEFS.forEach(function(x){ const mm = /^(.*?)_?(\d+)$/.exec(x.id); if(mm){ (ser[mm[1]] = ser[mm[1]] || []).push({ id: x.id, n: +mm[2] }); } });
+    Object.keys(ser).forEach(function(p){ const a = ser[p]; if(a.length < 2) return; a.sort(function(x, y){ return x.n - y.n; }); a.forEach(function(o, i){ _m2TierMap[o.id] = i === 0 ? 1 : 2; }); });
+  }
+  if(window._MEDAL_EXTRA_REWARD && window._MEDAL_EXTRA_REWARD[m.id]) return 4;
+  if(typeof _MEDAL_TOP_TIER !== 'undefined' && _MEDAL_TOP_TIER.has(m.id)) return 3;
+  return _m2TierMap[m.id] || 1;
+}
+// 等級獎章圖示(SVG,不另放圖檔):緞帶＋金屬圓牌＋星星;彩 = 彩虹漸層
+function _m2TierSvg(t, locked){
+  const C = { 1: ['#f2b07a', '#b8682e', '#7a3f15'], 2: ['#f4f7fb', '#aab6c4', '#6b7787'], 3: ['#fff1a8', '#f0b52c', '#a86d06'], 4: ['#ffd6f5', '#9b7bff', '#3a8dff'] }[t] || ['#ddd', '#999', '#666'];
+  const id = 'm2g' + t + (locked ? 'l' : '');
+  const fill = t === 4
+    ? '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7eb3"/><stop offset=".3" stop-color="#ffd86b"/><stop offset=".55" stop-color="#7cf0b4"/><stop offset=".8" stop-color="#6fb6ff"/><stop offset="1" stop-color="#c38bff"/></linearGradient>'
+    : '<radialGradient id="' + id + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + C[0] + '"/><stop offset=".6" stop-color="' + C[1] + '"/><stop offset="1" stop-color="' + C[2] + '"/></radialGradient>';
+  return '<svg class="m2-tsvg' + (locked ? ' lk' : '') + '" viewBox="0 0 64 72" aria-label="' + _M2_TIER_NAME[t] + '">'
+    + '<defs>' + fill + '</defs>'
+    + '<path d="M18 2h12l6 22-9 4zM46 2H34l-6 22 9 4z" fill="' + (t === 4 ? '#7c5cff' : (t === 3 ? '#d23b3b' : (t === 2 ? '#3b6fd2' : '#2f8a4e'))) + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>'
+    + '<circle cx="32" cy="44" r="23" fill="url(#' + id + ')" stroke="' + C[2] + '" stroke-width="2.5"/>'
+    + '<circle cx="32" cy="44" r="17" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-dasharray="3 2.4"/>'
+    + '<path d="M32 33l3.3 6.9 7.5 1-5.5 5.2 1.4 7.4L32 50l-6.7 3.5 1.4-7.4-5.5-5.2 7.5-1z" fill="#fff" fill-opacity=".9" stroke="' + C[2] + '" stroke-width="1"/>'
+    + '</svg>';
+}
+// 進度(能從現有資料算出來的系列才有;其他回 null)
+function _m2Prog(m){
+  try{
+    const xr = window._MEDAL_EXTRA_REWARD && window._MEDAL_EXTRA_REWARD[m.id];
+    if(xr){ return (typeof window._quizUcN === 'number') ? { n: window._quizUcN, need: xr.need } : null; }
+    const st = (typeof _medalStats !== 'undefined' && _medalStats) ? _medalStats : {};
+    let r;
+    if((r = /^answers_(\d+)$/.exec(m.id))) return { n: st.correctAnswers || 0, need: +r[1] };
+    if((r = /^unlock_(\d+)$/.exec(m.id))){ const u = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : []; return { n: u.length, need: +r[1] }; }
+    if((r = /^hero_lv(\d+)$/.exec(m.id))){ const lv = (typeof _heroLevels !== 'undefined' && _heroLevels) ? Object.values(_heroLevels) : []; return { n: lv.length ? Math.max.apply(null, lv.map(function(x){ return +x || 0; })) : 0, need: +r[1] }; }
+    if(m.id === 'hard_100') return { n: st.hardModeAnswers || 0, need: 100 };
+    if(m.id === 'chest_hunter_5') return { n: st.chestKills || 0, need: 5 };
+    if(m.id === 'devil_slayer_5') return { n: st.devilKills || 0, need: 5 };
+    if(m.id === 'coins_10000') return { n: (typeof _knowledgeCoins !== 'undefined' ? _knowledgeCoins : 0) || 0, need: 10000 };
+    if(m.id === 'coins_50000') return { n: st.totalCoinsEarned || 0, need: 50000 };
+  }catch(_){}
+  return null;
+}
+function _m2State(m){
+  const d = _medals[m.id];
+  if(!d) return 'run';
+  return d.rewarded === true ? 'done' : 'wait';
+}
+// 看過的新解鎖獎章(本機,分帳號)
+function _m2Seen(){
+  let o = null;
+  try{ o = JSON.parse(localStorage.getItem('lxps_mdl2_seen') || 'null'); }catch(_){}
+  if(!o || !Array.isArray(o.ids)){
+    o = { ids: MEDAL_DEFS.filter(function(m){ return _medals[m.id]; }).map(function(m){ return m.id; }) };
+    try{ localStorage.setItem('lxps_mdl2_seen', JSON.stringify(o)); }catch(_){}
+  }
+  const s = {}; o.ids.forEach(function(id){ s[id] = 1; });
+  return s;
+}
+function _m2MarkSeen(list){
+  const s = _m2Seen(); let ch = false;
+  list.forEach(function(m){ if(_medals[m.id] && !s[m.id]){ s[m.id] = 1; ch = true; } });
+  if(ch){ try{ localStorage.setItem('lxps_mdl2_seen', JSON.stringify({ ids: Object.keys(s) })); }catch(_){} }
+}
+function _m2Dot(list, seen){
+  return list.some(function(m){ return _m2State(m) === 'wait' || (_medals[m.id] && !seen[m.id]); });
+}
+// 課堂事蹟:老師 GM 獎勵(待領＋已領紀錄),只讀
+function _m2ClassFetch(){
+  const c = window._m2cls || (window._m2cls = { pending: [], claimed: [], at: 0, busy: false });
+  if(c.busy || (c.at && Date.now() - c.at < 60000)) return;
+  c.busy = true;
+  const uid = window._gUserId;
+  Promise.all([
+    (typeof window._fbReadMyGmClassRewards === 'function') ? Promise.resolve(window._fbReadMyGmClassRewards()).catch(function(){ return null; }) : Promise.resolve(null),
+    (typeof window._fbReadMyGmClassRewardLog === 'function') ? Promise.resolve(window._fbReadMyGmClassRewardLog()).catch(function(){ return null; }) : Promise.resolve(null)
+  ]).then(function(r){
+    c.busy = false;
+    if(window._gUserId !== uid) return;
+    if(Array.isArray(r[0])) c.pending = r[0];
+    if(Array.isArray(r[1])) c.claimed = r[1];
+    c.at = Date.now();
+    const ov = document.getElementById('medal-page-overlay');
+    if(ov && ov.style.display !== 'none' && ov.classList.contains('mdl2')) _m2Render();
+  });
+}
+function _m2Css(){
+  if(document.getElementById('lxps-mdl2-css')) return;
+  const st = document.createElement('style'); st.id = 'lxps-mdl2-css';
+  st.textContent = [
+    '#medal-page-overlay.mdl2{--k:1;background:#120d08 !important;}',
+    'html:not(.lxps-pcz) body.gc-tall #medal-page-overlay.mdl2{--k:1.55;}',
+    'body.gc-short #medal-page-overlay.mdl2{--k:1.3;}',
+    '#medal-page-overlay.mdl2 > div:first-child{display:none !important;}',
+    '#medal-page-overlay.mdl2 #medal-page-content{zoom:1 !important;padding:0 !important;overflow:hidden !important;position:relative;}',
+    '.m2-root{position:absolute;inset:0;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;color:#3b2a18;background:#20160c url(ui/medal/bg.jpg) center/cover no-repeat;overflow:hidden;}',
+    '.m2-root:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.05),rgba(0,0,0,.55));}',
+    '.m2-book{position:absolute;left:2.2%;right:2.2%;top:var(--m2top,26px);bottom:22px;border-radius:22px;padding:calc(26px*var(--k)) 40px 24px;box-sizing:border-box;display:flex;flex-direction:column;',
+    '  background:linear-gradient(90deg,#efe0bf 0%,#f8edd3 8%,#f6ead0 47%,#d9c49b 49.6%,#cdb68a 50%,#d9c49b 50.4%,#f6ead0 53%,#f8edd3 92%,#efe0bf 100%);',
+    '  box-shadow:0 0 0 10px #6b4426,0 0 0 13px #3d2614,0 18px 40px rgba(0,0,0,.6),inset 0 0 60px rgba(150,110,60,.28);}',
+    '.m2-book.cv{background:linear-gradient(90deg,#efe0bf 0%,#f8edd3 6%,#f6ead0 94%,#efe0bf 100%);}',
+    '.m2-book.cv:after{display:none;}',
+    '.m2-book:after{content:"";position:absolute;left:50%;top:18px;bottom:18px;width:14px;margin-left:-7px;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 34px,#8a6a42 34px 40px,#c9b089 40px 44px,transparent 44px 70px);opacity:.75;}',
+    '.m2-head{position:relative;z-index:2;display:flex;align-items:center;gap:calc(16px*var(--k));flex:none;margin-bottom:calc(14px*var(--k));}',
+    '.m2-btn{font-family:inherit;font-weight:900;cursor:pointer;border-radius:calc(14px*var(--k));border:2px solid #7b5530;background:linear-gradient(#fff6df,#ead6ad);color:#4a2f16;font-size:calc(24px*var(--k));padding:calc(8px*var(--k)) calc(18px*var(--k));box-shadow:0 3px 0 #9c7748;white-space:nowrap;position:relative;}',
+    '.m2-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9c7748;}',
+    '.m2-title{font-size:calc(38px*var(--k));font-weight:900;color:#5a3412;letter-spacing:2px;white-space:nowrap;}',
+    '.m2-title small{font-size:.5em;color:#8a6a45;margin-left:12px;letter-spacing:1px;}',
+    '.m2-sp{flex:1;}',
+    '.m2-search{display:flex;align-items:center;gap:6px;background:#fffaf0;border:2px solid #b89466;border-radius:999px;padding:calc(5px*var(--k)) calc(14px*var(--k));font-size:calc(22px*var(--k));}',
+    '.m2-search input{border:0;outline:0;background:transparent;font-family:inherit;font-size:calc(22px*var(--k));width:calc(230px*var(--k));color:#3b2a18;}',
+    '.m2-dot{position:absolute;top:-6px;right:-6px;width:calc(16px*var(--k));height:calc(16px*var(--k));border-radius:50%;background:#ff3b3b;border:2px solid #fff;box-shadow:0 0 6px rgba(255,0,0,.6);}',
+    '.m2-num{display:inline-block;min-width:1.3em;padding:0 .35em;margin-left:6px;border-radius:999px;background:#ff3b3b;color:#fff;font-size:.8em;line-height:1.35;text-align:center;}',
+    /* 近期成就書籤 */
+    '.m2-recent{position:relative;z-index:3;align-self:flex-start;margin-top:calc(-30px*var(--k));font-family:inherit;font-weight:900;font-size:calc(22px*var(--k));color:#fff;cursor:pointer;border:0;padding:calc(14px*var(--k)) calc(16px*var(--k)) calc(20px*var(--k));background:linear-gradient(#e2553e,#b8321f);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(2deg);flex:none;}',
+    /* 總覽分類卡 */
+    '.m2-cats{position:relative;z-index:2;flex:none;margin:auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(18px*var(--k)) 26px;}',
+    '.m2-cat{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .15s;}',
+    '.m2-cat:hover{transform:translateY(-4px) rotate(-.6deg);}',
+    '.m2-cat img{width:100%;aspect-ratio:520/340;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px rgba(80,50,20,.35));}',
+    '.m2-plate{margin-top:-8%;width:88%;position:relative;background:linear-gradient(#4a3322,#2e1f14);border:2px solid #c9a46a;border-radius:12px;color:#ffe9bd;text-align:center;padding:calc(8px*var(--k)) 6px;box-shadow:0 4px 8px rgba(0,0,0,.4);}',
+    '.m2-plate b{display:block;font-size:calc(26px*var(--k));letter-spacing:2px;}',
+    '.m2-plate span{font-size:calc(20px*var(--k));color:#f3cf86;}',
+    '.m2-pbar{height:calc(8px*var(--k));margin:5px 10% 2px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;}',
+    '.m2-pbar i{display:block;height:100%;background:linear-gradient(90deg,#f0a030,#ffd75e);}',
+    '.m2-sec{position:relative;z-index:2;flex:none;text-align:center;font-size:calc(22px*var(--k));font-weight:900;color:#8a6a45;letter-spacing:2px;margin:calc(4px*var(--k)) 0 calc(10px*var(--k));}',
+    '.m2-stamp{position:absolute;left:4%;top:4%;width:calc(58px*var(--k));height:calc(58px*var(--k));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(30px*var(--k));background:radial-gradient(#fff7e2,#e9cf9c);border:3px double #9b3a22;box-shadow:0 2px 5px rgba(0,0,0,.35);transform:rotate(-12deg);}',
+    '.m2-cat .m2-dot{top:4%;right:5%;}',
+    /* 總覽下方 */
+    '.m2-foot{position:relative;z-index:2;flex:none;height:calc(280px*var(--k));min-height:0;display:grid;grid-template-columns:1.05fr 1.35fr 1.6fr;gap:28px;align-items:center;margin-top:calc(18px*var(--k));}',
+    '.m2-box{background:rgba(255,250,236,.75);border:2px dashed #b99668;border-radius:18px;padding:calc(12px*var(--k)) calc(18px*var(--k));height:100%;max-height:calc(260px*var(--k));box-sizing:border-box;display:flex;align-items:center;gap:calc(16px*var(--k));min-width:0;}',
+    '.m2-ring{position:relative;width:calc(190px*var(--k));height:calc(190px*var(--k));flex:none;max-height:100%;aspect-ratio:1;}',
+    '.m2-ring svg{width:100%;height:100%;transform:rotate(-90deg);}',
+    '.m2-ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#5a3412;}',
+    '.m2-ring .t b{font-size:calc(40px*var(--k));line-height:1;}',
+    '.m2-ring .t span{font-size:calc(20px*var(--k));color:#8a6a45;}',
+    '.m2-lbl{font-size:calc(22px*var(--k));font-weight:900;color:#7a4a1c;margin-bottom:4px;}',
+    '.m2-sm{font-size:calc(20px*var(--k));color:#6a5034;line-height:1.45;}',
+    '.m2-big{font-size:calc(26px*var(--k));font-weight:900;color:#4a2f16;white-space:nowrap;}',
+    '.m2-lbl,.m2-earn span{white-space:nowrap;}',
+    '.m2-chest{width:calc(110px*var(--k));flex:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));}',
+    '.m2-next{cursor:pointer;margin-top:6px;background:#fff3c9;border:2px solid #e0b850;border-radius:12px;padding:calc(6px*var(--k)) calc(10px*var(--k));}',
+    '.m2-earn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;text-align:center;}',
+    '.m2-earn .tsvg{width:calc(70px*var(--k));height:calc(78px*var(--k));margin:0 auto;}',
+    '.m2-earn b{display:block;font-size:calc(30px*var(--k));color:#4a2f16;}',
+    '.m2-earn span{font-size:calc(19px*var(--k));color:#7a5a36;}',
+    '.m2-tsvg{width:100%;height:100%;display:block;}',
+    '.m2-tsvg.lk{filter:grayscale(.85) opacity(.6);}',
+    /* 分類頁 */
+    '.m2-tabs{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;}',
+    '.m2-tab{font-family:inherit;font-weight:900;cursor:pointer;position:relative;font-size:calc(23px*var(--k));padding:calc(8px*var(--k)) calc(16px*var(--k));border-radius:14px 14px 4px 4px;border:2px solid #b38c5c;background:#ead7b0;color:#5a3d20;white-space:nowrap;}',
+    '.m2-tab.on{background:linear-gradient(#5a3a22,#3a2516);color:#ffe4a6;border-color:#d8b178;}',
+    '.m2-main{position:relative;z-index:2;flex:1;min-height:0;display:flex;gap:44px;}',
+    '.m2-left{width:31%;flex:none;display:flex;flex-direction:column;min-height:0;}',
+    '.m2-left img{width:100%;aspect-ratio:520/340;object-fit:contain;flex:none;}',
+    '.m2-ltitle{flex:none;text-align:center;font-size:calc(32px*var(--k));font-weight:900;color:#5a3412;margin:-6px 0 6px;}',
+    '.m2-ltitle small{display:block;font-size:.62em;color:#8a6a45;}',
+    '.m2-subs{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;}',
+    '.m2-sub{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:calc(24px*var(--k));font-weight:800;color:#5a3d20;padding:calc(9px*var(--k)) calc(12px*var(--k));border-bottom:1.5px dashed #c4a67a;}',
+    '.m2-sub .n{margin-left:auto;color:#8a6a45;font-size:.9em;}',
+    '.m2-sub.on{background:linear-gradient(90deg,rgba(214,160,70,.35),rgba(214,160,70,.08));border-radius:10px;color:#3a2410;}',
+    '.m2-sub.on:before{content:"▶";color:#c0392b;font-size:.8em;}',
+    '.m2-sub .m2-dot{position:static;display:inline-block;margin-left:4px;flex:none;}',
+    '.m2-right{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;}',
+    '.m2-rhead{flex:none;font-size:calc(22px*var(--k));color:#7a5a36;font-weight:800;margin-bottom:8px;display:flex;gap:12px;align-items:baseline;}',
+    '.m2-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 8px calc(90px*var(--k)) 2px;}',
+    '.m2-row{display:flex;align-items:center;gap:calc(14px*var(--k));padding:calc(10px*var(--k)) calc(14px*var(--k));margin-bottom:calc(10px*var(--k));border-radius:14px;background:rgba(255,252,242,.88);border:2px solid #d9c09a;box-shadow:0 2px 0 rgba(150,110,60,.25);}',
+    '.m2-row.near{background:linear-gradient(90deg,#fff1a6,#fff8d8);border-color:#e4b733;}',
+    '.m2-row.done{background:rgba(240,248,232,.9);border-color:#a9cf8f;}',
+    '.m2-row.flash{animation:m2fl 1.2s ease 2;}',
+    '@keyframes m2fl{50%{box-shadow:0 0 0 5px rgba(230,90,40,.8);}}',
+    '.m2-ricon{position:relative;width:calc(66px*var(--k));height:calc(74px*var(--k));flex:none;}',
+    '.m2-ricon i{position:absolute;right:-4px;bottom:-2px;font-style:normal;font-size:calc(26px*var(--k));filter:drop-shadow(0 1px 1px #fff);}',
+    '.m2-rb{flex:1;min-width:0;}',
+    '.m2-rn{font-size:calc(25px*var(--k));font-weight:900;color:#3b2410;}',
+    '.m2-rn em{font-style:normal;font-size:.72em;color:#9a7a52;margin-left:8px;font-weight:800;}',
+    '.m2-rd{font-size:calc(19px*var(--k));color:#6a5034;line-height:1.4;margin-top:2px;}',
+    '.m2-bar{display:flex;align-items:center;gap:10px;margin-top:5px;font-size:calc(18px*var(--k));font-weight:800;color:#7a4a1c;}',
+    '.m2-bar div{flex:1;height:calc(11px*var(--k));border-radius:99px;background:rgba(120,90,50,.18);overflow:hidden;}',
+    '.m2-bar div i{display:block;height:100%;background:linear-gradient(90deg,#f0a030,#ffd75e);}',
+    '.m2-rr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:calc(170px*var(--k));}',
+    '.m2-st{font-size:calc(20px*var(--k));font-weight:900;padding:calc(3px*var(--k)) calc(12px*var(--k));border-radius:999px;white-space:nowrap;}',
+    '.m2-st.run{background:#e8dcc4;color:#6a5034;}',
+    '.m2-st.done{background:#cfeec0;color:#2f6b1f;}',
+    '.m2-st.wait{background:#ffd9c9;color:#b23a12;}',
+    '.m2-rw{font-size:calc(19px*var(--k));font-weight:800;color:#6a4520;white-space:nowrap;}',
+    '.m2-rw.x{color:#c2185b;}',
+    '.m2-pin{font-family:inherit;font-weight:900;cursor:pointer;font-size:calc(18px*var(--k));padding:calc(3px*var(--k)) calc(10px*var(--k));border-radius:10px;border:1.5px solid #4f8fb0;background:#e6f5fb;color:#1f5a78;white-space:nowrap;}',
+    '.m2-pin.on{background:linear-gradient(#5ec3ec,#3a92c9);color:#fff;border-color:#2a6f99;}',
+    '.m2-claim{font-family:inherit;font-weight:900;cursor:pointer;font-size:calc(22px*var(--k));padding:calc(6px*var(--k)) calc(16px*var(--k));border-radius:12px;border:2px solid #2f8a3e;background:linear-gradient(#5fd36f,#2f9a42);color:#fff;position:relative;}',
+    '.m2-empty{font-size:calc(22px*var(--k));color:#8a6a45;text-align:center;padding:40px 10px;}',
+    '.m2-fab{position:absolute;z-index:4;right:44px;bottom:28px;font-size:calc(24px*var(--k));background:linear-gradient(#3e8fc4,#24648f);color:#fff;border-color:#174a6c;box-shadow:0 4px 0 #123c58,0 6px 14px rgba(0,0,0,.35);}',
+    /* 彈出視窗(近期成就/追蹤目標) */
+    '.m2-pop{position:absolute;inset:0;z-index:10;background:rgba(20,12,4,.55);display:flex;align-items:center;justify-content:center;}',
+    '.m2-pcard{width:min(1100px,86%);max-height:84%;display:flex;flex-direction:column;background:#f8edd3;border:4px solid #6b4426;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.6);padding:calc(18px*var(--k)) calc(24px*var(--k));box-sizing:border-box;}',
+    '.m2-ph{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:calc(30px*var(--k));font-weight:900;color:#5a3412;}',
+    '.m2-pb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}',
+    '.m2-pb .m2-row{cursor:pointer;}',
+    '.m2-hint{font-size:calc(19px*var(--k));color:#8a6a45;margin:4px 0 8px;}',
+    /* 手機橫放:高度只有 868 ⇒ 卡片名牌、下方三格壓扁一點 */
+    'body.gc-short .m2-book{top:14px;bottom:12px;padding-top:22px;}',
+    'body.gc-short .m2-cats{gap:10px 20px;}',
+    'body.gc-short .m2-cat img{aspect-ratio:520/300;}',
+    'body.gc-short .m2-foot{margin-top:10px;gap:18px;}',
+    'body.gc-short .m2-box{padding:8px 14px;}',
+    'body.gc-short .m2-earn .tsvg{width:62px;height:68px;}',
+    'body.gc-short .m2-rd{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}',
+    /* iPad:畫布比較高,分類卡排成 3＋2 ⇒ 圖可以放大 */
+    'html:not(.lxps-pcz) body.gc-tall .m2-cats{gap:calc(18px*var(--k)) 18px;}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-foot{height:auto;gap:16px 18px;grid-template-columns:1fr 1.6fr;}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-foot .m2-box{max-height:none;height:auto;align-self:stretch;}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-foot .m2-earnbox{grid-column:1 / -1;}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-earn .tsvg{width:calc(56px*var(--k));height:calc(62px*var(--k));}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-search input{width:calc(140px*var(--k));}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-tab{padding:calc(8px*var(--k)) calc(10px*var(--k));font-size:calc(21px*var(--k));}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-earn span{font-size:calc(16px*var(--k));}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-ring{width:calc(160px*var(--k));height:calc(160px*var(--k));}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-chest{width:calc(80px*var(--k));}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-left{width:34%;}',
+    'html:not(.lxps-pcz) body.gc-tall .m2-rr{min-width:calc(150px*var(--k));}'
+  ].join('\n');
+  document.head.appendChild(st);
+}
+function _m2RewardTxt(m){
+  const a = window._medalRewardAmt(m.id);
+  let s = '🔮' + a.crystals + '　💰' + a.coins.toLocaleString();
+  return s;
+}
+function _m2RowHtml(m, trk, showCat){
+  const cute = _m2Cute(), stt = _m2State(m), t = _m2Tier(m);
+  const p = (stt === 'run') ? _m2Prog(m) : null;
+  const pct = p ? Math.max(0, Math.min(100, Math.floor(p.n * 100 / p.need))) : 0;
+  const near = !!(p && pct >= 80);
+  const desc = (cute && m.cute) ? m.cute : m.desc;
+  const isTrk = trk.ids.indexOf(m.id) >= 0;
+  const xr = window._MEDAL_EXTRA_REWARD && window._MEDAL_EXTRA_REWARD[m.id];
+  const d = _medals[m.id];
+  let h = '<div class="m2-row' + (stt !== 'run' ? ' done' : (near ? ' near' : '')) + '" id="m2r-' + _m2Esc(m.id) + '" data-a="row" data-id="' + _m2Esc(m.id) + '">';
+  h += '<div class="m2-ricon">' + _m2TierSvg(t, stt === 'run') + '<i>' + m.icon + '</i></div>';
+  h += '<div class="m2-rb"><div class="m2-rn">' + _m2Esc(m.name) + '<em>' + _M2_TIER_NAME[t] + (showCat ? '・' + _m2Esc(m.cat) : '') + '</em></div>';
+  h += '<div class="m2-rd">' + _m2Esc(desc) + '</div>';
+  if(p) h += '<div class="m2-bar"><div><i style="width:' + pct + '%"></i></div>' + Math.min(p.n, p.need).toLocaleString() + ' / ' + p.need.toLocaleString() + '</div>';
+  else if(d && d.unlockedAt) h += '<div class="m2-bar" style="color:#5e8a3a">' + new Date(d.unlockedAt).toLocaleDateString('zh-TW') + (cute ? ' 拿到' : ' 達成') + '</div>';
+  h += '</div><div class="m2-rr">';
+  h += '<span class="m2-st ' + stt + '">' + (stt === 'done' ? '✅ 已完成' : (stt === 'wait' ? '⏳ 獎勵補發中' : (p ? '進行中' : '🔒 未達成'))) + '</span>';
+  h += '<span class="m2-rw">' + _m2RewardTxt(m) + '</span>';
+  if(xr) h += '<span class="m2-rw x">' + (d && d.urGiven ? '✅ ' : '🎁 ') + _m2Esc(xr.label) + '</span>';
+  if(stt === 'run' || isTrk) h += '<button class="m2-pin' + (isTrk ? ' on' : '') + '" data-a="pin" data-id="' + _m2Esc(m.id) + '">' + (isTrk ? '✔ 追蹤中' : '📌 追蹤') + '</button>';
+  h += '</div></div>';
+  return h;
+}
+function _m2ClassRowsHtml(sub){
+  const c = window._m2cls || { pending: [], claimed: [], at: 0 };
+  const cute = _m2Cute();
+  const dstr = function(t){ if(!t) return ''; const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  let h = '';
+  if(!c.at) return '<div class="m2-empty">📨 ' + (cute ? '正在看老師發的獎勵…' : '讀取老師發放的獎勵中…') + '</div>';
+  if(sub !== 'claimed'){
+    c.pending.forEach(function(rw){
+      const its = Array.isArray(rw.itemsLabel) ? rw.itemsLabel : [];
+      h += '<div class="m2-row near"><div class="m2-ricon">' + _m2TierSvg(4, false) + '<i>🎁</i></div><div class="m2-rb">'
+        + '<div class="m2-rn">' + _m2Esc(rw.merit || (cute ? '老師送你的獎勵' : '老師發放的獎勵')) + '</div>'
+        + '<div class="m2-rd">🎁 ' + _m2Esc(its.join('、') || '(獎勵內容)') + '</div></div>'
+        + '<div class="m2-rr"><span class="m2-st wait">還沒領</span><button class="m2-claim" data-a="claim">🎁 領取<span class="m2-dot"></span></button></div></div>';
+    });
+  }
+  if(sub !== 'pending'){
+    c.claimed.forEach(function(cl){
+      const its = Array.isArray(cl && cl.items) ? cl.items : [];
+      h += '<div class="m2-row done"><div class="m2-ricon">' + _m2TierSvg(cl && cl.merit ? 3 : 2, false) + '<i>🏅</i></div><div class="m2-rb">'
+        + '<div class="m2-rn">' + _m2Esc((cl && cl.merit) || (cute ? '老師送的獎勵' : '老師發放的獎勵')) + '</div>'
+        + '<div class="m2-rd">🎁 ' + _m2Esc(its.join('、') || '(獎勵內容)') + '</div>'
+        + (cl && cl.at ? '<div class="m2-bar" style="color:#5e8a3a">🕐 ' + dstr(cl.at) + (cute ? ' 領到' : ' 領取') + '</div>' : '') + '</div>'
+        + '<div class="m2-rr"><span class="m2-st done">✅ 已領取</span></div></div>';
+    });
+  }
+  return h || '<div class="m2-empty">' + (sub === 'pending' ? (cute ? '目前沒有要領的獎勵,繼續加油!' : '目前沒有待領取的獎勵。') : (cute ? '還沒有老師發的獎勵紀錄,上課表現好就會有喔!' : '尚無老師發放的獎勵紀錄。')) + '</div>';
+}
+function _m2HomeHtml(gs, trk, seen){
+  const cute = _m2Cute();
+  const all = MEDAL_DEFS, got = all.filter(function(m){ return _medals[m.id]; });
+  const tiers = [0, 0, 0, 0, 0], tiersAll = [0, 0, 0, 0, 0];
+  all.forEach(function(m){ const t = _m2Tier(m); tiersAll[t]++; if(_medals[m.id]) tiers[t]++; });
+  let cry = 0, coin = 0;
+  all.forEach(function(m){ const d = _medals[m.id]; if(d && d.rewarded === true){ const a = window._medalRewardAmt(m.id); cry += a.crystals; coin += a.coins; } });
+  // 最接近完成(有進度的系列裡百分比最高的)
+  let best = null, bp = -1;
+  all.forEach(function(m){ if(_medals[m.id]) return; const p = _m2Prog(m); if(!p || !p.need) return; const r = p.n / p.need; if(r > bp && r < 1){ bp = r; best = { m: m, p: p }; } });
+  const cls = window._m2cls || { pending: [], claimed: [] };
+  let h = '<div class="m2-head"><button class="m2-btn" data-a="close">← ' + (cute ? '回去' : '返回') + '</button>'
+    + '<div class="m2-title">🏅 ' + (cute ? '我的冒險手帳' : '冒險手帳') + '<small>' + (cute ? '收集獎章' : '獎章收集') + '</small></div><div class="m2-sp"></div>'
+    + '<button class="m2-recent" data-a="recent">⭐ ' + (cute ? '最近拿到' : '近期成就') + '</button>'
+    + '<label class="m2-search"><span>🔍</span><input id="m2-q" type="search" placeholder="' + (cute ? '找獎章' : '搜尋獎章') + '" value="' + _m2Esc(window._m2.q) + '" autocomplete="off"></label>'
+    + '<button class="m2-btn" data-a="trk">📌 ' + (cute ? '追蹤目標' : '追蹤目標') + ' <b>' + trk.ids.length + '/' + _MEDAL_TRACK_MAX + '</b></button></div>';
+  h += '<div class="m2-sec">' + (cute ? '📖 點分類看看有哪些獎章' : '📖 獎章分類') + '</div>';
+  h += '<div class="m2-cats">';
+  gs.forEach(function(g){
+    let sub, dot, pc = -1;
+    if(g.k === 'class'){ sub = (cute ? '領過 ' : '已領 ') + cls.claimed.length + ' 份' + (cls.pending.length ? '・待領 ' + cls.pending.length : ''); dot = cls.pending.length > 0; }
+    else { const ms = _m2MedalsOf(g, ''), n = ms.filter(function(m){ return _medals[m.id]; }).length; sub = n + ' / ' + ms.length; pc = ms.length ? Math.round(n * 100 / ms.length) : 0; dot = _m2Dot(ms, seen); }
+    h += '<div class="m2-cat" data-a="cat" data-g="' + g.k + '"><img src="ui/medal/cat_' + g.k + '.webp" alt="" draggable="false">'
+      + '<div class="m2-stamp">' + g.icon + '</div>' + (dot ? '<span class="m2-dot"></span>' : '')
+      + '<div class="m2-plate"><b>' + g.name + '</b>' + (pc >= 0 ? '<div class="m2-pbar"><i style="width:' + pc + '%"></i></div>' : '') + '<span>' + sub + '</span></div></div>';
+  });
+  h += '</div><div class="m2-foot">';
+  const pct = all.length ? got.length / all.length : 0, R = 44, L = 2 * Math.PI * R;
+  h += '<div class="m2-box"><div class="m2-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="' + R + '" fill="#fff8e6" stroke="#e2cfa8" stroke-width="9"/>'
+    + '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="url(#m2rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (L * pct).toFixed(1) + ' ' + L.toFixed(1) + '"/>'
+    + '<defs><linearGradient id="m2rg"><stop offset="0" stop-color="#f0a030"/><stop offset="1" stop-color="#e0533a"/></linearGradient></defs></svg>'
+    + '<div class="t"><b>' + got.length + '</b><span>/ ' + all.length + '</span></div></div>'
+    + '<div><div class="m2-lbl">' + (cute ? '收集進度' : '總收集進度') + '</div><div class="m2-big">' + Math.floor(pct * 100) + '%</div></div></div>';
+  h += '<div class="m2-box"><img class="m2-chest" src="ui/advhome/ic/treasure.webp" alt=""><div style="min-width:0;flex:1">'
+    + '<div class="m2-lbl">' + (cute ? '獎章送你的獎勵' : '獎章累計獎勵') + '</div><div class="m2-big">🔮 ' + cry + '　💰 ' + coin.toLocaleString() + '</div>';
+  if(best) h += '<div class="m2-next" data-a="go" data-id="' + _m2Esc(best.m.id) + '"><div class="m2-sm"><b>' + (cute ? '快完成了:' : '下一個目標:') + _m2Esc(best.m.name) + '</b>　' + Math.min(best.p.n, best.p.need).toLocaleString() + ' / ' + best.p.need.toLocaleString() + '</div><div class="m2-sm">' + (cute ? '完成可以拿 ' : '完成可得 ') + _m2RewardTxt(best.m) + '</div></div>';
+  h += '</div></div>';
+  h += '<div class="m2-box m2-earnbox"><div style="flex:none"><div class="m2-lbl">' + (cute ? '拿到的獎章' : '已獲得') + '</div><div class="m2-sm">' + (cute ? '銅→銀→金→彩<br>越亮越難拿' : '銅・銀・金・彩<br>四種等級') + '</div></div><div class="m2-earn">';
+  [1, 2, 3, 4].forEach(function(t){ h += '<div><div class="tsvg">' + _m2TierSvg(t, false) + '</div><b>' + tiers[t] + '</b><span>' + _M2_TIER_NAME[t] + '・共 ' + tiersAll[t] + '</span></div>'; });
+  h += '</div></div></div>';
+  return h;
+}
+function _m2CatHtml(gs, trk, seen){
+  const cute = _m2Cute(), S = window._m2;
+  const q = String(S.q || '').trim().toLowerCase();
+  const g = _m2GroupOf(S.g);
+  let h = '<div class="m2-head"><button class="m2-btn" data-a="home">← ' + (cute ? '手帳' : '總覽') + '</button><div class="m2-tabs">';
+  const cls = window._m2cls || { pending: [], claimed: [] };
+  gs.forEach(function(x){
+    const dot = x.k === 'class' ? cls.pending.length > 0 : _m2Dot(_m2MedalsOf(x, ''), seen);
+    h += '<button class="m2-tab' + (!q && x.k === g.k ? ' on' : '') + '" data-a="cat" data-g="' + x.k + '">' + x.icon + ' ' + x.name + (dot ? '<span class="m2-dot"></span>' : '') + '</button>';
+  });
+  h += '</div><label class="m2-search"><span>🔍</span><input id="m2-q" type="search" placeholder="' + (cute ? '找獎章' : '搜尋獎章') + '" value="' + _m2Esc(S.q) + '" autocomplete="off"></label></div>';
+  h += '<div class="m2-main"><div class="m2-left"><img src="ui/medal/cat_' + g.k + '.webp" alt="" draggable="false">';
+  let list = [], head = '';
+  if(g.k === 'class'){
+    h += '<div class="m2-ltitle">' + g.icon + ' ' + g.name + '<small>' + (cute ? '上課表現好,老師送的獎勵' : '老師發放的表現優良獎勵') + '</small></div><div class="m2-subs">';
+    [['', '全部', cls.pending.length + cls.claimed.length], ['pending', cute ? '還沒領' : '待領取', cls.pending.length], ['claimed', cute ? '領過的' : '已領取紀錄', cls.claimed.length]].forEach(function(s){
+      h += '<div class="m2-sub' + (S.sub === s[0] ? ' on' : '') + '" data-a="sub" data-s="' + s[0] + '">' + s[1] + (s[0] === 'pending' && s[2] ? '<span class="m2-dot"></span>' : '') + '<span class="n">' + s[2] + '</span></div>';
+    });
+    h += '</div></div><div class="m2-right"><div class="m2-rhead">' + (cute ? '按「領取」會打開 GM 獎勵箱' : '「領取」會開啟 GM 獎勵箱,確認後才會收到') + '</div><div class="m2-list">' + _m2ClassRowsHtml(S.sub) + '</div></div></div>';
+  } else {
+    const ms = _m2MedalsOf(g, '');
+    h += '<div class="m2-ltitle">' + g.icon + ' ' + g.name + '<small>' + ms.filter(function(m){ return _medals[m.id]; }).length + ' / ' + ms.length + '</small></div><div class="m2-subs">';
+    const subRow = function(key, label, arr){
+      return '<div class="m2-sub' + (!q && S.sub === key ? ' on' : '') + '" data-a="sub" data-s="' + _m2Esc(key) + '">' + label + (_m2Dot(arr, seen) ? '<span class="m2-dot"></span>' : '') + '<span class="n">' + arr.filter(function(m){ return _medals[m.id]; }).length + '/' + arr.length + '</span></div>';
+    };
+    h += subRow('', cute ? '全部' : '全部', ms);
+    g.subs.forEach(function(s){ h += subRow(s, _medalCatIcon(s) + ' ' + _m2Esc(s), _m2MedalsOf(g, s)); });
+    h += '</div></div>';
+    if(q){
+      list = MEDAL_DEFS.filter(function(m){ return (m.name + ' ' + m.desc + ' ' + (m.cute || '') + ' ' + m.cat).toLowerCase().indexOf(q) >= 0; });
+      head = '🔍「' + _m2Esc(S.q) + '」' + (cute ? '找到 ' : '搜尋結果 ') + list.length + (cute ? ' 個' : ' 筆');
+    } else {
+      list = _m2MedalsOf(g, S.sub);
+      head = (S.sub ? _m2Esc(S.sub) : g.name) + '　' + list.filter(function(m){ return _medals[m.id]; }).length + ' / ' + list.length;
+      _m2MarkSeen(list);
+    }
+    // 排序:補發中 → 快完成(黃底) → 有進度 → 其他未達成 → 已完成;同類照原本順序
+    const rank = function(m){ const s = _m2State(m); if(s === 'wait') return 0; if(s === 'done') return 5; const p = _m2Prog(m); if(!p) return 3; return (p.n / p.need >= 0.8) ? 1 : 2; };
+    const idx = {}; MEDAL_DEFS.forEach(function(m, i){ idx[m.id] = i; });
+    list = list.slice().sort(function(a, b){ return (rank(a) - rank(b)) || (idx[a.id] - idx[b.id]); });
+    h += '<div class="m2-right"><div class="m2-rhead">' + head + '<span style="margin-left:auto;font-size:.85em">' + (cute ? '🟨 黃色 = 快完成了' : '🟨 黃底 = 接近完成') + '</span></div><div class="m2-list">';
+    h += list.length ? list.map(function(m){ return _m2RowHtml(m, trk, !!q); }).join('') : '<div class="m2-empty">' + (cute ? '找不到耶,換個字試試看' : '沒有符合的獎章') + '</div>';
+    h += '</div></div></div>';
+  }
+  h += '<button class="m2-btn m2-fab" data-a="trk">📌 ' + (cute ? '追蹤目標' : '追蹤目標') + ' ' + trk.ids.length + '/' + _MEDAL_TRACK_MAX + '</button>';
+  return h;
+}
+function _m2PopHtml(trk){
+  const cute = _m2Cute(), S = window._m2;
+  if(S.pop === 'recent'){
+    const rec = MEDAL_DEFS.filter(function(m){ return _medals[m.id] && _medals[m.id].unlockedAt; })
+      .sort(function(a, b){ return (_medals[b.id].unlockedAt || 0) - (_medals[a.id].unlockedAt || 0); }).slice(0, 12);
+    return '<div class="m2-pop" data-a="popx"><div class="m2-pcard" data-a="none"><div class="m2-ph">⭐ ' + (cute ? '最近拿到的獎章' : '近期成就') + '<span class="m2-sp"></span><button class="m2-btn" data-a="popx">✕ ' + (cute ? '關掉' : '關閉') + '</button></div>'
+      + '<div class="m2-hint">' + (cute ? '點一下會跳到那個獎章' : '點選可跳到該獎章') + '</div><div class="m2-pb">'
+      + (rec.length ? rec.map(function(m){ return _m2RowHtml(m, trk, true).replace('data-a="row"', 'data-a="go"'); }).join('') : '<div class="m2-empty">' + (cute ? '還沒有拿到獎章,去冒險吧!' : '尚未獲得獎章') + '</div>')
+      + '</div></div></div>';
+  }
+  if(S.pop === 'trk'){
+    const ms = trk.ids.map(function(id){ return MEDAL_DEFS.find(function(m){ return m.id === id; }); }).filter(Boolean);
+    return '<div class="m2-pop" data-a="popx"><div class="m2-pcard" data-a="none"><div class="m2-ph">📌 ' + (cute ? '我在追的目標' : '追蹤目標') + ' ' + ms.length + '/' + _MEDAL_TRACK_MAX + '<span class="m2-sp"></span><button class="m2-btn" data-a="popx">✕ ' + (cute ? '關掉' : '關閉') + '</button></div>'
+      + '<div class="m2-hint">' + (cute ? '最多追 3 個,冒險首頁也看得到進度。按「✔ 追蹤中」可以取消' : '最多 3 個,追蹤中的目標會顯示在冒險首頁。按「✔ 追蹤中」可取消') + '</div><div class="m2-pb">'
+      + (ms.length ? ms.map(function(m){ return _m2RowHtml(m, trk, true).replace('data-a="row"', 'data-a="go"'); }).join('') : '<div class="m2-empty">' + (cute ? '還沒追蹤,在獎章右邊按「📌 追蹤」就可以加進來' : '尚未追蹤。點獎章右側的「📌 追蹤」即可加入') + '</div>')
+      + '</div></div></div>';
+  }
+  return '';
+}
+function _m2Render(){
+  const ov = document.getElementById('medal-page-overlay');
+  const el = document.getElementById('medal-page-content');
+  if(!ov || !el) return false;
+  _m2Css();
+  ov.classList.add('mdl2');
+  let root = el.querySelector(':scope > .m2-root');
+  if(!root){ el.innerHTML = '<div class="m2-root"></div>'; root = el.firstChild; _m2Bind(root); }
+  const keepScroll = {};
+  root.querySelectorAll('.m2-list,.m2-subs,.m2-pb').forEach(function(x){ keepScroll[x.className] = x.scrollTop; });
+  const hadFocus = document.activeElement && document.activeElement.id === 'm2-q';
+  const selS = hadFocus ? document.activeElement.selectionStart : 0;
+  const gs = _m2Groups(), trk = _medalTrackGet(), seen = _m2Seen();
+  _m2ClassFetch();
+  const isCat = window._m2.view === 'cat' || !!String(window._m2.q || '').trim();
+  let h = '<div class="m2-book' + (isCat ? ' cv' : '') + '">' + (isCat ? _m2CatHtml(gs, trk, seen) : _m2HomeHtml(gs, trk, seen)) + '</div>' + _m2PopHtml(trk);
+  try{ _m2TopReserve(root); }catch(_){}
+  root.innerHTML = h;
+  root.querySelectorAll('.m2-list,.m2-subs,.m2-pb').forEach(function(x){ if(keepScroll[x.className] != null && !window._m2.resetScroll) x.scrollTop = keepScroll[x.className]; });
+  window._m2.resetScroll = false;
+  if(hadFocus){ const q = document.getElementById('m2-q'); if(q){ q.focus(); try{ q.setSelectionRange(selS, selS); }catch(_){} } }
+  // 舊 PNG 退回(不支援 WebP 的舊 iPad)
+  try{ if(window._lxpsPngAlt) root.querySelectorAll('img').forEach(function(im){ const u = window._lxpsPngAlt(im.getAttribute('src')); if(u && u !== im.getAttribute('src')) im.src = u; }); }catch(_){}
+  return true;
+}
+// 畫面右上角的系統按鈕列(全螢幕/影音設定/存檔…)固定在 #gc 外面、會蓋到手帳標題列 ⇒ 量它的下緣,手帳整本往下讓開
+//   (用 <style> 設變數,不寫在元素 inline:iPad 的 pxscale 會把 inline px 乘倍率)
+function _m2TopReserve(root){
+  const gc = document.getElementById('gc'), cb = document.getElementById('ctrl-bar');
+  if(!gc) return;
+  const gr = gc.getBoundingClientRect(), sc = gr.width / 1920 || 1;
+  let top = 26;
+  if(cb && cb.offsetParent !== null){
+    const r = cb.getBoundingClientRect();
+    if(r.height > 0 && r.left > gr.left + gr.width * 0.3) top = Math.max(26, Math.round((r.bottom - gr.top) / sc + 12));
+  }
+  let st = document.getElementById('lxps-mdl2-top');
+  if(!st){ st = document.createElement('style'); st.id = 'lxps-mdl2-top'; document.head.appendChild(st); }
+  const txt = '#medal-page-overlay.mdl2{--m2top:' + top + 'px;}';
+  if(st.textContent !== txt) st.textContent = txt;
+}
+function _m2Do(a, t){
+  const S = window._m2;
+  const snd = function(n){ try{ playSfx(n, 0.4); }catch(_){} };
+  if(a === 'close'){ snd('sfx-cancel'); closeMedalPage(); return; }
+  if(a === 'home'){ snd('sfx-cancel'); S.view = 'home'; S.q = ''; _m2Render(); return; }
+  if(a === 'cat'){ snd('sfx-sel'); S.view = 'cat'; S.g = t.getAttribute('data-g'); S.sub = ''; S.q = ''; S.resetScroll = true; _m2Render(); return; }
+  if(a === 'sub'){ snd('sfx-sel'); S.sub = t.getAttribute('data-s') || ''; S.q = ''; S.resetScroll = true; _m2Render(); return; }
+  if(a === 'recent' || a === 'trk'){ snd('sfx-gentle'); S.pop = a; _m2Render(); return; }
+  if(a === 'popx'){ snd('sfx-cancel'); S.pop = ''; _m2Render(); return; }
+  if(a === 'pin'){ window._medalTrackToggle(t.getAttribute('data-id')); try{ window._m2HomeTrackPaint(); }catch(_){} return; }
+  if(a === 'claim'){ snd('sfx-sel'); if(typeof openRedeemDialog === 'function'){ openRedeemDialog(); if(window._m2cls) window._m2cls.at = 0; } return; }
+  if(a === 'go'){
+    const id = t.getAttribute('data-id'), m = MEDAL_DEFS.find(function(x){ return x.id === id; });
+    if(!m) return;
+    const g = _m2Groups().find(function(x){ return x.subs.indexOf(m.cat) >= 0; });
+    snd('sfx-sel'); S.pop = ''; S.q = ''; S.view = 'cat'; S.g = g ? g.k : 'quiz'; S.sub = m.cat; S.resetScroll = true; _m2Render();
+    const r = document.getElementById('m2r-' + id);
+    if(r){ try{ r.scrollIntoView({ block: 'center' }); }catch(_){} r.classList.add('flash'); }
+  }
+}
+function _m2Bind(root){
+  root.addEventListener('click', function(e){
+    if(root._m2TouchAt && Date.now() - root._m2TouchAt < 600) return;   // 觸控已在 touchend 處理過
+    const t = e.target.closest('[data-a]'); if(!t || !root.contains(t)) return;
+    const a = t.getAttribute('data-a');
+    if(a === 'none' || a === 'row') return;
+    if(a === 'popx' && t.classList.contains('m2-pop') && e.target !== t) return;
+    _m2Do(a, t);
+  });
+  // ★ 觸控:遊戲本體會擋畫面最上/最下邊緣的 touchstart(不產生 click)⇒ 按鈕一律在 touchend 自己觸發;有滑動就不算點
+  let sx = 0, sy = 0, moved = false, started = false;
+  root.addEventListener('touchstart', function(e){ const p = e.touches[0]; sx = p.clientX; sy = p.clientY; moved = false; started = true; }, { passive: true });
+  root.addEventListener('touchmove', function(e){ const p = e.touches[0]; if(Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10) moved = true; }, { passive: true });
+  root.addEventListener('touchend', function(e){
+    const wasStarted = started; started = false;
+    if(moved) return;
+    const t = e.target.closest && e.target.closest('[data-a],input'); if(!t || !root.contains(t)) return;
+    if(t.tagName === 'INPUT'){ if(!wasStarted){ try{ t.focus(); }catch(_){} } return; }
+    const a = t.getAttribute('data-a');
+    if(a === 'none' || a === 'row') return;
+    if(a === 'popx' && t.classList.contains('m2-pop') && e.target !== t) return;
+    root._m2TouchAt = Date.now();
+    try{ e.preventDefault(); }catch(_){}
+    _m2Do(a, t);
+  });
+  let qt = 0;
+  root.addEventListener('input', function(e){
+    if(e.target.id !== 'm2-q') return;
+    clearTimeout(qt);
+    const v = e.target.value;
+    qt = setTimeout(function(){ window._m2.q = v; if(String(v).trim()){ window._m2.view = 'cat'; if(window._m2.g === 'class') window._m2.g = 'quiz'; } window._m2.resetScroll = true; _m2Render(); }, 250);
+  });
+}
+// ── 冒險首頁:追蹤中的目標(1~3 個)進度 ──
+window._m2HomeTrackPaint = function(){
+  try{
+    const host = document.getElementById('adventure-overlay');
+    if(!host) return;
+    let box = document.getElementById('m2-hometrk');
+    const trk = _medalTrackGet();
+    if(window._LXPS_MDL2_OFF === true || !trk.ids.length){ if(box) box.remove(); return; }
+    if(!box){
+      box = document.createElement('div'); box.id = 'm2-hometrk';
+      host.appendChild(box);
+      box.addEventListener('click', function(){ try{ playSfx('sfx-gentle', 0.5); }catch(_){} window._m2.view = 'home'; window._m2.pop = 'trk'; openMedalPage(); });
+      box.addEventListener('touchend', function(e){ try{ e.preventDefault(); }catch(_){} box.click(); });
+    }
+    if(!document.getElementById('lxps-m2ht-css')){
+      const st = document.createElement('style'); st.id = 'lxps-m2ht-css';
+      st.textContent = '#m2-hometrk{position:absolute;z-index:30;right:300px;top:190px;width:330px;padding:10px 12px;border-radius:14px;cursor:pointer;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;'
+        + 'background:linear-gradient(160deg,rgba(248,237,211,.95),rgba(232,214,176,.95));border:2px solid #8a6238;box-shadow:0 6px 16px rgba(0,0,0,.45);color:#3b2a18;}'
+        + '#m2-hometrk .h{font-size:18px;font-weight:900;color:#6a3d14;margin-bottom:6px;}'
+        + '#m2-hometrk .r{display:flex;align-items:center;gap:8px;margin-top:6px;}'
+        + '#m2-hometrk .r .ic{width:34px;height:38px;flex:none;}'
+        + '#m2-hometrk .r .b{flex:1;min-width:0;}'
+        + '#m2-hometrk .r .n{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
+        + '#m2-hometrk .r .p{font-size:13px;font-weight:800;color:#7a4a1c;display:flex;align-items:center;gap:6px;}'
+        + '#m2-hometrk .r .p div{flex:1;height:7px;border-radius:9px;background:rgba(120,90,50,.2);overflow:hidden;}'
+        + '#m2-hometrk .r .p div i{display:block;height:100%;background:linear-gradient(90deg,#f0a030,#ffd75e);}'
+        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk{width:520px;top:200px;padding:14px 18px;}'
+        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk .h{font-size:30px;}html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .n{font-size:27px;}html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .p{font-size:22px;}'
+        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .ic{width:54px;height:60px;}html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .p div{height:12px;}'
+        + 'body.gc-short #m2-hometrk{width:400px;top:105px;padding:6px 12px;}body.gc-short #m2-hometrk .h{font-size:22px;margin-bottom:2px;}body.gc-short #m2-hometrk .r{margin-top:3px;}body.gc-short #m2-hometrk .r .n{font-size:20px;}body.gc-short #m2-hometrk .r .p{font-size:16px;}body.gc-short #m2-hometrk .r .ic{width:38px;height:42px;}'
+        + '#adventure-overlay:not(.advB) #m2-hometrk{display:none;}';
+      document.head.appendChild(st);
+    }
+    const cute = _m2Cute();
+    let h = '<div class="h">📌 ' + (cute ? '我在追的目標' : '追蹤目標') + '</div>';
+    trk.ids.forEach(function(id){
+      const m = MEDAL_DEFS.find(function(x){ return x.id === id; }); if(!m) return;
+      const stt = _m2State(m), p = stt === 'run' ? _m2Prog(m) : null;
+      const pct = p ? Math.max(0, Math.min(100, Math.floor(p.n * 100 / p.need))) : (stt === 'run' ? 0 : 100);
+      h += '<div class="r"><div class="ic">' + _m2TierSvg(_m2Tier(m), stt === 'run') + '</div><div class="b"><div class="n">' + m.icon + ' ' + _m2Esc(m.name) + '</div>'
+        + '<div class="p"><div><i style="width:' + pct + '%"></i></div>' + (stt !== 'run' ? (cute ? '✅ 完成' : '✅ 已達成') : (p ? Math.min(p.n, p.need).toLocaleString() + '/' + p.need.toLocaleString() : (cute ? '加油中' : '進行中'))) + '</div></div></div>';
+    });
+    if(box._h !== h){ box._h = h; box.innerHTML = h; }
+  }catch(e){ console.warn('[獎章追蹤首頁] 失敗', e); }
+};
+setInterval(function(){ try{ const ao = document.getElementById('adventure-overlay'); if(ao && ao.style.display !== 'none') window._m2HomeTrackPaint(); }catch(_){} }, 2500);
 
 // ── 初始化 ──
 _loadMedals();
