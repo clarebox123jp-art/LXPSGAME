@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.3.2' };   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.0' };   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -714,7 +714,25 @@ K.helpHtml = function(k, style){ var h = K.layerHelp[k]; if(!h) return ''; retur
    ③曲線內插:點跟點之間不是直線,而是穿過中點的二次曲線,快速畫圓也不會出現折角
    ④輸出等距的小段 onSeg(a,b);每個點帶 p(0~1)、t(傾斜 0~1)、d(從起筆算起的距離)
    濾波器本身沒有亂數 ⇒ 同一串輸入重播結果完全一樣(收筆時「頭尾變細」要整筆重畫用) */
+/* ★ v1.4.0(2026-12-10・老師「感應筆觸壓力更精準」)筆壓個人化校正(這台裝置,localStorage mgpk_prcal):
+   每個人、每支筆「用力」的壓力不一樣(Apple Pencil 一般寫字常只到 0.5~0.6,繪圖板容易到 1)⇒ 記每筆最大壓力的移動平均 hi,
+   map(pr) = pr ÷ (hi × 1.1) 再夾在 0~1 ⇒ 平常用力就能畫到最粗/最濃,輕輕畫仍然細淡;hi 限制在 0.45~1(不會因為一兩筆特別輕就變得超敏感)。 */
+K.prCal = (function(){ var C = { hi: 0.85, n: 0 };
+  try{ var o = JSON.parse(localStorage.getItem('mgpk_prcal') || 'null'); if(o && o.hi > 0) { C.hi = clamp(+o.hi, 0.45, 1); C.n = +o.n || 0; } }catch(e){}
+  return { map: function(pr, hi){ return clamp(pr / Math.max(0.4, (hi || C.hi) * 1.1), 0, 1); },
+    learn: function(pk){ if(!(pk > 0.05)) return; var w = C.n < 10 ? 0.3 : 0.08; C.hi = clamp(C.hi + (pk - C.hi) * w, 0.45, 1); C.n++; try{ localStorage.setItem('mgpk_prcal', JSON.stringify({ hi: Math.round(C.hi * 1000) / 1000, n: C.n })); }catch(e){} },
+    get: function(){ return C.hi; }, reset: function(){ C.hi = 0.85; C.n = 0; try{ localStorage.removeItem('mgpk_prcal'); }catch(e){} } }; })();
+/* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷,使其更如名稱般的手感與視覺效果」)各筆刷的筆壓手感表(兩邊共用):
+   w = [最輕時粗細比例, 最重]、a = [最輕時濃淡比例, 最重];例:麥克筆是毛氈頭,壓力幾乎不改粗細也不改濃淡;水彩、毛筆壓下去筆毛散開變粗;噴槍壓力 = 出墨量 */
+K.FEEL = {
+  pencil: { w: [0.55, 1.05], a: [0.3, 1] }, charcoal: { w: [0.45, 1.1], a: [0.25, 1] }, pastel: { w: [0.6, 1.05], a: [0.35, 1] }, crayon: { w: [0.65, 1.05], a: [0.4, 1] },
+  marker: { w: [0.88, 1], a: [1, 1] }, mround: { w: [0.85, 1], a: [1, 1] }, mflat: { w: [0.92, 1], a: [1, 1] },
+  water: { w: [0.35, 1.15], a: [0.45, 1] }, ink: { w: [0.2, 1.2], a: [1, 1] }, air: { w: [0.8, 1.05], a: [0.12, 1] },
+  eraser: { w: [0.4, 1], a: [1, 1] }, neon: { w: [0.5, 1.1], a: [1, 1] }, rainbow: { w: [0.45, 1.05], a: [1, 1] }, mirror: { w: [0.45, 1.05], a: [1, 1] },
+  def: { w: [0.25, 1], a: [0.3, 1] } };
+K.feel = function(kind, p){ var f = K.FEEL[kind] || K.FEEL.def; p = clamp(p == null ? 1 : p, 0, 1); return { w: f.w[0] + (f.w[1] - f.w[0]) * p, a: f.a[0] + (f.a[1] - f.a[0]) * p }; };
 K.stroke = function(o){
+  if(!o.calHi) o.calHi = K.prCal.get();   /* ★ v1.4.0 整筆用同一個校正值(收筆重畫頭尾變細時結果一樣) */
   var F = { raw: [], sm: null, prev: null, mid: null, last: null, d: 0, ps: null, ts: 0, tl: null, vp: 1, ended: false };
   var k = clamp(o.sl || 0, 0, 1) * 0.9, gm = o.gamma || 1, step = o.step || 2;
   /* ★ v1.2.2(2026-12-02 11:32・老師「防抖功能看起來沒有實質作用?再讓他更有感一些」)
@@ -726,7 +744,12 @@ K.stroke = function(o){
   var slv = clamp(o.sl || 0, 0, 1), tau = slv > 0 ? 6 + 260 * Math.pow(slv, 1.6) : 0, rope = slv > 0 ? slv * 14 / Math.max(0.05, o.scr || 1) : 0;
   function pz(pr, x, y, t){
     var p, dt, v;
-    if(o.pen && pr > 0){ F.anyP = true; K.penPr = true; F.ps = F.ps == null ? pr : F.ps + (pr - F.ps) * 0.45; p = Math.pow(clamp(F.ps, 0.01, 1), gm); return p; }
+    /* ★ v1.4.0(2026-12-10・老師「感應筆觸壓力更精準」)①筆壓平滑改看時間(時間常數 9ms):Apple Pencil 240Hz、繪圖板 100Hz 反應一樣快(舊版每點固定追 45%,點少的裝置慢半拍)
+       ②個人化校正 K.prCal:記住這台筆平常用力時的壓力,輕畫的人也拿得到全範圍;剛下筆頭 2 點直接用(輕點也準) */
+    if(o.pen && pr > 0){ F.anyP = true; K.penPr = true; var cp = K.prCal.map(pr, o.calHi); F.pk = Math.max(F.pk || 0, pr);
+      F.pn = (F.pn || 0) + 1;
+      if(F.ps == null || F.pn <= 2) F.ps = cp; else { dt = clamp(t - (F.pt || t), 1, 40); F.ps += (cp - F.ps) * (1 - Math.exp(-dt / 9)); }
+      F.pt = t; p = Math.pow(clamp(F.ps, 0.01, 1), gm); return p; }
     /* ★ v1.2.8(2026-12-03・老師「Mac 電腦有時只能用滑鼠畫,無法用繪圖板和觸控筆」)— 根因:Mac 上繪圖板驅動有時(睡眠喚醒後、某些板子/瀏覽器)
        只回報「是筆」但壓力一直是 0 ⇒ 上面 v1.2.0 的規則把整筆畫成 0.1 粗細,幾乎看不到 = 畫不出來。
        改成:這台還沒收到過任何筆壓,或這一筆已經連續 6 點以上都是 0 ⇒ 當成「沒有筆壓的筆」,跟滑鼠一樣畫(有開速度模擬就用速度) */
@@ -760,6 +783,7 @@ K.stroke = function(o){
     ctrl({ x: F.sm.x, y: F.sm.y, p: F.sm.p, t: F.sm.t });
   };
   F.end = function(){
+    if(!F.ended && F.pk && !o.replay && F.pn >= 6) K.prCal.learn(F.pk);   /* ★ v1.4.0 這一筆夠長才拿來校正(點一下不算) */
     if(F.ended || !F.sm) { F.ended = true; return; } F.ended = true;
     var r = F.raw[F.raw.length - 1], i;
     if(k > 0 && r){ for(i = 1; i <= 4; i++) ctrl(   /* ★ v1.2.2 拉繩+慢追後落後較多,一樣分 4 段追上 */{ x: F.sm.x + (r[0] - F.sm.x) * i / 4, y: F.sm.y + (r[1] - F.sm.y) * i / 4, p: F.sm.p, t: F.sm.t }); }   /* 防抖收筆:追上最後一點 */
@@ -951,7 +975,7 @@ K.mixer = function(o){
   return M;
 };
 /* 重播:把一筆的原始輸入重新跑一次(收筆時套「頭尾變細」整筆重畫) */
-K.strokeReplay = function(raw, o){ var f = K.stroke(o), i; for(i = 0; i < raw.length; i++) f.add(raw[i][0], raw[i][1], raw[i][2], raw[i][3], raw[i][4]); f.end(); return f; };
+K.strokeReplay = function(raw, o){ o.replay = 1; var f = K.stroke(o), i; for(i = 0; i < raw.length; i++) f.add(raw[i][0], raw[i][1], raw[i][2], raw[i][3], raw[i][4]); f.end(); return f; };
 /* 筆的傾斜 0(直立)~1(躺平):Safari 用 altitudeAngle,Chrome/Edge 用 tiltX/tiltY */
 K.tiltOf = function(e){ if(!e || e.pointerType !== 'pen') return 0; if(typeof e.altitudeAngle === 'number' && e.altitudeAngle > 0) return clamp(1 - e.altitudeAngle / (Math.PI / 2), 0, 1);
   var tx = e.tiltX || 0, ty = e.tiltY || 0; if(!tx && !ty) return 0; return clamp(Math.sqrt(tx * tx + ty * ty) / 70, 0, 1); };
