@@ -9795,7 +9795,15 @@
   //   hist = 解鎖帳本(陣列,元素含 name/at/source/swapFrom/urSwap);isGm(name, rec) 回傳是否老師直接發。
   //   回傳 'gm' | 'ticket' | 'unknown'。
   // ════════════════════════════════════════════════════════════════════
-  window._lxpsURSwapOrigin = function(hist, name, isGm, beforeAt, depth){
+  // ★ v5.688.0(2026-12-10・老師「蔡智丞的ur轉換後兩隻都不見了」)
+  //   根因:往回追替換鏈只看解鎖流水帳(最多 300 筆,舊紀錄會被擠掉),而且只看換出那隻「最後一筆」紀錄。
+  //   蔡智丞:7/14 用 UR 自選卷選了奧汀、魔劍姬 → 魔劍姬換月讀換天照、奧汀換究極神兵。
+  //     魔劍姬的自選卷紀錄已被擠掉、奧汀最後一筆是 11/12 的「舊帳號沿用」⇒ 兩條鏈都追成 unknown ⇒ 天照、究極被當來路不明暫扣。
+  //   修法:流水帳追不到時,改看本人「永久擁有證明」(heroOwnLedger,不會被擠掉、要本人 uid):
+  //     換出那隻在替換之前,證明上有本人的「UR 自選卷 / 老師發放」實際獲得,
+  //     而且晚於它在替換前最後一次「不是被替換卷換掉」的移除 ⇒ 承接該來源。
+  //   led = { h: 證明.h, u12: uid 前 12 碼 }(選填;沒給 ⇒ 行為和舊版一模一樣)。
+  window._lxpsURSwapOrigin = function(hist, name, isGm, beforeAt, depth, led){
     try{
       depth = depth | 0; if(depth > 8) return 'unknown';
       var lim = (typeof beforeAt === 'number' && beforeAt > 0) ? beforeAt : Infinity;
@@ -9809,12 +9817,41 @@
         if(!rec || at >= (+rec.at || 0)) rec = e;
       });
       if(typeof isGm === 'function' && isGm(name, rec)) return 'gm';
-      if(!rec) return 'unknown';
-      var src = String(rec.source || '');
+      var src = rec ? String(rec.source || '') : '';
       if(src === 'ticket_ur_pick') return 'ticket';
-      if(src === 'ticket_ur_swap' && rec.swapFrom) return window._lxpsURSwapOrigin(hist, String(rec.swapFrom), isGm, +rec.at || 0, depth + 1);
+      if(src === 'ticket_ur_swap' && rec.swapFrom) return window._lxpsURSwapOrigin(hist, String(rec.swapFrom), isGm, +rec.at || 0, depth + 1, led);
+      var lo = window._lxpsURSwapLedgerOrigin(hist, name, lim, led);
+      if(lo) return lo;
       return 'unknown';
     }catch(_){ return 'unknown'; }
+  };
+  // ★ v5.688.0 替換鏈的永久擁有證明備援(見上):回傳 'ticket' | 'gm' | ''
+  window._lxpsURSwapLedgerOrigin = function(hist, name, lim, led){
+    try{
+      if(!led || !led.h || typeof led.h !== 'object') return '';
+      var u12 = String(led.u12 || '').slice(0, 12);
+      var le = led.h[name];
+      if(!le || !u12 || !le.u || String(le.u).slice(0, 12) !== u12) return '';   // 一定要本人的證明
+      // 替換前最後一次「不是被替換卷換掉」的移除
+      var rem = 0, swapAt = {};
+      (Array.isArray(hist) ? hist : []).forEach(function(e){
+        if(!e || e.name !== name) return;
+        if(e.uid && String(e.uid).slice(0, 12) !== u12) return;
+        var a = +e.at || 0, s = String(e.source || '');
+        if(s === 'admin_delete' && (e.urSwap || e.swapTo)){ swapAt[a] = 1; return; }
+        if((s === 'admin_delete' || s === 'audit_error_recovered') && a < lim && a > rem) rem = a;
+      });
+      var lr = +le.r || 0;
+      if(lr > 0 && lr < lim && lr > rem && !swapAt[lr]) rem = lr;
+      var pickSrc = function(s, at){
+        s = String(s || ''); at = +at || 0;
+        if(!(at > 0 && at < lim && at > rem)) return '';
+        if(s === 'ticket_ur_pick') return 'ticket';
+        if(s !== 'ticket_ur_swap' && typeof window._lxpsURSrcLegit === 'function' && window._lxpsURSrcLegit(s)) return 'gm';
+        return '';
+      };
+      return pickSrc(le.ls, le.l) || pickSrc(le.fs, le.f) || '';
+    }catch(_){ return ''; }
   };
   // 這隻 UR 最近一次被移除,是不是「被替換卷換掉」(不是遺失)
   window._lxpsURSwappedOut = function(hist, name){
@@ -9923,7 +9960,7 @@
           var s = String(e.source || '');
           if(s === 'ticket_ur_swap'){
             var org = 'unknown';
-            try{ org = window._lxpsURSwapOrigin(hist, n, function(nm, rec){ return !!(gmL[nm] || (rec && isGmSrc(rec.source)) || (nm !== n && extraOk(nm))); }, (+e.at || 0) + 1); }catch(_){ org = 'unknown'; }
+            try{ org = window._lxpsURSwapOrigin(hist, n, function(nm, rec){ return !!(gmL[nm] || (rec && isGmSrc(rec.source)) || (nm !== n && extraOk(nm))); }, (+e.at || 0) + 1, 0, { h: L.h, u12: u12 }); }catch(_){ org = 'unknown'; }   // ★ v5.688.0 追不到時看本人永久擁有證明
             if(org !== 'unknown') why = 'UR 替換卷換來(原本' + (org === 'gm' ? '老師發放' : 'UR 自選卷') + ')';
           } else if(s === 'ticket_ur_pick') why = 'UR 自選卷';
           else if(isGmSrc(s)) why = '老師發放(' + s + ')';
@@ -21946,7 +21983,7 @@
       else if(_src === 'ticket_ur_pick'){              _o.origin = 'ticket';  _o.src = 'UR 自選卷兌換'; }
       else if(_src === 'ticket_ur_swap' && typeof window._lxpsURSwapOrigin === 'function'){
         // ★ v5.371.0 替換卷換來的 ⇒ 承接換出那隻的來源(+1 -1,總數不變)
-        var _sw = window._lxpsURSwapOrigin(_hist, n, function(nm, rec){ return !!(_grantedHeroes[nm] || _ledGm[nm] || (rec && _srcCat(rec.source) === 'gm')); });
+        var _sw = window._lxpsURSwapOrigin(_hist, n, function(nm, rec){ return !!(_grantedHeroes[nm] || _ledGm[nm] || (rec && _srcCat(rec.source) === 'gm')); }, undefined, 0, (function(){ try{ var _lx = window._lxpsHeroLedgerParse(_d.heroOwnLedger_s); return (_lx && _lx.h) ? { h: _lx.h, u12: _u12Own } : null; }catch(_){ return null; } })());   // ★ v5.688.0 追不到時看本人永久擁有證明
         var _swFrom = (_r && _r.swapFrom) ? String(_r.swapFrom) : '';
         _o.origin = _sw;
         _o.src = (_sw === 'gm') ? ('UR 替換卷換來(原本是老師直接發的' + (_swFrom ? ' ' + _swFrom : '') + ')')
@@ -22692,7 +22729,7 @@
           else if(_UR_TICKET_SRC[_src]) _o = 'ticket';
           else if(_src === 'ticket_ur_swap' && typeof window._lxpsURSwapOrigin === 'function'){
             // ★ v5.371.0 替換卷換來的 ⇒ 承接換出那隻的來源(+1 -1,總數不變)
-            _o = window._lxpsURSwapOrigin(_urHistAll, n, function(nm, rec){ return !!(_gift.heroes[nm] || _ledGmA[nm] || (rec && _urSrcCat(rec.source) === 'gm')); });
+            _o = window._lxpsURSwapOrigin(_urHistAll, n, function(nm, rec){ return !!(_gift.heroes[nm] || _ledGmA[nm] || (rec && _urSrcCat(rec.source) === 'gm')); }, undefined, 0, (function(){ try{ var _lx = window._lxpsHeroLedgerParse(d.heroOwnLedger_s); return (_lx && _lx.h) ? { h: _lx.h, u12: String(_uid).slice(0, 12) } : null; }catch(_){ return null; } })());   // ★ v5.688.0 追不到時看本人永久擁有證明
           }
           else if(_ledGmA[n]) _o = 'gm';
           else _o = 'unknown';
