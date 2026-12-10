@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.4.3' };   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.4' };   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -1574,6 +1574,45 @@ K.inkSeg = function(ctx, a, b, r0, r1){ var dx = b.x - a.x, dy = b.y - a.y, d = 
 K.flatSeg = function(ctx, a, b, w){ var vx = Math.cos(-Math.PI / 4) * w / 2, vy = Math.sin(-Math.PI / 4) * w / 2, cap = ctx.lineCap;
   ctx.beginPath(); ctx.moveTo(a.x + vx, a.y + vy); ctx.lineTo(b.x + vx, b.y + vy); ctx.lineTo(b.x - vx, b.y - vy); ctx.lineTo(a.x - vx, a.y - vy); ctx.closePath(); ctx.fill();
   ctx.lineWidth = Math.max(0.6, w * 0.12); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(b.x + vx, b.y + vy); ctx.lineTo(b.x - vx, b.y - vy); ctx.stroke(); ctx.lineCap = cap; };
+
+/* ══ ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)從創藝工坊搬來共用的筆頭(兩邊畫出來一樣)══
+   K.dab(ctx, x, y, r, o):一顆圓點;o = { c 顏色 #rrggbb, soft 軟邊, wet 水彩水痕邊, grit 炭筆/粉彩顆粒碎點, rn 亂數 };透明度用 ctx.globalAlpha
+   K.dabLine(ctx, a, b, w0, w1, o):從 a 到 b 一路蓋圓點(粗細 w0→w1),o 多 jitter 抖動、bb(x, y, r) 回報畫到哪裡
+   K.lineFx(ctx, x0, y0, x1, y1, w, c, st, glow):一段線;st 有給 ⇒ 🌈 彩虹(st.hue 一路變色)、glow ⇒ ✨ 霓虹(外發光+白色芯)
+   K.smudgeSeg(ctx, src, st, a, b, w0, w1, al, lk, hk, bb):👆 塗抹,把 src(作用圖層)筆下的顏色往前推;st 記住沾到的顏色(每一筆一個新的 {}),
+     hk = { pre(x, y, D), post(x, y, D) } 選取範圍用(可省略),bb(x, y, r) 回報範圍 */
+K.dab = function(ctx, x, y, r, o){ var g, c = o.c, rn, gi, ga, gr2, gs, a0;
+  if(o.wet){ g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c + '99'); g.addColorStop(0.72, c + 'cc'); g.addColorStop(0.9, c); g.addColorStop(1, c + '00'); ctx.fillStyle = g; }
+  else if(o.soft){ g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, c + '00'); ctx.fillStyle = g; } else ctx.fillStyle = c;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  if(o.grit){ rn = o.rn || Math.random; gs = Math.max(0.8, r * 0.18); a0 = ctx.globalAlpha; ctx.fillStyle = c; ctx.globalAlpha = Math.min(1, a0 * 2.2);
+    for(gi = 0; gi < 4; gi++){ ga = rn() * Math.PI * 2; gr2 = r * (0.7 + rn() * 0.55); ctx.fillRect(x + Math.cos(ga) * gr2 - gs / 2, y + Math.sin(ga) * gr2 - gs / 2, gs, gs); } ctx.globalAlpha = a0; } };
+K.dabLine = function(ctx, a, b, w0, w1, o){ var rnd = o.rn || Math.random, d = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)), n = Math.max(1, Math.ceil(d / Math.max(1, w1 * 0.22))), i, t, x, y, r;
+  for(i = 1; i <= n; i++){ t = i / n; x = a.x + (b.x - a.x) * t; y = a.y + (b.y - a.y) * t; r = (w0 + (w1 - w0) * t) / 2;
+    if(o.jitter){ x += (rnd() - 0.5) * r * o.jitter * 2; y += (rnd() - 0.5) * r * o.jitter * 2; r *= 0.5 + rnd() * 0.5; }
+    K.dab(ctx, x, y, r, o); if(o.bb) o.bb(x, y, r); } };
+K.lineFx = function(ctx, x0, y0, x1, y1, w, c, st, glow){ var col = c;
+  if(st){ st.hue = ((st.hue || 0) + Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) * 0.9) % 360; col = 'hsl(' + Math.round(st.hue) + ',90%,55%)'; }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if(glow){ ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = w * 2; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, w * 0.35); }
+  else { ctx.strokeStyle = col; ctx.lineWidth = w; }
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+K.smudgeSeg = function(ctx, src, st, p0, p1, w0, w1, al, lk, hk, bb){
+  var d = Math.sqrt((p1.x - p0.x) * (p1.x - p0.x) + (p1.y - p0.y) * (p1.y - p0.y)), r, D2, n, i, t, x, y, bx, tx, mx, gr;
+  r = Math.max(2, (w0 + w1) / 4); D2 = Math.ceil(r * 2) + 2;
+  if(!st.smB || st.smB.width !== D2){ st.smB = document.createElement('canvas'); st.smB.width = st.smB.height = D2; st.smT = document.createElement('canvas'); st.smT.width = st.smT.height = D2;
+    st.smM = document.createElement('canvas'); st.smM.width = st.smM.height = D2; mx = st.smM.getContext('2d'); gr = mx.createRadialGradient(D2 / 2, D2 / 2, 0, D2 / 2, D2 / 2, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); mx.fillStyle = gr; mx.fillRect(0, 0, D2, D2);
+    bx = st.smB.getContext('2d'); bx.clearRect(0, 0, D2, D2); bx.drawImage(src, Math.round(p0.x - D2 / 2), Math.round(p0.y - D2 / 2), D2, D2, 0, 0, D2, D2); }
+  bx = st.smB.getContext('2d'); tx = st.smT.getContext('2d');
+  n = Math.max(1, Math.ceil(d / Math.max(1, r * 0.3)));
+  for(i = 1; i <= n; i++){ t = i / n; x = Math.round(p0.x + (p1.x - p0.x) * t - D2 / 2); y = Math.round(p0.y + (p1.y - p0.y) * t - D2 / 2);
+    tx.globalCompositeOperation = 'source-over'; tx.globalAlpha = 1; tx.clearRect(0, 0, D2, D2); tx.drawImage(st.smB, 0, 0); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(st.smM, 0, 0); tx.globalCompositeOperation = 'source-over';
+    if(hk && hk.pre) hk.pre(x, y, D2);
+    ctx.save(); ctx.globalAlpha = clamp(al, 0.05, 1); if(lk) ctx.globalCompositeOperation = 'source-atop'; ctx.drawImage(st.smT, x, y); ctx.restore();
+    if(hk && hk.post) hk.post(x, y, D2);
+    bx.globalAlpha = 0.22; bx.drawImage(src, x, y, D2, D2, 0, 0, D2, D2); bx.globalAlpha = 1;   /* 沾一點新的顏色 */
+    if(bb) bb(x + D2 / 2, y + D2 / 2, D2 / 2); } };
 
 window.MGPK = K;
 })();
