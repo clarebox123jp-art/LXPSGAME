@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.4.1' };   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.2' };   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -1249,7 +1249,7 @@ K.penRange = (function(){
   if(typeof document === 'undefined' || document._mgpkPenRange) return { on: false };
   document._mgpkPenRange = 1;
   try{ var st = document.createElement('style'); st.id = 'mgpk-pen-range-css'; st.textContent = 'input[type=range]{touch-action:none}'; (document.head || document.documentElement).appendChild(st); }catch(_){}
-  function isR(t){ return !!(t && t.tagName && t.tagName.toUpperCase() === 'INPUT' && String(t.type || '').toLowerCase() === 'range' && !t.disabled); }
+  function isR(t){ return !!(t && t.tagName && t.tagName.toUpperCase() === 'INPUT' && String(t.type || '').toLowerCase() === 'range' && !t.disabled && !(t.hasAttribute && t.hasAttribute('data-vsl'))); }   /* ★ v1.4.2 直式滑桿(K.vs)自己處理筆 */
   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)筆碰到滑桿不再「點哪跳哪」:
      舊版筆一按下就把數值跳到筆尖位置(筆經過滑桿右半邊 = 突然變很大/100%),放開事件被系統吃掉時,之後畫畫筆往右移數值還會跟著跑。
      改成:① 按下不改值,要沿著滑桿左右拖超過 6px 才開始,依「拖了多少」加減(從原本的數值出發)
@@ -1283,6 +1283,93 @@ K.penRange = (function(){
   document.addEventListener('lostpointercapture', function(e){ if(R && e.pointerId === R.id) fin(e); }, true);
   return { on: true };
 })();
+/* ══ ★ v1.4.2(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣」)直式滑桿 K.vs ══
+   兩個編輯器共用:K.vsHtml(o) 產生一條直式滑桿(上 = 大、下 = 小),K.vsBind(root) 綁定、K.vsSync(root) 依目前數值重畫(程式改了 .value 之後呼叫)。
+   裡面還是一個真的 <input type=range data-vsl>(透明、蓋滿整條),所以 palmGuard 的滑桿閘門/防手掌照常作用;拖動由我們自己換算(不靠瀏覽器的直式滑桿,舊 iPad 也能用):
+   滑鼠/手指/觸控筆 = 點哪跳哪、拖曳跟著走(v1.627.0 老師要求;手掌觸碰由 palmGuard 擋);滾輪也可以調。
+   改值一律送 input 事件(放開送 change),呼叫端照原本的 oninput 接。 */
+/* ══ ★ v1.627.0(2026-12-10・老師「參考圖新增『匯入』可以匯入裝置中的圖片作為參考圖。存檔時一律不包含參考圖」)匯入參考圖 K.lref ══
+   ⚠ 鐵則:匯入的圖片只存在這台裝置的 IndexedDB(資料庫 mgpk_lref,跟作品/草稿/雲端同步完全分開),絕不放進存檔、草稿、雲端、投稿、縮圖、匯出。
+   K.lrefPick(cb(blob, 檔名)):開檔案選擇(相簿/檔案),長邊縮到 ≤2048px 再交出來(iPad 記憶體安全)。
+   K.lref.put(key, blob, 檔名) / get(key, cb(rec{b,n,t}|null)):這台裝置的參考圖;最多留 30 張,舊的自動刪。
+   K.lrefWarn(toast, done):匯入時的說明(只存這台裝置+著作權提醒);勾「下次不再提醒」後只跳一行著作權提醒。 */
+K.lref = (function(){ var DB = null, Q = [];
+  function open(cb){ if(DB){ cb(DB); return; } if(Q.push(cb) > 1) return;
+    try{ var rq = indexedDB.open('mgpk_lref', 1); rq.onupgradeneeded = function(){ try{ rq.result.createObjectStore('r'); }catch(_){} };
+      rq.onsuccess = function(){ DB = rq.result; var q = Q; Q = []; q.forEach(function(f){ f(DB); }); };
+      rq.onerror = function(){ var q = Q; Q = []; q.forEach(function(f){ f(null); }); }; }catch(e){ var q2 = Q; Q = []; q2.forEach(function(f){ f(null); }); } }
+  function trim(db){ try{ var st = db.transaction('r', 'readwrite').objectStore('r'), a = []; st.openCursor().onsuccess = function(e){ var c = e.target.result; if(c){ a.push([c.key, (c.value && c.value.t) || 0]); c.continue(); return; }
+      a.sort(function(x, y){ return y[1] - x[1]; }); for(var i = 30; i < a.length; i++){ try{ st.delete(a[i][0]); }catch(_){} } }; }catch(e){} }
+  return { put: function(key, b, n, cb){ open(function(db){ if(!db){ if(cb) cb(false); return; } try{ var tx = db.transaction('r', 'readwrite'); tx.objectStore('r').put({ b: b, n: String(n || '').slice(0, 60), t: Date.now() }, key); tx.oncomplete = function(){ trim(db); if(cb) cb(true); }; tx.onerror = function(){ if(cb) cb(false); }; }catch(e){ if(cb) cb(false); } }); },
+    get: function(key, cb){ open(function(db){ if(!db){ cb(null); return; } try{ var rq = db.transaction('r', 'readonly').objectStore('r').get(key); rq.onsuccess = function(){ cb(rq.result && rq.result.b ? rq.result : null); }; rq.onerror = function(){ cb(null); }; }catch(e){ cb(null); } }); },
+    del: function(key){ open(function(db){ if(!db) return; try{ db.transaction('r', 'readwrite').objectStore('r').delete(key); }catch(e){} }); } }; })();
+K.lrefPick = function(cb, onErr){ var ip = document.createElement('input'); ip.type = 'file'; ip.accept = 'image/*'; ip.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  ip.onchange = function(){ var f = ip.files && ip.files[0]; if(ip.parentNode) ip.parentNode.removeChild(ip); if(!f) return; K.lrefFromFile(f, cb, onErr); };
+  document.body.appendChild(ip); ip.click(); };
+K.lrefFromFile = function(f, cb, onErr){ var u = URL.createObjectURL(f), im = new Image();
+  im.onload = function(){ var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 2048 / Math.max(w, h, 1)), c = document.createElement('canvas'), x, png = /png|gif|webp/i.test(f.type || '');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); x = c.getContext('2d'); if(!png){ x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    var done = function(b){ c.width = c.height = 1; if(b) cb(b, f.name || '參考圖'); else if(onErr) onErr(); };
+    try{ c.toBlob(done, png ? 'image/png' : 'image/jpeg', 0.9); }catch(e){ if(onErr) onErr(); } };
+  im.onerror = function(){ URL.revokeObjectURL(u); if(onErr) onErr(); }; im.src = u; };
+K.lrefWarn = function(toast, done){ var SHORT = '©️ 網路上別人的圖只能參考練習,不可以描了當自己的作品投稿喔', nag = false;
+  try{ nag = localStorage.getItem('mgpk_lref_nag') === '1'; }catch(e){}
+  if(nag){ try{ toast(SHORT); }catch(e){} done(); return; }
+  var o = document.createElement('div'); o.id = 'mgpk-lref-warn'; o.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(20,14,30,.55);display:flex;align-items:center;justify-content:center;font-family:inherit';
+  o.innerHTML = '<div style="background:#fff9ef;color:#2b2335;border:.5vmin solid #3a2f45;border-radius:2vmin;padding:2vmin 2.6vmin;width:min(92vw,640px);max-height:90vh;overflow-y:auto;font-size:max(14px,2.2vmin);line-height:1.55;box-shadow:0 1vmin 3vmin rgba(0,0,0,.4)">'
+    + '<div style="font-weight:900;font-size:1.25em;margin-bottom:.6em">📂 匯入參考圖之前,先看看這兩件事</div>'
+    + '<div style="background:#e6f4ff;border-radius:1.2vmin;padding:.6em .8em;margin:.4em 0">① <b>參考圖只存在這台裝置</b>,存檔不會帶走。換一台平板或電腦,要<b>重新下載圖片再匯入</b>才看得到。</div>'
+    + '<div style="background:#fff0d6;border-radius:1.2vmin;padding:.6em .8em;margin:.4em 0">② <b>版權提醒</b>:網路上別人的圖片有<b>著作權</b>,只能拿來<b>參考練習</b>。<br>🚫 不可以描圖後當成自己的作品投稿<br>🚫 不可以拿去賣或公開發表<br>✅ 投稿要用<b>自己畫的</b>;不確定能不能用,就問老師!</div>'
+    + '<label style="display:flex;align-items:center;gap:.5em;margin:.7em 0;font-weight:700"><input type="checkbox" id="mgpk-lref-no" style="width:1.3em;height:1.3em"> 下次不再提醒(還是會有一行版權提醒)</label>'
+    + '<div style="text-align:center"><button type="button" id="mgpk-lref-ok" style="font:inherit;font-weight:900;padding:.5em 1.6em;border-radius:1.4vmin;border:.4vmin solid #3a2f45;background:#ffd93b;color:#2b2335;cursor:pointer;min-height:0">我知道了</button></div></div>';
+  function fin(){ try{ if($c && $c.checked) localStorage.setItem('mgpk_lref_nag', '1'); }catch(e){} if(o.parentNode) o.parentNode.removeChild(o); done(); }
+  document.body.appendChild(o); var $c = o.querySelector('#mgpk-lref-no');
+  o.querySelector('#mgpk-lref-ok').onclick = function(e){ e.stopPropagation(); fin(); };
+  o.addEventListener('click', function(e){ if(e.target === o) fin(); });   /* 點外面 = 我知道了 */
+  o.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); };
+K.vsCss = function(){ if(typeof document === 'undefined' || document.getElementById('mgpk-vs-css')) return; var st = document.createElement('style'); st.id = 'mgpk-vs-css';
+  st.textContent = '.mgpk-vdock{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.2vmin;width:max(50px,6.6vmin);padding:1vmin 0 1.2vmin;box-sizing:border-box;background:rgba(0,0,0,.34);border-right:.3vmin solid rgba(255,255,255,.18);touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden;z-index:12}'
+    + '.mgpk-vdock.off .mgpk-vs{opacity:.45}'
+    + '.mgpk-vs{flex:1 1 0;min-height:0;max-height:40vh;display:flex;flex-direction:column;align-items:center;gap:.5vmin;width:100%;color:#fff;font-family:inherit}'
+    + '.mgpk-vs .l{font-weight:900;font-size:max(11px,1.5vmin);line-height:1.1;white-space:nowrap;opacity:.95}.mgpk-vs .v{font-weight:900;font-size:max(11px,1.55vmin);line-height:1.1;color:#ffd45a;white-space:nowrap;min-height:1.1em;font-variant-numeric:tabular-nums}'
+    + '.mgpk-vst{position:relative;flex:1 1 0;min-height:44px;width:max(32px,4.4vmin);border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 max(1.5px,.25vmin) rgba(255,255,255,.5);touch-action:none}'
+    + '.mgpk-vst .f{position:absolute;left:30%;right:30%;bottom:max(3px,.4vmin);height:calc(var(--p,0) * (100% - max(30px,4vmin)) + max(12px,1.6vmin));border-radius:99px;background:linear-gradient(#ffd45a,#ff9f2a);pointer-events:none}'
+    + '.mgpk-vst .b{position:absolute;left:50%;top:calc((1 - var(--p,0)) * (100% - max(30px,4vmin)));width:max(30px,4vmin);height:max(30px,4vmin);margin-left:calc(max(30px,4vmin) / -2);border-radius:50%;background:#fff;border:max(3px,.45vmin) solid #ffd45a;box-sizing:border-box;box-shadow:0 .3vmin .8vmin rgba(0,0,0,.45);pointer-events:none}'
+    + '.mgpk-vs.op .mgpk-vst{background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.06))}'
+    + '.mgpk-vst input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;opacity:0;-webkit-appearance:none;appearance:none;background:transparent;writing-mode:vertical-lr;direction:rtl;touch-action:none;cursor:ns-resize}';
+  (document.head || document.documentElement).appendChild(st); };
+/* o: { id 滑桿 id, vid 數值顯示 id, lid 標題 id, label 標題, val 顯示文字, min, max, step, value, cls 額外 class, title } */
+K.vsHtml = function(o){ K.vsCss(); var mn = o.min == null ? 0 : o.min, mx = o.max == null ? 100 : o.max, v = o.value == null ? mn : o.value, p = mx > mn ? clamp((v - mn) / (mx - mn), 0, 1) : 0;
+  return '<div class="mgpk-vs' + (o.cls ? ' ' + o.cls : '') + '"' + (o.title ? ' title="' + o.title + '"' : '') + '><span class="l"' + (o.lid ? ' id="' + o.lid + '"' : '') + '>' + (o.label || '') + '</span>'
+    + '<div class="mgpk-vst" style="--p:' + p + '"><i class="f"></i><i class="b"></i><input type="range" data-vsl="1"' + (o.id ? ' id="' + o.id + '"' : '') + ' min="' + mn + '" max="' + mx + '" step="' + (o.step || 1) + '" value="' + v + '" aria-label="' + String(o.label || '').replace(/<[^>]*>/g, ' ').replace(/["<>&]/g, '') + '" tabindex="-1"></div>'
+    + '<b class="v"' + (o.vid ? ' id="' + o.vid + '"' : '') + '>' + (o.val == null ? v : o.val) + '</b></div>'; };
+K.vsSyncOne = function(el){ if(!el || !el.parentNode) return; var mn = parseFloat(el.min), mx = parseFloat(el.max), v = parseFloat(el.value); if(isNaN(mn)) mn = 0; if(isNaN(mx)) mx = 100; if(isNaN(v)) v = mn;
+  el.parentNode.style.setProperty('--p', String(mx > mn ? clamp((v - mn) / (mx - mn), 0, 1) : 0)); };
+K.vsSync = function(root){ try{ var q = (root || document).querySelectorAll('input[data-vsl]'), i; for(i = 0; i < q.length; i++) K.vsSyncOne(q[i]); }catch(e){} };
+K.vsBind = function(root){ var q, i; try{ q = (root || document).querySelectorAll('input[data-vsl]'); }catch(e){ return; } for(i = 0; i < q.length; i++) one(q[i]);
+  function one(el){ if(el._vsB) return; el._vsB = 1; var R = null;
+    function g(){ var rc = el.getBoundingClientRect(), mn = parseFloat(el.min), mx = parseFloat(el.max), stp = parseFloat(el.step), th = Math.min(rc.width, rc.height / 3);
+      if(isNaN(mn)) mn = 0; if(isNaN(mx)) mx = 100; return { rc: rc, mn: mn, mx: mx, stp: stp > 0 ? stp : 1, th: th }; }
+    function put(v){ var G = g(), old = el.value; v = G.mn + Math.round((clamp(v, G.mn, G.mx) - G.mn) / G.stp) * G.stp; el.value = String(v);
+      if(el.value !== old){ try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(_){ try{ var e1 = document.createEvent('Event'); e1.initEvent('input', true, true); el.dispatchEvent(e1); }catch(_2){} } if(R) R.ch = true; }
+      K.vsSyncOne(el); }
+    function abs(y){ var G = g(), h = Math.max(1, G.rc.height - G.th); put(G.mn + (G.rc.bottom - G.th / 2 - y) / h * (G.mx - G.mn)); }
+    function fin(e){ if(!R || (e && e.pointerId !== R.id)) return; var d = R; R = null; try{ el.releasePointerCapture(d.id); }catch(_){}
+      if(d.ch){ try{ el.dispatchEvent(new Event('change', { bubbles: true })); }catch(_){} } K.vsSyncOne(el); }
+    el.addEventListener('pointerdown', function(e){ if(e.button && e.button !== 0) return; if(e.cancelable) e.preventDefault(); e.stopPropagation();
+      R = { id: e.pointerId, typ: e.pointerType || 'mouse', y0: e.clientY, n0: parseFloat(el.value) || 0, go: false, ch: false };
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      R.go = true; abs(e.clientY); });   /* ★ v1.627.0(老師「點直式滑桿的軌道就跳到那裡」)滑鼠/手指/筆都一樣:點哪跳哪,接著拖曳跟著走(手掌已被 palmGuard 在捕捉階段擋掉) */
+    el.addEventListener('pointermove', function(e){ if(!R || e.pointerId !== R.id) return;
+      if(R.typ === 'pen' && !(e.buttons & 1) && !(e.pressure > 0)){ fin(e); return; }   /* 筆已經離開螢幕(只是懸停)⇒ 放開 */
+      if(e.cancelable) e.preventDefault();
+      abs(e.clientY); });
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin); el.addEventListener('lostpointercapture', fin);
+    el.addEventListener('touchstart', function(e){ if(e.cancelable) e.preventDefault(); }, { passive: false });   /* iOS:不要原生滑桿、不要捲動 */
+    el.addEventListener('wheel', function(e){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); var G = g(), d = e.deltaY < 0 ? 1 : -1; put((parseFloat(el.value) || 0) + d * Math.max(G.stp, Math.round((G.mx - G.mn) / 40))); }, { passive: false });
+    el.addEventListener('input', function(){ K.vsSyncOne(el); });
+    el.addEventListener('focus', function(){ try{ el.blur(); }catch(_){} });   /* 不留鍵盤焦點(快捷鍵照常) */
+    K.vsSyncOne(el); } };
 /* ══ ★ v1.2.4(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)══
    根因:iPadOS 26 的「視窗化 App」(分割/多視窗)會在視窗左上角疊一組系統視窗按鈕(關閉/縮小/全螢幕),視窗頂端也是系統拖曳視窗的區域,
    網頁的 env(safe-area-inset-top/left) 卻是 0 ⇒ 上方工具列靠左、靠上的按鈕被系統先接走(按了沒反應);

@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.5.21';   /* ★ v1.5.21(2026-12-10・老師「開放設定只記 14 天…一起修好」)開放快取不過期、讀不到雲端顯示確認中/再試一次並自動重問、訪客顯示請先登入 */ void 'v1.5.20';   /* ★ v1.5.20(2026-12-10・老師)點畫布關圖層選單(不畫)、長按變形狀秒數、投稿作者名字姓名保護 */ void 'v1.5.19';   /* ★ v1.5.19(2026-12-10・老師)☑ 勾選合併圖層(比照創藝工坊)＋沒確認過雲端的作品改名不蓋雲端 */ void 'v1.5.18';   /* ★ v1.5.18(2026-12-10・老師)草稿:沒取名字的作品標「📝 草稿」、不存檔離開的新作品留成草稿、取名字轉正式作品、改名也上雲 */ void 'v1.5.17';   /* ★ v1.5.17(2026-12-10・老師)筆刷手感(水彩/蠟筆/麥克筆跟筆壓、水彩水痕邊)＋四指輕點或左上角 🙈 隱藏介面 */ void 'v1.5.16';   /* ★ v1.5.16(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、別人未上雲作品留一年、時間用 MG_NOW 校正 */ void 'v1.5.15';   /* ★ v1.5.15(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖會提示 */ void 'v1.5.14_';   /* ★ v1.5.14(2026-12-09・老師)圖層 ⋯ 選單浮動小視窗、圖層區看得到四層、最近顏色小方塊 */ void 'v1.5.13';   /* ★ v1.5.13(2026-12-09・老師)液化登記重疊格:同處重複液化不加步數、擦掉扣回 */ void 'v1.5.12';   /* ★ v1.5.12(2026-12-09・老師)油漆桶填色被橡皮擦擦掉也扣回步數(ovFill) */ void 'v1.5.11';   /* ★ v1.5.11(2026-12-08・夜間監督)雲端備用找回跳過已刪除作品(刪除改為雲端保留備份) */ void 'v1.5.10';   /* ★ v1.5.10(2026-12-07・老師「作品集同步雲端改成小視窗移到作品區,讓玩家看到正在同步中,而不是一打開空空的會以為檔案不見」) */ void 'v1.5.9'; var _V159 =   /* ★ v1.5.9(2026-12-07・老師給三張人體姿勢練習圖「參考線條和構圖原則,重新繪製骨架」) 預設改成素描線稿畫風:白底黑輪廓一筆包起來、紅色十字/中線/內褲線、膝肘關節圈;🎨 彩色可切回 */ void 'v1.5.8';   /* ★ v1.5.8(2026-12-07・老師「斜方肌可以調高低」) 斜方肌高低滑桿 g.tz */ void 'v1.5.7';   /* ★ v1.5.7(2026-12-07・老師「上斜方肌要有線條呈現,否則會覺得脖子太長」) 脖子到肩膀加上斜方肌斜面 */ void 'v1.5.6';   /* ★ v1.5.6(2026-12-07・老師「吸色滴管要能吸參考圖的原本色彩(不是調淡的而是原色)」) 吸管合成圖先墊一張 100% 濃度的參考圖 */ void 'v1.5.5';   /* ★ v1.5.5(2026-12-07・老師「身體形狀不要像氣球,要像真人,至少類似小木偶人那樣」) 胸腔/腹部/骨盆改成真人比例的斷面堆疊(像素描木頭人偶)、四肢粗細漸細、手掌腳掌 */ void 'v1.5.4';   /* ★ v1.5.4(2026-12-07・老師「骨架增加立體的身體空間感,頭部圓球可調長寬改變臉型」) 胸腔/骨盆立體塊＋環繞線、地板格線、臉型(圓/鵝蛋/方/胖/長/尖下巴)＋臉寬臉長滑桿 */ void 'v1.5.3';   /* ★ v1.5.3(2026-12-07・老師「骨架可以替換和移動位置＋三~七頭身,已經在畫的也能換」) 🦴 身材比例(幾頭身)一鍵換、換範本/換比例保留位置、⊙ 放回中間 */ void 'v1.5.2';   /* ★ v1.5.2(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 參考圖只載一次、濃淡只改透明度;滑桿防手掌(MGPK v1.3.2) */ void 'v1.5.1'; var _VER151 =   /* ★ v1.5.1(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒(實際時間在 MGPK.qsHoldMs) */ void 'v1.5.0'; var _VER150 =   /* ★ v1.5.0(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 沒改不存不上傳、雲端逾時提示並另存副本、訪客作品可搬到名下、存檔中筆畫不漏、投稿對回/逾時、指標被搶走、剪下圖先放回、最小字級、只讀本人作品、橡皮擦/像素不頓、舊平板復原 15 步、接 MGPK v1.3.0 */ void 'v1.4.9';   /* ★ v1.4.9(2026-12-07)存檔後「不存檔退出」不再刪整件、登入未確定不清本機作品 */ void 'v1.4.8';   /* ★ v1.4.8(2026-12-05)參考圖支援 repo 子資料夾(Q版三頭身 chibi/) */ void 'v1.4.7';   /* ★ v1.4.7(2026-12-04・老師「混色筆用起來卡卡的不順」)— 混色筆取色改分格讀一次(paintkit v1.2.9)、下筆前快照改畫布複製 */ void 'v1.4.6';   /* ★ v1.4.6(2026-12-04・老師「觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 用過觸控筆後,面板上的手指要「乾淨點一下」才算(多點/按太久/有移動/筆在動或懸停都不算);筆懸停時手指按下不算;筆剛用過不觸發兩指復原。觸控筆、滑鼠、繪圖板筆不受影響 */ void 'v1.4.5';   /* ★ v1.4.5(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 🕘 最近用過的顏色(dsg_rc_<uid>)加進帳號設定一起同步 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端,修好。讓學生不管在哪個平台開啟都是最新進度」)— ①打開作品前先問雲端,別台畫得比較新就先下載(openDraft→MG_CSYNC.pull),不會拿舊版畫下去把新版蓋掉 ②編輯中每 1 分鐘備份(原 5 分鐘) ③共用平板:換人/進場時清掉前一位「已上雲」的草稿(沒上雲的照舊留 7 天) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-03・老師「荒島裝飾的投稿步數限制降低至 300」)— D.QUALITY.deco.ops 300;老師台存過的舊值 500 視同預設(qOf) */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-03・老師「iPad 用過觸控筆改手指,功能鍵都點不動,連返回工作室都不行」)— 防手掌卡住自救(筆按著最多算 4 秒、懸停=放開)、iPad 不用接觸面大小判斷手掌 */ void 'v1.4.1'; void 'v1.4.0';   /* ★ v1.4.1(2026-12-03・老師)— 觸控筆點左右面板(palmBind 放行 MGPK.penOwn)、✋ 移動(moveStart,V 鍵)、自由手繪左欄分 🖌 筆刷 / 🧰 工具、向量外框也能選 🚫 無(畫布描邊不畫 'none') */ void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.5.22'; /* ★ v1.627.0 追加(2026-12-10・老師)「斜方肌的高度預設低一些」新作品/新人偶 16%(舊作品沒存的照舊 32%)、手機橫向右欄顏色/圖層標題不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)粗細/透明度改直式滑桿常駐畫布最左邊(#dsg-vdock,左欄橫向滑桿拿掉);修 ◧ 收合面板時畫布不見 */ /* ★ v1.5.21(2026-12-10・老師)點對話框外面就關(只按取消/關閉/好這類安全鈕) */ /* ★ v1.5.21(2026-12-10・老師「開放設定只記 14 天…一起修好」)開放快取不過期、讀不到雲端顯示確認中/再試一次並自動重問、訪客顯示請先登入 */ void 'v1.5.20';   /* ★ v1.5.20(2026-12-10・老師)點畫布關圖層選單(不畫)、長按變形狀秒數、投稿作者名字姓名保護 */ void 'v1.5.19';   /* ★ v1.5.19(2026-12-10・老師)☑ 勾選合併圖層(比照創藝工坊)＋沒確認過雲端的作品改名不蓋雲端 */ void 'v1.5.18';   /* ★ v1.5.18(2026-12-10・老師)草稿:沒取名字的作品標「📝 草稿」、不存檔離開的新作品留成草稿、取名字轉正式作品、改名也上雲 */ void 'v1.5.17';   /* ★ v1.5.17(2026-12-10・老師)筆刷手感(水彩/蠟筆/麥克筆跟筆壓、水彩水痕邊)＋四指輕點或左上角 🙈 隱藏介面 */ void 'v1.5.16';   /* ★ v1.5.16(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、別人未上雲作品留一年、時間用 MG_NOW 校正 */ void 'v1.5.15';   /* ★ v1.5.15(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖會提示 */ void 'v1.5.14_';   /* ★ v1.5.14(2026-12-09・老師)圖層 ⋯ 選單浮動小視窗、圖層區看得到四層、最近顏色小方塊 */ void 'v1.5.13';   /* ★ v1.5.13(2026-12-09・老師)液化登記重疊格:同處重複液化不加步數、擦掉扣回 */ void 'v1.5.12';   /* ★ v1.5.12(2026-12-09・老師)油漆桶填色被橡皮擦擦掉也扣回步數(ovFill) */ void 'v1.5.11';   /* ★ v1.5.11(2026-12-08・夜間監督)雲端備用找回跳過已刪除作品(刪除改為雲端保留備份) */ void 'v1.5.10';   /* ★ v1.5.10(2026-12-07・老師「作品集同步雲端改成小視窗移到作品區,讓玩家看到正在同步中,而不是一打開空空的會以為檔案不見」) */ void 'v1.5.9'; var _V159 =   /* ★ v1.5.9(2026-12-07・老師給三張人體姿勢練習圖「參考線條和構圖原則,重新繪製骨架」) 預設改成素描線稿畫風:白底黑輪廓一筆包起來、紅色十字/中線/內褲線、膝肘關節圈;🎨 彩色可切回 */ void 'v1.5.8';   /* ★ v1.5.8(2026-12-07・老師「斜方肌可以調高低」) 斜方肌高低滑桿 g.tz */ void 'v1.5.7';   /* ★ v1.5.7(2026-12-07・老師「上斜方肌要有線條呈現,否則會覺得脖子太長」) 脖子到肩膀加上斜方肌斜面 */ void 'v1.5.6';   /* ★ v1.5.6(2026-12-07・老師「吸色滴管要能吸參考圖的原本色彩(不是調淡的而是原色)」) 吸管合成圖先墊一張 100% 濃度的參考圖 */ void 'v1.5.5';   /* ★ v1.5.5(2026-12-07・老師「身體形狀不要像氣球,要像真人,至少類似小木偶人那樣」) 胸腔/腹部/骨盆改成真人比例的斷面堆疊(像素描木頭人偶)、四肢粗細漸細、手掌腳掌 */ void 'v1.5.4';   /* ★ v1.5.4(2026-12-07・老師「骨架增加立體的身體空間感,頭部圓球可調長寬改變臉型」) 胸腔/骨盆立體塊＋環繞線、地板格線、臉型(圓/鵝蛋/方/胖/長/尖下巴)＋臉寬臉長滑桿 */ void 'v1.5.3';   /* ★ v1.5.3(2026-12-07・老師「骨架可以替換和移動位置＋三~七頭身,已經在畫的也能換」) 🦴 身材比例(幾頭身)一鍵換、換範本/換比例保留位置、⊙ 放回中間 */ void 'v1.5.2';   /* ★ v1.5.2(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 參考圖只載一次、濃淡只改透明度;滑桿防手掌(MGPK v1.3.2) */ void 'v1.5.1'; var _VER151 =   /* ★ v1.5.1(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒(實際時間在 MGPK.qsHoldMs) */ void 'v1.5.0'; var _VER150 =   /* ★ v1.5.0(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 沒改不存不上傳、雲端逾時提示並另存副本、訪客作品可搬到名下、存檔中筆畫不漏、投稿對回/逾時、指標被搶走、剪下圖先放回、最小字級、只讀本人作品、橡皮擦/像素不頓、舊平板復原 15 步、接 MGPK v1.3.0 */ void 'v1.4.9';   /* ★ v1.4.9(2026-12-07)存檔後「不存檔退出」不再刪整件、登入未確定不清本機作品 */ void 'v1.4.8';   /* ★ v1.4.8(2026-12-05)參考圖支援 repo 子資料夾(Q版三頭身 chibi/) */ void 'v1.4.7';   /* ★ v1.4.7(2026-12-04・老師「混色筆用起來卡卡的不順」)— 混色筆取色改分格讀一次(paintkit v1.2.9)、下筆前快照改畫布複製 */ void 'v1.4.6';   /* ★ v1.4.6(2026-12-04・老師「觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 用過觸控筆後,面板上的手指要「乾淨點一下」才算(多點/按太久/有移動/筆在動或懸停都不算);筆懸停時手指按下不算;筆剛用過不觸發兩指復原。觸控筆、滑鼠、繪圖板筆不受影響 */ void 'v1.4.5';   /* ★ v1.4.5(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 🕘 最近用過的顏色(dsg_rc_<uid>)加進帳號設定一起同步 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端,修好。讓學生不管在哪個平台開啟都是最新進度」)— ①打開作品前先問雲端,別台畫得比較新就先下載(openDraft→MG_CSYNC.pull),不會拿舊版畫下去把新版蓋掉 ②編輯中每 1 分鐘備份(原 5 分鐘) ③共用平板:換人/進場時清掉前一位「已上雲」的草稿(沒上雲的照舊留 7 天) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-03・老師「荒島裝飾的投稿步數限制降低至 300」)— D.QUALITY.deco.ops 300;老師台存過的舊值 500 視同預設(qOf) */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-03・老師「iPad 用過觸控筆改手指,功能鍵都點不動,連返回工作室都不行」)— 防手掌卡住自救(筆按著最多算 4 秒、懸停=放開)、iPad 不用接觸面大小判斷手掌 */ void 'v1.4.1'; void 'v1.4.0';   /* ★ v1.4.1(2026-12-03・老師)— 觸控筆點左右面板(palmBind 放行 MGPK.penOwn)、✋ 移動(moveStart,V 鍵)、自由手繪左欄分 🖌 筆刷 / 🧰 工具、向量外框也能選 🚫 無(畫布描邊不畫 'none') */ void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -213,8 +213,25 @@ function srcUrl(src){
   if(p[0] === 'av') return '../avatar_parts/' + encodeURIComponent(k) + '.png';
   if(p[0] === 'hero') return '../' + k.split('/').map(encodeURIComponent).join('/');   /* ★ v1.4.8 子資料夾(chibi/)逐段編碼 */   /* ★ v1.2.8 大對抗角色立繪(repo 根目錄,同網域)— 角色皮膚「🖼 參考」 */
   if(p[0] === 'isl'){ try{ if(window.mgPicUrl) return window.mgPicUrl('island_' + k + '.png'); }catch(e){} return 'img/island_' + encodeURIComponent(k) + '.png'; }
+  if(p[0] === 'loc') return LOCREF[src] || '';   /* ★ v1.627.0 匯入的參考圖:只有這台裝置記憶體裡的網址 */
   return '';
 }
+/* ══ ★ v1.627.0(2026-12-10・老師「美術設計的參考圖新增『匯入』…存檔時一律不包含參考圖」)匯入參考圖 ══
+   guide = { t:'ref', src:'loc:<編號>', fn:'檔名', on, a }:存檔裡只有編號和檔名(提示用),圖片本身只在這台裝置的 IndexedDB(MGPK.lref,資料庫 mgpk_lref)。
+   顯示跟原本的參考圖一樣(畫在 #dsg-guide,不進圖層、不進合成圖/縮圖/投稿);換裝置找不到 ⇒ 提示重新下載後匯入。 */
+var LOCREF = {}, LOCMISS = {}, LOCBUSY = {};
+function lrefOk(){ return !!(window.MGPK && MGPK.lref && MGPK.lrefPick && window.indexedDB && window.URL && URL.createObjectURL); }
+function lrefImport(){ var E = S.ed; if(!E || locked() || !lrefOk()) return;
+  MGPK.lrefPick(function(b, name){ MGPK.lrefWarn(toast, function(){ var E2 = S.ed; if(E2 !== E) return; var id = 'loc:' + now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+      LOCREF[id] = URL.createObjectURL(b); MGPK.lref.put(id, b, name);
+      E.d.guide = { t: 'ref', src: id, fn: String(name || '').slice(0, 40), on: 1, a: (E.d.guide && E.d.guide.a) || 0.35 };
+      pmApply(); libPaint(); lyPanel(); dirty(); guideDraw();
+      toast(T({ c: '📂 參考圖放好了!它只存在這台裝置,存檔不會帶走', p: '📂 已匯入參考圖(僅存於本裝置,不納入存檔)' })); }); },
+    function(){ toast('這個檔案打不開,換一張圖片試試'); }); }
+function lrefLoad(src){ if(LOCREF[src] || LOCMISS[src] || LOCBUSY[src] || !lrefOk()) return; LOCBUSY[src] = 1;
+  MGPK.lref.get(src, function(rec){ delete LOCBUSY[src]; var E = S.ed, g = E && E.d.guide;
+    if(rec){ LOCREF[src] = URL.createObjectURL(rec.b); } else { LOCMISS[src] = 1; if(g && g.src === src) toast(T({ c: '📂 參考圖「' + (g.fn || '') + '」是在別台裝置匯入的,這台沒有;要看的話請重新下載圖片再按「📂 匯入」', p: '📂 參考圖「' + (g.fn || '') + '」僅存於原匯入裝置,請重新下載後匯入' })); }
+    if(E && g && g.src === src){ guideDraw(); if(E.tab === 'ref') libPaint(); lyPanel(); } }); }
 var IMG = {};
 function imgGet(src, cb){
   var o = IMG[src];
@@ -428,7 +445,12 @@ var CSS = [
 '#dsg-ed #dsg-rcw{display:grid;grid-template-columns:repeat(10,1fr);gap:max(2px,.35vmin);max-width:36vmin}#dsg-ed #dsg-rcw .dsg-sw{width:auto;height:auto;aspect-ratio:1/1;border-radius:.5vmin;border:max(1px,.2vmin) solid rgba(255,255,255,.85);margin:0;box-sizing:border-box}',
 '#dsg-ed .dsg-rch{margin:.3vmin 0 .2vmin !important}',
 '@media (orientation:landscape){#dsg-ed #dsg-wheel canvas{max-width:min(100%,22vh) !important;height:auto !important}#dsg-ed #dsg-pcol{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}#dsg-ed .dsg-lwin{flex:1 0 auto;min-height:0}#dsg-ed #dsg-lys{flex:0 0 auto;height:calc(4 * (max(30px,5.6vmin) + .8vmin) + 1vmin);min-height:0}}',
-'@media (orientation:landscape) and (max-height:520px){#dsg-ed #dsg-lys{height:calc(4 * (max(24px,6.4vmin) + .6vmin) + 1vmin)}}'
+'@media (orientation:landscape) and (max-height:520px){#dsg-ed #dsg-lys{height:calc(4 * (max(24px,6.4vmin) + .6vmin) + 1vmin)}}',
+/* ★ v1.627.0(2026-12-10・老師「筆刷粗細和透明度改成直式常駐在畫布最左邊緣」)直式滑桿 #dsg-vdock:絕對定位貼在 .mid 左邊(JS vdPos 對齊),.mid 讓出同寬;隱藏介面時一起收 */
+'#dsg-ed #dsg-vdock{position:absolute;left:0;top:0;height:0}#dsg-ed.vd .mid{margin-left:max(50px,6.6vmin)}#dsg-ed.uih #dsg-vdock{display:none !important}#dsg-ed.uih .mid{margin-left:0 !important}',
+'@media (orientation:landscape){#dsg-ed.pc .mid{grid-column:2;grid-row:2}}',   /* ★ v1.627.0 修:◧ 收合面板時左右面板 display:none ⇒ .mid 被自動排到寬 0 的第 1 欄,畫布整個不見 */
+/* ★ v1.627.0(2026-12-10・老師「手機橫向右欄不可以切到顏色區和圖層標題」)只在矮螢幕(手機橫向)縮小:色環、色票、圖層清單只留 2 列高、沒選物件時的小提示收起來;PC/iPad 不變 */
+'@media (orientation:landscape) and (max-height:500px){#dsg-ed #dsg-wheel canvas{max-width:min(100%,21vh) !important}#dsg-ed #dsg-wheel{margin:0}#dsg-pcol .dsg-qsw:not(#dsg-rcw) .dsg-sw{width:4.4vmin !important;height:4.4vmin !important;margin:.2vmin}#dsg-pcol .dsg-rch{font-size:2.2vmin !important;margin:.1vmin 0 !important}#dsg-ed .dsg-lwin{min-height:0;margin-top:.3vmin}#dsg-ed #dsg-lys{height:auto;min-height:calc(2 * (max(24px,6.4vmin) + .6vmin) + .6vmin)}#dsg-pitem>.dsg-tip:only-child{display:none}#dsg-ed #dsg-pcol{overflow:visible}}'
 ].join('\n');
 function injectCss(){ if($('dsg-css')) return; var s = document.createElement('style'); s.id = 'dsg-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -444,6 +466,10 @@ function modal(html, btns, opt){
     var b = document.createElement('button'); b.className = 'dsg-b ' + (bd.cls || 'go'); b.innerHTML = bd.t;
     b.onclick = function(ev){ ev.stopPropagation(); if(b._t && now() - b._t < 400) return; b._t = now(); sfx('sfx-tap', 0.3); if(bd.keep){ if(bd.cb) bd.cb(m); return; } modalClose(); if(bd.cb) bd.cb(m); };
     row.appendChild(b); })(btns[i]); }
+  /* ★ v1.627.0(2026-12-10・老師「點外面就關」)點視窗外面 ⇒ 只按「取消/關閉/好/知道了…」這類安全鈕;沒有安全鈕就不動(不替學生按「交出去」「刪掉」) */
+  m._at = now();
+  m.addEventListener('click', function(ev){ if(ev.target !== m || now() - (m._at || 0) < 400) return; var bs = m.querySelectorAll('.btns button'), i, t;
+    for(i = 0; i < bs.length; i++){ t = (bs[i].textContent || '').replace(/\s+/g, ' ').trim(); if(!bs[i].disabled && /^(取消|關閉|好|返回|回村子|回工作室|看懂了|我懂了|知道了|好的|✖ 關閉|✖|關掉)$/.test(t)){ bs[i].click(); return; } } });
   document.body.appendChild(m);
   if(opt && opt.onOpen) opt.onOpen(m);
   return m;
@@ -825,7 +851,10 @@ function dlWork(id){
 }
 
 /* ══ 新作品/打開/刪除 ══ */
-function blankDesign(kind){ var K = D.KINDS[kind]; return { v: 1, kind: kind, W: K.W, H: K.H, bt: 'boy', slots: {}, tint: {}, items: [], ops: 0, hd: 1, layers: [{ id: 'p1', k: 'p', n: '圖層 1', vis: 1, a: 1 }, { id: 'o', k: 'o', n: '物件層', vis: 1, a: 1 }], guide: kind === 'skin' ? { t: 'pose', id: 'stand', on: 1 } : null }; }   /* ★ v1.0.3 手繪原創:新作品是一張白紙(hd=1 不畫人物底座);角色皮膚預設開「站好」骨架參考 */
+/* ★ v1.627.0(2026-12-10・老師「斜方肌的高度預設低一些」)新作品/新放的骨架人偶,斜方肌預設 16%(原 32%)且直接寫進 guide.tz;
+   舊作品沒有 tz 欄位的照舊用 32%(畫圖時的預設值不改),所以已存的作品外觀不變;滑桿範圍 0~80% 不變 */
+var TZ_NEW = 0.16;
+function blankDesign(kind){ var K = D.KINDS[kind]; return { v: 1, kind: kind, W: K.W, H: K.H, bt: 'boy', slots: {}, tint: {}, items: [], ops: 0, hd: 1, layers: [{ id: 'p1', k: 'p', n: '圖層 1', vis: 1, a: 1 }, { id: 'o', k: 'o', n: '物件層', vis: 1, a: 1 }], guide: kind === 'skin' ? { t: 'pose', id: 'stand', on: 1, tz: TZ_NEW } : null }; }   /* ★ v1.0.3 手繪原創:新作品是一張白紙(hd=1 不畫人物底座);角色皮膚預設開「站好」骨架參考 */
 function newWork(kind){
   myDrafts(function(a){
     var n = 0, i; for(i = 0; i < a.length; i++){ if(!a[i].lock) n++; }
@@ -933,10 +962,11 @@ function editorOpen(r, isNew){
   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」)— 開啟當下的原樣留一份,不存檔退出時整份放回去;新作品則直接丟掉 */
   try{ S.ed.orig = JSON.parse(JSON.stringify(r)); }catch(eO){ S.ed.orig = null; }
   S.ed.isNew = !!isNew;   /* 只有從「開新作品」進來才算新作品(不靠草稿清單猜,免得誤刪舊作品) */
-  h += '<div id="dsg-ed" class="' + (r.lock ? 'locked' : '') + (lsGet('dsg_pc') === '1' ? ' pc' : '') + '"><button type="button" id="dsg-uib" data-k="uih" title="隱藏介面開關(四指輕點一下也可以)">🙈<span class="lb"> 隱藏介面</span></button><div class="bar"><button class="dsg-b ghost" data-k="back">🔙<span class="lb"> 回工作室</span></button><div class="t">' + K.e + ' ' + esc(r.title || K.n) + '</div>';
+  h += '<div id="dsg-ed" class="' + (r.lock ? 'locked' : '') + (lsGet('dsg_pc') === '1' ? ' pc' : '') + (vdOn() ? ' vd' : '') + '"><button type="button" id="dsg-uib" data-k="uih" title="隱藏介面開關(四指輕點一下也可以)">🙈<span class="lb"> 隱藏介面</span></button><div class="bar"><button class="dsg-b ghost" data-k="back">🔙<span class="lb"> 回工作室</span></button><div class="t">' + K.e + ' ' + esc(r.title || K.n) + '</div>';
   h += '<button class="dsg-b ghost" data-k="undo">↶<span class="lb"> 復原</span></button><button class="dsg-b ghost" data-k="redo">↷<span class="lb"> 重做</span></button><div class="ops" id="dsg-ops"></div><div class="sp"></div>';
   h += '<button class="dsg-b ghost" data-k="pnl" title="收合/展開工具面板">◧<span class="lb"> 面板</span></button>';   /* ★ v1.0.6 老師「面板優化讓繪圖區更寬敞」:收起兩側(直式是下方)面板 */
   h += '<button class="dsg-b ghost" data-k="lbl" title="顯示/隱藏功能名稱">🏷<span class="lb"> 名稱</span></button><button class="dsg-b ghost" data-k="how">❓<span class="lb"> 怎麼玩</span></button><button class="dsg-b blue" data-k="save">💾<span class="lb"> 存檔</span></button><button class="dsg-b go" data-k="submit">📤<span class="lb"> 甄選投稿</span></button></div>';
+  h += vdockHtml();   /* ★ v1.627.0 粗細/透明度直式滑桿,常駐畫布最左邊緣 */
   h += '<div class="lib"><div class="tabs" id="dsg-tabs"></div><div class="lbody" id="dsg-lib"></div></div>';
   h += '<div class="mid" id="dsg-mid"><div id="dsg-stage" style="width:' + K.W + 'px;height:' + K.H + 'px"><div class="ly" id="dsg-ly"></div><canvas id="dsg-guide" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-scr" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-fx" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><canvas id="dsg-grid" width="' + K.W + '" height="' + K.H + '" style="width:' + K.W + 'px;height:' + K.H + 'px"></canvas><div id="dsg-sel"><i data-h="1"></i></div></div><button class="dsg-zb" id="dsg-zb" data-k="zreset" title="回到原本大小"></button>';
   h += '<div class="dsg-zs" id="dsg-zs" title="畫布顯示比例(左右拉動放大縮小)"><span>🔍<span class="lb"> 顯示比例</span></span><input type="range" id="dsg-zr" min="0" max="1000" step="1" value="' + zsVal(1) + '"><b id="dsg-zv">100%</b><button data-k="zreset" title="回到原本大小(100%)">↺</button></div>';   /* ★ v1.3.2 畫布顯示比例長條 */
@@ -951,6 +981,7 @@ function editorOpen(r, isNew){
   root.innerHTML = h;
   root.onclick = function(ev){ var t = ev.target, k = null; while(t && t !== root){ if(t.getAttribute) k = k || t.getAttribute('data-k'); t = t.parentNode; } if(!k) return; sfx('sfx-tap', 0.3); barCmd(k); };
   lyInit(r); plsBuild();
+  vdBind();   /* ★ v1.627.0 */
   $('dsg-lys').onclick = lyClick; $('dsg-lwh').onclick = lyClick;   /* ★ v1.1.3 ＋▲▼🗑 在小視窗標題列 */
   $('dsg-lys').oninput = function(ev){ var li = ev.target.getAttribute('data-lmo'), L = li != null ? lyList()[+li] : null, b; if(!L || locked()) return; if(!S.ed._laOp){ beginOp(); S.ed._laOp = 1; } L.a = (+ev.target.value) / 100; b = ev.target.nextSibling; if(b) b.textContent = ev.target.value + '%'; plsBuild(); };
   $('dsg-lys').onchange = function(ev){ if(ev.target.getAttribute('data-lmo') != null && S.ed._laOp){ S.ed._laOp = 0; endOp(false); lyPanel(); } };
@@ -971,6 +1002,23 @@ function editorOpen(r, isNew){
   if(r.back && r.back.tip) modal('<h3>↩ 老師退件了</h3><p>📝 老師的建議:<b>' + esc(r.back.tip) + '</b></p>' + (r.back.why && r.back.why.length ? '<p>原因:' + esc(r.back.why.join('、')) + '</p>' : '') + '<p>照建議改好後,再按「📤 甄選投稿」。</p>');
 }
 function locked(){ return !!(S.ed && S.ed.r.lock); }
+/* ══ ★ v1.627.0(2026-12-10・老師「筆刷粗細和透明度改成直式常駐在畫布最左邊緣」)══
+   #dsg-vdock = 兩條直式滑桿(MGPK.vsHtml,上 = 大):📏 粗細(E.brush.w 2~90)、🔅 透明度(E.brush.op 10~100%)。
+   放在 #dsg-ed 裡(防手掌滑桿閘門照常),絕對定位貼在畫布區 .mid 左邊;.mid 左邊留同樣寬的空白(margin-left),所以不會蓋到畫布、縮放/座標換算都不用改。
+   原本左欄「畫筆」分頁裡的橫向粗細/透明度滑桿拿掉(不重複)。不是自由手繪畫筆時(其他分頁、像素、向量)滑桿變淡,但一樣可以調。 */
+function vdOn(){ return !!(window.MGPK && MGPK.vsHtml && MGPK.vsBind); }
+function vdockHtml(){ var E = S.ed; if(!vdOn()) return '';
+  return '<div class="mgpk-vdock" id="dsg-vdock">' + MGPK.vsHtml({ id: 'dsg-bw', vid: 'dsg-bwv', label: '📏<br>粗細', min: 2, max: 90, value: E.brush.w, val: E.brush.w, title: '筆刷粗細(往上拉變粗)' })
+    + MGPK.vsHtml({ id: 'dsg-bo', vid: 'dsg-bov', label: '🔅<br>透明', min: 10, max: 100, value: Math.round((E.brush.op || 1) * 100), val: Math.round((E.brush.op || 1) * 100) + '%', cls: 'op', title: '筆刷透明度(往上拉越不透明)' }) + '</div>'; }
+function vdBind(){ var d = $('dsg-vdock'), w = $('dsg-bw'), o = $('dsg-bo'); if(!d || !w || !o) return;
+  MGPK.vsBind(d);
+  w.oninput = function(){ var E = S.ed; if(!E) return; E.brush.w = clamp(+w.value || 6, 2, 90); $('dsg-bwv').textContent = E.brush.w; };
+  o.oninput = function(){ var E = S.ed; if(!E) return; E.brush.op = clamp(+o.value || 100, 10, 100) / 100; $('dsg-bov').textContent = Math.round(E.brush.op * 100) + '%'; };
+  vdState(); }
+function vdSync(){ var E = S.ed, w = $('dsg-bw'), o = $('dsg-bo'); if(!E || !w) return; w.value = E.brush.w; $('dsg-bwv').textContent = E.brush.w; if(o){ o.value = Math.round((E.brush.op || 1) * 100); $('dsg-bov').textContent = o.value + '%'; } MGPK.vsSync($('dsg-vdock')); }
+function vdState(){ var E = S.ed, d = $('dsg-vdock'); if(!E || !d) return; d.classList.toggle('off', !(E.tab === 'paint' && E.pm === 'free' && E.brush.t !== 'lasso' && E.brush.t !== 'bucket')); }
+function vdPos(){ var d = $('dsg-vdock'), mid = $('dsg-mid'), ed = $('dsg-ed'); if(!d || !mid || !ed) return; if(ed.classList.contains('uih')) return;
+  d.style.left = Math.max(0, mid.offsetLeft - d.offsetWidth) + 'px'; d.style.top = mid.offsetTop + 'px'; d.style.height = mid.offsetHeight + 'px'; }
 function barCmd(k){
   if(k === 'uih'){ uiHide(); return; }   /* ★ v1.5.17 隱藏介面開關 */
   var E = S.ed; if(!E) return;
@@ -998,6 +1046,7 @@ function uiHide(on){ var ed = $('dsg-ed'), b = $('dsg-uib'); if(!ed) return;
 function fitStage(){
   var E = S.ed, mid = $('dsg-mid'), st = $('dsg-stage'), W, H, k;
   if(!E || !mid || !st) return;
+  vdPos();   /* ★ v1.627.0 直式滑桿貼齊畫布區左邊 */
   W = E.d.W; H = E.d.H; k = Math.min(mid.clientWidth / W, mid.clientHeight / H) * 0.94; if(!(k > 0)) k = 1;
   E.k0 = k; k = k * (E.z || 1);   /* ★ v1.0.6 E.k = 剛好放得下的大小 × 手指縮放倍率;pt() 換算座標都用 E.k,所以畫筆/拖曳/關節不必另外改 */
   zoomClampPan(W * k, H * k, mid.clientWidth, mid.clientHeight);
@@ -1265,7 +1314,7 @@ function dsgKey2(e, ctrl){
   if((k === 'Escape' || c === 'Escape') && E.sel >= 0){ E.sel = -1; propPaint(); selPaint(); return true; }
   if(c === 'KeyI' && !locked()){ eyeToggle(); return true; }   /* ★ v1.2.6 I = 吸管(Photoshop/Procreate 慣例) */
   if(locked() || E.tab !== 'paint') return false;
-  if(c === 'BracketLeft' || c === 'BracketRight'){ var w = E.brush.w | 0, st = Math.max(1, Math.round(w * 0.15)); E.brush.w = clamp(w + (c === 'BracketRight' ? st : -st), 2, 90);   /* ★ v1.3.2 畫布 ×1.5 ⇒ 粗細上限 60→90 */ var sl = $('dsg-bw'), sv = $('dsg-bwv'); if(sl) sl.value = E.brush.w; if(sv) sv.textContent = E.brush.w; toast('📏 粗細 ' + E.brush.w); return true; }
+  if(c === 'BracketLeft' || c === 'BracketRight'){ var w = E.brush.w | 0, st = Math.max(1, Math.round(w * 0.15)); E.brush.w = clamp(w + (c === 'BracketRight' ? st : -st), 2, 90);   /* ★ v1.3.2 畫布 ×1.5 ⇒ 粗細上限 60→90 */ var sl = $('dsg-bw'), sv = $('dsg-bwv'); if(sl) sl.value = E.brush.w; if(sv) sv.textContent = E.brush.w; if(vdOn()) vdSync(); toast('📏 粗細 ' + E.brush.w); return true; }
   if(E.pm !== 'free') return false;
   bt = c === 'KeyB' ? (E.lastBr && BRUSH[E.lastBr] ? E.lastBr : 'mround') : c === 'KeyE' ? 'eraser' : c === 'KeyG' ? 'bucket' : c === 'KeyL' ? 'lasso' : '';
   if(c === 'KeyT'){ xformStart(); return true; }
@@ -1913,7 +1962,7 @@ function pzViewTxt(){ var g = S.ed.d.guide; if(!g || g.t !== 'pose') return ''; 
 /* 🦴 分頁的按鈕:data-pz = 視角 v:id、mirror、big、small、flip、undo、reset */
 function pzCmd(c){
   var E = S.ed, g = E.d.guide, i, msg = '';
-  if(!g || g.t !== 'pose'){ E.d.guide = g = { t: 'pose', id: 'stand', on: 1, a: (g && g.a) || 0.35 }; }
+  if(!g || g.t !== 'pose'){ E.d.guide = g = { t: 'pose', id: 'stand', on: 1, a: (g && g.a) || 0.35, tz: TZ_NEW }; }   /* ★ v1.627.0 新放的人偶 */
   g.on = 1; pzEnsure(g, E.d.W, E.d.H);
   var cur = JSON.stringify(g), o, a, nm, hs, j2;
   if(c === 'undo' || c === 'redo'){ var from = c === 'undo' ? (E.pzU = E.pzU || []) : (E.pzR = E.pzR || []), to = c === 'undo' ? (E.pzR = E.pzR || []) : E.pzU;
@@ -1965,6 +2014,7 @@ function guideDraw(){
   g = E.d.guide; if(!g || !g.on) return;
   cv.style.opacity = String(pzEditing() ? 0.92 : (g.a || 0.35));
   if(g.t === 'pose'){ pzEnsure(g, W, H); pzDraw(x, g, W, H, pzEditing()); return; }   /* ★ v1.0.5 3D 關節人偶 */
+  if(g.t === 'ref' && g.src && /^loc:/.test(g.src) && !LOCREF[g.src]){ lrefLoad(g.src); return; }   /* ★ v1.627.0 匯入的參考圖:先從這台裝置讀出來(沒有就提示) */
   if(g.t === 'ref' && g.src){
     /* ★ v1.5.2(2026-12-07・老師「左側參考圖的濃淡調低後再調高,切回筆刷,參考圖會突然變成濃淡0%而看不見」)
        舊版每次重畫(拉濃淡每動一格、切分頁)都先清空、再 new Image 重新載入大圖 ⇒ iPad 記憶體吃緊時載入失敗 ⇒ 畫面空白像 0%。
@@ -2052,6 +2102,9 @@ function libPaint(){
   } else if(E.tab === 'ref'){   /* ★ v1.0.3 🖼 參考圖片(荒島裝飾):四組收合 */
     var gr = E.d.guide && E.d.guide.t === 'ref' ? E.d.guide.src : '';   /* ★ v1.3.0 隱藏中(on=0)也算選著,下面多一顆 👁/🚫 */
     h += '<div class="dsg-sec">🖼 參考圖片</div><div style="font-size:1.8vmin;opacity:.9;margin-bottom:.8vmin">' + esc(T({ c: '點一張圖,它會淡淡地放在畫布下面讓你看著畫。參考圖片不會放進作品裡,要自己畫出來喔!', p: '點選圖片即置於畫布下方作為描繪參考;參考圖片不會納入作品,請以手繪完成創作。' })) + '</div>';
+    if(lrefOk()) h += '<div class="dsg-chips" style="margin:.2vmin 0 .8vmin"><button data-lref="1" style="background:#c9f2c0;color:#1f4a17">📂 匯入(用自己裝置裡的圖片)</button></div>'
+      + (gr && /^loc:/.test(gr) ? '<div style="font-size:1.7vmin;opacity:.9;margin:-.3vmin 0 .7vmin">' + (LOCMISS[gr] ? '⚠ ' : '📂 ') + esc(T({ c: (LOCMISS[gr] ? '上次用的參考圖:' : '現在的參考圖:') + (E.d.guide.fn || '') + '(只在匯入的那台裝置;換裝置要重新下載圖片再匯入)', p: '參考圖:' + (E.d.guide.fn || '') + '(僅存於匯入裝置)' })) + '</div>' : '')
+      + '<div style="font-size:1.5vmin;opacity:.75;margin:-.3vmin 0 .8vmin">©️ ' + esc(T({ c: '別人的圖只能參考練習,不可以描了當自己的作品投稿', p: '他人圖片僅供參考練習,不得描繪後作為自己的作品投稿' })) + '</div>';   /* ★ v1.627.0 匯入參考圖 */
     if(gr) h += '<div class="dsg-chips"><button data-gvis="1">' + (E.d.guide.on ? '🚫 先隱藏參考圖' : '👁 顯示參考圖') + '</button><button data-gr="">🙈 收起參考圖片</button></div><div style="font-size:1.8vmin;display:flex;gap:1vmin;align-items:center;margin:.6vmin 0">👁 濃淡 <input type="range" min="10" max="80" value="' + Math.round(((E.d.guide && E.d.guide.a) || 0.35) * 100) + '" id="dsg-ga" style="flex:1"></div>';
     if(E.r.kind === 'skin' && D.REF_HEROES){   /* ★ v1.2.8 角色皮膚:大對抗全部角色(依稀有度收合) */
       for(j = 0; j < D.REF_HERO_GROUPS.length; j++){ a = D.REF_HEROES[D.REF_HERO_GROUPS[j].id] || [];
@@ -2077,6 +2130,7 @@ function libPaint(){
     h += '<div class="dsg-tip">⚠ 不要在圖上寫說明文字或名字;要寫字請用「🔤 文字貼片」。</div>';
   }
   el.innerHTML = h;
+  vdState();   /* ★ v1.627.0 */
   el.onclick = libClick;
   var pzn = $('dsg-pzn'); if(pzn) pzn.onkeydown = function(ev){ if(ev.keyCode === 13){ ev.preventDefault(); pzCmd('save'); } };   /* 姿勢名稱按 Enter = 儲存 */
   el.oninput = function(ev){ var t = ev.target, sid = t.getAttribute('data-th');
@@ -2132,8 +2186,8 @@ function pmPanel(){
       h += '<label style="display:block;margin-top:.6vmin">🌫 <span class="lb">擴散</span> <b id="dsg-lqpv">' + E.liq.sp + '</b></label><input type="range" min="0" max="100" value="' + E.liq.sp + '" id="dsg-lqp" style="width:100%">';
       h += '<div class="dsg-tip">' + esc(T({ c: '🫠 液化會推動已經畫好的線條和顏色(不會加新顏色):推移=跟著筆拖;扭轉=按住轉圈;收縮=按住往中間吸;膨脹=按住往外鼓;還原=把液化過的地方慢慢變回原來的樣子。🌫 擴散越小,線條越清楚、只動筆刷中間;想要柔柔的大範圍變形再把擴散調大。', p: '🫠 液化:推移隨筆拖動像素;扭轉、收縮、膨脹、還原按住持續作用。只影響目前圖層。🌫 擴散低=集中且保持清晰,高=影響範圍更廣、更柔和。' })) + '</div>'; }
     else if(bt === 'bucket') h += '<label style="display:block;margin-top:1vmin">🪣 <span class="lb">臨界值(越大填越多)</span> <b id="dsg-tolv">' + E.tol + '%</b></label><input type="range" min="0" max="100" value="' + E.tol + '" id="dsg-tol" style="width:100%">';
-    else if(bt !== 'lasso') h += '<label style="display:block;margin-top:1vmin">📏 <span class="lb">粗細</span> <b id="dsg-bwv">' + E.brush.w + '</b></label><input type="range" min="2" max="90" value="' + E.brush.w + '" id="dsg-bw" style="width:100%">';
-    if(bt !== 'eraser' && bt !== 'lasso') h += '<label style="display:block;margin-top:.6vmin">🔅 <span class="lb">透明度</span> <b id="dsg-bov">' + Math.round((E.brush.op || 1) * 100) + '%</b></label><input type="range" min="10" max="100" value="' + Math.round((E.brush.op || 1) * 100) + '" id="dsg-bo" style="width:100%">';
+    else if(bt !== 'lasso' && !vdOn()) h += '<label style="display:block;margin-top:1vmin">📏 <span class="lb">粗細</span> <b id="dsg-bwv">' + E.brush.w + '</b></label><input type="range" min="2" max="90" value="' + E.brush.w + '" id="dsg-bw" style="width:100%">';
+    if(bt !== 'eraser' && bt !== 'lasso' && !vdOn()) h += '<label style="display:block;margin-top:.6vmin">🔅 <span class="lb">透明度</span> <b id="dsg-bov">' + Math.round((E.brush.op || 1) * 100) + '%</b></label><input type="range" min="10" max="100" value="' + Math.round((E.brush.op || 1) * 100) + '" id="dsg-bo" style="width:100%">';
     if(PKon && bt !== 'bucket' && bt !== 'lasso' && bt !== 'eraser'){ var pp = pkPref();   /* ★ v1.2.0 防抖、筆壓軟硬(跟創藝工坊共用);↔ 翻轉檢視 */
       h += '<div class="dsg-pkset"><div class="r">〰 <span class="lb">防抖</span><input type="range" min="0" max="100" value="' + pp.sl + '" id="dsg-sl"><b id="dsg-slv">' + pp.sl + '</b></div>' + (window.MGPK && MGPK.qsRow ? '<div class="r">' + MGPK.qsRow('id="dsg-qs"') + '</div>' : '')   /* ★ v1.626.0 長按變形狀秒數(0.5~2 秒,跟創藝工坊共用這台裝置的設定) */ + ''
         + '<div class="r">🖊 <span class="lb">筆壓</span><button data-dpc="soft"' + (pp.pc === 'soft' ? ' class="on"' : '') + '>軟</button><button data-dpc="std"' + (pp.pc === 'std' ? ' class="on"' : '') + '>標準</button><button data-dpc="hard"' + (pp.pc === 'hard' ? ' class="on"' : '') + '>硬</button></div>'
@@ -2163,6 +2217,7 @@ function pmPanel(){
 }
 function libClick(ev){
   var E = S.ed, t = ev.target, a = null, v;
+  if(t && t.closest && t.closest('[data-lref]')){ sfx('sfx-tap', 0.3); lrefImport(); return; }   /* ★ v1.627.0 📂 匯入參考圖(要在點擊當下開檔案選擇) */
   /* ★ v1.2.0 筆壓軟硬、↔ 翻轉檢視(只改看的方式,不記復原、不算操作次數;鎖定的作品也能翻轉來看) */
   var lq = t; while(lq && lq !== this && !(lq.getAttribute && lq.getAttribute('data-liq'))) lq = lq.parentNode;   /* ★ v1.2.8 液化方式 */
   if(lq && lq !== this && lq.getAttribute){ sfx('sfx-tap', 0.25); if(!E.liq) E.liq = { m: 'push', r: 60, s: 50, sp: 20 }; E.liq.m = lq.getAttribute('data-liq'); libPaint(); return; }
@@ -2181,7 +2236,7 @@ function libClick(ev){
   if(gk === 'tab'){ sfx('sfx-sel', 0.3); E.tab = gv; pmApply(); tabsPaint(); libPaint(); return; }
   if(gk === 'gp' || gk === 'gr'){ sfx('sfx-sel', 0.3); var oa = (E.d.guide && E.d.guide.a) || 0.35, og = E.d.guide && E.d.guide.t === 'pose' ? E.d.guide : null;
     if(gk === 'gp' && og) pzSnap();   /* ★ v1.0.5 換範本前記一步,按「↶ 骨架上一步」可以回來 */
-    E.d.guide = gv ? (gk === 'gp' ? { t: 'pose', id: gv, on: 1, a: oa, hb: og ? (og.hb || 0) : 0, fa: og && og.fa ? og.fa : undefined, flat: og && og.flat ? 1 : undefined, st: og && og.st ? og.st : undefined, tz: og && typeof og.tz === 'number' ? og.tz : undefined, zm: og && og.zm > 0 ? og.zm : 1, j: (og && og.j && og.j.p && og.j.lf && og.j.rf) ? pzPlace(pzFrom(gv, E.d.W, E.d.H, og.hb), og.j.p[0], Math.max(og.j.lf[1], og.j.rf[1])) : pzFrom(gv, E.d.W, E.d.H, og ? og.hb : 0), yw: og ? (og.yw || 0) : 0, pt: og ? (og.pt || 0) : 0 }   /* ★ v1.5.3 換姿勢:幾頭身、位置、遠近都留著 */ : { t: 'ref', src: gv, on: 1, a: oa }) : null;
+    E.d.guide = gv ? (gk === 'gp' ? { t: 'pose', id: gv, on: 1, a: oa, hb: og ? (og.hb || 0) : 0, fa: og && og.fa ? og.fa : undefined, flat: og && og.flat ? 1 : undefined, st: og && og.st ? og.st : undefined, tz: og ? (typeof og.tz === 'number' ? og.tz : undefined) : TZ_NEW, zm: og && og.zm > 0 ? og.zm : 1, j: (og && og.j && og.j.p && og.j.lf && og.j.rf) ? pzPlace(pzFrom(gv, E.d.W, E.d.H, og.hb), og.j.p[0], Math.max(og.j.lf[1], og.j.rf[1])) : pzFrom(gv, E.d.W, E.d.H, og ? og.hb : 0), yw: og ? (og.yw || 0) : 0, pt: og ? (og.pt || 0) : 0 }   /* ★ v1.5.3 換姿勢:幾頭身、位置、遠近都留著 */ : { t: 'ref', src: gv, on: 1, a: oa }) : null;
     /* ★ v1.2.3 走路/奔跑是前後擺動,正面看手腳幾乎重疊 ⇒ 原本在正面視角時自動轉到「斜側」(35°)讓學生一眼看出步伐 */
     if(gk === 'gp' && E.d.guide && D.POSE_SAG && D.POSE_SAG[gv] && !Math.round(E.d.guide.yw || 0) && !Math.round(E.d.guide.pt || 0)){ E.d.guide.yw = 35; E.d.guide.pt = -8; }
     E.pj = null; pmApply(); libPaint(); lyPanel(); dirty(); if(gv) toast(gk === 'gp' ? T({ c: '🦴 人偶擺好了!拖圓點彎手腳,拖空白處轉一圈看', p: '🦴 已載入範本:拖曳關節調整姿勢,拖曳空白處旋轉視角' }) : '🖼 參考圖片放在畫布下面了,看著它自己畫出來吧!'); return; }
@@ -3060,7 +3115,7 @@ function rcPaint(){
   if(!el) return;
   a = rcList();
   for(i = 0; i < a.length; i++) h += '<span class="dsg-sw" data-pc="' + esc(a[i]) + '" style="background:' + esc(a[i]) + '" title="' + esc(a[i]) + '"></span>';
-  el.innerHTML = h || '<span style="font-size:1.4vmin;opacity:.7">' + T({ c: '畫過的顏色會出現在這裡', p: '使用過的顏色將顯示於此' }) + '</span>';
+  el.innerHTML = h || '<span style="font-size:1.4vmin;opacity:.7;grid-column:1 / -1">' + T({ c: '畫過的顏色會出現在這裡', p: '使用過的顏色將顯示於此' }) + '</span>';
 }
 function colorPanel(){
   var E = S.ed, el = $('dsg-pcol'), PK = window.MGPK, h, i;
