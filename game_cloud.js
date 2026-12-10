@@ -32632,7 +32632,50 @@
         setInterval(function(){ try{ const uid = window._gUserId; if(uid && (_readPend(uid).length || _readMeta(uid).dirty)) flushNow().catch(function(){}); }catch(_){} }, 60 * 1000);
       }catch(_){}
 
+      // ★ v5.700.0(2026-12-10・老師選「C＋等級共用」)木柵秘林迷宮「幻境等級」:每位英雄的累計經驗。
+      //   存在 minigameScores/{uid}.mzLv = { v:1, xp:{英雄名:累計經驗}, ids:[最近 60 筆入帳編號], at }
+      //   ・和主存檔 players/{uid} 分開(不碰主存檔的多路徑欄位、不會被舊版整份存檔蓋掉)。
+      //   ・只增不減:transaction 讀雲端值再加;同一個入帳編號只算一次(斷線重送不會重複加)。
+      //   ・每筆每位英雄最多 +2500、累計最多 lvCap 級的經驗(體驗版 20 級、正式 50 級;由迷宮傳入,最多 50)。
+      async function mzLvRead(){
+        const uid = window._gUserId; if(!uid || !_fbDb) return null;
+        try{
+          const snap = await getDoc(PRIV_DOC(uid));
+          const m = snap.exists() ? ((snap.data() || {}).mzLv || null) : null;
+          return { xp: (m && m.xp && typeof m.xp === 'object') ? m.xp : {} };
+        }catch(e){ console.warn('[幻境等級] 讀取失敗', e); return null; }
+      }
+      async function mzLvAdd(id, gains, capXp){
+        const uid = window._gUserId; if(!uid || !_fbDb || !id || !gains) return { ok: false, reason: 'nouser' };
+        id = String(id).slice(0, 40);
+        const CAPMAX = 24500; capXp = Math.max(0, Math.min(CAPMAX, Math.floor(Number(capXp) || 0)));
+        try{
+          return await runTransaction(_fbDb, async (tx) => {
+            const snap = await tx.get(PRIV_DOC(uid));
+            const d = snap.exists() ? (snap.data() || {}) : {};
+            const m = (d.mzLv && typeof d.mzLv === 'object') ? d.mzLv : {};
+            const xp = Object.assign({}, (m.xp && typeof m.xp === 'object') ? m.xp : {});
+            const ids = Array.isArray(m.ids) ? m.ids.slice(-59) : [];
+            if(ids.indexOf(id) >= 0) return { ok: true, already: true, xp: xp };
+            let n = 0;
+            Object.keys(gains).slice(0, 8).forEach(function(k){
+              const name = String(k).slice(0, 30); if(!name) return;
+              const g = Math.max(0, Math.min(2500, Math.floor(Number(gains[k]) || 0))); if(!g) return;
+              const old = Math.max(0, Math.floor(Number(xp[name]) || 0));
+              const nv = Math.max(old, Math.min(capXp, old + g));   // 只增不減;超過上限的不加(不會把高的拉低)
+              if(nv !== old){ xp[name] = nv; n++; }
+            });
+            ids.push(id);
+            const mz = { v: 1, xp: xp, ids: ids, at: Date.now() };
+            if(snap.exists()) tx.update(PRIV_DOC(uid), { mzLv: mz });
+            else tx.set(PRIV_DOC(uid), { uid: uid, mzLv: mz });
+            return { ok: true, n: n, xp: xp };
+          });
+        }catch(e){ console.warn('[幻境等級] 入帳失敗', e); return { ok: false, reason: 'error' }; }
+      }
+
       window._quizAcc = {
+        mzLvRead: mzLvRead, mzLvAdd: mzLvAdd,   // ★ v5.700.0 木柵秘林迷宮幻境等級(minigameScores/{uid}.mzLv)
         MIN_Q: MIN_Q, record: record, flushNow: flushNow, readMine: readMine, qKey: qKey,
         getTopN: getTopN, getMyRank: getMyRank, awardByRank: _awardByRank,
         trySettleLastWeek: trySettleLastWeek, claimMyAward: claimMyAward,
