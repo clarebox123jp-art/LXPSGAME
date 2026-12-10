@@ -890,10 +890,21 @@
       if(_snap && _snap.exists && _snap.exists() && (_snap.data() || {}).enabled === false) window._lxpsGLogoutOn = false;
     }catch(_){ /* 讀不到 ⇒ 維持預設(學生帳號要登出 Google) */ }
   };
+  /* ★ v5.690.0(2026-12-10・學生反應「登出遊戲會連瀏覽器的 Google 帳號一起登出」,老師選「登出時讓學生選」)
+   *   這台裝置的選擇記在 localStorage 'lxps_glogout_pref'(裝置層、不分帳號,小遊戲 v1.621.0 共用同一把 key):
+   *     '0' = 學生在登出視窗取消勾選「同時登出 Google 帳號」⇒ 以後這台的手動/閒置/被踢登出都只登出遊戲;
+   *     '1' 或沒設定過 = 照舊一併登出 Google(學校共用平板的安全預設)。
+   *   管理員不登出、gameConfig/googleLogout 總關照舊(_lxpsGLogoutOn 為 false 時一律不登出 Google)。 */
+  window._lxpsGLogoutPrefGet = function(){
+    try{ return localStorage.getItem('lxps_glogout_pref') !== '0'; }catch(_){ return true; }
+  };
+  window._lxpsGLogoutPrefSet = function(on){
+    try{ localStorage.setItem('lxps_glogout_pref', on ? '1' : '0'); }catch(_){}
+  };
   // 在登出流程最後呼叫:要登出 Google ⇒ 整頁導向;否則照舊重新整理。
   window._lxpsGoogleLogoutAndReturn = function(){
     try{
-      if(window._lxpsGLogoutOn === true){
+      if(window._lxpsGLogoutOn === true && window._lxpsGLogoutPrefGet()){
         const _back = window.location.origin + window.location.pathname;
         const _url = 'https://accounts.google.com/Logout?continue=' +
           encodeURIComponent('https://appengine.google.com/_ah/logout?continue=' + encodeURIComponent(_back));

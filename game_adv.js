@@ -89133,11 +89133,19 @@ async function _showLogoutPin(){
   pop.id = '_logout-confirm';
   pop.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;';
   const card = document.createElement('div');
-  card.style.cssText = 'background:linear-gradient(135deg,#0a0e20,#060810);border:2.5px solid #ff5566;border-radius:20px;padding:40px 48px;max-width:min(90vw,500px);text-align:center;';
-  card.innerHTML = '<div style="font-size:50px;margin-bottom:12px;">🚪</div>'
-    + '<div style="font-size:26px;font-weight:900;color:#ff5566;margin-bottom:10px;">確認登出</div>'
+  // ★ v5.690.0 學生帳號(會登出 Google 的那種)才顯示「同時登出 Google 帳號」勾選;預設勾,這台取消過就預設不勾
+  const _gOpt = (window._lxpsGLogoutOn === true);
+  const _gChk = _gOpt && (typeof window._lxpsGLogoutPrefGet !== 'function' || window._lxpsGLogoutPrefGet());
+  card.style.cssText = 'background:linear-gradient(135deg,#0a0e20,#060810);border:2.5px solid #ff5566;border-radius:20px;padding:clamp(14px,4.5vh,40px) clamp(18px,4vw,48px);max-width:min(92vw,520px);max-height:94vh;overflow-y:auto;box-sizing:border-box;text-align:center;';
+  card.innerHTML = '<div style="font-size:clamp(30px,8vh,50px);margin-bottom:clamp(2px,1.2vh,12px);">🚪</div>'
+    + '<div style="font-size:26px;font-weight:900;color:#ff5566;margin-bottom:clamp(4px,1.2vh,10px);">確認登出</div>'
     + '<div style="font-size:18px;color:#ccc;margin-bottom:8px;">目前登入：<span style="color:#ffee88;font-weight:700;">' + curName + '</span></div>'
-    + '<div style="font-size:16px;color:#888;margin-bottom:28px;">登出前將自動儲存你的遊戲進度。</div>'
+    + '<div style="font-size:16px;color:#888;margin-bottom:' + (_gOpt ? 'clamp(8px,2vh,16px)' : 'clamp(12px,3.5vh,28px)') + ';">登出前將自動儲存你的遊戲進度。</div>'
+    + (_gOpt ? ('<label id="_logout-g-row" style="display:flex;align-items:flex-start;gap:10px;text-align:left;cursor:pointer;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,200,120,0.45);border-radius:12px;padding:clamp(8px,1.8vh,12px) 14px;margin:0 0 clamp(12px,3vh,24px);">'
+        + '<input id="_logout-g" type="checkbox"' + (_gChk ? ' checked' : '') + ' style="width:24px;height:24px;flex:0 0 auto;margin:2px 0 0;accent-color:#ff8899;cursor:pointer;">'
+        + '<span><span style="display:block;font-size:18px;font-weight:900;color:#ffdd99;">同時登出 Google 帳號（學校共用平板請勾）</span>'
+        + '<span style="display:block;font-size:15px;line-height:1.5;color:#aab;margin-top:4px;">在自己的電腦或手機可以不勾；學校平板一定要勾，避免下一位同學進到你的帳號。</span></span>'
+        + '</label>') : '')
     + '<div style="display:flex;gap:12px;justify-content:center;">'
     + '<button id="_logout-go" style="padding:12px 36px;font-size:20px;font-weight:900;background:rgba(255,60,80,0.25);border:2px solid #ff5566;color:#ff8899;border-radius:12px;cursor:pointer;">確認登出</button>'
     + '<button id="_logout-cancel" style="padding:12px 36px;font-size:20px;background:rgba(60,60,80,0.5);border:1px solid #444;color:#888;border-radius:12px;cursor:pointer;">取消</button>'
@@ -89146,6 +89154,8 @@ async function _showLogoutPin(){
   document.body.appendChild(pop);
   document.getElementById('_logout-cancel').onclick = _closeLogoutConfirm;
   document.getElementById('_logout-go').onclick = async () => {
+    // ★ v5.690.0 先記下這台的選擇(關視窗前讀勾選),閒置/被踢登出也會照這個設定
+    if(_gOpt){ try{ const _gEl = document.getElementById('_logout-g'); if(_gEl && typeof window._lxpsGLogoutPrefSet === 'function') window._lxpsGLogoutPrefSet(!!_gEl.checked); }catch(_){} }
     _closeLogoutConfirm();
     // ★★ v5.136.0(老師裁定①丙)— 登出改為「等存檔完成 → 登出 → 強制重載」★★
     //   ① 舊碼 `try{ gameCloudSave(); }catch(_){}` 沒有 await ⇒ 存檔是射後不理。
