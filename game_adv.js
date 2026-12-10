@@ -42026,8 +42026,142 @@ async function _refreshGmClassRewardBadge(){
       }
     }
   }catch(_eRm){}
+  // ★ v5.692.0 首頁入口數字＋登入後引導去領(只讀待領清單,不代領)
+  try{ if(typeof window._lxpsGmNudgeUpdate === 'function') window._lxpsGmNudgeUpdate(n); }catch(_eNg){}
 }
 window._refreshGmClassRewardBadge = _refreshGmClassRewardBadge;
+
+/* ════════════════════════════════════════════════════════════════════
+ * ★ v5.692.0(2026-12-10・老師「學生登進遊戲後，自動引導學生去GM獎勵箱領取」;古曼君 2 張 UR 卷登入 5 次都沒領)
+ *   ① 首頁(#overlay)加「🎁 GM 獎勵」入口(登入後才出現),有待領時右上角紅色數字;點了直接開收件箱(不用先進冒險)。
+ *   ② 登入後若有待領 ⇒ 等畫面穩定(讀檔完成、畫面中央是首頁或冒險選關頁、沒有其他視窗蓋著,連續 3 次檢查)
+ *      才跳小提示「🎁 你有 N 份老師送的獎勵還沒領！」[現在去領][等一下];跳之前再讀一次清單,已經是 0 就不跳。
+ *      ⇒ 多出英雄確認、獲得角色、公告等其他登入視窗都會先跑完,不會疊在一起;戰鬥中也不會跳。
+ *   ③ 每次登入(每次開頁)提醒一次,直到領完;按「等一下」這個分頁 10 分鐘內重新整理不再跳。
+ *   只讀 _fbReadMyGmClassRewards(待領清單),不自動代領。_LXPS_GMNUDGE_OFF = true 可整個關掉。
+ * ════════════════════════════════════════════════════════════════════ */
+(function(){
+  var _shownFor = {};          // uid → 這次開頁已提醒(或已排隊等提醒)
+  var _waitTimer = null;
+  var SNOOZE_MS = 10 * 60 * 1000;
+  function _uid(){ return (window._fbAuth && window._fbAuth.currentUser && window._fbAuth.currentUser.uid) || window._gUserId || ''; }
+  function _snoozeKey(u){ return 'lxps_gmnudge_snooze_' + u; }
+  function _snoozed(u){ try{ var t = parseInt(sessionStorage.getItem(_snoozeKey(u)) || '0', 10); return !!(t && (Date.now() - t) < SNOOZE_MS); }catch(_){ return false; } }
+  function _homeBtn(){
+    var b = document.getElementById('home-gmbox-btn');
+    if(b) return b;
+    var ov = document.getElementById('overlay');
+    if(!document.getElementById('home-gmbox-css')){
+      var st = document.createElement('style'); st.id = 'home-gmbox-css';
+      st.textContent =
+        '#home-gmbox-btn{position:absolute;top:96px;right:26px;z-index:40;display:none;align-items:center;gap:8px;padding:10px 22px 10px 16px;'
+        + 'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;font-size:30px;font-weight:900;color:#fff;cursor:pointer;'
+        + 'background:linear-gradient(135deg,rgba(120,70,200,0.92),rgba(70,40,140,0.92));border:3px solid rgba(220,190,255,0.85);border-radius:40px;'
+        + 'box-shadow:0 4px 16px rgba(0,0,0,0.45),0 0 14px rgba(190,140,255,0.5);}'
+        + '#home-gmbox-btn .hgb-n{position:absolute;top:-14px;right:-12px;min-width:40px;height:40px;padding:0 8px;box-sizing:border-box;border-radius:20px;'
+        + 'background:#ff2d55;color:#fff;font-size:26px;line-height:34px;text-align:center;border:3px solid #fff;box-shadow:0 0 10px rgba(255,40,80,0.8);'
+        + 'animation:hgbPulse 1.3s ease-in-out infinite;}'
+        + '@keyframes hgbPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}'
+        /* 手機橫放 #gc 縮到約 0.44 倍 ⇒ 設計尺寸放大,實際字約 17px */
+        + '@media (orientation:landscape) and (max-height:520px){#home-gmbox-btn{font-size:40px;padding:12px 26px 12px 18px;}'
+        + '#home-gmbox-btn .hgb-n{min-width:52px;height:52px;line-height:46px;font-size:34px;top:-18px;right:-16px;}}'
+        + '#lxps-gmnudge{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);'
+        + 'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;padding:12px;box-sizing:border-box;}'
+        + '#lxps-gmnudge .gn-card{width:min(92vw,520px);max-height:94vh;overflow-y:auto;box-sizing:border-box;text-align:center;color:#fff;'
+        + 'background:linear-gradient(160deg,rgba(55,40,90,0.98),rgba(30,22,55,0.98));border:3px solid rgba(220,180,255,0.85);border-radius:20px;'
+        + 'padding:clamp(14px,4vh,32px) clamp(16px,4vw,34px);box-shadow:0 0 36px rgba(170,120,255,0.55);animation:gnIn .35s ease-out;}'
+        + '#lxps-gmnudge .gn-ico{font-size:clamp(40px,10vh,72px);line-height:1;animation:gnBob 1.4s ease-in-out infinite;}'
+        + '#lxps-gmnudge .gn-t{font-size:clamp(20px,4.6vh,28px);font-weight:900;color:#ffe08a;margin:clamp(6px,1.6vh,14px) 0 clamp(4px,1vh,8px);line-height:1.35;}'
+        + '#lxps-gmnudge .gn-s{font-size:clamp(14px,3vh,17px);color:#d8ccf0;line-height:1.6;margin-bottom:clamp(12px,3vh,24px);}'
+        + '#lxps-gmnudge .gn-b{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}'
+        + '#lxps-gmnudge button{min-height:48px;padding:10px 26px;font-size:clamp(17px,3.6vh,21px);font-weight:900;border-radius:14px;cursor:pointer;font-family:inherit;}'
+        + '#lxps-gmnudge .gn-go{background:linear-gradient(135deg,#ffcf4d,#ff9f1a);border:none;color:#3a1d00;box-shadow:0 3px 12px rgba(255,170,40,0.6);}'
+        + '#lxps-gmnudge .gn-no{background:rgba(70,70,100,0.7);border:2px solid #8a8aa8;color:#dde;}'
+        + '@keyframes gnIn{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}'
+        + '@keyframes gnBob{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-6px) rotate(4deg);}}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    if(!ov) return null;
+    b = document.createElement('div');
+    b.id = 'home-gmbox-btn';
+    b.innerHTML = '<span>🎁</span><span>GM 獎勵</span><span class="hgb-n" style="display:none;">0</span>';
+    b.onclick = function(){
+      try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.6); }catch(_){}
+      try{ openRedeemDialog(); }catch(_){}
+    };
+    ov.appendChild(b);
+    return b;
+  }
+  // 由 _refreshGmClassRewardBadge 呼叫(登入 6 秒後、領取後各一次)
+  window._lxpsGmNudgeUpdate = function(n){
+    if(window._LXPS_GMNUDGE_OFF === true) return;
+    var u = _uid();
+    var b = _homeBtn();
+    if(b){
+      b.style.display = u ? 'flex' : 'none';
+      var nb = b.querySelector('.hgb-n');
+      if(nb){ nb.textContent = String(n > 99 ? '99+' : n); nb.style.display = n > 0 ? 'block' : 'none'; }
+    }
+    if(!u || !(n > 0) || _shownFor[u] || _snoozed(u)) return;
+    _shownFor[u] = true;
+    _waitIdleThenShow(u);
+  };
+  // 畫面穩定 = 讀檔完成 + 分頁在前景 + 畫面上三個點最上層都是首頁或冒險選關頁(沒有任何視窗蓋著)
+  function _idle(){
+    try{
+      if(document.visibilityState && document.visibilityState !== 'visible') return false;
+      if(!(window._progressLoaded === true && window._cloudLoadDone === true)) return false;
+      if(document.getElementById('lxps-gmnudge')) return false;
+      var pts = [[0.5, 0.5], [0.3, 0.42], [0.7, 0.6]];
+      for(var i = 0; i < pts.length; i++){
+        var el = document.elementFromPoint(innerWidth * pts[i][0], innerHeight * pts[i][1]);
+        if(!el || !el.closest || !el.closest('#overlay, #adventure-overlay')) return false;
+        var ro = document.getElementById('redeem-overlay');
+        if(ro && ro.style.display !== 'none' && ro.style.display !== '') return false;   // 已經自己打開收件箱
+      }
+      return true;
+    }catch(_){ return false; }
+  }
+  function _waitIdleThenShow(u){
+    if(_waitTimer) clearInterval(_waitTimer);
+    var ok = 0, t0 = Date.now();
+    _waitTimer = setInterval(async function(){
+      if(_uid() !== u || (Date.now() - t0) > 20 * 60 * 1000){ clearInterval(_waitTimer); _waitTimer = null; return; }
+      ok = _idle() ? ok + 1 : 0;
+      if(ok < 3) return;
+      clearInterval(_waitTimer); _waitTimer = null;
+      var list = [];
+      try{ list = await window._fbReadMyGmClassRewards(); }catch(_){ list = []; }
+      var n = (list && list.length) || 0;
+      if(n > 0 && _uid() === u && _idle()) _show(n, u);
+      else if(n > 0 && _uid() === u){ _waitIdleThenShow(u); }   // 讀清單那一下剛好跳出別的視窗 ⇒ 再等
+    }, 1500);
+  }
+  function _close(){ var o = document.getElementById('lxps-gmnudge'); if(o) o.remove(); }
+  function _show(n, u){
+    _homeBtn();   // 確保樣式已載入
+    _close();
+    var o = document.createElement('div');
+    o.id = 'lxps-gmnudge';
+    o.innerHTML = '<div class="gn-card"><div class="gn-ico">🎁</div>'
+      + '<div class="gn-t">你有 ' + n + ' 份老師送的獎勵還沒領！</div>'
+      + '<div class="gn-s">老師送的獎勵（含召喚卷）放在「🎁 GM 獎勵」收件箱，<br>要按「確認領取」才會真的收到喔。</div>'
+      + '<div class="gn-b"><button type="button" class="gn-go">🎁 現在去領</button><button type="button" class="gn-no">等一下</button></div></div>';
+    document.body.appendChild(o);
+    try{ if(typeof playSfx === 'function') playSfx('sfx-coin', 0.6); }catch(_){}
+    o.querySelector('.gn-go').onclick = function(){
+      _close();
+      try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.6); }catch(_){}
+      try{ openRedeemDialog(); }catch(_){}
+    };
+    o.querySelector('.gn-no').onclick = function(){
+      _close();
+      try{ sessionStorage.setItem(_snoozeKey(u), String(Date.now())); }catch(_){}
+      try{ if(typeof playSfx === 'function') playSfx('sfx-cancel', 0.4); }catch(_){}
+    };
+  }
+  window._lxpsGmNudgeShowTest = _show;   // 測試用
+})();
 
 function openShopOverlay(){
   // 更新商品列表和背包顯示
