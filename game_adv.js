@@ -24444,10 +24444,12 @@ window._lxpsStudentViewSim = function(main, live, safe, uid, ctx){
     Object.keys(clv0).forEach(function(n){ if(typeof clv0[n] === 'number' && clv0[n] > 1 && cand0.indexOf(n) < 0) cand0.push(n); });
     Object.keys(eq0).forEach(function(n){ if(n && cand0.indexOf(n) < 0) cand0.push(n); });
     var uSet0 = {}; data.unlockedHeroes.forEach(function(n){ uSet0[n] = 1; });
+    var L83 = null; try{ L83 = data.heroOwnLedger_s ? window._lxpsHeroLedgerMerge([data.heroOwnLedger_s], u12, (+data._lastResetAt || 0)) : null; }catch(_){ L83 = null; }   // ★ v5.707.0 同登入那段
     cand0.forEach(function(n){
       if(uSet0[n] || !isPHN(n)) return;
       var r = rec0[n];
       if(r && (r.source === 'admin_delete' || r.source === 'audit_error_recovered')) return;
+      if(L83 && window._lxpsHeroLedgerRemoved(L83, n)) return;   // ★ v5.707.0 永久擁有證明記「已移除」→ 不救
       data.unlockedHeroes.push(n); uSet0[n] = 1; tr(n, 'ph83');
     });
     list = data.unlockedHeroes.slice();   // 乾淨平板:本機清單不是這位同學的 ⇒ 用雲端清單
@@ -30239,12 +30241,19 @@ function _applySafeData(raw) {
         _equip0.forEach(function(n){ if(n) _cand0.add(n); });
         const _uSet0 = new Set(data.unlockedHeroes);
         const _rec82 = [];
+        // ★ v5.707.0(老師 12-11 查詢核心全校比對後裁定「舊程式也要修」):永久擁有證明最後一次是「移除」
+        //   (老師刪、審查回收、學生按不是我的、替換卷換出)⇒ 不救。舊版只看「最近一筆紀錄」,紀錄只留 200 筆會被擠掉、
+        //   也會被後來的「舊英雄補蓋歸屬/學生確認」蓋過 ⇒ 6/30、9/8、9/23 老師刪的英雄被等級表殘留救回學生畫面(4 人 7 隻,老師已裁定甲正式救回)。
+        //   證明用 _lxpsHeroLedgerMerge(同 _lxpsHLHydrate:別帳號搬家前的移除、重置分界前的移除都不算)。讀不到證明 ⇒ 照舊版行為。
+        const _L83 = (function(){ try{ return (typeof window._lxpsHeroLedgerMerge === 'function' && data.heroOwnLedger_s) ? window._lxpsHeroLedgerMerge([data.heroOwnLedger_s], String(_curUid || '').slice(0, 12), (+data._lastResetAt || 0)) : null; }catch(_){ return null; } })();
+        const _ledRem83 = function(n){ try{ return !!(_L83 && typeof window._lxpsHeroLedgerRemoved === 'function' && window._lxpsHeroLedgerRemoved(_L83, n)); }catch(_){ return false; } };
         _cand0.forEach(function(n){
           if(_uSet0.has(n)) return;                     // 已在清單
           if(!_isPHN0(n)) return;                       // 非玩家英雄白名單(過濾雜訊鍵)
           const r = _rec0[n];
           if(r && r.source === 'admin_delete') return;  // GM 刪除 → 不救(GM 意圖永久)
           if(r && r.source === 'audit_error_recovered') return;  // ★ v3.16.19 — 系統審核誤判回收 → 不救(防 lv>1/裝至寶殘留復活)
+          if(_ledRem83(n)) return;                      // ★ v5.707.0 永久擁有證明記「已移除」→ 不救
           // ★ v3.16.18 — 移除 v3.16.14 的 genuine 守門(uid 比對誤判會擋掉學生自己練過的角色 → 災情根因之一)。
           //   回到 v3.15.82 行為:_heroLevels>1 且最新非 admin_delete → 補回(救回學生練過的角色,確保不缺少)。
           //   借來練過的污染會一併補回 → 改由「自我審查/GM 工具」人工清,不在載入時自動擋。
