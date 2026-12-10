@@ -24066,10 +24066,30 @@ const ADMIN_ALL_HEROES = [
     try{
       if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
       (Array.isArray(ch) ? ch : []).forEach(function(c){
-        if(!c || !/^(gmClassReward|globalReward):/.test(String(c.by || ''))) return;
+        // ★ v5.704.0(原 v5.694.0 資產補強)也算兌換序號發的 UR(原本只算課堂/全體 ⇒ 少算 ⇒ 合法 UR 被藏)
+        if(!c || !/^(gmClassReward|globalReward|redeem):/.test(String(c.by || ''))) return;
         var df = c.diff || {}, ba = df.backpackAdded || {};
         Object.keys(ba).forEach(function(k){ if(/ur_pick/.test(k)) n += Math.max(0, parseInt(ba[k], 10) || 0); });
         (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) n++; });
+      });
+    }catch(_){}
+    return n;
+  };
+  // ★ v5.704.0 急修 S10(學生回報主管 12-10):v5.702.0 會扣「背包裡沒用的 UR 自選卷」,知識王獎章 2000/4000/6000
+  //   發的 UR 卷也會被扣,但「收到幾張」沒算它 ⇒ 靠張數放行的學生只要留著獎章卷沒用,合法 UR 就被藏。
+  //   這裡把獎章發過的 UR 卷(playerMedals.*.urGiven)也算進收到的張數,兩邊口徑一致。
+  W._lxpsURMedalCount = function(d){
+    var n = 0;
+    try{
+      d = d || {};
+      var m = null;
+      if(typeof d.playerMedals_s === 'string'){ try{ m = JSON.parse(d.playerMedals_s); }catch(_){ m = null; } }
+      if(!m || typeof m !== 'object') m = (d.playerMedals && typeof d.playerMedals === 'object') ? d.playerMedals : {};
+      var X = W._MEDAL_EXTRA_REWARD || {};
+      Object.keys(X).forEach(function(mid){
+        var x = X[mid] || {};
+        if(!/ur_pick/.test(String(x.item || ''))) return;
+        if(m[mid] && typeof m[mid] === 'object' && m[mid].urGiven) n += Math.max(1, parseInt(x.n, 10) || 1);
       });
     }catch(_){}
     return n;
@@ -24079,7 +24099,7 @@ const ADMIN_ALL_HEROES = [
     try{
       if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
       (Array.isArray(ch) ? ch : []).forEach(function(c){
-        if(!c || !/^(gmClassReward|globalReward):/.test(String(c.by || ''))) return;
+        if(!c || !/^(gmClassReward|globalReward|redeem):/.test(String(c.by || ''))) return;   // ★ v5.704.0 與 _lxpsURRewardCount 同口徑
         var df = c.diff || {};
         (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) g[h] = (g[h] || 0) + 1; });
       });
@@ -24136,7 +24156,10 @@ const ADMIN_ALL_HEROES = [
       if(_rw.uid !== uid) return;
       var d = (s && s.exists()) ? (s.data() || {}) : {};
       var a = W._lxpsURRewardCount(d._compensationHistory_s || d._compensationHistory || []);
-      _rw.st = 2; _rw.n = a; _rw.u = W._lxpsURUnusedPick(d); _ck = null;   // ★ v5.702.0
+      a += W._lxpsURMedalCount(d);   // ★ v5.704.0 S10 獎章發的 UR 卷也算收到
+      // ★ v5.704.0(原 v5.694.0 資產補強)換成命星的 UR 卷沒有換到英雄,不能拿來「抵」手上的 UR
+      try{ var _star = (typeof W._lxpsTicketStarCount === 'function') ? (W._lxpsTicketStarCount([d], uid, 'ticket_ur_pick') || 0) : 0; a = Math.max(0, a - _star); }catch(_){}
+      _rw.st = 2; _rw.n = a; _rw.u = W._lxpsURUnusedPick(d); _ck = null;   // ★ v5.702.0 背包沒用的 UR 卷另外扣(見下方對帳)
       _rw.g = W._lxpsURRewardGrants(d._compensationHistory_s || d._compensationHistory || []);   // ★ v5.703.0
     }, function(){ if(_rw.uid === uid) _rw.st = 0; });
   }
@@ -25266,7 +25289,8 @@ window._advSaveTreasureUnlockHistory = function(id, source){
       source,
       // ★ 若戰鬥結束時呼叫,帶上 battleId(階段 4 精準偵測會用)
       battleId: window._advCurrentBattleId || null,
-      uid: (window._gUserId || '').slice(0, 12)
+      // ★ v5.694.0 和英雄取得紀錄同一個補法:_gUserId 還沒設好時改用登入帳號 uid(否則寫出沒戳記的紀錄,共用平板會擴散到下一位)
+      uid: String(window._gUserId || (window._fbUser && window._fbUser.uid) || '').slice(0, 12)
     };
     try{ const _tt = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(source) : ''; if(_tt) _entry.tid = _tt; }catch(_){}   // ★ v5.143.0 券換的至寶記 tid
     // 寫本地
@@ -30942,7 +30966,9 @@ function _applySafeData(raw) {
           let _rejPurged = 0;
           Object.keys(_taiwanTreasureData).forEach(function(id){
             const _lr = _latestById[id];
-            if(_lr && _lr.source === 'audit_error_recovered' && !_cloudOwns[id]){ delete _taiwanTreasureData[id]; _rejPurged++; }
+            // ★ v5.704.0 急修 S1(學生回報主管 12-10):老師刪除(admin_delete)也要剔除。舊版只認審查駁回 ⇒
+            //   學生回到原來那台平板,本機副本把老師刪掉的至寶又合併回來、下一次存檔寫回三份存檔。
+            if(_lr && (_lr.source === 'audit_error_recovered' || _lr.source === 'admin_delete') && !_cloudOwns[id]){ delete _taiwanTreasureData[id]; _rejPurged++; }
           });
           if(_rejPurged > 0) console.log('[至寶審查不通過·清本機 v3.16.31] 剔除 ' + _rejPurged + ' 件(雲端已駁回·本機殘留)');
         }
@@ -31742,6 +31768,12 @@ function _lxpsFreeLocalStorageQuota(currentUid){
         // (1) 其他帳號的整包存檔鏡像(共用 iPad 累積) → 清(雲端權威)
         var _m = k.match(/^lxps_(.+)_progress$/);
         if(_m && currentUid && _m[1] !== currentUid){ localStorage.removeItem(k); _removed++; return; }
+        // ★ v5.704.0 急修 S2:共用 iPad 真正塞爆的是「別的帳號的紀錄／快取」與「未登入暫存」,舊版完全沒清。
+        //   (1b) 未登入暫存 *@@nouid:任何帳號都讀不到(已登入時才清,未登入的這一頁可能正在用)
+        if(currentUid && /@@nouid$/.test(k)){ localStorage.removeItem(k); _removed++; return; }
+        //   (1c) 別的帳號的紀錄類鍵:每次存檔都整份上雲端、登入時雲端∪本機合併回來 ⇒ 清掉不會少(只清這份清單,其他一律不動)
+        var _ns = k.match(/^(.+)@@(.+)$/);
+        if(_ns && currentUid && _ns[2] !== currentUid && /^(adv_hero_unlock_history|adv_treasure_unlock_history|adv_fruit_history|adv_battle_history|lxps_skin_unlock_history|lxps_coin_tx|lxps_crystal_tx|lxps_activity_log|lxps_item_log)$/.test(_ns[1])){ localStorage.removeItem(k); _removed++; return; }
         // (2) 過期備份(*_expiresAt 已過) → 連同本體一起清
         if(/_expiresAt$/.test(k)){
           var _exp = parseInt(localStorage.getItem(k) || '0', 10);
@@ -31758,6 +31790,7 @@ function _lxpsFreeLocalStorageQuota(currentUid){
     return _removed;
   }catch(_e){ try{ console.warn('[本地配額清理] 例外', _e); }catch(_){} return 0; }
 }
+try{ window._lxpsFreeLocalStorageQuota = _lxpsFreeLocalStorageQuota; }catch(_){}   // ★ v5.704.0 S2 給 index.html 本機儲存外層在空間滿時呼叫
 
 async function gameCloudSave() {
   // ★ v5.369.0 已讓出給別的分頁(index.html _lxpsMediaGuard.yieldHere)⇒ 這裡的進度是舊的,一律不存(避免蓋掉新分頁的進度)
@@ -45973,6 +46006,16 @@ window._lxpsSummonTxnRecover = function(){
     var owned = false, cur = 0, fixed = [];
     try{ owned = (typeof advGetUnlockedHeroes === 'function') && advGetUnlockedHeroes().indexOf(o.hero) >= 0; }catch(_){}
     try{ cur = (typeof backpackGet === 'function') ? (backpackGet(o.ticketId) | 0) : 0; }catch(_){}
+    /* ★ v5.694.0 「看起來沒到手」其實有兩種不能補發的情況:
+         ① 這隻 UR 是被 UR 最後防線暫時藏起來(雲端其實有)⇒ 補發會蓋一筆 ticket_ur_pick 紀錄,讓防線永遠放行;
+         ② 召喚之後老師又刪掉了(永久證明的移除時間晚於這筆召喚)⇒ 補發等於把老師刪的英雄救回來。
+         兩種都只清掉這筆帳,不補發。 */
+    if(!owned){
+      var _skipRegrant = '';
+      try{ if(Array.isArray(window._lxpsURHidden) && window._lxpsURHidden.indexOf(o.hero) >= 0) _skipRegrant = 'ur-hidden'; }catch(_){}
+      try{ var _le = window._lxpsHLMem && window._lxpsHLMem.L && window._lxpsHLMem.L.h && window._lxpsHLMem.L.h[o.hero]; if(!_skipRegrant && _le && (+_le.r || 0) > (+o.ts || 0)) _skipRegrant = 'removed-after'; }catch(_){}
+      if(_skipRegrant){ try{ console.warn('[召喚交易補救] 不補發', o.hero, _skipRegrant); }catch(_){} _lxpsSummonTxnClear(); return; }
+    }
 
     /* ── 情況 A:英雄沒到手 ── */
     if(!owned){
@@ -46303,6 +46346,7 @@ async function _urSwapRun(fromName, toName){
       var _why = (_r && _r.reason) || 'unknown';
       _urSwapFail(_why === 'not_owned' ? '雲端存檔裡已經沒有「' + fromName + '」了(這台平板顯示的是舊資料),請重新整理頁面再看看'   /* ★ v5.598.0 */
                 : _why === 'target_owned' ? '你已經有這隻 ' + _R + ' 了'
+                : _why === 'from_unproven' ? '「' + fromName + '」目前查不到正規來源(等老師確認中),暫時不能拿來替換。你的替換' + _U + '沒有被扣掉。'   /* ★ v5.694.0 */
                 : '雲端沒有寫入成功(' + _why + '),你的替換' + _U + '沒有被扣掉,請再試一次');
       return;
     }

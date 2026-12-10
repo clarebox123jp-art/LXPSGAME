@@ -2827,7 +2827,7 @@
                 (_writeData && Array.isArray(_writeData._heroUnlockHistory)) ? _writeData._heroUnlockHistory : [],
                 (_exGate && Array.isArray(_exGate._heroUnlockHistory)) ? _exGate._heroUnlockHistory : []
               );
-              var _gateDel = _lxpsLatestDeletedMap(_gateHist, 'name');
+              var _gateDel = _lxpsLatestDeletedMap(_gateHist, 'name', uid);   // ★ v5.694.0 只看本人紀錄
               Object.keys(_gateDel).forEach(function(n){ if(_gateDel[n] && _gateDel[n].deleted) _gateRemovedSet[n] = 1; });
             }catch(_eGR){ _gateRemovedSet = {}; }
             // ★ v5.280.0 永久擁有證明:主檔寫入時,證明與雲端既有那份合併(只增不減;別帳號條目丟棄;重置前的獲得不算),
@@ -3370,8 +3370,22 @@
   // 由合併後的解鎖紀錄,算出每個 name/id「最近一筆動作是否為 admin_delete」
   //   normal/unlock/admin_grant/admin_restore → 視為擁有(deleted=false)
   //   admin_delete → deleted=true。以 at 最大者為準。
-  function _lxpsLatestDeletedMap(hist, nameField){
+  function _lxpsLatestDeletedMap(hist, nameField, u12){
     var m = {};
+    // ★ v5.694.0(學生資產全面回顧)只看「本人」的紀錄:蓋著別的帳號戳記的紀錄(共用平板舊殘留)不能決定這個帳號的英雄
+    //   (舊版:別人的 admin_delete 會讓本人的英雄在合併時消失;別人較新的取得紀錄會讓老師刪掉的英雄復活)。
+    //   沒傳 u12 時以紀錄裡最多的戳記當本人(同一個玩家三槽的紀錄,絕大多數是本人的);沒戳記的舊紀錄照舊。
+    try{
+      hist = Array.isArray(hist) ? hist : [];
+      var _own = u12 ? String(u12).slice(0, 12) : '';
+      if(!_own){
+        var _cnt = {}, _tot = 0, _best = '', _bn = 0;
+        hist.forEach(function(e){ if(e && e.uid){ var k = String(e.uid).slice(0, 12); _cnt[k] = (_cnt[k] || 0) + 1; _tot++; } });
+        Object.keys(_cnt).forEach(function(k){ if(_cnt[k] > _bn){ _bn = _cnt[k]; _best = k; } });
+        if(_best && _bn * 2 > _tot) _own = _best;
+      }
+      if(_own) hist = hist.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _own); });
+    }catch(_){ hist = Array.isArray(hist) ? hist : []; }
     hist.forEach(function(e){
       var nm = e && e[nameField]; if(!nm) return;
       var at = e.at || 0;
@@ -4767,7 +4781,7 @@
               (data && Array.isArray(data._heroUnlockHistory)) ? data._heroUnlockHistory : [],
               (_existing && Array.isArray(_existing._heroUnlockHistory)) ? _existing._heroUnlockHistory : []
             );
-            var _gateDelL = _lxpsLatestDeletedMap(_gateHistL, 'name');
+            var _gateDelL = _lxpsLatestDeletedMap(_gateHistL, 'name', uid);   // ★ v5.694.0 只看本人紀錄
             Object.keys(_gateDelL).forEach(function(n){ if(_gateDelL[n] && _gateDelL[n].deleted) _gateRemovedSetL[n] = 1; });
           }catch(_eGRL){ _gateRemovedSetL = {}; }
           const _effCnt = function(_doc, _sum){
@@ -8009,6 +8023,22 @@
       ]);
     }catch(_){ return false; }
   };
+  // ★ v5.694.0 每週排行領獎(小博士/答對率/鬥技場/小遊戲/創藝)共用保險:
+  //   舊版登入後 2.5~7.5 秒就領,存檔常常還沒載入 ⇒ 載入時用較新的 live/safe 槽把剛加的幣與背包蓋掉,
+  //   而雲端已標記「領過」⇒ 獎勵永久消失(與 11/23 卓秉均世界 BOSS 同一型)。
+  //   ⇒ 一律等存檔載入完成(最多 90 秒;等不到這次就不領,下次登入再領)、帳號沒換,領到後馬上存檔。
+  window._lxpsRankClaimSafe = async function(fn, label){
+    var uid = window._gUserId;
+    if(!uid || typeof fn !== 'function') return null;
+    for(var i = 0; i < 90 && window._progressLoaded !== true; i++){
+      await new Promise(function(r){ setTimeout(r, 1000); });
+      if(window._gUserId !== uid) return null;
+    }
+    if(window._progressLoaded !== true || window._gUserId !== uid){ try{ console.warn('[排行領獎] 存檔還沒載入,這次先不領(下次登入再領)', label); }catch(_){} return null; }
+    var r = await fn();
+    if(r && window._gUserId === uid){ try{ await window._lxpsSaveNow(12000); }catch(_){} }
+    return r;
+  };
   // 一條龍:雲端先登記 → 發獎(grant 由呼叫端提供)→ 馬上存檔。
   //   存檔沒成功 ⇒ 獎勵已在記憶體,下一次自動存檔會帶上(r.saved=false,呼叫端可提示「稍後會存好」)。
   window._lxpsClaimAndGrant = async function(name, key, grant, opts){
@@ -8168,6 +8198,9 @@
     //   主檔 _activityHistory 本人 uid、帶 hero 欄的紀錄(例:代表英雄滿等獎勵)
     var _put = function(n, v){ v = +v || 0; if(n && v > cut && (!(out[n] > 0) || v < out[n])) out[n] = v; };
     try{ var _ar = (d && d._plArena) || {}; Object.keys(_ar).forEach(function(n){ _put(n, _ar[n]); }); }catch(_eAr){}
+    // ★ v5.694.0 本人召喚紀錄(summonHistory,依帳號分開存,6/17 起)＋召喚卷帳本用卷換到的英雄(本人戳記)也算本人較早持有
+    //   (12-10 全校查到 72 隻英雄、約 40 位學生:6 月自己抽到的,12/3~12/4 汙染回收時因為沒看這兩份紀錄被誤收)
+    try{ var _sm = (d && d._plSummon) || {}; Object.keys(_sm).forEach(function(n){ _put(n, _sm[n]); }); }catch(_eSm){}
     try{ var _pf = (d && d._plProof) || {}; Object.keys(_pf).forEach(function(n){ var x = _pf[n]; _put(n, Array.isArray(x) ? x[0] : x); }); }catch(_ePf){}
     try{ _plArr(d || {}, '_activityHistory').forEach(function(e){ if(e && e.hero && e.uid && String(e.uid).slice(0, 12) === u12) _put(e.hero, e.at); }); }catch(_eAc){}
     return out;
@@ -8186,6 +8219,43 @@
         v.heroes.forEach(function(h){ var n = (h && typeof h === 'object') ? (h.name || h.n || '') : String(h || ''); if(n && (!m[n] || ts < m[n])) m[n] = ts; });
       });
     }catch(e){ console.warn('[汙染判定] 鬥技場紀錄讀取失敗(只少這項證據)', e); }
+    return out;
+  };
+  // ★ v5.694.0 本人召喚紀錄＋召喚卷帳本 → { uid: { 英雄: 最早時間 } }(uid 不給 = 全校一次讀)
+  //   summonHistory/{uid}:本機鍵 lxps_summon_history_<uid> 依帳號分開(共用平板不會混),每批 { t, items:[{ n, r, hero }] }
+  //   ticketLedger/{uid}:用卷紀錄 { ev:'use', item, uid(前12碼), at, result:換到的英雄 }
+  window._lxpsPlLoadSummon = async function(uid){
+    var out = {};
+    var heroOk = function(n){ try{ if(typeof _PLAYER_HERO_NAMES !== 'undefined' && _PLAYER_HERO_NAMES && typeof _PLAYER_HERO_NAMES.has === 'function') return _PLAYER_HERO_NAMES.has(n); }catch(_){} return true; };
+    var put = function(u, n, t){ t = +t || 0; if(!u || !n || !(t > 0) || !heroOk(n)) return; var m = out[u] || (out[u] = {}); if(!m[n] || t < m[n]) m[n] = t; };
+    var readCol = async function(name){
+      var arr = [];
+      if(uid){ var s = await getDoc(doc(_fbDb, name, uid)); if(s.exists()) arr.push([uid, s.data() || {}]); }
+      else{ var sn = await getDocs(collection(_fbDb, name)); sn.forEach(function(ds){ arr.push([ds.id, ds.data() || {}]); }); }
+      return arr;
+    };
+    try{
+      (await readCol('summonHistory')).forEach(function(p){
+        (Array.isArray(p[1].list) ? p[1].list : []).forEach(function(b){
+          if(!b || !(+b.t > 0)) return;
+          (Array.isArray(b.items) ? b.items : []).forEach(function(it){
+            if(!it || !it.n) return;
+            if(!(it.hero === true || /^(UR|SSR|SR)$/.test(String(it.r || '')))) return;
+            put(p[0], String(it.n), b.t);
+          });
+        });
+      });
+    }catch(e){ console.warn('[汙染判定] 召喚紀錄讀取失敗(只少這項證據)', e); }
+    try{
+      (await readCol('ticketLedger')).forEach(function(p){
+        var u12 = String(p[0]).slice(0, 12);
+        (Array.isArray(p[1].list) ? p[1].list : []).forEach(function(e){
+          if(!e || e.ev !== 'use' || !e.result || !e.uid || String(e.uid).slice(0, 12) !== u12) return;
+          if(!/ticket/.test(String(e.item || '')) || /pet_/.test(String(e.item || ''))) return;
+          put(p[0], String(e.result), e.at);
+        });
+      });
+    }catch(e){ console.warn('[汙染判定] 召喚卷帳本讀取失敗(只少這項證據)', e); }
     return out;
   };
   window._lxpsPlLoadProof = async function(uid){
@@ -8225,6 +8295,9 @@
       }
       // ★ v5.581.0 老師課堂親自確認持有(封存證據來源 teacher)⇒ 一律保留,不比時間
       try{ var _tp = d && d._plProof && d._plProof[n]; if(Array.isArray(_tp) && _tp[1] === 'teacher'){ if(Array.isArray(keptOut)) keptOut.push({ name: n, own: +_tp[0] || 1, foreign: foreign[n], gm: 1 }); return false; } }catch(_eTp){}
+      // ★ v5.694.0 本人召喚紀錄/用卷紀錄抽到這隻(整帳重置之後)= 本人自己取得 ⇒ 保留,不必比別人紀錄的時間
+      //   (召喚紀錄依帳號分開存,共用平板不會混;別人先有同一隻不代表這位同學的不是自己抽的)
+      try{ var _smv = +(d && d._plSummon && d._plSummon[n]) || 0; if(_smv > (+(d && d._lastResetAt) || 0)){ if(Array.isArray(keptOut)) keptOut.push({ name: n, own: _smv, foreign: foreign[n], summon: 1 }); return false; } }catch(_eSmK){}
       if(early[n] > 0 && early[n] < foreign[n]){   // ★ v5.545.0 本人較早就有 ⇒ 保留
         if(Array.isArray(keptOut)) keptOut.push({ name: n, own: early[n], foreign: foreign[n] });
         return false;
@@ -8268,6 +8341,7 @@
     var snap = await getDocs(collection(_fbDb, 'players'));
     if(typeof onProg === 'function') onProg('讀取鬥技場出戰紀錄與封存證據中…');
     var _arA = await window._lxpsPlLoadArena(''), _pfA = await window._lxpsPlLoadProof('');   // ★ v5.580.0 本人獨立證據
+    var _smA = {}; try{ _smA = await window._lxpsPlLoadSummon('') || {}; }catch(_eSmA){}   // ★ v5.694.0 本人召喚紀錄/召喚卷帳本
     var who = {}, rows = [], total = 0, scanned = 0;
     snap.forEach(function(ds){ try{ var d = ds.data() || {}; who[String(ds.id).slice(0, 12)] = { uid: ds.id, name: String(d.displayName || d.name || ''), email: String(d.email || '') }; }catch(_){} });
     snap.forEach(function(ds){
@@ -8277,6 +8351,7 @@
         d._plU12 = u12;
         if(_arA[uid]) d._plArena = _arA[uid];
         if(_pfA[uid]) d._plProof = _pfA[uid];
+        if(_smA[uid]) d._plSummon = _smA[uid];   // ★ v5.694.0
         try{ if(typeof d.constellationData_s === 'string' && d.constellationData_s && typeof window._lxpsCstMerge === 'function'){ var _cm = window._lxpsCstMerge([d.constellationData_s]); if(_cm && Array.isArray(_cm.hist)) d._plCstHist = _cm.hist; } }catch(_eCh){}   // ★ v5.580.0 命星帳本本人抽到的時間也算本人較早持有
         var by = {}, nForeign = 0, heroNames = {}, nHero = 0, nTre = 0;
         var keepS = _plKeepSet(d);
@@ -10333,7 +10408,13 @@
       o = o || {};
       var u12 = String(o.u12 || '').slice(0, 12);
       var extra = (o.extra && typeof o.extra === 'object') ? o.extra : {};
-      var mine = function(e){ return !e.uid || !u12 || String(e.uid).slice(0, 12) === u12; };
+      // ★ v5.694.0 沒戳記的紀錄和其他地方同一套規則(_lxpsHistIsMine:9/15 前的舊紀錄且不是擴散紀錄才算本人)
+      //   舊版「沒戳記一律算本人」⇒ 共用平板擴散來的 UR 紀錄可以讓別人的 UR 通過防線。12-10 全校 85 位有 UR 的模擬:沒有人因此被多藏。
+      var mine = function(e){
+        if(!u12) return true;
+        if(typeof window._lxpsHistIsMine === 'function') return window._lxpsHistIsMine(e, u12);
+        return !e.uid || String(e.uid).slice(0, 12) === u12;
+      };
       var hist = (Array.isArray(o.hist) ? o.hist : []).filter(function(e){ return e && e.name && mine(e); });
       var L = null;
       try{ L = (typeof o.ledger === 'string') ? window._lxpsHeroLedgerParse(o.ledger) : o.ledger; }catch(_){ L = null; }
@@ -11246,6 +11327,62 @@
     }
 
     if(!srcData) throw new Error('來源資料為空');
+
+    // ★ v5.694.0(學生資產全面回顧)整槽還原不可以「順便」取消備份之後的移除,也不可以吃掉備份之後正規拿到的英雄:
+    //   舊版直接把舊槽整份蓋回,再蓋 _lastResetAt=現在 ⇒ 備份之後老師刪掉的、替換卷換掉的、學生確認不是自己的英雄全部回來
+    //   (永久證明在分界點前的移除也被丟掉,自動再刪抓不到);備份之後用券換到的 UR 則整隻消失、券已扣。
+    //   ⇒ 以「現在主檔的永久擁有證明」為準:備份之後被移除的不還原;備份之後本人正規取得、現在仍持有的保留;
+    //     永久擁有證明與券的「已用」紀錄合併(不倒退,用過的券不會復活)。
+    try{
+      const _curSnap = await getDocFromServer(doc(_fbDb, 'players', uid));
+      const _curD = _curSnap.exists() ? (_curSnap.data() || {}) : null;
+      if(_curD){
+        const _u12 = String(uid).slice(0, 12);
+        const _srcAt = +srcData.savedAt || +srcData.updatedAt || +srcData._preRestoreAt || 0;
+        const _L = window._lxpsHeroLedgerParse(_curD.heroOwnLedger_s) || { h:{} };
+        const _SOFT = window._LXPS_HERO_SOFT_SRC || {}, _REM = window._LXPS_HERO_REMOVE_SRC || {};
+        const _list = (function(d){ try{ if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; }catch(_){} return null; })(srcData);
+        const _curList = (function(d){ try{ if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; }catch(_){} return []; })(_curD);
+        if(_list && _srcAt > 0){
+          const _keptOut = [], _added = [];
+          const _out = _list.filter(function(n){
+            const x = _L.h[n]; if(!x) return true;
+            const rem = +x.r || 0, acq = Math.max(+x.l || 0, +x.f || 0);
+            if(rem > _srcAt && rem >= acq){ _keptOut.push(n); return false; }   // 備份之後被移除、之後沒再拿到 ⇒ 不還原
+            return true;
+          });
+          _curList.forEach(function(n){
+            if(!n || _out.indexOf(n) >= 0) return;
+            const x = _L.h[n]; if(!x || !x.u || String(x.u).slice(0, 12) !== _u12) return;
+            const acq = +x.l || 0;
+            if(acq > _srcAt && !_SOFT[x.ls] && !_REM[x.ls] && !((+x.r || 0) > acq)){ _out.push(n); _added.push(n); }   // 備份之後本人正規取得 ⇒ 保留
+          });
+          if(_keptOut.length || _added.length){
+            srcData.unlockedHeroes = _out.slice();
+            srcData.unlockedHeroes_s = JSON.stringify(_out);
+            console.info('[還原 v5.694.0] 備份之後被移除、不還原:', _keptOut, '備份之後正規取得、保留:', _added);
+            window._lxpsLastRestoreAdjust = { uid: uid, keptOut: _keptOut, added: _added, at: Date.now() };
+          }
+        }
+        // 永久擁有證明:合併(不倒退)
+        try{ if(typeof window._lxpsHeroLedgerMerge === 'function' && (_curD.heroOwnLedger_s || srcData.heroOwnLedger_s)) srcData.heroOwnLedger_s = JSON.stringify(window._lxpsHeroLedgerMerge([srcData.heroOwnLedger_s, _curD.heroOwnLedger_s], _u12, 0)); }catch(_eL){}
+        // 券:以「現在」的券為準(券編號 inst 是唯一權威;舊槽的券數字若比現在多,登入對帳會把它補成新券 ⇒ 用過/收回的券復活)
+        //   ⇒ ticketData 用現在的;背包裡的券類數字也換成現在的(其他道具照備份)。老師發過的券另有發放紀錄,登入會自動撿回。
+        try{
+          const _pt = function(d){ try{ const v = (typeof d.ticketData_s === 'string' && d.ticketData_s) ? JSON.parse(d.ticketData_s) : d.ticketData; return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; }catch(_){ return null; } };
+          const _tc = _pt(_curD);
+          if(_tc){
+            srcData.ticketData = _tc; srcData.ticketData_s = JSON.stringify(_tc);
+            const _isTk = function(k){ try{ if(window._TICKET_INST_IDS && typeof window._TICKET_INST_IDS === 'object') return !!window._TICKET_INST_IDS[k]; }catch(_){} return /ticket/.test(k); };
+            const _bpS = window._lxpsBpFromDoc(srcData) || {}, _bpC = window._lxpsBpFromDoc(_curD) || {};
+            const _bpN = Object.assign({}, _bpS);
+            Object.keys(_bpN).forEach(function(k){ if(_isTk(k)) delete _bpN[k]; });
+            Object.keys(_bpC).forEach(function(k){ if(_isTk(k)) _bpN[k] = _bpC[k]; });
+            srcData.playerBackpack = _bpN; srcData.playerBackpack_s = JSON.stringify(_bpN);
+          }
+        }catch(_eT){}
+      }
+    }catch(_eAdj){ console.warn('[還原 v5.694.0] 讀現在主檔做比對失敗 ⇒ 照舊整槽還原', _eAdj); }
 
     // 加救援標記
     srcData._rescuedAt = Date.now();
@@ -13281,6 +13418,51 @@
     window._lxpsGrqBusy = true;
     try{ return await _lxpsGrantRetryProcessInner(); } finally { window._lxpsGrqBusy = false; }
   };
+  // ★ v5.704.0 急修 N4(學生回報主管 12-10):補發佇列 _grantRetryQ 放在學生自己寫得到的主檔裡,
+  //   舊版直接拿佇列裡的 reward 去 _fbCompensatePlayer ⇒ 從瀏覽器主控台塞一筆就能變出 UR／英雄／至寶,
+  //   而且 by 寫成 gmClassReward:… 還會被 UR 防線當成老師發的。
+  //   修法:佇列只當「提醒」,獎勵內容一律回雲端查老師那一筆(學生改不到的文件)；查不到就不發。
+  //     gmClassReward:<id> ⇒ gmClassRewards/{uid}/items/{id}.reward
+  //     globalReward:<id>  ⇒ globalRewards/{id}.reward(寵物上線禮為程式內建,照內建內容)
+  //     redeem:<序號>      ⇒ redeemCodes/{序號}(必須是本人兌換的).reward
+  //     artRank:<週>       ⇒ minigameRankClaims/{uid}_art{週} 的名次重算(第 1 名 SSR 自選×1、2～3 名 SR 自選×1)
+  window._lxpsGrantRetryVerify = async function(uid, it){
+    try{
+      const by = String((it && it.by) || ''), i = by.indexOf(':');
+      if(i <= 0) return null;
+      const kind = by.slice(0, i), key = by.slice(i + 1);
+      if(!key || key.length > 200 || key.indexOf('/') >= 0) return null;
+      if(kind === 'gmClassReward'){
+        const s = await getDocFromServer(doc(_fbDb, 'gmClassRewards', String(uid), 'items', key));
+        if(!s.exists()) return null;
+        const r = (s.data() || {}).reward;
+        return (r && typeof r === 'object') ? r : null;
+      }
+      if(kind === 'globalReward'){
+        if(key === 'pet40_launch_v4100') return { backpack: { pet_summon_ticket: 1, pet_food_adv: 10 } };
+        const s = await getDocFromServer(doc(_fbDb, 'globalRewards', key));
+        if(!s.exists()) return null;
+        const r = (s.data() || {}).reward;
+        return (r && typeof r === 'object') ? r : null;
+      }
+      if(kind === 'redeem'){
+        const s = await getDocFromServer(doc(_fbDb, 'redeemCodes', key));
+        if(!s.exists()) return null;
+        const d = s.data() || {};
+        if(d.redeemedBy !== uid) return null;
+        return (d.reward && typeof d.reward === 'object') ? d.reward : null;
+      }
+      if(kind === 'artRank'){
+        const s = await getDocFromServer(doc(_fbDb, 'minigameRankClaims', String(uid) + '_art' + key));
+        if(!s.exists()) return null;
+        const rk = (s.data() || {}).rank | 0;
+        if(rk === 1) return { backpack: { summon_ticket_ssr_pick: 1 } };
+        if(rk >= 2 && rk <= 3) return { backpack: { summon_ticket_sr_pick: 1 } };
+        return null;
+      }
+      return null;
+    }catch(e){ throw e; }   // 網路錯誤 ⇒ 交給呼叫端「下次再試」
+  };
   const _lxpsGrantRetryProcessInner = async function(){
     const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
     if(!_uid || !_fbDb || typeof window._fbCompensatePlayer !== 'function') return { granted: [] };
@@ -13300,10 +13482,15 @@
       const _done = _hist.some(function(h){ return h && h.by === _it.by; });
       if(!_done){
         try{
-          const _rG = await window._fbCompensatePlayer(_uid, Object.assign({}, _it.reward || {}, {
-            reason: (_it.reason || '補發') + '(自動補發)', summary: _it.summary || '', by: _it.by, onceBy: true
-          }));
-          if(!(_rG && _rG.already)) _granted.push(_it);   // ★ v5.684.0 另一個分頁剛補過 ⇒ 不算這次補發
+          const _vr = await window._lxpsGrantRetryVerify(_uid, _it);   // ★ v5.704.0 N4 獎勵內容以雲端老師那一筆為準
+          if(!_vr){
+            console.warn('[補發佇列 v5.704.0] 雲端查不到這筆老師獎勵 ⇒ 不發,直接從佇列移除:' + _it.by);
+          } else {
+            const _rG = await window._fbCompensatePlayer(_uid, Object.assign({}, _vr, {
+              reason: (_it.reason || '補發') + '(自動補發)', summary: _it.summary || '', by: _it.by, onceBy: true
+            }));
+            if(!(_rG && _rG.already)) _granted.push(_it);   // ★ v5.684.0 另一個分頁剛補過 ⇒ 不算這次補發
+          }
         }catch(e){ console.warn('[補發佇列 v5.305.0] 補發仍失敗,下次登入再試:' + _it.by, e); continue; }
       }
       try{
@@ -13646,9 +13833,33 @@
     for(const _rw of _activeList){
       const _rid = _rw.id;
       if(!_rid) continue;
-      if(_claimedSet.has(_rid)) continue;                       // 快取已標記 → 跳過
-      if(_rw.expiresAt && _now > _rw.expiresAt) continue;        // 已過期 → 不領
       const _claimRef = doc(_fbDb, 'globalRewardClaims', _uid + '_' + _rid);
+      if(_claimedSet.has(_rid)){                                 // 快取已標記 → 跳過
+        // ★ v5.694.0 認領文件是「這個人領過」的權威紀錄(GM 對帳/UR 防線都靠它)。發獎後建立認領文件若失敗,
+        //   舊版快取一標記就永遠不再補建 ⇒ 這裡每台裝置補查一次,沒有就補建(只建不改;建好記在本機,之後不再讀)。
+        try{
+          const _okKey = 'lxps_grdoc_ok_' + _uid + '_' + _rid;
+          let _docOk = !!localStorage.getItem(_okKey);
+          if(!_docOk){ try{ const _cs1 = await getDoc(_claimRef); if(_cs1.exists()){ _docOk = true; try{ localStorage.setItem(_okKey, '1'); }catch(_){} } }catch(_){ _docOk = true; /* 讀不到就下次再查 */ } }
+          if(!_docOk){
+            // 只有「確定真的發到了」(補償紀錄有這筆 globalReward:<rid>)才補建;查不到就不建,留給 GM 對帳看得到「少」
+            if(!window.__lxpsGrMainCh || window.__lxpsGrMainCh.uid !== _uid){
+              try{ const _mp = await getDocFromServer(doc(_fbDb, 'players', _uid)); const _md = _mp.exists() ? (_mp.data() || {}) : {};
+                   let _ch = _md._compensationHistory_s || _md._compensationHistory || []; if(typeof _ch === 'string'){ try{ _ch = JSON.parse(_ch); }catch(_){ _ch = []; } }
+                   window.__lxpsGrMainCh = { uid: _uid, by: (Array.isArray(_ch) ? _ch : []).map(function(c){ return String((c && c.by) || ''); }) }; }catch(_){ window.__lxpsGrMainCh = { uid: _uid, by: [] }; }
+            }
+            const _granted = window.__lxpsGrMainCh && window.__lxpsGrMainCh.uid === _uid && window.__lxpsGrMainCh.by.indexOf('globalReward:' + _rid) >= 0;
+            if(_granted) await runTransaction(_fbDb, async (tx) => {
+              const _cs = await tx.get(_claimRef);
+              if(_cs.exists()) return;
+              tx.set(_claimRef, { uid: _uid, rewardId: _rid, at: Date.now(), items: Array.isArray(_rw.items) ? _rw.items.slice(0, 40) : [] });   // 規則只准這 4 欄
+            });
+            if(_granted){ try{ localStorage.setItem(_okKey, '1'); }catch(_){} }
+          }
+        }catch(_eHeal){ console.warn('[全體獎勵] 補建認領文件失敗(下次登入再試)rid=' + _rid, _eHeal); }
+        continue;
+      }
+      if(_rw.expiresAt && _now > _rw.expiresAt) continue;        // 已過期 → 不領
       /* ★ v5.305.0(老師「深度檢查…GM 獎勵遺失」甲)— 舊版 ① 先建立永久認領文件再發獎,發獎失敗就永久漏發且學生不知道。
          新版:① 只讀認領文件 → ①.5 主檔 transaction 原子標記 _grClaimed(防兩台同時登入重複領)
          → ② 發獎 → 成功(或已記進補發佇列)才建立永久認領文件。 */
@@ -15705,7 +15916,15 @@
       if(_remove){ delete _o[id]; }
       else if(!_o[id]){ _o[id] = { lv:1, exp:0, equippedTo:null, invested:{ hp:0, atk:0, sp:0, spd:0 } }; }
     });
-    var _patch = { taiwanTreasureData: _o };
+    // ★ v5.704.0 急修 S1(學生回報主管 12-10):三槽同寫用 setDoc merge,物件欄位「少一個鍵」不會被刪掉 ⇒
+    //   老師刪掉的至寶還留在 taiwanTreasureData 物件版裡(只有字串版 _s 刪掉了),之後任何讀物件版的地方
+    //   (三槽合併、補償重建)都會把它撿回來。刪除時對被刪的鍵明確送 deleteField()(只放物件版,字串版照舊)。
+    var _om = _o;
+    if(_remove && typeof deleteField === 'function'){
+      _om = Object.assign({}, _o);
+      _list.forEach(function(id){ _om[id] = deleteField(); });
+    }
+    var _patch = { taiwanTreasureData: _om };
     try{ _patch.taiwanTreasureData_s = JSON.stringify(_o); }catch(_){}
     var _hist = _lxpsSlotArr(d, '_treasureUnlockHistory');
     _hist = _hist ? _hist.slice() : [];
@@ -17169,6 +17388,43 @@
       const _preList = Array.isArray(_preD.unlockedHeroes) ? _preD.unlockedHeroes : [];
       if(_preList.indexOf(fromName) < 0) return { ok:false, reason:'not_owned', slots:_wrote };
       if(_preList.indexOf(toName) >= 0)  return { ok:false, reason:'target_owned', slots:_wrote };
+      // ★ v5.694.0(學生資產全面回顧)換出那隻 UR 必須查得到正規來源(和 UR 最後防線同一套判斷)
+      //   漏洞:被防線暫扣的 UR 雲端名單上還在;防線還沒啟動的那幾秒(老師名單還沒讀到)面板會列出它,
+      //   一換就變成「ticket_ur_swap 正規來源」的新 UR ⇒ 來路不明的 UR 被洗白。
+      //   老師名單讀不到時不擋(寧可放過、不誤擋);GM 代操作不擋。
+      if(_swapRar === 'UR' && !(typeof window._isAdminUser === 'function' && window._isAdminUser()) && typeof window._lxpsURProofCheck === 'function'){
+        let _ex = null;
+        try{
+          const _gs = await getDoc(doc(_fbDb, 'gameConfig', 'urGrantList'));
+          _ex = {};
+          if(_gs.exists()){
+            const _g = _gs.data() || {}, _arr = (_g.m && Array.isArray(_g.m[_uid12])) ? _g.m[_uid12] : [], _tt = (_g.t && _g.t[_uid12] && typeof _g.t[_uid12] === 'object') ? _g.t[_uid12] : {};
+            _arr.forEach(function(n){ _ex[n] = (+_tt[n] > 0) ? { why:'老師直接發放名單', t:+_tt[n] } : '老師直接發放名單'; });
+          }
+          Object.assign(_ex, window._lxpsURGuardExtra || {});
+        }catch(_eGl){ _ex = null; }
+        if(_ex){
+          let _ph = [];
+          try{ _ph = (typeof _preD._heroUnlockHistory_s === 'string') ? (JSON.parse(_preD._heroUnlockHistory_s) || []) : (Array.isArray(_preD._heroUnlockHistory) ? _preD._heroUnlockHistory : []); }catch(_){ _ph = Array.isArray(_preD._heroUnlockHistory) ? _preD._heroUnlockHistory : []; }
+          const _pc = window._lxpsURProofCheck({ hist:_ph, ledger:_preD.heroOwnLedger_s, u12:_uid12, names:[fromName], extra:_ex });
+          if(_pc.bad.indexOf(fromName) >= 0){
+            // 張數對帳(和防線一樣):GM 信箱/全體獎勵領到的 UR 張數 − 還沒用的卷 − 換命星的卷 ≥ 手上 UR 隻數 ⇒ 放行
+            let _a = 0, _urN = 0;
+            try{
+              _a = (typeof window._lxpsURRewardCount === 'function') ? window._lxpsURRewardCount(_preD._compensationHistory_s || _preD._compensationHistory || []) : 0;
+              const _bp = window._lxpsBpFromDoc ? (window._lxpsBpFromDoc(_preD) || {}) : {};
+              _a -= (parseInt(_bp.summon_ticket_ur_pick, 10) || 0) + (parseInt(_bp.gm_summon_ticket_ur_pick, 10) || 0);
+              try{ if(typeof window._lxpsTicketStarCount === 'function') _a -= (window._lxpsTicketStarCount([_preD], uid, 'ticket_ur_pick') || 0); }catch(_){}
+              let _pl2 = _preList; try{ if(typeof _preD.unlockedHeroes_s === 'string'){ const _p = JSON.parse(_preD.unlockedHeroes_s); if(Array.isArray(_p)) _pl2 = _p; } }catch(_){}
+              _urN = _pl2.filter(function(n){ try{ return typeof window._lxpsIsUR === 'function' ? !!window._lxpsIsUR(n) : (window._LXPS_RARITY_UR || []).indexOf(n) >= 0; }catch(_){ return false; } }).length;
+            }catch(_){ _a = 0; }
+            if(!(_a > 0 && _a >= _urN)){
+              try{ console.warn('[UR 替換 v5.694.0] 換出那隻查不到正規來源,不換(券不扣)', fromName); }catch(_){}
+              return { ok:false, reason:'from_unproven', slots:_wrote };
+            }
+          }
+        }
+      }
     }catch(_ePre){ return { ok:false, reason:'precheck_failed', slots:_wrote }; }
     try{
       for(let i = 0; i < _targets.length; i++){
@@ -17572,7 +17828,8 @@
             }
             if(_cat === 'pollution') _pollutionCount++;
             const _recent = (_at >= _cutoff && _at > 0);
-            if(_recent) _recentCount++;
+            // ★ v5.694.0 自選卷(含全體道歉補償的 SSR/SR 自選卷)是老師發的券,一天選 5 隻也正常 ⇒ 不算「短時間暴增」
+            if(_recent && !/^ticket_(ssr|sr|ur)_pick$/.test(String(_src || ''))) _recentCount++;
             if(_catCounts[_cat] == null) _catCounts[_cat] = 0;
             _catCounts[_cat]++;
             _heroes.push({ name, rarity:_rar, cat:_cat, source:_src, at:_at, recent:_recent });
@@ -18913,6 +19170,7 @@
       'shop','shop_purchase','arena_shop',                                     // 商店/兌換
       'event_quest','student_designer',                                        // 活動/設計師
       'admin_grant','admin_restore',                                           // GM 操作(合法)
+      'ticket_ssr_pick','ticket_sr_pick','ticket_ur_pick','ticket_ur_swap',    // ★ v5.694.0 自選卷/替換卷(老師發的券;全體道歉補償 SSR×2＋SR×3 不可被標可疑)
     ]);
     const _isSuspiciousSrc = (s) => {
       if(s === 'admin_delete') return false;   // 刪除稽核,不是解鎖
@@ -18954,10 +19212,19 @@
     const _SELLOFF_SUM = 15000, _SELLOFF_CNT = 6; // 盜登賤賣:窗內累計賣出收入 / 筆數
     const _coinAnomalies = [];
     // ① 竄改:對帳補出的「(未分類變動)」大跳變
+    // ★ v5.694.0 老師發的知識幣(全體道歉補償 50 萬、課堂獎勵、補償)領取後頁面重新整理,對帳會記成「(未分類變動)」
+    //   ⇒ 金額和 3 天內某筆老師補償的 coinsDelta 一樣就不是竄改。
+    let _gmCoin3 = [];
+    try{
+      let _ch3 = data._compensationHistory_s || data._compensationHistory || [];
+      if(typeof _ch3 === 'string'){ try{ _ch3 = JSON.parse(_ch3); }catch(_){ _ch3 = []; } }
+      _gmCoin3 = (Array.isArray(_ch3) ? _ch3 : []).map(c => ({ at:(+(c && c.at) || 0), amt:Math.round(Number(c && c.diff && c.diff.coinsDelta) || 0) })).filter(x => x.amt);
+    }catch(_){ _gmCoin3 = []; }
+    const _isGmCoin3 = (t) => { const a = Math.round(Number(t.amount)||0), at = +t.at || 0; return _gmCoin3.some(x => x.amt === a && at >= x.at - 60000 && at <= x.at + 3 * 86400000); };
     _coinTx3.forEach(t => {
       if(!t) return;
       const _r = String(t.reason||'');
-      if(_r.indexOf('未分類變動') >= 0 && Math.abs(Number(t.amount)||0) >= _TAMPER_MIN){
+      if(_r.indexOf('未分類變動') >= 0 && Math.abs(Number(t.amount)||0) >= _TAMPER_MIN && !_isGmCoin3(t)){
         _coinAnomalies.push({ kind:'tamper', at:(t.at||0), amount:(t.amount||0), balance:(t.balance||0), reason:_r });
       }
     });
@@ -19342,11 +19609,13 @@
       );
     } else if(_coins>0 || Object.keys(_items).length){
       // 純至寶:直接補償 + 通知
-      const _g = await getDoc(_ref); const _gd = _g.exists() ? (_g.data()||{}) : {};
-      const _newCoins = (_gd.knowledgeCoins||0) + _coins;
-      const _bp = Object.assign({}, _gd.playerBackpack||{});
-      Object.keys(_items).forEach(k => { const _cap=(k==='treasure_exp_scroll')?99:999; _bp[k]=Math.min(_cap,(_bp[k]||0)+(_items[k]||0)); });
-      await updateDoc(_ref, { knowledgeCoins:_newCoins, playerBackpack:_bp, playerBackpack_s:JSON.stringify(_bp) });
+      // ★ v5.694.0(學生資產全面回顧)改走 _fbCompensatePlayer:舊版讀「舊格式背包 map」再整份寫回 ⇒
+      //   map 比 _s 舊時會把學生背包倒退(券被吃、道具消失),而且只寫主檔(live/safe 舊槽登入合併又蓋回)。
+      await window._fbCompensatePlayer(uid, {
+        coins: _coins, coinsMode: 'add', backpack: _items,
+        by: 'pollutionPurgeTre:' + String(_pp.at || _pp.createdAt || _pp.ts || Date.now()), onceBy: true,
+        reason: '汙染至寶刪除補償', summary: '汙染至寶刪除補償(知識幣＋道具)'
+      });
       try{
         if(typeof window._fbAdminSendNotificationToPlayer === 'function'){
           await window._fbAdminSendNotificationToPlayer(uid, {
@@ -19799,6 +20068,55 @@
     });
   };
 
+  // ★ v5.704.0 急修 S3(學生回報主管 12-10):補償紀錄原本只留最近 30 筆 ⇒ 學生補償超過 30 筆後,
+  //   最早那筆「老師發 UR」被擠掉 ⇒ UR 防線張數對帳少算 ⇒ 合法 UR 被藏(全校道歉補償會讓每人多一筆,風險變大)。
+  //   修法:含 UR(UR 自選卷或 UR 英雄)的紀錄永遠保留(最多 80 筆),其他照舊留最近 30 筆;原本順序不變。
+  window._lxpsTrimCompHist = function(arr){
+    try{
+      arr = Array.isArray(arr) ? arr : [];
+      var KEEP = 30, URMAX = 80, n = arr.length, keep = new Array(n), urIdx = [];
+      var isUR = function(c){
+        try{
+          var df = (c && c.diff) || {}, ba = df.backpackAdded || {};
+          if(Object.keys(ba).some(function(k){ return /ur_pick/.test(k) && (parseInt(ba[k], 10) || 0) > 0; })) return true;
+          return (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).some(function(h){
+            try{ return typeof window._lxpsIsUR === 'function' ? !!window._lxpsIsUR(h) : false; }catch(_){ return false; }
+          });
+        }catch(_){ return false; }
+      };
+      for(var i = 0; i < n; i++){ if(i >= n - KEEP) keep[i] = true; else if(isUR(arr[i])) urIdx.push(i); }
+      urIdx.slice(-URMAX).forEach(function(i){ keep[i] = true; });
+      return arr.filter(function(_, i){ return keep[i]; });
+    }catch(_){ return (Array.isArray(arr) ? arr : []).slice(-30); }
+  };
+
+  // ★ v5.704.0 急修 S1:找出某槽至寶物件版裡「其實已被刪除」的殘留鍵(帳本最新一筆是 admin_delete／audit_error_recovered,
+  //   且不在這次要發的清單裡)。帳本取該槽＋主檔(extraHist)聯集,用三槽合併同一個 _lxpsLatestDeletedMap(只看本人戳記)。
+  window._lxpsTreResidueIds = function(d, grantIds, extraHist){
+    try{
+      d = d || {};
+      var _m = (d.taiwanTreasureData && typeof d.taiwanTreasureData === 'object') ? d.taiwanTreasureData : {};
+      var _keys = Object.keys(_m);
+      if(typeof d.taiwanTreasureData_s === 'string'){ try{ var _p = JSON.parse(d.taiwanTreasureData_s); if(_p && typeof _p === 'object') Object.keys(_p).forEach(function(k){ if(_keys.indexOf(k) < 0) _keys.push(k); }); }catch(_){} }
+      if(!_keys.length) return [];
+      var _h = (_lxpsSlotArr(d, '_treasureUnlockHistory') || []).concat(Array.isArray(extraHist) ? extraHist : []);
+      if(!_h.length) return [];
+      var _del = _lxpsLatestDeletedMap(_h, 'id');
+      var _g = {}; (Array.isArray(grantIds) ? grantIds : []).forEach(function(t){ if(t) _g[t] = 1; });
+      return _keys.filter(function(tid){ return !_g[tid] && _del[tid] && _del[tid].deleted; });
+    }catch(_){ return []; }
+  };
+  // 物件版殘留鍵真正刪掉(只能用 updateDoc 的欄位路徑;至寶 id 只允許英數底線,其他略過)
+  window._lxpsTreResidueDrop = async function(ref, ids){
+    try{
+      var _ok = (Array.isArray(ids) ? ids : []).filter(function(t){ return /^[A-Za-z0-9_]+$/.test(String(t || '')); });
+      if(!_ok.length) return 0;
+      var _u = {}; _ok.forEach(function(t){ _u['taiwanTreasureData.' + t] = deleteField(); });
+      await updateDoc(ref, _u);
+      return _ok.length;
+    }catch(e){ console.warn('[至寶殘留清除 v5.704.0] 失敗(不影響補償)', e); return 0; }
+  };
+
   window._fbCompensatePlayer = async function(uid, compensation){
     let _lastConflict = null;
     for(let _try = 0; _try < 4; _try++){
@@ -20054,7 +20372,7 @@
       diff: _diff
     };
     if(_tkHas) _entry.tkInst = _tkGrant;   // ★ v5.689.0 這次發的券編號(登入 hydrate 保險用)
-    const _newHistory = [..._existHistory, _entry].slice(-30);  // 最多保留最近 30 筆
+    const _newHistory = window._lxpsTrimCompHist([..._existHistory, _entry]);  // ★ v5.704.0 最近 30 筆＋含 UR 的永遠保留(原 slice(-30))
 
     // ★ v3.13.94 — B7 友情之心補償(+N,上限 99;保留現有再加上去)
     let _newFriendshipHeart = (typeof existing.friendshipHeart === 'number') ? existing.friendshipHeart : 0;
@@ -20064,6 +20382,10 @@
     // ★ v3.13.94 — B8 台灣至寶補償(union 進 taiwanTreasureData,新至寶給 Lv1;已擁有不動,保留現有)
     const _existTwData = (existing.taiwanTreasureData && typeof existing.taiwanTreasureData === 'object') ? existing.taiwanTreasureData : {};
     const _mergedTwData = Object.assign({}, _existTwData);
+    // ★ v5.704.0 急修 S1:物件版可能還留著老師刪掉的至寶(merge 刪不掉鍵)⇒ 舊版補償照物件版整包重寫(連字串版)⇒ 刪掉的至寶復活。
+    //   以帳本「最新一筆是刪除」為準先剔除(和三槽合併 _treDel 同規則);這次補償本身要發的除外。
+    const _twResid = window._lxpsTreResidueIds(existing, compensation.treasures);
+    _twResid.forEach(function(tid){ delete _mergedTwData[tid]; });
     const _grantTreEntries = [];
     const _treasuresAdded = [];
     if(Array.isArray(compensation.treasures)){
@@ -20179,6 +20501,7 @@
     { const _tdM = _tkMergeInto(existing); if(_tdM) payload.ticketData_s = JSON.stringify(_tdM); }   // ★ v5.689.0 主檔只寫字串版(merge:true 對 map 會深度合併)
     // ★ v5.523.0 — 改成「寫入前確認沒被別人改過」;衝突會拋 _lxpsCasConflict,由外層 _fbCompensatePlayer 重讀重算
     await window._lxpsCasWrite(doc(_fbDb, 'players', uid), existing, payload, true);
+    if(_twResid.length) await window._lxpsTreResidueDrop(doc(_fbDb, 'players', uid), _twResid);   // ★ v5.704.0 S1
     console.info('✅ [補償 v3.9.0] (1/3) 主文件寫入完成 ' + uid);
 
     // (2) live 槽 — 讀現有 live、max-merge、寫回
@@ -20197,6 +20520,15 @@
         console.warn('[補償 v5.305.0] live 槽讀取失敗 ⇒ 本次不寫 live 槽(避免空白起點整份覆寫)', _eRead);
         throw _eRead;
       }
+      // ★ v5.704.0 S1 live 槽至寶殘留鍵(帳本以 live＋主檔聯集判定)
+      const _liveTwResid = window._lxpsTreResidueIds(_existingLive, compensation.treasures, _lxpsSlotArr(existing, '_treasureUnlockHistory') || []);
+      const _liveTwNew = (function(){
+        let base = (_existingLive.taiwanTreasureData && typeof _existingLive.taiwanTreasureData === 'object') ? Object.assign({}, _existingLive.taiwanTreasureData) : null;
+        if(!base){ try{ const _p = JSON.parse(_existingLive.taiwanTreasureData_s || 'null'); base = (_p && typeof _p === 'object') ? Object.assign({}, _p) : {}; }catch(_){ base = {}; } }
+        _liveTwResid.forEach(function(tid){ delete base[tid]; });
+        if(Array.isArray(compensation.treasures)) compensation.treasures.forEach(function(tid){ if(tid && !base[tid]) base[tid] = { lv:1, exp:0, equippedTo:null }; });
+        return base;
+      })();
       // 對 unlockedHeroes 做 union(以 live 既有版本為基底,再 union 補償清單)
       const _liveExistUnlocked = Array.isArray(_existingLive.unlockedHeroes) ? _existingLive.unlockedHeroes : [];
       const _liveMergedUnlocked = Array.from(new Set([..._liveExistUnlocked, ..._newUnlocked]));
@@ -20250,7 +20582,9 @@
         arenaZhengLifetime: (function(){ var bl=(typeof _existingLive.arenaZhengLifetime==='number'&&_existingLive.arenaZhengLifetime>=0)?Math.floor(_existingLive.arenaZhengLifetime):0; var bh=(typeof _existingLive.arenaZhengHeld==='number'&&_existingLive.arenaZhengHeld>=0)?Math.floor(_existingLive.arenaZhengHeld):0; return Math.max(bl + _compArenaZheng, bh + _compArenaZheng); })(),
         // ★ v3.13.94 — B7/B8 友情之心 + 台灣至寶(對 live 既有 union,保留現有不縮減)
         friendshipHeart: (function(){ let h=(typeof _existingLive.friendshipHeart==='number')?_existingLive.friendshipHeart:0; if(typeof compensation.friendshipHeart==='number'&&compensation.friendshipHeart>0) h=Math.min(99,h+Math.max(0,Math.floor(compensation.friendshipHeart))); return h; })(),
-        taiwanTreasureData: (function(){ const base=Object.assign({},(_existingLive.taiwanTreasureData&&typeof _existingLive.taiwanTreasureData==='object')?_existingLive.taiwanTreasureData:{}); if(Array.isArray(compensation.treasures)) compensation.treasures.forEach(function(tid){ if(tid&&!base[tid]) base[tid]={lv:1,exp:0,equippedTo:null}; }); return base; })(),
+        taiwanTreasureData: _liveTwNew,
+        // ★ v5.704.0 S1 live 槽字串版一起寫(舊版只寫物件版 ⇒ 字串版停在舊內容)
+        taiwanTreasureData_s: JSON.stringify(_liveTwNew),
         // ★ v5.158.0 — live 槽自己疊上同一批 admin_grant 紀錄(在 live 既有的 history 基礎上,不是整批覆蓋)
         //   否則這隻剛補償的英雄在 live 槽查無紀錄,日後被任何「查無紀錄回收」工具當幻影誤收。
         _heroUnlockHistory: _appendHeroHist(_existingLive._heroUnlockHistory),
@@ -20317,6 +20651,8 @@
         console.warn('[補償 v5.305.0] safe 槽讀取失敗 ⇒ 本次不寫 safe 槽(避免空白起點整份覆寫)', _eReadSafe);
         throw _eReadSafe;
       }
+      // ★ v5.704.0 S1 safe 槽至寶殘留鍵
+      const _safeTwResid = window._lxpsTreResidueIds(_existingSafe, compensation.treasures, _lxpsSlotArr(existing, '_treasureUnlockHistory') || []);
       // unlockedHeroes union
       const _safeExistUnlocked = Array.isArray(_existingSafe.unlockedHeroes) ? _existingSafe.unlockedHeroes : [];
       const _safeMergedUnlocked = Array.from(new Set([..._safeExistUnlocked, ..._newUnlocked]));
@@ -20366,8 +20702,8 @@
         playerBackpack_s:  JSON.stringify(_safeNewBp),
         // ★ v5.158.0 — safe 槽原本完全沒寫 taiwanTreasureData,補償的至寶對 safe 槽等於沒補
         //   (下次選到 safe 槽=至寶消失);比照 live 槽同一套 union 寫法補上。
-        taiwanTreasureData: (function(){ const base=Object.assign({},(_existingSafe.taiwanTreasureData&&typeof _existingSafe.taiwanTreasureData==='object')?_existingSafe.taiwanTreasureData:{}); if(Array.isArray(compensation.treasures)) compensation.treasures.forEach(function(tid){ if(tid&&!base[tid]) base[tid]={lv:1,exp:0,equippedTo:null}; }); return base; })(),
-        taiwanTreasureData_s: (function(){ const base=Object.assign({},(_existingSafe.taiwanTreasureData&&typeof _existingSafe.taiwanTreasureData==='object')?_existingSafe.taiwanTreasureData:{}); if(Array.isArray(compensation.treasures)) compensation.treasures.forEach(function(tid){ if(tid&&!base[tid]) base[tid]={lv:1,exp:0,equippedTo:null}; }); return JSON.stringify(base); })(),
+        taiwanTreasureData: (function(){ const base=Object.assign({},(_existingSafe.taiwanTreasureData&&typeof _existingSafe.taiwanTreasureData==='object')?_existingSafe.taiwanTreasureData:{}); _safeTwResid.forEach(function(tid){ delete base[tid]; }); if(Array.isArray(compensation.treasures)) compensation.treasures.forEach(function(tid){ if(tid&&!base[tid]) base[tid]={lv:1,exp:0,equippedTo:null}; }); return base; })(),
+        taiwanTreasureData_s: (function(){ const base=Object.assign({},(_existingSafe.taiwanTreasureData&&typeof _existingSafe.taiwanTreasureData==='object')?_existingSafe.taiwanTreasureData:{}); _safeTwResid.forEach(function(tid){ delete base[tid]; }); if(Array.isArray(compensation.treasures)) compensation.treasures.forEach(function(tid){ if(tid&&!base[tid]) base[tid]={lv:1,exp:0,equippedTo:null}; }); return JSON.stringify(base); })(),
         // ★ v5.158.0 — safe 槽自己疊上同一批 admin_grant 紀錄(在 safe 既有的 history 基礎上,不是整批覆蓋)
         //   否則這隻剛補償的英雄/至寶在 safe 槽查無紀錄,日後被任何「查無紀錄回收」工具當幻影誤收。
         _heroUnlockHistory: _appendHeroHist(_existingSafe._heroUnlockHistory),
@@ -22554,10 +22890,23 @@
     var _urTkUsedEff  = Math.max(_usedN.ur, _urTkConsumed);
     var _urTkLegit    = Math.max(0, _urQuota - _urTkUsedEff);
     var _urTkHeld     = _urTkHeldGm + _urTkHeldBase;
+    // ★ v5.694.0(老師 12-10 張芯寧等 7 位「帳上少券」)老師用「回收多出的券」收走的 UR 券不是不見:
+    //   舊口徑沒扣 ⇒ 被收走又補發的同學會被算成「少 N 張」(補發那筆又加進額度 ⇒ 重複算)。
+    //   只用來減少「短少」(建議補發的方向);「多出」照舊不動 ⇒ 不會因此建議收回任何券。
+    var _urRevoked = 0;
+    try{
+      (Array.isArray(_d.ticketLedger) ? _d.ticketLedger : []).forEach(function(e){
+        if(!e || e.ev !== 'revoke' || !/ur_pick/.test(String(e.item || ''))) return;
+        if(e.uid && String(e.uid).slice(0, 12) !== _u12Own) return;
+        if(e.slot && e.slot !== '主檔' && e.slot !== 'main') return;   // 三槽各記一筆,只算主檔那筆
+        _urRevoked += Math.max(0, parseInt(e.n, 10) || 0);
+      });
+    }catch(_eRv){ _urRevoked = 0; }
     var _urTk = {
       quota: _urQuota, usedLedger: _usedN.ur, consumed: _urTkConsumed, usedEff: _urTkUsedEff,
       legitLeft: _urTkLegit, held: _urTkHeld, heldGm: _urTkHeldGm, heldBase: _urTkHeldBase, src: _urTkSrc,
-      surplus: Math.max(0, _urTkHeld - _urTkLegit), short: Math.max(0, _urTkLegit - _urTkHeld)
+      revoked: _urRevoked,
+      surplus: Math.max(0, _urTkHeld - _urTkLegit), short: Math.max(0, _urTkLegit - _urTkHeld - _urRevoked)
     };
     // ★★ v5.524.2(老師 2026-12-03「UR 特別把關,只要是超過帳本的 UR,即使有培育還是要回收培育相對少的那隻,
     //    有命星的代表學生特別培養且用了珍貴的 UR」)— 回收建議:多出來幾隻,就從「不是老師直接發的」UR 裡挑培育最少的那幾隻。
@@ -23126,6 +23475,15 @@
           _scanClaim(d._grClaimLog,     'items',      'gr');
           _scanClaim(d._redeemClaimLog, 'itemsLabel', 'redeem');
         }catch(_){}
+        // ★ v5.694.0(老師 12-10 全體道歉補償「牢牢寫死,不可再誤收」)— 全體獎勵以雲端認領文件 globalRewardClaims 為準:
+        //   _grClaimLog 是領取時「盡力寫」、補發佇列路徑根本不寫 ⇒ 漏寫時這張 UR 卷會被當幽靈券、換到的 UR 被當超額。
+        //   這裡把認領文件有、但領取紀錄沒看到的 rewardId 補進額度(同一 rewardId 只算一次)。
+        try{
+          (_gift.recs || []).forEach(function(g){
+            if(!g || g.kind !== 'globalReward' || !g.rewardId || !(g.ticketN > 0) || _claimSeenRid[g.rewardId]) return;
+            _claimSeenRid[g.rewardId] = 1; _claimedTk += g.ticketN; _claimLogSeen = true;
+          });
+        }catch(_){}
         // ⚠ 領取紀錄是 v3.16.66 / v3.17.8 才開始寫的，更早領的沒有紀錄。
         //   完全查無領取紀錄 → 保守退回「老師發出數」（寧可額度給寬，絕不冤枉學生），UI 會標示。
         var _quotaFromLog = _claimLogSeen && _claimedTk > 0;
@@ -23182,6 +23540,7 @@
         try{
           _gift.recs.forEach(function(g){
             if(!g || !g.ticketN) return;
+            if(g.kind === 'globalReward') return;   // ★ v5.694.0 全體獎勵的 rec 來自認領文件 ⇒ 一定已領,不是收件箱沒領
             if(g.rewardId && !_claimedIdSet[g.rewardId]) _unclaimedTk += g.ticketN;
           });
         }catch(_){}
@@ -23686,7 +24045,11 @@
     _hist.forEach(function(e){
       if(!e || !e.name) return;
       var _at = Number(e.at) || 0;
-      if(!_latest[e.name] || _at >= _latest[e.name]._at){ _latest[e.name] = { _at:_at, src:String(e.source || ''), reason:String(e.reason || '') }; }
+      if(!_latest[e.name] || _at >= _latest[e.name]._at){
+        _latest[e.name] = { _at:_at, src:String(e.source || ''), reason:String(e.reason || ''),
+          // ★ v5.704.0 N3 帶上「為什麼被移除」的標記,給 _gmcrIsCompReclaimed 排除刻意移除
+          swap: !!(e.urSwap || e.swapTo), byStudent: !!(e.deletedBy === 'student' || e.heroConfirm || e.disownedByStudent) };
+      }
     });
     return _latest;
   }
@@ -23694,7 +24057,17 @@
   //   → 一個工具涵蓋所有「被回收/刪除」途徑(補償批次回收 / 查無紀錄回收 / GM 手動刪污染 / 帳號重建移除幻影 /
   //     玩家端登入自動回收 / 學生圖鑑自審 disown),全部從存檔(saves/live·safe)還原原等級救回。
   //   符合鐵律「誤刪是大忌·漏收可接受」:寧可把當初該刪的污染也一起救回,也不漏救任何正當英雄。
-  function _gmcrIsCompReclaimed(L){ return !!(L && (L.src === 'admin_delete' || L.src === 'audit_error_recovered')); }
+  // ★ v5.704.0 急修 N3(學生回報主管 12-10):舊版「最新一筆是 admin_delete／audit_error_recovered」就救回 ⇒
+  //   用替換卷換掉的 UR、學生自己申請刪除／同意收回／退回的、老師單人查核刻意刪的,都被救回並蓋上 admin_grant 變成永久合法。
+  //   現在排除這三種「刻意移除」,只救系統工具(批次回收、查無紀錄回收、帳號重建移除幻影、登入自動回收…)誤收的。
+  //   (「異常解鎖清除」「異常獲取清除」是 GM 手動刪除工具的預設原因 ⇒ 也算老師刻意刪)
+  var _GMCR_INTENT_RE = /替換卷|自助申請|申請移除|同意收回|學生看過證據|退回|不是我的|單人獎勵查核|GM審核|GM 審核|老師裁定|老師刪除|應為|異常解鎖清除|異常獲取清除/;
+  function _gmcrIsCompReclaimed(L){
+    if(!(L && (L.src === 'admin_delete' || L.src === 'audit_error_recovered'))) return false;
+    if(L.swap || L.byStudent) return false;
+    if(_GMCR_INTENT_RE.test(String(L.reason || ''))) return false;
+    return true;
+  }
 
   //   掃全體:列出「被補償批次回收誤收、現已不在 unlockedHeroes」的英雄,並從存檔讀回原等級。
   //   回傳:{ scanned, owners:[{uid,email,displayName,heroes:[{name,lv,hasGrowth}]}], total }
@@ -32177,7 +32550,7 @@
         getTopN: getTopN,
         getMyRank: getMyRank,
         trySettleLastWeek: trySettleLastWeek,
-        claimPendingAward: claimPendingAward,
+        claimPendingAward: function(){ return window._lxpsRankClaimSafe(claimPendingAward, 'WeeklyQuiz'); },   // ★ v5.694.0 等存檔載入才領
       };
 
       // ── 啟動訂閱 ──
@@ -32678,7 +33051,7 @@
         mzLvRead: mzLvRead, mzLvAdd: mzLvAdd,   // ★ v5.700.0 木柵秘林迷宮幻境等級(minigameScores/{uid}.mzLv)
         MIN_Q: MIN_Q, record: record, flushNow: flushNow, readMine: readMine, qKey: qKey,
         getTopN: getTopN, getMyRank: getMyRank, awardByRank: _awardByRank,
-        trySettleLastWeek: trySettleLastWeek, claimMyAward: claimMyAward,
+        trySettleLastWeek: trySettleLastWeek, claimMyAward: function(){ return window._lxpsRankClaimSafe(claimMyAward, 'QuizAcc'); },   // ★ v5.694.0
         adminLookup: adminLookup, adminWeekAll: adminWeekAll, getWeekKey: getWeekKey,
         UC_CAP: UC_CAP, readUc: readUc, claimUc: claimUc, setUcTid: setUcTid,   // ★ v5.389.0 不重複答對題數(獎章)
         seenHas: seenHas, seenCount: seenCount   // ★ v5.665.0 答對過的題號(出題優先出沒答對過的)
@@ -33064,7 +33437,7 @@
         addZheng: addZheng,
         flushNow: flushNow,
         trySettleLastWeek: trySettleLastWeek,
-        claimMyAward: claimMyAward,
+        claimMyAward: function(){ return window._lxpsRankClaimSafe(claimMyAward, 'ArenaRank'); },   // ★ v5.694.0
         getMyWeeklyRank: getMyWeeklyRank,
         reconcileLocalFromCloud: reconcileLocalFromCloud,   // ★ v3.13.92
         grantZhengAdmin: _fbAdminGrantArenaZheng,           // ★ v3.13.92(GM 補償)
@@ -33267,7 +33640,7 @@
         getLastWeekKey: getLastWeekKey,
         computeAwards: computeAwards,
         trySettleLastWeek: trySettleLastWeek,
-        claimMyAward: claimMyAward,
+        claimMyAward: function(){ return window._lxpsRankClaimSafe(claimMyAward, 'MinigameRank'); },   // ★ v5.694.0
         gameName: _gname,
       };
       console.log('[MinigameRank] ✅ 小遊戲每週排行榜結算模組已掛載 v5.146.0');
@@ -33441,8 +33814,8 @@
             const bp = window._lxpsBpFromDoc(data);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             if(rw.crystals) bp['summon_crystal'] = Math.min(99, (bp['summon_crystal'] || 0) + rw.crystals);
             if(rw.books) bp['hero_exp_book_deluxe'] = Math.min(999, (bp['hero_exp_book_deluxe'] || 0) + rw.books);
-            if(rw.ssrPick) bp['summon_ticket_ssr_pick'] = (parseInt(bp['summon_ticket_ssr_pick'], 10) || 0) + rw.ssrPick;   // ★ v5.602.0
-            if(rw.srPick) bp['summon_ticket_sr_pick'] = (parseInt(bp['summon_ticket_sr_pick'], 10) || 0) + rw.srPick;       // ★ v5.602.0
+            // ★ v5.694.0 SSR/SR 自選召喚卷不在這裡直接加背包數字(沒有券編號 ⇒ 畫面看不到、登入對帳會被吃掉)
+            //   ⇒ 認領成功後改走 _fbCompensatePlayer(三槽同時寫券編號,onceBy 同一週只發一次),見下方。
             const nc = Object.assign({}, claimed); nc[wk] = Date.now();
             tx.set(CLAIM_DOC(uid, wk), { uid: uid, weekKey: 'art' + wk, rank: mine.r | 0, gid: 'art', at: Date.now() });
             tx.set(PLAYER_DOC(uid), { knowledgeCoins: (data.knowledgeCoins || 0) + rw.coins, playerBackpack: bp, playerBackpack_s: JSON.stringify(bp), artRankClaimed: nc }, { merge: true });
@@ -33450,16 +33823,25 @@
           });
           try{ localStorage.setItem(_lk(uid, wk), '1'); }catch(_){}
           if(!result || !result.claimed) return null;
+          // ★ v5.694.0 自選召喚卷走老師發券同一條路(三槽寫券編號);失敗進補發佇列,下次登入自動補
+          let _tkInst = null;
+          if(rw.ssrPick || rw.srPick){
+            const _tkBp = {}; if(rw.ssrPick) _tkBp['summon_ticket_ssr_pick'] = rw.ssrPick; if(rw.srPick) _tkBp['summon_ticket_sr_pick'] = rw.srPick;
+            const _tkOpt = { backpack: _tkBp, by: 'artRank:' + wk, onceBy: true, reason: '創藝工坊週排行獎勵', summary: '創藝工坊週排行獎勵(' + rw.why.join('、') + ')' };
+            try{ const _cr = await window._fbCompensatePlayer(uid, _tkOpt); _tkInst = (_cr && _cr.tkInst) || null; }
+            catch(_eTk){ console.warn('[ArtRank] 自選卷發放失敗 ⇒ 進補發佇列', _eTk); try{ if(typeof window._lxpsGrantRetryEnqueue === 'function') await window._lxpsGrantRetryEnqueue(uid, { by: _tkOpt.by, reward: { backpack: _tkBp }, reason: _tkOpt.reason, summary: _tkOpt.summary }); }catch(_){} }
+          }
           // 本地即時同步(否則 autosave 用舊記憶體把剛領的沖掉)
           try{
             if(typeof _knowledgeCoins !== 'undefined' && rw.coins) window._knowledgeCoins = (_knowledgeCoins || 0) + rw.coins;
             if(typeof _playerBackpack === 'object' && _playerBackpack){
               if(rw.crystals) _playerBackpack['summon_crystal'] = Math.min(99, (_playerBackpack['summon_crystal'] || 0) + rw.crystals);
               if(rw.books) _playerBackpack['hero_exp_book_deluxe'] = Math.min(999, (_playerBackpack['hero_exp_book_deluxe'] || 0) + rw.books);
-              if(rw.ssrPick) _playerBackpack['summon_ticket_ssr_pick'] = (parseInt(_playerBackpack['summon_ticket_ssr_pick'], 10) || 0) + rw.ssrPick;   // ★ v5.602.0
-              if(rw.srPick) _playerBackpack['summon_ticket_sr_pick'] = (parseInt(_playerBackpack['summon_ticket_sr_pick'], 10) || 0) + rw.srPick;
             }
-            try{ if(typeof window._recordTicketLedger === 'function'){ if(rw.ssrPick) window._recordTicketLedger('grant', 'summon_ticket_ssr_pick', rw.ssrPick, 'artRank_' + wk); if(rw.srPick) window._recordTicketLedger('grant', 'summon_ticket_sr_pick', rw.srPick, 'artRank_' + wk); } }catch(_eTl){}   // ★ v5.602.0 召喚卷帳本
+            if(_tkInst && typeof window._ticketApplyGrantMem === 'function'){
+              const _mb = {}; if(rw.ssrPick) _mb['summon_ticket_ssr_pick'] = rw.ssrPick; if(rw.srPick) _mb['summon_ticket_sr_pick'] = rw.srPick;
+              window._ticketApplyGrantMem(_mb, _tkInst, '創藝工坊週排行 ' + wk);
+            }
             if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
             if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
             const why = '創藝工坊週排行獎勵(' + rw.why.join('、') + ')';
@@ -33474,7 +33856,7 @@
           return null;
         }
       }
-      window._artRank = { artWeekKey, rewardOf, computeSet, trySettleLastWeek, claimMyAward };
+      window._artRank = { artWeekKey, rewardOf, computeSet, trySettleLastWeek, claimMyAward: function(){ return window._lxpsRankClaimSafe(claimMyAward, 'ArtRank'); } };   // ★ v5.694.0
       console.log('[ArtRank] ✅ 創藝工坊每週排行結算模組已掛載 v5.363.0');
     })();
 
@@ -34940,7 +35322,13 @@
         const _dragonId = _p.dragonTreasureId || 'dragon_fang_fire';
         // ── 收集「確實發過」證據 ──
         const _mf = (_p.grantedManifest && typeof _p.grantedManifest === 'object') ? _p.grantedManifest : null;
-        const _histWb = _hist.filter(function(r){ return r && r.id && typeof r.source === 'string' && r.source.indexOf('wb_rank') === 0; });
+        // ★ v5.704.0 急修 N2(學生回報主管 12-10):舊版拿「任何一輪」的龍王領獎紀錄當這一輪的證據 ⇒
+        //   這輪沒抽中也補發、老師刪掉的龍王至寶也被補回。改成只認這一輪領獎時間前後 10 分鐘內的紀錄。
+        const _cAt = +_p.claimedAt || 0;
+        const _inRound = function(r){ var a = +(r && r.at) || 0; return _cAt > 0 && a > 0 && Math.abs(a - _cAt) <= 600000; };
+        const _histWb = _hist.filter(function(r){ return r && r.id && typeof r.source === 'string' && r.source.indexOf('wb_rank') === 0 && _inRound(r); });
+        // 這一輪領獎之後被老師刪除/判定回收的至寶 ⇒ 不自動補(要補由老師手動發)
+        const _delAfterClaim = function(_tid){ return _hist.some(function(r){ var s = String((r && r.source) || ''); return r && r.id === _tid && (s === 'admin_delete' || s === 'audit_error_recovered') && (+r.at || 0) > _cAt; }); };
         let _evDragon = false;        // 龍牙確實發過
         let _evTreasureId = null;     // 未收錄至寶確實發過的精準 id
         if(_mf){
@@ -34983,6 +35371,8 @@
           _notices.push('✨ 未收錄至寶(' + Math.round(_p.treasureChance * 100) + '% 機率):'
             + '以領獎當下的擲骰為準 — 領獎視窗有顯示「獲得」才算抽中;沒顯示就是<b style="color:#ffaa88;">沒抽中</b>,並非漏發。');
         }
+        // ★ v5.704.0 N2 老師在領獎後刪掉的至寶不補(精準 id 的兩種;隨機補一件的 kind:'treasure' 沒有 id 不受影響)
+        for(let _k = _items.length - 1; _k >= 0; _k--){ const _x = _items[_k]; if(_x && _x.id && _delAfterClaim(_x.id)) _items.splice(_k, 1); }
         if(_items.length === 0 && _notices.length === 0) return;
         // 純說明(無補發)→ 一次性,本地旗標守門(換裝置最多多看一次,無發放故無風險)
         const _noticeFlag = 'lxps_wb_prob_notice_' + (_p.bossId || 'wb') + '_' + (_p.roundKey || 'r');

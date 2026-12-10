@@ -18024,13 +18024,16 @@ async function _showAdminStatsPanelImpl(){
 
     async function _restoreAll(btn){
       if(!_owners.length){ alert('沒有可救回的玩家'); return; }
-      if(!(await window._lxpsConfirm('確定要一次救回全部 '+_owners.length+' 位玩家被誤收的英雄嗎?\n\n★ 等級/養成從各自存檔讀回原值;每位寫 admin_grant 永久免疫;各寄道歉通知。\n★ 分不出純污染 vs 正當取得者一律救回(寧可漏放過污染也不誤刪)。'))) return;
+      if(!(await window._lxpsConfirm('確定要一次救回全部 '+_owners.length+' 位玩家被誤收的英雄嗎?\n\n★ 等級/養成從各自存檔讀回原值;每位寫 admin_grant 永久免疫;各寄道歉通知。\n★ v5.704.0 起:替換卷換掉的、學生自己申請刪除/退回的、老師刻意刪的不會救回;UR 一律不在這裡批次救回,請用「救回這位」逐一看過再救。'))) return;
       btn.disabled=true; btn.textContent='救回中...';
       resEl.style.color='#ffce8a'; resEl.textContent='救回中,請稍候...';
       var _okCount=0, _hCount=0, _failCount=0;
       for(var i=0;i<_owners.length;i++){
         var o=_owners[i];
         var _hn=(o.heroes||[]).map(function(h){ return h.name; });
+        // ★ v5.704.0 N3 批次救回不碰 UR(UR 要逐一看證據,用「救回這位」)
+        _hn=_hn.filter(function(n){ try{ return !(typeof window._lxpsIsUR==='function' && window._lxpsIsUR(n)); }catch(_){ return true; } });
+        if(!_hn.length) continue;
         try{
           var r=await window._fbAdminRestoreCompReclaimedForUid(o.uid, _hn);
           if(r && r.ok){ _okCount++; _hCount += (r.restored||[]).length; }
@@ -30775,10 +30778,12 @@ window._lxpsNotifyURRecall = async function(uid, items, refundLabels){
     // ★ v5.580.0 鬥技場出戰紀錄、封存早期證據也算本人較早持有(取得歷程 200 筆上限擠掉早期紀錄的重度玩家)
     try{ if(typeof window._lxpsPlLoadArena === 'function'){ var _ar1 = await window._lxpsPlLoadArena(uid); if(_ar1[uid]) dm._plArena = _ar1[uid]; } }catch(_eAr1){}
     try{ if(typeof window._lxpsPlLoadProof === 'function'){ var _pf1 = await window._lxpsPlLoadProof(uid); if(_pf1[uid]) dm._plProof = _pf1[uid]; } }catch(_ePf1){}
+    // ★ v5.694.0 本人召喚紀錄／召喚卷帳本也算本人較早持有(12-10 查到 72 隻 6 月自己抽到的英雄被誤收)
+    try{ if(typeof window._lxpsPlLoadSummon === 'function'){ var _sm1 = await window._lxpsPlLoadSummon(uid); if(_sm1[uid]) dm._plSummon = _sm1[uid]; } }catch(_eSm1){}
     try{ var _cs3 = slots.map(function(s){ return s && s.constellationData_s; }).filter(function(x){ return typeof x === 'string' && x; }); if(_cs3.length && typeof window._lxpsCstMerge === 'function'){ var _cm3 = window._lxpsCstMerge(_cs3); if(_cm3 && Array.isArray(_cm3.hist)) dm._plCstHist = _cm3.hist; } }catch(_eCs3){}
     var _early545 = [];
     var names = window._lxpsPlReclaimList(dm, u12, _early545);
-    var kept = _early545.map(function(x){ return x.gm ? (x.name + '(老師發放/老師確認合法)') : (x.name + '(本人 ' + new Date(x.own).toLocaleDateString() + ' 就有,比別人紀錄 ' + new Date(x.foreign).toLocaleDateString() + ' 早)'); });
+    var kept = _early545.map(function(x){ if(x.summon) return x.name + '(本人 ' + new Date(x.own).toLocaleDateString() + ' 自己召喚/用券抽到)'; return x.gm ? (x.name + '(老師發放/老師確認合法)') : (x.name + '(本人 ' + new Date(x.own).toLocaleDateString() + ' 就有,比別人紀錄 ' + new Date(x.foreign).toLocaleDateString() + ' 早)'); });
     if(names.length){
       try{
         if(typeof window._lxpsHeroLedgerMerge === 'function' && typeof window._lxpsHeroLedgerStrong === 'function'){
@@ -31372,18 +31377,20 @@ window._lxpsNotifyURRecall = async function(uid, items, refundLabels){
       if(cstN) ev.push('本人抽到命星 ' + cstN + ' 次(最早 ' + day(cstEarly) + ')');
       if(pfEarly && !(arEarly && arEarly <= pfEarly) && !(actEarly && actEarly <= pfEarly)) ev.push('📌 封存證據最早 ' + day(pfEarly) + '(' + (PFN[pfSrc] || pfSrc) + ')');
       if(arEarly) ev.push('本人鬥技場出戰最早 ' + day(arEarly));
+      var smEarly = 0; try{ var sm = d._phSummon && d._phSummon[n]; if(+sm > cut) smEarly = +sm; }catch(_){}
+      if(smEarly) ev.unshift('🎲 本人召喚／用券抽到 ' + day(smEarly) + '(召喚紀錄依帳號分開,是本人自己抽的)');   // ★ v5.694.0
       if(actEarly) ev.push('本人活動紀錄最早 ' + day(actEarly) + (actWhy ? '(' + actWhy.slice(0, 16) + ')' : ''));
       if(ledEarly) ev.push('永久擁有證明最早 ' + day(ledEarly));
       if(foreignFirst) ev.push('別人紀錄最早 ' + day(foreignFirst) + (foreignU ? '(' + foreignU + ')' : ''));
       else if(cause === 'pl') ev.push('別人紀錄已清、備份也查不到');
       var tOk = (pfSrc === 'teacher');   // ★ v5.581.0 老師課堂親自確認持有 ⇒ 一律算本人(不比時間)
       if(tOk) ev.unshift('✅ 老師課堂親自確認持有');
-      var strong = tOk || !!ownGen || (cstEarly > 0 && (!foreignFirst || cstEarly < foreignFirst)) || (ledEarly > 0 && foreignFirst > 0 && ledEarly < foreignFirst)
+      var strong = tOk || !!ownGen || smEarly > 0 || (cstEarly > 0 && (!foreignFirst || cstEarly < foreignFirst)) || (ledEarly > 0 && foreignFirst > 0 && ledEarly < foreignFirst)
         || (arEarly > 0 && (!foreignFirst || arEarly < foreignFirst)) || (actEarly > 0 && (!foreignFirst || actEarly < foreignFirst))
         || (pfEarly > 0 && (!foreignFirst || pfEarly < foreignFirst));
       // 不明原因:本人曾經擁有過(取得紀錄/命星/永久擁有證明任一)才預設勾 —— 舊版借用好友英雄領經驗也會留下等級,那種不是他的
       //   (永久擁有證明的「看見持有」每次登入都會記,汙染英雄也有 ⇒ 不夠當證據;要本人取得紀錄或本人抽到命星)
-      var ownSeen = tOk || !!ownGen || cstN > 0 || arEarly > 0 || actEarly > 0 || pfEarly > 0;
+      var ownSeen = tOk || !!ownGen || smEarly > 0 || cstN > 0 || arEarly > 0 || actEarly > 0 || pfEarly > 0;
       var sug = (cause === 'none' && ownSeen) || (cause === 'pl' && strong);
       return { n: n, lv: Math.max(+lv[n] || 0, +stash[n] || 0) || 1, rar: rar(n), cause: cause,
         remAt: (lastRem && lastRem.at) || plAt[n] || 0, why: (lastRem && lastRem.why) || '', by: (lastRem && lastRem.by) || '', ev: ev, strong: strong, sug: sug };
@@ -31455,9 +31462,12 @@ window._lxpsNotifyURRecall = async function(uid, items, refundLabels){
         else{ var all = await F.getDocs(F.collection(window._fbDb, 'gameConfig')); all.forEach(function(ds){ var id = String(ds.id || ''); if(id.indexOf('gm_heroProof_') === 0){ try{ P[id.slice(13)] = JSON.parse((ds.data() || {}).h_s || '{}') || {}; }catch(_){} } }); }
       }
     }catch(_){ }
-    return { A: await loadArena(uid), P: P };
+    var A = await loadArena(uid), S = {};
+    // ★ v5.694.0 本人召喚紀錄／召喚卷帳本(依帳號分開存,共用平板不會混)⇒ 救回清查的本人證據
+    try{ if(typeof window._lxpsPlLoadSummon === 'function') S = await window._lxpsPlLoadSummon(uid) || {}; }catch(_eS){ S = {}; }
+    return { A: A, P: P, S: S };
   }
-  function withArena(d, uid, E){ if(E && E.A && E.A[uid]) d._phArena = E.A[uid]; if(E && E.P && E.P[uid]) d._phProof = E.P[uid]; return d; }
+  function withArena(d, uid, E){ if(E && E.A && E.A[uid]) d._phArena = E.A[uid]; if(E && E.P && E.P[uid]) d._phProof = E.P[uid]; if(E && E.S && E.S[uid]) d._phSummon = E.S[uid]; return d; }   // ★ v5.694.0 召喚紀錄
   // ★ 📌 永久封存早期證據(老師 2026-12-06「要永久記住他們真正自己獲得的角色,不要再遺失或被誤判誤回收」)
   //   永久擁有證明(10/19 起)之後的獲得本來就永久保存;缺的是 10/19 以前的證據 —— 它們散在會被擠掉/會被清的地方
   //   (取得歷程 200 筆、活動紀錄 800 筆、命星帳本、鬥技場紀錄可被 GM 清異常)。
