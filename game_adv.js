@@ -24058,18 +24058,74 @@ const ADMIN_ALL_HEROES = [
     }catch(_){}
     return n;
   };
+  // ★ v5.703.0 全體獎勵(globalReward:*)發的 UR 卷也算收到的張數 ⇒ 全校發 UR 卷時,
+  //   沒用的那張會被 v5.702.0 從背包扣掉,這裡也要加回來,兩邊才對得上(不會害靠張數放行的學生 UR 被藏)。
+  //   補發遺失券(reissue:*、urTicketAudit:*)是「替代」原本已算過的券,不重算。
   W._lxpsURRewardCount = function(ch){
     var n = 0;
     try{
       if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
       (Array.isArray(ch) ? ch : []).forEach(function(c){
-        if(!c || !/^gmClassReward:/.test(String(c.by || ''))) return;
+        if(!c || !/^(gmClassReward|globalReward):/.test(String(c.by || ''))) return;
         var df = c.diff || {}, ba = df.backpackAdded || {};
         Object.keys(ba).forEach(function(k){ if(/ur_pick/.test(k)) n += Math.max(0, parseInt(ba[k], 10) || 0); });
         (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) n++; });
       });
     }catch(_){}
     return n;
+  };
+  W._lxpsURRewardGrants = function(ch){   // ★ v5.703.0 老師直接發的 UR 英雄(同口徑){ 英雄名: 次數 }
+    var g = {};
+    try{
+      if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
+      (Array.isArray(ch) ? ch : []).forEach(function(c){
+        if(!c || !/^(gmClassReward|globalReward):/.test(String(c.by || ''))) return;
+        var df = c.diff || {};
+        (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) g[h] = (g[h] || 0) + 1; });
+      });
+    }catch(_){}
+    return g;
+  };
+  // ★ v5.703.0(2026-12-10・學生回報主管・老師「好，再修一次」:高誠遠、林夏天的藝天使)
+  //   漏洞:張數對帳只比「張數」,不認「老師或學生明確刪除」。老師 12/6 以「應為 SSR 自選券」刪掉的藝天使、
+  //   學生自己申請刪掉的藝天使,被舊平板寫回後,因為當初那筆發放還算在張數裡 ⇒ 又被放行。
+  //   修法:「老師直接發的那隻 UR 英雄」後來被明確刪除(老師刪、學生申請刪、回收;UR 替換卷換出不算),
+  //   而且刪除後查不到正規來源 ⇒ 那筆發放不算張數、那隻也不靠張數放行(不佔持有數)。
+  //   用 UR 自選卷換來的照舊按張數對帳(券和英雄對不起來,郭宸睿這種張數夠的不誤藏)。
+  //   不用「最後一筆獎勵時間」比:之後老師全校再發 UR,就會把以前刪掉的又放回來。
+  //   全校模擬(12-10 晚):只有高誠遠、林夏天的藝天使改成暫扣。
+  W._lxpsURExplicitRemAt = function(n, hist, L, u12){   // 這隻 UR 最後一次「明確刪除」的時間(UR 替換卷換出不算);0 = 沒刪過
+    var t = 0;
+    try{
+      u12 = String(u12 || '').slice(0, 12);
+      var mine = function(u){ return !u || !u12 || String(u).slice(0, 12) === u12; };
+      var H = (L && L.h) ? L.h : {};
+      var NEAR = 120000;   // 替換卷:換出的刪除與換來那隻的入帳在 2 分鐘內
+      var swapNear = function(at){
+        var hit = false;
+        (Array.isArray(hist) ? hist : []).forEach(function(e){
+          if(hit || !e || e.name === n || !mine(e.uid)) return;
+          if(String(e.source || '') === 'ticket_ur_swap' && Math.abs((+e.at || 0) - at) <= NEAR) hit = true;
+        });
+        if(!hit) Object.keys(H).forEach(function(m){
+          if(hit || m === n) return;
+          var x = H[m] || {};
+          if(x.u && !mine(x.u)) return;
+          if((x.fs === 'ticket_ur_swap' && Math.abs((+x.f || 0) - at) <= NEAR) || (x.ls === 'ticket_ur_swap' && Math.abs((+x.l || 0) - at) <= NEAR)) hit = true;
+        });
+        return hit;
+      };
+      (Array.isArray(hist) ? hist : []).forEach(function(e){
+        if(!e || e.name !== n || !mine(e.uid)) return;
+        var s = String(e.source || ''), a = +e.at || 0;
+        if(s !== 'admin_delete' && s !== 'audit_error_recovered') return;
+        if(e.urSwap || e.swapTo || swapNear(a)) return;
+        if(a > t) t = a;
+      });
+      var le = H[n];
+      if(le && mine(le.u) && (+le.r || 0) > t && !swapNear(+le.r || 0)) t = +le.r || 0;
+    }catch(_){ t = 0; }
+    return t;
   };
   function _rwLoad(){
     var uid = W._gUserId, F = W._fbFns;
@@ -24081,6 +24137,7 @@ const ADMIN_ALL_HEROES = [
       var d = (s && s.exists()) ? (s.data() || {}) : {};
       var a = W._lxpsURRewardCount(d._compensationHistory_s || d._compensationHistory || []);
       _rw.st = 2; _rw.n = a; _rw.u = W._lxpsURUnusedPick(d); _ck = null;   // ★ v5.702.0
+      _rw.g = W._lxpsURRewardGrants(d._compensationHistory_s || d._compensationHistory || []);   // ★ v5.703.0
     }, function(){ if(_rw.uid === uid) _rw.st = 0; });
   }
   function _heldKey(){ return 'lxps_urheld_' + (W._gUserId || ''); }
@@ -24108,7 +24165,7 @@ const ADMIN_ALL_HEROES = [
       var names = urs.concat(held0.filter(function(n){ return urs.indexOf(n) < 0; }));
       if(!names.length){ W._lxpsURHidden = []; return []; }
       names.forEach(function(n){ if(L.h[n]) sub[n] = L.h[n]; });
-      var key = W._gUserId + '|' + names.join(',') + '|' + raw.length + '|' + raw.slice(-80) + '|' + JSON.stringify(sub) + '|' + JSON.stringify(W._lxpsURGuardExtra) + '|' + JSON.stringify(_gl.m) + '|' + _rw.n + '|' + (_rw.u || 0);
+      var key = W._gUserId + '|' + names.join(',') + '|' + raw.length + '|' + raw.slice(-80) + '|' + JSON.stringify(sub) + '|' + JSON.stringify(W._lxpsURGuardExtra) + '|' + JSON.stringify(_gl.m) + '|' + _rw.n + '|' + (_rw.u || 0) + '|' + JSON.stringify(_rw.g || {});
       if(key === _ck) return _cHide.slice();
       var hist = []; try{ hist = JSON.parse(raw || '[]'); if(!Array.isArray(hist)) hist = []; }catch(_){ hist = []; }
       var ex = Object.assign({}, W._lxpsURGuardExtra || {}, W._lxpsURGrantFor(W._gUserId) || {});
@@ -24116,7 +24173,18 @@ const ADMIN_ALL_HEROES = [
       // ★ v5.642.0 張數對帳:GM 信箱領到的 UR 張數 ≥ 手上 UR 總數 ⇒ 全部放行(還沒讀到張數 ⇒ 先去讀,讀到後重算)
       if(r.bad.length){
         if(!(_rw.uid === W._gUserId && _rw.st === 2)) _rwLoad();
-        else if(_rw.n - (_rw.u || 0) >= urs.length){ r.bad.forEach(function(n){ r.ok[n] = 'GM 信箱 UR 獎勵 ' + _rw.n + ' 張(背包未用 ' + (_rw.u || 0) + ' 張) ≥ 持有 ' + urs.length + ' 隻'; }); r.bad = []; }   // ★ v5.702.0 扣掉還沒用的券
+        else {
+          // ★ v5.703.0 老師直接發的那隻、後來被明確刪除(替換卷換出不算)、刪除後又查不到正規來源 ⇒
+          //   那筆發放不算張數、那隻不靠張數放行,也不佔持有數
+          var _u12 = String(W._gUserId).slice(0, 12), _g = _rw.g || {};
+          var _exd = r.bad.filter(function(n){ return (_g[n] || 0) > 0 && W._lxpsURExplicitRemAt(n, hist, L, _u12) > 0; });
+          var _nEff = _rw.n - _exd.reduce(function(s, n){ return s + (_g[n] || 0); }, 0);
+          var _need = urs.length - _exd.filter(function(n){ return urs.indexOf(n) >= 0; }).length;
+          if(_nEff - (_rw.u || 0) >= _need){   // ★ v5.702.0 扣掉還沒用的券
+            r.bad.forEach(function(n){ if(_exd.indexOf(n) < 0) r.ok[n] = 'GM 信箱 UR 獎勵 ' + _nEff + ' 張(背包未用 ' + (_rw.u || 0) + ' 張) ≥ 持有 ' + _need + ' 隻'; });
+            r.bad = _exd.slice();
+          }
+        }
       }
       // 暫扣名單(存檔時要原樣保留):這次查不到的 + 之前暫扣、還查不到、也沒被老師移除的
       var held = r.bad.filter(function(n){ try{ return !(W._lxpsHLIsRemoved && W._lxpsHLIsRemoved(n)); }catch(_){ return true; } });
