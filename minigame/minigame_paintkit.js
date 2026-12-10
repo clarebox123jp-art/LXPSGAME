@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.4.4' };   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.5' };   /* ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助 K.symT/K.perspDir/K.perspProj/K.guideDraw/K.perspHit、換色範圍 K.rcMask(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -644,6 +644,7 @@ K.colorDrag = function(o){
 var BTN = 'font:900 clamp(12px,2vmin,18px) sans-serif;padding:.5vmin 1.1vmin;border-radius:1.2vmin;border:.3vmin solid #3a2f45;background:#fff;color:#2b2335;cursor:pointer;white-space:nowrap;touch-action:manipulation';
 function bar(parent){ var b = document.createElement('div'); b.style.cssText = 'position:absolute;left:50%;top:1vmin;transform:translateX(-50%);z-index:30;display:flex;flex-wrap:wrap;gap:.6vmin;align-items:center;justify-content:center;max-width:96%;background:rgba(255,249,239,.97);border:.4vmin solid #3a2f45;border-radius:1.6vmin;padding:.6vmin 1vmin;box-shadow:0 .6vmin 1.6vmin rgba(0,0,0,.3);font:900 clamp(12px,2vmin,18px) sans-serif;color:#2b2335';
   b.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); parent.appendChild(b); return b; }
+K.BTN = BTN; K.barMk = function(parent, bottom){ var b = bar(parent); if(bottom){ b.style.top = 'auto'; b.style.bottom = '1vmin'; } return b; };   /* ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)美術設計師的 ⬚ 選取列 / 🎛 調整列用同一種小工具列 */
 /* 臨界值條:K.tolBar(parent, tol, onInput(tol), onDone()) */
 K.tolBar = function(parent, tol, onInput, onDone){
   var b = bar(parent);
@@ -1613,6 +1614,50 @@ K.smudgeSeg = function(ctx, src, st, p0, p1, w0, w1, al, lk, hk, bb){
     if(hk && hk.post) hk.post(x, y, D2);
     bx.globalAlpha = 0.22; bx.drawImage(src, x, y, D2, D2, 0, 0, D2, D2); bx.globalAlpha = 1;   /* 沾一點新的顏色 */
     if(bb) bb(x + D2 / 2, y + D2 / 2, D2 / 2); } };
+
+/* ══ ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)繪圖輔助共用(從創藝工坊 v1.3.0 搬來,美術設計師也用同一支)══
+   K.symT(mode, n, W, H):對稱輔助 'off'|'v' 左右|'h' 上下|'quad' 四向|'rad' 放射(n 份)⇒ 回傳一串座標轉換(第一個 = 原本那一筆)
+   K.perspDir / K.perspProj:透視「線條吸附」— 起點 s 往 p 畫,挑最接近的透視線/垂直/水平方向,之後每一點投影到那條線上
+   K.guideDraw(ctx, o):畫對稱軸、透視格線+消失點、三分法格線(o = { W, H, s 畫面倍率, sym, symN, persp, grid, hr 消失點半徑 });只畫在畫面上,不進作品
+   K.rcMask(src, x, y, tol, all):🔁 換色的範圍(只看作用圖層;all = 整層顏色相近的都算,不用相連) */
+K.symT = function(mode, n, W, H){ var a = [function(p){ return p; }], i, cx = W / 2, cy = H / 2;
+  if(mode === 'v' || mode === 'quad') a.push(function(p){ return { x: W - p.x, y: p.y, p: p.p, k: p.k, t: p.t }; });
+  if(mode === 'h' || mode === 'quad') a.push(function(p){ return { x: p.x, y: H - p.y, p: p.p, k: p.k, t: p.t }; });
+  if(mode === 'quad') a.push(function(p){ return { x: W - p.x, y: H - p.y, p: p.p, k: p.k, t: p.t }; });
+  if(mode === 'rad'){ for(i = 1; i < n; i++) (function(an){ var cs = Math.cos(an), sn = Math.sin(an); a.push(function(p){ var dx2 = p.x - cx, dy2 = p.y - cy; return { x: cx + dx2 * cs - dy2 * sn, y: cy + dx2 * sn + dy2 * cs, p: p.p, k: p.k, t: p.t }; }); })(i * Math.PI * 2 / n); }
+  return a; };
+K.perspDir = function(s, p, P0){ var mx = p.x - s.x, my = p.y - s.y, ml = Math.sqrt(mx * mx + my * my) || 1, cand = [{ x: 0, y: 1 }], vps = P0.m === 1 ? [P0.v[0]] : [P0.v[1], P0.v[2]], i, dxv, dyv, l, best = null, bd = -1, dd;
+  if(P0.m === 1) cand.push({ x: 1, y: 0 });
+  for(i = 0; i < vps.length; i++){ dxv = s.x - vps[i].x; dyv = s.y - vps[i].y; l = Math.sqrt(dxv * dxv + dyv * dyv); if(l > 2) cand.push({ x: dxv / l, y: dyv / l }); }
+  for(i = 0; i < cand.length; i++){ dd = Math.abs((cand[i].x * mx + cand[i].y * my) / ml); if(dd > bd){ bd = dd; best = cand[i]; } }
+  return best; };
+K.perspProj = function(ps, p){ var u = ps.u, t = (p.x - ps.s.x) * u.x + (p.y - ps.s.y) * u.y; return { x: ps.s.x + u.x * t, y: ps.s.y + u.y * t }; };
+K.perspNew = function(W, H){ return { m: 0, snap: true, v: [{ x: W / 2, y: H * 0.42 }, { x: W * 0.08, y: H * 0.42 }, { x: W * 0.92, y: H * 0.42 }] }; };
+K.guideDraw = function(dx, o){
+  var W = o.W, H = o.H, s = o.s || 1, lw = 2 / s, i, n, a, R = Math.max(W, H) * 2.2, P0 = o.persp || { m: 0 }, vp, sym = o.sym || 'off', q;
+  if(sym !== 'off'){ dx.save(); dx.beginPath(); dx.rect(0, 0, W, H); dx.clip(); dx.strokeStyle = 'rgba(163,107,255,.6)'; dx.lineWidth = lw; if(dx.setLineDash) dx.setLineDash([10 / s, 8 / s]); dx.beginPath();
+    if(sym === 'v' || sym === 'quad'){ dx.moveTo(W / 2, 0); dx.lineTo(W / 2, H); }
+    if(sym === 'h' || sym === 'quad'){ dx.moveTo(0, H / 2); dx.lineTo(W, H / 2); }
+    if(sym === 'rad'){ n = o.symN; for(i = 0; i < n; i++){ a = i * Math.PI * 2 / n - Math.PI / 2; dx.moveTo(W / 2, H / 2); dx.lineTo(W / 2 + Math.cos(a) * R, H / 2 + Math.sin(a) * R); } }
+    dx.stroke(); dx.restore(); }
+  if(P0.m){ dx.save(); dx.beginPath(); dx.rect(0, 0, W, H); dx.clip(); dx.lineWidth = lw * 0.7; dx.strokeStyle = 'rgba(47,125,225,.38)';
+    var vps = P0.m === 1 ? [P0.v[0]] : [P0.v[1], P0.v[2]];
+    dx.beginPath(); for(q = 0; q < vps.length; q++){ vp = vps[q]; n = 28; for(i = 0; i < n; i++){ a = i * Math.PI * 2 / n; dx.moveTo(vp.x, vp.y); dx.lineTo(vp.x + Math.cos(a) * R, vp.y + Math.sin(a) * R); } }
+    if(P0.m === 2){ for(i = 1; i < 12; i++){ dx.moveTo(W * i / 12, 0); dx.lineTo(W * i / 12, H); } }
+    dx.stroke();
+    dx.strokeStyle = 'rgba(255,90,60,.75)'; dx.lineWidth = lw; dx.beginPath(); if(P0.m === 1){ dx.moveTo(0, vps[0].y); dx.lineTo(W, vps[0].y); } else { var sl2 = (vps[1].y - vps[0].y) / ((vps[1].x - vps[0].x) || 1); dx.moveTo(-W, vps[0].y - sl2 * (W + vps[0].x)); dx.lineTo(2 * W, vps[0].y + sl2 * (2 * W - vps[0].x)); } dx.stroke();
+    dx.restore();
+    for(q = 0; q < vps.length; q++){ vp = vps[q]; dx.save(); dx.fillStyle = '#ff5a3c'; dx.strokeStyle = '#fff'; dx.lineWidth = lw * 1.2; dx.beginPath(); dx.arc(vp.x, vp.y, (o.hr || 13 / s) * 0.9, 0, Math.PI * 2); dx.fill(); dx.stroke(); dx.restore(); } }
+  if(o.grid){ dx.strokeStyle = 'rgba(255,90,60,.7)'; dx.lineWidth = 2 / s; dx.beginPath(); dx.moveTo(W / 3, 0); dx.lineTo(W / 3, H); dx.moveTo(W * 2 / 3, 0); dx.lineTo(W * 2 / 3, H); dx.moveTo(0, H / 3); dx.lineTo(W, H / 3); dx.moveTo(0, H * 2 / 3); dx.lineTo(W, H * 2 / 3); dx.stroke(); }
+};
+/* 點到哪個消失點(拖曳用);回傳 v 的索引或 -1 */
+K.perspHit = function(P0, p, hr){ var vi = P0 && P0.m ? (P0.m === 1 ? [0] : [1, 2]) : [], j, v; for(j = 0; j < vi.length; j++){ v = P0.v[vi[j]]; if(Math.abs(p.x - v.x) + Math.abs(p.y - v.y) < hr * 2.2) return vi[j]; } return -1; };
+K.rcMask = function(src, fx, fy, tol, all){ var W = src.width, H = src.height, d = src.data, n = W * H, o = (Math.floor(fy) * W + Math.floor(fx)) * 4, r0 = d[o], g0 = d[o + 1], b0 = d[o + 2], a0 = d[o + 3], lim, m, i, q, cnt = 0, x0 = W, y0 = H, x1 = -1, y1 = -1, xx, yy;
+  if(a0 < 8) return null;
+  if(!all) return K.fillMask(src, fx, fy, tol, 0);
+  lim = clamp(tol, 0, 100) * 2.55 + 0.5; m = new Uint8Array(n);
+  for(i = 0; i < n; i++){ q = i * 4; if(d[q + 3] < 8) continue; if(Math.abs(d[q] - r0) <= lim && Math.abs(d[q + 1] - g0) <= lim && Math.abs(d[q + 2] - b0) <= lim){ m[i] = 1; cnt++; xx = i % W; yy = (i - xx) / W; if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
+  return cnt ? { m: m, w: W, h: H, x0: x0, y0: y0, x1: x1, y1: y1, n: cnt } : null; };
 
 window.MGPK = K;
 })();
