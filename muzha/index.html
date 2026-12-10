@@ -1042,6 +1042,7 @@ function addSt(ent,ty,rounds,isP,extra){
  const d=stDur(ent,ty,rounds,isP);const o=Object.assign({t:d,max:d},extra||{});
  if(ty==='poison'||ty==='burn'){o.tick=2;o.per=extra&&extra.per||Math.max(1,ent.mh*.04/5)}
  if(ty==='regen'){o.tick=2;o.per=extra&&extra.per||12*4/5}
+ if(CH_MUL>1&&o.per&&(ty==='poison'||ty==='burn'||ty==='regen'))o.per*=CH_MUL;   /* ★ 12-11 詠唱加成也算進燃燒／中毒／持續回血 */
  ent.st[ty]=o;if(CTRL.includes(ty)){ent.wt=0;if(ent.state==='wind'){ent.state='idle';ent.tg=null;ent.castN=null}}
  return true}
 function tickSt(ent,dt,isP,isBench){for(const k in ent.st){const o=ent.st[k];if(o.t===undefined)continue;o.t-=dt;
@@ -1121,7 +1122,7 @@ function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=
   h.alive=0;h.st={};h._down=1;b4Fall(h);toast(h.d.n+' 倒下了！');const nx=S0.team.findIndex(t=>t.alive);if(nx<0){gameOver();return}if(!folCtx()){switchTo(nx,1);S0.iv=Math.max(S0.iv,2.5);S0.ens.forEach(e=>{if(e.hp>0&&!e.boss&&dist(e.x,e.y,S0.x,S0.y)<220){const a=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<6;i++)stepE(e,Math.cos(a)*20,Math.sin(a)*20);e.atkCd=Math.max(e.atkCd,1.5);if(e.state==='wind'){e.state='idle';e.act=null}}});fx({k:'ring',x:S0.x,y:S0.y-30,r:110,c:'#bff'});addTxt(S0.x,S0.y-120,'換人保護 2.5 秒','#bff',1)}}}   /* ★ 12-08 隊友倒下換人：新上場英雄 2.5 秒無敵、周圍小怪被震開 */
 let shake=0;function hurtFx(){$('hurtv').style.opacity=0}
 /* ===== 英雄動作 ===== */
-function enemiesNear(x,y,r){r*=CH_MUL;return S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(x,y,e.x,e.y)<=r)}
+function enemiesNear(x,y,r){r*=chRM(CH_MUL);return S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(x,y,e.x,e.y)<=r)}
 function nearest(r,any){const hc=hero().d.cls;let b=null,bd=1e9;S0.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;if(!any&&!canHitH(hc,S0.gh,e.gh||0,e.d.fly))return;const d=dist(S0.x,S0.y,e.x,e.y);if(d<bd&&d<=r){bd=d;b=e}});return b}
 function faceTo(e){if(!e)return;S0.face=e.x>=S0.x?1:-1;const dx=e.x-S0.x,dy=e.y-S0.y;S0.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
 function ctrlLocked(h){return CTRL.some(k=>h.st[k])}
@@ -1413,8 +1414,8 @@ function sfx(k,n){if(!sndOn)return;if(k==='chant'&&sf2Syn('mz_chant',null,.55*SF
  else if(k==='parry'){tone('triangle',1800,1700,.18,.4);tone('square',900,880,.06,.2)}
  else if(k==='block')tone('square',140,120,.05,.15)}catch(e){}}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))sfx('ui')},true);
-function areaFx(x,y,r,c){fx({k:'area',x,y,r:r*CH_MUL,c})}
-function needT(r){r*=CH_MUL;const t=nearest(assist?r*1.4:r);if(!t){toast(nearest(assist?r*1.4:r,1)?'高低差太大，'+CLS[hero().d.cls].n+'打不到（換中程／遠程隊友，或跳上跳下）':'附近沒有敵人');return null}faceTo(t);return t}
+function areaFx(x,y,r,c){fx({k:'area',x,y,r:r*chRM(CH_MUL),c})}
+function needT(r){r*=chRM(CH_MUL);const t=nearest(assist?r*1.4:r);if(!t){toast(nearest(assist?r*1.4:r,1)?'高低差太大，'+CLS[hero().d.cls].n+'打不到（換中程／遠程隊友，或跳上跳下）':'附近沒有敵人');return null}faceTo(t);return t}
 const SK={
  sword:{s1(h){const t=needT(320);if(!t)return false;const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-46);dashTo(Math.cos(a)*d,Math.sin(a)*d);S0.iv=Math.max(S0.iv,.5);areaFx(t.x,t.y,40,'#8fd6ff');
    for(let i=0;i<3;i++)S0.sched.push({t:.08+i*.13,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*SKM,{skill:1});fx({k:'slash',x:t.x,y:t.y-30,a:Math.random()*6,c:'#bfe8ff'})}}})},
@@ -1744,7 +1745,7 @@ function guardOff(){if(S0)S0.guard=0}
 const CHANT_SK=new Set(['不熟練習曲','餘音繞樑','天籟之音','圖層隱藏','色彩噴濺','萬物創生','小星星變奏曲','雙小提琴協奏曲','流浪者之歌','星手保護','流星降雨','同生共死','下課時光','神魔滅殺',
  /* ★ v5.706.0 老師 12-10「法師系、輔助型全部照建議改」：再開放 49 招(轉禍為福/修改代碼/運球不開放) */
  '火焰球','地獄之火','烈焰爆發','連鎖閃電','麻痺落雷','怒雷狂襲','死亡宣告','黑暗封印','毀滅禁咒','朱雀召喚','青龍召喚','四聖降臨','命運塔羅牌','星空祝福','九尾狐火','妖狐幻惑','禍世邪魅','弦月','滿月','永夜','神籤','破魔矢','神樂舞','救贖神光','治癒之風','璀璨聖光','神之賜福','神樹恩澤','平浪','順風令','聖母護世','七彩天使神光','聖潔彩繪','天界彩繪．毀滅與重生','日暮','烈日','永晝','邏輯優化','BUG修復','五科滿分考卷','壓力轉移','變臉戲法','舞台聚光燈','謝幕掌聲','動物召喚','動物守護','動物大軍','三分投射','絕殺灌籃']);
-let CH_MUL=1;
+let CH_MUL=1;const CH_EM={1:1.5,2:2,3:3};function chRM(m){return m>=3?2.5:m>=2?1.75:m}   /* 效果倍率；範圍另算(小 1.5／中 1.75／終極 2.5 倍，避免超出畫面) */
 function isChant(h,s){const sk=h.d[s];return !!sk&&!sk.p&&CHANT_SK.has(sk.n)}
 function isRevSk(h,s){const sk=h.d[s];return !!sk&&/救回|復活/.test(sk.d)&&S0.team.some(t=>!t.alive)}
 /* 老師 12-07：速度提升詠唱速度，速度 100 時詠唱時間縮短 75%（最多 75%） */
@@ -1765,7 +1766,7 @@ function chantBreak(){if(!S0.chant)return;S0.chant=null;chvBreak();addTxt(S0.x,S
 function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;c.snd-=dt;if(c.snd<=0)chvBeat(c);   /* ★ sfx2 (2026-12-10) 詠唱聲一下一下往上爬(第 0,1,2,3… 下)，每次新詠唱從頭數 */
  if(c.t>=c.need){S0.chant=null;chvDone(c);fx({k:'ring',x:S0.x,y:S0.y-10,r:72,c:c.kind==='magic'?'#c9a8ff':'#ffe680'});
   if(c.kind==='item'){const t=S0.team.find(q=>!q.alive);if(t&&S0.inv.feather>0){S0.inv.feather--;t.alive=1;t.hp=t.mh;advSfx('sfx-revive',.85);toast('奇蹟復活羽毛：救回 '+t.d.n+'！')}return}
-  doCast(c.s,c.kind==='magic'?1.5:1)}}
+  doCast(c.s,c.kind==='magic'?CH_EM[c.T||1]:1)}}   /* ★ 12-11 老師：小 +50%、中 +100%、終極 +200% */
 function doCast(s,mul){const n0=S0.sched.length,p0=S0.proj.length;CH_MUL=mul;try{if(s==='bu')useBurst(mul);else useSkill(s,mul)}finally{CH_MUL=1}
  if(mul!==1){for(let i=n0;i<S0.sched.length;i++)S0.sched[i].mul=mul;for(let i=p0;i<S0.proj.length;i++){S0.proj[i].dmg*=mul;S0.proj[i].r*=1.2}}}   /* ★ 12-11 老師：唸完不再跳「詠唱完成」字 */
 /* ===== ★ 老師 12-10 預覽定案：詠唱三級(小 3／中 6／終極 10 秒，速度可縮短)＋頭頂咒語光環＋填色頭亮光＋屬性漂流粒子＋完全詠唱演出(睜眼放招、光束、震動) ===== */
@@ -2071,7 +2072,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.708.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.710.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2377,7 +2378,7 @@ function help(back){showModal(`<h2>操作說明</h2><table class="rw">
 <tr><td>移動</td><td>WASD／方向鍵；手機用左下的搖桿</td></tr><tr><td>跑</td><td>方向鍵連點兩下；搖桿推到最外圈</td></tr>
 <tr><td>跳</td><td>空白鍵／右下「跳」：跳過矮石頭、裂縫、地刺；跳在空中也能普攻</td></tr><tr><td>翻滾</td><td>Shift 或 K／「翻滾」：翻滾中不會受傷</td></tr>
 <tr><td>普攻</td><td>滑鼠左鍵／J／「攻擊」：自動對準最近的敵人；<b>按住 2 秒蓄力，放開＝重攻擊</b>（傷害 2.5 倍、擊退）</td></tr><tr><td>防禦</td><td>滑鼠右鍵／L／「防禦」：受到傷害 -70%，剛舉起時擋下＝完美防禦（不受傷、能量 +1）</td></tr>
-<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住詠唱</b>：小法術 3 秒、中法術 6 秒、終極法術 10 秒（速度越快越短），唸完效果更強（冷卻也變長）；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：能量滿 10 才能用</td></tr>
+<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住詠唱</b>：小法術 3 秒、中法術 6 秒、終極法術 10 秒（速度越快越短），唸完效果更強：小法術 +50%、中法術 +100%、終極法術 +200%，範圍也會變大（冷卻也變長）；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：能量滿 10 才能用</td></tr>
 <tr><td>復活</td><td>復活要詠唱 5 秒；英雄速度越快，詠唱越快</td></tr>
 <tr><td>換隊友</td><td>1～4 或 Tab；點左上的隊友（冷卻 5 秒）</td></tr><tr><td>互動</td><td>F／藍色「互動」鍵：開寶箱、讀石碑、拉拉桿、傳送、商店</td></tr>
 <tr><td>坐下</td><td>G／左下「坐下」：HP 和能量回復速度 +50%（戰鬥中不能坐）</td></tr><tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥圈；一直往圈外推 5 秒就能逃跑</td></tr>
