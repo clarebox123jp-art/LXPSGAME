@@ -14781,11 +14781,24 @@
   //   清 ① 收件箱 items doc(刪不掉就改 enabled:false 隱藏待領)② 認領文件 claim doc ③ 玩家主檔 _gmcrClaimLog
   //   (收件箱「✅ 已領取紀錄」顯示來源·GM 對 players 全權必能寫)。_gmcrClaimed 待領抑制快取刻意保留:
   //   即使 items 沒刪成功,也不會讓該筆又冒出來變待領。⚠ 只刪「紀錄」,不自動扣回已入帳的獎勵/英雄(收回另用既有工具)。
-  window._fbAdminDeleteGmClassReward = async function(uid, rewardId){
+  // ★ v5.705.0 GM 急修 M9(學生回報主管 12-10):
+  //   舊版畫面顯示「未領」就直接刪,學生剛好在那幾秒領走 ⇒ 認領文件(帳號權威證據)被刪、東西卻已入帳 ⇒ 之後稽核判「沒領卻持有」。
+  //   修法:動手前從伺服器重查認領文件;opts.onlyUnclaimed(UR 重點置頂「收回未領」)遇到已領就停手。
+  //   認領文件一律不刪(它是證據,學生看不到);收件箱待領項照舊刪/停用、已領紀錄顯示照舊清。
+  var _gmcrClaimedNow = async function(_uid, _rid){
+    try{ var _cs = await getDocFromServer(doc(_fbDb, 'gmClassRewardClaims', _uid + '_' + _rid)); return !!(_cs && _cs.exists()); }
+    catch(_eC){ console.warn('[GM獎勵刪除] 讀認領文件失敗', _eC); return null; }
+  };
+  window._fbAdminDeleteGmClassReward = async function(uid, rewardId, opts){
     if(!_fbDb) throw new Error('Firestore 未就緒');
     if(!uid || !rewardId) throw new Error('uid / rewardId 不可為空');
+    opts = opts || {};
     var _uid = String(uid), _rid = String(rewardId);
     var _itemGone = false;
+    var _claimed0 = await _gmcrClaimedNow(_uid, _rid);
+    if(opts.onlyUnclaimed && _claimed0 !== false){
+      throw new Error(_claimed0 ? '學生剛剛已經領走這筆獎勵了(雲端有認領文件),沒有收回。要收回已入帳的東西,請用刪英雄/收回券的工具。' : '讀不到認領狀態(網路問題?),為了安全沒有收回,請稍後再試。');
+    }
     // ① 收件箱 items doc:先試刪除;規則不允許刪除時退而停用 enabled:false(待領清單 _fbReadMyGmClassRewards 會過濾掉)
     try{
       await deleteDoc(doc(_fbDb, 'gmClassRewards', _uid, 'items', _rid));
@@ -14795,9 +14808,12 @@
       try{ await setDoc(doc(_fbDb, 'gmClassRewards', _uid, 'items', _rid), { enabled: false }, { merge: true }); _itemGone = true; }
       catch(_eDis){ console.warn('[GM獎勵刪除] items 停用也失敗(可能規則未允許)', _eDis); }
     }
-    // ② 認領文件 claim doc(best-effort;未領取/規則未允許皆無妨)
-    try{ await deleteDoc(doc(_fbDb, 'gmClassRewardClaims', _uid + '_' + _rid)); }
-    catch(_eClaim){ console.warn('[GM獎勵刪除] 認領文件刪除失敗(可能未領取或規則未允許)', _eClaim); }
+    // ② 認領文件 claim doc:★ v5.705.0 起不刪(帳號權威證據)。停用待領項之後再查一次,學生剛好領走就回報。
+    var _claimed1 = await _gmcrClaimedNow(_uid, _rid);
+    if(opts.onlyUnclaimed && _claimed1){
+      console.warn('[GM獎勵刪除] 停用前一刻學生已領走 uid=' + _uid.slice(0, 8) + ' rid=' + _rid);
+      return { ok: false, claimedRace: true, itemGone: _itemGone, reason: '學生在收回的同一刻領走了,獎勵已入帳、認領紀錄保留。要收回請用刪英雄/收回券的工具。' };
+    }
     // ③ 清玩家主檔 _gmcrClaimLog(收件箱「已領取紀錄」)·_gmcrClaimed 待領抑制快取保留
     try{
       var _ps = await getDocFromServer(doc(_fbDb, 'players', _uid));
@@ -14811,7 +14827,7 @@
       }
     }catch(_ePd){ console.warn('[GM獎勵刪除] 清玩家已領紀錄失敗', _ePd); }
     console.info('✅ [GM獎勵刪除] uid=' + _uid + ' rewardId=' + _rid + ' (itemGone=' + _itemGone + ')');
-    return { ok: true, itemGone: _itemGone };
+    return { ok: true, itemGone: _itemGone, claimed: !!(_claimed0 || _claimed1) };
   };
 
   // ★ v3.17.6(老師需求 1)— 送禮記錄查詢(依「姓名/信箱/uid」或「獎項名稱/事蹟」關鍵字),
@@ -18594,7 +18610,13 @@
       const _ref = doc(_fbDb, 'players', uid);
       const _snap = await getDocFromServer(_ref);
       if(!_snap.exists()) throw new Error('玩家不存在 uid=' + uid);
-      const _d = _snap.data() || {};
+      const _d0 = _snap.data() || {};
+      // ★ v5.705.0 GM 急修 H3(學生回報主管 12-10):改成和學生端同一口徑「字串版 _s 優先」。
+      //   物件版 merge 刪不掉鍵 ⇒ 已刪英雄的等級、已刪至寶、已收回的券都還留在物件版,GM 看到的跟學生畫面不一樣。
+      const _d = Object.assign({}, _d0);
+      ['heroLevels','heroExp','heroSkillLevels','heroBurstLevels','heroStatInvested','heroStatPoints','heroTraitLevel','taiwanTreasureData','playerBackpack','_auditRecoveredLevels']
+        .forEach(function(k){ const o = _lxpsSlotObj(_d0, k); if(o) _d[k] = o; });
+      ['_heroUnlockHistory','_treasureUnlockHistory'].forEach(function(k){ const a = _lxpsSlotArr(_d0, k); if(a) _d[k] = a; });
 
       // 基本卡資料
       const _player = {
@@ -18722,6 +18744,19 @@
         const _rec = _taiwanTre[_tid];
         if(_rec && _rec.equippedTo){ (_treByHero[_rec.equippedTo] = _treByHero[_rec.equippedTo] || []).push(_tid); }
       });
+      // ★ v5.705.0 H3:取得紀錄有上限(舊的會被擠掉)⇒ 查不到時改看永久擁有證明(本帳號、最後一次是取得),不直接標「汙染」
+      try{
+        const _L = (typeof window._lxpsHeroLedgerParse === 'function') ? window._lxpsHeroLedgerParse(_d0.heroOwnLedger_s) : null;
+        const _u12 = String(uid).slice(0, 12);
+        if(_L && _L.h) _safeArr(_d.unlockedHeroes).forEach(function(n){
+          if(_recByName[n]) return;
+          const e = _L.h[n];
+          if(!e || (e.u && String(e.u).slice(0, 12) !== _u12)) return;
+          if(typeof window._lxpsHeroLedgerStrong === 'function' && window._lxpsHeroLedgerStrong(_L, n)){
+            _recByName[n] = { source: String(e.ls || e.fs || 'ledger'), at: (+e.l || +e.f || 0), uid: _u12, fromLedger: true };
+          }
+        });
+      }catch(_){}
       const _hl  = _safeObj(_d.heroLevels);
       const _hxp = _safeObj(_d.heroExp);
       const _hsi = _safeObj(_d.heroStatInvested);
@@ -18864,17 +18899,26 @@
     const _adminEmail = (_fbAuth.currentUser && _fbAuth.currentUser.email) || 'unknown';
     try{
       const _ref = doc(_fbDb, 'players', uid);
-      const _snap = await getDoc(_ref);
+      const _snap = await getDocFromServer(_ref);   // ★ v5.705.0 H3:讀伺服器最新,不用快取
       if(!_snap.exists()) throw new Error('玩家不存在 uid=' + uid);
       const _d = _snap.data() || {};
 
       let _patch = {};
       let _removed = null;
+      // ★ v5.705.0 GM 急修 H3(學生回報主管 12-10):英雄/至寶的取得、移除紀錄是 UR/至寶合不合法的證據
+      //   (老師刪除 admin_delete、老師發放 admin_grant、學生退回、替換卷、用券…),刪掉會讓防線判斷翻盤。
+      //   ⇒ 只准刪「別的帳號混進來的紀錄」(紀錄上的帳號戳記不是本人);本人的、沒戳記的一律不准刪。
+      const _evLock = function(e){
+        const _eu = String((e && e.uid) || '').slice(0, 12);
+        if(_eu && _eu !== String(uid).slice(0, 12)) return '';
+        return '這筆是' + (_eu ? '本人的' : '沒有帳號戳記的') + '取得/移除紀錄(來源 ' + String((e && e.source) || '未標記') + '),是判斷英雄/至寶合不合法的證據,v5.705.0 起不能刪。只有「別的帳號混進來的紀錄」可以刪。要拿掉英雄或至寶本身,請用「🚫 整隻刪」或至寶刪除。';
+      };
 
       if(type === 'hero_history'){
         let _h = Array.isArray(_d._heroUnlockHistory) ? _d._heroUnlockHistory.slice() : [];
         const _idx = _h.findIndex(e => e && e.at === entryKey.at && e.name === entryKey.name);
         if(_idx < 0) throw new Error('找不到對應的英雄解鎖紀錄');
+        { const _why = _evLock(_h[_idx]); if(_why) throw new Error(_why); }
         _removed = _h[_idx];
         _h.splice(_idx, 1);
         _patch._heroUnlockHistory = _h;
@@ -18882,6 +18926,7 @@
         let _h = Array.isArray(_d._treasureUnlockHistory) ? _d._treasureUnlockHistory.slice() : [];
         const _idx = _h.findIndex(e => e && e.at === entryKey.at && e.id === entryKey.id);
         if(_idx < 0) throw new Error('找不到對應的至寶解鎖紀錄');
+        { const _why = _evLock(_h[_idx]); if(_why) throw new Error(_why); }
         _removed = _h[_idx];
         _h.splice(_idx, 1);
         _patch._treasureUnlockHistory = _h;
@@ -19747,7 +19792,9 @@
       if(!d) return [];
       var _isPHN = function(n){ try{ if(typeof _PLAYER_HERO_NAMES==='undefined'||!_PLAYER_HERO_NAMES) return true; return _PLAYER_HERO_NAMES.has(n); }catch(_){ return true; } };
       var _unl = new Set(Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : []);
-      var _lv = (d.heroLevels && typeof d.heroLevels === 'object') ? d.heroLevels : {};
+      // ★ v5.705.0 GM 急修 H1(學生回報主管 12-10):等級表改讀字串版 heroLevels_s(物件版 merge 刪不掉鍵,
+      //   老師刪掉的英雄等級還留在物件版 ⇒ 每一隻練過又被刪的都被列成「誤刪」候選)
+      var _lv = _lxpsSlotObj(d, 'heroLevels') || {};
       // 身上裝著至寶的英雄(equippedTo;字串版 taiwanTreasureData_s 優先免 map 污染)
       var _equip = new Set();
       try{
@@ -19758,7 +19805,11 @@
       }catch(_){}
       // 解鎖紀錄最近一筆(判 admin_delete)
       var _rec = {};
-      try{ if(Array.isArray(d._heroUnlockHistory)){ d._heroUnlockHistory.forEach(function(e){ if(e && e.name){ if(!_rec[e.name] || (e.at||0) >= _rec[e.name].at) _rec[e.name] = { at:(e.at||0), source:e.source||'' }; } }); } }catch(_){}
+      try{ (_lxpsSlotArr(d, '_heroUnlockHistory') || []).forEach(function(e){ if(e && e.name){ if(!_rec[e.name] || (e.at||0) >= _rec[e.name].at) _rec[e.name] = { at:(e.at||0), source:e.source||'', swap: !!(e.urSwap || e.swapTo) }; } }); }catch(_){}
+      // ★ v5.705.0 H1 永久擁有證明:最後一次移除晚於最後一次取得 ⇒ 是被移除的(不論誰移除),不是「誤刪」
+      var _hl = null; try{ _hl = (typeof window._lxpsHeroLedgerParse === 'function') ? window._lxpsHeroLedgerParse(d.heroOwnLedger_s) : null; }catch(_){ _hl = null; }
+      var _ledgerRemoved = function(n){ try{ return !!(_hl && typeof window._lxpsHeroLedgerRemoved === 'function' && window._lxpsHeroLedgerRemoved(_hl, n)); }catch(_){ return false; } };
+      var _isURn = function(n){ try{ return typeof window._lxpsIsUR === 'function' && !!window._lxpsIsUR(n); }catch(_){ return false; } };
       // 候選 = 練過(等級>1)∪ 身上裝著至寶
       var _cand = new Set();
       Object.keys(_lv).forEach(function(n){ if(typeof _lv[n]==='number' && _lv[n] > 1) _cand.add(n); });
@@ -19769,6 +19820,11 @@
         if(!_isPHN(n)) return;                         // 非玩家英雄白名單(過濾 BOSS/小怪/舊名雜訊)
         var r = _rec[n];
         if(r && r.source === 'admin_delete') return;   // ★ GM 手動刪除 → 排除(老師要求)
+        // ★ v5.705.0 H1:學生自己按「不是我的」/審查駁回(audit_error_recovered)、UR 替換卷換出、永久證明顯示已移除 ⇒ 都不是誤刪
+        if(r && (r.source === 'audit_error_recovered' || r.swap)) return;
+        if(_ledgerRemoved(n)) return;
+        // ★ v5.705.0 H1:UR 不在這裡救(救回會寫成老師發放 ⇒ UR 永久合法);UR 請用「UR 重點置頂」逐一看證據
+        if(_isURn(n)) return;
         _out.push({ name:n, lv:(typeof _lv[n]==='number' ? _lv[n] : 1), equipped:_equip.has(n) });
       });
       return _out;
@@ -19863,34 +19919,40 @@
       try{
         var d = docSnap.data() || {};
         var _unl = new Set(Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : []);
-        var _hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : [];
+        var _hist = _lxpsSlotArr(d, '_heroUnlockHistory') || [];
         if(!_hist.length) return;
         // 每隻英雄最近一筆解鎖紀錄
         var _latest = {};
         _hist.forEach(function(e){
           if(!e || !e.name) return;
           if(!_latest[e.name] || (e.at||0) >= _latest[e.name].at){
-            _latest[e.name] = { at:(e.at||0), source:e.source||'', disownedByStudent:!!e.disownedByStudent };
+            _latest[e.name] = { at:(e.at||0), source:e.source||'', disownedByStudent:!!(e.disownedByStudent || e.heroConfirm || e.deletedBy === 'student') };
           }
         });
-        var _stash = (d._auditRecoveredLevels && typeof d._auditRecoveredLevels === 'object') ? d._auditRecoveredLevels : {};
+        var _stash = _lxpsSlotObj(d, '_auditRecoveredLevels') || {};
         var _missing = [];
         Object.keys(_latest).forEach(function(n){
           if(_unl.has(n)) return;                                   // 現在還在擁有 → 沒被移除
           if(!_isPHN(n)) return;                                     // 非玩家英雄白名單(濾 BOSS/小怪/舊名)
           if(_latest[n].source !== 'audit_error_recovered') return;  // 最近一筆非審查移除 → 跳過(admin_grant=已救回 / admin_delete=GM刻意刪)
           var _lv = (typeof _stash[n] === 'number' && _stash[n] >= 1) ? _stash[n] : 1;
-          _missing.push({ name:n, lv:_lv, byStudent:_latest[n].disownedByStudent });
+          // ★ v5.705.0 GM 急修 H2(學生回報主管 12-10):學生自己按「不是我的」退回的、UR ⇒ 只列出來、不救
+          //   (救回會寫成老師發放 ⇒ 永久合法;學生按錯請走「帳號救援申請」個別審;UR 請用「UR 重點置頂」看證據)
+          var _isUR = false; try{ _isUR = typeof window._lxpsIsUR === 'function' && !!window._lxpsIsUR(n); }catch(_){}
+          var _skip = _latest[n].disownedByStudent ? 'student' : (_isUR ? 'ur' : '');
+          _missing.push({ name:n, lv:_lv, byStudent:_latest[n].disownedByStudent, ur:_isUR, skip:_skip });
         });
+        var _canDo = _missing.filter(function(h){ return !h.skip; });
         if(_missing.length){
-          _totalHeroes += _missing.length;
+          _totalHeroes += _canDo.length;
           _affected.push({
             uid: docSnap.id,
             email: (d.email || '').toLowerCase(),
             displayName: (d.displayName || d.displayLabel || ''),
-            heroes: _missing.map(function(h){ return h.name; }),
+            heroes: _canDo.map(function(h){ return h.name; }),   // ★ v5.705.0 只放「可以救」的
             detail: _missing,
-            count: _missing.length
+            count: _canDo.length,
+            skipped: _missing.length - _canDo.length
           });
         }
       }catch(_){}
@@ -19909,6 +19971,7 @@
       var _want = new Set(uids);
       _list = _list.filter(function(a){ return _want.has(a.uid); });
     }
+    _list = _list.filter(function(a){ return a.heroes && a.heroes.length; });   // ★ v5.705.0 H2:只剩「學生自己退的/UR」的人不處理
     var _okCount = 0, _heroCount = 0, _failCount = 0;
     var _fails = [];
     for(var i=0;i<_list.length;i++){
@@ -20071,6 +20134,24 @@
   // ★ v5.704.0 急修 S3(學生回報主管 12-10):補償紀錄原本只留最近 30 筆 ⇒ 學生補償超過 30 筆後,
   //   最早那筆「老師發 UR」被擠掉 ⇒ UR 防線張數對帳少算 ⇒ 合法 UR 被藏(全校道歉補償會讓每人多一筆,風險變大)。
   //   修法:含 UR(UR 自選卷或 UR 英雄)的紀錄永遠保留(最多 80 筆),其他照舊留最近 30 筆;原本順序不變。
+  // ★ v5.705.0 GM 急修 H5(學生回報主管 12-10):補償/領獎的等級表底稿
+  //   舊版讀物件版 heroLevels(merge 刪不掉鍵 ⇒ 老師刪掉的英雄等級還留著)再整份寫回字串版 heroLevels_s
+  //   ⇒ 每次補償都把已刪英雄的等級抄回學生端優先讀的字串版,汙染「誤刪救回」「有培養就保留」等判斷。
+  //   修法:以字串版為底;「擁有中的英雄」(含這次補回的)才取兩版較高值,已刪英雄的物件版殘留不再抄過去。
+  window._lxpsCompLevelsBase = function(slotDoc, ownedNames){
+    var base = {};
+    try{
+      slotDoc = slotDoc || {};
+      base = Object.assign({}, _lxpsSlotObj(slotDoc, 'heroLevels') || {});
+      var obj = (slotDoc.heroLevels && typeof slotDoc.heroLevels === 'object' && !Array.isArray(slotDoc.heroLevels)) ? slotDoc.heroLevels : {};
+      (Array.isArray(ownedNames) ? ownedNames : []).forEach(function(n){
+        if(!n) return;
+        var o = +obj[n] || 0;
+        if(o > (+base[n] || 0)) base[n] = o;
+      });
+    }catch(_){}
+    return base;
+  };
   window._lxpsTrimCompHist = function(arr){
     try{
       arr = Array.isArray(arr) ? arr : [];
@@ -20165,13 +20246,20 @@
       const _h0 = Array.isArray(existing._compensationHistory) ? existing._compensationHistory : [];
       if(_h0.some(function(h){ return h && h.by === compensation.by; })) return { already: true };
     }
+    // ★ v5.705.0 GM 急修 M2(學生回報主管 12-10):單人補償沒有防重複(by 是老師信箱,不能拿來當單號)
+    //   ⇒ 另帶 onceKey(同一位學生、同一天、同內容、同原因 = 同一張單),已入帳就不再發。
+    if(compensation.onceKey){
+      const _h1 = Array.isArray(existing._compensationHistory) ? existing._compensationHistory : [];
+      const _k1 = String(compensation.onceKey).slice(0, 120);
+      if(_h1.some(function(h){ return h && h.onceKey === _k1; })) return { already: true };
+    }
     // 2) 合併 unlockedHeroes(union,不重複)
     const _existUnlocked = Array.isArray(existing.unlockedHeroes) ? existing.unlockedHeroes : [];
     const _newUnlocked = Array.isArray(compensation.unlockedHeroes) ? compensation.unlockedHeroes : [];
     const _mergedUnlocked = Array.from(new Set([..._existUnlocked, ..._newUnlocked]));
 
     // 3) 合併 heroLevels(逐欄取較大值,讓玩家既有的高等級不會被低等級補償蓋掉)
-    const _existLevels = (existing.heroLevels && typeof existing.heroLevels === 'object') ? existing.heroLevels : {};
+    const _existLevels = window._lxpsCompLevelsBase(existing, _mergedUnlocked);   // ★ v5.705.0 H5:字串版為底,不抄已刪英雄殘留
     const _newLevels = (compensation.heroLevels && typeof compensation.heroLevels === 'object') ? compensation.heroLevels : {};
     // ★ v3.15.41 — 甲:補償授予的每隻英雄都保證有 heroLevels ≥Lv1。
     //   舊版只把英雄塞進 unlockedHeroes,若 compensation.heroLevels 沒帶該隻 → heroLevels 缺項。
@@ -20372,6 +20460,7 @@
       diff: _diff
     };
     if(_tkHas) _entry.tkInst = _tkGrant;   // ★ v5.689.0 這次發的券編號(登入 hydrate 保險用)
+    if(compensation.onceKey) _entry.onceKey = String(compensation.onceKey).slice(0, 120);   // ★ v5.705.0 M2 單號
     const _newHistory = window._lxpsTrimCompHist([..._existHistory, _entry]);  // ★ v5.704.0 最近 30 筆＋含 UR 的永遠保留(原 slice(-30))
 
     // ★ v3.13.94 — B7 友情之心補償(+N,上限 99;保留現有再加上去)
@@ -20533,7 +20622,7 @@
       const _liveExistUnlocked = Array.isArray(_existingLive.unlockedHeroes) ? _existingLive.unlockedHeroes : [];
       const _liveMergedUnlocked = Array.from(new Set([..._liveExistUnlocked, ..._newUnlocked]));
       // 對 heroLevels 做 max-merge(以 live 既有版本為基底)
-      const _liveExistLevels = (_existingLive.heroLevels && typeof _existingLive.heroLevels === 'object') ? _existingLive.heroLevels : {};
+      const _liveExistLevels = window._lxpsCompLevelsBase(_existingLive, _liveMergedUnlocked);   // ★ v5.705.0 H5
       const _liveMergedLevels = Object.assign({}, _liveExistLevels);
       Object.keys(_newLevels).forEach(function(name){
         const _newLv = Math.max(1, Math.min(50, _newLevels[name] || 1));
@@ -20657,7 +20746,7 @@
       const _safeExistUnlocked = Array.isArray(_existingSafe.unlockedHeroes) ? _existingSafe.unlockedHeroes : [];
       const _safeMergedUnlocked = Array.from(new Set([..._safeExistUnlocked, ..._newUnlocked]));
       // heroLevels max-merge
-      const _safeExistLevels = (_existingSafe.heroLevels && typeof _existingSafe.heroLevels === 'object') ? _existingSafe.heroLevels : {};
+      const _safeExistLevels = window._lxpsCompLevelsBase(_existingSafe, _safeMergedUnlocked);   // ★ v5.705.0 H5
       const _safeMergedLevels = Object.assign({}, _safeExistLevels);
       Object.keys(_newLevels).forEach(function(name){
         const _newLv = Math.max(1, Math.min(50, _newLevels[name] || 1));
@@ -25248,7 +25337,10 @@
       backpack: _bp,
       reason:  String(opts.reason  || 'UR 券稽核補發'),
       summary: String(opts.summary || ('補發先前因程式問題而遺失的 UR 自選召喚卷 ×' + _n)),
-      by: 'urTicketAudit:v5.95.0'
+      // ★ v5.705.0 GM 急修 M1(學生回報主管 12-10):「UR 重點置頂→補券」是老師另外加發(不是補回遺失的券)
+      //   ⇒ 用 urPinGrant: 標記,UR 防線張數對帳算「收到」;否則沒用的那張會被扣掉、害靠張數放行的 UR 被藏。
+      //   真的補回遺失券(型態 B2/C2)照舊 urTicketAudit:,不重算(原本那張已算過)。
+      by: (opts.freshGrant === true) ? 'urPinGrant:v5.705.0' : 'urTicketAudit:v5.95.0'
     });
     // ② 額度調整（★ 只有型態 C2 需要；型態 B2 一律不要 —— 見下方沙箱實證）
     //   ⚠⚠ 兩種補發的性質完全不同，混用會互相抵銷或製造幽靈券：

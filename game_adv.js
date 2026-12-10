@@ -24067,7 +24067,8 @@ const ADMIN_ALL_HEROES = [
       if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
       (Array.isArray(ch) ? ch : []).forEach(function(c){
         // ★ v5.704.0(原 v5.694.0 資產補強)也算兌換序號發的 UR(原本只算課堂/全體 ⇒ 少算 ⇒ 合法 UR 被藏)
-        if(!c || !/^(gmClassReward|globalReward|redeem):/.test(String(c.by || ''))) return;
+        // ★ v5.705.0 GM 急修 M1:「UR 重點置頂→補券」(urPinGrant:)是老師另外加發 ⇒ 也算收到的張數
+        if(!c || !/^(gmClassReward|globalReward|redeem|urPinGrant):/.test(String(c.by || ''))) return;
         var df = c.diff || {}, ba = df.backpackAdded || {};
         Object.keys(ba).forEach(function(k){ if(/ur_pick/.test(k)) n += Math.max(0, parseInt(ba[k], 10) || 0); });
         (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) n++; });
@@ -24099,7 +24100,7 @@ const ADMIN_ALL_HEROES = [
     try{
       if(typeof ch === 'string') ch = JSON.parse(ch || '[]');
       (Array.isArray(ch) ? ch : []).forEach(function(c){
-        if(!c || !/^(gmClassReward|globalReward|redeem):/.test(String(c.by || ''))) return;   // ★ v5.704.0 與 _lxpsURRewardCount 同口徑
+        if(!c || !/^(gmClassReward|globalReward|redeem|urPinGrant):/.test(String(c.by || ''))) return;   // ★ v5.704.0 與 _lxpsURRewardCount 同口徑(v5.705.0 加 urPinGrant)
         var df = c.diff || {};
         (Array.isArray(df.unlockedHeroesAdded) ? df.unlockedHeroesAdded : []).forEach(function(h){ if(_isUR(h)) g[h] = (g[h] || 0) + 1; });
       });

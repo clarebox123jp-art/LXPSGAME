@@ -17449,7 +17449,7 @@ async function _showAdminStatsPanelImpl(){
         b.onclick = async function(){
           var uid = b.getAttribute('data-uid');
           var lbl = b.getAttribute('data-label') || uid;
-          if(!(await window._lxpsConfirm('確定要復原【' + lbl + '】被誤刪的英雄嗎?\n\n(只補回「已解鎖」狀態,等級/至寶原樣保留;三槽同寫,玩家下次登入生效)'))) return;
+          if(!(await window._lxpsConfirm('確定要復原【' + lbl + '】被誤刪的英雄嗎?\n\n(只補回「已解鎖」狀態,等級/至寶原樣保留;三槽同寫,玩家下次登入生效)\n(v5.705.0 起不含任何有移除紀錄的英雄,也不含 UR)'))) return;
           b.disabled = true; b.textContent = '復原中...';
           try{
             if(typeof window._fbAdminRestoreDeletedHeroesForUid !== 'function') throw new Error('_fbAdminRestoreDeletedHeroesForUid 未載入(請確認 index.html 已更新到 v3.15.84)');
@@ -17487,7 +17487,7 @@ async function _showAdminStatsPanelImpl(){
 
     async function _restoreAll(){
       if(!_affected.length){ alert('沒有可救回的玩家,請先掃描'); return; }
-      if(!(await window._lxpsConfirm('確定要一鍵救回全部 ' + _affected.length + ' 位玩家的被誤刪英雄嗎?\n\n(已排除 GM 手動刪除的英雄;三槽同寫,玩家下次登入生效)'))) return;
+      if(!(await window._lxpsConfirm('確定要一鍵救回全部 ' + _affected.length + ' 位玩家的被誤刪英雄嗎?\n\n(v5.705.0 起只列「完全沒有任何移除紀錄」的英雄:老師刪的、學生按「不是我的」的、替換卷換掉的、永久證明顯示已移除的都不列;UR 不在這裡救,請用「UR 重點置頂」逐一處理。三槽同寫,玩家下次登入生效)'))) return;
       allBtn.disabled = true; allBtn.textContent = '救回中...';
       resEl.style.color = '#5fe0c0'; resEl.textContent = '處理中,請稍候(玩家較多時需數十秒)...';
       try{
@@ -18337,19 +18337,24 @@ async function _showAdminStatsPanelImpl(){
       var html = _affected.map(function(a, idx){
         var _heroChips = (a.detail || []).map(function(h){
           return '<span style="display:inline-block;margin:2px 3px;padding:2px 8px;background:rgba(255,180,120,0.14);border:1px solid rgba(255,180,120,0.35);border-radius:10px;color:#ffe0c0;">'
-            + _esc(h.name) + ' <span style="color:#888;">Lv' + (h.lv||1) + (h.byStudent ? ' ·自助' : '') + '</span></span>';
+            + _esc(h.name) + ' <span style="color:#888;">Lv' + (h.lv||1) + (h.byStudent ? ' ·自助' : '') + '</span>'
+            + (h.skip === 'student' ? ' <span style="color:#ff9a9a;">·學生自己退的(不救)</span>' : (h.skip === 'ur' ? ' <span style="color:#ff9a9a;">·UR(不救)</span>' : ''))
+            + '</span>';
         }).join('');
         return '<div style="margin-bottom:10px;padding:10px;background:rgba(40,30,20,0.6);border:1px solid rgba(255,180,120,0.4);border-radius:7px;">'
           + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">'
           +   '<div style="font-size:13px;color:#ffe0c0;font-weight:700;">#' + (idx+1) + ' ' + _label(a) + '</div>'
           +   '<div style="font-size:12px;color:#aaa;font-family:monospace;">' + _esc(a.uid) + '</div>'
           + '</div>'
-          + '<div style="font-size:12px;color:#ccc;margin-bottom:6px;">被審查移除 <b style="color:#ffbb77;">' + a.count + '</b> 隻(等級為移除前暫存值):</div>'
+          + '<div style="font-size:12px;color:#ccc;margin-bottom:6px;">被審查移除、可救回 <b style="color:#ffbb77;">' + a.count + '</b> 隻(等級為移除前暫存值)'
+          +   ((a.skipped|0) ? ';<span style="color:#ff9a9a;">另 ' + (a.skipped|0) + ' 隻是學生自己退的或 UR,不在這裡救(學生按錯請走「帳號救援申請」,UR 用「UR 重點置頂」)</span>' : '') + ':</div>'
           + '<div style="margin-bottom:8px;">' + _heroChips + '</div>'
           + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
-          +   '<button class="_dis-restore" data-uid="' + _esc(a.uid) + '" data-label="' + _esc(_label(a)) + '"'
-          +     ' style="padding:6px 14px;font-size:12px;font-weight:800;background:rgba(220,140,80,0.25);border:1.5px solid #e0913c;color:#ffd9a0;border-radius:5px;cursor:pointer;font-family:inherit;">'
-          +     '🛟 救回這位玩家</button>'
+          +   (a.count > 0
+                ? ('<button class="_dis-restore" data-uid="' + _esc(a.uid) + '" data-label="' + _esc(_label(a)) + '"'
+                  + ' style="padding:6px 14px;font-size:12px;font-weight:800;background:rgba(220,140,80,0.25);border:1.5px solid #e0913c;color:#ffd9a0;border-radius:5px;cursor:pointer;font-family:inherit;">'
+                  + '🛟 救回這位玩家</button>')
+                : '<span style="font-size:12px;color:#888;">沒有可以在這裡救的</span>')
           + '</div>'
           + '</div>';
       }).join('');
@@ -18400,7 +18405,9 @@ async function _showAdminStatsPanelImpl(){
 
     async function _restoreAll(){
       if(!_affected.length){ alert('沒有可救回的玩家,請先掃描'); return; }
-      if(!(await window._lxpsConfirm('確定要一鍵救回全部 ' + _affected.length + ' 位玩家被審查移除的英雄嗎?\n\n(加回解鎖 + 還原原等級 + 寫合法紀錄;已排除 GM 手動刪除;重跑安全;玩家下次登入生效)'))) return;
+      var _doable = _affected.filter(function(a){ return a.count > 0; });
+      if(!_doable.length){ alert('沒有可以在這裡救的英雄(剩下的都是學生自己退的或 UR)'); return; }
+      if(!(await window._lxpsConfirm('確定要一鍵救回 ' + _doable.length + ' 位玩家被審查移除的英雄嗎?\n\n(加回解鎖 + 還原原等級 + 寫合法紀錄;已排除 GM 手動刪除;v5.705.0 起也排除「學生自己按不是我的」和 UR;重跑安全;玩家下次登入生效)'))) return;
       allBtn.disabled = true; allBtn.textContent = '救回中...';
       resEl.style.color = '#ffbb77'; resEl.textContent = '處理中,請稍候(玩家較多時需數十秒)...';
       try{
@@ -21074,7 +21081,18 @@ async function _showAdminStatsPanelImpl(){
       _applyBtn.textContent = '補償中...';
       try {
         const _adminEmail = (window._fbUser && window._fbUser.email) || 'admin';
+        // ★ v5.705.0 GM 急修 M2(學生回報主管 12-10):同一位學生、同一天、同內容、同原因 = 同一張單,只發一次
+        //   (老師真的要再發一份同樣的,把「原因」改一下即可,例如加「第二份」)
+        const _onceKey = (function(){
+          try{
+            const s = JSON.stringify({ h:heroNames, l:_heroLv, c:coins, b:_bp, f:_heart, z:_arenaZheng, t:_treasures, s:_cstPick, r:reason });
+            let x = 5381; for(let i = 0; i < s.length; i++){ x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; }
+            const _d8 = new Date(); const _day = _d8.getFullYear() + '-' + (_d8.getMonth() + 1) + '-' + _d8.getDate();
+            return 'gmComp:' + String(_compTarget.uid).slice(0, 12) + ':' + _day + ':' + x.toString(36) + ':' + s.length;
+          }catch(_){ return ''; }
+        })();
         const result = await window._fbCompensatePlayer(_compTarget.uid, {
+          onceKey: _onceKey,
           unlockedHeroes: heroNames,
           heroLevels: _heroLv,
           coins: coins,
@@ -21088,6 +21106,11 @@ async function _showAdminStatsPanelImpl(){
           summary: _summary,
           by: _adminEmail
         });
+        if(result && result.already){   // ★ v5.705.0 M2:同一張單已經發過 ⇒ 不再發、也不重寫發放日誌
+          res.style.color = '#ffcc66';
+          res.textContent = '⚠ 這份補償今天已經發給這位學生了(同內容、同原因),這次沒有再發。真的要再發一份,請把「原因」改一下再按。';
+          return;   // finally 會把按鈕恢復
+        }
 
         // ════════════════════════════════════════════════════════════════
         // ★★ v5.124.0【甲案・發券路徑補寫 gmGiftLog】學生補償工具 ★★
@@ -24202,7 +24225,8 @@ async function _showAdminStatsPanelImpl(){
           b.disabled = true; _msg('<span style="color:#9fd6ff;">⏳ 收回中…</span>');
           try{
             if(typeof window._fbAdminDeleteGmClassReward !== 'function') throw new Error('_fbAdminDeleteGmClassReward 未載入');
-            await window._fbAdminDeleteGmClassReward(uid, x.id);
+            var _dr = await window._fbAdminDeleteGmClassReward(uid, x.id, { onlyUnclaimed:true });   // ★ v5.705.0 M9 動手前重查是否已領
+            if(_dr && _dr.ok === false){ _after('<span style="color:#ffcc66;">⚠ ' + _esc(String(_dr.reason || '學生已領走')) + '</span>'); return; }
             _after('<span style="color:#9effb0;">✅ 已收回這筆獎勵</span>');
           }catch(e){ b.disabled = false; _msg('<span style="color:#ff9a8a;">✗ ' + _esc(String((e && e.message) || e)) + '</span>'); }
         };
@@ -24238,7 +24262,7 @@ async function _showAdminStatsPanelImpl(){
           try{
             if(/ur_pick/.test(r.itemId)){
               if(typeof window._fbAdminReissueURTicket !== 'function') throw new Error('_fbAdminReissueURTicket 未載入');
-              await window._fbAdminReissueURTicket(uid, n, { adjustQuota:false, reason:'GM UR 重點置頂補發', summary:'補發 UR 自選召喚卷 ×' + n });
+              await window._fbAdminReissueURTicket(uid, n, { adjustQuota:false, freshGrant:true, reason:'GM UR 重點置頂補發', summary:'補發 UR 自選召喚卷 ×' + n });   // ★ v5.705.0 M1 算進 UR 張數
             } else {
               if(typeof window._fbCompensatePlayer !== 'function') throw new Error('_fbCompensatePlayer 未載入');
               var _bp = {}; _bp[r.itemId] = n;
@@ -25090,7 +25114,7 @@ async function _showAdminStatsPanelImpl(){
         btn.onclick = async function(){
           const at = parseInt(btn.dataset.at, 10);
           const name = btn.dataset.name;
-          if(!(await window._lxpsConfirm(`刪除這筆英雄解鎖紀錄?\n\n英雄: ${name}\n時間: ${_fmtTime(at)}\n\n⚠ 只刪「紀錄」,不會把已擁有的英雄拿掉。\n  若要連英雄一起刪,請按「🚫 整隻刪」。`))) return;
+          if(!(await window._lxpsConfirm(`刪除這筆英雄解鎖紀錄?\n\n英雄: ${name}\n時間: ${_fmtTime(at)}\n\n⚠ 只刪「紀錄」,不會把已擁有的英雄拿掉。\n  若要連英雄一起刪,請按「🚫 整隻刪」。\n⚠ v5.705.0 起只有「別的帳號混進來的紀錄」能刪;本人的取得/移除紀錄是證據,系統會拒絕。`))) return;
           btn.disabled = true; btn.textContent = '⏳';
           try{
             await window._fbAdminDeletePlayerActivityEntry(_curUid, 'hero_history', { at, name }, { reason: 'GM 後台 → 玩家活動記錄查詢' });
