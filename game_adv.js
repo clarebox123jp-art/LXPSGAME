@@ -65402,6 +65402,206 @@ window._openAccountAudit = async function(){
 window._AUDIT_PROMPT_DONE_KEY = function(){ return 'lxps_audit_prompt_done_' + (window._gUserId || 'guest'); };
 
 // ════════════════════════════════════════════════════════════════════
+// ★ v5.691.0 多出英雄確認(學生看證據自己勾;學生回報主管)
+//   老師 12-10:「把證據列給學生看,請他們勾選認同或要提出申訴,認同的就收回,申訴的就先保留不收等GM再查證處理。」
+//              「他們也可以勾選 已經忘記是不是自己抽到的,就照規定收回。」
+//   雲端資料與回覆一次性見 game_cloud.js _fbHeroConfirmMine / _fbHeroConfirmSubmit。
+//   每隻三選一:✅ 我沒有自己拿到過它(收回)/🤔 我不記得了(照規定收回)/🙋 我記得是自己拿到的(申訴:直接保留,GM 一鍵補老師確認;老師 12-10「做法二＋申訴直接保留」)。
+//   ★ 12-10 老師:「6/17以前我也沒發過ur,因此簡單化只要6/17以前就持有的全部都送給學生」⇒ 那批不列(見 game_cloud.js _lxpsHcDecide)。
+//   「稍後再說」= 這次先關,下次登入再問(沒回覆的英雄都保留)。送出後不能改;收回的學生自己不能救回。
+// ════════════════════════════════════════════════════════════════════
+// 學校上課節次(分鐘):[節, 開始, 結束];週一~五。給「第幾節才出現在你帳號」用,老師可改。
+window._LXPS_SCHOOL_PERIODS = window._LXPS_SCHOOL_PERIODS || [[1,520,560],[2,570,610],[3,630,670],[4,680,720],[5,810,850],[6,860,900],[7,910,950]];
+window._lxpsHeroConfirmEvidence = function(h){
+  var p2 = function(v){ return ('0' + v).slice(-2); };
+  var fmt = function(t, sec){ var d = new Date(+t); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日一二三四五六'.charAt(d.getDay()) + '）' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + (sec ? ':' + p2(d.getSeconds()) : ''); };
+  var period = function(t){
+    var d = new Date(+t), wd = d.getDay(); if(wd === 0 || wd === 6) return '';
+    var m = d.getHours() * 60 + d.getMinutes(), P = window._LXPS_SCHOOL_PERIODS || [];
+    for(var i = 0; i < P.length; i++){ if(m >= P[i][1] && m < P[i][2]) return '第 ' + P[i][0] + ' 節上課時間'; }
+    return (m >= 470 && m < 960) ? '在學校的時間' : '';
+  };
+  var SRC = { summon_rare:'稀有召喚', summon:'召喚', student_designer:'學生設計英雄自動發放', maokong_50pct:'貓空關卡掉落', twi_legend_clear:'部族傳說過關' };
+  var out = [];
+  if(+h.at > 0) out.push('📅 取得紀錄：' + fmt(h.at, true) + (SRC[h.src] ? '・' + SRC[h.src] : ''));
+  if(+h.cnt >= 3) out.push('👥 一模一樣的這筆紀錄（連秒數都一樣），同時出現在全校 <b>' + (+h.cnt) + '</b> 個人的帳號裡。一個人不可能在同一秒幫 ' + (+h.cnt) + ' 個人拿到英雄。');
+  out.push('🔖 這筆紀錄上沒有你的帳號記號。');
+  if(h.src === 'student_designer') out.push('🎨 這種紀錄只會發給「設計這隻英雄的同學本人」。');
+  out.push('🔍 找不到你自己召喚、用券，或老師發給你這隻英雄的紀錄。');
+  if(+h.seen > 0){ var pe = period(h.seen); out.push('🏫 它是 ' + fmt(h.seen) + (pe ? '（' + pe + '）' : ' ') + '才第一次出現在你的帳號。'); }
+  // ★ v5.691.0 永久帳本(只增不減的資產帳本)照實說
+  var dd = function(t){ var d = new Date(+t); return (d.getMonth() + 1) + '/' + d.getDate(); };
+  if(+h.lb > 0 && h.li === 0) out.push('📒 永久帳本：' + dd(h.lb) + ' 開始記錄時，你的帳號還沒有它' + (+h.la > 0 ? '；' + dd(h.la) + ' 才同步進你的帳號。' : '。'));
+  else if(+h.lb > 0 && h.li === 1) out.push('📒 永久帳本從 ' + dd(h.lb) + ' 開始記錄，那時你已經有它了，帳本看不出它是怎麼來的。');
+  return out;
+};
+// 收回後同步本機(跟圖鑑自我審查同一套;記號用 admin_delete = 老師刪除)
+window._lxpsLocalDropHeroes = function(names, b){
+  try{
+    if(!Array.isArray(names) || !names.length) return;
+    var now = Date.now(), u12 = String(window._gUserId || '').slice(0, 12), set = {};
+    names.forEach(function(n){ set[n] = 1; });
+    try{ var raw = localStorage.getItem('adv_unlocked_heroes'); var arr = raw ? JSON.parse(raw) : []; if(!Array.isArray(arr)) arr = []; localStorage.setItem('adv_unlocked_heroes', JSON.stringify(arr.filter(function(n){ return !set[n]; }))); }catch(_){}
+    names.forEach(function(n){
+      try{ if(typeof _heroLevels === 'object' && _heroLevels) delete _heroLevels[n]; }catch(_){}
+      try{ if(typeof _heroExp === 'object' && _heroExp) delete _heroExp[n]; }catch(_){}
+      try{ if(typeof _heroStatInvested === 'object' && _heroStatInvested) delete _heroStatInvested[n]; }catch(_){}
+      try{ if(typeof _heroSkillLevels === 'object' && _heroSkillLevels) delete _heroSkillLevels[n]; }catch(_){}
+      try{ if(typeof _heroBurstLevels === 'object' && _heroBurstLevels) delete _heroBurstLevels[n]; }catch(_){}
+      try{ if(typeof _heroStatPoints === 'object' && _heroStatPoints) delete _heroStatPoints[n]; }catch(_){}
+      try{ if(typeof _heroTraitLevel === 'object' && _heroTraitLevel) delete _heroTraitLevel[n]; }catch(_){}
+    });
+    try{
+      var rh = localStorage.getItem('adv_hero_unlock_history'); var hh = rh ? JSON.parse(rh) : []; if(!Array.isArray(hh)) hh = [];
+      names.forEach(function(n){ hh.push({ name:n, at:now, source:'admin_delete', uid:u12, adminAction:true, deletedBy:'student', heroConfirm:String(b || ''), reason:'多出英雄確認:學生看過證據後同意收回' }); });
+      if(hh.length > 400) hh = hh.slice(-400);
+      localStorage.setItem('adv_hero_unlock_history', JSON.stringify(hh));
+    }catch(_){}
+    try{ if(typeof renderHeroCollection === 'function') renderHeroCollection(); }catch(_){}
+    try{ if(typeof _refreshAdvHeroBadge === 'function') _refreshAdvHeroBadge(); }catch(_){}
+  }catch(e){ console.warn('[多出英雄確認] 本機同步例外', e); }
+};
+window._lxpsHeroConfirmOnLogin = async function(_rt){
+  _rt = +_rt || 0;
+  var again = function(ms){ if(_rt < 6) setTimeout(function(){ try{ window._lxpsHeroConfirmOnLogin(_rt + 1); }catch(_){} }, ms || 4000); };
+  try{
+    if(!window._gUserId || typeof window._fbHeroConfirmMine !== 'function') return;
+    if(window._progressLoaded !== true){ again(4000); return; }
+    if(document.getElementById('_hc-ov')) return;
+    if(document.getElementById('_audit-ov')){ again(6000); return; }   // 圖鑑自我審查還開著 ⇒ 等它關掉
+    var uidNow = window._gUserId;
+    var m = await window._fbHeroConfirmMine();
+    if(!m || window._gUserId !== uidNow) return;
+    if(m.claimed){
+      // 已經回覆過:同意／忘記了的如果還在帳號(上次送出時網路斷了)⇒ 靜靜補收回
+      //   ★ 收回完成後會記 _heroConfirmDone ⇒ 不再補收;回覆之後自己又正規拿到的(例:用道歉自選卷抽回)一律不收(m.reacq)。
+      if(m.done) return;
+      var c = (m.reply && m.reply.c) || {};
+      var left = Object.keys(c).filter(function(n){ return (c[n] === 'agree' || c[n] === 'forgot') && m.held[n] && !(m.reacq && m.reacq[n]); });
+      if(left.length){
+        var dr = await window._fbHeroConfirmRecall(m.uid, m.b, left);
+        if(dr && dr.ok && window._gUserId === uidNow){ window._lxpsLocalDropHeroes(dr.removed || [], m.b); try{ await window._fbHeroConfirmMarkDone(m.uid, m.b); }catch(_){} }
+      } else { try{ await window._fbHeroConfirmMarkDone(m.uid, m.b); }catch(_){} }
+      return;
+    }
+    var list = m.h.filter(function(h){ return m.held[h.n]; });
+    if(!list.length) return;
+    window._lxpsHeroConfirmShow(m, list);
+  }catch(e){ console.warn('[多出英雄確認] 例外', e); again(8000); }
+};
+window._lxpsHeroConfirmShow = function(m, list){
+  var old = document.getElementById('_hc-ov'); if(old) old.remove();
+  var esc = function(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var rar = function(n){ try{ return String((typeof window._getHeroRarity === 'function' && window._getHeroRarity(n)) || ''); }catch(_){ return ''; } };
+  var rcol = function(n){ var r = rar(n); return r === 'UR' ? '#ff7ad9' : r === 'SSR' ? '#ffcc44' : r === 'SR' ? '#c77dff' : '#8ab4d8'; };
+  var OPT = [
+    { k:'agree',  t:'✅ 我沒有自己拿到過它', s:'收回', bg:'rgba(220,90,70,', bd:'#ff8a70' },
+    { k:'forgot', t:'🤔 我不記得了', s:'照規定收回', bg:'rgba(200,150,50,', bd:'#ffcf66' },
+    { k:'appeal', t:'🙋 我記得是自己拿到的', s:'直接保留', bg:'rgba(70,150,230,', bd:'#8ccaff' }
+  ];
+  var card = function(h, i){
+    var img = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[h.n]) || '';
+    var pic = img ? '<img src="' + esc(img) + '" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">' : '<span style="font-size:34px;">🦸</span>';
+    return '<div class="_hc-card" data-i="' + i + '" style="background:rgba(0,0,0,0.35);border:2px solid ' + rcol(h.n) + ';border-radius:12px;padding:10px;margin-bottom:12px;">' +
+      '<div style="display:flex;gap:10px;align-items:flex-start;">' +
+        '<div style="width:84px;height:84px;flex-shrink:0;border-radius:9px;overflow:hidden;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">' + pic + '</div>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:17px;font-weight:900;color:#ffe6b8;margin-bottom:4px;">' + esc(h.n) + (rar(h.n) ? ' <span style="font-size:12px;color:' + rcol(h.n) + ';">' + esc(rar(h.n)) + '</span>' : '') + '</div>' +
+          '<div style="font-size:13px;line-height:1.6;color:#e2ecf6;">' + window._lxpsHeroConfirmEvidence(h).map(function(t){ return '<div>' + t + '</div>'; }).join('') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;">' + OPT.map(function(o){
+        return '<button class="_hc-opt" data-i="' + i + '" data-k="' + o.k + '" style="flex:1 1 150px;min-height:48px;padding:6px 8px;font-size:14px;font-weight:800;line-height:1.3;color:#fff;background:' + o.bg + '0.18);border:2px solid ' + o.bd + ';border-radius:9px;cursor:pointer;font-family:inherit;touch-action:manipulation;">' + o.t + '<br><span style="font-size:11.5px;font-weight:600;opacity:0.9;">' + o.s + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="_hc-why" data-i="' + i + '" style="display:none;margin-top:7px;">' +
+        '<input class="_hc-whyin" data-i="' + i + '" maxlength="80" placeholder="想跟老師說的話（可以不寫），例如：我在 11 月打貓空關卡掉的" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:15px;border-radius:8px;border:2px solid #8ccaff;background:rgba(10,30,50,0.85);color:#fff;font-family:inherit;">' +
+      '</div>' +
+    '</div>';
+  };
+  var ov = document.createElement('div'); ov.id = '_hc-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;background:rgba(6,10,20,0.96);display:flex;flex-direction:column;box-sizing:border-box;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;';
+  ov.innerHTML =
+    '<div style="flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px;box-sizing:border-box;">' +
+    '<div style="max-width:760px;margin:0 auto;">' +
+      '<div style="font-size:22px;font-weight:900;color:#ffd98a;text-align:center;margin-bottom:8px;">🔎 老師請你確認：這幾隻英雄是怎麼來的</div>' +
+      '<div style="font-size:14px;color:#dbe9ff;line-height:1.7;margin-bottom:14px;background:rgba(20,50,90,0.55);border:1.5px solid rgba(120,180,255,0.55);border-radius:10px;padding:10px 13px;">' +
+        '以前大家共用學校平板，有些英雄資料會從別的帳號同步進來。<br>' +
+        '<span style="color:#b8f0c0;">你帳號裡 6 月 17 日以前遊戲就有、又查不出來源的英雄（那時候還沒有召喚紀錄），老師已經直接讓你留著，不用確認。</span><br>' +
+        '下面這 <b style="color:#ffd98a;">' + list.length + '</b> 隻，老師把召喚、用券、命星、老師發放、出戰和永久帳本全部查過，<b style="color:#ffd98a;">都查不到你自己拿到它的紀錄</b>。請看每一隻的證據，選一個答案：<br>' +
+        '・<b style="color:#ffb0a0;">✅ 我沒有自己拿到過它</b> 或 <b style="color:#ffe08a;">🤔 我不記得了</b>：照規定收回。<br>' +
+        '・<b style="color:#a8d8ff;">🙋 我記得是自己拿到的</b>：直接保留，老師會幫你正式登記，以後不會再被收回。<br>' +
+        '<span style="color:#b8f0c0;">你自己的其他英雄都不會動。</span>' +
+      '</div>' +
+      list.map(card).join('') +
+    '</div></div>' +
+    '<div style="flex:0 0 auto;background:rgba(10,16,30,0.98);border-top:2px solid rgba(140,190,255,0.5);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;">' +
+      '<div id="_hc-count" style="font-size:13px;color:#e6eeff;flex:1 1 220px;max-width:420px;"></div>' +
+      '<button id="_hc-later" style="padding:11px 16px;font-size:14px;font-weight:800;background:rgba(120,120,140,0.3);border:2px solid #8a8aa0;color:#e8e8f4;border-radius:9px;cursor:pointer;font-family:inherit;touch-action:manipulation;">⏰ 稍後再說</button>' +
+      '<button id="_hc-send" disabled style="padding:11px 22px;font-size:15px;font-weight:900;background:rgba(80,80,90,0.6);border:2px solid #555;color:#999;border-radius:9px;cursor:not-allowed;font-family:inherit;touch-action:manipulation;">📮 送出</button>' +
+    '</div>';
+  document.body.appendChild(ov);
+  var choice = {};
+  var cnt = ov.querySelector('#_hc-count'), send = ov.querySelector('#_hc-send');
+  var refresh = function(){
+    var left = list.length - Object.keys(choice).length;
+    if(left > 0){
+      cnt.innerHTML = '還有 <b style="color:#ffd98a;">' + left + '</b> 隻還沒選；每一隻都選好才能送出（送出後就不能改）。';
+      send.disabled = true; send.style.background = 'rgba(80,80,90,0.6)'; send.style.border = '2px solid #555'; send.style.color = '#999'; send.style.cursor = 'not-allowed';
+    }else{
+      var a = 0, f = 0, p = 0; Object.keys(choice).forEach(function(i){ var c = choice[i]; if(c === 'agree') a++; else if(c === 'forgot') f++; else p++; });
+      cnt.innerHTML = '都選好了：收回 <b style="color:#ffb0a0;">' + (a + f) + '</b> 隻、保留 <b style="color:#a8d8ff;">' + p + '</b> 隻。';
+      send.disabled = false; send.style.background = 'linear-gradient(135deg,#3a8ee0,#2a5fb0)'; send.style.border = '2px solid #9cd0ff'; send.style.color = '#fff'; send.style.cursor = 'pointer';
+    }
+  };
+  var paint = function(i){
+    var c = choice[i];
+    ov.querySelectorAll('._hc-opt[data-i="' + i + '"]').forEach(function(btn){
+      var k = btn.getAttribute('data-k'), o = OPT.filter(function(x){ return x.k === k; })[0];
+      var on = (c === k);
+      btn.style.background = o.bg + (on ? '0.85)' : '0.18)');
+      btn.style.boxShadow = on ? '0 0 10px ' + o.bd : 'none';
+      btn.style.opacity = (c && !on) ? '0.55' : '1';
+    });
+    var why = ov.querySelector('._hc-why[data-i="' + i + '"]'); if(why) why.style.display = (c === 'appeal') ? 'block' : 'none';
+  };
+  ov.querySelectorAll('._hc-opt').forEach(function(btn){
+    btn.onclick = function(){ var i = btn.getAttribute('data-i'); choice[i] = btn.getAttribute('data-k'); paint(i); refresh(); };
+  });
+  ov.querySelector('#_hc-later').onclick = function(){
+    ov.remove();
+    try{ if(typeof _showSimpleToast === 'function') _showSimpleToast('好的，這些英雄先保留；下次登入還會再問你喔', 'info'); }catch(_){}
+  };
+  send.onclick = async function(){
+    if(send.disabled) return;
+    var ch = {}, why = {}, rmN = 0, apN = 0;
+    list.forEach(function(h, i){
+      var c = choice[String(i)]; if(!c) return; ch[h.n] = c;
+      if(c === 'appeal'){ apN++; var inp = ov.querySelector('._hc-whyin[data-i="' + i + '"]'); if(inp && inp.value) why[h.n] = inp.value; } else rmN++;
+    });
+    if(!window.confirm('確定要送出嗎？\n收回 ' + rmN + ' 隻、保留 ' + apN + ' 隻（我記得是自己拿到的）。\n送出後就不能改了。')) return;
+    send.disabled = true; send.textContent = '送出中…'; send.style.cursor = 'wait';
+    var uidNow = window._gUserId, r = null;
+    try{ r = await window._fbHeroConfirmSubmit(m.b, ch, why); }catch(e){ r = { ok:false, reason:(e && e.message) || 'err' }; }
+    if(r && r.already){ ov.remove(); try{ if(typeof _showSimpleToast === 'function') _showSimpleToast('這份確認你已經回覆過了', 'info'); }catch(_){} return; }
+    if(!r || !r.ok){
+      send.disabled = false; send.textContent = '📮 送出'; send.style.cursor = 'pointer';
+      cnt.innerHTML = '<span style="color:#ffcc88;">⚠ 網路好像有問題，還沒有送出，請再按一次「送出」。</span>';
+      return;
+    }
+    if(window._gUserId === uidNow) window._lxpsLocalDropHeroes(r.removed || [], m.b);
+    var msg = '✅ 已經送出了！';
+    if(rmN) msg += '<br>收回 ' + rmN + ' 隻' + (r.recallOk ? '。' : '（網路慢，下次登入會自動完成）。');
+    if(apN) msg += '<br>🙋 你記得是自己拿到的 ' + apN + ' 隻直接保留，老師會幫你正式登記。';
+    msg += '<br>謝謝你誠實幫忙！';
+    ov.innerHTML = '<div style="margin:auto;max-width:460px;background:rgba(20,40,70,0.95);border:2px solid #8ccaff;border-radius:14px;padding:22px 20px;text-align:center;color:#eaf4ff;font-size:16px;line-height:1.8;">' + msg +
+      '<div style="margin-top:14px;"><button id="_hc-ok" style="padding:10px 30px;font-size:16px;font-weight:900;background:#2a6fc0;border:2px solid #9cd0ff;color:#fff;border-radius:9px;cursor:pointer;font-family:inherit;">好</button></div></div>';
+    ov.style.alignItems = 'center'; ov.style.justifyContent = 'center';
+    var okb = ov.querySelector('#_hc-ok'); if(okb) okb.onclick = function(){ ov.remove(); };
+  };
+  refresh();
+};
+
+// ════════════════════════════════════════════════════════════════════
 // ★ v3.16.99(2026-06-30·老師裁示)— 登入自動回收「GM 錯誤補發批次」orchestrator + 告知 UI(階段1)
 // ────────────────────────────────────────────────────────────────────
 //   流程:登入載完(擁有≥8)→ 讀自己雲端 doc(_fbScanMyBadCompHeroes)→ 找出白名單日期內、無真實

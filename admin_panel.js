@@ -3127,6 +3127,30 @@ async function _showAdminStatsPanelImpl(){
         <div id="_hs-result" style="font-size:13px;color:#f4e6ee;line-height:1.6;max-height:640px;overflow-y:auto;"></div>
       </div>
 
+      <!-- ★ v5.691.0(老師 2026-12-10「把證據列給學生看,請他們勾選認同或要提出申訴,認同的就收回,申訴的就先保留不收等GM再查證處理」
+           「他們也可以勾選 已經忘記是不是自己抽到的,就照規定收回」)📋 多出英雄確認(學生看證據自己勾) -->
+      <div id="_admin-heroconfirm-section" style="background:rgba(20,32,52,0.6);border:2px solid rgba(120,190,255,0.6);border-radius:10px;padding:16px;margin-bottom:22px;">
+        <div style="font-size:18px;font-weight:800;color:#a8d8ff;margin-bottom:8px;">📋 多出英雄確認(學生看證據自己勾)</div>
+        <div style="font-size:13px;color:#dce8f6;margin-bottom:12px;line-height:1.65;">
+          不直接收回:把擴散紀錄清查裡「<b style="color:#ff9a9a;">沒培養、沒本人證據</b>」的英雄寫成每位學生的待確認清單,學生登入會跳小視窗看證據,每隻三選一:<br>
+          ・<b style="color:#ffc0e0;">6/17 前就能拿到的英雄(非 UR)</b>:那時還沒有召喚紀錄 ⇒ 只要永久帳本證明不了是之後才進來,<b>直接保留＋老師確認,不問學生</b>(老師 12-10 裁定)。<br>
+          ・<b style="color:#ffb0a0;">✅ 我沒有自己拿到過它</b> / <b style="color:#ffe08a;">🤔 我不記得了</b> ⇒ 學生按送出當下三槽收回(記老師刪除,學生自己不能救回)。<br>
+          ・<b style="color:#a8d8ff;">🙋 我記得是自己拿到的</b>(申訴) ⇒ <b>直接保留,不用查證</b>(老師 12-10「做法二＋申訴直接保留」):在下面「查看回覆」按「🙋 申訴的一鍵保留＋補老師確認」⇒ 補老師確認永久紀錄＋寄信。<br>
+          ・沒回覆 ⇒ 保留不收,每次登入再問。每份清單只能回覆一次(雲端記號,不能刷)。<br>
+          <span style="color:#aaa;font-size:12px;">預覽完全唯讀(會重新清查全校,約 1~2 分鐘)。本人證據已補:擴散紀錄源頭、命星帳本、鬥技場、老師封存證據、老師發放/補發、召喚紀錄、券帳本。</span>
+        </div>
+        <div style="font-size:12.5px;color:#cfe4ff;margin-bottom:4px;">反向查核「有疑點、改保留」的(不列給學生):一行一位,<code>班級 姓名,英雄,英雄</code>(也可以用 <code>uid,英雄</code>)</div>
+        <textarea id="_hc-keep" rows="4" style="width:100%;box-sizing:border-box;font-size:12px;font-family:monospace;background:#0b1626;color:#dfeeff;border:1px solid #4a6a90;border-radius:6px;padding:6px;" placeholder="例:6年4班 王小明,哪吒,偵探"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 10px;">
+          <button id="_hc-build" style="padding:9px 18px;font-size:14px;font-weight:800;background:rgba(120,190,255,0.18);border:2px solid #8ccaff;color:#e6f3ff;border-radius:8px;cursor:pointer;font-family:inherit;">🔍 預覽名單(只看不改)</button>
+          <button id="_hc-write" style="padding:9px 16px;font-size:14px;font-weight:800;background:#1e3f6a;border:2px solid #6fb2ff;color:#e6f3ff;border-radius:8px;cursor:pointer;font-family:inherit;">📮 寫入待確認清單</button>
+          <label style="font-size:13px;color:#e6f3ff;"><input type="checkbox" id="_hc-protect" checked style="width:16px;height:16px;vertical-align:-3px;"> 保留的英雄同時補老師確認紀錄</label>
+          <button id="_hc-status" style="padding:9px 16px;font-size:14px;font-weight:800;background:#2a4a2a;border:2px solid #7adf7a;color:#e0ffe0;border-radius:8px;cursor:pointer;font-family:inherit;">📊 查看回覆</button>
+          <span id="_hc-st" style="font-size:12px;color:#cfe4ff;"></span>
+        </div>
+        <div id="_hc-result" style="font-size:13px;color:#eef4fb;line-height:1.6;max-height:680px;overflow-y:auto;"></div>
+      </div>
+
       <!-- ★ v5.307.0(老師裁定 2026-10-28)— 舊版汙染英雄 → 正式解鎖(掃全體·先看報表再執行) -->
       <div id="_admin-pollattr-section" style="background:rgba(20,40,32,0.5);border:2px solid rgba(110,220,160,0.55);border-radius:10px;padding:16px;margin-bottom:22px;">
         <div style="font-size:18px;font-weight:800;color:#8ef0b8;margin-bottom:8px;">🧩 舊版汙染英雄 → 正式解鎖(掃全體)</div>
@@ -5342,6 +5366,7 @@ async function _showAdminStatsPanelImpl(){
       // ★ v3.16.76 — 英雄/至寶持有者審查(勾選 → 查全體持有者 + 來源/時間 → 刪除/補償)
       // ★ v5.307.0(老師裁定 2026-10-28)— 舊版汙染英雄正式解鎖(獨立一張,不併入稽核中心,方便找)
       { sec: '_admin-histspread-section',        label: '🧬 擴散紀錄清查',          hint: '沒戳記、同一筆取得紀錄出現在 3 個以上帳號 = 共用平板擴散:本人有證據不動、有培養保留(可合法化)、沒培養可收回(v5.687.0)' },
+      { sec: '_admin-heroconfirm-section',       label: '📋 多出英雄確認',          hint: '把擴散紀錄裡沒培養、沒本人證據的英雄寫成學生待確認清單:學生看證據自己勾(同意/忘記了⇒收回、申訴⇒保留待查);GM 看回覆、處理申訴(v5.691.0)' },
       { sec: '_admin-pollattr-section',          label: '🧩 汙染英雄正式解鎖',     hint: '掃全體:解鎖紀錄是別位同學 uid 的英雄 → R/SR 一律正式解鎖(SSR 改由汙染紀錄清理處理,v5.524.0);UR 只看 GM 發放紀錄(有就保留、沒有或發了又回收就移除)。先看報表、勾選後才執行' },
       { sec: '_admin-item-owner-section',        label: '🔍 英雄/至寶持有者審查',  hint: '勾選一個或多個英雄/至寶 → 掃描全體玩家列出「誰持有 + 獲得來源 + 時間標記」(來源未標記/查無/已移除者排最前·最可疑),可逐位直接刪除(不復活)或補償(知識幣/水晶)。⚠ 查詢會讀取所有玩家文件' },
       { sec: '_admin-skin-recovery-section',    label: '🎨 皮膚復原/稽核',          hint: '查玩家買過哪些皮膚・跨槽復原・手動補發' },
@@ -5463,7 +5488,7 @@ async function _showAdminStatsPanelImpl(){
       { host:'_admin-rebuild-section',           merge:['_admin-lv1-section','_admin-islarc-section'] },   // ★ v5.608.0 加荒島存檔備份 ⇒「📦 存檔備份與還原」
       // ★ v5.608.0(老師 12-08「簡單」合併)— 同性質的清查/救回各併成一頁
       { host:'_admin-phantom-section',           merge:['_admin-deleted-hero-section'] },
-      { host:'_admin-plclean-section',           merge:['_admin-histspread-section','_admin-pollattr-section'] },   // ★ v5.687.0 加擴散紀錄清查
+      { host:'_admin-plclean-section',           merge:['_admin-histspread-section','_admin-heroconfirm-section','_admin-pollattr-section'] },   // ★ v5.687.0 加擴散紀錄清查;v5.691.0 加多出英雄確認
       // ⑦ 全體稽核中心:五者都是「掃全體 → 列可疑 → 逐一處理」,老師平常一次要點好幾張
       //   ⚠ 原盤點評「高風險」是針對「重寫成共用分頁 UI」的做法;本輪改用 DOM 搬移
       //     ⇒ 五張卡的掃描邏輯／處理鈕／後端函式**一行未動**,只是變成同一頁的五個區塊。
@@ -5498,7 +5523,7 @@ async function _showAdminStatsPanelImpl(){
       '_admin-onechk-section':            { label:'🔎 單人獎勵與召喚卷查核', hint:'該生拿過哪些券(名目/張數/時間/來源)+ 逐張召喚卷編號稽核(二合一,v5.281.0)' },
       '_admin-rebuild-section':           { label:'📦 存檔備份與還原', hint:'一鍵帳號重建(帳本反推只補不減) + Lv1 救援(三槽、每日備份、還原前/完全重置前備份) + 荒島存檔備份(三合一,v5.608.0)' },
       '_admin-phantom-section':           { label:'👻 幻影英雄・誤刪救回', hint:'幻影英雄清查・救回 + 舊版英雄誤刪救回(二合一,v5.608.0)' },
-      '_admin-plclean-section':           { label:'🧹 汙染處理',         hint:'汙染紀錄清理＋UR 清查 + 擴散紀錄清查(同一筆紀錄出現在多帳號) + 汙染英雄正式解鎖(三合一,v5.687.0)' },
+      '_admin-plclean-section':           { label:'🧹 汙染處理',         hint:'汙染紀錄清理＋UR 清查 + 擴散紀錄清查(同一筆紀錄出現在多帳號) + 多出英雄確認(學生自己勾,v5.691.0) + 汙染英雄正式解鎖' },
       // ★ v5.143.0 退役 // '_admin-backfill-players-section':  { label:'📊 統計數字校正',     hint:'回填總玩家數／手動設定總玩家數／設定累計冒險次數(三合一)' },
       '_admin-arena-switch-section':      { label:'⚔ 鬥技場開關',       hint:'入口開關 + 每週排名發獎開關(二合一)' },
       // ★ v5.212.0 — 六張入口開關卡合併後,host(維修模式)的側欄標題與標頭改成涵蓋全部的新名字
@@ -8457,7 +8482,7 @@ async function _showAdminStatsPanelImpl(){
         + '如果你發現帳號裡多了奇怪的東西,或遇到任何怪事,\n'
         + '請用「🐛 回報錯誤」告訴管理員 — 每一次回報,都讓這個世界更好。\n\n'
         + '讓我們一起守護這座乾乾淨淨、公平又溫暖的冒險世界 🗺\n'
-        + '— LXPSGAME 管理員 敬上',
+        + '— 愛你們的老師',
       type: 'modal',
       color: '#ff99cc',
     },
@@ -26284,7 +26309,7 @@ async function _showAdminStatsPanelImpl(){
               + `每打贏一次 BOSS,SSR 英雄出現的機率才會啟動。\n`
               + `慢慢打、慢慢相遇,那一刻的感動才會是最真實的。\n`
               + `你跟每一位 SSR 英雄結識,都是一段可歌可泣的戰鬥 ⚔\n\n`
-              + `— LXPSGAME 管理員 敬上`;
+              + `— 愛你們的老師`;
 
             _noteEl.value = _body;
           }
@@ -26442,7 +26467,7 @@ async function _showAdminStatsPanelImpl(){
       if(coins > 0 || Object.keys(items).length){
         _body += `\n💰 知識幣 +${coins.toLocaleString()}\n` + _itemLine;
       }
-      _body += `\n如果有任何疑問,歡迎在遊戲裡找管理員 💬\n\n— LXPSGAME 管理員 敬上`;
+      _body += `\n如果有任何疑問,歡迎在遊戲裡找管理員 💬\n\n— 愛你們的老師`;
       return _body;
     }
 
@@ -31795,6 +31820,130 @@ window._lxpsNotifyURRecall = async function(uid, items, refundLabels){
       else if(t.id === '_hs-legit') act('trained');
       else if(t.id === '_hs-copy') copyList();
     }catch(_e){ console.warn('[擴散紀錄清查] 例外', _e); }
+  }, false);
+})();
+
+// ★ v5.691.0 📋 多出英雄確認(學生看證據自己勾)
+//   後端:game_cloud.js _fbAdminHeroConfirmBuild / Write / Status / Resolve
+(function(){
+  if(window._hcBound) return; window._hcBound = true;
+  var S = { built: null, stat: null, busy: false };
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var st = function(t, c){ var e = $('_hc-st'); if(e){ e.textContent = t || ''; e.style.color = c || '#cfe4ff'; } };
+  var rl = function(em){ try{ if(em && typeof window._getRosterEntry === 'function' && typeof window._formatRosterLabel === 'function') return window._formatRosterLabel(window._getRosterEntry(String(em).toLowerCase())) || ''; }catch(_){} return ''; };
+  var day = function(t){ try{ var d = new Date(+t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }catch(_){ return ''; } };
+  var who = function(nm, em){ return ((rl(em) || '') + ' ' + (nm || '')).trim() || '(未命名)'; };
+  var C = { agree: ['✅ 沒拿過', '#ffb0a0'], forgot: ['🤔 不記得', '#ffe08a'], appeal: ['🙋 記得是自己拿的(直接保留)', '#a8d8ff'], '': ['⏳ 未回覆', '#aab4c4'] };
+  function keepMap(){
+    var out = {}, n = 0;
+    String(($('_hc-keep') && $('_hc-keep').value) || '').split(/\r?\n/).forEach(function(line){
+      var p = line.split(/[,，\t]/).map(function(s){ return s.trim(); }).filter(Boolean);
+      if(p.length < 2) return;
+      out[p[0]] = (out[p[0]] || []).concat(p.slice(1)); n += p.length - 1;
+    });
+    return { map: out, n: n };
+  }
+  function renderBuilt(){
+    var B = S.built, box = $('_hc-result'); if(!box || !B) return;
+    var keptU = {}; B.kept.forEach(function(k){ keptU[k.uid] = 1; });
+    var html = '<div style="margin-bottom:8px;">掃描 ' + B.scanned + ' 個帳號、' + B.fps + ' 筆擴散紀錄。<b style="color:#ff9a9a;">要列給學生確認:' + B.players + ' 位、' + B.heroes + ' 隻</b>;'
+      + '<b style="color:#9effb0;">直接保留(不列):' + Object.keys(keptU).length + ' 位、' + B.kept.length + ' 隻</b> = '
+      + '<span style="color:#9effb0;">本人有證據 ' + B.own + '</span>+<span style="color:#ffd76a;">有培養 ' + B.trained + '</span>+<span style="color:#ffc0e0;">6/17 前就能拿到 ' + (B.pre617 || 0) + '</span>+<span style="color:#a8d8ff;">保留名單 ' + (B.keepList || 0) + '</span>。'
+      + '<br><span style="font-size:12px;color:#cfe4ff;">勾「保留的英雄同時補老師確認紀錄」⇒ 直接保留的每一隻都寫老師確認(三槽＋永久副本),之後任何清查都算本人。</span></div>';
+    var byHero = {};
+    Object.keys(B.by).forEach(function(u){ B.by[u].h.forEach(function(h){ byHero[h.n] = (byHero[h.n] || 0) + 1; }); });
+    html += '<div style="font-size:12px;margin-bottom:8px;color:#ffc8c8;">各英雄:' + Object.keys(byHero).sort(function(a, b){ return byHero[b] - byHero[a]; }).map(function(n){ return esc(n) + ' ' + byHero[n]; }).join('、') + '</div>';
+    var ownNew = (B.rows || []).filter(function(r){ return r.cls === 'own' && /源頭|命星|鬥技場|封存|發放|補發|召喚紀錄|券帳本/.test(r.why || ''); });
+    if(ownNew.length) html += '<div style="font-size:12px;margin-bottom:8px;color:#9effb0;">這版新補的本人證據保住 ' + ownNew.length + ' 隻:' + ownNew.map(function(r){ return esc(who(r.name, r.email)) + ' ' + esc(r.hero) + '(' + esc(r.why) + ')'; }).join('、') + '</div>';
+    var KL = { pre617: ['6/17 前就能拿到', '#ffc0e0'], list: ['保留名單', '#a8d8ff'], trained: ['有培養', '#ffd76a'], own: ['本人有證據', '#9effb0'] };
+    ['pre617', 'list', 'trained', 'own'].forEach(function(kk){
+      var ks = B.kept.filter(function(k){ return (k.k || 'list') === kk; }); if(!ks.length) return;
+      html += '<div style="font-size:12px;margin-bottom:8px;color:' + KL[kk][1] + ';">直接保留・' + KL[kk][0] + '(' + ks.length + '):' + ks.map(function(k){ return esc(who(k.nm, k.em)) + ' ' + esc(k.hero); }).join('、') + '</div>';
+    });
+    html += Object.keys(B.by).map(function(u){ var e = B.by[u]; return '<div style="border-top:1px solid rgba(120,190,255,0.25);padding:4px 0;">' + esc(who(e.nm, e.em)) + ':' + e.h.map(function(h){ return '<b>' + esc(h.n) + '</b><span style="color:#9ab;font-size:11.5px;">(' + esc(day(h.at)) + '・' + (+h.cnt) + ' 個帳號' + (h.seen ? '・' + esc(day(h.seen)) + ' 出現' : '') + ')</span>'; }).join('、') + '</div>'; }).join('');
+    box.innerHTML = html;
+  }
+  function renderStat(){
+    var R = S.stat, box = $('_hc-result'); if(!box || !R) return;
+    var c = R.cnt;
+    var html = '<div style="margin-bottom:8px;">清單 <b>' + esc(R.b) + '</b>(' + esc(day(R.at)) + '):' + c.players + ' 位,已回覆 <b>' + c.replied + '</b> 位。'
+      + '<br>英雄:<span style="color:#ffb0a0;">✅ 沒拿過 ' + (c.agree || 0) + '</span>・<span style="color:#ffe08a;">🤔 不記得 ' + (c.forgot || 0) + '</span>・<span style="color:#a8d8ff;">🙋 申訴(直接保留) ' + (c.appeal || 0) + '(已補老師確認 ' + c.appealKeep + '、還沒補 ' + (c.appealPending || 0) + ')</span>・<span style="color:#aab4c4;">⏳ 未回覆 ' + c.none + '</span></div>';
+    if(c.appealPending) html += '<div style="margin-bottom:10px;"><button id="_hc-appkeep" style="padding:9px 16px;font-size:14px;font-weight:800;background:#1e3f6a;border:2px solid #8ccaff;color:#e6f3ff;border-radius:8px;cursor:pointer;font-family:inherit;">🙋 申訴的一鍵保留＋補老師確認(' + c.appealPending + ' 隻)</button>'
+      + ' <span style="font-size:12px;color:#cfe4ff;">老師 12-10:申訴不用查證,一律保留;會補三槽老師確認＋永久副本,每位寄一封「你的英雄保留了」。可以重複按,已補過的會跳過。</span></div>';
+    var rows = R.rows.slice().sort(function(a, b){
+      var pa = a.h.some(function(h){ return h.c === 'appeal' && !h.res && h.held; }) ? 0 : (a.at ? 2 : 1), pb = b.h.some(function(h){ return h.c === 'appeal' && !h.res && h.held; }) ? 0 : (b.at ? 2 : 1);
+      return pa - pb || (b.at - a.at);
+    });
+    html += rows.map(function(r){
+      return '<div style="border-top:1px solid rgba(120,190,255,0.25);padding:6px 0;">'
+        + '<b>' + esc(who(r.nm, r.em)) + '</b> <span style="font-size:11.5px;color:#9ab;">' + (r.at ? '回覆 ' + esc(day(r.at)) : (r.listOk ? '還沒回覆' : '⚠ 學生主檔沒有這份清單')) + '</span>'
+        + r.h.map(function(h){
+          var cc = C[h.c] || C[''];
+          var s = '<div style="margin:3px 0 0 16px;font-size:12.5px;"><b>' + esc(h.n) + '</b> <span style="color:' + cc[1] + ';">' + cc[0] + '</span>'
+            + (h.held ? '' : ' <span style="color:#888;">(已不在帳號)</span>');
+          if(h.c === 'appeal'){
+            if(h.why) s += ' <span style="color:#dff;">理由:「' + esc(h.why) + '」</span>';
+            if(h.res) s += ' <span style="color:' + (h.res.r === 'keep' ? '#9effb0' : '#ff9a9a') + ';">⇒ ' + (h.res.r === 'keep' ? '已保留＋補老師確認' : '已收回') + '</span>';
+            else if(h.held) s += ' <span style="color:#ffd98a;">⇒ 保留中,還沒補老師確認(按上面一鍵)</span>';
+          }
+          return s + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    box.innerHTML = html;
+  }
+  async function build(){
+    if(S.busy) return; S.busy = true; st('預覽中(重新清查全校)…');
+    try{
+      var k = keepMap();
+      S.built = await window._fbAdminHeroConfirmBuild({ keep: k.map, onProg: function(t){ st(t); } });
+      renderBuilt(); st('預覽完成(只讀,沒有改任何資料)', '#9effb0');
+    }catch(e){ st('預覽失敗:' + ((e && e.message) || e), '#ff9a9a'); }
+    S.busy = false;
+  }
+  async function write(){
+    if(S.busy) return;
+    if(!S.built){ st('請先按「🔍 預覽名單」', '#ffcc88'); return; }
+    var B = S.built, prot = !!($('_hc-protect') && $('_hc-protect').checked);
+    if(!window.confirm('要把待確認清單寫給 ' + B.players + ' 位學生(' + B.heroes + ' 隻英雄)嗎?\n學生下次登入會跳視窗自己勾選;現在不會收回任何英雄。'
+      + (prot && B.kept.length ? '\n直接保留的 ' + B.kept.length + ' 隻會同時補老師確認紀錄(三槽＋永久副本,之後清查都算本人)。' : ''))) return;
+    S.busy = true; st('寫入中…');
+    try{
+      var r = await window._fbAdminHeroConfirmWrite(B, { protectKept: prot, onProg: function(t){ st(t); } });
+      st('已寫入清單 ' + r.b + ':' + r.done + '/' + r.players + ' 位' + (r.protected ? ',保留名單補確認 ' + r.protected + ' 隻' : '') + (r.fail.length ? ',失敗 ' + r.fail.length + '(看主控台)' : ''), r.fail.length ? '#ffcc88' : '#9effb0');
+      if(r.fail.length) console.warn('[多出英雄確認] 寫入失敗', r.fail);
+      S.built = null;
+    }catch(e){ st('寫入失敗:' + ((e && e.message) || e), '#ff9a9a'); }
+    S.busy = false;
+  }
+  async function status(){
+    if(S.busy) return; S.busy = true; st('讀取回覆中…');
+    try{ S.stat = await window._fbAdminHeroConfirmStatus('', function(t){ st(t); }); renderStat(); st('已讀取最新一份清單的回覆', '#9effb0'); }
+    catch(e){ st('讀取失敗:' + ((e && e.message) || e), '#ff9a9a'); }
+    S.busy = false;
+  }
+  // ★ 老師 12-10「做法二＋申訴直接保留」:申訴的一鍵保留＋補老師確認＋寄信(不用逐隻查證)
+  async function keepAppeals(){
+    if(S.busy || !S.stat) return;
+    var n = (S.stat.cnt && S.stat.cnt.appealPending) || 0;
+    if(!n){ st('沒有要補的申訴', '#cfe4ff'); return; }
+    if(!window.confirm('學生選「我記得是自己拿到的」的 ' + n + ' 隻英雄,要全部直接保留嗎?\n會補三槽老師確認＋永久副本(之後任何清查都算本人),每位學生寄一封「你的英雄保留了」。')) return;
+    S.busy = true; st('處理中…');
+    try{
+      var r = await window._fbAdminHeroConfirmKeepAppeals(S.stat.b, { onProg: function(t){ st(t); } });
+      st('已保留＋補老師確認:' + r.players + ' 位、' + r.heroes + ' 隻' + (r.fail.length ? ',失敗 ' + r.fail.length + '(看主控台)' : ''), r.fail.length ? '#ffcc88' : '#9effb0');
+      if(r.fail.length) console.warn('[多出英雄確認] 申訴保留失敗', r.fail);
+      S.busy = false; await status();
+    }catch(e){ st('處理失敗:' + ((e && e.message) || e), '#ff9a9a'); S.busy = false; }
+  }
+  document.addEventListener('click', function(ev){
+    try{
+      var t = ev.target; if(!t || !t.closest || !t.closest('#_admin-heroconfirm-section')) return;
+      if(t.id === '_hc-build') build();
+      else if(t.id === '_hc-write') write();
+      else if(t.id === '_hc-status') status();
+      else if(t.id === '_hc-appkeep') keepAppeals();
+    }catch(_e){ console.warn('[多出英雄確認] 例外', _e); }
   }, false);
 })();
 
