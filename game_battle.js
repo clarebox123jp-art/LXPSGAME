@@ -72343,10 +72343,24 @@ window._bstatCardsHtml = function(){
       const topCtrl  = byCtrl[0]  || null;
       const topTank  = byTank[0]  || null;
 
-      function statCard(cls, title, icon, entry, valField, valSuffix){
+      function statCard(cls, title, icon, entry, valField, valSuffix, zeroEmpty){
         if(!entry) return '';
         const [name, data] = entry;
         const val = data[valField] || 0;
+        // ★ v5.686.0(老師 12-10)最佳治療/最硬坦克:數值是 0 ⇒ 不放任何英雄,格子留著(標題＋空位＋「—」),四格版面不跳
+        if(zeroEmpty && !(val > 0)){
+          const _vicBox = (!window._BSTAT_VIC_OFF && document.getElementById('bstat-vic-css'));
+          const _emptyAv = _vicBox ? '<div class="bstat-vic bstat-vic-empty"></div>' : '<div class="bstat-av" style="opacity:.35">—</div>';
+          return `<div class="bstat-card ${cls} bstat-empty" style="animation:bstatFadeIn 0.5s ease-out both">
+          <div class="bstat-title">${icon} ${title}</div>
+          ${_emptyAv}
+          <div class="bstat-name" style="opacity:.55">—</div>
+          <div class="bstat-val-row">
+            <div class="bstat-val" style="opacity:.55">0</div>
+            <div class="bstat-label">${valSuffix}</div>
+          </div>
+        </div>`;
+        }
         const av  = data.av || '🗡️';
         // ★ v5.633.0 表揚格改放該角色的「勝利 Q 版小人」(跳躍動作表正面歡呼格;沒有就單張 Q 版+跳一下;都沒有才用原本 emoji)
         let avHtml = '';
@@ -72365,9 +72379,9 @@ window._bstatCardsHtml = function(){
 
       return (
         statCard('bstat-dmg',  '最強輸出', '⚔️',  topDmg,  'dmgReal',      '總傷害') +
-        statCard('bstat-heal', '最佳治療', '💚',  topHeal, 'healReal',     '總治療量') +
+        statCard('bstat-heal', '最佳治療', '💚',  topHeal, 'healReal',     '總治療量', true) +
         statCard('bstat-ctrl', '靈活控場', '🌀',  topCtrl, 'statusCount',  '施加狀態') +
-        statCard('bstat-tank', '最硬坦克', '🛡️',  topTank, 'hitsReceived', '受傷次數'));
+        statCard('bstat-tank', '最硬坦克', '🛡️',  topTank, 'hitsReceived', '受傷次數', true));
     }
   return '';
 };
@@ -72398,6 +72412,82 @@ window._bstatVicBarMount = function(afterEl, id, compact){   // compact=1:矮版
     return d;
   }catch(_){ return null; }
 };
+// ★★★ v5.686.0 勝利報告版型(老師 12-10「勝利報告視窗太長了,在全畫面內可以看到所有內容和確認鍵」)START ★★★
+//   冒險 BOSS 戰績結算(#adv-result-box)、冒險小怪結算(#adv-mini-result)、表揚四格 2×2(.bstat-inline.grid2)改成一頁看完:
+//   ・BOSS:標題/評價/總分併成一列;左評分細項、右獎勵;表揚四格矮版一列;按鈕列。舊版 max-height:92vh 用的是螢幕高度,
+//     但視窗在等比縮放的 #gc(設計寬 1920)裡 ⇒ 縮放後實際只剩 6 成高、要捲動;改成以遊戲畫面高度為準(calc(100% - 16px))。
+//   ・小怪:左邊獎勵、右邊表揚四格 2×2,按鈕在最下面一列並排;拿掉大 ⚔️ 圖示。字級改固定設計尺寸(原本用 vw 算,在縮放畫面裡會忽大忽小)。
+//   ・主線勝利卡在 mainstory.js 另外排(它在縮放畫面外面)。鬥技場結算本來就一頁看完,不動。
+//   ・最矮的遊戲畫面(手機橫放 844×390 ⇒ 設計高約 868)也放得下;關閉:window._VIC_FIT_OFF = true(要在載入前設)。
+(function(){
+  try{
+    if(window._VIC_FIT_OFF || document.getElementById('vic-fit-css')) return;
+    var st = document.createElement('style'); st.id = 'vic-fit-css';
+    var P = 'html body ';   // 加權:蓋過 index.html 手機橫放區塊同名 !important 規則
+    st.textContent =
+      /* 共用:表揚四格 2×2 */
+      '.bstat-inline.grid2,#adv-mini-vicbar{flex-wrap:wrap!important}' +
+      '.bstat-inline.grid2 .bstat-card,#adv-mini-vicbar .bstat-card{flex:1 1 50%!important;max-width:50%!important;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,.06)}' +
+      '.bstat-inline.compact.grid2 .bstat-name,.bstat-inline.compact.grid2 .bstat-label,.bstat-inline.compact.grid2 .bstat-title{font-size:14px!important}' +
+      '.bstat-inline.grid2 .bstat-val-row,#adv-mini-vicbar .bstat-val-row{flex-wrap:wrap!important;row-gap:0;min-width:0;max-width:100%}' +
+      '.bstat-inline.compact.grid2 .bstat-val{font-size:20px!important}.bstat-inline.compact.grid2 .bstat-label{margin-left:4px!important}' +
+      /* ── BOSS 戰績結算(在等比縮放的 #gc 裡,以下是設計尺寸) ── */
+      '#adv-result-box{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);column-gap:26px;align-items:center;' +
+        'max-width:1540px!important;width:calc(100% - 280px)!important;max-height:calc(100% - 16px)!important;padding:16px 30px 16px!important}' +
+      '#adv-result-box>#adv-result-title{grid-column:1;grid-row:1;font-size:50px!important;margin:0!important;white-space:nowrap}' +
+      '#adv-result-box>div:nth-child(2){grid-column:2;grid-row:1;margin:0!important;gap:10px!important}' +
+      '#adv-result-box>div:nth-child(2)>span{font-size:22px!important;margin-bottom:10px!important}' +
+      '#adv-result-grade{font-size:84px!important;line-height:1!important}' +
+      '#adv-result-score{grid-column:3;grid-row:1;margin:0!important;font-size:36px!important;text-align:left!important}' +
+      '#adv-result-body{grid-column:1/-1;flex-direction:row!important;margin-top:8px!important;gap:18px!important}' +
+      '#adv-result-left{flex:1 1 0!important;min-width:0!important}#adv-result-right{flex:1 1 0!important;min-width:0!important}' +
+      '#adv-result-stats{padding-top:6px!important}' +
+      '#adv-result-stats .adv-result-row{padding:5px 0!important;font-size:23px!important}' +
+      '#adv-result-stats .adv-result-row div{font-size:20px!important;line-height:1.45!important}' +
+      '#adv-result-reward-panel{padding:10px 14px!important;gap:6px!important}' +
+      '#adv-result-reward-panel .adv-reward-panel-title{font-size:22px!important;padding-bottom:4px!important;margin-bottom:0!important}' +
+      '#adv-result-reward-panel .adv-reward-row{padding:4px 8px!important;font-size:20px!important}' +
+      '#adv-result-reward-panel .adv-reward-row span[style*="font-size"]{font-size:18px!important}' +
+      '#adv-result-reward-panel>div[style*="flex-wrap"],#adv-result-reward-panel>div[style*="flex-wrap"] span{font-size:20px!important}' +
+      '#adv-result-box>#adv-result-vicbar{grid-column:1/-1;margin:8px auto 0!important;width:100%}' +
+      '#adv-result-vicbar .bstat-card{max-width:none!important;grid-template-columns:92px 1fr!important}' +
+      '#adv-result-vicbar .bstat-title{font-size:19px!important}#adv-result-vicbar .bstat-name{font-size:18px!important}' +
+      '#adv-result-vicbar .bstat-val{font-size:28px!important}#adv-result-vicbar .bstat-label{font-size:16px!important}' +
+      '#adv-result-vicbar .bstat-vic,#adv-result-vicbar .bstat-av{transform:scale(.72)!important;margin:-18px!important}' +
+      '#adv-result-box>#adv-result-btns{grid-column:1/-1;margin-top:10px!important;flex-wrap:wrap}' +
+      '#adv-result-btns .adv-result-play-again,#adv-result-btns .adv-result-back-title{padding:10px 40px!important;font-size:26px!important}' +
+      /* ── 小怪結算(在 #gc 外面,以下是螢幕實際尺寸) ── */
+      '#adv-mini-result{align-items:center!important;padding:8px!important}' +
+      '#adv-mini-result>div{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:center;' +
+        'width:min(94vw,1480px)!important;max-height:calc(100% - 8px)!important;box-sizing:border-box;padding:18px 28px 16px!important}' +
+      '#adv-mini-result>div>div:first-child{display:none!important}' +
+      '#adv-mini-result>div>div:nth-child(2){grid-column:1;grid-row:1;font-size:clamp(24px,6vh,46px)!important;margin-bottom:6px!important}' +
+      '#adv-mini-result-exp{grid-column:1;grid-row:2;font-size:clamp(15px,3vh,24px)!important;margin-bottom:6px!important}' +
+      '#adv-mini-result-heroes{grid-column:1;grid-row:3;font-size:clamp(14px,2.4vh,20px)!important;margin-bottom:0!important}' +
+      '#adv-mini-result>div>#adv-mini-vicbar{grid-column:2;grid-row:1/4;margin:0!important;align-self:center}' +
+      '#adv-mini-result>div>div:last-child{grid-column:1/-1;grid-row:4;margin-top:12px!important}' +
+      '#adv-mini-result-btn{padding:10px 36px!important;font-size:clamp(17px,3.2vh,26px)!important}#adv-mini-result-home-btn{padding:10px 24px!important;font-size:clamp(15px,2.6vh,22px)!important}' +
+      /* 手機橫放(高 ≤520):小怪結算整體收矮,四格改矮版(小人在左、字在右),字最小 14px */
+      '@media (orientation:landscape) and (max-height:520px){' +
+        P+'#adv-mini-result>div{padding:8px 16px 8px!important;column-gap:14px;width:min(97vw,900px)!important;max-height:calc(100dvh - 10px)!important}' +
+        P+'#adv-mini-result>div>div:nth-child(2){font-size:22px!important;margin-bottom:2px!important}' +
+        P+'#adv-mini-result-exp{font-size:14px!important;line-height:1.35!important;margin-bottom:2px!important}' +
+        P+'#adv-mini-result-exp .reward-tag{font-size:14px!important}' +
+        P+'#adv-mini-result-heroes{font-size:14px!important;margin-bottom:0!important}' +
+        P+'#adv-mini-result>div>div:last-child{margin-top:6px!important}' +
+        P+'#adv-mini-result-btn{padding:6px 22px!important;font-size:17px!important}'+P+'#adv-mini-result-home-btn{padding:6px 14px!important;font-size:15px!important}' +
+        P+'#adv-mini-vicbar .bstat-card{display:grid!important;grid-template-columns:64px 1fr;grid-template-rows:auto auto auto;align-items:center;justify-items:start;column-gap:2px;padding:4px 6px!important}' +
+        P+'#adv-mini-vicbar .bstat-vic,'+P+'#adv-mini-vicbar .bstat-av{grid-column:1;grid-row:1/4;transform:scale(.52)!important;margin:-30px!important}' +
+        P+'#adv-mini-vicbar .bstat-title{grid-column:2;font-size:14px!important;margin:0!important}' +
+        P+'#adv-mini-vicbar .bstat-name{grid-column:2;font-size:14px!important}' +
+        P+'#adv-mini-vicbar .bstat-val-row{grid-column:2;justify-content:flex-start!important}'+P+'#adv-mini-vicbar .bstat-val{font-size:20px!important}'+P+'#adv-mini-vicbar .bstat-label{font-size:14px!important}' +
+      '}' +
+      /* ── 鬥技場結算(在 #gc 裡):英雄名字原本 18 太小 ── */
+      '#battle-stats-bar .bstat-name{font-size:24px!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }catch(_){}
+})();
+// ★★★ v5.686.0 勝利報告版型 END ★★★
 // ★★★ v5.633.0 戰鬥結算表揚格「勝利 Q 版小人」(老師 2026-12-09)START ★★★
 //   VICTORY/DEFEAT 下方四格(最強輸出/最佳治療/靈活控場/最硬坦克)原本只有一個 emoji,改成該角色的 Q 版小人:
 //   1) 有走/跑/跳動作表(walk/<名>_j.webp,名單 _CN_WALK_HEROES)→ 站著(走路圖正面停止格)→ 蹲下 → 雙手高舉跳起來歡呼 → 落地,循環;

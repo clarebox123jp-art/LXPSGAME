@@ -3413,11 +3413,29 @@
     }
     box.appendChild(rw);
     /* ★ v5.633.0 主線勝利卡下方加四格表揚(勝利 Q 版小人) */
-    try{ if(typeof window._bstatVicBarMount === "function") window._bstatVicBarMount(rw, "ms-vicbar"); }catch(_eVb){}
+    /* ★ v5.686.0(老師 12-10「勝利報告視窗太長」)四格改放右邊 2×2、左邊放標題和獎勵;字級跟著螢幕高度縮放(最小 14px),
+     *   手機橫放(高 390)也不用捲動。畫面矮於 620 用矮版小人。關閉:window._VIC_FIT_OFF = true */
+    var _vb = null;
+    try{ if(typeof window._bstatVicBarMount === "function") _vb = window._bstatVicBarMount(rw, "ms-vicbar", (window.innerHeight < 620) ? 1 : 0); }catch(_eVb){}
     var hint = document.createElement("div");
     hint.textContent = _msT("(點畫面繼續)", "(點一下繼續)");
     hint.style.cssText = "margin-top:18px;font-size:17px;color:#c8d4e8;font-weight:600;";
     box.appendChild(hint);
+    if(!window._VIC_FIT_OFF){
+      try{
+        box.style.cssText = "display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto);column-gap:clamp(14px,3vw,40px);align-items:center;justify-content:center;"
+          + "text-align:center;padding:0 2vw;max-height:96vh;max-width:98vw;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;cursor:pointer;";
+        t1.style.fontSize = "clamp(26px,7.5vh,54px)"; t1.style.letterSpacing = "3px"; t1.style.gridColumn = "1"; t1.style.gridRow = "1";
+        rw.style.marginTop = "clamp(4px,1.5vh,16px)"; rw.style.fontSize = "clamp(15px,3.6vh,24px)"; rw.style.lineHeight = "1.6"; rw.style.gridColumn = "1"; rw.style.gridRow = "2";
+        var _lu = rw.querySelector("div"); if(_lu){ _lu.style.fontSize = "clamp(14px,2.9vh,20px)"; _lu.style.marginTop = "clamp(2px,1vh,10px)"; }
+        hint.style.marginTop = "clamp(4px,1.6vh,18px)"; hint.style.fontSize = "clamp(14px,2.4vh,17px)"; hint.style.gridColumn = "1"; hint.style.gridRow = "3";
+        if(_vb){
+          _vb.classList.add("grid2");
+          _vb.style.gridColumn = "2"; _vb.style.gridRow = "1 / 4"; _vb.style.margin = "0";
+          _vb.style.width = (window.innerHeight < 620) ? "clamp(300px,46vw,440px)" : "clamp(320px,40vw,560px)";
+        }
+      }catch(_eFit){}
+    }
     wrap.appendChild(box);
     try{ if(typeof playSfx === "function") playSfx("sfx-applause", 0.6); }catch(_){}
     var done = false;
