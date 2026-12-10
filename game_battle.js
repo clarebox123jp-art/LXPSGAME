@@ -83170,7 +83170,8 @@ window._gearShopBuy = function(itemId){
       try{ _showInGameToast(((window._artStyle === 'cute') ? '⏰ 這件今天已經買過囉!明天早上 8 點會補貨~' : '⏰ 此裝備今日限購 1 件,明日 08:00 補貨'), '#ffaa66', 2800); }catch(_){}
       return;
     }
-    const price = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].price) || 1000;
+    let price = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].price) || 1000;
+    try{ if(typeof window._mdlShopPrice === 'function') price = window._mdlShopPrice(price); }catch(_){}   // ★ v5.697.0 冒險手帳金獎章折扣
     if(_gearOwnedCount() >= window._GEAR_MAX_OWNED){
       try{ _showInGameToast(((window._artStyle === 'cute') ? '🎒 裝備背包滿了(' + (window._GEAR_MAX_OWNED || 300) + ' 件)!先到背包賣掉一些再來買吧~' : '🎒 裝備已達持有上限 ' + (window._GEAR_MAX_OWNED || 300) + ' 件,請先到背包賣出或贈送好友'), '#ffaa66', 3000); }catch(_){}
       return;
@@ -83210,7 +83211,9 @@ window._gearRenderShopGrid = function(listEl){
       const def = GEAR_DB[iid]; if(!def) return;
       const rc = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].color) || '#66ddff';
       const rn = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].name) || '稀有';
-      const price = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].price) || 1000;
+      const price0 = (GEAR_RARITY[def.r] && GEAR_RARITY[def.r].price) || 1000;
+      const price = (typeof window._mdlShopPrice === 'function') ? window._mdlShopPrice(price0) : price0;   // ★ v5.697.0 冒險手帳金獎章折扣
+      const _mdlTagG = (price !== price0 && window._mdlShopTag) ? window._mdlShopTag() : '';
       const info = GEAR_SLOT_INFO[def.slot] || { n:def.slot };
       const canAfford = (_knowledgeCoins || 0) >= price;
       // ★ 每日限購 1 件/每件(老師 2026-08-12 裁定)
@@ -83225,6 +83228,7 @@ window._gearRenderShopGrid = function(listEl){
         + '<div style="font-size:16px;color:#ccc;text-align:center;">' + _rarTagHtml(rn) + '・' + info.n + '・詞條 ' + ((GEAR_RARITY[def.r] && GEAR_RARITY[def.r].affixN) || 1) + ' 條(隨機)</div>'
         + '<div style="font-size:16px;color:#ffe8a0;text-align:center;line-height:1.4;min-height:44px;">' + baseTxt + '</div>'
         + '<div style="font-size:16px;color:' + (boughtToday ? '#888' : '#88ffcc') + ';text-align:center;">' + (boughtToday ? '今日已購 1/1' : '每日限購 1 件') + '</div>'
+        + (_mdlTagG ? '<div style="text-align:center;line-height:1.1;"><div style="font-size:13px;color:#9be37a;font-weight:800;">' + _mdlTagG + '</div><div style="font-size:14px;color:#aaa;text-decoration:line-through;">' + price0.toLocaleString() + '💰</div></div>' : '')
         + '<div style="font-size:22px;font-weight:900;color:#ffe066;text-align:center;">' + price.toLocaleString() + ' 💰</div>'
         + '<button onclick="window._gearShopBuy(\'' + iid + '\')" style="padding:8px 6px;font-size:18px;font-weight:800;'
         + 'background:' + (btnOn ? 'rgba(50,160,50,0.35)' : 'rgba(40,40,40,0.3)') + ';border:1.5px solid ' + (btnOn ? '#44ff88' : '#555') + ';'
@@ -89527,7 +89531,33 @@ function _showNewHeroAnnouncement(forceShow){
     }catch(_eFg){ console.warn('[v5.398.0 研磨洗鍊介紹卡]', _eFg); return ''; }
   };
 
+  // ★ v5.697.0 — 冒險手帳改版＋四種永久加成介紹卡(數字即時讀 _MDL_PERKS 不存在時用預設)
+  const buildMedalBookSection = function(){
+    try{
+      const _cu = (window._artStyle === 'cute');
+      const _T = function(c, p){ return _cu ? c : p; };
+      const row = function(ic, t, d){ return '<div style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;"><div style="font-size:30px;line-height:1.2;">' + ic + '</div><div><div style="font-size:clamp(18px,2vw,22px);font-weight:900;color:#ffe9a8;">' + t + '</div><div style="font-size:clamp(15px,1.7vw,18px);color:#ddd2b8;line-height:1.6;">' + d + '</div></div></div>'; };
+      let h = '<div style="padding:6px 10px 10px;">'
+        + '<div style="font-size:clamp(20px,2.4vw,26px);color:#ffeebb;line-height:1.5;font-weight:800;">📖 ' + _T('獎章頁變成一本「冒險手帳」了!', '獎章頁改版:冒險手帳') + '</div>'
+        + '<div style="font-size:clamp(15px,1.7vw,18px);color:#ddccff;margin:6px 0 10px;line-height:1.6;">'
+        + _T('答題學習、冒險征戰、英雄收藏、競技榮耀、課堂事蹟五大分類,一眼看出收集了多少。快完成的獎章會亮黃色;右上「近期成就」看最近拿到的;🔍 可以直接找獎章;📌 最多追蹤 3 個目標,冒險首頁就看得到進度。',
+             '五大分類(答題學習/冒險征戰/英雄收藏/競技榮耀/課堂事蹟)、總進度圓環、近期成就、搜尋、追蹤目標(冒險首頁顯示 1~3 個進度);接近完成的獎章以黃底標示。') + '</div>'
+        + '<div style="font-size:clamp(18px,2vw,22px);color:#ffd36a;font-weight:900;margin-top:6px;">🎁 ' + _T('收集獎章就能拿「永久加成」,一直有效!', '收集獎章達門檻 ⇒ 永久加成') + '</div>'
+        + row('🥉', _T('銅獎章 84 枚 / 112 枚', '銅獎章 84 枚 / 112 枚'), _T('打仗得到的英雄經驗多 5% / 10%', '戰鬥獲得的英雄經驗 +5% / +10%(經驗書不加)'))
+        + row('🥈', _T('銀獎章 20 枚 / 27 枚', '銀獎章 20 枚 / 27 枚'), _T('冒險、預習、考試挑戰、迷宮賺到的知識幣多 5% / 10%', '遊戲中賺到的知識幣 +5% / +10%(獎章獎勵、老師發的、賣東西不加)'))
+        + row('🥇', _T('金獎章 8 枚 / 12 枚', '金獎章 8 枚 / 12 枚'), _T('不可思議超商所有商品打 95 折 / 9 折(特價時還可以再打折)', '不可思議超商全商品 95 折 / 9 折(可與每日特價相乘)'))
+        + row('🌈', _T('彩獎章 1 枚,或金獎章 15 枚', '彩獎章 1 枚,或金獎章 15 枚(擇一,不疊加)'), _T('用召喚水晶十連抽只要 9 顆!', '召喚水晶十連抽只需 9 顆'))
+        + row('✨', _T('真的拿到彩獎章', '持有彩獎章'), _T('冒險戰鬥的掉寶機率再變成 1.2 倍!', '冒險戰鬥掉寶機率 ×120%(上限 100%)'))
+        + '<div style="font-size:clamp(14px,1.6vw,17px);color:#bfae8c;margin-top:8px;line-height:1.6;">' + _T('🏅 彩獎章 = 答對 2000 題不一樣的題目。進度可以在獎章頁右下「拿到的獎章」看,還差幾枚都寫得清清楚楚。', '彩獎章為答對 2000 題不重複題目之獎章。各等級進度見獎章頁右下「拿到的獎章」。') + '</div>'
+        + '</div>';
+      return h;
+    }catch(_eMb){ console.warn('[v5.697.0 冒險手帳介紹卡]', _eMb); return ''; }
+  };
+
   const _themes = [
+    // ★ v5.697.0 — 冒險手帳改版＋四種永久加成(最新內容置頂)
+    { id:'mdlbook', emoji:'📖', accent:'#ffd36a', title:'NEW!冒險手帳・收集獎章拿永久加成', sub:'銅:經驗 +10% · 銀:知識幣 +10% · 金:超商 9 折 · 彩:十連抽只要 9 顆＋掉寶 ×1.2',
+      imgs:['./ui/medal/cat_quiz.webp', './ui/medal/cat_adv.webp', './ui/medal/cat_arena.webp'], detail: buildMedalBookSection() },
     // ★ v5.559.0 — 台灣第三章《部族傳說》＋六位傳說勇士 SSR＋六件新至寶介紹卡(最新內容置頂;_TWI 登錄表缺席時整張不列出)
     ...((window._TWI && window._TWI.bosses && window._TWI.heroes) ? [
       { id:'twi', emoji:'🪶', accent:'#ffb870', title:'NEW!台灣第三章《部族傳說》・六位傳說勇士', sub:'泰雅・布農・阿美・排灣・魯凱・達悟 6 段傳說 · 6 位 SSR 勇士 · 6 件新至寶(勇士專屬效果)· 部族羈絆',

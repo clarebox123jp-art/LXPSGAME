@@ -14097,7 +14097,11 @@ window._lxpsConfLabel = function(diff, bossId){
 // ★★★ v5.657.0「我很會」值得挑戰 END ★★★
 // helper:取當前掉落率倍率(吃玩家選的難度)
 function _advDropRateMult(){
-  return (typeof ADV_CONFIDENCE_DROP_MULT !== 'undefined' && ADV_CONFIDENCE_DROP_MULT[_advPlayerDifficulty]) || 1.00;
+  const _dm = (typeof ADV_CONFIDENCE_DROP_MULT !== 'undefined' && ADV_CONFIDENCE_DROP_MULT[_advPlayerDifficulty]) || 1.00;
+  // ★ v5.697.0 冒險手帳彩獎章:冒險戰鬥掉寶機率 ×1.2(各掉落點原本就有 min(1)/min(.95) 上限;只在冒險模式讀這個,龍王/鬥技場/小遊戲/荒島不受影響)
+  let _pm = 1;
+  try{ if(typeof window._mdlPerkState === 'function') _pm = window._mdlPerkState().drop || 1; }catch(_){}
+  return _dm * _pm;
 }
 // helper:取當前 BOSS HP 倍率
 function _advBossHpMult(){
@@ -23158,7 +23162,7 @@ async function advShowBattleResult(win) {
       // 給予獎勵
       // ★ v3.14.12 — 好友英雄排除修復:舊判定 window._invitedFriendHero 恆 undefined 從未生效;改認 h._isFriendHero(此時 G.p1 完整)
       if(_losePartialExp > 0 && G && G.p1)
-        G.p1.forEach(h => { if(h && h.name && !h._isFriendHero) addHeroExp(h.name, _losePartialExp); });
+        G.p1.forEach(h => { if(h && h.name && !h._isFriendHero) addHeroExp(h.name, _losePartialExp, 'battle'); });
       if(_losePartialCoins > 0)
         addKnowledgeCoins(_losePartialCoins, '收入:戰敗部分獎勵');
       // ★ v3.11.6(2026-05-27)鐵律 1.98 — 戰敗也有縮水版獎勵發放,且乘了加成倍率,因此也視為「今日已領」
@@ -35582,6 +35586,7 @@ function addKnowledgeCoins(n, reason){   // ★ v5.247.0 第二參數 reason = �
     if(_medalStats.totalCoinsEarned >= 50000) _unlockMedal('coins_50000');
     if((_knowledgeCoins||0) >= 10000) _unlockMedal('coins_10000'); }catch(_){}
   try{ _logCoinTx(Math.round(n), reason ? String(reason) : '收入(獎勵/系統)'); }catch(_){}
+  try{ if(typeof window._mdlCoinBonus === 'function') window._mdlCoinBonus(n, reason); }catch(_){}   // ★ v5.697.0 冒險手帳銀獎章:遊戲中賺到的知識幣 +5%/+10%(另記一筆)
   gameCloudSave();
   _syncCoinsDisplay();
 }
@@ -41277,7 +41282,7 @@ async function grantBattleExp(win, stats) {
   heroes.forEach(name => {
     if(_exclBorrowExp.has(name)) return; // ★ 好友英雄不獲得EXP(v3.14.12 修復)
     const mul = battleHeroes.includes(name) ? 1.5 : 0; // ★ 未出戰=0
-    const _lu = addHeroExp(name, Math.round(totalExpFinal * mul));
+    const _lu = addHeroExp(name, Math.round(totalExpFinal * mul), 'battle');
     if(_lu && _lu.length) _bossLevelUps.push(..._lu);
   });
   // ★ v3.37.0 寵物馴養 — 跟隨中寵物同步獲得 EXP(僅勝利主戰鬥;小怪戰不經此=保守漏收可接受)
@@ -41315,7 +41320,7 @@ async function grantBattleExp(win, stats) {
   try{ Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
 }
 
-function addHeroExp(name, exp) {
+function addHeroExp(name, exp, src) {   // ★ v5.697.0 src='battle' = 戰鬥賺到的經驗 ⇒ 套冒險手帳銅獎章加成(經驗書/道具/GM 不套,避免重置藥水換書洗幣)
   // ★ v3.16.30 — 待審查英雄(這是我的但與雲端不符)凍結:戰鬥中仍可出戰,但不獲得經驗/升級(靜默跳過,不打斷戰鬥)。
   try{ if(window._isAuditPending && window._isAuditPending(name)) return 0; }catch(_){}
   // ★ v3.5.50 — 預防 _heroLevels 污染(老師 2026/05/23 回報:本地統計算到 94 位但實際 62 位)
@@ -41332,6 +41337,7 @@ function addHeroExp(name, exp) {
   // ★ v1.0.20260423.5800 — 診斷 log:確認 EXP 真的進到角色身上
   const _expBefore = _heroExp[name];
   const _lvBefore = _heroLevels[name];
+  try{ if(src === 'battle' && exp > 0 && typeof window._mdlExp === 'function') exp = window._mdlExp(exp); }catch(_){}
   _heroExp[name] += exp;
   console.log(`[addHeroExp] ${name} Lv${_lvBefore} EXP ${_expBefore}→${_heroExp[name]} (+${exp})`);
   const _levelUps = []; // ★ 收集本次升級事件
@@ -43459,6 +43465,7 @@ function _stopSummonFireflies(){
 }
 
 function _syncSummonCrystalDisplay(){
+  try{ if(typeof window._mdlTenBtnPaint === 'function') setTimeout(window._mdlTenBtnPaint, 0); }catch(_){}   // ★ v5.697.0 十連鍵「手帳 −1💎」標示
   const el = document.getElementById('summon-crystal-count');
   if(!el) return;
   let n = 0;
@@ -43637,6 +43644,7 @@ function openSummonOverlay(){
   //   但結果卡可能被外部關掉(主線第二章商店教學按「我學會了」會 closeSummonOverlay ⇒ 結果卡被清掉),
   //   之後召喚鈕永遠是灰的,只能重整。進召喚頁時:沒有結果卡、也不在召喚動畫期間 ⇒ 解鎖。
   try{
+    try{ window._mdlTenBtnPaint(); }catch(_){}   // ★ v5.697.0 冒險手帳十連 −1💎 標示
     const _b1 = document.getElementById('summon-1x-btn'), _b10 = document.getElementById('summon-10x-btn');
     const _fxL = document.getElementById('summon-fx-layer');
     const _fxEmpty = !_fxL || !_fxL.innerHTML || _fxL.style.display === 'none';
@@ -46873,7 +46881,7 @@ function doSummon(times){
     }
     window._freeSummonCloudOk = '';   // 一次性:用掉這次登記
   }
-  const _crystalsToSpend = _isFreeSingleSummon ? 0 : times;
+  const _crystalsToSpend = _isFreeSingleSummon ? 0 : ((typeof window._mdlTenCost === 'function') ? window._mdlTenCost(times) : times);   // ★ v5.697.0 冒險手帳:十連只付 9 顆(單抽/免費抽不變)
   // 檢查水晶(免費召喚不需檢查)
   let have = 0;
   try{
@@ -46888,7 +46896,8 @@ function doSummon(times){
   try{
     if(_crystalsToSpend > 0){
       if(typeof backpackRemove === 'function'){
-        backpackRemove('summon_crystal', _crystalsToSpend, '召喚 ×' + (times||1));
+        backpackRemove('summon_crystal', _crystalsToSpend, '召喚 ×' + (times||1) + ((times === 10 && _crystalsToSpend === 9) ? '(手帳 −1)' : ''));
+        if(times === 10 && _crystalsToSpend === 9){ try{ _showInGameToast((window._artStyle === 'cute') ? '📖 冒險手帳:十連抽省 1 顆水晶!' : '📖 冒險手帳:十連抽只扣 9 顆召喚水晶', '#ffd75e', 2600); }catch(_){} }
       } else if(window._playerBackpack){
         window._playerBackpack.summon_crystal = Math.max(0, (window._playerBackpack.summon_crystal||0) - _crystalsToSpend);
       }
@@ -48468,7 +48477,8 @@ function _renderShopProductsInner(){
     const _plusLocked = (qty >= _shopMaxBuyable(prod).max);
     // ★ 每日特價:該商品打 7 折
     const _onSale = (_todayDiscountId && _todayDiscountId === prod.id);
-    const _effPrice = _onSale ? Math.round(prod.price * SHOP_DISCOUNT_RATE) : prod.price;
+    const _effPrice = _shopGetEffectivePrice(prod);   // ★ v5.697.0 改用同一個價格函式(含手帳折扣)
+    const _mdlTag = (window._mdlShopTag && prod.price > 0) ? window._mdlShopTag() : '';
     const total = _effPrice * qty;
     const canAfford = (_knowledgeCoins||0) >= total;
     // ★ 一次性商品（例如肖像）：若已擁有則鎖定按鈕並改變顯示
@@ -48561,11 +48571,17 @@ function _renderShopProductsInner(){
     // 價格區塊:若特價則顯示劃掉原價 + 紅字折扣價 + 標籤
     const _priceHtml = _onSale
       ? `<div style="text-align:center;line-height:1.1;">
-          <div style="font-size:13px;color:#ff88aa;font-weight:800;letter-spacing:1px;">🏷️ 7 折特價中</div>
+          <div style="font-size:13px;color:#ff88aa;font-weight:800;letter-spacing:1px;">🏷️ 7 折特價中${_mdlTag ? '＋' + _mdlTag : ''}</div>
           <div style="font-size:14px;color:#aaa;text-decoration:line-through;">${prod.price.toLocaleString()}💰</div>
           <div style="font-size:24px;font-weight:900;color:#ff5577;text-shadow:0 0 8px rgba(255,80,120,0.7);">${_effPrice.toLocaleString()} 💰</div>
          </div>`
-      : `<div style="font-size:22px;font-weight:900;color:#ffe066;text-align:center;">${prod.price.toLocaleString()} 💰</div>`;
+      : (_mdlTag && _effPrice !== prod.price)
+        ? `<div style="text-align:center;line-height:1.1;">
+          <div style="font-size:13px;color:#9be37a;font-weight:800;letter-spacing:1px;">${_mdlTag}</div>
+          <div style="font-size:14px;color:#aaa;text-decoration:line-through;">${prod.price.toLocaleString()}💰</div>
+          <div style="font-size:22px;font-weight:900;color:#ffe066;">${_effPrice.toLocaleString()} 💰</div>
+         </div>`
+        : `<div style="font-size:22px;font-weight:900;color:#ffe066;text-align:center;">${prod.price.toLocaleString()} 💰</div>`;
     cell.innerHTML = `
       ${_detailBtnHtml}
       ${_topVisualHtml}
@@ -48614,14 +48630,21 @@ function _showShopDetail(productId){
   // ★ v1.0.20260424.0740 — 折扣顯示
   const _todayDiscount = (typeof _shopGetTodayDiscountId === 'function') ? _shopGetTodayDiscountId() : null;
   const _isOnSale = (_todayDiscount && _todayDiscount === prod.id);
-  const _saleEffPrice = _isOnSale ? Math.round(prod.price * SHOP_DISCOUNT_RATE) : prod.price;
+  const _saleEffPrice = _shopGetEffectivePrice(prod);   // ★ v5.697.0 含手帳折扣
+  const _mdlTagD = (window._mdlShopTag && prod.price > 0) ? window._mdlShopTag() : '';
   const _priceLine = _isOnSale
     ? `<div style="display:flex;flex-direction:column;gap:2px;margin-top:6px;">
-         <div style="font-size:16px;color:#ff88aa;font-weight:800;letter-spacing:1px;">🏷️ 7 折特價中</div>
+         <div style="font-size:16px;color:#ff88aa;font-weight:800;letter-spacing:1px;">🏷️ 7 折特價中${_mdlTagD ? '＋' + _mdlTagD : ''}</div>
          <div style="font-size:18px;color:#aaa;text-decoration:line-through;">原價：${prod.price.toLocaleString()} 💰</div>
          <div style="font-size:30px;font-weight:900;color:#ff5577;text-shadow:0 0 8px rgba(255,80,120,0.7);">特價：${_saleEffPrice.toLocaleString()} 💰</div>
        </div>`
-    : `<div style="font-size:28px;font-weight:900;color:#ffe066;margin-top:6px;">單價：${prod.price.toLocaleString()} 💰</div>`;
+    : (_mdlTagD && _saleEffPrice !== prod.price)
+      ? `<div style="display:flex;flex-direction:column;gap:2px;margin-top:6px;">
+         <div style="font-size:16px;color:#9be37a;font-weight:800;letter-spacing:1px;">${_mdlTagD}</div>
+         <div style="font-size:18px;color:#aaa;text-decoration:line-through;">原價：${prod.price.toLocaleString()} 💰</div>
+         <div style="font-size:28px;font-weight:900;color:#ffe066;">單價：${_saleEffPrice.toLocaleString()} 💰</div>
+       </div>`
+      : `<div style="font-size:28px;font-weight:900;color:#ffe066;margin-top:6px;">單價：${prod.price.toLocaleString()} 💰</div>`;
 
   const modal = document.createElement('div');
   modal.id = 'shop-detail-modal';
@@ -49001,10 +49024,12 @@ function _shopGetEffectivePrice(prod){
   if(!prod) return 0;
   const basePrice = prod.price || 0;
   const todayDiscount = _shopGetTodayDiscountId();
+  let _ep = basePrice;
   if(todayDiscount && todayDiscount === prod.id){
-    return Math.round(basePrice * SHOP_DISCOUNT_RATE);
+    _ep = Math.round(basePrice * SHOP_DISCOUNT_RATE);
   }
-  return basePrice;
+  try{ if(typeof window._mdlShopPrice === 'function') _ep = window._mdlShopPrice(_ep); }catch(_){}   // ★ v5.697.0 冒險手帳金獎章折扣(與特價相乘)
+  return _ep;
 }
 
 /* ★ v5.587.0(老師 2026-12-06「沒擁有的英雄,改成不能買他的肖像」)
@@ -69192,7 +69217,7 @@ function _showDailyRepHeroExpAnimation(heroName, bonusExp, curLv, needExp){
     setTimeout(()=>{
       try{
         if(typeof addHeroExp === 'function'){
-          addHeroExp(heroName, bonusExp);
+          addHeroExp(heroName, bonusExp, 'battle');
         }
         try{ if(typeof gameCloudSave === 'function') gameCloudSave(); }catch(_){}
         // 同步 UI
@@ -75160,7 +75185,7 @@ function advFinishMiniBattle(win) {
           // ★ v1.0.20260420.3000 — 捕獲 addHeroExp 回傳的升級清單,塞進 pending 讓結算前演出
           if(G && G.p1) G.p1.forEach(h=>{
             if(h && h.name && !h._isFriendHero){ // ★ v3.14.12 好友英雄排除修復(舊 window._invitedFriendHero 判定恆為 undefined)
-              const _lu = addHeroExp(h.name, _devilExp);
+              const _lu = addHeroExp(h.name, _devilExp, 'battle');
               if(_lu && _lu.length){
                 window._miniLevelUpsPending = window._miniLevelUpsPending || [];
                 window._miniLevelUpsPending.push(..._lu);
@@ -75219,7 +75244,7 @@ function advFinishMiniBattle(win) {
           const _devilExp = 1000 + Math.floor(Math.random() * 1001);
           if(G && G.p1) G.p1.forEach(h=>{
             if(h && h.name && !h._isFriendHero){ // ★ v3.14.12 好友英雄排除修復(舊 window._invitedFriendHero 判定恆為 undefined)
-              const _lu = addHeroExp(h.name, _devilExp);
+              const _lu = addHeroExp(h.name, _devilExp, 'battle');
               if(_lu && _lu.length){
                 window._miniLevelUpsPending = window._miniLevelUpsPending || [];
                 window._miniLevelUpsPending.push(..._lu);
@@ -75251,7 +75276,7 @@ function advFinishMiniBattle(win) {
           const _scarabExp = 3000 + Math.floor(Math.random() * 2001);   // 3000~5000
           if(G && G.p1) G.p1.forEach(h=>{
             if(h && h.name && !h._isFriendHero){
-              const _lu = addHeroExp(h.name, _scarabExp);
+              const _lu = addHeroExp(h.name, _scarabExp, 'battle');
               if(_lu && _lu.length){
                 window._miniLevelUpsPending = window._miniLevelUpsPending || [];
                 window._miniLevelUpsPending.push(..._lu);
@@ -75398,7 +75423,7 @@ function advFinishMiniBattle(win) {
       heroes.forEach(name => {
         // ★ v3.14.12 — 好友英雄排除修復:舊 window._invitedFriendHero 判定恆 undefined 從未生效;改用 _advBorrowedHeroNames(G.p1 此時完整)
         if(typeof window._advBorrowedHeroNames === 'function' && window._advBorrowedHeroNames().has(name)) return; // ★ 好友英雄不獲得EXP
-        const _lu = addHeroExp(name, battleHeroes.includes(name) ? baseExp : 0);
+        const _lu = addHeroExp(name, battleHeroes.includes(name) ? baseExp : 0, 'battle');
         if(_lu && _lu.length) _miniLevelUps.push(..._lu);
       });
       // ★ 顯示小怪結算畫面
@@ -87150,6 +87175,193 @@ function _buildMedalPageOld(){
 //   ⑥ 追蹤目標沿用 _medalStats.medalTrack(只存 id,最多 3 個);冒險首頁顯示追蹤中的目標進度(window._m2HomeTrackPaint)。
 //   _LXPS_MDL2_OFF = true ⇒ 退回舊版清單。新版畫失敗也會自動退回舊版。
 // ═════════════════════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════════════════════
+// ★ v5.697.0(2026-12-10・老師「新增冒險手帳獎勵:各等級獎章獲得一定比率可以永久解鎖部分功能」＋門檻評估後裁定)
+//   銅 84 枚 經驗 +5%、112 枚 +10%(只算戰鬥賺到的經驗;經驗書/道具/GM 不套 ⇒ 重置藥水換回經驗書不會多出來)
+//   銀 20 枚 知識幣 +5%、27 枚 +10%(只算遊戲中賺到的:戰鬥/寶箱怪/首通/預習/考試挑戰/迷宮;獎章獎勵、GM、排行、賣東西、送禮、退款不套)
+//   金 8 枚 超商 95 折、12 枚 9 折(含裝備貨架;與每日 7 折特價相乘;無條件進位到整數;賣回價最多 50% ⇒ 沒有套利)
+//   彩:有 1 枚彩 或 金 15 枚(擇一,不疊加)⇒ 用召喚水晶十連抽只付 9 顆;真的拿到彩獎章 ⇒ 戰鬥掉寶機率 ×1.2(上限 100%)
+//   加成每次都由目前持有的獎章(_medals,雲端主檔 playerMedals)重算,不另存「已解鎖」⇒ 獎章被收回/判汙染,加成自動消失。
+//   本機只記慶祝畫面播過哪一段(lxps_mdlperk_seen,分帳號)。window._LXPS_MDLPERK_OFF = true ⇒ 全部加成關閉。
+// ═════════════════════════════════════════════════════════════════════════════
+const _MDL_PERKS = [
+  { t: 1, key: 'exp',  icon: '⚔️', steps: [{ n: 84, v: 5 }, { n: 112, v: 10 }], txt: function(v){ return '英雄經驗 +' + v + '%'; }, cute: function(v){ return '英雄經驗多 ' + v + '%'; } },
+  { t: 2, key: 'coin', icon: '💰', steps: [{ n: 20, v: 5 }, { n: 27, v: 10 }], txt: function(v){ return '知識幣 +' + v + '%'; }, cute: function(v){ return '知識幣多 ' + v + '%'; } },
+  { t: 3, key: 'shop', icon: '🏪', steps: [{ n: 8, v: 5 }, { n: 12, v: 10 }], txt: function(v){ return '超商 ' + (v >= 10 ? '9' : '95') + ' 折'; }, cute: function(v){ return '超商 ' + (v >= 10 ? '9' : '95') + ' 折'; } },
+  { t: 4, key: 'ten',  icon: '💎', steps: [], txt: function(){ return '十連抽只要 9 顆水晶'; }, cute: function(){ return '十連抽只要 9 顆水晶'; } }
+];
+const _MDL_TEN_GOLD = 15;   // 金獎章 15 枚也可解鎖「十連省 1 顆」(與彩擇一,不疊加)
+let _mdlCntCache = null, _mdlCntKey = '';
+function _mdlCounts(){
+  const ids = (typeof _medals !== 'undefined' && _medals) ? Object.keys(_medals) : [];
+  const key = (window._gUserId || '') + '|' + ids.length + '|' + MEDAL_DEFS.length + '|' + Math.floor(Date.now() / 1500);   // 每 1.5 秒最多重算一次(獎章被收回時很快跟上)
+  if(_mdlCntCache && key === _mdlCntKey) return _mdlCntCache;
+  const c = [0, 0, 0, 0, 0];
+  const byId = {}; MEDAL_DEFS.forEach(function(m){ byId[m.id] = m; });
+  ids.forEach(function(id){ if(_medals[id] && byId[id]) c[_m2Tier(byId[id])]++; });
+  _mdlCntCache = c; _mdlCntKey = key;
+  return c;
+}
+// 目前生效的加成(沒登入 / 關閉 ⇒ 全部 0)
+window._mdlPerkState = function(){
+  const off = { c: [0, 0, 0, 0, 0], exp: 0, coin: 0, shop: 0, ten: false, drop: 1, tenBy: '' };
+  try{
+    if(window._LXPS_MDLPERK_OFF === true || !window._gUserId) return off;
+    const c = _mdlCounts();
+    const lv = function(p){ let v = 0; p.steps.forEach(function(s){ if(c[p.t] >= s.n) v = s.v; }); return v; };
+    const r = { c: c, exp: lv(_MDL_PERKS[0]), coin: lv(_MDL_PERKS[1]), shop: lv(_MDL_PERKS[2]), ten: false, drop: 1, tenBy: '' };
+    if(c[4] >= 1){ r.ten = true; r.tenBy = 'rainbow'; r.drop = 1.2; }
+    else if(c[3] >= _MDL_TEN_GOLD){ r.ten = true; r.tenBy = 'gold'; }
+    return r;
+  }catch(_){ return off; }
+};
+window._mdlExp = function(x){
+  const p = window._mdlPerkState().exp;
+  return p > 0 ? x + Math.floor(x * p / 100) : x;
+};
+const _MDL_COIN_SRC = [/^收入:(BOSS 結算|冒險戰鬥結算|戰敗部分獎勵|寶箱怪|二宮尊德像|貔貅|預習全對)$/, /^收入:.+首通$/, /^考試複習挑戰/, /^木柵秘林迷宮/];
+let _mdlCoinToastAt = 0;
+window._mdlCoinBonus = function(n, reason){
+  n = Math.round(n || 0);
+  if(n <= 0 || !reason) return 0;
+  const R = String(reason);
+  if(!_MDL_COIN_SRC.some(function(re){ return re.test(R); })) return 0;
+  const p = window._mdlPerkState().coin;
+  const b = p > 0 ? Math.floor(n * p / 100) : 0;
+  if(b <= 0) return 0;
+  addKnowledgeCoins(b, '收入:冒險手帳加成(銀 +' + p + '%)');
+  if(Date.now() - _mdlCoinToastAt > 4000){
+    _mdlCoinToastAt = Date.now();
+    try{ setTimeout(function(){ _showInGameToast('📖 ' + (_m2Cute() ? '冒險手帳加成:知識幣多 ' : '冒險手帳加成:知識幣 +') + b.toLocaleString() + ' 💰', '#ffd75e', 2200); }, 900); }catch(_){}
+  }
+  return b;
+};
+// 超商價格:先算每日特價,再乘手帳折扣,無條件進位
+window._mdlShopPrice = function(price){
+  const p = window._mdlPerkState().shop;
+  price = Math.round(price || 0);
+  if(p <= 0 || price <= 0) return price;
+  return Math.ceil(price * (100 - p) / 100);
+};
+window._mdlShopTag = function(){
+  const p = window._mdlPerkState().shop;
+  return p > 0 ? '📖 手帳 ' + (p >= 10 ? '9' : '95') + ' 折' : '';
+};
+// 十連抽要付幾顆水晶(單抽、免費抽不打折)
+window._mdlTenCost = function(times){
+  return (times === 10 && window._mdlPerkState().ten) ? 9 : times;
+};
+// 戰鬥掉寶機率(只有真的拿到彩獎章才 ×1.2,上限 1)
+window._mdlDrop = function(p){
+  const m = window._mdlPerkState().drop;
+  if(!(m > 1) || !(p > 0)) return p;
+  return Math.min(1, p * m);
+};
+// 十連鍵標示「📖 手帳 −1💎」
+window._mdlTenBtnPaint = function(){
+  try{
+    const b = document.getElementById('summon-10x-btn'); if(!b) return;
+    let tag = document.getElementById('mdl-ten-tag');
+    const on = window._mdlPerkState().ten;
+    const sp = b.querySelector('span');
+    if(sp){
+      if(sp.dataset.mdlOrig == null) sp.dataset.mdlOrig = sp.innerHTML;
+      const want = on ? '消耗 🔮 ×9 <s style="opacity:.6">×10</s> (送 1 次免費!)' : sp.dataset.mdlOrig;
+      if(sp.innerHTML !== want) sp.innerHTML = want;
+    }
+    if(!on){ if(tag) tag.remove(); return; }
+    if(!tag){
+      tag = document.createElement('div'); tag.id = 'mdl-ten-tag';
+      tag.style.cssText = 'position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff7eb3,#ffb84d,#7cf0b4,#6fb6ff);border:2px solid #fff;border-radius:999px;padding:2px 14px;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;-webkit-text-stroke:0;text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:1px;z-index:2;';
+      if(getComputedStyle(b).position === 'static') b.style.position = 'relative';
+      b.appendChild(tag);
+    }
+    tag.textContent = '📖 手帳 −1💎';
+  }catch(_){}
+};
+// ── 解鎖慶祝(每一段只播一次;本機記錄,分帳號)──
+function _mdlPerkLevels(st){
+  const o = {};
+  _MDL_PERKS.forEach(function(p){
+    if(p.key === 'ten'){ o.ten = st.ten ? 1 : 0; o.drop = st.drop > 1 ? 1 : 0; return; }
+    o[p.key] = st[p.key];
+  });
+  return o;
+}
+window._mdlPerkCheckCelebrate = function(){
+  try{
+    if(window._LXPS_MDLPERK_OFF === true || !window._gUserId || window._cloudLoadDone !== true) return;
+    if(document.getElementById('mdl-perk-cele')) return;
+    const st = window._mdlPerkState(), cur = _mdlPerkLevels(st);
+    let seen = null;
+    try{ seen = JSON.parse(localStorage.getItem('lxps_mdlperk_seen') || 'null'); }catch(_){}
+    if(!seen || typeof seen !== 'object') seen = {};
+    const news = [];
+    _MDL_PERKS.forEach(function(p){
+      if(p.key === 'ten'){
+        if(cur.ten > (seen.ten || 0)) news.push({ p: p, v: 0, tier: st.tenBy === 'rainbow' ? 4 : 3, line: _m2Cute() ? '十連抽只要 9 顆水晶' : '召喚水晶十連抽只需 9 顆' });
+        if(cur.drop > (seen.drop || 0)) news.push({ p: p, v: 0, tier: 4, line: _m2Cute() ? '戰鬥掉寶機率 ×1.2' : '戰鬥掉寶機率 ×120%' });
+        return;
+      }
+      if(cur[p.key] > (seen[p.key] || 0)) news.push({ p: p, v: cur[p.key], tier: p.t, line: (_m2Cute() ? p.cute : p.txt)(cur[p.key]) });
+    });
+    // 加成變少(獎章被收回)⇒ 只更新記錄,不慶祝
+    localStorage.setItem('lxps_mdlperk_seen', JSON.stringify(cur));
+    if(!news.length) return;
+    _mdlPerkCelebrate(news);
+  }catch(e){ console.warn('[手帳加成慶祝]', e); }
+};
+function _mdlPerkCelebrate(news){
+  const cute = _m2Cute();
+  const gc = document.getElementById('gc') || document.body;
+  const ov = document.createElement('div'); ov.id = 'mdl-perk-cele';
+  if(!document.getElementById('mdl-perk-cele-css')){
+    const st = document.createElement('style'); st.id = 'mdl-perk-cele-css';
+    st.textContent = '#mdl-perk-cele{position:absolute;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(60,30,0,.72),rgba(0,0,0,.88));font-family:"M PLUS Rounded 1c","Nunito",sans-serif;animation:mdlcIn .35s ease;}'
+      + '@keyframes mdlcIn{from{opacity:0}to{opacity:1}}'
+      + '#mdl-perk-cele .mdlc-rays{position:absolute;left:50%;top:44%;width:1500px;height:1500px;margin:-750px 0 0 -750px;background:repeating-conic-gradient(rgba(255,220,120,.16) 0 8deg,transparent 8deg 20deg);animation:mdlcSpin 18s linear infinite;pointer-events:none;}'
+      + '@keyframes mdlcSpin{to{transform:rotate(360deg)}}'
+      + '#mdl-perk-cele .mdlc-card{position:relative;height:auto;max-height:94%;overflow-y:auto;box-sizing:border-box;width:min(1100px,86%);text-align:center;color:#3b2a18;background:linear-gradient(#fbf1d8,#efdcb2);border:6px solid #8a6238;border-radius:28px;box-shadow:0 0 0 4px #3d2614,0 20px 60px rgba(0,0,0,.7),0 0 80px rgba(255,210,100,.5);padding:24px 36px 22px;animation:mdlcPop .6s cubic-bezier(.2,1.6,.4,1);}'
+      + '@keyframes mdlcPop{from{transform:scale(.4)}to{transform:scale(1)}}'
+      + '#mdl-perk-cele h2{margin:0 0 4px;font-size:50px;color:#7a3f10;letter-spacing:4px;}'
+      + '#mdl-perk-cele .mdlc-sub{font-size:26px;color:#8a6a45;font-weight:800;margin-bottom:10px;}'
+      + '#mdl-perk-cele .mdlc-it{display:flex;align-items:center;gap:18px;justify-content:center;margin:8px auto;padding:6px 20px;max-width:820px;border-radius:18px;background:#fff7e0;border:3px solid #e2b850;}'
+      + '#mdl-perk-cele .mdlc-it .mdlc-ic{width:68px;height:76px;flex:none;animation:mdlcBob 1.6s ease-in-out infinite;}'
+      + '@keyframes mdlcBob{50%{transform:translateY(-8px)}}'
+      + '#mdl-perk-cele .mdlc-it b{font-size:38px;color:#4a2f16;}'
+      + '#mdl-perk-cele .mdlc-it small{display:block;font-size:24px;color:#8a6a45;font-weight:800;}'
+      + '#mdl-perk-cele button{margin-top:12px;font-family:inherit;font-size:36px;font-weight:900;padding:12px 60px;border-radius:18px;border:3px solid #7b5530;background:linear-gradient(#ffe27a,#f0a92c);color:#4a2510;cursor:pointer;box-shadow:0 5px 0 #9c6a28;}'
+      + 'html:not(.lxps-pcz) body.gc-tall #mdl-perk-cele .mdlc-card{width:90%;}'
+      + 'body.gc-short #mdl-perk-cele .mdlc-card{width:92%;padding:14px 24px;}body.gc-short #mdl-perk-cele h2{font-size:44px;}body.gc-short #mdl-perk-cele .mdlc-sub{font-size:24px;margin-bottom:6px;}'
+      + 'body.gc-short #mdl-perk-cele .mdlc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;}body.gc-short #mdl-perk-cele .mdlc-it{margin:0;max-width:none;}body.gc-short #mdl-perk-cele .mdlc-it b{font-size:32px;}';
+    document.head.appendChild(st);
+  }
+  let h = '<div class="mdlc-rays"></div><div class="mdlc-card"><h2>🎉 ' + (cute ? '冒險手帳升級了!' : '冒險手帳永久加成解鎖!') + '</h2>'
+    + '<div class="mdlc-sub">' + (cute ? '收集獎章拿到了永久的好東西,一直有效喔!' : '收集獎章達成門檻,以下加成永久生效') + '</div>';
+  h += '<div class="mdlc-list">';
+  news.forEach(function(n){
+    h += '<div class="mdlc-it"><div class="mdlc-ic">' + _m2TierSvg(n.tier, false) + '</div><div><b>' + n.p.icon + ' ' + _m2Esc(n.line) + '</b><small>' + _M2_TIER_NAME[n.tier] + (cute ? '獎章的獎勵' : '獎章加成') + '</small></div></div>';
+  });
+  h += '</div><button type="button">' + (cute ? '太棒了!' : '確定') + '</button></div>';
+  ov.innerHTML = h;
+  const close = function(){ try{ playSfx('sfx-sel', 0.5); }catch(_){} ov.remove(); };
+  ov.querySelector('button').addEventListener('click', close);
+  ov.querySelector('button').addEventListener('touchend', function(e){ try{ e.preventDefault(); }catch(_){} close(); });
+  gc.appendChild(ov);
+  try{ playSfx('sfx-levelup', 0.7); }catch(_){ try{ playSfx('sfx-gentle', 0.7); }catch(__){} }
+}
+// 手帳總覽右下「拿到的獎章」:每個等級的加成與進度
+function _mdlEarnPerkHtml(t, st){
+  const c = st.c[t] || 0;
+  const SH = { exp: function(v){ return '經驗+' + v + '%'; }, coin: function(v){ return '知識幣+' + v + '%'; }, shop: function(v){ return v >= 10 ? '超商9折' : '超商95折'; } };
+  const line = function(ok, need, txt){ return '<em class="' + (ok ? 'on' : '') + '">' + (ok ? '✅' : '再' + need + '→') + txt + '</em>'; };
+  if(t === 4){
+    const hasR = c >= 1, gold = st.c[3] || 0;
+    return line(st.ten, Math.max(0, _MDL_TEN_GOLD - gold) + '金', '十連9顆') + line(hasR, '1彩', '掉寶×1.2');
+  }
+  const p = _MDL_PERKS[t - 1];
+  return p.steps.map(function(s){ return line(c >= s.n, s.n - c, SH[p.key](s.v)); }).join('');
+}
 const _M2_GROUPS = [
   { k: 'quiz',  name: '答題學習', icon: '📝', subs: ['答題', '預習', '小博士', '小遊戲'] },
   { k: 'adv',   name: '冒險征戰', icon: '⚔️', subs: ['主角', '戰鬥', '日本關', '台灣關', '埃及關', '中國古代關'] },
@@ -87305,7 +87517,7 @@ function _m2Css(){
     '.m2-stamp{position:absolute;left:4%;top:4%;width:calc(58px*var(--k));height:calc(58px*var(--k));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(30px*var(--k));background:radial-gradient(#fff7e2,#e9cf9c);border:3px double #9b3a22;box-shadow:0 2px 5px rgba(0,0,0,.35);transform:rotate(-12deg);}',
     '.m2-cat .m2-dot{top:4%;right:5%;}',
     /* 總覽下方 */
-    '.m2-foot{position:relative;z-index:2;flex:none;height:calc(280px*var(--k));min-height:0;display:grid;grid-template-columns:1.05fr 1.35fr 1.6fr;gap:28px;align-items:center;margin-top:calc(18px*var(--k));}',
+    '.m2-foot{position:relative;z-index:2;flex:none;height:calc(310px*var(--k));min-height:0;display:grid;grid-template-columns:1.05fr 1.35fr 1.6fr;gap:28px;align-items:center;margin-top:calc(18px*var(--k));}',
     '.m2-box{background:rgba(255,250,236,.75);border:2px dashed #b99668;border-radius:18px;padding:calc(12px*var(--k)) calc(18px*var(--k));height:100%;max-height:calc(260px*var(--k));box-sizing:border-box;display:flex;align-items:center;gap:calc(16px*var(--k));min-width:0;}',
     '.m2-ring{position:relative;width:calc(190px*var(--k));height:calc(190px*var(--k));flex:none;max-height:100%;aspect-ratio:1;}',
     '.m2-ring svg{width:100%;height:100%;transform:rotate(-90deg);}',
@@ -87323,6 +87535,10 @@ function _m2Css(){
     '.m2-earn b{display:block;font-size:calc(30px*var(--k));color:#4a2f16;}',
     '.m2-earn span{font-size:calc(19px*var(--k));color:#7a5a36;}',
     '.m2-tsvg{width:100%;height:100%;display:block;}',
+    '.m2-pk{margin-top:4px;display:flex;flex-direction:column;gap:2px;}',
+    '.m2-pk em{font-style:normal;font-size:calc(15px*var(--k));font-weight:800;color:#8a6a45;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;}',
+    '.m2-pk em.on{color:#2f7a1f;}',
+    '.m2-earn > div{min-width:0;}',
     '.m2-tsvg.lk{filter:grayscale(.85) opacity(.6);}',
     /* 分類頁 */
     '.m2-tabs{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;}',
@@ -87382,6 +87598,8 @@ function _m2Css(){
     'body.gc-short .m2-foot{margin-top:10px;gap:18px;}',
     'body.gc-short .m2-box{padding:8px 14px;}',
     'body.gc-short .m2-earn .tsvg{width:62px;height:68px;}',
+    'body.gc-short .m2-earnbox > div:first-child{display:none;}',
+    'body.gc-short .m2-earn span{font-size:16px;}',
     'body.gc-short .m2-rd{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}',
     /* iPad:畫布比較高,分類卡排成 3＋2 ⇒ 圖可以放大 */
     'html:not(.lxps-pcz) body.gc-tall .m2-cats{gap:calc(18px*var(--k)) 18px;}',
@@ -87491,8 +87709,9 @@ function _m2HomeHtml(gs, trk, seen){
     + '<div class="m2-lbl">' + (cute ? '獎章送你的獎勵' : '獎章累計獎勵') + '</div><div class="m2-big">🔮 ' + cry + '　💰 ' + coin.toLocaleString() + '</div>';
   if(best) h += '<div class="m2-next" data-a="go" data-id="' + _m2Esc(best.m.id) + '"><div class="m2-sm"><b>' + (cute ? '快完成了:' : '下一個目標:') + _m2Esc(best.m.name) + '</b>　' + Math.min(best.p.n, best.p.need).toLocaleString() + ' / ' + best.p.need.toLocaleString() + '</div><div class="m2-sm">' + (cute ? '完成可以拿 ' : '完成可得 ') + _m2RewardTxt(best.m) + '</div></div>';
   h += '</div></div>';
-  h += '<div class="m2-box m2-earnbox"><div style="flex:none"><div class="m2-lbl">' + (cute ? '拿到的獎章' : '已獲得') + '</div><div class="m2-sm">' + (cute ? '銅→銀→金→彩<br>越亮越難拿' : '銅・銀・金・彩<br>四種等級') + '</div></div><div class="m2-earn">';
-  [1, 2, 3, 4].forEach(function(t){ h += '<div><div class="tsvg">' + _m2TierSvg(t, false) + '</div><b>' + tiers[t] + '</b><span>' + _M2_TIER_NAME[t] + '・共 ' + tiersAll[t] + '</span></div>'; });
+  h += '<div class="m2-box m2-earnbox"><div style="flex:none"><div class="m2-lbl">' + (cute ? '拿到的獎章' : '已獲得') + '</div><div class="m2-sm">' + (cute ? '收集越多<br>永久加成越多' : '收集達門檻<br>解鎖永久加成') + '</div></div><div class="m2-earn">';
+  const _pst = window._mdlPerkState();
+  [1, 2, 3, 4].forEach(function(t){ h += '<div><div class="tsvg">' + _m2TierSvg(t, false) + '</div><b>' + tiers[t] + '</b><span>' + _M2_TIER_NAME[t] + '・共 ' + tiersAll[t] + '</span><div class="m2-pk">' + _mdlEarnPerkHtml(t, _pst) + '</div></div>'; });   // ★ v5.697.0 永久加成與進度
   h += '</div></div></div>';
   return h;
 }
@@ -87568,6 +87787,7 @@ function _m2Render(){
   if(!ov || !el) return false;
   _m2Css();
   ov.classList.add('mdl2');
+  try{ setTimeout(window._mdlPerkCheckCelebrate, 400); }catch(_){}
   let root = el.querySelector(':scope > .m2-root');
   if(!root){ el.innerHTML = '<div class="m2-root"></div>'; root = el.firstChild; _m2Bind(root); }
   const keepScroll = {};
@@ -87701,7 +87921,7 @@ window._m2HomeTrackPaint = function(){
     if(box._h !== h){ box._h = h; box.innerHTML = h; }
   }catch(e){ console.warn('[獎章追蹤首頁] 失敗', e); }
 };
-setInterval(function(){ try{ const ao = document.getElementById('adventure-overlay'); if(ao && ao.style.display !== 'none') window._m2HomeTrackPaint(); }catch(_){} }, 2500);
+setInterval(function(){ try{ const ao = document.getElementById('adventure-overlay'); if(ao && ao.style.display !== 'none'){ window._m2HomeTrackPaint(); window._mdlPerkCheckCelebrate(); } }catch(_){} }, 2500);
 
 // ── 初始化 ──
 _loadMedals();
