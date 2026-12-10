@@ -72302,6 +72302,8 @@ function showResult(win){
   const txt=document.getElementById('result-txt');
   txt.className='result-txt '+(win?'win':'lose');
   txt.innerText=win?'✦ VICTORY ✦':'✦ DEFEAT ✦';
+  /* ★ v5.686.0 勝利報告星級:VICTORY 下面浮現 1~3 顆星(依我方倒下人數) */
+  try{ var _avs = document.getElementById('arena-vic-stars'); if(_avs) _avs.remove(); if(win && window._vicStarsMount){ var _avd = window._vicStarsMount(txt, 'append', window._vicStarsCount(), 'arena-vic-stars', '0.9em'); if(_avd){ txt.style.position = 'relative'; _avd.style.cssText += ';position:absolute;left:0;right:0;bottom:100%;margin:0 0 .15em'; } } }catch(_eVs){}
   document.getElementById('action-panel').style.display='none';
 
   // ── 3. BGM ──
@@ -72488,6 +72490,59 @@ window._bstatVicBarMount = function(afterEl, id, compact){   // compact=1:矮版
   }catch(_){}
 })();
 // ★★★ v5.686.0 勝利報告版型 END ★★★
+// ★★★ v5.686.0 勝利報告星級(老師 12-10「戰鬥結束的報告要有星級和浮現的星星數量+音效」)START ★★★
+//   ・幾顆星:冒險 BOSS 依戰鬥表現評價(S=★3、A=★2、B/C/D=★1);沒有評價的畫面(小怪、主線、鬥技場)
+//     依我方倒下人數(沒人倒下=★3、倒 1 位=★2、倒 2 位以上=★1)。只是顯示,不影響獎勵。
+//   ・一顆一顆放大彈出＋光暈,每顆一個音、逐顆升高(沿用召喚星星 _lxpsStarNote,G 大調;會跟著音效靜音/音量);
+//     三顆全亮再加一聲高八度收尾。沒拿到的星是灰色空星、不出聲。window._VIC_STARS_OFF = true 可整個關掉。
+window._vicStarsCount = function(grade){
+  try{
+    if(grade){ var g = String(grade).trim().charAt(0).toUpperCase(); return g === 'S' ? 3 : (g === 'A' ? 2 : 1); }
+    var down = (typeof G !== 'undefined' && G && Array.isArray(G.p1)) ? G.p1.filter(function(h){ return h && typeof h.curHp === 'number' && h.curHp <= 0; }).length : 0;
+    return down <= 0 ? 3 : (down === 1 ? 2 : 1);
+  }catch(_){ return 1; }
+};
+window._vicStarsMount = function(refEl, where, n, id, sizeCss){
+  try{
+    if(window._VIC_STARS_OFF || !refEl) return null;
+    var old = document.getElementById(id); if(old) old.remove();
+    if(!document.getElementById('vic-stars-css')){
+      var st = document.createElement('style'); st.id = 'vic-stars-css';
+      st.textContent =
+        '.vic-stars{display:flex;justify-content:center;align-items:center;gap:.14em;line-height:1;margin:.12em auto;pointer-events:none;font-family:"Segoe UI Symbol","Apple Color Emoji",sans-serif}' +
+        '.vic-star{position:relative;z-index:0;display:inline-block;color:#3b4150;-webkit-text-stroke:.03em #7a8294;text-shadow:0 .04em .08em rgba(0,0,0,.6);animation:vicStarIn .35s ease-out both}' +
+        '.vic-star.on{color:#ffd23f;-webkit-text-stroke:.03em #fff3b0;text-shadow:0 0 .18em #ffb300,0 0 .5em rgba(255,200,60,.85);animation:vicStarPop .55s cubic-bezier(.2,1.7,.45,1) both}' +
+        '.vic-star.on::after{content:"";position:absolute;left:50%;top:52%;width:1.7em;height:1.7em;margin:-.85em 0 0 -.85em;border-radius:50%;' +
+          'background:radial-gradient(circle,rgba(255,236,140,.95) 0,rgba(255,190,40,.45) 38%,rgba(255,190,40,0) 70%);animation:vicStarGlow .9s ease-out both;animation-delay:inherit;z-index:-1}' +
+        '@keyframes vicStarPop{0%{transform:scale(0) rotate(-40deg);opacity:0}55%{transform:scale(1.55) rotate(10deg);opacity:1}78%{transform:scale(.9) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}' +
+        '@keyframes vicStarIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:.9}}' +
+        '@keyframes vicStarGlow{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.25);opacity:1}100%{transform:scale(1.9);opacity:0}}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    n = Math.max(0, Math.min(3, n | 0));
+    var d = document.createElement('div'); d.id = id; d.className = 'vic-stars'; d.setAttribute('aria-label', '本場星級 ' + n + ' 顆星');
+    if(sizeCss) d.style.fontSize = sizeCss;
+    var NOTE = [0, 2, 4];   /* G5 → B5 → D6 逐顆升高 */
+    for(var k = 0; k < 3; k++){
+      var sp = document.createElement('span'); sp.className = 'vic-star' + (k < n ? ' on' : ''); sp.textContent = '★';
+      sp.style.animationDelay = (0.35 + k * 0.42) + 's';
+      if(k < n){
+        (function(kk, last){
+          sp.addEventListener('animationstart', function(ev){
+            if(ev.target !== this || ev.animationName !== 'vicStarPop') return;
+            try{ if(typeof _lxpsStarNote === 'function'){ _lxpsStarNote(NOTE[kk]); if(last) setTimeout(function(){ try{ _lxpsStarNote(7); }catch(_){} }, 170); } }catch(_){}
+          });
+        })(k, n === 3 && k === 2);
+      }
+      d.appendChild(sp);
+    }
+    if(where === 'append') refEl.appendChild(d);
+    else if(where === 'prepend') refEl.insertBefore(d, refEl.firstChild);
+    else refEl.parentNode.insertBefore(d, where === 'before' ? refEl : refEl.nextSibling);
+    return d;
+  }catch(_){ return null; }
+};
+// ★★★ v5.686.0 勝利報告星級 END ★★★
 // ★★★ v5.633.0 戰鬥結算表揚格「勝利 Q 版小人」(老師 2026-12-09)START ★★★
 //   VICTORY/DEFEAT 下方四格(最強輸出/最佳治療/靈活控場/最硬坦克)原本只有一個 emoji,改成該角色的 Q 版小人:
 //   1) 有走/跑/跳動作表(walk/<名>_j.webp,名單 _CN_WALK_HEROES)→ 站著(走路圖正面停止格)→ 蹲下 → 雙手高舉跳起來歡呼 → 落地,循環;

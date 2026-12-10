@@ -23230,6 +23230,9 @@ async function advShowBattleResult(win) {
   try{
     var _vbOld = document.getElementById('adv-result-vicbar'); if(_vbOld) _vbOld.remove();
     if(win && typeof window._bstatVicBarMount === 'function'){ var _vbBody = document.getElementById('adv-result-body'); if(_vbBody) window._bstatVicBarMount(_vbBody, 'adv-result-vicbar', 1); }
+    /* ★ v5.686.0 勝利報告星級:評價 S/A/其他 ⇒ ★3/★2/★1,放在評價字母旁邊一顆顆浮現 */
+    var _osr = document.getElementById('adv-result-stars'); if(_osr) _osr.remove();
+    if(win && typeof window._vicStarsMount === 'function'){ var _grEl = document.getElementById('adv-result-grade'); if(_grEl) window._vicStarsMount(_grEl, 'after', window._vicStarsCount(_grEl.textContent || 'B'), 'adv-result-stars', '64px'); }
   }catch(_eVb2){}
   document.getElementById('adv-result-overlay').classList.add('show');
   // ★ v3.13.88 — 結算頁已正常顯示 → 清掉「保證顯示」watchdog(避免多餘的強制顯示)
@@ -75261,6 +75264,8 @@ function advFinishMiniBattle(win) {
     _heroNamesEl.textContent = '出戰英雄：' + G.p1.map(h=>h.name).join(' ・ ');
   // ★ v5.633.0 小怪勝利結算下方加四格表揚(勝利 Q 版小人)
   try{ if(_heroNamesEl && typeof window._bstatVicBarMount === 'function') window._bstatVicBarMount(_heroNamesEl, 'adv-mini-vicbar'); }catch(_eVb){}
+  /* ★ v5.686.0 勝利報告星級:小怪沒有評價 ⇒ 依我方倒下人數,放在獎勵最上面 */
+  try{ var _mxe = document.getElementById('adv-mini-result-exp'); var _oms = document.getElementById('adv-mini-stars'); if(_oms) _oms.remove(); if(_mxe && typeof window._vicStarsMount === 'function') window._vicStarsMount(_mxe, 'prepend', window._vicStarsCount(), 'adv-mini-stars', (window.innerHeight < 520) ? '26px' : 'clamp(30px,6vh,50px)'); }catch(_eVs){}
 
   // 儲存待確認流程參數（供按鈕回呼使用）
   window._advMiniResultPending = {

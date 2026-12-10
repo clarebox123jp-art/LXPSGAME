@@ -3421,6 +3421,8 @@
     hint.textContent = _msT("(點畫面繼續)", "(點一下繼續)");
     hint.style.cssText = "margin-top:18px;font-size:17px;color:#c8d4e8;font-weight:600;";
     box.appendChild(hint);
+    /* ★ v5.686.0 勝利報告星級:標題下面浮現 1~3 顆星(依我方倒下人數) */
+    try{ if(typeof window._vicStarsMount === "function") window._vicStarsMount(t1, "append", window._vicStarsCount(), "ms-vic-stars", "clamp(30px,7vh,52px)"); }catch(_eVs){}
     if(!window._VIC_FIT_OFF){
       try{
         box.style.cssText = "display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto);column-gap:clamp(14px,3vw,40px);align-items:center;justify-content:center;"
