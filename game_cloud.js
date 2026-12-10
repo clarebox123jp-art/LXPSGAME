@@ -3843,7 +3843,11 @@
       var L = window._lxpsHeroLedgerMerge(_all.map(function(s){ return s.heroOwnLedger_s; }), u12, _mainCut);
       _all.forEach(function(s){ window._lxpsHeroLedgerFoldHistory(L, _lxpsArrFromSlot(s, '_heroUnlockHistory'), u12, _mainCut); });
       var _isPHN = function(n){ try{ if(typeof _PLAYER_HERO_NAMES === 'undefined' || !_PLAYER_HERO_NAMES) return true; return _PLAYER_HERO_NAMES.has(n); }catch(_){ return true; } };
-      var _evtOk = function(n){ try{ if(typeof window._advHasEventUnlockEvidence === 'function') return window._advHasEventUnlockEvidence(n) !== false; }catch(_){} return true; };
+      // ★ v5.706.0 查詢核心:GM 模擬學生登入時傳 opts.asStudent(GM 身分不跳過自動刪除/UR 防線)、
+      //   opts.urGrant(這位學生的老師直接發放名單)、opts.evtOk(用學生自己的獎章判斷活動英雄),不讀 GM 本機資料
+      var _asStu = !!(opts && opts.asStudent);
+      var _evtOk = (opts && typeof opts.evtOk === 'function') ? opts.evtOk : function(n){ try{ if(typeof window._advHasEventUnlockEvidence === 'function') return window._advHasEventUnlockEvidence(n) !== false; }catch(_){} return true; };
+      var _grantOf = function(){ if(opts && 'urGrant' in opts) return opts.urGrant || null; return (typeof window._lxpsURGrantFor === 'function') ? window._lxpsURGrantFor(uid) : null; };
       var _effort = function(s, n){
         try{
           var hl = _lxpsObjFromSlot(s, 'heroLevels'); if((+hl[n] || 0) > 1) return true;
@@ -3910,7 +3914,7 @@
       //   不通知學生;等級暫存在 _auditRecoveredLevels,老師救援時無損還原。GM 帳號不做。
       var _autoDel = [];
       try{
-        var _isAdm = false; try{ _isAdm = typeof window._isAdminUser === 'function' && !!window._isAdminUser(); }catch(_){}
+        var _isAdm = false; try{ _isAdm = !_asStu && typeof window._isAdminUser === 'function' && !!window._isAdminUser(); }catch(_){}
         if(!_isAdm){
           Object.keys(_final).forEach(function(n){
             try{ if(window._isProtagHero && window._isProtagHero(n)) return; }catch(_){}
@@ -3943,9 +3947,9 @@
       //   (那些由顯示端暫扣、回報老師,不改學生資料)。GM 帳號不做;例外一律不擋。
       var _urBlocked = [];
       try{
-        var _isAdmU = false; try{ _isAdmU = typeof window._isAdminUser === 'function' && !!window._isAdminUser(); }catch(_){}
+        var _isAdmU = false; try{ _isAdmU = !_asStu && typeof window._isAdminUser === 'function' && !!window._isAdminUser(); }catch(_){}
         var _addUR = _isAdmU ? [] : _added.filter(function(n){ try{ return typeof window._lxpsIsUR === 'function' && !!window._lxpsIsUR(n); }catch(_){ return false; } });
-        var _glR = (typeof window._lxpsURGrantFor === 'function') ? window._lxpsURGrantFor(uid) : null;   // 名單還沒讀過 ⇒ null ⇒ 這段不擋
+        var _glR = _grantOf();   // 名單還沒讀過 ⇒ null ⇒ 這段不擋
         if(_glR && _addUR.length && typeof window._lxpsURProofCheck === 'function'){
           var _urHist = []; _all.forEach(function(s){ _lxpsArrFromSlot(s, '_heroUnlockHistory').forEach(function(e){ if(e && e.name) _urHist.push(e); }); });
           var _urR = window._lxpsURProofCheck({ hist: _urHist, ledger: L, u12: u12, names: _addUR, extra: _glR });
@@ -3958,7 +3962,7 @@
       var _now = Date.now();
       Object.keys(_final).forEach(function(n){
         if(!window._lxpsHeroLedgerOwned(L, n)){
-          try{ var _glR4 = (typeof window._lxpsURGrantFor === 'function') ? window._lxpsURGrantFor(uid) : null; if(_glR4 && typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n) && !_glR4[n] && typeof window._lxpsURProofCheck === 'function'){ var _hl = []; _all.forEach(function(s){ _lxpsArrFromSlot(s, '_heroUnlockHistory').forEach(function(e){ if(e && e.name === n) _hl.push(e); }); }); if(window._lxpsURProofCheck({ hist: _hl, ledger: L, u12: u12, names: [n] }).bad.length) return; } }catch(_){}
+          try{ var _glR4 = _grantOf(); if(_glR4 && typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n) && !_glR4[n] && typeof window._lxpsURProofCheck === 'function'){ var _hl = []; _all.forEach(function(s){ _lxpsArrFromSlot(s, '_heroUnlockHistory').forEach(function(e){ if(e && e.name === n) _hl.push(e); }); }); if(window._lxpsURProofCheck({ hist: _hl, ledger: L, u12: u12, names: [n] }).bad.length) return; } }catch(_){}
           window._lxpsHeroLedgerHeld(L, n, _now, 'legacy_owned', u12);
         }
       });
@@ -4080,6 +4084,115 @@
     return { uid:uid, heroes:heroes, removed:removed, treasures:treasures, backpack:bp, coins:(+main.knowledgeCoins || 0), cstOther:cstOther,
              savedAt:(+main.savedAt || +main.updatedAt || 0), hasLedger:!!main.heroOwnLedger_s, nick:String(main.displayName || main.nickname || ''),
              mainGap:_mainGapA };   // ★ v5.370.0
+  };
+  // ════════════════════════════════════════════════════════════════════════
+  // ★★ v5.706.0 GM 查詢核心 _gmAssetView(學生回報主管;老師 12-11「先做查詢核心」・根治方案 0.5)★★
+  //   ・一律從伺服器讀(不吃快取):主檔＋live＋safe＋老師直接發放 UR 名單(gameConfig/urGrantList)。
+  //   ・「學生畫面」= _lxpsStudentViewSim(跟學生登入同一套函式,以學生身分跑;GM 身分不會跳過任何步驟)。
+  //   ・每隻英雄列出:學生看不看得到、為什麼(哪一步補進來/藏起來)、證據(三槽清單、擁有證明、最近紀錄、UR 名單/張數)。
+  //   ・同時算舊「學生資產總覽」的清單(_lxpsActualHoldingView,GM 身分)、至寶/背包(舊版只看主檔)做對照,不一樣的標 diff。
+  //   ・唯讀,不寫任何東西。「權狀」(資產保險箱)第一階段才有,先留 vault:null。
+  // ════════════════════════════════════════════════════════════════════════
+  window._gmAssetView = async function(uid, opts){
+    opts = opts || {};
+    if(!uid) throw new Error('沒有學生帳號');
+    if(typeof window._lxpsStudentViewSim !== 'function') throw new Error('查詢核心未載入(請重新整理)');
+    var D = opts.docs;
+    if(!D){
+      if(!_fbDb) throw new Error('雲端尚未就緒');
+      var _rd = async function(ref){ var s = await window._fbRaceTimeout(getDocFromServer(ref), window._FB_GET_SERVER_TIMEOUT_MS, '_gmAssetView'); return s.exists() ? (s.data() || {}) : null; };
+      var R = await Promise.all([_rd(doc(_fbDb, 'players', uid)), _rd(doc(_fbDb, 'players', uid, 'saves', 'live')), _rd(doc(_fbDb, 'players', uid, 'saves', 'safe')),
+                                 ('grant' in opts) ? Promise.resolve(opts.grant) : _rd(doc(_fbDb, 'gameConfig', 'urGrantList'))]);
+      D = { main: R[0], live: R[1], safe: R[2], grant: R[3] };
+    }
+    if(!D.main) throw new Error('找不到這位學生的存檔');
+    var C = function(x){ return x ? JSON.parse(JSON.stringify(x)) : null; };
+    var u12 = String(uid).slice(0, 12);
+    var sim = window._lxpsStudentViewSim(D.main, D.live, D.safe, uid, { grantDoc: D.grant });
+    var setOf = function(a){ var o = {}; (a || []).forEach(function(n){ if(n) o[n] = 1; }); return o; };
+    var arrOf = function(d){ return d ? _lxpsArrFromSlot(d, 'unlockedHeroes').filter(Boolean) : []; };
+    var inM = setOf(arrOf(D.main)), inL = setOf(arrOf(D.live)), inS = setOf(arrOf(D.safe));
+    var show = setOf(sim.list);
+    // 舊「學生資產總覽」的英雄清單(GM 身分跑三槽合併＋對帳,跟 _fbAdminStudentAssetView 同一支)
+    var oldList = [];
+    try{ var _ov = window._lxpsActualHoldingView(C(D.main), C(D.live), C(D.safe), uid); oldList = _lxpsArrFromSlot((_ov && _ov.d) || D.main, 'unlockedHeroes').filter(Boolean); }catch(_eO){ oldList = arrOf(D.main); }
+    var oldSet = setOf(oldList);
+    var L = sim.L || { h: {} };
+    var grant = (typeof window._lxpsURGrantFromDoc === 'function' ? window._lxpsURGrantFromDoc(D.grant, uid) : null) || {};
+    var last = {};
+    (sim.hist || []).forEach(function(e){ if(!e || !e.name) return; if(!last[e.name] || (+e.at || 0) >= (+last[e.name].at || 0)) last[e.name] = e; });
+    var isUR = function(n){ try{ return typeof window._lxpsIsUR === 'function' && !!window._lxpsIsUR(n); }catch(_){ return false; } };
+    var rar = function(n){ try{ return (typeof window._getHeroRarity === 'function' && window._getHeroRarity(n)) || 'SR'; }catch(_){ return 'SR'; } };
+    var names = [];
+    var addN = function(n){ if(n && names.indexOf(n) < 0) names.push(n); };
+    sim.list.forEach(addN); oldList.forEach(addN);
+    Object.keys(inM).forEach(addN); Object.keys(inL).forEach(addN); Object.keys(inS).forEach(addN);
+    Object.keys(sim.trace || {}).forEach(addN);
+    Object.keys(L.h).forEach(function(n){ if(window._lxpsHeroLedgerRemoved(L, n)) addN(n); });
+    var rows = names.map(function(n){
+      var e = L.h[n] || null, why = (sim.trace && sim.trace[n]) || [], lr = last[n] || null;
+      var st = show[n] ? 'show' : (why.indexOf('hide_ur') >= 0 ? 'held' : (why.indexOf('hide_audit') >= 0 ? 'audit' : (why.indexOf('recon_drop') >= 0 ? 'dropped' : (window._lxpsHeroLedgerRemoved(L, n) ? 'removed' : 'gone'))));
+      return {
+        name: n, rarity: rar(n), ur: isUR(n), lv: (+(sim.levels || {})[n] || 0), show: !!show[n], st: st, why: why.slice(),
+        inMain: !!inM[n], inLive: !!inL[n], inSafe: !!inS[n], oldShow: !!oldSet[n], diff: (!!show[n]) !== (!!oldSet[n]),
+        proof: window._lxpsHeroLedgerRemoved(L, n) ? 'removed' : (window._lxpsHeroLedgerStrong(L, n) ? 'strong' : (window._lxpsHeroLedgerOwned(L, n) ? 'weak' : 'none')),
+        ledger: e ? { f: +e.f || 0, fs: String(e.fs || ''), l: +e.l || 0, ls: String(e.ls || ''), w: +e.w || 0, ws: String(e.ws || ''), r: +e.r || 0, rs: String(e.rs || '') } : null,
+        lastRec: lr ? { source: String(lr.source || ''), at: +lr.at || 0, mine: (typeof window._lxpsHistIsMine === 'function') ? !!window._lxpsHistIsMine(lr, u12) : !!lr.uid, reason: String(lr.reason || '').slice(0, 60) } : null,
+        onGrant: !!grant[n], urOk: String((sim.ur && sim.ur.ok && sim.ur.ok[n]) || ''), countPass: !!(sim.ur && sim.ur.countPass && sim.ur.countPass.indexOf(n) >= 0),
+        exd: !!(sim.ur && sim.ur.exd && sim.ur.exd.indexOf(n) >= 0)
+      };
+    });
+    // 至寶:學生畫面 = 選定存檔(字串版優先)去掉日本三神器;舊總覽只看主檔
+    var tNm = function(id){ try{ return (window.TAIWAN_TREASURES && window.TAIWAN_TREASURES[id] && window.TAIWAN_TREASURES[id].name) || ''; }catch(_){ return ''; } };
+    var tSim = sim.data ? _lxpsObjFromSlot(sim.data, 'taiwanTreasureData') : {}, tOld = _lxpsObjFromSlot(D.main, 'taiwanTreasureData');
+    var tIds = []; Object.keys(tSim).concat(Object.keys(tOld)).forEach(function(id){ if(tIds.indexOf(id) < 0) tIds.push(id); });
+    var treasures = tIds.filter(function(id){ try{ return !(window._isJapanTreasureKey && window._isJapanTreasureKey(id)); }catch(_){ return true; } }).map(function(id){
+      var a = tSim[id], b = tOld[id];
+      return { id: id, name: tNm(id), lv: +((a || b || {}).lv) || 1, to: String((a || b || {}).equippedTo || ''), inSim: !!a, inOld: !!b, diff: (!!a) !== (!!b) };
+    });
+    // 背包裡的券(所有 ticket_ 開頭的):學生畫面 vs 主檔
+    var bSim = sim.data ? _lxpsObjFromSlot(sim.data, 'playerBackpack') : {}, bOld = _lxpsObjFromSlot(D.main, 'playerBackpack');
+    var kIds = []; Object.keys(bSim).concat(Object.keys(bOld)).forEach(function(k){ if(k.indexOf('ticket') >= 0 && kIds.indexOf(k) < 0) kIds.push(k); });
+    var tickets = kIds.map(function(k){ var a = +bSim[k] || 0, b = +bOld[k] || 0; return { id: k, sim: a, old: b, diff: a !== b }; }).filter(function(t){ return t.sim || t.old; });
+    var coins = { sim: +((sim.data || {}).knowledgeCoins) || 0, old: +D.main.knowledgeCoins || 0 };
+    var nDiff = rows.filter(function(r){ return r.diff; }).length + treasures.filter(function(t){ return t.diff; }).length + tickets.filter(function(t){ return t.diff; }).length + (coins.sim !== coins.old ? 1 : 0);
+    return { uid: uid, nick: String(D.main.displayName || D.main.nickname || ''), chosen: sim.chosen, savedAt: (+D.main.savedAt || 0),
+             rows: rows, treasures: treasures, tickets: tickets, coins: coins,
+             ur: { on: !!(sim.ur && sim.ur.on), bad: (sim.ur && sim.ur.bad) || [], n: (sim.ur && sim.ur.rw) ? sim.ur.rw.n : null, u: (sim.ur && sim.ur.rw) ? sim.ur.rw.u : null, g: (sim.ur && sim.ur.rw) ? (sim.ur.rw.g || {}) : null, err: (sim.ur && sim.ur.err) || '' },
+             recon: sim.recon ? { added: (sim.recon.added || []).slice(), removed: (sim.recon.removed || []).slice() } : null,
+             nShow: sim.list.length, nOld: oldList.length, nMain: Object.keys(inM).length, nDiff: nDiff, vault: null, readAt: Date.now() };
+  };
+  // ★ v5.706.0 全校查詢核心比對(唯讀):每位學生都跑一次 _gmAssetView,彙整「學生畫面 ≠ 舊總覽/主檔」的人與原因。
+  //   讀取量約 學生數 × 3 + 1 次。onProgress(done, total) 可選。
+  window._gmAssetViewScanAll = async function(onProgress){
+    if(!_fbDb) throw new Error('雲端尚未就緒');
+    var grantSnap = await window._fbRaceTimeout(getDocFromServer(doc(_fbDb, 'gameConfig', 'urGrantList')), window._FB_GET_SERVER_TIMEOUT_MS, 'scanAll-grant');
+    var grant = grantSnap.exists() ? (grantSnap.data() || {}) : null;
+    var ps = await getDocs(collection(_fbDb, 'players'));
+    var mains = []; ps.forEach(function(s){ var d = s.data() || {}; if(d && (d.unlockedHeroes || d.unlockedHeroes_s)) mains.push({ uid: s.id, d: d }); });
+    var out = [], done = 0, errs = [];
+    var rdS = async function(uid, slot){ try{ var s = await window._fbRaceTimeout(getDocFromServer(doc(_fbDb, 'players', uid, 'saves', slot)), window._FB_GET_SERVER_TIMEOUT_MS, 'scanAll-' + slot); return s.exists() ? (s.data() || {}) : null; }catch(e){ throw e; } };
+    var one = async function(p){
+      try{
+        var lv = await Promise.all([rdS(p.uid, 'live'), rdS(p.uid, 'safe')]);
+        var v = await window._gmAssetView(p.uid, { docs: { main: p.d, live: lv[0], safe: lv[1], grant: grant } });
+        var P = window._PROTAG_HERO_NAME;   // 主角每人都有(舊總覽不列),不算差異
+        var pick = function(f){ return v.rows.filter(function(r){ return r.name !== P && f(r); }).map(function(r){ return { name: r.name, ur: r.ur, why: r.why, st: r.st, lv: r.lv }; }); };
+        out.push({ uid: p.uid, nick: v.nick, chosen: v.chosen, nShow: v.nShow, nOld: v.nOld, nMain: v.nMain,
+          onlyNew: pick(function(r){ return r.show && !r.oldShow; }), onlyOld: pick(function(r){ return !r.show && r.oldShow; }),
+          notInMain: pick(function(r){ return r.show && !r.inMain; }), hiddenFromMain: pick(function(r){ return !r.show && r.inMain; }),
+          shownRemoved: pick(function(r){ return r.show && r.proof === 'removed'; }), held: pick(function(r){ return r.st === 'held'; }),
+          tDiff: v.treasures.filter(function(t){ return t.diff; }), kDiff: v.tickets.filter(function(t){ return t.diff; }), coins: v.coins, urBad: v.ur.bad });
+      }catch(e){ errs.push({ uid: p.uid, err: String((e && e.message) || e) }); }
+      done++; try{ if(onProgress) onProgress(done, mains.length); }catch(_){}
+    };
+    for(var i = 0; i < mains.length; i += 8){ await Promise.all(mains.slice(i, i + 8).map(one)); }
+    var cnt = function(f){ return out.filter(f).length; };
+    return { at: Date.now(), total: mains.length, students: out, errors: errs,
+             counts: { onlyNew: cnt(function(x){ return x.onlyNew.length; }), onlyOld: cnt(function(x){ return x.onlyOld.length; }),
+                       notInMain: cnt(function(x){ return x.notInMain.length; }), hiddenFromMain: cnt(function(x){ return x.hiddenFromMain.length; }),
+                       shownRemoved: cnt(function(x){ return x.shownRemoved.length; }), held: cnt(function(x){ return x.held.length; }),
+                       tDiff: cnt(function(x){ return x.tDiff.length; }), kDiff: cnt(function(x){ return x.kDiff.length; }), urBad: cnt(function(x){ return x.urBad.length; }) } };
   };
   window._lxpsMergeSlots = function(rawSlots){
     var slots = (Array.isArray(rawSlots) ? rawSlots : []).filter(function(s){ return s && typeof s === 'object'; });

@@ -24156,14 +24156,55 @@ const ADMIN_ALL_HEROES = [
     F.getDoc(F.doc(W._fbDb, 'players', uid)).then(function(s){
       if(_rw.uid !== uid) return;
       var d = (s && s.exists()) ? (s.data() || {}) : {};
-      var a = W._lxpsURRewardCount(d._compensationHistory_s || d._compensationHistory || []);
-      a += W._lxpsURMedalCount(d);   // ★ v5.704.0 S10 獎章發的 UR 卷也算收到
-      // ★ v5.704.0(原 v5.694.0 資產補強)換成命星的 UR 卷沒有換到英雄,不能拿來「抵」手上的 UR
-      try{ var _star = (typeof W._lxpsTicketStarCount === 'function') ? (W._lxpsTicketStarCount([d], uid, 'ticket_ur_pick') || 0) : 0; a = Math.max(0, a - _star); }catch(_){}
-      _rw.st = 2; _rw.n = a; _rw.u = W._lxpsURUnusedPick(d); _ck = null;   // ★ v5.702.0 背包沒用的 UR 卷另外扣(見下方對帳)
-      _rw.g = W._lxpsURRewardGrants(d._compensationHistory_s || d._compensationHistory || []);   // ★ v5.703.0
+      var _o = W._lxpsURRwFromDoc(d, uid);   // ★ v5.706.0 張數計算搬成共用純函式(GM 查詢核心同一支)
+      _rw.st = 2; _rw.n = _o.n; _rw.u = _o.u; _ck = null;   // ★ v5.702.0 背包沒用的 UR 卷另外扣(見下方對帳)
+      _rw.g = _o.g;   // ★ v5.703.0
     }, function(){ if(_rw.uid === uid) _rw.st = 0; });
   }
+  // ★ v5.706.0 查詢核心:UR 張數對帳的輸入(從主檔算),學生端 _rwLoad 與 GM 查詢核心共用
+  //   n = 收到的 UR 張數(課堂/全體/序號/重點置頂補券＋獎章 − 換成命星的);u = 背包沒用的 UR 自選卷;g = 老師直接發的 UR 英雄
+  W._lxpsURRwFromDoc = function(d, uid){
+    d = d || {};
+    var a = W._lxpsURRewardCount(d._compensationHistory_s || d._compensationHistory || []);
+    a += W._lxpsURMedalCount(d);   // ★ v5.704.0 S10 獎章發的 UR 卷也算收到
+    // ★ v5.704.0(原 v5.694.0 資產補強)換成命星的 UR 卷沒有換到英雄,不能拿來「抵」手上的 UR
+    try{ var _star = (typeof W._lxpsTicketStarCount === 'function') ? (W._lxpsTicketStarCount([d], uid, 'ticket_ur_pick') || 0) : 0; a = Math.max(0, a - _star); }catch(_){}
+    return { n: a, u: W._lxpsURUnusedPick(d), g: W._lxpsURRewardGrants(d._compensationHistory_s || d._compensationHistory || []) };
+  };
+  // ★ v5.706.0 查詢核心:從 gameConfig/urGrantList 文件取某位學生的老師直接發放名單(格式同 _lxpsURGrantFor;沒有名單文件 ⇒ null)
+  W._lxpsURGrantFromDoc = function(glDoc, uid){
+    try{
+      if(!glDoc || !uid) return null;
+      var u12 = String(uid).slice(0, 12);
+      var arr = (glDoc.m && Array.isArray(glDoc.m[u12])) ? glDoc.m[u12] : [];
+      var tt = (glDoc.t && glDoc.t[u12] && typeof glDoc.t[u12] === 'object') ? glDoc.t[u12] : {};
+      var ex = {}; arr.forEach(function(n){ ex[n] = (+tt[n] > 0) ? { why: '老師直接發放名單', t: +tt[n] } : '老師直接發放名單'; }); return ex;
+    }catch(_){ return null; }
+  };
+  // ★ v5.706.0 查詢核心:UR 最後防線的判斷本體(純函式,不讀本機、不寫任何東西)。學生端 _lxpsURGuardEval 與 GM 查詢核心共用。
+  //   o = { uid, urs:手上的 UR, names:要判斷的(UR＋之前暫扣的), hist:取得紀錄, ledger:永久擁有證明, extra:老師核可＋直接發放名單, rw:{n,u,g}|null }
+  //   回傳 _lxpsURProofCheck 的 { bad, ok, ... },另加 exd(老師發過但後來明確刪掉、不靠張數放行的)、countPass(這次靠張數放行的)
+  W._lxpsURGuardEvalPure = function(o){
+    var r = W._lxpsURProofCheck({ hist: o.hist, ledger: o.ledger, u12: String(o.uid).slice(0, 12), names: o.names, extra: o.extra });
+    r.exd = []; r.countPass = [];
+    var urs = Array.isArray(o.urs) ? o.urs : [];
+    var rw = o.rw;
+    // ★ v5.642.0 張數對帳:GM 信箱領到的 UR 張數 ≥ 手上 UR 總數 ⇒ 全部放行
+    if(r.bad.length && rw){
+      // ★ v5.703.0 老師直接發的那隻、後來被明確刪除(替換卷換出不算)、刪除後又查不到正規來源 ⇒
+      //   那筆發放不算張數、那隻不靠張數放行,也不佔持有數
+      var _u12 = String(o.uid).slice(0, 12), _g = rw.g || {};
+      var _exd = r.bad.filter(function(n){ return (_g[n] || 0) > 0 && W._lxpsURExplicitRemAt(n, o.hist, o.ledger, _u12) > 0; });
+      var _nEff = rw.n - _exd.reduce(function(s, n){ return s + (_g[n] || 0); }, 0);
+      var _need = urs.length - _exd.filter(function(n){ return urs.indexOf(n) >= 0; }).length;
+      r.exd = _exd.slice();
+      if(_nEff - (rw.u || 0) >= _need){   // ★ v5.702.0 扣掉還沒用的券
+        r.bad.forEach(function(n){ if(_exd.indexOf(n) < 0){ r.ok[n] = 'GM 信箱 UR 獎勵 ' + _nEff + ' 張(背包未用 ' + (rw.u || 0) + ' 張) ≥ 持有 ' + _need + ' 隻'; r.countPass.push(n); } });
+        r.bad = _exd.slice();
+      }
+    }
+    return r;
+  };
   function _heldKey(){ return 'lxps_urheld_' + (W._gUserId || ''); }
   function _heldGet(){ try{ var a = JSON.parse(localStorage.getItem(_heldKey()) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; } }
   function _heldSet(a){ try{ if(W._gUserId) localStorage.setItem(_heldKey(), JSON.stringify(a)); }catch(_){} }
@@ -24193,23 +24234,11 @@ const ADMIN_ALL_HEROES = [
       if(key === _ck) return _cHide.slice();
       var hist = []; try{ hist = JSON.parse(raw || '[]'); if(!Array.isArray(hist)) hist = []; }catch(_){ hist = []; }
       var ex = Object.assign({}, W._lxpsURGuardExtra || {}, W._lxpsURGrantFor(W._gUserId) || {});
-      var r = W._lxpsURProofCheck({ hist: hist, ledger: L, u12: String(W._gUserId).slice(0, 12), names: names, extra: ex });
-      // ★ v5.642.0 張數對帳:GM 信箱領到的 UR 張數 ≥ 手上 UR 總數 ⇒ 全部放行(還沒讀到張數 ⇒ 先去讀,讀到後重算)
-      if(r.bad.length){
-        if(!(_rw.uid === W._gUserId && _rw.st === 2)) _rwLoad();
-        else {
-          // ★ v5.703.0 老師直接發的那隻、後來被明確刪除(替換卷換出不算)、刪除後又查不到正規來源 ⇒
-          //   那筆發放不算張數、那隻不靠張數放行,也不佔持有數
-          var _u12 = String(W._gUserId).slice(0, 12), _g = _rw.g || {};
-          var _exd = r.bad.filter(function(n){ return (_g[n] || 0) > 0 && W._lxpsURExplicitRemAt(n, hist, L, _u12) > 0; });
-          var _nEff = _rw.n - _exd.reduce(function(s, n){ return s + (_g[n] || 0); }, 0);
-          var _need = urs.length - _exd.filter(function(n){ return urs.indexOf(n) >= 0; }).length;
-          if(_nEff - (_rw.u || 0) >= _need){   // ★ v5.702.0 扣掉還沒用的券
-            r.bad.forEach(function(n){ if(_exd.indexOf(n) < 0) r.ok[n] = 'GM 信箱 UR 獎勵 ' + _nEff + ' 張(背包未用 ' + (_rw.u || 0) + ' 張) ≥ 持有 ' + _need + ' 隻'; });
-            r.bad = _exd.slice();
-          }
-        }
-      }
+      // ★ v5.706.0 判斷本體改呼叫共用純函式 _lxpsURGuardEvalPure(GM 查詢核心同一支;邏輯一字未改)
+      // ★ v5.642.0 張數對帳:還沒讀到張數 ⇒ 先去讀,讀到後重算
+      var _rwOk = (_rw.uid === W._gUserId && _rw.st === 2);
+      var r = W._lxpsURGuardEvalPure({ uid: W._gUserId, urs: urs, names: names, hist: hist, ledger: L, extra: ex, rw: _rwOk ? _rw : null });
+      if(r.bad.length && !_rwOk) _rwLoad();
       // 暫扣名單(存檔時要原樣保留):這次查不到的 + 之前暫扣、還查不到、也沒被老師移除的
       var held = r.bad.filter(function(n){ try{ return !(W._lxpsHLIsRemoved && W._lxpsHLIsRemoved(n)); }catch(_){ return true; } });
       _heldSet(held);
@@ -24278,6 +24307,224 @@ const ADMIN_ALL_HEROES = [
     }catch(_){}
   };
 })();
+
+// ★★ v5.706.0 查詢核心(學生回報主管;老師 12-11「先做查詢核心」)— 登入「選哪份存檔」的單一真相 ★★
+//   原本寫在 gameCloudLoad 的 _readRichest 裡面(v3.16.87 權威下載 + v3.16.90 時間地板 + v3.16.94 練英雄保底),
+//   GM 查詢核心沒辦法呼叫 ⇒ 只能自己猜學生看到什麼。現在整段原樣搬成函式,學生登入(apply=true)與
+//   GM 查詢核心(apply=false,不改任何全域變數、不印記錄)都呼叫這一支 ⇒ 兩邊結果保證相同。
+//   回傳 { data, chosen, authoritative, gmFresh }。apply=false 時呼叫端要先自行深拷貝三槽(合併/保底會改到輸入)。
+window._lxpsChooseLoadData = function(_main, _live, _safe, uid, apply){
+  var _set = function(k, v){ if(apply) window[k] = v; };
+  var _flUnlocked = function(d){
+    if(!d || typeof d !== 'object') return 0;
+    if(d._dataSummary && typeof d._dataSummary.unlockedCount === 'number') return d._dataSummary.unlockedCount;
+    try{
+      if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes.length;
+      if(typeof d.unlockedHeroes_s === 'string'){ var p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p.length; }
+    }catch(_e1){}
+    return 0;
+  };
+  var _flMaxLv = function(d){
+    if(!d || typeof d !== 'object') return 0;
+    if(d._dataSummary && typeof d._dataSummary.maxHeroLv === 'number') return d._dataSummary.maxHeroLv;
+    var mx = 0;
+    try{
+      var hl = null;
+      if(typeof d.heroLevels_s === 'string'){ var ph = JSON.parse(d.heroLevels_s); if(ph && typeof ph === 'object' && !Array.isArray(ph)) hl = ph; }
+      if((!hl) && d.heroLevels && typeof d.heroLevels === 'object' && !Array.isArray(d.heroLevels)) hl = d.heroLevels;
+      if(hl){ for(var k in hl){ var v = +hl[k]; if(!isNaN(v) && v > mx) mx = v; } }
+    }catch(_e2){}
+    return mx;
+  };
+  _set('_lxpsAuthoritativeLoad', false);
+  _set('_lxpsAuthoritativeGmFresh', false);
+  _set('_lxpsAuthoritativeData', null);
+  var _mainRA  = (_main && typeof _main._authoritativeRestoreAt === 'number') ? _main._authoritativeRestoreAt : 0;
+  var _liveSv  = (_live && typeof _live.savedAt === 'number') ? _live.savedAt : 0;
+  var _safeSv  = (_safe && typeof _safe.savedAt === 'number') ? _safe.savedAt : 0;
+  var _slotSavedMax = Math.max(_liveSv, _safeSv);
+  var _mainSavedAt = (_main && typeof _main.savedAt === 'number') ? _main.savedAt : 0;
+  var _gmFresh = !!_main && _mainRA > 0 && _mainRA > _slotSavedMax;
+  var _mainTimeFresh = !!_main && _mainSavedAt >= _slotSavedMax;
+  var _mainUC  = _flUnlocked(_main), _mainML = _flMaxLv(_main);
+  var _anySlotRicher = [_live, _safe].some(function(s){
+    if(!s || typeof s !== 'object') return false;
+    try{
+      if(typeof window._lxpsSlotRicherThanMain === 'function'){
+        var _rv = window._lxpsSlotRicherThanMain(s, _main, uid);
+        if(_rv === true || _rv === false) return _rv;
+      }
+    }catch(_eRich){}
+    return (_flUnlocked(s) - _mainUC) >= 1 || (_flMaxLv(s) - _mainML) >= 3;
+  });
+  var _slots3 = [_live, _safe, _main].filter(function(d){ return d && typeof d === 'object'; });
+  if(_slots3.length === 0) return { data: null, chosen: 'none', authoritative: false, gmFresh: false };   // 三槽都不存在 → 新玩家
+  if(_main && (_gmFresh || (_mainTimeFresh && !_anySlotRicher))){
+    var _ch = _gmFresh ? 'authoritative(gm)' : 'authoritative';
+    _set('_chosenSaveSlot', _ch);
+    _set('_lxpsAuthoritativeLoad', true);
+    _set('_lxpsAuthoritativeGmFresh', _gmFresh);
+    _set('_lxpsAuthoritativeData', _main);
+    if(apply){ try{ console.log('[權威下載 v3.16.90] 採主檔', { gmFresh:_gmFresh, mainTimeFresh:_mainTimeFresh, mainSavedAt:_mainSavedAt, mainUC:_mainUC, mainML:_mainML, slotSavedMax:_slotSavedMax, mainRA:_mainRA }); }catch(_eL){} }
+    var _flooredMain = _main;
+    try{
+      if(typeof window._lxpsHeroFloorOntoMain === 'function'){
+        _flooredMain = window._lxpsHeroFloorOntoMain(_main, [_live, _safe], (_main && typeof _main._lastResetAt === 'number') ? _main._lastResetAt : 0) || _main;
+      }
+    }catch(_eFloor){ _flooredMain = _main; }
+    _set('_lxpsAuthoritativeData', _flooredMain);
+    _set('_lxpsAuthoritativeDataUid', uid);
+    return { data: _flooredMain, chosen: _ch, authoritative: true, gmFresh: _gmFresh };
+  }
+  if(typeof window._lxpsMergeSlots === 'function' && _slots3.length > 1){
+    _set('_chosenSaveSlot', 'merged(floor)');
+    if(apply){ try{ console.log('[權威下載 v3.16.90] 主檔過時/某槽更新 → 合併保底(零遺失)', { mainTimeFresh:_mainTimeFresh, mainSavedAt:_mainSavedAt, slotSavedMax:_slotSavedMax, mainUC:_mainUC, mainML:_mainML, liveUC:_flUnlocked(_live), safeUC:_flUnlocked(_safe) }); }catch(_eL2){} }
+    var _mergedData = window._lxpsMergeSlots(_slots3);
+    return { data: _mergedData || _slots3[0], chosen: 'merged(floor)', authoritative: false, gmFresh: false };
+  }
+  var _ch1 = (_live ? 'live' : (_safe ? 'safe' : 'legacy'));
+  _set('_chosenSaveSlot', _ch1);
+  return { data: _slots3[0], chosen: _ch1, authoritative: false, gmFresh: false };
+};
+
+// ★★ v5.706.0 查詢核心 — 「學生登入後畫面上看到哪些英雄」模擬(GM 用;純計算,不讀本機、不寫任何東西) ★★
+//   照學生登入順序跑:① _lxpsChooseLoadData(選哪份存檔,同一支)→ ② _lxpsHeroLedgerReconcile(永久擁有證明對帳,以學生身分跑)
+//   → ③ _applySafeData 的英雄段(v3.15.83 幻影救回、紀錄合併、證明載入、等級表採字串版)→ ④ advGetUnlockedHeroes 的
+//   自癒/紀錄救援/回收過濾 → ⑤ UR 最後防線(_lxpsURGuardEvalPure,同一支)。
+//   ③④ 是登入程式裡的內嵌段落,這裡逐步照抄(改那邊要一起改;第三階段收掉舊守門後只剩一套)。
+//   假設「學生在一台乾淨的平板登入」:沒有本機清單、待同步佇列、暫扣名單(學生自己那台可能多看到本機殘留)。
+//   trace 步驟代號:recon_add 對帳補回、recon_drop 對帳拿掉、ph83 載入幻影救回(等級>1或裝至寶)、heal_own 本人紀錄補回、
+//   heal_ledger 擁有證明補回、heal_lv 等級表補回、heal_hist 紀錄救援補回、hide_audit 審查回收隱藏、hide_ur UR 暫扣、protag 主角
+window._lxpsStudentViewSim = function(main, live, safe, uid, ctx){
+  ctx = ctx || {};
+  var C = function(x){ return x ? JSON.parse(JSON.stringify(x)) : null; };
+  var u12 = String(uid || '').slice(0, 12);
+  var T = {}; var tr = function(n, s){ (T[n] = T[n] || []).push(s); };
+  var isPHN = function(n){ try{ if(typeof _PLAYER_HERO_NAMES === 'undefined' || !_PLAYER_HERO_NAMES) return true; return _PLAYER_HERO_NAMES.has(n); }catch(_){ return true; } };
+  var isUR = function(n){ try{ return typeof window._lxpsIsUR === 'function' && !!window._lxpsIsUR(n); }catch(_){ return false; } };
+  var pObj = function(d, k){ try{ if(typeof d[k + '_s'] === 'string' && d[k + '_s']){ var p = JSON.parse(d[k + '_s']); if(p && typeof p === 'object' && !Array.isArray(p)) return p; } if(d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) return d[k]; }catch(_){} return {}; };
+  var ur = { on: false, bad: [], ok: {}, exd: [], countPass: [], rw: null };
+  // ① 選哪份存檔(三槽各拷一份;學生端對帳用的就是同一批物件)
+  var m = C(main), l = C(live), s = C(safe);
+  var pick = window._lxpsChooseLoadData(m, l, s, uid, false);
+  var data = pick.data;
+  if(!data) return { chosen: pick.chosen, list: [], trace: T, levels: {}, hist: [], L: { h: {} }, data: null, ur: ur, recon: null };
+  var grant = (typeof window._lxpsURGrantFromDoc === 'function') ? window._lxpsURGrantFromDoc(ctx.grantDoc, uid) : null;
+  var medals = pObj(data, 'playerMedals');
+  var evHist = [];
+  var EVM = { '小力':'unlock_xiaoli', '幼兒園小孩':'unlock_kid', '機關王雙人組':'unlock_gm' };
+  var evtOk = function(n){   // 同 _advHasEventUnlockEvidence,改看這位學生的獎章與紀錄
+    try{
+      if(typeof EVENT_ONLY_HEROES === 'undefined' || !EVENT_ONLY_HEROES || !EVENT_ONLY_HEROES.has(n)) return true;
+      if(EVM[n] && medals[EVM[n]]) return true;
+      if(evHist.some(function(r){ return r && r.hero === n; })) return true;
+      return false;
+    }catch(_){ return true; }
+  };
+  // ② 永久擁有證明對帳(學生身分;GM 自己的對帳報告不被蓋掉)
+  var rep0 = window._lxpsHeroLedgerReport, recon = null;
+  try{
+    window._lxpsHeroLedgerReport = null;
+    data = window._lxpsHeroLedgerReconcile(data, [m, l, s], uid, { asStudent: true, urGrant: grant, evtOk: evtOk }) || data;
+    recon = window._lxpsHeroLedgerReport || null;
+  }finally{ window._lxpsHeroLedgerReport = rep0; }
+  if(recon){ (recon.added || []).forEach(function(n){ tr(n, 'recon_add'); }); (recon.removed || []).forEach(function(n){ tr(n, 'recon_drop'); }); }
+  // ③ _applySafeData 英雄段
+  try{ if(typeof window._lxpsSaveMigrate === 'function') data = window._lxpsSaveMigrate(data); }catch(_){}
+  var list = [];
+  if(Array.isArray(data.unlockedHeroes)){
+    // v3.15.83 幻影救回·分支前:雲端 heroLevels(物件版)等級>1 或身上裝至寶、不在清單、最近一筆紀錄不是刪除/回收 ⇒ 補進清單
+    var clv0 = (data.heroLevels && typeof data.heroLevels === 'object') ? data.heroLevels : {};
+    var eq0 = {};
+    try{ var t0 = (data.taiwanTreasureData && typeof data.taiwanTreasureData === 'object') ? data.taiwanTreasureData : null; if(t0) Object.keys(t0).forEach(function(id){ var t = t0[id]; if(t && t.equippedTo) eq0[t.equippedTo] = 1; }); }catch(_){}
+    try{ if(typeof data.taiwanTreasureData_s === 'string'){ var tp = JSON.parse(data.taiwanTreasureData_s); if(tp && typeof tp === 'object') Object.keys(tp).forEach(function(id){ var t = tp[id]; if(t && t.equippedTo) eq0[t.equippedTo] = 1; }); } }catch(_){}
+    var rec0 = {};
+    try{ if(Array.isArray(data._heroUnlockHistory)) data._heroUnlockHistory.forEach(function(e){ if(e && e.name){ if(!rec0[e.name] || (e.at || 0) >= rec0[e.name].at) rec0[e.name] = { at: (e.at || 0), source: e.source || '' }; } }); }catch(_){}
+    var cand0 = [];
+    Object.keys(clv0).forEach(function(n){ if(typeof clv0[n] === 'number' && clv0[n] > 1 && cand0.indexOf(n) < 0) cand0.push(n); });
+    Object.keys(eq0).forEach(function(n){ if(n && cand0.indexOf(n) < 0) cand0.push(n); });
+    var uSet0 = {}; data.unlockedHeroes.forEach(function(n){ uSet0[n] = 1; });
+    cand0.forEach(function(n){
+      if(uSet0[n] || !isPHN(n)) return;
+      var r = rec0[n];
+      if(r && (r.source === 'admin_delete' || r.source === 'audit_error_recovered')) return;
+      data.unlockedHeroes.push(n); uSet0[n] = 1; tr(n, 'ph83');
+    });
+    list = data.unlockedHeroes.slice();   // 乾淨平板:本機清單不是這位同學的 ⇒ 用雲端清單
+  }
+  // 紀錄合併:雲端那份只留本人(或沒戳記);at|name 去重、依時間排、留最近 200 筆
+  var hc = Array.isArray(data._heroUnlockHistory) ? data._heroUnlockHistory : [];
+  hc = hc.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== u12); });
+  var seen = {}, hm = [];
+  hc.forEach(function(e){ if(!e || typeof e !== 'object' || !e.name || !e.at) return; var k = e.at + '|' + e.name; if(seen[k]) return; seen[k] = 1; hm.push(e); });
+  hm.sort(function(a, b){ return (a.at || 0) - (b.at || 0); });
+  var hist = hm.slice(-200);
+  evHist = hist;
+  // 證明載入(_lxpsHLHydrate):雲端證明＋折入合併後的紀錄
+  var cut = +data._lastResetAt || 0;
+  var L = window._lxpsHeroLedgerMerge([data.heroOwnLedger_s, null], u12, cut);
+  try{ window._lxpsHeroLedgerFoldHistory(L, hist, u12, cut, true); }catch(_){}
+  // 等級表:字串版優先(v3.15.96);乾淨平板本機沒有等級 ⇒ 只收雲端 >0 的
+  var lsrc = (data.heroLevels && typeof data.heroLevels === 'object') ? data.heroLevels : null;
+  try{ if(typeof data.heroLevels_s === 'string'){ var hs = JSON.parse(data.heroLevels_s); if(hs && typeof hs === 'object' && !Array.isArray(hs)) lsrc = hs; } }catch(_){}
+  var lv = {};
+  if(lsrc) Object.keys(lsrc).forEach(function(n){ var c = lsrc[n] || 0; if(c > 0) lv[n] = c; });
+  if(lsrc) list.forEach(function(n){ if(n && isPHN(n) && !(lv[n] > 0)) lv[n] = 1; });   // v3.15.41 補 Lv1
+  // ④ advGetUnlockedHeroes
+  var set = {}; list.forEach(function(n){ set[n] = 1; });
+  var add = function(n, why){ if(set[n]) return; set[n] = 1; list.push(n); tr(n, why); };
+  var latest = {}, ownRec = {}, del = {}, own = {};
+  hist.forEach(function(r){
+    if(!r || !r.name) return;
+    var at = Number(r.at) || 0;
+    if(!(r.name in latest) || at >= latest[r.name].at) latest[r.name] = { at: at, source: r.source || '' };
+    if(r.source !== 'admin_delete' && _advHistMine(r, u12)) ownRec[r.name] = true;
+  });
+  Object.keys(latest).forEach(function(n){ if(latest[n].source === 'admin_delete' || latest[n].source === 'audit_error_recovered') del[n] = 1; });
+  Object.keys(ownRec).forEach(function(n){ if(!del[n]) own[n] = 1; });
+  Object.keys(own).forEach(function(n){ if(!n || set[n] || del[n] || !isPHN(n) || !evtOk(n)) return; add(n, 'heal_own'); });
+  Object.keys(L.h).filter(function(n){ return window._lxpsHeroLedgerOwned(L, n); }).forEach(function(n){ if(!n || set[n] || !isPHN(n) || !evtOk(n)) return; add(n, 'heal_ledger'); });
+  var initH = Array.isArray(window._ARENA_INITIAL_HEROES) ? window._ARENA_INITIAL_HEROES : [];
+  Object.keys(lv).forEach(function(n){
+    if(!n || set[n]) return;
+    if((lv[n] || 0) <= 0) return;
+    if((lv[n] || 0) <= 1 && !own[n] && initH.indexOf(n) < 0) return;
+    if(del[n]) return;
+    if(window._lxpsHeroLedgerRemoved(L, n)) return;
+    if(!evtOk(n)) return;
+    if(isPHN(n)) add(n, 'heal_lv');
+  });
+  // 紀錄救援(v3.13.93):最後一筆不是刪除、戳記等於本人的取得紀錄 ⇒ 補回
+  var lt = {};
+  hist.forEach(function(e){
+    if(!e || !e.name) return;
+    var isDel = (e.source === 'admin_delete' || e.source === 'audit_error_recovered');
+    if(!isDel){ if(!u12 || !e.uid || e.uid !== u12) return; }
+    var at = e.at || 0;
+    if(!lt[e.name] || at >= lt[e.name].at) lt[e.name] = { at: at, isDelete: isDel };
+  });
+  Object.keys(lt).forEach(function(n){ if(lt[n].isDelete || set[n]) return; if(isPHN(n)) add(n, 'heal_hist'); });
+  // 回收過濾(v3.16.19):最近一筆是 audit_error_recovered ⇒ 不顯示
+  var al = {};
+  hist.forEach(function(r){ if(!r || !r.name) return; var at = Number(r.at) || 0; if(!(r.name in al) || at >= al[r.name].at) al[r.name] = { at: at, source: r.source || '' }; });
+  list = list.filter(function(n){ if(al[n] && al[n].source === 'audit_error_recovered'){ tr(n, 'hide_audit'); return false; } return true; });
+  // ⑤ UR 最後防線(老師直接發放名單文件存在 ⇒ 學生端防線是開的;張數從主檔算,同學生端 _rwLoad)
+  try{
+    if(ctx.grantDoc && typeof window._lxpsURGuardEvalPure === 'function'){
+      ur.on = true;
+      var urs = list.filter(isUR);
+      if(urs.length){
+        var rw = window._lxpsURRwFromDoc(main, uid);
+        var ex = Object.assign({}, window._lxpsURGuardExtra || {}, grant || {});
+        var r = window._lxpsURGuardEvalPure({ uid: uid, urs: urs, names: urs, hist: hist, ledger: L, extra: ex, rw: rw });
+        ur.bad = r.bad.slice(); ur.ok = r.ok || {}; ur.exd = r.exd || []; ur.countPass = r.countPass || []; ur.rw = rw;
+        list = list.filter(function(n){ if(r.bad.indexOf(n) >= 0){ tr(n, 'hide_ur'); return false; } return true; });
+      }
+    }
+  }catch(_eU){ ur.err = String((_eU && _eU.message) || _eU); }
+  try{ if(window._protagHeroOpenForMe && window._protagHeroOpenForMe() && window._PROTAG_HERO_NAME && list.indexOf(window._PROTAG_HERO_NAME) < 0){ list.push(window._PROTAG_HERO_NAME); tr(window._PROTAG_HERO_NAME, 'protag'); } }catch(_){}
+  return { chosen: pick.chosen, list: list, trace: T, levels: lv, hist: hist, L: L, data: data, ur: ur, recon: recon };
+};
 
 // ★ v5.687.0(學生回報主管;老師 12-10「徐睿杰的主遊戲多出了哪吒 他說不是他的」)— 取得紀錄是不是本人的
 //   有戳記 ⇒ 是本帳號才算;沒戳記 ⇒ 只有 9/15(開始蓋戳記)前的舊紀錄才算(共用平板別人留下的不再補出英雄)。
@@ -33965,86 +34212,9 @@ window.gameCloudLoad = async function(uid) {
       //      就一律合併保底 → 任何維度的新進度都不會被過時主檔蓋掉(真正零遺失);_gmFresh(GM 剛操作)仍照舊優先採權威。
       //   _dataSummary 優先(與守門同口徑·已過 _PLAYER_HERO_NAMES);無摘要時退回解析 unlockedHeroes/heroLevels。
       // ════════════════════════════════════════════════════════════════════
-      var _flUnlocked = function(d){
-        if(!d || typeof d !== 'object') return 0;
-        if(d._dataSummary && typeof d._dataSummary.unlockedCount === 'number') return d._dataSummary.unlockedCount;
-        try{
-          if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes.length;
-          if(typeof d.unlockedHeroes_s === 'string'){ var p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p.length; }
-        }catch(_e1){}
-        return 0;
-      };
-      var _flMaxLv = function(d){
-        if(!d || typeof d !== 'object') return 0;
-        if(d._dataSummary && typeof d._dataSummary.maxHeroLv === 'number') return d._dataSummary.maxHeroLv;
-        var mx = 0;
-        try{
-          var hl = null;
-          if(typeof d.heroLevels_s === 'string'){ var ph = JSON.parse(d.heroLevels_s); if(ph && typeof ph === 'object' && !Array.isArray(ph)) hl = ph; }
-          if((!hl) && d.heroLevels && typeof d.heroLevels === 'object' && !Array.isArray(d.heroLevels)) hl = d.heroLevels;
-          if(hl){ for(var k in hl){ var v = +hl[k]; if(!isNaN(v) && v > mx) mx = v; } }
-        }catch(_e2){}
-        return mx;
-      };
-      window._lxpsAuthoritativeLoad = false;
-      window._lxpsAuthoritativeGmFresh = false;
-      window._lxpsAuthoritativeData = null;
-      var _mainRA  = (_main && typeof _main._authoritativeRestoreAt === 'number') ? _main._authoritativeRestoreAt : 0;
-      var _liveSv  = (_live && typeof _live.savedAt === 'number') ? _live.savedAt : 0;
-      var _safeSv  = (_safe && typeof _safe.savedAt === 'number') ? _safe.savedAt : 0;
-      var _slotSavedMax = Math.max(_liveSv, _safeSv);
-      // ★ v3.16.90 — 主檔自己的存檔時戳(每次存檔由 _buildSafeData 寫入主檔,與兩槽同一份 data)。
-      var _mainSavedAt = (_main && typeof _main.savedAt === 'number') ? _main.savedAt : 0;
-      var _gmFresh = !!_main && _mainRA > 0 && _mainRA > _slotSavedMax;
-      // ★ v3.16.90 —「主檔時間新鮮度」零風險地板:主檔 savedAt ≥ 兩槽最新 savedAt
-      //   = 主檔是最近(或同時)存的 → 不可能漏掉任一槽更新的進度(含知識幣/至寶/小幅升級等
-      //     _anySlotRicher 量不到的維度)→ 採權威完全安全。反之主檔 savedAt 落後某槽(該次存檔
-      //     主檔寫入延遲/失敗、槽卻寫成功)→ 主檔可能過時 → 不採權威,改合併保底,絕不遺失任何進度。
-      var _mainTimeFresh = !!_main && _mainSavedAt >= _slotSavedMax;
-      var _mainUC  = _flUnlocked(_main), _mainML = _flMaxLv(_main);
-      var _anySlotRicher = [_live, _safe].some(function(s){
-        if(!s || typeof s !== 'object') return false;
-        /* ★ v5.371.0 — 凍結的舊 safe 裡「已刪/無本帳號證明」的英雄不算更豐富(否則每次登入都被迫走三槽聯集,老師刪的英雄跟著被帶回) */
-        try{
-          if(typeof window._lxpsSlotRicherThanMain === 'function'){
-            var _rv = window._lxpsSlotRicherThanMain(s, _main, uid);
-            if(_rv === true || _rv === false) return _rv;
-          }
-        }catch(_eRich){}
-        return (_flUnlocked(s) - _mainUC) >= 1 || (_flMaxLv(s) - _mainML) >= 3;
-      });
-      var _slots3 = [_live, _safe, _main].filter(function(d){ return d && typeof d === 'object'; });
-      if(_slots3.length === 0) return null;   // 三槽都不存在 → 新玩家
-      if(_main && (_gmFresh || (_mainTimeFresh && !_anySlotRicher))){
-        // ★ 權威:直接採主檔,不合併(殘槽幻影無法復活)
-        window._chosenSaveSlot = _gmFresh ? 'authoritative(gm)' : 'authoritative';
-        window._lxpsAuthoritativeLoad = true;
-        window._lxpsAuthoritativeGmFresh = _gmFresh;
-        window._lxpsAuthoritativeData = _main;
-        try{ console.log('[權威下載 v3.16.90] 採主檔', { gmFresh:_gmFresh, mainTimeFresh:_mainTimeFresh, mainSavedAt:_mainSavedAt, mainUC:_mainUC, mainML:_mainML, slotSavedMax:_slotSavedMax, mainRA:_mainRA }); }catch(_eL){}
-        // ★ v3.16.94 — 練英雄保底(問題3):主檔權威為底,把「有投資證據且未被刪、來自 reset 之後槽」的
-        //   slot-unique 已練英雄 union 補回(逐鍵 max 養成·純加不減)→ 防權威下載靜默丟失槽獨有已練英雄/降等。
-        //   cutoff = 主檔 _lastResetAt(reset 清掉的槽英雄不復活);全程 try-catch,任何錯誤回原主檔(絕不讓登入更糟)。
-        var _flooredMain = _main;
-        try{
-          if(typeof window._lxpsHeroFloorOntoMain === 'function'){
-            _flooredMain = window._lxpsHeroFloorOntoMain(_main, [_live, _safe], (_main && typeof _main._lastResetAt === 'number') ? _main._lastResetAt : 0) || _main;
-          }
-        }catch(_eFloor){ _flooredMain = _main; }
-        window._lxpsAuthoritativeData = _flooredMain;
-        window._lxpsAuthoritativeDataUid = uid;   // ★ v5.677.0 記下這份權威資料是誰的(下面三槽歸一寫入前比對)
-        return _flooredMain;
-      }
-      // ★ 主檔缺、主檔時間落後某槽(_mainTimeFresh=false·該次主檔存檔延遲/失敗、槽卻寫成功)、或某槽英雄更豐富 → 合併保底,只增不減不遺失
-      if(typeof window._lxpsMergeSlots === 'function' && _slots3.length > 1){
-        window._chosenSaveSlot = 'merged(floor)';
-        try{ console.log('[權威下載 v3.16.90] 主檔過時/某槽更新 → 合併保底(零遺失)', { mainTimeFresh:_mainTimeFresh, mainSavedAt:_mainSavedAt, slotSavedMax:_slotSavedMax, mainUC:_mainUC, mainML:_mainML, liveUC:_flUnlocked(_live), safeUC:_flUnlocked(_safe) }); }catch(_eL2){}
-        var _mergedData = window._lxpsMergeSlots(_slots3);
-        return _mergedData || _slots3[0];
-      }
-      // 只有一槽 或 合併函式未載入 → 用該槽(向後相容)
-      window._chosenSaveSlot = (_live ? 'live' : (_safe ? 'safe' : 'legacy'));
-      return _slots3[0];
+      // ★ v5.706.0 查詢核心:選檔邏輯搬到 window._lxpsChooseLoadData(學生登入與 GM 查詢核心共用同一段,一字未改)
+      var _pickL = window._lxpsChooseLoadData(_main, _live, _safe, uid, true);
+      return _pickL.data;
     } else if(window._fbLoad){
       // _fbLoadSlot 未就緒的退化路徑:只讀主文件(向後相容)
       window._chosenSaveSlot = 'legacy';

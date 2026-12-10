@@ -3429,6 +3429,7 @@ async function _showAdminStatsPanelImpl(){
           <input id="_admin-stuasset-input" type="text" placeholder="姓名或班級座號(也可貼 email)" autocomplete="off"
             style="flex:1;min-width:200px;min-height:44px;padding:8px 12px;font-size:17px;background:rgba(20,20,30,0.9);border:1.5px solid rgba(130,190,255,0.5);color:#fff;border-radius:8px;font-family:inherit;box-sizing:border-box;">
           <button id="_admin-stuasset-go" type="button" style="min-height:44px;padding:8px 22px;font-size:16px;font-weight:800;background:rgba(130,190,255,0.22);border:2px solid #82beff;color:#e6f2ff;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🔍 查詢</button>
+          <button id="_admin-stuasset-scan" type="button" title="v5.706.0 查詢核心:全校每位學生都比一次「學生畫面」和「舊總覽」(只讀不寫)" style="min-height:44px;padding:8px 16px;font-size:15px;font-weight:800;background:rgba(255,200,90,0.15);border:2px solid #e0b050;color:#ffe9b8;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🏫 全校比對</button>
         </div>
         <div id="_admin-stuasset-cands" style="display:none;margin-bottom:10px;"></div>
         <div id="_admin-stuasset-result" style="display:none;font-size:14px;color:#dde;line-height:1.6;"></div>
@@ -19936,11 +19937,12 @@ async function _showAdminStatsPanelImpl(){
       var _cands = document.getElementById('_admin-stuasset-cands');
       var _out = document.getElementById('_admin-stuasset-result');
       if(!_in || !_go || !_out || !_cands) return;
-      var _cur = { uid:'', label:'', view:null, filter:'' };
+      var _cur = { uid:'', label:'', view:null, filter:'', core:null, coreAll:false };   /* ★ v5.706.0 core = 查詢核心結果 */
       function _esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
       function _d(at){ if(!at) return '—'; try{ var d = new Date(+at); var p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }catch(_){ return '—'; } }
       function _btn(txt, attrs, bg, bd, col){ return '<button type="button" ' + attrs + ' style="min-height:40px;padding:4px 12px;font-size:14px;font-weight:700;background:' + bg + ';border:1.5px solid ' + bd + ';color:' + col + ';border-radius:8px;cursor:pointer;font-family:inherit;">' + txt + '</button>'; }
-      var SRC_TXT = { admin_grant:'老師發放/救援', admin_restore:'老師還原', audit_auto_restored:'系統還原', ticket_ur_swap:'UR 替換卷', ticket_ssr_swap:'SSR 替換券', ticket_sr_swap:'SR 替換券', summon:'召喚', gacha:'召喚', slot_recover:'跨平板補回', legacy_owned:'舊英雄(新版前就有)', seen:'看見持有', migration_seal:'舊資料封存', player_confirmed:'學生確認', audit_verified:'稽核確認', pollution_attrib:'老師裁定正式解鎖(舊版汙染)' };
+      var SRC_TXT = { admin_grant:'老師發放/救援', admin_restore:'老師還原', audit_auto_restored:'系統還原', ticket_ur_swap:'UR 替換卷', ticket_ssr_swap:'SSR 替換券', ticket_sr_swap:'SR 替換券', summon:'召喚', gacha:'召喚', slot_recover:'跨平板補回', legacy_owned:'舊英雄(新版前就有)', seen:'看見持有', migration_seal:'舊資料封存', player_confirmed:'學生確認', audit_verified:'稽核確認', pollution_attrib:'老師裁定正式解鎖(舊版汙染)',
+        admin_delete:'老師刪除', audit_error_recovered:'審查回收/學生按不是我的', legacy_grandfather:'舊英雄補蓋歸屬', ticket_ur_pick:'UR 自選卷', ticket_ssr_pick:'SSR 自選卷', compensation:'老師補償' };   /* ★ v5.706.0 查詢核心用到的來源也翻成中文 */
       function _srcTxt(s){ s = String(s || ''); return SRC_TXT[s] || s || '—'; }
       function _bpName(k){ try{ if(typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[k]) return (BACKPACK_ITEM_DEF[k].icon || '') + BACKPACK_ITEM_DEF[k].name; }catch(_){} return k; }
       function _resolve(s){
@@ -19951,6 +19953,67 @@ async function _showAdminStatsPanelImpl(){
         return Promise.resolve(window._fbAdminFindPlayersByName(s)).then(function(r){ return (r && r.players) || []; });
       }
       function _labelOf(p){ return (p.name || p.displayName || p.nickname || '') + (p.email ? ('(' + p.email + ')') : ''); }
+      // ★★ v5.706.0 查詢核心並排(學生回報主管;老師 12-11「先做查詢核心」)★★
+      //   _gmAssetView:伺服器最新三份存檔＋跟學生登入同一套判斷 ⇒「學生畫面上真正看到什麼、為什麼」。
+      //   跟下面舊的總覽(GM 身分合併、至寶/背包只看主檔)不一樣的地方標紅。唯讀,不寫任何東西。
+      var WHY_TXT = { recon_add:'登入對帳補回(別份存檔有、有本人證明)', recon_drop:'登入對帳拿掉(主檔沒有、已刪或沒本人證明)',
+        ph83:'⚠ 載入時從等級表救回(等級>1 或裝至寶;沒看永久擁有證明)', heal_own:'本人取得紀錄補回', heal_ledger:'永久擁有證明補回',
+        heal_lv:'等級表補回(初始英雄/有本人紀錄)', heal_hist:'取得紀錄救援補回', hide_audit:'審查回收:不顯示', hide_ur:'🛡 UR 最後防線暫扣(學生看不到、不能用)', protag:'主角(每人都有)' };
+      var ST_TXT = { show:'✅ 看得到', held:'🛡 暫扣', audit:'🚫 回收隱藏', dropped:'— 對帳拿掉', removed:'🗑 已移除', gone:'— 沒有' };
+      var CHOSEN_TXT = { 'authoritative':'採主檔', 'authoritative(gm)':'採主檔(老師剛改過)', 'merged(floor)':'三份合併(主檔比別份舊)', live:'live', safe:'safe', legacy:'舊版', none:'沒有存檔' };
+      function _coreRowHtml(r){
+        var rc = (window._LXPS_GM_RAR_COLOR || {})[r.rarity] || '#bbb';
+        var why = (r.why || []).filter(function(w){ return w !== 'protag'; }).map(function(w){ return WHY_TXT[w] || w; }).join(' → ');
+        var ev = [];
+        ev.push('存檔清單:' + (r.inMain ? '主✓' : '主✗') + ' ' + (r.inLive ? 'live✓' : 'live✗') + ' ' + (r.inSafe ? 'safe✓' : 'safe✗'));
+        var g = r.ledger;
+        if(r.proof === 'removed' && g) ev.push('擁有證明:🗑 移除 ' + _srcTxt(g.rs) + ' ' + _d(g.r));
+        else if(r.proof === 'strong' && g) ev.push('擁有證明:✅ ' + _srcTxt(g.ls) + ' ' + _d(g.l));
+        else if(r.proof === 'weak' && g) ev.push('擁有證明:☑ 看見持有 ' + _d(g.w));
+        else ev.push('擁有證明:⚠ 沒有');
+        if(r.lastRec) ev.push('最近紀錄:' + _srcTxt(r.lastRec.source) + ' ' + _d(r.lastRec.at) + (r.lastRec.mine ? '' : '(不是本人)'));
+        if(r.ur){ var u = []; if(r.onGrant) u.push('在老師名單'); if(r.countPass) u.push('靠張數放行'); if(r.exd) u.push('老師發過、後來明確刪掉'); if(r.urOk && !r.countPass) u.push('有正規來源'); ev.push('UR:' + (u.join('、') || '查不到正規來源')); }
+        var bg = r.diff ? 'rgba(150,30,30,0.45)' : (r.st === 'held' ? 'rgba(120,90,20,0.35)' : 'rgba(255,255,255,0.04)');
+        return '<tr style="background:' + bg + ';">'
+          + '<td style="padding:4px 6px;white-space:nowrap;"><span style="font-size:11px;font-weight:900;color:' + rc + ';">' + _esc(r.rarity) + '</span> <b style="color:' + rc + ';">' + _esc(r.name) + '</b>' + (r.lv ? ' <span style="color:#9ab;">Lv' + r.lv + '</span>' : '') + '</td>'
+          + '<td style="padding:4px 6px;white-space:nowrap;">' + (ST_TXT[r.st] || r.st) + '</td>'
+          + '<td style="padding:4px 6px;white-space:nowrap;">' + (r.oldShow ? '✅ 有' : '— 沒有') + (r.diff ? ' <b style="color:#ff8080;">≠</b>' : '') + '</td>'
+          + '<td style="padding:4px 6px;font-size:12.5px;color:#ffd9a0;">' + _esc(why || '—') + '</td>'
+          + '<td style="padding:4px 6px;font-size:12px;color:#bcc;">' + _esc(ev.join(' ・ ')) + '</td></tr>';
+      }
+      function _coreHtml(){
+        var c = _cur.core;
+        var box = '<div style="padding:10px 12px;margin-bottom:12px;background:rgba(40,30,10,0.45);border:2px solid #e0b050;border-radius:10px;">'
+          + '<div style="font-size:17px;font-weight:900;color:#ffe9b8;">🔬 查詢核心:學生畫面上真正看到的(v5.706.0・唯讀)</div>';
+        if(!c) return '';
+        if(c === 'loading') return box + '<div style="color:#ccd;margin-top:6px;">⏳ 從伺服器讀三份存檔,照學生登入的步驟算一次…</div></div>';
+        if(c.err) return box + '<div style="color:#ff8080;margin-top:6px;">查詢核心讀取失敗:' + _esc(c.err) + '</div></div>';
+        var heldN = c.rows.filter(function(r){ return r.st === 'held'; }).length;
+        var dRows = c.rows.filter(function(r){ return r.diff; });
+        var html = box + '<div style="font-size:13px;color:#ccb;margin:4px 0 6px;">學生登入會用:<b style="color:#fff;">' + _esc(CHOSEN_TXT[c.chosen] || c.chosen) + '</b> ・ 假設在一台乾淨的平板登入(學生自己那台可能多看到本機殘留)。下面「舊總覽」= 這頁下方原本的英雄清單。</div>'
+          + '<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:15px;margin-bottom:6px;">'
+          + '<span>學生畫面英雄 <b style="color:#fff;">' + c.nShow + '</b> 隻</span><span>舊總覽 <b style="color:#fff;">' + c.nOld + '</b> 隻</span><span>主檔清單 <b style="color:#fff;">' + c.nMain + '</b> 隻</span>'
+          + '<span>不一樣 <b style="color:' + (c.nDiff ? '#ff8080' : '#9fffc0') + ';">' + c.nDiff + '</b> 項</span>'
+          + '<span>UR 暫扣 <b style="color:' + (heldN ? '#ffcf7a' : '#9fffc0') + ';">' + heldN + '</b> 隻</span>'
+          + (c.ur && c.ur.n != null ? '<span>UR 張數 收到 ' + c.ur.n + '・背包未用 ' + c.ur.u + '</span>' : '')
+          + '</div>';
+        var show = c.rows.filter(function(r){ return _cur.coreAll || r.diff || r.st === 'held' || (r.why || []).some(function(w){ return w !== 'protag'; }) || (r.show && r.proof === 'removed'); });
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+          + _btn(_cur.coreAll ? '只看要注意的' : ('看全部 ' + c.rows.length + ' 隻的證據'), 'data-sa-coreall="1"', 'rgba(255,255,255,0.08)', '#998', '#eed')
+          + '</div>';
+        if(!show.length) html += '<div style="color:#9fffc0;">✅ 學生畫面和舊總覽一樣,沒有被補回、暫扣或已移除卻看得到的英雄。</div>';
+        else {
+          html += '<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:13.5px;"><tr style="color:#ffe9b8;text-align:left;"><th style="padding:4px 6px;">英雄</th><th style="padding:4px 6px;">學生畫面</th><th style="padding:4px 6px;">舊總覽</th><th style="padding:4px 6px;">為什麼</th><th style="padding:4px 6px;">證據</th></tr>';
+          show.forEach(function(r){ html += _coreRowHtml(r); });
+          html += '</table></div>';
+        }
+        var td = c.treasures.filter(function(t){ return t.diff; }), kd = c.tickets.filter(function(t){ return t.diff; });
+        if(td.length) html += '<div style="margin-top:6px;color:#ff9a9a;">💠 至寶不一樣:' + td.map(function(t){ return _esc(t.name || t.id) + (t.inSim ? '(學生有、舊總覽沒列)' : '(舊總覽有、學生讀進來的存檔沒有)'); }).join('、') + '</div>';
+        if(kd.length) html += '<div style="margin-top:6px;color:#ff9a9a;">🎟 券數量不一樣(學生讀進來的存檔/主檔):' + kd.map(function(t){ return _esc(_bpName(t.id)) + ' ' + t.sim + '/' + t.old; }).join('、') + '</div>';
+        if(c.coins && c.coins.sim !== c.coins.old) html += '<div style="margin-top:6px;color:#ff9a9a;">💰 知識幣不一樣(學生讀進來的存檔/主檔):' + c.coins.sim + '/' + c.coins.old + '</div>';
+        html += '<div style="margin-top:6px;font-size:12px;color:#998;">紅底 = 學生畫面跟舊總覽不一樣;黃底 = UR 暫扣。「權狀」(資產保險箱)在根治第一階段才會加進來。</div></div>';
+        return html;
+      }
       function _render(){
         var v = _cur.view; if(!v) return;
         var RANK = { UR:0, SSR:1, SR:2, R:3 };
@@ -19972,6 +20035,7 @@ async function _showAdminStatsPanelImpl(){
           + _btn('📜 看活動記錄', 'data-sa-jump="activity"', 'rgba(120,180,255,0.15)', '#78b4ff', '#dbe9ff')
           + _btn('🔄 重新讀取', 'data-sa-reload="1"', 'rgba(255,255,255,0.08)', '#889', '#ddd')
           + '</div></div>';
+        html += _coreHtml();   /* ★ v5.706.0 查詢核心:學生畫面模擬 vs 舊總覽 */
         if(pend.length){
           html += '<div style="padding:8px 12px;margin-bottom:10px;background:rgba(120,30,30,0.35);border:1px solid #c66;border-radius:8px;color:#ffd0d0;">⚠ 有 ' + pend.length + ' 隻是老師刪過、又被舊平板寫回來的:<b>' + pend.map(function(h){ return _esc(h.name); }).join('、') + '</b>。學生下次登入會自動刪掉,不用處理;如果是誤刪,直接按該英雄的「🛟 救援」。</div>';
         }
@@ -20026,10 +20090,14 @@ async function _showAdminStatsPanelImpl(){
         }
       }
       function _load(uid, label){
-        _cur.uid = uid; _cur.label = label || ''; _cur.view = null;
+        _cur.uid = uid; _cur.label = label || ''; _cur.view = null; _cur.core = null;
         _out.style.display = 'block'; _out.innerHTML = '⏳ 讀取中…';
         if(typeof window._fbAdminStudentAssetView !== 'function'){ _out.innerHTML = '<span style="color:#ff8080;">game_cloud.js 還不是 v5.281.0,請先上傳再重新整理</span>'; return Promise.resolve(); }
-        return Promise.resolve(window._fbAdminStudentAssetView(uid)).then(function(v){ _cur.view = v; _render(); })['catch'](function(e){ _out.innerHTML = '<span style="color:#ff8080;">讀取失敗:' + _esc((e && e.message) || e) + '</span>'; });
+        // ★ v5.706.0 查詢核心同時讀(失敗不影響舊總覽)
+        var _coreP = (typeof window._gmAssetView === 'function') ? Promise.resolve(window._gmAssetView(uid)).then(function(c){ return c; }, function(e){ return { err: String((e && e.message) || e) }; }) : Promise.resolve(null);
+        _cur.core = (typeof window._gmAssetView === 'function') ? 'loading' : null;
+        _coreP.then(function(c){ if(_cur.uid !== uid) return; _cur.core = c; if(_cur.view) _render(); });
+        return Promise.resolve(window._fbAdminStudentAssetView(uid)).then(function(v){ if(_cur.uid !== uid) return; _cur.view = v; _render(); })['catch'](function(e){ _out.innerHTML = '<span style="color:#ff8080;">讀取失敗:' + _esc((e && e.message) || e) + '</span>'; });
       }
       function _search(){
         _cands.style.display = 'none'; _cands.innerHTML = '';
@@ -20047,6 +20115,75 @@ async function _showAdminStatsPanelImpl(){
       }
       _go.addEventListener('click', _search);
       _in.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); _search(); } });
+      // ★★ v5.706.0 🏫 全校比對(查詢核心;唯讀)— 每位學生跑一次 _gmAssetView,列出學生畫面跟舊總覽/主檔不一樣的人 ★★
+      var _scan = { busy:false, res:null };
+      var _scanBtn = document.getElementById('_admin-stuasset-scan');
+      function _nmList(a){ return (a || []).map(function(r){ return r.name + (r.lv ? ' Lv' + r.lv : '') + (r.ur ? '(UR)' : ''); }).join('、'); }
+      function _scanRender(){
+        var R = _scan.res; if(!R) return;
+        var S = R.students.map(function(x, i){ x._i = i; return x; }).filter(function(x){ return x.shownRemoved.length || x.held.length || x.onlyNew.length || x.onlyOld.length || x.hiddenFromMain.length || x.tDiff.length || x.kDiff.length || (x.coins && x.coins.sim !== x.coins.old); });
+        S.sort(function(a, b){ return (b.shownRemoved.length - a.shownRemoved.length) || (b.held.length - a.held.length) || (b.onlyNew.length + b.onlyOld.length - a.onlyNew.length - a.onlyOld.length); });
+        var C = R.counts || {};
+        var html = '<div style="padding:10px 12px;background:rgba(40,30,10,0.45);border:2px solid #e0b050;border-radius:10px;">'
+          + '<div style="font-size:17px;font-weight:900;color:#ffe9b8;">🏫 全校查詢核心比對(v5.706.0・唯讀・' + _d(R.at) + ')</div>'
+          + '<div style="font-size:14px;color:#dde;margin:6px 0;line-height:1.7;">比了 <b>' + R.total + '</b> 位' + (R.errors.length ? ('(' + R.errors.length + ' 位讀取失敗)') : '') + ':'
+          + '<br>・🗑 永久擁有證明是「已移除」、學生畫面卻看得到:<b style="color:#ff8080;">' + (C.shownRemoved || 0) + '</b> 位'
+          + '<br>・🛡 UR 暫扣(學生看不到,舊總覽卻當成有):<b style="color:#ffcf7a;">' + (C.held || 0) + '</b> 位'
+          + '<br>・學生畫面有、舊總覽沒列:<b>' + (C.onlyNew || 0) + '</b> 位 ・ 舊總覽有、學生畫面沒有:<b>' + (C.onlyOld || 0) + '</b> 位'
+          + '<br>・主檔清單有、學生畫面沒有:<b>' + (C.hiddenFromMain || 0) + '</b> 位 ・ 學生讀進來的存檔跟主檔的至寶/券不一樣:<b>' + ((C.tDiff || 0) + (C.kDiff || 0)) + '</b> 位</div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' + _btn('⬇ 下載報告(文字檔,只有暱稱)', 'data-sa-scandl="1"', 'rgba(255,255,255,0.08)', '#998', '#eed') + '</div>';
+        if(!S.length) html += '<div style="color:#9fffc0;">✅ 全校學生畫面跟舊總覽都一樣。</div>';
+        S.forEach(function(x){
+          var lines = [];
+          if(x.shownRemoved.length) lines.push('<span style="color:#ff8080;">🗑 已移除卻看得到:' + _esc(_nmList(x.shownRemoved)) + '</span>');
+          if(x.held.length) lines.push('<span style="color:#ffcf7a;">🛡 UR 暫扣:' + _esc(_nmList(x.held)) + '</span>');
+          var _srN = x.shownRemoved.map(function(r){ return r.name; });
+          var on = x.onlyNew.filter(function(r){ return _srN.indexOf(r.name) < 0; });
+          if(on.length) lines.push('學生畫面多:' + _esc(_nmList(on)));
+          var oo = x.onlyOld.filter(function(r){ return r.st !== 'held'; });
+          if(oo.length) lines.push('舊總覽多:' + _esc(_nmList(oo)));
+          var hm = x.hiddenFromMain.filter(function(r){ return r.st !== 'held'; });
+          if(hm.length) lines.push('主檔有、畫面沒有:' + _esc(_nmList(hm)));
+          if(x.tDiff.length) lines.push('至寶不同:' + _esc(x.tDiff.map(function(t){ return t.name || t.id; }).join('、')));
+          if(x.kDiff.length) lines.push('券不同:' + _esc(x.kDiff.map(function(t){ return _bpName(t.id) + ' ' + t.sim + '/' + t.old; }).join('、')));
+          if(x.coins && x.coins.sim !== x.coins.old) lines.push('知識幣 讀進來' + x.coins.sim + '/主檔' + x.coins.old);
+          html += '<div style="padding:6px 10px;margin-bottom:5px;background:rgba(255,255,255,0.05);border-radius:8px;">'
+            + _btn('👤 ' + _esc(x.nick || '(沒暱稱)'), 'data-sa-loaduid="' + x._i + '"', 'rgba(130,190,255,0.15)', '#82beff', '#e6f2ff')
+            + ' <span style="font-size:12px;color:#998;">' + _esc(CHOSEN_TXT[x.chosen] || x.chosen) + '</span>'
+            + '<div style="font-size:13px;margin-top:4px;line-height:1.6;">' + lines.join('<br>') + '</div></div>';
+        });
+        html += '</div>';
+        _cur.uid = ''; _cur.view = null; _cur.core = null;
+        _out.style.display = 'block'; _out.innerHTML = html;
+      }
+      function _scanDownload(){
+        var R = _scan.res; if(!R) return;
+        var t = '全校查詢核心比對 v5.706.0 ' + _d(R.at) + '\n比了 ' + R.total + ' 位\n';
+        Object.keys(R.counts || {}).forEach(function(k){ t += k + ':' + R.counts[k] + '\n'; });
+        R.students.forEach(function(x){
+          var a = [];
+          if(x.shownRemoved.length) a.push('已移除卻看得到:' + _nmList(x.shownRemoved));
+          if(x.held.length) a.push('UR暫扣:' + _nmList(x.held));
+          if(x.onlyNew.length) a.push('畫面多:' + _nmList(x.onlyNew));
+          if(x.onlyOld.length) a.push('舊總覽多:' + _nmList(x.onlyOld));
+          if(x.hiddenFromMain.length) a.push('主檔有畫面沒有:' + _nmList(x.hiddenFromMain));
+          if(x.tDiff.length) a.push('至寶不同:' + x.tDiff.map(function(q){ return q.name || q.id; }).join('、'));
+          if(x.kDiff.length) a.push('券不同:' + x.kDiff.map(function(q){ return q.id + ' ' + q.sim + '/' + q.old; }).join('、'));
+          if(x.coins && x.coins.sim !== x.coins.old) a.push('知識幣 ' + x.coins.sim + '/' + x.coins.old);
+          if(a.length) t += '\n' + (x.nick || '(沒暱稱)') + '|' + (CHOSEN_TXT[x.chosen] || x.chosen) + '\n  ' + a.join('\n  ');
+        });
+        try{ var b = new Blob([t], { type:'text/plain;charset=utf-8' }); var u = URL.createObjectURL(b); var aa = document.createElement('a'); aa.href = u; aa.download = '全校查詢核心比對_' + new Date(R.at).toISOString().slice(0, 10) + '.txt'; document.body.appendChild(aa); aa.click(); setTimeout(function(){ try{ URL.revokeObjectURL(u); aa.remove(); }catch(_){} }, 2000); }catch(e){ alert('下載失敗:' + ((e && e.message) || e)); }
+      }
+      if(_scanBtn) _scanBtn.addEventListener('click', function(){
+        if(_scan.busy) return;
+        if(typeof window._gmAssetViewScanAll !== 'function'){ alert('查詢核心還沒載入,請重新整理(需要 v5.706.0)'); return; }
+        _scan.busy = true; _scanBtn.disabled = true;
+        _cands.style.display = 'none'; _out.style.display = 'block'; _out.innerHTML = '⏳ 全校比對中(只讀,不改任何資料)…';
+        Promise.resolve(window._gmAssetViewScanAll(function(done, total){ try{ _out.innerHTML = '⏳ 全校比對中(只讀,不改任何資料)… ' + done + ' / ' + total; }catch(_){} }))
+          .then(function(r){ _scan.res = r; _scanRender(); })
+          ['catch'](function(e){ _out.innerHTML = '<span style="color:#ff8080;">全校比對失敗:' + _esc((e && e.message) || e) + '</span>'; })
+          .then(function(){ _scan.busy = false; _scanBtn.disabled = false; });
+      });
       _cands.addEventListener('click', function(ev){
         var b = ev.target.closest && ev.target.closest('[data-sa-pick]'); if(!b || !_cands._ps) return;
         var p = _cands._ps[+b.getAttribute('data-sa-pick')]; if(!p) return;
@@ -20056,7 +20193,12 @@ async function _showAdminStatsPanelImpl(){
       function _ask(msg){ if(typeof window._lxpsGmConfirmP === 'function') return window._lxpsGmConfirmP(msg); return window._lxpsConfirm(msg); }   /* ★ v5.341.0 不用瀏覽器 confirm */
       _out.addEventListener('click', function(ev){
         var t = ev.target; if(!t || !t.closest) return;
+        // ★ v5.706.0 全校比對結果:點名字直接查那位學生;下載報告
+        var lu = t.closest('[data-sa-loaduid]');
+        if(lu){ var _sx = (_scan.res && _scan.res.students) ? _scan.res.students[+lu.getAttribute('data-sa-loaduid')] : null; if(_sx) _load(_sx.uid, _sx.nick); return; }
+        if(t.closest('[data-sa-scandl]')){ _scanDownload(); return; }
         var uid = _cur.uid; if(!uid) return;
+        if(t.closest('[data-sa-coreall]')){ _cur.coreAll = !_cur.coreAll; _render(); return; }
         var j = t.closest('[data-sa-jump]');
         if(j){
           var w = j.getAttribute('data-sa-jump');
