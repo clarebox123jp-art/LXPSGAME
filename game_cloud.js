@@ -33220,7 +33220,8 @@
         try{
           const snap = await getDoc(PRIV_DOC(uid));
           const m = snap.exists() ? ((snap.data() || {}).mzLv || null) : null;
-          return { xp: (m && m.xp && typeof m.xp === 'object') ? m.xp : {} };
+          const q = snap.exists() ? ((snap.data() || {}).mzPts || null) : null;   // ★ v5.710.0 素質點數分配
+          return { xp: (m && m.xp && typeof m.xp === 'object') ? m.xp : {}, pts: (q && q.p && typeof q.p === 'object') ? q.p : null, ptsAt: (q && Number(q.at)) || 0 };
         }catch(e){ console.warn('[幻境等級] 讀取失敗', e); return null; }
       }
       async function mzLvAdd(id, gains, capXp){
@@ -33252,7 +33253,26 @@
         }catch(e){ console.warn('[幻境等級] 入帳失敗', e); return { ok: false, reason: 'error' }; }
       }
 
+      // ★ v5.710.0(2026-12-11 老師)幻境等級每升 1 級得 1 點素質點數，玩家自己分配到 血量/攻擊/特技/速度(同卡牌版，各 +1)。
+      //   存在 minigameScores/{uid}.mzPts = { v:1, p:{英雄名:{hp,atk,sp,spd}}, at }。只是「分配方式」:可用點數永遠由雲端經驗算出來，
+      //   迷宮讀取時會再依等級與上限(血量 50、其他 30)裁掉多的，所以這裡寫多了也不會變強;這裡只擋格式與大小。
+      async function mzPtsSet(p, at){
+        const uid = window._gUserId; if(!uid || !_fbDb || !p || typeof p !== 'object') return { ok: false };
+        const out = {}; let n = 0;
+        Object.keys(p).slice(0, 80).forEach(function(k){
+          const name = String(k).slice(0, 30); const v = p[k]; if(!name || !v || typeof v !== 'object') return;
+          const o = {}; ['hp','atk','sp','spd'].forEach(function(f){ const x = Math.max(0, Math.min(f === 'hp' ? 50 : 30, Math.floor(Number(v[f]) || 0))); if(x) o[f] = x; });
+          if(Object.keys(o).length){ out[name] = o; n++; }
+        });
+        try{
+          const ref = PRIV_DOC(uid), snap = await getDoc(ref), val = { v: 1, p: out, at: Math.floor(Number(at) || Date.now()) };
+          if(snap.exists()) await updateDoc(ref, { mzPts: val }); else await setDoc(ref, { uid: uid, mzPts: val });
+          return { ok: true, n: n };
+        }catch(e){ console.warn('[幻境素質點數] 存檔失敗', e); return { ok: false }; }
+      }
+
       window._quizAcc = {
+        mzPtsSet: mzPtsSet,   // ★ v5.710.0 幻境素質點數分配(minigameScores/{uid}.mzPts)
         mzLvRead: mzLvRead, mzLvAdd: mzLvAdd,   // ★ v5.700.0 木柵秘林迷宮幻境等級(minigameScores/{uid}.mzLv)
         MIN_Q: MIN_Q, record: record, flushNow: flushNow, readMine: readMine, qKey: qKey,
         getTopN: getTopN, getMyRank: getMyRank, awardByRank: _awardByRank,
