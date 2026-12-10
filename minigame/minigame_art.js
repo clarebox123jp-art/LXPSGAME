@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -2297,7 +2297,7 @@ function idbSweep(){ var me = A.uid, u0 = user(); if(!A.on || A.guest || !me || 
 var BRUSH = {
   pencil:   { n: '鉛筆',   e: '✏️', size: 4,  mode: 'line' },
   charcoal: { n: '炭筆',   e: '🖤', size: 14, mode: 'dab', alpha: 0.28, jitter: 0.5, soft: 0, grit: 1 },   /* ★ v1.4.24 炭筆:粗顆粒碎點、紙紋感 */
-  marker:   { n: '麥克筆', e: '🖊', size: 14, mode: 'line', sa: 0.82 },   /* ★ v1.4.24 麥克筆:一整筆同一個濃度(不會一段深一段淺),兩筆交疊才變深,像真的麥克筆 */
+  marker:   { n: '圓頭麥克筆', e: '🖊', size: 14, mode: 'line', sa: 0.82 },   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)改名「圓頭麥克筆」(跟設計師一樣,另外新增平頭麥克筆) */   /* ★ v1.4.24 麥克筆:一整筆同一個濃度(不會一段深一段淺),兩筆交疊才變深,像真的麥克筆 */
   water:    { n: '水彩',   e: '💧', size: 30, mode: 'dab', alpha: 0.07, soft: 1, wet: 1 },   /* ★ v1.4.24 水彩:邊緣顏料堆積(水痕邊)、粗細隨筆壓散開 */
   air:      { n: '噴槍',   e: '💨', size: 46, mode: 'dab', alpha: 0.04, soft: 1 },
   eraser:   { n: '橡皮擦', e: '🧽', size: 24, mode: 'erase' },
@@ -2308,7 +2308,12 @@ var BRUSH = {
   rainbow:  { n: '彩虹筆', e: '🌈', size: 14, mode: 'line', rainbow: 1 },
   mirror:   { n: '對稱筆', e: '🦋', size: 8,  mode: 'line', mirror: 1 },
   neon:     { n: '霓虹筆', e: '✨', size: 10, mode: 'line', glow: 1 },
-  stamp:    { n: '貼紙',   e: '🏷', size: 70, mode: 'stamp' }
+  stamp:    { n: '貼紙',   e: '🏷', size: 70, mode: 'stamp' },
+  /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)設計師的蠟筆、毛筆、平頭麥克筆、🫠 液化(只出現在自由創作;關卡/活動照關卡筆刷清單) */
+  crayon:   { n: '蠟筆',   e: '🖍', size: 18, mode: 'line', crayon: 1, sa: 0.95 },
+  ink:      { n: '毛筆',   e: '🖌', size: 16, mode: 'ink' },
+  mflat:    { n: '平頭麥克筆', e: '🖋', size: 18, mode: 'flat', sa: 0.8 },
+  liquify:  { n: '液化',   e: '🫠', size: 40, mode: 'liq' }
 };
 var RATIOS = { '1:1': [1000, 1000], '4:3': [1200, 900], '3:4': [900, 1200], '16:9': [1280, 720] };
 var GRAYS = ['#ffffff', '#e0e0e0', '#c2c2c2', '#a3a3a3', '#858585', '#666666', '#474747', '#292929', '#0a0a0a'];
@@ -2344,6 +2349,10 @@ function canvasOpen(opt){
   var k; for(k in BRUSH){ if(BRUSH.hasOwnProperty(k)) S.size[k] = BRUSH[k].size; }
   /* 畫室自由創作:基本筆刷+已解鎖的特殊筆刷+貼紙;關卡畫畫題照關卡限制(評分公平) */
   var allowed = (opt.brushes || ['pencil', 'charcoal', 'marker', 'water', 'air', 'smudge', 'mix', 'eraser'].concat(brushesOwned())).slice();
+  /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作(沒有關卡筆刷限制、不是關卡/活動)多設計師的蠟筆、毛筆、平頭麥克筆;🫠 液化、👾 像素模式也只在自由創作 */
+  S.freeAll = !opt.brushes && !opt.task && !opt.gray;
+  if(S.freeAll){ (function(){ var ins = ['crayon', 'ink', 'marker', 'mflat'], i0 = allowed.indexOf('marker'), j0; if(i0 >= 0) allowed.splice(i0, 1); i0 = allowed.indexOf('charcoal') + 1; for(j0 = 0; j0 < ins.length; j0++) allowed.splice(i0 + j0, 0, ins[j0]); })(); }
+  S.liqM = 'push'; S.liqS = 50; S.liqSp = 20; S.liqB = null; S.px = { on: false, n: 32 };   /* 液化方式/強度/擴散、像素模式(格數 = 橫向幾格) */
   if((opt.stickers || (!opt.task && !opt.gray)) && allowed.indexOf('stamp') < 0) allowed.push('stamp');
   function mkC(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
   function addLayer(img, nm){ if(S.layers.length >= maxL){ toast('圖層最多 ' + maxL + ' 層'); return; } var c = mkC(); if(img) c.getContext('2d').drawImage(img, 0, 0, W, H); S.layers.splice(S.li + (S.layers.length ? 1 : 0), 0, { c: c, vis: true, a: 1, n: nm || ('圖層 ' + (S.layers.length + 1)), id: ++S.lid }); S.li = S.layers.indexOf(S.layers.filter(function(l){ return l.c === c; })[0]); }
@@ -2437,7 +2446,9 @@ function canvasOpen(opt){
   if(PK) bh += '<button class="cvb" data-tool="bucket" title="油漆桶 (G):點一下填滿;也可以把右邊的顏色拖進畫好的線條裡">🪣<small>油漆桶</small></button><button class="cvb" data-tool="lasso" title="剪刀 (L):圈起來剪下、拖到別的地方或別的圖層">✂️<small>剪刀</small></button><button class="cvb" data-c="move" title="移動 (V):把剪下來的東西(或整個圖層)拖到想要的位置,好了按 ✅ 確認">✋<small>移動</small></button><button class="cvb" data-c="xform" title="變形 (T):把這個圖層放大縮小、旋轉、翻面、扭曲">⤡<small>變形</small></button>'
     /* ★ v1.3.0 選取(S)、重新著色(R)、文字(X 用掉了 ⇒ 鍵盤 Y)、筆刷設定 */
     + '<button class="cvb" data-tool="select" title="選取 (S):圈出範圍,之後只畫在範圍裡">⬚<small>選取</small></button>' + (opt.gray ? '' : '<button class="cvb" data-tool="recolor" title="重新著色 (R):點色塊換成目前的顏色">🔁<small>換色</small></button>') + '<button class="cvb" data-tool="text" title="文字:點一下畫面輸入文字">🔤<small>文字</small></button>';
+  if(vLay && S.freeAll && PK.liqField) bh += toolBtn('liquify') + '<button class="cvb" data-c="pxm" id="art-cv-pxm" title="像素模式:畫筆、橡皮擦、油漆桶都對齊格子(像點陣圖)">👾<small>像素</small></button>';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🫠 液化、👾 像素模式 */
   for(k = 0; k < tk.length; k++) bh += toolBtn(tk[k]);
+  if(vLay && S.freeAll) bh += '<div class="cvset" id="art-cv-tx" style="display:none"></div>';   /* ★ v1.630.0 液化方式/像素格數(選到才出現) */
   if(vLay && allowed.indexOf('stamp') >= 0) bh += '<div class="cvh">🏷 <span class="lb">貼紙</span></div><div id="art-cv-stk" class="cvstk"></div>';
   if(vLay) bh += '<div class="cvh" id="art-cv-seth">⚙ <span class="lb">筆刷設定</span></div><div class="cvset" id="art-cv-set"></div>';   /* ★ v1.627.0 貼紙跟著工具放左欄 */
   wrap.innerHTML = '<style>#art-cv .cvtop{display:flex;align-items:center;gap:1vmin;padding:1vmin 1.4vmin;background:#fff9ef;border-bottom:.45vmin solid #3a2f45}'
@@ -2530,7 +2541,7 @@ function canvasOpen(opt){
     + (opt.task ? '<button class="abtn go" id="art-cv-done" data-c="done">' + (opt.submitLabel || '✅ 交件') + '</button>' : '<button class="abtn go cvsave" id="art-cv-done" data-c="save">💾<span class="lb"> 儲存</span></button>') + '</div>'
     + '<div class="cvmain"><div class="cvl" id="art-cv-left" data-noscrhint="1">' + bh + '</div>'
     /* ★ v1.627.0(老師「筆刷粗細和透明度改成直式常駐在畫布最左邊緣」)直式滑桿(MGPK.vsHtml,上 = 大);id 跟原本橫向滑桿一樣,paintTools/setSize/setOp 照舊接 */
-    + (vLay ? '<div class="mgpk-vdock" id="art-cv-vdock">' + PK.vsHtml({ id: 'art-cv-size', vid: 'art-cv-sizev', label: '📏<br><span id="art-cv-sizel">粗細</span>', min: 1, max: 100, value: 10, title: '筆刷粗細(往上拉變粗;油漆桶/換色時是臨界值)' }) + PK.vsHtml({ id: 'art-cv-op', vid: 'art-cv-opv', label: '🔅<br>透明', min: 5, max: 100, value: 100, val: '100%', cls: 'op', title: '筆刷透明度(往上拉越不透明)' }) + '</div>' : '')
+    + (vLay ? '<div class="mgpk-vdock" id="art-cv-vdock">' + PK.vsHtml({ id: 'art-cv-size', vid: 'art-cv-sizev', label: '📏<br><span id="art-cv-sizel">粗細</span>', min: 1, max: 100, value: 10, title: '筆刷粗細(往上拉變粗;油漆桶/換色時是臨界值)' }) + PK.vsHtml({ id: 'art-cv-op', vid: 'art-cv-opv', label: '🔅<br><span id="art-cv-opl">透明</span>', min: 5, max: 100, value: 100, val: '100%', cls: 'op', title: '筆刷透明度(往上拉越不透明)' }) + '</div>' : '')
     + '<div class="stage" id="art-cv-stage"><canvas id="art-cv-c"></canvas>'
     /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」)— 畫布轉歪時左上角顯示目前角度;點字 = 打開旋轉面板,點 ⟲ = 回到原本角度 */
     + '<div class="zb" id="art-cv-zb">🔍 <span class="zl">顯示比例</span><input type="range" min="25" max="400" step="5" value="100" style="touch-action:none"><b>100%</b><button data-zb="1" title="回到剛好放滿畫面">↺</button></div>'   /* ★ v1.627.0 */
@@ -2633,7 +2644,9 @@ function canvasOpen(opt){
     guides(v);
     if(S.grid){ dx.strokeStyle = 'rgba(255,90,60,.7)'; dx.lineWidth = 2 / v.s; dx.beginPath(); dx.moveTo(W / 3, 0); dx.lineTo(W / 3, H); dx.moveTo(W * 2 / 3, 0); dx.lineTo(W * 2 / 3, H); dx.moveTo(0, H / 3); dx.lineTo(W, H / 3); dx.moveTo(0, H * 2 / 3); dx.lineTo(W, H * 2 / 3); dx.stroke(); }
     if(S.tool === 'mirror'){ dx.save(); dx.strokeStyle = 'rgba(163,107,255,.55)'; dx.lineWidth = 2 / v.s; if(dx.setLineDash) dx.setLineDash([10 / v.s, 8 / v.s]); dx.beginPath(); dx.moveTo(W / 2, 0); dx.lineTo(W / 2, H); dx.stroke(); dx.restore(); }   /* 對稱筆的中線 */
-    if(S.hover && S.ptrType !== 'touch' && BRUSH[S.tool] && !S.float){ var bs = S.size[S.tool] || 10; dx.strokeStyle = 'rgba(0,0,0,.55)'; dx.lineWidth = 1.2 / v.s; dx.beginPath(); dx.arc(S.hover.x, S.hover.y, Math.max(1, bs / 2), 0, Math.PI * 2); dx.stroke(); }
+    if(S.px.on){ var pc = W / S.px.n, pxi; if(pc * v.s >= 5){ dx.save(); dx.strokeStyle = 'rgba(60,40,90,.16)'; dx.lineWidth = 1 / v.s; dx.beginPath(); for(pxi = 1; pxi * pc < W; pxi++){ dx.moveTo(Math.round(pxi * pc), 0); dx.lineTo(Math.round(pxi * pc), H); } for(pxi = 1; pxi * pc < H; pxi++){ dx.moveTo(0, Math.round(pxi * pc)); dx.lineTo(W, Math.round(pxi * pc)); } dx.stroke(); dx.restore(); } }   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)像素模式格線 */
+    if(S.hover && S.ptrType !== 'touch' && (pxUse(S.tool) || (S.px.on && S.tool === 'bucket')) && !S.float){ var hq = pxCell(S.hover), hr = pxRect(hq.ix, hq.iy, hq.c); dx.strokeStyle = 'rgba(0,0,0,.6)'; dx.lineWidth = 1.5 / v.s; dx.strokeRect(hr[0], hr[1], hr[2], hr[3]); }   /* ★ v1.630.0 像素模式:游標框出要畫的那一格 */
+    else if(S.hover && S.ptrType !== 'touch' && BRUSH[S.tool] && !S.float){ var bs = S.size[S.tool] || 10; if(S.tool === 'liquify') bs = Math.max(4, bs) * 2;   /* ★ v1.630.0 液化:圈 = 影響範圍(半徑 = 範圍數值) */ dx.strokeStyle = 'rgba(0,0,0,.55)'; dx.lineWidth = 1.2 / v.s; dx.beginPath(); dx.arc(S.hover.x, S.hover.y, Math.max(1, bs / 2), 0, Math.PI * 2); dx.stroke(); }
     /* ★ v1.2.0 剪下/變形中的浮動圖片+把手、剪刀路徑、長按變形狀的倒數圈 */
     if(PK){
       if(S.float){ PK.floatDraw(dx, S.float.F, false); PK.floatHandles(dx, S.float.F, hsW(), S.xmode, S.float.hot); }
@@ -2758,7 +2771,7 @@ function canvasOpen(opt){
     if(b.glow){ ctx.save(); ctx.shadowColor = S.color; ctx.shadowBlur = w * 2; ctx.strokeStyle = S.color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
       ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, w * 0.35); }
     else { ctx.strokeStyle = col; ctx.lineWidth = w; }
-    if(st && st.gb && !b.glow && !b.rainbow){ st.gb.seg(ctx, { x: x0, y: y0 }, { x: x1, y: y1 }, w, P.pop && st.pen && PK.feel ? PK.feel('pencil', st.prNow == null ? 1 : st.prNow).a : 1);   /* ★ v1.4.24 鉛筆輕畫淡、重畫深(像真的鉛筆) */ bbAdd(x0, y0, w * 0.5); bbAdd(x1, y1, w * 0.5); return; }   /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:鉛筆顆粒 */
+    if(st && st.gb && !b.glow && !b.rainbow){ st.gb.seg(ctx, { x: x0, y: y0 }, { x: x1, y: y1 }, w, P.pop && st.pen && PK.feel ? PK.feel(st.tool === 'crayon' ? 'crayon' : 'pencil', st.prNow == null ? 1 : st.prNow).a : 1);   /* ★ v1.630.0 蠟筆用蠟筆的筆壓手感 */   /* ★ v1.4.24 鉛筆輕畫淡、重畫深(像真的鉛筆) */ bbAdd(x0, y0, w * 0.5); bbAdd(x1, y1, w * 0.5); return; }   /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:鉛筆顆粒 */
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
     bbAdd(x0, y0, w * (b.glow ? 3 : 0.5)); bbAdd(x1, y1, w * (b.glow ? 3 : 0.5));
   }
@@ -2772,9 +2785,9 @@ function canvasOpen(opt){
   function seg(p0, p1){
     var st = S.stroke, Ts, i, h0;
     if(!st) return;
-    if(S.sym === 'off'){ seg1(p0, p1); return; }
+    if(S.sym === 'off'){ st.symI = 0; seg1(p0, p1); return; }
     Ts = st.symT || (st.symT = symT()); h0 = st.hue;
-    for(i = 0; i < Ts.length; i++){ st.hue = h0; seg1(Ts[i](p0), Ts[i](p1)); }
+    for(i = 0; i < Ts.length; i++){ st.hue = h0; st.symI = i; seg1(Ts[i](p0), Ts[i](p1)); }   /* ★ v1.630.0 symI:毛筆每個對稱分身各自記粗細 */
   }
   /* ★ v1.3.0 👆 塗抹:筆刷「沾」住筆下的顏色往前推,一路上一點一點混進新的顏色(直接改作用圖層,復原照樣記範圍) */
   function smudgeSeg(p0, p1, w0, w1){
@@ -2805,6 +2818,17 @@ function canvasOpen(opt){
   function selFixRect(c, x, y, w, h){ if(!S.sel) return; var x2 = c.getContext('2d'), t = S.sfT || (S.sfT = document.createElement('canvas')), tx;
     if(t.width < w || t.height < h){ t.width = Math.max(t.width, w); t.height = Math.max(t.height, h); } tx = t.getContext('2d'); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, t.width, t.height); tx.drawImage(snap, x, y, w, h, 0, 0, w, h); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(S.sel, x, y, w, h, 0, 0, w, h); tx.globalCompositeOperation = 'source-over';
     x2.save(); x2.beginPath(); x2.rect(x, y, w, h); x2.clip(); x2.globalCompositeOperation = 'destination-in'; x2.drawImage(S.sel, 0, 0); x2.restore(); x2.drawImage(t, 0, 0, w, h, x, y, w, h); }
+  /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🖌 毛筆(畫得快變細、慢變粗,起筆漸粗)與 🖋 平頭麥克筆(斜 45° 扁筆頭)— 跟設計師同樣的算法,筆頭共用 MGPK.inkSeg/flatSeg */
+  function nibSeg(b, p0, p1, w0, w1){
+    var st = S.stroke, dx = p1.x - p0.x, dy = p1.y - p0.y, d = Math.sqrt(dx * dx + dy * dy), base = S.size[st.tool] || 10, w, pr, v, tw, A, si, c0, c1;
+    scx.fillStyle = scx.strokeStyle = S.color; scx.globalAlpha = 1; scx.lineJoin = 'round';
+    if(b.mode === 'flat'){ w = (w0 + w1) / 2; if(PK && PK.flatSeg) PK.flatSeg(scx, p0, p1, w); else { scx.lineCap = 'butt'; scx.lineWidth = w; scx.beginPath(); scx.moveTo(p0.x, p0.y); scx.lineTo(p1.x, p1.y); scx.stroke(); } bbAdd(p0.x, p0.y, w * 0.75); bbAdd(p1.x, p1.y, w * 0.75); return; }
+    pr = (st.pen || P.spd) ? clamp(p1.p == null ? 1 : p1.p, 0, 1) : 0.5; v = st.f ? (st.vd || 0) : d;
+    tw = base * (1.25 - Math.min(1, v / Math.max(4, base * 1.4)) * 0.85) * (0.55 + 0.9 * pr) * (p1.k || 1);
+    A = st.cwA || (st.cwA = []); si = st.symI || 0; if(!p0.d && st.f) A[si] = 0;   /* 新的一筆(或收筆重畫)從頭算 */
+    c0 = A[si] || base * 0.35 * (p0.k || 1); c1 = c0 + (tw - c0) * 0.35; A[si] = c1;
+    if(PK && PK.inkSeg) PK.inkSeg(scx, p0, p1, c0 / 2, c1 / 2); else { scx.lineCap = 'round'; scx.lineWidth = c1; scx.beginPath(); scx.moveTo(p0.x, p0.y); scx.lineTo(p1.x, p1.y); scx.stroke(); }
+    bbAdd(p0.x, p0.y, c0 / 2 + 1); bbAdd(p1.x, p1.y, c1 / 2 + 1); }
   function seg1(p0, p1){
     var st = S.stroke; st.prNow = p1.p; var b = BRUSH[st.tool], w0 = st.w(p0.p) * (p0.k || 1), w1 = st.w(p1.p) * (p1.k || 1), d, n, i, t, x, y, r, ctx, rnd = st.rnd || Math.random, al;
     if(st.mode === 'smudge'){ st.prA = P.pop && st.pen ? 0.35 + 0.65 * (p1.p || 1) : 1; smudgeSeg(p0, p1, w0, w1); return; }
@@ -2812,6 +2836,7 @@ function canvasOpen(opt){
     if(st.mode === 'erase' && st.scr){ scx.save(); scx.globalCompositeOperation = 'source-over'; scx.strokeStyle = '#000'; scx.lineCap = 'round'; scx.lineJoin = 'round'; scx.lineWidth = (w0 + w1) / 2; scx.beginPath(); scx.moveTo(p0.x, p0.y); scx.lineTo(p1.x, p1.y); scx.stroke(); scx.restore(); bbAdd(p0.x, p0.y, scx.lineWidth / 2); bbAdd(p1.x, p1.y, scx.lineWidth / 2); return; }   /* 有選取時橡皮擦先畫在草稿層,放開才只擦選取裡面 */
     if(st.mode === 'erase'){ ctx = S.layers[st.li].c.getContext('2d'); ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = S.op; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = (w0 + w1) / 2; ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); ctx.restore(); bbAdd(p0.x, p0.y, ctx.lineWidth / 2); bbAdd(p1.x, p1.y, ctx.lineWidth / 2); return; }
     if(b.mode === 'line'){ lineSeg(scx, b, p0.x, p0.y, p1.x, p1.y, (w0 + w1) / 2, st); if(b.mirror) lineSeg(scx, b, W - p0.x, p0.y, W - p1.x, p1.y, (w0 + w1) / 2, st); return; }
+    if(b.mode === 'ink' || b.mode === 'flat'){ nibSeg(b, p0, p1, w0, w1); return; }   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)毛筆、平頭麥克筆 */
     d = Math.sqrt((p1.x - p0.x) * (p1.x - p0.x) + (p1.y - p0.y) * (p1.y - p0.y)); n = Math.max(1, Math.ceil(d / Math.max(1, w1 * 0.22)));
     /* ★ v1.3.0 筆壓控制透明(炭筆/水彩/粉彩/噴槍壓輕比較淡)+ 筆傾斜時炭筆/粉彩變寬變淡(側鋒) */
     al = b.alpha; if(P.pop && (st.pen || P.spd)) al *= (PK && PK.feel ? PK.feel(st.tool, clamp(p1.p == null ? 1 : p1.p, 0, 1)).a : 0.3 + 0.7 * clamp(p1.p == null ? 1 : p1.p, 0, 1));   /* ★ v1.4.24 筆壓濃淡依筆刷(噴槍壓力 = 出墨量最明顯) */
@@ -2853,7 +2878,7 @@ function canvasOpen(opt){
     /* ★ v1.3.0 筆畫濾波器(老師「畫筆感壓、即時反應和流暢感再提升」):防抖+筆壓平滑/曲線+速度模擬筆壓+曲線內插;
        頭尾變細:起筆即時變細,收筆在放開時用同一串輸入整筆重畫(亂數有種子 ⇒ 重畫出來跟原本一模一樣,只是尾巴變細) */
     if(md === 'mix' && PK && PK.mixer) st0.mx = PK.mixer({ hex: S.color, amt: P.mixA / 100, rng: P.mixR / 100 });   /* ★ v1.3.7 混色筆 */
-    st0.tpT = P.tp > 0 && md !== 'smudge' && md !== 'mix' ? Math.max(6, base * 0.6 + P.tp * 1.6) : 0;
+    st0.tpT = P.tp > 0 && md !== 'smudge' && md !== 'mix' && tool !== 'ink' ? Math.max(6, base * 0.6 + P.tp * 1.6) : 0;   /* ★ v1.630.0 毛筆自己會起筆漸粗、快慢變粗細,不另外頭尾變細 */
     function onSegMk(Lt){ return function(a, b){ var ka = PK.taperK(a.d, Lt, st0.tpT), kb = PK.taperK(b.d, Lt, st0.tpT), tw = (tool === 'pencil' || tool === 'charcoal' || tool === 'pastel') ? 1.5 : 0;
       a.k = ka * (1 + (a.t || 0) * tw); b.k = kb * (1 + (b.t || 0) * tw); st0.hd = b; seg(a, b); }; }
     st0.onSegMk = onSegMk;
@@ -2866,7 +2891,8 @@ function canvasOpen(opt){
       if(PK.predictor && md === 'paint'){ st0.pdk = PK.predictor(); st0.pdk.add(p.x, p.y, e.timeStamp || now()); } }   /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:預測筆跡(沒有 getPredictedEvents 時用) */
     /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:✏️ 鉛筆顆粒(PK.grainBrush 紙紋,固定對齊畫布)— 只用在「自由創作」畫室(沒有 opt.task);關卡/活動有自動評分(灰階、線條)不改筆觸,免得影響星數 */
     if(PK && PK.grainBrush && tool === 'pencil' && md === 'paint' && !opt.task && !opt.gray){ if(!S.gbP) S.gbP = PK.grainBrush({ kind: 'pencil', hex: S.color }); S.gbP.setColor(S.color); st0.gb = S.gbP; }
-    else { var k0 = st0.tpT > 0 && PK && PK.taperK ? PK.taperK(0, 0, st0.tpT) : 1; seg({ x: st0.last.x, y: st0.last.y, p: st0.last.p, k: k0 }, { x: p.x + 0.01, y: p.y, p: st0.last.p, k: k0 }); }   /* ★ v1.598.0(2026-12-09・老師「馬克筆下筆時會先出現一個大圓點,筆觸離開後才變正常的尖端」)起筆這一點原本沒帶頭尾變細比例 ⇒ 用整支筆的粗細畫出大圓點,放開重畫才消失;改成跟起筆一樣細 */
+    else { if(PK && PK.grainBrush && tool === 'crayon' && md === 'paint'){ if(!S.gbC) S.gbC = PK.grainBrush({ kind: 'crayon', hex: S.color }); S.gbC.setColor(S.color); st0.gb = S.gbC; }   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🖍 蠟筆:紙紋粗顆粒(MGPK.grainBrush,跟設計師同一支) */
+      var k0 = st0.tpT > 0 && PK && PK.taperK ? PK.taperK(0, 0, st0.tpT) : 1; seg({ x: st0.last.x, y: st0.last.y, p: st0.last.p, k: k0 }, { x: p.x + 0.01, y: p.y, p: st0.last.p, k: k0 }); }   /* ★ v1.598.0(2026-12-09・老師「馬克筆下筆時會先出現一個大圓點,筆觸離開後才變正常的尖端」)起筆這一點原本沒帶頭尾變細比例 ⇒ 用整支筆的粗細畫出大圓點,放開重畫才消失;改成跟起筆一樣細 */
     /* ★ v1.3.0 透視「線條吸附」:先看往哪個方向畫,再把整筆貼齊最接近的透視線(或垂直/水平線) */
     if(S.persp.m && S.persp.snap && !st0.shift) st0.ps = { s: { x: p.x, y: p.y }, u: null };
     /* ★ v1.2.0 長按 2 秒變形狀:記下整筆的點;Shift 直線模式不用 */
@@ -2905,6 +2931,7 @@ function canvasOpen(opt){
   function strokeMove(e){
     var st = S.stroke, evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e], i, p, q;
     if(!st) return;
+    if(st.mode === 'px'){ pxMove(e); return; } if(st.mode === 'liq'){ liqMove(e); return; }   /* ★ v1.630.0 像素/液化 */
     if(st.lkC && !st.lkTold && Date.now() - st.lkAt > 150){ st.lkAt = Date.now(); var pk = toWorld(e.clientX, e.clientY); if(PK.lkOutside(st.lkC, pk.x, pk.y)){ st.lkTold = 1; PK.lkTip(toast); } }   /* ★ v1.4.22 畫到鎖定色彩區外 ⇒ 提示(每筆最多一次、0.15 秒才讀一次像素) */
     if(st.qs){ p = toWorld(e.clientX, e.clientY); st.qs.s = PK.shapeAdjust(st.qs.s0, st.qs.p0, p); qsRedraw(); return; }   /* ★ v1.2.0 形狀辨識後繼續拖 = 調大小 */
     if(st.shift){ /* Shift:直線(每次重畫) */ p = toWorld(e.clientX, e.clientY);
@@ -2913,7 +2940,7 @@ function canvasOpen(opt){
     if(!evs.length) evs = [e];
     for(i = 0; i < evs.length; i++){ p = toWorld(evs[i].clientX, evs[i].clientY);
       if(st.ps){ if(!st.ps.u){ if(Math.abs(p.x - st.ps.s.x) + Math.abs(p.y - st.ps.s.y) < 12 / S.view.s) continue; st.ps.u = snapDir(st.ps.s, p); } p = snapProj(st.ps, p); }
-      q = { x: p.x, y: p.y, p: evs[i].pressure || st.last.p };
+      q = { x: p.x, y: p.y, p: evs[i].pressure || st.last.p }; st.vd = Math.sqrt((p.x - st.last.x) * (p.x - st.last.x) + (p.y - st.last.y) * (p.y - st.last.y));   /* ★ v1.630.0 毛筆:這次移動多遠(快 = 細) */
       if(st.f) st.f.add(p.x, p.y, evs[i].pressure || 0, PK.tiltOf(evs[i]), evs[i].timeStamp || now()); else seg(st.last, q);
       if(st.pdk) st.pdk.add(p.x, p.y, evs[i].timeStamp || now());   /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:預測筆跡自己記最後幾點 */
       st.last = q; st.lastMv = now();
@@ -2934,6 +2961,7 @@ function canvasOpen(opt){
   function snapProj(ps, p){ var u = ps.u, t = (p.x - ps.s.x) * u.x + (p.y - ps.s.y) * u.y; return { x: ps.s.x + u.x * t, y: ps.s.y + u.y * t }; }
   function strokeEnd(){
     var st = S.stroke, L, x; if(!st) return;
+    if(st.mode === 'px'){ pxEnd(); return; } if(st.mode === 'liq'){ liqEnd(); return; }   /* ★ v1.630.0 像素/液化 */
     if(st.hold) st.hold.stop();
     if(st.airT){ clearInterval(st.airT); st.airT = 0; }
     S.pred = null;
@@ -2952,7 +2980,98 @@ function canvasOpen(opt){
     S.used[st.tool] = 1;
     S.stroke = null; S.dirty++; req(); paintLayersSoon(); draftSoon();
   }
-  function cancelStroke(){ if(!S.stroke) return; if(S.stroke.hold) S.stroke.hold.stop(); scx.clearRect(0, 0, W, H); if(!S.stroke.scr){ var x = S.layers[S.stroke.li].c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(snap, 0, 0); } S.stroke = null; S.pred = null; req(); }
+  function cancelStroke(){ if(!S.stroke) return; if(S.stroke.hold) S.stroke.hold.stop(); if(S.stroke.mode === 'liq'){ clearInterval(S.stroke.tm); S.liqB = null; }   /* ★ v1.630.0 液化取消:位移場不接續 */ scx.clearRect(0, 0, W, H); if(!S.stroke.scr){ var x = S.layers[S.stroke.li].c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(snap, 0, 0); } S.stroke = null; S.pred = null; req(); }
+  /* ══ ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🫠 液化 + 👾 像素模式 ══
+     液化:跟設計師同一套引擎(MGPK.liqField/liqRender 位移場,推很多次也清楚);按下先拍作用圖層(復原只記動到的範圍),
+       同一個圖層連續液化接著同一張位移場(中間有別的改動、復原過或有選取範圍就重新記);阿爾法鎖定中不能液化;不算進畫圖次數(不能靠液化洗次數)。
+     像素模式:畫筆/橡皮擦/油漆桶一律對齊格子(格數 = 橫向幾格),畫在原本的圖層上 ⇒ 存檔、圖層、復原都跟一般筆畫一樣,不另外存資料。 */
+  function pxUse(t){ return !!(S.px.on && BRUSH[t] && BRUSH[t].mode !== 'stamp' && BRUSH[t].mode !== 'liq'); }
+  function pxToggle(){ if(S.float){ toast('先按 ✅ 確認或 ✖ 取消'); return; } S.px.on = !S.px.on; if(S.px.on && !pxUse(S.tool) && S.tool !== 'bucket') setTool(S.lastBrush && BRUSH[S.lastBrush] ? S.lastBrush : 'pencil'); paintTools(); req();
+    toast(S.px.on ? T({ c: '👾 像素模式:筆、橡皮擦、油漆桶對齊格子', p: '👾 像素模式:對齊格線' }) : T({ c: '✍️ 回到一般畫法', p: '✍️ 像素模式關閉' })); sfx('sfx-tap', 0.25); }
+  var txKey = '';
+  function txPaint(){ var el = $('art-cv-tx'), h = '', i, key, lq = S.tool === 'liquify' && !S.eyedrop;
+    if(!el) return; key = (lq ? 'L' + S.liqM + '|' + S.liqSp : '') + (S.px.on ? 'P' + S.px.n : '');
+    if(key === txKey) return; txKey = key;
+    if(!key){ el.style.display = 'none'; el.innerHTML = ''; return; }
+    if(lq){ h += '<div class="r">🫠 液化方式</div><div class="r">'; for(i = 0; i < PK.LIQ_MODES.length; i++) h += chip('data-lqm', PK.LIQ_MODES[i][0], S.liqM === PK.LIQ_MODES[i][0], PK.LIQ_MODES[i][1] + ' ' + PK.LIQ_MODES[i][2]); h += '</div>'
+      + '<div class="r">🌫 擴散 <input type="range" min="0" max="100" value="' + S.liqSp + '" data-lqsp="1"><b>' + S.liqSp + '</b></div>'; }
+    if(S.px.on){ h += '<div class="r">👾 像素格子(橫向幾格)</div><div class="r">'; var ns = [16, 24, 32, 48, 64, 96]; for(i = 0; i < ns.length; i++) h += chip('data-pxn', ns[i], S.px.n === ns[i], ns[i]); h += '</div>'
+      + '<div class="r" style="opacity:.8">畫筆=點格子・橡皮擦=擦格子・油漆桶=整塊格子填色</div>'; }
+    el.innerHTML = h; el.style.display = '';
+    if(!el._b){ el._b = 1;
+      el.onclick = function(e){ var t = upFind(e.target, 'data-lqm') || upFind(e.target, 'data-pxn'); if(!t) return; e.stopPropagation();
+        if(t.getAttribute('data-lqm')) S.liqM = t.getAttribute('data-lqm'); else { S.px.n = +t.getAttribute('data-pxn') || 32; req(); }
+        txKey = ''; txPaint(); sfx('sfx-tap', 0.2); };
+      el.oninput = function(e){ if(!e.target.getAttribute('data-lqsp')) return; S.liqSp = clamp(+e.target.value || 0, 0, 100); txKey = (S.tool === 'liquify' ? 'L' + S.liqM + '|' + S.liqSp : '') + (S.px.on ? 'P' + S.px.n : ''); if(e.target.nextSibling) e.target.nextSibling.textContent = S.liqSp; }; } }
+  function pxCell(p){ var c = W / S.px.n; return { c: c, ix: Math.floor(p.x / c), iy: Math.floor(p.y / c) }; }
+  function pxRect(ix, iy, c){ var X = Math.round(ix * c), Y = Math.round(iy * c); return [X, Y, Math.round((ix + 1) * c) - X, Math.round((iy + 1) * c) - Y]; }
+  function pxStart(e, tool){
+    var L = S.layers[S.li], p = toWorld(e.clientX, e.clientY), er = BRUSH[tool].mode === 'erase';
+    if(!L) return; if(!L.vis){ toast('這個圖層隱藏中,先打開眼睛 👁'); return; }
+    if(L.lk && er){ toast(T({ c: '🔒 這個圖層開了阿爾法鎖定,不能擦(在圖層 ⋯ 裡關掉)', p: '🔒 阿爾法鎖定中無法使用橡皮擦' })); return; }
+    snapTake(S.li); tolClose();
+    S.stroke = { li: S.li, tool: tool, mode: 'px', er: er, pid: e.pointerId, scr: false, seen: {}, last: { x: p.x, y: p.y } };
+    pxDot(p); req(); }
+  function pxDot(p){ var st = S.stroke, q = pxCell(p), L = S.layers[st.li], x, r, key;
+    if(q.ix < 0 || q.iy < 0 || q.ix * q.c >= W || q.iy * q.c >= H) return;
+    key = q.ix + '_' + q.iy; if(st.seen[key]) return; st.seen[key] = 1;   /* 同一筆同一格只畫一次(半透明不會越疊越深) */
+    r = pxRect(q.ix, q.iy, q.c); x = L.c.getContext('2d'); x.save(); x.globalAlpha = S.op;
+    if(st.er) x.globalCompositeOperation = 'destination-out'; else { if(L.lk) x.globalCompositeOperation = 'source-atop'; }
+    x.fillStyle = st.er ? '#000' : S.color; x.fillRect(r[0], r[1], r[2], r[3]); x.restore();
+    bbAdd(r[0], r[1], 1); bbAdd(r[0] + r[2], r[1] + r[3], 1); }
+  function pxMove(e){ var st = S.stroke, evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e], i, j, p, lp, dl, nn, c = W / S.px.n;
+    if(!evs.length) evs = [e];
+    for(i = 0; i < evs.length; i++){ p = toWorld(evs[i].clientX, evs[i].clientY); lp = st.last; dl = Math.sqrt((p.x - lp.x) * (p.x - lp.x) + (p.y - lp.y) * (p.y - lp.y)); nn = Math.min(400, Math.max(1, Math.ceil(dl / (c / 2))));
+      for(j = 1; j <= nn; j++) pxDot({ x: lp.x + (p.x - lp.x) * j / nn, y: lp.y + (p.y - lp.y) * j / nn });   /* 快速拖曳時每半格補一點(線不會斷) */
+      st.last = p; }
+    req(); }
+  function pxEnd(){ var st = S.stroke, L = S.layers[st.li], op;
+    if(S.sel) PK.selKeep(L.c, S.sel, snap, tmpC('C'));
+    op = undoFromSnap(L); cntOp(op); S.used.pixel = 1;
+    S.stroke = null; S.dirty++; req(); paintLayersSoon(); draftSoon(); }
+  function pxFillAt(cx, cy){
+    var p = toWorld(cx, cy), L = S.layers[S.li], q, x, dt, n = S.px.n, rows, seen = {}, stk, cur, key, k0, cnt = 0, r, op;
+    if(p.x < 0 || p.y < 0 || p.x >= W || p.y >= H) return false;
+    if(!L || !L.vis){ toast('這個圖層隱藏中,先打開眼睛 👁'); return false; }
+    q = pxCell(p); rows = Math.ceil(H / q.c); x = L.c.getContext('2d');
+    try{ dt = x.getImageData(0, 0, W, H).data; }catch(e0){ return false; }
+    function col(ix, iy){ var px = Math.min(W - 1, Math.floor((ix + 0.5) * q.c)), py = Math.min(H - 1, Math.floor((iy + 0.5) * q.c)), o = (py * W + px) * 4; return dt[o + 3] < 20 ? 'none' : dt[o] + ',' + dt[o + 1] + ',' + dt[o + 2] + ',' + (dt[o + 3] >> 4); }
+    snapTake(S.li); tolClose(); k0 = col(q.ix, q.iy); stk = [[q.ix, q.iy]];
+    x.save(); x.globalAlpha = S.op; x.fillStyle = S.color; if(L.lk) x.globalCompositeOperation = 'source-atop';
+    while(stk.length && cnt < 20000){ cur = stk.pop(); key = cur[0] + '_' + cur[1];
+      if(seen[key] || cur[0] < 0 || cur[1] < 0 || cur[0] >= n || cur[1] >= rows || col(cur[0], cur[1]) !== k0) continue;
+      seen[key] = 1; cnt++; r = pxRect(cur[0], cur[1], q.c); x.fillRect(r[0], r[1], r[2], r[3]); bbAdd(r[0], r[1], 1); bbAdd(r[0] + r[2], r[1] + r[3], 1);
+      stk.push([cur[0] + 1, cur[1]], [cur[0] - 1, cur[1]], [cur[0], cur[1] + 1], [cur[0], cur[1] - 1]); }
+    x.restore();
+    if(S.sel) PK.selKeep(L.c, S.sel, snap, tmpC('C'));
+    op = undoFromSnap(L); cntOp(op); S.used.bucket = 1; S.used.pixel = 1; S.dirty++; sfx('sfx-gentle', 0.4); req(); paintLayersSoon(); draftSoon();
+    return false; }
+  function liqStart(e){
+    var L = S.layers[S.li], p = toWorld(e.clientX, e.clientY), x, img, B = S.liqB, base, st;
+    if(!L) return; if(!L.vis){ toast('這個圖層隱藏中,先打開眼睛 👁'); return; }
+    if(L.lk){ toast(T({ c: '🔒 這個圖層開了阿爾法鎖定,不能液化(在圖層 ⋯ 裡關掉)', p: '🔒 阿爾法鎖定中無法液化' })); return; }
+    x = L.c.getContext('2d'); try{ img = x.getImageData(0, 0, W, H); }catch(e0){ return; }
+    snapTake(S.li); tolClose();
+    if(B && B.L === L && B.op && S.undo[S.undo.length - 1] === B.op && B.base.w === W && B.base.h === H) base = B.base;   /* 上一次液化之後這層沒被改過 ⇒ 接著同一張位移場 */
+    else base = PK.liqBase(img);
+    S.liqB = { L: L, op: null, base: base };
+    st = S.stroke = { li: S.li, tool: 'liquify', mode: 'liq', pid: e.pointerId, scr: false, img: img, base: base, last: p, cur: p, m: S.liqM,
+      R: Math.max(4, S.size.liquify || 40), k: clamp(S.liqS / 100, 0.05, 1), sp: clamp(S.liqSp / 100, 0, 1), x: x };
+    if(st.m !== 'push'){ liqDo(st, p, 0, 0); st.tm = setInterval(function(){ if(S.stroke !== st || S.closed){ clearInterval(st.tm); return; } liqDo(st, st.cur, 0, 0); }, 40); }   /* 扭轉/收縮/膨脹/還原:按住不動也持續作用 */
+    req(); }
+  function liqShow(st, bb){ if(!bb) return; PK.liqRender(st.img, st.base, bb, st.sp); st.x.putImageData(st.img, 0, 0, bb.x, bb.y, bb.w, bb.h); bbAdd(bb.x, bb.y, 1); bbAdd(bb.x + bb.w, bb.y + bb.h, 1); st.moved = true; req(); }
+  function liqDo(st, p, dx, dy){ liqShow(st, PK.liqField(st.base, p.x, p.y, st.R, st.m, dx, dy, st.k, st.sp)); }
+  function liqMove(e){ var st = S.stroke, p = toWorld(e.clientX, e.clientY), dx = p.x - st.last.x, dy = p.y - st.last.y, Ln = Math.sqrt(dx * dx + dy * dy), st0 = Math.max(0.75, st.R / 6), n, i, ax, ay, bb = null;
+    st.cur = p; if(st.m !== 'push'){ st.last = p; return; } if(Ln < 0.5) return;
+    n = Math.min(80, Math.max(1, Math.ceil(Ln / st0)));
+    for(i = 1; i <= n; i++){ ax = st.last.x + dx * i / n; ay = st.last.y + dy * i / n; bb = PK.liqUnion(bb, PK.liqField(st.base, ax, ay, st.R, 'push', dx / n, dy / n, st.k, st.sp)); }
+    st.last = p; st.pbb = PK.liqUnion(st.pbb || null, bb);
+    if(!st.raf) st.raf = requestAnimationFrame(function(){ st.raf = 0; if(st.pbb && S.stroke === st){ var b0 = st.pbb; st.pbb = null; liqShow(st, b0); } }); }   /* 等下一個畫面才畫一次(大範圍也不卡) */
+  function liqEnd(){ var st = S.stroke, L = S.layers[st.li], op;
+    clearInterval(st.tm); if(st.pbb){ var b0 = st.pbb; st.pbb = null; liqShow(st, b0); }
+    if(S.sel){ PK.selKeep(L.c, S.sel, snap, tmpC('C')); S.liqB = null; }   /* 只液化選取範圍裡面(位移場不再接續) */
+    op = undoFromSnap(L); if(S.liqB) S.liqB.op = op || null;
+    S.stroke = null; if(op){ S.used.liquify = 1; S.dirty++; } req(); paintLayersSoon(); draftSoon(); }
   /* ★ v1.1.3(檢查報告第 3 項):fromLong = 手指長按吸色;按在空白紙上不吸(原本會吸到白色,之後畫的都看不見) */
   function pick(cx, cy, fromLong){
     var p = toWorld(cx, cy), c = document.createElement('canvas'), x, i, d, L, a, al = 0;
@@ -2996,6 +3115,7 @@ function canvasOpen(opt){
     c = document.createElement('canvas'); c.width = r.w; c.height = r.h; c.getContext('2d').drawImage(f.bak, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
     f.op = { t: 'px', L: f.L, x: r.x, y: r.y, c: c }; opPush(f.op); f.n = M.n; return true; }
   function bucketAt(cx, cy, hex, tol){
+    if(S.px.on) return pxFillAt(cx, cy);   /* ★ v1.630.0 像素模式:整塊格子填色 */
     var p = toWorld(cx, cy), L = S.layers[S.li], f, x;
     if(!PK || p.x < 0 || p.y < 0 || p.x >= W || p.y >= H) return false;
     if(!L || !L.vis){ toast('這個圖層隱藏中,先打開眼睛 👁'); return false; }
@@ -3233,6 +3353,8 @@ function canvasOpen(opt){
     if(PK && tool === 'lasso'){ tolClose(); S.lasso = { pid: e.pointerId, pts: [toWorld(e.clientX, e.clientY)] }; req(); return; }
     if(PK && tool === 'bucket'){ if(e.pointerType === 'touch'){ S.bucketPend = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, sx: e.clientX, sy: e.clientY }; return; } if(bucketAt(e.clientX, e.clientY, S.color, S.tol)) tolShow(); return; }   /* 手指:放開才倒(中途變兩指縮放就取消) */
     if(e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32))) tool = allowed.indexOf('eraser') >= 0 ? 'eraser' : tool;   /* 筆尾橡皮擦 */
+    if(PK && tool === 'liquify' && PK.liqField){ liqStart(e); return; }   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🫠 液化 */
+    if(pxUse(tool)){ pxStart(e, tool); return; }   /* ★ v1.630.0 👾 像素模式:畫筆/橡皮擦對齊格子 */
     /* ★ v1.1.3 第 7 項:手指蓋貼紙改成「放開才蓋」,中途變成兩指縮放就取消(原本每縮放一次多一張貼紙) */
     if(e.pointerType === 'touch' && BRUSH[tool] && BRUSH[tool].mode === 'stamp'){ S.stampPend = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, sx: e.clientX, sy: e.clientY }; return; }
     strokeStart(e, tool);
@@ -3364,14 +3486,16 @@ function canvasOpen(opt){
     + '<div class="scard">★ 新:S 選取・R 換色・Y 文字・M 塗抹・H 翻轉檢視・Tab 全螢幕・Ctrl+J 複製圖層・Ctrl+E 向下合併・Ctrl+D 取消選取・Shift+滾輪 旋轉畫布</div><div class="scard">★ 新(平板):兩指轉動 = 旋轉畫布(接近正的會自動吸正)・四指點一下 = 全螢幕</div>'); }
 
   /* ── 工具列 / 調色盤 / 圖層 ── */
-  function setTool(t){ if(S.float){ toast('先按 ✅ 確認或 ✖ 取消'); return; } if(BRUSH[t] && t !== 'eraser' && t !== 'smudge') S.lastBrush = t; S.tool = t; S.eyedrop = false; if(t !== 'bucket' && t !== 'recolor') tolClose(); paintTools(); selBarPaint(); req();
+  function setTool(t){ if(S.float){ toast('先按 ✅ 確認或 ✖ 取消'); return; } if(BRUSH[t] && t !== 'eraser' && t !== 'smudge' && t !== 'liquify') S.lastBrush = t; S.tool = t; S.eyedrop = false; if(t !== 'bucket' && t !== 'recolor') tolClose(); paintTools(); selBarPaint(); req();
     if(t === 'lasso') toast(T({ c: '✂️ 把要剪下來的地方圈起來', p: '✂️ 圈選要剪下的範圍' })); else if(t === 'bucket') toast(T({ c: '🪣 點一下要填色的地方;上面的滑桿改成「臨界值」了', p: '🪣 點擊填色;滑桿改為臨界值' }));
     else if(t === 'recolor') toast(T({ c: '🔁 點一下畫好的色塊,換成目前的顏色;滑桿是「臨界值」', p: '🔁 點擊色塊替換為目前顏色;滑桿為臨界值' })); else if(t === 'text') toast(T({ c: '🔤 點一下要放文字的地方', p: '🔤 點擊畫面輸入文字' }));
     else if(t === 'smudge') toast(T({ c: '👆 在畫好的顏色上推一推,顏色會被抹開、混在一起', p: '👆 拖曳以推開、混合顏色' }));
+    else if(t === 'liquify') toast(T({ c: '🫠 液化:推動畫好的線條;滑桿 = 範圍、強度', p: '🫠 液化:滑桿調整範圍與強度' }));   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」) */
     else if(t === 'mix') toast(T({ c: '🎨 混色筆:畫過有顏色的地方會跟筆的顏色混在一起;右邊可以調「混色範圍」和「混色程度」', p: '🎨 混色筆:拾取底色與筆刷色混合;可於右側調整混色範圍與程度' })); }
   function tolTool(){ return S.tool === 'bucket' || S.tool === 'recolor' || (S.tool === 'select' && S.selMode === 'wand'); }
   function setSize(v){ if(tolTool()){ S.tol = clamp(Math.round(v), 0, 100); paintTools(); return; } if(S.tool === 'lasso' || S.tool === 'select' || S.tool === 'text') return; S.size[S.tool] = clamp(Math.round(v), 1, 100); paintTools(); req(); }
-  function setOp(v){ S.op = clamp(v, 5, 100) / 100; paintTools(); }
+  function setOp(v){ if(S.tool === 'liquify' && !S.eyedrop){ S.liqS = clamp(Math.round(v), 5, 100); paintTools(); return; }   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化時透明度滑桿 = 液化強度 */
+    S.op = clamp(v, 5, 100) / 100; paintTools(); }
   function setColor(c, live){ if(live){ if(S.dragFrom == null) S.dragFrom = S.color; S.color = c; paintColor(); return; }   /* ★ v1.2.0 選色器拖動中:先換顏色,放開才記進「最近」 */
     var from = S.dragFrom != null ? S.dragFrom : S.color; S.dragFrom = null;
     if(c !== from){ S.prev = from; } S.color = c; var i = S.recent.indexOf(c); if(i >= 0) S.recent.splice(i, 1); S.recent.unshift(c); if(S.recent.length > 10) S.recent.pop(); try{ lsSet('art_rc_' + (A.uid || 'guest'), JSON.stringify(S.recent)); }catch(eR){} paintColor(); }
@@ -3382,10 +3506,14 @@ function canvasOpen(opt){
     var bk = tolTool();   /* ★ v1.2.0 油漆桶:粗細滑桿變成臨界值(★ v1.3.0 重新著色、魔術棒也是) */
     $('art-cv-sizel').textContent = bk ? '臨界' : '粗細'; $('art-cv-size').min = bk ? 0 : 1;
     $('art-cv-size').value = bk ? S.tol : (S.size[S.tool] || 10); $('art-cv-sizev').textContent = bk ? S.tol + '%' : (S.size[S.tool] || 10);
-    $('art-cv-op').value = Math.round(S.op * 100); $('art-cv-opv').textContent = Math.round(S.op * 100) + '%';
+    var lqOn = S.tool === 'liquify' && !S.eyedrop, opl = $('art-cv-opl');   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化:粗細 → 範圍、透明 → 強度 */
+    $('art-cv-op').value = lqOn ? S.liqS : Math.round(S.op * 100); $('art-cv-opv').textContent = (lqOn ? S.liqS : Math.round(S.op * 100)) + '%';
+    if(opl) opl.textContent = lqOn ? '強度' : '透明'; if(lqOn) $('art-cv-sizel').textContent = '範圍';
     var mxOn = S.tool === 'mix' && !S.eyedrop, m1 = $('art-cv-mx1'), m2 = $('art-cv-mx2');   /* ★ v1.3.7 混色筆滑桿 */
     if(m1 && m2){ m1.style.display = m2.style.display = mxOn ? '' : 'none'; if(mxOn){ $('art-cv-mxr').value = P.mixR; $('art-cv-mxrv').textContent = P.mixR; $('art-cv-mxa').value = P.mixA; $('art-cv-mxav').textContent = P.mixA; } }
-    if(vLay){ PK.vsSync($('art-cv-vdock')); var vd = $('art-cv-vdock'); if(vd) vd.classList.toggle('off', S.eyedrop || S.tool === 'lasso' || S.tool === 'text' || (S.tool === 'select' && !tolTool())); }   /* ★ v1.627.0 直式滑桿跟著數值;用不到粗細的工具變淡 */
+    if(vLay){ PK.vsSync($('art-cv-vdock')); var vd = $('art-cv-vdock'); if(vd) vd.classList.toggle('off', S.eyedrop || S.tool === 'lasso' || S.tool === 'text' || (S.tool === 'select' && !tolTool()));
+      var szE = $('art-cv-size'), szV = szE && szE.parentNode && szE.parentNode.parentNode; if(szV && szV.style) szV.style.opacity = pxUse(S.tool) || (S.px.on && S.tool === 'bucket') ? '.4' : '';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)像素模式:格子大小固定 ⇒ 粗細滑桿變淡 */
+      var pxb = $('art-cv-pxm'); if(pxb) pxb.className = 'cvb' + (S.px.on ? ' on' : ''); txPaint(); }   /* ★ v1.627.0 直式滑桿跟著數值;用不到粗細的工具變淡 */
   }
   function paintColor(){
     var h = '', hv = hex2hsv(S.color), i;
@@ -3736,6 +3864,7 @@ function canvasOpen(opt){
     else if(a === 'rel') relHelp();
     else if(a === 'xform') xformStart();
     else if(a === 'move') moveStart();
+    else if(a === 'pxm') pxToggle();   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)👾 像素模式開關 */
     else if(a === 'ladd'){ var _n0 = S.layers.length; addLayer(); if(S.layers.length > _n0) opPush({ t: 'add', L: S.layers[S.li], i: S.li }); paintLayers(); }
     else if(a === 'ldup') layerDup(); else if(a === 'lmrg') layerMerge(); else if(a === 'lmsel') mselStart(); else if(a === 'lmgo') mselDo(); else if(a === 'lmcx') mselEnd();
     else if(a === 'uihide') uiToggle();   /* ★ v1.626.0 左上角隱藏介面鍵 */

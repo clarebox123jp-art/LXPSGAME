@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.4.2' };   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.3' };   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -1502,6 +1502,78 @@ K.timelapse = function(o){
     function next(){ if(dead) return; if(i >= T.f.length){ if(onEnd) onEnd(); return; } img.onload = function(){ if(dead) return; x.clearRect(0, 0, el.width, el.height); x.drawImage(img, 0, 0, el.width, el.height); tm = setTimeout(next, 1000 / fps); }; img.src = T.f[i++]; }
     next(); return function(){ dead = true; clearTimeout(tm); }; };
   return T; };
+
+/* ══ ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🫠 液化引擎(共用)══
+   跟美術設計師 v1.3.2「液化 2.0」同一套算法(位移場 + 單次 Catmull-Rom 取樣,推很多次也一樣清楚),搬進工具包讓自由創作也能用。
+   b = { d: 液化前原圖 Uint8ClampedArray, w, h, fx, fy: Float32Array(w*h) 位移場 };呼叫端自己決定 b 什麼時候重記(圖層被別的工具改過)。
+   K.liqField(b, cx, cy, R, mode, dx, dy, k, sp) 改位移場,回傳受影響方框;mode = push/cw/ccw/pinch/bulge/rec;k 強度 0~1;sp 擴散 0~1
+   K.liqRender(img, b, bb, sp) 依位移場把方框 bb 從原圖重新取樣進 img(ImageData);K.liqUnion(a, b) 合併方框 */
+K.LIQ_MODES = [['push', '👉', '推移'], ['cw', '↻', '順時針'], ['ccw', '↺', '逆時針'], ['pinch', '🤏', '收縮'], ['bulge', '🎈', '膨脹'], ['rec', '↩', '還原']];
+var liqLutC = { key: '', a: null };
+function liqLut(pw, k){ var key = pw.toFixed(3) + '|' + k.toFixed(3), a, i; if(liqLutC.key === key) return liqLutC.a;
+  a = new Float32Array(1024); for(i = 0; i < 1024; i++) a[i] = Math.pow(i / 1023, pw) * k; liqLutC.key = key; liqLutC.a = a; return a; }
+function liqEmpty(b){ if(b.et) return b.et; var W = b.w, H = b.h, tw = Math.ceil(W / 16), th = Math.ceil(H / 16), et = new Uint8Array(tw * th), d = b.d, x, y, t;
+  for(t = 0; t < et.length; t++) et[t] = 1;
+  for(y = 0; y < H; y++){ for(x = 0; x < W; x++){ if(d[(y * W + x) * 4 + 3]){ et[(y >> 4) * tw + (x >> 4)] = 0; x = ((x >> 4) + 1) * 16 - 1; } } }
+  b.etw = tw; b.eth = th; b.et = et; return et; }
+K.liqUnion = function(a, b){ if(!a) return b; if(!b) return a; var x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x + a.w, b.x + b.w), y1 = Math.max(a.y + a.h, b.y + b.h); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+K.liqBase = function(img){ var n = img.width * img.height; return { d: new Uint8ClampedArray(img.data), w: img.width, h: img.height, fx: new Float32Array(n), fy: new Float32Array(n) }; };
+K.liqField = function(b, cx, cy, R, mode, dx, dy, k, sp){
+  var W = b.w, H = b.h, FX = b.fx, FY = b.fy, x0 = Math.max(0, Math.floor(cx - R)), y0 = Math.max(0, Math.floor(cy - R)), x1 = Math.min(W - 1, Math.ceil(cx + R)), y1 = Math.min(H - 1, Math.ceil(cy + R));
+  if(x1 < x0 || y1 < y0) return null;
+  var M = (mode === 'push' ? Math.ceil(Math.sqrt(dx * dx + dy * dy)) : Math.ceil(R * 0.3)) + 2,
+    ex0 = Math.max(0, x0 - M), ey0 = Math.max(0, y0 - M), ex1 = Math.min(W - 1, x1 + M), ey1 = Math.min(H - 1, y1 + M), ew = ex1 - ex0 + 1, eh = ey1 - ey0 + 1,
+    tx = new Float32Array(ew * eh), ty = new Float32Array(ew * eh), x, y, o, i, rx, ry, rr, r2 = R * R, f, a, qx, qy, ang, ca, sa, pw = 3 - 2 * sp, ix, iy, fx, fy, j, w00, w10, w01, w11, pcx, pcy;
+  for(y = 0; y < eh; y++){ o = (ey0 + y) * W + ex0; tx.set(FX.subarray(o, o + ew), y * ew); ty.set(FY.subarray(o, o + ew), y * ew); }
+  var MK = b.mk || (b.mk = new Uint8Array(W * H)), lut = liqLut(pw, k);
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){
+    pcx = x + 0.5; pcy = y + 0.5; rx = pcx - cx; ry = pcy - cy; rr = rx * rx + ry * ry; if(rr >= r2) continue;
+    f = lut[Math.round((1 - rr / r2) * 1023)]; if(f < 0.0005) continue;
+    i = y * W + x; MK[i] = 1;
+    if(mode === 'rec'){ a = 1 - Math.min(1, f * 1.6); FX[i] *= a; FY[i] *= a; continue; }
+    if(mode === 'push'){ a = Math.min(1, f * 1.25); qx = pcx - dx * a; qy = pcy - dy * a; }
+    else if(mode === 'cw' || mode === 'ccw'){ ang = (mode === 'cw' ? -1 : 1) * f * 0.35; ca = Math.cos(ang); sa = Math.sin(ang); qx = cx + rx * ca - ry * sa; qy = cy + rx * sa + ry * ca; }
+    else if(mode === 'pinch'){ qx = cx + rx * (1 + f * 0.25); qy = cy + ry * (1 + f * 0.25); }
+    else { qx = cx + rx * (1 - f * 0.2); qy = cy + ry * (1 - f * 0.2); }
+    fx = qx - 0.5 - ex0; fy = qy - 0.5 - ey0; if(fx < 0) fx = 0; if(fy < 0) fy = 0; if(fx > ew - 1) fx = ew - 1; if(fy > eh - 1) fy = eh - 1;
+    ix = Math.floor(fx); iy = Math.floor(fy); if(ix > ew - 2) ix = Math.max(0, ew - 2); if(iy > eh - 2) iy = Math.max(0, eh - 2); fx -= ix; fy -= iy;
+    w00 = (1 - fx) * (1 - fy); w10 = fx * (1 - fy); w01 = (1 - fx) * fy; w11 = fx * fy; j = iy * ew + ix;
+    FX[i] = qx - pcx + (ew > 1 && eh > 1 ? tx[j] * w00 + tx[j + 1] * w10 + tx[j + ew] * w01 + tx[j + ew + 1] * w11 : tx[j]);
+    FY[i] = qy - pcy + (ew > 1 && eh > 1 ? ty[j] * w00 + ty[j + 1] * w10 + ty[j + ew] * w01 + ty[j + ew + 1] * w11 : ty[j]); } }
+  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+};
+K.liqRender = function(img, b, bb, sp){
+  var W = b.w, H = b.h, S0 = b.d, D = img.data, FX = b.fx, FY = b.fy, soft = sp >= 0.8, x, y, i, p, dx, dy, sx, sy, ix, iy, tx, ty, wx = [0, 0, 0, 0], wy = [0, 0, 0, 0], m, n, px, py, q, w, A, R0, G0, B0, al, t2, t3;
+  var MK = b.mk, ET = liqEmpty(b), tw = b.etw, th = b.eth, ta, tb, tc, td, xe = bb.x + bb.w, ye = bb.y + bb.h;
+  if(bb.x < 0 || bb.y < 0 || xe > W || ye > H) return;
+  for(y = bb.y; y < ye; y++){ for(x = bb.x; x < xe; x++){
+    i = y * W + x; if(MK && !MK[i]) continue; if(MK) MK[i] = 0;
+    p = i * 4; dx = FX[i]; dy = FY[i];
+    if(dx > -0.002 && dx < 0.002 && dy > -0.002 && dy < 0.002){ D[p] = S0[p]; D[p + 1] = S0[p + 1]; D[p + 2] = S0[p + 2]; D[p + 3] = S0[p + 3]; continue; }
+    sx = x + dx; sy = y + dy; ix = Math.floor(sx); iy = Math.floor(sy); tx = sx - ix; ty = sy - iy; A = R0 = G0 = B0 = 0;
+    ta = (ix - 1) >> 4; tb = (ix + 2) >> 4; tc = (iy - 1) >> 4; td = (iy + 2) >> 4;
+    if((ta < 0 || ta >= tw || tc < 0 || tc >= th || ET[tc * tw + ta]) && (tb < 0 || tb >= tw || tc < 0 || tc >= th || ET[tc * tw + tb]) &&
+       (ta < 0 || ta >= tw || td < 0 || td >= th || ET[td * tw + ta]) && (tb < 0 || tb >= tw || td < 0 || td >= th || ET[td * tw + tb])){ D[p] = D[p + 1] = D[p + 2] = D[p + 3] = 0; continue; }
+    if(soft){
+      for(n = 0; n < 2; n++){ py = iy + n; if(py < 0 || py >= H) continue; for(m = 0; m < 2; m++){ px = ix + m; if(px < 0 || px >= W) continue;
+        w = (m ? tx : 1 - tx) * (n ? ty : 1 - ty); q = (py * W + px) * 4; al = S0[q + 3] * w; A += al; R0 += S0[q] * al; G0 += S0[q + 1] * al; B0 += S0[q + 2] * al; } }
+    } else {
+      t2 = tx * tx; t3 = t2 * tx; wx[0] = (-t3 + 2 * t2 - tx) / 2; wx[1] = (3 * t3 - 5 * t2 + 2) / 2; wx[2] = (-3 * t3 + 4 * t2 + tx) / 2; wx[3] = (t3 - t2) / 2;
+      t2 = ty * ty; t3 = t2 * ty; wy[0] = (-t3 + 2 * t2 - ty) / 2; wy[1] = (3 * t3 - 5 * t2 + 2) / 2; wy[2] = (-3 * t3 + 4 * t2 + ty) / 2; wy[3] = (t3 - t2) / 2;
+      for(n = 0; n < 4; n++){ py = iy - 1 + n; if(py < 0 || py >= H) continue; for(m = 0; m < 4; m++){ px = ix - 1 + m; if(px < 0 || px >= W) continue;
+        w = wx[m] * wy[n]; q = (py * W + px) * 4; al = S0[q + 3] * w; A += al; R0 += S0[q] * al; G0 += S0[q + 1] * al; B0 += S0[q + 2] * al; } }
+    }
+    if(A < 0.5){ D[p] = D[p + 1] = D[p + 2] = D[p + 3] = 0; continue; }
+    D[p] = Math.round(R0 / A); D[p + 1] = Math.round(G0 / A); D[p + 2] = Math.round(B0 / A); D[p + 3] = A > 255 ? 255 : Math.round(A); } }
+};
+/* ══ ★ v1.4.3 毛筆、平頭麥克筆的筆頭(共用;跟美術設計師同樣的畫法)══
+   K.inkSeg(ctx, a, b, r0, r1):從半徑 r0 漸變到 r1 的一串圓點(毛筆粗細由呼叫端依速度/筆壓算,畫得快變細、慢變粗)
+   K.flatSeg(ctx, a, b, w):斜 45° 的扁筆頭掃過去(平頭麥克筆:橫畫粗、斜畫細);顏色用 ctx 目前的 fillStyle/strokeStyle */
+K.inkSeg = function(ctx, a, b, r0, r1){ var dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), n = Math.max(1, Math.ceil(d / Math.max(0.8, Math.min(r0, r1) * 0.5))), i, u;
+  for(i = 1; i <= n; i++){ u = i / n; ctx.beginPath(); ctx.arc(a.x + dx * u, a.y + dy * u, Math.max(0.6, r0 + (r1 - r0) * u), 0, Math.PI * 2); ctx.fill(); } };
+K.flatSeg = function(ctx, a, b, w){ var vx = Math.cos(-Math.PI / 4) * w / 2, vy = Math.sin(-Math.PI / 4) * w / 2, cap = ctx.lineCap;
+  ctx.beginPath(); ctx.moveTo(a.x + vx, a.y + vy); ctx.lineTo(b.x + vx, b.y + vy); ctx.lineTo(b.x - vx, b.y - vy); ctx.lineTo(a.x - vx, a.y - vy); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = Math.max(0.6, w * 0.12); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(b.x + vx, b.y + vy); ctx.lineTo(b.x - vx, b.y - vy); ctx.stroke(); ctx.lineCap = cap; };
 
 window.MGPK = K;
 })();
