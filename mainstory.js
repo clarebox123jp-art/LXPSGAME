@@ -3977,7 +3977,7 @@
       ov.appendChild(dialogWrap);
     }
     // ★ v4.72.0 翻頁音(切換上一句/下一句時單發·缺檔靜默)
-    function _msPlayPageTurn(){ try{ if(window._lxpsSynth && window._lxpsSynth.play('flip1')) return; }catch(_){} /* ★ v5.577.0 改程式合成翻頁(不再每句新建播放器、會跟著靜音);失敗才走舊 mp3 */ try{ var a = new Audio("./" + encodeURIComponent("翻頁.mp3") + "?v=" + _msVer()); a.volume = 0.6; var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(_){} }
+    function _msPlayPageTurn(){ try{ if(window._lxpsSfx2 && window._lxpsSfx2.play('圖鑑翻頁.mp3')) return; }catch(_){} /* ★ sfx2 (2026-12-10) 下一句改「圖鑑翻頁」錄音(老師選定);播不了才用合成 */ try{ if(window._lxpsSynth && window._lxpsSynth.play('flip1')) return; }catch(_){} /* ★ v5.577.0 改程式合成翻頁(不再每句新建播放器、會跟著靜音);失敗才走舊 mp3 */ try{ var a = new Audio("./" + encodeURIComponent("翻頁.mp3") + "?v=" + _msVer()); a.volume = 0.6; var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(_){} }
     // ★ v4.72.0 上一句/下一句導覽列(取代舊「▼ 點擊繼續」·避免玩家按太快沒看到)
     function _msNavBarHtml(){
       var canPrev = (curIdx > 0);

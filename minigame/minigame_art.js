@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -53,6 +53,9 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function toast(m){ try{ if(B.toast) B.toast(m); }catch(e){} }
 function sfx(id, v){ try{ if(B.sfx) B.sfx(id, v); }catch(e){} }
+/* ★ sfx2 (2026-12-10・老師試聽後選「都不要」)復原/重做、新增圖層、蓋章、油漆桶、換筆刷/工具、吸管、存檔/上傳 這幾個動作不出聲。
+   只拿掉 sfx() 還不夠:點按鈕沒聲音時小遊戲會自動補一聲「喀」(點擊保底音),所以按鈕類要呼叫 sfxNone() 告訴它「這下故意不出聲」(B.sfx(null) 只蓋章不播)。 */
+function sfxNone(){ try{ if(B.sfx) B.sfx(null); }catch(e){} }
 function user(){ try{ return B.user ? B.user() : null; }catch(e){ return null; } }
 function uName(u){ var n = ''; if(!u) return ''; try{ if(window.mgPlayerFull) n = window.mgPlayerFull(u) || ''; }catch(e){} return n || u.displayName || u.email || ''; }   /* ★ v1.1.2 目前班級座號+姓名 */
 /* ★ v1.1.1(老師「找現有適合的來用就好」)— 背景音樂借用小遊戲現有曲目(音量跟著學生在小遊戲設定的音樂音量;⚙ 可單獨關)
@@ -2571,7 +2574,7 @@ function canvasOpen(opt){
   /* ★ v1.3.8(2026-12-02 11:55・老師「連點左上角的復原按鈕似乎都沒效」)iPad 多視窗:工具列讓開系統視窗按鈕(PK.winCtl)、畫布左下 ↶↷ 浮動鈕;按在浮動鈕上不會畫到畫布 */
   try{ if(PK && PK.winCtl) PK.winCtl.check(); }catch(eW){}
   (function(){ var wb = $('art-cv-wur'); if(!wb) return; wb.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
-    wb.addEventListener('click', function(e){ var t = upFind(e.target, 'data-wur'); if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2); if(t.getAttribute('data-wur') === 'redo') redo(); else undo(); }); })();
+    wb.addEventListener('click', function(e){ var t = upFind(e.target, 'data-wur'); if(!t) return; e.stopPropagation(); sfxNone(); if(t.getAttribute('data-wur') === 'redo') redo(); else undo(); });   /* ★ sfx2 (2026-12-10)復原/重做不出聲 */ })();
   /* ★ v1.3.1 左上角角度標籤:點字開「👁 檢視」旋轉面板、點 ⟲ 復原原本角度;按在標籤上不會畫到畫布 */
   (function(){ var rb = $('art-cv-rotb'); if(!rb) return; rb.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
     rb.addEventListener('click', function(e){ var t = upFind(e.target, 'data-rb'); if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2);
@@ -2817,7 +2820,7 @@ function canvasOpen(opt){
     x = L.c.getContext('2d'); x.save(); x.globalAlpha = S.op; if(L.lk) x.globalCompositeOperation = 'source-atop'; x.font = sz + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(S.sticker, p.x, p.y); x.restore();
     if(S.sel) PK.selKeep(L.c, S.sel, snap, tmpC('C'));   /* ★ v1.3.0 只蓋在選取範圍裡 */
     bbAdd(p.x, p.y, sz * 0.75); cntOp(undoFromSnap(L));
-    S.used.stamp = 1; S.dirty++; sfx('sfx-gentle', 0.35); req(); paintLayersSoon(); draftSoon();
+    S.used.stamp = 1; S.dirty++; req(); paintLayersSoon(); draftSoon();   /* ★ sfx2 (2026-12-10)蓋章不出聲(原 sfx-gentle) */
   }
   function strokeStart(e, tool){
     var p = toWorld(e.clientX, e.clientY), L = S.layers[S.li], base = S.size[tool] || 10, pen = e.pointerType === 'pen';
@@ -3001,7 +3004,7 @@ function canvasOpen(opt){
       stk.push([cur[0] + 1, cur[1]], [cur[0] - 1, cur[1]], [cur[0], cur[1] + 1], [cur[0], cur[1] - 1]); }
     x.restore();
     if(S.sel) PK.selKeep(L.c, S.sel, snap, tmpC('C'));
-    op = undoFromSnap(L); cntOp(op); S.used.bucket = 1; S.used.pixel = 1; S.dirty++; sfx('sfx-gentle', 0.4); req(); paintLayersSoon(); draftSoon();
+    op = undoFromSnap(L); cntOp(op); S.used.bucket = 1; S.used.pixel = 1; S.dirty++; req(); paintLayersSoon(); draftSoon();   /* ★ sfx2 (2026-12-10)油漆桶(像素模式)不出聲 */
     return false; }
   function liqStart(e){
     var L = S.layers[S.li], p = toWorld(e.clientX, e.clientY), x, img, B = S.liqB, base, st;
@@ -3044,7 +3047,7 @@ function canvasOpen(opt){
     a = '#' + ('0' + d[0].toString(16)).slice(-2) + ('0' + d[1].toString(16)).slice(-2) + ('0' + d[2].toString(16)).slice(-2);
     if(opt.gray){ var lum = Math.round(0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]), h2 = ('0' + lum.toString(16)).slice(-2); a = '#' + h2 + h2 + h2; }
     if(PK && PK.loupe) PK.loupe(cx, cy, a, S.color);   /* ★ v1.3.0 吸色放大鏡(學 Procreate):外圈 = 吸到的顏色、內圈 = 原本的顏色 */
-    setColor(a); sfx('sfx-tap', 0.25); toast(al < 8 || /^#f[a-f0-9]f[a-f0-9]f[a-f0-9]$/i.test(a) ? '🧪 吸到白色 ' + a + ':畫在白紙上會看不見,記得換顏色喔' : '🧪 吸到顏色 ' + a);
+    setColor(a); /* ★ sfx2 (2026-12-10)吸管吸色不出聲(原 sfx-tap) */ toast(al < 8 || /^#f[a-f0-9]f[a-f0-9]f[a-f0-9]$/i.test(a) ? '🧪 吸到白色 ' + a + ':畫在白紙上會看不見,記得換顏色喔' : '🧪 吸到顏色 ' + a);
     if(S.eyedrop){ S.eyedrop = false; paintTools(); }
     return true;
   }
@@ -3075,7 +3078,7 @@ function canvasOpen(opt){
     if(opt.gray){ var g = PK.hex2rgb(hex), lum = Math.round(0.299 * g[0] + 0.587 * g[1] + 0.114 * g[2]), h2 = ('0' + lum.toString(16)).slice(-2); hex = '#' + h2 + h2 + h2; }
     f = { L: L, x: p.x, y: p.y, hex: hex, tol: tol, src: sampleAll(), bak: mkC() }; f.bak.getContext('2d').drawImage(L.c, 0, 0);
     if(!fillDo(f)) return false;
-    S.lastFill = f; S.used.bucket = 1; cntOp(f.op); f.cnt = 1; S.dirty++; sfx('sfx-gentle', 0.4); cacheDirty(); req(); paintLayersSoon(); draftSoon();
+    S.lastFill = f; S.used.bucket = 1; cntOp(f.op); f.cnt = 1; S.dirty++; cacheDirty(); req(); paintLayersSoon(); draftSoon();   /* ★ sfx2 (2026-12-10)油漆桶不出聲(原 sfx-gentle) */
     if(f.n > W * H * 0.96) toast(T({ c: '🪣 整張都填滿了:線條沒有圍起來(有缺口),或臨界值太大', p: '🪣 已填滿整張:請確認線條是否封閉,或調低臨界值' }));
     return true; }
   /* ══ ★ v1.3.0 🔁 重新著色(老師選乙第 13 項,Procreate Recolor):點一下色塊換成目前顏色;上方臨界值條可以調範圍(同一步,不多一步復原) ══ */
@@ -3370,7 +3373,7 @@ function canvasOpen(opt){
   function ctxMenu(x, y){ var m = document.createElement('div'); m.className = 'ctx'; m.style.left = x + 'px'; m.style.top = y + 'px';
     m.innerHTML = '<button class="mini" data-m="eye">🧪 吸管</button><button class="mini" data-m="undo">↶ 復原</button><button class="mini" data-m="redo">↷ 重做</button><button class="mini" data-m="fit">⤢ 置中</button>';
     wrap.appendChild(m);
-    m.onclick = function(ev){ var t = upFind(ev.target, 'data-m'); if(t){ var a = t.getAttribute('data-m'); if(a === 'eye'){ S.eyedrop = true; paintTools(); } else if(a === 'undo') undo(); else if(a === 'redo') redo(); else fit(); } if(m.parentNode) m.parentNode.removeChild(m); };
+    m.onclick = function(ev){ var t = upFind(ev.target, 'data-m'); if(t){ var a = t.getAttribute('data-m'); if(a === 'eye' || a === 'undo' || a === 'redo') sfxNone(); if(a === 'eye'){ S.eyedrop = true; paintTools(); } else if(a === 'undo') undo(); else if(a === 'redo') redo(); else fit(); }   /* ★ sfx2 (2026-12-10)吸管/復原/重做不出聲 */ if(m.parentNode) m.parentNode.removeChild(m); };
     setTimeout(function(){ document.addEventListener('pointerdown', function rm(ev2){ if(!m.contains(ev2.target)){ if(m.parentNode) m.parentNode.removeChild(m); } document.removeEventListener('pointerdown', rm, true); }, true); }, 0); }
 
   /* ── 鍵盤快捷鍵(PC) ── */
@@ -3774,7 +3777,7 @@ function canvasOpen(opt){
     s = Math.max(0, Math.ceil(ms / 1000)); el.textContent = '⏱ ' + (s >= 3600 ? Math.floor(s / 86400) + ' 天 ' + Math.floor((s % 86400) / 3600) + ' 時' : Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2));
     el.className = 'cvtimer' + (ms < 60000 ? ' red' : '');
     if(ms > 0 && ms <= 10000 && s !== S.lastTick){ S.lastTick = s; sfx('sfx-sel', 0.35); }   /* ★ v1.1.1 最後 10 秒每秒提醒一聲 */
-    if(ms <= 0 && !S.autoSent){ S.autoSent = true; clearInterval(tmr); if(S.adj) adjEnd(true); if(S.float) floatCommit(); if(S.strokes > 0 && opt.onSubmit){ sfx('sfx-confirm', 0.5); toast('⏰ 時間到,自動交件!'); opt.onSubmit(analyzeImg(), cvObj, true); } else { toast('⏰ 時間到了'); close(); } } }, 500); }
+    if(ms <= 0 && !S.autoSent){ S.autoSent = true; clearInterval(tmr); if(S.adj) adjEnd(true); if(S.float) floatCommit(); if(S.strokes > 0 && opt.onSubmit){ sfx('sfx2-a_timeup', 0.5); /* ★ sfx2 (2026-12-10)時間到改播 a_timeup(原「叮」sfx-confirm) */ toast('⏰ 時間到,自動交件!'); opt.onSubmit(analyzeImg(), cvObj, true); } else { toast('⏰ 時間到了'); close(); } } }, 500); }
 
   wrap.addEventListener('click', function(e){
     var t = upFind(e.target, 'data-c') || upFind(e.target, 'data-tool') || upFind(e.target, 'data-sw') || upFind(e.target, 'data-vis') || upFind(e.target, 'data-ren') || upFind(e.target, 'data-lmh') || upFind(e.target, 'data-lmpop') || upFind(e.target, 'data-lmr') || upFind(e.target, 'data-lmk') || upFind(e.target, 'data-lmc') || upFind(e.target, 'data-li') || upFind(e.target, 'data-stk'), a;
@@ -3790,14 +3793,14 @@ function canvasOpen(opt){
     a = null;
     if(S.float && t.getAttribute('data-li') != null && t.getAttribute('data-vis') == null){ var tli = +t.getAttribute('data-li'); if(S.layers[tli]){ S.float.tgt = S.layers[tli]; xbarSync(); paintLayers(); sfx('sfx-tap', 0.15); toast('📚 完成後會放到「' + S.layers[tli].n + '」'); } return; }   /* ★ v1.2.0 剪下/變形中點圖層 = 選要放到哪一層 */
     if(S.float && /^(ladd|lup|ldn|ldel|done|save)$/.test(t.getAttribute('data-c') || '')){ if(/^(done|save)$/.test(t.getAttribute('data-c'))) floatCommit(); else { toast('先按 ✅ 確認或 ✖ 取消'); return; } }
-    if(t.getAttribute('data-tool')){ a = t.getAttribute('data-tool'); sfx('sfx-sel', 0.3); if(a === 'eyedrop'){ S.eyedrop = !S.eyedrop; paintTools(); } else setTool(a); return; }
-    if(t.getAttribute('data-stk')){ S.sticker = t.getAttribute('data-stk'); setTool('stamp'); paintStk(); sfx('sfx-tap', 0.2); return; }
+    if(t.getAttribute('data-tool')){ a = t.getAttribute('data-tool'); sfxNone(); /* ★ sfx2 (2026-12-10)換筆刷/工具/吸管不出聲(原 sfx-sel) */ if(a === 'eyedrop'){ S.eyedrop = !S.eyedrop; paintTools(); } else setTool(a); return; }
+    if(t.getAttribute('data-stk')){ S.sticker = t.getAttribute('data-stk'); setTool('stamp'); paintStk(); sfxNone(); return; }   /* ★ sfx2 (2026-12-10)選貼紙＝換成蓋章工具,不出聲 */
     if(t.getAttribute('data-sw')){ setColor(t.getAttribute('data-sw')); sfx('sfx-tap', 0.15); return; }
     if(S.msel && t.getAttribute('data-li') != null && t.getAttribute('data-vis') == null){ var mi = +t.getAttribute('data-li'), mL2 = S.layers[mi];   /* ★ v1.619.0 勾選中:點整列也算勾 */
       if(mL2){ if(!mselOk(mL2)) toast(mL2.vis ? '🔒「' + mL2.n + '」開了阿爾法鎖定,先在 ⋯ 裡關掉才能合併' : '🚫「' + mL2.n + '」隱藏中,先打開眼睛 👁 才能合併'); else { S.msel[mL2.id] = !S.msel[mL2.id]; sfx('sfx-tap', 0.15); } paintLayers(); } return; }
     if(t.getAttribute('data-vis') != null){ var vi = +t.getAttribute('data-vis'); S.layers[vi].vis = !S.layers[vi].vis; sfx('sfx-tap', 0.2); paintLayers(); req(); return; }
     if(t.getAttribute('data-li') != null){ S.li = +t.getAttribute('data-li'); sfx('sfx-tap', 0.15); paintLayers(); req(); return; }
-    a = t.getAttribute('data-c'); sfx('sfx-tap', 0.25);
+    a = t.getAttribute('data-c'); if(/^(undo|redo|ladd|save)$/.test(a)) sfxNone(); else sfx('sfx-tap', 0.25);   /* ★ sfx2 (2026-12-10)復原/重做/新增圖層/存檔不出聲 */
     /* ★ v1.4.10(2026-12-07・老師「創藝工坊全修」)第 6 項:從「上次還沒儲存的畫」接著畫 ⇒ ✖ 只放棄這次的改動,原草稿保留成打開時的樣子
        (原本改一筆再按 ✖ 確定,整張舊草稿連雲端一起刪掉)。自動存檔可能已經把改過的版本寫進去 ⇒ 用打開時的那份蓋回去(時間用現在,雲端才不會拿改過的版本蓋回來)。 */
     if(a === 'x'){ if(S.dirty && !opt.task && opt.fromDraft && opt.draftRec){ confirmBox('確定離開畫布?<br>這次畫的會丟掉,上次的畫會留著(回到打開時的樣子)。', function(ok){ if(ok){ var o0 = opt.draftRec, rb = {}, kk; S.dirty = 0; clearTimeout(dT); S.dseq = (S.dseq | 0) + 1;
@@ -3846,7 +3849,7 @@ function canvasOpen(opt){
   function saveWork(after){
     if(opt.draft && !opt.task){ if(S.float) floatCommit(); if(S.adj) adjEnd(true);
       artNameAsk('', { draftT: '📝 先存成草稿', okT: '✅ 取好了,存成正式作品',
-        onDraft: function(){ S.dirty = S.dirty || 1; dWorkNow(); S.dirty = 0; clearTimeout(dT); sfx('sfx-coin', 0.3); toast('📝 存成草稿了・' + fmtStamp() + '(在畫室作品集,取名字就變正式作品)'); if(after) after(); },
+        onDraft: function(){ S.dirty = S.dirty || 1; dWorkNow(); S.dirty = 0; clearTimeout(dT); /* ★ sfx2 (2026-12-10)存草稿不出聲(原 coin03) */ toast('📝 存成草稿了・' + fmtStamp() + '(在畫室作品集,取名字就變正式作品)'); if(after) after(); },
         onOk: function(v){ opt.title = v; opt.draft = false; var tt = wrap.querySelector('.cvtop .tt'); if(tt) tt.textContent = '🎨 ' + v; saveWork(); if(after) after(); } });
       return; }   /* ★ v1.620.0 草稿 */
     if(!opt.workId){ opt.workId = 'w' + now().toString(36); if(S.iref && S.iref.b && irefOk()) PK.lref.put(irefKey(), S.iref.b, S.iref.n); }   /* ★ v1.627.0 參考圖(只在這台裝置)跟著新作品編號 */
@@ -3867,7 +3870,7 @@ function canvasOpen(opt){
       return;
     }
     var th = flatten(320).toDataURL('image/jpeg', 0.82), rec = { uid: A.uid, id: opt.workId, t: now(), stamp: fmtStamp(), title: opt.title || '我的作品', ratio: ratio, thumb: th, lnames: lnames(), lprops: lprops(),layers: S.layers.map(function(l){ return l.c.toDataURL('image/png'); }) };
-    idbPut(A.uid + '|' + opt.workId, rec, function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey){ idbDel(sKey); sDraftCloudDel(); } sfx('sfx-coin', 0.4); toast((A.guest ? '💾 已存到你的畫室(這台平板)' : '💾 已存到你的畫室,也備份到雲端 ☁') + '・' + rec.stamp); } else toast('儲存失敗:這台平板的空間可能不夠'); });
+    idbPut(A.uid + '|' + opt.workId, rec, function(ok){ if(ok){ S.dirty = 0; clearTimeout(dT); if(sKey){ idbDel(sKey); sDraftCloudDel(); } /* ★ sfx2 (2026-12-10)存檔不出聲(原 coin03) */ toast((A.guest ? '💾 已存到你的畫室(這台平板)' : '💾 已存到你的畫室,也備份到雲端 ☁') + '・' + rec.stamp); } else toast('儲存失敗:這台平板的空間可能不夠'); });
     cloudWorkPut(rec);   /* ★ v1.1.0 第 3 項 */
     try{ dailyHit('paint', paintInfo(analyzeImg())); }catch(e){}   /* ★ v1.1.0 第 19 項:畫室作品類的每日挑戰 */
   }
@@ -4222,7 +4225,7 @@ function studioOpen2(sd, gwN){
         if(t.getAttribute('data-cloud')){ modalClose(); cloudRestore(); return; }
         if(t.getAttribute('data-new')){ modalClose(); sdGuard(ratioPick); return; }   /* ★ v1.4.10 第 1 項 */
         if((id = t.getAttribute('data-sub'))){ phase2('📤 投稿到創藝畫廊'); return; }
-        if((id = t.getAttribute('data-del'))){ confirmBox('刪掉這件作品?(這台和雲端備份都會刪掉,不能復原)', function(ok){ if(ok){ cloudWorkDel(id); idbDel(A.uid + '|' + id, function(){ studioOpen(); }); } else studioOpen(); }); return; }
+        if((id = t.getAttribute('data-del'))){ sfx('sfx2-a_trash', 0.5); /* ★ sfx2 (2026-12-10)作品集按 🗑 刪除改播 a_trash(原本只有點擊保底音) */ confirmBox('刪掉這件作品?(這台和雲端備份都會刪掉,不能復原)', function(ok){ if(ok){ cloudWorkDel(id); idbDel(A.uid + '|' + id, function(){ studioOpen(); }); } else studioOpen(); }); return; }
         id = t.getAttribute('data-open'); for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j];
         if(rec && rec.uid === A.uid){ modalClose(); sdGuard(function(){ artFresh(rec.id, rec, function(x){ canvasOpen({ title: isDraftW(x) ? '' : x.title, draft: isDraftW(x), ratio: x.ratio, layers: x.layers, lnames: x.lnames, lprops: x.lprops, workId: x.id, onClose: studioOpen }); }); }); } };   /* ★ v1.4.10 第 1 項:先問上次沒儲存的畫 */   /* ★ v1.4.4 先抓雲端最新 */
     } });
@@ -4321,7 +4324,7 @@ function wkUpload(rec){
   csNow(); if(!A.cs){ toast('雲端還沒準備好,等一下再按'); return; }
   toast('☁️ 上傳中…');
   var done = false, wt = setTimeout(function(){ if(done) return; done = true; toast('📶 網路不穩,沒有上傳成功,請再按一次'); }, 25000);
-  A.cs.put(rec, function(ok){ if(done) return; done = true; clearTimeout(wt); if(ok){ A.cloudOk = true; sfx('sfx-coin', 0.35); toast('☁️ 「' + (rec.title || '我的作品') + '」已上傳到你的雲端,換平板也找得到'); } else toast('📶 上傳失敗,請再按一次'); if($('art-cs') && !$('art-cv')){ modalClose(); studioOpen(); } });
+  A.cs.put(rec, function(ok){ if(done) return; done = true; clearTimeout(wt); if(ok){ A.cloudOk = true; /* ★ sfx2 (2026-12-10)上傳不出聲(原 coin03) */ toast('☁️ 「' + (rec.title || '我的作品') + '」已上傳到你的雲端,換平板也找得到'); } else toast('📶 上傳失敗,請再按一次'); if($('art-cs') && !$('art-cv')){ modalClose(); studioOpen(); } });
 }
 function wkMovePick(rec){
   var me = A.guest ? '' : A.uid, a = acctList().filter(function(x){ return x.u !== rec.uid; }), h, i, u = user();

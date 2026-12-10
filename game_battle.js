@@ -1827,7 +1827,7 @@ function noise(dur,vol){
 /* ★ v5.390.0(老師選 2、3)— 按鈕點擊聲開關:純點擊的「嗶」聲(選擇/返回/確認類)可以關掉,iPad 每按一次少一件事。
    設定存 localStorage.lxps_btn_sfx('on'/'off');沒設定過 ⇒ iPad/iPhone 預設關、其他裝置預設開。影音設定的「音效音量」面板可切換。
    戰鬥、獎勵、答題等有意義的音效不受影響。 */
-window._LXPS_CLICK_SFX = { 'sfx-sel':1, 'sfx-gentle':1, 'sfx-cancel':1, 'sfx-confirm':1, 'sfx-confirm2':1 };
+window._LXPS_CLICK_SFX = { 'sfx-sel':1, 'sfx-gentle':1, 'sfx-cancel':1, 'sfx-confirm':1, 'sfx-confirm2':1, 'sfx-tap':1 };   // ★ sfx2 (2026-12-10) sfx-tap 也算按鈕點擊聲(跟著點擊聲開關)
 window._lxpsBtnSfxOn = function(){
   try{ var p = localStorage.getItem('lxps_btn_sfx'); if(p === 'on') return true; if(p === 'off') return false; }catch(_){}
   return true;   /* ★ v5.577.0 點擊聲改程式合成(不讀檔、不建播放器)⇒ iPad 也預設開;自己關過的照舊關 */
@@ -1900,7 +1900,7 @@ window._lxpsSynth = (function(){
       return true;
     }catch(_e){ return false; }
   }
-  var CLICK = { 'sfx-sel':'tick', 'sfx-gentle':'pop', 'sfx-cancel':'back', 'sfx-confirm':'ok', 'sfx-confirm2':'ok' };
+  var CLICK = { 'sfx-sel':'tick', 'sfx-gentle':'pop', 'sfx-cancel':'back', 'sfx-confirm':'ok', 'sfx-confirm2':'ok', 'sfx-tap':'tick' };   // ★ sfx2 (2026-12-10) sfx-tap 原本沒有音檔(一直沒聲音)⇒ 一般點按「喀」
   /* 背包道具 → 使用音效種類 */
   function useKind(id){
     var d = null, n = '', ty = '';
@@ -1945,13 +1945,118 @@ window._lxpsSynth = (function(){
     }, 0);
   }, true);
 })();
-window._lxpsUseSfx = function(id){ try{ if(window._lxpsSynth.play(window._lxpsSynth.useKind(id), 0.9)) return; }catch(_){} try{ playSfx('sfx-equip', 0.5); }catch(_){} };
+window._lxpsUseSfx = function(id){
+  try{ if(window._lxpsSynth.useKind(id) === 'eat' && window._lxpsSfx2 && window._lxpsSfx2.play('sfx2/use_eat.mp3')) return; }catch(_){}   // ★ sfx2 (2026-12-10) 吃東西改錄音(老師選定 use_eat)
+  try{ if(window._lxpsSynth.play(window._lxpsSynth.useKind(id), 0.9)) return; }catch(_){} try{ playSfx('sfx-equip', 0.5); }catch(_){}
+};
 window._lxpsBtnSfxPaint = function(b){
   var on = window._lxpsBtnSfxOn();
   b.textContent = on ? '開' : '關';
   b.style.background = on ? 'rgba(40,140,80,0.55)' : 'rgba(90,90,100,0.45)';
   b.style.borderColor = on ? '#6fe08a' : '#999';
 };
+
+/* ★ sfx2 (2026-12-10・老師在「音效試聽比較」選定)— 錄音音效共用播放器 window._lxpsSfx2.play(檔案路徑, 音量倍率, opt)
+   ①音檔 fetch → decodeAudioData 只做一次、留下緩衝(sfx2/ 每個 3~25KB);沿用主程式那顆 AC + _getMasterGain()
+     (iPad 多開 AudioContext 會打斷 BGM,不另建;暫停時減半由主音量處理)。
+   ②音量 = 試聽頁的音量(1.0,sfx2/ 已統一響度)× 使用者音效音量 × 聽音題壓低;_sfxMuted 靜音時不播(回 true,呼叫端不用再播別的)。
+   ③第一次還沒解碼好 ⇒ 解碼完若還在 0.5 秒內就補播(iPad 第一次也有聲),太晚就這一聲不播(免得跟畫面對不上)。
+   ④解碼/下載失敗 ⇒ 之後一律回 false,呼叫端照舊播原本的合成音。opt.rate 播放速度(音高跟著變);opt.fade 幾毫秒後 0.3 秒淡出(同 playSfx)。
+   ⑤window._lxpsSfx2.fire(id):第二代合成音效 lxsfx2.js(LXSFX2.fire)走同一條主音量;沒載到 lxsfx2.js ⇒ 回 false。
+   【緊急關閉】localStorage.lxps_sfx2 = 'off' ⇒ 全部回 false,退回原本的音效。 */
+window._lxpsSfx2 = (function(){
+  var BUF = {}, LOADING = {}, FAIL = {}, LAST = {}, OFF = false, BUS = null;
+  /* 遊戲原有的大音檔在試聽頁是先統一響度再播的 ⇒ 這裡補同樣的倍率,讓遊戲裡聽起來跟老師試聽時一樣 */
+  var GAIN = { '圖鑑翻頁.mp3': 0.92, 'minigame/audio/小怪出現.mp3': 0.56, '怒雷狂襲音效.m4a': 0.48 };
+  try{ if(localStorage.getItem('lxps_sfx2') === 'off') OFF = true; }catch(_){}
+  function ac(){ try{ return (typeof AC !== 'undefined' && AC && AC.state !== 'closed') ? AC : null; }catch(_){ return null; } }
+  function muted(){ try{ return (typeof _sfxMuted !== 'undefined') && _sfxMuted; }catch(_){ return false; } }
+  function umul(){
+    var u = (typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1;
+    var d = (typeof window._lxpsEarDuckSfxMul === 'number') ? window._lxpsEarDuckSfxMul : 1;
+    return u * d;
+  }
+  function load(src, cb){
+    var a = ac();
+    if(!a || FAIL[src]){ if(cb) cb(null); return; }
+    if(BUF[src]){ if(cb) cb(BUF[src]); return; }
+    if(LOADING[src]){ if(cb) LOADING[src].push(cb); return; }
+    LOADING[src] = cb ? [cb] : [];
+    function done(buf){ var L = LOADING[src] || []; delete LOADING[src]; for(var i = 0; i < L.length; i++){ try{ L[i](buf); }catch(_){} } }
+    fetch(encodeURI(src), { credentials: 'omit' }).then(function(r){
+      if(!r || !r.ok) throw new Error('http ' + (r && r.status));
+      return r.arrayBuffer();
+    }).then(function(ab){
+      return new Promise(function(res, rej){
+        var p = a.decodeAudioData(ab, res, rej);   // 舊 Safari 只吃回呼版;新版另回 Promise,兩邊都接
+        if(p && typeof p.then === 'function') p.then(res, rej);
+      });
+    }).then(function(buf){ BUF[src] = buf; done(buf); }).catch(function(e){
+      FAIL[src] = 1;
+      try{ console.warn('[sfx2 錄音音效] ' + src + ' 載入失敗,改用原本的音效', e && e.message); }catch(_){}
+      done(null);
+    });
+  }
+  function start(a, src, buf, vol, opt){
+    var g = (typeof vol === 'number' ? vol : 1) * (GAIN[src] || 1) * umul();
+    if(!isFinite(g) || g <= 0) return;
+    var s = a.createBufferSource(), gn = a.createGain(), r = (opt && opt.rate > 0 && isFinite(opt.rate)) ? opt.rate : 1;
+    s.buffer = buf; s.playbackRate.value = r;
+    s.connect(gn); gn.connect(_getMasterGain());
+    var now = _safeAcTime(), fs = (opt && opt.fade > 0) ? opt.fade / 1000 : 0;
+    gn.gain.setValueAtTime(g, now);
+    if(fs && buf.duration / r > fs){
+      gn.gain.setValueAtTime(g, now + fs); gn.gain.linearRampToValueAtTime(0, now + fs + 0.3);
+      s.start(now); s.stop(now + fs + 0.32);
+    } else s.start(now);
+    s.onended = function(){ try{ s.disconnect(); gn.disconnect(); }catch(_){} };
+  }
+  /* play ⇒ true 已處理(播了/靜音/正在載入) / false 沒辦法播(呼叫端改播原音效) */
+  function play(src, vol, opt){
+    try{
+      var a = ac();
+      if(OFF || !a || !src || FAIL[src]) return false;
+      window._lxpsSfxStamp = Date.now();   // 點擊保底音:這下點擊已經有音效
+      if(muted()) return true;
+      var tn = Date.now(), k = src + '|' + ((opt && opt.rate) || 1);
+      if(LAST[k] && tn - LAST[k] < 60) return true;   // 0.06 秒內同一聲只響一次(連續多段命中不疊成爆音)
+      LAST[k] = tn;
+      if(a.state === 'suspended'){ try{ a.resume(); }catch(_){} }
+      if(BUF[src]){ start(a, src, BUF[src], vol, opt); return true; }
+      var t0 = tn;
+      load(src, function(buf){ try{ if(buf && Date.now() - t0 < 500 && !muted()) start(a, src, buf, vol, opt); }catch(_){} });
+      return true;
+    }catch(_e){ return false; }
+  }
+  function fire(id){
+    try{
+      var a = ac();
+      if(OFF || !a || !window.LXSFX2 || !window.LXSFX2.has(id)) return false;
+      window._lxpsSfxStamp = Date.now();
+      if(muted()) return true;
+      var tn = Date.now(); if(LAST['#' + id] && tn - LAST['#' + id] < 60) return true; LAST['#' + id] = tn;
+      if(a.state === 'suspended'){ try{ a.resume(); }catch(_){} }
+      /* 固定一條匯流排(LXSFX2 的殘響是依輸出節點共用的,不能每次新建節點,否則越積越多) */
+      if(!BUS){ BUS = a.createGain(); BUS.connect(_getMasterGain()); }
+      BUS.gain.setValueAtTime(umul(), _safeAcTime());
+      return window.LXSFX2.fire(a, BUS, id) > 0;
+    }catch(_e){ return false; }
+  }
+  return { play: play, fire: fire, load: load, has: function(src){ return !!BUF[src]; } };
+})();
+/* 戰鬥技能音效小工具:sfx2/<id>.mp3 錄音、LXSFX2 合成;回 false ⇒ 照舊播原本的 beep 合成 */
+function _snd2(id){ try{ return !!(window._lxpsSfx2 && window._lxpsSfx2.play('sfx2/' + id + '.mp3')); }catch(_){ return false; } }
+function _snd2s(id){ try{ return !!(window._lxpsSfx2 && window._lxpsSfx2.fire(id)); }catch(_){ return false; } }
+/* 原本呼叫了卻從來沒有對應 <audio> 的音效 id(一直沒聲音)⇒ 改播老師選的錄音(playSfx 入口先查這張表) */
+window._LXPS_SFX2_ID = {
+  'sfx-thunder': '怒雷狂襲音效.m4a',    // 宙斯「神之雷罰」
+  'sfx-slash':   'sfx2/x_slash.mp3',    // 聖冥法師「死之轉刃」
+  'sfx-target':  'sfx2/x_target.mp3',   // 維京船長「鎖定目標」
+  'sfx-popup':   'sfx2/x_popup.mp3',    // 龍王彈窗、組隊邀請、新通知
+  'sfx-error':   'sfx2/x_error.mp3'     // 點到維修中的關卡
+};
+/* 火爆女「一擊必殺」即死:原本呼叫 sndDie 但這個函式從來不存在(一直沒聲音) */
+function sndDie(){ _snd2('x_kill'); }
 
 function playSfx(id, vol, fadeStartMs){
   window._lxpsSfxStamp = Date.now();   // ★ v5.578.0 點擊保底音:這下點擊已經有音效
@@ -1967,6 +2072,7 @@ function playSfx(id, vol, fadeStartMs){
   if(_sfxMuted) return;
   try{ if(window._LXPS_CLICK_SFX[id] && !window._lxpsBtnSfxOn()) return; }catch(_){}   // ★ v5.390.0 按鈕點擊聲關閉時不播
   try{ var _syn = window._lxpsSynth; if(_syn && _syn.click[id] && _syn.play(_syn.click[id], Math.min(1, (vol || 0.7) / 0.5))) return; }catch(_){}   // ★ v5.577.0 按鈕點擊改程式合成(不讀 mp3)
+  try{ var _s2 = window._LXPS_SFX2_ID && window._LXPS_SFX2_ID[id]; if(_s2 && window._lxpsSfx2.play(_s2, 1, { fade: fadeStartMs })) return; }catch(_){}   // ★ sfx2 (2026-12-10) 原本沒有音檔的 id 改播老師選的錄音
   let el=document.getElementById(id);
   /* ★ v5.492.0(老師 2026-11-30「每個特效都要有對應音效,先找現有的」)— 爆發 GIF 表裡有 9 個音效 id 從來沒有對應的 <audio>
      (sfx-fire/burn/shield/magic/bell/water/darkness/attack/sword-slash),以前一直靜音;改借最接近的現有音效。 */
@@ -2008,6 +2114,9 @@ function playSfx(id, vol, fadeStartMs){
     }, _fadeStart);
   }catch(_){}
 }
+/* ★ sfx2 (2026-12-10・老師在「音效試聽比較」選定)— 下面這些技能音效開頭先播新音效:
+   錄音 sfx2/<id>.mp3(聖光/治癒之風/結界/火球/地獄火/閃電/黑暗/槍/金鐘罩/閃躲/偷取/居合斬/重拳/鍊金/軍師)、
+   第二代合成 LXSFX2(冰之矛/冰封末日/閃光/守護/嘲諷);播不了(沒載到、解碼失敗、緊急關閉)才照舊走後面原本的 beep 合成。 */
 function sndGong(){
   // Play gong sfx 3 times (every 1 second)
   playSfx('sfx-gong',0.95);
@@ -2017,40 +2126,40 @@ function sndGong(){
 function sndAtk(){playSfx('sfx-normalatk',0.85);}
 function sndHeal(){beep(523,'sine',0.12,0.1);setTimeout(function(){beep(659,'sine',0.15,0.12)},90);setTimeout(function(){beep(784,'sine',0.22,0.14)},180)}
 function sndEnergy(){ playSfx('sfx-recharge',0.7); }
-function sndSlash2(){beep(200,'sawtooth',0.06,0.28);setTimeout(function(){beep(240,'sawtooth',0.06,0.28);noise(0.05,0.12)},120)}
+function sndSlash2(){if(_snd2('b_slash'))return;beep(200,'sawtooth',0.06,0.28);setTimeout(function(){beep(240,'sawtooth',0.06,0.28);noise(0.05,0.12)},120)}
 function sndBluntHit(){noise(0.12,0.25);beep(80,'square',0.1,0.2)}
-function sndHolyLight(){beep(880,'sine',0.3,0.1);setTimeout(function(){beep(1100,'sine',0.3,0.12)},80);setTimeout(function(){beep(1320,'sine',0.4,0.1)},160)}
-function sndWindHeal(){for(var i=0;i<5;i++){(function(ii){setTimeout(function(){beep(400+ii*120,'sine',0.15,0.07)},ii*60)})(i)}}
+function sndHolyLight(){if(_snd2('b_holy'))return;beep(880,'sine',0.3,0.1);setTimeout(function(){beep(1100,'sine',0.3,0.12)},80);setTimeout(function(){beep(1320,'sine',0.4,0.1)},160)}
+function sndWindHeal(){if(_snd2('b_wind'))return;for(var i=0;i<5;i++){(function(ii){setTimeout(function(){beep(400+ii*120,'sine',0.15,0.07)},ii*60)})(i)}}
 function sndHolyHammer(){noise(0.1,0.2);beep(330,'sine',0.2,0.15);setTimeout(function(){sndHolyLight()},150)}
-function sndSanctuary(){for(var i=0;i<6;i++){(function(ii){setTimeout(function(){beep(523+ii*65,'sine',0.3,0.08)},ii*80)})(i)}}
-function sndFireball(){beep(120,'sawtooth',0.05,0.3);setTimeout(function(){noise(0.18,0.3);beep(80,'square',0.15,0.2)},80)}
-function sndHellfire(){for(var i=0;i<3;i++){(function(ii){setTimeout(function(){beep(100+ii*20,'sawtooth',0.1,0.2);noise(0.08,0.15)},ii*200)})(i)}}
-function sndIceLance(){beep(800,'sine',0.05,0.15,200);setTimeout(function(){beep(600,'sine',0.1,0.1);noise(0.08,0.12)},120)}
-function sndBlizzard(){for(var i=0;i<4;i++){(function(ii){setTimeout(function(){noise(0.12,0.18);beep(500+ii*50,'sine',0.08,0.06)},ii*160)})(i)}}
-function sndLightning(){for(var i=0;i<3;i++){(function(ii){setTimeout(function(){noise(0.06,0.3);beep(600+ii*200,'square',0.04,0.15)},ii*80)})(i)}}
+function sndSanctuary(){if(_snd2('b_sanct'))return;for(var i=0;i<6;i++){(function(ii){setTimeout(function(){beep(523+ii*65,'sine',0.3,0.08)},ii*80)})(i)}}
+function sndFireball(){if(_snd2('b_fire'))return;beep(120,'sawtooth',0.05,0.3);setTimeout(function(){noise(0.18,0.3);beep(80,'square',0.15,0.2)},80)}
+function sndHellfire(){if(_snd2('b_hell'))return;for(var i=0;i<3;i++){(function(ii){setTimeout(function(){beep(100+ii*20,'sawtooth',0.1,0.2);noise(0.08,0.15)},ii*200)})(i)}}
+function sndIceLance(){if(_snd2s('b_ice'))return;beep(800,'sine',0.05,0.15,200);setTimeout(function(){beep(600,'sine',0.1,0.1);noise(0.08,0.12)},120)}
+function sndBlizzard(){if(_snd2s('b_bliz'))return;for(var i=0;i<4;i++){(function(ii){setTimeout(function(){noise(0.12,0.18);beep(500+ii*50,'sine',0.08,0.06)},ii*160)})(i)}}
+function sndLightning(){if(_snd2('b_bolt'))return;for(var i=0;i<3;i++){(function(ii){setTimeout(function(){noise(0.06,0.3);beep(600+ii*200,'square',0.04,0.15)},ii*80)})(i)}}
 function sndThunderStrike(){noise(0.05,0.35);beep(80,'square',0.12,0.25);setTimeout(function(){noise(0.1,0.2)},60)}
 function sndSolarBlast(){beep(880,'sine',0.08,0.12);setTimeout(function(){beep(1100,'sine',0.08,0.12)},70);setTimeout(function(){sndFireball()},140)}
-function sndFlash(){beep(2000,'sine',0.05,0.2);beep(1500,'sine',0.05,0.1)}
+function sndFlash(){if(_snd2s('b_flash'))return;beep(2000,'sine',0.05,0.2);beep(1500,'sine',0.05,0.1)}
 function sndDeathMark(){beep(150,'sawtooth',0.05,0.2);setTimeout(function(){beep(100,'sawtooth',0.3,0.2)},100);setTimeout(function(){noise(0.1,0.15)},200)}
-function sndDarkSeal(){beep(200,'square',0.15,0.2);setTimeout(function(){beep(150,'square',0.2,0.15)},150)}
+function sndDarkSeal(){if(_snd2('b_dark'))return;beep(200,'square',0.15,0.2);setTimeout(function(){beep(150,'square',0.2,0.15)},150)}
 function sndSnipe(){beep(2200,'sine',0.04,0.12);setTimeout(function(){noise(0.05,0.2);beep(100,'square',0.06,0.15)},80)}
 function sndTrap(){noise(0.08,0.15);beep(300,'square',0.06,0.1)}
-function sndSteal(){beep(600,'triangle',0.06,0.1);setTimeout(function(){beep(900,'triangle',0.06,0.12)},80);setTimeout(function(){beep(1200,'triangle',0.08,0.1)},160)}
-function sndDodge(){beep(1400,'sine',0.04,0.08);beep(1800,'sine',0.04,0.06)}
+function sndSteal(){if(_snd2('b_steal'))return;beep(600,'triangle',0.06,0.1);setTimeout(function(){beep(900,'triangle',0.06,0.12)},80);setTimeout(function(){beep(1200,'triangle',0.08,0.1)},160)}
+function sndDodge(){if(_snd2('b_dodge'))return;beep(1400,'sine',0.04,0.08);beep(1800,'sine',0.04,0.06)}
 function sndAssassinate(){noise(0.04,0.2);beep(150,'sawtooth',0.06,0.2);setTimeout(function(){noise(0.08,0.25)},100)}
 function sndStealth(){beep(300,'sine',0.2,0.06);setTimeout(function(){sndWindHeal()},100)}
-function sndGuard(){noise(0.08,0.2);beep(200,'square',0.1,0.15)}
-function sndTaunt(){beep(120,'square',0.15,0.25);setTimeout(function(){beep(100,'square',0.1,0.2)},120)}
+function sndGuard(){if(_snd2s('b_guard'))return;noise(0.08,0.2);beep(200,'square',0.1,0.15)}
+function sndTaunt(){if(_snd2s('b_taunt'))return;beep(120,'square',0.15,0.25);setTimeout(function(){beep(100,'square',0.1,0.2)},120)}
 function sndLullaby(){var notes=[440,484,514,484,440];for(var i=0;i<5;i++){(function(ii){setTimeout(function(){beep(notes[ii],'sine',0.25,0.06)},ii*180)})(i)}}
 function sndCelestialSong(){var notes=[523,659,784,1047,784,659,523];for(var i=0;i<7;i++){(function(ii){setTimeout(function(){beep(notes[ii],'sine',0.3,0.08)},ii*120)})(i)}}
 function sndDance(){for(var i=0;i<4;i++){(function(ii){setTimeout(function(){beep(600+ii*80,'triangle',0.1,0.1)},ii*90)})(i)}}
 function sndCharm(){beep(440,'sine',0.1,0.08);setTimeout(function(){beep(550,'sine',0.1,0.1)},80);setTimeout(function(){beep(660,'sine',0.15,0.1)},160)}
-function sndGunShot(){noise(0.04,0.35);beep(80,'square',0.06,0.2)}
-function sndAlchemy(){beep(660,'triangle',0.08,0.1);setTimeout(function(){beep(880,'triangle',0.08,0.12)},100);setTimeout(function(){beep(1100,'triangle',0.1,0.1)},200)}
+function sndGunShot(){if(_snd2('b_gun'))return;noise(0.04,0.35);beep(80,'square',0.06,0.2)}
+function sndAlchemy(){if(_snd2('b_alch'))return;beep(660,'triangle',0.08,0.1);setTimeout(function(){beep(880,'triangle',0.08,0.12)},100);setTimeout(function(){beep(1100,'triangle',0.1,0.1)},200)}
 function sndPhilosStone(){sndHolyLight();setTimeout(function(){sndAlchemy()},200);setTimeout(function(){sndHeal()},400)}
-function sndIronBody(){beep(100,'square',0.12,0.3);noise(0.1,0.2)}
-function sndDragonPunch(){noise(0.06,0.3);beep(80,'square',0.1,0.3);setTimeout(function(){noise(0.12,0.25)},80)}
-function sndStrategist(){beep(500,'triangle',0.08,0.08);setTimeout(function(){beep(400,'triangle',0.08,0.08)},100);setTimeout(function(){beep(600,'triangle',0.1,0.1)},200)}
+function sndIronBody(){if(_snd2('b_iron'))return;beep(100,'square',0.12,0.3);noise(0.1,0.2)}
+function sndDragonPunch(){if(_snd2('b_punch'))return;noise(0.06,0.3);beep(80,'square',0.1,0.3);setTimeout(function(){noise(0.12,0.25)},80)}
+function sndStrategist(){if(_snd2('b_idea'))return;beep(500,'triangle',0.08,0.08);setTimeout(function(){beep(400,'triangle',0.08,0.08)},100);setTimeout(function(){beep(600,'triangle',0.1,0.1)},200)}
 function sndTarot(){beep(550,'sine',0.08,0.1);setTimeout(function(){beep(440,'sine',0.08,0.08)},120);setTimeout(function(){beep(660,'sine',0.12,0.1)},240)}
 function sndStarFortune(){for(var i=0;i<4;i++){(function(ii){setTimeout(function(){beep(800+ii*150,'triangle',0.1,0.08)},ii*100)})(i)}}
 function sndMountain(){noise(0.15,0.35);beep(60,'square',0.2,0.25)}
@@ -92286,13 +92395,16 @@ window._showPreviewPage = function(stage, focusSectionId){
 
     // 綁定分頁按鈕
     /* ★ v5.577.0 知識預習改翻書音效:切分頁=俐落翻頁、返回=闔上書本、打開=輕翻一頁(合成失敗照舊原音效) */
-    function _pvBook(n, fb, v){ try{ if(window._lxpsSynth && window._lxpsSynth.play(n)) return; }catch(_){} try{ playSfx(fb, v); }catch(_){} }
+    function _pvBook(n, fb, v, f2){
+      try{ if(f2 && window._lxpsSfx2 && window._lxpsSfx2.play(f2)) return; }catch(_){}   // ★ sfx2 (2026-12-10) 老師選的錄音優先(f2),播不了才用合成
+      try{ if(window._lxpsSynth && window._lxpsSynth.play(n)) return; }catch(_){} try{ playSfx(fb, v); }catch(_){}
+    }
     document.getElementById('preview-tab-browse').onclick = function(){
-      _pvBook('flip2', 'sfx-sel', 0.4);
+      _pvBook('flip2', 'sfx-sel', 0.4, 'sfx2/flip2.mp3');
       _switchTab('browse');
     };
     document.getElementById('preview-tab-quiz').onclick = function(){
-      _pvBook('flip2', 'sfx-sel', 0.4);
+      _pvBook('flip2', 'sfx-sel', 0.4, 'sfx2/flip2.mp3');
       _switchTab('quiz');
     };
     // 返回按鈕
@@ -92302,7 +92414,7 @@ window._showPreviewPage = function(stage, focusSectionId){
     };
 
     // 初始顯示瀏覽分頁
-    try{ if(window._lxpsSynth) window._lxpsSynth.play('flip1'); }catch(_){}
+    try{ if(!(window._lxpsSfx2 && window._lxpsSfx2.play('圖鑑翻頁.mp3')) && window._lxpsSynth) window._lxpsSynth.play('flip1'); }catch(_){}   // ★ sfx2 (2026-12-10) 打開知識預習改「圖鑑翻頁」錄音
     _renderBrowseTab();
 
     // ★ v1.0.20260501.5050 — 若指定了 focusSectionId,延遲一下讓 DOM 渲染完再滾動到該章節

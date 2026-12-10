@@ -47525,11 +47525,12 @@ function _lxpsSumNewArrivalsPanels(items){
     var CH = { UR:[523, 659, 784, 988, 1175, 1568], SSR:[523, 659, 784, 1047, 1319], SR:[440, 554, 659, 880], R:[392, 494, 587, 784] };
     return {
       intro: function(rar){ if(!ok()) return; try{
+        if(W._lxpsSfx2 && W._lxpsSfx2.play('sfx2/hg_intro.mp3')) return;   // ★ sfx2 (2026-12-10) 呼嘯→重擊→和弦 整段改錄音(老師選定);播不了才用下面的合成
         noise({ f:400, f2:5200, q:0.7, dur:0.45, v:0.32, atk:0.25 });
         tone({ at:0.42, f:120, f2:38, dur:0.6, v:0.55, atk:0.004 }); noise({ at:0.42, ft:'lowpass', f:900, f2:120, dur:0.5, v:0.4, atk:0.004 });
         (CH[rar] || CH.SR).forEach(function(f, i){ tone({ at:0.6 + i * 0.07, f:f, dur:0.9 - i * 0.06, v:0.11, type:'triangle', atk:0.01 }); tone({ at:0.6 + i * 0.07, f:f * 2, dur:0.4, v:0.03 }); });
       }catch(_){} },
-      star: function(i){ if(!ok()) return; try{ tone({ f:1568 + i * 196, dur:0.28, v:0.09, atk:0.004 }); tone({ f:3136 + i * 392, dur:0.14, v:0.025 }); }catch(_){} },
+      star: function(i){ if(!ok()) return; try{ if(W._lxpsSfx2 && W._lxpsSfx2.play('sfx2/hg_star.mp3', 1, { rate: (1568 + i * 196) / 1568 })) return; /* ★ sfx2 (2026-12-10) 星星叮改錄音,第 i 顆音高照原本 1568+i×196 Hz 往上爬 */ tone({ f:1568 + i * 196, dur:0.28, v:0.09, atk:0.004 }); tone({ f:3136 + i * 392, dur:0.14, v:0.025 }); }catch(_){} },
       line: function(){ if(!ok()) return; try{ noise({ f:3000, f2:6000, q:1.2, dur:0.08, v:0.05, atk:0.01 }); }catch(_){} },
       fan: function(rar){ if(!ok()) return; try{
         var b = (rar === 'UR' || rar === 'SSR') ? [392, 523, 659, 784] : [349, 440, 523];
@@ -51865,6 +51866,25 @@ function _showInGameToast(msg, color, dur=2000, opts){
     line-height:1.45;box-shadow:0 0 20px ${color}44;`;
   t.textContent=msg;
   document.body.appendChild(t);
+  /* ★ sfx2 (2026-12-10・老師選定 x_toast)— 提示條跳出時輕輕「叮」一聲(原本沒聲音)。
+     同一下已經有別的音效(提示前 0.2 秒內或同一下緊接著播,例如「已擁有」前的「不行」、維修中的錯誤音)就不再疊;
+     0.3 秒內連跳多則只響一次;opts.noSfx = true 可關掉這一則的聲音。
+     先佔住「點擊保底音」記號(時間 -1ms),免得同一下點擊又補一聲「喀」。 */
+  try{
+    if(!(opts && opts.noSfx) && window._lxpsSfx2){
+      var _tsNow = Date.now(), _tsPrev = window._lxpsSfxStamp || 0, _tsMine = _tsNow - 1;
+      if(_tsNow - _tsPrev > 200 && _tsNow - (window._lxpsToastSfxAt || 0) > 300){
+        window._lxpsSfxStamp = _tsMine;
+        setTimeout(function(){
+          try{
+            if((window._lxpsSfxStamp || 0) > _tsMine) return;   // 同一下緊接著播了別的音效
+            window._lxpsToastSfxAt = Date.now();
+            window._lxpsSfx2.play('sfx2/x_toast.mp3');
+          }catch(_){}
+        }, 0);
+      }
+    }
+  }catch(_eTs){}
   setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.4s';
     setTimeout(()=>{ if(t.parentNode)t.remove(); },450); }, dur);
 }
@@ -74737,7 +74757,8 @@ function advStartMiniBattle(nextSceneIdx) {
       dialog._origOnclick = dialog.onclick;
       dialog.onclick = null;  // 開場白不需點擊推進
     }
-    try{ beep(350,'square',0.12,0.15); setTimeout(()=>beep(450,'square',0.1,0.1),200); }catch(_){}
+    // ★ sfx2 (2026-12-10) 「小怪出現!」對話框改錄音(老師選定,與小遊戲同一個檔);播不了才用原本的嗶嗶
+    try{ if(!(window._lxpsSfx2 && window._lxpsSfx2.play('minigame/audio/小怪出現.mp3'))){ beep(350,'square',0.12,0.15); setTimeout(()=>beep(450,'square',0.1,0.1),200); } }catch(_){}
   }
   // 事件戰鬥時 dialog 已在事件流程 _tgShowDialog 的 onDone 裡設為 display:none,不需處理
 

@@ -562,6 +562,7 @@ body.tut #actK{top:156px}
 <div id="qb" class="hud"><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
 <script src="mz_fxdata.js"></script>
+<script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.700.0"></script>
 <script src="../skill_fx.js" defer></script>
 <script>
@@ -1251,23 +1252,48 @@ let stepPX=0,stepPY=0;
 /* ★ v5.658.0 出手與打中音效(老師 12-09：揮武器、射箭、投擲、魔法彈、打擊都要有聲音)：程式即時合成，左右聲道照畫面位置；隊友、小怪的聲音小一點 */
 let CBN=null;const CBL={};
 function cbNoise(){if(!CBN){const a=acx(),n=a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;CBN=b}return CBN}
+/* ★ sfx2 (2026-12-10) 老師試聽後選定的新音效：
+   ① 錄音檔(SF2F)：../sfx2/*.mp3，每個檔只抓一次、解碼一次(advBuf 快取)，之後每次只建一個播放節點，連打也不重抓；
+      還沒解碼好的那幾下先用舊的合成音頂著(不會沒聲音、也不會晚半拍才響)。
+   ② 新合成引擎(SF2S)：LXSFX2.fire()，音色數字在 ../lxsfx2.js 的 PRESET。
+   兩種都照舊 cbS 的規則：音效關(sndOn)就不播、音量吃呼叫端給的 vol(隊友/小怪/遠處較小聲)×0.55、左右聲道照畫面位置。
+   合成引擎的殘響是「每個輸出節點共用一個」，所以輸出接到 5 條固定的左右聲道匯流排(-0.6/-0.3/0/0.3/0.6)，不每次新建(舊 iPad 不卡、不漏節點)。
+   緊急關閉(全部回到舊音效)：window._mzSfx2Off=1 */
+const SF2F={swing:'mz_swing',blade:'mz_blade',mFire:'mz_fire',mLight:'mz_light',mDark:'mz_dark',mWind:'mz_wind',hBlunt:'mz_hblunt',hMagic:'mz_hmagic',hFire:'mz_hfire',roll:'mz_roll',swap:'mz_swap'};
+const SF2S={bow:'mz_bow3',mBolt:'mz_bolt3',swingH:'mz_swingH',eSwing:'mz_eswing',throw:'mz_throw',mWater:'mz_water',mNote:'mz_note',hBlade:'mz_hblade',hArrow:'mz_harrow'};
+/* 每種聲音的音量倍數：新音效是「彼此一樣大聲」做的，這裡把每種調回跟舊音效在遊戲裡一樣大聲(離線量最大 50ms 響度對齊)，
+   維持原本「揮空小聲、打中大聲」的比例；翻滾、換人是新加的，比照揮擊/介面音。要整體大聲一點就把數字調大。 */
+const SF2V={swing:.17,blade:.26,mFire:.58,mLight:.4,mDark:.89,mWind:.16,hBlunt:1.8,hMagic:.94,hFire:1.35,roll:.28,swap:.75,
+ swingH:.23,eSwing:.15,throw:.21,mWater:.58,mNote:.44,hBlade:1.2,hArrow:1,chant:.47,
+ bow:1.41,mBolt:.82};
+const SF2B={},SF2BUS={};let SF2P=0;
+function sf2Pre(){if(SF2P)return;SF2P=1;Object.values(SF2F).forEach(n=>advBuf('../sfx2/'+n+'.mp3').then(b=>{if(b)SF2B[n]=b}))}
+function cbPan(x){if(x==null)return null;const sx=((x-cam.x)*SC/VW)*2-1;return Math.max(-.6,Math.min(.6,sx*.6))}
+function sf2Bus(pn){const a=acx(),q=pn==null?0:Math.round(pn/.3);let b=SF2BUS[q];if(b&&b.context===a)return b;
+ if(q&&a.createStereoPanner){b=a.createStereoPanner();b.pan.value=q*.3}else b=a.createGain();b.connect(a.destination);return SF2BUS[q]=b}
+function sf2Syn(id,pn,v,extra){if(window._mzSfx2Off||!window.LXSFX2)return false;try{const o={vol:v};if(extra)Object.assign(o,extra);return LXSFX2.fire(acx(),sf2Bus(pn),id,o)>0}catch(e){return false}}
+function sf2Cb(k,x,vol){if(window._mzSfx2Off)return false;try{sf2Pre();const v=(vol==null?1:vol)*.55;
+ const f=SF2F[k];if(f){const b=SF2B[f];if(!b)return false;const a=acx(),s=a.createBufferSource(),g=a.createGain(),pn=cbPan(x);s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*.05;g.gain.value=v*(SF2V[k]||1);s.connect(g);
+  if(pn!=null&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pn;g.connect(p);p.connect(a.destination)}else g.connect(a.destination);s.start(a.currentTime+.005);return true}
+ const id=SF2S[k];return !!id&&sf2Syn(id,cbPan(x),v*(SF2V[k]||1))}catch(e){return false}}
 function cbS(k,x,vol){if(!sndOn||!k)return;const now=performance.now();if(CBL[k]&&now-CBL[k]<45)return;CBL[k]=now;
+ if(sf2Cb(k,x,vol))return;   /* ★ sfx2 (2026-12-10) 新音效優先，沒有才走下面的舊合成音 */
  try{const a=acx(),t=a.currentTime+.005,out=a.createGain();out.gain.value=(vol==null?1:vol)*.55;
- if(x!=null&&a.createStereoPanner){const pn=a.createStereoPanner(),sx=((x-cam.x)*SC/VW)*2-1;pn.pan.value=Math.max(-.6,Math.min(.6,sx*.6));out.connect(pn);pn.connect(a.destination)}else out.connect(a.destination);
+ {const pv=cbPan(x);if(pv!=null&&a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pv;out.connect(pn);pn.connect(a.destination)}else out.connect(a.destination)}
  const nz=(d,type,f0,f1,Q,v,dl,at)=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t0=t+(dl||0);s.buffer=cbNoise();f.type=type;f.Q.value=Q||1;f.frequency.setValueAtTime(f0,t0);if(f1&&f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t0+d);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+(at||.005));g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(f);f.connect(g);g.connect(out);s.start(t0,Math.random()*.5);s.stop(t0+d+.03)};
  const tn=(type,f0,f1,d,v,dl,at)=>{const o=a.createOscillator(),g=a.createGain(),t0=t+(dl||0);o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+d);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+(at||.004));g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+d+.03)};
  const j=1+(Math.random()-.5)*.12;
- switch(k){
+ switch(k){   /* ★ sfx2 (2026-12-10) 有列在 SF2F/SF2S 的種類平常不會走到這裡，只在新音檔還沒解碼好或 _mzSfx2Off 時當備用 */
   case 'swing':nz(.17,'bandpass',600*j,2400*j,1.2,.9,0,.04);break;                                   /* 揮拳、揮棍：呼 */
   case 'blade':nz(.14,'bandpass',1300*j,3800*j,1.6,.85,0,.03);tn('triangle',2700*j,2300*j,.13,.06,.04);break;   /* 揮刀劍：咻＋刃光 */
   case 'swingH':nz(.26,'bandpass',350*j,1600*j,1.3,1,0,.06);nz(.2,'bandpass',2000,4200,2,.3,.05);break;   /* 重揮 */
   case 'eSwing':nz(.18,'bandpass',450*j,1700*j,1.2,.8,0,.05);break;                                  /* 小怪揮擊 */
-  case 'bow':tn('triangle',220*j,110*j,.13,.7);nz(.03,'highpass',3200,3200,.7,.45);nz(.22,'bandpass',3400,1300,3,.4,.02,.02);break;   /* 弓：嘣＋箭咻 */
+  case 'bow':tn('triangle',220*j,110*j,.13,.7);nz(.03,'highpass',3200,3200,.7,.45);nz(.22,'bandpass',3400,1300,3,.4,.02,.02);break;   /* 弓：嘣＋箭咻（★ sfx2 12-10 老師選丙「疾風快箭」mz_bow3，平常走 SF2S，這裡是備用） */
   case 'throw':nz(.15,'bandpass',450*j,1500*j,1.3,.85,0,.04);tn('sine',320*j,200*j,.05,.25);break;     /* 投擲：呼 */
   case 'mFire':nz(.32,'lowpass',1000,300,.8,.9,0,.02);tn('sine',170,420,.26,.35);break;               /* 火球：轟 */
-  case 'mBolt':tn('square',1900*j,300,.1,.16);tn('sawtooth',950,120,.16,.16,.02);nz(.09,'highpass',3200,3200,.7,.4);break;   /* 雷：滋 */
+  case 'mBolt':tn('square',1900*j,300,.1,.16);tn('sawtooth',950,120,.16,.16,.02);nz(.09,'highpass',3200,3200,.7,.4);break;   /* 雷：滋（★ sfx2 12-10 老師選丙「閃電箭」mz_bolt3，平常走 SF2S，這裡是備用） */
   case 'mWater':tn('sine',500*j,1100*j,.12,.4);tn('sine',720*j,1450*j,.1,.3,.05);nz(.15,'bandpass',1200,2400,1,.3);break;   /* 水彈：啵啵 */
   case 'mLight':[1318,1760,2093].forEach((f,i)=>tn('triangle',f*j,f*j,.26,.2,i*.03,.006));nz(.2,'highpass',5000,5000,.7,.14);break;   /* 光：叮鈴 */
   case 'mDark':tn('sawtooth',160*j,70,.3,.2);tn('sine',330*j,110,.26,.35);nz(.25,'lowpass',600,200,.7,.3);break;   /* 暗：嗡 */
@@ -1356,7 +1382,8 @@ function mzBurstFx(h){cutIn(h,h.d.bu.n);const bu=FXD.BU[h.d.n];if(!bu||!FXT){adv
  const FXo=window.LXPS_FX;if(gd&&FXo&&FXo.fsIdFor){const id=FXo.fsIdFor(gd.url,bn);if(id){const host=$('fsfx');host.style.display='block';const r=FXo.fsPlay(id,host);setTimeout(()=>{host.style.display='none';host.innerHTML=''},((r&&r.dur)||2)*1000+100);return}}
  let n=FXT.BRM[bn]||(gd?decodeURIComponent(String(gd.url).split('?')[0].split('/').pop()).replace(/\.(gif|webp|png)$/i,''):bn);
  if(FXT.D.RM[n])wfxAt('rm/'+n,0,0,Math.min(VW,1100),FXT.D.RM[n],1)}
-function sfx(k){if(!sndOn)return;if(advK(k))return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
+function sfx(k,n){if(!sndOn)return;if(k==='chant'&&sf2Syn('mz_chant',null,.55*SF2V.chant,{one:n|0}))return;   /* ★ sfx2 (2026-12-10) 詠唱改新合成引擎 */
+ if(advK(k))return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
  const tone=(type,f1,f2,d,v,dl)=>{const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t+(dl||0));o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+(dl||0)+d);gg.gain.setValueAtTime(v,t+(dl||0));gg.gain.exponentialRampToValueAtTime(.001,t+(dl||0)+d);o.connect(gg);gg.connect(g);o.start(t+(dl||0));o.stop(t+(dl||0)+d+.02)};
  const noise=(d,v,hp)=>{const b=AC.createBuffer(1,Math.floor(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const n=AC.createBufferSource();n.buffer=b;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;const gg=AC.createGain();gg.gain.value=v;n.connect(f);f.connect(gg);gg.connect(g);n.start(t)};
  g.gain.value=.22;
@@ -1694,7 +1721,7 @@ function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
 function switchTo(i,forced){const t=S0.team[i];if(!t||!t.alive||i===S0.ai)return;if(t.port){toast(t.d.n+' 回港休息中');return}if(!forced&&S0.swCd>0){toast('換人冷卻 '+Math.ceil(S0.swCd)+' 秒');return}
  if(ACT!==null)return;const o_=S0.team[S0.ai];S0.chant=null;S0.chg=null;S0.guard=0;psSave(o_);if(!t.ps)psSave(t);const tp={x:t.ps.x,y:t.ps.y,gh:t.ps.gh};psLoad(t);S0.chant=null;S0.chg=null;S0.guard=0;
  if(!forced&&o_.alive){fx({k:'ring',x:tp.x,y:tp.y-30,r:40,c:'#9ef'});S0.x=o_.ps.x;S0.y=o_.ps.y;S0.gh=o_.ps.gh;S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};Object.assign(o_.ps,{x:tp.x,y:tp.y,gh:tp.gh,air:0,z:0,roll:0,chant:null,chg:null,guard:0,lastSafe:{x:tp.x,y:tp.y,gh:tp.gh}})}
- S0.air=0;S0.z=0;S0.fly=0;if(S0.sweatPend){S0.sweatPend=0;S0.sweat=0}S0.roll=0;S0.ai=i;S0.swCd=SW_CD;S0.iv=Math.max(S0.iv,forced?1:.3);fx({k:'ring',x:S0.x,y:S0.y-30,r:50,c:'#ffd54a'});
+ S0.air=0;S0.z=0;S0.fly=0;if(S0.sweatPend){S0.sweatPend=0;S0.sweat=0}S0.roll=0;S0.ai=i;S0.swCd=SW_CD;cbS('swap',S0.x,1);   /* ★ sfx2 (2026-12-10) 換人的聲音 */S0.iv=Math.max(S0.iv,forced?1:.3);fx({k:'ring',x:S0.x,y:S0.y-30,r:50,c:'#ffd54a'});
  if(S0.relayNext){addSt(t,'relay',1,1);S0.relayNext=0}
  if(blessing.switchBlast)enemiesNear(S0.x,S0.y,140).forEach(e=>dmgEnemy(e,t.d.atk*2*blessing.switchBlast,{skill:1}));
  if(t.k==='track'&&!t.started){} }
@@ -1729,7 +1756,7 @@ function skDown(s){if(!S0||paused||S0.chant)return;const h=hero();if(!canCast(h,
 function skUp(s){const c=S0&&S0.chant;if(!c||c.s!==s||c.kind!=='magic')return;S0.chant=null;doCast(s,1)}
 function startChant(o){o.t=0;o.snd=0;S0.chant=o;S0.chg=null;S0.guard=0;S0.sit=0}
 function chantBreak(){if(!S0.chant)return;S0.chant=null;addTxt(S0.x,S0.y-124,'詠唱被打斷！','#ff7a7a',1)}
-function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;c.snd-=dt;if(c.snd<=0){c.snd=.42;sfx('chant')}
+function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;c.snd-=dt;if(c.snd<=0){c.snd=.42;sfx('chant',c.ci|0);c.ci=(c.ci|0)+1}   /* ★ sfx2 (2026-12-10) 詠唱聲一下一下往上爬(第 0,1,2,3… 下)，每次新詠唱從頭數 */
  if(c.t>=c.need){S0.chant=null;sfx('chantOk');fx({k:'ring',x:S0.x,y:S0.y-10,r:72,c:c.kind==='magic'?'#c9a8ff':'#ffe680'});
   if(c.kind==='item'){const t=S0.team.find(q=>!q.alive);if(t&&S0.inv.feather>0){S0.inv.feather--;t.alive=1;t.hp=t.mh;advSfx('sfx-revive',.85);toast('奇蹟復活羽毛：救回 '+t.d.n+'！')}return}
   doCast(c.s,c.kind==='magic'?1.5:1)}}
@@ -1745,7 +1772,7 @@ function drawChantG(){const y=S0.y-S0.gh*12;
  if(S0.guard){ctx.save();ctx.globalAlpha=.6;ctx.strokeStyle='#9fd0ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(S0.x,y-32,42,0,7);ctx.stroke();ctx.globalAlpha=.15;ctx.fillStyle='#9fd0ff';ctx.fill();ctx.restore()}}
 function doJump(){const h=hero();if(S0.air>0&&!(S0.fly>0)){tryFly(h);return}if(S0.air>0||S0.roll>0||ctrlLocked(h))return;if(!staUse(h,10))return;if(S0.chant){S0.chant=null;addTxt(S0.x,S0.y-110,'取消詠唱','#ccc')}S0.air=.55;S0.airMax=.55;fileSfx('../跳.mp3',.55)}
 function fileSfx(src,vol){if(!sndOn)return;advBuf(encodeURI(src)).then(b=>{if(!b||!sndOn)return;const a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start()})}
-function doRoll(){const h=hero();if(S0.rollCd>0||S0.air>0||ctrlLocked(h))return;{const rc=Math.max(5,staCost(h,18*(blessing.rollSta||1))||9);if((h.sta??STA_MX)<rc){staMsg();return}h.sta=(h.sta??STA_MX)-rc;h.staT=time;if(h.sta<=.5){h.sta=0;h.staEx=1;staOut()}}S0.rollNoIv=time-(S0.rollEnd||-9)<.6;S0.rollEnd=time+.33;if(S0.chant){S0.chant=null;addTxt(S0.x,S0.y-110,'取消詠唱','#ccc')}let dx=joy.x,dy=joy.y;const k=kbVec();if(k.x||k.y){dx=k.x;dy=k.y}if(!dx&&!dy){dx=S0.face;dy=0}const l=Math.hypot(dx,dy)||1;S0.rdx=dx/l;S0.rdy=dy/l;S0.roll=.33;S0.rollCd=.34;   /* ★ 12-08 老師：耗耐力的動作不設冷卻，耐力用完就會停下來休息 */
+function doRoll(){const h=hero();if(S0.rollCd>0||S0.air>0||ctrlLocked(h))return;{const rc=Math.max(5,staCost(h,18*(blessing.rollSta||1))||9);if((h.sta??STA_MX)<rc){staMsg();return}h.sta=(h.sta??STA_MX)-rc;h.staT=time;if(h.sta<=.5){h.sta=0;h.staEx=1;staOut()}}S0.rollNoIv=time-(S0.rollEnd||-9)<.6;S0.rollEnd=time+.33;if(S0.chant){S0.chant=null;addTxt(S0.x,S0.y-110,'取消詠唱','#ccc')}let dx=joy.x,dy=joy.y;const k=kbVec();if(k.x||k.y){dx=k.x;dy=k.y}if(!dx&&!dy){dx=S0.face;dy=0}const l=Math.hypot(dx,dy)||1;S0.rdx=dx/l;S0.rdy=dy/l;S0.roll=.33;S0.rollCd=.34;cbS('roll',S0.x,sndVol());   /* ★ sfx2 (2026-12-10) 翻滾開始的聲音 */   /* ★ 12-08 老師：耗耐力的動作不設冷卻，耐力用完就會停下來休息 */
  if(blessing.rollSpike)S0.sched.push({t:.34,f:()=>{areaFx(S0.x,S0.y,80,'#9be38a');enemiesNear(S0.x,S0.y,80).forEach(e=>dmgEnemy(e,hero().d.atk*1.2*blessing.rollSpike,{skill:1}))}})}
 const PR=16;function BRd(e){return e.boss?48:e.el?20:16}   /* ★ 老師 12-07「boss 的尺寸要放大」 */
 function bodyBlock(self,x,y){const ox=self==='P'?S0.x:self.x,oy=self==='P'?S0.y:self.y,rs=self==='P'?PR:BRd(self);
