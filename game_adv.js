@@ -44630,6 +44630,36 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
       S.push({ fx: fx, fy: fy, ph: Math.random() * 6.28, hue: 40 + Math.random() * 20, dx: (Math.random() - 0.5) * 0.25, rare: !!rare[i], gold: !!gold[i], k: i });
     }
     var VPX = 0.5, VPY = 0.42;   /* 消失點(遠方) */
+    /* ★ v5.697.0 老師 12-10「單抽和十連抽出金和彩時的放射光束追加該顏色的發光粒子持續以放射狀飛出消失」:
+       同一張 canvas 畫粒子(不加 DOM);十連以最高稀有度為準(有彩只噴彩、否則噴金);
+       上限 PMAX 顆、減少動態設定只噴少量;星星開始掉落就停止發射,舊粒子自然淡出,收尾跟著 canvas 一起結束 */
+    var RM = false; try{ RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(_){}
+    var PT = [], PMAX = RM ? 24 : (ten ? 150 : 120), PRATE = RM ? 0.012 : (ten ? 0.09 : 0.11), pLast = 0, pAcc = {};
+    var PSRC = (rareIdx || []).length ? 'r' : (hasGold ? 'g' : '');
+    function pEmit(sx, sy, R, kind, hueNow, dt, key, k){
+      var want = (pAcc[key] || 0) + dt * PRATE * k; var nn = Math.floor(want); pAcc[key] = want - nn;
+      var M2 = Math.min(W, H);
+      for(var q = 0; q < nn && PT.length < PMAX; q++){
+        var a = Math.random() * 6.283, sp = M2 * (0.00022 + Math.random() * 0.00042);
+        PT.push({ x: sx + Math.cos(a) * R * 0.6, y: sy + Math.sin(a) * R * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 0, max: 700 + Math.random() * 700, sz: M2 * (0.004 + Math.random() * 0.006),
+          h: kind === 'r' ? (hueNow + Math.random() * 360) % 360 : 38 + Math.random() * 16, r: kind === 'r' });
+      }
+    }
+    function pDraw(dt){
+      for(var q = PT.length - 1; q >= 0; q--){
+        var o = PT[q]; o.life += dt;
+        if(o.life >= o.max){ PT[q] = PT[PT.length - 1]; PT.pop(); continue; }
+        var lp = o.life / o.max; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= 1.0008; o.vy *= 1.0008;
+        var a = lp < 0.15 ? lp / 0.15 : 1 - (lp - 0.15) / 0.85, sz = o.sz * (1 - lp * 0.55);
+        if(o.r) o.h = (o.h + dt * 0.25) % 360;
+        ctx.globalAlpha = a * 0.35; ctx.fillStyle = 'hsl(' + o.h + ',100%,' + (o.r ? 62 : 58) + '%)';
+        ctx.beginPath(); ctx.arc(o.x, o.y, sz * 2.4, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = a; ctx.fillStyle = 'hsl(' + o.h + ',100%,' + (o.r ? 80 : 76) + '%)';
+        ctx.beginPath(); ctx.arc(o.x, o.y, sz, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     function ease(x){ return x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3); }
     function starShape(x, y, r, rot){
       ctx.beginPath();
@@ -44658,6 +44688,7 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
       if(done) return;
       if(!t0) t0 = now;
       var t = now - t0, M = Math.min(W, H), base = M * (ten ? 0.022 : 0.04);
+      var pdt = pLast ? Math.min(50, now - pLast) : 16; pLast = now;
       if((window.innerWidth || 0) !== W || (window.innerHeight || 0) !== H) size();
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over';
@@ -44733,12 +44764,17 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
           glow(x, y, rH * 3.4, 'hsla(' + hue + ',100%,70%,A)', 0.55 * rainbow * fxA);
           glow(x, y, rH * 2.0, 'hsla(' + ((hue + 120) % 360) + ',100%,75%,A)', 0.45 * rainbow * fxA);
         }
+        /* ★ v5.697.0 發光粒子:光束亮起後持續從中心放射飛出;掉落開始(fp>0)就停止發射 */
+        if(!(fp > 0) && ((PSRC === 'r' && rainbow > 0.3) || (PSRC === 'g' && golden > 0.3))){
+          try{ pEmit(x, y, rH, PSRC, hue, pdt, s.k, PSRC === 'r' ? rainbow : golden); }catch(_){}
+        }
         glow(x, y, Math.min(r, rH * 1.6) * 2.6, 'hsla(' + hue + ',100%,75%,A)', 0.5);
         starShape(x, y, r, rot);
         ctx.fillStyle = rainbow ? 'hsl(' + hue + ',100%,' + (88 - 10 * rainbow) + '%)' : golden ? 'hsl(45,100%,' + (88 - 22 * golden) + '%)' : 'hsl(' + hue + ',100%,88%)'; ctx.fill();
         glow(x, y, r * 0.7, 'rgba(255,255,255,A)', 0.95);
         ctx.globalAlpha = 1;
       }
+      if(PT.length){ ctx.globalCompositeOperation = 'lighter'; try{ pDraw(pdt); }catch(_){ PT.length = 0; } ctx.globalCompositeOperation = 'source-over'; }
       /* ④ 落地閃光 */
       var tl2 = T_FALL + (n - 1) * FGAP + FALL * 0.7;
       if(t > tl2){
