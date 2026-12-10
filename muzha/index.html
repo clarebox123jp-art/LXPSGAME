@@ -657,7 +657,7 @@ function chantFx(k,x,fy,dw,p){const el=chantEl(k),C=CHANT_COL[el]||CHANT_COL.lig
 const HROLL=new Set(['ama','angel','archer','assn','astro','bball','cg','coder','dmage','drama','flute','fmage','guard','hellg','mazu','miko','mjj','nerd','odin','onmyo','priest','qiongqi','redp','samurai','shuten','sword','tamamo','tengu','tmage','track','tsuk','twin','ugod','vamp','violin','wood','xue','zcg','zoo']);   /* ★ 有翻滾圖 h_<key>_roll 的英雄(沒圖的仍用跳躍圖旋轉) */
 const HHIT=new Set(['sword','flute','cg','violin','track','bball','coder','twin','drama','nerd','zoo','ama','angel','archer','assn','astro','dmage','fmage','guard','hellg','miko','mjj','odin','onmyo','priest','qiongqi','redp','samurai','shuten','tamamo','tengu','tmage','tsuk','ugod','vamp','wood','xue','zcg']),HWIN=HHIT;   /* ★ v5.675.0 再補 26 位受傷/勝利動作圖(共 38 位;媽祖待補) */   /* ★ 有自己受傷 h_<key>_hit／勝利 h_<key>_win 圖的英雄；沒有的退回原本畫法 */
 /* ★ 12-08 maze-02：圖片網址版本號——同名圖改過就在這裡登記日期，學生平板才會換新圖(沒改過的圖不加，避免整批重新下載) */
-const IMVM={h_tsuk_walk:'1209q',h_tsuk_run:'1209q',h_tsuk_jump:'1209q',h_tsuk_atk:'1209q',h_tsuk_chant:'1209q',h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1208',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
+const IMVM={h_mazu_walk:'1211',h_mazu_run:'1211',h_mazu_jump:'1211',h_mazu_atk:'1211',h_mazu_chant:'1211',h_tsuk_walk:'1209q',h_tsuk_run:'1209q',h_tsuk_jump:'1209q',h_tsuk_atk:'1209q',h_tsuk_chant:'1209q',h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1208',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
 function imU(k){return 'img/'+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
 function heroLoad(ks){const ps=[];ks.forEach(k=>['walk','run','jump'].concat(HROLL.has(k)?['roll']:[],HHIT.has(k)?['hit','win']:[],HATK.has(k)?['atk']:[],HCHANT.has(k)?['chant']:[]).forEach(s=>{const id='h_'+k+'_'+s;const o=IMG[id];if(o&&(o.complete||o._p)){if(o._p)ps.push(o._p);return}const im=new Image();im._p=new Promise(r=>{im.onload=()=>{im._p=null;r()};im.onerror=()=>{if(!im._r){im._r=1;im.src='img/'+id+'.webp?r='+Date.now();return}im._p=null;r()}});im.src=imU(id);IMG[id]=im;ps.push(im._p)}));
  return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,12000))])}
@@ -966,7 +966,8 @@ function folWarp(Ld){const tr=S0.trail||[];let p=null;for(let j=tr.length-3;j>=0
 function folTarget(){const B=S0.bt;if(!B)return null;let b=null,bs=1e9;const hc=hero().d.cls;
  for(const e of B.ens){if(e.hp<=0||e.hidden)continue;let s=dist(S0.x,S0.y,e.x,e.y);if(!canHitH(hc,S0.gh,e.gh||0,e.d.fly))s+=600;if(e.boss)s-=30;if(s<bs){bs=s;b=e}}return b}
 function folAI(h,rk,dt,Ld){
- S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);S0.guard=0;S0.chant=null;S0.chg=null;
+ S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);S0.guard=0;S0.chg=null;
+ if(S0.chant){chantTick(dt,ctrlLocked(hero()));if(S0.chant)return}   /* ★ 12-11 老師：隊友放終極法術也要站著唸完 */
  if(S0.air>0){S0.air-=dt;if(S0.air<=0){S0.air=0;S0.z=0}}if(S0.roll>0)S0.roll-=dt;
  if(h._down){h._down=0;folWarp(Ld);return}
  const dL=dist(S0.x,S0.y,Ld.x,Ld.y);
@@ -996,12 +997,14 @@ function folAI(h,rk,dt,Ld){
  if(S0.air<=0)S0.gh=hAt(S0.x,S0.y-4);
  if(B){const db=dist(S0.x,S0.y,B.x,B.y),lim=B.r-16;if(db>lim){S0.x=B.x+(S0.x-B.x)/db*lim;S0.y=B.y+(S0.y-B.y)/db*lim;if(blockedP(S0.x,S0.y,0))folWarp(Ld)}}}
 /* 跟班自動放技能：補血技能等有人血量低於 60% 才放；攻擊/控制技能等敵人在射程內；增益/防禦技能戰鬥中就放 */
-function folSkill(h,tg,d){if(!AUTO||S0.atkT>0||time<(h.skN||0)||h.st.rest)return;h.skN=time+.6;
+function folSkill(h,tg,d){if(!AUTO||S0.chant||S0.atkT>0||time<(h.skN||0)||h.st.rest)return;h.skN=time+.6;
  const low=S0.team.some(t=>t.alive&&t.hp<t.mh*.6);
  for(const n of ['s1','s2']){const s=h.d[n];if(!s||s.p||h.cd[n]>0)continue;const ty=(SKIC[s.n]||[])[1]||'atk';let go=false;
   if(ty==='heal')go=low;else if(ty==='pas')go=false;else if(!S0.bt)go=false;else if(ty==='atk'||ty==='ctrl')go=!!tg&&d<(h.d.melee?170:reachOf(h));else go=!!tg;
   if(go){try{useSkill(n)}catch(err){console.error(err)}return}}
- if(AUTO>=2&&S0.bt&&S0.en>=10&&tg&&d<420){try{useBurst()}catch(err){console.error(err)}}}
+ if(AUTO>=2&&S0.bt&&S0.en>=10&&tg&&d<420){const bn=h.d.bu&&h.d.bu.n;
+  if(bn&&CHANT_SK.has(bn)&&chTier(bn)===3){if(S0.team.some((t,j)=>j!==S0.ai&&t.ps&&t.ps.chant&&t.ps.chant.s==='bu'))return;startChant({s:'bu',need:Math.max(.5,CH_TB[3]*chantK(h)*(blessing.chantMul||1)),kind:'magic',n:bn,T:3,must:true});return}   /* 隊友終極也要唸 10 秒；同時只讓一人唸 */
+  try{useBurst()}catch(err){console.error(err)}}}
 /* 點畫面上的跟班＝換他上場(兩人交換位置) */
 function folClick(ev){if(!window._mzTapSwitch)return false;   /* ★ 12-10 老師：點到走路小人就換人很容易誤觸 → 取消(換人用左上頭像／1～4) */
  if(!S0||!L||paused||S0.dead)return false;const r=cv.getBoundingClientRect();if(!r.width)return false;
@@ -1011,8 +1014,8 @@ function folClick(ev){if(!window._mzTapSwitch)return false;   /* ★ 12-10 老�
 /* 腳下標記：隊長金色圈、跟班藍色圈＋編號＋小血條 */
 const TMC=['#ff9ad5','#7fd3ff','#9dff8a','#c9a8ff'];
 function teamMark(x,y){if(!S0.team||S0.team.filter(t=>t.alive).length<2)return;const lead=!folCtx();ctx.save();ctx.strokeStyle=lead?'#ffd54a':TMC[S0.ai%4];ctx.lineWidth=lead?3:2;ctx.globalAlpha=lead?.9:.7;ctx.beginPath();ctx.ellipse(x,y,16,6,0,0,7);ctx.stroke();ctx.restore()}
-function folBar(){const h=hero(),x=S0.x,lead=!folCtx(),bw=30,by=S0.y-S0.gh*12+6,hp=Math.max(0,h.hp/h.mh);   /* ★ 12-08 老師：友方血條和怪物一樣畫在腳底（帶頭的也有，金框） */ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);if(lead){ctx.strokeStyle='#ffd54a';ctx.lineWidth=1.5;ctx.strokeRect(x-bw/2-2,by-2,bw+4,9)}ctx.fillStyle=hp<.3?'#ff5a4a':'#5ee87a';ctx.fillRect(x-bw/2,by,bw*hp,5);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-bw/2,by,bw*hp,2);
- ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(S0.ai+1,x-bw/2-10,by+7);ctx.fillStyle=lead?'#ffd54a':TMC[S0.ai%4];ctx.fillText(S0.ai+1,x-bw/2-10,by+7)}
+function folBar(){const h=hero(),x=S0.x,lead=!folCtx(),bw=30,by=S0.y-S0.gh*12+6,hp=Math.max(0,h.hp/h.mh);   /* ★ 12-08 老師：友方血條和怪物一樣畫在腳底（帶頭的也有，金框） */ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-bw/2-1.5,by-1.5,bw+3,6);if(lead){ctx.strokeStyle='#ffd54a';ctx.lineWidth=1.2;ctx.strokeRect(x-bw/2-1.5,by-1.5,bw+3,6)}ctx.fillStyle=hp<.3?'#ff5a4a':'#5ee87a';ctx.fillRect(x-bw/2,by,bw*hp,3);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-bw/2,by,bw*hp,1);   /* ★ 12-10 老師：腳下血條再細一些(5→3px) */
+ ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(S0.ai+1,x-bw/2-10,by+6);ctx.fillStyle=lead?'#ffd54a':TMC[S0.ai%4];ctx.fillText(S0.ai+1,x-bw/2-10,by+6)}
 function hero(){return S0.team[S0.ai]}
 /* ===== 敵人 ===== */
 /* ★ v5.632.0 老師：角色在地圖上比例不對、縮小 50%；怪物跟著縮（BOSS 縮到 65% 保留壓迫感）。改 MD 的 h，傷害數字、打擊特效位置一起跟著 */
@@ -1177,7 +1180,7 @@ function useSkill(n,mul){const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)re
  addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',1);
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
-function useBurst(mul){const h=hero();if(S0.en<10){toast('能量還沒滿（'+Math.floor(S0.en)+'/10）');return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
+function useBurst(mul){const h=hero();if(S0.en<10){if(folCtx())return;toast('能量還沒滿（'+Math.floor(S0.en)+'/10）');return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
  const ok=SK[h.k].bu(h);if(ok===false)return;try{mzBurstFx(h)}catch(err){console.warn(err)}S0.en=(mul||1)>1?-5:0;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
 let hitStop=0;
 let AC=null,sndOn=true;try{sndOn=JSON.parse(localStorage.getItem('mzrg')||'{}').snd!==false}catch(e){}
@@ -1738,7 +1741,9 @@ function guardOn(){if(!S0||paused||S0.chant||S0.guard)return;if(S0.sweat>0){staM
 function guardOff(){if(S0)S0.guard=0}
 /* 魔法詠唱:按住 3 秒 ⇒ 範圍和效果 +50%(冷卻 +50%、爆發多扣 5 能量);沒唸完就放開 ⇒ 一般施放;被打中斷(有護盾不會)
    復活:技能(說明有「救回／復活」且有隊友倒下)或羽毛都要詠唱 5 秒,速度、加速、快速詠唱祝福可縮短,最短 0.5 秒 */
-const CHANT_SK=new Set(['不熟練習曲','餘音繞樑','天籟之音','圖層隱藏','色彩噴濺','萬物創生','小星星變奏曲','雙小提琴協奏曲','流浪者之歌','星手保護','流星降雨','同生共死','下課時光','神魔滅殺']);
+const CHANT_SK=new Set(['不熟練習曲','餘音繞樑','天籟之音','圖層隱藏','色彩噴濺','萬物創生','小星星變奏曲','雙小提琴協奏曲','流浪者之歌','星手保護','流星降雨','同生共死','下課時光','神魔滅殺',
+ /* ★ v5.706.0 老師 12-10「法師系、輔助型全部照建議改」：再開放 49 招(轉禍為福/修改代碼/運球不開放) */
+ '火焰球','地獄之火','烈焰爆發','連鎖閃電','麻痺落雷','怒雷狂襲','死亡宣告','黑暗封印','毀滅禁咒','朱雀召喚','青龍召喚','四聖降臨','命運塔羅牌','星空祝福','九尾狐火','妖狐幻惑','禍世邪魅','弦月','滿月','永夜','神籤','破魔矢','神樂舞','救贖神光','治癒之風','璀璨聖光','神之賜福','神樹恩澤','平浪','順風令','聖母護世','七彩天使神光','聖潔彩繪','天界彩繪．毀滅與重生','日暮','烈日','永晝','邏輯優化','BUG修復','五科滿分考卷','壓力轉移','變臉戲法','舞台聚光燈','謝幕掌聲','動物召喚','動物守護','動物大軍','三分投射','絕殺灌籃']);
 let CH_MUL=1;
 function isChant(h,s){const sk=h.d[s];return !!sk&&!sk.p&&CHANT_SK.has(sk.n)}
 function isRevSk(h,s){const sk=h.d[s];return !!sk&&/救回|復活/.test(sk.d)&&S0.team.some(t=>!t.alive)}
@@ -1749,25 +1754,164 @@ function reviveT(h){let t=5*chantK(h)*(blessing.chantMul||1);if(h.st.haste||h.st
 function canCast(h,s){if(!h.alive||ctrlLocked(h)||S0.roll>0)return false;if(h.st.rest){toast('調息中，暫時不能出手');return false}
  if(s==='bu'){if(S0.en<10){toast('能量還沒滿（'+Math.floor(Math.max(0,S0.en))+'/10）');return false}return true}
  const sk=h.d[s];if(sk.p){toast(sk.n+' 是被動技能，會自動生效');return false}if(h.cd[s]>0){toast(sk.n+' 冷卻中 '+Math.ceil(h.cd[s])+' 秒');return false}return true}
-function skDown(s){if(!S0||paused||S0.chant)return;const h=hero();if(!canCast(h,s))return;
- if(isRevSk(h,s)){startChant({s,need:reviveT(h),kind:'rev',n:h.d[s].n});return}
- if(isChant(h,s)){startChant({s,need:Math.max(.5,3*chantK(h)*(blessing.chantMul||1)),kind:'magic',n:h.d[s].n});return}
+function skDown(s){if(S0&&!paused&&S0.chant&&S0.chant.must&&S0.chant.s===s){S0.chant=null;chvDroneOff(1);addTxt(S0.x,S0.y-110,'取消詠唱','#ccc');return}   /* ★ 終極法術唸到一半再按一次＝取消 */
+ if(!S0||paused||S0.chant)return;const h=hero();if(!canCast(h,s))return;
+ if(isRevSk(h,s)){startChant({s,need:reviveT(h),kind:'rev',n:h.d[s].n,T:2});return}
+ if(isChant(h,s)){const T=chTier(h.d[s].n);startChant({s,need:Math.max(.5,CH_TB[T]*chantK(h)*(blessing.chantMul||1)),kind:'magic',n:h.d[s].n,T,must:T===3});return}   /* ★ 12-10 老師：依技能強度 小 3／中 6／終極 10 秒，速度可縮短 */
  doCast(s,1)}
-function skUp(s){const c=S0&&S0.chant;if(!c||c.s!==s||c.kind!=='magic')return;S0.chant=null;doCast(s,1)}
+function skUp(s){const c=S0&&S0.chant;if(!c||c.s!==s||c.kind!=='magic'||c.must)return;S0.chant=null;doCast(s,1)}   /* ★ 12-11 老師：只有終極法術必須唸完(放開也繼續唸，唸完自動發動) */
 function startChant(o){o.t=0;o.snd=0;S0.chant=o;S0.chg=null;S0.guard=0;S0.sit=0}
-function chantBreak(){if(!S0.chant)return;S0.chant=null;addTxt(S0.x,S0.y-124,'詠唱被打斷！','#ff7a7a',1)}
-function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;c.snd-=dt;if(c.snd<=0){c.snd=.42;sfx('chant',c.ci|0);c.ci=(c.ci|0)+1}   /* ★ sfx2 (2026-12-10) 詠唱聲一下一下往上爬(第 0,1,2,3… 下)，每次新詠唱從頭數 */
- if(c.t>=c.need){S0.chant=null;sfx('chantOk');fx({k:'ring',x:S0.x,y:S0.y-10,r:72,c:c.kind==='magic'?'#c9a8ff':'#ffe680'});
+function chantBreak(){if(!S0.chant)return;S0.chant=null;chvBreak();addTxt(S0.x,S0.y-124,'詠唱被打斷！','#ff7a7a',1)}
+function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;c.snd-=dt;if(c.snd<=0)chvBeat(c);   /* ★ sfx2 (2026-12-10) 詠唱聲一下一下往上爬(第 0,1,2,3… 下)，每次新詠唱從頭數 */
+ if(c.t>=c.need){S0.chant=null;chvDone(c);fx({k:'ring',x:S0.x,y:S0.y-10,r:72,c:c.kind==='magic'?'#c9a8ff':'#ffe680'});
   if(c.kind==='item'){const t=S0.team.find(q=>!q.alive);if(t&&S0.inv.feather>0){S0.inv.feather--;t.alive=1;t.hp=t.mh;advSfx('sfx-revive',.85);toast('奇蹟復活羽毛：救回 '+t.d.n+'！')}return}
   doCast(c.s,c.kind==='magic'?1.5:1)}}
 function doCast(s,mul){const n0=S0.sched.length,p0=S0.proj.length;CH_MUL=mul;try{if(s==='bu')useBurst(mul);else useSkill(s,mul)}finally{CH_MUL=1}
- if(mul!==1){for(let i=n0;i<S0.sched.length;i++)S0.sched[i].mul=mul;for(let i=p0;i<S0.proj.length;i++){S0.proj[i].dmg*=mul;S0.proj[i].r*=1.2}addTxt(S0.x,S0.y-140,'詠唱完成！範圍、效果 +50%','#e0c8ff',1)}}
+ if(mul!==1){for(let i=n0;i<S0.sched.length;i++)S0.sched[i].mul=mul;for(let i=p0;i<S0.proj.length;i++){S0.proj[i].dmg*=mul;S0.proj[i].r*=1.2}}}   /* ★ 12-11 老師：唸完不再跳「詠唱完成」字 */
+/* ===== ★ 老師 12-10 預覽定案：詠唱三級(小 3／中 6／終極 10 秒，速度可縮短)＋頭頂咒語光環＋填色頭亮光＋屬性漂流粒子＋完全詠唱演出(睜眼放招、光束、震動) ===== */
+const CH_T3=new Set(['天籟之音','萬物創生','流浪者之歌','同生共死','烈焰爆發','怒雷狂襲','毀滅禁咒','四聖降臨','永夜','禍世邪魅','神樂舞','璀璨聖光','神樹恩澤','聖母護世','天界彩繪．毀滅與重生','永晝']);
+const CH_T2=new Set(['餘音繞樑','色彩噴濺','雙小提琴協奏曲','流星降雨','地獄之火','連鎖閃電','黑暗封印','朱雀召喚','青龍召喚','命運塔羅牌','星空祝福','妖狐幻惑','滿月','治癒之風','平浪','聖潔彩繪','烈日','下課時光','BUG修復','動物大軍','絕殺灌籃','神魔滅殺','謝幕掌聲','壓力轉移']);
+const CH_TB={1:3,2:6,3:10},CH_TN={1:'小法術',2:'中法術',3:'終極法術'};
+function chTier(n){return CH_T3.has(n)?3:CH_T2.has(n)?2:1}
+const CH_RUNE='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ',CH_RFONT='"Segoe UI Historic","Segoe UI Symbol","Noto Sans Runic",serif';
+const CHV_RELF={priest:1};   /* 放招停格：祭司第 3 格畫壞(兩把杖)，改停第 2 格 */
+const CHV={p:[],rel:null,acc:0,hacc:0,drone:null,beat:0,shim:0};
+function chvT(c){return c?(c.T||2):1}
+function chvEl(c){return c&&c.kind!=='magic'?'light':chantEl(hero().k)}
+function chvC(el){return CHANT_COL[el]||CHANT_COL.light}
+function chvS(){return DRAW*hScale(hero().k)/78}
+function chvP(){const c=S0.chant;return c?Math.max(0,Math.min(1,c.t/(c.need||1))):0}
+function chvGeo(T,x,y,s){const TS=[0,1,1.3,1.55][T],R=58*s*TS;return {R,ry:R*.3,cx:x,cy:y-78*s-(16+14*(T-1))*s-3*s*Math.sin(time*2),spin:time*.55*(T===3?.7:1)}}
+function chvHead(T,x,y,s,p){const g=chvGeo(T,x,y,s);if(T===3&&p>.5){const i=Math.min(15,Math.floor((p*2-1)*16)),an=i/16*Math.PI*2-time*.35;return {x:g.cx+Math.cos(an)*g.R*1.3,y:g.cy+Math.sin(an)*g.ry*1.3}}   /* 終極：前半唱內圈、後半唱外圈 */
+ const N=[0,18,24,32][T],i=Math.min(N-1,Math.floor(chvPin(T,p)*N)),an=(i+.5)/N*Math.PI*2+g.spin;return {x:g.cx+Math.cos(an)*g.R,y:g.cy+Math.sin(an)*g.ry}}
+function chvPin(T,p){return T===3?Math.min(1,p*2):p}
+/* 頭頂光環：half='back' 畫在角色後面(上半圈)、'front' 畫在前面(下半圈) */
+function chvHalo(T,x,y,s,p,C,half,k){const g=chvGeo(T,x,y,s),R=g.R,ry=g.ry,cx=g.cx,cy=g.cy,N=[0,18,24,32][T],spin=g.spin,pO=T===3?Math.max(0,p*2-1):0;ctx.save();
+ if(T===3){const R2=R*1.3,r2=ry*1.3,sp2=-time*.35;for(let i=0;i<16;i++){const b=i/16,an=b*Math.PI*2+sp2,sn=Math.sin(an);if(half==='back'&&sn>0||half==='front'&&sn<=0)continue;
+   const fo=Math.max(0,Math.min(1,pO*16-i)),lit=fo>0,jo=lit&&pO*16-i<1.6;ctx.save();ctx.translate(cx+Math.cos(an)*R2,cy+sn*r2);const d=(.7+.3*(sn+1)/2)*(jo?1+.45*Math.sin(Math.min(1,(pO*16-i)/1.6)*Math.PI):1);ctx.scale(d,d);ctx.font='bold '+(22*s)+'px '+CH_RFONT;ctx.textAlign='center';ctx.textBaseline='middle';
+   if(lit){ctx.shadowColor='rgba('+C[1]+',1)';ctx.shadowBlur=(jo?32:24)*s;ctx.fillStyle=jo?'rgba(255,255,255,'+k+')':'rgba('+C[1]+','+((.7+.3*Math.sin(time*5+i))*fo*k)+')'}else ctx.fillStyle='rgba(25,18,45,'+(.7*k)+')';
+   ctx.fillText('ᛟᛞᛜᛗᛖᛒᛏᛊ'[i%8],0,0);if(lit){ctx.globalCompositeOperation='lighter';ctx.shadowBlur=0;ctx.globalAlpha=.6*fo;ctx.fillText('ᛟᛞᛜᛗᛖᛒᛏᛊ'[i%8],0,0)}ctx.restore()}   /* ★ 外圈比內圈再亮一些 */
+  ctx.beginPath();ctx.ellipse(cx,cy,R2*1.12,r2*1.12,0,half==='back'?Math.PI:0,half==='back'?Math.PI*2:Math.PI);ctx.lineWidth=2*s;ctx.setLineDash([10*s,8*s]);ctx.strokeStyle='rgba('+C[pO>.99?1:0]+','+((.25+.6*pO)*k)+')';ctx.stroke();ctx.setLineDash([]);}
+ /* ★ 12-11 老師：光條拿掉，改成符文字照順序一個一個發光填滿 */
+ ctx.beginPath();ctx.ellipse(cx,cy,R,ry,0,half==='back'?Math.PI:0,half==='back'?Math.PI*2:Math.PI);ctx.lineWidth=1.2*s;ctx.strokeStyle='rgba('+C[0]+','+(.22*k)+')';ctx.stroke();
+ const fN=chvPin(T,p)*N;for(let i=0;i<N;i++){const an=(i+.5)/N*Math.PI*2+spin,sn=Math.sin(an);if(half==='back'&&sn>0||half==='front'&&sn<=0)continue;
+  const f=Math.max(0,Math.min(1,fN-i)),lit=f>0,just=lit&&fN-i<1.6;ctx.save();ctx.translate(cx+Math.cos(an)*R,cy+sn*ry);const d=(.65+.35*(sn+1)/2)*(just?1+.45*Math.sin(Math.min(1,(fN-i)/1.6)*Math.PI):1);ctx.scale(d,d);
+  ctx.font='bold '+(17*s)+'px '+CH_RFONT;ctx.textAlign='center';ctx.textBaseline='middle';const ch=CH_RUNE[i%CH_RUNE.length];
+  ctx.fillStyle='rgba(30,24,50,'+(.75*k*(1-f))+')';ctx.strokeStyle='rgba('+C[0]+','+(.3*k*(1-f))+')';ctx.lineWidth=1;if(f<1){ctx.strokeText(ch,0,0);ctx.fillText(ch,0,0)}
+  if(lit){const pu=.78+.22*Math.sin(time*7+i);ctx.globalCompositeOperation='lighter';ctx.shadowColor='rgba('+C[1]+',1)';ctx.shadowBlur=(just?24:12)*s*k;ctx.fillStyle='rgba('+C[1]+','+(f*pu*k)+')';ctx.fillText(ch,0,0);
+   if(just){ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,'+(.85*k*(1-(fN-i)/1.6))+')';ctx.fillText(ch,0,0)}}
+  ctx.restore()}
+ ctx.restore()}
+/* 填色頭：光暈＋旋轉十字星芒＋拖尾 */
+function chvHeadGlow(T,x,y,s,p,C){if(p<=.003)return;const h=chvHead(T,x,y,s,p),pu=1+.18*Math.sin(time*14),R0=(7+2*T)*s*pu;ctx.save();ctx.globalCompositeOperation='lighter';
+ const g=ctx.createRadialGradient(h.x,h.y,0,h.x,h.y,R0*2.2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.18,'rgba('+C[1]+',.85)');g.addColorStop(.5,'rgba('+C[0]+',.25)');g.addColorStop(1,'rgba('+C[0]+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(h.x,h.y,R0*2.2,0,7);ctx.fill();
+ ctx.globalAlpha=1;ctx.translate(h.x,h.y);ctx.rotate(time*2.5);for(let i=0;i<4;i++){ctx.rotate(Math.PI/4);const L=R0*(i%2?.7:1.1)*pu,lg=ctx.createLinearGradient(-L,0,L,0);lg.addColorStop(0,'rgba('+C[1]+',0)');lg.addColorStop(.5,'rgba(255,255,255,.9)');lg.addColorStop(1,'rgba('+C[1]+',0)');ctx.fillStyle=lg;ctx.fillRect(-L,-.7*s,L*2,1.4*s)}
+ ctx.restore()}
+/* 屬性粒子 */
+function chvSpawn(el,x,y,s,kind,ox,oy){if(CHV.p.length>360)CHV.p.shift();const C=chvC(el),r=Math.random,o={x,y,t:0,el,kind,ph:r()*7,c:r()<.5?C[0]:C[1],r:(1+r()*1.6)*s,l:1,vx:0,vy:0};
+ if(el==='fire'){o.vx=(r()-.5)*30*s;o.vy=-(40+r()*60)*s;o.l=.8+r()*.7}
+ else if(el==='water'||el==='ice'){o.vx=(r()-.5)*16*s;o.vy=-(18+r()*30)*s;o.l=1.4+r();o.r*=1.3}
+ else if(el==='thunder'){o.vx=(r()-.5)*90*s;o.vy=-(20+r()*70)*s;o.l=.25+r()*.35}
+ else if(el==='dark'){o.ang=r()*7;o.rad=(40+r()*50)*s;o.ocx=ox;o.ocy=y;o.l=1.2+r()*.8;o.r*=1.3}
+ else if(el==='wind'){o.vx=(r()-.5)*70*s;o.vy=-(25+r()*40)*s;o.l=.9+r()*.6}
+ else{o.vx=(r()-.5)*20*s;o.vy=-(14+r()*26)*s;o.l=1.2+r()*1.2}
+ if(kind==='head'){o.vx=o.vx*.4+(r()-.5)*40*s;o.vy=o.vy*.4-(10+r()*25)*s;o.l*=.6;o.r*=.9;o.ang=undefined}
+ if(kind==='burst'){const an=r()*7,v=(140+r()*300)*s;o.vx=Math.cos(an)*v;o.vy=Math.sin(an)*v*.6-50*s;o.l=.9+r()*.8;o.r*=1.3;o.ang=undefined;if(r()<.35)o.c='255,255,255'}
+ CHV.p.push(o)}
+function chvDrawP(front,x,y,s){if(!CHV.p.length)return;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const q of CHV.p){const back=q.kind==='amb'&&!(q.y>y-10||Math.abs(q.x-x)>28*s);if(back===!!front)continue;
+  const u=q.t/q.l,al=Math.sin(Math.min(1,u)*Math.PI);if(al<=0)continue;const r=q.r,C=chvC(q.el),gr=q.kind==='burst'?3.4:3;ctx.globalAlpha=al;
+  const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,r*gr);g.addColorStop(0,'rgba('+q.c+','+(q.kind==='burst'?.32:.3)+')');g.addColorStop(1,'rgba('+q.c+',0)');ctx.fillStyle=g;ctx.fillRect(q.x-r*gr,q.y-r*gr,r*gr*2,r*gr*2);
+  ctx.fillStyle='rgb('+C[1]+')';ctx.strokeStyle='rgb('+C[1]+')';ctx.lineWidth=Math.max(1,1.4*s);ctx.beginPath();
+  if(q.el==='fire'){const f=1+.25*Math.sin(time*20+q.ph);ctx.moveTo(q.x,q.y-r*2.4*f);ctx.quadraticCurveTo(q.x+r*1.1,q.y,q.x,q.y+r);ctx.quadraticCurveTo(q.x-r*1.1,q.y,q.x,q.y-r*2.4*f);ctx.fill();ctx.fillStyle='rgba(255,255,230,.9)';ctx.beginPath();ctx.arc(q.x,q.y,r*.45,0,7);ctx.fill()}
+  else if(q.el==='water'){ctx.arc(q.x,q.y,r*1.2,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(q.x-r*.4,q.y-r*.4,r*.35,0,7);ctx.fill()}
+  else if(q.el==='ice'){ctx.moveTo(q.x,q.y-r*1.8);ctx.lineTo(q.x+r*.8,q.y);ctx.lineTo(q.x,q.y+r*1.8);ctx.lineTo(q.x-r*.8,q.y);ctx.closePath();ctx.fill()}
+  else if(q.el==='thunder'){ctx.moveTo(q.x-r*2,q.y-r*2);ctx.lineTo(q.x+r*.3,q.y-r*.2);ctx.lineTo(q.x-r*.6,q.y+r*.4);ctx.lineTo(q.x+r*2,q.y+r*2.2);ctx.stroke()}
+  else if(q.el==='wind'){ctx.arc(q.x,q.y,r*2.2,q.ph,q.ph+1.8);ctx.stroke()}
+  else if(q.el==='grass'){ctx.ellipse(q.x,q.y,r*1.6,r*.7,q.ph+time*2,0,7);ctx.fill()}
+  else if(q.el==='earth'){ctx.fillRect(q.x-r*.8,q.y-r*.8,r*1.6,r*1.6)}
+  else if(q.el==='dark'){ctx.arc(q.x,q.y,r*.9,0,7);ctx.fill()}
+  else{const tw=.6+.4*Math.sin(time*11+q.ph*3),L=r*2.8*tw;ctx.moveTo(q.x-L,q.y);ctx.lineTo(q.x+L,q.y);ctx.moveTo(q.x,q.y-L);ctx.lineTo(q.x,q.y+L);ctx.stroke();ctx.beginPath();ctx.arc(q.x,q.y,r*.6,0,7);ctx.fill()}}
+ ctx.restore()}
+/* 聲音：遊戲原本的「神秘低吟」依等級降調疊和聲，中／終極加低音嗡鳴，終極後段加星點高音 */
+function chvTone(f,dur,v,type,dl){if(!sndOn)return;try{const a=acx(),t=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+function chvDroneOn(T){if(CHV.drone||!sndOn)return;try{const a=acx(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;g.gain.value=0;lp.connect(g);g.connect(a.destination);
+ const base=T===3?55:82.4,os=[base,base*1.007,base*1.5,base*2.003].map((f,i)=>{const o=a.createOscillator();o.type=i<2?'sawtooth':'triangle';o.frequency.value=f;o.connect(lp);o.start();return o});CHV.drone={g,lp,os,T}}catch(e){}}
+function chvDroneSet(p){const d=CHV.drone;if(!d)return;const t=AC.currentTime;d.g.gain.setTargetAtTime((d.T===3?.10:.06)*(.35+.65*p),t,.1);d.lp.frequency.setTargetAtTime(250+(d.T===3?2200:1200)*p*p,t,.1)}
+function chvDroneOff(fast){const d=CHV.drone;if(!d)return;CHV.drone=null;try{const t=AC.currentTime;d.g.gain.cancelScheduledValues(t);d.g.gain.setTargetAtTime(0,t,fast?.03:.25);setTimeout(()=>d.os.forEach(o=>{try{o.stop()}catch(e){}}),1500)}catch(e){}}
+function chvBeat(c){const T=chvT(c),p=chvP(),v=.55*SF2V.chant*(.6+.4*p)*(folCtx()?.6:1);c.snd=T===3?.5:.42;const n=c.ci|0;c.ci=n+1;
+ if(!sndOn)return;if(!sf2Syn('mz_chant',null,v,{one:n,pitch:[0,0,-3,-7][T]})){sfx('chant',n);return}
+ if(T>=2&&n%2===0)sf2Syn('mz_chant',null,v*.6,{one:n+2,pitch:[0,0,9,5][T]})}
+function chvStep(dt){if(!S0)return;const c=S0.chant;
+ if(c&&!folCtx()){const T=chvT(c),el=chvEl(c),s=chvS(),p=chvP(),x=S0.x,y=S0.y-S0.gh*12-S0.z;
+  CHV.acc+=dt*(1.5+4.5*p)*[0,1,1.3,1.7][T];while(CHV.acc>1){CHV.acc--;const an=Math.random()*7,rr=(20+Math.random()*50)*s*[0,1,1.2,1.6][T];chvSpawn(el,x+Math.cos(an)*rr,y-4+Math.sin(an)*rr*.4-Math.random()*40*s,s,'amb',x)}
+  CHV.hacc+=dt*(5+5*p);const hp=chvHead(T,x,y,s,p);while(CHV.hacc>1){CHV.hacc--;chvSpawn(el,hp.x+(Math.random()-.5)*6*s,hp.y+(Math.random()-.5)*6*s,s,'head',x)}
+  if(T>=2){chvDroneOn(T);chvDroneSet(p)}
+  if(T===3&&p>.6){CHV.shim-=dt;if(CHV.shim<=0){CHV.shim=.12+.25*(1-p);chvTone(880*Math.pow(2,[0,3,5,7,10,12][Math.floor(Math.random()*6)]/12),.35,.05*p)}}}
+ else chvDroneOff(0);
+ const s=chvS();
+ for(const q of CHV.p){q.t+=dt;
+  if(q.el==='dark'&&q.ang!==undefined){q.ang+=dt*(2.2+q.t);q.rad*=1-dt*.9;q.ocy-=dt*22*s;q.x=q.ocx+Math.cos(q.ang)*q.rad;q.y=q.ocy+Math.sin(q.ang)*q.rad*.4}
+  else{q.x+=q.vx*dt;q.y+=q.vy*dt;
+   if(q.el==='fire'){q.vy-=40*dt*s;q.vx+=Math.sin(time*9+q.ph)*30*dt*s}
+   else if(q.el==='water'||q.el==='ice'){q.x+=Math.sin(time*3+q.ph)*18*dt*s}
+   else if(q.el==='thunder'){if(Math.random()<.25){q.x+=(Math.random()-.5)*14*s;q.y+=(Math.random()-.5)*10*s}}
+   else if(q.el==='wind'){q.vx+=Math.cos(time*4+q.ph)*80*dt*s}
+   else q.x+=Math.sin(time*1.7+q.ph)*10*dt*s;
+   if(q.kind==='burst'){q.vx*=1-dt*2.2;q.vy*=1-dt*2.2}}}
+ CHV.p=CHV.p.filter(q=>q.t<q.l);
+ if(CHV.rel&&time-CHV.rel.t0>3)CHV.rel=null}
+/* 詠唱完成：睜眼放招＋光束＋衝擊波＋粒子＋震動(終極全畫面閃光)＋分級音效 */
+function chvDone(c){const T=chvT(c),el=chvEl(c),s=chvS();if(!folCtx())chvDroneOff(0);
+ CHV.rel={t0:time,T,el,x:S0.x,y:S0.y-S0.gh*12-S0.z,ai:S0.ai,n:c.n};const cy=CHV.rel.y-94*s;for(let i=0;i<[0,16,24,40][T];i++)chvSpawn(el,S0.x,cy,s*[0,1,1.05,1.15][T],'burst',S0.x);
+ shake=Math.max(shake,[0,4,7,12][T]);
+ if(!sndOn)return;chvBoom(T);if(T===1){sfx('chantOk');advSfx('sfx-explode',.45)}else if(T===2){sfx('chantOk');advSfx('sfx-burst-ready',.6);advSfx('sfx-explode',.6)}else{advSfx('sfx-gong',.9);advSfx('sfx-explode',.7);[0,4,7,12].forEach((st,i)=>chvTone(261.6*Math.pow(2,st/12),1.6,.07,'triangle',i*.06))}}
+/* ★ 12-11 老師：發動時的震撼音效＝低音重擊(往下掉的低頻)＋爆裂雜訊，等級越高越重越長 */
+function chvBoom(T){if(!sndOn)return;try{const a=acx(),t=a.currentTime,OUT=a.destination;const V=[0,.6,.8,1][T],D=[0,.45,.7,1.1][T],cp=a.createDynamicsCompressor(),mg=a.createGain();cp.threshold.value=-20;cp.ratio.value=6;cp.attack.value=.002;cp.release.value=.25;mg.gain.value=1.6;cp.connect(mg);mg.connect(OUT);
+ const env=(g,v,d,att)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t+d)};
+ const osc=(type,f0,f1,d,v)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,v,d);o.connect(g);g.connect(cp);o.start(t);o.stop(t+d+.05)};
+ osc('sine',160,45,D,.8*V);osc('triangle',420,90,D*.55,.7*V);osc('square',220,60,D*.35,.18*V);   /* 低音＋小喇叭聽得到的中音重擊 */
+ const noise=(d,v,f0,f1,hp)=>{const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type=hp?'highpass':'lowpass';f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.value=v;s.connect(f);f.connect(g);g.connect(cp);s.start(t)};
+ noise(D*.9,.9*V,6000,250);noise(.09,.55*V,1800,0,1);   /* 爆裂轟聲＋一開始的「啪」 */}catch(e){}}
+function chvBreak(){if(!folCtx())chvDroneOff(1);if(sndOn){chvTone(330,.25,.12,'square');chvTone(220,.35,.1,'square',.08)}}
+/* 畫在角色後面：光環上半圈、後方粒子、完成光束 */
+function chvBack(x,y){const s=chvS(),c=S0.chant,fc=folCtx();
+ const R=CHV.rel;if(R&&R.ai===S0.ai){const t=time-R.t0,C=chvC(R.el),T=R.T,cy=y-94*s;
+  if(t<.18){const r=58*s*(1-t/.18);ctx.save();ctx.strokeStyle='rgba('+C[1]+',1)';ctx.lineWidth=6*s;ctx.shadowColor='rgba('+C[0]+',1)';ctx.shadowBlur=30*s;ctx.beginPath();ctx.ellipse(x,cy,r*1.18+2,r*.35+2,0,0,7);ctx.stroke();ctx.restore()}
+  else if(t<.8){const u=Math.min(1,(t-.18)/.6);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-u;ctx.strokeStyle='rgba('+C[1]+',1)';ctx.lineWidth=8*s*(1-u)+1;ctx.shadowColor='rgba('+C[0]+',1)';ctx.shadowBlur=24*s;
+   const BS=[0,1,1.4,2.6][T];ctx.beginPath();ctx.ellipse(x,y-40*s,160*s*u*BS+10*s,70*s*u*BS+5*s,0,0,7);ctx.stroke();ctx.shadowBlur=0;
+   const g=ctx.createRadialGradient(x,cy,0,x,cy,120*s);g.addColorStop(0,'rgba(255,255,255,'+(.55*(1-u)*(1-u))+')');g.addColorStop(1,'rgba('+C[0]+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,cy,120*s,0,7);ctx.fill();
+   const BH=[0,300,380,560][T]*s,BW=[0,24,30,44][T]*s*(1-u*.55);ctx.globalAlpha=Math.min(1,(1-u)*1.3);
+   [[BW*2.2,C[0],.45],[BW,C[1],.95],[BW*.38,'255,255,255',1]].forEach(([w,cc,al])=>{const lg=ctx.createLinearGradient(0,y-BH,0,y);lg.addColorStop(0,'rgba('+cc+',0)');lg.addColorStop(.45,'rgba('+cc+','+al+')');lg.addColorStop(1,'rgba('+cc+','+al+')');ctx.fillStyle=lg;ctx.fillRect(x-w/2,y-BH,w,BH)});
+   ctx.lineWidth=3*s;for(let i=0;i<12;i++){const an=i/12*Math.PI*2+t*1.5,L=(90+50*T)*s*(.6+u);ctx.strokeStyle='rgba('+C[1]+','+(.5*(1-u))+')';ctx.beginPath();ctx.moveTo(x,cy);ctx.lineTo(x+Math.cos(an)*L,cy+Math.sin(an)*L*.6);ctx.stroke()}
+   ctx.restore()}}
+ if(c){const T=chvT(c),C=chvC(chvEl(c)),k=Math.min(1,c.t/.25);chvHalo(T,x,y,s,chvP(),C,'back',k)}
+ if(!fc)chvDrawP(0,x,y,s)}
+/* 畫在角色前面：光環下半圈、填色頭、前方粒子 */
+function chvFront(x,y){const s=chvS(),c=S0.chant;
+ if(c){const T=chvT(c),C=chvC(chvEl(c)),k=Math.min(1,c.t/.25),p=chvP();chvHalo(T,x,y,s,p,C,'front',k);chvHeadGlow(T,x,y,s,p,C);
+  {const g=chvGeo(T,x,y,s);ctx.save();ctx.globalAlpha=k;ctx.font='bold '+Math.round(Math.max(12,(11+2*T)*s))+'px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.n,g.cx,g.cy);ctx.shadowColor='rgba('+C[0]+',1)';ctx.shadowBlur=10;ctx.fillStyle='rgba('+C[1]+',1)';ctx.fillText(c.n,g.cx,g.cy);ctx.restore()}}   /* ★ 12-11 老師：光環正中央只顯示技能名稱 */
+ {const R=CHV.rel;if(R&&R.ai===S0.ai&&R.n){const t=time-R.t0;if(t<.8){const u=t/.8,g=chvGeo(R.T,x,y,s),C=chvC(R.el),sc=1+(1-Math.pow(1-u,2));ctx.save();ctx.translate(g.cx,g.cy);ctx.scale(sc,sc);ctx.globalAlpha=1-u;ctx.font='bold '+Math.round(Math.max(12,(11+2*R.T)*s))+'px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(R.n,0,0);ctx.shadowColor='rgba('+C[0]+',1)';ctx.shadowBlur=14;ctx.fillStyle='rgba('+C[1]+',1)';ctx.fillText(R.n,0,0);ctx.restore()}}}   /* ★ 12-11 老師：唸完放招時技能名稱放大一倍後變淡消失 */
+ if(!folCtx())chvDrawP(1,x,y,s)}
+/* 畫面層：終極詠唱時畫面慢慢變暗、完成時全畫面閃光(畫在最上層，用螢幕座標) */
+function chvScreen(W,H){if(!S0)return;const c=S0.chant;
+ if(c&&chvT(c)===3){const p=chvP();if(p>.3){ctx.fillStyle='rgba(5,0,25,'+Math.min(.35,(p-.3)*.5)+')';ctx.fillRect(0,0,W,H)}}
+ const R=CHV.rel;if(R&&R.T===3){const t=time-R.t0;if(t<.5){ctx.fillStyle='rgba(255,255,255,'+(.55*(1-t/.5))+')';ctx.fillRect(0,0,W,H)}}}
 function drawChantG(){const y=S0.y-S0.gh*12;
  if(S0.chant){const c=S0.chant,p=Math.min(1,c.t/c.need),col=c.kind==='magic'?(CHANT_COL[chantEl(hero().k)]||CHANT_COL.light)[0]:'255,220,110';   /* 12-09 魔法陣顏色依屬性 */ctx.save();ctx.translate(S0.x,y);ctx.scale(1,.5);
   const g=ctx.createRadialGradient(0,0,8,0,0,74);g.addColorStop(0,'rgba('+col+',.5)');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,74,0,7);ctx.fill();
   ctx.lineWidth=3;ctx.strokeStyle='rgba('+col+','+(.6+.4*Math.sin(time*8))+')';ctx.save();ctx.rotate(time*1.5);ctx.beginPath();ctx.arc(0,0,56,0,7);ctx.stroke();ctx.setLineDash([8,8]);ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.stroke();ctx.setLineDash([]);
   for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.moveTo(Math.cos(a)*44,Math.sin(a)*44);ctx.lineTo(Math.cos(a+2.094)*44,Math.sin(a+2.094)*44);ctx.stroke()}ctx.restore();
-  ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(0,0,64,-Math.PI/2,-Math.PI/2+p*6.283);ctx.stroke();ctx.restore()}
+  {const pu=.5+.5*Math.sin(time*2.2),pO=chvT(c)===3?Math.max(0,p*2-1):0,bo=1+1.6*pO;ctx.globalCompositeOperation='lighter';const g2=ctx.createRadialGradient(0,0,0,0,0,64);g2.addColorStop(0,'rgba('+col+','+(Math.min(.8,(.10+.16*pu)*(.5+.5*p)*bo))+')');g2.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(0,0,64,0,7);ctx.fill();   /* ★ 12-10 老師：腳下魔法陣隱隱發光(呼吸) */
+   ctx.shadowColor='rgba('+col+',1)';ctx.shadowBlur=6+8*pu+14*pO;ctx.globalAlpha=Math.min(1,(.3+.3*pu)*(.6+.4*p)*bo);ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.rotate(time*1.5);ctx.beginPath();ctx.arc(0,0,56,0,7);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  ctx.restore();
+  if(chvT(c)===3){const C=chvC(chvEl(c)),pu=.5+.5*Math.sin(time*1.6),rs=chvS()*2,pO=Math.max(0,p*2-1),bo=1+1.8*pO;   /* ★ 唸到外圈時腳下法陣逐漸加亮 */
+  ctx.save();ctx.translate(S0.x,y);ctx.scale(1,.4);ctx.globalCompositeOperation='lighter';   /* 終極法術：大五芒星法陣 */
+   {const g3=ctx.createRadialGradient(0,0,40*rs,0,0,160*rs);g3.addColorStop(0,'rgba('+C[0]+',0)');g3.addColorStop(.75,'rgba('+C[0]+','+(Math.min(.7,(.06+.12*pu)*(.4+.6*p)*bo))+')');g3.addColorStop(1,'rgba('+C[0]+',0)');ctx.fillStyle=g3;ctx.beginPath();ctx.arc(0,0,160*rs,0,7);ctx.fill()}
+   ctx.rotate(-time*.5);ctx.shadowColor='rgba('+C[0]+',1)';ctx.shadowBlur=5+10*pu+22*pO;ctx.globalAlpha=Math.min(1,.3+.25*pu+.4*p);ctx.strokeStyle=pO>0?'rgba(255,255,255,'+(.6+.4*pO)+')':'rgba('+C[1]+',.9)';ctx.lineWidth=(2+1.2*pO)*rs;
+   for(const r of [120,150]){ctx.beginPath();ctx.arc(0,0,r*rs,0,7);ctx.stroke()}
+   ctx.font=(16*rs)+'px '+CH_RFONT;ctx.textAlign='center';ctx.fillStyle='rgba('+C[1]+',.9)';for(let i=0;i<20;i++){ctx.save();ctx.rotate(i/20*Math.PI*2);ctx.fillText(CH_RUNE[i],0,-135*rs);ctx.restore()}
+   ctx.beginPath();for(let i=0;i<=5;i++){const an=i*4*Math.PI/5-Math.PI/2;ctx.lineTo(Math.cos(an)*120*rs,Math.sin(an)*120*rs)}ctx.stroke();ctx.restore()}}
  if(S0.chg&&S0.chg.t>.25){const p=Math.min(1,S0.chg.t/CHG_T);ctx.save();ctx.translate(S0.x,y);ctx.scale(1,.5);ctx.lineWidth=5;ctx.strokeStyle=p>=1?'#ffe066':'rgba(255,180,80,.85)';ctx.beginPath();ctx.arc(0,0,36,-Math.PI/2,-Math.PI/2+p*6.283);ctx.stroke();if(p>=1){ctx.globalAlpha=.35+.3*Math.sin(time*20);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(0,0,36,0,7);ctx.fill()}ctx.restore()}
  if(S0.guard){ctx.save();ctx.globalAlpha=.6;ctx.strokeStyle='#9fd0ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(S0.x,y-32,42,0,7);ctx.stroke();ctx.globalAlpha=.15;ctx.fillStyle='#9fd0ff';ctx.fill();ctx.restore()}}
 function doJump(){const h=hero();if(S0.air>0&&!(S0.fly>0)){tryFly(h);return}if(S0.air>0||S0.roll>0||ctrlLocked(h))return;if(!staUse(h,10))return;if(S0.chant){S0.chant=null;addTxt(S0.x,S0.y-110,'取消詠唱','#ccc')}S0.air=.55;S0.airMax=.55;fileSfx('../跳.mp3',.55)}
@@ -1817,7 +1961,7 @@ function bindSkill(id,s){const b=$(id);let tm=null,held=0;
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
 const TYN={atk:['傷害','#c3402a'],ctrl:['控制','#7a3fc0'],heal:['治療','#2a8a45'],buff:['增益','#b07a10'],def:['防護','#2a5fb0'],pas:['被動','#666']};
 function showTip(b,s){if(!S0)return;const h=hero(),sk=h.d[s];if(!sk)return;const q=skI(sk),ty=sk.p?'pas':q[1];const tp=$('sktip');
- tp.innerHTML='<b>'+q[0]+' '+sk.n+'</b>'+(CHANT_SK.has(sk.n)?'<span class="ty" style="background:#6a4fc0">可詠唱</span>':'')+'<span class="ty" style="background:'+TYN[ty][1]+'">'+TYN[ty][0]+'</span><br>'+sk.d+'<br><small>'+(s==='bu'?'能量滿 10 才能用':sk.p?'被動技能(自動生效)':'冷卻 '+Math.round(sk.c*R*blessing.cdMul)+' 秒')+'</small>';
+ tp.innerHTML='<b>'+q[0]+' '+sk.n+'</b>'+(CHANT_SK.has(sk.n)?'<span class="ty" style="background:#6a4fc0">'+(chTier(sk.n)===3?'必須詠唱 10 秒':'可詠唱 '+CH_TB[chTier(sk.n)]+' 秒')+'</span>':'')+'<span class="ty" style="background:'+TYN[ty][1]+'">'+TYN[ty][0]+'</span><br>'+sk.d+'<br><small>'+(s==='bu'?'能量滿 10 才能用':sk.p?'被動技能(自動生效)':'冷卻 '+Math.round(sk.c*R*blessing.cdMul)+' 秒')+'</small>';
  const r=b.getBoundingClientRect();tp.style.display='block';tp.style.right=Math.max(6,VW-r.right)+'px';tp.style.left='auto';tp.style.bottom=(VH-r.top+8)+'px'}
 function hideTip(){$('sktip').style.display='none'}
 function bindBtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(isTouchEv(e))document.body.classList.add('touch');if(paused)return;down()});if(up){b.addEventListener('pointerup',e=>{up()});b.addEventListener('pointerleave',()=>up());b.addEventListener('pointercancel',()=>up())}b.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -1927,7 +2071,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.700.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.708.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2220,9 +2364,9 @@ function openPause(){showModal(`<h2>暫停</h2><div class="ch"><button id="pR">�
  $('pR').onclick=closeModal;$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>help(openPause);$('pN').onclick=()=>{mzClearSave();S0=null;title()}}
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['滑鼠右鍵','防禦（剛舉起＝完美防禦）'],
-  ['E　R','技能；魔法技能按住 3 秒＝詠唱加強'],['Q','極限爆發（能量滿 10）'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（回復 +50%）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
+  ['E　R','技能；魔法技能按住詠唱加強（3／6 秒）'],['Q','極限爆發（能量滿 10）；終極法術一定要唸完 10 秒，按一下就開始唸'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（回復 +50%）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
  tp:[['左下搖桿','移動（放開後馬上再推一次＝跑）'],['跳','跳（空中也能普攻）'],['翻滾','翻滾（翻滾中不會受傷）'],['攻擊','普攻；按住 2 秒放開＝重攻擊'],['防禦','防禦（剛按下＝完美防禦）'],
-  ['技能鍵','點一下放招；魔法技能按住 3 秒＝詠唱加強；按住看說明'],['爆發','極限爆發（能量滿 10）'],['互動','開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['左上頭像','換隊友'],['坐下','回復 +50%'],['右上小地圖','點一下看大地圖'],['兩指捏合','視野拉近拉遠']]};
+  ['技能鍵','點一下放招；魔法技能按住詠唱加強（3／6 秒）；按住看說明'],['爆發','極限爆發（能量滿 10）；終極法術按一下開始唸，唸完 10 秒自動發動'],['互動','開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['左上頭像','換隊友'],['坐下','回復 +50%'],['右上小地圖','點一下看大地圖'],['兩指捏合','視野拉近拉遠']]};
 function tutorial(after){let tab=(document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches)?'tp':'pc';
  const draw=()=>{showModal('<h2>操作教學</h2><div class="tutt"><button class="mb'+(tab==='pc'?' pri':'')+'" data-t="pc">⌨️ 鍵盤＋滑鼠</button><button class="mb'+(tab==='tp'?' pri':'')+'" data-t="tp">📱 平板／手機</button></div>'
   +'<div class="tutg">'+TUT[tab].map(r=>'<div><kbd>'+r[0]+'</kbd><span>'+r[1]+'</span></div>').join('')+'</div>'
@@ -2233,7 +2377,7 @@ function help(back){showModal(`<h2>操作說明</h2><table class="rw">
 <tr><td>移動</td><td>WASD／方向鍵；手機用左下的搖桿</td></tr><tr><td>跑</td><td>方向鍵連點兩下；搖桿推到最外圈</td></tr>
 <tr><td>跳</td><td>空白鍵／右下「跳」：跳過矮石頭、裂縫、地刺；跳在空中也能普攻</td></tr><tr><td>翻滾</td><td>Shift 或 K／「翻滾」：翻滾中不會受傷</td></tr>
 <tr><td>普攻</td><td>滑鼠左鍵／J／「攻擊」：自動對準最近的敵人；<b>按住 2 秒蓄力，放開＝重攻擊</b>（傷害 2.5 倍、擊退）</td></tr><tr><td>防禦</td><td>滑鼠右鍵／L／「防禦」：受到傷害 -70%，剛舉起時擋下＝完美防禦（不受傷、能量 +1）</td></tr>
-<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住 3 秒詠唱</b>，效果更強（冷卻也變長）；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：能量滿 10 才能用</td></tr>
+<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住詠唱</b>：小法術 3 秒、中法術 6 秒、終極法術 10 秒（速度越快越短），唸完效果更強（冷卻也變長）；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：能量滿 10 才能用</td></tr>
 <tr><td>復活</td><td>復活要詠唱 5 秒；英雄速度越快，詠唱越快</td></tr>
 <tr><td>換隊友</td><td>1～4 或 Tab；點左上的隊友（冷卻 5 秒）</td></tr><tr><td>互動</td><td>F／藍色「互動」鍵：開寶箱、讀石碑、拉拉桿、傳送、商店</td></tr>
 <tr><td>坐下</td><td>G／左下「坐下」：HP 和能量回復速度 +50%（戰鬥中不能坐）</td></tr><tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥圈；一直往圈外推 5 秒就能逃跑</td></tr>
@@ -2314,7 +2458,7 @@ function drawBtRing(c){const B=S0.bt;if(!B)return;const a=Math.min(1,B.t*3);ctx.
  if(B.esc>0){ctx.lineWidth=6;ctx.strokeStyle='#7fd3ff';const ang=Math.atan2(S0.y-B.y,S0.x-B.x);ctx.beginPath();ctx.arc(B.x,B.y,B.r,ang-.35,ang+.35);ctx.stroke()}
  ctx.restore()}
 function drawBtTop(){const x=S0.x,y=S0.y-S0.gh*12-104;ctx.textAlign='center';ctx.font='bold 13px '+FNT;ctx.lineWidth=3;ctx.strokeStyle='#000';
- if(S0.chant){const c=S0.chant,p=Math.min(1,c.t/c.need),s=c.n+(c.kind==='magic'?'　詠唱中':'　復活詠唱')+' '+Math.max(0,c.need-c.t).toFixed(1)+' 秒';ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-56,y,112,11);ctx.fillStyle=c.kind==='magic'?'#c9a8ff':'#ffe680';ctx.fillRect(x-54,y+2,108*p,7);ctx.font='bold '+Math.round(14/Math.min(1,SC))+'px '+FNT;ctx.strokeText(s,x,y-5);ctx.fillStyle='#fff';ctx.fillText(s,x,y-5);if(c.kind==='magic'){ctx.font='11px '+FNT;ctx.strokeText('放開＝一般施放',x,y+24);ctx.fillStyle='#ddd';ctx.fillText('放開＝一般施放',x,y+24)}}
+ if(S0.chant){}   /* ★ 12-11 老師：詠唱時不再顯示秒數條與提示字，只在光環中央顯示技能名稱 */
  else if(S0.bt&&S0.bt.esc>0){const p=Math.min(1,S0.bt.esc/5),s='準備逃跑 '+Math.max(0,5-S0.bt.esc).toFixed(1)+' 秒';ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-44,y,88,10);ctx.fillStyle='#7fd3ff';ctx.fillRect(x-42,y+2,84*p,6);ctx.strokeText(s,x,y-4);ctx.fillStyle='#fff';ctx.fillText(s,x,y-4)}
  else if(S0.sit){const s='休息中 💤';ctx.strokeText(s,x,y+6);ctx.fillStyle='#bff5c4';ctx.fillText(s,x,y+6);for(let i=0;i<3;i++){const ph=(time*.8+i/3)%1;ctx.globalAlpha=1-ph;ctx.fillStyle='#8f8';ctx.fillText('+',x-24+i*24,S0.y-S0.gh*12-40-ph*40)}ctx.globalAlpha=1}}
 function bossIntro(e){paused=true;const o=$('bi');o.innerHTML='<div class="lb t"></div><div class="lb b"></div><canvas width="320" height="320"></canvas><div class="bt"><small>木柵秘林之主</small><b>九尾空貓怪</b><em>點一下跳過</em></div>';o.style.display='block';
@@ -2442,7 +2586,7 @@ function update(dt){time+=dt;S0.t0+=dt;if(CPEND&&(CPEND.s!==S0||time>=CPEND.due)
  const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
  if(h.st.reverse){ix=-ix}
  if(S0.sweat>0){S0.sweat=Math.max(0,S0.sweat-dt);S0.sweatStop=Math.max(0,(S0.sweatStop||0)-dt)}
- const locked=ctrlLocked(h)||S0.sweatStop>0;chantTick(dt,locked);
+ const locked=ctrlLocked(h)||S0.sweatStop>0;chantTick(dt,locked);try{chvStep(dt)}catch(err){}
  if(run&&(ix||iy)&&!S0.guard&&!S0.chg&&!locked){if(!staRun(h,dt))run=false}
  if(S0.roll>0){S0.roll-=dt;tryMove(S0.rdx*620*dt,S0.rdy*620*dt)}
  else if(!locked&&!S0.chant&&(ix||iy)&&(S0.atkT<.12||!h.d.melee)){let sp=196*(1+spdB(h));if(S0.atkT>=.12)sp*=.85;   /* ★ 12-08 遠程英雄可以邊走邊射(風箏怪) */if(run&&!S0.guard&&!S0.chg)sp*=1.6;if(S0.guard)sp*=.4;else if(S0.chg&&S0.chg.t>.25)sp*=.5;if(h.st.haste||h.st.start)sp*=1.5;if(h.st.slow)sp*=.5;if(S0.sweat>0)sp*=.5;const tt=tAt(S0.x,S0.y-4);if(S0.air<=0&&(tt===M||tt===S))sp*=.55;
@@ -2690,7 +2834,7 @@ function draw(){if(paused)shake=0;const c=camPos();cam.x+=(c.x-cam.x)*.2;cam.y+=
  /* ★ 12-09 效能：整張地圖的物件、怪物以前每一格全部都畫(畫面外也畫)；改成只畫畫面附近的(邊界留很寬，畫面上看起來完全一樣)。
     畫面外的怪物仍照常更新跳躍/動作計時(offTickE)。BOSS 一律照畫。緊急關閉：window._mzCullOff=1 */
  const CUL=!window._mzCullOff,vx0=cam.x,vy0=cam.y,vx1=cam.x+c.vw,vy1=cam.y+c.vh,inV=(x,y,mx,up,dn)=>!CUL||(x>vx0-mx&&x<vx1+mx&&y>vy0-dn&&y<vy1+up);
- const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({y:S0.y,f:()=>{drawPlayer();folBar()}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({y:t.ps.y,f:()=>withActor(i,()=>{drawPlayer();folBar()})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(y>0&&L.t[(y-1)*WW+x]!==W)list.push({y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else list.push({y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}natPush(list,y0,y1,cam.x,cam.x+c.vw);canoPush(list,x0,y0,x1,y1);drawGI();drawPets();
+ const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({y:S0.y,f:()=>{drawPlayer();folBar()}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();folBar()})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(y>0&&L.t[(y-1)*WW+x]!==W)list.push({y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else list.push({y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}natPush(list,y0,y1,cam.x,cam.x+c.vw);canoPush(list,x0,y0,x1,y1);drawGI();drawPets();
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(heroInCano()){ctx.save();ctx.globalAlpha=.4;drawPlayer();ctx.restore()}   /* ★ v5.658.0 躲在竹林樹後：再畫一層半透明的自己，看得到人在哪 */
  S0.proj.forEach(p=>{if(p.own==='p'&&pjDraw(p))return;ctx.fillStyle=p.c;ctx.beginPath();if(p.petal){ctx.ellipse(p.x,p.y,p.r,p.r*.55,Math.atan2(p.vy,p.vx),0,7)}else ctx.arc(p.x,p.y,pjSc(p)*p.r*(p.big?1.2:.8),0,7);ctx.fill();if(p.big){ctx.strokeStyle='#5a2a00';ctx.lineWidth=2;ctx.stroke()}});
  drawCanopies(cam.x,cam.y,c.vw,c.vh);
@@ -2720,6 +2864,7 @@ function draw(){if(paused)shake=0;const c=camPos();cam.x+=(c.x-cam.x)*.2;cam.y+=
    if(t.crit){ctx.shadowColor='rgba(255,160,0,.9)';ctx.shadowBlur=14}ctx.lineWidth=t.crit?7:5;ctx.strokeStyle=t.crit?'#5a1d00':'rgba(20,10,30,.9)';ctx.strokeText(t.s,t.x,t.y);ctx.shadowBlur=0;
    ctx.fillStyle=mkG(ctx,t.y,sz);ctx.fillText(t.s,t.x,t.y);TXC_SKIP=0;return}
   ctx.font=`bold ${sz}px system-ui,sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y);TXC_SKIP=0});TXC_SKIP=0;ctx.globalAlpha=1;drawBtTop();
+ try{ctx.save();ctx.setTransform(1,0,0,1,0,0);chvScreen(cv.width,cv.height)}catch(err){}finally{ctx.restore()}
  // 失明
  const h=hero();if(h.st.blind){ctx.setTransform(1,0,0,1,0,0);const R=DRAW0*.5*k,px=(S0.x-cam.x)*k,py=(S0.y-S0.gh*12-S0.z-DRAW*.84-cam.y)*k;const g=ctx.createRadialGradient(px,py,R*.85,px,py,R*1.15);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.94)');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height)}}
 function drawCliffs(x0,y0,x1,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const h=L.e[y*WW+x];if(!h||scOf(x,y))continue;const X=x*T,Y=y*T;
@@ -2862,7 +3007,7 @@ function drawEnemy(e0){const e=Object.create(e0);if(e0.hop>0){e0.hop-=1/60;}e.y=
  ctx.restore();
  if(e.hurt>0&&!msp){ctx.fillStyle='rgba(255,255,255,'+(.75*e.hurt/.18)+')';ctx.beginPath();ctx.arc(e.x,e.y-h*.5-4,h*.52,0,7);ctx.fill()}
  const st=Object.keys(e.st).filter(k=>STN[k]&&k!=='ctrlImmune');
- if(!e.boss&&(e.hp<e.mh||e.el||(S0.bt&&S0.bt.ens.includes(e0)))){const bw=e.el?52:42,by=e.y+8,hp=Math.max(0,e.hp/e.mh);ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-2,by-2,bw+4,9);ctx.fillStyle=e.el?'#ffb020':'#ff5a4a';ctx.fillRect(e.x-bw/2,by,bw*hp,5);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(e.x-bw/2,by,bw*hp,2);if(e.el){ctx.fillStyle='#ffe27a';ctx.font='bold 11px '+FNT;ctx.textAlign='center';ctx.fillText('精英',e.x,e.y-h-18)}}
+ if(!e.boss&&(e.hp<e.mh||e.el||(S0.bt&&S0.bt.ens.includes(e0)))){const bw=e.el?52:42,by=e.y+8,hp=Math.max(0,e.hp/e.mh);ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-1.5,by-1.5,bw+3,6);ctx.fillStyle=e.el?'#ffb020':'#ff5a4a';ctx.fillRect(e.x-bw/2,by,bw*hp,3);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(e.x-bw/2,by,bw*hp,1);if(e.el){ctx.fillStyle='#ffe27a';ctx.font='bold 11px '+FNT;ctx.textAlign='center';ctx.fillText('精英',e.x,e.y-h-18)}}
  if(st.length){ctx.font='bold 11px '+FNT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=3;const s=st.map(k=>STN[k]).join(' ');ctx.strokeText(s,e.x,e.y+30);ctx.fillText(s,e.x,e.y+30)}
  if(e.st.sleep||e.state==='nap'){ctx.fillStyle='#bde';ctx.font='bold 18px '+FNT;ctx.fillText('Zzz',e.x+30,e.y-h+Math.sin(time*3)*4)}
  if(e0.state==='wind'&&e0.castN&&e0.wtMax){const p=1-Math.max(0,e0.wt)/e0.wtMax,bw=e.boss?110:70,by=e.y-h-(e.boss?40:30);ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-2,by-2,bw+4,8);ctx.fillStyle=e.boss?'#ff5a4a':'#ffb347';ctx.fillRect(e.x-bw/2,by,bw*p,4);ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(e0.castN,e.x,by-5);ctx.fillStyle='#fff';ctx.fillText(e0.castN,e.x,by-5)}
@@ -2888,7 +3033,7 @@ function stars(x,y){for(let i=0;i<3;i++){const a=time*5+i*2.1;ctx.fillStyle='#ff
 const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色在地圖上的比例不對，英雄縮小 50%（78→39；失明視野仍用原本的 78） */
 /* 老師 12-07：每位英雄圖裡的頭高(格子 96px 裡，量頭頂到下巴，不含帽子、皇冠、光環)與腳底位置。
    畫的時候以頭高 32 為準縮放(0.9～1.3 倍)，並以腳底對齊站立點，所以大家頭差不多大、腳都踩在同一條線上。 */
-const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:24,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30};
+const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:29,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30};
 const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
 function hScale(k){const h=HEADH[k];return h?Math.max(.9,Math.min(1.3,32/h)):1}
 function hFoot(k){return (FOOTY[k]||90)/CELL}
@@ -2913,6 +3058,7 @@ function drawPlayer(){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.gh*12;sh
  else if(S0.air>0){sheet='jump';fr=Math.min(3,Math.floor((1-S0.air/S0.airMax)*4))}
  else if(CTRL.some(q=>h.st[q])&&sw){sheet='hit';row=1;fr=Math.floor(time*6)%4;flip=false}
  else if(h.hurtT>0&&sw){sheet='hit';row=0;fr=h.hurtT>.2?0:1;flip=S0.face<0}
+ else if(CHV.rel&&CHV.rel.ai===S0.ai&&time-CHV.rel.t0<1.3&&HATK.has(k)){const t=time-CHV.rel.t0;sheet='atk';row=2;fr=t<.1?0:t<.22?1:(CHV_RELF[k]!==undefined?CHV_RELF[k]:2);flip=false}   /* ★ 12-10 老師：唱完睜眼、正面放招 */
  else if(h.skA>0&&HATK.has(k)){sheet='atk';row=1;fr=Math.min(3,Math.floor((1-h.skA/.45)*4));flip=S0.face<0}
  else if(h.atkA>0&&HATK.has(k)){sheet='atk';row=0;fr=Math.min(3,Math.floor((1-h.atkA/.3)*4));flip=S0.face<0}
  else if(S0.chant&&HCHANT.has(k)){sheet='chant';fr=Math.floor(time*8)%4}   /* 12-09 詠唱動作圖：方向列同走路 */
@@ -2920,7 +3066,9 @@ function drawPlayer(){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.gh*12;sh
  else{sheet='walk';fr=1}   /* 老師 12-07：停止時用雙腳貼地那張 */
  const im=oImg('h_'+k+'_'+sheet)||oImg('h_'+k+'_walk');if(!im){heroLoad([k]);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,16,6,0,0,7);ctx.fill();ctx.fillStyle='#ffd54a';ctx.beginPath();ctx.arc(x,y-34,15,0,7);ctx.fill();return}
  const _dw=DRAW*hScale(k),_by=y-S0.z-_dw*.4,_bc=stBuffs(h.st);auraHalf(x,_by,_dw*.36,_bc,0);
+ try{chvBack(x,y-S0.z)}catch(err){}
  ctx.save();ctx.translate(x,y-S0.z);
+ if(CHV.rel&&CHV.rel.ai===S0.ai&&time-CHV.rel.t0<.22){const q=1+.12*Math.sin((time-CHV.rel.t0)/.22*Math.PI);ctx.scale(q,q)}
  if(S0.roll>0&&!rlI){ctx.translate(0,-30);ctx.rotate((S0.rdx<0?-1:1)*(1-S0.roll/.33)*Math.PI*2);ctx.translate(0,30)}
  if(!HATK.has(k)&&(h.atkA>0||h.skA>0)){ctx.translate(S0.face*4,0);ctx.scale(1.06,.96)}
  const hp_=h.hurtT>0&&S0.roll<=0?h.hurtT/.35:0;
@@ -2931,7 +3079,7 @@ function drawPlayer(){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.gh*12;sh
  if(hp_>0){const g=HURTC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,CELL,CELL);g.drawImage(im,fr*CELL,row*CELL,CELL,CELL,0,0,CELL,CELL);g.globalCompositeOperation='source-atop';
   g.fillStyle=hp_>.7?'rgba(255,255,255,.85)':'rgba(255,40,40,'+(.55*hp_/.7)+')';g.fillRect(0,0,CELL,CELL);ctx.drawImage(HURTC,-DW/2,-DW*FT,DW,DW)}
  ctx.restore();
- if(S0.chant){try{chantFx(k,x,y-S0.z,_dw,Math.min(1,S0.chant.t/(S0.chant.need||1)))}catch(err){}}   /* 12-09 詠唱：屬性氣流粒子 */
+ try{chvFront(x,y-S0.z)}catch(err){}   /* ★ 12-10 詠唱：頭頂符文光環前半圈、填色頭亮光、屬性粒子(取代 12-09 氣流) */
  auraHalf(x,_by,_dw*.36,_bc,1);debIcons(x,y-S0.z-_dw*.95-6,h.st);if(ACT===null)STA.pos=[x,_by,_dw];
  if(CTRL.some(q=>h.st[q])&&!sw)stars(x,y-44);
  
@@ -3235,7 +3383,7 @@ function fmFit(box){let z=1.4;box.style.setProperty('--fz',z);const inf=box.quer
 addEventListener('resize',()=>{const b=$('fmFocus');if(b&&$('form')&&$('form').style.display!=='none'){b.style.setProperty('--fz',1);fmFit(b)}});
 function fmFocusDraw(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;if(!d){box.innerHTML='<p style="text-align:center;opacity:.6">點英雄看看他會什麼招式</p>';return}
  const inT=teamK.includes(k),own=canUse(k),roles=[d.cls].concat(HROLE[k]||[]);
- const sk=[['s1'],['s2'],['bu']].filter(([s])=>d[s]).map(([s])=>{const q=skI(d[s]),ty=d[s].p?TYN.pas:TYN[q[1]]||TYN.atk;return '<div class="fs"><span class="fi">'+q[0]+'</span><div><b>'+d[s].n+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+(CHANT_SK.has(d[s].n)?'<em style="background:#6a4fc0">可詠唱</em>':'')+'<small>'+(s==='bu'?'能量滿 10 顆就能用':d[s].p?'自動生效':'冷卻 '+Math.round(d[s].c*R)+' 秒')+'</small><p>'+mzSec(d[s].d)+'</p></div></div>'}).join('')
+ const sk=[['s1'],['s2'],['bu']].filter(([s])=>d[s]).map(([s])=>{const q=skI(d[s]),ty=d[s].p?TYN.pas:TYN[q[1]]||TYN.atk;return '<div class="fs"><span class="fi">'+q[0]+'</span><div><b>'+d[s].n+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+(CHANT_SK.has(d[s].n)?'<em style="background:#6a4fc0">'+CH_TN[chTier(d[s].n)]+(chTier(d[s].n)===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[chTier(d[s].n)]+' 秒</em>':'')+'<small>'+(s==='bu'?'能量滿 10 顆就能用':d[s].p?'自動生效':'冷卻 '+Math.round(d[s].c*R)+' 秒')+'</small><p>'+mzSec(d[s].d)+'</p></div></div>'}).join('')
   +(d.tal?'<div class="fs tal"><span class="fi">✨</span><div><b>天賦</b><p>'+mzSec(d.tal)+'</p></div></div>':'');
  const lv=mzHLv(k);box.style.setProperty('--fz',1);box.innerHTML='<div class="fm-illus"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'></div><div class="fm-inf"><div class="fm-nm"><img class="fm-av" src="'+heroPic(k)+'" alt="">'+d.n+(lv?'<small>⭐ 幻境 Lv.'+lv+'</small>':'')+'</div><div class="fm-line">'+roles.map(r=>ROLE_LINE[r]).filter(Boolean).slice(0,2).join('<br>')+'</div>'
  +'<div class="fm-st"><span class="h">❤ 血量 <b>'+d.hp+'</b></span><span class="a">⚔ 攻擊 <b>'+d.atk+'</b></span><span class="p">✦ 特技 <b>'+d.sp+'</b></span><span class="s">💨 速度 <b>'+d.spd+'</b></span></div>'
