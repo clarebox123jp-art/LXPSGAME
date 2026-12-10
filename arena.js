@@ -671,7 +671,7 @@
   //  📅  每日場次與刷新管理(本地 localStorage)
   // ──────────────────────────────────────────────────────────────────
   function _todayKey() {
-    const d = new Date();
+    const d = new Date((typeof window._lxpsNow === 'function') ? window._lxpsNow() : Date.now());   // ★ v5.684.0 伺服器時間(改平板日期不會多 3 場)
     return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
   }
   const ARENA_LS_KEY = 'lxps_arena_daily_v1';
@@ -1527,6 +1527,7 @@
       const _bp = (_snap.exists() && _snap.data() && _snap.data().playerBackpack) || {};
       const _n = parseInt(_bp.arena_entry_ticket, 10) || 0;
       window._arenaMyTicketCount = _n;
+      try { if (typeof _playerBackpack === 'object' && _playerBackpack) delete _playerBackpack.arena_entry_ticket; } catch (_) {}   // ★ v5.684.0 本機背包不帶入場券(只看雲端)
       try { localStorage.setItem(ARENA_TICKET_LS_KEY, String(_n)); } catch (_) {}
       console.log('[arena ticket] 已載入持有數: ' + _n + '/' + ARENA_TICKET_MAX);
       return _n;
@@ -1584,7 +1585,8 @@
             if (typeof _d2.playerBackpack_s === 'string') {
               const _ps = JSON.parse(_d2.playerBackpack_s);
               if (_ps && typeof _ps === 'object' && Object.prototype.hasOwnProperty.call(_ps, 'arena_entry_ticket')) {
-                _ps.arena_entry_ticket = _n2;
+                // ★ v5.684.0 入場券只存在雲端 map(玩家存檔不帶)⇒ 字串版裡殘留的這張券直接拿掉,避免一般存檔把舊數量寫回去
+                delete _ps.arena_entry_ticket;
                 _up.playerBackpack_s = JSON.stringify(_ps);
               }
             }
@@ -1598,6 +1600,7 @@
           return { ok:false, reason:'no_ticket', remain:0 };
         }
         window._arenaMyTicketCount = _txR.remain;
+        try { if (typeof _playerBackpack === 'object' && _playerBackpack) delete _playerBackpack.arena_entry_ticket; } catch (_) {}   // ★ v5.684.0 本機背包不帶入場券(只看雲端)
         try { localStorage.setItem(ARENA_TICKET_LS_KEY, String(_txR.remain)); } catch (_) {}
         window._arenaNextBattleFromTicket = true;
         console.log('[arena ticket] ✅(交易)使用 1 張入場券, 剩餘 ' + _txR.remain + '/' + ARENA_TICKET_MAX);

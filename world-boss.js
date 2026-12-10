@@ -5515,6 +5515,7 @@
     // 改法:把 bumpDailyCount 改 await 在前面跑完,拿到 isBonus 後一起傳給 updateLeaderboard
     // ════════════════════════════════════════════════════════════════
     let _v3_12_17_isBonusBattle = false;
+    let _wbOverCap = false;   // ★ v5.684.0 今日場次已滿(沒券)卻打完 ⇒ 這場不扣龍王血、不上排行、不發溢傷幣
     try{
       if(!isSolo
          && myDmg > 0
@@ -5537,6 +5538,7 @@
           }
         }else{
           console.warn('[WB-DailyLimit v3.12.17] ⚠️ bumpDailyCount 回傳失敗:', _bumpResult);
+          _wbOverCap = !!(_bumpResult && _bumpResult.overLimit) && !(typeof window._isAdminUser === 'function' && window._isAdminUser());
         }
       }else{
         console.log('[WB-DailyLimit v3.12.17] 略過計次(isSolo=' + isSolo + ', myDmg=' + myDmg + ')');
@@ -5565,7 +5567,8 @@
         // 注意:_wbBoss.hp 在戰鬥開始時已設為「雲端殘血」(下一步會做),
         //       所以扣血量就是「真實本場貢獻」,不會把同一段血扣兩次
         const _dealt = Math.max(0, Math.floor(_wbBoss.hp - _wbBoss.curHp));
-        if(_dealt > 0){
+        if(_wbOverCap){ try{ if(typeof _showInGameToast === 'function') _showInGameToast('⚠ 今天的龍王場次已經用完了,這一場只算練習(不扣龍王血、不上排行、不發知識幣)', '#ffaa44', 5200); }catch(_){} }
+        if(_dealt > 0 && !_wbOverCap){
           window._wbHpSync.dealDamage(bossId, _dealt, _wbBoss.hp, _wbBattleKey).then(res => {   // ★ v5.383.0 帶 battleKey,同一場只扣一次
             if(res && res.killed){
               console.log('[WB-HpSync] BOSS', bossId, '被擊敗 → 嘗試觸發休戰');

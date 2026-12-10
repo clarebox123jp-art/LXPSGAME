@@ -5984,7 +5984,7 @@ function _advExchBlocked(){
   return false;
 }
 function _advExchMuteKey(){ return 'lxps_exam_chal_mute_' + _advExamUid(); }
-function _advExchToday(){ try{ return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }catch(_){ return ''; } }
+function _advExchToday(){ try{ return new Date(((typeof window._lxpsNow === 'function') ? window._lxpsNow() : Date.now()) + 8 * 3600000).toISOString().slice(0, 10); }catch(_){ return ''; } }   // ★ v5.684.0 伺服器時間
 window._advExamChalLoginPopup = function(_try){
   _try = _try || 0;
   try{

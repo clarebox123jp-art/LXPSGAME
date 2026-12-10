@@ -5206,17 +5206,57 @@
 
   // ── 好友系統 Firebase API ──
 
+  // ★ v5.684.0(學生回報主管;老師「關於玩家的存檔大小…存檔中竟然有圖片,不該這樣,只要記憶名稱或連結就好」)
+  //   代表英雄的主角自訂肖像(data: 圖片)⇒ 上傳到 Storage「repHero/{uid}/portrait」,回傳下載網址(好友清單、邀請卡等直接當 <img src> 用,讀的地方都不用改)。
+  //   同一張圖(內容指紋相同)不重複上傳;網址後面加 &v=指紋,換造型後好友那邊不會一直看到舊圖。
+  //   失敗 ⇒ 回傳縮小過的 data 圖(v5.677.0 的做法),絕不讓圖不見。之後存檔只會有網址(幾百個字)。
+  //   ※ 需要老師在 Firebase 主控台 Storage 規則加 repHero 這一段(見監督主管報告);還沒加之前上傳會失敗 ⇒ 自動退回舊做法,不影響遊戲。
+  window._lxpsStrSig = function(str){
+    var h = 0x811c9dc5; str = String(str || '');
+    for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36) + '_' + str.length.toString(36);
+  };
+  window._lxpsRepHeroImgToUrl = async function(uid, img){
+    if(typeof img !== 'string' || img.indexOf('data:') !== 0 || !uid) return { img: img };
+    var sig = window._lxpsStrSig(img);
+    var memo = window._lxpsRepImgMemo;
+    if(memo && memo.uid === uid && memo.sig === sig && memo.url) return { img: memo.url, path: memo.path };
+    var small = img;
+    try{ if(img.length > 60000 && typeof window._lxpsShrinkImgDataUrl === 'function') small = (await window._lxpsShrinkImgDataUrl(img, 320, 60000)) || ''; }catch(_){ small = ''; }
+    if(!small) return { img: '' };
+    var path = 'repHero/' + uid + '/portrait';
+    try{
+      var st = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js');
+      var sto = st.getStorage(window._fbApp);
+      var r = st.ref(sto, path);
+      await Promise.race([
+        st.uploadString(r, small, 'data_url', { cacheControl: 'public,max-age=86400' }),
+        new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('upload timeout')); }, 15000); })
+      ]);
+      var url = await st.getDownloadURL(r);
+      if(typeof url !== 'string' || url.indexOf('https://') !== 0) throw new Error('no url');
+      url += (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + sig;
+      window._lxpsRepImgMemo = { uid: uid, sig: sig, url: url, path: path };
+      console.log('[代表英雄 v5.684.0] 主角肖像已放到 Storage,存檔只留網址(' + url.length + ' 字,原本 ' + img.length + ' 字)');
+      return { img: url, path: path };
+    }catch(e){
+      console.warn('[代表英雄 v5.684.0] 肖像上傳 Storage 失敗 ⇒ 先用縮小圖(下次再試)', e && (e.code || e.message));
+      return { img: small };
+    }
+  };
   // 儲存代表英雄
   window._fbSetRepHero = async function(uid, heroData) {
     // ★ v5.677.0(學生回報主管・老師「學生雲端存檔過大要解決」)
     //   ① 共用平板:記憶體屬於別的帳號(上一位同學)⇒ 不寫(防把上一位的代表英雄寫進這位的主檔)
     try{ if(window._memoryOwnerUid && uid !== window._memoryOwnerUid){ console.warn('⛔ [代表英雄 v5.677.0] 記憶體擁有者不是這個帳號 ⇒ 不寫'); return false; } }catch(_){}
     //   ② 主角自訂肖像是整張 SVG 圖(實測 3322 一張 841KB),整張塞進主檔 ⇒ 主檔逼近 Firestore 單一文件 1MB 上限、之後存檔整份失敗。
-    //      圖片網址是 data: 且超過 60KB ⇒ 先縮成 320px 小圖(WebP,不支援就 PNG)再寫;縮不了就不帶圖(好友那邊顯示預設圖)。
+    //      ★ v5.684.0(老師「存檔只要記名稱或連結,不要塞圖片」)圖片改存 Storage(repHero/{uid}/portrait),存檔只留網址。
+    //      上傳失敗(沒網路/Storage 規則還沒發布)⇒ 照 v5.677.0 縮成 320px 小圖先寫(不會不見),下次寫代表英雄再試。
     try{
-      if(heroData && typeof heroData.img === 'string' && heroData.img.indexOf('data:') === 0 && heroData.img.length > 60000 && typeof window._lxpsShrinkImgDataUrl === 'function'){
-        const _small = await window._lxpsShrinkImgDataUrl(heroData.img, 320, 60000);
-        heroData = Object.assign({}, heroData, { img: _small || '' });
+      if(heroData && typeof heroData.img === 'string' && heroData.img.indexOf('data:') === 0){
+        const _rimg = (typeof window._lxpsRepHeroImgToUrl === 'function') ? await window._lxpsRepHeroImgToUrl(uid, heroData.img) : { img: heroData.img };
+        heroData = Object.assign({}, heroData, { img: _rimg.img || '' });
+        if(_rimg.path) heroData.imgPath = _rimg.path; else delete heroData.imgPath;
       }
     }catch(_eShr){ try{ heroData = Object.assign({}, heroData, { img: '' }); }catch(_){} }
     try {
@@ -6238,10 +6278,40 @@
   //   - 強制 Asia/Taipei 時區(避免裝置時區干擾跨時區同學)
   //   - 8:00 為跨日基準(< 08:00 視為昨天)
   //   - 回傳格式:'YYYY-MM-DD'
+  // ★ v5.684.0(共用領獎關卡;學生回報主管)伺服器時間:「今天是哪一天」以伺服器時間為準。
+  //   舊版用平板自己的時鐘 ⇒ 把平板日期改來改去,每日免費召喚/簽到/知識王/迷宮每日…都能一直重領。
+  //   作法比照祈願(v5.345.0):抓 version.json 回應的 Date 標頭算出「平板比伺服器快/慢多少」,每 10 分鐘更新。
+  window._lxpsSrvClock = window._lxpsSrvClock || { off: null, at: 0 };
+  window._lxpsNow = function(){ var c = window._lxpsSrvClock; return Date.now() + ((c && typeof c.off === 'number' && isFinite(c.off)) ? c.off : 0); };
+  var _lxpsSrvBusy = null;
+  window._lxpsSyncServerTime = function(force){
+    var c = window._lxpsSrvClock;
+    if(!force && c.off !== null && (Date.now() - c.at) < 600000) return Promise.resolve(true);
+    if(_lxpsSrvBusy) return _lxpsSrvBusy;
+    var t0 = Date.now();
+    _lxpsSrvBusy = new Promise(function(res){
+      var done = false, fin = function(ok){ if(done) return; done = true; _lxpsSrvBusy = null; res(ok); };
+      setTimeout(function(){ fin(false); }, 6000);
+      try{
+        fetch('version.json?clk=1', { cache: 'no-store' })   /* 固定網址:service worker 快取只會有一份,不會越堆越多 */.then(function(r){
+          var dh = r && r.headers && r.headers.get('Date'); var ms = dh ? Date.parse(dh) : NaN;
+          if(!isFinite(ms)) return fin(false);
+          var t1 = Date.now(), off = ms - Math.round((t0 + t1) / 2);
+          if(t1 - t0 > 2000) return fin(false);   /* 回得太慢可能是 service worker 給的舊快取(2.5 秒才退快取)⇒ 不採用 */
+          if(Math.abs(off) > 400 * 86400000) return fin(false);
+          c.off = off; c.at = t1;
+          if(Math.abs(off) > 10 * 60000){ try{ console.warn('[伺服器時間] 這台平板的時鐘差了 ' + Math.round(off / 60000) + ' 分鐘,每日獎勵以伺服器時間為準'); }catch(_){} }
+          fin(true);
+        }).catch(function(){ fin(false); });
+      }catch(_){ fin(false); }
+    });
+    return _lxpsSrvBusy;
+  };
+  try{ setTimeout(function(){ window._lxpsSyncServerTime(true); }, 1500); setInterval(function(){ window._lxpsSyncServerTime(false); }, 600000); }catch(_){}
   function _lxpsGetGameDayKey(){
     try{
       // 用 toLocaleString 取出台灣時區的「年月日時」,避免裝置時區干擾
-      const _now = new Date();
+      const _now = new Date((typeof window._lxpsNow === 'function') ? window._lxpsNow() : Date.now());   // ★ v5.684.0 伺服器時間
       // 用 en-CA(YYYY-MM-DD) 取台灣日期 + sv-SE(24h HH:MM:SS) 取台灣小時
       const _dateStr = _now.toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
       const _timeStr = _now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Taipei', hour12: false });
@@ -6283,7 +6353,7 @@
   // 取得台灣時區「本週週一」的日期字串（YYYY-MM-DD），作為本週 key
   function _getThisWeekMondayKeyTW() {
     // Date.now() 是 UTC 毫秒；+8h 後當作台灣時間來計算週一
-    const twMs = Date.now() + 8*3600*1000;
+    const twMs = ((typeof window._lxpsNow === 'function') ? window._lxpsNow() : Date.now()) + 8*3600*1000;   // ★ v5.684.0 伺服器時間
     const tw = new Date(twMs);
     // day: 0=Sun, 1=Mon, ..., 6=Sat（getUTCDay 避開本機時區干擾）
     const day = tw.getUTCDay();
@@ -7752,116 +7822,190 @@
       return false;
     }catch(e){ console.warn('[審查道歉補償] 讀旗標失敗', e); throw e; }
   };
-  // ★ v5.523.5(老師「系統獎勵重複獲得要修」)— 一次性獎勵「雲端交易領取記號」
-  //   根因:舊版一次性獎勵的「領過了」記號不是放在存檔裡(特別挑戰全對 _kingChallenge 旗標),就是「先讀再寫」
-  //   (審查道歉補償/建立會員資料)⇒ 存檔被舊裝置/共用 iPad/還原蓋回、或兩台同時登入,記號倒退或兩邊都讀到「沒領」⇒ 重複發。
-  //   修法:players/{uid}._onceClaims.<key> 用 runTransaction 原子「沒領才記號」;一般存檔是 merge 寫入、不帶這個欄位 ⇒ 永遠不會被存檔蓋掉。
-  //   回傳 { ok:true } = 本次取得發獎權;{ already:true } = 已領過(含舊版旗標 legacyField);{ error:true } = 網路失敗(呼叫端一律不發)。
-  window._fbClaimOnce = async function(key, legacyField){
+  // (歷史)v5.523.5 _fbClaimOnce、v5.530.0 _fbClaimDaily/_fbClaimEvent、v5.631.0 _fbClaimMedalRetro 原本各寫一套;已合併成下面的共用領獎關卡。
+  // ═══════════════════════════════════════════════════════════════════════════════
+  // ★ v5.684.0 共用領獎關卡(老師 12-09「先做共用領獎關卡」;學生回報主管)
+  //   一句話:每一份獎勵都有「名稱＋號碼」;雲端交易先把號碼登記成功,才可以發獎;同一個號碼第二次一定失敗。
+  //   ・以前 v5.523.5 起各寫了 4 套(_fbClaimOnce / _fbClaimDaily / _fbClaimEvent / _fbClaimMedalRetro),
+  //     現在全部改走同一個 window._lxpsClaim,舊的 4 個名字留著當「轉接口」(呼叫端、迷宮、規則都不用改)。
+  //   ・記號放在 players/{uid} 的三個欄位(和以前完全一樣,已登記的不會失效):
+  //       once  ⇒ _onceClaims.<名稱>[_<號碼>] = 時間        (一輩子一次:建立會員獎勵、獎章補發…)
+  //       daily ⇒ _dailyClaims.<名稱> = 遊戲日               (每天一次:簽到、免費召喚、知識王…)
+  //       event ⇒ _evtClaims.<名稱>.<號碼> = 時間            (每場/每張一次:龍王溢傷、至寶券、迷宮局…;過期自動清)
+  //     一般存檔(_buildSafeData)從來不寫這三個欄位 ⇒ 舊裝置、舊存檔槽、共用平板都蓋不回去。
+  //   ・新獎勵只要在 _LXPS_CLAIM_DEFS 加一行(名稱、種類、保留天數),發獎時呼叫
+  //       window._lxpsClaimAndGrant('名稱', 號碼, function(){ 發獎 })
+  //     就自動有:雲端先登記 → 發獎 → 馬上存檔(等雲端確認)。不用再自己寫防刷。
+  //   ・以後轉 App/連線版:把 _lxpsClaim 換成呼叫伺服器同名 API 即可,呼叫端一行都不用改。
+  //   回傳:{ ok:true } 這次拿到發獎權;{ already:true } 早就領過;{ error:true } 網路/讀寫失敗 ⇒ 呼叫端一律不發(寧可晚點補,不可重複)。
+  //        一次送多個號碼(keys 陣列)⇒ { ok:[拿到的號碼], already:[領過的號碼] }。
+  // ═══════════════════════════════════════════════════════════════════════════════
+  window._LXPS_CLAIM_DEFS = {
+    // ── 一輩子一次 ──
+    memberProfileReward: { kind:'once',  label:'建立會員資料獎勵' },
+    auditApologyV1:      { kind:'once',  label:'審查道歉補償' },
+    md:                  { kind:'once',  label:'獎章補發(md_<獎章id>)' },
+    // ── 每天一次 ──
+    repHeroExp:          { kind:'daily', label:'每日簽到(代表英雄經驗)' },
+    freeSummon:          { kind:'daily', label:'每日免費召喚' },
+    king:                { kind:'daily', label:'知識王每日獎勵' },
+    mzDaily:             { kind:'daily', label:'迷宮每日委託' },
+    // ── 每場/每張一次(keep = 記號保留天數)──
+    wbOvf:               { kind:'event', keep:30,   label:'龍王溢傷知識幣(每場)' },
+    wbRank:              { kind:'event', keep:120,  label:'龍王排名獎勵(每輪)' },
+    treTk:               { kind:'event', keep:3650, label:'至寶召喚卷(每張)' },
+    mzRun:               { kind:'event', keep:3,    label:'迷宮每日前 3 局全額' },
+    mzRunId:             { kind:'event', keep:3,    label:'迷宮開局號碼' },
+    mzPay:               { kind:'event', keep:7,    label:'迷宮每局結算' },
+    mzSeedDrop:          { kind:'event', keep:3,    label:'迷宮種子每日掉落' },
+    mzSeedBuy:           { kind:'event', keep:10,   label:'迷宮種子每週購買' }
+  };
+  function _lxpsClaimKeyOnce(name, key){
+    if(key === undefined || key === null || key === '') return String(name);
+    return String(name) + '_' + String(key).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 100);
+  }
+  function _lxpsClaimKeyEvt(key){ return String(key).replace(/[^A-Za-z0-9_\-]/g, '_').slice(0, 120); }
+  window._lxpsClaim = async function(name, key, opts){
+    opts = opts || {};
+    var def = window._LXPS_CLAIM_DEFS[name] || {};
+    var kind = opts.kind || def.kind || 'event';
     var uid = window._gUserId;
-    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !key) return { error:true, reason:'nouser' };
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !name) return { error:true, reason:'nouser' };
+    // 共用平板保險:記憶體裡的存檔不是這個登入者的 ⇒ 不登記、不發(v5.677.0 _memoryOwnerUid)
+    if(typeof window._memoryOwnerUid === 'string' && window._memoryOwnerUid && window._memoryOwnerUid !== uid) return { error:true, reason:'owner' };
+    var batch = Array.isArray(opts.keys) ? opts.keys : (Array.isArray(key) ? key : null);
+    if(kind === 'daily' && !key) return { error:true, reason:'nokey' };
+    if(kind === 'event' && !batch && (key === undefined || key === null || key === '')) return { error:true, reason:'nokey' };
+    var keepMs = Math.max(1, Number(opts.keepDays) || Number(def.keep) || 30) * 86400000;
+    var legacy = opts.legacyField || null;
+    // 每日獎勵:號碼(日期)一定要是「伺服器時間的今天」;平板日期被改過 ⇒ 不登記、不發
+    if(kind === 'daily'){
+      try{ if(typeof window._lxpsSyncServerTime === 'function') await window._lxpsSyncServerTime(false); }catch(_){}
+      var _dg = String(key).replace(/\D/g, ''), _ck = window._lxpsSrvClock;
+      if(_dg.length === 8 && _ck && _ck.off !== null && typeof window._lxpsGetGameDayKey === 'function'){
+        var _sd = String(window._lxpsGetGameDayKey() || '').replace(/\D/g, '');
+        if(_sd.length === 8 && _sd !== _dg) return { error:true, reason:'clock', serverDay:_sd };
+      }
+    }
     try{
       return await runTransaction(_fbDb, async function(tx){
         var ref = doc(_fbDb, 'players', uid);
         var snap = await tx.get(ref);
         var d = snap.exists() ? (snap.data() || {}) : {};
-        var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
-        if(oc[key]) return { already:true, at:oc[key] };
-        if(legacyField && d[legacyField]){
-          var upL = {}; upL['_onceClaims.' + key] = Date.now();
-          if(snap.exists()) tx.update(ref, upL);
-          return { already:true, legacy:true };
+        var now = Date.now(), up = {};
+        if(kind === 'once'){
+          var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
+          if(batch){
+            if(!snap.exists()) return { error:true, reason:'nodoc' };
+            var okB = [], alB = [];
+            batch.forEach(function(k0){
+              if(typeof k0 !== 'string' || !k0) return;
+              var k = _lxpsClaimKeyOnce(name, k0);
+              if(oc[k] || up['_onceClaims.' + k]){ if(alB.indexOf(k0) < 0 && okB.indexOf(k0) < 0) alB.push(k0); return; }
+              up['_onceClaims.' + k] = now; okB.push(k0);
+            });
+            if(okB.length) tx.update(ref, up);
+            return { ok:okB, already:alB };
+          }
+          var k1 = _lxpsClaimKeyOnce(name, key);
+          if(oc[k1]) return { already:true, at:oc[k1] };
+          if(legacy && d[legacy]){
+            up['_onceClaims.' + k1] = now;
+            if(snap.exists()) tx.update(ref, up);
+            return { already:true, legacy:true };
+          }
+          if(!snap.exists()) return { error:true, reason:'nodoc' };
+          up['_onceClaims.' + k1] = now;
+          if(legacy) up[legacy] = true;
+          tx.update(ref, up);
+          return { ok:true };
         }
         if(!snap.exists()) return { error:true, reason:'nodoc' };
-        var up = {}; up['_onceClaims.' + key] = Date.now();
-        if(legacyField) up[legacyField] = true;
-        tx.update(ref, up);
-        return { ok:true };
-      });
-    }catch(e){ console.warn('[一次性獎勵] 領取記號失敗(本次不發)', key, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
-  };
-  // ★ v5.530.0(老師「冒險模式還有什麼獲得資源沒記到雲端…換裝置或帳號汙染重複領取,嚴格杜絕」)
-  //   每日一次 / 每場一次的獎勵,改用「雲端交易領取記號」把關(比照上面 _fbClaimOnce):
-  //   ・players/{uid}._dailyClaims.<名稱> = 遊戲日字串 —— 一般存檔(_buildSafeData)從來不寫這個欄位 ⇒ 不會被舊裝置/舊槽蓋回去。
-  //   ・players/{uid}._evtClaims.<名稱> = { 場次鍵: 時間 } —— 每場只能領一次(龍王溢傷知識幣),超過 keepDays 的舊記號順手清掉。
-  //   回傳 { ok:true } 才發獎;{ already:true } = 已在別台/別次領過;{ error:true } = 網路或讀寫失敗 ⇒ 呼叫端一律不發(寧可晚點補,不可重複)。
-  window._fbClaimDaily = async function(name, dayKey, legacyField){
-    var uid = window._gUserId;
-    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !name || !dayKey) return { error:true, reason:'nouser' };
-    try{
-      return await runTransaction(_fbDb, async function(tx){
-        var ref = doc(_fbDb, 'players', uid);
-        var snap = await tx.get(ref);
-        if(!snap.exists()) return { error:true, reason:'nodoc' };
-        var d = snap.data() || {};
-        var dc = (d._dailyClaims && typeof d._dailyClaims === 'object') ? d._dailyClaims : {};
-        if(dc[name] === dayKey) return { already:true };
-        if(legacyField && d[legacyField] === dayKey){
-          var upL = {}; upL['_dailyClaims.' + name] = dayKey;
-          tx.update(ref, upL);
-          return { already:true, legacy:true };
+        if(kind === 'daily'){
+          var dc = (d._dailyClaims && typeof d._dailyClaims === 'object') ? d._dailyClaims : {};
+          if(dc[name] === key) return { already:true };
+          var _dOld = String(dc[name] || '').replace(/\D/g, ''), _dNew = String(key).replace(/\D/g, '');
+          if(_dOld.length === 8 && _dNew.length === 8 && _dNew < _dOld) return { already:true, clock:true };   // 日期倒退(改過平板日期)
+          if(legacy && d[legacy] === key){
+            up['_dailyClaims.' + name] = key;
+            tx.update(ref, up);
+            return { already:true, legacy:true };
+          }
+          up['_dailyClaims.' + name] = key;
+          if(legacy) up[legacy] = key;
+          tx.update(ref, up);
+          return { ok:true };
         }
-        var up = {}; up['_dailyClaims.' + name] = dayKey;
-        if(legacyField) up[legacyField] = dayKey;
-        tx.update(ref, up);
-        return { ok:true };
-      });
-    }catch(e){ console.warn('[每日獎勵] 雲端領取記號失敗(本次不發)', name, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
-  };
-  window._fbClaimEvent = async function(name, key, keepDays){
-    var uid = window._gUserId;
-    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !name || !key) return { error:true, reason:'nouser' };
-    var k = String(key).replace(/[^A-Za-z0-9_\-]/g, '_').slice(0, 120);
-    var keepMs = Math.max(1, Number(keepDays) || 30) * 86400000;
-    try{
-      return await runTransaction(_fbDb, async function(tx){
-        var ref = doc(_fbDb, 'players', uid);
-        var snap = await tx.get(ref);
-        if(!snap.exists()) return { error:true, reason:'nodoc' };
-        var d = snap.data() || {};
+        // event:每場/每張一次;順手清掉超過保留天數的舊號碼
         var all = (d._evtClaims && typeof d._evtClaims === 'object') ? d._evtClaims : {};
         var m = (all[name] && typeof all[name] === 'object') ? all[name] : {};
-        if(m[k]) return { already:true, at:m[k] };
-        var now = Date.now(), nm = {};
+        var nm = {};
         Object.keys(m).forEach(function(x){ var t = Number(m[x]) || 0; if(t && (now - t) < keepMs) nm[x] = t; });
-        nm[k] = now;
-        var up = {}; up['_evtClaims.' + name] = nm;
+        if(batch){
+          var okE = [], alE = [];
+          batch.forEach(function(k0){
+            if(k0 === undefined || k0 === null || k0 === '') return;
+            var k = _lxpsClaimKeyEvt(k0);
+            if(m[k] || nm[k] === now){ if(alE.indexOf(k0) < 0 && okE.indexOf(k0) < 0) alE.push(k0); return; }
+            nm[k] = now; okE.push(k0);
+          });
+          if(okE.length){ up['_evtClaims.' + name] = nm; tx.update(ref, up); }
+          return { ok:okE, already:alE };
+        }
+        var kE = _lxpsClaimKeyEvt(key);
+        if(m[kE]) return { already:true, at:m[kE] };
+        nm[kE] = now;
+        up['_evtClaims.' + name] = nm;
         tx.update(ref, up);
         return { ok:true };
       });
-    }catch(e){ console.warn('[單場獎勵] 雲端領取記號失敗(本次不發)', name, k, e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
+    }catch(e){
+      console.warn('[共用領獎關卡] 雲端登記失敗(本次不發)', name, key, e);
+      return { error:true, reason:(e && (e.code || e.message)) || 'tx' };
+    }
   };
-  // ★ v5.631.0(老師 12-09「這是什麼補發獎章,一直重複出現」)— 獎章獎勵「雲端領取記號」
-  //   players/{uid}._onceClaims.md_<獎章id> = 發獎時間。一般存檔不寫 _onceClaims,規則 claimsKept() 只准增加 ⇒ 舊槽/舊裝置蓋不回去。
-  //   一次交易處理多枚:回傳 { ok:[這次拿到記號、可以發的獎章], already:[早就有記號=發過] };讀寫失敗回 { error:true } ⇒ 呼叫端一律不發。
-  window._fbClaimMedalRetro = async function(ids){
-    var uid = window._gUserId;
-    if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !Array.isArray(ids)) return { error:true, reason:'nouser' };
-    var list = [], keyOf = {};
-    ids.forEach(function(id){
-      if(typeof id !== 'string' || !id || keyOf[id]) return;
-      keyOf[id] = 'md_' + id.replace(/[^A-Za-z0-9_]/g, '_').slice(0, 100);
-      list.push(id);
-    });
-    if(!list.length) return { ok:[], already:[] };
+  // 馬上存檔並等雲端確認(最多 ms 毫秒);回傳 true = 雲端已存好
+  window._lxpsSaveNow = async function(ms){
+    if(typeof window.gameCloudSave !== 'function' || !window._gUserId) return false;
     try{
-      return await runTransaction(_fbDb, async function(tx){
-        var ref = doc(_fbDb, 'players', uid);
-        var snap = await tx.get(ref);
-        if(!snap.exists()) return { error:true, reason:'nodoc' };
-        var d = snap.data() || {};
-        var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
-        var ok = [], already = [], up = {}, now = Date.now();
-        list.forEach(function(id){
-          var k = keyOf[id];
-          if(oc[k] || up['_onceClaims.' + k]){ already.push(id); return; }
-          up['_onceClaims.' + k] = now;
-          ok.push(id);
-        });
-        if(ok.length) tx.update(ref, up);
-        return { ok:ok, already:already };
-      });
-    }catch(e){ console.warn('[獎章領取記號] 雲端交易失敗(本次不發)', e); return { error:true, reason:(e && (e.code || e.message)) || 'tx' }; }
+      window._lxpsCloudSaveForceNext = true;
+      return await Promise.race([
+        Promise.resolve(window.gameCloudSave()).then(function(v){ return v !== false; }).catch(function(){ return false; }),
+        new Promise(function(r){ setTimeout(function(){ r(false); }, Math.max(2000, Number(ms) || 12000)); })
+      ]);
+    }catch(_){ return false; }
+  };
+  // 一條龍:雲端先登記 → 發獎(grant 由呼叫端提供)→ 馬上存檔。
+  //   存檔沒成功 ⇒ 獎勵已在記憶體,下一次自動存檔會帶上(r.saved=false,呼叫端可提示「稍後會存好」)。
+  window._lxpsClaimAndGrant = async function(name, key, grant, opts){
+    opts = opts || {};
+    if(window._progressLoaded !== true) return { error:true, reason:'notloaded' };   // 存檔還沒載入:先發會被載入蓋掉
+    var uid = window._gUserId;
+    var r = await window._lxpsClaim(name, key, opts);
+    if(!r || r.error || r.already === true) return r || { error:true };
+    if(Array.isArray(r.ok) && !r.ok.length) return r;
+    if(window._gUserId !== uid) return { error:true, reason:'switched' };   // 這中間換了帳號:不套到別人身上(寧漏不重)
+    try{ await grant(r); }catch(eG){ console.warn('[共用領獎關卡] 發獎失敗', name, key, eG); r.grantErr = true; }
+    if(opts.noSave !== true) r.saved = await window._lxpsSaveNow(opts.saveMs || 12000);
+    return r;
+  };
+  // ★ v5.684.0 從雲端文件讀背包:一律以 playerBackpack_s 字串為準。
+  //   一般存檔用 merge 寫 playerBackpack(map),玩家用完/賣掉(數量歸零被刪掉)的鍵在 map 裡會留著舊數字;只有 _s 是對的。
+  //   排名獎勵/入場券等「直接改雲端背包」的交易若從 map 算,會把用掉的東西變回來。
+  window._lxpsBpFromDoc = function(d){
+    try{ if(d && typeof d.playerBackpack_s === 'string' && d.playerBackpack_s){ var o = JSON.parse(d.playerBackpack_s); if(o && typeof o === 'object' && !Array.isArray(o)) return Object.assign({}, o); } }catch(_){}
+    return Object.assign({}, (d && d.playerBackpack && typeof d.playerBackpack === 'object') ? d.playerBackpack : {});
+  };
+  // ── 舊名字轉接口(行為與 v5.523.5~v5.631.0 完全相同) ──
+  window._fbClaimOnce = function(key, legacyField){ return window._lxpsClaim(key, '', { kind:'once', legacyField:legacyField }); };
+  window._fbClaimDaily = function(name, dayKey, legacyField){ return window._lxpsClaim(name, dayKey, { kind:'daily', legacyField:legacyField }); };
+  window._fbClaimEvent = function(name, key, keepDays){ return window._lxpsClaim(name, key, { kind:'event', keepDays:keepDays }); };
+  window._fbClaimMedalRetro = async function(ids){
+    if(!Array.isArray(ids)) return { error:true, reason:'nouser' };
+    var list = [];
+    ids.forEach(function(id){ if(typeof id === 'string' && id && list.indexOf(id) < 0) list.push(id); });
+    if(!list.length) return { ok:[], already:[] };
+    return window._lxpsClaim('md', null, { kind:'once', keys:list });
   };
   // ★ v5.523.5(老師「GM 查不到玩家的獎章,要補上」)— GM 唯讀:玩家獎章(三槽合併)＋答題獎章狀態＋一次性獎勵領取記號
   //   回傳 { medals:{id:{at,rewarded}}, uc:{n,rw,tk}|null, ucErr, extraUR:[{via,at}], once:{key:at}, legacy:{apology,member,special} }
@@ -12540,6 +12684,11 @@
     }
   };
   window._lxpsGrantRetryProcess = async function(){
+    if(window._lxpsGrqBusy) return { granted: [] };   // ★ v5.684.0 同一頁不重入
+    window._lxpsGrqBusy = true;
+    try{ return await _lxpsGrantRetryProcessInner(); } finally { window._lxpsGrqBusy = false; }
+  };
+  const _lxpsGrantRetryProcessInner = async function(){
     const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
     if(!_uid || !_fbDb || typeof window._fbCompensatePlayer !== 'function') return { granted: [] };
     const _ref = doc(_fbDb, 'players', String(_uid));
@@ -12558,10 +12707,10 @@
       const _done = _hist.some(function(h){ return h && h.by === _it.by; });
       if(!_done){
         try{
-          await window._fbCompensatePlayer(_uid, Object.assign({}, _it.reward || {}, {
-            reason: (_it.reason || '補發') + '(自動補發)', summary: _it.summary || '', by: _it.by
+          const _rG = await window._fbCompensatePlayer(_uid, Object.assign({}, _it.reward || {}, {
+            reason: (_it.reason || '補發') + '(自動補發)', summary: _it.summary || '', by: _it.by, onceBy: true
           }));
-          _granted.push(_it);
+          if(!(_rG && _rG.already)) _granted.push(_it);   // ★ v5.684.0 另一個分頁剛補過 ⇒ 不算這次補發
         }catch(e){ console.warn('[補發佇列 v5.305.0] 補發仍失敗,下次登入再試:' + _it.by, e); continue; }
       }
       try{
@@ -12679,6 +12828,28 @@
   //   安全不等式同款:已發(兌換序號 reward.backpack)− 已用(durable 帳本)− 現有(背包)− 已補(冪等記) > 0 才補。
   //   ⚠ 邊界:v3.17.8 之前兌換的序號沒有 _redeemClaimLog 紀錄,無法回溯對帳(僅涵蓋本次修復後的兌換)。
   // ════════════════════════════════════════════════════════════════════
+  // ★ v5.684.0(共用領獎關卡;學生回報主管)自選卷「已用」共用計算:解鎖帳本 + 換命星(命座帳本)。
+  //   原本只有 GM 課堂獎勵對帳有算換命星(v5.371.0);序號、全體獎勵兩支沒算 ⇒ 自選卷拿去換命星,下次登入又補回一張。
+  //   命座帳本雲端/本機都拿不到 ⇒ known=false,英雄自選卷這次不補(寧可少補,下次登入再判斷)。
+  window._lxpsPickTicketUsage = function(_pd, _uid){
+    var _cstCloud = _pd.constellationData_s || _pd.constellationData || null;
+    var _cstMem = (window._cstHydrated === true && window._cstData) ? window._cstData : null;
+    var known = !!(_cstCloud || _cstMem || Array.isArray(_pd._tkStarLog));
+    var countSrc = function(ledgerKey, src){
+      var _arr = Array.isArray(_pd[ledgerKey]) ? _pd[ledgerKey] : [];
+      var _c = 0; _arr.forEach(function(e){ if(e && e.source === src) _c++; }); return _c;
+    };
+    var starUsed = function(src){
+      var a = 0, b = 0;
+      try{ if(typeof window._lxpsTicketStarCount === 'function') a = window._lxpsTicketStarCount(_pd, _uid, src); else if(_cstCloud && typeof window._lxpsCstTicketUseCount === 'function') a = window._lxpsCstTicketUseCount(_cstCloud, _uid, src); }catch(_){}
+      try{ if(_cstMem && typeof window._lxpsCstTicketUseCount === 'function') b = window._lxpsCstTicketUseCount(_cstMem, _uid, src); }catch(_){}
+      return Math.max(a, b);
+    };
+    return {
+      skip: function(def){ return def.ledger === '_heroUnlockHistory' && !known; },
+      used: function(def){ return countSrc(def.ledger, def.source) + (def.ledger === '_heroUnlockHistory' ? starUsed(def.source) : 0); }
+    };
+  };
   window._fbReconcileRedeemCodeTickets = async function(){
     try{
       var _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
@@ -12710,10 +12881,12 @@
         _arr.forEach(function(e){ if(e && e.source === src) _c++; });
         return _c;
       };
+      var _tkU = window._lxpsPickTicketUsage(_pd, _uid);   // ★ v5.684.0 換命星也算已用
       var _toGrant = {};
       Object.keys(_granted).forEach(function(_k){
         var _def = window._GMCR_PICK_TICKET_SRC[_k];
-        var _used = _countSrc(_def.ledger, _def.source);
+        if(_tkU.skip(_def)) return;
+        var _used = _tkU.used(_def);
         var _held = (typeof backpackGet === 'function') ? (backpackGet(_k) || 0) : 0;
         var _rec  = Math.max(0, parseInt(_recovered[_k], 10) || 0);
         var _short = (_granted[_k] || 0) - _used - _held - _rec;
@@ -13270,10 +13443,12 @@
         _arr.forEach(function(e){ if(e && e.source === src) _c++; });
         return _c;
       };
+      var _tkU = window._lxpsPickTicketUsage(_pd, _uid);   // ★ v5.684.0 換命星也算已用
       var _toGrant = {};
       Object.keys(_granted).forEach(function(_k){
         var _def = window._GMCR_PICK_TICKET_SRC[_k];
-        var _used = _countSrc(_def.ledger, _def.source);
+        if(_tkU.skip(_def)) return;
+        var _used = _tkU.used(_def);
         var _held = (typeof backpackGet === 'function') ? (backpackGet(_k) || 0) : 0;
         var _rec  = Math.max(0, parseInt(_recovered[_k], 10) || 0);
         var _short = (_granted[_k] || 0) - _used - _held - _rec;
@@ -19065,6 +19240,12 @@
       throw new Error('讀取玩家資料失敗,本次未入帳(網路忙碌,稍後會再試)');
     }
 
+    // ★ v5.684.0(共用領獎關卡)同一筆補發(by 相同)只入帳一次:兩個分頁同時處理補發佇列時,
+    //   後寫的那一邊會撞到 _compensationHistory 衝突 ⇒ 重讀 ⇒ 在這裡看到已入帳 ⇒ 不再發。
+    if(compensation.onceBy && compensation.by){
+      const _h0 = Array.isArray(existing._compensationHistory) ? existing._compensationHistory : [];
+      if(_h0.some(function(h){ return h && h.by === compensation.by; })) return { already: true };
+    }
     // 2) 合併 unlockedHeroes(union,不重複)
     const _existUnlocked = Array.isArray(existing.unlockedHeroes) ? existing.unlockedHeroes : [];
     const _newUnlocked = Array.isArray(compensation.unlockedHeroes) ? compensation.unlockedHeroes : [];
@@ -31189,7 +31370,7 @@
             }
             // 計算新值
             const _curCoins = _txData.knowledgeCoins || 0;
-            const _curBp = (_txData.playerBackpack && typeof _txData.playerBackpack === 'object') ? _txData.playerBackpack : {};
+            const _curBp = window._lxpsBpFromDoc(_txData);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             const _newBp = Object.assign({}, _curBp);
             _newBp['summon_crystal'] = Math.min(99, (_newBp['summon_crystal'] || 0) + (_txPending.crystals || 0));
             _newBp['hero_exp_book_deluxe'] = Math.min(999, (_newBp['hero_exp_book_deluxe'] || 0) + (_txPending.books || 0));
@@ -31724,7 +31905,7 @@
             const data = snap.exists() ? (snap.data() || {}) : {};
             const cm = (data.quizAccClaimed && typeof data.quizAccClaimed === 'object') ? data.quizAccClaimed : {};
             if(cm[wk]) return { already: true };
-            const bp = Object.assign({}, (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {});
+            const bp = window._lxpsBpFromDoc(data);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             bp['summon_crystal'] = Math.min(99, (bp['summon_crystal'] || 0) + (aw.crystals || 0));
             bp['hero_exp_book_deluxe'] = Math.min(999, (bp['hero_exp_book_deluxe'] || 0) + (aw.books || 0));
             const ncm = Object.assign({}, cm); ncm[wk] = Date.now();
@@ -31997,7 +32178,7 @@
             const claimedMap = (data.arenaRankClaimed && typeof data.arenaRankClaimed === 'object') ? data.arenaRankClaimed : {};
             if(claimedMap[targetWk]) return null;  // 已領
             const curCoins = data.knowledgeCoins || 0;
-            const curBp = (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {};
+            const curBp = window._lxpsBpFromDoc(data);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             const newBp = Object.assign({}, curBp);
             newBp['summon_crystal'] = Math.min(99, (newBp['summon_crystal'] || 0) + (myAward.crystals || 0));
             const newCoins = curCoins + (myAward.coins || 0);
@@ -32337,7 +32518,7 @@
             const claimedMap = (data.minigameRankClaimed && typeof data.minigameRankClaimed === 'object') ? data.minigameRankClaimed : {};
             if(claimedMap[targetWk]) return { already: true };
             const curCoins = data.knowledgeCoins || 0;
-            const curBp = (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {};
+            const curBp = window._lxpsBpFromDoc(data);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             const newBp = Object.assign({}, curBp);
             newBp['summon_crystal'] = Math.min(99, (newBp['summon_crystal'] || 0) + (myAward.crystals || 0));
             newBp['hero_exp_book_deluxe'] = Math.min(999, (newBp['hero_exp_book_deluxe'] || 0) + (myAward.books || 0));
@@ -32550,7 +32731,7 @@
             const data = ps.exists() ? (ps.data() || {}) : {};
             const claimed = (data.artRankClaimed && typeof data.artRankClaimed === 'object') ? data.artRankClaimed : {};
             if(claimed[wk]) return { already: true };
-            const bp = Object.assign({}, (data.playerBackpack && typeof data.playerBackpack === 'object') ? data.playerBackpack : {});
+            const bp = window._lxpsBpFromDoc(data);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             if(rw.crystals) bp['summon_crystal'] = Math.min(99, (bp['summon_crystal'] || 0) + rw.crystals);
             if(rw.books) bp['hero_exp_book_deluxe'] = Math.min(999, (bp['hero_exp_book_deluxe'] || 0) + rw.books);
             if(rw.ssrPick) bp['summon_ticket_ssr_pick'] = (parseInt(bp['summon_ticket_ssr_pick'], 10) || 0) + rw.ssrPick;   // ★ v5.602.0
@@ -32783,8 +32964,29 @@
         if((item.lim | 0) > 0){ const n = await soldCount(item._id); if(n >= (item.lim | 0)) return { ok: false, why: '這件限量作品已經賣完了' }; }
         const c = await cfg();
         const roy = Math.floor(price * c.roy / 100);
+        // ★ v5.684.0(共用領獎關卡;學生回報主管)先扣知識幣並確認存上雲端,才登記「買到了」。
+        //   舊版先登記購買、扣幣等之後的自動存檔 ⇒ 買完馬上關掉 App,作品到手、知識幣沒扣(賣家還照領分紅)。
+        const _dsgUi = function(){ try{ if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay(); if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay(); }catch(_){} };
+        const _dsgRefund = async function(why){
+          try{ window._knowledgeCoins = (window._knowledgeCoins || 0) + price; if(typeof _logCoinTx === 'function') _logCoinTx(price, '退款:設計師作品沒買成-' + String(item.title || '').slice(0, 12)); }catch(_){}
+          _dsgUi();
+          try{ if(typeof window._lxpsSaveNow === 'function') await window._lxpsSaveNow(12000); }catch(_){}
+          return { ok: false, why: why };
+        };
+        if(price > 0){
+          try{
+            window._knowledgeCoins = Math.max(0, (window._knowledgeCoins || 0) - price);
+            if(typeof _logCoinTx === 'function') _logCoinTx(-price, '消費:設計師作品-' + String(item.title || '').slice(0, 16));
+          }catch(_eL){ console.warn('[DsgShop] 本機扣幣', _eL); }
+          _dsgUi();
+          const _paid = (typeof window._lxpsSaveNow === 'function') ? await window._lxpsSaveNow(12000) : false;
+          if(window._gUserId !== uid) return { ok: false, why: '帳號已經切換,這次沒有買' };   // 記憶體已換人:不可把退款加到別人身上
+          if(!_paid) return await _dsgRefund('網路不穩,扣款沒有存進雲端 ⇒ 這次沒有買、知識幣已退還,請再試一次');
+        }
+        let res = null, _lastErr = null;
+        for(let _try = 0; _try < 3 && res === null; _try++){
         try{
-          const res = await runTransaction(_fbDb, async (tx) => {
+          res = await runTransaction(_fbDb, async (tx) => {
             const ss = await tx.get(SALE_DOC(uid + '_' + item._id));
             if(ss.exists()) return 'dup';
             const is = await tx.get(ITEM_DOC(item._id));
@@ -32795,21 +32997,25 @@
             tx.set(SALE_DOC(uid + '_' + item._id), { buyer: uid, item: item._id, seller: it.uid, title: String(it.title || '').slice(0, 20), price: price, roy: roy, at: Date.now() });
             return 'ok';
           });
-          if(res === 'dup') return { ok: false, why: '你已經買過這件了', owned: true };
-          if(res === 'gone' || res === 'off') return { ok: false, why: '這件作品已經下架了' };
-          if(res === 'price') return { ok: false, why: '老師剛剛改了價格,請重新開一次這一頁再買' };
+          if(res === 'dup' && _try > 0) res = 'ok';   // 上一次其實寫進去了、只是回覆斷掉 ⇒ 就是這次買到的,不可退款
         }catch(e){
-          console.warn('[DsgShop] 購買寫入失敗', e);
-          return { ok: false, why: (e && e.code === 'permission-denied') ? '商店還沒開好(請老師確認規則已發布),這次沒有扣知識幣' : '網路不穩,這次沒有扣知識幣,請再試一次' };
+          _lastErr = e; res = null;
+          if(e && e.code === 'permission-denied') break;
+          await new Promise((r) => setTimeout(r, 1500));
         }
-        // 銷售紀錄寫成功 ⇒ 扣本機知識幣(三槽存檔一起落地)
-        try{
-          window._knowledgeCoins = Math.max(0, (window._knowledgeCoins || 0) - price);
-          if(typeof _logCoinTx === 'function') _logCoinTx(-price, '消費:設計師作品-' + String(item.title || '').slice(0, 16));
-          if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay();
-          if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
-          if(typeof gameCloudSave === 'function') gameCloudSave();
-        }catch(_eL){ console.warn('[DsgShop] 本機扣幣', _eL); }
+        }
+        if(res === null){
+          console.warn('[DsgShop] 購買寫入失敗', _lastErr);
+          const _w = (_lastErr && _lastErr.code === 'permission-denied') ? '商店還沒開好(請老師確認規則已發布)' : '網路不穩,這次沒有買到';
+          return price > 0 ? await _dsgRefund(_w + ',知識幣已退還') : { ok: false, why: _w };
+        }
+        if(window._gUserId !== uid) return { ok: res === 'ok', why: '帳號已經切換' };
+        if(res !== 'ok'){
+          const _w2 = (res === 'dup') ? '你已經買過這件了' : (res === 'price') ? '老師剛剛改了價格,請重新開一次這一頁再買' : '這件作品已經下架了';
+          const _r2 = price > 0 ? await _dsgRefund(_w2 + '(知識幣已退還)') : { ok: false, why: _w2 };
+          if(res === 'dup') _r2.owned = true;
+          return _r2;
+        }
         return { ok: true, price: price };
       }
       // 設計者分紅:登入後自動領
@@ -32840,7 +33046,7 @@
           window._knowledgeCoins = (window._knowledgeCoins || 0) + sum;
           try{ if(typeof _logCoinTx === 'function') _logCoinTx(sum, '設計師作品分紅(' + got.length + ' 件)'); }catch(_){}
           try{ if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay(); if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay(); }catch(_){}
-          try{ if(typeof gameCloudSave === 'function') gameCloudSave(); }catch(_){}
+          try{ if(typeof window._lxpsSaveNow === 'function') await window._lxpsSaveNow(12000); else if(typeof gameCloudSave === 'function') gameCloudSave(); }catch(_){}   // ★ v5.684.0 分紅入帳後馬上存好
           return { n: got.length, coins: sum, titles: got.map((s) => s.title) };
         }catch(e){ if(!(e && e.code === 'permission-denied')) console.warn('[DsgShop] 分紅領取失敗(下次登入再試)', e); return null; }
         finally{ _claiming = false; }
@@ -33311,7 +33517,7 @@
             const _curCoins = _txData.knowledgeCoins || 0;
             const _newCoins = _curCoins + (_txPending.coins || 0);
             // 加水晶、經驗書、至寶 EXP 卷軸到背包
-            const _curBp = (_txData.playerBackpack && typeof _txData.playerBackpack === 'object') ? _txData.playerBackpack : {};
+            const _curBp = window._lxpsBpFromDoc(_txData);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             const _newBp = Object.assign({}, _curBp);
             if(_txPending.summonCrystals > 0){
               _newBp['summon_crystal'] = Math.min(99, (_newBp['summon_crystal']||0) + _txPending.summonCrystals);
@@ -34438,7 +34644,8 @@
                 // 不應該發生(canEnter 應該已擋下),但保險:不允許超過 limit 但無券
                 console.error('[WB-DailyLimit v3.12.17] ⚠ count 超過 limit 但找不到可用補償券!_next='
                   + _next + ', limit=' + WB_DAILY_LIMIT + ', grants=' + _grants.length);
-                throw new Error('No bonus grant available for over-limit bump');
+                // ★ v5.684.0 不再丟例外(呼叫端會當成一般失敗、照樣發獎);明確回「超過上限」讓結算不發傷害/排行/溢傷幣
+                return { overLimit: true, count: _next - 1 };
               }
             }
             const _patch = {
@@ -34454,6 +34661,10 @@
             tx.set(_ref, _patch, { merge: true });
             return { count: _next, isBonus: _isBonus, bonusSource: _bonusSource };
           });
+          if(_result && _result.overLimit){
+            console.warn('[WB-DailyLimit] 今日場次已滿(沒有入場券/補償券)⇒ 這場不算數、不發獎', _result.count);
+            return { ok: false, overLimit: true, count: _result.count, isBonus: false, bonusSource: null, reason: 'over_limit' };
+          }
           _cache = { uid: _uid, count: _result.count, dateStr: _today };
           console.log('[WB-DailyLimit v3] bumpDailyCount (' + reason + '): ' + _result.count + '/' + WB_DAILY_LIMIT
             + (_result.isBonus
@@ -34666,6 +34877,23 @@
       // ════════════════════════════════════════════════════════════════
       const WB_TICKET_MAX = 10;   // ★ v3.15.68 — 每日儲備入場卷上限 5→10(老師需求:1 天沒打可累積 2 張,最多持有 10 張)
       const WB_TICKET_ITEM_ID = 'wb_entry_ticket';
+      // ★ v5.684.0(共用領獎關卡;學生回報主管)入場券一律:
+      //   讀 = 以 playerBackpack_s 為準(map 裡用完的券會殘留舊數字)
+      //   寫 = map 那一格用欄位路徑改(用完就 deleteField 真的刪掉)+ _s 一起改
+      //   改完 = 同步本機背包(否則下一次一般存檔會把用掉的券寫回來 ⇒ 入場券用不完)
+      function _wbTkRead(_data){ return Math.max(0, Math.min(WB_TICKET_MAX, Number(window._lxpsBpFromDoc(_data)[WB_TICKET_ITEM_ID]) || 0)); }
+      function _wbTkPatch(_data, n){
+        const _bp = window._lxpsBpFromDoc(_data);
+        if(n > 0) _bp[WB_TICKET_ITEM_ID] = n; else delete _bp[WB_TICKET_ITEM_ID];
+        const _up = { playerBackpack_s: JSON.stringify(_bp) };
+        _up['playerBackpack.' + WB_TICKET_ITEM_ID] = (n > 0) ? n : deleteField();
+        return _up;
+      }
+      function _wbTkSyncLocal(uid, n){
+        if(!uid || window._gUserId !== uid) return;
+        try{ if(typeof _playerBackpack === 'object' && _playerBackpack){ if(n > 0) _playerBackpack[WB_TICKET_ITEM_ID] = n; else delete _playerBackpack[WB_TICKET_ITEM_ID]; } }catch(_){}
+        try{ if(typeof _renderBackpackMain === 'function') _renderBackpackMain(); }catch(_){}
+      }
 
       // 讀指定 uid 的入場券持有數
       async function _readTicketCount(uid){
@@ -34676,9 +34904,7 @@
           const _snap = await getDoc(_ref);
           if(!_snap.exists()) return 0;
           const _data = _snap.data() || {};
-          const _bp = _data.playerBackpack;
-          if(!_bp || typeof _bp !== 'object') return 0;
-          return Math.max(0, Math.min(WB_TICKET_MAX, Number(_bp[WB_TICKET_ITEM_ID]) || 0));
+          return _wbTkRead(_data);
         }catch(e){
           console.warn('[WB-Ticket v3.13.7] 讀入場券失敗', e);
           return 0;
@@ -34717,8 +34943,7 @@
             const _data = _snap.data() || {};
             // ★ 守門 1:今天已發過
             if(_data.wbTicketLastGrantDateStr === _today){
-              const _curHave = Math.max(0, Math.min(WB_TICKET_MAX,
-                Number((_data.playerBackpack || {})[WB_TICKET_ITEM_ID]) || 0));
+              const _curHave = _wbTkRead(_data);
               return { granted: 0, total: _curHave, skipped: true, reason: 'already_granted_today' };
             }
             // ★ 計算昨天未用場次
@@ -34741,23 +34966,11 @@
               return { granted: 0, total: 0, skipped: true, reason: 'never_played' };
             }
             // 計算實發
-            const _curBp = (_data.playerBackpack && typeof _data.playerBackpack === 'object')
-              ? _data.playerBackpack : {};
-            const _curTickets = Math.max(0, Math.min(WB_TICKET_MAX,
-              Number(_curBp[WB_TICKET_ITEM_ID]) || 0));
+            const _curTickets = _wbTkRead(_data);
             const _canAdd = Math.max(0, Math.min(_unused, WB_TICKET_MAX - _curTickets));
             const _newTickets = _curTickets + _canAdd;
             // 寫入(即使 _canAdd=0 也要寫 wbTicketLastGrantDateStr 避免空轉)
-            const _newBp = Object.assign({}, _curBp);
-            if(_newTickets > 0){
-              _newBp[WB_TICKET_ITEM_ID] = _newTickets;
-            } else {
-              delete _newBp[WB_TICKET_ITEM_ID];
-            }
-            tx.set(_ref, {
-              playerBackpack: _newBp,
-              wbTicketLastGrantDateStr: _today,
-            }, { merge: true });
+            tx.update(_ref, Object.assign(_wbTkPatch(_data, _newTickets), { wbTicketLastGrantDateStr: _today }));
             return { granted: _canAdd, total: _newTickets, skipped: false, reason: 'ok',
                      unused: _unused, atMax: (_newTickets >= WB_TICKET_MAX) };
           });
@@ -34803,36 +35016,28 @@
               return { ok: false, newCount: _curCount, ticketsLeft: 0, reason: 'still_have_count' };
             }
             // ★ 守門 2:必須持有至少 1 張券
-            const _curBp = (_data.playerBackpack && typeof _data.playerBackpack === 'object')
-              ? _data.playerBackpack : {};
-            const _curTickets = Math.max(0, Math.min(WB_TICKET_MAX,
-              Number(_curBp[WB_TICKET_ITEM_ID]) || 0));
+            const _curTickets = _wbTkRead(_data);
             if(_curTickets < 1){
               return { ok: false, newCount: _curCount, ticketsLeft: 0, reason: 'no_tickets' };
             }
             // 消耗 1 張,count -1
             const _newCount = _curCount - 1;
             const _newTickets = _curTickets - 1;
-            const _newBp = Object.assign({}, _curBp);
-            if(_newTickets > 0){
-              _newBp[WB_TICKET_ITEM_ID] = _newTickets;
-            } else {
-              delete _newBp[WB_TICKET_ITEM_ID];
-            }
-            tx.set(_ref, {
-              wbDailyCount: { count: _newCount, dateStr: _today,
-                lastReason: 'ticket_use', lastAt: Date.now() },
-              playerBackpack: _newBp,
-              // ★ 旗標:下一場 bumpDailyCount 要帶 bonusSource='ticket'
-              //   設計理由:玩家用券退場次後,接著進場時 bumpDailyCount 會把 count 從 N-1 → N,
-              //   這個 N 場就要被標 _isBonus + _bonusSource='ticket'
-              wbNextBumpFromTicket: true,
-            }, { merge: true });
+            const _upT = _wbTkPatch(_data, _newTickets);
+            _upT['wbDailyCount.count'] = _newCount;
+            _upT['wbDailyCount.dateStr'] = _today;
+            _upT['wbDailyCount.lastReason'] = 'ticket_use';
+            _upT['wbDailyCount.lastAt'] = Date.now();
+            _upT.wbNextBumpFromTicket = true;
+            tx.update(_ref, _upT);
+            // ★ 旗標 wbNextBumpFromTicket:下一場 bumpDailyCount 要帶 bonusSource='ticket'
+            //   (用券退場次後,進場時 count 從 N-1 → N,這個 N 場要標 _isBonus + _bonusSource='ticket')
             return { ok: true, newCount: _newCount, ticketsLeft: _newTickets, reason: 'ok' };
           });
           // 更新本機 cache
           if(_result.ok){
             _cache = { uid: _uid, count: _result.newCount, dateStr: _today };
+            _wbTkSyncLocal(_uid, _result.ticketsLeft);   // ★ v5.684.0 所有呼叫端(背包、場次用完彈窗)都同步本機背包
           }
           console.log('[WB-Ticket v3.13.7] useTicket:'
             + ' ok=' + _result.ok
@@ -34857,19 +35062,11 @@
           const _result = await runTransaction(_fbDb, async (tx) => {
             const _snap = await tx.get(_ref);
             const _data = _snap.exists() ? (_snap.data() || {}) : {};
-            const _curBp = (_data.playerBackpack && typeof _data.playerBackpack === 'object')
-              ? _data.playerBackpack : {};
-            const _curTickets = Math.max(0, Math.min(WB_TICKET_MAX,
-              Number(_curBp[WB_TICKET_ITEM_ID]) || 0));
+            const _curTickets = _wbTkRead(_data);
             const _newTickets = Math.min(WB_TICKET_MAX, _curTickets + _addRaw);
             const _actuallyAdded = _newTickets - _curTickets;
-            const _newBp = Object.assign({}, _curBp);
-            if(_newTickets > 0){
-              _newBp[WB_TICKET_ITEM_ID] = _newTickets;
-            } else {
-              delete _newBp[WB_TICKET_ITEM_ID];
-            }
-            tx.set(_ref, { playerBackpack: _newBp }, { merge: true });
+            if(_snap.exists()) tx.update(_ref, _wbTkPatch(_data, _newTickets));
+            else { const _nb = {}; _nb[WB_TICKET_ITEM_ID] = _newTickets; tx.set(_ref, { playerBackpack: _nb, playerBackpack_s: JSON.stringify(_nb) }, { merge: true }); }
             return { ok: true, granted: _actuallyAdded, total: _newTickets, reason: 'ok' };
           });
           console.log('[WB-Ticket v3.13.7] grantTicketByUid(' + uid + ', ' + _addRaw
@@ -34890,10 +35087,7 @@
             const _snap = await tx.get(_ref);
             if(!_snap.exists()) return;
             const _data = _snap.data() || {};
-            const _curBp = (_data.playerBackpack && typeof _data.playerBackpack === 'object')
-              ? Object.assign({}, _data.playerBackpack) : {};
-            delete _curBp[WB_TICKET_ITEM_ID];
-            tx.set(_ref, { playerBackpack: _curBp }, { merge: true });
+            tx.update(_ref, _wbTkPatch(_data, 0));   // ★ v5.684.0 真的刪掉(舊版 delete+merge 等於沒刪)
           });
           console.log('[WB-Ticket v3.13.7] clearTicketByUid(' + uid + '): cleared');
           return { ok: true };
