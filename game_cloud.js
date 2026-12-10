@@ -3518,6 +3518,24 @@
   //   重置分界(_lastResetAt):l、w 在分界之前的一律不算。
   window._LXPS_HERO_REMOVE_SRC = { 'admin_delete': 1, 'audit_error_recovered': 1 };
   window._LXPS_HERO_SOFT_SRC = { 'migration_seal': 1, 'player_confirmed': 1, 'audit_verified': 1, 'legacy_grandfather': 1, 'legacy_owned': 1, 'seen': 1, 'slot_recover': 1 };
+  // ★ v5.687.0(學生回報主管;老師 2026-12-10「徐睿杰的主遊戲多出了哪吒 他說不是他的」)— 沒戳記的取得紀錄算不算本人的(單一判斷)
+  //   根因:共用平板的本機取得紀錄(adv_hero_unlock_history 整台裝置共用一個鍵)裡,別人留下、沒有帳號戳記的紀錄
+  //   (例:「10/21 09:40:11 稀有召喚 哪吒」同一筆、連毫秒都一樣,出現在全校 75 個帳號)登入時被併進新同學的帳本,
+  //   再被「帳本權威自癒」當成本人的 ⇒ 自動補出英雄;所有守門都把「沒戳記」當成「本人的舊紀錄」放行。
+  //   新規則:有戳記 ⇒ 是本帳號才算;沒戳記 ⇒ 只有開始蓋戳記之前(2026-09-15 前)的舊紀錄才算本人,
+  //           而且不能是「同一筆出現在多個帳號」的擴散紀錄(GM 擴散紀錄清查會把找到的放進 _LXPS_HIST_TAINT_RT)。
+  window._LXPS_UID_STAMP_AT = 1789401600000;   // 2026-09-15 00:00 台灣時間(取得紀錄開始蓋帳號戳記)
+  window._LXPS_HIST_TAINT_RT = window._LXPS_HIST_TAINT_RT || {};
+  window._lxpsHistTaintKey = function(e){ return String((e && e.name) || '') + '|' + (+(e && e.at) || 0) + '|' + String((e && e.source) || ''); };
+  window._lxpsHistIsMine = function(e, uid){
+    if(!e || typeof e !== 'object') return false;
+    var u12 = String(uid || '').slice(0, 12);
+    if(e.uid) return !!u12 && String(e.uid).slice(0, 12) === u12;
+    var at = +e.at || 0;
+    if(!(at > 0) || at >= window._LXPS_UID_STAMP_AT) return false;
+    if(window._LXPS_HIST_TAINT_RT[window._lxpsHistTaintKey(e)]) return false;
+    return true;
+  };
   window._lxpsHeroLedgerParse = function(v){
     try{
       var p = (typeof v === 'string' && v) ? JSON.parse(v) : v;
@@ -8318,6 +8336,130 @@
       return Object.keys(patch).length ? patch : null;
     }, { label: '清理汙染取得紀錄(SSR/UR)＋R/SR 合法化' });
     return { ok: !!(res && res.ok), removed: nAll, legit: lowNames.length, slots: res };
+  };
+  // ════════════════════════════════════════════════════════════════════
+  // ★ v5.687.0(學生回報主管;老師 2026-12-10「徐睿杰的主遊戲多出了哪吒 他說不是他的」)— 🧬 擴散紀錄清查
+  //   老師:「GM 清查加『同一筆紀錄出現在多帳號＝汙染』」「沒培養的收回,有升級的保留」。
+  //   擴散紀錄 = 沒有帳號戳記、英雄＋時間(到毫秒)＋來源完全一樣、出現在 3 個以上帳號的取得紀錄
+  //   (一個人不可能替好幾位同學在同一毫秒召喚;老師一次發給多人的補償/發放、系統補蓋類不算)。
+  //   每位持有者分三類:own 有本人證據(本人戳記的真正取得、永久證明、設計者本人、本人活動紀錄)⇒ 保留;
+  //   trained 三槽任一有培養(等級>1/經驗/素質/技能/爆發/天賦/膠囊/命星/至寶/裝備/造型)⇒ 保留;recall 其餘 ⇒ 可收回。
+  //   清查只讀;收回/合法化要 GM 按鈕確認,執行當下重新清查一次(不用舊結果)。
+  // ════════════════════════════════════════════════════════════════════
+  var _spTrained = function(d, n){
+    var t = [], o;
+    try{
+      var lv = +_plObj(d, 'heroLevels')[n] || 0; if(lv > 1) t.push('Lv' + lv);
+      if(+_plObj(d, 'heroExp')[n] > 0) t.push('經驗');
+      o = _plObj(d, 'heroStatInvested')[n]; if(o && typeof o === 'object' && Object.keys(o).some(function(k){ return +o[k] > 0; })) t.push('素質');
+      if(+_plObj(d, 'heroStatPoints')[n] > 0) t.push('素質點');
+      var _gt = function(k, base, label){ var v = _plObj(d, k)[n]; if(v && (typeof v === 'object' ? Object.keys(v).some(function(kk){ return +v[kk] > base; }) : +v > base)) t.push(label); };
+      _gt('heroCapsuleInvested', 0, '膠囊'); _gt('heroSkillLevels', 1, '技能'); _gt('heroBurstLevels', 1, '爆發'); _gt('heroTraitLevel', 0, '天賦');
+      try{ var cd = _plObj(d, 'constellationData'), lit = (cd && cd.lit) || {}; if(lit[n] && Array.isArray(lit[n].s) && lit[n].s.length > 0) t.push('命星'); }catch(_){}
+      try{ var td = _plObj(d, 'taiwanTreasureData'); if(Object.keys(td).some(function(id){ return td[id] && td[id].equippedTo === n; })) t.push('至寶'); }catch(_){}
+      try{ var ed = _plObj(d, 'equipmentData'), ins = (ed && ed.instances) || {}; if(Object.keys(ins).some(function(k){ return ins[k] && ins[k].equippedTo === n; })) t.push('裝備'); }catch(_){}
+      try{ var q = '"' + n + '"'; if(_plArr(d, '_skinUnlockHistory').some(function(x){ return x && JSON.stringify(x).indexOf(q) >= 0; })) t.push('造型'); }catch(_){}
+    }catch(_e){}
+    return t;
+  };
+  var _spOwn = function(d, u12, email, n, H){
+    var SOFT = window._LXPS_HERO_SOFT_SRC || {}, REM = window._LXPS_HERO_REMOVE_SRC || {}, src = '';
+    (H || []).forEach(function(e){ if(src || !e || e.name !== n || !e.uid || String(e.uid).slice(0, 12) !== u12) return; var s = String(e.source || ''); if(!REM[s] && !SOFT[s]) src = s || 'history'; });
+    if(src) return src;
+    try{ var L = window._lxpsHeroLedgerParse(d.heroOwnLedger_s), x = L && L.h && L.h[n]; if(x && x.l && x.u && String(x.u).slice(0, 12) === u12 && !SOFT[x.ls]) return '永久證明:' + String(x.ls || ''); }catch(_){}
+    try{ if(typeof window._lxpsIsOwnDesignerHero === 'function' && window._lxpsIsOwnDesignerHero(email, n)) return '設計者本人'; }catch(_){}
+    try{ if(_plArr(d, '_activityHistory').some(function(a){ return a && a.hero === n && a.uid && String(a.uid).slice(0, 12) === u12; })) return '本人活動紀錄'; }catch(_){}
+    return '';
+  };
+  window._fbAdminHistSpreadScan = async function(onProg){
+    if(typeof _fbDb === 'undefined' || !_fbDb) throw new Error('_fbDb 未就緒');
+    var MIN = 3, REM = window._LXPS_HERO_REMOVE_SRC || {}, SOFT = window._LXPS_HERO_SOFT_SRC || {};
+    var BATCH = /^(admin_|gm_|compensation|pollution_attrib|audit_|event_quest)/;   // 老師一次發給多人/系統補蓋:同時出現在多帳號是正常的
+    var say = function(t){ try{ if(typeof onProg === 'function') onProg(t); }catch(_){} };
+    say('讀取全校主檔中…(約 1 分鐘)');
+    var snap = await getDocs(collection(_fbDb, 'players'));
+    var fp = {}, list = [];
+    snap.forEach(function(ds){
+      var d = ds.data() || {}; list.push({ uid: ds.id, d: d });
+      var seen = {};
+      _plArr(d, '_heroUnlockHistory').forEach(function(e){
+        if(!e || e.uid || !e.name || !(+e.at > 0)) return;
+        var s = String(e.source || ''); if(REM[s] || SOFT[s] || BATCH.test(s)) return;
+        var k = window._lxpsHistTaintKey(e); if(seen[k]) return; seen[k] = 1;
+        (fp[k] || (fp[k] = { key: k, name: e.name, at: +e.at, source: s, n: 0 })).n++;
+      });
+    });
+    var taint = {}; Object.keys(fp).forEach(function(k){ if(fp[k].n >= MIN){ taint[k] = fp[k]; window._LXPS_HIST_TAINT_RT[k] = 1; } });
+    say('找到 ' + Object.keys(taint).length + ' 筆擴散紀錄,逐位判斷中…');
+    var rows = [], need = [];
+    list.forEach(function(x){
+      var d = x.d, u12 = String(x.uid).slice(0, 12), em = String(d.email || '').toLowerCase();
+      var H = _plArr(d, '_heroUnlockHistory'), held = {}; _plOwnedList(d).forEach(function(n){ if(n) held[n] = 1; });
+      var names = {}; H.forEach(function(e){ if(e && !e.uid && e.name){ var k = window._lxpsHistTaintKey(e); if(taint[k]) names[e.name] = k; } });
+      Object.keys(names).forEach(function(n){
+        if(!held[n]) return;
+        var row = { uid: x.uid, email: em, name: String(d.displayName || d.name || ''), hero: n, fp: names[n], cls: '', why: '' };
+        var own = _spOwn(d, u12, em, n, H);
+        if(own){ row.cls = 'own'; row.why = own; rows.push(row); return; }
+        var tr = _spTrained(d, n);
+        if(tr.length){ row.cls = 'trained'; row.why = tr.join('、'); rows.push(row); return; }
+        need.push(row);
+      });
+    });
+    // 主檔沒培養的再看 live/safe(任一槽有培養就保留)
+    var cache = {};
+    for(var i = 0; i < need.length; i++){
+      var r = need[i];
+      if(i % 10 === 0) say('核對備用存檔的培養 ' + i + '/' + need.length + '…');
+      if(!cache[r.uid]){
+        cache[r.uid] = [];
+        for(var j = 0; j < 2; j++){ try{ var s = await getDocFromServer(doc(_fbDb, 'players', r.uid, 'saves', j ? 'safe' : 'live')); if(s && s.exists()) cache[r.uid].push(s.data() || {}); }catch(_eS){} }
+      }
+      var t2 = []; cache[r.uid].forEach(function(dd){ _spTrained(dd, r.hero).forEach(function(z){ if(t2.indexOf(z) < 0) t2.push(z); }); });
+      if(t2.length){ r.cls = 'trained'; r.why = t2.join('、'); } else r.cls = 'recall';
+      rows.push(r);
+    }
+    var fps = Object.keys(taint).map(function(k){ return taint[k]; }).sort(function(a, b){ return b.n - a.n; });
+    say('');
+    return { at: Date.now(), scanned: list.length, fps: fps, rows: rows };
+  };
+  // 收回:勾選的英雄裡「沒培養、沒本人證據」的(執行當下重新清查);opts.notify 寄信給學生
+  window._fbAdminHistSpreadRecall = async function(heroes, opts){
+    opts = opts || {};
+    var pick = {}; (Array.isArray(heroes) ? heroes : []).forEach(function(n){ if(n) pick[n] = 1; });
+    if(!Object.keys(pick).length) throw new Error('沒有勾選英雄');
+    var sc = await window._fbAdminHistSpreadScan(opts.onProg);
+    var by = {}; sc.rows.forEach(function(r){ if(r.cls === 'recall' && pick[r.hero]) (by[r.uid] = by[r.uid] || []).push(r.hero); });
+    var uids = Object.keys(by), done = 0, n = 0, fail = [];
+    for(var i = 0; i < uids.length; i++){
+      var uid = uids[i], names = by[uid];
+      try{ if(typeof opts.onProg === 'function') opts.onProg('收回中 ' + (i + 1) + '/' + uids.length + '…'); }catch(_){}
+      try{
+        var r = await window._fbAdminBulkRemoveHeroes(uid, names, { reason: '共用平板擴散紀錄(沒戳記、同一筆出現在多個帳號)且沒培養 ⇒ 收回(老師 2026-12-10 裁定:沒培養的收回、有升級的保留)' });
+        if(r && r.ok){
+          done++; n += (+r.removed || names.length);
+          if(opts.notify && typeof window._fbAdminSendNotificationToPlayer === 'function'){
+            try{ await window._fbAdminSendNotificationToPlayer(uid, { title: '📩 老師查過了：多出來的英雄', body: '老師查過了：你帳號裡的「' + (r.heroes || names).join('、') + '」是學校平板上別人留下的資料跑進來的，不是你自己拿到的；因為你還沒有培養它，已經幫你收回，你自己的角色都沒有動。', type: 'info' }); }catch(_eN){}
+          }
+        }else fail.push({ uid: uid, names: names, reason: (r && r.reason) || '' });
+      }catch(e){ fail.push({ uid: uid, names: names, reason: (e && e.message) || '' }); }
+    }
+    return { players: uids.length, done: done, heroes: n, fail: fail };
+  };
+  // 合法化:勾選的英雄裡「有培養」的補一筆老師確認(admin_grant teacherConfirmed),之後清查不再列出(執行當下重新清查)
+  window._fbAdminHistSpreadLegit = async function(heroes, opts){
+    opts = opts || {};
+    var pick = {}; (Array.isArray(heroes) ? heroes : []).forEach(function(n){ if(n) pick[n] = 1; });
+    if(!Object.keys(pick).length) throw new Error('沒有勾選英雄');
+    var sc = await window._fbAdminHistSpreadScan(opts.onProg);
+    var by = {}; sc.rows.forEach(function(r){ if(r.cls === 'trained' && pick[r.hero]) (by[r.uid] = by[r.uid] || []).push(r.hero); });
+    var uids = Object.keys(by), done = 0, n = 0, fail = [];
+    for(var i = 0; i < uids.length; i++){
+      try{ if(typeof opts.onProg === 'function') opts.onProg('合法化中 ' + (i + 1) + '/' + uids.length + '…'); }catch(_){}
+      try{ await window._fbAdminPlTeacherConfirm(uids[i], by[uids[i]]); done++; n += by[uids[i]].length; }
+      catch(e){ fail.push({ uid: uids[i], names: by[uids[i]], reason: (e && e.message) || '' }); }
+    }
+    return { players: uids.length, done: done, heroes: n, fail: fail };
   };
   // ★ v5.524.3(老師「GM 清查後直接記錄,不要每次都重新清查(除非有更新判定標準)」)
   //   清查結果存 gameConfig/gm_plclean_cache(gm_ 開頭 ⇒ 規則上只有 GM 讀得到),帶判定標準版本 rule;

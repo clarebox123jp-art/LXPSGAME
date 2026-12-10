@@ -3104,6 +3104,29 @@ async function _showAdminStatsPanelImpl(){
         <div id="_admin-itemown-result" style="margin-top:10px;font-size:13px;color:#c9a8ff;text-align:center;"></div>
       </div>
 
+      <!-- ★ v5.687.0(老師 2026-12-10「徐睿杰的主遊戲多出了哪吒 他說不是他的」;「GM 清查加同一筆紀錄出現在多帳號＝汙染」「沒培養的收回,有升級的保留」)
+           🧬 擴散紀錄清查:沒戳記、同一筆(英雄＋時間到毫秒＋來源)出現在 3 個以上帳號的取得紀錄 = 共用平板擴散 -->
+      <div id="_admin-histspread-section" style="background:rgba(40,24,40,0.55);border:2px solid rgba(255,140,200,0.55);border-radius:10px;padding:16px;margin-bottom:22px;">
+        <div style="font-size:18px;font-weight:800;color:#ffb0dc;margin-bottom:8px;">🧬 擴散紀錄清查(同一筆紀錄出現在多個帳號＝汙染)</div>
+        <div style="font-size:13px;color:#eadcef;margin-bottom:12px;line-height:1.65;">
+          共用平板上別人留下、<b>沒有帳號戳記</b>的取得紀錄,以前會被當成「本人的舊紀錄」補出英雄(例:10/21 09:40:11 稀有召喚哪吒,同一筆出現在 75 個帳號)。<br>
+          本工具找出<b>英雄＋時間(到毫秒)＋來源完全一樣、出現在 3 個以上帳號</b>的沒戳記紀錄(老師發放/補償類不算),再把持有者分三類:<br>
+          ・<b style="color:#9effb0;">本人有證據</b>(本人戳記的取得、永久證明、設計者本人、本人活動紀錄)⇒ 不動。<br>
+          ・<b style="color:#ffd76a;">有培養</b>(三份存檔任一:等級>1、經驗、素質、技能、爆發、天賦、膠囊、命星、至寶、裝備、造型)⇒ 保留,可按「✅ 合法化」補老師確認紀錄。<br>
+          ・<b style="color:#ff9a9a;">沒培養</b> ⇒ 可按「🧹 收回」(三槽同寫、記老師移除;可選寄信)。<br>
+          <span style="color:#aaa;font-size:12px;">清查完全唯讀(讀全校約 1 分鐘)。收回/合法化會在執行當下重新清查一次,只動仍然符合的;只處理下面勾選的英雄。</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <button id="_hs-scan" style="padding:9px 18px;font-size:14px;font-weight:800;background:rgba(255,140,200,0.18);border:2px solid #ff8cc8;color:#ffe0f0;border-radius:8px;cursor:pointer;font-family:inherit;">🔍 清查全校(只看不改)</button>
+          <button id="_hs-recall" style="padding:9px 16px;font-size:14px;font-weight:800;background:#6a1010;border:2px solid #ff5a5a;color:#ffe0e0;border-radius:8px;cursor:pointer;font-family:inherit;">🧹 收回勾選英雄裡「沒培養」的</button>
+          <label style="font-size:13px;color:#ffe0f0;"><input type="checkbox" id="_hs-notify" checked style="width:16px;height:16px;vertical-align:-3px;"> 收回後寄信給學生</label>
+          <button id="_hs-legit" style="padding:9px 16px;font-size:14px;font-weight:800;background:#2a4a2a;border:2px solid #7adf7a;color:#e0ffe0;border-radius:8px;cursor:pointer;font-family:inherit;">✅ 合法化勾選英雄裡「有培養」的</button>
+          <button id="_hs-copy" style="padding:9px 14px;font-size:13px;font-weight:800;background:#333;border:2px solid #aaa;color:#eee;border-radius:8px;cursor:pointer;font-family:inherit;">📋 複製名單</button>
+          <span id="_hs-status" style="font-size:12px;color:#ffd0ea;"></span>
+        </div>
+        <div id="_hs-result" style="font-size:13px;color:#f4e6ee;line-height:1.6;max-height:640px;overflow-y:auto;"></div>
+      </div>
+
       <!-- ★ v5.307.0(老師裁定 2026-10-28)— 舊版汙染英雄 → 正式解鎖(掃全體·先看報表再執行) -->
       <div id="_admin-pollattr-section" style="background:rgba(20,40,32,0.5);border:2px solid rgba(110,220,160,0.55);border-radius:10px;padding:16px;margin-bottom:22px;">
         <div style="font-size:18px;font-weight:800;color:#8ef0b8;margin-bottom:8px;">🧩 舊版汙染英雄 → 正式解鎖(掃全體)</div>
@@ -5318,7 +5341,8 @@ async function _showAdminStatsPanelImpl(){
       { sec: '_admin-deleted-hero-section',      label: '🛟 英雄誤刪救回',          hint: '一鍵掃描所有玩家「練過或裝著至寶卻不在已解鎖清單」的英雄(v3.15.82/83 修復前被稽核熔斷誤刪的主力),一鍵復原(只補已解鎖、等級至寶原樣保留、三槽同寫);已排除 GM 手動刪除(admin_delete)的英雄' },
       // ★ v3.16.76 — 英雄/至寶持有者審查(勾選 → 查全體持有者 + 來源/時間 → 刪除/補償)
       // ★ v5.307.0(老師裁定 2026-10-28)— 舊版汙染英雄正式解鎖(獨立一張,不併入稽核中心,方便找)
-      { sec: '_admin-pollattr-section',          label: '🧩 汙染英雄正式解鎖',      hint: '掃全體:解鎖紀錄是別位同學 uid 的英雄 → R/SR 一律正式解鎖(SSR 改由汙染紀錄清理處理,v5.524.0);UR 只看 GM 發放紀錄(有就保留、沒有或發了又回收就移除)。先看報表、勾選後才執行' },
+      { sec: '_admin-histspread-section',        label: '🧬 擴散紀錄清查',          hint: '沒戳記、同一筆取得紀錄出現在 3 個以上帳號 = 共用平板擴散:本人有證據不動、有培養保留(可合法化)、沒培養可收回(v5.687.0)' },
+      { sec: '_admin-pollattr-section',          label: '🧩 汙染英雄正式解鎖',     hint: '掃全體:解鎖紀錄是別位同學 uid 的英雄 → R/SR 一律正式解鎖(SSR 改由汙染紀錄清理處理,v5.524.0);UR 只看 GM 發放紀錄(有就保留、沒有或發了又回收就移除)。先看報表、勾選後才執行' },
       { sec: '_admin-item-owner-section',        label: '🔍 英雄/至寶持有者審查',  hint: '勾選一個或多個英雄/至寶 → 掃描全體玩家列出「誰持有 + 獲得來源 + 時間標記」(來源未標記/查無/已移除者排最前·最可疑),可逐位直接刪除(不復活)或補償(知識幣/水晶)。⚠ 查詢會讀取所有玩家文件' },
       { sec: '_admin-skin-recovery-section',    label: '🎨 皮膚復原/稽核',          hint: '查玩家買過哪些皮膚・跨槽復原・手動補發' },
       { sec: '_admin-medal-scan-section',        label: '🏅 全員獎章補發掃描',     hint: '反推未領獎章 + 補發水晶/幣' },
@@ -5439,7 +5463,7 @@ async function _showAdminStatsPanelImpl(){
       { host:'_admin-rebuild-section',           merge:['_admin-lv1-section','_admin-islarc-section'] },   // ★ v5.608.0 加荒島存檔備份 ⇒「📦 存檔備份與還原」
       // ★ v5.608.0(老師 12-08「簡單」合併)— 同性質的清查/救回各併成一頁
       { host:'_admin-phantom-section',           merge:['_admin-deleted-hero-section'] },
-      { host:'_admin-plclean-section',           merge:['_admin-pollattr-section'] },
+      { host:'_admin-plclean-section',           merge:['_admin-histspread-section','_admin-pollattr-section'] },   // ★ v5.687.0 加擴散紀錄清查
       // ⑦ 全體稽核中心:五者都是「掃全體 → 列可疑 → 逐一處理」,老師平常一次要點好幾張
       //   ⚠ 原盤點評「高風險」是針對「重寫成共用分頁 UI」的做法;本輪改用 DOM 搬移
       //     ⇒ 五張卡的掃描邏輯／處理鈕／後端函式**一行未動**,只是變成同一頁的五個區塊。
@@ -5474,7 +5498,7 @@ async function _showAdminStatsPanelImpl(){
       '_admin-onechk-section':            { label:'🔎 單人獎勵與召喚卷查核', hint:'該生拿過哪些券(名目/張數/時間/來源)+ 逐張召喚卷編號稽核(二合一,v5.281.0)' },
       '_admin-rebuild-section':           { label:'📦 存檔備份與還原', hint:'一鍵帳號重建(帳本反推只補不減) + Lv1 救援(三槽、每日備份、還原前/完全重置前備份) + 荒島存檔備份(三合一,v5.608.0)' },
       '_admin-phantom-section':           { label:'👻 幻影英雄・誤刪救回', hint:'幻影英雄清查・救回 + 舊版英雄誤刪救回(二合一,v5.608.0)' },
-      '_admin-plclean-section':           { label:'🧹 汙染處理',         hint:'汙染紀錄清理＋UR 清查 + 汙染英雄正式解鎖(二合一,v5.608.0)' },
+      '_admin-plclean-section':           { label:'🧹 汙染處理',         hint:'汙染紀錄清理＋UR 清查 + 擴散紀錄清查(同一筆紀錄出現在多帳號) + 汙染英雄正式解鎖(三合一,v5.687.0)' },
       // ★ v5.143.0 退役 // '_admin-backfill-players-section':  { label:'📊 統計數字校正',     hint:'回填總玩家數／手動設定總玩家數／設定累計冒險次數(三合一)' },
       '_admin-arena-switch-section':      { label:'⚔ 鬥技場開關',       hint:'入口開關 + 每週排名發獎開關(二合一)' },
       // ★ v5.212.0 — 六張入口開關卡合併後,host(維修模式)的側欄標題與標頭改成涵蓋全部的新名字
@@ -5956,7 +5980,7 @@ async function _showAdminStatsPanelImpl(){
           '_admin-uraaudit-section':  'UR 對帳 多抽 刪除',
           '_admin-onechk-section':    'UR 券 召喚卷 對帳 學生',
           '_admin-phantom-section':   '英雄不見 救回 誤刪',
-          '_admin-plclean-section':   '汙染 污染 共用 iPad 清理'
+          '_admin-plclean-section':   '汙染 污染 共用 iPad 清理 擴散 多出英雄 戳記'
         };
         const _childToHost = {};
         _ADMIN_MERGE_MAP.forEach(function(m){ m.merge.forEach(function(x){ _childToHost[x] = m.host; }); });
@@ -31700,6 +31724,78 @@ window._lxpsNotifyURRecall = async function(uid, items, refundLabels){
     }catch(_e){ console.warn('[幻影英雄清查] 例外', _e); }
   }, false);
   document.addEventListener('keydown', function(ev){ try{ if((ev.key === 'Enter' || ev.keyCode === 13) && ev.target && ev.target.id === '_ph-q') one(); }catch(_){} }, false);
+})();
+
+// ★ v5.687.0 🧬 擴散紀錄清查(老師 2026-12-10「GM 清查加同一筆紀錄出現在多帳號＝汙染」「沒培養的收回,有升級的保留」)
+//   後端:game_cloud.js _fbAdminHistSpreadScan / _fbAdminHistSpreadRecall / _fbAdminHistSpreadLegit
+(function(){
+  if(window._hsBound) return; window._hsBound = true;
+  var S = { res: null, busy: false };
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
+  var st = function(t, c){ var e = $('_hs-status'); if(e){ e.textContent = t || ''; e.style.color = c || '#ffd0ea'; } };
+  var rl = function(email){ try{ if(email && typeof window._getRosterEntry === 'function' && typeof window._formatRosterLabel === 'function') return window._formatRosterLabel(window._getRosterEntry(String(email).toLowerCase())) || ''; }catch(_){} return ''; };
+  var day = function(t){ try{ var d = new Date(+t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }catch(_){ return ''; } };
+  var who = function(r){ return (rl(r.email) || '') + ' ' + (r.name || ''); };
+  var CLS = { recall: ['沒培養(可收回)', '#ff9a9a'], trained: ['有培養(保留)', '#ffd76a'], own: ['本人有證據(不動)', '#9effb0'] };
+  function render(){
+    var box = $('_hs-result'); if(!box) return;
+    var R = S.res; if(!R){ box.innerHTML = ''; return; }
+    var byHero = {};
+    R.rows.forEach(function(r){ var h = byHero[r.hero] || (byHero[r.hero] = { recall: [], trained: [], own: [] }); h[r.cls].push(r); });
+    var html = '<div style="margin-bottom:8px;">掃描 ' + R.scanned + ' 個帳號,找到 <b>' + R.fps.length + '</b> 筆擴散紀錄;持有中的共 <b>' + R.rows.length + '</b> 隻次。</div>';
+    html += '<div style="margin-bottom:10px;font-size:12px;color:#e8cce0;">' + R.fps.slice(0, 40).map(function(f){ return esc(f.name) + '・' + esc(day(f.at)) + '・' + esc(f.source) + '・<b>' + f.n + '</b> 個帳號'; }).join('<br>') + '</div>';
+    Object.keys(byHero).sort(function(a, b){ return byHero[b].recall.length - byHero[a].recall.length; }).forEach(function(hn){
+      var h = byHero[hn];
+      html += '<div style="border-top:1px solid rgba(255,140,200,0.3);padding:6px 0;"><label style="font-weight:800;font-size:14px;"><input type="checkbox" class="_hs-pick" data-hero="' + esc(hn) + '" style="width:16px;height:16px;vertical-align:-3px;"> ' + esc(hn) + '</label>'
+        + ' <span style="color:#ff9a9a;">沒培養 ' + h.recall.length + '</span>・<span style="color:#ffd76a;">有培養 ' + h.trained.length + '</span>・<span style="color:#9effb0;">本人有證據 ' + h.own.length + '</span>';
+      ['recall', 'trained', 'own'].forEach(function(c){
+        if(!h[c].length) return;
+        html += '<div style="font-size:12px;margin:3px 0 0 22px;color:' + CLS[c][1] + ';">' + CLS[c][0] + ':' + h[c].map(function(r){ return esc(who(r)) + (r.why ? '(' + esc(r.why) + ')' : ''); }).join('、') + '</div>';
+      });
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  }
+  function picked(){ var out = []; document.querySelectorAll('#_hs-result ._hs-pick').forEach(function(c){ if(c.checked) out.push(c.getAttribute('data-hero')); }); return out; }
+  async function scan(){
+    if(S.busy) return; S.busy = true; st('清查中…');
+    try{ S.res = await window._fbAdminHistSpreadScan(function(t){ st(t); }); render(); st('清查完成(只讀,沒有改任何資料)', '#9effb0'); }
+    catch(e){ st('清查失敗:' + ((e && e.message) || e), '#ff9a9a'); }
+    S.busy = false;
+  }
+  async function act(kind){
+    if(S.busy) return;
+    var hs = picked(); if(!hs.length){ st('請先清查並勾選英雄', '#ffcc88'); return; }
+    var n = 0; if(S.res) S.res.rows.forEach(function(r){ if(hs.indexOf(r.hero) >= 0 && r.cls === kind) n++; });
+    var msg = kind === 'recall'
+      ? ('要收回 ' + hs.join('、') + ' 裡「沒培養」的 ' + n + ' 隻嗎?(執行當下會重新清查,只動仍然符合的;三槽同寫、記老師移除' + ($('_hs-notify') && $('_hs-notify').checked ? '、寄信給學生' : '') + ')')
+      : ('要把 ' + hs.join('、') + ' 裡「有培養」的 ' + n + ' 隻記成老師確認合法嗎?(只補紀錄,不動等級與培養)');
+    if(!window.confirm(msg)) return;
+    S.busy = true;
+    try{
+      var r = kind === 'recall'
+        ? await window._fbAdminHistSpreadRecall(hs, { notify: !!($('_hs-notify') && $('_hs-notify').checked), onProg: function(t){ st(t); } })
+        : await window._fbAdminHistSpreadLegit(hs, { onProg: function(t){ st(t); } });
+      st((kind === 'recall' ? '已收回 ' : '已合法化 ') + r.heroes + ' 隻(' + r.done + '/' + r.players + ' 位)' + (r.fail.length ? ',失敗 ' + r.fail.length + ' 位(看主控台)' : ''), r.fail.length ? '#ffcc88' : '#9effb0');
+      if(r.fail.length) console.warn('[擴散紀錄清查] 失敗', r.fail);
+      S.busy = false; await scan();
+    }catch(e){ st('執行失敗:' + ((e && e.message) || e), '#ff9a9a'); S.busy = false; }
+  }
+  function copyList(){
+    if(!S.res) return;
+    var lines = S.res.rows.slice().sort(function(a, b){ return (a.hero + a.cls).localeCompare(b.hero + b.cls); }).map(function(r){ return [r.hero, CLS[r.cls][0], rl(r.email), r.name, r.why || ''].join('\t'); });
+    try{ navigator.clipboard.writeText(lines.join('\n')); st('已複製 ' + lines.length + ' 行', '#9effb0'); }catch(_){ st('複製失敗', '#ff9a9a'); }
+  }
+  document.addEventListener('click', function(ev){
+    try{
+      var t = ev.target; if(!t || !t.closest || !t.closest('#_admin-histspread-section')) return;
+      if(t.id === '_hs-scan') scan();
+      else if(t.id === '_hs-recall') act('recall');
+      else if(t.id === '_hs-legit') act('trained');
+      else if(t.id === '_hs-copy') copyList();
+    }catch(_e){ console.warn('[擴散紀錄清查] 例外', _e); }
+  }, false);
 })();
 
 // 模組載入完成標記(讓 _ensureAdminPanelLoaded 知道載完了)

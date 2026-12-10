@@ -24158,6 +24158,14 @@ const ADMIN_ALL_HEROES = [
   };
 })();
 
+// ★ v5.687.0(學生回報主管;老師 12-10「徐睿杰的主遊戲多出了哪吒 他說不是他的」)— 取得紀錄是不是本人的
+//   有戳記 ⇒ 是本帳號才算;沒戳記 ⇒ 只有 9/15(開始蓋戳記)前的舊紀錄才算(共用平板別人留下的不再補出英雄)。
+//   單一判斷在 game_cloud.js 的 _lxpsHistIsMine;還沒載入時保守:只認有本帳號戳記的。
+function _advHistMine(r, u12){
+  try{ if(typeof window._lxpsHistIsMine === 'function') return window._lxpsHistIsMine(r, u12); }catch(_){}
+  return !!(r && r.uid && u12 && String(r.uid).slice(0, 12) === String(u12).slice(0, 12));
+}
+
 function advGetUnlockedHeroes() {
   // ★ v1.0.20260507.5610 — 管理員直接擁有所有 47 隻英雄
   //   寫到 localStorage 中,讓每個依賴此 list 的其他系統都能讀到
@@ -24209,7 +24217,8 @@ function advGetUnlockedHeroes() {
               if(!r || !r.name) return;
               const _at = Number(r.at) || 0;
               if(!(r.name in _latest) || _at >= _latest[r.name].at){ _latest[r.name] = { at: _at, source: r.source || '' }; }
-              if(r.source !== 'admin_delete' && (!r.uid || r.uid === _myUid)) _ownRec[r.name] = true;
+              // ★ v5.687.0 舊版「沒戳記就當本人的」⇒ 共用平板別人留下的紀錄(如 10/21 哪吒)被自癒補成英雄;改走單一判斷
+              if(r.source !== 'admin_delete' && _advHistMine(r, _myUid)) _ownRec[r.name] = true;
             });
             // ★ v3.16.19 — audit_error_recovered(系統審核誤判回收)視同 admin_delete:最新為此來源者不自癒復活。
             Object.keys(_latest).forEach(function(n){ if(_latest[n].source === 'admin_delete' || _latest[n].source === 'audit_error_recovered') _del.add(n); });
@@ -24250,6 +24259,12 @@ function advGetUnlockedHeroes() {
       Object.keys(_hLv).forEach(function(name){
         if(!name || _set.has(name)) return;
         if((_hLv[name] || 0) <= 0) return;
+        // ★ v5.687.0 只有 1 級(沒練過)的英雄要有本人取得紀錄才補回:剛解鎖時會先種 1 級,等級表裡的 1 級不能當擁有證據
+        //   (永久擁有證明裡有的已由上一段補回;剛抽到的有本人戳記紀錄＋待同步佇列,不受影響)
+        if((_hLv[name] || 0) <= 1 && !_ledgerSets.own.has(name)){
+          let _initH = false; try{ _initH = Array.isArray(window._ARENA_INITIAL_HEROES) && window._ARENA_INITIAL_HEROES.indexOf(name) >= 0; }catch(_){}
+          if(!_initH) return;   // 初始 8 位不受影響
+        }
         if(_delGuardSet.has(name)) return;  // ★ v3.16.6(乙②)— 帳本顯示已被 GM 刪除 → 不自癒回來
         try{ if(window._lxpsHLIsRemoved && window._lxpsHLIsRemoved(name)) return; }catch(_){}   // ★ v5.280.0 永久證明顯示最近一次是移除 → 不自癒回來
         // 玩家英雄白名單過濾(排除已從 HERO_DB 移除的英雄 / BOSS / 菁英)
@@ -24895,7 +24910,8 @@ function advSaveUnlockedHero(name, source) {
           name,
           at: Date.now(),
           source,
-          uid: (window._gUserId || '').slice(0, 12)  // 不存完整 uid,只前 12 字節省空間
+          // 不存完整 uid,只前 12 字節省空間;★ v5.687.0 登入帳號還沒設好時改用登入身分,不再寫出沒戳記的紀錄
+          uid: String(window._gUserId || (window._fbUser && window._fbUser.uid) || '').slice(0, 12)
         };
         try{ const _tt = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(source) : ''; if(_tt) _entry.tid = _tt; }catch(_){}   // ★ v5.143.0 券換的英雄記 tid
         const _raw = localStorage.getItem('adv_hero_unlock_history');
@@ -29962,7 +29978,7 @@ function _applySafeData(raw) {
           for(var _hi=0; _hi<_histAll.length; _hi++){ var e=_histAll[_hi];
             if(!e || e.name!==n) continue;
             if(e.source==='admin_delete') continue;
-            if(!e.uid || !_curUid12 || e.uid===_curUid12) return true;
+            if(!_curUid12 || _advHistMine(e, _curUid12)) return true;   // ★ v5.687.0 沒戳記只認 9/15 前的舊紀錄
           }
           return false;
         };
@@ -30055,7 +30071,9 @@ function _applySafeData(raw) {
     // ★ v5.523.8 — 本機這個鍵是全裝置共用:前一位同學(共用 iPad)的紀錄帶的是他的 uid ⇒ 不併進這位同學的帳本
     try{
       const _u12L = String(window._gUserId || '').slice(0, 12);
-      if(_u12L) _localHistory = _localHistory.filter(function(e){ return !(e && e.uid && String(e.uid).slice(0, 12) !== _u12L); });
+      // ★ v5.687.0(老師 12-10 徐睿杰哪吒)沒戳記的本機紀錄分不出是誰留下的(這個鍵整台平板共用)⇒ 也不併進這位同學的帳本;
+      //   (本人的紀錄解鎖當下就帶本人戳記;沒戳記的舊紀錄雲端那份照常保留。還不知道是誰登入時照舊不動,不刪任何東西)
+      if(_u12L) _localHistory = _localHistory.filter(function(e){ return !!(e && e.uid && String(e.uid).slice(0, 12) === _u12L); });
     }catch(_eOwnL){}
     // Union 邏輯:用 'at|name' 當 key 去重
     const _seen = new Set();
