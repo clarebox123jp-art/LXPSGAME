@@ -14055,11 +14055,19 @@ const ADV_CONFIDENCE_DROP_MULT = { '沒自信':0.50, '普通':1.00, '我很會':
 //   緊急關閉:window._LXPS_CONF_OFF = true ⇒ 一律舊值。
 window._LXPS_CONF_TBL = {
   old:  { conf:{ '沒自信':1.00, '普通':1.25, '我很會':1.50 }, drop:{ '沒自信':0.50, '普通':1.00, '我很會':1.50 } },
-  low:  { conf:{ '沒自信':1.00, '普通':1.10, '我很會':1.20 }, drop:{ '沒自信':0.50, '普通':1.00, '我很會':1.10 } },
-  high: { conf:{ '沒自信':1.00, '普通':1.35, '我很會':1.80 }, drop:{ '沒自信':0.50, '普通':1.10, '我很會':1.40 } }
+  low:  { conf:{ '沒自信':1.00, '普通':1.10, '我很會':1.65 }, drop:{ '沒自信':0.50, '普通':1.00, '我很會':1.50 } },
+  high: { conf:{ '沒自信':1.00, '普通':1.35, '我很會':2.025 }, drop:{ '沒自信':0.50, '普通':1.10, '我很會':1.65 } }
 };
+// ★ v5.729.0 老師 12-11「我很會的獎勵要1.5倍」⇒ 有星級的冒險關,我很會 = 普通 ×1.5:經驗 low 1.2→1.65、high 1.8→2.0(2.025 取整);掉寶 low 1.1→1.5、high 1.4→1.65;
+//   寶箱答題開鎖 ×1.2→×1.5。old 組(主線/龍王/迷宮,沒有星級)不動。
+//   BOSS 結算是「加成加起來」(1+答題+自信+連擊+評分+日本…),只改自信那項整關不會是 1.5 倍 ⇒
+//   有星級關選我很會:自信那項改用普通的值、每題加成也用普通的 0.10,加總後整筆 ×1.5(_lxpsHcOn/_lxpsHcConf/_lxpsHcMul,四個結算點)。
+//   小怪戰是乘法(baseExp × 倍率)⇒ 直接吃表上的 1.65/2.025 = 普通 ×1.5。緊急關閉:window._LXPS_HC15_OFF = true(回到舊的加法)。
+window._lxpsHcOn = function(){ try{ return !window._LXPS_CONF_OFF && !window._LXPS_HC15_OFF && window._lxpsDiffKey(_advPlayerDifficulty) === '我很會' && !!window._lxpsConfBand && window._lxpsConfBand !== 'old'; }catch(_){ return false; } };
+window._lxpsHcConf = function(m){ try{ return window._lxpsHcOn() ? ((ADV_CONFIDENCE_MULT && ADV_CONFIDENCE_MULT['普通']) || 1) : m; }catch(_){ return m; } };
+window._lxpsHcMul = function(t){ try{ return window._lxpsHcOn() ? t * 1.5 : t; }catch(_){ return t; } };
 // ★ v5.672.0 老師 12-09「沒自信寶物掉落維持原本的一半,不要提高。不希望小孩都挑容易的刷」⇒ low/high 的沒自信掉寶 0.9/0.8 → 0.5
-window._LXPS_QUIZ_PER = { '沒自信':0.08, '普通':0.10, '我很會':0.12 };
+window._LXPS_QUIZ_PER = { '沒自信':0.08, '普通':0.10, '我很會':0.12 };   // (old 組仍用 0.12;有星級關的我很會改由 _lxpsHcOn 整筆 ×1.5,每題等於 +15%)
 window._lxpsDiffKey = function(d){ d = String(d || ''); if(d.indexOf('我很會') === 0 || d.indexOf('我很強') === 0) return '我很會'; if(d.indexOf('沒自信') === 0) return '沒自信'; return '普通'; };
 // 關卡星級組別:'low' / 'high' / 'old'(沒有星級)
 window._lxpsConfBandOf = function(bossId){
@@ -14084,13 +14092,14 @@ window._lxpsConfApply = function(band){
   }catch(e){ try{ console.warn('[v5.657.0 難度獎勵倍率]', e); }catch(_){} }
 };
 // 每答對 1 題的結算加成(依目前難度)
-window._lxpsQuizPer = function(){ try{ return window._LXPS_CONF_OFF ? 0.08 : (window._LXPS_QUIZ_PER[window._lxpsDiffKey(_advPlayerDifficulty)] || 0.08); }catch(_){ return 0.08; } };
+window._lxpsQuizPer = function(){ try{ if(window._lxpsHcOn && window._lxpsHcOn()) return window._LXPS_QUIZ_PER['普通']; return window._LXPS_CONF_OFF ? 0.08 : (window._LXPS_QUIZ_PER[window._lxpsDiffKey(_advPlayerDifficulty)] || 0.08); }catch(_){ return 0.08; } };
 // 難度選單用的小字:「經驗 ×1.8・寶物 ×1.4・每題 +12%」
 window._lxpsConfLabel = function(diff, bossId){
   try{
     var k = window._lxpsDiffKey(diff), band = window._lxpsConfBandOf(bossId);
     var t = window._LXPS_CONF_TBL[band] || window._LXPS_CONF_TBL.old;
     var f = function(x){ return (Math.round(x * 100) / 100).toString(); };
+    if(k === '我很會' && band !== 'old' && !window._LXPS_HC15_OFF) return '經驗・寶物・答題加成 全部＝普通 ×1.5';
     return '經驗 ×' + f(t.conf[k]) + '・寶物 ×' + f(t.drop[k]) + (band === 'old' ? '' : '・每答對 +' + Math.round((window._LXPS_QUIZ_PER[k] || 0.08) * 100) + '%');
   }catch(_){ return ''; }
 };
@@ -22950,7 +22959,7 @@ async function advShowBattleResult(win) {
         const _ratioPanel = Math.min(2.0, 1.0 + correct*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) +   /* ★ v5.657.0 每題加成依難度(原 0.08) */ Math.max(0, 20-rounds)*0.02 + (stats.totalQuizScore||0)*0.0005);
         const _ratioAddPanel = _ratioPanel - 1;
         // 自信(同 HP 倍率)
-        const _confMultPanel = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
+        const _confMultPanel = window._lxpsHcConf((typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00);   /* ★ v5.729.0 我很會整筆 ×1.5 */
         const _confAddPanel = _confMultPanel - 1;
         // 連擊
         const _maxStreakPanel = (stats && stats.maxStreak) || 0;
@@ -22967,7 +22976,7 @@ async function advShowBattleResult(win) {
         // 木柵浮動加成 %
         const _mkAddPanel = (typeof _advMaokongLvBonusPct === 'function') ? _advMaokongLvBonusPct() : 0;
         // 加法疊加總倍率(0.6 保底)
-        const _totalMultPanel = Math.max(0.6, 1 + _ratioAddPanel + _confAddPanel + _streakAddPanel + _gradeAddPanel + _jpAddPanel + _mkAddPanel);
+        const _totalMultPanel = window._lxpsHcMul(Math.max(0.6, 1 + _ratioAddPanel + _confAddPanel + _streakAddPanel + _gradeAddPanel + _jpAddPanel + _mkAddPanel));   /* ★ v5.729.0 */
         const _totalExpEachFinal = Math.round(Math.round(_baseBossExp * _totalMultPanel) * 1.5);
         // 知識幣 = 主獎勵 × 0.3
         const _bossCoins = Math.round(_totalExpEachFinal * 0.3);
@@ -22994,6 +23003,7 @@ async function advShowBattleResult(win) {
         if(_confAddPct > 0){
           html += `<span>💪 自信加成 +${_confAddPct}% (${_advPlayerDifficulty})</span>`;
         }
+        if(window._lxpsHcOn && window._lxpsHcOn()){ html += `<span style="color:#ff9b5c;font-weight:700;">🔥 我很會:全部再 ×1.5</span>`; }   /* ★ v5.729.0 */
         if(_streakAddPct > 0){
           html += `<span>🔥 連擊加成 +${_streakAddPct}% (最高 ${_maxStreakPanel} 連)</span>`;
         }
@@ -23143,7 +23153,7 @@ async function advShowBattleResult(win) {
       const _ratioL = Math.min(2.0, 1.0 + correct*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) +   /* ★ v5.657.0 每題加成依難度(原 0.08) */ Math.max(0,20-rounds)*0.02 + (stats.totalQuizScore||0)*0.0005);
       const _ratioAddL = _ratioL - 1;
       // 自信加成
-      const _confMultL = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
+      const _confMultL = window._lxpsHcConf((typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00);   /* ★ v5.729.0 我很會整筆 ×1.5 */
       const _confAddL = _confMultL - 1;
       // 連擊
       const _maxStreakL = (stats && stats.maxStreak) || 0;
@@ -23155,7 +23165,7 @@ async function advShowBattleResult(win) {
       // 木柵浮動加成 %
       const _mkAddL = (typeof _advMaokongLvBonusPct === 'function') ? _advMaokongLvBonusPct() : 0;
       // 加法疊加總倍率
-      const _totalMultL = Math.max(0.6, 1 + _ratioAddL + _confAddL + _streakAddL + _gradeAddL + _jpAddL + _mkAddL);
+      const _totalMultL = window._lxpsHcMul(Math.max(0.6, 1 + _ratioAddL + _confAddL + _streakAddL + _gradeAddL + _jpAddL + _mkAddL));   /* ★ v5.729.0 */
       // 戰敗 EXP / 知識幣:跟勝利公式對齊,只是再乘 _mixRatio 折扣
       _losePartialExp   = Math.floor(_baseExp * _totalMultL * _mixRatio);
       _losePartialCoins = Math.floor(_losePartialExp * 0.3);  // 知識幣 = EXP × 0.3,跟勝利對齊
@@ -27252,7 +27262,7 @@ async function advStartWinSequence() {
     const _roundsC  = (_advStats && _advStats.rounds) || 1;
     const _scoreC   = (_advStats && _advStats.totalQuizScore) || 0;
     const _ratioC = Math.min(2.0, 1.0 + _correctC*((window._lxpsQuizPer && window._lxpsQuizPer()) || 0.08) +   /* ★ v5.657.0 每題加成依難度(原 0.08) */ Math.max(0,20-_roundsC)*0.02 + _scoreC*0.0005);
-    const _confMultC = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
+    const _confMultC = window._lxpsHcConf((typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00);   /* ★ v5.729.0 我很會整筆 ×1.5 */
     const _streakAddC = Math.max(0, Math.min(9, ((_advStats && _advStats.maxStreak) || 0) - 1)) * 0.05;
     // 評分加成(加法)
     const _gradeAddCoinMap = {'S':0.50, 'A':0.20, 'B':0.00, 'C':-0.20, 'D':-0.40};
@@ -27265,9 +27275,9 @@ async function advStartWinSequence() {
       ? window._lastBattleMaokongPct
       : (typeof _advMaokongLvBonusPct === 'function' ? _advMaokongLvBonusPct() : 0);
     // 加法疊加總倍率(0.6 保底)— 跟 grantBattleExp 對齊
-    const _totalMultC = Math.max(0.6,
+    const _totalMultC = window._lxpsHcMul(Math.max(0.6,
       1 + (_ratioC - 1) + (_confMultC - 1) + _streakAddC + _gradeAddCoin + (_bossRewardInfo.mult - 1) + _mkAddCoin
-    );
+    ));   /* ★ v5.729.0 我很會整筆 ×1.5 */
     const _totalExpC = Math.round(_baseExpForCoin * _totalMultC);
     const _battleExpC = Math.round(_totalExpC * 1.5); // 出戰英雄 ×1.5
     // ★ v3.14.13(丙)— 龍王的祝福:全服知識幣 +25%
@@ -41541,7 +41551,7 @@ async function grantBattleExp(win, stats) {
   );
   const _ratioAdd = ratio - 1; // 答題加成 % 部分(0~1.0)
   // 自信(同 HP 倍率):沒自信+0% / 普通+25% / 我很會+50%
-  const _confMult = (typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00;
+  const _confMult = window._lxpsHcConf((typeof ADV_CONFIDENCE_MULT !== 'undefined' && ADV_CONFIDENCE_MULT[_advPlayerDifficulty]) || 1.00);   /* ★ v5.729.0 我很會整筆 ×1.5 */
   const _confAdd = _confMult - 1; // 0 / 0.25 / 0.5
   // 連擊:0~+45%
   const _maxStreak = (stats && stats.maxStreak) || 0;
@@ -41571,7 +41581,7 @@ async function grantBattleExp(win, stats) {
     _mkAdd = _advMaokongLvBonusPct();
   }
   // 加法疊加總倍率
-  const _totalMult = Math.max(0.6, 1 + _ratioAdd + _confAdd + _streakAdd + _gradeAdd + _jpAdd + _mkAdd);
+  const _totalMult = window._lxpsHcMul(Math.max(0.6, 1 + _ratioAdd + _confAdd + _streakAdd + _gradeAdd + _jpAdd + _mkAdd));   /* ★ v5.729.0 */
   // ★ v3.14.13(丙)— 龍王的祝福:全服 EXP +25%(乘法,疊在加法總倍率之外)
   const _blessMultExp = (typeof window._gameBlessingMult === 'function') ? window._gameBlessingMult() : 1.0;
   console.log('[grantBattleExp v6350 加法疊加]', {
@@ -94988,8 +94998,8 @@ window._lxpsChibiHtml = function(name, em, front){
       return true;
     }catch(e){ try{ console.warn('[' + VER + ' 寶箱開鎖] 排程失敗,改回舊規則', e); }catch(_){} return false; }
   };
-  // 難度倍率:我很會 ×1.2、沒自信 ×0.5(老師 12-11「沒自信難度的寶箱獎勵要減半」,同沒自信掉寶一律一半)
-  function chestMul(C){ return C.hc ? 1.2 : (C.lc ? 0.5 : 1); }
+  // 難度倍率:我很會 ×1.5(v5.729.0,原 1.2)、沒自信 ×0.5(老師 12-11「沒自信難度的寶箱獎勵要減半」,同沒自信掉寶一律一半)
+  function chestMul(C){ return C.hc ? 1.5 : (C.lc ? 0.5 : 1); }   // ★ v5.729.0 我很會 1.2→1.5
   W._lxqChestMul = chestMul;
   function chestRun(){
     var C = S.chest; if(!C || C.run) return; C.run = 1;
@@ -94999,7 +95009,7 @@ window._lxpsChibiHtml = function(name, em, front){
     var nm = C.name === '寶箱怪' ? '📦 寶箱怪' : '🗿 ' + C.name;
     ov.innerHTML = '<div class="cd"><div class="ttl">🔒 ' + esc(T('寶箱上了三道鎖!', '寶箱答題開鎖')) + '</div>'
       + '<div class="sub">' + esc(nm) + T(' 留下的寶箱要答對題目才打得開!答對越多,知識幣越多', ' 留下的寶箱:連答 3 題,答對越多知識幣越多')
-      + (C.hc ? '　<b style="color:#ff9b5c">🔥 我很會 ×1.2</b>' : '') + (C.lc ? '　<b style="color:#9fd0ff">🌱 沒自信 ×0.5</b>' : '') + '</div>'
+      + (C.hc ? '　<b style="color:#ff9b5c">🔥 我很會 ×1.5</b>' : '') + (C.lc ? '　<b style="color:#9fd0ff">🌱 沒自信 ×0.5</b>' : '') + '</div>'
       + '<div class="lk"><span>🔒</span><span>🔒</span><span>🔒</span></div>'
       + '<div class="body"></div>'
       + '<div class="tbl">答對 0／1／2／3 題 ＝ ' + CHEST_TBL.map(function(v){ return Math.round(v * chestMul(C)); }).join('／') + ' 知識幣</div></div>';
