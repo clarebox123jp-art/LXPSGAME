@@ -690,6 +690,7 @@
       if (!obj) return null;   // 交給 _arenaGetDailyState 建立後再合併
       if (cb > (obj.battlesPlayed || 0)) obj.battlesPlayed = cb;
       if (cr > (obj.refreshesUsed || 0)) obj.refreshesUsed = cr;
+      if (c.k != null && isFinite(+c.k) && (typeof obj.carry !== 'number' || +c.k < obj.carry)) obj.carry = Math.max(0, +c.k | 0);   // ★ v5.720.0
       return obj;
     } catch (_) { return obj; }
   }
@@ -705,21 +706,55 @@
       return null;
     }
   }
+  /* ★ v5.720.0(老師 12-11「照建議」)鬥技場場次可累積:每天照樣 3 場,沒打完的留到之後,一天最多 9 場(= 3 + 累積 6)。
+     累積數 k 只在「換日建立今天的紀錄」時用前一筆紀錄算一次:k = min(6, 前一天剩下沒打的場數(含那天的累積) + 中間沒開遊戲的天數×3),
+     之後整天固定;跟雲端 arenaDaily_s 同一天的 k 取「較小」(兩台算出來不一樣時以保守的為準,不會多打)。
+     沒有任何前一筆紀錄(新玩家)⇒ k = 0。window._ARENA_CARRY_OFF = true ⇒ 關閉(一天 3 場)。 */
+  const ARENA_CARRY_MAX = 6;
+  function _dayNum(dk) {
+    try { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(dk || '')); if (!m) return NaN; return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000); } catch (_) { return NaN; }
+  }
+  function _carryFromPrev(prevs) {
+    try {
+      const td = _todayKey(), tn = _dayNum(td);
+      let best = null;
+      (prevs || []).forEach(function (p) {
+        if (!p || typeof p !== 'object') return;
+        const n = _dayNum(p.day); if (!isFinite(n) || n >= tn) return;
+        if (!best || n > best.n) best = { n: n, b: Math.max(0, parseInt(p.b, 10) || 0), k: Math.max(0, parseInt(p.k, 10) || 0) };
+      });
+      if (!best) return 0;
+      const unused = Math.max(0, (ARENA_CONFIG.DAILY_BATTLE_LIMIT + best.k) - best.b);
+      const skipped = Math.max(0, tn - best.n - 1);
+      return Math.min(ARENA_CARRY_MAX, unused + skipped * ARENA_CONFIG.DAILY_BATTLE_LIMIT);   // 那天沒打完的(含那天的累積)＋中間沒開的天
+    } catch (_) { return 0; }
+  }
+  // 今天可以打幾場(3 + 累積,最多 9)
+  window._arenaDailyLimit = function() {
+    try {
+      if (window._ARENA_CARRY_OFF === true) return ARENA_CONFIG.DAILY_BATTLE_LIMIT;
+      const s = window._arenaGetDailyState();
+      return ARENA_CONFIG.DAILY_BATTLE_LIMIT + Math.max(0, Math.min(ARENA_CARRY_MAX, parseInt(s.carry, 10) || 0));
+    } catch (_) { return ARENA_CONFIG.DAILY_BATTLE_LIMIT; }
+  };
   // 存檔用:今天的場次/刷新數(arena.js 還沒載入時 game_adv.js 會沿用 window._arenaDailyCloud,不會把雲端那份洗掉)
   window._arenaDailyForCloud = function() {
     try {
       const td = _todayKey();
-      let b = 0, r = 0;
+      let b = 0, r = 0, k = null;
       try {
         const raw = localStorage.getItem(ARENA_LS_KEY);
         const o = raw ? JSON.parse(raw) : null;
-        if (o && o.day === td) { b = o.battlesPlayed || 0; r = o.refreshesUsed || 0; }
+        if (o && o.day === td) { b = o.battlesPlayed || 0; r = o.refreshesUsed || 0; if (typeof o.carry === 'number') k = o.carry; }
       } catch (_) {}
       const c = window._arenaDailyCloud;
       if (c && c.day === td && (!c.uid || !window._gUserId || c.uid === window._gUserId)) {
         b = Math.max(b, parseInt(c.b, 10) || 0); r = Math.max(r, parseInt(c.r, 10) || 0);
+        if (c.k != null && isFinite(+c.k)) k = (k == null) ? (+c.k) : Math.min(k, +c.k);   // ★ v5.720.0 同一天取較小
       }
-      return JSON.stringify({ day: td, b: b, r: r, uid: window._gUserId || '' });
+      const out = { day: td, b: b, r: r, uid: window._gUserId || '' };
+      if (k != null) out.k = Math.max(0, Math.min(ARENA_CARRY_MAX, k | 0));
+      return JSON.stringify(out);
     } catch (_) { return ''; }
   };
 
@@ -747,10 +782,20 @@
   window._arenaGetDailyState = function() {
     let s = _readDailyState();
     if (!s) {
+      // ★ v5.720.0 換日:先抓前一筆紀錄(本機/雲端,取日期較新的)算場次累積
+      let _carry = 0;
+      try {
+        const _pv = [];
+        try { const _raw = localStorage.getItem(ARENA_LS_KEY); const _o = _raw ? JSON.parse(_raw) : null; if (_o && _o.day) _pv.push({ day: _o.day, b: _o.battlesPlayed || 0, k: _o.carry || 0 }); } catch (_) {}
+        const _c = window._arenaDailyCloud;
+        if (_c && _c.day && (!_c.uid || !window._gUserId || _c.uid === window._gUserId)) _pv.push({ day: _c.day, b: _c.b, k: _c.k });
+        _carry = _carryFromPrev(_pv);
+      } catch (_) { _carry = 0; }
       s = {
         day: _todayKey(),
         battlesPlayed: 0,
         refreshesUsed: 0,
+        carry: _carry,           // ★ v5.720.0 今天多出來的累積場次(0～6)
         wins: 0,
         draws: 0,
         losses: 0,
@@ -800,7 +845,7 @@
       }
     } catch (_eAdm) {}
     const s = window._arenaGetDailyState();
-    return s.battlesPlayed < ARENA_CONFIG.DAILY_BATTLE_LIMIT;
+    return s.battlesPlayed < window._arenaDailyLimit();   // ★ v5.720.0 3 + 累積(最多 9)
   };
 
   // 檢查是否還能刷新(每日 3 次)
@@ -1246,7 +1291,7 @@
     try { _isAdmin = (typeof window._isAdminUser === 'function' && window._isAdminUser()); } catch (_) {}
     return {
       todayBattles: s.battlesPlayed || 0,
-      todayBattleLimit: _isAdmin ? 999 : ARENA_CONFIG.DAILY_BATTLE_LIMIT,
+      todayBattleLimit: _isAdmin ? 999 : window._arenaDailyLimit(),   // ★ v5.720.0
       todayRefreshes: s.refreshesUsed || 0,
       todayRefreshLimit: _isAdmin ? 999 : ARENA_CONFIG.DAILY_REFRESH_LIMIT,
       todayWins: s.wins || 0,

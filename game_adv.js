@@ -19485,6 +19485,7 @@ function advSubmitAnswer(letter, isCorrectOverride) {
   // 支援選項隨機排列後的正確答案判斷
   const isCorrect = (isCorrectOverride !== undefined) ? isCorrectOverride : (letter === q.answer);
   // ★ v5.362.0 各科答對率/答對率排行(答錯也記;龍王戰「全隊同時作答」由房主代結算的那一下不算,避免算成房主個人的作答)
+  try{ if(typeof window._lxqOnAnswer === 'function') window._lxqOnAnswer(!!isCorrect, q, 'boss'); }catch(_eLxqB){}   // ★ v5.720.0 答對幣/連對寶箱(內部只認故事冒險)
   try{ if(window._quizAcc && q && !window._wbTeamQuizSubmitting && !window._wbRelayingRemoteAnswer) window._quizAcc.record(q, isCorrect, 'battle'); }catch(_eQa){}
 
   // ★ 幸運流星沙判斷：若答錯且還有第二機會，先不公布正確答案
@@ -23244,6 +23245,7 @@ async function advShowBattleResult(win) {
     var _osr = document.getElementById('adv-result-stars'); if(_osr) _osr.remove();
     if(win && typeof window._vicStarsMount === 'function'){ var _grEl = document.getElementById('adv-result-grade'); if(_grEl) window._vicStarsMount(_grEl, 'after', window._vicStarsCount(_grEl.textContent || 'B'), 'adv-result-stars', '64px'); }
   }catch(_eVb2){}
+  try{ if(typeof window._lxqResultMount === 'function') window._lxqResultMount(win); }catch(_eLxqR){}   // ★ v5.720.0 這關新答對＋知識之路
   document.getElementById('adv-result-overlay').classList.add('show');
   // ★ v3.13.88 — 結算頁已正常顯示 → 清掉「保證顯示」watchdog(避免多餘的強制顯示)
   try{ if(window._advResultShowWatchdog){ clearTimeout(window._advResultShowWatchdog); window._advResultShowWatchdog = null; } }catch(_){}
@@ -27283,6 +27285,7 @@ async function advStartWinSequence() {
     _bossCoins = Math.round(_battleExpC * 0.3 * _blessMultCoin * _gearGoldMult * _petGoldMult);
   }catch(_coinE){ console.warn('[BOSS 結算金幣] 計算失敗:', _coinE); }
   if(_bossCoins > 0) addKnowledgeCoins(_bossCoins, '收入:BOSS 結算');
+  try{ if(typeof window._lxqBossWin === 'function') window._lxqBossWin(); }catch(_eLxqW){}   // ★ v5.720.0 每日任務「打贏一關」＋我很會首通
   // ★ v5.31.0 — 裝備 Phase 3:冒險 BOSS 裝備掉落 75%(傳說80/神話20;世界BOSS 不走此結算路徑;隨裝備開關,已全員開放)
   try{ if(typeof window._gearTryDrop === 'function') window._gearTryDrop('boss', '[BOSS] '); }catch(_gearBDropE){ console.warn('[裝備BOSS掉落]', _gearBDropE); }
   // ★ 成就：BOSS打倒
@@ -74648,6 +74651,7 @@ function _advMiniQuizTutSkip() {
 function _advMiniQuizSubmit(letter, isCorrect) {
   if(window._miniQuizPhase !== 'asking') return;
   window._miniQuizPhase = 'done';
+  try{ if(typeof window._lxqOnAnswer === 'function') window._lxqOnAnswer(!!isCorrect, window._miniQuizCurrentQ, 'mini'); }catch(_eLxqA){}   // ★ v5.720.0 連對寶箱/這關新答對(要在 record 之前)
   try{ if(window._quizAcc && window._miniQuizCurrentQ) window._quizAcc.record(window._miniQuizCurrentQ, !!isCorrect, 'mini'); }catch(_eQa){}   // ★ v5.362.0 各科答對率
 
   const optDiv = document.getElementById('adv-quiz-options');
@@ -74664,7 +74668,7 @@ function _advMiniQuizSubmit(letter, isCorrect) {
     const _qDiff = (window._miniQuizCurrentQ && window._miniQuizCurrentQ.difficulty) || '普通';
     // ★ v3.14.13(丙)— 龍王的祝福:答題即時知識幣 +25%
     const _blessMultQ = (typeof window._gameBlessingMult === 'function') ? window._gameBlessingMult() : 1.0;
-    const coins = Math.round((_qDiff === '沒自信' ? 3 : _qDiff === '我很會' ? 8 : 5) * _blessMultQ);
+    const coins = (typeof window._lxqCoinFor === 'function' && window._LXQ_OFF !== true) ? window._lxqCoinFor(_qDiff) : Math.round((_qDiff === '沒自信' ? 3 : _qDiff === '我很會' ? 8 : 5) * _blessMultQ);   // ★ v5.720.0 答對 15/25/40(原 3/5/8)
     window._miniQuizTotalCoins = (window._miniQuizTotalCoins||0) + coins;
     // ★ v1.0.20260501.4750 — 答對:本場小怪戰答題計數 +1
     window._miniBattleAnswered = (window._miniBattleAnswered||0) + 1;
@@ -75169,6 +75173,8 @@ function advStartMiniBattle(nextSceneIdx) {
       if(_adventureStage === 'china' && Math.random() < 0.12){
         mobs[Math.floor(Math.random() * mobs.length)] = '貔貅';
       }
+      // ★ v5.720.0 貓空/日本一般小怪戰 5% 混入 1 隻稀有小怪(老師 12-11「照建議只開 5%」)
+      try{ if(typeof window._lxqRareMix === 'function') mobs = window._lxqRareMix(mobs); }catch(_eLxqRm){}
     }
     try{ if(window._RSV) window._RSV.restoreFront(); }catch(_eRsvMb){}   // ★ v5.378.0 新的一場從前鋒開始(後備待命)
     // ★ 玩家隊伍HP全滿
@@ -75747,10 +75753,13 @@ function advFinishMiniBattle(win) {
           if(!mob._chestEscaped) { _showRareMobDefeat('寶箱怪'); try{ _checkMedalDefeat('寶箱怪'); }catch(_){} }
           if(mob._chestEscaped) return; // 逃跑的不給獎勵
           // 寶箱怪：必定大量知識幣（2500~5000）+ 其他掉落(★ v3.14.13 丙:幣吃龍王祝福 +25%)
+          // ★ v5.720.0 寶箱答題開鎖(連答 3 題決定 1500～5000 幣;_LXQ_OFF 或非故事冒險 ⇒ 舊的隨機 2500～5000)
+          if(!(typeof window._lxqChestQueue === 'function' && window._lxqChestQueue('寶箱怪', _miniDrops))){
           const _chestCoins = Math.round((2500 + Math.floor(Math.random() * 2501)) * _blessMultDrop);
           addKnowledgeCoins(_chestCoins, '收入:寶箱怪');
           _miniDrops.push({ icon:'💰', name:`知識幣×${_chestCoins}`, sellPrice:0 });
           log(`💰 [寶箱怪] 掉落知識幣 ${_chestCoins} 枚！`);
+          }
           // 2% 超越極限果實(× 難度倍率)
           if(Math.random() < 0.02 * _dropMult){
             backpackAdd('burst_upgrade_fruit', 1);
@@ -75805,10 +75814,13 @@ function advFinishMiniBattle(win) {
           // ★ v1.0.20260421.2200 — 日本關稀有怪(對應寶箱怪)
           _showRareMobDefeat('行走的二宮尊德像'); try{ _checkMedalDefeat('行走的二宮尊德像'); }catch(_){}
           // 必定大量知識幣（2500~5000）+ 其他掉落
+          // ★ v5.720.0 寶箱答題開鎖(同寶箱怪)
+          if(!(typeof window._lxqChestQueue === 'function' && window._lxqChestQueue('行走的二宮尊德像', _miniDrops))){
           const _chestCoins = 2500 + Math.floor(Math.random() * 2501);
           addKnowledgeCoins(_chestCoins, '收入:二宮尊德像');
           _miniDrops.push({ icon:'💰', name:`知識幣×${_chestCoins}`, sellPrice:0 });
           log(`💰 [行走的二宮尊德像] 掉落知識幣 ${_chestCoins} 枚！`);
+          }
           // 2% 超越極限果實
           if(Math.random() < 0.02 * _dropMult){
             backpackAdd('burst_upgrade_fruit', 1);
@@ -94821,6 +94833,455 @@ window._lxpsChibiHtml = function(name, em, front){
   };
 })();
 // ★★★ v5.575.0 劇情對白立繪 END ★★★
+// ★★★ v5.720.0(暫定)冒險答題回饋(老師 12-11 審視報告裁定「照建議」「不漲價」)START ★★★
+//   ① 寶箱怪/二宮尊德像改「答題開鎖」:打倒後連答 3 題,答對 0/1/2/3 題 = 1500/2500/3750/5000 幣(我很會 ×1.2、沒自信 ×0.5,龍王祝福照乘)。
+//      舊的隨機平均 3750;答對率 85% 約 4400、75% 約 4050(我很會再 ×1.2)⇒ 答得好拿得多。每場用雲端記號 chestLk_<戰鬥編號> 只發一次。
+//   ② 冒險答對一題:沒自信 15/普通 25/我很會 40 幣(原 3/5/8);小怪戰照舊累積到結算,BOSS 戰答對當下入帳。
+//      連續答對 3 題 ⇒ 「知識寶箱」(隨機:知識幣/經驗書/技能書/研磨洗鍊劑/豪華經驗書/水晶),每天最多 10 個(雲端記號 kChest_<日>_<n>)。
+//   ③ 知識之路:答對不同題目(quizUC,跟 2000 題 UR 獎章同一份)每 100 題 🔮×1,每 500 題另給 SSR 自選命星(500/1500/…)或自選至寶召喚卷(1000/2000/…);
+//      發放前用 quizUC.rw.kp<題數> 雲端 transaction 記號(題數夠、沒領過才成功)⇒ 換平板也只發一次。BOSS 結算畫面顯示「這關新答對 N 題」與下一站。
+//   ④ 每日 10 分鐘任務卡:免費召喚＋1 次知識預習＋打贏 1 關冒險 ⇒ 🔮×1＋📖技能書×1(雲端每日記號 dTask)。鬥技場場次可累積(見 arena.js,上限 9)。
+//   ⑤ 我很會首通:有星級的關卡第一次用「我很會」打贏 ⇒ 👑 金框徽章＋🍑超越極限果實×1(雲端一次性記號 hcFirst_<關卡>)。
+//   緊急關閉:window._LXQ_OFF = true(全部回到舊規則;寶箱怪改回舊的 2500～5000 隨機)。
+;(function(){
+  var W = window;
+  var VER = 'v5.720.0';
+  function uid(){ return W._gUserId || ''; }
+  function day(){ try{ if(typeof W._lxpsGetGameDayKey === 'function') return W._lxpsGetGameDayKey(); }catch(_){} return new Date().toISOString().slice(0, 10); }
+  function cute(){ return W._artStyle === 'cute'; }
+  function T(c, p){ return cute() ? c : p; }
+  function toast(m, c, d){ try{ if(typeof _showInGameToast === 'function') _showInGameToast(m, c || '#ffe066', d || 3200); }catch(_){} }
+  function sfx(n, v){ try{ if(typeof playSfx === 'function') playSfx(n, v == null ? 0.6 : v); }catch(_){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]; }); }
+  function lsGet(k, d){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; }catch(_){ return d; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
+  function diffKey(){ try{ return W._lxpsDiffKey(_advPlayerDifficulty); }catch(_){ return '普通'; } }
+  function bless(){ try{ return (typeof W._gameBlessingMult === 'function') ? W._gameBlessingMult() : 1; }catch(_){ return 1; } }
+  function off(){ return W._LXQ_OFF === true; }
+  // 只在故事冒險(貓空/日本/埃及/中國/台灣/考試複習)生效;主線、龍王、鬥技場不算
+  function inAdv(){
+    try{
+      if(typeof _adventureMode === 'undefined' || !_adventureMode) return false;
+      if(typeof _adventureStage !== 'undefined' && (_adventureStage === 'worldboss' || _adventureStage === 'mainstory')) return false;
+      if(W._msRealBattleActive === true || W._wbInWorldBossMode) return false;
+      return true;
+    }catch(_){ return false; }
+  }
+  // 雲端領取記號(game_cloud.js _lxpsClaim):登記名稱給 GM 查詢用
+  function regClaim(){
+    try{
+      var D = W._LXPS_CLAIM_DEFS; if(!D || D.chestLk) return;
+      D.chestLk = { kind:'event', keep:7,  label:'寶箱怪答題開鎖(每場,' + VER + ')' };
+      D.kChest  = { kind:'event', keep:3,  label:'連對 3 題知識寶箱(每天前 10 個,' + VER + ')' };
+      D.dTask   = { kind:'daily',          label:'每日 10 分鐘任務卡(' + VER + ')' };
+      D.hcFirst = { kind:'once',           label:'我很會首通金框徽章(' + VER + ')' };
+    }catch(_){}
+  }
+  async function claim(name, key, kind, keep){
+    regClaim();
+    if(typeof W._lxpsClaim !== 'function' || !uid()) return { error:true, reason:'nouser' };
+    try{ return (await W._lxpsClaim(name, key, { kind:kind, keepDays:keep })) || { error:true }; }catch(_){ return { error:true }; }
+  }
+  var S = W._LXQ = W._LXQ || { st:0, runNew:0 };
+
+  // ════════ 共用 CSS ════════
+  function css(){
+    if(document.getElementById('lxq-css')) return;
+    var st = document.createElement('style'); st.id = 'lxq-css';
+    st.textContent =
+      '#lxq-ov{position:fixed;inset:0;z-index:99990;display:flex;align-items:safe center;justify-content:center;background:rgba(10,6,24,.82);padding:14px;font-family:"M PLUS Rounded 1c","Noto Sans TC",sans-serif;}'
+    + '#lxq-ov .cd{width:min(94vw,640px);max-height:min(94dvh,94vh);overflow-y:auto;box-sizing:border-box;border-radius:20px;padding:16px 18px 14px;text-align:center;color:#fff;'
+    +   'background:linear-gradient(165deg,#3b2a10 0%,#1d1406 100%);border:3px solid #ffcc44;box-shadow:0 0 0 3px #7a4f00 inset,0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(255,200,60,.35);}'
+    + '#lxq-ov .ttl{font-size:clamp(20px,3.2vw,28px);font-weight:900;color:#ffe9a0;text-shadow:0 2px 0 #6a3c00;}'
+    + '#lxq-ov .sub{font-size:clamp(13px,1.8vw,16px);color:#ffe2b0;margin:4px 0 8px;}'
+    + '#lxq-ov .lk{display:flex;justify-content:center;gap:12px;margin:6px 0 10px;}'
+    + '#lxq-ov .lk span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:#2a1d08;border:2px solid #a07a2a;transition:transform .3s,background .3s;}'
+    + '#lxq-ov .lk span.ok{background:#2f7a2a;border-color:#9dff8a;transform:scale(1.12);}'
+    + '#lxq-ov .lk span.ng{background:#6a1d1d;border-color:#ff9a9a;}'
+    + '#lxq-ov .lk span.cur{border-color:#fff;box-shadow:0 0 12px #ffd34d;}'
+    + '#lxq-ov .q{font-size:clamp(17px,2.4vw,23px);font-weight:800;line-height:1.45;margin:6px 4px 10px;text-align:left;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;}'
+    + '#lxq-ov .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;}'
+    + '#lxq-ov .op button{font:inherit;font-size:clamp(15px,2.1vw,20px);font-weight:800;color:#2a1a00;background:linear-gradient(180deg,#fff3c4,#ffd36b);border:2px solid #a8740c;border-radius:12px;padding:10px 8px;cursor:pointer;min-height:48px;touch-action:manipulation;}'
+    + '#lxq-ov .op button.ok{background:linear-gradient(180deg,#c8ffb8,#62d84a);border-color:#2f8a1d;}'
+    + '#lxq-ov .op button.ng{background:linear-gradient(180deg,#ffd0d0,#ff7a7a);border-color:#a02020;}'
+    + '#lxq-ov .op button:disabled{cursor:default;}'
+    + '#lxq-ov .pay{font-size:clamp(26px,4.4vw,40px);font-weight:900;color:#ffe066;text-shadow:0 0 14px rgba(255,200,60,.8);margin:8px 0;}'
+    + '#lxq-ov .tbl{font-size:13px;color:#e8d4a8;margin-top:6px;opacity:.9;}'
+    + '#lxq-ov .bt{font:inherit;font-size:18px;font-weight:900;margin-top:10px;padding:10px 34px;border-radius:999px;border:2px solid #a8740c;background:linear-gradient(180deg,#ffe066,#ffae00);color:#3a2000;cursor:pointer;}'
+    + '#lxq-ov.gold .cd{background:linear-gradient(165deg,#4a3206,#1e1402);}'
+    + '.lxq-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:10px;font-weight:900;color:#4a2a00;background:linear-gradient(180deg,#fff4b8,#ffc93c);border:3px solid #ffd34d;box-shadow:0 0 0 2px #8a5a00,0 0 16px rgba(255,210,60,.7);}'
+    + '#adv-result-kpath{margin:6px auto 4px;max-width:96%;display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;font-size:clamp(15px,1.9vw,19px);font-weight:800;}'
+    + '#adv-result-kpath .p{padding:3px 12px;border-radius:999px;background:rgba(80,160,255,.18);border:1px solid rgba(140,200,255,.6);color:#d8ecff;}'
+    + '#adv-result-kpath .p.n{background:rgba(120,230,150,.18);border-color:rgba(140,240,170,.7);color:#d8ffe0;}'
+    + '#advB-dtask{margin-top:10px;display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:7px 16px;border-radius:12px;background:rgba(10,8,30,.62);border:1.5px solid rgba(255,214,90,.75);'
+    +   'font-size:19px;font-weight:800;color:#fff3c4;max-width:100%;box-sizing:border-box;cursor:pointer;touch-action:manipulation;text-shadow:0 1px 2px #000;}'
+    + '#advB-dtask .i{white-space:nowrap;opacity:.95;} #advB-dtask .i.d{color:#9dff8a;} #advB-dtask .rw{white-space:nowrap;color:#ffe066;}'
+    + '#advB-dtask.ready{border-color:#9dff8a;box-shadow:0 0 12px rgba(150,255,140,.6);animation:lxqPulse 1.2s ease-in-out infinite alternate;}'
+    + '#advB-dtask.done{opacity:.7;border-color:rgba(160,160,160,.6);}'
+    + 'body._mobile-nav-active #advB-dtask{margin-top:5px;padding:4px 10px;font-size:20px;}'
+    + '@keyframes lxqPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}';
+    document.head.appendChild(st);
+  }
+
+  // ════════ 題目:沿用小怪戰題庫(目前科目/年級/難度)＋沒答對過的先出 ════════
+  function pickQs(n){
+    var out = [], ids = {};
+    try{
+      var pool = (typeof _advMiniGetQuizPool === 'function') ? (_advMiniGetQuizPool(typeof _advSceneIdx !== 'undefined' ? _advSceneIdx : 0) || []) : [];
+      if(!pool.length && typeof _advSessionQuestions !== 'undefined' && Array.isArray(_advSessionQuestions)) pool = _advSessionQuestions.slice();
+      pool = pool.filter(function(q){ return q && q.question && (q.options || q.A) && q.answer; });
+      var cand = (typeof _lxpsQUnseen === 'function') ? _lxpsQUnseen(pool) : pool;
+      if(!cand || cand.length < n) cand = pool;
+      cand = cand.slice();
+      for(var i = cand.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
+      for(var k = 0; k < cand.length && out.length < n; k++){ if(!ids[cand[k].id]){ ids[cand[k].id] = 1; out.push(cand[k]); } }
+    }catch(_){}
+    return out;
+  }
+  function optsOf(q){
+    var raw = q.options || [q.A, q.B, q.C, q.D].filter(Boolean);
+    var f = (typeof _filterOptionsByDifficulty === 'function') ? _filterOptionsByDifficulty(raw, q.answer, (typeof _advPlayerDifficulty !== 'undefined' ? _advPlayerDifficulty : '普通')) : { options: raw, correctIdx: ['A','B','C','D'].indexOf(q.answer) };
+    var arr = f.options.map(function(t, i){ return { t:t, ok: i === f.correctIdx }; });
+    for(var i = arr.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var x = arr[i]; arr[i] = arr[j]; arr[j] = x; }
+    return arr;
+  }
+
+  // ════════ ① 寶箱怪答題開鎖 ════════
+  var CHEST_TBL = [1500, 2500, 3750, 5000];
+  W._lxqChestTbl = CHEST_TBL;
+  // 舊結算呼叫:回傳 true = 已改走答題開鎖(呼叫端不要再發舊的隨機幣);false = 照舊
+  W._lxqChestQueue = function(mobName, drops){
+    try{
+      if(off() || !inAdv()) return false;
+      var bid = W._advCurrentBattleId || ('t' + Date.now().toString(36));
+      var _dk = diffKey();
+      S.chest = { name: mobName, bid: String(bid), hc: _dk === '我很會', lc: _dk === '沒自信', bl: bless(), at: Date.now() };
+      if(Array.isArray(drops)) drops.push({ icon:'🔒', name: T('寶箱上鎖了!答題開鎖 1500～5000 知識幣', '寶箱答題開鎖:1500～5000 知識幣'), sellPrice:0 });
+      // 等小怪結算畫面出來再開鎖(最多等 10 秒;沒等到也照開)
+      var t0 = Date.now();
+      (function wait(){
+        var el = document.getElementById('adv-mini-result');
+        var shown = !!(el && el.classList && el.classList.contains('show'));
+        if(shown || Date.now() - t0 > 10000) setTimeout(chestRun, 700); else setTimeout(wait, 250);
+      })();
+      return true;
+    }catch(e){ try{ console.warn('[' + VER + ' 寶箱開鎖] 排程失敗,改回舊規則', e); }catch(_){} return false; }
+  };
+  // 難度倍率:我很會 ×1.2、沒自信 ×0.5(老師 12-11「沒自信難度的寶箱獎勵要減半」,同沒自信掉寶一律一半)
+  function chestMul(C){ return C.hc ? 1.2 : (C.lc ? 0.5 : 1); }
+  W._lxqChestMul = chestMul;
+  function chestRun(){
+    var C = S.chest; if(!C || C.run) return; C.run = 1;
+    css();
+    var qs = pickQs(3);
+    var ov = document.createElement('div'); ov.id = 'lxq-ov';
+    var nm = C.name === '寶箱怪' ? '📦 寶箱怪' : '🗿 ' + C.name;
+    ov.innerHTML = '<div class="cd"><div class="ttl">🔒 ' + esc(T('寶箱上了三道鎖!', '寶箱答題開鎖')) + '</div>'
+      + '<div class="sub">' + esc(nm) + T(' 留下的寶箱要答對題目才打得開!答對越多,知識幣越多', ' 留下的寶箱:連答 3 題,答對越多知識幣越多')
+      + (C.hc ? '　<b style="color:#ff9b5c">🔥 我很會 ×1.2</b>' : '') + (C.lc ? '　<b style="color:#9fd0ff">🌱 沒自信 ×0.5</b>' : '') + '</div>'
+      + '<div class="lk"><span>🔒</span><span>🔒</span><span>🔒</span></div>'
+      + '<div class="body"></div>'
+      + '<div class="tbl">答對 0／1／2／3 題 ＝ ' + CHEST_TBL.map(function(v){ return Math.round(v * chestMul(C)); }).join('／') + ' 知識幣</div></div>';
+    document.body.appendChild(ov);
+    sfx('sfx-gentle', 0.7);
+    var locks = ov.querySelectorAll('.lk span'), body = ov.querySelector('.body');
+    var ok = 0, i = 0;
+    function next(){
+      if(i >= 3 || i >= qs.length){ return finish(); }
+      locks.forEach(function(l, k){ l.classList.toggle('cur', k === i); });
+      var q = qs[i], arr = optsOf(q), done = false;
+      body.innerHTML = '<div class="q"></div><div class="op"></div>';
+      var qEl = body.querySelector('.q'); qEl.textContent = (i + 1) + '. ' + q.question;
+      try{ if(typeof W._lxpsQuizMediaApply === 'function') W._lxpsQuizMediaApply(qEl, q); }catch(_){}
+      var op = body.querySelector('.op');
+      if(arr.length <= 2) op.style.gridTemplateColumns = '1fr';
+      arr.forEach(function(o){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = o.t;
+        b.onclick = function(){
+          if(done) return; done = true;
+          var good = !!o.ok;
+          op.querySelectorAll('button').forEach(function(x, k){ x.disabled = true; if(arr[k].ok) x.classList.add('ok'); });
+          if(!good) b.classList.add('ng');
+          locks[i].textContent = good ? '🔓' : '❌'; locks[i].classList.remove('cur'); locks[i].classList.add(good ? 'ok' : 'ng');
+          if(good) ok++;
+          sfx(good ? 'sfx-quiz-correct' : 'sfx-quiz-wrong', 0.6);
+          try{ if(W._quizAcc && typeof W._quizAcc.record === 'function') W._quizAcc.record(q, good, 'chest'); }catch(_){}
+          try{ W._lxqOnAnswer(good, q, 'chest'); }catch(_){}
+          i++; setTimeout(next, good ? 650 : 1300);
+        };
+        op.appendChild(b);
+      });
+    }
+    async function finish(){
+      if(!qs.length) ok = 1;   // 題庫讀不到(極少見)⇒ 視同答對 1 題,不讓學生吃虧
+      var amt = Math.round(CHEST_TBL[Math.min(3, ok)] * chestMul(C) * (C.bl || 1));
+      body.innerHTML = '<div class="sub">' + T('打開中…', '開鎖中…') + '</div>';
+      var r = await claim('chestLk', C.bid, 'event', 7);
+      var paid = false;
+      if(r && r.already){
+        body.innerHTML = '<div class="sub">' + T('這個寶箱已經打開過了喔', '這個寶箱已經領過了') + '</div>';
+      } else {
+        // 雲端記號成功 ⇒ 發;網路不穩(error)也照發(戰鬥編號本機已結算過,同一場不會再進來),只記 log
+        if(!(r && r.ok)) try{ console.warn('[' + VER + ' 寶箱開鎖] 雲端記號沒成功,照發一次', r); }catch(_){}
+        try{ addKnowledgeCoins(amt, '收入:寶箱怪答題開鎖(答對' + ok + '/3)'); paid = true; }catch(e){ try{ console.warn('[寶箱開鎖] 發幣失敗', e); }catch(_){} }
+        sfx('sfx-coin', 0.7); body.innerHTML = '<div class="pay">💰 +' + amt.toLocaleString() + '</div><div class="sub">' + T('答對 ' + ok + ' 題,寶箱打開了!', '答對 ' + ok + '/3 題') + '</div>';
+        sfx('sfx-powerup', 0.7);
+      }
+      var bt = document.createElement('button'); bt.className = 'bt'; bt.type = 'button'; bt.textContent = T('收下!', '確定');
+      bt.onclick = function(){ ov.remove(); };
+      body.appendChild(bt);
+      S.chest = null;
+      if(paid){ try{ if(typeof gameCloudSave === 'function'){ var p = gameCloudSave(); if(p && p.catch) p.catch(function(){}); } }catch(_){} }
+    }
+    if(!qs.length){ finish(); return; }
+    next();
+  }
+
+  // ════════ ⑨ 一般小怪戰 5% 混入稀有小怪(貓空:寶箱怪/小惡魔;日本:二宮尊德像/座敷童子)════════
+  W._lxqRareMix = function(mobs){
+    try{
+      if(off() || !Array.isArray(mobs) || !mobs.length) return mobs;
+      var stg = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
+      var pair = stg === 'maokong' ? ['寶箱怪', '小惡魔'] : (stg === 'japan' ? ['行走的二宮尊德像', '座敷童子'] : null);
+      if(!pair || Math.random() >= 0.05) return mobs;
+      mobs[Math.floor(Math.random() * mobs.length)] = pair[Math.random() < 0.5 ? 0 : 1];
+    }catch(_){}
+    return mobs;
+  };
+
+  // ════════ ② 答對知識幣＋連對知識寶箱 ════════
+  W._LXQ_COIN = { '沒自信':15, '普通':25, '我很會':40 };
+  W._lxqCoinFor = function(qDiff){ var k = String(qDiff || ''); k = k.indexOf('沒自信') === 0 ? '沒自信' : (k.indexOf('我很會') === 0 ? '我很會' : (k ? '普通' : diffKey())); return Math.round((W._LXQ_COIN[k] || 25) * bless()); };
+  var KCHEST = [
+    { w:35, f:function(){ var c = Math.round(150 * bless()); addKnowledgeCoins(c, '收入:知識寶箱'); return '💰 知識幣 ×' + c; } },
+    { w:25, f:function(){ backpackAdd('hero_exp_book_deluxe', 1, '知識寶箱'); return '📕 精裝經驗書 ×1'; } },
+    { w:18, f:function(){ backpackAdd('skill_upgrade_book', 1, '知識寶箱'); return '📖 技能升級書 ×1'; } },
+    { w:12, f:function(){ var g = Math.random() < 0.5; backpackAdd(g ? 'gear_grind_agent' : 'gear_reroll_agent', 1, '知識寶箱'); return g ? '🧪 裝備研磨劑 ×1' : '🎲 裝備洗鍊劑 ×1'; } },
+    { w:7,  f:function(){ backpackAdd('hero_exp_book_premium', 1, '知識寶箱'); return '📚 豪華經驗書 ×1'; } },
+    { w:3,  f:function(){ backpackAdd('summon_crystal', 1, '知識寶箱'); return '🔮 召喚水晶 ×1'; } }
+  ];
+  W._lxqKChestTbl = KCHEST;
+  var KCHEST_MAX = 10;
+  async function kChestOpen(){
+    if(!uid()) return;
+    var dk = day(), lk = 'lxps_kchest_' + uid(), st = lsGet(lk, {});
+    if(st.d !== dk) st = { d: dk, n: 1 };
+    if(st.n > KCHEST_MAX){ toast(T('🎁 今天的 10 個知識寶箱都拿過了,明天再來!', '🎁 今日知識寶箱已達 10 個'), '#ffcc88', 2600); return; }
+    var got = false;
+    while(st.n <= KCHEST_MAX){
+      var r = await claim('kChest', dk.replace(/-/g, '') + '_' + st.n, 'event', 3);
+      if(r && r.ok){ got = true; st.n++; break; }
+      if(r && r.already){ st.n++; continue; }
+      break;   // 網路不穩 ⇒ 這次不發(不吃掉額度,下次連對再試)
+    }
+    lsSet(lk, st);
+    if(!got) return;
+    var tot = 0; KCHEST.forEach(function(x){ tot += x.w; });
+    var r2 = Math.random() * tot, pick = KCHEST[0];
+    for(var i = 0; i < KCHEST.length; i++){ r2 -= KCHEST[i].w; if(r2 < 0){ pick = KCHEST[i]; break; } }
+    var txt = '';
+    try{ txt = pick.f(); }catch(e){ try{ console.warn('[知識寶箱] 發放失敗', e); }catch(_){} }
+    sfx('sfx-powerup', 0.6);
+    toast('🎁 ' + T('連對 3 題!知識寶箱:', '連對 3 題・知識寶箱:') + txt + '(今天 ' + (st.n - 1) + '/' + KCHEST_MAX + ')', '#ffe066', 3600);
+  }
+  // 每答一題(小怪戰/寵物題/BOSS 戰/寶箱開鎖)。src:'mini'|'boss'|'chest'
+  W._lxqOnAnswer = function(ok, q, src){
+    try{
+      if(off() || !inAdv()) return;
+      // 這關新答對(還沒答對過的題)— 要在 _quizAcc.record 之前判斷
+      if(ok && q && W._quizAcc && typeof W._quizAcc.seenHas === 'function' && !W._quizAcc.seenHas(q)) S.runNew = (S.runNew || 0) + 1;
+      if(ok && src === 'boss'){
+        var c = W._lxqCoinFor(q && q.difficulty);
+        try{ addKnowledgeCoins(c, '收入:答對題目'); }catch(_){}
+        try{ if(typeof bannerFX === 'function') bannerFX(null, '💰 答對 +' + c + ' 知識幣', '#ffe066', 1200); }catch(_){}
+      }
+      if(ok){ S.st = (S.st || 0) + 1; if(S.st >= 3){ S.st = 0; kChestOpen(); } }
+      else S.st = 0;
+    }catch(_){}
+  };
+
+  // ════════ ③ 知識之路(答對不同題目里程碑)════════
+  W._lxqPathReward = function(k){ return { cry:1, big: (k % 500 === 0) ? ((k / 500) % 2 === 1 ? 'ssr' : 'tre') : '' }; };
+  function pathNext(n){ var k = (Math.floor(n / 100) + 1) * 100; var r = W._lxqPathReward(k); return { k:k, need:k - n, txt: r.big === 'ssr' ? '🔮＋✨SSR 自選命星' : (r.big === 'tre' ? '🔮＋💠自選至寶卷' : '🔮') }; }
+  W._lxqPathNext = pathNext;
+  async function pathCheck(n){
+    if(off() || !uid() || !(n >= 100)) return;
+    if(S.pathBusy) return;
+    if(!W._quizAcc || typeof W._quizAcc.claimUc !== 'function') return;
+    S.pathBusy = true;
+    var me = uid(), lk = 'lxps_kpath_' + me, done = lsGet(lk, {}), got = [];
+    try{
+      for(var k = 100; k <= Math.min(n, 6000); k += 100){
+        if(done[k]) continue;
+        if(uid() !== me) break;
+        var r = await W._quizAcc.claimUc('kp' + k, k);
+        if(uid() !== me) break;
+        if(r && r.ok){
+          var rw = W._lxqPathReward(k), src = '知識之路' + k + '題';
+          try{ backpackAdd('summon_crystal', 1, src); }catch(_){}
+                    if(rw.big === 'ssr'){ try{ if(typeof W._cstGrantPick === 'function') W._cstGrantPick('SSR', 1, src); }catch(_){} }
+          if(rw.big === 'tre'){
+            try{ backpackAdd('summon_ticket_treasure_pick', 1, src); }catch(_){}
+            try{ if(typeof W._lxpsLogExtraTicketGrant === 'function') W._lxpsLogExtraTicketGrant('summon_ticket_treasure_pick', 'kpath:' + k); }catch(_){}
+          }
+          got.push({ k:k, big:rw.big }); done[k] = Date.now();
+        } else if(r && r.already){ done[k] = 1; }
+        else break;   // 題數還沒到(雲端)或網路不穩 ⇒ 停,下次答題送出後再試
+      }
+    }catch(e){ try{ console.warn('[' + VER + ' 知識之路]', e); }catch(_){} }
+    lsSet(lk, done);
+    S.pathBusy = false;
+    if(got.length){
+      sfx('sfx-powerup', 0.8);
+      var nS = got.filter(function(g){ return g.big === 'ssr'; }).length, nT = got.filter(function(g){ return g.big === 'tre'; }).length;
+      var msg = (got.length === 1 ? got[0].k + ' 題' : got[0].k + '～' + got[got.length - 1].k + ' 題(' + got.length + ' 站)')
+        + ':🔮×' + got.length + (nS ? '＋✨SSR 自選命星×' + nS : '') + (nT ? '＋💠自選至寶召喚卷×' + nT : '');
+      toast('🛤️ ' + T('知識之路到站!', '知識之路里程碑 ') + msg, '#9fe8ff', 5200);
+      try{ if(typeof gameCloudSave === 'function'){ var p = gameCloudSave(); if(p && p.catch) p.catch(function(){}); } }catch(_){}
+    }
+  }
+  W._lxqPathCheck = pathCheck;
+  // 接在 2000 題 UR 獎章檢查後面(雲端題數更新時 game_cloud.js 會呼叫 _quizUcCheck)
+  (function wrapUc(tries){
+    if(typeof W._quizUcCheck === 'function' && !W._quizUcCheck._lxq){
+      var orig = W._quizUcCheck;
+      W._quizUcCheck = async function(n){ try{ await orig.apply(this, arguments); }finally{ try{ pathCheck(n); }catch(_){} } };
+      W._quizUcCheck._lxq = 1;
+      return;
+    }
+    if((tries || 0) < 40) setTimeout(function(){ wrapUc((tries || 0) + 1); }, 500);
+  })(0);
+  // BOSS 結算畫面:這關新答對 N 題＋知識之路下一站(＋我很會首通徽章)
+  W._lxqResultMount = function(win){
+    try{
+      var old = document.getElementById('adv-result-kpath'); if(old) old.remove();
+      if(off() || !win || !inAdv()) return;
+      var body = document.getElementById('adv-result-body'); if(!body) return;
+      css();
+      var n = 0; try{ n = (W._quizAcc && typeof W._quizAcc.seenCount === 'function') ? W._quizAcc.seenCount() : (W._quizUcN || 0); }catch(_){}
+      var nx = pathNext(n), nw = S.runNew || 0;
+      var el = document.createElement('div'); el.id = 'adv-result-kpath';
+      el.innerHTML = '<span class="p n">📚 ' + T('這關新學會 ', '這關新答對 ') + nw + ' 題</span>'
+        + '<span class="p">🛤️ 知識之路 ' + n + ' 題・再 ' + nx.need + ' 題 → ' + nx.txt + '</span>'
+        + (hcHas(hcKey()) ? '<span class="lxq-badge">👑 我很會首通</span>' : '');
+      var vb = document.getElementById('adv-result-vicbar');
+      if(vb && vb.parentNode === body) body.insertBefore(el, vb); else body.appendChild(el);
+      S.runNew = 0;
+    }catch(_){}
+  };
+
+  // ════════ ⑤ 我很會首通金框徽章 ════════
+  function hcKey(){
+    try{
+      var stg = (typeof _adventureStage !== 'undefined' && _adventureStage) || '';
+      if(!stg) return '';
+      var id = '';
+      if(stg === 'taiwan') id = W._advSelectedTaiwanBoss || '';
+      else if(W._currentBossVariantInfo && W._currentBossVariantInfo.id) id = W._currentBossVariantInfo.id;
+      return stg + '_' + (id || 'main');
+    }catch(_){ return ''; }
+  }
+  function hcMap(){ return lsGet('lxps_hcfirst_' + uid(), {}); }
+  function hcHas(k){ return !!(k && hcMap()[k]); }
+  W._lxqHcHas = hcHas; W._lxqHcKey = hcKey;
+  async function hcFirst(){
+    if(off() || !uid()) return;
+    if(diffKey() !== '我很會') return;
+    var band = 'old'; try{ band = W._lxpsConfBandOf(); }catch(_){}
+    if(band === 'old') return;   // 沒有星級的關卡不算
+    var k = hcKey(); if(!k) return;
+    var m = hcMap(); if(m[k]) return;
+    var r = await claim('hcFirst', k, 'once');
+    m = hcMap();
+    if(r && r.already){ m[k] = 1; lsSet('lxps_hcfirst_' + uid(), m); return; }
+    if(!(r && r.ok)) return;   // 網路不穩 ⇒ 下次再打贏再試
+    m[k] = Date.now(); lsSet('lxps_hcfirst_' + uid(), m);
+    try{ backpackAdd('burst_upgrade_fruit', 1, '我很會首通・' + k); }catch(_){}
+    css();
+    var nm = ''; try{ var sc = W._lxpsStarScoreNow(); nm = (sc && sc[2]) || ''; }catch(_){}
+    var ov = document.createElement('div'); ov.id = 'lxq-ov'; ov.className = 'gold';
+    ov.innerHTML = '<div class="cd"><div class="ttl">👑 ' + T('我很會・第一次打贏!', '我很會首通達成') + '</div>'
+      + '<div style="margin:12px 0"><span class="lxq-badge" style="font-size:22px;padding:8px 22px">👑 ' + esc(nm || '這一關') + '・我很會首通</span></div>'
+      + '<div class="sub">' + T('金框徽章會一直留在這關的結算畫面上!', '金框徽章已記錄在這一關') + '</div>'
+      + '<div class="pay" style="font-size:26px">🍑 超越極限果實 ×1</div>'
+      + '<button type="button" class="bt">' + T('太棒了!', '確定') + '</button></div>';
+    ov.querySelector('.bt').onclick = function(){ ov.remove(); };
+    document.body.appendChild(ov);
+    sfx('sfx-powerup', 0.8);
+  }
+  // 難度選單小字:我很會加註首通狀態
+  (function wrapLabel(tries){
+    if(typeof W._lxpsConfLabel === 'function' && !W._lxpsConfLabel._lxq){
+      var o = W._lxpsConfLabel;
+      W._lxpsConfLabel = function(diff, bossId){
+        var s = o.apply(this, arguments);
+        try{
+          if(!off() && W._lxpsDiffKey(diff) === '我很會' && W._lxpsConfBandOf(bossId) !== 'old'){
+            var k = hcKey(); s += hcHas(k) ? '・👑首通已拿到' : '・👑首通送🍑';
+          }
+        }catch(_){}
+        return s;
+      };
+      W._lxpsConfLabel._lxq = 1; return;
+    }
+    if((tries || 0) < 40) setTimeout(function(){ wrapLabel((tries || 0) + 1); }, 500);
+  })(0);
+
+  // ════════ ④ 每日 10 分鐘任務卡 ════════
+  var TASKS = [ { k:'sm', t:'免費召喚', ic:'🔮' }, { k:'pv', t:'知識預習', ic:'📘' }, { k:'adv', t:'打贏一關', ic:'⚔️' } ];
+  function dtKey(){ return 'lxps_dtask_' + uid(); }
+  function dtState(){ var s = lsGet(dtKey(), {}); if(s.d !== day()) s = { d: day() }; return s; }
+  W._lxqDailyMark = function(k){
+    try{ if(off() || !uid()) return; var s = dtState(); if(s[k]) return; s[k] = Date.now(); lsSet(dtKey(), s); dtRender(); }catch(_){}
+  };
+  function smDone(){ try{ return typeof _isDailyFreeSummonAvailable === 'function' && !_isDailyFreeSummonAvailable(); }catch(_){ return false; } }
+  function dtRender(){
+    try{
+      var info = document.getElementById('advB-info');
+      var el = document.getElementById('advB-dtask');
+      if(off() || !info || !uid()){ if(el) el.remove(); return; }
+      css();
+      var s = dtState();
+      if(smDone() && !s.sm){ s.sm = Date.now(); lsSet(dtKey(), s); }
+      var n = 0; TASKS.forEach(function(t){ if(s[t.k]) n++; });
+      var h = '<span class="i">📋 ' + T('今日任務', '今日 10 分鐘任務') + ' ' + n + '/3</span>';
+      TASKS.forEach(function(t){ h += '<span class="i' + (s[t.k] ? ' d' : '') + '">' + (s[t.k] ? '✅' : '⬜') + t.t + '</span>'; });
+      h += '<span class="rw">' + (s.rw ? '🎉 已領' : (n >= 3 ? '👉 點我領 🔮×1＋📖×1' : '→ 🔮×1＋📖×1')) + '</span>';
+      if(!el){ el = document.createElement('div'); el.id = 'advB-dtask'; el.onclick = dtClaim; info.appendChild(el); }
+      else if(el.parentNode !== info) info.appendChild(el);
+      if(el._h !== h){ el._h = h; el.innerHTML = h; }
+      el.classList.toggle('ready', n >= 3 && !s.rw);
+      el.classList.toggle('done', !!s.rw);
+    }catch(_){}
+  }
+  W._lxqDailyRender = dtRender;
+  async function dtClaim(ev){
+    try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(_){}
+    var s = dtState();
+    if(s.rw){ toast(T('今天的任務獎勵已經領過了,明天 8:00 再來!', '今日任務獎勵已領取'), '#cfe8ff', 2400); return; }
+    var miss = TASKS.filter(function(t){ return !s[t.k]; }).map(function(t){ return t.ic + t.t; });
+    if(miss.length){ toast(T('還差:', '尚未完成:') + miss.join('、') + T(',做完就能領 🔮×1＋📖×1!', ' ⇒ 完成可領 🔮×1＋📖×1'), '#ffe2a0', 3200); return; }
+    if(S.dtBusy) return; S.dtBusy = true;
+    var r = (typeof W._fbClaimDaily === 'function') ? await W._fbClaimDaily('dTask', day()).catch(function(){ return { error:true }; }) : await claim('dTask', day(), 'daily');
+    S.dtBusy = false;
+    s = dtState();
+    if(r && r.already){ s.rw = Date.now(); lsSet(dtKey(), s); dtRender(); toast(T('今天的任務獎勵已經領過了(可能在別台)', '今日任務獎勵已領取(其他裝置)'), '#cfe8ff', 2600); return; }
+    if(!(r && r.ok)){ toast('📶 ' + T('網路不穩,還沒領到,請再按一次', '網路不穩,請再試一次'), '#ff8844', 2600); return; }
+    try{ backpackAdd('summon_crystal', 1, '每日任務卡'); backpackAdd('skill_upgrade_book', 1, '每日任務卡'); }catch(_){}
+    s.rw = Date.now(); lsSet(dtKey(), s); dtRender();
+    sfx('sfx-powerup', 0.8);
+    toast('🎉 ' + T('今日任務完成!🔮 召喚水晶 ×1＋📖 技能升級書 ×1', '今日任務完成:🔮×1、📖×1'), '#9dff8a', 3600);
+    try{ if(typeof gameCloudSave === 'function'){ var p = gameCloudSave(); if(p && p.catch) p.catch(function(){}); } }catch(_){}
+  }
+  setInterval(function(){ try{ var ov = document.getElementById('adventure-overlay'); if(ov && ov.classList.contains('advB') && ov.offsetParent !== null) dtRender(); }catch(_){} }, 1500);
+
+  // BOSS 勝利結算(advStartWinSequence 發完 BOSS 知識幣後呼叫):任務「打贏一關」＋我很會首通
+  W._lxqBossWin = function(){
+    try{ if(off() || !inAdv()) return; W._lxqDailyMark('adv'); hcFirst(); }catch(_){}
+  };
+})();
+// ★★★ v5.720.0(暫定)冒險答題回饋 END ★★★
+
 window._advSystemReady = true;
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_adv.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */

@@ -92249,6 +92249,7 @@ window._showPreviewPage = function(stage, focusSectionId){
           // 結算 + 統計更新(只在這次結算時做一次)
           if(!_quizState._settled){
             _quizState._settled = true;
+            try{ if(typeof window._lxqDailyMark === 'function') window._lxqDailyMark('pv'); }catch(_eLxqPv){}   // ★ v5.720.0 每日任務「知識預習」
             try{
               _medalStats.previewTotalCompleted = (_medalStats.previewTotalCompleted||0) + 1;
               if(allCorrect){
