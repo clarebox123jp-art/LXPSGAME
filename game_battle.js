@@ -80151,13 +80151,21 @@ function _lxpsConfirmOwnHero(name){
     if(typeof _getHeroRarity === 'function' && _getHeroRarity(name) === 'UR'){
       var _hs = []; try{ var _r0 = localStorage.getItem('adv_hero_unlock_history'); _hs = _r0 ? JSON.parse(_r0) : []; if(!Array.isArray(_hs)) _hs = []; }catch(_){ _hs = []; }
       var _ownReal = _hs.some(function(e){ return e && e.name === name && String(e.uid || '').slice(0, 12) === _u12
-        && ['player_confirmed','admin_delete','audit_error_recovered','migration_seal','legacy_grandfather','legacy_owned','seen'].indexOf(String(e.source || '')) < 0; });
+        && ['player_confirmed','admin_delete','audit_error_recovered','migration_seal','legacy_grandfather','legacy_owned','seen','pend'].indexOf(String(e.source || '')) < 0; });
       if(!_ownReal){
         try{ if(typeof _showInGameToast === 'function') _showInGameToast('UR 英雄只能由老師發放,這隻查不到你的取得紀錄,請找老師確認。', '#ffcc66', 3600); }catch(_){}
         return false;
       }
     }
   }catch(_eUr){}
+  /* ★ v5.726.0 丙(柯禹安案)— SSR 防線暫扣中的 SSR(沒有取得紀錄就出現在清單裡)也不能自己按「這是我的」認領,要老師查證 */
+  try{
+    if(typeof window._lxpsSSRPendingNow === 'function' && window._lxpsSSRPendingNow(name)){
+      try{ if(typeof _showInGameToast === 'function') _showInGameToast('這隻 SSR 查不到你的取得紀錄,已通知老師確認;老師確認後會自動恢復。', '#ffcc66', 3600); }catch(_){}
+      try{ if(typeof window._lxpsSSRGuardReport === 'function') window._lxpsSSRGuardReport([name]); }catch(_){}
+      return false;
+    }
+  }catch(_eSsr){}
   var _entry = { name: name, at: Date.now(), source: 'player_confirmed', uid: _u12 };
   try{
     var _raw = localStorage.getItem('adv_hero_unlock_history');

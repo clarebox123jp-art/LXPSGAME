@@ -2427,7 +2427,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.744.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.746.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2489,8 +2489,11 @@ function leaveVault(){S0.x=L.vpos.x;S0.y=L.vpos.y+56;S0.gh=hAt(S0.x,S0.y-4);S0.i
 function banner(a,b){const e=$('banner');e.innerHTML='<b>'+a+'</b>'+(b?'<small>'+b+'</small>':'');e.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>e.style.opacity=0,2600)}
 const SEED_P={mob:.03,elite:.12,boss:.3};
 function weekKey(){const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil(((t-y0)/864e5+1)/7)).padStart(2,'0')}
-function weekBuy(){try{const o=JSON.parse(localStorage.getItem('mzrg_week')||'{}');return o.wk===weekKey()?o.n:0}catch(e){return 0}}
-function weekBuyAdd(){try{localStorage.setItem('mzrg_week',JSON.stringify({wk:weekKey(),n:weekBuy()+1}))}catch(e){}}
+/* ★ v5.726.0 補完(大對抗「全部 100% 存檔內容都加防線」):每日委託進度、每週種子購買次數原本是「整台平板共用」⇒ 共用平板 B 會接到 A 的進度/已領取記號
+   (B 的每日獎勵被吞、或拿 A 的進度領獎)。改成每個帳號自己一份(鍵名加帳號代號);訪客/試玩照舊。舊的整台共用那份由更新後第一位打開迷宮的帳號接手一次。 */
+function mzUK(base){let u='';try{const i=BR&&BR.info&&BR.info();if(i&&i.uid&&!TRIAL)u=String(i.uid)}catch(e){}if(!u)return base;const k=base+'_'+u;try{if(localStorage.getItem(k)==null){const old=localStorage.getItem(base);if(old!=null){localStorage.setItem(k,old);localStorage.removeItem(base)}}}catch(e){}return k}
+function weekBuy(){try{const o=JSON.parse(localStorage.getItem(mzUK('mzrg_week'))||'{}');return o.wk===weekKey()?o.n:0}catch(e){return 0}}
+function weekBuyAdd(){try{localStorage.setItem(mzUK('mzrg_week'),JSON.stringify({wk:weekKey(),n:weekBuy()+1}))}catch(e){}}
 function gainSeed(why,mx){mx=mx||2;if(S0&&S0.tut||FREE)return;   /* ★ v5.719.0 ★3 種子只給動腦來源(mx=3)：寶箱怪答對、解謎石台全解、寶物庫；打怪/BOSS/商店最多 ★2 */const S=S0;const got=st=>{if(!st||!S)return;S.gotSeeds.push(st);addTxt(S0.x,S0.y-120,'得到秘林種子！','#9be38a',1);advSfx('sfx-medal-unlock',.8);toast(why+'掉出一顆秘林種子 '+'★'.repeat(st)+'（已放進背包）',3000)};
  if(PAY){try{BR.gainSeed(why,mx).then(got).catch(()=>{})}catch(e){}return}
  const st=Math.min(mx,rollStar());seedInv=seedsGet();seedInv[st-1]++;seedsSet(seedInv);got(st)}
@@ -2755,8 +2758,8 @@ function wqSettle(){if(!S0||!S0.wq)return[];const L2=[];S0.wq.list.forEach(w=>{c
   const r=wqDone(w)?.6:.4*w.p/w.need,kc=Math.round(WQ_RW.kc*r/5)*5;if(!S0.wq.set&&kc>0)S0.F.kc+=kc;L2.push('📜 委託「'+D.t+'」：'+(wqDone(w)?'做完了但忘記回報':'進度 '+w.p+'/'+w.need)+(kc>0?' → 安慰獎【正式】知識幣 +'+kc:'（沒有進度，下次加油）'))});S0.wq.set=1;return L2}
 function questInit(){const ks=Object.keys(QPOOL).sort(()=>Math.random()-.5).slice(0,3);S0.quests=ks.map(id=>({id,n:QPOOL[id].n(),done:0}));S0._dq={kill:S0.kills||0,chest:S0.opened||0,quiz:S0.qOk||0,boss:0}}
 function dayKey(){try{if(BR&&BR.day)return String(BR.day())}catch(e){}const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
-function dqGet(){const k=dayKey();let o=null;try{o=JSON.parse(localStorage.getItem('mzrg_daily')||'null')}catch(e){}if(!o||o.d!==k){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;o={d:k,i:h%DQ.length,p:0,c:0}}return o}
-function dqSet(o){try{localStorage.setItem('mzrg_daily',JSON.stringify(o))}catch(e){}}
+function dqGet(){const k=dayKey();let o=null;try{o=JSON.parse(localStorage.getItem(mzUK('mzrg_daily'))||'null')}catch(e){}if(!o||o.d!==k){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;o={d:k,i:h%DQ.length,p:0,c:0}}return o}
+function dqSet(o){try{localStorage.setItem(mzUK('mzrg_daily'),JSON.stringify(o))}catch(e){}}
 function questTick(){if(!S0||S0.tut||!S0.quests)return;
  S0.quests.forEach(q=>{if(q.done)return;const Q=QPOOL[q.id];if(!Q||Q.g()<q.n)return;q.done=1;S0.coins+=30;S0.F.kc+=10;advSfx('sfx-level-up',.5);toast('✅ 任務完成：'+Q.t(q.n)+'　竹葉幣 +30、【正式】知識幣 +10',2600)});
  const sn={kill:S0.kills||0,chest:S0.opened||0,quiz:S0.qOk||0,boss:S0.bossDone?1:0},pv=S0._dq||(S0._dq=Object.assign({},sn));let ch=0;const o=dqGet(),q=DQ[o.i];

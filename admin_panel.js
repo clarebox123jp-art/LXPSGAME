@@ -3421,6 +3421,18 @@ async function _showAdminStatsPanelImpl(){
         <button id="_admin-rebuild-apply" style="display:none;padding:9px 22px;font-size:14px;font-weight:800;background:rgba(90,220,180,0.25);border:2px solid #5adcb4;color:#aff;border-radius:6px;cursor:pointer;font-family:inherit;">✅ 套用重建(寫入三槽)</button>
       </div>
 
+      <!-- ★ v5.726.0 — 🚨 資料警報(老師 12-11「以後有汙染的資料,立刻發錯誤通知給 GM,馬上可以查證汙染的證據」) -->
+      <div id="_admin-polalert-section" style="background:rgba(70,16,26,0.55);border:2px solid rgba(255,120,120,0.75);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:20px;font-weight:900;color:#ffb3b3;margin-bottom:6px;">🚨 資料警報 <span id="_admin-pol-count" style="font-size:15px;color:#fff;"></span></div>
+        <div style="font-size:14px;color:#f3d6d6;margin-bottom:10px;line-height:1.6;">
+          學生端偵測到「別的帳號的資料被帶進來」或「舊頁面/換帳號想寫入」時,會自動擋下、把可疑的東西隔離(不寫進任何存檔),並立刻送到這裡,附證據包。<br>
+          <b style="color:#ff9a9a;">汙染</b>=幾乎確定是別人的(已隔離) ・ <b style="color:#ffd27a;">疑似</b>=查不到來源(已隔離) ・ <b style="color:#9fd6ff;">已擋下</b>=資料沒有寫進去,只需知道。<br>
+          每一筆可以:👤 開學生資產總覽 ・ 🔍 比對疑似來源帳號 ・ ✅ 確認是本人的(寫回、留紀錄) ・ ⛔ 確認汙染(永久排除、留紀錄) ・ 🙈 誤報。
+        </div>
+        <div id="_admin-pol-filters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+        <div id="_admin-pol-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
       <!-- ★ v5.281.0 — 👤 學生資產總覽(老師「gm查詢玩家持有資產更簡單,直接輸入姓名或班級座號,方便管理英雄救援和刪除」) -->
       <div id="_admin-stuasset-section" style="background:rgba(22,32,52,0.6);border:2px solid rgba(130,190,255,0.65);border-radius:10px;padding:16px;margin-bottom:22px;">
         <div style="font-size:20px;font-weight:900;color:#bfe0ff;margin-bottom:6px;">👤 學生資產總覽</div>
@@ -5304,7 +5316,8 @@ async function _showAdminStatsPanelImpl(){
     // sidebar 項目定義(依目前重要性排序;對應到 DOM 內已存在的 section id)
     // ★ v3.11.35 階段 4d(2026-05-29) — 玩家活動記錄查詢插入第 3 位(老師指示)
     const SIDEBAR_ITEMS = [
-      { sec: '_admin-stuasset-section',         label: '👤 學生資產總覽',          hint: '輸入姓名或班級座號 → 英雄/命星/至寶/道具/知識幣一頁看完,英雄可直接刪除或救援(v5.281.0)' },
+      { sec: '_admin-polalert-section',         label: '🚨 資料警報清單',          hint:'學生資料被別的帳號帶進來/舊頁面或換帳號想寫入 ⇒ 自動擋下隔離並即時通知,附證據包;可放行或確認汙染(v5.726.0)' },
+      { sec: '_admin-stuasset-section',        label: '👤 學生資產總覽',          hint: '輸入姓名或班級座號 → 英雄/命星/至寶/道具/知識幣一頁看完,英雄可直接刪除或救援(v5.281.0)' },
       { sec: '_admin-maint-section',            label: '🔧 維修模式',              hint: '非管理員登入封鎖' },
       { sec: '_admin-restsched-section',        label: '🌙 伺服器休息/開機排程',   hint: '每日自動休息時段(到點全體存檔並進休息畫面)+開機倒數後自動重整;管理員不受限' },
       // ★ v4.21.0 — 寵物系統開關(由寵物小屋內移來:一鍵對全體開放/暫時關閉小屋・馴養・召喚寵物)
@@ -5440,6 +5453,7 @@ async function _showAdminStatsPanelImpl(){
     //   重新分成 11 組(+⭐常用置頂):單一學生查詢／發放與補償／課堂教學／稽核與清查／帳號修復／系統／世界BOSS／
     //   鬥技場／統計報表／內容與創作／GM 自己的測試工具。退役 3 張(見 _ADMIN_RETIRED_SECS)、新合併 4 組(見 _ADMIN_MERGE_MAP)。
     const SIDEBAR_GROUPS = [
+      { label:'🚨 資料警報',       secs:['_admin-polalert-section'], alwaysOpen:true },   // ★ v5.726.0 最優先:永遠展開、排在最上面(不影響下面「單一學生查詢」預設展開)
       { label:'👤 單一學生查詢',   secs:['_admin-stuasset-section','_admin-activity-section','_admin-onechk-section','_admin-assetled-section','_admin-acctlog-section','_admin-skin-recovery-section'] },
       { label:'🎁 發放與補償',     secs:['_admin-classreward-section','_admin-globalreward-section','_admin-redeem-section','_admin-comp-section','_admin-cst-section','_admin-gear-section'] },
       { label:'🎓 課堂教學',       secs:['_admin-classboost-section','_admin-dynquiz-section','_admin-livequiz-section','_admin-wq-section'] },
@@ -5650,7 +5664,7 @@ async function _showAdminStatsPanelImpl(){
            <span class="_si-num">${String(_runIdx).padStart(2, '0')}</span>${it.label}
          </button>`;
       }).join('');
-      const _open = (gi === 0);
+      const _open = !!g.alwaysOpen || (gi === _renderGroups.findIndex(x => !x.alwaysOpen));   // ★ v5.726.0 資料警報組永遠展開;其餘照舊「第一組展開」
       return `<div class="admin-sidebar-group" data-gi="${gi}">
         <button type="button" class="admin-sidebar-group-header" data-gi="${gi}" style="width:100%;text-align:left;padding:9px 12px;margin:6px 0 2px;font-size:26px;font-weight:900;color:#aacdff;background:rgba(120,120,200,0.18);border:1px solid rgba(150,150,255,0.35);border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:inherit;">
           <span class="_grp-arrow" style="font-size:11px;width:12px;">${_open?'▾':'▸'}</span>
@@ -7780,6 +7794,7 @@ async function _showAdminStatsPanelImpl(){
     if(p === 'asset_self_check') return '🎫 召喚卷確認回覆';
     if(p === 'island') return '🏝 荒島求生回報';   // ★ v5.427.0 小遊戲 v1.449.0 荒島 🆘「回報錯誤給老師」改送進 bugReports
     if(p === 'minigame-auth') return '🚪 登入異常(系統自動・小遊戲)';
+    if(p === 'ssr-guard') return '🛡 SSR 防線(系統自動:沒有取得紀錄的 SSR 已暫扣)';   // ★ v5.726.0
     if(p === 'ur-guard') return '🛡 UR 守門(系統自動:查不到來源的 UR 已擋下)';   // ★ v5.603.0   // ★ v5.524.8 小遊戲 v1.503.0 mgAuthAutoReport 自動送出(學生端不顯示)
     return '📍 ' + (p || '其他');
   };
@@ -19929,6 +19944,175 @@ async function _showAdminStatsPanelImpl(){
       sel.value = '';
     };
 
+    // ★ v5.726.0 — 🚨 資料警報(self-contained;資料來自 game_cloud 的即時監聽 window._lxpsPolAlerts)
+    (function(){
+      var _list = document.getElementById('_admin-pol-list'), _flt = document.getElementById('_admin-pol-filters'), _cnt = document.getElementById('_admin-pol-count');
+      if(!_list || !_flt) return;
+      var F = { mode: 'open' }, _open = {}, _cmp = {};
+      var RTXT = { 'acct-switch':'換帳號時頁面還留著前一位的資料', 'tab-switch':'另一個分頁換了帳號', 'owner-mismatch':'存檔主人和登入帳號不一樣', 'old-page':'舊版/過期頁面想存檔',
+        'ur-guard':'UR 防線', 'ssr-guard':'SSR 防線', 'unsourced':'多出查不到來源的英雄', 'coin-clone':'知識幣和另一位同學一模一樣', 'foreign-local':'平板上留著別人的資料', 'daily-diff':'每日比對不一致',
+        'mg-owner-mismatch':'小遊戲:頁面主人和登入帳號不一樣', 'mg-acct-switch':'小遊戲:換帳號時頁面還留著前一位',
+        'net-block':'網路層擋下雲端寫入(頁面主人不對)', 'mg-net-block':'小遊戲:網路層擋下雲端寫入', 'field-clone':'道具/裝備/至寶/寵物…和另一位同學一模一樣', 'tre-unsourced':'多出查不到來源的台灣至寶' };   /* ★ v5.726.0 補完 */
+      var VTXT = { polluted: ['汙染', '#ff8a8a'], suspect: ['疑似', '#ffd27a'], blocked: ['已擋下', '#9fd6ff'] };
+      var STXT = { open: '待處理', mine: '✅ 已確認是本人的', polluted: '⛔ 已確認汙染', 'false': '🙈 誤報', ack: '👌 已知道' };
+      function _esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function _d(t){ if(!t) return '—'; try{ var d = new Date(+t), p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }catch(_){ return String(t); } }
+      function _btn(txt, act, id, col){ return '<button type="button" data-pol-act="' + act + '" data-pol-id="' + _esc(id) + '" style="min-height:40px;padding:4px 12px;font-size:14px;font-weight:800;background:rgba(255,255,255,0.08);border:1.5px solid ' + (col || '#99a') + ';color:#fff;border-radius:9px;cursor:pointer;">' + txt + '</button>'; }
+      function _who(uid, el){ try{ if(typeof window._lxpsPolWho === 'function') window._lxpsPolWho(uid, function(w){ try{ var x = _list.querySelectorAll('[data-pol-who="' + uid + '"]'); for(var i = 0; i < x.length; i++) x[i].textContent = w; }catch(_){} }); }catch(_){} }
+      function _heroItems(a){ var ev = a.ev || {}; return (Array.isArray(ev.items) ? ev.items : []).filter(function(x){ return x && x.k === 'hero' && x.n; }); }
+      function _all(){ return (window._lxpsPolAlerts || []).slice(); }
+      function _pick(){
+        var arr = _all();
+        if(F.mode === 'open') return arr.filter(function(a){ return window._lxpsPolIsOpen(a); });
+        if(F.mode === 'blocked') return arr.filter(function(a){ return (a.status || 'open') === 'open' && a.verdict === 'blocked'; });
+        if(F.mode === 'done') return arr.filter(function(a){ return (a.status || 'open') !== 'open'; });
+        return arr;
+      }
+      function _evHtml(a){
+        var ev = a.ev || {}, h = '';
+        var row = function(k, v){ return '<div style="display:flex;gap:8px;"><span style="min-width:96px;color:#d9a;">' + k + '</span><span style="flex:1;word-break:break-all;">' + v + '</span></div>'; };
+        h += row('帳號', '<span data-pol-who="' + _esc(a.uid) + '">…' + _esc(String(a.uid || '').slice(-6)) + '</span> <span style="color:#99a;">(' + _esc(a.uid) + ')</span>');
+        h += row('時間', _esc(_d(a.at)) + ((+a.n || 1) > 1 ? (' ・ 10 分鐘內共 ' + (+a.n) + ' 次,最後 ' + _esc(_d(a.lastAt))) : ''));
+        h += row('裝置', _esc(String(ev.dev || a.dev || '')) + ' ' + _esc(ev.ua || '') + ' ・ 頁面 ' + _esc(ev.ver || a.ver || '') + (ev.page ? (' ' + _esc(ev.page)) : ''));
+        if(ev.memOwner || ev.pinUid || ev.heldOwner) h += row('頁面上的資料', '記憶體主人 …' + _esc(String(ev.memOwner || '').slice(-6)) + ' ・ 頁面釘選 …' + _esc(String(ev.pinUid || ev.heldOwner || '').slice(-6)) + (ev.why ? (' ・ ' + _esc(ev.why)) : ''));
+        var prev = Array.isArray(ev.prevOnDevice) ? ev.prevOnDevice : [];
+        if(prev.length) h += row('同台前幾位', prev.map(function(p){ return '<span data-pol-who="' + _esc(p.u) + '">…' + _esc(String(p.u || '').slice(-6)) + '</span>(' + _esc(_d(p.t)) + (p.c != null ? (' 幣 ' + p.c) : '') + (p.h != null ? (' 英雄 ' + p.h) : '') + ')'; }).join('<br>'));
+        var its = Array.isArray(ev.items) ? ev.items : [];
+        var _ts = function(s){ return _esc(s).replace(/@(\d{12,14})/g, function(_m, t){ return ' ' + _d(+t); }); };   // 證明/流水裡的時間戳 ⇒ 月/日 時:分
+        if(its.length) h += row('多出/擋下', its.map(function(x){ return '<b>' + _esc(x.n || x.id || '') + '</b>' + (x.lv ? (' Lv' + x.lv) : '') + ' <span style="color:#bbb;">證明:' + _ts(x.ledger || '—') + (x.inCloud === false ? ' ・ 雲端沒有(隔離中)' : (x.inCloudList ? ' ・ 雲端清單有' : '')) + (x.otherUidHist ? (' ・ 這台流水是別人的 ' + _ts(x.otherUidHist)) : '') + '</span>'; }).join('<br>'));
+        if(ev.coins) h += row('知識幣比對', '發現 <b>' + _esc(ev.coins.found) + '</b> ・ 改回可信值 <b>' + _esc(ev.coins.trusted) + '</b> ・ 雲端三槽 ' + _esc(JSON.stringify(ev.coins.cloudSlots || {})) + ' ・ 本頁本人帳本 ' + _esc(ev.coins.ownTxSinceLoad) + '<br>另一位 <span data-pol-who="' + _esc(ev.coins.otherUid) + '">…' + _esc(String(ev.coins.otherUid || '').slice(-6)) + '</span> 在這台最近的值 ' + _esc(ev.coins.otherVal) + '(' + _esc(_d(ev.coins.otherAt)) + ')');
+        if(ev.slots) h += row('存檔槽', _esc(JSON.stringify(ev.slots)).slice(0, 600));
+        var S = ev.snap || {};
+        if(S.mem) h += row('當時記憶體', '英雄 ' + _esc(S.mem.heroN) + ' 隻 ・ 知識幣 ' + _esc(S.mem.coins) + ' ・ 背包 ' + _esc(S.mem.bpItems) + ' 件 ・ 至寶 ' + _esc(S.mem.treasures) + ' 件' + (S.localOwner ? (' ・ 本機清單主人 …' + _esc(S.localOwner)) : ''));
+        if(S.base) h += row('雲端基準', '英雄 ' + _esc(S.base.heroN) + ' 隻 ・ 知識幣 ' + _esc(S.base.coins) + ' ・ 三槽 ' + _esc(JSON.stringify(S.base.slots || {})).slice(0, 400));
+        if(S.quar && S.quar.length) h += row('隔離區', _esc(S.quar.join('、')));
+        if(ev.path) h += row('擋下的寫入', _esc(ev.path) + (ev.keys ? (' ・ 欄位 ' + _esc((ev.keys || []).join(','))) : ''));
+        if(Array.isArray(a.log) && a.log.length) h += row('處理紀錄', a.log.map(function(l){ return _esc(_d(l.at)) + ' ' + _esc(l.by) + ' → ' + _esc(STXT[l.st] || l.st) + (l.note ? (' 「' + _esc(l.note) + '」') : ''); }).join('<br>'));
+        if(_cmp[a._id]) h += row('🔍 比對結果', _cmp[a._id]);
+        return '<div style="font-size:13.5px;line-height:1.6;color:#f0e4e4;background:rgba(0,0,0,0.25);border-radius:8px;padding:8px 10px;margin-top:6px;">' + h + '</div>';
+      }
+      function _card(a){
+        var V = VTXT[a.verdict] || ['?', '#ccc'], st = a.status || 'open', id = a._id, isOpen = st === 'open';
+        var hs = _heroItems(a), hasCoin = !!(a.ev && a.ev.coins);
+        var h = '<div style="background:rgba(255,255,255,0.06);border:1.5px solid ' + V[1] + ';border-radius:10px;padding:10px 12px;">'
+          + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+          + '<span style="background:' + V[1] + ';color:#200;font-weight:900;border-radius:6px;padding:1px 8px;">' + V[0] + '</span>'
+          + '<b style="color:#fff;font-size:16px;" data-pol-who="' + _esc(a.uid) + '">…' + _esc(String(a.uid || '').slice(-6)) + '</b>'
+          + '<span style="color:#ffd0d0;">' + _esc(RTXT[a.reason] || a.reason) + '</span>'
+          + ((+a.n || 1) > 1 ? ('<span style="color:#ffb;">×' + (+a.n) + '</span>') : '')
+          + '<span style="flex:1;"></span><span style="color:#cab;font-size:13px;">' + _esc(_d(a.at)) + '</span>'
+          + (isOpen ? '' : ('<span style="color:#9fe0b0;font-weight:800;">' + _esc(STXT[st] || st) + '</span>')) + '</div>'
+          + '<div style="color:#f6e8e8;margin-top:4px;">' + _esc(a.sum || '') + '</div>';
+        h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">'
+          + _btn(_open[id] ? '▲ 收起證據' : '▼ 證據包', 'ev', id, '#d9a')
+          + _btn('👤 學生資產總覽', 'asset', id, '#8fd0ff')
+          + _btn('📜 活動紀錄', 'act', id, '#8fd0ff')
+          + _btn('🔍 比對疑似來源', 'cmp', id, '#ffd27a')
+          + _btn('📋 複製證據', 'copy', id, '#aaa');
+        if(isOpen){
+          if(a.verdict === 'blocked') h += _btn('👌 知道了', 'ack', id, '#9fd6ff');
+          else {
+            if(hs.length || hasCoin) h += _btn('✅ 確認是本人的', 'mine', id, '#8fe3b4');
+            h += _btn('⛔ 確認汙染', 'polluted', id, '#ff8a8a');
+            h += _btn('🙈 誤報', 'false', id, '#aaa');
+          }
+        }
+        h += '</div>';
+        if(_open[id]) h += _evHtml(a);
+        return h + '</div>';
+      }
+      window._gmPolSectionRender = function(){
+        try{
+          var arr = _all(), nOpen = arr.filter(function(a){ return window._lxpsPolIsOpen(a); }).length;
+          var nBlk = arr.filter(function(a){ return (a.status || 'open') === 'open' && a.verdict === 'blocked'; }).length;
+          if(_cnt) _cnt.textContent = nOpen ? ('(待處理 ' + nOpen + ' 筆)') : '';
+          var tabs = [['open', '待處理 ' + nOpen], ['blocked', '已擋下 ' + nBlk], ['done', '已處理'], ['all', '全部 ' + arr.length]];
+          _flt.innerHTML = tabs.map(function(t){ var on = F.mode === t[0]; return '<button type="button" data-pol-flt="' + t[0] + '" style="min-height:38px;padding:4px 12px;font-size:14px;font-weight:800;border-radius:9px;cursor:pointer;border:1.5px solid ' + (on ? '#ff8a8a' : 'rgba(255,255,255,0.2)') + ';background:' + (on ? 'rgba(255,120,120,0.28)' : 'rgba(0,0,0,0.25)') + ';color:#fff;">' + t[1] + '</button>'; }).join('');
+          var L = _pick();
+          _list.innerHTML = L.length ? L.map(_card).join('') : '<div style="color:#cab;padding:8px;">' + (F.mode === 'open' ? '✅ 目前沒有待處理的資料警報。' : '這一類目前沒有。') + '</div>';
+          var seen = {}; L.forEach(function(a){ seen[a.uid] = 1; var ev = a.ev || {}; (ev.prevOnDevice || []).forEach(function(p){ if(p && p.u) seen[p.u] = 1; }); if(ev.coins && ev.coins.otherUid) seen[ev.coins.otherUid] = 1; });
+          Object.keys(seen).forEach(function(u){ _who(u); });
+        }catch(e){ try{ console.warn('[資料警報 GM 區塊] 畫面失敗', e); }catch(_){} }
+      };
+      window._gmPolSidebarDot = function(n){
+        try{ var b = document.querySelector('.admin-sidebar-item[data-sec="_admin-polalert-section"]'); if(!b) return; var dot = b.querySelector('._pol-dot');
+          if(!n){ if(dot) dot.remove(); return; }
+          if(!dot){ dot = document.createElement('span'); dot.className = '_pol-dot'; dot.style.cssText = 'display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#ff3b3b;color:#fff;font-size:12px;font-weight:900;line-height:20px;text-align:center;margin-left:6px;padding:0 5px;box-shadow:0 0 8px #ff3b3b;'; b.appendChild(dot); }
+          dot.textContent = String(n); }catch(_){}
+      };
+      function _find(id){ var r = null; _all().forEach(function(a){ if(a._id === id) r = a; }); return r; }
+      function _mark(a, st, note){ return Promise.resolve(window._fbPolAlertSet(a._id, { status: st, note: String(note || '') })).then(function(){ return true; }, function(e){ alert('寫入處理紀錄失敗:' + ((e && e.message) || e)); return false; }); }
+      function _cmpRun(a){
+        var ev = a.ev || {}, cands = {}, mine = {};
+        (ev.prevOnDevice || []).forEach(function(p){ if(p && p.u && p.u !== a.uid) cands[p.u] = 1; });
+        if(ev.coins && ev.coins.otherUid) cands[ev.coins.otherUid] = 1;
+        if(ev.memOwner && ev.memOwner !== a.uid) cands[ev.memOwner] = 1;
+        if(ev.heldOwner && ev.heldOwner !== a.uid) cands[ev.heldOwner] = 1;
+        _heroItems(a).forEach(function(x){ mine[x.n] = 1; });
+        var us = Object.keys(cands);
+        if(!us.length){ _cmp[a._id] = '這台裝置沒有記到其他登入者。'; window._gmPolSectionRender(); return; }
+        _cmp[a._id] = '⏳ 比對中…'; window._gmPolSectionRender();
+        Promise.all(us.map(function(u){
+          return (typeof window._fbAdminReadPlayerMain === 'function' ? window._fbAdminReadPlayerMain(u) : Promise.resolve(null)).then(function(d){
+            d = d || {}; var ul = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : [];
+            var both = Object.keys(mine).filter(function(n){ return ul.indexOf(n) >= 0; });
+            var hist = []; try{ hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : JSON.parse(d._heroUnlockHistory_s || '[]'); }catch(_){}
+            var how = both.map(function(n){ var e = null; (hist || []).forEach(function(x){ if(x && x.name === n) e = x; }); return n + (e ? ('(' + (e.source || '?') + ' ' + _d(e.at) + ')') : ''); });
+            return '<span data-pol-who="' + _esc(u) + '">…' + _esc(u.slice(-6)) + '</span>:英雄 ' + ul.length + ' 隻、知識幣 ' + _esc(d.knowledgeCoins) + (Object.keys(mine).length ? (' ・ 多出的英雄他也有 <b>' + both.length + '/' + Object.keys(mine).length + '</b>' + (how.length ? (':' + _esc(how.join('、'))) : '')) : '')
+              + ((ev.coins && +d.knowledgeCoins === +ev.coins.found) ? ' ・ <b style="color:#ff8a8a;">知識幣現在也一模一樣</b>' : '');
+          }, function(){ return '…' + _esc(u.slice(-6)) + ':讀取失敗'; });
+        })).then(function(rows){ _cmp[a._id] = rows.join('<br>'); _open[a._id] = true; window._gmPolSectionRender(); });
+      }
+      _flt.addEventListener('click', function(ev){ var b = ev.target && ev.target.closest ? ev.target.closest('[data-pol-flt]') : null; if(!b) return; F.mode = b.getAttribute('data-pol-flt'); window._gmPolSectionRender(); });
+      _list.addEventListener('click', function(ev){
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-pol-act]') : null; if(!b) return;
+        var act = b.getAttribute('data-pol-act'), a = _find(b.getAttribute('data-pol-id')); if(!a) return;
+        var nm = (_list.querySelector('[data-pol-who="' + a.uid + '"]') || {}).textContent || a.uid;
+        if(act === 'ev'){ _open[a._id] = !_open[a._id]; window._gmPolSectionRender(); return; }
+        if(act === 'asset'){
+          try{ window._switchAdminSection('_admin-stuasset-section'); }catch(_){}
+          setTimeout(function(){ try{ var i = document.getElementById('_admin-stuasset-input'), g = document.getElementById('_admin-stuasset-go'); if(i && g){ i.value = a.uid; g.click(); } }catch(_){} }, 200);
+          return;
+        }
+        if(act === 'act'){
+          try{ window._switchAdminSection('_admin-activity-section'); }catch(_){}
+          setTimeout(function(){ try{ var q = document.getElementById('_admin-activity-query'), s = document.getElementById('_admin-activity-search'); if(q) q.value = a.uid; if(s) s.click(); }catch(_){} }, 200);
+          return;
+        }
+        if(act === 'cmp'){ _cmpRun(a); return; }
+        if(act === 'copy'){ try{ var t = JSON.stringify(a, null, 1); if(navigator.clipboard) navigator.clipboard.writeText(t); alert('已複製證據(' + t.length + ' 字)'); }catch(_){} return; }
+        if(act === 'ack'){ _mark(a, 'ack', ''); return; }
+        if(act === 'false'){ var nf = prompt('標成「誤報」(不動學生資料)。備註(可空白):', ''); if(nf === null) return; _mark(a, 'false', nf); return; }
+        var hs = _heroItems(a).map(function(x){ return x.n; }), coin = (a.ev && a.ev.coins) || null;
+        if(act === 'mine'){
+          var addC = coin ? Math.max(0, Math.round((+coin.found || 0) - (+coin.trusted || 0))) : 0;
+          var msg = '確認是「' + nm + '」本人的?\n' + (hs.length ? ('\n・英雄寫回(老師發放紀錄,三槽同寫):' + hs.join('、')) : '') + (addC ? ('\n・知識幣補回 ' + addC + ' 枚(' + coin.trusted + ' → ' + coin.found + ')') : '') + '\n\n會寫進學生存檔,並在這筆警報留處理紀錄。';
+          if(!confirm(msg)) return;
+          var note = prompt('備註(可空白):', '') || '';
+          b.disabled = true; b.textContent = '⏳ 寫入中…';
+          var P = Promise.resolve();
+          if(hs.length) P = P.then(function(){ return window._fbAdminRestoreLostHeroes(a.uid, hs); }).then(function(r){ if(r && r.ok === false) throw new Error('英雄寫回失敗:' + (r.reason || '')); });
+          if(addC) P = P.then(function(){ return window._fbCompensatePlayer(a.uid, { reason: '資料警報放行:確認是本人的知識幣(v5.726.0)', coinsMode: 'add', coins: addC, by: 'polAlert:' + a._id }); });
+          P.then(function(){ return _mark(a, 'mine', note + (hs.length ? (' ・寫回英雄 ' + hs.join('、')) : '') + (addC ? (' ・補知識幣 ' + addC) : '')); })
+           .then(function(){ alert('✅ 已放行並留紀錄。學生重新登入後就會看到。'); }, function(e){ b.disabled = false; b.textContent = '✅ 確認是本人的'; alert('失敗:' + ((e && e.message) || e)); });
+          return;
+        }
+        if(act === 'polluted'){
+          var inCloud = _heroItems(a).filter(function(x){ return x.inCloud !== false; }).map(function(x){ return x.n; });
+          var msg2 = '確認這些是汙染(不是「' + nm + '」的)?\n' + (hs.length ? ('\n・英雄永久排除(三槽同寫老師刪除紀錄,之後不會再被補回):' + hs.join('、') + (inCloud.length ? ('\n  其中雲端清單裡現在有的:' + inCloud.join('、')) : '\n  (都還在隔離區,雲端本來就沒有)')) : '') + (coin ? ('\n・知識幣維持可信值 ' + coin.trusted + '(不補 ' + coin.found + ')') : '') + '\n\n會在這筆警報留處理紀錄。';
+          if(!confirm(msg2)) return;
+          var note2 = prompt('備註(可空白):', '') || '';
+          b.disabled = true; b.textContent = '⏳ 寫入中…';
+          var P2 = Promise.resolve();
+          if(hs.length) P2 = P2.then(function(){ return window._fbAdminBulkRemoveHeroes(a.uid, hs, { reason: '資料警報確認汙染(v5.726.0):' + (RTXT[a.reason] || a.reason) }); }).then(function(r){ if(r && r.ok === false) throw new Error('排除英雄失敗:' + (r.reason || '')); });
+          P2.then(function(){ return _mark(a, 'polluted', note2 + (hs.length ? (' ・排除英雄 ' + hs.join('、')) : '') + (coin ? (' ・知識幣維持 ' + coin.trusted) : '')); })
+            .then(function(){ alert('⛔ 已確認汙染並留紀錄。'); }, function(e){ b.disabled = false; b.textContent = '⛔ 確認汙染'; alert('失敗:' + ((e && e.message) || e)); });
+          return;
+        }
+      });
+      window._gmPolSectionRender();
+    })();
+
     // ★ v5.281.0 — 👤 學生資產總覽(self-contained IIFE;不使用 ?.)
     //   查詢:姓名/班級座號 → _fbAdminFindPlayersByName(名冊優先);email/uid 直查。多筆同名 → 列按鈕讓老師點選。
     //   顯示:_fbAdminStudentAssetView(唯讀)。刪除 → _fbAdminDeleteUnlockedHero(三槽同寫、等級暫存);
@@ -19960,7 +20144,7 @@ async function _showAdminStatsPanelImpl(){
       //   跟下面舊的總覽(GM 身分合併、至寶/背包只看主檔)不一樣的地方標紅。唯讀,不寫任何東西。
       var WHY_TXT = { recon_add:'登入對帳補回(別份存檔有、有本人證明)', recon_drop:'登入對帳拿掉(主檔沒有、已刪或沒本人證明)',
         ph83:'⚠ 載入時從等級表救回(等級>1 或裝至寶;沒看永久擁有證明)', heal_own:'本人取得紀錄補回', heal_ledger:'永久擁有證明補回',
-        heal_lv:'等級表補回(初始英雄/有本人紀錄)', heal_hist:'取得紀錄救援補回', hide_audit:'審查回收:不顯示', hide_ur:'🛡 UR 最後防線暫扣(學生看不到、不能用)', protag:'主角(每人都有)' };
+        heal_lv:'等級表補回(初始英雄/有本人紀錄)', heal_hist:'取得紀錄救援補回', hide_audit:'審查回收:不顯示', hide_ur:'🛡 UR 最後防線暫扣(學生看不到、不能用)', hide_ssr:'🛡 SSR 防線暫扣(沒有取得紀錄,學生看不到、不能用)', protag:'主角(每人都有)' };
       var ST_TXT = { show:'✅ 看得到', held:'🛡 暫扣', audit:'🚫 回收隱藏', dropped:'— 對帳拿掉', removed:'🗑 已移除', gone:'— 沒有' };
       var CHOSEN_TXT = { 'authoritative':'採主檔', 'authoritative(gm)':'採主檔(老師剛改過)', 'merged(floor)':'三份合併(主檔比別份舊)', live:'live', safe:'safe', legacy:'舊版', none:'沒有存檔' };
       function _coreRowHtml(r){
@@ -19996,7 +20180,7 @@ async function _showAdminStatsPanelImpl(){
           + '<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:15px;margin-bottom:6px;">'
           + '<span>學生畫面英雄 <b style="color:#fff;">' + c.nShow + '</b> 隻</span><span>舊總覽 <b style="color:#fff;">' + c.nOld + '</b> 隻</span><span>主檔清單 <b style="color:#fff;">' + c.nMain + '</b> 隻</span>'
           + '<span>不一樣 <b style="color:' + (c.nDiff ? '#ff8080' : '#9fffc0') + ';">' + c.nDiff + '</b> 項</span>'
-          + '<span>UR 暫扣 <b style="color:' + (heldN ? '#ffcf7a' : '#9fffc0') + ';">' + heldN + '</b> 隻</span>'
+          + '<span>UR/SSR 暫扣 <b style="color:' + (heldN ? '#ffcf7a' : '#9fffc0') + ';">' + heldN + '</b> 隻</span>'
           + (c.ur && c.ur.n != null ? '<span>UR 張數 收到 ' + c.ur.n + '・背包未用 ' + c.ur.u + '</span>' : '')
           + '</div>';
         var show = c.rows.filter(function(r){ return _cur.coreAll || r.diff || r.st === 'held' || (r.why || []).some(function(w){ return w !== 'protag'; }) || (r.show && r.proof === 'removed'); });

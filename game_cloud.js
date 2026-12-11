@@ -13,8 +13,486 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInWithCredential, updateCurrentUser }   /* ★ v5.148.0 加 signInWithCredential（直連 OAuth）｜★ v5.506.0 加 updateCurrentUser(登入守護:30 分鐘保障期內被意外登出時原地復原) */
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, getDocFromServer, getDocs, collection, query, where, orderBy, limit, updateDoc, arrayUnion, arrayRemove, onSnapshot, increment, deleteDoc, deleteField, runTransaction, getCountFromServer, documentId }   /* ★ v5.235.0 加 getCountFromServer(目前在線人數改用計數查詢,1 次查詢只算 1 次讀取) */
+  import { getFirestore, doc, setDoc as _fsSetDoc, getDoc, getDocFromServer, getDocs, collection, query, where, orderBy, limit, updateDoc as _fsUpdateDoc, arrayUnion, arrayRemove, onSnapshot, increment, deleteDoc as _fsDeleteDoc, deleteField, runTransaction as _fsRunTransaction, writeBatch as _fsWriteBatch, getCountFromServer, documentId, serverTimestamp as _fsServerTimestamp }   /* ★ v5.235.0 加 getCountFromServer(目前在線人數改用計數查詢,1 次查詢只算 1 次讀取) ｜ ★ v5.726.0 setDoc/updateDoc/runTransaction 改經過下方「存檔版本章」包裝 ｜ ★ v5.726.0 補完:deleteDoc/writeBatch 也經過包裝(權狀批次寫入原本沒包到) */
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   * ★★ v5.726.0 甲(學生回報主管;老師 2026-12-11「照建議做」,柯禹安多出兩隻 UR 案)— 存檔帶版本章 ★★
+   *   學生寫「自己的」players/{uid} 主檔、players/{uid}/saves/{槽}(sess 登入權、memberProfile 會員資料小文件除外)時,
+   *   自動加兩個欄位:
+   *     _cv   = 這一頁程式的版本號碼(5.726.0 → 5726;game_adv.js 不是 v5.726.0 以後 ⇒ 0)
+   *     _cvAt = 伺服器時間(serverTimestamp)
+   *   Firestore 規則(給老師的規則檔)要求:改到「資產欄位」的寫入,_cv 要 ≥ 最低版本、_cvAt 要等於這次寫入的伺服器時間
+   *     ⇒ 舊版頁面(沒有這兩欄,或把讀到的舊值原樣寫回)改不到英雄/至寶/券/知識幣/存檔 ⇒ 舊頁面再也不能把舊資料或別人的資料寫進來。
+   *   同一個出口也做乙:這一頁發現登入帳號換了(window._lxpsAcctSwitchBlock)⇒ 對 players/、vault/ 的寫入一律不送出。
+   *   ⚠ 這是本模組唯一的寫入出口:模組內所有 setDoc / updateDoc / runTransaction(tx.set / tx.update)都經過這三個包裝,
+   *     window._fbFns 給別的檔案用的也是包裝版。改這段要連規則檔的 lxAssetKeys() 一起看(兩邊欄位清單要一致)。
+   * ══════════════════════════════════════════════════════════════════════════ */
+  const _LXPS_CV_KEYS = ['unlockedHeroes', 'unlockedHeroes_s', 'heroes', 'heroLevels', 'heroLevels_s', 'heroExp', 'heroExp_s',
+    'heroOwnLedger_s', 'heroPortraitUnlocked', 'heroBurstLevels', 'heroBurstLevels_s', 'heroSkillLevels', 'heroSkillLevels_s',
+    'heroStatInvested', 'heroStatInvested_s', 'heroStatPoints', 'heroStatPoints_s', 'heroTraitLevel', 'heroTraitLevel_s',
+    'heroCapsuleInvested', 'heroCapsuleInvested_s', 'heroSlot2Unlocked', 'constellationData_s', 'taiwanTreasureData', 'taiwanTreasureData_s',
+    'treasures', 'equipmentData', 'equipmentData_s', 'playerBackpack', 'playerBackpack_s', 'ticketData', 'ticketData_s', 'knowledgeCoins',
+    'tamedPets', 'tamedPets_s', 'petsEverCollected', 'alchemyData', 'alchemyData_s', 'playerMedals', 'playerMedals_s',
+    '_heroUnlockHistory', '_heroUnlockHistory_s', '_treasureUnlockHistory', '_treasureUnlockHistory_s', '_dataSummary'];
+  window._LXPS_CV_KEYS = _LXPS_CV_KEYS.slice();
+  function _lxpsCvNow(){
+    try{
+      if(!(+window._LXPS_CV_ADV >= 5726)) return 0;   // game_adv.js 舊版(少了 v5.726.0 的 SSR 防線)⇒ 0,規則會擋,畫面請重新整理
+      var m = String(window._GAME_LOADED_VERSION || '').match(/(\d+)\.(\d+)/);
+      return m ? (parseInt(m[1], 10) * 1000 + parseInt(m[2], 10)) : 0;
+    }catch(_){ return 0; }
+  }
+  window._lxpsCvNow = _lxpsCvNow;
+  function _lxpsCvPath(ref){ try{ return String((ref && ref.path) || ''); }catch(_){ return ''; } }
+  function _lxpsCvMine(path){
+    try{
+      var me = _fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid; if(!me) return false;
+      var p = String(path || '').split('/');
+      if(p[0] !== 'players' || p[1] !== me) return false;
+      if(p.length === 2) return true;
+      return p.length === 4 && p[2] === 'saves' && p[3] !== 'sess' && p[3] !== 'memberProfile';
+    }catch(_){ return false; }
+  }
+  function _lxpsCvStamp(ref, data){
+    if(!data || typeof data !== 'object' || Array.isArray(data)) return data;
+    if(!_lxpsCvMine(_lxpsCvPath(ref))) return data;
+    var o = Object.assign({}, data); o._cv = _lxpsCvNow(); o._cvAt = _fsServerTimestamp();
+    try{ o._owner = String(_fbAuth.currentUser.uid); }catch(_){}   // ★ v5.726.0 存檔主人章(規則要求 = 登入帳號;寫之前 _lxpsOwnerGuard 已確認記憶體/頁面/路徑都是同一位)
+    return o;
+  }
+  /* ★★ v5.726.0 存檔綁帳號(老師 12-11「絕對不要再有前一個同學帳號存在平板然後寫到下一個登入同學的帳號資料中…用力防堵」)★★
+   *   每一筆寫到「自己帳號」的存檔(主檔動到資產欄位、saves/ 存檔槽、vault/ 權狀)送出前一律比對三個帳號:
+   *     ① 記憶體裡這份資料的主人(_memoryOwnerUid,讀檔時蓋)② 這一頁釘選的帳號(_lxpsPagePinUid)③ 現在登入的帳號＝寫入路徑的帳號
+   *   另外資料本身若帶主人章(_owner / _memOwner)也要是同一位。任何一個不同 ⇒ 不寫、發汙染警報給 GM、整頁重新載入。
+   *   乙(onAuth 換人偵測)萬一沒接到,這一層照樣擋得住;規則再要求 _owner == 登入帳號(雲端第三層)。
+   *   背景超過 30 分鐘回來(_lxpsIdleRecheck)⇒ 先重新確認身分與版本,確認前不寫資產。 */
+  // ★ v5.726.0 補完:資料警報本身(pollutionAlerts、退回用的 bugReports/pol_…)永遠放行 ⇒ 擋寫的同時一定能通知 GM
+  function _lxpsAlertPath(path){ path = String(path || ''); return path.indexOf('pollutionAlerts/') === 0 || path.indexOf('bugReports/pol_') === 0; }
+  window._lxpsAlertPath = _lxpsAlertPath;
+  function _lxpsOwnerGuard(ref, data){
+    try{
+      var path = _lxpsCvPath(ref), p = path.split('/');
+      var me = (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || '';
+      if(!me) return null;   // 沒登入(規則會擋)
+      var mem = String(window._memoryOwnerUid || ''), pin = String(window._lxpsPagePinUid || ''), bad = '', scoped = false;
+      var dOwn = ''; try{ dOwn = String((data && (data._owner || data._memOwner || data.ownerUid)) || ''); }catch(_){}   // 整份存檔自帶的主人章(_buildSafeData 的 ownerUid/_memOwner)
+      var isVault = p[0] === 'vault';
+      // ★ v5.726.0 補完(總部「全部 100% 存檔內容都加防線」):這一頁屬於別的帳號 ⇒ **任何路徑**都不寫
+      //   (原本只管 players/{本人}、vault/{本人};排行格子、在線狀態、帳號紀錄、領獎記號、交易、批次、刪除也一起擋),資料警報除外
+      if(pin && pin !== me && !_lxpsAlertPath(path)) bad = 'pin';
+      else if(p[1] !== me) return null;   // 寫別人的(GM、允許的跨人欄位)不歸這裡
+      else if(p[0] !== 'players' && !isVault) return null;
+      else {
+        // 記憶體主人/資料主人章只看「動到資產」的寫入:sess 登入權、memberProfile、在線狀態、領獎記號等小欄位在讀檔前就會寫,記憶體主人那時還沒換
+        scoped = isVault || (_lxpsCvMine(path) && window._lxpsCvAssetTouch(data));
+        if(!scoped) return null;
+        if(mem && mem !== me) bad = 'mem';
+        else if(dOwn && dOwn !== me) bad = 'data';
+      }
+      if(!bad){
+        if(window._lxpsIdleRecheck){ var ei = new Error('背景很久回來,重新確認身分與版本前先不存資產(v5.726.0)'); ei.code = 'lxps/idle-recheck'; return ei; }
+        return null;
+      }
+      var e = new Error('存檔的主人和登入帳號不一樣,這筆不寫(v5.726.0)'); e.code = 'lxps/owner-mismatch';
+      if(!window._lxpsOwnerBadSeen){
+        window._lxpsOwnerBadSeen = true;
+        try{ console.warn('⛔ [v5.726.0 存檔綁帳號] ' + bad + ' 不符:記憶體 …' + mem.slice(-6) + ' 頁面 …' + pin.slice(-6) + ' 資料 …' + dOwn.slice(-6) + ' 登入 …' + me.slice(-6) + ' ⇒ 不寫 ' + path); }catch(_){}
+        try{
+          var ks = []; try{ ks = Object.keys(data || {}).filter(function(k){ return _LXPS_CV_KEYS.indexOf(k) >= 0; }).slice(0, 20); }catch(_){}
+          if(typeof window._lxpsPolAlert === 'function') window._lxpsPolAlert('owner-mismatch', { verdict: 'blocked', sum: '存檔的主人和登入帳號不一樣(' + bad + '),這筆存檔已擋下沒有寫入', ev: { why: bad, memOwner: mem, pinUid: pin, dataOwner: dOwn, path: path, keys: ks } });
+        }catch(_){}
+        try{ if(typeof window._lxpsAcctSwitchReload === 'function') window._lxpsAcctSwitchReload(me, 'owner-' + bad); }catch(_){}
+      }
+      return e;
+    }catch(_){ return null; }
+  }
+  window._lxpsCvAssetTouch = function(data){
+    try{ if(!data || typeof data !== 'object') return false; for(var i = 0; i < _LXPS_CV_KEYS.length; i++){ if(Object.prototype.hasOwnProperty.call(data, _LXPS_CV_KEYS[i])) return true; } }catch(_){}
+    return false;
+  };
+  function _lxpsSwitchBlocked(ref){
+    if(!window._lxpsAcctSwitchBlock) return false;
+    var p = _lxpsCvPath(ref);
+    return !_lxpsAlertPath(p);   // ★ v5.726.0 補完:換帳號重新載入中 ⇒ 除了資料警報,任何路徑都不寫(原本只擋 players/、vault/)
+  }
+  function _lxpsSwitchErr(){ var e = new Error('這一頁的登入帳號換了,重新載入前不再寫入(v5.726.0)'); e.code = 'lxps/acct-switch'; return e; }
+  function _lxpsCvWatch(p, ref, data){
+    try{
+      return Promise.resolve(p).catch(function(e){
+        try{ if(e && e.code === 'permission-denied' && _lxpsCvMine(_lxpsCvPath(ref)) && window._lxpsCvAssetTouch(data) && typeof window._lxpsCvDenied === 'function') window._lxpsCvDenied(e, _lxpsCvPath(ref)); }catch(_){}
+        throw e;
+      });
+    }catch(_){ return p; }
+  }
+  function setDoc(ref, data, opt){
+    if(_lxpsSwitchBlocked(ref)) return Promise.reject(_lxpsSwitchErr());
+    var _og = _lxpsOwnerGuard(ref, data); if(_og) return Promise.reject(_og);
+    var d = _lxpsCvStamp(ref, data);
+    return _lxpsCvWatch((opt === undefined) ? _fsSetDoc(ref, d) : _fsSetDoc(ref, d, opt), ref, data);
+  }
+  function updateDoc(ref, data){
+    if(_lxpsSwitchBlocked(ref)) return Promise.reject(_lxpsSwitchErr());
+    if(arguments.length > 2) return _fsUpdateDoc.apply(null, arguments);   // 「欄位, 值, 欄位, 值…」寫法(目前沒用到)照原樣
+    var _og = _lxpsOwnerGuard(ref, data); if(_og) return Promise.reject(_og);
+    return _lxpsCvWatch(_fsUpdateDoc(ref, _lxpsCvStamp(ref, data)), ref, data);
+  }
+  function runTransaction(db, fn, opts){
+    var _wrap = function(tx){
+      var W = {
+        get: function(r){ return tx.get(r); },
+        set: function(r, d, o){ if(_lxpsSwitchBlocked(r)) throw _lxpsSwitchErr(); var _og = _lxpsOwnerGuard(r, d); if(_og) throw _og; if(o === undefined) tx.set(r, _lxpsCvStamp(r, d)); else tx.set(r, _lxpsCvStamp(r, d), o); return W; },
+        update: function(r, d){ if(_lxpsSwitchBlocked(r)) throw _lxpsSwitchErr(); if(arguments.length > 2){ tx.update.apply(tx, arguments); return W; } var _og = _lxpsOwnerGuard(r, d); if(_og) throw _og; tx.update(r, _lxpsCvStamp(r, d)); return W; },
+        delete: function(r){ if(_lxpsSwitchBlocked(r)) throw _lxpsSwitchErr(); tx.delete(r); return W; }
+      };
+      return fn(W);
+    };
+    return (opts === undefined) ? _fsRunTransaction(db, _wrap) : _fsRunTransaction(db, _wrap, opts);
+  }
+  /* ★ v5.726.0 補完(總部「全部 100% 存檔內容都加防線」;學生回報主管自己盤到的漏洞):
+   *   權狀(vault)的批次寫入 writeBatch、刪除 deleteDoc 原本沒經過上面三個包裝(權狀用另外 import 的模組)⇒ 換帳號/頁面主人不符時擋不到。
+   *   現在 writeBatch/deleteDoc 也包一層(同一套換帳號停寫＋存檔綁帳號＋版本章),權狀與帳號紀錄改用包裝過的函式(_lxpsWrapFs)。 */
+  function deleteDoc(ref){
+    if(_lxpsSwitchBlocked(ref)) return Promise.reject(_lxpsSwitchErr());
+    var _og = _lxpsOwnerGuard(ref, null); if(_og) return Promise.reject(_og);
+    return _fsDeleteDoc(ref);
+  }
+  function writeBatch(db){
+    var b = _fsWriteBatch(db);
+    var W = {
+      set: function(r, d, o){ if(_lxpsSwitchBlocked(r)) throw _lxpsSwitchErr(); var _og = _lxpsOwnerGuard(r, d); if(_og) throw _og; if(o === undefined) b.set(r, _lxpsCvStamp(r, d)); else b.set(r, _lxpsCvStamp(r, d), o); return W; },
+      update: function(r, d){ if(_lxpsSwitchBlocked(r)) throw _lxpsSwitchErr(); if(arguments.length > 2){ b.update.apply(b, arguments); return W; } var _og = _lxpsOwnerGuard(r, d); if(_og) throw _og; b.update(r, _lxpsCvStamp(r, d)); return W; },
+      delete: function(r){ if(_lxpsSwitchBlocked(r)) throw _lxpsSwitchErr(); var _og = _lxpsOwnerGuard(r, null); if(_og) throw _og; b.delete(r); return W; },
+      commit: function(){
+        // 排好之後、送出之前換了帳號 ⇒ 整批不送
+        try{ var me = (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || '', pin = String(window._lxpsPagePinUid || '');
+          if(window._lxpsAcctSwitchBlock || (pin && me && pin !== me)) return Promise.reject(_lxpsSwitchErr()); }catch(_){}
+        return b.commit();
+      }
+    };
+    return W;
+  }
+  // 別的地方另外 import 的 firestore 模組(權狀 _lxpsVaultFs、帳號紀錄 _acctFs)⇒ 換成包裝過的寫入函式(讀取照舊)
+  function _lxpsWrapFs(m){
+    try{
+      if(!m || m.__lxpsWrapped) return m;
+      var f = {}; Object.keys(m).forEach(function(k){ f[k] = m[k]; });
+      f.setDoc = setDoc; f.updateDoc = updateDoc; f.runTransaction = runTransaction; f.writeBatch = writeBatch; f.deleteDoc = deleteDoc;
+      f.__lxpsWrapped = true;
+      return f;
+    }catch(_){ return m; }
+  }
+  window._lxpsWrapFs = _lxpsWrapFs;
+  /* ★★ v5.726.0 乙(柯禹安案:共用平板上一位同學的英雄被併進下一位)— 同一頁換了登入帳號 ⇒ 停止存檔、整頁重新載入 ★★
+   *   釘選:這一頁第一次開始把某個帳號的資料讀進記憶體時(gameCloudLoad → _lxpsAcctPin)記下這個帳號。
+   *   之後只要登入的帳號不是它:① 立刻設 _lxpsAcctSwitchBlock(雲端寫入包裝、gameCloudSave、即時寫入、本機分帳號儲存一律不寫)
+   *   ② 確認新帳號是合法登入後整頁重新載入 ⇒ 新帳號在乾淨的頁面從雲端讀,不會合併上一位留在記憶體或平板上的資料。
+   *   重新載入後:同分頁同帳號直接放行(lxps_sess_uid,v5.379.0 同一套);lxps_switch_fresh 讓新頁面不採用平板上這個帳號的舊英雄清單/等級。 */
+  window._lxpsPagePinUid = window._lxpsPagePinUid || '';
+  window._lxpsAcctPin = function(uid){   // 回傳 true = 可以讀進記憶體;false = 這一頁屬於別的帳號(已安排重新載入)
+    try{
+      uid = String(uid || ''); if(!uid) return true;
+      if(!window._lxpsPagePinUid){ window._lxpsPagePinUid = uid; try{ if(typeof window._lxpsAcctBroadcast === 'function') window._lxpsAcctBroadcast(uid); }catch(_){} return true; }   // ★ 通知同台其他分頁:這台現在是這位
+      if(window._lxpsPagePinUid === uid) return !window._lxpsAcctSwitchReloading;
+      window._lxpsAcctSwitchReload(uid, 'load');
+      return false;
+    }catch(_){ return true; }
+  };
+  window._lxpsAcctSwitchReload = function(newUid, why){
+    try{
+      window._lxpsAcctSwitchBlock = true;
+      if(window._lxpsAcctSwitchReloading) return;
+      window._lxpsAcctSwitchReloading = true;
+      newUid = String(newUid || '');
+      var cur = ''; try{ cur = (_fbAuth.currentUser && _fbAuth.currentUser.uid) || ''; }catch(_){}
+      try{ console.warn('🔄 [v5.726.0 換帳號] 這一頁原本是 …' + String(window._lxpsPagePinUid || '').slice(-6) + ',現在登入 …' + newUid.slice(-6) + '(' + String(why || '') + ')⇒ 停止存檔、整頁重新載入'); }catch(_){}
+      // ★ v5.726.0 汙染警報偵測點②:換帳號時頁面上還留著前一位的資料 ⇒ 記一筆(先排進本機待送佇列,重新載入後新頁面送出)
+      try{
+        var _wh = String(why || '');
+        if(cur && cur === newUid && _wh !== 'tab' && _wh.indexOf('owner-') !== 0 && typeof window._lxpsPolAlert === 'function')
+          window._lxpsPolAlert('acct-switch', { verdict: 'blocked', ev: { why: _wh, heldOwner: String(window._lxpsPagePinUid || window._memoryOwnerUid || '') } });
+      }catch(_){}
+      if(newUid && cur === newUid){
+        try{ sessionStorage.setItem('lxps_sess_uid', newUid); }catch(_){}                 // 重新載入後同分頁同帳號放行(不用再登入一次)
+        try{ sessionStorage.setItem('lxps_switch_fresh', newUid); }catch(_){}             // 新頁面:這個帳號只信雲端,不合併平板上的舊資料
+        try{ localStorage.setItem('lxps_idle_last', JSON.stringify({ uid: newUid, t: Date.now() })); }catch(_){}
+      }
+      try{
+        if(document.body && !document.getElementById('lxps-acct-switch')){
+          var ov = document.createElement('div'); ov.id = 'lxps-acct-switch';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(8,12,24,.88);display:flex;align-items:center;justify-content:center;color:#dff;font-size:20px;font-weight:900;text-align:center;padding:20px;';
+          ov.innerHTML = '<div>🔄 換帳號了,正在重新載入…<div style="font-size:14px;font-weight:600;margin-top:8px;color:#9bc;">(為了不把上一位同學的資料帶過來)</div></div>';
+          document.body.appendChild(ov);
+        }
+      }catch(_){}
+      /* ★★ v5.734.0(總部轉老師「同一個瀏覽器開多個小英雄,分別登入不同帳號」)— 換帳號不是本頁按登入造成的 ⇒ 重新載入後只停用 ★★
+         實測(同一個瀏覽器 A 分頁甲、B 分頁登出再登入乙):A 重新載入後直接用乙登入 ⇒ 搶走 B 的登入權、寫乙的存檔(修訂號往前跳)
+         ⇒ B 下一次存檔被修訂號守門退回、整頁重載,剛拿到的知識幣不見;小遊戲那邊兩頁同時搶登入權 ⇒ 一頁被當成「別台裝置」登出 ⇒ 整個瀏覽器都登出。
+         修法:重新載入「那一刻」才判斷(本頁登入視窗的結果那時一定已記下)——本頁的登入視窗還開著,或本頁 2 分鐘內親自登入的就是這個新帳號
+         ⇒ 是本頁換人(柯禹安案),照舊重新載入後讀新帳號;否則(別的分頁/小遊戲登入了新帳號)記 lxps_switch_defer,
+         重新載入後 onAuth 只顯示「遊戲已經在另一個分頁打開了 ▶ 在這裡繼續玩」,不讀檔、不存檔、不搶登入權、不登出(見 onAuth 開頭)。 */
+      var _deferMark = function(){
+        try{
+          if(!newUid) return;
+          var _mine = false;
+          try{ if(typeof window._lxpsSignInFlowBusy === 'function' && window._lxpsSignInFlowBusy()) _mine = true; }catch(_b){}
+          try{ var _al = window._lxpsActiveSignInLast; if(_al && String(_al.uid || '') === newUid && (Date.now() - (Number(_al.at) || 0)) < 120000) _mine = true; }catch(_a){}
+          if(_mine) sessionStorage.removeItem('lxps_switch_defer');
+          else sessionStorage.setItem('lxps_switch_defer', JSON.stringify({ u: newUid, t: Date.now() }));
+          try{ console.warn('🗂️ [多分頁不同帳號 v5.734.0] ' + (_mine ? '是本頁按登入換的帳號 ⇒ 重新載入後讀新帳號' : '是別的分頁換的帳號 ⇒ 重新載入後只停用,不讀檔、不存檔、不登出')); }catch(_c){}
+        }catch(_){}
+      };
+      // 有資料警報正在送 ⇒ 等它送到(最多 2.5 秒)再重新載入;沒送到也沒關係,佇列在本機,新頁面登入後會補送
+      var _gone = false, _go = function(){ if(_gone) return; _gone = true; _deferMark(); try{ location.reload(); }catch(_){} };
+      setTimeout(function(){ var P = window._lxpsPolLastP; if(!P) _go(); else { Promise.resolve(P).then(_go, _go); setTimeout(_go, 2500); } }, 350);
+    }catch(_){ try{ location.reload(); }catch(__){} }
+  };
+  // 伺服器拒絕了這一頁蓋過版本章的資產存檔 ⇒ 多半是這一頁太舊(或規則擋下)⇒ 跳一次「請重新整理」(一頁只跳一次;GM 不跳)
+  window._lxpsCvDenied = function(e, path){
+    try{
+      if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return;
+      if(window._lxpsAcctSwitchBlock) return;
+      window._lxpsCvDeniedN = (window._lxpsCvDeniedN || 0) + 1;
+      try{ console.warn('⛔ [v5.726.0 存檔版本章] 伺服器拒絕這一頁的資產存檔(' + String(path || '') + ',版本章 ' + _lxpsCvNow() + ')⇒ 請重新整理', e); }catch(_){}
+      if(window._lxpsCvDeniedShown || !document.body) return;
+      window._lxpsCvDeniedShown = true;
+      var ov = document.createElement('div'); ov.id = 'lxps-cv-denied';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;';
+      ov.innerHTML = '<div style="background:linear-gradient(135deg,#1b2440,#10162a);border:3px solid #ffcc66;border-radius:18px;padding:22px 24px;width:min(92vw,520px);text-align:center;color:#fff3d6;">'
+        + '<div style="font-size:44px;line-height:1.2;">🔄</div>'
+        + '<div style="font-size:22px;font-weight:900;color:#ffd98a;margin:6px 0 10px;">請重新整理遊戲</div>'
+        + '<div style="font-size:16px;line-height:1.7;margin-bottom:16px;">這個畫面沒辦法再存檔了(多半是遊戲已經更新)。<br>為了保護大家的英雄和道具,舊的畫面不能再存檔。<br>按下面的按鈕重新整理,會從雲端讀回你的進度。</div>'
+        + '<button type="button" id="lxps-cv-denied-go" style="width:100%;min-height:50px;font-size:19px;font-weight:900;background:rgba(255,190,80,.35);border:2px solid #ffcc66;color:#fff;border-radius:12px;cursor:pointer;">🔄 重新整理</button>'
+        + '</div>';
+      document.body.appendChild(ov);
+      document.getElementById('lxps-cv-denied-go').onclick = function(){
+        try{ if(typeof window._lxpsMarkIntentionalReload === 'function') window._lxpsMarkIntentionalReload(); }catch(_){}
+        try{ location.reload(); }catch(_){}
+      };
+      try{ if(!window._lxpsIdleRecheck && typeof window._lxpsPolAlert === 'function') window._lxpsPolAlert('old-page', { verdict: 'blocked', sum: '這一頁的資產存檔被雲端規則擋下(頁面版本章 ' + _lxpsCvNow() + '),已請學生重新整理', ev: { path: String(path || ''), code: String((e && e.code) || '') } }); }catch(_){}
+    }catch(_){}
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   * ★★ v5.726.0 汙染警報(老師 12-11「以後有汙染的資料,立刻發錯誤通知給 GM,馬上可以查證汙染的證據」)★★
+   *   _lxpsPolAlert(原因, {verdict, sum, ev}) ⇒ 立刻寫一筆到 pollutionAlerts(學生只能新增自己的、讀不到;GM 後台即時監聽 ⇒ 幾秒內收到)
+   *   ・同一帳號同一原因 10 分鐘內 ⇒ 不另開新的,只把那一筆的「次數 n」加一(規則只准改 n / lastAt)
+   *   ・先放進這台裝置的待送佇列(lxps_pol_q,每筆蓋主人章 o),送成功才移除 ⇒ 重新載入、斷網都不會丟;只送「現在登入的本人」的
+   *   ・規則還沒貼(pollutionAlerts 被拒)⇒ 改用錯誤回報(bugReports page='pollution-alert')先送到 GM,不含其他同學的帳號
+   *   ・證據包(只放名稱和數字,不放圖片):帳號、時間、裝置代號、頁面版本、這台裝置前幾位登入者(疑似來源)、
+   *     記憶體/本機/三槽摘要(_lxpsPolMemSum,game_adv 提供)、呼叫端附的多出項目與來源、貨幣比對。
+   *   ・verdict 自動判斷:polluted 汙染(已隔離等老師判斷)/ suspect 疑似 / blocked 已擋下(資料沒有寫進去,只需知道)
+   *   ・學生畫面不出現「汙染」字眼;GM 帳號自己的頁面不發(GM 端每日比對另走 _lxpsPolAlertGM)。
+   * ══════════════════════════════════════════════════════════════════════════ */
+  var _POL_WIN = 10 * 60 * 1000, _polInflight = {};
+  window._LXPS_POL_TXT = {
+    'acct-switch': '換帳號時,頁面上還留著前一位同學的資料(已擋下、整頁重新載入)',
+    'tab-switch': '另一個分頁換了帳號,這一頁還開著前一位的資料(已停止存檔、重新載入)',
+    'owner-mismatch': '存檔的主人和登入帳號不一樣(已擋下沒有寫入)',
+    'old-page': '舊版或過期的頁面想存檔,被雲端規則擋下',
+    'ur-guard': 'UR 防線擋下沒有正規來源的 UR',
+    'ssr-guard': 'SSR 防線擋下沒有取得紀錄的 SSR',
+    'unsourced': '多出查不到來源的英雄/券/道具(已隔離,沒有存進存檔)',
+    'coin-clone': '知識幣和這台平板上另一位同學一模一樣(已改回雲端可信的值)',
+    'foreign-local': '平板上留著別的同學的本機資料(已丟棄,沒有合併)',
+    'daily-diff': '每日比對:權狀和畫面不一致',
+    'net-block': '網路層擋下一筆雲端寫入(這一頁的主人和登入的人不一樣)',   // ★ v5.726.0 補完
+    'field-clone': '道具/裝備/至寶/寵物等和這台平板上另一位同學一模一樣(已改回雲端的值)',
+    'tre-unsourced': '多出查不到來源的台灣至寶(已隔離,沒有存進存檔)'
+  };
+  function _polMe(){ try{ return (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || ''; }catch(_){ return ''; } }
+  function _polLs(k){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }catch(_){ return null; } }
+  function _polSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
+  // 這台裝置最近登入過的帳號(整台共用;只記帳號代號、時間、當時知識幣與英雄數)⇒ 證據包的「疑似來源帳號」與知識幣比對
+  window._lxpsDevHistNote = function(uid, coins, heroN, fp){
+    try{
+      uid = String(uid || ''); if(!uid) return;
+      var h = _polLs('lxps_dev_hist'); if(!Array.isArray(h)) h = [];
+      var old = null; h = h.filter(function(x){ if(x && x.u === uid){ old = x; return false; } return !!(x && x.u); });
+      var e = { u: uid, t: Date.now(), c: (coins == null ? (old ? old.c : null) : Math.round(+coins || 0)), h: (heroN == null ? (old ? old.h : null) : (+heroN || 0)) };
+      var f = (fp && typeof fp === 'object') ? fp : (old && old.f) || null; if(f) e.f = f;   // ★ v5.726.0 補完:各資產欄位的指紋(雜湊碼,不是內容)
+      h.push(e); if(h.length > 10) h = h.slice(-10);
+      _polSet('lxps_dev_hist', h);
+    }catch(_){}
+  };
+  window._lxpsDevHistOthers = function(me){
+    var h = _polLs('lxps_dev_hist');
+    return Array.isArray(h) ? h.filter(function(x){ return x && x.u && x.u !== me; }).slice(-5).reverse() : [];
+  };
+  window._lxpsPolEvidence = function(extra){
+    var me = _polMe(), E = {};
+    try{
+      E.uid = me; E.pinUid = String(window._lxpsPagePinUid || ''); E.memOwner = String(window._memoryOwnerUid || '');
+      E.dev = (typeof window._lxpsDevId === 'function') ? window._lxpsDevId() : '?';
+      E.ua = (typeof window._lxpsUaShort === 'function') ? window._lxpsUaShort() : '';
+      E.ver = String(window._GAME_LOADED_VERSION || ''); E.cv = _lxpsCvNow();
+      E.page = String((location && location.pathname) || '').slice(-60);
+      E.prevOnDevice = window._lxpsDevHistOthers(me);
+      E.lastActive = String(localStorage.getItem('lxps_last_active_uid') || '');
+      E.loadedAt = +window._lxpsBaseAt || 0;
+      if(typeof window._lxpsPolMemSum === 'function'){ try{ E.snap = window._lxpsPolMemSum(); }catch(_){} }
+      if(extra && typeof extra === 'object') Object.keys(extra).forEach(function(k){ E[k] = extra[k]; });
+    }catch(_){}
+    return E;
+  };
+  window._lxpsPolSend = function(id, d){ return _fsSetDoc(doc(_fbDb, 'pollutionAlerts', id), Object.assign({}, d, { atS: _fsServerTimestamp() })); };
+  window._lxpsPolBump = function(id){ return _fsUpdateDoc(doc(_fbDb, 'pollutionAlerts', id), { n: increment(1), lastAt: Date.now() }); };
+  function _polFallback(x){
+    var d = x.d || {}, ev = d.ev || {};
+    var txt = '【🚨 資料警報(系統自動) v5.726.0】' + String(d.sum || '') + '\n原因:' + String(d.reason || '') + ' ・判斷:' + String(d.verdict || '')
+      + '\n裝置:' + String(ev.dev || '') + ' ' + String(ev.ua || '') + ' ・頁面版本:' + String(ev.ver || '')
+      + (ev.items ? ('\n多出項目:' + JSON.stringify(ev.items).slice(0, 1500)) : '')
+      + (ev.coins ? ('\n知識幣:' + JSON.stringify(ev.coins).slice(0, 300)) : '')
+      + '\n(完整證據包在 GM 後台「🚨 資料警報」;雲端規則貼好之後會自動改送那裡)';
+    var em = ''; try{ em = String((_fbAuth.currentUser && _fbAuth.currentUser.email) || ''); }catch(_){}
+    var id = 'pol_' + x.id;
+    return _fsSetDoc(doc(_fbDb, 'bugReports', id), { id: id, email: em.slice(0, 200), uid: String(d.uid || ''), content: txt.slice(0, 7950), page: 'pollution-alert',
+      version: String(d.ver || ''), timestamp: Date.now(), _userText: '(系統自動回報:資料警報)', _hasConsoleDump: false, categories: [] });
+  }
+  window._lxpsPolFlush = function(){
+    try{
+      var me = _polMe(); if(!me || typeof _fbDb === 'undefined' || !_fbDb) return;
+      var q = _polLs('lxps_pol_q'); if(!Array.isArray(q) || !q.length) return;
+      var now = Date.now();
+      q = q.filter(function(x){ return x && x.id && x.o && x.d && (now - (+x.d.at || 0)) < 7 * 86400000; });
+      _polSet('lxps_pol_q', q);
+      var ps = [];
+      q.forEach(function(x){
+        if(x.o !== me || _polInflight[x.id]) return;   // 只送現在登入的本人的;別人留下的等他自己登入再送
+        _polInflight[x.id] = 1;
+        x.tr = (+x.tr || 0) + 1;   // 第幾次送(重新載入前送到一半的,再送一次會被當成「改別人的」拒絕 ⇒ 第二次以後被拒就當作已送到)
+        var done = function(){
+          delete _polInflight[x.id];
+          var q2 = _polLs('lxps_pol_q'); if(Array.isArray(q2)) _polSet('lxps_pol_q', q2.filter(function(y){ return !(y && y.id === x.id); }));
+        };
+        ps.push(window._lxpsPolSend(x.id, x.d).then(done, function(e){
+          if(e && e.code === 'permission-denied'){ if(x.tr > 1) done(); else return _polFallback(x).then(done, function(){ delete _polInflight[x.id]; }); }
+          else delete _polInflight[x.id];
+        }));
+      });
+      _polSet('lxps_pol_q', q);
+      if(ps.length) window._lxpsPolLastP = Promise.all(ps);
+    }catch(_){}
+  };
+  window._lxpsPolAlert = function(reason, info){
+    try{
+      reason = String(reason || 'other').slice(0, 30);
+      try{ if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return false; }catch(_){}
+      var me = _polMe(); if(!me) return false;
+      info = info || {};
+      var dk = 'lxps_pol_last_' + me.slice(0, 12) + '_' + reason, now = Date.now(), last = _polLs(dk);
+      if(last && last.id && (now - (+last.t || 0)) < _POL_WIN){   // 10 分鐘內同帳號同原因 ⇒ 併進同一筆(次數 +1)
+        last.n = (+last.n || 1) + 1; _polSet(dk, last);
+        try{ window._lxpsPolBump(last.id).catch(function(){}); }catch(_){}
+        return false;
+      }
+      var id = me.slice(0, 12) + '_' + reason + '_' + now.toString(36);
+      _polSet(dk, { t: now, n: 1, id: id });
+      var d = { uid: me, reason: reason, at: now, lastAt: now, n: 1, ver: String(window._GAME_LOADED_VERSION || ''),
+        dev: (typeof window._lxpsDevId === 'function') ? window._lxpsDevId() : '?',
+        verdict: (['polluted', 'suspect', 'blocked'].indexOf(info.verdict) >= 0) ? info.verdict : 'suspect', status: 'open',
+        sum: String(info.sum || window._LXPS_POL_TXT[reason] || reason).slice(0, 300),
+        ev: window._lxpsPolEvidence(info.ev || null) };
+      try{ var _sz = JSON.stringify(d).length; if(_sz > 200000) d.ev = { cut: _sz, dev: d.dev, ver: d.ver, items: (info.ev && info.ev.items) ? String(JSON.stringify(info.ev.items)).slice(0, 20000) : '' }; }catch(_){}
+      var q = _polLs('lxps_pol_q'); if(!Array.isArray(q)) q = [];
+      q.push({ id: id, o: me, d: d }); if(q.length > 30) q = q.slice(-30);
+      _polSet('lxps_pol_q', q);
+      try{ console.warn('🚨 [v5.726.0 資料警報] ' + reason + ' ' + d.verdict + ':' + d.sum); }catch(_){}
+      window._lxpsPolFlush();
+      return true;
+    }catch(e){ return false; }
+  };
+  // GM 端(例如每日比對)替某位學生開警報:GM 權限直接寫,同一位同一原因 10 分鐘內只寫一筆
+  var _polGmLast = {};
+  window._lxpsPolAlertGM = function(uid, reason, info){
+    try{
+      uid = String(uid || ''); reason = String(reason || 'other').slice(0, 30); info = info || {};
+      if(!uid || typeof _fbDb === 'undefined' || !_fbDb) return Promise.resolve(false);
+      var k = uid + '|' + reason, now = Date.now();
+      if(_polGmLast[k] && now - _polGmLast[k] < _POL_WIN) return Promise.resolve(false);
+      _polGmLast[k] = now;
+      var id = uid.slice(0, 12) + '_' + reason + '_' + now.toString(36);
+      var by = ''; try{ by = String((_fbAuth.currentUser && _fbAuth.currentUser.email) || ''); }catch(_){}
+      return window._lxpsPolSend(id, { uid: uid, reason: reason, at: now, lastAt: now, n: 1, ver: String(window._GAME_LOADED_VERSION || ''), dev: 'GM',
+        verdict: (['polluted', 'suspect', 'blocked'].indexOf(info.verdict) >= 0) ? info.verdict : 'suspect', status: 'open', by: by,
+        sum: String(info.sum || window._LXPS_POL_TXT[reason] || reason).slice(0, 300), ev: info.ev || {} }).then(function(){ return true; }, function(e){ try{ console.warn('[資料警報 GM] 寫入失敗', e); }catch(_){} return false; });
+    }catch(_){ return Promise.resolve(false); }
+  };
+  // GM 處理警報(確認是本人的 / 確認汙染 / 誤報):寫回警報本身(誰、何時、怎麼處理、備註)⇒ 永久留紀錄
+  window._fbPolAlertSet = function(id, patch){
+    var by = ''; try{ by = String((_fbAuth.currentUser && _fbAuth.currentUser.email) || ''); }catch(_){}
+    var p = Object.assign({}, patch || {}, { doneBy: by, doneAt: Date.now() });
+    return _fsUpdateDoc(doc(_fbDb, 'pollutionAlerts', String(id)), Object.assign(p, { log: arrayUnion({ at: Date.now(), by: by, st: String(p.status || ''), note: String(p.note || '').slice(0, 300) }) }));
+  };
+  // GM「🔍 比對疑似來源」用:讀某位同學的主檔(伺服器最新;唯讀)
+  window._fbAdminReadPlayerMain = function(uid){ return getDocFromServer(doc(_fbDb, 'players', String(uid || ''))).then(function(sn){ return sn.exists() ? (sn.data() || {}) : null; }); };
+  // GM 後台即時監聽(最新 120 筆;另外撈規則貼好前退回錯誤回報的 page='pollution-alert')
+  window._fbWatchPollutionAlerts = function(cb){
+    try{
+      var u1 = onSnapshot(query(collection(_fbDb, 'pollutionAlerts'), orderBy('at', 'desc'), limit(120)), function(sn){
+        var arr = []; sn.forEach(function(d){ var x = d.data() || {}; x._id = d.id; arr.push(x); }); cb(arr, null);
+      }, function(err){ cb(null, err); });
+      return u1;
+    }catch(e){ cb(null, e); return function(){}; }
+  };
+
+  /* ★★ v5.726.0 跨分頁防線:同一台裝置另一個分頁(或小遊戲)換了帳號/登出 ⇒ 這一頁停止存檔、重新載入 ★★
+   *   BroadcastChannel('lxps-acct') 為主,localStorage 'lxps_acct_bc' 的 storage 事件為備援(舊 Safari 沒有 BroadcastChannel)。 */
+  var _lxpsTabId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), _lxpsBc = null;
+  try{ if(typeof BroadcastChannel === 'function') _lxpsBc = new BroadcastChannel('lxps-acct'); }catch(_){ _lxpsBc = null; }
+  window._lxpsAcctBroadcast = function(uid){
+    var m = { u: String(uid || ''), t: Date.now(), from: _lxpsTabId, app: 'main' };
+    try{ if(_lxpsBc) _lxpsBc.postMessage(m); }catch(_){}
+    try{ localStorage.setItem('lxps_acct_bc', JSON.stringify(m)); }catch(_){}
+  };
+  window._lxpsAcctBcOnMsg = function(m){
+    try{
+      if(!m || m.from === _lxpsTabId || (Date.now() - (+m.t || 0)) > 60000) return;
+      var pin = String(window._lxpsPagePinUid || ''); if(!pin) return;   // 這一頁還沒載入任何人的資料 ⇒ 不用理
+      var nu = String(m.u || ''); if(!nu || nu === pin) return;   // 只理「別的帳號開始讀檔」;登出交給 Firebase 自己同步
+      window._lxpsAcctSwitchBlock = true;   // 先停存檔(同步)
+      try{ console.warn('🔄 [v5.726.0 跨分頁] 另一個分頁' + (nu ? ('登入 …' + nu.slice(-6)) : '登出了') + ',這一頁原本是 …' + pin.slice(-6) + ' ⇒ 停止存檔、重新載入'); }catch(_){}
+      try{ if(nu && typeof window._lxpsPolAlert === 'function' && _polMe() === nu) window._lxpsPolAlert('tab-switch', { verdict: 'blocked', ev: { otherTabApp: String(m.app || ''), heldOwner: pin } }); }catch(_){}
+      if(typeof window._lxpsAcctSwitchReload === 'function') window._lxpsAcctSwitchReload(nu, 'tab');
+    }catch(_){}
+  };
+  try{ if(_lxpsBc) _lxpsBc.onmessage = function(ev){ window._lxpsAcctBcOnMsg(ev && ev.data); }; }catch(_){}
+  try{ window.addEventListener('storage', function(ev){ try{ if(ev && ev.key === 'lxps_acct_bc' && ev.newValue) window._lxpsAcctBcOnMsg(JSON.parse(ev.newValue)); }catch(_){} }); }catch(_){}
+
+  /* ★★ v5.726.0 背景超過 30 分鐘回到前景 ⇒ 先重新確認身分與版本才可以存資產 ★★
+   *   ① 登入帳號 ≠ 這一頁釘選的帳號 ⇒ 換帳號流程(整頁重新載入)
+   *   ② version.json 比這一頁新 ⇒ 跳「請重新整理遊戲」,資產存檔維持暫停
+   *   ③ 都沒問題 ⇒ 解除。讀 version.json 失敗(斷網)⇒ 解除(規則的版本章照樣擋舊版)。 */
+  function _lxpsVerNum(v){ var m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/); return m ? (+m[1] * 1e6 + +m[2] * 1e3 + +m[3]) : 0; }
+  window._lxpsIdleVerify = function(){
+    try{
+      var me = _polMe(), pin = String(window._lxpsPagePinUid || '');
+      if(pin && me && me !== pin){ window._lxpsAcctSwitchReload(me, 'idle'); return Promise.resolve('switch'); }
+      if(pin && !me){ return Promise.resolve('signed-out'); }   // 已登出:維持暫停(登入後 onAuth 會處理)
+      return fetch('version.json?_lxidle=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(v){
+        var latest = v && (v.generatedFor || (v.files && v.files['index.html']));
+        if(latest && _lxpsVerNum(latest) > _lxpsVerNum(window._GAME_LOADED_VERSION)){
+          try{ console.warn('🔄 [v5.726.0 閒置回來] 遊戲已更新到 ' + latest + '(這一頁 ' + window._GAME_LOADED_VERSION + ')⇒ 請重新整理,資產存檔暫停'); }catch(_){}
+          try{ window._lxpsCvDenied(null, 'idle-version'); }catch(_){}
+          return 'stale';
+        }
+        window._lxpsIdleRecheck = false; return 'ok';
+      }, function(){ window._lxpsIdleRecheck = false; return 'net'; });
+    }catch(_){ window._lxpsIdleRecheck = false; return Promise.resolve('err'); }
+  };
+  (function(){
+    var hidAt = 0;
+    try{
+      document.addEventListener('visibilitychange', function(){
+        try{
+          if(document.hidden){ hidAt = Date.now(); return; }
+          if(hidAt && (Date.now() - hidAt) >= 30 * 60 * 1000 && window._lxpsPagePinUid){ window._lxpsIdleRecheck = true; window._lxpsIdleVerify(); }
+          hidAt = 0;
+        }catch(_){}
+      });
+    }catch(_){}
+  })();
+  try{ setInterval(function(){ try{ var q = _polLs('lxps_pol_q'); if(Array.isArray(q) && q.length) window._lxpsPolFlush(); }catch(_){} }, 45000); }catch(_){}   // 資料警報沒送出去的(斷網)每 45 秒再試
 
   const firebaseConfig = {
     apiKey: "AIzaSyDTsWozvDMoJyDhPmiYi1QZ31rlyy7fxZc",
@@ -2670,6 +3148,15 @@
     }catch(_eH){ console.warn('[登入交接] 舊裝置交接例外', _eH); try{ await _mark('done', { ok: false, why: 'exception' }); }catch(_){} }
     window._lxpsHandoffTo = null;
     console.warn('🤝 [登入交接 v5.443.0] 舊裝置交接完成', _res);
+    /* ★ v5.734.0 同帳號多分頁:接手的是「這個瀏覽器自己的另一個分頁」⇒ 不顯示「帳號已在其他裝置登入、6 秒後自動登出」
+       (舊版 6 秒後走登出、被 same_browser 擋下才改成停用;中間那 6 秒的說法是錯的)⇒ 交接完直接停用本頁(顯示「已改到別的地方玩」)。 */
+    try{
+      if(toSid && typeof window._lxpsSessionIsLocal === 'function' && window._lxpsSessionIsLocal(toSid, uid) && typeof window._lxpsNeutralizeTab === 'function'){
+        console.warn('🗂️ [同帳號多分頁 v5.734.0] 接手的是這個瀏覽器的另一個分頁 ⇒ 只停用本頁,不登出');
+        window._lxpsNeutralizeTab('交接給本機另一個分頁(' + (_res.reason || '') + ')');
+        return _res;
+      }
+    }catch(_eLoc2){}
     try{ if(typeof window._showKickedNotice === 'function') window._showKickedNotice(_res); }catch(_){}
     return _res;
   };
@@ -2704,6 +3191,19 @@
       window._kickedFromSession = true;
       try{ if(window._sessionListenerUnsub){ window._sessionListenerUnsub(); } }catch(_){}
       window._sessionListenerUnsub = null;
+      /* ★ v5.734.0 同帳號多分頁(老師 12-11「同一個瀏覽器開多個分頁登入同一帳號會不會出錯」實測):
+         這一頁在背景被瀏覽器凍住(iPad Safari 很快就會),學生在新分頁重新登入繼續玩;這一頁醒來想存檔 ⇒ 被修訂號擋下(正確)
+         ⇒ 舊版走「帳號已在其他裝置登入、6 秒後自動登出」⇒ 登出是整個瀏覽器共用的 ⇒ 正在玩的新分頁也被登出。
+         新版:登入權在「這個瀏覽器自己的另一個分頁」(本機登入紀錄查得到)⇒ 不是別台裝置 ⇒ 只停用這一頁(顯示「已改到別的地方玩」),不登出、不存檔。
+         別台裝置持有登入 ⇒ 照舊(倒數登出)。也記下 _lxpsKickedBySid,讓之後任何「被踢登出」都能判斷成同一個瀏覽器、只停用本頁。 */
+      try{
+        window._lxpsKickedBySid = _holder;
+        if(typeof window._lxpsSessionIsLocal === 'function' && window._lxpsSessionIsLocal(_holder, window._gUserId) && typeof window._lxpsNeutralizeTab === 'function'){
+          console.warn('🗂️ [同帳號多分頁 v5.734.0] 登入權在這個瀏覽器的另一個分頁(' + (where || '') + ')⇒ 這一頁不存檔、不登出,只停用');
+          window._lxpsNeutralizeTab('登入權在本機另一個分頁(' + (where || '') + ')');
+          return;
+        }
+      }catch(_eLoc){}
       try{ if(typeof window._showKickedNotice === 'function') window._showKickedNotice({ synced: false, stale: true, reason: 'stale' }); }catch(_){}   // ★ v5.443.0 過時裝置不存檔、直接登出
       return;
     }
@@ -3542,7 +4042,21 @@
   //   r(移除):admin_delete / audit_error_recovered,不論紀錄上的 uid(都是寫在本帳號自己的文件裡,含換帳號搬家後的舊 uid)。
   //   重置分界(_lastResetAt):l、w 在分界之前的一律不算。
   window._LXPS_HERO_REMOVE_SRC = { 'admin_delete': 1, 'audit_error_recovered': 1 };
-  window._LXPS_HERO_SOFT_SRC = { 'migration_seal': 1, 'player_confirmed': 1, 'audit_verified': 1, 'legacy_grandfather': 1, 'legacy_owned': 1, 'seen': 1, 'slot_recover': 1 };
+  window._LXPS_HERO_SOFT_SRC = { 'migration_seal': 1, 'player_confirmed': 1, 'audit_verified': 1, 'legacy_grandfather': 1, 'legacy_owned': 1, 'seen': 1, 'slot_recover': 1, 'pend': 1 };
+  // ★★ v5.726.0 丙(柯禹安案)— 「看到過」改記「待確認」(ws = 'pend')★★
+  //   舊版:存檔時清單裡有、證明裡沒有的英雄一律記成「看見持有 seen」⇒ 算擁有 ⇒ 共用平板併進來的別人英雄,存一次檔就變成「永久擁有」。
+  //   新版:這種英雄記「待確認 pend」:不算擁有(不會被證明補回、不會被聯集保證留下)、SSR 由 SSR 防線暫扣並回報老師。
+  //   規則:① 已經是其他「看見持有」來源(seen、老師確認、搬家封存…)的不會被 pend 蓋掉(舊英雄照舊有效)
+  //         ② pend 可以被正式來源蓋掉(seen 等舊紀錄、老師審核),但「學生自己按這是我的(player_confirmed)」不行
+  //         ③ 真的抽到/領到/老師發放(l)永遠優先。
+  window._lxpsHeroLedgerHeldPick = function(e, at, src){   // 回傳 true = 這筆「看見持有」要寫進 e.w/e.ws
+    var cur = String((e && e.ws) || ''), s = String(src || '');
+    if(!((+(e && e.w) || 0) > 0)) return true;
+    if(s === 'pend' && cur !== 'pend') return false;              // ① 不降級
+    if(s === 'pend' && cur === 'pend') return false;              // 已經是待確認 ⇒ 保留第一次看到的時間
+    if(cur === 'pend' && s !== 'pend') return s !== 'player_confirmed';   // ② 正式來源蓋過待確認(不看時間);學生自認不算
+    return at > (+e.w || 0);
+  };
   // ★ v5.687.0(學生回報主管;老師 2026-12-10「徐睿杰的主遊戲多出了哪吒 他說不是他的」)— 沒戳記的取得紀錄算不算本人的(單一判斷)
   //   根因:共用平板的本機取得紀錄(adv_hero_unlock_history 整台裝置共用一個鍵)裡,別人留下、沒有帳號戳記的紀錄
   //   (例:「10/21 09:40:11 稀有召喚 哪吒」同一筆、連毫秒都一樣,出現在全校 75 個帳號)登入時被併進新同學的帳本,
@@ -3604,7 +4118,7 @@
     if(!L || !name) return;
     at = +at || 0; if(at <= 0) return;
     var e = _hlEnt(L, name);
-    if(!(e.w > 0) || at > e.w){ e.w = at; e.ws = String(src || '').slice(0, 40); }
+    if(window._lxpsHeroLedgerHeldPick(e, at, src)){ e.w = at; e.ws = String(src || '').slice(0, 40); }   // ★ v5.726.0 待確認規則(原:!(e.w > 0) || at > e.w)
     if(u12) e.u = u12;
   };
   // ru(v5.281.0)= 寫這筆移除的帳號 uid 前 12 碼;帳號搬家後舊帳號的移除帶舊 ru ⇒ 新帳號合併時整筆作廢、也不會被自動刪除採用
@@ -3645,7 +4159,7 @@
     if(!e) return false;
     var l = window._lxpsHeroLedgerEffL(e, name);
     if(l > 0 && l > (e.r || 0)) return true;
-    return (e.w || 0) > 0 && !((e.r || 0) > 0);
+    return (e.w || 0) > 0 && !((e.r || 0) > 0) && String(e.ws || '') !== 'pend';   // ★ v5.726.0 待確認(pend)不算擁有
   };
   // 最近一次是移除(擋任何「加回來」;不會把已在清單裡的英雄拿掉)
   window._lxpsHeroLedgerRemoved = function(L, name){
@@ -3691,7 +4205,7 @@
         var ee = _hlEnt(out, n);
         if(l > 0 && (!(ee.l > 0) || l > ee.l)){ ee.l = l; ee.ls = String(e.ls || '').slice(0, 40); }
         if(f > 0 && (!(ee.f > 0) || f < ee.f)){ ee.f = f; ee.fs = String(e.fs || '').slice(0, 40); }
-        if(w > 0 && (!(ee.w > 0) || w > ee.w)){ ee.w = w; ee.ws = String(e.ws || '').slice(0, 40); }
+        if(w > 0 && window._lxpsHeroLedgerHeldPick(ee, w, e.ws)){ ee.w = w; ee.ws = String(e.ws || '').slice(0, 40); }   // ★ v5.726.0 待確認規則(原:!(ee.w > 0) || w > ee.w)
         if(u12 || e.u) ee.u = u12 || e.u;
         if(!ee.l && !ee.f && !ee.w && !ee.r) delete out.h[n];
       });
@@ -3841,6 +4355,10 @@
       var _okSlots = slots.filter(function(s){ return !_mainCut || ((+s.savedAt || 0) > _mainCut) || (+s._lastResetAt || 0) === _mainCut; });
       var _all = [data].concat(_okSlots);
       var L = window._lxpsHeroLedgerMerge(_all.map(function(s){ return s.heroOwnLedger_s; }), u12, _mainCut);
+      // ★ v5.726.0 丙:證明本來就有條目(已建檔)⇒ 這次對帳「清單有、證明沒有」的英雄記「待確認 pend」而不是「看見持有」
+      //   (要在折入流水帳之前判斷:只有流水帳、沒有證明的舊帳號照舊整批記看見持有)
+      var _matR = Object.keys(L.h).length > 0;
+      var _pendSrc = function(n, legacy){ try{ if(window._isProtagHero && window._isProtagHero(n)) return legacy; }catch(_){} return _matR ? 'pend' : legacy; };
       _all.forEach(function(s){ window._lxpsHeroLedgerFoldHistory(L, _lxpsArrFromSlot(s, '_heroUnlockHistory'), u12, _mainCut); });
       var _isPHN = function(n){ try{ if(typeof _PLAYER_HERO_NAMES === 'undefined' || !_PLAYER_HERO_NAMES) return true; return _PLAYER_HERO_NAMES.has(n); }catch(_){ return true; } };
       // ★ v5.706.0 查詢核心:GM 模擬學生登入時傳 opts.asStudent(GM 身分不跳過自動刪除/UR 防線)、
@@ -3887,7 +4405,7 @@
           if(!_effort(s, n)) return;
           if(_stale && !window._lxpsHeroLedgerOwned(L, n)) return;   // ★ v5.371.0 舊槽:沒有本帳號擁有證明 ⇒ 不補(防自己汙染自己)
           _final[n] = 1; _added.push(n);
-          window._lxpsHeroLedgerAcq(L, n, (+s.savedAt || Date.now()), 'slot_recover', u12);
+          window._lxpsHeroLedgerAcq(L, n, (+s.savedAt || Date.now()), _pendSrc(n, 'slot_recover'), u12);   // ★ v5.726.0 證明已建檔 ⇒ 待確認
         });
       });
       // ③-c ★ v5.371.0 三槽聯集帶進來、主檔沒有的英雄:只有「比主檔新的槽也有」或「本帳號擁有證明成立」才留下;
@@ -3963,7 +4481,7 @@
       Object.keys(_final).forEach(function(n){
         if(!window._lxpsHeroLedgerOwned(L, n)){
           try{ var _glR4 = _grantOf(); if(_glR4 && typeof window._lxpsIsUR === 'function' && window._lxpsIsUR(n) && !_glR4[n] && typeof window._lxpsURProofCheck === 'function'){ var _hl = []; _all.forEach(function(s){ _lxpsArrFromSlot(s, '_heroUnlockHistory').forEach(function(e){ if(e && e.name === n) _hl.push(e); }); }); if(window._lxpsURProofCheck({ hist: _hl, ledger: L, u12: u12, names: [n] }).bad.length) return; } }catch(_){}
-          window._lxpsHeroLedgerHeld(L, n, _now, 'legacy_owned', u12);
+          window._lxpsHeroLedgerHeld(L, n, _now, _pendSrc(n, 'legacy_owned'), u12);   // ★ v5.726.0 證明已建檔 ⇒ 待確認(原:一律 legacy_owned = 擁有)
         }
       });
       if(_mainCut > (+data._lastResetAt || 0)) data._lastResetAt = _mainCut;   // 學生端記憶體也要知道重置分界(審查發現合併路徑會漏)
@@ -4108,7 +4626,10 @@
     if(!D.main) throw new Error('找不到這位學生的存檔');
     var C = function(x){ return x ? JSON.parse(JSON.stringify(x)) : null; };
     var u12 = String(uid).slice(0, 12);
-    var sim = window._lxpsStudentViewSim(D.main, D.live, D.safe, uid, { grantDoc: D.grant });
+    // ★ v5.726.0 權狀先讀(SSR 防線要看權狀:權狀裡有的 SSR 不暫扣),讀失敗的錯誤留到下面盤點比對時再丟(跟舊版一樣顯示)
+    var VR0 = null, VR0err = null;
+    try{ VR0 = ('vault' in opts) ? opts.vault : (opts.docs ? null : await window._gmVaultRead(uid)); }catch(_eV0){ VR0err = _eV0; }
+    var sim = window._lxpsStudentViewSim(D.main, D.live, D.safe, uid, { grantDoc: D.grant, vaultH: (VR0 && VR0.ok && VR0.hero) || null });
     var setOf = function(a){ var o = {}; (a || []).forEach(function(n){ if(n) o[n] = 1; }); return o; };
     var arrOf = function(d){ return d ? _lxpsArrFromSlot(d, 'unlockedHeroes').filter(Boolean) : []; };
     var inM = setOf(arrOf(D.main)), inL = setOf(arrOf(D.live)), inS = setOf(arrOf(D.safe));
@@ -4131,7 +4652,7 @@
     Object.keys(L.h).forEach(function(n){ if(window._lxpsHeroLedgerRemoved(L, n)) addN(n); });
     var rows = names.map(function(n){
       var e = L.h[n] || null, why = (sim.trace && sim.trace[n]) || [], lr = last[n] || null;
-      var st = show[n] ? 'show' : (why.indexOf('hide_ur') >= 0 ? 'held' : (why.indexOf('hide_audit') >= 0 ? 'audit' : (why.indexOf('recon_drop') >= 0 ? 'dropped' : (window._lxpsHeroLedgerRemoved(L, n) ? 'removed' : 'gone'))));
+      var st = show[n] ? 'show' : ((why.indexOf('hide_ur') >= 0 || why.indexOf('hide_ssr') >= 0) ? 'held' : (why.indexOf('hide_audit') >= 0 ? 'audit' : (why.indexOf('recon_drop') >= 0 ? 'dropped' : (window._lxpsHeroLedgerRemoved(L, n) ? 'removed' : 'gone'))));
       return {
         name: n, rarity: rar(n), ur: isUR(n), lv: (+(sim.levels || {})[n] || 0), show: !!show[n], st: st, why: why.slice(),
         inMain: !!inM[n], inLive: !!inL[n], inSafe: !!inS[n], oldShow: !!oldSet[n], diff: (!!show[n]) !== (!!oldSet[n]),
@@ -4160,12 +4681,14 @@
     var VT = null, VR = null, VP = null;
     try{
       VT = window._lxpsVaultTicketsOf(sim.data, uid);
-      VR = ('vault' in opts) ? opts.vault : (opts.docs ? null : await window._gmVaultRead(uid));
+      if(VR0err) throw VR0err;
+      VR = VR0;   // ★ v5.726.0 上面已讀(原:這裡才讀)
       VP = window._lxpsVaultPlan({ rows: rows, treasures: treasures }, VT, VR);
     }catch(_eV){ VP = { items: [], short: {}, hasVault: false, vaultErr: String((_eV && _eV.message) || _eV) }; }
     return { uid: uid, nick: String(D.main.displayName || D.main.nickname || ''), chosen: sim.chosen, savedAt: (+D.main.savedAt || 0),
              rows: rows, treasures: treasures, tickets: tickets, coins: coins, tkInst: VT, vplan: VP, vaultMeta: (VR && VR.meta) || null,
              ur: { on: !!(sim.ur && sim.ur.on), bad: (sim.ur && sim.ur.bad) || [], n: (sim.ur && sim.ur.rw) ? sim.ur.rw.n : null, u: (sim.ur && sim.ur.rw) ? sim.ur.rw.u : null, g: (sim.ur && sim.ur.rw) ? (sim.ur.rw.g || {}) : null, err: (sim.ur && sim.ur.err) || '' },
+             ssr: { bad: (sim.ssr && sim.ssr.bad) || [], ok: (sim.ssr && sim.ssr.ok) || {} },   // ★ v5.726.0 SSR 防線暫扣
              recon: sim.recon ? { added: (sim.recon.added || []).slice(), removed: (sim.recon.removed || []).slice() } : null,
              nShow: sim.list.length, nOld: oldList.length, nMain: Object.keys(inM).length, nDiff: nDiff, vault: VR, readAt: Date.now() };
   };
@@ -4214,7 +4737,7 @@
   //   ⚠ 這段只用 window.* 和自己的小工具(不碰模組內變數),GM 主控台也能直接跑同一份。
   // ════════════════════════════════════════════════════════════════════════
   window._LXPS_VAULT_V = 1;
-  window._lxpsVaultFs = window._lxpsVaultFs || (function(){ var m = null; return async function(){ if(!m) m = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"); return m; }; })();
+  window._lxpsVaultFs = window._lxpsVaultFs || (function(){ var m = null; return async function(){ if(!m) m = _lxpsWrapFs(await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js")); return m; }; })();   /* ★ v5.726.0 補完:權狀的寫入(批次)也經過存檔綁帳號/換帳號停寫 */
   window._LXPS_VAULT_MAP = { hero: 'h', tre: 't', tk: 'k' };
   // 盤點分類:def = 預設要不要寫進權狀(老師可以在盤點畫面改;ask = 要老師看一下的)
   window._LXPS_VAULT_CAT = {
@@ -4224,7 +4747,7 @@
     weak1:    { def: 1, ask: 1, t: 'SSR:看得到、主檔有,1 級、查不到本人取得紀錄' },
     slot:     { def: 1, ask: 1, t: '看得到,但主檔清單沒有(從備用存檔/本人紀錄補回來的)' },
     rm_show:  { def: 0, ask: 1, t: '老師刪過(或學生按不是我的),學生畫面卻還看得到' },
-    held:     { def: 0, ask: 1, t: 'UR 暫扣中(學生看不到、不能用)' },
+    held:     { def: 0, ask: 1, t: 'UR/SSR 暫扣中(學生看不到、不能用)' },   // ★ v5.726.0 SSR 防線也算
     hidden:   { def: 0, ask: 1, t: '主檔清單有,學生畫面沒有(對帳拿掉/已移除/回收)' },
     v_extra:  { def: 0, ask: 1, t: '權狀有,學生畫面沒有(要不要標成已收回)' },
     tre:      { def: 1, ask: 0, t: '至寶:學生畫面有' },
@@ -4698,6 +5221,17 @@
       try{ await W._fbRaceTimeout(wb.commit(), 15000, 'vault-cmp'); }catch(e){ try{ localStorage.removeItem(dk); }catch(_){} return { ok: false, err: String((e && (e.code || e.message)) || e) }; }
       snap.cmp = { nd: nd };
       if(rej.length) wrJ(RK(u), []);
+      // ★ v5.726.0 汙染警報偵測點⑥:每日比對發現權狀和畫面不一致 ⇒ 送資料警報(附差異清單)
+      try{
+        if(nd > 0 && typeof W._lxpsPolAlert === 'function'){
+          var _it = [];
+          mh.slice(0, 20).forEach(function(n){ _it.push({ k: 'hero', n: n, inCloud: true, ledger: '畫面有、權狀沒有' }); });
+          xh.slice(0, 20).forEach(function(n){ _it.push({ k: 'vault-only', n: n, ledger: '權狀有、畫面沒有' }); });
+          W._lxpsPolAlert('daily-diff', { verdict: (mh.length || mt.length || mk.length) ? 'suspect' : 'blocked',
+            sum: '每日比對:畫面和權狀差 ' + nd + ' 項(畫面多 英雄' + mh.length + '/至寶' + mt.length + '/券' + mk.length + ',權狀多 英雄' + xh.length + '/至寶' + xt.length + '/券' + xk.length + ')',
+            ev: { items: _it, diff: { mh: cut(mh), xh: cut(xh), mt: cut(mt), xt: cut(xt), mk: cut(mk), xk: cut(xk) }, rej: Math.min(999, rej.length) } });
+        }
+      }catch(_eDp){}
       return { ok: true, nd: nd, wrote: true, cmp: cmp };
     };
   })();
@@ -7130,7 +7664,7 @@
    *   ・小遊戲 minigame_index.html v1.420.0 mgAcctLog 寫同一套(src:'mini');GM 查詢/補建在 admin_panel.js「🪪 帳號永久紀錄」。
    * ════════════════════════════════════════════════════════════════════ */
   let _acctFsMod = null;
-  async function _acctFs(){ if(!_acctFsMod) _acctFsMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"); return _acctFsMod; }
+  async function _acctFs(){ if(!_acctFsMod) _acctFsMod = _lxpsWrapFs(await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js")); return _acctFsMod; }   /* ★ v5.726.0 補完:帳號紀錄寫入也經過換帳號停寫 */
   function _acctRoster(email){
     const em = String(email || '').toLowerCase().trim();
     let e = null; try{ e = (typeof window._getRosterEntry === 'function') ? window._getRosterEntry(em) : null; }catch(_){}
@@ -9824,13 +10358,73 @@
   //   三種提醒共用同一個視窗 #_lxps-rescue-badge,上方三個分頁(🛟 救援申請/🐛 錯誤回報/🎨 作品繳交),
   //   分頁內列最新 6 筆(誰、何時、摘要),「打開後台處理」切到該分頁對應的 GM 卡片。
   //   任一種數量增加(非首次快照)⇒ 播提示音＋自動切到那個分頁。可按「－」縮小成一列、再按展開。
-  window._lxpsGmNoteItems = window._lxpsGmNoteItems || { rescue: [], bug: [], dsg: [] };
+  window._lxpsGmNoteItems = window._lxpsGmNoteItems || { rescue: [], bug: [], dsg: [], pol: [] };
   window._lxpsGmNoteTab = window._lxpsGmNoteTab || '';
   window._lxpsGmNoteMini = !!window._lxpsGmNoteMini;
-  window._lxpsGmNoteSeen = { rescue: -1, bug: -1, dsg: -1 };
+  window._lxpsGmNoteSeen = { rescue: -1, bug: -1, dsg: -1, pol: -1 };
+  /* ★★ v5.726.0 GM「🚨 資料警報」即時監聽:pollutionAlerts 一有新的(學生端偵測到汙染/擋下)⇒ 幾秒內出現在提醒視窗第一個分頁,
+   *   待處理(汙染/疑似、還沒處理)的數字＝紅點;GM 這一頁第一次收到有待處理的 ⇒ 跳一次置中提醒。「已擋下」只列出、不算待處理。 */
+  window._lxpsPolAlerts = window._lxpsPolAlerts || [];
+  window._lxpsPolOpenCount = 0;
+  window._lxpsPolIsOpen = function(a){ return !!(a && (a.status || 'open') === 'open' && (a.verdict === 'polluted' || a.verdict === 'suspect')); };
+  var _polNameCache = {};
+  window._lxpsPolWho = function(uid, cb){
+    uid = String(uid || ''); if(!uid){ cb(''); return; }
+    if(_polNameCache[uid] !== undefined){ cb(_polNameCache[uid]); return; }
+    _polNameCache[uid] = '…' + uid.slice(-6);
+    getDoc(doc(_fbDb, 'players', uid)).then(function(sn){
+      var d = sn.exists() ? (sn.data() || {}) : {}, em = String(d.email || '').toLowerCase(), w = String(d.nickname || d.displayName || '');
+      try{ if(em && typeof window._getRosterEntry === 'function'){ var r = window._getRosterEntry(em); if(r && r.class) w = r.class + (r.seatNo ? (r.seatNo + '號') : '') + ' ' + (r.fullName || r.surname || w); } }catch(_){}
+      _polNameCache[uid] = w || ('…' + uid.slice(-6)); cb(_polNameCache[uid]);
+    }).catch(function(){ cb(_polNameCache[uid]); });
+  };
+  window._lxpsPolBadgeStart = function(){
+    try{
+      if(typeof window._isAdminUser !== 'function' || !window._isAdminUser()) return;
+      if(window._lxpsPolBadgeUnsub) return;
+      var first = true;
+      window._lxpsPolBadgeUnsub = window._fbWatchPollutionAlerts(function(arr, err){
+        if(err){ try{ console.warn('[資料警報監聽] 讀取失敗(雲端規則還沒貼?規則貼好前警報會改走「錯誤回報」)', err && (err.code || err.message)); }catch(_){} return; }
+        window._lxpsPolAlerts = arr || [];
+        var open = window._lxpsPolAlerts.filter(window._lxpsPolIsOpen);
+        window._lxpsPolOpenCount = open.length;
+        window._lxpsGmNoteItems.pol = open.slice(0, 6).map(function(a){ return { t: a.at, uid: a.uid, who: _polNameCache[a.uid] || ('…' + String(a.uid || '').slice(-6)), txt: a.sum, verdict: a.verdict, n: a.n }; });
+        open.slice(0, 6).forEach(function(a){ if(_polNameCache[a.uid] === undefined) window._lxpsPolWho(a.uid, function(){ try{ window._lxpsGmNoteItems.pol.forEach(function(it){ if(it.uid === a.uid) it.who = _polNameCache[a.uid]; }); window._lxpsRescueBadgeRender(); }catch(_){} }); });
+        try{ window._lxpsRescueBadgeRender(); }catch(_){}
+        try{ if(typeof window._gmPolSectionRender === 'function') window._gmPolSectionRender(); }catch(_){}
+        try{ if(typeof window._gmPolSidebarDot === 'function') window._gmPolSidebarDot(open.length); }catch(_){}
+        if(first){ first = false; if(open.length) window._lxpsPolLoginPopup(open.length); }
+      });
+    }catch(e){ console.warn('[資料警報監聽] 啟動失敗', e); }
+  };
+  window._lxpsPolBadgeStop = function(){
+    try{ if(window._lxpsPolBadgeUnsub){ window._lxpsPolBadgeUnsub(); window._lxpsPolBadgeUnsub = null; } }catch(_){}
+    window._lxpsPolOpenCount = 0; window._lxpsPolAlerts = [];
+    try{ window._lxpsGmNoteItems.pol = []; window._lxpsGmNoteSeen.pol = -1; }catch(_){}
+  };
+  // GM 一登入、有待處理的資料警報 ⇒ 置中跳一次(這一頁只跳一次)
+  window._lxpsPolLoginPopup = function(n){
+    try{
+      if(window._lxpsPolPopupShown || !document.body) return;
+      window._lxpsPolPopupShown = true;
+      var ov = document.createElement('div'); ov.id = '_lxps-pol-popup';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;';
+      ov.innerHTML = '<div style="background:linear-gradient(160deg,#3a1420,#1c0c12);border:3px solid #ff7a7a;border-radius:18px;padding:22px 24px;width:min(92vw,460px);text-align:center;color:#ffe9e9;font-family:\'M PLUS Rounded 1c\',\'Noto Sans TC\',sans-serif;">'
+        + '<div style="font-size:46px;line-height:1.1;">🚨</div>'
+        + '<div style="font-size:22px;font-weight:900;color:#ffb3b3;margin:6px 0 10px;">有 ' + n + ' 筆資料警報待查證</div>'
+        + '<div style="font-size:15px;line-height:1.7;margin-bottom:16px;">系統偵測到學生資料可能被別的帳號帶進來(已自動隔離、沒有寫進存檔)。<br>點下面打開清單,每一筆都附證據包。</div>'
+        + '<div style="display:flex;gap:10px;"><button type="button" id="_lxps-pol-popup-go" style="flex:2;min-height:48px;font-size:18px;font-weight:900;background:rgba(255,120,120,.35);border:2px solid #ff7a7a;color:#fff;border-radius:12px;cursor:pointer;">🚨 打開資料警報</button>'
+        + '<button type="button" id="_lxps-pol-popup-x" style="flex:1;min-height:48px;font-size:16px;font-weight:800;background:rgba(255,255,255,.08);border:1.5px solid #997;color:#ddd;border-radius:12px;cursor:pointer;">等一下</button></div></div>';
+      document.body.appendChild(ov);
+      document.getElementById('_lxps-pol-popup-go').onclick = function(){ try{ ov.remove(); }catch(_){} try{ window._lxpsGmNoteOpen('_admin-polalert-section'); }catch(_){} };
+      document.getElementById('_lxps-pol-popup-x').onclick = function(){ try{ ov.remove(); }catch(_){} };
+      try{ window._lxpsPlayRescueChime(); }catch(_){}
+    }catch(_){}
+  };
   window._lxpsRescueBadgeStart = function(){
     try{
       if(typeof window._isAdminUser !== 'function' || !window._isAdminUser()) return;   // 只 GM
+      try{ if(typeof window._lxpsPolBadgeStart === 'function') window._lxpsPolBadgeStart(); }catch(_ePol){}   // ★ v5.726.0 資料警報(最優先)
       try{ if(typeof window._lxpsDsgBadgeStart === 'function') window._lxpsDsgBadgeStart(); }catch(_eDsg){}   // ★ v5.425.0 第二個提醒視窗「收到設計師投稿」
       if(window._lxpsRescueBadgeUnsubA || window._lxpsRescueBadgeUnsubB) return;         // 已啟用
       window._lxpsRescueBadgeTotalSeen = -1;
@@ -9856,8 +10450,9 @@
     window._lxpsRescuePendingCount = 0;
     window._lxpsBugUnhandledCount  = 0;
     window._lxpsRescueBadgeTotalSeen = -1;
-    window._lxpsGmNoteSeen = { rescue: -1, bug: -1, dsg: -1 };   // ★ v5.428.0
-    window._lxpsGmNoteItems = { rescue: [], bug: [], dsg: [] };
+    window._lxpsGmNoteSeen = { rescue: -1, bug: -1, dsg: -1, pol: -1 };   // ★ v5.428.0 ｜★ v5.726.0 加資料警報
+    window._lxpsGmNoteItems = { rescue: [], bug: [], dsg: [], pol: [] };
+    try{ if(typeof window._lxpsPolBadgeStop === 'function') window._lxpsPolBadgeStop(); }catch(_ePol){}
   };
   window._lxpsRescueBadgeRender = function(){
     try{
@@ -10029,11 +10624,12 @@
   window._lxpsDsgBadgePlace = function(){ try{ var _o = document.getElementById('_lxps-dsg-badge'); if(_o) _o.remove(); }catch(_){} };
   window._lxpsDsgBadgeRender = function(){ try{ window._lxpsRescueBadgeRender(); }catch(_){} };
   var _GMN_TABS = [
+    { k:'pol',    ic:'🚨', nm:'資料警報', sec:'_admin-polalert-section',  col:'#ff8a8a' },   // ★ v5.726.0 最優先(置頂)
     { k:'rescue', ic:'🛟', nm:'救援申請', sec:'_admin-rescue-req-section', col:'#8fe3b4' },
     { k:'bug',    ic:'🐛', nm:'錯誤回報', sec:'_admin-bug-section',        col:'#ffd27a' },
     { k:'dsg',    ic:'🎨', nm:'作品繳交', sec:'_admin-dsgsub-section',     col:'#f0b8ff' }
   ];
-  function _gmnCount(k){ return k === 'rescue' ? (window._lxpsRescuePendingCount || 0) : (k === 'bug' ? (window._lxpsBugUnhandledCount || 0) : (window._lxpsDsgPendCount || 0)); }
+  function _gmnCount(k){ return k === 'pol' ? (window._lxpsPolOpenCount || 0) : (k === 'rescue' ? (window._lxpsRescuePendingCount || 0) : (k === 'bug' ? (window._lxpsBugUnhandledCount || 0) : (window._lxpsDsgPendCount || 0))); }
   function _gmnEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function _gmnWho(it){
     var w = String(it.who || '');
@@ -10123,8 +10719,9 @@
         else if(!its.length) body += '<div style="color:#9ab;padding:6px 0;">有 ' + _gmnCount(T1.k) + ' 筆,打開後台查看。</div>';
         else its.forEach(function(it){
           var line2 = '';
-          if(T1.k === 'rescue') line2 = (it.n ? ('申請 ' + it.n + ' 類項目') : '帳號救援申請') + (it.txt ? (' ・ 「' + _gmnEsc(it.txt.slice(0, 40)) + '」') : '');
-          else if(T1.k === 'bug') line2 = (it.page === 'island' ? '🏝 荒島 ・ ' : '') + (it.txt ? ('「' + _gmnEsc(it.txt.slice(0, 50)) + '」') : '(沒有文字說明)');
+          if(T1.k === 'pol') line2 = '<b style="color:' + (it.verdict === 'polluted' ? '#ff8a8a' : '#ffd27a') + ';">' + (it.verdict === 'polluted' ? '汙染' : '疑似') + '</b>' + ((+it.n || 1) > 1 ? (' ×' + (+it.n)) : '') + ' ・ ' + _gmnEsc(String(it.txt || '').slice(0, 60));
+          else if(T1.k === 'rescue') line2 = (it.n ? ('申請 ' + it.n + ' 類項目') : '帳號救援申請') + (it.txt ? (' ・ 「' + _gmnEsc(it.txt.slice(0, 40)) + '」') : '');
+          else if(T1.k === 'bug') line2 = (it.page === 'island' ? '🏝 荒島 ・ ' : (it.page === 'pollution-alert' ? '🚨 資料警報 ・ ' : '')) + (it.txt ? ('「' + _gmnEsc(it.txt.slice(0, 50)) + '」') : '(沒有文字說明)');
           else line2 = '「' + _gmnEsc((it.title || '').slice(0, 20)) + '」' + (it.pen ? (' ・ 筆名 ' + _gmnEsc(it.pen.slice(0, 12))) : '');
           var who = T1.k === 'dsg' ? (it.nm || it.pen || '') : _gmnWho(it);
           body += '<div style="padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.12);">'
@@ -10644,7 +11241,7 @@
       //   但舊版寫回覆時 adminReplyRead:false ⇒ 學生登入會跳「老師回信」小視窗,看到老師給自己的內部註記。
       //   這兩種回報的回覆一律直接標已讀(只當老師的處理紀錄)。
       let _sysPage = false;
-      try{ const _s = await getDoc(doc(_fbDb, 'bugReports', id)); const _pg = _s.exists() ? String((_s.data() || {}).page || '') : ''; _sysPage = (_pg === 'ur-guard' || _pg === 'minigame-auth'); }catch(_){}
+      try{ const _s = await getDoc(doc(_fbDb, 'bugReports', id)); const _pg = _s.exists() ? String((_s.data() || {}).page || '') : ''; _sysPage = (_pg === 'ur-guard' || _pg === 'ssr-guard' || _pg === 'minigame-auth'); }catch(_){}   // ★ v5.726.0 加 ssr-guard
       await updateDoc(doc(_fbDb, 'bugReports', id), {
         adminReply: _reply,
         adminReplyTs: Date.now(),
@@ -10701,7 +11298,7 @@
         const _hasReply = !!(v.adminReply && v.adminReply.toString().trim());
         const _isRead = (v.adminReplyRead === true);
         // ★ v5.659.0 — 系統自動回報(ur-guard / minigame-auth)學生看不到原回報,老師的處理註記也不跳「老師回信」通知
-        const _sysPage = (v.page === 'ur-guard' || v.page === 'minigame-auth');
+        const _sysPage = (v.page === 'ur-guard' || v.page === 'ssr-guard' || v.page === 'minigame-auth');   // ★ v5.726.0 加 ssr-guard
         if(_hasReply && !_isRead && !_sysPage){
           // ★ v3.12.5 — 原回報內容摘要(最多 120 字,給玩家看「我當時回什麼」的提示)
           let _excerpt = '';
@@ -26707,6 +27304,15 @@
 
   // 登入狀態變化
   onAuthStateChanged(_fbAuth, async (user) => {
+    // ★ v5.726.0 乙(柯禹安案)— 這一頁已經載入過「別的帳號」的資料(記憶體/平板上是上一位的)⇒ 任何 await 之前先同步停止所有存檔;
+    //   這一輪確認是合法登入後,下方「換帳號清理」前整頁重新載入(_lxpsAcctSwitchReload),絕不在同一頁合併上一位的資料。
+    //   同一個帳號回來(上一輪換人被擋下)⇒ 記憶體本來就是他的 ⇒ 解除。
+    try{
+      if(user && window._lxpsPagePinUid){
+        if(user.uid !== window._lxpsPagePinUid) window._lxpsAcctSwitchBlock = true;
+        else if(!window._lxpsAcctSwitchReloading) window._lxpsAcctSwitchBlock = false;
+      }
+    }catch(_){}
     // ★ v5.304.0 — 記下這一輪開始時的「主動登入序號」,供下方判斷「這一輪期間本人有沒有親自登入成功」
     const _lxpsRoundSignInGen = window._lxpsActiveSignInGen || 0;
     // ★ v5.304.0(老師「小破口修好」)— 記下本頁第一次 onAuth 收到的 User 物件 = 開機從 IndexedDB 還原的那一個(殘留帳號)。
@@ -26728,6 +27334,28 @@
       }catch(_){}
     }
     _fbDiag('onAuth:觸發 user=' + (user ? user.email : 'null'));
+    // ★★ v5.734.0(多分頁不同帳號)— 這一頁是「別的分頁換了帳號」才重新載入的(_lxpsAcctSwitchReload 記的 lxps_switch_defer)
+    //   ⇒ 只停用:顯示「遊戲已經在另一個分頁打開了 ▶ 在這裡繼續玩」,不讀檔、不存檔、不搶登入權、不登出(登出是整個瀏覽器共用的,會把正在玩的分頁一起登出)。
+    //   按「在這裡繼續玩」= 原本的接手流程(通知另一個分頁讓出 → 重新整理本頁 → 同分頁同帳號放行)。記號只用一次、10 分鐘過期、帳號必須相符。
+    try{
+      if(user && user.uid){
+        if(window._lxpsSwitchDeferUid && window._lxpsSwitchDeferUid === user.uid){ _lxpsShowOtherTabOverlay(user.uid); return; }
+        const _dfRaw = sessionStorage.getItem('lxps_switch_defer');
+        if(_dfRaw){
+          sessionStorage.removeItem('lxps_switch_defer');
+          let _df = null; try{ _df = JSON.parse(_dfRaw); }catch(_eDp){}
+          const _dfAge = Date.now() - (Number(_df && _df.t) || 0);
+          if(_df && String(_df.u || '') === String(user.uid) && _dfAge >= 0 && _dfAge < 600000 && !window._lxpsPagePinUid){
+            window._lxpsSwitchDeferUid = user.uid;
+            window._lxpsXtabSelf = null;
+            _fbDiag('onAuth:這一頁是別的分頁換帳號後重新載入的 → 只停用(在另一個分頁打開了),不讀檔、不存檔、不登出', 'warn');
+            try{ console.warn('🗂️ [多分頁不同帳號 v5.734.0] 別的分頁換成另一個帳號 ⇒ 這一頁重新載入後只停用(顯示在另一個分頁打開了)'); }catch(_eDc){}
+            _lxpsShowOtherTabOverlay(user.uid);
+            return;
+          }
+        }
+      }
+    }catch(_eDf){}
     // ★ v5.148.0 — 直連 OAuth 回程：signInWithCredential 讓「最初 user=null 的回呼（上面已改用 currentUser）」
     //   與「Firebase 隨後觸發的 onAuth(user)」都會跑到這裡；第二次直接略過，避免登入流程對同一 uid 跑兩遍。
     //   （只限直連回程；popup 路徑本來就只觸發一次，零影響。）
@@ -27526,6 +28154,13 @@
         } catch(_e) { console.warn('[停權檢查] 讀取失敗,放行', _e); }
       }
 
+      // ★ v5.726.0 乙 — 這一頁之前載入的是別的帳號 ⇒ 不在這一頁換人(記憶體清理是逐項列舉、總會漏),改整頁重新載入;
+      //   重新載入後同一個分頁、同一個帳號直接放行(lxps_sess_uid),下面的換帳號清理/前一位進度搶救在乾淨的新頁面照常跑。
+      if(window._lxpsPagePinUid && window._lxpsPagePinUid !== user.uid && typeof window._lxpsAcctSwitchReload === 'function'){
+        if(_lxpsEpochStale('換帳號整頁重新載入前')) return;
+        window._lxpsAcctSwitchReload(user.uid, 'onAuth');
+        return;
+      }
       try {
         const _lastUid = localStorage.getItem('lxps_last_active_uid') || '';
         if(_lastUid && _lastUid !== user.uid){
@@ -27665,6 +28300,7 @@
       try{
         window._lxpsAuthAcceptedUid = user.uid;
         window._lxpsAuthAcceptedAt = Date.now();
+        try{ setTimeout(function(){ try{ window._lxpsPolFlush(); }catch(_){} }, 1500); }catch(_){}   // ★ v5.726.0 把換帳號前排進佇列的資料警報送出(只送本人的)
         window._lxpsEverAcceptedUid = user.uid;
         window._lxpsLoginKind = _lgKind;
         if(!(window._lxpsLoginState === 'ok' && window._lxpsLoginOkUid === user.uid)) window._lxpsLoginState = 'accepted';
@@ -29094,6 +29730,9 @@
       try { if(typeof window._idleAutoLogoutStop === 'function') window._idleAutoLogoutStop(); } catch(_){}
       // ★ v3.16.32 — 登出停止「救援/錯誤回報」即時提醒徽章監聽(避免殘留 onSnapshot 配額)
       try { if(typeof window._lxpsRescueBadgeStop === 'function') window._lxpsRescueBadgeStop(); } catch(_){}
+      try { if(typeof window._lxpsPolBadgeStop === 'function') window._lxpsPolBadgeStop(); } catch(_){}   // ★ v5.726.0 停 GM 資料警報監聽
+      // ★ v5.726.0 登出不廣播「登出」給其他分頁(iPad Safari 偶爾會誤報登出,廣播會讓別的分頁跟著無謂重新載入;見小遊戲 v1.486.0)。
+      //   記憶體已由 _clearAccountLocalData 清空;之後換別人登入 ⇒ 那一頁讀檔時廣播新帳號 ⇒ 還開著前一位資料的分頁停止存檔、重新載入。
       // 清掉「上次活躍 uid」(避免下次匿名訪客誤觸發換帳號清理 — 不過反正都清過了不影響)
       try { localStorage.removeItem('lxps_last_active_uid'); } catch(_){}
       try { sessionStorage.removeItem('lxps_sess_uid'); } catch(_){}   // ★ v5.379.0 登出就收回「同分頁重載放行」記號
