@@ -699,7 +699,7 @@ html body #bS1 b,html body #bS2 b,html body #bBu b{font-weight:700}
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
 <script src="mz_fxdata.js"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
-<script src="mz_ready.js?v=v5.700.0"></script>
+<script src="mz_ready.js?v=v5.739.0"></script>
 <script src="../skill_fx.js" defer></script>
 <script>
 {
@@ -1296,7 +1296,7 @@ function blkRate(t,isHero,back,o){const st=t.st||{};let r=(isHero?HERO_BLK:enBlk
  if(st.breakBlock)r=Math.max(0,r-st.breakBlock.v);if(st.sureBlock)r=1;if(back)r*=BACK_BLK;return r}
 function blkRoll(t,isHero,back,o){o=o||{};const r=blkRate(t,isHero,back,o);if(r<=0)return false;if(Math.random()>=r)return false;
  if(o.pierce&&Math.random()<o.pierce){o.pierced=1;return false}return true}
-function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);
+function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);
  if(o.fixed){const a=Math.round(amt);e.hp-=a;e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.22});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'固定 '+a,'#fff',2);if(e.hp<=0)killEnemy(e);return a}
  if(!o.dot&&!o.any){const hc=hero().d.cls;if(!canHitH(hc,S0.gh,e.gh||0,e.d.fly)){if(!e.hgT||time>e.hgT){e.hgT=time+1;addTxt(e.x,e.y-e.d.h-(e.gh||0)*12,'高低差打不到','#ccc')}return 0}amt*=highBonus(S0.gh,e.d.fly?S0.gh:(e.gh||0));o.back=isBack(S0.x,S0.y,e.x,e.y,[e.face||1,0]);if(o.back)amt*=BACK_MUL;o.blk=blkRoll(e,0,o.back,o);if(e.d.shieldF&&!o.back&&!e.down&&e.state!=='rec'&&!CTRL.some(k=>e.st[k])){o.mul=(o.mul||1)*(o.skill||o.fin?.7:.4);if(!e.shT||time>e.shT){e.shT=time+.8;addTxt(e.x,e.y-e.d.h-30,'蟹殼擋住！繞到背後打','#9fd0ff')}}}
  if(e.st.invinc&&!o.dot&&!o.ignore){addTxt(e.x,e.y-e.d.h,'無敵','#ccc');return 0}
@@ -1333,7 +1333,7 @@ function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=
  const shOn=!!h.st.shield;
  if(!o.dot&&S0.guard&&S0.tut&&!S0.tut.blk){S0.tut.blk=1;setTimeout(()=>toast(time-S0.guardT0<.2?'🌟 完美防禦！剛舉盾就擋下，太厲害了！':'🛡 擋下來了！傷害變很少。剛被打的瞬間才舉盾＝完美防禦！',2600),50)}
  if(!o.dot&&S0.guard){if(time-S0.guardT0<.2){addTxt(S0.x,S0.y-96,'完美防禦！','#9ff',1);sfx('parry');hitStop=Math.max(hitStop,.12);S0.en=Math.min(10,S0.en+1);return}amt*=.3;sfx('block');addTxt(S0.x,S0.y-96,'防禦','#9fd0ff')}
- let a=amt;if(assist)a*=.6;if(!o.dot&&S0.sweat>0){a*=1.3;addTxt(S0.x,S0.y-118,'破綻！','#ff5a4a')}{const eb=h.eqB;if(eb&&!o.dot){if(eb.dodge&&Math.random()<Math.min(.4,eb.dodge/100)){addTxt(S0.x,S0.y-70,'閃避！','#9ef');return}if(eb.dr)a*=1-Math.min(.5,eb.dr/100)}}if(src&&src.boss&&!o.dot){if(!h.d.melee)a*=.75;if(src.tired)a*=1-.06*src.tired;if(src.fitD)a/=Math.sqrt(src.fitD)}if(src&&!o.dot){if(src.gh!==undefined||src.d)a*=highBonus(src.gh||0,(src.d&&src.d.fly)?(src.gh||0):S0.gh);const bk=isBack(src.x,src.y,S0.x,S0.y,heroFaceV());if(bk){a*=BACK_MUL;addTxt(S0.x,S0.y-112,'背擊！','#ff6b3c')}{const po={pierce:src.pierce||0};if(blkRoll(h,1,bk,po)){a*=.5;addTxt(S0.x,S0.y-94,'格擋','#9fd0ff');advSfx('sfx-guard',.65)}}}if(!o.dot&&h.st.dr)a*=1-(h.st.dr.v||.1);a=mzIn(h,a,o,src);if(a>0)a=b3In(h,a,o,src);if(a>0)a=b4In(h,a,o,src);if(a<=0)return;
+ let a=amt;if(assist)a*=.6;if(!o.dot&&S0.sweat>0){a*=1.3;addTxt(S0.x,S0.y-118,'破綻！','#ff5a4a')}{const eb=h.eqB;if(eb&&!o.dot){if(eb.dodge&&Math.random()<Math.min(.4,eb.dodge/100)){addTxt(S0.x,S0.y-70,'閃避！','#9ef');return}if(eb.dr)a*=1-Math.min(.5,eb.dr/100)}}if(src&&src.boss&&!o.dot){if(!h.d.melee)a*=.75;if(src.tired)a*=1-.06*src.tired;if(src.fitD)a/=Math.sqrt(src.fitD)}if(src&&!o.dot){if(src.gh!==undefined||src.d)a*=highBonus(src.gh||0,(src.d&&src.d.fly)?(src.gh||0):S0.gh);const bk=isBack(src.x,src.y,S0.x,S0.y,heroFaceV());if(bk){a*=BACK_MUL;addTxt(S0.x,S0.y-112,'背擊！','#ff6b3c')}{const po={pierce:src.pierce||0};if(blkRoll(h,1,bk,po)){a*=.5;addTxt(S0.x,S0.y-94,'格擋','#9fd0ff');advSfx('sfx-guard',.65)}}}if(!o.dot&&h.st.dr)a*=1-(h.st.dr.v||.1);a=mzIn(h,a,o,src);if(a>0)a=b3In(h,a,o,src);if(a>0)a=b4In(h,a,o,src);if(a>0)a=b5In(h,a,o,src);if(a<=0)return;
  if(!o.dot&&h.k==='mjj'&&time>(h.mjT||0)){h.mjT=time+R;a*=.85;S0.en=Math.min(10,S0.en+2);h.mjStack=Math.min(.5,(h.mjStack||0)+.1);addTxt(S0.x,S0.y-130,'魔皇鬥氣 攻擊+'+Math.round(h.mjStack*100)+'%','#ff5050')}
  if(S0.stress&&!o.dot&&!folCtx()){S0.stress.acc+=a;addTxt(S0.x,S0.y-74,'壓力 +'+hpN(a),'#ffd54a');S0.iv=.45;return}
  if(h.st.shield&&!o.dot){const ab=Math.min(h.st.shield.v,a);h.st.shield.v-=ab;a-=ab;if(h.st.shield.v<=0)delete h.st.shield}
@@ -1919,6 +1919,106 @@ function b4Fall(h){if(h.k!=='wood'||h.sacr)return;h.sacr=1;const es=enemiesNear(
 /* 淨化：隊友中不利狀態時 */
 function b4Pure(ent,ty){const w=S0.team.find(t=>t.k==='wood'&&t.alive);if(!w||Math.random()>=.6)return false;healE(ent,w.d.sp*.5*HEALM,1);if(ent===hero())addTxt(S0.x,S0.y-100,'淨化','#8fe07a');return true}
 
+/* ===== 第五批 v5.739.0（2026-12-11）學生設計 SSR 五位：蒸氣龐克未來機械人／史萊姆人／科展小組／血紅戰甲／釘子手 =====
+   能力值照 hero_db.js 的 _STU5；技能是主遊戲同名技能改成迷宮即時版（1 回合＝R 秒）。獨特機制：
+   steam 蒸氣壓力計(放技能+30、受傷+10，滿 100 過熱排氣)、slimeman 史萊姆分身(替本體擋攻擊、被打倒分裂一次、爆發合體斬)、
+   sci 研究進度(全隊每放 1 次技能+1，滿 5 發表作品；爆發＝隊友依序放 40% 威力的爆發)、crimson 冷卻休眠＋血雨天氣、nail 釘痕(爆發全部敲進去) */
+Object.assign(HD,{
+ steam:{n:'蒸氣龐克未來機械人',cls:'m',hp:78,atk:22,sp:4,spd:14,melee:1,s1:{n:'機械熱能劍（斬）',c:4,d:'衝上前用燒紅的熱能劍一斬：攻擊 240% 火屬性傷害 1 名敵人（蒸氣壓力 +30）'},s2:{n:'機械熱能劍（刺）',c:3,d:'快刺：攻擊 150% 火屬性傷害 1 名敵人並燃燒 3 回合（蒸氣壓力 +30）'},bu:{n:'機械神形態',d:'攻擊 300% 打 1 名敵人（BOSS ×1.5），變身 3 回合：造成傷害 +25%、受到傷害 -25%'},tal:'蒸氣壓力計：放技能 +30、受傷 +10，滿 100 自動「過熱排氣」——附近敵人受攻擊 70% 火傷，並解除自己 1 個不利'},
+ slimeman:{n:'史萊姆人',cls:'m',hp:78,atk:20,sp:6,spd:14,melee:1,s1:{n:'黏住他',c:4,d:'甩出史萊姆：攻擊 200% 草屬性傷害 1 名敵人，暈眩 1 回合＋緩速 2 回合'},s2:{n:'分身',c:6,d:'「啵！啵！」跳出 2 隻史萊姆分身 3 回合（各有本體 40% 血量與攻擊），會替本體擋攻擊；分身被打倒時分裂成 2 隻小史萊姆（每場 1 次）'},bu:{n:'大刀揮砍',d:'攻擊 400% 打 1 名敵人並暈眩 1 回合；場上每隻分身衝回大刀合體，傷害 +50%'},tal:'史萊姆狂熱：受到攻擊時 20% 機率把攻擊者黏住（緩速 1 回合）'},
+ sci:{n:'科展小組',cls:'r',hp:73,atk:6,sp:24,spd:14,melee:0,s1:{n:'彩虹花計',c:5,d:'彩虹光：特技 80% 光屬性傷害範圍內全部敵人，各 40% 機率暈眩 1 回合'},s2:{n:'獎狀太亮了！',c:4,d:'金光獎狀：特技 200% 光屬性傷害 1 名敵人並失明 2 回合，研究進度多 +1'},bu:{n:'團隊合作獎',d:'「喀嚓！」其他隊友依序各放一次自己的爆發（威力 40%），之後科展小組累倒 1 回合'},tal:'真知力行：全隊每放 1 次技能研究進度 +1，滿 5 格隨機發表作品——彩虹稜鏡（全隊攻擊 +30%）、貓咪雲（全隊護盾）、貓咪大樓（全隊受傷 -15%）'},
+ crimson:{n:'血紅戰甲',cls:'m',hp:65,atk:30,sp:4,spd:16,melee:1,s1:{n:'赤焰鐵拳',c:4,d:'纏著紅色電光的鐵拳：攻擊 200% 火屬性傷害 1 名敵人並燃燒 3 回合'},s2:{n:'血祭波動',c:5,d:'攻擊 380% 火屬性波動打 1 名敵人；之後「冷卻休眠」1 回合：無敵但不能出手'},bu:{n:'血雨風暴',d:'攻擊 280% 火屬性傷害範圍內全部敵人，下起「血雨」3 回合：全隊傷害 +20%、受傷 -15%、每回合回 5% 血'},tal:'血紅核心：造成的傷害 +20%；血量低於一半時再 +15%'},
+ nail:{n:'釘子手',cls:'c',hp:68,atk:28,sp:4,spd:16,melee:0,s1:{n:'釘子大炮',c:3,d:'「砰砰砰」連射 3 發：每發攻擊 70% 打隨機敵人、留 1 根釘痕、30% 機率出血 2 回合'},s2:{n:'釘子手',c:4,d:'「叮！叮！」攻擊 110% 連打 1 名敵人 2 下，必定出血 2 回合，留 2 根釘痕'},bu:{n:'超大鐵鎚',d:'攻擊 250% 一鎚敲下，再把那名敵人身上的釘痕全部敲進去：每根追加攻擊 40%（最多 6 根）'},tal:'火工鍛釘：對出血中的敵人傷害 +20%；釘子命中留下釘痕（每名敵人最多 6 根）'}
+});
+const B5_KEYS=['steam','slimeman','sci','crimson','nail'];
+function b5Gauge(h,v){if(h.k!=='steam')return;h.steam=Math.min(100,(h.steam||0)+v);if(h.steam<100)return;h.steam=0;
+ const es=enemiesNear(S0.x,S0.y,280);areaFx(S0.x,S0.y,280,'#ffb060');es.forEach(e=>{dmgEnemy(e,h.d.atk*.7*SKM,{fixed:1});addSt(e,'burn',1)});
+ for(const k of DEBUFF){if(h.st[k]){delete h.st[k];break}}
+ for(let i=0;i<8;i++)fx({k:'poof',x:S0.x+Math.cos(i*.8)*40,y:S0.y-30+Math.sin(i*.8)*20,c:'#e8e8e8'});addTxt(S0.x,S0.y-130,'♨️ 過熱排氣！','#ffb060',1)}
+function b5Bleed(e,rounds){if(!e||e.hp<=0)return;addSt(e,'poison',rounds,0,{per:Math.max(1,e.mh*(e.boss||e.el?.015:.03)/5)});e.bleedT=time+rounds*R;addTxt(e.x,e.y-100,'出血','#c33')}
+function b5Nail(e,n){if(!e||e.hp<=0)return;e.nails=Math.min(6,(e.nails||0)+n)}
+function b5Slime(n,pct,sec,small){if(!S0.slimes)S0.slimes=[];const h=mzHas('slimeman',1)||hero();for(let i=0;i<n;i++){const a=Math.random()*6.28;
+ S0.slimes.push({x:S0.x+Math.cos(a)*50,y:S0.y+Math.sin(a)*30,t:sec,max:sec,hp:Math.round(h.mh*pct),mh:Math.round(h.mh*pct),atk:h.d.atk*pct,cd:.4+i*.3,small:small?1:0,ph:Math.random()*6})}
+ fx({k:'ring',x:S0.x,y:S0.y-20,r:40,c:'#8fe07a'})}
+Object.assign(SK,{
+ steam:{s1(h){const t=needT(300);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.12,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*2.4*SKM,{skill:1});fx({k:'slash',x:t.x,y:t.y-30,a:-.6,c:'#ff8a3c'});fx({k:'spark',x:t.x,y:t.y-30,c:'#ffd27a'})}}});addTxt(S0.x,S0.y-118,'⚙️🔥 熱能劍・斬！','#ff8a3c')},
+  s2(h){const t=needT(280);if(!t)return false;b3Dash(t);S0.sched.push({t:.1,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*1.5*SKM,{skill:1});addSt(t,'burn',3);fx({k:'line',x:t.x-50*S0.face,y:t.y-32,a:S0.face>0?0:Math.PI,len:90,c:'#ffb060',life:.25})}}});addTxt(S0.x,S0.y-118,'⚙️🔥 熱能劍・刺！','#ffb060')},
+  bu(h){const t=needT(340);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,1);h.mechGod=time+3*R;S0.sched.push({t:.25,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*3*SKM*(t.boss?1.5:1),{skill:1,crit:true});areaFx(t.x,t.y,80,'#ffb060');shake=10}}});
+   for(let i=0;i<6;i++)fx({k:'spark',x:S0.x+Math.cos(i)*36,y:S0.y-40+Math.sin(i)*24,c:'#ffd27a'});addTxt(S0.x,S0.y-130,'🤖 機械神形態！','#ffb060',1)}},
+ slimeman:{s1(h){const t=needT(300);if(!t)return false;faceTo(t);S0.proj.push({x:S0.x,y:S0.y-40,vx:0,vy:0,r:14,own:'p',dmg:h.d.atk*2*SKM,o:{skill:1},c:'#7ee06a',life:1.2,tg:t,homing:1,big:1});
+   S0.sched.push({t:.3,f:()=>{if(t.hp>0){addSt(t,'stun',1);addSt(t,'slow',2);fx({k:'poof',x:t.x,y:t.y-30,c:'#7ee06a'})}}});addTxt(S0.x,S0.y-118,'🟢 黏住他！','#7ee06a')},
+  s2(h){S0.slimes=(S0.slimes||[]).filter(s=>s.small);b5Slime(2,.4,3*R,0);addTxt(S0.x,S0.y-118,'🟢🟢 啵！啵！分身！','#7ee06a')},
+  bu(h){const t=needT(320);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,1);const n=(S0.slimes||[]).length;(S0.slimes||[]).forEach(s=>fx({k:'line',x:s.x,y:s.y-20,a:Math.atan2(t.y-s.y,t.x-s.x),len:dist(s.x,s.y,t.x,t.y),c:'#7ee06a',life:.3}));S0.slimes=[];
+   S0.sched.push({t:.3,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*4*SKM*(1+.5*n),{skill:1});strongCtrl(t,'stun',1);fx({k:'slash',x:t.x,y:t.y-30,a:.4,c:'#7ee06a'});areaFx(t.x,t.y,70,'#7ee06a');shake=10}}});
+   addTxt(S0.x,S0.y-130,n?'🟢🗡️ 合體斬！×'+n:'🟢🗡️ 大刀揮砍！','#7ee06a',1)}},
+ sci:{s1(h){const es=areaEs(360,'#ffe08a');if(!es)return false;es.forEach((e,i)=>{dmgEnemy(e,h.d.sp*.8*SKM,{skill:1});if(Math.random()<.4)addSt(e,'stun',1)});
+   ['#ff6b6b','#ffb15c','#ffe86a','#7ee06a','#6cc8ff','#b48cff'].forEach((c,i)=>fx({k:'ring',x:S0.x,y:S0.y-30,r:60+i*22,c}));addTxt(S0.x,S0.y-118,'🌈 彩虹花計！','#ffe08a')},
+  s2(h){const t=needT(460);if(!t)return false;bolt(t,h.d.sp*2*SKM,{skill:1},'#fff3a8',e=>{addSt(e,'blind',2);fx({k:'burst',x:e.x,y:e.y-40,c:'#fff3a8'})},1);b5Research(1);addTxt(S0.x,S0.y-118,'🏅 獎狀太亮了！','#fff3a8')},
+  bu(h){const others=[];S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&SK[t.k]&&SK[t.k].bu&&t.k!=='sci')others.push(i)});
+   fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffffff'});addTxt(S0.x,S0.y-130,'🏆📸 團隊合作獎！','#ffe08a',1);
+   others.forEach((i,j)=>S0.sched.push({t:.35+j*.55,f:()=>{const t=S0.team[i];if(!t||!t.alive)return;S0.chainT=time+1.6;try{withActor(i,()=>SK[t.k].bu(t))}catch(err){console.warn(err)}addTxt(S0.x,S0.y-150,'📸 '+t.d.n+'：'+t.d.bu.n,'#ffe08a',1)}}));
+   S0.sched.push({t:.4+others.length*.55,f:()=>{if(h.alive){h.st.rest={t:R,max:R};addTxt(S0.x,S0.y-110,'科展小組累倒了（休息 10 秒）','#aaa')}}})}},
+ crimson:{s1(h){const t=needT(300);if(!t)return false;b3Dash(t);S0.sched.push({t:.12,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*2*SKM,{skill:1});addSt(t,'burn',3);fx({k:'spark',x:t.x,y:t.y-30,c:'#ff3a3a'});fx({k:'ring',x:t.x,y:t.y-30,r:30,c:'#ff5050'})}}});addTxt(S0.x,S0.y-118,'🦾🔥 赤焰鐵拳！','#ff5050')},
+  s2(h){const t=needT(380);if(!t)return false;faceTo(t);fx({k:'line',x:S0.x,y:S0.y-34,a:Math.atan2(t.y-30-(S0.y-34),t.x-S0.x),len:dist(S0.x,S0.y-34,t.x,t.y-30),c:'#d0102a',life:.4});
+   S0.sched.push({t:.2,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*3.8*SKM,{skill:1});areaFx(t.x,t.y,60,'#d0102a')}}});
+   S0.sched.push({t:.45,f:()=>{if(!h.alive)return;h.st.rest={t:R,max:R};h.st.invinc={t:R,max:R};addTxt(S0.x,S0.y-110,'😴 冷卻休眠（無敵 10 秒）','#ffb0b0')}});addTxt(S0.x,S0.y-118,'🦾💥 血祭波動！','#ff5050')},
+  bu(h){const es=enemiesNear(S0.x,S0.y,400);areaFx(S0.x,S0.y,400,'#d0102a');es.forEach(e=>{dmgEnemy(e,h.d.atk*2.8*SKM,{skill:1});fx({k:'spark',x:e.x,y:e.y-30,c:'#ff3a3a'})});
+   S0.bloodRain=time+3*R;shake=10;addTxt(S0.x,S0.y-130,'🩸 血雨風暴！','#ff5050',1)}},
+ nail:{s1(h){const es=enemiesNear(S0.x,S0.y,420);if(!es.length){toast('附近沒有敵人');return false}for(let i=0;i<3;i++)S0.sched.push({t:i*.14,f:()=>{const ls=enemiesNear(S0.x,S0.y,420);if(!ls.length)return;const t=ls[Math.floor(Math.random()*ls.length)];
+   bolt(t,h.d.atk*.7*SKM,{skill:1},'#d8d8e8',e=>{b5Nail(e,1);if(Math.random()<.3)b5Bleed(e,2)})}});addTxt(S0.x,S0.y-118,'📌💥 釘子大炮！','#e8d8b0')},
+  s2(h){const t=needT(260);if(!t)return false;b3Dash(t,50);for(let i=0;i<2;i++)S0.sched.push({t:.1+i*.18,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*1.1*SKM,{skill:1});b5Nail(t,1);fx({k:'spark',x:t.x,y:t.y-30,c:'#ffe08a'})}}});
+   S0.sched.push({t:.3,f:()=>{if(t.hp>0)b5Bleed(t,2)}});addTxt(S0.x,S0.y-118,'📌🔨 叮！叮！','#e8d8b0')},
+  bu(h){const t=needT(300);if(!t)return false;b3Dash(t,50);S0.iv=Math.max(S0.iv,1);S0.sched.push({t:.3,f:()=>{if(t.hp<=0)return;dmgEnemy(t,h.d.atk*2.5*SKM,{skill:1,crit:true});shake=12;areaFx(t.x,t.y,90,'#c8a060');
+   const n=Math.min(6,t.nails||0);t.nails=0;for(let i=0;i<n;i++)S0.sched.push({t:.12+i*.1,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*.4*SKM,{skill:1});fx({k:'spark',x:t.x+(Math.random()-.5)*30,y:t.y-20-Math.random()*30,c:'#ffe08a'})}}});
+   if(n)addTxt(t.x,t.y-120,'釘痕 ×'+n+' 全部敲進去！','#ffe08a',1)}});addTxt(S0.x,S0.y-130,'🔨💥 超大鐵鎚！','#c8a060',1)}}
+});
+B5_KEYS.forEach(k=>{HATK.add(k);HCHANT.add(k);HROLL.add(k);HHIT.add(k)});
+Object.assign(HROLE,{steam:['tank'],slimeman:['tank','sum'],sci:['sup'],crimson:[],nail:[]});
+Object.assign(HPJ,{sci:'star',nail:'arrow'});
+Object.assign(CHANT_EL,{steam:'fire',slimeman:'grass',sci:'light',crimson:'fire',nail:'earth'});
+['steam','slimeman','crimson'].forEach(k=>HBLADE.add(k));
+Object.assign(MZ_EYE,{steam:['蒸氣龐克未來機械人.webp',.510,.291,.026],slimeman:['史萊姆人.webp',.433,.388,.039],sci:['科展小組.webp',.480,.251,.035],crimson:['血紅戰甲.webp',.632,.366,.026],nail:['釘子手.webp',.612,.273,.040]});
+/* 研究進度（科展小組在隊上就算，倒下的不算） */
+function b5Research(n){const s=mzHas('sci',1);if(!s)return;S0.research=(S0.research||0)+n;if(S0.research<5){addTxt(S0.x,S0.y-140,'🔬 研究進度 '+S0.research+'/5','#fff3a8');return}S0.research=0;
+ const w=Math.floor(Math.random()*3);
+ if(w===0)S0.team.forEach(t=>{if(t.alive)addSt(t,'atkup',2,1,{v:.3})});
+ else if(w===1)S0.team.forEach(t=>{if(t.alive)giveShield(t,s.d.sp*.6*SHM)});
+ else S0.team.forEach(t=>{if(t.alive)addSt(t,'dr',2,1,{v:.15})});
+ areaFx(S0.x,S0.y,160,'#fff3a8');addTxt(S0.x,S0.y-140,'🔬 作品完成：'+['🌈 彩虹稜鏡（全隊攻擊 +30%）','☁️ 貓咪雲（全隊護盾）','🏢 貓咪大樓（全隊受傷 -15%）'][w],'#fff3a8',1)}
+/* 放技能／爆發之後（staSk 會呼叫） */
+function b5Cast(h,n){if(n!=='bu'){b5Gauge(h,30);b5Research(1)}}
+/* 打出去的傷害 */
+function b5Out(e,o){const h=hero();if(!h)return;let m=1;
+ if(h.mechGod&&time<h.mechGod)m*=1.25;
+ if(h.k==='crimson'){m*=1.2;if(h.hp<h.mh*.5)m*=1.15}
+ if(S0.bloodRain&&time<S0.bloodRain)m*=1.2;
+ if(h.k==='nail'&&e.bleedT&&time<e.bleedT)m*=1.2;
+ if(S0.chainT&&time<S0.chainT)m*=.4;
+ if(m!==1)o.mul=(o.mul||1)*m}
+/* 受到的傷害 */
+function b5In(h,a,o,src){if(o.dot)return a;
+ if(h.mechGod&&time<h.mechGod)a*=.75;
+ if(S0.bloodRain&&time<S0.bloodRain)a*=.85;
+ if(h.k==='steam')b5Gauge(h,10);
+ if(h.k==='slimeman'&&src&&src.hp>0&&src.st&&Math.random()<.2){addSt(src,'slow',1);addTxt(S0.x,S0.y-100,'黏住了！','#7ee06a')}
+ const sl=(S0.slimes||[]).find(s=>s.hp>0);if(sl&&a>0){sl.hp-=a;addTxt(sl.x,sl.y-40,'分身擋下','#7ee06a');fx({k:'poof',x:sl.x,y:sl.y-16,c:'#7ee06a'});return 0}
+ return a}
+/* 每 10 秒：血雨回血 */
+function b5Tal(){if(S0.bloodRain&&time<S0.bloodRain)S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*.05,1)})}
+/* 分身移動、攻擊、分裂 */
+function b5Tick(dt){const L=S0.slimes;if(!L||!L.length)return;for(let i=L.length-1;i>=0;i--){const s=L[i];s.t-=dt;
+  if(s.hp<=0){L.splice(i,1);fx({k:'poof',x:s.x,y:s.y-16,c:'#7ee06a'});if(!s.small&&!S0.slimeSplit){S0.slimeSplit=1;const x0=s.x,y0=s.y;b5Slime(2,.2,R,1);L.slice(-2).forEach((q,j)=>{q.x=x0+(j?20:-20);q.y=y0});addTxt(x0,y0-50,'啵！分裂成小史萊姆','#7ee06a')}continue}
+  if(s.t<=0){L.splice(i,1);fx({k:'poof',x:s.x,y:s.y-16,c:'#7ee06a'});continue}
+  const k=L.indexOf(s),tx=S0.x-S0.face*(36+k*18),ty=S0.y+12+(k%2?14:-6),d=dist(s.x,s.y,tx,ty);if(d>16){const sp=Math.min(d,260*dt);s.x+=(tx-s.x)/d*sp;s.y+=(ty-s.y)/d*sp}if(d>500){s.x=tx;s.y=ty}
+  s.cd-=dt;if(s.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(s.x,s.y,e.x,e.y)<300).sort((a,b)=>dist(s.x,s.y,a.x,a.y)-dist(s.x,s.y,b.x,b.y))[0];
+   if(e){s.cd=1.2;fx({k:'poof',x:e.x,y:e.y-26,c:'#7ee06a'});dmgEnemy(e,s.atk*SKM*.5,{pet:1,any:1})}else s.cd=.3}}}
+/* 畫：分身、釘痕、血雨 */
+function b5Draw(){const L=S0.slimes;if(L)L.forEach(s=>{const r=s.small?9:14,b=Math.sin(time*7+s.ph)*.12;shadow(s.x,s.y,r*.8);ctx.save();ctx.translate(s.x,s.y);
+  ctx.fillStyle='rgba(110,215,90,.88)';ctx.strokeStyle='#2f7a2a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-r*(1-b*.5),r*(1+b),r*(1-b),0,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-r*.35,-r*1.35,r*.22,r*.14,-.4,0,7);ctx.fill();ctx.fillStyle='#173d14';ctx.beginPath();ctx.arc(-r*.3,-r*.95,r*.12,0,7);ctx.arc(r*.3,-r*.95,r*.12,0,7);ctx.fill();
+  ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-r,r+5,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,s.t/s.max));ctx.stroke();ctx.restore()});
+ S0.ens.forEach(e=>{if(e.hp>0&&e.nails>0&&!e.hidden){ctx.save();ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';const y=e.y-(e.d.h||50)-14-(e.gh||0)*12;const s='📌'+e.nails;ctx.strokeText(s,e.x,y);ctx.fillStyle='#ffe08a';ctx.fillText(s,e.x,y);ctx.restore()}});
+ if(S0.bloodRain&&time<S0.bloodRain&&MZQ<2){ctx.save();ctx.strokeStyle='rgba(200,20,40,.45)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<40;i++){const x=S0.x-520+((i*97+time*60)%1040),y=S0.y-380+((i*61+time*520)%760);ctx.moveTo(x,y);ctx.lineTo(x-4,y+16)}ctx.stroke();ctx.restore()}}
 /* ===== 迷宮已開放英雄清單（老師 12-07：做好的先開放編組，沒做好的上鎖「日後開放」）=====
    之後每批做完，只要在這裡加一行「主遊戲英雄名:'迷宮代號'」就自動解鎖（代號要在 HD 和 SK 裡）。 */
 const MZ_READY=window.MZ_READY_LIST||{};   /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
@@ -1943,7 +2043,7 @@ function tickPets(dt){for(let i=S0.pets.length-1;i>=0;i--){const p=S0.pets[i];p.
   const tx=S0.x-S0.face*40,ty=S0.y+14,d=dist(p.x,p.y,tx,ty);if(d>20){const sp=Math.min(d,300*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp}if(d>500){p.x=tx;p.y=ty}
   p.cd-=dt;if(p.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(p.x,p.y,e.x,e.y)<320).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0];if(e){p.cd=1;fx({k:'slash',x:e.x,y:e.y-26,a:Math.atan2(e.y-p.y,e.x-p.x),c:'#c8a060'});dmgEnemy(e,12*p.mul*SKM*.4,{pet:1,any:1})}else p.cd=.3}}}
 function drawPets(){S0.pets.forEach(p=>{shadow(p.x,p.y,8);ctx.font='16px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.mul>=2?'🦁':'🐕',p.x,p.y-9+Math.sin(time*8)*2);ctx.textBaseline='alphabetic';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-9,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p.t/p.max);ctx.stroke()})}
-function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;mzTal();b3Tal();const has=k=>S0.team.some(t=>t.k===k&&t.alive);
+function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;mzTal();b3Tal();b5Tal();const has=k=>S0.team.some(t=>t.k===k&&t.alive);
  if(has('cg')){const t=S0.team.filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(t){giveShield(t,20*SHM);if(t===hero())addTxt(S0.x,S0.y-96,'上色：護盾','#ff9be0')}}
  if(hero().k==='nerd'&&Math.random()<.4){const es=enemiesNear(S0.x,S0.y,500);if(es.length){const e=es[Math.floor(Math.random()*es.length)];dmgEnemy(e,100,{fixed:1});addTxt(e.x,e.y-110,'考神附體','#fff')}}}
 function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
@@ -2310,7 +2410,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.738.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.739.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -3120,7 +3220,7 @@ function update(dt){time+=dt;S0.t0+=dt;mzClock(dt);if(CPEND&&(CPEND.s!==S0||time
  S0.txt.forEach(t=>{t.t+=dt;if(t.num){const e=Math.min(1,t.t/.9);t.y=t.y0-46*(1-Math.pow(1-e,3))}else t.y-=28*dt});S0.txt=S0.txt.filter(t=>t.t<1);
  shake=Math.max(0,shake-dt*30);
  for(const o of L.objs){if(o.lock>0)o.lock-=dt}
- tickGI(dt);tickPets(dt);plateTick();if(S0.tut)tutTick(dt);heroTalTick(dt);if(S0.stress){S0.stress.t-=dt;if(S0.stress.t<=0){const acc=S0.stress.acc;S0.stress=null;const e=nearest(700,1);if(e&&acc>0){dmgEnemy(e,acc,{fixed:1});fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(e.y-S0.y,e.x-S0.x),len:dist(S0.x,S0.y,e.x,e.y),c:'#ffd54a'});toast('壓力轉移！打回 '+Math.round(acc)+' 傷害')}else toast('壓力轉移結束（沒有累積傷害）')}}
+ tickGI(dt);tickPets(dt);b5Tick(dt);plateTick();if(S0.tut)tutTick(dt);heroTalTick(dt);if(S0.stress){S0.stress.t-=dt;if(S0.stress.t<=0){const acc=S0.stress.acc;S0.stress=null;const e=nearest(700,1);if(e&&acc>0){dmgEnemy(e,acc,{fixed:1});fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(e.y-S0.y,e.x-S0.x),len:dist(S0.x,S0.y,e.x,e.y),c:'#ffd54a'});toast('壓力轉移！打回 '+Math.round(acc)+' 傷害')}else toast('壓力轉移結束（沒有累積傷害）')}}
  near=findNear();}
 /* ===== ★ 12-07 老師：地板機關 =====
    同一組機關有 2～4 塊，要「同時」有那麼多位隊員站在上面才會打開金箱房的木柵門(隊員倒下太多時，改成活著的人數)。
@@ -3440,7 +3540,7 @@ function draw(){TXC_MISS=0;if(paused&&!INB())shake=0;const c=camPos();cam.x+=(c.
  /* ★ 12-09 效能：整張地圖的物件、怪物以前每一格全部都畫(畫面外也畫)；改成只畫畫面附近的(邊界留很寬，畫面上看起來完全一樣)。
     畫面外的怪物仍照常更新跳躍/動作計時(offTickE)。BOSS 一律照畫。緊急關閉：window._mzCullOff=1 */
  const CUL=!window._mzCullOff,vx0=cam.x,vy0=cam.y,vx1=cam.x+c.vw,vy1=cam.y+c.vh,inV=(x,y,mx,up,dn)=>!CUL||(x>vx0-mx&&x<vx1+mx&&y>vy0-dn&&y<vy1+up);
- const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({y:S0.y,f:()=>{drawPlayer();folBar()}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();folBar()})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(y>0&&L.t[(y-1)*WW+x]!==W)list.push({y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else list.push({y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}natPush(list,y0,y1,cam.x,cam.x+c.vw);brkPush(list,x0,y0,x1,y1);canoPush(list,x0,y0,x1,y1);drawGI();drawPets();
+ const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({y:S0.y,f:()=>{drawPlayer();folBar()}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();folBar()})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(y>0&&L.t[(y-1)*WW+x]!==W)list.push({y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else list.push({y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}natPush(list,y0,y1,cam.x,cam.x+c.vw);brkPush(list,x0,y0,x1,y1);canoPush(list,x0,y0,x1,y1);drawGI();drawPets();b5Draw();
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(heroInCano()){ctx.save();ctx.globalAlpha=.4;drawPlayer();ctx.restore()}   /* ★ v5.658.0 躲在竹林樹後：再畫一層半透明的自己，看得到人在哪 */
  S0.proj.forEach(p=>{if(p.own==='p'&&pjDraw(p))return;ctx.fillStyle=p.c;ctx.beginPath();if(p.petal){ctx.ellipse(p.x,p.y,p.r,p.r*.55,Math.atan2(p.vy,p.vx),0,7)}else ctx.arc(p.x,p.y,pjSc(p)*p.r*(p.big?1.2:.8),0,7);ctx.fill();if(p.big){ctx.strokeStyle='#5a2a00';ctx.lineWidth=2;ctx.stroke()}});
  drawCanopies(cam.x,cam.y,c.vw,c.vh);
@@ -3751,6 +3851,7 @@ const SKIC={'迅雷連斬':['⚡','atk'],'刀背擊':['🗡️','ctrl'],'劍神�
  '星手保護':['🤲','heal'],'流星降雨':['☄️','atk'],'同生共死':['🌗','atk'],'變臉戲法':['🎭','buff'],'舞台聚光燈':['🔦','ctrl'],'謝幕掌聲':['👏','buff'],
  '五科滿分考卷':['💯','atk'],'下課時光':['🔔','heal'],'壓力轉移':['🔄','def'],'動物召喚':['🐾','atk'],'動物守護':['🛡️','def'],'動物大軍':['🦁','buff'],
  '神魔滅殺':['🌑','atk'],'魔皇鬥氣':['🔥','pas'],'魔尊覺醒':['👑','buff'],'起跑衝刺':['👟','pas'],'神籤':['🎐','buff'],'破魔矢':['🏹','atk'],'神樂舞':['⛩️','heal'],'疾風團扇擊':['🪭','atk'],'風捲殘雲':['🌪️','ctrl'],'神威風獵':['🍃','atk'],'火焰球':['🔥','atk'],'地獄之火':['🌋','atk'],'烈焰爆發':['💥','atk'],'救贖神光':['✨','heal'],'治癒之風':['🍃','heal'],'璀璨聖光':['🌟','heal'],'挺身守護':['🛡️','pas'],'仁王挺立':['🗿','def'],'最後之盾':['🛡️','def'],'潛行暗殺':['🗡️','atk'],'隱身療傷':['🌫️','def'],'死神之鐮':['💀','atk'],'七彩天使神光':['🌈','heal'],'聖潔彩繪':['🎨','heal'],'天界彩繪．毀滅與重生':['👼','heal'],'破盾神槍':['🔱','atk'],'神兵四連砲':['💣','atk'],'究極神兵・天穹裂光':['☄️','atk'],'岡格尼爾的制裁':['⚡','atk'],'英靈殿的守望者':['🏛️','def'],'諸神的黃昏':['🌅','atk'],'平浪':['🌊','heal'],'順風令':['⛵','buff'],'聖母護世':['🙏','heal'],'破城砲':['💣','atk'],'艦隊齊射':['🚢','atk'],'鹿耳門大捷':['⚓','atk'],'日暮':['🌇','def'],'烈日':['☀️','ctrl'],'永晝':['🌞','heal'],'弦月':['🌙','ctrl'],'滿月':['🌕','atk'],'永夜':['🌑','atk'],'接力傳遞':['🏃','atk'],'極速閃燃':['💨','atk']};
+Object.assign(SKIC,{'機械熱能劍（斬）':['⚙️','atk'],'機械熱能劍（刺）':['🔥','atk'],'機械神形態':['🤖','atk'],'黏住他':['🟢','ctrl'],'分身':['🫧','buff'],'大刀揮砍':['🗡️','atk'],'彩虹花計':['🌈','ctrl'],'獎狀太亮了！':['🏅','ctrl'],'團隊合作獎':['🏆','buff'],'赤焰鐵拳':['👊','atk'],'血祭波動':['💥','atk'],'血雨風暴':['🩸','atk'],'釘子大炮':['📌','atk'],'釘子手':['🔨','atk'],'超大鐵鎚':['🔨','atk']});   /* ★ v5.739.0 學生設計 SSR 五位 */
 function skI(sk){return SKIC[sk.n]||['✦',/回血|治療|恢復/.test(sk.d)?'heal':/暈|麻痺|睡|狂亂|緩速|失明|魔音/.test(sk.d)?'ctrl':/護盾|減傷|不受傷/.test(sk.d)?'def':/全隊|有利|提升/.test(sk.d)?'buff':'atk']}
 /* ★ 12-09 效能：HUD 每 0.1 秒更新，字沒變就不要重寫(省掉 iPad 每次重新排版)；畫面完全一樣。緊急關閉：window._mzHudOld=1 */
 function _tx(el,v){v=String(v);if(window._mzHudOld||el._t!==v){el._t=v;el.textContent=v}}
@@ -4082,7 +4183,7 @@ const teamSta=(v,txt)=>{staGain(hero(),v);addTxt(S0.x,S0.y-124,txt,'#ffe066',1)}
 const STA_SK={bball:{s2:()=>teamSta(25,'全隊耐力 +25')},priest:{s2:()=>teamSta(40,'全隊耐力 +40')},flute:{s2:()=>teamSt('staUp',15,'全隊耐力回復加快 15 秒')},
  mazu:{s2:()=>teamSta(STA_MX,'全隊耐力回滿')},angel:{s2:()=>teamSta(30,'全隊耐力 +30')},assn:{s2:h=>staGain(h,STA_MX,'耐力回滿')},
  track:{bu:()=>teamSt('staFree',8,'全隊 8 秒不耗耐力')},tengu:{bu:()=>teamSt('staFree',6,'全隊 6 秒不耗耐力')},astro:{s2:()=>teamSt('staUp',10,'全隊耐力回復加快 10 秒')}};
-function staSk(h,n){const f=STA_SK[h.k]&&STA_SK[h.k][n];if(f)f(h)}
+function staSk(h,n){try{b5Cast(h,n)}catch(err){console.warn(err)}const f=STA_SK[h.k]&&STA_SK[h.k][n];if(f)f(h)}
 {const T2={bball:{s2:'；全隊耐力 +25'},priest:{s2:'；全隊耐力 +40'},flute:{s2:'；全隊耐力回復加快 15 秒'},mazu:{s2:'；全隊耐力回滿'},angel:{s2:'；全隊耐力 +30',tal:'；漂浮：在空中再按一次跳，可以飛 5 秒（冷卻 20 秒），近戰怪打不到'},
   assn:{s2:'；自己耐力回滿'},track:{bu:'；全隊 8 秒不消耗耐力',tal:'；健步：奔跑、跳躍、翻滾的耐力消耗 -50%，起跑狀態中完全不耗耐力'},tengu:{bu:'；全隊 6 秒不消耗耐力',tal:'；風之足：耐力消耗 -30%'},
   astro:{s2:'；全隊耐力回復加快 10 秒'},tsuk:{tal:'；漂浮：在空中再按一次跳，召喚月球飛 5 秒（冷卻 20 秒），近戰怪打不到'}};

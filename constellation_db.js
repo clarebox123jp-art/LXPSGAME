@@ -241,3 +241,23 @@ Object.assign(window.CONSTELLATION_DB, {
   "拼板舟飛魚勇士・希瑪拉歐": { "r": "SSR", "role": "輸出", "c": "飛魚拼板座", "l": "拼板舟的船眼望著星空,黑翅飛魚在銀河裡跳躍。", "s": { "t1": { "n": "飛魚滿艙星", "fd": "「飛魚季」非飛魚季每回合恢復量額外 +4%。", "sd": "非飛魚季補更多血!", "ty": "+" }, "t2": { "n": "船眼守護星", "fd": "每個新回合開始時,有25%機率使自身獲得「迴避」1回合。", "sd": "每回合有機會自動閃避!", "ty": "✦" }, "s1": { "n": "破浪前行星", "k": "拼板舟衝浪", "fd": "「拼板舟衝浪」傷害由攻擊200%提升至260%。", "sd": "拼板舟衝浪更痛!", "ty": "+" }, "s2": { "n": "魚群洄游星", "k": "黑翅飛魚群", "fd": "「黑翅飛魚群」攻擊次數由5次提升至6次。", "sd": "飛魚多打1下!", "ty": "+" }, "b1": { "n": "飛魚神恩星", "fd": "「飛魚神之約」傷害由(攻擊+特技)500%提升至620%。", "sd": "大絕更痛!", "ty": "+" }, "b2": { "n": "大海之約星", "fd": "「飛魚神之約」施放後,我方全體各解除1個不利狀態。", "sd": "大絕後全隊拿掉1個壞狀態!", "ty": "✦" } }
  }
 });
+
+/* ★ 學生設計 SSR 五位(5年4班;老師 2026-12-09)命星 × 6 = 30 顆。資料唯一來源 hero_db.js window._STU5.heroes[].cst(效果本體走 CN2 命座 m 修正)。
+   本檔只轉成圖鑑/命星畫面要的格式,不重複抄文字(版號 CONSTELLATION_DB_VERSION 不動)。 */
+(function(){
+  try{
+    if(!window._STU5 || !Array.isArray(window._STU5.heroes) || !window.CONSTELLATION_DB) return;
+    var ROLE = { tank:'坦克', dmg:'輸出', ctrl:'控場', heal:'補師' };
+    window._STU5.heroes.forEach(function(H){
+      if(!H || !H.cst || !H.cst.s || window.CONSTELLATION_DB[H.name]) return;
+      var s = {};
+      ['t1','t2','s1','s2','b1','b2'].forEach(function(k){
+        var st = H.cst.s[k]; if(!st) return;
+        var o = { n:st.n, fd:st.fd, sd:st.sd, ty:st.ty };
+        if(st.k) o.k = st.k;
+        s[k] = o;
+      });
+      window.CONSTELLATION_DB[H.name] = { r:'SSR', role:ROLE[H.role] || '輸出', c:H.cst.c, l:H.cst.l, s:s };
+    });
+  }catch(_eStuCst){ try{ console.warn('[學生設計五位 命星表]', _eStuCst); }catch(_){} }
+})();
