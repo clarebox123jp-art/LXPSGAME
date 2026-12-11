@@ -1,5 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 //  mainstory.js — 主線劇情引擎 + MAINSTORY_DB(自 index.html 拆出)
+//  ★ v5.714.0(2026-12-09)— 主線第八章「全校總動員」(老師:新功能與系統教學放進主線、依關卡難度排教學順序;八~十二章大綱已同意):
+//     ①ch8 加入 order(分母 8→9)②四張教學卡 daily/wish/skillbook/difficulty(難度教完接真的三選一 _msDiffPicker→diffPick 戰鬥套 _advPlayerDifficulty)
+//     ③新 act「require_<id>」練度任務(通用 _MS_REQ/_MS_REQ_EVAL;本章 4 位英雄 Lv10,未達成可「去練功」停在本場、續播點保留)
+//     ④技能升級書 ×3 試用(冪等 _r_book_ch8)⑤劇情戰 battle_ch8_1 大天狗(烏天狗/木葉天狗)⑥第七章世界 BOSS 卡改短句「龍王太強,以後再來」⑦待續卡改第九章
 //  ★ v5.386.0(2026-11-12)— 主線章節列表改顯示在關卡選擇頁右側(#adv-info-window,_msRenderStagePanel)、開面板切主線選單曲、
 //     每章列出劇情戰出戰英雄(縮圖/Lv/屬性/命星,點頭像開圖鑑強化);選別的關卡由 selectAdvStage 呼叫 window._msStagePanelClose 收掉。
 //  ★ v5.290.0(2026-10-22)— 主線第七章「墜落的星空」(老師:「生成大對抗的主線故事新章節,學習前面章節沒有提到的新系統和關卡」·範圍裁定甲):
@@ -54,7 +58,8 @@
     /* ★ v5.290.0 第七章正式加入 order(舊值備查:["prologue","ch1","ch2","ch3","ch4","ch5","ch6"])。
      *   連動:章節選單進度分母 7→8、已全通關的學生會看到第七章亮起為「目前進度」;
      *   全通關獎勵(SSR 卷)與獎章「主線全通」已領過的不重發(冪等旗標),還沒領的要通過第七章才發。 */
-    order: ["prologue","ch1","ch2","ch3","ch4","ch5","ch6","ch7"],
+    /* ★ v5.714.0 第八章加入 order(舊值備查:[...,"ch7"])。已領全通關獎勵/獎章者不重發(冪等旗標)。 */
+    order: ["prologue","ch1","ch2","ch3","ch4","ch5","ch6","ch7","ch8","ch9","ch10","ch11","ch12"],
     chapters: {
       prologue: {
         id:"prologue", titleP:"序章・穿越到異世界", titleC:"序章・穿越了", reward:null,
@@ -615,6 +620,419 @@
               cute:"英魂陣型醒過來了！下次冒險，讓四種英魂一起上場吧！", hl:["英魂陣型"] }
           ]}
         ]
+      },
+      /* ════════════════════════════════════════════════════════════════════
+       * ★★ v5.714.0(老師 2026-12-09「故事接續、新功能和系統教學都放在主線中帶過,依關卡難度安排教學順序」·大綱八~十二章已同意)
+       *   第八章・全校總動員(對應日本神社 ★3~4)——被龍王一招打退 → 先變強、收回日本神社的黑暗球碎片。
+       *   本章教的四件事:① 每日簽到+每日免費召喚(tutorial_daily) ② 每週祈願(tutorial_wish)
+       *     ③ 技能升級書(tutorial_skillbook·老師裁定送 3 本試用·冪等旗標 _r_book_ch8)
+       *     ④ BOSS 難度三選一(tutorial_difficulty·教完讓學生真的選這一場的難度)
+       *   練度任務(新 act require_*,通用格式見 _MS_REQ):4 位英雄 Lv10(= 日本關進場門檻,劇情與規則一致)。
+       *   劇情戰 battle_ch8_1:烏天狗+大天狗+木葉天狗(全部現成敵人)·我方 主角/刺客/守衛/田徑隊員 = 四魂各一。
+       *   素材全部沿用既有圖;只有封面 主線_封面_第八章.webp 為新圖(缺檔 → 漸層底,不擋劇情)。
+       * ════════════════════════════════════════════════════════════════════ */
+      ch8: {
+        id:"ch8", titleP:"第八章・全校總動員", titleC:"第八章・全校一起上", reward:"crystal5",
+        cover:{ img:"主線_封面_第八章.webp", bgm:"" },
+        scenes:[
+          { img:"主線_第七章_龍王之影.jpg", amb:"darkness", bgm:"bgm-wb-menu", lines:[
+            { who:"__narr", text:"龍王的翅膀遮住半個月亮的那一晚，大家等不及「全校總動員」，當場就追著火光，衝進了雲端上的龍王巢穴。",
+              cute:"大家等不及了，當天晚上就追著龍王，衝到雲上面的龍王巢穴！" },
+            { who:"籃球隊員", text:"一隊打不贏？我們有十四個人，夠組三隊半了。",
+              cute:"一隊打不贏？我們有十四個人耶！" },
+            { who:"__narr", text:"龍王連眼睛都沒睜開，只是輕輕吐了一口氣——火焰像漲潮一樣捲過來，所有人被吹得東倒西歪，一路滾回裂縫外面。",
+              cute:"龍王只吐了一口氣，大家就被火吹飛，一路滾出裂縫！", sfx:"roar" },
+            { who:"小劇團員", text:"（頭髮還在冒煙）……這一幕，導演喊卡了。",
+              cute:"（頭髮冒煙）……這一幕，被喊卡了。" },
+            { who:"__hero", text:"（心想）連牠的鱗片都沒碰到……原來「全校總動員」，不是全部一起衝上去就好。",
+              cute:"（心想）連碰都沒碰到……原來不是大家一起衝就好。" }
+          ]},
+          { act:"blackout", lines:[
+            { who:"__narr", text:"等回過神來，大家已經橫七豎八地躺在社團教室的地板上，窗外的天空還殘留著一道焦黑的痕跡。",
+              cute:"回過神來，大家都躺在社團教室的地板上了。", sfx:"fall" }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", bgm:"bgm-menu-01", act:"tutorial_daily", lines:[
+            { who:"動物學家", text:"大家都沒受傷吧？……是我太急了。龍王不是靠一股勇氣就能打倒的對手。",
+              cute:"大家都沒事吧？是老師太急了。龍王不是衝上去就打得贏的。" },
+            { who:"程式設計師", text:"我剛剛量到龍王的能量了。牠身上還吸著好幾塊黑暗球碎片——上一章我們收回來的，只是其中一部分。最近的一塊，就在日本的古老神社。",
+              cute:"我量到了，龍王身上還有好幾塊黑暗球碎片！最近的一塊在日本的古老神社。", sfx:"keyboard", hl:["古老神社"] },
+            { who:"電腦繪圖師", text:"難怪牠的火是紫黑色的……碎片越多，牠的火就越黑。",
+              cute:"難怪龍王的火是紫黑色的！碎片越多，火越黑。" },
+            { who:"動物學家", text:"所以我們要做兩件事：一，把碎片一塊一塊收回來，讓龍王變弱；二，讓自己變強。「全校總動員」的意思，是每個人都先把自己練好。",
+              cute:"所以要做兩件事：把碎片拿回來，讓龍王變弱；還有讓自己變強！" }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"tutorial_wish", lines:[
+            { who:"弦樂團員", text:"召喚星空裡有一顆星星，會聽人說話喔。對它許願，這個禮拜第一次召喚出來的 SSR 或 SR，就會是你想要的那一位。",
+              cute:"召喚星空有一顆會聽願望的星星！許願後，這週第一次抽到的 SSR 或 SR 就是你想要的英雄。", hl:["許願"] },
+            { who:"小劇團員", text:"選角權在自己手上——這就是主角的特權！",
+              cute:"可以自己選角色，這就是主角的特權！" },
+            { who:"程式設計師", text:"規則我整理好了：SSR、SR 各一次，每週一早上八點重置。已經有的英雄會變成他的一顆命星，不會浪費。",
+              cute:"SSR 和 SR 每週各一次，星期一早上八點重來。已經有的英雄會變成命星，不浪費。", sfx:"keyboard" }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"tutorial_skillbook", lines:[
+            { who:"劍士", text:"等級高，只是身體變強。招式要變強，靠的是「技能升級書」。",
+              cute:"等級高只是身體變強，招式要變強，要用「技能升級書」！", sfx:"sword", hl:["技能升級書"] },
+            { who:"祭司", text:"一本書可以把一個技能升一級，最多升到 Lv10。我的治療術升了幾級，大家補到的血就差很多。",
+              cute:"一本書升一級，最多 Lv10。我的補血升級後，大家補到的血差很多喔！" },
+            { who:"__hero", text:"（心想）第一章拿到的那本書……我好像一直放在背包裡當枕頭。",
+              cute:"（心想）第一章拿到的書……我一直沒用耶。" }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"require_ch8", lines:[
+            { who:"動物學家", text:"神社的妖氣比上次重多了。上次的河童、雪女只是小妖怪，這次守著碎片的，是天狗的頭目——大天狗。要進神社，至少要有四位英雄練到 Lv10。",
+              cute:"這次守碎片的是大天狗！要去神社，至少要有四位英雄到 Lv10 喔。", hl:["Lv10"] },
+            { who:"籃球隊員", text:"四個人，剛好一隊。",
+              cute:"四個人，剛好一隊！" }
+          ]},
+          { act:"blackout", lines:[
+            { who:"__narr", text:"四位英雄都練到 Lv10 的那天，裂縫再次打開。腳下一空——下一秒，耳邊傳來祭典的太鼓聲。",
+              cute:"大家都練好了！裂縫又打開，一下子就聽到祭典的鼓聲。", sfx:"fall" }
+          ]},
+          { img:"日本關卡首頁背景.jpg", amb:"forest", bgm:"bgm-japan-menu", lines:[
+            { who:"__narr", text:"表參道的燈籠一路亮到山頂，風裡卻夾著黑色的羽毛和星屑。",
+              cute:"燈籠一路亮到山頂，風裡有黑色的羽毛。" },
+            { who:"刺客", text:"天狗的風很快。上次的妖怪是小試身手，這次是真正的頭目。",
+              cute:"天狗的風很快，這次是真正的頭目！" }
+          ]},
+          { img:"古老神社 第二場景 大天狗路線.png", amb:"forest", bgm:"bgm-japan-scene2", act:"tutorial_difficulty", lines:[
+            { who:"__narr", text:"大天狗站在鳥居頂端，羽扇正中央嵌著一塊黑暗球碎片。烏天狗和木葉天狗在兩旁盤旋，眼睛閃著紫光。",
+              cute:"大天狗站在鳥居上，扇子中間卡著黑碎片。旁邊的小天狗眼睛都變紫色了。", sfx:"darkrise" },
+            { who:"守衛", text:"風再大，吹不動大地。我站最前面。",
+              cute:"風再大也吹不動大地，我站前面！", sfx:"shield" },
+            { who:"小劇團員", text:"等一下！在開演之前，導演要先問一件事——這一場，你要選哪一種難度？",
+              cute:"等一下！開打前要先選：這一場你要什麼難度？", hl:["難度"] }
+          ]},
+          { img:"古老神社 第二場景 大天狗路線.png", act:"battle_ch8_1", lines:[] },
+          { img:"古老神社 第二場景 大天狗路線.png", amb:"forest", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"__narr", text:"羽扇上的碎片碎成光點，大天狗從半空落下，揉著額頭清醒過來。他看了你們一眼，把羽扇收回袖子，指向山後的雲海：「龍王的巢在雲之上。等你們的翅膀夠硬，再來。」說完，化成一陣風消失了。",
+              cute:"碎片變成光點，大天狗醒過來了。他指著雲說：「龍王在雲上面。等你們夠強再來。」然後變成風飛走了。", sfx:"restore" },
+            { who:"動物學家", text:"一塊碎片回來了。龍王少了一點力量，我們多了一點。",
+              cute:"拿回一塊碎片了！龍王變弱一點，我們變強一點。" },
+            { who:"程式設計師", text:"剩下的碎片訊號……一個在台灣，一個在沙漠，還有一個——訊號一直在跳，抓不到。",
+              cute:"剩下的碎片，一個在台灣、一個在沙漠，還有一個一直亂跳找不到。", sfx:"keyboard" },
+            { who:"小劇團員", text:"第八幕，落幕。下一幕——「寶島巡禮」！",
+              cute:"第八幕結束！下一幕叫「寶島巡禮」！" },
+            { who:"__narr", text:"想挑戰龍王之前，先把英雄們一個一個練強吧。每天簽到、每週祈願、把技能升上去——「全校總動員」，從你自己開始。",
+              cute:"打龍王之前，先把英雄練強！每天簽到、每週許願、升級技能，從你自己開始！", hl:["全校總動員"] }
+          ]}
+        ]
+      },
+      /* ════════════════════════════════════════════════════════════════════
+       * ★★ v5.714.0 第九章・寶島巡禮(對應台灣關·主線 ★4.4;老師 2026-12-09 核准劇本與大綱九~十二章)
+       *   本章教:至寶(tutorial_treasure·送 3 張至寶經驗卷 _r_tscroll_ch9)
+       *   練度任務 require_ch9:4 位英雄 Lv20(= 台灣關進場門檻)
+       *   劇情戰 battle_ch9_1:摩天魔將・夜空爆裂者(台灣關 BOSS)·我方 主角/祭司/籃球隊員/電腦繪圖師 = 四魂各一
+       *   戰後 grant_treasure_ch9:真的送「台北 101 擎天神槍」(老師裁定;冪等:已擁有不動)
+       *   素材全部沿用台灣關景點圖;只有封面 主線_封面_第九章.webp 為新圖。
+       * ════════════════════════════════════════════════════════════════════ */
+      ch9: {
+        id:"ch9", titleP:"第九章・寶島巡禮", titleC:"第九章・台灣走透透", reward:"crystal5",
+        cover:{ img:"主線_封面_第九章.webp", bgm:"" },
+        scenes:[
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", bgm:"bgm-taiwan-intro", act:"require_ch9", lines:[
+            { who:"程式設計師", text:"台灣那塊碎片的訊號……昨天在彰化，今天跑到日月潭，剛剛又跳到阿里山。它在繞著台灣跑。",
+              cute:"台灣那塊碎片昨天在彰化、今天在日月潭、剛剛又跑到阿里山！它在環島！", sfx:"keyboard", hl:["台灣"] },
+            { who:"籃球隊員", text:"碎片也會去旅行？那我們也去，順便吃滷肉飯。",
+              cute:"碎片也去玩？那我們也去，順便吃滷肉飯！" },
+            { who:"動物學家", text:"台灣的妖怪比日本的更強。上次大天狗的風，大家都吹得站不穩吧？這次出發前，要有四位英雄練到 Lv20。",
+              cute:"台灣的妖怪比日本強！出發前，要有四位英雄練到 Lv20。", hl:["Lv20"] }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"tutorial_treasure", lines:[
+            { who:"祭司", text:"在出發之前，我想讓大家再認識一次「至寶」。還記得深坑那把神劍嗎？那就是至寶。台灣每一位被打敗的 BOSS，都有機會留下一件。",
+              cute:"出發前，再認識一次「至寶」！深坑那把神劍就是至寶。打贏台灣的 BOSS，都有機會掉一件。", hl:["至寶"] },
+            { who:"電腦繪圖師", text:"就像遊戲裡的傳說裝備嗎？會發光的那種？",
+              cute:"像會發光的傳說裝備嗎？" },
+            { who:"祭司", text:"比裝備更特別。每一件至寶都有自己的力量，裝在對的英雄身上，會改變整場戰鬥。",
+              cute:"比裝備更厲害！裝在對的英雄身上，整場戰鬥都會不一樣。" }
+          ]},
+          { act:"blackout", lines:[
+            { who:"__narr", text:"四位英雄都練到 Lv20 的那天，大家背起行李，跟著碎片的訊號出發了。",
+              cute:"大家都練好了！背起行李，跟著碎片出發！", sfx:"fall" }
+          ]},
+          { img:"彰化老街.png", amb:"oldstreet", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"__narr", text:"大家一路追著訊號。彰化老街的滷肉飯香還沒散，訊號已經跑到日月潭了。",
+              cute:"彰化老街的滷肉飯好香，可是碎片已經跑到日月潭了！" }
+          ]},
+          { img:"日月潭.png", amb:"forest", lines:[
+            { who:"小劇團員", text:"（在日月潭邊）這一幕的佈景也太美了吧！可是主角永遠慢一步……",
+              cute:"風景好美！可是我們每次都慢一步……" }
+          ]},
+          { img:"阿里山.png", amb:"forest", lines:[
+            { who:"__narr", text:"日月潭的湖面還在晃，訊號又爬上了阿里山。",
+              cute:"大家追到阿里山，碎片又跑掉了！" },
+            { who:"弦樂團員", text:"你們聽——阿里山的風裡，有一段很低很低的聲音，一直往北邊去。",
+              cute:"聽！風裡有很低的聲音，一直往北邊跑。" },
+            { who:"程式設計師", text:"訊號停了！最後的位置是……台北 101 的最頂端！",
+              cute:"訊號停了！在台北 101 最上面！", sfx:"keyboard", hl:["台北 101"] }
+          ]},
+          { img:"台北101.png", amb:"darkness", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"__narr", text:"101 的頂端，一位穿著盔甲的魔將站在夜空裡。他的胸口卡著那塊黑暗球碎片，整座城市的燈一閃一閃，好像跟著碎片在呼吸。",
+              cute:"101 最上面站著一個魔將，胸口卡著黑碎片，整個城市的燈都在閃。", sfx:"darkrise" },
+            { who:"籃球隊員", text:"站那麼高，是想灌籃嗎？我先跳！",
+              cute:"站那麼高，想灌籃喔？我先跳！" },
+            { who:"電腦繪圖師", text:"等一下，他身邊的風在轉，像龍捲風一樣。直接衝上去會被甩出去的。",
+              cute:"等一下！他身邊的風在轉，衝上去會被甩飛！" },
+            { who:"祭司", text:"我在後面幫大家補血。這次，我們一起慢慢打。",
+              cute:"我在後面補血，大家一起慢慢打。" }
+          ]},
+          { img:"台北101.png", act:"battle_ch9_1", lines:[] },
+          { img:"台北101.png", amb:"darkness", bgm:"bgm-treasure-gallery", act:"grant_treasure_ch9", lines:[
+            { who:"__narr", text:"碎片化成光點飛散，101 的燈一層一層重新亮起來。魔將跪在地上喘氣，把手中那把青藍色的長槍——「擎天神槍」——放在你面前，然後化成一陣夜風，消失在城市上空。",
+              cute:"碎片變成光點，101 的燈重新亮起來。魔將把他的「擎天神槍」留給你，就變成風飛走了。", sfx:"restore", hl:["擎天神槍"] }
+          ]},
+          { img:"台北101.png", amb:"darkness", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"祭司", text:"他留下的，是一份謝禮。以後你們在台灣打倒的每一位 BOSS，都可能留下這樣的寶物。",
+              cute:"這是謝禮！以後打贏台灣的 BOSS，都可能拿到這種寶物。" },
+            { who:"程式設計師", text:"第二塊碎片回來了。下一塊在沙漠……訊號很強，在金字塔的最裡面。",
+              cute:"第二塊碎片拿回來了！下一塊在沙漠的金字塔裡面。", sfx:"keyboard" },
+            { who:"__hero", text:"（心想）胸口熱熱的……異界旅人座，第四顆星，亮了。",
+              cute:"（心想）胸口熱熱的！我的星座，第四顆星亮了！", sfx:"restore", hl:["第四顆星"] },
+            { who:"__narr", text:"主角的第四顆命星可以點亮了！打開英雄圖鑑的「命座」，把它點亮吧。",
+              cute:"主角的第四顆命星可以點了！去英雄圖鑑的「命座」把它點亮！", hl:["命座"] },
+            { who:"小劇團員", text:"第九幕，落幕。下一幕——「沙漠之心」！",
+              cute:"第九幕結束！下一幕叫「沙漠之心」！" },
+            { who:"直笛團員", text:"阿動不在。",
+              cute:"阿動不在。" },
+            { who:"田徑隊員", text:"（從 101 尖塔上揮手）這裡風好大！你們快上來看夜景！",
+              cute:"（從 101 尖塔上揮手）這裡好高！快上來看！" },
+            { who:"__narr", text:"台灣的 BOSS 都還在等你挑戰。收集至寶、把它們升上去——下一場冒險，需要更強的你。",
+              cute:"台灣還有很多 BOSS 等你！收集至寶、把它升級，下一章會更難喔！", hl:["至寶"] }
+          ]}
+        ]
+      },
+      /* ════════════════════════════════════════════════════════════════════
+       * ★★ v5.714.0 第十章・沙漠之心(對應埃及關·主線 ★5.0;老師 2026-12-10「照草稿都送」)
+       *   本章教:裝備研磨/洗鍊(tutorial_forge·送 研磨劑×3＋洗鍊劑×2·冪等旗標 _r_forge_ch10)
+       *   練度任務 require_ch10:4 位英雄 Lv25(= 埃及關門檻)＋ 1 條裝備詞條磨到最高(新條件 gearMax)
+       *   劇情戰 battle_ch10_1:埃及豔后(暗)＋沙漠毒蠍＋聖甲蟲·我方 主角/弦樂團員/程式設計師/小劇團員 = 四魂各一
+       *   素材全部沿用埃及關圖;只有封面 主線_封面_第十章.webp 為新圖。
+       * ════════════════════════════════════════════════════════════════════ */
+      ch10: {
+        id:"ch10", titleP:"第十章・沙漠之心", titleC:"第十章・沙漠的心", reward:"crystal5",
+        cover:{ img:"主線_封面_第十章.webp", bgm:"" },
+        scenes:[
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", bgm:"bgm-egypt-menu", act:"require_ch10", lines:[
+            { who:"程式設計師", text:"沙漠那塊碎片的訊號好強……而且一直往下沉，好像要鑽進金字塔的最底層。",
+              cute:"沙漠那塊碎片的訊號好強！而且一直往下沉，要鑽到金字塔最下面了！", sfx:"keyboard", hl:["金字塔"] },
+            { who:"弦樂團員", text:"沙子底下有聲音，像一首很老很老的歌。",
+              cute:"沙子下面有聲音，像很老很老的歌。" },
+            { who:"動物學家", text:"埃及的妖怪比台灣更兇。這次出發前，要有四位英雄練到 Lv25。還有——裝備也要磨亮，至少要有一條詞條磨到最高。",
+              cute:"埃及的妖怪更兇！要有四位英雄到 Lv25，還要把一條裝備詞條磨到最高！", hl:["Lv25","磨到最高"] }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"tutorial_forge", lines:[
+            { who:"守衛", text:"沙漠的太陽會把普通的盔甲曬裂。裝備光是穿上還不夠，要「磨」。",
+              cute:"沙漠的太陽會把盔甲曬裂！裝備穿上還不夠，要「磨」！", sfx:"shield", hl:["磨"] },
+            { who:"程式設計師", text:"我查到了！每條詞條都有一個「最高值」。用研磨劑可以把數字往上推；不喜歡那條詞條，就用洗鍊劑整條重洗。",
+              cute:"每條詞條都有最高值！研磨劑讓數字變大，洗鍊劑可以整條重洗。", sfx:"keyboard", hl:["研磨劑","洗鍊劑"] },
+            { who:"小劇團員", text:"所以一個是「加強台詞」，一個是「換台詞」！",
+              cute:"一個是加強台詞，一個是換台詞！" }
+          ]},
+          { act:"blackout", lines:[
+            { who:"__narr", text:"四位英雄都練到 Lv25、裝備也磨得閃閃發亮的那天，裂縫裡吹出一陣熱風——腳下，變成了沙子。",
+              cute:"大家都練好、裝備也磨亮了！裂縫吹出熱風，腳下變成沙子。", sfx:"fall" }
+          ]},
+          { img:"埃及冒險第一關 沙漠.jpg", amb:"forest", bgm:"bgm-egypt-battle", lines:[
+            { who:"__narr", text:"黃沙一望無際，遠方三座金字塔，像沙漠裡露出來的牙齒。",
+              cute:"到處都是黃沙，遠遠的有三座金字塔。" },
+            { who:"田徑隊員", text:"（站在沙丘頂上）我先到了！這裡的沙好燙，不能停下來！",
+              cute:"（站在沙丘上）我先到了！沙好燙，不能停！" }
+          ]},
+          { img:"埃及冒險第二關 金字塔入口.jpg", amb:"darkness", lines:[
+            { who:"__narr", text:"金字塔入口的石門上，刻著和上次一樣的星星圖案——只是其中一顆，被塗成了黑色。",
+              cute:"石門上有星星圖案，其中一顆變成黑色了。", sfx:"darkrise" },
+            { who:"程式設計師", text:"碎片就在最裡面！可是牆上的機關……要四個人同時踩才會打開。",
+              cute:"碎片在最裡面！可是機關要四個人一起踩才會開。" },
+            { who:"弦樂團員", text:"四個人？那這一次，換我們上場吧。",
+              cute:"四個人？那這次換我們上場！" },
+            { who:"小劇團員", text:"終於輪到配角當主角了！導演，鏡頭給我！",
+              cute:"終於輪到我當主角了！鏡頭給我！" },
+            { who:"程式設計師", text:"（推眼鏡）我負責算破綻。",
+              cute:"（推眼鏡）我來算破綻。" }
+          ]},
+          { img:"埃及冒險BOSS戰背景 寶庫王座.jpg", amb:"darkness", bgm:"bgm-egypt-menu", lines:[
+            { who:"__narr", text:"王座上坐著的不是法老王，而是埃及豔后。她權杖的頂端嵌著那塊發出紫黑光芒的碎片，身邊的毒蠍和聖甲蟲，眼睛全變成了紫色。",
+              cute:"王座上坐著埃及豔后，權杖上卡著黑碎片，旁邊的毒蠍和聖甲蟲眼睛都變紫了。", sfx:"darkrise", hl:["埃及豔后"] },
+            { who:"埃及豔后", text:"臣服於我，便賜你永恆的甜美。",
+              cute:"聽我的話，就給你永遠的甜蜜。" },
+            { who:"弦樂團員", text:"她的聲音……和碎片的聲音混在一起了。那不是她自己想說的話。",
+              cute:"她的聲音和碎片的聲音混在一起了，那不是她真的想說的。" }
+          ]},
+          { img:"埃及冒險BOSS戰背景 寶庫王座.jpg", amb:"darkness", act:"tutorial_reserve", lines:[
+            { who:"動物學家", text:"等一下。碎片的黑光會查封大家的道具、吸走能量——我的動物夥伴能防住查封、保護大家的能量。你們四個先上，我在後面當「後衛」。",
+              cute:"等一下！碎片的黑光會查封道具、吸走能量，我的動物夥伴可以擋住查封、保護能量！你們先上，我當「後衛」！", hl:["後衛","防住查封","保護能量"] },
+            { who:"田徑隊員", text:"（喘著氣從門口跑進來）後衛還缺人吧？我、直笛團員、籃球隊員也來了！",
+              cute:"（喘著氣跑進來）後衛還缺人吧？我們三個也來了！" },
+            { who:"動物學家", text:"前鋒倒下也別怕——我們會馬上接力。豔后被你們打掉的血，一滴都不會回來。",
+              cute:"前鋒倒下也別怕，我們馬上接力！你們打掉的血不會回來！" }
+          ]},
+          { img:"埃及冒險BOSS戰背景 寶庫王座.jpg", act:"battle_ch10_1", lines:[] },
+          { img:"星光歸位的法老王座.jpg", amb:"forest", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"__narr", text:"碎片從權杖上脫落，化成光點。豔后眨了眨眼，像剛從很長的夢裡醒來，輕輕笑了一下：「沙漠的心，又能跳動了。謝謝你們。」",
+              cute:"碎片變成光點。豔后醒過來，笑著說：「沙漠的心又能跳了，謝謝你們。」", sfx:"restore" },
+            { who:"程式設計師", text:"第三塊碎片回來了！現在只剩最後一塊……那個一直亂跳的訊號。",
+              cute:"第三塊碎片拿回來了！只剩最後一塊，那個一直亂跳的。", sfx:"keyboard" },
+            { who:"程式設計師", text:"（盯著螢幕）它剛剛又跳了一次——跳到……鬥技場去了？",
+              cute:"（看著螢幕）它又跳了——跳到鬥技場？", hl:["鬥技場"] },
+            { who:"小劇團員", text:"第十幕，落幕。下一幕——「鏡中對手」！",
+              cute:"第十幕結束！下一幕叫「鏡中對手」！" },
+            { who:"__narr", text:"裝備磨得越亮，冒險走得越遠。去埃及關卡挑戰更多 BOSS，把你的裝備磨到最強吧！",
+              cute:"裝備越亮，走得越遠！去埃及關卡把裝備磨到最強吧！", hl:["磨到最強"] }
+          ]}
+        ]
+      },
+      /* ════════════════════════════════════════════════════════════════════
+       * ★★ v5.714.0 第十一章・鏡中對手(對應鬥技場·主線 ★5.5;老師 2026-12-10「可以，做第十一章」)
+       *   本章教:鬥技場(tutorial_arena·不送東西,鬥技場每場本來就給鬥技之證)
+       *   練度任務 require_ch11:打贏鬥技場 1 場(新條件 arenaWin = 獎章 arena_first_win,雲端有存;以前贏過的直接過)
+       *   劇情戰 battle_ch11_1:影子隊伍(影・劍士/祭司/守衛/刺客·全暗·紫色濾鏡)·我方 主角/祭司/守衛/刺客 = 四魂各一
+       *   素材沿用鬥技場圖;只有封面 主線_封面_第十一章.webp 為新圖。
+       * ════════════════════════════════════════════════════════════════════ */
+      ch11: {
+        id:"ch11", titleP:"第十一章・鏡中對手", titleC:"第十一章・鏡子裡的對手", reward:"crystal5",
+        cover:{ img:"主線_封面_第十一章.webp", bgm:"" },
+        scenes:[
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", bgm:"bgm-arena-lobby-01", act:"require_ch11", lines:[
+            { who:"程式設計師", text:"最後一塊碎片的訊號……它不在任何地圖上。它躲在鬥技場裡，而且每次開打都換一個位置。",
+              cute:"最後一塊碎片不在地圖上！它躲在鬥技場裡，每次開打都換位置！", sfx:"keyboard", hl:["鬥技場"] },
+            { who:"刺客", text:"我懂了。它躲在「對手」裡。鬥技場的對手，都是其他人排好的隊伍影子。",
+              cute:"我懂了，它躲在對手裡。鬥技場的對手，都是別人排好的隊伍影子。" },
+            { who:"動物學家", text:"要找到它，得先真的在鬥技場打贏一場。去吧，這次不比等級，比的是腦袋。",
+              cute:"要先在鬥技場贏一場才找得到它！這次不比等級，比腦袋！", hl:["打贏一場"] }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"tutorial_arena", lines:[
+            { who:"劍士", text:"鬥技場和冒險不一樣。每個人的英雄都會變回 Lv1，裝備、至寶、技能等級都不算——比的是隊伍怎麼排、題目答得對不對。",
+              cute:"鬥技場的英雄全部變回 Lv1！裝備、至寶都不算，比的是排隊伍和答題目！", sfx:"sword", hl:["Lv1"] },
+            { who:"小劇團員", text:"所以是「不靠道具的即興演出」！",
+              cute:"就是不靠道具的即興演出！" }
+          ]},
+          { act:"blackout", lines:[
+            { who:"__narr", text:"在鬥技場贏下第一場的那一刻，對面的隊伍沒有消失——他們慢慢變成了黑色，一個一個轉過頭來，看著你。",
+              cute:"贏下第一場的時候，對面的隊伍沒有消失，反而慢慢變黑，一個一個轉過來看著你。", sfx:"darkrise" }
+          ]},
+          { img:"鬥技場.jpg", amb:"darkness", bgm:"bgm-arena-lobby-02", lines:[
+            { who:"__narr", text:"站在對面的，是另一個劍士、另一個祭司、另一個守衛、另一個刺客。一模一樣的臉，眼睛卻是紫色的。",
+              cute:"對面站著另一個劍士、祭司、守衛和刺客。臉一模一樣，眼睛卻是紫色的。", hl:["紫色"] },
+            { who:"祭司", text:"……那是我？",
+              cute:"……那是我？" },
+            { who:"__narr", text:"影子劍士開口了，傳出來的卻是碎片的聲音：「你們收回的每一塊碎片，都讓我看得更清楚。你們會什麼，我就會什麼。」",
+              cute:"影子劍士說話了，是碎片的聲音：「你們會什麼，我就會什麼。」", sfx:"darkrise" },
+            { who:"刺客", text:"影子學得會招式，學不會我們在一起的時間。",
+              cute:"影子學得會招式，學不會我們一起走過的路。" }
+          ]},
+          { img:"鬥技場.jpg", act:"battle_ch11_1", lines:[] },
+          { img:"鬥技場.jpg", amb:"forest", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"__narr", text:"四個影子同時碎成光點，最後一塊碎片從半空中掉下來，落在你手心。它不再發出紫光，而是像一顆普通的小星星。",
+              cute:"四個影子一起碎成光點，最後一塊碎片掉到你手上，變成一顆普通的小星星。", sfx:"restore" },
+            { who:"程式設計師", text:"四塊……全部收回來了！龍王身上，已經沒有碎片了。",
+              cute:"四塊全部拿回來了！龍王身上沒有碎片了！", sfx:"keyboard" },
+            { who:"動物學家", text:"沒有碎片的龍王，還是龍王。但這一次，我們不是一口氣就被吹走的那群人了。",
+              cute:"沒有碎片，龍王還是很強。但這次，我們不會再一下就被吹走了。" },
+            { who:"__hero", text:"（心想）小星星落進手心的時候，胸口也跟著亮了一下……第五顆星。只差最後一顆了。",
+              cute:"（心想）小星星掉到手上的時候，胸口也亮了！第五顆星，只差最後一顆！", sfx:"restore", hl:["第五顆星"] },
+            { who:"__narr", text:"主角的第五顆命星可以點亮了！打開英雄圖鑑的「命座」，把它點亮吧。",
+              cute:"主角的第五顆命星可以點了！去英雄圖鑑的「命座」把它點亮！", hl:["命座"] },
+            { who:"小劇團員", text:"第十一幕，落幕。下一幕——最終幕，「龍王決戰」！",
+              cute:"第十一幕結束！下一幕是最後一幕「龍王決戰」！", hl:["龍王決戰"] },
+            { who:"直笛團員", text:"阿動不在。",
+              cute:"阿動不在。" },
+            { who:"__narr", text:"大家轉頭看向觀眾席、屋頂、旗桿頂端——每次這個時候，田徑隊員都會從某個地方冒出來。可是這一次，哪裡都沒有他。",
+              cute:"大家看向觀眾席、屋頂、旗桿上……每次這時候阿動都會冒出來。可是這次，哪裡都沒有他。" },
+            { who:"小劇團員", text:"……阿動？這句台詞，該你接了啊。",
+              cute:"……阿動？輪到你說話了啊。" },
+            { who:"程式設計師", text:"（盯著螢幕，聲音變小）他的手錶訊號……最後出現在龍王的方向。他一個人先跑去了。",
+              cute:"（看著螢幕，小聲說）阿動的手錶訊號……最後在龍王那邊。他自己先跑去了！", sfx:"keyboard", hl:["龍王的方向"] },
+            { who:"直笛團員", text:"阿動，真的不在。",
+              cute:"阿動，真的不在。" },
+            { who:"__narr", text:"每天三場鬥技場，是你和全校同學的較量。排好隊伍、答對題目——最終幕，就要開演了。",
+              cute:"每天三場鬥技場，和全校同學比一比！排好隊伍、答對題目，最後一幕要開始了！", hl:["每天三場"] }
+          ]}
+        ]
+      },
+      /* ════════════════════════════════════════════════════════════════════
+       * ★★ v5.714.0 第十二章・龍王決戰(第一篇章「星光碎片」最終章·主線 ★6.0;老師 2026-12-10 裁定)
+       *   本章教:世界 BOSS 完整教學(tutorial_wbfull·送 世界 BOSS 挑戰入場券 ×1·冪等旗標 _r_wbticket_ch12)
+       *   練度任務 require_ch12:1 件至寶 Lv3(treasureLv)＋主角以外 1 位英雄點亮 1 顆命星(cstStars,主角命星是劇情給的不算)
+       *   劇情戰 battle_ch12_1:火山炎龍王(殘火)·★6.0·freePick:學生自由派前鋒＋後衛(老師「最終戰讓玩家自由派隊伍」)
+       *   主角第 6 顆命星(_CST_PROTAG_CHAPTERS 含 ch12)⇒ 打完全部覺醒;結尾 act part1_end:第一篇章完＋第二篇章「中國繪卷」預告
+       * ════════════════════════════════════════════════════════════════════ */
+      ch12: {
+        id:"ch12", titleP:"第十二章・龍王決戰", titleC:"第十二章・打醒龍王", reward:"crystal5",
+        cover:{ img:"主線_封面_第十二章.webp", bgm:"" },
+        scenes:[
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", bgm:"bgm-wb-menu", act:"require_ch12", lines:[
+            { who:"程式設計師", text:"阿動的手錶訊號一直停在同一個地方——雲上面的龍王巢穴。他已經在那裡待了一整天了。",
+              cute:"阿動的手錶訊號一直在雲上面的龍王巢穴！他在那裡一整天了！", sfx:"keyboard", hl:["龍王巢穴"] },
+            { who:"弦樂團員", text:"他不是會乖乖待著的人……他一定是在跑。",
+              cute:"他才不會乖乖待著……他一定在跑。" },
+            { who:"動物學家", text:"碎片全部收回來了，龍王比之前弱。但牠還是龍王。出發前，讓至寶和命星都亮起來吧。",
+              cute:"碎片都拿回來了，龍王變弱了，可是牠還是很強！出發前，把至寶和命星都練起來！", hl:["至寶","命星"] }
+          ]},
+          { img:"主線_第二章_社團教室.jpg", amb:"classroom", act:"tutorial_wbfull", lines:[
+            { who:"籃球隊員", text:"第七章我說過——一隊打不贏，就全校一起打。現在，是時候了。",
+              cute:"我說過，一隊打不贏，就全校一起打！現在就是時候！", sfx:"whistle", hl:["全校一起打"] },
+            { who:"程式設計師", text:"龍王不只一隻。一共有八隻，輪流出現；全校的人，一起打同一條血條。",
+              cute:"龍王有八隻，輪流出現！全校一起打同一條血條！" },
+            { who:"小劇團員", text:"最終幕的觀眾，是全校同學！",
+              cute:"最後一幕的觀眾，是全校同學！" }
+          ]},
+          { act:"blackout", lines:[
+            { who:"__narr", text:"至寶和命星同時亮起來的那一刻，天花板裂開一道金色的縫。風從縫裡灌進來，帶著一股熟悉的焦味。",
+              cute:"至寶和命星一起發亮！天花板裂開金色的縫，吹進來一陣焦焦的風。", sfx:"fall" }
+          ]},
+          { img:"主線_第七章_龍王之影.jpg", amb:"darkness", bgm:"bgm-wb-menu", lines:[
+            { who:"__narr", text:"雲層上，火山炎龍王盤在巢穴中央，身上的火還是紫黑色的——那是碎片留下的殘火。龍王四周，有一個小小的身影正在繞圈狂奔。",
+              cute:"雲上面，龍王盤在巢穴裡，身上還有紫黑色的火。旁邊有一個小小的人一直在繞圈跑。", sfx:"roar", hl:["殘火"] },
+            { who:"田徑隊員", text:"（邊跑邊喊）你們終於來了！我已經跑第三百圈了！牠一直追我，就沒空去吹別人了！",
+              cute:"（邊跑邊喊）你們終於來了！我跑三百圈了！牠一直追我，就沒空吹別人了！" },
+            { who:"直笛團員", text:"……阿動在？",
+              cute:"……阿動在？" },
+            { who:"田徑隊員", text:"（停下來喘氣）阿動在！——這一次，換我自己說。",
+              cute:"（停下來喘氣）阿動在！這次我自己說！", hl:["阿動在"] },
+            { who:"小劇團員", text:"這句台詞，你終於自己接上了！",
+              cute:"這句台詞，你終於自己接上了！" },
+            { who:"__narr", text:"龍王睜開眼睛，發出一聲震動整片雲海的咆哮。",
+              cute:"龍王張開眼睛，大吼一聲，整片雲都在震動！", sfx:"roar" },
+            { who:"動物學家", text:"這是最後一戰——這一次，隊伍由你來決定。派出你最信任的前鋒，再排好後衛；前鋒倒下，後衛馬上接力！",
+              cute:"最後一戰！這次隊伍你自己選！選好前鋒和後衛，前鋒倒下，後衛馬上接力！", hl:["前鋒","後衛"] }
+          ]},
+          { img:"維蘇威火山龍王.jpg", act:"battle_ch12_1", lines:[] },
+          { img:"維蘇威火山龍王.jpg", amb:"forest", bgm:"bgm-taiwan-cutscene", lines:[
+            { who:"__narr", text:"最後一擊落下，龍王身上的紫黑火焰一點一點褪去，變回溫暖的橘紅色。牠低下巨大的頭，像剛從一場很長的惡夢醒來。",
+              cute:"最後一擊！龍王的紫黑火慢慢變回橘紅色，牠低下頭，好像剛從惡夢醒來。", sfx:"restore" },
+            { who:"__narr", text:"龍王低沉的聲音在雲海裡迴響：「……兩千年來，第一次這麼清醒。謝謝你們，小小的英雄。」",
+              cute:"龍王說：「兩千年來，第一次這麼清醒。謝謝你們，小英雄。」" },
+            { who:"__narr", text:"龍王的火光映在你的胸口。異界旅人座的最後一顆星，也跟著亮了起來——六顆星連成一線，發出金色的光。",
+              cute:"龍王的火光照在你胸口，最後一顆星也亮了！六顆星連成一條金色的線！", sfx:"restore", hl:["六顆星"] },
+            { who:"__hero", text:"（心想）第六顆星……全部，覺醒了。",
+              cute:"（心想）第六顆星……全部覺醒了！" },
+            { who:"動物學家", text:"六顆命星全亮。從河堤上的第一場仗到現在，你終於變成完整的英雄了。",
+              cute:"六顆命星全亮了！從河堤第一場仗到現在，你變成真正的英雄了！" },
+            { who:"程式設計師", text:"偵測到新權限：六顆命星全部點亮的主角，會升級成「SSR+」，可以學會所有 SSR、SR、R 英雄的技能！",
+              cute:"六顆命星全點亮的主角會變成「SSR+」！SSR 以下每個英雄的技能都可以學！", hl:["SSR+"] },
+            { who:"__narr", text:"到「命座」把主角的六顆星都點亮，再打開英雄圖鑑的主角頁面，按「🌟 SSR+ 學技能」挑兩招吧！",
+              cute:"先去「命座」把主角六顆星點亮，再到英雄圖鑑主角頁按「🌟 SSR+ 學技能」挑兩招！", hl:["🌟 SSR+ 學技能"] },
+            { who:"__narr", text:"主角的命星全部覺醒！打開英雄圖鑑的「命座」，點亮最後一顆吧。",
+              cute:"主角命星全部覺醒！去英雄圖鑑的「命座」點亮最後一顆！", hl:["命座"] },
+            { who:"程式設計師", text:"龍王不是壞人，只是被黑暗球的碎片控制了。",
+              cute:"龍王不是壞人，是被黑暗球的碎片控制了。" },
+            { who:"籃球隊員", text:"所以以後的世界 BOSS，不是打壞人——是全校跟龍王比力氣！",
+              cute:"所以以後的世界 BOSS，是全校跟龍王比力氣！" },
+            { who:"__narr", text:"龍王飛回火山口之前，從翅膀下落下一捲泛黃的畫卷。畫卷自己展開，裡面的山水竟然在動——遠方隱約有城牆、長江，還有一個騎在馬上的人影，回頭看了你一眼。",
+              cute:"龍王飛走前，掉下一捲畫。畫自己打開，裡面的山和水在動，還有一個騎馬的人回頭看你！", sfx:"appear", hl:["畫卷"] },
+            { who:"程式設計師", text:"（盯著螢幕）新的裂縫訊號……是從畫裡傳出來的。",
+              cute:"（看著螢幕）新的裂縫訊號……是從畫裡來的！", sfx:"keyboard" },
+            { who:"小劇團員", text:"第十二幕，落幕。第一篇章「星光碎片」，全劇終！……但是，下一篇的劇本已經送來了。",
+              cute:"第十二幕結束！第一篇章「星光碎片」全部演完了！……可是下一篇的劇本已經來了！", hl:["星光碎片"] },
+            { who:"直笛團員", text:"阿動在。",
+              cute:"阿動在。" },
+            { who:"田徑隊員", text:"我一直都在啦！",
+              cute:"我一直都在啦！" },
+            { who:"__narr", text:"大家笑成一團。笑聲裡，畫卷輕輕捲了起來，等著下一次被打開。",
+              cute:"大家都笑了。畫卷慢慢捲起來，等下一次被打開。" },
+            { who:"__narr", text:"世界 BOSS 每天都在等你。和全校同學一起，把每一隻龍王都打醒吧！",
+              cute:"世界 BOSS 每天等你！和全校同學一起，把每隻龍王都打醒！", hl:["世界 BOSS"] }
+          ]},
+          { img:"維蘇威火山龍王.jpg", act:"part1_end", lines:[] }
+        ]
       }
     }
   };
@@ -659,6 +1077,271 @@
     // ★ v5.6.0 — 章節完成當下同步刷新入口進度徽章(關掉主線視窗回關卡頁不會重跑頁面顯示函式,靠這裡即時更新)
     try{ if(typeof window._msRefreshEntryVisibility === "function") window._msRefreshEntryVisibility(); }catch(_){}
   }
+  /* ════════ ★ v5.714.0 主角 SSR+(老師 12-10:「主角覺醒六命後成為SSR+，可以學習包含SSR以下的所有技能」) ════════
+   *   條件:主角命星點亮 6 顆(_cstLit('主角').length >= 6)。
+   *   可學:HERO_DB 裡 UR 以外、可上場的英雄(排除 BOSS/日本菁英;日本三妖怪英雄版放行)的技能一、技能二。
+   *   存檔:_mainStoryProgress._psk = {s1:"英雄|s1", s2:"英雄|s2", at}(只存名字,隨主線進度上雲)。
+   *   生效:冒險/主線/世界 BOSS(跟命星同一個入口 _cstApplyToHero;鬥技場不生效,和命星規則一樣)。 */
+  function _ppOn(){ try{ return typeof window._cstLit === "function" && window._cstLit("主角").length >= 6; }catch(_){ return false; } }
+  window._lxpsProtagPlusOn = _ppOn;
+  function _ppPool(){
+    var out = [];
+    try{
+      var HD = (typeof HERO_DB !== "undefined") ? HERO_DB : {};
+      var boss = new Set(typeof BOSS_NAMES !== "undefined" ? BOSS_NAMES : []);
+      var jpEx = (typeof JAPAN_ARENA_EXCLUDE !== "undefined" && JAPAN_ARENA_EXCLUDE instanceof Set) ? JAPAN_ARENA_EXCLUDE : new Set();
+      var jpWL = (typeof JAPAN_BOSS_HEROES !== "undefined" && JAPAN_BOSS_HEROES instanceof Set) ? JAPAN_BOSS_HEROES : new Set();
+      Object.keys(HD).forEach(function(n){
+        try{
+          if(window._isProtagHero && window._isProtagHero(n)) return;
+          if(!jpWL.has(n) && (boss.has(n) || jpEx.has(n))) return;
+          var r = (typeof window._getHeroRarity === "function") ? window._getHeroRarity(n) : "SR";
+          if(r !== "SSR" && r !== "SR" && r !== "R") return;
+          var h = HD[n]; if(!h || !h.s1 || !h.s2 || !h.s1.n || !h.s2.n) return;
+          out.push({ name:n, r:r });
+        }catch(_){}
+      });
+    }catch(_){}
+    var ord = { SSR:0, SR:1, R:2 };
+    out.sort(function(a, b){ return (ord[a.r] - ord[b.r]) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+    return out;
+  }
+  window._lxpsProtagPlusPool = _ppPool;
+  function _ppParse(v){
+    if(typeof v !== "string" || v.indexOf("|") < 0) return null;
+    var a = v.split("|"), n = a[0], sl = a[1];
+    if(sl !== "s1" && sl !== "s2") return null;
+    if(!_ppPool().some(function(x){ return x.name === n; })) return null;   // UR/BOSS/已移除的英雄一律不認
+    var h = HERO_DB[n]; if(!h || !h[sl]) return null;
+    return { hero:n, slot:sl, sk:h[sl] };
+  }
+  function _ppSkLv(n, sl){ try{ var L = (typeof _heroSkillLevels !== "undefined" && _heroSkillLevels) ? _heroSkillLevels[n] : null; var v = L ? (+L[sl] || 0) : 0; return Math.max(0, Math.min(9, v)); }catch(_){ return 0; } }
+  function _ppHeroLv(n){ try{ return (typeof _heroLevels !== "undefined" && _heroLevels && _heroLevels[n]) || 0; }catch(_){ return 0; } }
+  function _ppOwned(n){ try{ return typeof advGetUnlockedHeroes === "function" && advGetUnlockedHeroes().indexOf(n) >= 0; }catch(_){ return false; } }
+  /* 六命全亮那一刻演一次全畫面「突破 SSR+」(旗標 _r_pplus 隨主線進度上雲,換裝置不重演) */
+  window._lxpsProtagPlusCheck = function(force){
+    try{
+      if(!_ppOn()) return false;
+      var p = _msProgress();
+      if(p._r_pplus && !force) return false;
+      if(typeof window._lxpsHeroGetShow !== "function") return false;
+      if(!force){ p._r_pplus = Date.now(); _msPersist(p); }
+      var nm = window._PROTAG_SSR_NAME || "主角‧覺醒";
+      return window._lxpsHeroGetShow([{ name:nm, tier:"SSR", ssrPlus:true, noVideo:true, label:("SSR+・" + String((typeof window._heroDisplayName === "function" && window._heroDisplayName("主角")) || "主角").replace(/[・‧_]/g, " ")) }], function(){
+        try{ if(typeof window._lxpsProtagPlusBtn === "function") window._lxpsProtagPlusBtn(); }catch(_){}
+        try{ if(typeof _showInGameToast === "function") _showInGameToast("🌟 到英雄圖鑑主角頁按「🌟 SSR+ 學技能」挑兩招吧！", "#ffd34d", 5000); }catch(_){}
+      });
+    }catch(e){ console.warn("[主角 SSR+] 全畫面展示失敗", e); return false; }
+  };
+  window._lxpsProtagPlusGet = function(){ var p = _msProgress(), v = p._psk || {}; return { s1:_ppParse(v.s1), s2:_ppParse(v.s2) }; };
+  function _ppSet(mySlot, val){
+    var p = _msProgress(), v = p._psk || {};
+    var nv = { s1:(typeof v.s1 === "string" ? v.s1 : ""), s2:(typeof v.s2 === "string" ? v.s2 : ""), at:Date.now() };
+    nv[mySlot] = val || "";
+    p._psk = nv; _msPersist(p);
+  }
+  /* 戰鬥建隊時(_cstApplyToHero)呼叫:把主角的技能一/二換成學會的技能(深拷貝,保留主角自己的技能等級) */
+  window._lxpsProtagPlusApply = function(h){
+    try{
+      if(!h || !_ppOn()) return;
+      var g = window._lxpsProtagPlusGet();
+      ["s1", "s2"].forEach(function(sl){
+        var x = g[sl]; if(!x) return;
+        h[sl] = JSON.parse(JSON.stringify(x.sk));
+        h[sl]._ppFrom = x.hero;
+        /* ★ 老師 12-11:學到的技能沿用「被學習英雄」的技能等級(沒有那位英雄 ⇒ Lv1) */
+        if(!h._skLv || typeof h._skLv !== "object") h._skLv = { s1:0, s2:0 };
+        h._skLv[sl] = _ppSkLv(x.hero, x.slot);
+      });
+      h._ssrPlus = true;
+    }catch(e){ console.warn("[主角 SSR+] 套用技能失敗", e); }
+  };
+  function _ppEsc(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+  window._lxpsProtagPlusOpen = function(){
+    try{
+      var old = document.getElementById("ms-pplus"); if(old) old.remove();
+      var ov = document.createElement("div"); ov.id = "ms-pplus";
+      ov.style.cssText = "position:fixed;inset:0;z-index:100050;background:rgba(6,4,18,0.88);display:flex;align-items:center;justify-content:center;font-family:inherit;";
+      document.body.appendChild(ov);
+      var st = { slot:"s1", rar:"ALL", q:"" };
+      var HD = HERO_DB, base = HD["主角"] || {};
+      function render(){
+        var g = window._lxpsProtagPlusGet(), on = _ppOn();
+        var slotBtn = function(sl, lbl){
+          var _sc = (st.slot === sl) ? "#4a1d00" : "#cfc4e6";
+          var x = g[sl], cur = x ? (x.sk.n + "<span style='font-size:11px;color:" + _sc + ";'>(學自 " + _ppEsc(x.hero) + "・技能 Lv" + (_ppSkLv(x.hero, x.slot) + 1) + ")</span>") : ((base[sl] && base[sl].n) || "原本的技能") + "<span style='font-size:11px;color:" + _sc + ";'>(原本)</span>";
+          return "<button type='button' data-pps='" + sl + "' style='flex:1;min-width:0;padding:8px 6px;border-radius:12px;cursor:pointer;font-weight:900;font-size:14px;color:#fff;"
+            + (st.slot === sl ? "background:linear-gradient(135deg,#ff7ab6,#ffb347);border:2px solid #ffe08a;" : "background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.18);")
+            + "'>" + lbl + "<br>" + cur + "</button>";
+        };
+        var pool = _ppPool().filter(function(x){ return st.rar === "ALL" || x.r === st.rar; });
+        var q = st.q.trim();
+        var rows = [];
+        pool.forEach(function(x){
+          ["s1", "s2"].forEach(function(sl){
+            var sk = HD[x.name][sl];
+            if(q && (x.name + sk.n + (sk.d || "")).indexOf(q) < 0) return;
+            var picked = g[st.slot] && g[st.slot].hero === x.name && g[st.slot].slot === sl;
+            var rc = x.r === "SSR" ? "#ff9be0" : (x.r === "SR" ? "#ffd86b" : "#8fd0ff");
+            rows.push("<button type='button' data-ppk='" + _ppEsc(x.name) + "|" + sl + "' style='display:flex;flex-direction:column;justify-content:flex-start;text-align:left;padding:8px 10px;border-radius:12px;cursor:pointer;color:#fff;"
+              + (picked ? "background:rgba(255,200,80,0.25);border:2px solid #ffd34d;" : "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);") + "'>"
+              + "<div style='font-weight:900;font-size:14px;'>" + _ppEsc(sk.n) + " <span style='font-size:11px;color:#ffe9a8;'>⚡" + (+sk.c || 0) + "</span></div>"
+              + "<div style='font-size:11px;color:" + rc + ";font-weight:800;'>" + x.r + "・" + _ppEsc(x.name) + "</div>"
+              + "<div style='font-size:11px;color:#a9f5c8;font-weight:800;'>" + (_ppOwned(x.name) ? ("英雄 Lv" + (_ppHeroLv(x.name) || 1) + "・技能 Lv" + (_ppSkLv(x.name, sl) + 1)) : "未擁有・技能 Lv1") + "</div>"
+              + "<div style='font-size:12px;color:#e6dcff;line-height:1.35;margin-top:2px;'>" + _ppEsc(sk.d || "") + "</div></button>");
+          });
+        });
+        var rarBtn = function(k, lbl){ return "<button type='button' data-ppr='" + k + "' style='padding:4px 10px;border-radius:999px;cursor:pointer;font-weight:800;font-size:12px;color:#fff;" + (st.rar === k ? "background:#7a5cff;border:1px solid #c9b8ff;" : "background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);") + "'>" + lbl + "</button>"; };
+        ov.innerHTML = "<div style='width:min(94vw,760px);max-height:92vh;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(180deg,#24164a,#120b26);border:2px solid #ffd34d;box-shadow:0 0 30px rgba(255,200,60,0.35);'>"
+          + "<div style='display:flex;align-items:center;gap:8px;'><div style='flex:1;font-size:20px;font-weight:900;color:#ffe08a;'>🌟 主角 SSR+・學習技能</div>"
+          + "<button type='button' id='ms-pp-close' style='padding:6px 12px;border-radius:10px;cursor:pointer;font-weight:900;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);'>✕ 關閉</button></div>"
+          + (on ? "<div style='font-size:13px;color:#e6dcff;'>先選要換的欄位，再點下面的技能。SSR、SR、R 英雄的技能都可以學！技能等級跟著那位英雄（沒有那位英雄就是 Lv1）。（冒險、主線、世界 BOSS 有效；鬥技場用原本的技能）</div>"
+                : "<div style='font-size:14px;color:#ffb3b3;font-weight:800;'>主角要先在「命座」點亮 6 顆命星才會變成 SSR+ 喔！（主線打到第十二章就有 6 顆）</div>")
+          + "<div style='display:flex;gap:8px;'>" + slotBtn("s1", "技能一") + slotBtn("s2", "技能二") + "</div>"
+          + "<div style='display:flex;gap:6px;flex-wrap:wrap;align-items:center;'>" + rarBtn("ALL", "全部") + rarBtn("SSR", "SSR") + rarBtn("SR", "SR") + rarBtn("R", "R")
+          + "<input id='ms-pp-q' type='search' placeholder='🔍 找英雄或技能' value='" + _ppEsc(st.q) + "' style='flex:1;min-width:120px;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.3);color:#fff;font-size:14px;'>"
+          + "<button type='button' id='ms-pp-reset' style='padding:5px 10px;border-radius:10px;cursor:pointer;font-weight:800;font-size:12px;color:#fff;background:rgba(255,120,120,0.2);border:1px solid rgba(255,150,150,0.5);'>↩ 這欄換回原本</button></div>"
+          + "<div id='ms-pp-list' style='flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:2px;" + (on ? "" : "opacity:0.45;pointer-events:none;") + "'>"
+          + (rows.join("") || "<div style='color:#cfc4e6;'>找不到符合的技能</div>") + "</div></div>";
+        ov.querySelector("#ms-pp-close").onclick = function(){ ov.remove(); try{ if(typeof window._lxpsProtagPlusBtn === "function") window._lxpsProtagPlusBtn(); }catch(_){} };
+        [].forEach.call(ov.querySelectorAll("[data-pps]"), function(b){ b.onclick = function(){ st.slot = b.getAttribute("data-pps"); render(); }; });
+        [].forEach.call(ov.querySelectorAll("[data-ppr]"), function(b){ b.onclick = function(){ st.rar = b.getAttribute("data-ppr"); render(); }; });
+        [].forEach.call(ov.querySelectorAll("[data-ppk]"), function(b){ b.onclick = function(){
+          if(!_ppOn()) return;
+          _ppSet(st.slot, b.getAttribute("data-ppk"));
+          try{ if(typeof playSfx === "function") playSfx("sfx-medal-unlock", 0.5); }catch(_){}
+          render();
+        }; });
+        ov.querySelector("#ms-pp-reset").onclick = function(){ if(!_ppOn()) return; _ppSet(st.slot, ""); render(); };
+        var qi = ov.querySelector("#ms-pp-q");
+        qi.oninput = function(){ st.q = qi.value; var pos = qi.selectionStart; render(); var q2 = ov.querySelector("#ms-pp-q"); try{ q2.focus(); q2.setSelectionRange(pos, pos); }catch(_){} };
+      }
+      render();
+    }catch(e){ console.warn("[主角 SSR+] 視窗失敗", e); }
+  };
+  /* 英雄圖鑑大圖左側:命座按鈕下面加「🌟 SSR+ 學技能」(只有主角、六顆全亮才出現) */
+  window._lxpsProtagPlusBtn = function(name){
+    try{
+      var side = document.getElementById("hero-detail-img-side"); if(!side) return;
+      var b = document.getElementById("hero-detail-pplus-btn");
+      if(name === undefined){ name = b ? b.getAttribute("data-n") : ""; }
+      var show = !!(name && window._isProtagHero && window._isProtagHero(name) && _ppOn());
+      if(!show){ if(b) b.style.display = "none"; return; }
+      if(!b){ b = document.createElement("button"); b.type = "button"; b.id = "hero-detail-pplus-btn"; side.appendChild(b);
+        b.onclick = function(ev){ try{ ev.stopPropagation(); }catch(_){} window._lxpsProtagPlusOpen(); }; }
+      b.setAttribute("data-n", name);
+      var cb = document.getElementById("hero-detail-cst-btn");
+      b.className = (cb && cb.className) ? cb.className.replace(/\bhot\b/, "") : "cst-sidebtn";
+      b.style.display = "flex";
+      b.innerHTML = "<span style='font-size:1.15em;'>🌟</span><span>SSR+ 學技能</span>";
+      var pos = function(){ try{ var t = (cb && cb.offsetHeight) ? (cb.offsetTop + cb.offsetHeight + 8) : 160; b.style.top = t + "px"; b.style.bottom = "auto"; }catch(_){} };
+      pos(); try{ requestAnimationFrame(pos); setTimeout(pos, 120); }catch(_){ setTimeout(pos, 60); }
+    }catch(e){ console.warn("[主角 SSR+] 圖鑑按鈕", e); }
+  };
+  /* ════════════════════════════════════════════════════════════════
+   * ★ v5.714.0(老師 12-11「主線劇情我看你的主角都沒有提升素質點數」)主角覺醒別名資料併回
+   *   根因:主角覺醒後,英雄圖鑑只顯示別名「主角‧覺醒」,舊版詳情頁就拿別名當資料鍵 ⇒
+   *     等級顯示 Lv1、看不到素質點(點數都在「主角」身上),
+   *     在那頁穿的裝備/至寶/寵物、用的經驗書/技能書全記到別名;
+   *     所有戰鬥(冒險/主線/龍王)出場的都是「主角」⇒ 這些投資完全吃不到。
+   *   修法:詳情頁改用「主角」當資料鍵(game_adv.js _renderHeroDetail);本函式把別名身上已有的舊資料併回主角:
+   *     ① 裝備/至寶/寵物/至寶第二格:指向別名的改指主角(同部位已有主角的就卸下放回背包)——每次都可跑,不會重複。
+   *     ② 經驗書吃下去的經驗:換算總經驗加到主角(升級照常給素質點);別名的素質點/已投資點因此作廢(主角升級會重新拿到)。
+   *        技能/爆發/天賦等級取較高;極限膠囊與經驗書次數加過去。只做一次,記號 _pam 存在主線進度(雲端 union)。
+   *   玩家存檔只動名字與數字,不存任何圖片。 */
+  window._lxpsProtagAliasMerge = function(){
+    var R = window._PROTAG_HERO_NAME || "主角", S = window._PROTAG_SSR_NAME || "主角‧覺醒";
+    if(!R || !S || R === S) return 0;
+    if(!window._progressLoaded) return 0;   // 存檔還沒從雲端讀回來前不動
+    var moved = 0, now = Date.now();
+    // ① 裝備
+    try{
+      var gi = (window._gearData && window._gearData.instances) || {};
+      var occ = {}, slotOf = function(x){ try{ return (typeof GEAR_DB !== "undefined" && GEAR_DB[x.itemId]) ? GEAR_DB[x.itemId].slot : null; }catch(_){ return null; } };
+      Object.keys(gi).forEach(function(u){ var x = gi[u]; if(x && x.equippedTo === R){ var sl = slotOf(x); if(sl) occ[sl] = 1; } });
+      var gm = 0;
+      Object.keys(gi).forEach(function(u){
+        var x = gi[u]; if(!x || x.equippedTo !== S) return;
+        var sl = slotOf(x);
+        if(sl && !occ[sl]){ x.equippedTo = R; occ[sl] = 1; } else { x.equippedTo = null; }
+        x.at2 = now; gm++;
+      });
+      if(gm){ moved += gm; try{ if(typeof _gearRequestSave === "function") _gearRequestSave(); }catch(_){} }
+    }catch(_eG){ console.warn("[主角別名併回] 裝備", _eG); }
+    // ① 至寶(第二格解鎖也跟過去;衝突交給 _repairTaiwanTreasureEquipped 照原規則排槽/卸下)
+    try{
+      var tm = 0;
+      if(typeof _heroSlot2Unlocked !== "undefined" && Array.isArray(_heroSlot2Unlocked) && _heroSlot2Unlocked.indexOf(S) >= 0 && _heroSlot2Unlocked.indexOf(R) < 0){ _heroSlot2Unlocked.push(R); tm++; }
+      if(typeof _taiwanTreasureData !== "undefined" && _taiwanTreasureData){
+        Object.keys(_taiwanTreasureData).forEach(function(id){ var r = _taiwanTreasureData[id]; if(r && r.equippedTo === S){ r.equippedTo = R; tm++; } });
+      }
+      if(tm){
+        moved += tm;
+        try{ if(typeof _repairTaiwanTreasureEquipped === "function") _repairTaiwanTreasureEquipped(); }catch(_){}
+        try{ if(typeof _saveTaiwanTreasureData === "function") _saveTaiwanTreasureData(); }catch(_){}
+      }
+    }catch(_eT){ console.warn("[主角別名併回] 至寶", _eT); }
+    // ① 寵物(每位英雄限 1 隻:主角已有跟隨寵物就讓別名那隻回家)
+    try{
+      var tp = window._tamedPets || {}, hasR = false, pm = 0;
+      Object.keys(tp).forEach(function(k){ if(tp[k] && tp[k].followTo === R) hasR = true; });
+      Object.keys(tp).forEach(function(k){
+        var r = tp[k]; if(!r || r.followTo !== S) return;
+        if(!hasR){ r.followTo = R; hasR = true; } else { r.followTo = null; }
+        pm++;
+      });
+      moved += pm;
+    }catch(_eP){ console.warn("[主角別名併回] 寵物", _eP); }
+    // ② 數字類:只做一次
+    var numDone = false;
+    try{
+      var p = _msProgress();
+      if(!(p && p._pam)){
+        var has = function(o){ return !!(o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, S)); };
+        var any = false;
+        try{ any = has(_heroLevels) || has(_heroExp) || has(_heroStatPoints) || has(_heroStatInvested) || has(_heroCapsuleInvested)
+                 || has(_heroSkillLevels) || has(_heroBurstLevels) || has(_heroTraitLevel) || has(_heroExpBookCount); }catch(_){}
+        if(any){
+          try{
+            var tot = (typeof window._lxpsHeroTotalExp === "function") ? window._lxpsHeroTotalExp(_heroLevels[S] || 1, _heroExp[S] || 0) : 0;
+            if(tot > 0 && typeof addHeroExp === "function"){
+              if(!_heroLevels[R]){ _heroLevels[R] = 1; _heroExp[R] = _heroExp[R] || 0; }
+              addHeroExp(R, tot);
+            }
+          }catch(_eX){ console.warn("[主角別名併回] 經驗", _eX); }
+          try{
+            var cs = _heroCapsuleInvested && _heroCapsuleInvested[S];
+            if(cs && typeof cs === "object"){
+              var cr = _heroCapsuleInvested[R] = _heroCapsuleInvested[R] || {};
+              ["hp","atk","sp","spd"].forEach(function(k){ if(cs[k]) cr[k] = (cr[k] || 0) + cs[k]; });
+            }
+          }catch(_eC){}
+          try{
+            var ss = _heroSkillLevels && _heroSkillLevels[S];
+            if(ss && typeof ss === "object"){
+              var sr = _heroSkillLevels[R] = _heroSkillLevels[R] || {};
+              Object.keys(ss).forEach(function(k){ if(typeof ss[k] === "number" && ss[k] > (sr[k] || 0)) sr[k] = ss[k]; });
+            }
+          }catch(_eS){}
+          try{ if(_heroBurstLevels && (_heroBurstLevels[S] || 0) > (_heroBurstLevels[R] || 0)) _heroBurstLevels[R] = _heroBurstLevels[S]; }catch(_){}
+          try{ if(_heroTraitLevel && (_heroTraitLevel[S] || 0) > (_heroTraitLevel[R] || 0)) _heroTraitLevel[R] = _heroTraitLevel[S]; }catch(_){}
+          try{ if(_heroExpBookCount && typeof _heroExpBookCount[S] === "number") _heroExpBookCount[R] = (_heroExpBookCount[R] || 0) + _heroExpBookCount[S]; }catch(_){}
+          [ function(){ return _heroLevels; }, function(){ return _heroExp; }, function(){ return _heroStatPoints; }, function(){ return _heroStatInvested; },
+            function(){ return _heroCapsuleInvested; }, function(){ return _heroSkillLevels; }, function(){ return _heroBurstLevels; },
+            function(){ return _heroTraitLevel; }, function(){ return _heroExpBookCount; } ].forEach(function(f){
+            try{ var o = f(); if(o && typeof o === "object") delete o[S]; }catch(_){}
+          });
+          numDone = true;
+        }
+        if(p){ p._pam = now; _msPersist(p); }
+      }
+    }catch(_eN){ console.warn("[主角別名併回] 數字", _eN); }
+    if(moved || numDone){
+      try{ console.log("[主角別名併回] 裝備/至寶/寵物 " + moved + " 項" + (numDone ? ",經驗/技能等級已併回主角" : "")); }catch(_){}
+      try{ if(typeof gameCloudSave === "function") Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+    }
+    return moved + (numDone ? 1 : 0);
+  };
   // 登入後由 gameCloudLoad 呼叫:把雲端 mainStoryProgress 併入 window(雲端優先·union done)
   window._msHydrateProgress = function(cloudObj, opts){
     try{
@@ -736,6 +1419,23 @@
         });
         if(_fgv) p._fg = _fgv;
       }catch(_efg){}
+      /* ★ v5.714.0 主角 SSR+ 學會的技能 _psk:{s1:"英雄|s1", s2:"英雄|s2", at:時間}(只存名字)⇒ 各來源取 at 最新的 */
+      try{
+        var _pskB = null;
+        [src, local, p].forEach(function(o){
+          var v = o && o._psk; if(!v || typeof v !== "object") return;
+          if(!_pskB || (+v.at || 0) > (+_pskB.at || 0)) _pskB = v;
+        });
+        setTimeout(function(){ try{ if(typeof window._lxpsProtagPlusCheck === "function") window._lxpsProtagPlusCheck(); }catch(_){} }, 9000);
+        setTimeout(function(){ try{ if(typeof window._lxpsProtagAliasMerge === "function") window._lxpsProtagAliasMerge(); }catch(_){} }, 10000);   // ★ v5.714.0 主角覺醒別名資料併回
+        if(_pskB) p._psk = { s1: (typeof _pskB.s1 === "string" ? _pskB.s1 : ""), s2: (typeof _pskB.s2 === "string" ? _pskB.s2 : ""), at: (+_pskB.at || 0) };
+      }catch(_epsk){}
+      /* ★ v5.714.0 主角覺醒別名資料已併回的記號 _pam(時間戳,各來源取最早)⇒ 經驗只併一次,換裝置也不會重複加 */
+      try{
+        var _pamv = 0;
+        [src, local, p].forEach(function(o){ if(o && typeof o._pam === "number" && o._pam > 0){ if(!_pamv || o._pam < _pamv) _pamv = o._pam; } });
+        if(_pamv) p._pam = _pamv;
+      }catch(_epam){}
       window._mainStoryProgress = p;
       // ★ v5.6.0 丙1 — 懶回寫對帳:union 後若本機鏡像/記憶體有「雲端沒有的鍵」(先前 fire-and-forget
       //   寫入失敗·校網斷線等),立即補寫一次(merge 深合併·每次登入最多一筆),
@@ -948,6 +1648,9 @@
       _msGrantStoryHeroes(cid);
       // ★ v5.290.0 第七章:①第一件裝備保底發放(演出當下已發就早退·冪等旗標 _r_gear_ch7)
       //   ②英魂陣型解鎖提示(解鎖本身是「ch7 已完成」的衍生判定,見 game_battle.js _fmOpenForMe;這裡只負責告訴學生)
+      if(cid === "ch10"){ try{ _msGrantStoryForge(); }catch(_eF10){} }   // ★ v5.714.0 保底(演出當下已發就早退)
+      if(cid === "ch9"){ try{ _msGrantStoryScrolls(); }catch(_eS9){} try{ _msGrantStoryTreasure("taipei_101_spear"); }catch(_eT9){} }   // ★ v5.714.0 保底(演出當下已發就早退)
+      if(cid === "ch8"){ try{ _msGrantStoryBooks(); }catch(_eB8){ console.warn("[主線] 第八章技能升級書發放失敗", _eB8); } }   // ★ v5.714.0 保底(演出當下已發就早退)
       if(cid === "ch7"){
         try{ _msGrantStoryGear(); }catch(_eG7){ console.warn("[主線] 第七章裝備發放失敗", _eG7); }
         try{
@@ -1451,6 +2154,408 @@
       return { ok:false, full:true };   // 已達持有上限 100 件(_gearGrant 自己會跳提示);不落旗標 ⇒ 騰出空間後下次登入補發
     }catch(_e){ console.warn("[主線] 第七章裝備發放例外", _e); return { ok:false }; }
   }
+  /* ════════════════════════════════════════════════════════════════════
+   * ★★ v5.714.0 第八章輔助:①試用技能升級書 ②難度三選一 ③練度任務(通用格式)
+   * ════════════════════════════════════════════════════════════════════ */
+  // ① 技能升級書 ×3(老師 2026-12-09 裁定:教學當下送 3 本試用·一輩子一次·冪等旗標 _r_book_ch8)
+  //   發完才落旗標;背包已滿 99 本(_added=0)⇒ 不落旗標,用掉一些後章節結算/回顧時會再補。
+  var _MS_BOOK_CH8 = 3;
+  function _msGrantStoryBooks(){
+    var key = "book_ch8";
+    try{
+      if(_msRewardFlagGet(key)) return { already:true };
+      if(typeof backpackAdd !== "function") return { ok:false };
+      window._msRewardGranting = window._msRewardGranting || {};
+      if(window._msRewardGranting[key]) return { ok:false };
+      window._msRewardGranting[key] = 1;
+      var added = 0;
+      try{ added = backpackAdd("skill_upgrade_book", _MS_BOOK_CH8, "主線第八章") || 0; }catch(_eA){ added = 0; }
+      try{ delete window._msRewardGranting[key]; }catch(_){}
+      if(added > 0){
+        _msRewardFlagSet(key);
+        try{ if(typeof window._lxpsInstantPersist === "function") window._lxpsInstantPersist("主線第八章技能升級書"); }catch(_eIP){}
+        return { ok:true, n:added };
+      }
+      return { ok:false, full:true };
+    }catch(_e){ console.warn("[主線] 第八章技能升級書發放例外", _e); return { ok:false }; }
+  }
+  window._msGrantStoryBooks = _msGrantStoryBooks;
+  // ★ v5.714.0 第九章:至寶經驗卷 ×3(老師 12-09 裁定·一輩子一次·冪等旗標 _r_tscroll_ch9;邏輯同上)
+  function _msGrantStoryScrolls(){
+    var key = "tscroll_ch9";
+    try{
+      if(_msRewardFlagGet(key)) return { already:true };
+      if(typeof backpackAdd !== "function") return { ok:false };
+      window._msRewardGranting = window._msRewardGranting || {};
+      if(window._msRewardGranting[key]) return { ok:false };
+      window._msRewardGranting[key] = 1;
+      var added = 0;
+      try{ added = backpackAdd("treasure_exp_scroll", 3, "主線第九章") || 0; }catch(_eA){ added = 0; }
+      try{ delete window._msRewardGranting[key]; }catch(_){}
+      if(added > 0){
+        _msRewardFlagSet(key);
+        try{ if(typeof window._lxpsInstantPersist === "function") window._lxpsInstantPersist("主線第九章至寶經驗卷"); }catch(_eIP){}
+        return { ok:true, n:added };
+      }
+      return { ok:false, full:true };
+    }catch(_e){ console.warn("[主線] 第九章至寶經驗卷發放例外", _e); return { ok:false }; }
+  }
+  window._msGrantStoryScrolls = _msGrantStoryScrolls;
+  // ★ v5.714.0 第十章:研磨劑 ×3＋洗鍊劑 ×2(老師 12-10 照草稿·一輩子一次·冪等旗標 _r_forge_ch10)
+  //   研磨劑放得進去(added>0)就落旗標;洗鍊劑同一次一起放(背包已滿只會少放,不重送)。
+  function _msGrantStoryForge(){
+    var key = "forge_ch10";
+    try{
+      if(_msRewardFlagGet(key)) return { already:true };
+      if(typeof backpackAdd !== "function") return { ok:false };
+      window._msRewardGranting = window._msRewardGranting || {};
+      if(window._msRewardGranting[key]) return { ok:false };
+      window._msRewardGranting[key] = 1;
+      var g = 0, r = 0;
+      try{ g = backpackAdd("gear_grind_agent", 3, "主線第十章") || 0; }catch(_eA){ g = 0; }
+      try{ r = backpackAdd("gear_reroll_agent", 2, "主線第十章") || 0; }catch(_eB){ r = 0; }
+      try{ delete window._msRewardGranting[key]; }catch(_){}
+      if(g > 0 || r > 0){
+        _msRewardFlagSet(key);
+        try{ if(typeof window._lxpsInstantPersist === "function") window._lxpsInstantPersist("主線第十章研磨洗鍊劑"); }catch(_eIP){}
+        return { ok:true, g:g, r:r };
+      }
+      return { ok:false, full:true };
+    }catch(_e){ console.warn("[主線] 第十章研磨洗鍊劑發放例外", _e); return { ok:false }; }
+  }
+  window._msGrantStoryForge = _msGrantStoryForge;
+  // ★ v5.714.0 第十二章:世界 BOSS 挑戰入場券 ×1(老師 12-10「送」·一輩子一次·冪等旗標 _r_wbticket_ch12)
+  function _msGrantStoryWbTicket(){
+    var key = "wbticket_ch12";
+    try{
+      if(_msRewardFlagGet(key)) return { already:true };
+      if(typeof backpackAdd !== "function") return { ok:false };
+      window._msRewardGranting = window._msRewardGranting || {};
+      if(window._msRewardGranting[key]) return { ok:false };
+      window._msRewardGranting[key] = 1;
+      var g = 0;
+      try{ g = backpackAdd("wb_entry_ticket", 1, "主線第十二章") || 0; }catch(_eA){ g = 0; }
+      try{ delete window._msRewardGranting[key]; }catch(_){}
+      if(g > 0){
+        _msRewardFlagSet(key);
+        try{ if(typeof window._lxpsInstantPersist === "function") window._lxpsInstantPersist("主線第十二章入場券"); }catch(_eIP){}
+        return { ok:true };
+      }
+      return { ok:false, full:true };
+    }catch(_e){ console.warn("[主線] 第十二章入場券發放例外", _e); return { ok:false }; }
+  }
+  window._msGrantStoryWbTicket = _msGrantStoryWbTicket;
+
+  // ② 難度三選一:選完寫 window._msDiffPick,由 _msStartRealBattle(diffPick 戰鬥)套用到 _advPlayerDifficulty。
+  function _msDiffPicker(onDone){
+    var _fired = false;
+    var pick = function(k){
+      if(_fired) return; _fired = true;
+      try{ window._msDiffPick = k || "普通"; }catch(_){}
+      try{ var m = document.getElementById("ms-diff-pick"); if(m){ m.style.opacity = "0"; setTimeout(function(){ try{ m.remove(); }catch(_){} }, 320); } }catch(_){}
+      setTimeout(function(){ try{ if(onDone) onDone(); }catch(e){ console.error("[主線 難度選擇 done]", e); } }, 340);
+    };
+    try{
+      _msTpStyle();
+      var opts = [
+        { k:"沒自信", ic:"😰", col:"#88ddff", sp:"2 個選項・BOSS 血量 ×1", sc:"2 個選項，比較簡單" },
+        { k:"普通",   ic:"😎", col:"#ffcc44", sp:"3 個選項・BOSS 血量 ×1.25", sc:"3 個選項，剛剛好" },
+        { k:"我很會", ic:"🔥", col:"#ff6688", sp:"4 個選項・BOSS 血量 ×1.5", sc:"4 個選項，最有挑戰" }
+      ];
+      var ov = document.createElement("div");
+      ov.id = "ms-diff-pick";
+      ov.className = "ms-tp-ov";
+      var card = document.createElement("div");
+      card.className = "ms-tp-card";
+      var sc = document.createElement("div");
+      sc.className = "ms-tp-scroll";
+      sc.innerHTML = "<div class=\"ms-tp-icon\">🎚️</div>"
+        + "<div class=\"ms-tp-title\">" + _msT("這一場，你要選哪一種難度？", "這一場要選什麼難度？") + "</div>"
+        + "<div style=\"font-size:clamp(16px,1.7vw,21px);color:#cfe4ff;margin-bottom:12px;\">"
+        + _msT("主線的獎勵三種難度都一樣，選你覺得最適合自己的就好；打輸撤退後回來可以重選。", "主線獎勵都一樣，選最適合你的！打輸了回來可以重選。") + "</div>";
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;justify-content:center;";
+      opts.forEach(function(o){
+        var b = document.createElement("button");
+        b.setAttribute("data-k", o.k);
+        b.style.cssText = "flex:1 1 200px;max-width:260px;padding:16px 10px;border-radius:18px;cursor:pointer;touch-action:manipulation;font-family:inherit;"
+          + "background:linear-gradient(180deg,rgba(40,30,60,0.8),rgba(20,15,30,0.9));border:3px solid " + o.col + ";color:#fff;";
+        b.innerHTML = "<div style=\"font-size:clamp(30px,3.6vw,44px);\">" + o.ic + "</div>"
+          + "<div style=\"font-size:clamp(24px,2.8vw,34px);font-weight:900;color:" + o.col + ";\">" + o.k + "</div>"
+          + "<div style=\"font-size:clamp(14px,1.5vw,18px);color:#e8f2ff;margin-top:4px;\">" + _msT(o.sp, o.sc) + "</div>";
+        b.onclick = function(){ try{ if(typeof playSfx === "function") playSfx("sfx-confirm2", 0.6); }catch(_){} pick(o.k); };
+        row.appendChild(b);
+      });
+      sc.appendChild(row);
+      card.appendChild(sc);
+      ov.appendChild(card);
+      document.body.appendChild(ov);
+      requestAnimationFrame(function(){ ov.style.opacity = "1"; });
+      setTimeout(function(){ pick("普通"); }, 300000);   // 兜底:5 分鐘沒選 ⇒ 普通
+    }catch(e){ console.error("[主線 難度選擇]", e); pick("普通"); }
+  }
+  window._msDiffPicker = _msDiffPicker;
+
+  /* ③ 練度任務(act "require_<id>")—— 通用格式,第九~十二章直接加 _MS_REQ 條目即可。
+   *   _MS_REQ[id] = { titleP, titleC, tipP, tipC, conds:[ cond ] }
+   *   cond.type 已實作:
+   *     heroLv : { lv:10, n:4 }  ⇒ 擁有的英雄中至少 n 位達到 Lv(lv)
+   *   預留(第九~十二章做時再實作並實測;未知 type 一律視為「未達成」並在 console 警告,不會誤放行):
+   *     gearRarity { rarity:"epic", per:3, team:4 }   出戰 4 人每人至少 per 件該稀有度以上
+   *     gearMaxRoll{ n:1 }                             詞條研磨到最高值的條數
+   *     treasureLv { lv:5 } / cstStars { n:3 } / arenaWins { n:1 } / alchemy { n:1 }
+   *   每個 cond 由 _MS_REQ_EVAL[type](cond) 回傳 { ok, cur, need, labelP, labelC, detail(HTML) }。
+   *   未達成:任務卡 +「⚔️ 去冒險關卡練功」(_msPauseChapter:停在這一場、續播點保留)/「🔄 我練好了，再檢查一次」。
+   *   已達成:顯示「✅ 任務完成！」約 1.6 秒(或按繼續)→ 往下演。回顧模式不檢查(在 _msRunAct 早退)。 */
+  var _MS_REQ = {
+    ch8: { titleP:"出發前的準備", titleC:"出發前的準備",
+           tipP:"去木柵貓空或台灣關卡打小怪升級；記得每天領代表英雄的經驗值、用經驗書。",
+           tipC:"去貓空或台灣打小怪升級！每天領代表英雄經驗、記得用經驗書。",
+           conds:[ { type:"heroLv", lv:10, n:4 } ] },
+    ch9: { titleP:"台灣出發準備", titleC:"台灣出發準備",
+           tipP:"去日本關卡或台灣關卡升級；每天領代表英雄的經驗值、用經驗書，等級會漲得更快。",
+           tipC:"去日本或台灣關卡練功！每天領代表英雄經驗、記得用經驗書。",
+           conds:[ { type:"heroLv", lv:20, n:4 } ] },
+    ch10: { titleP:"沙漠出發準備", titleC:"沙漠出發準備",
+           tipP:"去台灣或埃及關卡升級；打開背包使用「裝備研磨劑」，把一條詞條磨到最高（超商、鬥技場商店都買得到）。",
+           tipC:"去台灣或埃及練功！打開背包用「研磨劑」把一條詞條磨到最高。",
+           conds:[ { type:"heroLv", lv:25, n:4 }, { type:"gearMax", n:1 } ] },
+    ch11: { titleP:"鬥技場初登場", titleC:"鬥技場初登場", go:"arena",
+           tipP:"按「⚔️ 去鬥技場」挑戰一場；英雄全部變回 Lv1，排好隊伍、答對題目就有機會贏。每天可以打 3 場。",
+           tipC:"按「⚔️ 去鬥技場」打一場！大家都是 Lv1，排好隊伍、答對題目就會贏！每天 3 場。",
+           conds:[ { type:"arenaWin", n:1 } ] },
+    ch12: { titleP:"決戰準備", titleC:"決戰準備",
+           tipP:"至寶：打開背包用「至寶經驗之書」或到至寶頁升級；命星：主角以外的英雄靠祈願或重複召喚拿到命星，再到英雄圖鑑的「命座」點亮。",
+           tipC:"至寶：用「至寶經驗之書」升級！命星：用祈願或重複抽到英雄拿命星，再去「命座」點亮！",
+           conds:[ { type:"treasureLv", lv:3, n:1 }, { type:"cstStars", n:1 } ] }
+  };
+  var _MS_REQ_EVAL = {
+    heroLv: function(c){
+      var lv = c.lv || 1, need = c.n || 1, list = [];
+      try{
+        var owned = (typeof advGetUnlockedHeroes === "function") ? (advGetUnlockedHeroes() || []) : [];
+        var L = (typeof _heroLevels !== "undefined" && _heroLevels) ? _heroLevels : {};
+        if(!owned.length) owned = Object.keys(L);
+        owned.forEach(function(n){ list.push({ n:n, lv:(+L[n] || 1) }); });
+      }catch(_){}
+      list.sort(function(a, b){ return b.lv - a.lv; });
+      var cur = list.filter(function(x){ return x.lv >= lv; }).length;
+      var top = list.slice(0, Math.max(need, 4));
+      var chips = top.map(function(x){
+        var okc = x.lv >= lv;
+        return "<span style=\"display:inline-block;margin:3px 4px;padding:4px 10px;border-radius:12px;font-size:clamp(14px,1.5vw,18px);"
+          + "background:" + (okc ? "rgba(120,230,140,0.18)" : "rgba(255,255,255,0.08)") + ";border:2px solid " + (okc ? "#7de89a" : "rgba(160,200,255,0.4)") + ";\">"
+          + (okc ? "✅ " : "") + String(x.n).replace(/[<>&"]/g, "") + " Lv" + x.lv + "</span>";
+      }).join("");
+      return { ok: cur >= need, cur: Math.min(cur, need), need: need,
+               labelP: need + " 位英雄達到 Lv" + lv, labelC: need + " 位英雄到 Lv" + lv,
+               detail: chips ? ("<div style=\"margin-top:6px;\">" + chips + "</div>") : "" };
+    },
+    /* ★ v5.714.0 第十章:裝備詞條磨到最高(有數值範圍的詞條 af.v >= 該詞條 max;讀 _gearData.instances＋_lxpsAffixDef)
+     *   detail 列出「最接近滿」的前 3 條(已滿的打勾),學生知道該磨哪一條。 */
+    gearMax: function(c){
+      var need = c.n || 1, list = [];
+      try{
+        var ins = (window._gearData && window._gearData.instances) || {};
+        Object.keys(ins).forEach(function(uid){
+          var it = ins[uid]; if(!it || !it.affixes) return;
+          var gn = "";
+          try{ gn = (typeof GEAR_DB !== "undefined" && GEAR_DB[it.itemId] && (GEAR_DB[it.itemId].n || GEAR_DB[it.itemId].name)) || ""; }catch(_){}
+          it.affixes.forEach(function(af){
+            var d = (af && typeof window._lxpsAffixDef === "function") ? window._lxpsAffixDef(af.id) : null;
+            if(!d || typeof d.max !== "number" || typeof af.v !== "number") return;
+            list.push({ g:gn, n:d.n, v:af.v, max:d.max, u:(d.unit === "%" ? "%" : ""), r:af.v / d.max });
+          });
+        });
+      }catch(_){}
+      list.sort(function(a, b){ return b.r - a.r; });
+      var cur = list.filter(function(x){ return x.v >= x.max; }).length;
+      var chips = list.slice(0, 3).map(function(x){
+        var okc = x.v >= x.max;
+        return "<span style=\"display:inline-block;margin:3px 4px;padding:4px 10px;border-radius:12px;font-size:clamp(14px,1.5vw,18px);"
+          + "background:" + (okc ? "rgba(120,230,140,0.18)" : "rgba(255,255,255,0.08)") + ";border:2px solid " + (okc ? "#7de89a" : "rgba(160,200,255,0.4)") + ";\">"
+          + (okc ? "✅ " : "") + String(x.g ? x.g + "・" : "").replace(/[<>&"]/g, "") + x.n + " " + x.v + x.u + " / " + x.max + x.u + "</span>";
+      }).join("");
+      return { ok: cur >= need, cur: Math.min(cur, need), need: need,
+               labelP: need + " 條裝備詞條研磨到最高", labelC: need + " 條裝備詞條磨到最高",
+               detail: chips ? ("<div style=\"margin-top:6px;\">" + chips + "</div>")
+                             : ("<div style=\"margin-top:6px;opacity:.8;\">" + _msT("你還沒有可以研磨的裝備，先去冒險關卡打 BOSS 拿裝備吧！", "還沒有裝備，先去打 BOSS 拿裝備！") + "</div>") };
+    },
+    /* ★ v5.714.0 第十一章:鬥技場勝場(n=1 讀獎章 arena_first_win;雲端同步、換平板也算;以前贏過的直接過)
+     *   n>1 時改讀 arena.js 累積勝場 winsLifetime(_arenaGetData 有就用)。 */
+    arenaWin: function(c){
+      var need = c.n || 1, cur = 0;
+      try{ if(typeof _medals !== "undefined" && _medals && _medals.arena_first_win) cur = 1; }catch(_){}
+      if(need > 1){
+        try{ var ad = (typeof window._arenaGetData === "function") ? window._arenaGetData() : null;
+             if(ad && ad.winsLifetime) cur = Math.max(cur, parseInt(ad.winsLifetime, 10) || 0); }catch(_eW){}
+      }
+      return { ok: cur >= need, cur: Math.min(cur, need), need: need,
+               labelP: "鬥技場打贏 " + need + " 場", labelC: "鬥技場贏 " + need + " 場", detail:"" };
+    },
+    /* ★ v5.714.0 第十二章:至寶等級(_taiwanTreasureData[id].lv;名稱 TAIWAN_TREASURES[id].name)·detail 列最高 3 件 */
+    treasureLv: function(c){
+      var need = c.n || 1, lv = c.lv || 3, list = [];
+      try{
+        var td = (typeof _taiwanTreasureData !== "undefined" && _taiwanTreasureData) || {};
+        Object.keys(td).forEach(function(id){
+          var r = td[id]; if(!r || typeof r !== "object") return;
+          var nm = id; try{ if(typeof TAIWAN_TREASURES !== "undefined" && TAIWAN_TREASURES[id] && TAIWAN_TREASURES[id].name) nm = TAIWAN_TREASURES[id].name; }catch(_){}
+          list.push({ n:nm, lv:(parseInt(r.lv, 10) || 1) });
+        });
+      }catch(_){}
+      list.sort(function(a, b){ return b.lv - a.lv; });
+      var cur = list.filter(function(x){ return x.lv >= lv; }).length;
+      var chips = list.slice(0, 3).map(function(x){
+        var okc = x.lv >= lv;
+        return "<span style=\"display:inline-block;margin:3px 4px;padding:4px 10px;border-radius:12px;font-size:clamp(14px,1.5vw,18px);"
+          + "background:" + (okc ? "rgba(120,230,140,0.18)" : "rgba(255,255,255,0.08)") + ";border:2px solid " + (okc ? "#7de89a" : "rgba(160,200,255,0.4)") + ";\">"
+          + (okc ? "✅ " : "") + String(x.n).replace(/[<>&"]/g, "") + " Lv" + x.lv + " / " + lv + "</span>";
+      }).join("");
+      return { ok: cur >= need, cur: Math.min(cur, need), need: need,
+               labelP: need + " 件至寶升到 Lv" + lv, labelC: need + " 件至寶升到 Lv" + lv,
+               detail: chips ? ("<div style=\"margin-top:6px;\">" + chips + "</div>")
+                             : ("<div style=\"margin-top:6px;opacity:.8;\">" + _msT("你還沒有至寶，先去台灣關卡打 BOSS 吧！", "還沒有至寶，先去台灣關卡打 BOSS！") + "</div>") };
+    },
+    /* ★ v5.714.0 第十二章:主角以外的英雄點亮命星(_cstData.lit 的 key·_cstLit 取實際點亮數;主角命星是劇情給的不算) */
+    cstStars: function(c){
+      var need = c.n || 1, best = [];
+      try{
+        var lit = (window._cstData && window._cstData.lit) || {};
+        Object.keys(lit).forEach(function(k){
+          var isP = false;
+          try{ isP = (k === "主角‧覺醒") || (k === (window._PROTAG_SSR_NAME || "")) || !!(typeof window._isProtagHero === "function" && window._isProtagHero(k)); }catch(_){}
+          if(isP) return;
+          var n = 0; try{ n = (typeof window._cstLit === "function") ? (window._cstLit(k) || []).length : 0; }catch(_){}
+          if(n > 0) best.push({ k:k, n:n });
+        });
+      }catch(_){}
+      best.sort(function(a, b){ return b.n - a.n; });
+      var cur = best.length;
+      var chips = best.slice(0, 3).map(function(x){
+        return "<span style=\"display:inline-block;margin:3px 4px;padding:4px 10px;border-radius:12px;font-size:clamp(14px,1.5vw,18px);background:rgba(120,230,140,0.18);border:2px solid #7de89a;\">✅ "
+          + String(x.k).replace(/[<>&"]/g, "") + " ★" + x.n + "</span>";
+      }).join("");
+      return { ok: cur >= need, cur: Math.min(cur, need), need: need,
+               labelP: "主角以外 " + need + " 位英雄點亮命星", labelC: "主角以外 " + need + " 位英雄點亮命星",
+               detail: chips ? ("<div style=\"margin-top:6px;\">" + chips + "</div>")
+                             : ("<div style=\"margin-top:6px;opacity:.8;\">" + _msT("祈願或重複召喚到已經有的英雄，就會拿到命星；再到英雄圖鑑的「命座」點亮。", "抽到已經有的英雄就有命星！再去「命座」點亮！") + "</div>") };
+    }
+  };
+  function _msReqEval(id){
+    var def = _MS_REQ[id]; if(!def) return null;
+    var rows = (def.conds || []).map(function(c){
+      var f = _MS_REQ_EVAL[c.type];
+      if(typeof f !== "function"){ try{ console.warn("[主線 練度任務] 尚未實作的條件", c.type); }catch(_){} return { ok:false, cur:0, need:1, labelP:c.type, labelC:c.type, detail:"" }; }
+      try{ return f(c); }catch(e){ console.warn("[主線 練度任務] 條件檢查例外", c.type, e); return { ok:false, cur:0, need:1, labelP:c.type, labelC:c.type, detail:"" }; }
+    });
+    return { def:def, rows:rows, ok: rows.length > 0 && rows.every(function(r){ return r.ok; }) };
+  }
+  window._msReqEval = _msReqEval;
+  // 中途離開本章(保留續播點=目前這一場):比照劇情戰「暫時撤退」的收尾,但不回章節選單
+  function _msPauseChapter(){
+    try{ window._msSkipChapter = false; }catch(_){}
+    try{ _msForceChainRunning = false; }catch(_){}
+    try{ window._msReviewMode = false; }catch(_){}
+    try{ var o1 = document.getElementById("mainstory-overlay"); if(o1) o1.remove(); }catch(_){}
+    try{ var o2 = document.getElementById("mainstory-overlay-prev"); if(o2) o2.remove(); }catch(_){}
+    try{ _msExitStoryBgm(); }catch(_){}
+    try{ if(typeof window._msRefreshEntryVisibility === "function") window._msRefreshEntryVisibility(); }catch(_){}
+  }
+  function _msActRequire(id, chId, onDone){
+    var _done = false;
+    var finish = function(){ if(_done) return; _done = true; try{ if(onDone) onDone(); }catch(e){ console.error("[主線 require done]", e); } };
+    var R = _msReqEval(id);
+    if(!R){ finish(); return; }
+    try{
+      _msTpStyle();
+      var ov = document.createElement("div");
+      ov.id = "ms-req-ov";
+      ov.className = "ms-tp-ov";
+      var card = document.createElement("div");
+      card.className = "ms-tp-card";
+      ov.appendChild(card);
+      var close = function(after){
+        try{ ov.style.opacity = "0"; }catch(_){}
+        setTimeout(function(){ try{ ov.remove(); }catch(_){} if(after) after(); }, 360);
+      };
+      var render = function(){
+        R = _msReqEval(id) || R;
+        var d = R.def;
+        var rowsHtml = R.rows.map(function(r){
+          return "<div style=\"text-align:left;margin:8px 0;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.06);border:2px solid " + (r.ok ? "#7de89a" : "rgba(255,205,110,0.6)") + ";\">"
+            + "<div style=\"font-size:clamp(19px,2.1vw,26px);font-weight:900;\">" + (r.ok ? "✅ " : "⬜ ") + _msT(r.labelP, r.labelC)
+            + "<span style=\"float:right;color:" + (r.ok ? "#7de89a" : "#ffd98a") + ";\">" + r.cur + " / " + r.need + "</span></div>"
+            + (r.detail || "") + "</div>";
+        }).join("");
+        card.innerHTML = "";
+        var sc = document.createElement("div");
+        sc.className = "ms-tp-scroll";
+        sc.innerHTML = "<div class=\"ms-tp-step\">" + _msT("主線任務", "主線任務") + "</div>"
+          + "<div class=\"ms-tp-icon\">" + (R.ok ? "🎉" : "🎯") + "</div>"
+          + "<div class=\"ms-tp-title\">" + (R.ok ? _msT("任務完成！", "任務完成！") : _msT(d.titleP, d.titleC)) + "</div>"
+          + rowsHtml
+          + (R.ok ? "" : ("<div class=\"ms-tp-body\" style=\"font-size:clamp(16px,1.7vw,21px);color:#cfe4ff;margin-top:8px;\">💡 " + _msT(d.tipP, d.tipC) + "</div>"));
+        card.appendChild(sc);
+        var foot = document.createElement("div");
+        foot.className = "ms-tp-foot";
+        var btns = document.createElement("div");
+        btns.className = "ms-tp-btns";
+        if(R.ok){
+          var go = document.createElement("button");
+          go.className = "ms-tp-btn go";
+          go.textContent = "▶ " + _msT("出發！", "出發！");
+          go.onclick = function(){ try{ if(typeof playSfx === "function") playSfx("sfx-confirm2", 0.6); }catch(_){} close(finish); };
+          btns.appendChild(go);
+        } else {
+          var leave = document.createElement("button");
+          leave.className = "ms-tp-btn go";
+          leave.textContent = "⚔️ " + _msT("去冒險關卡練功", "去練功");
+          leave.onclick = function(){
+            try{ if(typeof playSfx === "function") playSfx("sfx-sel", 0.5); }catch(_){}
+            close(function(){
+              _msPauseChapter();
+              try{ if(typeof _showInGameToast === "function") _showInGameToast("📖 " + _msT("劇情進度已保存！練好後回到主線劇情，就會從這裡接著演。", "進度存好了！練好再回主線，會從這裡繼續喔！"), "#9fd6ff", 5600); }catch(_){}
+            });
+          };
+          btns.appendChild(leave);
+          /* ★ v5.714.0 第十一章:任務卡多一顆「⚔️ 去鬥技場」(def.go === "arena")·先存進度關主線,再開鬥技場主頁 */
+          if(d.go === "arena" && typeof window._arenaStartFromMenu === "function"){
+            leave.style.display = "none";
+            var goA = document.createElement("button");
+            goA.className = "ms-tp-btn go";
+            goA.textContent = "⚔️ " + _msT("去鬥技場", "去鬥技場");
+            goA.onclick = function(){
+              try{ if(typeof playSfx === "function") playSfx("sfx-sel", 0.5); }catch(_){}
+              close(function(){
+                _msPauseChapter();
+                try{ if(typeof _showInGameToast === "function") _showInGameToast("📖 " + _msT("劇情進度已保存！在鬥技場贏一場後回到主線劇情，就會從這裡接著演。", "進度存好了！在鬥技場贏一場再回主線，會從這裡繼續喔！"), "#9fd6ff", 5600); }catch(_){}
+                setTimeout(function(){ try{ window._arenaStartFromMenu(); }catch(_eAr){ console.warn("[主線] 開鬥技場失敗", _eAr); } }, 120);
+              });
+            };
+            btns.insertBefore(goA, leave);
+          }
+          var re = document.createElement("button");
+          re.className = "ms-tp-btn back";
+          re.textContent = "🔄 " + _msT("我練好了，再檢查一次", "我練好了，再看一次");
+          re.onclick = function(){
+            try{ if(typeof playSfx === "function") playSfx("sfx-sel", 0.5); }catch(_){}
+            render();
+            if(!R.ok){ try{ if(typeof _showInGameToast === "function") _showInGameToast(_msT("還差一點喔，再加油！", "還差一點，加油！"), "#ffd98a", 2400); }catch(_){} }
+          };
+          btns.appendChild(re);
+        }
+        foot.appendChild(btns);
+        card.appendChild(foot);
+      };
+      render();
+      document.body.appendChild(ov);
+      requestAnimationFrame(function(){ ov.style.opacity = "1"; });
+      try{ if(typeof playSfx === "function") playSfx(R.ok ? "sfx-medal-unlock" : "sfx-confirm", 0.55); }catch(_){}
+    }catch(e){ console.error("[主線 練度任務]", id, e); finish(); }
+  }
+  window._msActRequire = _msActRequire;
+
   function _msTpStyle(){
     if(document.getElementById("ms-tp-style")) return;
     var st = document.createElement("style");
@@ -1631,9 +2736,9 @@
         ? { i:"🌠", t:T("主角的命星","主角的命星"),
             b:"<div class=\"ms-tp-stars\"><span style=\"color:#ffe08a;\">★★★</span><span style=\"color:#5a5478;\">☆☆☆</span></div>"
               + T("主角不在召喚池裡，命星<b>只能靠主線大章節</b>取得：第三章、第六章、第七章各一顆。<br>"
-                  + "主角覺醒後才能點亮；剩下三顆，會在之後的章節等著你。",
+                  + "主角覺醒後才能點亮；剩下三顆在第九、十一、十二章，打完第十二章就全部覺醒。",
                   "主角不能用召喚拿命星，<b>只能看主線故事拿</b>：第三、六、七章各一顆！<br>"
-                  + "主角覺醒以後才能點亮；剩下三顆，之後的章節會給你。") }
+                  + "主角覺醒以後才能點亮；剩下三顆在第九、十一、十二章，第十二章打完就全亮！") }
         : { i:"🔮", t:T("命星合成","把命星變成想要的"),
             b:T("用不到的命星不會浪費：到<b>召喚星空</b>的「✨ 命星工坊」，3 顆可以合成 1 顆<b>自選命星</b>，"
                 + "再送給你最想培養的英雄（SR 和 SSR 不能互換）。",
@@ -1657,23 +2762,283 @@
         p3
       ]};
     }
+    /* ★ v5.714.0(老師 2026-12-09 裁定)第七章世界 BOSS 卡改短句:「龍王太強,以後再來」。
+     *   第八章一開場就被龍王一口氣吹回教室,舊卡「去挑戰世界 BOSS」前後矛盾;入口照常開放,完整教學移到第十二章。 */
     if(kind === "worldboss"){
-      return { quip:["（心想）「全校總動員」……善行，你這個標題取得太好了，好到我有點擔心期末考也會變成這樣。",
-                     "（心想）全校一起打龍王！聽起來好熱血，好想快點去！"], pages:[
-        { i:"🐉", t:T("世界 BOSS 討伐戰","世界 BOSS"),
-          b:T("冒險關卡列表裡那個冒著火焰的入口，就是<b>世界 BOSS 討伐戰</b>。<br>"
-              + "龍王強大到一支隊伍打不倒，要和<b>全校同學一起</b>挑戰，比一比誰造成的傷害最高。",
-              "冒險關卡裡那個一直冒火的入口，就是<b>世界 BOSS</b>！<br>"
-              + "龍王太強了，要和<b>全校同學一起</b>打，看誰打得最多！") },
-        { i:"📋", t:T("挑戰前要知道","要記得"),
-          b:T("・有<b>開戰期</b>和<b>休戰期</b>，入口會顯示下一次開戰時間；每天的挑戰次數有限。<br>"
-              + "・不能借用好友英雄；你的<b>裝備、命星、英魂陣型</b>都會生效。<br>"
-              + "・依排名可以拿到龍王專屬的獎勵。",
-              "・龍王有<b>開打的時間</b>和<b>休息的時間</b>，每天能打的次數有限。<br>"
-              + "・不能借朋友的英雄；你的<b>裝備、命星、英魂陣型</b>都有用！<br>"
-              + "・打得越好，獎勵越棒！") }
+      return { quip:["（心想）「全校總動員」……善行，你這個標題取得太好了。不過在那之前，我們好像得先變強才行。",
+                     "（心想）全校一起打龍王！不過要先變強才行。"], pages:[
+        { i:"🐉", t:T("龍王現身了","龍王出現了"),
+          b:T("龍王的力量強到量表直接爆掉——<b>現在的我們，一支隊伍完全打不贏</b>。<br>"
+              + "先把英雄一個一個練強，等到大家都準備好了，再一起去挑戰牠。<br>"
+              + "<span style=\"color:#c9b8ff;\">（冒險關卡裡的「世界 BOSS 討伐戰」入口照常開放，想先去看看也可以。）</span>",
+              "龍王太強了，<b>現在一隊人一定打不贏</b>！<br>"
+              + "先把英雄練強，大家準備好了再一起去打牠。<br>"
+              + "<span style=\"color:#c9b8ff;\">（冒險關卡的「世界 BOSS」還是可以先去看看喔。）</span>") }
       ]};
     }
+    /* ════ ★ v5.714.0 第八章四個教學(數字皆對照遊戲現行規則;改規則時這裡要一起改) ════
+     *   daily     :每日簽到=代表英雄 +10% EXP(遊戲指引第5章)、每日免費召喚 1 次(台灣 08:00 重置·雲端領取記號)
+     *   wish      :祈願之星(v5.302.0/v5.309.0/v5.345.0)SSR/SR 每週各 1、週一 08:00 重置、已擁有 ⇒ 1 顆命星、寵物不算
+     *   skillbook :技能升級書 1 本升 1 級、上限 Lv10、背包上限 99(_bpMaxFor)
+     *   difficulty:ADV_CONFIDENCE_HP_MULT 1/1.25/1.5、ADV_CONFIDENCE_MULT(經驗/知識幣)1/1.25/1.5、
+     *               ADV_CONFIDENCE_DROP_MULT 0.5/1/1.5、選項數 2/3/4(_filterOptionsByDifficulty) */
+    if(kind === "daily"){
+      return { quip:["（心想）每天登入就會變強……這是我聽過最輕鬆的修練。",
+                     "（心想）每天上線就會變強，太輕鬆了吧！"], pages:[
+        { i:"☀️", t:T("每日簽到","每天簽到"),
+          b:T("每天<b>第一次登入</b>，你的「<b>代表英雄</b>」會自動拿到 <b>10% 的經驗值</b>——不用打仗也會升級。<br>"
+              + "👉 代表英雄可以在<b>英雄圖鑑</b>裡設定，記得選你最想練的那一位。",
+              "每天<b>第一次上線</b>，你的「<b>代表英雄</b>」會自動拿到經驗值，不用打也會升級！<br>"
+              + "👉 到<b>英雄圖鑑</b>選你最想練的英雄當代表英雄。") },
+        { i:"🎁", t:T("每日免費召喚","每天免費抽一次"),
+          b:T("召喚星空的「<b>召喚 1 次</b>」，<b>每天第一次免費</b>（早上 8:00 重置，換裝置也只算一次）。<br>"
+              + "每天點一下，說不定就抽到 SSR！",
+              "召喚星空的「<b>召喚 1 次</b>」，<b>每天第一次不用錢</b>（早上 8 點重來）。<br>"
+              + "每天抽一下，搞不好會抽到 SSR！") }
+      ]};
+    }
+    if(kind === "wish"){
+      return { quip:["（心想）每週許一次願……比流星還準時的星星，我還是第一次遇到。",
+                     "（心想）每個禮拜都可以許願，好棒！"], pages:[
+        { i:"🌠", t:T("怎麼許願","怎麼許願"),
+          b:T("到<b>召喚星空</b>，按「召喚 1 次」<b>左邊的星形按鈕</b>「祈願」。<br>"
+              + "清單分成 <b>SSR</b> 和 <b>SR</b> 兩頁，各選 <b>1 位</b>你想要的英雄。<br>"
+              + "願望還沒實現以前，隨時都可以換人。",
+              "到<b>召喚星空</b>，按「召喚 1 次」<b>左邊的星星按鈕</b>。<br>"
+              + "SSR 和 SR 各選 <b>1 位</b>想要的英雄。<br>"
+              + "還沒實現前，可以隨時換人喔！") },
+        { i:"✨", t:T("什麼時候實現","什麼時候會實現"),
+          b:T("・這週<b>第一次召喚出 SSR</b>（或 SR）英雄時，一定變成你指定的那一位；SSR、SR <b>分開算</b>。<br>"
+              + "・<b>每週一早上 8:00</b> 重置。用隨機召喚卷召喚也算。<br>"
+              + "・已經擁有的英雄 → 變成他的 <b>1 顆命星</b>，不會浪費。抽到寵物不算、也不會用掉願望。",
+              "・這週<b>第一次抽到 SSR</b>（或 SR）英雄，就會變成你選的那一位！<br>"
+              + "・<b>每個星期一早上 8 點</b>重來，用召喚卷抽也算。<br>"
+              + "・已經有的英雄會變成 <b>1 顆命星</b>，不浪費。抽到寵物不算。") }
+      ]};
+    }
+    /* ★ v5.714.0 第九章:至寶(3 頁)— 掉落率照 _onTaiwanBossDefeated(沒自信 7.5% / 普通 15% / 我很會 22.5%)、
+     *   最高 Lv10(TAIWAN_TREASURE_MAX_LV)、升級要至寶經驗卷＋知識幣;一件只能裝在一位英雄身上。 */
+    /* ★ v5.714.0 第十章:研磨/洗鍊(3 頁)— 數字照 _lxpsGrindCalc(成功 +50%、大成功 ×2,不超過 max;20% 大成功)、
+     *   洗鍊可選保留舊詞條;超商研磨劑 1 萬/洗鍊劑 5 千·每週各 10 個。 */
+    /* ★ v5.714.0 第十章:後衛隊伍(2 頁)— 規則照 game_battle.js window._RSV(v5.378.0):前鋒全滅 ⇒ 後衛上場、
+     *   本回合重新開始、雙方能量與對手狀態繼承;編組頁最左邊「前鋒隊伍/後備隊伍」書籤;鬥技場不適用。 */
+    /* ★ v5.714.0 第十一章:鬥技場(3 頁)— 數字照 arena.js ARENA_CONFIG(Lv1、10 回合、每天 3 場、刷新 3 次、勝3/平2/敗1、週一 08:00 結算) */
+    /* ★ v5.714.0 第十二章:世界 BOSS 完整教學(3 頁)— 數字照 world-boss.js / game_cloud.js:
+     *   八龍輪替(_WB_BOSS_ROTATION)、全校共用 1000 萬血、每天 2 場(WB_DAILY_LIMIT)、入場券加場、單人練習不上鎖、
+     *   房間最多 4 人、裝備/至寶/命星/寵物生效(_applyBattlePrepToHero)、禁用 煉丹小藥童/神偷(_WB_BANNED_HEROES)、排名獎勵。 */
+    if(kind === "wbfull"){
+      var wt = (ctx && ctx.wbt) || {};
+      var wtTx = wt.ok ? T("🎁 籃球隊員送你 <b>世界 BOSS 挑戰入場券 ×1</b>，已經放進背包！當天 2 場打完時，可以用它多打一場。",
+                           "🎁 送你 <b>龍王入場券 1 張</b>，已經放進背包！2 場打完還能多打一場！")
+               : wt.already ? T("🎟️ 入場券先前已經送過了，記得拿去用。", "🎟️ 入場券之前給過了，記得去用喔！")
+               : wt.full ? T("🎟️ 你的入場券已經滿了（最多 5 張）——先用掉一些吧！", "🎟️ 入場券滿了，先用掉一些吧！")
+               : "";
+      return { quip:["（心想）全校一起打同一隻龍……這比班際大隊接力還熱血。", "（心想）全校一起打龍王，比大隊接力還熱血！"], pages:[
+        { i:"🐉", t:T("全校一起打龍王","全校一起打龍王"),
+          b:T("・龍王有 <b>1000 萬血</b>，全校<b>共用一條血條</b>，大家打的傷害會加在一起。<br>"
+              + "・一共有<b>八隻不同屬性的龍王</b>輪流登場，打倒一隻，就換下一隻接班。<br>"
+              + "・入口在<b>冒險關卡</b>裡的「世界 BOSS 討伐戰」。",
+              "・龍王有 <b>1000 萬血</b>，全校一起打<b>同一條血</b>！<br>"
+              + "・<b>八隻龍王</b>輪流出來，打倒一隻就換下一隻！<br>"
+              + "・入口在<b>冒險關卡</b>的「世界 BOSS」。") },
+        { i:"📅", t:T("每天 2 場","每天 2 場"),
+          b:T("・每天可以打 <b>2 場</b>；用「<b>入場券</b>」可以多打。<br>"
+              + "・可以開房間，和同學<b>最多 4 人連線</b>一起打；<b>單人練習</b>隨時都能打。<br>"
+              + "・龍王有<b>開戰期</b>和<b>休戰期</b>，入口會顯示現在的狀態。",
+              "・每天打 <b>2 場</b>，有<b>入場券</b>還能多打！<br>"
+              + "・可以和同學<b>4 個人一起打</b>，也可以<b>自己練習</b>！<br>"
+              + "・龍王有<b>開打</b>和<b>休息</b>的時間，看入口就知道。") },
+        { i:"🎒", t:T("帶什麼上場","帶什麼上場"),
+          b:T("・你的<b>裝備、至寶、命星、跟隨寵物</b>全部有效，越強打得越多。<br>"
+              + "・<b>煉丹小藥童</b>和<b>神偷</b>不能上場（龍王戰不能用丹藥盒，也不會掉道具）。<br>"
+              + "・打得越多，<b>排名獎勵</b>越好！",
+              "・<b>裝備、至寶、命星、寵物</b>都有用！<br>"
+              + "・<b>煉丹小藥童</b>和<b>神偷</b>不能上場喔。<br>"
+              + "・打越多，<b>排名獎勵</b>越好！")
+            + (wtTx ? "<div style=\"margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(255,215,120,0.12);border:2px solid rgba(255,215,120,0.5);\">" + wtTx + "</div>" : "") }
+      ]};
+    }
+    if(kind === "arena"){
+      return { quip:["（心想）全部變回 Lv1……那我練那麼久是為了什麼！……喔，是為了冒險。", "（心想）都變回 Lv1？那我練功幹嘛……喔，是為了冒險！"], pages:[
+        { i:"⚖️", t:T("公平戰：大家都是 Lv1","公平戰：大家都 Lv1"),
+          b:T("・所有英雄都變回 <b>Lv1</b>，<b>不帶裝備、至寶</b>，技能也是 Lv1。<br>"
+              + "・<b>4 打 4</b>，最多 <b>10 回合</b>；10 回合還沒分出勝負，先比<b>活著的人數</b>，再比<b>剩下的血量</b>。<br>"
+              + "・每回合一樣要答題，答對才有好表現！",
+              "・英雄全部變 <b>Lv1</b>，<b>沒有裝備、至寶</b>！<br>"
+              + "・<b>4 打 4</b>，最多 <b>10 回合</b>，打不完就比誰活著的人多、血多。<br>"
+              + "・一樣要答題，答對才厲害！") },
+        { i:"📅", t:T("每天 3 場","每天 3 場"),
+          b:T("・每天可以打 <b>3 場</b>：<b>贏了拿 3 個鬥技之證</b>、平手 2 個、輸了也有 1 個。<br>"
+              + "・不喜歡今天的對手？每天可以<b>換對手 3 次</b>。<br>"
+              + "・對手是其他同學排好的隊伍——想想看要用哪些英雄剋他們。",
+              "・每天打 <b>3 場</b>：<b>贏拿 3 個鬥技之證</b>，平手 2 個，輸了也有 1 個！<br>"
+              + "・每天可以<b>換對手 3 次</b>。<br>"
+              + "・對手是同學排的隊伍，想想怎麼剋他們！") },
+        { i:"🏆", t:T("排名和商店","排名和商店"),
+          b:T("・每週一早上結算<b>本週排名</b>，拿最多鬥技之證的同學有獎勵。<br>"
+              + "・鬥技之證可以到<b>不可思議超商的鬥技場商店</b>換研磨劑等好東西。<br>"
+              + "・主線任務：<b>在鬥技場打贏 1 場</b>，就能繼續追最後一塊碎片！",
+              "・每週一結算<b>排名</b>，鬥技之證最多的有獎勵！<br>"
+              + "・鬥技之證可以去<b>超商的鬥技場商店</b>換好東西。<br>"
+              + "・主線任務：<b>鬥技場贏 1 場</b>！") }
+      ]};
+    }
+    if(kind === "reserve"){
+      return { quip:["（心想）原來輸了不一定是輸……還有人在後面！", "（心想）原來後面還有人可以接力！"], pages:[
+        { i:"🛡", t:T("後衛隊伍：接力上場","後衛隊伍：接力上場"),
+          b:T("冒險關卡可以編<b>兩隊</b>：<b>前鋒隊伍</b>和<b>後備（後衛）隊伍</b>。<br>"
+              + "・前鋒<b>全部倒下</b>時，後衛會<b>自動接力上場</b>，這一回合重新開始。<br>"
+              + "・對手扣掉的血、身上的狀態、雙方的能量都<b>保留</b>——前鋒的努力不會白費！",
+              "冒險關卡可以編<b>兩隊</b>：<b>前鋒</b>和<b>後衛</b>！<br>"
+              + "・前鋒<b>全倒</b>，後衛<b>自動上場</b>接力。<br>"
+              + "・對手扣的血、能量都<b>保留</b>，前鋒的努力不會白費！") },
+        { i:"📋", t:T("怎麼編後衛","怎麼編後衛"),
+          b:T("・在<b>編組頁</b>最左邊點「<b>後備隊伍</b>」書籤，選 4 位英雄（不能和前鋒重複）。<br>"
+              + "・也可以直接套用預設隊伍，或按「一鍵交換前鋒和後衛」。<br>"
+              + "・小撇步：後衛放<b>剋制 BOSS</b> 的英雄，前鋒先把 BOSS 的血打下來，後衛收尾！<br>"
+              + "・鬥技場不能用後衛。",
+              "・<b>編組頁</b>最左邊點「<b>後備隊伍</b>」，選 4 位（不能跟前鋒一樣）。<br>"
+              + "・後衛放<b>剋 BOSS 的英雄</b>，前鋒先打、後衛收尾！<br>"
+              + "・鬥技場不能用喔。") }
+      ]};
+    }
+    if(kind === "forge"){
+      var fg = (ctx && ctx.forge) || {};
+      var fgTx = fg.ok ? T("🎁 守衛和程式設計師送你 <b>研磨劑 ×3、洗鍊劑 ×2</b>，已經放進背包了！現在就去把一條詞條磨到最高吧。",
+                           "🎁 送你 <b>研磨劑 3 個、洗鍊劑 2 個</b>，已經放進背包！快去把一條詞條磨到最高！")
+               : fg.already ? T("🧪 試用的研磨劑和洗鍊劑先前已經送過了，記得拿去用。",
+                                "🧪 研磨劑和洗鍊劑之前已經給你了，記得去用喔！")
+               : fg.full ? T("🧪 你的背包放不下了——先用掉一些吧！", "🧪 背包放不下了，先用掉一些吧！")
+               : "";
+      return { quip:["（心想）原來裝備也要「練功」……", "（心想）原來裝備也要練功！"], pages:[
+        { i:"🧪", t:T("研磨：讓數字變大","研磨：數字變大"),
+          b:T("打開<b>背包</b>使用<b>裝備研磨劑</b> → 選 1 件裝備 → 勾 1 條有數字的詞條。<br>"
+              + "・<b>成功（80%）</b>數值 +50%；<b>大成功（20%）</b>數值變 2 倍。<b>不會失敗</b>。<br>"
+              + "・每條詞條都有<b>最高值</b>，磨到最高就不能再磨。例：特技 +4（最高 8）→ 成功 +6、大成功 +8。",
+              "打開<b>背包</b>用<b>研磨劑</b> → 選裝備 → 勾一條詞條。<br>"
+              + "・成功數字 +50%，大成功變 2 倍，<b>不會失敗</b>！<br>"
+              + "・每條都有<b>最高值</b>。例：特技 +4（最高 8）→ +6 或 +8。") },
+        { i:"🎲", t:T("洗鍊：整條換掉","洗鍊：整條換掉"),
+          b:T("・使用<b>裝備洗鍊劑</b>，勾 1 條詞條，重新洗成一條<b>隨機的新詞條</b>。<br>"
+              + "・洗出來後可以選「<b>保留原本的</b>」或「<b>換成新的</b>」，不怕洗壞。<br>"
+              + "・小撇步：先把詞條洗成你要的，再用研磨劑磨到最高。",
+              "・用<b>洗鍊劑</b>把一條詞條重洗成新的。<br>"
+              + "・洗完可以選<b>留舊的</b>或<b>換新的</b>，不怕洗壞！<br>"
+              + "・先洗到想要的，再磨到最高！") },
+        { i:"🛒", t:T("哪裡拿得到","哪裡拿"),
+          b:T("・<b>超商「強化」</b>：研磨劑 1 萬、洗鍊劑 5 千知識幣，每週各限買 10 個。<br>"
+              + "・<b>鬥技場商店</b>也換得到。",
+              "・<b>超商「強化」</b>：研磨劑 1 萬、洗鍊劑 5 千知識幣，每週各 10 個。<br>"
+              + "・<b>鬥技場商店</b>也換得到！")
+            + (fgTx ? "<div style=\"margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(255,215,120,0.12);border:2px solid rgba(255,215,120,0.5);\">" + fgTx + "</div>" : "") }
+      ]};
+    }
+    if(kind === "treasure"){
+      var sc = (ctx && ctx.scroll) || {};
+      var scTx = sc.ok ? T("🎁 祭司送你 <b>3 張至寶經驗卷</b>，已經放進背包了！拿到至寶後就能用來升級。",
+                           "🎁 祭司送你 <b>3 張至寶經驗卷</b>，已經放進背包！有至寶就可以拿來升級。")
+               : sc.already ? T("📜 試用的 3 張至寶經驗卷先前已經送過了，記得拿去用。",
+                                "📜 3 張經驗卷之前已經給你了，記得去用喔！")
+               : sc.full ? T("📜 你的至寶經驗卷已經放滿了——先用掉一些吧！",
+                             "📜 你的至寶經驗卷已經滿了，先用掉一些吧！")
+               : "";
+      return { quip:["（心想）深坑那把神劍……原來還可以升級！",
+                     "（心想）原來神劍還可以升級！"], pages:[
+        { i:"🏺", t:T("至寶從哪裡來","至寶從哪裡來"),
+          b:T("打贏<b>台灣關卡的 BOSS</b>，有機會掉下牠的至寶。<br>"
+              + "・難度越高越容易掉：😰 沒自信 7.5%／😎 普通 15%／🔥 我很會 22.5%。<br>"
+              + "・已經有的至寶不會重複掉，會改成給其他寶物或至寶經驗卷。",
+              "打贏<b>台灣關卡的 BOSS</b>，有機會掉至寶！<br>"
+              + "・難度越高越容易掉：沒自信 7.5%、普通 15%、我很會 22.5%。<br>"
+              + "・已經有的不會重複掉。") },
+        { i:"🫴", t:T("怎麼裝","怎麼裝"),
+          b:T("・打開<b>至寶</b>頁 → 點一件至寶 → 選一位英雄裝上去。<br>"
+              + "・<b>一件至寶只能裝在一位英雄身上</b>；每件有自己的部位，挑適合那位英雄的。<br>"
+              + "・冒險、主線、龍王戰都會生效。",
+              "・打開<b>至寶</b>頁 → 點至寶 → 選英雄裝上去。<br>"
+              + "・<b>一件只能給一位英雄</b>，挑最適合的人！") },
+        { i:"⬆️", t:T("怎麼升級","怎麼升級"),
+          b:T("・用<b>至寶經驗卷</b>增加經驗，再花<b>知識幣</b>升級。<br>"
+              + "・<b>最高 Lv10</b>，等級越高，效果越強。",
+              "・用<b>至寶經驗卷</b>加經驗，再用<b>知識幣</b>升級。<br>"
+              + "・<b>最高 Lv10</b>，越高越強！")
+            + (scTx ? "<div style=\"margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(255,215,120,0.12);border:2px solid rgba(255,215,120,0.5);\">" + scTx + "</div>" : "") }
+      ]};
+    }
+    if(kind === "skillbook"){
+      var bk = (ctx && ctx.book) || {};
+      var bkTx = bk.ok ? T("🎁 劍士和祭司送你 <b>3 本技能升級書</b>，已經放進背包了！現在就去替英雄升一招吧。",
+                           "🎁 劍士和祭司送你 <b>3 本技能升級書</b>，已經放進背包了！快去升級招式吧！")
+               : bk.already ? T("📖 試用的 3 本技能升級書先前已經送過了，記得拿去用。",
+                                "📖 3 本書之前已經給你了，記得去用喔！")
+               : bk.full ? T("📖 你的技能升級書已經放滿 99 本了——先用掉一些吧！",
+                             "📖 你的技能升級書已經滿 99 本了，先用掉一些吧！")
+               : "";
+      return { quip:["（心想）原來那本書不是枕頭……第一章的我，對不起。",
+                     "（心想）原來書要拿來用，不是拿來睡覺的……"], pages:[
+        { i:"📖", t:T("技能升級書","技能升級書"),
+          b:T("等級讓英雄的身體變強；<b>技能升級書</b>讓英雄的<b>招式</b>變強。<br>"
+              + "・1 本書可以把 1 個技能升 1 級，<b>最多升到 Lv10</b>。<br>"
+              + "・打贏 BOSS、精英怪、召喚，或到鬥技場商店兌換，都拿得到；背包最多放 99 本。",
+              "等級讓身體變強，<b>技能升級書</b>讓<b>招式</b>變強！<br>"
+              + "・1 本書升 1 級，<b>最多 Lv10</b>。<br>"
+              + "・打 BOSS、精英怪、召喚、鬥技場商店都拿得到。")
+            + (bkTx ? "<div style=\"margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(255,215,120,0.12);border:2px solid rgba(255,215,120,0.5);\">" + bkTx + "</div>" : "") },
+        { i:"🛠️", t:T("怎麼升級","怎麼用"),
+          b:T("・打開<b>英雄圖鑑</b> → 點英雄 → 點想升級的<b>技能</b> → 按「✔ 確定升級」。<br>"
+              + "・視窗右邊會列出 <b>Lv1～Lv10 每一級的效果</b>，先看清楚再決定。<br>"
+              + "・建議先升<b>最常用的那一招</b>（例如補師的治療、主攻手的大招）。",
+              "・打開<b>英雄圖鑑</b> → 點英雄 → 點<b>技能</b> → 按「✔ 確定升級」。<br>"
+              + "・旁邊會寫每一級變多強，先看再升。<br>"
+              + "・先升<b>最常用的那一招</b>最划算！") }
+      ]};
+    }
+    if(kind === "difficulty"){
+      var _dRow = function(ic, nm, col, a, b, c, d){
+        return "<tr><td style=\"color:" + col + ";font-weight:900;white-space:nowrap;\">" + ic + " " + nm + "</td><td>" + a + "</td><td>" + b + "</td><td>" + c + "</td><td>" + d + "</td></tr>";
+      };
+      var _dTbl = "<table style=\"width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:clamp(15px,1.7vw,21px);text-align:center;\" class=\"ms-tp-dtbl\">"
+        + "<tr style=\"color:#c9b8ff;\"><td></td><td>" + T("題目選項","選項") + "</td><td>" + T("BOSS 血量","BOSS 血") + "</td><td>" + T("經驗／知識幣","經驗") + "</td><td>" + T("掉寶機率","掉寶") + "</td></tr>"
+        + _dRow("😰", "沒自信", "#88ddff", "2 個", "×1", "×1", "×0.5")
+        + _dRow("😎", "普通",   "#ffcc44", "3 個", "×1.25", "×1.25", "×1")
+        + _dRow("🔥", "我很會", "#ff6688", "4 個", "×1.5", "×1.5", "×1.5")
+        + "</table>";
+      return { quip:["（心想）「我很會」……要是選了然後打輸，那就真的很不會了。",
+                     "（心想）選「我很會」要是打輸，就有點丟臉了……"], pages:[
+        { i:"🎚️", t:T("BOSS 難度三選一","選難度"),
+          b:T("挑戰 BOSS 前要先選難度，選的是<b>你答題的自信</b>：", "打 BOSS 前要先選難度：")
+            + _dTbl
+            + T("選「我很會」，新英雄、至寶的<b>收服機率也會跟著提高</b>。",
+                "選「我很會」，拿到新英雄和至寶的機會也會變高！") },
+        { i:"🧭", t:T("怎麼選","怎麼選才好"),
+          b:T("・題目有把握 → 選「<b>我很會</b>」，獎勵最多。<br>"
+              + "・打不過不丟臉 → 先用「<b>沒自信</b>」過關，把英雄練強再回來挑戰。<br>"
+              + "・接下來這一場，就請你<b>親手選一次</b>難度吧！（主線的獎勵三種難度都一樣，放心選。）",
+              "・很有把握 → 選「<b>我很會</b>」，獎勵最多！<br>"
+              + "・打不過也沒關係 → 先選「<b>沒自信</b>」，練強再回來。<br>"
+              + "・等一下這一場，<b>你自己選</b>難度！（主線獎勵都一樣，放心選。）") }
+      ]};
+    }
+
+    /* ★ v5.714.0 舊版第七章世界 BOSS 介紹卡(老師裁定改短句,完整教學移到第十二章;入口照常開放)。舊碼保留備查(誤刪是大忌):
+     *     if(kind === "worldboss"){
+     *       return { quip:["（心想）「全校總動員」……善行，你這個標題取得太好了，好到我有點擔心期末考也會變成這樣。",
+     *                      "（心想）全校一起打龍王！聽起來好熱血，好想快點去！"], pages:[
+     *         { i:"🐉", t:T("世界 BOSS 討伐戰","世界 BOSS"),
+     *           b:T("冒險關卡列表裡那個冒著火焰的入口，就是<b>世界 BOSS 討伐戰</b>。<br>"
+     *               + "龍王強大到一支隊伍打不倒，要和<b>全校同學一起</b>挑戰，比一比誰造成的傷害最高。",
+     *               "冒險關卡裡那個一直冒火的入口，就是<b>世界 BOSS</b>！<br>"
+     *               + "龍王太強了，要和<b>全校同學一起</b>打，看誰打得最多！") },
+     *         { i:"📋", t:T("挑戰前要知道","要記得"),
+     *           b:T("・有<b>開戰期</b>和<b>休戰期</b>，入口會顯示下一次開戰時間；每天的挑戰次數有限。<br>"
+     *               + "・不能借用好友英雄；你的<b>裝備、命星、英魂陣型</b>都會生效。<br>"
+     *               + "・依排名可以拿到龍王專屬的獎勵。",
+     *               "・龍王有<b>開打的時間</b>和<b>休息的時間</b>，每天能打的次數有限。<br>"
+     *               + "・不能借朋友的英雄；你的<b>裝備、命星、英魂陣型</b>都有用！<br>"
+     *               + "・打得越好，獎勵越棒！") }
+     *       ]};
+     *     }
+     */
     return null;
   }
   function _msActTutPages(kind, onDone){
@@ -1682,6 +3047,10 @@
     try{
       var ctx = {};
       if(kind === "gear"){ try{ ctx.gear = _msGrantStoryGear(); }catch(_eG){ ctx.gear = {}; } }
+      if(kind === "skillbook"){ try{ ctx.book = _msGrantStoryBooks(); }catch(_eB){ ctx.book = {}; } }   // ★ v5.714.0 第八章送 3 本
+      if(kind === "treasure"){ try{ ctx.scroll = _msGrantStoryScrolls(); }catch(_eTs){ ctx.scroll = {}; } }
+      if(kind === "forge"){ try{ ctx.forge = _msGrantStoryForge(); }catch(_eFg){ ctx.forge = {}; } }
+      if(kind === "wbfull"){ try{ ctx.wbt = _msGrantStoryWbTicket(); }catch(_eWt){ ctx.wbt = {}; } }   // ★ v5.714.0 第十二章送世界 BOSS 入場券 1 張   // ★ v5.714.0 第十章送研磨劑3＋洗鍊劑2   // ★ v5.714.0 第九章送 3 張至寶經驗卷
       var def = _msTpPages(kind, ctx);
       if(!def || !def.pages || !def.pages.length){ finish(); return; }
       _msTpStyle();
@@ -2236,7 +3605,27 @@
                       lc:"劍士、守衛、祭司，再加上你，四種英魂都到齊了！一開打就會發動「力行校訓陣」！" },
     battle_ch7_boss:{ icon:"👑", np:"法老王 · 星蝕附身",          nc:"被控制的法老王",   tut:false,
                       lp:"火法師(求知)、守衛(活力)、祭司(真誠)，加上你——四魂陣再度成形。燒斷黑暗的絲線，把最後一顆碎片從權杖上取下來！",
-                      lc:"火法師、守衛、祭司，再加上你，又是四種英魂！把權杖上的黑碎片拿下來！" }
+                      lc:"火法師、守衛、祭司，再加上你，又是四種英魂！把權杖上的黑碎片拿下來！" },
+    /* ★ v5.714.0 第八章:日本・古老神社 大天狗(碎片附身)·開戰前學生自選難度(diffPick) */
+    battle_ch8_1:   { icon:"🪶", np:"大天狗 · 碎片附身",          nc:"被碎片控制的大天狗", tut:false,
+                      lp:"守衛(活力)擋風、刺客(求知)找破綻、阿動(真誠)在前面跑——再加上你，四種英魂到齊！土剋風，就讓守衛站最前面。",
+                      lc:"守衛擋風、刺客找破綻、阿動在前面跑，再加上你，四種英魂到齊！土剋風，守衛站前面！" },
+    /* ★ v5.714.0 第九章:台北 101 摩天魔將(碎片附身)·開戰前自選難度 */
+    battle_ch9_1:   { icon:"🎆", np:"摩天魔將 · 碎片附身",        nc:"被碎片控制的摩天魔將", tut:false,
+                      lp:"祭司(真誠)在後面補血、力強(求知)找破綻、活靈(活力)看穿風的方向——再加上你，四種英魂到齊！別硬衝，一起慢慢打。",
+                      lc:"祭司補血、力強找破綻、活靈看風向，再加上你，四種英魂到齊！一起慢慢打！" },
+    /* ★ v5.714.0 第十章:埃及豔后(碎片附身)·開戰前自選難度 */
+    battle_ch10_1:  { icon:"🐍", np:"埃及豔后 · 碎片附身",        nc:"被碎片控制的埃及豔后", tut:false,
+                      lp:"弦樂團員(真誠)穩住大家、程式設計師(求知)算破綻、小劇團員(活力)頂在前面——再加上你，四種英魂到齊！豔后是暗屬性，你的光最有用！前鋒全倒時，能防查封、保護能量的動物學家會帶著後衛隊伍接力上場！",
+                      lc:"弦樂團員穩住大家、程式設計師算破綻、小劇團員頂前面，再加上你，四種英魂到齊！豔后是暗屬性，用光打她！前鋒倒下，動物學家帶後衛接力！" },
+    /* ★ v5.714.0 第十一章:影子隊伍(碎片照出來的另一個自己)·開戰前自選難度 */
+    battle_ch11_1:  { icon:"🪞", np:"影子隊伍 · 鏡中對手",        nc:"碎片變出來的影子隊伍", tut:false,
+                      lp:"影子和你們一模一樣——但他們不會互相幫忙！祭司補血、守衛擋住、刺客找破綻，再加上你，一起慢慢打！影子是暗屬性，你的光最有用！",
+                      lc:"影子和你們一模一樣，可是他們不會互相幫忙！祭司補血、守衛擋住、刺客找破綻，一起慢慢打！用光打影子！" },
+    /* ★ v5.714.0 第十二章:火山炎龍王(殘火)·開戰前自選難度＋自由派隊伍 */
+    battle_ch12_1:  { icon:"🐉", np:"火山炎龍王 · 殘火",          nc:"被殘火控制的龍王", tut:false,
+                      lp:"龍王的「天崩之炎」會把大家的血一口氣壓低！派會補血的英雄、能擋的英雄，前鋒倒下還有後衛接力！龍王是火屬性，水屬性最有用！",
+                      lc:"龍王的大絕招會讓大家一下變很少血！帶會補血和會擋的英雄，前鋒倒了還有後衛！龍王怕水！" }
   };
   // 第一幕:戰鬥開場(敵人現身)
   function _msBattleIntro(host, d, next){
@@ -2475,9 +3864,49 @@
     battle_ch7_1:   { heroes:["主角","劍士","守衛","祭司"],                 elems:["light","fire","earth","grass"], exp:200,
                       bgm:"bgm-japan-battle", bg:"古老神社 第二場景 大天狗路線.png", protagFb:"程式設計師" },
     battle_ch7_boss:{ heroes:["主角","火法師","守衛","祭司"],               elems:["light","fire","earth","grass"], exp:220,
-                      bgm:"bgm-egypt-boss",   bg:"埃及冒險BOSS戰背景 寶庫王座.png", protagFb:"直笛團員" }
+                      bgm:"bgm-egypt-boss",   bg:"埃及冒險BOSS戰背景 寶庫王座.png", protagFb:"直笛團員" },
+    /* ★ v5.714.0 第八章:刺客(求知)/守衛(活力)/田徑隊員(真誠)缺行動 ⇒ 主角萬用魂補上;主角未開放 ⇒ 直笛團員(行動)。
+     *   元素:守衛 earth 剋天狗 wind;刺客 dark(同 ch5)、田徑隊員 wind(同 ch1)。
+     *   diffPick:true ⇒ 開戰用學生在 tutorial_difficulty 選的難度(選項數+BOSS 血量倍率);主線獎勵三種難度都一樣。 */
+    battle_ch8_1:   { heroes:["主角","刺客","守衛","田徑隊員"],             elems:["light","dark","earth","wind"],  exp:240,
+                      bgm:"bgm-japan-boss",   bg:"古老神社 第二場景 大天狗路線.png", protagFb:"直笛團員", diffPick:true },
+    /* ★ v5.714.0 第九章:祭司(真誠)/籃球隊員(求知)/電腦繪圖師(活力)缺行動 ⇒ 主角補;主角未開放 ⇒ 劍士(行動)。
+     *   元素對齊既有口徑:祭司 grass、籃球隊員 fire(ch1)、電腦繪圖師 water(ch3)。 */
+    battle_ch9_1:   { heroes:["主角","祭司","籃球隊員","電腦繪圖師"],         elems:["light","grass","fire","water"], exp:260,
+                      bgm:"bgm-taiwan-boss",  bg:"台北101.png", protagFb:"劍士", diffPick:true },
+    /* ★ v5.714.0 第十章:弦樂團員(真誠)/程式設計師(求知)/小劇團員(活力)缺行動 ⇒ 主角補;主角未開放 ⇒ 直笛團員(行動)。
+     *   元素對齊既有口徑:弦樂團員 grass、小劇團員 wind(ch1)、程式設計師 water(ch2 舊隊伍註解)。 */
+    battle_ch10_1:  { heroes:["主角","弦樂團員","程式設計師","小劇團員"],     elems:["light","grass","water","wind"], exp:280,
+                      bgm:"bgm-egypt-boss",   bg:"埃及冒險BOSS戰背景 寶庫王座.jpg", protagFb:"籃球隊員", diffPick:true,
+                      /* ★ v5.714.0(老師 12-10「新增後衛隊伍的教學,後衛派出豔后剋星動物學家」)前鋒全滅 ⇒ 後衛接力 */
+                      rear:["動物學家","田徑隊員","直笛團員","籃球隊員"], rearElems:["grass","wind","water","fire"] },
+    /* ★ v5.714.0 第十一章:祭司(真誠)/守衛(活力)/刺客(求知)＋主角(行動)= 四魂各一;主角未開放 ⇒ 劍士(行動)。 */
+    battle_ch11_1:  { heroes:["主角","祭司","守衛","刺客"],     elems:["light","water","earth","dark"], exp:300,
+                      bgm:"bgm-arena-battle-02", bg:"鬥技場.jpg", protagFb:"劍士", diffPick:true },
+    /* ★ v5.714.0 第十二章:freePick(老師「最終戰讓玩家自由派隊伍,前衛+後衛」)⇒ 開戰前 _msFreeTeamPicker 選前鋒(1~4)＋後衛(0~4);
+     *   下面 heroes/rear 只是「預設建議」(最早四夥伴＋阿動帶後衛),學生沒預設陣容時才用。 */
+    battle_ch12_1:  { heroes:["主角","祭司","守衛","刺客"],     elems:["light","water","earth","dark"], exp:320,
+                      bgm:"bgm-wb-vesuvius-battle", bg:"維蘇威火山龍王.jpg", protagFb:"劍士", diffPick:true, freePick:true,
+                      rear:["田徑隊員","弦樂團員","程式設計師","小劇團員"], rearElems:["wind","grass","water","wind"] }
   };
   // 主角未解鎖(測試閘門未開)時的替補池:取第一位「不在隊上」的初始 8 隻,絕不開天窗、絕不重複
+  /* ★ v5.714.0 主線每場戰鬥的星級(老師 12-09 選「照章節順序慢慢變難」):
+   *   敵人血量與傷害交給星級平衡(game_battle.js _lxpsStarBalApply,與冒險關同公式);難度選擇照樣疊上去(×1.25 ⇒ +0.32 星)。
+   *   數字對照冒險關:貓空九尾 1.96 / 杏花妖 2.18 / 黑暗球 3.82 / 日本天狗 3.88(=日本關「4 位 Lv10」門檻)。 */
+  var _MS_STORY_STAR = {
+    battle_ch1_1: 1, battle_ch1_2: 1,
+    /* ★ 主線第一～七章重新模擬(老師 12-11,假設進度等級 ch3 Lv3/ch4 Lv4/ch5 Lv5/ch6 Lv6/ch7 Lv8;有投資=素質點投完＋貓空掉落裝＋小寵物):
+     *   舊值 ch3 1.96 有投資/沒投資都只剩 1 人勉強贏(第 10 回合)、ch6 3.82 兩種都打輸(黑暗球分裂 3 分身＋鎖血＋暴怒)、
+     *   ch7_1 3.82 兩種都 2～3 回合打完、ch7_boss 3.85 有投資 13 回合還沒打完。ch4/ch5 原值合理不動。
+     *   新值 ch3 1.6(有投資 4 回合勝/沒投資 5 回合勝)、ch6 2.3(有投資 2 場 1 勝 1 敗/沒投資 2 場都 4 回合敗)、
+     *   ch7_1 4.3(有投資 7 回合勝/沒投資 11 回合勝)、ch7_boss 3.5(有投資 12 回合勝/沒投資 13 回合敗)。舊值留註解:3.82/3.82/3.85、ch3 1.96。 */
+    battle_ch3_boss: 1.6, battle_ch4_boss: 2.18, battle_ch5_boss: 3.0, battle_ch6_boss: 2.3,
+    battle_ch7_1: 4.3, battle_ch7_boss: 3.5,
+    /* ★ v5.714.0(老師 12-11「正常玩家要能投資素質點數並穿裝備、至寶、帶寵物」)第八～十二章用「有投資的正常玩家」重新模擬後調整:
+     *   舊值 ch8 3.88 / ch9 4.4 / ch10 5.0 / ch11 5.5 / ch12 6.0 ⇒ 有投資 4/7/16+/5/3 回合就打完(太簡單,ch10 太拖)。
+     *   新值以「有投資 6～12 回合打得過、沒投資明顯吃力」為準;第十章敵方有毒蠍「致命毒螫」秒殺與後衛接力,星級刻意壓低。 */
+    battle_ch8_1: 4.4, battle_ch9_1: 5.0, battle_ch10_1: 4.3, battle_ch11_1: 6.8, battle_ch12_1: 6.5
+  };
   var _MS_PROTAG_FALLBACK = ["動物學家","小劇團員","直笛團員","弦樂團員","籃球隊員","田徑隊員","程式設計師","電腦繪圖師"];
   // 敵方陣容(全部現成敵人·零新建·balance 零改動;鐵律 1.31:真 BOSS 在 _ZEUS_TRUE_BOSSES 尊嚴保護自動生效)
   function _msBattleEnemies(key){
@@ -2534,6 +3963,35 @@
           { name:"河童",     element:"earth" },
           { name:"雪女",     element:"wind"  },
           { name:"獨眼小僧", element:"grass" }
+        ];
+      }
+      /* ★ v5.714.0 第八章:照日本關大天狗路線陣容(烏天狗+大天狗+木葉天狗·全風屬性),全部現成敵人 */
+      /* ★ v5.714.0 第九章:台灣關 BOSS 摩天魔將(單獨出場,同台灣關 _buildTaiwanBossTeam) */
+      /* ★ v5.714.0 第十章:埃及豔后(暗)＋沙漠毒蠍(土)＋聖甲蟲(光),元素照 game_adv 敵人表/MINI_MONSTER_ELEM */
+      /* ★ v5.714.0 第十一章:影子隊伍 = 現成英雄當敵人(shadow:true ⇒ 名字加「影・」、卡片紫黑濾鏡),全暗屬性 */
+      /* ★ v5.714.0 第十二章:火山炎龍王(世界 BOSS 同名英雄;血量/傷害由主線星級 ★6.0 平衡) */
+      if(key === "battle_ch12_1"){ return [{ name:"火山炎龍王", element:"fire", isMainBoss:true, sbHpMul:0.6 }]; }
+      if(key === "battle_ch11_1"){
+        return [
+          { name:"守衛", element:"dark", shadow:true },
+          { name:"劍士", element:"dark", shadow:true, isMainBoss:true },
+          { name:"刺客", element:"dark", shadow:true },
+          { name:"祭司", element:"dark", shadow:true }
+        ];
+      }
+      if(key === "battle_ch10_1"){
+        return [
+          { name:"沙漠毒蠍", element:"earth" },
+          { name:"埃及豔后", element:"dark", isMainBoss:true, sbHpMul:0.7 },   // ★ v5.714.0 魅惑＋毒蠍秒殺讓戰鬥拖很久(有投資模擬 17 回合未分勝負)⇒ 豔后血量 ×0.7
+          { name:"聖甲蟲",   element:"light" }
+        ];
+      }
+      if(key === "battle_ch9_1"){ return [{ name:"摩天魔將・夜空爆裂者", element:"wind", isMainBoss:true }]; }
+      if(key === "battle_ch8_1"){
+        return [
+          { name:"烏天狗",   element:"wind" },
+          { name:"大天狗",   element:"wind", isMainBoss:true },
+          { name:"木葉天狗", element:"wind" }
         ];
       }
       if(key === "battle_ch7_boss"){
@@ -2971,7 +4429,7 @@
 
   // ── 真實戰鬥啟動(照 _wbSetupAdvForBattle 前例)──
   function _msStartRealBattle(key, onDone){
-    var team = _MS_BATTLE_TEAMS[key];
+    var team = _msTeamOf(key);   // ★ v5.714.0 freePick 學生自選隊伍
     if(!team){ if(onDone) onDone(); return; }
     var ov = document.getElementById("mainstory-overlay");
     var ambBack = "";
@@ -3007,6 +4465,12 @@
       try{ if(window._showResultWatchdog){ clearTimeout(window._showResultWatchdog); window._showResultWatchdog = null; } }catch(_){}
     }catch(_eStale){ console.warn('[主線開戰 清殘留結算視窗 v5.4.0]', _eStale); }
     var names = _msResolveTeamNames(team);
+    /* ★ v5.714.0(老師 12-09「全部主線都用學生自己練的等級,難度照星級」)
+     *   建隊期間先打開 _adventureMode:我方吃冒險模式的等級 HP 加成(_applyAdvLevelHpBonus)、極限膠囊;
+     *   敵方拿冒險版本(不是玩家招募弱化版,例:大天狗 HP 75)。血量/傷害之後由星級平衡(_MS_STORY_STAR)統一設定。
+     *   建完先還原,稍後「戰鬥情境旗標」那段才正式設 true(中途建隊失敗退回純演出時不留殘值)。 */
+    var _amPrevB = false;
+    try{ _amPrevB = (typeof _adventureMode !== "undefined") ? _adventureMode : false; _adventureMode = true; }catch(_eAmB){}
     // ── 建 G.p1(任何一隻失敗 → 用替補池救,絕不讓 map 例外造成空隊)──
     var p1 = [];
     for(var i = 0; i < names.length; i++){
@@ -3023,6 +4487,17 @@
     }
     // ── 建 G.p2(被魅惑敵人素質繼承照 confirmHeroPick 前例)──
     var defs = _msBattleEnemies(key);
+    /* ★ v5.714.0 第十一章:影子隊伍 ⇒ body 加 ms-shadow-fight,敵方卡片肖像套紫黑濾鏡(結算時移除) */
+    try{
+      var _hasSh = defs.some(function(d){ return d && d.shadow; });
+      if(_hasSh && !document.getElementById("ms-shadow-style")){
+        var _shSt = document.createElement("style"); _shSt.id = "ms-shadow-style";
+        _shSt.textContent = "body.ms-shadow-fight [id^='card-p2-'] .card-illus-space img:not(.pet-float-img){filter:grayscale(0.55) brightness(0.62) sepia(0.35) hue-rotate(225deg) saturate(2.4) contrast(1.15) drop-shadow(0 0 6px rgba(170,90,255,0.9)) !important;}"
+          + "body.ms-shadow-fight [id^='card-p2-'] .card-name-sm{color:#d7b5ff !important;text-shadow:0 0 6px rgba(160,80,255,0.9);}";
+        document.head.appendChild(_shSt);
+      }
+      document.body.classList.toggle("ms-shadow-fight", !!_hasSh);
+    }catch(_eSh){}
     var p2 = [];
     for(var k = 0; k < defs.length; k++){
       var b = defs[k];
@@ -3032,6 +4507,8 @@
       h2.element = b.element || null;
       try{ if(h2.element && typeof applyElemBonus === "function") applyElemBonus(h2); }catch(_){}
       if(b.isMainBoss) h2.isMainBoss = true;
+      if(b.sbHpMul) h2._sbHpMul = b.sbHpMul;   // ★ v5.714.0 星級平衡後的血量再乘這個(第十二章龍王 0.4)
+      if(b.shadow){ h2._displayName = "影・" + b.name; h2._isShadowEnemy = true; }   // ★ v5.714.0 第十一章影子隊伍
       if(b.charmedFromHero){
         try{
           var src = b.charmedFromHero;
@@ -3057,6 +4534,7 @@
       }
       p2.push(h2);
     }
+    try{ _adventureMode = _amPrevB; }catch(_eAmR){}
     if(!p1.length || !p2.length){
       console.error("[主線戰鬥] 隊伍建構失敗(p1=" + p1.length + " p2=" + p2.length + ") → 退回純演出,絕不擋劇情");
       /* ★ v4.91.0 —— 退回演出前必須把主線圖層還原 + backdrop 重建(否則劇情底層會露出關卡頁) */
@@ -3192,6 +4670,20 @@
     try{
       _adventureMode = true;
       _adventureStage = "mainstory";
+      /* ★ v5.714.0 主線星級:星級平衡(_lxpsStarBalApply)與獎勵倍率依 _LXPS_STAR_SCORE[_adventureStage] 取分數 ⇒ 每場給一個主線星級 */
+      /* ★ v5.714.0 主線後衛隊伍(team.rear):前鋒全滅 ⇒ game_battle.js _RSV.trySwap 用這裡的 build 現建後衛(全滿、學生自己的等級)。
+       *   每場主線戰都重設;沒有 rear 的戰鬥一律清空(不殘留到下一場)。 */
+      try{
+        if(team.rear && team.rear.length){
+          var _rEl = team.rearElems || [];
+          window._lxpsRsvStory = { names: team.rear.slice(), build: function(n, i){
+            var _am0 = (typeof _adventureMode !== "undefined") ? _adventureMode : false;
+            try{ _adventureMode = true; return _msBuildAllyHero(n, _rEl[team.rear.indexOf(n)] || null, i); }
+            finally{ try{ _adventureMode = _am0; }catch(_){} }
+          } };
+        } else { window._lxpsRsvStory = null; }
+      }catch(_eRsv){ window._lxpsRsvStory = null; }
+      try{ if(window._LXPS_STAR_SCORE){ var _ssV = _MS_STORY_STAR[key]; if(_ssV != null) window._LXPS_STAR_SCORE.mainstory = { _ms: _ssV }; else delete window._LXPS_STAR_SCORE.mainstory; } }catch(_eSs){}
       _advBossIntroShown = true;      // 主線有自己的開場卡;BOSS 登場動畫(_bossIntroDetect)另行自動判定播放
       _advBossIntroActive = false;
       _advMiniBattleActive = false;
@@ -3202,6 +4694,8 @@
       if(typeof _advBossRageBurstUsed !== "undefined") _advBossRageBurstUsed = false;
       if(typeof _advContinueCount !== "undefined") _advContinueCount = 0;
       if(typeof _advPlayerDifficulty !== "undefined") _advPlayerDifficulty = "";  // HP 難度倍率 = 1.00
+      /* ★ v5.714.0 第八章起:diffPick 戰鬥改用學生剛選的難度(題目選項數 2/3/4、BOSS 血量 ×1/×1.25/×1.5);主線獎勵不受影響 */
+      try{ var _tmD = _MS_BATTLE_TEAMS[key]; if(_tmD && _tmD.diffPick && window._msDiffPick && typeof _advPlayerDifficulty !== "undefined") _advPlayerDifficulty = window._msDiffPick; }catch(_eDp){}
       if(typeof _advPlayerSubject !== "undefined") _advPlayerSubject = "";
     }catch(_eFlag){ console.warn("[主線戰鬥] 旗標設定例外", _eFlag); }
     try{
@@ -3279,6 +4773,8 @@
   window._msBattleResult = function(win){
     var ctx = window._msBattleCtx;
     if(!ctx || ctx.settled) return;   // 冪等:48+ 呼叫點 race 只認第一次
+    try{ window._lxpsRsvStory = null; }catch(_eRsvC){}   // ★ v5.714.0 主線後衛只活在這一場
+    try{ document.body.classList.remove("ms-shadow-fight"); }catch(_eShC){}   // ★ v5.714.0 第十一章影子濾鏡只活在這一場
     /* ★ v5.2.0 —— 偽結算守門(老師回報「ch6 黑暗球一進戰鬥就結束」防護網):
      *   三結算入口(_showResultWithDrama / advShowBattleResult / advFinishMiniBattle)的 mainstory
      *   攔截(v4.89.0)排在所有去重/battleId 守門「之前」——任何殘留計時器/前一場鏈路的散逸
@@ -3561,6 +5057,140 @@
   //       回顧打贏才第一次入帳,屬正確行為。
   //     ★ 首次遊玩不受影響:一律強制真實戰鬥(維持 v4.89.0 Q1~Q7 規格與獎勵完整性),不跳詢問視窗。
   //     ★ 純演出版 _msActBattleShow 自此只剩兩個用途:①玩家在回顧時選擇不打 ②戰鬥引擎缺失兜底。
+  /* ★ v5.714.0 第十二章 freePick:學生在 _msFreeTeamPicker 選好的隊伍(window._msFreeTeamSel[key])蓋過預設 heroes/rear */
+  function _msTeamOf(key){
+    var t = _MS_BATTLE_TEAMS[key];
+    try{
+      var sel = t && t.freePick && window._msFreeTeamSel && window._msFreeTeamSel[key];
+      if(sel && sel.heroes && sel.heroes.length){
+        var o = {}; Object.keys(t).forEach(function(k){ o[k] = t[k]; });
+        o.heroes = sel.heroes.slice(); o.elems = sel.elems.slice();
+        o.rear = sel.rear.slice(); o.rearElems = sel.rearElems.slice();
+        o.protagFb = null;
+        return o;
+      }
+    }catch(_){}
+    return t;
+  }
+  window._msTeamOf = _msTeamOf;
+  /* ★ v5.714.0 第一篇章標題列(章節全螢幕選單＋關卡側邊欄共用) */
+  function _msPartHead(small){
+    var d = document.createElement("div");
+    d.style.cssText = "text-align:center;margin:" + (small ? "6px 0 10px" : "4px auto 16px") + ";padding:" + (small ? "8px 10px" : "12px 16px") + ";border-radius:16px;"
+      + "background:linear-gradient(90deg,rgba(255,215,120,0),rgba(255,215,120,0.18),rgba(255,215,120,0));color:#ffe08a;font-weight:900;letter-spacing:3px;"
+      + "font-size:" + (small ? "clamp(17px,1.8vw,22px)" : "clamp(22px,2.6vw,30px)") + ";text-shadow:0 0 14px rgba(255,200,100,0.45);";
+    d.textContent = "✦ " + _msT("第一篇章・星光碎片", "第一篇章・星光碎片") + " ✦";
+    return d;
+  }
+  /* ★ v5.714.0 第十二章結尾:第一篇章完＋第二篇章「中國繪卷」預告(兩張大字卡,點一下換下一張) */
+  function _msActPartEnd(onDone){
+    var _d = false;
+    var fin = function(){ if(_d) return; _d = true; try{ if(onDone) onDone(); }catch(e){ console.error("[主線 part1_end]", e); } };
+    try{
+      var ov = document.createElement("div");
+      ov.id = "ms-part-end";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9870;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;box-sizing:border-box;"
+        + "background:radial-gradient(circle at 50% 45%,rgba(40,26,70,1),rgba(4,2,12,1));opacity:0;transition:opacity 0.6s;cursor:pointer;text-align:center;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;";
+      var pages = [
+        { a:_msT("第一篇章", "第一篇章"), b:_msT("星光碎片", "星光碎片"), c:_msT("完", "完"), col:"#ffe08a" },
+        { a:_msT("第二篇章", "第二篇章"), b:_msT("中國繪卷", "中國繪卷"), c:_msT("敬請期待", "敬請期待"), col:"#ffb98a" }
+      ];
+      var i = 0;
+      var show = function(){
+        var p = pages[i];
+        ov.innerHTML = "<div style=\"font-size:clamp(24px,3vw,36px);color:#cfc0ff;letter-spacing:8px;font-weight:800;\">" + p.a + "</div>"
+          + "<div style=\"font-size:clamp(54px,8vw,104px);color:" + p.col + ";font-weight:900;letter-spacing:10px;text-shadow:0 0 30px rgba(255,200,110,0.6);\">" + p.b + "</div>"
+          + "<div style=\"font-size:clamp(26px,3.4vw,42px);color:#fff;letter-spacing:12px;font-weight:900;\">" + p.c + "</div>"
+          + "<div style=\"margin-top:26px;font-size:18px;color:#9d97b4;\">▼ " + _msT("點一下繼續", "點一下繼續") + "</div>";
+      };
+      show();
+      ov.onclick = function(){
+        try{ if(typeof playSfx === "function") playSfx("sfx-sel", 0.5); }catch(_){}
+        i++;
+        if(i < pages.length){ show(); return; }
+        ov.style.opacity = "0";
+        setTimeout(function(){ try{ ov.remove(); }catch(_){} fin(); }, 500);
+      };
+      document.body.appendChild(ov);
+      requestAnimationFrame(function(){ ov.style.opacity = "1"; });
+      try{ if(typeof playSfx === "function") playSfx("sfx-medal-unlock", 0.6); }catch(_){}
+    }catch(e){ console.error("[主線 part1_end]", e); fin(); }
+  }
+  /* ★ v5.714.0 第十二章:自由派隊伍(前鋒 1~4 位＋後衛 0~4 位,不可重複)。
+   *   快速套用:冒險預設陣容 1~5(_advPresetTeams,含屬性)→前鋒;我的後備隊伍(_lxpsRsvCfg)→後衛。只讀不寫學生設定。 */
+  function _msFreeTeamPicker(host, key, onGo){
+    var team = _MS_BATTLE_TEAMS[key];
+    var own = [];
+    try{ own = (typeof advGetUnlockedHeroes === "function") ? (advGetUnlockedHeroes() || []).slice() : []; }catch(_){ own = []; }
+    own = own.filter(function(n){ try{ return typeof HERO_DB !== "undefined" && HERO_DB[n]; }catch(_){ return false; } });
+    var presets = [];
+    try{ presets = (typeof _advPresetTeams !== "undefined" && _advPresetTeams) ? _advPresetTeams : []; }catch(_){ presets = []; }
+    var rsv = null; try{ rsv = window._lxpsRsvCfg || null; }catch(_){}
+    var front = [], rear = [], el = {};
+    var addTo = function(arr, n, e){ if(own.indexOf(n) < 0) return; if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; if(arr.length >= 4) return; arr.push(n); if(e) el[n] = e; };
+    var applyPreset = function(pt){ front = []; (pt.heroes || []).forEach(function(n, i){ addTo(front, n, (pt.elems || [])[i] || null); }); rear = rear.filter(function(n){ return front.indexOf(n) < 0; }); };
+    var applyRsv = function(){ rear = []; ((rsv && rsv.heroes) || []).forEach(function(n){ addTo(rear, n, (rsv.elem || {})[n] || null); }); };
+    // 預設:冒險陣容第 1 組 + 我的後備;都沒有 ⇒ 故事建議隊伍
+    var firstPt = null; for(var q = 0; q < presets.length; q++){ if(presets[q] && presets[q].heroes && presets[q].heroes.length){ firstPt = presets[q]; break; } }
+    if(firstPt) applyPreset(firstPt);
+    if(rsv && rsv.heroes && rsv.heroes.length) applyRsv();
+    if(!front.length){ var dn = _msResolveTeamNames(team); dn.forEach(function(n, i){ if(own.indexOf(n) < 0 && team.protagFb) n = team.protagFb; addTo(front, n, team.elems[i]); }); }
+    if(!rear.length){ (team.rear || []).forEach(function(n, i){ addTo(rear, n, (team.rearElems || [])[i]); }); }
+    var card = document.createElement("div");
+    card.id = "ms-free-pick";
+    card.style.cssText = "max-width:1080px;width:96vw;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;box-sizing:border-box;margin:0 10px;padding:22px 22px 16px;border-radius:26px;"
+      + "background:linear-gradient(135deg,rgba(18,26,54,0.97),rgba(30,20,60,0.97));border:3px solid rgba(255,205,110,0.8);color:#fff;text-align:center;";
+    host.appendChild(card);
+    var cellHtml = function(n, slotTag){
+      var src = n ? _msHeroImgSrc(n) : "";
+      return "<div data-slot=\"" + slotTag + "\" style=\"width:clamp(70px,9vw,110px);display:inline-block;margin:4px;vertical-align:top;cursor:pointer;\">"
+        + "<div style=\"width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.08);border:2.5px " + (n ? "solid rgba(160,200,255,0.6)" : "dashed rgba(255,255,255,0.3)") + ";display:flex;align-items:center;justify-content:center;font-size:30px;\">"
+        + (n ? (src ? "<img src=\"" + src + "\" style=\"width:100%;height:100%;object-fit:cover;\">" : "🦸") : "＋") + "</div>"
+        + "<div style=\"font-size:clamp(13px,1.4vw,17px);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
+    };
+    var render = function(){
+      var h = "<div style=\"font-size:clamp(24px,3vw,34px);font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍") + "</div>"
+        + "<div style=\"font-size:clamp(14px,1.6vw,19px);color:#cfe4ff;margin:4px 0 8px;\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>"
+        + "<div style=\"display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;\">";
+      presets.forEach(function(pt, i){
+        if(!pt || !pt.heroes || !pt.heroes.length) return;
+        h += "<button data-pt=\"" + i + "\" class=\"ms-tp-btn back\" style=\"font-size:clamp(13px,1.4vw,16px);padding:6px 12px;\">📋 " + _msT("冒險陣容", "冒險陣容") + " " + (i + 1) + " → " + _msT("前鋒", "前鋒") + "</button>";
+      });
+      if(rsv && rsv.heroes && rsv.heroes.length) h += "<button data-rsv=\"1\" class=\"ms-tp-btn back\" style=\"font-size:clamp(13px,1.4vw,16px);padding:6px 12px;\">🛡 " + _msT("我的後備隊伍 → 後衛", "我的後備隊伍 → 後衛") + "</button>";
+      h += "</div><div style=\"display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;\">"
+        + "<div><div style=\"font-weight:900;color:#ffd98a;font-size:clamp(16px,1.8vw,21px);\">⚔️ " + _msT("前鋒", "前鋒") + " " + front.length + "/4</div>";
+      for(var i = 0; i < 4; i++) h += cellHtml(front[i], "f" + i);
+      h += "</div><div><div style=\"font-weight:900;color:#9fd6ff;font-size:clamp(16px,1.8vw,21px);\">🛡 " + _msT("後衛", "後衛") + " " + rear.length + "/4</div>";
+      for(var j = 0; j < 4; j++) h += cellHtml(rear[j], "r" + j);
+      h += "</div></div><div id=\"ms-fp-pool\" style=\"flex:1 1 auto;min-height:90px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding:6px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
+      own.forEach(function(n){ if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; h += cellHtml(n, "p:" + n); });
+      h += "</div><div class=\"ms-tp-btns\" style=\"margin-top:10px;\"><button id=\"ms-fp-go\" class=\"ms-tp-btn go\"" + (front.length ? "" : " disabled style=\"opacity:.5\"") + ">⚔️ " + _msT("出戰！", "出發！") + "</button></div>";
+      card.innerHTML = h;
+      card.querySelectorAll("[data-slot]").forEach(function(c){
+        c.onclick = function(){
+          var t = c.getAttribute("data-slot");
+          try{ if(typeof playSfx === "function") playSfx("sfx-sel", 0.4); }catch(_){}
+          if(t.indexOf("p:") === 0){ var n = t.slice(2); if(front.length < 4) addTo(front, n, null); else addTo(rear, n, null); }
+          else if(t[0] === "f"){ front.splice(+t.slice(1), 1); }
+          else if(t[0] === "r"){ rear.splice(+t.slice(1), 1); }
+          render();
+        };
+      });
+      card.querySelectorAll("[data-pt]").forEach(function(b){ b.onclick = function(){ applyPreset(presets[+b.getAttribute("data-pt")]); render(); }; });
+      var rb = card.querySelector("[data-rsv]"); if(rb) rb.onclick = function(){ applyRsv(); front = front.filter(function(n){ return rear.indexOf(n) < 0; }); render(); };
+      var go = card.querySelector("#ms-fp-go");
+      if(go) go.onclick = function(){
+        if(!front.length) return;
+        try{ if(typeof playSfx === "function") playSfx("sfx-confirm2", 0.6); }catch(_){}
+        window._msFreeTeamSel = window._msFreeTeamSel || {};
+        window._msFreeTeamSel[key] = { heroes:front.slice(), elems:front.map(function(n){ return el[n] || null; }),
+                                       rear:rear.slice(), rearElems:rear.map(function(n){ return el[n] || null; }) };
+        try{ card.remove(); }catch(_){}
+        onGo();
+      };
+    };
+    render();
+  }
   function _msActBattle(key, onDone){
     var d = _MS_BATTLE_DEFS[key];
     if(!d){ if(onDone) onDone(); return; }
@@ -3584,6 +5214,7 @@
       try{
         _msBattleIntro(wrap, d, function(){
           var afterTut = function(){
+            if(team && team.freePick){ _msFreeTeamPicker(wrap, key, toBattle); return; }   // ★ v5.714.0 第十二章自由派隊伍
             _msShowTeamCard(wrap, key, function(){
               if(team.teach){ _msShowElemCard(wrap, key, toBattle); }
               else { toBattle(); }
@@ -3604,6 +5235,11 @@
         _msActBattleShow(key, onDone);
       }
     };
+    /* ★ v5.714.0 diffPick 戰鬥:每次進這場戰鬥前都先選難度(打輸撤退後回來可改選「沒自信」);「再挑戰一次」沿用剛選的難度 */
+    if(team && team.diffPick){
+      var _goReal0 = _goReal;
+      _goReal = function(){ _msDiffPicker(_goReal0); };
+    }
     if(window._msReviewMode === true && typeof _msReviewOptionalAct === "function"){
       _msReviewOptionalAct("battle", null, _goReal, function(){ _msActBattleShow(key, onDone); });
       return;
@@ -3618,7 +5254,12 @@
   var _MS_REVIEW_SKIP_ACTS = {
     open_avatar_studio: 1, set_card: 1,
     tutorial_king: 1, tutorial_levelup: 1, tutorial_shop: 1,
-    tutorial_formation: 1, tutorial_gear: 1, tutorial_friend: 1, tutorial_constellation: 1, tutorial_worldboss: 1   // ★ v5.290.0 第七章
+    tutorial_formation: 1, tutorial_gear: 1, tutorial_friend: 1, tutorial_constellation: 1, tutorial_worldboss: 1,  // ★ v5.290.0 第七章
+    tutorial_daily: 1, tutorial_wish: 1, tutorial_skillbook: 1, tutorial_difficulty: 1,   // ★ v5.714.0 第八章
+    tutorial_treasure: 1, grant_treasure_ch9: 1,                                         // ★ v5.714.0 第九章
+    tutorial_forge: 1, tutorial_reserve: 1,                                              // ★ v5.714.0 第十章
+    tutorial_arena: 1,                                                                   // ★ v5.714.0 第十一章
+    tutorial_wbfull: 1                                                                   // ★ v5.714.0 第十二章
   };
   /* ★★ v4.86.0 老師需求3 —— 「序章沒有正常出現造型工房」根因與修法
    *   根因:老師是用「🔁 回顧劇情」重看序章,而 v4.81.0(B7)把 open_avatar_studio / set_card
@@ -3686,6 +5327,52 @@
       dp:"這是回顧模式，介紹可看可跳；看完就會接著播劇情。",
       dc:"重看模式，介紹可以看也可以跳過；看完就繼續看故事。",
       yp:"好，我要看", yc:"好，我要看" },
+    /* ★ v5.714.0 第八章四個教學(回顧模式詢問卡) */
+    tutorial_daily:     { icon:"☀️",
+      tp:"要複習「每天變強的好習慣」嗎？", tc:"要再看一次「每天變強」嗎？",
+      dp:"這是回顧模式，教學可看可跳；看完就會接著播劇情。",
+      dc:"重看模式，教學可以看也可以跳過；看完就繼續看故事。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_wish:      { icon:"🌠",
+      tp:"要複習「每週祈願」的教學嗎？", tc:"要再看一次「祈願」嗎？",
+      dp:"這是回顧模式，教學可看可跳；看完就會接著播劇情。",
+      dc:"重看模式，教學可以看也可以跳過；看完就繼續看故事。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_skillbook: { icon:"📖",
+      tp:"要複習「技能升級書」的教學嗎？", tc:"要再看一次「技能升級書」嗎？",
+      dp:"這是回顧模式，教學可看可跳；試用的 3 本書先前已經送過，不會重複發放。",
+      dc:"重看模式，教學可以看也可以跳過；3 本書之前給過了，不會再給一次喔。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_reserve:   { icon:"🛡",
+      tp:"要複習「後衛隊伍」的教學嗎？", tc:"要再看一次「後衛隊伍」嗎？",
+      dp:"這是回顧模式，教學可看可跳；看完就會接著播劇情。",
+      dc:"重看模式，教學可以看也可以跳過；看完就繼續看故事。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_wbfull:    { icon:"🐉",
+      tp:"要複習「世界 BOSS」的教學嗎？", tc:"要再看一次「世界 BOSS」嗎？",
+      dp:"這是回顧模式，教學可看可跳；入場券先前已經送過，不會重複發放。",
+      dc:"重看模式，教學可以看也可以跳過；入場券之前給過了，不會再給一次喔。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_arena:     { icon:"🏟",
+      tp:"要複習「鬥技場」的教學嗎？", tc:"要再看一次「鬥技場」嗎？",
+      dp:"這是回顧模式，教學可看可跳；看完就會接著播劇情。",
+      dc:"重看模式，教學可以看也可以跳過；看完就繼續看故事。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_forge:     { icon:"🧪",
+      tp:"要複習「裝備研磨・洗鍊」的教學嗎？", tc:"要再看一次「研磨・洗鍊」嗎？",
+      dp:"這是回顧模式，教學可看可跳；研磨劑和洗鍊劑先前已經送過，不會重複發放。",
+      dc:"重看模式，教學可以看也可以跳過；研磨劑之前給過了，不會再給一次喔。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_treasure:  { icon:"🏺",
+      tp:"要複習「至寶」的教學嗎？", tc:"要再看一次「至寶」嗎？",
+      dp:"這是回顧模式，教學可看可跳；3 張至寶經驗卷先前已經送過，不會重複發放。",
+      dc:"重看模式，教學可以看也可以跳過；經驗卷之前給過了，不會再給一次喔。",
+      yp:"好，我要複習", yc:"好，我要看" },
+    tutorial_difficulty:{ icon:"🎚️",
+      tp:"要複習「BOSS 難度三選一」嗎？", tc:"要再看一次「選難度」嗎？",
+      dp:"這是回顧模式，教學可看可跳；開打前一樣會讓你選這一場的難度。",
+      dc:"重看模式，教學可以看也可以跳過；開打前一樣可以選難度。",
+      yp:"好，我要看", yc:"好，我要看" },
     /* ★★ v4.89.0(第二版)老師指示:回顧也要能完整打一場真實戰鬥。
      *   np/nc = 「不要」鈕的自訂文字(未給則沿用預設「不用，繼續劇情」·舊條目零影響)。 */
     battle:             { icon:"⚔️",
@@ -3743,11 +5430,17 @@
         if(act === "tutorial_levelup"){  _msReviewOptionalAct(act, ov, function(){ _msActTutorial("levelup", done); }, done); return; }
         if(act === "tutorial_shop"){     _msReviewOptionalAct(act, ov, function(){ _msActTutorial("shop", done); }, done); return; }
         /* ★ v5.290.0 第七章五個教學:回顧模式同樣「詢問是否觀看」(裝備不會重複發,由冪等旗標保證) */
-        if(/^tutorial_(formation|gear|friend|constellation|worldboss)$/.test(act)){
+        if(/^tutorial_(formation|gear|friend|constellation|worldboss|daily|wish|skillbook|treasure|forge|reserve|arena|wbfull)$/.test(act)){
           _msReviewOptionalAct(act, ov, function(){ _msActTutPages(act.replace("tutorial_", ""), done); }, done); return;
+        }
+        /* ★ v5.714.0 難度教學:回顧時可看可跳;看了一樣讓學生選這一場難度(沒看 ⇒ 沿用主線預設) */
+        if(act === "tutorial_difficulty"){
+          _msReviewOptionalAct(act, ov, function(){ _msActTutPages("difficulty", done); }, done); return;
         }
         done(); return;   /* 保留:日後若再有 act 進 _MS_REVIEW_SKIP_ACTS 而未給文案 → 維持略過不卡 */
       }
+      /* ★ v5.714.0 練度任務:回顧模式不再檢查(首次遊玩時已通過) */
+      if(window._msReviewMode === true && /^require_/.test(act)){ done(); return; }
     }catch(_){}
     try{
       switch(act){
@@ -3804,13 +5497,35 @@
         case "battle_ch6_boss":
         case "battle_ch7_1":                                                  // ★ v5.290.0 第七章:日本・古老神社(四魂陣教學戰)
         case "battle_ch7_boss":     _msActBattle(act, done); return;          // ★ v5.290.0 第七章:埃及・寶庫王座 法老王
+        case "battle_ch8_1":        _msActBattle(act, done); return;          // ★ v5.714.0 第八章:日本・古老神社 大天狗
+        // ★ v5.714.0 第八章四個教學(多頁圖文卡);難度教學看完接「真的三選一」
+        case "tutorial_daily":
+        case "tutorial_wish":
+        case "tutorial_skillbook":
+        case "tutorial_treasure":                                             // ★ v5.714.0 第九章至寶
+        case "tutorial_reserve":                                              // ★ v5.714.0 第十章後衛隊伍
+        case "tutorial_arena":                                                // ★ v5.714.0 第十一章鬥技場
+        case "tutorial_wbfull":                                               // ★ v5.714.0 第十二章世界 BOSS
+        case "tutorial_forge":      _msActTutPages(act.replace("tutorial_", ""), done); return;   // ★ v5.714.0 第十章研磨洗鍊
+        case "battle_ch12_1":       _msActBattle(act, done); return;          // ★ v5.714.0 第十二章:龍王巢穴 火山炎龍王
+        case "part1_end":           _msActPartEnd(done); return;              // ★ v5.714.0 第一篇章完＋第二篇章預告
+        case "battle_ch11_1":       _msActBattle(act, done); return;          // ★ v5.714.0 第十一章:鬥技場 影子隊伍
+        case "battle_ch10_1":       _msActBattle(act, done); return;          // ★ v5.714.0 第十章:埃及 寶庫王座 埃及豔后
+        case "battle_ch9_1":        _msActBattle(act, done); return;          // ★ v5.714.0 第九章:台北 101 摩天魔將
+        case "grant_treasure_ch9":                                            // ★ v5.714.0 第九章:擎天神槍(冪等;已擁有只播大卡)
+          try{ _msGrantStoryTreasure("taipei_101_spear"); }catch(_eG9){}
+          try{ _msActTreasureReveal(["taipei_101_spear"], done); }catch(_eR9){ done(); }
+          return;
+        case "tutorial_difficulty": _msActTutPages("difficulty", done); return;   // 真的三選一在 battle_ch8_1 開戰前(_msActBattle diffPick)
         // ★ v5.290.0 第七章五個新系統教學(多頁圖文卡·雙版·三平台)
         case "tutorial_formation":
         case "tutorial_gear":
         case "tutorial_friend":
         case "tutorial_constellation":
         case "tutorial_worldboss":  _msActTutPages(act.replace("tutorial_", ""), done); return;
-        default:                   done(); return;                    // 未知 act → 直接續播(不擋劇情)
+        default:
+          if(/^require_/.test(act)){ _msActRequire(act.replace("require_", ""), chId, done); return; }   // ★ v5.714.0 練度任務(通用)
+          done(); return;                    // 未知 act → 直接續播(不擋劇情)
       }
     }catch(e){ console.error("[主線 act 分派內]", act, e); done(); }
   }
@@ -4154,7 +5869,12 @@
   var _MS_CH_BGM = {
     prologue:"bgm-adv-march", ch1:"bgm-adv-march", ch2:"bgm-adv-march",
     ch3:"bgm-taiwan-cutscene", ch4:"bgm-taiwan-cutscene", ch5:"bgm-taiwan-cutscene", ch6:"bgm-taiwan-cutscene",
-    ch7:"bgm-taiwan-cutscene"   // ★ v5.290.0 第七章
+    ch7:"bgm-taiwan-cutscene",  // ★ v5.290.0 第七章
+    ch8:"bgm-taiwan-cutscene",  // ★ v5.714.0 第八章
+    ch9:"bgm-taiwan-intro",     // ★ v5.714.0 第九章
+    ch10:"bgm-egypt-menu",      // ★ v5.714.0 第十章
+    ch11:"bgm-arena-lobby-01",  // ★ v5.714.0 第十一章
+    ch12:"bgm-wb-menu"          // ★ v5.714.0 第十二章
   };
   function _msBgmForChapter(cid){ return _MS_CH_BGM[cid] || _MS_MENU_BGM; }
   function _msEnterStoryBgm(cid){
@@ -4413,7 +6133,12 @@
     ch4:      { p:"杏花妖以妖術魅惑了守衛與刺客，火法師燒開妖花林，救回被奪走的心。", c:"火法師燒開被迷惑的花林，救回被搶走的心。" },
     ch5:      { p:"深坑老街臭氣沖天，眾人擊退發酵魔王，尋得傳說中的神劍至寶。", c:"打敗臭味魔王，拿到神劍。" },
     ch6:      { p:"黑暗球降臨吞噬所有色彩，主角覺醒，迎向最終決戰。", c:"黑暗球吞掉色彩，主角覺醒，最後大決戰。" },
-    ch7:      { p:"黑暗球的碎片扯落星光，四種英魂合力，從神社與沙漠找回夜空。", c:"碎片把星星拉下來，四種英魂一起把星星找回來。" }   // ★ v5.290.0
+    ch7:      { p:"黑暗球的碎片扯落星光，四種英魂合力，從神社與沙漠找回夜空。", c:"碎片把星星拉下來，四種英魂一起把星星找回來。" },   // ★ v5.290.0
+    ch8:      { p:"龍王現身，大家被一口火焰吹回教室；學會每天變強之後，從大天狗手中收回了神社的碎片。", c:"被龍王打飛後，大家每天練習變強，從大天狗那裡拿回碎片。" },   // ★ v5.714.0
+    ch9:      { p:"台灣的碎片繞著寶島跑，大家一路追到台北 101，從摩天魔將手中收回第二塊碎片，還得到了擎天神槍。", c:"碎片在台灣環島，大家追到 101，打贏摩天魔將，拿回碎片和擎天神槍。" },
+    ch10:     { p:"沙漠的碎片沉進金字塔深處，三位配角第一次正式上場，喚醒了被控制的埃及豔后。", c:"三位夥伴第一次上場，在金字塔裡打醒埃及豔后，拿回第三塊碎片。" },
+    ch11:     { p:"最後一塊碎片躲進鬥技場，照出和大家一模一樣的影子隊伍；四人並肩打碎影子，收回了全部碎片。", c:"最後一塊碎片變出影子隊伍，大家一起打贏影子，四塊碎片全部拿回來了。" },
+    ch12:     { p:"在雲上的龍王巢穴，全員打醒了被殘火控制的火山炎龍王；主角六顆命星全部覺醒，一捲會動的畫卷揭開了新的冒險。", c:"大家一起打醒龍王，主角六顆命星全亮！龍王留下一捲會動的畫，新的冒險要開始了。" }   // ★ v5.714.0
   };
   function _msRecapForCover(cid){
     try{
@@ -4613,7 +6338,12 @@
     ch4:      { p:"杏花妖魅惑守衛與刺客，火法師破開妖林", c:"火法師用火燒開被迷惑的花林" },
     ch5:      { p:"深坑臭氣魔王作亂，神劍至寶就此現世", c:"打敗臭味魔王，得到神劍至寶" },
     ch6:      { p:"黑暗球降臨，主角覺醒的最終決戰", c:"黑暗球出現，主角覺醒的大決戰" },
-    ch7:      { p:"星空墜落，四種英魂合力組成陣型", c:"星星掉下來了，四種英魂一起排陣型" }   // ★ v5.290.0
+    ch7:      { p:"星空墜落，四種英魂合力組成陣型", c:"星星掉下來了，四種英魂一起排陣型" },   // ★ v5.290.0
+    ch8:      { p:"被龍王一招打退，先變強、收回神社的碎片", c:"被龍王打飛了，先練強再去神社拿碎片" },   // ★ v5.714.0
+    ch9:      { p:"碎片環島旅行，追到台北 101 的最頂端", c:"追著碎片環島，最後在 101 最上面" },
+    ch10:     { p:"金字塔深處，配角們第一次站上舞台", c:"金字塔裡，三位夥伴第一次上場" },
+    ch11:     { p:"鬥技場上，和另一個自己對決", c:"鬥技場上，打贏另一個自己" },
+    ch12:     { p:"雲上的最終決戰，第一篇章完結", c:"雲上的最後一戰，第一篇章完結" }   // ★ v5.714.0
   };
 
   window._msOpenChapterSelect = function(){
@@ -4687,6 +6417,7 @@
       "</div>";
     wrap.appendChild(head);
 
+    try{ wrap.appendChild(_msPartHead(false)); }catch(_ePh){}   // ★ v5.714.0 第一篇章標題列
     // 章節卡片
     order.forEach(function(cid, idx){
       var ch = MAINSTORY_DB.chapters[cid];
@@ -4778,7 +6509,8 @@
      *     首登導入 hasAny 判定 的共同來源。若把 ch7 加進 order,現有玩家會瞬間變成「還沒全通關」、
      *     全通關獎勵發不出去、進度條倒退 → 故本卡為「純顯示層靜態卡」,零資料影響。
      *   ★ 日後第七章正式做好時:把 ch7 寫進 MAINSTORY_DB.chapters + order,並刪掉這張靜態卡即可。
-     *   ★ v5.290.0 第七章已正式加入 order ⇒ 本卡改為「第八章・待續…」(下一章做好時同樣:寫進 chapters + order,再把本卡改成下一章)。 */
+     *   ★ v5.290.0 第七章已正式加入 order ⇒ 本卡改為「第八章・待續…」(下一章做好時同樣:寫進 chapters + order,再把本卡改成下一章)。
+     *   ★ v5.714.0 第八章已加入 order ⇒ 本卡與關卡側邊欄的待續卡改為「第九章・待續…」。 */
     (function _msComingSoonCard(){
       try{
         var csCard = document.createElement("div");
@@ -4796,9 +6528,9 @@
         csMid.style.cssText = "flex:1 1 auto;min-width:0;";
         csMid.innerHTML =
           "<div style=\"font-size:30px;font-weight:900;color:#b9b3cc;letter-spacing:1px;\">" +
-            _msT("第八章・待續…", "第八章・待續…") + "</div>" +
+            _msT("第二篇章・中國繪卷", "第二篇章・中國繪卷") + "</div>" +
           "<div style=\"font-size:20px;color:#9d97b4;margin-top:5px;line-height:1.4;\">" +
-            _msT("異世界的故事還沒結束。新的篇章正在撰寫中，敬請期待！", "故事還沒完喔！新的一章正在寫，等一下下！") + "</div>" +
+            _msT("龍王留下的畫卷裡，有城牆、長江，和一個騎馬回頭的人……新的冒險正在畫卷裡等你。敬請期待！", "龍王留下的畫裡，有城牆、長江，還有騎馬的人……新的冒險在畫裡等你！") + "</div>" +
           "<div style=\"font-size:18px;font-weight:800;color:#a9a9be;margin-top:7px;letter-spacing:1px;\">📝 " +
             _msT("製作中", "還在做") + "</div>";
         csCard.appendChild(csMid);
@@ -4809,7 +6541,7 @@
         csBtn.style.cssText = "flex:0 0 auto;padding:14px 22px;border-radius:16px;font-size:22px;font-weight:800;letter-spacing:1px;cursor:not-allowed;border:none;color:#fff;touch-action:manipulation;background:rgba(90,90,110,0.6);";
         csBtn.onclick = function(ev){
           if(ev) ev.stopPropagation();
-          try{ if(typeof _toast === "function") _toast(_msT("第八章還在製作中，敬請期待！", "第八章還在做，等一下下喔！")); }catch(_){}
+          try{ if(typeof _toast === "function") _toast(_msT("第二篇章「中國繪卷」正在製作中，敬請期待！", "第二篇章「中國繪卷」還在做，等一下下喔！")); }catch(_){}
         };
         csRight.appendChild(csBtn);
         csCard.appendChild(csRight);
@@ -5087,6 +6819,7 @@
       "每章打架會用下面這些英雄,練越強越好打!點英雄頭像就能去幫他變強!");
     pn.appendChild(tip);
 
+    try{ pn.appendChild(_msPartHead(true)); }catch(_ePh2){}   // ★ v5.714.0 第一篇章標題列
     var curCard = null;
     order.forEach(function(cid, idx){
       var ch = MAINSTORY_DB.chapters[cid];
@@ -5181,6 +6914,7 @@
       bts.forEach(function(key, bi){
         var team = _MS_BATTLE_TEAMS[key];
         var names = []; try{ names = _msResolveTeamNames(team); }catch(_){ names = team.heroes.slice(); }
+        if(team && team.freePick){ names = []; }   // ★ v5.714.0 第十二章:自由派隊伍,不顯示固定英雄
         var d = _MS_BATTLE_DEFS[key] || {};
         var box = document.createElement("div");
         box.className = "msp-bt";
@@ -5192,6 +6926,7 @@
         var row = document.createElement("div");
         row.className = "msp-heroes";
         for(var i = 0; i < names.length; i++){ row.appendChild(_msPanelHeroChip(names[i], team.elems[i])); }
+        if(team && team.freePick){ row.textContent = "🛡 " + _msT("最終決戰：前鋒和後衛由你自由派！", "最後一戰：隊伍你自己選！"); row.style.cssText = "font-size:18px;font-weight:800;color:#ffd98a;padding:6px 0;"; }   // ★ v5.714.0
         box.appendChild(row);
         card.appendChild(box);
       });
@@ -5205,8 +6940,8 @@
       cs.style.cssText = "border-style:dashed;opacity:0.72;";
       cs.innerHTML =
         "<div class=\"msp-top\"><div class=\"msp-badge\" style=\"border-style:dashed;color:#b9b3cc;font-weight:900;\">…</div>" +
-        "<div class=\"msp-mid\"><div class=\"msp-ct\" style=\"color:#b9b3cc;\">" + _msT("第八章・待續…", "第八章・待續…") + "</div>" +
-        "<div class=\"msp-tz\" style=\"color:#9d97b4;\">" + _msT("異世界的故事還沒結束。新的篇章正在撰寫中，敬請期待！", "故事還沒完喔！新的一章正在寫，等一下下！") + "</div>" +
+        "<div class=\"msp-mid\"><div class=\"msp-ct\" style=\"color:#b9b3cc;\">" + _msT("第二篇章・中國繪卷", "第二篇章・中國繪卷") + "</div>" +
+        "<div class=\"msp-tz\" style=\"color:#9d97b4;\">" + _msT("龍王留下的畫卷裡，有城牆、長江，和一個騎馬回頭的人……新的冒險正在畫卷裡等你。敬請期待！", "龍王留下的畫裡，有城牆、長江，還有騎馬的人……新的冒險在畫裡等你！") + "</div>" +
         "<div class=\"msp-st\" style=\"color:#a9a9be;\">📝 " + _msT("製作中", "還在做") + "</div></div></div>";
       pn.appendChild(cs);
     }catch(_){}

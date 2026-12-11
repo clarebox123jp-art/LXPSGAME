@@ -47799,7 +47799,7 @@ function _lxpsSumNewArrivalsPanels(items){
     var feat = sents(LORE[n], 64) || ((bio.trait || '') + (bio.trait ? '。' : '') + (bio.hobby ? '喜歡' + bio.hobby + '。' : ''));
     var sk = [];
     /* ★ v5.626.0 老師 12-09:天賦→S1→S2→爆發 四框(天賦淡藍、爆發亮黃＋火光) */
-    if(tr) sk.push({ k:'天賦', cl:'tr', n:(tr.icon ? tr.icon + ' ' : '') + (tr.name || ''), d: tr.sd || sd.trait || tr.desc || '' });
+    if(tr) sk.push({ k:'天賦', cl:'tr', n:((tr.icon && /\p{Extended_Pictographic}/u.test(String(tr.icon))) ? tr.icon + ' ' : '') + (tr.name || ''), d: tr.sd || sd.trait || tr.desc || '' });
     ['s1', 's2'].forEach(function(kk){ var x = db[kk]; if(x && x.n) sk.push({ k:kk.toUpperCase(), cl:'sx', n:(x.n || '') + (x.p ? '(被動)' : ''), d: x.sd || sd[kk] || x.d || '' }); });
     if(bu) sk.push({ k:'爆發', cl:'bu', n:'💥 ' + (bu.n || ''), d: bu.sd || sd.burst || bu.d || '' });
     sk.forEach(function(x){ x.d = sents(x.d, 46); });
@@ -48072,6 +48072,16 @@ function _lxpsSumNewArrivalsPanels(items){
   function showOne(it, from, done){
     css();
     var d = info(it.name, it.tier, it.label), c = d.c, p = d.pic;
+    /* ★ v5.714.0 主角升 SSR+ 全畫面:稀有度標籤改 SSR+、S1/S2 改成「可學 SSR 以下英雄技能」 */
+    if(it.ssrPlus){
+      c = Object.assign({}, c, { lab:'SSR+' });
+      d.feat = '六顆命星全部點亮!主角突破成「SSR+」,技能一、技能二可以學會任何 SSR、SR、R 英雄的招式!';
+      d.sk = d.sk.map(function(x){
+        if(x.k === 'S1') return { k:'S1', cl:'sx', n:'🌟 技能一・自由學習', d:'可以換成任何 SSR、SR、R 英雄的技能(沿用那位英雄的技能等級)' };
+        if(x.k === 'S2') return { k:'S2', cl:'sx', n:'🌟 技能二・自由學習', d:'可以換成任何 SSR、SR、R 英雄的技能(沿用那位英雄的技能等級)' };
+        return x;
+      });
+    }
     try{ var o0 = document.getElementById('lxhg-ov'); if(o0) o0.remove(); }catch(_){}
     var ov = document.createElement('div'); ov.id = 'lxhg-ov';
     if(d.rar === 'UR') ov.className = 'ur';
@@ -48099,7 +48109,7 @@ function _lxpsSumNewArrivalsPanels(items){
       + '<div class="por"><div class="porIn" style="height:100%;width:100%;display:flex;align-items:center;justify-content:center"><div class="porBr" style="height:100%;width:100%;display:flex;align-items:center;justify-content:center">' + porHtml + '</div></div></div>'
       + '<div class="sweep"></div>'
       + '<div class="info">' + lines.join('') + '</div>'
-      + '<div class="foot"><div class="get">' + (it.dup ? '獲得命星' : (it.join ? '夥伴入隊' : '獲得角色')) + '</div><button type="button" class="ok">確認</button></div>'
+      + '<div class="foot"><div class="get">' + (it.ssrPlus ? '突破 SSR+' : (it.dup ? '獲得命星' : (it.join ? '夥伴入隊' : '獲得角色'))) + '</div><button type="button" class="ok">確認</button></div>'
       + '<div class="tip">點畫面可略過動畫</div>'
       + '<div class="flash"></div>';
     document.body.appendChild(ov);
@@ -48245,7 +48255,7 @@ function _lxpsSumNewArrivalsPanels(items){
   /* list:[{name,tier}] 或名字陣列;opt.from(i) 回傳 {x,y} 光爆起點(可省略);opt.before(i, go) 每位出場前的鉤子 */
   W._lxpsHeroGetShow = function(list, onDone, opt){
     try{
-      var arr = (list || []).map(function(x){ return typeof x === 'string' ? { name:x } : { name: x.heroName || x.name, tier: x.tier || x._rarityTier, dup: !!x.dup, voidStar: !!x.voidStar, join: !!x.join, label: x.label || '' }; }).filter(function(x){ return x.name; });
+      var arr = (list || []).map(function(x){ return typeof x === 'string' ? { name:x } : { name: x.heroName || x.name, tier: x.tier || x._rarityTier, dup: !!x.dup, voidStar: !!x.voidStar, join: !!x.join, label: x.label || '', ssrPlus: !!x.ssrPlus, noVideo: !!x.noVideo }; }).filter(function(x){ return x.name; });
       if(!arr.length){ if(onDone) onDone(); return false; }
       opt = opt || {};
       /* ★ v5.613.0 一開場就把這批每位的爆發影片依序先下載(十連抽時後面幾位等前面的看完就已經下載好) */
@@ -59396,7 +59406,7 @@ try{ window._getHeroRarity = _getHeroRarity; }catch(_){}
      *   ★ 鐵律 1.232:cute(sd) + premium(fd) 雙版齊備。 */
     try{
       if(typeof HERO_TRAIT !== "undefined" && HERO_TRAIT && !HERO_TRAIT[_PN]){
-        HERO_TRAIT[_PN] = { name:'異界旅人的歇息', icon:'ἰc',
+        HERO_TRAIT[_PN] = { name:'異界旅人的歇息', icon:'💤',
           desc:'休息時額外恢復 1 能量(合計 +2)；且休息的 HP 恢復改為「我方全體」各回復最大HP的 10%(隨天賦升級提升)',
           fd:'來自異界的旅人，連休息都能把力量分給夥伴。主角選擇「休息」時：① 額外恢復 1 能量(原本 +1 → 合計 +2)；② 原本只回自己的 HP 改為「我方全體」一起回復，每人各回復自身最大 HP 的 10%(不可復活·只治療存活的夥伴)。恢復量每升 1 級 +5%(實際數值見「天賦升級視窗」)。天賦被封印時此效果暂停。',
           sd:'主角休息的時候，能量多回 1 點，而且全隊一起回血！' };
@@ -59761,7 +59771,7 @@ function _heroRarityBadge(heroName, cardImgHeight){
     + 'color:' + _color + ';'
     + 'text-shadow:' + (_r === 'UR' ? '0 0 1px #6b3a00,0 0 2px #6b3a00,0 0 6px #ffb300,0 0 12px #ff8c00,0 0 20px rgba(255,120,0,.8)' : _r === 'SSR' ? '0 1px 3px rgba(0,0,0,0.5)' : (_r === 'R' ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 1px rgba(255,255,255,0.6)')) + ';'
     + 'pointer-events:none;text-align:center;'
-    + '">' + _r + _rarStarsHtml(_r).replace('class="lx-rstars"', 'class="lx-rstars lx-rs-' + _r + '"') + '</div>';   /* ★ v5.538.0 徽章下方小星星;v5.543.0 星星依稀有度上色(UR 炫彩、SR 淡黃) */
+    + '">' + ((_r === 'SSR' && window._isProtagHero && window._isProtagHero(heroName) && typeof window._lxpsProtagPlusOn === 'function' && window._lxpsProtagPlusOn()) ? 'SSR+' : _r) + _rarStarsHtml(_r).replace('class="lx-rstars"', 'class="lx-rstars lx-rs-' + _r + '"') + '</div>';   /* ★ v5.538.0 徽章下方小星星;v5.543.0 星星依稀有度上色(UR 炫彩、SR 淡黃) */
 }
 // 把彩虹動畫 keyframes 注入 document(只注一次)
 (function _injectRarityCSS(){
@@ -60773,6 +60783,17 @@ function closeHeroDetail() {
 }
 
 function _renderHeroDetail(name, box) {
+  /* ★ v5.714.0(老師 12-11「主線主角都沒有提升素質點數」)主角覺醒後圖鑑顯示別名「主角‧覺醒」,
+   *   但戰鬥/經驗/素質點/裝備/至寶/寵物一律記在「主角」⇒ 舊版詳情頁用別名當資料鍵:等級顯示 Lv1、看不到素質點,
+   *   在這頁穿的裝備/至寶/寵物、用的經驗書全記到別名,任何戰鬥都吃不到。
+   *   修法:資料一律用「主角」(顯示名照舊用別名);先把別名身上的舊資料併回主角(mainstory.js _lxpsProtagAliasMerge)。 */
+  const _hdViewName = name;
+  try{
+    if(name && name === window._PROTAG_SSR_NAME && window._PROTAG_HERO_NAME && name !== window._PROTAG_HERO_NAME){
+      try{ if(typeof window._lxpsProtagAliasMerge === 'function') window._lxpsProtagAliasMerge(); }catch(_eAm){}
+      name = window._PROTAG_HERO_NAME;
+    }
+  }catch(_eHdAlias){}
   try{ window._pgiLastCodexName = name; }catch(_ePgiN){}   // ★ v4.90.0 主角技能繼承:記住目前圖鑑英雄,關閉繼承面板後即時刷新
   let hd = typeof HERO_DB !== 'undefined' ? HERO_DB[name] : null;
   if(!hd) { box.innerHTML = '<div style="color:#888;font-size:32px;text-align:center;padding:60px;">英雄資料未收錄</div>'; return; }
@@ -60850,7 +60871,7 @@ function _renderHeroDetail(name, box) {
       let _badge = document.getElementById('hero-detail-rarity-badge');
       if(_badge) _badge.remove();
       // 重新建一個(換英雄會切換稀有度)
-      const _badgeHtml = _heroRarityBadge(name, 600);  // 600px 對應字體 60px
+      const _badgeHtml = _heroRarityBadge(_hdViewName, 600);  // 600px 對應字體 60px
       if(_badgeHtml){
         const _tmp = document.createElement('div');
         _tmp.innerHTML = _badgeHtml;
@@ -60872,6 +60893,7 @@ function _renderHeroDetail(name, box) {
   try{ _codexRefreshBurstAnimBtn(name, _heroIsUnlocked); }catch(_){}
   // ★ v5.276.0 — 左側大圖左上(稀有度標籤下方)「✨ 命座」按鈕(一打開就看得到;有可點命星會閃金光)
   try{ if(typeof window._cstCodexSideBtn === 'function') window._cstCodexSideBtn(name, _heroIsUnlocked); }catch(_){}
+  try{ if(typeof window._lxpsProtagPlusBtn === 'function') window._lxpsProtagPlusBtn(name); }catch(_){}   // ★ v5.714.0 主角 SSR+ 學技能按鈕
   // ★ 肖像切換面板：若此英雄有多張肖像則顯示，並標記已解鎖/未解鎖/當前選擇
   try{
     const _sw = document.getElementById('hero-detail-portrait-switcher');
@@ -61031,11 +61053,11 @@ function _renderHeroDetail(name, box) {
      <!-- 左欄：名稱/Lv/EXP + stats + 天賦 -->
      <div class="_hd-colL" style="flex:1 1 420px;min-width:min(100%,380px);display:flex;flex-direction:column;gap:8px;">
       <div style="flex:0 0 auto;">
-        <div data-noscale style="font-size:56px;font-weight:900;color:var(--gold2,#f0c060);margin-bottom:4px;">${(typeof window._heroDisplayName==='function'?window._heroDisplayName(name):name)}${window._lxpsChibiHtml?window._lxpsChibiHtml(name,1.6):''}${!_heroIsUnlocked?'<span style="font-size:24px;color:#888;background:rgba(100,100,100,0.25);border:1.5px solid #666;border-radius:8px;padding:4px 12px;margin-left:14px;vertical-align:middle;">🔒 未收錄</span>':''}${(typeof JAPAN_EXCLUSIVE_HEROES !== 'undefined' && JAPAN_EXCLUSIVE_HEROES.has(name))?'<span style="font-size:22px;color:#ffcc44;background:rgba(255,180,50,0.2);border:1.5px solid rgba(255,200,60,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🗾 日本關卡機率獲得</span>':((typeof EVENT_ONLY_HEROES !== 'undefined' && EVENT_ONLY_HEROES.has(name))?((name==='小力'||name==='幼兒園小孩')?'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🏅 答題獎章獲得</span>':'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🎪 活動獲得</span>'):'')}</div>
+        <div data-noscale style="font-size:56px;font-weight:900;color:var(--gold2,#f0c060);margin-bottom:4px;">${(typeof window._heroDisplayName==='function'?window._heroDisplayName(_hdViewName):_hdViewName)}${window._lxpsChibiHtml?window._lxpsChibiHtml(name,1.6):''}${!_heroIsUnlocked?'<span style="font-size:24px;color:#888;background:rgba(100,100,100,0.25);border:1.5px solid #666;border-radius:8px;padding:4px 12px;margin-left:14px;vertical-align:middle;">🔒 未收錄</span>':''}${(typeof JAPAN_EXCLUSIVE_HEROES !== 'undefined' && JAPAN_EXCLUSIVE_HEROES.has(name))?'<span style="font-size:22px;color:#ffcc44;background:rgba(255,180,50,0.2);border:1.5px solid rgba(255,200,60,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🗾 日本關卡機率獲得</span>':((typeof EVENT_ONLY_HEROES !== 'undefined' && EVENT_ONLY_HEROES.has(name))?((name==='小力'||name==='幼兒園小孩')?'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🏅 答題獎章獲得</span>':'<span style="font-size:22px;color:#ff99cc;background:rgba(255,100,180,0.2);border:1.5px solid rgba(255,120,180,0.6);border-radius:8px;padding:4px 12px;margin-left:10px;vertical-align:middle;letter-spacing:1px;font-weight:700;">🎪 活動獲得</span>'):'')}</div>
         ${(() => {
           // ★ v3.13.87 — 詳情頁稀有度來源標籤:UR=成績特優獎勵 / R=初始校園英雄(排除答題獎章的小力/幼兒園)
           try{
-            const _rr = (typeof _getHeroRarity === 'function') ? _getHeroRarity(name) : null;
+            const _rr = (typeof _getHeroRarity === 'function') ? _getHeroRarity(_hdViewName) : null;
             const _isEvt = (typeof EVENT_ONLY_HEROES !== 'undefined' && EVENT_ONLY_HEROES.has && EVENT_ONLY_HEROES.has(name));
             const _isStu = (window._STUDENT_DESIGNED_HERO_SET && window._STUDENT_DESIGNED_HERO_SET.has(name));
             const _jp = (typeof JAPAN_EXCLUSIVE_HEROES !== 'undefined' && JAPAN_EXCLUSIVE_HEROES.has && JAPAN_EXCLUSIVE_HEROES.has(name));
@@ -91126,7 +91148,7 @@ function makeRadar(dims, size) {
   var W = window;
   W._CST_ADMIN_ONLY = false;           /* ★ v5.274.0(老師 2026-10-17 13:45「正式開放命星」)全體開放;要退回測試期改回 true(單一開關) */
   W._CST_RESET_COST = 5000;            /* 重置星圖收的知識幣(老師 2026-10-15 裁定 5000;原預設 1000) */
-  W._CST_PROTAG_CHAPTERS = ['ch3', 'ch6', 'ch7'];   /* 主角命星:依序第 1、2、3 顆(★ v5.290.0 第七章給第 3 顆;舊值備查 ['ch3', 'ch6']) */
+  W._CST_PROTAG_CHAPTERS = ['ch3', 'ch6', 'ch7', 'ch9', 'ch11', 'ch12'];   /* 主角命星:依序第 1~6 顆(★ v5.714.0 老師 12-10「一到十二章後主角命星剛好全部覺醒」⇒ 第九/十一/十二章給第 4/5/6 顆;舊值備查 ['ch3', 'ch6', 'ch7']、['ch3', 'ch6']) */
   W._CST_MAX = 6;
   var SLOTS = ['t1', 't2', 's1', 's2', 'b1', 'b2'];
   var PRE = { t2:'t1', s2:'s1', b2:'b1' };
@@ -91430,6 +91452,7 @@ function makeRadar(dims, size) {
         }
       }
     }catch(_){}
+    try{ if(_isProtag(k) && W._cstLit(k).length >= 6 && typeof W._lxpsProtagPlusCheck === 'function') setTimeout(function(){ try{ W._lxpsProtagPlusCheck(); }catch(_){} }, 1200); }catch(_ePp){}   /* ★ v5.714.0 主角六命全亮 ⇒ 全畫面「突破 SSR+」(只演一次) */
     return { ok:true };
   };
 
@@ -92019,6 +92042,7 @@ function makeRadar(dims, size) {
     var _remote = Object.prototype.hasOwnProperty.call(h, '_cstRemote');
     if(!_remote && _isProtag(k) && !_awakened()) return;
     var lit = _remote ? (W._cstSnapLit(h._cstRemote, h.name) || []) : W._cstLit(k);
+    try{ if(!_remote && _isProtag(k) && lit.length >= 6 && typeof W._lxpsProtagPlusApply === 'function') W._lxpsProtagPlusApply(h); }catch(_ePp){}   /* ★ v5.714.0 主角 SSR+:六命全亮 ⇒ 技能一/二換成學會的技能(鬥技場不走這支) */
     if(!lit.length){ h._cst = null; return; }
     var cst = { k:k, lit:{}, n:lit.length, src:(_remote ? 'teammate' : 'cst') };
     lit.forEach(function(s){ cst.lit[s] = 1; });
@@ -92435,8 +92459,8 @@ function makeRadar(dims, size) {
     var canLight = _ready() && (!_isProtag(k) || _awakened());
     var protagNote = '';
     if(_isProtag(k)){
-      protagNote = '<div class="cst-stat" style="color:#ffcf8a;">' + _T('主角的命星要靠主線劇情拿:第三、六、七章各 1 顆,第 4～6 顆之後的章節開放。' + (_awakened() ? '' : '(覺醒後才能點亮)'),
-        '主角命星僅由主線大章節取得:第三、六、七章通關各 1 顆;第 4～6 顆於之後的章節開放。' + (_awakened() ? '' : '(覺醒後才能點亮)')) + '</div>';
+      protagNote = '<div class="cst-stat" style="color:#ffcf8a;">' + _T('主角的命星要靠主線劇情拿:第三、六、七、九、十一、十二章各 1 顆,一到十二章打完 6 顆全滿!' + (_awakened() ? '' : '(覺醒後才能點亮)'),
+        '主角命星僅由主線大章節取得:第三、六、七、九、十一、十二章通關各 1 顆(共 6 顆)。' + (_awakened() ? '' : '(覺醒後才能點亮)')) + '</div>';
     }
     var html = '<div class="cst-card" role="dialog" aria-modal="true">'
       + '<button type="button" class="cst-x" data-cst-act="close" aria-label="關閉">✕</button>'

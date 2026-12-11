@@ -1318,6 +1318,7 @@ window._dotPct = function(target, kind, strong){
 window._wbDotFixed = function(h, kind, strong){
   try{
     if(!(typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(h))) return 0;
+    if(typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory') return 0;   // ★ v5.714.0 主線第十二章劇情版龍王血量是星級平衡後的小數字 ⇒ 不用世界 BOSS 的固定 1500/3000(改回一般 % 計算)
     if(kind === 'poison' && h && h.name === '山岳地龍王') return 0;
     return strong ? 3000 : 1500;
   }catch(_){ return 0; }
@@ -31449,6 +31450,12 @@ window._cstClT2Vault = function(cl){   // 埃及豔后 t2 前半:蛇瞳魅影減
     if(g > 0) log('✨ [' + cl.name + '] 命星:尼羅寶庫!偷來的能量收進寶庫,我方能量 +1(本回合不能用來施放極限爆發)');
   }catch(_){}
 };
+/* ★ v5.714.0(老師 12-10「降低豔后回血能力(劇情中)」)—— 只有「主線劇情戰 + 豔后在敵方」時蛇與蜜回 15%;
+ *   冒險關卡、鬥技場、學生自己的豔后一律維持 35%。 */
+window._lxpsCleoHealRatio = function(a){
+  try{ if(a && a.side === 'p2' && typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory') return 0.15; }catch(_){}
+  return 0.35;
+};
 window._cstClS2 = function(a){   // 埃及豔后 s2「聖蛇反噬星」:蛇與蜜為每名友方消除 1 個不利狀態,轉移給特技最高的對手(強力→普通)
   try{
     if(!a || !window._cstHasN(a,'s2','埃及豔后')) return;
@@ -35644,7 +35651,8 @@ function _wbContribUid(opts){
         if(!h || !(h.hp > 0)) return;
         var r = rs[i];
         var def = (typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(h)) ? Math.min(0.6, (h.atk || 0) * 0.01) : 0;
-        var hp = Math.max(1, Math.round(budget * r / sumR * (1 - def)));   // 王自帶的攻擊值減傷越高,血量越少,讓實際要打的量一樣
+        var hp = Math.max(1, Math.round(budget * r / sumR * (1 - def)));
+        if(h._sbHpMul > 0) hp = Math.max(1, Math.round(hp * h._sbHpMul));   // ★ v5.714.0 主線個別敵人血量微調(第十二章劇情版龍王)   // 王自帶的攻擊值減傷越高,血量越少,讓實際要打的量一樣
         h.hp = hp; h.curHp = hp;
         h._sb = { s: s, f: fD * dm, r: r, atk: Math.max(1, h.atk || 1), sp: Math.max(1, h.sp || 1) };
       });
@@ -48248,10 +48256,11 @@ function execSkill(a, sk, cost, stype){
   }
   else if(n==='蛇與蜜'){
     const _alliesSH = G[a.side].filter(x=>x.curHp>0);
-    log(`🐍 [${a.name}] 蛇與蜜!以聖蛇蜂蜜祝福全體同伴(回 35%HP + 特技+50% 共 2 回合)!`);
+    const _shR = window._lxpsCleoHealRatio(a);   // ★ v5.714.0 主線劇情敵方豔后回血 35%→15%
+    log(`🐍 [${a.name}] 蛇與蜜!以聖蛇蜂蜜祝福全體同伴(回 ${Math.round(_shR*100)}%HP + 特技+50% 共 2 回合)!`);
     try{ playSkillFX('蛇與蜜',a,_alliesSH); }catch(_){}
     try{ bannerFX(a,'🍯 蛇與蜜','#ddaa44',900); }catch(_){}
-    _alliesSH.forEach(f=>{ if(f.curHp>0){ f.curHp=Math.min(f.hp,f.curHp+_healCurseGate(f, Math.floor((f.hp||0)*0.35))); if(!f.buffs)f.buffs=[]; f.buffs=f.buffs.filter(b=>b.type!=='strengthened'); f.buffs.push({type:'strengthened',dur:2,val:50}); renderCard(f); } });
+    _alliesSH.forEach(f=>{ if(f.curHp>0){ f.curHp=Math.min(f.hp,f.curHp+_healCurseGate(f, Math.floor((f.hp||0)*_shR))); if(!f.buffs)f.buffs=[]; f.buffs=f.buffs.filter(b=>b.type!=='strengthened'); f.buffs.push({type:'strengthened',dur:2,val:50}); renderCard(f); } });
     try{ window._cstClS2(a); }catch(_eCstClS2){}   // ✨ v5.266.0 命星 埃及豔后 s2「聖蛇反噬星」
     endAction(a, cost);
   }
@@ -62983,7 +62992,8 @@ G.p1.concat(G.p2).forEach(h=>{
     //   設計:不論裝備卡/物品卡/戰場卡,世界 BOSS 戰時 p2 一律直接 sell→ 能量,
     //         不裝備到 BOSS、不放進 inv2(BOSS 本來就不應該有資源系統)
     //   注意:其他關卡(冒險、貓空、日本等)不受影響,p2 仍會抽裝備裝給自己 → 走原邏輯
-    const _isWbBossBattle = (typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss');
+    const _isWbBossBattle = (typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss')
+      || (typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory' && G.p2.some(function(h){ return h && typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(h); }));   // ★ v5.714.0 主線第十二章劇情版龍王也不帶寵物(鱟回血會讓戰鬥打不完)
     if(_isWbBossBattle){
       // 世界 BOSS 戰:全部換能量
       const _sellAmt = _p2Card.sell || 3;
@@ -65862,8 +65872,9 @@ function aiUseSkill(a,sk,cost,pref){
   else if(n==='魅惑之吻'){ // 埃及豔后 S1:特技200%單體+魅惑2回
     if(t){ doDmg(t,Math.max(1,Math.floor(spv(a)*2.0)),{actor:a,isSkill:true,element:'dark'}); if(t.curHp>0){ addStatus(t,'charm',2); try{ if(window._cstHasN(a,'s1','埃及豔后')){ const _cstClChA = (t.status || []).find(function(s){ return s && s.type === 'charm'; }); if(_cstClChA) _cstClChA._cstClKiss = 1; } }catch(_eCstClS1mA){} try{bannerFX(t,'💋 魅惑!','#ff66cc',900);}catch(_){} } }
   }
-  else if(n==='蛇與蜜'){ // 埃及豔后 S2:友方全體回35%HP+特技+50% 2回
-    allies.forEach(f=>{ if(f.curHp>0){ f.curHp=Math.min(f.hp,f.curHp+_healCurseGate(f, Math.floor(f.hp*0.35))); f.buffs=f.buffs.filter(b=>b.type!=='strengthened'); f.buffs.push({type:'strengthened',dur:2,val:50}); } });
+  else if(n==='蛇與蜜'){ // 埃及豔后 S2:友方全體回35%HP+特技+50% 2回(★ v5.714.0 主線劇情敵方 15%)
+    const _shRa = window._lxpsCleoHealRatio(a);
+    allies.forEach(f=>{ if(f.curHp>0){ f.curHp=Math.min(f.hp,f.curHp+_healCurseGate(f, Math.floor(f.hp*_shRa))); f.buffs=f.buffs.filter(b=>b.type!=='strengthened'); f.buffs.push({type:'strengthened',dur:2,val:50}); } });
     try{ window._cstClS2(a); }catch(_eCstClS2a){}   // ✨ v5.266.0 命星 埃及豔后 s2(AI)
   }
   // ★★★ v3.15.3 — 沙漠路邊小怪 ×2(AI-only;鐵律1.128 怪物只需 aiUseSkill) ★★★
@@ -78190,7 +78201,7 @@ function _restEffects(a){
           doHeal(_pgT, _pgAmt, { actor:a, _healSrc:a, isHeal:true, isPctHeal:true, noDice:true, noWarhorn:true });
           _pgHealed++;
         }
-        log('ἰc [' + a.name + '] 異界旅人的歇息：恢復 2 能量，並讓我方全體('
+        log('💤 [' + a.name + '] 異界旅人的歇息：恢復 2 能量，並讓我方全體('
           + _pgHealed + ' 人)各恢復最大HP的 ' + Math.round(_pgPct * 100) + '%！');
         try{ bannerFX(a, '全體恢復！', '#7ab8ff', 900); }catch(_){}
         try{
@@ -94759,7 +94770,19 @@ window._FM_DEFS = {
     var c = cfg();
     W._lxpsRsvArmed = (c && c.heroes.length) ? { stage: _adventureStage, uid: uid() } : null;
   }
+  /* ★ v5.714.0 主線劇情戰「後衛隊伍」(老師 12-10 第十章:後衛派出豔后剋星動物學家)
+   *   mainstory.js 開戰前設 W._lxpsRsvStory = { names:[…], build:function(name, i){ return 英雄; } },結算時清掉。
+   *   只在 _adventureStage==='mainstory' 生效;不讀/不寫學生自己的後備設定(_lxpsRsvCfg)、不上雲、不影響冒險關卡。 */
+  function story(){
+    try{
+      var st = W._lxpsRsvStory;
+      if(!st || !Array.isArray(st.names) || !st.names.length || typeof st.build !== 'function') return null;
+      if(typeof _adventureStage === 'undefined' || _adventureStage !== 'mainstory' || !stageOk()) return null;
+      return st;
+    }catch(_){ return null; }
+  }
   function armed(){
+    if(story()) return true;
     var a = W._lxpsRsvArmed;
     if(!a || !stageOk()) return false;
     if(a.uid !== uid() || a.stage !== _adventureStage) return false;
@@ -94843,11 +94866,19 @@ window._FM_DEFS = {
       if(!Array.isArray(G.p1) || !G.p1.length || !G.p1.every(function(h){ return !h || h.curHp <= 0; })) return false;
       if(G.p1.some(function(h){ return h && h._rsvRear; })) return false;          // 已經是後衛
       if(!Array.isArray(G.p2) || !G.p2.some(function(h){ return h && h.curHp > 0; })) return false;
-      var al = allowedSet(), fnm = G.p1.map(function(h){ return h && h.name; });
-      var names = cfg().heroes.filter(function(n, i, a){ return al[n] && fnm.indexOf(n) < 0 && a.indexOf(n) === i; }).slice(0, 4);
-      if(!names.length) return false;
-      var team = [];
-      names.forEach(function(n, i){ try{ team.push(buildHero(n, i)); }catch(e){ console.warn('[後備隊伍] 建立失敗', n, e); } });
+      var st = story(), fnm = G.p1.map(function(h){ return h && h.name; });
+      var names, team = [];
+      if(st){
+        names = st.names.filter(function(n, i, a){ return fnm.indexOf(n) < 0 && a.indexOf(n) === i; }).slice(0, 4);
+        if(!names.length) return false;
+        names.forEach(function(n, i){ try{ var h = st.build(n, i); if(h){ h._rsvRear = true; team.push(h); } }catch(e){ console.warn('[後備隊伍 主線] 建立失敗', n, e); } });
+        names = team.map(function(h){ return h._displayName || h.name; });
+      } else {
+        var al = allowedSet();
+        names = cfg().heroes.filter(function(n, i, a){ return al[n] && fnm.indexOf(n) < 0 && a.indexOf(n) === i; }).slice(0, 4);
+        if(!names.length) return false;
+        names.forEach(function(n, i){ try{ team.push(buildHero(n, i)); }catch(e){ console.warn('[後備隊伍] 建立失敗', n, e); } });
+      }
       if(!team.length) return false;
       _busy = true;
       try{ clearTurnTimer(); }catch(_){}
@@ -94886,7 +94917,7 @@ window._FM_DEFS = {
   }
   function phaseTag(){
     try{
-      if(!stageOk() || !W._lxpsRsvArmed || typeof G === 'undefined' || !G || !Array.isArray(G.p1)) return '';
+      if(!stageOk() || !(story() || W._lxpsRsvArmed) || typeof G === 'undefined' || !G || !Array.isArray(G.p1)) return '';
       css();
       var r = G.p1.some(function(h){ return h && h._rsvRear; });
       return '<span class="rsv-phase ' + (r ? 'r' : 'f') + '">' + (r ? '後衛' : '前鋒') + '</span>';
