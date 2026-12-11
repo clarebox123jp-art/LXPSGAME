@@ -54950,7 +54950,7 @@ const SKILL_UPGRADE_DEF = {
   '機械熱能劍（斬）': { cat:'dmg', label:'技能傷害', first:1 },
   '機械熱能劍（刺）': { cat:'dmg', label:'技能傷害', first:1 },
   '黏住他':       { cat:'dmg', label:'技能傷害', first:1 },
-  '分身':         { cat:'no_upgrade', label:'固定效果(不可升級):召喚2隻史萊姆分身3回合(各有本體40%能力)' },
+  '分身':         { cat:'no_upgrade', label:'固定效果(不可升級):召喚2隻史萊姆分身3回合(HP 為本體40%、攻擊為本體60%)' },
   '彩虹花計':     { cat:'dmg', label:'技能傷害', first:1 },
   '獎狀太亮了！': { cat:'dmg', label:'技能傷害', first:1 },
   '赤焰鐵拳':     { cat:'dmg', label:'技能傷害', first:1 },

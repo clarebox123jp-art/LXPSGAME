@@ -1922,13 +1922,13 @@ function b4Pure(ent,ty){const w=S0.team.find(t=>t.k==='wood'&&t.alive);if(!w||Ma
 /* ===== 第五批 v5.739.0（2026-12-11）學生設計 SSR 五位：蒸氣龐克未來機械人／史萊姆人／科展小組／血紅戰甲／釘子手 =====
    能力值照 hero_db.js 的 _STU5；技能是主遊戲同名技能改成迷宮即時版（1 回合＝R 秒）。獨特機制：
    steam 蒸氣壓力計(放技能+30、受傷+10，滿 100 過熱排氣)、slimeman 史萊姆分身(替本體擋攻擊、被打倒分裂一次、爆發合體斬)、
-   sci 研究進度(全隊每放 1 次技能+1，滿 5 發表作品；爆發＝隊友依序放 40% 威力的爆發)、crimson 冷卻休眠＋血雨天氣、nail 釘痕(爆發全部敲進去) */
+   sci 研究進度(全隊每放 1 次技能+1，滿 5 發表作品；爆發＝隨機 2 位隊友依序放 40% 威力的爆發)、crimson 冷卻休眠＋血雨天氣、nail 釘痕(爆發全部敲進去) */
 Object.assign(HD,{
- steam:{n:'蒸氣龐克未來機械人',cls:'m',hp:78,atk:22,sp:4,spd:14,melee:1,s1:{n:'機械熱能劍（斬）',c:4,d:'衝上前用燒紅的熱能劍一斬：攻擊 240% 火屬性傷害 1 名敵人（蒸氣壓力 +30）'},s2:{n:'機械熱能劍（刺）',c:3,d:'快刺：攻擊 150% 火屬性傷害 1 名敵人並燃燒 3 回合（蒸氣壓力 +30）'},bu:{n:'機械神形態',d:'攻擊 300% 打 1 名敵人（BOSS ×1.5），變身 3 回合：造成傷害 +25%、受到傷害 -25%'},tal:'蒸氣壓力計：放技能 +30、受傷 +10，滿 100 自動「過熱排氣」——附近敵人受攻擊 70% 火傷，並解除自己 1 個不利'},
- slimeman:{n:'史萊姆人',cls:'m',hp:78,atk:20,sp:6,spd:14,melee:1,s1:{n:'黏住他',c:4,d:'甩出史萊姆：攻擊 200% 草屬性傷害 1 名敵人，暈眩 1 回合＋緩速 2 回合'},s2:{n:'分身',c:6,d:'「啵！啵！」跳出 2 隻史萊姆分身 3 回合（各有本體 40% 血量與攻擊），會替本體擋攻擊；分身被打倒時分裂成 2 隻小史萊姆（每場 1 次）'},bu:{n:'大刀揮砍',d:'攻擊 400% 打 1 名敵人並暈眩 1 回合；場上每隻分身衝回大刀合體，傷害 +50%'},tal:'史萊姆狂熱：受到攻擊時 20% 機率把攻擊者黏住（緩速 1 回合）'},
- sci:{n:'科展小組',cls:'r',hp:73,atk:6,sp:24,spd:14,melee:0,s1:{n:'彩虹花計',c:5,d:'彩虹光：特技 80% 光屬性傷害範圍內全部敵人，各 40% 機率暈眩 1 回合'},s2:{n:'獎狀太亮了！',c:4,d:'金光獎狀：特技 200% 光屬性傷害 1 名敵人並失明 2 回合，研究進度多 +1'},bu:{n:'團隊合作獎',d:'「喀嚓！」其他隊友依序各放一次自己的爆發（威力 40%），之後科展小組累倒 1 回合'},tal:'真知力行：全隊每放 1 次技能研究進度 +1，滿 5 格隨機發表作品——彩虹稜鏡（全隊攻擊 +30%）、貓咪雲（全隊護盾）、貓咪大樓（全隊受傷 -15%）'},
- crimson:{n:'血紅戰甲',cls:'m',hp:65,atk:30,sp:4,spd:16,melee:1,s1:{n:'赤焰鐵拳',c:4,d:'纏著紅色電光的鐵拳：攻擊 200% 火屬性傷害 1 名敵人並燃燒 3 回合'},s2:{n:'血祭波動',c:5,d:'攻擊 380% 火屬性波動打 1 名敵人；之後「冷卻休眠」1 回合：無敵但不能出手'},bu:{n:'血雨風暴',d:'攻擊 280% 火屬性傷害範圍內全部敵人，下起「血雨」3 回合：全隊傷害 +20%、受傷 -15%、每回合回 5% 血'},tal:'血紅核心：造成的傷害 +20%；血量低於一半時再 +15%'},
- nail:{n:'釘子手',cls:'c',hp:68,atk:28,sp:4,spd:16,melee:0,s1:{n:'釘子大炮',c:3,d:'「砰砰砰」連射 3 發：每發攻擊 70% 打隨機敵人、留 1 根釘痕、30% 機率出血 2 回合'},s2:{n:'釘子手',c:4,d:'「叮！叮！」攻擊 110% 連打 1 名敵人 2 下，必定出血 2 回合，留 2 根釘痕'},bu:{n:'超大鐵鎚',d:'攻擊 250% 一鎚敲下，再把那名敵人身上的釘痕全部敲進去：每根追加攻擊 40%（最多 6 根）'},tal:'火工鍛釘：對出血中的敵人傷害 +20%；釘子命中留下釘痕（每名敵人最多 6 根）'}
+ steam:{n:'蒸氣龐克未來機械人',cls:'m',hp:78,atk:22,sp:4,spd:14,melee:1,s1:{n:'機械熱能劍（斬）',c:4,d:'衝上前用燒紅的熱能劍一斬：攻擊 320% 火屬性傷害 1 名敵人（蒸氣壓力 +30）'},s2:{n:'機械熱能劍（刺）',c:3,d:'快刺：攻擊 150% 火屬性傷害 1 名敵人並燃燒 3 回合（蒸氣壓力 +30）'},bu:{n:'機械神形態',d:'攻擊 550% 打 1 名敵人（BOSS ×1.5），變身 3 回合：造成傷害 +25%、受到傷害 -25%'},tal:'蒸氣壓力計：放技能 +30、受傷 +10，滿 100 自動「過熱排氣」——附近敵人受攻擊 70% 火傷，並解除自己 1 個不利'},
+ slimeman:{n:'史萊姆人',cls:'m',hp:78,atk:20,sp:6,spd:14,melee:1,s1:{n:'黏住他',c:4,d:'甩出史萊姆：攻擊 200% 草屬性傷害 1 名敵人，暈眩 1 回合'},s2:{n:'分身',c:6,d:'「啵！啵！」跳出 2 隻史萊姆分身 3 回合（各有本體 40% 血量、60% 攻擊），會替本體擋攻擊；分身被打倒時分裂成 2 隻小史萊姆（每場 1 次）'},bu:{n:'大刀揮砍',d:'攻擊 400% 打 1 名敵人並暈眩 1 回合；場上每隻分身衝回大刀合體，傷害 +50%'},tal:'史萊姆狂熱：受到攻擊時 20% 機率把攻擊者黏住（緩速 1 回合）'},
+ sci:{n:'科展小組',cls:'r',hp:73,atk:6,sp:24,spd:14,melee:0,s1:{n:'彩虹花計',c:5,d:'彩虹光：特技 100% 光屬性傷害範圍內全部敵人，各 60% 機率暈眩 1 回合'},s2:{n:'獎狀太亮了！',c:4,d:'金光獎狀：特技 200% 光屬性傷害 1 名敵人並失明 2 回合，研究進度多 +1'},bu:{n:'團隊合作獎',d:'「喀嚓！」隨機 2 位隊友依序各放一次自己的爆發（威力 40%，全隊復活／秒殺小怪類不算），之後科展小組累倒 1 回合'},tal:'真知力行：全隊每放 1 次技能研究進度 +1，滿 5 格隨機發表作品——彩虹稜鏡（全隊攻擊 +30%）、貓咪雲（全隊護盾）、貓咪大樓（全隊受傷 -15%）'},
+ crimson:{n:'血紅戰甲',cls:'m',hp:65,atk:30,sp:4,spd:16,melee:1,s1:{n:'赤焰鐵拳',c:4,d:'纏著紅色電光的鐵拳：攻擊 200% 火屬性傷害 1 名敵人並燃燒 3 回合'},s2:{n:'血祭波動',c:5,d:'攻擊 600% 火屬性波動打 1 名敵人；之後「冷卻休眠」1 回合：無敵但不能出手'},bu:{n:'血雨風暴',d:'攻擊 200% 火屬性傷害範圍內全部敵人，下起「血雨」2 回合：全隊傷害 +20%、受傷 -15%、每回合回 5% 血'},tal:'血紅核心：造成的傷害 +20%；血量低於一半時再 +15%'},
+ nail:{n:'釘子手',cls:'c',hp:68,atk:28,sp:4,spd:16,melee:0,s1:{n:'釘子大炮',c:3,d:'「砰砰砰」連射 3 發：每發攻擊 70% 打隨機敵人、留 1 根釘痕、30% 機率出血 2 回合'},s2:{n:'釘子手',c:4,d:'「叮！叮！」攻擊 140% 連打 1 名敵人 2 下，必定出血 2 回合，留 2 根釘痕'},bu:{n:'超大鐵鎚',d:'攻擊 700% 一鎚敲下，再把那名敵人身上的釘痕全部敲進去：每根追加攻擊 30%（最多 6 根）'},tal:'火工鍛釘：對出血中的敵人傷害 +20%；釘子命中留下釘痕（每名敵人最多 6 根）'}
 });
 const B5_KEYS=['steam','slimeman','sci','crimson','nail'];
 function b5Gauge(h,v){if(h.k!=='steam')return;h.steam=Math.min(100,(h.steam||0)+v);if(h.steam<100)return;h.steam=0;
@@ -1937,39 +1937,40 @@ function b5Gauge(h,v){if(h.k!=='steam')return;h.steam=Math.min(100,(h.steam||0)+
  for(let i=0;i<8;i++)fx({k:'poof',x:S0.x+Math.cos(i*.8)*40,y:S0.y-30+Math.sin(i*.8)*20,c:'#e8e8e8'});addTxt(S0.x,S0.y-130,'♨️ 過熱排氣！','#ffb060',1)}
 function b5Bleed(e,rounds){if(!e||e.hp<=0)return;addSt(e,'poison',rounds,0,{per:Math.max(1,e.mh*(e.boss||e.el?.015:.03)/5)});e.bleedT=time+rounds*R;addTxt(e.x,e.y-100,'出血','#c33')}
 function b5Nail(e,n){if(!e||e.hp<=0)return;e.nails=Math.min(6,(e.nails||0)+n)}
-function b5Slime(n,pct,sec,small){if(!S0.slimes)S0.slimes=[];const h=mzHas('slimeman',1)||hero();for(let i=0;i<n;i++){const a=Math.random()*6.28;
- S0.slimes.push({x:S0.x+Math.cos(a)*50,y:S0.y+Math.sin(a)*30,t:sec,max:sec,hp:Math.round(h.mh*pct),mh:Math.round(h.mh*pct),atk:h.d.atk*pct,cd:.4+i*.3,small:small?1:0,ph:Math.random()*6})}
+function b5Slime(n,pct,sec,small,atkPct){if(!S0.slimes)S0.slimes=[];const h=mzHas('slimeman',1)||hero();for(let i=0;i<n;i++){const a=Math.random()*6.28;
+ S0.slimes.push({x:S0.x+Math.cos(a)*50,y:S0.y+Math.sin(a)*30,t:sec,max:sec,hp:Math.round(h.mh*pct),mh:Math.round(h.mh*pct),atk:h.d.atk*(atkPct||pct),cd:.4+i*.3,small:small?1:0,ph:Math.random()*6})}
  fx({k:'ring',x:S0.x,y:S0.y-20,r:40,c:'#8fe07a'})}
+const B5_CHAIN_EX=['電腦老師','青炎龍王','巨蟹星神','處女星神','救醫馬','水狐','聖冥法師','科學發明家','法老王','天神宙斯','超鬼神王','死神','鋁合金暴龍'];   /* ★ v5.739.0 老師 12-11:團隊合作獎只隨機喚發 2 位,全隊復活/秒殺小怪類不喚發 */
 Object.assign(SK,{
- steam:{s1(h){const t=needT(300);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.12,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*2.4*SKM,{skill:1});fx({k:'slash',x:t.x,y:t.y-30,a:-.6,c:'#ff8a3c'});fx({k:'spark',x:t.x,y:t.y-30,c:'#ffd27a'})}}});addTxt(S0.x,S0.y-118,'⚙️🔥 熱能劍・斬！','#ff8a3c')},
+ steam:{s1(h){const t=needT(300);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.12,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*3.2*SKM,{skill:1});fx({k:'slash',x:t.x,y:t.y-30,a:-.6,c:'#ff8a3c'});fx({k:'spark',x:t.x,y:t.y-30,c:'#ffd27a'})}}});addTxt(S0.x,S0.y-118,'⚙️🔥 熱能劍・斬！','#ff8a3c')},
   s2(h){const t=needT(280);if(!t)return false;b3Dash(t);S0.sched.push({t:.1,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*1.5*SKM,{skill:1});addSt(t,'burn',3);fx({k:'line',x:t.x-50*S0.face,y:t.y-32,a:S0.face>0?0:Math.PI,len:90,c:'#ffb060',life:.25})}}});addTxt(S0.x,S0.y-118,'⚙️🔥 熱能劍・刺！','#ffb060')},
-  bu(h){const t=needT(340);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,1);h.mechGod=time+3*R;S0.sched.push({t:.25,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*3*SKM*(t.boss?1.5:1),{skill:1,crit:true});areaFx(t.x,t.y,80,'#ffb060');shake=10}}});
+  bu(h){const t=needT(340);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,1);h.mechGod=time+3*R;S0.sched.push({t:.25,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*5.5*SKM*(t.boss?1.5:1),{skill:1,crit:true});areaFx(t.x,t.y,80,'#ffb060');shake=10}}});
    for(let i=0;i<6;i++)fx({k:'spark',x:S0.x+Math.cos(i)*36,y:S0.y-40+Math.sin(i)*24,c:'#ffd27a'});addTxt(S0.x,S0.y-130,'🤖 機械神形態！','#ffb060',1)}},
  slimeman:{s1(h){const t=needT(300);if(!t)return false;faceTo(t);S0.proj.push({x:S0.x,y:S0.y-40,vx:0,vy:0,r:14,own:'p',dmg:h.d.atk*2*SKM,o:{skill:1},c:'#7ee06a',life:1.2,tg:t,homing:1,big:1});
-   S0.sched.push({t:.3,f:()=>{if(t.hp>0){addSt(t,'stun',1);addSt(t,'slow',2);fx({k:'poof',x:t.x,y:t.y-30,c:'#7ee06a'})}}});addTxt(S0.x,S0.y-118,'🟢 黏住他！','#7ee06a')},
-  s2(h){S0.slimes=(S0.slimes||[]).filter(s=>s.small);b5Slime(2,.4,3*R,0);addTxt(S0.x,S0.y-118,'🟢🟢 啵！啵！分身！','#7ee06a')},
+   S0.sched.push({t:.3,f:()=>{if(t.hp>0){addSt(t,'stun',1);fx({k:'poof',x:t.x,y:t.y-30,c:'#7ee06a'})}}});addTxt(S0.x,S0.y-118,'🟢 黏住他！','#7ee06a')},
+  s2(h){S0.slimes=(S0.slimes||[]).filter(s=>s.small);b5Slime(2,.4,3*R,0,.6);addTxt(S0.x,S0.y-118,'🟢🟢 啵！啵！分身！','#7ee06a')},
   bu(h){const t=needT(320);if(!t)return false;b3Dash(t);S0.iv=Math.max(S0.iv,1);const n=(S0.slimes||[]).length;(S0.slimes||[]).forEach(s=>fx({k:'line',x:s.x,y:s.y-20,a:Math.atan2(t.y-s.y,t.x-s.x),len:dist(s.x,s.y,t.x,t.y),c:'#7ee06a',life:.3}));S0.slimes=[];
    S0.sched.push({t:.3,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*4*SKM*(1+.5*n),{skill:1});strongCtrl(t,'stun',1);fx({k:'slash',x:t.x,y:t.y-30,a:.4,c:'#7ee06a'});areaFx(t.x,t.y,70,'#7ee06a');shake=10}}});
    addTxt(S0.x,S0.y-130,n?'🟢🗡️ 合體斬！×'+n:'🟢🗡️ 大刀揮砍！','#7ee06a',1)}},
- sci:{s1(h){const es=areaEs(360,'#ffe08a');if(!es)return false;es.forEach((e,i)=>{dmgEnemy(e,h.d.sp*.8*SKM,{skill:1});if(Math.random()<.4)addSt(e,'stun',1)});
+ sci:{s1(h){const es=areaEs(360,'#ffe08a');if(!es)return false;es.forEach((e,i)=>{dmgEnemy(e,h.d.sp*1*SKM,{skill:1});if(Math.random()<.6)addSt(e,'stun',1)});
    ['#ff6b6b','#ffb15c','#ffe86a','#7ee06a','#6cc8ff','#b48cff'].forEach((c,i)=>fx({k:'ring',x:S0.x,y:S0.y-30,r:60+i*22,c}));addTxt(S0.x,S0.y-118,'🌈 彩虹花計！','#ffe08a')},
   s2(h){const t=needT(460);if(!t)return false;bolt(t,h.d.sp*2*SKM,{skill:1},'#fff3a8',e=>{addSt(e,'blind',2);fx({k:'burst',x:e.x,y:e.y-40,c:'#fff3a8'})},1);b5Research(1);addTxt(S0.x,S0.y-118,'🏅 獎狀太亮了！','#fff3a8')},
-  bu(h){const others=[];S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&SK[t.k]&&SK[t.k].bu&&t.k!=='sci')others.push(i)});
+  bu(h){const others=[];S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&SK[t.k]&&SK[t.k].bu&&t.k!=='sci'&&B5_CHAIN_EX.indexOf(t.d.n)<0)others.push(i)});while(others.length>2)others.splice(Math.floor(Math.random()*others.length),1);
    fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffffff'});addTxt(S0.x,S0.y-130,'🏆📸 團隊合作獎！','#ffe08a',1);
    others.forEach((i,j)=>S0.sched.push({t:.35+j*.55,f:()=>{const t=S0.team[i];if(!t||!t.alive)return;S0.chainT=time+1.6;try{withActor(i,()=>SK[t.k].bu(t))}catch(err){console.warn(err)}addTxt(S0.x,S0.y-150,'📸 '+t.d.n+'：'+t.d.bu.n,'#ffe08a',1)}}));
    S0.sched.push({t:.4+others.length*.55,f:()=>{if(h.alive){h.st.rest={t:R,max:R};addTxt(S0.x,S0.y-110,'科展小組累倒了（休息 10 秒）','#aaa')}}})}},
  crimson:{s1(h){const t=needT(300);if(!t)return false;b3Dash(t);S0.sched.push({t:.12,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*2*SKM,{skill:1});addSt(t,'burn',3);fx({k:'spark',x:t.x,y:t.y-30,c:'#ff3a3a'});fx({k:'ring',x:t.x,y:t.y-30,r:30,c:'#ff5050'})}}});addTxt(S0.x,S0.y-118,'🦾🔥 赤焰鐵拳！','#ff5050')},
   s2(h){const t=needT(380);if(!t)return false;faceTo(t);fx({k:'line',x:S0.x,y:S0.y-34,a:Math.atan2(t.y-30-(S0.y-34),t.x-S0.x),len:dist(S0.x,S0.y-34,t.x,t.y-30),c:'#d0102a',life:.4});
-   S0.sched.push({t:.2,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*3.8*SKM,{skill:1});areaFx(t.x,t.y,60,'#d0102a')}}});
+   S0.sched.push({t:.2,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*6*SKM,{skill:1});areaFx(t.x,t.y,60,'#d0102a')}}});
    S0.sched.push({t:.45,f:()=>{if(!h.alive)return;h.st.rest={t:R,max:R};h.st.invinc={t:R,max:R};addTxt(S0.x,S0.y-110,'😴 冷卻休眠（無敵 10 秒）','#ffb0b0')}});addTxt(S0.x,S0.y-118,'🦾💥 血祭波動！','#ff5050')},
-  bu(h){const es=enemiesNear(S0.x,S0.y,400);areaFx(S0.x,S0.y,400,'#d0102a');es.forEach(e=>{dmgEnemy(e,h.d.atk*2.8*SKM,{skill:1});fx({k:'spark',x:e.x,y:e.y-30,c:'#ff3a3a'})});
-   S0.bloodRain=time+3*R;shake=10;addTxt(S0.x,S0.y-130,'🩸 血雨風暴！','#ff5050',1)}},
+  bu(h){const es=enemiesNear(S0.x,S0.y,400);areaFx(S0.x,S0.y,400,'#d0102a');es.forEach(e=>{dmgEnemy(e,h.d.atk*2*SKM,{skill:1});fx({k:'spark',x:e.x,y:e.y-30,c:'#ff3a3a'})});
+   S0.bloodRain=time+2*R;shake=10;addTxt(S0.x,S0.y-130,'🩸 血雨風暴！','#ff5050',1)}},
  nail:{s1(h){const es=enemiesNear(S0.x,S0.y,420);if(!es.length){toast('附近沒有敵人');return false}for(let i=0;i<3;i++)S0.sched.push({t:i*.14,f:()=>{const ls=enemiesNear(S0.x,S0.y,420);if(!ls.length)return;const t=ls[Math.floor(Math.random()*ls.length)];
    bolt(t,h.d.atk*.7*SKM,{skill:1},'#d8d8e8',e=>{b5Nail(e,1);if(Math.random()<.3)b5Bleed(e,2)})}});addTxt(S0.x,S0.y-118,'📌💥 釘子大炮！','#e8d8b0')},
-  s2(h){const t=needT(260);if(!t)return false;b3Dash(t,50);for(let i=0;i<2;i++)S0.sched.push({t:.1+i*.18,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*1.1*SKM,{skill:1});b5Nail(t,1);fx({k:'spark',x:t.x,y:t.y-30,c:'#ffe08a'})}}});
+  s2(h){const t=needT(260);if(!t)return false;b3Dash(t,50);for(let i=0;i<2;i++)S0.sched.push({t:.1+i*.18,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*1.4*SKM,{skill:1});b5Nail(t,1);fx({k:'spark',x:t.x,y:t.y-30,c:'#ffe08a'})}}});
    S0.sched.push({t:.3,f:()=>{if(t.hp>0)b5Bleed(t,2)}});addTxt(S0.x,S0.y-118,'📌🔨 叮！叮！','#e8d8b0')},
-  bu(h){const t=needT(300);if(!t)return false;b3Dash(t,50);S0.iv=Math.max(S0.iv,1);S0.sched.push({t:.3,f:()=>{if(t.hp<=0)return;dmgEnemy(t,h.d.atk*2.5*SKM,{skill:1,crit:true});shake=12;areaFx(t.x,t.y,90,'#c8a060');
-   const n=Math.min(6,t.nails||0);t.nails=0;for(let i=0;i<n;i++)S0.sched.push({t:.12+i*.1,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*.4*SKM,{skill:1});fx({k:'spark',x:t.x+(Math.random()-.5)*30,y:t.y-20-Math.random()*30,c:'#ffe08a'})}}});
+  bu(h){const t=needT(300);if(!t)return false;b3Dash(t,50);S0.iv=Math.max(S0.iv,1);S0.sched.push({t:.3,f:()=>{if(t.hp<=0)return;dmgEnemy(t,h.d.atk*7*SKM,{skill:1,crit:true});shake=12;areaFx(t.x,t.y,90,'#c8a060');
+   const n=Math.min(6,t.nails||0);t.nails=0;for(let i=0;i<n;i++)S0.sched.push({t:.12+i*.1,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.atk*.3*SKM,{skill:1});fx({k:'spark',x:t.x+(Math.random()-.5)*30,y:t.y-20-Math.random()*30,c:'#ffe08a'})}}});
    if(n)addTxt(t.x,t.y-120,'釘痕 ×'+n+' 全部敲進去！','#ffe08a',1)}});addTxt(S0.x,S0.y-130,'🔨💥 超大鐵鎚！','#c8a060',1)}}
 });
 B5_KEYS.forEach(k=>{HATK.add(k);HCHANT.add(k);HROLL.add(k);HHIT.add(k)});

@@ -6537,11 +6537,11 @@ const BURST_UPGRADE_DEF = {
   ] },
   // ★ 學生設計 SSR 五位(5年4班)爆發升級(每升 1 級 +10% 乘算 _burstMult;變身/分身/天氣/連鎖等獨特機制的數值與回合固定)
   '蒸氣龐克未來機械人': { rows: [
-    [0,'依攻擊300%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
-    [1,'依攻擊330%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
-    [2,'依攻擊360%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
-    [3,'依攻擊390%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
-    [4,'依攻擊420%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)(MAX)'],
+    [0,'依攻擊550%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
+    [1,'依攻擊605%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
+    [2,'依攻擊660%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
+    [3,'依攻擊715%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)'],
+    [4,'依攻擊770%對1名對手造成火屬性傷害(關卡BOSS×1.5、龍王×2);變身「機械神形態」3回合(造成傷害+25%、受傷-25%)(MAX)'],
   ] },
   '史萊姆人': { rows: [
     [0,'依攻擊400%對1名對手造成草屬性傷害並「暈眩」1回合;合體斬:每隻分身傷害+50%'],
@@ -6551,25 +6551,25 @@ const BURST_UPGRADE_DEF = {
     [4,'依攻擊560%對1名對手造成草屬性傷害並「暈眩」1回合;合體斬:每隻分身傷害+50%(MAX)'],
   ] },
   '科展小組': { rows: [
-    [0,'我方其他夥伴依序施展自己的爆發,威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
-    [1,'我方其他夥伴依序施展自己的爆發,威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
-    [2,'我方其他夥伴依序施展自己的爆發,威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
-    [3,'我方其他夥伴依序施展自己的爆發,威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
-    [4,'我方其他夥伴依序施展自己的爆發,威力40%(被喚發的爆發依各自等級);之後累倒1回合(MAX)'],
+    [0,'我方隨機2位夥伴依序施展自己的爆發(不含全隊復活/秒殺小怪類),威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
+    [1,'我方隨機2位夥伴依序施展自己的爆發(不含全隊復活/秒殺小怪類),威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
+    [2,'我方隨機2位夥伴依序施展自己的爆發(不含全隊復活/秒殺小怪類),威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
+    [3,'我方隨機2位夥伴依序施展自己的爆發(不含全隊復活/秒殺小怪類),威力40%(被喚發的爆發依各自等級);之後累倒1回合'],
+    [4,'我方隨機2位夥伴依序施展自己的爆發(不含全隊復活/秒殺小怪類),威力40%(被喚發的爆發依各自等級);之後累倒1回合(MAX)'],
   ] },
   '血紅戰甲': { rows: [
-    [0,'依攻擊280%對全體對手造成火屬性傷害;天氣「血雨」3回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
-    [1,'依攻擊308%對全體對手造成火屬性傷害;天氣「血雨」3回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
-    [2,'依攻擊336%對全體對手造成火屬性傷害;天氣「血雨」3回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
-    [3,'依攻擊364%對全體對手造成火屬性傷害;天氣「血雨」3回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
-    [4,'依攻擊392%對全體對手造成火屬性傷害;天氣「血雨」3回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)(MAX)'],
+    [0,'依攻擊200%對全體對手造成火屬性傷害;天氣「血雨」2回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
+    [1,'依攻擊220%對全體對手造成火屬性傷害;天氣「血雨」2回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
+    [2,'依攻擊240%對全體對手造成火屬性傷害;天氣「血雨」2回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
+    [3,'依攻擊260%對全體對手造成火屬性傷害;天氣「血雨」2回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)'],
+    [4,'依攻擊280%對全體對手造成火屬性傷害;天氣「血雨」2回合(我方傷害+20%、每回合回最大HP 5%、受傷-15%)(MAX)'],
   ] },
   '釘子手': { rows: [
-    [0,'依攻擊250%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊40%,最多6根)'],
-    [1,'依攻擊275%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊40%,最多6根)'],
-    [2,'依攻擊300%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊40%,最多6根)'],
-    [3,'依攻擊325%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊40%,最多6根)'],
-    [4,'依攻擊350%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊40%,最多6根)(MAX)'],
+    [0,'依攻擊700%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)'],
+    [1,'依攻擊770%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)'],
+    [2,'依攻擊840%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)'],
+    [3,'依攻擊910%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)'],
+    [4,'依攻擊980%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)(MAX)'],
   ] },
   // ★ v5.541.0 — 台灣部族傳說勇士 6 位爆發升級(每升 1 級 +10% 乘算 _burstMult;附帶狀態與獨特機制次數固定)
   '射日勇士・瓦旦': { rows: [
@@ -96545,10 +96545,10 @@ window._FM_DEFS = {
 //   【技能/爆發 fx 欄位】
 //     transform:名稱,tfIcon,tfD:3,tfUp:25,tfDr:25,tfVfx    變身 tfD 回合(施放當回合算第 1 回合):造成傷害 +tfUp%、受傷 -tfDr%
 //     bossX:1.5, wbossX:2                                    本招打關卡 BOSS / 龍王(世界 BOSS)傷害倍率(之後照常吃 BOSS 傷害上限)
-//     clone:2,clonePct:40,cloneD:3,cloneName,cloneIcon,cloneE, 召喚分身:HP=本體最大HP×pct%、每回合開始各以本體攻擊×pct%打隨機對手,
+//     clone:2,clonePct:40,cloneAtkPct:60,cloneD:3,cloneName,cloneIcon,cloneE, 召喚分身:HP=本體最大HP×pct%、每回合開始各以本體攻擊×(cloneAtkPct 或 pct)%打隨機對手,
 //       cloneSplit:2,cloneSplitPct:20,cloneSplitD:1,cloneSmall,cloneVfx  替本體擋傷害(溢出照打本體,同貓人族長小精靈);大分身被打倒 ⇒ 分裂(每場 1 次)
 //     cloneMerge:50                                          合體:本招每隻分身傷害 +50%,施放後分身消失
-//     allyBurstChain:40, chainRest:1, chainVfx               (限爆發)我方其他夥伴依序施展自己的爆發,威力 40%(傷害/經 doHeal 的治療),
+//     allyBurstChain:40, chainN:2, chainEx:[英雄名], chainRest:1, chainVfx  (限爆發)我方夥伴(chainN>0 時隨機抽 chainN 位;chainEx 名單不喚發)依序施展自己的爆發,威力 40%(傷害/經 doHeal 的治療),
 //                                                            不耗能量/不算爆發次數/不佔全隊每回合爆發數;結束後施術者無法行動 chainRest 回合
 //     weather:id,wName,wIcon,wD:3,wUp:20,wHeal:5,wDr:15,wVfx  我方陣營天氣/場地 wD 回合(施放當回合算第 1 回合,當下先回 1 次血)
 //     markAdd:id, markN:1                                    本招每次命中在對手身上留 markN 個印記(上限看自己的 stackMark)
@@ -97110,7 +97110,7 @@ window._FM_DEFS = {
     C.name = fx.cloneName || '分身'; C.small = fx.cloneSmall || '小分身'; C.icon = fx.cloneIcon || '👥'; C.e = fx.cloneE || a.element || ''; C.vfx = fx.cloneVfx || ''; C.hitVfx = fx.cloneHitVfx || '';
     C.split = { n:fx.cloneSplit || 0, pct:fx.cloneSplitPct || 20, d:fx.cloneSplitD || 1 };
     C.list = C.list.filter(function(c){ return c.hp > 0; });
-    for(var i = 0; i < n; i++) C.list.push({ hp:hpMax, hpMax:hpMax, pct:pct, left:Math.max(1, fx.cloneD || 3), small:false });
+    for(var i = 0; i < n; i++) C.list.push({ hp:hpMax, hpMax:hpMax, pct:(fx.cloneAtkPct || pct), left:Math.max(1, fx.cloneD || 3), small:false });
     _say(C.icon + ' [' + a.name + '] 召喚 ' + n + ' 隻' + C.name + '(各 ' + hpMax + ' HP,持續 ' + (fx.cloneD || 3) + ' 回合),會替本體擋下攻擊!');
     _ban(a, C.icon + ' ' + C.name + '×' + n, '#7be87b', 1100); V.play(C.vfx, a, []); _rc(a);
   }
@@ -97200,8 +97200,13 @@ window._FM_DEFS = {
               if(typeof BURST_DB === 'undefined' || !BURST_DB[x.name]) return false;
               try{ var bm = W._CN2.skillMap[BURST_DB[x.name].n]; if(bm && bm.fx && bm.fx.allyBurstChain) return false; }catch(_){}
               if(_boss(x)) return false;
+              if(fx.chainEx && fx.chainEx.indexOf(x.name) >= 0) return false;   // ★ v5.739.0 老師 12-11:全隊復活/秒殺小怪類爆發不喚發
               return !x._isSummon && !x._summoned;
             });
+            if(fx.chainN > 0 && q.length > fx.chainN){   // ★ v5.739.0 老師 12-11:只隨機抽 chainN 位(保留原本出場順序)
+              var _pick = q.slice(); for(var _pi = _pick.length - 1; _pi > 0; _pi--){ var _pj = Math.floor(Math.random() * (_pi + 1)), _pt = _pick[_pi]; _pick[_pi] = _pick[_pj]; _pick[_pj] = _pt; }
+              _pick = _pick.slice(0, fx.chainN); q = q.filter(function(x){ return _pick.indexOf(x) >= 0; });
+            }
             var CH = _gs().chain = { side:side, by:a, q:q, p:Math.max(10, Math.min(100, fx.allyBurstChain)), rest:fx.chainRest || 0, cur:null, vfx:fx.chainVfx || '' };
             _say('🏆 [' + a.name + '] ' + (q.length ? q.map(function(x){ return x.name; }).join('、') + ' 依序施展極限爆發(威力 ' + CH.p + '%)!' : '可惜現在沒有能一起施展爆發的夥伴……'));
             V.play(fx.chainVfx, a, []); _snd('clap', 0.9, 250);
@@ -97218,7 +97223,7 @@ window._FM_DEFS = {
       var v = _est0.apply(this, arguments);
       try{
         var m = W._CN2.skillMap[n], fx = m && m.fx; if(!fx) return v;
-        if(fx.clone){ if(_clones(a).length) return 5; return Math.max(v || 0, Math.floor((a.atk || 0) * (fx.clonePct || 40) / 100 * (fx.clone || 1) * (fx.cloneD || 3)) + 30); }
+        if(fx.clone){ if(_clones(a).length) return 5; return Math.max(v || 0, Math.floor((a.atk || 0) * (fx.cloneAtkPct || fx.clonePct || 40) / 100 * (fx.clone || 1) * (fx.cloneD || 3)) + 30); }
       }catch(_){}
       return v;
     };
