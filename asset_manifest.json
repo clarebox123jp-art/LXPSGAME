@@ -2,8 +2,8 @@
 "_comment": "LXPSGAME 完整下載素材總表(v5.319.0 起)。由交付腳本從 repo 自動產生,不可手寫。files = repo 根目錄＋avatar_parts/(不含 minigame/),同一張圖有 webp/jpg/png 多種格式時只列一種(webp > jpg > png),totalBytes 為其總大小;minigame = minigame/img 與 minigame/audio 全部檔名(相對 minigame/),供「完整下載小遊戲」補齊題圖(網址由小遊戲 mgPicUrl 組)。新增素材後請重新產生,排在 game_adv.js 之前上傳。",
 "generatedFor": "v5.682.0",
 "generatedAt": "2026-12-10",
-"count": 2367,
-"totalBytes": 705964271,
+"count": 2368,
+"totalBytes": 706121955,
 "files": [
 "七彩琉璃珠.webp",
 "五年祭刺球手・拉瓦斯.webp",
@@ -2314,6 +2314,7 @@
 "ui/advhome/wb/xingchen_omni_dragon_por.jpg",
 "ui/advhome/wb/xingchen_omni_dragon_por.webp",
 "ui/arenahome/ft.woff2",
+"ui/kit/lxtitle.woff2",
 "ui/summonhome/bg.webp",
 "ui/summonhome/ft.woff2",
 "ui/summonhome/wstar.webp",
