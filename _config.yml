@@ -1,0 +1,9 @@
+# 小英雄大對抗：GitHub Pages(Jekyll)發布設定。
+# 只用來把「不需要放上網站」的檔案排除，讓部署小一點、快一點。
+# ⚠ 不要在這裡加 theme / plugins，也不要排除任何遊戲會讀的檔(圖、音、影片、js、html、json)。
+exclude:
+  - tools/
+  - "*.py"
+  - "*.md"
+  - 上傳說明.txt
+  - exam/考試複習題庫原始檔.zip
