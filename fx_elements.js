@@ -2,9 +2,9 @@
  * 不綁任何遊戲變數：只吃畫布 ctx、世界座標、狀態物件、品質等級。迷宮(canvas)直接畫；答題對戰／荒島(DOM)之後疊一張透明 canvas 再呼叫同一套。
  * API
  *   FXE.setQ(q)                       品質 0 全效果／1 省電／2 最省（同迷宮 MZQ）
- *   FXE.hit(el,x,y,opt)               命中特效(一次性粒子)：el = 'thunder'|'fire'|'ice'（第一批）；其他屬性回傳 false 讓呼叫端用原本的火花
+ *   FXE.hit(el,x,y,opt)               命中特效(一次性粒子)：el = thunder/fire/ice(第一批)、water/grass/earth/wind/light/dark(第二批)；不認得的回傳 false 讓呼叫端用原本的火花
  *   FXE.chain(pts,opt)                閃電鏈：pts=[{x,y},...] 依序每段延遲 opt.gap(預設 .08 秒) 畫鋸齒閃電
- *   FXE.status(ctx,st,b,t)            持續狀態畫在身上：st 狀態物件(burn/slow/freeze/para)、b={x,y(腳底),h(身高),w(寬)}、t 秒
+ *   FXE.status(ctx,st,b,t)            持續狀態畫在身上：st 狀態物件(burn/slow/freeze/para/wet/poison/root/stun/blind/vuln/magic)、b={x,y(腳底),h(身高),w(寬)}、t 秒
  *   FXE.step(dt) / FXE.draw(ctx)      粒子更新／繪製（自己管上限）
  *   FXE.clear()                       清空
  */
@@ -20,24 +20,46 @@
    add({k:'rg',x,y,t:0,l:.3,r0:6,r1:34*k,c:'190,235,255'});if(Q<2)add({k:'mist',x,y,t:0,l:.5,r:26*k});return true}
   if(el==='thunder'){const n=Math.round([7,5,3][Q]*k);for(let i=0;i<n;i++){const a=rnd(0,6.283),r=rnd(14,32)*k;add({k:'zap',x,y,a,r,t:0,l:rnd(.12,.22)})}
    add({k:'fl',x,y,t:0,l:.14,r:30*k});return true}
+  /* ── 第二批：水草土風光暗 ── */
+  if(el==='water'){const n=Math.round([10,6,3][Q]*k);for(let i=0;i<n;i++){const a=rnd(3.4,6.0),v=rnd(80,170)*k;add({k:'dr',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:420,t:0,l:rnd(.35,.55),r:rnd(2.2,3.8)})}
+   add({k:'rg',x,y,t:0,l:.3,r0:6,r1:32*k,c:'110,180,255'});return true}
+  if(el==='grass'){const n=Math.round([8,5,3][Q]*k);for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(50,130)*k;add({k:'lf',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:60,t:0,l:rnd(.45,.7),r:rnd(4,6.5),a:rnd(0,6.283),va:rnd(-9,9)})}
+   add({k:'rg',x,y,t:0,l:.3,r0:6,r1:30*k,c:'120,230,90'});return true}
+  if(el==='earth'){const n=Math.round([8,5,3][Q]*k);const gy=y+(opt.foot||24);for(let i=0;i<n;i++){const a=rnd(3.5,5.9),v=rnd(90,180)*k;add({k:'rk',x:x+rnd(-14,14),y:gy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:520,t:0,l:rnd(.4,.6),r:rnd(3,5.5),a:rnd(0,6.283),va:rnd(-6,6)})}
+   add({k:'ck',x,y:gy,t:0,l:.55,r:30*k,sd:Math.random()*99});return true}
+  if(el==='wind'){const n=[3,2,1][Q];for(let i=0;i<n;i++)add({k:'arc',x,y:y+rnd(-10,10),t:0,l:.32,r:16+i*9,a:rnd(0,6.283),d:opt.dir||1});
+   if(Q<2)for(let i=0;i<4;i++)add({k:'ln',x:x-(opt.dir||1)*rnd(10,40),y:y+rnd(-22,18),t:0,l:.25,len:rnd(18,34),d:opt.dir||1});return true}
+  if(el==='light'){add({k:'cr',x,y,t:0,l:.34,r:26*k});const n=[6,4,2][Q];for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(40,110);add({k:'st',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:rnd(.35,.55),r:rnd(3,5)})}return true}
+  if(el==='dark'){const n=Math.round([10,6,3][Q]*k);for(let i=0;i<n;i++){const a=rnd(0,6.283),r=rnd(26,44)*k;add({k:'in',x,y,a,r,t:0,l:rnd(.28,.4),s:rnd(3,5)})}
+   if(Q<2)add({k:'sm',x,y,t:0,l:.45,r:24*k});return true}
   return false}
- function chain(pts,opt){opt=opt||{};const gap=opt.gap==null?.08:opt.gap;for(let i=0;i+1<pts.length;i++){if(C.length>=CHN[Q]*3)C.shift();C.push({a:pts[i],b:pts[i+1],d:i*gap,t:0,l:opt.life||.24,w:Math.max(1.5,(opt.w||5)-i),al:Math.max(.45,1-i*.18),sd:Math.random()*1e4})}}
+ function chain(pts,opt){opt=opt||{};const gap=opt.gap==null?.08:opt.gap;for(let i=0;i+1<pts.length;i++){if(C.length>=CHN[Q]*3)C.shift();C.push({a:pts[i],b:pts[i+1],d:i*gap,t:0,l:opt.life||.24,w:Math.max(1.5,(opt.w||5)-i),cl:opt.col==='fire'?['#ff8a2a','#ffe0a0']:['#ffe95a','#fffbe0'],al:Math.max(.45,1-i*.18),sd:Math.random()*1e4})}}
  function jag(ctx,a,b,sd,amp){const n=7;ctx.beginPath();ctx.moveTo(a.x,a.y);for(let i=1;i<n;i++){const t=i/n,s=Math.sin(sd+i*12.9898)*43758.5453;const j=(s-Math.floor(s)-.5)*2*amp;const nx=-(b.y-a.y),ny=b.x-a.x,L=Math.hypot(nx,ny)||1;ctx.lineTo(a.x+(b.x-a.x)*t+nx/L*j,a.y+(b.y-a.y)*t+ny/L*j)}ctx.lineTo(b.x,b.y);ctx.stroke()}
  function step(dt){for(const p of P){p.t+=dt;if(p.vx!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.vx*=Math.pow(.2,dt)}if(p.va)p.a+=p.va*dt}
   for(let i=P.length-1;i>=0;i--)if(P[i].t>=P[i].l)P.splice(i,1);
   for(const c of C)c.t+=dt;for(let i=C.length-1;i>=0;i--)if(C[i].t>=C[i].d+C[i].l)C.splice(i,1)}
  function draw(ctx){if(!P.length&&!C.length)return;ctx.save();
   for(const c of C){if(c.t<c.d)continue;const p=(c.t-c.d)/c.l,al=c.al*(1-p*p);ctx.lineCap='round';ctx.lineJoin='round';const sd=c.sd+Math.floor(c.t*30);
-   if(Q===0){ctx.globalAlpha=al*.35;ctx.strokeStyle='#ffe95a';ctx.lineWidth=c.w*3.2;jag(ctx,c.a,c.b,sd,16)}
-   ctx.globalAlpha=al;ctx.strokeStyle='#ffe95a';ctx.lineWidth=c.w;jag(ctx,c.a,c.b,sd,16);
-   if(Q<2){ctx.strokeStyle='#fffbe0';ctx.lineWidth=Math.max(1,c.w*.4);jag(ctx,c.a,c.b,sd,16)}}
+   if(Q===0){ctx.globalAlpha=al*.35;ctx.strokeStyle=c.cl[0];ctx.lineWidth=c.w*3.2;jag(ctx,c.a,c.b,sd,16)}
+   ctx.globalAlpha=al;ctx.strokeStyle=c.cl[0];ctx.lineWidth=c.w;jag(ctx,c.a,c.b,sd,16);
+   if(Q<2){ctx.strokeStyle=c.cl[1];ctx.lineWidth=Math.max(1,c.w*.4);jag(ctx,c.a,c.b,sd,16)}}
   for(const p of P){const q=p.t/p.l;ctx.globalAlpha=Math.max(0,1-q);
    if(p.k==='em'){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1-q*.5),0,7);ctx.fill()}
    else if(p.k==='sh'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle='#eaf8ff';ctx.strokeStyle='#8fd0ff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-p.r);ctx.lineTo(p.r*.45,0);ctx.lineTo(0,p.r);ctx.lineTo(-p.r*.45,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
    else if(p.k==='rg'){ctx.strokeStyle='rgba('+p.c+','+(1-q)+')';ctx.lineWidth=4*(1-q)+1;ctx.beginPath();ctx.arc(p.x,p.y,p.r0+(p.r1-p.r0)*Math.sqrt(q),0,7);ctx.stroke()}
    else if(p.k==='mist'){ctx.globalAlpha=.35*(1-q);ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(p.x,p.y-q*10,p.r*(1+q),0,7);ctx.fill()}
    else if(p.k==='zap'){ctx.strokeStyle='#fff6a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);const m=p.r*.5;ctx.lineTo(p.x+Math.cos(p.a+.5)*m,p.y+Math.sin(p.a+.5)*m);ctx.lineTo(p.x+Math.cos(p.a)*p.r,p.y+Math.sin(p.a)*p.r);ctx.stroke()}
-   else if(p.k==='fl'){ctx.globalAlpha=.55*(1-q);ctx.fillStyle='#fffbd0';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}
+   else if(p.k==='fl'){ctx.globalAlpha=.55*(1-q);ctx.fillStyle='#fffbd0';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+   else if(p.k==='dr'){ctx.fillStyle='#8cc8ff';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.7,p.r,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(p.x-p.r*.25,p.y-p.r*.3,p.r*.28,0,7);ctx.fill()}
+   else if(p.k==='lf'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=q<.5?'#7fe05a':'#4fb03a';ctx.beginPath();ctx.ellipse(0,0,p.r,p.r*.45,0,0,7);ctx.fill();ctx.strokeStyle='rgba(30,90,20,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-p.r,0);ctx.lineTo(p.r,0);ctx.stroke();ctx.restore()}
+   else if(p.k==='rk'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle='#a07a50';ctx.strokeStyle='#5a4028';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-p.r,p.r*.6);ctx.lineTo(-p.r*.4,-p.r);ctx.lineTo(p.r*.8,-p.r*.5);ctx.lineTo(p.r,p.r*.7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+   else if(p.k==='ck'){ctx.strokeStyle='rgba(70,45,25,'+(1-q)+')';ctx.lineWidth=2.5;for(let i=0;i<5;i++){const a=p.sd+i*1.257;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(a)*p.r*.5,p.y+Math.sin(a)*p.r*.22);ctx.lineTo(p.x+Math.cos(a+.25)*p.r,p.y+Math.sin(a+.25)*p.r*.4);ctx.stroke()}}
+   else if(p.k==='arc'){ctx.strokeStyle='rgba(210,255,230,'+(1-q)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*(1+q),p.r*.5*(1+q),0,p.a+q*8*p.d,p.a+q*8*p.d+3.6);ctx.stroke()}
+   else if(p.k==='ln'){ctx.strokeStyle='rgba(225,255,235,.9)';ctx.lineWidth=2;const ox=p.d*q*40;ctx.beginPath();ctx.moveTo(p.x+ox,p.y);ctx.lineTo(p.x+ox-p.d*p.len,p.y);ctx.stroke()}
+   else if(p.k==='cr'){const r=p.r*(.6+q*.8);ctx.fillStyle='rgba(255,250,200,'+(1-q)+')';ctx.beginPath();ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+r*.14,p.y-r*.14);ctx.lineTo(p.x+r,p.y);ctx.lineTo(p.x+r*.14,p.y+r*.14);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-r*.14,p.y+r*.14);ctx.lineTo(p.x-r,p.y);ctx.lineTo(p.x-r*.14,p.y-r*.14);ctx.closePath();ctx.fill()}
+   else if(p.k==='st'){ctx.fillStyle='#fff6c0';const r=p.r;ctx.beginPath();ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+r*.35,p.y);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-r*.35,p.y);ctx.closePath();ctx.fill()}
+   else if(p.k==='in'){const r=p.r*(1-q);ctx.fillStyle='rgba(150,70,230,.9)';ctx.beginPath();ctx.arc(p.x+Math.cos(p.a+q*3)*r,p.y+Math.sin(p.a+q*3)*r*.7,p.s*(1-q*.5),0,7);ctx.fill()}
+   else if(p.k==='sm'){ctx.globalAlpha=.45*(1-q);ctx.fillStyle='#3a1260';ctx.beginPath();ctx.arc(p.x,p.y,p.r*(.6+q),0,7);ctx.fill()}}
   ctx.restore()}
  /* ── 持續狀態：用時間算形狀，不存粒子，數量依品質 ── */
  function flame(ctx,x,y,s,ph){const f=.75+.25*Math.sin(ph*9),h=s*2.2*f;ctx.fillStyle='rgba(255,110,25,.85)';ctx.beginPath();ctx.moveTo(x-s*.6,y);ctx.quadraticCurveTo(x-s*.7,y-h*.5,x+Math.sin(ph*5)*s*.3,y-h);ctx.quadraticCurveTo(x+s*.7,y-h*.5,x+s*.6,y);ctx.closePath();ctx.fill();
@@ -56,6 +78,19 @@
    ctx.globalAlpha=1;
    if(fr){ctx.fillStyle='rgba(170,225,255,.38)';ctx.strokeStyle='rgba(235,250,255,.95)';ctx.lineWidth=2.5;const bw=w*1.05,bh=h*1.05;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-bw/2,y-bh,bw,bh,8);else ctx.rect(x-bw/2,y-bh,bw,bh);ctx.fill();ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-bw*.32,y-bh*.85);ctx.lineTo(x-bw*.12,y-bh*.6);ctx.stroke()}}
+  /* ── 第二批狀態 ── */
+  if(st.wet){ctx.fillStyle='rgba(90,160,255,.32)';ctx.strokeStyle='rgba(170,215,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,w*.6,w*.18,0,0,7);ctx.fill();ctx.stroke();
+   const n=[4,3,2][Q];for(let i=0;i<n;i++){const ph=(t*1.1+i/n)%1,dx=x+(((i*.618)%1)-.5)*w*.8,dy=y-h*(.75-ph*.7);ctx.globalAlpha=1-ph*.6;ctx.fillStyle='#8cc8ff';ctx.beginPath();ctx.moveTo(dx,dy-4);ctx.quadraticCurveTo(dx+3,dy,dx,dy+3);ctx.quadraticCurveTo(dx-3,dy,dx,dy-4);ctx.fill()}ctx.globalAlpha=1}
+  if(st.poison){const n=[5,3,2][Q];for(let i=0;i<n;i++){const ph=(t*.8+i/n)%1,bx=x+Math.sin(i*5.1+t*1.5)*w*.3,by=y-h*(.55+ph*.6),r=2.5+((i*3.7)%1)*3+ph*2;ctx.globalAlpha=ph>.85?(1-ph)*6:1;ctx.strokeStyle='#9dff6a';ctx.lineWidth=1.8;ctx.fillStyle='rgba(90,200,60,.35)';ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.fill();ctx.stroke()}ctx.globalAlpha=1}
+  if(st.root){ctx.strokeStyle='#3f8f2a';ctx.lineWidth=3.5;ctx.lineCap='round';const n=[4,3,2][Q];for(let i=0;i<n;i++){const sx=x+((i+.5)/n-.5)*w*.9,sw=Math.sin(t*2+i)*2;ctx.beginPath();ctx.moveTo(sx,y+2);ctx.quadraticCurveTo(sx+8+sw,y-h*.15,sx-2,y-h*.3);ctx.stroke();ctx.fillStyle='#6fd04a';ctx.beginPath();ctx.ellipse(sx+4,y-h*.17,4,2,-.6,0,7);ctx.fill()}
+   ctx.strokeStyle='rgba(90,200,70,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,w*.6,w*.18,0,0,7);ctx.stroke()}
+  if(st.stun){ctx.strokeStyle='rgba(60,40,20,.55)';ctx.lineWidth=2;for(let i=0;i<4;i++){const a=i*1.6+.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*w*.35,y+Math.sin(a)*w*.1);ctx.lineTo(x+Math.cos(a+.3)*w*.6,y+Math.sin(a+.3)*w*.18);ctx.stroke()}}
+  if(st.blind){const ey=y-h*.78;ctx.fillStyle='rgba(255,255,235,.85)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w*.32,ey-4,w*.64,8,4);else ctx.rect(x-w*.32,ey-4,w*.64,8);ctx.fill();
+   ctx.strokeStyle='rgba(255,240,150,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-h*.98,w*.26,w*.08,0,0,7);ctx.stroke()}
+  if(st.vuln){const n=[5,3,2][Q];for(let i=0;i<n;i++){const ph=(t*.7+i/n)%1,sx=x+Math.sin(i*3.3+t)*w*.35,sy=y-h*(.2+ph*.7),r=5+ph*7;ctx.globalAlpha=.45*(1-ph);ctx.fillStyle='#5a1a90';ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}
+   ctx.globalAlpha=.9;const my=y-h-8+Math.sin(t*3)*2;ctx.strokeStyle='#c890ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,my,8,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x-5,my-5);ctx.lineTo(x+5,my+5);ctx.moveTo(x+5,my-5);ctx.lineTo(x-5,my+5);ctx.stroke();ctx.globalAlpha=1}
+  if(st.magic){ctx.strokeStyle='rgba(255,90,150,.85)';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.lineDashOffset=-t*20;ctx.beginPath();ctx.ellipse(x,y-2,w*.55,w*.17,0,0,7);ctx.stroke();ctx.setLineDash([]);
+   const n=[3,2,1][Q];ctx.fillStyle='#ff6aa8';for(let i=0;i<n;i++){const ph=(t*.6+i/n)%1,nx=x+Math.sin(i*4+t*2)*w*.4,ny=y-h*(.4+ph*.6);ctx.globalAlpha=1-ph;ctx.beginPath();ctx.ellipse(nx,ny,3.2,2.4,-.4,0,7);ctx.fill();ctx.fillRect(nx+2.2,ny-10,1.6,10)}ctx.globalAlpha=1}
   if(st.para){const n=[3,2,1][Q];ctx.strokeStyle='#fff15a';ctx.lineWidth=2;for(let i=0;i<n;i++){const k=Math.floor(t*4)+i*17,a=(Math.sin(k*12.9)*43758.5)%1,bx=x+(a-.5)*w,by=y-h*(.25+Math.abs((Math.sin(k*7.3)*1e3)%1)*.6);ctx.beginPath();ctx.moveTo(bx-6,by-5);ctx.lineTo(bx,by);ctx.lineTo(bx-3,by+2);ctx.lineTo(bx+6,by+7);ctx.stroke()}}
   ctx.restore()}
  function clear(){P.length=0;C.length=0}

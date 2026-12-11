@@ -697,7 +697,7 @@ html body #bS1 b,html body #bS2 b,html body #bBu b{font-weight:700}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../fx_elements.js?v=20261211a"></script><script src="mz_fxdata.js"></script>
+<script src="../fx_elements.js?v=20261211b"></script><script src="mz_fxdata.js"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.739.0"></script>
 <script src="../skill_fx.js" defer></script>
@@ -768,7 +768,7 @@ const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b,c,d)=>Math.hypot(a-
 /* ===== 換算規則（老師定案）===== */
 const R=10, CTRL_R=1.5, CTRL_P_MAX=1, INV_R=3, SKM=5;
 const CTRL=['stun','para','sleep','root','confuse','freeze'];
-const STN={freeze:'冰凍',staFree:'不耗耐力',staUp:'耐力回復加快',stun:'暈眩',para:'麻痺',sleep:'睡眠',root:'陷住',confuse:'狂亂',slow:'緩速',blind:'失明',poison:'中毒',burn:'燃燒',regen:'持續恢復',shield:'護盾',invinc:'無敵',dribble:'運球',haste:'加速',relay:'接力',flash:'閃燃',start:'起跑',ctrlImmune:'控制免疫',magic:'魔音',reverse:'方向顛倒',blkUp:'格擋提升',nobuff:'有利失效',vuln:'易傷',pure:'免疫不利',spdUp:'加速',dr:'減傷',awaken:'魔尊覺醒',rest:'調息',deathless:'不倒下',breakBlock:'破盾',sureBlock:'必定格擋',guard:'保命',atkup:'攻增'};
+const STN={wet:'濕身',freeze:'冰凍',staFree:'不耗耐力',staUp:'耐力回復加快',stun:'暈眩',para:'麻痺',sleep:'睡眠',root:'陷住',confuse:'狂亂',slow:'緩速',blind:'失明',poison:'中毒',burn:'燃燒',regen:'持續恢復',shield:'護盾',invinc:'無敵',dribble:'運球',haste:'加速',relay:'接力',flash:'閃燃',start:'起跑',ctrlImmune:'控制免疫',magic:'魔音',reverse:'方向顛倒',blkUp:'格擋提升',nobuff:'有利失效',vuln:'易傷',pure:'免疫不利',spdUp:'加速',dr:'減傷',awaken:'魔尊覺醒',rest:'調息',deathless:'不倒下',breakBlock:'破盾',sureBlock:'必定格擋',guard:'保命',atkup:'攻增'};
 /* ===== 圖片 ===== */
 const IMG={};const IMGL=['n_bush','n_leaf','n_fiber','n_bam','n_herb','n_berry','n_poppy','n_seed','n_mush','n_peb','n_dune','n_lich','n_flow','n_stump','t_grass','t_g0','t_g2','t_p','t_s','t_d0','t_d1','t_m','t_st','t_b','t_bh','t_w0','t_w1','t_hi','t_str','t_sp0','t_sp1','t_log','t_rock0','t_rock1','t_fence','t_crack','t_magic','t_wallf','t_cliff','t_tree0','t_tree1','t_tree2','o_chest_c0','o_chest_c1','o_chest_c2','o_chest_lock','o_lever_off','o_lever_on','o_plate','o_bossdoor','o_farmer','o_pz','o_stele','o_sign','wq_otter','wq_deer','wq_crab','wq_cat','wq_turtle','o_lamp','o_portal','o_vin','o_vout','o_chest_open','o_chest_open_r',...['cg','violin','coder','twin','drama','nerd','zoo','mjj','miko','tengu','fmage','priest','guard','assn','ugod','angel','odin','mazu','zcg','tsuk'].flatMap(k=>['h_'+k+'_walk','h_'+k+'_run','h_'+k+'_jump']),'h_sword_walk','h_sword_run','h_sword_jump','h_sword_atk','h_sword_hit','h_sword_win','h_bball_walk','h_bball_run','h_bball_jump','h_flute_walk','h_flute_run','h_flute_jump','h_track_walk','h_track_run','h_track_jump','m_goblin','m_bamboo','m_slime','m_fairy','m_cat','m_mimic','m_goblin_sp','m_bamboo_sp','m_slime_sp','m_fairy_sp','m_cat_sp','m_mimic_sp',...['shroom','mole','bat','vine','hornet','crab','stag','sapling','tree'].flatMap(k=>['m_'+k,'m_'+k+'_sp']),'sc_s01','sc_s02','sc_s03','sc_s04','sc_s05','sc_s06','sc_s07','sc_s08'];
 const LAZY=/^h_.+_(run|jump|atk|hit|win|roll)$/;
@@ -1258,6 +1258,10 @@ function addSt(ent,ty,rounds,isP,extra){
   if(ent.k==='mjj'&&Math.random()<.6){if(hx!==null)addTxt(S0.x,S0.y-100,'魔尊血脈：抵抗','#ff5050');return false}
   if(ent.k==='violin'&&Math.random()<.3){const e=nearest(400,1);if(e){addSt(e,ty,rounds,0,extra);addTxt(S0.x,S0.y-100,'弦音反彈！','#ffe08a');fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(e.y-S0.y,e.x-S0.x),len:dist(S0.x,S0.y,e.x,e.y),c:'#ffe08a'});return false}}}
  if(ent.st&&ent.st.nobuff&&!(S0.team&&S0.team.includes(ent))&&['shield','invinc','atkup','haste','regen'].includes(ty))return false;
+ {const ex=ent===hero()?S0.x:ent.ps?ent.ps.x:ent.x,ey=(ent===hero()?S0.y:ent.ps?ent.ps.y:ent.y)-(ent.d&&ent.d.h||60)-24;   /* ★ 元素連鎖(老師 12-11「連鎖也要做」) */
+  if(ty==='wet'&&ent.st.burn){delete ent.st.burn;addTxt(ex,ey,'澆熄！','#9fd8ff')}
+  if(ty==='burn'&&ent.st.wet&&ent.st.wet.t>0){delete ent.st.wet;addTxt(ex,ey,'蒸發！','#ffd0a0');return false}
+  if(ty==='slow'&&ent.st.wet&&ent.st.wet.t>0&&!(extra&&extra.chill)&&!ent.st.freeze){delete ent.st.wet;if(addSt(ent,'freeze',2/3,isP)){addTxt(ex,ey,'濕身凍結！','#bfeaff',1);if(window.FXE&&!window._mzFxOff)FXE.hit('ice',ex,ey+20,{big:1})}return true}}
  if(CTRL.includes(ty)||ty==='slow'){if(ent.st.start)return false}
  if(CTRL.includes(ty)&&ent.d&&ent.d.sa&&ent.state==='wind'){if(!isP)addTxt(ent.x,ent.y-70,'霸體！打不斷','#ffb020');return false}
  if(CTRL.includes(ty)){if(ent.st.ctrlImmune){if(!isP)addTxt(ent.x,ent.y-70,'控制免疫','#9cf');return false}if(ent.boss){ent.tough=Math.max(0,ent.tough-35);}}
@@ -1304,12 +1308,12 @@ function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOu
  let a=amt*(o.dot?1:CH_MUL);if(!o.dot){a*=blessing.atkMul*(o.mul||1);const h=hero();if(h.st.relay)a*=1.5;if(h.st.flash){a*=2;delete h.st.flash}if(h.st.atkup)a*=1+(h.st.atkup.v||.3);if(h.st.awaken)a*=2;if(h.k==='twin'&&twinDark(h))a*=1.3;if(h.k==='mjj')a*=1+(h.mjStack||0);const eb=h.eqB||null;if(eb)a*=1+((eb.allDmg||0)+(o.normal?eb.naDmg||0:0)+(o.skill?eb.skDmg||0:0))/100;
   let cc=.1+blessing.crit+(eb&&eb.crit?eb.crit/100:0)+(h.k==='zcg'?(h.tide||0)*.1:0);let cm=1.5;if(o.normal&&S0.team.some(t=>t.k==='bball'&&t.alive)){cc+=.5;cm=1.5}
   if(h.k==='mjj'&&!o.pet){o.crit=true;cm+=.1}if(o.crit===undefined)o.crit=Math.random()<cc;if(o.crit)a*=cm;a*=.9+Math.random()*.2}
- if(e.down)a*=1.5;if(e.coreT&&time<e.coreT)a*=2;if(e.st.vuln&&!o.dot)a*=1+(e.st.vuln.v||.25);if(e.st.sleep&&e.boss)a*=1.5;if(e.boss&&e.tired)a*=1+.2*e.tired;if(e.boss&&e.fitD)a*=e.fitD;if(o.blk&&!e.down){a*=.5;addTxt(e.x,e.y-e.d.h-26,'格擋','#9fd0ff');advSfx('sfx-guard',.6)}if(o.pierced)addTxt(e.x,e.y-e.d.h-26,'貫穿格擋','#ffb020');if(o.back)addTxt(e.x,e.y-e.d.h-44,'背擊！','#ff9a3c');
+ if(e.down)a*=1.5;if(e.coreT&&time<e.coreT)a*=2;if(e.st.vuln&&!o.dot)a*=1+(e.st.vuln.v||.25);if(!o.dot&&e.st.wet&&(o.el||elH(hero()))==='thunder'){a*=1.3;o.wz=1}   /* ★ 元素連鎖：濕身被雷打 ×1.3 */if(e.st.sleep&&e.boss)a*=1.5;if(e.boss&&e.tired)a*=1+.2*e.tired;if(e.boss&&e.fitD)a*=e.fitD;if(o.blk&&!e.down){a*=.5;addTxt(e.x,e.y-e.d.h-26,'格擋','#9fd0ff');advSfx('sfx-guard',.6)}if(o.pierced)addTxt(e.x,e.y-e.d.h-26,'貫穿格擋','#ffb020');if(o.back)addTxt(e.x,e.y-e.d.h-44,'背擊！','#ff9a3c');
  if(e.st.shield&&!o.dot&&!o.ignore){const ab=Math.min(e.st.shield.v,a);e.st.shield.v-=ab;a-=ab;if(e.st.shield.v<=0)delete e.st.shield}
  a=Math.max(o.dot?1:1,Math.round(a));e.hp-=a;e.hurt=.18;
  if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);hitSnd(e,o);
   if(!e.boss&&!e.napping&&!e.d.fix){const kb=(o.fin?22:o.skill?14:7)*(o.crit?1.4:1)*(e.el?.6:1);const ka=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<4;i++)stepE(e,Math.cos(ka)*kb/4,Math.sin(ka)*kb/4)}
-  {let el=o.el||elH(hero());if(el==='water')el='ice';const hy=e.y-(e.gh||0)*12-e.d.h*.5;if(window._mzFxOff||!window.FXE||!FXE.hit(el,e.x,hy,{big:o.crit||o.fin}))fx({k:'spark',x:e.x,y:hy,c:o.crit?'#ffb020':'#fff',life:.22});elemOnHit(e,el,o,amt)}}
+  {const el=o.el||elH(hero()),hy=e.y-(e.gh||0)*12-e.d.h*.5;if(window._mzFxOff||!window.FXE||!FXE.hit(el,e.x,hy,{big:o.crit||o.fin,dir:e.x>=S0.x?1:-1,foot:e.d.h*.5}))fx({k:'spark',x:e.x,y:hy,c:o.crit?'#ffb020':'#fff',life:.22});elemOnHit(e,el,o,amt)}}
  addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,(o.crit?'暴擊 ':'')+a,o.dot?'#c9f':o.crit?'#ffb020':'#fff',o.crit||a>80);
  if(e.st.sleep&&!o.dot&&(e.boss&&e.napping?(e.napHit=(e.napHit||0)+1)>=4:Math.random()<.5)){delete e.st.sleep;e.st.ctrlImmune={t:R};if(e.boss){e.napping=0;toast('九尾空貓怪被打醒了！')}}
  if(e.boss&&!o.dot&&!e.down){e.tough=Math.max(0,e.tough-a*.12);if(e.tough<=0){e.down=3;e.state='idle';e.tg=null;toast('韌性打空！BOSS 倒地 3 秒，快打！',1600)}}
@@ -1558,11 +1562,14 @@ function sndFx(){return !window._mzFxOff}
 function fxElOf(h){const n=h.d.n;const el=h.d.el||CHANT_EL[h.k];return FXT&&FXT.THU[n]?'thunder':FXT&&FXT.ICE[n]?'ice':(el&&FXT&&FXT.ELT[el]?el:'light')}   /* ★ 元素特效第一批：h.d.el 從沒填過→以前全部播「光」樣板；改用 CHANT_EL 英雄屬性 */
 function elH(h){try{return h?fxElOf(h):'light'}catch(e){return 'light'}}
 /* ★ 元素特效第一批(老師 12-11「第一批照做，連鎖也要做」)：雷＝普攻 20%／技能 35% 彈到 170px 內另一隻(70%)、火＝燃燒疊 3 層(每層 +50%)、冰＝命中疊寒氣 3 層→冰凍 1 秒(BOSS 0.5 秒，之後控制免疫)，未滿先緩速 2 秒 */
-function elemOnHit(e,el,o,amt){if(o.chain||o.pet)return;
+function elemOnHit(e,el,o,amt){if(o.wz&&e.hp>0){addTxt(e.x-26,e.y-e.d.h-34,'導電 ×1.3','#fff15a',1);delete e.st.wet}if(o.chain||o.pet)return;
+ if(el==='water'&&e.hp>0)addSt(e,'wet',.6,0);   /* ★ 第二批：水系命中＝濕身 6 秒(雷 ×1.3、遇冰凍結、澆熄燃燒) */
+ if(el==='wind'&&e.hp>0){if(!e.boss&&!e.d.fix&&!e.napping&&Math.random()<(o.normal?.25:o.skill?.5:0)){const d=e.x>=S0.x?1:-1;e.kb={x:d*460,y:0,t:.28};addTxt(e.x,e.y-e.d.h-20,'吹飛！','#d8ffe8')}
+  if(e.st.burn&&S0.bt&&(!e.spT||time>e.spT)){e.spT=time+1.5;let b=null,bd=130;for(const x of S0.bt.ens){if(x===e||x.hp<=0||x.hidden||x.st.burn)continue;const dd=dist(e.x,e.y,x.x,x.y);if(dd<bd){bd=dd;b=x}}if(b){addSt(b,'burn',1,0,{per:e.st.burn.base||e.st.burn.per});addTxt(b.x,b.y-b.d.h-30,'風助火勢！','#ffb040',1);if(window.FXE)FXE.chain([{x:e.x,y:e.y-e.d.h*.5},{x:b.x,y:b.y-b.d.h*.5}],{gap:0,w:3,col:'fire'})}}}   /* ★ 元素連鎖：燃燒中被風吹→火勢擴散到 130px 內 1 隻 */
  if(el==='thunder'&&Math.random()<(o.normal?.2:o.skill?.35:0)&&S0.bt){let b=null,bd=170;for(const x of S0.bt.ens){if(x===e||x.hp<=0||x.hidden)continue;const d=dist(e.x,e.y,x.x,x.y);if(d<bd){bd=d;b=x}}
   if(b){const a={x:e.x,y:e.y-(e.gh||0)*12-e.d.h*.5},c={x:b.x,y:b.y-(b.gh||0)*12-b.d.h*.5};if(window.FXE)FXE.chain([a,c],{w:4});S0.sched.push({t:.08,f:()=>{if(b.hp>0)dmgEnemy(b,amt*.7,{chain:1,any:1,skill:o.skill})}})}}
- if(el==='ice'&&e.hp>0&&!e.st.freeze){e.chill=(time-(e.chillT||-99)>4?0:(e.chill|0))+1;e.chillT=time;
-  if(e.chill>=3){e.chill=0;if(addSt(e,'freeze',2/3,0)){addTxt(e.x,e.y-e.d.h-30,'冰凍！','#bfeaff',1);if(window.FXE)FXE.hit('ice',e.x,e.y-e.d.h*.5,{big:1})}}else{addSt(e,'slow',.2,0);addTxt(e.x+24,e.y-e.d.h-12,'寒氣 '+e.chill+'/3','#bfeaff')}}}
+ if((el==='ice'||el==='water')&&e.hp>0&&!e.st.freeze){e.chill=(time-(e.chillT||-99)>4?0:(e.chill|0))+1;e.chillT=time;
+  if(e.chill>=3){e.chill=0;if(addSt(e,'freeze',2/3,0)){addTxt(e.x,e.y-e.d.h-30,'冰凍！','#bfeaff',1);if(window.FXE)FXE.hit('ice',e.x,e.y-e.d.h*.5,{big:1})}}else{addSt(e,'slow',.2,0,{chill:1});addTxt(e.x+24,e.y-e.d.h-12,'寒氣 '+e.chill+'/3','#bfeaff')}}}
 function fxFoes(r){return S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(e.x,e.y,S0.x,S0.y)<r).sort((a,b)=>dist(a.x,a.y,S0.x,S0.y)-dist(b.x,b.y,S0.x,S0.y))}
 function fxOnE(p,e,ms){wfxAt(p,e.x,e.y-(e.gh||0)*12-e.d.h*.5,Math.max(190,e.d.h*2.6),ms)}
 /* 技能：照冒險模式的「英雄|技能」對照表播特效與音效 */
@@ -2039,7 +2046,7 @@ function loadOwn(){OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(A
 function owns(n){return OWN===null||OWN.includes(n)}
 function canUse(k){return HKEYS.includes(k)&&owns(MZ_NAME[k])}
 function fixTeam(){teamK=teamK.filter(canUse).slice(0,4);if(!teamK.length){const f=HKEYS.find(canUse);if(f)teamK=[f]}if(!teamK.includes(leader))leader=teamK[0]||'sword'}
-const HEALM=4,SHM=2.5,DEBUFF=['poison','burn','slow','freeze','blind','stun','para','sleep','root','reverse','magic','confuse','vuln','nobuff'],POSBUF=['shield','invinc','atkup','haste','regen'];
+const HEALM=4,SHM=2.5,DEBUFF=['poison','burn','slow','freeze','wet','blind','stun','para','sleep','root','reverse','magic','confuse','vuln','nobuff'],POSBUF=['shield','invinc','atkup','haste','regen'];
 function areaEs(r,c){const es=enemiesNear(S0.x,S0.y,r);areaFx(S0.x,S0.y,r,c);if(!es.length){toast('範圍內沒有敵人');return null}return es}
 function stripBuff(e){let n=0;POSBUF.forEach(k=>{if(e.st[k]){delete e.st[k];n++}});if(n)addTxt(e.x,e.y-100,'有利失效','#c79bff');return n}
 function clearDebuff(t){let n=0;DEBUFF.forEach(k=>{if(t.st[k]){delete t.st[k];n++}});return n}
@@ -2419,7 +2426,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.740.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.741.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -3745,8 +3752,8 @@ function drawEnemy(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx.
 /* ===== ★ 12-07 老師：狀態特效 =====
    有利狀態：身體外圍一圈會轉的光環(後半圈畫在角色後面、前半圈畫在前面，看起來是包住身體)，每種狀態一種顏色，最多疊 3 圈。
    不利狀態：頭上一排異常符號(最多 4 個)，會輕輕上下飄。 */
-const DEBI={freeze:'🧊',stun:'💫',para:'⚡',sleep:'💤',root:'🌿',confuse:'❓',slow:'🐌',blind:'🙈',poison:'☠️',burn:'🔥',reverse:'🔄',nobuff:'🚫',vuln:'💔',breakBlock:'💢',rest:'😮‍💨'};
-const BUFC={regen:'#7dff9a',shield:'#8fd8ff',invinc:'#fff3a0',haste:'#9ef0ff',spdUp:'#9ef0ff',start:'#9ef0ff',dr:'#b9c4ff',atkup:'#ff9a5a',awaken:'#ff4a6a',pure:'#ffffff',deathless:'#ff6a5a',guard:'#ffd54a',relay:'#ffd54a',flash:'#ffb347',dribble:'#ffb347',blkUp:'#b9c4ff',sureBlock:'#b9c4ff',reflect:'#e0a0ff',magic:'#c9a8ff',react:'#9ef0ff'};
+const DEBI={wet:'💧',magic:'🎵',freeze:'🧊',stun:'💫',para:'⚡',sleep:'💤',root:'🌿',confuse:'❓',slow:'🐌',blind:'🙈',poison:'☠️',burn:'🔥',reverse:'🔄',nobuff:'🚫',vuln:'💔',breakBlock:'💢',rest:'😮‍💨'};
+const BUFC={regen:'#7dff9a',shield:'#8fd8ff',invinc:'#fff3a0',haste:'#9ef0ff',spdUp:'#9ef0ff',start:'#9ef0ff',dr:'#b9c4ff',atkup:'#ff9a5a',awaken:'#ff4a6a',pure:'#ffffff',deathless:'#ff6a5a',guard:'#ffd54a',relay:'#ffd54a',flash:'#ffb347',dribble:'#ffb347',blkUp:'#b9c4ff',sureBlock:'#b9c4ff',reflect:'#e0a0ff',react:'#9ef0ff'};
 function stBuffs(st){const r=[];if(!st)return r;for(const k in st)if(BUFC[k]&&r.indexOf(BUFC[k])<0)r.push(BUFC[k]);return r.slice(0,3)}
 function auraHalf(x,y,rx,cols,front){if(!cols.length)return;ctx.save();ctx.lineCap='round';
  cols.forEach((c,i)=>{const ry=rx*.34,yy=y+18-i*16,a0=front?0:Math.PI,a1=front?Math.PI:Math.PI*2,pul=.55+.25*Math.sin(time*4+i*1.7);
