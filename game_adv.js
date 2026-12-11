@@ -7793,14 +7793,25 @@ window._CN_WALK_HEROES = ['籃球隊員','田徑隊員','直笛團員','電腦�
   '神偷','鳳凰','機械師','小力','究極神兵','武器精靈','木靈使','美人魚‧角角','魔界花使‧朱玥','炸彈客','凡人','喚龍使‧蜜鶴林',
   '關羽','吟遊詩人',
   '哪吒','小丑','御雲使‧沐雲雪','楊戩','死靈法師','熔岩巨人','米鈴','藝天使．克雷爾','警長','軍師','鐵匠'];   // v5.610.0 老師 12-08「要，一起接」新增 11 位
-window._CN_WALK_VER = window._CN_WALK_VER || '2';   // v5.610.0 跑跳圖尺寸校正＋11 位新英雄,同名換圖要換快取鍵
+window._CN_WALK_VER = window._CN_WALK_VER || '3';   // v5.734.0 水狐、麻吉喵重畫 2→3   // v5.610.0 跑跳圖尺寸校正＋11 位新英雄,同名換圖要換快取鍵
 // 懸空移動的英雄(老師 2026-12-08「有些不是用走路而是用漂浮(懸空)的，移動方式要調整」):身體離地、停著也上下緩緩浮動、
 //   地上影子隨高度一大一小、移動時滑行並微微前傾(不踩步)。值=離地高度(小人格子高的比例)
 window._CN_WALK_FLOAT = { '幽幽': 0.16, '美人魚‧角角': 0.14, '御雲使‧沐雲雪': 0.14, '我的豚豚': 0.14, '幽魂暗狐': 0.14, '黑暗球‧希望型態': 0.16, '雙魚星神': 0.14, '死神': 0.12 };   // 死神:沒有雙腳,腳部已羽化淡出   // 第一類(老師 12-08「一二類先做」;還沒有動作圖的先列著,圖做好就自動生效)
 // 有翅膀/會飛的英雄(第二類):平常用腳走;長距離「跑」改成起飛——借跳躍圖騰空兩格交替拍翅、離地滑行並前傾,停下前降落
-window._CN_WALK_FLY = { '大天狗':1, '鳳凰':1, '藝天使．克雷爾':1, '窮奇':1, '水狐':1, '布奶鳥獸':1, '青炎龍王':1, '阿蘇火山龍王':1, '天神宙斯':1, '天照大神':1, '月讀大神':1 };
+window._CN_WALK_FLY = { '大天狗':1, '鳳凰':1, '藝天使．克雷爾':1, '窮奇':1, '布奶鳥獸':1, '阿蘇火山龍王':1, '天神宙斯':1, '天照大神':1, '月讀大神':1 };
+// ★ v5.734.0 非人類英雄移動方式(老師 12-11「我要修非人類英雄的走路圖和移動方式」;小遊戲 MG_WALK_MOVE 同一份要一起抄):
+//   fly   = 一直滯空飛行(老師點名:鳳凰、窮奇、布奶鳥獸;停著也在空中慢慢拍翅,用跳躍圖騰空兩格)
+//   hover = 一直滯空、不拍翅(青炎龍王、小鬼貓與兔;高度寫在 _CN_WALK_FLOAT)
+//   swim  = 懸空＋移動時身體像游泳一樣波浪起伏(我的豚豚、水狐[12-11 重畫成前腳＋魚尾];高度寫在 _CN_WALK_FLOAT)
+//   quad  = 四腳小跑:步子快、身體一顛一顛    heavy = 重步:走慢、每步往下沉、影子變大    mech = 機械步伐:一頓一頓、不圓滑
+//   bounce = 沒有手腳的圓球一路彈跳(麻吉喵‧Nico[12-11 重畫成圓球];動作表本身就是壓扁→拉長→圓→微拉長,停著也軟軟地呼吸)
+window._CN_WALK_MOVE = { '麻吉喵‧Nico':'bounce', '鳳凰':'fly', '窮奇':'fly', '布奶鳥獸':'fly', '青炎龍王':'hover', '小鬼貓與兔':'hover', '我的豚豚':'swim', '水狐':'swim',
+  '小力':'quad', '救醫馬':'quad', '熔岩巨人':'heavy', '鋁合金暴龍':'heavy', '牛魔王':'heavy', '超鬼神王':'heavy', '科技生化人':'mech' };
+window._CN_WALK_FLOAT['青炎龍王'] = 0.18; window._CN_WALK_FLOAT['小鬼貓與兔'] = 0.16; window._CN_WALK_FLOAT['水狐'] = 0.14;
+if(window._CN_WALK_HEROES.indexOf('麻吉喵‧Nico') < 0) window._CN_WALK_HEROES.push('麻吉喵‧Nico');   // 12-11 走/跑/跳圖都有了(三張同一張彈跳表)
 // 停下來用的格(走路圖裡兩腳都著地的那一格,逐角色挑);三碼依序=正面/背面/側面的欄號。沒列到的用預設 110
 window._CN_WALK_IDLE = {"_主角":"110","光法師":"110","冰法師":"112","凡人":"110","刺客":"110","劍士":"110","動物學家":"110","占星師":"110","吟遊詩人":"110","吸血鬼":"110","呂布":"110","喚龍使‧蜜鶴林":"110","地府酋長":"000","地獄將軍":"110","大力士":"110","大天狗":"112","天神宙斯":"110","學者":"110","學霸(轉學生)":"112","守衛":"210","小劇團員":"110","小力":"310","巫女":"112","布奶鳥獸":"030","幽幽":"311","弦樂團員":"130","拘留者":"130","操偶師":"112","救醫馬":"110","時空法師":"110","暗法師":"112","暗魔將·血":"110","木靈使":"110","機械師":"110","武器精靈":"130","武士":"110","武鬥家":"110","死神":"112","水狐":"111","法老王":"210","火柴人":"112","火法師":"110","火爆女":"110","炸彈客":"112","煉金術師":"110","玉藻前":"112","田徑隊員":"110","直笛團員":"110","神偷":"110","神射手":"110","祭司":"100","科技生化人":"110","程式設計師":"100","究極神兵":"110","窮奇":"132","籃球隊員":"130","紅色玩家":"112","美人魚‧角角":"000","聖騎士":"112","舞者":"110","菇女":"112","超鬼神王":"110","酒吞童子":"110","鋁合金暴龍":"110","關羽":"110","阿蘇火山龍王":"310","陰陽師":"112","雅典娜":"110","雙星姊妹":"212","雷法師":"110","電腦繪圖師":"110","青炎龍王":"112","魔劍姬‧伊莉雅":"112","魔界花使‧朱玥":"110","鳳凰":"111","哪吒":"131","小丑":"130","御雲使‧沐雲雪":"330","楊戩":"330","死靈法師":"111","熔岩巨人":"311","米鈴":"111","藝天使．克雷爾":"111","警長":"130","軍師":"131","鐵匠":"111"};
+window._CN_WALK_IDLE['麻吉喵‧Nico'] = '222';   // v5.734.0 麻吉喵圓球彈跳表:停著用第 3 格(正圓)
 // 可走區(★ 以「九州輿圖.webp 原圖」百分比座標標記,執行時依 object-fit:cover 的裁切換算到畫面上;圖釘仍用原本的容器座標):
 //   畫卷紙面多邊形,扣掉火焰山主峰、花果山群峰;捲軸軸桿與上下花邊在紙面外
 window._CN_WALK_AREA = {
@@ -7857,7 +7868,7 @@ window._cnWalkMount = function(mapInner, pins){
     var sheets = { w: null, r: null, j: null };
     var loadSheet = function(s){
       var im = new Image();
-      im.onload = function(){ sheets[s] = im.src; if(s === 'w') draw(true); };
+      im.onload = function(){ sheets[s] = im.src; if(s === 'w' || (s === 'j' && alwaysFly())) draw(true); };
       im.onerror = function(){ if(heroKey !== '_主角'){ heroKey = '_主角'; sheets = { w:null, r:null, j:null }; ['w','r','j'].forEach(loadSheet); } };
       im.src = src(heroKey, s);
     };
@@ -7870,6 +7881,8 @@ window._cnWalkMount = function(mapInner, pins){
       var css = document.createElement('style'); css.id = 'cn-walk-css';
       css.textContent = '@keyframes cnFloatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7%)}}' +
         '@keyframes cnFloatSh{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(0.8);opacity:0.7}}' +
+        '@keyframes cnFlap{0%,49.9%{background-position-x:33.333%}50%,100%{background-position-x:66.667%}}#cn-walker .cnw-flap{animation:cnFlap 0.6s steps(1) infinite}' +
+        '@keyframes cnSquish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.07,0.92)}}' +
         '@media (prefers-reduced-motion:reduce){#cn-walker .cnw-bob,#cn-walker .cnw-sh{animation-duration:4s!important}}';
       document.head.appendChild(css);
     }
@@ -7886,9 +7899,13 @@ window._cnWalkMount = function(mapInner, pins){
     sh.style.background = 'none'; shIn.style.background = 'rgba(40,20,0,0.35)'; sh.appendChild(shIn);
     bob.appendChild(sp); wk.appendChild(sh); wk.appendChild(bob);
     var floatH = function(){ return +(window._CN_WALK_FLOAT || {})[heroKey] || 0; };
+    var moveK = function(){ return (window._CN_WALK_MOVE || {})[heroKey] || ''; };   // v5.734.0 移動方式
+    var alwaysFly = function(){ return moveK() === 'fly' && !floatH(); };
+    var airH = function(){ return floatH() + (alwaysFly() ? 0.32 : 0); };   // 頭頂進入鈕/點小人判定用的離地高度
+    var MVF = { quad: 1.45, heavy: 0.7, mech: 0.85 }, MVS = { heavy: 0.8 };   // 換格速度倍率 / 移動速度倍率
     var floatOn = null;
     var applyFloat = function(){
-      var fh = floatH(), onF = fh > 0;
+      var fh = floatH(), onF = fh > 0 || alwaysFly();
       if(onF === floatOn) return;
       floatOn = onF;
       bob.style.top = Math.round(-S * fh) + 'px';
@@ -7918,6 +7935,7 @@ window._cnWalkMount = function(mapInner, pins){
       var sv = JSON.parse(localStorage.getItem('cnWalkPos') || 'null');
       if(sv && isFinite(sv.x) && isFinite(sv.y)){ st.x = Math.max(1, Math.min(99, +sv.x)); st.y = Math.max(1, Math.min(99, +sv.y)); st.dir = sv.d | 0; st.flip = sv.f === -1 ? -1 : 1; }
     }catch(_){}
+    if(alwaysFly()) st.fly = 1;   // 一直飛的英雄一進來就在空中
     var savePos = function(){ try{ localStorage.setItem('cnWalkPos', JSON.stringify({ x: +st.x.toFixed(1), y: +st.y.toFixed(1), d: st.dir, f: st.flip })); }catch(_){} };
     var W = 0, H = 0, S = 0;
     var measure = function(){
@@ -7938,6 +7956,16 @@ window._cnWalkMount = function(mapInner, pins){
     var lastKey = '';
     var draw = function(force){
       var flyK = st.fly > 0.02 && st.jt <= 0 && sheets.j;   // 飛行中:用跳躍圖的騰空格
+      var mk = moveK(), gait = 0, wave = 0;   // v5.734.0 步態:gait>0 往上(px)
+      if(st.moving && st.jt <= 0 && !flyK){
+        var cf = (FPS[st.mode] || 7) * (MVF[mk] || 1), ph = (st.frame + Math.min(1, st.ft * cf)) * Math.PI / 2;
+        if(mk === 'quad') gait = Math.abs(Math.sin(ph)) * S * (st.mode === 'r' ? 0.07 : 0.045);
+        else if(mk === 'heavy') gait = -(1 - Math.abs(Math.sin(ph))) * S * 0.035;
+        else if(mk === 'mech') gait = (st.frame % 2) ? S * 0.018 : 0;
+        else if(mk === 'bounce') gait = Math.sin(Math.PI * (st.frame + Math.min(1, st.ft * cf)) / 4) * S * (st.mode === 'r' ? 0.24 : 0.16);
+      }
+      if(mk === 'bounce'){ var sq = !st.moving && st.jt <= 0; if(bob._sq !== sq){ bob._sq = sq; bob.style.transformOrigin = '0 0'; bob.style.animation = sq ? 'cnSquish 1.1s ease-in-out infinite' : 'none'; } }
+      if(mk === 'swim' && st.moving && st.jt <= 0) wave = Math.sin(performance.now() / 1000 * 7) * 7;
       var m = flyK ? 'j' : st.mode, img = sheets[m] || sheets.w;
       if(!img) return;
       var key = img + '|' + S;
@@ -7947,11 +7975,14 @@ window._cnWalkMount = function(mapInner, pins){
       sp.style.backgroundPosition = (-f * S) + 'px ' + (-st.dir * S) + 'px';
       // 跳躍拋物線:角色整體往上升再落下,影子留在地面縮小變淡
       var jp = st.jt > 0 ? Math.sin(Math.PI * Math.max(0, Math.min(1, 1 - st.jt / (4 / FPS.j)))) : 0;
-      var lift = Math.round(jp * S * 0.55 + (st.fly || 0) * S * 0.32);
+      var lift = Math.round(jp * S * 0.55 + (st.fly || 0) * S * 0.32 + gait);
       applyFloat();
       var tilt = (floatOn && st.moving && st.dir === 2 && st.jt <= 0) ? (st.mode === 'r' ? 10 : 6) : (flyK && st.dir === 2 ? Math.round(8 * st.fly) : 0);   // 懸空滑行時身體往前傾
+      if(wave && st.dir === 2) tilt = Math.round(tilt + wave);
+      sp.classList.toggle('cnw-flap', !!(flyK && !st.moving && !raf));   // 一直飛的英雄停著時:CSS 慢慢拍翅(不跑 requestAnimationFrame)
       sp.style.transform = 'translateY(' + (-lift) + 'px)' + (st.flip < 0 ? ' scaleX(-1)' : '') + (tilt ? ' rotate(' + tilt + 'deg)' : '');
       var shk = Math.max(jp, (st.fly || 0) * 0.8);
+      if(mk === 'heavy' && gait < 0) shk = -gait / (S * 0.035) * -0.25;   // 重步踩地:影子變大
       sh.style.transform = shk ? 'scale(' + (1 - shk * 0.45).toFixed(3) + ')' : '';
       sh.style.opacity = shk ? (1 - shk * 0.5).toFixed(3) : '';
       wk.style.left = st.x + '%'; wk.style.top = st.y + '%';
@@ -7979,7 +8010,7 @@ window._cnWalkMount = function(mapInner, pins){
       if(!near) return;
       var bw = goBtn.offsetWidth || 160, half = bw / 2 / (W || 1) * 100;
       goBtn.style.left = Math.max(half + 1, Math.min(99 - half, st.x)) + '%';
-      var topPx = st.y * H / 100 - S * (1.0 + floatH()) - 6;
+      var topPx = st.y * H / 100 - S * (1.0 + airH()) - 6;
       if(topPx - (goBtn.offsetHeight || 46) < 2) topPx = st.y * H / 100 + (goBtn.offsetHeight || 46) + 8;   // 頭頂沒空間 → 放腳下
       goBtn.style.top = topPx + 'px';
     };
@@ -8042,12 +8073,12 @@ window._cnWalkMount = function(mapInner, pins){
       raf = 0;
       if(!wk.isConnected){ return; }
       var dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
-      var speedPx = (st.mode === 'r' ? 0.42 : 0.2) * H;   // 每秒移動(畫面高的比例)
+      var speedPx = (st.mode === 'r' ? 0.42 : 0.2) * H * (MVS[moveK()] || 1);   // 每秒移動(畫面高的比例)
       var moved = false;
       if(st.joyOn && (st.jx || st.jy)){
         var mag = Math.min(1, Math.sqrt(st.jx * st.jx + st.jy * st.jy));
         if(st.jt <= 0) st.mode = mag > 0.65 ? 'r' : 'w';
-        speedPx = (mag > 0.65 ? 0.42 : 0.2) * H;
+        speedPx = (mag > 0.65 ? 0.42 : 0.2) * H * (MVS[moveK()] || 1);
         var vx = st.jx / (mag || 1) * speedPx * dt / W * 100, vy = st.jy / (mag || 1) * speedPx * dt / H * 100;
         face(vx, vy); moved = stepTo(st.x + vx, st.y + vy);
       } else if(st.path && st.path.length){
@@ -8060,8 +8091,9 @@ window._cnWalkMount = function(mapInner, pins){
       }
       st.moving = moved;
       var canFly = !!(window._CN_WALK_FLY || {})[heroKey] && !floatH();
-      var flyT = (canFly && moved && st.mode === 'r' && st.jt <= 0) ? 1 : 0;
-      if(flyT && st.path && st.path.length === 1){   // 快到終點先降落
+      var allF = alwaysFly();
+      var flyT = ((canFly && moved && st.mode === 'r') || allF) && st.jt <= 0 ? 1 : 0;
+      if(flyT && !allF && st.path && st.path.length === 1){   // 快到終點先降落
         var lx = (st.path[0][0] - st.x) * W / 100, ly = (st.path[0][1] - st.y) * H / 100;
         if(lx * lx + ly * ly < Math.pow(H * 0.09, 2)) flyT = 0;
       }
@@ -8069,10 +8101,11 @@ window._cnWalkMount = function(mapInner, pins){
       if(st.fly < 0.01) st.fly = 0;
       if(st.jt > 0){ st.jt -= dt; if(st.jt <= 0){ st.jt = 0; st.mode = st.path && st.runPath ? 'r' : 'w'; } }
       st.ft += dt;
-      var fps = st.fly > 0.02 && st.jt <= 0 ? 5 : (FPS[st.mode] || 7);
+      var fps = st.fly > 0.02 && st.jt <= 0 ? (allF ? 7 : 5) : (FPS[st.mode] || 7) * (MVF[moveK()] || 1);
       if(st.ft >= 1 / fps){ st.ft = 0; st.frame = (st.frame + 1) % 4; if(st.jt > 0 && st.frame === 0) st.frame = 3; }
       draw();
-      if(st.moving || st.jt > 0 || st.joyOn || st.fly > 0){ raf = requestAnimationFrame(loop); }
+      if(allF && !st.moving && st.jt <= 0 && st.fly > 0.97) st.fly = 1;
+      if(st.moving || st.jt > 0 || st.joyOn || (st.fly > 0 && !(allF && st.fly === 1))){ raf = requestAnimationFrame(loop); }
       else { st.mode = 'w'; st.frame = 0; draw(); lastT = 0; clearTimeout(idleT); idleT = setTimeout(savePos, 300); }
     };
     var kick = function(){ if(!raf){ lastT = 0; raf = requestAnimationFrame(loop); } };
@@ -8112,7 +8145,7 @@ window._cnWalkMount = function(mapInner, pins){
       if(st.joyOn){ st.joyOn = false; st.jx = st.jy = 0; joy.style.display = 'none'; kick(); down = null; return; }
       var q = ratio(cx, cy); down = null;
       // 點到小人 → 跳
-      var hx = (q[0] - st.x) * W / 100, hy = (q[1] - (st.y - (0.47 + floatH()) * S / H * 100)) * H / 100;
+      var hx = (q[0] - st.x) * W / 100, hy = (q[1] - (st.y - (0.47 + airH()) * S / H * 100)) * H / 100;
       if(Math.abs(hx) < S * 0.4 && Math.abs(hy) < S * 0.5){ jump(); return; }
       var tg = nearestWalk(q[0], q[1]);
       var path = findPath(st.x, st.y, tg[0], tg[1]);
