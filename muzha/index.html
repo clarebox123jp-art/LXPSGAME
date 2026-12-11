@@ -553,9 +553,15 @@ html body #bBu.rdy{border-color:#ffe27a;box-shadow:0 0 0 2px rgba(10,14,24,.85),
  html body #bJump{width:42px;height:42px;right:25px;bottom:93px}
  html body #bS1{width:44px;height:44px;right:152px;bottom:28.5px}
  html body #bBu{width:54px;height:54px;right:130px;bottom:83px}
- html body #bS2{width:44px;height:44px;right:92px;bottom:132.6px}
+ html body #bS2{width:44px;height:44px;right:88px;bottom:122.6px}   /* ★ v5.737.0 三平台重疊檢查：R 技能往下移，避開小地圖縮放鈕 */
  html body #bAct{right:215px;bottom:160px}
  #actPad{right:46px;bottom:46px;width:96px;height:96px;background:radial-gradient(circle at 100% 100%,transparent 0 40px,rgba(8,16,26,.42) 42px 91px,rgba(120,230,255,.32) 92px 94px,transparent 95px)}
+ /* ★ v5.737.0 老師 12-11「檢查三個平台按鍵和視窗覆蓋重疊」手機修正：道具鈕移到 V 特殊指令正上方(原本壓在 V 上)；竹葉幣/鑰匙/藥水數字移到倒數左邊(原本被 R 技能蓋住)；小地圖 96→84；操作說明改接在隊友列表下面(小手機會被隊友列表壓住) */
+ html body #bItem{right:auto;left:calc(50% + 70px);bottom:66px}
+ html body #topR #inv{position:absolute;right:calc(100% + 6px);top:2px;margin:0;white-space:nowrap;font-size:12px;line-height:1.35}
+ body #mini{width:84px;height:84px}body #mzb{width:84px}
+ body.touch #helpB{bottom:auto;top:200px}
+ @media (max-height:370px){body #mini{width:72px;height:72px}body #mzb{width:72px}}   /* 安卓矮螢幕(360 高)小地圖再縮，R 技能不碰縮放鈕 */
  .btn .aic{width:20px;height:20px}.btn .alb{font-size:9px}}
 /* ★ v5.725.0 老師 12-11「按鈕底色和字色要對比鮮明、太粗的小字調細」：脫困鈕淺藍底白字(1.2:1)⇒ 深藍字＋外圈改中藍(6.3:1)；
    右下技能名(10px/900)、上排存檔離開/結束探索/錯誤回報(12～13px/800)⇒ 700，筆畫不黏在一起。只改字色/字重，不動位置與功能。 */
@@ -2246,7 +2252,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.735.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.737.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
