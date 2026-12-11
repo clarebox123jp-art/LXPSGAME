@@ -1827,11 +1827,70 @@ function _advShowBossRouteSelector(onConfirm){
     kf.textContent = '@keyframes advRouteIn{from{opacity:0;transform:scale(0.96) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}';
     document.head.appendChild(kf);
   }
+  // ★ v5.736.0(老師 12-11「日本關卡路線四章改成併排成一列且美化排版加入日本風格裝飾元素在背景」)
+  //   4 條路線(日本)⇒ pop 加 class lx-jp-route:四張卡一列(電腦/iPad/手機都一樣,#gc 是 1920 座標整體縮放)＋和風背景
+  //   (和紙纖維、青海波浪紋、鳥居剪影、朱紅日輪、靜態櫻花瓣,全是 CSS 漸層＋小 SVG,沒有一直播放的動畫、不用 backdrop-filter)。
+  //   只加 class 與樣式,不改元素順序(GM 版面調整靠順序對元素)。貓空 3 條路線不受影響。
+  const _isQuad = variants.length === 4;
+  if(_isQuad){
+    pop.classList.add('lx-jp-route');
+    if(!document.getElementById('_adv-route-jp-css')){
+      const _jc = document.createElement('style');
+      _jc.id = '_adv-route-jp-css';
+      const _svg = function(x){ return 'url("data:image/svg+xml;utf8,' + encodeURIComponent(x) + '")'; };
+      const _petal = function(x, y, r, s, o){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')" opacity="' + o + '"><path d="M0 0 C-7 -6 -7 -16 0 -20 C7 -16 7 -6 0 0Z" fill="#ffb7c9"/><path d="M0 -20 L-2 -16 L2 -16Z" fill="#ffe3ea"/></g>'; };
+      const _sakura = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="520">'
+        + _petal(60,80,20,1.2,.55) + _petal(210,40,-35,.9,.45) + _petal(380,120,70,1.1,.5) + _petal(560,60,-10,.8,.4)
+        + _petal(120,260,140,1,.45) + _petal(300,300,-60,1.3,.5) + _petal(470,230,30,.9,.42) + _petal(600,330,100,1,.45)
+        + _petal(40,430,-80,.9,.4) + _petal(230,470,45,1.1,.48) + _petal(420,420,-120,.8,.38) + _petal(570,480,10,1.2,.5) + '</svg>';
+      const _torii = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" viewBox="0 0 360 300"><g fill="#b3261e">'
+        + '<path d="M8 22 Q180 -4 352 22 L346 44 Q180 22 14 44Z"/><rect x="40" y="58" width="280" height="18" rx="3"/>'
+        + '<rect x="70" y="40" width="26" height="260"/><rect x="264" y="40" width="26" height="260"/><rect x="168" y="58" width="24" height="40"/>'
+        + '<rect x="62" y="286" width="42" height="14"/><rect x="256" y="286" width="42" height="14"/></g></svg>';
+      const _wave = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40"><g fill="none" stroke="#7fb4d8" stroke-width="2.2" opacity=".55">'
+        + '<circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="27"/><circle cx="40" cy="40" r="18"/><circle cx="40" cy="40" r="9"/>'
+        + '<circle cx="0" cy="20" r="36"/><circle cx="0" cy="20" r="27"/><circle cx="0" cy="20" r="18"/><circle cx="0" cy="20" r="9"/>'
+        + '<circle cx="80" cy="20" r="36"/><circle cx="80" cy="20" r="27"/><circle cx="80" cy="20" r="18"/><circle cx="80" cy="20" r="9"/></g></svg>';
+      _jc.textContent =
+        '#adv-boss-route-pop.lx-jp-route{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:20px 14px 0 !important;' +
+          'background:' + _svg(_sakura) + ' 0 0/640px 520px repeat,' +
+            _svg(_torii) + ' left calc(50% - 470px) top 6px/150px 125px no-repeat,' +
+            _svg(_torii) + ' left calc(50% + 320px) top 6px/150px 125px no-repeat,' +
+            _svg(_wave) + ' left bottom/80px 40px repeat-x,' +
+            'radial-gradient(circle at 86% 14%,rgba(214,58,46,.55) 0 110px,rgba(214,58,46,.18) 111px 150px,transparent 151px),' +
+            'repeating-linear-gradient(104deg,rgba(255,240,220,.035) 0 2px,transparent 2px 9px),' +
+            'repeating-linear-gradient(17deg,rgba(255,240,220,.03) 0 1px,transparent 1px 13px),' +
+            'linear-gradient(180deg,rgba(38,10,18,.97) 0%,rgba(22,8,24,.97) 55%,rgba(10,16,34,.98) 100%) !important;' +
+          'background-attachment:local,scroll,scroll,scroll,scroll,scroll,scroll,scroll !important;}' +
+        // 下緣浪紋那條帶子:讓內容不要壓在浪上(捲到底時浪紋露出)
+        '#adv-boss-route-pop.lx-jp-route::after{content:"";display:block;flex:0 0 auto;height:110px;width:100%;}' +
+        '#adv-boss-route-pop.lx-jp-route .lx-jp-title{font-size:58px;letter-spacing:8px;margin-bottom:6px;text-align:center;}' +
+        '#adv-boss-route-pop.lx-jp-route .lx-jp-title .lx-L2{--sw:12px;--lx-dy:6px;}' +
+        '#adv-boss-route-pop.lx-jp-route .lx-jp-sub{color:#ffe9b0 !important;opacity:1 !important;font-weight:700;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.7);}' +
+        // 卡片:深色和紙底＋金色內框(外框沿用各路線主題色)
+        '#adv-boss-route-pop.lx-jp-route .lx-jp-card{background:linear-gradient(180deg,rgba(34,14,20,.94),rgba(12,8,16,.97)) !important;' +
+          'box-shadow:inset 0 0 0 1px rgba(255,243,207,.18),inset 0 0 0 5px rgba(20,10,14,.55),inset 0 0 0 6px rgba(201,154,58,.4),0 10px 24px rgba(0,0,0,.5) !important;}' +
+        // 手機橫放(#gc 縮到約 0.4 倍):傳說小字太小 ⇒ 藏起傳說,名稱/陣容/按鈕放大
+        '@media (orientation:landscape) and (max-height:520px){' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-lore{display:none !important;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-nm{font-size:50px !important;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-st{font-size:30px !important;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-team{font-size:28px !important;flex:1 1 auto;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-card [data-action=detail]{font-size:28px !important;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-card [data-action=select]{font-size:32px !important;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-card > div:first-child{height:250px !important;}' +
+          '#adv-boss-route-pop.lx-jp-route .lx-jp-sub{font-size:30px !important;}' +
+        '}' +
+        '#adv-boss-route-pop.lx-jp-route .lx-jp-card:hover{box-shadow:inset 0 0 0 1px rgba(255,243,207,.25),inset 0 0 0 5px rgba(20,10,14,.55),inset 0 0 0 6px rgba(255,210,120,.7),0 14px 30px rgba(0,0,0,.55) !important;}';
+      document.head.appendChild(_jc);
+    }
+  }
 
   // 標題
   const title = document.createElement('div');
   title.style.cssText = 'font-size:54px;font-weight:900;color:#ffaa44;letter-spacing:6px;margin-bottom:10px;text-shadow:0 0 20px rgba(255,120,40,0.6);text-align:center;';
   title.textContent = '🔥 選擇挑戰路線';
+  if(_isQuad){ title.className = 'lx-jp-title'; title.innerHTML = '<span class="lx-L2 drop"><span class="bk"><i class="e">⛩️</i> 選擇挑戰路線</span><span class="fg"><i class="e">⛩️</i> 選擇挑戰路線</span></span>'; }
   pop.appendChild(title);
 
   // ★ v1.0.20260421.3000w — 左上返回按鈕
@@ -1854,6 +1913,7 @@ function _advShowBossRouteSelector(onConfirm){
   const subtitle = document.createElement('div');
   subtitle.style.cssText = 'font-size:24px;color:#ffdd99;letter-spacing:3px;margin-bottom:28px;text-align:center;opacity:0.88;';
   subtitle.textContent = '不同路線遇到不同 BOSS,戰鬥體驗也不同,請選擇一條路再進選角';
+  if(_isQuad){ subtitle.className = 'lx-jp-sub'; subtitle.style.marginBottom = '20px'; }
   pop.appendChild(subtitle);
 
   // 卡片容器
@@ -1864,10 +1924,10 @@ function _advShowBossRouteSelector(onConfirm){
   //     - 4 張(日本):維持 1400 + flex-wrap,2×2 排列
   const cardsWrap = document.createElement('div');
   const _isTriple = variants.length === 3;
-  const _wrapMaxW = _isTriple ? 1840 : 1400;
-  const _wrapGap  = _isTriple ? 30 : 40;
-  const _wrapFlex = _isTriple ? 'nowrap' : 'wrap';
-  cardsWrap.style.cssText = 'display:flex;gap:' + _wrapGap + 'px;max-width:' + _wrapMaxW + 'px;width:96%;justify-content:center;flex-wrap:' + _wrapFlex + ';margin-bottom:18px;';
+  const _wrapMaxW = _isTriple ? 1840 : (_isQuad ? 1880 : 1400);   // ★ v5.736.0 4 張(日本)改一列
+  const _wrapGap  = _isTriple ? 30 : (_isQuad ? 20 : 40);
+  const _wrapFlex = (_isTriple || _isQuad) ? 'nowrap' : 'wrap';
+  cardsWrap.style.cssText = 'display:flex;gap:' + _wrapGap + 'px;max-width:' + _wrapMaxW + 'px;width:' + (_isQuad ? '98%' : '96%') + ';justify-content:center;flex-wrap:' + _wrapFlex + ';margin-bottom:18px;' + (_isQuad ? 'align-items:stretch;' : '');
   pop.appendChild(cardsWrap);
 
   variants.forEach((variant, idx) => {
@@ -1907,10 +1967,11 @@ function _advShowBossRouteSelector(onConfirm){
     const card = document.createElement('div');
     // ★ v3.8.6(2026-05-26) — 三張並排時卡片從 500px 縮到 480px,給容器更多餘裕
     const _cardW = (variants.length === 3) ? 480 : 500;
+    if(_isQuad) card.className = 'lx-jp-card';
     card.style.cssText =
-      'width:' + _cardW + 'px;max-width:100%;flex:0 1 auto;box-sizing:border-box;' +
+      (_isQuad ? 'width:0;min-width:0;max-width:100%;flex:1 1 0;box-sizing:border-box;' : 'width:' + _cardW + 'px;max-width:100%;flex:0 1 auto;box-sizing:border-box;') +   /* ★ v5.736.0 4 張等寬一列 */
       'background:linear-gradient(160deg,rgba(20,8,4,0.95),rgba(8,4,2,0.98));' +
-     `border:3px solid ${info.color};border-radius:20px;padding:20px 22px 24px;` +
+     `border:3px solid ${info.color};border-radius:20px;padding:${_isQuad ? '16px 16px 18px' : '20px 22px 24px'};` +
      `box-shadow:0 0 40px ${info.glow};cursor:pointer;` +
       'transition:transform 0.2s,box-shadow 0.2s;' +
       'display:flex;flex-direction:column;gap:12px;';
@@ -1918,15 +1979,15 @@ function _advShowBossRouteSelector(onConfirm){
     card.onmouseout  = () => { card.style.transform = ''; card.style.boxShadow = `0 0 40px ${info.glow}`; };
 
     card.innerHTML =
-      `<div style="width:100%;height:240px;border-radius:14px;overflow:hidden;border:2px solid ${info.color};background:rgba(0,0,0,0.7);position:relative;${isLocked?'filter:grayscale(0.7) brightness(0.55);':''}">` +
+      `<div style="width:100%;height:${_isQuad ? 210 : 240}px;border-radius:14px;overflow:hidden;border:2px solid ${info.color};background:rgba(0,0,0,0.7);position:relative;${isLocked?'filter:grayscale(0.7) brightness(0.55);':''}">` +
         (imgUrl
           ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block;">`
           : `<span style="font-size:120px;display:flex;align-items:center;justify-content:center;height:100%;">${av}</span>`) +
        `<div style="position:absolute;top:10px;left:12px;background:rgba(0,0,0,0.75);color:${info.color};font-size:18px;font-weight:900;letter-spacing:2px;padding:4px 10px;border-radius:8px;border:1.5px solid ${info.color};">路線 ${idx+1} · ${info.badge}</div>` +
        (isLocked ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);font-size:90px;">🔒</div>` : '') +
       `</div>` +
-      `<div style="font-size:42px;font-weight:900;color:${info.color};letter-spacing:3px;text-align:center;text-shadow:0 0 14px ${info.glow};">${info.mainName}</div>` +
-      `<div style="font-size:24px;color:#ffddaa;letter-spacing:3px;text-align:center;margin-top:-4px;">${info.subtitle}</div>` +
+      `<div${_isQuad ? ' class="lx-jp-nm"' : ''} style="font-size:${_isQuad ? 38 : 42}px;font-weight:900;color:${info.color};letter-spacing:3px;text-align:center;text-shadow:${_isQuad ? '0 2px 0 #1a0a10,0 0 3px #1a0a10,' : ''}0 0 14px ${info.glow};">${info.mainName}</div>` +
+      `<div${_isQuad ? ' class="lx-jp-st"' : ''} style="font-size:${_isQuad ? 22 : 24}px;color:#ffddaa;letter-spacing:${_isQuad ? 1 : 3}px;text-align:center;margin-top:-4px;">${info.subtitle}</div>` +
       // ★ v3.11.6(2026-05-27) — 難度星數列
       ((function(){
         const _diff = (typeof info.difficulty === 'number' && info.difficulty > 0) ? Math.min(5, info.difficulty) : 0;
@@ -1969,8 +2030,8 @@ function _advShowBossRouteSelector(onConfirm){
           +   `</div>`
           + `</div>`;
       })()) +
-      (lore ? `<div style="font-size:22px;color:#e8e0d4;line-height:1.65;padding:10px 14px;background:rgba(255,200,120,0.06);border-left:3px solid ${info.color};border-radius:0 8px 8px 0;">${lore}</div>` : '') +
-      `<div style="font-size:20px;color:#99ccff;letter-spacing:1px;line-height:1.5;text-align:center;opacity:0.92;">${info.teamDesc}</div>` +
+      (lore ? `<div${_isQuad ? ' class="lx-jp-lore"' : ''} style="font-size:${_isQuad ? 20 : 22}px;font-weight:400;color:#efe8de;line-height:1.6;padding:10px 12px;${_isQuad ? 'flex:1 1 auto;' : ''}background:rgba(255,200,120,0.06);border-left:3px solid ${info.color};border-radius:0 8px 8px 0;">${lore}</div>` : '') +
+      `<div${_isQuad ? ' class="lx-jp-team"' : ''} style="font-size:${_isQuad ? 19 : 20}px;color:#a8d4ff;letter-spacing:${_isQuad ? 0 : 1}px;line-height:1.5;text-align:center;opacity:${_isQuad ? 1 : 0.92};">${info.teamDesc}</div>` +
       // ★ v3.11.6(2026-05-27) — 黑暗球專屬:極稀有英雄提示(可點 ❓ 查看名單)
       (info.rareDrop
         ? `<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;background:linear-gradient(135deg,rgba(255,170,100,0.16),rgba(180,80,200,0.16));border:1.5px solid rgba(255,170,100,0.55);border-radius:10px;line-height:1.4;">`
@@ -1981,9 +2042,9 @@ function _advShowBossRouteSelector(onConfirm){
       treasureStatusHtml +
       (isLocked ? `<div style="font-size:20px;color:#ff8866;letter-spacing:1px;line-height:1.5;text-align:center;padding:8px;background:rgba(255,80,80,0.12);border-radius:8px;white-space:pre-line;">${lockReason}</div>` : '') +
       (variant.id==='yamata' && !isLocked ? `<div style="font-size:20px;color:#aaffaa;letter-spacing:1px;line-height:1.5;text-align:center;padding:8px;background:rgba(100,255,100,0.12);border-radius:8px;">✨ 已集齊三神器！戰前可選擇消耗三神器，弱化八岐大蛇 HP/攻擊/特技各 -20%</div>` : '') +
-      `<div style="display:flex;gap:10px;margin-top:6px;">` +
-       `<button data-action="detail" style="flex:1;padding:12px;font-size:22px;font-weight:700;letter-spacing:2px;background:rgba(80,140,255,0.15);border:2px solid rgba(80,140,255,0.55);color:#99ccff;border-radius:10px;cursor:pointer;font-family:inherit;transition:all 0.15s;">ℹ︎ 詳細資料</button>` +
-       `<button data-action="select" ${isLocked?'disabled':''} style="flex:2;padding:12px;font-size:26px;font-weight:900;letter-spacing:3px;background:${isLocked?'rgba(80,80,80,0.4)':`linear-gradient(135deg,${info.color},rgba(0,0,0,0.1))`};border:2px solid ${isLocked?'#555':info.color};color:${isLocked?'#888':'#fff'};border-radius:10px;cursor:${isLocked?'not-allowed':'pointer'};font-family:inherit;text-shadow:0 0 6px rgba(0,0,0,0.5);transition:all 0.15s;">${isLocked?'🔒 尚未解鎖':'⚔ 選擇此路線'}</button>` +
+      `<div style="display:flex;gap:10px;margin-top:${_isQuad ? 'auto' : '6px'};">` +
+       `<button data-action="detail" style="flex:1;padding:${_isQuad ? '10px 4px' : '12px'};font-size:${_isQuad ? 19 : 22}px;font-weight:700;letter-spacing:${_isQuad ? 0 : 2}px;background:rgba(80,140,255,0.15);border:2px solid rgba(80,140,255,0.55);color:#99ccff;border-radius:10px;cursor:pointer;font-family:inherit;transition:all 0.15s;">ℹ︎ 詳細資料</button>` +
+       `<button data-action="select" ${isLocked?'disabled':''} style="flex:2;padding:${_isQuad ? '10px 4px' : '12px'};font-size:${_isQuad ? 23 : 26}px;font-weight:900;letter-spacing:${_isQuad ? 1 : 3}px;background:${isLocked?'rgba(80,80,80,0.4)':`linear-gradient(135deg,${info.color},rgba(0,0,0,0.1))`};border:2px solid ${isLocked?'#555':info.color};color:${isLocked?'#888':'#fff'};border-radius:10px;cursor:${isLocked?'not-allowed':'pointer'};font-family:inherit;text-shadow:0 0 6px rgba(0,0,0,0.5);transition:all 0.15s;">${isLocked?'🔒 尚未解鎖':'⚔ 選擇此路線'}</button>` +
       `</div>`;
 
     // 綁定事件

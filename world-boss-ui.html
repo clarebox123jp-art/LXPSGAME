@@ -975,7 +975,7 @@
 <div id="wb-entry-overlay">
   <div class="wb-card" style="position:relative;">
     <button class="wb-close-btn" onclick="_closeWorldBossEntry()">✕</button>
-    <div class="wb-title">🌍 世界 BOSS 討伐戰</div>
+    <div class="wb-title"><span class="lx-L2 drop"><span class="bk"><i class="e">🌍</i> 世界 BOSS 討伐戰</span><span class="fg"><i class="e">🌍</i> 世界 BOSS 討伐戰</span></span></div>
     <div class="wb-subtitle">4 人合作 ✦ 一人一隻英雄 ✦ 挑戰超大型 BOSS</div>
 
     <!-- ★ v3.2 — 休戰期狀態看板(所有人都看得到) -->
@@ -1658,7 +1658,7 @@ try{
   setTimeout(window._wbFitPreviewBg, 2000);
 })();
 
-  const _MAX_ROWS = 20;
+  const _MAX_ROWS = 100;   /* ★ v5.736.0 原 20:多抓到 100 隊才算得出自己的名次(畫面只放前五＋我的名次,第 6 名以後收進小視窗) */
   const _esc = function(s){
     return String(s == null ? '' : s)
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1942,11 +1942,28 @@ try{
     });
     const _cuLb = (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
     const _top3 = _lbCards.slice(0, 3), _t45 = _lbCards.slice(3, 5), _rest = _lbCards.slice(5);
+    // ★ v5.736.0(老師 12-11「只顯示前五名以及自己目前最高名次,第六名後收合到小視窗可展開來看」)
+    //   畫面上:前五名 →「📍 我的名次」(同一人可能在好幾隊,取最前面那隊=最高名次)→「📋 查看第 6 名以後」按鈕;
+    //   第 6 名以後的卡片放進 #wb-lb-more-pop 小視窗(放在 #wb-leaderboard-list 裡,沿用原本「📜 每場」按鈕的點擊委派)。
+    let _myIdx = -1;
+    try{ _myIdx = entries.findIndex(function(e){ return e && e.teamKey && _myUid && e.teamKey.indexOf(_myUid) >= 0; }); }catch(_){}
+    const _meHtml = (_myIdx >= 5)
+      ? '<div class="wb-lb-me-tip">你的隊伍目前最高是 <b>第 ' + (_myIdx + 1) + ' 名</b>' + (_myIdx >= 5 ? ',再加油擠進前五名!' : '') + '</div><div class="wb-lb-g1">' + _lbCards[_myIdx] + '</div>'
+      : (_myIdx >= 0
+        ? '<div class="wb-lb-me-tip">你的隊伍目前是 <b>第 ' + (_myIdx + 1) + ' 名</b>,就在上面的金框裡!</div>'
+        : '<div class="wb-lb-me-tip">你還沒上榜,打一場龍王戰就能上榜!</div>');
     list.innerHTML = ''
       + '<div class="wb-lb-sec">👑 ' + (_cuLb ? '最厲害的前五名' : '前五名') + '</div>'
       + '<div class="wb-lb-g3">' + _top3.join('') + '</div>'
       + (_t45.length ? '<div class="wb-lb-g2">' + _t45.join('') + '</div>' : '')
-      + (_rest.length ? '<div class="wb-lb-sec wb-lb-sec2">📋 ' + (_cuLb ? '其他隊伍(第 6 名以後)' : '第 6 名以後') + '</div><div class="wb-lb-gr">' + _rest.join('') + '</div>' : '');
+      + '<div class="wb-lb-sec wb-lb-sec2 wb-lb-me-sec">📍 我的名次</div>' + _meHtml
+      + (_rest.length
+        ? '<button type="button" class="wb-lb-more-btn">📋 查看第 6 名以後(共 ' + _rest.length + ' 隊)<span class="wb-lb-more-arr">▸</span></button>'
+          + '<div id="wb-lb-more-pop" class="wb-lb-more-pop" style="display:none;"><div class="wb-lb-more-box">'
+          +   '<div class="wb-lb-more-hd"><span>📋 第 6 名以後</span><button type="button" class="wb-lb-more-x" aria-label="關閉">✕</button></div>'
+          +   '<div class="wb-lb-more-body"><div class="wb-lb-gr">' + _rest.join('') + '</div></div>'
+          + '</div></div>'
+        : '');
   }
   // 首次渲染
   _renderLb();
@@ -1961,6 +1978,16 @@ try{
   // ★ v3.10.18 — 「📜 查看我每一場」按鈕(老師需求:學生看自己的歷史)
   //   找排行榜容器,委派 click 監聽(每次 _renderLb 都會重新渲染按鈕,委派最穩)
   const _lbHost = document.getElementById('wb-leaderboard-list');
+  // ★ v5.736.0 第 6 名以後小視窗:打開/關閉(點按鈕開;點 ✕ 或視窗外的暗處關)
+  if(_lbHost){
+    _lbHost.addEventListener('click', function(ev){
+      const _t = ev.target;
+      const _pop = document.getElementById('wb-lb-more-pop');
+      if(!_pop || !_t || !_t.closest) return;
+      if(_t.closest('.wb-lb-more-btn')){ _pop.style.display = 'flex'; try{ playSfx('sfx-sel', 0.5); }catch(_){} return; }
+      if(_t.closest('.wb-lb-more-x') || _t === _pop){ _pop.style.display = 'none'; try{ playSfx('sfx-cancel', 0.4); }catch(_){} }
+    });
+  }
   if(_lbHost){
     _lbHost.addEventListener('click', function(ev){
       const _b = ev.target.closest && ev.target.closest('._wb-player-history-btn');
@@ -16293,4 +16320,78 @@ try{
 </style>
 <style id="wb-lb-v5405d-css">
   #wb-entry-overlay .wb-lbc-h{ white-space:nowrap; }
+</style>
+<!-- ★ v5.736.0(2026-12-11・老師「龍王戰首頁重新美化排版且優化字體字型尺寸。只顯示前五名以及自己目前最高名次,第六名後收合到小視窗可展開來看」)
+     跟首頁新風格(index.html #lx-ui-kit)一致:金框深色半透明板、兩層描邊金字標題、亮底配深字/深底配白字、16px 以下小字不加粗。
+     只加 CSS＋排行榜 _renderLb 的輸出;不改原有 id/class 名、不改元素順序(GM 版面調整 ui_layout.js 靠它們對元素)。不用 backdrop-filter、沒有一直播放的動畫。 -->
+<style id="wb-lx733-css">
+  #wb-entry-overlay{ background:radial-gradient(ellipse at 50% 0%,rgba(60,40,110,.55),rgba(6,6,20,.96) 70%) !important; }
+  #wb-entry-overlay > .wb-card{
+    background:linear-gradient(180deg,rgba(22,15,58,.96),rgba(9,9,28,.98)) !important;
+    border:2px solid rgba(240,190,90,.85) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,243,207,.22),inset 0 0 0 6px rgba(20,14,52,.5),inset 0 0 0 7px rgba(201,154,58,.45),0 10px 30px rgba(0,0,0,.6) !important;
+  }
+  #wb-entry-overlay > .wb-card::before{ content:""; position:absolute; left:40px; right:40px; top:0; height:3px; border-radius:2px; pointer-events:none;
+    background:linear-gradient(90deg,transparent,#c98a20 10%,#fff0b0 50%,#c98a20 90%,transparent); }
+  #wb-entry-overlay .wb-title{ color:#ffe08a; text-shadow:none !important; letter-spacing:4px; line-height:1.25; }
+  #wb-entry-overlay .wb-title .lx-L2{ --sw:12px; --lx-dy:6px; letter-spacing:inherit; }
+  #wb-entry-overlay .wb-subtitle{ color:#ffe9b0 !important; font-weight:700; text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.7); }
+  #wb-entry-overlay .wb-close-btn{ background:radial-gradient(circle at 50% 35%,rgba(70,50,20,.95),rgba(20,12,4,.95)) !important; border:2.5px solid #e8b860 !important; color:#ffe9b0 !important; }
+  /* 開房/加入/練習大按鈕:金框深底白字 */
+  #wb-entry-overlay .wb-entry-big-btn{ border-color:rgba(240,190,90,.8); background:linear-gradient(180deg,rgba(44,32,92,.85),rgba(14,10,38,.92)); box-shadow:inset 0 0 0 1px rgba(255,243,207,.18),0 6px 14px rgba(0,0,0,.4); }
+  #wb-entry-overlay .wb-entry-big-btn .ttl{ color:#ffe08a; }
+  #wb-entry-overlay .wb-entry-big-btn .desc{ color:#e2dcf4; font-weight:500; }
+  #wb-entry-overlay .wb-reward-toggle, #wb-entry-overlay .wb-nextboss-toggle{ border-color:rgba(240,190,90,.8) !important; color:#ffe9b0 !important; }
+  /* 排行榜面板 */
+  #wb-entry-overlay #wb-current-leaderboard{ position:relative; background:linear-gradient(180deg,rgba(30,20,70,.82),rgba(10,8,30,.9)) !important; border:2px solid rgba(240,190,90,.85) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,243,207,.2),inset 0 0 0 5px rgba(20,14,52,.5),inset 0 0 0 6px rgba(201,154,58,.4),0 8px 20px rgba(0,0,0,.45) !important; border-radius:18px !important; }
+  #wb-entry-overlay #wb-current-leaderboard > div:first-child > div:first-child{ color:#ffe08a !important; text-shadow:0 2px 0 #1a1040,0 0 3px #1a1040,0 0 10px rgba(255,200,80,.35) !important; }
+  #wb-entry-overlay #wb-leaderboard-refresh-btn{ background:linear-gradient(180deg,#ffe27a,#f0a020) !important; border:0 !important; color:#3a1a00 !important; border-radius:12px !important;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 0 #8a4a00 !important; font-weight:900 !important; }
+  #wb-entry-overlay #wb-leaderboard-rules{ color:#d6d0ee !important; font-weight:400; background:rgba(8,6,24,.55) !important; border-color:rgba(240,190,90,.3) !important; }
+  #wb-entry-overlay .wb-lb-sec{ color:#ffe08a !important; text-shadow:0 2px 0 #1a1040,0 0 3px #1a1040; }
+  #wb-entry-overlay .wb-lbc-l1, #wb-entry-overlay .wb-lbc-l2{ font-weight:500; color:#ddd6f2; }
+  #wb-entry-overlay .wb-lbc-l1 b{ font-weight:700; }
+  #wb-entry-overlay .wb-lbc-hb{ font-weight:700; }
+  #wb-entry-overlay .wb-lbc.is-me{ border:2.5px solid #ffd76a !important; box-shadow:0 0 0 2px rgba(255,215,106,.25),0 0 16px rgba(255,215,106,.45) !important; }
+  /* 我的名次 */
+  #wb-entry-overlay .wb-lb-me-sec{ color:#ffe08a !important; }
+  #wb-entry-overlay .wb-lb-me-tip{ font-size:19px; color:#f2ecff; margin:0 4px 10px; line-height:1.5; }
+  #wb-entry-overlay .wb-lb-me-tip b{ color:#ffe066; font-weight:900; font-size:1.15em; }
+  #wb-entry-overlay .wb-lb-g1{ display:grid; grid-template-columns:minmax(0,1fr); }
+  #wb-entry-overlay .wb-lb-g1 .wb-lbc-rk{ font-size:30px; color:#ffe066 !important; }
+  #wb-entry-overlay .wb-lb-g1 .wb-lbc-nm{ font-size:24px; }
+  #wb-entry-overlay .wb-lb-g1 .wb-lbc-dmg{ font-size:26px; }
+  /* 查看第 6 名以後:金色寶石鈕(亮底深字) */
+  #wb-entry-overlay .wb-lb-more-btn{ display:block; width:100%; margin:16px 0 4px; padding:14px 18px; border:0; border-radius:16px; cursor:pointer; font-family:inherit;
+    font-size:22px; font-weight:900; letter-spacing:2px; color:#3a1a00; background:linear-gradient(180deg,#ffe27a,#f0a020);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 5px 0 #8a4a00,0 9px 18px rgba(0,0,0,.35); }
+  #wb-entry-overlay .wb-lb-more-btn:active{ transform:translateY(3px); }
+  #wb-entry-overlay .wb-lb-more-arr{ margin-left:10px; }
+  /* 第 6 名以後小視窗 */
+  #wb-entry-overlay .wb-lb-more-pop{ position:fixed; inset:0; z-index:9600; background:rgba(0,0,10,.8); align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+  #wb-entry-overlay .wb-lb-more-box{ position:relative; width:min(1100px,96vw); max-height:88vh; display:flex; flex-direction:column; overflow:hidden; border-radius:20px;
+    background:linear-gradient(180deg,rgba(22,15,58,.98),rgba(9,9,28,.99)); border:2px solid rgba(240,190,90,.85);
+    box-shadow:inset 0 0 0 1px rgba(255,243,207,.22),inset 0 0 0 6px rgba(20,14,52,.5),inset 0 0 0 7px rgba(201,154,58,.45),0 12px 30px rgba(0,0,0,.6); }
+  #wb-entry-overlay .wb-lb-more-box::before{ content:""; position:absolute; left:30px; right:30px; top:0; height:3px; border-radius:2px; background:linear-gradient(90deg,transparent,#c98a20 10%,#fff0b0 50%,#c98a20 90%,transparent); }
+  #wb-entry-overlay .wb-lb-more-hd{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px 12px;
+    font-size:28px; font-weight:900; color:#ffe08a; letter-spacing:3px; text-shadow:0 2px 0 #1a1040,0 0 3px #1a1040; border-bottom:1.5px solid rgba(240,190,90,.35); }
+  #wb-entry-overlay .wb-lb-more-x{ flex:0 0 auto; width:48px; height:48px; border-radius:50%; cursor:pointer; font-size:24px; line-height:1; font-family:inherit;
+    background:radial-gradient(circle at 50% 35%,rgba(70,50,20,.95),rgba(20,12,4,.95)); border:2.5px solid #e8b860; color:#ffe9b0; }
+  #wb-entry-overlay .wb-lb-more-body{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:14px 16px 18px;
+    scrollbar-width:thin; scrollbar-color:#c99a3a rgba(0,0,0,.3); }
+  @media (max-width:700px){ #wb-entry-overlay .wb-lb-more-body .wb-lb-gr{ grid-template-columns:minmax(0,1fr); } }
+  @media (orientation:landscape) and (max-height:520px){
+    #wb-entry-overlay .wb-lb-me-tip{ font-size:13px; margin-bottom:6px; }
+    #wb-entry-overlay .wb-lb-g1 .wb-lbc-rk{ font-size:18px; }
+    #wb-entry-overlay .wb-lb-g1 .wb-lbc-nm{ font-size:15px; }
+    #wb-entry-overlay .wb-lb-g1 .wb-lbc-dmg{ font-size:16px; }
+    #wb-entry-overlay .wb-lb-more-btn{ font-size:15px; padding:9px 12px; margin-top:10px; border-radius:12px; }
+    #wb-entry-overlay .wb-lb-more-pop{ padding:8px; }
+    #wb-entry-overlay .wb-lb-more-box{ max-height:94vh; border-radius:14px; }
+    #wb-entry-overlay .wb-lb-more-hd{ font-size:17px; padding:8px 12px 6px; }
+    #wb-entry-overlay .wb-lb-more-x{ width:34px; height:34px; font-size:16px; }
+    #wb-entry-overlay .wb-lb-more-body{ padding:8px 10px 10px; }
+    #wb-entry-overlay .wb-lb-more-body .wb-lb-gr{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
 </style>

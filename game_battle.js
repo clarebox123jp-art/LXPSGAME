@@ -83521,7 +83521,7 @@ window.openGearGalleryPage = function(){
       '<button id="gg-page-back" style="padding:10px 24px;font-size:22px;font-weight:800;background:rgba(10,25,50,0.8);border:2px solid rgba(120,180,255,0.5);color:#cfe0ff;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:2px;">← 返回</button>' +
       '<button id="gg-to-treasure" style="padding:10px 18px;font-size:17px;font-weight:800;background:rgba(40,30,0,0.75);border:2px solid rgba(255,200,80,0.5);color:#ffe8a0;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:1px;">💎 至寶圖鑑</button>' +
     '</div>' +
-    '<div style="font-size:clamp(26px,3.4vw,42px);font-weight:900;color:#9ec8ff;letter-spacing:6px;text-shadow:0 0 24px rgba(120,180,255,0.6);">🛡️ 裝備圖鑑</div>' +
+    '<div class="lx-pg-title" style="font-size:clamp(26px,3.4vw,42px);font-weight:900;color:#9ec8ff;letter-spacing:6px;"><span class="lx-L2 drop"><span class="bk"><i class="e">🛡️</i> 裝備圖鑑</span><span class="fg"><i class="e">🛡️</i> 裝備圖鑑</span></span></div>' +   /* ★ v5.736.0 兩層描邊金字 */
     '<div style="font-size:17px;color:#bcd6ff;letter-spacing:1px;padding:8px 16px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(120,180,255,0.3);border-radius:10px;">' +
       '📖 ' + (_cute ? '收集到' : '收錄') + ':<b style="color:#fff;">' + _collected + '</b> / ' + ((window._gearDbTotal && window._gearDbTotal()) || 72) + '&nbsp;&nbsp;🎒 ' + (_cute ? '身上有' : '持有') + ':<b style="color:#fff;">' + _gearOwnedCount() + '</b> / ' + window._GEAR_MAX_OWNED +
     '</div>';
@@ -84616,7 +84616,7 @@ window.openTaiwanTreasurePage = function(){
         ? '<button id="tt-to-gear" style="padding:10px 18px;font-size:17px;font-weight:800;background:rgba(10,25,50,0.75);border:2px solid rgba(120,180,255,0.5);color:#cfe0ff;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:1px;">🛡️ 裝備圖鑑</button>'
         : '') +
     '</div>' +
-    '<div style="font-size:clamp(28px,3.5vw,44px);font-weight:900;color:#ffcc44;letter-spacing:6px;text-shadow:0 0 24px rgba(255,200,80,0.6);">💎 至寶圖鑑</div>' +
+    '<div class="lx-pg-title" style="font-size:clamp(28px,3.5vw,44px);font-weight:900;color:#ffcc44;letter-spacing:6px;"><span class="lx-L2 drop"><span class="bk"><i class="e">💎</i> 至寶圖鑑</span><span class="fg"><i class="e">💎</i> 至寶圖鑑</span></span></div>' +   /* ★ v5.736.0 兩層描邊金字 */
     '<div id="tt-page-scroll-info" style="font-size:18px;color:#ffcc88;letter-spacing:1px;padding:8px 16px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(255,200,80,0.3);border-radius:10px;">' +
       '📜 經驗卷軸:<b id="tt-scroll-count">0</b>' +
     '</div>';
