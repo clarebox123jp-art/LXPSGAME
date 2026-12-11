@@ -39,5 +39,14 @@ window._BURST_VOICE_DB = {
   "豬八戒": { burst:{ file:'voice/burst/cn12.mp3', ja:"", zh:"吃飽啦！天蓬元帥，銀河翻浪！" } },
   "沙悟淨": { burst:{ file:'voice/burst/cn13.mp3', ja:"", zh:"交給我吧！流沙河，降妖九珠！" } },
   "妲己": { burst:{ file:'voice/burst/cn14.mp3', ja:"", zh:"傾國傾城！九尾燎原！" } },
-  "曹操": { burst:{ file:'voice/burst/cn15.mp3', ja:"", zh:"天下歸我！火燒烏巢！" } }
+  "曹操": { burst:{ file:'voice/burst/cn15.mp3', ja:"", zh:"天下歸我！火燒烏巢！" } },
+  // ★ v5.753.0 第 3 組日本 8 位(老師 12-12 試聽頁定案:爆發語音調整設定2.json)
+  "大天狗": { burst:{ file:'voice/burst/jp01.mp3', ja:"魔を祓う――カムイ・フウリョウ！", zh:"驅除邪魔——神威風獵！" } },
+  "玉藻前": { burst:{ file:'voice/burst/jp02.mp3', ja:"ふふ、面白い――マガヨノジャミ！", zh:"呵呵，真有趣——禍世邪魅！" } },
+  "酒吞童子": { burst:{ file:'voice/burst/jp03.mp3', ja:"さあ、宴だ！キオウシュエン！", zh:"來吧，開宴啦！鬼王酒宴！" } },
+  "巫女": { burst:{ file:'voice/burst/jp04.mp3', ja:"神様、お守りください――カグラマイ！", zh:"神明啊，請保佑——神樂舞！" } },
+  "阿蘇火山龍王": { burst:{ file:'voice/burst/jp05.mp3', ja:"燃え尽きろ！チョウコウソクショウゲキハ！", zh:"燃燒殆盡吧！超光速衝擊波！" } },
+  "暗魔將·血": { burst:{ file:'voice/burst/jp06.mp3', ja:"流れ尽きよ――ケッケン・バクハ！", zh:"流盡最後一滴血吧——血劍·爆破！" } },
+  "陰陽師": { burst:{ file:'voice/burst/jp07.mp3', ja:"天地に霊あり――シセイジュウ、コウリン！", zh:"天地有靈——四聖降臨！" } },
+  "武士": { burst:{ file:'voice/burst/jp08.mp3', ja:"心、静かに――シンキジンメツ！", zh:"心，靜如止水——神鬼盡滅！" } }
 };
