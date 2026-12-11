@@ -1606,7 +1606,7 @@ const BIMG={};function burstImg(k){let o=BIMG[k];if(!o){const n=MZ_NAME[k]||HD[k
    臉的左右位置用頭部那幾列不透明像素的重心；整顆頭固定 125px 放在三角形內切圓心 (136,136)，三角形斜邊離圓心約 83px ⇒ 整張臉都看得到。 */
 /* ★ v5.617.0 爆發左上特寫改「眼睛特寫」：每位英雄從所有非 Q 版皮膚中挑「臉部像素最多」的那張原圖（不用縮小過的去背圖），
  * MZ_EYE[k]=[圖檔, 兩眼中心 x/寬, 兩眼中心 y/高, 兩眼距離/高]；畫面上兩眼一律放在同一點、同樣間距（D=105），不露完整頭部 */
-const MZ_EYE={"sword":["劍士LV20.webp",0.4849,0.2368,0.0498],"bball":["籃球隊員3.webp",0.5016,0.3063,0.0388],"flute":["直笛團員LV10.webp",0.4749,0.1962,0.0644],"track":["田徑隊員LV10.webp",0.445,0.3352,0.0456],"cg":["電腦繪圖師LV10.webp",0.5156,0.2399,0.0524],"violin":["弦樂團員LV10.webp",0.4907,0.2714,0.0565],"coder":["程式設計師LV10.webp",0.5088,0.191,0.0525],"twin":["雙星姊妹.webp",0.3183,0.4829,0.0413],"drama":["小劇團員LV10.webp",0.5289,0.2357,0.0624],"nerd":["轉學生學霸.webp",0.4759,0.2654,0.0529],"zoo":["動物學家LV10.webp",0.4788,0.2286,0.0367],"mjj":["魔劍姬_伊莉雅_白銀聖劍姬.webp",0.4988,0.186,0.0304],"miko":["巫女LV20.webp",0.454,0.2243,0.0392],"tengu":["大天狗3.webp",0.495,0.1878,0.0351],"fmage":["火法師LV20.webp",0.5129,0.2378,0.0336],"priest":["祭司LV20.webp",0.483,0.2449,0.0303],"guard":["守衛3.webp",0.418,0.1715,0.0419],"assn":["刺客LV20.webp",0.4974,0.265,0.0507],"ugod":["究極神兵.webp",0.3209,0.2035,0.0467],"angel":["藝天使_星夜畫境.webp",0.521,0.1711,0.0277],"odin":["主神奧汀.webp",0.5025,0.2127,0.0197],"mazu":["媽祖.webp",0.5011,0.1812,0.0349],"zcg":["鄭成功.webp",0.4701,0.1684,0.0275],"tsuk":["月讀大神.webp",0.4904,0.1674,0.0274],"onmyo":["陰陽師LV20.webp",0.4784,0.1742,0.0318],"xue":["暗魔將_血.webp",0.4531,0.1412,0.0248],"tamamo":["玉藻前3.webp",0.441,0.2534,0.035],"hellg":["地獄將軍.webp",0.5264,0.2953,0.0246],"redp":["紅色玩家.webp",0.4968,0.2934,0.0318],"vamp":["吸血鬼3.webp",0.4422,0.2524,0.0467],"tmage":["雷法師LV20.webp",0.4905,0.2649,0.0321],"astro":["占星師LV20.webp",0.4715,0.1957,0.0488],"shuten":["酒吞童子LV20.webp",0.5102,0.1467,0.0487],"dmage":["暗法師LV20.webp",0.5213,0.2394,0.0259],"qiongqi":["窮奇.webp",0.135,0.571,0.0455],"samurai":["武士LV20.webp",0.4582,0.1955,0.0415],"archer":["神射手LV20.webp",0.4444,0.2704,0.0422],"wood":["木靈使LV20.webp",0.5117,0.4203,0.0809]};
+const MZ_EYE={"ama":["天照大神.webp",0.4714,0.1259,0.0313],"steam":["蒸氣龐克未來機械人.webp",0.5039,0.3003,0.0399],"slimeman":["史萊姆人.webp",0.444,0.388,0.052],"sci":["科展小組.webp",0.5,0.2483,0.0347],"crimson":["血紅戰甲.webp",0.6276,0.349,0.035],"nail":["釘子手.webp",0.5703,0.2717,0.0365],"sword":["劍士LV20.webp",0.4849,0.2368,0.0498],"bball":["籃球隊員3.webp",0.5016,0.3063,0.0388],"flute":["直笛團員LV10.webp",0.4749,0.1962,0.0644],"track":["田徑隊員LV10.webp",0.445,0.3352,0.0456],"cg":["電腦繪圖師LV10.webp",0.5156,0.2399,0.0524],"violin":["弦樂團員LV10.webp",0.4907,0.2714,0.0565],"coder":["程式設計師LV10.webp",0.5088,0.191,0.0525],"twin":["雙星姊妹.webp",0.3183,0.4829,0.0413],"drama":["小劇團員LV10.webp",0.5289,0.2357,0.0624],"nerd":["轉學生學霸.webp",0.4759,0.2654,0.0529],"zoo":["動物學家LV10.webp",0.4788,0.2286,0.0367],"mjj":["魔劍姬_伊莉雅_白銀聖劍姬.webp",0.4988,0.186,0.0304],"miko":["巫女LV20.webp",0.454,0.2243,0.0392],"tengu":["大天狗3.webp",0.495,0.1878,0.0351],"fmage":["火法師LV20.webp",0.5129,0.2378,0.0336],"priest":["祭司LV20.webp",0.483,0.2449,0.0303],"guard":["守衛3.webp",0.418,0.1715,0.0419],"assn":["刺客LV20.webp",0.4974,0.265,0.0507],"ugod":["究極神兵.webp",0.3209,0.2035,0.0467],"angel":["藝天使_星夜畫境.webp",0.521,0.1711,0.0277],"odin":["主神奧汀.webp",0.5025,0.2127,0.0197],"mazu":["媽祖.webp",0.5011,0.1812,0.0349],"zcg":["鄭成功.webp",0.4701,0.1684,0.0275],"tsuk":["月讀大神.webp",0.4904,0.1674,0.0274],"onmyo":["陰陽師LV20.webp",0.4784,0.1742,0.0318],"xue":["暗魔將_血.webp",0.4531,0.1412,0.0248],"tamamo":["玉藻前3.webp",0.441,0.2534,0.035],"hellg":["地獄將軍.webp",0.5264,0.2953,0.0246],"redp":["紅色玩家.webp",0.4968,0.2934,0.0318],"vamp":["吸血鬼3.webp",0.4422,0.2524,0.0467],"tmage":["雷法師LV20.webp",0.4905,0.2649,0.0321],"astro":["占星師LV20.webp",0.4715,0.1957,0.0488],"shuten":["酒吞童子LV20.webp",0.5102,0.1467,0.0487],"dmage":["暗法師LV20.webp",0.5213,0.2394,0.0259],"qiongqi":["窮奇.webp",0.135,0.571,0.0455],"samurai":["武士LV20.webp",0.4582,0.1955,0.0415],"archer":["神射手LV20.webp",0.4444,0.2704,0.0422],"wood":["木靈使LV20.webp",0.5117,0.4203,0.0809]};
 const FPC={};
 function facePic(k){let o=FPC[k];if(o)return o.ready?o:null;const e=MZ_EYE[k];if(!e)return null;o=FPC[k]={ex:e[1],ey:e[2],dr:e[3]};const im=new Image();im.onload=()=>{o.im=im;o.ready=1;if(!window._mzCutPreOff)try{o.pre=cutFaceCv(o)}catch(err){o.pre=null}};im.src='../'+encodeURIComponent(e[0]);return null}
 /* ★ 12-09 效能：爆發左上眼睛特寫是一張很大的原圖，以前每次爆發才縮小畫進 440 小畫布(iPad 每次卡約 0.1 秒解碼)。
@@ -1615,12 +1615,14 @@ function cutFaceCv(fp){const c=document.createElement('canvas');c.width=440;c.he
 function cutIn(h,name){try{document.querySelectorAll('.bt-cut').forEach(x=>x.remove());const box=document.createElement('div');box.className='bt-cut';
  box.innerHTML='<div class="cf"></div><div class="ct"><canvas width="440" height="440"></canvas></div><i class="cl"></i><div class="cc"><small>ULTIMATE BURST</small><b>'+esc(name)+'</b></div>';document.body.appendChild(box);
  const cv=box.querySelector('canvas'),g=cv.getContext('2d'),fi=faceImg(h.k),im=IMG['h_'+h.k+'_walk'],bi=burstImg(h.k);
- const fp=facePic(h.k);
- if(fp&&fp.pre&&!window._mzCutPreOff)g.drawImage(fp.pre,0,0);
- else if(fp){const W=fp.im.naturalWidth,H=fp.im.naturalHeight,s=105/(fp.dr*H);g.drawImage(fp.im,147-fp.ex*W*s,145-fp.ey*H*s,W*s,H*s)}
- else if(bi){const s=440*1.3/bi.naturalWidth,w=bi.naturalWidth*s,hh=bi.naturalHeight*s;g.drawImage(bi,220-w*.5,150-hh*.2,w,hh)}
- else if(fi&&fi.complete&&fi.naturalWidth){const f=FACE[h.k],s=150/(f[3]*fi.naturalWidth);g.drawImage(fi,136-f[1]*fi.naturalWidth*s,136-f[2]*fi.naturalHeight*s,fi.naturalWidth*s,fi.naturalHeight*s)}
- else if(im&&im.naturalWidth){const e=EYE[h.k]||[48,30],k=11;g.imageSmoothingEnabled=false;g.drawImage(im,96,0,96,96,440*.31-e[0]*k,440*.31-e[1]*k,96*k,96*k)}
+ /* ★ v5.748.0 老師 12-12「左上特寫要用原圖不要用像素小人圖」：只用非 Q 版原圖(眼睛特寫 facePic → 主遊戲皮膚/LV20/LV10 burstImg)；
+    原圖還沒載好就每 0.1 秒再試、載好立刻畫上(最多 1.8 秒)，不再拿走路小人放大頂替。補上天照/蒸氣龐克/史萊姆人/科展小組/血紅戰甲/釘子手 6 位眼睛位置 */
+ const drawCut=()=>{const fp=facePic(h.k),bi2=burstImg(h.k);
+  if(fp&&fp.pre&&!window._mzCutPreOff){g.drawImage(fp.pre,0,0);return 1}
+  if(fp){const W=fp.im.naturalWidth,H=fp.im.naturalHeight,s=105/(fp.dr*H);g.drawImage(fp.im,147-fp.ex*W*s,145-fp.ey*H*s,W*s,H*s);return 1}
+  if(bi2){const s=440*1.3/bi2.naturalWidth,w=bi2.naturalWidth*s,hh=bi2.naturalHeight*s;g.drawImage(bi2,220-w*.5,150-hh*.2,w,hh);return 1}
+  return 0};
+ if(!drawCut()){let n=0;const tk=setInterval(()=>{if(drawCut()||++n>=18||!box.isConnected)clearInterval(tk)},100)}
  setTimeout(()=>box.remove(),2000)}catch(err){}}
 /* ★ v5.748.0 爆發語音＋台詞字幕(老師 12-12「爆發技能語音也用在迷宮中」)：資料和開關都讀主遊戲(BR.voice;語音開關關掉 ⇒ 語音字幕一起不出)。
    迷宮爆發沒有影片 ⇒ 按下爆發的當下出聲＋出字幕(畫面中下方，不擋左上特寫和左右下角按鍵)；聲音結束＋0.8 秒淡出。
@@ -2448,7 +2450,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.746.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.751.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
