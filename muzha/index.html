@@ -240,6 +240,8 @@ body.touch #qb{left:38%;gap:6px}body.touch #qb .qs{width:50px;height:50px;font-s
 #modal h2{margin:0 0 8px;font-size:22px}#modal p{margin:6px 0}
 .ch{display:grid;gap:8px;margin-top:10px}
 /* ★ v5.728.0 暫停選單的設定開關兩欄排列(手機不用一直往下捲) */
+/* ★ v5.731.0 老師 12-11「倒數暫停中的字顏色和襯底搭配很糟」⇒ 改深藍圓角底＋亮黃字，不描邊 */
+html body #modal p.cheer.pzClk{display:table;margin:2px auto 6px;padding:5px 16px;border-radius:999px;background:linear-gradient(#2f3658,#1d2138);border:2px solid #ffcc44;color:#ffe066 !important;text-shadow:none !important;-webkit-text-stroke:0 !important;font-weight:700;font-size:16px;letter-spacing:.5px}
 .optT{margin-top:12px;font-weight:700;color:#3a5a44;font-size:15px}
 .ch.optg{grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .ch.optg button{font-size:14px;min-height:40px;padding:6px 10px;line-height:1.3}
@@ -2241,7 +2243,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.728.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.731.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2537,7 +2539,7 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
  pageCard($('tiW'),n,()=>TINFO_I,go);
  $('mbox').querySelectorAll('.tie').forEach(b=>b.onclick=()=>gearEquip(b.dataset.g,+b.dataset.i));$('mbox').querySelectorAll('.tiu').forEach(b=>b.onclick=()=>gearOff(+b.dataset.i,b.dataset.g))}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&modalCanClose&&S0&&!S0.won&&!S0.dead)closeModal()});
-function openPause(){const ck=S0&&!S0.tut&&!S0.won?'<p class="cheer">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':'';showModal(`<h2>暫停</h2>${ck}<div class="ch optr"><button id="pR">▶ 繼續</button>${ck?'<button id="pSv">💾 存檔，暫時離開（下次從剩下的時間繼續）</button>':''}</div><div class="optT">⚙️ 設定</div><div class="ch optg"><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pDm">傷害數字：${OP_DMG?'顯示':'不顯示'}</button><button id="pHe">治療數字：${OP_HEAL?'顯示':'不顯示'}</button><button id="pTe">警戒區域：${OP_TELE?'顯示':'不顯示'}<small>敵人攻擊範圍的紅色預警</small></button><button id="pFo">隊友自動戰鬥：${OP_FOL?'開':'關'}<small>${OP_FOL?'隊友會自己打怪':'隊友只跟著走，切換過去才會打'}</small></button>${OP_FOL?`<button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button>`:''}<button id="pA">輔助模式：${assist?'開<small>敵人出招較慢、受到傷害 -40%、自動瞄準更遠</small>':'關'}</button></div><div class="ch optr"><button id="pH">操作說明</button><button id="pN">放棄這局，回到標題${PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
+function openPause(){const ck=S0&&!S0.tut&&!S0.won?'<p class="cheer pzClk">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':'';showModal(`<h2>暫停</h2>${ck}<div class="ch optr"><button id="pR">▶ 繼續</button>${ck?'<button id="pSv">💾 存檔，暫時離開（下次從剩下的時間繼續）</button>':''}</div><div class="optT">⚙️ 設定</div><div class="ch optg"><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pDm">傷害數字：${OP_DMG?'顯示':'不顯示'}</button><button id="pHe">治療數字：${OP_HEAL?'顯示':'不顯示'}</button><button id="pTe">警戒區域：${OP_TELE?'顯示':'不顯示'}<small>敵人攻擊範圍的紅色預警</small></button><button id="pFo">隊友自動戰鬥：${OP_FOL?'開':'關'}<small>${OP_FOL?'隊友會自己打怪':'隊友只跟著走，切換過去才會打'}</small></button>${OP_FOL?`<button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button>`:''}<button id="pA">輔助模式：${assist?'開<small>敵人出招較慢、受到傷害 -40%、自動瞄準更遠</small>':'關'}</button></div><div class="ch optr"><button id="pH">操作說明</button><button id="pN">放棄這局，回到標題${PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
  $('pR').onclick=closeModal;if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()};$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};if($('pAu'))$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pDm').onclick=()=>{OP_DMG=OP_DMG?0:1;saveOpt();openPause()};$('pHe').onclick=()=>{OP_HEAL=OP_HEAL?0:1;saveOpt();openPause()};$('pTe').onclick=()=>{OP_TELE=OP_TELE?0:1;saveOpt();openPause()};$('pFo').onclick=()=>{OP_FOL=OP_FOL?0:1;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>help(openPause);$('pN').onclick=()=>{mzClearSave();S0=null;title()}}
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['滑鼠右鍵','防禦（剛舉起＝完美防禦）'],
