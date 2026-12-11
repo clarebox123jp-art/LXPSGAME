@@ -382,6 +382,14 @@ html body #quest,html body #wqL,html body #svR,html body #qbtip{display:none!imp
 #taskC .x{margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.25);font-size:12px}
 #taskC .x .t{color:#ffe066;font-weight:700;margin-top:3px}
 #taskC .x .d{opacity:.5;text-decoration:line-through}
+/* ★ v5.752.0 介面精簡 B 第二批(老師選構想 B):探索/戰鬥自動切換＋閒置變淡。只加 body.mzEx/mzBt 與 data-mzidle/data-mzc,不改既有 id/class(GM 版面調整照用) */
+body.mzEx #bS1,body.mzEx #bS2,body.mzEx #bBu,body.mzEx #bGuard,body.mzEx #bRoll{opacity:.35;filter:saturate(.45)}
+body.mzEx:not(.touch) #bS1,body.mzEx:not(.touch) #bS2,body.mzEx:not(.touch) #bBu,body.mzEx:not(.touch) #bGuard,body.mzEx:not(.touch) #bRoll{opacity:.22}
+body.mzEx #team,body.mzEx #main{opacity:.82}
+#team,#main,#topR,#taskC,#qb{transition:opacity .4s}
+#team[data-mzidle],#main[data-mzidle],#topR[data-mzidle],#taskC[data-mzidle],#qb[data-mzidle]{opacity:.6}
+#taskC[data-mzc]{width:auto;min-width:0;padding:4px 10px;font-size:15px}
+#taskC[data-mzc] .h{font-size:15px}#taskC[data-mzc] .h b{color:#fff}
 #taskC .x .v{color:#9fe3ff}
 #taskC .x em{font-style:normal;color:#9fe39a}
 html body #team .slot{width:96px}html body #team .slot .tn{display:none}
@@ -2450,7 +2458,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.751.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.752.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2953,12 +2961,21 @@ function btIntroEnd(B){const I=B.intro;if(!I)return;I.mv.forEach(m=>{if(m.e){m.e
 function btBanner(s,boss){const b=$('btBig');if(!b)return;b.innerHTML='<i></i><em>⚔️</em><b>'+s+'</b><em class="r">⚔️</em>';b.className='';void b.offsetWidth;b.className='on'+(boss?' boss':'');clearTimeout(btBanner.t);btBanner.t=setTimeout(()=>{b.className=''},1750)}
 /* ★ 構想 B 第一批(收納)：目標＋委託合成一張「📜 任務」小卡，平常只顯示下一步一行＋「還有幾個委託」，點一下展開全部 */
 let TASK_OPEN=0;
+/* ★ v5.752.0 介面精簡 B 第二批:S0.bt 有值＝戰鬥中(body.mzBt:技能鈕恢復、任務卡收成「📜 數字」、隊友/英雄卡不淡),否則探索中(body.mzEx:技能/防禦/翻滾/爆發變淡,攻擊/跳/道具/坐下/互動照常)。
+   閒置變淡:任務卡、右上、道具列(探索時再加英雄卡、隊友)5 秒內滑鼠/手指沒靠近(60px 內)就淡成 60%,一靠近馬上恢復。只是外觀,按鈕照樣按得到。 */
+const HUDB={m:'',ck:0,on:0,act:{}},HUDB_IDS=['team','main','topR','taskC','qb'];
+function hudPtr(e){const x=e.clientX,y=e.clientY,n=performance.now();if(x==null)return;for(const id of HUDB_IDS){const el=$(id);if(!el)continue;const r=el.getBoundingClientRect();if(r.width&&x>r.left-60&&x<r.right+60&&y>r.top-60&&y<r.bottom+60){HUDB.act[id]=n;if(el.dataset.mzidle)delete el.dataset.mzidle}}}
+function hudMode(){const bd=document.body;if(!bd||!S0)return;const n=performance.now();if(!HUDB.on){HUDB.on=1;HUDB_IDS.forEach(id=>HUDB.act[id]=n);addEventListener('pointermove',hudPtr,{passive:true,capture:true});addEventListener('pointerdown',hudPtr,{passive:true,capture:true})}
+ const m=S0.bt?'bt':'ex';if(HUDB.m!==m){HUDB.m=m;bd.classList.toggle('mzBt',m==='bt');bd.classList.toggle('mzEx',m==='ex');if(m==='bt'){HUDB.act.team=HUDB.act.main=n}}
+ if(n-HUDB.ck<250)return;HUDB.ck=n;for(const id of HUDB_IDS){const el=$(id);if(!el)continue;const keep=(m==='bt'&&(id==='team'||id==='main'))||(id==='taskC'&&TASK_OPEN)||(id==='topR'&&S0.vault&&S0.vault.entered),idle=!keep&&n-(HUDB.act[id]||0)>5000;
+  if(idle&&!el.dataset.mzidle)el.dataset.mzidle='1';else if(!idle&&el.dataset.mzidle)delete el.dataset.mzidle}}
 function taskRender(){const el=$('taskC');if(!el||!S0)return;const V=S0.vault,wq=(S0.wq&&S0.wq.list)||[];
  const steps=[[!!S0.key,'① 解開知識石碑拿鑰匙'],[!!(S0.bossOpen||S0.bossDone),'② 打開 BOSS 門'],[!!S0.bossDone,'③ 打倒'+BN()]],nx=steps.find(x=>!x[0]);
  const wqN=wq.filter(w=>w.st!==2).length,vs=V&&!V.done?(V.entered?'寶物庫開啟中！':V.open?'寶物庫傳送門開了':'寶物庫 '+Math.min(V.prog,V.need)+'/'+V.need):'';
  const sub=[wqN?'＋'+wqN+' 個委託':'',vs].filter(Boolean).join('・');
  let h='<div class="h">📜 任務 '+(TASK_OPEN?'▴ 收起':'▾')+'</div><div class="n">'+(nx?nx[1]:'✅ 目標都完成了！')+'</div>'+(sub&&!TASK_OPEN?'<div class="s">'+sub+'（點開看全部）</div>':'');
  if(TASK_OPEN)h+='<div class="x">'+($('quest')?$('quest').innerHTML:'')+(wq.length?'<div class="t">委託任務</div>'+wq.map(w=>{const D=WQ[w.q];return D?'<div'+(w.st===2?' class="d"':'')+'>'+D.ic+' '+D.t+'　<em>'+(w.st===0?'去找'+D.nn:w.st===2?'完成':wqDone(w)?'回去找'+D.nn+'回報':D.cn+' '+w.p+'/'+w.need)+'</em></div>':''}).join(''):'')+'</div>';
+ hudMode();const col=!!S0.bt&&!TASK_OPEN;if(col){h='<div class="h">📜 <b>'+((nx?1:0)+wqN+(vs?1:0))+'</b></div>'}if(col!==!!el.dataset.mzc){if(col)el.dataset.mzc='1';else delete el.dataset.mzc}   /* ★ v5.752.0 戰鬥中任務卡收成小圖示(點一下照樣展開) */
  if(el._h!==h){el._h=h;el.innerHTML=h}
  const ph=innerHeight<=520;let k;
  if(ph){const t=$('team').getBoundingClientRect();k='L'+Math.round((t.width?t.right:140)+6)+','+Math.round(t.height?t.top:86)}
