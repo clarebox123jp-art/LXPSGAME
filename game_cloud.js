@@ -4091,7 +4091,7 @@
   //   ・「學生畫面」= _lxpsStudentViewSim(跟學生登入同一套函式,以學生身分跑;GM 身分不會跳過任何步驟)。
   //   ・每隻英雄列出:學生看不看得到、為什麼(哪一步補進來/藏起來)、證據(三槽清單、擁有證明、最近紀錄、UR 名單/張數)。
   //   ・同時算舊「學生資產總覽」的清單(_lxpsActualHoldingView,GM 身分)、至寶/背包(舊版只看主檔)做對照,不一樣的標 diff。
-  //   ・唯讀,不寫任何東西。「權狀」(資產保險箱)第一階段才有,先留 vault:null。
+  //   ・唯讀,不寫任何東西。★ v5.715.0 起多回傳權狀(vault)、券編號(tkInst)、盤點比對(vplan),見下面「影子權狀」。
   // ════════════════════════════════════════════════════════════════════════
   window._gmAssetView = async function(uid, opts){
     opts = opts || {};
@@ -4156,11 +4156,18 @@
     var tickets = kIds.map(function(k){ var a = +bSim[k] || 0, b = +bOld[k] || 0; return { id: k, sim: a, old: b, diff: a !== b }; }).filter(function(t){ return t.sim || t.old; });
     var coins = { sim: +((sim.data || {}).knowledgeCoins) || 0, old: +D.main.knowledgeCoins || 0 };
     var nDiff = rows.filter(function(r){ return r.diff; }).length + treasures.filter(function(t){ return t.diff; }).length + tickets.filter(function(t){ return t.diff; }).length + (coins.sim !== coins.old ? 1 : 0);
+    // ★ v5.715.0 影子權狀:券編號(跟學生登入同一套)＋權狀(單人查詢才讀;全校盤點由呼叫端帶 opts.vault)＋盤點比對
+    var VT = null, VR = null, VP = null;
+    try{
+      VT = window._lxpsVaultTicketsOf(sim.data, uid);
+      VR = ('vault' in opts) ? opts.vault : (opts.docs ? null : await window._gmVaultRead(uid));
+      VP = window._lxpsVaultPlan({ rows: rows, treasures: treasures }, VT, VR);
+    }catch(_eV){ VP = { items: [], short: {}, hasVault: false, vaultErr: String((_eV && _eV.message) || _eV) }; }
     return { uid: uid, nick: String(D.main.displayName || D.main.nickname || ''), chosen: sim.chosen, savedAt: (+D.main.savedAt || 0),
-             rows: rows, treasures: treasures, tickets: tickets, coins: coins,
+             rows: rows, treasures: treasures, tickets: tickets, coins: coins, tkInst: VT, vplan: VP, vaultMeta: (VR && VR.meta) || null,
              ur: { on: !!(sim.ur && sim.ur.on), bad: (sim.ur && sim.ur.bad) || [], n: (sim.ur && sim.ur.rw) ? sim.ur.rw.n : null, u: (sim.ur && sim.ur.rw) ? sim.ur.rw.u : null, g: (sim.ur && sim.ur.rw) ? (sim.ur.rw.g || {}) : null, err: (sim.ur && sim.ur.err) || '' },
              recon: sim.recon ? { added: (sim.recon.added || []).slice(), removed: (sim.recon.removed || []).slice() } : null,
-             nShow: sim.list.length, nOld: oldList.length, nMain: Object.keys(inM).length, nDiff: nDiff, vault: null, readAt: Date.now() };
+             nShow: sim.list.length, nOld: oldList.length, nMain: Object.keys(inM).length, nDiff: nDiff, vault: VR, readAt: Date.now() };
   };
   // ★ v5.706.0 全校查詢核心比對(唯讀):每位學生都跑一次 _gmAssetView,彙整「學生畫面 ≠ 舊總覽/主檔」的人與原因。
   //   讀取量約 學生數 × 3 + 1 次。onProgress(done, total) 可選。
@@ -4193,6 +4200,215 @@
                        notInMain: cnt(function(x){ return x.notInMain.length; }), hiddenFromMain: cnt(function(x){ return x.hiddenFromMain.length; }),
                        shownRemoved: cnt(function(x){ return x.shownRemoved.length; }), held: cnt(function(x){ return x.held.length; }),
                        tDiff: cnt(function(x){ return x.tDiff.length; }), kDiff: cnt(function(x){ return x.kDiff.length; }), urBad: cnt(function(x){ return x.urBad.length; }) } };
+  };
+  // ════════════════════════════════════════════════════════════════════════
+  // ★★ v5.715.0 根治第 1 階段「影子權狀」(資產保險箱;學生回報主管・老師 12-11「接著做」)★★
+  //   雲端新開 vault/{uid}(不在學生存檔裡),每位學生一份:
+  //     h:{英雄名:{r,cat,src,ref,at,v,by,lid,gone?}}  t:{至寶代號:{...}}  k:{券編號:{it,used,...}}
+  //     ＋ vault/{uid}/log/{lid} 永久紀錄(只能新增,連 GM 都不能改刪;每次改權狀一定同批寫一筆)。
+  //   一人一份 ⇒ 學生登入讀 1 次、盤點寫 1 次(全校約 900 次寫入,不會吃掉免費額度)。
+  //   權狀裡的項目只能增加、不能刪(收回 = 標 gone,可以還原)—— 安全規則也這樣擋。
+  //   這一版只做 GM 這邊:① 讀權狀(查詢核心多一欄)② 全校盤點(唯讀,分類列給老師勾)③ 老師同意後寫入。
+  //   學生端、舊存檔、遊戲畫面一律不變(影子:還沒有任何地方「看」權狀)。
+  //   範圍:UR/SSR 英雄(主角除外)、至寶(日本三神器除外)、14 種有編號的召喚卷。SR、替換卷、寵物卷第二波。
+  //   ⚠ 這段只用 window.* 和自己的小工具(不碰模組內變數),GM 主控台也能直接跑同一份。
+  // ════════════════════════════════════════════════════════════════════════
+  window._LXPS_VAULT_V = 1;
+  window._lxpsVaultFs = window._lxpsVaultFs || (function(){ var m = null; return async function(){ if(!m) m = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"); return m; }; })();
+  window._LXPS_VAULT_MAP = { hero: 'h', tre: 't', tk: 'k' };
+  // 盤點分類:def = 預設要不要寫進權狀(老師可以在盤點畫面改;ask = 要老師看一下的)
+  window._LXPS_VAULT_CAT = {
+    ur:       { def: 1, ask: 1, t: 'UR:學生畫面看得到(UR 最後防線已放行)' },
+    ok:       { def: 1, ask: 0, t: 'SSR:看得到、主檔有、有本人取得證明' },
+    weak:     { def: 1, ask: 0, t: 'SSR:看得到、主檔有,沒有本人取得證明,但練過或有本人紀錄(多半是舊英雄)' },
+    weak1:    { def: 1, ask: 1, t: 'SSR:看得到、主檔有,1 級、查不到本人取得紀錄' },
+    slot:     { def: 1, ask: 1, t: '看得到,但主檔清單沒有(從備用存檔/本人紀錄補回來的)' },
+    rm_show:  { def: 0, ask: 1, t: '老師刪過(或學生按不是我的),學生畫面卻還看得到' },
+    held:     { def: 0, ask: 1, t: 'UR 暫扣中(學生看不到、不能用)' },
+    hidden:   { def: 0, ask: 1, t: '主檔清單有,學生畫面沒有(對帳拿掉/已移除/回收)' },
+    v_extra:  { def: 0, ask: 1, t: '權狀有,學生畫面沒有(要不要標成已收回)' },
+    tre:      { def: 1, ask: 0, t: '至寶:學生畫面有' },
+    tre_main: { def: 0, ask: 1, t: '至寶:主檔有,學生讀進來的存檔沒有' },
+    tk:       { def: 1, ask: 0, t: '召喚卷:有編號、還沒用' },
+    tk_used:  { def: 1, ask: 0, t: '召喚卷:權狀寫還沒用,舊存檔已經用掉 ⇒ 標成已用' }
+  };
+  window._lxpsVaultHeroScope = function(n){
+    try{ if(!n || (typeof window._isProtagHero === 'function' && window._isProtagHero(n))) return ''; }catch(_){}
+    var r = ''; try{ r = (typeof window._getHeroRarity === 'function' && window._getHeroRarity(n)) || ''; }catch(_){ r = ''; }
+    return (r === 'UR' || r === 'SSR') ? r : '';
+  };
+  window._lxpsVaultKeyOk = function(k){ k = String(k || ''); return !!k && k.length <= 140 && k.indexOf('/') < 0 && k.indexOf('`') < 0 && !/^__.*__$/.test(k); };
+  // 召喚卷:跟學生登入同一套 —— 採用那份存檔的 inst \ used,加上補償紀錄裡本人的編號(_ticketAdoptFromHistory 同口徑);
+  //   背包張數比編號多(還沒登入補編號)的只記張數 short,學生下次登入有編號後再補盤點。
+  window._lxpsVaultTicketsOf = function(data, uid){
+    var out = { inst: {}, short: {}, nUsed: 0 };
+    if(!data || typeof data !== 'object') return out;
+    var ids = window._TICKET_INST_IDS || {};
+    var pS = function(k){ try{ if(typeof data[k + '_s'] === 'string' && data[k + '_s']){ var p = JSON.parse(data[k + '_s']); if(p && typeof p === 'object' && !Array.isArray(p)) return p; } }catch(_){} return (data[k] && typeof data[k] === 'object' && !Array.isArray(data[k])) ? data[k] : {}; };
+    var td = pS('ticketData');
+    var inst = (td.inst && typeof td.inst === 'object' && !Array.isArray(td.inst)) ? td.inst : {};
+    var used = {}; (Array.isArray(td.used) ? td.used : []).forEach(function(t){ if(t) used[t] = 1; });
+    out.nUsed = Object.keys(used).length;
+    Object.keys(inst).forEach(function(tid){ var r = inst[tid]; if(!r || !r.it || !ids[r.it] || used[tid]) return; out.inst[tid] = { it: String(r.it), at: +r.at || 0, src: String(r.src || '').slice(0, 24), lg: r.lg ? 1 : 0 }; });
+    var u6 = String(uid || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 6);
+    var h = null; try{ if(typeof data._compensationHistory_s === 'string' && data._compensationHistory_s) h = JSON.parse(data._compensationHistory_s); }catch(_){ h = null; }
+    if(!Array.isArray(h)) h = Array.isArray(data._compensationHistory) ? data._compensationHistory : [];
+    h.forEach(function(e){
+      if(!e || !e.tkInst || typeof e.tkInst !== 'object') return;
+      Object.keys(e.tkInst).forEach(function(tid){
+        var r = e.tkInst[tid];
+        if(!r || !r.it || !ids[r.it] || used[tid] || out.inst[tid]) return;
+        if(!u6 || String(tid).indexOf(u6 + '-') !== 0) return;
+        out.inst[tid] = { it: String(r.it), at: +r.at || 0, src: String(r.src || 'grant').slice(0, 24), lg: 0, adopt: 1 };
+      });
+    });
+    var bp = pS('playerBackpack'), un = (td.un && typeof td.un === 'object' && !Array.isArray(td.un)) ? td.un : {};
+    var have = {}; Object.keys(out.inst).forEach(function(t){ var it = out.inst[t].it; have[it] = (have[it] || 0) + 1; });
+    Object.keys(ids).forEach(function(it){ var need = (parseInt(bp[it], 10) || 0) - ((have[it] || 0) + (parseInt(un[it], 10) || 0)); if(need > 0) out.short[it] = need; });
+    return out;
+  };
+  // 讀一位學生的權狀(伺服器,1 次讀取)。規則還沒發布 ⇒ err:'rules'
+  window._gmVaultRead = async function(uid){
+    var out = { ok: true, meta: null, hero: {}, tre: {}, tk: {}, err: '' };
+    try{
+      var F = await window._lxpsVaultFs(), db = window._fbDb;
+      if(!db) throw new Error('雲端尚未就緒');
+      var s = await window._fbRaceTimeout(F.getDocFromServer(F.doc(db, 'vault', uid)), window._FB_GET_SERVER_TIMEOUT_MS || 9000, 'vault-read');
+      if(!s.exists()) return out;
+      var d = s.data() || {};
+      out.hero = (d.h && typeof d.h === 'object') ? d.h : {};
+      out.tre = (d.t && typeof d.t === 'object') ? d.t : {};
+      out.tk = (d.k && typeof d.k === 'object') ? d.k : {};
+      out.meta = { lid: d.lid || '', v: d.v || '', st: d.st || '', baseAt: d.baseAt || null, lastAt: d.lastAt || null, lastOp: d.lastOp || '' };
+    }catch(e){ out.ok = false; out.err = (e && e.code === 'permission-denied') ? 'rules' : String((e && e.message) || e); }
+    return out;
+  };
+  // 一位學生的盤點:應有的權狀(含分類、證據)＋跟現有權狀比。v = _gmAssetView 的 rows/treasures;tk = _lxpsVaultTicketsOf;vault = _gmVaultRead
+  window._lxpsVaultPlan = function(v, tk, vault){
+    var V = vault || {}, vh = V.hero || {}, vt = V.tre || {}, vk = V.tk || {};
+    var alive = function(o){ return !!(o && !o.gone); };
+    var items = [], seenH = {};
+    var dstr = function(t){ try{ return t ? new Date(+t).toISOString().slice(0, 10) : ''; }catch(_){ return ''; } };
+    (v.rows || []).forEach(function(r){
+      var R = window._lxpsVaultHeroScope(r.name); if(!R) return;
+      seenH[r.name] = 1;
+      var cat = '';
+      if(r.show){
+        if(R === 'UR') cat = 'ur';
+        else if(r.proof === 'removed') cat = 'rm_show';
+        else if(!r.inMain) cat = 'slot';
+        else if(r.proof === 'strong') cat = 'ok';
+        else cat = ((+r.lv || 0) <= 1 && !(r.lastRec && r.lastRec.mine)) ? 'weak1' : 'weak';
+      } else if(r.st === 'held') cat = 'held';
+      else if(r.inMain) cat = 'hidden';
+      var inV = alive(vh[r.name]);
+      if(!cat){ if(inV) items.push({ c: 'hero', k: r.name, r: R, cat: 'v_extra', lv: r.lv, inV: true, ev: '學生畫面沒有(' + (r.st || '') + ')' }); return; }
+      var g = r.ledger || {};
+      var ev = (r.proof === 'strong' ? ('證明:' + (g.ls || '') + ' ' + dstr(g.l)) : (r.proof === 'weak' ? ('看見持有 ' + dstr(g.w)) : (r.proof === 'removed' ? ('證明記移除:' + (g.rs || '') + ' ' + dstr(g.r)) : '沒有證明')))
+        + (r.lastRec ? (' ・最近紀錄:' + r.lastRec.source + ' ' + dstr(r.lastRec.at) + (r.lastRec.mine ? '' : '(非本人)')) : '')
+        + ' ・存檔:' + (r.inMain ? '主' : '') + (r.inLive ? 'L' : '') + (r.inSafe ? 'S' : '')
+        + (r.ur ? (' ・UR:' + (((r.onGrant ? '老師名單 ' : '') + (r.countPass ? '張數放行 ' : '') + (typeof r.urOk === 'string' ? r.urOk : (r.urOk ? '有正規來源' : '')) + (r.exd ? ' 發過後刪' : '')) || '查不到正規來源')) : '')
+        + ((r.why || []).filter(function(w){ return w !== 'protag'; }).length ? (' ・' + r.why.join('>')) : '');
+      items.push({ c: 'hero', k: r.name, r: R, cat: cat, lv: r.lv, inV: inV, vGone: !!(vh[r.name] && vh[r.name].gone), ev: ev.slice(0, 220),
+                   ref: ('p=' + r.proof + ';s=' + String((r.proof === 'strong' ? g.ls : (r.proof === 'removed' ? g.rs : g.ws)) || '') + ';t=' + (+(r.proof === 'strong' ? g.l : (r.proof === 'removed' ? g.r : g.w)) || 0) + ';m=' + (r.inMain ? 1 : 0) + (r.ur ? (';u=' + (r.onGrant ? 'g' : '') + (r.countPass ? 'c' : '') + String(r.urOk || '').slice(0, 20)) : '')).slice(0, 120) });
+    });
+    Object.keys(vh).forEach(function(n){ if(!seenH[n] && alive(vh[n])) items.push({ c: 'hero', k: n, r: String(vh[n].r || ''), cat: 'v_extra', lv: 0, inV: true, ev: '學生畫面、三份存檔都沒有' }); });
+    var seenT = {};
+    (v.treasures || []).forEach(function(t){
+      seenT[t.id] = 1;
+      var cat = t.inSim ? 'tre' : (t.inOld ? 'tre_main' : '');
+      var inV = alive(vt[t.id]);
+      if(!cat){ if(inV) items.push({ c: 'tre', k: t.id, nm: t.name, cat: 'v_extra', inV: true, ev: '學生畫面沒有' }); return; }
+      items.push({ c: 'tre', k: t.id, nm: t.name, cat: cat, lv: t.lv, inV: inV, vGone: !!(vt[t.id] && vt[t.id].gone), ev: (t.inSim ? '學生畫面有' : '只有主檔有') + (t.to ? (' ・裝在 ' + t.to) : ''), ref: ('sim=' + (t.inSim ? 1 : 0) + ';main=' + (t.inOld ? 1 : 0)) });
+    });
+    Object.keys(vt).forEach(function(id){ if(!seenT[id] && alive(vt[id])) items.push({ c: 'tre', k: id, cat: 'v_extra', inV: true, ev: '學生畫面沒有' }); });
+    var inst = (tk && tk.inst) || {};
+    Object.keys(inst).forEach(function(tid){
+      var r = inst[tid];
+      items.push({ c: 'tk', k: tid, it: r.it, cat: 'tk', inV: !!vk[tid], ev: (r.src || '') + (r.lg ? ' ・舊制券' : '') + (r.adopt ? ' ・從發券紀錄撿回' : ''), ref: ('src=' + (r.src || '') + (r.lg ? ';lg=1' : '') + (r.adopt ? ';ad=1' : '')).slice(0, 120), lg: r.lg ? 1 : 0, tat: r.at || 0 });
+    });
+    Object.keys(vk).forEach(function(tid){ var c = vk[tid]; if(c && !c.used && !c.gone && !inst[tid]) items.push({ c: 'tk', k: tid, it: String(c.it || ''), cat: 'tk_used', inV: true, ev: '舊存檔裡已經沒有這張(用掉或收回)' }); });
+    return { items: items, short: (tk && tk.short) || {}, hasVault: !!V.meta, vaultErr: V.err || '' };
+  };
+  // 依老師勾選(cats:{分類:true/false}、ex:{'hero|名字':true/false} 例外)把盤點變成要寫的動作。已有權狀的不重寫;權狀標「已收回」的不自動還原
+  window._lxpsVaultOps = function(plan, cats, ex){
+    cats = cats || {}; ex = ex || {};
+    var ops = [], skip = [];
+    (plan.items || []).forEach(function(it){
+      var key = it.c + '|' + it.k;
+      var on = (key in ex) ? !!ex[key] : ((it.cat in cats) ? !!cats[it.cat] : !!((window._LXPS_VAULT_CAT[it.cat] || {}).def));
+      if(!on) return;
+      if(!window._lxpsVaultKeyOk(it.k)){ skip.push({ key: key, why: '名稱不能當權狀編號' }); return; }
+      if(it.cat === 'tk_used'){ ops.push({ c: 'tk', k: it.k, a: 'used', cat: it.cat }); return; }
+      if(it.cat === 'v_extra'){ ops.push({ c: it.c, k: it.k, a: 'gone', cat: it.cat, why: '盤點:學生畫面沒有' }); return; }
+      if(it.inV) return;
+      if(it.vGone){ skip.push({ key: key, why: '權狀已標收回,要還原請個別處理' }); return; }
+      var data = { cat: it.cat };
+      if(it.c === 'hero') data.r = it.r;
+      if(it.c === 'tk'){ data.it = it.it; data.used = null; if(it.lg) data.lg = 1; if(it.tat) data.tat = it.tat; }
+      ops.push({ c: it.c, k: it.k, a: 'add', ref: it.ref || '', data: data, cat: it.cat });
+    });
+    return { ops: ops, skip: skip };
+  };
+  // 寫權狀(只有 GM;老師同意後才呼叫)。一位學生一批:永久紀錄 1 筆＋權狀 1 份(merge 只加不刪)
+  window._gmVaultApply = async function(uid, ops, note){
+    note = note || {};
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())) throw new Error('只有 GM 可以寫權狀');
+    if(!uid) throw new Error('沒有學生帳號');
+    ops = (ops || []).filter(function(o){ return o && window._LXPS_VAULT_MAP[o.c] && window._lxpsVaultKeyOk(o.k); });
+    if(!ops.length) return { ok: true, n: 0 };
+    var F = await window._lxpsVaultFs(), db = window._fbDb;
+    var me = (window._fbAuth && window._fbAuth.currentUser) ? window._fbAuth.currentUser.uid : '';
+    if(!db || !me) throw new Error('雲端尚未就緒');
+    var VER = String(window._GAME_LOADED_VERSION || '');
+    var op = String(note.op || 'base').replace(/[^a-z_]/g, '').slice(0, 12) || 'base';
+    var lid = op + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    var TS = F.serverTimestamp();
+    // ⚠ 只放有東西的 h/t/k:merge 寫入時「空的 {}」會被當成整個欄位換掉(等於清空)。規則也擋「項目變少」。
+    var body = { lid: lid, v: VER, by: me, st: 'done', lastAt: TS, lastOp: op };
+    if(op === 'base') body.baseAt = TS;
+    var cnt = { add: 0, used: 0, gone: 0 };
+    ops.forEach(function(o){
+      var f = window._LXPS_VAULT_MAP[o.c];
+      var m = body[f] = body[f] || {};
+      if(o.a === 'add') m[o.k] = Object.assign({ src: op, ref: String(o.ref || ''), at: TS, v: VER, by: me, lid: lid }, o.data || {});
+      else if(o.a === 'used') m[o.k] = { used: { at: TS, 'for': String(o['for'] || ''), how: 'sync', by: me, lid: lid } };
+      else if(o.a === 'gone') m[o.k] = { gone: { at: TS, by: me, why: String(o.why || '').slice(0, 80), lid: lid } };
+      if(cnt[o.a] != null) cnt[o.a]++;
+    });
+    var b = F.writeBatch(db);
+    b.set(F.doc(db, 'vault', uid, 'log', lid), { op: op, by: me, at: TS, v: VER, note: String(note.text || '').slice(0, 200),
+      items: ops.map(function(o){ return { c: o.c, k: o.k, a: o.a, cat: o.cat || '' }; }) });
+    b.set(F.doc(db, 'vault', uid), body, { merge: true });
+    await b.commit();
+    return { ok: true, n: ops.length, lid: lid, cnt: cnt };
+  };
+  // 全校盤點(唯讀,不寫):每位學生跑查詢核心(含券編號、權狀),回傳每人的盤點與各分類統計。讀取量約 學生數 × 4
+  window._gmVaultInventoryAll = async function(onProgress){
+    var F = await window._lxpsVaultFs(), db = window._fbDb;
+    if(!db) throw new Error('雲端尚未就緒');
+    var T = window._FB_GET_SERVER_TIMEOUT_MS || 9000;
+    var gs = await window._fbRaceTimeout(F.getDocFromServer(F.doc(db, 'gameConfig', 'urGrantList')), T, 'inv-grant');
+    var grant = gs.exists() ? (gs.data() || {}) : null;
+    var ps = await F.getDocs(F.collection(db, 'players'));
+    var mains = []; ps.forEach(function(s){ var d = s.data() || {}; if(d && (d.unlockedHeroes || d.unlockedHeroes_s)) mains.push({ uid: s.id, d: d }); });
+    var rdS = async function(uid, slot){ var s = await window._fbRaceTimeout(F.getDocFromServer(F.doc(db, 'players', uid, 'saves', slot)), T, 'inv-' + slot); return s.exists() ? (s.data() || {}) : null; };
+    var out = [], errs = [], done = 0, rulesMissing = false;
+    var one = async function(p){
+      try{
+        var lv = await Promise.all([rdS(p.uid, 'live'), rdS(p.uid, 'safe'), window._gmVaultRead(p.uid)]);
+        if(lv[2] && lv[2].err === 'rules') rulesMissing = true;
+        var vw = await window._gmAssetView(p.uid, { docs: { main: p.d, live: lv[0], safe: lv[1], grant: grant }, vault: lv[2] });
+        var plan = vw.vplan || { items: [], short: {} };
+        out.push({ uid: p.uid, nick: vw.nick, chosen: vw.chosen, items: plan.items, short: plan.short, hasVault: plan.hasVault, vaultErr: plan.vaultErr });
+      }catch(e){ errs.push({ uid: p.uid, nick: String(p.d.displayName || p.d.nickname || ''), err: String((e && e.message) || e) }); }
+      done++; try{ if(onProgress) onProgress(done, mains.length); }catch(_){}
+    };
+    for(var i = 0; i < mains.length; i += 8){ await Promise.all(mains.slice(i, i + 8).map(one)); }
+    var cats = {};
+    out.forEach(function(x){ var seen = {}; x.items.forEach(function(it){ var c = cats[it.cat] = cats[it.cat] || { items: 0, students: 0, inV: 0 }; c.items++; if(it.inV) c.inV++; if(!seen[it.cat]){ seen[it.cat] = 1; c.students++; } }); });
+    var shortN = 0; out.forEach(function(x){ Object.keys(x.short || {}).forEach(function(k){ shortN += x.short[k]; }); });
+    return { at: Date.now(), total: mains.length, students: out, errors: errs, cats: cats, shortN: shortN, rulesMissing: rulesMissing };
   };
   window._lxpsMergeSlots = function(rawSlots){
     var slots = (Array.isArray(rawSlots) ? rawSlots : []).filter(function(s){ return s && typeof s === 'object'; });
@@ -8966,7 +9182,7 @@
       if(done % 10 === 0){ try{ await setDoc(ref, { res_s: JSON.stringify(res) }, { merge: true }); }catch(_eS){} }
       if(!opts.noMail){
         try{ if(typeof window._fbAdminSendNotificationToPlayer === 'function') await window._fbAdminSendNotificationToPlayer(t.uid, { title: '📩 你的英雄保留了',
-          body: '你說記得是自己拿到的英雄：' + t.h.join('、') + '，老師已經幫你正式登記，可以放心留著，以後也不會再被收回！\n\n愛你們的老師', type: 'info' }); }catch(_eN){}
+          body: '你說記得是自己拿到的英雄：' + t.h.join('、') + '，老師已經幫你正式登記，可以放心留著，以後也不會再被收回！\n\n— 小英雄GM老師', type: 'info' }); }catch(_eN){}   // ★ v5.715.0 署名改「小英雄GM老師」(老師 12-11)
       }
     }
     if(done) await setDoc(ref, { res_s: JSON.stringify(res) }, { merge: true });
@@ -25173,7 +25389,7 @@
     L.push('', '你在鬥技場正常打贏、存下來的鬥技之證,還有你自己努力得到的英雄和道具,老師都沒有動。',
       '', '老師也想跟你說一聲謝謝。遊戲出錯的時候,最勇敢、最帥氣的做法,就是告訴老師。下次你發現怪怪的地方,歡迎直接來找老師。能幫大家把遊戲變得更公平的人,才是真正的小英雄!',
       '', '如果你覺得收回的東西不對,或是心裡有任何疑問,隨時都可以來找老師,我們一起查清楚。',
-      '', '繼續加油,鬥技場上見!', '', '愛你們的老師');
+      '', '繼續加油,鬥技場上見!', '', '— 小英雄GM老師');   // ★ v5.715.0 署名改「小英雄GM老師」(老師 12-11)
     var body = L.join('\n');
     if(body.length > 1990) body = body.slice(0, 1985) + '…';
     return { title:'📮 老師寫給你的一封信', body:body };

@@ -3430,6 +3430,7 @@ async function _showAdminStatsPanelImpl(){
             style="flex:1;min-width:200px;min-height:44px;padding:8px 12px;font-size:17px;background:rgba(20,20,30,0.9);border:1.5px solid rgba(130,190,255,0.5);color:#fff;border-radius:8px;font-family:inherit;box-sizing:border-box;">
           <button id="_admin-stuasset-go" type="button" style="min-height:44px;padding:8px 22px;font-size:16px;font-weight:800;background:rgba(130,190,255,0.22);border:2px solid #82beff;color:#e6f2ff;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🔍 查詢</button>
           <button id="_admin-stuasset-scan" type="button" title="v5.706.0 查詢核心:全校每位學生都比一次「學生畫面」和「舊總覽」(只讀不寫)" style="min-height:44px;padding:8px 16px;font-size:15px;font-weight:800;background:rgba(255,200,90,0.15);border:2px solid #e0b050;color:#ffe9b8;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🏫 全校比對</button>
+          <button id="_admin-stuasset-vault" type="button" title="v5.715.0 根治第 1 階段:全校盤點每位學生應該有的權狀(UR/SSR/至寶/召喚卷),老師勾選後才寫入" style="min-height:44px;padding:8px 16px;font-size:15px;font-weight:800;background:rgba(140,230,190,0.15);border:2px solid #5fd0a0;color:#d8fff0;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🏛 權狀盤點</button>
         </div>
         <div id="_admin-stuasset-cands" style="display:none;margin-bottom:10px;"></div>
         <div id="_admin-stuasset-result" style="display:none;font-size:14px;color:#dde;line-height:1.6;"></div>
@@ -8483,7 +8484,7 @@ async function _showAdminStatsPanelImpl(){
         + '如果你發現帳號裡多了奇怪的東西,或遇到任何怪事,\n'
         + '請用「🐛 回報錯誤」告訴管理員 — 每一次回報,都讓這個世界更好。\n\n'
         + '讓我們一起守護這座乾乾淨淨、公平又溫暖的冒險世界 🗺\n'
-        + '— 愛你們的老師',
+        + '— 小英雄GM老師',   // ★ v5.715.0 署名改「小英雄GM老師」(老師 12-11)
       type: 'modal',
       color: '#ff99cc',
     },
@@ -20011,8 +20012,31 @@ async function _showAdminStatsPanelImpl(){
         if(td.length) html += '<div style="margin-top:6px;color:#ff9a9a;">💠 至寶不一樣:' + td.map(function(t){ return _esc(t.name || t.id) + (t.inSim ? '(學生有、舊總覽沒列)' : '(舊總覽有、學生讀進來的存檔沒有)'); }).join('、') + '</div>';
         if(kd.length) html += '<div style="margin-top:6px;color:#ff9a9a;">🎟 券數量不一樣(學生讀進來的存檔/主檔):' + kd.map(function(t){ return _esc(_bpName(t.id)) + ' ' + t.sim + '/' + t.old; }).join('、') + '</div>';
         if(c.coins && c.coins.sim !== c.coins.old) html += '<div style="margin-top:6px;color:#ff9a9a;">💰 知識幣不一樣(學生讀進來的存檔/主檔):' + c.coins.sim + '/' + c.coins.old + '</div>';
-        html += '<div style="margin-top:6px;font-size:12px;color:#998;">紅底 = 學生畫面跟舊總覽不一樣;黃底 = UR 暫扣。「權狀」(資產保險箱)在根治第一階段才會加進來。</div></div>';
+        html += _vaultCoreHtml(c);   /* ★ v5.715.0 影子權狀 */
+        html += '<div style="margin-top:6px;font-size:12px;color:#998;">紅底 = 學生畫面跟舊總覽不一樣;黃底 = UR 暫扣。</div></div>';
         return html;
+      }
+      // ★★ v5.715.0 影子權狀(根治第 1 階段):單人查詢多一段「權狀」—— 權狀裡有什麼、跟學生畫面差在哪(唯讀)★★
+      var VCAT_SHORT = { ur:'UR', ok:'SSR(有證明)', weak:'SSR(舊英雄)', weak1:'SSR(1 級查無紀錄)', slot:'主檔沒有', rm_show:'刪過卻看得到', held:'UR 暫扣', hidden:'主檔有畫面沒有', v_extra:'權狀有畫面沒有', tre:'至寶', tre_main:'至寶(只主檔)', tk:'召喚卷', tk_used:'券已用' };
+      function _vItemName(it){ return it.c === 'tk' ? (_bpName(it.it) + '#' + String(it.k).slice(-9)) : (it.c === 'tre' ? (it.nm || it.k) : it.k); }
+      function _vaultCoreHtml(c){
+        var P = c && c.vplan; if(!P) return '';
+        var h = '<div style="margin-top:10px;padding:8px 10px;background:rgba(20,60,45,0.45);border:1.5px solid #5fd0a0;border-radius:8px;">'
+          + '<div style="font-size:15px;font-weight:900;color:#d8fff0;">🏛 權狀(資產保險箱・第 1 階段影子,學生畫面還沒看它)</div>';
+        if(P.vaultErr === 'rules') return h + '<div style="color:#ffcf7a;margin-top:4px;">雲端規則還沒發布,讀不到權狀(請老師先發布 v5.715.0 規則)。</div></div>';
+        if(P.vaultErr) return h + '<div style="color:#ff8080;margin-top:4px;">權狀讀取失敗:' + _esc(P.vaultErr) + '</div></div>';
+        var cnt = {}; (P.items || []).forEach(function(it){ var k = it.cat; cnt[k] = (cnt[k] || 0) + 1; });
+        var def = function(it){ return !!((window._LXPS_VAULT_CAT || {})[it.cat] || {}).def; };
+        var miss = (P.items || []).filter(function(it){ return def(it) && !it.inV && it.cat !== 'tk_used' && it.cat !== 'v_extra'; });
+        var extra = (P.items || []).filter(function(it){ return it.cat === 'v_extra' || it.cat === 'tk_used'; });
+        h += '<div style="font-size:13px;color:#cde;margin-top:4px;line-height:1.6;">' + (P.hasVault ? ('已盤點 ・ 最後寫入 ' + _esc((c.vaultMeta && c.vaultMeta.lastOp) || '') + ' ' + _esc((c.vaultMeta && c.vaultMeta.v) || '')) : '<span style="color:#ffcf7a;">還沒盤點(權狀是空的)</span>')
+          + ' ・ 盤點分類:' + Object.keys(cnt).map(function(k){ return (VCAT_SHORT[k] || k) + ' ' + cnt[k]; }).join('、') + '</div>';
+        if(P.hasVault){
+          h += miss.length ? ('<div style="color:#ffcf7a;font-size:13px;">畫面有、權狀還沒有(' + miss.length + '):' + _esc(miss.slice(0, 30).map(_vItemName).join('、')) + (miss.length > 30 ? '…' : '') + '</div>') : '<div style="color:#9fffc0;font-size:13px;">✅ 學生畫面上的 UR/SSR/至寶/召喚卷,權狀都有。</div>';
+          if(extra.length) h += '<div style="color:#ff9a9a;font-size:13px;">權狀有、畫面沒有(或券已用掉):' + _esc(extra.slice(0, 30).map(_vItemName).join('、')) + '</div>';
+        }
+        var sh = Object.keys(P.short || {}); if(sh.length) h += '<div style="font-size:12px;color:#998;">還沒有編號的券(學生下次登入會補編號):' + _esc(sh.map(function(k){ return _bpName(k) + '×' + P.short[k]; }).join('、')) + '</div>';
+        return h + '</div>';
       }
       function _render(){
         var v = _cur.view; if(!v) return;
@@ -20021,7 +20045,7 @@ async function _showAdminStatsPanelImpl(){
         var hs = v.heroes.slice().sort(function(a, b){ return ((RANK[a.rarity] == null ? 9 : RANK[a.rarity]) - (RANK[b.rarity] == null ? 9 : RANK[b.rarity])) || (b.lv - a.lv); });
         var cnt = { UR:0, SSR:0, SR:0, R:0 }; hs.forEach(function(h){ if(cnt[h.rarity] != null) cnt[h.rarity]++; });
         var pend = hs.filter(function(h){ return h.pendingAutoDel; });
-        var html = '';
+        var html = (_cur.fromVault && _vinv && _vinv.res) ? ('<div style="margin-bottom:10px;">' + _btn('↩ 回到權狀盤點(不用重跑,勾選都還在)', 'data-vi-back="1"', 'rgba(140,230,190,0.15)', '#5fd0a0', '#d8fff0') + '</div>') : '';   // ★ v5.715.0
         html += '<div style="padding:10px 12px;margin-bottom:10px;background:rgba(0,0,0,0.35);border-radius:8px;">'
           + '<div style="font-size:18px;font-weight:900;color:#fff;">' + _esc(_cur.label || v.nick || '') + '</div>'
           + '<div style="font-size:13px;color:#aab;">帳號 ' + _esc(String(v.uid).slice(0, 12)) + '… ・最後存檔 ' + _d(v.savedAt) + (v.hasLedger ? '' : ' ・<span style="color:#ffcf7a;">還沒登入過新版(還沒有永久擁有證明)</span>') + '</div>'
@@ -20090,7 +20114,7 @@ async function _showAdminStatsPanelImpl(){
         }
       }
       function _load(uid, label){
-        _cur.uid = uid; _cur.label = label || ''; _cur.view = null; _cur.core = null;
+        _cur.uid = uid; _cur.label = label || ''; _cur.view = null; _cur.core = null; _cur.fromVault = false;
         _out.style.display = 'block'; _out.innerHTML = '⏳ 讀取中…';
         if(typeof window._fbAdminStudentAssetView !== 'function'){ _out.innerHTML = '<span style="color:#ff8080;">game_cloud.js 還不是 v5.281.0,請先上傳再重新整理</span>'; return Promise.resolve(); }
         // ★ v5.706.0 查詢核心同時讀(失敗不影響舊總覽)
@@ -20183,6 +20207,120 @@ async function _showAdminStatsPanelImpl(){
           .then(function(r){ _scan.res = r; _scanRender(); })
           ['catch'](function(e){ _out.innerHTML = '<span style="color:#ff8080;">全校比對失敗:' + _esc((e && e.message) || e) + '</span>'; })
           .then(function(){ _scan.busy = false; _scanBtn.disabled = false; });
+      });
+      // ★★ v5.715.0 🏛 權狀盤點(根治第 1 階段・影子權狀)★★
+      //   ① 按鈕 → _gmVaultInventoryAll(唯讀)→ 分類表(每類一個勾選框,預設照建議)＋要老師看的分類可以展開名單逐項取消
+      //   ② ⬇ 下載盤點名單 ③ ✍ 寫入權狀(老師同意後才按;一位學生寫 1 份權狀＋1 筆永久紀錄;已在權狀的不重寫)
+      var _vinv = { busy:false, res:null, cats:{}, ex:{}, open:{}, writing:false, done:null };
+      var _vBtn = document.getElementById('_admin-stuasset-vault');
+      function _vCatOn(cat){ if(cat in _vinv.cats) return !!_vinv.cats[cat]; return !!(((window._LXPS_VAULT_CAT || {})[cat] || {}).def); }
+      function _vItemOn(uid, it){ var e = _vinv.ex[uid]; var k = it.c + '|' + it.k; if(e && (k in e)) return !!e[k]; return _vCatOn(it.cat); }
+      function _vRender(){
+        var R = _vinv.res; if(!R) return;
+        var CAT = window._LXPS_VAULT_CAT || {};
+        var order = ['ur','ok','weak','weak1','slot','rm_show','held','hidden','v_extra','tre','tre_main','tk','tk_used'];
+        var html = '<div style="padding:10px 12px;background:rgba(20,60,45,0.45);border:2px solid #5fd0a0;border-radius:10px;">'
+          + '<div style="font-size:17px;font-weight:900;color:#d8fff0;">🏛 權狀盤點(根治第 1 階段・唯讀算好、老師勾選後才寫・' + _d(R.at) + ')</div>'
+          + '<div style="font-size:14px;color:#dde;margin:6px 0;line-height:1.7;">比了 <b>' + R.total + '</b> 位' + (R.errors.length ? ('(<span style="color:#ff8080;">' + R.errors.length + ' 位讀取失敗</span>)') : '') + '。'
+          + (R.rulesMissing ? '<br><b style="color:#ffcf7a;">⚠ 雲端規則還沒發布:現在只能看盤點,寫入會被擋。請老師先發布 v5.715.0 規則再寫。</b>' : '<br>雲端規則:✅ 讀得到權狀。')
+          + '<br>勾起來的分類會寫進權狀;有「看名單」的分類可以展開,把某一項取消。權狀寫進去後<b>學生畫面不會變</b>(第 1 階段只是影子)。</div>';
+        html += '<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:14px;"><tr style="color:#d8fff0;text-align:left;"><th style="padding:4px 6px;">寫入</th><th style="padding:4px 6px;">分類</th><th style="padding:4px 6px;">學生</th><th style="padding:4px 6px;">項目</th><th style="padding:4px 6px;">已在權狀</th><th></th></tr>';
+        order.forEach(function(cat){
+          var c = R.cats[cat]; if(!c) return;
+          var on = _vCatOn(cat), meta = CAT[cat] || {};
+          html += '<tr style="background:' + (meta.ask ? 'rgba(255,200,90,0.08)' : 'rgba(255,255,255,0.03)') + ';">'
+            + '<td style="padding:4px 6px;"><input type="checkbox" data-vi-cat="' + cat + '"' + (on ? ' checked' : '') + ' style="width:22px;height:22px;"></td>'
+            + '<td style="padding:4px 6px;">' + _esc(meta.t || cat) + (meta.ask ? ' <span style="color:#ffcf7a;font-size:12px;">(請老師看一下)</span>' : '') + '</td>'
+            + '<td style="padding:4px 6px;">' + c.students + '</td><td style="padding:4px 6px;">' + c.items + '</td><td style="padding:4px 6px;">' + c.inV + '</td>'
+            + '<td style="padding:4px 6px;">' + (meta.ask ? _btn(_vinv.open[cat] ? '收起名單' : '看名單', 'data-vi-list="' + cat + '"', 'rgba(255,255,255,0.08)', '#998', '#eed') : '') + '</td></tr>';
+          if(meta.ask && _vinv.open[cat]){
+            var rows = '';
+            R.students.forEach(function(x, xi){
+              var its = x.items.filter(function(it){ return it.cat === cat; }); if(!its.length) return;
+              rows += '<div style="padding:4px 8px;margin:3px 0;background:rgba(0,0,0,0.25);border-radius:6px;">' + _btn('👤 ' + _esc(x.nick || '(沒暱稱)'), 'data-vi-loaduid="' + xi + '"', 'rgba(130,190,255,0.15)', '#82beff', '#e6f2ff')
+                + its.map(function(it){ var on2 = _vItemOn(x.uid, it); return '<label style="display:block;font-size:13px;margin:2px 0 2px 6px;cursor:pointer;"><input type="checkbox" data-vi-ex="' + xi + '|' + _esc(it.c + '|' + it.k) + '"' + (on2 ? ' checked' : '') + ' style="width:18px;height:18px;vertical-align:middle;"> <b>' + _esc(_vItemName(it)) + '</b>' + (it.lv ? ' Lv' + it.lv : '') + (it.inV ? ' <span style="color:#9fffc0;">(已在權狀)</span>' : '') + ' <span style="color:#aab;">' + _esc(it.ev || '') + '</span></label>'; }).join('')
+                + '</div>';
+            });
+            html += '<tr><td colspan="6" style="padding:2px 6px 8px 30px;">' + (rows || '<span style="color:#99a;">沒有。</span>') + '</td></tr>';
+          }
+        });
+        html += '</table></div>';
+        if(R.shortN) html += '<div style="font-size:13px;color:#aab;margin-top:6px;">另有 ' + R.shortN + ' 張召喚卷還沒有編號(背包數字比編號多),學生下次登入會自動補編號,之後再盤點一次就會補進權狀。</div>';
+        if(R.errors.length) html += '<div style="font-size:13px;color:#ff9a9a;margin-top:6px;">讀取失敗:' + _esc(R.errors.slice(0, 10).map(function(e){ return (e.nick || '?') + ' ' + e.err; }).join('、')) + '</div>';
+        // 預估要寫的量
+        var nStu = 0, nOps = 0;
+        R.students.forEach(function(x){ var ex = _vinv.ex[x.uid] || {}; var o = window._lxpsVaultOps({ items: x.items }, _vCatMap(), ex); if(o.ops.length){ nStu++; nOps += o.ops.length; } });
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">'
+          + _btn('⬇ 下載盤點名單(只有暱稱)', 'data-vi-dl="1"', 'rgba(255,255,255,0.08)', '#998', '#eed')
+          + _btn('✍ 寫入權狀(老師同意後才按)', 'data-vi-write="1"' + ((R.rulesMissing || _vinv.writing || !nOps) ? ' disabled' : ''), 'rgba(95,208,160,0.22)', '#5fd0a0', '#d8fff0')
+          + '<span style="font-size:13px;color:#cde;">照現在勾選:要寫 <b>' + nStu + '</b> 位、<b>' + nOps + '</b> 項(約 ' + (nStu * 2) + ' 次雲端寫入)</span></div>';
+        if(_vinv.done) html += '<div style="margin-top:8px;font-size:14px;color:' + (_vinv.done.err.length ? '#ffcf7a' : '#9fffc0') + ';">' + _esc(_vinv.done.text) + '</div>';
+        html += '</div>';
+        _cur.uid = ''; _cur.view = null; _cur.core = null;
+        _out.style.display = 'block'; _out.innerHTML = html;
+      }
+      function _vCatMap(){ var m = {}; Object.keys(window._LXPS_VAULT_CAT || {}).forEach(function(k){ m[k] = _vCatOn(k); }); return m; }
+      function _vDownload(){
+        var R = _vinv.res; if(!R) return;
+        var CAT = window._LXPS_VAULT_CAT || {};
+        var t = '權狀盤點 v5.715.0 ' + _d(R.at) + '\n比了 ' + R.total + ' 位\n\n【分類】\n';
+        Object.keys(R.cats).forEach(function(k){ var c = R.cats[k]; t += (_vCatOn(k) ? '[寫入] ' : '[不寫] ') + ((CAT[k] || {}).t || k) + ':' + c.students + ' 位 ' + c.items + ' 項(已在權狀 ' + c.inV + ')\n'; });
+        t += '\n【要老師看的分類,逐項】\n';
+        Object.keys(CAT).forEach(function(cat){
+          if(!CAT[cat].ask || !R.cats[cat]) return;
+          t += '\n■ ' + CAT[cat].t + '\n';
+          R.students.forEach(function(x){ x.items.forEach(function(it){ if(it.cat !== cat) return; t += '  ' + (_vItemOn(x.uid, it) ? '[寫入] ' : '[不寫] ') + (x.nick || '(沒暱稱)') + '|' + _vItemName(it) + (it.lv ? ' Lv' + it.lv : '') + '|' + (it.ev || '') + '\n'; }); });
+        });
+        try{ var b = new Blob([t], { type:'text/plain;charset=utf-8' }); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href = u; a.download = '權狀盤點_' + new Date(R.at).toISOString().slice(0, 10) + '.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ URL.revokeObjectURL(u); a.remove(); }catch(_){} }, 2000); }catch(e){ alert('下載失敗:' + ((e && e.message) || e)); }
+      }
+      function _vRun(){
+        if(_vinv.busy) return;
+        if(typeof window._gmVaultInventoryAll !== 'function'){ alert('權狀盤點還沒載入,請重新整理(需要 v5.715.0)'); return; }
+        _vinv.busy = true; if(_vBtn) _vBtn.disabled = true; _vinv.done = null;
+        _cands.style.display = 'none'; _out.style.display = 'block'; _out.innerHTML = '⏳ 全校權狀盤點中(只讀,不改任何資料)…';
+        Promise.resolve(window._gmVaultInventoryAll(function(done, total){ try{ _out.innerHTML = '⏳ 全校權狀盤點中(只讀,不改任何資料)… ' + done + ' / ' + total; }catch(_){} }))
+          .then(function(r){ _vinv.res = r; _vRender(); })
+          ['catch'](function(e){ _out.innerHTML = '<span style="color:#ff8080;">權狀盤點失敗:' + _esc((e && e.message) || e) + '</span>'; })
+          .then(function(){ _vinv.busy = false; if(_vBtn) _vBtn.disabled = false; });
+      }
+      function _vWrite(){
+        var R = _vinv.res; if(!R || _vinv.writing) return;
+        var jobs = [];
+        R.students.forEach(function(x){ var o = window._lxpsVaultOps({ items: x.items }, _vCatMap(), _vinv.ex[x.uid] || {}); if(o.ops.length) jobs.push({ x: x, ops: o.ops }); });
+        var nOps = jobs.reduce(function(s, j){ return s + j.ops.length; }, 0);
+        if(!jobs.length){ alert('照現在的勾選,沒有要寫的。'); return; }
+        _ask('確定把盤點結果寫進權狀嗎?\n\n' + jobs.length + ' 位學生、' + nOps + ' 項(每位 1 份權狀＋1 筆永久紀錄,約 ' + (jobs.length * 2) + ' 次雲端寫入)。\n\n・學生畫面、舊存檔都不會變(第 1 階段只是影子)。\n・寫進去的項目之後只能標「收回」,不能刪;每一筆都有永久紀錄。\n・已經在權狀裡的不會重寫。').then(function(ok){
+          if(!ok) return;
+          _vinv.writing = true; var okN = 0, opsN = 0, err = [], i = 0;
+          var next = function(){
+            if(i >= jobs.length) return Promise.resolve();
+            var j = jobs[i++];
+            return Promise.resolve(window._gmVaultApply(j.x.uid, j.ops, { op:'base', text:'全校權狀盤點 v5.715.0(老師勾選後寫入)' }))
+              .then(function(r){ okN++; opsN += (r && r.n) || 0; }, function(e){ err.push((j.x.nick || '?') + ':' + ((e && e.message) || e)); })
+              .then(function(){ try{ _out.querySelector('[data-vi-write]').textContent = '✍ 寫入中… ' + i + ' / ' + jobs.length; }catch(_){} return next(); });
+          };
+          return Promise.all([next(), next(), next(), next()]).then(function(){
+            _vinv.writing = false;
+            _vinv.done = { err: err, text: '寫好了:' + okN + ' 位、' + opsN + ' 項。' + (err.length ? ('失敗 ' + err.length + ' 位:' + err.slice(0, 5).join('、') + '(可以再按一次寫入,已寫的不會重寫)') : '建議再按一次「🏛 權狀盤點」確認「已在權狀」的數字。') };
+            _vRender();
+          });
+        })['catch'](function(e){ _vinv.writing = false; alert('寫入失敗:' + ((e && e.message) || e)); _vRender(); });
+      }
+      if(_vBtn) _vBtn.addEventListener('click', _vRun);
+      _out.addEventListener('click', function(ev){
+        var t = ev.target; if(!t || !t.closest || !_vinv.res) return;
+        var lc = t.closest('[data-vi-list]'); if(lc){ var k = lc.getAttribute('data-vi-list'); _vinv.open[k] = !_vinv.open[k]; _vRender(); return; }
+        if(t.closest('[data-vi-dl]')){ _vDownload(); return; }
+        if(t.closest('[data-vi-write]')){ _vWrite(); return; }
+        var lu = t.closest('[data-vi-loaduid]'); if(lu){ var sx = _vinv.res.students[+lu.getAttribute('data-vi-loaduid')]; if(sx){ _load(sx.uid, sx.nick); _cur.fromVault = true; } return; }
+        if(t.closest('[data-vi-back]')){ _cur.fromVault = false; _cur.uid = null; _cur.view = null; _vRender(); return; }   // ★ v5.715.0 從名單點進學生後回到盤點(不重跑)
+      });
+      _out.addEventListener('change', function(ev){
+        var t = ev.target; if(!t || !_vinv.res) return;
+        var c = t.getAttribute && t.getAttribute('data-vi-cat');
+        if(c){ _vinv.cats[c] = !!t.checked; _vRender(); return; }
+        var e = t.getAttribute && t.getAttribute('data-vi-ex');
+        if(e){ var p = e.split('|'); var sx = _vinv.res.students[+p[0]]; if(!sx) return; var key = p.slice(1).join('|'); (_vinv.ex[sx.uid] = _vinv.ex[sx.uid] || {})[key] = !!t.checked; _vRender(); return; }
       });
       _cands.addEventListener('click', function(ev){
         var b = ev.target.closest && ev.target.closest('[data-sa-pick]'); if(!b || !_cands._ps) return;
@@ -26478,7 +26616,7 @@ async function _showAdminStatsPanelImpl(){
               + `每打贏一次 BOSS,SSR 英雄出現的機率才會啟動。\n`
               + `慢慢打、慢慢相遇,那一刻的感動才會是最真實的。\n`
               + `你跟每一位 SSR 英雄結識,都是一段可歌可泣的戰鬥 ⚔\n\n`
-              + `— 愛你們的老師`;
+              + `— 小英雄GM老師`;   // ★ v5.715.0 補償信署名改「小英雄GM老師」(老師 12-11)
 
             _noteEl.value = _body;
           }
@@ -26636,7 +26774,7 @@ async function _showAdminStatsPanelImpl(){
       if(coins > 0 || Object.keys(items).length){
         _body += `\n💰 知識幣 +${coins.toLocaleString()}\n` + _itemLine;
       }
-      _body += `\n如果有任何疑問,歡迎在遊戲裡找管理員 💬\n\n— 愛你們的老師`;
+      _body += `\n如果有任何疑問,歡迎在遊戲裡找管理員 💬\n\n— 小英雄GM老師`;   // ★ v5.715.0 補償信署名改「小英雄GM老師」(老師 12-11)
       return _body;
     }
 
