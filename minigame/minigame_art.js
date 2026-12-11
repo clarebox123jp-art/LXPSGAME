@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.35'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)同步狀態紅字(待補登記/版本太舊)、老師台📋清單落後掃描＋一鍵補正 */ void 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.36'; /* ★ v1.641.0(2026-12-11・老師「創藝工坊的老師台 新增把作品傳送到交給老師」)老師台看繳交/評分牆「📤 傳給美術老師」 */ void 'v1.4.35'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)同步狀態紅字(待補登記/版本太舊)、老師台📋清單落後掃描＋一鍵補正 */ void 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -1625,10 +1625,73 @@ function gmList(){
     };
   })['catch'](function(){ var el = $('art-gm'); if(el) el.innerHTML = '<p>讀不到活動(請確認雲端規則已更新)。</p>'; });
 }
+/* ══ ★ v1.641.0(2026-12-11・老師「創藝工坊的老師台 新增把作品傳送到交給老師」)📤 傳給美術老師 ══
+   老師台「📋 看繳交」(作業)與「🖼 評分/結果」(比賽/每週主題)上方選一位美術老師 ⇒ 每張作品「📤 傳」或「📤 全部傳送」,
+   寫進美術設計師同一個收件匣 artSubmissions/{學生uid}_ev{活動id}_{老師代號}(kind:'art'),老師登入美術設計師就在「📥 交給我的作品」看到、評分、下載。
+   ・大圖不複製:用活動原本的 artEvents/{活動}/{uid}.jpg 下載網址;沒有大圖的只傳小圖。
+   ・同一份交件已經傳過 ⇒ 跳過;學生之後又重交(交件時間比較新)⇒ 第 N+1 版蓋掉舊的,舊評分變「舊版評分」(和設計師一樣)。
+   ・只有 GM 能用(Firestore 規則追加:GM 可以替學生建立/更新 artSubmissions)。 */
+function gmTkBar(){ return '<div class="scard" id="art-tkbar" style="display:flex;flex-wrap:wrap;gap:1vmin;align-items:center">📤 <b>傳給美術老師</b><select id="art-tk" style="font:inherit;padding:.3vmin .8vmin;border-radius:.8vmin"><option value="">讀取老師名單…</option></select><button class="mini" data-tka="all">📤 全部傳送</button><span id="art-tkst" class="asub"></span></div>'; }
+function gmTkLoad(){
+  var fb = B.fbNow ? B.fbNow() : null, s = $('art-tk');
+  if(!fb || !s) return;
+  fb.db.collection('gameConfig').doc('artTeachers').get().then(function(d){
+    var L = (d && d.exists && (d.data() || {}).list) || {}, ks = Object.keys(L).filter(function(k){ return !!L[k]; }), last = lsGet('art_gm_tk');
+    A.tkL = L; s = $('art-tk'); if(!s) return;
+    ks.sort(function(x, y){ return String(L[x].nm || '').localeCompare(String(L[y].nm || ''), 'zh-Hant'); });
+    s.innerHTML = ks.length ? (ks.length > 1 && !(last && L[last]) ? '<option value="">── 請選擇老師 ──</option>' : '') + ks.map(function(k){ return '<option value="' + esc(k) + '"' + (k === last ? ' selected' : '') + '>' + esc(L[k].nm || '老師') + (L[k].sub ? '(' + esc(L[k].sub) + ')' : '') + '</option>'; }).join('') : '<option value="">(還沒有美術老師名單,請到美術設計師設定)</option>';
+  }, function(){ var s2 = $('art-tk'); if(s2) s2.innerHTML = '<option value="">讀不到老師名單</option>'; });
+}
+function gmTkPicked(){ var s = $('art-tk'), tk = s ? s.value : ''; if(!tk || !(A.tkL && A.tkL[tk])){ toast('請先選一位美術老師'); return ''; } lsSet('art_gm_tk', tk); return tk; }
+function gmTkSend(ev, rows, tk, cb){
+  var fb = B.fbNow ? B.fbNow() : null, f = FV(), R = window._STUDENT_ROSTER || {}, res = { ok: 0, same: 0, bad: 0 }, i = 0;
+  if(!fb || !f || !isGm()){ toast('要用 GM 帳號、連上網路'); return; }
+  function st(t){ var e = $('art-tkst'); if(e) e.textContent = t; }
+  function next(){
+    if(i >= rows.length){ cb(res); return; }
+    var o = rows[i++], uid = o.uid, wt = o.at && o.at.toMillis ? o.at.toMillis() : (+o.at || 0), sid = uid + '_ev' + ev.id + '_' + tk, ref = fb.db.collection('artSubmissions').doc(sid), url = '', w = {};
+    st('傳送中 ' + i + ' / ' + rows.length + '…');
+    fb.db.collection('artEvents').doc(ev.id).collection('who').doc(uid).get().then(function(d){ w = d && d.exists ? (d.data() || {}) : {}; }, function(){}).then(function(){
+      return o.url ? new Promise(function(res2){ sto(function(s){ if(!s){ res2(); return; } s.ref(o.url).getDownloadURL().then(function(u){ url = u; res2(); }, function(){ res2(); }); }); }) : null;
+    }).then(function(){
+      var e = R[String(w.em || '').toLowerCase()] || null, out = '';
+      return fb.db.runTransaction(function(tx){ return tx.get(ref).then(function(d){
+        var x = d && d.exists ? (d.data() || {}) : null, n;
+        if(x && !(wt > (+x.wt || 0))){ out = 'same'; return; }
+        n = { uid: uid, wid: 'ev' + ev.id, tk: tk, kind: 'art', title: String(ev.title || '創藝工坊作品').slice(0, 20), nm: String(w.nm || o.pen || '').slice(0, 40),
+          cls: String(o.cls || (e && e['class']) || '').slice(0, 12), no: e ? ((+e.seatNo || +e.seat || 0) | 0) : 0, wt: wt, at: f.serverTimestamp(), ver: (x ? (x.ver | 0) : 0) + 1,
+          img: String(o.url || ''), url: url || String(o.th || ''), th: String(o.th || '').slice(0, 79000), w: 0, h: 0, mv: 'art ' + VER_SHORT() };
+        if(x){ if(x.g) n.pg = x.g; else if(x.pg) n.pg = x.pg; }
+        tx.set(ref, n); out = 'ok';
+      }); }).then(function(){ res[out || 'ok']++; });
+    }).then(next, function(e){ res.bad++; try{ console.warn('[art→tch]', e && (e.code || e.message)); }catch(_e){} next(); });
+  }
+  next();
+}
+function VER_SHORT(){ try{ return String(ART_VER); }catch(e){ return ''; } }
+function gmTkWire(ev, getRows){
+  gmTkLoad();
+  var bar = $('art-tkbar');
+  if(!bar) return;
+  bar.onclick = function(e){ var t = upFind(e.target, 'data-tka'); if(!t) return; var tk = gmTkPicked(); if(!tk) return;
+    var rows = getRows().filter(function(o){ return !o.hidden; });
+    if(!rows.length){ toast('還沒有作品可以傳'); return; }
+    gmTkGo(ev, rows, tk); };
+}
+function gmTkGo(ev, rows, tk){
+  var nm = (A.tkL && A.tkL[tk] && A.tkL[tk].nm) || '老師', bs = document.querySelectorAll('#art-tkbar button,[data-tk1]'), j;
+  for(j = 0; j < bs.length; j++) bs[j].disabled = true;
+  gmTkSend(ev, rows, tk, function(r){
+    var e = $('art-tkst'), k;
+    bs = document.querySelectorAll('#art-tkbar button,[data-tk1]'); for(k = 0; k < bs.length; k++) bs[k].disabled = false;
+    if(e) e.textContent = '✅ 傳給 ' + nm + ':新傳 ' + r.ok + ' 件' + (r.same ? '、已經傳過 ' + r.same + ' 件(跳過)' : '') + (r.bad ? '、失敗 ' + r.bad + ' 件(請確認 Firestore 規則已更新)' : '');
+    sfx(r.bad ? 'sfx-ng' : 'sfx-clap', 0.4);
+  });
+}
 /* 老師評分牆:公布前作者一律隱藏(「作品 1、2、3…」,順序用活動 id 打亂),公布後才顯示筆名與真名 */
 function gmWall(ev){
   var fb = B.fbNow ? B.fbNow() : null;
-  modal('<h3>🖼 ' + esc(ev.title || '') + (ev.revealed ? '(已公布)' : '(作者隱藏中)') + '</h3><div id="art-gw"><p>讀取中…</p></div>', [{ t: '返回', cls: 'ghost', cb: function(){ gmPanel('list'); } }]);
+  modal('<h3>🖼 ' + esc(ev.title || '') + (ev.revealed ? '(已公布)' : '(作者隱藏中)') + '</h3>' + gmTkBar() + '<div id="art-gw"><p>讀取中…</p></div>', [{ t: '返回', cls: 'ghost', cb: function(){ gmPanel('list'); } }]);
   var who = {};
   function paint(a){
     var el = $('art-gw'), h = '<div class="wall">';
@@ -1640,11 +1703,12 @@ function gmWall(ev){
       [-10, -5, 5, 10, 20].forEach(function(v){ h += '<button class="mini" data-adj="' + v + '" data-u="' + o.uid + '">' + (v > 0 ? '+' : '') + v + '</button>'; });
       h += '<button class="mini" data-adj="0" data-u="' + o.uid + '">歸零</button></div><div>';
       D.EV_TAGS.forEach(function(tg, ti){ h += '<button class="mini' + (o.tags && o.tags.indexOf(tg) >= 0 ? ' on' : '') + '" data-tag="' + ti + '" data-u="' + o.uid + '">' + tg + '</button>'; });
-      h += '<button class="mini' + (o.hidden ? ' on' : '') + '" data-hide="1" data-u="' + o.uid + '">🙈 隱藏</button></div></div>'; });
+      h += '<button class="mini' + (o.hidden ? ' on' : '') + '" data-hide="1" data-u="' + o.uid + '">🙈 隱藏</button><button class="mini" data-tk1="' + o.uid + '">📤 傳給老師</button></div></div>'; });   /* ★ v1.641.0 */
     el.innerHTML = h + '</div>';
     el.onclick = function(e){
       var t = e.target, u, o = null, j, upd = {}, ref, tg;
       if(t.getAttribute && t.getAttribute('data-big') != null){ if(t.getAttribute('data-big')) sto(function(s){ if(s) s.ref(t.getAttribute('data-big')).getDownloadURL().then(function(url){ window.open(url, '_blank'); }, function(){ toast('大圖讀不到'); }); }); return; }
+      if(upFind(t, 'data-tk1')){ var tk1 = gmTkPicked(), u1 = upFind(t, 'data-tk1').getAttribute('data-tk1'); if(tk1) gmTkGo(ev, a.filter(function(y){ return y.uid === u1; }), tk1); return; }   /* ★ v1.641.0 */
       t = upFind(t, 'data-u'); if(!t) return; u = t.getAttribute('data-u'); for(j = 0; j < a.length; j++){ if(a[j].uid === u) o = a[j]; } if(!o) return;
       if(t.getAttribute('data-adj') != null){ var v = +t.getAttribute('data-adj'); o.adj = v === 0 ? 0 : clamp((o.adj | 0) + v, -10, 20); upd.adj = o.adj; }
       else if(t.getAttribute('data-tag') != null){ tg = D.EV_TAGS[+t.getAttribute('data-tag')]; o.tags = (o.tags || []).slice(); if(o.tags.indexOf(tg) >= 0) o.tags.splice(o.tags.indexOf(tg), 1); else o.tags.push(tg); upd.tags = o.tags; }
@@ -1654,8 +1718,10 @@ function gmWall(ev){
       sfx('sfx-tap', 0.25); paint(a);
     };
   }
+  var A0 = [];
+  gmTkWire(ev, function(){ return A0; });   /* ★ v1.641.0 */
   fb.db.collection('artEvents').doc(ev.id).collection('entries').get().then(function(snap){
-    var a = [], r = rng(hashStr(ev.id));
+    var a = A0, r = rng(hashStr(ev.id));
     snap.forEach(function(d){ var o = d.data() || {}; o.uid = d.id; o._k = r(); a.push(o); });
     a.sort(function(x, y){ return ev.revealed ? (((x.rank | 0) || 999) - ((y.rank | 0) || 999)) : (x._k - y._k); });
     if(ev.revealed) fb.db.collection('artEvents').doc(ev.id).collection('who').get().then(function(s2){ s2.forEach(function(d){ var w = d.data() || {}; who[d.id] = w.nm || w.em || ''; }); paint(a); }, function(){ paint(a); });
@@ -4512,9 +4578,11 @@ function hwSubmit(ev, rec){
 /* 老師看繳交:真名+班級+筆名+交件時間,依班級排序;點縮圖開大圖 */
 function hwWall(ev){
   var fb = B.fbNow ? B.fbNow() : null;
-  modal('<h3>📋 ' + esc(ev.title || '') + ' 繳交情形</h3><div id="art-gw"><p>讀取中…</p></div>', [{ t: '返回', cls: 'ghost', cb: function(){ gmPanel('list'); } }]);
+  modal('<h3>📋 ' + esc(ev.title || '') + ' 繳交情形</h3>' + gmTkBar() + '<div id="art-gw"><p>讀取中…</p></div>', [{ t: '返回', cls: 'ghost', cb: function(){ gmPanel('list'); } }]);
+  var A0 = [];
+  gmTkWire(ev, function(){ return A0; });   /* ★ v1.641.0 */
   fb.db.collection('artEvents').doc(ev.id).collection('entries').get().then(function(snap){
-    var a = [];
+    var a = A0;
     snap.forEach(function(d){ var o = d.data() || {}; o.uid = d.id; a.push(o); });
     fb.db.collection('artEvents').doc(ev.id).collection('who').get().then(function(s2){ var who = {}; s2.forEach(function(d){ var w = d.data() || {}; who[d.id] = w.nm || w.em || ''; }); paint(a, who); }, function(){ paint(a, {}); });
   })['catch'](function(){ var el = $('art-gw'); if(el) el.innerHTML = '<p>讀不到繳交資料。</p>'; });
@@ -4525,9 +4593,9 @@ function hwWall(ev){
     a.sort(function(x, y){ return String(x.cls || '').localeCompare(String(y.cls || '')) || String(who[x.uid] || x.pen || '').localeCompare(String(who[y.uid] || y.pen || '')); });
     h = '<p>共 <b>' + a.length + '</b> 人交了作業。點圖可以開大圖(可另存)。</p><div class="wall">';
     a.forEach(function(o){ var tt = o.at && o.at.toDate ? fmtStamp(o.at.toDate().getTime()) : '';
-      h += '<div class="wcard"><img src="' + esc(o.th || '') + '" alt="" data-big="' + esc(o.url || '') + '" style="cursor:zoom-in"><b>' + esc(who[o.uid] || o.pen || '') + '</b><br><span class="asub">' + esc(o.cls || '') + (o.pen ? '・' + esc(o.pen) : '') + '<br>📝 ' + esc((o.card && o.card[0] && o.card[0].t) || '') + '<br>🕘 ' + esc(tt) + ((o.n | 0) > 1 ? '・第 ' + (o.n | 0) + ' 次交' : '') + (o.url ? '' : '・只有小圖') + '</span></div>'; });
+      h += '<div class="wcard"><img src="' + esc(o.th || '') + '" alt="" data-big="' + esc(o.url || '') + '" style="cursor:zoom-in"><b>' + esc(who[o.uid] || o.pen || '') + '</b><br><span class="asub">' + esc(o.cls || '') + (o.pen ? '・' + esc(o.pen) : '') + '<br>📝 ' + esc((o.card && o.card[0] && o.card[0].t) || '') + '<br>🕘 ' + esc(tt) + ((o.n | 0) > 1 ? '・第 ' + (o.n | 0) + ' 次交' : '') + (o.url ? '' : '・只有小圖') + '</span><br><button class="mini" data-tk1="' + esc(o.uid) + '">📤 傳給老師</button></div>'; });   /* ★ v1.641.0 */
     el.innerHTML = h + '</div>';
-    el.onclick = function(e){ var t = e.target; if(t.getAttribute && t.getAttribute('data-big') != null){ if(t.getAttribute('data-big')) sto(function(s){ if(s) s.ref(t.getAttribute('data-big')).getDownloadURL().then(function(url){ window.open(url, '_blank'); }, function(){ toast('大圖讀不到'); }); }); else toast('這份只有小圖'); } };
+    el.onclick = function(e){ var t = e.target; if(upFind(t, 'data-tk1')){ var tk1 = gmTkPicked(), u1 = upFind(t, 'data-tk1').getAttribute('data-tk1'); if(tk1) gmTkGo(ev, a.filter(function(y){ return y.uid === u1; }), tk1); return; }   /* ★ v1.641.0 */ if(t.getAttribute && t.getAttribute('data-big') != null){ if(t.getAttribute('data-big')) sto(function(s){ if(s) s.ref(t.getAttribute('data-big')).getDownloadURL().then(function(url){ window.open(url, '_blank'); }, function(){ toast('大圖讀不到'); }); }); else toast('這份只有小圖'); } };
   }
 }
 function ratioPick(){
