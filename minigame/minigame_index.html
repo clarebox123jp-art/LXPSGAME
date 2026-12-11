@@ -9286,7 +9286,7 @@ img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255
     <span class="ih tipable" id="isl-hud-camplv" onclick="islHudTip('camplv',event,this)" title="營地等級與舒適度(點一下看說明)">🏠 1</span><!-- ★ v1.172.0 老師裁定【甲】:😊 舒適度與 🏠 營地等級併成這一顆(iPad 頂部資訊列再省一段),舒適度數字改在點開的說明小視窗裡看 --><!-- ★ v1.115.0 舒適度/營地等級移到頂端 -->
     <span class="ih tipable" id="isl-hud-bld" onclick="islHudTip('bld',event,this)" title="設施(點一下看清單與剩餘空間)">🏗 0/9</span><!-- ★ v1.199.0 老師「空地欄位移除,改成設施在頂部營地等級右邊顯示清單和剩餘空間」 -->
     <span class="ih btn tipable hidden" id="isl-hud-tower" onclick="islHudTip('tower',event,this)" title="瞭望台:今晚預報">🗼</span><!-- ★ v1.123.0 瞭望台常駐 HUD -->
-    <span class="ih btn" id="isl-hud-main" onclick="islMainOpen()" title="主線任務">📜</span><!-- ★ v1.234.0 主線任務常駐 HUD -->
+    <span class="ih btn" id="isl-hud-main" onclick="islMainOpen()" title="主線任務">📜</span><span class="ih btn" id="isl-hud-dq" onclick="islDqOpen()" title="今日探險三任務(每天早上 8:00 換新)">🧭 0/3</span><!-- ★ 荒島十分鐘第一批④ 今日探險三任務 --><!-- ★ v1.234.0 主線任務常駐 HUD -->
     <span class="grow"></span>
     <button class="ih btn" id="isl-hud-bag" onclick="islBagOpen()">🎒</button>
     <button class="ih btn" id="isl-hud-camp" onclick="islGoCamp()" title="回營地">🏕</button>
@@ -21125,6 +21125,7 @@ function islNormalize(d){
   if(typeof d.quest.total !== 'number') d.quest.total = 0;
   if(typeof d.quest.ms !== 'number') d.quest.ms = 0;
   if(!d.islandName || typeof d.islandName !== 'string') d.islandName = islRandIslandName();   /* ★ v1.108.0 舊存檔補島名 */
+  try{ islEvoOldSnap(d); }catch(_eos){}   /* ★ 荒島十分鐘第一批① */
   d.ver = db.SAVE_VER;
   return d;
 }
@@ -23321,6 +23322,7 @@ function islHud(){
   var hpb = $('isl-hud-hp'); if(hpb){ islSetHtml(hpb, islIcoHtml('ui_hp', '❤️', _hi) + ' ' + ISL.hp); hpb.classList.toggle('low', ISL.hp < ISL.hpMax * 0.4); }   /* ★ v1.92.0 */
   try{ islHunHudPaint(_hi); }catch(_hun){}   /* ★ v1.455.0 🍙 飽足度 */
   islSetHtml($('isl-hud-shell'), islIcoHtml('ui_shell', '🐚', _hi) + ' ' + ISL.shell);
+  try{ islDqHud(); }catch(_dqh){}   /* ★ 荒島十分鐘第一批④ */
   /* ★ v1.262.0 老師「頂部欄位太長」— 🏠 營地等級 與 🏗 設施 X/Y 併成同一顆藥丸(做法與 v1.172.0 把 😊 舒適度併進 🏠 完全相同):
      兩項本來就都是「營地現況」,分成兩顆各自帶一圈邊框與左右內距,光是邊框內距就多吃掉 30px 版面;
      點開的說明小視窗(islHudTipText('camplv'))同輪把設施清單整段接進去,資訊一項都沒有少。
@@ -24392,6 +24394,7 @@ window.islMarkUrlMode = function(on){
   }catch(e){}
 };
 window.islEnter = function(){
+  try{ islRealSync(); }catch(_rs){}   /* ★ 荒島十分鐘第一批⑤ 真實日期 */
   /* ★ 夜間監督 sup/art-20261208:創藝/設計師模式開機沒載荒島資料表 ⇒ 先補載,載好再進(只補一次,失敗照舊跳「資料檔沒載到」) */
   if(!window.ISL_DB && window._MG_ISLDB_SKIP && window.mgLoadIslDb && !window._mgIslDbLazyTried){ window._mgIslDbLazyTried = 1; window.mgLoadIslDb(function(){ window.islEnter(); }); return; }
   var db = islDB();
@@ -28258,8 +28261,8 @@ function islTrGot(kind){
       if(gl.length){ g = gl[Math.floor(Math.random() * gl.length)]; if(!ISL.petGear) ISL.petGear = { bag: [], eq: {}, seq: 0 }; ISL.petGear.seq = (ISL.petGear.seq || 0) + 1; ISL.petGear.bag.push({ u: ISL.petGear.seq, id: g.id, q: 2 }); lines.push('🐾 夥伴裝備「' + g.e + g.n + '」★★'); }
     }
     /* ★ v1.469.0 🍇 神秘果實(老師 19:35;裁定「稀有寶藏 30%」):每個島上日最多 1 顆(T.mfDay 記當天) */
-    if(T.mfDay !== ISL.day && Math.random() * 100 < ISL_PI.MF.p){
-      T.mfDay = ISL.day; ISL.mfruit = (ISL.mfruit | 0) + 1;
+    if(T.mfDay !== islRealDay() && Math.random() * 100 < ISL_PI.MF.p){   /* ★ 荒島十分鐘第一批⑤ 神秘果實改真實日 */
+      T.mfDay = islRealDay(); ISL.mfruit = (ISL.mfruit | 0) + 1;
       lines.push(ISL_PI.MF.e + ' ' + ISL_PI.MF.n + ' ×1!(讓一隻夥伴指定的一項成長率升 1 階;到 🏕 營地 → 🏡 夥伴小屋 使用)');
       try{ islLog(ISL_PI.MF.e + ' 在' + zd.n + '挖到神秘果實', 'tr_chest_r'); }catch(_mf){}
     }
@@ -28734,14 +28737,244 @@ function islQuizPick(actId){
   st.i = st.i + 1;
   return bank[i] || bank[0];
 }
+/* ══ ★ 荒島「十分鐘高回饋」第一批(老師 2026-12-11「照建議做」;版號推送時由主工作串排)══
+   ① 進化食物:新掉的賣 30(原 250);更新前已經有的照舊 250(ISL.evoOld 快照,資產永久持有);小怪/尋寶掉落每種每天(真實日)最多 1 個,頭目不限。
+   ② 看提示答對:結算時這題只算半題(採集 4→3 個、海廢少 1 個…),也不算連對、不算任務。
+   ③ 知識寶箱:不看提示連對 3 題開小寶箱、連對 5 題開大寶箱(之後重新計);每天(真實日)小 3 個、大 2 個。
+   ④ 今日探險三任務:每天 8:00 換新(固定一題「不看提示答對 5 題」+ 隨機兩題);三個都完成開結算寶箱,
+      登入的領獎走雲端認領文件 minigameRankClaims/{uid}_dq_<日期>(只能建立、不能改)⇒ 換裝置/改日期都只能領一次。
+   ⑤ 真實日期:伺服器回應的 Date 標頭(minigame_ver.json,SW 不攔)算出時差,台灣時間早上 8:00 換日;
+      頭目喚醒鈴、神秘果實(商店/尋寶)、傳說夥伴考試、①的進化食物上限、③④ 都用這個日期,睡覺換島上日不再重置。 */
+var ISL_EVO_NEW_SELL = 30, ISL_EVO_DAY_CAP = 1;
+var ISL_KC = { small: 3, big: 5, smallDay: 3, bigDay: 2 };
+var _islRealOff = null, _islRealAt = 0, _islRealP = null;
+function islRealSync(force){
+  if(!force && _islRealOff !== null && Date.now() - _islRealAt < 600000) return Promise.resolve(true);
+  if(_islRealP) return _islRealP;
+  var t0 = Date.now();
+  _islRealP = fetch('minigame_ver.json?clk=' + t0, { cache: 'no-store' }).then(function(r){
+    var dh = r && r.headers && r.headers.get('Date'), ms = dh ? Date.parse(dh) : NaN, t1 = Date.now();
+    if(isFinite(ms) && t1 - t0 < 4000){ _islRealOff = ms - Math.round((t0 + t1) / 2); _islRealAt = t1; }
+    return _islRealOff !== null;
+  }, function(){ return _islRealOff !== null; }).then(function(v){ _islRealP = null; return v; });
+  return _islRealP;
+}
+/* 'r20261211' 這種字串(加 r 前綴:舊存檔記的是島上日數字,一比就知道不同天) */
+function islRealDay(){
+  var t = new Date(Date.now() + (_islRealOff || 0));   /* 台灣時間 UTC+8 再扣 8 小時(8:00 換日)= UTC 的日期 */
+  var y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate();
+  return 'r' + y + (m < 10 ? '0' : '') + m + (d < 10 ? '0' : '') + d;
+}
+/* ── ① 進化食物 ── */
+function islIsEvoFood(id){ return typeof id === 'string' && id.indexOf('evo_') === 0; }
+function islEvoOldSnap(d){
+  if(!d || d.evoOldV) return;
+  var db = islDB(), o = {}, k, f, i, sl = (d.bag && d.bag.slots) || [], st = (d.store && d.store.items) || {}, n;
+  for(k in db.PET_EVO){ if(!db.PET_EVO.hasOwnProperty(k)) continue; f = db.PET_EVO[k].food; if(!f || o.hasOwnProperty(f)) continue;
+    n = 0; for(i = 0; i < sl.length; i++){ if(sl[i] && sl[i].id === f) n += sl[i].n | 0; }
+    if(st[f]) n += (st[f].s1 | 0) + (st[f].s2 | 0) + (st[f].s3 | 0);
+    if(n > 0) o[f] = n; }
+  d.evoOld = o; d.evoOldV = 1;
+}
+function islEvoOldLeft(id){
+  if(!ISL || !ISL.evoOld || !ISL.evoOld[id]) return 0;
+  var h = islHave(id); if(ISL.evoOld[id] > h) ISL.evoOld[id] = h;   /* 拿去進化用掉的,舊價額度跟著少 */
+  return ISL.evoOld[id];
+}
+/* 真正賣出時的金額:進化食物先用「舊價額度」,用完才算新價 */
+function islSellVal(id, q, n){
+  if(!islIsEvoFood(id)) return n * islSellUnit(id, q);
+  var db = islDB(), old = Math.min(n, (ISL.evoOld && ISL.evoOld[id]) | 0), base = (db.SHOP && db.SHOP.sell && db.SHOP.sell[id]) || 0;
+  if(old > 0) ISL.evoOld[id] -= old;
+  return (old * base + (n - old) * ISL_EVO_NEW_SELL) * (q || 1);
+}
+function islEvoCapTake(k){
+  var d = islRealDay(), c;
+  if(!ISL.evoCap || ISL.evoCap.d !== d) ISL.evoCap = { d: d, n: {} };
+  c = ISL.evoCap.n[k] | 0; if(c >= ISL_EVO_DAY_CAP) return false;
+  ISL.evoCap.n[k] = c + 1; return true;
+}
+function islEvoOwnedFoods(){
+  var db = islDB(), o = [], k; if(!db.PET_EVO) return o;
+  for(k in db.PET_EVO){ if(db.PET_EVO.hasOwnProperty(k) && db.PET_EVO[k].food && islPetRecsOf(k).length) o.push(k); }
+  return o;
+}
+/* ── ②④ 活動結算前 ── */
+function islActResultPre(A){
+  if(!A || A.preDone) return; A.preDone = 1;
+  if(A.hintN) A.know = Math.max(0, (A.know || 0) - 0.5 * A.hintN);
+  if(/^(gather|chop|quarry|fish|trash)$/.test(A.id)) islDqAdd('harvest', 1);
+  else if(A.id === 'cook') islDqAdd('cook', 1);
+}
+/* ── ③ 知識寶箱 ── */
+function islKcState(){
+  var d = islRealDay();
+  if(!ISL.kc || ISL.kc.d !== d) ISL.kc = { d: d, s: 0, b: 0, st: (ISL.kc && ISL.kc.st) | 0 };
+  return ISL.kc;
+}
+/* 每答一題知識題呼叫;回傳要接在解說後面的小標籤 HTML */
+function islKnowAns(clean, hinted){
+  if(!ISL) return '';
+  var K = islKcState(), tag = '', prev = K.st | 0, cnt;
+  if(clean){
+    cnt = K.st = prev + 1; islDqAdd('quiz', 1);
+    if(cnt === ISL_KC.small) islKcOpen('s');
+    else if(cnt >= ISL_KC.big){ islKcOpen('b'); K.st = 0; }
+    tag = '<span class="isl-kc-st">🔥 不看提示連對 ' + cnt + (cnt < ISL_KC.small ? '/' + ISL_KC.small : (cnt < ISL_KC.big ? '/' + ISL_KC.big : ' 🎁')) + '</span>';
+  } else {
+    K.st = 0;
+    if(hinted) tag = '<span class="isl-kc-st h">👀 看了提示:這題獎勵減半,連對重新算</span>';
+    else if(prev > 0) tag = '<span class="isl-kc-st h">💧 連對中斷,從 0 重新開始</span>';
+  }
+  try{ islSave('kc'); }catch(_s){}
+  return tag;
+}
+function islKcGive(lines, id, q, n){ var d = islItemDef(id); islTrGive(id, q, n); lines.push((d ? d.e + ' ' + d.n : id) + ' ×' + n); }
+function islKcOpen(kind){
+  var K = islKcState(), big = kind === 'b', lines = [], sh, mats, m, ev;
+  if(big ? K.b >= ISL_KC.bigDay : K.s >= ISL_KC.smallDay){
+    if(!K['full' + kind]){ K['full' + kind] = 1; islKcFx(big, ['今天的' + (big ? '大' : '小') + '知識寶箱已經開完了,明天早上 8:00 再來!'], true); }
+    return;
+  }
+  if(big) K.b++; else K.s++;
+  sh = big ? 40 + Math.floor(Math.random() * 31) : 15 + Math.floor(Math.random() * 16);
+  ISL.shell += sh; lines.push('🐚 貝幣 +' + sh);
+  mats = [['crystal', 1], ['relic', 1], ['ore', 2]]; m = mats[Math.floor(Math.random() * mats.length)];
+  islKcGive(lines, m[0], 2, m[1]);
+  if(big){
+    ev = islEvoOwnedFoods();
+    if(ev.length){ var E = islEvoDef(ev[Math.floor(Math.random() * ev.length)]); islKcGive(lines, E.food, 1, 1); }
+    else islKcGive(lines, 'crystal', 2, 2);
+  }
+  try{ islLog('🎁 知識寶箱(' + (big ? '大' : '小') + '):不看提示連對 ' + (big ? ISL_KC.big : ISL_KC.small) + ' 題 → ' + lines.join('、')); }catch(_l){}
+  try{ islDqAdd('chest', 1); }catch(_d){}
+  islKcFx(big, lines, false);
+  try{ islHud(); }catch(_h){}
+  try{ islSave('kc', true); }catch(_s){}
+}
+function islKcCss(){
+  if($('isl-kc-css')) return;
+  var st = document.createElement('style'); st.id = 'isl-kc-css';
+  st.textContent = '#isl-kc-fx{position:fixed;left:50%;top:9%;transform:translateX(-50%) scale(.6);z-index:100050;pointer-events:none;opacity:0;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .3s;min-width:260px;max-width:88vw;padding:16px 22px 14px;border-radius:18px;text-align:center;color:#4a2a05;background:linear-gradient(180deg,#fff7d6,#ffe08a);border:3px solid #e0a020;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 40px rgba(255,210,80,.7)}'
+    + '#isl-kc-fx.on{opacity:1;transform:translateX(-50%) scale(1)}#isl-kc-fx.big{background:linear-gradient(180deg,#fff0fb,#ffc8ef);border-color:#d860b8;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 48px rgba(255,140,220,.8)}'
+    + '#isl-kc-fx .t{font-size:24px;font-weight:900;margin-bottom:6px}#isl-kc-fx .ic{font-size:46px;display:block;animation:islKcBob .6s ease-in-out infinite alternate}#isl-kc-fx .l{font-size:17px;font-weight:700;line-height:1.55}#isl-kc-fx.full{background:#f3efe6;border-color:#b9a98a;box-shadow:0 8px 24px rgba(0,0,0,.4)}'
+    + '@keyframes islKcBob{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-6px) rotate(6deg)}}'
+    + '.isl-kc-st{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#ffe9b0;color:#8a4b00;font-weight:800;font-size:.92em}.isl-kc-st.h{background:#e8e8f2;color:#555}'
+    + '#isl-hud-dq.done{background:linear-gradient(180deg,#ffe68a,#f5b52e);color:#5a3200;box-shadow:0 0 12px rgba(255,200,60,.9);animation:islDqGlow 1.2s ease-in-out infinite alternate}#isl-hud-dq.got{opacity:.75}'
+    + '@keyframes islDqGlow{from{box-shadow:0 0 6px rgba(255,200,60,.6)}to{box-shadow:0 0 16px rgba(255,220,90,1)}}'
+    + '.isl-dq-row{display:flex;align-items:center;gap:8px;margin:4px 0;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.08);text-align:left;font-size:15px;line-height:1.3}.isl-dq-row .e{font-size:20px}.isl-dq-row .tx{flex:1}.isl-dq-row .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:3px;overflow:hidden}.isl-dq-row .bar i{display:block;height:100%;background:linear-gradient(90deg,#7ee08a,#3fbf5a)}.isl-dq-row.ok{background:rgba(110,220,130,.18)}.isl-dq-row .n{font-weight:800;min-width:44px;text-align:right}';
+  document.head.appendChild(st);
+}
+function islKcFx(big, lines, full){
+  islKcCss();
+  var el = $('isl-kc-fx'); if(el && el.parentNode) el.parentNode.removeChild(el);
+  el = document.createElement('div'); el.id = 'isl-kc-fx'; el.className = (big ? 'big' : '') + (full ? ' full' : '');
+  el.innerHTML = full ? '<div class="t">📦 知識寶箱</div><div class="l">' + islEsc(lines[0]) + '</div>'
+    : '<span class="ic">' + (big ? '💝' : '🎁') + '</span><div class="t">' + (big ? '大知識寶箱!' : '知識寶箱!') + '</div><div class="l">' + lines.map(islEsc).join('<br>') + '</div>';
+  document.body.appendChild(el);
+  if(!full) try{ playSfx('sfx-levelup', 0.5); }catch(_p){ try{ playSfx('sfx-ok', 0.5); }catch(_p2){} }
+  setTimeout(function(){ el.classList.add('on'); }, 30);
+  setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 400); }, full ? 2200 : 3000);
+}
+/* ── ④ 今日探險三任務 ── */
+var ISL_DQ = {
+  quiz:    { e: '💡', t: '不看提示答對 5 題知識題', n: 5 },
+  battle:  { e: '⚔️', t: '打贏 2 場野外戰鬥', n: 2 },
+  harvest: { e: '🧺', t: '採集/伐木/採石/捕魚/撿海廢 共 3 次', n: 3 },
+  chest:   { e: '🎁', t: '開 1 個知識寶箱', n: 1 },
+  cook:    { e: '🍳', t: '煮 1 次料理', n: 1 }
+};
+function islDqState(){
+  var d = islRealDay(), pool = ['harvest', 'chest'], seed = 0, i, str, a, b;
+  if(ISL.dq && ISL.dq.d === d) return ISL.dq;
+  if(ISL.battle && ISL.battle.won > 0) pool.push('battle');
+  if(islCampHasBld('campfire')) pool.push('cook');
+  str = (ISL.uid || 'guest') + d; for(i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
+  a = seed % pool.length; b = (a + 1 + (Math.floor(seed / 7) % (pool.length - 1))) % pool.length;
+  ISL.dq = { d: d, k: ['quiz', pool[a], pool[b]], p: [0, 0, 0], got: 0, tip: 0 };
+  return ISL.dq;
+}
+function islDqDoneN(Q){ var i, n = 0; for(i = 0; i < Q.k.length; i++){ if(Q.p[i] >= ISL_DQ[Q.k[i]].n) n++; } return n; }
+function islDqAdd(k, n){
+  if(!ISL) return;
+  var Q = islDqState(), i = Q.k.indexOf(k), before;
+  if(i < 0 || Q.got) return;
+  before = islDqDoneN(Q);
+  Q.p[i] = Math.min(ISL_DQ[k].n, (Q.p[i] | 0) + n);
+  if(islDqDoneN(Q) !== before){
+    if(islDqDoneN(Q) >= Q.k.length && !Q.tip){ Q.tip = 1; setTimeout(function(){ try{ toast('🧭 今日探險三任務全部完成!點上方 🧭 開結算寶箱'); }catch(_t){} }, 900); }
+    else setTimeout(function(){ try{ toast('🧭 任務完成:' + ISL_DQ[k].t); }catch(_t){} }, 900);
+  }
+  try{ islDqHud(); }catch(_h){}
+}
+function islDqHud(){
+  var el = $('isl-hud-dq'); if(!el || !ISL) return;
+  islKcCss();
+  var Q = islDqState(), n = islDqDoneN(Q);
+  islSetTxt(el, '🧭 ' + n + '/' + Q.k.length);
+  el.classList.toggle('done', n >= Q.k.length && !Q.got);
+  el.classList.toggle('got', !!Q.got);
+}
+window.islDqOpen = function(){
+  if(!ISL) return;
+  try{ playSfx('sfx-tap', 0.3); }catch(_p){}
+  islKcCss();
+  var Q = islDqState(), h = '<h3>🧭 今日探險三任務</h3><p style="opacity:.85;font-size:14px;margin:2px 0 6px">三個都完成開結算寶箱(🐚 貝幣・💎 水晶・夥伴進化食物)・每天 8:00 換新</p>', i, T, p, ok, all = islDqDoneN(Q) >= Q.k.length;
+  for(i = 0; i < Q.k.length; i++){
+    T = ISL_DQ[Q.k[i]]; p = Math.min(T.n, Q.p[i] | 0); ok = p >= T.n;
+    h += '<div class="isl-dq-row' + (ok ? ' ok' : '') + '"><span class="e">' + T.e + '</span><div class="tx">' + islEsc(T.t) + '<div class="bar"><i style="width:' + Math.round(p / T.n * 100) + '%"></i></div></div><span class="n">' + (ok ? '✅' : p + '/' + T.n) + '</span></div>';
+  }
+  var K = islKcState();
+  h += '<p style="font-size:13px;opacity:.8;margin:6px 0 0">🔥 目前不看提示連對 ' + (K.st | 0) + ' 題(連對 3 題開小寶箱、5 題開大寶箱;今天已開 小 ' + K.s + '/' + ISL_KC.smallDay + '、大 ' + K.b + '/' + ISL_KC.bigDay + ')</p>';
+  if(Q.got){ h += '<p style="font-weight:800;color:#9be49b">🎉 今天的探險已完成,結算寶箱領過了。明天早上 8:00 再來!</p>'; islModal(h, [{ t: '知道了', cls: 'gold' }]); return; }
+  if(!all){ islModal(h, [{ t: '知道了', cls: 'gold' }]); return; }
+  islModal(h, [{ t: '稍後再領', cls: '' }, { t: '🎁 開結算寶箱', cls: 'gold', cb: function(){ islDqClaim(); } }]);
+};
+function islDqReward(){
+  var lines = [], ev = islEvoOwnedFoods();
+  ISL.shell += 50; lines.push('🐚 貝幣 +50');
+  islKcGive(lines, 'crystal', 2, 1);
+  if(ev.length){ var E = islEvoDef(ev[Math.floor(Math.random() * ev.length)]); islKcGive(lines, E.food, 1, 1); }
+  else islKcGive(lines, 'relic', 2, 2);
+  return lines;
+}
+function islDqClaim(){
+  var Q = islDqState(), day = Q.d, uid;
+  function done(res){
+    if(!ISL || !ISL.dq || ISL.dq.d !== day) return;
+    if(res === 'err'){ islModal('<h3>🧭 今日探險</h3><p>這次沒有連上雲端,寶箱先幫你留著,等一下再按一次 🧭 就可以領。</p>', [{ t: '知道了', cls: 'gold' }]); return; }
+    ISL.dq.got = 1;
+    if(res === 'dup'){ islSave('dq', true); try{ islDqHud(); }catch(_h){} islModal('<h3>🧭 今日探險</h3><p>今天的結算寶箱已經在別的裝置領過了,明天早上 8:00 再來!</p>', [{ t: '知道了', cls: 'gold' }]); return; }
+    var lines = islDqReward();
+    try{ islLog('🧭 今日探險三任務完成 → ' + lines.join('、')); }catch(_l){}
+    islSave('dq', true); try{ islHud(); }catch(_h2){}
+    try{ playSfx('sfx-levelup', 0.5); }catch(_p){}
+    setTimeout(function(){ islModal('<h3>🎉 今天的探險完成!</h3><p style="font-size:18px;line-height:1.7">' + lines.map(islEsc).join('<br>') + '</p><p style="opacity:.8;font-size:14px">明天早上 8:00 會換新的三個任務。</p>', [{ t: '太棒了!', cls: 'gold' }]); }, 200);
+  }
+  if(Q.got || islDqDoneN(Q) < Q.k.length) return;
+  if(!MG.user || !MG.fb || !MG.fb.db || islLocalOnly()){ done('ok'); return; }   /* 訪客:進度本來就只在這台,照本機記號 */
+  uid = MG.user.uid;
+  if(ISL.uid && ISL.uid !== uid){ done('err'); return; }
+  islRealSync(true).then(function(okT){
+    if(!okT || _islRealOff === null){ done('err'); return; }
+    if(islRealDay() !== day){ ISL.dq = null; try{ islDqHud(); }catch(_h){} islModal('<h3>🧭 今日探險</h3><p>已經過了早上 8:00,換成新的一天的任務囉!</p>', [{ t: '知道了', cls: 'gold' }]); return; }
+    var ref = MG.fb.db.collection('minigameRankClaims').doc(uid + '_dq_' + day.slice(1));
+    MG.fb.db.runTransaction(function(tx){
+      return tx.get(ref).then(function(c){ if(c.exists) return 'dup'; tx.set(ref, { uid: uid, weekKey: 'dq' + day.slice(1), rank: 0, gid: 'dq', at: Date.now() }); return 'ok'; });
+    }).then(function(res){
+      if(!MG.user || MG.user.uid !== uid || (ISL.uid && ISL.uid !== uid)){ done('err'); return; }
+      done(res);
+    }, function(e){ try{ console.warn('[今日探險] 雲端登記失敗(本次不發)', e); }catch(_w){} done('err'); });
+  });
+}
 function islQuizOne(actId, cb){
-  var db = islDB(), bank = db.QUIZ[actId], q = islQuizPick(actId) || bank[Math.floor(Math.random() * bank.length)], order = shuffle([0,1,2,3]), h = '', i, body, done = false;   /* ★ v1.124.0 改走不重複輪替(原本是每次隨機抽,同一題常常連續出現) */
+  var db = islDB(), bank = db.QUIZ[actId], q = islQuizPick(actId) || bank[Math.floor(Math.random() * bank.length)], order = shuffle([0,1,2,3]), h = '', i, body, done = false, hinted = false;   /* ★ 荒島十分鐘第一批② hinted=按過提示 */   /* ★ v1.124.0 改走不重複輪替(原本是每次隨機抽,同一題常常連續出現) */
   h += '<div class="isl-quiz"><div class="q">💡 ' + islEsc(q.q) + ' <button class="hintbtn" id="isl-hintbtn" title="不知道答案?點我提示">❓提示</button></div><div class="opts">';   /* ★ v1.92.0 提示鈕 */
   for(i = 0; i < 4; i++){ h += '<button data-o="' + order[i] + '">' + islEsc(q.o[order[i]]) + '</button>'; }
   h += '</div><div class="why" id="isl-quiz-why"></div></div>';
   body = islActBody(h);
-  islActHint('答對知識題,產量更多!不會的話按「❓提示」看正確答案。');
-  $('isl-hintbtn').onclick = function(ev){ ev.stopPropagation(); if(done) return; playSfx('sfx-tap', 0.3); var bs = body.querySelectorAll('.opts button'), j; for(j = 0; j < bs.length; j++){ if(parseInt(bs[j].getAttribute('data-o'), 10) === q.a) bs[j].classList.add('hintglow'); } this.disabled = true; };
+  islActHint('答對知識題,產量更多!不看提示連對 3 題開🎁知識寶箱。按「❓提示」會亮答案,但獎勵只有一半。');
+  $('isl-hintbtn').onclick = function(ev){ ev.stopPropagation(); if(done) return; playSfx('sfx-tap', 0.3); var bs = body.querySelectorAll('.opts button'), j; for(j = 0; j < bs.length; j++){ if(parseInt(bs[j].getAttribute('data-o'), 10) === q.a) bs[j].classList.add('hintglow'); } this.disabled = true; hinted = true; };
   body.onclick = function(ev){
     var t = ev.target, oi, bs, j;
     if(t && t.id === 'isl-hintbtn') return;
@@ -28751,6 +28984,8 @@ function islQuizOne(actId, cb){
     bs = body.querySelectorAll('button'); for(j = 0; j < bs.length; j++){ bs[j].disabled = true; if(parseInt(bs[j].getAttribute('data-o'), 10) === q.a) bs[j].classList.add('ok'); }
     if(oi === q.a){ playSfx('sfx-ok', 0.5); islActFxCenter('hit'); } else { t.classList.add('ng'); playSfx('sfx-ng', 0.5); }
     $('isl-quiz-why').textContent = (oi === q.a ? '✓ ' : '✗ ') + q.why;
+    if(oi === q.a && hinted && _IS.act) _IS.act.hintN = (_IS.act.hintN | 0) + 1;   /* ★ 荒島十分鐘第一批② 看提示答對:結算時這題只算半題 */
+    try{ var _kTag = islKnowAns(oi === q.a && !hinted, hinted); if(_kTag) $('isl-quiz-why').innerHTML = islEsc($('isl-quiz-why').textContent) + _kTag; }catch(_kc){}
     _IS.act.notes.push((oi === q.a ? '✓ ' : '✗ ') + q.q + ' → ' + q.o[q.a] + '。' + q.why);
     setTimeout(function(){ if(_IS.on && _IS.screen === 'act' && _IS.act) cb(oi === q.a); }, 1500);   /* ★ v1.111.0 離開荒島後不再續跑 */
   };
@@ -29122,13 +29357,13 @@ function islActFire(){
 function islFireSlotName(k){ var s = islDB().FIRE_SLOTS, i; for(i = 0; i < s.length; i++){ if(s[i].k === k) return s[i].n; } return k; }
 /* 滅火題:突然起火,限時點正確做法 */
 function islFireExtinguish(cb){
-  var db = islDB(), q = db.EXTINGUISH[Math.floor(Math.random() * db.EXTINGUISH.length)], order = shuffle([0,1,2]), h = '', i, body, done = false, A = _IS.act;
+  var db = islDB(), q = db.EXTINGUISH[Math.floor(Math.random() * db.EXTINGUISH.length)], order = shuffle([0,1,2]), h = '', i, body, done = false, A = _IS.act, hinted = false;
   h += '<div class="isl-quiz"><div class="q">🚨 突然起火!' + islEsc(q.q) + ' <button class="hintbtn" id="isl-hintbtn">❓提示</button></div><div class="opts">';
   for(i = 0; i < 3; i++){ h += '<button data-o="' + order[i] + '">' + islEsc(q.o[order[i]]) + '</button>'; }
   h += '</div><div class="why" id="isl-quiz-why"></div></div>';
   body = islActBody(h);
   islActHint('滅火 = 拿掉燃燒三要素的其中一個!快,限時 8 秒,選錯或太慢會燙傷!');
-  $('isl-hintbtn').onclick = function(ev){ ev.stopPropagation(); var bs = body.querySelectorAll('.opts button'), j; for(j = 0; j < bs.length; j++){ if(parseInt(bs[j].getAttribute('data-o'), 10) === q.a) bs[j].classList.add('hintglow'); } this.disabled = true; };
+  $('isl-hintbtn').onclick = function(ev){ ev.stopPropagation(); hinted = true; var bs = body.querySelectorAll('.opts button'), j; for(j = 0; j < bs.length; j++){ if(parseInt(bs[j].getAttribute('data-o'), 10) === q.a) bs[j].classList.add('hintglow'); } this.disabled = true; };
   islActTimer(8, function(){ if(!done){ done = true; A.notes.push('△ 滅火:來不及反應。' + q.why); islFireMishap(); cb(false); } });
   body.onclick = function(ev){
     var t = ev.target, oi, ok;
@@ -29138,6 +29373,7 @@ function islFireExtinguish(cb){
     t.classList.add(ok ? 'ok' : 'ng'); playSfx(ok ? 'sfx-ok' : 'sfx-ng', 0.5);
     $('isl-quiz-why').textContent = (ok ? '✓ ' : '✗ ') + q.why;
     A.notes.push((ok ? '✓ ' : '✗ ') + '滅火:' + q.o[q.a] + '。' + q.why);
+    if(ok && hinted) A.hintN = (A.hintN | 0) + 1;   /* ★ 荒島十分鐘第一批② 看提示答對只算半題 */
     if(!ok) islFireMishap();   /* ★ v1.92.0 選錯滅火方式=真的被燙傷 */
     setTimeout(function(){ cb(ok); }, 1400);
   };
@@ -29310,6 +29546,7 @@ function islDragTeardown(){
 
 /* ── 結算卡:知識 ✓/✗ + 品質 ★ + 資源 + EXP;寫入物品包/倉庫/建築;扣 AP;存檔 ── */
 function islActResult(){
+  try{ islActResultPre(_IS.act); }catch(_arp){}   /* ★ 荒島十分鐘第一批②④ 提示答對減半、任務計數 */
   if(!_IS.act || _IS.act.resulted) return;   /* ★ v1.388.0 同一個活動只結算一次:拖曳 500ms 延遲 + 計時器兩邊都可能呼叫 done(),連拖兩下會結算兩次(雙倍產出) */
   _IS.act.resulted = true;
   var db = islDB(), A = _IS.act, a = db.ACTS[A.id], sk = ISL.skill[a.skill], stars = islClamp(A.stars + (A.crit ? 1 : 0), 1, 3), gain = [], h = '', i, n, put, xp, lvup = false, statUp = false, ratio = A.knowMax ? A.know / A.knowMax : 0, zm, node, note, built = false, slotIdx, bld;
@@ -29341,7 +29578,7 @@ function islActResult(){
   if(A.id === 'gather' || A.id === 'chop' || A.id === 'fish' || A.id === 'quarry' || A.id === 'trash'){   /* ★ v1.91.0 +fish/quarry/trash */
     node = A.ctx.node;
     if(A.id === 'chop' || A.id === 'quarry') n = 3 + Math.floor(ISL.stats.pow / 5);
-    else if(A.id === 'trash') n = Math.max(1, A.know);
+    else if(A.id === 'trash') n = Math.max(1, Math.floor(A.know));   /* ★ 提示答對只算半題,取整數 */
     else n = 2 + Math.round(ratio * 2);
     if((A.id === 'chop' || A.id === 'quarry') && A.know >= 1) n += 1;
     if((A.id === 'gather' || A.id === 'fish') && ratio < 0.34) n = 1;
@@ -31792,7 +32029,7 @@ function islBagItemOpen(it, s){
   if(canSell){
     iSell = bts.length;
     bts.push({ t: '💰 賣出 1 個', cls: 'gold', cb: function(){
-      var n = Math.min(it.n, (_IS.itemQ && _IS.itemQ.sell) || 1), val = Math.round(n * islSellUnit(it.id, it.q));
+      var n = Math.min(it.n, (_IS.itemQ && _IS.itemQ.sell) || 1), val = Math.round(islSellVal(it.id, it.q, n));
       if(n <= 0) return;
       it.n -= n; if(it.n <= 0) s.splice(s.indexOf(it), 1);
       ISL.shell += val; ISL.shop.sold += n;
@@ -32638,9 +32875,9 @@ function islPetWaitClear(){
      「點下去就整個關掉」行為,換成自己的逐題流程。 */
 function islPetQuizStart(k){
   var db = islDB(), p = db.PETS[k], RR = (p && p.legend && db.PET_RECRUIT_LEGEND) ? db.PET_RECRUIT_LEGEND : db.PET_RECRUIT, bank = shuffle((p.quiz || []).slice()).slice(0, RR.quizPick), idx = 0, correct = 0;   /* ★ v1.331.0 🌈 傳說夥伴讀 PET_RECRUIT_LEGEND(10 題全考、答對 9 題) */
-  if(p.legend && ISL.legend && ISL.legend.quizDay[k] === ISL.day){ islModal('<h3>' + p.e + ' ' + islEsc(p.n) + '</h3><p>今天已經考過了,牠還在觀察你。明天再來試一次吧!</p><p style="font-size:15px;opacity:.85">🔬 ' + islEsc(p.sci) + '</p>', [{ t: '好', cls: 'gold' }]); return; }
+  if(p.legend && ISL.legend && ISL.legend.quizDay[k] === islRealDay()){ islModal('<h3>' + p.e + ' ' + islEsc(p.n) + '</h3><p>今天已經考過了,牠還在觀察你。明天再來試一次吧!</p><p style="font-size:15px;opacity:.85">🔬 ' + islEsc(p.sci) + '</p>', [{ t: '好', cls: 'gold' }]); return; }
   if(!bank.length){ toast('這隻夥伴還沒有題庫(請回報老師)'); return; }
-  if(p.legend && ISL.legend){ ISL.legend.quizDay[k] = ISL.day; islSave('legend'); }   /* ★ v1.388.0 傳說夥伴「一天考一次」改在開考就記:舊版只在考不過時才記,答錯快要不及格就按 ✕ 關掉可無限重考 */
+  if(p.legend && ISL.legend){ ISL.legend.quizDay[k] = islRealDay(); islSave('legend'); }   /* ★ v1.388.0 傳說夥伴「一天考一次」改在開考就記:舊版只在考不過時才記,答錯快要不及格就按 ✕ 關掉可無限重考 */
   playSfx('sfx-tap', 0.3);
   step();
   function step(){
@@ -32675,7 +32912,7 @@ function islPetQuizStart(k){
         [{ t: '太好了', cls: 'gold', cb: function(){ islPetGet(k); if(p.legend){ try{ islLegendAfterJoin(k); }catch(_lj){} } } }]);
     } else {
       playSfx('sfx-cancel', 0.3);
-      if(p.legend && ISL.legend){ ISL.legend.quizDay[k] = ISL.day; islSave('legend'); }
+      if(p.legend && ISL.legend){ ISL.legend.quizDay[k] = islRealDay(); islSave('legend'); }
       islModal('<h3>😿 差一點點</h3><p>答對 ' + correct + '/' + bank.length + ' 題,還沒有到 ' + RR.quizPass + ' 題喔。' + (p.legend ? '什麼都不會扣,明天再來試一次吧!(可以先去 📖 圖鑑複習)' : '牠還在觀察你,下次遇到再試一次吧!') + '</p>',
         [{ t: '再接再厲', cls: 'ghost' }]);
     }
@@ -40074,7 +40311,7 @@ function islShopGiftDeco(def){
 function islShopDecoLeft(){ var db = islDB(), lim = (db.SHOP.daily && db.SHOP.daily.decoLimit) || 1, n = (ISL.shop && ISL.shop.ddSlot === islShopSlot()) ? (ISL.shop.ddN || 0) : 0; return lim - n; }   /* ★ v1.418.0 改按現實 12 小時時段計(ddSlot);舊存檔的 ddDay 不再使用,第一次開就是新時段 0 件 */
 /* ★ v1.375.0 老師「阿獺商店新增重新喚醒頭目可再次戰鬥的道具,100 元,每日限購 1 個」— 今天還能買幾個「頭目喚醒鈴」。
    記在 ISL.shop.bwDay(哪一個遊戲日)/bwN(那天買了幾個),寫法同 islShopDecoLeft(ddDay/ddN);上限讀 D.SHOP.bossWake.limit。 */
-function islShopWakeLeft(){ var db = islDB(), W = db.SHOP.bossWake || { limit: 1 }, n = (ISL.shop && ISL.shop.bwDay === ISL.day) ? (ISL.shop.bwN || 0) : 0; return (W.limit || 1) - n; }
+function islShopWakeLeft(){ var db = islDB(), W = db.SHOP.bossWake || { limit: 1 }, n = (ISL.shop && ISL.shop.bwDay === islRealDay()) ? (ISL.shop.bwN || 0) : 0;   /* ★ 荒島十分鐘第一批⑤ 頭目喚醒鈴改真實日 */ return (W.limit || 1) - n; }
 /* 打倒過任一頭目才上架(沒打過任何頭目時,沉睡中的頭目根本不存在,賣了只會讓學生白花 100 貝幣) */
 function islShopWakeShown(){ var k, bs = ISL.bosses; if(!bs || typeof bs !== 'object') return false; for(k in bs){ if(bs.hasOwnProperty(k) && bs[k] && bs[k].kills > 0) return true; } return false; }
 /* 今日限定商品(夥伴裝備/今日裝飾)做成跟 SHOP.buy 同格式的虛擬商品,買賣流程共用 */
@@ -40111,7 +40348,9 @@ function islShopPrice(it){
    賣成品 = min(商店價一半, 材料回收價))。根因:料理照 ★ 倍率賣,★★★ 一次又做出 2 份,烤魚(1 條魚 🐚2+製作費 🐚11)
    做成 2 份 ★★★ 賣 🐚24,做了再賣穩賺。 */
 function islSellUnit(id, q){
-  var db = islDB(), base = (db.SHOP && db.SHOP.sell && db.SHOP.sell[id]) || 0, v = base * (q || 1), i, R;
+  var db = islDB(), base = (db.SHOP && db.SHOP.sell && db.SHOP.sell[id]) || 0, v, i, R;
+  if(islIsEvoFood(id) && !islEvoOldLeft(id)) base = ISL_EVO_NEW_SELL;   /* ★ 荒島十分鐘第一批① 新掉的進化食物 250→30;更新前就有的照舊 */
+  v = base * (q || 1);
   if(!_IS.dishCap){ _IS.dishCap = {}; R = db.RECIPES || []; for(i = 0; i < R.length; i++){ if(R[i] && R[i].id && R[i].need && db.matValue) _IS.dishCap[R[i].id] = Math.max(1, Math.floor(db.matValue(R[i].need))); } }
   if(typeof _IS.dishCap[id] === 'number') v = Math.min(v, _IS.dishCap[id]);
   return v;
@@ -40151,10 +40390,10 @@ function islHaveQ(id, q){
 function islSellTakeQ(id, q, n){
   var db = islDB(), base = db.SHOP.sell[id] || 0, sl = ISL.bag.slots, i, it, take, val = 0, sold = 0;
   for(i = sl.length - 1; i >= 0 && n > 0; i--){
-    if(sl[i].id === id && sl[i].q === q && !islBagLocked(id)){   /* ★ v1.567.0 物品包上鎖的不賣 */ take = Math.min(sl[i].n, n); sl[i].n -= take; n -= take; sold += take; val += take * islSellUnit(id, q); if(sl[i].n <= 0) sl.splice(i, 1); }
+    if(sl[i].id === id && sl[i].q === q && !islBagLocked(id)){   /* ★ v1.567.0 物品包上鎖的不賣 */ take = Math.min(sl[i].n, n); sl[i].n -= take; n -= take; sold += take; val += islSellVal(id, q, take); if(sl[i].n <= 0) sl.splice(i, 1); }
   }
   it = ISL.store.items[id];
-  if(it && n > 0 && (it['s' + q] || 0) > 0){ take = Math.min(it['s' + q], n); it['s' + q] -= take; n -= take; sold += take; val += take * islSellUnit(id, q); }
+  if(it && n > 0 && (it['s' + q] || 0) > 0){ take = Math.min(it['s' + q], n); it['s' + q] -= take; n -= take; sold += take; val += islSellVal(id, q, take); }
   return { n: sold, val: Math.round(val) };
 }
 /* 步進器當下的數量(只存在執行期,不進存檔) */
@@ -40183,9 +40422,9 @@ function islSellTake(id, n){
   var db = islDB(), base = db.SHOP.sell[id] || 0, q, i, s = ISL.bag.slots, it, take, val = 0, sold = 0, mul;
   for(q = 1; q <= 3 && n > 0; q++){
     mul = q;   /* ★ v1.119.0 老師:★ 原價、★★ ×2、★★★ ×3 */
-    for(i = s.length - 1; i >= 0 && n > 0; i--){ if(s[i].id === id && s[i].q === q && !islBagLocked(id)){ take = Math.min(s[i].n, n); s[i].n -= take; n -= take; sold += take; val += take * islSellUnit(id, mul); if(s[i].n <= 0) s.splice(i, 1); } }
+    for(i = s.length - 1; i >= 0 && n > 0; i--){ if(s[i].id === id && s[i].q === q && !islBagLocked(id)){ take = Math.min(s[i].n, n); s[i].n -= take; n -= take; sold += take; val += islSellVal(id, mul, take); if(s[i].n <= 0) s.splice(i, 1); } }
     it = ISL.store.items[id];
-    if(it && n > 0 && it['s' + q] > 0){ take = Math.min(it['s' + q], n); it['s' + q] -= take; n -= take; sold += take; val += take * islSellUnit(id, mul); }
+    if(it && n > 0 && it['s' + q] > 0){ take = Math.min(it['s' + q], n); it['s' + q] -= take; n -= take; sold += take; val += islSellVal(id, mul, take); }
   }
   return { n: sold, val: Math.round(val) };
 }
@@ -40226,7 +40465,7 @@ function islBulkSellAsk(){
       var s = ISL.bag.slots, k, sold = 0, val = 0, ok = {}, x;
       for(x = 0; x < L.length; x++) ok[L[x].id + '|' + L[x].q] = 1;
       for(k = s.length - 1; k >= 0; k--){
-        if(ok.hasOwnProperty(s[k].id + '|' + s[k].q) && !islBagLocked(s[k].id)){ sold += s[k].n; val += s[k].n * islSellUnit(s[k].id, s[k].q); s.splice(k, 1); }
+        if(ok.hasOwnProperty(s[k].id + '|' + s[k].q) && !islBagLocked(s[k].id)){ sold += s[k].n; val += islSellVal(s[k].id, s[k].q, s[k].n); s.splice(k, 1); }
       }
       val = Math.round(val);
       if(sold <= 0){ toast('沒有可以賣的'); islBagOpen(); return; }
@@ -40268,7 +40507,7 @@ window.islShopOpen = function(tab){
       var ddOut = (it.daily && it.give.kind === 'deco' && islShopDecoLeft() <= 0);   /* ★ v1.342.0 今日裝飾已買滿 */
       if(it.give.kind === 'bosswake' && islShopWakeLeft() <= 0) ddOut = true;
       if(it.give.kind === 'tmap'){ try{ if(islTrState().mapDay === ISL.day) ddOut = true; }catch(_tm){} }   /* ★ v1.399.0 藏寶圖一天 1 張 */   /* ★ v1.375.0 頭目喚醒鈴今天已買滿(沿用 ddOut 的「已售完」呈現) */
-      if(it.give.kind === 'mfruit' && ISL.shop.mfDay === ISL.day) ddOut = true;   /* ★ v1.469.0 神秘果實今天買過了 */
+      if(it.give.kind === 'mfruit' && ISL.shop.mfDay === islRealDay()) ddOut = true;   /* ★ 荒島十分鐘第一批⑤ */   /* ★ v1.469.0 神秘果實今天買過了 */
       if((it.give.kind === 'lure' && ISL.shop.lrDay === ISL.day) || (it.give.kind === 'ptea' && ISL.shop.ptDay === ISL.day)) ddOut = true;   /* ★ v1.484.0 招引香(8 類合計)/性格花草茶 今天買過了 */
       if(ddOut) can = false;
       /* ★ v1.270.0 老師需求「商店買賣物品顯示『目前持有數量』和『戰鬥效果』」—
@@ -40461,12 +40700,12 @@ window.islShopOpen = function(tab){
       }
       if(def.give.kind === 'bosswake'){   /* ★ v1.375.0 頭目喚醒鈴:每天限購(畫面舊按鈕殘留也擋得住),通過才計數,最後一關放在扣款前 */
         if(islShopWakeLeft() <= 0){ toast('🦦 頭目喚醒鈴一天只賣 ' + ((S.bossWake && S.bossWake.limit) || 1) + ' 個,明天再來吧'); islShopOpen('buy'); return; }
-        if(ISL.shop.bwDay !== ISL.day){ ISL.shop.bwDay = ISL.day; ISL.shop.bwN = 0; } ISL.shop.bwN = (ISL.shop.bwN || 0) + 1;
+        if(ISL.shop.bwDay !== islRealDay()){ ISL.shop.bwDay = islRealDay(); ISL.shop.bwN = 0; } ISL.shop.bwN = (ISL.shop.bwN || 0) + 1;
         var _wp = islBagAdd('boss_wake', 1, 1); if(_wp < 1) islStoreAdd('boss_wake', 1, 1);
       }
       if(def.give.kind === 'mfruit'){   /* ★ v1.469.0 🍇 神秘果實:每天限購 1 顆(畫面舊按鈕殘留也擋得住) */
-        if(ISL.shop.mfDay === ISL.day || !islShopMfToday()){ toast('🦦 神秘果實今天沒有了,下次碰碰運氣吧'); islShopOpen('buy'); return; }
-        ISL.shop.mfDay = ISL.day; ISL.mfruit = (ISL.mfruit | 0) + 1;
+        if(ISL.shop.mfDay === islRealDay() || !islShopMfToday()){ toast('🦦 神秘果實今天沒有了,下次碰碰運氣吧'); islShopOpen('buy'); return; }
+        ISL.shop.mfDay = islRealDay(); ISL.mfruit = (ISL.mfruit | 0) + 1;
         try{ islLog(ISL_PI.MF.e + ' 向阿獺買了神秘果實', null); }catch(_mfl){}
       }
       if(def.give.kind === 'lure'){   /* ★ v1.484.0 🎐 招引香:8 類合計每天限購 1 個(畫面舊按鈕殘留也擋得住) */
@@ -42912,11 +43151,11 @@ function islEvoDropList(zone, boss){ var db = islDB(), k, o = [], E; if(!db.PET_
 function islEvoGive(k, lines){ var E = islEvoDef(k), fd; if(!E) return; islTrGive(E.food, 1, 1); fd = islItemDef(E.food); if(lines) lines.push('🌟 ' + fd.e + ' ' + fd.n + ' ×1(' + islDB().PETS[k].n + '的進化食物!)'); try{ islLog('🌟 拿到' + islDB().PETS[k].n + '的進化食物 ' + fd.e + fd.n, 'bt_pet_' + k + '_idle'); }catch(_l){} }
 function islEvoDropTr(zone, lines){
   var L = islEvoDropList(zone), R = islEvoRule(), i, E;
-  for(i = 0; i < L.length; i++){ E = islEvoDef(L[i]); if(Math.random() * 100 < (E.boss ? R.trP : R.trNoBossP)) islEvoGive(L[i], lines); }
+  for(i = 0; i < L.length; i++){ E = islEvoDef(L[i]); if(Math.random() * 100 < (E.boss ? R.trP : R.trNoBossP) && islEvoCapTake(L[i])) islEvoGive(L[i], lines); }   /* ★ 荒島十分鐘第一批① 每種每天(真實日)最多 1 個 */
 }
 function islEvoDropBt(zone, boss, lines){
   var L = islEvoDropList(zone, boss), R = islEvoRule(), i;
-  for(i = 0; i < L.length; i++){ if(Math.random() * 100 < (boss ? R.bossP : R.monP)) islEvoGive(L[i], lines); }
+  for(i = 0; i < L.length; i++){ if(Math.random() * 100 < (boss ? R.bossP : R.monP) && (boss || islEvoCapTake(L[i]))) islEvoGive(L[i], lines); }   /* ★ 荒島十分鐘第一批① 小怪掉的每種每天(真實日)最多 1 個 */
 }
 /* 戰鬥中 3 招清單(含冷卻狀態) */
 function islBtCmdListHtml(u){
@@ -50691,7 +50930,7 @@ window.islBattleEnd = function(how){
   try{ islPetsHpKeep(B); }catch(_phk){}   /* ★ v1.454.0 夥伴血量跨場繼承:打完(贏/輸/逃/地下層)把剩下的血寫回存檔 */
   try{ islHunDrain(B.mine && B.mine.boss ? 'boss' : 'battle', 1); }catch(_hun){}   /* ★ v1.455.0 🍙 打一場仗會餓一點 */
   if(B.dg){   /* ★ v1.122.0 地下層:只演倒下/勝利動畫,戰利品與流程交回 islDgAfterBattle(樓層寶箱本來就有) */
-    if(how === 'win'){ islBtSetState('m', 'down', 0); playSfx('sfx-ko', 0.5); setTimeout(function(){ islBtFx('m', 'hit', 220); }, 200); ISL.battle.won++; islWeaponXpGain(m.lv); islPetsGainAfterWin(B.ms); try{ islAdvGain(islAdvXpOf(B.ms)); }catch(_ad){} }   /* ★ v1.125.0 地下層打贏也算練功;★ v1.164.0 地下層帶去的隊友一樣有經驗;★ v1.193.0 老師需求②:'glow'→'hit'(點擊星星) */   /* ★ v1.125.0 地下層打贏也算練功;★ v1.164.0 地下層帶去的隊友一樣有經驗 */
+    if(how === 'win'){ islBtSetState('m', 'down', 0); playSfx('sfx-ko', 0.5); setTimeout(function(){ islBtFx('m', 'hit', 220); }, 200); ISL.battle.won++; try{ islDqAdd('battle', 1); }catch(_dqb2){} islWeaponXpGain(m.lv); islPetsGainAfterWin(B.ms); try{ islAdvGain(islAdvXpOf(B.ms)); }catch(_ad){} }   /* ★ v1.125.0 地下層打贏也算練功;★ v1.164.0 地下層帶去的隊友一樣有經驗;★ v1.193.0 老師需求②:'glow'→'hit'(點擊星星) */   /* ★ v1.125.0 地下層打贏也算練功;★ v1.164.0 地下層帶去的隊友一樣有經驗 */
     else if(how === 'lose'){ islBtSetState('p', 'down', 0); playSfx('sfx-ko', 0.5); islBtFxEv('lose', 'p', null); ISL.battle.lost++; ISL.hurt = true; }
     else ISL.battle.fled++;
     islSave('battle');
@@ -50726,7 +50965,7 @@ window.islBattleEnd = function(how){
     var _advTxt = islAdvGain(islAdvXpOf(_all));
     if(mine.boss){ try{ loot.push(islBossReward(mine.boss)); try{ islBtBanner('👑 頭目擊破!'); }catch(_bb2){} }catch(_br){ try{ islErrPush('頭目獎勵結算失敗:' + _br); }catch(_e2){} } }   /* ★ v1.227.0 */
     if(ISL.battle.techToday < db.BT.TECH_DAY_CAP){ tech = db.BT.TECH_PER_WIN; ISL.tech += tech; ISL.battle.techToday += tech; loot.push('🔬+' + tech); }
-    ISL.battle.won++;
+    ISL.battle.won++; try{ islDqAdd('battle', 1); }catch(_dqb){}   /* ★ 荒島十分鐘第一批④ */
     xp = db.BT.XP_WIN + (_hi >= 6 ? 1 : 0) + (_all.length > 1 ? 1 : 0); islSkillGain('defense', xp); islStatGain('pow', 1);
     var wxp = islWeaponXpGain(_hi); if(wxp) loot.push('🗡 熟練+' + wxp);   /* ★ v1.125.0 裝備武器打贏 → 累積武器熟練值 */
     if(!_IS.coop && ISL.zones[_IS.zone]) ISL.zones[_IS.zone].explore = Math.min(100, (ISL.zones[_IS.zone].explore || 0) + islExploreGain(5));   /* ★ v1.228.0 守門:不在區域內開戰(GM 測試鈕)不再丟例外;★ v1.289.0 天賦 exploreP:戰鬥勝利 */
