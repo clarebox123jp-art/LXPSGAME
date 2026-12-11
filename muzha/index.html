@@ -231,7 +231,7 @@ body:not(.touch) .btn{display:none!important}/* ★ 12-08 老師：右下角好�
 #qb .qs{width:56px;height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:rgba(20,40,30,.6);display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;touch-action:none;cursor:grab;user-select:none}
 #qb .qs.f{border-color:#ffd54a}#qb .qs::after{content:attr(data-k);position:absolute;left:4px;top:1px;font-size:11px;color:#dfe;font-weight:700}
 #qb .qs small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;color:#fff;line-height:1.1}
-#qb .wqv{width:56px;height:56px;border-radius:12px;border:2px dashed rgba(255,255,255,.35);background:rgba(30,30,50,.6);display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;cursor:pointer;user-select:none;touch-action:none;margin-left:6px;filter:grayscale(.85);opacity:.7}#qb .wqv::after{content:'V';position:absolute;left:4px;top:1px;font-size:11px;color:#dfe;font-weight:700}#qb .wqv small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden}#qb .wqv i{font-style:normal;margin-top:-10px;letter-spacing:-4px}#qb .wqv.on{border:2px solid #9fd0ff;filter:none;opacity:1}#qb .wqv.hot{border:2px solid #ffd54a;filter:none;opacity:1;background:rgba(70,55,10,.75);animation:wqP 1s ease-in-out infinite}@keyframes wqP{50%{box-shadow:0 0 14px 3px #ffd54a}}body.touch #qb .wqv{width:50px;height:50px}
+#qb .wqv{width:56px;height:56px;border-radius:12px;border:2px dashed rgba(255,255,255,.35);background:rgba(30,30,50,.6);display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;cursor:pointer;user-select:none;touch-action:none;margin-left:6px;filter:grayscale(.85);opacity:.7}#qb .wqv::after{content:'V';position:absolute;left:4px;top:1px;font-size:11px;color:#dfe;font-weight:700}#qb .wqv small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden}#qb .wqv i{font-style:normal;margin-top:-10px;letter-spacing:-4px}#qb .wqv.on{border:2px solid #9fd0ff;filter:none;opacity:1}#qb .wqv.hot{border:2px solid #ffd54a;filter:none;opacity:1;background:rgba(70,55,10,.75);animation:wqP 1s ease-in-out infinite}@keyframes wqP{50%{box-shadow:0 0 14px 3px #ffd54a}}body.touch #qb .wqv{width:50px;height:50px;margin-left:16px}body.touch #wqL.cp,body #wqL.cp{width:auto;max-width:170px;padding:3px 8px 4px;font-size:11px;line-height:1.35;display:flex;flex-direction:column}#wqL.cp .t{font-size:11px}#wqL.cp .r{margin-top:1px;white-space:nowrap}#wqL.cp .r em{font-size:11px}
 #wqL{left:8px;top:300px;width:172px;background:rgba(26,29,46,.78);border:2px solid rgba(255,204,68,.8);border-radius:10px;padding:4px 8px 6px;font-size:12px;line-height:1.4;color:#fff;text-align:left}#wqL .t{font-weight:700;color:#ffe066;font-size:12.5px}#wqL .r{margin-top:3px}#wqL .r b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wqL .r em{font-style:normal;font-size:11.5px;color:#bfe3ff}#wqL .r em.g{color:#ccc}#wqL .r em.ok{color:#8ff08f}#wqL .r em.rp{color:#ffd54a;font-weight:700}#wqL .r.dn b{opacity:.6}body.touch #wqL{width:150px;font-size:11px}
 #qbtip{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#cfe;text-shadow:0 1px 2px #000}
 body.touch #qb{left:38%;gap:6px}body.touch #qb .qs{width:50px;height:50px;font-size:24px}body.touch #qb .qs::after{display:none}
@@ -2246,7 +2246,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.731.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.733.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2532,10 +2532,13 @@ function wqTick(){if(!S0||!S0.wq){const q=$('wqL'),v=$('wqV');if(q&&q.style.disp
  wqList();const on=S0.wq.list.some(w=>w.st===1&&!wqDone(w)),hot=on&&wqTargets().length>0;wqBtn(on?hot?2:1:0)}
 /* ★ 老師 12-11「委託任務清單移到左方(隊伍列表下面)」 */
 function wqList(){const b=$('wqL');if(!b)return;if(!S0.wq){b.style.display='none';return}
- const tm=$('team'),r=tm?tm.getBoundingClientRect():null,top=r&&r.height?Math.round(r.bottom+8):300;
+ const tm=$('team'),r=tm?tm.getBoundingClientRect():null,hb=$('helpB'),hr=hb&&hb.offsetParent?hb.getBoundingClientRect():null,cp=(r&&r.height?r.bottom+8:300)+26+S0.wq.list.length*36>(hr&&hr.height?hr.top-8:innerHeight-160);   /* ★ 放在隊伍列表下面會蓋到「操作說明」/搖桿時(手機橫放 844×390 等)，改成精簡版放在隊伍列表右邊(主管 12-11 回報) */
+ if(cp){const L2=S0.wq.list.map(w=>{const D=WQ[w.q];return '<div class="r">'+D.ic+' '+(w.st===0?'<em class="g">❗找'+D.nn+'</em>':w.st===2?'<em class="ok">✅</em>':wqDone(w)?'<em class="rp">❓回報'+D.nn+'</em>':'<em>'+D.cn+' '+w.p+'/'+w.need+'</em>')+'</div>'}).join('');
+  const lf=r&&r.width?Math.round(r.right+6):170,tp=r&&r.height?Math.round(r.top):94,key='c'+lf+tp+L2;if(b._k===key)return;b._k=key;b.className='hud cp';b.style.left=lf+'px';b.style.top=tp+'px';b.style.display='';b.innerHTML='<div class="t">📜</div>'+L2;return}
+ const top=r&&r.height?Math.round(r.bottom+8):300;
  const rows=S0.wq.list.map(w=>{const D=WQ[w.q];const s=w.st===0?'<em class="g">❗ 去找'+D.nn+'</em>':w.st===2?'<em class="ok">✅ 完成</em>':wqDone(w)?'<em class="rp">❓ 回去找'+D.nn+'回報</em>':'<em>'+D.ic+' V '+D.cn+'　'+w.p+' / '+w.need+'</em>';
   return '<div class="r'+(w.st===2?' dn':'')+'"><b>'+D.ic+' '+D.t+'</b>'+s+'</div>'}).join('');
- const key=top+rows;if(b._k===key)return;b._k=key;b.style.top=top+'px';b.style.display='';b.innerHTML='<div class="t">📜 委託任務</div>'+rows}
+ const key=top+rows;if(b._k===key)return;b._k=key;b.className='hud';b.style.left='';b.style.top=top+'px';b.style.display='';b.innerHTML='<div class="t">📜 委託任務</div>'+rows}
 function wqBtn(s){const b=$('wqV');if(!b)return;if(!S0||!S0.wq){b.style.display='none';const q=$('wqL');if(q)q.style.display='none';return}b.style.display='';
  const act=S0.wq.list.filter(w=>w.st===1&&!wqDone(w)),key=s+act.map(w=>w.q).join();if(b._s===key)return;b._s=key;b.className='wqv'+(s===2?' hot':s===1?' on':'');b.innerHTML='<i>'+(act.length?act.map(w=>WQ[w.q].ic).join(''):'📜')+'</i><small>'+(act.length?act.map(w=>WQ[w.q].cn).join('/'):'特殊指令')+'</small>';
  b.title=act.length?'V：'+act.map(w=>WQ[w.q].cn).join('、')+'(靠近目標再按)':'先接下動物的委託才能用'}
@@ -3086,7 +3089,7 @@ function mzRespTick(){if(!S0.rsq||!S0.rsq.length||S0.tut||(S0.boss&&!S0.bossDone
  S0.rsq.splice(i,1);const e=spawnEnemy(q.ty,p.x,p.y,0,q.room);e.home=1;e.rsp=1;fx({k:'ring',x:p.x,y:p.y-10,r:40,c:'#b48cff'});fx({k:'poof',x:p.x,y:p.y-20,c:'#d9c2ff'})}}
 /* ★ v5.716.0 老師 12-11「每個森林迷宮進入後開始倒數 10 分鐘，顯示在右上角小地圖旁；計時旁有暫停鈕(停止倒數)或存檔暫時離開」
    BOSS 戰中倒數暫停(打 BOSS 不會被時間打斷)；剩 1 分鐘、30 秒提醒，最後 10 秒每秒嗶；歸零＝帶著已拿到的獎勵結束探索(同「結束探索」，沒開的寶箱放棄)。存檔離開會記住剩下的時間。 */
-const MZ_TL=720;   /* ★ v5.719.0 老師 12-11「依主管建議」：10 分鐘 → 12 分鐘 */
+const MZ_TL=1200;   /* ★ v5.733.0(暫定) 老師 12-11 晚「迷宮探索時間上限改成 20 分鐘」 ｜ ★ v5.719.0 10 分鐘 → 12 分鐘 */
 function mzClockOn(){return !!(S0&&!S0.tut&&!S0.won&&!S0.dead&&!S0.ended)}
 function mzClock(dt){if(!mzClockOn())return;if(S0.tl==null)S0.tl=MZ_TL;if(S0.boss&&!S0.bossDone)return;const o=S0.tl;S0.tl=Math.max(0,o-dt);
  if(o>60&&S0.tl<=60){toast('⏳ 只剩 1 分鐘！秘林的霧越來越濃了…',2600);try{advSfx('sfx-quiz-wrong',.45)}catch(e){}}if(o>30&&S0.tl<=30)toast('⏳ 剩 30 秒！',2000);
@@ -3774,7 +3777,7 @@ function drawOrbs(){for(const o of S0.tut.orbs){const k=Math.min(1,o.t*3),f=o.t>
 function tutFail(){S0.dead=1;setTimeout(()=>{showModal('<h2>大家都累倒了…</h2><p class="cheer">沒關係！教學關可以一直重來。多翻滾躲紅圈、記得吃光球！</p><div class="row"><button class="mb pri" id="mOk">再挑戰一次！</button></div>',false);$('mOk').onclick=tutStart},700)}
 function tutEnd(){S0.won=1;const g=$('tutG');if(g)g.remove();
  story(STORY_END,()=>{const fin=()=>{tutRestore();try{saveOpt()}catch(e){}
-   showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><p class="tutTip">📌 正式迷宮有 <b>12 分鐘倒數</b>，可以按 ⏸ 暫停或存檔離開；時間到會被送出迷宮。<br>🔓 寶物庫要解開 <b>3 座解謎石台</b>才會打開；🔥 連續答對 3 題，下一個寶箱會升一階！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
+   showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><p class="tutTip">📌 正式迷宮有 <b>20 分鐘倒數</b>，可以按 ⏸ 暫停或存檔離開；時間到會被送出迷宮。<br>🔓 寶物庫要解開 <b>3 座解謎石台</b>才會打開；🔥 連續答對 3 題，下一個寶箱會升一階！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
   if(PAY&&BR.tutDone){Promise.race([Promise.resolve().then(()=>BR.tutDone()),new Promise(r=>setTimeout(r,8000))]).then(fin,fin)}else{try{localStorage.setItem('mzrg_dream','1')}catch(e){}fin()}})}
 /* ★ v5.617.0 老師：對白改成經典 RPG 逐字「嗶嗶」打字聲（程式合成、音量小、說話的人音高不同；跳過／快轉就停，翻頁不再播攻擊音效） */
 const BLIP_F={'':[620,'triangle'],sword:[880,'square'],fmage:[1050,'square'],guard:[600,'square'],priest:[980,'triangle'],cat:[1250,'square']};
