@@ -25243,6 +25243,8 @@ function advSaveUnlockedHero(name, source) {
     if(_isNew) list.push(name);
     // ★ v5.280.0 永久擁有證明:真的新獲得才記一筆(二審 M5:已在清單的重複呼叫不蓋「現在」章,免得把老師剛刪的英雄壓回來)
     try{ if(_isNew && typeof window._lxpsHLRecordAcq === 'function') window._lxpsHLRecordAcq(name, source); }catch(_eHLA){}
+    // ★ v5.723.0 根治 1b 雙寫:真的新獲得 ⇒ 同時排一筆權狀(只排 SSR;UR 學生端不寫,由 GM 每日比對補)。失敗不影響解鎖
+    try{ if(_isNew && typeof window._lxpsVaultAcq === 'function'){ var _vTid = ''; try{ _vTid = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(source) : ''; }catch(_){} window._lxpsVaultAcq({ c: 'hero', k: name, src: source, ref: _vTid ? ('tid=' + _vTid) : '' }); } }catch(_eVA){}
     localStorage.setItem('adv_unlocked_heroes', JSON.stringify(list));
     // ★ v3.11.9(2026-05-28) — CRITICAL FIX:同步寫 adv_unlocked_heroes_uid 標記
     //   bug 根因:_applySafeData(line ~64984)會用 _storedUid !== _curUid 判定本地是否為「別人的殘留」,
@@ -25545,6 +25547,8 @@ window._advSaveTreasureUnlockHistory = function(id, source){
       uid: String(window._gUserId || (window._fbUser && window._fbUser.uid) || '').slice(0, 12)
     };
     try{ const _tt = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(source) : ''; if(_tt) _entry.tid = _tt; }catch(_){}   // ★ v5.143.0 券換的至寶記 tid
+    // ★ v5.723.0 根治 1b 雙寫:拿到至寶 ⇒ 同時排一筆權狀(日本三神器不算;GM 帳號不排)。失敗不影響獲得
+    try{ if(typeof window._lxpsVaultAcq === 'function') window._lxpsVaultAcq({ c: 'tre', k: id, src: source, ref: _entry.tid ? ('tid=' + _entry.tid) : '' }); }catch(_eVT){}
     // 寫本地
     const _raw = localStorage.getItem('adv_treasure_unlock_history');
     let _hist = [];
@@ -28862,6 +28866,7 @@ window._clearAccountLocalData = function(reason){
     try{ if(typeof window._cstResetMemory === 'function') window._cstResetMemory(); }catch(_eCstClr){}
     try{ if(typeof window._lxpsAssetFlush === 'function') window._lxpsAssetFlush(); }catch(_eALF){}   // ★ v5.280.0 換帳號前先把這位的資產帳本送出(uid 已換則留在本機,等本人登入再傳)
     try{ if(typeof window._lxpsHLReset === 'function') window._lxpsHLReset(); }catch(_eHLClr){}   // ★ v5.280.0 永久擁有證明記憶體跟著帳號清掉
+    try{ if(typeof window._lxpsVaultStuReset === 'function') window._lxpsVaultStuReset(); }catch(_eVRs){}   // ★ v5.723.0 權狀記憶體跟著帳號清掉(佇列在本機分帳號存,不會寫到別人)
     try{ if(typeof window._lxpsAssetReset === 'function') window._lxpsAssetReset(); }catch(_eALR){}
     // ★ v4.78.0 — 主線劇情進度 + 主角(自訂角色)設定記憶體清除(老師 2026-07-22 任務3 稽核補漏)
     //   同型病灶:雲端 players/{uid}.mainStoryProgress / .avatarCard 與本機 key 都已綁 uid ✅,
@@ -31399,6 +31404,8 @@ function _applySafeData(raw) {
   // ★ v5.254.0 — 命座命星:雲端 constellationData_s 與記憶體合併(取得/消耗取 max、點法新者勝)＋折入 GM 發放單＋主角章節帳本
   try{ if(typeof window._cstHydrate === 'function') window._cstHydrate(data); }catch(_eCstH){ console.warn('[命座] 載入例外', _eCstH); }
   try{ if(typeof window._lxpsHLHydrate === 'function') window._lxpsHLHydrate(data); }catch(_eHLH){ console.warn('[永久擁有證明] 載入例外', _eHLH); }   // ★ v5.280.0
+  // ★ v5.723.0 根治 1b:登入載入後 8 秒讀一次自己的權狀(之後送出佇列、每日比對);同一帳號重複呼叫不會重讀
+  try{ if(typeof window._lxpsVaultStuInit === 'function') setTimeout(function(){ try{ window._lxpsVaultStuInit(); }catch(_){} }, 8000); }catch(_eVI){}
   try{ if(typeof window._lxpsAssetOnLoad === 'function') window._lxpsAssetOnLoad(data); }catch(_eALO){}   // ★ v5.280.0 永久資產帳本
   // ★ v3.37.0 — 寵物馴養:優先採信 tamedPets_s,fallback map;與記憶體 union 逐鍵 max(誤刪是大忌·只增不減)
   try{
@@ -35647,6 +35654,8 @@ window._ticketAdoptInst = function(tkInst){
       d.inst[tid] = { it: r.it, at: (+r.at || Date.now()), src: String(r.src || 'grant').slice(0, 24) };
       (out.added[r.it] = out.added[r.it] || []).push(tid);
       out.n++;
+      // ★ v5.723.0 根治 1b 雙寫:收下老師寫好編號的券 ⇒ 同時排權狀(UR 券學生端不寫,由 GM 每日比對補)
+      try{ if(typeof window._lxpsVaultAcq === 'function') window._lxpsVaultAcq({ c: 'tk', k: tid, it: r.it, src: String(r.src || 'grant') }); }catch(_eVAd){}
     });
   }catch(_e){ try{ console.warn('[_ticketAdoptInst]', _e); }catch(_){} }
   return out;
@@ -35692,6 +35701,14 @@ window._ticketAdoptFromHistory = function(data){
     if(res.n > 0){ try{ console.log('[召喚卷ID v5.689.0] 從發券紀錄撿回 ' + res.n + ' 張券編號(某一槽被舊存檔蓋掉)'); }catch(_){} }
     return res.n;
   }catch(_e){ try{ console.warn('[_ticketAdoptFromHistory]', _e); }catch(_){} return 0; }
+};
+// ★ v5.723.0 根治 1b 每日比對用:學生「現在畫面上」的英雄清單與至寶
+//   (game_cloud.js 是 module,看不到 game_battle.js 的 let _taiwanTreasureData;這裡是一般 script,看得到)
+window._lxpsVaultVisibleNow = function(){
+  var tre = {};
+  try{ tre = (typeof _taiwanTreasureData !== 'undefined' && _taiwanTreasureData && typeof _taiwanTreasureData === 'object') ? _taiwanTreasureData : (window._taiwanTreasureData || {}); }catch(_){ tre = window._taiwanTreasureData || {}; }
+  var heroes = []; try{ heroes = advGetUnlockedHeroes() || []; }catch(_){ heroes = []; }
+  return { heroes: heroes, tre: tre };
 };
 // 上雲用的乾淨副本
 window._ticketDataForCloud = function(){
@@ -35841,6 +35858,8 @@ function backpackAdd(id, n=1, src){   // ★ v5.247.0 第三參數 src = 來源�
   var _grantTids = [];   // ★ v5.143.0 — 本次產生的券 tid，帶進 ticketLedger grant 紀錄（追溯到單張）
   if(_added > 0 && !window._ticketBusy && window._isTicketInstId(id)){
     try{ _grantTids = window._ticketGrantInst(id, _added, window._ticketGrantSrc || src || 'grant', 0) || []; }catch(_eTkA){}
+    // ★ v5.723.0 根治 1b 雙寫:真的發到的券(有新編號)⇒ 同時排權狀(UR 券學生端不寫)。對帳補發 _ticketReconcile 不經過這裡
+    try{ if(_grantTids.length && typeof window._lxpsVaultAcq === 'function'){ var _vSrc = String(window._ticketGrantSrc || src || 'grant'); _grantTids.forEach(function(t){ window._lxpsVaultAcq({ c: 'tk', k: t, it: id, src: _vSrc }); }); } }catch(_eVK){}
   }
   // ★ v3.15.40 — 寫穿透:實際有新增才排程上雲(去抖動合併,避免寫入風暴)
   if(_added > 0){ try{ if(typeof window._lxpsScheduleBackpackSync === 'function') window._lxpsScheduleBackpackSync(); }catch(_){} }
@@ -35863,6 +35882,8 @@ function backpackRemove(id, n=1, src){   // ★ v5.247.0 第三參數 src = 用�
   if(_isTk && actual > 0){
     try{ _usedTids = window._ticketConsumeInst(id, actual) || []; }catch(_eTkR){}
     try{ window._ticketLastUsed = { it: id, tids: _usedTids.slice(), at: Date.now() }; }catch(_eTkL){}
+    // ★ v5.723.0 根治 1b 雙寫:用掉的券 ⇒ 權狀那張標「已用」(用途 src)
+    try{ if(_usedTids.length && typeof window._lxpsVaultAcq === 'function') _usedTids.forEach(function(t){ window._lxpsVaultAcq({ c: 'tk', k: t, a: 'used', 'for': String(src || '') }); }); }catch(_eVU){}
   }
   _playerBackpack[id] = Math.max(0, (_playerBackpack[id]||0) - actual);
   if(_playerBackpack[id]===0) delete _playerBackpack[id];

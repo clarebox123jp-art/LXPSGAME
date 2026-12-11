@@ -4279,7 +4279,7 @@
       out.hero = (d.h && typeof d.h === 'object') ? d.h : {};
       out.tre = (d.t && typeof d.t === 'object') ? d.t : {};
       out.tk = (d.k && typeof d.k === 'object') ? d.k : {};
-      out.meta = { lid: d.lid || '', v: d.v || '', st: d.st || '', baseAt: d.baseAt || null, lastAt: d.lastAt || null, lastOp: d.lastOp || '' };
+      out.meta = { lid: d.lid || '', v: d.v || '', st: d.st || '', baseAt: d.baseAt || null, lastAt: d.lastAt || null, lastOp: d.lastOp || '', dn: d.dn || null, cmp: d.cmp || null };   // ★ v5.723.0 加 dn(每日上限計數)、cmp(每日比對)
     }catch(e){ out.ok = false; out.err = (e && e.code === 'permission-denied') ? 'rules' : String((e && e.message) || e); }
     return out;
   };
@@ -4409,6 +4409,326 @@
     out.forEach(function(x){ var seen = {}; x.items.forEach(function(it){ var c = cats[it.cat] = cats[it.cat] || { items: 0, students: 0, inV: 0 }; c.items++; if(it.inV) c.inV++; if(!seen[it.cat]){ seen[it.cat] = 1; c.students++; } }); });
     var shortN = 0; out.forEach(function(x){ Object.keys(x.short || {}).forEach(function(k){ shortN += x.short[k]; }); });
     return { at: Date.now(), total: mains.length, students: out, errors: errs, cats: cats, shortN: shortN, rulesMissing: rulesMissing };
+  };
+  // ════════════════════════════════════════════════════════════════════════
+  // ★★ v5.723.0 根治 1b「學生端雙寫＋每日比對」(學生回報主管;老師 12-11「權狀根治繼續做完」)★★
+  //   學生「真的拿到/用掉」的那一刻,同時排一筆權狀寫入。只有 4 個單一入口會排:
+  //     ① 英雄:advSaveUnlockedHero 真的新獲得 ⇒ 只排 SSR(UR 學生端永遠不寫,由 GM「📋 每日比對」補)
+  //     ② 至寶:_advSaveTreasureUnlockHistory
+  //     ③ 券:backpackAdd 產生新編號、_ticketAdoptInst 收下老師寫好的編號(UR 券學生端不寫)
+  //     ④ 用券:backpackRemove 用掉的編號 ⇒ 權狀那張標「已用」(for = 換到什麼)
+  //   系統自動補回(清單自癒、對帳補發 _ticketReconcile、三槽聯集、等級救回…)都不經過這 4 個入口 ⇒ 不會進權狀。
+  //   寫法:排進本機佇列(分帳號 lxps_vq_<uid12>),30 秒合併、最多 2 分鐘一定寫、切到背景立刻寫;
+  //     一次 = 永久紀錄 1 筆＋權狀 1 份;寫之前先跟記憶體裡的權狀比,已經有的不重寫(規則不准改舊項目)。
+  //   失敗不影響遊戲(畫面、存檔一律照舊);被規則擋下的記在本機(最多 50 筆),每日比對時一起回報。
+  //   每日比對:每天第一次登入、權狀已經做過全校盤點(baseAt)才比 —— 畫面清單 vs 權狀,
+  //     有差異(或從有差異變沒差異)才寫進權狀的 cmp 欄;GM「📋 每日比對」一次讀全校權狀就看得到。
+  //   GM、還沒登入、換帳號途中:一律不排、不寫。
+  // ════════════════════════════════════════════════════════════════════════
+  window._LXPS_VAULT_STU_ON = (window._LXPS_VAULT_STU_ON !== false);
+  window._LXPS_VAULT_UR_TK = { 'summon_ticket_ur_pick': 1, 'gm_summon_ticket_ur_pick': 1 };
+  window._LXPS_VAULT_LIM = { h: 8, t: 5, k: 8, u: 8 };      // 一次寫入上限(規則同一組數字;規則每次檢查有運算量上限,一批最多 29 項)
+  window._LXPS_VAULT_DAY = { h: 30, t: 8, k: 40 };          // 一天(UTC 日)上限(規則同一組數字)
+  // 規則用的英雄稀有度表(UR/SSR):vaultCfg/rarity.m;只有 GM 能寫,學生寫英雄時規則去查這張表
+  window._lxpsVaultRarityMap = function(){
+    var m = {};
+    try{ (Array.isArray(window._LXPS_RARITY_UR) ? window._LXPS_RARITY_UR : []).forEach(function(n){ if(window._lxpsVaultHeroScope(n) === 'UR' && window._lxpsVaultKeyOk(n)) m[n] = 'UR'; }); }catch(_){}
+    try{ (Array.isArray(window.SUMMON_RARE_HEROES) ? window.SUMMON_RARE_HEROES : []).forEach(function(n){ var r = window._lxpsVaultHeroScope(n); if(r && window._lxpsVaultKeyOk(n)) m[n] = r; }); }catch(_){}
+    return m;
+  };
+  window._gmVaultRaritySync = async function(force){
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())) throw new Error('只有 GM 可以更新稀有度表');
+    var F = await window._lxpsVaultFs(), db = window._fbDb;
+    var me = (window._fbAuth && window._fbAuth.currentUser) ? window._fbAuth.currentUser.uid : '';
+    if(!db || !me) throw new Error('雲端尚未就緒');
+    var m = window._lxpsVaultRarityMap(), n = Object.keys(m).length;
+    if(n < 20) throw new Error('英雄資料還沒載入完(只找到 ' + n + ' 隻),稍後再試');
+    var ref = F.doc(db, 'vaultCfg', 'rarity');
+    var cur = null; try{ var s = await window._fbRaceTimeout(F.getDocFromServer(ref), window._FB_GET_SERVER_TIMEOUT_MS || 9000, 'vault-rar'); cur = s.exists() ? (s.data() || {}) : null; }catch(e){ if(e && e.code === 'permission-denied') return { ok: false, err: 'rules' }; throw e; }
+    var old = (cur && cur.m && typeof cur.m === 'object') ? cur.m : {};
+    var same = (Object.keys(old).length === n) && Object.keys(m).every(function(k){ return old[k] === m[k]; });
+    if(same && !force) return { ok: true, n: n, changed: false };
+    await F.setDoc(ref, { m: m, n: n, v: String(window._GAME_LOADED_VERSION || ''), by: me, at: F.serverTimestamp() });
+    return { ok: true, n: n, changed: true };
+  };
+  (function(){
+    var W = window;
+    var S = W._lxpsVaultStu = { u12: '', uid: '', snap: null, loading: null, timer: null, first: 0, busy: false, bo: 0, lastErr: '', stat: { ok: 0, rej: 0, err: 0 } };
+    var QK = function(u12){ return 'lxps_vq_' + u12; };
+    var RK = function(u12){ return 'lxps_vq_rej_' + u12; };
+    var myUid = function(){ try{ return (W._fbAuth && W._fbAuth.currentUser && W._fbAuth.currentUser.uid) || ''; }catch(_){ return ''; } };
+    var isGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
+    var u12Now = function(){ var g = String(W._gUserId || ''); var a = myUid(); if(!g || !a || g.slice(0, 12) !== a.slice(0, 12)) return ''; return a.slice(0, 12); };
+    var rdJ = function(k, d){ try{ var r = localStorage.getItem(k); var p = r ? JSON.parse(r) : d; return (p == null) ? d : p; }catch(_){ return d; } };
+    var wrJ = function(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} };
+    var nowMs = function(){ try{ if(typeof W._lxpsNow === 'function'){ var x = +W._lxpsNow(); if(x > 0) return x; } }catch(_){} return Date.now(); };   // v5.684.0 伺服器時間
+    var today = function(){ return Math.floor(nowMs() / 86400000); };   // 規則用 request.time 算同一個 UTC 日
+    var twDay = function(){ var d = new Date(nowMs() + 8 * 3600000); return d.toISOString().slice(0, 10); };
+    W._lxpsVaultStuReset = function(){ try{ if(S.timer) clearTimeout(S.timer); }catch(_){} S.u12 = ''; S.uid = ''; S.snap = null; S.loading = null; S.timer = null; S.first = 0; S.busy = false; S.bo = 0; };
+    // 登入後讀一次自己的權狀(伺服器 1 次讀取);讀不到(規則沒發布/斷網)⇒ 不寫,佇列留著下次
+    W._lxpsVaultStuInit = function(){
+      if(!W._LXPS_VAULT_STU_ON || isGM()) return Promise.resolve(null);
+      var u = u12Now(); if(!u) return Promise.resolve(null);
+      if(S.u12 === u && S.snap) return Promise.resolve(S.snap);
+      if(S.u12 === u && S.loading) return S.loading;
+      W._lxpsVaultStuReset(); S.u12 = u; S.uid = myUid();
+      S.loading = (async function(){
+        try{
+          var V = await W._gmVaultRead(S.uid);
+          if(S.u12 !== u12Now()) return null;
+          if(!V || !V.ok){ S.lastErr = (V && V.err) || 'read'; return null; }
+          S.snap = { h: V.hero || {}, t: V.tre || {}, k: V.tk || {}, meta: V.meta, dn: (V.meta && V.meta.dn) || null, cmp: (V.meta && V.meta.cmp) || null, exists: !!V.meta };
+          W._lxpsVaultSchedule(5000);
+          setTimeout(function(){ try{ W._lxpsVaultDailyCmp(); }catch(_){} }, 45000);
+          return S.snap;
+        }catch(e){ S.lastErr = String((e && e.message) || e); return null; }
+        finally{ S.loading = null; }
+      })();
+      return S.loading;
+    };
+    // 排一筆:{c:'hero'|'tre'|'tk', k, a:'add'|'used', src, ref, it, for}
+    W._lxpsVaultAcq = function(op){
+      try{
+        if(!W._LXPS_VAULT_STU_ON || isGM() || !op || !op.c || !op.k) return;
+        var u = u12Now(); if(!u) return;
+        if(!W._lxpsVaultKeyOk(op.k)) return;
+        if(op.c === 'hero' && op.a !== 'used'){ var R = W._lxpsVaultHeroScope(op.k); if(R !== 'SSR') return; }
+        if(op.c === 'tre'){ try{ if(W._isJapanTreasureKey && W._isJapanTreasureKey(op.k)) return; }catch(_){} }
+        if(op.c === 'tk' && op.a !== 'used'){ if(!op.it || !(W._TICKET_INST_IDS || {})[op.it] || W._LXPS_VAULT_UR_TK[op.it]) return; }
+        var q = rdJ(QK(u), []); if(!Array.isArray(q)) q = [];
+        var key = op.c + '|' + op.k + '|' + (op.a || 'add');
+        if(q.some(function(x){ return x && x.key === key; })) return;
+        q.push({ key: key, c: op.c, k: String(op.k), a: (op.a || 'add'), src: String(op.src || '').slice(0, 40), ref: String(op.ref || '').slice(0, 120), it: op.it ? String(op.it) : '', fr: op['for'] ? String(op['for']).slice(0, 60) : '', at: Date.now() });
+        if(q.length > 200) q = q.slice(-200);
+        wrJ(QK(u), q);
+        W._lxpsVaultSchedule(30000);
+      }catch(_){}
+    };
+    W._lxpsVaultSchedule = function(ms){
+      try{
+        var now = Date.now();
+        if(!S.timer) S.first = now;
+        var wait = Math.max(1000, +ms || 30000);
+        if(S.first && (now - S.first) + wait > 120000) wait = Math.max(1000, 120000 - (now - S.first));
+        if(S.timer) clearTimeout(S.timer);
+        S.timer = setTimeout(function(){ S.timer = null; S.first = 0; W._lxpsVaultFlush().catch(function(){}); }, wait);
+      }catch(_){}
+    };
+    try{ document.addEventListener('visibilitychange', function(){ try{ if(document.visibilityState === 'hidden' && S.snap) W._lxpsVaultFlush().catch(function(){}); }catch(_){} }); }catch(_){}
+    var tkUsed = function(e){ return !!(e && e.used); };
+    // 把佇列切成一批一批(每批 ≤ LIM),同一批內:新券加進去的,這批不標已用(規則:新加的券一定是「還沒用」)
+    var plan = function(q, snap){
+      var L = W._LXPS_VAULT_LIM, out = [], cur = null, keep = [], drop = [];
+      var addH = {}, addT = {}, addK = {};
+      var nb = function(){ cur = { h: [], t: [], k: [], u: [], ops: [] }; out.push(cur); };
+      nb();
+      q.forEach(function(x){
+        if(!x || !x.c) return;
+        if(x.c === 'hero'){
+          if(snap.h[x.k] || addH[x.k]){ drop.push(x); return; }
+          if(cur.h.length >= L.h) nb();
+          cur.h.push(x.k); cur.ops.push(x); addH[x.k] = 1; return;
+        }
+        if(x.c === 'tre'){
+          if(snap.t[x.k] || addT[x.k]){ drop.push(x); return; }
+          if(cur.t.length >= L.t) nb();
+          cur.t.push(x.k); cur.ops.push(x); addT[x.k] = 1; return;
+        }
+        if(x.c === 'tk' && x.a === 'used'){
+          var e = snap.k[x.k];
+          if(addK[x.k]){ keep.push(x); return; }               // 同一輪剛加的券 ⇒ 下一輪再標已用
+          if(!e || tkUsed(e) || e.gone){ drop.push(x); return; } // 權狀沒有這張/已經標過 ⇒ 交給每日比對
+          if(cur.u.length >= L.u) nb();
+          cur.u.push(x.k); cur.ops.push(x); return;
+        }
+        if(x.c === 'tk'){
+          if(snap.k[x.k] || addK[x.k]){ drop.push(x); return; }
+          if(cur.k.length >= L.k) nb();
+          cur.k.push(x.k); cur.ops.push(x); addK[x.k] = 1; return;
+        }
+      });
+      return { batches: out.filter(function(b){ return b.ops.length; }), keep: keep, drop: drop };
+    };
+    var writeBatch = async function(b){
+      var F = await W._lxpsVaultFs(), db = W._fbDb, uid = S.uid, snap = S.snap;
+      var VER = String(W._GAME_LOADED_VERSION || '');
+      var lid = 'acq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      var TS = F.serverTimestamp();
+      var day = today(), D = W._LXPS_VAULT_DAY;
+      var dn0 = (snap.dn && +snap.dn.d === day) ? snap.dn : { d: day, h: 0, t: 0, k: 0 };
+      var dn = { d: day, h: (+dn0.h || 0) + b.h.length, t: (+dn0.t || 0) + b.t.length, k: (+dn0.k || 0) + b.k.length };
+      if(dn.h > D.h || dn.t > D.t || dn.k > D.k) return { ok: false, cap: true };
+      var body = { lid: lid, v: VER, by: uid, lastAt: TS, lastOp: 'acq', dn: dn, acq: { h: b.h, t: b.t, k: b.k, u: b.u } };
+      var byK = {}; b.ops.forEach(function(x){ byK[x.c + '|' + x.k + '|' + x.a] = x; });
+      if(b.h.length){ body.h = {}; b.h.forEach(function(n){ var x = byK['hero|' + n + '|add'] || {}; body.h[n] = { r: 'SSR', cat: 'live', src: x.src || 'unlock', ref: x.ref || '', at: TS, v: VER, by: uid, lid: lid }; }); }
+      if(b.t.length){ body.t = {}; b.t.forEach(function(n){ var x = byK['tre|' + n + '|add'] || {}; body.t[n] = { cat: 'live', src: x.src || 'unlock', ref: x.ref || '', at: TS, v: VER, by: uid, lid: lid }; }); }
+      if(b.k.length || b.u.length){
+        body.k = {};
+        b.k.forEach(function(n){ var x = byK['tk|' + n + '|add'] || {}; body.k[n] = { it: x.it, used: null, cat: 'live', src: x.src || 'grant', ref: x.ref || '', at: TS, v: VER, by: uid, lid: lid }; });
+        b.u.forEach(function(n){ var x = byK['tk|' + n + '|used'] || {}; body.k[n] = { used: { at: TS, 'for': x.fr || '', how: 'live', by: uid, lid: lid } }; });
+      }
+      var wb = F.writeBatch(db);
+      wb.set(F.doc(db, 'vault', uid, 'log', lid), { op: 'acq', by: uid, at: TS, v: VER, note: '',
+        items: b.ops.map(function(x){ return { c: x.c, k: x.k, a: x.a, src: x.src || '' }; }) });
+      wb.set(F.doc(db, 'vault', uid), body, { merge: true });
+      await W._fbRaceTimeout(wb.commit(), 15000, 'vault-acq');
+      // 成功 ⇒ 記憶體權狀同步更新(避免下一批重寫同一項被規則擋)
+      var tNow = Date.now();
+      b.h.forEach(function(n){ snap.h[n] = { r: 'SSR', cat: 'live', at: tNow, lid: lid }; });
+      b.t.forEach(function(n){ snap.t[n] = { cat: 'live', at: tNow, lid: lid }; });
+      b.k.forEach(function(n){ snap.k[n] = { it: (byK['tk|' + n + '|add'] || {}).it, used: null, at: tNow, lid: lid }; });
+      b.u.forEach(function(n){ if(snap.k[n]) snap.k[n].used = { at: tNow, lid: lid }; });
+      snap.dn = dn; snap.exists = true;
+      return { ok: true };
+    };
+    var fitDay = function(b){
+      var D = W._LXPS_VAULT_DAY, d0 = (S.snap.dn && +S.snap.dn.d === today()) ? S.snap.dn : { h: 0, t: 0, k: 0 };
+      var room = { h: D.h - (+d0.h || 0), t: D.t - (+d0.t || 0), k: D.k - (+d0.k || 0) };
+      var o = { h: [], t: [], k: [], u: [], ops: [] };
+      b.ops.forEach(function(x){
+        if(x.c === 'hero'){ if(room.h > 0){ room.h--; o.h.push(x.k); o.ops.push(x); } }
+        else if(x.c === 'tre'){ if(room.t > 0){ room.t--; o.t.push(x.k); o.ops.push(x); } }
+        else if(x.a === 'used'){ o.u.push(x.k); o.ops.push(x); }
+        else if(room.k > 0){ room.k--; o.k.push(x.k); o.ops.push(x); }
+      });
+      return o;
+    };
+    var rejLog = function(u, list, why){
+      if(!list.length) return;
+      var r = rdJ(RK(u), []); if(!Array.isArray(r)) r = [];
+      list.forEach(function(x){ r.push({ c: x.c, k: x.k, a: x.a, why: why, at: Date.now() }); });
+      if(r.length > 50) r = r.slice(-50);
+      wrJ(RK(u), r);
+    };
+    W._lxpsVaultFlush = async function(){
+      if(S.busy || !W._LXPS_VAULT_STU_ON || isGM()) return { skip: 'busy' };
+      var u = u12Now(); if(!u) return { skip: 'nouser' };
+      if(!S.snap || S.u12 !== u){ await W._lxpsVaultStuInit(); if(!S.snap || S.u12 !== u) return { skip: 'nosnap' }; }
+      var q = rdJ(QK(u), []); if(!Array.isArray(q) || !q.length) return { skip: 'empty' };
+      var dms = nowMs() % 86400000; if(dms < 90000 || dms > 86400000 - 90000){ W._lxpsVaultSchedule(180000); return { skip: 'midnight' }; }   // UTC 換日(台灣早上 8 點)前後 90 秒不寫:每日計數換日會跟規則對不上
+      S.busy = true;
+      var res = { ok: 0, rej: 0, err: 0, kept: 0 };
+      try{
+        var P = plan(q, S.snap), done = {};
+        P.drop.forEach(function(x){ done[x.key] = 1; });
+        for(var i = 0; i < P.batches.length; i++){
+          var b = P.batches[i], r = null, e0 = null;
+          if(S.u12 !== u12Now()) break;   // 途中換帳號 ⇒ 停
+          try{ r = await writeBatch(b); }catch(e){ e0 = e; }
+          if(r && r.ok){ b.ops.forEach(function(x){ done[x.key] = 1; }); res.ok += b.ops.length; S.stat.ok += b.ops.length; continue; }
+          if(r && r.cap){   // 這批會超過今天上限 ⇒ 只寫塞得下的(用券不算上限),其他留到明天
+            var fb = fitDay(b), r2 = null;
+            if(fb.ops.length){ try{ r2 = await writeBatch(fb); }catch(_){ r2 = null; } }
+            if(r2 && r2.ok){ fb.ops.forEach(function(x){ done[x.key] = 1; }); res.ok += fb.ops.length; S.stat.ok += fb.ops.length; res.kept += b.ops.length - fb.ops.length; }
+            else res.kept += b.ops.length;
+            continue;
+          }
+          if(e0 && e0.code === 'permission-denied'){
+            // 一整批被規則擋 ⇒ 先重讀一次權狀(可能別處剛寫過、每日計數過期),再一項一項試(最多 8 項);還是被擋的記下來、從佇列拿掉
+            try{ var V2 = await W._gmVaultRead(S.uid); if(V2 && V2.ok && S.u12 === u12Now()){ S.snap.h = V2.hero || {}; S.snap.t = V2.tre || {}; S.snap.k = V2.tk || {}; S.snap.meta = V2.meta; S.snap.dn = (V2.meta && V2.meta.dn) || null; S.snap.exists = !!V2.meta; } }catch(_){}
+            var tries = 0;
+            for(var j = 0; j < b.ops.length; j++){
+              var x = b.ops[j];
+              var have = (x.c === 'hero') ? S.snap.h[x.k] : (x.c === 'tre' ? S.snap.t[x.k] : S.snap.k[x.k]);
+              if(x.a === 'used' ? (!have || tkUsed(have) || have.gone) : !!have){ done[x.key] = 1; continue; }   // 重讀後發現已經有/不能標 ⇒ 不用再寫
+              if(tries >= 8){ res.kept++; continue; }
+              tries++;
+              var one = { h: [], t: [], k: [], u: [], ops: [x] };
+              if(x.c === 'hero') one.h.push(x.k); else if(x.c === 'tre') one.t.push(x.k); else if(x.a === 'used') one.u.push(x.k); else one.k.push(x.k);
+              var r1 = null, e1 = null;
+              try{ r1 = await writeBatch(one); }catch(ee){ e1 = ee; }
+              if(r1 && r1.ok){ done[x.key] = 1; res.ok++; S.stat.ok++; }
+              else if(e1 && e1.code === 'permission-denied'){ done[x.key] = 1; res.rej++; S.stat.rej++; rejLog(u, [x], 'rules'); }
+              else res.kept++;
+            }
+            continue;
+          }
+          S.lastErr = String((e0 && (e0.code || e0.message)) || e0 || '');
+          res.err += b.ops.length; S.stat.err++;
+          break;   // 網路/逾時 ⇒ 整個佇列留著,稍後再試
+        }
+        var q2 = rdJ(QK(u), []); if(!Array.isArray(q2)) q2 = [];
+        q2 = q2.filter(function(x){ return x && !done[x.key]; });
+        wrJ(QK(u), q2);
+        if(res.err){ S.bo = Math.min(10 * 60000, (S.bo || 30000) * 2); W._lxpsVaultSchedule(S.bo); }
+        else{ S.bo = 0; if(q2.length) W._lxpsVaultSchedule(60000); }
+      }finally{ S.busy = false; }
+      return res;
+    };
+    // 每日比對(學生端):畫面清單 vs 權狀;權狀做過全校盤點(baseAt)才比
+    W._lxpsVaultDailyCmp = async function(force){
+      if(!W._LXPS_VAULT_STU_ON || isGM()) return { skip: 'off' };
+      var u = u12Now(); if(!u) return { skip: 'nouser' };
+      if(!S.snap || S.u12 !== u) await W._lxpsVaultStuInit();
+      var snap = S.snap; if(!snap || !snap.exists || !(snap.meta && snap.meta.baseAt)) return { skip: 'nobase' };
+      var dk = 'lxps_vcmp_' + u;
+      if(!force){ try{ if(localStorage.getItem(dk) === twDay()) return { skip: 'today' }; }catch(_){} }
+      try{ await W._lxpsVaultFlush(); }catch(_){}
+      var alive = function(o){ return !!(o && !o.gone); };
+      var VN = null; try{ VN = (typeof W._lxpsVaultVisibleNow === 'function') ? W._lxpsVaultVisibleNow() : null; }catch(_){ VN = null; }   // game_adv.js 提供(看得到 let 變數)
+      var vis = (VN && Array.isArray(VN.heroes)) ? VN.heroes : [];
+      if(vis.length < 3) return { skip: 'notloaded' };
+      var visH = {}; vis.forEach(function(n){ if(W._lxpsVaultHeroScope(n)) visH[n] = 1; });
+      var tw = (VN && VN.tre && typeof VN.tre === 'object') ? VN.tre : {};
+      var visT = {}; Object.keys(tw).forEach(function(id){ try{ if(W._isJapanTreasureKey && W._isJapanTreasureKey(id)) return; }catch(_){} if(tw[id]) visT[id] = 1; });
+      var visK = {}; try{ var td = W._ticketEnsure ? W._ticketEnsure() : { inst: {} }; var usedS = {}; (Array.isArray(td.used) ? td.used : []).forEach(function(t){ usedS[t] = 1; }); Object.keys(td.inst || {}).forEach(function(t){ var r = td.inst[t]; if(r && r.it && (W._TICKET_INST_IDS || {})[r.it] && !usedS[t]) visK[t] = r.it; }); }catch(_){}
+      var diff = function(a, b){ return Object.keys(a).filter(function(k){ return !b[k]; }); };
+      var vH = {}; Object.keys(snap.h).forEach(function(n){ if(alive(snap.h[n])) vH[n] = 1; });
+      var vT = {}; Object.keys(snap.t).forEach(function(n){ if(alive(snap.t[n])) vT[n] = 1; });
+      var vK = {}; Object.keys(snap.k).forEach(function(n){ var e = snap.k[n]; if(alive(e) && !tkUsed(e)) vK[n] = 1; });
+      var mh = diff(visH, vH), xh = diff(vH, visH), mt = diff(visT, vT), xt = diff(vT, visT), mk = diff(visK, vK), xk = diff(vK, visK);
+      var rej = rdJ(RK(u), []); if(!Array.isArray(rej)) rej = [];
+      var q = rdJ(QK(u), []); if(!Array.isArray(q)) q = [];
+      var nd = mh.length + xh.length + mt.length + xt.length + mk.length + xk.length;
+      var prevNd = 0; try{ var pc = snap.cmp || {}; prevNd = (+pc.nd || 0); }catch(_){}
+      try{ localStorage.setItem(dk, twDay()); }catch(_){}
+      if(!force && nd === 0 && prevNd === 0 && !rej.length) return { ok: true, nd: 0, wrote: false };
+      var cut = function(a){ return a.slice(0, 20).map(function(s){ return String(s).slice(0, 60); }); };
+      var nm = ''; try{ nm = String(W._playerNickname || '').slice(0, 20); }catch(_){}
+      var F = await W._lxpsVaultFs(), db = W._fbDb, uid = S.uid;
+      var VER = String(W._GAME_LOADED_VERSION || '');
+      var lid = 'cmp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      var TS = F.serverTimestamp();
+      var cmp = { at: TS, v: VER, nm: nm, nd: nd, nh: Object.keys(visH).length, nt: Object.keys(visT).length, nk: Object.keys(visK).length,
+                  mh: cut(mh), xh: cut(xh), mt: cut(mt), xt: cut(xt), mk: cut(mk), xk: cut(xk), rej: Math.min(999, rej.length), q: Math.min(999, q.length) };
+      var wb = F.writeBatch(db);
+      wb.set(F.doc(db, 'vault', uid, 'log', lid), { op: 'cmp', by: uid, at: TS, v: VER, note: ('差異 ' + nd + ' 項' + (rej.length ? ('、被擋 ' + rej.length) : '')).slice(0, 200),
+        items: rej.slice(-20).map(function(x){ return { c: String(x.c || ''), k: String(x.k || '').slice(0, 60), a: String(x.a || ''), src: 'rej' }; }) });
+      wb.set(F.doc(db, 'vault', uid), { lid: lid, v: VER, by: uid, lastAt: TS, lastOp: 'cmp', cmp: cmp }, { merge: true });
+      try{ await W._fbRaceTimeout(wb.commit(), 15000, 'vault-cmp'); }catch(e){ try{ localStorage.removeItem(dk); }catch(_){} return { ok: false, err: String((e && (e.code || e.message)) || e) }; }
+      snap.cmp = { nd: nd };
+      if(rej.length) wrJ(RK(u), []);
+      return { ok: true, nd: nd, wrote: true, cmp: cmp };
+    };
+  })();
+  // GM:一次讀全校權狀(每位 1 次讀取),列出每日比對有差異的學生
+  window._gmVaultCmpAll = async function(){
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())) throw new Error('只有 GM 可以看');
+    var F = await window._lxpsVaultFs(), db = window._fbDb;
+    if(!db) throw new Error('雲端尚未就緒');
+    var ss = await F.getDocs(F.collection(db, 'vault'));
+    var rows = [], total = 0, noBase = 0, noCmp = 0;
+    var ms = function(t){ try{ return t && t.toMillis ? t.toMillis() : (+t || 0); }catch(_){ return 0; } };
+    ss.forEach(function(s){
+      total++;
+      var d = s.data() || {};
+      if(!d.baseAt) noBase++;
+      var c = d.cmp || null;
+      if(!c){ noCmp++; return; }
+      rows.push({ uid: s.id, nm: String(c.nm || ''), at: ms(c.at), nd: +c.nd || 0, rej: +c.rej || 0, q: +c.q || 0, nh: +c.nh || 0, nt: +c.nt || 0, nk: +c.nk || 0,
+        mh: c.mh || [], xh: c.xh || [], mt: c.mt || [], xt: c.xt || [], mk: c.mk || [], xk: c.xk || [], lastAt: ms(d.lastAt), lastOp: String(d.lastOp || '') });
+    });
+    rows.sort(function(a, b){ return (b.nd + b.rej) - (a.nd + a.rej) || b.at - a.at; });
+    return { at: Date.now(), total: total, noBase: noBase, noCmp: noCmp, rows: rows };
+  };
+  // GM:照盤點預設勾選把一位學生的權狀補齊(每日比對「補齊」鍵;一定先問老師)
+  window._gmVaultSyncOne = async function(uid, note){
+    var vw = await window._gmAssetView(uid);
+    var plan = vw.vplan || { items: [] };
+    var o = window._lxpsVaultOps(plan, {}, {});
+    if(!o.ops.length) return { ok: true, n: 0, skip: o.skip };
+    var r = await window._gmVaultApply(uid, o.ops, { op: 'sync', text: String(note || '每日比對補齊').slice(0, 200) });
+    r.skip = o.skip; return r;
   };
   window._lxpsMergeSlots = function(rawSlots){
     var slots = (Array.isArray(rawSlots) ? rawSlots : []).filter(function(s){ return s && typeof s === 'object'; });

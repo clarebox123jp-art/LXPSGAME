@@ -3431,6 +3431,7 @@ async function _showAdminStatsPanelImpl(){
           <button id="_admin-stuasset-go" type="button" style="min-height:44px;padding:8px 22px;font-size:16px;font-weight:800;background:rgba(130,190,255,0.22);border:2px solid #82beff;color:#e6f2ff;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🔍 查詢</button>
           <button id="_admin-stuasset-scan" type="button" title="v5.706.0 查詢核心:全校每位學生都比一次「學生畫面」和「舊總覽」(只讀不寫)" style="min-height:44px;padding:8px 16px;font-size:15px;font-weight:800;background:rgba(255,200,90,0.15);border:2px solid #e0b050;color:#ffe9b8;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🏫 全校比對</button>
           <button id="_admin-stuasset-vault" type="button" title="v5.715.0 根治第 1 階段:全校盤點每位學生應該有的權狀(UR/SSR/至寶/召喚卷),老師勾選後才寫入" style="min-height:44px;padding:8px 16px;font-size:15px;font-weight:800;background:rgba(140,230,190,0.15);border:2px solid #5fd0a0;color:#d8fff0;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">🏛 權狀盤點</button>
+          <button id="_admin-stuasset-vcmp" type="button" title="v5.723.0 根治 1b:讀全校權狀,看學生每天登入自動比對的結果(畫面清單和權狀不一樣的)" style="min-height:44px;padding:8px 16px;font-size:15px;font-weight:800;background:rgba(170,150,255,0.15);border:2px solid #a898ff;color:#ece8ff;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;">📋 每日比對</button>
         </div>
         <div id="_admin-stuasset-cands" style="display:none;margin-bottom:10px;"></div>
         <div id="_admin-stuasset-result" style="display:none;font-size:14px;color:#dde;line-height:1.6;"></div>
@@ -20046,6 +20047,7 @@ async function _showAdminStatsPanelImpl(){
         var cnt = { UR:0, SSR:0, SR:0, R:0 }; hs.forEach(function(h){ if(cnt[h.rarity] != null) cnt[h.rarity]++; });
         var pend = hs.filter(function(h){ return h.pendingAutoDel; });
         var html = (_cur.fromVault && _vinv && _vinv.res) ? ('<div style="margin-bottom:10px;">' + _btn('↩ 回到權狀盤點(不用重跑,勾選都還在)', 'data-vi-back="1"', 'rgba(140,230,190,0.15)', '#5fd0a0', '#d8fff0') + '</div>') : '';   // ★ v5.715.0
+        if(!html && _cur.fromVc && _vc && _vc.res) html = '<div style="margin-bottom:10px;">' + _btn('↩ 回到每日比對(不用重讀)', 'data-vc-back="1"', 'rgba(170,150,255,0.15)', '#a898ff', '#ece8ff') + '</div>';   // ★ v5.723.0
         html += '<div style="padding:10px 12px;margin-bottom:10px;background:rgba(0,0,0,0.35);border-radius:8px;">'
           + '<div style="font-size:18px;font-weight:900;color:#fff;">' + _esc(_cur.label || v.nick || '') + '</div>'
           + '<div style="font-size:13px;color:#aab;">帳號 ' + _esc(String(v.uid).slice(0, 12)) + '… ・最後存檔 ' + _d(v.savedAt) + (v.hasLedger ? '' : ' ・<span style="color:#ffcf7a;">還沒登入過新版(還沒有永久擁有證明)</span>') + '</div>'
@@ -20114,7 +20116,7 @@ async function _showAdminStatsPanelImpl(){
         }
       }
       function _load(uid, label){
-        _cur.uid = uid; _cur.label = label || ''; _cur.view = null; _cur.core = null; _cur.fromVault = false;
+        _cur.uid = uid; _cur.label = label || ''; _cur.view = null; _cur.core = null; _cur.fromVault = false; _cur.fromVc = false;
         _out.style.display = 'block'; _out.innerHTML = '⏳ 讀取中…';
         if(typeof window._fbAdminStudentAssetView !== 'function'){ _out.innerHTML = '<span style="color:#ff8080;">game_cloud.js 還不是 v5.281.0,請先上傳再重新整理</span>'; return Promise.resolve(); }
         // ★ v5.706.0 查詢核心同時讀(失敗不影響舊總覽)
@@ -20211,10 +20213,10 @@ async function _showAdminStatsPanelImpl(){
       // ★★ v5.715.0 🏛 權狀盤點(根治第 1 階段・影子權狀)★★
       //   ① 按鈕 → _gmVaultInventoryAll(唯讀)→ 分類表(每類一個勾選框,預設照建議)＋要老師看的分類可以展開名單逐項取消
       //   ② ⬇ 下載盤點名單 ③ ✍ 寫入權狀(老師同意後才按;一位學生寫 1 份權狀＋1 筆永久紀錄;已在權狀的不重寫)
-      var _vinv = { busy:false, res:null, cats:{}, ex:{}, open:{}, writing:false, done:null };
+      var _vinv = { busy:false, res:null, cats:{}, ex:{}, open:{}, writing:false, done:null, skipU:{} };   // ★ v5.723.0 skipU:整個帳號不寫(老師自己的帳號、測試帳號)
       var _vBtn = document.getElementById('_admin-stuasset-vault');
       function _vCatOn(cat){ if(cat in _vinv.cats) return !!_vinv.cats[cat]; return !!(((window._LXPS_VAULT_CAT || {})[cat] || {}).def); }
-      function _vItemOn(uid, it){ var e = _vinv.ex[uid]; var k = it.c + '|' + it.k; if(e && (k in e)) return !!e[k]; return _vCatOn(it.cat); }
+      function _vItemOn(uid, it){ if(_vinv.skipU[uid]) return false; var e = _vinv.ex[uid]; var k = it.c + '|' + it.k; if(e && (k in e)) return !!e[k]; return _vCatOn(it.cat); }
       function _vRender(){
         var R = _vinv.res; if(!R) return;
         var CAT = window._LXPS_VAULT_CAT || {};
@@ -20237,7 +20239,8 @@ async function _showAdminStatsPanelImpl(){
             var rows = '';
             R.students.forEach(function(x, xi){
               var its = x.items.filter(function(it){ return it.cat === cat; }); if(!its.length) return;
-              rows += '<div style="padding:4px 8px;margin:3px 0;background:rgba(0,0,0,0.25);border-radius:6px;">' + _btn('👤 ' + _esc(x.nick || '(沒暱稱)'), 'data-vi-loaduid="' + xi + '"', 'rgba(130,190,255,0.15)', '#82beff', '#e6f2ff')
+              rows += '<div style="padding:4px 8px;margin:3px 0;background:rgba(0,0,0,0.25);border-radius:6px;' + (_vinv.skipU[x.uid] ? 'opacity:0.55;' : '') + '">' + _btn('👤 ' + _esc(x.nick || '(沒暱稱)'), 'data-vi-loaduid="' + xi + '"', 'rgba(130,190,255,0.15)', '#82beff', '#e6f2ff')
+                + ' <label style="font-size:13px;color:#ffcf7a;cursor:pointer;margin-left:6px;"><input type="checkbox" data-vi-skipu="' + xi + '"' + (_vinv.skipU[x.uid] ? ' checked' : '') + ' style="width:18px;height:18px;vertical-align:middle;"> 整個帳號不寫(老師/測試帳號)</label>'   // ★ v5.723.0
                 + its.map(function(it){ var on2 = _vItemOn(x.uid, it); return '<label style="display:block;font-size:13px;margin:2px 0 2px 6px;cursor:pointer;"><input type="checkbox" data-vi-ex="' + xi + '|' + _esc(it.c + '|' + it.k) + '"' + (on2 ? ' checked' : '') + ' style="width:18px;height:18px;vertical-align:middle;"> <b>' + _esc(_vItemName(it)) + '</b>' + (it.lv ? ' Lv' + it.lv : '') + (it.inV ? ' <span style="color:#9fffc0;">(已在權狀)</span>' : '') + ' <span style="color:#aab;">' + _esc(it.ev || '') + '</span></label>'; }).join('')
                 + '</div>';
             });
@@ -20249,11 +20252,12 @@ async function _showAdminStatsPanelImpl(){
         if(R.errors.length) html += '<div style="font-size:13px;color:#ff9a9a;margin-top:6px;">讀取失敗:' + _esc(R.errors.slice(0, 10).map(function(e){ return (e.nick || '?') + ' ' + e.err; }).join('、')) + '</div>';
         // 預估要寫的量
         var nStu = 0, nOps = 0;
-        R.students.forEach(function(x){ var ex = _vinv.ex[x.uid] || {}; var o = window._lxpsVaultOps({ items: x.items }, _vCatMap(), ex); if(o.ops.length){ nStu++; nOps += o.ops.length; } });
+        R.students.forEach(function(x){ if(_vinv.skipU[x.uid]) return; var ex = _vinv.ex[x.uid] || {}; var o = window._lxpsVaultOps({ items: x.items }, _vCatMap(), ex); if(o.ops.length){ nStu++; nOps += o.ops.length; } });
+        var nSkipU = Object.keys(_vinv.skipU).filter(function(k){ return _vinv.skipU[k]; }).length;
         html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">'
           + _btn('⬇ 下載盤點名單(只有暱稱)', 'data-vi-dl="1"', 'rgba(255,255,255,0.08)', '#998', '#eed')
           + _btn('✍ 寫入權狀(老師同意後才按)', 'data-vi-write="1"' + ((R.rulesMissing || _vinv.writing || !nOps) ? ' disabled' : ''), 'rgba(95,208,160,0.22)', '#5fd0a0', '#d8fff0')
-          + '<span style="font-size:13px;color:#cde;">照現在勾選:要寫 <b>' + nStu + '</b> 位、<b>' + nOps + '</b> 項(約 ' + (nStu * 2) + ' 次雲端寫入)</span></div>';
+          + '<span style="font-size:13px;color:#cde;">照現在勾選:要寫 <b>' + nStu + '</b> 位、<b>' + nOps + '</b> 項(約 ' + (nStu * 2) + ' 次雲端寫入)' + (nSkipU ? ('・整個帳號不寫 ' + nSkipU + ' 個') : '') + '</span></div>';
         if(_vinv.done) html += '<div style="margin-top:8px;font-size:14px;color:' + (_vinv.done.err.length ? '#ffcf7a' : '#9fffc0') + ';">' + _esc(_vinv.done.text) + '</div>';
         html += '</div>';
         _cur.uid = ''; _cur.view = null; _cur.core = null;
@@ -20286,7 +20290,7 @@ async function _showAdminStatsPanelImpl(){
       function _vWrite(){
         var R = _vinv.res; if(!R || _vinv.writing) return;
         var jobs = [];
-        R.students.forEach(function(x){ var o = window._lxpsVaultOps({ items: x.items }, _vCatMap(), _vinv.ex[x.uid] || {}); if(o.ops.length) jobs.push({ x: x, ops: o.ops }); });
+        R.students.forEach(function(x){ if(_vinv.skipU[x.uid]) return; var o = window._lxpsVaultOps({ items: x.items }, _vCatMap(), _vinv.ex[x.uid] || {}); if(o.ops.length) jobs.push({ x: x, ops: o.ops }); });   // ★ v5.723.0 整個帳號不寫的跳過
         var nOps = jobs.reduce(function(s, j){ return s + j.ops.length; }, 0);
         if(!jobs.length){ alert('照現在的勾選,沒有要寫的。'); return; }
         _ask('確定把盤點結果寫進權狀嗎?\n\n' + jobs.length + ' 位學生、' + nOps + ' 項(每位 1 份權狀＋1 筆永久紀錄,約 ' + (jobs.length * 2) + ' 次雲端寫入)。\n\n・學生畫面、舊存檔都不會變(第 1 階段只是影子)。\n・寫進去的項目之後只能標「收回」,不能刪;每一筆都有永久紀錄。\n・已經在權狀裡的不會重寫。').then(function(ok){
@@ -20321,6 +20325,75 @@ async function _showAdminStatsPanelImpl(){
         if(c){ _vinv.cats[c] = !!t.checked; _vRender(); return; }
         var e = t.getAttribute && t.getAttribute('data-vi-ex');
         if(e){ var p = e.split('|'); var sx = _vinv.res.students[+p[0]]; if(!sx) return; var key = p.slice(1).join('|'); (_vinv.ex[sx.uid] = _vinv.ex[sx.uid] || {})[key] = !!t.checked; _vRender(); return; }
+        var su = t.getAttribute && t.getAttribute('data-vi-skipu');   // ★ v5.723.0 整個帳號不寫
+        if(su != null){ var sx2 = _vinv.res.students[+su]; if(!sx2) return; _vinv.skipU[sx2.uid] = !!t.checked; _vRender(); return; }
+      });
+      // ★★ v5.723.0 📋 每日比對(根治 1b)★★
+      //   讀全校權狀(每份 1 次讀取),列出學生每天登入自動比對「畫面清單 vs 權狀」有差異的;
+      //   「🔄 照盤點補齊」= 查詢核心重算這位 → 照預設分類補寫(UR 暫扣、老師刪過等「要老師看」的不會補),寫前再問一次。
+      var _vc = { busy:false, res:null, syncing:false, msg:'' };
+      var _vcBtn = document.getElementById('_admin-stuasset-vcmp');
+      function _vcList(arr, nameOf){ arr = Array.isArray(arr) ? arr : []; if(!arr.length) return ''; return arr.slice(0, 20).map(function(k){ return _esc(nameOf ? nameOf(k) : k); }).join('、') + (arr.length >= 20 ? '…' : ''); }
+      function _vcTreName(id){ try{ return (window.TAIWAN_TREASURES && window.TAIWAN_TREASURES[id] && window.TAIWAN_TREASURES[id].name) || id; }catch(_){ return id; } }
+      function _vcRender(){
+        var R = _vc.res; if(!R) return;
+        var bad = R.rows.filter(function(r){ return r.nd || r.rej; });
+        var html = '<div style="padding:10px 12px;background:rgba(40,30,80,0.45);border:2px solid #a898ff;border-radius:10px;">'
+          + '<div style="font-size:17px;font-weight:900;color:#ece8ff;">📋 每日比對(根治 1b・' + _d(R.at) + ')</div>'
+          + '<div style="font-size:14px;color:#dde;margin:6px 0;line-height:1.7;">權狀 <b>' + R.total + '</b> 份' + (R.noBase ? ('(其中 <b>' + R.noBase + '</b> 份還沒做全校盤點,學生端不比對)') : '') + '。學生每天第一次登入會自動比一次「畫面清單」和「權狀」,有差異才回報。'
+          + '<br>回報過的 <b>' + R.rows.length + '</b> 位,現在有差異 <b style="color:' + (bad.length ? '#ffcf7a' : '#9fffc0') + ';">' + bad.length + '</b> 位。'
+          + '<br><span style="color:#aab;">「畫面有、權狀沒有」多半是老師剛發的 UR/UR 券(學生端不寫 UR)或學生端寫入被擋;「權狀有、畫面沒有」可能是被收回或存檔掉了,要查。<br>「🔄 照盤點補齊」會用查詢核心重算這位學生,只補預設分類(UR 暫扣、老師刪過…不會補),寫入前會再問一次。</span></div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">' + _btn('🔁 更新英雄稀有度表(學生寫權狀時規則要查)', 'data-vc-rar="1"', 'rgba(255,255,255,0.08)', '#998', '#eed') + _btn('🔄 重讀', 'data-vc-reload="1"', 'rgba(255,255,255,0.08)', '#998', '#eed') + '</div>';
+        if(_vc.msg) html += '<div style="font-size:14px;color:#ffe9b8;margin:4px 0 8px;">' + _esc(_vc.msg) + '</div>';
+        bad.forEach(function(r){
+          var i = R.rows.indexOf(r);
+          var m = [], x = [];
+          if(r.mh.length) m.push('英雄:' + _vcList(r.mh)); if(r.mt.length) m.push('至寶:' + _vcList(r.mt, _vcTreName)); if(r.mk.length) m.push('券 ' + r.mk.length + ' 張');
+          if(r.xh.length) x.push('英雄:' + _vcList(r.xh)); if(r.xt.length) x.push('至寶:' + _vcList(r.xt, _vcTreName)); if(r.xk.length) x.push('券 ' + r.xk.length + ' 張');
+          html += '<div style="padding:6px 10px;margin:4px 0;background:rgba(0,0,0,0.28);border-radius:8px;font-size:14px;line-height:1.7;">'
+            + '<b style="color:#ece8ff;">' + _esc(r.nm || '(沒暱稱)') + '</b> <span style="color:#aab;">比對 ' + _d(r.at) + '・差異 ' + r.nd + ' 項' + (r.rej ? ('・學生端寫入被擋 ' + r.rej + ' 筆') : '') + (r.q ? ('・還沒送出 ' + r.q + ' 筆') : '') + '</span>'
+            + (m.length ? '<div style="color:#ffcf7a;">畫面有、權狀沒有 ⇒ ' + m.join(';') + '</div>' : '')
+            + (x.length ? '<div style="color:#ff9a9a;">權狀有、畫面沒有 ⇒ ' + x.join(';') + '</div>' : '')
+            + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' + _btn('👤 看這位', 'data-vc-load="' + i + '"', 'rgba(130,190,255,0.15)', '#82beff', '#e6f2ff') + _btn('🔄 照盤點補齊', 'data-vc-sync="' + i + '"' + (_vc.syncing ? ' disabled' : ''), 'rgba(95,208,160,0.18)', '#5fd0a0', '#d8fff0') + '</div></div>';
+        });
+        if(!bad.length) html += '<div style="color:#9fffc0;font-size:14px;">目前沒有學生回報差異。</div>';
+        _cur.uid = ''; _cur.view = null; _cur.core = null;
+        _out.style.display = 'block'; _out.innerHTML = html;
+      }
+      function _vcRun(){
+        if(_vc.busy) return;
+        if(typeof window._gmVaultCmpAll !== 'function'){ alert('每日比對還沒載入,請重新整理(需要 v5.723.0)'); return; }
+        _vc.busy = true; if(_vcBtn) _vcBtn.disabled = true; _vc.msg = '';
+        _cands.style.display = 'none'; _out.style.display = 'block'; _out.innerHTML = '⏳ 讀全校權狀中(只讀)…';
+        // 稀有度表順手確認一次(沒變就不寫;規則沒發布就略過)
+        Promise.resolve(typeof window._gmVaultRaritySync === 'function' ? window._gmVaultRaritySync(false) : null)['catch'](function(){ return null; })
+          .then(function(rr){ if(rr && rr.changed) _vc.msg = '稀有度表已自動更新(UR/SSR 共 ' + rr.n + ' 隻)。'; return window._gmVaultCmpAll(); })
+          .then(function(r){ _vc.res = r; _vcRender(); })
+          ['catch'](function(e){ _out.innerHTML = '<span style="color:#ff8080;">讀取失敗:' + _esc((e && e.code === 'permission-denied') ? '雲端規則還沒發布(要 v5.723.0 那段)' : ((e && e.message) || e)) + '</span>'; })
+          .then(function(){ _vc.busy = false; if(_vcBtn) _vcBtn.disabled = false; });
+      }
+      if(_vcBtn) _vcBtn.addEventListener('click', _vcRun);
+      _out.addEventListener('click', function(ev){
+        var t = ev.target; if(!t || !t.closest) return;
+        if(t.closest('[data-vc-back]')){ _cur.fromVc = false; _cur.uid = null; _cur.view = null; _vcRender(); return; }
+        if(!_vc.res) return;
+        if(t.closest('[data-vc-reload]')){ _vcRun(); return; }
+        if(t.closest('[data-vc-rar]')){
+          Promise.resolve(window._gmVaultRaritySync(false)).then(function(r){ _vc.msg = (r && r.err === 'rules') ? '稀有度表:雲端規則還沒發布。' : ('稀有度表:' + ((r && r.changed) ? '已更新' : '本來就是最新') + '(UR/SSR 共 ' + ((r && r.n) || 0) + ' 隻)。'); _vcRender(); }, function(e){ _vc.msg = '稀有度表更新失敗:' + ((e && e.message) || e); _vcRender(); });
+          return;
+        }
+        var ld = t.closest('[data-vc-load]'); if(ld){ var rr = _vc.res.rows[+ld.getAttribute('data-vc-load')]; if(rr){ _load(rr.uid, rr.nm); _cur.fromVc = true; } return; }
+        var sy = t.closest('[data-vc-sync]'); if(sy && !_vc.syncing){
+          var r2 = _vc.res.rows[+sy.getAttribute('data-vc-sync')]; if(!r2) return;
+          _ask('用查詢核心重算「' + (r2.nm || '這位學生') + '」,照盤點預設分類補寫權狀嗎?\n\n・只補預設會寫的分類(看得到的 UR/SSR、至寶、還沒用的券、舊存檔已用掉的券標已用)。\n・UR 暫扣、老師刪過卻看得到、主檔有畫面沒有…這些「要老師看」的不會補。\n・權狀只會增加或標記,不會刪;會留一筆永久紀錄。').then(function(ok){
+            if(!ok) return;
+            _vc.syncing = true; _vc.msg = '⏳ 補齊中…'; _vcRender();
+            return Promise.resolve(window._gmVaultSyncOne(r2.uid, '每日比對補齊 v5.723.0')).then(function(res){
+              _vc.msg = '「' + (r2.nm || '') + '」補齊完成:寫了 ' + ((res && res.n) || 0) + ' 項' + ((res && res.skip && res.skip.length) ? ('、略過 ' + res.skip.length + ' 項') : '') + '。學生下次登入比對就會更新。';
+            }, function(e){ _vc.msg = '補齊失敗:' + ((e && e.message) || e); });
+          }).then(function(){ _vc.syncing = false; _vcRender(); });
+          return;
+        }
       });
       _cands.addEventListener('click', function(ev){
         var b = ev.target.closest && ev.target.closest('[data-sa-pick]'); if(!b || !_cands._ps) return;
