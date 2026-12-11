@@ -477,7 +477,8 @@ button,input,select,textarea{font-family:inherit}
 .prev{background:#fff7dc;border:2px solid #f0d27a;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}.prev ul{margin:4px 0 0;padding-left:20px}.prev li{margin:2px 0}
 @media (max-width:760px){.pl{grid-template-columns:1fr}.plR{order:-1;position:static}}
 #tutG{position:fixed;z-index:5;top:62px;left:50%;transform:translateX(-50%);width:min(560px,80vw);background:rgba(255,250,235,.95);border:3px solid #ffcc44;border-radius:14px;padding:8px 14px 8px;color:#3a2a10;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;font-size:15px;line-height:1.45}
-#tutG b{display:block;color:#b5520b;font-size:16px}#tutG i{position:absolute;right:10px;top:6px;font-style:normal;font-size:12px;color:#998}
+#modal .tutTip{font-size:14px;background:#fff6d8;border:2px dashed #e6b84a;border-radius:10px;padding:6px 10px;line-height:1.55}
+#tutG b{display:block;color:#b5520b;font-size:16px}#tutG em{display:block;font-style:normal;font-weight:700;color:#2a6a1a;font-size:14px}#tutG i{position:absolute;right:10px;top:6px;font-style:normal;font-size:12px;color:#998}
 #tutG.nw{animation:tgIn .45s cubic-bezier(.2,1.5,.4,1)}@keyframes tgIn{0%{transform:translateX(-50%) scale(.7);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 #sty{position:fixed;inset:0;z-index:40;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:pointer;background:#05080f}
 #sty .sbg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.8) saturate(1.05);animation:sbgIn 1s ease-out}
@@ -514,7 +515,38 @@ button,input,select,textarea{font-family:inherit}
 button.mdone{position:relative;opacity:.5;filter:grayscale(.6);padding-left:30px!important}button.mdone::before{content:'✔';position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#1f7a45;font-weight:900;font-size:18px}
 body.tut #actK{top:156px}
 /* ★ v5.617.0 老師(PC 大螢幕「視窗和文字都太小、左上圖片太小」)：介面依畫面大小整體放大 --uk(1～2.2，以 1280×720 為 1 倍) */
-.hud,#pauseB,#actK,#tutG,#sktip,#joyB,.btn,#bSit,#bGuard,#qbtip,#stg,.sskip{zoom:var(--uk,1)}
+.hud,#pauseB,#actK,#tutG,#sktip,#joyB,.btn,#actPad,#bSit,#bGuard,#qbtip,#stg,.sskip{zoom:var(--uk,1)}
+/* ★ v5.722.0 老師 12-11「右下角操作鈕重新分組」：攻擊在角落最大；動作組(翻滾/防禦/跳)貼著攻擊鍵左邊到上方(深色圓鈕＋青色細框＋白色圖示＋半透明弧形底板)；
+   技能組(E/R/爆發 Q)在外圈、離攻擊鍵遠一點(彩色寶石框，冷卻轉圈保留，爆發最大、能量滿才發光)。只改位置/外觀，不改按鈕功能和觸控判定。 */
+html body #bAtk{width:96px;height:96px;right:24px;bottom:24px}
+html body #bRoll{width:58px;height:58px;right:139px;bottom:43px}
+html body #bGuard{width:58px;height:58px;right:111px;bottom:111px}
+html body #bJump{width:58px;height:58px;right:43px;bottom:139px}
+html body #bS1{width:64px;height:64px;right:225px;bottom:59px}
+html body #bBu{width:80px;height:80px;right:182px;bottom:141px}
+html body #bS2{width:64px;height:64px;right:110px;bottom:212px}
+html body #bItem{right:310px;bottom:24px}
+html body #bAct{right:300px;bottom:200px}
+#actPad{position:fixed;z-index:5;right:72px;bottom:72px;width:136px;height:136px;pointer-events:none;background:radial-gradient(circle at 100% 100%,transparent 0 60px,rgba(8,16,26,.42) 62px 128px,rgba(120,230,255,.32) 129px 131px,transparent 132px)}
+html body #bRoll,html body #bGuard,html body #bJump{background:radial-gradient(circle at 50% 32%,rgba(48,62,82,.94),rgba(12,18,30,.92));border:2px solid rgba(130,232,255,.8);box-shadow:0 2px 6px rgba(0,0,0,.55);color:#fff;font-size:10px;gap:1px}
+html body #bRoll:active,html body #bGuard:active,html body #bJump:active,html body #bRoll.kp,html body #bGuard.kp,html body #bJump.kp{background:radial-gradient(circle at 50% 32%,rgba(70,140,180,.95),rgba(20,50,80,.92));border-color:#bff4ff}
+.btn .aic{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000);pointer-events:none}
+.btn .alb{font-size:10px;line-height:1;pointer-events:none;text-shadow:0 1px 2px #000}
+html body #bS1,html body #bS2,html body #bBu{border-width:3px;box-shadow:0 0 0 2px rgba(10,14,24,.85),0 0 0 4px rgba(255,255,255,.3),inset 0 3px 6px rgba(255,255,255,.38),inset 0 -5px 9px rgba(0,0,0,.38)}
+html body #bBu:not(.rdy){filter:saturate(.5) brightness(.78)}
+html body #bBu.rdy{border-color:#ffe27a;box-shadow:0 0 0 2px rgba(10,14,24,.85),0 0 0 4px #ffd54a,0 0 18px 6px rgba(255,213,74,.75),inset 0 3px 6px rgba(255,255,255,.45);animation:buGlow 1.1s ease-in-out infinite alternate}
+@keyframes buGlow{from{box-shadow:0 0 0 2px rgba(10,14,24,.85),0 0 0 4px #ffd54a,0 0 10px 2px rgba(255,213,74,.55),inset 0 3px 6px rgba(255,255,255,.45)}to{box-shadow:0 0 0 2px rgba(10,14,24,.85),0 0 0 4px #fff0a8,0 0 22px 8px rgba(255,213,74,.85),inset 0 3px 6px rgba(255,255,255,.45)}}
+@media (max-height:520px){
+ html body #bAtk{width:72px;height:72px;right:10px;bottom:10px}
+ html body #bRoll{width:42px;height:42px;right:93px;bottom:25px}
+ html body #bGuard{width:42px;height:42px;right:73px;bottom:73px}
+ html body #bJump{width:42px;height:42px;right:25px;bottom:93px}
+ html body #bS1{width:44px;height:44px;right:152px;bottom:28.5px}
+ html body #bBu{width:54px;height:54px;right:130px;bottom:83px}
+ html body #bS2{width:44px;height:44px;right:92px;bottom:132.6px}
+ html body #bAct{right:215px;bottom:160px}
+ #actPad{right:46px;bottom:46px;width:96px;height:96px;background:radial-gradient(circle at 100% 100%,transparent 0 40px,rgba(8,16,26,.42) 42px 91px,rgba(120,230,255,.32) 92px 94px,transparent 95px)}
+ .btn .aic{width:20px;height:20px}.btn .alb{font-size:9px}}
 #modal .box{zoom:var(--uk,1);width:min(560px,calc(96vw / var(--uk,1)));max-height:calc(92vh / var(--uk,1))}
 #tutG{width:min(560px,calc(80vw / var(--uk,1)))}#modal .box.wide{width:min(1040px,calc(97vw / var(--uk,1)))}
 .bt-cut{zoom:var(--uk,1);width:min(calc(42vw / var(--uk,1)),420px);height:min(calc(56vh / var(--uk,1)),330px)}
@@ -573,12 +605,13 @@ body.tut #actK{top:156px}
 <div id="toast" class="hud"></div>
 <div id="hint" class="hud"></div><button id="helpB" title="操作說明">⌨️ 操作說明</button>
 <div id="joy"><i></i></div><div id="joyB"><i></i></div><div id="sktip"></div><div id="bi"></div><div id="encf"></div>
+<div id="actPad"></div>
 <button class="btn" id="bAtk">攻擊</button>
-<button class="btn" id="bJump">跳</button>
+<button class="btn" id="bJump"><svg class="aic" viewBox="0 0 24 24"><path d="M12 18V5M6.5 10.5 12 5l5.5 5.5M6 21h12"/></svg><span class="alb">跳</span></button>
 <div id="actK"><b>F</b><span></span></div>
 <button class="btn" id="bSit">坐下</button>
-<button class="btn" id="bGuard">防禦</button>
-<button class="btn" id="bRoll">翻滾</button>
+<button class="btn" id="bGuard"><svg class="aic" viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10v-6z"/></svg><span class="alb">防禦</span></button>
+<button class="btn" id="bRoll"><svg class="aic" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M18.5 2.8v4.6h-4.6"/></svg><span class="alb">翻滾</span></button>
 <button class="btn" id="bS1"><span class="cd"></span><i class="ic"></i><b>技1</b><small></small></button>
 <button class="btn" id="bS2"><span class="cd"></span><i class="ic"></i><b>技2</b><small></small></button>
 <button class="btn" id="bBu"><span class="cd"></span><i class="ic"></i><b>爆發</b><small></small></button>
@@ -942,12 +975,15 @@ function genLevel0(seed){
   [[3,3],[3,7]].forEach(([px,py])=>objs.push({k:'plate',...spot(R3,px,py),need:2,on:0,g:R3.i}));
   {const ox=R3.rx*CW,oy=R3.ry*CH;for(let y=4;y<=6;y++)set(ox+CW-1,oy+y,GT)}
   const put=(m,ty,dx,dy)=>{const p=spot(m,dx,dy);ens.push({ty,x:p.x,y:p.y-8,el:false,room:m.i})};
-  put(R1,'slime',6,3);put(R1,'slime',8,7);put(R1,'goblin',9,4);put(R3,'goblin',8,3);put(R3,'bamboo',8,7)}
+  put(R1,'slime',6,3);put(R1,'slime',8,7);put(R1,'goblin',9,4);put(R3,'goblin',8,3);put(R3,'bamboo',8,7);
+  /* ★ v5.722.0 老師 12-11「照建議補強」新手教學：R1 兩個保證掉道具的大草叢、R4 練防禦＋知識之星的小怪、教學寶箱怪、茶農阿伯 */
+  const R4=R_(4,sy);R4.spikes=0;R4.rocks=0;R4.chest=0;R4.kind='tut4';put(R4,'goblin',5,4);put(R4,'goblin',6,7);
+  objs.push({k:'shop',...spot(R4,10,7)});L_TUT={bush:[spot(R1,3,3),spot(R1,4,8)],mim:spot(R4,9,3),r4:R4.i,r1:R1.i}}
  return {t,e,rooms,objs,ens,start,boss,seed,rc,ok,st,vault,vc,vroom,vpos,startXY:{x:(start.rx*CW+6)*T+T/2,y:(start.ry*CH+5)*T+T/2}};
 }
 /* ===== 狀態 ===== */
 let S0=null; // 遊戲狀態
-let TUTL=0,tutPrev=null,grown=null,seedSel=0;   /* 新手教學關／種種子畫面 */
+let TUTL=0,tutPrev=null,grown=null,seedSel=0,L_TUT=null;   /* 新手教學關／種種子畫面 */
 const keys={};let joy={x:0,y:0,on:0,run:0};const press={};
 let paused=true,time=0,blessing={atkMul:1,rollCd:1,rollSta:1,rollSpike:0,regen:0,cdMul:1,enMul:1,burn:0,hpMul:1,crit:0,switchBlast:0,quizHeal:0,coinMul:1,chantMul:1};
 let assist=false,subject='自然',leader='sword',teamK=['sword','bball','flute','track'];
@@ -1132,7 +1168,7 @@ function fx(o){S0.fx.push(Object.assign({t:0},o));if(S0.fx.length>MZQ_FX[MZQ])S0
 function toast(s,ms){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,ms||1800)}
 function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(isP)d=Math.min(d,CTRL_P_MAX);if(ent.boss)d*=.5;return d}if(ty==='invinc')return rounds*INV_R;return rounds*R}
 function addSt(ent,ty,rounds,isP,extra){
- if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<MIM_EV){mimMiss(ent);return false}}
+ if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<(ent.mimT?.3:MIM_EV)){mimMiss(ent);return false}}
  if(S0.team&&S0.team.includes(ent)&&DEBUFF.includes(ty)){const hx=ent===hero()?S0.x:null;
   if(ent.st.pure||ent.st.awaken){if(hx!==null)addTxt(S0.x,S0.y-100,'免疫不利','#9fe8ff');return false}if(b4Pure(ent,ty))return false;
   if(ent.k==='mjj'&&Math.random()<.6){if(hx!==null)addTxt(S0.x,S0.y-100,'魔尊血脈：抵抗','#ff5050');return false}
@@ -1201,8 +1237,9 @@ function killEnemy(e){if(e.mimV&&!e.mimDone){if(!(e.hp>=1))e.hp=1;mimBeg(e);retu
  try{lvGain(e)}catch(_){}   /* ★ v5.700.0 幻境等級經驗 */
  if(e.boss){bossDefeated(e);return}
  plantOnKill(e);mzRespQ(e);
- let c=e.vault?60:e.ty==='mimic'?100:e.el?20:3+Math.floor(Math.random()*4);c=Math.round(c*blessing.coinMul*evCoin());S0.coins+=c;addTxt(e.x,e.y-40,'+'+c+' 竹葉幣','#ffe27a');S0.en=Math.min(10,S0.en+.3*blessing.enMul);
+ let c=e.vault?60:e.mimT?(e.mimRes>1?40:20):e.ty==='mimic'?100:e.el?20:3+Math.floor(Math.random()*4);c=Math.round(c*blessing.coinMul*evCoin());S0.coins+=c;addTxt(e.x,e.y-40,'+'+c+' 竹葉幣','#ffe27a');S0.en=Math.min(10,S0.en+.3*blessing.enMul);
  if(e.vault){if(!S0.vault.seed&&Math.random()<.15){S0.vault.seed=1;gainSeed('寶物庫的寶箱怪',3)}}
+ else if(e.mimT&&S0.tut){tutMimPrize(e)}
  else if(e.ty==='mimic'){S0.F.mimic++;gainSeed('寶箱怪',e.mimRes>1?3:2);mzMimicPrize(e)}else if(!e.rsp&&Math.random()<(e.el?SEED_P.elite:SEED_P.mob))gainSeed(e.el?'精英怪':e.d.n)
  {if(e.el||e.ty==='mimic'||Math.random()<.06*(EVT==='harvest'?2.5:1))dropGI(randQI(),e.x+(Math.random()*30-15),e.y+12)}
  if(e.el){L.objs.push({k:'chest',rar:1,x:e.x,y:e.y,lock:0});toast('精英倒下，掉出銀箱！')}}
@@ -1210,6 +1247,7 @@ function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=
  if(!o.dot&&(S0.iv>0||(S0.roll>0&&!S0.rollNoIv)||h.st.invinc)){if(S0.roll>0&&!S0.rollNoIv){addTxt(S0.x,S0.y-70,'閃避！','#9ef');advSfx('sfx-evade',.7);S0.dodgeN=(S0.dodgeN||0)+1};return}
  if(!o.dot&&h.k==='drama'&&Math.random()<.25){healE(h,amt,1);addTxt(S0.x,S0.y-100,'吃苦：變回血','#a8ff9f');return}
  const shOn=!!h.st.shield;
+ if(!o.dot&&S0.guard&&S0.tut&&!S0.tut.blk){S0.tut.blk=1;setTimeout(()=>toast(time-S0.guardT0<.2?'🌟 完美防禦！剛舉盾就擋下，太厲害了！':'🛡 擋下來了！傷害變很少。剛被打的瞬間才舉盾＝完美防禦！',2600),50)}
  if(!o.dot&&S0.guard){if(time-S0.guardT0<.2){addTxt(S0.x,S0.y-96,'完美防禦！','#9ff',1);sfx('parry');hitStop=Math.max(hitStop,.12);S0.en=Math.min(10,S0.en+1);return}amt*=.3;sfx('block');addTxt(S0.x,S0.y-96,'防禦','#9fd0ff')}
  let a=amt;if(assist)a*=.6;if(!o.dot&&S0.sweat>0){a*=1.3;addTxt(S0.x,S0.y-118,'破綻！','#ff5a4a')}{const eb=h.eqB;if(eb&&!o.dot){if(eb.dodge&&Math.random()<Math.min(.4,eb.dodge/100)){addTxt(S0.x,S0.y-70,'閃避！','#9ef');return}if(eb.dr)a*=1-Math.min(.5,eb.dr/100)}}if(src&&src.boss&&!o.dot){if(!h.d.melee)a*=.75;if(src.tired)a*=1-.06*src.tired;if(src.fitD)a/=Math.sqrt(src.fitD)}if(src&&!o.dot){if(src.gh!==undefined||src.d)a*=highBonus(src.gh||0,(src.d&&src.d.fly)?(src.gh||0):S0.gh);const bk=isBack(src.x,src.y,S0.x,S0.y,heroFaceV());if(bk){a*=BACK_MUL;addTxt(S0.x,S0.y-112,'背擊！','#ff6b3c')}{const po={pierce:src.pierce||0};if(blkRoll(h,1,bk,po)){a*=.5;addTxt(S0.x,S0.y-94,'格擋','#9fd0ff');advSfx('sfx-guard',.65)}}}if(!o.dot&&h.st.dr)a*=1-(h.st.dr.v||.1);a=mzIn(h,a,o,src);if(a>0)a=b3In(h,a,o,src);if(a>0)a=b4In(h,a,o,src);if(a<=0)return;
  if(!o.dot&&h.k==='mjj'&&time>(h.mjT||0)){h.mjT=time+R;a*=.85;S0.en=Math.min(10,S0.en+2);h.mjStack=Math.min(.5,(h.mjStack||0)+.1);addTxt(S0.x,S0.y-130,'魔皇鬥氣 攻擊+'+Math.round(h.mjStack*100)+'%','#ff5050')}
@@ -2102,7 +2140,7 @@ const QB=[null,null,null];let qbFullT=0;
 function dropGI(k,x,y,vx,vy){if(L.gi&&L.gi.length>40)L.gi.shift();(L.gi=L.gi||[]).push({k,x,y,vx:vx||0,vy:vy||0,cd:vx||vy?1.2:.4,t:0})}
 function tickGI(dt){if(!L.gi)return;for(let i=L.gi.length-1;i>=0;i--){const g=L.gi[i];g.t+=dt;g.cd-=dt;if(g.vx||g.vy){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(!solid(tAt(nx,ny),1,1)){g.x=nx;g.y=ny}else{g.vx=g.vy=0}g.vx*=Math.pow(.05,dt);g.vy*=Math.pow(.05,dt);if(Math.hypot(g.vx,g.vy)<8)g.vx=g.vy=0}
   if(g.cd<=0&&dist(g.x,g.y,S0.x,S0.y)<34&&S0.air<=0){const j=QB.indexOf(null);if(j<0){if(time>qbFullT){qbFullT=time+2;toast('快捷欄滿了！先把一格拖到外面丟掉，才撿得起'+QI[g.k].n)}continue}
-   QB[j]=g.k;L.gi.splice(i,1);sfx('coin');addTxt(S0.x,S0.y-80,'撿到 '+QI[g.k].n,'#ffe27a');qbRender()}}}
+   QB[j]=g.k;L.gi.splice(i,1);sfx('coin');if(S0.tut)S0.tut.gi=1;addTxt(S0.x,S0.y-80,'撿到 '+QI[g.k].n,'#ffe27a');qbRender()}}}
 function drawGI(){if(!L.gi)return;L.gi.forEach(g=>{if(Math.abs(g.x-S0.x)>VW/SC||Math.abs(g.y-S0.y)>VH/SC)return;const y=g.y-hAt(g.x,g.y-6)*12,b=Math.sin(g.t*4)*3;shadow(g.x,y,12);ctx.globalAlpha=.35+.15*Math.sin(g.t*5);ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(g.x,y-14+b,16,0,7);ctx.fill();ctx.globalAlpha=1;const qm=QIM[g.k];if(qm&&qm.complete&&qm.naturalWidth){const s=30/Math.max(qm.naturalWidth,qm.naturalHeight),w=qm.naturalWidth*s,hh=qm.naturalHeight*s;ctx.drawImage(qm,g.x-w/2,y-14+b-hh/2,w,hh)}else{ctx.font='22px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(QI[g.k].ic,g.x,y-14+b);ctx.textBaseline='alphabetic'}})}
 function useQ(i){const k=QB[i];if(!k||!S0||paused)return;const h=hero();if(!h.alive)return;
  if(k==='hp')healE(h,h.mh*.25,1);else if(k==='en'){S0.en=Math.min(10,S0.en+2);addTxt(S0.x,S0.y-90,'能量 +2','#4fd2ff')}else if(k==='sh'){h.st.shield={t:15,v:Math.round(h.mh*.2)};addTxt(S0.x,S0.y-90,'護盾','#9fd0ff')}else if(k==='pet')summonPet(30,1);else if(k==='sta'){staGain(h,60,'耐力 +60');advSfx('sfx-recharge',.5)}else if(k==='stah'){h.st.staUp={t:30};addTxt(S0.x,S0.y-90,'耐力回復 ×2（30 秒）','#ffe066');advSfx('sfx-recharge',.5)}
@@ -2187,7 +2225,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.719.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.722.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2391,7 +2429,7 @@ function pickBlessing(rar,after,title){const pool=BL.slice().sort(()=>Math.rando
 /* ===== 商店、道具 ===== */
 function openShop(back){back=back||closeModal;const it=[{k:'small',im:'hp',n:'小補血藥水（回 30% 血）',p:30},{k:'big',im:'big',n:'大補血藥水（回 60% 血）',p:60},{k:'energy',im:'en',n:'能量藥水（能量 +5）',p:50},{k:'stamina',im:'staj',n:'活力果汁（耐力回滿、10 秒不耗耐力）',p:40},{k:'bless',n:'祝福三選一（普通）',p:120},{k:'hint',n:'💡 答題提示卡（答題時刪掉一個錯的選項）',p:50},{k:'map',n:'🗺️ 點亮整張小地圖',p:100,lim:!!S0.mapRev},{k:'rev',n:'💖 全隊復活（倒下的隊友回 50% 血）',p:150,lim:!S0.team.some(t=>!t.alive)}];   /* ★ v5.719.0 老師 12-11：竹葉幣花錢處(提示卡/點亮地圖/全隊復活；祝福重抽在祝福視窗裡 80) */
  const draw=()=>{showModal(`<h2>茶農阿伯的小攤</h2><div class="npc"><img src="img/o_farmer.webp" alt=""><div class="say">「小英雄，辛苦啦！用竹葉幣換點好東西，繼續加油喔！」<br>${icI('leaf')} 你有 <b>${S0.coins}</b> 竹葉幣</div></div><div class="ch">${it.map((x,i)=>`<button data-i="${i}" ${S0.coins<x.p||x.lim?'disabled style="opacity:.5"':''}>${x.im?icI(x.im,'big2')+' ':x.k==='seed'?icI('seed','big2')+' ':''}${x.n}　<b style="float:right">${icI('leaf')}${x.p}</b></button>`).join('')}</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>`,true);
-  $('mOk').onclick=back;$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<x.p||x.lim)return;if(x.k==='seed')weekBuyAdd();S0.coins-=x.p;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
+  $('mOk').onclick=back;$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<x.p||x.lim)return;if(x.k==='seed')weekBuyAdd();S0.coins-=x.p;if(S0.tut)S0.tut.buy=1;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
 function openItems(){if(paused)return;const I=S0.inv;const list=[];if(I.small)list.push(['small',icI('hp','big2')+' 小補血藥水 ×'+I.small]);if(I.big)list.push(['big',icI('big','big2')+' 大補血藥水 ×'+I.big]);if(I.energy)list.push(['energy',icI('en','big2')+' 能量藥水 ×'+I.energy]);if(I.stamina)list.push(['stamina',icI('staj','big2')+' 活力果汁 ×'+I.stamina+'（耐力回滿、10 秒不耗耐力）']);I.scroll.forEach((s,i)=>list.push(['sc'+i,icI('scroll','big2')+' 法寶卷軸：'+SCN[s]]));if(I.feather&&S0.team.some(t=>!t.alive))list.push(['feather',icI('feather','big2')+' 奇蹟復活羽毛 ×'+I.feather+'（詠唱 5 秒救回倒下的隊友）']);
  showModal(`<h2>道具</h2>${list.length?'':'<p>還沒有道具喔！開寶箱、逛小攤就能拿到。</p>'}<div class="ch">${list.map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join('')}</div>${I.feather?`<p>奇蹟復活羽毛 ×${I.feather}（隊友倒下時可在這裡使用，要詠唱 5 秒；全隊最後一人倒下時會自動使用）</p>`:''}<div class="row"><button class="mb pri" id="mOk">關閉</button></div>`,true);
  $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,h=hero();
@@ -2533,15 +2571,15 @@ function endBattle(kind){const B=S0.bt;if(!B)return;S0.bt=null;S0.tele.length=0;
    小怪瞬間全滅；BOSS 不會被秒殺，但扣最大 HP 的 25%(這下可以打倒 BOSS，無敵中也有效)。答錯星星就消失。 */
 const STAR_FIRST=[10,18],STAR_NEXT=[24,36],STAR_LIFE=15;   /* ★ 12-08 戰鬥中知識之星掉少一點 */
 const starRnd=(a)=>a[0]+Math.random()*(a[1]-a[0]);
-function starTick(B,dt){if(B.starT===undefined)B.starT=starRnd(STAR_FIRST);
+function starTick(B,dt){if(B.starT===undefined)B.starT=S0.tut&&S0.tut.st===5&&!S0.tut.star?2.5:starRnd(STAR_FIRST);if(S0.tut&&S0.tut.st===5&&!S0.tut.star&&!B.star&&B.starT>4)B.starT=4;   /* ★ v5.722.0 教學第 6 步保證掉知識之星 */
  const s=B.star;
  if(!s){B.starT-=dt;if(B.starT<=0){B.starT=starRnd(STAR_NEXT);starDrop(B)}return}
  s.t+=dt;if(s.t>STAR_LIFE){B.star=null;fx({k:'poof',x:s.x,y:s.y-20,c:'#ffe27a'});return}
  if(s.t>s.fall&&!S0.dead&&S0.roll<=0&&dist(S0.x,S0.y,s.x,s.y)<40&&S0.z<30){B.star=null;starEat(B)}}
-function starDrop(B){for(let i=0;i<40;i++){const a=Math.random()*6.283,d=60+Math.random()*(B.r-120),x=B.x+Math.cos(a)*d,y=B.y+Math.sin(a)*d;
+function starDrop(B){const tN=S0.tut&&!S0.tut.star,ox=tN?S0.x:B.x,oy=tN?S0.y:B.y;for(let i=0;i<40;i++){const a=Math.random()*6.283,d=tN?90+Math.random()*120:60+Math.random()*(B.r-120),x=ox+Math.cos(a)*d,y=oy+Math.sin(a)*d;
   if(solid(tAt(x,y),0,0)||solid(tAt(x+18,y),0,0)||solid(tAt(x-18,y),0,0)||solid(tAt(x,y-18),0,0)||inVault(y)!==inVault(S0.y))continue;
   B.star={x,y,t:0,fall:.9};advSfx('sfx-fantasy',.55);addTxt(x,y-120,'知識之星！','#ffe27a',1);return}}
-function starEat(B){S0.starN=(S0.starN||0)+1;advSfx('sfx-goddess',.7);hitStop=Math.max(hitStop,.15);
+function starEat(B){S0.starN=(S0.starN||0)+1;if(S0.tut)S0.tut.star=1;advSfx('sfx-goddess',.7);hitStop=Math.max(hitStop,.15);
  quiz.hint='答對就能施展「知識就是力量」！';quiz(1,'⭐ 知識之星',1,ok=>{quiz.hint=null;if(!S0||S0.dead)return;if(ok)knowPower();else toast('答錯了，知識之星飛走了…下次再接再厲！',2000)})}
 function knowPower(){const B=S0.bt;
  const o=document.createElement('div');o.className='kpow';o.innerHTML='<i></i><b>知識就是力量！</b>';document.body.appendChild(o);setTimeout(()=>o.remove(),2200);
@@ -2910,6 +2948,7 @@ function brkVis(q,x0,y0,x1,y1){return q.x>x0*T-80&&q.x<(x1+1)*T+80&&q.y>y0*T-60&
 function brkGround(x0,y0,x1,y1){if(!L.brk)return;for(const q of L.brk)if(!q.gone&&q.z==='s'&&brkVis(q,x0,y0,x1,y1))brkDraw(q)}
 function brkPush(list,x0,y0,x1,y1){if(!L.brk)return;for(const q of L.brk)if(!q.gone&&q.z!=='s'&&brkVis(q,x0,y0,x1,y1))list.push({y:q.y,f:()=>brkDraw(q)})}
 function brkDraw(q){const im=oImg(q.k);if(!im)return;const w=q.s,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(NAT_SH,q.x-w*.45,q.y-w*.12,w*.9,w*.24);
+ if(q.tut){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(time*5);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(q.x,q.y-w*.05,w*.62,w*.26,0,0,7);ctx.fill();ctx.restore()}   /* ★ v5.722.0 教學草叢發光 */
  ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
 function brkC(q){return {x:q.x,y:q.y-q.s*.3}}
 function brkNear(x,y,r){if(!L||!L.brk)return null;let b=null,bd=r;for(const q of L.brk){if(q.gone)continue;const c=brkC(q),d=Math.hypot(c.x-x,c.y-y+10);if(d<bd){bd=d;b=q}}return b}
@@ -2920,6 +2959,7 @@ function brkBreak(q){if(q.gone)return;q.gone=1;(S0.brkG||(S0.brkG={}))[q.id]=1;c
  fx({k:'brk',x:c.x,y:c.y,c:cl,n:q.z==='b'?12:q.z==='m'?9:6,sz,life:.75,sd:q.id});fx({k:'poof',x:c.x,y:c.y,c:cl[0]});brkSnd(q.mt,q.x,q.z);
  const rm=roomOf(q.x,q.y),okR=!(rm&&(rm.kind==='boss'||rm.kind==='vault'));
  if(okR&&!S0.tut&&!S0.brkMim&&!S0.bt&&Math.random()<BRK_MIM){S0.brkMim=1;mkMimic(q.x,q.y,'哇！草叢裡躲著寶箱怪！');return}
+ if(q.tut&&S0.tut){dropGI(q.id%2?'sta':'hp',q.x,q.y+6,(Math.random()-.5)*80,40);return}
  if(okR&&Math.random()<(BRK_P[q.z]||.1))dropGI(randQI(),q.x,q.y+6,(Math.random()-.5)*140,(Math.random()-.5)*90)}
 let BRK_ST=0;const BRK_NB={};
 function brkSnd(mt,x,z){if(!sndOn)return;const now=performance.now();if(now-BRK_ST<55)return;if(!sndSlot())return;BRK_ST=now;
@@ -2961,9 +3001,9 @@ function qStreak(ok){if(!S0)return;if(!ok){S0.qStr=0;return}S0.qStr=(S0.qStr||0)
 /* ★ v5.719.0 3 座解謎石台全解 → 解謎大師加碼：果實 25%(全部第一次就解開 50%)、秘林種子 50%(可到 ★3)；寶物庫也同時打開 */
 function pzAllCheck(){const ps=L.objs.filter(o=>o.k==='pz');if(!ps.length||S0.pzMaster||ps.some(o=>!o.done))return;S0.pzMaster=1;const perfect=ps.every(o=>!o.fail);let t='🏅 解謎大師！3 座石台全部解開'+(perfect?'（全部第一次就解開）':'')+'，寶物庫的門也打開了';if(Math.random()<(perfect?.5:.25)){S0.F.fruit++;t+='；得到【超越極限果實】'}setTimeout(()=>banner('🏅 解謎大師',t),3200);if(Math.random()<.5)setTimeout(()=>gainSeed('解謎大師',3),1800)}
 function mkMimic(x,y,msg){const e=spawnEnemy('mimic',x,y,0,null);e.awake=1;e.flee=1e9;e.room=-1;e.mimV=1;e.mh=e.hp=MIM_HP;const rm=roomOf(x,y);e.mimR=rm?rm.i:-1;
- fx({k:'ring',x,y:y-20,r:60,c:'#ffd54a'});toast(msg+'牠會一直逃、70% 閃避，每下只扣 1，打到剩 1 會求饒！',3000);return e}
+ fx({k:'ring',x,y:y-20,r:60,c:'#ffd54a'});if(msg)toast(msg+'牠會一直逃、70% 閃避，每下只扣 1，打到剩 1 會求饒！',3000);return e}
 function mimMiss(e){if(e.missT&&time<e.missT)return;e.missT=time+.25;addTxt(e.x+(Math.random()*24-12),e.y-e.d.h-8,'閃避！','#9fe8ff')}
-function mimHit(e,o){if(e.beg||e.mimDone||e.hp<=1)return 0;if(Math.random()<MIM_EV){mimMiss(e);return 0}
+function mimHit(e,o){if(e.beg||e.mimDone||e.hp<=1)return 0;if(Math.random()<(e.mimT?.3:MIM_EV)){mimMiss(e);return 0}
  e.hp=Math.max(1,e.hp-1);e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.2});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'HP -1','#fff',1);try{hitSnd(e,o)}catch(err){}
  if(e.hp<=1)mimBeg(e);return 1}
 function mimRect(e){const m=e.mimR>=0?L.rooms[e.mimR]:null;if(!m)return null;return {x0:(m.rx*CW+1.2)*T,y0:(m.ry*CH+1.5)*T,x1:((m.rx+1)*CW-1.2)*T,y1:((m.ry+1)*CH-1)*T}}
@@ -2971,10 +3011,10 @@ function mimAI(e,dt){if(e.beg||e.mimDone)return;const d=dist(e.x,e.y,S0.x,S0.y);
  const w=Math.sin(time*2+e.bob)*.6,ca=Math.cos(w),sa=Math.sin(w);let vx=ax*ca-ay*sa,vy=ax*sa+ay*ca;const Rr=mimRect(e);
  if(Rr){const cx=(Rr.x0+Rr.x1)/2,cy=(Rr.y0+Rr.y1)/2,ex=Math.max(0,Math.max(Rr.x0+T*1.5-e.x,e.x-(Rr.x1-T*1.5)))/(T*1.5),ey=Math.max(0,Math.max(Rr.y0+T*1.5-e.y,e.y-(Rr.y1-T*1.5)))/(T*1.5),k=Math.min(1,Math.max(ex,ey));
   if(k>0){const tx=cx-e.x,ty=cy-e.y,tl=Math.hypot(tx,ty)||1;vx=vx*(1-k)+tx/tl*k*1.3;vy=vy*(1-k)+ty/tl*k*1.3;const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl}}
- const sp=(d<520?MIM_SPD:MIM_SPD*.45)*dt,px=e.x,py=e.y;stepE(e,vx*sp,vy*sp);if(Rr){e.x=Math.max(Rr.x0,Math.min(Rr.x1,e.x));e.y=Math.max(Rr.y0,Math.min(Rr.y1,e.y));if(blockedE(e.x,e.y,0,14)){e.x=px;e.y=py}}
+ const sp=(d<520?MIM_SPD:MIM_SPD*.45)*(e.mimT?.5:1)*dt,px=e.x,py=e.y;stepE(e,vx*sp,vy*sp);if(Rr){e.x=Math.max(Rr.x0,Math.min(Rr.x1,e.x));e.y=Math.max(Rr.y0,Math.min(Rr.y1,e.y));if(blockedE(e.x,e.y,0,14)){e.x=px;e.y=py}}
  if(Math.abs(vx)>.2)e.face=vx>0?1:-1}
 function mimBeg(e){if(e.beg||e.mimDone)return;e.beg=1;e.hp=1;e.st={};addTxt(e.x,e.y-e.d.h-30,'🙏 饒了我吧！','#ffe066',1);fx({k:'ring',x:e.x,y:e.y-30,r:70,c:'#ffe066'});try{advSfx('sfx-gentle',.6)}catch(err){}
- S0.sched.push({t:.6,f:()=>{if(!S0||e.mimDone)return;quiz.hint='答對：獎勵翻倍（裝備升一階）／答錯：只拿一半（裝備降一階）';quiz.wrongTxt='寶箱怪趁機溜走一半寶物…';
+ S0.sched.push({t:.6,f:()=>{if(!S0||e.mimDone)return;quiz.hint=e.mimT?'教學示範：正式迷宮答對＝獎勵翻倍、答錯＝只拿一半':'答對：獎勵翻倍（裝備升一階）／答錯：只拿一半（裝備降一階）';quiz.wrongTxt='寶箱怪趁機溜走一半寶物…';
   quiz(1,'🙏 寶箱怪求饒：「考你一題，放我一馬！」',1,ok=>{quiz.hint='';quiz.wrongTxt='';e.mimRes=ok?2:.5;e.mimDone=1;e.beg=0;e.hp=1;killEnemy(e)})}})}
 
 function mzMimicPrize(e){if(e.mimRes>1&&Math.random()<.2){S0.F.fruit++;setTimeout(()=>toast('🍑 寶箱怪還吐出一顆【超越極限果實】！（正式獎勵）',3000),2400)}const mul=e.mimRes||1,tier=mul>1?'boss':mul<1?'silver':'gold',kc=Math.round((MIM_KC[0]+Math.random()*(MIM_KC[1]-MIM_KC[0]))*mul/10)*10;S0.F.kc+=kc;let g=null;try{g=gearDrop(tier)}catch(err){}
@@ -3560,31 +3600,55 @@ function tutDone(){if(PAY){try{const i=BR.info();if(!('dream' in i))return true;
 function tutRestore(){TUTL=0;if(tutPrev){teamK=tutPrev.teamK;leader=tutPrev.leader;tutPrev=null}const g=$('tutG');if(g)g.remove();document.body.classList.remove('tut');const s=$('svR');if(s)s.style.display=''}
 function tutIntro(){let seen=0;try{seen=localStorage.getItem('mzrg_story')==='1'}catch(e){}
  if(!seen)return story(STORY_IN,()=>{try{localStorage.setItem('mzrg_story','1')}catch(e){}tutStart()},1);
- showModal('<h2>🎓 新手教學關</h2><div class="npc"><img src="img/m_cat.webp" alt=""><div class="say">先完成新手教學，學會打怪、解謎、地板機關，打倒九尾空貓怪，就能拿到<b>幻境種子</b>，解鎖自由探索！</div></div><div class="row">'+(BR?'<button class="mb" id="tX">↩ 回到冒險</button>':'')+'<button class="mb" id="tR">再看一次劇情</button><button class="mb pri" id="tGo">▶ 開始新手教學</button></div>',false);
+ showModal('<h2>🎓 新手教學關</h2><div class="npc"><img src="img/m_cat.webp" alt=""><div class="say">先完成新手教學，學會打怪、防禦、解謎、地板機關、寶箱怪和買東西，打倒九尾空貓怪，就能拿到<b>幻境種子</b>，解鎖自由探索！</div></div><div class="row">'+(BR?'<button class="mb" id="tX">↩ 回到冒險</button>':'')+'<button class="mb" id="tR">再看一次劇情</button><button class="mb pri" id="tGo">▶ 開始新手教學</button></div>',false);
  if($('tX'))$('tX').onclick=()=>{try{BR.close()}catch(e){}};$('tR').onclick=()=>story(STORY_IN,tutStart,1);$('tGo').onclick=tutStart}
 function tutStart(){if(!tutPrev)tutPrev={teamK:teamK.slice(),leader};TUTL=1;teamK=TUT4.slice();leader='archer';planted=null;grown=null;
  $('load').style.display='flex';$('load').textContent='英雄準備中…';
- heroLoad(teamK).then(()=>{$('load').style.display='none';newRun();S0.tut={st:0,orbs:[],ot:3};S0.vault.done=1;S0.puz='quiz';
+ heroLoad(teamK).then(()=>{$('load').style.display='none';newRun();S0.tut={st:0,orbs:[],ot:3};S0.vault.done=1;S0.puz='quiz';L.tutX=L_TUT;tutBush();
   const sy=L.start.ry;L.tutR=[0,1,2,3,4,5].map(x=>sy*RW+x);
   S0.ens.forEach(e=>{e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6});
   buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};const s=$('svR');if(s)s.style.display='none';
   tutorial(()=>{tutShow();toast('新手教學開始！照著上面的提示走',2400)})})}
 const TUTS=[['🚶 第 1 步：走走看','試試移動、跳、翻滾！往右邊的路走，去下一個房間。'],
  ['⚔ 第 2 步：打倒小怪','靠近怪物就會開戰，隊友會自動跟著打。試試技能！點畫面上的隊友（或按 1～4）可以換人操作。'],
- ['📜 第 3 步：解謎開寶箱','到「知識石碑」按互動（F）答題拿竹葉鑰匙；再解開右邊的解謎石台，它會送你寶箱裡的寶物。'],
- ['🔘 第 4 步：地板機關','這兩塊地板要 2 個人同時踩住！自己站上一塊，到另一塊旁按互動（F）派隊友去踩，就會打開右邊的木柵門。'],
- ['🐱 第 5 步：挑戰 BOSS','用竹葉鑰匙打開 BOSS 門，挑戰九尾空貓怪！'],
+ ['🌿 第 3 步：打破草叢','打一打發光的大草叢，會掉出道具！走過去就撿起來，按 B（手機按「道具」）可以看道具。'],
+ ['📜 第 4 步：解謎開寶箱','到「知識石碑」按互動（F）答題拿竹葉鑰匙；再解開右邊的解謎石台，它會送你寶箱裡的寶物。'],
+ ['🔘 第 5 步：地板機關','這兩塊地板要 2 個人同時踩住！自己站上一塊，到另一塊旁按互動（F）派隊友去踩，就會打開右邊的木柵門。'],
+ ['🛡 第 6 步：防禦＋知識之星','小怪要打你時按「防禦」（右鍵／L）擋下來！戰鬥中會掉⭐知識之星，吃掉答對＝小怪全滅！'],
+ ['🎁 第 7 步：寶箱怪','小寶箱怪跳出來了！牠會閃、會逃，每下只扣 1。打到剩 1 血，牠會求饒考你一題！'],
+ ['🛒 第 8 步：茶農阿伯','走到茶農阿伯旁按互動（F），用竹葉幣買一樣東西，例如小補血藥水。'],
+ ['🐱 第 9 步：挑戰 BOSS','用竹葉鑰匙打開 BOSS 門，挑戰九尾空貓怪！'],
  ['✨ 吃光球！','BOSS 戰中會冒出發光的光球，跑過去吃掉，就能對九尾空貓怪造成超大傷害！']];
 function tutShow(){let g=$('tutG');document.body.classList.toggle('tut',!!(S0&&S0.tut));if(!S0||!S0.tut){if(g)g.remove();return}if(!g){g=document.createElement('div');g.id='tutG';document.body.appendChild(g)}
- const s=TUTS[S0.tut.st];g.innerHTML='<b>'+s[0]+'</b><span>'+s[1]+'</span><i>'+(S0.tut.st+1)+' / 6</i>';g.classList.remove('nw');void g.offsetWidth;g.classList.add('nw')}
-function tutTick(dt){const tt=S0.tut,rm=roomOf(S0.x,S0.y),rx=rm?rm.rx:0;let s=tt.st;
+ const tt=S0.tut,s=TUTS[tt.st];g.innerHTML='<b>'+s[0]+'</b><span>'+s[1]+'</span>'+(tt.st===5?'<em>'+(tt.blk?'✅':'⬜')+' 防禦擋一次　'+(tt.star?'✅':'⬜')+' 吃知識之星</em>':'')+'<i>'+(tt.st+1)+' / '+TUTS.length+'</i>';g.classList.remove('nw');void g.offsetWidth;g.classList.add('nw')}
+function tutTick(dt){const tt=S0.tut,rm=roomOf(S0.x,S0.y),rx=rm?rm.rx:0,X=L.tutX||{};let s=tt.st;
  if(s===0&&rx>=1)s=1;
  if(s===1&&!S0.ens.some(e=>e.hp>0&&e.room===L.tutR[1]))s=2;
- if(s===2&&S0.key&&L.objs.some(o=>o.k==='pz'&&o.done))s=3;
- if(s===3&&L.objs.some(o=>o.k==='plate'&&o.done))s=4;
- if(s===4&&S0.boss)s=5;
- if(s!==tt.st){tt.st=s;tutShow();[0,70,140].forEach(d=>setTimeout(()=>typeBlip('',.05),d))}
- if(s===5&&S0.boss&&S0.boss.hp>0&&!S0.bossDone)orbTick(dt)}
+ if(s===2&&tt.gi)s=3;
+ if(s===3&&S0.key&&L.objs.some(o=>o.k==='pz'&&o.done))s=4;
+ if(s===4&&L.objs.some(o=>o.k==='plate'&&o.done))s=5;
+ if(s===5&&tt.blk&&tt.star&&!S0.bt)s=6;
+ if(s===6&&tt.mim)s=7;
+ if(s===7&&tt.buy)s=8;
+ if(s===8&&S0.boss)s=9;
+ if(s!==tt.st){tt.st=s;tutShow();[0,70,140].forEach(d=>setTimeout(()=>typeBlip('',.05),d));
+  if(s===3)toast('撿到道具會放進下面的快捷欄，點一下就能用；按 B（手機按「道具」）可以看道具說明！',3200);
+  if(s===7&&S0.coins<60){S0.coins=60;toast('🍃 茶農阿伯：「教學送你 60 竹葉幣，來買點東西吧！」',3000)}
+  if(s===8)toast('🚪 木柵門打開了！往右走去 BOSS 門吧！',2600)}
+ const sk=(tt.blk?1:0)+(tt.star?2:0);if(sk!==tt.sk){tt.sk=sk;if(s===5)tutShow()}
+ tutGate(s<8);
+ /* 第 6 步：R4 的小怪打完了但還沒擋到/沒吃到星 → 再來一隻，直到學會 */
+ if(s===5&&rx===4&&!S0.bt&&!S0.ens.some(e=>e.hp>0&&e.room===X.r4&&!e.mimV)){tt.rsp=(tt.rsp||0)+dt;if(tt.rsp>1.6){tt.rsp=0;const a=Math.random()*6.283;for(let k=0;k<12;k++){const x=S0.x+Math.cos(a+k*.52)*230,y=S0.y+Math.sin(a+k*.52)*160;if(solid(tAt(x,y),0,0)||(roomOf(x,y)||{}).rx!==4)continue;const e=spawnEnemy('goblin',x,y,0,X.r4);e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6;e.awake=1;fx({k:'poof',x,y:y-20,c:'#fff'});toast(tt.blk?'再來一隻！這次記得吃⭐知識之星！':'再來一隻！牠要打你時按防禦擋下來！',2400);break}}}else tt.rsp=0;
+ /* 第 7 步：教學寶箱怪 */
+ if(s===6&&!tt.mimS&&rx===4&&!S0.bt&&X.mim){tt.mimS=1;tutMimic(X.mim.x,X.mim.y)}
+ if(s===9&&S0.boss&&S0.boss.hp>0&&!S0.bossDone)orbTick(dt)}
+/* ★ v5.722.0 教學 R4 出口木柵：學完防禦/寶箱怪/商店才打開（地板機關會打開全圖木柵，所以每格都重設） */
+function tutGate(on){const X=L.tutX;if(!X||X.r4==null)return;if(!X.go){const m=L.rooms[X.r4],ox=m.rx*CW,oy=m.ry*CH;X.go={};for(let y=1;y<CH-1;y++){const i=(oy+y)*WW+ox+CW-1;if(L.t[i]===G||L.t[i]===P_||L.t[i]===GT)X.go[i]=L.t[i]===GT?G:L.t[i]}}
+ for(const k in X.go){const i=+k;if(on){if(L.t[i]!==GT){const px=(i%WW+.5)*T,py=(Math.floor(i/WW)+.5)*T;if(Math.abs(px-S0.x)>T||Math.abs(py-S0.y)>T*1.2)L.t[i]=GT}}else if(L.t[i]===GT)L.t[i]=X.go[k]}}
+function tutBush(){const X=L.tutX;if(!X||!L.brk)return;X.bush.forEach((p,k)=>{L.brk.push({k:'n_bush',x:p.x,y:p.y+T*.35,s:T*1.25,f:k===1,ph:k*2,id:L.brk.length,z:'b',mt:'p',tut:1})})}
+function tutMimic(x,y){const e=mkMimic(x,y,'');e.mimT=1;e.mh=e.hp=12;toast('🎁 草叢後面跳出小寶箱怪！牠會閃、會逃，每下只扣 1，打到剩 1 血會求饒！',3400);return e}
+function tutMimPrize(e){const ok=e.mimRes>1;S0.tut.mim=1;addTxt(e.x,e.y-70,ok?'答對！':'答錯…','#ffe27a',1);
+ setTimeout(()=>toast(ok?'🎉 答對了！正式迷宮裡答對＝獎勵翻倍、裝備升一階！（教學關只送竹葉幣）':'答錯了…正式迷宮裡只留下一半獎勵、裝備降一階。（教學關只送竹葉幣）',3800),300)}
 /* 光球：BOSS 戰每 5 秒冒一顆(最多 2 顆、12 秒後消失)；上場的英雄碰到＝光之一擊，扣 BOSS 最大血量 12% */
 const ORB_IM=new Image();ORB_IM.src='../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp';
 function orbTick(dt){const tt=S0.tut,b=L.boss,e=S0.boss;tt.ot-=dt;
@@ -3600,7 +3664,7 @@ function drawOrbs(){for(const o of S0.tut.orbs){const k=Math.min(1,o.t*3),f=o.t>
 function tutFail(){S0.dead=1;setTimeout(()=>{showModal('<h2>大家都累倒了…</h2><p class="cheer">沒關係！教學關可以一直重來。多翻滾躲紅圈、記得吃光球！</p><div class="row"><button class="mb pri" id="mOk">再挑戰一次！</button></div>',false);$('mOk').onclick=tutStart},700)}
 function tutEnd(){S0.won=1;const g=$('tutG');if(g)g.remove();
  story(STORY_END,()=>{const fin=()=>{tutRestore();try{saveOpt()}catch(e){}
-   showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
+   showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><p class="tutTip">📌 正式迷宮有 <b>12 分鐘倒數</b>，可以按 ⏸ 暫停或存檔離開；時間到會被送出迷宮。<br>🔓 寶物庫要解開 <b>3 座解謎石台</b>才會打開；🔥 連續答對 3 題，下一個寶箱會升一階！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
   if(PAY&&BR.tutDone){Promise.race([Promise.resolve().then(()=>BR.tutDone()),new Promise(r=>setTimeout(r,8000))]).then(fin,fin)}else{try{localStorage.setItem('mzrg_dream','1')}catch(e){}fin()}})}
 /* ★ v5.617.0 老師：對白改成經典 RPG 逐字「嗶嗶」打字聲（程式合成、音量小、說話的人音高不同；跳過／快轉就停，翻頁不再播攻擊音效） */
 const BLIP_F={'':[620,'triangle'],sword:[880,'square'],fmage:[1050,'square'],guard:[600,'square'],priest:[980,'triangle'],cat:[1250,'square']};
@@ -3762,7 +3826,7 @@ document.addEventListener('visibilitychange',()=>{try{if(document.hidden){try{st
 buildTiles();
 $('svB').addEventListener('click',e=>{e.stopPropagation();mzSaveExit()});$('endB').addEventListener('click',e=>{e.stopPropagation();mzEndConfirm(0)});
 loadImgs(()=>{useAiTiles();$('load').style.display='none';if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');title();requestAnimationFrame(step)});
-window.__mz={formation,fmFocusSet:k=>{fmFocus=k},get HD(){return HD},BLK,openChest,bossDefeated,kcRoll,get hs(){return [hitStop,shake]},get S(){return S0},get L(){return L},get cam(){return cam},camPos:()=>camPos(),newRun,genLevel,spawnEnemy,dmgEnemy,hurtHero,isBack,hero:()=>hero(),blkRate,blkRoll,reviveSkill,QB,dropGI,useQ,throwQ,spdB,cdOf,recOf,get gi(){return L.gi},SK,useSkill,useBurst,setTeam:a=>{teamK=a.slice()},get teamK(){return teamK},switchTo:(i)=>switchTo(i,1),addSt,get time(){return time},brkHit,brkBreak,killEnemy,openPause,mzSave,mzLoadSave,mzRestore,mzRespTick,mzSnap,mkMimic,qStreak,pzAllCheck,openShop,pickBlessing,quiz,closeModal,buildTeamHud,doAttack};
+window.__mz={formation,fmFocusSet:k=>{fmFocus=k},get HD(){return HD},BLK,openChest,bossDefeated,kcRoll,get hs(){return [hitStop,shake]},get S(){return S0},get L(){return L},get cam(){return cam},camPos:()=>camPos(),newRun,genLevel,spawnEnemy,dmgEnemy,hurtHero,isBack,hero:()=>hero(),blkRate,blkRoll,reviveSkill,QB,dropGI,useQ,throwQ,spdB,cdOf,recOf,get gi(){return L.gi},SK,useSkill,useBurst,setTeam:a=>{teamK=a.slice()},get teamK(){return teamK},switchTo:(i)=>switchTo(i,1),addSt,get time(){return time},brkHit,brkBreak,killEnemy,openPause,mzSave,mzLoadSave,mzRestore,mzRespTick,mzSnap,mkMimic,qStreak,pzAllCheck,openShop,pickBlessing,quiz,closeModal,buildTeamHud,doAttack,tutStart,startBattle,enterBoss,get QDB(){return QDB},get TCW(){return [T,CW,CH]}};
 }
 </script>
 </body>
