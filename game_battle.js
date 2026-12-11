@@ -5977,10 +5977,12 @@ function _codexPlayHeroAnim(name, url){
     v.onerror = function(){ if(!_retryRaw()) _failNotice(); };
     ov.appendChild(v);
     try{ if(window._lxpsBvWhiteOut) window._lxpsBvWhiteOut(v, ov); }catch(_eWo){}   /* ★ v5.496.0 最後 0.3 秒飛白 */
+    var _cdVc = { stop: function(){} };   /* ★ v5.745.0 圖鑑欣賞也播爆發語音＋台詞字幕(同戰鬥 window._lxpsBvVoice;按 ✕ 才 stop) */
+    try{ if(window._lxpsBvVoice) _cdVc = window._lxpsBvVoice.attach(_rawUrl, v, ov); }catch(_eCdVc){}
     var _x = document.createElement('div');
     _x.textContent = '✕';
     _x.style.cssText = 'position:absolute;right:12px;top:12px;z-index:32;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.6);border:2px solid rgba(255,255,255,0.7);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;';
-    _x.onclick = function(ev){ try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){} try{ playSfx('sfx-cancel',0.4); }catch(_){} _close(); };
+    _x.onclick = function(ev){ try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){} try{ playSfx('sfx-cancel',0.4); }catch(_){} try{ _cdVc.stop(); }catch(_){} _close(); };
     ov.appendChild(_x);
     // ★ v5.66.0 — 「載入中」提示:影片還沒出第一幀時蓋在黑底上,學生不會誤以為當機。
     //   playing 事件觸發即移除;雙版文案(鐵律 1.232)。
@@ -20914,6 +20916,183 @@ window._bvApplyBgmVol = function(v){
   }catch(_){}
 };
 
+/* ════════════════════════════════════════════════════════════════════════
+ * ★★ v5.745.0(暫定・老師 12-11「爆發影片加語音」「語音出現的同時,爆發影片下方也出現台詞,有日文就顯示日文大字
+ *     (中文翻譯在日文下方第二行)」「所有語音都這樣做」「聲音設定可以開關語音」)★★
+ *
+ * window._lxpsBvVoice.attach(影片網址, <video>, 影片外框) → 回傳 { stop() }
+ *   ・資料:burst_voice_db.js 的 window._BURST_VOICE_DB(本段只有播放邏輯,台詞一句都不寫死在這裡)。
+ *   ・用「影片網址」反查是哪位英雄的哪一支影片(原版 burst / 異性版 alt / 皮膚 skins / 技能影片 skill),
+ *     戰鬥爆發(_playBurstVideo)與圖鑑欣賞(_codexPlayHeroAnim)共用,影片表加新英雄不用動這裡。
+ *   ・時機:影片真的開始播(playing)才出聲＋出字幕;聲音放完再停 0.8 秒才淡出(影片先結束字幕也照樣停完)。
+ *     按「跳過」= 呼叫 stop():聲音立刻停、字幕快速淡出。
+ *   ・字幕:日文台詞 ⇒ 第一行日文大字＋第二行小一點的中文;中文台詞 ⇒ 一行中文大字;ja/zh 都空 ⇒ 不出字幕。
+ *     放在影片外框底部(跳過鈕上方),只蓋影片下緣、不擋臉;字級依影片外框寬度縮放,手機/平板/電腦同比例。
+ *   ・音量:跟「音效音量」走(音效靜音 = 語音靜音);影音設定「🗣️ 語音開關」關掉 = 不出聲
+ *     (老師 12-11 裁定:字幕一起關;_LXPS_VOICE_SUB_WHEN_OFF = true 可改回關語音仍顯示字幕)。
+ *   ・聲音被瀏覽器擋(極少見)⇒ 字幕照樣出現,不影響戰鬥。任何例外都吞掉,絕不卡爆發流程。
+ * 緊急關閉:window._LXPS_BV_VOICE_OFF = true ⇒ 整段不作用(回到沒有語音字幕的舊樣子)。
+ * ════════════════════════════════════════════════════════════════════════ */
+window._lxpsVoiceOff = false;            /* 玩家「🗣️ 語音開關」(settings.voiceOff,跟著帳號雲端同步) */
+window._LXPS_VOICE_SUB_WHEN_OFF = false; /* 語音關掉時字幕要不要照樣顯示(老師 12-11 裁定「字幕一起關」⇒ false) */
+window._lxpsBvVoice = (function(){
+  var NO = { stop: function(){} };
+  function _find(url){
+    try{
+      var db = window._BURST_VOICE_DB; if(!db || !url) return null;
+      var bv = window._BURST_VIDEO_DB || {}, sv = window._SKILL_VIDEO_DB || {}, n, e, k;
+      for(n in bv){
+        e = bv[n]; if(!e || !db[n]) continue;
+        if(e.url === url) return db[n].burst || null;
+        if(e.altUrl === url) return db[n].alt || null;
+        if(e.skinUrls){ for(k in e.skinUrls){ if(e.skinUrls[k] === url) return (db[n].skins && db[n].skins.hasOwnProperty(k)) ? db[n].skins[k] : (db[n].burst || null); } }
+      }
+      for(n in sv){ e = sv[n]; if(e && e.url === url && db[n]) return db[n].skill || null; }
+    }catch(_){}
+    return null;
+  }
+  function _style(){
+    if(document.getElementById('_bv-sub-style')) return;
+    var st = document.createElement('style'); st.id = '_bv-sub-style';
+    st.textContent =
+      '#_bv-sub{position:fixed;z-index:10470;pointer-events:none;display:flex;flex-direction:column;align-items:center;'+
+      'justify-content:flex-end;text-align:center;opacity:0;transition:opacity .25s ease;box-sizing:border-box;'+
+      'font-family:"M PLUS Rounded 1c","Noto Sans JP","Noto Sans TC",sans-serif;}'+
+      '#_bv-sub.on{opacity:1;}#_bv-sub.out{opacity:0;transition:opacity .45s ease;}'+
+      '#_bv-sub .l1,#_bv-sub .l2{white-space:nowrap;max-width:100%;}#_bv-sub .wrap{white-space:normal;}'+
+      '#_bv-sub .l1{font-weight:900;color:#fff;line-height:1.15;letter-spacing:.02em;'+
+      '-webkit-text-stroke:.09em #1a0b2e;paint-order:stroke fill;'+
+      'text-shadow:0 0 .12em #000,0 .06em .05em #000,0 0 .45em rgba(255,140,40,.85);}'+
+      '#_bv-sub .l1.ja{color:#fff6d6;}'+
+      '#_bv-sub .l2{font-weight:800;color:#fff;line-height:1.2;margin-top:.25em;'+
+      '-webkit-text-stroke:.08em #10081c;paint-order:stroke fill;text-shadow:0 0 .14em #000,0 .05em .05em #000;}'+
+      '#_bv-sub .in{animation:_bvSubPop .28s cubic-bezier(.2,1.6,.4,1) both;}'+
+      '@keyframes _bvSubPop{0%{transform:scale(1.35);opacity:0;}100%{transform:scale(1);opacity:1;}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  /* 依「字數」決定字級:一行塞得下就用大字,塞不下才縮(長句最少縮到 0.62 倍,再長就換行) */
+  function _fit(text, base, wDesign){
+    var n = 0; for(var i = 0; i < text.length; i++){ var c = text.charCodeAt(i); n += (c < 0x2E80) ? 0.55 : 1; }
+    var f = Math.min(base, (wDesign * 0.92) / Math.max(1, n));
+    return Math.max(base * 0.62, f);
+  }
+  function attach(url, video, box){
+    try{
+      if(window._LXPS_BV_VOICE_OFF) return NO;
+      var it = _find(url); if(!it) return NO;
+      var off = !!window._lxpsVoiceOff;
+      var showSub = !!(it.ja || it.zh) && (!off || window._LXPS_VOICE_SUB_WHEN_OFF === true);
+      var a = null;
+      if(!off && it.file){
+        try{
+          a = new Audio(it.file); a.preload = 'auto';
+          try{ a.load(); }catch(_){}
+        }catch(_eA){ a = null; }
+      }
+      if(!a && !showSub) return NO;
+      var sub = null, placeId = null, hideId = null, started = false, stopped = false, placed = false, W = 600;
+      var place = function(){
+        try{
+          if(!sub) return;
+          /* 影片外框量不到(還沒顯示/被藏起來):從沒對準過就先藏字幕(不讓它跑到左上角);
+             對準過之後影片收掉 ⇒ 字幕留在最後位置停完 */
+          var r = (box && box.parentNode) ? box.getBoundingClientRect() : null;
+          if(!(r && r.width > 0 && r.height > 0)){ if(!placed) sub.style.visibility = 'hidden'; return; }
+          placed = true; sub.style.visibility = '';
+          var s = r.width / W;   /* 字幕以 600 設計寬排版,跟影片外框同比例縮放;底邊在影片底部往上 64(跳過鈕上方) */
+          sub.style.left = r.left + 'px'; sub.style.width = W + 'px';
+          sub.style.top = (r.bottom - 64 * s) + 'px'; sub.style.transform = 'translateY(-100%) scale(' + s + ')';
+          sub.style.transformOrigin = '0 100%';
+        }catch(_){}
+      };
+      var end = function(fast){
+        if(stopped) return; stopped = true;
+        try{ if(hideId){ clearTimeout(hideId); hideId = null; } }catch(_){}
+        if(sub){
+          var el = sub; sub = null;
+          try{ el.classList.add('out'); if(fast) el.style.transition = 'opacity .2s ease'; }catch(_){}
+          setTimeout(function(){ try{ if(placeId){ clearInterval(placeId); placeId = null; } if(el.parentNode) el.parentNode.removeChild(el); }catch(_){} }, fast ? 220 : 480);
+        } else { try{ if(placeId){ clearInterval(placeId); placeId = null; } }catch(_){} }
+      };
+      var holdUntil = function(ms){ try{ if(hideId) clearTimeout(hideId); hideId = setTimeout(function(){ end(false); }, ms); }catch(_){} };
+      var start = function(){
+        if(started || stopped) return; started = true;
+        if(showSub){
+          try{
+            _style();
+            var old = document.getElementById('_bv-sub'); if(old && old.parentNode) old.parentNode.removeChild(old);
+            sub = document.createElement('div'); sub.id = '_bv-sub'; sub.setAttribute('data-lxps-no-pczoom', '1');
+            var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+            var h = '';
+            if(it.ja){
+              h += '<div class="l1 ja in" style="font-size:' + _fit(it.ja, 50, W).toFixed(1) + 'px">' + esc(it.ja) + '</div>';
+              if(it.zh) h += '<div class="l2 in" style="font-size:' + _fit(it.zh, 30, W).toFixed(1) + 'px">' + esc(it.zh) + '</div>';
+            } else {
+              h += '<div class="l1 in" style="font-size:' + _fit(it.zh, 50, W).toFixed(1) + 'px">' + esc(it.zh) + '</div>';
+            }
+            sub.innerHTML = h;
+            sub.style.padding = '0 16px';
+            document.body.appendChild(sub);
+            /* 實際量字寬:一行放不下就逐步縮字(最小 0.6 倍),還是放不下才允許換行 */
+            try{
+              var ls = sub.querySelectorAll('.l1,.l2');
+              for(var li = 0; li < ls.length; li++){
+                var el = ls[li], fs = parseFloat(el.style.fontSize) || 40, min = fs * 0.6, lim = W - 36, g = 0;
+                while(el.scrollWidth > lim && fs > min && g++ < 30){ fs = fs * 0.94; el.style.fontSize = fs.toFixed(1) + 'px'; }
+                if(el.scrollWidth > lim) el.classList.add('wrap');
+              }
+            }catch(_eF){}
+            place(); placeId = setInterval(place, 200);
+            requestAnimationFrame(function(){ try{ if(sub) sub.classList.add('on'); }catch(_){} });
+          }catch(_eS){ sub = null; }
+        }
+        /* 字幕停留:有聲音 ⇒ 聲音結束＋0.8 秒;沒聲音/播不出來 ⇒ 2.8 秒(約一句台詞＋停頓) */
+        holdUntil(3600);
+        if(a){
+          try{
+            var u = (typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1, m = false;
+            try{ m = !!_sfxMuted; }catch(_eM){ m = false; }
+            a.volume = Math.max(0, Math.min(1, m ? 0 : u));
+            a.onended = function(){ holdUntil(800); };
+            var p = a.play();
+            if(p && p.catch) p.catch(function(){ holdUntil(2800); });
+          }catch(_eP){ holdUntil(2800); }
+        }
+      };
+      try{
+        if(video && video.addEventListener){
+          if(!video.paused && video.currentTime > 0) start();
+          else video.addEventListener('playing', start);
+        } else start();
+      }catch(_eV){}
+      return {
+        stop: function(){ try{ if(a){ a.pause(); a.src = ''; } }catch(_){} end(true); },
+        start: start
+      };
+    }catch(_){ return NO; }
+  }
+  return { attach: attach, find: _find };
+})();
+window._lxpsVoiceSyncBtn = function(){
+  try{
+    var b = document.getElementById('ctrl-voice'), t = document.getElementById('ctrl-voice-tip');
+    if(!b) return;
+    var off = !!window._lxpsVoiceOff;
+    if(b.firstChild && b.firstChild.nodeType === 3) b.firstChild.nodeValue = off ? '🔇' : '🗣️';
+    if(t) t.textContent = off ? '語音已關閉(點一下開啟)' : '語音開啟中(點一下關閉)';
+    b.style.opacity = off ? '0.65' : '';
+  }catch(_){}
+};
+window._lxpsVoiceToggle = function(){
+  window._lxpsVoiceOff = !window._lxpsVoiceOff;
+  window._lxpsVoiceSyncBtn();
+  try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+  try{
+    _showInGameToast(window._lxpsVoiceOff ? '🔇 已關閉英雄語音' + (window._LXPS_VOICE_SUB_WHEN_OFF === true ? '(台詞字幕照樣顯示)' : '和台詞字幕')
+                                          : '🗣️ 已開啟英雄語音', window._lxpsVoiceOff ? '#ffaa44' : '#66ddaa', 2800);
+  }catch(_){}
+};
+
 /* ══════════════════════════════════════════════════════════════════════════════
  * ★★ v5.227.0（老師：「每天第一次進入冒險模式的關卡主頁時，彈出一個確認視窗在畫面中央，
  *     確認『遊戲中所有的過場動畫和爆發技能動畫是否要關閉？』保持開啟／全部關閉／不再詢問
@@ -21144,12 +21323,14 @@ function _playBurstVideo(url, onEnd){
     v.onerror = function(){ if(!_retryRaw()) _cleanup(); };
     ov.appendChild(v);
     try{ window._lxpsBvWhiteOut(v, ov); }catch(_eWo){}   /* ★ v5.496.0 最後 0.3 秒飛白 */
+    var _bvVc = { stop: function(){} };   /* ★ v5.745.0 爆發語音＋台詞字幕(window._lxpsBvVoice;跳過鈕才 stop,影片自然結束讓字幕停完) */
+    try{ if(window._lxpsBvVoice) _bvVc = window._lxpsBvVoice.attach(_rawUrl, v, ov); }catch(_eVc){}
     // ★ v4.33.0(任務2)— 跳過鈕:點擊即收影片並直接進入 GIF 特效+傷害數字(=走同一 _cleanup)。
     try{
       var _skip = document.createElement('div');
       _skip.id = '_bv-skip';
       _skip.textContent = '跳過 ⏭';
-      _skip.onclick = function(ev){ try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){} _cleanup(); };
+      _skip.onclick = function(ev){ try{ if(ev){ ev.stopPropagation(); ev.preventDefault(); } }catch(_){} try{ _bvVc.stop(); }catch(_){} _cleanup(); };
       ov.appendChild(_skip);
     }catch(_eSkip){}
     /* ★ v5.639.0(老師 12-09「爆發影片要在最上層,不要被全螢幕色光遮罩蓋住」)

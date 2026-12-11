@@ -1,0 +1,43 @@
+/*
+ * burst_voice_db.js — 爆發語音＋字幕資料表(★ v5.745.0 暫定・老師 12-11「爆發影片加語音、語音出現時影片下方顯示台詞;
+ *   有日文就日文大字、中文翻譯在第二行」「所有語音都這樣做」「聲音設定可以開關語音」)
+ *
+ * 【一位英雄一筆】 '英雄名(=_BURST_VIDEO_DB 的鍵)': { 欄位: { file, ja, zh } }
+ *   burst  = 原版爆發影片(_BURST_VIDEO_DB[名].url)播放時的語音
+ *   skill  = 特定技能影片(_SKILL_VIDEO_DB[名].url,如魔劍姬「神魔滅斬」)播放時的語音
+ *   alt    = 異性版影片(_BURST_VIDEO_DB[名].altUrl)播放時的語音(異性皮膚用異性聲音;沒填 ⇒ 異性版不出聲、不出字幕)
+ *   skins  = { 皮膚id: {file,ja,zh} } 皮膚專屬影片(skinUrls)的語音;沒填該皮膚 ⇒ 沿用 burst
+ *   file   = 語音檔(voice/burst/ 底下,mp3 24kHz 64k,長度 ≤ 3 秒)
+ *   ja     = 日文台詞(說日文的英雄才填;有填 ⇒ 字幕第一行日文大字、第二行中文翻譯)
+ *   zh     = 中文台詞/翻譯(只有 zh ⇒ 字幕只有一行中文大字)
+ *   ja、zh 都空 ⇒ 只播聲音不出字幕(例如只有叫聲的角色)
+ * 播放程式在 game_battle.js 的 window._lxpsBvVoice(爆發影片 _playBurstVideo、圖鑑欣賞 _codexPlayHeroAnim 共用);
+ * 本檔只放資料,新增英雄語音 = 加一筆＋放 mp3,不用改程式。
+ */
+window._BURST_VOICE_DB = {
+  "孫悟空": { burst:{ file:'voice/burst/wukong.mp3', ja:"", zh:"俺老孫來也！大鬧天宮！" } },
+  "關羽": { burst:{ file:'voice/burst/guanyu.mp3', ja:"", zh:"斬！青龍偃月，武聖降臨！" } },
+  "天照大神": { burst:{ file:'voice/burst/amaterasu.mp3', ja:"もう闇は怖くない――エイチュウ！", zh:"不用再怕黑暗了——永晝！" } },
+  "藝天使．克雷爾": { burst:{ file:'voice/burst/ur1.mp3', ja:"描くよ！アマノイロドリ、ハカイとサイセイ！", zh:"我來畫！天界彩繪，毀滅與重生！" } },
+  "魔劍姬‧伊莉雅": { burst:{ file:'voice/burst/ur2.mp3', ja:"跪きなさい――マソンカクセイ！", zh:"跪下吧——魔尊覺醒！" }, skill:{ file:'voice/burst/iliya2.mp3', ja:"シンマメツザン！", zh:"神魔滅斬！" } },
+  "主神奧汀": { burst:{ file:'voice/burst/ur3.mp3', ja:"我が後ろに立て――ラグナロク！", zh:"站到我身後——諸神的黃昏！" } },
+  "究極神兵": { burst:{ file:'voice/burst/ur4.mp3', ja:"護りの決意――テンキュウレッコウ！", zh:"守護的決心——天穹裂光！" } },
+  "月讀大神": { burst:{ file:'voice/burst/ur5.mp3', ja:"我が刃は外れぬ――トコヨ！", zh:"我的刀鋒從不落空——永夜！" } },
+  "媽祖": { burst:{ file:'voice/burst/ur6.mp3', ja:"", zh:"別怕風浪！聖母護世！" } },
+  "鄭成功": { burst:{ file:'voice/burst/ur7.mp3', ja:"", zh:"全軍出航！鹿耳門大捷！" } },
+  "哪吒": { burst:{ file:'voice/burst/cn01.mp3', ja:"", zh:"風火輪，起！蓮華滅世！" } },
+  "姜子牙": { burst:{ file:'voice/burst/cn02.mp3', ja:"", zh:"姜太公在此！封神台，眾神歸位！" } },
+  "牛魔王": { burst:{ file:'voice/burst/cn03.mp3', ja:"", zh:"老牛來也！牛魔真火，焚天蹄！" } },
+  "呂布": { burst:{ file:'voice/burst/cn04.mp3', ja:"", zh:"擋我者，敗！無雙，戟舞八方！" } },
+  "蚩尤": { burst:{ file:'voice/burst/cn05.mp3', ja:"", zh:"我是戰爭本身！涿鹿風暴！" } },
+  "諸葛亮": { burst:{ file:'voice/burst/cn06.mp3', ja:"", zh:"萬事俱備！借東風，火燒赤壁！" } },
+  "楊戩": { burst:{ file:'voice/burst/cn07.mp3', ja:"", zh:"天眼之下，無所遁形！開天神斧！" } },
+  "劉備": { burst:{ file:'voice/burst/cn08.mp3', ja:"", zh:"兄弟們！桃園結義，三英同心！" } },
+  "張飛": { burst:{ file:'voice/burst/cn09.mp3', ja:"", zh:"燕人張翼德在此！喝斷長坂橋！" } },
+  "趙雲": { burst:{ file:'voice/burst/cn10.mp3', ja:"", zh:"吾乃趙子龍！長坂龍吟！" } },
+  "唐三藏": { burst:{ file:'voice/burst/cn11.mp3', ja:"", zh:"阿彌陀佛……萬佛朝宗。" } },
+  "豬八戒": { burst:{ file:'voice/burst/cn12.mp3', ja:"", zh:"吃飽啦！天蓬元帥，銀河翻浪！" } },
+  "沙悟淨": { burst:{ file:'voice/burst/cn13.mp3', ja:"", zh:"交給我吧！流沙河，降妖九珠！" } },
+  "妲己": { burst:{ file:'voice/burst/cn14.mp3', ja:"", zh:"傾國傾城！九尾燎原！" } },
+  "曹操": { burst:{ file:'voice/burst/cn15.mp3', ja:"", zh:"天下歸我！火燒烏巢！" } }
+};

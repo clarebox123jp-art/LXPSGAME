@@ -29939,6 +29939,7 @@ function _buildSafeData() {
                 fxOff: !!window._lxpsFxOff,
                 fxAsk: (window._lxpsFxAsk === false) ? false : true,
                 fxAskedDay: String(window._lxpsFxAskedDay || ''),
+                voiceOff: !!window._lxpsVoiceOff,   /* ★ v5.745.0 英雄爆發語音開關(老師「聲音設定可以開關語音」) */
                 /* ★ v5.429.0(老師「玩家可在影音設定勾選最愛封面圖…此設定存到雲端,不管在哪個裝置開都會讀取到」)—
                    coverFav  = 最愛封面 key 陣列(空陣列 = 全部隨機);coverMode = 關卡選擇頁右側 'img' 封面 / 'txt' 文字說明。
                    邏輯在 index.html 檔尾 #lxps-cover-js(window._lxpsCover)。 */
@@ -31721,6 +31722,11 @@ function _applySafeData(raw) {
       if(typeof data.settings.fxAskedDay === 'string') window._lxpsFxAskedDay = data.settings.fxAskedDay;
       if(typeof window._lxpsFxSyncBtn === 'function') window._lxpsFxSyncBtn();
     }catch(_eFx){}
+    /* ★ v5.745.0 語音開關(跨裝置同步;舊存檔沒有這欄 ⇒ 不動,維持開啟) */
+    try{
+      if(typeof data.settings.voiceOff === 'boolean') window._lxpsVoiceOff = data.settings.voiceOff;
+      if(typeof window._lxpsVoiceSyncBtn === 'function') window._lxpsVoiceSyncBtn();
+    }catch(_eVo){}
     /* ★ v5.429.0 最愛封面圖/關卡封面模式(跨裝置同步;舊存檔沒有這兩欄 ⇒ 不動,維持全部隨機＋文字說明) */
     try{
       if(window._lxpsCover && typeof window._lxpsCover.fromCloud === 'function') window._lxpsCover.fromCloud(data.settings.coverFav, data.settings.coverMode);
