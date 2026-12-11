@@ -363,12 +363,35 @@ body.touch #qb{left:50%}
 #btGain.on{opacity:1;visibility:visible;transform:none}
 #btGain .t{font-weight:900;color:#ffe066;font-size:15px;margin-bottom:2px}
 #btGain b{color:#ffe9a0}#btGain small{opacity:.8;font-size:11px}#btGain .ici{width:18px;height:18px;vertical-align:-4px}
-#bagB{position:fixed;z-index:7;left:12px;bottom:52px;padding:6px 12px;border-radius:16px;border:2px solid #ffcc44;background:rgba(20,30,50,.82);color:#fff;font-size:13px;font-weight:700;cursor:pointer;zoom:var(--uk,1)}
-#bagB small{margin-left:6px;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:5px;padding:0 4px;vertical-align:1px}
-body.touch #bagB small{display:none}
-body.touch #bagB{bottom:196px}
 body.touch #btGain{bottom:240px}
 html body #bItem{display:none!important}
+/* ★ 構想 B 第一批(收納) 老師 12-11「迷宮介面精簡選B。探索時還要顯示 坐下」：目標＋委託合成「📜 任務」小卡、隊友列表變窄、存檔/結束收進暫停、數字移到道具列上方、物品包放進道具列、說明/回報改小圖示、電腦版也有坐下鈕 */
+html body #quest,html body #wqL,html body #svR,html body #qbtip{display:none!important}
+#taskC{position:fixed;z-index:7;width:200px;padding:5px 9px 6px;border-radius:12px;background:rgba(14,22,36,.74);border:1.5px solid rgba(255,204,68,.75);color:#fff;font-size:12.5px;line-height:1.45;text-align:left;cursor:pointer;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
+#taskC.hud{z-index:8}#taskC .h{color:#ffe066;font-weight:800;font-size:12px}
+#taskC .n{font-weight:700}
+#taskC .s{font-size:11.5px;opacity:.85}
+#taskC .x{margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.25);font-size:12px}
+#taskC .x .t{color:#ffe066;font-weight:700;margin-top:3px}
+#taskC .x .d{opacity:.5;text-decoration:line-through}
+#taskC .x .v{color:#9fe3ff}
+#taskC .x em{font-style:normal;color:#9fe39a}
+html body #team .slot{width:96px}html body #team .slot .tn{display:none}
+#qb #inv{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;font-size:12px;line-height:1.3;padding:3px 10px;border-radius:12px;background:rgba(14,22,36,.72);border:1.5px solid rgba(255,204,68,.6);text-shadow:none;pointer-events:none;text-align:center}
+#qb #inv br{display:none}#qb #inv .ici{width:16px;height:16px;vertical-align:-3px}
+#bagB{position:relative;width:56px;height:56px;padding:0;border-radius:12px;border:2px solid #ffcc44;background:rgba(60,42,10,.72);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;line-height:1}
+#bagB b{font-size:25px;line-height:1}#bagB span{font-size:10px;font-weight:700;margin-top:2px}
+#bagB small{position:absolute;left:3px;top:2px;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:4px;padding:0 3px;line-height:13px;font-weight:800}
+body.touch #bagB small{display:none}
+#helpB{font-size:0!important;width:34px;height:34px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}#helpB::after{content:'?';font-size:18px;font-weight:900}
+#bugB{font-size:0!important;padding:3px 8px!important}#bugB::after{content:'🐞';font-size:15px}
+html body:not(.touch) #bSit{display:flex!important;left:calc(50% + 178px);bottom:14px;width:52px;height:52px;font-size:13px}
+html body:not(.touch) #bSit::after{content:'G';position:absolute;right:-4px;top:-6px;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:5px;padding:0 4px;line-height:14px}
+#btGain{bottom:56px}
+@media (max-width:1060px){#bagB{width:50px;height:50px}#bagB b{font-size:22px}}
+@media (max-height:520px) and (max-width:700px){html body.touch #qb{left:50%;gap:4px}html body.touch #qb .qs{width:44px;height:44px;font-size:21px}html body #bagB{width:42px;height:42px}}
+@media (max-height:520px){html body #banner{top:30px}}
+@media (max-height:520px){#taskC{width:178px;font-size:11.5px;padding:4px 8px 5px}#qb #inv{bottom:56px;font-size:11px;padding:2px 8px}body.touch #btGain{bottom:auto;top:86px;left:8px;font-size:12px;line-height:1.45}#bagB{width:46px;height:46px}#bagB b{font-size:20px}#bagB span{font-size:9px}}
 #mbox .bagT{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}
 #mbox .bagT button{flex:1;max-width:150px;padding:7px 6px;border-radius:12px;border:2px solid #c9b37a;background:#fff8e6;font-weight:700;font-size:14px;cursor:pointer;color:#5a4320}
 #mbox .bagT button.on{background:linear-gradient(#ffe27a,#ffc93c);border-color:#b8860b;color:#3a2a00}
@@ -378,7 +401,7 @@ html body #bItem{display:none!important}
 #mbox .bagR{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:#fff8e6;border:1px solid #ecd9a8;margin:5px 0}
 #mbox .bagR b{display:block;color:#3a2a10}#mbox .bagR em{font-style:normal;font-size:12px;color:#2e7d32;font-weight:700}#mbox .bagR em.nw{color:#a06a00}#mbox .bagR small{display:block;font-size:12px;color:#6b5a3a}
 #mbox .bagR .bi{font-size:26px;width:34px;text-align:center;flex:none}
-@media (max-height:520px){body.touch #bagB{bottom:auto;top:200px;left:122px;padding:5px 10px;font-size:12px}body.touch #btGain{bottom:auto;top:86px;left:150px;font-size:12px;line-height:1.45}#btBig{top:24%}}@keyframes encF{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
+@media (max-height:520px){body.touch #btGain{bottom:auto;top:86px;left:150px;font-size:12px;line-height:1.45}#btBig{top:24%}}@keyframes encF{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
 #load{position:fixed;inset:0;z-index:30;background:#0d2216;display:flex;align-items:center;justify-content:center;font-size:18px}
 /* 老師 12-07：編組頁（冒險模式編組頁風格） */
 #form{position:fixed;inset:0;z-index:21;display:none;flex-direction:column;background:#080a18 url("../選隊友背景.jpg") center/cover no-repeat;color:#fff;font-family:'Huninn','M PLUS Rounded 1c',system-ui,sans-serif;overflow:hidden;touch-action:auto}
@@ -652,12 +675,12 @@ html body #bS1 b,html body #bS2 b,html body #bBu b{font-weight:700}
 <canvas id="cv"></canvas><div id="wfx"></div><div id="fsfx"></div>
 <div id="team" class="hud"></div><div id="wqL" class="hud" style="display:none"></div>
 <div id="main" class="hud"><div id="mpw"><canvas id="mpt" width="128" height="128"></canvas></div><div><div class="nm"><span id="mnm"></span><small id="mlv"></small><em id="mhpt"></em></div><div class="bar"><i id="mhp"></i></div><div class="bar sta" id="mstaB" title="耐力"><i id="msta"></i></div><div id="en"></div></div><div id="sts"></div></div>
-<div id="topR" class="hud"><div id="tmrW"><span id="tmr"></span><button id="tmP" aria-label="暫停" title="暫停（倒數也會停）">⏸</button></div><div id="svR"><button id="svB" title="存檔後回到冒險關卡，之後可以繼續">💾 存檔離開</button><button id="endB" title="結束這場探索，帶著目前的獎勵離開">🏁 結束探索</button></div><button id="ustB" title="卡住了按這裡">🆘<small>脫困</small></button><canvas id="mini" width="248" height="248"></canvas><div id="mzb"><button id="mzO" aria-label="縮小">－</button><button id="mzI" aria-label="放大">＋</button></div><div id="inv"></div><div id="quest"></div></div>
+<div id="topR" class="hud"><div id="tmrW"><span id="tmr"></span><button id="tmP" aria-label="暫停" title="暫停（倒數也會停）">⏸</button></div><div id="svR"><button id="svB" title="存檔後回到冒險關卡，之後可以繼續">💾 存檔離開</button><button id="endB" title="結束這場探索，帶著目前的獎勵離開">🏁 結束探索</button></div><button id="ustB" title="卡住了按這裡">🆘<small>脫困</small></button><canvas id="mini" width="248" height="248"></canvas><div id="mzb"><button id="mzO" aria-label="縮小">－</button><button id="mzI" aria-label="放大">＋</button></div><div id="quest"></div></div><div id="taskC" class="hud" title="點一下展開／收起"></div>
 <div id="banner" class="hud"></div><div id="hurtv"></div>
 <button id="pauseB" aria-label="暫停">⏸</button>
 <div id="boss" class="hud"><div class="nm" id="bnm"></div><div class="bar"><i id="bhp"></i></div><div class="bar tb"><i id="btg"></i></div></div>
 <div id="toast" class="hud"></div>
-<div id="hint" class="hud"></div><button id="helpB" title="操作說明">⌨️ 操作說明</button><button id="bagB" title="物品包（B）">🎒 物品包<small>B</small></button><div id="btGain"></div><div id="btBig"></div>
+<div id="hint" class="hud"></div><button id="helpB" title="操作說明">⌨️ 操作說明</button><div id="btGain"></div><div id="btBig"></div>
 <div id="joy"><i></i></div><div id="joyB"><i></i></div><div id="sktip"></div><div id="bi"></div><div id="encf"></div>
 <div id="actPad"></div>
 <button class="btn" id="bAtk">攻擊</button>
@@ -671,7 +694,7 @@ html body #bS1 b,html body #bS2 b,html body #bBu b{font-weight:700}
 <button class="btn" id="bBu"><span class="cd"></span><i class="ic"></i><b>爆發</b><small></small></button>
 <button class="btn" id="bItem">道具</button>
 <button class="btn" id="bAct">互動</button>
-<div id="qb" class="hud"><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
+<div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
 <script src="mz_fxdata.js"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
@@ -2173,7 +2196,7 @@ function showTip(b,s){if(!S0)return;const h=hero(),sk=h.d[s];if(!sk)return;const
 function hideTip(){$('sktip').style.display='none'}
 function bindBtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(isTouchEv(e))document.body.classList.add('touch');if(paused||INB())return;down()});if(up){b.addEventListener('pointerup',e=>{up()});b.addEventListener('pointerleave',()=>up());b.addEventListener('pointercancel',()=>up())}b.addEventListener('contextmenu',e=>e.preventDefault())}
 let atkHold=0;
-bindBtn('bAtk',atkDown,atkUp);bindBtn('bJump',doJump);bindBtn('bGuard',guardOn,guardOff);bindBtn('bRoll',doRoll);bindSkill('bS1','s1');bindSkill('bS2','s2');bindSkill('bBu','bu');bindBtn('bSit',doSit);bindBtn('bItem',openItems);bindBtn('bagB',openItems);bindBtn('bAct',interact);
+bindBtn('bAtk',atkDown,atkUp);bindBtn('bJump',doJump);bindBtn('bGuard',guardOn,guardOff);bindBtn('bRoll',doRoll);bindSkill('bS1','s1');bindSkill('bS2','s2');bindSkill('bBu','bu');bindBtn('bSit',doSit);bindBtn('bItem',openItems);bindBtn('bagB',openItems);$('taskC').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();TASK_OPEN^=1;taskRender();clearTimeout(taskRender.t);if(TASK_OPEN)taskRender.t=setTimeout(()=>{TASK_OPEN=0;taskRender()},10000)});   /* 展開 10 秒後自動收起，不會一直蓋住技能鈕 */bindBtn('bAct',interact);
 $('pauseB').addEventListener('click',()=>{if(!paused)openPause()});$('tmP').addEventListener('click',e=>{e.stopPropagation();if(!paused&&S0)openPause()});
 $('ustB').addEventListener('click',e=>{e.stopPropagation();unstuck()});$('helpB').addEventListener('pointerdown',e=>e.stopPropagation());$('helpB').addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('helpon')});$('ustB').addEventListener('pointerdown',e=>e.stopPropagation());
 $('mini').addEventListener('click',()=>{if(!paused)openMap()});
@@ -2686,8 +2709,8 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
  pageCard($('tiW'),n,()=>TINFO_I,go);
  $('mbox').querySelectorAll('.tie').forEach(b=>b.onclick=()=>gearEquip(b.dataset.g,+b.dataset.i));$('mbox').querySelectorAll('.tiu').forEach(b=>b.onclick=()=>gearOff(+b.dataset.i,b.dataset.g))}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&modalCanClose&&S0&&!S0.won&&!S0.dead)closeModal()});
-function openPause(){const ck=S0&&!S0.tut&&!S0.won?'<p class="cheer pzClk">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':'';showModal(`<h2>暫停</h2>${ck}<div class="ch optr"><button id="pR">▶ 繼續</button>${ck?'<button id="pSv">💾 存檔，暫時離開（下次從剩下的時間繼續）</button>':''}</div><div class="optT">⚙️ 設定</div><div class="ch optg"><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pDm">傷害數字：${OP_DMG?'顯示':'不顯示'}</button><button id="pHe">治療數字：${OP_HEAL?'顯示':'不顯示'}</button><button id="pTe">警戒區域：${OP_TELE?'顯示':'不顯示'}<small>敵人攻擊範圍的紅色預警</small></button><button id="pFo">隊友自動戰鬥：${OP_FOL?'開':'關'}<small>${OP_FOL?'隊友會自己打怪':'隊友只跟著走，切換過去才會打'}</small></button><button id="pIn">遇敵開場演出：${OP_INTRO?'開':'關'}<small>${OP_INTRO?'3 秒排好隊形再開打':'碰到就直接開打'}</small></button>${OP_FOL?`<button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button>`:''}<button id="pA">輔助模式：${assist?'開<small>敵人出招較慢、受到傷害 -40%、自動瞄準更遠</small>':'關'}</button></div><div class="ch optr"><button id="pH">操作說明</button><button id="pN">放棄這局，回到標題${PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
- $('pR').onclick=closeModal;if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()};$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};if($('pAu'))$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pDm').onclick=()=>{OP_DMG=OP_DMG?0:1;saveOpt();openPause()};$('pHe').onclick=()=>{OP_HEAL=OP_HEAL?0:1;saveOpt();openPause()};$('pTe').onclick=()=>{OP_TELE=OP_TELE?0:1;saveOpt();openPause()};$('pFo').onclick=()=>{OP_FOL=OP_FOL?0:1;saveOpt();openPause()};$('pIn').onclick=()=>{OP_INTRO=OP_INTRO?0:1;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>help(openPause);$('pN').onclick=()=>{mzClearSave();S0=null;title()}}
+function openPause(){const ck=S0&&!S0.tut&&!S0.won?'<p class="cheer pzClk">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':'';showModal(`<h2>暫停</h2>${ck}<div class="ch optr"><button id="pR">▶ 繼續</button>${ck?'<button id="pSv">💾 存檔，暫時離開（下次從剩下的時間繼續）</button>':''}${S0&&!S0.won?'<button id="pEnd">🏁 結束探索（帶著目前的獎勵離開）</button>':''}</div><div class="optT">⚙️ 設定</div><div class="ch optg"><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pDm">傷害數字：${OP_DMG?'顯示':'不顯示'}</button><button id="pHe">治療數字：${OP_HEAL?'顯示':'不顯示'}</button><button id="pTe">警戒區域：${OP_TELE?'顯示':'不顯示'}<small>敵人攻擊範圍的紅色預警</small></button><button id="pFo">隊友自動戰鬥：${OP_FOL?'開':'關'}<small>${OP_FOL?'隊友會自己打怪':'隊友只跟著走，切換過去才會打'}</small></button><button id="pIn">遇敵開場演出：${OP_INTRO?'開':'關'}<small>${OP_INTRO?'3 秒排好隊形再開打':'碰到就直接開打'}</small></button>${OP_FOL?`<button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button>`:''}<button id="pA">輔助模式：${assist?'開<small>敵人出招較慢、受到傷害 -40%、自動瞄準更遠</small>':'關'}</button></div><div class="ch optr"><button id="pH">操作說明</button><button id="pN">放棄這局，回到標題${PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
+ $('pR').onclick=closeModal;if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()};if($('pEnd'))$('pEnd').onclick=()=>{closeModal();mzEndConfirm(0)};$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};if($('pAu'))$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pDm').onclick=()=>{OP_DMG=OP_DMG?0:1;saveOpt();openPause()};$('pHe').onclick=()=>{OP_HEAL=OP_HEAL?0:1;saveOpt();openPause()};$('pTe').onclick=()=>{OP_TELE=OP_TELE?0:1;saveOpt();openPause()};$('pFo').onclick=()=>{OP_FOL=OP_FOL?0:1;saveOpt();openPause()};$('pIn').onclick=()=>{OP_INTRO=OP_INTRO?0:1;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>help(openPause);$('pN').onclick=()=>{mzClearSave();S0=null;title()}}
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['滑鼠右鍵','防禦（剛舉起＝完美防禦）'],
   ['E　R','技能；魔法技能按住詠唱加強（3／6 秒）'],['Q','極限爆發（能量滿 10）；終極法術一定要唸完 10 秒，按一下就開始唸'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（回復 +50%）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
@@ -2782,6 +2805,19 @@ function introTick(dt){const B=S0.bt,I=B.intro;I.t+=dt;time+=dt;
 function btIntroEnd(B){const I=B.intro;if(!I)return;I.mv.forEach(m=>{if(m.e){m.e.x=m.x1;m.e.y=m.y1;m.e.jz=0;m.e.gh=hAt(m.x1,m.y1-4)}else heroAt(m.i,()=>{S0.x=m.x1;S0.y=m.y1;S0.air=0;S0.moving=0;S0.gh=hAt(m.x1,m.y1-4)})});
  if(I.boss)I.boss.jz=0;S0.team.forEach((t,i)=>heroAt(i,()=>{S0.z=0}));S0.trail=[];delete B.intro;B.t=0;last=performance.now();if(I.onEnd)try{I.onEnd()}catch(err){console.error(err)}}
 function btBanner(s,boss){const b=$('btBig');if(!b)return;b.innerHTML='<i></i><em>⚔️</em><b>'+s+'</b><em class="r">⚔️</em>';b.className='';void b.offsetWidth;b.className='on'+(boss?' boss':'');clearTimeout(btBanner.t);btBanner.t=setTimeout(()=>{b.className=''},1750)}
+/* ★ 構想 B 第一批(收納)：目標＋委託合成一張「📜 任務」小卡，平常只顯示下一步一行＋「還有幾個委託」，點一下展開全部 */
+let TASK_OPEN=0;
+function taskRender(){const el=$('taskC');if(!el||!S0)return;const V=S0.vault,wq=(S0.wq&&S0.wq.list)||[];
+ const steps=[[!!S0.key,'① 解開知識石碑拿鑰匙'],[!!(S0.bossOpen||S0.bossDone),'② 打開 BOSS 門'],[!!S0.bossDone,'③ 打倒'+BN()]],nx=steps.find(x=>!x[0]);
+ const wqN=wq.filter(w=>w.st!==2).length,vs=V&&!V.done?(V.entered?'寶物庫開啟中！':V.open?'寶物庫傳送門開了':'寶物庫 '+Math.min(V.prog,V.need)+'/'+V.need):'';
+ const sub=[wqN?'＋'+wqN+' 個委託':'',vs].filter(Boolean).join('・');
+ let h='<div class="h">📜 任務 '+(TASK_OPEN?'▴ 收起':'▾')+'</div><div class="n">'+(nx?nx[1]:'✅ 目標都完成了！')+'</div>'+(sub&&!TASK_OPEN?'<div class="s">'+sub+'（點開看全部）</div>':'');
+ if(TASK_OPEN)h+='<div class="x">'+($('quest')?$('quest').innerHTML:'')+(wq.length?'<div class="t">委託任務</div>'+wq.map(w=>{const D=WQ[w.q];return D?'<div'+(w.st===2?' class="d"':'')+'>'+D.ic+' '+D.t+'　<em>'+(w.st===0?'去找'+D.nn:w.st===2?'完成':wqDone(w)?'回去找'+D.nn+'回報':D.cn+' '+w.p+'/'+w.need)+'</em></div>':''}).join(''):'')+'</div>';
+ if(el._h!==h){el._h=h;el.innerHTML=h}
+ const ph=innerHeight<=520;let k;
+ if(ph){const t=$('team').getBoundingClientRect();k='L'+Math.round((t.width?t.right:140)+6)+','+Math.round(t.height?t.top:86)}
+ else{const m=$('mzb'),r=(m&&m.offsetParent?m:$('mini')).getBoundingClientRect();k='R'+Math.round(r.bottom+8)}
+ if(el._k!==k){el._k=k;if(ph){const p=k.slice(1).split(',');el.style.left=p[0]+'px';el.style.top=p[1]+'px';el.style.right='auto'}else{el.style.left='auto';el.style.right='8px';el.style.top=k.slice(1)+'px'}}}
 function endBattle(kind){const B=S0.bt;if(!B)return;S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');
  B.ens.forEach(e=>{if(e.hp>0){e.calm=time+6;e.state='idle';e.awake=0}});
  S0.oocT=time+3;if(kind==='win'){S0.btCd=time+1;{const up=S0.team.filter(t=>!t.alive&&!t.port);up.forEach(t=>{t.alive=1;t.hp=Math.max(1,Math.round(t.mh*.3));t.st={}});if(up.length)toast('🌿 '+up.map(t=>t.d.n).join('、')+' 重新站起來了！',1800)}   /* ★ 12-08 打贏一場，倒下的隊友用 30% 血站起來 */if(!B.boss)btGainShow(B);return}
@@ -3723,7 +3759,7 @@ function hud(){if(!S0)return;const h=hero();const sl=$('team').children;S0.team.
  {const V=S0.vault,mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');const li=[];li.push('<div class="t">目標</div>');
   li.push(`<div class="${S0.key?'d':''}">① 解開知識石碑拿鑰匙</div>`);li.push(`<div class="${S0.bossOpen||S0.bossDone?'d':''}">② 打開 BOSS 門</div>`);li.push(`<div class="${S0.bossDone?'d':''}">③ 打倒${BN()}</div>`);
   if(V){li.push('<div class="t" style="margin-top:3px">寶物庫線索</div>');if(V.done)li.push('<div class="d">寶物庫已關閉</div>');else if(V.entered)li.push(`<div class="v">⏳ 剩 ${mm(V.t)}　快開寶箱！</div>`);else if(V.open)li.push(`<div class="v">✦ 傳送門在〔${L.vroom.bn}〕</div>`);else li.push(`<div>${VCN[V.cond]}（${Math.min(V.prog,V.need)}/${V.need}）</div>`)}
-  _hx($('quest'),li.join(''))}
+  _hx($('quest'),li.join(''));taskRender()}
  const I=S0.inv;{const s=`${planted?icI('seed')+PUZ[planted.puz]+' ':''}${icI('leaf')} ${S0.coins}　${S0.key?'🗝️ 鑰匙':'🗝️ 無'}<br>${icI('hp')}${I.small+I.big} ${icI('en')}${I.energy} ${icI('scroll')}${I.scroll.length}${I.feather?' '+icI('feather')+I.feather:''}`,ie=$('inv');if(ie._s!==s){ie._s=s;ie.innerHTML=s}}
  [['bS1','s1'],['bS2','s2']].forEach(([id,s])=>{const b=$(id),sk=h.d[s];_tx(b.querySelector('b'),sk.n);{const q=skI(sk);_tx(b.querySelector('.ic'),q[0]);b.dataset.ty=sk.p?'pas':q[1]}const sm=b.querySelector('small');const cd=h.cd[s];_tx(sm,sk.p?'被動':(cd>0?Math.ceil(cd)+'秒':''));b.querySelector('.cd').style.setProperty('--p',sk.p?'0%':(cd/(sk.c*R*blessing.cdMul)*100)+'%');b.classList.toggle('dis',!!sk.p)});
  {const bb=$('bBu'),q=skI(h.d.bu);bb.classList.toggle('rdy',S0.en>=10);_tx(bb.querySelector('b'),h.d.bu.n);_tx(bb.querySelector('small'),S0.en>=10?'':Math.floor(S0.en)+'/10');_tx(bb.querySelector('.ic'),q[0]);bb.dataset.ty=q[1];bb.querySelector('.cd').style.setProperty('--p',(100-Math.min(10,S0.en)*10)+'%')}
