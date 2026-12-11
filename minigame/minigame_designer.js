@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 if(window.DSGW) return;
-var VER = 'v1.5.27'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)畫圖中也提醒:作品還沒登記到雲端清單/版本太舊(90 秒最多一次 toast) */ void 'v1.5.26'; /* ★ v1.635.0(2026-12-10・老師「創藝的骨架頭部下巴預設要能從前方露出來」)骨架人偶:頭畫在脖子/身體前面、下巴輪廓露出來;新作品/新放的人偶 guide.cf = 1,舊作品照舊,🦴 分頁「🙂 下巴在前」可開關 */ void 'v1.5.25'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:刪作品 a_trash,復原/圖層/蓋章/油漆桶/換筆刷/吸管/存檔不出聲(sfxNone) */ void 'v1.5.24'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)反搬自由創作第二批:⬚ 選取(矩形/橢圓/手繪/🪄 魔術棒,移動/複製/刪除)、🔁 換色、🎛 色彩調整、📏 繪圖輔助(對稱 左右/上下/四向/放射、透視格線+吸附、三分法、🌗 黑白檢視)、右鍵選單、🧱 油漆桶縫隙偵測、🖼 參考小視窗;同一塊重複填色/換色/調整只算一步 */ void 'v1.5.23'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)反搬自由創作第一批:🖤 炭筆、🖍 粉彩、👆 塗抹、🌈 彩虹筆、🦋 對稱筆、✨ 霓虹筆(特殊筆刷照創藝工坊大師卡解鎖)、🏷 貼紙(照星星數解鎖)、圖層 ⋯ 加 🎭 混合模式、✂️ 剪切遮罩、⧉ 複製、⤓ 向下合併;畫面＝縮圖＝投稿合成;新筆刷/貼紙照筆畫算步數,複製/合併不算 */ void 'v1.5.22'; /* ★ v1.627.0 追加(2026-12-10・老師)「斜方肌的高度預設低一些」新作品/新人偶 16%(舊作品沒存的照舊 32%)、手機橫向右欄顏色/圖層標題不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)粗細/透明度改直式滑桿常駐畫布最左邊(#dsg-vdock,左欄橫向滑桿拿掉);修 ◧ 收合面板時畫布不見 */ /* ★ v1.5.21(2026-12-10・老師)點對話框外面就關(只按取消/關閉/好這類安全鈕) */ /* ★ v1.5.21(2026-12-10・老師「開放設定只記 14 天…一起修好」)開放快取不過期、讀不到雲端顯示確認中/再試一次並自動重問、訪客顯示請先登入 */ void 'v1.5.20';   /* ★ v1.5.20(2026-12-10・老師)點畫布關圖層選單(不畫)、長按變形狀秒數、投稿作者名字姓名保護 */ void 'v1.5.19';   /* ★ v1.5.19(2026-12-10・老師)☑ 勾選合併圖層(比照創藝工坊)＋沒確認過雲端的作品改名不蓋雲端 */ void 'v1.5.18';   /* ★ v1.5.18(2026-12-10・老師)草稿:沒取名字的作品標「📝 草稿」、不存檔離開的新作品留成草稿、取名字轉正式作品、改名也上雲 */ void 'v1.5.17';   /* ★ v1.5.17(2026-12-10・老師)筆刷手感(水彩/蠟筆/麥克筆跟筆壓、水彩水痕邊)＋四指輕點或左上角 🙈 隱藏介面 */ void 'v1.5.16';   /* ★ v1.5.16(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、別人未上雲作品留一年、時間用 MG_NOW 校正 */ void 'v1.5.15';   /* ★ v1.5.15(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖會提示 */ void 'v1.5.14_';   /* ★ v1.5.14(2026-12-09・老師)圖層 ⋯ 選單浮動小視窗、圖層區看得到四層、最近顏色小方塊 */ void 'v1.5.13';   /* ★ v1.5.13(2026-12-09・老師)液化登記重疊格:同處重複液化不加步數、擦掉扣回 */ void 'v1.5.12';   /* ★ v1.5.12(2026-12-09・老師)油漆桶填色被橡皮擦擦掉也扣回步數(ovFill) */ void 'v1.5.11';   /* ★ v1.5.11(2026-12-08・夜間監督)雲端備用找回跳過已刪除作品(刪除改為雲端保留備份) */ void 'v1.5.10';   /* ★ v1.5.10(2026-12-07・老師「作品集同步雲端改成小視窗移到作品區,讓玩家看到正在同步中,而不是一打開空空的會以為檔案不見」) */ void 'v1.5.9'; var _V159 =   /* ★ v1.5.9(2026-12-07・老師給三張人體姿勢練習圖「參考線條和構圖原則,重新繪製骨架」) 預設改成素描線稿畫風:白底黑輪廓一筆包起來、紅色十字/中線/內褲線、膝肘關節圈;🎨 彩色可切回 */ void 'v1.5.8';   /* ★ v1.5.8(2026-12-07・老師「斜方肌可以調高低」) 斜方肌高低滑桿 g.tz */ void 'v1.5.7';   /* ★ v1.5.7(2026-12-07・老師「上斜方肌要有線條呈現,否則會覺得脖子太長」) 脖子到肩膀加上斜方肌斜面 */ void 'v1.5.6';   /* ★ v1.5.6(2026-12-07・老師「吸色滴管要能吸參考圖的原本色彩(不是調淡的而是原色)」) 吸管合成圖先墊一張 100% 濃度的參考圖 */ void 'v1.5.5';   /* ★ v1.5.5(2026-12-07・老師「身體形狀不要像氣球,要像真人,至少類似小木偶人那樣」) 胸腔/腹部/骨盆改成真人比例的斷面堆疊(像素描木頭人偶)、四肢粗細漸細、手掌腳掌 */ void 'v1.5.4';   /* ★ v1.5.4(2026-12-07・老師「骨架增加立體的身體空間感,頭部圓球可調長寬改變臉型」) 胸腔/骨盆立體塊＋環繞線、地板格線、臉型(圓/鵝蛋/方/胖/長/尖下巴)＋臉寬臉長滑桿 */ void 'v1.5.3';   /* ★ v1.5.3(2026-12-07・老師「骨架可以替換和移動位置＋三~七頭身,已經在畫的也能換」) 🦴 身材比例(幾頭身)一鍵換、換範本/換比例保留位置、⊙ 放回中間 */ void 'v1.5.2';   /* ★ v1.5.2(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 參考圖只載一次、濃淡只改透明度;滑桿防手掌(MGPK v1.3.2) */ void 'v1.5.1'; var _VER151 =   /* ★ v1.5.1(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒(實際時間在 MGPK.qsHoldMs) */ void 'v1.5.0'; var _VER150 =   /* ★ v1.5.0(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 沒改不存不上傳、雲端逾時提示並另存副本、訪客作品可搬到名下、存檔中筆畫不漏、投稿對回/逾時、指標被搶走、剪下圖先放回、最小字級、只讀本人作品、橡皮擦/像素不頓、舊平板復原 15 步、接 MGPK v1.3.0 */ void 'v1.4.9';   /* ★ v1.4.9(2026-12-07)存檔後「不存檔退出」不再刪整件、登入未確定不清本機作品 */ void 'v1.4.8';   /* ★ v1.4.8(2026-12-05)參考圖支援 repo 子資料夾(Q版三頭身 chibi/) */ void 'v1.4.7';   /* ★ v1.4.7(2026-12-04・老師「混色筆用起來卡卡的不順」)— 混色筆取色改分格讀一次(paintkit v1.2.9)、下筆前快照改畫布複製 */ void 'v1.4.6';   /* ★ v1.4.6(2026-12-04・老師「觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 用過觸控筆後,面板上的手指要「乾淨點一下」才算(多點/按太久/有移動/筆在動或懸停都不算);筆懸停時手指按下不算;筆剛用過不觸發兩指復原。觸控筆、滑鼠、繪圖板筆不受影響 */ void 'v1.4.5';   /* ★ v1.4.5(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 🕘 最近用過的顏色(dsg_rc_<uid>)加進帳號設定一起同步 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端,修好。讓學生不管在哪個平台開啟都是最新進度」)— ①打開作品前先問雲端,別台畫得比較新就先下載(openDraft→MG_CSYNC.pull),不會拿舊版畫下去把新版蓋掉 ②編輯中每 1 分鐘備份(原 5 分鐘) ③共用平板:換人/進場時清掉前一位「已上雲」的草稿(沒上雲的照舊留 7 天) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-03・老師「荒島裝飾的投稿步數限制降低至 300」)— D.QUALITY.deco.ops 300;老師台存過的舊值 500 視同預設(qOf) */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-03・老師「iPad 用過觸控筆改手指,功能鍵都點不動,連返回工作室都不行」)— 防手掌卡住自救(筆按著最多算 4 秒、懸停=放開)、iPad 不用接觸面大小判斷手掌 */ void 'v1.4.1'; void 'v1.4.0';   /* ★ v1.4.1(2026-12-03・老師)— 觸控筆點左右面板(palmBind 放行 MGPK.penOwn)、✋ 移動(moveStart,V 鍵)、自由手繪左欄分 🖌 筆刷 / 🧰 工具、向量外框也能選 🚫 無(畫布描邊不畫 'none') */ void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
+var VER = 'v1.5.28'; /* ★ v1.640.0(2026-12-11・老師「作品檔上傳繳交新增:可以把檔案上傳給指定的老師」)📤 交給老師／📥 交給我的作品／👩‍🏫 美術老師名單,見 tchList 一段 */ void 'v1.5.27'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)畫圖中也提醒:作品還沒登記到雲端清單/版本太舊(90 秒最多一次 toast) */ void 'v1.5.26'; /* ★ v1.635.0(2026-12-10・老師「創藝的骨架頭部下巴預設要能從前方露出來」)骨架人偶:頭畫在脖子/身體前面、下巴輪廓露出來;新作品/新放的人偶 guide.cf = 1,舊作品照舊,🦴 分頁「🙂 下巴在前」可開關 */ void 'v1.5.25'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:刪作品 a_trash,復原/圖層/蓋章/油漆桶/換筆刷/吸管/存檔不出聲(sfxNone) */ void 'v1.5.24'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)反搬自由創作第二批:⬚ 選取(矩形/橢圓/手繪/🪄 魔術棒,移動/複製/刪除)、🔁 換色、🎛 色彩調整、📏 繪圖輔助(對稱 左右/上下/四向/放射、透視格線+吸附、三分法、🌗 黑白檢視)、右鍵選單、🧱 油漆桶縫隙偵測、🖼 參考小視窗;同一塊重複填色/換色/調整只算一步 */ void 'v1.5.23'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)反搬自由創作第一批:🖤 炭筆、🖍 粉彩、👆 塗抹、🌈 彩虹筆、🦋 對稱筆、✨ 霓虹筆(特殊筆刷照創藝工坊大師卡解鎖)、🏷 貼紙(照星星數解鎖)、圖層 ⋯ 加 🎭 混合模式、✂️ 剪切遮罩、⧉ 複製、⤓ 向下合併;畫面＝縮圖＝投稿合成;新筆刷/貼紙照筆畫算步數,複製/合併不算 */ void 'v1.5.22'; /* ★ v1.627.0 追加(2026-12-10・老師)「斜方肌的高度預設低一些」新作品/新人偶 16%(舊作品沒存的照舊 32%)、手機橫向右欄顏色/圖層標題不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)粗細/透明度改直式滑桿常駐畫布最左邊(#dsg-vdock,左欄橫向滑桿拿掉);修 ◧ 收合面板時畫布不見 */ /* ★ v1.5.21(2026-12-10・老師)點對話框外面就關(只按取消/關閉/好這類安全鈕) */ /* ★ v1.5.21(2026-12-10・老師「開放設定只記 14 天…一起修好」)開放快取不過期、讀不到雲端顯示確認中/再試一次並自動重問、訪客顯示請先登入 */ void 'v1.5.20';   /* ★ v1.5.20(2026-12-10・老師)點畫布關圖層選單(不畫)、長按變形狀秒數、投稿作者名字姓名保護 */ void 'v1.5.19';   /* ★ v1.5.19(2026-12-10・老師)☑ 勾選合併圖層(比照創藝工坊)＋沒確認過雲端的作品改名不蓋雲端 */ void 'v1.5.18';   /* ★ v1.5.18(2026-12-10・老師)草稿:沒取名字的作品標「📝 草稿」、不存檔離開的新作品留成草稿、取名字轉正式作品、改名也上雲 */ void 'v1.5.17';   /* ★ v1.5.17(2026-12-10・老師)筆刷手感(水彩/蠟筆/麥克筆跟筆壓、水彩水痕邊)＋四指輕點或左上角 🙈 隱藏介面 */ void 'v1.5.16';   /* ★ v1.5.16(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、別人未上雲作品留一年、時間用 MG_NOW 校正 */ void 'v1.5.15';   /* ★ v1.5.15(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖會提示 */ void 'v1.5.14_';   /* ★ v1.5.14(2026-12-09・老師)圖層 ⋯ 選單浮動小視窗、圖層區看得到四層、最近顏色小方塊 */ void 'v1.5.13';   /* ★ v1.5.13(2026-12-09・老師)液化登記重疊格:同處重複液化不加步數、擦掉扣回 */ void 'v1.5.12';   /* ★ v1.5.12(2026-12-09・老師)油漆桶填色被橡皮擦擦掉也扣回步數(ovFill) */ void 'v1.5.11';   /* ★ v1.5.11(2026-12-08・夜間監督)雲端備用找回跳過已刪除作品(刪除改為雲端保留備份) */ void 'v1.5.10';   /* ★ v1.5.10(2026-12-07・老師「作品集同步雲端改成小視窗移到作品區,讓玩家看到正在同步中,而不是一打開空空的會以為檔案不見」) */ void 'v1.5.9'; var _V159 =   /* ★ v1.5.9(2026-12-07・老師給三張人體姿勢練習圖「參考線條和構圖原則,重新繪製骨架」) 預設改成素描線稿畫風:白底黑輪廓一筆包起來、紅色十字/中線/內褲線、膝肘關節圈;🎨 彩色可切回 */ void 'v1.5.8';   /* ★ v1.5.8(2026-12-07・老師「斜方肌可以調高低」) 斜方肌高低滑桿 g.tz */ void 'v1.5.7';   /* ★ v1.5.7(2026-12-07・老師「上斜方肌要有線條呈現,否則會覺得脖子太長」) 脖子到肩膀加上斜方肌斜面 */ void 'v1.5.6';   /* ★ v1.5.6(2026-12-07・老師「吸色滴管要能吸參考圖的原本色彩(不是調淡的而是原色)」) 吸管合成圖先墊一張 100% 濃度的參考圖 */ void 'v1.5.5';   /* ★ v1.5.5(2026-12-07・老師「身體形狀不要像氣球,要像真人,至少類似小木偶人那樣」) 胸腔/腹部/骨盆改成真人比例的斷面堆疊(像素描木頭人偶)、四肢粗細漸細、手掌腳掌 */ void 'v1.5.4';   /* ★ v1.5.4(2026-12-07・老師「骨架增加立體的身體空間感,頭部圓球可調長寬改變臉型」) 胸腔/骨盆立體塊＋環繞線、地板格線、臉型(圓/鵝蛋/方/胖/長/尖下巴)＋臉寬臉長滑桿 */ void 'v1.5.3';   /* ★ v1.5.3(2026-12-07・老師「骨架可以替換和移動位置＋三~七頭身,已經在畫的也能換」) 🦴 身材比例(幾頭身)一鍵換、換範本/換比例保留位置、⊙ 放回中間 */ void 'v1.5.2';   /* ★ v1.5.2(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 參考圖只載一次、濃淡只改透明度;滑桿防手掌(MGPK v1.3.2) */ void 'v1.5.1'; var _VER151 =   /* ★ v1.5.1(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒(實際時間在 MGPK.qsHoldMs) */ void 'v1.5.0'; var _VER150 =   /* ★ v1.5.0(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 沒改不存不上傳、雲端逾時提示並另存副本、訪客作品可搬到名下、存檔中筆畫不漏、投稿對回/逾時、指標被搶走、剪下圖先放回、最小字級、只讀本人作品、橡皮擦/像素不頓、舊平板復原 15 步、接 MGPK v1.3.0 */ void 'v1.4.9';   /* ★ v1.4.9(2026-12-07)存檔後「不存檔退出」不再刪整件、登入未確定不清本機作品 */ void 'v1.4.8';   /* ★ v1.4.8(2026-12-05)參考圖支援 repo 子資料夾(Q版三頭身 chibi/) */ void 'v1.4.7';   /* ★ v1.4.7(2026-12-04・老師「混色筆用起來卡卡的不順」)— 混色筆取色改分格讀一次(paintkit v1.2.9)、下筆前快照改畫布複製 */ void 'v1.4.6';   /* ★ v1.4.6(2026-12-04・老師「觸控筆畫畫時手掌壓到旁邊面板還是會觸動功能」)— 用過觸控筆後,面板上的手指要「乾淨點一下」才算(多點/按太久/有移動/筆在動或懸停都不算);筆懸停時手指按下不算;筆剛用過不觸發兩指復原。觸控筆、滑鼠、繪圖板筆不受影響 */ void 'v1.4.5';   /* ★ v1.4.5(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— 🕘 最近用過的顏色(dsg_rc_<uid>)加進帳號設定一起同步 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「美術設計師的學生作品沒有同步到雲端,修好。讓學生不管在哪個平台開啟都是最新進度」)— ①打開作品前先問雲端,別台畫得比較新就先下載(openDraft→MG_CSYNC.pull),不會拿舊版畫下去把新版蓋掉 ②編輯中每 1 分鐘備份(原 5 分鐘) ③共用平板:換人/進場時清掉前一位「已上雲」的草稿(沒上雲的照舊留 7 天) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-03・老師「荒島裝飾的投稿步數限制降低至 300」)— D.QUALITY.deco.ops 300;老師台存過的舊值 500 視同預設(qOf) */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-03・老師「iPad 用過觸控筆改手指,功能鍵都點不動,連返回工作室都不行」)— 防手掌卡住自救(筆按著最多算 4 秒、懸停=放開)、iPad 不用接觸面大小判斷手掌 */ void 'v1.4.1'; void 'v1.4.0';   /* ★ v1.4.1(2026-12-03・老師)— 觸控筆點左右面板(palmBind 放行 MGPK.penOwn)、✋ 移動(moveStart,V 鍵)、自由手繪左欄分 🖌 筆刷 / 🧰 工具、向量外框也能選 🚫 無(畫布描邊不畫 'none') */ void 'v1.3.9';   /* ★ v1.4.0(2026-12-02・老師「美術設計師畫圖像 Procreate 一樣順暢穩定」)— 收筆不再整層轉 PNG(plSave 改複印快照 FZ,手停下來才背景轉)、復原/重做直接畫回快照、圖層縮圖改小張、自動存檔等手停 2 秒(autoSave/fzPrep,最晚 60 秒)、合併圖快取(mergedPaint) */ void 'v1.3.9';   /* ★ v1.3.9(2026-12-02 11:51~11:55・老師「美術設計師和自由創作在 iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— iPadOS 26 視窗按鈕蓋住工具列:多視窗時上方工具列讓開(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #dsg-wur;兩指/三指輕點被系統取消也照算(tapFire,pointercancel 也收)+原生 touch 備用判斷 MGPK.multiTap;筆抬起被吃掉時 S.penDown 自救 */ void 'v1.3.7';   /* ★ v1.3.8(2026-12-02 11:32~11:35・老師四項,與創藝工坊自由創作同步)— 🔄 旋轉畫布列 #dsg-rs(逆/順 45°/90°、180°、輸入角度、0°;兩指轉動、Shift+滾輪;E.rot 只轉畫面,vwToWork/vwOff/vwPin 換算);防抖更有感(paintkit K.stroke 拉繩+慢追,scr = E.k);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix 直接畫在圖層、混色範圍/程度滑桿) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:14・老師「美術設計師的顏色下方新增『最近使用過的顏色』區,記錄10個顏色可以直接點選」)— 選色區常用色下方 🕘 最近用過的顏色 10 格(rcUse/rcPaint,dsg_rc_<uid>,data-pc 可點可拖油漆桶) */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 10:29・老師「物件圖層的內容也要能被橡皮擦擦除和剪刀剪裁」)— 選物件層時用橡皮擦/剪刀 ⇒ 問「變成一般圖層?」⇒ 物件全部點陣化成新圖層「物件轉圖」(objRasterAsk/objRaster,可 ↶ 復原、不算步數) */ void 'v1.3.3';   /* ★ v1.3.3 皮膚繳交取消「有頭髮」標準 */ void 'v1.3.2';   /* ★ v1.3.2(2026-12-02 07:26・老師「優化美術設計師的筆刷:1.畫布基礎解析度再提高50%,已有的存檔也套用 2.右上角新增『畫布顯示比例』的長條可以直接左右拉動,功能同放大縮小畫面 3.液化功能再細緻…保持較高清晰度的扭曲,設定可以提高液化的擴散度」)— ①D.KINDS 皮膚 756×1080、裝飾 768×768,舊作品 resUp() 打開時整份 ×1.5(圖層圖 plLoad 平滑放大並換回 E.pls、我的姿勢依存檔寬度換算),粗細上限 90、文字預設字級跟著放大 ②#dsg-zs 顯示比例長條(zsBind/zsPaint,對數 60%~600%,100% 磁吸)③液化改位移場+單次 Catmull-Rom 取樣(liqField/liqRender),新增 🌫 擴散 0~100(預設 20),範圍上限 250 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-30 14:41・老師「向量筆畫出的圖要自動包含到圖層內,並且讓剪裁工具可以剪下調整位置」「預設筆刷大小從12改成6」)— 向量筆與長按 2 秒變形狀改畫進目前圖層(shapeDraw/scrK/qsEnd),預設粗細 6 */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-30・老師「美術設計的參考圖新增隱藏參考圖的圖層」)— 圖層清單最下面「🖼 參考圖/🦴 骨架」列 👁/🚫/✖(guideVis);參考分頁多「先隱藏參考圖」鈕;隱藏時仍保留所選圖與濃淡 */ void 'v1.2.9';   /* ★ v1.2.9(2026-11-25・老師「角色皮膚和裝飾的筆刷新增 噴槍」+「有更新時不要強制中斷畫圖」)— 💨 噴槍 BRUSH.air/airDab(軟邊霧+細點、按住不動持續噴);DSGW.busy;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.2.8';   /*★ v1.2.8(2026-11-25・老師「筆刷新增『液化』功能,同 procreate」「角色皮膚新增 參考(同荒島裝飾描圖功能),可以從現有所有角色中挑選出來」)— 🫠 液化 liqDab/liqStart(推移/扭轉/收縮/膨脹/還原);角色皮膚 🖼 參考分頁(D.REF_HEROES 140 位,srcUrl 'hero:') */ void 'v1.2.7';   /* ★ v1.2.7(2026-11-25・老師「右下角的圖層功能鍵太佔空間,高度縮小些。圖層可看的高度提高到三層」「繳交作品改成打字命名,最多10字。智慧金鑰審核增加不雅字詞判別」)— 圖層小視窗/選色區按鈕不吃全域 min-height、清單至少 3 列;TITLE_MAX 10、拿掉詞組下拉;審核查作品說明/希望獎勵文字、圖上文字逐塊+串接查 */ void 'v1.2.6';   /* ★ v1.2.6(2026-11-25・老師「角色皮膚和荒島裝飾要有吸色滴管在色環旁邊可以使用」「用橡皮擦擦掉的東西,要減去相對應的步數」)— 🧪 吸管 eyeToggle/eyePick(I 鍵);重疊格記筆畫編號,擦掉七成以上扣回步數(清/刪圖層也扣);像素筆拖曳補點 */ void 'v1.2.5';   /* ★ v1.2.5(2026-11-25・老師「皮膚和裝飾繳交追加『作品說明』20字到100字內」)— 作品資料加 #dsg-desc、存 mod.desc、老師台倉庫卡片顯示 */ void 'v1.2.4';   /* ★ v1.2.4(2026-11-25・老師「步數計算,在同一條線或色塊上用相同的筆刷或色彩重疊,只算一步」)— 重疊格 ovStroke:同筆刷或同色重疊 ≥70% 不加步數 */ void 'v1.2.3';   /* ★ v1.2.3(2026-11-25・老師「角色皮膚設計的人物骨架,走路和奔跑的姿勢是嚴重錯誤的,請重新以多角度檢視」)— pzFromSag 真 3D 走路/奔跑範本(D.POSE_SAG),正面選到時自動轉斜側 */ void 'v1.2.2';   /* ★ v1.2.2(2026-11-25・老師「美術設計師的投稿要求步數增加至500步」+平板轉螢幕後重新對齊畫布)— 門檻 ops 500(舊雲端 100 視為沒改)、轉向後延遲重新 fitStage */ void 'v1.2.1';   /* ★ v1.2.1(2026-11-23・老師「美術設計師的作品增加『不存檔直接退出』的選項」):回工作室的取名視窗多「🚪 不存檔直接退出」(discardExit) */ void 'v1.2.0';   /* ★ v1.2.0(2026-11-19 15:09・老師「美術設計師的面板適當縮小左右的工具介面面板尺寸和字體,讓中央畫圖區域加大些」「畫筆感壓、即時反應和流暢感再提升」)
    橫放左欄 28vw→21vw、右欄 22vw→18vw,面板字級約縮 15%;自由手繪接共用筆畫濾波器(防抖/筆壓平滑與軟硬/速度模擬筆壓/曲線內插,設定跟創藝工坊共用);↔ 翻轉檢視;
    每一筆下筆/收筆不再整串重算所有圖層的指紋(plsHash 快取)⇒ 舊 iPad 下筆不頓。選色器多了 🎡 配色(MGPK)。 */ void 'v1.1.4';   /* ★ v1.1.4(2026-11-18・老師「設計師成功投稿時,可預先勾選至多三種希望的獎勵」)— 繳交作品資料視窗多一區「🎁 希望獲得的獎勵」(D.WISH,最多 3 種,「其他」要自己寫);
    寫進 designSubmit.wish / wishTxt / em(信箱)。Firestore 規則還沒發布新版時,這三格會被擋 ⇒ 自動改放進 mod.wish/mod.wishTxt/mod.em 再交一次(作品照常繳交成功)。 */ void 'v1.1.3';/* ★ v1.1.3(2026-11-13・老師)①「每次復原,要減去操作數」:undo/redo 整份換回快照(含 ops 與指紋 oh)②「我的作品」⬇️ 下載圖片 PNG(透明/白色背景;recEd/dlWork/dlSave,iPad 走分享選單「儲存影像」)③ 13:58「設計師畫布也改成同樣的固定方式」:右欄選色器固定、圖層小視窗 .dsg-lwin 自己捲(＋▲▼🗑 在標題列 #dsg-lwh)、物件屬性在下;直式維持整欄捲 */ void 'v1.1.2';   /* ★ v1.1.2(2026-11-11 20:50・老師)PC 快捷鍵 Ctrl+Z 復原/Ctrl+Y 重做、按住空白鍵游標變手掌拖曳畫布(dsgKey/handSet) */ void 'v1.1.1';   /* ★ v1.1.1(2026-11-11・老師「PC 版手繪、點陣、像素畫出來的點(線)都比滑鼠游標低」)滑鼠/筆座標改用畫布在螢幕上的實際大小換算(stPt/vzOf),PC 放大後也精準 */ void 'v1.1.0';   /* ★ v1.1.0(2026-11-10・老師)圖層(可改名、⋯ 透明度/參照/阿爾法鎖定)、選色器+圖層常駐右欄、環形色相+三角形選色器、7 種畫筆(鉛筆/水彩/蠟筆/毛筆/圓頭麥克筆/平頭麥克筆/向量筆)、油漆桶(拖顏色+臨界值)、長按 2 秒變向量形狀、剪刀剪下移到指定圖層、變形、小提示與繳交標準收進「怎麼玩」、存檔時間標記、每月繳交 皮膚 1 件+荒島裝飾 1 件分開計算 */ void 'v1.0.7';   /* ★ v1.0.7(2026-11-09)有條件解鎖(創藝工坊全部關卡 ≥2★,unlockCheck/gate('stars'))+ 作品集/設定自動雙向雲端同步(MG_CSYNC;「☁ 立即同步」= 手動保險) */ void 'v1.0.6';   /* ★ v1.0.6(2026-11-08 18:07)雙指捏合縮放/挪動畫布(PC 滾輪、空白鍵/中鍵拖曳)、手機平板直式版面、◧ 面板收合 */ void 'v1.0.5';   /*★ v1.0.5(2026-11-08 13:06~13:24)動作骨架改成 3D 關節人偶:拖關節擺姿勢、拖空白處轉視角、範本當起手式;脊椎 3 節、頭部球體+十字線定位眼鼻(fc 臉方向點)、立體圓柱四肢與關節球;骨架功能鍵 復原/重做/向前/向後/拉近/拉遠;我的姿勢命名儲存(見 pzDraw/pzDragTo/pzNudge/pzCmd) */ void 'v1.0.4';   /* ★ v1.0.4(2026-11-08 11:27)作品名不可與已上架商品同名(nameAsk/繳交都查)、角色皮膚繳交存透明全身圖 th→上架複製成 designShopItems.img、老師台「🛒 上架商品」改價/上下架/分紅比例 */ void 'v1.0.3';   /* ★ v1.0.3(2026-11-08 11:03)手繪原創:皮膚只留畫筆+動作骨架、荒島裝飾素材收進參考圖片(描圖層不進作品)、預設畫筆、回工作室先命名、作品集可改名 */ void 'v1.0.2';   /* ★ v1.0.2(2026-11-08 10:51)操作次數算「增加、變色」,且改完要跟原本不一樣(見 endOp/opKey) */ void 'v1.0.1';   /* ★ v1.0.1(2026-11-08)操作次數只算「增加」的動作(見 endOp) */ void 'v1.0.0';
@@ -360,6 +360,8 @@ var CSS = [
 '.dsg-lockbar{position:absolute;left:50%;bottom:calc(2vmin + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.72);padding:1vmin 2vmin;border-radius:2vmin;font-size:2.1vmin;font-weight:800;white-space:nowrap;z-index:3}',
 /* 視窗 */
 '.dsg-m{position:fixed;inset:0;z-index:9500;background:rgba(10,6,20,.6);display:flex;align-items:safe center;justify-content:center;padding:2vmin}',
+'.dsg-dr .dl.ts{background:rgba(200,110,30,.9)}.dsg-tsc{margin-top:.6vmin;font-size:.9em;background:rgba(255,200,90,.22);border-radius:1vmin;padding:.4vmin .6vmin}.dsg-tsg{margin-top:.4vmin;font-size:.9em;background:rgba(120,230,160,.25);border-radius:1vmin;padding:.4vmin .6vmin;text-align:left}.dsg-tsg.old{background:rgba(255,255,255,.16)}.dsg-tsg .tip{font-size:.92em;margin-top:.2vmin;word-break:break-all}',   /* ★ v1.640.0 */
+'.dsg-ibm .box{width:min(94vw,120vmin)}.dsg-ibbig{background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/3vmin 3vmin;border-radius:1.4vmin;text-align:center;padding:1vmin;margin:.6vmin 0}.dsg-ibbig img{max-width:100%;max-height:44vh;object-fit:contain}.dsg-ibform{display:flex;flex-wrap:wrap;gap:1vmin 2.4vmin;align-items:center;margin:.8vmin 0}.dsg-m .dsg-ibform input,.dsg-m .dsg-ibform select,.dsg-m .dsg-ibform textarea{font:inherit;padding:.3vmin .8vmin;border:.25vmin solid #8a7aa0;border-radius:.8vmin;background:#fff;color:#2b2335;box-sizing:border-box}.dsg-ibform input[type=number]{width:5.5em}.dsg-ibform label{white-space:nowrap}.dsg-ibform label[style]{white-space:normal;flex-basis:100%}.dsg-m .dsg-star,.dsg-m .dsg-star:active{border:0;background:none;box-shadow:none;transform:none;min-width:0;min-height:0;font-size:1.5em;cursor:pointer;padding:0 .2vmin;margin:0}.dsg-ttab{width:100%;border-collapse:collapse;margin:.6vmin 0}.dsg-ttab td,.dsg-ttab th{border-bottom:.2vmin solid #ddd;padding:.4vmin .6vmin;text-align:left}#dsg-ibbar select{font:inherit;padding:.2vmin .6vmin;border-radius:.8vmin}',
 '.dsg-m .box{background:#fff;color:#2b2335;border-radius:2.4vmin;padding:2.6vmin 3vmin;width:min(92vw,110vmin);max-height:min(92dvh,92vh);overflow-y:auto;font-size:2.3vmin;line-height:1.55;box-sizing:border-box;-webkit-overflow-scrolling:touch}',
 '.dsg-m h3{margin:0 0 1.2vmin;font-size:3.2vmin}.dsg-m .btns{display:flex;gap:1.2vmin;justify-content:flex-end;flex-wrap:wrap;margin-top:2vmin}',
 '.dsg-m .dsg-b{font-size:2.3vmin}.dsg-m .dsg-b.ghost{background:#eee;color:#555}',
@@ -500,14 +502,14 @@ function enter(){
   try{ if(B.veilOff) B.veilOff(); }catch(e){}
   bindUser(user());
   srvSync(function(){});
-  accFetch(function(){ accDecide(function(){
+  tchFirst(function(){ accFetch(function(){ accDecide(function(){
     unlockCheck(function(o){   /* ★ v1.0.7 有條件解鎖:創藝工坊全部關卡都 ≥2★ */
       if(!o.open){ gate('stars', o); return; }
       rosterLoad();
       hub();
       setTimeout(idbSweep, 4000);
     });
-  }); });
+  }); }); });   /* ★ v1.640.0 tchFirst */
   if(!S.tick) S.tick = setInterval(backupTick, 30000);
   /* ★ v1.5.0(2026-12-07・老師「創藝工坊全修」)切 App/關頁:只有真的改過(E.dirty)才存平板、有還沒上雲的(cloudDirty)才上傳;
      沒動過就什麼都不寫 ⇒ A 平板開著沒動的作品不會把時間改成現在、蓋掉 B 平板剛上雲的新版 */
@@ -527,7 +529,8 @@ function onUser(u){
   if(S.ed){ try{ if(S.ed.dirty) saveLocal(false); }catch(e){} S.ed = null; fzReset(); }   /* ★ v1.5.0(2026-12-07・老師「創藝工坊全修」)沒改過不存(不改時間) */
   var wasGuest = S.guest;   /* ★ v1.5.0 訪客 → 登入:之後問要不要把訪客作品搬到自己名下 */
   modalClose(); busy(false); S.opening = false; bindUser(u); S.cfg = null; S.cfgKnown = false; S.accFail = 0; S.vkey = ''; S.xwords = []; if(S.cs) S.cs.reset(); setTimeout(idbSweep, 4000);   /* ★ v1.4.4 換人 ⇒ 清前一位已上雲的草稿 */
-  accFetch(function(){ accDecide(function(){ unlockCheck(function(o){ if(!o.open){ gate('stars', o); return; } hub(); if(wasGuest && u) guestMoveAsk(u.uid, 0); }); }); });
+  TSB.tks = null; TSB.mineAt = 0;
+  tchFirst(function(){ accFetch(function(){ accDecide(function(){ unlockCheck(function(o){ if(!o.open){ gate('stars', o); return; } hub(); if(wasGuest && u) guestMoveAsk(u.uid, 0); }); }); }); });   /* ★ v1.640.0 tchFirst */
 }
 /* ★ v1.5.0(2026-12-07・老師「創藝工坊全修」)訪客畫的作品(鍵 guest|<id>)登入後不在「我的作品」、7 天後還會被清掉 ⇒
    從訪客變成有帳號時,這台若有訪客作品就問學生要不要搬到自己名下:搬 = 改鍵 <uid>|<id>、r.uid = uid,再雲端同步;不搬 = 照舊留著(同一批不再重問)。
@@ -632,7 +635,7 @@ function hub(){
   try{ if(B.bgm) B.bgm('bgm-avatar-card'); }catch(e){}
   h += '<div id="dsg-hub"><div class="top"><h1>🎨 遊戲美術設計師工作室</h1><div class="sp"></div>';
   h += '<button class="dsg-b ghost" data-k="who">' + (u ? '👤 ' + esc(String(uName(u)).slice(0, 12)) : '👤 訪客(登入才能繳交)') + '</button>';
-  if(isGm()) h += '<button class="dsg-b blue" data-k="gm">🧑‍🏫 老師台</button>';
+  if(isGm()) h += '<button class="dsg-b blue" data-k="gm">🧑‍🏫 老師台</button><button class="dsg-b blue" data-k="inbox">📥 交給我的作品</button>';   /* ★ v1.640.0 */
   h += '<button class="dsg-b ghost" data-k="rules">📖 規範</button><button class="dsg-b ghost" data-k="how">❓ 怎麼玩</button><button class="dsg-b ghost" data-k="style">' + (S.style === 'p' ? '🌸 簡單風' : '✨ 精緻風') + '</button><button class="dsg-b ghost" data-k="exit">🚪 離開</button></div>';
   h += '<div class="dsg-card" id="dsg-month">📅 <b>' + ymLabel(ymOf()) + '</b> 的作品:' + (S.guest ? '登入後才能繳交' : '讀取中…') + '<br><small>每人每月 🦸 角色皮膚 1 件、🏝 荒島裝飾 1 件,' + ri.m + ' 月 1 日早上 8:00 換新的月份(還有 ' + ri.days + ' 天 ' + ri.hrs + ' 小時)</small></div>';
   h += '<div class="dsg-new"><button data-k="new-skin">🦸 新的角色皮膚<small>' + esc(T(D.KINDS.skin.d)) + '</small></button><button data-k="new-deco">🏝 新的荒島裝飾<small>' + esc(T(D.KINDS.deco.d)) + '</small></button></div>';
@@ -640,8 +643,9 @@ function hub(){
   root.innerHTML = h;
   S.csWait0 = now(); try{ if(!S.guest && csNow()) csBox(S.cs.status()); }catch(_cb){}   /* ★ v1.5.10 */
   root.onclick = function(ev){
-    var t = ev.target, k = null, did = null, dx = null, drn = null, ddl = null;
-    while(t && t !== root){ if(t.getAttribute){ k = k || t.getAttribute('data-k'); did = did || t.getAttribute('data-d'); dx = dx || t.getAttribute('data-x'); drn = drn || t.getAttribute('data-rn'); ddl = ddl || t.getAttribute('data-dl'); } t = t.parentNode; }
+    var t = ev.target, k = null, did = null, dx = null, drn = null, ddl = null, dts = null;
+    while(t && t !== root){ if(t.getAttribute){ k = k || t.getAttribute('data-k'); did = did || t.getAttribute('data-d'); dx = dx || t.getAttribute('data-x'); drn = drn || t.getAttribute('data-rn'); ddl = ddl || t.getAttribute('data-dl'); dts = dts || t.getAttribute('data-ts'); } t = t.parentNode; }
+    if(dts){ sfx('sfx-tap', 0.3); tsubStart(dts); return; }   /* ★ v1.640.0 📤 交給老師 */
     if(ddl){ sfx('sfx-tap', 0.3); dlWork(ddl); return; }   /* ★ v1.1.3 ⬇️ 下載圖片(要在 data-d 開作品之前攔下) */
     if(dx){ sfx('sfx2-a_trash', 0.5); delDraft(dx); return; }   /* ★ sfx2 (2026-12-10)作品集 🗑 刪作品改播 a_trash(原「啵」sfx-tap) */
     if(drn){ sfx('sfx-tap', 0.3); renameDraft(drn); return; }   /* ★ v1.0.3 ✏️ 改作品名稱 */
@@ -649,7 +653,7 @@ function hub(){
     if(!k) return; sfx('sfx-tap', 0.3);
     if(k === 'new-skin') newWork('skin'); else if(k === 'new-deco') newWork('deco');
     else if(k === 'rules') rulesCard(null); else if(k === 'how') howto('hub'); else if(k === 'exit') exitNow();
-    else if(k === 'gm') gmOpen(); else if(k === 'cloud') cloudRestore();
+    else if(k === 'gm') gmOpen(); else if(k === 'cloud') cloudRestore(); else if(k === 'inbox') inbox();
     else if(k === 'who'){ if(B.login) B.login(); }
     else if(k === 'style'){ S.style = S.style === 'p' ? 'c' : 'p'; lsSet('dsg_style', S.style); hub(); }
   };
@@ -657,6 +661,7 @@ function hub(){
   monthRefresh();
   if(!S.guest && csNow()) setTimeout(function(){ if(S.cs && S.screen === 'hub') S.cs.sync(false); }, 400);   /* ★ v1.0.7 回到工作室就自動同步(15 秒內不重複) */
   if(!S.guest) setTimeout(function(){ if(S.screen === 'hub') staleSweep(); }, 1500);   /* ★ v1.5.0(2026-12-07・老師「創藝工坊全修」)上次沒確認到雲端的作品,先比對再同步 */
+  if(isGm()) setTimeout(function(){ if(S.screen === 'hub') tchGmFirst(); }, 2500);   /* ★ v1.640.0 美術老師名單還空著 ⇒ GM 第一次自動跳設定 */
   if(!lsGet('dsg_tut_' + (S.uid || 'guest'))){ lsSet('dsg_tut_' + (S.uid || 'guest'), '1'); setTimeout(function(){ if(S.screen === 'hub') howto('hub'); }, 500); }
 }
 function draftsPaint(){
@@ -669,8 +674,9 @@ function draftsPaint(){
       el.innerHTML = '<div style="opacity:.8;font-size:2.2vmin">還沒有作品,按上面的按鈕開始設計吧!</div>'; return; }
     for(i = 0; i < a.length; i++){ r = a[i];
       st = isDraftR(r) ? '<span class="dsg-chip draft" title="回工作室取名字就變正式作品">📝 草稿・還沒取名字</span>' : r.lock === 'sub' ? '<span class="dsg-chip pend">⏳ 已繳交・等老師審核</span>' : r.lock === 'live' ? '<span class="dsg-chip live">✅ 老師通過</span>' : (r.back ? '<span class="dsg-chip back">↩ 老師退件・可修改</span>' : '<span class="dsg-chip none">✏️ 編輯中</span>');
-      h += '<div class="dsg-dr' + (isDraftR(r) ? ' isdraft' : '') + '" data-d="' + esc(r.id) + '"><div class="th">' + (r.th ? '<img src="' + r.th + '">' : D.KINDS[r.kind].e) + '</div><div>' + D.KINDS[r.kind].e + ' ' + esc(isDraftR(r) ? draftName(r) : (r.title || D.KINDS[r.kind].n)) + '</div><div>' + st + '</div><div style="opacity:.85">💾 ' + esc(r.stamp || fmtStamp(r.at)) + '</div><div style="opacity:.75">操作 ' + ((r.d && r.d.ops) | 0) + ' 次' + (S.guest || !S.cs ? '' : (S.cs.synced(r) ? '・☁ 已同步' : '・⏳ 等待上傳')) + '</div>' + (r.lock ? '' : '<button class="x" data-x="' + esc(r.id) + '">✕</button><button class="x rn" data-rn="' + esc(r.id) + '" title="改名字">✏️</button>') + '<button class="dl" data-dl="' + esc(r.id) + '" title="把作品存成 PNG 圖片(可以去背)">⬇️ 下載圖片</button></div>'; }   /* ★ v1.1.3 老師「我的作品新增作品圖片下載,PNG(可背景透明)」;已繳交/已通過的作品也能下載 */
+      h += '<div class="dsg-dr' + (isDraftR(r) ? ' isdraft' : '') + '" data-d="' + esc(r.id) + '"><div class="th">' + (r.th ? '<img src="' + r.th + '">' : D.KINDS[r.kind].e) + '</div><div>' + D.KINDS[r.kind].e + ' ' + esc(isDraftR(r) ? draftName(r) : (r.title || D.KINDS[r.kind].n)) + '</div><div>' + st + '</div><div style="opacity:.85">💾 ' + esc(r.stamp || fmtStamp(r.at)) + '</div><div style="opacity:.75">操作 ' + ((r.d && r.d.ops) | 0) + ' 次' + (S.guest || !S.cs ? '' : (S.cs.synced(r) ? '・☁ 已同步' : '・⏳ 等待上傳')) + '</div>' + (r.lock ? '' : '<button class="x" data-x="' + esc(r.id) + '">✕</button><button class="x rn" data-rn="' + esc(r.id) + '" title="改名字">✏️</button>') + '<button class="dl" data-dl="' + esc(r.id) + '" title="把作品存成 PNG 圖片(可以去背)">⬇️ 下載圖片</button>' + (S.guest || isDraftR(r) ? '' : '<button class="dl ts" data-ts="' + esc(r.id) + '">📤 交給老師</button><div data-tsc="' + esc(r.id) + '"></div>') + '</div>'; }   /* ★ v1.640.0 */   /* ★ v1.1.3 老師「我的作品新增作品圖片下載,PNG(可背景透明)」;已繳交/已通過的作品也能下載 */
     el.innerHTML = h;
+    tsubChips();   /* ★ v1.640.0 已交給○○老師・評分 */
   });
 }
 /* 本月狀態 + 已繳交作品的審核結果(老師退件 ⇒ 解鎖並帶回建議;通過 ⇒ 鎖住) */
@@ -4001,6 +4007,342 @@ function uploadWork(mod){
   });
 }
 
+/* ══ ★ v1.640.0(2026-12-11・老師「美術作品設計師的作品檔上傳繳交新增:可以把檔案上傳給指定的老師」)📤 交給老師 ══
+   和每月甄選投稿(designSubmit)完全分開:不佔額度、不鎖作品、不發獎勵。
+   ・老師名單(只有稱呼、科目)= gameConfig/artTeachers {list:{代號:{nm,sub,at}}};學生讀得到。
+     信箱另外放 artTeacherMail/{代號} = {email},只有 GM 和那位老師自己讀得到(程式和 repo 裡沒有任何老師信箱)。
+   ・交出去 = 一張合成好的作品圖(放 designDrafts/{uid}/_sub/,沿用作品資料夾,作品原始檔不複製)＋紀錄 artSubmissions/{uid}_{作品id}_{老師代號}:
+     {uid,wid,tk,kind,title,nm,cls,no,wt(作品存檔時間),at,ver(第幾次交),img,url,th(小縮圖),w,h,mv}。
+   ・老師原話「新的蓋掉舊的(要確定是新的)」:作品存檔時間 wt 要比老師那邊的新才蓋得掉;一樣或比較舊 ⇒ 擋下並提示(規則也擋)。
+     蓋掉時,老師對舊版的評分搬到 pg(舊版評分),g 清空等老師重評;老師重評時表單先帶入舊版評分。
+   ・評分 g = {sc 成績(0~100,可留白=null), st 星(0~5,0=沒勾), yr 學年度, tip 修飾建議(≤100 字), show 成績給學生看, nm 老師稱呼, ver 評的是第幾版, wt, at}。
+   ・老師帳號(名單上的信箱)進美術設計師 ⇒ 直接進「📥 交給我的作品」(不用創藝工坊星數);GM 從工作室上方按鈕進,看得到全部。 */
+var TSB = { tl: null, tlAt: 0, mine: {}, mineUid: '', mineAt: 0, tks: null, tksEm: '', ib: null, ibSort: 'cls', ibTk: '' };
+var TIP_MAX = 100;
+function tsAt(x){ var a = x && x.at; return a && a.toMillis ? a.toMillis() : (+a || 0); }
+function tchList(cb, force){
+  var f = fb();
+  if(!force && TSB.tl && now() - TSB.tlAt < 60000){ cb(TSB.tl); return; }
+  if(!f || !f.db){ cb(TSB.tl || {}); return; }
+  f.db.collection('gameConfig').doc('artTeachers').get().then(function(d){ var x = d && d.exists ? (d.data() || {}) : {}; TSB.tl = (x.list && typeof x.list === 'object') ? x.list : {}; TSB.tlAt = now(); cb(TSB.tl); }, function(){ cb(TSB.tl || {}); });
+}
+function tchNm(tk){ var t = TSB.tl && TSB.tl[tk]; return t && t.nm ? String(t.nm) : '老師'; }
+function tchLabel(tk){ var t = TSB.tl && TSB.tl[tk]; return t ? String(t.nm || '老師') + (t.sub ? '(' + String(t.sub) + ')' : '') : '老師'; }
+function tchKeys(L){ var a = [], k; for(k in L){ if(L.hasOwnProperty(k) && L[k]) a.push(k); } a.sort(function(x, y){ return String(L[x].nm || '').localeCompare(String(L[y].nm || ''), 'zh-Hant'); }); return a; }
+/* 我是不是名單上的老師(用登入信箱查 artTeacherMail;規則只讓本人查到自己那筆) */
+function tchMe(cb){
+  var u = user(), f = fb(), em = u && u.email ? String(u.email).toLowerCase() : '', done = false, t;
+  if(!em || !f || !f.db){ cb([]); return; }
+  if(TSB.tks && TSB.tksEm === em){ cb(TSB.tks); return; }
+  function fin(a){ if(done) return; done = true; clearTimeout(t); if(a){ TSB.tks = a; TSB.tksEm = em; } cb(a || []); }
+  t = setTimeout(function(){ fin(null); }, 4000);
+  try{ f.db.collection('artTeacherMail').where('email', '==', em).get().then(function(qs){ var a = []; qs.forEach(function(d){ a.push(d.id); }); fin(a); }, function(){ fin([]); }); }catch(e){ fin([]); }
+}
+/* 進工作室前:名單上的老師(不是 GM)⇒ 直接進收件匣;其他人照原本流程 */
+function tchFirst(go){
+  if(S.guest || isGm()){ go(); return; }
+  tchMe(function(a){ if(!S.on) return; if(a.length){ tchList(function(){ inbox(); }, true); } else go(); });
+}
+function stuMeta(){ var u = user(), R = window._STUDENT_ROSTER, e = null; try{ e = R && u && u.email ? R[String(u.email).toLowerCase()] : null; }catch(x){}
+  return { nm: String(uName(u)).slice(0, 40), cls: e && e['class'] ? String(e['class']).slice(0, 12) : '', no: e ? ((+e.seatNo || +e.seat || 0) | 0) : 0 }; }
+function subDocId(wid, tk){ return S.uid + '_' + wid + '_' + tk; }
+/* 我交過的(學生端作品卡顯示「已交給○○老師」與評分) */
+function mySubs(cb, force){
+  var f = fb(), uid = S.uid;
+  if(S.guest || !f || !f.db){ cb({}); return; }
+  if(!force && TSB.mineUid === uid && now() - TSB.mineAt < 30000){ cb(TSB.mine); return; }
+  f.db.collection('artSubmissions').where('uid', '==', uid).get().then(function(qs){
+    var m = {}; qs.forEach(function(d){ var x = d.data() || {}; x._id = d.id; if(!x.wid) return; (m[x.wid] = m[x.wid] || []).push(x); });
+    if(S.uid !== uid) return; TSB.mine = m; TSB.mineUid = uid; TSB.mineAt = now(); cb(m);
+  }, function(){ cb(TSB.mineUid === uid ? TSB.mine : {}); });
+}
+function starStr(n){ var s = '', i; n = n | 0; for(i = 1; i <= 5; i++) s += i <= n ? '⭐' : '☆'; return s; }
+function gradeHtml(g, forStu){
+  if(!g) return '';
+  var a = [];
+  if(g.sc != null && g.sc !== '' && (!forStu || g.show !== false)) a.push('<b>' + esc(g.sc) + ' 分</b>');
+  if((g.st | 0) > 0) a.push(starStr(g.st));
+  if(g.yr) a.push(esc(g.yr) + ' 學年度');
+  return a.join(' ') + (g.tip ? '<div class="tip">💬 ' + esc(g.tip) + '</div>' : '');
+}
+function tsubChips(){
+  if(S.guest) return;
+  mySubs(function(m){
+    var bx = document.querySelectorAll('[data-tsc]'), i, j, el, a, x, h;
+    for(i = 0; i < bx.length; i++){ el = bx[i]; a = m[el.getAttribute('data-tsc')] || []; h = '';
+      a.sort(function(p, q){ return tsAt(q) - tsAt(p); });
+      for(j = 0; j < a.length; j++){ x = a[j];
+        h += '<div class="dsg-tsc">📤 已交給 <b>' + esc(tchNm(x.tk)) + '</b>・第 ' + (x.ver | 0) + ' 版・' + esc(fmtStamp(tsAt(x) || x.wt).slice(5)) + '</div>';
+        if(x.g && (x.g.ver | 0) === (x.ver | 0)) h += '<div class="dsg-tsg">🧑‍🏫 ' + esc(x.g.nm || tchNm(x.tk)) + ':' + gradeHtml(x.g, true) + '</div>';
+        else if(x.pg) h += '<div class="dsg-tsg old">⏳ 新版等老師評分<br><small>舊版評分:' + gradeHtml(x.pg, true) + '</small></div>';
+      }
+      el.innerHTML = h;
+    }
+  });
+}
+/* 學生按「📤 交給老師」 */
+function tsubStart(id){
+  var a = S.drafts || [], i, r = null;
+  for(i = 0; i < a.length; i++){ if(a[i].id === id) r = a[i]; }
+  if(!r){ toast('找不到這件作品,請重新整理'); return; }
+  if(S.guest){ modal('<p>要登入帳號才能把作品交給老師喔!</p>', [{ t: '取消', cls: 'ghost' }, { t: '🔑 登入', cb: function(){ if(B.login) B.login(); } }]); return; }
+  if(!ownerOk()){ toast('帳號已經換人了,請重新整理'); return; }
+  if(isDraftR(r)){ modal('<p>這件作品還沒有名字。<br>請先打開作品、回工作室時取一個名字,再交給老師。</p>'); return; }
+  busy(true, '讀取老師名單…');
+  tchList(function(L){
+    busy(false);
+    var ks = tchKeys(L), last = lsGet('dsg_tk_' + S.uid), h, k;
+    if(!ks.length){ modal('<p>老師還沒有設定「美術老師名單」,現在還不能交。<br>請告訴老師。</p>'); return; }
+    mySubs(function(m){
+      var done = {}, xs = m[r.id] || [], j;
+      for(j = 0; j < xs.length; j++) done[xs[j].tk] = xs[j];
+      h = '<h3>📤 交給老師</h3><p style="margin:.4vmin 0">' + D.KINDS[r.kind].e + ' <b>' + esc(r.title) + '</b>(存檔 ' + esc(r.stamp || fmtStamp(r.at)) + ')</p>';
+      h += '<p style="margin:.6vmin 0">要交給哪一位老師?<br><select id="dsg-tsel" style="font:inherit;font-size:1.1em;padding:.5vmin 1vmin;border-radius:1vmin;margin-top:.5vmin">';
+      if(ks.length > 1 && !(last && L[last])) h += '<option value="">── 請選擇老師 ──</option>';
+      for(j = 0; j < ks.length; j++){ k = ks[j]; h += '<option value="' + esc(k) + '"' + ((last === k || ks.length === 1) ? ' selected' : '') + '>' + esc(tchLabel(k)) + (done[k] ? '(已交過第 ' + (done[k].ver | 0) + ' 版)' : '') + '</option>'; }
+      h += '</select></p><p style="font-size:.85em;opacity:.85;margin:.4vmin 0">同一位老師再交一次,<b>新的會蓋掉舊的</b>(要比上次交的新才可以)。作品交出去後還是可以繼續修改。</p>';
+      modal(h, [{ t: '取消', cls: 'ghost' }, { t: '📤 交出去', keep: true, cb: function(mm){
+        var s = mm.querySelector('#dsg-tsel'), tk = s ? s.value : '';
+        if(!tk || !L[tk]){ toast('請先選一位老師'); return; }
+        modalClose(); lsSet('dsg_tk_' + S.uid, tk); tsubSend(r, tk);
+      } }]);
+    }, true);
+  }, true);
+}
+function tsubImg(cv, mx, white){
+  var sc = Math.min(1, mx / Math.max(cv.width, cv.height)), c = document.createElement('canvas'), x, u;
+  c.width = Math.max(1, Math.round(cv.width * sc)); c.height = Math.max(1, Math.round(cv.height * sc)); x = c.getContext('2d');
+  if(white){ x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+  x.drawImage(cv, 0, 0, c.width, c.height);
+  try{ u = c.toDataURL('image/webp', 0.82); }catch(e){ u = ''; }
+  if(u.indexOf('data:image/webp') !== 0){ if(!white) return tsubImg(cv, mx, true); try{ u = c.toDataURL('image/jpeg', 0.8); }catch(e2){ u = ''; } }
+  return u;
+}
+function tsubSend(r, tk){
+  var f = fb(), F = FV(), uid = S.uid, wt = +r.at || 0, ref, TO = { off: false, tm: 0 }, path = '', newUp = false, old = null;
+  if(!f || !f.db || !ownerOk()){ toast('連不到雲端,請稍後再試'); return; }
+  function stale(){ busy(false); sfx('sfx-ng', 0.4); modal('<h3>📤 這一版已經交過了</h3><p>老師那邊已經有「' + esc(r.title) + '」<b>一樣或比較新的版本</b>(可能是另一台平板交的)。</p><p>要交新版本:先打開作品再修改、存檔,再交一次。</p>'); }
+  function fail(e){ clearTimeout(TO.tm); if(TO.off) return; busy(false);
+    if(newUp && path){ sto(function(s){ try{ if(s) s.ref(path)['delete']().then(function(){}, function(){}); }catch(e3){} }); }
+    if(e && e.message === 'stale'){ stale(); return; }
+    sfx('sfx-ng', 0.4); modal('<p>交給老師失敗(' + esc(e && (e.code || e.message) || '') + '),作品還在平板上,請稍後再試或告訴老師。</p>'); }
+  ref = f.db.collection('artSubmissions').doc(subDocId(r.id, tk));
+  busy(true, '確認老師那邊的版本…');
+  ref.get().then(function(d){
+    old = d && d.exists ? (d.data() || {}) : null;
+    if(old && !(wt > (+old.wt || 0))) throw new Error('stale');
+    busy(true, T({ c: '正在把作品做成圖片…', p: '正在輸出作品圖片…' }));
+    return new Promise(function(res, rej){
+      recEd(r, function(E){
+        if(!E){ rej(new Error('這件作品讀不出來')); return; }
+        renderComposite(false, 0, function(cv){ try{ res({ cv: cv, W: E.d.W, H: E.d.H }); }catch(e){ rej(e); } }, E);
+      });
+    });
+  }).then(function(o){
+    var big = tsubImg(o.cv, 2400, false), th = tsubImg(o.cv, 320, false), ext = big.indexOf('data:image/webp') === 0 ? 'webp' : 'jpg', i;
+    for(i = 0; th.length > 60000 && i < 3; i++) th = tsubImg(o.cv, 220 - i * 50, true);
+    if(!big) throw new Error('這台裝置沒辦法輸出圖片');
+    path = 'designDrafts/' + uid + '/_sub/' + r.id + '_' + tk + '_' + wt + '.' + ext;
+    busy(true, '正在交給 ' + tchNm(tk) + '…');
+    return new Promise(function(res, rej){
+      sto(function(s){
+        if(!s){ rej(new Error('雲端儲存還沒開')); return; }
+        TO.tm = setTimeout(function(){ TO.off = true; busy(false); sfx('sfx-ng', 0.3); modal('<p>⏱ 作品圖上傳超過 30 秒還沒完成,先停下來了。</p><p>請確認網路後再按一次「📤 交給老師」。</p>'); rej(new Error('tmo')); }, 30000);
+        s.ref(path).putString(big, 'data_url', { contentType: 'image/' + (ext === 'jpg' ? 'jpeg' : 'webp'), customMetadata: { lxo: uid, wt: String(wt), tk: tk } }).then(function(){
+          newUp = true; return s.ref(path).getDownloadURL();
+        }).then(function(url){ res({ url: url, th: th, W: o.W, H: o.H, s: s }); }, rej);
+      });
+    });
+  }).then(function(o){
+    clearTimeout(TO.tm); if(TO.off) throw new Error('tmo');
+    if(!ownerOk() || S.uid !== uid) throw new Error('帳號已經換人了');
+    var mt = stuMeta(), out = null;
+    return f.db.runTransaction(function(tx){ return tx.get(ref).then(function(d){
+      var x = d && d.exists ? (d.data() || {}) : null, n;
+      if(x && !(wt > (+x.wt || 0))) throw new Error('stale');
+      n = { uid: uid, wid: r.id, tk: tk, kind: r.kind, title: String(r.title || '').slice(0, 20), nm: mt.nm, cls: mt.cls, no: mt.no, wt: wt,
+        at: F ? F.serverTimestamp() : now(), ver: (x ? (x.ver | 0) : 0) + 1, img: path, url: o.url, th: o.th, w: o.W | 0, h: o.H | 0, mv: VER };
+      if(x){ if(x.g) n.pg = x.g; else if(x.pg) n.pg = x.pg; }   /* 舊版評分保留成「舊版評分」;g 不帶 ⇒ 等老師重評 */
+      tx.set(ref, n); out = { n: n, x: x };
+    }); }).then(function(){ return { o: o, out: out }; });
+  }).then(function(R){
+    var x = R.out.x;
+    if(x && x.img && x.img !== path) R.o.s.ref(x.img)['delete']().then(function(){}, function(){});   /* 舊版的圖不留(新的蓋掉舊的) */
+    busy(false); sfx('sfx-clap', 0.5); TSB.mineAt = 0;
+    modal('<h3>📤 交好了!</h3><p>「' + esc(r.title) + '」已經交給 <b>' + esc(tchNm(tk)) + '</b>' + (R.out.n.ver > 1 ? '(第 ' + R.out.n.ver + ' 版,蓋掉了舊的那一版)' : '') + '。</p><p>老師評分後,會顯示在「我的作品」這件作品的卡片上。</p>', [{ t: '回工作室', cb: function(){ if(S.screen === 'hub') draftsPaint(); else hub(); } }]);
+    if(S.screen === 'hub') draftsPaint();
+  })['catch'](fail);
+}
+
+/* ══ 📥 交給我的作品(老師/GM)══ */
+function inbox(){
+  var root = $('dsg-root'), gm = isGm(), h = '';
+  S.ed = null; S.screen = 'inbox';
+  h += '<div id="dsg-hub" class="dsg-inbox"><div class="top"><h1>📥 交給我的作品</h1><div class="sp"></div>';
+  h += '<button class="dsg-b ghost" data-k="who">👤 ' + esc(String(uName(user()) || '').slice(0, 16)) + '</button>';
+  if(gm) h += '<button class="dsg-b blue" data-k="tlist">👩‍🏫 美術老師名單</button>';
+  h += '<button class="dsg-b ghost" data-k="reload">🔄 重新整理</button>';
+  h += gm ? '<button class="dsg-b ghost" data-k="back">↩ 回工作室</button>' : '<button class="dsg-b ghost" data-k="exit">🚪 離開</button>';
+  h += '</div><div class="dsg-card" id="dsg-ibbar">排序:<select id="dsg-ibsort"><option value="cls">班級・座號</option><option value="new">時間(新→舊)</option><option value="old">時間(舊→新)</option></select>';
+  h += ' 顯示:<select id="dsg-ibf"><option value="">全部</option><option value="todo">還沒評分</option><option value="done">已評分</option></select>';
+  if(gm) h += ' 老師:<select id="dsg-ibtk"><option value="">全部老師</option></select>';
+  h += ' <span id="dsg-ibn" style="opacity:.85"></span></div><div class="dsg-drafts" id="dsg-ibl">讀取中…</div></div>';
+  root.innerHTML = h;
+  var so = $('dsg-ibsort'); so.value = TSB.ibSort; so.onchange = function(){ TSB.ibSort = so.value; inboxPaint(); };
+  $('dsg-ibf').onchange = function(){ inboxPaint(); };
+  root.onclick = function(ev){
+    var t = ev.target, k = null, sid = null;
+    while(t && t !== root){ if(t.getAttribute){ k = k || t.getAttribute('data-k'); sid = sid || t.getAttribute('data-sid'); } t = t.parentNode; }
+    if(sid){ sfx('sfx-tap', 0.3); inboxOpen(sid); return; }
+    if(!k) return; sfx('sfx-tap', 0.3);
+    if(k === 'back') hub(); else if(k === 'exit') exitNow(); else if(k === 'reload') inboxLoad();
+    else if(k === 'tlist') tchAdmin(); else if(k === 'who'){ if(B.login) B.login(); }
+  };
+  tchList(function(L){
+    var s = $('dsg-ibtk'), ks = tchKeys(L), i;
+    if(s){ for(i = 0; i < ks.length; i++) s.innerHTML += '<option value="' + esc(ks[i]) + '">' + esc(tchLabel(ks[i])) + '</option>'; s.value = TSB.ibTk; s.onchange = function(){ TSB.ibTk = s.value; inboxPaint(); }; }
+    inboxLoad();
+  }, true);
+}
+function inboxLoad(){
+  var f = fb(), gm = isGm(), el = $('dsg-ibl');
+  if(!f || !f.db){ if(el) el.innerHTML = '連不到雲端,請稍後按「🔄 重新整理」'; return; }
+  if(el) el.innerHTML = '讀取中…';
+  function got(a){ TSB.ib = a; if(S.screen === 'inbox') inboxPaint(); }
+  function bad(e){ if(el && S.screen === 'inbox') el.innerHTML = '讀不到(' + esc(e && (e.code || e.message) || '') + '),請確認規則已發布,或稍後按「🔄 重新整理」'; }
+  if(gm){ f.db.collection('artSubmissions').limit(2000).get().then(function(qs){ var a = []; qs.forEach(function(d){ var x = d.data() || {}; x._id = d.id; a.push(x); }); got(a); }, bad); return; }
+  tchMe(function(tks){
+    if(!tks.length){ if(el) el.innerHTML = '你的帳號不在「美術老師名單」上,看不到交來的作品。'; return; }
+    Promise.all(tks.map(function(tk){ return f.db.collection('artSubmissions').where('tk', '==', tk).get(); })).then(function(rs){
+      var a = []; rs.forEach(function(qs){ qs.forEach(function(d){ var x = d.data() || {}; x._id = d.id; a.push(x); }); }); got(a); }, bad);
+  });
+}
+function clsKey(x){ var m = String(x.cls || '').match(/(\d+)年(\d+)班/), c = m ? (+m[1]) * 100 + (+m[2]) : 9999; return c * 1000 + ((x.no | 0) || 999); }
+function ibName(x){ return String(x.nm || '').replace(/^\s*\d{3,6}\s*/, '') || '(沒有名字)'; }
+function inboxPaint(){
+  var el = $('dsg-ibl'), a = (TSB.ib || []).slice(), h = '', i, x, fl = ($('dsg-ibf') || {}).value || '', g, n0;
+  if(!el) return;
+  if(TSB.ibTk) a = a.filter(function(y){ return y.tk === TSB.ibTk; });
+  if(fl) a = a.filter(function(y){ var ok = !!(y.g && (y.g.ver | 0) === (y.ver | 0)); return fl === 'done' ? ok : !ok; });
+  if(TSB.ibSort === 'cls') a.sort(function(p, q){ return (clsKey(p) - clsKey(q)) || (tsAt(q) - tsAt(p)); });
+  else if(TSB.ibSort === 'old') a.sort(function(p, q){ return tsAt(p) - tsAt(q); });
+  else a.sort(function(p, q){ return tsAt(q) - tsAt(p); });
+  n0 = (TSB.ib || []).length; $('dsg-ibn').textContent = '共 ' + a.length + ' 件' + (a.length !== n0 ? '(全部 ' + n0 + ' 件)' : '');
+  if(!a.length){ el.innerHTML = '<div style="opacity:.8;font-size:2.2vmin">' + (n0 ? '沒有符合的作品' : '還沒有學生交作品給你') + '</div>'; return; }
+  for(i = 0; i < a.length; i++){ x = a[i]; g = x.g && (x.g.ver | 0) === (x.ver | 0) ? x.g : null;
+    h += '<div class="dsg-dr" data-sid="' + esc(x._id) + '"><div class="th">' + (x.th ? '<img src="' + esc(x.th) + '">' : ((D.KINDS[x.kind] || {}).e || '🎨')) + '</div>';
+    h += '<div><b>' + esc(x.cls || '') + (x.no ? ' ' + (x.no | 0) + '號' : '') + '</b> ' + esc(ibName(x)) + '</div>';
+    h += '<div>' + ((D.KINDS[x.kind] || {}).e || '') + ' ' + esc(x.title || '') + '・第 ' + (x.ver | 0) + ' 版</div>';
+    h += '<div style="opacity:.85">📤 ' + esc(fmtStamp(tsAt(x) || x.wt)) + (isGm() && !TSB.ibTk ? '<br>→ ' + esc(tchNm(x.tk)) : '') + '</div>';
+    h += g ? '<div class="dsg-tsg">' + gradeHtml(g, false) + '</div>' : '<div class="dsg-tsg old">⏳ 還沒評分' + (x.pg ? '(有舊版評分)' : '') + '</div>';
+    h += '</div>'; }
+  el.innerHTML = h;
+}
+function rocYear(){ var d = new Date(), y = d.getFullYear() - 1911; return String(d.getMonth() >= 7 ? y : y - 1); }
+function inboxOpen(sid){
+  var a = TSB.ib || [], x = null, i, g0, h, st;
+  for(i = 0; i < a.length; i++){ if(a[i]._id === sid) x = a[i]; }
+  if(!x) return;
+  g0 = (x.g && (x.g.ver | 0) === (x.ver | 0)) ? x.g : (x.pg || null); st = g0 ? (g0.st | 0) : 0;
+  h = '<h3>' + ((D.KINDS[x.kind] || {}).e || '🎨') + ' ' + esc(x.title || '') + '・第 ' + (x.ver | 0) + ' 版</h3>';
+  h += '<p style="margin:.3vmin 0">' + esc(x.cls || '') + (x.no ? ' ' + (x.no | 0) + '號 ' : ' ') + esc(ibName(x)) + '・交給 ' + esc(tchNm(x.tk)) + '・' + esc(fmtStamp(tsAt(x) || x.wt)) + '</p>';
+  h += '<div class="dsg-ibbig"><img src="' + esc(x.url || x.th || '') + '" alt=""></div>';
+  if(x.pg && !(x.g && (x.g.ver | 0) === (x.ver | 0))) h += '<p class="dsg-tsg old" style="margin:.4vmin 0">📝 舊版評分(第 ' + (x.pg.ver | 0) + ' 版):' + gradeHtml(x.pg, false) + '<br><small>學生交了新版,舊的評分先帶進下面的表單,請重新確認後儲存。</small></p>';
+  h += '<div class="dsg-ibform"><label>成績 <input id="dsg-gsc" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="可留白" value="' + (g0 && g0.sc != null ? esc(g0.sc) : '') + '"></label>';
+  h += '<label><input id="dsg-gshow" type="checkbox"' + (g0 && g0.show === false ? '' : ' checked') + '> 讓學生看到成績</label>';
+  h += '<div>星等 <span id="dsg-gst">' + [1, 2, 3, 4, 5].map(function(n){ return '<button type="button" class="dsg-star" data-st="' + n + '">' + (n <= st ? '⭐' : '☆') + '</button>'; }).join('') + '</span> <button type="button" class="dsg-b ghost" data-st="0" style="font-size:.8em">清除</button></div>';
+  h += '<label>學年度 <input id="dsg-gyr" type="text" maxlength="4" inputmode="numeric" style="width:5em" value="' + esc((g0 && g0.yr) || lsGet('dsg_tyr') || rocYear()) + '"></label>';
+  h += '<label style="display:block">作品修飾建議(' + TIP_MAX + ' 字內)<textarea id="dsg-gtip" maxlength="' + TIP_MAX + '" rows="3" style="width:100%;font:inherit">' + esc((g0 && g0.tip) || '') + '</textarea></label><small id="dsg-gn"></small></div>';
+  modal(h, [{ t: '關閉', cls: 'ghost' }, { t: '⬇️ 下載', cls: 'blue', keep: true, cb: function(){ ibDownload(x); } }, { t: '💾 儲存評分', keep: true, cb: function(m){ gradeSave(x, m); } }], { cls: 'dsg-ibm', onOpen: function(m){
+    var cur = st, sp = m.querySelector('#dsg-gst'), ta = m.querySelector('#dsg-gtip'), nn = m.querySelector('#dsg-gn');
+    function paint(){ var b = sp.querySelectorAll('[data-st]'), j; for(j = 0; j < b.length; j++) b[j].textContent = (j + 1) <= cur ? '⭐' : '☆'; m._st = cur; }
+    m._st = cur;
+    m.addEventListener('click', function(ev){ var t = ev.target, v; while(t && t !== m && !(t.getAttribute && t.getAttribute('data-st') != null)) t = t.parentNode; if(!t || t === m) return; v = +t.getAttribute('data-st'); cur = (v === cur) ? 0 : v; paint(); });
+    function cnt(){ nn.textContent = '已寫 ' + Array.from(ta.value || '').length + ' / ' + TIP_MAX + ' 字'; }
+    ta.addEventListener('input', cnt); cnt();
+  } });
+}
+function ibDownload(x){
+  var nm = ('小英雄_' + (x.cls || '') + (x.no ? (x.no | 0) + '號' : '') + '_' + ibName(x) + '_' + (x.title || '作品') + '_第' + (x.ver | 0) + '版').replace(/[\\\/:*?"<>|\s]+/g, '_') + (/\.jpg(\?|$)/.test(String(x.img || '')) ? '.jpg' : '.webp');
+  if(!x.url){ toast('這件沒有大圖'); return; }
+  busy(true, '下載中…');
+  fetch(x.url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(function(b){ busy(false); dlSave(b, nm); }, function(){ busy(false); try{ window.open(x.url, '_blank'); toast('已在新分頁打開大圖,請在圖上按右鍵(iPad 長按)存檔'); }catch(e){} });
+}
+function gradeSave(x, m){
+  var f = fb(), F = FV(), scv = String(m.querySelector('#dsg-gsc').value || '').trim(), sc = null, yr = String(m.querySelector('#dsg-gyr').value || '').trim(), tip = String(m.querySelector('#dsg-gtip').value || '').trim(), g, ref;
+  if(scv !== ''){ sc = Math.round(+scv); if(!(sc >= 0 && sc <= 100) || isNaN(+scv)){ toast('成績要是 0～100 的數字(也可以留白)'); return; } }
+  if(yr && !/^\d{2,3}$/.test(yr)){ toast('學年度請填數字,例如 115'); return; }
+  if(Array.from(tip).length > TIP_MAX){ toast('修飾建議最多 ' + TIP_MAX + ' 字'); return; }
+  if(hasBad(tip)){ toast('建議裡有不適合的字詞,請修改'); return; }
+  g = { sc: sc, st: (m._st | 0), yr: yr, tip: tip, show: !!m.querySelector('#dsg-gshow').checked, nm: tchNm(x.tk).slice(0, 20), ver: x.ver | 0, wt: +x.wt || 0, at: F ? F.serverTimestamp() : now() };
+  ref = f.db.collection('artSubmissions').doc(x._id);
+  busy(true, '儲存評分…');
+  f.db.runTransaction(function(tx){ return tx.get(ref).then(function(d){ var y = d && d.exists ? d.data() : null;
+    if(!y) throw new Error('gone');
+    if((y.ver | 0) !== (x.ver | 0)) throw new Error('chg');
+    tx.update(ref, { g: g }); }); }).then(function(){
+    busy(false); sfx('sfx-clap', 0.4); if(yr) lsSet('dsg_tyr', yr); modalClose(); toast('💾 評分存好了'); inboxLoad();
+  }, function(e){ busy(false);
+    if(e && e.message === 'chg'){ modal('<p>學生剛剛又交了新版,請重新整理後再評分。</p>', [{ t: '🔄 重新整理', cb: inboxLoad }]); return; }
+    toast('儲存失敗(' + (e && (e.code || e.message) || '') + ')'); });
+}
+function hasBad(s){ try{ return !!(s && wordHits(s).length); }catch(e){ return false; } }
+
+/* ══ 👩‍🏫 美術老師名單(GM 限定):稱呼、信箱、科目 ══ */
+function tchAdmin(first){
+  var f = fb();
+  if(!isGm() || !f || !f.db) return;
+  busy(true, '讀取美術老師名單…');
+  tchList(function(L){
+    var ks = tchKeys(L), mails = {};
+    Promise.all(ks.map(function(k){ return f.db.collection('artTeacherMail').doc(k).get().then(function(d){ mails[k] = d && d.exists ? String((d.data() || {}).email || '') : ''; }, function(){ mails[k] = '(讀不到)'; }); })).then(function(){
+      busy(false);
+      var h = '<h3>👩‍🏫 美術老師名單</h3>' + (first ? '<p style="color:#b4235a"><b>還沒有設定美術老師。</b>設定後,學生的作品才能「📤 交給老師」。</p>' : '');
+      h += '<p style="font-size:.85em;opacity:.85;margin:.3vmin 0">學生只看得到「稱呼(科目)」;信箱只存在雲端,只有 GM 和那位老師自己看得到。老師用這個信箱的 Google 帳號登入美術設計師,就會直接看到「交給我的作品」。</p>';
+      h += '<table class="dsg-ttab"><tr><th>稱呼</th><th>科目</th><th>信箱</th><th></th></tr>';
+      ks.forEach(function(k){ h += '<tr><td>' + esc(L[k].nm || '') + '</td><td>' + esc(L[k].sub || '') + '</td><td>' + esc(mails[k]) + '</td><td><button class="dsg-b ghost" data-te="' + esc(k) + '">✏️</button><button class="dsg-b ghost" data-td="' + esc(k) + '">🗑</button></td></tr>'; });
+      if(!ks.length) h += '<tr><td colspan="4" style="opacity:.7">(還沒有老師)</td></tr>';
+      h += '</table><div class="dsg-ibform" id="dsg-tform"><b id="dsg-tft">➕ 新增老師</b><input type="hidden" id="dsg-tk">';
+      h += '<label>稱呼 <input id="dsg-tnm" maxlength="20" placeholder="例如:王小美老師"></label><label>信箱 <input id="dsg-tem" type="email" maxlength="80" placeholder="老師登入用的 Google 信箱"></label><label>科目 <input id="dsg-tsb" maxlength="10" placeholder="可留白,例如:美勞"></label></div>';
+      modal(h, [{ t: '關閉', cls: 'ghost' }, { t: '💾 儲存這位老師', keep: true, cb: function(m){ tchSave(m, L, mails); } }], { cls: 'dsg-ibm', onOpen: function(m){
+        m.addEventListener('click', function(ev){ var t = ev.target, e = null, dl = null;
+          while(t && t !== m){ if(t.getAttribute){ e = e || t.getAttribute('data-te'); dl = dl || t.getAttribute('data-td'); } t = t.parentNode; }
+          if(e){ m.querySelector('#dsg-tk').value = e; m.querySelector('#dsg-tnm').value = L[e].nm || ''; m.querySelector('#dsg-tsb').value = L[e].sub || ''; m.querySelector('#dsg-tem').value = mails[e] || ''; m.querySelector('#dsg-tft').textContent = '✏️ 修改:' + (L[e].nm || ''); }
+          if(dl) confirmBox('從名單刪掉「' + esc(L[dl].nm || '') + '」?<br><small>已經交給這位老師的作品紀錄會留著(GM 看得到),學生之後就不能再選這位老師。</small>', function(ok){ if(ok) tchDel(dl, L); else tchAdmin(); }, '🗑 刪掉');
+        });
+      } });
+    });
+  }, true);
+}
+function tchSave(m, L, mails){
+  var f = fb(), tk = m.querySelector('#dsg-tk').value, nm = String(m.querySelector('#dsg-tnm').value || '').trim(), em = String(m.querySelector('#dsg-tem').value || '').trim().toLowerCase(), sb = String(m.querySelector('#dsg-tsb').value || '').trim(), N = {}, k;
+  if(!nm){ toast('請填老師稱呼'); return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast('信箱格式不對'); return; }
+  for(k in mails){ if(mails.hasOwnProperty(k) && k !== tk && mails[k] === em){ toast('這個信箱已經在名單上了'); return; } }
+  for(k in L){ if(L.hasOwnProperty(k)) N[k] = L[k]; }
+  if(!tk) tk = 't' + now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  N[tk] = { nm: nm.slice(0, 20), sub: sb.slice(0, 10), at: now() };
+  busy(true, '儲存中…');
+  f.db.collection('artTeacherMail').doc(tk).set({ email: em, at: now() }).then(function(){
+    return f.db.collection('gameConfig').doc('artTeachers').set({ list: N, at: now() });
+  }).then(function(){ busy(false); TSB.tl = N; TSB.tlAt = now(); TSB.tks = null; toast('💾 已儲存:' + nm); tchAdmin(); }, function(e){ busy(false); toast('儲存失敗(' + (e && (e.code || e.message) || '') + '),請確認 Firestore 規則已發布'); });
+}
+function tchDel(tk, L){
+  var f = fb(), N = {}, k;
+  for(k in L){ if(L.hasOwnProperty(k) && k !== tk) N[k] = L[k]; }
+  busy(true, '刪除中…');
+  f.db.collection('gameConfig').doc('artTeachers').set({ list: N, at: now() }).then(function(){
+    return f.db.collection('artTeacherMail').doc(tk)['delete']();
+  }).then(function(){ busy(false); TSB.tl = N; TSB.tlAt = now(); TSB.tks = null; tchAdmin(); }, function(e){ busy(false); toast('刪除失敗(' + (e && (e.code || e.message) || '') + ')'); });
+}
+/* GM 進工作室:名單還是空的 ⇒ 第一次自動跳出設定畫面(這次開頁只問一次) */
+function tchGmFirst(n){
+  n = n | 0;
+  if(!isGm() || S.tchAsked || n > 40) return;
+  if(S.screen !== 'hub' || $('dsg-modal')){ setTimeout(function(){ tchGmFirst(n + 1); }, 1500); return; }   /* 等教學/其他視窗關掉再跳 */
+  tchList(function(L){ if(S.tchAsked || S.screen !== 'hub' || $('dsg-modal')){ setTimeout(function(){ tchGmFirst(n + 1); }, 1500); return; } S.tchAsked = 1; if(!tchKeys(L).length) tchAdmin(true); }, true);
+}
+
 /* ══ 🧑‍🏫 老師台(GM 限定):🚩 智慧審核未通過 / 📦 倉庫 / ⚙ 設定 ══ */
 function gmOpen(){ if(!isGm()) return; gmPaint(); }
 function gmPaint(){
@@ -4187,5 +4529,5 @@ window.DSGW = { ver: VER, enter: enter, onUser: onUser, isOn: function(){ return
     try{ if(E.dirty) saveLocal(false, function(){ try{ backupNow(false); }catch(e){} setTimeout(fin, 3000); }); else { backupNow(false); setTimeout(fin, 3000); } }catch(e){ fin(); }
     setTimeout(fin, 8000); },
   busy: function(){ return !!(S.on && S.ed); },   /* ★ v1.2.9 正在編輯作品 ⇒ 小遊戲本體的自動更新不打斷(改頂部提示) */ qShow: function(){ qShow(); },
-  _t: { S: S, wordHits: wordHits, qualityStats: qualityStats, renderComposite: renderComposite, ymOf: ymOf, norm: norm, newWork: newWork, editorOpen: editorOpen, plsJoin: plsJoin, subIdOf: subIdOf, mergedPaint: mergedPaint, artOwn: artOwn, undo: undo, redo: redo } };
+  _t: { S: S, wordHits: wordHits, qualityStats: qualityStats, renderComposite: renderComposite, ymOf: ymOf, norm: norm, newWork: newWork, editorOpen: editorOpen, plsJoin: plsJoin, subIdOf: subIdOf, mergedPaint: mergedPaint, artOwn: artOwn, undo: undo, redo: redo, tsubStart: tsubStart, tsubSend: tsubSend, inbox: inbox, tchAdmin: tchAdmin, TSB: TSB } };
 })();
