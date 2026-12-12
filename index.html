@@ -18850,7 +18850,7 @@ body.gc-short #adv-info-window.lxps-cvmode-txt{ gap:10px !important; padding-top
     document.head.appendChild(st0);
   }catch(_){}
   var lastXY = null, cache = { root: null, t: 0, list: [] }, supUntil = 0;
-  var NODRAG = 'input,textarea,select,canvas,video,[draggable="true"],[contenteditable],[contenteditable="true"],.lxHS,[data-lxps-nodrag],#pet-house-overlay,#_friend-panel .fr-drag';
+  var NODRAG = 'input,textarea,select,canvas,video,[draggable="true"],[contenteditable],[contenteditable="true"],.lxHS,[data-lxps-nodrag],#pet-house-overlay';
   function CS(e){ try{ return getComputedStyle(e); }catch(_){ return null; } }
   function isY(e, c){ c = c || CS(e); return !!c && (c.overflowY === 'auto' || c.overflowY === 'scroll') && (e.scrollHeight - e.clientHeight) > 2; }
   function isX(e, c){ c = c || CS(e); return !!c && (c.overflowX === 'auto' || c.overflowX === 'scroll') && (e.scrollWidth - e.clientWidth) > 2; }
@@ -18954,6 +18954,7 @@ body.gc-short #adv-info-window.lxps-cvmode-txt{ gap:10px !important; padding-top
     dn = null;
     try{
       if(e.pointerType !== 'mouse' || e.button !== 0 || e.ctrlKey || e.shiftKey) return;
+      if(document.documentElement.classList.contains('lxl-editing')) return;   /* GM 版面調整中:拖的是版面,不是清單 */
       var t = e.target; if(!t || t.nodeType !== 1 || (t.closest && t.closest(NODRAG))) return;
       var sc = upY(t); if(!sc) return;
       var c = CS(sc); if(!c || !barHidden(sc, c)) return;
