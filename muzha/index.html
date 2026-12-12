@@ -785,7 +785,7 @@ const R=10, CTRL_R=1.5, CTRL_P_MAX=1, INV_R=3, SKM=5;
 const CTRL=['stun','para','sleep','root','confuse','freeze'];
 const STN={wet:'濕身',freeze:'冰凍',staFree:'不耗耐力',staUp:'耐力回復加快',stun:'暈眩',para:'麻痺',sleep:'睡眠',root:'陷住',confuse:'狂亂',slow:'緩速',blind:'失明',poison:'中毒',burn:'燃燒',regen:'持續恢復',shield:'護盾',invinc:'無敵',dribble:'運球',haste:'加速',relay:'接力',flash:'閃燃',start:'起跑',ctrlImmune:'控制免疫',magic:'魔音',reverse:'方向顛倒',blkUp:'格擋提升',nobuff:'有利失效',vuln:'易傷',pure:'免疫不利',spdUp:'加速',dr:'減傷',awaken:'魔尊覺醒',rest:'調息',deathless:'不倒下',breakBlock:'破盾',sureBlock:'必定格擋',guard:'保命',atkup:'攻增'};
 /* ===== 圖片 ===== */
-const IMG={};const IMGL=['n_bush','n_leaf','n_fiber','n_bam','n_herb','n_berry','n_poppy','n_seed','n_mush','n_peb','n_dune','n_lich','n_flow','n_stump','t_grass','t_g0','t_g2','t_p','t_s','t_d0','t_d1','t_m','t_st','t_b','t_bh','t_w0','t_w1','t_hi','t_str','t_sp0','t_sp1','t_log','t_rock0','t_rock1','t_fence','t_crack','t_magic','t_wallf','t_cliff','t_tree0','t_tree1','t_tree2','o_chest_c0','o_chest_c1','o_chest_c2','o_chest_lock','o_lever_off','o_lever_on','o_plate','o_bossdoor','o_farmer','o_pz','o_stele','o_sign','wq_otter','wq_deer','wq_crab','wq_cat','wq_turtle','o_lamp','o_portal','o_vin','o_vout','o_chest_open','o_chest_open_r',...['cg','violin','coder','twin','drama','nerd','zoo','mjj','miko','tengu','fmage','priest','guard','assn','ugod','angel','odin','mazu','zcg','tsuk'].flatMap(k=>['h_'+k+'_walk','h_'+k+'_run','h_'+k+'_jump']),'h_sword_walk','h_sword_run','h_sword_jump','h_sword_atk','h_sword_hit','h_sword_win','h_bball_walk','h_bball_run','h_bball_jump','h_flute_walk','h_flute_run','h_flute_jump','h_track_walk','h_track_run','h_track_jump','m_goblin','m_bamboo','m_slime','m_fairy','m_cat','m_mimic','m_goblin_sp','m_bamboo_sp','m_slime_sp','m_fairy_sp','m_cat_sp','m_mimic_sp',...['shroom','mole','bat','vine','hornet','crab','stag','sapling','tree'].flatMap(k=>['m_'+k,'m_'+k+'_sp']),'sc_s01','sc_s02','sc_s03','sc_s04','sc_s05','sc_s06','sc_s07','sc_s08'];
+const IMG={};const IMGL=['n_bush','n_leaf','n_fiber','n_bam','n_herb','n_berry','n_poppy','n_seed','n_mush','n_peb','n_dune','n_lich','n_flow','n_stump','t_grass','t_g0','t_g2','t_p','t_s','t_d0','t_d1','t_m','t_st','t_b','t_bh','t_w0','t_w1','t_hi','t_str','t_sp0','t_sp1','t_log','t_rock0','t_rock1','t_fence','t_crack','t_magic','t_wallf','t_cliff','t_tree0','t_tree1','t_tree2','o_chest_c0','o_chest_c1','o_chest_c2','o_chest_lock','o_lever_off','o_lever_on','o_plate','o_bossdoor','o_farmer','o_pz','o_stele','o_sign','wq_otter','wq_deer','wq_crab','wq_cat','wq_turtle','wq_owl','wq_bear','wq_gull','wq_barbet','wq_macaque','o_lamp','o_portal','o_vin','o_vout','o_chest_open','o_chest_open_r',...['cg','violin','coder','twin','drama','nerd','zoo','mjj','miko','tengu','fmage','priest','guard','assn','ugod','angel','odin','mazu','zcg','tsuk'].flatMap(k=>['h_'+k+'_walk','h_'+k+'_run','h_'+k+'_jump']),'h_sword_walk','h_sword_run','h_sword_jump','h_sword_atk','h_sword_hit','h_sword_win','h_bball_walk','h_bball_run','h_bball_jump','h_flute_walk','h_flute_run','h_flute_jump','h_track_walk','h_track_run','h_track_jump','m_goblin','m_bamboo','m_slime','m_fairy','m_cat','m_mimic','m_goblin_sp','m_bamboo_sp','m_slime_sp','m_fairy_sp','m_cat_sp','m_mimic_sp',...['shroom','mole','bat','vine','hornet','crab','stag','sapling','tree'].flatMap(k=>['m_'+k,'m_'+k+'_sp']),'sc_s01','sc_s02','sc_s03','sc_s04','sc_s05','sc_s06','sc_s07','sc_s08'];
 const LAZY=/^h_.+_(run|jump|atk|hit|win|roll)$/;
 /* ★ 12-08 有翻滾動作圖的角色 */
 /* 12-09 老師：每位英雄都有武器攻擊（沒武器的改蓄積魔法／投擲）動作圖 h_<key>_atk（第1列普攻、第2列技能，側面朝右）；
@@ -2461,7 +2461,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.754.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.767.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2684,7 +2684,7 @@ function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="ba
   body=bag.length||on.length?bag.map(g=>gr(g)).join('')+on.map(([t,g])=>gr(g,t.d.n)).join('')+'<div class="row"><button class="mb" id="bagP">👕 穿脫裝備（P）</button></div>':'<p>還沒有裝備。打倒 BOSS、開寶箱有機會掉落！</p>'}
  else{const li=[row('🗝️','竹葉鑰匙',S0.key?'有了！可以打開 BOSS 門':'還沒拿到（去知識石碑答對題目）')];const sd=S0.gotSeeds||[];
   li.push(row('🌱','秘林種子'+(sd.length?' ×'+sd.length:''),sd.length?sd.map(s=>'★'.repeat(s)).join('　')+'（結算後放進背包）':'這局還沒撿到'));
-  if(S0.wq&&S0.wq.list)S0.wq.list.forEach(w=>{const D=WQ[w.q];if(D)li.push(row(D.ic,esc(D.t),w.st===2?'✅ 已完成':w.st===0?'還沒接（去找'+D.nn+'）':wqDone(w)?'❓ 回去找'+D.nn+'回報':D.cn+'　'+w.p+' / '+w.need))});
+  if(S0.wq&&S0.wq.list)S0.wq.list.forEach(w=>{const D=WQ[w.q];if(D)li.push(row(D.ic,esc(D.t),w.st===2?'✅ 已完成':w.st===0?'還沒接（去找'+D.nn+'）':wqDone(w)?'❓ 回去找'+D.nn+'回報':wqProg(w)))});
   body=li.join('')}
  showModal(`<h2>🎒 物品包</h2><div class="bagT">${[['c','🧪 消耗品'],['g','🛡️ 裝備'],['q','📜 任務道具']].map(([k,n])=>`<button data-t="${k}" class="${k===BAGT?'on':''}">${n}</button>`).join('')}</div><div class="bagB">${body}</div><div class="row"><button class="mb pri" id="mOk">關閉</button></div>`,true);
  $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>bagDraw(b.dataset.t));if($('bagP'))$('bagP').onclick=()=>{closeModal();teamInfo(S0.ai)};
@@ -2706,18 +2706,36 @@ const DQ=[{id:'boss',n:1,t:'打倒 1 次秘林 BOSS'},{id:'chest',n:10,t:'累計
    每局 2 位荒島動物來委託(地圖種子決定是誰、在哪)；按 F 看委託→接受；接了才在場上放任務目標。
    物品列旁「V 特殊指令」：捕捉／採集／淨化／交談／修理，都要答題才成功(題目跟著這局科目走)。
    回去找委託人「回報」拿全額獎勵；沒回報 → 結算時依進度發安慰獎(做完沒回報 60%、做一半依比例 40%)。
-   狀態：L.objs 裡 k:'wqn'(委託人)/'wqh'(藥草)/'wqp'(髒水)/'wqf'(斷橋)/'wqm'(想說話的魔物)；S0.wq={list:[{q,st,p,need,ty}],set}。都跟著存檔走。 */
+   狀態：L.objs 裡 k:'wqn'(委託人)/'wqh'(藥草)/'wqp'(髒水)/'wqf'(斷橋)/'wqm'(想說話的魔物)/'wqs'(測量樁)/'wqa'(碎片)/'wqb'(信箱)；魔物身上 wqR(生氣)/wqC(安撫過)/wqPh(拍過)；S0.wq={list:[{q,st,p,need,ty}],set}。都跟著存檔走。 */
 const WQ={
- cap:{npc:'wq_otter',nn:'水獺阿獺',t:'我的魚被偷了！',ic:'🪤',cn:'捕捉',need:3,c:'#7fe0ff',
+ cap:{npc:'wq_otter',sz:25,nn:'水獺阿獺',t:'我的魚被偷了！',ic:'🪤',cn:'捕捉',need:3,c:'#7fe0ff',
   d:q=>'偷魚的是「'+wqTyN(q.ty)+'」！把牠打到剩不到 1/4 血，靠近按 <b>V 捕捉</b>，答對一題就抓到了。抓 '+q.need+' 隻回來給我。'},
- herb:{npc:'wq_deer',nn:'梅花鹿',t:'小鹿吃錯草肚子痛',ic:'🌿',cn:'採集',need:4,c:'#8ff08f',
+ herb:{npc:'wq_deer',sz:39,nn:'梅花鹿',t:'小鹿吃錯草肚子痛',ic:'🌿',cn:'採集',need:4,c:'#8ff08f',
   d:q=>'迷宮裡長出 7 叢發光的草，靠近按 <b>V 採集</b>。答對題目才認得出是藥草；答錯會摘到毒草被刺一下。幫我採 '+q.need+' 株藥草。'},
- pur:{npc:'wq_turtle',nn:'綠蠵龜',t:'水變髒了',ic:'💧',cn:'淨化',need:4,c:'#6fc8ff',
+ pur:{npc:'wq_turtle',sz:22,nn:'綠蠵龜',t:'水變髒了',ic:'💧',cn:'淨化',need:4,c:'#6fc8ff',
   d:q=>'迷宮裡有 5 灘紫色的髒水，靠近按 <b>V 淨化</b>，答對就變乾淨，還會冒出一顆回春丹。幫我淨化 '+q.need+' 灘。'},
- talk:{npc:'wq_cat',nn:'石虎',t:'有隻怪怪的魔物想說話',ic:'💬',cn:'交談',need:1,c:'#ffd36a',
+ talk:{npc:'wq_cat',sz:22,nn:'石虎',t:'有隻怪怪的魔物想說話',ic:'💬',cn:'交談',need:1,c:'#ffd36a',
   d:q=>'有一隻頭上冒「？」的「'+wqTyN(q.ty)+'」不想打架，只是想找人聊天。靠近按 <b>V 交談</b>，<b>連續答對 3 題</b>牠就會把藏起來的寶箱交給你。'},
- fix:{npc:'wq_crab',nn:'椰子蟹',t:'橋斷了，我回不了家',ic:'🔧',cn:'修理',need:2,c:'#e0a060',
-  d:q=>'迷宮裡有 2 座斷掉的小木橋，靠近按 <b>V 修理</b>。先算對要用幾塊木板(答對題目)才修得好，修好橋邊會出現寶箱。'}};
+ fix:{npc:'wq_crab',sz:20,nn:'椰子蟹',t:'橋斷了，我回不了家',ic:'🔧',cn:'修理',need:2,c:'#e0a060',
+  d:q=>'迷宮裡有 2 座斷掉的小木橋，靠近按 <b>V 修理</b>。先算對要用幾塊木板(答對題目)才修得好，修好橋邊會出現寶箱。'},
+ /* ★ 第二批(老師 12-12「下一批先做剩下的 5 種委託」)：測量／鑑定／送信／安撫／拍照 */
+ mea:{npc:'wq_owl',sz:23,nn:'貓頭鷹博士',t:'幫我量量這片森林',ic:'📏',cn:'測量',need:3,c:'#c9b8ff',
+  d:q=>'我在迷宮裡插了 3 根紅白色的測量樁，靠近按 <b>V 測量</b>，答對題目才量得準。3 根都量完，我就把<b>整張地圖</b>畫給你！'},
+ idn:{npc:'wq_bear',sz:48,nn:'台灣黑熊',t:'我的陶罐碎掉了',ic:'🔍',cn:'鑑定',need:3,c:'#ffcf7a',
+  d:q=>'打破草叢、木箱、石頭的時候，有時會掉出<b>發亮的碎片</b>。靠近按 <b>V 鑑定</b>，答對才看得出是真的古陶片；答錯會看走眼。幫我找 '+q.need+' 片真的。'},
+ mail:{npc:'wq_gull',sz:21,nn:'海鷗郵差',t:'信送不完啦！',ic:'✉️',cn:'送信',need:3,c:'#ff9a8a',
+  d:q=>'迷宮裡有好幾個紅色信箱，每封信要投進<b>地址對的那一個</b>，靠近按 <b>V 送信</b>。地址從「起點」算起：<b>上面是北、下面是南、左邊是西、右邊是東</b>，每一個小區算 1 區。'+(q.st===1&&q.ad&&!wqDone(q)?'<br>📮 現在這封信的地址：<b>'+wqAddr(q.ad[q.p])+'</b>':'')},
+ calm:{npc:'wq_barbet',sz:18,nn:'五色鳥',t:'牠們氣得睡不著',ic:'🎵',cn:'安撫',need:2,c:'#9ff0c8',
+  d:q=>'有幾隻魔物氣得頭上冒「💢」，變得又快又兇。靠近按 <b>V 安撫</b>唱歌給牠聽，答對一題牠就會冷靜下來睡著。幫我安撫 '+q.need+' 隻。（直接打倒不算喔）'},
+ photo:{npc:'wq_macaque',sz:25,nn:'台灣獼猴',t:'想拍魔物出招的瞬間',ic:'📷',cn:'拍照',need:3,c:'#ffe08a',
+  d:q=>'魔物<b>蓄力準備出招</b>(地上出現警戒區)的那一瞬間，靠近按 <b>V 拍照</b>！時機對了，再答對一題小知識，照片才算數。幫我拍 '+q.need+' 隻不同的魔物。'}};
+function wqAddr(a){if(!a)return'';const x=a[0],y=a[1],h=x?'往'+(x>0?'東':'西')+' '+Math.abs(x)+' 區':'',v=y?'往'+(y>0?'南':'北')+' '+Math.abs(y)+' 區':'';return'起點'+(h&&v?h+'、再'+v:h||v||'這一區')}
+function wqProg(w){const D=WQ[w.q];return D.cn+' '+w.p+'/'+w.need+(w.q==='mail'&&w.ad&&w.ad[w.p]?'（'+wqAddr(w.ad[w.p])+'）':'')}
+function wqRageOk(e){return e.hp>0&&!e.boss&&!e.wqR&&!e.wqC&&e.ty!=='mimic'&&!e.hidden&&!e.hidden2&&!e.vault&&!e.mimV}
+/* 鑑定：打破物件時掉發亮的碎片(每 2 個保底 1 片，地上最多 3 片) */
+function wqBrk(q){if(!S0||!S0.wq||S0.tut)return;const qi=S0.wq.list.findIndex(w=>w.q==='idn'&&w.st===1&&!wqDone(w));if(qi<0)return;const w=S0.wq.list[qi],rm=roomOf(q.x,q.y);if(rm&&(rm.kind==='boss'||rm.kind==='vault'))return;
+ if(L.objs.filter(o=>o.k==='wqa'&&!o.gone).length>=3)return;w.c=(w.c||0)+1;if(w.c<2&&Math.random()>.45)return;w.c=0;const c=brkC(q);L.objs.push({k:'wqa',qi,x:c.x,y:c.y+6,lock:0});addTxt(c.x,c.y-34,'🔍 發亮的碎片！','#ffcf7a',1)}
+/* ★ 老師 12-12「NPC 在地圖上的尺寸要符合該生物與人類之間的比例」：sz＝圖高(世界 px)，英雄身高約 37；黑熊站立比人高、梅花鹿和人差不多、獼猴/水獺約半個人、鳥和螃蟹最小(太小看不到，最小留 18，手機上才看得到) */
 const WQ_K=Object.keys(WQ),WQ_RW={kc:80,coin:60,exp:1};
 function wqTyN(ty){const d=MD[ty];return d?d.n:'魔物'}
 function wqTile(m,avoid,Lv){const LL=Lv||L;const ox=m.rx*CW,oy=m.ry*CH,c=[];for(let y=2;y<CH-2;y++)for(let x=2;x<CW-2;x++){const i=(oy+y)*WW+ox+x;if(LL.t[i]!==G&&LL.t[i]!==P_)continue;if(LL.e[i]||(m.reach&&!m.reach[i]))continue;
@@ -2736,11 +2754,13 @@ function wqDone(w){return w.p>=w.need}
 /* 接受委託 → 把任務目標放進迷宮(離委託人遠一點的房間) */
 function wqSpawn(w,qi){const rms=L.rooms.filter(wqRoomOk).sort(()=>Math.random()-.5);const nn=L.objs.find(o=>o.k==='wqn'&&o.qi===qi);
  const put=(k,n,ex)=>{let c=0;for(const m of rms.concat(rms)){if(c>=n)break;if(nn&&roomOf(nn.x,nn.y)===m&&rms.length>3)continue;const p=wqTile(m);if(!p)continue;L.objs.push(Object.assign({k,qi,x:p.x,y:p.y,lock:0},ex||{}));c++}return c};
- if(w.q==='herb')put('wqh',7);else if(w.q==='pur')put('wqp',5);else if(w.q==='fix')put('wqf',2);else if(w.q==='talk')put('wqm',1,{ty:w.ty})}
+ if(w.q==='herb')put('wqh',7);else if(w.q==='pur')put('wqp',5);else if(w.q==='fix')put('wqf',2);else if(w.q==='talk')put('wqm',1,{ty:w.ty});else if(w.q==='mea')put('wqs',3)
+ else if(w.q==='mail'){const st=L.start,ms=[];for(const m of rms){if(ms.length>=6)break;if(!st||m===st)continue;const p=wqTile(m);if(!p)continue;const a=[m.rx-st.rx,m.ry-st.ry];L.objs.push({k:'wqb',qi,x:p.x,y:p.y,lock:0,dx:a[0],dy:a[1]});ms.push(a)}
+  w.ad=ms.sort(()=>Math.random()-.5).slice(0,3);w.need=Math.max(1,w.ad.length)}}
 function wqDlg(o){const w=wqOf(o);if(!w)return;const D=WQ[w.q],im=`<img src="img/${D.npc}.webp" alt="" style="width:86px;height:86px;object-fit:contain;float:left;margin:0 10px 4px 0">`;
  const rw=`<div style="clear:both;margin-top:6px;font-size:14px;color:#556">🎁 回報獎勵：知識幣 +${WQ_RW.kc}、英雄經驗值之書 ×${WQ_RW.exp}、竹葉幣 +${WQ_RW.coin}<br><small>忘記回報也沒關係：結算時會依完成進度發安慰獎</small></div>`;
  if(w.st===0){showModal(`<h2>${D.ic} ${D.nn}的委託：${D.t}</h2>${im}<p style="text-align:left">${D.d(w)}</p>${rw}<div class="row"><button class="mb" id="wqNo">先不要</button><button class="mb pri" id="wqYes">✅ 接受委託</button></div>`,true);
-  $('wqNo').onclick=()=>closeModal();$('wqYes').onclick=()=>{w.st=1;wqSpawn(w,o.qi);closeModal();advSfx('sfx-powerup',.5);toast(D.ic+' 接下委託！物品列旁的「V 特殊指令」可以用「'+D.cn+'」了',3000);wqBtn(1)};return}
+  $('wqNo').onclick=()=>closeModal();$('wqYes').onclick=()=>{w.st=1;wqSpawn(w,o.qi);closeModal();advSfx('sfx-powerup',.5);toast(D.ic+' 接下委託！物品列旁的「V 特殊指令」可以用「'+D.cn+'」了'+(w.q==='mail'&&w.ad&&w.ad[0]?'　第 1 封地址：'+wqAddr(w.ad[0]):''),w.q==='mail'?5000:3000);wqBtn(1)};return}
  if(w.st===1&&!wqDone(w)){showModal(`<h2>${D.ic} ${D.t}</h2>${im}<p style="text-align:left">進度：<b>${w.p} / ${w.need}</b><br>${D.d(w)}</p><div class="row" style="clear:both"><button class="mb pri" id="wqOk">好，我再去找找</button></div>`,true);$('wqOk').onclick=()=>closeModal();return}
  if(w.st===1){w.st=2;const F=S0.F;F.kc+=WQ_RW.kc;F.exp+=WQ_RW.exp;S0.coins+=WQ_RW.coin;sfx('coin');advSfx('sfx-level-up',.5);fx({k:'ring',x:o.x,y:o.y-40,r:70,c:D.c});
   showModal(`<h2>🎉 委託完成：${D.t}</h2>${im}<p style="text-align:left">「謝謝你！${D.nn}會記得你的幫忙！」</p><div style="clear:both;text-align:left;font-size:15px">【正式】知識幣 +${WQ_RW.kc}<br>【正式】英雄經驗值之書 ×${WQ_RW.exp}<br>竹葉幣 +${WQ_RW.coin}</div><div class="row"><button class="mb pri" id="wqOk">收下</button></div>`,true);$('wqOk').onclick=()=>closeModal();return}
@@ -2748,24 +2768,37 @@ function wqDlg(o){const w=wqOf(o);if(!w)return;const D=WQ[w.q],im=`<img src="img
 /* V 特殊指令：找身邊可以用的目標 */
 function wqTargets(){const out=[];if(!S0||!S0.wq)return out;S0.wq.list.forEach((w,qi)=>{if(w.st!==1||wqDone(w))return;
   if(w.q==='cap'){S0.ens.forEach(e=>{if(e.hp>0&&!e.boss&&e.ty===w.ty&&e.hp<=e.mh*.25&&!(e.wqLk>time)){const d=dist(S0.x,S0.y,e.x,e.y);if(d<120)out.push({w,qi,e,d})}});return}
-  const k={herb:'wqh',pur:'wqp',fix:'wqf',talk:'wqm'}[w.q];L.objs.forEach(o=>{if(o.k!==k||o.gone||o.done||o.qi!==qi||o.lock>0)return;const d=dist(S0.x,S0.y,o.x,o.y);if(d<90)out.push({w,qi,o,d})})});
+  if(w.q==='calm'){S0.ens.forEach(e=>{if(e.hp>0&&e.wqR&&!(e.wqLk>time)){const d=dist(S0.x,S0.y,e.x,e.y);if(d<150)out.push({w,qi,e,d})}});return}
+  if(w.q==='photo'){S0.ens.forEach(e=>{if(e.hp>0&&!e.wqPh&&!e.hidden&&!e.hidden2){const d=dist(S0.x,S0.y,e.x,e.y);if(d<230)out.push({w,qi,e,d:e.state==='wind'?d:d+9999,cold:e.state!=='wind'})}});return}
+  const k={herb:'wqh',pur:'wqp',fix:'wqf',talk:'wqm',mea:'wqs',idn:'wqa',mail:'wqb'}[w.q];if(!k)return;L.objs.forEach(o=>{if(o.k!==k||o.gone||o.done||o.qi!==qi||o.lock>0)return;const d=dist(S0.x,S0.y,o.x,o.y);if(d<90)out.push({w,qi,o,d})})});
  return out.sort((a,b)=>a.d-b.d)}
 function wqCmd(){if(!S0||paused||!hero().alive)return;if(!S0.wq){toast('這一局沒有委託人');return}
  const act=S0.wq.list.filter(w=>w.st===1&&!wqDone(w));if(!act.length){toast(S0.wq.list.some(w=>w.st===0)?'先找頭上有「❗」的動物，按 F 接下委託':'委託都做完了，回去找委託人回報吧！',2400);return}
- const t=wqTargets()[0];if(!t){toast('附近沒有目標：'+act.map(w=>WQ[w.q].ic+WQ[w.q].cn+(w.q==='cap'?'（先把「'+wqTyN(w.ty)+'」打到剩 1/4 血）':'')).join('、'),2600);return}
+ const tg=wqTargets(),t=tg.find(x=>!x.cold)||tg[0];if(!t){toast('附近沒有目標：'+act.map(w=>WQ[w.q].ic+WQ[w.q].cn+(w.q==='cap'?'（先把「'+wqTyN(w.ty)+'」打到剩 1/4 血）':w.q==='idn'?'（先打破草叢、木箱找碎片）':w.q==='calm'?'（找頭上冒 💢 的魔物）':w.q==='photo'?'（靠近魔物等牠蓄力）':'')).join('、'),2600);return}
  const w=t.w,D=WQ[w.q],o=t.o,gain=()=>{w.p++;sfx('coin');addTxt(S0.x,S0.y-96,D.ic+' '+D.cn+'成功 '+w.p+'/'+w.need,D.c,1);if(wqDone(w)){L.objs.forEach(x=>{if(x.qi===t.qi&&x.k!=='wqn'&&!x.done)x.gone=1});toast('✅ 「'+D.t+'」完成了！回去找'+D.nn+'回報領獎勵',3000)}};
  if(w.q==='cap'){const e=t.e;quiz(1,'🪤 捕捉「'+wqTyN(e.ty)+'」：答對就抓到了',0,ok=>{if(e.hp<=0)return;if(ok){e.wqCap=1;fx({k:'ring',x:e.x,y:e.y-30,r:60,c:D.c});addTxt(e.x,e.y-e.d.h-20,'抓到了！','#7fe0ff',1);killEnemy(e);gain()}else{e.wqLk=time+6;addTxt(e.x,e.y-e.d.h-20,'掙脫了！','#ccc');toast('牠掙脫了！6 秒後再試一次')}});return}
+ if(w.q==='calm'){const e=t.e;quiz(1,'🎵 安撫「'+wqTyN(e.ty)+'」：答對牠就冷靜下來',0,ok=>{if(e.hp<=0)return;if(ok){wqCalm(e);fx({k:'ring',x:e.x,y:e.y-30,r:60,c:D.c});addTxt(e.x,e.y-e.d.h-20,'💤 冷靜下來了','#9ff0c8',1);gain()}else{e.wqLk=time+6;addTxt(e.x,e.y-e.d.h-20,'更生氣了！','#ff8a7a');toast('牠聽不進去…6 秒後再試一次')}});return}
+ if(w.q==='photo'){const e=t.e;if(t.cold){toast('牠還沒出招，照片糊掉了…等牠蓄力(地上出現警戒區)的瞬間再按 V！',2600);return}
+  advSfx('sfx-gentle',.5);fx({k:'ring',x:e.x,y:e.y-30,r:80,c:'#ffffff'});quiz(1,'📷 拍到「'+wqTyN(e.ty)+'」出招了！答對小知識，照片才算數',0,ok=>{if(ok){e.wqPh=1;gain()}else toast('照片沒對到焦…等牠下次出招再拍',2000)});return}
+ if(w.q==='mea'){quiz(1,'📏 測量：答對才量得準',0,ok=>{if(ok){o.done=1;fx({k:'ring',x:o.x,y:o.y-20,r:50,c:D.c});gain();if(wqDone(w)){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 量完了！整張地圖都亮起來了，回去找'+D.nn+'回報',3200)}}else{o.lock=10;toast('量歪了…10 秒後再量一次',1800)}});return}
+ if(w.q==='idn'){quiz(1,'🔍 鑑定碎片：答對才看得出真假',0,ok=>{o.gone=1;if(ok){fx({k:'ring',x:o.x,y:o.y-10,r:40,c:D.c});addTxt(o.x,o.y-40,'是真的古陶片！','#ffcf7a',1);gain()}else toast('看走眼了，這片被當成普通石頭丟掉了…再打破東西找找',2400)});return}
+ if(w.q==='mail'){const a=w.ad&&w.ad[w.p];if(a&&o.dx===a[0]&&o.dy===a[1]){o.done=1;fx({k:'ring',x:o.x,y:o.y-24,r:50,c:D.c});gain();if(!wqDone(w))toast('✉️ 送到了！下一封地址：'+wqAddr(w.ad[w.p]),4200)}else{o.lock=6;sfx('ui');toast('地址不對！這個信箱在「'+wqAddr([o.dx,o.dy])+'」，信封上寫的是「'+wqAddr(a)+'」',4200)}return}
  if(w.q==='herb'){quiz(1,'🌿 採集：答對才認得出哪一株是藥草',0,ok=>{o.gone=1;if(ok){fx({k:'ring',x:o.x,y:o.y-20,r:40,c:D.c});gain()}else{const h=hero(),v=Math.round(h.mh*.08);h.hp=Math.max(1,h.hp-v);addTxt(S0.x,S0.y-90,'被毒草刺到 -'+v,'#c9f');toast('這株是毒草…再找下一叢吧',2000)}});return}
  if(w.q==='pur'){quiz(1,'💧 淨化髒水：答對就變乾淨',0,ok=>{if(ok){o.done=1;fx({k:'ring',x:o.x,y:o.y,r:50,c:D.c});dropGI('hp',o.x+18,o.y+8);gain()}else{o.lock=10;toast('水還是髒的…10 秒後再試',1800)}});return}
  if(w.q==='fix'){quiz(1,'🔧 修理木橋：算對要用幾塊木板',0,ok=>{if(ok){o.done=1;fx({k:'ring',x:o.x,y:o.y,r:55,c:D.c});L.objs.push({k:'chest',rar:1,x:o.x+34,y:o.y+8,lock:0});gain()}else{o.lock=10;toast('木板不夠…10 秒後再算一次',1800)}});return}
  if(w.q==='talk'){quiz(3,'💬 和「'+wqTyN(o.ty)+'」聊天：連續答對 3 題',1,ok=>{if(ok){o.done=1;o.gone=1;fx({k:'ring',x:o.x,y:o.y-30,r:60,c:D.c});L.objs.push({k:'chest',rar:2,x:o.x+36,y:o.y+8,lock:0});toast('牠開心地把藏起來的金寶箱交給你了！',2600);gain()}else{o.lock=15;toast('牠嚇得縮起來了…15 秒後再試',2000)}});return}}
+function wqCalm(e){e.atk=(e.wqA||e.atk)*.6;e.sp=e.wqS||e.sp;e.wqR=0;e.wqC=1;e.st.sleep={t:8,max:8};e.state='idle'}
 function wqLabel(o){const w=wqOf(o);if(!w)return'';const D=WQ[w.q];if(o.k==='wqn')return w.st===0?'聽'+D.nn+'說':w.st===1&&wqDone(w)?'回報委託':w.st===1?'委託進度':'聊天';
  if(w.st!==1||wqDone(w))return'';return o.done?'完成了':o.lock>0?'等 '+Math.ceil(o.lock):D.ic+' '+D.cn+'（V）'}
 function wqAct(o){if(o.k==='wqn'){wqDlg(o);return}const w=wqOf(o);if(w&&w.st===1&&!wqDone(w)&&!o.done&&!(o.lock>0))wqCmd()}
 /* 每格：可捕捉提示、V 鍵亮燈 */
 function wqTick(){if(!S0||!S0.wq){const q=$('wqL'),v=$('wqV');if(q&&q.style.display!=='none')q.style.display='none';if(v&&v.style.display!=='none')v.style.display='none';return}let cap=null;S0.wq.list.forEach(w=>{if(w.q==='cap'&&w.st===1&&!wqDone(w))cap=w});
  if(cap)S0.ens.forEach(e=>{if(e.hp>0&&e.ty===cap.ty&&!e.boss&&e.hp<=e.mh*.25&&!e.wqHint){e.wqHint=1;addTxt(e.x,e.y-e.d.h-34,'🪤 可以捕捉！按 V','#7fe0ff',1)}});
- wqList();const on=S0.wq.list.some(w=>w.st===1&&!wqDone(w)),hot=on&&wqTargets().length>0;wqBtn(on?hot?2:1:0)}
+ const sec=time|0,tk=sec!==wqTick._s;wqTick._s=sec;S0.wq.list.forEach(w=>{if(w.st!==1||wqDone(w))return;
+  if(w.q==='calm'){const rg=S0.ens.filter(e=>e.hp>0&&e.wqR);if(tk&&rg.length<w.need-w.p){const c=S0.ens.filter(wqRageOk);if(c.length){const e=c[Math.floor(Math.random()*c.length)];e.wqA=e.atk;e.wqS=e.sp;e.atk*=1.3;e.sp*=1.2;e.wqR=1}}
+   if(tk)rg.forEach(e=>{if(dist(S0.x,S0.y,e.x,e.y)<620)addTxt(e.x,e.y-e.d.h-30,'💢','#ff6a5a')})}
+  else if(w.q==='photo')S0.ens.forEach(e=>{if(e.hp>0&&!e.wqPh&&e.state==='wind'&&!(e.wqPt>time)&&dist(S0.x,S0.y,e.x,e.y)<230){e.wqPt=time+2.5;addTxt(e.x,e.y-e.d.h-34,'📷 現在！按 V','#ffe08a',1)}})});
+ wqList();const on=S0.wq.list.some(w=>w.st===1&&!wqDone(w)),hot=on&&wqTargets().some(t=>!t.cold);wqBtn(on?hot?2:1:0)}
 /* ★ 老師 12-11「委託任務清單移到左方(隊伍列表下面)」 */
 function wqList(){const b=$('wqL');if(!b)return;if(!S0.wq){b.style.display='none';return}
  const tm=$('team'),r=tm?tm.getBoundingClientRect():null,hb=$('helpB'),hr=hb&&hb.offsetParent?hb.getBoundingClientRect():null,cp=(r&&r.height?r.bottom+8:300)+26+S0.wq.list.length*36>(hr&&hr.height?hr.top-8:innerHeight-160);   /* ★ 放在隊伍列表下面會蓋到「操作說明」/搖桿時(手機橫放 844×390 等)，改成精簡版放在隊伍列表右邊(主管 12-11 回報) */
@@ -2779,14 +2812,20 @@ function wqBtn(s){const b=$('wqV');if(!b)return;if(!S0||!S0.wq){b.style.display=
  const act=S0.wq.list.filter(w=>w.st===1&&!wqDone(w)),key=s+act.map(w=>w.q).join();if(b._s===key)return;b._s=key;b.className='wqv'+(s===2?' hot':s===1?' on':'');b.innerHTML='<i>'+(act.length?act.map(w=>WQ[w.q].ic).join(''):'📜')+'</i><small>'+(act.length?act.map(w=>WQ[w.q].cn).join('/'):'特殊指令')+'</small>';
  b.title=act.length?'V：'+act.map(w=>WQ[w.q].cn).join('、')+'(靠近目標再按)':'先接下動物的委託才能用'}
 function wqDraw(o,x,y){const w=wqOf(o);if(!w)return true;const D=WQ[w.q];
- if(o.k==='wqn'){const im=oImg(D.npc);shadow(x,y,16);const b=Math.sin(time*3+o.qi)*2.5;if(im)oDraw(im,x,y+2+b,62);else{ctx.font='40px '+FNT;ctx.textAlign='center';ctx.fillText('🐾',x,y)}
-  const mk=w.st===0?'❗':w.st===1&&wqDone(w)?'❓':w.st===1?'…':'';if(mk){const yy=y-76+Math.sin(time*5)*3;ctx.font='bold 26px '+FNT;ctx.textAlign='center';ctx.fillStyle=w.st===1&&wqDone(w)?'#ffd54a':'#fff';ctx.fillText(mk,x,yy)}return true}
+ if(o.k==='wqn'){const im=oImg(D.npc);const sz=D.sz||62;shadow(x,y,Math.max(7,sz*.3));const b=Math.sin(time*3+o.qi)*Math.min(2.5,sz*.06);if(im)oDraw(im,x,y+2+b,sz);else{ctx.font='40px '+FNT;ctx.textAlign='center';ctx.fillText('🐾',x,y)}
+  const mk=w.st===0?'❗':w.st===1&&wqDone(w)?'❓':w.st===1?'…':'';if(mk){const yy=y-sz-14+Math.sin(time*5)*3;ctx.font='bold 26px '+FNT;ctx.textAlign='center';ctx.fillStyle=w.st===1&&wqDone(w)?'#ffd54a':'#fff';ctx.fillText(mk,x,yy)}return true}
  if(w.st!==1&&!o.done)return true;   /* 沒接委託就看不到(放棄的委託不畫) */
  if(o.k==='wqh'){const im=oImg('n_herb');ctx.save();ctx.globalAlpha=.35+.2*Math.sin(time*4+o.x);ctx.fillStyle=D.c;ctx.beginPath();ctx.ellipse(x,y-10,22,16,0,0,7);ctx.fill();ctx.restore();if(im)oDraw(im,x,y+4,40);else{ctx.font='30px '+FNT;ctx.textAlign='center';ctx.fillText('🌿',x,y)}return true}
  if(o.k==='wqp'){ctx.save();ctx.fillStyle=o.done?'rgba(110,200,255,.55)':'rgba(120,40,150,.6)';ctx.beginPath();ctx.ellipse(x,y-4,30,13,0,0,7);ctx.fill();ctx.strokeStyle=o.done?'#bfe9ff':'#d58cff';ctx.lineWidth=2;ctx.stroke();
   if(!o.done){ctx.fillStyle='rgba(220,160,255,.8)';for(let i=0;i<3;i++){const t2=(time*.8+i/3)%1;ctx.beginPath();ctx.arc(x-12+i*12,y-6-t2*16,2.5+i%2,0,7);ctx.fill()}}ctx.restore();return true}
  if(o.k==='wqf'){const im=oImg('t_b');ctx.save();if(!o.done){ctx.translate(x,y-8);if(im){ctx.rotate(-.18);ctx.drawImage(im,-34,-14,26,28);ctx.rotate(.36);ctx.drawImage(im,8,-14,26,28)}else{ctx.fillStyle='#8a5a2b';ctx.fillRect(-34,-8,24,14);ctx.fillRect(10,-8,24,14)}ctx.font='18px '+FNT;ctx.textAlign='center';ctx.fillText('🔧',0,-20+Math.sin(time*4)*2)}
   else{if(im)ctx.drawImage(im,x-34,y-22,68,28);else{ctx.fillStyle='#b07a3b';ctx.fillRect(x-34,y-18,68,16)}}ctx.restore();return true}
+ if(o.k==='wqs'){ctx.save();shadow(x,y,9);for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#fff':(o.done?'#3fae5a':'#e0483c');ctx.fillRect(x-3,y-50+i*10,6,10)}ctx.fillStyle=o.done?'#3fae5a':'#ffd54a';ctx.beginPath();ctx.moveTo(x+3,y-50);ctx.lineTo(x+24,y-43+Math.sin(time*4+o.x)*1.5);ctx.lineTo(x+3,y-36);ctx.fill();
+  ctx.font='16px '+FNT;ctx.textAlign='center';ctx.fillText(o.done?'✅':'📏',x,y-58+(o.done?0:Math.sin(time*4)*2));ctx.restore();return true}
+ if(o.k==='wqa'){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(time*5+o.x);ctx.fillStyle=D.c;ctx.beginPath();ctx.ellipse(x,y-8,20,13,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#c98a4a';ctx.strokeStyle='#6a3f1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-11,y-2);ctx.lineTo(x-5,y-19);ctx.lineTo(x+8,y-15);ctx.lineTo(x+12,y-3);ctx.lineTo(x+1,y+1);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#f2d6a2';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-6,y-9);ctx.lineTo(x+7,y-9);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+9,y-20+Math.sin(time*6)*2,2,0,7);ctx.fill();ctx.restore();return true}
+ if(o.k==='wqb'){ctx.save();shadow(x,y,12);ctx.fillStyle='#6a4a2a';ctx.fillRect(x-3,y-26,6,26);ctx.fillStyle=o.done?'#3fae5a':'#d8423a';ctx.strokeStyle='#5a1a16';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-15,y-26);ctx.lineTo(x-15,y-42);ctx.quadraticCurveTo(x,y-56,x+15,y-42);ctx.lineTo(x+15,y-26);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a1a16';ctx.fillRect(x-9,y-40,18,3);ctx.font='15px '+FNT;ctx.textAlign='center';ctx.fillText(o.done?'✅':'✉️',x,y-60+(o.done?0:Math.sin(time*4+o.x)*2));ctx.restore();return true}
  if(o.k==='wqm'){if(o.done)return true;const sp=mspOf(o.ty);shadow(x,y,14);const b=Math.sin(time*2.5)*2;if(sp){ctx.save();ctx.translate(x,y+b);mspDraw(sp,0,(MD[o.ty]&&MD[o.ty].h)||56);ctx.restore()}else{ctx.font='38px '+FNT;ctx.textAlign='center';ctx.fillText('👾',x,y)}
   ctx.font='bold 24px '+FNT;ctx.textAlign='center';ctx.fillStyle='#ffd36a';ctx.fillText('？',x+16,y-((MD[o.ty]&&MD[o.ty].h)||56)*.75-14+Math.sin(time*5)*3);return true}
  return true}
@@ -2981,7 +3020,7 @@ function taskRender(){const el=$('taskC');if(!el||!S0)return;const V=S0.vault,wq
  const wqN=wq.filter(w=>w.st!==2).length,vs=V&&!V.done?(V.entered?'寶物庫開啟中！':V.open?'寶物庫傳送門開了':'寶物庫 '+Math.min(V.prog,V.need)+'/'+V.need):'';
  const sub=[wqN?'＋'+wqN+' 個委託':'',vs].filter(Boolean).join('・');
  let h='<div class="h">📜 任務 '+(TASK_OPEN?'▴ 收起':'▾')+'</div><div class="n">'+(nx?nx[1]:'✅ 目標都完成了！')+'</div>'+(sub&&!TASK_OPEN?'<div class="s">'+sub+'（點開看全部）</div>':'');
- if(TASK_OPEN)h+='<div class="x">'+($('quest')?$('quest').innerHTML:'')+(wq.length?'<div class="t">委託任務</div>'+wq.map(w=>{const D=WQ[w.q];return D?'<div'+(w.st===2?' class="d"':'')+'>'+D.ic+' '+D.t+'　<em>'+(w.st===0?'去找'+D.nn:w.st===2?'完成':wqDone(w)?'回去找'+D.nn+'回報':D.cn+' '+w.p+'/'+w.need)+'</em></div>':''}).join(''):'')+'</div>';
+ if(TASK_OPEN)h+='<div class="x">'+($('quest')?$('quest').innerHTML:'')+(wq.length?'<div class="t">委託任務</div>'+wq.map(w=>{const D=WQ[w.q];return D?'<div'+(w.st===2?' class="d"':'')+'>'+D.ic+' '+D.t+'　<em>'+(w.st===0?'去找'+D.nn:w.st===2?'完成':wqDone(w)?'回去找'+D.nn+'回報':wqProg(w))+'</em></div>':''}).join(''):'')+'</div>';
  hudMode();const col=!!S0.bt&&!TASK_OPEN;if(col){h='<div class="h">📜 <b>'+((nx?1:0)+wqN+(vs?1:0))+'</b></div>'}if(col!==!!el.dataset.mzc){if(col)el.dataset.mzc='1';else delete el.dataset.mzc}   /* ★ v5.752.0 戰鬥中任務卡收成小圖示(點一下照樣展開) */
  if(el._h!==h){el._h=h;el.innerHTML=h}
  const ph=innerHeight<=520;let k;
@@ -3396,7 +3435,7 @@ function brkHit(x,y,r,arc){if(!L||!L.brk||!S0||curE||S0.dead)return 0;let n=0;fo
   if(arc!=null&&d>40){const a=Math.atan2(c.y-y,c.x-x),da=Math.abs(((a-arc)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da>1.3)continue}brkBreak(q);if(++n>=14)break}return n}
 function brkBreak(q){if(q.gone)return;q.gone=1;(S0.brkG||(S0.brkG={}))[q.id]=1;const c=brkC(q),cl=BRK_C[q.mt]||BRK_C.p,sz=q.z==='b'?1.35:q.z==='m'?1:.7;
  fx({k:'brk',x:c.x,y:c.y,c:cl,n:q.z==='b'?12:q.z==='m'?9:6,sz,life:.75,sd:q.id});fx({k:'poof',x:c.x,y:c.y,c:cl[0]});brkSnd(q.mt,q.x,q.z);
- const rm=roomOf(q.x,q.y),okR=!(rm&&(rm.kind==='boss'||rm.kind==='vault'));
+ wqBrk(q);const rm=roomOf(q.x,q.y),okR=!(rm&&(rm.kind==='boss'||rm.kind==='vault'));
  if(okR&&!S0.tut&&!S0.brkMim&&!S0.bt&&Math.random()<BRK_MIM){S0.brkMim=1;mkMimic(q.x,q.y,'哇！草叢裡躲著寶箱怪！');return}
  if(q.tut&&S0.tut){dropGI(q.id%2?'sta':'hp',q.x,q.y+6,(Math.random()-.5)*80,40);return}
  if(okR&&Math.random()<(BRK_P[q.z]||.1))dropGI(randQI(),q.x,q.y+6,(Math.random()-.5)*140,(Math.random()-.5)*90)}
