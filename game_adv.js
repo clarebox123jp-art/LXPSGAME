@@ -95173,7 +95173,8 @@ window._lxpsChibiHtml = function(name, em, front){
   var CAST_NOFACE = W.CAST_NOFACE = W.CAST_NOFACE || {
     '血紅戰甲': 1, '蒸氣龐克未來機械人': 1, '生化人': 1, '究極神兵': 1, '鋁合金暴龍': 1, '高雄BOSS': 1,   /* 機器人/機甲 */
     '101大樓BOSS': 1, '紅色玩家': 1,                                                               /* 全罩頭盔 */
-    '地府酋長': 1                                                                                   /* 全罩面具 */
+    '地府酋長': 1,   /* 全罩面具 */
+    '華雄': 1, '死神': 1, '白骨小兵': 1, '卡諾卜壇怪': 1, '神秘圖騰': 1, '殺生石': 1, '玉山BOSS': 1   /* 老師 12-12 裁定「那 7 位全部加」:頭部消散/骷髏/無臉怪物 */
   };
   function isNoFace(n){ return !!(n && CAST_NOFACE[n]); }
   /* 表情圖案泡泡:台詞 → 泡泡種類(台詞物件可用 emo:'angry' 等直接指定,emo:'normal' = 不冒泡泡) */

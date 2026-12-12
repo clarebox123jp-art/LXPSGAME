@@ -29,7 +29,7 @@ window.GAME_CHANGELOG = [
       '🙂 看得到臉的角色一樣照舊換表情。'
     ],
     items: [
-      '★ v5.763.0【看不到臉名單】game_adv.js 新增 CAST_NOFACE(＝window.CAST_NOFACE,立繪檔名或英雄名):血紅戰甲、蒸氣龐克未來機械人、生化人、究極神兵、鋁合金暴龍、高雄BOSS、101大樓BOSS、紅色玩家、地府酋長;待老師裁定:華雄、死神、白骨小兵、卡諾卜壇怪、神秘圖騰、殺生石、玉山BOSS。名單內角色不套 EXPR 臉部貼片(立繪固定原圖)。',
+      '★ v5.763.0【看不到臉名單】game_adv.js 新增 CAST_NOFACE(＝window.CAST_NOFACE,立繪檔名或英雄名):血紅戰甲、蒸氣龐克未來機械人、生化人、究極神兵、鋁合金暴龍、高雄BOSS、101大樓BOSS、紅色玩家、地府酋長;老師 12-12 裁定再加 7 位:華雄、死神、白骨小兵、卡諾卜壇怪、神秘圖騰、殺生石、玉山BOSS。名單內角色不套 EXPR 臉部貼片(立繪固定原圖)。',
       '★ v5.763.0【表情泡泡】bubOf(台詞,emo) → joy/angry/sad/confused/shy/faint/surprise/proud/silent/sleep(台詞物件 emo 可直接指定,normal=不冒);bubHtml 依頭部位置放在頭外側(我方右上、對方左上),字級=頭高×0.5(16～54px);每句台詞彈出一次(.34s 縮放,純 CSS,不常駐動畫)。',
       '★ v5.763.0【拿掉】血紅戰甲 6 格表情圖 cast_expr/血紅戰甲.webp/.png 與 EXPR 項刪除;蒸氣龐克的表情圖檔先保留(只是不再使用),老師若把它移出名單就會自動恢復。'
     ],
