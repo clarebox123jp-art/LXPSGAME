@@ -74266,8 +74266,19 @@ window._logExpanded = false;
       if(wo && fd){ var fr = fd.getBoundingClientRect(), mw = Math.round(fr.right - 16) + 'px'; if(fr.width > 200 && wo.style.maxWidth !== mw) wo.style.maxWidth = mw; }
       /* 左下角 SOS 求助鈕會壓到第一張我方卡 ⇒ 縮進卡片左邊的空白條(空白太窄就不動,例如手機) */
       var sf = $('adv-battle-help-fab'), c0 = $('card-p1-0');
+      /* ★ 12-12 手機總檢:編隊頁/選元素頁開著時 SOS 鈕會壓到第 4 張英雄卡 ⇒ 這兩頁顯示時先藏起來 */
+      if(sf){ var _pk = $('elem-pick-overlay'), _hk = $('hero-pick-overlay'); var _hid = ((_pk && getComputedStyle(_pk).display !== 'none') || (_hk && getComputedStyle(_hk).display !== 'none')) ? 'hidden' : ''; if(sf.style.visibility !== _hid) sf.style.visibility = _hid; }
       if(sf && c0 && sf.offsetWidth > 0){ var cl = c0.getBoundingClientRect().left, k = Math.min(1, (cl - 6) / sf.offsetWidth), tv = k >= 0.6 && k < 1 ? 'scale(' + k.toFixed(2) + ')' : '';
-        if(sf.getAttribute('data-lx-k') !== tv){ sf.setAttribute('data-lx-k', tv); sf.style.transformOrigin = 'left bottom'; sf.style.transform = tv; if(tv){ sf.style.left = '3px'; } } }
+        /* ★ 12-12 手機橫向:卡片左邊空白太窄(縮到 0.6 也放不下)⇒ 改放到第四張我方卡右邊、能量柱左邊的空位,不再蓋到第一張卡 */
+        var c3 = $('card-p1-3'), ph = D.body.classList.contains('lxps-phone-landscape');
+        if(!tv && k < 0.6 && ph && c3){ var r3 = c3.getBoundingClientRect(), fd2 = $('field'), fr2 = fd2 ? fd2.getBoundingClientRect() : null;
+          if(fr2 && r3.width > 0 && fr2.right - r3.right > 40){ var k2 = Math.max(0.55, Math.min(0.8, (Math.min(fr2.right - r3.right, 52) - 8) / sf.offsetWidth)); tv = 'scale(' + k2.toFixed(2) + ')@' + Math.round(r3.right + 3); } }
+        if(sf.getAttribute('data-lx-k') !== tv){ sf.setAttribute('data-lx-k', tv); sf.style.transformOrigin = 'left bottom'; sf.style.transform = tv.split('@')[0]; if(tv){ sf.style.left = (tv.indexOf('@') > 0 ? tv.split('@')[1] : '3') + 'px'; } } }
+      /* ★ 12-12 手機橫向龍王戰:表情鈕原本和屬性環疊在同一格 ⇒ 移到大血條正下方靠右(能量柱上方的空位) */
+      try{ var eb = $('wb-emoji-bar-real');
+        if(eb && wo && fd && eb.offsetWidth > 0 && D.body.classList.contains('lxps-phone-landscape')){ var wr = wo.getBoundingClientRect(), fr3 = fd.getBoundingClientRect(), mz = $('wb-adv-mega-zone'), mb = mz ? mz.getBoundingClientRect().bottom : wr.bottom;
+          var er = Math.round(W.innerWidth - fr3.right + 4) + 'px', et = Math.round(mb + 4) + 'px';
+          if(eb.style.right !== er || eb.style.top !== et || eb.style.left !== 'auto'){ eb.style.left = 'auto'; eb.style.right = er; eb.style.top = et; } } }catch(_){}
       W._lxSkShort();
       var show = b.style.display !== 'none', dv = show ? 'flex' : 'none';
       if(bar.style.display !== dv){ bar.style.display = dv; W._lxFit(); }
@@ -82388,7 +82399,7 @@ function _equipTaiwanTreasure(treasureId, heroName){
   return true;
 }
 
-function _equipTaiwanTreasureToSlot(treasureId, heroName, slotIdx){
+function _equipTaiwanTreasureToSlot(treasureId, heroName, slotIdx, _dry){   // ★ _dry=true:換裝比較視窗試算用,只改記憶體不存檔、不檢查獎章(呼叫端量完會還原)
   const def = TAIWAN_TREASURES[treasureId];
   const rec = _taiwanTreasureData[treasureId];
   if(!def || !rec) return false;
@@ -82397,7 +82408,7 @@ function _equipTaiwanTreasureToSlot(treasureId, heroName, slotIdx){
   const _targetSlot = Math.max(0, Math.min(slotIdx|0, _maxSlots - 1));
 
   // ★ v3.3.4 — 診斷 log:印出進入時的所有相關狀態,日後若再回報「裝錯位置」可一眼追到根因
-  try{
+  if(!_dry) try{
     const _beforeList = (typeof _getHeroEquippedTreasures === 'function')
                        ? _getHeroEquippedTreasures(heroName) : [];
     console.log('[至寶裝備] 進入,treasureId=' + treasureId
@@ -82419,7 +82430,7 @@ function _equipTaiwanTreasureToSlot(treasureId, heroName, slotIdx){
        && (typeof otherRec.equippedSlot === 'number')
        && otherRec.equippedSlot === _targetSlot){
       // ★ v3.3.4 — 加 log:這條會把「正好在目標槽位」的舊至寶卸下,玩家若回報「主裝備消失」就是這條觸發
-      try{ console.log('[至寶裝備] step 1 卸下舊至寶: id=' + otherId + ', 原 slot=' + otherRec.equippedSlot + ' === _targetSlot=' + _targetSlot); }catch(_){}
+      try{ if(!_dry) console.log('[至寶裝備] step 1 卸下舊至寶: id=' + otherId + ', 原 slot=' + otherRec.equippedSlot + ' === _targetSlot=' + _targetSlot); }catch(_){}
       otherRec.equippedTo = null;
       otherRec.equippedSlot = null;
     }
@@ -82455,6 +82466,7 @@ function _equipTaiwanTreasureToSlot(treasureId, heroName, slotIdx){
   rec.equippedTo = heroName;
   rec.equippedSlot = _targetSlot;
 
+  if(_dry) return true;
   _saveTaiwanTreasureData();
   try{ if(typeof gameCloudSave === 'function') gameCloudSave(); }catch(_){}
   try{ if(typeof window._checkTaiwanTreasureEquipMedals === 'function') window._checkTaiwanTreasureEquipMedals(); }catch(_){}
@@ -83106,7 +83118,7 @@ function _gearRepairEquipped(){
 }
 
 // ── 裝備 / 卸下 ──
-window._gearEquipToHero = function(eqUid, heroName){
+window._gearEquipToHero = function(eqUid, heroName, _dry){   // ★ _dry=true:換裝比較視窗試算用,只改記憶體不存檔(呼叫端量完會還原)
   try{
     const inst = _gearGetInstance(eqUid);
     if(!inst || !GEAR_DB[inst.itemId]) return false;
@@ -83117,7 +83129,7 @@ window._gearEquipToHero = function(eqUid, heroName){
     // 本件若裝在別的英雄身上 → 轉裝(先卸)
     inst.equippedTo = heroName;
     inst.at2 = Date.now();
-    _gearRequestSave();
+    if(!_dry) _gearRequestSave();
     return true;
   }catch(_e){ console.warn('[裝備] 裝備失敗', _e); return false; }
 };
@@ -83791,6 +83803,9 @@ window._showGearSlotPicker = function(heroName, slot){
   try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.5); }catch(_){}
   try{ _gearRepairEquipped(); }catch(_){}
   const old = document.getElementById('_hero-gear-picker-modal');
+  // ★ 換裝比較:清單只是重畫(上鎖/研磨/卸下後)時留在原本捲到的位置;全新打開才定位到「裝備中」那一件
+  let _keepTop = null;
+  try{ if(old && old.getAttribute('data-lxeq-key') === (heroName + '|' + slot)){ const _os = old.querySelector('[data-lxeq-scroll]'); if(_os) _keepTop = _os.scrollTop; } }catch(_){}
   if(old) old.remove();
   const info = GEAR_SLOT_INFO[slot] || { n:slot, icon:'🛡️' };
   const isAdmin = (typeof window._isAdminUser === 'function' && window._isAdminUser());
@@ -83840,7 +83855,7 @@ window._showGearSlotPicker = function(heroName, slot){
     const badge = mine
       ? '<span style="font-size:12px;color:#88ffbb;border:1px solid rgba(120,255,160,0.5);border-radius:6px;padding:1px 6px;">裝備中</span>'
       : (elsewhere ? '<span style="font-size:12px;color:#ffcc88;border:1px solid rgba(255,200,120,0.5);border-radius:6px;padding:1px 6px;">裝備中:' + (window._lxpsHeroTag ? window._lxpsHeroTag(elsewhere, 3) : elsewhere) + '</span>' : '');
-    return '<div style="background:rgba(0,0,0,0.4);border:1.5px solid ' + rc + '55;border-radius:12px;padding:12px 14px;margin-bottom:10px;">'
+    return '<div' + (mine ? ' data-lxeq-cur="1"' : '') + ' style="background:rgba(0,0,0,0.4);border:1.5px solid ' + rc + '55;border-radius:12px;padding:12px 14px;margin-bottom:10px;">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
       // ★ v5.381.0(老師「我希望是縮小圖片」)左側 76px 裝備縮圖(讀不到圖退回 emoji)
       + '<div style="display:flex;gap:12px;align-items:flex-start;min-width:0;flex:1;">'
@@ -83856,10 +83871,12 @@ window._showGearSlotPicker = function(heroName, slot){
     + '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(120,170,255,0.25);">'
     + '<div style="font-size:28px;font-weight:900;color:#aaccff;letter-spacing:1px;">' + info.icon + ' 為 ' + heroName + ' 選擇' + info.n + '裝備</div>'
     + '<button onclick="document.getElementById(\'_hero-gear-picker-modal\').remove()" style="font-size:22px;background:none;border:none;color:#8899bb;cursor:pointer;font-family:inherit;">✕</button></div>'
-    + '<div style="overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px;"><div class="_lxps-pick2col">' + cards + '</div></div></div>';   // ★ v5.381.0 兩欄並列
+    + '<div data-lxeq-scroll="1" style="overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 16px 14px;"><div class="_lxps-pick2col">' + cards + '</div></div></div>';   // ★ v5.381.0 兩欄並列
   modal.addEventListener('click', function(ev){ if(ev.target === modal) modal.remove(); });
   try{ if(typeof window._lxpsPicker2Col === 'function') window._lxpsPicker2Col(modal, 1.5); }catch(_){}   // ★ v5.381.0 加寬＋清單字 ×1.5(game_adv.js 共用)
+  modal.setAttribute('data-lxeq-key', heroName + '|' + slot);
   document.body.appendChild(modal);
+  try{ if(typeof window._lxEqScrollToCur === 'function') window._lxEqScrollToCur(modal, _keepTop); }catch(_){}   // ★ 老師 12-12:先出現「裝備中」那一件的位置
 };
 
 // ★ v5.400.0 圖鑑裝備清單 → 研磨視窗(game_adv.js);清單留在底下,研磨視窗關掉時由 _lxpsForgeClose 呼叫 _gearPickerRefresh 重畫
@@ -83951,7 +83968,13 @@ window._gearUnequipAll = function(heroName){
     }catch(_){}
   }catch(_e){ console.warn('[一鍵卸除] 失敗', _e); }
 };
+// ★ 老師 12-12:替換前先彈出全畫面比較視窗(兩件並排＋能力變化),按「確認替換」才真的換;比較視窗在 game_adv.js(_lxEqCmpOpen)
 window._gearPickerEquip = function(eqUid, heroName, slot){
+  if(typeof window._lxEqCmpOpen !== 'function'){ window._gearPickerEquipNow(eqUid, heroName, slot); return; }
+  try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.5); }catch(_){}
+  window._lxEqCmpOpen({ kind:'gear', id:eqUid, hero:heroName, slot:slot, onConfirm:function(){ window._gearPickerEquipNow(eqUid, heroName, slot); } });
+};
+window._gearPickerEquipNow = function(eqUid, heroName, slot){
   if(typeof window._btnCooldown === 'function' && !window._btnCooldown('gear_equip', 800)) return;
   try{ if(typeof playSfx === 'function') playSfx('sfx-equip', 0.6); }catch(_){}   // ★ v5.30.0 — 裝備專屬音效(原 sfx-sel)
   const ok = window._gearEquipToHero(eqUid, heroName);

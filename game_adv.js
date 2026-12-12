@@ -20672,21 +20672,10 @@ function _advUseKnowledgePower(){
     const _bar = document.createElement('div');
     _bar.id = 'kp-confirm-bar';
     _bar.style.cssText = 'display:flex;gap:8px;margin-top:6px;animation:confirmBarIn 0.18s ease-out;';
-    _bar.innerHTML =
-      '<button onclick="playSfx(\'sfx-confirm\',0.5);window._kpClearConfirmBar();_advUseKnowledgePower_doApply();"'
-        + ' style="flex:1;padding:10px 0;font-size:24px;font-weight:700;'
-        +   'background:linear-gradient(135deg,rgba(50,180,80,0.25),rgba(30,120,50,0.2));'
-        +   'border:2px solid #3ec87a;color:#3ec87a;border-radius:8px;cursor:pointer;'
-        +   'font-family:\'M PLUS Rounded 1c\',\'Nunito\',sans-serif;letter-spacing:2px;transition:0.15s;"'
-        + ' onmouseover="this.style.background=\'rgba(62,200,122,0.35)\'"'
-        + ' onmouseout="this.style.background=\'linear-gradient(135deg,rgba(50,180,80,0.25),rgba(30,120,50,0.2))\'">✔ 使用</button>'
-      + '<button onclick="playSfx(\'sfx-cancel\',0.4);window._kpClearConfirmBar();"'
-        + ' style="flex:1;padding:10px 0;font-size:24px;font-weight:700;'
-        +   'background:rgba(60,10,10,0.3);border:2px solid #e84040;color:#e84040;'
-        +   'border-radius:8px;cursor:pointer;'
-        +   'font-family:\'M PLUS Rounded 1c\',\'Nunito\',sans-serif;letter-spacing:2px;transition:0.15s;"'
-        + ' onmouseover="this.style.background=\'rgba(232,64,64,0.25)\'"'
-        + ' onmouseout="this.style.background=\'rgba(60,10,10,0.3)\'">✕ 取消</button>';
+    /* ★ 12-12 老師「確定和取消顏色要清楚、不要透明,位在該技能的下方」:和技能 1/2 同一套(index.html #lx-cf-style) */
+    _bar.setAttribute('data-for', 's3');
+    _bar.innerHTML = '<button type="button" class="lx-cf-ok" onclick="playSfx(\'sfx-confirm\',0.5);window._kpClearConfirmBar();_advUseKnowledgePower_doApply();">✔ 使用</button>'
+      + '<button type="button" class="lx-cf-no" onclick="playSfx(\'sfx-cancel\',0.4);window._kpClearConfirmBar();">✕ 取消</button>';
 
     // 插入到 b-s3 後方(action-panel 內)
     const _panel = document.getElementById('action-panel');
@@ -41957,6 +41946,21 @@ function _showLevelUpSequence(levelUps, onDone) {
 
   flashScreen('rgba(255,220,50,0.3)', 400);
   document.body.appendChild(ov);
+  /* ★ 12-12 老師手機回報「升級畫面太大,按不到底下的確認,導致卡死」:
+       版面改由 index.html 的 #_levelup-ov 規則依畫面高度縮放＋可捲動(見 lx-lu-style);這裡再加三道保險,確認鈕就算被擋住也關得掉:
+       ①點視窗任何地方(出現 0.6 秒後)②點視窗外面 ③按 Enter / Esc / 空白鍵 ⇒ 都等於按「確認」。 */
+  try{
+    const _luT0 = Date.now();
+    const _luBk = document.createElement('div'); _luBk.id = '_levelup-bk';
+    _luBk.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9799;background:rgba(0,0,0,.28);';
+    document.body.insertBefore(_luBk, ov);
+    const _luGo = function(){ if(Date.now() - _luT0 < 600) return; try{ document.removeEventListener('keydown', _luKey, true); }catch(_){} try{ if(_luBk.parentNode) _luBk.remove(); }catch(_){} if(_luBtn) _luBtn.click(); };
+    const _luKey = function(e){ if(!ov.parentNode){ try{ document.removeEventListener('keydown', _luKey, true); }catch(_){} return; } if(e.key === 'Enter' || e.key === 'Escape' || e.key === ' '){ try{ e.preventDefault(); }catch(_){} _luGo(); } };
+    _luBk.addEventListener('click', _luGo);
+    ov.addEventListener('click', function(e){ if(e.target && e.target.closest && e.target.closest('._lu-confirm-btn')) return; _luGo(); });
+    document.addEventListener('keydown', _luKey, true);
+    if(_luBtn) _luBtn.addEventListener('click', function(){ try{ document.removeEventListener('keydown', _luKey, true); }catch(_){} try{ if(_luBk.parentNode) _luBk.remove(); }catch(_){} });
+  }catch(_){}
   // ★ 升級特效 GIF：疊在角色圖片上
   try{
     const _luImg = ov.querySelector('._lu-img');
@@ -61258,7 +61262,7 @@ function _showHeroTreasureSlotPicker(heroName, slotIdx){
     const _cursor = _disabled ? 'default' : 'pointer';
     const _opacity = _disabled ? '0.55' : '1';
 
-    return `<div ${_click} style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:rgba(0,0,0,0.45);border:2px solid ${_rc};border-radius:10px;margin-bottom:8px;cursor:${_cursor};opacity:${_opacity};transition:0.15s;box-shadow:0 0 12px ${_rc}33;"
+    return `<div ${_click}${(rec.equippedTo === heroName && ((typeof rec.equippedSlot === 'number') ? rec.equippedSlot : 0) === slotIdx) ? ' data-lxeq-cur="1"' : ''} style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:rgba(0,0,0,0.45);border:2px solid ${_rc};border-radius:10px;margin-bottom:8px;cursor:${_cursor};opacity:${_opacity};transition:0.15s;box-shadow:0 0 12px ${_rc}33;"
         ${!_disabled ? `onmouseover="this.style.background='rgba(40,30,10,0.65)'" onmouseout="this.style.background='rgba(0,0,0,0.45)'"` : ''}>
       <div style="width:80px;height:80px;border-radius:10px;overflow:hidden;flex-shrink:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-size:40px;margin-top:2px;">${(typeof _renderTaiwanTreasureIconHtml === 'function') ? _renderTaiwanTreasureIconHtml(def, 80, _rc) : (def.icon || '💎')}</div>
       <div style="flex:1;min-width:0;line-height:1.3;overflow:hidden;">
@@ -61288,7 +61292,7 @@ function _showHeroTreasureSlotPicker(heroName, slotIdx){
     if(e.target === _modal){ _modal.remove(); }
   };
   _modal.innerHTML =
-    '<div style="background:linear-gradient(135deg,#1a1a2e,#0a0a1a);border:3px solid rgba(255,200,80,0.7);border-radius:18px;padding:24px 28px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 0 60px rgba(255,200,80,0.4);">'
+    '<div data-lxeq-scroll="1" style="background:linear-gradient(135deg,#1a1a2e,#0a0a1a);border:3px solid rgba(255,200,80,0.7);border-radius:18px;padding:24px 28px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 0 60px rgba(255,200,80,0.4);">'
     + `<div style="font-size:28px;font-weight:900;color:#ffcc44;text-align:center;margin-bottom:8px;letter-spacing:2px;">💎 為 ${heroName} 裝備至寶</div>`
     + `<div style="font-size:18px;color:#ffe8a0;text-align:center;margin-bottom:18px;">目標槽位：<b>${_slotLabel}</b></div>`
     + _unequipBtn
@@ -61301,10 +61305,17 @@ function _showHeroTreasureSlotPicker(heroName, slotIdx){
   try{ _codexScaleFontSizes(_modal, _CODEX_FONT_SCALE); }catch(_){}
   try{ window._lxpsPicker2Col(_modal, 1.15); }catch(_){}   // ★ v5.381.0 兩欄＋清單字再放大(已 ×1.6,再 ×1.15)
   document.body.appendChild(_modal);
+  try{ if(typeof window._lxEqScrollToCur === 'function') window._lxEqScrollToCur(_modal); }catch(_){}   // ★ 老師 12-12:先出現「裝備中」那一件的位置(這一格是空的就停在最上面)
 }
 
 // 點至寶 → 真正裝備到指定槽位 → 關 modal + 重渲英雄詳細頁
+// ★ 老師 12-12:替換前先彈出全畫面比較視窗(與裝備同一套 _lxEqCmpOpen),按「確認替換」才真的換
 window._doEquipTreasureToSlot = function(treasureId, heroName, slotIdx){
+  if(typeof window._lxEqCmpOpen !== 'function'){ window._doEquipTreasureToSlotNow(treasureId, heroName, slotIdx); return; }
+  try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.5); }catch(_){}
+  window._lxEqCmpOpen({ kind:'treasure', id:treasureId, hero:heroName, slot:slotIdx, onConfirm:function(){ window._doEquipTreasureToSlotNow(treasureId, heroName, slotIdx); } });
+};
+window._doEquipTreasureToSlotNow = function(treasureId, heroName, slotIdx){
   // ★ v3.5.53 — 1 秒冷卻(換裝是低頻操作,加長冷卻不影響正常玩)
   if(!window._btnCooldown('treasure_equip', 1000)) return;
   try{ if(typeof playSfx === 'function') playSfx('sfx-equip', 0.6); }catch(_){
@@ -96494,6 +96505,373 @@ window._lxpsChibiHtml = function(name, em, front){
   };
 })();
 // ★★★ v5.720.0(暫定)冒險答題回饋 END ★★★
+
+// ★★★ 換裝比較視窗(裝備／至寶共用) BEGIN ★★★
+//   老師 2026-12-12:「英雄圖鑑中點擊角色的裝備和至寶時,應先出現該『裝備中』的裝備和至寶位置,玩家再自己捲去別的至寶和裝備替換,
+//     且替換時彈出兩件裝備比較及能力的變化(如果是裝在別的英雄身上,也顯示那隻英雄被換裝後的能力變化)。用一個全畫面完整呈現不要捲動。」
+//   ① window._lxEqScrollToCur(modal):清單開啟時捲到並標亮「裝備中」那一件(兩個選單共用)。
+//   ② window._lxEqCmpOpen({kind:'gear'|'treasure', id, hero, slot, onConfirm}):全畫面比較視窗,一頁看完不捲動。
+//      數值一律用遊戲既有函式:_getHeroEffectiveStat(HP/攻/特/速,含等級、至寶、裝備、寵物、HP%上限)、
+//      _applyGearToHero(戰鬥用的裝備效果彙總)、_getTaiwanTreasureEffectBonus(至寶特效)。
+//      換裝結果用「真的換裝函式的試算模式(_dry)」跑一次再還原,不另寫一套換裝規則;試算不存檔。
+//   不新增存檔欄位;視窗關掉後記憶體資料與開啟前完全相同(確認才真的換)。
+(function(){
+  var W = window;
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function sfx(n, v){ try{ if(typeof playSfx === 'function') playSfx(n, v || 0.5); }catch(_){} }
+  function heroTag(n, em){ try{ if(typeof W._lxpsHeroTag === 'function') return W._lxpsHeroTag(n, em || 2.2); }catch(_){} return esc(n); }
+  var STAT = [['hp','❤️','HP'],['atk','⚔️','攻擊'],['sp','✨','特技'],['spd','💨','速度']];
+  var TR_RC = { mythic:'#ff66cc', legend:'#ffaa44', epic:'#b98aff', rare:'#66ddff' };
+  var TR_RN = { mythic:'神話', legend:'傳說', epic:'史詩', rare:'稀有' };
+  var CAP = { dr:50, resistAll:50, block:35, hpPct:30 };   /* 與英雄圖鑑裝備欄「三上限」與 _lxpsGearHpPctAdd 相同 */
+
+  function css(){
+    if(document.getElementById('lxeq-style')) return;
+    var st = document.createElement('style'); st.id = 'lxeq-style';
+    st.textContent = ''
+      + '@keyframes lxeqCur{0%,100%{box-shadow:0 0 0 3px rgba(255,214,90,.95),0 0 18px rgba(255,200,60,.55)}50%{box-shadow:0 0 0 3px rgba(255,214,90,.55),0 0 34px rgba(255,200,60,.9)}}'
+      + '.lxeq-cur{position:relative;animation:lxeqCur 1.3s ease-in-out infinite;border-color:#ffd65a !important;}'
+      + '.lxeq-cur::before{content:"▶ 目前裝備中";position:absolute;left:10px;top:-13px;z-index:2;background:#ffd65a;color:#3a2600;font-weight:900;font-size:14px;letter-spacing:1px;padding:2px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;}'
+      + 'body.lxps-lite .lxeq-cur{animation:none;box-shadow:0 0 0 3px rgba(255,214,90,.95);}'
+      + '#lxeq-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100300;background:#070c1c;color:#e8eefc;font-family:"M PLUS Rounded 1c","Nunito","Noto Sans TC",sans-serif;display:flex;justify-content:center;overflow:hidden;-webkit-user-select:none;user-select:none;}'
+      + '#lxeq-ov *{box-sizing:border-box;}'
+      + '.lxeq-box{width:100%;height:100%;max-width:92em;display:flex;flex-direction:column;gap:.6em;padding:.8em 1.1em .9em;overflow:hidden;}'
+      + '.lxeq-hd{flex:0 0 auto;text-align:center;font-size:1.45em;font-weight:900;color:#ffe8a0;letter-spacing:.06em;line-height:1.25;display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;}'
+      + '.lxeq-hd small{font-size:.62em;color:#9db4de;font-weight:700;letter-spacing:0;}'
+      + '.lxeq-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.6em;}'
+      + '.lxeq-ov-wide .lxeq-main{flex-direction:row;}'
+      + '.lxeq-ov-wide .lxeq-hd small{display:none;}'
+      + '.lxeq-ov-wide .lxeq-box{gap:.4em;padding:.5em .9em .6em;}'
+      + '.lxeq-ov-wide .lxeq-ft button{padding:.34em 0;}'
+      + '.lxeq-items{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.5em;align-items:stretch;}'
+      + '.lxeq-ov-wide .lxeq-items{flex:1.15 1 0;min-width:0;}'
+      + '.lxeq-arrow{align-self:center;font-size:1.9em;font-weight:900;color:#ffd65a;}'
+      + '.lxeq-card{min-width:0;border:.14em solid var(--c,#6688bb);border-radius:.8em;background:#101a33;padding:.55em .7em .6em;display:flex;flex-direction:column;gap:.3em;}'
+      + '.lxeq-card.empty{border-style:dashed;border-color:#5a6a8c;align-items:center;justify-content:center;color:#8fa0c0;font-size:1.05em;font-weight:700;text-align:center;}'
+      + '.lxeq-tagl{align-self:flex-start;font-size:.8em;font-weight:900;letter-spacing:.08em;padding:.12em .7em;border-radius:999px;}'
+      + '.lxeq-tagl.old{background:#3b4763;color:#dbe6ff;}'
+      + '.lxeq-tagl.new{background:#ffd65a;color:#3a2600;}'
+      + '.lxeq-top{display:flex;align-items:center;gap:.55em;min-width:0;}'
+      + '.lxeq-ic{flex:0 0 auto;width:3.3em;height:3.3em;border-radius:.6em;background:#0a1124;display:flex;align-items:center;justify-content:center;overflow:hidden;}'
+      + '.lxeq-ic img{width:100% !important;height:100% !important;object-fit:contain;}'
+      + '.lxeq-ic span{font-size:2em !important;}'
+      + '.lxeq-nm{min-width:0;flex:1;}'
+      + '.lxeq-nm b{display:block;font-size:1.15em;font-weight:900;color:var(--c,#fff);line-height:1.2;overflow-wrap:anywhere;}'
+      + '.lxeq-nm i{display:block;font-style:normal;font-size:.82em;color:#c5d0e8;margin-top:.1em;}'
+      + '.lxeq-own{font-size:.8em;font-weight:800;color:#ffcf8a;background:#3a2a12;border-radius:.5em;padding:.15em .5em;display:inline-flex;align-items:center;gap:.25em;align-self:flex-start;max-width:100%;}'
+      + '.lxeq-ls{display:flex;flex-direction:column;gap:.12em;font-size:.92em;line-height:1.32;}'
+      + '.lxeq-ls div{display:flex;gap:.35em;align-items:baseline;}'
+      + '.lxeq-ls div span{flex:1;min-width:0;}'
+      + '.lxeq-ls div em{flex:0 0 auto;font-style:normal;font-weight:900;font-size:.86em;}'
+      + '.lxeq-up{color:#5dff9a;} .lxeq-dn{color:#ff7b7b;} .lxeq-eq{color:#dfe7f7;} .lxeq-mut{color:#93a3c2;}'
+      + '.lxeq-heroes{flex:1 1 auto;min-height:0;display:grid;gap:.6em;grid-template-columns:minmax(0,1fr);align-content:start;}'
+      + '.lxeq-heroes.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}'
+      + '.lxeq-ov-wide .lxeq-heroes{flex:1 1 0;min-width:0;}'
+      + '.lxeq-ov-wide .lxeq-heroes.two,.lxeq-ov-tall .lxeq-heroes.two{grid-template-columns:minmax(0,1fr);}'
+      + '.lxeq-hp{min-width:0;border:.12em solid #3d5488;border-radius:.8em;background:#0d1730;padding:.5em .7em .55em;display:flex;flex-direction:column;gap:.3em;}'
+      + '.lxeq-hp.other{border-color:#8a5a3a;background:#1c1410;}'
+      + '.lxeq-hp h4{margin:0;font-size:1em;font-weight:900;color:#bcd2ff;display:flex;align-items:center;gap:.35em;flex-wrap:wrap;line-height:1.25;}'
+      + '.lxeq-hp.other h4{color:#ffcf8a;}'
+      + '.lxeq-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em;}'
+      + '.lxeq-st > div{background:#16213f;border-radius:.55em;padding:.3em .35em .35em;text-align:center;min-width:0;}'
+      + '.lxeq-hp.other .lxeq-st > div{background:#2a1f18;}'
+      + '.lxeq-st u{display:block;text-decoration:none;font-size:.82em;color:#a9b9d8;font-weight:700;white-space:nowrap;}'
+      + '.lxeq-st b{display:block;font-size:1.08em;font-weight:900;white-space:nowrap;line-height:1.25;}'
+      + '.lxeq-st b s{text-decoration:none;color:#93a3c2;font-weight:700;font-size:.82em;}'
+      + '.lxeq-st em{display:block;font-style:normal;font-weight:900;font-size:.9em;white-space:nowrap;}'
+      + '.lxeq-fx{display:flex;flex-wrap:wrap;gap:.25em .4em;font-size:.84em;line-height:1.25;}'
+      + '.lxeq-fx span{background:#16213f;border-radius:.45em;padding:.12em .5em;font-weight:800;}'
+      + '.lxeq-hp.other .lxeq-fx span{background:#2a1f18;}'
+      + '.lxeq-note{flex:0 0 auto;text-align:center;font-size:.86em;color:#b9c6e2;line-height:1.3;}'
+      + '.lxeq-note b{color:#ffd65a;}'
+      + '.lxeq-ft{flex:0 0 auto;display:flex;gap:.9em;justify-content:center;}'
+      + '.lxeq-ft button{font-family:inherit;font-size:1.25em;font-weight:900;letter-spacing:.12em;border:none;border-radius:.6em;padding:.5em 0;width:min(46%,13em);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}'
+      + '.lxeq-no{background:#56617a;color:#fff;box-shadow:0 .2em 0 #343c4f;}'
+      + '.lxeq-yes{background:#22a559;color:#fff;box-shadow:0 .2em 0 #116435;}'
+      + '.lxeq-ft button:active{transform:translateY(.12em);box-shadow:none;}';
+    document.head.appendChild(st);
+  }
+
+  /* ───────── ① 清單定位到「裝備中」那一件 ───────── */
+  W._lxEqScrollToCur = function(modal, keepTop){
+    try{
+      css();
+      var cur = modal.querySelector('[data-lxeq-cur="1"]');
+      if(cur) cur.classList.add('lxeq-cur');
+      var sc = modal.querySelector('[data-lxeq-scroll="1"]');
+      if(typeof keepTop === 'number'){ if(sc) sc.scrollTop = keepTop; return; }   /* 清單只是重畫(上鎖/研磨後)⇒ 留在玩家原本捲到的位置 */
+      var go = function(){
+        try{
+          if(!cur || !document.body.contains(cur)){ if(sc) sc.scrollTop = 0; return; }   /* 這一格是空的 ⇒ 停在最上面 */
+          if(sc){
+            var a = cur.getBoundingClientRect(), b = sc.getBoundingClientRect();
+            var k = (sc.offsetHeight && b.height) ? (b.height / sc.offsetHeight) : 1;   /* 電腦版放大(zoom)時把螢幕距離換回清單自己的單位 */
+            var off = (a.height >= b.height - 24) ? 18 : (b.height - a.height) / 2;   /* 卡片比清單還高(手機橫放)就對齊上緣,不置中 */
+            sc.scrollTop = Math.max(0, sc.scrollTop + ((a.top - b.top) - off) / (k || 1));
+          } else if(cur.scrollIntoView){ cur.scrollIntoView({ block:'center' }); }
+        }catch(_){}
+      };
+      go(); setTimeout(go, 80); setTimeout(go, 400);   /* 兩欄排版、字級放大、圖片載入後位置會變,再對一次 */
+    }catch(e){ console.warn('[換裝清單定位]', e); }
+  };
+
+  /* ───────── 試算:用真的換裝函式跑一次(_dry 不存檔),量完立刻還原 ───────── */
+  function snapshot(){
+    var g = [], t = [];
+    try{ _gearListInstances().forEach(function(x){ g.push([x.inst, x.inst.equippedTo, x.inst.at2, ('at2' in x.inst)]); }); }catch(_){}
+    try{ Object.keys(_taiwanTreasureData || {}).forEach(function(id){ var r = _taiwanTreasureData[id]; if(!r) return;
+      t.push([r, ('equippedTo' in r), r.equippedTo, ('equippedSlot' in r), r.equippedSlot]); }); }catch(_){}
+    return { g:g, t:t };
+  }
+  function restore(s){
+    s.g.forEach(function(a){ a[0].equippedTo = a[1]; if(a[3]) a[0].at2 = a[2]; else delete a[0].at2; });
+    s.t.forEach(function(a){ if(a[1]) a[0].equippedTo = a[2]; else delete a[0].equippedTo; if(a[3]) a[0].equippedSlot = a[4]; else delete a[0].equippedSlot; });
+  }
+  function dryEquip(o){
+    if(o.kind === 'gear') return W._gearEquipToHero(o.id, o.hero, true);
+    return _equipTaiwanTreasureToSlot(o.id, o.hero, o.slot, true);
+  }
+
+  /* ───────── 英雄目前的有效數值(全部走遊戲既有函式) ───────── */
+  function gearFlat(hero){
+    var out = {};
+    try{
+      if(typeof W._gearVisibleForMe === 'function' && !W._gearVisibleForMe()) return out;
+      var h = { name:hero, hp:0, atk:0, sp:0, spd:0 };
+      var _lg = console.log; console.log = function(){};   /* _applyGearToHero 會印一行「裝備套用」,試算時不洗版 */
+      try{ _applyGearToHero(h); } finally { console.log = _lg; }
+      var e = h._gearEff || {};
+      Object.keys(e).forEach(function(k){
+        var v = e[k];
+        if(k === 'hp' || k === 'hpMax' || k === 'atk' || k === 'sp' || k === 'spd') return;
+        if(typeof v === 'number'){ out[k] = { e:{ k:k }, v:(CAP[k] ? Math.min(CAP[k], v) : v), cap:(CAP[k] && v >= CAP[k]) }; }
+      });
+      Object.keys(e.res || {}).forEach(function(st){ out['res:' + st] = { e:{ k:'res', st:st }, v:e.res[st] }; });
+      Object.keys(e.imm || {}).forEach(function(st){ out['imm:' + st] = { e:{ k:'imm', st:st }, v:1, flag:1 }; });
+      Object.keys(e.elemDr || {}).forEach(function(el){ out['elemDr:' + el] = { e:{ k:'elemDr', el:el }, v:e.elemDr[el] }; });
+      (e.onHit || []).forEach(function(x){ var key = 'onHit:' + x.st + ':' + x.dur; if(out[key]) out[key].v += x.chance; else out[key] = { e:{ k:'onHit', st:x.st, dur:x.dur }, v:x.chance }; });
+      (e.open || []).forEach(function(x){
+        if(x.b === 'shield'){ if(out.openShield) out.openShield.v += x.v; else out.openShield = { e:{ k:'openShield' }, v:x.v }; }
+        else out['openBuff:' + x.b] = { e:{ k:'openBuff', b:x.b, dur:x.dur }, v:1, flag:1 };
+      });
+    }catch(err){ console.warn('[換裝比較] 裝備效果彙總失敗', err); }
+    return out;
+  }
+  function trFlat(hero){
+    var out = {};
+    try{
+      (_getHeroEquippedTreasures(hero) || []).forEach(function(x){
+        var eff = _getTaiwanTreasureEffectBonus(x.id, (x.record && x.record.lv) || 1) || {};
+        Object.keys(eff).forEach(function(k){
+          var v = eff[k]; if(typeof v !== 'number' || !v) return;
+          var one = {}; one[k] = v;
+          var txt = (typeof _formatTreasureEff === 'function') ? (_formatTreasureEff(one)[0] || '') : '';
+          var flag = txt && txt.indexOf('%') < 0;
+          if(out['t:' + k]){ if(!flag) out['t:' + k].v += v; } else out['t:' + k] = { tk:k, v:v, flag:flag ? 1 : 0 };
+        });
+      });
+    }catch(err){ console.warn('[換裝比較] 至寶效果彙總失敗', err); }
+    return out;
+  }
+  function fxText(x){
+    try{
+      if(x.tk){ var one = {}; one[x.tk] = x.v; return (_formatTreasureEff(one)[0] || x.tk); }
+      return _gearEffText(Object.assign({ v:x.v }, x.e), null) + (x.cap ? '(已達上限)' : '');
+    }catch(_){ return ''; }
+  }
+  function oldNum(x){   /* 「原本」只取數字那一段(例:-5%),不重複整句 */
+    try{ var s = fxText(x).replace('(已達上限)', ''), m = s.match(/[+\-]?\d[\d.]*%?/g) || [];
+      for(var i = 0; i < m.length; i++){ if(m[i].replace(/[+\-%]/g, '') === String(x.v)) return m[i]; }
+      return String(x.v);
+    }catch(_){ return String(x.v); }
+  }
+  function statsOf(hero){
+    var s = { n:{}, fx:{} };
+    STAT.forEach(function(a){ try{ s.n[a[0]] = _getHeroEffectiveStat(hero, a[0]) || 0; }catch(_){ s.n[a[0]] = 0; } });
+    var g = gearFlat(hero), t = trFlat(hero);
+    Object.keys(g).forEach(function(k){ s.fx['g:' + k] = g[k]; });
+    Object.keys(t).forEach(function(k){ s.fx[k] = t[k]; });
+    return s;
+  }
+
+  /* ───────── 單件物品的資料(名稱/稀有度/等級/每一行效果) ───────── */
+  function gearItem(eqUid){
+    var inst = _gearGetInstance(eqUid); if(!inst || !GEAR_DB[inst.itemId]) return null;
+    var def = GEAR_DB[inst.itemId], rr = GEAR_RARITY[def.r] || {};
+    var it = { name:def.n, color:rr.color || '#66ddff', rar:rr.name || '稀有', icon:_gearIconHtml(def, 48, 30), owner:inst.equippedTo || null, locked:!!inst.locked,
+               sub:'詞條 ' + ((inst.affixes || []).length) + ' 條', lines:[], tot:{} };
+    var add = function(e, rolled, pre){
+      var v = (rolled && typeof rolled.v === 'number') ? rolled.v : e.v;
+      var key = e.k + ':' + (e.st || e.el || e.b || '') + (e.k === 'onHit' ? ':' + (e.dur || 1) : '');
+      var num = (typeof v === 'number') ? v : 1;
+      it.tot[key] = (it.tot[key] || 0) + num;
+      it.lines.push({ key:key, txt:pre + _gearEffText(e, rolled) });
+    };
+    (def.eff || []).forEach(function(e){ add(e, null, ''); });
+    (inst.affixes || []).forEach(function(af){
+      var ad = GEAR_AFFIX_POOL.find(function(a){ return a.id === af.id; });
+      if(!ad || !ad.eff){ it.lines.push({ key:'?' + af.id, txt:'◆ ' + _gearAffixText(af) }); return; }
+      var e = Object.assign({}, ad.eff); if(typeof ad.dur === 'number') e.dur = ad.dur;
+      add(e, af, '◆ ');
+    });
+    return it;
+  }
+  function trItem(id){
+    var def = (typeof TAIWAN_TREASURES !== 'undefined') ? TAIWAN_TREASURES[id] : null, rec = (_taiwanTreasureData || {})[id];
+    if(!def || !rec) return null;
+    var lv = rec.lv || 1;
+    var it = { name:def.name, color:TR_RC[def.rarity] || '#66ddff', rar:TR_RN[def.rarity] || '稀有',
+               icon:(typeof _renderTaiwanTreasureIconHtml === 'function') ? _renderTaiwanTreasureIconHtml(def, 48) : esc(def.icon || '💎'),
+               owner:rec.equippedTo || null, ownerSlot:(typeof rec.equippedSlot === 'number') ? rec.equippedSlot : 0, locked:false, sub:'Lv.' + lv, lines:[], tot:{} };
+    var base = _getTaiwanTreasureStats(id, lv) || {}, inv = _getTaiwanTreasureInvested(id) || {};
+    STAT.forEach(function(a){
+      var v = (base[a[0]] || 0) + (inv[a[0]] || 0); if(!v) return;
+      it.tot[a[0]] = v; it.lines.push({ key:a[0], txt:a[2] + ' +' + v });
+    });
+    var eff = _getTaiwanTreasureEffectBonus(id, lv) || {};
+    Object.keys(eff).forEach(function(k){
+      var v = eff[k]; if(typeof v !== 'number' || !v) return;
+      var one = {}; one[k] = v; var txt = _formatTreasureEff(one)[0]; if(!txt) return;
+      it.tot['e:' + k] = v; it.lines.push({ key:'e:' + k, txt:'✨ ' + txt });
+    });
+    return it;
+  }
+
+  function cardHtml(it, side, other, emptyTxt){
+    var tag = '<span class="lxeq-tagl ' + (side === 'L' ? 'old">目前裝備中' : 'new">要換上的') + '</span>';
+    if(!it) return '<div class="lxeq-card empty">' + tag + '<div style="margin-top:.5em;">' + emptyTxt + '</div></div>';
+    var rt = (typeof W._rarTagHtml === 'function') ? W._rarTagHtml(it.rar) : it.rar;
+    var ls = it.lines.map(function(l){
+      var a = it.tot[l.key], b = other ? other.tot[l.key] : undefined, cls = 'lxeq-eq', mk = '';
+      if(side === 'R'){
+        if(!other) { cls = 'lxeq-up'; mk = '↑'; }
+        else if(b === undefined){ cls = 'lxeq-up'; mk = '↑ 新'; }
+        else if(a > b){ cls = 'lxeq-up'; mk = '↑'; }
+        else if(a < b){ cls = 'lxeq-dn'; mk = '↓'; }
+      } else if(other && b === undefined){ cls = 'lxeq-dn'; mk = '↓ 沒有了'; }
+      return '<div class="' + cls + '"><span>' + esc(l.txt) + '</span>' + (mk ? '<em>' + mk + '</em>' : '') + '</div>';
+    }).join('');
+    return '<div class="lxeq-card" style="--c:' + it.color + '">' + tag
+      + '<div class="lxeq-top"><div class="lxeq-ic">' + it.icon + '</div><div class="lxeq-nm"><b>' + esc(it.name) + '</b><i>' + rt + '・' + esc(it.sub) + (it.locked ? '・🔒 已上鎖' : '') + '</i></div></div>'
+      + (it._ownTxt ? '<span class="lxeq-own">' + it._ownTxt + '</span>' : '')
+      + '<div class="lxeq-ls">' + (ls || '<div class="lxeq-mut"><span>(沒有額外效果)</span></div>') + '</div></div>';
+  }
+  function heroHtml(title, cls, A, B){
+    var st = STAT.map(function(a){
+      var x = A.n[a[0]], y = B.n[a[0]], d = y - x, c = d > 0 ? 'lxeq-up' : (d < 0 ? 'lxeq-dn' : 'lxeq-eq');
+      return '<div><u>' + a[1] + ' ' + a[2] + '</u><b class="' + c + '">' + (d ? '<s>' + x + ' → </s>' : '') + y + '</b>'
+        + '<em class="' + (d ? c : 'lxeq-mut') + '">' + (d > 0 ? '↑ +' + d : (d < 0 ? '↓ ' + d : '不變')) + '</em></div>';
+    }).join('');
+    var keys = {}, fx = [];
+    Object.keys(A.fx).forEach(function(k){ keys[k] = 1; }); Object.keys(B.fx).forEach(function(k){ keys[k] = 1; });
+    Object.keys(keys).forEach(function(k){
+      var a = A.fx[k], b = B.fx[k];
+      if(a && b && a.v === b.v) return;
+      if(!a) fx.push('<span class="lxeq-up">↑ ' + esc(fxText(b)) + '</span>');
+      else if(!b) fx.push('<span class="lxeq-dn">↓ 沒有了:' + esc(fxText(a)) + '</span>');
+      else fx.push('<span class="' + (b.v > a.v ? 'lxeq-up">↑ ' : 'lxeq-dn">↓ ') + esc(fxText(b)) + '(原本 ' + esc(oldNum(a)) + ')</span>');
+    });
+    return '<div class="lxeq-hp ' + cls + '"><h4>' + title + '</h4><div class="lxeq-st">' + st + '</div>'
+      + (fx.length ? '<div class="lxeq-fx">' + fx.join('') + '</div>' : '') + '</div>';
+  }
+
+  function close(){
+    var ov = document.getElementById('lxeq-ov'); if(ov) ov.remove();
+    try{ W.removeEventListener('resize', fit); document.removeEventListener('keydown', onKey, true); }catch(_){}
+  }
+  function onKey(e){ if(e.key === 'Escape' && document.getElementById('lxeq-ov')){ e.preventDefault(); e.stopPropagation(); sfx('sfx-cancel'); close(); } }
+  /* 一頁看完不捲動:先用螢幕大小估字級,排不下就一路縮到排得下為止 */
+  function fit(){
+    var ov = document.getElementById('lxeq-ov'); if(!ov) return;
+    var box = ov.firstChild, vw = ov.clientWidth || W.innerWidth, vh = ov.clientHeight || W.innerHeight;
+    ov.classList.toggle('lxeq-ov-wide', vw / vh >= 1.9);
+    ov.classList.toggle('lxeq-ov-tall', vw / vh < 0.85);
+    var fs = Math.max(11, Math.min(26, vw / (vw < vh ? 26 : 46), vh / 22)), n = 0;
+    var over = function(){
+      if(box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) return true;
+      var m = box.querySelector('.lxeq-main'); if(m && (m.scrollHeight > m.clientHeight + 1)) return true;
+      var hs = box.querySelector('.lxeq-heroes'); if(hs && (hs.scrollHeight > hs.clientHeight + 1)) return true;
+      var it = box.querySelector('.lxeq-items'); if(it && (it.scrollHeight > it.clientHeight + 1)) return true;
+      return false;
+    };
+    ov.style.fontSize = fs + 'px';
+    while(over() && fs > 7 && n++ < 60){ fs -= 0.5; ov.style.fontSize = fs + 'px'; }
+    ov.setAttribute('data-fs', String(fs));
+  }
+
+  W._lxEqCmpOpen = function(o){
+    try{
+      css(); close();
+      var isGear = (o.kind === 'gear');
+      var newIt = isGear ? gearItem(o.id) : trItem(o.id);
+      if(!newIt){ if(typeof o.onConfirm === 'function') o.onConfirm(); return; }
+      /* 目前這一格裝的是誰 */
+      var oldIt = null, slotName = '';
+      if(isGear){
+        var cur = _gearGetHeroEquippedBySlot(o.hero, o.slot);
+        if(cur && cur.eqUid !== o.id) oldIt = gearItem(cur.eqUid);
+        slotName = ((GEAR_SLOT_INFO[o.slot] || {}).n || '') + '裝備';
+      } else {
+        (_getHeroEquippedTreasures(o.hero) || []).forEach(function(x){
+          var s = (typeof x.record.equippedSlot === 'number') ? x.record.equippedSlot : 0;
+          if(s === (o.slot | 0) && x.id !== o.id) oldIt = trItem(x.id);
+        });
+        slotName = (o.slot === 1 ? '副' : '主') + '至寶';
+      }
+      var other = (newIt.owner && newIt.owner !== o.hero) ? newIt.owner : null;
+      var sameHeroMove = (!isGear && newIt.owner === o.hero);   /* 至寶從自己的另一格搬過來 */
+      if(other) newIt._ownTxt = '現在穿在 ' + heroTag(other, 1.9) + ' 身上';
+      else if(sameHeroMove) newIt._ownTxt = '現在在自己的' + (newIt.ownerSlot === 1 ? '副' : '主') + '至寶格';
+      else newIt._ownTxt = '';
+
+      /* 試算:量「換之前」→ 用真的換裝函式換(不存檔)→ 量「換之後」→ 還原 */
+      var A1 = statsOf(o.hero), A2 = other ? statsOf(other) : null, B1 = A1, B2 = A2, ok = false;
+      var snap = snapshot();
+      try{ ok = !!dryEquip(o); if(ok){ B1 = statsOf(o.hero); if(other) B2 = statsOf(other); } }
+      catch(err){ console.warn('[換裝比較] 試算失敗', err); ok = false; }
+      finally{ restore(snap); }
+      if(!ok){ try{ if(typeof bannerFX === 'function') bannerFX(null, '⚠ 這件現在不能換上,請稍後再試', '#ff9944', 2400); }catch(_){} return; }
+
+      var notes = [];
+      if(oldIt) notes.push('換下來的 <b>' + esc(oldIt.name) + '</b> 會放回背包,沒有不見。');
+      else notes.push('這一格目前是空的,直接裝上。');
+      if(other) notes.push('<b>' + esc(newIt.name) + '</b> 會從 <b>' + esc(other) + '</b> 身上脫下來,' + esc(other) + ' 那一格會變成空的。');
+      if(sameHeroMove) notes.push('自己原本那一格會變成空的。');
+      if(newIt.locked) notes.push('🔒 上鎖只是不能賣出、不能送人,還是可以換裝。');
+
+      var ov = document.createElement('div');
+      ov.id = 'lxeq-ov'; ov.setAttribute('data-lxps-no-pczoom', '1'); ov.setAttribute('data-lxps-nodrag', '1');
+      ov.innerHTML = '<div class="lxeq-box">'
+        + '<div class="lxeq-hd">' + (isGear ? '🛡️' : '💎') + ' ' + heroTag(o.hero, 2) + ' 換' + esc(slotName) + ' <small>換之前先看清楚,按「確認替換」才會真的換</small></div>'
+        + '<div class="lxeq-main">'
+        +   '<div class="lxeq-items">' + cardHtml(oldIt, 'L', newIt, '這一格是空的') + '<div class="lxeq-arrow">➜</div>' + cardHtml(newIt, 'R', oldIt, '') + '</div>'
+        +   '<div class="lxeq-heroes' + (other ? ' two' : '') + '">'
+        +     heroHtml(heroTag(o.hero, 1.9) + ' 換上之後', '', A1, B1)
+        +     (other ? heroHtml(heroTag(other, 1.9) + ' 被脫下「' + esc(newIt.name) + '」之後', 'other', A2, B2) : '')
+        +   '</div>'
+        + '</div>'
+        + '<div class="lxeq-note">' + notes.join('　') + '</div>'
+        + '<div class="lxeq-ft"><button type="button" class="lxeq-no">取消</button><button type="button" class="lxeq-yes">確認替換</button></div>'
+        + '</div>';
+      ov.querySelector('.lxeq-no').onclick = function(ev){ ev.stopPropagation(); sfx('sfx-cancel'); close(); };
+      ov.querySelector('.lxeq-yes').onclick = function(ev){
+        ev.stopPropagation(); close();
+        try{ if(typeof o.onConfirm === 'function') o.onConfirm(); }catch(err){ console.warn('[換裝比較] 確認替換失敗', err); }
+      };
+      ov.addEventListener('wheel', function(ev){ ev.preventDefault(); }, { passive:false });   /* 這一頁不捲動,也不讓底下的清單跟著捲 */
+      ov.addEventListener('touchmove', function(ev){ ev.preventDefault(); }, { passive:false });
+      document.body.appendChild(ov);
+      W._lxEqCmpLast = { hero:o.hero, other:other, before:A1.n, after:B1.n, otherBefore:A2 && A2.n, otherAfter:B2 && B2.n };   /* 給測試/除錯對數字用,不存檔 */
+      fit(); setTimeout(fit, 60); setTimeout(fit, 500);
+      W.addEventListener('resize', fit); document.addEventListener('keydown', onKey, true);
+    }catch(e){
+      console.warn('[換裝比較] 視窗開啟失敗,改為直接替換', e);
+      try{ close(); if(typeof o.onConfirm === 'function') o.onConfirm(); }catch(_){}
+    }
+  };
+  W._lxEqCmpClose = close;
+})();
+// ★★★ 換裝比較視窗(裝備／至寶共用) END ★★★
 
 window._advSystemReady = true;
 
