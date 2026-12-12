@@ -158,7 +158,7 @@ function _isPlayerHero(target){
     _gB + '%E5%AF%8C%E5%A3%AB%E5%B1%B1%E7%81%AB%E5%8F%A3%20%E9%9A%B1%E8%97%8FBOSS%20%E5%85%AB%E5%B2%90%E5%A4%A7%E8%9B%87.png',
     _gB + '%E8%A1%A8%E5%8F%83%E9%81%93%E7%A5%AD%E5%85%B8%20%E7%AC%AC%E4%B8%80%E5%A0%B4%E6%99%AF%20%E5%85%B1%E9%80%9A%E9%96%8B%E5%A0%B4.png',
     _gB + '%E5%8F%A4%E8%80%81%E7%A5%9E%E7%A4%BE%20%E7%AC%AC%E4%BA%8C%E5%A0%B4%E6%99%AF%20%E5%A4%A7%E5%A4%A9%E7%8B%97%E8%B7%AF%E7%B7%9A.png',
-    _gB + encodeURIComponent('台灣關卡首頁背景.png'),
+    /* ★ v5.758.0 拿掉「台灣關卡首頁背景.png」:repo 從來沒有這張圖(任何格式都沒有),列在這裡只會讓完整下載每次都說缺 1 個、每次 404 */
     _gB + encodeURIComponent('彰化老街.png'),
     _gB + encodeURIComponent('台中鳳梨酥工廠.png'),
     _gB + encodeURIComponent('深坑老街.png'),
@@ -79675,7 +79675,7 @@ window._wbShowDragonTreasureInfo = function(){
 const TAIWAN_IMG_BASE = './';
 const TAIWAN_IMG_MAP = {
   // ─── 關卡首頁背景(地圖頁面用,可選) ───
-  mapBg: '台灣關卡首頁背景.png',
+  mapBg: '',   // ★ v5.758.0 原填 '台灣關卡首頁背景.png',但這張圖從來沒上傳過(每次進台灣地圖都 404、完整下載每次都缺 1 個);要用時把檔名填回來並上傳圖檔
   changhua_braised:    { boss:'滷肉飯BOSS.png',      scene:'彰化老街.png'      },
   taichung_pineapple:  { boss:'鳳梨酥BOSS.png',      scene:'台中鳳梨酥工廠.png' },
   shenkeng_tofu:       { boss:'臭豆腐BOSS.png',      scene:'深坑老街.png'      },

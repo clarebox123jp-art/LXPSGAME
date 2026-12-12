@@ -63352,6 +63352,146 @@ async function _openInChrome() {
 //   3. 偵測新版本 → 背景下載 → 提示「有更新可用」(不強制重啟,避免戰鬥中斷線)
 //   4. PC 版顯示「📲 加入桌面」按鈕(beforeinstallprompt);iOS 維持引導
 // ═══════════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★ v5.758.0(老師 2026-12-12「每次重開遊戲進主遊戲都重新下載找回不見的 23 個檔案。很怪」)★★
+ * 素材「連續補不回來」登記簿 window._lxpsAssetFail(存這台裝置的 localStorage 'lxps_asset_fail_v1',不分帳號、不上雲)
+ *   同一個素材檔在「兩次不同的開機」都抓不到(網站上沒有這個檔、檔名對不上…)⇒ 之後不再每次開機都列成「缺少」、
+ *   不再跳視窗/讀條重抓、不算進首頁「還缺 N 個」;改成每天最多在背景安靜重試一次,抓到了就自動除名。
+ *   ・fail(urls, attempted):記一次失敗(同一次開機同一個檔只算 1 次);一次失敗太多(超過 8 個且超過這批的四分之一)
+ *     視為網路斷線,不記,免得把整批好檔誤判成壞檔。
+ *   ・ok(urls):抓到了 ⇒ 除名。 settle(sent, failed, attempted):完整下載收尾用(失敗的記一次,其餘除名)。
+ *   ・isQuiet(url):已連續兩次開機補不回來 ⇒ true(呼叫端就不再列入檢查)。
+ *   ・list() / report():給老師或 GM 在 console 看清單(report 會印成表格)。
+ *   鍵名:同站素材用「相對路徑(去掉 ?v=)」,外站用完整網址。最多留 300 筆(舊的先丟)。
+ * ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  if(window._lxpsAssetFail) return;
+  var KEY = 'lxps_asset_fail_v1', QUIET_N = 2, RETRY_MS = 24 * 3600 * 1000, MAX = 300;
+  var _base = ''; try{ _base = new URL('./', location.href).href; }catch(_){}
+  var _M = null, _bootNoted = {};
+  function _load(){
+    if(_M) return _M;
+    try{ var j = JSON.parse(localStorage.getItem(KEY) || '{}'); _M = (j && typeof j === 'object' && !Array.isArray(j)) ? j : {}; }catch(_){ _M = {}; }
+    return _M;
+  }
+  function _save(){
+    try{
+      var m = _load(), ks = Object.keys(m);
+      if(ks.length > MAX){ ks.sort(function(a, b){ return ((m[a] && m[a].t) || 0) - ((m[b] && m[b].t) || 0); }); ks.slice(0, ks.length - MAX).forEach(function(k){ delete m[k]; }); }
+      localStorage.setItem(KEY, JSON.stringify(m));
+    }catch(_){}
+  }
+  function _abs(u){ try{ return new URL(String(u), location.href).href.split('#')[0]; }catch(_){ return null; } }
+  function _key(u){
+    var a = _abs(u); if(!a) return null;
+    try{
+      var x = new URL(a); x.searchParams.delete('v');
+      var h = x.href;
+      if(_base && h.indexOf(_base) === 0){ var rel = h.slice(_base.length); try{ rel = decodeURIComponent(rel); }catch(_){} return rel; }
+      return h;
+    }catch(_){ return a; }
+  }
+  var AF = window._lxpsAssetFail = { ver: 'v5.770.0' };
+  AF.key = _key;
+  AF.isQuiet = function(u){ try{ var k = _key(u), e = k && _load()[k]; return !!(e && e.n >= QUIET_N); }catch(_){ return false; } };
+  AF.fail = function(urls, attempted){
+    try{
+      urls = (urls || []).filter(Boolean); if(!urls.length) return 0;
+      if(urls.length > 8 && urls.length > (attempted || urls.length) * 0.25){
+        console.warn('[素材補檔 ' + AF.ver + '] 這一輪有 ' + urls.length + ' 個檔抓不到,比較像網路斷線,不列入「連續補不回來」名單');
+        return 0;
+      }
+      var m = _load(), now = Date.now(), newly = [], c = 0;
+      urls.forEach(function(u){
+        var k = _key(u); if(!k || _bootNoted[k]) return;
+        _bootNoted[k] = 1;
+        var e = m[k] || { n: 0, t: 0, u: _abs(u) };
+        e.n = (e.n || 0) + 1; e.t = now; e.u = _abs(u) || e.u; m[k] = e; c++;
+        if(e.n === QUIET_N) newly.push(k);
+      });
+      if(c) _save();
+      if(newly.length) console.warn('[素材補檔 ' + AF.ver + '] 下列 ' + newly.length + ' 個檔連續兩次開機都補不回來,之後不再每次重抓,改為每天在背景安靜重試一次:\n  ' + newly.join('\n  '));
+      return c;
+    }catch(_){ return 0; }
+  };
+  AF.ok = function(urls){
+    try{
+      var m = _load(), ch = 0;
+      (urls || []).forEach(function(u){ var k = _key(u); if(k && m[k]){ delete m[k]; ch++; } });
+      if(ch) _save();
+      return ch;
+    }catch(_){ return 0; }
+  };
+  AF.settle = function(sent, failed, attempted){
+    try{
+      var m = _load(); if(!Array.isArray(failed)) return;
+      var bad = {}; failed.forEach(function(u){ var k = _key(u); if(k) bad[k] = 1; });
+      if(Object.keys(m).length){
+        var okList = []; (sent || []).forEach(function(u){ var k = _key(u); if(k && m[k] && !bad[k]) okList.push(u); });
+        if(okList.length) AF.ok(okList);
+      }
+      AF.fail(failed, attempted);
+    }catch(_){}
+  };
+  AF.list = function(){
+    var m = _load();
+    return Object.keys(m).map(function(k){ return { file: k, times: m[k].n, quiet: m[k].n >= QUIET_N, last: new Date(m[k].t || 0).toLocaleString() }; });
+  };
+  AF.report = function(){
+    var l = AF.list();
+    try{ if(l.length && console.table) console.table(l); }catch(_){}
+    var txt = l.length ? ('這台裝置有 ' + l.length + ' 個素材檔抓不到(quiet=true 的已改成背景安靜重試):\n' + l.map(function(x){ return '  ' + x.file + '(' + x.times + ' 次,最近 ' + x.last + ')'; }).join('\n'))
+                       : '這台裝置沒有抓不到的素材檔。';
+    console.log('[素材補檔 ' + AF.ver + '] ' + txt);
+    return txt;
+  };
+  AF.clear = function(){ _M = {}; _bootNoted = {}; try{ localStorage.removeItem(KEY); }catch(_){} };
+  // 每天最多一次:背景安靜重試已列入名單的檔(經過 Service Worker,抓到就自動存進素材庫並除名);不顯示任何畫面
+  AF.retryQuiet = function(force){
+    try{
+      if(navigator.onLine === false) return Promise.resolve(0);
+      try{ if(typeof window._lxpsPwaBusy === 'function' && window._lxpsPwaBusy()) return Promise.resolve(0); }catch(_){}
+      var m = _load(), now = Date.now();
+      var todo = Object.keys(m).filter(function(k){ return m[k] && m[k].n >= QUIET_N && m[k].u && (force || now - (m[k].t || 0) >= RETRY_MS); });
+      if(!todo.length) return Promise.resolve(0);
+      var fixed = 0, i = 0;
+      function one(){
+        if(i >= todo.length) return Promise.resolve();
+        var k = todo[i++], e = m[k];
+        var isImg = /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(e.u);
+        var opt = { credentials: 'omit' }; if(isImg) opt.headers = { 'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8' };
+        return fetch(e.u, opt).then(function(r){ return !!(r && r.ok); }, function(){ return false; }).then(function(ok){
+          if(ok){ delete m[k]; fixed++; } else { e.t = Date.now(); e.n = (e.n || 0) + 1; }
+          return new Promise(function(r){ setTimeout(r, 400); }).then(one);
+        });
+      }
+      return one().then(function(){
+        _save();
+        console.log('[素材補檔 ' + AF.ver + '] 背景安靜重試 ' + todo.length + ' 個檔,補回 ' + fixed + ' 個' + (todo.length - fixed ? ',仍抓不到 ' + (todo.length - fixed) + ' 個(輸入 _lxpsAssetFail.report() 看清單)' : ''));
+        try{ if(fixed && typeof window._lxpsODPaintMainBtn === 'function') window._lxpsODPaintMainBtn(true); }catch(_){}
+        return fixed;
+      });
+    }catch(_){ return Promise.resolve(0); }
+  };
+  function _bootNote(){
+    try{
+      var q = AF.list().filter(function(x){ return x.quiet; });
+      if(!q.length) return;
+      console.warn('[素材補檔 ' + AF.ver + '] 這台裝置有 ' + q.length + ' 個素材檔連續補不回來,已不再每次開機重抓(每天背景安靜重試一次):\n  ' + q.map(function(x){ return x.file; }).join('\n  '));
+      // 只有 GM 看得到的小提醒(學生不打擾)
+      try{
+        if(typeof window._isAdminUser === 'function' && window._isAdminUser() && typeof _showSimpleToast === 'function'){
+          _showSimpleToast('🧰 GM 提醒:有 ' + q.length + ' 個素材檔連續補不回來(F12 輸入 _lxpsAssetFail.report() 看清單)', 'warn');
+        }
+      }catch(_){}
+    }catch(_){}
+  }
+  try{
+    var _go = function(){ setTimeout(_bootNote, 20000); setTimeout(function(){ AF.retryQuiet(false); }, 120000); };
+    if(document.readyState === 'complete') _go(); else window.addEventListener('load', _go);
+  }catch(_){}
+})();
+
 window._lxpsPWA = (function(){
   var SW_PATH = 'sw.js';
   // ★ v3.4.15 — 安裝完成標記(只記「是否裝過」, 不再記版本號)
@@ -63469,7 +63609,7 @@ window._lxpsPWA = (function(){
        ③GitHub 樹狀清單(api.github.com,單次請求、8 秒逾時、限流就略過):補老師交付之後自己上傳的新圖。
      同一張圖不同格式只下載一次(以「去掉圖片副檔名的檔名」去重,①的網址優先)。 */
   function _lxpsCollectFullAssetUrls(){
-    var ASSET_RE = /\.(png|jpe?g|gif|webp|svg|mp3|m4a|wav|ogg|mp4|webm)$/i;
+    var ASSET_RE = /\.(png|jpe?g|gif|webp|svg|mp3|m4a|wav|ogg|mp4|webm|woff2?|ttf|otf)$/i;   // ★ v5.758.0 加字型(總表有 ui/…/*.woff2)
     var baseDir = new URL('./', location.href).href;
     var codeUrls = [];
     try{ codeUrls = collectAllResourceUrls(true); }catch(_eC){ console.warn('[PWA v5.319.0] 程式內素材清單失敗', _eC); }
@@ -63492,7 +63632,15 @@ window._lxpsPWA = (function(){
       var R = { webp: 0, jpg: 1, jpeg: 1, png: 2 };
       return Object.prototype.hasOwnProperty.call(R, e) ? R[e] : 0;
     }
-    function okPath(p){ return !!p && ASSET_RE.test(p) && (p.indexOf('/') === -1 || p.indexOf('avatar_parts/') === 0); }
+    /* ★★ v5.758.0(老師「每次重開都重新下載找回不見的 23 個檔案」根因之一)★★
+       舊碼 okPath 只收「根目錄＋avatar_parts/」,但素材總表早就列了 cast/、fx/、ui/、items/、chibi/、sfx2/… 等子資料夾的檔
+       ⇒ 完整下載永遠不抓它們,首頁鈕卻把它們算成「還缺 N 個,點我補回」⇒ 怎麼按都補不完、每次開機又說缺。
+       改法:總表裡列的檔全部收(總表就是「完整下載要抓的清單」);GitHub 樹狀補入的只收總表出現過的資料夾(與根目錄)。
+       一律不收 minigame/(另有小遊戲下載),也不收底線或點開頭的資料夾/檔名(GitHub Pages 不發布,抓了必定 404)。 */
+    function _okCommon(p){ return !!p && ASSET_RE.test(p) && !/^minigame\//i.test(p) && !/(^|\/)[_.]/.test(p); }
+    var _manDirs = { 'avatar_parts': 1 };
+    function okManPath(p){ return _okCommon(p); }
+    function okPath(p){ if(!_okCommon(p)) return false; var i = p.indexOf('/'); return i === -1 || _manDirs[p.slice(0, i)] === 1; }
 
     // GitHub repo 由 _LXPS_RAW_BASE 推得(不寫死第二份),推不出就不打 API
     var treeUrl = null, _rawBases = [];
@@ -63515,12 +63663,15 @@ window._lxpsPWA = (function(){
       var man = rs[0], tree = rs[1];
       var pick = {};   // logical → 檔名
       function offer(name){
-        if(!okPath(name)) return;
+        if(!okManPath(name)) return;
         var k = logical(name);
         if(!pick[k] || rank(name) < rank(pick[k])) pick[k] = name;
       }
       var manifestOk = !!(man && Array.isArray(man.files) && man.files.length);
-      if(manifestOk) man.files.forEach(offer);
+      if(manifestOk){
+        man.files.forEach(function(f){ var _i = String(f).indexOf('/'); if(_i > 0) _manDirs[String(f).slice(0, _i)] = 1; });   // ★ v5.758.0
+        man.files.forEach(offer);
+      }
       var treeOk = !!(tree && Array.isArray(tree.tree) && tree.tree.length);
       if(treeOk){
         var manHas = {};
@@ -63559,6 +63710,14 @@ window._lxpsPWA = (function(){
         try{ u = new URL(pick[k].split('/').map(encodeURIComponent).join('/'), baseDir).href; }catch(_){ return; }
         if(seenUrl[u]) return; seenUrl[u] = 1; out.push(u); added++;
       });
+      // ★ v5.758.0 連續兩次開機都補不回來的檔 ⇒ 不再列入完整下載(改由 _lxpsAssetFail 每天背景安靜重試)
+      try{
+        if(window._lxpsAssetFail){
+          var _nq = out.length;
+          out = out.filter(function(u){ return !window._lxpsAssetFail.isQuiet(u); });
+          if(out.length !== _nq) console.log('[PWA v5.758.0] 完整清單略過 ' + (_nq - out.length) + ' 個連續補不回來的檔(背景安靜重試中)');
+        }
+      }catch(_eQ){}
       var bytes = (manifestOk && typeof man.totalBytes === 'number') ? man.totalBytes : 0;
       console.log('[PWA v5.319.0] 完整清單 ' + out.length + ' 個(程式引用 ' + codeUrls.length + '、總表/樹狀補入 ' + added +
                   ';總表' + (manifestOk ? 'OK' : '失敗') + '、GitHub 樹狀' + (treeOk ? 'OK' : '略過') + ')');
@@ -64421,6 +64580,8 @@ window._lxpsPWA = (function(){
           } else if(d.type === 'PRECACHE_COMPLETE'){
             if(_stallH){ clearTimeout(_stallH); _stallH = null; }   // ★ v5.141.0
             navigator.serviceWorker.removeEventListener('message', handler);
+            // ★ v5.758.0 sw.js v3.9.1 起會回報這一輪抓不到的網址 ⇒ 交給登記簿(連續兩次開機都抓不到就不再每次重抓)
+            try{ if(window._lxpsAssetFail && Array.isArray(d.failedUrls)) window._lxpsAssetFail.settle(urls, d.failedUrls, (_missingCount === null ? urls.length : _missingCount)); }catch(_eAf){}
             _updateInstallProgress(
               (_missingCount === 0 ? d.total : _missingCount), (_missingCount === 0 ? d.total : Math.max(1, _missingCount)),
               (_missingCount === 0) ? '✅ 已經是最新版本!' : '✓ 安裝完成!');
@@ -94110,7 +94271,7 @@ function makeRadar(dims, size) {
 (function(){
   if(window._lxpsOD) return;
   var OD = window._lxpsOD = {
-    ver: 'v5.337.0',
+    ver: 'v5.758.0',
     doneAreas: {},       // 本次開機已確認齊全的區域
     badUrls: {},         // 本次開機抓不到的網址(不再列入檢查)
     queue: [],           // 待抓網址(絕對網址)
@@ -94203,6 +94364,11 @@ function makeRadar(dims, size) {
       ks.unshift(abs.replace(/\.png(\?|$)/i, '.webp$1'));
       if(_slim(abs)) ks.push(abs.replace(/\.png(\?|$)/i, '.jpg$1'));
     }
+    /* ★ v5.758.0 看不懂 WebP 的舊 iPad:sw.js / sw-light.js 把 .webp 的請求存成同名 .png 鍵(內容是 256 色 PNG 或 JPG)。
+       舊碼只比 .webp 鍵 ⇒ 舊 iPad 上每張 .webp 圖每次開機都被判成「還沒下載」、整區重抓。補上 .png / .jpg 兩個鍵(與 sw.js 掃描同口徑)。 */
+    if(/\.webp(\?|$)/i.test(abs)){
+      ks.push(abs.replace(/\.webp(\?|$)/i, '.png$1'), abs.replace(/\.webp(\?|$)/i, '.jpg$1'));
+    }
     return ks;
   };
   OD.isCached = function(abs){
@@ -94215,6 +94381,19 @@ function makeRadar(dims, size) {
   };
 
   // ── asset_manifest.json:repo 實際有哪些檔(檔名去副檔名),用來過濾清單 & 首頁素材數 ──
+  /* ★ v5.758.0 「repo 有沒有這個檔」改比完整路徑:舊碼只比「檔名去副檔名」,主線音效 treasure.m4a(repo 沒有這個檔)
+     因為總表裡有一張 ui/advhome/ic/treasure.png 而被當成「有」⇒ 主線第五、七章每次進去都說缺 1 個、每次重抓、每次 404。 */
+  function _logicalRel(rel){ return String(rel).replace(/\.(png|jpe?g|webp)$/i, '.@img').toLowerCase(); }
+  var _odBase = ''; try{ _odBase = new URL('./', location.href).href; }catch(_){}
+  function _relOf(abs){   // 同站素材 ⇒ 相對路徑(去 ?v=、解碼);外站 ⇒ null
+    try{
+      if(!_odBase || abs.indexOf(_odBase) !== 0) return null;
+      var r = abs.slice(_odBase.length).split(/[?#]/)[0];
+      try{ r = decodeURIComponent(r); }catch(_){}
+      return r;
+    }catch(_){ return null; }
+  }
+  OD.relOf = _relOf;
   var _manP = null;
   OD.manifest = function(){
     if(_manP) return _manP;
@@ -94222,12 +94401,13 @@ function makeRadar(dims, size) {
       .then(function(r){ return (r && r.ok) ? r.json() : null; })
       .then(function(j){
         if(!j || !j.files || !j.files.length) return null;
-        var set = {};
+        var set = {}, paths = {};
         j.files.forEach(function(f){
           var b = String(f); b = b.substring(b.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '').trim();
           set[b] = 1;
+          paths[_logicalRel(String(f))] = 1;   // ★ v5.758.0 含資料夾的完整路徑(圖片不分 webp/jpg/png)
         });
-        return { files: j.files, set: set, count: j.files.length };
+        return { files: j.files, set: set, paths: paths, count: j.files.length };
       })
       .catch(function(){ return null; });
     _manP.then(function(m){ if(!m) _manP = null; });   // 抓失敗下次再試
@@ -94241,7 +94421,9 @@ function makeRadar(dims, size) {
         var a = OD.norm(u);
         if(!a || seen[a] || OD.badUrls[a]) return;
         seen[a] = 1;
-        if(man && !man.set[_baseNoExt(a)]) return;   // repo 沒這個檔 ⇒ 不列入
+        // repo 沒這個檔 ⇒ 不列入(★ v5.758.0 同站素材比完整路徑;外站網址維持比檔名)
+        if(man){ var _rl = _relOf(a); if(_rl !== null && man.paths ? !man.paths[_logicalRel(_rl)] : !man.set[_baseNoExt(a)]) return; }
+        try{ if(window._lxpsAssetFail && window._lxpsAssetFail.isQuiet(a)) return; }catch(_){}   // ★ v5.758.0 連續補不回來的不再每次列入
         abs.push(a);
       });
       // ★ v5.337.0 每批 20 個依序比對(原本整區一次 Promise.all,幾百個 caches.match 同時丟)
@@ -94300,6 +94482,15 @@ function makeRadar(dims, size) {
           delete OD._started[abs];
           delete OD.urgent[abs];
           if(!ok) OD.badUrls[abs] = 1;
+          // ★ v5.758.0 記到「連續補不回來」登記簿:這一波全部跑完才一起記(一次失敗太多視為斷線不記);抓到的除名
+          try{
+            OD._afTried = (OD._afTried || 0) + 1;
+            if(ok){ if(window._lxpsAssetFail) window._lxpsAssetFail.ok([abs]); } else { (OD._afBad = OD._afBad || []).push(abs); }
+            if(OD.inflight === 0 && !OD.queue.length){
+              if(window._lxpsAssetFail && OD._afBad && OD._afBad.length) window._lxpsAssetFail.fail(OD._afBad, OD._afTried);
+              OD._afBad = []; OD._afTried = 0;
+            }
+          }catch(_eAf){}
           var cbs = OD.waiters[abs] || []; delete OD.waiters[abs];
           cbs.forEach(function(cb){ try{ cb(ok); }catch(_){} });
           _pump();
@@ -94779,7 +94970,9 @@ function makeRadar(dims, size) {
     return out;
   }
   function _storyVer(){ try{ return (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['index.html']) || 'v0'; }catch(_){ return 'v0'; } }
-  function _storyAsset(name){ return './' + encodeURIComponent(name) + '?v=' + _storyVer(); }   // 同 mainstory.js _msAsset
+  /* ★ v5.758.0 主線素材網址不再帶 ?v=版本號(與 mainstory.js _msAsset/_msSndUrl 同步改):舊碼每升一版網址就變,
+     ⇒ 每次更新後進主線,整章的圖片音效都被當成「還沒下載」重抓一次,而且舊版號的那份永遠留在平板裡佔空間。 */
+  function _storyAsset(name){ return './' + encodeURIComponent(name); }   // 同 mainstory.js _msAsset
   function _storyList(cid){
     var out = [], db = window.MAINSTORY_DB, ch = db && db.chapters && db.chapters[cid];
     if(!ch) return out;
@@ -94788,11 +94981,11 @@ function makeRadar(dims, size) {
     (ch.scenes || []).forEach(function(sc){
       if(!sc) return;
       if(sc.img) out.push(_storyAsset(sc.img));
-      if(sc.amb) out.push('./' + encodeURIComponent(sc.amb + '.m4a') + '?v=' + _storyVer());   // 同 _msSndUrl
+      if(sc.amb) out.push('./' + encodeURIComponent(sc.amb + '.m4a'));   // 同 _msSndUrl
       if(sc.bgm){ var a = _audioSrc(sc.bgm); if(a) out.push(a); }
       (sc.lines || []).forEach(function(ln){
         if(!ln) return;
-        if(ln.sfx) out.push('./' + encodeURIComponent(ln.sfx + '.m4a') + '?v=' + _storyVer());
+        if(ln.sfx) out.push('./' + encodeURIComponent(ln.sfx + '.m4a'));
         var im = _imgOf(ln.who); if(im) out.push(im);
       });
     });
@@ -94893,9 +95086,13 @@ function makeRadar(dims, size) {
         if(!man){ _paintBusy = false; return; }
         var have = {};
         keys.forEach(function(rq){ var b = _baseNoExt(rq.url); if(b) have[b] = 1; });
-        var n = 0;
-        man.files.forEach(function(f){ var b = String(f); b = b.substring(b.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '').trim(); if(have[b]) n++; });
-        var total = man.count, miss = total - n;
+        var n = 0, _quietN = 0;
+        man.files.forEach(function(f){
+          var b = String(f); b = b.substring(b.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '').trim();
+          if(have[b]) n++;
+          else { try{ if(window._lxpsAssetFail && window._lxpsAssetFail.isQuiet(String(f).split('/').map(encodeURIComponent).join('/'))) _quietN++; }catch(_){} }   // ★ v5.758.0
+        });
+        var total = man.count, miss = total - n - _quietN;   // ★ v5.758.0 連續補不回來的不算進「還缺 N 個」(背景安靜重試中)
         // ★ v5.329.0 素材變少了(被瀏覽器清掉)⇒ 本次開機記的「已齊全區域」作廢,下次進入重新比對、跳視窗補抓
         if(typeof OD._lastHave === 'number' && n < OD._lastHave){ OD.doneAreas = {}; console.log('[邊玩邊下載] 素材從 ' + OD._lastHave + ' 減少為 ' + n + ',重新檢查各區'); }
         OD._lastHave = n; OD.missingCount = miss;

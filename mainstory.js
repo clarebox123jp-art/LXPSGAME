@@ -43,7 +43,10 @@
   }
   function _msAsset(name){
     if(!name) return "";
-    try{ return "./" + encodeURIComponent(name) + "?v=" + _msVer(); }catch(_){ return "./" + name; }
+    /* ★ v5.758.0(老師「每次重開遊戲都重新下載找回不見的檔案」)— 主線素材網址不再帶 ?v=版本號:
+       舊碼用 index.html 的版本號當破快取參數 ⇒ 每升一版網址就變,整章圖片/音效/影片都被當成新檔重抓一次,
+       舊版號那份還永遠留在平板裡。素材換圖一律用新檔名(與其他素材同規則),不靠版本號。 */
+    try{ return "./" + encodeURIComponent(name); }catch(_){ return "./" + name; }
   }
 
   // ════════ 主線劇情資料表(資料驅動)════════
@@ -5692,7 +5695,7 @@
       ov.appendChild(dialogWrap);
     }
     // ★ v4.72.0 翻頁音(切換上一句/下一句時單發·缺檔靜默)
-    function _msPlayPageTurn(){ try{ if(window._lxpsSfx2 && window._lxpsSfx2.play('圖鑑翻頁.mp3')) return; }catch(_){} /* ★ sfx2 (2026-12-10) 下一句改「圖鑑翻頁」錄音(老師選定);播不了才用合成 */ try{ if(window._lxpsSynth && window._lxpsSynth.play('flip1')) return; }catch(_){} /* ★ v5.577.0 改程式合成翻頁(不再每句新建播放器、會跟著靜音);失敗才走舊 mp3 */ try{ var a = new Audio("./" + encodeURIComponent("翻頁.mp3") + "?v=" + _msVer()); a.volume = 0.6; var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(_){} }
+    function _msPlayPageTurn(){ try{ if(window._lxpsSfx2 && window._lxpsSfx2.play('圖鑑翻頁.mp3')) return; }catch(_){} /* ★ sfx2 (2026-12-10) 下一句改「圖鑑翻頁」錄音(老師選定);播不了才用合成 */ try{ if(window._lxpsSynth && window._lxpsSynth.play('flip1')) return; }catch(_){} /* ★ v5.577.0 改程式合成翻頁(不再每句新建播放器、會跟著靜音);失敗才走舊 mp3 */ try{ var a = new Audio("./" + encodeURIComponent("翻頁.mp3")); a.volume = 0.6; var pr = a.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(_){} }
     // ★ v4.72.0 上一句/下一句導覽列(取代舊「▼ 點擊繼續」·避免玩家按太快沒看到)
     function _msNavBarHtml(){
       var canPrev = (curIdx > 0);
@@ -5823,7 +5826,7 @@
       var _cvA = null;
       if(scene.coverMusic){
         try{
-          _cvA = new Audio("./" + encodeURIComponent("章節音樂.m4a") + "?v=" + _msVer());
+          _cvA = new Audio("./" + encodeURIComponent("章節音樂.m4a"));
           _cvA.volume = 0.72;
           var _cvP = _cvA.play(); if(_cvP && _cvP.catch) _cvP.catch(function(){});
         }catch(_eCv){ _cvA = null; }
@@ -5981,7 +5984,7 @@
   //   音效檔:主線_音效_{key}.m4a(放 repo 根目錄);以動態 Audio 播放,不需 HTML 加 audio 元素。
   //   amb:場景層環境音·低音量(~0.35)循環·離場淡出;sfx:對白層動作音·單發(~0.7)。缺檔靜默(play().catch)。
   var _msAmbAudio = null, _msAmbKey = "";
-  function _msSndUrl(key){ try{ return "./" + encodeURIComponent(key + ".m4a") + "?v=" + _msVer(); }catch(_){ return ""; } }   // ★ v4.72.0 乙案:改抓短檔名 {key}.m4a(老師上傳 forest.m4a 等·amb/sfx 共用)
+  function _msSndUrl(key){ try{ return "./" + encodeURIComponent(key + ".m4a"); }catch(_){ return ""; } }   // ★ v4.72.0 乙案:改抓短檔名 {key}.m4a(老師上傳 forest.m4a 等·amb/sfx 共用)
   // ★ v4.78.0 任務1・缺檔回退表(主線 16 個動作音 key → 遊戲既有「近義技能音效」<audio> 元素 id)
   //   行為:優先抓 repo 短檔名 {key}.m4a;抓不到(404/被擋)才用近義音效頂替 → 劇情不再靜默。
   //   老師日後把正式音檔上傳到 repo 根目錄,同名 key 會自動改用正式檔(回退自動失效),不必再改程式。
@@ -6223,7 +6226,7 @@
     //   「不使用的欄位」,已在 DB 端標註;老師的待辦清單可以把「7 個開場曲要補檔」這條直接劃掉。
     //   本輪只補強穩健性:新增 onerror → 缺檔/被擋不再空等 45 秒,改 8 秒兜底關閉封面。
     try{
-      _introAudio = new Audio("./" + encodeURIComponent("章節音樂.m4a") + "?v=" + _msVer());
+      _introAudio = new Audio("./" + encodeURIComponent("章節音樂.m4a"));
       _introAudio.volume = 0.72;
       _introAudio.onended = function(){ _coverMusicEnded = true; finish(); };            // 音樂停止 → 封面自動關閉
       _introAudio.onerror = function(){ if(!_autoT) _autoT = setTimeout(finish, 8000); };  // ★ v4.81.0 缺檔也不空等
