@@ -18831,6 +18831,167 @@ body.gc-short #adv-info-window.lxps-cvmode-txt{ gap:10px !important; padding-top
   watch();
 })();
 </script>
+<script id="lxps-pcscroll-js">
+/* ★ 電腦版捲動補強(老師 12-12「拿掉捲動條的地方(例如英雄圖鑑),還是要保留 PC 版可以用滑鼠捲動的功能…全部補回來(但不要出現捲動長條)」)
+ *   全站共用一套,不用每個畫面各寫:
+ *   ① 滾輪:游標停在標題列/排序列/空白處(原生捲不到東西)時,改捲「這個畫面最上層、最大的那塊清單」;橫向清單滾輪直接左右捲。
+ *      原生本來就能捲的(游標在清單上)完全不插手;彈窗開著時只找彈窗自己裡面的清單,背景不會跟著捲。
+ *   ② 鍵盤:PageUp/PageDown、Home/End、↑/↓(正在打字、或別的功能已經用掉按鍵時不動)。
+ *   ③ 滑鼠按住拖:在「沒有捲動長條」的清單上按住往上/下拖就能捲(像平板用手指滑),放開後那一下不算點擊。
+ *   只處理滑鼠/鍵盤;手指觸控完全不經過這裡。新畫面要「可捲但不顯示長條」⇒ 加 class="lx-vscroll"(直向)即可。
+ *   不想被拖曳捲動的區塊加 data-lxps-nodrag;window._lxpsPcScroll.main(el,dir) 可查某個畫面會捲到哪一塊。 */
+(function(){
+  if(window._lxpsPcScroll) return;
+  try{
+    var st0 = document.createElement('style'); st0.id = 'lxps-pcscroll-style';
+    st0.textContent = '.lx-vscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}'
+      + '.lx-vscroll::-webkit-scrollbar{display:none;width:0;height:0}'
+      + 'html.lxps-vdrag,html.lxps-vdrag *{cursor:grabbing !important;-webkit-user-select:none !important;user-select:none !important}';
+    document.head.appendChild(st0);
+  }catch(_){}
+  var lastXY = null, cache = { root: null, t: 0, list: [] }, supUntil = 0;
+  var NODRAG = 'input,textarea,select,canvas,video,[draggable="true"],[contenteditable],[contenteditable="true"],.lxHS,[data-lxps-nodrag],#pet-house-overlay,#_friend-panel .fr-drag';
+  function CS(e){ try{ return getComputedStyle(e); }catch(_){ return null; } }
+  function isY(e, c){ c = c || CS(e); return !!c && (c.overflowY === 'auto' || c.overflowY === 'scroll') && (e.scrollHeight - e.clientHeight) > 2; }
+  function isX(e, c){ c = c || CS(e); return !!c && (c.overflowX === 'auto' || c.overflowX === 'scroll') && (e.scrollWidth - e.clientWidth) > 2; }
+  function roomY(e, dir){ var m = e.scrollHeight - e.clientHeight; return dir > 0 ? e.scrollTop < m - 1 : e.scrollTop > 1; }
+  function roomX(e, dir){ var m = e.scrollWidth - e.clientWidth; return dir > 0 ? e.scrollLeft < m - 1 : e.scrollLeft > 1; }
+  /* 從游標底下往上找:第一個直向可捲的(不管有沒有到底) */
+  function upY(t){ var e = t, n = 0; while(e && e.nodeType === 1 && e !== document.documentElement && n++ < 40){ if(isY(e)) return e; e = e.parentElement; } return null; }
+  function upYRoom(t, dir){ var e = t, n = 0; while(e && e.nodeType === 1 && e !== document.documentElement && n++ < 40){ if(isY(e) && roomY(e, dir)) return e; e = e.parentElement; } return null; }
+  function upX(t){ var e = t, n = 0; while(e && e.nodeType === 1 && e !== document.documentElement && n++ < 40){ if(isX(e)) return e; e = e.parentElement; } return null; }
+  function rootOf(t){ var e = t; while(e && e.parentNode && e.parentNode !== document.body) e = e.parentNode; return (e && e.nodeType === 1) ? e : null; }
+  function onTop(e, r, W, H){
+    var x0 = Math.max(r.left, 0), x1 = Math.min(r.right, W), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, H);
+    var P = [[.5,.5],[.5,.25],[.5,.75],[.25,.5],[.75,.5]];
+    for(var i = 0; i < P.length; i++){ var t = document.elementFromPoint(x0 + (x1 - x0) * P[i][0], y0 + (y1 - y0) * P[i][1]); if(t && (t === e || e.contains(t))) return true; }
+    return false;
+  }
+  /* 這個畫面(body 底下同一層)裡「看得到、在最上面、直向可捲」的區塊,大的排前面;結果留 0.5 秒 */
+  function scan(root){
+    var now = Date.now();
+    if(cache.root === root && now - cache.t < 500) return cache.list;
+    var out = [], W = window.innerWidth, H = window.innerHeight;
+    try{
+      var all = root.querySelectorAll('*'), n = all.length;
+      for(var i = -1; i < n && i < 9000; i++){
+        var e = i < 0 ? root : all[i];
+        if(e.scrollHeight - e.clientHeight < 12) continue;
+        var c = CS(e); if(!c || !(c.overflowY === 'auto' || c.overflowY === 'scroll') || c.visibility === 'hidden') continue;
+        var t = e.tagName; if(t === 'TEXTAREA' || t === 'SELECT') continue;
+        var r = e.getBoundingClientRect();
+        if(r.width < 80 || r.height < 50 || r.bottom <= 4 || r.top >= H - 4 || r.right <= 4 || r.left >= W - 4) continue;
+        if(!onTop(e, r, W, H)) continue;
+        out.push({ e: e, a: (Math.min(r.right, W) - Math.max(r.left, 0)) * (Math.min(r.bottom, H) - Math.max(r.top, 0)) });
+      }
+      out.sort(function(a, b){ return b.a - a.a; });
+    }catch(_){}
+    cache = { root: root, t: now, list: out };
+    return out;
+  }
+  function mainY(t, dir){
+    var root = rootOf(t); if(!root) return null;
+    var L = scan(root);
+    for(var i = 0; i < L.length; i++){ var e = L[i].e; if(e.isConnected !== false && isY(e) && (!dir || roomY(e, dir))) return e; }
+    return null;
+  }
+  function px(e, sc, horiz){ var d = e.deltaY; return e.deltaMode === 1 ? d * 40 : (e.deltaMode === 2 ? d * (horiz ? sc.clientWidth : sc.clientHeight) * 0.9 : d); }
+
+  /* ① 滾輪 */
+  window.addEventListener('wheel', function(e){
+    try{
+      if(e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      var t = e.target; if(!t || t.nodeType !== 1) return;
+      var dir = e.deltaY > 0 ? 1 : -1;
+      if(upYRoom(t, dir)) return;                 /* 原生會捲 ⇒ 不插手 */
+      if(upY(t)) return;                          /* 游標在清單上、只是已經到底/到頂 ⇒ 不亂捲別的 */
+      var hx = upX(t);
+      if(hx){                                     /* 橫向清單:滾輪直接左右捲(有自己滾輪處理的 .lxHS 不重複) */
+        if(hx._lxHS || (hx.classList && hx.classList.contains('lxHS'))) return;
+        if(roomX(hx, dir)){ hx.scrollLeft += px(e, hx, true); e.preventDefault(); }
+        return;
+      }
+      var m = mainY(t, dir);
+      if(m){ m.scrollTop += px(e, m, false); e.preventDefault(); }
+    }catch(_){}
+  }, { passive: false });
+
+  /* ② 鍵盤 */
+  window.addEventListener('mousemove', function(e){ lastXY = [e.clientX, e.clientY]; }, { passive: true });
+  window.addEventListener('keydown', function(e){
+    try{
+      if(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      var k = e.key;
+      if(k !== 'PageDown' && k !== 'PageUp' && k !== 'Home' && k !== 'End' && k !== 'ArrowDown' && k !== 'ArrowUp') return;
+      var a = document.activeElement;
+      if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+      var dir = (k === 'PageDown' || k === 'End' || k === 'ArrowDown') ? 1 : -1;
+      var W = window.innerWidth, H = window.innerHeight;
+      var t = lastXY ? document.elementFromPoint(Math.min(W - 1, Math.max(0, lastXY[0])), Math.min(H - 1, Math.max(0, lastXY[1]))) : null;
+      if(!t) t = document.elementFromPoint(W / 2, H / 2);
+      if(!t) return;
+      var sc = upYRoom(t, dir);
+      if(!sc){ if(upY(t)) return; sc = mainY(t, dir); }
+      if(!sc) return;
+      var max = sc.scrollHeight - sc.clientHeight, to;
+      if(k === 'Home') to = 0; else if(k === 'End') to = max;
+      else if(k === 'PageDown' || k === 'PageUp') to = sc.scrollTop + dir * Math.max(80, sc.clientHeight * 0.85);
+      else to = sc.scrollTop + dir * 90;
+      to = Math.max(0, Math.min(max, to));
+      var smooth = (k === 'PageDown' || k === 'PageUp') && !(document.body && document.body.classList.contains('lxps-lite'));
+      try{ if(smooth && sc.scrollTo) sc.scrollTo({ top: to, behavior: 'smooth' }); else sc.scrollTop = to; }catch(_){ sc.scrollTop = to; }
+      e.preventDefault();
+    }catch(_){}
+  });
+
+  /* ③ 滑鼠按住拖(只有滑鼠;手指、觸控筆不經過) */
+  var dn = null;
+  function barHidden(e, c){
+    try{ if(c.scrollbarWidth === 'none') return true; }catch(_){}
+    return (e.offsetWidth - e.clientWidth - (parseFloat(c.borderLeftWidth) || 0) - (parseFloat(c.borderRightWidth) || 0)) < 2;
+  }
+  window.addEventListener('pointerdown', function(e){
+    dn = null;
+    try{
+      if(e.pointerType !== 'mouse' || e.button !== 0 || e.ctrlKey || e.shiftKey) return;
+      var t = e.target; if(!t || t.nodeType !== 1 || (t.closest && t.closest(NODRAG))) return;
+      var sc = upY(t); if(!sc) return;
+      var c = CS(sc); if(!c || !barHidden(sc, c)) return;
+      var r = sc.getBoundingClientRect();
+      dn = { sc: sc, y: e.clientY, x: e.clientX, top: sc.scrollTop, k: (sc.offsetHeight ? r.height / sc.offsetHeight : 1) || 1, drag: false, id: e.pointerId };
+    }catch(_){ dn = null; }
+  }, true);
+  window.addEventListener('pointermove', function(e){
+    if(!dn || e.pointerId !== dn.id) return;
+    try{
+      if(!(e.buttons & 1)){ end(); return; }
+      var dy = e.clientY - dn.y, dx = e.clientX - dn.x;
+      if(!dn.drag){
+        if(Math.abs(dy) < 8) { if(Math.abs(dx) > 14) dn = null; return; }
+        if(Math.abs(dx) > Math.abs(dy)){ dn = null; return; }
+        dn.drag = true; document.documentElement.classList.add('lxps-vdrag');
+        try{ var s = window.getSelection && window.getSelection(); if(s && s.removeAllRanges) s.removeAllRanges(); }catch(_){}
+      }
+      dn.sc.scrollTop = dn.top - dy / dn.k;
+      if(e.cancelable) e.preventDefault();
+    }catch(_){}
+  }, true);
+  function end(){
+    if(dn && dn.drag){ supUntil = Date.now() + 350; }
+    dn = null;
+    try{ document.documentElement.classList.remove('lxps-vdrag'); }catch(_){}
+  }
+  /* 按在圖片上拖,瀏覽器會把它當成「拖曳圖片」而中斷 ⇒ 在可拖捲的清單裡擋掉 */
+  window.addEventListener('dragstart', function(e){ if(dn){ try{ e.preventDefault(); }catch(_){} } }, true);
+  window.addEventListener('pointerup', end, true);
+  window.addEventListener('pointercancel', end, true);
+  window.addEventListener('blur', end);
+  /* 拖完放開的那一下不算點擊(不然會點進卡片) */
+  window.addEventListener('click', function(e){ if(supUntil && Date.now() < supUntil){ supUntil = 0; try{ e.stopPropagation(); e.preventDefault(); }catch(_){} } }, true);
+
+  window._lxpsPcScroll = { main: function(el, dir){ cache.t = 0; return mainY(el || document.body, dir || 0); }, scan: function(el){ cache.t = 0; return scan(rootOf(el) || el); } };
+})();
+</script>
 <script id="lxps-stallprobe-js">
 /* ★ v5.408.0 卡頓黑盒子第二層(搭配檔頭 #lxps-stallprobe-early-js):
  *   ① 把劇情→開戰、戰鬥→結算、存檔、畫面重畫這些主要函式包一層計時(只量,不改行為;模組載入後 3/10/30/60 秒各補包一次)。
