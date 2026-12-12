@@ -5593,6 +5593,7 @@ window.islDirectVeilOff = function(){
 #island-root.ipad #isl-modal .box.wide.isl-prepbox > .bd > h3{font-size:34px !important;padding:0 60px;margin:0 0 4px;white-space:nowrap;} #island-root.ipad #isl-modal .box.isl-prepbox > .row{gap:8px !important;margin-top:8px !important;} #island-root.ipad #isl-modal .box.isl-prepbox > .row .isl-btn{font-size:21px !important;padding:7px 14px !important;min-height:0 !important;min-width:0 !important;}
 #island-root.ipad #isl-modal .box.wide.isl-dexbox{max-height:96%;} #island-root.ipad #isl-modal .box.isl-dexbox .isl-dex-hd h3{font-size:40px;padding:0;} #island-root.ipad #isl-modal .box.isl-dexbox .isl-dex-hd p{font-size:26px;line-height:1.3;}
 #island-root.ipad #isl-modal .box.isl-dexbox .isl-cx-gain h4{font-size:28px;margin:4px 0;} #island-root.ipad #isl-modal .box.isl-dexbox .isl-cx-gain .isl-src-row{font-size:25px;padding-top:6px;padding-bottom:6px;}
+.isl-spc-tip{display:none;} #island-root.kbd .isl-spc-tip{display:block;width:-webkit-max-content;width:max-content;margin:0 auto 6px;padding:2px 16px;border-radius:999px;background:rgba(0,0,0,.55);border:2px solid #ffe28a;color:#fff;font-size:17px;font-weight:900;line-height:1.4;white-space:nowrap;pointer-events:none;letter-spacing:1px;} #island-root.kbd .isl-spc-tip b{color:#ffe28a;}
 .isl-dex-hd{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;} .isl-dex-hd .tx{min-width:0;} #isl-modal .box .isl-dex-hd h3{margin:0 0 2px;} #isl-modal .box .isl-dex-hd p{margin:0;}
 .isl-prep{display:flex;flex-direction:column;gap:6px;margin:4px 0 0;text-align:left;}
 .isl-prep-row{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:2px solid rgba(123,237,159,.55);border-radius:14px;padding:5px 12px;}
@@ -25076,6 +25077,7 @@ window.islEnter = function(){
   hide('page-home'); hide('topbar');
   show('island-root');
   try{ islSosShow(true); }catch(_sos1){}   /* ★ v1.177.0 🆘 自救鈕跟著荒島模式一起出現 */
+  try{ islSpcBind(); }catch(_sb){}
   try{ var _ipad = (navigator.maxTouchPoints > 1 || 'ontouchstart' in window) && Math.min(screen.width, screen.height) >= 700; $('island-root').classList.toggle('ipad', !!_ipad); }catch(e){}   /* ★ v1.118.0 iPad(觸控且短邊 ≥700)文字 ×2 */
   /* ★ v1.109.0 提早探測兩種性別的像素 sprite,盡量避免玩家先看到一瞬間的手繪版才切換成像素圖 */
   islSheetProbe('boy', function(){ if(_IS.screen === 'create') islCreatePaint(); else if(_IS.screen === 'camp') islCampPaint(); });
@@ -27474,6 +27476,49 @@ function islZoneResume(){ if(_IS.screen === 'zone' && !_IS.raf){ _IS.lastT = 0; 
      iPad 螢幕鍵盤同樣會送 keydown,所以老師在 iPad 先發現;PC 實體鍵盤其實也一樣。
    【修法】單一判斷:事件目標(或目前焦點)是 input/textarea/select/可編輯元素 ⇒ 兩個 keydown 監聽
      一開頭就 return,不記按鍵、不 preventDefault。全檔 18 個輸入框一次涵蓋(好友碼、GM 欄位等)。 */
+/* ★ v1.651.0(老師 12-12「荒島的 QTE 甜蜜點在 PC 版改成可以用空白鍵來點,PC 版在甜蜜點 QTE 視窗頂端出現 按空白鍵 的標籤」)
+   單一出口:所有「一顆主按鈕」的甜蜜點 QTE(採集拉條/看準時機/連打/揮擊/搧火/釣魚咬餌 的 #isl-q-btn、戰鬥出手的 #isl-bt-hit)
+   都由這裡把空白鍵轉成那顆按鈕的 按下/放開/點擊 —— 各 QTE 自己的判定一行都不用改,以後新增的 QTE 只要沿用這兩個 id 就自動支援。
+   ・長按不連發(ev.repeat 與 _islSpcDown 雙重擋);放開才送 mouseup(「按住拉…放手」那種照樣能玩)。
+   ・QTE 開著時吃掉空白鍵的預設行為(不捲頁、不觸發焦點所在的其他按鈕);QTE 沒開時完全不攔。
+   ・標籤只在「鍵盤裝置」顯示(#island-root.kbd):沒有觸控的電腦一進荒島就掛;iPad/手機不掛,
+     但接了實體鍵盤的 iPad 只要按過任何一個實體鍵就會掛上(空白鍵本身不看裝置,一律有效)。 */
+var _islSpcDown = null;
+var ISL_SPC_TIP = '<div class="isl-spc-tip" aria-hidden="true">⌨ 按 <b>空白鍵</b></div>';
+function islSpcVisible(el){ try{ return !!(el && !el.disabled && el.offsetParent !== null && el.getClientRects().length); }catch(e){ return false; } }
+function islSpcTarget(){
+  var t;
+  if(!_IS || !_IS.on) return null;
+  try{ if(islModalShown()) return null; }catch(e){}
+  t = $('isl-bt-hit'); if(islSpcVisible(t)) return t;
+  if(_IS.screen === 'act'){ t = $('isl-q-btn'); if(islSpcVisible(t)) return t; }
+  return null;
+}
+function islSpcFire(el, type){ try{ el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window })); }catch(e){} }
+function islSpcRelease(){ var t = _islSpcDown; _islSpcDown = null; if(t && t.isConnected !== false) islSpcFire(t, 'mouseup'); }
+function islSpcBind(){
+  if(window._islSpcBound) return; window._islSpcBound = 1;
+  try{ if(!(navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) $('island-root').classList.add('kbd'); }catch(e){}
+  document.addEventListener('keydown', function(ev){
+    var t, ae;
+    try{ if(ev.isTrusted !== false && _IS && _IS.on && !ev.ctrlKey && !ev.metaKey && !ev.altKey) $('island-root').classList.add('kbd'); }catch(e){}   /* 接了實體鍵盤的平板:按過鍵才顯示標籤 */
+    if(ev.code !== 'Space' && ev.key !== ' ') return;
+    if(islIsTypingEv(ev)) return;
+    t = _islSpcDown || islSpcTarget(); if(!t) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if(ev.repeat || _islSpcDown) return;
+    ae = document.activeElement; try{ if(ae && ae !== document.body && ae.blur) ae.blur(); }catch(e){}   /* 焦點留在別的按鈕上時,放開空白鍵不會順便點到它 */
+    _islSpcDown = t;
+    islSpcFire(t, 'mousedown');
+    if(typeof t.onclick === 'function') t.click();
+  }, true);
+  document.addEventListener('keyup', function(ev){
+    if(ev.code !== 'Space' && ev.key !== ' ') return;
+    if(!_islSpcDown) return;
+    ev.preventDefault(); ev.stopPropagation(); islSpcRelease();
+  }, true);
+  window.addEventListener('blur', function(){ if(_islSpcDown) islSpcRelease(); });
+}
 function islIsTypingEv(ev){
   try{
     var els = [ev && ev.target, document.activeElement], i, t, tg;
@@ -29422,7 +29467,7 @@ function islActTimer(sec, onEnd){
   }, 100);
 }
 function islActTimerStop(){ if(_IS.act && _IS.act.timer){ clearInterval(_IS.act.timer); _IS.act.timer = null; } }
-function islActBody(html){ var b = $('isl-act-body'); b.onclick = null; b.classList.remove('qside'); b.innerHTML = '<div class="isl-act-inner">' + html + '</div>'; return b; }   /* ★ v1.136.0 包一層固定的 .isl-act-inner,讓置中選擇器不再看位置(見下面 CSS 註解) */   /* ★ v1.118.0 順手清右側紀錄欄狀態 */   /* ★ v1.111.0 換畫面時順手清掉上一段(知識題)掛在容器上的 onclick,避免下一段的按鈕誤觸發舊處理器(isl-quiz-why 已不存在 → TypeError) */
+function islActBody(html){ var b = $('isl-act-body'); b.onclick = null; b.classList.remove('qside'); b.innerHTML = '<div class="isl-act-inner">' + html + '</div>'; if(b.querySelector('#isl-q-btn')){ var _tt = b.querySelector('.isl-act-title'); if(_tt) _tt.insertAdjacentHTML('beforebegin', ISL_SPC_TIP); else b.firstChild.insertAdjacentHTML('afterbegin', ISL_SPC_TIP); }   /* ★ v1.651.0 電腦版:一顆主按鈕的 QTE 頂端掛「按空白鍵」 */ return b; }   /* ★ v1.136.0 包一層固定的 .isl-act-inner,讓置中選擇器不再看位置(見下面 CSS 註解) */   /* ★ v1.118.0 順手清右側紀錄欄狀態 */   /* ★ v1.111.0 換畫面時順手清掉上一段(知識題)掛在容器上的 onclick,避免下一段的按鈕誤觸發舊處理器(isl-quiz-why 已不存在 → TypeError) */
 function islActFxCenter(key){ var b = $('isl-act-body'); islFxAt(b, b.clientWidth / 2, b.clientHeight / 2, key); }
 /* ★ v1.118.0 老師:「第 N 次/暴擊採集」訊息移到活動畫面右側 —— 右側常駐紀錄欄,每次放手/揮擊追加一列;暴擊列金色跳動 + 點擊星星特效(MG_FX.hit)+ 疊一聲音效 */
 function islQteSideReset(title){
@@ -48638,7 +48683,7 @@ function islBtAction(a){
 function islBtQte(){ islBtMeleeBlockFix();   /* ★ 近戰被前排擋住 ⇒ 改打擋路的那隻 */
   var B = _islBt, ps = islBtPlayerStats(), q = $('isl-bt-qte'), db = islDB(), wide = Math.round(Math.min(46, (18 + Math.min(20, ISL.stats.dex) * db.BT.DEX_HIT) * ps.zone * islBtQteZoneMul())), lo = 22 + Math.random() * (56 - wide), pos = 0, dirv = 1, raf = 0, hit = 0, done = 0, results = [], w = ps.w, _fcC = islBtFocusCrit(), _burst = islSkEff('focusBurst') > 0 && islBtFocusFull();   /* ★ v1.229.0 B5 專注 */
   B.focusBurstNow = _burst;
-  q.innerHTML = '<div class="tt">' + (w ? w.e + ' ' + islEsc(w.n) : '👊 徒手') + ':指針進綠區時按下!正中央白線=暴擊' + (ps.hits > 1 ? '(連按 ' + ps.hits + ' 下)' : '') + islBtMechTag() + (islBtHitPct() ? '　🎯站位命中 ' + (islBtHitPct() > 0 ? '+' : '−') + Math.abs(islBtHitPct()) + '%' : '') + (islBtRgMissP() ? '　📏離目標 ' + islBtTgtDist() + ' 格 −' + islBtRgMissP() + '%' : '') + '</div><div class="bar" id="isl-bt-bar"><div class="zone" style="left:' + lo + '%;width:' + wide + '%"></div><div class="zone crit" style="left:' + (lo + wide / 2 - 1.5) + '%;width:3%"></div><div class="ptr" id="isl-bt-ptr"></div></div><button class="big" id="isl-bt-hit">' + (w ? w.e : '👊') + ' 打!</button>';   /* ★ v1.280.0 老師「戰鬥的甜蜜點命中時 bar 震動+播放音效」— .bar 補上 id="isl-bt-bar" 才能傳給 islQteImpact() 做震動(其餘採集/砍樹/釣魚 QTE 早就是這樣掛 id) */
+  q.innerHTML = ISL_SPC_TIP + '<div class="tt">' + (w ? w.e + ' ' + islEsc(w.n) : '👊 徒手') + ':指針進綠區時按下!正中央白線=暴擊' + (ps.hits > 1 ? '(連按 ' + ps.hits + ' 下)' : '') + islBtMechTag() + (islBtHitPct() ? '　🎯站位命中 ' + (islBtHitPct() > 0 ? '+' : '−') + Math.abs(islBtHitPct()) + '%' : '') + (islBtRgMissP() ? '　📏離目標 ' + islBtTgtDist() + ' 格 −' + islBtRgMissP() + '%' : '') + '</div><div class="bar" id="isl-bt-bar"><div class="zone" style="left:' + lo + '%;width:' + wide + '%"></div><div class="zone crit" style="left:' + (lo + wide / 2 - 1.5) + '%;width:3%"></div><div class="ptr" id="isl-bt-ptr"></div></div><button class="big" id="isl-bt-hit">' + (w ? w.e : '👊') + ' 打!</button>';   /* ★ v1.280.0 老師「戰鬥的甜蜜點命中時 bar 震動+播放音效」— .bar 補上 id="isl-bt-bar" 才能傳給 islQteImpact() 做震動(其餘採集/砍樹/釣魚 QTE 早就是這樣掛 id) */
   q.classList.remove('hidden');
   var ptr = $('isl-bt-ptr'), spd = (db.BT.QTE_SPEED + Math.min(1, B.m.lv * 0.08)) * (1 - Math.min(60, islSkEff('qteSlowP')) / 100);   /* ★ v1.162.0 🌟 戰鬥 QTE 指針也變慢 */
   /* ══ ★ v1.263.0(老師回報「主角攻擊 BAR 的左右移動速度突然變得超級快,是你的新設計?突然變得太難了」)══
