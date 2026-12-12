@@ -48376,6 +48376,10 @@ function _lxpsSumCss(){
     '.lxsr2-nm.hasrb{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;overflow:visible;padding-top:.1em;}',
     '.lxsr2-nm.hasrb .lxsr2-rb{flex:0 0 auto;margin-top:0;}',
     '.lxsr2-nt{min-width:0;white-space:nowrap;}.lxsr2-nm.wrap .lxsr2-nt{flex:0 1 auto;white-space:normal;word-break:break-all;text-align:left;line-height:1.12;}',
+    /* 手機橫向十連:卡片很窄、手機字又放大(index.html 手機總檢樣式把名字設成 29px) ⇒ 牌子放上面一行、名字在下面置中換行,不互相壓到 */
+    'body.lxps-phone-landscape .lxsr2-row:not(.one) .lxsr2-nm.hasrb{display:flex !important;flex-wrap:wrap !important;justify-content:center;align-items:center;row-gap:3px;overflow:visible !important;}',
+    'body.lxps-phone-landscape .lxsr2-row:not(.one) .lxsr2-nm.hasrb .lxsr2-rb{font-size:1em;margin:0;}',
+    'body.lxps-phone-landscape .lxsr2-row:not(.one) .lxsr2-nm.hasrb .lxsr2-nt{flex:0 0 100%;white-space:normal !important;text-align:center !important;overflow-wrap:anywhere;line-height:1.12;}',
     /* 名字有「・」的:前半(稱號)縮成上面一行小字,牌子＋後半(本名)一行,不會從字中間斷開 */
     '.lxsr2-pre{font-size:13px;font-weight:800;color:#d9dcff;line-height:1.2;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000;}',
     '.lxsr2-row.one .lxsr2-pre{font-size:19px;}body.gc-tall .lxsr2-row:not(.one) .lxsr2-pre{font-size:16px;}',
