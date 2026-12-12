@@ -61302,8 +61302,9 @@ function _showHeroTreasureSlotPicker(heroName, slotIdx){
     + 'style="margin-top:12px;width:100%;padding:10px;font-size:18px;font-weight:700;background:rgba(80,80,100,0.4);border:1.5px solid #8888aa;color:#bbbbcc;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:2px;">✕ 取消</button>'
     + '</div>';
   // ★ v3.16.70 — 至寶選擇 modal 字級同圖鑑放大(英文效果碼→中文已在 _TAIWAN_TREASURE_EFFECT_LABEL 補齊)
-  try{ _codexScaleFontSizes(_modal, _CODEX_FONT_SCALE); }catch(_){}
-  try{ window._lxpsPicker2Col(_modal, 1.15); }catch(_){}   // ★ v5.381.0 兩欄＋清單字再放大(已 ×1.6,再 ×1.15)
+  const _phLs = !!(window._lxPhoneLs && window._lxPhoneLs());   // ★ 手機橫向:清單字不再放大(原字已夠清楚,放大後一張卡比清單還高)
+  try{ if(!_phLs) _codexScaleFontSizes(_modal, _CODEX_FONT_SCALE); }catch(_){}
+  try{ window._lxpsPicker2Col(_modal, _phLs ? 1 : 1.15); }catch(_){}   // ★ v5.381.0 兩欄＋清單字再放大(已 ×1.6,再 ×1.15)
   document.body.appendChild(_modal);
   try{ if(typeof window._lxEqScrollToCur === 'function') window._lxEqScrollToCur(_modal); }catch(_){}   // ★ 老師 12-12:先出現「裝備中」那一件的位置(這一格是空的就停在最上面)
 }
@@ -96543,6 +96544,18 @@ window._lxpsChibiHtml = function(name, em, front){
       + '.lxeq-ov-wide .lxeq-hd small{display:none;}'
       + '.lxeq-ov-wide .lxeq-box{gap:.4em;padding:.5em .9em .6em;}'
       + '.lxeq-ov-wide .lxeq-ft button{padding:.34em 0;}'
+      /* 精簡版(小手機同時列兩位英雄時):收掉底部說明、圖示縮小、留白縮小,把空間留給字 */
+      + '.lxeq-tight .lxeq-note{display:none;}'
+      + '.lxeq-tight .lxeq-box{gap:.28em;padding:.3em .6em .4em;}'
+      + '.lxeq-tight .lxeq-main,.lxeq-tight .lxeq-heroes,.lxeq-tight .lxeq-items{gap:.3em;}'
+      + '.lxeq-tight .lxeq-hd{font-size:1.15em;}'
+      + '.lxeq-tight .lxeq-card,.lxeq-tight .lxeq-hp{padding:.3em .5em .35em;gap:.12em;}'
+      + '.lxeq-tight .lxeq-ic{width:2.1em;height:2.1em;}'
+      + '.lxeq-tight .lxeq-tagl{font-size:.78em;padding:.02em .6em;}'
+      + '.lxeq-tight .lxeq-ls{line-height:1.22;}'
+      + '.lxeq-tight .lxeq-st > div{padding:.12em .2em .16em;}'
+      + '.lxeq-tight .lxeq-st em{display:none;}'
+      + '.lxeq-tight .lxeq-ft button{padding:.24em 0;font-size:1.12em;}'
       + '.lxeq-items{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.5em;align-items:stretch;}'
       + '.lxeq-ov-wide .lxeq-items{flex:1.15 1 0;min-width:0;}'
       + '.lxeq-arrow{align-self:center;font-size:1.9em;font-weight:900;color:#ffd65a;}'
@@ -96794,8 +96807,14 @@ window._lxpsChibiHtml = function(name, em, front){
       var it = box.querySelector('.lxeq-items'); if(it && (it.scrollHeight > it.clientHeight + 1)) return true;
       return false;
     };
+    var fs0 = fs;
+    ov.classList.remove('lxeq-tight');
     ov.style.fontSize = fs + 'px';
     while(over() && fs > 7 && n++ < 60){ fs -= 0.5; ov.style.fontSize = fs + 'px'; }
+    if(fs < 12.5){   /* 字會小於約 10px ⇒ 換精簡版重排一次 */
+      ov.classList.add('lxeq-tight'); fs = fs0; n = 0; ov.style.fontSize = fs + 'px';
+      while(over() && fs > 7 && n++ < 60){ fs -= 0.5; ov.style.fontSize = fs + 'px'; }
+    }
     ov.setAttribute('data-fs', String(fs));
   }
 
@@ -96872,6 +96891,119 @@ window._lxpsChibiHtml = function(name, em, front){
   W._lxEqCmpClose = close;
 })();
 // ★★★ 換裝比較視窗(裝備／至寶共用) END ★★★
+
+// ★★★ 手機橫向:英雄圖鑑／英雄詳情／換裝清單 尺寸修正 BEGIN ★★★
+//   老師 2026-12-12:「手機版主遊戲所有介面重新檢查尺寸,確保所有的字都看得清楚,而且維持版面,不要有任何堆疊或按不到的地方」
+//   總檢(另一串)圖鑑區只查不改,交由本段修。全部只在 body.lxps-phone-landscape(手機橫向)生效,電腦與 iPad 一行不動。
+//   ① 樣式 #lx-phone-codex-style:按鈕加大到手指按得到(實際約 28px 以上)、教學提示窗縮上方留白讓兩顆鈕回到畫面內、換裝清單用滿畫面高度。
+//   ② 字級下限:圖鑑與詳情畫在 1920 畫布裡再縮到 0.31～0.47 倍,小字只剩 5～9px ⇒ 把實際小於 10px 的字提到 10px(只改字級,不動排版結構)。
+(function(){
+  var W = window, D = document;
+  function isPhone(){ try{ return D.body.classList.contains('lxps-phone-landscape'); }catch(_){ return false; } }
+  W._lxPhoneLs = isPhone;
+  function css(){
+    if(D.getElementById('lx-phone-codex-style')) return;
+    var P = 'body.lxps-phone-landscape ', st = D.createElement('style'); st.id = 'lx-phone-codex-style';
+    st.textContent = ''
+      + 'body.lxps-phone-landscape{--pc:1}'
+      + '@media (max-width:800px){body.lxps-phone-landscape{--pc:1.13}}'
+      + '@media (max-width:700px){body.lxps-phone-landscape{--pc:1.26}}'
+      /* 英雄圖鑑:上方三顆鈕、排序/篩選列 */
+      + P + '#hero-page-overlay button[style*="font-size:24px"],' + P + '#hero-page-overlay #hero-preset-edit-btn,' + P + '#hero-page-overlay #adv-avatar-btn{font-size:calc(28px*var(--pc)) !important;min-height:calc(66px*var(--pc)) !important;padding-top:6px !important;padding-bottom:6px !important;box-sizing:border-box !important;}'
+      + P + '#hero-page-overlay #hero-sort-bar button.hpsort-btn{font-size:calc(25px*var(--pc)) !important;min-height:calc(66px*var(--pc)) !important;box-sizing:border-box !important;}'
+      /* 英雄詳情:右上 ✕(原本約 18～23px,而且壓在右上角設定鈕下面)、播放動畫、切換肖像、命座、能力值列 */
+      + P + '#hero-detail-box > button[onclick*="closeHeroDetail"]{width:calc(70px*var(--pc)) !important;height:calc(70px*var(--pc)) !important;font-size:calc(42px*var(--pc)) !important;top:calc(112px*var(--pc)) !important;right:14px !important;color:#fff !important;background:rgba(120,40,40,0.85) !important;z-index:6 !important;}'
+      + P + '#hero-detail-anim-btn{font-size:calc(26px*var(--pc)) !important;padding:calc(14px*var(--pc)) 20px !important;}'
+      + P + '#hero-detail-portrait-switcher > div:first-child{font-size:calc(24px*var(--pc)) !important;margin-bottom:6px !important;}'
+      + '@media (max-width:800px){' + P + '#hero-detail-portrait-list > div{zoom:1.18;}}'
+      + '@media (max-width:700px){' + P + '#hero-detail-portrait-list > div{zoom:1.3;}}'
+      + P + '#hero-detail-cst-btn{min-height:calc(68px*var(--pc)) !important;}'
+      + P + '#hero-detail-cst-btn,' + P + '#hero-detail-cst-btn *{font-size:calc(25px*var(--pc)) !important;}'
+      + P + '#_hut-anchor-stats span[onclick*="toggleStatPopup"]{display:inline-flex !important;align-items:center !important;gap:.2em;min-height:calc(64px*var(--pc)) !important;}'
+      + P + '#_hut-anchor-stats span[onmousedown*="_statBonusShow"]{font-size:calc(24px*var(--pc)) !important;padding:calc(10px*var(--pc)) 16px !important;}'
+      /* 圖鑑教學提示窗(body 直屬,真實 px):上方大圖示與留白縮小,兩顆鈕回到畫面內 */
+      + P + '#_hut-prompt,' + P + '#_hut-final{max-height:96vh !important;padding:10px 20px 12px !important;width:min(94vw,620px) !important;font-size:100% !important;}'
+      + P + '#_hut-prompt > div:first-child{font-size:26px !important;margin-bottom:0 !important;line-height:1.15 !important;}'
+      + P + '#_hut-prompt > div:nth-child(2){font-size:20px !important;margin-bottom:4px !important;}'
+      + P + '#_hut-prompt > div:nth-child(3){font-size:15px !important;line-height:1.45 !important;margin-bottom:8px !important;}'
+      + P + '#_hut-prompt > div:nth-child(3) span{font-size:12px !important;}'
+      + P + '#_hut-prompt > div:nth-child(3) br:first-of-type{display:none;}'
+      + P + '#_hut-prompt label{font-size:15px !important;margin-bottom:10px !important;min-height:30px;}'
+      + P + '#_hut-prompt input[type="checkbox"],' + P + '#_hut-final input[type="checkbox"]{width:26px !important;height:26px !important;}'
+      + P + '#_hut-prompt button{padding:9px 26px !important;font-size:18px !important;}'
+      /* 換裝清單(body 直屬,真實 px):用滿畫面高度、標題列縮小、關閉鈕加大 */
+      + P + '#_hero-gear-picker-modal,' + P + '#_hero-tr-picker-modal{padding:4px 6px !important;}'
+      + P + '#_hero-gear-picker-modal > div,' + P + '#_hero-tr-picker-modal > div{max-height:98vh !important;}'
+      + P + '#_hero-gear-picker-modal > div > div:first-child{padding:6px 14px !important;}'
+      + P + '#_hero-gear-picker-modal > div > div:first-child > div{font-size:19px !important;}'
+      + P + '#_hero-gear-picker-modal > div > div:first-child > button{min-width:44px !important;min-height:38px !important;font-size:24px !important;color:#dbe6ff !important;}'
+      + P + '#_hero-gear-picker-modal [data-lxeq-scroll]{padding:16px 10px 8px !important;}'
+      + P + '#_hero-gear-picker-modal ._lxps-pick2col button{font-size:13px !important;padding:7px 9px !important;min-height:32px;}'
+      + P + '#_hero-gear-picker-modal ._lxps-pick2col div[style*="color:#99aabb"]{display:none !important;}'   /* 手機先收掉裝備的故事說明,一張卡才放得進清單 */
+      + P + '#_hero-gear-picker-modal ._lxps-pick2col > div{padding:10px 10px 8px !important;}'
+      + P + '#_hero-gear-picker-modal ._lxps-pick2col > div > div:last-child{gap:6px !important;margin-top:7px !important;}'
+      + P + '#_hero-tr-picker-modal > div{padding:10px 14px !important;}'
+      + P + '#_hero-tr-picker-modal > div > div:first-child{font-size:19px !important;margin-bottom:2px !important;}'
+      + P + '#_hero-tr-picker-modal > div > div:nth-child(2){font-size:14px !important;margin-bottom:8px !important;}'
+      + P + '#lxeq-ov .lxeq-ls div em{font-size:1em;}'
+      + P + '#lxeq-ov.lxeq-tight .lxeq-hd small{display:none;}';
+    D.head.appendChild(st);
+  }
+
+  /* ② 字級下限 */
+  var ROOTS = ['hero-page-overlay', 'hero-detail-overlay'], MINPX = 10, pend = 0, obs = [];
+  function undo(root){
+    try{ root.querySelectorAll('[data-lxpf]').forEach(function(e){ var o = e.getAttribute('data-lxpf'); if(o) e.style.fontSize = o; else e.style.removeProperty('font-size'); e.removeAttribute('data-lxpf'); }); }catch(_){}
+  }
+  function floorOne(root){
+    if(!root || root.offsetWidth < 10) return;
+    var sc = root.getBoundingClientRect().width / root.offsetWidth;
+    if(!(sc > 0.05) || sc > 0.9) return;
+    var min = Math.ceil(MINPX / sc), tw = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, els = [];
+    while((n = tw.nextNode())){
+      if(!/[\u4e00-\u9fffA-Za-z0-9]/.test(n.nodeValue || '')) continue;
+      var e = n.parentElement; if(!e || e._lxpfSeen === min) continue;
+      if(e.closest && e.closest('svg,[data-lxpf-skip]')) continue;
+      els.push(e);
+    }
+    var todo = [];
+    for(var i = 0; i < els.length; i++){ var fs = parseFloat(getComputedStyle(els[i]).fontSize); els[i]._lxpfSeen = min; if(fs && fs < min - 0.5) todo.push(els[i]); }
+    for(var j = 0; j < todo.length; j++){
+      var el = todo[j];
+      if(!el.hasAttribute('data-lxpf')) el.setAttribute('data-lxpf', el.style.fontSize || '');
+      el.style.setProperty('font-size', min + 'px', 'important');
+    }
+  }
+  function run(){
+    pend = 0;
+    try{
+      ROOTS.forEach(function(id){
+        var r = D.getElementById(id); if(!r) return;
+        if(!isPhone()){ if(r.querySelector('[data-lxpf]')) undo(r); return; }
+        if(getComputedStyle(r).display === 'none') return;
+        floorOne(r);
+      });
+    }catch(e){ console.warn('[手機字級下限]', e); }
+  }
+  function kick(){ if(pend) return; pend = setTimeout(run, 140); }
+  function boot(){
+    try{
+      css();
+      ROOTS.forEach(function(id){
+        var r = D.getElementById(id); if(!r || typeof MutationObserver !== 'function') return;
+        var mo = new MutationObserver(kick);
+        mo.observe(r, { childList:true, subtree:true });
+        mo.observe(r, { attributes:true, attributeFilter:['style'] });
+        obs.push(mo);
+      });
+      W.addEventListener('resize', function(){ ROOTS.forEach(function(id){ var r = D.getElementById(id); if(r){ undo(r); r.querySelectorAll('*').forEach(function(e){ e._lxpfSeen = 0; }); } }); kick(); });
+      try{ new MutationObserver(kick).observe(D.body, { attributes:true, attributeFilter:['class'] }); }catch(_){}
+      kick();
+    }catch(e){ console.warn('[手機圖鑑尺寸]', e); }
+  }
+  if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+// ★★★ 手機橫向:英雄圖鑑／英雄詳情／換裝清單 尺寸修正 END ★★★
 
 window._advSystemReady = true;
 
