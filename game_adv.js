@@ -23271,7 +23271,7 @@ async function advShowBattleResult(win) {
       if(_losePartialExp > 0 || _losePartialCoins > 0)
         try{ await gameCloudSave(); }catch(_){}
 
-      document.getElementById('adv-result-stats').innerHTML =
+      var _loseStatsHtml =
         '<div style="text-align:center;padding:16px 0;line-height:2;">'
         + '<div style="font-size:clamp(18px,2.2vw,28px);color:#aaa;">不用擔心，每一次練習都讓你更強！</div>'
         + '<div style="font-size:clamp(14px,1.5vw,20px);color:#888;margin:4px 0;">調整隊伍配置或策略，再試一次吧！</div>'
@@ -23280,6 +23280,10 @@ async function advShowBattleResult(win) {
         + (_losePartialExp > 0   ? '<span style="font-size:clamp(12px,1.3vw,17px);color:#88ccff;">⭐ 出戰英雄各 +' + _losePartialExp + ' EXP</span><br>' : '')
         + (_losePartialCoins > 0 ? '<span style="font-size:clamp(12px,1.3vw,17px);color:#ffee88;">💰 +' + _losePartialCoins + ' 知識幣</span>' : '')
         + '</div></div>';
+      /* 手機橫向:這幾行的字級原本寫死在行內(clamp),會被手機補丁改成行內 !important 的 17～28 設計 px(實際只有 6～9px),樣式表蓋不過
+         ⇒ 手機橫向時拿掉行內字級,交給 #lx-phone-audit-style 的手機規則放大;電腦、iPad 照舊 */
+      try{ if(document.body.classList.contains('lxps-phone-landscape')) _loseStatsHtml = _loseStatsHtml.replace(/font-size:clamp\([^)]*\);/g, ''); }catch(_){}
+      document.getElementById('adv-result-stats').innerHTML = _loseStatsHtml;
       // ★ v1.0.20260420.3300 — 敗北時右側獎勵面板顯示對應的部分獎勵(與實際 granted 數值一致)
       try {
         const _rpLose = document.getElementById('adv-result-reward-panel');
@@ -43247,6 +43251,27 @@ function openShopOverlay(){
   }catch(_eZheng){ console.warn('[shop] 鬥技之證顯示例外', _eZheng); }
   const ov = document.getElementById('shop-overlay');
   if(ov) ov.style.display='flex'; // ★ v3.13.16 改 flex(配合兩行標題列直向版面)
+  /* 手機橫向:「一鍵賣出」「鬥技場兌換商店」「關閉」的字級被 _lxpsFixGcClamp 寫成行內 !important(CSS 蓋不過,小手機只有 9px)
+     ⇒ 只在手機橫向、依畫布實際縮放倍率把這三顆的字補到「螢幕上約 11px」(不會比原本小;大手機本來就夠大則不動);
+       電腦/iPad 不會進來,外觀不變。高度由手機專用 CSS 給。進超商時畫布倍率會再變一次,所以稍後再量兩次。 */
+  try{
+    if(ov && document.body.classList.contains('lxps-phone-landscape')){
+      const _phFit = function(){
+        try{
+          if(!document.body.classList.contains('lxps-phone-landscape') || ov.style.display === 'none') return;
+          [document.getElementById('shop-sell-all-btn'), document.getElementById('shop-arena-exchange-btn'), ov.querySelector('button[onclick*="closeShopOverlay"]')].forEach(function(b){
+            if(!b || !b.offsetWidth) return;
+            const _k = b.getBoundingClientRect().width / b.offsetWidth;          // 畫布縮放倍率(手機約 0.34～0.48)
+            if(!(_k > 0.2 && _k < 1)) return;
+            if(!b.dataset.lxpsPhFs0) b.dataset.lxpsPhFs0 = String(parseFloat(getComputedStyle(b).fontSize) || 26);   // 原本的字級(只記一次)
+            const _fs = Math.max(parseFloat(b.dataset.lxpsPhFs0) || 26, Math.min(40, Math.ceil(11.1 / _k)));
+            b.style.setProperty('font-size', _fs + 'px', 'important'); b.dataset.lxpsClampFixed = '1';
+          });
+        }catch(_){}
+      };
+      _phFit(); setTimeout(_phFit, 400); setTimeout(_phFit, 1200);
+    }
+  }catch(_ePh){}
   // ★ v5.84.0(P1 甲)— 動態背景影片改「進這一頁才載」(開機不再預抓·詳見 _lxpsActivateBgVideo)
   try{ if(window._lxpsActivateBgVideo) window._lxpsActivateBgVideo('shop-bg-video'); }catch(_){}
   // 播放商店BGM
@@ -86202,22 +86227,28 @@ function _showMedalCelebration(def, reward){
   // ★ v1.0.20260501.4750 — 加上獎勵顯示
   const _r = reward || {};
   const _isTop = _r.isTopTier;
+  /* 手機橫向:行內 clamp(…vw…) 字級會被 _lxpsFixGcClamp 改成行內 !important(CSS 蓋不過、字只有 8～10px)
+     ⇒ 手機橫向直接給固定 px(鈕 36、獎勵 32);電腦/iPad 維持原本的 clamp,外觀不變 */
+  let _mcPh = false; try{ _mcPh = document.body.classList.contains('lxps-phone-landscape'); }catch(_){}
+  const _mcFsRw = _mcPh ? '32px' : 'clamp(18px,1.8vw,24px)';
+  const _mcFsBtn = _mcPh ? '36px' : 'clamp(18px,1.8vw,26px)';
+  const _mcFsTop = _mcPh ? '30px' : '14px';
   const _rewardHtml = (_r.crystals && _r.coins) ? `
     <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap;">
       <div style="background:${_isTop?'linear-gradient(135deg,rgba(255,80,200,0.35),rgba(255,40,150,0.3))':'linear-gradient(135deg,rgba(180,120,255,0.3),rgba(140,80,220,0.25))'};
         border:2px solid ${_isTop?'#ff66cc':'#bb88ff'};border-radius:12px;padding:6px 16px;
-        font-size:clamp(18px,1.8vw,24px);font-weight:800;color:${_isTop?'#ffccee':'#ddccff'};
+        font-size:${_mcFsRw};font-weight:800;color:${_isTop?'#ffccee':'#ddccff'};
         box-shadow:0 0 14px ${_isTop?'rgba(255,100,200,0.5)':'rgba(180,120,255,0.4)'};">
         🔮 ×${_r.crystals}
       </div>
       <div style="background:${_isTop?'linear-gradient(135deg,rgba(255,200,40,0.35),rgba(255,160,40,0.3))':'linear-gradient(135deg,rgba(255,220,80,0.3),rgba(220,170,40,0.25))'};
         border:2px solid ${_isTop?'#ffaa44':'#ffd966'};border-radius:12px;padding:6px 16px;
-        font-size:clamp(18px,1.8vw,24px);font-weight:800;color:${_isTop?'#fff':'#ffe066'};
+        font-size:${_mcFsRw};font-weight:800;color:${_isTop?'#fff':'#ffe066'};
         box-shadow:0 0 14px ${_isTop?'rgba(255,180,40,0.55)':'rgba(255,200,80,0.4)'};">
         💰 +${_r.coins.toLocaleString()}
       </div>
-      ${(window._MEDAL_EXTRA_REWARD && def && window._MEDAL_EXTRA_REWARD[def.id]) ? `<div style="background:linear-gradient(135deg,rgba(255,94,156,0.4),rgba(255,200,60,0.3));border:2px solid #ff5e9c;border-radius:12px;padding:6px 16px;font-size:clamp(18px,1.8vw,24px);font-weight:900;color:#fff0f6;box-shadow:0 0 18px rgba(255,94,156,0.6);">${window._MEDAL_EXTRA_REWARD[def.id].label}</div>` : ''}
-      ${_isTop ? '<div style="font-size:14px;font-weight:900;color:#ff66cc;letter-spacing:2px;text-shadow:0 0 8px rgba(255,100,200,0.7);">⭐ 大類最難獎章 ⭐</div>' : ''}
+      ${(window._MEDAL_EXTRA_REWARD && def && window._MEDAL_EXTRA_REWARD[def.id]) ? `<div style="background:linear-gradient(135deg,rgba(255,94,156,0.4),rgba(255,200,60,0.3));border:2px solid #ff5e9c;border-radius:12px;padding:6px 16px;font-size:${_mcFsRw};font-weight:900;color:#fff0f6;box-shadow:0 0 18px rgba(255,94,156,0.6);">${window._MEDAL_EXTRA_REWARD[def.id].label}</div>` : ''}
+      ${_isTop ? '<div style="font-size:' + _mcFsTop + ';font-weight:900;color:#ff66cc;letter-spacing:2px;text-shadow:0 0 8px rgba(255,100,200,0.7);">⭐ 大類最難獎章 ⭐</div>' : ''}
     </div>
   ` : '';
   pop.innerHTML = `
@@ -86240,7 +86271,7 @@ function _showMedalCelebration(def, reward){
         </div>
         <!-- 關閉按鈕 -->
         <button onclick="playSfx('sfx-cancel',0.4);document.getElementById('_medal-celebrate').remove();"
-          style="padding:14px 32px;font-size:clamp(18px,1.8vw,26px);font-weight:900;
+          style="padding:14px 32px;font-size:${_mcFsBtn};font-weight:900;
           background:linear-gradient(135deg,rgba(255,200,0,0.25),rgba(200,150,0,0.2));
           border:2px solid #ffe066;color:#ffe066;border-radius:12px;cursor:pointer;
           font-family:inherit;letter-spacing:2px;flex-shrink:0;
