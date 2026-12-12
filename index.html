@@ -4429,7 +4429,7 @@ window._lxpsBootUpdLine = function(txt, color){
             </div>
           </div>
           <div class="adv-stage-btn" onclick="_taiwanTrySelect(this)">🚗 台灣環島歷險記<br><span style="font-size:clamp(20px,2.5vw,36px);letter-spacing:1px;color:#ffaa66;">🏝 獲取神級裝備<span class="treasure-flash">「至寶」</span></span></div>
-          <div class="adv-stage-btn" onclick="_japanTrySelect(this)">✈ 環遊世界遠征傳說<br><span style="font-size:clamp(20px,2.5vw,36px);letter-spacing:1px;color:#ffcc66;">🗾 第一關:日本探險</span></div>
+          <div class="adv-stage-btn" onclick="_japanTrySelect(this)">✈ 櫻花與妖怪之國<br><span style="font-size:clamp(20px,2.5vw,36px);letter-spacing:1px;color:#ffcc66;">🗾 第一關:日本探險</span></div>
           <div class="adv-stage-btn" onclick="_egyptTrySelect(this)">🔺 黃金與詛咒之地<br><span style="font-size:clamp(20px,2.5vw,36px);letter-spacing:1px;color:#ffd866;">🏜 第二關:埃及探險</span></div>
           <!-- ★ v5.39.0 — 中國關《史詩神話繪卷》選關按鈕(依 _CHINA_ADMIN_ONLY 判定;v5.101.0 起 false = 全員開放) -->
           <div class="adv-stage-btn" id="adv-stage-btn-china" data-stage="china" onclick="_chinaTrySelect(this)">📜 千年繪卷的呼喚<br><span style="font-size:clamp(20px,2.5vw,36px);letter-spacing:1px;color:#ffb36b;">🏯 第三關:中國古代探險</span></div>
@@ -19524,7 +19524,7 @@ html:not(.lxps-pcz) body.gc-tall #fm-pop .fm-pop-x{width:56px !important;height:
 @font-face{font-family:LxAdvS4;src:url(ui/advhome/fp/s4.woff2) format('woff2');font-display:swap}
 @font-face{font-family:LxAdvS5;src:url(ui/advhome/fp/s5.woff2) format('woff2');font-display:swap}
 @font-face{font-family:LxAdvS6;src:url(ui/advhome/fp/s6.woff2) format('woff2');font-display:swap}
-@font-face{font-family:LxAdvS7;src:url(ui/advhome/fp/s7.woff2) format('woff2');font-display:swap}
+@font-face{font-family:LxAdvS7;src:url(ui/advhome/fp/s7.woff2?v=5762) format('woff2');font-display:swap}
 #advB{display:none}
 #adventure-overlay.advB #advB{display:block;position:absolute;inset:0;z-index:1;overflow:hidden;font-family:'M PLUS Rounded 1c','Nunito','Microsoft JhengHei',sans-serif;color:#fff8e6;
   --rowB:122px;--rowH:386px;--cw:208px;--ch:292px;--cwo:262px;--cho:358px;--k:1}   /* ★ v5.685.0 卡牌放大約 15%(原 340/180/254/228/314):PC 也排不下 ⇒ 能左右捲、圖也看得更清楚 */
@@ -19739,7 +19739,7 @@ body.gc-tall #adventure-overlay.advB #adv-bottom-nav .adv-nav-label{font-size:va
     { k:'maze', ico:'🌲', t:'木柵秘林迷宮', s:'即時動作迷宮・種下秘林種子', d:'每次種下秘林種子都會長出不一樣的迷宮!即時動作探險,找寶箱、解謎、打倒守護秘林的 BOSS。', lv:'依種子 ★～★★★', go:'🌲 進入迷宮', el:function(){ return $('adv-muzha-btn'); } },
     { k:'boss', ico:'🌍', t:'世界 BOSS 討伐戰', s:'全伺服器累積排名', d:'當前輪替的世界龍王降臨!4 位英雄聯手在 10 回合內挑戰,全校一起累積傷害排名。', lv:'★10・全校合作', go:'🐉 前往討伐', el:function(){ return $('adv-worldboss-stage'); } },
     { k:'tw', st:'taiwan', ico:'🚗', t:'台灣環島歷險記', s:'獲取神級裝備「至寶」', d:'台灣各地出現神秘時空門!環島認識各地人文與自然,打敗魔王獲得神級裝備「至寶」。', go:'🚗 出發環島', el:function(){ return oldStageBtn('taiwan'); } },
-    { k:'jp', st:'japan', sel:1, ico:'✈️', t:'環遊世界遠征傳說', s:'第一關:日本探險', d:'富士山下妖氣瀰漫!集齊三神器(草薙劍、八尺瓊勾玉、八咫鏡),揭開幕後黑手八岐大蛇的真相。', go:'⚔️ 開始整隊' },
+    { k:'jp', st:'japan', sel:1, ico:'✈️', t:'櫻花與妖怪之國', s:'第一關:日本探險', d:'富士山下妖氣瀰漫!集齊三神器(草薙劍、八尺瓊勾玉、八咫鏡),揭開幕後黑手八岐大蛇的真相。', go:'⚔️ 開始整隊' },
     { k:'eg', st:'egypt', sel:1, ico:'🔺', t:'黃金與詛咒之地', s:'第二關:埃及探險', d:'法老王與埃及豔后從千年沉睡中甦醒!深入金字塔破解古老謎題,挑戰守護寶藏的雙王。', go:'⚔️ 開始整隊' },
     { k:'cn', st:'china', sel:1, ico:'📜', t:'千年繪卷的呼喚', s:'第三關:中國古代探險', d:'走進故宮的《山海萬象繪卷》!在九州輿圖上選擇路線、平定三界,集齊三大神物封印濁氣。', go:'⚔️ 開始整隊' },
     { k:'arena', ico:'⚔️', t:'英雄鬥技場', s:'4v4・LV1 公平戰', d:'大家都從 LV1 開始的公平對戰,比的是隊伍搭配和策略!', lv:'公平戰', go:'⚔️ 進入鬥技場', el:function(){ return $('adv-arena-btn-main'); } }
@@ -20714,6 +20714,8 @@ html:not(.lxl-editing) #adventure-overlay.advB #advB-info{pointer-events:none}
 html:not(.lxl-editing) #adventure-overlay.advB #advB-info .advB-chips>*,html:not(.lxl-editing) #adventure-overlay.advB #advB-info #advB-dtask,html:not(.lxl-editing) #adventure-overlay.advB #advB-info #advB-hpw *{pointer-events:auto}
 #advB-rep{position:absolute;z-index:auto;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:100% 100%}
 #advB-rep.on{display:block}
+  /* ★ v5.762.0 老師 12-12「按了代表英雄更換沒有反應」:關卡卡牌列 #advB-row(position:absolute、在 DOM 後面、外框比卡牌高)蓋住了下方 .rp-bar ⇒ .rp-bar 提到 z-index:6;更換鈕外加一圈看不見的點擊範圍 */
+  #advB-rep .rp-chg{position:relative}#advB-rep .rp-chg::after{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bottom:-9px}
 #advB-rep .rp-img{position:absolute;left:0;right:0;bottom:0;height:100%;background:center bottom/contain no-repeat;
   filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 9px rgba(255,255,255,.9))}
 #advB-rep.rp-circle .rp-img{left:10%;right:10%;bottom:8%;height:auto;aspect-ratio:1;border-radius:50%;background-size:cover;background-position:center 18%;border:4px solid #fff;
@@ -20729,7 +20731,7 @@ html:not(.lxl-editing) #adventure-overlay.advB #advB-info .advB-chips>*,html:not
   background:linear-gradient(180deg,#7a5cff,#3d23a8);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 /* ★ v5.756.0 老師 12-12:大圖下方一列「英雄名 LV.xx ＋ 🔄 更換」(取代名牌/小皇冠/右上小圓鈕);只有這顆鈕開更換;點圖其他地方 ⇒ 左側冒對話泡泡 */
 #advB-rep .rp-plate,#advB-rep .rp-crown,#advB-rep .rp-tip{display:none !important}
-#advB-rep .rp-bar{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;gap:.45em;white-space:nowrap;font-size:var(--rpf,24px);
+#advB-rep .rp-bar{position:absolute;z-index:6;left:50%;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;gap:.45em;white-space:nowrap;font-size:var(--rpf,24px);
   padding:.18em .25em .18em .8em;border-radius:99px;background:linear-gradient(180deg,rgba(28,20,70,.94),rgba(14,10,40,.94));border:2px solid #e9b94a;box-shadow:0 3px 8px rgba(0,0,0,.5);pointer-events:auto;cursor:default}
 #advB-rep .rp-bar .rp-nm{font-size:1em;font-weight:700;color:#ffe9a8;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 #advB-rep .rp-bar .rp-lv{font-size:.82em;font-weight:700;color:#fff;font-family:'Nunito','M PLUS Rounded 1c',sans-serif}
@@ -20924,7 +20926,7 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
   /* ── ★ v5.756.0 關卡卡牌標題字 200%:一行放得下就一行,放不下照老師指定斷點兩行;還是太寬就只縮那張的字;
        迷宮卡把標題高度給走路小人(--tth) ── */
   var BRK = { story:['主線','劇情'], muzha:['木柵','防衛戰'], maze:['木柵','秘林迷宮'], boss:['世界 BOSS','討伐戰'], tw:['台灣環島','歷險記'],
-              jp:['環遊世界','遠征傳說'], eg:['黃金與','詛咒之地'], cn:['千年繪卷','的呼喚'], arena:['英雄','鬥技場'] };
+              jp:['櫻花與','妖怪之國'], eg:['黃金與','詛咒之地'], cn:['千年繪卷','的呼喚'], arena:['英雄','鬥技場'] };
   var fitSig = '';
   function L2t(t){ t = esc(t); return '<span class="L2"><span class="bk">' + t + '</span><span class="fg">' + t + '</span></span>'; }
   function fitTitles(force){

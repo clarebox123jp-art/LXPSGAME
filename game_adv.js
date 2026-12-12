@@ -11979,7 +11979,7 @@ function _japanShowLockedModal(check){
       // 鎖頭標題
       '<div style="font-size:72px;margin-bottom:8px;">🔒</div>' +
       '<div style="font-size:clamp(28px,3.2vw,42px);font-weight:900;color:#ffcc66;margin-bottom:6px;letter-spacing:3px;">尚未解鎖</div>' +
-      '<div style="font-size:clamp(24px,2.8vw,34px);font-weight:800;color:#ffddaa;margin-bottom:20px;letter-spacing:2px;">🗾 環遊世界遠征傳說 · 日本探險</div>' +
+      '<div style="font-size:clamp(24px,2.8vw,34px);font-weight:800;color:#ffddaa;margin-bottom:20px;letter-spacing:2px;">🗾 櫻花與妖怪之國 · 日本探險</div>' +
       // 條件列表
       '<div style="background:rgba(0,0,0,0.45);border:1.5px solid rgba(255,180,80,0.3);border-radius:14px;padding:22px 28px;margin-bottom:22px;text-align:left;">' +
         '<div style="font-size:clamp(18px,2vw,24px);color:#aaccff;margin-bottom:12px;letter-spacing:2px;">📋 需要達成以下條件：</div>' +
