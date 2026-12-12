@@ -48,5 +48,12 @@ window._BURST_VOICE_DB = {
   "阿蘇火山龍王": { burst:{ file:'voice/burst/jp05.mp3', ja:"燃え尽きろ！チョウコウソクショウゲキハ！", zh:"燃燒殆盡吧！超光速衝擊波！" } },
   "暗魔將·血": { burst:{ file:'voice/burst/jp06.mp3', ja:"流れ尽きよ――ケッケン・バクハ！", zh:"流盡最後一滴血吧——血劍·爆破！" } },
   "陰陽師": { burst:{ file:'voice/burst/jp07.mp3', ja:"天地に霊あり――シセイジュウ、コウリン！", zh:"天地有靈——四聖降臨！" } },
-  "武士": { burst:{ file:'voice/burst/jp08.mp3', ja:"心、静かに――シンキジンメツ！", zh:"心，靜如止水——神鬼盡滅！" } }
+  "武士": { burst:{ file:'voice/burst/jp08.mp3', ja:"心、静かに――シンキジンメツ！", zh:"心，靜如止水——神鬼盡滅！" } },
+  // ★ v5.766.0 第 4 組台灣部族傳說勇士 6 位(老師 12-12 試聽頁定案,說國語 ⇒ 只填 zh)
+  "射日勇士・瓦旦": { burst:{ file:'voice/burst/tw01.mp3', ja:"", zh:"為了下一代！射日，一箭化月！" } },
+  "玉山取火獵人・比勇": { burst:{ file:'voice/burst/tw02.mp3', ja:"", zh:"火在，家就在！聖火回家！" } },
+  "海岸守護勇士・馬耀": { burst:{ file:'voice/burst/tw03.mp3', ja:"", zh:"一群人跑得遠！全部落出擊！" } },
+  "五年祭刺球手・拉瓦斯": { burst:{ file:'voice/burst/tw04.mp3', ja:"", zh:"看準了！福球高飛！" } },
+  "鬼湖百合公主・巴冷": { burst:{ file:'voice/burst/tw05.mp3', ja:"", zh:"我會守護大家！鬼湖婚約！" } },
+  "拼板舟飛魚勇士・希瑪拉歐": { burst:{ file:'voice/burst/tw06.mp3', ja:"", zh:"敬畏大海！飛魚神之約！" } }
 };
