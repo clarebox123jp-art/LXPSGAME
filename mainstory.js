@@ -6632,30 +6632,42 @@
       "#ms-stage-panel .msp-bt{margin-top:14px;padding:12px 14px 14px;border-radius:16px;background:rgba(0,0,0,0.28);border:2px solid rgba(140,200,255,0.3);}" +
       "#ms-stage-panel .msp-btl{font-size:24px;font-weight:900;color:#9fd6ff;letter-spacing:1px;margin-bottom:10px;}" +
       "#ms-stage-panel .msp-none{margin-top:12px;font-size:22px;color:#b9b3cc;font-weight:700;}" +
-      "#ms-stage-panel .msp-heroes{display:flex;flex-wrap:wrap;gap:12px;}" +
-      "#ms-stage-panel .msp-h{width:168px;box-sizing:border-box;padding:10px 8px 10px;border-radius:16px;background:rgba(255,255,255,0.07);border:2.5px solid rgba(160,200,255,0.45);text-align:center;cursor:pointer;touch-action:manipulation;font-family:inherit;color:#fff;}" +
+      "#ms-stage-panel .msp-heroes{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-start;}" +
+      "#ms-stage-panel .msp-right{flex-direction:row-reverse;align-items:center;}" +
+      "#ms-stage-panel .msp-thumb{width:160px;height:90px;}" +
+      "#ms-stage-panel .msp-bt{margin-top:10px;padding:8px 12px 10px;}" +
+      "#ms-stage-panel .msp-btl{margin-bottom:6px;}" +
+      "#ms-stage-panel .msp-heroes{flex-wrap:nowrap;gap:10px;}" +
+      "#ms-stage-panel .msp-h{flex:1 1 0;min-width:0;max-width:300px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:16px;background:rgba(255,255,255,0.07);border:2.5px solid rgba(160,200,255,0.45);text-align:left;cursor:pointer;touch-action:manipulation;font-family:inherit;color:#fff;}" +
       "#ms-stage-panel .msp-h:active{transform:scale(0.96);}" +
-      "#ms-stage-panel .msp-h img{width:140px;height:140px;object-fit:cover;border-radius:12px;background:rgba(0,0,0,0.3);display:block;margin:0 auto;}" +
-      "#ms-stage-panel .msp-h .msp-emo{font-size:84px;line-height:140px;height:140px;}" +
-      "#ms-stage-panel .msp-hn{margin-top:6px;font-size:24px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
+      "#ms-stage-panel .msp-sp{flex:0 0 auto;width:88px;height:88px;background-repeat:no-repeat;background-size:400% 300%;opacity:0;transition:opacity .25s;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));pointer-events:none;}" +
+      "#ms-stage-panel .msp-sp.on{opacity:1;}" +
+      "#ms-stage-panel .msp-sp img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;}" +
+      "#ms-stage-panel .msp-sp[data-k='a']{width:72px;height:72px;margin:8px;border-radius:50%;overflow:hidden;border:3px solid #e8b860;background:linear-gradient(180deg,#3a2c7a,#191040);box-sizing:border-box;}" +
+      "#ms-stage-panel .msp-sp[data-k='a'] img{object-fit:cover;object-position:50% 12%;}" +
+      "#ms-stage-panel .msp-sp[data-k='t']{font-size:56px;line-height:88px;text-align:center;}" +
+      "#ms-stage-panel .msp-htx{flex:1 1 auto;min-width:0;}" +
+      "#ms-stage-panel .msp-hn{font-size:24px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
       "#ms-stage-panel .msp-hl{font-size:22px;font-weight:800;color:#ffe08a;margin-top:2px;}" +
-      "#ms-stage-panel .msp-he{font-size:20px;font-weight:700;color:#aee0ff;margin-top:2px;}" +
-      "#ms-stage-panel .msp-hx{font-size:18px;font-weight:700;color:#c8b6ff;margin-top:2px;}" +
-      "#ms-stage-panel .msp-hno{font-size:18px;font-weight:700;color:#ff9aa8;margin-top:2px;}" +
       "#ms-stage-panel .msp-clr{text-align:center;font-size:28px;font-weight:900;color:#ffe08a;letter-spacing:2px;text-shadow:0 0 18px rgba(255,200,100,0.5);}" +
       /* 手機橫放(畫布 gc-short 縮小約 0.45)⇒ 再放大一級,實際螢幕上的字不會太小 */
       "body.gc-short #ms-stage-panel .msp-title{font-size:60px;}" +
       "body.gc-short #ms-stage-panel .msp-sub,body.gc-short #ms-stage-panel .msp-tip{font-size:30px;}" +
       "body.gc-short #ms-stage-panel .msp-ct{font-size:40px;}" +
       "body.gc-short #ms-stage-panel .msp-tz,body.gc-short #ms-stage-panel .msp-btl{font-size:30px;}" +
-      "body.gc-short #ms-stage-panel .msp-st,body.gc-short #ms-stage-panel .msp-none{font-size:28px;}" +
+      "body.gc-short #ms-stage-panel .msp-none{font-size:28px;}" +
       "body.gc-short #ms-stage-panel .msp-go{font-size:32px;padding:16px 26px;}" +
-      "body.gc-short #ms-stage-panel .msp-h{width:200px;}" +
-      "body.gc-short #ms-stage-panel .msp-h img{width:170px;height:170px;}" +
-      "body.gc-short #ms-stage-panel .msp-h .msp-emo{line-height:170px;height:170px;}" +
+      /* 手機橫放框很矮:收掉狀態那一行(左邊徽章已經有 ✅/▶/🔒)、卡片留白縮小,整張卡＋出戰英雄一排才放得進框 */
+      "body.gc-short #ms-stage-panel .msp-st{display:none;}" +
+      "body.gc-short #ms-stage-panel .msp-card{padding:10px 16px;}" +
+      "body.gc-short #ms-stage-panel .msp-thumb{width:130px;height:74px;}" +
+      "body.gc-short #ms-stage-panel .msp-bt{margin-top:6px;padding:6px 10px 8px;}" +
+      "body.gc-short #ms-stage-panel .msp-h{padding:2px 8px 2px 2px;}" +
+      "body.gc-short #ms-stage-panel .msp-sp{width:108px;height:108px;}" +
+      "body.gc-short #ms-stage-panel .msp-sp[data-k='a']{width:88px;height:88px;margin:10px;}" +
+      "body.gc-short #ms-stage-panel .msp-sp[data-k='t']{font-size:68px;line-height:108px;}" +
       "body.gc-short #ms-stage-panel .msp-hn{font-size:30px;}" +
-      "body.gc-short #ms-stage-panel .msp-hl{font-size:28px;}" +
-      "body.gc-short #ms-stage-panel .msp-he,body.gc-short #ms-stage-panel .msp-hx,body.gc-short #ms-stage-panel .msp-hno{font-size:24px;}";
+      "body.gc-short #ms-stage-panel .msp-hl{font-size:28px;}";
     document.head.appendChild(st);
   }
 
@@ -6671,68 +6683,86 @@
     return out;
   }
 
-  function _msPanelHeroChip(nm, elemKey){
+  /* ★ 老師 12-12「參戰角色改成只顯示走路小人(已通關就顯示勝利姿態，未通關就顯示攻擊姿態)、英雄名、等級。保留點擊角色可以進去圖鑑整備。」
+   *   圖一律用現有檔、不跟造型:已通關 ⇒ 跳躍表 walk/<名>_j 正面列第 3 格(雙手高舉,同戰鬥結算/龍王排行榜);
+   *   未通關 ⇒ 攻擊表 walk/<名>_atk 第 1 列第 3 格,沒有就走路表正面站姿;再沒有 ⇒ 單張 Q 版(chibiw/chibi)⇒ 英雄原圖圓頭像 ⇒ 符號。
+   *   延遲載入:捲到附近才載(IntersectionObserver;沒有就直接載)。關閉:window._MS_CHIP_SPRITE_OFF = true(退回原圖圓頭像)。 */
+  function _msChipSrcList(nm, done){
+    var out = [];
+    try{
+      var isP = !!(typeof window._isProtagHero === "function" && window._isProtagHero(nm));
+      var key = isP ? "_主角" : nm;
+      var WK = window._CN_WALK_HEROES || [];
+      var wv = "?v=" + encodeURIComponent(window._CN_WALK_VER || "1");
+      if(!window._MS_CHIP_SPRITE_OFF){
+        if(isP || WK.indexOf(nm) >= 0){
+          if(done) out.push({ k:"s", u:"./walk/" + encodeURIComponent(key + "_j") + ".webp" + wv, p:"66.667% 0%" });
+          else out.push({ k:"s", u:"./walk/" + encodeURIComponent(key + "_atk") + ".webp" + wv, p:"66.667% 0%" });
+          out.push({ k:"s", u:"./walk/" + encodeURIComponent(key + "_w") + ".webp" + wv, p:"33.333% 0%" });
+        }
+        var gv = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS["game_adv.js"]) || "";
+        if(window._LXPS_HWALK && window._LXPS_HWALK.indexOf(nm) >= 0) out.push({ k:"c", u:"./chibiw/" + encodeURIComponent(nm) + ".webp?v=" + gv });
+        else if(window._LXPS_CHIBI && window._LXPS_CHIBI.indexOf(nm) >= 0) out.push({ k:"c", u:"./chibi/" + encodeURIComponent(nm) + ".webp?v=" + gv });
+      }
+      var h = _msHeroImgSrc(nm); if(h) out.push({ k:"a", u:h });
+    }catch(_){}
+    return out;
+  }
+  function _msChipFill(sp){
+    try{
+      if(sp._msF) return; sp._msF = 1;
+      var list = sp._msList || [], idx = 0;
+      var emo = function(){ sp.setAttribute("data-k", "t"); sp.style.backgroundImage = ""; sp.textContent = sp._msEmo || "🦸"; sp.classList.add("on"); };
+      (function next(){
+        if(idx >= list.length){ emo(); return; }
+        var it = list[idx++], im = new Image();
+        im.onload = function(){
+          sp.setAttribute("data-k", it.k);
+          if(it.k === "s"){ sp.style.backgroundImage = "url(\"" + it.u + "\")"; sp.style.backgroundPosition = it.p; }
+          else{ im.alt = ""; im.draggable = false; try{ if(it.k === "a" && typeof getHeroObjPos === "function") im.style.objectPosition = getHeroObjPos(sp._msName); }catch(_){} sp.appendChild(im); }
+          sp.classList.add("on");
+        };
+        im.onerror = next;
+        im.src = it.u;
+      })();
+    }catch(_){}
+  }
+  var _msChipIO = null;
+  function _msChipMount(root){
+    try{
+      var els = root.querySelectorAll(".msp-sp");
+      if(typeof IntersectionObserver !== "function"){ Array.prototype.forEach.call(els, _msChipFill); return; }
+      if(_msChipIO){ try{ _msChipIO.disconnect(); }catch(_){} }
+      _msChipIO = new IntersectionObserver(function(ents){
+        ents.forEach(function(en){ if(en.isIntersecting){ try{ _msChipIO.unobserve(en.target); }catch(_){} _msChipFill(en.target); } });
+      }, { root: null, rootMargin: "300px 0px" });
+      Array.prototype.forEach.call(els, function(el){ _msChipIO.observe(el); });
+    }catch(_){}
+  }
+  function _msPanelHeroChip(nm, elemKey, done){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "msp-h";
     b.title = _msT("點我去英雄圖鑑強化", "點我去強化");
-    var src = _msHeroImgSrc(nm);
-    if(src){
-      var im = document.createElement("img");
-      im.alt = "";
-      im.loading = "lazy";
-      try{ if(typeof getHeroObjPos === "function") im.style.objectPosition = getHeroObjPos(nm); }catch(_){}
-      im.onload = function(){ try{ if(typeof window._lxpsFaceFitImg === "function") window._lxpsFaceFitImg(im); }catch(_){} };
-      im.onerror = function(){ try{ var e = document.createElement("div"); e.className = "msp-emo"; e.textContent = "🦸"; im.replaceWith(e); }catch(_){} };
-      im.src = src;
-      b.appendChild(im);
-    } else {
-      var em = document.createElement("div");
-      em.className = "msp-emo";
-      try{ em.textContent = (typeof AVATARS !== "undefined" && AVATARS[nm]) || "🦸"; }catch(_){ em.textContent = "🦸"; }
-      b.appendChild(em);
-    }
+    var sp = document.createElement("div");
+    sp.className = "msp-sp";
+    sp._msName = nm;
+    sp._msList = _msChipSrcList(nm, !!done);
+    try{ sp._msEmo = (typeof AVATARS !== "undefined" && AVATARS[nm]) || "🦸"; }catch(_){ sp._msEmo = "🦸"; }
+    b.appendChild(sp);
+    var tx = document.createElement("div");
+    tx.className = "msp-htx";
     var n = document.createElement("div");
     n.className = "msp-hn";
     n.textContent = _msDispHeroName(nm);
-    b.appendChild(n);
+    tx.appendChild(n);
     var lv = 1;
     try{ if(typeof getHeroLevel === "function") lv = getHeroLevel(nm) || 1; }catch(_){}
     var l = document.createElement("div");
     l.className = "msp-hl";
     l.textContent = "Lv." + lv;
-    b.appendChild(l);
-    try{
-      var ed = (typeof ELEMENT_DB !== "undefined") ? ELEMENT_DB[elemKey] : null;
-      if(ed){
-        var e2 = document.createElement("div");
-        e2.className = "msp-he";
-        e2.textContent = ed.icon + " " + ed.name + _msT("屬性", "屬性");
-        b.appendChild(e2);
-      }
-    }catch(_){}
-    var isP = false;
-    try{ isP = !!(typeof window._isProtagHero === "function" && window._isProtagHero(nm)); }catch(_){}
-    try{
-      var lit = (typeof window._cstLit === "function") ? (window._cstLit(nm) || []).length : 0;
-      if(lit > 0){
-        var x = document.createElement("div");
-        x.className = "msp-hx";
-        x.textContent = "✦ " + _msT("命星", "命星") + " " + lit + "/6";
-        b.appendChild(x);
-      }
-    }catch(_){}
-    try{
-      if(!isP && typeof advGetUnlockedHeroes === "function"){
-        var un = advGetUnlockedHeroes() || [];
-        if(un.indexOf(nm) < 0){
-          var no = document.createElement("div");
-          no.className = "msp-hno";
-          no.textContent = _msT("尚未收錄", "還沒有他");
-          b.appendChild(no);
-        }
-      }
-    }catch(_){}
+    tx.appendChild(l);
+    b.appendChild(tx);
     b.onclick = function(ev){ if(ev) ev.stopPropagation(); _msPanelOpenHero(nm); };
     return b;
   }
@@ -6767,6 +6797,8 @@
   // 面板捲動容器:iPad/手機是介紹視窗自己捲,PC 是外層 #adv-right-panel 捲
   function _msPanelScroller(){
     var iw = document.getElementById("adv-info-window"), rp = document.getElementById("adv-right-panel");
+    /* ★ 新版冒險首頁:捲動的是面板自己(#ms-stage-panel overflow:auto),外框不捲 ⇒ 先看面板 */
+    try{ var pn0 = document.getElementById("ms-stage-panel"); if(pn0 && /auto|scroll/.test(window.getComputedStyle(pn0).overflowY) && pn0.scrollHeight > pn0.clientHeight + 4) return pn0; }catch(_){}
     try{ if(iw && iw.scrollHeight > iw.clientHeight + 4 && /auto|scroll/.test(window.getComputedStyle(iw).overflowY)) return iw; }catch(_){}
     return rp || iw;
   }
@@ -6892,7 +6924,7 @@
         if(_lk){
           thumb.style.filter = "blur(9px) brightness(0.42) saturate(0.5)";
           var lockWrap = document.createElement("div");
-          lockWrap.style.cssText = "position:relative;width:220px;height:124px;";
+          lockWrap.style.cssText = "position:relative;width:160px;height:90px;";
           lockWrap.appendChild(thumb);
           var lk = document.createElement("div");
           lk.textContent = "🔒";
@@ -6928,7 +6960,7 @@
         box.appendChild(lbl);
         var row = document.createElement("div");
         row.className = "msp-heroes";
-        for(var i = 0; i < names.length; i++){ row.appendChild(_msPanelHeroChip(names[i], team.elems[i])); }
+        for(var i = 0; i < names.length; i++){ row.appendChild(_msPanelHeroChip(names[i], team.elems[i], status === "done")); }
         if(team && team.freePick){ row.textContent = "🛡 " + _msT("最終決戰：前鋒和後衛由你自由派！", "最後一戰：隊伍你自己選！"); row.style.cssText = "font-size:18px;font-weight:800;color:#ffd98a;padding:6px 0;"; }   // ★ v5.714.0
         box.appendChild(row);
         card.appendChild(box);
@@ -6960,17 +6992,27 @@
     iw.classList.add("ms-mode");
     try{ if(typeof window._lxpsFaceFitIn === "function") window._lxpsFaceFitIn(pn); }catch(_){}
 
-    // 捲動:刷新時留在原位;第一次打開捲到「目前這一章」(第一章以前就停在最上面)
+    try{ _msChipMount(pn); }catch(_){}
+    // 捲動(老師 12-12「主線劇情的右方預設停在尚未通關的首關」):每次打開都捲到「第一個還沒通關的章」(全破 ⇒ 最後一章);
+    //   同一次打開中的刷新(keepScroll,例如從圖鑑回來更新等級)留在原位,但進度有變(剛通關一章)就改捲到新的那一章。
     try{
       var scr = _msPanelScroller();
       if(scr){
-        if(opt.keepScroll){ scr.scrollTop = scTop; }
-        else if(curCard && firstUndone > 0){
+        var tgt = curCard;
+        if(!tgt){ try{ tgt = pn.querySelector(".msp-card[data-cid=\"" + order[order.length - 1] + "\"]"); }catch(_){ tgt = null; } }
+        var moved = (window._msSpLastFU != null && window._msSpLastFU !== firstUndone);
+        window._msSpLastFU = firstUndone;
+        if(opt.keepScroll && !moved){ scr.scrollTop = scTop; }
+        else if(tgt){
           /* 畫布 #gc 有 transform:scale ⇒ 螢幕距離 ÷ 縮放倍率 = 版面距離 */
-          var r1 = scr.getBoundingClientRect(), r2 = curCard.getBoundingClientRect();
+          var r1 = scr.getBoundingClientRect(), r2 = tgt.getBoundingClientRect();
           var k = (scr.offsetHeight > 0) ? (r1.height / scr.offsetHeight) : 1;
           if(!(k > 0)) k = 1;
-          scr.scrollTop = Math.max(0, scr.scrollTop + (r2.top - r1.top) / k - 140);
+          /* 卡片頂對齊框頂;卡片比框高時往下讓一點(最多藏掉卡片上緣留白),讓最下面那排出戰英雄完整露出 */
+          var top0 = scr.scrollTop + (r2.top - r1.top) / k, hC = r2.height / k, hV = scr.clientHeight;
+          var want = top0 - 6;
+          if(hC + 6 > hV) want = Math.max(want, Math.min(top0 + hC - hV + 4, top0 + 18));
+          scr.scrollTop = Math.max(0, want);
         } else { scr.scrollTop = 0; }
       }
     }catch(_){}

@@ -17854,8 +17854,10 @@ function updateUI(){
     s1b.disabled = a.acted || s1IsPassive || G.energy.p1<c1 || isSealed;
     s2b.disabled = a.acted || s2IsPassive || G.energy.p1<c2 || (a.s2.once&&a.s2used) || isSealed;
     // ★ v5.770.0 能量不足時在技能鈕右上角標「能量不足」(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定)
-    try{ s1b.setAttribute('data-lx-why', (!a.acted && !s1IsPassive && !isSealed && G.energy.p1<c1) ? 'en' : '');
-         s2b.setAttribute('data-lx-why', (!a.acted && !s2IsPassive && !isSealed && !(a.s2.once&&a.s2used) && G.energy.p1<c2) ? 'en' : ''); }catch(_){}
+    /* ★ 12-12 技能類型旗(老師 12-12)不能施放的原因全部標出來,可同時多個:seal=被封印 / rest=調息中 / used=本場已用過 / en=能量不足(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定) */
+    try{ var _lxWhy = function(pas, once, c){ if(a.acted || pas) return ''; var w = []; if(_ilResting) w.push('rest'); else if(isSealed) w.push('seal'); if(once) w.push('used'); if(G.energy.p1 < c) w.push('en'); return w.join(' '); };
+         s1b.setAttribute('data-lx-why', _lxWhy(s1IsPassive, false, c1));
+         s2b.setAttribute('data-lx-why', _lxWhy(s2IsPassive, !!(a.s2.once&&a.s2used), c2)); }catch(_){}
     try{ if(window._lxApDeco) window._lxApDeco(a, c1, c2); }catch(_){}
     // 連招疲勞提示：在技能名稱後顯示額外費用
     // ★ v5.240.0 — 停用:這段讀的是「全場共用」的舊 G.comboFatigue(不影響實際消耗),且 regex 抓第一個 🔷 會打進劃掉的原價格,
@@ -17920,6 +17922,7 @@ function updateUI(){
       }
     }catch(_eSealHint){}
     document.getElementById('b-atk').disabled = a.acted || hasStatus(a,'noatk') || _ilResting;
+    try{ document.getElementById('b-atk').setAttribute('data-lx-why', a.acted ? '' : (_ilResting ? 'rest' : (hasStatus(a,'noatk') ? 'noatk' : ''))); }catch(_){}   /* ★ 12-12 技能類型旗 普攻被封也標出原因 */
     // ★ v3.14.25 — 普攻按鈕圖示改成英雄「目前攜帶的元素屬性」圖示,讓玩家知道普攻是什麼屬性傷害
     try{
       const _atkElemEl = document.getElementById('b-atk-elem');
@@ -45177,10 +45180,10 @@ function requestAction(type, btnEl){
   // 建立確認欄
   const bar=document.createElement('div');
   bar.id='action-confirm-bar';
+  bar.setAttribute('data-for', type);   /* ★ 12-12 老師:確認/取消要清楚,位置在該技能下方(index.html 的 #action-confirm-bar CSS 依 data-for 排位置) */
   bar.style.cssText='display:flex;gap:8px;margin-top:6px;animation:confirmBarIn 0.18s ease-out;';
-  bar.innerHTML=`
-    <button onclick="playSfx('sfx-confirm',0.5);confirmAction()" style="flex:1;padding:10px 0;font-size:24px;font-weight:700;background:linear-gradient(135deg,rgba(50,180,80,0.25),rgba(30,120,50,0.2));border:2px solid #3ec87a;color:#3ec87a;border-radius:8px;cursor:pointer;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;letter-spacing:2px;transition:0.15s;" onmouseover="this.style.background='rgba(62,200,122,0.35)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(50,180,80,0.25),rgba(30,120,50,0.2))'">✔ 確認</button>
-    <button onclick="playSfx('sfx-cancel',0.4);clearSel();updateUI();" style="flex:1;padding:10px 0;font-size:24px;font-weight:700;background:rgba(60,10,10,0.3);border:2px solid #e84040;color:#e84040;border-radius:8px;cursor:pointer;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;letter-spacing:2px;transition:0.15s;" onmouseover="this.style.background='rgba(232,64,64,0.25)'" onmouseout="this.style.background='rgba(60,10,10,0.3)'">✕ 取消</button>`;
+  bar.innerHTML='<button type="button" class="lx-cf-ok" onclick="playSfx(\'sfx-confirm\',0.5);confirmAction()">✓ 確認</button>'
+    + '<button type="button" class="lx-cf-no" onclick="playSfx(\'sfx-cancel\',0.4);clearSel();updateUI();">✕ 取消</button>';
 
   // 插入到按鈕後面（action-panel內）
   const panel=document.getElementById('action-panel');
@@ -45188,6 +45191,7 @@ function requestAction(type, btnEl){
   // 找到被點的按鈕，在它後面插入確認欄
   if(btnEl.parentNode===panel){ panel.insertBefore(bar, btnEl.nextSibling); }
   else { panel.appendChild(bar); }
+  try{ if(window._lxFit) window._lxFit(); }catch(_){}   /* 確認列多一列 ⇒ 立刻重排,不等下一輪 */
 }
 
 function confirmAction(){
@@ -74035,6 +74039,42 @@ window._logExpanded = false;
   var LXAP = '3';
   try{ D.documentElement.setAttribute('data-lxap', LXAP); }catch(_){}
   var _dKey = '', _dEn = '';
+  /* ★ 12-12 技能類型旗(老師 12-12)技能紙條左邊的旗子改顯示「技能類型」:攻(黃)/回(淡綠:回HP、解除不利狀態)/輔(淡藍:增益、護盾)/控(紫:施加不利狀態);兩種效果→兩個字、旗子左右各半色。
+   *   類型由技能說明文字自動判定(_skTyAll);判錯的在 _LX_SKTY_FIX 指定(技能名→類型字)。能量消耗仍看技能名旁的「◆N」。 */
+  /* 技能類型自動判定:從技能說明文字找關鍵詞(先去掉括號補充;都沒命中才看含括號全文)。有「攻」就排第一,其餘依說明中先出現的順序,取前兩個。 */
+  var _SKTY_RE = {
+    '攻': /造成[^。;；]{0,22}傷害|\d+%(?![^。;；,，]{0,10}(減輕|減免|減少|降低|轉移))[^。;；,，]{0,16}傷害(?!提升|增加|減|加成)|\d+%[^。;；,，]{0,8}(對|攻擊)[^。;；,，]{0,14}(對手|敵|目標|BOSS|全體|單體|隨機)|(對手|敵方|敵人|目標|全體|單體)[^。;；,，]{0,12}(攻擊\d|打擊|斬擊|連擊|射擊|轟炸)|傷害\d+名|固定傷害|固定值傷害|追加傷害|真實傷害|必中傷害|連續攻擊|連擊\d|攻擊\d+次|引爆|即死|處決|重擊|HP剩|剩\d+%?HP|直接倒下|傷害[^。;；,，]{0,3}次|屬性傷害|全體傷害|段[^。;；,，]{0,6}傷害|大傷害|隨機攻擊|固定\d+傷害|重現[^。;；]{0,14}傷害|傷害全體|傷害[^。;；,，]{0,6}(對手|敵)|攻擊[^。;；,，]{0,8}(\d次|段)/,
+    '回': /回復[^。;；,，]{0,8}HP|恢復|治療|治癒|復活|補血|回血|HP\s*[+＋]|解除[^。;；,，]{0,10}(狀態|封印|暈眩|中毒)|淨化|〔淨化〕/,
+    '輔': /護盾|屏障|有利狀態|增益|無敵|免疫|減傷|傷害減免|格擋|閃避|迴避|反擊|反彈|嘲諷|守護|代替承傷|承傷|轉移[^。;；,，]{0,6}給自己|替[^。;；,，]{0,6}承受|再行動|再次行動|額外行動|立即行動|攻增|防增|速增|特增|(攻擊力?|特技|速度|防禦|暴擊率?|最大HP|HP上限|各項能力|能力)[^。;；,，]{0,8}(提升|提高|增加|上升|加成|[+＋]\d|翻倍)|(提升|提高|增加)[^。;；,，]{0,10}(攻擊|特技|速度|防禦|暴擊)|能量\s*[+＋]|(獲得|補充|回復|增加|產生)[^。;；,，]{0,6}能量|召喚|隱身|潛行|蓄力|祝福|加持|變身|模仿|複製|獲得[^。;；,，]{0,10}(物品|道具|卡)|添加[^。;；,，]{0,8}(物品|卡)|延長|隱形|受到?傷害?[^。;；,，]{0,6}(減少|[-−－]\d)|連結|攻擊強化|反震|普攻變|抽[^。;；,，]{0,8}卡|逃跑|保留|合成|回到上一回合|額外獲得|施展爆發|不會成為/,
+    '控': /暈眩|麻痺|冰凍|凍結|封印|沉默|中毒|劇毒|燃燒|灼燒|出血|流血|失明|混亂|魅惑|石化|束縛|定身|詛咒|恐懼|虛弱|弱化|破甲|破防|緩速|減速|遲緩|無力|禁動|禁療|停止行動|無法行動|無法普攻|跳過|強制|(攻擊力?|特技|速度|防禦|命中率?|能量|成功率)[^。;；,，]{0,8}(降低|下降|減少|減半|降至|歸零|[-−－]\d)|(降低|減少|扣除|削減|偷取|奪取|吸取|破壞|減)[^。;；,，]{0,10}(攻擊|特技|速度|防禦|能量|增益|物品)|〔驅散〕|魔音|易傷|挑釁|「消耗」|封鎖|眩暈|瀕死|最後行動|扣[^。;；,，]{0,8}能量|(附加|施加|陷入)[^。;；,，]{0,6}(不利|異常)|(對手|敵)[^。;；]{0,16}(睡眠|沉睡)|無法(連續)?使用|無法回復/
+  };
+  function _skTyAll(text){
+    var full = String(text || '').replace(/【[^】]*】/g, ''), t;
+    full = full.replace(/(消除|驅散|移除|清除|奪取|偷取|無視|消滅|破壞)[^。;；,，]{0,10}(有利狀態|有利|增益|護盾|強化|召喚物?)/g, '〔驅散〕').replace(/(解除|消除|清除|移除)[^。;；,，]{0,10}(不利狀態|不利|異常狀態|異常|負面|減益)/g, '〔淨化〕');
+    t = full.replace(/[(（][^)）]*[)）]/g, '');
+    function scan(s){ var hit = []; for(var k in _SKTY_RE){ var m = _SKTY_RE[k].exec(s); if(m) hit.push([k, m.index + (k === '攻' ? -9999 : 0)]); } hit.sort(function(a, b){ return a[1] - b[1]; }); return hit.map(function(x){ return x[0]; }); }
+    var r = scan(t); return r.length ? r : scan(full);
+  }
+  var _SKTY_COL = { '攻':'#f0b21a', '回':'#86d39a', '輔':'#86c4f0', '控':'#7d52c8', '技':'#9a8a70' };
+  W._LX_SKTY_FIX = { '七十二變':'攻', '斷橋怒吼':'輔', '山嶽衝撞':'攻控', '潮聲搖籃曲':'控' };
+  var _skTyCache = {};
+  W._lxSkTyAll = _skTyAll;
+  W._lxSkTy = function(sk){
+    try{
+      if(!sk || !sk.n) return '技';
+      if(_skTyCache[sk.n]) return _skTyCache[sk.n];
+      var t = W._LX_SKTY_FIX[sk.n] || _skTyAll(sk.d || sk.fd || '').slice(0, 2).join('') || _skTyAll(sk.fd || '').slice(0, 2).join('') || '技';
+      return (_skTyCache[sk.n] = t);
+    }catch(_){ return '技'; }
+  };
+  W._lxSkTyPaint = function(btn, sk){
+    if(!btn) return;
+    var t = W._lxSkTy(sk);
+    if(btn.getAttribute('data-lx-ty') === t) return;
+    btn.setAttribute('data-lx-ty', t); btn.setAttribute('data-lx-tyn', t.length);
+    var c1 = _SKTY_COL[t.charAt(0)] || _SKTY_COL['技'], c2 = _SKTY_COL[t.charAt(1)] || c1;
+    btn.style.setProperty('--lx-ty1', c1); btn.style.setProperty('--lx-ty2', c2);
+  };
   W._lxApDeco = function(a, c1, c2){
     try{
       var ap = $('action-panel'); if(!ap || !a) return;
@@ -74072,6 +74112,7 @@ window._logExpanded = false;
       var s1 = $('b-s1'), s2 = $('b-s2');
       if(s1 && s1.getAttribute('data-lx-cost') !== String(c1)) s1.setAttribute('data-lx-cost', c1);
       if(s2 && s2.getAttribute('data-lx-cost') !== String(c2)) s2.setAttribute('data-lx-cost', c2);
+      try{ W._lxSkTyPaint(s1, a.s1); W._lxSkTyPaint(s2, a.s2); }catch(_){}
       W._lxSkShort(); W._lxAutoBar(); W._lxFit();
     }catch(_){}
   };
