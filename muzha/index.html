@@ -2461,7 +2461,7 @@ let BR=null;try{if(parent&&parent!==window&&parent._mzBridge)BR=parent._mzBridge
 /* ★ 12-09 老師：試玩體驗版(TRIAL)＝從遊戲進來但獎勵一律不發放(主程式那邊也擋)；PAY＝真的會發獎勵。發獎勵/種子/教學種子/每日委託都看 PAY，回冒險、英雄、圖片照用 BR */
 const TRIAL=(()=>{try{return !!(BR&&BR.info().trial)}catch(e){return false}})(),PAY=!!BR&&!TRIAL;
 /* ★ 12-09 老師：免登入體驗版＝直接開 muzha/index.html(不從遊戲進來，GUEST)；和試玩體驗版一樣種子隨便用、獎勵不發。FREE＝兩種體驗版 */
-const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.767.0';
+const GUEST=!BR,FREE=TRIAL||GUEST;lvLoad();lvSync();setInterval(lvCommit,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lvCommit()});addEventListener('pagehide',lvCommit);window.MZ_PAGE_VER='v5.769.0';
 /* ===== ★ 12-09 老師：右上角「🐞 錯誤回報」→ 送到 GM 後台的錯誤回報區(bugReports) =====
    從遊戲進來(BR)：走主程式 _fbSubmitBugReport(帶帳號、主程式環境資訊)；免登入體驗版：直接寫雲端 bugReports(uid=guest、page=muzha_guest，Firestore 規則另外放行、限制字數)。
    自動附上：版本、這一局的難度/時間/房間/隊伍、最近 8 個程式錯誤。 */
@@ -2813,7 +2813,9 @@ function wqBtn(s){const b=$('wqV');if(!b)return;if(!S0||!S0.wq){b.style.display=
  b.title=act.length?'V：'+act.map(w=>WQ[w.q].cn).join('、')+'(靠近目標再按)':'先接下動物的委託才能用'}
 function wqDraw(o,x,y){const w=wqOf(o);if(!w)return true;const D=WQ[w.q];
  if(o.k==='wqn'){const im=oImg(D.npc);const sz=D.sz||62;shadow(x,y,Math.max(7,sz*.3));const b=Math.sin(time*3+o.qi)*Math.min(2.5,sz*.06);if(im)oDraw(im,x,y+2+b,sz);else{ctx.font='40px '+FNT;ctx.textAlign='center';ctx.fillText('🐾',x,y)}
-  const mk=w.st===0?'❗':w.st===1&&wqDone(w)?'❓':w.st===1?'…':'';if(mk){const yy=y-sz-14+Math.sin(time*5)*3;ctx.font='bold 26px '+FNT;ctx.textAlign='center';ctx.fillStyle=w.st===1&&wqDone(w)?'#ffd54a':'#fff';ctx.fillText(mk,x,yy)}return true}
+  const mk=w.st===0?'❗':w.st===1&&wqDone(w)?'❓':w.st===1?'…':'';if(mk){const yy=y-sz-14+Math.sin(time*5)*3;   /* ★ 老師 12-12「任務驚嘆號用黃色+圓形深藍色襯底」：不用表情符號(各平台顏色不同)，自己畫深藍圓底＋黃字；回報的問號同款 */
+   if(mk==='…'){ctx.font='bold 26px '+FNT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(mk,x,yy)}
+   else{ctx.save();ctx.beginPath();ctx.arc(x,yy-9,13,0,7);ctx.fillStyle='#16255c';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#ffd54a';ctx.stroke();ctx.font='900 21px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd54a';ctx.fillText(mk==='❗'?'!':'?',x,yy-8);ctx.restore()}}return true}
  if(w.st!==1&&!o.done)return true;   /* 沒接委託就看不到(放棄的委託不畫) */
  if(o.k==='wqh'){const im=oImg('n_herb');ctx.save();ctx.globalAlpha=.35+.2*Math.sin(time*4+o.x);ctx.fillStyle=D.c;ctx.beginPath();ctx.ellipse(x,y-10,22,16,0,0,7);ctx.fill();ctx.restore();if(im)oDraw(im,x,y+4,40);else{ctx.font='30px '+FNT;ctx.textAlign='center';ctx.fillText('🌿',x,y)}return true}
  if(o.k==='wqp'){ctx.save();ctx.fillStyle=o.done?'rgba(110,200,255,.55)':'rgba(120,40,150,.6)';ctx.beginPath();ctx.ellipse(x,y-4,30,13,0,0,7);ctx.fill();ctx.strokeStyle=o.done?'#bfe9ff':'#d58cff';ctx.lineWidth=2;ctx.stroke();
