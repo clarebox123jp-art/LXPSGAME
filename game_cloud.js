@@ -8096,6 +8096,14 @@
 
   // ★ v5.287.0 — 考試複習「學校預設版本」(gameConfig/examReview = { defaultVer:'南一'|'翰林'|'康軒'|'', updatedAt, updatedBy })
   //   玩家開考試複習選單時才讀一次(不掛 onSnapshot,零常駐讀取);docId 不帶 gm_ 前綴 ⇒ 登入者可讀·isAdmin 可寫,免改 firestore.rules。
+  // ★ 代表英雄每日一句「老師的話」(gameConfig/teacherWord = { text, day:'YYYY-MM-DD', updatedAt, updatedBy })
+  //   代表英雄每天第一次開口前讀一次(不掛 onSnapshot);同 gameConfig 條款「登入者可讀·isAdmin 可寫」,免改 rules。讀失敗回 null(=當天沒有老師的話)。
+  window._fbGetTeacherWord = async function(){
+    try{
+      const snap = await getDoc(doc(_fbDb, 'gameConfig', 'teacherWord'));
+      return snap.exists() ? (snap.data() || null) : null;
+    }catch(e){ console.warn('[老師的話] 讀取失敗', e); return null; }
+  };
   window._fbGetExamConfig = async function(){
     try{
       const snap = await getDoc(doc(_fbDb, 'gameConfig', 'examReview'));
