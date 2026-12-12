@@ -1226,11 +1226,11 @@
     </div>
 
     <!-- ★ v2.0 — 8 隻元素龍預告 -->
-    <div style="margin-top:20px;padding:16px;background:rgba(0,0,0,0.4);border-radius:12px;border:1.5px solid rgba(168,132,255,0.4);">
-      <div style="font-size:18px;color:#c8a8ff;letter-spacing:2px;font-weight:700;margin-bottom:10px;">
+    <div class="wb-lu-panel" style="margin-top:20px;padding:16px;background:rgba(0,0,0,0.4);border-radius:12px;border:1.5px solid rgba(168,132,255,0.4);">
+      <div class="wb-lu-title" style="font-size:18px;color:#c8a8ff;letter-spacing:2px;font-weight:700;margin-bottom:10px;">
         🐉 元素龍系列(全伺服器輪流挑戰)
       </div>
-      <div style="font-size:12px;color:#aaa;margin-bottom:14px;line-height:1.5;">
+      <div class="wb-lu-desc" style="font-size:12px;color:#aaa;margin-bottom:14px;line-height:1.5;">
         <!-- ★ FIX 20260517(c) — 全服祝福加成統一改為 +25% / 72 小時(原 +10% / 24 小時) -->
         全伺服器玩家共同對抗,擊敗後全體 EXP/知識幣/掉寶率 +25% 持續 72 小時,祝福結束後出現下一隻龍。
       </div>
@@ -1292,30 +1292,37 @@ window._wbEntryBackTop = function(ev){
       // ★ v3.15.0 — 每隻龍王加「詳細能力」按鈕;已實裝(HERO_DB 有資料)可看完整能力,未實裝顯示「即將解放」
       const _hasData = !!(window.HERO_DB && window.HERO_DB[b.name]);
       const _btnHtml = _hasData
-        ? `<button onclick="event.stopPropagation();try{_wbAdvOpenBossInfoPopup('${b.id}');}catch(e){console.warn(e);}"
+        ? `<button class="wb-lu-btn" onclick="event.stopPropagation();try{_wbAdvOpenBossInfoPopup('${b.id}');}catch(e){console.warn(e);}"
              style="width:100%;margin-top:7px;padding:6px 0;font-size:12px;font-weight:800;letter-spacing:1px;
              background:linear-gradient(135deg,${elemColor[b.element]||'#d4a843'}33,${elemColor[b.element]||'#d4a843'}11);
              border:1.5px solid ${elemColor[b.element]||'#d4a843'};color:${elemColor[b.element]||'#ffe066'};
              border-radius:8px;cursor:pointer;font-family:inherit;">📖 詳細能力</button>`
-        : `<div style="width:100%;margin-top:7px;padding:6px 0;font-size:12px;font-weight:700;letter-spacing:1px;
+        : `<div class="wb-lu-btn" style="width:100%;margin-top:7px;padding:6px 0;font-size:12px;font-weight:700;letter-spacing:1px;
              background:rgba(80,80,80,0.18);border:1.5px dashed rgba(150,150,150,0.4);color:#999;
              border-radius:8px;text-align:center;">🔒 能力即將解放</div>`;
+      // ★ v5.773.0(老師 12-12「龍王主頁底部的龍王換成龍王臉部特寫圖片」)— 表情符號換成龍王臉部特寫(ui/advhome/wb/<龍王 id>_face,從戰鬥立繪裁臉);
+      //   圖載不到 → .webp 換 .jpg → 再不行退回原本的屬性表情符號,不破圖。
+      const _lc = elemColor[b.element] || '#ffe066';
+      const _fExt = (window._lxpsWebpOK === false) ? '.jpg' : '.webp';
+      const _fEmo = elemIcon[b.element] || '🐉';
+      const _faceHtml = '<div class="wb-lu-face" style="border-color:' + _lc + ';box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 14px ' + _lc + '88;">'
+        + '<img alt="" draggable="false" loading="lazy" decoding="async" src="./ui/advhome/wb/' + b.id + '_face' + _fExt + '"'
+        + ' onerror="if(!this._j&&/[.]webp$/.test(this.src)){this._j=1;this.src=this.src.replace(/[.]webp$/,\'.jpg\');}else{var p=this.parentNode;p.classList.add(\'is-emo\');p.textContent=p.getAttribute(\'data-emo\')||\'\';}"'
+        + '></div>';
       return `
-    <div style="background:linear-gradient(160deg,rgba(${_isCur?'212,168,67':'30,30,40'},0.3) 0%,rgba(0,0,0,0.5) 100%);
+    <div class="wb-lu-card${_isCur ? ' is-cur' : ''}" style="background:linear-gradient(160deg,rgba(${_isCur?'212,168,67':'30,30,40'},0.3) 0%,rgba(0,0,0,0.5) 100%);
                 border:1.5px solid ${_isCur ? '#d4a843' : 'rgba(168,132,255,0.3)'};
                 border-radius:10px;padding:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <span style="font-size:11px;color:#aaa;">#${i+1}</span>
-        ${_isCur ? '<span style="font-size:10px;background:#d4a843;color:#000;padding:1px 6px;border-radius:8px;">當前</span>' : ''}
+        <span class="wb-lu-no" style="font-size:11px;color:#aaa;">#${i+1}</span>
+        ${_isCur ? '<span class="wb-lu-cur" style="font-size:10px;background:#d4a843;color:#000;padding:1px 6px;border-radius:8px;">當前</span>' : ''}
       </div>
-      <div style="font-size:32px;text-align:center;margin:4px 0;color:${elemColor[b.element]||'#fff'};">
-        ${elemIcon[b.element] || '🐉'}
-      </div>
-      <div style="font-size:14px;font-weight:700;color:${elemColor[b.element]||'#ffe066'};text-align:center;">
+      ${_faceHtml.replace('<div class="wb-lu-face"', '<div class="wb-lu-face" data-emo="' + _fEmo + '"')}
+      <div class="wb-lu-nm" style="font-size:14px;font-weight:700;color:${_lc};text-align:center;">
         ${b.name}
       </div>
-      <div style="font-size:10px;color:#aaa;text-align:center;margin-top:2px;">
-        📍 ${sceneText} ✦ ❤️ ${(b.maxHp/10000).toFixed(0)}萬
+      <div class="wb-lu-sc" style="font-size:10px;color:#aaa;text-align:center;margin-top:2px;">
+        <span style="white-space:nowrap;">📍 ${sceneText}</span> <span style="white-space:nowrap;">❤️ ${(b.maxHp/10000).toFixed(0)}萬</span>
       </div>
       ${_btnHtml}
     </div>
@@ -1669,6 +1676,85 @@ try{
     if(n >= 10000)   return (n/10000).toFixed(1) + '萬';
     return n.toLocaleString();
   }
+  // ★★★ v5.773.0 排行榜「四隻勝利小人」(老師 12-12「排行榜上的玩家隊伍加入該玩家隊伍的四隻走路小人的勝利姿勢在傷害數字的左邊」)START ★★★
+  //   只用排行榜既有的 teamHeroes[{name,lv}](只有名字,沒存任何圖),圖一律用現有檔:
+  //   1) 有走/跑/跳動作表(walk/<名>_j.webp,名單 _CN_WALK_HEROES)→ 跳躍表正面列第 3 格「雙手高舉」(跟戰鬥結算 _bstatVicChibi 同一張圖、同一格);
+  //   2) 只有單張 Q 版(chibiw/ 或 chibi/<名>.webp)→ 那張圖;3) 都沒有 → 英雄原圖的圓形頭像;4) 連原圖都沒有 → 名字第一個字的圓牌。圖載不到自動往下一種退。
+  //   延遲載入:前五名＋我的名次馬上載;「第 6 名以後」小視窗裡的先只放空位(data-lz),打開小視窗後捲到哪載到哪(IntersectionObserver;沒有就一次載完)。
+  //   關閉:window._WB_LB_VIC_OFF = true。
+  function _wbLbVicSrc(name){
+    try{
+      const W = window._CN_WALK_HEROES;
+      if(W && W.indexOf(name) >= 0) return { k:'j', u:'./walk/' + encodeURIComponent(name + '_j') + '.webp?v=' + encodeURIComponent(window._CN_WALK_VER || '1') };
+      const v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['game_adv.js']) || '';
+      if(window._LXPS_HWALK && window._LXPS_HWALK.indexOf(name) >= 0) return { k:'c', u:'./chibiw/' + encodeURIComponent(name) + '.webp?v=' + v };
+      if(window._LXPS_CHIBI && window._LXPS_CHIBI.indexOf(name) >= 0) return { k:'c', u:'./chibi/' + encodeURIComponent(name) + '.webp?v=' + v };
+      const h = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS && HERO_IMGS[name]) || '';
+      if(h) return { k:'a', u:h };
+    }catch(_){}
+    return { k:'t', u:'' };
+  }
+  function _wbLbVicRow(heroes, lazy){
+    if(window._WB_LB_VIC_OFF || !heroes || !heroes.length) return '';
+    const _a = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+    return '<span class="wb-lbv-row">' + heroes.slice(0, 4).map(function(h){
+      const n = String((h && h.name) || '');
+      if(!n || n === '?' || n === '—') return '';
+      const s = _wbLbVicSrc(n);
+      return '<i class="wb-lbv" data-k="' + s.k + '" data-t="' + _a(n.charAt(0)) + '" title="' + _a(n) + '"'
+        + (s.u ? (lazy ? ' data-lz="' + _a(s.u) + '"' : ' data-u="' + _a(s.u) + '"') : '') + '></i>';
+    }).join('') + '</span>';
+  }
+  function _wbLbVicFill(el){
+    try{
+      const lz = el.getAttribute('data-lz'); if(lz){ el.setAttribute('data-u', lz); el.removeAttribute('data-lz'); }
+      const u = el.getAttribute('data-u'), k = el.getAttribute('data-k');
+      if(el._wbF === u) return; el._wbF = u;
+      const _txt = function(){ el.setAttribute('data-k', 't'); el.style.backgroundImage = ''; el.innerHTML = ''; el.textContent = el.getAttribute('data-t') || '?'; el.classList.add('on'); };
+      if(!u || k === 't'){ _txt(); return; }
+      const im = new Image();
+      im.onload = function(){
+        if(k === 'j'){ el.style.backgroundImage = 'url("' + u + '")'; }
+        else{ el.innerHTML = ''; im.alt = ''; im.draggable = false; el.appendChild(im); }
+        el.classList.add('on');
+      };
+      im.onerror = function(){
+        // 往下一種退:跳躍表 → 單張 Q 版 → 原圖頭像 → 文字牌
+        const n = el.getAttribute('title') || '';
+        let nx = null;
+        try{
+          const v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['game_adv.js']) || '';
+          if(k === 'j'){
+            if(window._LXPS_HWALK && window._LXPS_HWALK.indexOf(n) >= 0) nx = { k:'c', u:'./chibiw/' + encodeURIComponent(n) + '.webp?v=' + v };
+            else if(window._LXPS_CHIBI && window._LXPS_CHIBI.indexOf(n) >= 0) nx = { k:'c', u:'./chibi/' + encodeURIComponent(n) + '.webp?v=' + v };
+          }
+          if(!nx && k !== 'a'){ const h = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS && HERO_IMGS[n]) || ''; if(h) nx = { k:'a', u:h }; }
+        }catch(_){}
+        if(nx){ el.setAttribute('data-k', nx.k); el.setAttribute('data-u', nx.u); _wbLbVicFill(el); }
+        else _txt();
+      };
+      im.src = u;
+    }catch(_){}
+  }
+  let _wbLbVicIO = null;
+  function _wbLbVicMount(root, lazyToo){
+    try{
+      if(!root) return;
+      root.querySelectorAll('.wb-lbv[data-u]').forEach(_wbLbVicFill);
+      root.querySelectorAll('.wb-lbv[data-k="t"]:not(.on)').forEach(_wbLbVicFill);
+      if(!lazyToo) return;
+      const lz = root.querySelectorAll('.wb-lbv[data-lz]');
+      if(!lz.length) return;
+      if(typeof IntersectionObserver !== 'function'){ lz.forEach(_wbLbVicFill); return; }
+      if(_wbLbVicIO){ try{ _wbLbVicIO.disconnect(); }catch(_){} }
+      _wbLbVicIO = new IntersectionObserver(function(ents){
+        ents.forEach(function(en){ if(en.isIntersecting){ try{ _wbLbVicIO.unobserve(en.target); }catch(_){} _wbLbVicFill(en.target); } });
+      }, { root: root.querySelector('.wb-lb-more-body') || null, rootMargin:'200px 0px' });
+      lz.forEach(function(el){ _wbLbVicIO.observe(el); });
+    }catch(_){}
+  }
+  window._wbLbVicMount = _wbLbVicMount;
+  // ★★★ v5.773.0 排行榜「四隻勝利小人」END ★★★
   function _renderLb(){
     const list = document.getElementById('wb-leaderboard-list');
     if(!list) return;
@@ -1934,6 +2020,7 @@ try{
         +   '<div class="wb-lbc-top">'
         +     '<span class="wb-lbc-rk" style="color:' + (rank <= 3 ? '#ffe066' : '#aabbdd') + ';">' + rankIcon + '</span>'
         +     '<span class="wb-lbc-nm' + (_nmList.length > 1 ? ' multi' : '') + '">' + _namesHtml + (isMyTeam ? ' <span style="color:#ffe066;">(你)</span>' : '') + '</span>'
+        +     _wbLbVicRow(_heroArr, i >= 5 && !isMyTeam)
         +     '<span class="wb-lbc-dmg">' + _formatDmg(e.totalDmg || 0) + '</span>'
         +   '</div>'
         +   '<div class="wb-lbc-l1">' + (_hl ? '👥 ' + _hl : '') + (_bp ? '<span class="wb-lbc-bp">' + (_hl ? '｜' : '') + _bp + '</span>' : '') + '</div>'
@@ -1964,6 +2051,8 @@ try{
           +   '<div class="wb-lb-more-body"><div class="wb-lb-gr">' + _rest.join('') + '</div></div>'
           + '</div></div>'
         : '');
+    /* ★ v5.773.0 前五名＋我的名次的勝利小人馬上載;第 6 名以後等小視窗打開才載 */
+    try{ list.querySelectorAll('.wb-lbv[data-u], .wb-lbv[data-k="t"]').forEach(_wbLbVicFill); }catch(_){}
   }
   // 首次渲染
   _renderLb();
@@ -1984,7 +2073,7 @@ try{
       const _t = ev.target;
       const _pop = document.getElementById('wb-lb-more-pop');
       if(!_pop || !_t || !_t.closest) return;
-      if(_t.closest('.wb-lb-more-btn')){ _pop.style.display = 'flex'; try{ playSfx('sfx-sel', 0.5); }catch(_){} return; }
+      if(_t.closest('.wb-lb-more-btn')){ _pop.style.display = 'flex'; try{ _wbLbVicMount(_pop, true); }catch(_){} try{ playSfx('sfx-sel', 0.5); }catch(_){} return; }   /* ★ v5.773.0 打開才載第 6 名以後的勝利小人 */
       if(_t.closest('.wb-lb-more-x') || _t === _pop){ _pop.style.display = 'none'; try{ playSfx('sfx-cancel', 0.4); }catch(_){} }
     });
   }
@@ -16393,5 +16482,148 @@ try{
     #wb-entry-overlay .wb-lb-more-x{ width:34px; height:34px; font-size:16px; }
     #wb-entry-overlay .wb-lb-more-body{ padding:8px 10px 10px; }
     #wb-entry-overlay .wb-lb-more-body .wb-lb-gr{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+</style>
+
+<!-- ★ v5.773.0(2026-12-12・老師「龍王主頁底部的龍王換成龍王臉部特寫圖片。排行榜上的玩家隊伍加入該玩家隊伍的四隻走路小人的勝利姿勢在傷害數字的左邊。
+     龍王主頁內的文字都要再放大,對齊其他頁面的美化排版。」)
+     ① 八隻元素龍小卡:表情符號 → 龍王臉部特寫圓框(.wb-lu-face),卡片改金框深底(跟首頁 #lx-ui-kit 同風格),一列 4 張(大螢幕 8 張、直放 2 張)。
+     ② 排行榜每一隊:傷害數字左邊四隻勝利小人(.wb-lbv-row;圖與退路見 _wbLbVicRow)。
+     ③ 整頁字級再放大一級(真實 px:iPad 用本段預設值;PC 再由 index.html #lxps-pc-zoom-js 依螢幕放大;手機橫放在最下面 @media 另一組)。
+     只加 CSS 與 class,不改原有 id/class 名與元素順序(GM 版面調整 ui_layout.js 靠它們對元素)。沒有一直播放的動畫。本段要放在檔案最後。 -->
+<style id="wb-v5774-css">
+  /* ③ 字級放大 */
+  #wb-entry-overlay .wb-boss-preview .wb-boss-name + div{ font-size:24px !important; line-height:1.6 !important; color:#e6e0f6 !important; }
+  #wb-entry-overlay .wb-boss-stats{ font-size:23px !important; }
+  #wb-entry-overlay .wb-boss-info button{ font-size:23px !important; }
+  #wb-entry-overlay .wb-boss-info [style*="font-size:12px"]{ font-size:19px !important; }
+  #wb-entry-overlay .wb-boss-info [style*="font-size:13px"]{ font-size:20px !important; }
+  #wb-entry-overlay #wb-solo-best-record{ font-size:19px !important; }
+  #wb-entry-overlay #wb-leaderboard-rules{ font-size:21px !important; line-height:1.65 !important; padding:12px 16px !important; }
+  #wb-entry-overlay #wb-leaderboard-refresh-btn{ font-size:21px !important; padding:9px 18px !important; }
+  #wb-entry-overlay .wb-lb-sec{ font-size:28px !important; margin:10px 2px 10px; }
+  #wb-entry-overlay .wb-lbc{ padding:12px 16px; border-radius:14px; }
+  #wb-entry-overlay .wb-lbc-rk{ font-size:30px; }
+  #wb-entry-overlay .wb-lbc-nm{ font-size:25px; }
+  #wb-entry-overlay .wb-lbc-dmg{ font-size:28px; margin-left:6px; white-space:nowrap; }
+  #wb-entry-overlay .wb-lbc-l1, #wb-entry-overlay .wb-lbc-l2{ font-size:19px; line-height:1.55; margin-top:6px; color:#e6e0f6; }
+  #wb-entry-overlay .wb-lbc-hb{ font-size:17px; padding:3px 12px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-rk{ font-size:46px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-nm{ font-size:30px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-nm.multi{ font-size:24px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-dmg{ font-size:34px; margin-left:6px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-l1, #wb-entry-overlay .wb-lb-g3 .wb-lbc-l2{ font-size:19px; }
+  #wb-entry-overlay .wb-lb-g2 .wb-lbc-rk, #wb-entry-overlay .wb-lb-g1 .wb-lbc-rk{ font-size:34px; }
+  #wb-entry-overlay .wb-lb-g2 .wb-lbc-nm, #wb-entry-overlay .wb-lb-g1 .wb-lbc-nm{ font-size:28px; }
+  #wb-entry-overlay .wb-lb-g2 .wb-lbc-nm.multi, #wb-entry-overlay .wb-lb-gr .wb-lbc-nm.multi{ font-size:22px; }
+  #wb-entry-overlay .wb-lb-g2 .wb-lbc-dmg, #wb-entry-overlay .wb-lb-g1 .wb-lbc-dmg{ font-size:31px; }
+  #wb-entry-overlay .wb-lb-me-tip{ font-size:23px; }
+  #wb-entry-overlay .wb-lb-more-btn{ font-size:26px; padding:16px 18px; }
+  #wb-entry-overlay .wb-lb-more-hd{ font-size:30px; }
+
+  /* ② 四隻勝利小人(傷害數字左邊) */
+  #wb-entry-overlay .wb-lbc-top{ flex-wrap:wrap; row-gap:2px; }
+  #wb-entry-overlay .wb-lbc-nm{ flex:1 1 4em; }
+  #wb-entry-overlay .wb-lbv-row{ flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:flex-end; justify-content:flex-end; height:58px; pointer-events:none; }
+  #wb-entry-overlay .wb-lbv{ flex:0 0 auto; display:inline-block; box-sizing:border-box; width:66px; height:66px; margin:0 -9px -4px; font-style:normal;
+    background-repeat:no-repeat; background-size:400% 300%; background-position:66.667% 0%; opacity:0; transition:opacity .25s;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); pointer-events:auto; }
+  #wb-entry-overlay .wb-lbv.on{ opacity:1; }
+  #wb-entry-overlay .wb-lbv[data-k="c"]{ width:50px; height:58px; margin:0 -1px; }
+  #wb-entry-overlay .wb-lbv[data-k="c"] img{ width:100%; height:100%; object-fit:contain; object-position:50% 100%; display:block; }
+  #wb-entry-overlay .wb-lbv[data-k="a"], #wb-entry-overlay .wb-lbv[data-k="t"]{ width:46px; height:46px; margin:0 2px 4px; border-radius:50%; overflow:hidden;
+    border:2px solid #e8b860; background:linear-gradient(180deg,#3a2c7a,#191040); }
+  #wb-entry-overlay .wb-lbv[data-k="a"] img{ width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block; }
+  #wb-entry-overlay .wb-lbv[data-k="t"]{ display:inline-flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:#ffe9b0; line-height:1; }
+  /* 前三名(三欄較窄):第一行 獎牌＋名字,第二行 四隻小人＋傷害數字(靠右) */
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-nm{ order:0; flex:1 1 calc(100% - 80px); }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbv-row{ order:2; height:64px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbc-dmg{ order:3; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbv{ width:74px; height:74px; margin:0 -11px -5px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="c"]{ width:56px; height:64px; margin:0 -1px; }
+  #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="a"], #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="t"]{ width:50px; height:50px; margin:0 2px 5px; }
+
+  /* ① 元素龍系列小卡 */
+  #wb-entry-overlay .wb-lu-panel{ padding:22px 24px 24px !important; border-radius:18px !important; border:2px solid rgba(240,190,90,.85) !important;
+    background:linear-gradient(180deg,rgba(30,20,70,.82),rgba(10,8,30,.9)) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,243,207,.2),inset 0 0 0 5px rgba(20,14,52,.5),inset 0 0 0 6px rgba(201,154,58,.4),0 8px 20px rgba(0,0,0,.45); }
+  #wb-entry-overlay .wb-lu-title{ font-size:34px !important; font-weight:900 !important; color:#ffe08a !important; letter-spacing:3px !important;
+    text-shadow:0 2px 0 #1a1040,0 0 3px #1a1040,0 0 10px rgba(255,200,80,.35); margin-bottom:8px !important; }
+  #wb-entry-overlay .wb-lu-desc{ font-size:22px !important; color:#e2dcf4 !important; line-height:1.55 !important; margin-bottom:16px !important; }
+  #wb-entry-overlay #wb-lineup-list{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:14px !important; }
+  #wb-entry-overlay .wb-lu-card{ min-width:0; padding:12px 12px 14px !important; border-radius:16px !important; border-width:2px !important; text-align:center;
+    box-shadow:inset 0 0 0 1px rgba(255,243,207,.12),0 6px 14px rgba(0,0,0,.4); }
+  #wb-entry-overlay .wb-lu-card.is-cur{ border-color:#ffd76a !important; box-shadow:0 0 0 2px rgba(255,215,106,.25),0 0 16px rgba(255,215,106,.45); }
+  #wb-entry-overlay .wb-lu-no{ font-size:22px !important; font-weight:800; color:#cfc6e6 !important; }
+  #wb-entry-overlay .wb-lu-cur{ font-size:19px !important; font-weight:900; padding:3px 12px !important; border-radius:12px !important; background:linear-gradient(180deg,#ffe27a,#f0a020) !important; color:#3a1a00 !important; }
+  #wb-entry-overlay .wb-lu-face{ width:132px; height:132px; max-width:78%; aspect-ratio:1 / 1; margin:2px auto 10px; border-radius:50%; overflow:hidden; box-sizing:border-box;
+    border:3px solid #ffe066; background:#0a0818; }
+  #wb-entry-overlay .wb-lu-face img{ width:100%; height:100%; object-fit:cover; display:block; }
+  #wb-entry-overlay .wb-lu-face.is-emo{ display:flex; align-items:center; justify-content:center; font-size:64px; line-height:1; }
+  #wb-entry-overlay .wb-lu-nm{ font-size:30px !important; font-weight:900 !important; line-height:1.25; letter-spacing:1px; text-shadow:0 2px 0 rgba(0,0,0,.6); }
+  #wb-entry-overlay .wb-lu-sc{ font-size:21px !important; color:#e2dcf4 !important; line-height:1.45; margin-top:4px !important; }
+  #wb-entry-overlay .wb-lu-btn{ font-size:23px !important; padding:9px 0 !important; margin-top:10px !important; border-radius:12px !important; border-width:2px !important; }
+  #wb-entry-overlay .wb-lu-sc span{ display:block; }
+  @media (min-width:1700px){
+    #wb-entry-overlay #wb-lineup-list{ grid-template-columns:repeat(8,minmax(0,1fr)) !important; gap:12px !important; }
+    #wb-entry-overlay .wb-lu-face{ width:118px; height:118px; }
+    #wb-entry-overlay .wb-lu-nm{ font-size:27px !important; letter-spacing:0; }
+    #wb-entry-overlay .wb-lu-sc{ font-size:19px !important; }
+  }
+  /* iPad 橫放等較窄畫面:前三名三欄很窄,小人與傷害數字收一點才排得進同一行 */
+  @media (max-width:1150px) and (min-height:521px){
+    #wb-entry-overlay .wb-lb-g3 .wb-lbc{ padding:12px 8px; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbv-row{ height:48px; margin-right:6px; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbv{ width:54px; height:54px; margin:0 -11px -4px; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="c"]{ width:42px; height:52px; margin:0 -2px; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="a"], #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="t"]{ width:38px; height:38px; margin:0 0 4px; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbc-dmg{ font-size:25px; margin-left:0; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbc-nm{ font-size:27px; }
+    #wb-entry-overlay .wb-lu-face{ width:112px; height:112px; }
+    #wb-entry-overlay .wb-lu-nm{ font-size:26px !important; letter-spacing:0; }
+  }
+  @media (max-width:700px){
+    #wb-entry-overlay #wb-lineup-list{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  }
+  /* 手機橫放(高 ≤520):整頁真實 px 收一級 */
+  @media (orientation:landscape) and (max-height:520px){
+    #wb-entry-overlay .wb-boss-preview .wb-boss-name + div{ font-size:15px !important; }
+    #wb-entry-overlay .wb-boss-stats{ font-size:15px !important; }
+    #wb-entry-overlay .wb-boss-info button{ font-size:15px !important; }
+    #wb-entry-overlay .wb-boss-info [style*="font-size:12px"], #wb-entry-overlay .wb-boss-info [style*="font-size:13px"]{ font-size:13px !important; }
+    #wb-entry-overlay #wb-solo-best-record{ font-size:13px !important; }
+    #wb-entry-overlay #wb-leaderboard-rules{ font-size:14px !important; padding:8px 10px !important; }
+    #wb-entry-overlay #wb-leaderboard-refresh-btn{ font-size:14px !important; padding:6px 12px !important; }
+    #wb-entry-overlay .wb-lb-sec{ font-size:17px !important; margin:6px 2px; }
+    #wb-entry-overlay .wb-lbc{ padding:7px 9px; }
+    #wb-entry-overlay .wb-lbc-rk, #wb-entry-overlay .wb-lb-g2 .wb-lbc-rk, #wb-entry-overlay .wb-lb-g1 .wb-lbc-rk{ font-size:19px; }
+    #wb-entry-overlay .wb-lb-g3 .wb-lbc-rk{ font-size:25px; }
+    #wb-entry-overlay .wb-lbc-nm, #wb-entry-overlay .wb-lb-g2 .wb-lbc-nm, #wb-entry-overlay .wb-lb-g1 .wb-lbc-nm, #wb-entry-overlay .wb-lb-g3 .wb-lbc-nm{ font-size:16px; }
+    #wb-entry-overlay .wb-lbc-nm.multi, #wb-entry-overlay .wb-lb-g3 .wb-lbc-nm.multi, #wb-entry-overlay .wb-lb-g2 .wb-lbc-nm.multi, #wb-entry-overlay .wb-lb-gr .wb-lbc-nm.multi{ font-size:14px; }
+    #wb-entry-overlay .wb-lbc-dmg, #wb-entry-overlay .wb-lb-g2 .wb-lbc-dmg, #wb-entry-overlay .wb-lb-g1 .wb-lbc-dmg, #wb-entry-overlay .wb-lb-g3 .wb-lbc-dmg{ font-size:18px; }
+    #wb-entry-overlay .wb-lbc-l1, #wb-entry-overlay .wb-lbc-l2,
+    #wb-entry-overlay .wb-lb-g3 .wb-lbc-l1, #wb-entry-overlay .wb-lb-g3 .wb-lbc-l2{ font-size:13px; margin-top:3px; }
+    #wb-entry-overlay .wb-lbc-hb{ font-size:12px; padding:1px 7px; }
+    #wb-entry-overlay .wb-lb-me-tip{ font-size:15px; }
+    #wb-entry-overlay .wb-lb-more-btn{ font-size:17px; padding:9px 12px; }
+    #wb-entry-overlay .wb-lb-more-hd{ font-size:18px; }
+    #wb-entry-overlay .wb-lbv-row, #wb-entry-overlay .wb-lb-g3 .wb-lbv-row{ height:38px; }
+    #wb-entry-overlay .wb-lbv, #wb-entry-overlay .wb-lb-g3 .wb-lbv{ width:44px; height:44px; margin:0 -7px -3px; }
+    #wb-entry-overlay .wb-lbv[data-k="c"], #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="c"]{ width:33px; height:38px; margin:0 -1px; }
+    #wb-entry-overlay .wb-lbv[data-k="a"], #wb-entry-overlay .wb-lbv[data-k="t"],
+    #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="a"], #wb-entry-overlay .wb-lb-g3 .wb-lbv[data-k="t"]{ width:30px; height:30px; margin:0 1px 3px; border-width:1.5px; }
+    #wb-entry-overlay .wb-lbv[data-k="t"]{ font-size:15px; }
+    #wb-entry-overlay .wb-lu-panel{ padding:12px 12px 14px !important; }
+    #wb-entry-overlay .wb-lu-title{ font-size:20px !important; letter-spacing:1px !important; }
+    #wb-entry-overlay .wb-lu-desc{ font-size:14px !important; margin-bottom:10px !important; }
+    #wb-entry-overlay #wb-lineup-list{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:8px !important; }
+    #wb-entry-overlay .wb-lu-card{ padding:7px 6px 8px !important; border-radius:12px !important; }
+    #wb-entry-overlay .wb-lu-no{ font-size:13px !important; }
+    #wb-entry-overlay .wb-lu-cur{ font-size:12px !important; padding:1px 7px !important; }
+    #wb-entry-overlay .wb-lu-face{ width:72px; height:72px; margin:0 auto 5px; border-width:2px; }
+    #wb-entry-overlay .wb-lu-face.is-emo{ font-size:36px; }
+    #wb-entry-overlay .wb-lu-nm{ font-size:17px !important; letter-spacing:0; }
+    #wb-entry-overlay .wb-lu-sc{ font-size:13px !important; }
+    #wb-entry-overlay .wb-lu-btn{ font-size:14px !important; padding:5px 0 !important; margin-top:6px !important; }
   }
 </style>
