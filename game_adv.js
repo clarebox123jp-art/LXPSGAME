@@ -23819,6 +23819,7 @@ const ADMIN_ALL_HEROES = [
   function _u12(){ return String(W._gUserId || '').slice(0, 12); }
   W._lxpsHLReady = function(){ return !!(W._lxpsHLMem && W._lxpsHLMem.uid12 && W._lxpsHLMem.uid12 === _u12() && typeof W._lxpsHeroLedgerAcq === 'function'); };
   W._lxpsHLHydrate = function(data){
+    try{ if(typeof W._lxpsRewardTitlesHydrate === 'function') W._lxpsRewardTitlesHydrate(data); }catch(_){}   // ★ v5.775.0 英雄來源標註:老師獎勵名目小表(只放記憶體)
     try{
       if(typeof W._lxpsHeroLedgerMerge !== 'function') return;
       var u = _u12(); if(!u) return;
@@ -23838,7 +23839,7 @@ const ADMIN_ALL_HEROES = [
       _lastFoldRaw = null;
     }catch(e){ console.warn('[永久擁有證明] 載入例外', e); }
   };
-  W._lxpsHLReset = function(){ W._lxpsHLMem = null; _lastFoldRaw = null; };
+  W._lxpsHLReset = function(){ W._lxpsHLMem = null; _lastFoldRaw = null; W._lxpsRwMem = null; };
   W._lxpsHLRecordAcq = function(name, src){
     try{
       if(!name || !W._lxpsHLReady()) return;
@@ -67906,7 +67907,9 @@ window._openDisownRequest = async function(){
     var cat = (_initial.indexOf(nm) >= 0) ? 'initial' : (_cloudSelf(nm) ? 'known' : 'pollution');
     return { name: nm, lv: _lvOf(nm), ssr: (_ssrSet && _ssrSet.has(nm)), cat: cat };
   });
-  var _catRank = { pollution: 0, known: 1, initial: 2 };
+  /* ★ v5.775.0 老師 12-12 裁定:早期紀錄不足的英雄照常使用、不列入建議收回 ⇒ 不算「來源不明」(不標紅、不被一鍵勾選);學生仍可自己勾選申請移除 */
+  try{ if(typeof window._lxpsHeroOrigin === 'function') _rows.forEach(function(r){ if(r.cat !== 'pollution') return; var o = window._lxpsHeroOrigin(r.name); if(o && o.cat === 'early') r.cat = 'early'; }); }catch(_){}
+  var _catRank = { pollution: 0, early: 1, known: 2, initial: 3 };
   _rows.sort(function(a, b){ if(_catRank[a.cat] !== _catRank[b.cat]) return _catRank[a.cat] - _catRank[b.cat]; return (b.lv || 0) - (a.lv || 0); });
   var _polCount = _rows.filter(function(r){ return r.cat === 'pollution'; }).length;
 
@@ -67914,6 +67917,15 @@ window._openDisownRequest = async function(){
     if(cat === 'initial') return '<span style="color:#88dd99;font-weight:700;">🎒 初始角色</span>';
     if(cat === 'known')   return '<span style="color:#7fd0b8;font-weight:600;">✅ 有取得紀錄</span>';
     return '<span style="color:#ff7777;font-weight:800;">⚠ 來源不明</span>';
+  };
+  /* ★ v5.775.0 英雄來源標註:申請移除時每隻都列出「來源證據」(跟圖鑑同一套判定),不是只憑記憶勾。
+   *   有自己取得紀錄的另外提醒一句;早期紀錄不足的寫明可以正常使用(要不要申請移除由學生自己決定)。分類 r.cat(一鍵勾選用)不動。 */
+  var _ogBadge = function(r){
+    var o = null; try{ o = (typeof window._lxpsHeroOrigin === 'function') ? window._lxpsHeroOrigin(r.name) : null; }catch(_){ o = null; }
+    if(!o || !o.label) return _catBadge(r.cat);
+    var col = (o.cat === 'legit' || o.cat === 'teacher' || o.cat === 'self') ? '#7fd0b8' : (o.cat === 'early' ? '#cfe0d6' : '#ffb066');
+    var tip = (o.cat === 'legit') ? ' <span style="color:#ffcf7a;">← 這隻有你自己的取得紀錄</span>' : '';
+    return '<span style="color:' + col + ';font-weight:700;">' + _esc(o.label) + (o.date ? ' ・ ' + _esc(o.date) : '') + '</span>' + tip;
   };
   var _histWarn = (!Array.isArray(_hist)) ? '<div style="font-size:12.5px;color:#ffcc66;background:rgba(80,60,20,0.4);border:1px solid rgba(255,200,100,0.4);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.6;">⚠ 目前讀不到你的取得紀錄(網路或雲端),「來源」標示可能不準。建議稍後再試,或只勾你「確定不是自己的」英雄。</div>' : '';
 
@@ -67925,7 +67937,7 @@ window._openDisownRequest = async function(){
         + '<span style="font-size:15px;color:#ffe;font-weight:700;">' + _esc(r.name) + '</span>'
         + (r.ssr ? ' <span style="background:#ffcc44;color:#1a1018;font-weight:800;font-size:10px;padding:1px 5px;border-radius:4px;">SSR</span>' : '')
         + ' <span style="font-size:12px;color:#9bd;">Lv.' + r.lv + '</span>'
-        + '<br><span style="font-size:12.5px;">' + _catBadge(r.cat) + '</span>'
+        + '<br><span style="font-size:12.5px;">' + _ogBadge(r) + '</span>'
       + '</span>'
     + '</label>';
   }).join('');

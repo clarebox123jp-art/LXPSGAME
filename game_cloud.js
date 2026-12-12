@@ -4725,6 +4725,65 @@
                        tDiff: cnt(function(x){ return x.tDiff.length; }), kDiff: cnt(function(x){ return x.kDiff.length; }), urBad: cnt(function(x){ return x.urBad.length; }) } };
   };
   // ════════════════════════════════════════════════════════════════════════
+  // ★★ v5.775.0 🔎 英雄來源重掃(老師 12-12「重新掃描全校每一位學生所有英雄的持有來源」)★★
+  //   唯讀:只讀每位學生的主檔 1 次,不寫任何資料。判定與學生圖鑑同一套(_lxpsHeroOriginsFromDoc,在 game_battle.js)。
+  //   產出:各來源數量、「紀錄不足(早期取得)」名單、「查無紀錄/等老師確認」名單、
+  //         「有來自別人帳號的線索」名單(= 清理備份或解鎖紀錄裡留有別人帳號的紀錄,而且這隻沒有自己的正規取得紀錄)。
+  //   ★ 最後一份只是線索,不是認定;要不要收回一律等老師看過名單再決定。早期紀錄不足的照常使用、不列入建議收回(老師 12-12 裁定)。
+  window._gmHeroOriginScanAll = async function(onProgress){
+    if(!_fbDb) throw new Error('雲端尚未就緒');
+    if(typeof window._lxpsHeroOriginsFromDoc !== 'function') throw new Error('來源判定還沒載入,請重新整理');
+    var ps = await getDocs(collection(_fbDb, 'players'));
+    var RO = window._STUDENT_ROSTER || {};
+    var rar = function(n){ try{ return (typeof window._getHeroRarity === 'function') ? (window._getHeroRarity(n) || '') : ''; }catch(_){ return ''; } };
+    var P = window._PROTAG_HERO_NAME;
+    var all = []; ps.forEach(function(s){ all.push({ uid: s.id, d: s.data() || {} }); });
+    var out = [], cats = {}, codes = {}, nHero = 0, nNoLedger = 0, done = 0, skipped = 0;
+    all.forEach(function(p){
+      done++;
+      try{
+        var d = p.d, u12 = String(p.uid).slice(0, 12);
+        var list = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : null;
+        if(!list){ try{ var q = JSON.parse(d.unlockedHeroes_s || 'null'); if(Array.isArray(q)) list = q; }catch(_){} }
+        var ro = RO[String(d.email || '').toLowerCase()] || null;
+        if(!list || !list.length || !ro){ skipped++; return; }   // 只掃名冊上的學生(老師/測試帳號不列)
+        var og = window._lxpsHeroOriginsFromDoc(d, p.uid, list);
+        // 清理備份裡被移除的「別人帳號」紀錄 ⇒ 哪幾隻曾經帶著別人的紀錄
+        var fb = {};
+        try{
+          var bk = (typeof d._pollutionStripBackup_s === 'string') ? (JSON.parse(d._pollutionStripBackup_s) || []) : [];
+          (Array.isArray(bk) ? bk : []).forEach(function(b){
+            var rm = (b && b.removed) || {};
+            Object.keys(rm).forEach(function(sk){ var g = rm[sk] || {}; Object.keys(g).forEach(function(k){
+              if(!/hero/i.test(k)) return;
+              (Array.isArray(g[k]) ? g[k] : []).forEach(function(e){ if(e && e.name && String(e.uid || '').slice(0, 12) !== u12) fb[e.name] = 1; });
+            }); });
+          });
+        }catch(_){}
+        var row = { cls: ro.class || '', seat: ro.seatNo || '', name: ro.fullName || '', n: 0, noLedger: false, early: [], none: [], pend: [], clue: [], byCat: {} };
+        list.forEach(function(n){
+          if(!n || n === P) return;
+          var o = og[n]; if(!o) return;
+          nHero++; row.n++;
+          cats[o.cat] = (cats[o.cat] || 0) + 1; row.byCat[o.cat] = (row.byCat[o.cat] || 0) + 1;
+          var ck = o.cat === 'legit' ? o.icon + ' ' + String(o.text).replace(/[::(（].*$/, '') : o.label; codes[ck] = (codes[ck] || 0) + 1;
+          if(o.noLedger) row.noLedger = true;
+          var it = { name: n, r: rar(n), lv: +((d.heroLevels || {})[n]) || 1, seenAt: +o.seenAt || 0 };
+          var weak = (o.cat === 'early' || o.cat === 'none' || o.cat === 'pend');
+          if(weak && (o.foreignHist || fb[n])){ row.clue.push(it); cats.clue = (cats.clue || 0) + 1; }
+          if(o.cat === 'early') row.early.push(it);
+          else if(o.cat === 'none') row.none.push(it);
+          else if(o.cat === 'pend') row.pend.push(it);
+        });
+        if(row.noLedger) nNoLedger++;
+        out.push(row);
+      }catch(_e){ skipped++; }
+      try{ if(onProgress && done % 40 === 0) onProgress(done, all.length); }catch(_){}
+    });
+    out.sort(function(a, b){ return String(a.cls).localeCompare(String(b.cls), 'zh-Hant') || ((+a.seat || 0) - (+b.seat || 0)); });
+    return { at: Date.now(), total: out.length, docs: all.length, skipped: skipped, heroes: nHero, noLedger: nNoLedger, cats: cats, codes: codes, students: out };
+  };
+  // ════════════════════════════════════════════════════════════════════════
   // ★★ v5.715.0 根治第 1 階段「影子權狀」(資產保險箱;學生回報主管・老師 12-11「接著做」)★★
   //   雲端新開 vault/{uid}(不在學生存檔裡),每位學生一份:
   //     h:{英雄名:{r,cat,src,ref,at,v,by,lid,gone?}}  t:{至寶代號:{...}}  k:{券編號:{it,used,...}}

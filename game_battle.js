@@ -80442,6 +80442,191 @@ function _lxpsUnlockSourceLabel(source){
   return { icon:'📦', text:'已取得' };
 }
 
+/* ════════════════════════════════════════════════════════════════════
+ * ★★ v5.775.0 英雄來源標註(老師 2026-12-12「圖鑑圖片最下方標註來源更完整…有證據地確認該角色是否真的屬於自己」)
+ *   原本來源列只讀這台裝置的解鎖紀錄(最多 200 筆)⇒ 換裝置/較早取得的一律「來源不明」,學生只能憑記憶。
+ *   改成「雲端證據優先」:永久擁有證明(heroOwnLedger_s)+ 解鎖紀錄(替換前後、老師理由)+ 老師獎勵名目。
+ *   ・純函式 _lxpsHeroOriginFrom(name, led, hist, rw, opt):學生端圖鑑、救援/刪除申請、GM 審核、GM 全校重掃 共用同一套判定。
+ *   ・分類 cat:legit(正規來源)/ teacher(老師確認保留)/ self(學生自己確認)/ early(早期紀錄不足)/ pend(等老師確認)/ none(查無)
+ *   ・老師 12-12 裁定:early 完全照常使用、不鎖不收、不列入建議收回;「沒紀錄」絕不標成「別人的」。
+ *     「確認來自別人」只由 GM 重掃 + 老師確認產生(opt.foreignConfirmed),學生端自己算不出來也不顯示。
+ *   ・存檔零新增:不寫任何新欄位、不放圖;只讀既有證據。
+ * ════════════════════════════════════════════════════════════════════ */
+(function(){
+  var W = window;
+  var SOFT = { migration_seal:1, legacy_grandfather:1, legacy_owned:1, seen:1, slot_recover:1 };
+  var SELF = { player_confirmed:1, audit_verified:1 };
+  var TICKET = {
+    ticket_ur_pick:'UR 自選召喚卷', ticket_ssr_pick:'SSR 自選召喚卷', ticket_sr_pick:'SR 自選召喚卷',
+    ticket_ur:'UR 召喚卷', ticket_ssr:'SSR 召喚卷', ticket_sr:'SR 召喚卷'
+  };
+  var SWAP = { ticket_ur_swap:'UR 替換卷', ticket_ssr_swap:'SSR 替換卷', ticket_sr_swap:'SR 替換卷' };
+  var STAGE = {
+    maokong_50pct:'貓空', darkorb_5pct:'暗黑寶珠', japan_boss_5pct:'日本 BOSS', yamata_miko_5pct:'八岐大蛇',
+    egypt_boss_clear:'埃及 BOSS', china_boss_s15pct:'九州 BOSS'
+  };
+  var CLEAR = {
+    china_cn2_era_clear:'九州通關獎勵', china_cn2_all_clear:'九州全通關獎勵', china_all_clear:'九州全通關獎勵',
+    twi_legend_clear:'部族傳說通關獎勵'
+  };
+  function _d(at){ at = +at || 0; if(!at) return ''; var x = new Date(at); return x.getFullYear() + '/' + (x.getMonth() + 1) + '/' + x.getDate(); }
+  // 老師名目給學生看之前先過濾:內部用語(系統/稽核/誤判…)一律不外露,改成中性說法
+  function _cleanTitle(s){
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if(!s) return '';
+    if(/[汙污]染|誤判|回收|稽核|audit|pollut|系統|救援|復原|uid|帳號/i.test(s)) return '';
+    return s.length > 22 ? s.slice(0, 22) + '…' : s;
+  }
+  function _mk(cat, code, icon, text, at, extra){
+    var o = { cat:cat, code:code, icon:icon, text:text, at:(+at || 0), date:_d(at), label:icon + ' ' + text };
+    if(extra) for(var k in extra) o[k] = extra[k];
+    return o;
+  }
+  function _bySource(src, at, rec, rw, name){
+    var s = String(src || '').toLowerCase();
+    if(!s) return null;
+    if(s === 'protagonist') return _mk('legit', s, '🌟', '你的主角', 0);
+    if(s === 'initial') return _mk('legit', s, '🎒', '一開始就有的夥伴', 0);
+    if(s.indexOf('mainstory') >= 0) return _mk('legit', s, '📖', '主線故事加入的夥伴', at);
+    if(s === 'student_designer' || s.indexOf('designer') >= 0) return _mk('legit', s, '✏️', '你設計的英雄', at);
+    if(SWAP[s]){
+      var from = rec && rec.swapFrom ? String(rec.swapFrom) : '';
+      return _mk('legit', s, '🔁', '用「' + SWAP[s] + '」換來的' + (from ? '(原本是' + from + ')' : ''), at, { swapFrom: from });
+    }
+    if(TICKET[s]) return _mk('legit', s, '🎫', '用「' + TICKET[s] + '」抽到的', at);
+    if(s.indexOf('cst_pick') === 0) return _mk('legit', s, '🎫', '用「命星自選」選到的', at);
+    if(s.indexOf('ticket') >= 0 || s.indexOf('shard') >= 0 || s.indexOf('synth') >= 0 || s.indexOf('soul') >= 0)
+      return _mk('legit', s, '🎫', (s.indexOf('pick') >= 0 ? '用自選召喚卷選到的' : '用召喚卷抽到的'), at);
+    if(s.indexOf('summon') >= 0) return _mk('legit', s, '🌌', '召喚星空抽到的', at);
+    if(STAGE[s]) return _mk('legit', s, '🗺', '打關卡幸運獲得:' + STAGE[s], at);
+    if(CLEAR[s]) return _mk('legit', s, '🏅', CLEAR[s], at);
+    if(s === 'event_quest' || s.indexOf('quiz') >= 0 || s.indexOf('quest') >= 0) return _mk('legit', s, '📝', '答題任務獎勵', at);
+    if(s.indexOf('wb_') >= 0 || s.indexOf('rank') >= 0 || s.indexOf('worldboss') >= 0 || s.indexOf('dragon') >= 0) return _mk('legit', s, '🏆', '龍王戰排名獎勵', at);
+    if(s === 'arena_shop' || s.indexOf('shop') >= 0 || s.indexOf('arena') >= 0 || s.indexOf('exchange') >= 0) return _mk('legit', s, '🛒', '鬥技商店換到的', at);
+    if(s.indexOf('maokong') >= 0 || s.indexOf('darkorb') >= 0 || s.indexOf('boss') >= 0 || s.indexOf('clear') >= 0
+       || s.indexOf('egypt') >= 0 || s.indexOf('yamata') >= 0 || s.indexOf('miko') >= 0 || s.indexOf('king') >= 0)
+      return _mk('legit', s, '🗺', '打關卡獲得', at);
+    if(s === 'pollution_attrib') return _mk('teacher', s, '✅', '老師確認過,是你的', at);
+    if(s === 'admin_restore' || s === 'audit_auto_restored' || s.indexOf('restore') >= 0) return _mk('teacher', s, '🎁', '老師幫你補回來的', at);
+    if(s.indexOf('admin') >= 0 || s.indexOf('grant') >= 0 || s.indexOf('compensat') >= 0 || s.indexOf('apology') >= 0
+       || s.indexOf('gm_') === 0 || s.indexOf('member') >= 0 || s.indexOf('profile') >= 0){
+      // 老師發放:名目優先用獎勵紀錄(rw),其次用這筆解鎖紀錄的理由
+      var title = '';
+      try{
+        var r = rw && rw[name];
+        if(r && r.title) title = _cleanTitle(r.title);
+        if(!title && rec && rec.reason) title = _cleanTitle(rec.reason);
+      }catch(_){}
+      return _mk('legit', s, '🎁', '老師發的獎勵' + (title ? ':' + title : ''), at, { title: title });
+    }
+    if(s.indexOf('gift') >= 0) return _mk('legit', s, '💝', '好友送的', at);
+    return null;
+  }
+  /* 純函式:
+   *   led  = 永久擁有證明這隻的條目 {f,fs,l,ls,w,ws,r,rs}(可為 null)
+   *   hist = 這隻英雄「自己帳號」的解鎖紀錄陣列(已濾掉別人 uid;可為空)
+   *   rw   = { 英雄名:{title, at} } 老師獎勵名目(可為 null)
+   *   opt  = { story:'protagonist'|'mainstory_clear'|'', designer:bool, initial:bool, foreignConfirmed:bool } */
+  W._lxpsHeroOriginFrom = function(name, led, hist, rw, opt){
+    opt = opt || {}; hist = Array.isArray(hist) ? hist : []; led = (led && typeof led === 'object') ? led : null;
+    // 老師在重掃名單上確認「來自別人」才會有(第 4 批才接;這裡先留判定位)
+    if(opt.foreignConfirmed) return _mk('foreign', 'foreign_confirmed', '⚠️', '老師查過:這隻是存檔出錯時從別人那裡來的(建議還回去)', 0);
+    if(opt.story) return _bySource(opt.story, 0, null, rw, name);
+    if(opt.designer) return _bySource('student_designer', 0, null, rw, name);
+    // 1) 真正的取得紀錄(強證據):解鎖紀錄最新一筆「不是軟證據、不是移除」的
+    var real = null, selfAt = 0;
+    hist.forEach(function(e){
+      if(!e) return; var s = String(e.source || '');
+      if(s === 'admin_delete' || s === 'audit_error_recovered') return;
+      if(SELF[s]){ if((+e.at || 0) > selfAt) selfAt = +e.at || 0; return; }
+      if(SOFT[s] || s === 'pend' || s === 'unlock' || s === 'other' || s === 'history' || !s) return;
+      if(!real || (+e.at || 0) > (+real.at || 0)) real = e;
+    });
+    // 永久擁有證明較新(或解鎖紀錄已被擠掉)⇒ 以證明為準;兩邊同一來源時保留解鎖紀錄的細節(替換前是誰、老師理由)
+    var lsrc = led ? String(led.ls || led.fs || '') : '', lat = led ? (+led.l || +led.f || 0) : 0;
+    if(lsrc && !SOFT[lsrc] && !SELF[lsrc] && lsrc !== 'pend'){
+      if(!real || (lat > (+real.at || 0) + 60000 && String(real.source || '') !== lsrc)) real = { source: lsrc, at: lat };
+    }
+    if(real){
+      var o = _bySource(real.source, real.at, real, rw, name);
+      if(o) return o;
+      return _mk('legit', String(real.source || ''), '📦', '已取得', real.at);
+    }
+    if(opt.initial) return _bySource('initial', 0, null, rw, name);
+    // 2) 老師獎勵紀錄裡有這隻(取得紀錄被擠掉時的後備)
+    try{ if(rw && rw[name]) return _bySource('admin_grant', rw[name].at, null, rw, name); }catch(_){}
+    // 3) 軟證據
+    var ws = led ? String(led.ws || '') : '', wat = led ? (+led.w || 0) : 0;
+    if(selfAt || SELF[ws]) return _mk('self', 'player_confirmed', '✅', '你確認過是你的', selfAt || wat);
+    if(ws === 'pend') return _mk('pend', 'pend', '⏳', '還查不到取得紀錄,等老師確認', wat);
+    if(SOFT[ws]) return _mk('early', ws, '📦', '很早以前就有的(當時還沒有紀錄)・可以正常使用', 0, { seenAt: wat });
+    return _mk('none', '', '❓', '查不到取得紀錄・請找老師確認', 0);
+  };
+  // 老師獎勵名目:登入載入存檔時整理一次(只留 英雄名→名目/時間 的小表,放記憶體,不存檔)
+  W._lxpsRewardTitlesFromDoc = function(d){
+    var m = {};
+    try{
+      var h = null;
+      try{ if(d && typeof d._compensationHistory_s === 'string' && d._compensationHistory_s) h = JSON.parse(d._compensationHistory_s); }catch(_){ h = null; }
+      if(!Array.isArray(h)) h = (d && Array.isArray(d._compensationHistory)) ? d._compensationHistory : [];
+      h.forEach(function(e){
+        if(!e || !Array.isArray(e.heroes)) return;
+        e.heroes.forEach(function(n){ if(n && (!m[n] || (+e.at || 0) > (+m[n].at || 0))) m[n] = { title: String(e.reason || '').slice(0, 80), at: +e.at || 0 }; });
+      });
+    }catch(_){}
+    return m;
+  };
+  W._lxpsRewardTitlesHydrate = function(d){
+    try{ var u = String(W._gUserId || '').slice(0, 12); if(!u) return; W._lxpsRwMem = { uid12: u, m: W._lxpsRewardTitlesFromDoc(d) }; }catch(_){}
+  };
+  // 學生端:這個帳號現在這隻英雄的來源(圖鑑、救援/刪除申請共用)
+  W._lxpsHeroOrigin = function(name){
+    try{
+      var u = String(W._gUserId || '').slice(0, 12);
+      var opt = {};
+      try{ if(typeof W._lxpsStoryOwnedSource === 'function') opt.story = W._lxpsStoryOwnedSource(name) || ''; }catch(_){}
+      try{ opt.designer = !!(W._fbUser && W._fbUser.email && typeof W._lxpsIsOwnDesignerHero === 'function' && W._lxpsIsOwnDesignerHero(W._fbUser.email, name)); }catch(_){}
+      try{ opt.initial = (W._ARENA_INITIAL_HEROES || []).indexOf(name) >= 0; }catch(_){}
+      var hist = [];
+      try{
+        var raw = localStorage.getItem('adv_hero_unlock_history'); var all = raw ? JSON.parse(raw) : [];
+        if(Array.isArray(all)) hist = all.filter(function(e){ if(!e || e.name !== name) return false; var eu = String(e.uid || ''); return !eu || eu.slice(0, 12) === u; });
+      }catch(_){ hist = []; }
+      var led = null;
+      try{ if(typeof W._lxpsHLReady === 'function' && W._lxpsHLReady()) led = (W._lxpsHLMem.L && W._lxpsHLMem.L.h && W._lxpsHLMem.L.h[name]) || null; }catch(_){}
+      var rw = (W._lxpsRwMem && W._lxpsRwMem.uid12 === u) ? W._lxpsRwMem.m : null;
+      return W._lxpsHeroOriginFrom(name, led, hist, rw, opt);
+    }catch(_e){ return { cat:'none', code:'', icon:'❓', text:'查不到取得紀錄・請找老師確認', at:0, date:'', label:'❓ 查不到取得紀錄・請找老師確認' }; }
+  };
+  // GM 端:從某位學生的主檔資料算每隻英雄的來源(全校重掃、審核頁共用;唯讀)
+  W._lxpsHeroOriginsFromDoc = function(d, uid, names){
+    var out = {};
+    try{
+      var u = String(uid || '').slice(0, 12);
+      var L = null; try{ L = (typeof W._lxpsHeroLedgerParse === 'function') ? W._lxpsHeroLedgerParse(d && d.heroOwnLedger_s) : null; }catch(_){ L = null; }
+      if(!L){ try{ var p = JSON.parse((d && d.heroOwnLedger_s) || 'null'); if(p && p.h) L = p; }catch(_){} }
+      var H = null; try{ if(d && typeof d._heroUnlockHistory_s === 'string' && d._heroUnlockHistory_s) H = JSON.parse(d._heroUnlockHistory_s); }catch(_){ H = null; }
+      if(!Array.isArray(H)) H = (d && Array.isArray(d._heroUnlockHistory)) ? d._heroUnlockHistory : [];
+      var rw = W._lxpsRewardTitlesFromDoc(d);
+      var by = {}, foreign = {};
+      H.forEach(function(e){
+        if(!e || !e.name) return; var eu = String(e.uid || '');
+        if(eu && eu.slice(0, 12) !== u){ if(String(e.source || '') !== 'admin_delete') foreign[e.name] = (foreign[e.name] || 0) + 1; return; }
+        (by[e.name] = by[e.name] || []).push(e);
+      });
+      var init = W._ARENA_INITIAL_HEROES || [];
+      (Array.isArray(names) ? names : (d && Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : [])).forEach(function(n){
+        if(!n) return;
+        var o = W._lxpsHeroOriginFrom(n, L && L.h ? L.h[n] : null, by[n] || [], rw, { initial: init.indexOf(n) >= 0 });
+        if(foreign[n]) o.foreignHist = foreign[n];   // 解鎖紀錄裡留有別人帳號的紀錄筆數(只是線索,不等於確認)
+        o.noLedger = !(L && L.h && Object.keys(L.h).length);
+        out[n] = o;
+      });
+    }catch(_){}
+    return out;
+  };
+})();
+
 // 讀本地解鎖紀錄,判定某英雄的來源狀態:initial(初始8)/confirmed(已自確認)/known(有自己合法紀錄)/pollution(查無=來源不明)
 function _lxpsGetHeroUnlockInfo(name){
   /* ★★ v4.87.0 需求1 —— 主角 / 主線劇情夥伴一律早退成 cat:'known'(不是 pollution)。
@@ -81698,6 +81883,18 @@ function _codexUnlockBarHtml(type, key, compact){
   else { _label = '❓ 來源不明·請自行確認'; _color = '#ffb066'; }                                    // ★ v3.17.5 查無任何紀錄
 
   var _suspicious = (info.cat === 'pollution');
+  /* ★ v5.775.0 英雄來源標註:英雄的標籤文字改由「雲端證據優先」的 _lxpsHeroOrigin 決定(至寶照舊)。
+   *   early(早期紀錄不足)= 照常使用,不標紅、不說是別人的;只有完全查無(none)/等老師確認(pend)才維持提醒色。
+   *   下面三顆快捷鈕的顯示條件(info.cat === 'pollution')一律不動 ⇒ 申請刪除/救回的流程零改變。 */
+  var _og = null;
+  if(type === 'hero'){ try{ _og = (typeof window._lxpsHeroOrigin === 'function') ? window._lxpsHeroOrigin(key) : null; }catch(_){ _og = null; } }
+  if(_og && _og.label){
+    _label = _og.label; _timeStr = _og.date || '';
+    if(_og.cat === 'legit' || _og.cat === 'teacher' || _og.cat === 'self'){ _color = '#9be0b0'; _suspicious = false; }
+    else if(_og.cat === 'early'){ _color = '#cfe0d6'; _suspicious = false; }
+    else if(_og.cat === 'foreign'){ _color = '#ff9a8a'; _suspicious = true; }
+    else { _color = '#ffb066'; _suspicious = true; }
+  }
   var _bg = _suspicious ? 'rgba(120,20,20,0.82)' : 'rgba(10,20,16,0.82)';
   var _bd = _suspicious ? 'rgba(255,120,120,0.55)' : 'rgba(120,200,160,0.4)';
   var _pad = compact ? '14px 18px' : '10px 14px';
