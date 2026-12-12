@@ -1,9 +1,9 @@
 {
 "_comment": "LXPSGAME 完整下載素材總表。由 tools/check_asset_manifest.py --fix 從 repo 自動產生,不可手寫。files = repo 根目錄＋avatar_parts/、cast/、cast_expr/、chibi/、chibiw/、fx/、items/、sfx2/、ui/、voice/(含子資料夾;不含 minigame/、walk/、muzha/;底線或點開頭的不列),同一張圖有 webp/jpg/png 多種格式時只列一種(webp > jpg > png),totalBytes 為其總大小;minigame = minigame/img 與 minigame/audio 全部檔名(相對 minigame/),供「完整下載小遊戲」補齊題圖(網址由小遊戲 mgPicUrl 組)。新增或刪除素材後請重跑 python tools/check_asset_manifest.py --fix --ver 版號,與程式同一批上傳。",
-"generatedFor": "v5.773.0",
+"generatedFor": "v5.774.0",
 "generatedAt": "2026-12-12",
-"count": 3054,
-"totalBytes": 631519987,
+"count": 3055,
+"totalBytes": 631527865,
 "files": [
 "101大樓BOSS.webp",
 "2-1傳送.mp3",
@@ -1172,6 +1172,7 @@
 "items/item_ice_shard.webp",
 "items/item_kyuubi_fur.webp",
 "items/item_mystic_leaf.webp",
+"items/item_mz_reset_potion.webp",
 "items/item_oni_arm_bone.webp",
 "items/item_oni_sake_cup.webp",
 "items/item_pet_food_adv.webp",
@@ -3060,7 +3061,7 @@
 "龍的普攻.mp3",
 "龜山島.webp"
 ],
-"minigameCount": 2432,
+"minigameCount": 2434,
 "minigame": [
 "audio/island_act.m4a",
 "audio/island_beach.m4a",
@@ -4737,6 +4738,8 @@
 "img/island_pet_spoonbill_walk.webp",
 "img/island_pet_swallowtail_sleep.webp",
 "img/island_pet_swallowtail_walk.webp",
+"img/island_pet_tank_back.webp",
+"img/island_pet_tank_front.webp",
 "img/island_pet_tortoise_sleep.webp",
 "img/island_pet_tortoise_walk.webp",
 "img/island_pet_treefrog_sleep.webp",

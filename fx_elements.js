@@ -94,5 +94,33 @@
   if(st.para){const n=[3,2,1][Q];ctx.strokeStyle='#fff15a';ctx.lineWidth=2;for(let i=0;i<n;i++){const k=Math.floor(t*4)+i*17,a=(Math.sin(k*12.9)*43758.5)%1,bx=x+(a-.5)*w,by=y-h*(.25+Math.abs((Math.sin(k*7.3)*1e3)%1)*.6);ctx.beginPath();ctx.moveTo(bx-6,by-5);ctx.lineTo(bx,by);ctx.lineTo(bx-3,by+2);ctx.lineTo(bx+6,by+7);ctx.stroke()}}
   ctx.restore()}
  function clear(){P.length=0;C.length=0}
- window.FXE={setQ,hit,chain,status,step,draw,clear,get n(){return P.length+C.length}};
+ /* ── 環境特效（老師 12-12「迷宮的水池區增加荒島水區的波光視覺特效。空中增加荒島的風吹草視覺特效」）──
+  *  畫法照荒島 islAmb(minigame_index.html islAmbTick)：水面十字星光用 sin^6 一閃一閃＋隨風慢慢漂；空中是白色風紋＋細草＋飄葉。
+  *  不綁遊戲：glints 只吃「水格清單」，wind 只吃「畫面矩形」與可選的 ok(x,y)(回傳 false 的位置不畫，例如地圖外的黑邊)。
+  *  FXE.glints(ctx,cells,S,t,opt)  cells=[[格左上x,格左上y,顆數,亂數種子],...]、S 格子邊長、t 秒；opt.wind 風力倍數(預設 1)、opt.ok(x,y) 回傳 false 的位置不畫
+  *  FXE.wind(ctx,dt,t,view,opt)    view={x,y,w,h} 世界座標的畫面範圍；opt.n 顆數、opt.wind 風力、opt.ok(x,y)
+  *  FXE.ambClear()                 清空風的粒子(換關卡時) */
+ const hs=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)};
+ function glints(ctx,cells,S,t,opt){if(!cells.length)return;const wind=(opt&&opt.wind)||1;ctx.save();ctx.strokeStyle='#ffffff';ctx.fillStyle='#ffffff';ctx.lineWidth=1.6;ctx.lineCap='round';
+  for(const c of cells){const X=c[0],Y=c[1],n=c[2],sd=c[3]|0;for(let j=0;j<n;j++){const h=hs(sd,j+1),ph=(h%628)/100,sp=1.6+((h>>>10)%14)/10;let a=Math.sin(t*sp+ph);if(a<=.35)continue;a=a*a*a;a=a*a;
+    const px=6+((h>>>4)%Math.max(1,S-12)),py=6+((h>>>14)%Math.max(1,S-12)),cx=X+(((px+t*9*wind)%S)+S)%S,cy=Y+py;if(opt&&opt.ok&&!opt.ok(cx,cy))continue;const len=(2.6+((h>>>20)%30)/10)*(.6+a)*(1+.3*(wind-1));
+    ctx.globalAlpha=a*.95;ctx.beginPath();ctx.moveTo(cx-len,cy);ctx.lineTo(cx+len,cy);ctx.moveTo(cx,cy-len*.7);ctx.lineTo(cx,cy+len*.7);ctx.stroke();
+    ctx.globalAlpha=a*.7;ctx.beginPath();ctx.arc(cx,cy,1.3,0,6.2832);ctx.fill()}}
+  ctx.restore()}
+ const A=[];
+ function ambNew(w,h,first,wind){const r=Math.random(),t=r<.34?'wind':r<.6?'grass':'leaf';
+  return {t,x:first?rnd(0,w):rnd(-90,-20),y:rnd(-20,h),vx:rnd(46,96)*wind*(t==='wind'?1.9:1),vy:rnd(6,22)*wind,ph:rnd(0,6.283),rot:rnd(0,6.283),sz:t==='wind'?rnd(34,64):t==='grass'?rnd(7,12):rnd(6,10),life:0,ttl:t==='wind'?rnd(1.1,2):rnd(5,9)}}
+ function wind(ctx,dt,t,view,opt){opt=opt||{};const n=Math.max(0,opt.n|0),wd=opt.wind||1,w=view.w,h=view.h;
+  while(A.length>n)A.pop();while(A.length<n)A.push(ambNew(w,h,true,wd));if(!n)return;
+  ctx.save();ctx.lineCap='round';
+  for(let i=0;i<A.length;i++){let p=A[i];p.life+=dt;p.x+=(p.vx+Math.sin(t*1.7+p.ph)*18)*dt;p.y+=(p.vy+Math.cos(t*1.3+p.ph)*14)*dt;p.rot+=dt*(1.5+wd);
+   if(p.x>w+80||p.y>h+40||p.life>p.ttl){A[i]=ambNew(w,h,false,wd);continue}
+   const X=view.x+p.x,Y=view.y+p.y;if(opt.ok&&!opt.ok(X,Y))continue;
+   const a=Math.min(1,p.life*2,(p.ttl-p.life)*2);ctx.globalAlpha=a*(p.t==='wind'?.32:.8);
+   if(p.t==='wind'){ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();const c=Math.cos(.15),s=Math.sin(.15),q=(u,v)=>[X+u*c-v*s,Y+u*s+v*c],p0=q(-p.sz/2,0),p1=q(-p.sz/6,-8*wd),p2=q(p.sz/6,8*wd),p3=q(p.sz/2,0);ctx.moveTo(p0[0],p0[1]);ctx.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]);ctx.stroke()}
+   else if(p.t==='grass'){const c=Math.cos(p.rot)*p.sz/2,s=Math.sin(p.rot)*p.sz/2;ctx.strokeStyle='#a9d86e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X-c,Y-s);ctx.lineTo(X+c,Y+s);ctx.stroke()}
+   else{ctx.fillStyle='#8fcf5a';ctx.beginPath();ctx.ellipse(X,Y,p.sz/2,p.sz/4,p.rot,0,6.2832);ctx.fill()}}
+  ctx.restore()}
+ function ambClear(){A.length=0}
+ window.FXE={setQ,hit,chain,status,step,draw,clear,glints,wind,ambClear,get n(){return P.length+C.length}};
 })();

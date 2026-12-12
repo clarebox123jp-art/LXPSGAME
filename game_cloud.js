@@ -9085,7 +9085,8 @@
     mzRunId:             { kind:'event', keep:3,    label:'迷宮開局號碼' },
     mzPay:               { kind:'event', keep:7,    label:'迷宮每局結算' },
     mzSeedDrop:          { kind:'event', keep:3,    label:'迷宮種子每日掉落' },
-    mzSeedBuy:           { kind:'event', keep:10,   label:'迷宮種子每週購買' }
+    mzSeedBuy:           { kind:'event', keep:10,   label:'迷宮種子每週購買' },
+    shopWk:              { kind:'event', keep:10,   label:'超商每週限購(雲端記數)' }   /* ★ v5.770.0 老師 12-12:超商每週限購全部改雲端記數 */
   };
   function _lxpsClaimKeyOnce(name, key){
     if(key === undefined || key === null || key === '') return String(name);
@@ -34402,7 +34403,7 @@
       async function mzLvAdd(id, gains, capXp){
         const uid = window._gUserId; if(!uid || !_fbDb || !id || !gains) return { ok: false, reason: 'nouser' };
         id = String(id).slice(0, 40);
-        const CAPMAX = 24500; capXp = Math.max(0, Math.min(CAPMAX, Math.floor(Number(capXp) || 0)));
+        const CAPMAX = 97020; /* ★ 12-12 老師：幻境最高 99 級(10×99×98) */ capXp = Math.max(0, Math.min(CAPMAX, Math.floor(Number(capXp) || 0)));
         try{
           return await runTransaction(_fbDb, async (tx) => {
             const snap = await tx.get(PRIV_DOC(uid));
@@ -34436,7 +34437,9 @@
         const out = {}; let n = 0;
         Object.keys(p).slice(0, 80).forEach(function(k){
           const name = String(k).slice(0, 30); const v = p[k]; if(!name || !v || typeof v !== 'object') return;
-          const o = {}; ['hp','atk','sp','spd'].forEach(function(f){ const x = Math.max(0, Math.min(f === 'hp' ? 50 : 30, Math.floor(Number(v[f]) || 0))); if(x) o[f] = x; });
+          /* ★ 12-12 老師：改成四項成長素質 體魄 vit/力量 str/智慧 wis/敏捷 agi(各最多 50)＋重置次數 r;舊的 hp/atk/sp/spd 不再存(迷宮還沒開放) */
+          const o = {}; ['vit','str','wis','agi'].forEach(function(f){ const x = Math.max(0, Math.min(50, Math.floor(Number(v[f]) || 0))); if(x) o[f] = x; });
+          { const r = Math.max(0, Math.min(9999, Math.floor(Number(v.r) || 0))); if(r) o.r = r; }
           if(Object.keys(o).length){ out[name] = o; n++; }
         });
         try{

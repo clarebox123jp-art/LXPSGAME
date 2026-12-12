@@ -7855,7 +7855,8 @@ window._CN_WALK_HEROES = ['籃球隊員','田徑隊員','直笛團員','電腦�
   '關羽','吟遊詩人',
   '哪吒','小丑','御雲使‧沐雲雪','楊戩','死靈法師','熔岩巨人','米鈴','藝天使．克雷爾','警長','軍師','鐵匠',
   /* ★ v5.739.0 學生設計 SSR 五位 */ '蒸氣龐克未來機械人','史萊姆人','科展小組','血紅戰甲','釘子手',
-  /* ★ v5.772.0(原暫定 v5.762.0) 補跑步/跳躍圖 38 位 */ '劉備','唐三藏','埃及豔后','大刀勇士','天秤星神','天蠍星神','姜子牙','孫悟空','射手星神','小鬼貓與兔','巨蟹星神','幽魂暗狐','張飛','我的豚豚','摩羯星神','水瓶星神','沙悟淨','炎火超少女','牛魔王','牡羊星神','獅子星神','神槍手','科學發明家','維京海盜船長','網路駭客','聖冥法師','處女星神','蚩尤','諸葛亮','豬八戒','貓人族長','趙雲','金牛星神','雙子星神','雙魚星神','電腦老師','風術士','魔術師'];   // v5.610.0 老師 12-08「要，一起接」新增 11 位
+  /* ★ v5.772.0(原暫定 v5.762.0) 補跑步/跳躍圖 38 位 */ '劉備','唐三藏','埃及豔后','大刀勇士','天秤星神','天蠍星神','姜子牙','孫悟空','射手星神','小鬼貓與兔','巨蟹星神','幽魂暗狐','張飛','我的豚豚','摩羯星神','水瓶星神','沙悟淨','炎火超少女','牛魔王','牡羊星神','獅子星神','神槍手','科學發明家','維京海盜船長','網路駭客','聖冥法師','處女星神','蚩尤','諸葛亮','豬八戒','貓人族長','趙雲','金牛星神','雙子星神','雙魚星神','電腦老師','風術士','魔術師',
+  /* ★ v5.774.0 全新小人圖 17 位 */ '偵探','煉丹小藥童','幼兒園小孩','機關王雙人組','射日勇士・瓦旦','玉山取火獵人・比勇','海岸守護勇士・馬耀','五年祭刺球手・拉瓦斯','鬼湖百合公主・巴冷','拼板舟飛魚勇士・希瑪拉歐','魔法少女','偶像歌手','點心師傅','漫畫家','美容師','主廚','太空人'];   // v5.610.0 老師 12-08「要，一起接」新增 11 位
 window._CN_WALK_VER = window._CN_WALK_VER || '3';   // v5.734.0 水狐、麻吉喵重畫 2→3   // v5.610.0 跑跳圖尺寸校正＋11 位新英雄,同名換圖要換快取鍵
 // 懸空移動的英雄(老師 2026-12-08「有些不是用走路而是用漂浮(懸空)的，移動方式要調整」):身體離地、停著也上下緩緩浮動、
 //   地上影子隨高度一大一小、移動時滑行並微微前傾(不踩步)。值=離地高度(小人格子高的比例)
@@ -26891,7 +26892,8 @@ window._advRecordBattleResult = function(battleId, type, payload){
 (function _lxpsBattleRescueBtnWatchdog(){
   // ★ v3.16.46 — 改為只驅動「統整求救 FAB 鈕」(舊兩顆已 CSS 隱藏);沿用既有戰鬥中常駐顯示邏輯
   // ★ v4.18.0 — 納入戰鬥 LOG 展開/收合鈕(移至左下 SOS 上方·同機制:戰鬥中顯示+reparent body)
-  const _ids = ['adv-battle-help-fab','log-toggle-btn'];
+  // ★ v5.770.0 戰報鈕改由 game_battle.js 的戰報小視窗控制器統一管顯示(所有戰鬥模式),這裡只管求救鈕
+  const _ids = ['adv-battle-help-fab'];
   let _reparentDone = false;
   const _inBattle = function(){
     try{
@@ -44896,29 +44898,15 @@ function _showSummonHelp(){
   // 移除舊的(若存在)
   const old = document.getElementById('summon-help-popup');
   if(old){ old.remove(); return; }
+  /* ★★ v5.772.0(老師 12-12「召喚機率視窗太小了,重新優化版面並放大文字,盡量不捲動就看到全部」)★★
+     窄長一條(560px、11 列要捲)→ 接近滿版的三欄格子:每格只放「機率％(主角)＋品項名＋一句重點」,
+     完整說明(原文一字不改,仍取自 SUMMON_RATES 的 desc/descC 與下面三段原字串)點一下那一格才顯示在下方說明欄;
+     「了解了」固定在右下角不會被捲走。機率數字照舊由 SUMMON_RATES × _gearAcqEnabled 算出,這裡沒有手寫任何機率。
+     字級不用 CSS zoom(iPad Safari 的 zoom 不放大字):開窗時依螢幕算出 px 寫進 --f* 變數;data-lxps-no-pczoom 讓 PC 放大器不要再放大一次。 */
   const pop = document.createElement('div');
   pop.id = 'summon-help-popup';
-  pop.style.cssText = [
-    'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9990;',
-    'max-width:min(96vw,560px);width:auto;',
-    // ★ v3.13.32(2026-06-03) — 任務 1:加 max-height + 內部捲動,
-    //   原本機率列表長,小螢幕看不到底部「了解了」按鈕無法關閉
-    'max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;',
-    'background:linear-gradient(160deg,rgba(20,15,55,0.97),rgba(40,25,80,0.97));',
-    'border:2.5px solid rgba(180,140,255,0.8);border-radius:16px;',
-    'padding:22px 26px 18px;text-align:left;',
-    'box-shadow:0 10px 50px rgba(120,80,200,0.5);',
-    'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;',
-    'animation:newHeroOvFadeIn 0.3s ease-out;',
-  ].join('');
-  let html = '<div style="font-size:26px;font-weight:900;color:#e0c4ff;letter-spacing:3px;margin-bottom:14px;text-align:center;">🔮 召喚機率說明</div>';
+  pop.setAttribute('data-lxps-no-pczoom', '1');
   var _isSimpleSH = (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
-  html += _isSimpleSH
-    ? '<div style="font-size:20px;color:#cbb8ff;line-height:1.7;margin-bottom:12px;">每次召喚用 1 顆 🔮 召喚水晶,機率如下:</div>'
-    : '<div style="font-size:18px;color:#cbb8ff;line-height:1.6;margin-bottom:12px;">每次召喚消耗 1 顆 🔮 召喚水晶,依下表機率獲得獎勵:</div>';
-  html += '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">';
-  // ★ v5.31.0 — 裝備 Phase 3 機率公告(老師 2026-08-12 需求):裝備系統開放時,置頂「🛡️ 裝備 20%」列,
-  //   其餘各列機率如實顯示 ×0.8 後數值(前置擲骰=全池重配,總和仍 100%);未開放時維持原公告零變更。
   var _gearSummonOn = false;
   try{ _gearSummonOn = !!(typeof window._gearAcqEnabled === 'function' && window._gearAcqEnabled()); }catch(_){}
   var _ratePctTxt = function(p){
@@ -44926,45 +44914,44 @@ function _showSummonHelp(){
     var s = (Math.round(v * 10) / 10).toString();
     return s.replace(/\.0$/, '') + '%';
   };
+  var _spotNames = [];
+  try{
+    if(typeof _SUMMON_SPOTLIGHT_HEROES !== 'undefined' && _SUMMON_SPOTLIGHT_HEROES && typeof _SUMMON_SPOTLIGHT_HEROES.forEach === 'function'){
+      _SUMMON_SPOTLIGHT_HEROES.forEach(function(_n){ _spotNames.push(_n); });
+    }
+  }catch(_eSpotInfo){ console.warn('[召喚機率公告·spotlight]', _eSpotInfo); }
+  var _spotTxt = _spotNames.length ? _spotNames.join('、') : '(本期尚未公布)';
+  /* 每格的一句重點(只是把完整說明挑重點;完整說明點一下就看得到) */
+  var _SHORT = {
+    random_treasure: '10 種台灣至寶任 1 件',
+    rare_ssr: 'SSR 英雄或寵物 1 位(不保證是新的)',
+    rare_sr: 'SR 英雄或寵物 1 位(不保證是新的)',
+    spotlight_hero: '本期:' + _spotTxt,
+    exp_book_prm: '單本 +5000 EXP',
+    treasure_scroll: '幫台灣至寶累積經驗',
+    gear_forge: '研磨劑或洗鍊劑其中 1 個',
+    boss_sell: '日本 6 種 + 台灣 10 種抽 1 件'
+  };
+  var _tiles = [];
   if(_gearSummonOn){
-    html += '<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;background:rgba(40,70,110,0.45);border-radius:8px;border-left:3px solid #88bbff;">'
-      + '<span style="font-size:22px;font-weight:900;color:#88bbff;min-width:50px;">20%</span>'
-      + '<div style="flex:1;"><div style="font-size:18px;font-weight:700;color:#88bbff;">🛡️ 隨機裝備 ×1</div>'
-      + '<div style="font-size:14px;color:#aab;line-height:1.4;margin-top:2px;">'
-      + (_isSimpleSH ? '召喚出一件裝備!稀有 60%/史詩 25%/傳說 11%/神話 4%,詞條當場隨機決定。裝備滿 ' + (window._GEAR_MAX_OWNED || 300) + ' 件時不會抽到裝備(機率回到原本的樣子,不會浪費)。'
-                     : '隨機獲得裝備 1 件(稀有度:稀有 60%/史詩 25%/傳說 11%/神話 4%,詞條於取得當下隨機生成並永久固定);裝備持有達 ' + (window._GEAR_MAX_OWNED || 300) + ' 件上限時自動改依下列原機率抽取,絕不空手。')
-      + '</div></div></div>';
+    _tiles.push({ pct:'20%', color:'#88bbff', label:'🛡️ 隨機裝備 ×1', short:'稀有 60%/史詩 25%/傳說 11%/神話 4%',
+      full: (_isSimpleSH ? '召喚出一件裝備!稀有 60%/史詩 25%/傳說 11%/神話 4%,詞條當場隨機決定。裝備滿 ' + (window._GEAR_MAX_OWNED || 300) + ' 件時不會抽到裝備(機率回到原本的樣子,不會浪費)。'
+                     : '隨機獲得裝備 1 件(稀有度:稀有 60%/史詩 25%/傳說 11%/神話 4%,詞條於取得當下隨機生成並永久固定);裝備持有達 ' + (window._GEAR_MAX_OWNED || 300) + ' 件上限時自動改依下列原機率抽取,絕不空手。') });
   }
   SUMMON_RATES.forEach(r => {
-    // ★ v1.1.0 — 依稀有度配色:
-    //   隨機至寶(2%) → 橙金色(最稀有);稀有角色 → 黃色;果實 → 粉紅;其他 → 紫色
     const _color =
       r.kind==='random_treasure' ? '#ffaa44' :
       r.kind==='rare_hero'       ? '#ffe066' :
+      r.kind==='rare_ssr'        ? '#ffe066' :
+      r.kind==='rare_sr'         ? '#d9b8ff' :
       r.kind==='burst_fruit'     ? '#ff99dd' :
       r.kind==='treasure_scroll' ? '#ffcc88' :
-      r.kind==='spotlight_hero'  ? '#7dffd0' :   // ★ v5.101.0 — 當期最新英雄槽:專屬青綠色,與一般 SSR 黃色一眼區分
+      r.kind==='spotlight_hero'  ? '#7dffd0' :
       '#cbb8ff';
-    html += '<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;background:rgba(60,40,100,0.4);border-radius:8px;border-left:3px solid ' + _color + ';">'
-      + '<span style="font-size:22px;font-weight:900;color:' + _color + ';min-width:50px;">' + _ratePctTxt(r.pct) + '</span>'
-      + '<div style="flex:1;"><div style="font-size:18px;font-weight:700;color:' + _color + ';">' + r.label + '</div>'
-      + '<div style="font-size:14px;color:#aab;line-height:1.4;margin-top:2px;">' + ((_isSimpleSH && r.descC) ? r.descC : r.desc) + '</div></div>'   /* ★ v5.396.0 雙版說明 */
-      + '</div>';
+    var _full = (_isSimpleSH && r.descC) ? r.descC : r.desc;   /* ★ v5.396.0 雙版說明 */
+    _tiles.push({ pct:_ratePctTxt(r.pct), color:_color, label:r.label, short:(_SHORT[r.kind] || String(r.desc || '').split(/[;;。(（:]/)[0]), full:_full });
   });
-  html += '</div>';
-  // ★★ v5.101.0(老師 2026-08-21 需求「文案補好」)— 當期最新英雄 1% 槽 + BOSS 同名英雄規則公告 ★★
-  //   ⚠ 這兩條是本版新規則,不寫出來學生會誤以為「一直抽不到妖王是自己運氣差」。
-  //   ★ 名單直讀 _SUMMON_SPOTLIGHT_HEROES 單一真相 ⇒ 日後換代只改那一行,本公告自動跟著換。
-  try{
-    var _spotNames = [];
-    if(typeof _SUMMON_SPOTLIGHT_HEROES !== 'undefined' && _SUMMON_SPOTLIGHT_HEROES
-       && typeof _SUMMON_SPOTLIGHT_HEROES.forEach === 'function'){
-      _SUMMON_SPOTLIGHT_HEROES.forEach(function(_n){ _spotNames.push(_n); });
-    }
-    var _spotTxt = _spotNames.length ? _spotNames.join('、') : '(本期尚未公布)';
-    html += '<div style="margin:2px 0 12px;padding:10px 12px;background:rgba(25,70,60,0.42);'
-      + 'border-radius:10px;border-left:3px solid #7dffd0;font-size:15px;color:#bfe9dc;line-height:1.65;">'
-      + (_isSimpleSH
+  var _noteSpot = (_isSimpleSH
           ? ('🎊 <b style="color:#7dffd0;">當期最新英雄</b>:目前是 <b>' + _spotTxt + '</b>。'
              + '他們<b>只會從這 1% 出現</b>,不會出現在上面的 SSR 那一格,所以很難抽到!'
              + '想穩穩拿到,建議直接去挑戰中國古代關喔~'
@@ -44978,25 +44965,91 @@ function _showSummonHelp(){
              + '<br>👹 <b style="color:#ff9f9f;">BOSS 同名英雄永不進隨機池</b>:大天狗、酒吞童子、玉藻前、法老王、'
              + '埃及豔后、牛魔王、呂布、蚩尤(以及過關必得的諸葛亮),'
              + '<b>召喚星空、隨機召喚卷、鬥技場召喚卷、黑暗球一律不會出現</b>。'
-             + '取得方式僅有兩種:①在該關卡擊敗他並取得 S 評價後機率收服 ②使用<b>自選召喚卷</b>指名。'))
-      + '</div>';
-  }catch(_eSpotInfo){ console.warn('[召喚機率公告·spotlight]', _eSpotInfo); }
-  if(_gearSummonOn){
-    html += '<div style="font-size:13px;color:#99aabb;line-height:1.5;margin:-6px 0 12px;padding:0 4px;">'
-      + (_isSimpleSH ? '※ 加入裝備後,其他獎勵的機率變成原本的 0.8 倍,全部加起來還是 100% 喔!'
-                     : '※ 裝備加入獎池後,其餘各項機率為原值 ×0.8(上表已換算),合計仍為 100%。')
-      + '</div>';
-  }
-  // ★ v3.13.32(2026-06-03) — 任務 1:按鈕欄黏在彈窗底部,捲動時也看得到
-  html += '<div style="text-align:center;margin-top:6px;position:sticky;bottom:-18px;'
-    + 'background:linear-gradient(180deg,rgba(20,15,55,0) 0%,rgba(20,15,55,0.95) 30%,rgba(40,25,80,0.98) 100%);'
-    + 'padding:12px 0 6px;margin-left:-26px;margin-right:-26px;">';
-  html += '<button onclick="document.getElementById(\'summon-help-popup\').remove()" '
-    + 'style="padding:8px 28px;font-size:18px;font-weight:700;'
-    + 'background:rgba(120,80,200,0.7);border:2px solid rgba(200,160,255,0.7);'
-    + 'color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;letter-spacing:2px;">了解了</button>';
+             + '取得方式僅有兩種:①在該關卡擊敗他並取得 S 評價後機率收服 ②使用<b>自選召喚卷</b>指名。'));
+  var _noteX08 = _gearSummonOn ? ((_isSimpleSH ? '※ 加入裝備後,其他獎勵的機率變成原本的 0.8 倍,全部加起來還是 100% 喔!'
+                     : '※ 裝備加入獎池後,其餘各項機率為原值 ×0.8(上表已換算),合計仍為 100%。')) : '';
+  var _hint = '👆 點任何一格,這裡會顯示它的詳細說明。';
+  var _css = '#summon-help-popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9990;box-sizing:border-box;width:min(97vw,calc(var(--fl) * 62));max-height:96vh;display:flex;flex-direction:column;gap:var(--gp);'
+    + 'padding:calc(var(--gp) * 1.5) calc(var(--gp) * 1.8) calc(var(--gp) * 1.3);background:linear-gradient(160deg,rgba(20,15,55,0.97),rgba(40,25,80,0.97));border:2.5px solid rgba(180,140,255,0.8);border-radius:16px;'
+    + 'box-shadow:0 10px 50px rgba(120,80,200,0.5);font-family:"M PLUS Rounded 1c","Nunito",sans-serif;text-align:left;animation:newHeroOvFadeIn 0.3s ease-out;}'
+    + '#summon-help-popup .shx-hd{display:flex;align-items:center;flex-wrap:wrap;gap:0 calc(var(--gp) * 1.6);flex:none;}'
+    + '#summon-help-popup .shx-tt{font-size:var(--ft);font-weight:900;color:#e0c4ff;letter-spacing:3px;white-space:nowrap;}'
+    + '#summon-help-popup .shx-in{font-size:var(--fs);color:#cbb8ff;line-height:1.35;}'
+    + '#summon-help-popup .shx-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gp);flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}'
+    + '#summon-help-popup .shx-t{display:flex;align-items:center;gap:calc(var(--gp) * 1.1);min-width:0;padding:calc(var(--gp) * .8) calc(var(--gp) * 1.1);background:rgba(60,40,100,0.45);border-radius:10px;border:2px solid transparent;border-left:4px solid var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent;}'
+    + '#summon-help-popup .shx-t.on{background:rgba(95,70,160,0.75);border-color:var(--c);}'
+    + '#summon-help-popup .shx-p{flex:none;min-width:3.3em;font-size:var(--fp);font-weight:900;line-height:1;color:var(--c);text-shadow:0 2px 6px rgba(0,0,0,.5);}'
+    + '#summon-help-popup .shx-b{flex:1;min-width:0;}'
+    + '#summon-help-popup .shx-l{font-size:var(--fl);font-weight:800;line-height:1.2;color:var(--c);}'
+    + '#summon-help-popup .shx-s{font-size:var(--fs);line-height:1.25;color:#c9cbe6;margin-top:.15em;}'
+    + '#summon-help-popup .shx-ft{display:flex;align-items:stretch;gap:var(--gp);flex:none;}'
+    + '#summon-help-popup .shx-dw{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--gp) * .6);}'
+    + '#summon-help-popup .shx-nb{display:flex;flex-wrap:wrap;gap:calc(var(--gp) * .8);margin-left:auto;}'
+    + '#summon-help-popup.shx-sm .shx-in{display:none;}#summon-help-popup.shx-sm .shx-t{padding:calc(var(--gp) * .5) calc(var(--gp) * 1.1);}#summon-help-popup.shx-sm .shx-s{line-height:1.15;}#summon-help-popup.shx-sm{padding-top:var(--gp);padding-bottom:var(--gp);}'
+    + '#summon-help-popup .shx-n{font-size:var(--fs);font-weight:800;line-height:1.2;padding:.3em .8em;border-radius:99px;cursor:pointer;color:#bfe9dc;background:rgba(25,70,60,0.6);border:2px solid rgba(125,255,208,.55);-webkit-tap-highlight-color:transparent;}'
+    + '#summon-help-popup .shx-n.on{background:rgba(40,120,100,0.9);border-color:#7dffd0;color:#fff;}'
+    + '#summon-help-popup .shx-d{box-sizing:border-box;height:calc(var(--fd) * 1.45 * var(--dl) + var(--gp) * 1.2);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--gp) * .6) calc(var(--gp) * 1.1);font-size:var(--fd);line-height:1.45;color:#e6e2ff;background:rgba(10,8,34,0.6);border-radius:10px;border-left:4px solid var(--dc,#8a7bff);}'
+    + '#summon-help-popup .shx-d b.h{color:var(--dc,#e0c4ff);}'
+    + '#summon-help-popup .shx-ok{flex:none;align-self:flex-end;padding:.45em 1.5em;font-size:var(--fl);font-weight:800;letter-spacing:2px;color:#fff;background:rgba(120,80,200,0.7);border:2px solid rgba(200,160,255,0.7);border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;}';
+  var html = '<style>' + _css + '</style>';
+  html += '<div class="shx-hd"><div class="shx-tt">🔮 召喚機率說明</div><div class="shx-in">'
+    + (_isSimpleSH ? '每次召喚用 1 顆 🔮 召喚水晶,機率如下:' : '每次召喚消耗 1 顆 🔮 召喚水晶,依下表機率獲得獎勵:')
+    + '</div><div class="shx-nb">'
+    + '<span class="shx-n" data-n="spot">🎊 當期最新英雄 ＆ 👹 大魔王 的規則</span>'
+    + (_noteX08 ? '<span class="shx-n" data-n="x08">※ 加入裝備後的機率換算</span>' : '')
+    + '</div></div>';
+  html += '<div class="shx-gr" data-noscrhint="1">';
+  _tiles.forEach(function(t, i){
+    html += '<div class="shx-t" data-i="' + i + '" style="--c:' + t.color + '"><span class="shx-p">' + t.pct + '</span>'
+      + '<div class="shx-b"><div class="shx-l">' + t.label + '</div><div class="shx-s">' + t.short + '</div></div></div>';
+  });
   html += '</div>';
+  html += '<div class="shx-ft"><div class="shx-dw"><div class="shx-d">' + _hint + '</div></div>'
+    + '<button class="shx-ok" onclick="document.getElementById(\'summon-help-popup\').remove()">了解了</button></div>';
   pop.innerHTML = html;
+  /* 字級:電腦以 1600×900 為基準等比;平板(比 16:10 方)改用 1300×860 基準讓字大一級;手機橫放有最小字級(13px)保底 */
+  var _sz = function(){
+    try{
+      var w = window.innerWidth || 1600, h = window.innerHeight || 900;
+      var k = (w / h < 1.6) ? Math.min(w / 1300, h / 860) : Math.min(w / 1600, h / 900);
+      var px = function(d, mn){ return Math.max(mn, Math.round(d * k * 10) / 10) + 'px'; };
+      pop.style.setProperty('--fp', px(46, 21)); pop.style.setProperty('--fl', px(25, 14.5)); pop.style.setProperty('--fs', px(19, 13));
+      pop.style.setProperty('--fd', px(21, 13)); pop.style.setProperty('--ft', px(30, 17)); pop.style.setProperty('--gp', px(10, 5));
+      pop.style.setProperty('--dl', h < 520 ? '2' : '4'); pop.classList.toggle('shx-sm', h < 520);
+    }catch(_){}
+  };
+  _sz();
+  var _onRz = function(){ if(!document.body.contains(pop)){ try{ window.removeEventListener('resize', _onRz); }catch(_){} return; } _sz(); };
+  try{ window.addEventListener('resize', _onRz); }catch(_){}
+  var _dEl = pop.querySelector('.shx-d'), _lastTap = 0;
+  var _pick = function(ev){
+    try{
+      var now = Date.now(); if(ev.type === 'click' && now - _lastTap < 900) return;
+      var t = ev.target; while(t && t !== pop && !(t.classList && (t.classList.contains('shx-t') || t.classList.contains('shx-n') || t.classList.contains('shx-ok')))) t = t.parentNode;
+      if(!t || t === pop) return;
+      if(ev.type === 'touchend'){   /* 手指點到了 ⇒ 接下來 0.9 秒內瀏覽器補送的 click 一律吃掉(不然會變成點兩次,或關掉後點到底下的按鈕又打開) */
+        _lastTap = now;
+        var _eat = function(e2){ if(Date.now() - _lastTap < 900){ try{ e2.stopPropagation(); e2.preventDefault(); }catch(_){} } };
+        try{ document.addEventListener('click', _eat, true); setTimeout(function(){ try{ document.removeEventListener('click', _eat, true); }catch(_){} }, 950); }catch(_){}
+      }
+      if(t.classList.contains('shx-ok')){ try{ ev.preventDefault(); }catch(_){} try{ window.removeEventListener('resize', _onRz); }catch(_){} pop.remove(); return; }   /* 手指點「了解了」:全域 touchstart 會吃掉 click,所以 touchend 也要能關 */
+      var was = t.classList.contains('on');
+      Array.prototype.forEach.call(pop.querySelectorAll('.shx-t.on,.shx-n.on'), function(e){ e.classList.remove('on'); });
+      if(was){ _dEl.innerHTML = _hint; _dEl.style.removeProperty('--dc'); return; }
+      t.classList.add('on');
+      if(t.classList.contains('shx-t')){
+        var d = _tiles[+t.getAttribute('data-i')];
+        _dEl.style.setProperty('--dc', d.color);
+        _dEl.innerHTML = '<b class="h">' + d.pct + '　' + d.label + '</b>:' + d.full;
+      } else {
+        _dEl.style.setProperty('--dc', '#7dffd0');
+        _dEl.innerHTML = (t.getAttribute('data-n') === 'x08') ? _noteX08 : _noteSpot;
+      }
+      _dEl.scrollTop = 0;
+    }catch(_){}
+  };
+  pop.addEventListener('click', _pick);
+  pop.addEventListener('touchend', _pick);
   document.body.appendChild(pop);
 }
 
@@ -48102,8 +48155,8 @@ function doSummon(times){
 // ★ v5.570.0(2026-12-05 老師:沒有圖示的背包物品/商店商品改 GPT 去背小插圖,所有場合含召喚結果)
 //   圖檔 items/item_<id>.webp(128px);gm_ 開頭的 GM 卷沿用同名一般卷;肖像商品直接顯示肖像縮圖;讀不到退回原 emoji。
 (function(){
-  var V = '1';
-  var IDS = 'hero_exp_book,skill_upgrade_book,gear_grind_agent,gear_reroll_agent,stat_reset_book,skill_reset_book,hero_level_reset_potion,antique_teacup,apricot_rouge,dark_matter,dark_crystal_core,hero_exp_book_deluxe,hero_exp_book_premium,summon_ticket_ur_swap,summon_ticket_ssr_swap,summon_ticket_sr_swap,pet_food_basic,pet_summon_ticket,pet_training_book,pet_retrain_book,pet_food_adv,pet_food_top,burst_upgrade_fruit,burst_reset_potion,treasure_exp_scroll,capsule_hp,capsule_atk,capsule_sp,capsule_spd,capsule_reset_potion,treasure_reset_potion,summon_ticket_ssr,summon_ticket_sr,summon_ticket_ssr_pick,summon_ticket_ur_pick,summon_ticket_sr_pick,summon_ticket_treasure,summon_ticket_treasure_pick,soul_shard_ssr,soul_shard_sr,tw_braised_jar,tw_pineapple_glaze,tw_fermented_block,tw_ancient_branch,tw_deep_tentacle,tw_indigo_crystal,tw_pearl_giant,tw_mirror_shard,tw_skybreaker_core,tw_yushan_core,summon_crystal,wb_entry_ticket,half_tea,picked_flower,damaged_bamboo,unknown_egg,stolen_cucumber,bitten_onigiri,ice_shard,yokai_marble,tengu_fan,oni_sake_cup,kyuubi_fur,dragon_scale,crow_feather,mystic_leaf,oni_arm_bone,star_bear_fang,sessho_stone,fox_tube,eg_mummy_cloth,eg_cobra_fang,eg_canopic_shard,eg_totem_fragment,eg_scorpion_sting,eg_cactus_needle,cn_fox_tail,cn_soldier_talisman,cn_stone_shard,cn_patrol_gong,cn_spider_silk,cn_bone_piece,cn_yellow_scarf,cn_rattan_piece,cn_crossbow_bolt,eg_pharaoh_mask,eg_cleopatra_pearl,cst_pick_r'.split(',');
+  var V = '2';   /* ★ 12-12 新增幻境能力重置藥水插圖 */
+  var IDS = 'mz_reset_potion,hero_exp_book,skill_upgrade_book,gear_grind_agent,gear_reroll_agent,stat_reset_book,skill_reset_book,hero_level_reset_potion,antique_teacup,apricot_rouge,dark_matter,dark_crystal_core,hero_exp_book_deluxe,hero_exp_book_premium,summon_ticket_ur_swap,summon_ticket_ssr_swap,summon_ticket_sr_swap,pet_food_basic,pet_summon_ticket,pet_training_book,pet_retrain_book,pet_food_adv,pet_food_top,burst_upgrade_fruit,burst_reset_potion,treasure_exp_scroll,capsule_hp,capsule_atk,capsule_sp,capsule_spd,capsule_reset_potion,treasure_reset_potion,summon_ticket_ssr,summon_ticket_sr,summon_ticket_ssr_pick,summon_ticket_ur_pick,summon_ticket_sr_pick,summon_ticket_treasure,summon_ticket_treasure_pick,soul_shard_ssr,soul_shard_sr,tw_braised_jar,tw_pineapple_glaze,tw_fermented_block,tw_ancient_branch,tw_deep_tentacle,tw_indigo_crystal,tw_pearl_giant,tw_mirror_shard,tw_skybreaker_core,tw_yushan_core,summon_crystal,wb_entry_ticket,half_tea,picked_flower,damaged_bamboo,unknown_egg,stolen_cucumber,bitten_onigiri,ice_shard,yokai_marble,tengu_fan,oni_sake_cup,kyuubi_fur,dragon_scale,crow_feather,mystic_leaf,oni_arm_bone,star_bear_fang,sessho_stone,fox_tube,eg_mummy_cloth,eg_cobra_fang,eg_canopic_shard,eg_totem_fragment,eg_scorpion_sting,eg_cactus_needle,cn_fox_tail,cn_soldier_talisman,cn_stone_shard,cn_patrol_gong,cn_spider_silk,cn_bone_piece,cn_yellow_scarf,cn_rattan_piece,cn_crossbow_bolt,eg_pharaoh_mask,eg_cleopatra_pearl,cst_pick_r'.split(',');
   var SET = {}; IDS.forEach(function(k){ SET[k] = 1; });
   window._LXPS_ITEM_IMG_SET = SET;
   function _key(id){ id = String(id || ''); if(SET[id]) return id; var m = id.replace(/^gm_/, ''); return SET[m] ? m : ''; }
@@ -48306,6 +48359,27 @@ function _lxpsSumCss(){
     '.lxsr2-c.k-gear .lxsr2-tier{font-size:19px;letter-spacing:2px;-webkit-text-stroke:3.5px rgba(18,10,40,.9);paint-order:stroke fill;text-shadow:0 2px 4px rgba(0,0,0,.5);}',
     '.lxsr2-c.k-gear.t-R .lxsr2-tier{color:#8fe4ff;}.lxsr2-c.k-gear.t-SR .lxsr2-tier{color:#d6b0ff;}.lxsr2-c.k-gear.t-SSR .lxsr2-tier{color:#ffd166;}.lxsr2-c.k-gear.t-UR .lxsr2-tier{color:#fff;}',
     '.lxsr2-row.one .lxsr2-c.k-gear .lxsr2-tier{font-size:30px;}',
+    /* ★ v5.772.0 老師 12-12「抽到角色的稀有度標籤太小了…有發光閃耀特效」→ 更正「放到名稱的左邊」:英雄/寵物卡的稀有度改成名字左邊的發光牌子(卡片頂端小字拿掉);只動 transform/opacity;流暢模式(body.lxps-lite)只留呼吸光＋掃光,系統「減少動態效果」全部靜止 */
+    '.lxsr2-nm .lxsr2-rb{position:relative;display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin:-.12em .22em 0 0;padding:.02em .36em .06em .26em;font-size:1.35em;line-height:1.1;font-style:italic;font-weight:900;letter-spacing:.5px;color:#fff;overflow:hidden;border:1.5px solid #fff;border-radius:.42em;text-shadow:0 1.5px 0 var(--rk),0 0 4px rgba(0,0,0,.55);background:var(--rg);box-shadow:0 0 8px 1px var(--rw);animation:lxrbIn .42s cubic-bezier(.2,1.5,.4,1) calc(var(--d) + .3s) both;}',
+    '.lxsr2-nm.hasrb{-webkit-line-clamp:3;padding-top:.14em;}',
+    '.lxsr2-rb em{position:relative;z-index:1;font-style:inherit;}',
+    '.lxsr2-rb::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 90% at 30% 25%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%);opacity:.3;animation:lxrbBr 1.8s ease-in-out calc(var(--d) + .8s) infinite alternate;}',
+    '.lxsr2-rb .s{position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.95) 50%,transparent 85%);transform:translateX(-140%);animation:lxrbSw 2.6s ease-in-out calc(var(--d) + .9s) infinite;}',
+    '.lxsr2-rb .g{position:absolute;top:0;bottom:0;left:0;width:300%;background:linear-gradient(90deg,#ff5ea8,#ffb627,#5be37d,#33d6ff,#7a5cff,#ff5ea8,#ffb627,#5be37d,#33d6ff,#7a5cff,#ff5ea8);animation:lxrbRain 3.2s linear infinite;}',
+    '.t-R .lxsr2-rb{--rg:linear-gradient(135deg,#5fb4ff,#1f6fe0);--rk:#164a8a;--rw:rgba(90,170,255,.8);}',
+    '.t-N .lxsr2-rb{--rg:linear-gradient(135deg,#aab6cc,#6c7890);--rk:#3a4458;--rw:rgba(170,185,210,.6);}',
+    '.t-SR .lxsr2-rb{--rg:linear-gradient(135deg,#c08bff,#6b3fe0);--rk:#3a1c80;--rw:rgba(175,115,255,.95);}',
+    '.t-SSR .lxsr2-rb{--rg:linear-gradient(135deg,#ffd23a,#ff7a1a);--rk:#8a4a00;--rw:rgba(255,180,50,.95);}',
+    '.t-UR .lxsr2-rb{--rg:#7a5cff;--rk:#50207a;--rw:rgba(255,120,220,.95);box-shadow:0 0 8px 2px rgba(255,120,220,.9),0 0 14px 3px rgba(90,220,255,.6);}',
+    '.t-R .lxsr2-rb .s,.t-N .lxsr2-rb .s{display:none;}',
+    '.lxsr2-rb .k{position:absolute;z-index:1;right:.12em;top:-.02em;font-size:.42em;font-style:normal;color:#fff;text-shadow:0 0 4px #fff;opacity:0;animation:lxrbTw 1.7s ease-in-out calc(var(--d) + 1.2s) infinite;}',
+    '@keyframes lxrbIn{0%{opacity:0;transform:scale(.3);}100%{opacity:1;transform:scale(1);}}',
+    '@keyframes lxrbBr{0%{opacity:.12;}100%{opacity:.8;}}',
+    '@keyframes lxrbSw{0%{transform:translateX(-140%);}45%,100%{transform:translateX(320%);}}',
+    '@keyframes lxrbRain{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}',
+    '@keyframes lxrbTw{0%,100%{opacity:0;transform:scale(.3) rotate(0deg);}50%{opacity:1;transform:scale(1.25) rotate(45deg);}}',
+    'body.lxps-lite .lxsr2-rb .g{animation:none !important;}body.lxps-lite .lxsr2-rb .k{display:none;}',
+    '@media (prefers-reduced-motion: reduce){.lxsr2-rb,.lxsr2-rb *,.lxsr2-rb::before{animation:none !important;}.lxsr2-rb .s,.lxsr2-rb .k{display:none;}}',
     '.lxsr2-c.t-UR .lxsr2-gtag{background:linear-gradient(90deg,#ff5ea8,#ffb627,#33d6ff,#a06bff);}'
   ].join('');
   (document.head || document.documentElement).appendChild(st);
@@ -48344,7 +48418,9 @@ function _lxpsSumCardHtml(r, i, n, single){
   if(r._wished) chips += '<div class="lxsr2-chip wish">🌠 願望實現!</div>';
   var stars = '';
   try{ if(starKey && typeof window._rarSumStarsHtml === 'function') stars = window._rarSumStarsHtml(starKey, d + 0.55, false, true); }catch(_){}
-  var tierTxt = (isHero || r.kind === 'rare_pet') ? tier : (r.kind === 'random_treasure' ? '至寶' : '');
+  var tierTxt = (r.kind === 'random_treasure') ? '至寶' : '';
+  /* ★ v5.772.0 英雄/寵物:稀有度牌子放在名字左邊(老師更正「放到名稱的左邊」),卡片頂端那行小字不再出現 */
+  var rbHtml = (isHero || r.kind === 'rare_pet') ? ('<span class="lxsr2-rb">' + (tier === 'UR' ? '<i class="g"></i>' : '') + '<i class="s"></i><em>' + tier + '</em>' + ((tier === 'UR' || tier === 'SSR') ? '<i class="k">✦</i>' : '') + '</span>') : '';
   if(r.kind === 'gear'){ try{ var _gr2 = GEAR_RARITY[(GEAR_DB[r.gearItemId] || {}).r]; if(_gr2) tierTxt = _gr2.name; }catch(_){} }
   var fxOn = (isHero || r.kind === 'rare_pet') && (tier === 'UR' || tier === 'SSR' || tier === 'SR'), pts = '';
   var hold = isHero && (tier === 'UR' || tier === 'SSR' || tier === 'SR');   /* ★ v5.638.0 先只亮卡形亮光,最後逐張展示 */
@@ -48354,9 +48430,29 @@ function _lxpsSumCardHtml(r, i, n, single){
     + '<div class="lxsr2-au"></div>'
     + '<div class="lxsr2-fr"></div><div class="lxsr2-in">' + art
     + (tierTxt ? '<div class="lxsr2-tier">' + tierTxt + '</div>' : '')
-    + '<div class="lxsr2-ft"><div class="lxsr2-nm">' + _lxpsSumEsc(nm) + '</div>'
+    + '<div class="lxsr2-ft"><div class="lxsr2-nm' + (rbHtml ? ' hasrb' : '') + '">' + rbHtml + _lxpsSumEsc(nm) + '</div>'
     + (r.qty > 1 ? '<div class="lxsr2-qty">×' + r.qty + '</div>' : '')
     + stars + chips + '</div><div class="lxsr2-sw"></div></div>' + (pts ? '<div class="lxsr2-pt">' + pts + '</div>' : '') + (hold ? '<div class="lxsr2-gl"><s></s><s></s><i></i><b></b></div>' : '') + '<div class="lxsr2-bk"></div></div>';
+}
+/* ★ v5.772.0 名字左邊多了稀有度牌子 ⇒ 名字太長會擠:短名字(5 字內)整列不換行、字級縮到剛好;長名字最多 3 行、縮到不被裁掉(最小 62%)。
+   只在結果卡排好後跑一次(再補一次等字型載入),不是每格動畫都算。 */
+function _lxpsSumFitNames(root){
+  try{
+    var L = (root || document).querySelectorAll('.lxsr2-nm.hasrb');
+    Array.prototype.forEach.call(L, function(el){
+      try{
+        el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.display = '';
+        var base = parseFloat(getComputedStyle(el).fontSize) || 18, txt = (el.textContent || '').replace(/^(UR|SSR|SR|R|N)✦?/, ''), k = 1;
+        if(txt.length <= 5){
+          el.style.display = 'block'; el.style.whiteSpace = 'nowrap';
+          while(el.scrollWidth > el.clientWidth + 1 && k > 0.7){ k -= 0.05; el.style.fontSize = (base * k).toFixed(1) + 'px'; }
+          if(el.scrollWidth <= el.clientWidth + 1) return;
+          el.style.display = ''; el.style.whiteSpace = ''; el.style.fontSize = ''; k = 1;
+        }
+        while(el.scrollHeight > el.clientHeight + base * k * 0.3 && k > 0.62){ k -= 0.05; el.style.fontSize = (base * k).toFixed(1) + 'px'; }
+      }catch(_){}
+    });
+  }catch(_){}
 }
 function _lxpsSumFlipEnd(n){ return n === 1 ? 0.35 + 0.46 : 0.4 + (n - 1) * 0.11 + 0.46; }
 /* ★ v5.573.0 老師「出現未收錄新角色或寵物,在十一張牌翻完後,從那張角色的位置發光彈出來」
@@ -48631,6 +48727,30 @@ function _lxpsSumNewArrivalsPanels(items){
       '#lxhg-ov .role{font-size:calc(var(--fs) * 1.08);font-weight:800;color:#2a2050;border-left:5px solid var(--a);padding-left:.55em;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff;}',
       '#lxhg-ov .tags{display:flex;align-items:center;flex-wrap:wrap;gap:.5em;}',
       '#lxhg-ov .chip{display:inline-flex;align-items:center;gap:.3em;padding:.22em .8em;border-radius:99px;font-size:calc(var(--fs) * .95);font-weight:900;background:#fff;border:2px solid var(--a);color:var(--t);box-shadow:0 2px 8px rgba(80,40,120,.15);}',
+      /* ★ v5.772.0 老師 12-12「稀有度標籤太小…發光閃耀」→ 更正「放到名稱的左邊」:大牌子和名字排同一列(.nmr),名字下面的小膠囊拿掉;名字太長時 JS 把名字字級縮到剛好一列(不換行不裁切) */
+      '#lxhg-ov .nmr{display:flex;align-items:center;gap:calc(var(--fs) * .55);min-width:0;white-space:nowrap;}',
+      '#lxhg-ov.ur .nmr.lnIn .nm{animation:lxhgNmUr 3s linear .5s infinite;}',
+      '#lxhg-ov .nmr .rbx{position:relative;flex:none;font-size:calc(var(--fs) * 2.15);line-height:1;pointer-events:none;animation:lxrbIn .5s cubic-bezier(.2,1.5,.4,1) .12s both;}',
+      '@media (max-aspect-ratio: 1/1){#lxhg-ov .nmr .rbx{font-size:calc(var(--fs) * 1.65);}}',
+      '@media (min-aspect-ratio: 1/1) and (max-height: 520px){#lxhg-ov .nmr .rbx{font-size:calc(var(--fs) * 1.7);}}',
+      '#lxhg-ov .rbx .hl{position:absolute;left:-22%;top:-40%;width:144%;height:180%;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#fff 0%,var(--c) 34%,var(--a) 54%,transparent 72%);opacity:.55;animation:lxrbHalo 1.9s ease-in-out 1s infinite alternate;}',
+      '#lxhg-ov .rbx .pl{position:relative;display:flex;align-items:center;justify-content:center;min-width:1.9em;padding:.1em .42em .14em .32em;overflow:hidden;font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border:.07em solid #fff;border-radius:.34em;text-shadow:0 .05em 0 var(--t),0 .09em .12em rgba(0,0,0,.45);box-shadow:0 0 .3em var(--a),0 .08em .25em rgba(20,10,50,.45);}',
+      '#lxhg-ov .rbx .pl em{position:relative;z-index:1;font-style:inherit;}',
+      '#lxhg-ov .rbx .pl::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 90% at 28% 22%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);opacity:.3;animation:lxrbBr 1.9s ease-in-out 1s infinite alternate;}',
+      '#lxhg-ov .rbx .s{position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.95) 50%,transparent 85%);transform:translateX(-140%);animation:lxrbSw 2.6s ease-in-out 1.2s infinite;}',
+      '#lxhg-ov .rbx .g{position:absolute;top:0;bottom:0;left:0;width:300%;background:linear-gradient(90deg,#ff5ea8,#ffb627,#5be37d,#33d6ff,#7a5cff,#ff5ea8,#ffb627,#5be37d,#33d6ff,#7a5cff,#ff5ea8);animation:lxrbRain 3.2s linear infinite;}',
+      '#lxhg-ov .rbx .k{position:absolute;z-index:2;font-size:.5em;font-style:normal;color:#fff;text-shadow:0 0 .2em #fff,0 0 .5em var(--c);opacity:0;animation:lxrbTw 1.8s ease-in-out 1.3s infinite;}',
+      '#lxhg-ov .rbx .k1{right:-.3em;top:-.3em;}#lxhg-ov .rbx .k2{left:-.22em;bottom:-.24em;font-size:.36em;animation-delay:2.1s;}#lxhg-ov .rbx .k3{right:.2em;bottom:-.4em;font-size:.3em;animation-delay:1.7s;}',
+      '#lxhg-ov.ur .rbx .hl{background:radial-gradient(ellipse at 50% 50%,#fff 0%,#ffd6f6 28%,#8fe6ff 46%,#c6a2ff 58%,transparent 74%);opacity:.7;}',
+      '#lxhg-ov.ur .rbx .pl{text-shadow:0 .05em 0 #50207a,0 0 .18em #50207a,0 .09em .12em rgba(0,0,0,.45);}',
+      '@keyframes lxrbIn{0%{opacity:0;transform:scale(.3);}100%{opacity:1;transform:scale(1);}}',
+      '@keyframes lxrbBr{0%{opacity:.12;}100%{opacity:.8;}}',
+      '@keyframes lxrbHalo{0%{opacity:.3;transform:scale(.9);}100%{opacity:.85;transform:scale(1.08);}}',
+      '@keyframes lxrbSw{0%{transform:translateX(-140%);}45%,100%{transform:translateX(320%);}}',
+      '@keyframes lxrbRain{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}',
+      '@keyframes lxrbTw{0%,100%{opacity:0;transform:scale(.3) rotate(0deg);}50%{opacity:1;transform:scale(1.25) rotate(45deg);}}',
+      'body.lxps-lite #lxhg-ov .rbx .g,body.lxps-lite #lxhg-ov .rbx .hl{animation:none !important;}body.lxps-lite #lxhg-ov .rbx .k{display:none;}',
+      '@media (prefers-reduced-motion: reduce){#lxhg-ov .rbx,#lxhg-ov .rbx *,#lxhg-ov .rbx .pl::before{animation:none !important;}#lxhg-ov .rbx .s,#lxhg-ov .rbx .k{display:none;}}',
       '#lxhg-ov .rb{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 3px rgba(0,0,0,.4);}',
       '#lxhg-ov.ur .rb{background:linear-gradient(90deg,#ff5ea8,#ffb627,#5be37d,#33d6ff,#7a5cff);}',
       '#lxhg-ov .stars{display:inline-flex;gap:.12em;font-size:calc(var(--fs) * 1.45);}',
@@ -48697,7 +48817,7 @@ function _lxpsSumNewArrivalsPanels(items){
       '  #lxhg-ov{--fs:clamp(13px,calc(2.1vh + .55vw),17px);}',
       '  #lxhg-ov .nm{font-size:calc(var(--fs) * 2.4);}',
       '  #lxhg-ov .feat,#lxhg-ov .sk{padding:.35em .7em;}',
-      '  #lxhg-ov .info{gap:calc(var(--fs) * .32);top:3%;}',
+      '  #lxhg-ov .info{gap:calc(var(--fs) * .32);top:3%;justify-content:flex-start;}',   /* ★ v5.772.0 手機橫放:說明太長時原本上下置中會把最上面的名字(現在還有稀有度牌子)頂出畫面 ⇒ 改成從上面排起 */
       '  #lxhg-ov .tip{display:none;}',
       '}'
     ].join('\n');
@@ -48803,14 +48923,17 @@ function _lxpsSumNewArrivalsPanels(items){
     ov.style.setProperty('--a', c.a); ov.style.setProperty('--b', c.b); ov.style.setProperty('--c', c.c); ov.style.setProperty('--t', c.t);
     ov.style.setProperty('--bg1', c.bg1); ov.style.setProperty('--bg2', c.bg2);
     if(from){ ov.style.setProperty('--fx', from.x + 'px'); ov.style.setProperty('--fy', from.y + 'px'); }
+    /* ★ v5.772.0 名字左邊的稀有度大牌子(UR 彩虹流動＋三顆星芒、SSR/SSR+ 兩顆、SR 一顆、R 只有呼吸光) */
+    var rbK = (d.rar === 'UR') ? 3 : ((d.rar === 'SSR') ? 2 : (d.rar === 'SR' ? 1 : 0)), rbKs = ''; for(var rk = 1; rk <= rbK; rk++) rbKs += '<i class="k k' + rk + '">✦</i>';
+    var rbHtml = '<div class="rbx"><i class="hl"></i><div class="pl">' + (d.rar === 'UR' ? '<i class="g"></i>' : '') + (d.rar === 'R' ? '' : '<i class="s"></i>') + '<em>' + esc(c.lab) + '</em></div>' + rbKs + '</div>';
     var porHtml = d.card ? '<div class="cardf"><img src="' + esc(d.card) + '" alt="" draggable="false"><i class="shine"></i></div>' : '<div class="emo">' + esc(d.emo || '🌟') + '</div>';
     var splash = ''; for(var i = 0; i < 10; i++){ splash += '<i data-a="' + (i * 36 + (i % 2) * 14) + '"></i>'; }
     var stars = ''; for(i = 0; i < c.star; i++) stars += '<b>★</b>';
     var lines = [];
     if(d.pre) lines.push('<div class="pre ln">' + esc(d.pre) + '</div>');
-    lines.push('<div class="nm ln">' + esc(d.main) + '</div>');
+    lines.push('<div class="nmr ln">' + rbHtml + '<div class="nm">' + esc(d.main) + '</div></div>');
     if(d.role) lines.push('<div class="role ln">' + esc(d.role) + '</div>');
-    lines.push('<div class="tags ln"><span class="chip rb">' + c.lab + '</span><span class="chip">' + d.cls[0] + ' ' + d.cls[1] + '</span><span class="stars">' + stars + '</span></div>');
+    lines.push('<div class="tags ln"><span class="chip">' + d.cls[0] + ' ' + d.cls[1] + '</span><span class="stars">' + stars + '</span></div>');
     if(it.join && !it.dup) lines.push('<div class="dupb ln">🤝 夥伴加入隊伍<small>(原本就擁有)</small></div>');
     if(it.dup) lines.push('<div class="dupb ln">📖 已收錄<small>(' + (it.voidStar ? '命星已滿,轉化為虛無的命星' : '轉化為命星 ⭐+1') + ')</small></div>');
     if(d.feat) lines.push('<div class="feat ln">' + esc(d.feat) + '</div>');
@@ -48829,6 +48952,8 @@ function _lxpsSumNewArrivalsPanels(items){
       + '<div class="flash"></div>';
     document.body.appendChild(ov);
     var tall = W.innerWidth <= W.innerHeight; if(tall) ov.classList.add('tall');
+    /* ★ v5.772.0 名字太長(牌子＋名字超過這一列)⇒ 只縮名字的字,縮到剛好放進一列;最小縮到 45% */
+    try{ var nmr = ov.querySelector('.nmr'), nmE = nmr && nmr.querySelector('.nm'); if(nmE){ var fitNm = function(){ try{ nmE.style.fontSize = ''; var need = nmr.scrollWidth, have = nmr.clientWidth; if(have > 0 && need > have + 1){ var rbW = nmr.querySelector('.rbx').offsetWidth + parseFloat(getComputedStyle(nmr).columnGap || 0); var k = Math.max(.45, (have - rbW - 10) / Math.max(1, need - rbW)); nmE.style.fontSize = (parseFloat(getComputedStyle(nmE).fontSize) * k).toFixed(1) + 'px'; } }catch(_){} }; fitNm(); setTimeout(fitNm, 400); } }catch(_){}
     var col = d.rar === 'UR' ? ['#ff5ea8', '#ffd24a', '#5be37d', '#33d6ff', '#a07bff', '#ffffff'] : ['#ffffff', c.a, c.c, c.b];
     var stopFx = fxCanvas(ov.querySelector('canvas'), ov, col);
     try{ var ce = ov.querySelector('.cardf img'); if(ce) ce.onerror = function(){ var f = ce.parentNode; if(f) f.outerHTML = '<div class="emo">' + esc(d.emo || '🌟') + '</div>'; }; }catch(_){}
@@ -49063,7 +49188,7 @@ function _showSummonResults(results){
   fx.style.display = 'block';
   /* ★ v5.571.0 新版結果畫面(直立長卡一字排開);若產生失敗才退回下方舊版網格 */
   let _lxsr2Ok = false;
-  try{ fx.innerHTML = '<div class="lxsr2-ov">' + _lxpsSumResultsBuild(results) + '</div>'; _lxsr2Ok = true; }
+  try{ fx.innerHTML = '<div class="lxsr2-ov">' + _lxpsSumResultsBuild(results) + '</div>'; _lxsr2Ok = true; try{ _lxpsSumFitNames(fx); setTimeout(function(){ _lxpsSumFitNames(fx); }, 500); }catch(_){} }
   catch(_eSr2){ try{ console.warn('[v5.571.0 新版召喚結果失敗→舊版]', _eSr2); }catch(_){} }
   /* ★ v5.578.0(2026-12-05・老師「召喚星空十連抽結果的翻卡增加自製翻書音效」)
      每張卡翻到一半(--d + 0.23s)播一聲合成翻頁(game_battle.js _lxpsSynth flip1~4 輪流,避開同聲 60ms 節流);
@@ -49498,7 +49623,7 @@ function _renderShopProductsInner(){
   // ★ 分類分頁:預設「召喚」(含置頂召喚水晶)·渲染 sticky 分頁列 + 依當前分頁過濾商品
   if(!window._shopActiveCat) window._shopActiveCat = 'summon';
   const _shopBaseProducts = SHOP_PRODUCTS.slice().filter(p => !(_petClosedForMe && (p.id==='pet_food_basic' || p.id==='pet_food_adv' || p.id==='pet_food_top')))
-    .filter(p => !(p.id === 'mz_seed' && !(typeof window._mzOpenForMe === 'function' && window._mzOpenForMe())));   // ★ v5.594.0 秘林種子:迷宮對自己開放才上架(GM 測試期只有 GM 看得到)
+    .filter(p => !((p.id === 'mz_seed' || p.id === 'mz_reset_potion') && !(typeof window._mzOpenForMe === 'function' && window._mzOpenForMe())));   // ★ v5.594.0 秘林種子:迷宮對自己開放才上架(GM 測試期只有 GM 看得到)
   // 各分類商品數(分頁標籤顯示數量)
   const _catCount = {};
   _shopBaseProducts.forEach(p => { const c = window._shopProductCat(p); _catCount[c] = (_catCount[c]||0) + 1; });
@@ -50051,6 +50176,7 @@ function _shopGetEligibleDiscountIds(){
   if(typeof SHOP_PRODUCTS === 'undefined') return ids;
   SHOP_PRODUCTS.forEach(prod => {
     if(!prod || !prod.id || !(prod.price > 0)) return;
+    if(prod.id === 'mz_reset_potion') return;   // ★ 12-12 幻境能力重置藥水固定 1000(老師定價),不參加每日特價
     if(prod.id === 'mz_seed') return;      // ★ v5.594.0 秘林種子固定 1 萬(老師定價),不參加每日特價
     if(prod.id === 'cst_pick_r') return;   // ★ v5.314.0 R 自選命星固定 1 萬,不參加每日特價(老師「價值 1 萬」)
     // 一次性商品已擁有 → 排除
@@ -50124,13 +50250,28 @@ function _shopPortraitNeedsHero(prod){
 }
 window._shopPortraitNeedsHero = _shopPortraitNeedsHero;
 
+// ★ v5.764.0 每週限購雲端領號:從「這台記得已買的下一個」開始往上領,領到 qty 個或號碼用完為止。
+//   回 {got}＝這次領到幾個;{got,error:true}＝中途雲端失敗(已領到的照買);全部被領走 ⇒ got:0。
+async function _shopWkCloudClaim(id, limit, qty){
+  const wk = String((typeof _getShopWeeklyKey === 'function' && _getShopWeeklyKey()) || '').replace(/[^0-9A-Za-z]/g, '');
+  if(!wk) return { got: 0, error: true };
+  let got = 0, n = Math.max(1, Math.min(limit, (_shopWeeklyBought(id) || 0) + 1));
+  for(; n <= limit && got < qty; n++){
+    let r = null;
+    try{ r = await window._fbClaimEvent('shopWk', wk + '_' + id + '_' + n, 10); }catch(_){ r = null; }
+    if(r && r.ok) got++;
+    else if(r && r.already) continue;
+    else return { got: got, error: true };
+  }
+  return { got: got };
+}
 async function shopBuyItem(id, _portraitConfirmed){
   // ★ v3.5.53 — 0.8 秒冷卻(防玩家連點寫雲端爆炸)
   // ★ v3.16.46 — 肖像確認 OK 後以 _portraitConfirmed=true 重跑,不再受 800ms 冷卻擋(否則確認常被冷卻吃掉)
   if(!_portraitConfirmed && !window._btnCooldown('shop_buy', 800)) return;
   const prod = SHOP_PRODUCTS.find(p=>p.id===id);
   if(!prod) return;
-  const qty = window['_shopQty_'+id]||1;
+  let qty = window['_shopQty_'+id]||1;   /* ★ v5.764.0 let:每週限購向雲端領號後,可能只買得到一部分 */
   // ★ 一次性商品（例如肖像）：已擁有或已解鎖則不能再買
   if(prod.oneTime){
     const itemDef = BACKPACK_ITEM_DEF[id] || {};
@@ -50180,7 +50321,7 @@ async function shopBuyItem(id, _portraitConfirmed){
     if(typeof window._cstRShopGrant !== 'function'){ _showInGameToast('🌟 命座程式還沒載入,請重新整理後再試', '#ffaa44', 2800); return; }
   }
   const effectivePrice = _shopGetEffectivePrice(prod);
-  const total = effectivePrice * qty;
+  let total = effectivePrice * qty;
   if((_knowledgeCoins||0) < total){
     _showInGameToast('💰 知識幣不足！', '#ff6644', 2000); return;
   }
@@ -50234,6 +50375,25 @@ async function shopBuyItem(id, _portraitConfirmed){
         return;
       }
     }
+  }
+  // ★ v5.764.0 老師 12-12「超商每週限購全部改成雲端記數」:有每週限購的商品,扣錢前先向雲端領「本週第幾個」的號碼
+  //   (記號 shopWk:週一日期_商品_第幾個,換裝置/回到舊存檔都蓋不掉);領到幾個就買幾個、扣幾個的錢;雲端連不上就不扣錢。
+  //   秘林種子(mzSeedBuy)與 R 自選命星(命星資料)原本就有自己的雲端記數,不走這裡。沒登入(體驗)維持本機記數。
+  if(prod.weeklyLimit > 0 && id !== 'cst_pick_r' && window._gUserId && typeof window._fbClaimEvent === 'function'){
+    if(window._shopWkBusy) return;
+    window._shopWkBusy = true;
+    let _wr = null;
+    try{ _wr = await _shopWkCloudClaim(id, prod.weeklyLimit, qty); }catch(_eWk){ _wr = null; }
+    window._shopWkBusy = false;
+    if(!_wr || (_wr.error && !_wr.got)){ _showInGameToast('🌐 網路不穩,沒有扣錢,請稍後再買一次', '#ffaa44', 2800); return; }
+    if(!_wr.got){
+      try{ _shopWeeklyRecordBuy(id, Math.max(0, prod.weeklyLimit - _shopWeeklyBought(id))); }catch(_){}
+      _showInGameToast(`🧪 本週 ${prod.name} 已經買滿了(其他裝置買過也算)!下週一再來!`, '#ff8844', 3200);
+      try{ _renderShopProducts(); }catch(_){}
+      return;
+    }
+    if(_wr.got < qty){ _showInGameToast(`🧪 本週只剩 ${_wr.got} 個可以買,這次買 ${_wr.got} 個`, '#ffaa44', 2800); qty = _wr.got; total = effectivePrice * qty; }
+    if((_knowledgeCoins||0) < total){ _showInGameToast('💰 知識幣不足！', '#ff6644', 2000); return; }
   }
   _knowledgeCoins = Math.max(0, (_knowledgeCoins||0) - total);
   try{ _logCoinTx(-total, '消費:商店-' + ((prod && prod.name) || id)); }catch(_){}

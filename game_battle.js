@@ -17853,6 +17853,10 @@ function updateUI(){
     // 按鈕 disabled 判斷：已行動 or 能量不足 or 封印 or 被動
     s1b.disabled = a.acted || s1IsPassive || G.energy.p1<c1 || isSealed;
     s2b.disabled = a.acted || s2IsPassive || G.energy.p1<c2 || (a.s2.once&&a.s2used) || isSealed;
+    // ★ v5.770.0 能量不足時在技能鈕右上角標「能量不足」(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定)
+    try{ s1b.setAttribute('data-lx-why', (!a.acted && !s1IsPassive && !isSealed && G.energy.p1<c1) ? 'en' : '');
+         s2b.setAttribute('data-lx-why', (!a.acted && !s2IsPassive && !isSealed && !(a.s2.once&&a.s2used) && G.energy.p1<c2) ? 'en' : ''); }catch(_){}
+    try{ if(window._lxApDeco) window._lxApDeco(a, c1, c2); }catch(_){}
     // 連招疲勞提示：在技能名稱後顯示額外費用
     // ★ v5.240.0 — 停用:這段讀的是「全場共用」的舊 G.comboFatigue(不影響實際消耗),且 regex 抓第一個 🔷 會打進劃掉的原價格,
     //   造成「劃掉的是疲勞後數字」。疲勞提示改由上方 _s1costHtml/_s2costHtml(按英雄個別 G.comboFatigueByHero)一次畫好。
@@ -29128,13 +29132,14 @@ function renderItems(){
     if(it){
       const box=document.createElement('div');
       box.className=`ibox itype-${it.type} ${G.selItem?.uid===it.uid?'sel':''}`;
-      box.innerHTML=`<b>${it.n}</b><i>賣${it.sell}🔷 | ${it.d}</i>`;
-      box.onclick=()=>clickItem(it);
+      box.innerHTML=(window._lxItCell ? window._lxItCell(it) : `<b>${it.n}</b><i>賣${it.sell}🔷 | ${it.d}</i>`);   /* ★ v5.770.0 三格橫排:圖示＋名稱＋短說明＋大大的「賣N🔷」;舊寫法留作後備 */
+      box.onclick=(e)=>{ if(window._lxItSellTap && window._lxItSellTap(e, it)) return; clickItem(it); };   /* ★ v5.770.0 點格子下面的「賣 +N🔷」直接賣掉(老師:卡片大多是拿來賣) */
       slot.appendChild(box);
     } else { slot.innerText='— 空 —'; }
   }
   // ★ v5.60.0(老師需求④)— 第四格「丹藥盒」:僅中國關冒險戰鬥且我方回合、持有丹藥時顯示
   try{ if(typeof window._alchRenderBox === 'function') window._alchRenderBox(_isP2Turn); }catch(_){}
+  try{ if(window._lxItTip) window._lxItTip(); if(window._lxFit) window._lxFit(); }catch(_){}   /* ★ v5.770.0 選到的物品完整說明浮在物品區上方;右欄放不下就自動縮技能說明 */
 }
 
 
@@ -61575,6 +61580,8 @@ function startTurn(){
       clearTurnTimer();
       _pSetTimeout(()=>{
         if(!_autoBattle || G.activeChar!==next || next.acted) return;
+        /* ★ v5.770.0 自動戰鬥可設定「自動拿飼料馴養」:先開馴養問答(題目還是玩家自己答),答完才讓 AI 行動 */
+        try{ if(window._lxAutoTame && window._lxAutoTame(next, function(){ if(_autoBattle && G.activeChar===next && !next.acted) aiAct(next); })) return; }catch(_eAt){}
         // 主動被動檢查
         const apt = checkActivePassiveTrigger(next);
         if(apt){
@@ -73922,49 +73929,399 @@ function log(m){
   if(!l) return;
   l.insertAdjacentHTML('afterbegin', `<div>> ${m}</div>`);
   try{ while(l.childElementCount > 300 && l.lastElementChild) l.removeChild(l.lastElementChild); }catch(_){}
+  // ★ v5.770.0 戰報收合時累計「未讀」數字(左下戰報鈕右上角的小紅點)
+  try{ if(!window._logExpanded){ window._lxBlogUnread = (window._lxBlogUnread||0) + 1; if(window._lxBlogBadge) window._lxBlogBadge(); } }catch(_){}
 }
-// ★ v3.16.56 — 戰鬥 LOG 展開/收合(展開時 #log 絕對定位覆蓋整個 #sb·可向上捲讀完整戰鬥過程)
-//   設計:用 window.* 指派(跨 <script> 區塊安全);展開只改 #log 行內樣式·收合清回 ''
-//   覆蓋層 z-index:55 < 切換鈕 60(鈕永遠可點) < 戰鬥結算遮罩(更高·不會外漏到結算畫面)
-//   進入新戰鬥時 startTurn() round 1 會呼叫 _collapseBattleLog 自動收回·避免殘留展開態
+/* ★★ v5.770.0(老師 2026-12-12「主遊戲戰鬥畫面右上方的 log 區刪除…log 訊息改成放到左下方點了展開一個小視窗長條視窗顯示(可關閉收合)」
+      ＋「右上方的功能工具列展開後的空間保留，輪到你的 xxx 不要被蓋住」)
+   ・#log 不再常駐右欄 #sb 上方:第一次用到時搬進 body 底下的 #lx-blog-win(真實 px 的長條小視窗),id 不變,
+     log() 寫入方式、300 行上限、顏色、捲動(新的在最下面)全部照舊。
+   ・左下「戰報」鈕(#log-toggle-btn,id/onclick 不變)改由這裡統一管顯示:任何模式(冒險/鬥技場/龍王/練習)只要戰場
+     畫面在最上層就顯示;被答題、過場、結算、首頁蓋住時自動收起。game_adv.js 的 _lxpsBattleRescueBtnWatchdog 不再管這顆。
+   ・長條視窗擺在「敵方卡片與我方卡片中間那一條」(行動順序列的位置),不擋卡片、不擋右欄指令鍵;「⇕ 放大」可拉高看整場紀錄。
+   ・右欄 #sb 最上面依右上功能列(#ctrl-bar)的實際高度留白(CSS 變數 --lx-sb-top,設計 px),「輪到你的 ○○」不會被蓋。
+   ・效能:每 1.2 秒一次 elementFromPoint＋兩個 getBoundingClientRect;未讀數字用 requestAnimationFrame 合併,一幀最多寫一次。 */
 window._logExpanded = false;
-window._collapseBattleLog = function(){
-  try{
-    const l = document.getElementById('log');
-    const btn = document.getElementById('log-toggle-btn');
-    if(l){
-      // 清回原本 CSS 控制(#log 預設樣式在 main.css)
-      l.style.position=''; l.style.top=''; l.style.left=''; l.style.right=''; l.style.bottom='';
-      l.style.maxHeight=''; l.style.zIndex=''; l.style.padding=''; l.style.background='';
-      l.style.borderRadius=''; l.style.boxShadow='';
+(function(){
+  var W = window, D = document, _win = null, _badge = null, _raf = 0, _big = false, _lastPad = -1, _shown = false, _lastBot = '';
+  function $(i){ return D.getElementById(i); }
+  function ensure(){
+    var l = $('log'), btn = $('log-toggle-btn');
+    if(!l) return null;
+    if(!_win){
+      _win = D.createElement('div'); _win.id = 'lx-blog-win'; _win.setAttribute('data-lxps-no-pczoom','1');
+      _win.innerHTML = '<div class="lxbl-hd"><span class="lxbl-t">📜 戰報</span><span class="lxbl-tip">最新的在最下面,往上滑可以看之前的</span>'
+        + '<button type="button" class="lxbl-b" id="lx-blog-size">⇕ 放大</button><button type="button" class="lxbl-b lxbl-x" id="lx-blog-close">✕ 收合</button></div>';
+      D.body.appendChild(_win);
+      $('lx-blog-close').onclick = function(){ W.toggleBattleLog(); };
+      $('lx-blog-size').onclick = function(){ _big = !_big; this.textContent = _big ? '⇕ 縮小' : '⇕ 放大'; place(); };
     }
-    if(btn){ btn.textContent='戰報'; }   // ★ v4.25.0 — 圓鈕同 SOS 直徑·標籤「戰報」(舊「📜 LOG」)
-    window._logExpanded = false;
-  }catch(_){}
-};
-window.toggleBattleLog = function(){
-  try{
-    const l = document.getElementById('log');
-    const btn = document.getElementById('log-toggle-btn');
-    if(!l) return;
-    try{ if(typeof playSfx==='function') playSfx('sfx-sel',0.45); }catch(_){}
-    if(window._logExpanded){
-      window._collapseBattleLog();
-    }else{
-      // 展開:絕對覆蓋整個 #sb·保留 column-reverse + 內部捲動
-      l.style.position='absolute';
-      l.style.top='0'; l.style.left='0'; l.style.right='0'; l.style.bottom='0';
-      l.style.maxHeight='none';
-      l.style.zIndex='55';
-      l.style.padding='14px';   // ★ v4.18.0 — 鈕已移左下角固定位,頂部不再需要 44px 讓位
-      l.style.background='rgba(14,10,26,0.97)';
-      l.style.borderRadius='12px';
-      l.style.boxShadow='0 6px 28px rgba(0,0,0,0.6)';
-      if(btn){ btn.textContent='收合'; }   // ★ v4.25.0 — 圓鈕改 2 字「收合」(舊「✖ 收合」)
-      window._logExpanded = true;
+    if(l.parentElement !== _win) _win.appendChild(l);
+    if(btn){
+      if(btn.parentElement !== D.body) D.body.appendChild(btn);
+      if(!_badge || !btn.contains(_badge)){
+        btn.innerHTML = '<span class="lxbl-lbl">戰報</span><span id="lx-blog-badge" style="display:none"></span>';
+        _badge = $('lx-blog-badge'); W._lxBlogBadge();
+      }
     }
-  }catch(_){}
-};
+    return l;
+  }
+  // 長條視窗位置:敵我卡片中間那一條(真實 px);放大時蓋住整個戰場左半(不含右欄指令鍵)
+  function place(){
+    try{
+      if(!_win) return;
+      var f = $('field'); if(!f) return;
+      var fr = f.getBoundingClientRect(); if(!(fr.width > 0)) return;
+      var left = fr.left + 6, right = fr.right - 6, ep = $('energy-panel');
+      if(ep){ var er = ep.getBoundingClientRect(); if(er.width > 0 && er.left > fr.left + 200) right = er.left - 4; }
+      var top, h;
+      if(_big){ top = fr.top + 6; h = fr.height - 12; }
+      else{
+        var a = fr.top + fr.height * 0.44, b = fr.top + fr.height * 0.56;
+        try{
+          var bt = 0, tp = 1e9, r2 = $('row2'), r1 = $('row1');
+          [].forEach.call(r2.children, function(c){ var r = c.getBoundingClientRect(); if(r.height > 0 && r.bottom > bt) bt = r.bottom; });
+          [].forEach.call(r1.children, function(c){ var r = c.getBoundingClientRect(); if(r.height > 0 && r.top < tp) tp = r.top; });
+          if(bt > 0 && tp < 1e9 && tp > bt){ a = bt; b = tp; }
+        }catch(_){}
+        var minH = Math.max(72, Math.min(W.innerHeight * 0.14, 120));
+        h = Math.max(b - a - 4, minH); top = (a + b) / 2 - h / 2;
+      }
+      _win.style.left = Math.round(left) + 'px'; _win.style.width = Math.round(right - left) + 'px';
+      _win.style.top = Math.round(top) + 'px'; _win.style.height = Math.round(h) + 'px';
+    }catch(_){}
+  }
+  // 右欄最上面留給右上功能列的高度(設計 px)
+  function reserve(){
+    try{
+      var sb = $('sb'), cb = $('ctrl-bar'); if(!sb || !cb) return;
+      var s = sb.getBoundingClientRect(), c = cb.getBoundingClientRect(), px = 0;
+      if(s.width > 0 && c.height > 0 && c.right > s.left && c.left < s.right && c.bottom > s.top){
+        var sc = (s.width / (sb.offsetWidth || s.width)) || 1;
+        px = Math.min(220, Math.ceil((c.bottom - s.top) / sc) + 6);
+      }
+      if(px !== _lastPad){ sb.style.setProperty('--lx-sb-top', px + 'px'); _lastPad = px; }
+    }catch(_){}
+  }
+  W._lxBlogBadge = function(){
+    if(_raf) return;
+    var run = function(){
+      _raf = 0;
+      try{ if(!_badge) return; var n = W._lxBlogUnread || 0; _badge.textContent = n > 99 ? '99+' : (n ? String(n) : ''); _badge.style.display = n ? 'block' : 'none'; }catch(_){}
+    };
+    try{ _raf = W.requestAnimationFrame(run); }catch(_){ run(); }
+  };
+  W._collapseBattleLog = function(){
+    try{
+      if(_win) _win.classList.remove('on');
+      var btn = $('log-toggle-btn'); if(btn) btn.classList.remove('on');
+      W._logExpanded = false;
+    }catch(_){}
+  };
+  W.toggleBattleLog = function(){
+    try{
+      var l = ensure(); if(!l) return;
+      try{ if(typeof playSfx === 'function') playSfx('sfx-sel',0.45); }catch(_){}
+      if(W._logExpanded){ W._collapseBattleLog(); return; }
+      place();
+      _win.classList.remove('cov'); _win.classList.add('on');
+      var btn = $('log-toggle-btn'); if(btn) btn.classList.add('on');
+      W._logExpanded = true; W._lxBlogUnread = 0; W._lxBlogBadge();
+      try{ l.scrollTop = 0; }catch(_){}   // column-reverse:0 = 最新的一行(最下面)
+    }catch(_){}
+  };
+  // ── 指令區裝飾(v5.770.0 第二版「右邊好呆板,要更有設計感」):當前英雄頭像＋屬性色＋能量水晶列＋技能花費徽章。
+  //    只「新增」兩個元素 #lx-ap-pt / #lx-ap-en,既有按鈕的 id、順序、onclick 都不動;內容沒變就不寫 DOM。
+  var LXAP = '3';
+  try{ D.documentElement.setAttribute('data-lxap', LXAP); }catch(_){}
+  var _dKey = '', _dEn = '';
+  W._lxApDeco = function(a, c1, c2){
+    try{
+      var ap = $('action-panel'); if(!ap || !a) return;
+      var pt = $('lx-ap-pt'), en = $('lx-ap-en');
+      if(!pt){ pt = D.createElement('div'); pt.id = 'lx-ap-pt'; pt.innerHTML = '<i></i><em></em>'; ap.insertBefore(pt, ap.firstChild); }
+      if(!en){ en = D.createElement('div'); en.id = 'lx-ap-en'; ap.insertBefore(en, pt.nextSibling); }
+      var key = a.side + '-' + a.pos + '|' + a.name + '|' + (a.element || '');
+      if(key !== _dKey){
+        _dKey = key;
+        var col = '#c99a3a';
+        try{ if(typeof ELEM_COLORS !== 'undefined' && a.element && ELEM_COLORS[a.element]) col = ELEM_COLORS[a.element]; }catch(_){}
+        ap.style.setProperty('--lx-el', col);
+        ap.setAttribute('data-lx-el', a.element || '');
+        var bg = '';
+        try{
+          var ill = D.querySelector('#card-' + a.side + '-' + a.pos + ' .card-illus');
+          var cd = D.getElementById('card-' + a.side + '-' + a.pos);
+          var im = (ill && ill.querySelector('img')) || (cd && cd.querySelector('img'));
+          if(im && im.src) bg = 'url("' + im.src + '")';
+          else if(ill){ bg = getComputedStyle(ill).backgroundImage || ''; }
+        }catch(_){}
+        var face = pt.firstChild, ico = pt.lastChild;
+        face.style.backgroundImage = (bg && bg !== 'none') ? bg : '';
+        ico.textContent = (bg && bg !== 'none') ? '' : (a.av || '⭐');
+        try{ var ei = (a.element && typeof elemIcon === 'function') ? elemIcon(a.element) : ''; pt.setAttribute('data-el', ''); if(ei){ var t = D.createElement('span'); t.innerHTML = ei; pt.setAttribute('data-el', t.textContent || ''); } }catch(_){}
+      }
+      var n = 0; try{ n = Math.max(0, Math.min(10, (G.energy && G.energy.p1) || 0)); }catch(_){}
+      var ek = n + '';
+      if(ek !== _dEn){
+        _dEn = ek;
+        var h = '<span class="lxap-enl">能量</span>';
+        for(var i = 0; i < 10; i++) h += '<b' + (i < n ? ' class="on"' : '') + '></b>';
+        en.innerHTML = h + '<span class="lxap-enn">' + n + '<small>/10</small></span>';
+      }
+      var s1 = $('b-s1'), s2 = $('b-s2');
+      if(s1 && s1.getAttribute('data-lx-cost') !== String(c1)) s1.setAttribute('data-lx-cost', c1);
+      if(s2 && s2.getAttribute('data-lx-cost') !== String(c2)) s2.setAttribute('data-lx-cost', c2);
+      W._lxSkShort(); W._lxAutoBar(); W._lxFit();
+    }catch(_){}
+  };
+  /* ★ v5.770.0(老師 12-12 選方案三後追加)— 物品三格、行動順序走路小人、右欄自動縮排 */
+  var _IT_IC = { atk:'💥', debuff:'🌀', heal:'💚', revive:'✨', energy:'💎', field:'🏟️', equip:'🐾', buff:'⬆️' };
+  var _IT_TG = { e:'敵方1名', e3:'敵方全體', a:'我方1名', a3:'我方全體', all_a:'我方全體' };
+  var _IT_EF = { dispel:'消除增益', seal:'封技能1回合', noatk:'封普攻1回合', drain5:'對手能量−5', drain9:'對手能量−9', redcard:'停止行動1回合', cleanse:'解除異常',
+    balance:'屬性相剋無效', dice:'威力±50%', chaos:'傷害治療逆轉', purify:'免疫異常', noshop:'禁抽卡與販賣', sealall:'全場禁技能', reverse:'慢的先行動',
+    sanctuary:'每回合+5HP', noheal:'禁止回復HP', discount:'技能能量−1', exhaust:'技能能量+1', minDmg:'傷害固定3', warhorn:'傷害治療+10%', clear:'清除戰場卡' };
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  W._lxItShort = function(it){
+    try{
+      if(it.type === 'energy') return '只能賣';
+      if(it.dmg) return '傷害 ' + it.dmg;
+      if(it.type === 'revive') return it.full ? '復活＋滿HP' : '復活＋50%HP';
+      if(it.hp) return it.hp >= 9999 ? 'HP全滿' : 'HP＋' + it.hp;
+      if(it.effect && _IT_EF[it.effect]) return _IT_EF[it.effect];
+      if(it.type === 'equip'){ try{ if(typeof _CARRY_PET_SHORT !== 'undefined' && _CARRY_PET_SHORT[it.n]) return _CARRY_PET_SHORT[it.n]; }catch(_){} }
+      var d = String(it.d || '').replace(/。$/, ''); return d.length > 9 ? d.slice(0, 8) + '…' : d;
+    }catch(_){ return ''; }
+  };
+  W._lxItCell = function(it){
+    var ic = _IT_IC[it.type] || '📦', tg = '';
+    try{ if(it.type === 'equip'){ tg = '攜帶寵物'; if(it.icon) ic = it.icon; } else if(it.type === 'field') tg = (it.effect === 'clear') ? '戰場' : '戰場' + (it.rounds ? it.rounds + '回合' : ''); else if(it.type === 'energy') tg = '能量'; else tg = _IT_TG[it.target] || ''; }catch(_){}
+    return '<span class="lx-it-top"><span class="lx-it-ic">' + ic + '</span>' + esc(tg) + '</span><b>' + esc(it.n) + '</b><i>' + esc(W._lxItShort(it)) + '</i>'
+      + '<span class="lx-it-sell' + (_sellOff() ? ' off' : '') + '" role="button">賣<em>+' + esc(it.sell) + '</em><span>🔷</span></span>';
+  };
+  function _sellOff(){ try{ var a = G.activeChar; return !!(a && a.side === 'p1' && (a._sellThisTurn || 0) >= (a._burstSellDouble ? 2 : 1)); }catch(_){ return false; } }
+  /* 點「賣 +N🔷」＝選這張＋賣出(一步完成;每位英雄每回合能賣的張數、查封、商店暫停等規則都照 clickItem/doSell 原本的判斷) */
+  W._lxItSellTap = function(e, it){
+    try{
+      if(!e || !e.target || !e.target.closest || !e.target.closest('.lx-it-sell')) return false;
+      clickItem(it);
+      if(G.selItem && G.selItem.uid === it.uid){ try{ playSfx('sfx-coin', 0.6); }catch(_){} doSell(); }
+      return true;
+    }catch(_){ return false; }
+  };
+  W._lxItTip = function(){
+    try{
+      var ip = $('item-panel'); if(!ip) return;
+      var tip = $('lx-it-tip');
+      var it = (typeof G !== 'undefined' && G && G.selItem && Array.isArray(G.inv) && G.inv.filter(function(x){ return x && x.uid === G.selItem.uid; })[0]) || null;
+      if(!it || ip.style.display === 'none'){ if(tip) tip.className = ''; return; }
+      if(!tip){ tip = D.createElement('div'); tip.id = 'lx-it-tip'; ip.appendChild(tip); }
+      tip.innerHTML = '<b>' + esc(it.n) + '</b>　' + esc(it.d || '');   // 老師 12-12:說明裡不重複寫賣出能量(格子上的大字已經有了)
+      tip.className = 'on';
+    }catch(_){}
+  };
+  /* 右欄(#sb)超出就一級一級縮技能說明:0 原樣 → 1 字小一點 → 2 只留兩行 → 3 只留一行 → 4 不顯示(「?」仍可看全文)。物品三格永遠完整。 */
+  var _fitRaf = 0;
+  W._lxFit = function(){
+    if(_fitRaf) return;
+    _fitRaf = requestAnimationFrame(function(){
+      _fitRaf = 0;
+      try{
+        var sb = $('sb'), R = D.documentElement; if(!sb || !sb.clientHeight) return;
+        for(var k = 0; k <= 4; k++){ if(R.getAttribute('data-lxfit') !== String(k)) R.setAttribute('data-lxfit', k); if(sb.scrollHeight <= sb.clientHeight + 1) break; }
+      }catch(_){}
+    });
+  };
+  try{ W.addEventListener('resize', function(){ W._lxFit(); }); }catch(_){}
+  /* 內容後來變高(換人、技能說明變長、字型晚載入)⇒ 再縮一次;不靠戰報鈕的 tick(它被東西蓋住時不跑) */
+  try{ setInterval(function(){ try{ var sb = $('sb'); if(sb && sb.clientHeight && sb.offsetParent !== null && sb.scrollHeight > sb.clientHeight + 1 && D.documentElement.getAttribute('data-lxfit') !== '4') W._lxFit(); }catch(_){} }, 1500); }catch(_){}
+  /* 行動順序條:有走路圖(walk/<名>_w.webp 第 3 列側面,原圖朝右→鏡像朝左)用小人;只有圖鑑站姿(chibiw/)用站姿;都沒有就用英雄卡立繪裁圓;再沒有才是原本的符號。 */
+  var _TOB_W = '|光法師|冰法師|凡人|刺客|劉備|劍士|動物學家|占星師|史萊姆人|吟遊詩人|吸血鬼|呂布|哪吒|唐三藏|喚龍使‧蜜鶴林|地府酋長|地獄將軍|埃及豔后|大刀勇士|大力士|大天狗|天神宙斯|天秤星神|天蠍星神|姜子牙|孫悟空|學者|學霸(轉學生)|守衛|射手星神|小丑|小劇團員|小力|小鬼貓與兔|巨蟹星神|巫女|布奶鳥獸|幽幽|幽魂暗狐|弦樂團員|張飛|御雲使‧沐雲雪|我的豚豚|拘留者|摩羯星神|操偶師|救醫馬|時空法師|暗法師|暗魔將·血|木靈使|楊戩|機械師|武器精靈|武士|武鬥家|死神|死靈法師|水狐|水瓶星神|沙悟淨|法老王|火柴人|火法師|火爆女|炎火超少女|炸彈客|煉金術師|熔岩巨人|牛魔王|牡羊星神|獅子星神|玉藻前|田徑隊員|直笛團員|神偷|神射手|神槍手|祭司|科學發明家|科展小組|科技生化人|程式設計師|究極神兵|窮奇|籃球隊員|米鈴|紅色玩家|維京海盜船長|網路駭客|美人魚‧角角|聖冥法師|聖騎士|舞者|菇女|蒸氣龐克未來機械人|藝天使．克雷爾|處女星神|蚩尤|血紅戰甲|諸葛亮|警長|豬八戒|貓人族長|超鬼神王|趙雲|軍師|酒吞童子|金牛星神|釘子手|鋁合金暴龍|鐵匠|關羽|阿蘇火山龍王|陰陽師|雅典娜|雙子星神|雙星姊妹|雙魚星神|雷法師|電腦繪圖師|電腦老師|青炎龍王|風術士|魔劍姬‧伊莉雅|魔界花使‧朱玥|魔術師|鳳凰|麻吉喵‧Nico|';   // walk/ 資料夾裡有 <名>_w.webp 的角色(patch 時自動列出;以後補圖把名字加進來或加進 _CN_WALK_HEROES)
+  W._lxTobWalk = function(h, active){
+    try{
+      var n = h.name, WK = W._CN_WALK_HEROES || [], CH = W._LXPS_HWALK || [];
+      if(_TOB_W.indexOf('|' + n + '|') >= 0 || WK.indexOf(n) >= 0){
+        var idl = (W._CN_WALK_IDLE && W._CN_WALK_IDLE[n]) || '110', f = +idl.charAt(2) || 0;
+        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;./walk/' + encodeURIComponent(n + '_w') + '.webp?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%"></div>';
+      }
+      if(CH.indexOf(n) >= 0) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;./chibiw/' + encodeURIComponent(n) + (W._lxpsWebpOK === false ? '.png' : '.webp') + '&quot;)"></div>';
+      var cd = D.getElementById('card-' + h.side + '-' + h.pos), im = cd && cd.querySelector('img');
+      if(im && im.src) return '<div class="tob-wk tob-wk-p" style="background-image:url(&quot;' + im.src.replace(/"/g, '%22') + '&quot;)"></div>';
+    }catch(_){}
+    return '';
+  };
+  /* 戰報鈕:縮小,貼在左邊屬性環(#elem-wheel)右側、行動順序旗子(#tob-flag)左邊的空位;大小跟著空位縮(28~42 真實 px)。位置有變才寫入。 */
+  var _bpKey = '';
+  W._lxBlogBtnPlace = function(btn){
+    try{
+      var w = $('elem-wheel'), f = $('tob-flag'); if(!w || !btn) return false;
+      var r = w.getBoundingClientRect(); if(!(r.width > 0 && r.height > 0)) return false;
+      var fr = f ? f.getBoundingClientRect() : null, gap = (fr && fr.width > 0 && fr.left > r.right) ? (fr.left - r.right) : r.width;
+      var sz = Math.round(Math.max(28, Math.min(42, gap - 10, r.height * 0.55)));
+      var left = Math.round(r.right + Math.max(1, (gap - sz) / 2 - 2)), top = Math.round(r.top + r.height / 2 - sz / 2);
+      var key = left + ',' + top + ',' + sz;
+      if(key !== _bpKey){
+        _bpKey = key; _lastBot = '';
+        btn.style.left = left + 'px'; btn.style.top = top + 'px'; btn.style.bottom = 'auto'; btn.style.right = 'auto';
+        btn.style.width = sz + 'px'; btn.style.height = sz + 'px'; btn.style.lineHeight = (sz - 5) + 'px'; btn.style.fontSize = Math.max(10, Math.round(sz * 0.33)) + 'px';
+        btn.style.transform = 'none'; btn.classList.add('lx-blog-mini');
+      }
+      return true;
+    }catch(_){ return false; }
+  };
+  try{ W.addEventListener('resize', function(){ try{ _bpKey = ''; var b = $('log-toggle-btn'); if(b && b.style.display !== 'none') W._lxBlogBtnPlace(b); }catch(_){} }); }catch(_){}
+  /* ── 自動戰鬥列:#b-auto-battle(id/onclick 不變)搬到指令卷軸下方的 #lx-auto-bar,敵方回合與自動進行中也一直看得到;旁邊 #lx-auto-gear 開設定 ── */
+  /* 技能鈕上的說明只留一句精簡版(老師 12-12「技能說明都簡化＋問號開詳細說明」):去掉【】與括號補充、只取第一句、太長在逗號處收尾加…;完整說明照舊按招式名旁的「?」 */
+  W._lxSkBrief = function(t){
+    var o = String(t || '').replace(/【[^】]*】/g, '').replace(/[(（][^)）]*[)）]/g, '').replace(/^[ 　]+/, ''), cut = false;
+    var m = o.search(/[;；。]/); if(m > 0){ cut = cut || m < o.length - 1; o = o.slice(0, m); }
+    if(o.length > 22){ var c = Math.max(o.lastIndexOf(',', 22), o.lastIndexOf('，', 22), o.lastIndexOf('、', 22)); o = o.slice(0, c >= 10 ? c : 21); cut = true; }
+    return o + (cut ? '…' : '');
+  };
+  W._lxSkShort = function(){
+    try{ ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id), sp = b && b.querySelector('b + span'); if(sp && sp.parentNode === b && !sp.classList.contains('lx-sk-short')){ sp.setAttribute('data-lx-full', sp.textContent); sp.textContent = W._lxSkBrief(sp.textContent); sp.classList.add('lx-sk-short'); } }); }catch(_){}
+  };
+  W._lxAutoDirect = true;
+  W._lxAutoBtn = function(on){
+    var b = $('b-auto-battle'); if(!b) return;
+    b.setAttribute('data-lx-auto', on ? '1' : '0');
+    if(on) b.classList.add('lx-auto-on'); else b.classList.remove('lx-auto-on');
+    b.innerHTML = on ? '<b>🤖 自動戰鬥中…</b><span>按一下取消</span>' : '<b>🤖 自動戰鬥</b><span>按一下交給 AI</span>';
+    b.style.borderColor = ''; b.style.background = '';
+  };
+  W._lxAutoBar = function(){
+    try{
+      var sb = $('sb'), b = $('b-auto-battle'), ap = $('action-panel'); if(!sb || !b || !ap) return;
+      var bar = $('lx-auto-bar');
+      if(!bar){
+        bar = D.createElement('div'); bar.id = 'lx-auto-bar';
+        sb.insertBefore(bar, ap.nextSibling); bar.appendChild(b);
+        var g = D.createElement('button'); g.id = 'lx-auto-gear'; g.type = 'button'; g.title = '自動戰鬥設定'; g.innerHTML = '⚙<span>設定</span>';
+        g.onclick = function(e){ try{ e.stopPropagation(); }catch(_){} try{ playSfx('sfx-sel', 0.5); }catch(_){} try{ W.showAutoBattleSettings({ live:true }); }catch(_){} };
+        bar.appendChild(g);
+        var kp = D.createElement('button'); kp.id = 'lx-auto-kp'; kp.type = 'button'; kp.style.display = 'none';
+        kp.onclick = function(e){ try{ e.stopPropagation(); }catch(_){} try{ playSfx('sfx-confirm', 0.5); }catch(_){} try{ _advUseKnowledgePower_doApply(); }catch(_){} W._lxAutoBar(); };
+        bar.appendChild(kp);
+      }
+      /* 龍王血條(固定在左上、寬度用真實 px)在小視窗會蓋到右邊指令區 ⇒ 寬度限制在戰場內 */
+      var wo = $('wb-adv-battle-overlay'), fd = $('field');
+      if(wo && fd){ var fr = fd.getBoundingClientRect(), mw = Math.round(fr.right - 16) + 'px'; if(fr.width > 200 && wo.style.maxWidth !== mw) wo.style.maxWidth = mw; }
+      /* 左下角 SOS 求助鈕會壓到第一張我方卡 ⇒ 縮進卡片左邊的空白條(空白太窄就不動,例如手機) */
+      var sf = $('adv-battle-help-fab'), c0 = $('card-p1-0');
+      if(sf && c0 && sf.offsetWidth > 0){ var cl = c0.getBoundingClientRect().left, k = Math.min(1, (cl - 6) / sf.offsetWidth), tv = k >= 0.6 && k < 1 ? 'scale(' + k.toFixed(2) + ')' : '';
+        if(sf.getAttribute('data-lx-k') !== tv){ sf.setAttribute('data-lx-k', tv); sf.style.transformOrigin = 'left bottom'; sf.style.transform = tv; if(tv){ sf.style.left = '3px'; } } }
+      W._lxSkShort();
+      var show = b.style.display !== 'none', dv = show ? 'flex' : 'none';
+      if(bar.style.display !== dv){ bar.style.display = dv; W._lxFit(); }
+      if(sb.scrollHeight > sb.clientHeight + 1 && D.documentElement.getAttribute('data-lxfit') !== '4') W._lxFit();   /* 內容後來變高(換人、技能說明變長)⇒ 再縮一次 */
+      var on = false; try{ on = !!_autoBattle; }catch(_){}
+      /* 接續到下一場:玩家開過自動、沒有自己關掉 ⇒ 新的一場輪到我方時自動再開(戰鬥結束時系統會把 _autoBattle 關掉) */
+      if(W._lxAutoWant && !on && show){
+        var a = (typeof G !== 'undefined' && G) ? G.activeChar : null;
+        if(a && a.side === 'p1' && !a.acted && a.curHp > 0 && !G._resultShown && ap.style.display !== 'none'){ try{ _doEnableAutoBattle(); on = !!_autoBattle; }catch(_){} }
+      }
+      if(b.getAttribute('data-lx-auto') !== (on ? '1' : '0') || /自動戰鬥 O(N|FF)/.test(b.textContent || '')) W._lxAutoBtn(on);
+      /* 自動進行中指令卷軸是收起來的 ⇒ 「知識化為力量」另外放一顆在這裡,玩家答完題照樣可以用 */
+      var kp2 = $('lx-auto-kp');
+      if(kp2){
+        var r = on ? W._advKnowledgePowerReward : null, kk = r ? ((r.icon || '💡') + ' ' + (r.name || r.desc || '')) : '';
+        if(kp2.getAttribute('data-k') !== kk){ kp2.setAttribute('data-k', kk); kp2.style.display = r ? '' : 'none'; if(r) kp2.innerHTML = '<b>💡 使用知識力量</b><span></span>'; if(r) kp2.lastChild.textContent = kk; W._lxFit(); }
+      }
+    }catch(_){}
+  };
+  var _AB_PRE = {
+    atk:  { name:'⚔️ 全力輸出', tip:'技能、爆發全開,先打血最少的', cfg:{ atk:true, s1:true, s2:true, burst:true, sell:true, useItem:true, healRevive:false, tgtHigh:false, tgtLow:true } },
+    safe: { name:'🛡️ 全力保命', tip:'優先補血、復活、用物品', cfg:{ atk:true, s1:true, s2:true, burst:true, sell:true, useItem:true, healRevive:true, tgtHigh:false, tgtLow:false } },
+    save: { name:'🔷 節省能量', tip:'只用普通攻擊和爆發,物品都賣掉換能量', cfg:{ atk:true, s1:false, s2:false, burst:true, sell:true, useItem:false, healRevive:false, tgtHigh:false, tgtLow:true } }
+  };
+  W._lxAbPresetHtml = function(){
+    var h = '<div class="lx-abset-pre"><div class="lx-abset-pre-t">整體簡易設定(四位一起套用,下面還可以再各別調整)</div><div class="lx-abset-pre-b">';
+    ['atk', 'safe', 'save'].forEach(function(k){ h += '<button type="button" data-pre="' + k + '" onclick="event.stopPropagation();window._lxAbPreset(\'' + k + '\',this)"><b>' + _AB_PRE[k].name + '</b><span>' + _AB_PRE[k].tip + '</span></button>'; });
+    return h + '</div></div>';
+  };
+  W._lxAbPreset = function(k, el){
+    try{
+      var P = _AB_PRE[k]; if(!P) return;
+      var n = (W._autoSettingsHeroList || []).length;
+      for(var i = 0; i < n; i++) for(var key in P.cfg){ var c = D.getElementById('_abcfg_' + i + '_' + key); if(c) c.checked = !!P.cfg[key]; }
+      var all = D.querySelectorAll('.lx-abset-pre-b button'); for(var j = 0; j < all.length; j++) all[j].classList.toggle('on', all[j] === el);
+      try{ playSfx('sfx-sel', 0.5); }catch(_){}
+    }catch(_){}
+  };
+  /* 自動馴養:設定存在 _autoBattleHeroCfg.__tame = { on, foods:{id:true} }(跟每位英雄的設定一起存本機＋雲端) */
+  var _FOODS = ['pet_food_top', 'pet_food_adv', 'pet_food_basic'];
+  function _tameCfg(){ var c = W._autoBattleHeroCfg || (W._autoBattleHeroCfg = {}); if(!c.__tame || typeof c.__tame !== 'object') c.__tame = { on:false, foods:{ pet_food_basic:true, pet_food_adv:true, pet_food_top:true } }; if(!c.__tame.foods) c.__tame.foods = {}; return c.__tame; }
+  W._lxAbTameHtml = function(){
+    try{
+      var t = _tameCfg(), h = '<div class="lx-abset-tame"><label><input type="checkbox" id="_lxab_tame"' + (t.on ? ' checked' : '') + '><b>🐾 自動拿飼料馴養寵物</b><span>(馴養的小知識問答還是要自己回答)</span></label><div class="lx-abset-foods">可以用的飼料:';
+      _FOODS.slice().reverse().forEach(function(id){ var f = (W._PET_FOOD_DEF && W._PET_FOOD_DEF[id]) || { icon:'🍖', name:id }; var n = 0; try{ n = backpackGet(id) || 0; }catch(_){}
+        h += '<label><input type="checkbox" id="_lxab_food_' + id + '"' + (t.foods[id] !== false ? ' checked' : '') + '>' + (f.icon || '') + ' ' + esc(f.name || id) + '<i>(有 ' + n + ' 份)</i></label>'; });
+      return h + '</div></div>';
+    }catch(_){ return ''; }
+  };
+  W._lxAbReadExtra = function(){
+    var c = D.getElementById('_lxab_tame'); if(!c) return;
+    var t = _tameCfg(); t.on = !!c.checked;
+    _FOODS.forEach(function(id){ var e = D.getElementById('_lxab_food_' + id); if(e) t.foods[id] = !!e.checked; });
+  };
+  W._lxAutoTame = function(hero, cont){
+    try{
+      var t = _tameCfg(); if(!t.on) return false;
+      if(W._petSysOpenForMe && !W._petSysOpenForMe()) return false;
+      var e = W._advTameEligible ? W._advTameEligible() : null;
+      if(!e || e._tut || !e.hasFood || e.hero !== hero) return false;
+      var food = _FOODS.filter(function(id){ var n = 0; try{ n = backpackGet(id) || 0; }catch(_){} return t.foods[id] !== false && n > 0; })[0];   // 成功率高的先用
+      if(!food) return false;
+      try{ log('🐾 [自動戰鬥] ' + hero.name + ' 自動拿飼料馴養 [' + e.pet + ']:請回答小知識問答'); }catch(_){}
+      W._advTameQuizOpen(food);
+      var n = 0, iv = setInterval(function(){
+        n++;
+        if(D.getElementById('_pet-tame-quiz-modal') || D.getElementById('_pet-tame-modal')) return;   // 還在答題
+        clearInterval(iv); setTimeout(function(){ try{ cont(); }catch(_){} }, 1400);                    // 等馴養結果演出
+      }, 300);
+      return true;
+    }catch(_){ return false; }
+  };
+  var _tobBound = false, _tobT0 = 0, _tobTm = 0;
+  W._lxTobBind = function(bar){
+    if(_tobBound || !bar) return; _tobBound = true;
+    var show = function(){ clearTimeout(_tobTm); _tobT0 = Date.now(); bar.classList.add('tob-names'); };
+    var hide = function(){ if(!bar.classList.contains('tob-names')) return; clearTimeout(_tobTm); var quick = (Date.now() - _tobT0) < 350;   // 輕點一下:多留 1.5 秒才看得到;按住:放開就收
+      if(quick) _tobTm = setTimeout(function(){ bar.classList.remove('tob-names'); }, 1500); else bar.classList.remove('tob-names'); };
+    bar.addEventListener('pointerdown', show);
+    bar.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    ['pointerup', 'pointercancel'].forEach(function(ev){ W.addEventListener(ev, hide); });
+  };
+  function tick(){
+    try{
+      var btn = $('log-toggle-btn'); if(!btn) return;
+      var inBattle = false, live = false;
+      try{ inBattle = !!(typeof G !== 'undefined' && G && Array.isArray(G.p1) && G.p1.length > 0 && ((G.round || 0) >= 1 || !!G.activeChar)); }catch(_){}   /* 鬥技場第 1 回合 G.round 還沒有值,改認「已有人輪到」 */
+      if(inBattle){
+        var r1 = $('row1'), gc = $('gc'), rr = r1 && r1.getBoundingClientRect();
+        if(rr && rr.width > 0 && gc){
+          var el = D.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2);
+          live = !!(el && (gc.contains(el) || (_win && _win.contains(el))));
+        }
+      }
+      if(live){
+        ensure(); reserve(); W._lxAutoBar();
+        var sos = $('adv-battle-help-fab'), sosOn = false;
+        try{ sosOn = !!(sos && getComputedStyle(sos).display !== 'none'); }catch(_){}
+        var bot = sosOn ? '80px' : '12px';
+        if(!W._lxBlogBtnPlace || !W._lxBlogBtnPlace(btn)){ if(bot !== _lastBot){ btn.style.bottom = bot; _lastBot = bot; } }   /* ★ v5.770.0 老師 12-12「戰報按鈕縮小移到左邊屬性環的右方,不要蓋到旗子或英雄卡牌」;量不到屬性環才退回左下角 */   // 只在求救鈕出現/消失時改一次,不跟 GM 版面調整搶
+        if(!_shown || btn.style.display === 'none'){ btn.style.display = 'block'; btn.style.position = 'fixed'; btn.style.pointerEvents = 'auto'; _shown = true; }
+        if(_win && W._logExpanded){ _win.classList.remove('cov'); }
+      } else {
+        if(_shown || btn.style.display !== 'none'){ btn.style.display = 'none'; _shown = false; }
+        if(_win && W._logExpanded){ if(inBattle) _win.classList.add('cov'); else W._collapseBattleLog(); }
+        if(!inBattle && W._lxBlogUnread){ W._lxBlogUnread = 0; W._lxBlogBadge(); }
+      }
+    }catch(_){}
+  }
+  try{ setInterval(tick, 1200); }catch(_){}
+  try{ W.addEventListener('resize', function(){ try{ _lastPad = -1; reserve(); if(W._logExpanded) place(); }catch(_){} }); }catch(_){}
+})();
 
 // ====== BGM ENGINE ======
 // ★ v5.37.0(2026-08-14·老師需求2)— BGM 音量由固定 const 改「基準 × 使用者音量」單一權威:
@@ -78202,6 +78559,7 @@ window.showAutoBattleSettings = function(opts){
       +    '<div class="abset-title">🤖 自動戰鬥設定</div>'
       +    '<div class="abset-desc">每位英雄獨立設定 AI 行動·會記住並同步雲端</div>'
       +  '</div>'
+      +  (window._lxAbPresetHtml ? window._lxAbPresetHtml() : '') + (window._lxAbTameHtml ? window._lxAbTameHtml() : '')   /* ★ v5.770.0 整體簡易設定:全力輸出/全力保命/節省能量 ＋ 自動馴養 */
       +  '<div class="abset-body">'+cards+'</div>'
       +  '<div class="abset-foot">'
       +    '<button id="abset-confirm" class="abset-btn abset-ok" type="button">'+_confirmLabel+'</button>'
@@ -78241,6 +78599,7 @@ window._confirmAutoBattleSettings = function(){
         if(el) cfg[keys[k]] = !!el.checked;
       }
     }
+    try{ if(window._lxAbReadExtra) window._lxAbReadExtra(); }catch(_eEx){}   /* ★ v5.770.0 自動馴養的勾選 */
     window._saveAutoBattleCfg();
   }catch(_eConf){ console.warn('[自動戰鬥設定] 讀取勾選失敗', _eConf); }
   var opts = window._autoSettingsOpts || {};
@@ -78266,6 +78625,7 @@ function _closeAutoBattleSettings(){
 
 // 更新自動戰鬥按鈕外觀
 function _updateAutoBattleBtn(on){
+  if(window._lxAutoBtn){ window._lxAutoBtn(on); return; }   /* ★ v5.770.0 新外觀:開著時整顆變色閃光顯示「自動戰鬥中…」 */
   var btn = document.getElementById('b-auto-battle');
   if(btn){
     btn.innerHTML = on
@@ -78285,11 +78645,14 @@ function _doEnableAutoBattle(){
   if(_autoBattle && G.activeChar && G.activeChar.side==='p1' && !G.activeChar.acted){
     var _ap = document.getElementById('action-panel'); if(_ap) _ap.style.display='none';
     clearTurnTimer();
-    _pSetTimeout(function(){ if(_autoBattle && G.activeChar && G.activeChar.side==='p1' && !G.activeChar.acted) aiAct(G.activeChar); }, 300);
+    _pSetTimeout(function(){ if(_autoBattle && G.activeChar && G.activeChar.side==='p1' && !G.activeChar.acted){ var _a0 = G.activeChar; try{ if(window._lxAutoTame && window._lxAutoTame(_a0, function(){ if(_autoBattle && G.activeChar===_a0 && !_a0.acted) aiAct(_a0); })) return; }catch(_eAt0){} aiAct(_a0); } }, 300);   /* ★ v5.770.0 剛開自動的這一位也先試自動馴養 */
   }
 }
 
 function toggleAutoBattle(){
+  /* ★ v5.770.0(老師 12-12)按一下直接開(不先跳設定視窗,設定改按旁邊的齒輪);再按一下直接關,下一位我方角色交回玩家 */
+  if(window._lxAutoDirect){ window._lxAutoWant = !_autoBattle;   /* 玩家自己按的才記;系統在戰鬥結束時關掉的不算 ⇒ 下一場自動接續 */
+    if(!_autoBattle){ try{ _doEnableAutoBattle(); }catch(_e){ console.warn('[自動戰鬥] 啟用失敗', _e); } return; } }
   // ★ v3.16.58 — 開啟自動戰鬥前先彈「每位英雄 AI 行動設定」(每次開啟都彈·可隨時改);關閉則直接關。
   if(!_autoBattle){
     if(typeof window.showAutoBattleSettings === 'function'){
@@ -78360,6 +78723,7 @@ function showAutoBattleConfirm(){
 // 自動戰鬥時點擊畫面攔截
 document.addEventListener('click', function(e){
   if(!_autoBattle) return;
+  if(window._lxAutoDirect) return;   /* ★ v5.770.0 自動戰鬥中點畫面不再跳全螢幕確認框;要取消就按發光的「自動戰鬥中…」鈕 */
   // 排除按鈕本身和系統UI
   const excluded = ['b-auto-battle','auto-confirm-ov','auto-confirm-yes','auto-confirm-no','auto-confirm-settings','auto-battle-settings-ov','ctrl-bar','ctrl-pause','ctrl-bgm','ctrl-sfx','ctrl-vol-panel','ctrl-collapse'];
   if(excluded.some(id=>{ const el=document.getElementById(id); return el&&el.contains(e.target); })) return;
@@ -79044,6 +79408,7 @@ function renderTurnOrderBar(){
     // 用 wrapper 包住，讓標籤可以超出 clip-path 範圍顯示
     const wrapper = document.createElement('div');
     wrapper.style.cssText = 'position:relative;display:inline-block;overflow:visible;margin-right:-8px;';
+    wrapper.className = 'tob-wrap' + (i % 2 ? ' tob-odd' : '');   /* ★ v5.770.0 名稱一上一下錯開,不互相蓋住 */
     const slot = document.createElement('div');
     slot.className = 'tob-slot' +
       (isP1?' tob-p1':' tob-p2') +
@@ -79052,7 +79417,7 @@ function renderTurnOrderBar(){
       (isDead?' tob-dead':'');
     slot.style.marginRight = '0'; // margin移到wrapper
     slot.dataset.heroKey = h.side+'-'+h.pos;
-    slot.innerHTML = '<div class="tob-av">'+h.av+'</div>'
+    slot.innerHTML = (window._lxTobWalk ? window._lxTobWalk(h, isActive) : '') + '<div class="tob-av">'+h.av+'</div>'   /* ★ v5.770.0 走路小人(朝左);沒有圖的退回頭像 */
       + '<div class="tob-name">'+h.name+'</div>'
       + '<div class="tob-spd">SPD:'+(function(){   // ★ v5.284.0 顯示含英魂陣型速度加成的數值;第一回合先手另標「先手」
           try{
@@ -79067,10 +79432,12 @@ function renderTurnOrderBar(){
       const nextLabel = document.createElement('div');
       nextLabel.style.cssText = 'position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;color:#ff88cc;white-space:nowrap;pointer-events:none;text-shadow:0 0 8px rgba(255,100,180,0.9),0 1px 2px #000;animation:tobLabelFloat 1.8s ease-in-out infinite 0.3s;letter-spacing:1px;z-index:50;';
       nextLabel.textContent = '下一位';
+      nextLabel.className = 'tob-lbl';
       wrapper.appendChild(nextLabel);
     }
     bar.appendChild(wrapper);
   });
+  try{ if(window._lxTobBind) window._lxTobBind(bar); }catch(_){}   /* ★ v5.770.0 按住顯示全部名稱 */
 }
 
 // Turn order bar updates via direct call in original updateUI
@@ -83807,6 +84174,7 @@ window.openGearGalleryPage = function(){
       const _n = _ownCountMap[iid] || 0;
       const card = document.createElement('div');
       card.className = 'gg-card' + (_got ? '' : ' gg-locked');
+      card.setAttribute('data-iid', iid);   /* ★ v5.774.0 篩選/排序用 */
       card.style.cssText =
         'background:linear-gradient(160deg,rgba(20,26,44,0.95),rgba(10,14,26,0.95));' +
         'border:2.5px solid ' + (_got ? rc : (rc + '55')) + ';' +
@@ -83898,6 +84266,8 @@ window.openGearGalleryPage = function(){
     try{ detail.scrollTop = 0; }catch(_){}
   }
 
+  // ★ v5.774.0 — 篩選/排序/我的裝備/批次販賣工具列(模組在檔尾「圖鑑篩選/排序/批次販賣」)
+  try{ if(typeof window._lxGgxGear === 'function') window._lxGgxGear({ ov:ov, gridWrap:gridWrap, detail:detail, render:_ggRenderDetail, everSet:_everSet }); }catch(_eGgx){ console.warn('[v5.774.0 裝備圖鑑工具列]', _eGgx); }
   // ── 返回:切回進圖鑑前的原 BGM ──
   document.getElementById('gg-page-back').onclick = function(){
     try{ playSfx('sfx-cancel', 0.5); }catch(_){}
@@ -85035,6 +85405,7 @@ function _renderTaiwanTreasureGrid(){
     const card = document.createElement('div');
     // ★ v3.12.15(2026-05-31)— locked 改為類英雄圖鑑樣式:顯示灰階內容、可點擊看獲得管道
     card.className = 'tt-card ' + (owned ? 'owned' : 'locked-clickable');
+    card.setAttribute('data-tid', tid);   /* ★ v5.774.0 篩選/排序用 */
     // ★ v1.1.0 — 卡片內 padding 加大配合圖片 100%、字體 +50%
     // ★ v3.12.15 — 未獲得卡片保留底色但邊框/陰影較暗,加 cursor:pointer
     card.style.cssText =
@@ -85109,6 +85480,8 @@ function _renderTaiwanTreasureGrid(){
     };
     grid.appendChild(card);
   });
+  // ★ v5.774.0 — 篩選/排序工具列(每次重畫格子都重掛;至寶不能賣 ⇒ 沒有批次販賣)
+  try{ if(typeof window._lxGgxTreasure === 'function') window._lxGgxTreasure(grid); }catch(_eTtx){ console.warn('[v5.774.0 至寶圖鑑工具列]', _eTtx); }
 }
 
 function _renderTaiwanTreasureDetail(treasureId){
@@ -97616,6 +97989,675 @@ window._FM_DEFS = {
   };
 })();
 // ★★★ CN2X 通用機制擴充 END ★★★
+// ════════════════════════════════════════════════════════════════
+// ★★★ v5.774.0(2026-12-12・老師「裝備和至寶圖鑑新增篩選和排序,以及批次選取(一鍵販賣)」)圖鑑篩選/排序/批次販賣 START ★★★
+//   【裝備圖鑑 #gear-gallery-page】左欄最上面多一條工具列 #ggx-bar:
+//     ・兩個分頁:📖 圖鑑(原本的 72 種裝備卡,照舊)／🎒 我的裝備(玩家手上每一件實例,一件一列,看得到詞條)。
+//     ・🔍 篩選:部位、稀有度、系列(一般／中華神兵);圖鑑分頁另有「收集」(持有中／未獲得);我的裝備分頁另有「穿戴」「上鎖」。
+//     ・⇅ 排序:圖鑑=預設(部位)／稀有度／持有數量;我的裝備=取得時間／稀有度／部位／詞條好壞／名稱;可切大到小、小到大。
+//     ・☑ 批次販賣(只在我的裝備分頁):點裝備勾選 → 底部列顯示「已選 N 件・可得 X」→「全選目前結果」→「💰 一鍵販賣」→ 確認視窗 → 賣出。
+//   【玩家資產保護】① 穿在英雄身上的、上鎖的,不能勾也不會被全選(最後賣出函式 _gearSellBatch 再擋一次)。
+//     ② 傳說／神話不會被「全選」選到,要賣只能自己一件一件點;確認視窗還要另外打勾才按得下去。
+//     ③ 確認視窗列出件數、各稀有度件數、最高稀有度品項、總金額;確定鈕先鎖 1.5 秒防連點。
+//     ④ 價格與單件賣出 _gearSell 完全相同(該稀有度定價÷2);每件照樣寫帳本 source:'sold'(多槽合併稽核感知 ⇒ 舊槽不會把賣掉的裝備救回來);
+//        知識幣一次加總、記一筆知識幣帳本、存檔走同一支 _gearRequestSave → gameCloudSave(存檔守門全照舊)。
+//   【至寶圖鑑 #taiwan-treasure-page】只加篩選(稀有度／系列／收集／穿戴)與排序(預設／稀有度／等級);
+//     至寶每種只有一件、現行規則本來就不能賣 ⇒ 不提供批次販賣(維持不可賣)。
+//   【設定記憶】localStorage 'lxps_ggx_prefs'(index.html 分帳號包裝會自動變成 key@@uid);只存篩選/排序代號,不存圖片。
+//   【效能】我的裝備最多 300 列:一次組字串寫入、圖片 loading=lazy、列用 content-visibility:auto;勾選只改該列 class 不重畫整份清單。
+//   【觸控】按鈕一律走本模組的 _tap(同時聽 touchend 與 click):底部列在畫面最下方,只靠 click 在平板上會點不到。
+// ════════════════════════════════════════════════════════════════
+(function(){
+  var W = window;
+  var PREF_KEY = 'lxps_ggx_prefs';
+  var RARS = ['rare','epic','legend','mythic'];
+  var RN = { rare:'稀有', epic:'史詩', legend:'傳說', mythic:'神話' };
+  var RC = { rare:'#66ddff', epic:'#aa66ff', legend:'#ffaa44', mythic:'#ff44ff' };
+  var HI = { legend:1, mythic:1 };   // 高稀有度:老師 12-12 裁定「傳說和神話裝備可以批次賣」⇒ 全選也會選到、不用另外打勾;確認視窗用醒目一行列出件數防手滑
+  W._GGX_HI_RARITY = HI;
+  function _cute(){ return W._artStyle === 'cute'; }
+  function _esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function _toast(msg, col, ms){ try{ if(typeof _showInGameToast === 'function') _showInGameToast(msg, col || '#ffe066', ms || 2600); }catch(_){} }
+  function _sfx(id, v){ try{ playSfx(id, v || 0.45); }catch(_){} }
+  function _loadPrefs(){
+    try{ var o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(_){ return {}; }
+  }
+  function _savePrefs(p){ try{ localStorage.setItem(PREF_KEY, JSON.stringify(p)); }catch(_){} }
+  function _arr(a, allow){ return (Array.isArray(a) ? a : []).filter(function(x){ return allow.indexOf(x) >= 0; }); }
+  function _one(v, allow, d){ return allow.indexOf(v) >= 0 ? v : d; }
+  function _price(def){ return Math.floor(((GEAR_RARITY[def.r] && GEAR_RARITY[def.r].price) || 1000) / 2); }   // 與 _gearSell 同一條算式
+  W._gearSellPriceOf = function(eqUid){ try{ var i = _gearGetInstance(eqUid); return (i && GEAR_DB[i.itemId]) ? _price(GEAR_DB[i.itemId]) : 0; }catch(_){ return 0; } };
+
+  // ── 點擊委派:touchend(沒滑動才算)＋ click,同一下不重複觸發 ──
+  function _tap(root, handler){
+    var last = 0, sx = 0, sy = 0, moved = false;
+    root.addEventListener('touchstart', function(e){ try{ var t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false; }catch(_){} }, { passive:true });
+    root.addEventListener('touchmove', function(e){ try{ var t = e.touches[0]; if(Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) moved = true; }catch(_){} }, { passive:true });
+    root.addEventListener('touchend', function(e){
+      if(moved) return;
+      var el = e.target && e.target.closest ? e.target.closest('[data-x]') : null;
+      if(!el || !root.contains(el)) return;
+      last = Date.now();
+      try{ e.preventDefault(); }catch(_){}
+      handler(el, e);
+    });
+    root.addEventListener('click', function(e){
+      if(Date.now() - last < 600) return;
+      var el = e.target && e.target.closest ? e.target.closest('[data-x]') : null;
+      if(!el || !root.contains(el)) return;
+      handler(el, e);
+    });
+  }
+
+  function _fit(box, bar, foot, gap){
+    function go(){
+      try{
+        if(!document.body.contains(box)){ window.removeEventListener('resize', go); return; }
+        var cs = window.getComputedStyle(box);
+        if(bar){
+          box.style.setProperty('padding-top', '0px', 'important');   // 工具列黏在最上面:框的上內距歸零,捲動時上方才不會露出一條清單
+          bar.style.setProperty('margin', '0 -' + cs.paddingRight + ' ' + (gap || '0px') + ' -' + cs.paddingLeft, 'important');
+        }
+        if(foot) foot.style.setProperty('margin', '8px -' + cs.paddingRight + ' -' + cs.paddingBottom + ' -' + cs.paddingLeft, 'important');
+      }catch(_){}
+    }
+    go(); window.addEventListener('resize', go);
+  }
+  function _css(){
+    if(document.getElementById('lxps-ggx-css')) return;
+    var st = document.createElement('style');
+    st.id = 'lxps-ggx-css';
+    st.textContent = ''
+      + '#ggx-bar,#ttx-bar{position:sticky;top:0;z-index:6;display:flex;flex-direction:column;gap:8px;margin:-14px -14px 10px;padding:9px 12px 10px;font-size:17px;line-height:1.3;'
+      +   'background:linear-gradient(180deg,rgba(18,12,48,.98),rgba(9,8,28,.97));border-bottom:2px solid rgba(240,190,90,.7);box-shadow:0 6px 12px rgba(0,0,0,.5);text-align:left;}'
+      + '#ttx-bar{grid-column:1 / -1;order:-999;margin:-18px -16px 0;}'
+      + '.ggx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}'
+      + '.ggx-tab{flex:1 1 0;min-width:0;padding:.5em .4em;font-size:1.04em;font-weight:900;font-family:inherit;cursor:pointer;border-radius:12px;white-space:nowrap;'
+      +   'border:2px solid rgba(240,190,90,.45);background:rgba(20,14,52,.75);color:#cdbf9a;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}'
+      + '.ggx-tab.on{background:linear-gradient(180deg,#ffe27a,#f0a020);color:#3a1a00;border-color:#fff0b8;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 12px rgba(255,200,80,.45);}'
+      + '.ggx-btn{padding:.42em .95em;font-size:1em;font-weight:800;font-family:inherit;cursor:pointer;border-radius:99px;white-space:nowrap;'
+      +   'border:2px solid rgba(240,190,90,.75);background:linear-gradient(180deg,rgba(70,44,8,.92),rgba(36,20,4,.94));color:#ffe9b0;box-shadow:0 3px 8px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;touch-action:manipulation;}'
+      + '.ggx-btn.on{background:linear-gradient(180deg,#8a5a10,#5a3404);border-color:#fff0b8;color:#fff;}'
+      + '.ggx-btn b{display:inline-block;min-width:1.3em;margin-left:.3em;padding:0 .3em;border-radius:99px;background:#ff6a5a;color:#fff;font-size:.82em;text-align:center;}'
+      + '#ggx-bar .lx-gem,#ggx-foot .lx-gem,#ggx-cf .lx-gem{--lx-r:12px;--lx-gsw:0px;font-family:var(--lx-body-font);font-size:1em;padding:.5em 1em;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.55);}'
+      + '#ggx-bar .lx-gem.gold,#ggx-foot .lx-gem.gold,#ggx-cf .lx-gem.gold{color:#3a1a00;text-shadow:0 1px 0 rgba(255,255,255,.45);}'
+      + '.ggx-sp{flex:1 1 auto;}'
+      + '.ggx-panel{--lx-r:14px;padding:8px 12px 10px;font-size:.94em;}'
+      + '.ggx-g{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0;}'
+      + '.ggx-gl{flex:0 0 3.6em;color:#ffd98a;font-weight:900;}'
+      + '.ggx-chip{padding:.3em .8em;font-size:1em;font-weight:700;font-family:inherit;cursor:pointer;border-radius:99px;white-space:nowrap;'
+      +   'border:1.5px solid rgba(170,180,230,.5);background:rgba(255,255,255,.07);color:#d5dbf2;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}'
+      + '.ggx-chip.on{background:linear-gradient(180deg,#5fe6dd,#1f9a93);border-color:#b8fbf5;color:#fff;font-weight:900;box-shadow:0 0 8px rgba(95,230,221,.45);text-shadow:0 1px 2px rgba(0,0,0,.5);}'
+      + '.ggx-note{font-size:.86em;color:#c9c2e0;line-height:1.45;}'
+      + '.ggx-cnt{font-size:.9em;color:#bcd6ff;font-weight:700;}'
+      + '.ggx-cnt b{color:#fff;}'
+      + '#ggx-mine{min-height:120px;}'
+      + '.ggx-empty{text-align:center;color:#a8a2c8;font-size:17px;padding:36px 8px;line-height:1.7;}'
+      + '.ggx-it{position:relative;display:flex;gap:10px;align-items:center;padding:8px 10px;margin:0 0 8px;border-radius:14px;cursor:pointer;font-size:17px;line-height:1.3;text-align:left;'
+      +   'border:2.5px solid var(--rc,#66ddff);background:linear-gradient(160deg,rgba(20,26,44,.96),rgba(10,14,26,.96));box-shadow:0 3px 10px rgba(0,0,0,.45);'
+      +   'content-visibility:auto;contain-intrinsic-size:auto 92px;-webkit-tap-highlight-color:transparent;}'
+      + '.ggx-it.sel{background:linear-gradient(160deg,rgba(96,66,10,.97),rgba(48,30,4,.97));border-color:#ffe27a;box-shadow:0 0 0 2px #fff0b8,0 0 16px rgba(255,210,90,.6);}'
+      + '.ggx-selmode .ggx-it.dis{opacity:.5;}'
+      + '.ggx-ck{display:none;flex:0 0 auto;width:1.75em;height:1.75em;border-radius:50%;border:2.5px solid #ffe08a;background:rgba(0,0,0,.4);color:transparent;font-weight:900;align-items:center;justify-content:center;font-size:1em;}'
+      + '.ggx-selmode .ggx-ck{display:flex;}'
+      + '.ggx-it.sel .ggx-ck{background:linear-gradient(180deg,#ffe27a,#f0a020);color:#3a1a00;}'
+      + '.ggx-it.dis .ggx-ck{border-color:#8a8aa0;color:#c8c8d8;font-size:.8em;}'
+      + '.ggx-im{flex:0 0 auto;width:3.5em;height:3.5em;display:flex;align-items:center;justify-content:center;font-size:1em;}'
+      + '.ggx-im img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}'
+      + '.ggx-im span{font-size:2.2em;}'
+      + '.ggx-bd{flex:1 1 auto;min-width:0;}'
+      + '.ggx-nm{font-weight:900;color:var(--rc,#66ddff);}'
+      + '.ggx-tg{display:inline-block;margin-left:.4em;padding:0 .5em;border-radius:7px;font-size:.76em;font-weight:800;vertical-align:middle;border:1.5px solid var(--rc,#66ddff);color:var(--rc,#66ddff);background:rgba(0,0,0,.3);}'
+      + '.ggx-tg.s{border-color:rgba(180,200,230,.5);color:#cfe0ff;}'
+      + '.ggx-af{margin-top:2px;font-size:.8em;color:#aaddff;line-height:1.4;}'
+      + '.ggx-st{margin-top:2px;font-size:.8em;color:#9fb0cc;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;}'
+      + '.ggx-st .w{color:#88ffaa;font-weight:800;}.ggx-st .l{color:#ffcc66;font-weight:800;}.ggx-st .p{color:#ffd27f;font-weight:800;}.ggx-st .g{color:#ff9ac0;}'
+      + '.ggx-lk{flex:0 0 auto;width:2.5em;height:2.5em;border-radius:10px;border:2px solid rgba(160,170,220,.5);background:rgba(255,255,255,.07);font-size:1em;cursor:pointer;font-family:inherit;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}'
+      + '.ggx-lk.on{border-color:#ffcc66;background:rgba(255,200,80,.2);}'
+      + '.ggx-selmode .ggx-lk{display:none;}'
+      + '#ggx-foot{position:sticky;bottom:0;z-index:6;margin:10px -14px -24px;padding:10px 12px 12px;font-size:17px;line-height:1.3;text-align:left;'
+      +   'background:linear-gradient(180deg,rgba(40,24,6,.98),rgba(18,10,2,.99));border-top:2.5px solid #ffd36b;box-shadow:0 -6px 14px rgba(0,0,0,.55);}'
+      + '.ggx-sum{font-size:1.08em;font-weight:900;color:#fff;margin-bottom:8px;}'
+      + '#ggx-foot .ggx-row{flex-wrap:nowrap;gap:7px;}#ggx-foot .ggx-row > button{flex:1 1 auto;padding-left:.5em !important;padding-right:.5em !important;min-width:0;}#ggx-foot .ggx-sp{display:none;}'
+      + '.ggx-sum b{color:#ffe27a;font-size:1.15em;}'
+      + '#ggx-cf{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(4,4,14,.76);font-family:\'M PLUS Rounded 1c\',\'Nunito\',sans-serif;}'
+      + '#ggx-cf .cf-card{width:min(580px,92vw);max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 26px 20px;font-size:18px;line-height:1.5;color:#f3ecd8;box-sizing:border-box;}'
+      + '#ggx-cf .cf-t{font-size:1.4em;font-weight:900;color:#ffe08a;text-align:center;letter-spacing:2px;margin-bottom:10px;}'
+      + '#ggx-cf .cf-r{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(240,190,90,.3);}'
+      + '#ggx-cf .cf-r > i{flex:0 0 6.2em;font-style:normal;color:#ffd98a;font-weight:800;}'
+      + '#ggx-cf .cf-r > span{flex:1 1 auto;min-width:0;}'
+      + '#ggx-cf .cf-r b{color:#fff;}'
+      + '#ggx-cf .cf-money{color:#ffe27a;font-size:1.25em;font-weight:900;}'
+      + '#ggx-cf .cf-warn{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,90,70,.16);border:1.5px solid rgba(255,130,110,.6);color:#ffd0c8;font-size:.92em;}'
+      + '#ggx-cf .cf-hi{margin-top:10px;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,170,68,.16);border:2px solid #ffaa44;color:#ffe9c8;font-weight:800;cursor:pointer;}'
+      + '#ggx-cf .cf-box{flex:0 0 auto;width:1.6em;height:1.6em;border-radius:7px;border:2.5px solid #ffe08a;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:900;}'
+      + '#ggx-cf .cf-hi.on .cf-box{background:linear-gradient(180deg,#ffe27a,#f0a020);color:#3a1a00;}'
+      + '#ggx-cf .cf-btns{display:flex;gap:14px;justify-content:center;margin-top:16px;}'
+      + '#ggx-cf .cf-btns .lx-gem{font-size:1.1em;padding:.6em 1.5em;min-width:7em;}'
+      // 手機橫放(與 #lxps-phone-v5467-css 同一個條件);id 疊兩層才壓得過那邊的 !important
+      + '@media (orientation:landscape) and (max-height:520px){'
+      +   '#gear-gallery-page #ggx-bar,#taiwan-treasure-page #ttx-bar{font-size:12.5px !important;gap:4px !important;padding:4px 6px 5px !important;line-height:1.25 !important;}'
+      +   '#gear-gallery-page #ggx-bar > .ggx-row,#gear-gallery-page #ggx-bar > .ggx-panel{font-size:inherit !important;margin:0 !important;}'
+      +   '#gear-gallery-page #ggx-bar .ggx-panel{font-size:.94em !important;padding:4px 8px 5px !important;}'
+      +   '.ggx-row{gap:5px;}.ggx-g{margin:3px 0;gap:4px 5px;}.ggx-w{display:none;}'
+      +   '#gear-gallery-page #ggx-bar .ggx-tab{padding:.32em .3em !important;}'
+      +   '#gear-gallery-page #ggx-bar .ggx-btn,#gear-gallery-page #ggx-foot .ggx-btn,#taiwan-treasure-page #ttx-bar .ggx-btn{padding:.32em .7em !important;border-width:1.5px !important;}'
+      +   '#gear-gallery-page #ggx-bar .lx-gem,#gear-gallery-page #ggx-foot .lx-gem{padding:.36em .7em !important;--lx-r:9px;box-shadow:inset 0 1px 0 var(--gh),0 3px 0 var(--gd) !important;}'
+      +   '#gear-gallery-page #ggx-foot .ggx-row{flex-wrap:nowrap !important;gap:5px !important;}'
+      +   '#gear-gallery-page #ggx-foot .ggx-sp{display:none !important;}'
+      +   '#gear-gallery-page #ggx-foot .ggx-row > button{flex:1 1 auto !important;}'
+      +   '#gear-gallery-page #ggx-mine{font-size:13px !important;margin:0 !important;}'
+      +   '#gear-gallery-page #ggx-mine > .ggx-it{font-size:12.5px !important;margin:0 0 5px !important;padding:4px 6px !important;gap:6px !important;line-height:1.25 !important;border-radius:10px !important;contain-intrinsic-size:auto 64px;}'
+      +   '#gear-gallery-page #ggx-mine > .ggx-empty{font-size:13px !important;padding:16px 6px !important;}'
+      +   '#gear-gallery-page #ggx-foot{font-size:12.5px !important;padding:4px 6px 7px !important;line-height:1.25 !important;}'
+      +   '#gear-gallery-page #ggx-foot > *{font-size:inherit !important;margin:0 !important;}'
+      +   '#gear-gallery-page #ggx-foot > .ggx-sum{font-size:1.04em !important;margin:0 0 3px !important;}'
+      +   '#ggx-cf .cf-card{font-size:13.5px;padding:10px 16px 10px;width:min(560px,86vw);max-height:96vh;line-height:1.4;}'
+      +   '#ggx-cf .cf-t{margin-bottom:4px;font-size:1.25em;}#ggx-cf .cf-r{padding:3px 0;}#ggx-cf .cf-warn,#ggx-cf .cf-hi{margin-top:6px;padding:5px 10px;}#ggx-cf .cf-btns{margin-top:8px;}'
+      + '}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function _chips(key, list, cur, multi){
+    return list.map(function(o){
+      var on = multi ? (cur.indexOf(o[0]) >= 0) : (cur === o[0]);
+      return '<button type="button" class="ggx-chip' + (on ? ' on' : '') + '" data-x="f" data-k="' + key + '" data-v="' + o[0] + '"' + (multi ? ' data-m="1"' : '') + '>' + o[1] + '</button>';
+    }).join('');
+  }
+  function _group(label, html){ return '<div class="ggx-g"><span class="ggx-gl">' + label + '</span>' + html + '</div>'; }
+
+  // ════════ 批次賣出(真正動資料的只有這一支)════════
+  //   與單件 _gearSell 同規則:半價、帳本 source:'sold'、刪實例、加知識幣、_gearRequestSave。
+  //   多加兩道保護:穿在英雄身上的不賣(單件賣出會自動卸下,批次一律跳過)、上鎖的不賣。回傳 { n, total, skip, byR }。
+  W._gearSellBatch = function(uids){
+    var res = { n:0, total:0, skip:0, byR:{}, names:[] };
+    try{
+      if(!Array.isArray(uids) || !uids.length) return res;
+      if(!W._gearData || !W._gearData.instances) return res;
+      if(typeof W._btnCooldown === 'function' && !W._btnCooldown('gear_sell_batch', 1500)){ res.cd = true; return res; }
+      var seen = {};
+      uids.forEach(function(uid){
+        if(seen[uid]) return; seen[uid] = 1;
+        var inst = _gearGetInstance(uid);
+        var def = inst ? GEAR_DB[inst.itemId] : null;
+        if(!inst || !def || inst.locked || inst.equippedTo){ res.skip++; return; }
+        var p = _price(def);
+        _gearWriteLedger(uid, inst.itemId, 'sold', null, 'sold');   // 稽核感知:合併端視為已移除(舊槽不復活)
+        delete W._gearData.instances[uid];
+        res.n++; res.total += p; res.byR[def.r] = (res.byR[def.r] || 0) + 1;
+        if(res.names.length < 5) res.names.push(def.n);
+      });
+      if(res.n > 0){
+        _knowledgeCoins = (_knowledgeCoins || 0) + res.total;
+        try{ _logCoinTx(res.total, '收入:批次賣出裝備 ' + res.n + ' 件'); }catch(_){}
+        try{ _syncCoinsDisplay(); }catch(_){}
+        _gearRequestSave();
+        try{ var sf = document.getElementById('sfx-sell-item'); if(sf){ sf.currentTime = 0; sf.volume = 0.7; sf.play().catch(function(){}); } else playSfx('sfx-coin', 0.75); }catch(_){}
+        try{ console.log('[裝備批次賣出] ' + res.n + ' 件,+' + res.total + ' 知識幣', res.byR, '略過 ' + res.skip); }catch(_){}
+      }
+    }catch(_e){ console.warn('[裝備批次賣出] 失敗', _e); }
+    return res;
+  };
+
+  // ════════ 裝備圖鑑 ════════
+  W._lxGgxGear = function(ctx){
+    try{
+      var gridWrap = ctx.gridWrap; if(!gridWrap) return;
+      _css();
+      var P = _loadPrefs();
+      var g0 = (P.g && typeof P.g === 'object') ? P.g : {};
+      var G = {
+        mode: _one(g0.mode, ['codex','mine'], 'codex'),
+        slot: _arr(g0.slot, GEAR_SLOT_ORDER), rar: _arr(g0.rar, RARS), ser: _arr(g0.ser, ['std','cn']),
+        col: _one(g0.col, ['all','own','never'], 'all'),
+        eq: _one(g0.eq, ['all','on','off'], 'all'), lock: _one(g0.lock, ['all','on','off'], 'all'),
+        sc: _one(g0.sc, ['def','rar','cnt'], 'def'), sm: _one(g0.sm, ['time','rar','slot','qual','name'], 'time'),
+        ac: g0.ac ? 1 : 0, am: g0.am ? 1 : 0
+      };
+      function _save(){ P.g = G; _savePrefs(P); }
+      var S = { panel:'', selMode:false, sel:{} };
+
+      // 原本的段落(段標題＋3 欄格)與卡片
+      var secs = [], cards = [];
+      Array.prototype.slice.call(gridWrap.children).forEach(function(el){
+        if(el.classList && el.classList.contains('gg-grid')){
+          var sec = { title: el.previousElementSibling, grid: el };
+          secs.push(sec);
+          Array.prototype.slice.call(el.children).forEach(function(c){
+            var iid = c.getAttribute('data-iid'); if(iid) cards.push({ el:c, iid:iid, home:el });
+          });
+        }
+      });
+      var bar = document.createElement('div'); bar.id = 'ggx-bar';
+      gridWrap.insertBefore(bar, gridWrap.firstChild);
+      var flat = document.createElement('div'); flat.className = 'gg-grid'; flat.id = 'ggx-flat';
+      flat.style.cssText = 'display:none;grid-template-columns:repeat(3,1fr);gap:10px;';
+      var mine = document.createElement('div'); mine.id = 'ggx-mine'; mine.style.display = 'none';
+      var foot = document.createElement('div'); foot.id = 'ggx-foot'; foot.style.display = 'none';
+      gridWrap.appendChild(flat); gridWrap.appendChild(mine); gridWrap.appendChild(foot);
+      _fit(gridWrap, bar, foot, '8px');
+
+      function _ownMaps(){
+        var own = {};
+        _gearListInstances().forEach(function(x){ own[x.inst.itemId] = (own[x.inst.itemId] || 0) + 1; });
+        return own;
+      }
+      var _own = _ownMaps();
+      function _ser(def){ return def.stage === 'china' ? 'cn' : 'std'; }
+      function _passDef(def){
+        if(G.slot.length && G.slot.indexOf(def.slot) < 0) return false;
+        if(G.rar.length && G.rar.indexOf(def.r) < 0) return false;
+        if(G.ser.length && G.ser.indexOf(_ser(def)) < 0) return false;
+        return true;
+      }
+      function _nFilters(){
+        var n = (G.slot.length ? 1 : 0) + (G.rar.length ? 1 : 0) + (G.ser.length ? 1 : 0);
+        if(G.mode === 'codex') n += (G.col !== 'all' ? 1 : 0);
+        else n += (G.eq !== 'all' ? 1 : 0) + (G.lock !== 'all' ? 1 : 0);
+        return n;
+      }
+      function _qual(inst){   // 詞條好壞:有數值範圍的詞條平均落點 0~1;沒有可比的詞條算 0.5
+        var s = 0, n = 0;
+        (inst.affixes || []).forEach(function(af){
+          var d = null;
+          for(var i = 0; i < GEAR_AFFIX_POOL.length; i++){ if(GEAR_AFFIX_POOL[i].id === af.id){ d = GEAR_AFFIX_POOL[i]; break; } }
+          if(d && typeof d.min === 'number' && typeof d.max === 'number' && typeof af.v === 'number'){ s += (d.max > d.min) ? (af.v - d.min) / (d.max - d.min) : 1; n++; }
+        });
+        return n ? s / n : 0.5;
+      }
+      function _sellable(x){ return !x.inst.locked && !x.inst.equippedTo; }
+      function _mineList(){
+        var list = _gearListInstances().filter(function(x){
+          if(!_passDef(x.def)) return false;
+          if(G.eq === 'on' && !x.inst.equippedTo) return false;
+          if(G.eq === 'off' && x.inst.equippedTo) return false;
+          if(G.lock === 'on' && !x.inst.locked) return false;
+          if(G.lock === 'off' && x.inst.locked) return false;
+          return true;
+        });
+        var dir = G.am ? 1 : -1;
+        var key = {
+          time: function(x){ return x.inst.at || 0; },
+          rar:  function(x){ return _GEAR_RARITY_ORDER[x.def.r] || 0; },
+          slot: function(x){ return GEAR_SLOT_ORDER.indexOf(x.def.slot); },
+          qual: function(x){ return _qual(x.inst); }
+        }[G.sm];
+        list.sort(function(a, b){
+          var d = 0;
+          if(G.sm === 'name') d = String(a.def.n).localeCompare(String(b.def.n), 'zh-Hant');
+          else d = key(a) - key(b);
+          if(d) return d * dir;
+          var r = (_GEAR_RARITY_ORDER[b.def.r] || 0) - (_GEAR_RARITY_ORDER[a.def.r] || 0); if(r) return r;
+          var t = (b.inst.at || 0) - (a.inst.at || 0); if(t) return t;
+          return a.eqUid < b.eqUid ? -1 : 1;
+        });
+        return list;
+      }
+      var _cur = [];   // 目前清單(我的裝備分頁)
+
+      function _renderBar(){
+        var c = _cute();
+        var nOwn = _gearOwnedCount();
+        var nf = _nFilters();
+        var sortOpts = (G.mode === 'codex')
+          ? [['def', c ? '原本順序' : '預設(部位)'], ['rar','稀有度'], ['cnt', c ? '我有幾件' : '持有數量']]
+          : [['time', c ? '拿到的時間' : '取得時間'], ['rar','稀有度'], ['slot','部位'], ['qual', c ? '詞條好壞' : '詞條品質'], ['name','名稱']];
+        var sk = (G.mode === 'codex') ? G.sc : G.sm, asc = (G.mode === 'codex') ? G.ac : G.am;
+        var sLabel = ''; sortOpts.forEach(function(o){ if(o[0] === sk) sLabel = o[1]; });
+        var noDir = (G.mode === 'codex' && G.sc === 'def');
+        var dirTxt = (sk === 'time') ? (asc ? '⬆ 舊的在前' : '⬇ 新的在前')
+                   : (sk === 'name' || sk === 'slot') ? (asc ? '⬆ 順著排' : '⬇ 倒著排')
+                   : (asc ? '⬆ 小到大' : '⬇ 大到小');
+        var h = '<div class="ggx-row">'
+          + '<button type="button" class="ggx-tab' + (G.mode === 'codex' ? ' on' : '') + '" data-x="mode" data-v="codex">📖 ' + (c ? '圖鑑' : '圖鑑') + '</button>'
+          + '<button type="button" class="ggx-tab' + (G.mode === 'mine' ? ' on' : '') + '" data-x="mode" data-v="mine">🎒 ' + (c ? '我的裝備' : '我的裝備') + '(' + nOwn + ')</button>'
+          + '</div>'
+          + '<div class="ggx-row">'
+          + '<button type="button" class="ggx-btn' + (S.panel === 'f' ? ' on' : '') + '" data-x="panel" data-v="f">🔍 篩選' + (nf ? '<b>' + nf + '</b>' : '') + '</button>'
+          + '<button type="button" class="ggx-btn' + (S.panel === 's' ? ' on' : '') + '" data-x="panel" data-v="s">⇅ 排序:' + sLabel + '</button>'
+          + (noDir ? '' : '<button type="button" class="ggx-btn" data-x="dir">' + dirTxt + '</button>')
+          + '<span class="ggx-sp"></span>'
+          + ((G.mode === 'mine' && !S.selMode) ? '<button type="button" class="lx-gem gold" data-x="selmode">☑ 批次販賣</button>' : '')
+          + '</div>';
+        if(S.panel === 'f'){
+          h += '<div class="ggx-panel lx-board thin">'
+            + _group('部位', _chips('slot', GEAR_SLOT_ORDER.map(function(s){ var si = GEAR_SLOT_INFO[s] || {}; return [s, (si.icon || '') + ' ' + (si.n || s)]; }), G.slot, true))
+            + _group('稀有度', _chips('rar', RARS.map(function(r){ return [r, RN[r]]; }), G.rar, true))
+            + _group('系列', _chips('ser', [['std', c ? '一般裝備' : '一般'], ['cn','🐉 中華神兵']], G.ser, true))
+            + (G.mode === 'codex'
+                ? _group('收集', _chips('col', [['all','全部'], ['own', c ? '我現在有' : '持有中'], ['never', c ? '還沒拿到' : '未獲得']], G.col, false))
+                : (_group('穿戴', _chips('eq', [['all','全部'], ['on', c ? '⚔ 穿在身上' : '⚔ 裝備中'], ['off', c ? '放在背包' : '未裝備']], G.eq, false))
+                 + _group('上鎖', _chips('lock', [['all','全部'], ['on','🔒 已上鎖'], ['off','🔓 沒上鎖']], G.lock, false))))
+            + '<div class="ggx-row" style="margin-top:4px;"><span class="ggx-note">' + (c ? '同一排可以選好幾個;都不選就是全部。' : '同一列可複選;不選代表全部。') + '</span><span class="ggx-sp"></span>'
+            + '<button type="button" class="ggx-btn" data-x="clear">↺ 清除篩選</button></div>'
+            + '</div>';
+        } else if(S.panel === 's'){
+          h += '<div class="ggx-panel lx-board thin">'
+            + _group('排序', sortOpts.map(function(o){ return '<button type="button" class="ggx-chip' + (o[0] === sk ? ' on' : '') + '" data-x="sort" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join(''))
+            + (noDir ? '' : _group('方向', '<button type="button" class="ggx-chip' + (!asc ? ' on' : '') + '" data-x="asc" data-v="0">⬇ ' + (sk === 'time' ? '新的在前' : (sk === 'name' || sk === 'slot') ? '倒著排' : '大到小') + '</button>'
+                + '<button type="button" class="ggx-chip' + (asc ? ' on' : '') + '" data-x="asc" data-v="1">⬆ ' + (sk === 'time' ? '舊的在前' : (sk === 'name' || sk === 'slot') ? '順著排' : '小到大') + '</button>'))
+            + '</div>';
+        }
+        h += '<div class="ggx-cnt" id="ggx-cnt"></div>';
+        bar.innerHTML = h;
+      }
+
+      function _applyCodex(){
+        mine.style.display = 'none'; foot.style.display = 'none';
+        gridWrap.classList.remove('ggx-selmode'); gridWrap.removeAttribute('data-noscrhint');
+        _own = _ownMaps();
+        var ever = ctx.everSet || {};
+        var shown = 0;
+        cards.forEach(function(cd){
+          var def = GEAR_DB[cd.iid]; var ok = !!def && _passDef(def);
+          if(ok && G.col === 'own' && !(_own[cd.iid] > 0)) ok = false;
+          if(ok && G.col === 'never' && ever[cd.iid]) ok = false;
+          cd.ok = ok; cd.el.style.display = ok ? '' : 'none';
+          if(ok) shown++;
+        });
+        if(G.sc === 'def'){
+          flat.style.display = 'none';
+          cards.forEach(function(cd){ if(cd.el.parentNode !== cd.home) cd.home.appendChild(cd.el); });
+          secs.forEach(function(sec){
+            var any = false;
+            Array.prototype.slice.call(sec.grid.children).forEach(function(c){ if(c.style.display !== 'none') any = true; });
+            sec.grid.style.display = any ? 'grid' : 'none';
+            if(sec.title) sec.title.style.display = any ? '' : 'none';
+          });
+        } else {
+          secs.forEach(function(sec){ sec.grid.style.display = 'none'; if(sec.title) sec.title.style.display = 'none'; });
+          var dir = G.ac ? 1 : -1;
+          var arr = cards.slice().map(function(cd, i){ return { cd:cd, i:i }; });
+          arr.sort(function(a, b){
+            var da = GEAR_DB[a.cd.iid] || {}, db = GEAR_DB[b.cd.iid] || {};
+            var d = (G.sc === 'rar') ? ((_GEAR_RARITY_ORDER[da.r] || 0) - (_GEAR_RARITY_ORDER[db.r] || 0)) : ((_own[a.cd.iid] || 0) - (_own[b.cd.iid] || 0));
+            return d ? d * dir : (a.i - b.i);
+          });
+          arr.forEach(function(o){ flat.appendChild(o.cd.el); });
+          flat.style.display = 'grid';
+        }
+        var cnt = document.getElementById('ggx-cnt');
+        if(cnt) cnt.innerHTML = (_cute() ? '找到 ' : '符合:') + '<b>' + shown + '</b> / ' + cards.length + ' 種' + (shown ? '' : '　(' + (_cute() ? '沒有符合的,換個條件試試' : '沒有符合條件的裝備') + ')');
+      }
+
+      function _rowHtml(x){
+        var def = x.def, inst = x.inst, c = _cute();
+        var rc = RC[def.r] || '#66ddff';
+        var si = GEAR_SLOT_INFO[def.slot] || { n:def.slot, icon:'🛡️' };
+        var ok = _sellable(x);
+        var afs = (inst.affixes || []).map(function(af){ var t = ''; try{ t = _gearAffixText(af); }catch(_){ t = af.id; } return '◆ ' + _esc(t); }).join('　');
+        var img = _GEAR_IMG_BASE + encodeURIComponent(def.img || '') + '?v=' + _GEAR_IMG_VER;
+        var st = '';
+        if(inst.equippedTo) st += '<span class="w">⚔ ' + (W._lxpsHeroTag ? W._lxpsHeroTag(inst.equippedTo, 3) : _esc(inst.equippedTo)) + '</span>';
+        if(inst.locked) st += '<span class="l">🔒 ' + (c ? '上鎖了' : '已上鎖') + '</span>';
+        if(inst.gifted) st += '<span class="g">🎁 ' + (c ? '好友送的' : '受贈品') + '</span>';
+        st += '<span class="p">💰 ' + _price(def).toLocaleString() + '</span>';
+        return '<div class="ggx-it' + (ok ? '' : ' dis') + (S.sel[x.eqUid] ? ' sel' : '') + '" data-x="it" data-u="' + x.eqUid + '" style="--rc:' + rc + ';">'
+          + '<div class="ggx-ck">' + (ok ? '✓' : (inst.locked ? '🔒' : '⚔')) + '</div>'
+          + '<div class="ggx-im"><img loading="lazy" decoding="async" src="' + img + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\';"><span style="display:none;">' + _esc(def.icon || '🛡️') + '</span></div>'
+          + '<div class="ggx-bd">'
+          +   '<div class="ggx-nm">' + _esc(def.n) + '<span class="ggx-tg">' + RN[def.r] + '</span><span class="ggx-tg s">' + _esc(si.icon + ' ' + si.n) + '</span></div>'
+          +   (afs ? '<div class="ggx-af">' + afs + '</div>' : '')
+          +   '<div class="ggx-st">' + st + '</div>'
+          + '</div>'
+          + '<button type="button" class="ggx-lk' + (inst.locked ? ' on' : '') + '" data-x="lock" data-u="' + x.eqUid + '" title="' + (inst.locked ? '解鎖' : '上鎖(不會被賣掉)') + '">' + (inst.locked ? '🔒' : '🔓') + '</button>'
+          + '</div>';
+      }
+      function _selStats(){
+        var n = 0, tot = 0;
+        Object.keys(S.sel).forEach(function(u){
+          var inst = _gearGetInstance(u), def = inst ? GEAR_DB[inst.itemId] : null;
+          if(!inst || !def || inst.locked || inst.equippedTo){ delete S.sel[u]; return; }
+          n++; tot += _price(def);
+        });
+        return { n:n, total:tot };
+      }
+      function _renderFoot(){
+        if(!(G.mode === 'mine' && S.selMode)){ foot.style.display = 'none'; return; }
+        var c = _cute(), s = _selStats();
+        foot.style.display = '';
+        foot.innerHTML = '<div class="ggx-sum">' + (c ? '選了 ' : '已選 ') + '<b>' + s.n + '</b> 件　' + (c ? '可以拿到' : '可得') + ' 💰 <b>' + s.total.toLocaleString() + '</b> 知識幣</div>'
+          + '<div class="ggx-row">'
+          + '<button type="button" class="ggx-btn" data-x="all">☑ 全選<span class="ggx-w">目前結果</span></button>'
+          + '<button type="button" class="ggx-btn" data-x="none">☐ <span class="ggx-w">全部</span>取消</button>'
+          + '<span class="ggx-sp"></span>'
+          + '<button type="button" class="lx-gem off" data-x="selmode">✕ 離開</button>'
+          + '<button type="button" class="lx-gem gold" data-x="sell"' + (s.n ? '' : ' disabled') + '>💰 一鍵販賣</button>'
+          + '</div>';
+      }
+      function _applyMine(){
+        secs.forEach(function(sec){ sec.grid.style.display = 'none'; if(sec.title) sec.title.style.display = 'none'; });
+        flat.style.display = 'none';
+        mine.style.display = '';
+        if(S.selMode){ gridWrap.classList.add('ggx-selmode'); gridWrap.setAttribute('data-noscrhint', '1'); }   // data-noscrhint:關掉 index.html 的 ▼ 捲動提示(它會蓋住底部販賣列)
+        else { gridWrap.classList.remove('ggx-selmode'); gridWrap.removeAttribute('data-noscrhint'); }
+        _cur = _mineList();
+        var c = _cute();
+        var all = _gearOwnedCount();
+        if(!_cur.length){
+          mine.innerHTML = '<div class="ggx-empty">' + (all
+            ? (c ? '沒有符合條件的裝備。<br>按上面的「🔍 篩選」換個條件試試!' : '沒有符合條件的裝備,請調整篩選條件。')
+            : (c ? '你還沒有任何裝備。<br>去冒險、召喚或超商找找看吧!' : '目前沒有持有任何裝備。')) + '</div>';
+        } else {
+          mine.innerHTML = _cur.map(_rowHtml).join('');
+        }
+        var nSell = 0; _cur.forEach(function(x){ if(_sellable(x)) nSell++; });
+        var cnt = document.getElementById('ggx-cnt');
+        if(cnt) cnt.innerHTML = (c ? '找到 ' : '符合:') + '<b>' + _cur.length + '</b> / ' + all + ' 件'
+          + (S.selMode ? '　' + (c ? '可以賣的 ' : '可賣 ') + '<b>' + nSell + '</b> 件<span class="ggx-w">(' + (c ? '穿著的、上鎖的不能賣' : '裝備中與上鎖的不可賣') + ')</span>' : '');
+        _renderFoot();
+      }
+      function _apply(){ _renderBar(); if(G.mode === 'codex') _applyCodex(); else _applyMine(); }
+
+      function _confirmSell(){
+        var c = _cute();
+        var list = [];
+        Object.keys(S.sel).forEach(function(u){
+          var inst = _gearGetInstance(u), def = inst ? GEAR_DB[inst.itemId] : null;
+          if(inst && def && !inst.locked && !inst.equippedTo) list.push({ u:u, def:def });
+        });
+        if(!list.length){ _toast(c ? '還沒選要賣的裝備喔!' : '尚未選取任何裝備', '#ffcc66'); return; }
+        var byR = {}, total = 0, top = -1;
+        list.forEach(function(o){ byR[o.def.r] = (byR[o.def.r] || 0) + 1; total += _price(o.def); top = Math.max(top, _GEAR_RARITY_ORDER[o.def.r] || 0); });
+        var topKey = RARS[top] || 'rare';
+        var topNames = list.filter(function(o){ return o.def.r === topKey; }).map(function(o){ return o.def.n; });
+        var nHi = (byR.legend || 0) + (byR.mythic || 0);
+        var cur = (typeof _knowledgeCoins === 'number') ? _knowledgeCoins : 0;
+        var old = document.getElementById('ggx-cf'); if(old) old.remove();
+        var ov = document.createElement('div'); ov.id = 'ggx-cf';
+        ov.innerHTML = '<div class="cf-card lx-board solid">'
+          + '<div class="cf-t">💰 ' + (c ? '真的要一次賣掉嗎?' : '確認一鍵販賣') + '</div>'
+          + '<div class="cf-r"><i>' + (c ? '要賣掉' : '賣出件數') + '</i><span><b>' + list.length + '</b> 件　'
+          +   RARS.filter(function(r){ return byR[r]; }).map(function(r){ return '<span style="color:' + RC[r] + ';font-weight:800;">' + RN[r] + ' ' + byR[r] + '</span>'; }).join('・') + '</span></div>'
+          + '<div class="cf-r"><i>' + (c ? '最稀有的' : '最高稀有度') + '</i><span><span style="color:' + RC[topKey] + ';font-weight:900;">' + RN[topKey] + '</span>:'
+          +   _esc(topNames.slice(0, 4).join('、')) + (topNames.length > 4 ? ' …等 ' + topNames.length + ' 件' : '') + '</span></div>'
+          + '<div class="cf-r"><i>' + (c ? '可以拿到' : '總金額') + '</i><span><span class="cf-money">💰 ' + total.toLocaleString() + '</span> 知識幣<span style="color:#b8b0d0;font-size:.86em;">(' + (c ? '每件都是原價的一半' : '每件皆為定價半價') + ')</span></span></div>'
+          + '<div class="cf-r"><i>' + (c ? '賣完之後' : '賣出後餘額') + '</i><span>' + cur.toLocaleString() + ' → <b>' + (cur + total).toLocaleString() + '</b></span></div>'
+          + '<div class="cf-warn">⚠ ' + (c ? '賣掉就拿不回來囉!穿在英雄身上的、上鎖的裝備不會被賣。' : '賣出後無法復原。裝備中與已上鎖的裝備不會被賣出。') + '</div>'
+          + (nHi ? '<div class="cf-hi on" style="cursor:default;"><span class="cf-box">!</span><span>' + (c ? '注意:裡面有 ' + nHi + ' 件「傳說／神話」裝備,很珍貴喔!' : '注意:其中包含 ' + nHi + ' 件傳說／神話裝備') + '</span></div>' : '')
+          + '<div class="cf-btns"><button type="button" class="lx-gem off" data-x="no">' + (c ? '先不要' : '取消') + '</button>'
+          + '<button type="button" class="lx-gem gold" data-x="yes" disabled>' + (c ? '確定賣掉' : '確定賣出') + '</button></div>'
+          + '</div>';
+        document.body.appendChild(ov);
+        var hiOk = true, ready = false, done = false;   /* 老師 12-12:傳說/神話不用另外打勾 */
+        var yes = ov.querySelector('[data-x="yes"]');
+        function _upd(){ if(yes) yes.disabled = !(hiOk && ready); }
+        setTimeout(function(){ ready = true; _upd(); }, 1500);   // 防連點:確定鈕 1.5 秒後才能按
+        _tap(ov, function(el){
+          var x = el.getAttribute('data-x');
+          if(x === 'hi'){ hiOk = !hiOk; el.classList.toggle('on', hiOk); _sfx('sfx-sel', 0.4); _upd(); return; }
+          if(x === 'no'){ _sfx('sfx-cancel', 0.5); ov.remove(); return; }
+          if(x === 'yes'){
+            if(done || !(hiOk && ready)) return;
+            done = true;
+            var res = W._gearSellBatch(list.map(function(o){ return o.u; }));
+            ov.remove();
+            if(res.cd){ _toast(c ? '按太快了,等一下再試!' : '操作過快,請稍後再試', '#ffcc66'); return; }
+            S.sel = {};
+            if(res.n > 0) _toast('💰 ' + (c ? '賣掉 ' : '已賣出 ') + res.n + ' 件裝備,' + (c ? '拿到 ' : '獲得 ') + res.total.toLocaleString() + ' 知識幣!' + (res.skip ? '(' + res.skip + ' 件沒賣:穿著或上鎖)' : ''), '#ffe066', 3600);
+            else _toast(c ? '沒有賣出任何裝備(可能已經賣掉、穿上或上鎖了)' : '沒有賣出任何裝備(可能已賣出、已裝備或已上鎖)', '#ffcc66', 3200);
+            // 右上「持有 n/300」與圖鑑卡的「🎒 ×N」都是開頁時算的 ⇒ 重開一次整頁(BGM 經 carry 接續,不會重播)
+            try{ W._galleryBgmCarry = W._beforeGearBgm || null; W._beforeGearBgm = null; }catch(_){}
+            try{ W.openGearGalleryPage(); }catch(_){ _apply(); }
+          }
+        });
+      }
+
+      _tap(bar, function(el){
+        var x = el.getAttribute('data-x'), v = el.getAttribute('data-v');
+        if(x === 'mode'){ if(G.mode === v) return; G.mode = v; S.selMode = false; S.sel = {}; S.panel = ''; _sfx('sfx-sel'); _save(); _apply(); try{ gridWrap.scrollTop = 0; }catch(_){} return; }
+        if(x === 'panel'){ S.panel = (S.panel === v) ? '' : v; _sfx('sfx-sel', 0.4); _apply(); return; }
+        if(x === 'dir'){ if(G.mode === 'codex') G.ac = G.ac ? 0 : 1; else G.am = G.am ? 0 : 1; _sfx('sfx-sel', 0.4); _save(); _apply(); return; }
+        if(x === 'asc'){ if(G.mode === 'codex') G.ac = (v === '1') ? 1 : 0; else G.am = (v === '1') ? 1 : 0; _sfx('sfx-sel', 0.4); _save(); _apply(); return; }
+        if(x === 'sort'){ if(G.mode === 'codex') G.sc = v; else G.sm = v; _sfx('sfx-sel', 0.4); _save(); _apply(); return; }
+        if(x === 'f'){
+          var k = el.getAttribute('data-k');
+          if(el.getAttribute('data-m')){ var a = G[k], i = a.indexOf(v); if(i >= 0) a.splice(i, 1); else a.push(v); }
+          else G[k] = v;
+          _sfx('sfx-sel', 0.4); _save(); _apply(); return;
+        }
+        if(x === 'clear'){ G.slot = []; G.rar = []; G.ser = []; G.col = 'all'; G.eq = 'all'; G.lock = 'all'; _sfx('sfx-cancel', 0.4); _save(); _apply(); return; }
+        if(x === 'selmode'){ S.selMode = true; S.sel = {}; S.panel = ''; _sfx('sfx-sel'); _apply(); _toast(_cute() ? '點裝備就能勾選;穿著的、上鎖的不能賣喔!' : '點選裝備即可勾選;裝備中與上鎖的不可販賣', '#aaddff', 2800); return; }
+      });
+      _tap(foot, function(el){
+        var x = el.getAttribute('data-x'), c = _cute();
+        if(x === 'selmode'){ S.selMode = false; S.sel = {}; _sfx('sfx-cancel', 0.4); _apply(); return; }
+        if(x === 'none'){ S.sel = {}; _sfx('sfx-cancel', 0.4); _applyMine(); return; }
+        if(x === 'all'){
+          var add = 0, hi = 0;
+          _cur.forEach(function(xx){
+            if(!_sellable(xx)) return;
+            if(HI[xx.def.r]) hi++;   // 老師 12-12:傳說/神話也一起全選(只在提示裡講有幾件)
+            if(!S.sel[xx.eqUid]){ S.sel[xx.eqUid] = 1; add++; }
+          });
+          _sfx('sfx-sel');
+          _applyMine();
+          _toast((c ? '幫你選了 ' : '已選取 ') + add + ' 件' + (hi ? (c ? ';裡面有 ' + hi + ' 件傳說／神話,不想賣的請點一下取消' : ';其中含 ' + hi + ' 件傳說／神話,不賣的請點選取消') : ''), hi ? '#ffcc66' : '#aaddff', 3400);
+          return;
+        }
+        if(x === 'sell'){ if(el.disabled) return; _sfx('sfx-sel'); _confirmSell(); return; }
+      });
+      _tap(mine, function(el){
+        var x = el.getAttribute('data-x'), u = el.getAttribute('data-u'), c = _cute();
+        var inst = _gearGetInstance(u); if(!inst) return;
+        var def = GEAR_DB[inst.itemId] || {};
+        if(x === 'lock'){
+          if(typeof W._gearToggleLock === 'function' && W._gearToggleLock(u)){ delete S.sel[u]; var sc = gridWrap.scrollTop; _applyMine(); try{ gridWrap.scrollTop = sc; }catch(_){} }
+          return;
+        }
+        if(x !== 'it') return;
+        if(!S.selMode){ _sfx('sfx-sel', 0.45); try{ ctx.render(inst.itemId); }catch(_){} return; }
+        if(inst.equippedTo){ _toast(c ? '⚔ 這件穿在「' + inst.equippedTo + '」身上,不能賣喔!' : '⚔ 此裝備由「' + inst.equippedTo + '」裝備中,無法批次販賣', '#ffcc66', 2600); return; }
+        if(inst.locked){ try{ W._gearLockedToast(def); }catch(_){} return; }
+        if(S.sel[u]) delete S.sel[u];
+        else {
+          S.sel[u] = 1;
+          if(HI[def.r]) _toast('⚠ ' + (c ? '「' + def.n + '」是' + RN[def.r] + '裝備,很珍貴喔!確定要賣再按販賣。' : '「' + def.n + '」為' + RN[def.r] + '裝備,請確認是否真的要賣出'), '#ffaa44', 3000);
+        }
+        el.classList.toggle('sel', !!S.sel[u]);
+        _sfx('sfx-sel', 0.35);
+        _renderFoot();
+      });
+      _apply();
+    }catch(_e){ console.warn('[v5.774.0 裝備圖鑑篩選排序]', _e); }
+  };
+
+  // ════════ 至寶圖鑑(只有篩選與排序;至寶不能賣)════════
+  var _ttPanel = '';
+  W._lxGgxTreasure = function(grid){
+    try{
+      if(!grid) return;
+      _css();
+      var P = _loadPrefs();
+      var t0 = (P.t && typeof P.t === 'object') ? P.t : {};
+      var T = {
+        rar: _arr(t0.rar, RARS), ser: _arr(t0.ser, ['tw','dg','cn']),
+        col: _one(t0.col, ['all','own','never'], 'all'), eq: _one(t0.eq, ['all','on','off'], 'all'),
+        s: _one(t0.s, ['def','rar','lv'], 'def'), a: t0.a ? 1 : 0
+      };
+      function _save(){ P.t = T; _savePrefs(P); }
+      var RO = { rare:0, epic:1, legend:2, mythic:3 };
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.tt-card[data-tid]')).map(function(el, i){
+        var tid = el.getAttribute('data-tid'), def = TAIWAN_TREASURES[tid] || {};
+        var rec = null; try{ rec = _getTaiwanTreasureRecord(tid); }catch(_){}
+        var ser = (def.isDragonTreasure === true || tid.indexOf('dragon_') === 0) ? 'dg'
+                : (tid === 'dashen_whip' || tid === 'jingu_bang' || tid === 'qinglong_blade' || def.isChinaTreasure === true) ? 'cn' : 'tw';
+        return { el:el, i:i, tid:tid, def:def, rec:rec, ser:ser };
+      });
+      var bar = document.createElement('div'); bar.id = 'ttx-bar';
+      grid.insertBefore(bar, grid.firstChild);
+      _fit(grid, bar, null, '0px');
+      function _nf(){ return (T.rar.length ? 1 : 0) + (T.ser.length ? 1 : 0) + (T.col !== 'all' ? 1 : 0) + (T.eq !== 'all' ? 1 : 0); }
+      function _render(){
+        var c = _cute(), nf = _nf();
+        var opts = [['def', c ? '原本順序' : '預設'], ['rar','稀有度'], ['lv','等級']];
+        var sl = ''; opts.forEach(function(o){ if(o[0] === T.s) sl = o[1]; });
+        var h = '<div class="ggx-row">'
+          + '<button type="button" class="ggx-btn' + (_ttPanel === 'f' ? ' on' : '') + '" data-x="panel" data-v="f">🔍 篩選' + (nf ? '<b>' + nf + '</b>' : '') + '</button>'
+          + '<button type="button" class="ggx-btn' + (_ttPanel === 's' ? ' on' : '') + '" data-x="panel" data-v="s">⇅ 排序:' + sl + '</button>'
+          + (T.s === 'def' ? '' : '<button type="button" class="ggx-btn" data-x="dir">' + (T.a ? '⬆ 小到大' : '⬇ 大到小') + '</button>')
+          + '<span class="ggx-sp"></span><span class="ggx-cnt" id="ttx-cnt"></span>'
+          + '</div>';
+        if(_ttPanel === 'f'){
+          h += '<div class="ggx-panel lx-board thin">'
+            + _group('稀有度', _chips('rar', RARS.map(function(r){ return [r, RN[r]]; }), T.rar, true))
+            + _group('系列', _chips('ser', [['tw','🏝️ 台灣'], ['dg','🐲 龍王'], ['cn','🐉 中華']], T.ser, true))
+            + _group('收集', _chips('col', [['all','全部'], ['own', c ? '已經拿到' : '已獲得'], ['never', c ? '還沒拿到' : '未獲得']], T.col, false))
+            + _group('穿戴', _chips('eq', [['all','全部'], ['on', c ? '⚔ 有英雄在用' : '⚔ 裝備中'], ['off', c ? '沒人在用' : '未裝備']], T.eq, false))
+            + '<div class="ggx-row" style="margin-top:4px;"><span class="ggx-note">💡 ' + (c ? '至寶每種只有一件,是不能賣的寶物,所以這裡沒有「批次販賣」。' : '至寶每種僅一件且不可販賣,故不提供批次販賣。') + '</span><span class="ggx-sp"></span>'
+            + '<button type="button" class="ggx-btn" data-x="clear">↺ 清除篩選</button></div>'
+            + '</div>';
+        } else if(_ttPanel === 's'){
+          h += '<div class="ggx-panel lx-board thin">'
+            + _group('排序', opts.map(function(o){ return '<button type="button" class="ggx-chip' + (o[0] === T.s ? ' on' : '') + '" data-x="sort" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join(''))
+            + (T.s === 'def' ? '' : _group('方向', '<button type="button" class="ggx-chip' + (!T.a ? ' on' : '') + '" data-x="asc" data-v="0">⬇ 大到小</button><button type="button" class="ggx-chip' + (T.a ? ' on' : '') + '" data-x="asc" data-v="1">⬆ 小到大</button>'))
+            + '</div>';
+        }
+        bar.innerHTML = h;
+        var shown = 0, dir = T.a ? 1 : -1;
+        var arr = cards.slice();
+        arr.forEach(function(cd){
+          var ok = true;
+          if(T.rar.length && T.rar.indexOf(cd.def.rarity) < 0) ok = false;
+          if(ok && T.ser.length && T.ser.indexOf(cd.ser) < 0) ok = false;
+          if(ok && T.col === 'own' && !cd.rec) ok = false;
+          if(ok && T.col === 'never' && cd.rec) ok = false;
+          if(ok && T.eq === 'on' && !(cd.rec && cd.rec.equippedTo)) ok = false;
+          if(ok && T.eq === 'off' && !(cd.rec && !cd.rec.equippedTo)) ok = false;
+          cd.el.style.display = ok ? '' : 'none';
+          if(ok) shown++;
+        });
+        if(T.s !== 'def'){
+          arr.sort(function(a, b){
+            var d = (T.s === 'rar') ? ((RO[a.def.rarity] || 0) - (RO[b.def.rarity] || 0))
+                                    : (((a.rec && a.rec.lv) || 0) - ((b.rec && b.rec.lv) || 0));
+            return d ? d * dir : (a.i - b.i);
+          });
+        }
+        arr.forEach(function(cd, k){ cd.el.style.order = (T.s === 'def') ? '' : String(k); });
+        var cnt = document.getElementById('ttx-cnt');
+        if(cnt) cnt.innerHTML = (c ? '找到 ' : '符合:') + '<b>' + shown + '</b> / ' + cards.length + ' 件';
+      }
+      _tap(bar, function(el){
+        var x = el.getAttribute('data-x'), v = el.getAttribute('data-v');
+        if(x === 'panel'){ _ttPanel = (_ttPanel === v) ? '' : v; _sfx('sfx-sel', 0.4); _render(); return; }
+        if(x === 'dir'){ T.a = T.a ? 0 : 1; }
+        else if(x === 'asc'){ T.a = (v === '1') ? 1 : 0; }
+        else if(x === 'sort'){ T.s = v; }
+        else if(x === 'f'){
+          var k = el.getAttribute('data-k');
+          if(el.getAttribute('data-m')){ var a = T[k], i = a.indexOf(v); if(i >= 0) a.splice(i, 1); else a.push(v); }
+          else T[k] = v;
+        }
+        else if(x === 'clear'){ T.rar = []; T.ser = []; T.col = 'all'; T.eq = 'all'; }
+        else return;
+        _sfx('sfx-sel', 0.4); _save(); _render();
+      });
+      _render();
+    }catch(_e){ console.warn('[v5.774.0 至寶圖鑑篩選排序]', _e); }
+  };
+})();
+// ★★★ v5.774.0 圖鑑篩選/排序/批次販賣 END ★★★
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_battle.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
 
 

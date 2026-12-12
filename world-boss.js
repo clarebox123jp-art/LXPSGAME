@@ -3124,7 +3124,11 @@
               // 嘗試插在 #log 之後;若失敗就 append 到 #sb
               const sb = document.getElementById('sb');
               const logEl = document.getElementById('log');
-              if(logEl && logEl.parentNode){
+              // ★ v5.770.0 戰報已搬出右欄(改成左下戰報鈕的小視窗)⇒ 橫幅固定插在 #action-panel 前面,不再跟著 #log 跑
+              const _wbAp = document.getElementById('action-panel');
+              if(sb && _wbAp && _wbAp.parentNode === sb){
+                sb.insertBefore(banner, _wbAp);
+              }else if(logEl && logEl.parentNode === sb){
                 logEl.parentNode.insertBefore(banner, logEl.nextSibling);
               }else if(sb){
                 sb.appendChild(banner);
