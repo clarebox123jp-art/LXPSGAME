@@ -42,7 +42,7 @@ window._BURST_VOICE_DB = {
   "曹操": { burst:{ file:'voice/burst/cn15.mp3', ja:"", zh:"天下歸我！火燒烏巢！" } },
   // ★ v5.753.0 第 3 組日本 8 位(老師 12-12 試聽頁定案:爆發語音調整設定2.json)
   "大天狗": { burst:{ file:'voice/burst/jp01.mp3', ja:"魔を祓う――カムイ・フウリョウ！", zh:"驅除邪魔——神威風獵！" } },
-  "玉藻前": { burst:{ file:'voice/burst/jp02.mp3', ja:"ふふ、面白い――マガヨノジャミ！", zh:"呵呵，真有趣——禍世邪魅！" } },
+  "玉藻前": { burst:{ file:'voice/burst/jp02m.mp3', ja:"ふふ、面白い――マガヨノジャミ！", zh:"呵呵，真有趣——禍世邪魅！" }, skins:{ tamamo_lv20:{ file:'voice/burst/jp02.mp3', ja:"ふふ、面白い――マガヨノジャミ！", zh:"呵呵，真有趣——禍世邪魅！" } } },   // ★ v5.775.0 原版影片是男生 ⇒ 男聲 jp02m(Algieba);LV20 造型影片是女生 ⇒ 沿用女聲 jp02(老師 12-12「玉藻前有分男生圖和女生圖,要兩個語音」)
   "酒吞童子": { burst:{ file:'voice/burst/jp03.mp3', ja:"さあ、宴だ！キオウシュエン！", zh:"來吧，開宴啦！鬼王酒宴！" } },
   "巫女": { burst:{ file:'voice/burst/jp04.mp3', ja:"神様、お守りください――カグラマイ！", zh:"神明啊，請保佑——神樂舞！" } },
   "阿蘇火山龍王": { burst:{ file:'voice/burst/jp05.mp3', ja:"燃え尽きろ！チョウコウソクショウゲキハ！", zh:"燃燒殆盡吧！超光速衝擊波！" } },
