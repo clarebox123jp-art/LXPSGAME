@@ -1372,7 +1372,17 @@ function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=
 let shake=0;function hurtFx(){$('hurtv').style.opacity=0}
 /* ===== 英雄動作 ===== */
 function enemiesNear(x,y,r){r*=chRM(CH_MUL);return S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(x,y,e.x,e.y)<=r)}
-function nearest(r,any){const hc=hero().d.cls;let b=null,bd=1e9;S0.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;if(!any&&!canHitH(hc,S0.gh,e.gh||0,e.d.fly))return;const d=dist(S0.x,S0.y,e.x,e.y);if(d<bd&&d<=r){bd=d;b=e}});return b}
+/* ★ v5.769.0 老師 12-12「迷宮角色攻擊彈道要朝向滑鼠或手指點的位置」
+   AIM＝最後一次滑鼠位置(電腦)或手指按在戰場上的位置(觸控)，存螢幕座標，用的時候才換成地圖座標(鏡頭會動)。
+   aimPt()：玩家自己操作的角色才有；滑鼠 3 秒沒動也沒按 → 當作沒有(退回自動瞄準)；手指放開 0.25 秒後失效；按右下角攻擊鈕不算。隊友 AI(folCtx) 一律沒有。
+   aimEnemy()：瞄準方向 ±0.32 弧度內(或離點擊處 70px 內)有敵人 → 自動對準牠(輔助瞄準)；沒有 → 朝那個點空射／空揮。 */
+const AIM={cx:0,cy:0,on:0,t:0,touch:0,id:null,end:0};
+function aimSet(e,touch){AIM.cx=e.clientX;AIM.cy=e.clientY;AIM.on=1;AIM.t=performance.now();AIM.touch=touch?1:0;if(touch)AIM.end=0}
+function aimPt(){if(!AIM.on||!S0||folCtx())return null;const n=performance.now();if(AIM.touch){if(AIM.end&&n-AIM.end>250)return null}else if(n-AIM.t>3000)return null;return{x:cam.x+AIM.cx/SC,y:cam.y+AIM.cy/SC+S0.gh*12}}
+function aimAng(tg,ap){return tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):ap?Math.atan2(ap.y-(S0.y-28),ap.x-S0.x):(S0.face>0?0:Math.PI)}
+function aimEnemy(ap,r,any){const hc=hero().d.cls,a0=Math.atan2(ap.y-(S0.y-28),ap.x-S0.x);let b=null,bv=1e9;S0.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;if(!any&&!canHitH(hc,S0.gh,e.gh||0,e.d.fly))return;if(dist(S0.x,S0.y,e.x,e.y)>r)return;
+  const ea=Math.atan2(e.y-e.d.h*.4-(S0.y-28),e.x-S0.x),da=Math.abs(((ea-a0)+Math.PI*3)%(Math.PI*2)-Math.PI),dp=dist(ap.x,ap.y,e.x,e.y-e.d.h*.4);if(da>.32&&dp>70)return;const v=dp<70?dp/1000:da;if(v<bv){bv=v;b=e}});return b}
+function nearest(r,any){{const ap=aimPt();if(ap){const e=aimEnemy(ap,r,any);if(e)return e}}const hc=hero().d.cls;let b=null,bd=1e9;S0.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;if(!any&&!canHitH(hc,S0.gh,e.gh||0,e.d.fly))return;const d=dist(S0.x,S0.y,e.x,e.y);if(d<bd&&d<=r){bd=d;b=e}});return b}
 function faceTo(e){if(!e)return;S0.face=e.x>=S0.x?1:-1;const dx=e.x-S0.x,dy=e.y-S0.y;S0.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
 function ctrlLocked(h){return CTRL.some(k=>h.st[k])}
 /* ===== ★ 12-08 老師：耐力值（每位英雄各自 100）。奔跑每秒 14、跳 15、翻滾 20、飛行起飛 20＋每秒 8；停下 0.8 秒後開始回(每秒 20，戰鬥外 ×1.5、坐下 ×2)。
@@ -1399,14 +1409,14 @@ function isHealer(d){if(d._heal!==undefined)return d._heal;return d._heal=['s1',
 function naAtk(h){return Math.max(9,h.d.atk,isHealer(h.d)?Math.round(h.d.sp*.9):0)}   /* ★ v5.700.0 補師普攻保底＝特技 90%(媽祖/天照約 30、祭司 18)：全補師隊一關不再 12～15 分 */   /* ★ 12-08 普攻保底攻擊 9：攻擊低的英雄(守衛、火法師…)普攻不會打不動；技能不變 */
 function reachOf(h){return RNGT[h.k]?RNGT[h.k]*T:(h.d.cls==='c'?240:380)}
 function doAttack(){const h=hero();if(!folCtx())S0.lastAtkT=time;if(h.st.rest){toast('調息中，暫時不能出手');return}if(S0.atkT>0||S0.roll>0||ctrlLocked(h)||S0.guard||S0.chant)return;   /* ★ 跳躍中也能普攻 */
- const reach=reachOf(h)*(assist?1.35:1);const tg=nearest(h.d.melee?(assist?260:200):reach);if(tg)faceTo(tg);
+ const reach=reachOf(h)*(assist?1.35:1);const ap=aimPt(),tg=ap?aimEnemy(ap,h.d.melee?(assist?260:200):reach):nearest(h.d.melee?(assist?260:200):reach);if(tg)faceTo(tg);else if(ap)faceTo(ap);   /* ★ v5.769.0 有瞄準點就朝瞄準點 */
  const twice=h.st.dribble?2:1;
  if(h.d.melee){S0.combo=(S0.comboT>0?S0.combo+1:0)%3;S0.comboT=.7;S0.atkT=recOf(h,.3);h.atkA=.3;const fin=S0.combo===2;const mul=fin?.9:.5;
   if(tg&&dist(S0.x,S0.y,tg.x,tg.y)>70&&dist(S0.x,S0.y,tg.x,tg.y)<200){const ang=Math.atan2(tg.y-S0.y,tg.x-S0.x);tryMove(Math.cos(ang)*28,Math.sin(ang)*28)}
-  const ang=tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):(S0.face>0?0:Math.PI);
+  const ang=aimAng(tg,ap);
   for(let i=0;i<twice;i++)S0.sched.push({t:.08+i*.12,f:()=>{swingSnd(h,fin);fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:fin?'#ffe680':'#fff'});
    enemiesNear(S0.x,S0.y,92).forEach(e=>{const ea=Math.atan2(e.y-S0.y,e.x-S0.x);let da=Math.abs(((ea-ang)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1.2||dist(S0.x,S0.y,e.x,e.y)<36){dmgEnemy(e,naAtk(h)*mul,{normal:1,fin});if(h.k==='flute'&&Math.random()<.5)addSt(e,'confuse',1)}});brkHit(S0.x,S0.y-10,84,ang)}});
- }else{S0.atkT=recOf(h,.42);h.atkA=.25;if(!tg){const bq=brkNear(S0.x,S0.y,Math.min(reach,420));if(bq){const pt={x:bq.x,y:bq.y-bq.s*.3+20,hp:1};S0.face=bq.x>=S0.x?1:-1;for(let i=0;i<twice;i++)S0.sched.push({t:i*.12,f:()=>shoot(pt,naAtk(h)*.75,{normal:1},h.k==='bball'?'#ff9a3c':'#9fe8ff',h.k==='flute')});return}fx({k:'ring',x:S0.x,y:S0.y-30,r:20,c:'#fff'});return}
+ }else{S0.atkT=recOf(h,.42);h.atkA=.25;if(!tg&&ap){const a=aimAng(null,ap),pt={x:S0.x+Math.cos(a)*420,y:S0.y-30+Math.sin(a)*420+20,hp:1};for(let i=0;i<twice;i++)S0.sched.push({t:i*.12,f:()=>shoot(pt,naAtk(h)*.75,{normal:1},h.k==='bball'?'#ff9a3c':'#9fe8ff',h.k==='flute')});return}if(!tg){const bq=brkNear(S0.x,S0.y,Math.min(reach,420));if(bq){const pt={x:bq.x,y:bq.y-bq.s*.3+20,hp:1};S0.face=bq.x>=S0.x?1:-1;for(let i=0;i<twice;i++)S0.sched.push({t:i*.12,f:()=>shoot(pt,naAtk(h)*.75,{normal:1},h.k==='bball'?'#ff9a3c':'#9fe8ff',h.k==='flute')});return}fx({k:'ring',x:S0.x,y:S0.y-30,r:20,c:'#fff'});return}
   for(let i=0;i<twice;i++)S0.sched.push({t:i*.12,f:()=>shoot(tg,naAtk(h)*.75,{normal:1},h.k==='bball'?'#ff9a3c':'#9fe8ff',h.k==='flute')})}}
 /* ★ 12-08 刀光：月牙形，兩端尖、中間粗(尾端逐漸變細) */
 function slashDraw(f,p){const R=46,w=(15*(1-p)+3),N=18,a0=f.a-1.1,sp=2.2;ctx.save();ctx.globalAlpha=Math.max(0,1-p*.85);
@@ -2110,10 +2120,10 @@ const CHG_T=2;   // 按住 2 秒＝蓄力完成
 function atkDown(){if(!S0||paused||S0.chg||S0.chant||S0.guard)return;doAttack();S0.chg={t:0,full:0}}
 function atkUp(){const c=S0&&S0.chg;if(!c)return;S0.chg=null;if(c.full&&S0.sweat<=0&&staUse(hero(),20))heavyAtk()}  /* ★ 12-08 重擊消耗耐力 20 */
 function chgTick(dt,locked){const c=S0.chg;if(!c)return;if(locked||S0.roll>0||S0.chant||!hero().alive){S0.chg=null;return}c.t+=dt;if(!c.full&&c.t>=CHG_T){c.full=1;sfx('chgFull');fx({k:'ring',x:S0.x,y:S0.y-30,r:46,c:'#ffe066'});addTxt(S0.x,S0.y-112,'蓄力完成！放開','#ffe066')}}
-function heavyAtk(){const h=hero();if(ctrlLocked(h)||S0.roll>0)return;const tg=nearest(h.d.melee?260:460);if(tg)faceTo(tg);S0.atkT=recOf(h,.55);h.atkA=.3;h.skA=.45;hitStop=Math.max(hitStop,.14);shake=Math.max(shake,11);sfx('heavy');addTxt(S0.x,S0.y-100,'重攻擊！','#ffb347',1);
- if(h.d.melee){const ang=tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):(S0.face>0?0:Math.PI);swingSnd(h,1);fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:'#ffb347'});fx({k:'area',x:S0.x,y:S0.y,r:130,c:'#ffb347'});
+function heavyAtk(){const h=hero();if(ctrlLocked(h)||S0.roll>0)return;const ap=aimPt(),tg=ap?aimEnemy(ap,h.d.melee?260:460):nearest(h.d.melee?260:460);if(tg)faceTo(tg);else if(ap)faceTo(ap);S0.atkT=recOf(h,.55);h.atkA=.3;h.skA=.45;hitStop=Math.max(hitStop,.14);shake=Math.max(shake,11);sfx('heavy');addTxt(S0.x,S0.y-100,'重攻擊！','#ffb347',1);
+ if(h.d.melee){const ang=aimAng(tg,ap);swingSnd(h,1);fx({k:'slash',x:S0.x,y:S0.y-28,a:ang,c:'#ffb347'});fx({k:'area',x:S0.x,y:S0.y,r:130,c:'#ffb347'});
   enemiesNear(S0.x,S0.y,130).forEach(e=>{const ea=Math.atan2(e.y-S0.y,e.x-S0.x);const da=Math.abs(((ea-ang)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1.5||dist(S0.x,S0.y,e.x,e.y)<44){dmgEnemy(e,naAtk(h)*2.5,{normal:1,heavy:1});fx({k:'ring',x:e.x,y:e.y-30,r:70,c:'#ffb347'});fx({k:'ring',x:e.x,y:e.y-30,r:40,c:'#fff'});if(!e.boss&&e.hp>0){const d=dist(S0.x,S0.y,e.x,e.y)||1;e.kb={x:(e.x-S0.x)/d*620,y:(e.y-S0.y)/d*620,t:.22};e.hurt=.45;addTxt(e.x,e.y-e.d.h-20,'擊退！','#ffb347')}}});brkHit(S0.x,S0.y-10,130,ang)}
- else{if(!tg){fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#ffb347'});return}const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*640,vy:Math.sin(ang)*640,r:18,own:'p',dmg:naAtk(h)*2.5,o:{normal:1,heavy:1,hs:shotSnd(h)},c:'#ffb347',life:1.3,tg,big:1,pierce:1});addTxt(S0.x,S0.y-124,'貫穿！','#ffd36b')}}
+ else{if(!tg&&!ap){fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#ffb347'});return}const ang=tg?Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x):aimAng(null,ap);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*640,vy:Math.sin(ang)*640,r:18,own:'p',dmg:naAtk(h)*2.5,o:{normal:1,heavy:1,hs:shotSnd(h)},c:'#ffb347',life:1.3,tg,big:1,pierce:1});addTxt(S0.x,S0.y-124,'貫穿！','#ffd36b')}}
 function guardOn(){if(!S0||paused||S0.chant||S0.guard)return;if(S0.sweat>0){staMsg('喘氣中，舉不起盾！');return}S0.guard=1;S0.guardT0=time;S0.chg=null}
 function guardOff(){if(S0)S0.guard=0}
 /* 魔法詠唱:按住 3 秒 ⇒ 範圍和效果 +50%(冷卻 +50%、爆發多扣 5 能量);沒唸完就放開 ⇒ 一般施放;被打中斷(有護盾不會)
@@ -2321,9 +2331,9 @@ addEventListener('keydown',e=>{if(e.repeat){keys[e.code]=1;return}keys[e.code]=1
  {const kb={Space:'bJump',KeyK:'bRoll',ShiftLeft:'bRoll',ShiftRight:'bRoll',KeyE:'bS1',KeyU:'bS1',KeyR:'bS2',KeyI:'bS2',KeyQ:'bBu',KeyO:'bBu',KeyJ:'bAtk',KeyL:'bGuard'}[c];if(kb){const bb=$(kb);bb.classList.add('kp');setTimeout(()=>bb.classList.remove('kp'),140)}}
  if(c==='Space'){doJump();e.preventDefault()}else if(c==='KeyK'||c==='ShiftLeft'||c==='ShiftRight')doRoll();else if(c==='KeyE'||c==='KeyU')skDown('s1');else if(c==='KeyR'||c==='KeyI')skDown('s2');else if(c==='KeyQ'||c==='KeyO')skDown('bu');else if(c==='KeyJ')atkDown();else if(c==='KeyL')guardOn();
  else if(c.startsWith('Digit')){const n=+c.slice(5)-1;if(n>=0&&n<4)switchTo(n)}else if(c==='Tab'){e.preventDefault();let n=S0.ai;for(let i=1;i<4;i++){const j=(S0.ai+i)%4;if(S0.team[j].alive){n=j;break}}switchTo(n)}
- else if(c==='KeyZ')useQ(0);else if(c==='KeyX')useQ(1);else if(c==='KeyC')useQ(2);else if(c==='KeyF')interact();else if(c==='KeyV')wqCmd();else if(c==='KeyB')openItems();else if(c==='KeyM')openMap();else if(c==='KeyG')doSit();else if(c==='KeyP')teamInfo(S0.ai);else if(c==='Escape')openPause();
+ else if(c==='KeyZ')qkDown(0);else if(c==='KeyX')qkDown(1);else if(c==='KeyC')qkDown(2);else if(c==='KeyF')interact();else if(c==='KeyV')wqCmd();else if(c==='KeyB')openItems();else if(c==='KeyM')openMap();else if(c==='KeyG')doSit();else if(c==='KeyP')teamInfo(S0.ai);else if(c==='Escape')openPause();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(c))e.preventDefault()});
-addEventListener('keyup',e=>{keys[e.code]=0;const c=e.code;if(!S0)return;if(c==='KeyE'||c==='KeyU')skUp('s1');else if(c==='KeyR'||c==='KeyI')skUp('s2');else if(c==='KeyQ'||c==='KeyO')skUp('bu');else if(c==='KeyJ')atkUp();else if(c==='KeyL')guardOff()});
+addEventListener('keyup',e=>{keys[e.code]=0;const c=e.code;if(!S0)return;if(c==='KeyE'||c==='KeyU')skUp('s1');else if(c==='KeyR'||c==='KeyI')skUp('s2');else if(c==='KeyQ'||c==='KeyO')skUp('bu');else if(c==='KeyJ')atkUp();else if(c==='KeyL')guardOff();else if(c==='KeyZ')qkUp(0);else if(c==='KeyX')qkUp(1);else if(c==='KeyC')qkUp(2)});
 /* 滑鼠:左鍵普攻(按住 2 秒放開＝重攻擊)、右鍵防禦 */
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&S0){if(e.button===0)atkUp();else if(e.button===2)guardOff()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy={x:0,y:0,on:0,run:0}});
@@ -2331,8 +2341,11 @@ let joyId=null,jx0=0,jy0=0,joyEndT=0;   /* ★ 12-10 老師：iPad 小人跑太�
 function isTouchEv(e){return e.pointerType==='touch'||e.pointerType==='pen'}
 cv.addEventListener('pointerdown',e=>{try{if(folClick(e)){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 cv.addEventListener('pointerdown',e=>{if(isTouchEv(e)&&!document.body.classList.contains('touch'))document.body.classList.add('touch');
- if(e.pointerType==='mouse'){if(S0&&!paused){if(e.button===0)atkDown();else if(e.button===2)guardOn()}return}
- if(!isTouchEv(e))return;if(e.clientX<VW*.55&&joyId===null){joyId=e.pointerId;jx0=e.clientX;jy0=e.clientY;joy.arm=performance.now()-joyEndT<300?1:0;const j=$('joy');j.style.display='block';j.style.left=(jx0-60)+'px';j.style.top=(jy0-60)+'px';j.firstChild.style.transform='translate(0,0)';joy.on=1;document.body.classList.add('joyon')}});
+ if(e.pointerType==='mouse'){if(S0&&!paused){if(e.button===0){aimSet(e,0);atkDown()}else if(e.button===2)guardOn()}return}
+ if(!isTouchEv(e))return;if(e.clientX<VW*.55&&joyId===null){joyId=e.pointerId;jx0=e.clientX;jy0=e.clientY;joy.arm=performance.now()-joyEndT<300?1:0;const j=$('joy');j.style.display='block';j.style.left=(jx0-60)+'px';j.style.top=(jy0-60)+'px';j.firstChild.style.transform='translate(0,0)';joy.on=1;document.body.classList.add('joyon')}
+ else if(S0&&!paused&&!INB()&&AIM.id===null){aimSet(e,1);AIM.id=e.pointerId;const p=aimPt();if(p)fx({k:'ring',x:p.x,y:p.y-S0.gh*12,r:16,c:'#fff'});atkDown()}});   /* ★ v5.769.0 手指點戰場(右半邊，或左手已經在用搖桿時的任何地方)＝朝那裡攻擊；按住＝蓄力重擊 */
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aimSet(e,0);else if(e.pointerId===AIM.id){AIM.cx=e.clientX;AIM.cy=e.clientY}});cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!AIM.touch)AIM.on=0});
+{const aimUp=e=>{if(e.pointerId!==AIM.id)return;AIM.id=null;AIM.end=performance.now();if(S0)atkUp()};addEventListener('pointerup',aimUp);addEventListener('pointercancel',aimUp)}
 addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let dx=e.clientX-jx0,dy=e.clientY-jy0;const l=Math.hypot(dx,dy),mx=60;const k=l>mx?mx/l:1;dx*=k;dy*=k;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`;
  joy.x=l>8?dx/mx:0;joy.y=l>8?dy/mx:0;joy.run=!!joy.arm&&l>=mx*.5});
 function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joyEndT=performance.now();joy={x:0,y:0,on:0,run:0};$('joy').style.display='none';document.body.classList.remove('joyon')}
@@ -2373,8 +2386,8 @@ const QI={hp:{n:'回春丹',ic:'🍵',im:'tea',d:'回 25% 血'},en:{n:'聚氣丹
 const QIM={};for(const k in QI){const im=new Image();im.src=ICP[QI[k].im];QIM[k]=im}
 const QB=[null,null,null];let qbFullT=0;
 function dropGI(k,x,y,vx,vy){if(L.gi&&L.gi.length>40)L.gi.shift();(L.gi=L.gi||[]).push({k,x,y,vx:vx||0,vy:vy||0,cd:vx||vy?1.2:.4,t:0})}
-function tickGI(dt){if(!L.gi)return;for(let i=L.gi.length-1;i>=0;i--){const g=L.gi[i];g.t+=dt;g.cd-=dt;if(g.vx||g.vy){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(!solid(tAt(nx,ny),1,1)){g.x=nx;g.y=ny}else{g.vx=g.vy=0}g.vx*=Math.pow(.05,dt);g.vy*=Math.pow(.05,dt);if(Math.hypot(g.vx,g.vy)<8)g.vx=g.vy=0}
-  if(g.cd<=0&&dist(g.x,g.y,S0.x,S0.y)<34&&S0.air<=0){const j=QB.indexOf(null);if(j<0){if(time>qbFullT){qbFullT=time+2;toast('快捷欄滿了！先把一格拖到外面丟掉，才撿得起'+QI[g.k].n)}continue}
+function tickGI(dt){itipGI();if(!L.gi)return;for(let i=L.gi.length-1;i>=0;i--){const g=L.gi[i];g.t+=dt;g.cd-=dt;if(g.vx||g.vy){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(!solid(tAt(nx,ny),1,1)){g.x=nx;g.y=ny}else{g.vx=g.vy=0}g.vx*=Math.pow(.05,dt);g.vy*=Math.pow(.05,dt);if(Math.hypot(g.vx,g.vy)<8)g.vx=g.vy=0}
+  if(g.cd<=0&&dist(g.x,g.y,S0.x,S0.y)<34&&S0.air<=0){const j=QB.indexOf(null);if(j<0)continue;   /* ★ v5.769.0 欄位滿：改由 itipGI 在物品旁顯示說明(不再每 2 秒跳提示) */
    QB[j]=g.k;L.gi.splice(i,1);sfx('coin');if(S0.tut)S0.tut.gi=1;addTxt(S0.x,S0.y-80,'撿到 '+QI[g.k].n,'#ffe27a');qbRender()}}}
 function drawGI(){if(!L.gi)return;L.gi.forEach(g=>{if(Math.abs(g.x-S0.x)>VW/SC||Math.abs(g.y-S0.y)>VH/SC)return;const y=g.y-hAt(g.x,g.y-6)*12,b=Math.sin(g.t*4)*3;shadow(g.x,y,12);ctx.globalAlpha=.35+.15*Math.sin(g.t*5);ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(g.x,y-14+b,16,0,7);ctx.fill();ctx.globalAlpha=1;const qm=QIM[g.k];if(qm&&qm.complete&&qm.naturalWidth){const s=30/Math.max(qm.naturalWidth,qm.naturalHeight),w=qm.naturalWidth*s,hh=qm.naturalHeight*s;ctx.drawImage(qm,g.x-w/2,y-14+b-hh/2,w,hh)}else{ctx.font='22px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(QI[g.k].ic,g.x,y-14+b);ctx.textBaseline='alphabetic'}})}
 function useQ(i){const k=QB[i];if(!k||!S0||paused)return;const h=hero();if(!h.alive)return;
@@ -2384,11 +2397,25 @@ function throwQ(i,cx,cy){const k=QB[i];if(!k)return;const wx=cam.x+cx/SC,wy=cam.
  const d=Math.min(220,Math.max(90,dist(wx,wy,S0.x,S0.y)));dropGI(k,S0.x+Math.cos(a)*20,S0.y+Math.sin(a)*20,Math.cos(a)*d*2.4,Math.sin(a)*d*2.4);QB[i]=null;addTxt(S0.x,S0.y-80,'丟掉 '+QI[k].n,'#ccc');qbRender()}
 {const wv=document.getElementById('wqV');if(wv)wv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wqCmd()})}
 function qbRender(){document.querySelectorAll('#qb .qs').forEach((el,i)=>{const k=QB[i];el.dataset.k=['Z','X','C'][i];el.className='qs'+(k?' f':'');el.innerHTML=k?icI(QI[k].im,'qbi')+'<small>'+QI[k].n+'</small>':'';el.title=k?QI[k].n+'：'+QI[k].d:'空格'})}
-{let dg=null;document.querySelectorAll('#qb .qs').forEach((el,i)=>{el.addEventListener('pointerdown',e=>{if(!QB[i])return;e.preventDefault();el.setPointerCapture(e.pointerId);dg={i,x0:e.clientX,y0:e.clientY,mv:0}});
- el.addEventListener('pointermove',e=>{if(!dg||dg.i!==i)return;if(Math.hypot(e.clientX-dg.x0,e.clientY-dg.y0)>12){dg.mv=1;const q=$('qdrag');q.style.display='block';q.innerHTML=icI(QI[QB[i]].im,'qbi');q.style.left=e.clientX+'px';q.style.top=e.clientY+'px'}});
+{let dg=null;document.querySelectorAll('#qb .qs').forEach((el,i)=>{el.addEventListener('pointerdown',e=>{if(!QB[i])return;e.preventDefault();el.setPointerCapture(e.pointerId);const d0=dg={i,x0:e.clientX,y0:e.clientY,mv:0,tip:0};setTimeout(()=>{if(dg===d0&&!d0.mv&&QB[i]){d0.tip=1;itipSlot(i)}},450)});   /* ★ v5.769.0 長按 0.45 秒＝看說明(不會用掉) */
+ el.addEventListener('pointermove',e=>{if(!dg||dg.i!==i)return;if(Math.hypot(e.clientX-dg.x0,e.clientY-dg.y0)>12){dg.mv=1;const q=$('qdrag');q.style.display='block';q.innerHTML=icI(QI[QB[i]].im,'qbi');q.style.left=e.clientX+'px';q.style.top=e.clientY+'px';if(dg.tip){dg.tip=0;itipHide('qs')}}});
  el.addEventListener('pointerup',e=>{if(!dg||dg.i!==i)return;$('qdrag').style.display='none';const r=$('qb').getBoundingClientRect();const out=e.clientX<r.left-4||e.clientX>r.right+4||e.clientY<r.top-30||e.clientY>r.bottom+4;
-  if(dg.mv&&out)throwQ(i,e.clientX,e.clientY);else if(!dg.mv)useQ(i);dg=null});
- el.addEventListener('pointercancel',()=>{$('qdrag').style.display='none';dg=null})})}
+  itipHide('qs');if(dg.mv&&out)throwQ(i,e.clientX,e.clientY);else if(!dg.mv&&!dg.tip)useQ(i);dg=null});
+ el.addEventListener('pointercancel',()=>{$('qdrag').style.display='none';itipHide('qs');dg=null})})}
+/* ★ v5.769.0 老師 12-12「長按物品 ZXC 鍵彈出物品說明視窗；靠近地上物品撿不起來(欄位滿)在物品旁自動彈出說明(遠離就自動隱藏)」
+   #itip 一個共用小視窗(不吃點擊)；who：'qs'＝長按物品格／ZXC，'gi'＝地上物品。字級跟著 --uk 放大(電腦大螢幕也看得清楚)。 */
+const ITIP=document.createElement('div');ITIP.id='itip';ITIP.style.cssText='position:fixed;z-index:12;background:rgba(20,24,40,.95);border:2px solid #ffcc44;border-radius:12px;padding:7px 11px;line-height:1.45;color:#fff;display:none;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);text-align:left';document.body.appendChild(ITIP);let itipWho='';
+function itipShow(who,k,extra,pos){const q=QI[k];if(!q)return;const uk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uk'))||1,key=who+k+extra+uk;
+ if(ITIP._k!==key){ITIP._k=key;ITIP.style.fontSize=Math.round(14*uk)+'px';ITIP.style.maxWidth=Math.round(230*uk)+'px';const im=QIM[k]&&QIM[k].src?'<img src="'+QIM[k].src+'" alt="" style="width:2em;height:2em;object-fit:contain;vertical-align:middle;margin-right:.35em">':'';
+  ITIP.innerHTML=im+'<b style="color:#ffe066;font-size:1.12em">'+q.n+'</b><div>'+q.d+'</div>'+(extra?'<div style="color:#ffc9a8;font-size:.88em;margin-top:2px">'+extra+'</div>':'')}
+ ITIP.style.display='block';itipWho=who;const w=ITIP.offsetWidth,h=ITIP.offsetHeight,p=pos(w,h);ITIP.style.left=Math.round(Math.max(6,Math.min(VW-w-6,p[0])))+'px';ITIP.style.top=Math.round(Math.max(6,Math.min(VH-h-6,p[1])))+'px'}
+function itipHide(who){if(who&&itipWho!==who)return;if(itipWho){itipWho='';ITIP.style.display='none'}}
+function itipSlot(i){const k=QB[i],el=document.querySelectorAll('#qb .qs')[i];if(!k||!el)return;const r=el.getBoundingClientRect();itipShow('qs',k,'短按使用・拖到外面丟掉',(w,h)=>[r.left+r.width/2-w/2,r.top-h-10])}
+const QK=[null,null,null];function qkDown(i){if(QK[i])return;const o=QK[i]={tip:0};o.tm=setTimeout(()=>{if(QK[i]===o&&QB[i]&&S0&&!paused){o.tip=1;itipSlot(i)}},450)}
+function qkUp(i){const o=QK[i];if(!o)return;QK[i]=null;clearTimeout(o.tm);if(o.tip)itipHide('qs');else useQ(i)}   /* 短按：放開鍵時使用；長按 0.45 秒：只看說明 */
+function itipGI(){if(itipWho==='qs')return;if(!S0||!L||!L.gi||QB.indexOf(null)>=0||S0.bt&&INB()){itipHide('gi');return}let g=null,bd=70;L.gi.forEach(o=>{if(o.cd>0)return;const d=dist(o.x,o.y,S0.x,S0.y);if(d<bd){bd=d;g=o}});if(!g){itipHide('gi');return}
+ const sx=(g.x-cam.x)*SC,sy=(g.y-hAt(g.x,g.y-6)*12-14-cam.y)*SC,side=g.x>=S0.x?1:-1;itipShow('gi',g.k,'⚠️ 物品欄已滿，撿不起來<br>把 Z／X／C 其中一格拖到外面丟掉',(w,h)=>[side>0?sx+22*SC:sx-22*SC-w,Math.min(sy-h/2,VH-h-150)])}
+setInterval(()=>{if(itipWho==='gi'&&(paused||!S0))itipHide('gi')},250);
 function findNear(){let b=null,bd=70;L.objs.forEach(o=>{if(o.gone)return;if(hAt(o.x,o.y-12)!==S0.gh&&S0.air<=0)return;const d=dist(S0.x,S0.y,o.x,o.y);if(d<bd){bd=d;b=o}});
  if(!b&&!S0.bossOpen){const tx=Math.floor(S0.x/T),ty=Math.floor((S0.y-4)/T);for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if(getT(tx+x,ty+y)===BG&&L.boss.doors.some(([a,c])=>a===tx+x&&c===ty+y))b={k:'bossdoor'}}
  return b}
