@@ -5,184 +5,217 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小英雄大對抗｜秘林迷宮冒險試玩版</title>
 <meta name="description" content="《小英雄大對抗》秘林迷宮冒險試玩版：免登入、146 位已開放英雄全部可選，即時探索 × 戰鬥 × 解謎。">
+<!--
+  小英雄大對抗・秘林迷宮冒險「免登入試玩版」入口（新功能實驗場）
+  ● 這一頁只有「首頁」＋一個內嵌框；遊戲本體、圖片、字型全部直接用正式版 ../muzha/ 和 ../ui/ 的同一份檔案，沒有複製。
+    ⇒ 正式版迷宮更新，試玩版自動跟著更新，不會脫節。
+  ● 免登入怎麼來的：迷宮自己會看「外層頁面有沒有登入橋接(_mzBridge)」。這一頁沒有 ⇒ 迷宮自動走免登入體驗模式：
+    英雄全部可選、進度只記在這台裝置的瀏覽器(localStorage)，完全不碰正式玩家的雲端存檔。
+    ★ 所以這一頁「永遠不可以」定義 window._mzBridge，也不要載入 Firebase / 登入程式。
+  ● 版面：設計稿 1280 寬 × 至少 640 高，用 JS 整塊等比縮放填滿畫面（電腦、iPad、手機橫向都一頁放完、不捲動）。
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
-  /* 首頁樣式沿用主遊戲 main.css 的 #overlay / .title-zh / .subtitle /
-     #adventure-btn / #minigame-btn / #start-btn，以及秘林迷宮的
-     Huninn 字體、金色邊框（#ffcc44 / #f2b632）與 plant_bg 場景圖。 */
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%}
-  body{
-    font-family:'Huninn','M PLUS Rounded 1c','Nunito',system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;
-    color:#e8e4d8;background:#08090d;
-  }
-  button,a{touch-action:manipulation}
-  button{font-family:inherit;cursor:pointer}
-  .landing{
-    min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:clamp(10px,2.2vh,22px);text-align:center;
-    padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
-            max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
-    background:
-      linear-gradient(180deg,rgba(4,18,10,.42),rgba(4,18,10,.18) 42%,rgba(3,12,7,.72)),
-      url("../%E9%81%8A%E6%88%B2%E5%B0%81%E9%9D%A2.webp") center/cover no-repeat;
-  }
-  .badge{
-    display:inline-block;padding:6px 18px;border-radius:999px;font-weight:800;
-    font-size:clamp(14px,2.6vw,17px);color:#2c1d00;background:#ffd65a;
-    border:2.5px solid rgba(255,210,60,1);box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 22px rgba(255,200,60,.45);
-  }
-  /* 主遊戲 .title-zh：童趣彩虹圓潤風格，尺寸改為響應式 */
-  .title-zh{
-    margin:0;font-size:clamp(54px,13.5vw,150px);font-weight:800;
-    font-family:'M PLUS Rounded 1c','Nunito',sans-serif;
-    letter-spacing:.07em;line-height:1.08;
-    background:linear-gradient(135deg,#ff6b6b 0%,#ff9f43 14%,#ffd43b 28%,#69db7c 42%,#38d9a9 56%,#74c0fc 70%,#cc5de8 85%,#ff6b9d 100%);
-    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-    filter:drop-shadow(0 0 18px rgba(0,0,0,.8)) drop-shadow(3px 3px 6px rgba(0,0,0,.8))
-           drop-shadow(-3px -3px 6px rgba(0,0,0,.8)) drop-shadow(0 6px 0 #fff)
-           drop-shadow(0 8px 0 rgba(0,0,0,.25)) drop-shadow(0 0 40px rgba(255,180,80,.6));
-    -webkit-text-stroke:3px rgba(255,255,255,.6);
-    animation:titleRainbow 4s ease-in-out infinite;
-  }
-  @keyframes titleRainbow{
-    0%,100%{transform:scale(1) rotate(-.5deg)}
-    50%{transform:scale(1.02) rotate(.5deg)}
-  }
-  /* 主遊戲 .subtitle */
-  .subtitle{
-    margin:0;font-size:clamp(24px,5.6vw,44px);font-weight:800;letter-spacing:.18em;color:#ffe8a0;
-    font-family:'M PLUS Rounded 1c','Nunito',sans-serif;
-    text-shadow:0 2px 0 rgba(0,0,0,1),0 4px 10px rgba(0,0,0,.9),0 0 24px rgba(180,120,20,.5);
-  }
-  /* 秘林迷宮 .scene：金框場景圖 */
-  .scene{
-    position:relative;width:min(620px,94vw);aspect-ratio:16/10;overflow:hidden;
-    border-radius:14px;background:linear-gradient(#5aa04a,#2d6b2a);
-    border:3px solid #ffcc44;box-shadow:0 0 0 3px #8a5a12,0 16px 36px rgba(0,0,0,.55);
-  }
-  .scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .scene .tree{
-    position:absolute;left:50%;bottom:4%;height:88%;transform:translateX(-50%);
-    filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));
-  }
-  .scene .tag{
-    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;
-    padding:5px 16px;border-radius:999px;font-weight:800;font-size:clamp(14px,3vw,18px);
-    color:#fff;background:rgba(40,30,90,.82);border:2px solid #b9a8ff;
-  }
-  .btns{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-  .btn{
-    width:min(496px,94vw);padding:15px 32px;border-radius:8px;letter-spacing:6px;
-    font-family:'M PLUS Rounded 1c','Nunito',sans-serif;
-    font-size:clamp(24px,5.4vw,40px);font-weight:700;line-height:1.25;
-    transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;
-  }
-  .btn:hover{transform:scale(1.04);filter:brightness(1.08)}
-  .btn:active{transform:translateY(3px) scale(.99)}
-  /* 主遊戲 #adventure-btn：金色展開冒險故事鈕 */
-  .btn-adventure{
-    color:#fff5b0;background:linear-gradient(135deg,rgba(120,70,0,.94),rgba(200,130,0,.88));
-    border:2.5px solid rgba(255,210,60,1);
-    text-shadow:0 2px 0 rgba(0,0,0,1),0 4px 10px rgba(0,0,0,.9),0 0 24px rgba(255,200,60,.85);
-    box-shadow:0 0 20px rgba(255,200,60,.45),0 6px 0 rgba(0,0,0,.35);
-  }
-  /* 主遊戲 #minigame-btn：綠色迷你遊戲模式鈕 */
-  .btn-heroes{
-    color:#eafff4;background:linear-gradient(135deg,rgba(20,90,62,.94),rgba(50,150,105,.9));
-    border:2.5px solid rgba(140,230,185,.75);
-    text-shadow:0 2px 4px rgba(0,0,0,.55);
-    box-shadow:0 0 26px rgba(80,220,150,.55),0 6px 0 rgba(0,0,0,.35);
-    font-size:clamp(20px,4.6vw,32px);
-  }
-  /* 主遊戲 #start-btn：淡藍進入戰場鈕 */
-  .btn-full{
-    color:#d8f0ff;background:linear-gradient(135deg,rgba(0,55,110,.9),rgba(0,100,190,.82));
-    border:2.5px solid rgba(120,200,255,1);
-    text-shadow:0 2px 0 rgba(0,0,0,1),0 4px 10px rgba(0,0,0,.9),0 0 24px rgba(80,180,255,.7);
-    box-shadow:0 0 30px rgba(60,160,255,.55),0 6px 0 rgba(0,0,0,.35);
-    font-size:clamp(20px,4.6vw,32px);
-  }
-  .note{
-    margin:0;max-width:680px;padding:12px 20px;border-radius:22px;
-    background:linear-gradient(#fffdf5,#fff3d6);color:#3a2a10;
-    border:5px solid #f2b632;outline:2px solid #fff6d8;outline-offset:-10px;
-    box-shadow:0 0 0 3px #8a5a12,0 14px 0 -4px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.55);
-    font-size:clamp(14px,3vw,17px);font-weight:700;line-height:1.7;
-  }
-  .direct{color:#ffe27a;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.9)}
-  .game{position:fixed;inset:0;display:none;background:#0d2216}
-  .game.on{display:block}
-  .game iframe{border:0;width:100%;height:100%;display:block}
-  @media (orientation:landscape) and (max-height:560px){
-    .landing{justify-content:flex-start}
-    .title-zh{font-size:clamp(44px,11vh,84px)}
-    .subtitle{font-size:clamp(20px,5.4vh,32px)}
-    .scene{width:min(460px,72vw)}
-    .btn{padding:10px 24px;font-size:clamp(20px,5.6vh,30px)}
-    .btn-heroes,.btn-full{font-size:clamp(17px,4.6vh,24px)}
-  }
+@font-face{font-family:LxAdvS2;src:url(../ui/advhome/fp/s2.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0b22}
+body{font-family:'M PLUS Rounded 1c','Huninn','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#fff8e6;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+/* 整塊等比縮放的舞台：JS 設寬高與 --k(縮放)、--g(畫面較高時字放大) */
+#home{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;--g:1}
+.ly{display:none;position:absolute;inset:0}
+body.lyA #lyA,body.lyB #lyB{display:block}
+
+/* 走路小人（直接用迷宮的動作表 h_<代號>_walk.webp：4 格 × 3 列，每格 96） */
+.wk{display:inline-block;width:96px;height:96px;background:0 0/384px 288px no-repeat;animation:wk .64s steps(4) infinite;image-rendering:auto}
+@keyframes wk{to{background-position-x:-384px}}
+
+/* 主遊戲首頁的彩虹標題「小英雄大對抗」(縮小版) */
+.brand{display:inline-block;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;font-weight:800;letter-spacing:.07em;line-height:1.1;white-space:nowrap;
+  background:linear-gradient(135deg,#ff6b6b 0%,#ff9f43 14%,#ffd43b 28%,#69db7c 42%,#38d9a9 56%,#74c0fc 70%,#cc5de8 85%,#ff6b9d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,255,255,.6);filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 0 6px rgba(0,0,0,.85)) drop-shadow(2px 3px 4px rgba(0,0,0,.8))}
+
+/* ============ 方案 A：冒險首頁「章節卡牌」風 ============ */
+#lyA .bg{position:absolute;inset:0;background:#0a0b22 url(../ui/advhome/muzha_big.webp) center 30%/cover no-repeat}
+#lyA .shade{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,6,22,.5) 0%,rgba(6,6,22,.1) 26%,rgba(6,6,22,.3) 48%,rgba(6,6,22,.9) 72%,rgba(6,6,22,.98) 100%),
+             linear-gradient(90deg,rgba(6,6,22,.88) 0%,rgba(6,6,22,.62) 40%,transparent 66%,transparent 82%,rgba(6,6,22,.45))}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:22px;font-weight:800;padding:6px 18px;border-radius:99px;background:rgba(10,12,30,.74);border:2px solid rgba(255,220,140,.7);color:#ffe9a8;white-space:nowrap}
+.chip.new{background:linear-gradient(180deg,#7bf0a8,#20a860);border-color:#d8ffe8;color:#06361a}
+.chip.hot{background:linear-gradient(180deg,#ff8a5c,#e0422a);border-color:#ffd2b0;color:#fff}
+.gem{position:relative;border:0;font-weight:900;color:#fff;border-radius:18px;
+  background:linear-gradient(180deg,#5fe6dd,#1f9a93);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0d5652,0 9px 18px rgba(0,0,0,.35);
+  -webkit-text-stroke:2px #0b4a46;paint-order:stroke fill;transition:transform .08s}
+.gem:active{transform:translateY(3px)}
+.gem.gold{background:linear-gradient(180deg,#ffe27a,#f0a020);-webkit-text-stroke:3px #6a3a00;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 6px 0 #8a4a00,0 10px 20px rgba(0,0,0,.4)}
+.gem.gold::after{content:"";position:absolute;inset:-8px;border-radius:30px;border:3px solid rgba(255,240,170,.9);opacity:0;animation:glow 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes glow{50%{opacity:.9}}
+#lyA .top{position:absolute;left:44px;top:26px;transform-origin:0 0;transform:scale(var(--g));width:860px}
+#lyA .L2{position:relative;display:inline-block;white-space:nowrap}
+#lyA .L2 .bk{position:absolute;left:0;top:0;right:0}
+#lyA .L2 .fg{position:relative}
+#lyA .brand{font-size:46px;margin-left:14px;vertical-align:middle}
+#lyA h1{margin:8px 0 0;font-family:LxAdvS2,'Huninn',sans-serif;font-size:96px;line-height:1.08;font-weight:400;letter-spacing:.04em}
+#lyA h1 .bk{color:#1d5a1a;-webkit-text-stroke:14px #1d5a1a;filter:drop-shadow(0 6px 0 #0c2c0a)}
+#lyA h1 .fg{background:linear-gradient(180deg,#fffbe8 0%,#ffe08a 45%,#e8a43a 57%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lyA .sub{font-size:32px;font-weight:800;color:#ffe9b0;margin:10px 0 8px;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.6)}
+#lyA .d{font-size:25px;font-weight:700;line-height:1.5;color:#fff;text-shadow:0 2px 6px #000;max-width:760px;margin:0}
+#lyA .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#home.short #lyA .chips{display:none}
+#lyA .row{position:absolute;left:44px;right:44px;bottom:26px;height:clamp(236px,35%,330px);display:flex;gap:18px;align-items:stretch}
+#lyA .cd{position:relative;flex:1 1 0;max-width:330px;border-radius:17px;overflow:hidden;background:#120c2c center/cover no-repeat;box-shadow:0 0 0 2.5px rgba(255,214,120,.6),0 9px 18px rgba(0,0,0,.55)}
+#lyA .cd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,20,.05) 0%,rgba(6,6,20,.15) 45%,rgba(6,6,20,.94) 100%);pointer-events:none}
+#lyA .cd .no{position:absolute;left:10px;top:10px;z-index:2;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#3a2600;background:linear-gradient(180deg,#ffe98a,#ffc93c);box-shadow:0 0 0 3px #fff6c8,0 3px 6px rgba(0,0,0,.5)}
+#lyA .cd b{position:absolute;left:8px;right:8px;bottom:44px;z-index:2;text-align:center;font-family:LxAdvS2,'Huninn',sans-serif;font-weight:400;font-size:34px;line-height:1.1;color:#fff;text-shadow:-3px -3px 0 #1d5a1a,3px -3px 0 #1d5a1a,-3px 3px 0 #1d5a1a,3px 3px 0 #1d5a1a,0 -3px 0 #1d5a1a,0 3px 0 #1d5a1a,-3px 0 0 #1d5a1a,3px 0 0 #1d5a1a,0 5px 0 #0c2c0a}
+#lyA .cd small{position:absolute;left:6px;right:6px;bottom:12px;z-index:2;text-align:center;font-size:21px;font-weight:800;color:#ffe9b0;text-shadow:0 2px 4px #000;white-space:nowrap}
+#lyA .cd .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:70px}
+#lyA .cd.c1{background:linear-gradient(180deg,#3b2f8a,#1a1450)}
+#lyA .cd.c1 .art{gap:0}
+#lyA .cd.c1 .wk{margin:0 -14px;transform:scale(1.15)}
+#lyA .cd.c2{background-image:url(../muzha/img/plant_bg.webp)}
+#lyA .cd.c2 .art img{height:46%;filter:drop-shadow(0 0 14px #fff6a0);animation:bob 1.8s ease-in-out infinite alternate}
+#lyA .cd.c3{background-image:url(../muzha/img/sc_s01.webp)}
+#lyA .cd.c3 .boss{width:128px;height:128px;background:url(../muzha/img/m_cat_sp.webp) 0 0/512px 512px no-repeat;animation:bs .7s steps(4) infinite;transform:scale(1.35);filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+@keyframes bs{to{background-position-x:-512px}}
+@keyframes bob{to{transform:translateY(-10px)}}
+#lyA .go{flex:0 0 360px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;margin-left:10px}
+#lyA .go .tip{align-self:center}
+#lyA #goA{font-size:56px;height:112px;border-radius:28px;white-space:nowrap}
+#lyA .go .two{display:flex;gap:12px}
+#lyA .go .gem.s{flex:1;font-size:25px;height:60px;white-space:nowrap;padding:0}
+.gem.blue{background:linear-gradient(180deg,#7cc4ff,#2a78d0);-webkit-text-stroke:2px #0c3a70;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0c3a70,0 9px 18px rgba(0,0,0,.35)}
+
+/* ============ 方案 B：迷宮「種種子畫面」風 ============ */
+#lyB .bg{position:absolute;inset:0;background:#0d2216 url(../muzha/img/sc_s01.webp) center/cover no-repeat}
+#lyB .shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(10,25,18,.5) 0%,rgba(3,10,6,.88) 100%)}
+#lyB .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1196px;height:min(calc(100% - 44px),760px);
+  background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.5);color:#16261b;padding:0 18px 16px;display:flex;flex-direction:column;font-family:'Huninn','M PLUS Rounded 1c',system-ui,sans-serif}
+#lyB .box::before,#lyB .box::after{content:'✦';position:absolute;top:10px;font-size:20px;color:#e0a21b;text-shadow:0 1px 0 #fff}
+#lyB .box::before{left:14px}#lyB .box::after{right:14px}
+#lyB h1{position:relative;align-self:center;margin:-6px 0 10px;padding:11px 34px;font-weight:400;font-size:30px;letter-spacing:2px;white-space:nowrap;border-radius:8px;
+  background:linear-gradient(#262b45,#1a1d2e);border:3px solid #c98e12;color:#fff6c8;
+  text-shadow:-2px -2px 0 #5a3a08,2px -2px 0 #5a3a08,-2px 2px 0 #5a3a08,2px 2px 0 #5a3a08,0 -2px 0 #5a3a08,0 2px 0 #5a3a08,-2px 0 0 #5a3a08,2px 0 0 #5a3a08,0 4px 0 rgba(0,0,0,.28)}
+#lyB h1::before,#lyB h1::after{content:'';position:absolute;top:50%;width:18px;height:26px;background:#c98e12;transform:translateY(-40%);z-index:-1;border:2px solid #8a5a12}
+#lyB h1::before{left:-15px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+#lyB h1::after{right:-15px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+#lyB h1 .brand{font-size:30px;margin-right:14px;vertical-align:-2px;text-shadow:none;letter-spacing:.05em;filter:drop-shadow(0 2px 0 #fff)}
+#lyB h1 em{font-style:normal;font-size:20px;margin-left:12px;padding:2px 12px;border-radius:99px;background:linear-gradient(#7bf0a8,#20a860);color:#06361a;text-shadow:none;letter-spacing:0;vertical-align:4px}
+#lyB .pl{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.12fr;gap:16px}
+#lyB .plL,#lyB .plR{display:flex;flex-direction:column;min-height:0;gap:8px}
+#lyB .tmstrip{display:flex;align-items:center;gap:4px;padding:4px 14px;border-radius:12px;background:#fff7e0;border:2px solid #f2d38a;font-size:23px;white-space:nowrap}
+#lyB .tmstrip b{color:#7a4a00;font-weight:400;margin-right:auto}
+#lyB .tmstrip b i{font-style:normal;font-size:34px;color:#d4680a}
+#lyB .tmstrip .wk{margin:0 -16px;transform:scale(.82)}
+#lyB .plh{margin:2px 0 0;font-size:22px;color:#2d5a1e}
+#lyB .ch{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#lyB .ch div{flex:1;min-height:0;max-height:120px;display:flex;align-items:center;gap:12px;padding:4px 14px;border-radius:12px;border:2px solid #cfe0d2;background:#fff;box-shadow:0 3px 0 #cfd9e8;font-size:23px;color:#16261b}
+#lyB .ch div i{flex:none;font-style:normal;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;background:#1f7a45;box-shadow:0 3px 0 #14532d}
+#lyB .ch div small{display:block;font-size:18px;color:#556;font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700}
+#lyB .prev{background:#fff7dc;border:2px solid #f0d27a;border-radius:12px;padding:8px 14px;font-size:19px;line-height:1.5;color:#5a3a00;font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700}
+#lyB .scene{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;border:3px solid #ffcc44;background:#2d6b2a url(../muzha/img/plant_bg.webp) center 60%/cover no-repeat}
+#lyB .scene .seed{position:absolute;left:50%;top:67%;height:24%;transform:translate(-50%,-70%);filter:drop-shadow(0 0 12px #fff6a0);animation:bob2 1.8s ease-in-out infinite alternate}
+@keyframes bob2{to{transform:translate(-50%,-82%)}}
+#lyB .scene .scnT{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:24px;color:#fff;text-shadow:-2px -2px 0 #1d3a10,2px -2px 0 #1d3a10,-2px 2px 0 #1d3a10,2px 2px 0 #1d3a10,0 3px 4px #000}
+#lyB .scene .tip{position:absolute;left:12px;top:12px}
+#lyB .row{display:flex;gap:12px}
+#lyB .mb{font-family:'Huninn','M PLUS Rounded 1c',system-ui;white-space:nowrap;padding:0 6px;font-size:25px;height:74px;border-radius:14px;border:2px solid #cfe0d2;background:#fff;color:#16261b;box-shadow:0 4px 0 #cfd9e8;transition:transform .06s;flex:1}
+#lyB .mb:active{transform:translateY(3px)}
+#lyB .mb.pri{flex:1.7;font-size:36px;letter-spacing:2px;background:linear-gradient(#ffe98a,#ffc93c);border-color:#d99a12;box-shadow:0 5px 0 #9c6a06;color:#fff;
+  text-shadow:-2px -2px 0 #1d6a3a,2px -2px 0 #1d6a3a,-2px 2px 0 #1d6a3a,2px 2px 0 #1d6a3a,0 -2px 0 #1d6a3a,0 2px 0 #1d6a3a,-2px 0 0 #1d6a3a,2px 0 0 #1d6a3a,0 4px 0 rgba(0,0,0,.28)}
+
+/* ============ 直拿手機時的提示 ============ */
+#rot{display:none;position:fixed;inset:0;z-index:40;background:rgba(6,6,22,.94);flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+body.portrait #rot{display:flex}
+#rot .ph{font-size:76px;animation:rt 1.8s ease-in-out infinite}
+@keyframes rt{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#rot b{font-family:'Huninn',sans-serif;font-weight:400;font-size:28px;color:#ffe08a}
+#rot p{margin:0;font-size:17px;font-weight:700;line-height:1.6;color:#fff}
+#rot button{margin-top:6px;font-size:17px;font-weight:800;color:#dfe4ff;background:rgba(40,40,60,.85);border:2px solid #9aa3c8;border-radius:99px;padding:10px 22px;min-height:48px}
+
+/* ============ 遊戲內嵌框＋回首頁小鈕 ============ */
+#game{position:fixed;inset:0;display:none;background:#0d2216;z-index:20}
+#game.on{display:block}
+#game iframe{border:0;width:100%;height:100%;display:block}
 </style>
 </head>
-<body>
-<main class="landing" id="landing">
-  <span class="badge">🧪 免登入測試版・146 位英雄全部可選</span>
-  <h1 class="title-zh">小英雄大對抗</h1>
-  <p class="subtitle">秘林迷宮冒險試玩版</p>
+<body class="lyA">
+<main id="home">
+  <!-- 方案 A：冒險首頁「章節卡牌」風 -->
+  <section class="ly" id="lyA">
+    <div class="bg"></div><div class="shade"></div>
+    <div class="top">
+      <span class="chip new">🧪 免登入試玩版</span><span class="brand">小英雄大對抗</span>
+      <h1><span class="L2"><span class="bk" aria-hidden="true">秘林迷宮冒險</span><span class="fg">秘林迷宮冒險</span></span></h1>
+      <p class="sub">即時探索 × 戰鬥 × 解謎</p>
+      <p class="d">不用帳號，馬上就能玩！146 位英雄全部讓你選，<br>挑 4 位組成小隊，一起闖進木柵秘林吧！</p>
+      <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 146 位英雄全部可選</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
+    </div>
+    <div class="row">
+      <div class="cd c1"><span class="no">1</span><div class="art"><i class="wk" data-h="sword"></i><i class="wk" data-h="mazu"></i><i class="wk" data-h="tengu"></i><i class="wk" data-h="bball"></i></div><b>選四位英雄</b><small>組成你的冒險小隊</small></div>
+      <div class="cd c2"><span class="no">2</span><div class="art"><img src="../muzha/img/plant_seed.webp" alt=""></div><b>種下種子</b><small>長出迷宮的入口</small></div>
+      <div class="cd c3"><span class="no">3</span><div class="art"><i class="boss"></i></div><b>闖進迷宮</b><small>答題、解謎、打倒 BOSS</small></div>
+      <div class="go">
+        <span class="chip tip">📱 用手機玩，請把手機橫放</span>
+        <div class="two"><button class="gem s" type="button" data-act="heroes">👥 直接選角</button><button class="gem s blue" type="button" data-act="full">⛶ 全螢幕</button></div>
+        <button class="gem gold" id="goA" type="button" data-act="start">▶ 開始冒險</button>
+      </div>
+    </div>
+  </section>
 
-  <div class="scene" aria-hidden="true">
-    <img class="bg" src="../muzha/img/plant_bg.webp" alt="" onerror="this.style.visibility='hidden'">
-    <img class="tree" src="../muzha/img/plant_tree.webp" alt="" onerror="this.remove()">
-    <span class="tag">🌲 即時探索 × 戰鬥 × 解謎</span>
-  </div>
-
-  <div class="btns">
-    <button class="btn btn-adventure" id="startBtn" type="button">▶ 開始冒險</button>
-    <button class="btn btn-heroes" id="heroesBtn" type="button">👥 直接選角自由探索</button>
-    <button class="btn btn-full" id="fullBtn" type="button">⛶ 全螢幕遊玩</button>
-  </div>
-
-  <p class="note">
-    不用登入帳號，選 4 位英雄組成冒險小隊！<br>
-    第一次玩建議按「開始冒險」完成新手教學；想馬上試所有角色，再按「直接選角自由探索」。<br>
-    試玩版獎勵不會發放到主遊戲帳號。手機、iPad 和電腦都可以玩，畫面較擠時建議將裝置橫放。
-  </p>
-  <a class="direct" href="../muzha/">直接開啟迷宮 ↗</a>
+  <!-- 方案 B：迷宮「種種子畫面」風 -->
+  <section class="ly" id="lyB">
+    <div class="bg"></div><div class="shade"></div>
+    <div class="box">
+      <h1><span class="brand">小英雄大對抗</span>秘林迷宮冒險<em>🧪 免登入試玩版</em></h1>
+      <div class="pl">
+        <div class="plL">
+          <div class="tmstrip"><b><i>146</i> 位英雄全部可選</b><i class="wk" data-h="sword"></i><i class="wk" data-h="mazu"></i><i class="wk" data-h="tengu"></i><i class="wk" data-h="bball"></i><i class="wk" data-h="miko"></i></div>
+          <p class="plh">怎麼玩？照著 ①②③ 做就可以！</p>
+          <div class="ch">
+            <div><i>1</i><span>選 4 位英雄<small>組成你的冒險小隊</small></span></div>
+            <div><i>2</i><span>種下種子<small>選難度、樹種和題庫，長出迷宮入口</small></span></div>
+            <div><i>3</i><span>闖進迷宮<small>答題、解謎、打倒 BOSS！</small></span></div>
+          </div>
+          <div class="prev">🔰 第一次玩：按「開始冒險」，會先教你怎麼玩。<br>👥 想馬上選角色：按「直接選角」。<br>🎁 試玩版不用登入；拿到的獎勵不會發到遊戲帳號。</div>
+        </div>
+        <div class="plR">
+          <div class="scene"><span class="chip tip">📱 用手機玩，請把手機橫放</span><img class="seed" src="../muzha/img/plant_seed.webp" alt=""><div class="scnT">準備好了嗎？按「開始冒險」出發！</div></div>
+          <div class="row"><button class="mb" type="button" data-act="full">⛶ 全螢幕</button><button class="mb" type="button" data-act="heroes">👥 直接選角</button><button class="mb pri" type="button" data-act="start">▶ 開始冒險</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<div class="game" id="game">
-  <iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe>
-</div>
+<div id="rot"><div class="ph">📱</div><b>請把手機橫放</b><p>橫著拿，畫面比較大、比較好玩喔！</p><button type="button" id="rotOk">沒關係，直接這樣玩</button></div>
+
+<div id="game"><iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe></div>
 
 <script>
 (function(){
-  var landing=document.getElementById('landing'),
-      game=document.getElementById('game'),
-      frame=document.getElementById('frame');
-  function start(skipTutorial){
-    if(skipTutorial){
-      try{
-        localStorage.setItem('mzrg_dream','1');
-        localStorage.setItem('mzrg_story','1');
-      }catch(e){}
-    }
-    if(!frame.src)frame.src='../muzha/';
-    landing.style.display='none';
-    game.classList.add('on');
-    frame.focus();
+  var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
+  /* 預覽用：網址加 ?ly=b 看方案 B（老師選定後會拿掉另一個方案） */
+  var ly=(/[?&]ly=([ab])/i.exec(location.search)||[])[1];if(ly)document.body.className='ly'+ly.toUpperCase();
+  /* 走路小人：用迷宮的動作表 */
+  [].forEach.call(document.querySelectorAll('.wk'),function(e,i){e.style.backgroundImage='url(../muzha/img/h_'+e.getAttribute('data-h')+'_walk.webp)';e.style.animationDelay=(-i*.17)+'s'});
+  /* 整塊等比縮放：設計稿 1280×(至少 640) */
+  function fit(){
+    var vw=window.innerWidth,vh=window.innerHeight,k=Math.min(vw/1280,vh/640),W=vw/k,H=vh/k;
+    home.style.width=W+'px';home.style.height=H+'px';home.style.transform='scale('+k+')';
+    home.style.setProperty('--g',Math.max(1,Math.min(1.25,H/720)).toFixed(3));
+    home.classList.toggle('short',H<700);   /* 很扁的手機：收掉重複的小標籤，免得壓到下面的卡牌 */
+    document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.classList.contains('on'));
   }
-  document.getElementById('startBtn').addEventListener('click',function(){start(false)});
-  document.getElementById('heroesBtn').addEventListener('click',function(){start(true)});
-  document.getElementById('fullBtn').addEventListener('click',function(){
-    var el=document.documentElement;
-    if(el.requestFullscreen){
-      var p=el.requestFullscreen();
-      if(p&&p.catch)p.catch(function(){});
-    }
-    start(false);
-  });
+  fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,200)});
+  document.getElementById('rotOk').onclick=function(){rotOff=1;fit()};
+  /* 三顆按鈕（行為照老師原本的版本）：開始冒險＝第一次會先玩新手教學；直接選角＝跳過開場劇情和教學，直接到選種子/選英雄；全螢幕＝放大後開始 */
+  function start(skipTutorial){
+    if(skipTutorial){try{localStorage.setItem('mzrg_dream','1');localStorage.setItem('mzrg_story','1')}catch(e){}}
+    if(!frame.getAttribute('src'))frame.src='../muzha/';home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
+  function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start(false)}
+  [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='heroes')})});
 })();
 </script>
 </body>
