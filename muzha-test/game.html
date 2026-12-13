@@ -3356,10 +3356,17 @@ const PZ_E={
  /* 分類：把卡片放進對的類別，連續 4 張 */
  sort:(id,g,cb,t)=>{const items=pzShuf(g.items).slice(0,4);if(items.length<3){pzQuiz(id,g,cb,t,g.qs,3);return}let i=0;
   const show=()=>{const it=items[i],bins=it.bins||g.bins;showModal(pzHead(id,t,'把卡片放進對的類別（'+(i+1)+'／'+items.length+'）')+pzPic(it.p)+'<div class="qt">'+esc(it.t)+'</div><div class="bins" id="pzb">'+bins.map(b=>'<button data-b="'+b.id+'">'+(b.e||'')+' '+esc(b.n)+'</button>').join('')+'</div></div>',false);
+const MAP_PICK=0;   /* 台灣地圖題：0＝四選一(現在)，1＝點地圖 */
    [...$('pzb').children].forEach(b=>b.onclick=()=>{[...$('pzb').children].forEach(x=>x.disabled=true);if(b.dataset.b===it.b){qMark(b,1);pzOk();i++;if(i>=items.length)pzEnd(cb,true);else setTimeout(show,950)}else{qMark(b,0);const rb=[...$('pzb').children].find(x=>x.dataset.b===it.b),rn=bins.find(x=>x.id===it.b);qMark(rb,1,'✔ 正確答案');pzEnd(cb,false,it.w,'「'+it.t+'」要放進「'+(rn?rn.n:'')+'」')}})};show()},
  drag:(id,g,cb,t)=>PZ_E.sort(id,g,cb,t),
  /* 台灣地圖：點出對的縣市，連續 3 題 */
- map:(id,g,cb,t)=>{const ts=pzShuf(g.tasks).slice(0,3);let i=0;
+ /* ★ 12-14 老師：「考題的台灣地圖位置題改成選擇題四選一，那張地圖都沒有顯示地名而且又擠又難點先不要使用。」
+    MAP_PICK=0：四選一(選項是地名，一個正確＋三個鄰近縣市當誤答)，不顯示地圖；之後地圖做好把 MAP_PICK 改成 1 就回到點地圖(mapPick)。題庫資料沒動。 */
+ map:(id,g,cb,t)=>{if(MAP_PICK){PZ_E.mapPick(id,g,cb,t);return}const ts=pzShuf(g.tasks).filter(k=>g.spots.some(s=>s.id===k.a)).slice(0,3);if(!ts.length){pzQuiz(id,g,cb,t,g.qs,3);return}let i=0;
+  const show=()=>{const k=ts[i],sp=g.spots.find(s=>s.id===k.a),oth=g.spots.filter(s=>s.id!==sp.id&&s.n!==sp.n).sort((p,q)=>Math.hypot(p.x-sp.x,p.y-sp.y)-Math.hypot(q.x-sp.x,q.y-sp.y)).slice(0,6),opts=pzShuf([sp].concat(pzShuf(oth).slice(0,3)));
+   showModal(pzHead(id,t,'選出對的地方（'+(i+1)+'／'+ts.length+'）')+'<div class="qt">'+esc(k.q)+'</div><div class="opts" id="pzo">'+opts.map(o=>'<button data-id="'+o.id+'">'+esc(o.n)+'</button>').join('')+'</div></div>',false);
+   [...$('pzo').children].forEach(b=>b.onclick=()=>{[...$('pzo').children].forEach(x=>x.disabled=true);if(b.dataset.id===sp.id){qMark(b,1);pzOk();i++;if(i>=ts.length)pzEnd(cb,true);else setTimeout(show,950)}else{qMark(b,0);const rb=[...$('pzo').children].find(x=>x.dataset.id===sp.id);qMark(rb,1,'✔ 正確答案');pzEnd(cb,false,k.w||'',sp.n)}})};show()},
+ mapPick:(id,g,cb,t)=>{const ts=pzShuf(g.tasks).slice(0,3);let i=0;
   const show=()=>{const k=ts[i];showModal(pzHead(id,t,'點地圖上對的地方（'+(i+1)+'／'+ts.length+'）')+'<div class="qt">'+esc(k.q)+'</div><svg viewBox="0 0 90 130" style="display:block;margin:auto;height:min(52vh,340px);background:#dff0ff;border-radius:12px"><path d="M52 8 L60 12 L64 20 L66 30 L67 42 L64 56 L61 70 L57 84 L51 100 L46 114 L42 121 L37 114 L32 100 L28 86 L25 70 L26 55 L29 42 L34 30 L41 18 L47 11 Z" fill="#9fd99a" stroke="#3a7a3a" stroke-width="1"/>'+g.spots.map(s=>'<circle class="spot" data-id="'+s.id+'" cx="'+s.x+'" cy="'+s.y+'" r="4.9"/>').join('')+'</svg></div>',false);
    document.querySelectorAll('.pz .spot').forEach(c=>c.onclick=()=>{document.querySelectorAll('.pz .spot').forEach(x=>x.onclick=null);const ok=c.dataset.id===k.a;c.style.fill=ok?'#3fbf6a':'#e0443a';const sp=g.spots.find(s=>s.id===k.a);
     if(ok){pzOk();i++;if(i>=ts.length)pzEnd(cb,true);else setTimeout(show,950)}else{if(sp){const a=document.querySelector('.pz .spot[data-id="'+sp.id+'"]');if(a){a.style.fill='#3fbf6a';a.setAttribute('r','7.5');a.style.stroke='#0d5c2e';a.style.strokeWidth='2'}}pzEnd(cb,false,k.w||'',sp?sp.n+'（地圖上綠色的大圓點）':'')}})};show()},
