@@ -215,14 +215,15 @@ function startGame(r){started=true;var c=parse(r.meta.cfg);team=c.t;hum=c.h;hz=M
     offs.push(N.on('mzRooms/'+slot+'/act',onActs,function(){}));
     offs.push(N.on('mzRooms/'+slot+'/w',onWorld,function(){}));
     offs.push(N.on('mzRooms/'+slot+'/ev',onEv,function(){}));
+    offs.push(N.on('mzRooms/'+slot+'/bag',onBag,function(){}));G.code=code;
     offs.push(N.on('mzRooms/'+slot+'/seats',onSeats,function(){}));
     offs.push(N.on('mzRooms/'+slot+'/meta',onMeta,function(){}));
     /* 計時用背景執行緒：分頁切到背景時，一般計時器會被瀏覽器拖慢到一秒一次，這個不會 */
     try{tkr=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},40)'],{type:'text/javascript'})));tkr.onmessage=pump}catch(e){setInterval(pump,40)}
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&isHost)G.toast('歡迎回來！你是隊長：畫面在背景時怪物照常行動，但會比較不順，盡量留在這個分頁',3600)});
     hud=document.createElement('div');hud.id='mpHud';document.body.appendChild(hud);setInterval(drawHud,1000);
-    if(resumed)invLoad();setInterval(invSave,2000);
-    if(resumed&&isHost){N.get('mzRooms/'+slot+'/ev').then(function(e){onEv(e);if(prog.m)mApply(prog.m,true);G.eng.takeover(prog);G.toast('重新連上了：你還是隊長。怪物回到原位（已經打倒的不會再出現）',4200)},function(){})}
+    if(resumed&&isHost){bagReady=false;N.get('mzRooms/'+slot+'/bag').then(function(b){if(b&&b.t>=gT0){bagStr=String(b.d);G.eng.bagSet(bagStr)}bagReady=true},function(){bagReady=true});
+      N.get('mzRooms/'+slot+'/ev').then(function(e){onEv(e);if(prog.m)mApply(prog.m,true);G.eng.takeover(prog);G.toast('重新連上了：你還是隊長。怪物回到原位（已經打倒的不會再出現）',4200)},function(){})}
     else G.toast(resumed?'重新連上了，正在把你的角色接回來…':'連線出發！房號 '+code+(isHost?'（你是隊長：怪物和戰鬥在你這台計算）':''),4200)})}
 function forget(){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}}
 function pump(){var now=performance.now();try{G.eng.bg()}catch(e){}
@@ -259,28 +260,55 @@ function onSeats(seats){if(!room)return;room.seats=seats||{};if(seats&&seats[myS
    結果(每個座位最後一筆的編號和結果)跟「現在的錢、地圖點亮了沒、祝福累積、誰還有祝福沒選」一起放在世界狀態的 m 區塊。
    每台都記著這個 m 區塊，所以隊長換人時錢和已售出不會回到舊數字；編號不比上一筆大的要求一律不再處理，不會重複扣錢。 */
 var shopReq=null,ackOf={},owed=[0,0,0,0,0];
-function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owed.slice(1).join('')+'|'+o.bl+'|'+a.join(';')}
+/* 全隊共用背包：內容(消耗品、包包裡的裝備、每個座位身上穿的)由隊長那台寫在房間的 bag 這一格，有變才寫；每台照著顯示。
+   背包鎖(老師 12-13)：打開物品包要先跟隊長那台拿鎖，同時間只有一個人能開；喝藥、穿脫裝備不用鎖，由隊長那台一筆一筆判定。 */
+var bagLk={s:0,at:0},lkSeen=0,bagWant=false,bagStr='',bagPend=false,bagAt=0,bagReady=true,myLkAt=0,myLkWarn=false,actAt=0;
+function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owed.slice(1).join('')+'|'+o.bl+'|'+a.join(';')+'|'+(bagLk.s|0)}
+function lockSeen(ls){if(ls===lkSeen)return;lkSeen=ls;
+  if(G._bagOpen&&ls!==mySeat&&!(shopReq&&!shopReq.done))G.eng.bagClose('太久沒有操作，背包自動關上了（讓隊友也能用）');
+  if(!ls&&bagWant){bagWant=false;G.toast('🎒 背包可以使用了',2400)}}
 function mApply(v,all){var p=String(v).split('|'),s;if(p.length<5)return;
   String(p[4]).split(';').forEach(function(q){var a=q.split(',');if(+a[0]>=1&&+a[0]<=4&&+a[1])ackOf[+a[0]]={id:+a[1],c:a[2]||'n'}});
   for(s=1;s<=4;s++)owed[s]=+String(p[2]).charAt(s-1)||0;
   if(all||!isHost)G.eng.shopSet({coins:+p[0]||0,map:+p[1]||0,bl:p[3]||''});
   var r=shopReq,k=ackOf[mySeat];if(r&&!r.done&&k&&k.id===r.id){r.done=1;r.cb(k.c)}
-  else if(r&&r.done===2&&k&&k.id===r.id&&k.c==='ok'){r.done=1;var b=r.body.split('~');   /* 等太久以為沒成功，其實隊長那台有處理：東西補給他 */
-    if(b[0]==='b'){G.toast('剛剛那一筆其實有買成，東西補給你了',3000);try{G.gotLate(b[1])}catch(e){}}}}
-/* 遊戲那邊(隊友那台)要買／賣／用東西時呼叫 */
-G.req=function(body,cb){var now=performance.now();if(shopReq&&!shopReq.done&&now-shopReq.at<8000){cb('busy');return}
-  if(isHost){var c=G.eng.shop(mySeat,idxOf[myChar],body.split('~')[0],body.split('~')[1]||'',owed);secLast.m='';cb(c);return}
-  if(ghost||downPos&&body.charAt(0)==='u'){cb('n');return}
+  else if(r&&r.done===2&&k&&k.id===r.id&&k.c==='ok'){r.done=1;var b=r.body.split('~');   /* 等太久以為沒成功，其實隊長那台有處理 */
+    if(b[0]==='b'){G.toast('剛剛那一筆其實有買成，東西已經在全隊包包裡',3000);try{G.gotLate(b[1])}catch(e){}}}
+  if(!all)lockSeen(+p[5]||0)}
+/* 這個座位的人能不能操作某個座位的角色：自己的角色，或歸他管的電腦隊友(不能動別的玩家角色身上的裝備) */
+function canOp(s){return function(cs){cs=+cs;return cs===s||(!hum[cs-1]&&mgr[cs]===s)||(cs>=1&&cs<=4&&ctl[cs]===s)}}
+/* 隊長那台：處理一筆要求，回傳結果代碼 */
+function hostOp(s,q){var now=performance.now(),op=q[0]||'';
+  if(op==='L'){if(q[1]==='1'){if(bagLk.s&&bagLk.s!==s)return 'k'+bagLk.s;bagLk={s:s,at:now};return 'ok'}if(bagLk.s===s)bagLk.s=0;return 'ok'}
+  if(bagLk.s===s)bagLk.at=now;
+  return G.eng.shop({seat:s,name:seatName(room,s),op:op,a:q[1]||'',b:q[2]||'',c:q[3]||'',owed:owed,can:canOp(s)})}
+/* 遊戲那邊要買／賣／用東西／穿脫裝備／開關背包時呼叫(每一台都走這裡，隊長那台直接判定) */
+G.req=function(body,cb0){var now=performance.now(),cb=function(c){if(body==='L~1'){if(c==='ok'){myLkAt=now;myLkWarn=false}else if(c.charAt(0)==='k')bagWant=true}cb0(c)};
+  if(G._bagOpen)myLkAt=now;
+  if(isHost){var c=hostOp(mySeat,body.split('~'));secLast.m='';cb(c);return}
+  if(body==='L~0'){pushAct(myChar,'QX');cb('ok');return}   /* 關背包＝放開鎖：不用等回覆，也不擋下一筆(例如緊接著喝藥) */
+  if(shopReq&&!shopReq.done&&now-shopReq.at<8000){cb('busy');return}
+  if(ghost){cb('n');return}
   shopReq={id:Math.round(N.now()),body:body,cb:cb,at:now,done:0,n:1};pushAct(myChar,'Q'+shopReq.id+'~'+body)};
-function shopTick(now){var r=shopReq;if(!r||r.done)return;var age=now-r.at;
-  if(age>8000){r.done=2;r.cb('t');return}
-  if(age>2500*r.n){r.n++;pushAct(myChar,'Q'+r.id+'~'+r.body)}}   /* 沒收到回覆就再送一次(同一個編號，隊長那台不會算兩次) */
-function hostShop(s,cs,k){var q=k.slice(1).split('~'),id=+q[0];if(!id||!hum[s-1]||(ackOf[s]&&id<=ackOf[s].id))return;
-  var idx=idxOf[(ctl[cs]===s)?cs:s];ackOf[s]={id:id,c:G.eng.shop(s,idx,q[1]||'',q[2]||'',owed)};secLast.m=''}
-/* 我自己的物品包存在這個分頁裡(不是存檔、不上雲端)：重新整理、重連後東西還在 */
-var invLast='';
-function invSave(){try{var j=JSON.stringify(G.eng.inv());if(j!==invLast){invLast=j;sessionStorage.setItem('mp_inv',code+':'+mySeat+'|'+j)}}catch(e){}}
-function invLoad(){try{var v=sessionStorage.getItem('mp_inv')||'',h=code+':'+mySeat+'|';if(v.indexOf(h)===0){G.eng.setInv(JSON.parse(v.slice(h.length)));invLast=v.slice(h.length)}}catch(e){}}
+G.nameOf=function(s){return seatName(room,s)};
+function shopTick(now){var r=shopReq;
+  if(r&&!r.done){var age=now-r.at;if(age>8000){r.done=2;r.cb('t')}else if(age>2500*r.n){r.n++;pushAct(myChar,'Q'+r.id+'~'+r.body)}}   /* 沒收到回覆就再送一次(同一個編號，隊長那台不會算兩次) */
+  var sec=(cfg&&cfg.bagLockSec||30)*1000;
+  if(G._bagOpen){   /* 我開著背包：有在操作就定時跟隊長那台說「我還在用」；快到時間提醒一次 */
+    if(actAt>myLkAt&&now-myLkAt>8000){myLkAt=now;myLkWarn=false;if(isHost){if(bagLk.s===mySeat)bagLk.at=now}else if(!r||r.done)G.req('L~1',function(){})}
+    if(!myLkWarn&&now-myLkAt>sec-7000){myLkWarn=true;G.toast('⏳ 再不操作，背包幾秒後會自動關上（讓隊友也能用）',3000)}}
+  if(isHost){if(bagLk.s&&(now-bagLk.at>sec||(bagLk.s!==mySeat&&on[bagLk.s]===0))){bagLk.s=0;secLast.m=''}lockSeen(bagLk.s|0);
+    /* 背包內容有變就寫到房間的 bag 那一格 */
+    if(bagReady&&!bagPend&&now-bagAt>300){bagAt=now;var s=G.eng.bagGet();if(s!==bagStr){if(s.length>7900){if(!shopTick.big){shopTick.big=1;G.toast('包包裡的東西太多，隊友那邊可能看不到最新的內容：先賣掉或丟掉一些',4000)}}
+        else{bagPend=true;var up={};up['mzRooms/'+slot+'/bag']={d:s,t:N.ts()};cnt('up','背包',s.length+24);N.update(up).then(function(){bagPend=false;bagStr=s},function(){bagPend=false;lat.fail++})}}}
+    if(now-(shopTick.au||0)>5000){shopTick.au=now;try{if(G.eng.gearAudit())G.toast('⚠ 發現編號重複的裝備，先扣住標「待確認」，不能穿也不能帶走',4000)}catch(e){}}}}
+function onBag(b){if(!b||!G.S||b.t<gT0)return;if(isHost)return;cnt('dn','背包',String(b.d).length+24);bagStr=String(b.d);G.eng.bagSet(bagStr)}
+function hostShop(s,cs,k){if(k==='QX'){if(bagLk.s===s){bagLk.s=0;secLast.m=''}return}var q=k.slice(1).split('~'),id=+q[0];if(!id||!hum[s-1]||(ackOf[s]&&id<=ackOf[s].id))return;
+  ackOf[s]={id:id,c:hostOp(s,q.slice(1))};secLast.m=''}
+/* 裝備每一次轉手、變更：隊長那台寫一筆到這間房的紀錄(誰、哪一件、做了什麼、時間) */
+G.onGLog=function(r){if(!isHost)return;try{var up={},o={k:'gear',code:code,w:r.w,gid:r.gid,n:r.n,src:r.src,by:r.by?seatName(room,r.by)+'('+r.by+'P)':'',to:r.to?seatName(room,r.to)+'('+r.to+'P)':''};
+  up['mzLogs/'+N.newId()]={t:N.ts(),by:N.user().uid,slot:slot,d:JSON.stringify(o)};N.update(up).catch(function(){})}catch(e){}};
+document.addEventListener('pointerdown',function(){actAt=performance.now()},true);document.addEventListener('keydown',function(){actAt=performance.now()},true);
 /* 出手 */
 function pushAct(cs,k,dx,dy){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy)?':'+dx+':'+dy:''));if(actQ.length>4)actQ.shift()}
 function onLocalAct(k,ai,fol,dx,dy){if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);return true}
@@ -371,7 +399,7 @@ function checkHost(now){if(isHost||taking||now-stat.t0<10000||now-lastW<9000)ret
 function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;lastW=performance.now();
   for(s=1;s<=4;s++)if(!hum[s-1]&&mgr[s]===old)mgr[s]=nc;
   if(isHost&&nc!==mySeat){try{tkr&&tkr.terminate()}catch(e){}G.toast('連線中斷太久，隊長已經換人。重新連線中…',2500);setTimeout(function(){location.reload()},1200);return}
-  if(nc===mySeat&&!isHost){isHost=true;G.eng.takeover(prog);reps={};rost={};repSeen={};nidSeq=10000;prevRel={};secLast={};secAt={};eLast={};evLast='';onWorld.bt=null;G.onTele=onTele;
+  if(nc===mySeat&&!isHost){isHost=true;bagLk={s:0,at:0};if(shopReq&&!shopReq.done){shopReq.done=2;try{shopReq.cb('t')}catch(e){}}G.eng.takeover(prog);reps={};rost={};repSeen={};nidSeq=10000;prevRel={};secLast={};secAt={};eLast={};evLast='';onWorld.bt=null;G.onTele=onTele;
     on=[1,1,1,1,1];on[old]=0;seen[old]=0;for(s=1;s<=4;s++)if(ctl[s]===old)ctl[s]=0;applyCtl();G.toast('原本的隊長離線了：現在由你這台接手當隊長，怪物和戰鬥改在你這台計算',5000);return}
   for(s in reps)G.eng.gone(reps[s],false);reps={};rost={};G.eng.btEnd();onWorld.bt=null;G.toast('原本的隊長離線了，隊長換成 '+seatName(room,nc)+'（'+nc+'P）',4200)}
 

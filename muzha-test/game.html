@@ -3169,12 +3169,12 @@ function blGive(x,v){blInit();const cur=blCur(x.id),add=blR(Math.max(0,Math.min(
 /* 結算頁/續玩用的祝福清單：同一種合併，例「竹刃普攻 ×2（全隊傷害 +15%）」 */
 function blList(){blInit();return BL.filter(x=>blCur(x.id)>0).map(x=>x.n+((blessing.ct[x.id]||1)>1?' ×'+blessing.ct[x.id]:'')+'（'+blS(x,blCur(x.id))+(blFull(x)?'・已滿':'')+'）')}
 function pickBlessing(rar,after,title){blInit();const pool=BL.filter(x=>!blFull(x)).sort(()=>Math.random()-.5).slice(0,3);const BLR=80;
- if(!pool.length&&S0.mp===2){toast('🌟 所有祝福都已經加到上限了',2600);if(after)after();return}
+ if(!pool.length&&S0.mp){toast('🌟 所有祝福都已經加到上限了',2600);if(after)after();return}
  if(!pool.length){const c=60*rar;S0.coins+=c;toast('🌟 所有祝福都已經加到上限了！改送你 '+c+' 竹葉幣',3000);if(after)after();return}
  const more=BL.filter(x=>!blFull(x)).length>pool.length;
  advSfx('sfx-goddess',.55);showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E6%98%9F%E7%A9%BA%E7%A5%9D%E7%A6%8F.webp)"></div><h2>${title||'選一個祝福'}</h2><p>選一個喜歡的，這一局全隊都會變更強！重複選可以累加，加到上限為止。<span class="tagc" style="background:${RC[rar]}">${RN[rar]}</span></p><div class="bl">${pool.map((b,i)=>{const cur=blCur(b.id),add=blR(Math.min(b.v[rar-1],b.cap-cur));return `<button class="mb r${rar}" data-i="${i}"><b>${b.n}</b><br><span style="font-size:14px">${b.d(add)}</span><br><span style="font-size:12px;opacity:.85">目前累積 ${blS(b,cur)}　上限 ${blS(b,b.cap)}</span></button>`}).join('')}</div><div class="row"><button class="mb" id="blRe" ${S0.coins<BLR||!more?'disabled style="opacity:.5"':''}>🔄 重抽三個祝福（${icI('leaf')}${BLR}，你有 ${S0.coins}）</button></div>`,false);
- $('blRe').onclick=()=>{if(S0.coins<BLR||!more)return;if(S0.mp===2){mpReq('r',ok=>{if(ok)pickBlessing(rar,after,title)});return}S0.coins-=BLR;advSfx('sfx-sell-item',.6);pickBlessing(rar,after,title)};
- $('mbox').querySelectorAll('.bl button').forEach(x=>x.onclick=()=>{const b=pool[+x.dataset.i];if(S0.mp===2){mpReq('g~'+b.id,ok=>{closeModal();if(ok)toast('得到祝福：'+b.n+'（全隊一起變強）',2600);if(after)after()});return}const add=blGive(b,b.v[rar-1]);blessing.list.push(b.n+'（'+RN[rar]+'）');advSfx('sfx-reward-use',.75);closeModal();toast('得到祝福：'+b.n+'（這次 '+blS(b,add)+'，累積 '+blS(b,blCur(b.id))+(blFull(b)?'，已到上限':'')+'）');if(after)after()})}
+ $('blRe').onclick=()=>{if(S0.coins<BLR||!more)return;if(S0.mp){mpReq('r',ok=>{if(ok)pickBlessing(rar,after,title)});return}S0.coins-=BLR;advSfx('sfx-sell-item',.6);pickBlessing(rar,after,title)};
+ $('mbox').querySelectorAll('.bl button').forEach(x=>x.onclick=()=>{const b=pool[+x.dataset.i];if(S0.mp){mpReq('g~'+b.id,ok=>{closeModal();if(ok)toast('得到祝福：'+b.n+'（全隊一起變強）',2600);if(after)after()});return}const add=blGive(b,b.v[rar-1]);blessing.list.push(b.n+'（'+RN[rar]+'）');advSfx('sfx-reward-use',.75);closeModal();toast('得到祝福：'+b.n+'（這次 '+blS(b,add)+'，累積 '+blS(b,blCur(b.id))+(blFull(b)?'，已到上限':'')+'）');if(after)after()})}
 /* ===== 商店、道具 ===== */
 const POT_P=50,POT_RUN=4;
 function potShop(back){const used=t=>{const p=ptsOf(t.k);return p.vit+p.str+p.wis+p.agi};
@@ -3197,35 +3197,35 @@ function openShop(back,_only){back=back||closeModal;const it=[{k:'small',im:'hp'
  const owl=!!S0.shopOwl&&!S0.tut;const draw=()=>{if(S0.mp){const nw=openShop(null,1);it.forEach((x,i)=>{if(nw[i]&&nw[i].k===x.k){x.lim=nw[i].lim;x.n=nw[i].n}})}showModal(`<h2>${owl?'領角鴞的小攤':'茶農阿伯的小攤'}</h2><div class="npc"><img src="img/${owl?'wq_owl':'o_farmer'}.webp" alt=""><div class="say">${owl?bossTipHtml():''}${owl?'':fr()?'「小英雄第一次來吧？阿伯請客！<b>任選一樣免費送你</b>，下次就要用竹葉幣買囉～」':'「小英雄，辛苦啦！用竹葉幣換點好東西，繼續加油喔！」'}<br>${icI('leaf')} ${S0.mp?'全隊共有':'你有'} <b>${S0.coins}</b> 竹葉幣${S0.mp?'（大家一起用）':''}</div></div>${shopTabs('b')}${fr()?'<p class="bagN">🎓 教學贈送：點一樣就免費拿走（只送一次）</p>':''}<div class="ch">${it.map((x,i)=>`<button data-i="${i}" ${S0.coins<cost(x)||x.lim?'disabled style="opacity:.5"':''}>${x.im?icI(x.im,'big2')+' ':x.k==='seed'?icI('seed','big2')+' ':''}${x.n}　<b style="float:right">${frOk(x)?'<span style="color:#2e9e4a">🎁 免費</span> <s style="opacity:.55;font-weight:400">'+icI('leaf')+x.p+'</s>':icI('leaf')+x.p}</b></button>`).join('')}</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>`,true);
   window.__mzMP._shopDraw=draw;window.__mzMP._shopBox=$('mbox').firstElementChild;
   $('mOk').onclick=back;shopTabBind(back);$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<cost(x)||x.lim)return;if(x.k==='pot'){potShop(back);return}if(['small','big','energy','stamina','hint'].includes(x.k)&&!(S0.inv[x.k]>0)&&bagFull()){bagFullMsg();return}
-   if(S0.mp===2){b.disabled=true;b.style.opacity=.5;mpReq('b~'+x.k,ok=>{if(ok)mpGot(x.k,()=>openShop(back));else draw()});return}   /* 隊友那台：送給隊長那台判定，成功才拿到東西 */
+   if(S0.mp){b.disabled=true;b.style.opacity=.5;mpReq('b~'+x.k,ok=>{if(ok)mpGot(x.k,()=>openShop(back));else draw()});return}   /* 連線：每一台(含隊長)都走同一條路，由隊長那台判定；買到的東西進全隊共用背包 */
    if(x.k==='seed')weekBuyAdd();const gift=frOk(x);S0.coins-=cost(x);if(gift){S0.tut.free=1;toast('🍃 茶農阿伯：「拿去吧！之後打怪、開寶箱存竹葉幣，再來找阿伯買喔！」',3200)}if(S0.tut)S0.tut.buy=1;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
 /* ★ v5.738.0 老師 12-11「左下方新增物品包可以查詢所持物(分頁：消耗品、裝備、任務道具)」：B 鍵／左下 🎒 物品包；消耗品點一下就用 */
 let BAGT='c';
-function openItems(){if(paused||!S0)return;bagDraw(BAGT)}
+function openItems(){if(paused||!S0)return;if(S0.mp){mpReq('L~1',ok=>{if(ok){window.__mzMP._bagOpen=1;bagDraw(BAGT)}});return}bagDraw(BAGT)}
 function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="bagR"><span class="bi">'+ic+'</span><div><b>'+n+'</b><small>'+d+'</small></div></div>';let body='';
  if(BAGT==='c'){const list=[];if(I.small)list.push(['small',icI('hp','big2')+' 小補血藥水 ×'+I.small]);if(I.big)list.push(['big',icI('big','big2')+' 大補血藥水 ×'+I.big]);if(I.energy)list.push(['energy',icI('en','big2')+' 能量藥水 ×'+I.energy]);if(I.stamina)list.push(['stamina',icI('staj','big2')+' 活力果汁 ×'+I.stamina+'（耐力回滿、10 秒不耗耐力）']);I.scroll.forEach((s,i)=>list.push(['sc'+i,icI('scroll','big2')+' 法寶卷軸：'+SCN[s]]));if(I.feather&&S0.team.some(t=>!t.alive))list.push(['feather',icI('feather','big2')+' 奇蹟復活羽毛 ×'+I.feather+'（詠唱 5 秒救回倒下的隊友）']);
   QB.forEach((k,i)=>{if(k)list.push(['q'+i,icI(QI[k].im,'big2')+' '+QI[k].n+'（'+QI[k].d+'）　'+'ZXC'[i]+' 鍵'])});
   body=(list.length?'<p class="bagN">點一下就使用</p><div class="ch">'+list.map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join('')+'</div>':'<p>還沒有消耗品喔！開寶箱、逛小攤、打怪就能拿到。</p>')+(I.feather?`<p class="bagN">奇蹟復活羽毛 ×${I.feather}（隊友倒下時可在這裡使用，要詠唱 5 秒；全隊最後一人倒下時會自動使用）</p>`:'')}
  else if(BAGT==='g'){const bag=S0.gearBag||[],on=[];S0.team.forEach(t=>(t.eq||[]).forEach(g=>on.push([t,g])));
-  const gr=(g,who)=>'<div class="bagR">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+(g.n||'裝備'))+'</b>'+(who?'<em>穿在 '+esc(who)+' 身上</em>':'<em class="nw">還沒穿</em>')+'<small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(who?'':'<button class="mb bagD" data-g="'+esc(g.gid)+'">丟掉</button>')+'</div>';
+  const gr=(g,who)=>'<div class="bagR">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+(g.n||'裝備'))+'</b>'+mpGTag(g)+(who?'<em>穿在 '+esc(who)+' 身上</em>':'<em class="nw">還沒穿</em>')+'<small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(who?'':'<button class="mb bagD" data-g="'+esc(g.gid)+'">丟掉</button>')+'</div>';
   body=bag.length||on.length?bag.map(g=>gr(g)).join('')+on.map(([t,g])=>gr(g,t.d.n)).join('')+'<div class="row"><button class="mb" id="bagP">👕 穿脫裝備（P）</button></div>':'<p>還沒有裝備。打倒 BOSS、開寶箱有機會掉落！</p>'}
  else{const li=[row('🗝️','竹葉鑰匙',S0.key?'有了！可以打開 BOSS 門':'還沒拿到（去知識石碑答對題目）')];const sd=S0.gotSeeds||[];
   li.push(row('🌱','秘林種子'+(sd.length?' ×'+sd.length:''),sd.length?sd.map(s=>'★'.repeat(s)).join('　')+'（結算後放進背包）':'這局還沒撿到'));
   if(S0.wq&&S0.wq.list)S0.wq.list.forEach(w=>{const D=WQ[w.q];if(D)li.push(row(D.ic,esc(D.t),w.st===2?'✅ 已完成':w.st===0?'還沒接（去找'+D.nn+'）':wqDone(w)?'❓ 回去找'+D.nn+'回報':wqProg(w)))});
   body=li.join('')}
  showModal(`<h2>🎒 物品包 <small style="font-size:14px;color:${bagFull()?'#c0392b':'#668'}">${bagCount()}/${BAG_MAX} 格${bagFull()?'（滿了！）':''}</small></h2><div class="bagT">${[['c','🧪 消耗品'],['g','🛡️ 裝備'],['q','📜 任務道具']].map(([k,n])=>`<button data-t="${k}" class="${k===BAGT?'on':''}">${n}</button>`).join('')}</div><div class="bagB">${body}</div><div class="row"><button class="mb pri" id="mOk">關閉</button></div>`,true);
- $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>bagDraw(b.dataset.t));if($('bagP'))$('bagP').onclick=()=>{closeModal();teamInfo(S0.ai)};$('mbox').querySelectorAll('.bagD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定丟掉？';b.classList.add('pri');return}gearTake(b.dataset.g);toast('丟掉了',1200);bagDraw('g')});
+ $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>bagDraw(b.dataset.t));if($('bagP'))$('bagP').onclick=()=>{closeModal();teamInfo(S0.ai)};$('mbox').querySelectorAll('.bagD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定丟掉？';b.classList.add('pri');return}if(S0.mp){mpReq('d~'+b.dataset.g,ok=>{if(ok)toast('丟掉了',1200)});return}gearTake(b.dataset.g);toast('丟掉了',1200);bagDraw('g')});
  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,h=hero();
   if(/^q\d$/.test(k)){closeModal();useQ(+k[1]);return}
   if(k==='feather'){closeModal();startChant({kind:'item',need:reviveT(h),n:'奇蹟復活羽毛'});return}
-  if(S0.mp===2&&['small','big','energy','stamina'].includes(k)){closeModal();mpReq('u~'+k,ok=>{if(ok){I[k]--;advSfx(k==='small'||k==='big'?'sfx-heal':'sfx-recharge',.6)}});return}
+  if(S0.mp&&['small','big','energy','stamina'].includes(k)){closeModal();mpReq('u~'+k+'~'+hero().seat,ok=>{if(ok)advSfx(k==='small'||k==='big'?'sfx-heal':'sfx-recharge',.6)});return}   /* 連線：全隊共用的藥水，由隊長那台扣一瓶、幫這位英雄生效 */
   if(k==='small'){I.small--;healE(h,h.mh*.3,1);advSfx('sfx-heal',.6)}else if(k==='big'){I.big--;healE(h,h.mh*.6,1);advSfx('sfx-heal',.6)}else if(k==='energy'){I.energy--;S0.en=Math.min(10,S0.en+5);advSfx('sfx-recharge',.6)}else if(k==='stamina'){I.stamina--;staGain(h,STA_MX,'耐力回滿！');h.st.staFree={t:10};advSfx('sfx-recharge',.6)}
   else{const i=+k.slice(2),s=I.scroll.splice(i,1)[0];if(s==='tea')S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*.5,1)});if(s==='clean')S0.team.forEach(t=>{for(const q of ['poison','burn','slow','blind','stun','para','sleep','root','reverse','magic'])delete t.st[q]});
    if(s==='tail')S0.ens.forEach(e=>{if(e.hp>0&&dist(e.x,e.y,S0.x,S0.y)<520)dmgEnemy(e,Math.max(1,e.hp*.2),{dot:1})});fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffb15c'})}
   closeModal()})}
 /* ===== 視窗 ===== */
 function showModal(html,canClose){$('mbox').className='box';$('mbox').style.opacity='';$('modal').classList.remove('bmM');$('mbox').innerHTML=html;$('modal').style.display='flex';paused=true;modalCanClose=canClose;for(const k in keys)keys[k]=0;atkHold=0}
-function closeModal(){$('modal').style.display='none';paused=false;last=performance.now();TINFO=0}
+function closeModal(){if(window.__mzMP&&window.__mzMP._bagOpen){window.__mzMP._bagOpen=0;try{window.__mzMP.req&&window.__mzMP.req('L~0',()=>{})}catch(e){}}$('modal').style.display='none';paused=false;last=performance.now();TINFO=0}
 /* ===== ★ 12-08 老師：每局隨機任務（3 個）＋每日委託（每天 1 個，跨局累計，正式獎勵一天一次走雲端記號） ===== */
 const QPOOL={kill:{n:()=>8+2*ringK(),t:n=>'打倒 '+n+' 隻怪',g:()=>S0.kills||0},chest:{n:()=>4,t:n=>'打開 '+n+' 個寶箱或石台',g:()=>S0.opened||0},quiz:{n:()=>5,t:n=>'答對 '+n+' 題',g:()=>S0.qOk||0},
  star:{n:()=>2,t:n=>'吃到 '+n+' 顆知識之星',g:()=>S0.starN||0},elite:{n:()=>1,t:()=>'打倒 1 隻菁英怪（比較大隻、會發光）',g:()=>S0.eliteK||0},perfect:{n:()=>1,t:()=>'打倒 BOSS 時四個人都沒倒下',g:()=>S0.perfectB||0},dodge:{n:()=>8,t:n=>'翻滾閃避攻擊 '+n+' 次',g:()=>S0.dodgeN||0}};
@@ -3391,16 +3391,17 @@ function gearIco(g,px){px=px||36;return g.img?'<img src="'+esc(g.img)+'" alt="" 
 function gearDrop(tier){if(!S0||S0.tut)return null;let g=null;
  if(PAY){if(!RUN||!RUN.id)return null;try{g=BR.gearRoll(RUN.id,tier)}catch(e){g=null}}
  else{const pool=LGEAR.filter(x=>tier==='boss'||tier==='gold'?x.r!=='rare':tier==='wood'?x.r==='rare':true);g=Object.assign({gid:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),local:1},pool[Math.floor(Math.random()*pool.length)])}
- if(!g)return null;S0.gearBag=S0.gearBag||[];S0.gearBag.push(g);return g}
+ if(!g)return null;if(S0.mp){g.gid=mpGid();g.src=(tier||'drop')+'@'+(planted&&planted.ring||1);g.own=0;g.lk=0}   /* 連線：編號由隊長那台發(含時間、房號、流水號，跨裝置不會重複)，並記來源 */
+ S0.gearBag=S0.gearBag||[];S0.gearBag.push(g);return g}
 function eqSum(t){const b={hp:0,hpPct:0,atk:0,sp:0,spd:0,dr:0,allDmg:0,naDmg:0,skDmg:0,crit:0,dodge:0,regenPct:0,openShield:0,openEnergy:0};
  (t.eq||[]).forEach(g=>(g.fx||[]).forEach(e=>{const k=e.k==='hpMax'?'hp':e.k==='burstDmg'?'skDmg':e.k;if(k in b)b[k]+=+e.v||0}));return b}
 function eqRecalc(t,restored){const o=restored?{atk:0,sp:0,spd:0,hpAdd:(t.eqA&&t.eqA.hpAdd)||0}:(t.eqA||{atk:0,sp:0,spd:0,hpAdd:0});const b=eqSum(t);
  t.d.atk+=b.atk-o.atk;t.d.sp+=b.sp-o.sp;t.d.spd=(t.d.spd||0)+b.spd-o.spd;
  let hpAdd=o.hpAdd;if(!restored){const base=t.mh-o.hpAdd;hpAdd=b.hp*4+Math.round(base*b.hpPct/100);const f=t.mh>0?t.hp/t.mh:1;t.mh=base+hpAdd;if(t.alive)t.hp=Math.max(1,Math.min(t.mh,Math.round(t.mh*f)))}
  t.eqA={atk:b.atk,sp:b.sp,spd:b.spd,hpAdd};t.eqB=b}
-function gearEquip(gid,i){const bag=S0.gearBag||[],k=bag.findIndex(x=>x.gid===gid),t=S0.team[i];if(k<0||!t)return;const g=bag.splice(k,1)[0];t.eq=t.eq||[];
+function gearEquip(gid,i){if(S0.mp){mpBag(['e',gid,S0.team[i].seat],i);return}const bag=S0.gearBag||[],k=bag.findIndex(x=>x.gid===gid),t=S0.team[i];if(k<0||!t)return;const g=bag.splice(k,1)[0];t.eq=t.eq||[];
  const j=t.eq.findIndex(x=>x.slot===g.slot);if(j>=0)bag.push(t.eq.splice(j,1)[0]);t.eq.push(g);eqRecalc(t);sfx('coin');teamInfo(i)}
-function gearOff(i,gid){const t=S0.team[i];if(!t||!t.eq)return;const j=t.eq.findIndex(x=>x.gid===gid);if(j<0)return;S0.gearBag=S0.gearBag||[];S0.gearBag.push(t.eq.splice(j,1)[0]);eqRecalc(t);teamInfo(i)}
+function gearOff(i,gid){if(S0.mp){mpBag(['o',gid,S0.team[i].seat],i);return}const t=S0.team[i];if(!t||!t.eq)return;const j=t.eq.findIndex(x=>x.gid===gid);if(j<0)return;S0.gearBag=S0.gearBag||[];S0.gearBag.push(t.eq.splice(j,1)[0]);eqRecalc(t);teamInfo(i)}
 /* ★ 老師 12-12「迷宮中獲得的裝備同樣可以幫角色裝備六個部位。角色資訊每個人獨立，六件裝備欄位清楚好更換(可以直接和另一個穿的角色交換或直接卸下)。
    迷宮中物品包包有上限 50 格。超過要賣給 NPC 或丟棄。」
    六格固定：主手/副手/頭部/身軀/腿部/飾品(和冒險模式同一組部位)。點一格 ⇒ 下面列出：現在穿的(卸下)、包包裡同部位的(穿上/換上)、隊友同部位的(交換/拿過來/給他穿)。
@@ -3412,11 +3413,11 @@ function bagFull(){return bagCount()>=BAG_MAX}
 function bagFullMsg(){toast('🎒 物品包滿了（'+bagCount()+'/'+BAG_MAX+' 格）！先把不要的裝備賣給茶農阿伯，或在物品包裡丟掉',3000)}
 function gearSellP(g){return GEAR_SELL[g.r]||5}
 function gearTake(gid){const bag=S0.gearBag||[],k=bag.findIndex(x=>x.gid===gid);return k<0?null:bag.splice(k,1)[0]}
-function gearSwap(i,j,slot){const a=S0.team[i],b=S0.team[j];if(!a||!b||i===j)return;a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(x=>x.slot===slot),ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib=b.eq.findIndex(x=>x.slot===slot),gb=ib>=0?b.eq.splice(ib,1)[0]:null;if(!ga&&!gb)return;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);sfx('coin');teamInfo(i)}
+function gearSwap(i,j,slot){if(S0.mp){mpBag(['w',slot,S0.team[i].seat,S0.team[j].seat],i);return}const a=S0.team[i],b=S0.team[j];if(!a||!b||i===j)return;a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(x=>x.slot===slot),ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib=b.eq.findIndex(x=>x.slot===slot),gb=ib>=0?b.eq.splice(ib,1)[0]:null;if(!ga&&!gb)return;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);sfx('coin');teamInfo(i)}
 function eqHtml(i){const t=S0.team[i],bag=S0.gearBag||[],eq=t.eq||[];
  let h='<div class="eqg">'+EQ_SL.map(([s,n,ic])=>{const g=eq.find(x=>x.slot===s),c=bag.filter(x=>x.slot===s).length;return '<button class="eqs'+(TI_SL===s?' on':'')+(g?'':' em')+'" data-s="'+s+'"'+(g?' style="border-color:'+g.color+'"':'')+'><small>'+ic+' '+n+(c?'<i class="eqn">'+c+'</i>':'')+'</small>'+(g?gearIco(g,28)+'<b>'+esc(g.n)+'</b>':'<span class="eqe">空</span>')+'</button>'}).join('')+'</div>';
  if(!TI_SL)return h+'<small class="eqh">點一個部位：換裝備、和隊友交換、卸下（紅色數字＝包包裡有幾件可以換）</small>';
- const s=TI_SL,sn=(EQ_SL.find(x=>x[0]===s)||[])[1]||'',g=eq.find(x=>x.slot===s),row=(q,who,btn)=>'<div class="eqr" style="border-color:'+q.color+'">'+gearIco(q,30)+'<div><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b>'+(who?'<em>'+who+'</em>':'')+'<small>'+gearTxtM(q).map(esc).join('、')+'</small></div>'+btn+'</div>';
+ const s=TI_SL,sn=(EQ_SL.find(x=>x[0]===s)||[])[1]||'',g=eq.find(x=>x.slot===s),row=(q,who,btn)=>'<div class="eqr" style="border-color:'+q.color+'">'+gearIco(q,30)+'<div><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b>'+mpGTag(q)+(who?'<em>'+who+'</em>':'')+'<small>'+gearTxtM(q).map(esc).join('、')+'</small></div>'+btn+'</div>';
  h+='<div class="eqp"><div class="eqpt">'+sn+'</div>';
  if(g)h+=row(g,'現在穿著','<button class="mb tiu" data-i="'+i+'" data-g="'+esc(g.gid)+'">卸下</button>');
  const c=bag.filter(x=>x.slot===s);c.forEach(q=>{h+=row(q,'在包包裡','<button class="mb pri tie" data-g="'+esc(q.gid)+'" data-i="'+i+'">'+(g?'換上':'穿上')+'</button>')});
@@ -3449,7 +3450,7 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
  $('mOk').onclick=back;shopTabBind(back);
  $('mbox').querySelectorAll('.gsl').forEach(x=>x.onclick=()=>{if(x.dataset.c&&!x._ask){x._ask=1;x.innerHTML='確定賣掉？';x.classList.add('pri');setTimeout(()=>{if(document.body.contains(x)){x._ask=0;x.classList.remove('pri');x.innerHTML='賣 '+icI('leaf')+x.dataset.p}},3000);return}
   const k=x.dataset.k,I=S0.inv;let nm='',p=0;
-  if(S0.mp===2){if(!SELL_BUY[k]||!(I[k]>0)){toast('連線版：隊友那台先只能賣消耗品',2200);return}x.disabled=true;mpReq('s~'+k,ok=>{if(ok){I[k]--;advSfx('sfx-sell-item',.6);shopSell(back,'💰 賣掉了，得到 '+icI('leaf')+' <b>'+sellP(k)+'</b> 竹葉幣（加進全隊共用的錢）')}else shopSell(back)});return}
+  if(S0.mp){if(!(SELL_BUY[k]||k==='feather'||k.slice(0,2)==='g:')){toast('連線版：這一格先不能賣（快捷欄物品、卷軸之後開放）',2400);return}x.disabled=true;mpReq('s~'+k,ok=>{if(ok){advSfx('sfx-sell-item',.6);shopSell(back,'💰 賣掉了，得到 '+icI('leaf')+' <b>'+x.dataset.p+'</b> 竹葉幣（加進全隊共用的錢）')}else shopSell(back)});return}
   if(k.slice(0,2)==='g:'){const g0=(S0.gearBag||[]).find(g=>g.gid===k.slice(2));if(!g0)return;p=gearSellP(g0);if(!gearTake(g0.gid))return;nm=g0.n||'裝備'}
   else if(/^q[0-2]$/.test(k)){const i=+k[1],q=QB[i];if(!q||!QI[q])return;p=sellP('q_'+q);nm=QI[q].n;QB[i]=null;try{qbRender()}catch(e){}}
   else if(/^sc[0-9]+$/.test(k)){const i=+k.slice(2);if(!(I.scroll&&i<I.scroll.length))return;I.scroll.splice(i,1);p=sellP('scroll');nm='法寶卷軸'}
@@ -3458,7 +3459,7 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
   S0.coins+=p;S0.soldN=(S0.soldN|0)+1;advSfx('sfx-sell-item',.6);advSfx('sfx-coin',.45,120);try{mzSave(1)}catch(e){}const sy=$('slB')?$('slB').scrollTop:0;shopSell(back,'💰 賣掉「'+esc(nm)+'」，得到 '+icI('leaf')+' <b>'+p+'</b> 竹葉幣');if($('slB'))$('slB').scrollTop=sy})}
 /* 茶農阿伯收購：包包裡沒穿的裝備，稀有 5／史詩 10／傳說 20／神話 40 竹葉幣(賣掉就不能帶回冒險背包) */
 function gearSell(back){const bag=S0.gearBag||[];showModal('<h2>💰 賣裝備給茶農阿伯</h2><p class="bagN">'+icI('leaf')+' 你有 <b>'+S0.coins+'</b> 竹葉幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格<br>只能賣包包裡沒穿的；賣掉就拿不回來，也不能帶回冒險背包喔！</p><div class="bagB">'+(bag.length?bag.map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n)+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div><button class="mb gsl" data-g="'+esc(g.gid)+'">賣 '+icI('leaf')+gearSellP(g)+'</button></div>').join(''):'<p>包包裡沒有可以賣的裝備。</p>')+'</div><div class="row"><button class="mb pri" id="mOk">回小攤</button></div>',true);
- $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
+ $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{if(S0.mp){mpReq('s~g:'+b.dataset.g,ok=>{if(ok)advSfx('sfx-sell-item',.6);gearSell(back)});return}const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
 function gearAll(){return (S0.gearBag||[]).concat(...S0.team.map(t=>t.eq||[]))}
 /* ===== ★ 12-08 老師：P 鍵（或長按左上隊友頭像）開「四人詳情」：狀態剩幾秒、能力、技能、裝備；開著時遊戲暫停，Esc／✕／再按 P 關閉 ===== */
 let TINFO=0;const CLSN={m:'近戰',r:'遠程',c:'特殊'};
@@ -5457,7 +5458,7 @@ window.__mz={kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},l
 window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
  owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {k,lv:s.L,hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
- hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),gotLate:k=>mpGot(k),get S(){return S0},get paused(){return paused},get time(){return time},
+ hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get paused(){return paused},get time(){return time},
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
  start(o,done){teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];planted={idx:-2,map:o.seed,sub:subject,puz:PK[o.seed%PK.length],rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
   try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
@@ -5489,15 +5490,41 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
      shop(seat,idx,op,arg,owed)：隊長那台處理一筆要求，回傳 ok／c(錢不夠)／x(賣完了或現在用不到)／n(不行)。
        op：b 買、s 賣(消耗品)、u 用消耗品(作用在 idx 那位英雄)、g 選祝福、r 重抽祝福。owed[seat]＝這個人買了祝福還沒選的次數。
      買到的消耗品放進「買的人」自己那台的物品包(由那台收到 ok 後自己加)；祝福、全隊復活、點亮地圖作用於全隊，在隊長這台生效。 */
-  shop(seat,idx,op,arg,owed){const r=this.shop0(seat,idx,op,arg,owed);if(r==='ok')this.shopRe();return r},
-  shop0(seat,idx,op,arg,owed){try{
-    if(op==='b'){const x=openShop(null,1).find(q=>q.k===arg);if(!x)return 'n';if(x.lim)return 'x';if(arg==='bless'){blInit();if(!BL.some(q=>!blFull(q)))return 'x'}if(S0.coins<x.p)return 'c';S0.coins-=x.p;
-      if(arg==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 隊友買了地圖：整張小地圖都亮起來了！',2200)}else if(arg==='rev'){reviveSkill(.5);try{buildTeamHud()}catch(err){}}else if(arg==='bless')owed[seat]=(owed[seat]|0)+1;return 'ok'}
-    if(op==='s'){if(!SELL_BUY[arg])return 'n';S0.coins+=sellP(arg);return 'ok'}
-    if(op==='u'){let r='n';withActor(idx,()=>{const h=hero();if(!h||!h.alive)return;if(arg==='small')healE(h,h.mh*.3,1);else if(arg==='big')healE(h,h.mh*.6,1);else if(arg==='energy')S0.en=Math.min(10,S0.en+5);else if(arg==='stamina'){staGain(h,STA_MX,'耐力回滿！');h.st.staFree={t:10}}else return;r='ok'});return r}
-    if(op==='g'){if(!(owed[seat]>0))return 'n';const b=BL.find(q=>q.id===arg);if(!b)return 'n';owed[seat]--;const add=blGive(b,b.v[0]);blessing.list.push(b.n+'（'+RN[1]+'）');toast('隊友選了祝福：'+b.n+'（這次 '+blS(b,add)+'，全隊一起變強）',2800);return 'ok'}
+  shop(x){const r=this.shop0(x);if(r==='ok')this.bagRe();return r},
+  /* x＝{seat 誰要求的, name 他的暱稱, op, a, b, c, owed, can(座位號)＝他能不能操作那個座位的角色} */
+  shop0(x){try{const seat=x.seat,op=x.op,arg=x.a,owed=x.owed,I=S0.inv,bag=S0.gearBag=S0.gearBag||[],TK=window.__mzMP._taker=window.__mzMP._taker||{},by=q=>S0.team.find(t=>t.seat===+q);
+    const fullMsg='f';
+    if(op==='b'){const it=openShop(null,1).find(q=>q.k===arg);if(!it)return 'n';if(it.lim)return 'x';if(arg==='bless'){blInit();if(!BL.some(q=>!blFull(q)))return 'x'}if(S0.coins<it.p)return 'c';
+      if(['small','big','energy','stamina','hint'].includes(arg)&&!(I[arg]>0)&&bagFull())return fullMsg;S0.coins-=it.p;
+      if(arg==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ '+x.name+' 買了地圖：整張小地圖都亮起來了！',2200)}else if(arg==='rev'){reviveSkill(.5);try{buildTeamHud()}catch(err){}}else if(arg==='bless')owed[seat]=(owed[seat]|0)+1;else I[arg]=(I[arg]||0)+1;return 'ok'}
+    if(op==='s'){if(String(arg).slice(0,2)==='g:'){const k=bag.findIndex(q=>q.gid===arg.slice(2));if(k<0)return 'x'+(TK[arg.slice(2)]||'');if(bag[k].lk||bag[k].hold)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;S0.coins+=gearSellP(q);mpGLog('賣出',q,seat,0);return 'ok'}
+      if(!(SELL_BUY[arg]||arg==='feather'))return 'n';if(!(I[arg]>0))return 'x';I[arg]--;S0.coins+=sellP(arg);S0.soldN=(S0.soldN|0)+1;return 'ok'}
+    if(op==='u'){const t=by(x.b||seat);if(!t||!x.can(t.seat))return 'n';if(!(I[arg]>0))return 'x';let r='n';withActor(S0.team.indexOf(t),()=>{const h=hero();if(!h||!h.alive)return;if(arg==='small')healE(h,h.mh*.3,1);else if(arg==='big')healE(h,h.mh*.6,1);else if(arg==='energy')S0.en=Math.min(10,S0.en+5);else if(arg==='stamina'){staGain(h,STA_MX,'耐力回滿！');h.st.staFree={t:10}}else return;r='ok'});if(r==='ok')I[arg]--;return r}
+    if(op==='g'){if(!(owed[seat]>0))return 'n';const b=BL.find(q=>q.id===arg);if(!b)return 'n';owed[seat]--;const add=blGive(b,b.v[0]);blessing.list.push(b.n+'（'+RN[1]+'）');toast(x.name+' 選了祝福：'+b.n+'（這次 '+blS(b,add)+'，全隊一起變強）',2800);return 'ok'}
     if(op==='r'){if(!(owed[seat]>0))return 'n';if(S0.coins<80)return 'c';S0.coins-=80;return 'ok'}
+    /* ---- 裝備：從全隊包包穿上(e)、卸下放回包包(o)、兩個角色交換(w)、丟掉(d) ---- */
+    if(op==='e'){const t=by(x.b);if(!t||!x.can(t.seat))return 'n';const k=bag.findIndex(q=>q.gid===arg);if(k<0)return 'x'+(TK[arg]||'');const q=bag[k];if(q.hold)return 'l';if(q.lk&&q.own!==seat)return 'l';t.eq=t.eq||[];
+      const j=t.eq.findIndex(z=>z.slot===q.slot),old=j>=0?t.eq[j]:null;
+      if(old&&old.lk){if(old.own!==seat)return 'l';if(x.c!=='1')return 'q';   /* 帶進來的裝備：主人按了「確定更換」才解鎖變公用 */
+        old.lk=0;old.pub=1;old.own=0;mpGLog('放棄持有變公用',old,seat,0);toast('📢 '+x.name+' 換上新裝備，「'+old.n+'」放進全隊包包變成公用，誰都可以拿去穿',3600)}
+      bag.splice(k,1);if(old){t.eq.splice(j,1);bag.push(old)}t.eq.push(q);TK[q.gid]=seat;eqRecalc(t);mpGLog('穿上',q,seat,t.seat);return 'ok'}
+    if(op==='o'){const t=by(x.b);if(!t||!x.can(t.seat))return 'n';const j=(t.eq||[]).findIndex(z=>z.gid===arg);if(j<0)return 'x'+(TK[arg]||'');if(t.eq[j].lk)return 'l';if(bagFull())return fullMsg;const q=t.eq.splice(j,1)[0];bag.push(q);eqRecalc(t);mpGLog('卸下進包包',q,seat,0);return 'ok'}
+    if(op==='w'){const a=by(x.b),b=by(x.c);if(!a||!b||a===b)return 'n';if(!x.can(a.seat)||!x.can(b.seat))return 'n';a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(z=>z.slot===arg),ib=b.eq.findIndex(z=>z.slot===arg);if(ia<0&&ib<0)return 'x';
+      if((ia>=0&&a.eq[ia].lk)||(ib>=0&&b.eq[ib].lk))return 'l';const ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib2=b.eq.findIndex(z=>z.slot===arg),gb=ib2>=0?b.eq.splice(ib2,1)[0]:null;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);if(ga)mpGLog('交換',ga,seat,b.seat);if(gb)mpGLog('交換',gb,seat,a.seat);return 'ok'}
+    if(op==='d'){const k=bag.findIndex(q=>q.gid===arg);if(k<0)return 'x'+(TK[arg]||'');if(bag[k].lk||bag[k].hold)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;mpGLog('丟掉',q,seat,0);return 'ok'}
     return 'n'}catch(err){console.error(err);return 'n'}},
+  /* 全隊共用背包(消耗品、包包裡的裝備、每個座位身上穿的)：隊長那台整理成一段文字給大家 */
+  bagGet(){const e={};S0.team.forEach(t=>{e[t.seat]=(t.eq||[]).map(mpGEnc)});const I=S0.inv;return JSON.stringify({i:[I.small|0,I.big|0,I.energy|0,I.stamina|0,I.hint|0,I.feather|0,I.scroll||[]],g:(S0.gearBag||[]).map(mpGEnc),e})},
+  bagSet(str){let o;try{o=JSON.parse(str)}catch(err){return}if(!o||!o.i)return;const I=S0.inv;['small','big','energy','stamina','hint','feather'].forEach((k,j)=>{I[k]=o.i[j]|0});I.scroll=(o.i[6]||[]).slice();const wasLk={};gearAll().forEach(q=>{if(q.lk)wasLk[q.gid]=q.onm||''});S0.gearBag=(o.g||[]).map(mpGDec);S0.gearBag.forEach(q=>{if(q.pub&&!q.lk&&(q.gid in wasLk))toast('📢 '+(wasLk[q.gid]||'隊友')+' 換上新裝備，「'+q.n+'」放進全隊包包變成公用，誰都可以拿去穿',3600)});
+    S0.team.forEach(t=>{t.eq=((o.e||{})[t.seat]||[]).map(mpGDec);try{eqRecalc(t)}catch(err){}});this.bagRe()},
+  /* 開著的物品包／角色資訊／商店：內容變了就重畫 */
+  bagRe(){try{if($('modal').style.display!=='flex')return;const M=window.__mzMP;if(TINFO&&$('mbox').querySelector('.eqg'))teamInfo();else if(M._bagOpen&&$('mbox').querySelector('.bagT button[data-t]'))bagDraw(BAGT);else this.shopRe()}catch(err){}},
+  bagClose(msg){const M=window.__mzMP;if(M._bagOpen){M._bagOpen=0;$('modal').style.display='none';paused=false;last=performance.now();if(msg)toast(msg,2800)}},
+  /* 對帳用：全隊裝備總件數、編號清單、有沒有重複編號 */
+  gearCount(){const all=gearAll(),ids=all.map(q=>q.gid);return {n:all.length,ids:ids.slice().sort().join(','),dup:ids.filter((q,i)=>ids.indexOf(q)!==i).length,lk:all.filter(q=>q.lk).length}},
+  /* 核對：同一個編號出現兩件 ⇒ 後面那件先扣住標「待確認」(不刪)，並留紀錄 */
+  gearAudit(){const seen={};let n=0;gearAll().forEach(q=>{if(seen[q.gid]&&!q.hold){q.hold=1;n++;mpGLog('編號重複，扣住待確認',q,0,0)}seen[q.gid]=1});return n},
+  glog:()=>(window.__mzMP._glog||[]).slice(),
   /* 隊長那台：現在的錢、地圖有沒有點亮、祝福累積 */
   shopGet(){blInit();const s=blessing.st||{};return {coins:S0.coins|0,map:S0.mapRev?1:0,bl:Object.keys(s).filter(k=>s[k]>0).map(k=>k+':'+s[k]).join(',')}},
   /* 隊友那台(或重新連上的隊長)：照隊長傳來的數字更新；商店開著就重畫，馬上看到最新的錢和已售出 */
@@ -5506,17 +5533,38 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
     if(ch)this.shopRe()},
   /* 商店開著就重畫(錢或已售出變了) */
   shopRe(){const M=window.__mzMP;if($('slC'))$('slC').textContent=S0.coins;if(M._shopBox&&M._shopBox.isConnected&&$('modal').style.display==='flex'&&M._shopDraw){try{M._shopDraw()}catch(err){}}},
-  inv:()=>S0.inv,setInv(o){if(o&&typeof o==='object'){for(const k of ['small','big','energy','stamina','hint','feather'])if(typeof o[k]==='number')S0.inv[k]=Math.max(0,o[k]|0);if(Array.isArray(o.scroll))S0.inv.scroll=o.scroll.slice(0,20)}},
-  over(won,tu,msg){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(msg||(won?'全隊一起過關，辛苦了！':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。'))+'</div><p style="font-size:14px;color:#7a4a00;background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0">🧪 連線測試版先不發獎勵：BOSS 寶箱、知識幣、英雄自選卷這一局都不會拿到，也不會存檔。</p><div class="row"><button class="mb pri" id="mpBk">回連線首頁</button></div>',false);$('mpBk').onclick=()=>location.reload()}}};
+  over(won,tu,msg){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(msg||(won?'全隊一起過關，辛苦了！':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。'))+'</div>'+(won?mpGSum():'')+'<p style="font-size:14px;color:#7a4a00;background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0">🧪 連線測試版先不發獎勵：BOSS 寶箱、知識幣、英雄自選卷這一局都不會拿到，也不會存檔。</p><div class="row"><button class="mb pri" id="mpBk">回連線首頁</button></div>',false);$('mpBk').onclick=()=>location.reload()}}};
 /* 別台玩家的角色：這台只幫他跑出手後的計時(位置、翻滾、防禦由連線模組寫進 t.ps) */
 function mpNetTick(dt){S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);if(S0.chant){try{chantTick(dt,ctrlLocked(hero()))}catch(err){}}}
 /* 離怪物最近、還站著的隊員(連線時四個人可能不在一起，怪物要看得到每一位) */
 function mpNearI(e,r){let b=-1,bd=r;S0.team.forEach((t,i)=>{if(!t.alive||t.port)return;const p=i===S0.ai?S0:t.ps;if(!p)return;const d=dist(e.x,e.y,p.x,p.y);if(d<bd){bd=d;b=i}});return b}
-/* 隊友那台：把一筆買／賣／用東西的要求送給隊長那台，等它回覆(cb(成功嗎))；不成功一律不扣錢、不給東西 */
-function mpReq(body,cb){const M=window.__mzMP;if(!M.req){toast('連線還沒準備好，等一下再試');cb(false);return}
- M.req(body,code=>{if(code!=='ok')toast(code==='c'?'🍃 竹葉幣不夠了（可能隊友剛剛先花掉了）：這次沒有買成，沒有扣錢':code==='x'?'這個剛剛被隊友買走了（或現在用不到）：沒有扣錢':code==='t'?'隊長那台沒有回應：這次沒有成功。等一下再試一次':code==='busy'?'上一筆還在處理，等一下再按':'這次沒有成功，沒有扣錢',3400);try{cb(code==='ok')}catch(err){console.error(err)}})}
-/* 隊友那台：隊長說「買成了」之後，東西放進自己的物品包(祝福要自己選一個) */
-function mpGot(k,after){if(k==='bless'){pickBlessing(1,after);return}if(['small','big','energy','stamina','hint'].includes(k)){S0.inv[k]=(S0.inv[k]||0)+1;advSfx('sfx-sell-item',.6)}else if(k==='rev')toast('💖 倒下的隊友都救回來了！',2200);if(after)after()}
+/* ===== 連線：全隊共用背包與裝備 =====
+   每件裝備帶：gid 永久編號、src 來源(哪種掉落@幾星)、own 主人座位(0＝公用)、onm 主人暱稱、lk 上鎖(帶進來的)、hold 待確認(編號有問題先扣住)。 */
+const MPR={rare:['稀有','#66ddff'],epic:['史詩','#aa66ff'],legend:['傳說','#ffaa44'],mythic:['神話','#ff5577']};
+function mpGid(){const M=window.__mzMP;M._gseq=(M._gseq|0)+1;return 'M'+Date.now().toString(36)+'-'+(M.code||'0')+'-'+M._gseq.toString(36)+Math.random().toString(36).slice(2,4)}
+function mpGEnc(q){return [q.gid,q.n,q.icon||'',q.slot,q.r,(q.fx||[]).map(e=>e.k+':'+e.v).join(','),q.own|0,q.lk?1:0,q.img||'',q.src||'',q.onm||'',q.hold?1:0,q.pub?1:0]}
+function mpGDec(a){const sl=EQ_SL.find(z=>z[0]===a[3])||[],r=MPR[a[4]]||['',''];return {gid:a[0],n:a[1],icon:a[2],slot:a[3],slotN:sl[1]||'',r:a[4],rn:r[0],color:r[1],fx:String(a[5]||'').split(',').filter(Boolean).map(q=>{const p=q.split(':');return {k:p[0],v:+p[1]}}),own:a[6]|0,lk:a[7]?1:0,img:a[8]||undefined,src:a[9]||'',onm:a[10]||'',hold:a[11]?1:0,pub:a[12]?1:0,local:1}}
+function mpGTag(q){if(!S0||!S0.mp||!q)return '';return (q.lk?' <em style="color:#b3261e;font-style:normal;font-weight:800">🔒'+esc(q.onm||(q.own+'P'))+'</em>':q.pub?' <em style="color:#2e7d32;font-style:normal">公用</em>':'')+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+' <small style="opacity:.55">#'+esc(String(q.gid).split('-').slice(1).join('-')||String(q.gid).slice(-6))+'</small>'}
+/* 過關時的裝備歸屬：穿在誰身上就歸誰；留在包包沒人穿的等「需求／放棄」分配(之後開放)。只列出來並留紀錄，這一版不寫進任何存檔 */
+function mpGSum(){try{const M=window.__mzMP,nm=s=>M.nameOf?M.nameOf(s):s+'P',rows=[];S0.team.forEach(t=>{(t.eq||[]).forEach(q=>{rows.push('<li>'+esc(q.n)+mpGTag(q)+' → <b>'+esc(nm(t.seat))+'</b>（穿在 '+esc(t.d.n)+' 身上）</li>');if(S0.mp===1)mpGLog('過關歸屬(穿在身上)',q,0,t.seat)})});
+  const bag=(S0.gearBag||[]);if(S0.mp===1)bag.forEach(q=>mpGLog('過關時留在包包(待分配)',q,0,0));if(!rows.length&&!bag.length)return '';
+  return '<div style="text-align:left;font-size:14px;margin:6px 0"><b>🛡️ 裝備歸屬</b><ul style="margin:4px 0 4px 18px;padding:0">'+rows.join('')+(bag.length?'<li>全隊包包裡還有 '+bag.length+' 件沒人穿：之後用「需求／放棄」分配</li>':'')+'</ul></div>'}catch(err){return ''}}
+/* 每一次轉手、變更留一筆(時間、做了什麼、編號、名稱、誰做的、給了誰)；連線模組會把它寫進這間房的紀錄 */
+function mpGLog(what,q,from,to){const M=window.__mzMP;M._glog=M._glog||[];const r={t:Date.now(),w:what,gid:q.gid,n:q.n,src:q.src||'',by:from|0,to:to|0};M._glog.push(r);if(M._glog.length>200)M._glog.shift();try{M.onGLog&&M.onGLog(r)}catch(err){}}
+/* 把一筆買／賣／用東西／穿脫裝備的要求送給隊長那台判定，等它回覆(cb(成功嗎,代碼))；不成功一律不扣錢、不給東西、不動裝備 */
+function mpReq(body,cb){const M=window.__mzMP;if(!M.req){toast('連線還沒準備好，等一下再試');cb(false,'n');return}
+ M.req(body,code=>{const c0=code.charAt(0),who=code.length>1&&M.nameOf?M.nameOf(+code.slice(1)):'';
+  const msg=code==='ok'||c0==='q'?'':(c0==='c'?'🍃 竹葉幣不夠了（可能隊友剛剛先花掉了）：這次沒有買成，沒有扣錢':c0==='x'?(who?'這件剛被 '+who+' 拿走了':'這個剛剛被隊友買走／用掉了（或現在用不到）：沒有扣錢'):c0==='k'?'🔒 '+(who||'隊友')+' 正在使用背包，等他關上就可以用':c0==='f'?'🎒 全隊的包包滿了（'+bagCount()+'/'+BAG_MAX+' 格）：先賣掉或丟掉一些，才能卸下或替換':c0==='l'?'🔒 這件是帶進來的裝備（上鎖中）：只有主人能穿，不能單獨卸下、賣出、丟掉或跟別人交換':code==='t'?'隊長那台沒有回應：這次沒有成功。等一下再試一次':code==='busy'?'上一筆還在處理，等一下再按':body.charAt(0)==='L'?'':'這個現在不能做（不是你能操作的角色，或東西已經不在了）');if(msg)toast(msg,3400);
+  try{cb(code==='ok',code)}catch(err){console.error(err)}})}
+/* 隊長說「買成了」之後(東西已經在全隊包包裡)：祝福要買的人自己選一個 */
+function mpGot(k,after){if(k==='bless'){pickBlessing(1,after);return}advSfx('sfx-sell-item',.6);if(k==='rev')toast('💖 倒下的隊友都救回來了！',2200);if(after)after()}
+/* 穿上／卸下／交換：送隊長判定。要換掉自己帶進來的上鎖裝備時，先跳確認(預設停在「先不要」) */
+function mpBag(a,i,sure){mpReq(a.join('~')+(sure?'~1':''),(ok,code)=>{if(ok){sfx('coin');if(TINFO)teamInfo(i);return}
+  if(code==='q'){const t=S0.team[i],nw=(S0.gearBag||[]).find(q=>q.gid===a[1]),old=nw&&(t.eq||[]).find(q=>q.slot===nw.slot);if(!nw||!old){if(TINFO)teamInfo(i);return}
+   const box=(q,tt)=>'<div class="bagR" style="border-color:'+q.color+'">'+gearIco(q,34)+'<div><b>'+tt+'：'+esc((q.rn?q.rn+'・':'')+q.n)+'</b><small>'+gearTxtM(q).map(esc).join('、')+'</small></div></div>';TINFO=0;
+   showModal('<h2>⚠️ 要換掉帶進來的裝備嗎？</h2><p>換上新裝備後，<b>「'+esc(old.n)+'」會放進全隊包包變成公用</b>，隊友可以拿走，<b>你會失去這件裝備</b>。確定要換嗎？</p>'+box(nw,'換上')+box(old,'放棄（變公用）')+'<div class="row"><button class="mb pri" id="mpNo">先不要</button><button class="mb" id="mpYes">確定更換</button></div>',false);
+   $('mpNo').onclick=()=>{closeModal();teamInfo(i)};$('mpYes').onclick=()=>{closeModal();mpBag(a,i,1);setTimeout(()=>{try{teamInfo(i)}catch(e){}},400)};try{$('mpNo').focus()}catch(e){}return}
+  if(TINFO)teamInfo(i)})}
 /* 出手前問連線模組：自己出手／隊長那台的電腦隊友出手 ⇒ 通知其他台；重播別人的出手(_r)直接放行 */
 function mpAct(k){const M=window.__mzMP;if(M._r||!M.act)return true;let dx=0,dy=0;if(!folCtx()){const ap=aimPt();if(ap){dx=Math.round(ap.x-S0.x);dy=Math.round(ap.y-S0.y)}}return M.act(k,S0.ai,folCtx(),dx,dy)!==false}
 /* 連線局：視窗開著(paused)也要讓世界繼續；自己的按鍵先清掉，角色站著不動 */
