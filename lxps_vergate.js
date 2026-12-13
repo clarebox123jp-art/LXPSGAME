@@ -1,0 +1,443 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * lxps_vergate.js — 「版本關卡」(主遊戲、小遊戲、秘林迷宮共用)
+ *   老師 2026-12-13/14:
+ *     「確保所有玩家都看得到、主動點擊並更新到最新版。」
+ *     「強制更新視窗出現在遊戲首頁,如果學生沒按更新並確實更新到最新版,就無法進入任何遊戲,這樣才安全。」
+ *     「網路不穩寧可不能玩,也不要玩到舊快取、污染的存檔。」
+ *     「要如何確認這種情況絕對不是我們程式的錯,只能是學生使用的裝置和網路的問題。」
+ *   做法:
+ *     ・每次回到首頁、每次按遊戲入口、每 60 秒(不在戰鬥/答題時)向伺服器查一次版本(不吃快取)。
+ *     ・沒有「確認是最新版」就不放行:入口進不去(LXVG.guard)、雲端存檔不寫(LXVG.blocksSave)。
+ *     ・每一次被擋都分類原因、畫面顯示代碼、記一筆到本機佇列,連得上時補送雲端:
+ *         A 裝置離線(瀏覽器回報沒網路)
+ *         B 有網路但連不到我們的網站(查版本和對照小檔兩個都失敗)
+ *         C 連得到但版本檔不對(抓不到版本檔但對照檔抓得到、格式壞、缺欄位)……我們或部署的錯
+ *         D 版本確實比較舊,等學生按更新(正常)
+ *         E 按了更新、重新載入後仍是舊版(快取或背景程式沒換掉)
+ *         F 檢查程式自己出錯(例外)……一定是我們的錯
+ *         G 本機比伺服器新(推送途中版本檔還沒上去)……不擋,只記錄
+ *     ・戰鬥/答題中(cfg.busy)不跳視窗,等回到首頁再擋。
+ *     ・GM 可以「緊急略過 30 分鐘」;GM 可以用雲端開關整個關掉(cfg.cloudSwitch 讀得到 off:true 才生效)。
+ *   每一頁先設定 LXVG.init({...}) 才會啟動;沒呼叫 init 這支檔案什麼都不做。
+ * ═══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  if(window.LXVG && window.LXVG._v) return;
+  var FRESH_MS = 3 * 60 * 1000;        /* 入口:最近 3 分鐘內確認過是最新 ⇒ 直接放行;超過 ⇒ 當場再查一次 */
+  var SAVE_OK_MS = 15 * 60 * 1000;     /* 存檔:最近 15 分鐘內確認過是最新、而且沒查到新版 ⇒ 可以寫雲端 */
+  var POLL_MS = 60 * 1000;             /* 背景每 60 秒查一次(分頁看得到、不在戰鬥時) */
+  var RETRY_MS = 10 * 1000;            /* 被擋(A/B/C/F)時每 10 秒自動重查 */
+  var FETCH_MS = 7000;
+  var BYPASS_MS = 30 * 60 * 1000;
+  var LOG_MAX = 60;
+  var cfg = null;
+  var S = { code: '', okAt: 0, local: '', server: '', sig: '', checking: null, lastAt: 0, ms: 0, why: '', detail: '', off: false, offAt: 0, shownCode: '', retryT: null, pollT: null, pend: null, nFail: 0 };
+
+  function now(){ return Date.now(); }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function jget(k, d){ try{ var v = JSON.parse(lsGet(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
+  function call(fn, d){ try{ return (typeof fn === 'function') ? fn() : d; }catch(e){ return d; } }
+  function kind(){ return (cfg && cfg.kind) || 'x'; }
+
+  /* ── 裝置代號(隨機 6 碼,不含個資)與裝置類型 ── */
+  function devId(){
+    var d = lsGet('lxvg_dev');
+    if(!d || !/^[a-z0-9]{6}$/.test(d)){ d = ''; for(var i = 0; i < 6; i++) d += 'abcdefghjkmnpqrstuvwxyz23456789'.charAt(Math.floor(Math.random() * 31)); lsSet('lxvg_dev', d); }
+    return d;
+  }
+  function devType(){
+    var u = '', t = 'PC', b = '其他';
+    try{ u = navigator.userAgent || ''; }catch(e){}
+    var touch = 0; try{ touch = navigator.maxTouchPoints | 0; }catch(e){}
+    if(/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) t = 'iPad';
+    else if(/iPhone|iPod/.test(u)) t = 'iPhone';
+    else if(/Android/.test(u)) t = /Mobile/.test(u) ? 'Android手機' : 'Android平板';
+    else if(/CrOS/.test(u)) t = 'Chromebook';
+    else if(/Windows/.test(u)) t = 'Windows';
+    else if(/Macintosh/.test(u)) t = 'Mac';
+    if(/Edg\//.test(u)) b = 'Edge'; else if(/CriOS|Chrome\//.test(u)) b = 'Chrome'; else if(/FxiOS|Firefox\//.test(u)) b = 'Firefox'; else if(/Safari\//.test(u)) b = 'Safari';
+    var pwa = false; try{ pwa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }catch(e){}
+    return t + ' ' + b + (pwa ? ' 主畫面App' : '');
+  }
+
+  /* ── 本機佇列:每次被擋記一筆(同原因 60 秒內只加次數) ── */
+  function logRow(code, extra){
+    try{
+      var q = jget('lxvg_log', []); if(!Array.isArray(q)) q = [];
+      var last = q[q.length - 1], t = now();
+      if(last && last.c === code && last.k === kind() && (t - last.t) < 60000 && !extra){ last.n = (last.n | 0) + 1; last.t2 = t; }
+      else {
+        var row = { t: t, k: kind(), c: code, l: String(S.local || '').slice(0, 24), s: String(S.server || '').slice(0, 24), ms: S.ms | 0, d: devId(), ua: devType(), n: 1 };
+        if(S.detail) row.x = String(S.detail).slice(0, 80);
+        if(extra) row.e = String(extra).slice(0, 40);
+        q.push(row);
+        if(code === 'C' || code === 'E' || code === 'F'){ try{ if(cfg && typeof cfg.alert === 'function') cfg.alert(code, row); }catch(_){} }
+      }
+      while(q.length > LOG_MAX) q.shift();
+      lsSet('lxvg_log', JSON.stringify(q));
+    }catch(e){}
+  }
+  var flushing = false;
+  function flush(force){
+    try{
+      if(flushing || !cfg || typeof cfg.report !== 'function') return;
+      var q = jget('lxvg_log', []); if(!Array.isArray(q) || !q.length) return;
+      var worth = false; for(var i = 0; i < q.length; i++){ if(/^[ABCEFH]$/.test(q[i].c)){ worth = true; break; } }
+      if(!worth && !force){ if(q.length > 20) lsSet('lxvg_log', JSON.stringify(q.slice(-20))); return; }   /* 只有 D(等按更新)/G/OK 這種正常紀錄 ⇒ 不上傳,免得洗版 */
+      if(!force && (now() - (+lsGet('lxvg_flush_at') || 0)) < 5 * 60 * 1000) return;   /* 最多 5 分鐘補送一次 */
+      flushing = true;
+      var n = q.length;
+      Promise.resolve(cfg.report(q.slice(), { dev: devId(), ua: devType(), kind: kind() })).then(function(ok){
+        flushing = false;
+        if(ok === true){ lsSet('lxvg_flush_at', String(now())); var q2 = jget('lxvg_log', []); lsSet('lxvg_log', JSON.stringify(Array.isArray(q2) ? q2.slice(n) : [])); }
+      }, function(){ flushing = false; });
+    }catch(e){ flushing = false; }
+  }
+
+  /* ── 抓檔(不吃快取、有逾時) ── */
+  function fetchText(url){
+    return new Promise(function(res){
+      var done = false, t0 = now();
+      var fin = function(o){ if(done) return; done = true; clearTimeout(tm); o.ms = now() - t0; res(o); };
+      var tm = setTimeout(function(){ fin({ ok: false, why: 'timeout' }); }, FETCH_MS);
+      try{
+        fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + '_vg=' + now(), { cache: 'no-store' }).then(function(r){
+          if(!r || !r.ok) return fin({ ok: false, why: 'http' + (r ? r.status : '') });
+          return r.text().then(function(t){ fin({ ok: true, text: t }); });
+        })['catch'](function(e){ fin({ ok: false, why: 'net' }); });
+      }catch(e){ fin({ ok: false, why: 'throw' }); }
+    });
+  }
+
+  /* ── 版號比較:v5.792.0 這種格式;看不懂回 null ── */
+  function verParts(v){ var m = String(v == null ? '' : v).match(/(\d+)\.(\d+)(?:\.(\d+))?/); return m ? [+m[1], +m[2], +(m[3] || 0)] : null; }
+  function verCmp(a, b){ var x = verParts(a), y = verParts(b); if(!x || !y) return null; for(var i = 0; i < 3; i++){ if(x[i] !== y[i]) return x[i] > y[i] ? 1 : -1; } return 0; }
+
+  /* ── GM 略過與雲端緊急開關 ── */
+  function bypassed(){ try{ return (+sessionStorage.getItem('lxvg_bypass') || 0) > now(); }catch(e){ return false; } }
+  function gateOff(){
+    if(S.off) return true;
+    var c = jget('lxvg_off', null);   /* 同網站別頁(主遊戲)最近 6 小時內從雲端讀到的開關 */
+    return !!(c && c.off === true && c.at && (now() - c.at) < 6 * 3600 * 1000);
+  }
+  function readSwitch(){
+    try{
+      if(!cfg || typeof cfg.cloudSwitch !== 'function') return;
+      if(now() - S.offAt < 5 * 60 * 1000) return;
+      S.offAt = now();
+      Promise.resolve(cfg.cloudSwitch()).then(function(r){
+        if(!r || typeof r !== 'object') return;                       /* 讀不到 ⇒ 不動(照老師原則繼續擋) */
+        var was = S.off; S.off = (r.off === true);
+        lsSet('lxvg_off', JSON.stringify({ off: S.off, at: now() }));
+        if(S.off && !was){ hide(); try{ console.warn('[版本關卡] GM 已用雲端緊急開關關閉強制更新'); }catch(_){} }
+        if(!S.off && was) check('switch-on');
+      }, function(){});
+    }catch(e){}
+  }
+
+  /* ── 查版本並分類 ── */
+  function setCode(code, detail){
+    S.code = code; S.detail = detail || ''; S.lastAt = now();
+    if(code === 'OK' || code === 'G'){ S.okAt = now(); S.nFail = 0; }
+    else S.nFail++;
+    try{ if(cfg && typeof cfg.onState === 'function') cfg.onState(state()); }catch(e){}
+  }
+  function check(why){
+    if(!cfg) return Promise.resolve(state());
+    if(S.checking) return S.checking;
+    S.why = why || '';
+    var t0 = now(), fin = false;
+    var pr = new Promise(function(res){
+      var done = function(code, detail){
+        if(fin) return;
+        S.ms = now() - t0;
+        var prev = S.code;
+        setCode(code, detail);
+        fin = true; S.checking = null;
+        try{ afterCheck(prev); }catch(e){}
+        res(state());
+      };
+      try{
+        var online = true; try{ online = navigator.onLine !== false; }catch(e){}
+        if(!online){ S.server = ''; return done('A', 'navigator.onLine=false'); }
+        S.local = String(call(cfg.localVer, '') || '');
+        fetchText(cfg.verUrl).then(function(r){
+          if(!r.ok){
+            /* 對照:同網站另一個小檔。兩個都失敗才算 B;對照抓得到 ⇒ 是版本檔自己有問題(C) */
+            if(!cfg.probeUrl){ S.server = ''; return done('B', 'ver:' + r.why); }
+            return fetchText(cfg.probeUrl).then(function(p){
+              S.server = '';
+              var on2 = true; try{ on2 = navigator.onLine !== false; }catch(e){}
+              if(!on2) return done('A', 'offline-during-check');
+              if(p.ok) return done('C', 'ver:' + r.why + ' probe:ok');
+              return done('B', 'ver:' + r.why + ' probe:' + p.why);
+            });
+          }
+          var c;
+          try{ c = cfg.compare(r.text); }
+          catch(e){ S.server = ''; return done('F', 'compare:' + String((e && e.message) || e).slice(0, 50)); }
+          if(!c || typeof c !== 'object' || !c.state){ S.server = ''; return done('C', 'bad-format'); }
+          S.server = String(c.server || ''); S.sig = String(c.sig || c.server || '');
+          if(c.local) S.local = String(c.local);
+          if(c.state === 'bad') return done('C', c.detail || 'bad-content');
+          if(c.state === 'ahead') return done('G', c.detail || 'local-ahead');
+          if(c.state === 'old'){
+            /* 剛按過更新、載入後還是舊的 ⇒ E */
+            var u = jget('lxvg_upd_' + kind(), null);
+            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0));
+            return done('D', c.detail || '');
+          }
+          if(c.state === 'ok'){
+            var u2 = jget('lxvg_upd_' + kind(), null);
+            if(u2){ lsDel('lxvg_upd_' + kind()); logRow('OK', 'updated'); }
+            return done('OK', '');
+          }
+          return done('C', 'unknown-state');
+        })['catch'](function(e){ S.server = ''; done('F', 'check:' + String((e && e.message) || e).slice(0, 50)); });
+      }catch(e){ S.server = ''; done('F', 'outer:' + String((e && e.message) || e).slice(0, 50)); }
+    });
+    S.checking = fin ? null : pr;   /* 離線時是當場就有結果:不可以把「已經結束的檢查」留著,否則之後永遠不會再查 */
+    return pr;
+  }
+  var PAGE_T = now();   /* 這一頁載入的時間:分辨「按過更新之後重新載入的新頁」和「同一頁還沒重整」 */
+
+  function passNow(){ return !!cfg && (S.code === 'OK' || S.code === 'G') && (now() - S.okAt) < FRESH_MS; }
+  function allowed(){ return !cfg || gateOff() || bypassed(); }
+  function pass(){ return allowed() || passNow(); }
+  function blocked(){ return !allowed() && S.code !== '' && S.code !== 'OK' && S.code !== 'G'; }
+
+  function afterCheck(prev){
+    readSwitch();
+    if(allowed()){ hide(); return; }
+    var c = S.code;
+    if(c === 'OK' || c === 'G'){
+      if(c === 'G' && prev !== 'G') logRow('G');
+      hide(); stopRetry();
+      var p = S.pend; S.pend = null;
+      if(p){ try{ p(); }catch(e){} }
+      flush(false);
+      return;
+    }
+    if(prev !== c || !S.loggedThis){ logRow(c); S.loggedThis = true; }
+    else logRow(c);
+    if(call(cfg.busy, false) && !S.pend){ startRetry(); return; }   /* 戰鬥/答題中:不跳,等回首頁(背景繼續查) */
+    show();
+    if(c !== 'D' && c !== 'E') startRetry(); else stopRetry();
+  }
+  function startRetry(){
+    if(S.retryT) return;
+    S.retryT = setInterval(function(){
+      if(allowed()){ stopRetry(); hide(); return; }
+      if(S.code === 'OK' || S.code === 'G'){ stopRetry(); return; }
+      if(S.code === 'D' || S.code === 'E'){ if(!call(cfg.busy, false)) show(); return; }
+      check('auto-retry');
+    }, RETRY_MS);
+  }
+  function stopRetry(){ if(S.retryT){ clearInterval(S.retryT); S.retryT = null; } }
+
+  /* ── 入口檢查:回傳 true = 擋下(呼叫端就不要進去) ── */
+  function guard(where, proceed){
+    if(pass()) return false;
+    S.pend = (typeof proceed === 'function') ? proceed : null;
+    if(S.code === 'D' || S.code === 'E'){ S.pend = null; show(); return true; }
+    showChecking();
+    check('entry:' + (where || ''));
+    return true;
+  }
+  /* ── 存檔閘門:true = 這一頁現在不可以寫雲端 ── */
+  function blocksSave(){
+    if(allowed()) return false;
+    if(S.updating && (now() - S.updating) < 20000) return false;      /* 按下更新後存的那一次 */
+    if(S.code === 'D' || S.code === 'E' || S.code === 'C' || S.code === 'F') return !(S.shownAt && S.code === 'D' && (now() - S.shownAt) < 8000);
+    if(!S.okAt) return true;                                           /* 從來沒確認過是最新 */
+    return (now() - S.okAt) > SAVE_OK_MS;                              /* A/B:確認過最新、15 分鐘內 ⇒ 還可以存 */
+  }
+
+  /* ── 畫面 ── */
+  var TXT = {
+    A: ['📶', '連不到伺服器', '這台裝置現在沒有網路。<br>請檢查 Wi-Fi 或網路後按「重試」。'],
+    B: ['📶', '連不到伺服器', '有網路,但是連不到遊戲網站。<br>請檢查網路後按「重試」。'],
+    C: ['🛠️', '版本檢查沒有通過', '遊戲的版本資料讀不出來,這不是你的錯。<br>已經自動通知老師,請等一下再按「重試」。'],
+    F: ['🛠️', '版本檢查沒有通過', '檢查程式出了問題,這不是你的錯。<br>已經自動通知老師,請等一下再按「重試」。'],
+    D: ['🆕', '遊戲有新版本', '請按下面的按鈕更新,更新後才能繼續玩。'],
+    E: ['🔁', '還沒有更新成功', '剛剛按了更新,但這台裝置拿到的還是舊版。<br><span style="display:inline-block;text-align:left;margin-top:4px;">① 按「再試一次」 ② 還是不行:把這個分頁(或 App)整個關掉再重新打開 ③ 還是不行:按「回報給老師」</span>']
+  };
+  function el(id){ return document.getElementById(id); }
+  function fmtT(t){ var d = new Date(t || now()); var p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function ensureBox(){
+    var o = el('lxvg-ov');
+    if(o) return o;
+    o = document.createElement('div'); o.id = 'lxvg-ov';
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;background:rgba(4,10,22,0.95);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;';
+    o.innerHTML = '<div id="lxvg-card" style="box-sizing:border-box;background:linear-gradient(160deg,#10143a,#080c20);border:3px solid #ffcc44;border-radius:20px;padding:clamp(12px,3vmin,30px) clamp(14px,4vmin,40px);width:min(600px,96vw);max-height:96vh;overflow:auto;text-align:center;color:#fff;box-shadow:0 0 50px rgba(255,200,80,0.35);">'
+      + '<div id="lxvg-ico" style="font-size:clamp(34px,8vmin,64px);line-height:1;"></div>'
+      + '<div id="lxvg-ttl" style="font-size:clamp(22px,4.6vmin,36px);font-weight:900;color:#ffcc44;margin-top:6px;line-height:1.25;"></div>'
+      + '<div id="lxvg-msg" style="font-size:clamp(16px,2.9vmin,23px);line-height:1.55;margin-top:8px;color:#e8ecff;"></div>'
+      + '<div id="lxvg-why" style="font-size:clamp(14px,2.3vmin,18px);line-height:1.45;margin-top:8px;color:#ffe9a8;font-weight:700;">為了保護你的存檔,連上網路並更新到最新版才能玩。</div>'
+      + '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">'
+      + '<button id="lxvg-main" type="button" style="padding:clamp(10px,2.2vmin,18px) clamp(22px,5vmin,48px);font-size:clamp(20px,3.8vmin,30px);font-weight:900;background:linear-gradient(135deg,#ffcc44,#ff9944);border:none;color:#1a1400;border-radius:14px;cursor:pointer;font-family:inherit;min-width:min(260px,70vw);"></button>'
+      + '<button id="lxvg-rep" type="button" style="display:none;padding:clamp(10px,2.2vmin,18px) clamp(16px,3vmin,28px);font-size:clamp(16px,2.8vmin,22px);font-weight:800;background:#1d2a55;border:2px solid #7f95d8;color:#e8ecff;border-radius:14px;cursor:pointer;font-family:inherit;">📨 回報給老師</button>'
+      + '</div>'
+      + '<div id="lxvg-auto" style="font-size:clamp(13px,2.1vmin,17px);color:#9fb0d8;margin-top:8px;min-height:1.3em;"></div>'
+      + '<button id="lxvg-gm" type="button" style="display:none;margin-top:6px;padding:6px 14px;font-size:clamp(13px,2vmin,16px);font-weight:700;background:transparent;border:1px dashed #8a93b8;color:#b8c2e6;border-radius:10px;cursor:pointer;font-family:inherit;">🔧 GM 緊急略過(30 分鐘)</button>'
+      + '<div id="lxvg-code" style="font-size:clamp(12px,1.9vmin,15px);color:#8f9cc4;margin-top:8px;line-height:1.4;word-break:break-all;"></div>'
+      + '</div>';
+    ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'wheel'].forEach(function(ev){
+      o.addEventListener(ev, function(e){ try{ e.stopPropagation(); }catch(_){} }, false);
+    });
+    (document.body || document.documentElement).appendChild(o);
+    el('lxvg-main').addEventListener('click', onMain, false);
+    el('lxvg-rep').addEventListener('click', onReport, false);
+    el('lxvg-gm').addEventListener('click', onBypass, false);
+    return o;
+  }
+  function codeLine(){
+    var c = S.code || '…';
+    return '代碼 ' + c + '・' + kindName() + '・本機 ' + (S.local || '?') + '・伺服器 ' + (S.server || '查不到') + '・' + fmtT(S.lastAt) + '・' + devType() + '・裝置 ' + devId();
+  }
+  function kindName(){ return ({ main: '主遊戲', mg: '小遊戲', muzha: '秘林迷宮', muzhaT: '迷宮試玩版' })[kind()] || kind(); }
+  function showChecking(){
+    if(!document.body){ return; }
+    ensureBox();
+    S.shownCode = '?';
+    el('lxvg-ico').textContent = '🔎'; el('lxvg-ttl').textContent = '正在確認遊戲版本…';
+    el('lxvg-msg').innerHTML = '請等一下,馬上就好。';
+    el('lxvg-main').style.display = 'none'; el('lxvg-rep').style.display = 'none'; el('lxvg-gm').style.display = 'none';
+    el('lxvg-auto').textContent = ''; el('lxvg-code').textContent = '';
+    el('lxvg-ov').style.display = 'flex';
+  }
+  function show(){
+    if(!document.body){ document.addEventListener('DOMContentLoaded', show); return; }
+    var c = S.code, T = TXT[c];
+    if(!T) return;
+    ensureBox();
+    if(S.shownCode !== c){ S.shownAt = now(); S.shownCode = c;
+      if(c === 'D'){ try{ if(typeof cfg.saveFirst === 'function') cfg.saveFirst(); }catch(e){} }   /* 視窗一出現先存一次檔(8 秒放行) */
+    }
+    el('lxvg-ico').textContent = T[0]; el('lxvg-ttl').textContent = T[1];
+    try{ el('lxvg-ico').style.display = (window.innerHeight < 460) ? 'none' : ''; }catch(_){}   /* 手機橫放高度不夠:省掉大圖示,文字和按鈕才不用捲 */
+    el('lxvg-msg').innerHTML = T[2] + (c === 'D' && call(cfg.loggedIn, false) ? '<br>會先幫你存檔,不用重新登入。' : '');
+    var b = el('lxvg-main'); b.style.display = ''; b.disabled = false; b.style.opacity = '1';
+    b.textContent = (c === 'D') ? '🔄 按這裡更新' : (c === 'E') ? '🔄 再試一次' : '🔁 重試';
+    el('lxvg-rep').style.display = (c === 'E' || c === 'C' || c === 'F' || S.nFail >= 3) ? '' : 'none';
+    el('lxvg-rep').disabled = false; el('lxvg-rep').textContent = '📨 回報給老師';
+    el('lxvg-gm').style.display = call(cfg.isAdmin, false) ? '' : 'none';
+    el('lxvg-auto').textContent = (c === 'D' || c === 'E') ? '已下載的圖片、音樂都會保留' : '每 10 秒會自動再查一次';
+    el('lxvg-code').textContent = codeLine();
+    el('lxvg-ov').style.display = 'flex';
+  }
+  function hide(){ var o = el('lxvg-ov'); if(o) o.style.display = 'none'; S.shownCode = ''; }
+  function onMain(e){
+    try{ e.stopPropagation(); }catch(_){}
+    var b = el('lxvg-main'); if(b.disabled) return;
+    if(S.code === 'D' || S.code === 'E'){
+      var u = jget('lxvg_upd_' + kind(), null) || { n: 0 };
+      u = { t: now(), n: (u.n | 0) + 1, from: S.local, want: S.server, pageT: PAGE_T };
+      lsSet('lxvg_upd_' + kind(), JSON.stringify(u));
+      logRow(S.code, 'click-update#' + u.n);
+      b.disabled = true; b.style.opacity = '0.7'; b.textContent = '⏳ 更新中…';
+      S.updating = now();
+      try{ cfg.doUpdate(); }catch(_e){ try{ location.reload(); }catch(__){} }
+      setTimeout(function(){   /* 20 秒後還在這一頁 ⇒ 換頁被吞掉:算 E */
+        if(!el('lxvg-ov') || el('lxvg-ov').style.display === 'none') return;
+        S.updating = 0; S.detail = 'reload-swallowed'; setCode('E', 'reload-swallowed'); logRow('E', 'swallowed'); show();
+      }, 20000);
+      return;
+    }
+    b.disabled = true; b.style.opacity = '0.7'; b.textContent = '⏳ 檢查中…';
+    check('retry-btn').then(function(){ if(blocked()) show(); });
+  }
+  function onReport(e){
+    try{ e.stopPropagation(); }catch(_){}
+    var b = el('lxvg-rep'); b.disabled = true; b.textContent = '⏳ 回報中…';
+    logRow(S.code, 'student-report');
+    var okTxt = '✅ 已回報給老師', noTxt = '請把這個畫面拍下來或直接告訴老師';
+    if(!cfg || typeof cfg.report !== 'function'){ b.textContent = noTxt; return; }
+    var q = jget('lxvg_log', []);
+    var tm = setTimeout(function(){ b.textContent = noTxt; }, 9000);
+    Promise.resolve(cfg.report(Array.isArray(q) ? q.slice() : [], { dev: devId(), ua: devType(), kind: kind(), manual: true })).then(function(ok){
+      clearTimeout(tm);
+      if(ok === true){ lsSet('lxvg_log', '[]'); b.textContent = okTxt; } else b.textContent = noTxt;
+    }, function(){ clearTimeout(tm); b.textContent = noTxt; });
+  }
+  function onBypass(e){
+    try{ e.stopPropagation(); }catch(_){}
+    if(!call(cfg.isAdmin, false)) return;
+    try{ sessionStorage.setItem('lxvg_bypass', String(now() + BYPASS_MS)); }catch(_){}
+    logRow(S.code, 'gm-bypass');
+    hide(); stopRetry();
+    var p = S.pend; S.pend = null; if(p){ try{ p(); }catch(_){} }
+  }
+
+  function state(){ return { code: S.code, local: S.local, server: S.server, okAt: S.okAt, lastAt: S.lastAt, ms: S.ms, detail: S.detail, off: gateOff(), bypass: bypassed(), pass: pass(), blocksSave: blocksSave(), shown: !!(el('lxvg-ov') && el('lxvg-ov').style.display !== 'none') }; }
+
+  function init(c){
+    if(cfg || !c || !c.verUrl || typeof c.compare !== 'function' || typeof c.doUpdate !== 'function') return false;
+    cfg = c;
+    S.local = String(call(cfg.localVer, '') || '');
+    var wasHome = false;
+    var tick = function(){
+      try{
+        readSwitch();
+        if(allowed()){ hide(); return; }
+        if(document.hidden) return;
+        if(cfg.noPoll){ if(blocked() && S.shownCode !== S.code) show(); return; }   /* 單頁模式(迷宮):只在開頁時查,玩到一半不打斷 */
+        var busy = call(cfg.busy, false), home = !busy && call(cfg.isHome, true);
+        if(home && !wasHome){ wasHome = true; check('home'); return; }                    /* 每次回到首頁都查 */
+        if(!home) wasHome = false;
+        if(blocked() && !busy){ if(S.shownCode !== S.code) show(); return; }               /* 戰鬥結束 ⇒ 補跳 */
+        if(!busy && (now() - S.lastAt) >= POLL_MS) check('poll');
+        else if(busy && (now() - S.lastAt) >= POLL_MS * 2) check("poll-busy");             /* 戰鬥中 2 分鐘查一次,只記不跳 */
+      }catch(e){}
+    };
+    S.pollT = setInterval(tick, 3000);
+    try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden && !cfg.noPoll && !allowed() && !call(cfg.busy, false)) check('visible'); }); }catch(e){}
+    try{ window.addEventListener('pageshow', function(ev){ if(ev && ev.persisted && !allowed()) check('bfcache'); }); }catch(e){}
+    try{ window.addEventListener('online', function(){ if(!allowed() && S.code !== 'OK') check('online'); }); }catch(e){}
+    try{ window.addEventListener('offline', function(){ if(!allowed() && !call(cfg.busy, false)) check('offline'); }); }catch(e){}
+    check('init');
+    return true;
+  }
+
+  /* ── 單頁模式(秘林迷宮、迷宮試玩版:頁面自己沒有版號)──
+     比的是「這一頁載入時的程式內容」和「伺服器現在的同一頁」:把頁面裡每一段內嵌程式做指紋,不一樣 ⇒ 這一頁是舊的。
+     開頁時先擋住(正在確認版本),確認是最新才放行;被主遊戲用 iframe 嵌進去時由主遊戲的版本關卡負責,這裡不重複擋。 */
+  function fp(list){ var x = 5381, n = 0; for(var i = 0; i < list.length; i++){ var t = list[i]; n += t.length; for(var j = 0; j < t.length; j += 7){ x = ((x << 5) + x + t.charCodeAt(j)) >>> 0; } x = ((x << 5) + x + t.length) >>> 0; } return list.length + '-' + n + '-' + x.toString(36); }
+  function inlineOf(doc){ var out = [], ss = doc.getElementsByTagName('script'); for(var i = 0; i < ss.length; i++){ if(!ss[i].getAttribute('src') && !ss[i].getAttribute('data-vg-skip')){ var t = ss[i].textContent || ''; if(t.length > 40) out.push(t); } } return out; }
+  function initPage(kindName){
+    try{
+      if(cfg) return false;
+      try{ if(window.top !== window && window.parent && window.parent.LXVG && window.parent.LXVG._v) return false; }catch(e){}   /* 嵌在主遊戲裡 ⇒ 主遊戲負責 */
+      var localFp = '', start = function(){
+        try{ localFp = fp(inlineOf(document)); }catch(e){ localFp = 'ERR'; }
+        var path = location.pathname;
+        init({
+          kind: kindName || 'muzha', verUrl: path, probeUrl: '../version.json', noPoll: true,
+          localVer: function(){ return localFp; },
+          compare: function(text){
+            if(localFp === 'ERR') throw new Error('local-fp');
+            if(!/<html[\s>]/i.test(text) || text.length < 2000) return { state: 'bad', detail: 'not-html:' + text.length, local: localFp };
+            var d = new DOMParser().parseFromString(text, 'text/html'), sv = fp(inlineOf(d));
+            return { state: (sv === localFp) ? 'ok' : 'old', local: localFp, server: sv, sig: sv };
+          },
+          busy: function(){ return false; }, isHome: function(){ return true; }, isAdmin: function(){ return false; }, loggedIn: function(){ return false; },
+          doUpdate: function(){
+            var go = function(){ try{ var u = new URL(location.href); u.searchParams.set('_vgr', String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(); } };
+            try{ if(window.caches && caches.keys){ caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return !/asset|img|bgm|audio|video|media/i.test(k); }).map(function(k){ return caches.open(k).then(function(c){ return c.keys().then(function(rs){ return Promise.all(rs.filter(function(r){ return r.url.indexOf(path) >= 0; }).map(function(r){ return c['delete'](r); })); }); }); })); }).then(go, go); setTimeout(go, 3000); return; } }catch(e){}
+            go();
+          }
+        });
+        if(!pass()) showChecking();
+      };
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+      return true;
+    }catch(e){ return false; }
+  }
+
+  window.LXVG = { _v: 1, init: init, initPage: initPage, check: check, pass: pass, guard: guard, blocksSave: blocksSave, state: state, verCmp: verCmp, flush: flush,
+    log: function(){ return jget('lxvg_log', []); }, devId: devId, devType: devType,
+    _test: { S: S, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
+})();

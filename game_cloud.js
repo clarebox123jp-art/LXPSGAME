@@ -8169,6 +8169,48 @@
       return snap.exists() ? (snap.data() || null) : null;
     }catch(e){ console.warn('[老師的話] 讀取失敗', e); return null; }
   };
+  // ★ 版本關卡(lxps_vergate.js)GM 工具(老師 12-14「發現大量無法登入的問題就立即審查解決」)
+  //   gameConfig/verGate = { off:true|false, at }:GM 緊急開關。off:true ⇒ 全校暫時不擋(學生端 5 分鐘內讀到;讀不到設定時照樣擋)。
+  //   同 gameConfig 條款「登入者可讀·isAdmin 可寫」,免改 rules。只有老師本人決定要不要開關。
+  window._fbAdminSetVerGate = async function(off){
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser() === true)) return { ok: false, why: 'not-admin' };
+    try{
+      await setDoc(doc(_fbDb, 'gameConfig', 'verGate'), { off: off === true, at: Date.now() });
+      return { ok: true, off: off === true };
+    }catch(e){ return { ok: false, why: (e && (e.code || e.message)) || 'err' }; }
+  };
+  window._fbGetVerGate = async function(){
+    try{ const snap = await getDoc(doc(_fbDb, 'gameConfig', 'verGate')); return snap.exists() ? (snap.data() || {}) : {}; }catch(e){ return null; }
+  };
+  //   被擋彙總:讀 bugReports 裡 page='vergate' 的自動回報(每台裝置被擋後補送的紀錄),算出各原因幾次、幾台,並套「大量」門檻:
+  //     一般:10 分鐘內被擋(A/B/C/E/F/H)≥5 台;嚴重:≥15 台;C、F、H:1 台就算;E:≥2 台或同一台 ≥2 次。
+  //     全校同時 B ⇒ 多半是網站或學校網路;單一台 B ⇒ 多半是那台裝置。
+  window._gmVerGateSummary = async function(hours){
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser() === true)) return { ok: false, why: 'not-admin' };
+    const NAME = { A: '裝置離線', B: '連不到網站', C: '版本檔不對(我們/部署)', D: '等學生按更新', E: '按了更新仍舊版', F: '檢查程式出錯(我們)', G: '本機比伺服器新(推送途中)', H: '檢查程式載不到', OK: '更新成功' };
+    try{
+      const since = Date.now() - Math.max(1, Number(hours) || 24) * 3600 * 1000;
+      const snap = await getDocs(query(collection(_fbDb, 'bugReports'), where('timestamp', '>=', since)));
+      const rows = [];
+      snap.forEach(d => { const v = d.data() || {}; if(v.page !== 'vergate' || !Array.isArray(v.rows)) return;
+        v.rows.forEach(r => { if(r && r.t >= since) rows.push({ t: r.t, t2: r.t2 || r.t, c: String(r.c || '?'), k: String(r.k || ''), d: String(r.d || v.dev || '?'), dt: String(r.ua || v.ua || ''), l: String(r.l || ''), s: String(r.s || ''), n: (r.n | 0) || 1, x: String(r.x || ''), e: String(r.e || '') }); }); });
+      const seen = {}; const uniq = rows.filter(r => { const k = r.d + '|' + r.t + '|' + r.c; if(seen[k]) return false; seen[k] = 1; return true; });
+      const byCode = {}; uniq.forEach(r => { const o = byCode[r.c] || (byCode[r.c] = { name: NAME[r.c] || r.c, times: 0, devs: {} }); o.times += r.n; o.devs[r.d] = r.dt; });
+      const now = Date.now(), BLOCK = { A: 1, B: 1, C: 1, E: 1, F: 1, H: 1 };
+      const recent = uniq.filter(r => BLOCK[r.c] && (now - r.t2) <= 10 * 60 * 1000);
+      const recDev = {}, recCode = {}, eDev = {};
+      recent.forEach(r => { recDev[r.d] = 1; (recCode[r.c] || (recCode[r.c] = {}))[r.d] = 1; if(r.c === 'E') eDev[r.d] = (eDev[r.d] | 0) + r.n; });
+      const nDev = Object.keys(recDev).length, alarms = [];
+      if(nDev >= 15) alarms.push('嚴重:10 分鐘內 ' + nDev + ' 台被擋(多半是網站、規則或我們的程式)');
+      else if(nDev >= 5) alarms.push('警報:10 分鐘內 ' + nDev + ' 台被擋');
+      ['C', 'F', 'H'].forEach(c => { if(recCode[c]) alarms.push('警報:代碼 ' + c + '(' + NAME[c] + ')' + Object.keys(recCode[c]).length + ' 台'); });
+      if(recCode.E && (Object.keys(recCode.E).length >= 2 || Object.keys(eDev).some(d => eDev[d] >= 2))) alarms.push('警報:代碼 E(按了更新仍舊版)' + Object.keys(recCode.E).length + ' 台');
+      const lines = Object.keys(byCode).sort().map(c => c + ' ' + byCode[c].name + ':' + byCode[c].times + ' 次・' + Object.keys(byCode[c].devs).length + ' 台');
+      const r10 = {}; Object.keys(recCode).forEach(c => { r10[c] = Object.keys(recCode[c]).length; });
+      return { ok: true, since: since, total: uniq.length, byCode: byCode, recent10m: { devices: nDev, byCode: r10 }, alarms: alarms,
+        text: (alarms.length ? '🚨 ' + alarms.join(';') + '\n' : '✅ 沒有達到警報門檻\n') + (lines.join('\n') || '這段時間沒有被擋紀錄'), rows: uniq.slice(-200) };
+    }catch(e){ return { ok: false, why: (e && (e.code || e.message)) || 'err' }; }
+  };
   window._fbGetExamConfig = async function(){
     try{
       const snap = await getDoc(doc(_fbDb, 'gameConfig', 'examReview'));
@@ -11373,7 +11415,7 @@
         const _hasReply = !!(v.adminReply && v.adminReply.toString().trim());
         const _isRead = (v.adminReplyRead === true);
         // ★ v5.659.0 — 系統自動回報(ur-guard / minigame-auth)學生看不到原回報,老師的處理註記也不跳「老師回信」通知
-        const _sysPage = (v.page === 'ur-guard' || v.page === 'ssr-guard' || v.page === 'minigame-auth');   // ★ v5.726.0 加 ssr-guard
+        const _sysPage = (v.page === 'ur-guard' || v.page === 'ssr-guard' || v.page === 'minigame-auth' || v.page === 'vergate');   // ★ v5.726.0 加 ssr-guard
         if(_hasReply && !_isRead && !_sysPage){
           // ★ v3.12.5 — 原回報內容摘要(最多 120 字,給玩家看「我當時回什麼」的提示)
           let _excerpt = '';

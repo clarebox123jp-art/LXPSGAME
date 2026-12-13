@@ -19,14 +19,14 @@ var CSS='#mzSetW{position:fixed;inset:0;z-index:80;background:rgba(5,10,8,.72);d
 +'#mzSetW .mzs-g button small{display:block;font-size:11px;font-weight:500;color:#b9c8da}'
 +'#mzSetW .mzs-g button.on{border-color:#3ec87a;background:#17402b}'
 +'#mzSetW .mzs-g button.no{opacity:.5;cursor:default}'
-+'#mzSetW .mzs-g .mzs-x{border-color:#f0c060;background:#5a4410;color:#ffe9a8;font-size:17px}'
++'#mzSetW .mzs-g .mzs-x{grid-column:1/-1;min-height:42px;border-color:#f0c060;background:#5a4410;color:#ffe9a8;font-size:17px}'
 +'@media (max-height:430px){#mzSetW .mzs-p{width:min(640px,96vw);padding:8px 12px}#mzSetW h3{font-size:17px}#mzSetW .mzs-n{font-size:12px;margin-bottom:5px}#mzSetW .mzs-s{margin-bottom:5px;padding:3px 10px}#mzSetW .mzs-g{grid-template-columns:1fr 1fr 1fr;gap:6px}#mzSetW .mzs-g button{min-height:44px;font-size:14px}}';
 function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
  w.innerHTML='<div class="mzs-p" role="dialog" aria-label="控制選單"><h3>⚙️ 控制選單</h3><div class="mzs-n"></div>'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')
-  +'<div class="mzs-g">'+['snd','voiceOff','fxOff','lite','fs'].map(function(k){return '<button type="button" data-k="'+k+'"></button>'}).join('')+'<button type="button" class="mzs-x">✔ 關閉</button></div></div>';
+  +'<div class="mzs-g">'+['snd','voiceOff','fxOff','lite','fs'].concat(host.autoFs?['autoFs']:[]).map(function(k){return '<button type="button" data-k="'+k+'"></button>'}).join('')+'<button type="button" class="mzs-x">✔ 關閉</button></div></div>';
  D.body.appendChild(w);
  var LT={auto:'自動',on:'開',off:'關'};
  function g(k){try{return host.get(k)}catch(e){return null}}
@@ -37,7 +37,8 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   var vo=!!g('voiceOff');b=btn('voiceOff');b.innerHTML='🗣️ 爆發語音：'+(vo?'關':'開')+'<small>關掉時台詞字幕也不顯示</small>';b.classList.toggle('on',!vo);
   var fo=!!g('fxOff');b=btn('fxOff');b.innerHTML='🎬 爆發特寫動畫：'+(fo?'關':'開');b.classList.toggle('on',!fo);
   var lt=g('lite')||'auto';b=btn('lite');b.innerHTML='🚀 流暢模式：'+(LT[lt]||'自動')+'<small>開了特效變少，比較不會卡</small>';b.classList.toggle('on',lt==='on');
-  var f={ok:false,on:false};try{f=host.fs()||f}catch(e){}b=btn('fs');b.innerHTML=f.ok?('⛶ 全螢幕：'+(f.on?'開<small>點一下離開</small>':'關<small>點一下放大</small>')):'⛶ 全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',!!f.on);b.classList.toggle('no',!f.ok)}
+  var f={ok:false,on:false};try{f=host.fs()||f}catch(e){}b=btn('fs');b.innerHTML=f.ok?('⛶ 全螢幕：'+(f.on?'開<small>點一下離開</small>':'關<small>點一下放大</small>')):'⛶ 全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',!!f.on);b.classList.toggle('no',!f.ok);
+  b=btn('autoFs');if(b){var au=autoGet();b.innerHTML=f.ok?('🚪 進入時自動全螢幕：'+(au?'開':'關')+'<small>按「進入大廳」「開始冒險」時放大</small>'):'🚪 進入時自動全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',au&&f.ok);b.classList.toggle('no',!f.ok)}}
  function set(k,v){try{host.set(k,v)}catch(e){}draw()}
  function close(){D.removeEventListener('keydown',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);clearInterval(tm);w.remove();try{host.onClose&&host.onClose()}catch(e){}}
  function key(e){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}}
@@ -47,7 +48,8 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
   if(k==='snd')set('snd',g('snd')===false);else if(k==='voiceOff'||k==='fxOff')set(k,!g(k));
   else if(k==='lite'){var o=['auto','on','off'],c=o.indexOf(g('lite')||'auto');set('lite',o[(c+1)%3])}
-  else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}});
+  else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}
+  else if(k==='autoFs'){if(fs().ok){autoSet(!autoGet());draw()}}});
  [].forEach.call(w.querySelectorAll('.mzs-s input'),function(inp){var k=inp.parentNode.getAttribute('data-s');
   inp.addEventListener('input',function(){set(k,+inp.value)});inp.addEventListener('change',function(){set(k,+inp.value);try{host.test&&host.test(k)}catch(e){}})});
  draw();return {close:close,draw:draw}}
@@ -56,5 +58,13 @@ function topDoc(){try{if(parent!==window&&parent.document)return parent.document
 function fs(){var D=topDoc(),el=D.documentElement;return {ok:!!(el.requestFullscreen||el.webkitRequestFullscreen),on:!!(D.fullscreenElement||D.webkitFullscreenElement)}}
 function fsToggle(){var D=topDoc(),el=D.documentElement,p;try{if(D.fullscreenElement||D.webkitFullscreenElement)p=D.exitFullscreen?D.exitFullscreen():D.webkitExitFullscreen?D.webkitExitFullscreen():0;
  else p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}}
-window.MZSET={open:open,fs:fs,fsToggle:fsToggle};
+/* 進入時自動全螢幕(老師 12-14：試玩網頁連結能預設全螢幕嗎)：瀏覽器規定一定要玩家點一下才能全螢幕，所以掛在「我知道了，進入大廳」「開始冒險」「跟朋友連線」那一下。
+   開關存在這台裝置(預設開)；不支援的裝置(iPhone 的 Safari)什麼都不做、不跳提示；玩家自己離開全螢幕(Esc、手勢、選單)之後，這次瀏覽就不再自動拉回去。 */
+function topLS(k){try{var w=topDoc().defaultView;return w[k]}catch(e){return null}}
+function autoGet(){try{return topLS('localStorage').getItem('mzT_autofs')!=='0'}catch(e){return true}}
+function autoSet(v){try{topLS('localStorage').setItem('mzT_autofs',v?'1':'0')}catch(e){}}
+function autoTry(){try{var f=fs();if(!f.ok||f.on||!autoGet())return false;if(topLS('sessionStorage').getItem('mzT_fs_left')==='1')return false;fsToggle();return true}catch(e){return false}}
+(function(){try{var D=topDoc();if(D.__mzFsW)return;D.__mzFsW=1;var was=!!(D.fullscreenElement||D.webkitFullscreenElement);function ch(){var on=!!(D.fullscreenElement||D.webkitFullscreenElement);if(was&&!on){try{D.defaultView.sessionStorage.setItem('mzT_fs_left','1')}catch(e){}}was=on}
+ D.addEventListener('fullscreenchange',ch);D.addEventListener('webkitfullscreenchange',ch)}catch(e){}})();
+window.MZSET={open:open,fs:fs,fsToggle:fsToggle,autoGet:autoGet,autoSet:autoSet,autoTry:autoTry};
 })();
