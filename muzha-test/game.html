@@ -3978,6 +3978,7 @@ const TASK_OBS=['bAtk','bJump','bGuard','bRoll','bS1','bS2','bBu','bAct','bSit',
 /* ★ 12-14 老師：「有時戰鬥結束會出現奇怪的像是隱形怪不斷地對主角造成傷害又不知道怪在哪」
    戰鬥一結束就清掉所有敵方傷害來源：隊伍身上的中毒／燃燒、鑽在地下的怪(原本逃脫後會一直停在隱形又無敵)、還沒落下的預警。落石改成只有戰鬥中才會掉。 */
 function btClean(){try{S0.team.forEach(t=>{if(!t.st)return;for(const k in t.st){const o=t.st[k];if(o&&o.tick!==undefined&&k!=='regen')delete t.st[k]}});
+  if(S0.fx)S0.fx=S0.fx.filter(f=>f.k!=='spore'&&f.k!=='goo');   /* 地上的孢子雲(會讓人中毒)、黏液(緩速)也一起收掉 */
   S0.ens.forEach(e=>{if(e.burrow>0||e.hidden2){e.burrow=0;e.hidden2=0;if(e.st)delete e.st.invinc;e.act=null;e.castN=null}})}catch(err){_mzErr('btClean',err)}}
 function endBattle(kind){const B=S0.bt;if(!B)return;try{kbEnd(B,kind)}catch(err){_mzErr('kb',err)}if(kind==='esc'&&!S0.wipeP){const a=B.ens.find(e=>e.hp>0&&!e.boss&&!e.hidden);if(a)mobSay(a,'flee',.7)}S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');btClean();
  B.ens.forEach(e=>{if(e.aiC)try{aiChestDrop(e)}catch(_){}e.aiGo=null;if(e.hp>0){e.calm=time+6;e.state='idle';e.awake=0}});
