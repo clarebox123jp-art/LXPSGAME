@@ -58,8 +58,8 @@ var CFG={
   npc:{x:30,y:32.17,s:.85},   /* ★ 12-14 老師：「茶老伯的位置要在低一些貼近桌子上緣」「茶館老伯的尺寸稍微縮小 對齊英雄群的頭部尺寸」——s＝老伯相對英雄小人的倍率(原本 1.05；0.9 → 12-14 再依臉部基準 25 調成 0.85：老伯臉寬(不含斗笠)1.05 倍時約 32 → 0.85 倍約 26)。量圖：英雄小人臉寬約 27～30px、老伯臉寬(耳到耳)在 1.05 倍時約 32px → 0.9 倍時約 27px，和英雄一致。
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
   zooR:[38.5,84,64.5,99],/* ★ 老師 12-14：「小動物只用台灣會在山中出現的寵物，隨機出現1隻。」每次進茶館從這份名單隨機挑 1 隻(圖是荒島現成的 minigame/img/animal_*.webp)。
-     名單：台灣獼猴、石虎、五色鳥、白頭翁、黑冠麻鷺、梅花鹿。沒放的：狗(不是山裡的野生動物)、月輪熊/綠雉/大山椒魚(圖是日本篇的動物)。 */
-  zoo:[['animal_macaque',56,87],['animal_leopardcat',56,87],['animal_barbet',60,92],['animal_bulbul',44,88],['animal_nightheron',44,89],['animal_sikadeer',57,88]]
+     名單：台灣獼猴、石虎、五色鳥、白頭翁、黑冠麻鷺、梅花鹿、校犬小力、台灣藍鵲。沒放的：其他狗、月輪熊/綠雉/大山椒魚(圖是日本篇的動物)。 */
+  zoo:[['animal_macaque',56,87],['animal_leopardcat',56,87],['animal_barbet',60,92],['animal_bulbul',44,88],['animal_nightheron',44,89],['animal_sikadeer',57,88],['../chibi/%E5%B0%8F%E5%8A%9B.webp',56,87],['island_bt_pet_bluemagpie_idle',60,91]]   /* 老師 12-14：「可以，狗? 小力可以。」——狗只放校犬小力(主遊戲的 Q 版圖 chibi/小力.webp)，其他狗不放；「台灣動物還有 台灣藍鵲 石虎」——台灣藍鵲用荒島夥伴的站姿圖 */
 };
 function inR(r,x,y){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
 function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
@@ -203,7 +203,7 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
  h+=occHtml()+sparkHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
- animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url(../minigame/img/'+z[0]+'.webp)';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
+ animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url('+(z[0].indexOf('/')>=0?z[0]:'../minigame/img/'+z[0]+'.webp')+')';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
 function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
