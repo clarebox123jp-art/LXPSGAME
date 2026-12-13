@@ -83873,7 +83873,7 @@ window._showGearSlotPicker = function(heroName, slot){
     + '<button onclick="document.getElementById(\'_hero-gear-picker-modal\').remove()" style="font-size:22px;background:none;border:none;color:#8899bb;cursor:pointer;font-family:inherit;">✕</button></div>'
     + '<div data-lxeq-scroll="1" style="overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 16px 14px;"><div class="_lxps-pick2col">' + cards + '</div></div></div>';   // ★ v5.381.0 兩欄並列
   modal.addEventListener('click', function(ev){ if(ev.target === modal) modal.remove(); });
-  try{ if(typeof window._lxpsPicker2Col === 'function') window._lxpsPicker2Col(modal, 1.5); }catch(_){}   // ★ v5.381.0 加寬＋清單字 ×1.5(game_adv.js 共用)
+  try{ if(typeof window._lxpsPicker2Col === 'function') window._lxpsPicker2Col(modal, (window._lxPhoneLs && window._lxPhoneLs()) ? 1 : 1.5); }catch(_){}   // ★ v5.381.0 加寬＋清單字 ×1.5(game_adv.js 共用)
   modal.setAttribute('data-lxeq-key', heroName + '|' + slot);
   document.body.appendChild(modal);
   try{ if(typeof window._lxEqScrollToCur === 'function') window._lxEqScrollToCur(modal, _keepTop); }catch(_){}   // ★ 老師 12-12:先出現「裝備中」那一件的位置
