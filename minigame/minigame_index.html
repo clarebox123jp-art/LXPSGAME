@@ -11486,7 +11486,43 @@ function poolOf(x){
   return p;
 }
 
+/* ══ ★ 版本關卡(共用檔 ../lxps_vergate.js → window.LXVG;老師 2026-12-13/14「沒按更新並確實更新到最新版就不能進任何遊戲」)══
+   _mgVg.st:'load' 共用檔還在載入 / 'on' 已啟用 / 'off' 沒載到(代碼 H:擋入口、不寫雲端、跳內建「連不到伺服器」視窗並每 10 秒重試;GM 略過或雲端開關快取有效才放行)。
+   mgVgGuard(名稱, 重進函式):回 true = 這次先不要進去(LXVG 會自己跳視窗,確認是最新版後呼叫「重進函式」)。
+     共用檔還在載入時先記住最後一個入口,載好(或確定載不到)再處理,?mode=island / ?mode=art 開機直入也走同一條。
+   mgPlayBusy():15 款經典小遊戲「正在玩」= MG.cur 有值而且 #page-play 顯示中(舊碼讀的 MG.inGame 從來沒有人設定過)。
+   mgCloudBlk():現在不可以寫雲端(= window.mgOutdatedBlocksCloud(),含 LXVG.blocksSave())。 */
+var _mgVg = { st: 'load', q: null };
+function mgVgOn(){ try{ return !!_mgVg && _mgVg.st === 'on' && !!window.LXVG; }catch(e){ return false; } }
+function mgVgGuard(where, proceed){
+  try{
+    if(!_mgVg) return false;
+    if(_mgVg.st === 'on' && window.LXVG && typeof window.LXVG.guard === 'function') return window.LXVG.guard(where, proceed) === true;
+    if(_mgVg.st === 'load'){ _mgVg.q = { w: where, f: proceed }; return true; }
+    if(_mgVg.st === 'off'){   /* ★ 共用檔載不到 ⇒ 不放行(老師:網路不穩寧可不能玩);GM 略過／雲端緊急開關快取有效時才放 */
+      if(mgVgFree()) return false;
+      _mgVg.q = { w: where, f: proceed };
+      try{ if(typeof _mgVg.show === 'function') _mgVg.show(true); }catch(_s){}
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+/* GM 緊急略過(sessionStorage lxvg_bypass,和共用檔同一把)或雲端緊急開關的同站快取(localStorage lxvg_off,6 小時內)有效 ⇒ 不擋 */
+function mgVgFree(){
+  try{ if((+sessionStorage.getItem('lxvg_bypass') || 0) > Date.now()) return true; }catch(e){}
+  try{ var c = JSON.parse(localStorage.getItem('lxvg_off') || 'null'); if(c && c.off === true && c.at && (Date.now() - c.at) < 6 * 3600 * 1000) return true; }catch(e2){}
+  return false;
+}
+function mgVgOffBlock(){ try{ return !!_mgVg && _mgVg.st === 'off' && !mgVgFree(); }catch(e){ return false; } }
+function mgPlayBusy(){
+  try{ var _pp = document.getElementById('page-play'); return !!(MG && MG.cur && _pp && !_pp.classList.contains('hidden')); }catch(e){ return false; }
+}
+function mgCloudBlk(){
+  try{ return typeof window.mgOutdatedBlocksCloud === 'function' && window.mgOutdatedBlocksCloud() === true; }catch(e){ return false; }
+}
 function startGame(x){
+  if(mgVgGuard('game:' + ((x && x.id) || ''), function(){ startGame(x); })) return;   /* ★ 版本關卡:確認是最新版才開始 */
   stopTimer();
   stopEngines();          /* ★ v1.1.0 必要:重玩或換一款遊戲時,上一局的迴圈必須先停 */
   MG.cur = x;
@@ -19503,6 +19539,7 @@ function mgUcMerge(oldUc, qa, pend){
 function mgAccFlush(force){
   if(_mgAccBusy) return;
   if(!MG.fb || !MG.fb.db || !MG.user || !MG.user.uid) return;
+  if(mgCloudBlk()) return;   /* ★ 版本關卡:舊版/查不到版本 ⇒ 先不送,紀錄留在本機暫存(lxps_qacc_pend_),更新後照常補送 */
   var db = MG.fb.db, uid = MG.user.uid, pk = 'lxps_qacc_pend_' + uid, mk = 'lxps_qacc_meta_' + uid;
   var pend = mgAccRead(pk, []); if(!(pend instanceof Array)) pend = [];
   var n = pend.length, wk = mgWeekKey(), ref = db.collection('minigameScores').doc(uid);
@@ -20905,7 +20942,8 @@ function boot(){
       if(btn) btn.classList.remove('hidden');
       /* ★ v1.197.0 老師「遊戲進行中有更新版本時,出現醒目通知在畫面頂部(和大對抗一樣)提醒玩家手動更新」—
          只在真的人在荒島畫面裡(_IS.on)才亮,不在小遊戲大廳/主程式重複提醒(那邊本來就有自己的版本徽章)。 */
-      if(ub && _IS && _IS.on) ub.classList.remove('hidden');
+      if(ub && _IS && _IS.on && !mgVgOn()) ub.classList.remove('hidden');   /* ★ 版本關卡啟用時荒島黃條也收掉(只留 LXVG 視窗) */
+      else if(ub && mgVgOn()) ub.classList.add('hidden');
     }else{
       chip.classList.remove('old'); chip.title = '已是最新版';
       if(nw){ nw.textContent = ''; nw.classList.add('hidden'); }
@@ -20975,7 +21013,9 @@ function boot(){
   };
   window.mgVerNumOf = mgVerNum;
   function mgVerCheck(){
-    window.mgVerFetchLatest(function(v){ if(v){ mgVerMarkOutdated(v); mgVerPaint(v); } });
+    window.mgVerFetchLatest(function(v){ if(v){ mgVerMarkOutdated(v); mgVerPaint(v);
+      try{ if(mgVgOn() && mgVerNum(v) > mgVerNum(MG_VER) && window.LXVG.state().code !== 'D' && window.LXVG.state().code !== 'E') window.LXVG.check('chip'); }catch(_vgK){}   /* ★ 版本關卡:徽章這條路先發現新版 ⇒ 請 LXVG 立刻再查一次 */
+    } });
   }
   /* ★ v1.562.0 舊版本寫入閘門(同主程式 v5.582.0):第一次發現線上有新版起算 15 分鐘緩衝,之後舊程式不准寫雲端
      (荒島改只存這台裝置,換新版後同一座島這台較新會自動補傳),並跳出「請重新整理」。 */
@@ -20984,6 +21024,8 @@ function boot(){
   }
   window.mgVerMarkOutdated = mgVerMarkOutdated;
   window.mgOutdatedBlocksCloud = function(){
+    if(mgVgOffBlock()) return true;   /* ★ 版本檢查程式載不到(代碼 H)⇒ 不寫雲端 */
+    try{ if(mgVgOn() && window.LXVG.blocksSave() === true) return true; }catch(_vgB){}   /* ★ 版本關卡:沒確認是最新版(舊版、查不到伺服器版本)⇒ 不寫雲端 */
     try{
       var at = +window._mgOutdatedAt || 0;
       if(!at || Date.now() - at < 15 * 60 * 1000) return false;
@@ -21007,6 +21049,7 @@ function boot(){
   }
   function mgOutdatedGo(){ try{ window.mgVerReload(); }catch(e){ try{ location.reload(); }catch(_){} } }
   function mgOutdatedAsk(){
+    if(mgVgOn()) return;   /* ★ 版本關卡啟用時由 LXVG 的擋畫面視窗取代,不再出現「等一下再說」小卡 */
     window._mgOutdatedAskAt = Date.now();
     var el = document.createElement('div'); el.id = 'mg-outdated-ask';
     el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(4,10,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;';
@@ -21031,8 +21074,8 @@ function boot(){
           ub._mgOd = 1; ub.style.background = '#ffb36b';
           ub.textContent = '🛡️ 有新版本:進度先存在這台、暫停上傳雲端。點這裡更新(會先存檔,更新後自動補傳)';
         }
-        if(ub && _IS && _IS.on && !mgHardBusyNow()) ub.classList.remove('hidden');
-        if(mgOutdatedIdle() && Date.now() - (+window._mgOutdatedAskAt || 0) > 10 * 60 * 1000) mgOutdatedAsk();
+        if(ub && _IS && _IS.on && !mgHardBusyNow() && !mgVgOn()) ub.classList.remove('hidden');
+        if(!mgVgOn() && mgOutdatedIdle() && Date.now() - (+window._mgOutdatedAskAt || 0) > 10 * 60 * 1000) mgOutdatedAsk();
       }catch(e){}
     };
     window._mgOutdatedNudgeT = setInterval(tick, 4000);
@@ -21164,12 +21207,13 @@ function boot(){
         el = document.getElementById(ids[i]);
         if(el && !el.classList.contains('hidden') && el.offsetParent !== null) return true;
       }
-      if(MG && MG.inGame) return true;
+      if(mgPlayBusy()) return true;   /* ★ 修正:舊碼讀 MG.inGame(從來沒人設定)⇒ 15 款經典小遊戲進行中不算忙;改看 MG.cur + #page-play */
     }catch(e){}
     return mgDrawBusy();
   }
   function mgUpdBar2(show){
     var b = document.getElementById('mg-updbar2');
+    if(mgVgOn()){ if(b) b.style.display = 'none'; return; }   /* ★ 版本關卡啟用時不再出現可以按 × 收掉的黃條 */
     if(!show){ if(b) b.style.display = 'none'; return; }
     if(!b){
       b = document.createElement('div'); b.id = 'mg-updbar2';
@@ -21191,6 +21235,7 @@ function boot(){
   function mgUpdDefer(v){
     if(v) window._mgUpdDefer = v; else if(!window._mgUpdDefer) window._mgUpdDefer = '1';
     try{ if(v && /^v\d/.test(v)) mgVerPaint(v); }catch(_vp){}   /* 版本徽章轉紅、荒島黃條記住線上版號 */
+    if(mgVgOn()){ try{ window.LXVG.check('defer'); }catch(_vgD){} return; }   /* ★ 版本關卡啟用:不排舊的頂部黃條,交給 LXVG(戰鬥/畫圖中不跳,離開後擋畫面) */
     try{ console.warn('[小遊戲更新 v1.465.0] 有新版 ' + (v || '') + ',玩家正在戰鬥/畫圖 ⇒ 不自動重整,離開後在頂部提示'); }catch(e){}
     if(window._mgUpdDeferT) return;
     window._mgUpdDeferT = setInterval(function(){
@@ -21211,7 +21256,7 @@ function boot(){
         el = document.getElementById(ids[i]);
         if(el && !el.classList.contains('hidden') && el.offsetParent !== null) return true;
       }
-      if(MG && MG.inGame) return true;   /* 15 款小遊戲進行中 */
+      if(mgPlayBusy()) return true;   /* 15 款小遊戲進行中(★ 修正:原本讀從沒設定過的 MG.inGame) */
       /* ★★ v1.187.0(老師:「荒島求生玩到一半會突然跳到回到荒島求生…跳出遊戲跑到小遊戲首頁」)★★
          【根因之一就在這支函式】舊版只認 `#isl-battle` 與 `#isl-act` 兩個畫面「忙碌」,
          可是荒島大部分時間都不在那兩個畫面:在大地圖走路、在營地蓋東西、在看物品包/商店/天賦星域……
@@ -21234,6 +21279,9 @@ function boot(){
     return false;
   }
   function mgAutoUpdateBoot(){
+    /* ★ 版本關卡:共用檔還在載入 ⇒ 等它;啟用 ⇒ 不自動重整,改請 LXVG 查版本(學生要自己按更新);沒載到 ⇒ 下面照舊 */
+    if(_mgVg.st === 'load'){ setTimeout(mgAutoUpdateBoot, 400); return; }
+    if(mgVgOn()){ try{ window.LXVG.check('boot'); }catch(_vgC){} return; }
     if(window._mgAutoUpdRan) return; window._mgAutoUpdRan = true;
     window.mgVerFetchLatest(function(v){
       /* ★ v1.591.0(2026-12-08・老師「每次啟動遊戲都要破快取檢查最新版」)開機這次沒查到(網路慢/逾時)⇒ 10 秒、30 秒各再破快取查一次,
@@ -21267,7 +21315,7 @@ function boot(){
           _he = document.getElementById(_hb[_hi]);
           if(_he && !_he.classList.contains('hidden') && _he.offsetParent !== null) _mgHardBusy = true;
         }
-        if(MG && MG.inGame) _mgHardBusy = true;
+        if(mgPlayBusy()) _mgHardBusy = true;   /* ★ 修正:原本讀從沒設定過的 MG.inGame */
       }catch(_hbE){}
       if(mgDrawBusy()) _mgHardBusy = true;   /* ★ v1.465.0 畫圖中(切回前景 60 秒規則也不能打斷) */
       if(_mgHardBusy){ mgUpdDefer(v); return; }   /* ★ v1.465.0 戰鬥/活動/小遊戲/畫圖中 ⇒ 不自動重整,離開後頂部提示讓玩家自己按 */
@@ -21309,6 +21357,7 @@ function boot(){
     if('serviceWorker' in navigator && navigator.serviceWorker.addEventListener){
       navigator.serviceWorker.addEventListener('message', function(ev){
         if(!(ev && ev.data && ev.data.type === 'MG_FORCE_RELOAD')) return;
+        if(mgVgOn()){ try{ window.LXVG.check('sw-reload'); }catch(_vgS){} return; }   /* ★ 版本關卡啟用:不自動重整,由 LXVG 視窗請學生按更新 */
         if(window._mgForceReloaded) return; window._mgForceReloaded = true;
         if(window._mgUpdDefer || mgHardBusyNow()){ window._mgForceReloaded = false; mgUpdDefer(MG._verLatest || ''); return; }   /* ★ v1.465.0 戰鬥/畫圖中(或這一版已延後)⇒ 不自動重整,改頂部提示 */
         if(mgAutoBusy()){ window._mgForceReloaded = false; return; }   /* 戰鬥中不打擾,下次開機自然是新版 */
@@ -21326,6 +21375,184 @@ function boot(){
      「我這台是不是舊的」,而不是「我當初裝了哪一版」。荒島那一格另外讀 isl_installed(＝完整下載當時的版號),
      兩格語意不同、刻意分開。 */
   try{ localStorage.setItem('lxps_mg_local_ver', MG_VER); }catch(e){}
+
+  /* ══ ★★ 版本關卡:小遊戲的設定(共用檔 ../lxps_vergate.js;老師 2026-12-13/14)★★ ══
+     ・共用檔負責:查版本(不吃快取)、原因代碼 A～G、擋畫面視窗、本機紀錄、GM 略過、雲端緊急開關。
+     ・這裡只給小遊戲的設定:怎麼比版本、什麼叫忙、怎麼更新、怎麼回報。入口檢查在 startGame / islEnter / ?mode=art / ?mode=designer(mgVgGuard)。
+     ・共用檔用 MG_VER 當 ?v=(每次換版一定重抓);MG_VER 在這支大 script 裡才有,所以用動態 <script> 載入。
+     ・沒載到(失敗或 12 秒逾時)⇒ _mgVg.st='off':不放行(見下方代碼 H 內建擋畫面);之後載到一樣會啟用。 */
+  function mgVgVis(id){ var e = document.getElementById(id); return !!(e && !e.classList.contains('hidden')); }
+  function mgVgLoggedIn(){ try{ return !!(MG.user && MG.user.uid && MG.fb && MG.fb.db); }catch(e){ return false; } }
+  function mgVgSaveFirst(){
+    try{ if(window.ARTW && window.ARTW.flush) window.ARTW.flush(); }catch(_f1){}
+    try{ if(window.DSGW && window.DSGW.flush) window.DSGW.flush(); }catch(_f2){}
+    try{ if(ISL) islSave(true); }catch(_f3){}            /* 荒島:本機+雲端立刻落地(比照舊的自動更新) */
+    try{ mgAccFlush(true); }catch(_f4){}                 /* 答題紀錄暫存 */
+  }
+  function mgVgCompare(text){
+    var j = JSON.parse(text), v = (j && typeof j === 'object' && typeof j.v === 'string') ? j.v : '';
+    if(!/^v\d+\.\d+\.\d+$/.test(v)) return { state: 'bad', detail: 'no ver in minigame_ver.json', local: MG_VER };
+    /* 小檔忘了同步的保險:這次開機從正式 minigame_sw.js 讀到更新的版號(MG._verLatest)⇒ 以較新的為準 */
+    try{ var k = MG._verLatest; if(k && /^v\d+\.\d+\.\d+$/.test(k) && mgVerNum(k) > mgVerNum(v)) v = k; }catch(_k){}
+    var a = mgVerNum(v), b = mgVerNum(MG_VER);
+    if(a > b){ try{ mgVerMarkOutdated(v); mgVerPaint(v); }catch(_p){} return { state: 'old', local: MG_VER, server: v, sig: v }; }   /* 版本徽章一起轉紅 */
+    if(a < b) return { state: 'ahead', local: MG_VER, server: v, sig: v };
+    return { state: 'ok', local: MG_VER, server: v, sig: v };
+  }
+  function mgVgReport(rows, meta){
+    return new Promise(function(res){
+      try{
+        if(!mgVgLoggedIn()) return res(false);
+        var cnt = {}, i, r; for(i = 0; i < rows.length; i++){ r = rows[i]; cnt[r.c] = (cnt[r.c] | 0) + ((r.n | 0) || 1); }
+        var id = 'vg_' + meta.dev + '_' + Date.now();
+        var sum = Object.keys(cnt).sort().map(function(k){ return k + '×' + cnt[k]; }).join(' ');
+        MG.fb.db.collection('bugReports').doc(id).set({   /* 不寫信箱等個資,只有 uid 與隨機裝置代號 */
+          id: id, uid: MG.user.uid, page: 'vergate', auto: true, categories: ['vergate'], timestamp: Date.now(),
+          version: MG_VER, dev: meta.dev, ua: meta.ua, kind: meta.kind, manual: meta.manual === true,
+          codes: cnt, rows: rows.slice(-40),
+          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum,
+          _userText: meta.manual ? '(學生在更新視窗按了「回報給老師」)' : ''
+        }).then(function(){ res(true); }, function(){ res(false); });
+      }catch(_){ res(false); }
+    });
+  }
+  function mgVgInit(){
+    var LX = window.LXVG;
+    if(!LX || typeof LX.init !== 'function') return false;
+    return LX.init({
+      kind: 'mg', verUrl: 'minigame_ver.json', probeUrl: '../version.json',
+      localVer: function(){ return MG_VER; },
+      compare: mgVgCompare,
+      busy: function(){ return mgHardBusyNow(); },   /* 荒島戰鬥/活動、創藝/設計師畫圖中、經典小遊戲進行中 ⇒ 不打斷 */
+      isHome: function(){   /* 小遊戲大廳:不在荒島、不在畫室、不在經典小遊戲(含結算頁)裡 */
+        try{
+          if(_IS && _IS.on) return false;
+          var c = document.documentElement.classList;
+          if(c.contains('art-mode') || c.contains('dsg-mode')) return false;
+          if(mgVgVis('page-play') || mgVgVis('page-result')) return false;
+          return true;
+        }catch(e){ return true; }
+      },
+      isAdmin: function(){ try{ return mgIsAdmin(MG.user) === true; }catch(e){ return false; } },
+      loggedIn: mgVgLoggedIn,
+      saveFirst: mgVgSaveFirst,
+      doUpdate: function(){
+        mgVgSaveFirst();
+        setTimeout(function(){ try{ window.mgVerReload(); }catch(e){ try{ location.reload(); }catch(_){} } }, 400);
+      },
+      report: mgVgReport,
+      alert: function(code, row){
+        try{ if(mgVgLoggedIn()) mgPolAlert('vergate_' + code, 'blocked', '版本關卡 ' + code + ' ' + row.ua + ' 本機 ' + row.l + ' 伺服器 ' + (row.s || '查不到') + ' ' + (row.x || ''), { vg: row }); }catch(_){}
+      },
+      cloudSwitch: function(){
+        try{
+          if(!mgVgLoggedIn()) return null;
+          return MG.fb.db.collection('gameConfig').doc('verGate').get().then(function(s){ var d = (s && s.exists) ? (s.data() || {}) : {}; return { off: d.off === true }; }, function(){ return null; });
+        }catch(_){ return null; }
+      }
+    }) === true;
+  }
+  /* ── 代碼 H:共用檔 lxps_vergate.js 載不到(失敗或 12 秒逾時)時的內建擋畫面(老師裁定:網路不穩寧可不能玩)──
+     戰鬥/畫圖/經典小遊戲進行中先不跳,不忙了再跳;每 10 秒自動重載共用檔,載到就關掉並照常啟用。 */
+  function mgVgOffTime(){ var d = new Date(), p2 = function(x){ return (x < 10 ? '0' : '') + x; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function mgVgOffHide(){ var o = document.getElementById('mgvg-off'); if(o) o.style.display = 'none'; }
+  function mgVgOffShow(force){
+    try{
+      if(_mgVg.st !== 'off' || mgVgFree()){ mgVgOffHide(); return; }
+      if(!force && mgHardBusyNow()) return;   /* 戰鬥/畫圖/小遊戲進行中:先不跳 */
+      if(!document.body) return;
+      var o = document.getElementById('mgvg-off'), btn, gm;
+      if(!o){
+        o = document.createElement('div'); o.id = 'mgvg-off';
+        o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+        o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;background:rgba(4,10,22,0.95);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;';
+        o.innerHTML = '<div style="box-sizing:border-box;background:linear-gradient(160deg,#10143a,#080c20);border:3px solid #ffcc44;border-radius:20px;padding:clamp(12px,3vmin,30px) clamp(14px,4vmin,40px);width:min(600px,96vw);max-height:96vh;overflow:auto;text-align:center;color:#fff;box-shadow:0 0 50px rgba(255,200,80,0.35);">'
+          + '<div style="font-size:clamp(34px,8vmin,64px);line-height:1;">📶</div>'
+          + '<div style="font-size:clamp(22px,4.6vmin,36px);font-weight:900;color:#ffcc44;margin-top:6px;line-height:1.25;">連不到伺服器</div>'
+          + '<div style="font-size:clamp(16px,2.9vmin,23px);line-height:1.55;margin-top:8px;color:#e8ecff;">版本檢查程式載不到。<br>請檢查網路後按「重試」。</div>'
+          + '<div style="font-size:clamp(14px,2.3vmin,18px);line-height:1.45;margin-top:8px;color:#ffe9a8;font-weight:700;">為了保護你的存檔,連上網路並更新到最新版才能玩。</div>'
+          + '<div style="margin-top:12px;"><button id="mgvg-off-btn" type="button" style="padding:clamp(10px,2.2vmin,18px) clamp(22px,5vmin,48px);font-size:clamp(20px,3.8vmin,30px);font-weight:900;background:linear-gradient(135deg,#ffcc44,#ff9944);border:none;color:#1a1400;border-radius:14px;cursor:pointer;font-family:inherit;min-width:min(260px,70vw);">🔁 重試</button></div>'
+          + '<div style="font-size:clamp(13px,2.1vmin,17px);color:#9fb0d8;margin-top:8px;">每 10 秒會自動再試一次</div>'
+          + '<button id="mgvg-off-gm" type="button" style="display:none;margin-top:6px;padding:6px 14px;font-size:clamp(13px,2vmin,16px);font-weight:700;background:transparent;border:1px dashed #8a93b8;color:#b8c2e6;border-radius:10px;cursor:pointer;font-family:inherit;">🔧 GM 緊急略過(30 分鐘)</button>'
+          + '<div id="mgvg-off-code" style="font-size:clamp(12px,1.9vmin,15px);color:#8f9cc4;margin-top:8px;line-height:1.4;word-break:break-all;"></div>'
+          + '</div>';
+        ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'wheel'].forEach(function(ev){
+          o.addEventListener(ev, function(e){ try{ e.stopPropagation(); }catch(_){} }, false);
+        });
+        document.body.appendChild(o);
+        document.getElementById('mgvg-off-btn').addEventListener('click', function(){
+          var b2 = document.getElementById('mgvg-off-btn'); if(b2.disabled) return;
+          b2.disabled = true; b2.style.opacity = '0.7'; b2.textContent = '⏳ 檢查中…';
+          mgVgLoad(true);
+          setTimeout(function(){ try{ b2.disabled = false; b2.style.opacity = '1'; b2.textContent = '🔁 重試'; var c2 = document.getElementById('mgvg-off-code'); if(c2) c2.textContent = '代碼 H・小遊戲・本機 ' + MG_VER + '・' + mgVgOffTime(); }catch(_){} }, 4000);
+        }, false);
+        document.getElementById('mgvg-off-gm').addEventListener('click', function(){
+          var adm = false; try{ adm = mgIsAdmin(MG.user) === true; }catch(_){}
+          if(!adm) return;
+          try{ sessionStorage.setItem('lxvg_bypass', String(Date.now() + 30 * 60 * 1000)); }catch(_){}
+          mgVgOffHide();
+          var q2 = _mgVg.q; _mgVg.q = null; if(q2 && typeof q2.f === 'function'){ try{ q2.f(); }catch(_){} }
+        }, false);
+      }
+      gm = document.getElementById('mgvg-off-gm');
+      if(gm){ var adm2 = false; try{ adm2 = mgIsAdmin(MG.user) === true; }catch(_){} gm.style.display = adm2 ? '' : 'none'; }
+      if(o.style.display === 'none' || !o._mgShown){ o._mgShown = 1; var cd = document.getElementById('mgvg-off-code'); if(cd) cd.textContent = '代碼 H・小遊戲・本機 ' + MG_VER + '・' + mgVgOffTime(); }
+      o.style.display = 'flex';
+    }catch(e){}
+  }
+  _mgVg.show = mgVgOffShow;
+  function mgVgOffStart(){
+    if(_mgVg.offT) return;
+    var n = 0;
+    _mgVg.offT = setInterval(function(){
+      try{
+        if(_mgVg.st !== 'off'){ clearInterval(_mgVg.offT); _mgVg.offT = null; mgVgOffHide(); return; }
+        n++;
+        mgVgOffShow(false);                 /* 不忙了才補跳;略過/開關有效就收起 */
+        if(n % 5 === 0) mgVgLoad(true);     /* 每 10 秒自動重載共用檔 */
+      }catch(e){}
+    }, 2000);
+    mgVgOffShow(false);
+  }
+  function mgVgSettle(ok){
+    var was = _mgVg.st, q;
+    if(ok){
+      if(was === 'on') return;
+      try{ ok = mgVgInit(); }catch(_i){ ok = false; }
+    }
+    if(ok){
+      _mgVg.st = 'on';
+      try{ if(_mgVg.offT){ clearInterval(_mgVg.offT); _mgVg.offT = null; } mgVgOffHide(); }catch(_o){}
+      try{ mgUpdBar2(false); var _a = document.getElementById('mg-outdated-ask'); if(_a && _a.parentNode) _a.parentNode.removeChild(_a);
+        var _ub = document.getElementById('isl-updatebar'); if(_ub) _ub.classList.add('hidden'); }catch(_h){}   /* 舊提示讓位(含荒島黃條) */
+      q = _mgVg.q; _mgVg.q = null;
+      if(q && typeof q.f === 'function'){   /* 載入期間/被擋期間按下(或開機直入)的那個入口:現在才處理 */
+        try{ if(window.LXVG.guard(q.w, q.f) === true) return; }catch(_g){}
+        try{ q.f(); }catch(_p){}
+      }
+      return;
+    }
+    if(was === 'on') return;
+    if(was === 'load'){ try{ console.warn('[版本關卡] lxps_vergate.js 沒載到 ⇒ 代碼 H:擋入口、不寫雲端,每 10 秒重試'); }catch(_w){} }
+    _mgVg.st = 'off';   /* 入口(_mgVg.q)先留著,載到之後再處理 */
+    mgVgOffStart();
+    if(_mgVg.q) mgVgOffShow(true);   /* 已經有人按了入口(或開機直入)⇒ 立刻跳 */
+  }
+  function mgVgLoad(retry){
+    try{
+      if(window.LXVG && typeof window.LXVG.init === 'function'){ mgVgSettle(true); return; }
+      if(_mgVg.loading && (Date.now() - _mgVg.loading) < 12000) return;   /* 上一次還在載 */
+      _mgVg.loading = Date.now();
+      var s = document.createElement('script'), fin = false;
+      var done = function(ok){ if(fin) return; fin = true; _mgVg.loading = 0; mgVgSettle(ok); };
+      s.src = '../lxps_vergate.js?v=' + encodeURIComponent(MG_VER) + (retry ? '&_r=' + Date.now() : '');
+      s.onload = function(){ fin = false; done(!!(window.LXVG && typeof window.LXVG.init === 'function')); };   /* 逾時之後才載到也照樣啟用 */
+      s.onerror = function(){ done(false); };
+      (document.head || document.documentElement).appendChild(s);
+      setTimeout(function(){ done(false); }, 12000);
+    }catch(e){ _mgVg.loading = 0; mgVgSettle(false); }
+  }
+  mgVgLoad(false);
 
   mgVerPaint(null);
   setTimeout(mgVerCheck, 3000);
@@ -25401,6 +25628,7 @@ window.islMarkUrlMode = function(on){
   }catch(e){}
 };
 window.islEnter = function(){
+  if(mgVgGuard('island', function(){ try{ window.islEnter(); }catch(_vgE){} })) return;   /* ★ 版本關卡:確認是最新版才進荒島(大廳按鈕、?mode=island 直入、閘門放行後自動進場都走這裡) */
   try{ islRealSync(); }catch(_rs){}   /* ★ 荒島十分鐘第一批⑤ 真實日期 */
   /* ★ 夜間監督 sup/art-20261208:創藝/設計師模式開機沒載荒島資料表 ⇒ 先補載,載好再進(只補一次,失敗照舊跳「資料檔沒載到」) */
   if(!window.ISL_DB && window._MG_ISLDB_SKIP && window.mgLoadIslDb && !window._mgIslDbLazyTried){ window._mgIslDbLazyTried = 1; window.mgLoadIslDb(function(){ window.islEnter(); }); return; }
@@ -25661,6 +25889,7 @@ window.MG_CSYNC = function(o){
       try{ ref.putString(JSON.stringify(C.M), 'raw', { contentType: 'application/json', customMetadata: { mgv: String(MYV) } }).then(function(sn){ try{ window.MG_CLK_LEARN(sn, _t0); }catch(_){} if(uid() === u) piPrune(_snap); end(true); },
         function(e){ if(why(e) === 'rules'){ C.deny = true; C.old = true; } /* ★ v1.639.0 Storage 規則擋下(版本太舊)⇒ 這頁一直提醒重新整理 */ end(false); }); }catch(e){ end(false); } }
     if(!C.mOk || !C.M || u !== C.M.uid || !ok()){ end(false); return; }
+    if(mgCloudBlk()){ C.mPend = true; end(false); return; }   /* ★ 版本關卡:舊版/查不到版本 ⇒ 不改雲端清單(記成待寫,之後同步/切背景時再送) */
     try{ ref = s.ref(base() + '/_sync.json');
       fetchJson(ref).then(function(m){ go(m); }, function(e){ if(isNF(e)) go(null); else end(false); }); }catch(e){ end(false); } }
   /* ★ v1.574.0(2026-12-07・老師「創藝工坊全修」)上傳/刪除後 300ms 內合併成一次寫目錄(原本 2.5 秒,iPad 切背景計時器會停、App 被滑掉就沒寫);
@@ -25671,6 +25900,7 @@ window.MG_CSYNC = function(o){
   /* 上傳一件(app 存檔時呼叫;t = 這一版的時間) */
   function up(s, rec, cb){ var u = uid(), t = +o.recT(rec) || now(), body;
     if(!ok() || !rec || (rec.uid && rec.uid !== u)){ if(cb) cb(false); return; }
+    if(mgCloudBlk()){ if(cb) cb(false, { code: 'vg-blocked' }); return; }   /* ★ 版本關卡:舊版/查不到版本 ⇒ 不上傳;作品仍在這台(本機),更新後下一次同步自動補傳(和連不上雲端同一條路) */
     try{ var _out = o.recOut ? o.recOut(rec) : rec; if(_out && _out.fmt == null){ var _c = {}, _k; for(_k in _out){ if(_out.hasOwnProperty(_k)) _c[_k] = _out[_k]; } _c.fmt = FMT; _out = _c; } body = JSON.stringify(_out); }catch(e){ if(cb) cb(false); return; }   /* ★ v1.613.0 雲端作品加存檔格式版本 fmt(以後轉 App/改格式可以辨認、搬移) */
     var _t0 = Date.now(); try{ s.ref(base() + '/' + rec.id + '.json').putString(body, 'raw', { contentType: 'application/json', customMetadata: { t: String(t) } }).then(function(sn){
         try{ window.MG_CLK_LEARN(sn, _t0); }catch(_){}   /* ★ v1.613.0 順便校正平板時鐘 */   /* ★ v1.589.0 附作品時間,別台打開前可只看 metadata 判斷本體是不是比較新 */
@@ -25799,6 +26029,7 @@ window.MG_CSYNC = function(o){
       dn = Math.floor((ts - d.getTimezoneOffset() * 60000) / 86400000); return { key: key, slot: '_day' + (((dn % 7) + 7) % 7) }; }
   function daySnap(s){
     if(!s || !C.mOk || !C.M || !ok() || C.dayBusy) return; var u = uid(); if(C.M.uid !== u) return;
+    if(mgCloudBlk()) return;   /* ★ 版本關卡:舊版不寫每日備份(今天的記號沒寫,更新後會補) */
     var t = now(), ds = daySlot(t), lk = o.pfx + '_daysnap_' + u, ex = null, n = 0, k;
     if(lg(lk) === String(ds.key)) return;
     for(k in C.M.idx){ if(C.M.idx.hasOwnProperty(k)) n++; }
@@ -25933,7 +26164,7 @@ try{
         if(!started && document.readyState !== 'loading' && (MG.user || window._mgAuthKnown || n > 120)){
           started = true; clearInterval(t);
           loadScript('minigame_art_db.js?v=' + ART_FILE_VER).then(function(){ return loadScript('minigame_paintkit.js?v=' + ART_FILE_VER).then(null, function(){}); }).then(function(){ return loadScript('minigame_art.js?v=' + ART_FILE_VER); })   /* ★ v1.437.0 共用繪圖工具包(油漆桶/變形狀/剪刀/變形/環形選色器);載不到只少這些功能 */
-            .then(function(){ if(window.ARTW) window.ARTW.enter(); else throw new Error('ARTW missing'); })
+            .then(function(){ if(!window.ARTW) throw new Error('ARTW missing'); var _vgArt = function(){ if(mgVgGuard('art', _vgArt)) return; window.ARTW.enter(); }; _vgArt(); })   /* ★ 版本關卡:確認是最新版才進創藝工坊 */
             ['catch'](function(){ try{ if(window.islDirectVeilOff) window.islDirectVeilOff(); }catch(_){} toast('🎨 創藝工坊載入失敗,請檢查網路後重新整理'); });
         } else if(n === 15){
           try{ var _d = document.querySelector('#isl-direct-veil .msg'); if(_d) _d.textContent = '正在進入創藝工坊…(等待登入)'; }catch(_){}
@@ -25970,7 +26201,7 @@ try{
           loadScript('minigame_art_db.js?v=' + ART_FILE_VER).then(null, function(){})   /* ★ v1.431.0 設計師解鎖要讀創藝工坊關卡表 ART_DB.dsgUnlock(載不到時設計師顯示「讀不到進度」) */
             .then(function(){ return loadScript('minigame_paintkit.js?v=' + ART_FILE_VER).then(null, function(){}); })   /* ★ v1.437.0 共用繪圖工具包 */
             .then(function(){ return loadScript('minigame_designer_db.js?v=' + DSG_FILE_VER); }).then(function(){ return loadScript('minigame_designer.js?v=' + DSG_FILE_VER); })
-            .then(function(){ if(window.DSGW) window.DSGW.enter(); else throw new Error('DSGW missing'); })
+            .then(function(){ if(!window.DSGW) throw new Error('DSGW missing'); var _vgDsg = function(){ if(mgVgGuard('designer', _vgDsg)) return; window.DSGW.enter(); }; _vgDsg(); })   /* ★ 版本關卡:確認是最新版才進美術設計師 */
             ['catch'](function(){ try{ if(window.islDirectVeilOff) window.islDirectVeilOff(); }catch(_){} toast('🎨 美術設計師工作室載入失敗,請檢查網路後重新整理'); });
         } else if(n === 15){
           try{ var _d = document.querySelector('#isl-direct-veil .msg'); if(_d) _d.textContent = '正在進入美術設計師工作室…(等待登入)'; }catch(_){}

@@ -1768,6 +1768,8 @@ window._LXPS_RAW_BASE = 'https://raw.githubusercontent.com/clarebox123jp-art/LXP
 <script>document.write('<script src="' + window._lxpsFileSrc('lxsfx2.js') + '" onerror="console.warn(\'[lxsfx2.js] 載入失敗,技能音效改用原本的合成音\');"><\/script>');</script>
 <!-- ★ v5.576.0 GM 版面調整(Ctrl+U / 影音設定選單;ui_layout.js)— 載入失敗只是 GM 不能調版面、學生端不套用調整,遊戲其餘正常 -->
 <script>document.write('<script src="' + window._lxpsFileSrc('ui_layout.js') + '" onerror="console.warn(\'[ui_layout.js] 載入失敗,版面調整暫停\');"><\/script>');</script>
+<!-- ★ 版本關卡共用檔(主遊戲/小遊戲/迷宮共用;網址帶 index.html 的版號 ⇒ 每次換版一定重抓) -->
+<script>document.write('<script src="lxps_vergate.js?v=' + String((window._LXPS_FILE_VERSIONS && (window._LXPS_FILE_VERSIONS['lxps_vergate.js'] || window._LXPS_FILE_VERSIONS['index.html'])) || '').replace(/[^\w.-]/g, '') + '" onerror="console.warn(\'[lxps_vergate.js] 載入失敗,沿用舊的自動更新\');"><\/script>');</script>
 <!-- ★ v4.55.0(2026-07-17)— 主角捏臉系統 Phase 1:avatar_db.js(部件庫+渲染器+面板+名片;載入失敗不影響遊戲其餘功能) -->
 <script>document.write('<script src="' + window._lxpsFileSrc('avatar_db.js') + '" onerror="console.warn(\'[avatar_db.js] 載入失敗,主角造型功能暫停,遊戲其餘部分正常\');"><\/script>');</script>
 <!-- ★ v3.13.14(2026-06-02) — 鬥技場核心模組 arena.js -->
@@ -3888,6 +3890,113 @@ window._lxpsBootUpdLine = function(txt, color){
     el.textContent = txt || '';
   }catch(_){}
 };
+/* ═══════════════════════════════════════════════════════════════════════════
+ * ★★ 版本關卡(lxps_vergate.js;老師 2026-12-13/14「強制更新視窗出現在遊戲首頁,沒更新到最新版就無法進入任何遊戲」
+ *    「網路不穩寧可不能玩,也不要玩到舊快取、污染的存檔」)★★
+ *   ・共用檔負責:查版本(不吃快取)、原因代碼 A～G、擋畫面視窗、本機紀錄、GM 略過、雲端緊急開關。
+ *   ・這裡只給主遊戲的設定:怎麼比版本、什麼叫忙、怎麼更新、怎麼回報、哪些入口要檢查。
+ *   ・共用檔沒載到(LXVG 不存在)⇒ 退回原本的 v5.379.0 自動更新機制,不會整個壞掉。
+ * ═══════════════════════════════════════════════════════════════════════════ */
+(function _lxpsVerGateMain(){
+  if(!window.LXVG || typeof window.LXVG.init !== 'function'){ try{ console.warn('[版本關卡] lxps_vergate.js 沒載到 ⇒ 沿用舊的自動更新'); }catch(_){} return; }
+  var LX = window.LXVG;
+  function loggedIn(){ try{ return !!window._gUserId && window._lxpsLoggedInThisSession === true; }catch(_){ return false; } }
+  function vis(id){ var e = document.getElementById(id), cs; if(!e) return false; try{ cs = window.getComputedStyle(e); if(cs.display === 'none' || cs.visibility === 'hidden') return false; }catch(_){} return (e.offsetWidth > 0 || e.offsetHeight > 0); }
+  function compare(text){
+    var j = JSON.parse(text), t = (j && typeof j === 'object' && j.files && typeof j.files === 'object') ? j.files : j;
+    var loc = window._LXPS_FILE_VERSIONS || {}, mine = String(window._GAME_LOADED_VERSION || loc['index.html'] || '');
+    if(!t || typeof t !== 'object' || typeof t['index.html'] !== 'string' || LX.verCmp(t['index.html'], 'v0.0.1') === null) return { state: 'bad', detail: 'no index.html ver', local: mine };
+    var old = [], n = 0;
+    Object.keys(t).forEach(function(f){
+      if(f.charAt(0) === '_' || typeof t[f] !== 'string' || !loc[f]) return;
+      n++;
+      if(LX.verCmp(t[f], loc[f]) > 0) old.push(f);
+    });
+    var sig = Object.keys(t).sort().map(function(k){ return k + '=' + t[k]; }).join('|');
+    if(n < 3) return { state: 'bad', detail: 'too few files:' + n, local: mine, server: t['index.html'] };
+    if(old.length) return { state: 'old', local: mine, server: t['index.html'], sig: sig, detail: old.slice(0, 3).join(',') + (old.length > 3 ? '…' + old.length : '') };
+    if(LX.verCmp(t['index.html'], loc['index.html'] || mine) < 0) return { state: 'ahead', local: mine, server: t['index.html'], sig: sig };
+    return { state: 'ok', local: mine, server: t['index.html'], sig: sig };
+  }
+  function busy(){
+    try{
+      if(window.location && /[?&]gmtool=1/.test(location.search || '')) return false;
+      var b = (typeof window._lxpsForceUpdBusy === 'function') ? window._lxpsForceUpdBusy() : '';
+      return !!b && b !== 'hidden';
+    }catch(_){ return false; }
+  }
+  function report(rows, meta){
+    return new Promise(function(res){
+      try{
+        var F = window._fbFns, db = window._fbDb;
+        if(!loggedIn() || !F || !db || typeof F.setDoc !== 'function' || typeof F.doc !== 'function') return res(false);
+        var cnt = {}; rows.forEach(function(r){ cnt[r.c] = (cnt[r.c] | 0) + (r.n | 0 || 1); });
+        var id = 'vg_' + meta.dev + '_' + Date.now();
+        var sum = Object.keys(cnt).sort().map(function(k){ return k + '×' + cnt[k]; }).join(' ');
+        F.setDoc(F.doc(db, 'bugReports', id), {
+          id: id, uid: window._gUserId, page: 'vergate', auto: true, categories: ['vergate'], timestamp: Date.now(),
+          version: String(window._GAME_LOADED_VERSION || ''), dev: meta.dev, ua: meta.ua, kind: meta.kind, manual: meta.manual === true,
+          codes: cnt, rows: rows.slice(-40),
+          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum,
+          _userText: meta.manual ? '(學生在更新視窗按了「回報給老師」)' : ''
+        }).then(function(){ res(true); }, function(){ res(false); });
+      }catch(_){ res(false); }
+    });
+  }
+  LX.init({
+    kind: 'main', verUrl: 'version.json', probeUrl: 'minigame/minigame_ver.json',
+    localVer: function(){ return String(window._GAME_LOADED_VERSION || ''); },
+    compare: compare, busy: busy, loggedIn: loggedIn,
+    isHome: function(){ return !vis('adventure-overlay') && !vis('summon-overlay'); },
+    isAdmin: function(){ try{ return typeof window._isAdminUser === 'function' && window._isAdminUser() === true; }catch(_){ return false; } },
+    saveFirst: function(){ try{ if(loggedIn() && window._progressLoaded === true && typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave())['catch'](function(){}); }catch(_){} },
+    doUpdate: function(){
+      try{ if(loggedIn() && vis('adventure-overlay')) localStorage.setItem('lxps_entry_after_update', JSON.stringify({ k: 'adv', t: Date.now() })); }catch(_){}
+      if(loggedIn() && typeof window._lxpsSyncThenHardRefresh === 'function'){ window._lxpsSyncRefreshInFlight = false; window._lxpsSyncThenHardRefresh('vergate_click'); }
+      else if(typeof window._hardRefreshForPWAUpdate === 'function') window._hardRefreshForPWAUpdate();
+      else { var u = new URL(location.href); u.searchParams.set('_hardRefresh', String(Date.now())); location.replace(u.toString()); }
+    },
+    report: report,
+    alert: function(code, row){
+      try{ if(loggedIn() && typeof window._lxpsPolAlert === 'function') window._lxpsPolAlert('vergate_' + code, { verdict: 'blocked', sum: '版本關卡 ' + code + ' ' + row.ua + ' 本機 ' + row.l + ' 伺服器 ' + (row.s || '查不到') + ' ' + (row.x || ''), ev: { vg: row } }); }catch(_){}
+    },
+    cloudSwitch: function(){
+      try{
+        var F = window._fbFns, db = window._fbDb;
+        if(!loggedIn() || !F || !db || typeof F.getDoc !== 'function') return null;
+        return F.getDoc(F.doc(db, 'gameConfig', 'verGate')).then(function(s){ var d = (s && s.exists && s.exists()) ? (s.data() || {}) : {}; return { off: d.off === true }; }, function(){ return null; });
+      }catch(_){ return null; }
+    }
+  });
+  /* ── 入口檢查①:按到遊戲入口的那一下(擷取階段,比按鈕自己的 onclick 早)── */
+  var ENTRY_SEL = '#adventure-btn,#livequiz-btn,#minigame-btn,#island-btn,#art-btn,#adv-start-game-btn,#summon-1x-btn,#summon-10x-btn,#adv-worldboss-stage,#king-challenge-float-btn,[onclick*="_arenaStartFromMenu"],[onclick*="openSummonOverlay"],[onclick*="_mzOpen"]';
+  document.addEventListener('click', function(ev){
+    try{
+      if(ev._lxvgPass) return;
+      var t = ev.target, hit = (t && t.closest) ? t.closest(ENTRY_SEL) : null;
+      if(!hit || LX.pass()) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      LX.guard('click:' + (hit.id || 'entry'), function(){ try{ hit.click(); }catch(_){} });
+    }catch(_){}
+  }, true);
+  /* ── 入口檢查②:進遊戲的函式本身也查(從別的路徑進來一樣擋)── */
+  var FN = ['startAdventureGame', 'doSummon', 'openSummonOverlay', '_arenaStartFromMenu', '_lqOpen', '_mzOpen', '_kingShowEntryPopup'];
+  function wrapAll(){
+    FN.forEach(function(n){
+      try{
+        var o = window[n];
+        if(typeof o !== 'function' || o._lxvg) return;
+        var w = function(){
+          var self = this, args = arguments;
+          if(LX.guard('fn:' + n, function(){ try{ o.apply(self, args); }catch(_){} })) return;
+          return o.apply(self, args);
+        };
+        w._lxvg = 1; window[n] = w;
+      }catch(_){}
+    });
+  }
+  wrapAll(); window.addEventListener('load', wrapAll); setInterval(wrapAll, 2000);   /* 模組是後載的,函式出現(或被後載的檔案重新定義)就補包 */
+})();
 (function _lxpsForceUpdate(){
   var S = { sig: null, label: '', timer: null, notBefore: 0, loginWait: 0, firing: false, lastBusy: '' };
   function vis(id){
@@ -3922,6 +4031,8 @@ window._lxpsBootUpdLine = function(txt, color){
   function stop(){ if(S.timer){ clearInterval(S.timer); S.timer = null; } }
   function fire(){
     if(S.firing) return;
+    /* ★ 版本關卡在 ⇒ 不再自動重整,交給「請按這裡更新」視窗(學生主動按) */
+    if(window.LXVG && window.LXVG.state){ stop(); S.sig = null; try{ window.LXVG.check('force-upd'); }catch(_){} return; }
     if(typeof window._lxpsEntryUpdAllow === 'function' && !window._lxpsEntryUpdAllow('boot', S.sig)){
       S.sig = null;
       try{ if(window._lxpsInAdventureNow && window._lxpsInAdventureNow()){ window._updateNotifiedToUser = false; window._notifyVersionUpdateToUser(window._latestDetectedVersion || S.label); } }catch(_){}
@@ -3957,6 +4068,7 @@ window._lxpsBootUpdLine = function(txt, color){
      沒碰到這些模式(例如人在首頁、關卡選擇頁閒著)維持原本的自動更新。 */
   var MODE_BUSY = { battle: 1, worldboss: 1, 'live-quiz': 1, summon: 1 };
   function deferToBar(){
+    if(window.LXVG && window.LXVG.state){ stop(); S.sig = null; S.modeHit = false; try{ window.LXVG.check('after-battle'); }catch(_){} return; }   /* ★ 版本關卡:戰鬥結束改跳擋畫面視窗 */
     stop(); S.deferSig = S.sig; S.sig = null; S.modeHit = false;
     try{ console.log('[v5.453.0 更新] 玩家剛離開戰鬥/活動 ⇒ 不自動重整,改亮頂部更新通知由玩家自己按'); }catch(_){}
     try{ window._lxpsUpdBarSticky = true; window._updateNotifiedToUser = false; window._notifyVersionUpdateToUser(window._latestDetectedVersion || S.label); }catch(_){}
@@ -3989,6 +4101,7 @@ window._lxpsBootUpdLine = function(txt, color){
 })();
 (function _lxpsBootVersionGate(){
   try{
+    if(window.LXVG && window.LXVG.state){ window._lxpsBootVerCheck = 'vergate'; return; }   /* ★ 版本關卡接手:不自動重整,由學生按「按這裡更新」 */
     if(typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try{
       var _rd = parseInt(sessionStorage.getItem('lxps_pending_redirect_session') || '0', 10) || 0;
@@ -11105,6 +11218,13 @@ window._lxpsMarkOutdated = function(label){
 };
 window._lxpsOutdatedBlocksSave = function(where){
   try{
+    /* ★ 版本關卡(老師 12-14「版本沒確認是最新之前不寫雲端存檔」):沒確認是最新 ⇒ 不寫;「先存檔再更新」那一次放行 */
+    try{
+      if(window.LXVG && window.LXVG.blocksSave && window.LXVG.blocksSave()){
+        var _srV = window._lxpsSyncRefreshInFlight;
+        if(!(_srV && (_srV === true || (Date.now() - (+_srV || 0)) < 20000))) return true;
+      }
+    }catch(_){}
     var at = +window._lxpsOutdatedAt || 0;
     if(!at) return false;
     if(Date.now() - at < (+window._LXPS_OUTDATED_GRACE_MS || 900000)) return false;
