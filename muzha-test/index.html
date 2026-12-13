@@ -95,6 +95,8 @@ body.lyA #lyA{display:block}
 /* ============ 首頁的錯誤回報 ============ */
 #lyA .bugB{position:absolute;right:22px;top:18px;height:52px;padding:0 20px;border-radius:99px;font-size:22px;font-weight:800;color:#ffe9e9;background:rgba(70,16,24,.85);border:2px solid #ff9aa8}
 #lyA .bugB:active{transform:translateY(2px)}
+#lyA .setB{position:absolute;right:210px;top:18px;height:52px;min-width:52px;padding:0 14px;border-radius:99px;font-size:24px;font-weight:800;color:#fff;background:rgba(20,40,66,.88);border:2px solid #9fd0ff}
+#lyA .setB:active{transform:translateY(2px)}
 #tvN{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,15,10,.8);align-items:center;justify-content:center;padding:10px}
 #tvN.on{display:flex}
 #tvN .bx{width:min(640px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
@@ -144,6 +146,7 @@ body.portrait #rot{display:flex}
       <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 <span class="hn">146</span> 位英雄・打 BOSS 解鎖</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
     </div>
     <button class="bugB" type="button" id="bugB">🐞 錯誤回報</button>
+    <button class="setB" type="button" id="setB" title="控制選單：音量、全螢幕、語音、動畫" aria-label="控制選單">⚙️</button>
     <div class="row">
       <div class="cd c1"><span class="no">1</span><div class="art"><i class="wk" data-h="sword"></i><i class="wk" data-h="mazu"></i><i class="wk" data-h="tengu"></i><i class="wk" data-h="bball"></i></div><b>選四位英雄</b><small>組成你的冒險小隊</small></div>
       <div class="cd c2"><span class="no">2</span><div class="art"><img src="../muzha/img/plant_seed.webp" alt=""></div><b>種下種子</b><small>長出迷宮的入口</small></div>
@@ -175,6 +178,7 @@ body.portrait #rot{display:flex}
 
 <div id="game"><iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe></div>
 
+<script src="mz_set.js"></script>
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
@@ -219,7 +223,17 @@ body.portrait #rot{display:flex}
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
   /* 測試版說明：每次進大廳都跳出。自動測試(webdriver)不顯示以免擋住腳本點擊；網址加 ?notice=1 可強制顯示。 */
   (function(){var n=document.getElementById('tvN');if(!n)return;var f=/[?&]notice=1/.test(location.search);if(navigator.webdriver&&!f)return;n.classList.add('on');document.getElementById('tvNok').onclick=function(){n.classList.remove('on')}})();
-  var TV='T1213m',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  /* 控制選單(老師 12-13)：畫面在 mz_set.js，跟迷宮裡右上角那顆是同一個選單。迷宮那一頁已經開著就直接改它；還沒開就先寫進這台裝置的同一份設定(mzT_mzrg)，進迷宮會照用。不寫雲端存檔 */
+  (function(){var b=document.getElementById('setB'),bg=document.getElementById('bugB');if(!b||!window.MZSET){if(b)b.style.display='none';return}
+    function pos(){if(bg.offsetWidth)b.style.right=(22+bg.offsetWidth+12)+'px'}pos();setTimeout(pos,700);
+    function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet||null}catch(e){return null}}
+    function rd(){try{return JSON.parse(localStorage.getItem('mzT_mzrg')||'{}')||{}}catch(e){return {}}}
+    var H={get:function(k){var s=gs();if(s)return s.get(k);if(k==='lite'){try{var v=localStorage.getItem('lxps_lite_pref');return v==='on'||v==='off'?v:'auto'}catch(e){return 'auto'}}
+        var o=rd();return k==='snd'?o.snd!==false:(k==='bgmVol'||k==='sfxVol')?(o[k]==null?100:+o[k]):!!o[k]},
+      set:function(k,v){var s=gs();if(s){s.set(k,v);return}try{if(k==='lite'){localStorage.setItem('lxps_lite_pref',v);return}var o=rd();o[k]=v;localStorage.setItem('mzT_mzrg',JSON.stringify(o))}catch(e){}},
+      fs:MZSET.fs,fsToggle:MZSET.fsToggle,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
+    b.onclick=function(){MZSET.open(H)}})();
+  var TV='T1213n',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};

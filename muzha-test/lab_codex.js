@@ -98,7 +98,7 @@ var CSS=[
 '#lxdex .eqw .eqr{font-size:17px}#lxdex .eqw .eqr .mb{min-height:44px;font-size:17px;padding:4px 14px}#lxdex .eqw .eqr small{font-size:15px}#lxdex .eqw .eqh{font-size:15px}#lxdex .eqw .eqpt{font-size:17px}',
 '#lxdex .eqn0{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#fff7dc;border:2px solid #f0d27a;font-size:18px;font-weight:700;line-height:1.5;color:#5a3a00}',
 /* 迷宮原畫面上加的入口鈕 */
-'.dexB{white-space:nowrap}#form .dexB{position:absolute;top:10px;right:64px;z-index:3;padding:6px 16px;font-size:17px;font-weight:700;background:linear-gradient(#ffe98a,#ffc93c);border:2px solid #d99a12;color:#3a2600;border-radius:8px;cursor:pointer;min-height:40px;font-family:inherit}'
+'.dexB{white-space:nowrap}#form .dexB{position:absolute;top:10px;right:104px;z-index:3;padding:6px 16px;font-size:17px;font-weight:700;background:linear-gradient(#ffe98a,#ffc93c);border:2px solid #d99a12;color:#3a2600;border-radius:8px;cursor:pointer;min-height:40px;font-family:inherit}'
 ].join('\n');
 
 function $(i){return D.getElementById(i)}

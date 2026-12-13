@@ -55,7 +55,7 @@ function stats(k){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)});
    pre＝圖鑑配點頁按 ＋ 預覽時多加的點數(畫成虛線)。 */
 var R4=[['vit','🛡 體魄'],['str','💪 力量'],['agi','🪶 敏捷'],['wis','📘 智慧']],R4MAX=99;
 function radar4(k,pre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)}),G={vit:b.hp,str:b.atk,wis:b.sp,agi:b.spd},cx=150,cy=132,r=92,h='',pv=0;
-  var base={},tot={},prv={};R4.forEach(function(x){var f=x[0];base[f]=Math.max(0,Math.min(R4MAX,+Q.p[f]||0));tot[f]=Math.max(0,Math.min(R4MAX,base[f]+Math.max(0,Math.round(+G[f]||0))));var a=(pre&&+pre[f])||0;pv+=a;prv[f]=Math.max(0,Math.min(R4MAX,tot[f]+a))});
+  var base={},tot={},prv={},bas={},B0=A.atBase?A.atBase(k):{};R4.forEach(function(x){var f=x[0];bas[f]=Math.max(0,Math.min(R4MAX,+B0[f]||0));base[f]=Math.max(0,Math.min(R4MAX,bas[f]+(+Q.p[f]||0)));tot[f]=Math.max(0,Math.min(R4MAX,base[f]+Math.max(0,Math.round(+G[f]||0))));var a=(pre&&+pre[f])||0;pv+=a;prv[f]=Math.max(0,Math.min(R4MAX,tot[f]+a))});
   var pt=function(i,v){var a=-Math.PI/2+i*Math.PI/2;return [(cx+Math.cos(a)*r*v),(cy+Math.sin(a)*r*v)]},ps=function(i,v){var q=pt(i,v);return q[0].toFixed(1)+','+q[1].toFixed(1)},nv=function(o,f){return Math.max(.035,o[f]/R4MAX)},poly=function(o){return R4.map(function(x,i){return ps(i,nv(o,x[0]))}).join(' ')};
   h='<svg viewBox="0 0 300 264" width="100%" style="max-width:300px" class="r4">';
   for(var n=10;n>=1;n--)h+='<polygon points="'+R4.map(function(x,i){return ps(i,n/10)}).join(' ')+'" fill="'+(n===10?'#fffaf0':'none')+'" stroke="'+(n===10||n===5?'#c9a85a':'#ead9ae')+'" stroke-width="'+(n===10?2:n===5?1.4:1)+'"/>';
@@ -64,13 +64,14 @@ function radar4(k,pre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)}
   if(pv)h+='<polygon class="r4p" points="'+poly(prv)+'" fill="rgba(255,190,40,.2)" stroke="#e09a10" stroke-width="2.5" stroke-dasharray="6 4"/>';
   h+='<polygon class="r4t" points="'+poly(tot)+'" fill="rgba(60,170,90,.42)" stroke="#2e8b4a" stroke-width="2.5" stroke-linejoin="round"/>';
   h+='<polygon class="r4b" points="'+poly(base)+'" fill="rgba(240,120,50,.62)" stroke="#c8501e" stroke-width="2.5" stroke-linejoin="round"/>';
+  h+='<polygon class="r4a" points="'+poly(bas)+'" fill="rgba(70,140,230,.6)" stroke="#2a6fc0" stroke-width="2.5" stroke-linejoin="round"/>';
   R4.forEach(function(x,i){var f=x[0],q=pt(i,nv(tot,f)),q0=pt(i,nv(base,f));if(tot[f]>base[f])h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.5" fill="#2e8b4a" stroke="#fff" stroke-width="1.5"/>';h+='<circle cx="'+q0[0].toFixed(1)+'" cy="'+q0[1].toFixed(1)+'" r="4.5" fill="#c8501e" stroke="#fff" stroke-width="1.5"/>'});
   var LP=[[cx,14,'middle'],[298,cy-12,'end'],[cx,250,'middle'],[2,cy-12,'start']];
   R4.forEach(function(x,i){var f=x[0],g=tot[f]-base[f],a=prv[f]-tot[f];h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="14" font-weight="900" fill="#5a3a08">'+x[1]+'</text>'
-    +'<text x="'+LP[i][0]+'" y="'+(LP[i][1]+(i===2?-16:16))+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900"><tspan fill="#c8501e" class="r4v" data-f="'+f+'" data-b="'+base[f]+'" data-g="'+g+'">'+base[f]+'</tspan>'+(g?'<tspan fill="#2e8b4a"> +'+g+'</tspan>':'')+(a?'<tspan fill="#c8780a"> →'+prv[f]+'</tspan>':'')+'</text>'});
+    +'<text x="'+LP[i][0]+'" y="'+(LP[i][1]+(i===2?-16:16))+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900"><tspan fill="#2a6fc0">'+bas[f]+'</tspan><tspan fill="#c8501e" class="r4v" data-f="'+f+'" data-b="'+base[f]+'" data-g="'+g+'">＋'+(base[f]-bas[f])+'</tspan>'+(g?'<tspan fill="#2e8b4a"> +'+g+'</tspan>':'')+(a?'<tspan fill="#c8780a"> →'+prv[f]+'</tspan>':'')+'</text>'});
   return h+'</svg>'}
 function radarHtml(k,pre){if(!api())return '';try{return radar4(k,pre)}catch(e){return ''}}
-var R4NOTE='<small><b style="color:#c8501e">■</b> 基礎（配點）　<b style="color:#2e8b4a">■</b> 加上裝備、至寶<br>每條線分 10 格，99 到頂</small>';
+var R4NOTE='<small><b style="color:#2a6fc0">■</b> 基本　<b style="color:#c8501e">■</b> 配點　<b style="color:#2e8b4a">■</b> 裝備、至寶<br>每條線分 10 格，99 到頂</small>';
 function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w?' class="w"':'')+'><span>'+n+'</span><span><b>'+v+'</b>'+(add?'<em>'+add+'</em>':'')+'</span></div>'},p=function(v){return (Math.round(v*10)/10)+'%'};
   return '<div class="stw"><div class="rad">'+radar4(k)+R4NOTE+'</div><div class="stt">'
    +row('❤ 血量上限',S.hp,S.hpA?'裝備 +'+S.hpA:'')+row('⚔ 攻擊',S.atk,b.atk?'裝備 +'+b.atk:'')+row('✦ 特技',S.sp,b.sp?'裝備 +'+b.sp:'')+row('💨 速度',S.spd,b.spd?'裝備 +'+b.spd:'')
