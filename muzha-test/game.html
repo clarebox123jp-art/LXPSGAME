@@ -3139,8 +3139,8 @@ setInterval(()=>{if(itipWho==='gi'&&(paused||!S0))itipHide('gi')},250);
 /* ★ 12-14 老師：「靠近寶箱、npc、採集等的互動鍵提示要在靠近角色和該物件的位置而不是全部統一放最上方很難定位。」
    #actP：互動提示貼在「最近的可互動物件」正上方(跟著畫面位置)，電腦顯示 F 鍵、手機平板可以直接點；其他附近的可互動物件只畫小黃點(actDots)。
    不蓋主角的臉(會往上讓)、靠近畫面邊緣自動往內收。畫面頂端舊的 #actK 不再顯示。 */
-function actTop(o){const k=o.k||'';return k==='resc'?22:k==='shop'||k==='npc'||k.slice(0,2)==='wq'?46:k==='chest'?28:k==='harv'?26:32}
-function actXY(o){if(o.k==='resc'){const t=S0.team[o.i],q=t&&t.ps;return q?{x:q.x,y:q.y-(q.gh||0)*12}:{x:S0.x,y:S0.y}}return {x:o.x,y:o.y-(S0.gh||0)*12}}
+function actTop(o){const k=o.k||'';return k==='resc'?22:k==='shop'||k==='npc'||k.slice(0,2)==='wq'?66:k==='chest'?28:k==='harv'?26:32}
+function actXY(o){if(o.k==='resc'){const t=S0.team[o.i],q=t&&t.ps;return q?{x:q.x,y:q.y-(q.gh||0)*12}:{x:S0.x,y:S0.y}}const s=o.x==null&&o.q?o.q:o;return {x:s.x,y:s.y-(S0.gh||0)*12}}   /* 採集物的位置在 o.q */
 function actPUi(){const el=$('actP');if(!el)return;const o=near,tx=o&&!paused&&S0&&!S0.dead?actLabel(o):'';if(!tx){if(el.style.display!=='none')el.style.display='none';return}
  if(actPUi.tx!==tx){el.lastChild.textContent=tx;actPUi.tx=tx;actPUi.w=0}if(el.style.display!=='flex'){el.style.display='flex';actPUi.w=0}
  if(!actPUi.w){actPUi.w=el.offsetWidth;actPUi.h=el.offsetHeight}const w=actPUi.w,h=actPUi.h,q=actXY(o);
@@ -3369,7 +3369,7 @@ const PZ_E={
     MAP_PICK=0：四選一(選項是地名，一個正確＋三個鄰近縣市當誤答)，不顯示地圖；之後地圖做好把 MAP_PICK 改成 1 就回到點地圖(mapPick)。題庫資料沒動。 */
  map:(id,g,cb,t)=>{if(MAP_PICK){PZ_E.mapPick(id,g,cb,t);return}const ts=pzShuf(g.tasks).filter(k=>g.spots.some(s=>s.id===k.a)).slice(0,3);if(!ts.length){pzQuiz(id,g,cb,t,g.qs,3);return}let i=0;
   const show=()=>{const k=ts[i],sp=g.spots.find(s=>s.id===k.a),oth=g.spots.filter(s=>s.id!==sp.id&&s.n!==sp.n).sort((p,q)=>Math.hypot(p.x-sp.x,p.y-sp.y)-Math.hypot(q.x-sp.x,q.y-sp.y)).slice(0,6),opts=pzShuf([sp].concat(pzShuf(oth).slice(0,3)));
-   showModal(pzHead(id,t,'選出對的地方（'+(i+1)+'／'+ts.length+'）')+'<div class="qt">'+esc(k.q)+'</div><div class="opts" id="pzo">'+opts.map(o=>'<button data-id="'+o.id+'">'+esc(o.n)+'</button>').join('')+'</div></div>',false);
+   showModal(pzHead(id,t,'選出對的地方（'+(i+1)+'／'+ts.length+'）')+'<div class="qt">'+esc(k.q)+'</div><div class="opts" id="pzo" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+opts.map(o=>'<button data-id="'+o.id+'" style="margin:0;min-height:44px">'+esc(o.n)+'</button>').join('')+'</div></div>',false);
    [...$('pzo').children].forEach(b=>b.onclick=()=>{[...$('pzo').children].forEach(x=>x.disabled=true);if(b.dataset.id===sp.id){qMark(b,1);pzOk();i++;if(i>=ts.length)pzEnd(cb,true);else setTimeout(show,950)}else{qMark(b,0);const rb=[...$('pzo').children].find(x=>x.dataset.id===sp.id);qMark(rb,1,'✔ 正確答案');pzEnd(cb,false,k.w||'',sp.n)}})};show()},
  mapPick:(id,g,cb,t)=>{const ts=pzShuf(g.tasks).slice(0,3);let i=0;
   const show=()=>{const k=ts[i];showModal(pzHead(id,t,'點地圖上對的地方（'+(i+1)+'／'+ts.length+'）')+'<div class="qt">'+esc(k.q)+'</div><svg viewBox="0 0 90 130" style="display:block;margin:auto;height:min(52vh,340px);background:#dff0ff;border-radius:12px"><path d="M52 8 L60 12 L64 20 L66 30 L67 42 L64 56 L61 70 L57 84 L51 100 L46 114 L42 121 L37 114 L32 100 L28 86 L25 70 L26 55 L29 42 L34 30 L41 18 L47 11 Z" fill="#9fd99a" stroke="#3a7a3a" stroke-width="1"/>'+g.spots.map(s=>'<circle class="spot" data-id="'+s.id+'" cx="'+s.x+'" cy="'+s.y+'" r="4.9"/>').join('')+'</svg></div>',false);
