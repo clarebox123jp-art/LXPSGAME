@@ -6,11 +6,11 @@
    ● 底圖還沒放進來時會用暫代的色塊，功能照常。 */
 (function(){
 'use strict';
-var A=null,el=null,stage=null,open=false,done=null,raf=0,last=0,keys={},P={x:50,y:74,dir:0,face:1,mv:0,sit:null},trail=[],tgt=null,pend=null,near=null,chars=[],animals=[],tutOn=false,night=false,weather='sun',bgOk=false,bgm=null,bgmV=0,T=0;
+var A=null,el=null,stage=null,open=false,done=null,raf=0,last=0,keys={},P={x:50,y:74,dir:0,face:1,mv:0,sit:null},trail=[],tgt=null,pend=null,near=null,chars=[],animals=[],tutOn=false,night=false,weather='sun',bgOk=false,bgmV=0,T=0;
 var $=function(id){return document.getElementById(id)};
 /* ---------- 場景設定(底圖換了只要改這裡) ---------- */
 var CFG={
-  bg:{day:'../muzha-test/img/tea_day.webp',night:'../muzha-test/img/tea_night.webp'},bgm:'../muzha-test/bgm/tea_inn.m4a',
+  bg:{day:'../muzha-test/img/tea_day.webp',night:'../muzha-test/img/tea_night.webp'},bgm:'../muzha-test/bgm/tea_inn.mp3',
   /* 以下座標都是「底圖的百分比」，照 tea_day.webp／tea_night.webp(1536×1024，兩張構圖相同)量的 */
   /* 可以走的區塊(長方形 x1,y1,x2,y2)：木地板、台階、前院石板路、往小橋的路、小橋 */
   walk:[[16.5,36,85,58],[24,58,78,62.5],[34,62.5,66,66.5],[43.5,66.5,59,83],[38,83,64,99.5],[22,82.5,38,85],[8.5,76,22,83.5]],
@@ -110,10 +110,18 @@ function step(dt){var vx=0,vy=0,sp=26*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
    var k=(stage._k||1)*.9;a.el.style.left=a.x+'%';a.el.style.top=a.y+'%';a.el.style.zIndex=Math.round(a.y*10);a.el.style.transform='scale('+(k*a.f)+','+k+') translateY('+(d>.4?-Math.abs(Math.sin(T*10))*4:0)+'px)'})}
 function loop(now){if(!open)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;try{step(dt);bgmTick(dt)}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 /* ---------- 音樂：茶館專用曲(檔案由總部提供；沒有檔案就安靜，不報錯)。循環、進出淡入淡出、跟音樂開關連動 ---------- */
-function bgmTick(dt){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.volume=0;bgm._bad=false;bgm.onerror=function(){bgm._bad=true};bgm.src=CFG.bgm}
- if(bgm._bad)return;var want=open&&A.snd&&!document.hidden?.4:0;bgmV+=(want-bgmV)*Math.min(1,dt*2.5);bgm.volume=Math.max(0,Math.min(1,bgmV));
- if(want>0&&bgm.paused){if(!(bgm._t>T)){bgm._t=T+1;var p=bgm.play();if(p&&p.catch)p.catch(function(){})}}else if(want===0&&!bgm.paused&&bgmV<.01)bgm.pause()}
-function bgmStop(){if(bgm&&!bgm._bad){var a=bgm,n=0,t=setInterval(function(){a.volume=Math.max(0,a.volume-.05);if(a.volume<=.01||++n>20){clearInterval(t);try{a.pause()}catch(e){}bgmV=0}},40)}}
+/* 進茶館才下載(不拖慢首頁)；用音訊緩衝循環播放，接點不會停頓(iPad 用 <audio> 循環 MP3 會頓一下)。
+   音量 TEA_VOL=.32：這首 -15.6 LUFS、迷宮探索曲 -13.7 LUFS 用 .4 播 ⇒ 茶館大約比迷宮小聲 4 dB(老師要安靜的氛圍)。 */
+var TEA_VOL=.32,BG={st:0,buf:null,src:null,g:null,a:0,b:0};
+function bgmLoad(){BG.st=1;try{fetch(CFG.bgm).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){return new Promise(function(ok,no){A.acx().decodeAudioData(ab,ok,no)})}).then(function(buf){
+   /* MP3 解碼後頭尾可能多出一小段編碼補的空白 ⇒ 找出真正有聲音的範圍當循環點(頭尾各最多看 0.1 秒) */
+   var d=buf.getChannelData(0),n=d.length,lim=Math.min(n>>1,Math.round(buf.sampleRate*.1)),i=0,j=n-1;while(i<lim&&Math.abs(d[i])<.0004)i++;while(n-1-j<lim&&Math.abs(d[j])<.0004)j--;
+   BG.a=i/buf.sampleRate;BG.b=(j+1)/buf.sampleRate;BG.buf=buf;BG.st=2}).catch(function(){BG.st=3})}catch(e){BG.st=3}}
+function bgmOff(){if(BG.src){try{BG.src.stop()}catch(e){}try{BG.src.disconnect();BG.g.disconnect()}catch(e){}BG.src=null;BG.g=null}bgmV=0}
+function bgmTick(dt){if(!BG.st)bgmLoad();if(BG.st!==2)return;var want=open&&A.snd&&!document.hidden?TEA_VOL:0;bgmV+=(want-bgmV)*Math.min(1,dt*2.5);
+ if(want>0&&!BG.src){try{var c=A.acx(),g=c.createGain(),s=c.createBufferSource();g.gain.value=0;s.buffer=BG.buf;s.loop=true;s.loopStart=BG.a;s.loopEnd=BG.b;s.connect(g);g.connect(c.destination);s.start(0,BG.a);BG.src=s;BG.g=g}catch(e){BG.st=3;return}}
+ if(BG.g)BG.g.gain.value=Math.max(0,Math.min(1,bgmV));if(want===0&&BG.src&&bgmV<.01)bgmOff()}
+function bgmStop(){if(!BG.src)return;var n=0,t=setInterval(function(){if(open||!BG.g){clearInterval(t);return}bgmV=Math.max(0,bgmV-TEA_VOL/20);BG.g.gain.value=bgmV;if(bgmV<=.005||++n>30){clearInterval(t);bgmOff()}},40)}
 /* ---------- 互動 ---------- */
 function act(s){tgt=null;pend=null;keys={};
  if(s.chair){var bk=null;if(canWalk(P.x,P.y))bk={x:P.x,y:P.y};else [[-4,0],[4,0],[0,4],[0,-4],[-7,0],[7,0],[0,7],[0,-7]].some(function(d){if(canWalk(s.chair[0]+d[0],s.chair[1]+d[1])){bk={x:s.chair[0]+d[0],y:s.chair[1]+d[1]};return true}});P.back=bk;P.x=s.chair[0];P.y=s.chair[1];P.sit=s;P.face=s.chair[2];trail.unshift({x:P.x,y:P.y,dir:0,face:P.face});A.sfx('sfx-reward-use',.4);A.toast('🪑 坐下來休息一下（再走動就會站起來）',1600);return}
@@ -207,7 +215,7 @@ window.__mzTea={
  takePre:function(){var a=window.__mzTeaApi;if(!a)return null;var w=a.wh(),p=w.pre||null;if(p){w.pre=null;a.whStore()}return p},
  /* 探險結束：累計成就用的統計 */
  stat:function(o){var a=window.__mzTeaApi;if(!a)return;var w=a.wh(),s=w.st=w.st||{};['runs','clears','kills','chests','qOk','perfect','kcAll'].forEach(function(k){s[k]=(s[k]|0)+(o[k]|0)})},
- _dbg:function(){return {P:P,near:near&&near.id,open:open,night:night,weather:weather,tut:tutOn,bgOk:bgOk,chars:chars.length,animals:animals.map(function(a){return [a.x,a.y]}),CFG:CFG}},
+ _dbg:function(){return {bgm:{st:BG.st,on:!!BG.src,v:Math.round(bgmV*100)/100,a:BG.a,b:BG.b,len:BG.buf?BG.buf.duration:0},P:P,near:near&&near.id,open:open,night:night,weather:weather,tut:tutOn,bgOk:bgOk,chars:chars.length,animals:animals.map(function(a){return [a.x,a.y]}),CFG:CFG}},
  _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_tutEnd:function(){tutStep(99)}
 };
 })();

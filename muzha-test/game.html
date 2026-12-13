@@ -1643,7 +1643,7 @@ function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)retu
  if(mimicSeen())return 'chest';
  return 'scene'}
 function bgmTick(){const now=performance.now(),dt=Math.min(.1,(now-(bgmLast||now))/1000);bgmLast=now;
- const want=(sndOn&&!document.hidden)?bgmWant():'';
+ const want=(sndOn&&!document.hidden&&!(window.__mzTea&&window.__mzTea.isOpen()))?bgmWant():'';   /* 在冒險者茶館時迷宮音樂淡出，換茶館自己的曲子 */
  if(want&&want!==bgmKey){const a=bgmEl(want);if(!BGM_KEEP.includes(want)||a.ended)try{a.currentTime=0}catch(e){}a._try=0}
  bgmKey=want;
  for(const k in bgmEls){const a=bgmEls[k],on=k===bgmKey,tg=on?BGM_VOL:0;
@@ -2623,10 +2623,10 @@ window.__mzGearApi={get HD(){return HD},get HKEYS(){return HKEYS},get EQ_SL(){re
 /* ===== ★ 12-13 老師：冒險者茶館(muzha-test/tea.js)用的接口 ===== */
 let TEA_NEXT=1;   /* 1＝下一次要顯示種種子畫面時，先到茶館(剛打開試玩版、每次探險結束之後) */
 window.__mzTeaApi={get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),
- wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
+ wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>acx(),get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
 function teaRunStart(){try{if(!MZT_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,b.v[p.q]||b.v[0]);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
-window.__mzT={sklLv:k=>sklLv(k),bulLv:k=>bulLv(k),talLv:k=>talLv(k),tea:()=>window.__mzTea,bl:()=>{try{return blessing.list.slice()}catch(e){return []}},teaNext:v=>{TEA_NEXT=v},tre:()=>TRE,treCum,treLv,wh:()=>whLoad(),whReset:()=>{WHD=null},own:()=>{loadOwn();return (OWN||[]).slice()},ready:()=>Object.keys(MZ_READY),name:k=>MZ_NAME[k],keys:()=>HKEYS.slice(),cfg:()=>tcfg(),reset:()=>{TCFG=null;MZT=null}};   /* 測試與除錯用的查詢口(只讀) */
+window.__mzT={bgmKey:()=>bgmKey,snd:v=>{sndOn=!!v},sklLv:k=>sklLv(k),bulLv:k=>bulLv(k),talLv:k=>talLv(k),tea:()=>window.__mzTea,bl:()=>{try{return blessing.list.slice()}catch(e){return []}},teaNext:v=>{TEA_NEXT=v},tre:()=>TRE,treCum,treLv,wh:()=>whLoad(),whReset:()=>{WHD=null},own:()=>{loadOwn();return (OWN||[]).slice()},ready:()=>Object.keys(MZ_READY),name:k=>MZ_NAME[k],keys:()=>HKEYS.slice(),cfg:()=>tcfg(),reset:()=>{TCFG=null;MZT=null}};   /* 測試與除錯用的查詢口(只讀) */
 function owns(n){return OWN===null||OWN.includes(n)}
 function canUse(k){return HKEYS.includes(k)&&owns(MZ_NAME[k])}
 function fixTeam(){teamK=teamK.filter(canUse).slice(0,4);if(!teamK.length){const f=HKEYS.find(canUse);if(f)teamK=[f]}if(!teamK.includes(leader))leader=teamK[0]||'sword'}
