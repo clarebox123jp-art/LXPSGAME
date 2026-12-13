@@ -1466,7 +1466,7 @@ function addSt(ent,ty,rounds,isP,extra){
  ent.st[ty]=o;if(ty==='burn'&&!isP&&ent.ty&&!(extra&&extra.quiet))mobSay(ent,'burn',.5);if(CTRL.includes(ty)){ent.wt=0;if(ent.state==='wind'){ent.state='idle';ent.tg=null;ent.castN=null}}
  return true}
 function tickSt(ent,dt,isP,isBench){for(const k in ent.st){const o=ent.st[k];if(o.t===undefined)continue;o.t-=dt;
-  if(o.tick!==undefined){o.tick-=dt;if(o.tick<=0){o.tick+=2;if(k==='regen'){healE(ent,o.per,isP)}else{if(isP)hurtHero(ent,o.per,{dot:1});else dmgEnemy(ent,o.per,{dot:1})}}}
+  if(o.tick!==undefined){o.tick-=dt;if(o.tick<=0){o.tick+=2;if(k==='regen'){healE(ent,o.per,isP)}else{if(isP)hurtHero(ent,o.per,{dot:1,st:k});else dmgEnemy(ent,o.per,{dot:1})}}}
   if(o.t<=0){delete ent.st[k];if(CTRL.includes(k))ent.st.ctrlImmune={t:R};if(k==='freeze'&&!isP&&ent.ty&&ent.hp>0)mobSay(ent,'thaw',.5)}}}
 function healE(ent,v,isP){if(ent.hp<=0)return;v*=CH_MUL;ent.hp=Math.min(ent.mh,ent.hp+v);if(isP&&ent===hero())addTxt(S0.x,S0.y-70,'+'+hpN(v),'#7f7')}
 function critRoll(base){return Math.random()<base}
@@ -1540,6 +1540,13 @@ function killEnemy(e){if(e.mimV&&!e.mimDone){if(!(e.hp>=1))e.hp=1;mimBeg(e);retu
  else if(e.ty==='mimic'){S0.F.mimic++;gainSeed('寶箱怪',e.mimRes>1?3:2);mzMimicPrize(e)}else if(!e.rsp&&Math.random()<(e.el?SEED_P.elite:SEED_P.mob))gainSeed(e.el?'精英怪':e.d.n)
  {if(e.el||e.ty==='mimic'||Math.random()<.06*(EVT==='harvest'?2.5:1))dropGI(randQI(),e.x+(Math.random()*30-15),e.y+12)}
  if(e.el){L.objs.push({k:'chest',rar:1,x:e.x,y:e.y,lock:0});toast('精英倒下，掉出銀箱！')}}
+/* ★ 12-14 除錯紀錄：玩家受傷但「看不到來源」時在主控台記一筆(沒有來源、來源已死亡、來源隱形、來源離玩家很遠、不在戰鬥中受傷)。最近 40 筆留在 window.__mzHurtLog，老師再遇到可以截圖回報 */
+function mzHurtLog(h,a,o,src){if(folCtx())return;const tag=o.tag||(o.dot?('狀態:'+(STN[o.st]||o.st||'持續傷害')):'');let why='';
+ if(src&&src.hp!==undefined){if(src.hp<=0)why='來源已死亡';else if(src.hidden||src.hidden2)why='來源隱形';else if(dist(src.x,src.y,S0.x,S0.y)>760)why='來源離玩家很遠'}
+ else if(src&&src.x!==undefined){if(dist(src.x,src.y,S0.x,S0.y)>760)why='來源離玩家很遠'}else if(!tag)why='沒有來源';
+ if(!why&&!S0.bt)why='不在戰鬥中受傷';if(!why)return;
+ const B=S0.bt,r={t:+time.toFixed(1),why,src:src?(src.ty||(src.d&&src.d.n)||'彈道或範圍'):(tag||'無'),srcXY:src&&src.x!==undefined?[Math.round(src.x),Math.round(src.y)]:null,me:[Math.round(S0.x),Math.round(S0.y)],dmg:a,hero:h.k,bt:B?{alive:Array.isArray(B.ens)?B.ens.filter(e=>e.hp>0).length:-1,boss:!!B.boss,t:+(B.t||0).toFixed(1)}:null,mp:S0.mp|0};
+ const L_=window.__mzHurtLog||(window.__mzHurtLog=[]);L_.push(r);if(L_.length>40)L_.shift();if(time>(mzHurtLog.t||0)){mzHurtLog.t=time+1;console.warn('[木柵受傷] '+why+' '+JSON.stringify(r))}}
 function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=0)return;if(S0.mp===2)return;if(h!==hero()){if(o.dot){h.hp=Math.max(1,h.hp-amt)}return}
  if(!o.dot&&(S0.iv>0||(S0.roll>0&&!S0.rollNoIv)||h.st.invinc)){if(S0.roll>0&&!S0.rollNoIv){addTxt(S0.x,S0.y-70,'閃避！','#9ef');advSfx('sfx-evade',.7);S0.dodgeN=(S0.dodgeN||0)+1};return}
  if(!o.dot&&h.k==='drama'&&Math.random()<.25){healE(h,amt,1);addTxt(S0.x,S0.y-100,'吃苦：變回血','#a8ff9f');return}
@@ -1550,7 +1557,7 @@ function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=
  if(!o.dot&&h.k==='mjj'&&time>(h.mjT||0)){h.mjT=time+R;a*=.85;S0.en=Math.min(10,S0.en+2);h.mjStack=Math.min(.5,(h.mjStack||0)+.1);addTxt(S0.x,S0.y-130,'魔皇鬥氣 攻擊+'+Math.round(h.mjStack*100)+'%','#ff5050')}
  if(S0.stress&&!o.dot&&!folCtx()){S0.stress.acc+=a;addTxt(S0.x,S0.y-74,'壓力 +'+hpN(a),'#ffd54a');S0.iv=.45;return}
  if(h.st.shield&&!o.dot){const ab=Math.min(h.st.shield.v,a);h.st.shield.v-=ab;a-=ab;if(h.st.shield.v<=0)delete h.st.shield}
- a=Math.max(1,Math.round(a));h.hp-=a;if(!o.dot&&src&&src.x!==undefined&&a>=h.mh*.1&&!S0.guard&&!(S0.air>0)){const kd=24*(1-AT.kbRes*atV(h,'vit')),ka=Math.atan2(S0.y-src.y,S0.x-src.x);for(let i=0;i<4;i++)tryMove(Math.cos(ka)*kd/4,Math.sin(ka)*kd/4)}   /* ★ 12-12 擊退：一下被打掉 10% 以上血量會被推開一小段，體魄最多抗 50% */if(!o.dot&&S0.chant&&!shOn){if(Math.random()<CH_BRK)chantBreak();else addTxt(S0.x,S0.y-124,'穩住！詠唱繼續','#bfe8ff')}   /* ★ 12-13 老師：詠唱被打到改成 50% 機率中斷 */   /* 有護盾就不會被打斷 */addTxt(S0.x+(Math.random()*16-8),S0.y-74,'-'+hpN(a),o.dot?'#c9f':'#ff6b6b');
+ a=Math.max(1,Math.round(a));h.hp-=a;if(o.dot&&o.st&&!folCtx())addTxt(S0.x,S0.y-84,(STN[o.st]||'')+' −'+a,o.st==='burn'?'#ff9a3c':'#c58cff');try{mzHurtLog(h,a,o,src)}catch(err){}if(!o.dot&&src&&src.x!==undefined&&a>=h.mh*.1&&!S0.guard&&!(S0.air>0)){const kd=24*(1-AT.kbRes*atV(h,'vit')),ka=Math.atan2(S0.y-src.y,S0.x-src.x);for(let i=0;i<4;i++)tryMove(Math.cos(ka)*kd/4,Math.sin(ka)*kd/4)}   /* ★ 12-12 擊退：一下被打掉 10% 以上血量會被推開一小段，體魄最多抗 50% */if(!o.dot&&S0.chant&&!shOn){if(Math.random()<CH_BRK)chantBreak();else addTxt(S0.x,S0.y-124,'穩住！詠唱繼續','#bfe8ff')}   /* ★ 12-13 老師：詠唱被打到改成 50% 機率中斷 */   /* 有護盾就不會被打斷 */addTxt(S0.x+(Math.random()*16-8),S0.y-74,'-'+hpN(a),o.dot?'#c9f':'#ff6b6b');
  if(!o.dot){h.hurtT=.35;h.hurtDx=src&&src.x!==undefined?(S0.x>=src.x?1:-1):-S0.face;S0.iv=.45;S0.en=Math.min(10,S0.en+.3*blessing.enMul);if(!folCtx()){shake=7;hitStop=Math.max(hitStop,.06);sfx('hurt');$('hurtv').style.opacity=1;clearTimeout(hurtFx.t);hurtFx.t=setTimeout(hurtFx,180)}}
  if(h.st.sleep&&!o.dot&&Math.random()<.5)delete h.st.sleep;
  if(h.hp<=0&&(mzRescue(h)||b3Rescue(h)))return;
@@ -3968,7 +3975,11 @@ function taskRender(){const el=$('taskC');if(!el||!S0)return;const V=S0.vault,wq
  TASK_OBS.forEach(id=>{const o=$(id);if(!o)return;const q=o.getBoundingClientRect();if(q.width<8||q.right<L0-4||q.left>R0+4||q.bottom<=top+10)return;lim=Math.min(lim,q.top-8)});
  el.style.maxHeight=Math.max(22,Math.round(lim-top))+'px';el.classList.toggle('ovf',el.scrollHeight>el.clientHeight+3);if(!TASK_OPEN)el.scrollTop=0}
 const TASK_OBS=['bAtk','bJump','bGuard','bRoll','bS1','bS2','bBu','bAct','bSit','bagB','qb','btGain','ustB'];
-function endBattle(kind){const B=S0.bt;if(!B)return;try{kbEnd(B,kind)}catch(err){_mzErr('kb',err)}if(kind==='esc'&&!S0.wipeP){const a=B.ens.find(e=>e.hp>0&&!e.boss&&!e.hidden);if(a)mobSay(a,'flee',.7)}S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');
+/* ★ 12-14 老師：「有時戰鬥結束會出現奇怪的像是隱形怪不斷地對主角造成傷害又不知道怪在哪」
+   戰鬥一結束就清掉所有敵方傷害來源：隊伍身上的中毒／燃燒、鑽在地下的怪(原本逃脫後會一直停在隱形又無敵)、還沒落下的預警。落石改成只有戰鬥中才會掉。 */
+function btClean(){try{S0.team.forEach(t=>{if(!t.st)return;for(const k in t.st){const o=t.st[k];if(o&&o.tick!==undefined&&k!=='regen')delete t.st[k]}});
+  S0.ens.forEach(e=>{if(e.burrow>0||e.hidden2){e.burrow=0;e.hidden2=0;if(e.st)delete e.st.invinc;e.act=null;e.castN=null}})}catch(err){_mzErr('btClean',err)}}
+function endBattle(kind){const B=S0.bt;if(!B)return;try{kbEnd(B,kind)}catch(err){_mzErr('kb',err)}if(kind==='esc'&&!S0.wipeP){const a=B.ens.find(e=>e.hp>0&&!e.boss&&!e.hidden);if(a)mobSay(a,'flee',.7)}S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');btClean();
  B.ens.forEach(e=>{if(e.aiC)try{aiChestDrop(e)}catch(_){}e.aiGo=null;if(e.hp>0){e.calm=time+6;e.state='idle';e.awake=0}});
  S0.oocT=time+3;if(kind==='win'){S0.btCd=time+1;{const up=S0.team.filter(t=>!t.alive&&!t.port);up.forEach(t=>{t.alive=1;t.hp=Math.max(1,Math.round(t.mh*.3));t.st={}});if(up.length)toast('🌿 '+up.map(t=>t.d.n).join('、')+' 重新站起來了！',1800)}   /* ★ 12-08 打贏一場，倒下的隊友用 30% 血站起來 */if(!B.boss){try{begApply(B);kbReward(B)}catch(e){}btGainShow(B)}return}
  S0.btCd=time+3;S0.iv=Math.max(S0.iv,1);
@@ -4285,7 +4296,7 @@ function bossBurst(e){e.st.invinc={t:5};for(const k of ['stun','sleep','root','p
  bossUlt(e)}
 function bossUlt(e){const B=L.boss,ox=(B.rx*CW+1)*T,oy=(B.ry*CH+1)*T,w=(CW-2)*T,h=(CH-2)*T;const safe=[];for(let i=0;i<2;i++){const B2=S0.bt;if(B2){const a=Math.random()*6.28,d=Math.random()*(B2.r-110);safe.push({x:B2.x+Math.cos(a)*d,y:B2.y+Math.sin(a)*d,r:72})}else safe.push({x:ox+60+Math.random()*(w-120),y:oy+60+Math.random()*(h-120),r:72})}
  e.state='wind';e.wt=2.2*(assist?1.3:1);e.wtMax=e.wt;e.castN='焰尾九連擊';e.castAt=time;toast('焰尾九連擊！快躲進安全圈！',2200);hitStop=.25;
- const o=tele({sh:'all',x:ox,y:oy,w,h,safe,dur:e.wt,col:'r'});e.act=()=>{for(let i=0;i<9;i++)S0.sched.push({t:i*.09,f:()=>{fx({k:'area',x:ox+Math.random()*w,y:oy+Math.random()*h,r:50,c:'#ff7a3c'});hitAll(o,()=>{hurtHero(hero(),e.sp*.4*2.5);});}});S0.sched.push({t:.9,f:()=>{hitAll(o,()=>{addSt(hero(),'burn',2,1,{per:hero().mh*.012})})}})}}
+ const o=tele({sh:'all',x:ox,y:oy,w,h,safe,dur:e.wt,col:'r'});e.act=()=>{for(let i=0;i<9;i++)S0.sched.push({t:i*.09,f:()=>{if(e.hp<=0||!S0.bt)return;fx({k:'area',x:ox+Math.random()*w,y:oy+Math.random()*h,r:50,c:'#ff7a3c'});hitAll(o,()=>{hurtHero(hero(),e.sp*.4*2.5);});}});S0.sched.push({t:.9,f:()=>{if(e.hp<=0||!S0.bt)return;hitAll(o,()=>{addSt(hero(),'burn',2,1,{per:hero().mh*.012})})}})}}
 /* ===== 主迴圈 ===== */
 let last=performance.now(),hudT=0,miniT=0;
 /* ★ 12-12 隱藏的效能記錄(老師要抓卡頓時才開)：網址加 ?perf=1 打開、?perf=0 關掉。只記「超過 80 毫秒的卡頓」當下在做什麼(最多留 40 筆最久的)，存在這台電腦的瀏覽器裡、不上傳；
@@ -4328,14 +4339,14 @@ function update(dt){if(S0.angP){S0.angP=0;angelDo();return}if(S0.wipeP){S0.wipeP
  if(S0.air>0){S0.air-=dt;S0.z=S0.fly>0?Math.min(56,(S0.z||0)+160*dt):Math.sin(Math.PI*(1-Math.max(0,S0.air)/S0.airMax))*30*(S0.jm||1);if(S0.air<=0){S0.z=0;S0.air=0;flyFix();S0.gh=hAt(S0.x,S0.y-4);if(S0.sweatPend){S0.sweatPend=0;staOut()}const tt=tAt(S0.x,S0.y-4);if(tt===D||tt===LO||tt===CR){fx({k:'ring',x:S0.x,y:S0.y,r:40,c:tt===D?'#7fc8ff':'#c9a46b'});addTxt(S0.x,S0.y-60,tt===D?'掉進溪裡！':tt===CR?'掉進裂縫！':'沒跳過去！',tt===D?'#7fc8ff':'#ffd27a');S0.x=S0.lastSafe.x;S0.y=S0.lastSafe.y;S0.gh=S0.lastSafe.gh||0;hurtHero(h,h.mh*.05,{dot:1});S0.iv=.8}}}
  {const tt=tAt(S0.x,S0.y-4);if(S0.air<=0){const hh=hAt(S0.x,S0.y-4);if(hh<S0.gh){S0.gh=hh;fx({k:'ring',x:S0.x,y:S0.y,r:24,c:'#d9c9a0'})}else if(hh>S0.gh&&tt===STR)S0.gh=hh}
   if(S0.air<=0&&tt!==D&&tt!==SP&&tt!==S&&S0.roll<=0)S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};
-  if(tt===SP&&spikeUp()&&S0.air<=0&&S0.iv<=0){hurtHero(h,h.mh*.06);addTxt(S0.x,S0.y-90,'地刺！','#ff9')}}
+  if(tt===SP&&spikeUp()&&S0.air<=0&&S0.iv<=0){hurtHero(h,h.mh*.06,{tag:'地刺'});addTxt(S0.x,S0.y-90,'地刺！','#ff9')}}
  chgTick(dt,locked);questTick();wqTick();mzWaterDouse();hvTick(dt);atRemind();try{ambTick(dt)}catch(e){}
  // 房間
  const rm=roomOf(S0.x,S0.y);if(rm){if(!rm.seen){rm.seen=1;if(rm.bn&&rm.kind!=='vault')banner(rm.bn,rm.kind==='boss'?'BOSS 就在這裡'+(S0.tut?'':'　Lv.'+((S0.eLv||1)+MZLV.bossLv)):rm.kind==='shop'?'茶農阿伯的小攤':(!S0.tut&&rm.kind!=='start'?'這一區的魔物 Lv.'+((S0.eLv||1)+mzLo(rm.i)):''))}
   if(rm.kind!=='boss'&&!S0.bt)S0.preBoss={x:S0.x,y:S0.y,gh:S0.gh};
   /* ★ 12-08 老師：進 BOSS 房前先問「前方感受到強大的不友善氣息，要繼續前進嗎？」；選先不要 ⇒ 退回門外 */
   if(rm.kind==='boss'&&!S0.boss&&!S0.bossDone&&S0.mp===2){if(time>(S0.bossAskT||0)){S0.bossAskT=time+6;toast('這裡是 BOSS 房：等隊長走進來、決定開打，BOSS 戰才會開始',2600)}}else if(rm.kind==='boss'&&!S0.boss&&!S0.bossDone){const lx=S0.x/T-rm.rx*CW,ly=S0.y/T-rm.ry*CH;if(!S0.bossOk&&!S0.tut){if(!paused&&time>(S0.bossAskT||0))bossAsk()}else if(lx>2&&lx<CW-2&&ly>2&&ly<CH-2)enterBoss()}
-  if(rm.rocks){rm.rt=(rm.rt||1.5)-dt;if(rm.rt<=0){rm.rt=2.8;const o=tele({sh:'c',x:S0.x+(Math.random()*40-20),y:S0.y+(Math.random()*40-20),r:46,dur:1,col:'o',rock:1});S0.sched.push({t:o.dur,f:()=>{fx({k:'area',x:o.x,y:o.y,r:46,c:'#888'});if(inTele(o,S0.x,S0.y-6))hurtHero(hero(),hero().mh*.08)}})}}}
+  if(rm.rocks&&S0.bt){rm.rt=(rm.rt||1.5)-dt;if(rm.rt<=0){rm.rt=2.8;const o=tele({sh:'c',x:S0.x+(Math.random()*40-20),y:S0.y+(Math.random()*40-20),r:46,dur:1,col:'o',rock:1});S0.sched.push({t:o.dur,f:()=>{if(!S0.bt)return;fx({k:'area',x:o.x,y:o.y,r:46,c:'#888'});if(inTele(o,S0.x,S0.y-6)){hurtHero(hero(),hero().mh*.08,{tag:'落石'});addTxt(S0.x,S0.y-90,'落石！','#ffd27a')}}})}}}
  // 敵人
  flowT-=dt;if(flowT<=0){flowT=.25;buildFlow()}vaultTick(dt);if(S0.mp){try{window.__mzMP.tick&&window.__mzMP.tick(dt)}catch(e){console.error(e)}}folTick(dt);if(S0.mp!==2)mzRespTick();   /* ★ 連線 B-2：S0.mp 1＝隊長那台(怪物、戰鬥都在這台算)，2＝隊友那台(只顯示隊長傳來的結果) */
  hitSrc=null;
@@ -5860,7 +5871,7 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
   btSet(rc,boss,gp){if(!S0.bt){S0.bt={x:(rc.x0+rc.x1)/2,y:(rc.y0+rc.y1)/2,r:Math.min(rc.x1-rc.x0,rc.y1-rc.y0)/2,rc,ens:[],esc:0,t:0,boss:!!boss};try{btExits(S0.bt)}catch(err){}S0.sit=0;try{sfx('enc')}catch(err){}
     if(gp&&!btIn(S0.bt,S0.x,S0.y,0)){S0.x=gp.x;S0.y=gp.y;S0.gh=hAt(S0.x,S0.y-4);S0.air=0;S0.z=0;S0.roll=0;toast('隊友開打了！把你拉到戰鬥的房間',2200)}}
    S0.bt.rc=rc;S0.bt.ens=S0.ens.filter(e=>e.hp>0)},
-  btEnd(){if(!S0.bt)return;S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');S0.oocT=time+3},
+  btEnd(){if(!S0.bt)return;S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');btClean();S0.oocT=time+3},
   tele(o){o.t=0;S0.tele.push(o)},
   act(idx,k,dx,dy){const M=window.__mzMP;M._r=1;try{withActor(idx,()=>{M._aim=(dx||dy)?{x:S0.x+dx,y:S0.y+dy}:null;if(k==='a')doAttack();else if(k==='1')useSkill('s1');else if(k==='2')useSkill('s2');else if(k==='b')useBurst()})}catch(err){console.error(err)}finally{M._r=0;M._aim=null}},
   sw(idx){switchTo(idx,true)},txt(x,y,s,c,big){addTxt(x,y,s,c,big)},hud(){try{buildTeamHud()}catch(err){}},
@@ -5871,7 +5882,7 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
   /* 原本的隊長不見了，這台接手：把開局時留下來的怪物名單(扣掉已經打倒的)放回場上，眼前看得到的怪沿用現在的位置和血量 */
   takeover(o){const st=window.__mzMP.stash||[],kd=new Set(o.killed||[]),reps=S0.ens.filter(e=>e.hp>0),bossR=reps.find(e=>e.boss),out=[];
    st.forEach(e=>{if(kd.has(e.oi)){e._killed=1;return}const r=reps.find(q=>q.oi===e.oi);if(r){e.x=r.x;e.y=r.y;e.hp=Math.max(1,Math.min(e.mh,r.hp))}e.awake=0;e.state='idle';e.st=e.st||{};out.push(e)});
-   S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');if(bossR&&!o.bossDone){bossR.rep=0;out.push(bossR);S0.boss=bossR;try{bossFit(bossR)}catch(err){}}else{S0.boss=null;$('boss').style.display='none'}
+   S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');btClean();if(bossR&&!o.bossDone){bossR.rep=0;out.push(bossR);S0.boss=bossR;try{bossFit(bossR)}catch(err){}}else{S0.boss=null;$('boss').style.display='none'}
    S0.ens=out;S0.mp=1;S0.rsq=[];S0.key=Math.max(S0.key|0,o.key|0);if(o.bossDone)S0.bossDone=1;if(bossR&&!o.bossDone){S0.bossOk=1;S0.doorsClosed=1;startBattle(bossR,1)}},room:(x,y)=>{const m=roomOf(x,y);return m?m.i:0},
   /* ===== 連線：竹葉幣、商店、祝福全隊共用，買賣一律由隊長那台判定 =====
      shop(seat,idx,op,arg,owed)：隊長那台處理一筆要求，回傳 ok／c(錢不夠)／x(賣完了或現在用不到)／n(不行)。
@@ -6206,7 +6217,7 @@ function rsDraw(){if(!rsOn())return;const r=S0.resc;
  {const _hd=hvDraw;hvDraw=function(){_hd();try{rsDraw()}catch(e){console.error(e)}}}
  /* ★ 12-14 保護：戰鬥狀態 S0.bt 存在但怪物清單 ens 不是陣列時(主控台曾出現「B.ens is not iterable」「reading 'includes'」)，每一幀開頭先補成「目前還活著的怪」，並記一次警告方便追查來源。
    程式裡建立 S0.bt 的三個地方(遇敵 btStart、連線 btSet、接手)都會給陣列，這條是防外部把 S0.bt 換成不完整的物件 */
-let BT_WARN=0;function btFix(){const B=S0&&S0.bt;if(B&&!Array.isArray(B.ens)){B.ens=Array.isArray(S0.ens)?S0.ens.filter(e=>e&&e.hp>0):[];if(!BT_WARN++)console.warn('[木柵] 戰鬥狀態缺少怪物清單，已自動補上',new Error().stack)}}
+let BT_WARN=0;function btFix(){const B=S0&&S0.bt;if(B&&!Array.isArray(B.ens)){B.ens=Array.isArray(S0.ens)?S0.ens.filter(e=>e&&e.hp>0&&!e.hidden&&(!B.rc?dist(e.x,e.y,B.x||S0.x,B.y||S0.y)<(B.r||300)+60:(e.x>=B.rc.x0&&e.x<=B.rc.x1&&e.y>=B.rc.y0&&e.y<=B.rc.y1))):[];if(!BT_WARN++)console.warn('[木柵] 戰鬥狀態缺少怪物清單，已自動補上',new Error().stack)}}
 {const _up=update;update=function(dt){btFix();_up(dt);try{rsTick(dt)}catch(e){console.error(e)}}}
  {const _fa=folAI;folAI=function(h,rk,dt,Ld){const i=S0.ai,r=S0.resc,g=S0.rescGo;   /* 隊友行動中：S0.ai 就是這位隊友 */
    if(r&&r.by===i)return;   /* 救援中：站著不動、不出手 */
