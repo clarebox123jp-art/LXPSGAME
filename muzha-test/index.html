@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>木柵秘林迷宮｜免登入測試版</title>
+<meta name="description" content="《小英雄大對抗》木柵秘林迷宮獨立測試版：免登入、102 位已開放英雄全部可選，即時探索 × 戰鬥 × 解謎。">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    color:#f4fff2;background:#0d1a12;
+  }
+  button,a{touch-action:manipulation}
+  button{font:inherit;cursor:pointer}
+  button:active,a:active{transform:scale(.97)}
+  .landing{
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+            max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    background:
+      radial-gradient(circle at 20% 15%,rgba(255,214,90,.28),transparent 34%),
+      radial-gradient(circle at 85% 80%,rgba(64,190,120,.30),transparent 38%),
+      linear-gradient(160deg,#12351f 0%,#0d2417 55%,#08160e 100%);
+  }
+  .card{
+    width:min(680px,100%);text-align:center;padding:clamp(24px,5vw,44px);
+    border:3px solid rgba(255,214,90,.75);border-radius:28px;
+    background:rgba(10,32,19,.82);box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .badge{
+    display:inline-block;padding:6px 16px;border-radius:999px;font-weight:800;
+    font-size:clamp(14px,2.6vw,17px);color:#2c1d00;background:#ffd65a;
+  }
+  h1{margin:16px 0 6px;font-size:clamp(34px,8vw,58px);line-height:1.15;letter-spacing:.02em}
+  .sub{margin:0 0 20px;font-size:clamp(17px,3.6vw,23px);font-weight:700;color:#b9f0c2}
+  .features{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 24px;padding:0;list-style:none;
+  }
+  .features li{
+    padding:14px 8px;border-radius:18px;background:rgba(255,255,255,.08);
+    font-size:clamp(14px,3vw,17px);font-weight:700;line-height:1.45;
+  }
+  .features b{display:block;font-size:clamp(20px,5vw,28px)}
+  .start{
+    width:100%;min-height:64px;border:0;border-radius:999px;padding:14px 24px;
+    font-size:clamp(22px,5vw,30px);font-weight:900;color:#2c1d00;
+    background:linear-gradient(180deg,#ffe27a,#ffb52e);
+    box-shadow:0 8px 0 #a96a00,0 16px 28px rgba(0,0,0,.35);
+    transition:transform .06s ease,filter .06s ease;
+  }
+  .start:hover{filter:brightness(1.05)}
+  .start:active{transform:translateY(4px) scale(.99);box-shadow:0 4px 0 #a96a00}
+  .note{margin:18px 0 0;font-size:clamp(13px,2.8vw,15px);line-height:1.7;color:#d7ecd9}
+  .direct{display:inline-block;margin-top:10px;color:#ffe27a;font-weight:800}
+  .game{position:fixed;inset:0;display:none;background:#0d1a12}
+  .game.on{display:block}
+  .game iframe{border:0;width:100%;height:100%;display:block}
+  .bar{
+    position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));
+    z-index:10;display:none;gap:8px;
+  }
+  .bar.on{display:flex}
+  .bar button{
+    min-height:44px;border:2px solid rgba(255,255,255,.65);border-radius:999px;
+    padding:8px 16px;font-weight:900;color:#fff;background:rgba(10,32,19,.78);
+    transition:transform .06s ease,background .06s ease;
+  }
+  .bar button:active{background:rgba(46,110,64,.9)}
+  @media (max-width:560px){
+    .features{grid-template-columns:1fr}
+    .features li{padding:10px}
+  }
+</style>
+</head>
+<body>
+<main class="landing" id="landing">
+  <section class="card" aria-labelledby="title">
+    <span class="badge">🧪 免登入測試版</span>
+    <h1 id="title">🌲 木柵秘林迷宮</h1>
+    <p class="sub">即時探索 × 戰鬥 × 解謎</p>
+    <ul class="features">
+      <li><b>免登入</b>不用帳號<br>直接開始玩</li>
+      <li><b>102 位英雄</b>已開放角色<br>全部可以選</li>
+      <li><b>選 4 位</b>組成你的<br>冒險小隊</li>
+    </ul>
+    <button class="start" id="startBtn" type="button">▶ 開始遊玩</button>
+    <p class="note">
+      這是《小英雄大對抗》的獨立測試版，遊玩獎勵不會發放到主遊戲帳號。<br>
+      手機、iPad 和電腦都可以玩；畫面較擠時，建議將裝置橫放。
+    </p>
+    <a class="direct" href="../muzha/">直接開啟迷宮 ↗</a>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <button id="backBtn" type="button">← 返回</button>
+  <button id="fullBtn" type="button">⛶ 全螢幕</button>
+</div>
+<div class="game" id="game">
+  <iframe id="frame" title="木柵秘林迷宮免登入測試版" allow="autoplay; fullscreen"></iframe>
+</div>
+
+<script>
+(function(){
+  var landing=document.getElementById('landing'),
+      game=document.getElementById('game'),
+      bar=document.getElementById('bar'),
+      frame=document.getElementById('frame');
+  document.getElementById('startBtn').addEventListener('click',function(){
+    if(!frame.src)frame.src='../muzha/';
+    landing.style.display='none';
+    game.classList.add('on');
+    bar.classList.add('on');
+    frame.focus();
+  });
+  document.getElementById('backBtn').addEventListener('click',function(){
+    game.classList.remove('on');
+    bar.classList.remove('on');
+    landing.style.display='flex';
+  });
+  document.getElementById('fullBtn').addEventListener('click',function(){
+    var el=document.documentElement;
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(el.requestFullscreen)el.requestFullscreen();
+  });
+})();
+</script>
+</body>
+</html>
