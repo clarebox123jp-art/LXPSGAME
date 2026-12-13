@@ -1489,7 +1489,13 @@ function blkRate(t,isHero,back,o){const st=t.st||{};let r=(isHero?HERO_BLK:enBlk
  if(st.breakBlock)r=Math.max(0,r-st.breakBlock.v);if(st.sureBlock)r=1;if(back)r*=BACK_BLK;return r}
 function blkRoll(t,isHero,back,o){o=o||{};const r=blkRate(t,isHero,back,o);if(r<=0)return false;if(Math.random()>=r)return false;
  if(o.pierce&&Math.random()<o.pierce){o.pierced=1;return false}return true}
-function buCapA(e,a,o){if(!e.boss||o.dot)return a;if(o.normal)return Math.min(a,Math.max(1,Math.round(e.mh*NA_BOSS_CAP)));   /* ★ 12-13 老師：普攻打 BOSS 每一下最多最大血量的 0.5% */const bc=hero().buCap;if(!bc||bc.t<=time)return a;let lf=bc.m.get(e);if(lf==null)lf=Math.round(e.mh*(bc.f!=null?bc.f:BU_BOSS_CAP));if(a>lf){a=Math.max(0,lf);if(!bc.sd){bc.sd=1;addTxt(e.x,e.y-e.d.h-40,bc.sk?'技能傷害上限':'爆發傷害上限','#ccc')}}bc.m.set(e,lf-a);return a}
+function buCapA(e,a,o){if(!e.boss)return a;if(S0.tstop>time&&n9StopMode()===2){   /* ★ 12-13 可切換(預設關)：時間暫停期間全隊對 BOSS 合計最多 N9.STOP_CAP */if(S0.tstopMk!==S0.tstop){S0.tstopMk=S0.tstop;S0.tstopM=new Map()}let v=S0.tstopM.get(e);if(v==null)v=Math.round(e.mh*N9.STOP_CAP);if(a>v){a=Math.max(0,v);addTxt(e.x,e.y-e.d.h-54,'時間暫停傷害上限','#ccc')}S0.tstopM.set(e,v-a);if(a<=0)return 0}
+ if(o.dot)return a;if(o.normal)return Math.min(a,Math.max(1,Math.round(e.mh*NA_BOSS_CAP)));   /* ★ 12-13 老師：普攻打 BOSS 每一下最多最大血量的 0.5% */
+ const bc=hero().buCap;if(!bc)return a;const ch=[];for(let c=bc,n=0;c&&n<5;c=c.p,n++)if(c.t>time)ch.push(c);if(!ch.length)return a;   /* ★ 12-13 幾秒內連放兩招：每一招各有自己的額度，合起來算(先扣比較早放的那一招)，不會把前一招晚到的傷害全算到後一招頭上 */
+ const lf=c=>{let v=c.m.get(e);if(v==null)v=Math.round(e.mh*(c.f!=null?c.f:BU_BOSS_CAP));return v};let tot=0;ch.forEach(c=>tot+=lf(c));if(a>tot){a=Math.max(0,tot);const c0=ch[0];if(!c0.sd){c0.sd=1;addTxt(e.x,e.y-e.d.h-40,c0.sk?'技能傷害上限':'爆發傷害上限','#ccc')}}
+ let r=a;for(let i=ch.length-1;i>=0;i--){const c=ch[i],v=lf(c),u=Math.min(v,r);c.m.set(e,v-u);r-=u}return a}
+function buCapP(bc0){if(!bc0||bc0.t<=time)return null;let c=bc0;for(let n=0;c&&n<3;n++)c=c.p;if(c)c.p=null;return bc0}
+function n9StopMode(){return window._mzStopMode!=null?+window._mzStopMode:(typeof N9==='object'&&N9.STOP_MODE)||0}
 function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.tut&&!o.dot&&!o.pet&&!folCtx()&&ACT===null)tutKbPick(e);if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);if(kbHit(e,o))return 0;if(aiDef(e,o))return 0;
  if(o.fixed){const a=buCapA(e,Math.round(amt),o);e.hp-=a;e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.22});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'固定 '+a,'#fff',2);if(e.hp<=0)killEnemy(e);return a}
  if(!o.dot&&!o.any){const hc=hero().d.cls;if(!canHitH(hc,S0.gh,e.gh||0,e.d.fly)){if(!e.hgT||time>e.hgT){e.hgT=time+1;addTxt(e.x,e.y-e.d.h-(e.gh||0)*12,'高低差打不到','#ccc')}return 0}amt*=highBonus(S0.gh,e.d.fly?S0.gh:(e.gh||0));o.back=isBack(S0.x,S0.y,e.x,e.y,[e.face||1,0]);if(o.back)amt*=BACK_MUL;o.blk=blkRoll(e,0,o.back,o);if(e.d.shieldF&&!o.back&&!e.down&&e.state!=='rec'&&!CTRL.some(k=>e.st[k])){o.mul=(o.mul||1)*(o.skill||o.fin?.7:.4);if(!e.shT||time>e.shT){e.shT=time+.8;addTxt(e.x,e.y-e.d.h-30,'蟹殼擋住！繞到背後打','#9fd0ff')}}}
@@ -1607,13 +1613,13 @@ function pjDraw(p){if(p.k===undefined){const t=S0.team[p.act!=null?p.act:S0.ai];
 function shoot(tg,dmg,o,c,flute){const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);o=Object.assign({hs:shotSnd(hero())},o);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,r:12,own:'p',dmg,o,c,life:1.2,tg,flute})}
 function useSkill(n,mul){if(S0.mp&&!mpAct(n==='s1'?'1':'2'))return;const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}h.dt=skDT(s);
  const ec=skCost(h,s);if(S0.en<ec){if(!folCtx())toast(s.n+' 能量不夠（要 '+ec+'，現在 '+enTx(S0.en)+'）');return}
- const bc0=h.buCap;h.buCap={t:time+SK_CAP_T,m:new Map(),f:BU_BOSS_CAP*Math.min(10,s.c||0)/10,sk:1};   /* ★ 12-13 老師：技能 1、2 對 BOSS 的上限依耗能比例(爆發當 10 能量＝15%；耗 5 能量的技能＝7.5%)，用招式原本的耗能算 */
+ const bc0=h.buCap;h.buCap={t:time+SK_CAP_T,m:new Map(),f:BU_BOSS_CAP*Math.min(10,s.c||0)/10,sk:1,p:buCapP(bc0)};   /* ★ 12-13 老師：技能 1、2 對 BOSS 的上限依耗能比例(爆發當 10 能量＝15%；耗 5 能量的技能＝7.5%)，用招式原本的耗能算 */
  const ok=SK[h.k][n](h);if(ok===false){h.buCap=bc0;return}try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
  if(!((mul||1)>1))addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',2);   /* ★ v5.728.0 技能名字縮小；詠唱唸完放的招，光環中央已顯示技能名，不再重複跳字 */
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
 function useBurst(mul){if(S0.mp&&!mpAct('b'))return;const h=hero();if((h.cd.bu||0)>0){if(folCtx())return;toast('爆發冷卻中，還要 '+Math.ceil(h.cd.bu)+' 秒');return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
- h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map()};const ok=SK[h.k].bu(h);if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(h)}catch(err){console.warn(err)}h.cd.bu=BU_CD;if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
+ h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map(),p:buCapP(bc0)};const ok=SK[h.k].bu(h);if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(h)}catch(err){console.warn(err)}h.cd.bu=BU_CD;if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
 let hitStop=0;
 let AC=null,sndOn=true;try{sndOn=JSON.parse(localStorage.getItem('mzrg')||'{}').snd!==false}catch(e){}
 let skn=true;try{skn=JSON.parse(localStorage.getItem('mzrg')||'{}').skn!==false}catch(e){}document.body.classList.toggle('skn',skn);   /* 技能名稱常駐(暫停選單可關) */
@@ -5893,7 +5899,7 @@ if(window.__mzMP.on){const ld=(s,f)=>{const e=document.createElement('script');e
    道具合成＝煉金術師 技能1(原名道具複製)；反擊＝武士(天賦)。
    AI 隊友(跟班)使用時：瞬間移動不會自己用；時間暫停、舉起、道具合成退回原本的效果(不然會把玩家自己也定住)；隱身、分身、引力照常。
    存檔安全：怪物身上只放 0/1 記號(n9lift/n9thr/n9g)，細節放在 N9S(不進存檔)；讀檔後記號會自動清掉。 */
-const N9={LS:{vamp:.2},MP:new Set(['ghostfox']),J2:new Set(['track','catbunny','nezha']),CT:new Set(['samurai']),HIDE:10,CLONE:15,STOP:10,LIFT:5,GRAV:3,STOP_CD:120,MP_CD:2,DECL_EL:.5};   /* ★ 12-13 老師裁定：時間暫停停 10 秒(對 BOSS 也有效)、冷卻 120 秒；死亡宣告對菁英怪直接扣最大血量 50%。吸魔每 MP_CD 秒最多 1 次(對齊技能花能量) */
+const N9={LS:{vamp:.2},MP:new Set(['ghostfox']),J2:new Set(['track','catbunny','nezha']),CT:new Set(['samurai']),HIDE:10,CLONE:15,STOP:10,LIFT:5,GRAV:3,STOP_CD:120,MP_CD:2,DECL_EL:.5,STOP_MODE:0,STOP_CAP:.15};   /* STOP_MODE(等老師裁定，預設 0)：0＝暫停中可以換人輪流打；1＝暫停中不能換人；2＝暫停期間全隊對 BOSS 合計最多 STOP_CAP */   /* ★ 12-13 老師裁定：時間暫停停 10 秒(對 BOSS 也有效)、冷卻 120 秒；死亡宣告對菁英怪直接扣最大血量 50%。吸魔每 MP_CD 秒最多 1 次(對齊技能花能量) */
 let N9S={s:null,l:null,thr:[],gs:[],tp:null,pick:null};
 function n9On(){return !window._mzN9Off}
 function n9Hid(h){return !!(h&&h.hideT>time)}
@@ -6136,6 +6142,7 @@ function rsDraw(){if(!rsOn())return;const r=S0.resc;
     g.t+=dt;if(g.t>8){S0.rescGo=null;S0.rescCd=time+5;return _fa(h,rk,dt,Ld)}
     const a=Math.atan2(q.y-S0.y,q.x-S0.x),sp=196*1.3*(h.st.weak?1-RS.WK:1)*(h.st.slow?.5:1);S0.face=q.x>=S0.x?1:-1;tryMove(Math.cos(a)*sp*dt,Math.sin(a)*sp*dt);return}
    return _fa(h,rk,dt,Ld)}}
+ {const _sw=switchTo;switchTo=function(i,forced){if(!forced&&n9StopMode()===1&&S0&&S0.tstop>time){toast('時間暫停中不能換人');return}return _sw(i,forced)}}   /* ★ 12-13 可切換(預設關)：時間暫停中不能換人 */
  /* 虛弱：全能力 -30% */
  let RSW=0;
  {const _de=dmgEnemy;dmgEnemy=function(e,amt,o){const h=hero();if(h&&h.st&&h.st.weak&&amt>0&&!(o&&(o.dot||o.fixed)))amt*=1-RS.WK;return _de(e,amt,o)}}
