@@ -4589,7 +4589,8 @@ function aiChestDrop(e){const c=e.aiC;if(!c)return;const o=c.o;e.aiC=null;o.aiBy
    教學關：知識之星後面加 1 題示範(植物生長需要什麼？)，不扣血。移除「最後一隻小怪求饒」。緊急關閉 window._mzKbOff=1
    鎖定：點/按敵人 → 頭上出現紅色倒三角；再點同一隻＝解除，點別隻＝換鎖定。隊友自動攻擊優先打鎖定的目標，沒鎖定打最近的。 */
 let LOCK=null,LOCK_T=0;const KBL=[];   /* 這一格已經畫出來的字卡位置：字卡互相重疊時往上疊 */
-const KB_RD=3;   /* ★ 12-14 老師：「知識戰開始時先暫停3秒讓玩家看完所有答案」——這 3 秒不計時、不能作答、怪不動 */
+/* ★ 12-14 老師修訂：「知識戰開場時暫停並倒數5秒看題目和所有怪頭上的答案，打到錯的會先紅色叉叉劃記答案2秒後消失不再出現，並同時出現正確答案的怪讓玩家知道要集火哪些怪。且錯誤答案的怪受到範圍強力傷害的招式有80%閃避機率…知識戰結束要有個結算視窗」 */
+const KB_DODGE=.8,KB_XT=2;const KB_RD=5;   /* ★ 12-14 老師：「知識戰開始時先暫停3秒讓玩家看完所有答案」——這 3 秒不計時、不能作答、怪不動 */
 const KB_TL=20,KB_N=5,KB_CT=.08,KB_MULTI=.25,KB_READ=2.5,KB_BOSS_T=30,KB_KC_CAP=600;
 const KB_TAUNT=['略略略～打不到！','不是我啦～再想想！','嘿嘿，猜錯囉！','這題你不會嗎？','答錯了喔～','想清楚再打啦！','哈哈，打錯人囉！','我頭上的才不是答案呢～'];
 function lockE(){if(LOCK&&(LOCK.hp<=0||LOCK.hidden||!S0||!S0.ens.includes(LOCK)))LOCK=null;return LOCK}
@@ -4617,8 +4618,9 @@ function kbClear(B){B.ens.forEach(e=>{if(e.kbT==null&&e.kbC==null)return;e.kbT=n
 function kbHit(e,o){const B=S0.bt,K=B&&B.kb;if(!K||K.done)return 0;
  if(K.rd>0){if(time>(e.kbM||0)){e.kbM=time+.9;addTxt(e.x,e.y-e.d.h-20,'先看題目！','#ffe27a')}return 1}
  if(e.boss){if(K.boss&&!K.open){if(time>(e.kbM||0)){e.kbM=time+.8;addTxt(e.x,e.y-e.d.h-20,'無敵！先打倒答對的小怪','#ffe27a')}return 1}return 0}
- if(e.kbC==null||e.kbC===1||o.dot||o.fixed)return 0;const h=hero();if(time<(h.kbA||0))return 0;
- e.kbX=1;if(!e.kbXt)e.kbXt=time;K.x=1;e.hop=.3;e.awake=1;if(time>(e.kbM||0)){e.kbM=time+.5;addTxt(e.x,e.y-e.d.h-30,'閃過！','#9ef')}if(time>(e.kbS||0)){e.kbS=time+2.4;addTxt(e.x+(Math.random()*30-15),e.y-e.d.h-52,KB_TAUNT[Math.floor(Math.random()*KB_TAUNT.length)],'#ffd0e0')}
+ if(e.kbC==null||e.kbC===1||o.dot||o.fixed)return 0;const h=hero();if(time<(h.kbA||0)){if(e.kbDgK!==h.kbA){e.kbDgK=h.kbA;e.kbDg=Math.random()<KB_DODGE?1:0}if(!e.kbDg)return 0;e.hop=.3;if(time>(e.kbM||0)){e.kbM=time+.7;addTxt(e.x,e.y-e.d.h-30,'閃避！','#9ef',1)}return 1}
+ e.kbX=1;if(!e.kbXt)e.kbXt=time;K.x=1;e.hop=.3;B.ens.forEach(x=>{if(x.hp>0&&x.kbC===1)x.kbG=1});   /* 打到錯的：同時把正確答案的怪標出來 */
+ e.awake=1;if(time>(e.kbM||0)){e.kbM=time+.5;addTxt(e.x,e.y-e.d.h-30,'閃過！','#9ef')}if(time>(e.kbS||0)){e.kbS=time+2.4;addTxt(e.x+(Math.random()*30-15),e.y-e.d.h-52,KB_TAUNT[Math.floor(Math.random()*KB_TAUNT.length)],'#ffd0e0')}
  if(h.alive&&time>(h.kbCt||0)){h.kbCt=time+1;if(K.noHurt)addTxt(S0.x,S0.y-96,'打錯了！（正式迷宮會被反擊）','#ff8a8a');else{const v=Math.min(Math.round(h.mh*KB_CT),Math.max(0,Math.floor(h.hp-1)));h.hp-=v;addTxt(S0.x,S0.y-96,'被反擊 -'+hpD(v),'#ff6b6b',1);K.ct=(K.ct|0)+1}fx({k:'slash',x:S0.x,y:S0.y-28,a:Math.random()*6,c:'#ff8a8a'});try{advSfx('sfx-quiz-wrong',.3)}catch(_){}}
  return 1}
 function kbKill(e){const B=S0.bt,K=B&&B.kb;if(!K||K.done||e.kbC==null)return;const c=e.kbC;e.kbC=null;e.kbT=null;
@@ -4646,21 +4648,24 @@ function kbRoll(n){const ls=[],F=S0.F,cm=blessing.coinMul||1;for(let i=0;i<n;i++
  if(n>=KB_N&&(F.kcK|0)<KB_KC_CAP){F.kcK=(F.kcK|0)+30;F.kc+=30;ls.push('【正式】5 題全對加碼：知識幣 +30')}return ls}
 /* 知識戰寶箱：答對 1～2 題＝木箱、3 題＝銀箱、4 題＝金箱、5 題＝彩虹箱(外觀依稀有度；裡面是「淨答對數」個獎勵項目，不用再答題) */
 function kbReward(B){const K=B.kb;if(!K||K.boss||K.tut||K.paid)return;K.paid=1;const n=Math.max(0,Math.min(K.n,K.ok)-K.bad);S0.kbN=(S0.kbN|0)+1;S0.kbR=(S0.kbR|0)+n;
- const rar=n>=5?3:n>=4?2:n>=3?1:0;B.begTxt='🎁 知識戰：答對 '+K.ok+'、打倒錯的 '+K.bad+' → '+(n?'<b>'+RAR[rar].n+'</b>（獎勵 ×'+n+'）':'沒有寶箱');if(!n)return;
+ const rar=n>=5?3:n>=4?2:n>=3?1:0;B.begTxt='🎁 知識戰：答對 '+K.ok+'、打倒錯的 '+K.bad+' → '+(n?'<b>'+RAR[rar].n+'</b>（獎勵 ×'+n+'）':'沒有寶箱');try{kbSum(K,n,rar)}catch(e){}if(!n)return;
  let x=S0.x+34,y=S0.y+10;if(blockedP(x,y,0)){x=S0.x-34}if(blockedP(x,y,0)){x=S0.x;y=S0.y+6}L.objs.push({k:'chest',rar,x,y,lock:0,kbN:n});fx({k:'ring',x,y:y-16,r:46,c:RAR[rar].c});fx({k:'poof',x,y:y-16,c:'#ffe27a'});addTxt(x,y-70,'🎁 '+RAR[rar].n+'！','#ffe27a',1);try{advSfx('sfx-reward-keep',.6)}catch(_){}}
+function kbSum(K,n,rar){const row=(a,b,c,col)=>'<tr><td style="text-align:left;padding:4px 6px">'+a+'</td><td style="padding:4px 6px">'+b+'</td><td style="padding:4px 6px;font-weight:900;color:'+col+'">'+c+'</td></tr>';
+ const h='<h2>🧠 知識戰結算</h2><table style="margin:6px auto;border-collapse:collapse;font-size:16px;line-height:1.5">'+row('✅ 打倒正確答案 <b>'+K.ok+'</b> 隻','每隻 獎勵 +1','+'+Math.min(K.n,K.ok),'#1a8f3c')+row('❌ 打倒錯誤答案 <b>'+K.bad+'</b> 隻','每隻 獎勵 −1'+(K.bad?'、時間 −'+KB_TL+' 秒':''),'−'+K.bad,'#c0392b')+'</table><p class="cheer" style="font-size:18px">🎁 實得 <b>'+n+'</b> 個獎勵'+(n?'　→　<b>'+RAR[rar].n+'</b>（在你旁邊，走過去打開）':'　→　這次沒有寶箱')+'</p><div class="row"><button class="mb pri" id="kbSumOk" style="min-height:44px;min-width:120px">知道了</button></div>';
+ let tries=0;const go=()=>{if(!S0||S0.dead||S0.won)return;if($('modal').style.display==='flex'||S0.bt){if(tries++<16)setTimeout(go,500);return}showModal(h,false);$('kbSumOk').onclick=closeModal};setTimeout(go,700)}
 function kbOpen(o){const ls=kbRoll(o.kbN);try{advSfx('sfx-reward-keep',.7)}catch(_){}showModal('<h2>🎁 知識戰寶箱（'+RAR[o.rar].n+'）</h2><p class="cheer">答對越多，箱子越好！這次有 <b>'+o.kbN+'</b> 個獎勵：</p><p style="font-size:16px;line-height:1.9">'+ls.map(esc).join('<br>')+'</p><div class="row"><button class="mb pri" id="mOk">收下！</button></div>',false);$('mOk').onclick=closeModal}
 function kbEnd(B,kind){const el=$('kbq');if(el)el.style.display='none';try{kbRdUi(null)}catch(_){}LOCK=null;const K=B.kb;if(!K)return;const keep=kind==='win'&&!K.boss;
  B.ens.forEach(e=>{if(e.kbT!=null||e.kbC!=null){e.kbT=null;e.kbC=null;e.kbX=0;e.kbG=0}if(e.kbAdd&&e.hp>0&&!keep){e.hp=0;e._killed=1;fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'})}});if(K.boss&&S0.boss)delete S0.boss.st.invinc}
 function K_TOP(){const q=$('kbq');if(q&&q.style.display!=='none'){const r=q.getBoundingClientRect();return r.bottom+6}return 60}
 function kbCard(e){const h=e.d.h*(e.el?1.2:1)*(e.scl||1),x=e.x,y0=e.y-(e.gh||0)*12-(e.jz||0)-h-(e.d.fly?14:0)-20;let top=y0;
  /* ★ 12-13 老師(試玩版)：答案字卡再縮小、不蓋住場上角色、改成閃示(顯示 2 秒、隱藏 2 秒)；被鎖定的、已揭露(打叉/綠圈)的那一張不閃 */
- if(e.kbT){   /* ★ 12-14 老師：答案不再閃示，一直顯示 */const s=String(e.kbT),per=s.length<=5?5:s.length<=12?6:7,ls=[];for(let i=0;i<s.length&&ls.length<3;i+=per)ls.push(s.slice(i,i+per));if(s.length>per*3)ls[2]=ls[2].slice(0,per-1)+'…';
+ if(e.kbT&&!(e.kbX&&time-(e.kbXt||0)>KB_XT)){   /* ★ 12-14 老師：答案不再閃示；打錯的劃記 2 秒後消失不再出現 */const s=String(e.kbT),per=s.length<=5?5:s.length<=12?6:7,ls=[];for(let i=0;i<s.length&&ls.length<3;i+=per)ls.push(s.slice(i,i+per));if(s.length>per*3)ls[2]=ls[2].slice(0,per-1)+'…';
   ctx.save();ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';let w=0;ls.forEach(l=>{w=Math.max(w,ctx.measureText(l).width)});w+=12;const hh=ls.length*13+6;let yy=y0-hh;
   const CHR=[];try{S0.team.forEach((t,i)=>{if(!t.alive)return;const px=i===S0.ai?S0.x:(t.ps?t.ps.x:null),py=i===S0.ai?S0.y:(t.ps?t.ps.y:null);if(px!=null)CHR.push({x:px,y:py-58,w:38,h:58})});(S0.bt&&S0.bt.ens||[]).forEach(o=>{if(o!==e&&o.hp>0&&!o.hidden){const oh=o.d.h*(o.el?1.2:1)*(o.scl||1);CHR.push({x:o.x,y:o.y-(o.gh||0)*12-oh,w:oh*.7,h:oh})}})}catch(_){}   /* 場上角色的位置：字卡要避開 */
   const hit=()=>KBL.concat(CHR).find(r=>Math.abs(r.x-x)<(r.w+w)/2+4&&yy<r.y+r.h+8&&yy+hh+8>r.y),lim=cam.y+(K_TOP())/SC;for(let k=0;k<5;k++){const o=hit();if(!o)break;yy=o.y-hh-10}
   if(yy<lim){yy=e.y-(e.gh||0)*12+16;for(let k=0;k<5;k++){const o=hit();if(!o)break;yy=o.y+o.h+10}}   /* 上面放不下(會被題目框蓋住)就改放腳下 */
   KBL.push({x,y:yy,w,h:hh});const far=y0-hh-yy>4,below=yy>y0;
-  if(e.kbX){const q=Math.max(0,Math.min(1,(time-(e.kbXt||0)-.45)/.3)),sc=1-.4*q,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay);ctx.globalAlpha=1-.3*q}   /* ★ 12-14 老師：錯的答案打紅色叉叉後縮小，留在原位 */
+  if(e.kbX){const q=Math.max(0,Math.min(1,(time-(e.kbXt||0)-.45)/.3)),sc=1-.4*q,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay);ctx.globalAlpha=1-.3*q}else if(e.kbG){const sc=1.2+Math.sin(time*6)*.03,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay)}   /* ★ 12-14 老師：錯的答案打紅色叉叉後縮小，留在原位 */
   ctx.fillStyle=e.kbX?'rgba(255,222,222,.97)':'rgba(255,255,255,.97)';ctx.strokeStyle=e.kbX?'#d33':'#3a4a7a';ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,yy,w,hh,7);else ctx.rect(x-w/2,yy,w,hh);ctx.fill();ctx.stroke();
   if(far&&!below){ctx.save();ctx.strokeStyle=e.kbX?'#d33':'#3a4a7a';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x,yy+hh);ctx.lineTo(x,y0+4);ctx.stroke();ctx.restore()}ctx.beginPath();if(below){ctx.moveTo(x-5,yy);ctx.lineTo(x+5,yy);ctx.lineTo(x,yy-6)}else{ctx.moveTo(x-5,yy+hh);ctx.lineTo(x+5,yy+hh);ctx.lineTo(x,yy+hh+6)}ctx.closePath();ctx.fill();
   ctx.fillStyle='#1b2240';ls.forEach((l,i)=>ctx.fillText(l,x,yy+10+i*13));
@@ -5463,7 +5468,7 @@ const TUTS=[['🚶 第 1 步：走走看','嗨，我是小天使，今天由我�
  ['📜 第 11 步：解謎拿鑰匙','練習都過關了，木柵門開囉！往右走，到「知識石碑」按互動（F）答題拿竹葉鑰匙。'],
  ['🔘 第 12 步：地板機關','這兩塊地板要 2 個人同時踩！你站上一塊，再到另一塊旁按互動（F）派隊友去踩。'],
  ['⭐ 第 13 步：知識之星','看到⭐知識之星就跑過去吃掉！連續答對 3 題，會發動 8 種強力效果的其中一種。'],
- ['🧠 第 14 步：知識戰','知識戰開始！看上面的題目，點一下頭上是「正確答案」的小怪，隊友就會跟你一起打牠。'],
+ ['🧠 第 14 步：知識戰','知識戰開始！先有 5 秒看題目和每隻小怪頭上的答案，再點一下頭上是「正確答案」的小怪，隊友就會跟你一起打牠。打到錯的，答案會被打上紅叉。'],
   ['🧿 第 15 步：裝備和至寶','知識戰掉了一件裝備和一件至寶！跟著我學穿裝備，再試一次洗鍊和研磨（平常要回茶館的工作桌才能做）。'],
   ['🎁 第 16 步：寶箱怪','小寶箱怪跳出來了！牠每下只扣 1，打到剩 1 血會求饒考你一題喔。'],
  ['🛒 第 17 步：茶農阿伯','走到茶農阿伯旁按互動（F）逛小攤！第一次阿伯會免費送你一樣東西。'],
