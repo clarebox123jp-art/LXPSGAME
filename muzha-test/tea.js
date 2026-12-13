@@ -278,7 +278,8 @@ function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p s
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+f[0]+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(w.kc<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
  h+=fgShopHtml(w);
- h+='</div><div class="row"><button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
+ h+='</div><div class="row"><button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button><button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
+ var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
  [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(w.kc<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
    w.kc-=p;w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:b.parentNode.querySelector('b').textContent},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+b.parentNode.querySelector('b').textContent+' ×1')}});
  [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(w.kc<f[2])return;w.kc-=f[2];w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')}});
@@ -462,6 +463,9 @@ function tutPos(){if(!tutOn||tutI<0||tutI>=TUT.length)return;var ho=$('teaHole')
  if(s){if(bh){hd.style.display='';hd.textContent=bh===HU?'👇':bh===HD?'👆':bh===HL?'👉':'👈';hd.style.left=(bh===HL||bh===HR?(bh[0]+bh[2])/2:ox)+'px';hd.style.top=(bh===HU?bh[1]:bh===HD?bh[1]+hs*.15:bh[1]+hs*.1)+'px'}else hd.style.display='none'}
  tk.style.top=best+'px'}
 function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style.display='none';tutOn=false;tutI=-1;var w=W();w.teaTut=1;save();angTry(300);return}
+ /* ★ 老師 12-14：「確認茶屋引導只出現首次第一次，之後不再出現(留記錄)茶屋老伯對話可以再選『重新介紹這間茶館』。」
+    導覽一開始就記下「看過了」(只存一個數字在倉庫存檔)，看到一半離開也不會再自動跳出來；想再看到櫃台按「重新介紹這間茶館」 */
+ {var w0=W();if(!w0.teaTut){w0.teaTut=1;save()}}
  tutOn=true;tutI=i;m.style.display='block';m.classList.remove('ang');tk.querySelector('img').src='img/o_farmer.webp';$('teaTx').innerHTML='<b>茶老伯</b>（'+(i+1)+'/'+TUT.length+'）<br>'+TUT[i][1];
  $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){if(i===TUT.length-1)A.sfx('sfx-reward-use',.4);tutStep(i+1)};   /* 老師 12-14：「茶館教學時移除那個介紹完一個就發出的音效。」只留整段導覽結束那一聲 */
  try{layLabels()}catch(e){}tutPos();setTimeout(tutPos,420)}
