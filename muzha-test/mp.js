@@ -473,7 +473,8 @@ function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t
     else if(k==='g'){var p=v.split('/'),T=G.eng.tiles(),ob=G.eng.objs(),cur={};if(p[0])p[0].split(',').forEach(function(q){var a=q.split(':');cur[a[0]]=1;T[+a[0]]=+a[1]});for(i in gApplied)if(!cur[i])T[+i]=tiles0[+i];gApplied=cur;if(p[1])p[1].split(',').forEach(function(q){if(ob[+q])ob[+q].gone=1})}
     else if(k==='x'){forget();G.eng.over(v==='w',v==='t')}
     else if(k==='k'){S.tl=+v}});
-  if(onWorld.bt)G.eng.btSet(onWorld.bt,onWorld.boss,onWorld.gp)}
+  if(onWorld.bt){if(S.bt&&!!S.bt.boss!==!!onWorld.boss)G.eng.btEnd();   /* 隊長那邊從一般戰鬥直接換成 BOSS 戰(或反過來)：這台的舊戰鬥先收掉，才會換成新的 */
+    G.eng.btSet(onWorld.bt,onWorld.boss,onWorld.gp)}}
 
 /* 隊長不見了(9 秒沒有任何世界訊號)：還在線上、座位號最小的人接手 */
 function checkHost(now){if(isHost||taking||now-stat.t0<10000||now-lastW<9000)return;
