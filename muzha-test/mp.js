@@ -47,18 +47,24 @@ function sprite(k){return '<div class="sp" style="background-image:url(img/h_'+e
 
 /* ---------- 首頁：開房／加入 ---------- */
 function home(err){view='home';
+  if(N.mode!=='off'&&!NM.get()){setHtml('<h2>🤝 跟朋友連線</h2><p>先讓茶老伯知道怎麼稱呼你。</p>');NM.ask(function(){home(err)});return}
   if(N.mode==='off'){setHtml('<h2>🤝 跟朋友連線</h2><p>連線功能還沒開放，老師開放後就能用。</p><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');$('mpX').onclick=quitToSolo;return}
   setHtml('<h2>🤝 跟朋友連線（試玩版）</h2>'+
-   (INV?'<p class="inv">朋友邀請你加入房號 <b>'+esc(INV)+'</b>：取個暱稱，按「加入」就可以了，不用登入。</p>':'')+
+   (INV?'<p class="inv">朋友邀請你加入房號 <b>'+esc(INV)+'</b>：按「加入」就可以了，不用登入。</p>':'')+
    '<p class="hint">最多 4 個人一起闖同一座迷宮，不用登入。一個人「開新房間」，把房號或邀請連結傳給朋友；朋友輸入房號按「加入」。<br>怪物和戰鬥在隊長（開房的人）那台計算；石碑、寶箱、商店這一版先由隊長操作。連線測試版不發獎勵、不存檔。'+(N.mode==='dev'?'<br>本機開發模式：連的是這台電腦上的假資料庫。':'')+'</p>'+
-   '<div class="row">暱稱 <input id="mpNick" maxlength="6" size="8" value="'+esc(nickGet())+'" placeholder="最多 6 個字"></div>'+
+   '<div class="row">稱呼 <b id="mpNickT" style="font-size:1.1em;color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
    '<div class="row">'+(INV?'':'<button class="b" id="mpNew">開新房間</button><span>或</span>')+'<input id="mpCode" inputmode="numeric" maxlength="6" size="7" placeholder="房號" value="'+esc(INV)+'"><button class="b'+(INV?' go':'')+'" id="mpJoin">加入</button>'+(INV?'<button class="b w2" id="mpNew">我要自己開新房間</button>':'')+'</div>'+
    '<div class="row"><button class="b" id="mpFind">🔍 搜尋開放的茶館</button></div>'+
    '<div class="err" id="mpErr">'+esc(err||'')+'</div><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');
   $('mpNew').onclick=function(){go(create)};$('mpJoin').onclick=function(){go(join)};$('mpX').onclick=quitToSolo;$('mpFind').onclick=function(){go(function(){return findOpen('')})};
-  $('mpCode').onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')go(join)};$('mpNick').onkeydown=function(e){e.stopPropagation()}}
+  $('mpCode').onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')go(join)};if($('mpNickE'))$('mpNickE').onclick=function(){NM.ask(function(){home()},{change:1})}}
 function quitToSolo(){try{if(parent!==window&&parent.__mzSolo){parent.__mzSolo();return}}catch(e){}location.href=location.href.replace(/([?&])room=\d*(&|$)/,function(m,a,b){return b?a:''}).replace(/([?&])mp=1(&|$)/,function(m,a,b){return b?a:''})}
-function myNick(){var v=($('mpNick')?$('mpNick').value:nickGet()).trim().slice(0,6);if(!v)v='玩家'+Math.floor(Math.random()*90+10);nickSet(v);return v}
+/* ★ 12-14 老師：稱呼只能用「形容詞＋名詞」(mz_name.js，詞庫同主遊戲)，連線不再自由打暱稱。傳出去的是代號(~xxxx)，收到的一律用 NM.dec 解回文字；不是代號的顯示「冒險者」。 */
+var NM=window.__mzName;
+function myNick(){var c=NM.code();if(!c){NM.set(NM.ADJ[Math.floor(Math.random()*NM.ADJ.length)],NM.NOUN[Math.floor(Math.random()*NM.NOUN.length)]);c=NM.code()}return c}
+/* 在房間裡改了稱呼：把自己座位的稱呼代號更新上去，別台馬上看得到 */
+try{window.addEventListener('mzname',function(){try{if(slot&&mySeat&&room&&room.seats&&room.seats[mySeat]===N.user().uid){var u={};u['mzRooms/'+slot+'/nick/'+mySeat]=NM.code();N.update(u).catch(function(){})}}catch(e){}})}catch(e){}
+function whoNames(w){return String(w||'').split('、').filter(Boolean).map(function(c){return NM.dec(c)})}
 function go(fn){if(busy)return;busy=true;var nick=myNick(),codeIn=$('mpCode')?$('mpCode').value.trim():'';$('mpErr').textContent='連線中…';
   var NONET='連不上雲端：請檢查網路再試一次（學校或公司的網路有時會擋住連線）';
   function limit(pr,ms){return new Promise(function(res,rej){var tm=setTimeout(function(){rej(fail(NONET))},ms);pr.then(function(v){clearTimeout(tm);res(v)},function(e){clearTimeout(tm);rej(e)})})}
@@ -108,7 +114,7 @@ function capSeat(r){for(var i=1;i<=4;i++)if(r.seats&&r.seats[i]===r.meta.host)re
 function chooser(r,seat){var hs=humans(r),em=[1,2,3,4].filter(function(i){return hs.indexOf(i)<0}),cap=capSeat(r);if(em.indexOf(seat)<0)return 0;
   if(hs.length<=1)return hs[0]||0;if(hs.length===3)return cap;var other=hs.filter(function(i){return i!==cap})[0];return em.indexOf(seat)===0?cap:other}
 function seatCard(r,seat){var hs=humans(r);if(hs.indexOf(seat)>=0)return parse(r.card&&r.card[seat]);var ch=chooser(r,seat),c=parse(r.card&&r.card[ch]);return (c.ai&&c.ai[seat])||null}
-function seatName(r,seat){return humans(r).indexOf(seat)>=0?((r.nick&&r.nick[seat])||('玩家'+seat)):'電腦隊友'}
+function seatName(r,seat){return humans(r).indexOf(seat)>=0?(r.nick&&r.nick[seat]?NM.dec(r.nick[seat]):('玩家'+seat)):'電腦隊友'}
 function dupMap(r){var m={};for(var i=1;i<=4;i++){var c=seatCard(r,i);if(c&&c.k)(m[c.k]=m[c.k]||[]).push(i)}return m}
 function whyNot(r){var m=dupMap(r),k,i;for(i=1;i<=4;i++){var c=seatCard(r,i);if(!c||!c.k)return '還有位置沒選好角色'}
   for(k in m)if(m[k].length>1)return G.name(k)+'重複了：'+m[k].map(function(s){return seatName(r,s)+'('+s+'P)'}).join('、');
@@ -152,7 +158,7 @@ function leaveRoom(){var up={},p='mzRooms/'+slot+'/';
    ・同意／拒絕＝房裡任何一位把答案寫在自己的 card：ans:{座位:[申請編號,'y' 或 'n']}。申請人看到 y 就把 q 拿掉(正式成為隊員)，看到 n 或 60 秒沒人理就自己退掉座位。
    ・拒絕或逾時後申請人還賴著不走：隊長那台把那個座位清掉。 */
 var late=false,askN=0,ASK={},askEl=null,whoSent='',apQ=0,apAt=0,apT=null,apWho='',AP_WAIT=60000,AP_CD=30000;
-function whoTx(r){return humans(r).map(function(s){return seatName(r,s)}).join('、')}
+function whoTx(r){return humans(r).map(function(s){var c=r.nick&&r.nick[s];return /^~[0-9a-z]{4}$/.test(c||'')?c:'~zzzz'}).join('、')}
 function setOpen(v){if(!room||!room.meta)return;if(capSeat(room)!==mySeat){G.toast('只有隊長可以改「開放搜尋」',2000);return}
   var up={},p='mzRooms/'+slot+'/meta/';up[p+'open']=v?1:null;up[p+'who']=v?whoTx(room):null;room.meta.open=v?1:null;whoSent=v?whoTx(room):'';
   N.update(up).then(function(){G.toast(v?'🔍 已開放搜尋：別人可以在「搜尋茶館」看到這間並申請加入':'已關閉開放搜尋',2600)},function(){room.meta.open=v?null:1;G.toast('沒有設定成功，請再試一次',2000)})}
@@ -164,14 +170,14 @@ function findOpen(msg){var inRoom=!!(slot&&room&&view==='lobby'),nowS=slot;view=
   var n=Math.max(1,cfg.maxRooms|0),got=[],left=n,i;
   function done(){if(--left>0)return;var L=$('mpFL');if(!L)return;got.sort(function(a,b){return a.s-b.s});
     if(!got.length){L.innerHTML='<p class="hint" style="text-align:center;margin:18px 0">現在沒有開放搜尋的茶館。<br>可以自己開一間新房間，在茶館上方勾選「開放搜尋」等別人來。</p>';return}
-    L.innerHTML=got.map(function(g){var names=String(g.m.who||'').split('、').filter(Boolean),c=names.length,free=Math.max(0,cfg.perRoom-c),play=g.m.st==='play';
+    L.innerHTML=got.map(function(g){var names=whoNames(g.m.who),c=names.length,free=Math.max(0,cfg.perRoom-c),play=g.m.st==='play';
       return '<div class="row" style="justify-content:space-between;border:2px solid #e6cf9a;border-radius:12px;padding:6px 10px;margin:5px 0;background:#fffaf0"><div style="text-align:left;min-width:0"><b>🍵 '+names.map(esc).join('、')+'</b><br><small>'+c+' 個人・'+(free?'還有 '+free+' 個空位':'已經滿了')+'・'+(play?'迷宮探索中':'在茶館準備中')+'</small></div><button class="b go mpAp" data-s="'+g.s+'"'+(free?'':' disabled')+'>'+(!free?'滿了':play?'申請中途加入':'申請進入')+'</button></div>'}).join('');
     [].forEach.call(L.querySelectorAll('.mpAp'),function(b){b.onclick=function(){var g=got.filter(function(x){return String(x.s)===b.dataset.s})[0];if(!g||busy)return;
         var cd=apCd();if(cd>0){$('mpErr').textContent='剛剛才申請過，再等 '+Math.ceil(cd/1000)+' 秒才能再送出申請';return}
         if(inRoom&&slot===nowS){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='離開這間並申請';$('mpErr').textContent='申請加入別的茶館，要先離開現在這間房。再按一次就會離開並送出申請。';return}}
         busy=true;$('mpErr').textContent='送出申請中…';
         var pre=inRoom&&slot===nowS?leaveQuiet():Promise.resolve();
-        pre.then(function(){return applyTo(g.s,g.m,nickGet()||myNick())}).then(function(){busy=false},function(e){busy=false;findOpen(e&&e.mpMsg?e.mpMsg:'沒有送出成功，請再試一次')})}})}
+        pre.then(function(){return applyTo(g.s,g.m,myNick())}).then(function(){busy=false},function(e){busy=false;findOpen(e&&e.mpMsg?e.mpMsg:'沒有送出成功，請再試一次')})}})}
   for(i=0;i<n;i++)(function(s){N.get('mzRooms/'+s+'/meta').then(function(m){if(m&&m.open&&m.who&&m.st!=='end'&&m.exp>N.now()&&String(s)!==String(nowS))got.push({s:String(s),m:m});done()},function(){done()})})(i)}
 function leaveQuiet(){var up={},p='mzRooms/'+slot+'/',c=code;
   if(capSeat(room)===mySeat&&humans(room).length<2){up[p+'meta']=Object.assign({},room.meta,{st:'end',open:null,who:null});up['mzCodes/'+c]=null}
@@ -184,7 +190,7 @@ function applyTo(s,m,nick){var uid=N.user().uid,n=1,q=Math.floor(1000+Math.rando
   function trySeat(){n++;if(n>cfg.perRoom)throw fail(m.st==='play'?'這間茶館正在迷宮探索中，目前還不能中途加入':'這間茶館剛剛滿了，換一間試試');var up={},p='mzRooms/'+s+'/';up[p+'seats/'+n]=uid;up[p+'nick/'+n]=nick;up[p+'card/'+n]=JSON.stringify(Object.assign(cardOf(firstHero([])),{r:0,a:1,q:q}));
     return N.update(up).then(function(){applyWait(s,m.code,n,q,m.who)},function(){return trySeat()})}
   return trySeat()}
-function applyWait(s,c,n,q,who){slot=s;code=c;mySeat=n;view='apply';apQ=q;apAt=Date.now();apWho=who||'';room=null;
+function applyWait(s,c,n,q,who){slot=s;code=c;mySeat=n;view='apply';apQ=q;apAt=Date.now();apWho=whoNames(who).join('、');room=null;
   setHtml('<h2>🍵 等對方同意…</h2><p style="font-size:17px;margin:10px 0">已經把申請送給 <b>'+esc(apWho)+'</b> 的茶館。</p><p class="hint">對方同意後，你會直接進到他們的茶館成為隊友。<br>還要等 <b id="mpApS">60</b> 秒；超過時間沒有回應，申請會自動取消。</p><div class="row"><button class="b w2" id="mpApX">取消申請</button></div>');
   $('mpApX').onclick=function(){applyEnd('',true)};
   if(apT)clearInterval(apT);apT=setInterval(function(){var left=AP_WAIT-(Date.now()-apAt),e=$('mpApS');if(e)e.textContent=Math.max(0,Math.ceil(left/1000));if(left<=-2000)applyEnd('該茶館暫時無法加入')},250);
@@ -208,7 +214,7 @@ function applyEnd(msg,noCd,gone){if(view!=='apply')return;view='find';if(apT){cl
 /* 茶館裡的人這一邊：看到有人申請→跳出「○○ 希望可以加入一起冒險」，60 秒內按同意或拒絕 */
 function askScan(r){var now=performance.now(),s,o;
   for(s=1;s<=4;s++){if(!isAsk(r,s)){if(ASK[s])delete ASK[s];continue}var q=parse(r.card[s]).q;
-    if(!ASK[s]||ASK[s].q!==q)ASK[s]={q:q,at:now,name:(r.nick&&r.nick[s])||'玩家',done:'',kick:0};
+    if(!ASK[s]||ASK[s].q!==q)ASK[s]={q:q,at:now,name:r.nick&&r.nick[s]?NM.dec(r.nick[s]):'玩家',done:'',kick:0};
     for(o=1;o<=4;o++){if(o===s||!r.seats[o]||isAsk(r,o))continue;var a=parse(r.card&&r.card[o]).ans;if(a&&a[s]&&a[s][0]===q&&!ASK[s].done){ASK[s].done=a[s][1];ASK[s].doneAt=now}}}
   var me=parse(r.card&&r.card[mySeat]);if(me.ans){var ch=false,k;for(k in me.ans)if(!isAsk(r,+k)||parse(r.card[k]).q!==me.ans[k][0]){delete me.ans[k];ch=true}
     if(ch){if(!Object.keys(me.ans).length)delete me.ans;r.card[mySeat]=JSON.stringify(me);writeMyCard(me)}}

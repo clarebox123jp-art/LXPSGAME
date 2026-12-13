@@ -84,7 +84,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaTalk button{min-height:44px;min-width:88px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;color:#3a2600;cursor:pointer;flex:none}';
  document.head.appendChild(s)}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
+ el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaNmB" style="pointer-events:auto;cursor:pointer"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
  stage.addEventListener('pointerdown',function(e){if(tutOn)return;var t=e.target.closest&&e.target.closest('.teaT');var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
@@ -105,6 +105,9 @@ var CHAIR_ON=false,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
 function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
 function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1};A.sfx('sfx-reward-use',.35);A.toast('坐下休息一下（一移動就站起來）',1500)}
 function jump(){if(modalOn()||tutOn||HOP>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
+function nmAsk(){var NM=window.__mzName;if(!NM||modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}
+function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=NM.get();b.style.display=n&&!NET?'':'none';   /* 連線時左上隊伍列已經有自己的稱呼(點自己那一列就能改)，這顆不顯示，免得擠到上方橫幅 */
+ b.textContent='🪪 '+n+(NM.fixed()?'':' ✏');b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}}
 function spotById(id){var a=CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function allSpots(){return CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
 /* ---------- 畫面上的東西 ---------- */
@@ -183,7 +186,7 @@ function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){if(
  var op=NET.open?NET.open():null,ob=$('teaOp'),oc=$('teaOpC');ob.style.display=op?'flex':'none';if(op){if(oc.checked!==!!op.on)oc.checked=!!op.on;if(oc.disabled!==!op.can){oc.disabled=!op.can;$('teaOpL').classList.toggle('off',!op.can);$('teaOpL').title=op.can?'':'只有隊長可以改';layT=0}}
  var rt=NET.roomTx?NET.roomTx():'';if(rm.textContent!==rt){rm.textContent=rt;rm.style.display=rt?'':'none';layT=0}
  var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(r.name)+'</b>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
- if(h!==teamH){teamH=h;e.innerHTML=h;e.style.display='flex';layT=0;hud()}}
+ if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點一下改稱呼';me.onclick=function(ev){ev.stopPropagation();nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
 /* 單人(沒開房)：走出門口直接開編組畫面，編組好再去種種子 */
 function leaveForm(){if(!A.form)return leave();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();done=null;A.form()}
 function loop(now){if(!open)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;try{step(dt);bgmTick(dt)}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
@@ -389,7 +392,9 @@ window.__mzTea={
  open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
    P={x:50,y:91,dir:1,face:1,mv:0,sit:null};outSt=false;teamT=0;teamH='';if($('teaTeam')){$('teaTeam').style.display='none';$('teaTeam').innerHTML=''}trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;vidStart();layT=0;
-   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500)},
+   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500)};
+   /* ★ 12-14 老師：「首次進入茶館時老伯會問玩家怎麼稱呼，只能從兩組形容詞+名詞組合」——還沒取過稱呼就先問(取名視窗貼在畫面下方，不蓋住老伯的臉)，取完才接導覽 */
+   var NM=window.__mzName;if(NM&&!NM.get())setTimeout(function(){if(!open)return;NM.ask(function(){nmPaint();if(open)A.toast('🍵 歡迎你，'+NM.get()+'！',2200);tour()})},450);else tour()},
  /* 連線大廳接口(mp.js 用)：net(o) 開關大廳模式，o={hero,go(走出門口?),roster(),note()}；peer(座位,英雄,暱稱,封包) 更新別人的位置，封包給 null＝這個人不在茶館了 */
  net:function(o){NET=o||null;if(!NET){for(var s in PEER)peerDel(s);teamDraw()}},
  peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=CHAIR_ON&&si>=1&&si<=CFG.chairs.length?si:0;p.zz=si===99?1:0;if(si===98){if(!p.hopOn)p.hopT=HOP_T;p.hopOn=1}else p.hopOn=0},
