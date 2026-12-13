@@ -32073,7 +32073,7 @@ window._cstSciB2Try = function(h, card){   // b2「最後一試星」:變賣前�
     if(it.type === 'atk'){
       var d = Math.max(1, Math.ceil((it.dmg || 0) * 0.5));
       var ts = (it.target === 'e3') ? fo() : [rnd()].filter(Boolean);
-      ts.forEach(function(t){ doDmg(t, d, { actor:h, _pierceBossReduce:true, isAoe:(it.target === 'e3'), _cstReact:1 }); try{ renderCard(t); }catch(_){} });
+      ts.forEach(function(t){ doDmg(t, d, { actor:h, _pierceBossReduce:true, _critOk:true, isAoe:(it.target === 'e3'), _cstReact:1 }); try{ renderCard(t); }catch(_){} });
     } else if(it.type === 'heal'){
       var hv = Math.max(1, Math.ceil((it.hp || 0) * 0.5));
       var hs = (it.target === 'a3') ? al() : [low()].filter(Boolean);
@@ -41397,8 +41397,9 @@ function doDmg(target, rawDmg, opts={}){
                            + ((a && a.side === 'p1' && typeof window._alchFxGet === 'function') ? (window._alchFxGet('critRate') || 0) : 0)
                            + ((a && a.name === '火山炎龍王' && a.side === 'p2') ? 0.30 : 0)  // ★ v5.298.0 火山炎龍王天賦「炎之意志」暴擊率永久 +30%(說明早就寫了、從未實作;圖鑑為準)
                            + ((a && typeof window._fmCrit === 'function') ? window._fmCrit(a) : 0));  // ★ v5.282.0 英魂陣型 暴擊率(沒有陣型時恆 0) ｜ ★ v5.109.0 天機借運丹:我方暴擊率 +50%(_alchFxGet 內建中國關戰鬥守門,其他模式恆回 0)
-  // ★ 老師 2026-12-13 裁定:HP 固定% 傷害不會暴擊(HP% 傷害與物品卡固定數值傷害皆以 opts._pierceBossReduce 標記)
-  if(dmg>0 && !opts.isRebound && !opts.isTraitShare && !opts.isChaos && !opts._pierceBossReduce && Math.random() < _critChance){
+  // ★ 老師 2026-12-13 裁定:HP 固定% 傷害不會暴擊。HP% 傷害以 opts._pierceBossReduce 標記(其餘 HP% 招式走 fixedDmg,本來就不經過暴擊判定);
+  //   物品卡寫死數值傷害也帶 _pierceBossReduce,但老師只講 HP% ⇒ 物品卡另帶 _critOk 維持原本可暴擊。
+  if(dmg>0 && !opts.isRebound && !opts.isTraitShare && !opts.isChaos && !(opts._pierceBossReduce && !opts._critOk) && Math.random() < _critChance){
     try{ const _cstScY = opts.actor || a; if(_cstScY && _cstScY.name === '天蠍星神') window._cstScT2Crit(_cstScY, target, opts); }catch(_eCstScT2c){}   // ✨ v5.268.0 命星 天蠍星神 t2 尾宿八毒針(只對點亮的命星做事)
     try{ const _cstIlY = opts.actor || a; if(_cstIlY && _cstIlY.name === '魔劍姬‧伊莉雅' && _cstIlY._cst) window._cstIlT2Crit(_cstIlY, target, opts); }catch(_eCstIlT2c){}   // ✨ v5.269.0 命星 伊莉雅 t2 血紋刻印
     // ★ v3.4.0 — 暴擊額外傷害基數:0.3 + (玩家英雄 atk × 0.005)
@@ -57723,7 +57724,7 @@ function applyItemOnTarget(it,a,t,extraOpts){
       flashScreen('rgba(255,120,0,1)',200);
       setTimeout(function(){ sndHellfire(); },100);
     } else { sndAtk(); }
-    doDmg(t,Math.ceil(it.dmg*_alchBoost),Object.assign({actor:_user,ignoreBuffs:false,_pierceBossReduce:true},extraOpts));  // ★ v3.16.53 物品卡寫死數值傷害不吃BOSS攻擊減傷
+    doDmg(t,Math.ceil(it.dmg*_alchBoost),Object.assign({actor:_user,ignoreBuffs:false,_pierceBossReduce:true,_critOk:true},extraOpts));  // ★ v3.16.53 物品卡寫死數值傷害不吃BOSS攻擊減傷
   }
   if(it.type==='revive'){
     // 復活本身無法放大，但復活後hp量可以提升
