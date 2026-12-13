@@ -202,7 +202,9 @@ body.portrait #rot{display:flex}
       LAB.forEach(function(f){var sc=d.createElement('script');sc.async=false;sc.src=new URL(f,location.href).href;d.body.appendChild(sc)})}catch(e){}
   });
   /* 按鈕：開始冒險＝第一次會先玩新手教學；直接選角＝跳過開場劇情和教學，直接到選種子/選英雄；英雄圖鑑＝進去後直接打開圖鑑；全螢幕＝放大後開始 */
+  function autoFs(){try{window.MZSET&&MZSET.autoTry()}catch(e){}}   /* 進入時自動全螢幕(控制選單可關)；不支援或玩家自己離開過就不做 */
   function start(skipTutorial,dex){
+    autoFs();
     if(skipTutorial){try{localStorage.setItem('mzT_mzrg_dream','1');localStorage.setItem('mzT_mzrg_story','1')   /* 試玩版的存檔鍵都有 mzT_ 前綴(跟正式版分開) */}catch(e){}}
     if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html'}
     else if(dex){try{frame.contentWindow.__mzDexOpen()}catch(e){}}
@@ -210,7 +212,7 @@ body.portrait #rot{display:flex}
   /* 跟朋友連線：迷宮那一頁帶 ?mp=1 才會載入連線程式(單人試玩不帶，所以不會載入任何連線或登入的檔案)。
      邀請連結長這樣：…/muzha-test/index.html?room=六碼房號，點開直接進連線畫面並帶好房號。 */
   var mpRoom=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';
-  function startMp(){frame.src='game.html?mp=1'+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
+  function startMp(){autoFs();frame.src='game.html?mp=1'+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
   window.__mzSolo=function(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
@@ -222,7 +224,7 @@ body.portrait #rot{display:flex}
   /* 首頁的錯誤回報（還沒進遊戲就卡住也能回報）：跟迷宮裡免登入的回報寫到同一個地方(bugReports，uid=guest、page=muzha_guest；page 被雲端規則鎖住不可改)，
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
   /* 測試版說明：每次進大廳都跳出。自動測試(webdriver)不顯示以免擋住腳本點擊；網址加 ?notice=1 可強制顯示。 */
-  (function(){var n=document.getElementById('tvN');if(!n)return;var f=/[?&]notice=1/.test(location.search);if(navigator.webdriver&&!f)return;n.classList.add('on');document.getElementById('tvNok').onclick=function(){n.classList.remove('on')}})();
+  (function(){var n=document.getElementById('tvN');if(!n)return;var f=/[?&]notice=1/.test(location.search);if(navigator.webdriver&&!f)return;n.classList.add('on');document.getElementById('tvNok').onclick=function(){n.classList.remove('on');autoFs()}})();
   /* 控制選單(老師 12-13)：畫面在 mz_set.js，跟迷宮裡右上角那顆是同一個選單。迷宮那一頁已經開著就直接改它；還沒開就先寫進這台裝置的同一份設定(mzT_mzrg)，進迷宮會照用。不寫雲端存檔 */
   (function(){var b=document.getElementById('setB'),bg=document.getElementById('bugB');if(!b||!window.MZSET){if(b)b.style.display='none';return}
     function pos(){if(bg.offsetWidth)b.style.right=(22+bg.offsetWidth+12)+'px'}pos();setTimeout(pos,700);
@@ -231,7 +233,7 @@ body.portrait #rot{display:flex}
     var H={get:function(k){var s=gs();if(s)return s.get(k);if(k==='lite'){try{var v=localStorage.getItem('lxps_lite_pref');return v==='on'||v==='off'?v:'auto'}catch(e){return 'auto'}}
         var o=rd();return k==='snd'?o.snd!==false:(k==='bgmVol'||k==='sfxVol')?(o[k]==null?100:+o[k]):!!o[k]},
       set:function(k,v){var s=gs();if(s){s.set(k,v);return}try{if(k==='lite'){localStorage.setItem('lxps_lite_pref',v);return}var o=rd();o[k]=v;localStorage.setItem('mzT_mzrg',JSON.stringify(o))}catch(e){}},
-      fs:MZSET.fs,fsToggle:MZSET.fsToggle,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
+      fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
     b.onclick=function(){MZSET.open(H)}})();
   var TV='T1213n',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
