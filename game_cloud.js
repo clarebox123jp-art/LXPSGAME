@@ -298,7 +298,8 @@
     'daily-diff': '每日比對:權狀和畫面不一致',
     'net-block': '網路層擋下一筆雲端寫入(這一頁的主人和登入的人不一樣)',   // ★ v5.726.0 補完
     'field-clone': '道具/裝備/至寶/寵物等和這台平板上另一位同學一模一樣(已改回雲端的值)',
-    'tre-unsourced': '多出查不到來源的台灣至寶(已隔離,沒有存進存檔)'
+    'tre-unsourced': '多出查不到來源的台灣至寶(已隔離,沒有存進存檔)',
+    'save-big': '存檔太大(超過 800 KB,上限 1024 KB;沒有刪任何東西,存檔照常,請老師安排瘦身)'   // ★ 存檔瘦身保險
   };
   function _polMe(){ try{ return (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || ''; }catch(_){ return ''; } }
   function _polLs(k){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }catch(_){ return null; } }
@@ -3296,6 +3297,7 @@
             //   守門看不到老師的新改動就放行、寫入排隊到連線後蓋掉老師改動。讀不到伺服器 ⇒ 走下面的「保守拒絕」。
             const _exSnapGate = await ((!_adminForce && typeof getDocFromServer === 'function') ? getDocFromServer : getDoc)(doc(_fbDb, 'players', uid));
             _exGate = _exSnapGate.exists() ? (_exSnapGate.data() || {}) : null;
+            try{ if(_exGate && window._lxpsLegacyFill) window._lxpsLegacyFill(_exGate); }catch(_eLf){}   // ★ 存檔瘦身第一段:守門比對用的雲端既有資料,只有字串版也讀得到(只拿來比,不會寫回)
           } catch(_eRead){
             // ★ v3.13.90(乙-1)— 比對用讀取失敗 → 無法確認是否倒退 → 保守拒絕整份存檔(非管理員救援)
             if(!_adminForce){
@@ -3324,7 +3326,7 @@
             var _gateRemovedSet = {};
             try{
               var _gateHist = [].concat(
-                (_writeData && Array.isArray(_writeData._heroUnlockHistory)) ? _writeData._heroUnlockHistory : [],
+                (function(){ var v = window._lxpsLegacyView ? window._lxpsLegacyView(_writeData) : _writeData; return (v && Array.isArray(v._heroUnlockHistory)) ? v._heroUnlockHistory : []; })(),
                 (_exGate && Array.isArray(_exGate._heroUnlockHistory)) ? _exGate._heroUnlockHistory : []
               );
               var _gateDel = _lxpsLatestDeletedMap(_gateHist, 'name', uid);   // ★ v5.694.0 只看本人紀錄
@@ -3339,7 +3341,7 @@
                 var _mgL = window._lxpsHeroLedgerMerge([_exGate.heroOwnLedger_s, _writeData.heroOwnLedger_s], _u12L, _cutL);
                 // 先折入雙方流水帳:GM 剛寫進主檔的移除(證明還沒收到)也要算數,不可被舊證明蓋過
                 window._lxpsHeroLedgerFoldHistory(_mgL, (_exGate && Array.isArray(_exGate._heroUnlockHistory)) ? _exGate._heroUnlockHistory : [], _u12L, _cutL);
-                window._lxpsHeroLedgerFoldHistory(_mgL, Array.isArray(_writeData._heroUnlockHistory) ? _writeData._heroUnlockHistory : [], _u12L, _cutL, true);   // 三審 H1:裝置送上來的流水帳可能夾帶上一位同學的移除 ⇒ 嚴格
+                window._lxpsHeroLedgerFoldHistory(_mgL, (function(){ var v = window._lxpsLegacyView ? window._lxpsLegacyView(_writeData) : _writeData; return Array.isArray(v._heroUnlockHistory) ? v._heroUnlockHistory : []; })(), _u12L, _cutL, true);   // 三審 H1:裝置送上來的流水帳可能夾帶上一位同學的移除 ⇒ 嚴格
                 Object.keys(_mgL.h).forEach(function(n){
                   if(window._lxpsHeroLedgerRemoved(_mgL, n)) _gateRemovedSet[n] = 1;
                   else if(window._lxpsHeroLedgerStrong(_mgL, n)) delete _gateRemovedSet[n];   // 移除後「實際」重新獲得 ⇒ 擁有(弱的看見持有不算)
@@ -3393,7 +3395,7 @@
                 totalHeroLv:   _vals.reduce((a, b) => a + b, 0)
               };
             };
-            const _newS = _calcSum(_writeData);
+            const _newS = _calcSum(window._lxpsLegacyView ? window._lxpsLegacyView(_writeData) : _writeData);
             const _exS  = _calcSum(_exGate);
             // ★ v3.15.41 丁:口徑一致 + 自動修復 — 兩邊的 unlockedCount/maxLv/totalLv 都改用
             //   「實際 unlockedHeroes/heroLevels 陣列 + 同一支 _PLAYER_HERO_NAMES 過濾」即時重算,
@@ -3418,7 +3420,7 @@
                   s.maxHeroLv=_m; s.totalHeroLv=_t;
                 }
               };
-              _recompS(_writeData, _newS); _recompS(_exGate, _exS);
+              _recompS((window._lxpsLegacyView ? window._lxpsLegacyView(_writeData) : _writeData), _newS); _recompS(_exGate, _exS);   // ★ 存檔瘦身第一段:要寫的資料用「補好的那一份」來算(不改動要寫的內容)
               // ★ v3.15.76 診斷(老師核對 uid 實際資料用):印出雲端 heroLevels 是否有「不在 unlockedHeroes」的幻影殘留
               try{
                 const _phantomOf = function(d){
@@ -4690,7 +4692,8 @@
              ur: { on: !!(sim.ur && sim.ur.on), bad: (sim.ur && sim.ur.bad) || [], n: (sim.ur && sim.ur.rw) ? sim.ur.rw.n : null, u: (sim.ur && sim.ur.rw) ? sim.ur.rw.u : null, g: (sim.ur && sim.ur.rw) ? (sim.ur.rw.g || {}) : null, err: (sim.ur && sim.ur.err) || '' },
              ssr: { bad: (sim.ssr && sim.ssr.bad) || [], ok: (sim.ssr && sim.ssr.ok) || {} },   // ★ v5.726.0 SSR 防線暫扣
              recon: sim.recon ? { added: (sim.recon.added || []).slice(), removed: (sim.recon.removed || []).slice() } : null,
-             nShow: sim.list.length, nOld: oldList.length, nMain: Object.keys(inM).length, nDiff: nDiff, vault: VR, readAt: Date.now() };
+             nShow: sim.list.length, nOld: oldList.length, nMain: Object.keys(inM).length, nDiff: nDiff, vault: VR, readAt: Date.now(),
+             size: (function(){ try{ var z = function(x){ return (x && typeof window._lxpsSaveSize === 'function') ? window._lxpsSaveSize(x) : null; }; return { main: z(D.main), live: z(D.live), safe: z(D.safe) }; }catch(_){ return null; } })() };   // ★ 存檔瘦身保險:三份存檔各多大
   };
   // ★ v5.706.0 全校查詢核心比對(唯讀):每位學生都跑一次 _gmAssetView,彙整「學生畫面 ≠ 舊總覽/主檔」的人與原因。
   //   讀取量約 學生數 × 3 + 1 次。onProgress(done, total) 可選。
@@ -4712,7 +4715,8 @@
           onlyNew: pick(function(r){ return r.show && !r.oldShow; }), onlyOld: pick(function(r){ return !r.show && r.oldShow; }),
           notInMain: pick(function(r){ return r.show && !r.inMain; }), hiddenFromMain: pick(function(r){ return !r.show && r.inMain; }),
           shownRemoved: pick(function(r){ return r.show && r.proof === 'removed'; }), held: pick(function(r){ return r.st === 'held'; }),
-          tDiff: v.treasures.filter(function(t){ return t.diff; }), kDiff: v.tickets.filter(function(t){ return t.diff; }), coins: v.coins, urBad: v.ur.bad });
+          tDiff: v.treasures.filter(function(t){ return t.diff; }), kDiff: v.tickets.filter(function(t){ return t.diff; }), coins: v.coins, urBad: v.ur.bad,
+          sizeKb: (function(){ try{ var S = v.size || {}; return { main: (S.main && S.main.kb) || 0, live: (S.live && S.live.kb) || 0, safe: (S.safe && S.safe.kb) || 0, top: ((S.main && S.main.top) || []).slice(0, 4) }; }catch(_){ return null; } })() });   // ★ 存檔瘦身保險
       }catch(e){ errs.push({ uid: p.uid, err: String((e && e.message) || e) }); }
       done++; try{ if(onProgress) onProgress(done, mains.length); }catch(_){}
     };
@@ -5971,6 +5975,7 @@
             return { written: true, reason: 'first_write' };
           }
           const _existing = _liveSnap.data();
+          try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_existing); }catch(_eLf){}   // ★ 存檔瘦身第一段(只拿來比,不會寫回)
           // ★ v5.442.0 — 過時裝置寫入守門(live 槽)
           if(!(data && (data._adminForceRestore || data._adminRescueSignal))
              && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing, 'live', uid)){
@@ -6020,7 +6025,7 @@
           var _gateRemovedSetL = {};
           try{
             var _gateHistL = [].concat(
-              (data && Array.isArray(data._heroUnlockHistory)) ? data._heroUnlockHistory : [],
+              (function(){ var v = window._lxpsLegacyView ? window._lxpsLegacyView(data) : data; return (v && Array.isArray(v._heroUnlockHistory)) ? v._heroUnlockHistory : []; })(),
               (_existing && Array.isArray(_existing._heroUnlockHistory)) ? _existing._heroUnlockHistory : []
             );
             var _gateDelL = _lxpsLatestDeletedMap(_gateHistL, 'name', uid);   // ★ v5.694.0 只看本人紀錄
@@ -6040,7 +6045,7 @@
             }
             return { max:(_sum&&_sum.maxHeroLv)||0, total:(_sum&&_sum.totalHeroLv)||0 };
           };
-          const _newLvO = _effLv(data, _newSummary), _exLvO = _effLv(_existing, _existingSummary);
+          const _newLvO = _effLv((window._lxpsLegacyView ? window._lxpsLegacyView(data) : data), _newSummary), _exLvO = _effLv(_existing, _existingSummary);
           const _diff = {
             unlockedDelta: _effCnt(data, _newSummary) - _effCnt(_existing, _existingSummary),
             maxLvDelta:    _newLvO.max   - _exLvO.max,
@@ -6245,6 +6250,7 @@
         const _liveSnap2 = await ((!(data && (data._adminForceRestore || data._adminRescueSignal)) && typeof getDocFromServer === 'function') ? getDocFromServer : getDoc)(_liveRef2);
         if(_liveSnap2.exists()){
           const _existing2 = _liveSnap2.data() || {};
+          try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_existing2); }catch(_eLf){}   // ★ 存檔瘦身第一段(只拿來比,不會寫回)
           // ★ v5.581.0 沒摘要的路徑也要過「過時裝置/老師改動」守門(原本完全跳過)
           if(!(data && (data._adminForceRestore || data._adminRescueSignal))
              && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing2, 'live', uid)){
@@ -6266,7 +6272,7 @@
           const _existHL = _existing2.heroLevels || {};
           const _existUnlocked = Array.isArray(_existing2.unlockedHeroes) ? _existing2.unlockedHeroes.length : 0;
           const _existMaxLv = Math.max(0, ...Object.values(_existHL).filter(v => typeof v === 'number'));
-          const _newHL = data.heroLevels || {};
+          const _newHL = ((window._lxpsLegacyView ? window._lxpsLegacyView(data) : data) || {}).heroLevels || {};   // ★ 存檔瘦身第一段:要寫的資料只有字串版也算得出最高等級(否則第二段會被誤判倒退)
           const _newUnlocked = Array.isArray(data.unlockedHeroes) ? data.unlockedHeroes.length : 0;
           const _newMaxLv = Math.max(0, ...Object.values(_newHL).filter(v => typeof v === 'number'));
           // 大幅倒退 → 拒絕
@@ -8454,7 +8460,7 @@
     try{
       const p = await getDoc(doc(_fbDb, 'players', uid));
       if(!p.exists()) return { exists: false };
-      const d = p.data();
+      const d = p.data(); try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
       const _hl = d.heroLevels || {};
       const _unlocked = (Array.isArray(d.unlockedHeroes) && d.unlockedHeroes.length) || Object.keys(_hl).length || 0;
       let _maxLv = 0, _totalLv = 0;
@@ -8544,6 +8550,7 @@
       // 英雄擁有證明＋已解鎖清單:搬來的(已換章)與新帳號現有的取聯集
       try{
         if(!dst) return src;
+        try{ if(window._lxpsLegacyView) dst = window._lxpsLegacyView(dst); }catch(_eLf){}   // ★ 存檔瘦身第一段:新帳號那份只有字串版也讀得到
         if(typeof window._lxpsHeroLedgerMerge === 'function' && (src.heroOwnLedger_s || dst.heroOwnLedger_s)){
           const _cut = +src._lastResetAt || 0;
           src.heroOwnLedger_s = JSON.stringify(window._lxpsHeroLedgerMerge([src.heroOwnLedger_s, dst.heroOwnLedger_s], _n12, _cut));
@@ -9111,7 +9118,7 @@
     if(!uid || typeof _fbDb === 'undefined' || !_fbDb) return false;
     try{
       var _snap = await getDocFromServer(doc(_fbDb, 'players', uid));
-      if(_snap.exists()){ var _d = _snap.data() || {}; return _d._auditApologyCompensatedV1 === true; }
+      if(_snap.exists()){ var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){} return _d._auditApologyCompensatedV1 === true; }
       return false;
     }catch(e){ console.warn('[審查道歉補償] 讀旗標失敗', e); throw e; }
   };
@@ -9594,7 +9601,7 @@
     var _arA = await window._lxpsPlLoadArena(''), _pfA = await window._lxpsPlLoadProof('');   // ★ v5.580.0 本人獨立證據
     var _smA = {}; try{ _smA = await window._lxpsPlLoadSummon('') || {}; }catch(_eSmA){}   // ★ v5.694.0 本人召喚紀錄/召喚卷帳本
     var who = {}, rows = [], total = 0, scanned = 0;
-    snap.forEach(function(ds){ try{ var d = ds.data() || {}; who[String(ds.id).slice(0, 12)] = { uid: ds.id, name: String(d.displayName || d.name || ''), email: String(d.email || '') }; }catch(_){} });
+    snap.forEach(function(ds){ try{ var d = ds.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){} who[String(ds.id).slice(0, 12)] = { uid: ds.id, name: String(d.displayName || d.name || ''), email: String(d.email || '') }; }catch(_){} });
     snap.forEach(function(ds){
       scanned++;
       try{
@@ -9780,7 +9787,7 @@
     var snap = await getDocs(collection(_fbDb, 'players'));
     var fp = {}, list = [];
     snap.forEach(function(ds){
-      var d = ds.data() || {}; list.push({ uid: ds.id, d: d });
+      var d = ds.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){} list.push({ uid: ds.id, d: d });
       var seen = {};
       _plArr(d, '_heroUnlockHistory').forEach(function(e){
         if(!e || e.uid || !e.name || !(+e.at > 0)) return;
@@ -12381,7 +12388,8 @@
     if(!uid) throw new Error('必須提供 uid');
     const snap = await getDoc(doc(_fbDb, 'players', uid));
     if(!snap.exists()) return { exists: false, uid };
-    const d = snap.data() || {};
+    const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
+    try{ if(typeof window._lxpsLegacyFill === 'function') window._lxpsLegacyFill(d); }catch(_eLf){}   // ★ 存檔瘦身第一段
     const heroLevelsCount = Object.keys(d.heroLevels || {}).length;
     const backpackCount = Object.keys(d.playerBackpack || {}).length;
     const coins = d.knowledgeCoins || 0;
@@ -12460,7 +12468,7 @@
     try {
       const snap = await getDoc(doc(_fbDb, 'players', uid));
       if(snap.exists()){
-        const d = snap.data() || {};
+        const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         result.mainDoc = {
           exists: true,
           savedAt: d.savedAt || 0,
@@ -12488,7 +12496,7 @@
     try {
       const snap = await getDocFromServer(doc(_fbDb, 'players', uid, 'saves', 'live'));
       if(snap.exists()){
-        const d = snap.data() || {};
+        const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         const summary = d._dataSummary || null;
         result.liveSlot = {
           exists: true,
@@ -12513,7 +12521,7 @@
     try {
       const snap = await getDocFromServer(doc(_fbDb, 'players', uid, 'saves', 'safe'));
       if(snap.exists()){
-        const d = snap.data() || {};
+        const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         const summary = d._dataSummary || null;
         result.safeSlot = {
           exists: true,
@@ -13329,7 +13337,7 @@
       const _snap = await getDoc(doc(_fbDb, 'ticketLedger', _u));
       const _ex = (typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists;
       if(!_ex) return [];
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       return Array.isArray(_d.list) ? _d.list : [];
     }catch(e){ try{ console.warn('[_fbLoadTicketLedger] 讀取失敗', e); }catch(_){} return []; }
   };
@@ -13383,7 +13391,7 @@
       const _snap = await getDoc(doc(_fbDb, 'summonHistory', _u));
       const _ex = (typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists;
       if(!_ex) return [];
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       return Array.isArray(_d.list) ? _d.list : [];
     }catch(e){
       try{ console.warn('[_fbLoadSummonHistory] 讀取失敗', e); }catch(_){}
@@ -13968,7 +13976,7 @@
         _skipped.push(_t.label);   // 槽不存在 → 不創建殘缺槽 doc(union 載入下主檔寫入已充分)
         continue;
       }
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       // 讀取口徑與 _applySafeData 一致:_s 優先,fallback map(深拷貝避免污染 snapshot)
       let _pets = null;
       if(typeof _d.tamedPets_s === 'string'){ try{ const _p = JSON.parse(_d.tamedPets_s); if(_p && typeof _p === 'object') _pets = _p; }catch(_){} }
@@ -14040,7 +14048,7 @@
       try{ snap = await _gds(refs[i]); }catch(_e1){ try{ snap = await getDoc(refs[i]); }catch(_e2){ snap = null; } }
       const ex = snap && ((typeof snap.exists === 'function') ? snap.exists() : !!snap.exists);
       if(!ex) continue;
-      const d = snap.data() || {};
+      const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
       if(typeof d.constellationData_s === 'string' && d.constellationData_s) cs.push(d.constellationData_s);
       if(typeof d.cstGmGrants_s === 'string' && d.cstGmGrants_s) gs.push(d.cstGmGrants_s);
       if(Array.isArray(d.unlockedHeroes)) d.unlockedHeroes.forEach(function(n){ if(unlocked.indexOf(n) < 0) unlocked.push(n); });
@@ -14075,7 +14083,7 @@
       try{ _snap = await _gds(_t.ref); }catch(_e1){ try{ _snap = await getDoc(_t.ref); }catch(_e2){ _snap = null; } }
       const _ex = _snap && ((typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists);
       if(!_ex){ if(_t.mustExist) throw new Error('查無玩家主檔:' + uid); _skipped.push(_t.label); continue; }
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       const _g = window._lxpsCstMergeGm([_d.cstGmGrants_s]);
       _g[_id] = _grant;
       await setDoc(_t.ref, { cstGmGrants_s: JSON.stringify(_g) }, { merge: true });
@@ -14185,7 +14193,7 @@
       try{ _snap = await _gds(_t.ref); }catch(_e1){ try{ _snap = await getDoc(_t.ref); }catch(_e2){ _snap = null; } }
       const _ex = _snap && ((typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists);
       if(!_ex){ if(_t.mustExist) throw new Error('查無玩家主檔:' + uid); _slotData.push(null); continue; }
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       let _pets = null;
       if(typeof _d.tamedPets_s === 'string'){ try{ const _p = JSON.parse(_d.tamedPets_s); if(_p && typeof _p === 'object') _pets = _p; }catch(_){} }
       if(!_pets && _d.tamedPets && typeof _d.tamedPets === 'object'){ try{ _pets = JSON.parse(JSON.stringify(_d.tamedPets)); }catch(_){ _pets = null; } }
@@ -14347,7 +14355,7 @@
       try{ _snap = await _gds(_t.ref); }catch(_e1){ try{ _snap = await getDoc(_t.ref); }catch(_e2){ _snap = null; } }
       const _ex = _snap && ((typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists);
       if(!_ex){ if(_t.mustExist) throw new Error('查無此玩家 doc:' + _uid); continue; }
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       if(_t.label === '主檔') _mainD = _d;
       _slots.push({ label: _t.label, d: _d });
     }
@@ -14466,7 +14474,7 @@
       try{ _snap = await _gds(_t.ref); }catch(_e1){ try{ _snap = await getDoc(_t.ref); }catch(_e2){ _snap = null; } }
       const _ex = _snap && ((typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists);
       if(!_ex){ if(_t.mustExist) throw new Error('查無玩家主檔:' + uid); continue; }
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       let _gd = null;
       if(typeof _d.equipmentData_s === 'string'){ try{ const p = JSON.parse(_d.equipmentData_s); if(p && typeof p === 'object') _gd = p; }catch(_){} }
       if(!_gd && _d.equipmentData && typeof _d.equipmentData === 'object'){ try{ _gd = JSON.parse(JSON.stringify(_d.equipmentData)); }catch(_){ _gd = null; } }
@@ -14526,7 +14534,7 @@
       try{ _snap = await _gds(_t.ref); }catch(_e1){ try{ _snap = await getDoc(_t.ref); }catch(_e2){ _snap = null; } }
       const _ex = _snap && ((typeof _snap.exists === 'function') ? _snap.exists() : !!_snap.exists);
       if(!_ex){ if(_t.mustExist) throw new Error('查無玩家主檔:' + uid); continue; }
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       let _gd = null;
       if(typeof _d.equipmentData_s === 'string'){ try{ const p = JSON.parse(_d.equipmentData_s); if(p && typeof p === 'object') _gd = p; }catch(_){} }
       if(!_gd && _d.equipmentData && typeof _d.equipmentData === 'object'){ try{ _gd = JSON.parse(JSON.stringify(_d.equipmentData)); }catch(_){ _gd = null; } }
@@ -16238,6 +16246,26 @@
     return { ok:true, newRewardId:(_res && _res.id) || '', label:_label };
   };
 
+  // ★ 存檔瘦身第一段:讀存檔的幾個共用入口,回傳前先把「只有字串版」的欄位補成舊格式(舊格式有就不動 ⇒ 現在行為不變)。
+  //   這樣下游幾十支只讀舊格式的工具(診斷、補償前的摘要、三槽修復、設計師英雄補發…)在第二段停寫舊格式後仍讀得到。
+  (function(){
+    var fill = function(x){ try{ if(x && typeof x === 'object' && typeof window._lxpsLegacyFill === 'function') window._lxpsLegacyFill(x); }catch(_){} };
+    var wrap = function(name, pick){
+      var orig = window[name]; if(typeof orig !== 'function' || orig._lxLf) return;
+      var w = async function(){ var r = await orig.apply(this, arguments); try{ pick(r); }catch(_){} return r; };
+      w._lxLf = 1; window[name] = w;
+    };
+    wrap('_fbLoad', function(r){ fill(r); });
+    wrap('_fbLoadSlot', function(r){ fill(r); });
+    wrap('_fbAdminReadPlayerMain', function(r){ fill(r); });
+    wrap('_fbFindByEmail', function(r){ if(r){ fill(r.data); fill(r.rawData); } });
+    setTimeout(function(){ try{ window._lxpsLegacyWrapLate(); }catch(_){} }, 0);
+    window._lxpsLegacyWrapLate = function(){   // 定義在這段之後的入口,等整個檔案跑完再包
+      wrap('_fbAdminFindPlayerByEmail', function(r){ if(r){ fill(r.data); fill(r.rawData); } });
+      wrap('_fbDiagnosePlayer', function(r){ if(r){ fill(r.rawData); fill(r.data); } });
+      wrap('_fbDiagnoseAllSlots', function(r){ if(r){ ['main','live','safe'].forEach(function(k){ if(r[k]){ fill(r[k].rawData); fill(r[k].data); } }); if(Array.isArray(r.slots)) r.slots.forEach(function(s){ if(s){ fill(s.rawData); fill(s.data); } }); } });
+    };
+  })();
   window._fbAdminFindPlayerByEmail = async function(input) {
     const _raw = String(input || '').trim();
     if(!_raw) throw new Error('輸入不可為空');
@@ -16856,7 +16884,7 @@
       const _abnormal = [];
       snap.forEach(docSnap => {
         try{
-          const d = docSnap.data() || {};
+          const d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
           let _hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : null;
           if(!_hist && typeof d._heroUnlockHistory_s === 'string'){
             try{ _hist = JSON.parse(d._heroUnlockHistory_s); }catch(_){ _hist = null; }
@@ -16998,8 +17026,9 @@
           _out.absent++; _out[_t.key] = _r; continue;   // 沒有這個槽 = 本來就沒東西可復活
         }
         _r.exists = true;
-        var _d = _snap.data() || {};
+        var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
         if(_t.key === 'main') _out.mainData = _d;
+        try{ if(typeof window._lxpsLegacyFill === 'function') window._lxpsLegacyFill(_d); }catch(_eLf){}   // ★ 存檔瘦身第一段:三槽同寫的各支工具讀得到「只有字串版」的欄位
         var _patch = builder(_d, _t.key);
         if(!_patch || typeof _patch !== 'object' || Object.keys(_patch).length === 0){
           _r.skipped = true; _out[_t.key] = _r; continue;   // 該槽無事可做
@@ -17330,7 +17359,7 @@
         try{ _snap = await getDocFromServer(_refs[_i]); }catch(_eS){ _snap = await getDoc(_refs[_i]); }
         var _ex = _snap && (typeof _snap.exists === 'function' ? _snap.exists() : _snap.exists);
         if(!_ex) continue;
-        var _d = _snap.data() || {};
+        var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
         var _lvSrc = (_d.heroLevels && typeof _d.heroLevels === 'object') ? _d.heroLevels : {};
         var _stash = (_d._auditRecoveredLevels && typeof _d._auditRecoveredLevels === 'object') ? _d._auditRecoveredLevels : {};
         _list.forEach(function(n){
@@ -17443,7 +17472,7 @@
       const _ref = doc(_fbDb, 'players', uid);
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) throw new Error('玩家不存在 uid=' + uid);
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
 
       // 1) unlockedHeroes:陣列移除
       let _unlocked = Array.isArray(_d.unlockedHeroes) ? _d.unlockedHeroes.slice() : [];
@@ -17579,7 +17608,7 @@
     const _out = [];
     snap.forEach(docSnap => {
       try{
-        const d = docSnap.data() || {};
+        const d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         const _unlocked = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : [];
         if(!_unlocked.length) return;
         let _hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : null;
@@ -17701,7 +17730,7 @@
     try{
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) return { ok:false, reason:'player_not_found' };
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       const _unlocked = (Array.isArray(_d.unlockedHeroes) ? _d.unlockedHeroes : []).filter(n => !_removeSet.has(n));
       const _clean = (obj) => {
         const o = (obj && typeof obj === 'object') ? Object.assign({}, obj) : {};
@@ -17794,7 +17823,7 @@
     try{
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) return { ok:false, reason:'player_not_found' };
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       // 雲端一次性旗標:已跑過 → 不重複(防 localStorage 被清後重跑/重載迴圈)
       if(_d._auditRecoverDoneV1) return { ok:true, alreadyDone:true, recovered:[] };
 
@@ -17881,7 +17910,7 @@
     try{
       var _snap = await getDocFromServer(_ref);
       if(!_snap || !_snap.exists()) return { ok:false, reason:'player_not_found' };
-      var _d = _snap.data() || {};
+      var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       var _cloudUnlocked = Array.isArray(_d.unlockedHeroes) ? _d.unlockedHeroes : [];
       var _cloudSet = {}; _cloudUnlocked.forEach(function(n){ _cloudSet[n] = 1; });
       var _toRemove = _names.filter(function(n){ return _cloudSet[n]; });
@@ -17938,7 +17967,7 @@
     try{
       var _snap = await getDocFromServer(doc(_fbDb, 'players', uid));
       if(!_snap || !_snap.exists()) return { ok:false, reason:'player_not_found' };
-      var _d = _snap.data() || {};
+      var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       if(String(_d._gmcrAutoReclaimVer || '') === String(verTag||'')) return { ok:true, alreadyDone:true, list:[] };
       var _r = (typeof _computeCompBatchesFromDoc === 'function') ? _computeCompBatchesFromDoc(_d, uid) : { byDate:{} };
       var _byDate = (_r && _r.byDate) || {};
@@ -18016,7 +18045,7 @@
     try{
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) return { ok:false, reason:'player_not_found' };
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       const _uid12 = String(uid).slice(0, 12);
       const _now = Date.now();
 
@@ -18080,7 +18109,7 @@
     try{
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) return { ok:false, reason:'player_not_found' };
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       if(_d._auditLeveledRestoreV1) return { ok:true, alreadyDone:true, restored:[], levels:{} };
       const _stash = (_d._auditRecoveredLevels && typeof _d._auditRecoveredLevels === 'object') ? _d._auditRecoveredLevels : {};
       // 只還原練過的(暫存等級>1);Lv1 暫存維持回收(純污染)
@@ -18229,7 +18258,7 @@
       if(!uid) return [];
       const _snap = await getDoc(doc(_fbDb, 'players', uid));
       if(!_snap.exists()) return [];
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       return Array.isArray(_d._heroUnlockHistory) ? _d._heroUnlockHistory : [];
     }catch(e){ console.warn('[_fbGetCloudUnlockHistory] 失敗', e); return null; }
   };
@@ -18260,7 +18289,7 @@
       if(!uid) return [];
       const _snap = await getDoc(doc(_fbDb, 'players', uid));
       if(!_snap.exists()) return [];
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       if(Array.isArray(_d._treasureUnlockHistory)) return _d._treasureUnlockHistory;
       if(typeof _d._treasureUnlockHistory_s === 'string'){ try{ const _p = JSON.parse(_d._treasureUnlockHistory_s); if(Array.isArray(_p)) return _p; }catch(_){} }
       return [];
@@ -18401,7 +18430,7 @@
     try{
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) return { ok:false, reason:'player_not_found' };
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       const _cloudUnlocked = Array.isArray(_d.unlockedHeroes) ? _d.unlockedHeroes : [];
       const _cloudSet = new Set(_cloudUnlocked);
       const _toRemove = _names.filter(function(n){ return _cloudSet.has(n); });   // 只移除雲端確實有的
@@ -18523,7 +18552,7 @@
           if(_t.mustExist) return { ok:false, reason:'player_not_found' };
           continue;   // live/safe 槽不存在是正常的（尚未建立）
         }
-        const _d = _snap.data() || {};
+        const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
         const _cloudUnlocked = Array.isArray(_d.unlockedHeroes) ? _d.unlockedHeroes : [];
         const _hit = _cloudUnlocked.filter(function(n){ return _removeSet.has(n); });
         if(_t.label === '主檔'){
@@ -18766,7 +18795,7 @@
           if(_t.mustExist) return { ok:false, reason:'player_not_found', slots:_wrote };
           continue;   // live/safe 尚未建立是正常的
         }
-        const _d = _snap.data() || {};
+        const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
         const _cloudUnlocked = Array.isArray(_d.unlockedHeroes) ? _d.unlockedHeroes : [];
         if(_t.label === '主檔'){
           // 主檔是唯一權威：這裡才做最後一次資格複查（live/safe 可能是舊的，不能拿來判定）
@@ -19025,7 +19054,7 @@
     try{
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) return { ok:false, reason:'player_not_found' };
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       let _tre = (_d.taiwanTreasureData && typeof _d.taiwanTreasureData === 'object')
         ? JSON.parse(JSON.stringify(_d.taiwanTreasureData)) : {};
       if(!(_d.taiwanTreasureData && typeof _d.taiwanTreasureData === 'object') && typeof _d.taiwanTreasureData_s === 'string'){
@@ -19118,7 +19147,7 @@
       const _out = [];
       snap.forEach(docSnap => {
         try{
-          const d = docSnap.data() || {};
+          const d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
           const _unlocked = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : [];
           if(!_unlocked.length) return;
 
@@ -19386,7 +19415,7 @@
       const _players = [];
       snap.forEach(docSnap => {
         try{
-          const d = docSnap.data() || {};
+          const d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
           const _unlocked = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : [];
           if(!_unlocked.length) return;
           let _hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : null;
@@ -19568,7 +19597,7 @@
       const _abnormal = [];
       snap.forEach(docSnap => {
         try{
-          const d = docSnap.data() || {};
+          const d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
           let _hist = Array.isArray(d._treasureUnlockHistory) ? d._treasureUnlockHistory : null;
           if(!Array.isArray(_hist) || !_hist.length) return;
           const _recent = _hist.filter(h => h && typeof h.at === 'number' && h.at >= _cutoff);
@@ -19631,7 +19660,7 @@
       snap.forEach(function(docSnap){
         _scanned++;
         try{
-          var d = docSnap.data() || {};
+          var d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
           // 讀帳本:物件陣列 或 _s 字串(雲端可能存任一形式)
           var _tx = Array.isArray(d._coinTransactions) ? d._coinTransactions : null;
           if(!_tx && typeof d._coinTransactions_s === 'string'){
@@ -19753,7 +19782,7 @@
       const _ref = doc(_fbDb, 'players', uid);
       const _snap = await getDoc(_ref);
       if(!_snap.exists()) throw new Error('玩家不存在 uid=' + uid);
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
 
       // 台灣至寶結構 taiwanTreasureData = { id: { lv, exp, equippedTo } }
       const _twData = (_d.taiwanTreasureData && typeof _d.taiwanTreasureData === 'object')
@@ -20215,7 +20244,7 @@
       const _ref = doc(_fbDb, 'players', uid);
       const _snap = await getDocFromServer(_ref);   // ★ v5.705.0 H3:讀伺服器最新,不用快取
       if(!_snap.exists()) throw new Error('玩家不存在 uid=' + uid);
-      const _d = _snap.data() || {};
+      const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
 
       let _patch = {};
       let _removed = null;
@@ -20818,7 +20847,7 @@
     const _ref = doc(_fbDb, 'players', uid);
     const _snap = await getDoc(_ref);
     if(!_snap.exists()) throw new Error('找不到玩家');
-    const _d = _snap.data() || {};
+    const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
     const _exist = _d._pendingPollutionPurge;
     if(_exist && _exist.status === 'pending') throw new Error('此玩家已有一筆「待確認」預告, 請先撤銷或等套用');
     if(_exist && _exist.status === 'acknowledged') throw new Error('此玩家有一筆「玩家已確認、待套用」的預告, 請先套用或撤銷');
@@ -20891,7 +20920,7 @@
     const _ref = doc(_fbDb, 'players', uid);
     const _snap = await getDoc(_ref);
     if(!_snap.exists()) throw new Error('找不到玩家');
-    const _d = _snap.data() || {};
+    const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
     const _pp = _d._pendingPollutionPurge;
     if(!_pp) throw new Error('此玩家沒有刪除預告');
     if(_pp.status === 'applied') throw new Error('此預告已套用過');
@@ -21007,7 +21036,7 @@
     const _ref = doc(_fbDb, 'players', uid);
     const _snap = await getDoc(_ref);
     if(!_snap.exists()) throw new Error('找不到玩家');
-    const _d = _snap.data() || {};
+    const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
     let _log = Array.isArray(_d._pollutionPurgeLog) ? _d._pollutionPurgeLog.slice() : [];
     const _idx = _log.findIndex(e => e && e.purgeId === purgeId);
     if(_idx < 0) throw new Error('找不到該刪除記錄');
@@ -21153,7 +21182,7 @@
     snap.forEach(function(docSnap){
       _scanned++;
       try{
-        var d = docSnap.data() || {};
+        var d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _missing = _computeDeletedHeroesFromDoc(d);
         if(_missing.length){
           _totalHeroes += _missing.length;
@@ -21231,7 +21260,7 @@
     snap.forEach(function(docSnap){
       _scanned++;
       try{
-        var d = docSnap.data() || {};
+        var d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _unl = new Set(Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : []);
         var _hist = _lxpsSlotArr(d, '_heroUnlockHistory') || [];
         if(!_hist.length) return;
@@ -21544,6 +21573,7 @@
     try {
       const snap = await getDocFromServer(doc(_fbDb, 'players', uid));
       if(snap.exists()) existing = snap.data() || {};
+      try{ window._lxpsLegacyFill && window._lxpsLegacyFill(existing); }catch(_eLf){}   // ★ 存檔瘦身第一段:補償讀既有至寶/紀錄/點數,只有字串版也讀得到(否則會把既有的整包蓋掉)
     } catch(e) {
       /* ★ v5.305.0(2026-10-28・老師「深度檢查玩家重要記錄遺失」甲)— 讀不到就「中止、什麼都不寫」。
          舊版:讀取失敗改用空物件當起點 ⇒ 知識幣=0+獎勵、背包={}+獎勵、heroOwnLedger_s 由空白重建,
@@ -21917,6 +21947,7 @@
       try {
         const _liveSnap = await getDocFromServer(_liveRef);
         if(_liveSnap.exists()) _existingLive = _liveSnap.data() || {};
+        try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_existingLive); }catch(_eLf){}
       } catch(_eRead){
         /* ★ v5.305.0 — 讀失敗就跳過 live 槽(舊版以空白起點「整份覆寫」live ⇒ 槽內其他資料全毀)。
            主檔已寫入並帶 _authoritativeRestoreAt 戳記,學生重載時以主檔為權威回填 live,不會漏獎勵。 */
@@ -22049,6 +22080,7 @@
       try {
         const _safeSnap = await getDocFromServer(_safeRef);
         if(_safeSnap.exists()) _existingSafe = _safeSnap.data() || {};
+        try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_existingSafe); }catch(_eLf){}
       } catch(_eReadSafe){
         /* ★ v5.305.0 — 同 live:讀不到就不寫 safe 槽(舊版空白起點整份覆寫)。 */
         console.warn('[補償 v5.305.0] safe 槽讀取失敗 ⇒ 本次不寫 safe 槽(避免空白起點整份覆寫)', _eReadSafe);
@@ -22844,7 +22876,7 @@
     snap.forEach(function(docSnap){
       _scanned++;
       try{
-        var d = docSnap.data() || {};
+        var d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _r = _computeOverRestoredFromDoc(d, docSnap.id);
         var _h = _r.heroes || [], _t = _r.treasures || [];
         if(_h.length || _t.length){
@@ -23115,7 +23147,7 @@
     snap.forEach(function(docSnap){
       _scanned++;
       try{
-        var d = docSnap.data() || {};
+        var d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _r = _computeOverRestoredFromDoc(d, docSnap.id);
         var _nr = (_r && Array.isArray(_r.extraNoRecordHeroes)) ? _r.extraNoRecordHeroes.filter(Boolean) : [];
         var _det = (_r && Array.isArray(_r.extraNoRecordDetail)) ? _r.extraNoRecordDetail : [];
@@ -23916,7 +23948,7 @@
     // ── ① 主檔 ──
     var _snap = await getDoc(doc(_fbDb, 'players', uid));
     if(!(typeof _snap.exists === 'function' ? _snap.exists() : _snap.exists)) throw new Error('查無此玩家主檔');
-    var _d = _snap.data() || {};
+    var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
     var _dRawMain1 = _d;   // ★ v5.371.0 主檔原文(_tkStarLog 只在主檔)
     // ★ v5.370.0 — 改用三槽合併＋永久擁有證明後的「實際持有」(與登入、全體 UR 稽核同口徑);讀不到槽就只看主檔
     var _mainGapOne = [];
@@ -24721,7 +24753,7 @@
     _psnap.forEach(function(ds){
       _scanned++;
       try{
-        var d = ds.data() || {};
+        var d = ds.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _uid = ds.id;
         // ★ v5.96.0 — 管理員帳號直接略過（放在最前面＝完全不進任何統計與旗標運算）
         if(_URA_ADMIN_EMAILS[String(d.email || '').toLowerCase()]){ _adminSkipped++; return; }
@@ -25321,7 +25353,7 @@
     snap.forEach(function(docSnap){
       _scanned++;
       try{
-        var d = docSnap.data() || {};
+        var d = docSnap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _r = _computeCompBatchesFromDoc(d, docSnap.id);
         var _bd = (_r && _r.byDate) || {};
         Object.keys(_bd).forEach(function(dk){
@@ -25481,7 +25513,7 @@
     for(var di = 0; di < _docs.length; di++){
       var ds = _docs[di]; _scanned++;
       try{
-        var d = ds.data() || {};
+        var d = ds.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         var _latest = _gmcrLatestHistMap(d);
         var _names = Object.keys(_latest);
         if(!_names.length) continue;
@@ -25507,7 +25539,7 @@
     var _ref = doc(_fbDb, 'players', uid);
     var _snap = await getDocFromServer(_ref);
     if(!_snap || !_snap.exists()) return { ok:false, reason:'player_not_found' };
-    var _d = _snap.data() || {};
+    var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
     var _uid12 = String(uid).slice(0, 12);
     var _now = Date.now();
     var _adminEmail = (window._fbUser && window._fbUser.email) || 'admin';
@@ -25870,7 +25902,7 @@
         if(_t.mustExist) return { ok:false, reason:'player_not_found' };
         continue;   // live/safe 槽不存在是正常的
       }
-      var _d = _snap.data() || {};
+      var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       // 讀該槽背包：_s 字串版優先（v3.15.57 洗錢口徑；map 欄位可能殘留 merge 幻影）
       var _bag = {};
       try{
@@ -25990,7 +26022,7 @@
         if(_t.mustExist) return { ok:false, reason:'player_not_found' };
         continue;   // live/safe 槽不存在是正常的
       }
-      var _d = _snap.data() || {};
+      var _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
       // 讀該槽背包：_s 字串版優先（v3.15.57 洗錢口徑）
       var _bag = {};
       try{
@@ -26159,7 +26191,7 @@
     snap.forEach(function(ds){
       n++;
       try{
-        var d = ds.data() || {};
+        var d = ds.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         if(!(+d.arenaZhengLifetime || 0) && !(+d.arenaZhengHeld || 0) && !d._arenaExchLog) return;
         var r = window._lxpsArenaZhengCalc(ds.id, [d], {});
         if(r.excess > 0 || r.held > r.life) rows.push({ uid:r.uid, name:r.name, email:r.email, held:r.held, life:r.life, spent:r.spent, excess:Math.max(r.excess, r.held - r.life), byItem:r.byItem });
@@ -26877,7 +26909,7 @@
           callback({ total: 0, todayActive: 0, weekNew: 0, totalAdventures: 0 });
           return;
         }
-        const d = snap.data() || {};
+        const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
         callback({
           total:            d.totalPlayers || 0,
           todayActive:      d['active_' + todayKey] || 0,
@@ -26906,6 +26938,7 @@
     try {
       const snap = await getDocFromServer(doc(_fbDb, 'players', uid));
       if(snap.exists()){ existing = snap.data() || {}; _snapExists = true; }
+      try{ window._lxpsLegacyFill && window._lxpsLegacyFill(existing); }catch(_eLf){}
     } catch(e) {
       throw new Error('讀不到這位玩家現在的存檔,為了安全先不重置:' + ((e && (e.code || e.message)) || e));
     }
@@ -32111,7 +32144,7 @@
         try{
           _ctrlUnsub = onSnapshot(CTRL_DOC(), (snap) => {
             if(snap.exists()){
-              const d = snap.data() || {};
+              const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
               window._wbCeasefireState = {
                 ceasefire: (typeof d.ceasefire === 'boolean') ? d.ceasefire : true,
                 nextOpenTime: d.nextOpenTime || '',
@@ -32157,7 +32190,7 @@
         try{
           const snap = await getDoc(CTRL_DOC());
           if(snap.exists()){
-            const d = snap.data() || {};
+            const d = snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}
             window._wbCeasefireState = {
               ceasefire: (typeof d.ceasefire === 'boolean') ? d.ceasefire : true,
               nextOpenTime: d.nextOpenTime || '',
@@ -37386,7 +37419,7 @@
             const _snap = await tx.get(_ref);
             let _grants = [];
             if(_snap.exists()){
-              const _d = _snap.data() || {};
+              const _d = _snap.data() || {}; try{ window._lxpsLegacyFill && window._lxpsLegacyFill(_d); }catch(_eLf){}
               if(Array.isArray(_d.wbBonusGrants)) _grants = _d.wbBonusGrants.slice();
             }
             // 安全上限:單一玩家最多累積 20 張未使用券(避免無限灌)
