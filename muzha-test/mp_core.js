@@ -8,7 +8,7 @@
      本機開發（127.0.0.1／localhost）一律連本機的假資料庫 /__db，不碰正式雲端。 */
 (function(){
 'use strict';
-var LIVE=false;
+var LIVE=true;   /* 連線總開關：true＝正式網站會連即時資料庫(只在按了「跟朋友連線」或開 GM 視窗時才載入)；要整個關掉改回 false */
 var DB_URL='https://lxpsgame-default-rtdb.asia-southeast1.firebasedatabase.app';
 var FB_VER='10.12.0',APP='mzTest';
 /* 跟主遊戲同一個 Firebase 專案（網頁設定值本來就是公開的，主遊戲 game_cloud.js 也有同一份） */
