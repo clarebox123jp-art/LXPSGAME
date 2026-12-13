@@ -2608,7 +2608,11 @@ function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el
    規則：探險結束(不管過關、全滅還是時間到)時，GM 有開「帶回個人倉庫」就把身上穿的＋包包裡的裝備和道具存進來；沒用完的竹葉幣由小天使換成知識幣(×10)。 */
 const WH_MAX=100,WH_IT=[['small','小補血藥水'],['big','大補血藥水'],['energy','能量藥水'],['stamina','活力果汁'],['hint','答題提示卡'],['feather','奇蹟復活羽毛']];let WHD=null,WHT='all',WHS='';
 function whLoad(){if(WHD)return WHD;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_wh')||'null')}catch(e){}if(!s||typeof s!=='object')s={};
- WHD={v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null};return WHD}
+ WHD={v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null,k10:s.k10?1:0};
+ /* ★ 12-14 老師：「測試版一開始給所有玩家10000知識幣」——只動試玩版自己的本機錢包(mzt_wh)，不寫雲端、不動主遊戲知識幣。
+    第一次進來設成 10000；玩過、不到 10000 的舊玩家也補到 10000 一次；k10＝已經給過的本機記號，之後花掉不再補。 */
+ if(MZT_ON&&!WHD.k10){WHD.k10=1;if(WHD.kc<10000)WHD.kc=10000;try{localStorage.setItem('mzt_wh',JSON.stringify(WHD))}catch(e){}}
+ return WHD}
 function whStore(){try{localStorage.setItem('mzt_wh',JSON.stringify(WHD));return true}catch(e){toast('倉庫存檔失敗（裝置空間不足）');return false}}
 function whCount(){const W=whLoad();return W.g.length+W.t.length+WH_IT.filter(q=>W.i[q[0]]>0).length}
 function whLog(w,q,x){const W=whLoad();W.log.push({t:Date.now(),w,gid:q&&(q.gid||q.id)||'',n:q&&q.n||'',run:(S0&&S0.rid)||'',x:x||''});if(W.log.length>120)W.log.splice(0,W.log.length-120)}
