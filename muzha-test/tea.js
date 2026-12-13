@@ -60,6 +60,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaS.sm #teaHud{left:4px;top:3px;gap:4px}#teaS.sm #teaHud span{font-size:11px;padding:2px 8px;border-width:1px}#teaS.sm #teaHelp{font-size:10px;padding:2px 8px;bottom:2px}#teaS.sm .teaT{font-size:12px;padding:3px 9px}#teaS.sm .teaT.far{min-width:26px;min-height:24px;font-size:12px;padding:1px 7px}'
 +'.teaNm{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}#teaS.sm .teaNm{font-size:11px;padding:0 6px;margin-top:2px}'
 +'#teaTW{position:absolute;left:10px;top:50px;z-index:9500;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}'
++'#teaOp{pointer-events:auto;display:flex;gap:5px;align-items:center}#teaOpL,#teaFind{display:flex;align-items:center;gap:4px;min-height:30px;padding:2px 10px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}#teaOpL.off{opacity:.75;cursor:default}#teaOpC{width:17px;height:17px;margin:0;accent-color:#f2b632}#teaS.sm #teaOpL,#teaS.sm #teaFind{font-size:12px;min-height:26px;padding:1px 8px;border-width:1px}'
 +'#teaRoom{pointer-events:auto;cursor:pointer;position:relative;padding:5px 12px;border-radius:999px;border:2px solid #8a5a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-weight:800;font-size:14px;white-space:nowrap}#teaRoom::after{content:"";position:absolute;inset:-7px -4px}'
 +'#teaTeam{display:none;flex-direction:column;gap:4px;pointer-events:none}'
 +'#teaTeam .tr{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(20,16,50,.84);border:2px solid #8a93c8;color:#fff;font-size:14px;font-weight:800;white-space:nowrap}'
@@ -81,12 +82,13 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaTalk button{min-height:44px;min-width:88px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;color:#3a2600;cursor:pointer;flex:none}';
  document.head.appendChild(s)}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaRoom" style="display:none"></span><div id="teaTeam"></div></div><div id="teaHelp"></div><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
+ el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
  stage.addEventListener('pointerdown',function(e){if(tutOn)return;var t=e.target.closest&&e.target.closest('.teaT');var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
    if(t){var s=spotById(t.dataset.id);if(s){goSpot(s);e.preventDefault();return}}
    stand();pend=null;tgt={x:x,y:y}});
+ $('teaOp').addEventListener('pointerdown',function(e){e.stopPropagation()});$('teaOpC').addEventListener('change',function(){if(NET&&NET.setOpen)NET.setOpen($('teaOpC').checked)});$('teaFind').addEventListener('click',function(e){e.preventDefault();if(NET&&NET.find&&!tutOn)NET.find()});
  $('teaRoom').addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();if(NET&&NET.menu&&!tutOn)NET.menu()});
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(k==='e'||k===' '||k==='enter'){if(near){act(near);e.preventDefault()}}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
@@ -166,7 +168,8 @@ function netStep(dt){
  /* 門口：走到最下面那一段＝走出茶館；要往回走過一小段才算回來(不會在邊界上一直跳) */
  if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){leaveForm();return}}}
  if(NET){teamT-=dt;if(teamT<=0){teamT=.3;teamDraw()}}}
-function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){if(e.style.display!=='none'){e.style.display='none';e.innerHTML='';teamH=''}rm.style.display='none';return}
+function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){if(e.style.display!=='none'){e.style.display='none';e.innerHTML='';teamH=''}rm.style.display='none';$('teaOp').style.display='none';return}
+ var op=NET.open?NET.open():null,ob=$('teaOp'),oc=$('teaOpC');ob.style.display=op?'flex':'none';if(op){if(oc.checked!==!!op.on)oc.checked=!!op.on;if(oc.disabled!==!op.can){oc.disabled=!op.can;$('teaOpL').classList.toggle('off',!op.can);$('teaOpL').title=op.can?'':'只有隊長可以改';layT=0}}
  var rt=NET.roomTx?NET.roomTx():'';if(rm.textContent!==rt){rm.textContent=rt;rm.style.display=rt?'':'none';layT=0}
  var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(r.name)+'</b>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
  if(h!==teamH){teamH=h;e.innerHTML=h;e.style.display='flex';layT=0;hud()}}
