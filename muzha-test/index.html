@@ -52,23 +52,20 @@
   }
   .start:hover{filter:brightness(1.05)}
   .start:active{transform:translateY(4px) scale(.99);box-shadow:0 4px 0 #a96a00}
+  .subBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .subBtn{
+    min-height:54px;border:2px solid rgba(255,226,122,.8);border-radius:999px;padding:10px 14px;
+    font-size:clamp(16px,3.6vw,19px);font-weight:900;color:#ffe27a;background:rgba(255,255,255,.07);
+    transition:transform .06s ease,background .06s ease;
+  }
+  .subBtn:active{background:rgba(255,226,122,.22)}
   .note{margin:18px 0 0;font-size:clamp(13px,2.8vw,15px);line-height:1.7;color:#d7ecd9}
   .direct{display:inline-block;margin-top:10px;color:#ffe27a;font-weight:800}
   .game{position:fixed;inset:0;display:none;background:#0d1a12}
   .game.on{display:block}
   .game iframe{border:0;width:100%;height:100%;display:block}
-  .bar{
-    position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));
-    z-index:10;display:none;gap:8px;
-  }
-  .bar.on{display:flex}
-  .bar button{
-    min-height:44px;border:2px solid rgba(255,255,255,.65);border-radius:999px;
-    padding:8px 16px;font-weight:900;color:#fff;background:rgba(10,32,19,.78);
-    transition:transform .06s ease,background .06s ease;
-  }
-  .bar button:active{background:rgba(46,110,64,.9)}
   @media (max-width:560px){
+    .subBtns{grid-template-columns:1fr}
     .features{grid-template-columns:1fr}
     .features li{padding:10px}
   }
@@ -86,18 +83,19 @@
       <li><b>選 4 位</b>組成你的<br>冒險小隊</li>
     </ul>
     <button class="start" id="startBtn" type="button">▶ 開始遊玩</button>
+    <div class="subBtns">
+      <button class="subBtn" id="heroesBtn" type="button">👥 直接選角自由探索</button>
+      <button class="subBtn" id="fullBtn" type="button">⛶ 全螢幕遊玩</button>
+    </div>
     <p class="note">
       這是《小英雄大對抗》的獨立測試版，遊玩獎勵不會發放到主遊戲帳號。<br>
+      第一次玩建議按「開始遊玩」完成新手教學；想馬上試所有角色，再按「直接選角自由探索」。<br>
       手機、iPad 和電腦都可以玩；畫面較擠時，建議將裝置橫放。
     </p>
     <a class="direct" href="../muzha/">直接開啟迷宮 ↗</a>
   </section>
 </main>
 
-<div class="bar" id="bar">
-  <button id="backBtn" type="button">← 返回</button>
-  <button id="fullBtn" type="button">⛶ 全螢幕</button>
-</div>
 <div class="game" id="game">
   <iframe id="frame" title="木柵秘林迷宮免登入測試版" allow="autoplay; fullscreen"></iframe>
 </div>
@@ -106,24 +104,28 @@
 (function(){
   var landing=document.getElementById('landing'),
       game=document.getElementById('game'),
-      bar=document.getElementById('bar'),
       frame=document.getElementById('frame');
-  document.getElementById('startBtn').addEventListener('click',function(){
+  function start(skipTutorial){
+    if(skipTutorial){
+      try{
+        localStorage.setItem('mzrg_dream','1');
+        localStorage.setItem('mzrg_story','1');
+      }catch(e){}
+    }
     if(!frame.src)frame.src='../muzha/';
     landing.style.display='none';
     game.classList.add('on');
-    bar.classList.add('on');
     frame.focus();
-  });
-  document.getElementById('backBtn').addEventListener('click',function(){
-    game.classList.remove('on');
-    bar.classList.remove('on');
-    landing.style.display='flex';
-  });
+  }
+  document.getElementById('startBtn').addEventListener('click',function(){start(false)});
+  document.getElementById('heroesBtn').addEventListener('click',function(){start(true)});
   document.getElementById('fullBtn').addEventListener('click',function(){
     var el=document.documentElement;
-    if(document.fullscreenElement)document.exitFullscreen();
-    else if(el.requestFullscreen)el.requestFullscreen();
+    if(el.requestFullscreen){
+      var p=el.requestFullscreen();
+      if(p&&p.catch)p.catch(function(){});
+    }
+    start(false);
   });
 })();
 </script>
