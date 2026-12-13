@@ -1462,7 +1462,7 @@ function spdB(h){const st=h.st||{};return SPD_MAX*Math.min(100,Math.max(0,(h.d.s
    技能耗能＝招式資料的 c(原本的冷卻回合數：c×10 秒冷卻 ⇒ 現在花 c 點能量；能量每 10 秒自己回 1 點，所以平均節奏和以前一樣，但可以存起來連放)。
    原本會縮短冷卻的東西(速度、再行動／覺醒、冷卻沙漏祝福、藝天使天賦)改成減少耗能，最少花原本的 30%，四捨五入到 0.5。
    爆發不再看能量：每位英雄各自 BU_CD 秒冷卻，進迷宮時是準備好的，任何效果都不能縮短。 */
-const BU_CD=120,PT_LV=2,BU_START=120,BU_BOSS_CAP=.15,BU_CAP_T=6;   /* ★ 12-13 老師：進迷宮時爆發先冷卻 120 秒；單次爆發對 BOSS 最多扣最大血量的 15%(放出後 6 秒內這位英雄的非普攻、非持續傷害合計) */
+const BU_CD=120,PT_LV=2,BU_START=120,BU_BOSS_CAP=.15,BU_CAP_T=6,SK_CAP_T=4;   /* ★ 12-13 老師：進迷宮時爆發先冷卻 120 秒；單次爆發對 BOSS 最多扣最大血量的 15%(放出後 6 秒內這位英雄的非普攻、非持續傷害合計) */
 function skCost(h,s){if(!s||s.p||!s.c)return 0;const c=s.c,raw=c*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(.5,Math.round(Math.max(raw,c*CD_FLOOR)*2)/2)}
 const enTx=v=>String(Math.floor(Math.max(0,v)*10)/10);
 function cdOf(h,base){const raw=base*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(raw,Math.min(base,Math.max(base*CD_FLOOR,CD_MIN)))}
@@ -1484,7 +1484,7 @@ function blkRate(t,isHero,back,o){const st=t.st||{};let r=(isHero?HERO_BLK:enBlk
  if(st.breakBlock)r=Math.max(0,r-st.breakBlock.v);if(st.sureBlock)r=1;if(back)r*=BACK_BLK;return r}
 function blkRoll(t,isHero,back,o){o=o||{};const r=blkRate(t,isHero,back,o);if(r<=0)return false;if(Math.random()>=r)return false;
  if(o.pierce&&Math.random()<o.pierce){o.pierced=1;return false}return true}
-function buCapA(e,a,o){if(!e.boss||o.dot||o.normal)return a;const bc=hero().buCap;if(!bc||bc.t<=time)return a;let lf=bc.m.get(e);if(lf==null)lf=Math.round(e.mh*BU_BOSS_CAP);if(a>lf){a=Math.max(0,lf);if(!bc.sd){bc.sd=1;addTxt(e.x,e.y-e.d.h-40,'爆發傷害上限','#ccc')}}bc.m.set(e,lf-a);return a}
+function buCapA(e,a,o){if(!e.boss||o.dot||o.normal)return a;const bc=hero().buCap;if(!bc||bc.t<=time)return a;let lf=bc.m.get(e);if(lf==null)lf=Math.round(e.mh*(bc.f!=null?bc.f:BU_BOSS_CAP));if(a>lf){a=Math.max(0,lf);if(!bc.sd){bc.sd=1;addTxt(e.x,e.y-e.d.h-40,bc.sk?'技能傷害上限':'爆發傷害上限','#ccc')}}bc.m.set(e,lf-a);return a}
 function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.tut&&!o.dot&&!o.pet&&!folCtx()&&ACT===null)tutKbPick(e);if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);if(kbHit(e,o))return 0;if(aiDef(e,o))return 0;
  if(o.fixed){const a=buCapA(e,Math.round(amt),o);e.hp-=a;e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.22});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'固定 '+a,'#fff',2);if(e.hp<=0)killEnemy(e);return a}
  if(!o.dot&&!o.any){const hc=hero().d.cls;if(!canHitH(hc,S0.gh,e.gh||0,e.d.fly)){if(!e.hgT||time>e.hgT){e.hgT=time+1;addTxt(e.x,e.y-e.d.h-(e.gh||0)*12,'高低差打不到','#ccc')}return 0}amt*=highBonus(S0.gh,e.d.fly?S0.gh:(e.gh||0));o.back=isBack(S0.x,S0.y,e.x,e.y,[e.face||1,0]);if(o.back)amt*=BACK_MUL;o.blk=blkRoll(e,0,o.back,o);if(e.d.shieldF&&!o.back&&!e.down&&e.state!=='rec'&&!CTRL.some(k=>e.st[k])){o.mul=(o.mul||1)*(o.skill||o.fin?.7:.4);if(!e.shT||time>e.shT){e.shT=time+.8;addTxt(e.x,e.y-e.d.h-30,'蟹殼擋住！繞到背後打','#9fd0ff')}}}
@@ -1602,7 +1602,8 @@ function pjDraw(p){if(p.k===undefined){const t=S0.team[p.act!=null?p.act:S0.ai];
 function shoot(tg,dmg,o,c,flute){const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);o=Object.assign({hs:shotSnd(hero())},o);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,r:12,own:'p',dmg,o,c,life:1.2,tg,flute})}
 function useSkill(n,mul){if(S0.mp&&!mpAct(n==='s1'?'1':'2'))return;const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}h.dt=skDT(s);
  const ec=skCost(h,s);if(S0.en<ec){if(!folCtx())toast(s.n+' 能量不夠（要 '+ec+'，現在 '+enTx(S0.en)+'）');return}
- const ok=SK[h.k][n](h);if(ok===false)return;try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
+ const bc0=h.buCap;h.buCap={t:time+SK_CAP_T,m:new Map(),f:BU_BOSS_CAP*Math.min(10,s.c||0)/10,sk:1};   /* ★ 12-13 老師：技能 1、2 對 BOSS 的上限依耗能比例(爆發當 10 能量＝15%；耗 5 能量的技能＝7.5%)，用招式原本的耗能算 */
+ const ok=SK[h.k][n](h);if(ok===false){h.buCap=bc0;return}try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
  if(!((mul||1)>1))addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',2);   /* ★ v5.728.0 技能名字縮小；詠唱唸完放的招，光環中央已顯示技能名，不再重複跳字 */
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
