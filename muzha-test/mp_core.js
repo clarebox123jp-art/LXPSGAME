@@ -49,6 +49,7 @@ function devBackend(){
     get:function(p){return call({op:'get',path:p}).then(function(r){if(!r.ok)throw new Error(r.err);return r.val})},
     update:function(u){return call({op:'write',updates:u}).then(function(r){if(!r.ok)throw new Error(r.err)})},
     /* 一個分頁只開一條監聽連線，所有訂閱共用(瀏覽器對同一個網站最多只給 6 條連線) */
+    now:function(){return Date.now()},
     on:function(p,cb,onErr){if(!es){cid=Math.random().toString(36).slice(2);es=new EventSource('/__db/stream?cid='+cid);
         esReady=new Promise(function(r){es.onopen=r});es.onmessage=function(e){var m=JSON.parse(e.data),s=subs[m.sid];if(!s)return;if(m.denied){if(s.onErr)s.onErr(new Error('PERMISSION_DENIED'))}else s.cb(m.val)}}
       var sid='s'+(++sidN);subs[sid]={cb:cb,onErr:onErr};esReady.then(function(){if(subs[sid])call({op:'sub',cid:cid,sid:sid,path:p})});
@@ -56,14 +57,19 @@ function devBackend(){
     TS:{'.sv':'timestamp'}
   };
 }
-/* ---------- 正式：Firebase 即時資料庫（LIVE=true 才會走到；規則發布前不啟用，尚未對正式資料庫測過） ---------- */
+/* ---------- 正式：Firebase 即時資料庫（LIVE=true 才會走到；規則發布前不啟用，尚未對正式資料庫測過） ----------
+   ● 只用「即時資料庫」和「登入」兩個模組，沒有載入 Firestore，所以碰不到 players 和任何主遊戲資料。
+   ● 用另一個名字(mzTest)開連線：登入狀態存在瀏覽器的另一格，跟主遊戲的登入互不影響(這裡登入/登出都不會動到主遊戲)。
+   ● 讀寫的路徑全部是 mz 開頭(mzCfg、mzCodes、mzRooms…)，其他路徑雲端規則一律擋。 */
 function liveBackend(){
-  var M={},auth,db;
+  var M={},auth,db,off=0;
   var base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
   var ready=Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]).then(function(m){
     M.app=m[0];M.auth=m[1];M.db=m[2];
     var app;try{app=M.app.getApp(APP)}catch(e){app=M.app.initializeApp(FB_CFG,APP)}
     auth=M.auth.getAuth(app);db=M.db.getDatabase(app,DB_URL);
+    /* 這台裝置的時鐘跟雲端差多少（.info 是資料庫內建的，不受規則限制）：開房寫到期時間要用雲端的時間，不然裝置時鐘不準會被規則擋 */
+    try{M.db.onValue(M.db.ref(db,'.info/serverTimeOffset'),function(s){off=+s.val()||0})}catch(e){}
     return new Promise(function(res){var first=true;M.auth.onAuthStateChanged(auth,function(u){user=u?{uid:u.uid,anon:!!u.isAnonymous}:null;fire();if(first){first=false;res()}})});
   });
   return {
@@ -74,8 +80,9 @@ function liveBackend(){
     signOut:function(){return ready.then(function(){return M.auth.signOut(auth)})},   /* 只登出 mzTest 這個連線，不影響主遊戲 */
     get:function(p){return ready.then(function(){return M.db.get(M.db.ref(db,p))}).then(function(s){return s.val()})},
     update:function(u){return ready.then(function(){return M.db.update(M.db.ref(db),u)})},
-    on:function(p,cb,onErr){var off=null,dead=false;ready.then(function(){if(dead)return;off=M.db.onValue(M.db.ref(db,p),function(s){cb(s.val())},function(e){if(onErr)onErr(e)})});
-      return function(){dead=true;if(off)off()}},
+    on:function(p,cb,onErr){var un=null,dead=false;ready.then(function(){if(dead)return;un=M.db.onValue(M.db.ref(db,p),function(s){cb(s.val())},function(e){if(onErr)onErr(e)})});
+      return function(){dead=true;if(un)un()}},
+    now:function(){return Date.now()+off},
     get TS(){return M.db?M.db.serverTimestamp():null}
   };
 }
@@ -93,11 +100,14 @@ window.MZNet={
   update:function(u){need();return be.update(u)},
   on:function(p,cb,onErr){need();return be.on(p,cb,onErr)},
   ts:function(){need();return be.TS},
+  now:function(){return be&&be.now?be.now():Date.now()},   /* 雲端的現在時間(毫秒) */
   /* 我是不是 GM：只讀自己那一筆；真正的權限由雲端規則擋，這裡只決定要不要顯示 GM 畫面 */
   isGM:function(){if(!be||!user||user.anon)return Promise.resolve(false);return be.get('mzAdmins/'+user.uid).then(function(v){return v===true},function(){return false})},
   /* 讀連線設定：讀不到就用內建預設值 */
   netCfg:function(){if(!be)return Promise.resolve({cfg:netDefaults(),cloud:false,ver:0});
-    return be.get('mzCfg').then(function(c){return {cfg:netClean(c&&c.net),cloud:!!(c&&c.net),ver:(c&&c.ver)||0}},function(){return {cfg:netDefaults(),cloud:false,ver:0}})},
+    return be.get('mzCfg').then(function(c){return {cfg:netClean(c&&c.net),cloud:!!(c&&c.net),ver:(c&&c.ver)||0,slots:(c&&c.slots)||null,why:c&&c.net?'':'nocfg'}},
+      /* why：為什麼讀不到——denied＝雲端規則還沒開放；net＝連不上雲端 */
+      function(e){var s=String((e&&(e.code||e.message))||e);return {cfg:netDefaults(),cloud:false,ver:0,why:/permission|denied/i.test(s)?'denied':'net',err:s}})},
   newId:function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 };
 })();

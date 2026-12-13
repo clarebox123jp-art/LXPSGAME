@@ -88,6 +88,8 @@ body.lyA #lyA{display:block}
 #lyA .go .gem.s.fs{flex:0 0 66px;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #lyA .go .gem.s.fs small{font-size:15px;-webkit-text-stroke:0;text-shadow:0 1px 2px #0c3a70}
 .gem.pur{background:linear-gradient(180deg,#c9a2ff,#7a4ad0);-webkit-text-stroke:2px #3a1a80;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #3a1a80,0 9px 18px rgba(0,0,0,.35)}
+.gem.grn{background:linear-gradient(180deg,#8fe38a,#2f9a4a);-webkit-text-stroke:2px #14502a;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #14502a,0 9px 18px rgba(0,0,0,.35)}
+#lyA .go .gem.s.mp{flex:1 1 100%;height:56px}
 .gem.blue{background:linear-gradient(180deg,#7cc4ff,#2a78d0);-webkit-text-stroke:2px #0c3a70;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0c3a70,0 9px 18px rgba(0,0,0,.35)}
 
 /* ============ 首頁的錯誤回報 ============ */
@@ -139,6 +141,7 @@ body.portrait #rot{display:flex}
       <div class="go">
         <span class="chip tip">📱 用手機玩，請把手機橫放</span>
         <div class="two"><button class="gem s" type="button" data-act="heroes">👥 直接選角</button><button class="gem s pur" type="button" data-act="dex">🦸 英雄圖鑑</button><button class="gem s blue fs" type="button" data-act="full" aria-label="全螢幕">⛶<small>全螢幕</small></button></div>
+        <div class="two"><button class="gem s grn mp" type="button" id="mpB">🤝 跟朋友連線</button></div>
         <button class="gem gold" id="goA" type="button" data-act="start">▶ 開始冒險</button>
       </div>
     </div>
@@ -180,6 +183,13 @@ body.portrait #rot{display:flex}
     if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html'}
     else if(dex){try{frame.contentWindow.__mzDexOpen()}catch(e){}}
     home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
+  /* 跟朋友連線：迷宮那一頁帶 ?mp=1 才會載入連線程式(單人試玩不帶，所以不會載入任何連線或登入的檔案)。
+     邀請連結長這樣：…/muzha-test/index.html?room=六碼房號，點開直接進連線畫面並帶好房號。 */
+  var mpRoom=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';
+  function startMp(){frame.src='game.html?mp=1'+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
+  window.__mzSolo=function(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
+  document.getElementById('mpB').addEventListener('click',startMp);
+  if(mpRoom)setTimeout(startMp,0);
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start(false)}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='heroes'||a==='dex',a==='dex')})});
   /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */

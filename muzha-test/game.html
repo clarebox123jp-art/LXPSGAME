@@ -2950,6 +2950,7 @@ const BUG_ERR=[];addEventListener('error',e=>{BUG_ERR.push((e.message||'')+' @'+
 addEventListener('unhandledrejection',e=>{BUG_ERR.push('promise: '+String(e.reason&&(e.reason.message||e.reason)).slice(0,160));if(BUG_ERR.length>8)BUG_ERR.shift()});
 function bugCtx(){const L2=[];try{{const x=mzxTxt();if(x)L2.push('- 迷宮中斷紀錄：\n'+x)}L2.push('- 迷宮版本：'+(window.MZ_PAGE_VER||'')+'　模式：'+(MZTEST?'試玩版 '+(window.MZ_TEST_VER||''):GUEST?'免登入體驗版':TRIAL?'試玩體驗版':PAY?'正式':'其他'));L2.push('- 網址：'+location.href);L2.push('- 畫面：'+innerWidth+'×'+innerHeight+'　'+navigator.userAgent.slice(0,140));
  if(S0){L2.push('- 這一局：'+(S0.tut?'新手教學':('★'.repeat(ringK())))+'　已玩 '+Math.round(S0.t0||0)+' 秒　探索 '+mzProg()+'%　位置 '+Math.floor(S0.x/T)+','+Math.floor(S0.y/T)+(S0.bt?'　戰鬥中':'')+(S0.dead?'　已全滅':''));L2.push('- 隊伍：'+teamK.map(k=>HD[k]?HD[k].n:k).join('、'))}else L2.push('- 還沒開始探索（在選單畫面）');
+ try{if(window.__mzMP&&window.__mzMP.on&&window.__mzMP.info)L2.push('- '+window.__mzMP.info())}catch(e){}
  if(BUG_ERR.length)L2.push('- 最近的程式錯誤：\n  '+BUG_ERR.join('\n  '))}catch(e){L2.push('- (環境資訊讀取失敗)')}return L2.join('\n')}
 function bugSendGuest(txt,who){const id='bug_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);const ctx=bugCtx();
  const content=('## 🌳 木柵秘林迷宮（'+(MZTEST?'試玩版 '+(window.MZ_TEST_VER||''):'免登入體驗版')+'）錯誤回報\n'+(who?'回報人：'+who+'\n':'')+'\n'+txt+'\n\n## 🎮 環境資訊\n'+ctx).slice(0,2900);
@@ -5476,7 +5477,7 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
    st.forEach(e=>{if(kd.has(e.oi)){e._killed=1;return}const r=reps.find(q=>q.oi===e.oi);if(r){e.x=r.x;e.y=r.y;e.hp=Math.max(1,Math.min(e.mh,r.hp))}e.awake=0;e.state='idle';e.st=e.st||{};out.push(e)});
    S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');if(bossR&&!o.bossDone){bossR.rep=0;out.push(bossR);S0.boss=bossR;try{bossFit(bossR)}catch(err){}}else{S0.boss=null;$('boss').style.display='none'}
    S0.ens=out;S0.mp=1;S0.rsq=[];S0.key=Math.max(S0.key|0,o.key|0);if(o.bossDone)S0.bossDone=1;if(bossR&&!o.bossDone){S0.bossOk=1;S0.doorsClosed=1;startBattle(bossR,1)}},room:(x,y)=>{const m=roomOf(x,y);return m?m.i:0},
-  over(won,tu){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(won?'全隊一起過關！（獎勵分配之後才開放，這一版先看到這裡）':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。')+'</div><div class="row"><button class="mb pri" id="mpBk">回連線首頁</button></div>',false);$('mpBk').onclick=()=>location.reload()}}};
+  over(won,tu,msg){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(msg||(won?'全隊一起過關，辛苦了！':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。'))+'</div><p style="font-size:14px;color:#7a4a00;background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0">🧪 連線測試版先不發獎勵：BOSS 寶箱、知識幣、英雄自選卷這一局都不會拿到，也不會存檔。</p><div class="row"><button class="mb pri" id="mpBk">回連線首頁</button></div>',false);$('mpBk').onclick=()=>location.reload()}}};
 /* 別台玩家的角色：這台只幫他跑出手後的計時(位置、翻滾、防禦由連線模組寫進 t.ps) */
 function mpNetTick(dt){S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);if(S0.chant){try{chantTick(dt,ctrlLocked(hero()))}catch(err){}}}
 /* 離怪物最近、還站著的隊員(連線時四個人可能不在一起，怪物要看得到每一位) */
