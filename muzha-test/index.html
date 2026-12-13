@@ -219,7 +219,7 @@ body.portrait #rot{display:flex}
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
   /* 測試版說明：每次進大廳都跳出。自動測試(webdriver)不顯示以免擋住腳本點擊；網址加 ?notice=1 可強制顯示。 */
   (function(){var n=document.getElementById('tvN');if(!n)return;var f=/[?&]notice=1/.test(location.search);if(navigator.webdriver&&!f)return;n.classList.add('on');document.getElementById('tvNok').onclick=function(){n.classList.remove('on')}})();
-  var TV='T1213k',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1213m',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};
