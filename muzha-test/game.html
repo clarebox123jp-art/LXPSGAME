@@ -5548,6 +5548,12 @@ if(n9On()){
  {const _dj=doJump;doJump=function(){const h=hero();if(N9.J2.has(h.k)&&S0.air>0&&!(S0.fly>0)&&!S0.leap){if(S0.j2||S0.roll>0||ctrlLocked(h))return;if(!staUse(h,10))return;
    S0.j2=1;S0.j2z=S0.z||0;S0.jm=Math.max(S0.jm||1,1.5);S0.air=S0.airMax=.62;try{fileSfx('../跳.mp3',.55)}catch(_){}fx({k:'ring',x:S0.x,y:S0.y-S0.gh*12-(S0.z||0),r:26,c:'#cfe'});addTxt(S0.x,S0.y-120,'二段跳！','#cfe');return}_dj()}}
  /* 時間暫停：隊友、計時器、知識戰計時、星星都停 */
+ /* 電腦操控的隊友：有漂浮就立刻飛起來(飛過障礙、不落地)，漂浮結束自動降落；有加速時走路、跑步也 +100% */
+ {const _fa=folAI;folAI=function(h,rk,dt,Ld){const fl=h.st.n9float,hs=h.st.n9haste,x0=S0.x,y0=S0.y;
+   if(fl&&fl.t>.1&&h.alive){if(!(S0.fly>0)){fx({k:'ring',x:S0.x,y:S0.y-40,r:50,c:'#d9d2ff'});S0.flyOk={x:S0.x,y:S0.y}}S0.fly=fl.t;S0.air=Math.max(S0.air,.3)+dt;S0.airMax=.56;S0.z=Math.min(56,(S0.z||0)+160*dt)}
+   else if(S0.fly>0){S0.fly=0;S0.air=0;S0.z=0;if(blockedP(S0.x,S0.y,0))folWarp(Ld);else S0.gh=hAt(S0.x,S0.y-4);addTxt(S0.x,S0.y-90,'降落','#cfe')}
+   const zz=S0.fly>0?S0.z:null,r=_fa(h,rk,dt,Ld);if(zz!==null&&S0.fly>0){S0.z=zz;S0.air=Math.max(S0.air,.3)}
+   if(hs&&S0.moving&&!ctrlLocked(h)){const dx=S0.x-x0,dy=S0.y-y0;if((dx||dy)&&Math.hypot(dx,dy)<16)tryMove(dx,dy)}return r}}
  {const _ft=folTick;folTick=function(dt){if(n9Stop())return;return _ft(dt)}}
  {const _mc=mzClock;mzClock=function(dt){if(n9Stop())return;return _mc(dt)}}
  {const _kt=kbTick;kbTick=function(B,dt){if(n9Stop())return;return _kt(B,dt)}}
