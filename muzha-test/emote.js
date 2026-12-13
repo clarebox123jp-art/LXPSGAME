@@ -65,12 +65,12 @@ function setSel(i){sel=i;[].forEach.call(ring.children,function(b){b.classList.t
 function toggle(){if(open)close();else if(usable()){open=true;btn.classList.add('on');$('emoBack').style.display='block';ring.style.display='block';layout()}}
 function close(){if(!open)return;open=false;btn.classList.remove('on');$('emoBack').style.display='none';ring.style.display='none'}
 function pick(i){close();var now=performance.now();if(now-lastSend<GAP){try{A.toast('表情不要按太快喔～',1200)}catch(e){}return false}lastSend=now;sel=i;
-  show('me',i);try{A.sfx(EMO[i][2],.45)}catch(e){}try{if(A.mp())A.send(i)}catch(e){}return true}
+  show('me',i);try{A.sfx(EMO[i][2],.45)}catch(e){}try{if(A.mp())A.send(i);else if(window.__mzMP&&window.__mzMP.lobbyOn&&window.__mzMP.lobbyOn())window.__mzMP.emo(i)}catch(e){}return true}   /* 茶館連線大廳也送得出去 */
 /* who：'me'(自己操作的角色) 或 隊伍第幾位(連線收到別人的表情) */
 function show(who,i){i=i|0;if(!(i>=0&&i<12)||!layer)return;var key=String(who),o=bub[key];if(o){clearTimeout(o.t1);clearTimeout(o.t2);o.el.remove()}
   var el=D.createElement('div');el.className='emoBub';el.innerHTML=face(i)+'<b>'+EMO[i][0]+'</b>';layer.appendChild(el);o=bub[key]={el:el,who:who,i:i};pos(o);
   o.t1=setTimeout(function(){el.classList.add('out')},SHOW-400);o.t2=setTimeout(function(){el.remove();if(bub[key]===o)delete bub[key]},SHOW)}
-function pos(o){var p=null;try{if(window.__mzTea&&window.__mzTea.isOpen())p=o.who==='me'?window.__mzTea.headPos():null;else p=A.pos(o.who)}catch(e){}
+function pos(o){var p=null;try{if(window.__mzTea&&window.__mzTea.isOpen())p=window.__mzTea.headPos(o.who);else p=A.pos(o.who)}catch(e){}
   if(!p){o.el.style.display='none';return}o.el.style.display='';var x=Math.max(40,Math.min(innerWidth-40,p.x)),y=Math.max(96,Math.min(innerHeight-10,p.y));o.el.style.left=x+'px';o.el.style.top=y+'px'}
 /* 連線：收到別的座位的表情(mp.js 呼叫)。收的這邊也限制每個人 1 秒 1 次，編號不對的丟掉 */
 function recv(seat,teamIdx,i){i=+i;if(!(i>=0&&i<12)||i!==Math.floor(i))return false;var now=performance.now();if(now-(lastFrom[seat]||0)<GAP-100)return false;lastFrom[seat]=now;show(teamIdx,i);try{A.sfx(EMO[i][2],.3)}catch(e){}return true}

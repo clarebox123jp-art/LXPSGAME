@@ -7,6 +7,8 @@
 (function(){
 'use strict';
 var A=null,el=null,stage=null,open=false,done=null,raf=0,last=0,keys={},P={x:50,y:74,dir:0,face:1,mv:0,sit:null},trail=[],tgt=null,pend=null,near=null,chars=[],animals=[],tutOn=false,night=false,weather='sun',bgOk=false,bgmV=0,T=0;
+/* 連線大廳(老師 12-13「走出茶館就會自動標示準備出發」)：NET＝連線模組交進來的接口；PEER＝同房其他人的小人；outSt＝我現在算不算「走出門口」 */
+var NET=null,PEER={},outSt=false,teamT=0,teamH='',OUT_Y=95.5,IN_Y=92;
 var $=function(id){return document.getElementById(id)};
 /* ---------- 場景設定(底圖換了只要改這裡) ---------- */
 var CFG={
@@ -47,14 +49,22 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaN{position:absolute;width:96px;height:96px;margin:-90px 0 0 -48px;background:center/contain no-repeat;pointer-events:none;transform-origin:50% 94%}#teaS:not(.ph) .teaN{clip-path:inset(0 0 30% 0)}'
 +'.teaA{position:absolute;width:44px;height:44px;margin:-40px 0 0 -22px;background:center/contain no-repeat;pointer-events:none;transition:transform .15s}'
 +'.teaT{position:absolute;transform:translate(-50%,-100%);padding:5px 12px;min-height:44px;min-width:44px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:flex;align-items:center;gap:4px;font-family:inherit}'
-+'.teaT.far{opacity:.78;min-height:32px;min-width:32px;width:32px;height:32px;padding:0;justify-content:center;font-size:15px;border-color:rgba(242,182,50,.6);border-radius:50%}.teaT.far span{display:none}.teaT.far::after{content:"";position:absolute;inset:-8px}'
++'.teaT.far{opacity:.92;min-height:30px;min-width:32px;padding:2px 10px;justify-content:center;font-size:13px;border-color:rgba(242,182,50,.7)}.teaT.far::after{content:"";position:absolute;inset:-8px}'   /* ★ 老師 12-13「茶館要顯示各互動功能物件的名稱標籤」：遠的名牌也一直顯示名稱(只是小一號)，靠近的那一個放大跳動 */
 +'#teaVid{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .8s;pointer-events:none}#teaVid.on{opacity:1}'
 +'.teaT i.teaBd{position:absolute;right:-7px;top:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#e0342c;border:2px solid #fff;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:20px;box-shadow:0 0 0 3px rgba(224,52,44,.35);text-align:center;box-sizing:border-box;animation:teaBob .9s ease-in-out infinite}'
 +'.teaT.on{animation:teaBob .8s ease-in-out infinite;border-color:#fff3a8;z-index:9000!important}'
 +'@keyframes teaBob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-112%)}}'
 +'#teaHud{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:9500;flex-wrap:wrap}'
 +'#teaHud span{padding:5px 12px;border-radius:999px;background:rgba(20,16,50,.82);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:14px}'
-+'#teaS.sm #teaHud{left:4px;top:3px;gap:4px}#teaS.sm #teaHud span{font-size:11px;padding:2px 8px;border-width:1px}#teaS.sm #teaHelp{font-size:10px;padding:2px 8px;bottom:2px}#teaS.sm .teaT{font-size:12px;padding:3px 9px}#teaS.sm .teaT.far{width:26px;height:26px;min-width:26px;min-height:26px;font-size:12px;padding:0}'
++'#teaS.sm #teaHud{left:4px;top:3px;gap:4px}#teaS.sm #teaHud span{font-size:11px;padding:2px 8px;border-width:1px}#teaS.sm #teaHelp{font-size:10px;padding:2px 8px;bottom:2px}#teaS.sm .teaT{font-size:12px;padding:3px 9px}#teaS.sm .teaT.far{min-width:26px;min-height:24px;font-size:12px;padding:1px 7px}'
++'.teaNm{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}#teaS.sm .teaNm{font-size:11px;padding:0 6px;margin-top:2px}'
++'#teaTW{position:absolute;left:10px;top:50px;z-index:9500;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}'
++'#teaRoom{pointer-events:auto;cursor:pointer;position:relative;padding:5px 12px;border-radius:999px;border:2px solid #8a5a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-weight:800;font-size:14px;white-space:nowrap}#teaRoom::after{content:"";position:absolute;inset:-7px -4px}'
++'#teaTeam{display:none;flex-direction:column;gap:4px;pointer-events:none}'
++'#teaTeam .tr{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(20,16,50,.84);border:2px solid #8a93c8;color:#fff;font-size:14px;font-weight:800;white-space:nowrap}'
++'#teaTeam .tr.me{border-color:#f2b632}#teaTeam .tr i{width:34px;height:34px;border-radius:50%;background-color:#dfeaf5;background-repeat:no-repeat;background-size:272px 204px;background-position:-17px -5px;flex:none}'
++'#teaTeam .tr em{font-style:normal;font-size:13px;padding:1px 8px;border-radius:999px;background:#5b6488;color:#fff}#teaTeam .tr em.go{background:#e08a1a}#teaTeam .tr em.pick{background:#2f7fd0}#teaTeam .tr em.ok{background:#2f9d55}#teaTeam .tr em.off{background:#a33}#teaTeam .tr u{text-decoration:none;font-size:12px;color:#ffe27a}'
++'#teaS.sm #teaHud{top:37px}#teaS.sm #teaTW{left:4px;top:62px;gap:3px}#teaS.sm #teaRoom{font-size:12px;padding:3px 9px;border-width:1px}#teaS.sm #teaTeam{gap:2px}#teaS.sm #teaTeam .tr{font-size:12px;padding:1px 7px 1px 2px;border-width:1px;gap:4px}#teaS.sm #teaTeam .tr i{width:24px;height:24px;background-size:192px 144px;background-position:-12px -3px}#teaS.sm #teaTeam .tr em{font-size:11px;padding:0 6px}#teaS.sm #teaTeam .tr u{font-size:11px}'
 +'#teaHelp{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:4px 14px;border-radius:999px;background:rgba(20,16,50,.7);color:#e8f0ff;font-size:13px;pointer-events:none;z-index:9500;white-space:nowrap}'
 +'#teaFx{position:absolute;inset:0;pointer-events:none;z-index:9400}'
 +'#teaFx.rain{background-image:repeating-linear-gradient(105deg,rgba(200,225,255,0) 0 14px,rgba(200,225,255,.34) 14px 16px);background-size:120px 120px;animation:teaRn .5s linear infinite}'
@@ -70,16 +80,17 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaTalk button{min-height:44px;min-width:88px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;color:#3a2600;cursor:pointer;flex:none}';
  document.head.appendChild(s)}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaHelp"></div><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
+ el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaRoom" style="display:none"></span><div id="teaTeam"></div></div><div id="teaHelp"></div><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
  stage.addEventListener('pointerdown',function(e){if(tutOn)return;var t=e.target.closest&&e.target.closest('.teaT');var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
    if(t){var s=spotById(t.dataset.id);if(s){goSpot(s);e.preventDefault();return}}
    stand();pend=null;tgt={x:x,y:y}});
+ $('teaRoom').addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();if(NET&&NET.menu&&!tutOn)NET.menu()});
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(k==='e'||k===' '||k==='enter'){if(near){act(near);e.preventDefault()}}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
  window.addEventListener('resize',function(){fit();layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
-function modalOn(){var m=$('modal'),f=$('form');return (m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||!!document.querySelector('#mzDex,[id^="labDex"]')&&false}
+function modalOn(){var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||!!document.querySelector('#mzDex,[id^="labDex"]')&&false}
 function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760)}
 function spotById(id){var a=CFG.spots.concat(CFG.chairs.map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function allSpots(){return CFG.spots.concat(CFG.chairs.map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
@@ -90,12 +101,13 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
- L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];var tm=A.team;if(!tm.length)tm=['sword'];
+ L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=CFG.zoo.map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url(../minigame/img/'+z[0]+'.webp)';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*1.05)+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
 function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
+ if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板走路・點發亮的名牌互動':'WASD／方向鍵走路・靠近後按 E 或空白鍵互動（也可以用滑鼠點）'}
 function place(c,x,y,moving,dir,face,sit){var k=stage._k||1;c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit?'none':'';
  var fr=moving?Math.floor(T*8)%4:0,row=dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform='scale('+(k*(row===2&&face<0?-1:1))+','+k+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1}
@@ -104,6 +116,8 @@ var layT=0,layN=null;
 function hit(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
 function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||1,boxes=[],placed=[];if(!Wp)return;
  chars.forEach(function(c){var X=parseFloat(c.el.style.left)/100*Wp,Y=parseFloat(c.el.style.top)/100*Hp;if(isNaN(X))return;boxes.push([X-30*k,Y-88*k,X+30*k,Y+4])});
+ for(var ps in PEER){var pp=PEER[ps];if(pp.el)boxes.push([pp.x/100*Wp-30*k,pp.y/100*Hp-88*k,pp.x/100*Wp+30*k,pp.y/100*Hp+22])}
+ var tmE=$('teaTW');if(tmE&&NET){var tr0=tmE.getBoundingClientRect(),sr0=stage.getBoundingClientRect();boxes.push([tr0.left-sr0.left-3,tr0.top-sr0.top-3,tr0.right-sr0.left+3,tr0.bottom-sr0.top+3])}
  var nx=CFG.npc.x/100*Wp,ny=CFG.npc.y/100*Hp;boxes.push([nx-30*k,ny-96*k,nx+30*k,ny-26*k]);
  var sr=stage.getBoundingClientRect();[].forEach.call($('teaHud').children,function(e){if(e.style.display==='none')return;var r=e.getBoundingClientRect();boxes.push([r.left-sr.left-3,r.top-sr.top-3,r.right-sr.left+3,r.bottom-sr.top+3])});var hp=$('teaHelp').getBoundingClientRect();boxes.push([hp.left-sr.left,hp.top-sr.top,hp.right-sr.left,hp.bottom-sr.top]);
  var L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'});L.sort(function(a,b){return (b.classList.contains('on')?1:0)-(a.classList.contains('on')?1:0)});
@@ -129,6 +143,7 @@ function step(dt){var vx=0,vy=0,sp=26*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
    if(canWalk(nx,ny)){P.x=nx;P.y=ny;moved=true}else if(canWalk(nx,P.y)){P.x=nx;moved=true}else if(canWalk(P.x,ny)){P.y=ny;moved=true}else{tgt=null;if(pend){var s2=pend;pend=null;if(Math.hypot(P.x-s2.x,P.y-s2.y)<9)act(s2)}}
    if(moved){P.mv=1;P.sit=null;if(Math.abs(vx)>Math.abs(vy)*1.2){P.dir=2;P.face=vx<0?-1:1}else P.dir=vy<0?1:0;trail.unshift({x:P.x,y:P.y,dir:P.dir,face:P.face});if(trail.length>80)trail.pop()}}
  chars.forEach(function(c,i){if(i===0){place(c,P.x,P.y,P.mv,P.sit?0:P.dir,P.face,P.sit)}else{var t=trail[Math.min(trail.length-1,i*14)];if(t){var mv=P.mv&&(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.01);c.x=t.x;c.y=t.y;place(c,t.x,t.y,mv,t.dir,t.face)}else place(c,P.x-i*2.4,P.y+.6,0,0,1)}});
+ netStep(dt);
  /* 靠近哪個互動點 */
  var best=null,bd=6.5;allSpots().forEach(function(s){var d=Math.hypot(P.x-s.x,(P.y-s.y)*1.3);if(d<bd){bd=d;best=s}});
  if(best!==near){near=best;[].forEach.call(stage.querySelectorAll('.teaT'),function(b){var on=near&&b.dataset.id===near.id;b.classList.toggle('on',!!on);b.classList.toggle('far',!on);if(b.dataset.id.indexOf('chair')===0)b.style.display=on&&!P.sit?'flex':'none'})}
@@ -137,6 +152,24 @@ function step(dt){var vx=0,vy=0,sp=26*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
  animals.forEach(function(a){a.w-=dt;var dP=Math.hypot(a.x-P.x,a.y-P.y);if(dP<7&&dP>.01){a.tx=a.x+(a.x-P.x)/dP*6;a.ty=a.y+(a.y-P.y)/dP*3;a.w=1.2}else if(a.w<=0){a.tx=a.hx+(Math.random()*14-7);a.ty=a.hy+(Math.random()*5-2.5);a.w=2+Math.random()*4}
    var dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>.4){var s=(dP<7?16:6)*dt,nx=a.x+dx/d*s,ny=a.y+dy/d*s;if(inR(CFG.zooR,nx,ny)){a.x=nx;a.y=ny;a.f=dx<0?-1:1}else a.w=0}
    var k=(stage._k||1)*.9;a.el.style.left=a.x+'%';a.el.style.top=a.y+'%';a.el.style.zIndex=Math.round(a.y*10);a.el.style.transform='scale('+(k*a.f)+','+k+') translateY('+(d>.4?-Math.abs(Math.sin(T*10))*4:0)+'px)'})}
+/* ---------- 連線大廳：別人的小人、門口判定、左上隊伍列表 ---------- */
+function peerMk(p){var L=$('teaL');if(!L)return;var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(p.k,'walk')+')';var n=document.createElement('div');n.className='teaNm';n.textContent=p.name;L.appendChild(sh);L.appendChild(c);L.appendChild(n);p.el=c;p.sh=sh;p.nm=n;p.k0=p.k}
+function peerDel(s){var p=PEER[s];if(!p)return;[p.el,p.sh,p.nm].forEach(function(e){if(e&&e.remove)e.remove()});delete PEER[s]}
+function chairBusy(i){for(var s in PEER)if(PEER[s].sit===i+1)return PEER[s];return null}
+function netStep(dt){
+ if(NET){for(var s in PEER){var p=PEER[s];if(!p.el||!p.el.isConnected||p.k0!==p.k){[p.el,p.sh,p.nm].forEach(function(e){if(e&&e.remove)e.remove()});peerMk(p)}if(!p.el)continue;
+     var ch=p.sit?CFG.chairs[p.sit-1]:null;if(ch){p.x=ch[0];p.y=ch[1]}else{var dx=p.tx-p.x,dy=p.ty-p.y;if(Math.abs(dx)+Math.abs(dy)>30){p.x=p.tx;p.y=p.ty}else{var f=Math.min(1,dt*9);p.x+=dx*f;p.y+=dy*f}}
+     var mv=!ch&&(p.mv||Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.25);place(p,p.x,p.y,mv?1:0,ch?0:p.dir,ch?ch[2]:p.face,ch?1:null);
+     if(p.nm.textContent!==p.name)p.nm.textContent=p.name;p.nm.style.left=p.x+'%';p.nm.style.top=p.y+'%';p.nm.style.zIndex=Math.round(p.y*10)+1}}
+ /* 門口：走到最下面那一段＝走出茶館；要往回走過一小段才算回來(不會在邊界上一直跳) */
+ if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){leaveForm();return}}}
+ if(NET){teamT-=dt;if(teamT<=0){teamT=.3;teamDraw()}}}
+function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){if(e.style.display!=='none'){e.style.display='none';e.innerHTML='';teamH=''}rm.style.display='none';return}
+ var rt=NET.roomTx?NET.roomTx():'';if(rm.textContent!==rt){rm.textContent=rt;rm.style.display=rt?'':'none';layT=0}
+ var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(r.name)+'</b>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
+ if(h!==teamH){teamH=h;e.innerHTML=h;e.style.display='flex';layT=0;hud()}}
+/* 單人(沒開房)：走出門口直接開編組畫面，編組好再去種種子 */
+function leaveForm(){if(!A.form)return leave();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();done=null;A.form()}
 function loop(now){if(!open)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;try{step(dt);bgmTick(dt)}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 /* ---------- 音樂：茶館專用曲(檔案由總部提供；沒有檔案就安靜，不報錯)。循環、進出淡入淡出、跟音樂開關連動 ---------- */
 /* 進茶館才下載(不拖慢首頁)；用音訊緩衝循環播放，接點不會停頓(iPad 用 <audio> 循環 MP3 會頓一下)。
@@ -153,6 +186,7 @@ function bgmTick(dt){if(!BG.st)bgmLoad();if(BG.st!==2)return;var want=open&&A.sn
 function bgmStop(){if(!BG.src)return;var n=0,t=setInterval(function(){if(open||!BG.g){clearInterval(t);return}bgmV=Math.max(0,bgmV-TEA_VOL/20);BG.g.gain.value=bgmV;if(bgmV<=.005||++n>30){clearInterval(t);bgmOff()}},40)}
 /* ---------- 互動 ---------- */
 function act(s){tgt=null;pend=null;keys={};
+ if(s.chair&&NET){var cb=chairBusy(+s.id.slice(5));if(cb){A.toast('🪑 這張椅子 '+cb.name+' 坐著了，換一張吧',1800);return}}
  if(s.chair){var bk=null;if(canWalk(P.x,P.y))bk={x:P.x,y:P.y};else [[-4,0],[4,0],[0,4],[0,-4],[-7,0],[7,0],[0,7],[0,-7]].some(function(d){if(canWalk(s.chair[0]+d[0],s.chair[1]+d[1])){bk={x:s.chair[0]+d[0],y:s.chair[1]+d[1]};return true}});P.back=bk;P.x=s.chair[0];P.y=s.chair[1];P.sit=s;P.face=s.chair[2];trail.unshift({x:P.x,y:P.y,dir:0,face:P.face});A.sfx('sfx-reward-use',.4);A.toast('🪑 坐下來休息一下（再走動就會站起來）',1600);return}
  if(s.id==='wh')return A.whOpen(hud);
  if(s.id==='dex')return A.dex();
@@ -161,7 +195,7 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='stove')return openCook();
  if(s.id==='meal')return openMeal();
  if(s.id==='mail')return openMail();
- if(s.id==='exit')return leave()}
+ if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}return leaveForm()}}
 function leave(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();var d=done;done=null;if(d)d()}
 function modal(html){A.showModal(html,false)}
 function closeBtn(id,fn){var b=$(id);if(b)b.onclick=function(){A.closeModal();hud();if(fn)fn()}}
@@ -267,17 +301,24 @@ function tutStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('tea
 window.__mzTea={
  tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
- headPos:function(){if(!open||!chars[0])return null;var r=chars[0].el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
+ headPos:function(who){if(!open)return null;var c=chars[0];if(who!=null&&who!=='me'){c=PEER[String(who).replace(/^s/,'')];if(!c||!c.el)return null}if(!c)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
  open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
-   P={x:50,y:91,dir:1,face:1,mv:0,sit:null};trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;vidStart();layT=0;
-   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(!W().teaTut)setTimeout(function(){if(open)tutStep(0)},500)},
+   P={x:50,y:91,dir:1,face:1,mv:0,sit:null};outSt=false;teamT=0;teamH='';if($('teaTeam')){$('teaTeam').style.display='none';$('teaTeam').innerHTML=''}trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;vidStart();layT=0;
+   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500)},
+ /* 連線大廳接口(mp.js 用)：net(o) 開關大廳模式，o={hero,go(走出門口?),roster(),note()}；peer(座位,英雄,暱稱,封包) 更新別人的位置，封包給 null＝這個人不在茶館了 */
+ net:function(o){NET=o||null;if(!NET){for(var s in PEER)peerDel(s);teamDraw()}},
+ peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=si>=1&&si<=CFG.chairs.length?si:0},
+ pkt:function(){var si=P.sit?(+String(P.sit.id).slice(5)+1):0;return Math.round(P.x*10)+','+Math.round(P.y*10)+','+(P.sit?0:P.dir)+','+(P.face>0?1:0)+','+(P.mv?1:0)+','+si},
+ out:function(){return outSt},netOn:function(){return !!NET},
+ /* 從編組畫面回茶館：站回門內 */
+ comeIn:function(){P.x=50;P.y=89;P.dir=1;P.sit=null;tgt=null;pend=null;outSt=false;trail=[]},
  isOpen:function(){return open},leave:leave,refresh:function(){if(open){paint();hud()}},
  /* 探險開始：吃過料理的話，把祝福交給迷宮(回傳 {bl,q,n,dish} 或 null，並從存檔拿掉) */
  takePre:function(){var a=window.__mzTeaApi;if(!a)return null;var w=a.wh(),p=w.pre||null;if(p){w.pre=null;a.whStore()}return p},
  /* 探險結束：累計成就用的統計 */
  stat:function(o){var a=window.__mzTeaApi;if(!a)return;var w=a.wh(),s=w.st=w.st||{};['runs','clears','kills','chests','qOk','perfect','kcAll'].forEach(function(k){s[k]=(s[k]|0)+(o[k]|0)})},
- _dbg:function(){return {q:A?A.q:null,vid:vid?{shown:vid.classList.contains('on'),src:vid.getAttribute('src'),t:vid.currentTime,paused:vid.paused,w:vid.videoWidth,drop:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().droppedVideoFrames:-1),tot:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().totalVideoFrames:-1)}:null,vidOk:open?vidOk():null,bgm:{st:BG.st,on:!!BG.src,v:Math.round(bgmV*100)/100,a:BG.a,b:BG.b,len:BG.buf?BG.buf.duration:0},P:P,near:near&&near.id,open:open,night:night,weather:weather,tut:tutOn,bgOk:bgOk,chars:chars.length,animals:animals.map(function(a){return [a.x,a.y]}),CFG:CFG}},
+ _dbg:function(){return {q:A?A.q:null,vid:vid?{shown:vid.classList.contains('on'),src:vid.getAttribute('src'),t:vid.currentTime,paused:vid.paused,w:vid.videoWidth,drop:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().droppedVideoFrames:-1),tot:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().totalVideoFrames:-1)}:null,vidOk:open?vidOk():null,bgm:{st:BG.st,on:!!BG.src,v:Math.round(bgmV*100)/100,a:BG.a,b:BG.b,len:BG.buf?BG.buf.duration:0},P:P,near:near&&near.id,out:outSt,net:!!NET,peers:Object.keys(PEER).map(function(s){var p=PEER[s];return {seat:+s,k:p.k,name:p.name,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,sit:p.sit,el:!!(p.el&&p.el.isConnected)}}),team:[].map.call(document.querySelectorAll('#teaTeam .tr'),function(e){return e.textContent}),open:open,night:night,weather:weather,tut:tutOn,bgOk:bgOk,chars:chars.length,animals:animals.map(function(a){return [a.x,a.y]}),CFG:CFG}},
  _lay:function(){layLabels();var R=function(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]},sh=function(r,d){return [r[0]+d,r[1]+d,r[2]-d,r[3]-d]},L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'}),bad=[],k=stage._k||1;
    var cs=chars.map(function(c){var r=R(c.el);return [r[0]+20*k,r[1]+10*k,r[2]-20*k,r[3]-4*k]}),np=R($('teaNpc'));np=[np[0]+18*k,np[1]+4*k,np[2]-18*k,np[1]+(np[3]-np[1])*.66];var hud=[].slice.call($('teaHud').children).filter(function(e){return e.style.display!=='none'}).map(R),sr=R(stage);
    L.forEach(function(b,i){var r=sh(R(b),1);if(cs.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到小人');if(hit(r,np))bad.push(b.dataset.id+'蓋到茶老伯');if(hud.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到上方資訊');if(r[0]<sr[0]-1||r[2]>sr[2]+1||r[1]<sr[1]-1||r[3]>sr[3]+1)bad.push(b.dataset.id+'超出畫面');L.forEach(function(c,j){if(j>i&&hit(r,sh(R(c),1)))bad.push(b.dataset.id+'壓到'+c.dataset.id)})});

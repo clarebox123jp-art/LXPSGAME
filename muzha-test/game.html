@@ -2635,7 +2635,7 @@ let TEA_NEXT=1;   /* 1＝下一次要顯示種種子畫面時，先到茶館(剛
 window.__mzEmoApi={inRun:()=>{const f=$('form');return !!(S0&&S0.team&&S0.team.length&&(!f||f.style.display==='none'))},mp:()=>!!(S0&&S0.mp),toast:(s,ms)=>toast(s,ms),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},
  send:i=>{try{window.__mzMP.emo(i)}catch(e){}},
  pos:w=>{if(!S0||!S0.team)return null;let x,y;if(w==='me'||+w===S0.ai){x=S0.x;y=S0.y-(S0.gh||0)*12-(S0.z||0)}else{const t=S0.team[+w];if(!t||!t.ps)return null;x=t.ps.x;y=t.ps.y-(t.ps.gh||0)*12-(t.ps.z||0)}return {x:(x-cam.x)*SC,y:(y-cam.y)*SC-40*SC}}};
-window.__mzTeaApi={get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),
+window.__mzTeaApi={form:()=>formation(title),get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),
  wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>acx(),get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
 function teaRunStart(){try{if(!MZT_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,(p.q|0)+1);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
@@ -5694,7 +5694,7 @@ window.__mz={kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},l
 window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
  owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,spr:k=>imU('h_'+k+'_walk'),rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {k,lv:s.L,hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
- hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get paused(){return paused},get time(){return time},
+ hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),hideTitle:()=>{try{closeModal()}catch(e){}try{$('modal').style.display='none'}catch(e){}},gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get paused(){return paused},get time(){return time},
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
  start(o,done){teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];planted={idx:-2,map:o.seed,sub:subject,puz:PK[o.seed%PK.length],rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
   try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
