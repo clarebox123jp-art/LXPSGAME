@@ -19787,6 +19787,7 @@ async function _showAdminStatsPanelImpl(){
           else if(k.indexOf('_r_bt_') === 0) btN++;
           else if(k === '_r_allclear') allclear = true;
         }
+        try{ window._lxpsLegacyFill && window._lxpsLegacyFill(d); }catch(_eLf){}   // ★ 存檔瘦身第一段:只有字串版也讀得到
         var owned = Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : [];
         var hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : [];
         var pInfo = [];
@@ -20239,6 +20240,18 @@ async function _showAdminStatsPanelImpl(){
           + '<td style="padding:4px 6px;font-size:12.5px;color:#ffd9a0;">' + _esc(why || '—') + '</td>'
           + '<td style="padding:4px 6px;font-size:12px;color:#bcc;">' + _esc(ev.join(' ・ ')) + '</td></tr>';
       }
+      // ★ 存檔瘦身保險:「存檔大小」欄(雲端一份上限 1024 KB;超過 600 KB 標紅)
+      function _sizeKbHtml(kb){ var red = (+window._LXPS_SAVE_RED_KB || 600); return '<b style="color:' + (kb > red ? '#ff6b6b' : '#fff') + ';">' + (kb > red ? '🔴 ' : '') + kb + ' KB</b>'; }
+      function _sizeHtml(S){
+        if(!S || !S.main) return '';
+        var red = (+window._LXPS_SAVE_RED_KB || 600);
+        var mx = Math.max((S.main && S.main.kb) || 0, (S.live && S.live.kb) || 0, (S.safe && S.safe.kb) || 0);
+        var big = null; ['main', 'live', 'safe'].forEach(function(k){ if(S[k] && (!big || S[k].kb > big.kb)) big = S[k]; });
+        return '<div style="font-size:15px;margin-bottom:6px;padding:6px 8px;border-radius:8px;background:' + (mx > red ? 'rgba(120,20,20,0.45)' : 'rgba(255,255,255,0.05)') + ';">'
+          + '📦 存檔大小(上限 1024 KB):主檔 ' + _sizeKbHtml(S.main.kb) + (S.live ? ' ・ 即時槽 ' + _sizeKbHtml(S.live.kb) : '') + (S.safe ? ' ・ 安全槽 ' + _sizeKbHtml(S.safe.kb) : '')
+          + (mx > red && big ? '<div style="font-size:13px;color:#ffd0d0;margin-top:3px;">最大的欄位:' + _esc(big.top.slice(0, 5).map(function(r){ return r[0] + ' ' + Math.round(r[1] / 1024) + 'KB'; }).join('、')) + '(只是提醒,沒有自動刪任何東西)</div>' : '')
+          + '</div>';
+      }
       function _coreHtml(){
         var c = _cur.core;
         var box = '<div style="padding:10px 12px;margin-bottom:12px;background:rgba(40,30,10,0.45);border:2px solid #e0b050;border-radius:10px;">'
@@ -20254,7 +20267,7 @@ async function _showAdminStatsPanelImpl(){
           + '<span>不一樣 <b style="color:' + (c.nDiff ? '#ff8080' : '#9fffc0') + ';">' + c.nDiff + '</b> 項</span>'
           + '<span>UR/SSR 暫扣 <b style="color:' + (heldN ? '#ffcf7a' : '#9fffc0') + ';">' + heldN + '</b> 隻</span>'
           + (c.ur && c.ur.n != null ? '<span>UR 張數 收到 ' + c.ur.n + '・背包未用 ' + c.ur.u + '</span>' : '')
-          + '</div>';
+          + '</div>' + _sizeHtml(c.size);
         var show = c.rows.filter(function(r){ return _cur.coreAll || r.diff || r.st === 'held' || (r.why || []).some(function(w){ return w !== 'protag'; }) || (r.show && r.proof === 'removed'); });
         html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
           + _btn(_cur.coreAll ? '只看要注意的' : ('看全部 ' + c.rows.length + ' 隻的證據'), 'data-sa-coreall="1"', 'rgba(255,255,255,0.08)', '#998', '#eed')
@@ -20414,6 +20427,19 @@ async function _showAdminStatsPanelImpl(){
           + '<br>・學生畫面有、舊總覽沒列:<b>' + (C.onlyNew || 0) + '</b> 位 ・ 舊總覽有、學生畫面沒有:<b>' + (C.onlyOld || 0) + '</b> 位'
           + '<br>・主檔清單有、學生畫面沒有:<b>' + (C.hiddenFromMain || 0) + '</b> 位 ・ 學生讀進來的存檔跟主檔的至寶/券不一樣:<b>' + ((C.tDiff || 0) + (C.kDiff || 0)) + '</b> 位</div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' + _btn('⬇ 下載報告(文字檔,只有暱稱)', 'data-sa-scandl="1"', 'rgba(255,255,255,0.08)', '#998', '#eed') + '</div>';
+        // ★ 存檔瘦身保險:存檔大小名單(三份裡最大的那份超過 600 KB 標紅;由大到小列前 30 位)
+        try{
+          var _red = (+window._LXPS_SAVE_RED_KB || 600);
+          var Z = R.students.map(function(x, i){ var k = x.sizeKb || {}; return { i: i, nick: x.nick, mx: Math.max(+k.main || 0, +k.live || 0, +k.safe || 0), k: k }; }).filter(function(z){ return z.mx > 0; });
+          Z.sort(function(a, b){ return b.mx - a.mx; });
+          var nRed = Z.filter(function(z){ return z.mx > _red; }).length;
+          if(Z.length){
+            html += '<details style="margin-bottom:8px;padding:6px 10px;background:' + (nRed ? 'rgba(120,20,20,0.35)' : 'rgba(255,255,255,0.05)') + ';border-radius:8px;"' + (nRed ? ' open' : '') + '><summary style="cursor:pointer;font-size:15px;color:#ffe9b8;">📦 存檔大小(上限 1024 KB):超過 ' + _red + ' KB 的有 <b style="color:' + (nRed ? '#ff6b6b' : '#9fffc0') + ';">' + nRed + '</b> 位(點開看最大的 30 位)</summary>'
+              + '<table style="font-size:14px;margin-top:6px;border-collapse:collapse;"><tr style="color:#ccb;"><td style="padding:2px 10px;">學生</td><td style="padding:2px 10px;">主檔</td><td style="padding:2px 10px;">即時槽</td><td style="padding:2px 10px;">安全槽</td></tr>'
+              + Z.slice(0, 30).map(function(z){ return '<tr><td style="padding:2px 10px;">' + _btn('👤 ' + _esc(z.nick || '(沒暱稱)'), 'data-sa-loaduid="' + z.i + '"', 'rgba(130,190,255,0.15)', '#82beff', '#e6f2ff') + '</td><td style="padding:2px 10px;">' + _sizeKbHtml(+z.k.main || 0) + '</td><td style="padding:2px 10px;">' + _sizeKbHtml(+z.k.live || 0) + '</td><td style="padding:2px 10px;">' + _sizeKbHtml(+z.k.safe || 0) + '</td></tr>'; }).join('')
+              + '</table></details>';
+          }
+        }catch(_eZ){}
         if(!S.length) html += '<div style="color:#9fffc0;">✅ 全校學生畫面跟舊總覽都一樣。</div>';
         S.forEach(function(x){
           var lines = [];
@@ -27788,7 +27814,7 @@ async function _showAdminStatsPanelImpl(){
       let ledger = null;
       try{ ledger = await _read(F.doc(DB, 'ticketLedger', uid)); }catch(_){ ledger = null; }
 
-      const _hist = function(d){ return (d && Array.isArray(d._heroUnlockHistory)) ? d._heroUnlockHistory : []; };
+      const _hist = function(d){ try{ if(d && window._lxpsLegacyFill) window._lxpsLegacyFill(d); }catch(_eLf){} return (d && Array.isArray(d._heroUnlockHistory)) ? d._heroUnlockHistory : []; };   // ★ 存檔瘦身第一段
       const _pairsOf = function(d){
         const h = _hist(d), out = [];
         h.forEach(function(e){

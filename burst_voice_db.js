@@ -55,5 +55,26 @@ window._BURST_VOICE_DB = {
   "海岸守護勇士・馬耀": { burst:{ file:'voice/burst/tw03.mp3', ja:"", zh:"一群人跑得遠！全部落出擊！" } },
   "五年祭刺球手・拉瓦斯": { burst:{ file:'voice/burst/tw04.mp3', ja:"", zh:"看準了！福球高飛！" } },
   "鬼湖百合公主・巴冷": { burst:{ file:'voice/burst/tw05.mp3', ja:"", zh:"我會守護大家！鬼湖婚約！" } },
-  "拼板舟飛魚勇士・希瑪拉歐": { burst:{ file:'voice/burst/tw06.mp3', ja:"", zh:"敬畏大海！飛魚神之約！" } }
+  "拼板舟飛魚勇士・希瑪拉歐": { burst:{ file:'voice/burst/tw06.mp3', ja:"", zh:"敬畏大海！飛魚神之約！" } },
+  // ★ 第 5 組希臘/埃及/北歐 5 位(老師 12-13 試聽頁定案;說日文)
+  "天神宙斯": { burst:{ file:'voice/burst/we01.mp3', ja:"天神の怒りを知れ――アマクダル・ライバツ！", zh:"感受天神之怒——天降雷罰！" } },
+  "雅典娜": { burst:{ file:'voice/burst/we02.mp3', ja:"全軍、進め――センソウメガミノケンイ！", zh:"全軍，進攻——戰爭女神的權威！" } },
+  "法老王": { burst:{ file:'voice/burst/we03.mp3', ja:"太陽は沈まぬ――タイヨウシンノシンパン！", zh:"太陽永不落下——太陽神的審判！" } },
+  "埃及豔后": { burst:{ file:'voice/burst/we04.mp3', ja:"ひれ伏しなさい――ナイルノノロイ！", zh:"臣服於我吧——尼羅河的詛咒！" } },
+  "維京海盜船長": { burst:{ file:'voice/burst/we05.mp3', ja:"逃がすな、撃て！カイゾクイノウ！", zh:"別讓他跑，開火！海盜威能！" } },
+  // ★ 第 6 組校園 14 位(老師 12-13 試聽頁定案;說國語 ⇒ 只填 zh)。LV10 換性別造型的影片用另一個聲音(sc??x)
+  "電腦老師": { burst:{ file:'voice/burst/sc01.mp3', ja:"", zh:"先重新開機吧！系統還原！" } },
+  "電腦繪圖師": { burst:{ file:'voice/burst/sc02.mp3', ja:"", zh:"再加一層顏色！萬物創生！" }, skins:{ graphic_boy_lv10:{ file:'voice/burst/sc02x.mp3', ja:"", zh:"再加一層顏色！萬物創生！" } } },
+  "程式設計師": { burst:{ file:'voice/burst/sc03.mp3', ja:"", zh:"找到你了！BUG 修復！" } },
+  "弦樂團員": { burst:{ file:'voice/burst/sc04.mp3', ja:"", zh:"聽，靈魂的語言！流浪者之歌！" }, skins:{ strings_girl_lv10:{ file:'voice/burst/sc04x.mp3', ja:"", zh:"聽，靈魂的語言！流浪者之歌！" } } },
+  "小劇團員": { burst:{ file:'voice/burst/sc05.mp3', ja:"", zh:"人生如戲！謝幕掌聲！" }, skins:{ drama_boy_lv10:{ file:'voice/burst/sc05x.mp3', ja:"", zh:"人生如戲！謝幕掌聲！" } } },
+  "田徑隊員": { burst:{ file:'voice/burst/sc06.mp3', ja:"", zh:"比昨天更快！極速閃燃！" }, skins:{ track_boy_lv10:{ file:'voice/burst/sc06x.mp3', ja:"", zh:"比昨天更快！極速閃燃！" } } },
+  "直笛團員": { burst:{ file:'voice/burst/sc07.mp3', ja:"", zh:"再來一次！天籟之音！" }, skins:{ recorder_boy_lv10:{ file:'voice/burst/sc07x.mp3', ja:"", zh:"再來一次！天籟之音！" } } },
+  "籃球隊員": { burst:{ file:'voice/burst/sc08.mp3', ja:"", zh:"Team work！絕殺灌籃！" }, skins:{ basket_girl_lv10:{ file:'voice/burst/sc08x.mp3', ja:"", zh:"Team work！絕殺灌籃！" } } },
+  "動物學家": { burst:{ file:'voice/burst/sc09.mp3', ja:"", zh:"哇，好稀有！動物大軍！" } },
+  "幼兒園小孩": { burst:{ file:'voice/burst/sc10.mp3', ja:"", zh:"蓋一個超高的塔！夢境時光！" }, skins:{ kid_girl_lv10:{ file:'voice/burst/sc10x.mp3', ja:"", zh:"蓋一個超高的塔！夢境時光！" } } },
+  "救醫馬": { burst:{ file:'voice/burst/sc11.mp3', ja:"", zh:"馬醫生來囉！救救昏倒夥！" } },
+  "學霸(轉學生)": { burst:{ file:'voice/burst/sc12.mp3', ja:"", zh:"五分鐘前就解開了！壓力轉移！" } },
+  "火爆女": { burst:{ file:'voice/burst/sc13.mp3', ja:"", zh:"再講我就爆炸了喔！三刀射擊！" } },
+  "科展小組": { burst:{ file:'voice/burst/sc14.mp3', ja:"", zh:"真知力行！團隊合作獎！" } }
 };
