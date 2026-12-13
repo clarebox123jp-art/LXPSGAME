@@ -28,11 +28,7 @@ var CFG={
     {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
   chairs:[[21,46,1],[30.8,44.5,-1],[55,44,1],[64.3,44,-1],[37,54.5,1],[47.3,54.5,-1],[70.5,52,1],[78,51,-1],[71,58.5,1],[78.5,58.5,-1]],
-  /* ★ 12-14 老師：「明顯這四個腳色有些頭部尺寸沒有對齊」「頭部尺寸是不包含頭髮和帽子，看臉部的膚色和眼睛嘴巴的高度位置」
-     fs＝茶館裡每位角色的縮放係數，讓「臉(膚色區，不含頭髮帽子)」大小一致、腳底仍站在同一條地面線。沒列的＝1。
-     目前只有預設四位是放大 12 倍加格線人工量的(臉頰寬：sword 19、bball 28、flute 26.7、track 26 → 基準約 25，係數取保守值、不硬拉到完全一樣，免得身高差太多)；
-     其他角色的程式自動量測不夠準(152 位只有 52 位可信)，還沒套用，量測草表在「40_茶館小人臉部量測表.md」。 */
-  fs:{sword:1.08,bball:.9,flute:.96,track:.98},   /* 老師 12-14：「籃球員要比劍士縮小一點才會合理」 */
+  /* ★ 12-14 老師：臉部大小對齊——每位角色的縮放係數和迷宮共用同一個 hScale()(在 game.html，__mzTeaApi.hScale)，這裡不另外存一套 */
   npc:{x:30,y:32.17,s:.85},   /* ★ 12-14 老師：「茶老伯的位置要在低一些貼近桌子上緣」「茶館老伯的尺寸稍微縮小 對齊英雄群的頭部尺寸」——s＝老伯相對英雄小人的倍率(原本 1.05；0.9 → 12-14 再依臉部基準 25 調成 0.85：老伯臉寬(不含斗笠)1.05 倍時約 32 → 0.85 倍約 26)。量圖：英雄小人臉寬約 27～30px、老伯臉寬(耳到耳)在 1.05 倍時約 32px → 0.9 倍時約 27px，和英雄一致。
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
   zooR:[38.5,84,64.5,99],zoo:[['animal_bulbul',44,88],['animal_barbet',60,93],['animal_dog',56,86]]
@@ -164,7 +160,7 @@ function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板走路・點發亮的名牌互動':'WASD／方向鍵走路・靠近後按 E 或空白鍵互動（也可以用滑鼠點）'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
-function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(CFG.fs&&CFG.fs[c.k])||1,fl=!!(sit&&sit.floor),sh=fl?'jump':'walk';if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')'}if(fl){moving=0;dir=0}c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit&&!fl?'none':'';
+function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),sh=fl?'jump':'walk';if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')'}if(fl){moving=0;dir=0}c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit&&!fl?'none':'';
  var fr=moving?Math.floor(T*8)%4:0,row=dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1}
 /* 名牌不可以蓋到茶老伯的臉、左上資訊列，也不互相重疊：放在景物上的固定位置。
    ★ 12-14 老師：「功能設施名稱文字位置固定就好，並且不要蓋住角色」——不再跟著小人閃來閃去(小人、連線隊友不算進避讓)；名牌的層級排在它腳下那個高度，走到名牌前面的小人會畫在名牌上面，不會被蓋住；靠近時只換邊框顏色，不放大、不跳動 */
@@ -467,7 +463,7 @@ function tutPos(){if(!tutOn||tutI<0||tutI>=TUT.length)return;var ho=$('teaHole')
  tk.style.top=best+'px'}
 function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style.display='none';tutOn=false;tutI=-1;var w=W();w.teaTut=1;save();angTry(300);return}
  tutOn=true;tutI=i;m.style.display='block';m.classList.remove('ang');tk.querySelector('img').src='img/o_farmer.webp';$('teaTx').innerHTML='<b>茶老伯</b>（'+(i+1)+'/'+TUT.length+'）<br>'+TUT[i][1];
- $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);tutStep(i+1)};
+ $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){if(i===TUT.length-1)A.sfx('sfx-reward-use',.4);tutStep(i+1)};   /* 老師 12-14：「茶館教學時移除那個介紹完一個就發出的音效。」只留整段導覽結束那一聲 */
  try{layLabels()}catch(e){}tutPos();setTimeout(tutPos,420)}
 /* ---------- 對外 ---------- */
 window.__mzTeaCfgSpot=function(id){return spotById(id)};

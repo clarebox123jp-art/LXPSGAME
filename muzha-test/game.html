@@ -649,15 +649,15 @@ button,input,select,textarea{font-family:inherit}
 #sty .stg.gone{opacity:0}
 #sty .scard{position:relative;width:clamp(96px,14vw,170px);border-radius:12px;background:linear-gradient(#fff6cf,#e9c96a);border:4px solid #c8902c;box-shadow:0 6px 16px rgba(0,0,0,.45);text-align:center;padding:6px 4px 4px;animation:cardSh .5s ease-in-out infinite alternate;animation-delay:calc(var(--d)*.12s)}
 #sty .scard .cf{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;transition:opacity .3s}
-#sty .scard .cb{position:absolute;left:50%;bottom:30px;width:82%;transform:translateX(-50%) scale(.3);opacity:0}
+#sty .scard .cb{position:absolute;left:50%;bottom:30px;width:82%;transform-origin:50% 100%;transform:translateX(-50%) scale(.3);opacity:0}
 #sty .scard span{display:block;font-weight:bold;font-size:clamp(13px,1.6vw,17px);color:#4a2a00}#sty .scard small{color:#a05a00}
 @keyframes cardSh{0%{transform:rotate(-2deg)}100%{transform:rotate(2deg) translateY(-2px)}}
 #sty .stg.pop .scard{background:transparent;border-color:transparent;box-shadow:none;animation:none}
 #sty .stg.pop .scard .cf{opacity:0}
 #sty .stg.pop .scard span{color:#fff;text-shadow:0 2px 3px #000}#sty .stg.pop .scard small{color:#ffd76a}
 #sty .stg.pop .scard .cb{animation:chbOut .75s cubic-bezier(.2,1.6,.4,1) both,chbHop .8s ease-in-out .9s infinite alternate;animation-delay:calc(var(--d)*.12s),calc(.9s + var(--d)*.15s);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
-@keyframes chbOut{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.3) rotate(-20deg)}55%{opacity:1;transform:translateX(-50%) translateY(-60px) scale(1.15) rotate(8deg)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-@keyframes chbHop{0%{transform:translateX(-50%) translateY(0) scale(1)}100%{transform:translateX(-50%) translateY(-14px) scale(1)}}
+@keyframes chbOut{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.3) rotate(-20deg)}55%{opacity:1;transform:translateX(-50%) translateY(-60px) scale(calc(1.15*var(--fs,1))) rotate(8deg)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(var(--fs,1))}}
+@keyframes chbHop{0%{transform:translateX(-50%) translateY(0) scale(var(--fs,1))}100%{transform:translateX(-50%) translateY(-14px) scale(var(--fs,1))}}
 @keyframes hop{0%{transform:translateY(0)}100%{transform:translateY(-12px)}}
 .gotSd{text-align:center;font-size:80px}.gotSd img{width:150px;height:150px;object-fit:contain;animation:hop .9s ease-in-out infinite alternate;filter:drop-shadow(0 0 16px rgba(255,240,150,.9))}
 button.mdone{position:relative;opacity:.5;filter:grayscale(.6);padding-left:30px!important}button.mdone::before{content:'✔';position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#1f7a45;font-weight:900;font-size:18px}
@@ -2703,7 +2703,7 @@ window.__mzEmoApi={inRun:()=>{const f=$('form');return !!(S0&&S0.team&&S0.team.l
  send:i=>{try{window.__mzMP.emo(i)}catch(e){}},
  pos:w=>{if(!S0||!S0.team)return null;let x,y;if(w==='me'||+w===S0.ai){x=S0.x;y=S0.y-(S0.gh||0)*12-(S0.z||0)}else{const t=S0.team[+w];if(!t||!t.ps)return null;x=t.ps.x;y=t.ps.y-(t.ps.gh||0)*12-(t.ps.z||0)}return {x:(x-cam.x)*SC,y:(y-cam.y)*SC-40*SC}}};
 window.__mzTeaApi={form:()=>formation(title),get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
- wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
+ hScale:k=>hScale(k),wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
 function teaRunStart(){try{if(!MZT_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,(p.q|0)+1);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
 window.__mzT={bgmKey:()=>bgmKey,snd:v=>{sndOn=!!v},sklLv:k=>sklLv(k),bulLv:k=>bulLv(k),talLv:k=>talLv(k),tea:()=>window.__mzTea,bl:()=>{try{return blessing.list.slice()}catch(e){return []}},teaNext:v=>{TEA_NEXT=v},tre:()=>TRE,treCum,treLv,wh:()=>whLoad(),whReset:()=>{WHD=null},own:()=>{loadOwn();return (OWN||[]).slice()},ready:()=>Object.keys(MZ_READY),name:k=>MZ_NAME[k],keys:()=>HKEYS.slice(),cfg:()=>tcfg(),reset:()=>{TCFG=null;MZT=null}};   /* 測試與除錯用的查詢口(只讀) */
@@ -5107,7 +5107,12 @@ const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,f
  /* ★ 12-13 老師「迷宮中的角色尺寸要統一頭部大小，請檢查核對所有角色尺寸」：後來加入的 19 位英雄原本沒填頭高(一律照原圖大小畫，頭從 10 到 15 點不等)，補量後填上，大家的頭都是畫面上 13 點左右 */
  archer:35,astro:35,crimson:28,dmage:30,hellg:25,nail:34,onmyo:35,qiongqi:30,redp:28,samurai:32,sci:34,shuten:34,slimeman:34,steam:30,tamamo:32,tmage:32,vamp:35,wood:28,xue:34};
 const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
-function hScale(k){const h=HEADH[k];return h?Math.max(.9,Math.min(1.3,32/h)):1}
+/* ★ 12-14 老師：「頭部尺寸是不包含頭髮和帽子，看臉部的膚色和眼睛嘴巴的高度位置」「籃球員要比劍士縮小一點才會合理」
+   FACE_S＝已經放大 12 倍加格線、人工量過臉(臉頰寬＋兩眼距離，不含頭髮帽子)的角色，直接用這個係數；還沒人工量的沿用上面的頭高表。
+   迷宮、茶館(tea.js 經 __mzTeaApi.hScale)都呼叫同一個 hScale()，不要各處各一套。
+   CARD_S＝新手教學劇情「卡片變小人」那一幕用的是另一批圖(tutc_／chibi)，同一個臉部基準量出來的係數(老師：「神射手要縮小」)。 */
+const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98},CARD_S={archer:.85,fmage:1.12};
+function hScale(k){if(FACE_S[k])return FACE_S[k];const h=HEADH[k];return h?Math.max(.9,Math.min(1.3,32/h)):1}
 function hFoot(k){return (FOOTY[k]||90)/CELL}
 const HURTC=document.createElement('canvas');HURTC.width=HURTC.height=96;
 function staArc(x,cy,dw){const now=performance.now()/1000,dt=Math.min(.1,now-(STA.lt||now));STA.lt=now;const full=STA.v>=STA_MX-.01;STA.hold=full?(STA.hold||0)+dt:0;
@@ -5652,7 +5657,7 @@ const u8=s=>s.split('/').map(encodeURIComponent).join('/');
 function story(lines,done,cards){let i=0,tm=0,cast=[];closeModal();paused=true;
  let ov=$('sty');if(ov)ov.remove();ov=document.createElement('div');ov.id='sty';document.body.appendChild(ov);
  ov.innerHTML='<div class="sbg" style="background-image:url(../'+u8('主線_第三章_貓空異變.jpg')+')"></div><div class="scast" id="scast"></div>'
-  +(cards?'<div class="stg" id="stg">'+TUT4.map((k,j)=>'<div class="scard" style="--d:'+j+'"><img class="cf" src="'+heroPic(k)+'" alt=""><img class="cb" src="'+(k==='archer'||k==='fmage'?'img/tutc_'+k+'.webp':'../chibi/'+u8(SC_CHB[k]+'.webp'))+'?v=1209" alt=""><span>'+HD[k].n+'<small> Lv.10</small></span></div>').join('')+'</div>':'')
+  +(cards?'<div class="stg" id="stg">'+TUT4.map((k,j)=>'<div class="scard" style="--d:'+j+';--fs:'+(CARD_S[k]||1)+'"><img class="cf" src="'+heroPic(k)+'" alt=""><img class="cb" src="'+(k==='archer'||k==='fmage'?'img/tutc_'+k+'.webp':'../chibi/'+u8(SC_CHB[k]+'.webp'))+'?v=1209" alt=""><span>'+HD[k].n+'<small> Lv.10</small></span></div>').join('')+'</div>':'')
   +'<div class="sbox" id="sbox"><button class="sskip" id="sSk">⏭ 跳過劇情</button><div class="snm" id="snm"></div><div class="stx" id="stx"></div><div class="snx">▼</div></div>';
  const end=()=>{clearInterval(tm);ov.remove();paused=false;last=performance.now();done()};
  /* 排立繪：我方靠左、九尾空貓怪靠右放大；說話的人亮、其他人變暗 */
