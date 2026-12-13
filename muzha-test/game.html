@@ -7,7 +7,7 @@
 <script src="../muzha-test/mzt_data.js"></script>
 <script src="../muzha-test/tea.js"></script>
 <script src="../muzha-test/lab_gear.js"></script><script src="../muzha-test/emote.js"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213h';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213i';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 S.getItem=function(k){return g.call(this,this===L?P+k:k)};S.setItem=function(k,v){return s.call(this,this===L?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===L?P+k:k)}}catch(e){}})();</script>
@@ -5843,6 +5843,192 @@ function mpRun(){if(!S0||!S0.mp||S0.mpOver||S0.timeUp||S0.dead||S0.won)return fa
 /* 分頁被切到背景時瀏覽器不畫畫面(主迴圈停)，改由背景計時器推動「只算不畫」，怪物才不會停 */
 function mpBg(){if(!document.hidden||!S0||!S0.mp||S0.mpOver||S0.timeUp||S0.dead||S0.won||!L)return;const now=performance.now();let dt=Math.min(.1,(now-last)/1000);if(dt<.03)return;last=now;try{for(const k in keys)keys[k]=0;if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else update(dt)}catch(e){_mzErr('update',e)}}
 if(window.__mzMP.on){const ld=(s,f)=>{const e=document.createElement('script');e.src='../muzha-test/'+s;e.onload=f;document.head.appendChild(e)};addEventListener('load',()=>ld('mp_core.js',()=>ld('mp.js')))}
+/* ===== ★ 12-13 老師「九項新能力」(先上試玩版)：隱身／瞬間移動／分身／時間暫停／舉起／引力／二段跳／道具合成／反擊 =====
+   整段獨立放在這裡，用「包一層」的方式接到原本的函式上(和第六批英雄 b6 的接法一樣)，原本的函式內容都沒改。
+   緊急關閉：window._mzN9Off=1(九項全部退回原本的技能效果，要在開局前設定)。
+   誰有什麼：隱身＝刺客 技能2「隱身療傷」；瞬間移動＝拘留者 技能1「空間果實」(原本是和天賦重複的被動)；分身＝孫悟空 技能2「七十二變」；
+   時間暫停＝時空法師 技能1；舉起＝大力士 技能1「泰山壓頂」；引力＝太空人 技能1「無重力漂浮」；二段跳＝田徑隊員、小鬼貓與兔、哪吒(天賦)；
+   道具合成＝煉金術師 技能1(原名道具複製)；反擊＝武士(天賦)。
+   AI 隊友(跟班)使用時：瞬間移動不會自己用；時間暫停、舉起、道具合成退回原本的效果(不然會把玩家自己也定住)；隱身、分身、引力照常。
+   存檔安全：怪物身上只放 0/1 記號(n9lift/n9thr/n9g)，細節放在 N9S(不進存檔)；讀檔後記號會自動清掉。 */
+const N9={LS:{vamp:.2},MP:new Set(['ghostfox']),J2:new Set(['track','catbunny','nezha']),CT:new Set(['samurai']),HIDE:10,CLONE:15,STOP:5,LIFT:5,GRAV:3};
+let N9S={s:null,l:null,thr:[],gs:[],tp:null,pick:null};
+function n9On(){return !window._mzN9Off}
+function n9Hid(h){return !!(h&&h.hideT>time)}
+function n9Show(h){if(!n9Hid(h))return;h.hideT=0;addTxt(S0.x,S0.y-118,'現形！','#d8b8ff');fx({k:'poof',x:S0.x,y:S0.y-20,c:'#b070ff'})}
+function n9Stop(){return !!(S0&&S0.tstop>time)}
+function n9Calm(e){if(e.state==='wind'){e.state='idle';e.act=null}e.kb=null}
+function n9Free(e){e.n9lift=0;e.n9thr=0;e.n9g=0;e.jz=0;try{e.gh=hAt(e.x,e.y-4)}catch(_){}}
+function n9State(){if(N9S.s!==S0){N9S={s:S0,l:null,thr:[],gs:[],tp:null,pick:null};if(S0&&S0.ens)S0.ens.forEach(e=>{if(e.n9lift||e.n9thr||e.n9g)n9Free(e)});try{cv.style.cursor=''}catch(_){}}return N9S}
+/* --- 9 反擊 --- */
+function n9Counter(h,src){let e=src&&src.hp>0&&src.d?src:null;const rc=h.d.melee?150:reachOf(h);if(e&&dist(S0.x,S0.y,e.x,e.y)>rc)e=null;if(!e)e=enemiesNear(S0.x,S0.y,rc).sort((a,b)=>dist(S0.x,S0.y,a.x,a.y)-dist(S0.x,S0.y,b.x,b.y))[0];if(!e)return;
+ faceTo(e);h.atkA=.3;addTxt(S0.x,S0.y-124,'反擊！','#e0f0ff',1);
+ S0.sched.push({t:.1,f:()=>{if(e.hp<=0||!h.alive)return;if(h.d.melee){try{swingSnd(h,1)}catch(_){}fx({k:'slash',x:S0.x,y:S0.y-28,a:Math.atan2(e.y-S0.y,e.x-S0.x),c:'#e0f0ff'});dmgEnemy(e,naAtk(h)*.9,{normal:1,fin:1,n9ct:1})}else shoot(e,naAtk(h)*.75,{normal:1},'#9fe8ff')}})}
+/* --- 2 瞬間移動 --- */
+function n9Spot(wx,wy){const sx=Math.floor(S0.x/T),sy=Math.floor((S0.y-4)/T),B=S0.bt;if(sx<0||sy<0||sx>=WW||sy>=WH)return null;
+ const ok=(x,y)=>{if(blockedP(x,y,0))return false;const t=tAt(x,y-4);if(t===D||t===LO||t===CR||t===SP||t===W||t===GT||t===BG)return false;if(B&&!btIn(B,x,y,16))return false;return true};
+ /* 從自己站的那一格往外找「不穿過牆和柵欄門」連得到的格子(水、裂縫、高台可以越過)，最多找 1400 格 */
+ const seen=new Set([sy*WW+sx]),q=[sy*WW+sx];for(let h=0;h<q.length&&q.length<1400;h++){const i=q[h],x=i%WW,y=(i/WW)|0;for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=WW||ny>=WH)continue;const j=ny*WW+nx;if(seen.has(j))continue;const t=L.t[j];if(t===W||t===GT||t===BG)continue;seen.add(j);q.push(j)}}
+ const ti=Math.floor((wy-4)/T)*WW+Math.floor(wx/T);if(seen.has(ti)&&ok(wx,wy))return {x:wx,y:wy,exact:1};
+ let b=null,bd=1e18;for(const i of q){const x=(i%WW+.5)*T,y=(((i/WW)|0)+.5)*T+4;const d=(x-wx)*(x-wx)+(y-wy)*(y-wy);if(d<bd&&ok(x,y)){bd=d;b={x,y,exact:0}}}return b}
+function n9Teleport(wx,wy){const st=n9State(),p=n9Spot(wx,wy);st.tp=null;try{cv.style.cursor=''}catch(_){}if(!p){toast('找不到可以站的地方');return}
+ fx({k:'poof',x:S0.x,y:S0.y-20,c:'#b08cff'});fx({k:'ring',x:S0.x,y:S0.y-10,r:40,c:'#b08cff'});
+ S0.x=p.x;S0.y=p.y;S0.air=0;S0.z=0;S0.j2=0;S0.j2z=0;S0.leap=null;S0.roll=0;S0.fly=0;S0.gh=hAt(p.x,p.y-4);S0.lastSafe={x:p.x,y:p.y,gh:S0.gh};S0.iv=Math.max(S0.iv,.4);
+ fx({k:'ring',x:p.x,y:p.y-10,r:54,c:'#d8c8ff'});fx({k:'poof',x:p.x,y:p.y-20,c:'#fff'});try{sfx('parry')}catch(_){}addTxt(p.x,p.y-110,p.exact?'瞬間移動！':'那裡站不住，移到最近的空地','#d8c8ff',1)}
+document.addEventListener('pointerdown',ev=>{try{if(!S0||!L||paused||!N9S.tp||N9S.s!==S0)return;const tg=ev.target;if(!(tg===cv||(tg&&tg.id==='joy')||(tg&&tg.closest&&tg.closest('#joy'))))return;
+  ev.preventDefault();ev.stopImmediatePropagation();const r=cv.getBoundingClientRect(),kx=(cv.width/DPR)/(r.width||1),ky=(cv.height/DPR)/(r.height||1);n9Teleport(cam.x+(ev.clientX-r.left)*kx/SC,cam.y+(ev.clientY-r.top)*ky/SC)}catch(err){console.error(err)}},true);
+/* --- 選一位隊友(包括自己)：點左邊隊友頭像、點場上的隊友、或按數字鍵 1～4；8 秒沒選就給自己。AI 隊友放這類技能時，一律給玩家正在操作的那一位 --- */
+function n9Pos(i){return i===S0.ai?S0:(S0.team[i]&&S0.team[i].ps)||S0}
+function n9Pick(h,label,fn){if(folCtx()){const i=ACT,t=S0.team[i];if(!t||!t.alive)return false;fn(t,i,(t.ps&&i!==S0.ai)?t.ps:S0);return}const st=n9State();st.pick={h,label,fn,until:time+8}}
+function n9PickDo(i){const st=n9State(),p=st.pick,t=S0.team[i];if(!p)return;if(!t||!t.alive){toast('這位隊友倒下了，選別人');return}st.pick=null;const q=n9Pos(i);try{p.fn(t,i,q)}catch(err){console.warn(err)}fx({k:'ring',x:q.x,y:q.y-30,r:50,c:'#ffe9a8'});try{sfx('coin')}catch(_){}}
+document.addEventListener('pointerdown',ev=>{try{if(!S0||!L||paused||!N9S.pick||N9S.s!==S0)return;const tg=ev.target,sl=tg&&tg.closest&&tg.closest('#team .slot');
+  if(sl){ev.preventDefault();ev.stopImmediatePropagation();n9PickDo(Array.prototype.indexOf.call(document.querySelectorAll('#team .slot'),sl));return}
+  if(tg!==cv)return;ev.preventDefault();ev.stopImmediatePropagation();const r=cv.getBoundingClientRect(),wx=cam.x+(ev.clientX-r.left)*((cv.width/DPR)/(r.width||1))/SC,wy=cam.y+(ev.clientY-r.top)*((cv.height/DPR)/(r.height||1))/SC;
+  let b=-1,bd=80;S0.team.forEach((t,i)=>{if(!t.alive||!(i===S0.ai||t.ps))return;const q=n9Pos(i),d=dist(wx,wy,q.x,q.y-34);if(d<bd){bd=d;b=i}});if(b>=0)n9PickDo(b);else toast('點隊友的頭像，或直接點場上的隊友（點自己也可以）',1800)}catch(err){console.error(err)}},true);
+addEventListener('keydown',ev=>{try{if(!S0||paused||!N9S.pick||N9S.s!==S0)return;const m=/^(Digit|Numpad)([1-4])$/.exec(ev.code);if(!m)return;ev.preventDefault();ev.stopImmediatePropagation();n9PickDo(+m[2]-1)}catch(err){}},true);
+/* --- 5 舉起：丟出去 --- */
+function n9Throw(l){const st=n9State(),e=l.e;st.l=null;e.n9lift=0;const ap=aimPt();let a=ap?aimAng(null,ap):(S0.dir===0?-Math.PI/2:S0.dir===2?Math.PI/2:S0.face>0?0:Math.PI);if(!isFinite(a))a=S0.face>0?0:Math.PI;
+ e.n9thr=1;e.y=S0.y;st.thr.push({e,vx:Math.cos(a)*880,vy:Math.sin(a)*880,t:1.1,atk:l.atk,hit:new Set()});addTxt(S0.x,S0.y-130,'丟出去！','#ffd27a',1);try{swingSnd(l.h,1)}catch(_){}hero().atkA=.3}
+function n9ThrowEnd(o,wall){const e=o.e;e.n9thr=0;e.jz=0;try{e.gh=hAt(e.x,e.y-4)}catch(_){}if(e.hp<=0)return;shake=Math.max(shake,wall?12:6);try{sfx('heavy')}catch(_){}fx({k:'ring',x:e.x,y:e.y-20,r:wall?70:44,c:'#ffd27a'});addTxt(e.x,e.y-e.d.h-20,wall?'撞牆！':'摔落！','#ffd27a',1);
+ dmgEnemy(e,o.atk*(wall?3:2)*SKM,{skill:1,any:1});if(e.hp>0)addSt(e,'stun',1)}
+/* --- 6 引力：碰撞 --- */
+function n9GravHit(G){if(G.done)return;G.done=1;const live=G.es.filter(e=>e.hp>0),n=live.length,mul=1+Math.min(1,.2*Math.max(0,n-1));
+ live.forEach((e,i)=>{const a=i/Math.max(1,n)*6.283;e.x=G.cx+Math.cos(a)*(n>1?20:0);e.y=G.cy+Math.sin(a)*(n>1?12:0);n9Free(e)});
+ fx({k:'ring',x:G.cx,y:G.cy-20,r:110,c:'#b9a8ff'});fx({k:'ring',x:G.cx,y:G.cy-20,r:60,c:'#fff'});shake=Math.max(shake,10);try{sfx('heavy')}catch(_){}
+ live.forEach(e=>dmgEnemy(e,G.amt*mul,{skill:1,el:G.el,any:1}));G.boss.forEach(e=>{if(e.hp>0&&dist(e.x,e.y,G.cx,G.cy)<260)dmgEnemy(e,G.amt*mul,{skill:1,el:G.el,any:1})});
+ if(n>1)addTxt(G.cx,G.cy-120,n+' 隻撞在一起！傷害 +'+Math.round((mul-1)*100)+'%','#d8c8ff',1)}
+/* --- 每一格：各種計時 --- */
+function n9Tick(dt){if(!S0||!L)return;const st=n9State(),h=hero();
+ /* 二段跳：第二跳從目前高度接著往上 */
+ if(S0.air>0){if(S0.j2z)S0.z+=S0.j2z*Math.max(0,S0.air/(S0.airMax||.6))}else if(S0.j2||S0.j2z){S0.j2=0;S0.j2z=0}
+ /* 分身：跟在本尊旁邊(稍微慢一拍) */
+ S0.team.forEach((t,i)=>{if(!t||!(t.cloneT>0))return;if(t.cloneT<=time||!t.alive){t.cloneT=0;t.n9cl=null;const p=i===S0.ai?S0:t.ps;if(p){fx({k:'poof',x:p.x-40,y:p.y-20,c:'#bfe8ff'})}return}
+  const p=i===S0.ai?S0:t.ps;if(!p)return;const f=(i===S0.ai?S0.face:(p.face||1))||1,tx=p.x-f*42,ty=p.y+8,c=t.n9cl||(t.n9cl={x:tx,y:ty}),q=Math.min(1,dt*9);c.x+=(tx-c.x)*q;c.y+=(ty-c.y)*q;if(Math.abs(tx-c.x)>260||Math.abs(ty-c.y)>260){c.x=tx;c.y=ty}});
+ /* 時間暫停結束 */
+ if(S0.tstopOn&&!n9Stop()){S0.tstopOn=0;toast('⏳ 時間恢復流動',1600)}
+ /* 瞬間移動：等玩家點地方 */
+ if(st.tp){if(st.tp.h!==h||!h.alive){st.tp=null;cv.style.cursor=''}else if(time>st.tp.until){st.tp.h.cd.s1=0;st.tp=null;cv.style.cursor='';toast('沒有點地方，空間果實收回（不進冷卻）',2000)}}
+ /* 漂浮：有漂浮狀態的人上場時就在飛(不耗耐力) */
+ {const fl=h.st.n9float;if(fl&&fl.t>.15&&h.alive&&!(S0.fly>0)&&!S0.leap&&!(S0.roll>0)&&!S0.sit){S0.fly=fl.t;S0.flyOk={x:S0.x,y:S0.y};S0.air=Math.max(S0.air,.3);S0.airMax=.56}}
+ /* 選隊友：8 秒沒選就給自己 */
+ if(st.pick){if(st.pick.h!==h||!h.alive)st.pick=null;else if(time>st.pick.until)n9PickDo(S0.ai)}
+ /* 舉起 */
+ if(st.l){const l=st.l,e=l.e;if(e.hp<=0||h!==l.h||!h.alive||ctrlLocked(h)){n9Free(e);st.l=null}else{l.t-=dt;e.x=S0.x;e.y=S0.y+1;e.gh=S0.gh;e.jz=64+(S0.z||0);e.face=S0.face;e.awake=1;if(l.t<=0)n9Throw(l)}}
+ /* 丟出去的怪 */
+ for(let i=st.thr.length-1;i>=0;i--){const o=st.thr[i],e=o.e;if(e.hp<=0){e.n9thr=0;st.thr.splice(i,1);continue}if(n9Stop())continue;o.t-=dt;e.jz=Math.max(0,64*Math.min(1,o.t/.9));let wall=0;const n=Math.max(1,Math.ceil(Math.hypot(o.vx,o.vy)*dt/10));
+  for(let s=0;s<n&&!wall;s++){const nx=e.x+o.vx*dt/n,ny=e.y+o.vy*dt/n;if(blockedE(nx,ny,1,14)||(S0.bt&&!btIn(S0.bt,nx,ny,14))||nx<T||ny<T||nx>(WW-1)*T||ny>(WH-1)*T)wall=1;else{e.x=nx;e.y=ny}}
+  S0.ens.forEach(b=>{if(b===e||b.hp<=0||b.hidden||o.hit.has(b)||dist(b.x,b.y,e.x,e.y)>(b.boss?60:34))return;o.hit.add(b);dmgEnemy(b,o.atk*1.5*SKM,{skill:1,any:1});fx({k:'ring',x:b.x,y:b.y-20,r:30,c:'#ffd27a'})});
+  if(wall||o.t<=0){st.thr.splice(i,1);n9ThrowEnd(o,wall)}}
+ /* 引力 */
+ for(let i=st.gs.length-1;i>=0;i--){const G=st.gs[i];if(!n9Stop())G.t+=dt;const q=Math.max(0,Math.min(1,(G.t-N9.GRAV)/.35));
+  G.es.forEach((e,j)=>{if(e.hp<=0||!e.n9g)return;if(q<=0){e.jz=34+Math.sin(time*4+j*1.7)*8;e.x=e.gx+Math.sin(time*2.2+j)*6}else{e.x=e.gx+(G.cx-e.gx)*q;e.y=e.gy+(G.cy-e.gy)*q;e.jz=34*(1-q)+10}});
+  if(G.done||G.t>N9.GRAV+1.2){if(!G.done)n9GravHit(G);st.gs.splice(i,1)}}}
+if(n9On()){
+ /* 敵人選目標：隱身的人不會被選到(場上還有別人時) */
+ {const _et=eTarget;eTarget=function(e){const r=_et(e),tm=S0.team;if(!n9Hid(tm[r]))return r;let b=r,bs=1e9;tm.forEach((t,i)=>{if(!t||!t.alive||t.port||n9Hid(t)||!(i===S0.ai||t.ps))return;const p=i===S0.ai?S0:t.ps,s=dist(e.x,e.y,p.x,p.y);if(s<bs){bs=s;b=i}});if(b!==r){e.tgI=b;e.tgN=time+1}return b}}
+ /* 敵人行動：時間暫停／被舉起／被丟出／被引力抓住 ⇒ 不能動；目標隱身 ⇒ 找不到人，只會亂晃 */
+ {const _ea=eAI;eAI=function(e,dt){if(n9Stop())return;if(e.n9lift||e.n9thr||e.n9g)return;
+   if(e.hp>0&&n9Hid(hero())){n9Calm(e);tickSt(e,dt,0);if(e.hp<=0)return;e.hurt=Math.max(0,(e.hurt||0)-dt);if(!CTRL.some(k=>k!=='confuse'&&e.st[k])&&!(e.down>0)&&!e.napping)wander(e,dt);return}
+   return _ea(e,dt)}}
+ /* 受傷：隱身中打不到；時間暫停中敵人的攻擊不算；武士被打會反擊 */
+ {const _hh=hurtHero;hurtHero=function(h,amt,o){o=o||{};const act=h===hero();
+   if(act&&!o.dot){if(n9Hid(h)){hitSrc=null;if(time>(h.hideMs||0)){h.hideMs=time+.6;addTxt(S0.x,S0.y-80,'撲空','#d8b8ff')}return}if(n9Stop()&&!folCtx()){hitSrc=null;return}}
+   const src=o.src||hitSrc,hp0=h.hp;if(!o.src&&src)o.src=src;_hh(h,amt,o);if(act&&!o.dot&&h.st&&h.st.n9ref&&h.hp<hp0&&src&&src.hp>0&&src.d){const bk=hp0-Math.max(0,h.hp);dmgEnemy(src,bk,{any:1,skill:1,n9c:1});addTxt(src.x,src.y-100,'反彈 '+Math.round(bk),'#ffd27a')}
+   if(act&&!o.dot&&N9.CT.has(h.k)&&h.alive&&h.hp>0&&h.hp<hp0&&time>(h.ctrT||0)&&!ctrlLocked(h)&&!h.st.rest){h.ctrT=time+.8;try{n9Counter(h,src)}catch(err){console.warn(err)}}}}
+ /* 造成傷害：隱身的人一出手就現形；有分身時，分身慢一拍補上同一下(傷害 50%) */
+ {const _de=dmgEnemy;dmgEnemy=function(e,amt,o){o=o||{};const h=S0&&S0.team?hero():null,real=!o.dot&&!o.pet&&!o.n9c&&!o.fake;
+   if(h&&real&&n9Hid(h))n9Show(h);
+   const o2=h&&real&&h.cloneT>time&&e&&amt>0?Object.assign({},o,{n9c:1}):null;const hpb=e?e.hp:0;const r=_de(e,amt,o);if(h&&real&&e&&h.alive){const dealt=Math.max(0,hpb-Math.max(0,e.hp));if(dealt>0){const ls=N9.LS[h.k];if(ls&&h.hp<h.mh)healE(h,Math.max(1,dealt*ls),1);if(o.normal&&N9.MP.has(h.k)&&S0.en<10){S0.en=Math.min(10,S0.en+.5);if(time>(h.mpT||0)){h.mpT=time+.5;addTxt(S0.x,S0.y-104,'吸魔 +0.5','#4fd2ff')}}}}
+   if(o2)S0.sched.push({t:.2,f:()=>{if(e.hp>0){fx({k:'slash',x:e.x,y:e.y-30,a:Math.random()*6.28,c:'#bfe8ff'});dmgEnemy(e,amt*.5,o2)}}});return r}}
+ {const _da=doAttack;doAttack=function(){const h=hero(),a0=S0.atkT;_da();if(S0.atkT>a0)n9Show(h)}}
+ {const _ha=heavyAtk;heavyAtk=function(){const h=hero(),a0=S0.atkT,r=_ha.apply(this,arguments);if(S0.atkT>a0)n9Show(h);return r}}
+ {const _us=useSkill;useSkill=function(n,mul){const h=hero(),was=n9Hid(h),c0=h.cd[n];_us(n,mul);if(was&&h.cd[n]>c0)n9Show(h)}}
+ {const _ub=useBurst;useBurst=function(mul){const h=hero(),was=n9Hid(h),e0=S0.en;_ub(mul);if(was&&S0.en<e0)n9Show(h)}}
+ /* 身體互擋：隱身、二段跳在空中、被舉起/丟出/引力中的怪都不擋路 */
+ {const _bb=bodyBlock;bodyBlock=function(self,x,y){if(self==='P'){if(n9Hid(hero())||(S0.j2&&S0.air>0))return false;return _bb(self,x,y)}
+   if(self.n9lift||self.n9thr||self.n9g)return false;if(n9Hid(hero())||(S0.j2&&S0.air>0)){const ox=S0.x;S0.x=-99999;try{return _bb(self,x,y)}finally{S0.x=ox}}return _bb(self,x,y)}}
+ /* 跳：有二段跳天賦的英雄，在空中再按一次＝第二跳(更高，可以跳上兩層高台、跳過敵人和 BOSS) */
+ {const _dj=doJump;doJump=function(){const h=hero();if(N9.J2.has(h.k)&&S0.air>0&&!(S0.fly>0)&&!S0.leap){if(S0.j2||S0.roll>0||ctrlLocked(h))return;if(!staUse(h,10))return;
+   S0.j2=1;S0.j2z=S0.z||0;S0.jm=Math.max(S0.jm||1,1.5);S0.air=S0.airMax=.62;try{fileSfx('../跳.mp3',.55)}catch(_){}fx({k:'ring',x:S0.x,y:S0.y-S0.gh*12-(S0.z||0),r:26,c:'#cfe'});addTxt(S0.x,S0.y-120,'二段跳！','#cfe');return}_dj()}}
+ /* 時間暫停：隊友、計時器、知識戰計時、星星都停 */
+ {const _ft=folTick;folTick=function(dt){if(n9Stop())return;return _ft(dt)}}
+ {const _mc=mzClock;mzClock=function(dt){if(n9Stop())return;return _mc(dt)}}
+ {const _kt=kbTick;kbTick=function(B,dt){if(n9Stop())return;return _kt(B,dt)}}
+ {const _sk=starTick;starTick=function(B,dt){if(n9Stop())return;return _sk(B,dt)}}
+ {const _tp=tickPets;tickPets=function(dt){if(n9Stop())return;return _tp(dt)}}
+ {const _up=update;update=function(dt){const S=S0;let hp=null,ht=null;if(n9Stop()){hp=S.proj.filter(p=>p.own!=='p');if(hp.length)S.proj=S.proj.filter(p=>p.own==='p');ht=S.tele;S.tele=[]}
+   const x0=S.x,y0=S.y;try{_up(dt)}finally{if(hp&&S.proj){for(const p of hp)S.proj.push(p)}if(ht&&S.tele)S.tele=ht.concat(S.tele)}
+   if(S0===S&&!S0.dead&&S0.moving&&S0.roll<=0&&!S0.leap&&hero().st.n9haste){const dx=S0.x-x0,dy=S0.y-y0;if((dx||dy)&&Math.hypot(dx,dy)<16)tryMove(dx,dy)}
+   if(S0===S&&!S0.dead)try{n9Tick(dt)}catch(err){console.warn('[n9]',err)}}}
+ /* 畫角色：隱身變透明；有分身就在旁邊多畫一個淡色的自己(動作完全一樣) */
+ {const _dp=drawPlayer;drawPlayer=function(){const h=hero(),ga=ctx.globalAlpha;
+   if(h.cloneT>time&&h.n9cl){const ox=S0.x,oy=S0.y;S0.x=h.n9cl.x;S0.y=h.n9cl.y;ctx.globalAlpha=ga*.42;try{_dp()}catch(err){}finally{S0.x=ox;S0.y=oy;ctx.globalAlpha=ga}}
+   if(n9Hid(h)){ctx.globalAlpha=ga*.3;try{_dp()}finally{ctx.globalAlpha=ga}return}_dp()}}
+ /* 畫面：時間暫停時整個畫面偏藍＋倒數；瞬間移動等待點擊時顯示提示 */
+ {const _dr=draw;draw=function(){_dr();try{const st=N9S.s===S0?N9S:null,stop=n9Stop();if(!stop&&!(st&&(st.tp||st.pick)))return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const W2=cv.width,H2=cv.height,fs=Math.round(Math.min(W2,H2)*.045);ctx.textAlign='center';ctx.font='900 '+fs+'px system-ui,sans-serif';ctx.lineWidth=Math.max(3,fs*.16);ctx.lineJoin='round';ctx.strokeStyle='rgba(10,15,40,.85)';
+    if(stop){ctx.fillStyle='rgba(70,110,220,.16)';ctx.fillRect(0,0,W2,H2);const s='⏳ 時間暫停 '+Math.max(0,S0.tstop-time).toFixed(1);ctx.strokeText(s,W2/2,H2*.36);ctx.fillStyle='#cfe0ff';ctx.fillText(s,W2/2,H2*.36)}
+    else{const s=st.pick?'👆 '+st.pick.label+'：點一位隊友或自己（'+Math.ceil(Math.max(0,st.pick.until-time))+'）':'👆 點一下要瞬間移動過去的地方（'+Math.ceil(Math.max(0,st.tp.until-time))+'）';{const tw=ctx.measureText(s).width;if(tw>W2*.92){const f2=Math.floor(fs*W2*.92/tw);ctx.font='900 '+f2+'px system-ui,sans-serif';ctx.lineWidth=Math.max(3,f2*.16)}}ctx.strokeText(s,W2/2,H2*.36);ctx.fillStyle='#e6dcff';ctx.fillText(s,W2/2,H2*.36)}ctx.restore()}catch(err){try{ctx.restore()}catch(_){}}}}
+ /* 道具合成：預先登記所有「三個合一」的組合(現有 6 種道具＝56 種)，讀檔時也認得 */
+ {const ks=Object.keys(QI);for(let a=0;a<ks.length;a++)for(let b=a;b<ks.length;b++)for(let c=b;c<ks.length;c++){const m=[ks[a],ks[b],ks[c]],key='mx_'+m.join('_');QI[key]={n:'煉金合劑',ic:'⚗️',im:QI[m[0]].im,d:'一次生效：'+m.map(k=>QI[k].n+'（'+QI[k].d+'）').join('＋'),mix:m};QIM[key]=QIM[m[0]]}
+  const _uq=useQ;useQ=function(i){const k=QB[i],m=k&&QI[k]&&QI[k].mix;if(!m)return _uq(i);if(!S0||paused)return;const h=hero();if(!h.alive)return;m.forEach(s=>{QB[i]=s;_uq(i)});QB[i]=null;addTxt(S0.x,S0.y-130,'煉金合劑：三種效果一起生效！','#ffe27a',1);qbRender()};
+  const _qr=qbRender;qbRender=function(){_qr();document.querySelectorAll('#qb .qs').forEach((el,i)=>{const k=QB[i],m=k&&QI[k]&&QI[k].mix;if(!m)return;el.innerHTML=m.map(s=>'<span style="display:inline-block;width:33%;overflow:hidden;vertical-align:top">'+icI(QI[s].im,'qbi')+'</span>').join('')+'<small>⚗️ 煉金合劑</small>'})}}
+ /* ---- 把九項掛到英雄身上 ---- */
+ /* 1 隱身：刺客 技能2 */
+ HD.assn.s2.d='隱身 '+N9.HIDE+' 秒：身體變透明，敵人碰不到也瞄不到自己；回 30% 血，下一擊必定暴擊。一出手（普攻、技能、爆發）就現形';
+ SK.assn.s2=h=>{h.hideT=time+N9.HIDE;healE(h,h.mh*.3,1);h.stealth=1;addTxt(S0.x,S0.y-118,'隱身！下一擊必暴擊','#b070ff');fx({k:'poof',x:S0.x,y:S0.y-20,c:'#b070ff'});S0.tele.forEach(o=>{o.hide=1})};
+ /* 2 瞬間移動：拘留者 技能1(原本是和天賦「時序回響」一樣的被動，改成主動) */
+ HD.detainer.s1={n:'空間果實',c:2,d:'按下後，點一下場上任何地方就瞬間移動過去；點到不能站的地方，會自動移到離那裡最近的空地（8 秒內沒點就收回，不進冷卻）'};SKIC['空間果實']=['🌀','def'];
+ SK.detainer.s1=h=>{if(folCtx())return false;const st=n9State();st.tp={h,until:time+8};try{cv.style.cursor='crosshair'}catch(_){}};
+ /* 3 分身：孫悟空 技能2 */
+ HD.wukong.s2.d='拔一根毫毛變出 1 個淡色分身 '+N9.CLONE+' 秒：分身跟著自己走，自己做什麼它就做什麼（普攻、技能、爆發都會跟著打一下，傷害 50%）';SKIC['七十二變']=['🐵','buff'];
+ SK.wukong.s2=h=>{h.cloneT=time+N9.CLONE;h.n9cl={x:S0.x-(S0.face||1)*42,y:S0.y+8};fx({k:'poof',x:h.n9cl.x,y:h.n9cl.y-20,c:'#ffe9a8'});addTxt(S0.x,S0.y-118,'分身出現！'+N9.CLONE+' 秒','#ffe9a8')};
+ /* 4 時間暫停：時空法師 技能1 */
+ {const _o=SK.timemage.s1;HD.timemage.s1.d='全場敵我雙方（除了自己）時間暫停 '+N9.STOP+' 秒，敵人的攻擊和飛行物都停在半空中，右上角的計時器也會停';
+  SK.timemage.s1=h=>{if(folCtx())return _o(h);S0.tstop=time+N9.STOP;S0.tstopOn=1;fx({k:'ring',x:S0.x,y:S0.y-30,r:160,c:'#9fc0ff'});fx({k:'ring',x:S0.x,y:S0.y-30,r:90,c:'#fff'});try{sfx('parry')}catch(_){}addTxt(S0.x,S0.y-118,'時間暫停！','#cfe0ff',1)}}
+ /* 5 舉起：大力士 技能1 */
+ {const _o=SK.strong.s1;HD.strong.s1.d='把 1 名敵人舉到頭上帶著走 '+N9.LIFT+' 秒，再朝前方丟出去撞牆：攻擊 300% 傷害並暈眩 1 回合，路上被砸到的敵人也受攻擊 150% 傷害（BOSS 太重舉不動，改成攻擊 200% 並暈眩 1 回合）';SKIC['泰山壓頂']=['🏋️','atk'];
+  SK.strong.s1=h=>{if(folCtx())return _o(h);const st=n9State();if(st.l)return false;const t=needT(300);if(!t)return false;if(t.boss||t.n9thr||t.n9g||t.mimV){if(t.boss)addTxt(S0.x,S0.y-118,'太重了舉不動！改用泰山壓頂','#ffd27a');return _o(h)}
+   {const g=Math.atan2(t.y-S0.y,t.x-S0.x),d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-40);dashTo(Math.cos(g)*d,Math.sin(g)*d)}if(dist(S0.x,S0.y,t.x,t.y)>120){toast('太遠了，抓不到');return false}
+   if(!S0.bt)startBattle(t,1);n9Calm(t);t.n9lift=1;t.awake=1;st.l={e:t,t:N9.LIFT,h,atk:h.d.atk};addTxt(S0.x,S0.y-130,'舉起來了！'+N9.LIFT+' 秒後丟出去','#ffd27a',1);try{sfx('heavy')}catch(_){}}}
+ /* 6 引力：太空人 技能1 */
+ HD.astron.s1.d='周圍所有敵人飄到半空中失去控制 '+N9.GRAV+' 秒，再被吸到同一點互相碰撞：特技 180% 傷害，每多撞 1 隻 +20%（最多 +100%）。BOSS 吸不動，但在旁邊會被撞傷';SKIC['無重力漂浮']=['🪐','ctrl'];
+ SK.astron.s1=h=>{const st=n9State(),all=enemiesNear(S0.x,S0.y,330*chRM(CH_MUL)).filter(e=>e.hp>0&&!e.hidden&&!e.n9lift&&!e.n9thr&&!e.n9g&&!e.mimV);if(!all.length){if(!folCtx())toast('附近沒有敵人');return false}
+  if(!S0.bt){startBattle(all[0],1)}const es=all.filter(e=>!e.boss&&(!S0.bt||S0.bt.ens.includes(e))),bs=all.filter(e=>e.boss);let cx=0,cy=0;const src=es.length?es:bs;src.forEach(e=>{cx+=e.x;cy+=e.y});cx/=src.length;cy/=src.length;
+  if(blockedE(cx,cy,0,14)){const n=src.slice().sort((a,b)=>dist(a.x,a.y,cx,cy)-dist(b.x,b.y,cx,cy))[0];cx=n.x;cy=n.y}
+  const G={t:0,cx,cy,es,boss:bs,done:0,amt:h.d.sp*1.8*SKM,el:h.d.el};es.forEach(e=>{n9Calm(e);e.n9g=1;e.gx=e.x;e.gy=e.y;e.awake=1});st.gs.push(G);S0.sched.push({t:N9.GRAV+.36,f:()=>n9GravHit(G)});
+  fx({k:'ring',x:S0.x,y:S0.y-30,r:330,c:'#b9a8ff'});addTxt(S0.x,S0.y-118,'無重力！'+N9.GRAV+' 秒後撞在一起','#d8c8ff',1)};
+ /* 7 二段跳：田徑隊員、小鬼貓與兔、哪吒(天賦) */
+ N9.J2.forEach(k=>{if(HD[k])HD[k].tal+='；二段跳：在空中再按一次跳，可以跳得更高（跳上兩層高台）、直接跳過敵人和 BOSS'});
+ /* 8 道具合成：煉金術師 技能1(原名「道具複製」) */
+ {const _o=SK.alchem.s1,od=HD.alchem.s1.d;HD.alchem.s1.n='道具合成';HD.alchem.s1.d='快捷欄放滿 3 個道具時：把 3 個合成 1 個「煉金合劑」，按一次三種效果依序全部生效（空出 2 格可以再撿）。道具不滿 3 個時改成：'+od;SKIC['道具合成']=['⚗️','buff'];
+  SK.alchem.s1=h=>{if(folCtx())return _o(h);const ks=QB.filter(Boolean);if(ks.length<3||ks.some(k=>QI[k].mix))return _o(h);const m=ks.slice().sort((a,b)=>Object.keys(QI).indexOf(a)-Object.keys(QI).indexOf(b)),key='mx_'+m.join('_');if(!QI[key])return _o(h);
+   QB[0]=key;QB[1]=QB[2]=null;qbRender();try{sfx('coin')}catch(_){}fx({k:'ring',x:S0.x,y:S0.y-30,r:60,c:'#ffe27a'});addTxt(S0.x,S0.y-118,'合成煉金合劑！','#ffe27a',1);toast('⚗️ 三個道具合成 1 個「煉金合劑」，按一次三種效果一起生效',2600)}}
+ /* ===== 追加七項(老師 12-13 同日)：漂浮／加速／持久／死亡宣告／反彈／吸血／吸魔 ===== */
+ /* 耐力：漂浮飛行不耗耐力；加速中耐力消耗減半 */
+ {const _sc=staCost;staCost=function(h,c){if(h.st.n9float&&S0.fly>0)return 0;const v=_sc(h,c);return h.st.n9haste?v*.5:v}}
+ /* 漂浮：太空人 技能2「重力反轉」 */
+ HD.astron.s2.d='選一位隊友（也可以選自己）：飄起來飛行 10 秒，不消耗耐力，可以飛過障礙物，近戰的怪打不到';SKIC['重力反轉']=['🎈','buff'];
+ SK.astron.s2=h=>n9Pick(h,'漂浮',(t,i,q)=>{t.st.n9float={t:10};addTxt(q.x,q.y-120,t.d.n+' 飄起來了！10 秒','#d9f',1);try{advSfx('sfx-powerup',.5)}catch(_){}});
+ /* 加速：軍師 技能2「兵貴神速之計」 */
+ HD.strat.s2.d='選一位隊友（也可以選自己）：移動速度 +100% 持續 20 秒，這段時間奔跑、翻滾的耐力消耗減半';SKIC['兵貴神速之計']=['💨','buff'];
+ SK.strat.s2=h=>n9Pick(h,'加速',(t,i,q)=>{t.st.n9haste={t:20};addTxt(q.x,q.y-120,t.d.n+' 速度 +100%！20 秒','#9fe8ff',1)});
+ /* 持久：主廚 技能2「三道式套餐」(原本的全隊回血＋攻擊提升照舊，再加選一位隊友不耗耐力) */
+ {const _o=SK.chef.s2;HD.chef.s2.d+='；再選一位隊友（也可以選自己）：20 秒內完全不消耗耐力';
+  SK.chef.s2=h=>{const r=_o(h);if(r===false)return false;n9Pick(h,'持久（不耗耐力）',(t,i,q)=>{t.st.staFree={t:20};addTxt(q.x,q.y-120,t.d.n+' 吃飽了！20 秒不耗耐力','#ffe066',1)})}}
+ /* 反彈：武鬥家 技能1「金鐘罩」(原本只能給自己 2 回合) */
+ HD.monk.s1.d='選一位隊友（也可以選自己）：20 秒內把受到的傷害 100% 反彈給攻擊者，而且受到的傷害 -30%';
+ SK.monk.s1=h=>n9Pick(h,'反彈',(t,i,q)=>{t.st.n9ref={t:20};addSt(t,'dr',2,1,{v:.3});addTxt(q.x,q.y-120,t.d.n+' 金鐘罩！反彈傷害 20 秒','#ffd27a',1)});
+ /* 死亡宣告：暗法師 技能1(原本 6 秒、BOSS 15%) */
+ HD.dmage.s1.d='對 1 名敵人宣告，倒數 7 秒後血量只剩 1；對 BOSS 改成只造成 1 次最大血量 10% 的傷害';
+ SK.dmage.s1=h=>{const t=needT(480);if(!t)return false;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});for(let s=0;s<7;s++)S0.sched.push({t:s,f:()=>{if(t.hp>0)addTxt(t.x,t.y-(t.d.h||60)-30,'死亡宣告 '+(7-s),'#9a7cff',1)}});
+  S0.sched.push({t:7,f:()=>{if(t.hp<=0)return;if(t.boss||t.mimV)dmgEnemy(t,t.mh*.1,{fixed:1,ignore:1});else{t.hp=1;t.hurt=.18;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});addTxt(t.x,t.y-100,'宣告成真！只剩 1 滴血','#9a7cff',1)}}})};
+ /* 吸血：吸血鬼(天賦)；吸魔：幽魂暗狐(天賦) */
+ if(HD.vamp)HD.vamp.tal+='；吸血：造成傷害的 20% 變成回復自己的血';
+ N9.MP.forEach(k=>{if(HD[k])HD[k].tal+='；吸魔：每次普攻打中，能量 +0.5'});
+ /* 9 反擊：武士(天賦) */
+ N9.CT.forEach(k=>{if(HD[k])HD[k].tal+='；反擊：上場時只要受到傷害，就自動用普攻反擊一次（每 0.8 秒最多 1 次）'});
+}
+try{if(window.__mz)window.__mz.n9={N9,get st(){return N9S},spot:(x,y)=>n9Spot(x,y),tele:(x,y)=>n9Teleport(x,y),jump:()=>doJump(),useQ:i=>useQ(i),dmg:(e,a,o)=>dmgEnemy(e,a,o),hurt:(h,a,o)=>hurtHero(h,a,o),eTarget:e=>eTarget(e),update:dt=>update(dt),atk:()=>doAttack(),bb:(s,x,y)=>bodyBlock(s,x,y),skill:(n)=>useSkill(n,1),burst:()=>useBurst(1),clockTxt:()=>mzClockTxt(),nearest:r=>nearest(r),pick:i=>n9PickDo(i),staCost:(h,c)=>staCost(h,c),get paused(){return paused}}}catch(_){}
 /* ★ 試玩版實驗功能用的資料介面(2026-12-13):只有「試玩版(MZTEST)＋免登入(GUEST)」才提供;正式登入遊玩時 window.__mzLab 不存在。
    muzha-test/lab_codex.js(迷宮英雄圖鑑)透過這裡讀英雄資料、呼叫迷宮現成的配點／裝備函式,不另外抄一份。只列固定項目,沒有「執行任意程式」的入口。 */
 if(GUEST&&MZTEST)window.__mzLab={gx:window.__mzGearApi,HD,HKEYS,CLS,ROLEN,HROLE,HFILT,ROLE_LINE,TYN,EQ_SL,AT_K,R,CHANT_SK,CH_TN,CH_TB,chTier,canUse,hStats,atStats,ptsFree,atOpen,mzHLv,mzXpHtml,heroPic,heroPos,imU,skI,mzSec,esc,toast,saveOpt,advSfx,fmAtHtml,fmAtBind,fmDraw,eqHtml,gearEquip,gearOff,gearSwap,title,bugOpen,teamInfo:i=>teamInfo(i),
