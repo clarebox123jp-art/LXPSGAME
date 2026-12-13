@@ -17149,6 +17149,8 @@ function _preloadAllGameImages() {
          （v5.176.0，逃出畫布縮放、以真實 px 呈現）；若在搬走前就被本函式把 clamp 改成 max（33px/27px 且 !important），
          搬到 body 後就是真實 33px 的巨字，任何 CSS 都蓋不過 ⇒ 老師截圖「登入視窗文字太大要捲才看得到帳號」的根因之一。 */
       if(el.closest && el.closest('#login-gate-modal')) continue;
+      /* 召喚小幫手四顆鈕:字級由 CSS(#summon-overlay.smB #smB-tools > button)管,這裡若寫成行內 !important,小手機就只剩 9px 且 CSS 蓋不過 ⇒ 跳過 */
+      if(el.id === 'summon-ticket-btn' || el.id === 'summon-history-btn' || el.id === 'summon-help-btn' || el.id === 'cst-summon-btn') continue;
       var st = el.getAttribute('style') || '';
       var m = st.match(_RE_CLAMP);
       if(!m) continue;
@@ -22338,7 +22340,6 @@ body.lxps-phone-landscape #result-overlay > div > button{font-size:38px !importa
 
 /* ── 10. 獎章解鎖橫幅 #_medal-celebrate(掛在 #gc 內):「太棒了」鈕原本實際 28px 高、字 10.5px,獎勵小標約 8～9px ⇒ 放大 */
 /* (按鈕字級被程式寫死在按鈕本身、CSS 蓋不過 ⇒ 改用整顆等比放大 1.35 倍,左右留邊不壓到標題) */
-body.lxps-phone-landscape #gc #_medal-celebrate button{min-height:72px !important;transform:scale(1.35) !important;transform-origin:50% 50% !important;margin:0 46px !important}
 body.lxps-phone-landscape #gc #_medal-celebrate [style*="font-size:clamp(18px,1.8vw,24px)"]{font-size:32px !important}
 body.lxps-phone-landscape #gc #_medal-celebrate [style*="font-size:14px"]{font-size:28px !important}
 
@@ -22423,6 +22424,150 @@ body.lxps-phone-landscape #gc #_medal-celebrate [style*="font-size:14px"]{font-s
   #wb-result-overlay > div > div:last-child{position:sticky !important;bottom:0 !important;z-index:3 !important;padding:8px 0 10px !important;background:linear-gradient(180deg,rgba(16,18,32,0) 0,#10121f 30%) !important}
   #wb-result-overlay > div > div:last-child > button{padding:9px !important;min-height:42px !important}
 }
+
+/* ═══ 手機橫向 第三批 X 組:超商、召喚小幫手、獎章頁、獎章解鎖橫幅 ═══
+   全部以 body.lxps-phone-landscape 開頭,電腦與 iPad 不會套到。
+   搭配程式修改:game_adv.js openShopOverlay / _showMedalCelebration、index.html _lxpsFixGcClamp(召喚四顆鈕不再寫行內 !important)。 */
+
+/* ── X1. 超商:「一鍵賣出」「鬥技場兌換商店」「關閉」小手機只有 21～29px 高 ⇒ 至少 32px(字級由 openShopOverlay 補到約 11px) */
+@media (orientation:landscape) and (max-width:780px){
+body.lxps-phone-landscape.lxps-phone-landscape #shop-header-bar button,
+body.lxps-phone-landscape.lxps-phone-landscape #shop-sell-all-btn{min-height:96px !important;box-sizing:border-box}
+}
+/* 一鍵賣出:右邊背包欄很窄,字放大後不可撐出欄外 ⇒ 縮內距、去字距,真的放不下才換行 */
+body.lxps-phone-landscape #shop-sell-all-btn{padding:8px 12px !important;letter-spacing:0 !important;white-space:normal !important;line-height:1.15 !important;max-width:100%}
+/* 大一點的手機:7 折標、劃掉的原價仍只有 9px 多 ⇒ 約 10.5px */
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list > div div[style^="font-size:13px"],
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list > div div[style^="font-size:14px"]{font-size:15px !important}
+/* 商品卡小字(今日剩/庫存、我有、合計、7 折標、劃掉的原價、08:00 重置)小手機只有 7～9px ⇒ 約 10px;購買鈕 10 ⇒ 11px */
+@media (orientation:landscape) and (max-width:780px){
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list > div div[style^="font-size:13px"],
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list > div div[style^="font-size:14px"],
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list > div div[style^="font-size:15px"],
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list > div div[style^="font-size:16px"]{font-size:19px !important;line-height:1.2 !important}
+body.lxps-phone-landscape.lxps-phone-landscape #shop-products-list button[onclick*="shopBuyItem"]{font-size:20px !important}
+}
+
+/* ── X2. 召喚小幫手四顆鈕:小手機 8.9～10px ⇒ 約 11.5px(程式已不再把字級寫死在按鈕上,所以這條才有效) */
+@media (orientation:landscape) and (max-width:780px){
+body.lxps-phone-landscape.lxps-phone-landscape #summon-overlay.smB #smB-tools > button{font-size:34px !important}
+}
+/* 保險:萬一新版召喚版面(.smB)沒組起來,四顆鈕退回舊版位置時仍維持原本的字級(原本由程式寫死的值) */
+body.lxps-phone-landscape #summon-overlay:not(.smB) #summon-ticket-btn{font-size:26px !important}
+body.lxps-phone-landscape #summon-overlay:not(.smB) #summon-history-btn,
+body.lxps-phone-landscape #summon-overlay:not(.smB) #cst-summon-btn{font-size:28px !important}
+body.lxps-phone-landscape #summon-overlay:not(.smB) #summon-help-btn{font-size:30px !important}
+
+/* ── X3. 獎章頁(冒險手帳) */
+/* 搜尋框只有 15～20px 高 ⇒ 至少 30px */
+body.lxps-phone-landscape #medal-page-overlay.mdl2 .m2-search{padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box}
+body.lxps-phone-landscape #medal-page-overlay.mdl2 .m2-search input{height:88px !important;box-sizing:border-box}
+/* 小手機小字 8～9.9px ⇒ 10px 以上(按鈕類 10.9px) */
+@media (orientation:landscape) and (max-width:780px){
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-search,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-search input,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-title small,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-sec,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-plate span,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-lbl,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-sm,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-next,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-next b,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-earn span,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-ring .t span,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-pk em,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-ltitle small,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-rhead,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-rn em,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-rd,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-bar,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-st,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-rw,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-hint,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-empty{font-size:30px !important}
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-rhead span,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-sub .n{font-size:1em !important}
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-pin,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-claim,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-tab,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-recent{font-size:32px !important}
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-chest{width:80px !important}
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-next{padding-left:6px !important;padding-right:6px !important}
+/* 分類標籤、「追蹤」鈕只有 24～25px 高 ⇒ 約 29px */
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-pin,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-claim,
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-tab{min-height:86px !important;box-sizing:border-box}
+/* 總覽下方三格:字放大後加高,不擠出格子 */
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-foot{height:470px !important;margin-top:10px !important}
+body.lxps-phone-landscape.lxps-phone-landscape #medal-page-content .m2-foot .m2-box{max-height:460px !important}
+}
+
+/* ── X4. 獎章解鎖橫幅「✓ 太棒了！」:原本用整顆放大 1.35 倍(transform),會比版面佔的位置大、貼近或超出橫幅上緣
+   ⇒ 改成真正的字級(程式給 36px)＋真正的高度,不再用 transform */
+body.lxps-phone-landscape.lxps-phone-landscape #gc #_medal-celebrate button{transform:none !important;margin:0 !important;min-height:100px !important;padding:10px 30px !important;box-sizing:border-box}
+
+/* ───── 第三批 Y 組(手機橫向):主線面板小格、敗北結算小字、編隊排序列、代表英雄名牌鈕、戰鬥物品「使用／賣出」 ─────
+   全部以 body.lxps-phone-landscape 開頭 ⇒ 電腦、iPad 不受影響。數值是 #gc 畫布設計 px(手機橫向縮到約 0.31～0.45 倍),--pa 為既有的字級倍率。 */
+
+/* [Y1 主線面板] 狀態字「▶ 還沒玩／🔒 還沒開」(667 寬時實際 6.8px)放大到 ≥10px */
+html body.lxps-phone-landscape #ms-stage-panel .msp-st{font-size:calc(27px*var(--pa)) !important;line-height:1.25 !important;margin-top:2px !important}
+/* [Y1 主線面板] 出戰英雄小格:名字原本一行省略(四個字就被切成「小劇團…」)⇒ 名字可排兩行、字 ≥10px;等級 ≥9.8px;格內留白縮小讓字有位置 */
+html body.lxps-phone-landscape #ms-stage-panel .msp-h{padding:2px 4px 2px 2px !important;gap:3px !important}
+html body.lxps-phone-landscape #ms-stage-panel .msp-hn{font-size:calc(26px*var(--pa)) !important;line-height:1.12 !important;white-space:normal !important;word-break:break-all !important;display:-webkit-box !important;-webkit-box-orient:vertical !important;-webkit-line-clamp:2 !important;overflow:hidden !important;text-overflow:clip !important}
+html body.lxps-phone-landscape #ms-stage-panel .msp-hl{font-size:calc(25px*var(--pa)) !important;line-height:1.15 !important;margin-top:1px !important;white-space:nowrap !important}
+@media (max-width:700px){
+  html body.lxps-phone-landscape #ms-stage-panel .msp-sp{width:76px !important;height:76px !important}
+  html body.lxps-phone-landscape #ms-stage-panel .msp-sp[data-k='a']{width:62px !important;height:62px !important;margin:7px !important}
+  html body.lxps-phone-landscape #ms-stage-panel .msp-sp[data-k='t']{font-size:48px !important;line-height:76px !important}
+}
+
+/* [Y2 冒險結算・敗北] #adv-result-stats 裡的說明小字(原本實際 6～9px)放大到 ≥10.5px。
+   (game_adv.js 敗北段在手機橫向時不再寫行內字級,所以這裡的規則才蓋得到) */
+html body.lxps-phone-landscape #adv-result-stats > div > div:not([style*="inline-block"]){font-size:calc(28px*var(--pa)) !important;line-height:1.4 !important;margin:2px 0 !important}
+html body.lxps-phone-landscape #adv-result-stats > div[style*="line-height:2"]{padding:6px 0 !important}
+html body.lxps-phone-landscape #adv-result-stats > div > div[style*="inline-block"]{margin-top:8px !important;padding:8px 16px !important}
+html body.lxps-phone-landscape #adv-result-stats > div > div[style*="inline-block"] span{font-size:calc(28px*var(--pa)) !important;line-height:1.4 !important}
+
+/* [Y3 編隊頁] 排序／篩選列:原本 667/740 寬要排 4～5 列 ⇒ 改成固定兩列(上列=排列＋魂格、下列=篩選),整條可左右滑;每顆鈕實際高 ≥30px */
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar{display:grid !important;grid-template-columns:max-content max-content !important;grid-auto-rows:auto !important;justify-content:start !important;align-items:center !important;column-gap:calc(10px*var(--pa)) !important;row-gap:calc(6px*var(--pa)) !important;width:100% !important;max-width:100% !important;align-self:stretch !important;box-sizing:border-box !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x !important;overscroll-behavior-x:contain}
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar::-webkit-scrollbar{display:none}
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar > div{display:flex !important;flex-wrap:nowrap !important;white-space:nowrap !important;width:max-content !important;margin:0 !important;align-items:center !important}
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar > div:nth-child(1){grid-column:1 !important;grid-row:1 !important}
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar > div:nth-child(2){grid-column:1 / span 2 !important;grid-row:2 !important}
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar > div:nth-child(n+3){grid-column:2 !important;grid-row:1 !important}
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar .hpsort-btn{flex:0 0 auto !important;min-height:calc(78px*var(--pa)) !important;white-space:nowrap !important}
+
+/* [Y3] 右緣固定一條淡出＋「▸」提示這一條可以左右滑(點不到它,不擋按鈕) */
+html body.lxps-phone-landscape #hero-pick-overlay #hpick-sort-bar::after{content:"\25B8";grid-column:1 / -1;grid-row:1 / span 2;justify-self:end;align-self:stretch;position:sticky;right:0;z-index:3;width:calc(40px*var(--pa));display:flex;align-items:center;justify-content:flex-end;padding-right:2px;box-sizing:border-box;font-size:calc(34px*var(--pa));font-weight:900;color:#ffe08a;text-shadow:0 0 6px #000,0 0 3px #000;background:linear-gradient(90deg,rgba(8,8,26,0),rgba(8,8,26,.78) 75%);pointer-events:none}
+
+/* [Y4 冒險首頁・代表英雄名牌] 「🔄 更換」「📖 圖鑑整備」原本約 46×15px、字 6.6～8.6px ⇒ 兩顆鈕實際高 ≥30px、字 ≥10.5px,名字／LV 字 ≥10px。
+   只改名牌自己的樣式,不動代表英雄的定位程式。鈕變高後原本「立繪腳下置中一橫條」會壓到左邊今日任務列(龍王卡)或右邊說明框 ⇒
+   ① 一般:名牌改成直的小牌(名字 LV／更換／圖鑑整備),貼在立繪右下角(右邊緊鄰「開始整隊」、下緣在卡牌上方),蓋到的是衣襬不是臉
+   ② 開著主線劇情面板或「說明」頁籤(立繪被面板擋住、腳邊也沒空位):名牌改一橫列,放到最上面「← 返回首頁」右邊的空位,不壓面板、文字、卡牌 */
+html body.lxps-phone-landscape #advB #advB-rep .rp-bar{display:block !important;left:auto !important;right:0 !important;transform:none !important;width:min-content !important;max-width:none !important;box-sizing:content-box !important;text-align:center !important;white-space:normal !important;font-size:calc(27px*var(--pa)) !important;line-height:1.15 !important;padding:calc(4px*var(--pa)) calc(5px*var(--pa)) calc(6px*var(--pa)) !important;border-radius:calc(20px*var(--pa)) !important}
+html body.lxps-phone-landscape #advB #advB-rep .rp-bar .rp-nm{display:inline !important;font-size:1em !important;line-height:1.15 !important;max-width:none !important;overflow:visible !important;white-space:normal !important;word-break:break-all !important}
+html body.lxps-phone-landscape #advB #advB-rep .rp-bar .rp-lv{display:inline-block !important;font-size:.95em !important;line-height:1.15 !important;white-space:nowrap !important;margin-left:.3em !important}
+html body.lxps-phone-landscape #advB #advB-rep .rp-bar .rp-chg,
+html body.lxps-phone-landscape #advB #advB-rep .rp-bar .rp-cdx{display:flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;width:100% !important;font-size:1em !important;line-height:1 !important;white-space:nowrap !important;min-height:calc(77px*var(--pa)) !important;padding:0 calc(8px*var(--pa)) !important;margin:calc(4px*var(--pa)) 0 0 !important}
+html body.lxps-phone-landscape #advB #advB-rep.rp-none .rp-bar{min-width:6.3em !important}
+/* ① 的配套:窄手機(寬 800 以下)今日任務列／龍王血條列的外框右緣內縮一點(框內文字本來就沒排到那裡),才不會被右下角的小牌壓到框邊 */
+@media (max-width:800px){html body.lxps-phone-landscape #adventure-overlay:not(.advB-pn) #advB #advB-dtask,html body.lxps-phone-landscape #adventure-overlay:not(.advB-pn) #advB #advB-hpw{margin-right:50px !important}}
+/* ② 面板模式:名牌一橫列固定在畫面最上面「← 返回首頁」右邊的空位(章節大標題上方;position:fixed 在縮放畫布 #gc 內＝以畫布為準) */
+html body.lxps-phone-landscape #adventure-overlay.advB-pn #advB #advB-rep .rp-bar{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:calc(8px*var(--pa)) !important;width:max-content !important;min-width:0 !important;white-space:nowrap !important;position:fixed !important;left:300px !important;right:auto !important;top:62px !important;bottom:auto !important;transform:translateY(-50%) !important;padding:calc(3px*var(--pa)) calc(6px*var(--pa)) calc(5px*var(--pa)) calc(14px*var(--pa)) !important;border-radius:calc(50px*var(--pa)) !important}
+html body.lxps-phone-landscape #adventure-overlay.advB-pn #advB #advB-rep .rp-bar .rp-nm{display:inline-block !important;white-space:nowrap !important;word-break:normal !important;max-width:4.3em !important;overflow:hidden !important;text-overflow:ellipsis !important}
+html body.lxps-phone-landscape #adventure-overlay.advB-pn #advB #advB-rep .rp-bar .rp-lv{margin-left:0 !important}
+html body.lxps-phone-landscape #adventure-overlay.advB-pn #advB #advB-rep .rp-bar .rp-chg,
+html body.lxps-phone-landscape #adventure-overlay.advB-pn #advB #advB-rep .rp-bar .rp-cdx{display:inline-flex !important;width:auto !important;flex:0 0 auto !important;margin:0 !important;padding:0 calc(12px*var(--pa)) !important}
+
+/* [Y5 戰鬥右欄・物品] 選了物品後浮出的「▶ 使用／🐾 攜帶寵物／◆ 賣出」:原本實際高 16～21px ⇒ ≥30px、字 ≥10.5px。
+   這一條本來就是浮在物品區上方(不佔右欄高度),只是往上長高;右欄各列與物品三格的位置、大小都不變,所以右欄不會出現捲動。物品說明浮條跟著往上讓位並放大字 */
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel > #item-ops{top:auto !important;bottom:calc(100% - 4px) !important;height:calc(72px*var(--pa)) !important;gap:calc(10px*var(--pa)) !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel > #item-ops .iop-btn{height:calc(72px*var(--pa)) !important;min-height:0 !important;font-size:calc(28px*var(--pa)) !important;line-height:1 !important;white-space:nowrap !important}
+html[data-lxap="3"] body.lxps-phone-landscape #lx-it-tip{bottom:calc(100% + 72px*var(--pa) + 2px) !important;font-size:calc(26px*var(--pa)) !important;line-height:1.3 !important;padding:6px 12px !important}
+html[data-lxap="3"] body.lxps-phone-landscape #lx-it-tip b{font-size:1.05em !important}
+
+/* [第三批補] 齒輪「影音設定」選單:第二批把圖示鈕放大後每列變高,915 寬時最後一列「流暢模式」被切到畫面外按不到 ⇒ 手機橫向拿掉每列上下留白(整列本來就可點) */
+body.lxps-phone-landscape.lxps-phone-landscape #gc > #ctrl-bar .ctrl-menu-row{padding-top:0 !important;padding-bottom:0 !important}
 </style>
 </body>
 </html>
