@@ -22730,6 +22730,23 @@ html[data-lxap="3"] body.lxps-phone-landscape #lx-it-tip b{font-size:1.05em !imp
 
 /* [第三批補] 齒輪「影音設定」選單:第二批把圖示鈕放大後每列變高,915 寬時最後一列「流暢模式」被切到畫面外按不到 ⇒ 手機橫向拿掉每列上下留白(整列本來就可點) */
 body.lxps-phone-landscape.lxps-phone-landscape #gc > #ctrl-bar .ctrl-menu-row{padding-top:0 !important;padding-bottom:0 !important}
+
+/* ───── 第三批追加(手機橫向):戰鬥右欄物品卡 快速「賣 +N🔷」鈕放大、卡內字放大 ─────
+   物品卡的高度不變(右欄不可出現捲動),所以把卡內版面重排:最上面那行「對象小標」(實際只有 6～8px,看不清)收起來,
+   名字固定一行、說明一行(最小的手機放不下就收起,點卡片會跳出完整說明),省下的高度全部給「賣」鈕 ⇒ 鈕高約 28～31px。 */
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox{padding:3px 5px 4px !important;justify-content:space-between !important;overflow:hidden !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox .lx-it-top{display:none !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox > b{font-size:calc(25px*var(--pa)) !important;line-height:1.1 !important;margin:0 !important;display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:clip !important;max-width:100% !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox > i{font-size:calc(22px*var(--pa)) !important;line-height:1.1 !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox .lx-it-sell{margin-top:2px !important;padding:0 !important;min-height:calc(65px*var(--pa)) !important;box-sizing:border-box !important;font-size:calc(26px*var(--pa)) !important;flex:0 0 auto !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox .lx-it-sell em{font-size:calc(40px*var(--pa)) !important}
+html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox .lx-it-sell span{font-size:calc(26px*var(--pa)) !important}
+/* 最小的手機(寬 700 以下)或右欄已縮到最緊(data-lxfit=4):說明那行收起,位置讓給名字與賣鈕 */
+@media (max-width:700px){html[data-lxap="3"] body.lxps-phone-landscape #item-panel .ibox > i{display:none !important}}
+html[data-lxap="3"][data-lxfit="4"] body.lxps-phone-landscape #item-panel .ibox > i{display:none !important}
+
+/* [第三批追加] 冒險結算外框:原本有一條「右邊留 120」的規則,只在寬 900 以下取消 ⇒ 915 寬的手機整個框往左偏、左緣被切約 8px。手機橫向一律置中 */
+html body.lxps-phone-landscape #adv-result-box{margin-left:auto !important;margin-right:auto !important}
 </style>
 </body>
 </html>
