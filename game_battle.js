@@ -1287,9 +1287,9 @@ window._hpPctCap = function(target, lvCap){
     //   炸彈客爆發原為 Lv×15,老師 2026-11-07 裁定統一成 Lv×50;天神宙斯爆發程式本就 Lv×50,圖鑑同步改寫)。冒險 BOSS/菁英維持當前HP 5%,零改動。
     if(typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(target)) return Math.max(1, lvCap || 1);
     if(!window._isHpPctProtected(target)) return lvCap;
-    // ★ 老師 2026-12-13 裁定:主遊戲所有 BOSS(冒險/主線的真 BOSS,龍王上面已處理)HP% 傷害上限一律「自己等級×50」,不再用「當前HP 5%」。
-    //   高血菁英不是 BOSS ⇒ 維持當前HP 5%(老師只講 BOSS)。
-    try{ if(typeof _zeusIsTrueBoss === 'function' && _zeusIsTrueBoss(target)) return Math.max(1, lvCap || 1); }catch(_eTb){}
+    // ★ 老師 2026-12-13 裁定(更正版):冒險/主線的真 BOSS 受到 HP% 固定傷害,上限 = 該技能原設定上限的一半(多數招式 Lv×50 ⇒ Lv×25),
+    //   不再用「當前HP 5%」。龍王(上面已處理)維持原設定 Lv×N;高血菁英不是 BOSS ⇒ 維持當前HP 5%。
+    try{ if(typeof _zeusIsTrueBoss === 'function' && _zeusIsTrueBoss(target)) return Math.max(1, Math.floor((lvCap || 1) / 2)); }catch(_eTb){}
     return Math.max(1, Math.floor((target.curHp || 0) * 0.05));
   }catch(_){ return lvCap; }
 };
