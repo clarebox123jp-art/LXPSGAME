@@ -6388,7 +6388,7 @@ const ADV_TREASURES = [
 // ── 答對獎勵定義 ──
 const ADV_REWARDS = [
   {id:'fullheal_min', icon:'💖', name:'緊急救援',   desc:'將HP最少的隊友補滿血'},
-  {id:'revive',       icon:'💫', name:'奇蹟復活',   desc:'以100%HP復活1名倒下的隊友'},
+  {id:'revive',       icon:'💫', name:'奇蹟復活',   desc:'選擇1名倒下的隊友，以100%HP復活'},
   {id:'full_energy',  icon:'⚡', name:'能量爆發',   desc:'己方能量補滿（+10顆）'},
   // ★ v5.89.0（老師需求②）— 文案明示「含強力版」。機制自 v3.15.9 起本來就走 _clairClearAllBad
   //   （含強力版），但 desc 沒寫 → 玩家看不出差別。⚠ ADV_REWARDS 全表為單一 desc、無 cute/premium
@@ -20824,6 +20824,8 @@ function _advUseKnowledgePower_doApply(){
       try{ bannerFX(null, '⚠ 答題中,稍候再用', '#ffaa44', 900); }catch(_){}
       return;
     }
+    // ★ v5.788.0 奇蹟復活:倒下 2 位以上先選要救誰(取消的話獎勵還留在格子裡)
+    if(_r.id === 'revive' && !window._advReviveTarget && _advShowReviveTargetPicker(_advUseKnowledgePower_doApply)) return;
     console.log('🎓 [v3.6.0] 玩家使用知識化為力量:', _r.name);
     // ★ v3.13.32(2026-06-03) — 任務 3:鬥技場時 banner 文字中 BOSS 改為對手
     const _kpInArena = (typeof _adventureMode !== 'undefined' && _adventureMode === false);
@@ -21562,6 +21564,7 @@ function advShowReward() {
   // ★ v1.0.20260423.2400 — 兩段式流程:點獎勵高亮,顯示「立即使用」「保留至下回合」確認按鈕
   //   1. 先清除舊的選擇狀態
   window._advSelectedRewardId = null;
+  try{ document.getElementById('adv-reward-title').textContent = '🎉 答對了！選擇獎勵'; document.getElementById('adv-reward-subtitle').textContent = '點選一項獎勵,再選擇立即使用或存到技能格 3'; }catch(_){}   // ★ v5.788.0 選過寵物/極限爆發後標題沒改回來
   window._advRewardContext = 'boss'; // 區分 BOSS 戰 / 小怪戰路徑
   const _confirmRow = document.getElementById('adv-reward-confirm-row');
   if(_confirmRow) _confirmRow.classList.remove('show');
@@ -21639,10 +21642,77 @@ function advRewardCancelSelection(){
   if(_confirmRow) _confirmRow.classList.remove('show');
 }
 
+// ★ v5.788.0 老師 12-13「寵物出現選擇攜帶的角色圖片用走路小人」:獎勵視窗選隊友(寵物/復活/極限爆發)共用,
+//   和戰鬥行動順序條同一套小人圖(_lxTobWalk),這裡改成正面走路;沒有小人圖的退回原本的符號。
+function _advRwWalk(h){
+  try{
+    if(!document.getElementById('rw-wk-css')){
+      const st = document.createElement('style'); st.id = 'rw-wk-css';
+      st.textContent = '@keyframes rwWk{from{background-position:0 0}to{background-position:133.333% 0}}'
+        + '.rw-wk{display:inline-block;position:relative;flex:none;width:130px;height:130px;vertical-align:middle}'
+        + '.rw-wk .tob-wk{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}'
+        + '.rw-wk .tob-wk-s{background-size:400% 300%;animation:rwWk .8s steps(4) infinite}'
+        + '.rw-wk .tob-wk-c{background-size:contain;background-position:center}'
+        + '.rw-wk .tob-wk-p{border-radius:50%;background-size:cover;background-position:center 18%}';
+      document.head.appendChild(st);
+    }
+    const w = window._lxTobWalk ? window._lxTobWalk(h, false) : '';
+    if(w) return '<span class="rw-wk">' + w.replace(/^<div/, '<span').replace(/<\/div>$/, '</span>') + '</span>';
+  }catch(_){}
+  return '<span style="font-size:1.6em;">' + ((typeof AVATARS !== 'undefined' && AVATARS[h.name]) || '⚔') + '</span>';
+}
+// ★ v5.788.0 奇蹟復活:選要救誰。視窗還是同一個獎勵視窗(回合流程完全不動),選完再走原本的「立即使用」。
+//   回傳 true = 已開啟選人畫面;false = 不用選(倒下不到 2 位)或開不起來 → 照舊直接使用。
+function _advReviveList(){
+  try{ return G.p1.filter(h => h && h.curHp === 0 && !(h._petNoRevive > 0) && !(h._burstNoRevive > 0) && !h._inuRetired); }catch(_){ return []; }
+}
+// kpDone:從「知識化為力量」格使用時傳入(那時獎勵視窗是關著的 → 這裡打開,選完/取消就關上)
+function _advShowReviveTargetPicker(kpDone){
+  try{
+    const dead = _advReviveList();
+    const choices = document.getElementById('adv-reward-choices');
+    const title = document.getElementById('adv-reward-title'), sub = document.getElementById('adv-reward-subtitle');
+    const row = document.getElementById('adv-reward-confirm-row');
+    const ov = document.getElementById('adv-reward-overlay');
+    if(dead.length < 2 || !choices || !title || !sub || !ov) return false;
+    const old = Array.from(choices.childNodes), t0 = title.textContent, s0 = sub.textContent;
+    const restore = () => { if(kpDone){ ov.classList.remove('show'); ov.style.display = ''; } title.textContent = t0; sub.textContent = s0; choices.innerHTML = ''; old.forEach(n => choices.appendChild(n)); };
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+    title.textContent = '💫 要復活哪一位隊友？';
+    sub.textContent = '點一位倒下的隊友，馬上以滿血復活';
+    if(row) row.classList.remove('show');
+    choices.innerHTML = '';
+    dead.forEach(h => {
+      const b = document.createElement('button');
+      b.className = 'adv-reward-btn adv-revive-pick';
+      const nm = (typeof window._heroDisplayName === 'function' && window._heroDisplayName(h.name)) || h.name;
+      const pic = _advRwWalk(h);
+      b.innerHTML = '<span style="display:flex;align-items:center;gap:22px;text-align:left;">' + pic
+        + '<span style="flex:1;">' + esc(nm) + '<br><span style="font-size:36px;color:#ffffff;font-weight:500;">復活後 HP ' + h.hp + '</span></span></span>';
+      b.onclick = () => {
+        if((!kpDone && window._advSelectedRewardId !== 'revive') || h.curHp !== 0) return;
+        window._advReviveTarget = h;
+        restore();
+        try{ if(kpDone) kpDone(); else advRewardConfirmUse(); } finally { window._advReviveTarget = null; }
+      };
+      choices.appendChild(b);
+    });
+    const back = document.createElement('button');
+    back.className = 'adv-reward-btn';
+    back.textContent = kpDone ? '↶ 取消，先不使用' : '↶ 回上一頁，換別的獎勵';
+    back.onclick = () => { restore(); if(!kpDone) advRewardCancelSelection(); };
+    choices.appendChild(back);
+    if(kpDone){ ov.classList.add('show'); ov.style.display = 'flex'; }
+    try{ playSfx('sfx-confirm2', 0.5); }catch(_){}
+    return true;
+  }catch(e){ console.warn('[奇蹟復活 選人] 例外,改用隨機', e); return false; }
+}
 // 確認使用選中的獎勵
 function advRewardConfirmUse(){
   const _id = window._advSelectedRewardId;
   if(!_id) return;
+  // ★ v5.788.0 老師 12-13「答題獎勵的復活改成可以指定目標」:倒下 2 位以上 → 先選人,選好才真的使用獎勵
+  if(_id === 'revive' && !window._advReviveTarget && _advShowReviveTargetPicker()) return;
   try{ playSfx('sfx-reward-use', 0.8); }catch(_){}
   // 關閉確認區
   const _confirmRow = document.getElementById('adv-reward-confirm-row');
@@ -21896,8 +21966,10 @@ function advApplyReward(id) {
         }
       }
     } else if (id === 'revive') {
-      const dead = G.p1.filter(x=>x.curHp===0);
-      if(dead.length){ const h=dead[Math.floor(Math.random()*dead.length)]; doRevive(h,1.0);
+      // ★ v5.788.0 有指定目標就救那一位;沒有(只倒 1 位、或防卡死流程直接套用)才照舊隨機;優先挑沒有被「禁止復活」的
+      const dead = (_advReviveList().length ? _advReviveList() : G.p1.filter(x=>x.curHp===0));
+      const _tgt = window._advReviveTarget;
+      if(dead.length){ const h=(_tgt && dead.indexOf(_tgt) >= 0) ? _tgt : dead[Math.floor(Math.random()*dead.length)]; doRevive(h,1.0);
         healParticles(h); ringFX(h,'#ffcc44',700);
         bannerFX(h,'💫 奇蹟復活！','#ffcc44',900);
         playSfx('sfx-revive',0.9);
@@ -22201,7 +22273,7 @@ function _advShowBurstTargetPicker(heroes) {
     const btn = document.createElement('button');
     btn.className = 'adv-reward-btn';
     btn.style.textAlign = 'left';
-    const av = (typeof AVATARS!=='undefined'&&AVATARS[h.name])||'⚔';
+    const av = _advRwWalk(h).replace('class="rw-wk"', 'class="rw-wk" style="width:76px;height:76px;margin:-8px 0"');   // ★ v5.788.0 走路小人(小一點,名單不會變長)
     // ★ 顯示爆發技名稱與效果說明
     const _bd = (typeof BURST_DB!=='undefined' && BURST_DB[h.name]) || null;
     const _burstName = _bd ? _bd.n : '極限爆發';
@@ -22229,7 +22301,7 @@ function _advShowBurstTargetPicker(heroes) {
     const _bLvStr = _bLv > 0 ? ` <span style="color:#ffaa44;font-size:0.85em;">Lv${_bLv+1}</span>` : '';
     btn.innerHTML =
       `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">`
-      + `<span style="font-size:1.15em;">${av}</span>`
+      + av
       + `<span style="font-weight:900;font-size:1.1em;">${h.name}</span>`
       + `<span style="color:#aaa;font-size:0.85em;margin-left:auto;">HP ${h.curHp}/${h.hp}</span>`
       + `</div>`
@@ -22303,28 +22375,30 @@ function _advShowPetTargetPicker(petEquip) {
     return;
   }
 
-  // 為每位英雄建一個按鈕
+  // 為每位英雄建一個按鈕(★ v5.788.0 兩欄排列,四位英雄不用捲動就看得到)
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;';
+  choicesDiv.appendChild(grid);
   allHeroes.forEach(h => {
     const btn = document.createElement('button');
     btn.className = 'adv-reward-btn';
-    btn.style.textAlign = 'left';
-    const av = (typeof AVATARS!=='undefined' && AVATARS[h.name]) || '⚔';
+    btn.style.cssText = 'text-align:left;min-width:0;padding:10px 12px;';
+    const av = _advRwWalk(h);   // ★ v5.788.0 走路小人(舊:AVATARS 符號)
     const _hasPet = !!h.equip;
     const _curEqText = _hasPet ? (h.equip.pet || h.equip.n || '已有裝備') : '無';
+    const _dn = (typeof window._heroDisplayName === 'function' && window._heroDisplayName(h.name)) || h.name;
     btn.innerHTML =
-      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">' +
-      '<span style="font-size:1.3em;">' + av + '</span>' +
-      '<span style="font-weight:900;font-size:1.15em;">' + h.name + '</span>' +
-      '<span style="color:#aaa;font-size:0.85em;margin-left:auto;">HP ' + h.curHp + '/' + h.hp + '</span>' +
-      '</div>' +
-      '<div style="background:' + (_hasPet ? 'rgba(255,140,80,0.12)' : 'rgba(120,255,180,0.12)') + ';border-radius:8px;padding:6px 10px;">' +
-      '<div style="font-size:0.9em;color:' + (_hasPet ? '#ffaa66' : '#88ffaa') + ';">' +
-      (_hasPet ? '⚠ 目前裝備:' + _curEqText + '(會被取代並丟失)' : '✓ 目前無裝備,可立即裝備') +
-      '</div></div>';
+      '<div style="display:flex;align-items:center;gap:10px;">' + av +
+      '<div style="flex:1;min-width:0;">' +
+      '<div style="font-weight:900;font-size:1.05em;line-height:1.2;">' + _dn + '</div>' +
+      '<div style="color:#bbb;font-size:0.75em;">HP ' + h.curHp + '/' + h.hp + '</div>' +
+      '<div style="font-size:0.75em;line-height:1.3;color:' + (_hasPet ? '#ffaa66' : '#88ffaa') + ';">' +
+      (_hasPet ? '⚠ 會取代:' + _curEqText : '✓ 可立即裝備') +
+      '</div></div></div>';
     btn.onclick = () => {
       _advFinishPetPick(petEquip, h, false);
     };
-    choicesDiv.appendChild(btn);
+    grid.appendChild(btn);
   });
 
   // 加入背包按鈕
@@ -77634,6 +77708,7 @@ function _advMiniShowReward(onDone) {
 
   // ★ v1.0.20260423.2400 — 兩段式流程:點獎勵高亮,顯示使用/保留按鈕
   window._advSelectedRewardId = null;
+  try{ document.getElementById('adv-reward-title').textContent = '🎉 答對了！選擇獎勵'; document.getElementById('adv-reward-subtitle').textContent = '點選一項獎勵,再選擇立即使用或存到技能格 3'; }catch(_){}   // ★ v5.788.0 選過寵物/極限爆發後標題沒改回來
   window._advRewardContext = 'mini';
   window._advMiniRewardOnDone = onDone;
   const _confirmRow = document.getElementById('adv-reward-confirm-row');
@@ -78094,7 +78169,7 @@ window._chinaEliteDialog = function(vid, doneCb){
       var w = document.getElementById('cn-elite-dlg-who');
       var t = document.getElementById('cn-elite-dlg-txt');
       var hint = document.getElementById('cn-elite-dlg-hint');
-      if(w) w.innerHTML = '<span style="font-size:32px;">' + (L.icon || '💬') + '</span>' +
+      if(w) w.innerHTML = (L.who === '墨靈' ? '<img src="./cast/' + encodeURIComponent('墨靈') + '.webp" alt="" style="height:92px;width:auto;margin:-14px 0;">' : '<span style="font-size:32px;">' + (L.icon || '💬') + '</span>') +   /* ★ v5.788.0 墨靈小圖 */
         '<span style="font-size:22px;font-weight:900;color:#ffd98a;letter-spacing:1px;">' + (L.who || '') + '</span>';
       if(t) t.textContent = (_cute ? L.cute : L.premium) || L.premium || L.cute || '';
       if(hint) hint.textContent = (idx + 1) + ' / ' + lines.length + '　' +
@@ -95784,11 +95859,15 @@ window._lxpsChibiHtml = function(name, em, front){
   var SC_REF_WU = 4.0;   /* v5.579.0 固定基準:頭頂到對話框上緣 ≈ 4 個頭 */
   var MOB_H = 3.4, MOB_H_TALL = 4.6;   /* ★ v5.755.0 劇情小怪整隻站立:只放 1～2 隻代表所以略放大;Q 版小怪(體型 0.72)身高 ≈ 3.4 個頭(史萊姆 0.6 更矮、哥布林 0.8 略高);寫實全身圖(圖高 ≥420,中國關)≈ 4.6 個頭 × 體型 */
   var SC_SCALE = { '小劇團員': 1.1, '大力士': 1.05, '冰法師': 1.05, '守衛': 1.1, '占星師': 0.95, '神射手': 0.9, '武鬥家': 1.05, '煉金術師': 1.6, '聖騎士': 1.05, '軍師': 1.3, '陰陽師': 1.2, '吸血鬼': 1.15, '機械師': 1.1, '程式設計師': 1.1, '警長': 0.95 };   /* 後半為 Claude 依老師標準判斷 */   /* 老師個別指定的大小 */
+  var NPC_CUT = { '墨靈': [640, 535, 3.5] };   /* 不在英雄名單裡的 NPC 去背圖 cast/<名>.webp:[寬, 高, 顯示高度(幾個頭)] */
   function picOf(key, label, side){
     if(String(key).indexOf('pet:') === 0){   /* ★ v5.787.0 野生動物去背圖(冒險事件) */
       var wa = String(key).split(':'), wq = W._tgWildPet, wi = wq && wq.name === wa[1] && wq.pics[wa[2]];
       if(wi) return { src: wi.src, cut: true, pet: true, w: wi.w, h: wi.h, f: 1, emo: '🐾', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     }
+    /* ★ v5.788.0 老師 12-13:NPC 墨靈(坐在大毛筆上的小書僮)整個人飄在對話框上方,不切腰 */
+    var npk = key ? '' : stripEmo(label), np = NPC_CUT[npk];
+    if(np) return { src: './cast/' + encodeURIComponent(npk) + '.webp?v=' + ver(), cut: true, npc: np[2], w: np[0], h: np[1], f: 1, emo: emoOf(label) || '🖌️', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     var im = heroImgs(), d = heroDb(), url = (im && key) ? im[key] : '';
     var f = 1;   /* 老師 2026-12-05「頭的尺寸還是差很多」→ BOSS 也不再整體放大,頭一律等大 */
     var emo = (d && d[key] && d[key].emoji) || emoOf(label) || (side === 'R' ? '👹' : '🙂');
@@ -96062,8 +96141,9 @@ window._lxpsChibiHtml = function(name, em, front){
     /* ★ 老師 2026-12-05(二):高低要平衡 → 每個人都只露「腰部以上」:各自的腰對齊對話框上緣,頭頂自然同高 */
     pics.forEach(function(p, i){
       /* ★ v5.755.0 劇情裡的小怪:整隻站在對話框上緣(不切腰、不羽化),身高照體型表;Q 版小怪 ≈ 3.4 個頭,寫實全身的人形小怪(中國關)≈ 4.6 個頭 */
-      if(list[i].mob && p.cut && !p.svg){
+      if((list[i].mob || p.npc) && p.cut && !p.svg){
         var mkey = String(list[i].key), mh = (p.h < 420) ? MOB_H * ((HT[mkey] || 0.8) / 0.72) : MOB_H_TALL * (HT[mkey] || 1);
+        if(p.npc) mh = p.npc;
         if(p.pet) mh = Math.min(3.6, 4.2 * p.h / p.w);   /* ★ v5.787.0 野生動物:高的 ≈3.6 個頭,魚、龜這種寬的依寬度算 */
         p.full = true; p.a = mh; p.ht = 0; p.wu = mh; p.x0 = 0; p.x1 = 1;
         return;
@@ -96144,7 +96224,7 @@ window._lxpsChibiHtml = function(name, em, front){
   function figOne(c, p, x, w, G, s, vh, info){
     var h = s * p.a;
     if(p.full){   /* ★ v5.755.0 小怪整隻站在對話框上緣:腳下加一塊地面影子,不切腰 */
-      var lift = Math.max(3, s * 0.05), fl = (c.side === 'R' && !W._SC_NO_FLIP && !p.pet) ? ' sc-flip' : '';
+      var lift = Math.max(3, s * 0.05), fl = (c.side === 'R' && !W._SC_NO_FLIP && !p.pet && !p.npc) ? ' sc-flip' : '';
       return '<div class="sc-fig sc-mob' + fl + '" data-k="' + String(c.key).replace(/"/g, '&quot;') + '" style="--scw:' + w.toFixed(1) + 'px;left:' + x.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;bottom:' + (vh - G + lift).toFixed(1) + 'px;"><div class="sc-mob-sh"></div>' + figHtml(c, p) + bubHtml(c, p, fl, h) + '</div>';
     }
     G = G + s * (p.a - p.ht - p.wu);                /* 腰對齊對話框上緣,腰以下藏進框裡 */
