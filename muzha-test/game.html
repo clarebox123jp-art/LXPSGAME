@@ -5881,7 +5881,7 @@ if(window.__mzMP.on){const ld=(s,f)=>{const e=document.createElement('script');e
    道具合成＝煉金術師 技能1(原名道具複製)；反擊＝武士(天賦)。
    AI 隊友(跟班)使用時：瞬間移動不會自己用；時間暫停、舉起、道具合成退回原本的效果(不然會把玩家自己也定住)；隱身、分身、引力照常。
    存檔安全：怪物身上只放 0/1 記號(n9lift/n9thr/n9g)，細節放在 N9S(不進存檔)；讀檔後記號會自動清掉。 */
-const N9={LS:{vamp:.2},MP:new Set(['ghostfox']),J2:new Set(['track','catbunny','nezha']),CT:new Set(['samurai']),HIDE:10,CLONE:15,STOP:5,LIFT:5,GRAV:3,STOP_CD:20,MP_CD:2};   /* ★ 12-13 對齊新規則(技能能量夠就能連放)：時間暫停結束後 STOP_CD 秒內不能再暫停；吸魔每 MP_CD 秒最多 1 次 */
+const N9={LS:{vamp:.2},MP:new Set(['ghostfox']),J2:new Set(['track','catbunny','nezha']),CT:new Set(['samurai']),HIDE:10,CLONE:15,STOP:10,LIFT:5,GRAV:3,STOP_CD:120,MP_CD:2,DECL_EL:.5};   /* ★ 12-13 老師裁定：時間暫停停 10 秒(對 BOSS 也有效)、冷卻 120 秒；死亡宣告對菁英怪直接扣最大血量 50%。吸魔每 MP_CD 秒最多 1 次(對齊技能花能量) */
 let N9S={s:null,l:null,thr:[],gs:[],tp:null,pick:null};
 function n9On(){return !window._mzN9Off}
 function n9Hid(h){return !!(h&&h.hideT>time)}
@@ -5981,6 +5981,12 @@ if(n9On()){
  {const _dj=doJump;doJump=function(){const h=hero();if(N9.J2.has(h.k)&&S0.air>0&&!(S0.fly>0)&&!S0.leap){if(S0.j2||S0.roll>0||ctrlLocked(h))return;if(!staUse(h,10))return;
    S0.j2=1;S0.j2z=S0.z||0;S0.jm=Math.max(S0.jm||1,1.5);S0.air=S0.airMax=.62;try{fileSfx('../跳.mp3',.55)}catch(_){}fx({k:'ring',x:S0.x,y:S0.y-S0.gh*12-(S0.z||0),r:26,c:'#cfe'});addTxt(S0.x,S0.y-120,'二段跳！','#cfe');return}_dj()}}
  /* 時間暫停：隊友、計時器、知識戰計時、星星都停 */
+ /* 電腦操控的隊友：有漂浮就立刻飛起來(飛過障礙、不落地)，漂浮結束自動降落；有加速時走路、跑步也 +100% */
+ {const _fa=folAI;folAI=function(h,rk,dt,Ld){const fl=h.st.n9float,hs=h.st.n9haste,x0=S0.x,y0=S0.y;
+   if(fl&&fl.t>.1&&h.alive){if(!(S0.fly>0)){fx({k:'ring',x:S0.x,y:S0.y-40,r:50,c:'#d9d2ff'});S0.flyOk={x:S0.x,y:S0.y}}S0.fly=fl.t;S0.air=Math.max(S0.air,.3)+dt;S0.airMax=.56;S0.z=Math.min(56,(S0.z||0)+160*dt)}
+   else if(S0.fly>0){S0.fly=0;S0.air=0;S0.z=0;if(blockedP(S0.x,S0.y,0))folWarp(Ld);else S0.gh=hAt(S0.x,S0.y-4);addTxt(S0.x,S0.y-90,'降落','#cfe')}
+   const zz=S0.fly>0?S0.z:null,r=_fa(h,rk,dt,Ld);if(zz!==null&&S0.fly>0){S0.z=zz;S0.air=Math.max(S0.air,.3)}
+   if(hs&&S0.moving&&!ctrlLocked(h)){const dx=S0.x-x0,dy=S0.y-y0;if((dx||dy)&&Math.hypot(dx,dy)<16)tryMove(dx,dy)}return r}}
  {const _ft=folTick;folTick=function(dt){if(n9Stop())return;return _ft(dt)}}
  {const _mc=mzClock;mzClock=function(dt){if(n9Stop())return;return _mc(dt)}}
  {const _kt=kbTick;kbTick=function(B,dt){if(n9Stop())return;return _kt(B,dt)}}
@@ -6013,8 +6019,8 @@ if(n9On()){
  HD.wukong.s2.d='拔一根毫毛變出 1 個淡色分身 '+N9.CLONE+' 秒：分身跟著自己走，自己做什麼它就做什麼（普攻、技能、爆發都會跟著打一下，傷害 50%）';SKIC['七十二變']=['🐵','buff'];
  SK.wukong.s2=h=>{h.cloneT=time+N9.CLONE;h.n9cl={x:S0.x-(S0.face||1)*42,y:S0.y+8};fx({k:'poof',x:h.n9cl.x,y:h.n9cl.y-20,c:'#ffe9a8'});addTxt(S0.x,S0.y-118,'分身出現！'+N9.CLONE+' 秒','#ffe9a8')};
  /* 4 時間暫停：時空法師 技能1 */
- {const _o=SK.timemage.s1;HD.timemage.s1.d='全場敵我雙方（除了自己）時間暫停 '+N9.STOP+' 秒，敵人的攻擊和飛行物都停在半空中，右上角的計時器也會停（結束後 '+N9.STOP_CD+' 秒內不能再暫停）';
-  SK.timemage.s1=h=>{if(folCtx())return _o(h);if(time<(S0.tstopCd||0)){toast('時間暫停還要等 '+Math.ceil(S0.tstopCd-time)+' 秒才能再用');return false}S0.tstopCd=time+N9.STOP+N9.STOP_CD;S0.tstop=time+N9.STOP;S0.tstopOn=1;fx({k:'ring',x:S0.x,y:S0.y-30,r:160,c:'#9fc0ff'});fx({k:'ring',x:S0.x,y:S0.y-30,r:90,c:'#fff'});try{sfx('parry')}catch(_){}addTxt(S0.x,S0.y-118,'時間暫停！','#cfe0ff',1)}}
+ {const _o=SK.timemage.s1;HD.timemage.s1.d='全場敵我雙方（除了自己）時間暫停 '+N9.STOP+' 秒，敵人的攻擊和飛行物都停在半空中，右上角的計時器也會停，對 BOSS 也有效（冷卻 '+N9.STOP_CD+' 秒）';
+  SK.timemage.s1=h=>{if(folCtx())return _o(h);if(time<(S0.tstopCd||0)){toast('時間暫停冷卻中，還要 '+Math.ceil(S0.tstopCd-time)+' 秒');return false}S0.tstopCd=time+N9.STOP_CD;S0.tstop=time+N9.STOP;S0.tstopOn=1;fx({k:'ring',x:S0.x,y:S0.y-30,r:160,c:'#9fc0ff'});fx({k:'ring',x:S0.x,y:S0.y-30,r:90,c:'#fff'});try{sfx('parry')}catch(_){}addTxt(S0.x,S0.y-118,'時間暫停！','#cfe0ff',1)}}
  /* 5 舉起：大力士 技能1 */
  {const _o=SK.strong.s1;HD.strong.s1.d='把 1 名敵人舉到頭上帶著走 '+N9.LIFT+' 秒，再朝前方丟出去撞牆：攻擊 300% 傷害並暈眩 1 回合，路上被砸到的敵人也受攻擊 150% 傷害（BOSS 太重舉不動，改成攻擊 200% 並暈眩 1 回合）';SKIC['泰山壓頂']=['🏋️','atk'];
   SK.strong.s1=h=>{if(folCtx())return _o(h);const st=n9State();if(st.l)return false;const t=needT(300);if(!t)return false;if(t.boss||t.n9thr||t.n9g||t.mimV){if(t.boss)addTxt(S0.x,S0.y-118,'太重了舉不動！改用泰山壓頂','#ffd27a');return _o(h)}
@@ -6049,9 +6055,9 @@ if(n9On()){
  HD.monk.s1.d='選一位隊友（也可以選自己）：20 秒內把受到的傷害 100% 反彈給攻擊者，而且受到的傷害 -30%（反彈給 BOSS 的傷害每次施放合計最多牠最大血量的 3%）';
  SK.monk.s1=h=>n9Pick(h,'反彈',(t,i,q)=>{t.st.n9ref={t:20};addSt(t,'dr',2,1,{v:.3});addTxt(q.x,q.y-120,t.d.n+' 金鐘罩！反彈傷害 20 秒','#ffd27a',1)});
  /* 死亡宣告：暗法師 技能1(原本 6 秒、BOSS 15%) */
- HD.dmage.s1.c=7;HD.dmage.s1.d='對 1 名敵人宣告，倒數 7 秒後血量只剩 1；對 BOSS 改成只造成 1 次最大血量 10% 的傷害';
+ HD.dmage.s1.c=7;HD.dmage.s1.d='對 1 名敵人宣告，倒數 7 秒後血量只剩 1；對菁英怪改成直接扣最大血量 50%；對 BOSS 改成只造成 1 次最大血量 10% 的傷害';
  SK.dmage.s1=h=>{const t=needT(480);if(!t)return false;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});for(let s=0;s<7;s++)S0.sched.push({t:s,f:()=>{if(t.hp>0)addTxt(t.x,t.y-(t.d.h||60)-30,'死亡宣告 '+(7-s),'#9a7cff',1)}});
-  S0.sched.push({t:7,f:()=>{if(t.hp<=0)return;if(t.boss||t.mimV)dmgEnemy(t,t.mh*.1,{fixed:1,ignore:1});else{t.hp=1;t.hurt=.18;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});addTxt(t.x,t.y-100,'宣告成真！只剩 1 滴血','#9a7cff',1)}}})};
+  S0.sched.push({t:7,f:()=>{if(t.hp<=0)return;if(t.boss||t.mimV)dmgEnemy(t,t.mh*.1,{fixed:1,ignore:1});else if(t.el){dmgEnemy(t,t.mh*N9.DECL_EL,{fixed:1,ignore:1});addTxt(t.x,t.y-100,'宣告成真！','#9a7cff',1)}else{t.hp=1;t.hurt=.18;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});addTxt(t.x,t.y-100,'宣告成真！只剩 1 滴血','#9a7cff',1)}}})};
  /* 吸血：吸血鬼(天賦)；吸魔：幽魂暗狐(天賦) */
  if(HD.vamp)HD.vamp.tal+='；吸血：造成傷害的 20% 變成回復自己的血';
  N9.MP.forEach(k=>{if(HD[k])HD[k].tal+='；吸魔：普攻打中時能量 +0.5（每 '+N9.MP_CD+' 秒最多 1 次）'});
