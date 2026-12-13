@@ -44981,15 +44981,18 @@ function _showSummonHelp(){
     var _full = (_isSimpleSH && r.descC) ? r.descC : r.desc;   /* ★ v5.396.0 雙版說明 */
     _tiles.push({ pct:_ratePctTxt(r.pct), color:_color, label:r.label, short:(_SHORT[r.kind] || String(r.desc || '').split(/[;;。(（:]/)[0]), full:_full });
   });
+  /* ★ 老師 12-12「要」:說明裡的「1%」跟著實際機率算(裝備開放時是 0.8%),不再寫死 */
+  var _spotPct = '1%';
+  try{ SUMMON_RATES.forEach(function(r){ if(r.kind === 'spotlight_hero') _spotPct = _ratePctTxt(r.pct); }); }catch(_){}
   var _noteSpot = (_isSimpleSH
           ? ('🎊 <b style="color:#7dffd0;">當期最新英雄</b>:目前是 <b>' + _spotTxt + '</b>。'
-             + '他們<b>只會從這 1% 出現</b>,不會出現在上面的 SSR 那一格,所以很難抽到!'
+             + '他們<b>只會從這 ' + _spotPct + ' 出現</b>,不會出現在上面的 SSR 那一格,所以很難抽到!'
              + '想穩穩拿到,建議直接去挑戰中國古代關喔~'
              + '<br>👹 <b style="color:#ff9f9f;">大魔王本人抽不到</b>:大天狗、酒吞童子、玉藻前、法老王、埃及豔后、'
              + '牛魔王、呂布、蚩尤,還有諸葛亮,<b>召喚星空和隨機召喚卷都不會出現</b>。'
              + '要打贏他們才有機會收服,或是用<b>自選召喚卷</b>指名。')
-          : ('🎊 <b style="color:#7dffd0;">當期最新英雄(1% 專屬槽)</b>:本期名單為 <b>' + _spotTxt + '</b>。'
-             + '此名單成員<b>不會出現在上方的 SSR 稀有英雄那一格</b>,唯一的召喚管道就是這 1%,'
+          : ('🎊 <b style="color:#7dffd0;">當期最新英雄(' + _spotPct + ' 專屬槽)</b>:本期名單為 <b>' + _spotTxt + '</b>。'
+             + '此名單成員<b>不會出現在上方的 SSR 稀有英雄那一格</b>,唯一的召喚管道就是這 ' + _spotPct + ','
              + '因此命中率遠低於一般 SSR —— 這是刻意設計,鼓勵大家實際去挑戰新關卡取得。'
              + '名單會隨新關卡上線更換,舊成員屆時回歸一般 SSR 池。'
              + '<br>👹 <b style="color:#ff9f9f;">BOSS 同名英雄永不進隨機池</b>:大天狗、酒吞童子、玉藻前、法老王、'
@@ -48303,7 +48306,9 @@ function _lxpsSumCss(){
     '.t-SR{--rim:linear-gradient(170deg,#f6ecff 0%,#c79bff 28%,#8a52e6 60%,#e2ccff 82%,#5b2fb2 100%);--art:linear-gradient(180deg,#3a2470,#1d1442 72%,#120c2c);}',
     '.t-R{--rim:linear-gradient(170deg,#f2f8ff 0%,#a9d0f5 35%,#6c9fd6 70%,#cfe3fa 100%);--art:linear-gradient(180deg,#24406e,#15233f 72%,#0e172c);}',
     '.t-N{--rim:linear-gradient(170deg,#f5f7fb 0%,#c3ccdb 40%,#8d99ae 75%,#dde3ee 100%);--art:linear-gradient(180deg,#2c3650,#1a2134 72%,#111726);}',
-    '.lxsr2-in{position:absolute;inset:4px;clip-path:var(--cp);overflow:hidden;background:var(--art);}',
+    '.lxsr2-in{position:absolute;inset:4px;clip-path:var(--cp);overflow:hidden;background:var(--art);display:flex;flex-direction:column;}',
+    /* ★ 老師 12-12「十連抽結果…不要有任何圖片文字蓋到臉或其他文字或按鈕」:圖片區(.lxsr2-art)和名字牌(.lxsr2-ft)上下分開,名字牌是實心底,不再疊在圖上 */
+    '.lxsr2-art{position:relative;flex:1 1 0;min-height:0;overflow:hidden;}',
     '.lxsr2-row.one .lxsr2-in{inset:6px;}',
     '.lxsr2-c.k-item .lxsr2-in,.lxsr2-c.k-obj .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#eef3fb 0%,#dbe4f2 55%,#b9c6dc 100%);}',
     '.lxsr2-c.k-item.t-R .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#eef6ff 0%,#d3e6fb 55%,#a9c6ea 100%);}',
@@ -48311,15 +48316,17 @@ function _lxpsSumCss(){
     '.lxsr2-c.k-obj.t-UR .lxsr2-in,.lxsr2-c.k-item.t-UR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.98),rgba(255,255,255,0) 70%),linear-gradient(180deg,#fff0fb 0%,#e8e2ff 45%,#cfe9ff 100%);}',
     '.lxsr2-c.k-obj.t-SR .lxsr2-in,.lxsr2-c.k-item.t-SR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.96),rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6efff 0%,#e2d3fb 55%,#bfa4ea 100%);}',
     '.lxsr2-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}',
-    '.lxsr2-c.k-obj .lxsr2-img{inset:9% 6% 32% 6%;width:88%;height:59%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(40,50,80,.35));}',
-    '.lxsr2-emo{position:absolute;left:0;right:0;top:18%;height:42%;display:flex;align-items:center;justify-content:center;font-size:78px;line-height:1;filter:drop-shadow(0 6px 8px rgba(40,50,80,.35));}',
+    '.lxsr2-c.k-obj .lxsr2-img{inset:7% 6%;width:88%;height:86%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(40,50,80,.35));}',
+    '.lxsr2-emo{position:absolute;left:0;right:0;top:8%;height:84%;display:flex;align-items:center;justify-content:center;font-size:78px;line-height:1;filter:drop-shadow(0 6px 8px rgba(40,50,80,.35));}',
     '.lxsr2-row.one .lxsr2-emo{font-size:150px;}',
     '.lxsr2-tier{position:absolute;top:7.5%;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.8);}',
     '.lxsr2-row.one .lxsr2-tier{font-size:26px;top:6%;}',
     '.t-UR .lxsr2-tier{color:#fff;text-shadow:0 0 2px #50207a,0 0 8px #ff6bf0,0 0 14px #4fe3ff;}',
     '.t-SSR .lxsr2-tier{color:#ffe38a;text-shadow:0 0 2px #5a3000,0 0 8px #ff9a1f;}',
     '.t-SR .lxsr2-tier{color:#f0e0ff;text-shadow:0 0 2px #2a1060,0 0 8px #a46bff;}',
-    '.lxsr2-ft{position:absolute;left:0;right:0;bottom:0;padding:26px 4px 10px;text-align:center;background:linear-gradient(180deg,rgba(8,10,30,0) 0%,rgba(8,10,30,.72) 34%,rgba(8,10,30,.9) 100%);}',
+    '.lxsr2-ft{position:relative;flex:0 0 auto;padding:7px 4px 9px;text-align:center;background:linear-gradient(180deg,#1b1d4c,#0b0d28);border-top:2px solid rgba(255,255,255,.45);}',
+    '.t-R .lxsr2-ft{border-top-color:#6fbaff;}.t-SR .lxsr2-ft{border-top-color:#c79bff;}.t-SSR .lxsr2-ft{border-top-color:#ffc94a;}.t-UR .lxsr2-ft{border-top-color:#ff9af0;}',
+    '.lxsr2-row.one .lxsr2-ft{padding:10px 8px 14px;}',
     '.lxsr2-nm{font-size:18px;font-weight:800;color:#fff;line-height:1.15;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;}',
     '.lxsr2-row.one .lxsr2-nm{font-size:28px;}',
     '.lxsr2-qty{font-size:20px;font-weight:900;color:#ffe066;line-height:1.1;margin-top:2px;text-shadow:0 1px 3px #000;}',
@@ -48380,7 +48387,7 @@ function _lxpsSumCss(){
     '.lxsr2-c.k-gear.t-SR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.96),rgba(255,255,255,0) 70%),linear-gradient(180deg,#f6efff 0%,#e2d3fb 55%,#bfa4ea 100%);}',
     '.lxsr2-c.k-gear.t-SSR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,240,.98),rgba(255,250,220,0) 70%),linear-gradient(180deg,#fff8e4 0%,#f8e2b0 55%,#dfb56a 100%);}',
     '.lxsr2-c.k-gear.t-UR .lxsr2-in{background:radial-gradient(ellipse 80% 45% at 50% 40%,rgba(255,255,255,.98),rgba(255,255,255,0) 70%),linear-gradient(180deg,#fff0fb 0%,#e8e2ff 45%,#cfe9ff 100%);}',
-    '.lxsr2-c.k-gear .lxsr2-gimg{position:absolute;left:8%;right:8%;top:16%;height:46%;display:flex;align-items:center;justify-content:center;}',
+    '.lxsr2-c.k-gear .lxsr2-gimg{position:absolute;left:8%;right:8%;top:8%;height:84%;display:flex;align-items:center;justify-content:center;}',
     '.lxsr2-c.k-gear .lxsr2-gimg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(30,20,60,.35));}',
     '.lxsr2-c.k-gear .lxsr2-gimg span{font-size:56px;line-height:1;}',
     '.lxsr2-row.one .lxsr2-c.k-gear .lxsr2-gimg span{font-size:120px;}',
@@ -48391,7 +48398,18 @@ function _lxpsSumCss(){
     '.lxsr2-row.one .lxsr2-c.k-gear .lxsr2-tier{font-size:30px;}',
     /* ★ v5.772.0 老師 12-12「抽到角色的稀有度標籤太小了…有發光閃耀特效」→ 更正「放到名稱的左邊」:英雄/寵物卡的稀有度改成名字左邊的發光牌子(卡片頂端小字拿掉);只動 transform/opacity;流暢模式(body.lxps-lite)只留呼吸光＋掃光,系統「減少動態效果」全部靜止 */
     '.lxsr2-nm .lxsr2-rb{position:relative;display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin:-.12em .22em 0 0;padding:.02em .36em .06em .26em;font-size:1.35em;line-height:1.1;font-style:italic;font-weight:900;letter-spacing:.5px;color:#fff;overflow:hidden;border:1.5px solid #fff;border-radius:.42em;text-shadow:0 1.5px 0 var(--rk),0 0 4px rgba(0,0,0,.55);background:var(--rg);box-shadow:0 0 8px 1px var(--rw);animation:lxrbIn .42s cubic-bezier(.2,1.5,.4,1) calc(var(--d) + .3s) both;}',
-    '.lxsr2-nm.hasrb{-webkit-line-clamp:3;padding-top:.14em;}',
+    '.lxsr2-nm.hasrb{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;overflow:visible;padding-top:.1em;}',
+    '.lxsr2-nm.hasrb .lxsr2-rb{flex:0 0 auto;margin-top:0;}',
+    '.lxsr2-nt{min-width:0;white-space:nowrap;}.lxsr2-nm.wrap .lxsr2-nt{flex:0 1 auto;white-space:normal;word-break:break-all;text-align:left;line-height:1.12;}',
+    /* 手機橫向十連:卡片很窄、手機字又放大(index.html 手機總檢樣式把名字設成 29px) ⇒ 牌子放上面一行、名字在下面置中換行,不互相壓到 */
+    'body.lxps-phone-landscape .lxsr2-row:not(.one) .lxsr2-nm.hasrb{display:flex !important;flex-wrap:wrap !important;justify-content:center;align-items:center;row-gap:3px;overflow:visible !important;}',
+    'body.lxps-phone-landscape .lxsr2-row:not(.one) .lxsr2-nm.hasrb .lxsr2-rb{font-size:1em;margin:0;}',
+    'body.lxps-phone-landscape .lxsr2-row:not(.one) .lxsr2-nm.hasrb .lxsr2-nt{flex:0 0 100%;white-space:normal !important;text-align:center !important;overflow-wrap:anywhere;line-height:1.12;}',
+    /* 名字有「・」的:前半(稱號)縮成上面一行小字,牌子＋後半(本名)一行,不會從字中間斷開 */
+    '.lxsr2-pre{font-size:13px;font-weight:800;color:#d9dcff;line-height:1.2;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000;}',
+    '.lxsr2-row.one .lxsr2-pre{font-size:19px;}body.gc-tall .lxsr2-row:not(.one) .lxsr2-pre{font-size:16px;}',
+    /* 裝備/至寶也用同款牌子(老師 12-12「要」);中文字不斜體 */
+    '.lxsr2-rb.zh{font-style:normal;font-size:1.08em;letter-spacing:1px;padding:.08em .4em .1em;}',
     '.lxsr2-rb em{position:relative;z-index:1;font-style:inherit;}',
     '.lxsr2-rb::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 90% at 30% 25%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%);opacity:.3;animation:lxrbBr 1.8s ease-in-out calc(var(--d) + .8s) infinite alternate;}',
     '.lxsr2-rb .s{position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.95) 50%,transparent 85%);transform:translateX(-140%);animation:lxrbSw 2.6s ease-in-out calc(var(--d) + .9s) infinite;}',
@@ -48437,7 +48455,7 @@ function _lxpsSumCardHtml(r, i, n, single){
     var gImg = (gd && gd.img) ? ('./' + encodeURIComponent(gd.img) + '?v=1') : '';
     kind = 'gear';
     art = '<div class="lxsr2-gimg">' + (gImg ? '<img src="' + _lxpsSumEsc(gImg) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\';"><span style="display:none">' + gIco + '</span>' : '<span>' + gIco + '</span>') + '</div>';
-    if(gRar) chips += '<div class="lxsr2-gtag" style="--gc:' + gRar.color + '">' + gRar.name + '裝備</div>';
+    if(gRar) chips += '<div class="lxsr2-gtag" style="--gc:' + gRar.color + '">裝備</div>';
     if(gd && gd.n) nm = gd.n;
   }
   if(!nm) nm = String(r.name || '').replace(/\(.*?\)|（.*?）/g, '');
@@ -48448,19 +48466,25 @@ function _lxpsSumCardHtml(r, i, n, single){
   if(r._wished) chips += '<div class="lxsr2-chip wish">🌠 願望實現!</div>';
   var stars = '';
   try{ if(starKey && typeof window._rarSumStarsHtml === 'function') stars = window._rarSumStarsHtml(starKey, d + 0.55, false, true); }catch(_){}
-  var tierTxt = (r.kind === 'random_treasure') ? '至寶' : '';
+  var tierTxt = '';
   /* ★ v5.772.0 英雄/寵物:稀有度牌子放在名字左邊(老師更正「放到名稱的左邊」),卡片頂端那行小字不再出現 */
   var rbHtml = (isHero || r.kind === 'rare_pet') ? ('<span class="lxsr2-rb">' + (tier === 'UR' ? '<i class="g"></i>' : '') + '<i class="s"></i><em>' + tier + '</em>' + ((tier === 'UR' || tier === 'SSR') ? '<i class="k">✦</i>' : '') + '</span>') : '';
-  if(r.kind === 'gear'){ try{ var _gr2 = GEAR_RARITY[(GEAR_DB[r.gearItemId] || {}).r]; if(_gr2) tierTxt = _gr2.name; }catch(_){} }
+  /* ★ 裝備/至寶:原本卡片頂端的小字(稀有/史詩…、至寶)改成名字左邊同款發光牌子 */
+  var _zhTxt = (r.kind === 'random_treasure') ? '至寶' : '';
+  if(r.kind === 'gear'){ try{ var _gr2 = GEAR_RARITY[(GEAR_DB[r.gearItemId] || {}).r]; if(_gr2) _zhTxt = _gr2.name; }catch(_){} }
+  if(_zhTxt) rbHtml = '<span class="lxsr2-rb zh">' + (tier === 'UR' ? '<i class="g"></i>' : '') + '<i class="s"></i><em>' + _lxpsSumEsc(_zhTxt) + '</em>' + ((tier === 'UR' || tier === 'SSR') ? '<i class="k">✦</i>' : '') + '</span>';
+  var _pre = '', _main = nm;
+  if(rbHtml){ var _sp = String(nm).split(/\s*[・·‧•．.]\s*/); if(_sp.length === 2 && _sp[0] && _sp[1]){ _pre = _sp[0]; _main = _sp[1]; } }
   var fxOn = (isHero || r.kind === 'rare_pet') && (tier === 'UR' || tier === 'SSR' || tier === 'SR'), pts = '';
   var hold = isHero && (tier === 'UR' || tier === 'SSR' || tier === 'SR');   /* ★ v5.638.0 先只亮卡形亮光,最後逐張展示 */
   if(fxOn){ var np = single ? 20 : 11; for(var q = 0; q < np; q++){ var lft = -6 + Math.random() * 104, sz = (single ? 11 : 7) + Math.random() * (single ? 12 : 7);
     pts += '<i style="left:' + lft.toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--dx:' + ((Math.random() - 0.5) * 60).toFixed(0) + 'px;--du:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--dl:' + (Math.random() * 2).toFixed(2) + 's;bottom:' + (6 + Math.random() * 30).toFixed(0) + '%"></i>'; } }
   return '<div class="lxsr2-c t-' + tier + ' k-' + kind + (fxOn ? ' fx' : '') + (hold ? ' hold' : '') + '" data-i="' + i + '" style="--d:' + d.toFixed(2) + 's">'
     + '<div class="lxsr2-au"></div>'
-    + '<div class="lxsr2-fr"></div><div class="lxsr2-in">' + art
-    + (tierTxt ? '<div class="lxsr2-tier">' + tierTxt + '</div>' : '')
-    + '<div class="lxsr2-ft"><div class="lxsr2-nm' + (rbHtml ? ' hasrb' : '') + '">' + rbHtml + _lxpsSumEsc(nm) + '</div>'
+    + '<div class="lxsr2-fr"></div><div class="lxsr2-in"><div class="lxsr2-art">' + art
+    + (tierTxt ? '<div class="lxsr2-tier">' + tierTxt + '</div>' : '') + '</div>'
+    + '<div class="lxsr2-ft">' + (_pre ? '<div class="lxsr2-pre">' + _lxpsSumEsc(_pre) + '</div>' : '')
+    + (rbHtml ? '<div class="lxsr2-nm hasrb">' + rbHtml + '<span class="lxsr2-nt">' + _lxpsSumEsc(_main) + '</span></div>' : '<div class="lxsr2-nm">' + _lxpsSumEsc(nm) + '</div>')
     + (r.qty > 1 ? '<div class="lxsr2-qty">×' + r.qty + '</div>' : '')
     + stars + chips + '</div><div class="lxsr2-sw"></div></div>' + (pts ? '<div class="lxsr2-pt">' + pts + '</div>' : '') + (hold ? '<div class="lxsr2-gl"><s></s><s></s><i></i><b></b></div>' : '') + '<div class="lxsr2-bk"></div></div>';
 }
@@ -48471,15 +48495,17 @@ function _lxpsSumFitNames(root){
     var L = (root || document).querySelectorAll('.lxsr2-nm.hasrb');
     Array.prototype.forEach.call(L, function(el){
       try{
-        el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.display = '';
-        var base = parseFloat(getComputedStyle(el).fontSize) || 18, txt = (el.textContent || '').replace(/^(UR|SSR|SR|R|N)✦?/, ''), k = 1;
-        if(txt.length <= 5){
-          el.style.display = 'block'; el.style.whiteSpace = 'nowrap';
-          while(el.scrollWidth > el.clientWidth + 1 && k > 0.7){ k -= 0.05; el.style.fontSize = (base * k).toFixed(1) + 'px'; }
-          if(el.scrollWidth <= el.clientWidth + 1) return;
-          el.style.display = ''; el.style.whiteSpace = ''; el.style.fontSize = ''; k = 1;
+        var nt = el.querySelector('.lxsr2-nt'); if(!nt) return;
+        nt.style.fontSize = ''; el.classList.remove('wrap');
+        var base = parseFloat(getComputedStyle(nt).fontSize) || 18, k = 1;
+        /* 牌子不縮,只縮名字;縮到 78% 還放不下就換成兩行(都在名字牌裡,不會壓到圖) */
+        while(el.scrollWidth > el.clientWidth + 1 && k > 0.78){ k -= 0.04; nt.style.fontSize = (base * k).toFixed(1) + 'px'; }
+        if(el.scrollWidth > el.clientWidth + 1){   /* 還放不下 ⇒ 名字在牌子右邊排成兩行(字回到 86% 再縮,最小 60%) */
+          el.classList.add('wrap'); k = 0.86; nt.style.fontSize = (base * k).toFixed(1) + 'px';
+          while((nt.getBoundingClientRect().height > base * k * 2.5 * (el.getBoundingClientRect().width / Math.max(1, el.offsetWidth)) || el.scrollWidth > el.clientWidth + 1) && k > 0.6){ k -= 0.04; nt.style.fontSize = (base * k).toFixed(1) + 'px'; }
         }
-        while(el.scrollHeight > el.clientHeight + base * k * 0.3 && k > 0.62){ k -= 0.05; el.style.fontSize = (base * k).toFixed(1) + 'px'; }
+        var pre = el.previousElementSibling;
+        if(pre && pre.classList && pre.classList.contains('lxsr2-pre')){ pre.style.fontSize = ''; var pb = parseFloat(getComputedStyle(pre).fontSize) || 13, pk = 1; while(pre.scrollWidth > pre.clientWidth + 1 && pk > 0.6){ pk -= 0.05; pre.style.fontSize = (pb * pk).toFixed(1) + 'px'; } }
       }catch(_){}
     });
   }catch(_){}
@@ -48830,7 +48856,8 @@ function _lxpsSumNewArrivalsPanels(items){
       /* 寬螢幕(手機橫放/iPad/電腦):左立繪右文字 */
       '#lxhg-ov{--mx:27%;--md:min(78vh,46vw);--px:0%;--pw:54%;--ph:97%;}',
       '#lxhg-ov .info{left:50%;right:3%;top:5%;bottom:calc(var(--fs) * 4.6);justify-content:center;}',
-      '#lxhg-ov .ghost{left:46%;right:0;top:0;height:72%;}',
+      '#lxhg-ov .ghost{left:46%;right:0;top:0;height:72%;display:none !important;}',   /* ★ 老師 12-12「不要有任何圖片文字蓋到臉」:文字後面那張淡淡的大頭不再顯示 */
+      '#lxhg-ov .info.fitsc{justify-content:flex-start !important;overflow-y:auto;scrollbar-width:none;}#lxhg-ov .info.fitsc::-webkit-scrollbar{display:none;}',
       /* 直立手機:上立繪下文字 */
       '@media (max-aspect-ratio: 1/1){',
       '  #lxhg-ov{--mx:50%;--md:min(62vw,40vh);--px:0%;--pw:100%;--ph:46%;--fs:clamp(14px,3.9vw,20px);}',
@@ -48984,6 +49011,16 @@ function _lxpsSumNewArrivalsPanels(items){
     var tall = W.innerWidth <= W.innerHeight; if(tall) ov.classList.add('tall');
     /* ★ v5.772.0 名字太長(牌子＋名字超過這一列)⇒ 只縮名字的字,縮到剛好放進一列;最小縮到 45% */
     try{ var nmr = ov.querySelector('.nmr'), nmE = nmr && nmr.querySelector('.nm'); if(nmE){ var fitNm = function(){ try{ nmE.style.fontSize = ''; var need = nmr.scrollWidth, have = nmr.clientWidth; if(have > 0 && need > have + 1){ var rbW = nmr.querySelector('.rbx').offsetWidth + parseFloat(getComputedStyle(nmr).columnGap || 0); var k = Math.max(.45, (have - rbW - 10) / Math.max(1, need - rbW)); nmE.style.fontSize = (parseFloat(getComputedStyle(nmE).fontSize) * k).toFixed(1) + 'px'; } }catch(_){} }; fitNm(); setTimeout(fitNm, 400); } }catch(_){}
+    /* ★ 老師 12-12:說明＋四個技能框太高時(手機橫放最明顯)會往下壓到「獲得角色／確認」⇒ 只縮右邊說明區的字(最小 11px),還是放不下就改成說明區自己可以滑,永遠不壓按鈕 */
+    try{ var infE = ov.querySelector('.info'); if(infE){ var fitInfo = function(){ try{
+      infE.style.removeProperty('--fs'); infE.classList.remove('fitsc');
+      var pr = document.createElement('i'); pr.style.cssText = 'position:absolute;visibility:hidden;font-size:var(--fs);'; infE.appendChild(pr); var base = parseFloat(getComputedStyle(pr).fontSize) || 16; pr.remove();
+      var need = function(){ var f = infE.firstElementChild, l = infE.lastElementChild; if(!f || !l) return 0; return l.getBoundingClientRect().bottom - f.getBoundingClientRect().top; };
+      var have = infE.getBoundingClientRect().height, k = 1, kmin = Math.max(0.68, 11 / base);
+      while(have > 0 && need() > have + 1 && k > kmin){ k = Math.max(kmin, k - 0.04); infE.style.setProperty('--fs', (base * k).toFixed(2) + 'px'); }
+      if(have > 0 && need() > have + 1) infE.classList.add('fitsc');
+      try{ if(typeof fitNm === 'function') fitNm(); }catch(_){}
+    }catch(_){} }; fitInfo(); setTimeout(fitInfo, 420); setTimeout(fitInfo, 1200); } }catch(_){}
     var col = d.rar === 'UR' ? ['#ff5ea8', '#ffd24a', '#5be37d', '#33d6ff', '#a07bff', '#ffffff'] : ['#ffffff', c.a, c.c, c.b];
     var stopFx = fxCanvas(ov.querySelector('canvas'), ov, col);
     try{ var ce = ov.querySelector('.cardf img'); if(ce) ce.onerror = function(){ var f = ce.parentNode; if(f) f.outerHTML = '<div class="emo">' + esc(d.emo || '🌟') + '</div>'; }; }catch(_){}
