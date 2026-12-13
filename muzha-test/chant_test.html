@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>詠唱法術放完音效・試聽（試玩版）</title>
+<style>
+body{margin:0;padding:18px 22px 60px;background:#10172a;color:#f3f0e6;font:18px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+h1{font-size:26px;margin:0 0 4px;color:#ffd54a}h2{font-size:21px;margin:22px 0 8px;color:#9fe0ff;border-left:5px solid #ffd54a;padding-left:10px}
+p{margin:4px 0;color:#cdd3e6}small{color:#9aa3bd}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+button{font:inherit;font-weight:800;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid #f2b632;background:#fff7df;color:#3a2600;cursor:pointer}
+button:hover{background:#ffe98a}button.old{background:#ffe1dc;border-color:#c0392b;color:#7a1410}
+button.sk{font-weight:600;background:#1e2a4a;color:#f3f0e6;border-color:#4a5d8f;min-height:44px}button.sk:hover{background:#2c3d6b}
+#st{position:sticky;top:0;background:#10172a;padding:8px 0;font-weight:700;color:#7dff8a;z-index:2}
+iframe{position:fixed;right:8px;bottom:8px;width:240px;height:135px;border:2px solid #4a5d8f;border-radius:8px;opacity:.5;pointer-events:none}
+</style></head><body>
+<h1>🎵 詠唱法術「放完」的音效・試聽</h1>
+<p>點按鈕就會播那一類唸完時的聲音。小／中／終極三種大小，聲音的分量不一樣。<small>（右下角是遊戲本體，聲音由它播放；請等「可以試聽了」出現。）</small></p>
+<div id="st">載入中…</div>
+<div id="cats"></div>
+<h2>每一招實際會播哪一類（點招式名稱試聽）</h2>
+<div id="sks"></div>
+<iframe id="g" src="game.html"></iframe>
+<script>
+var CAT=[['heal','🌿 治療／復活','閃亮光輝、往上的鈴聲；不放爆炸、不放低音重擊'],['buff','✨ 祝福與增益','往上的四個音'],['shield','🛡 護盾與減傷','厚實的防護聲'],['summon','🐾 召喚','出現的風聲＋登場音'],['ctrl','🌀 控制與減益','往下滑的怪異音'],
+ ['atk:fire','🔥 攻擊・火','震撼低音＋爆炸'],['atk:thunder','⚡ 攻擊・雷','震撼低音＋雷擊'],['atk:water','💧 攻擊・水／冰','震撼低音＋水聲'],['atk:wind','🍃 攻擊・風','震撼低音＋風切聲'],['atk:earth','🪨 攻擊・草／土','震撼低音＋重擊'],['atk:light','🌟 攻擊・光','震撼低音＋清亮和弦'],['atk:dark','🌑 攻擊・暗','震撼低音＋低沉暗音']];
+var NM={heal:'治療／復活',buff:'祝福增益',shield:'護盾減傷',summon:'召喚',ctrl:'控制減益',atk:'攻擊'},EL={fire:'火',thunder:'雷',water:'水',ice:'冰',wind:'風',earth:'土',grass:'草',light:'光',dark:'暗'},TN=['','小','中','終極'];
+function M(){try{return document.getElementById('g').contentWindow.__mz}catch(e){return null}}
+function play(v,T,rev){var m=M();if(!m||!m.chvTest){say('遊戲還沒載好，再等一下');return}var plus=v.slice(-1)==='+';if(plus)v=v.slice(0,-1);var a=v.split(':');m.chvTest(a[0],a[1],T,{plus:plus,rev:rev?1:0});say('▶ '+(NM[a[0]]||a[0])+(a[1]?'・'+(EL[a[1]]||a[1]):'')+(plus?'＋全隊治療':'')+'（'+TN[T]+'）')}
+function say(t){document.getElementById('st').textContent=t}
+var h='';CAT.forEach(function(c){h+='<h2>'+c[1]+'</h2><p>'+c[2]+'</p><div class="row">'+[1,2,3].map(function(T){return '<button onclick="play(\''+c[0]+'\','+T+')">'+TN[T]+'法術</button>'}).join('')+(c[0]==='heal'?'<button onclick="play(\'heal\',2,1)">中法術＋救回隊友</button>':'')+'</div>'});
+h+='<h2>🔁 對照：改之前（每一招都是這個聲音）</h2><div class="row">'+[1,2,3].map(function(T){return '<button class="old" onclick="var m=M();if(m)m.chvTest(\'old\',\'\','+T+');say(\'▶ 改之前的爆炸音（'+TN[T]+'）\')">'+TN[T]+'法術（舊）</button>'}).join('')+'</div>';
+document.getElementById('cats').innerHTML=h;
+var tm=setInterval(function(){var m=M(),w=document.getElementById('g').contentWindow;if(!m||!m.CHV_KIND||!w.__mzLab)return;clearInterval(tm);say('✅ 可以試聽了');var L=w.__mzLab,g={};
+ L.HKEYS.forEach(function(k){['s1','s2','bu'].forEach(function(s){var sk=L.HD[k][s];if(!sk||sk.p||!L.CHANT_SK.has(sk.n))return;var v=m.CHV_KIND[sk.n]||m.chvAuto({k:k,d:L.HD[k]},s),key=v.replace('+','').split(':')[0];(g[key]=g[key]||{})[sk.n]={v:v,T:L.chTier(sk.n),h:L.HD[k].n,rev:/救回|復活/.test(sk.d)}})});
+ var o='';['heal','buff','shield','summon','ctrl','atk'].forEach(function(k){if(!g[k])return;o+='<p><b>'+NM[k]+'</b>（'+Object.keys(g[k]).length+' 招）</p><div class="row">'+Object.keys(g[k]).map(function(n){var x=g[k][n];return '<button class="sk" onclick="play(\''+x.v+'\','+x.T+','+(x.rev&&k==='heal'?1:0)+')">'+n+'<small>　'+x.h+'・'+TN[x.T]+'</small></button>'}).join('')+'</div>'});
+ document.getElementById('sks').innerHTML=o},500);
+</script></body></html>
