@@ -2491,22 +2491,39 @@ const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 const MZ_NAME={};for(const n in MZ_READY)MZ_NAME[MZ_READY[n]]=n;
 const ALLH=["喚龍使‧蜜鶴林", "熔岩巨人", "炎火超少女", "幽魂暗狐", "麻吉喵‧Nico", "貓人族長", "拘留者", "御雲使‧沐雲雪", "科學發明家", "電腦老師", "鐵匠", "偵探", "煉丹小藥童", "魔術師", "聖冥法師", "大刀勇士", "劍士", "祭司", "聖騎士", "火法師", "冰法師", "雷法師", "光法師", "暗法師", "神射手", "神偷", "刺客", "守衛", "吟遊詩人", "舞者", "警長", "煉金術師", "武鬥家", "軍師", "占星師", "大力士", "凡人", "木靈使", "機械師", "動物學家", "武士", "陰陽師", "吸血鬼", "學者", "時空法師", "小力", "籃球隊員", "直笛團員", "田徑隊員", "幼兒園小孩", "電腦繪圖師", "程式設計師", "弦樂團員", "小劇團員", "巫女", "窮奇", "科技生化人", "鋁合金暴龍", "超鬼神王", "雙星姊妹", "暗魔將·血", "死靈法師", "布奶鳥獸", "炸彈客", "紅色玩家", "地府酋長", "救醫馬", "水狐", "米鈴", "學霸(轉學生)", "維京海盜船長", "天神宙斯", "武器精靈", "神槍手", "火柴人", "青炎龍王", "鳳凰", "操偶師", "菇女", "小丑", "美人魚‧角角", "火爆女", "幽幽", "網路駭客", "風術士", "我的豚豚", "機關王雙人組", "雅典娜", "阿蘇火山龍王", "藝天使．克雷爾", "死神", "魔劍姬‧伊莉雅", "主神奧汀", "究極神兵", "天照大神", "月讀大神", "地獄將軍", "魔界花使‧朱玥", "小鬼貓與兔", "寶箱怪", "小惡魔", "行走的二宮尊德像", "座敷童子", "聖甲蟲", "貔貅", "哪吒", "孫悟空", "關羽", "姜子牙", "諸葛亮", "牡羊星神", "金牛星神", "雙子星神", "巨蟹星神", "獅子星神", "處女星神", "天秤星神", "天蠍星神", "射手星神", "摩羯星神", "水瓶星神", "雙魚星神", "楊戩", "劉備", "張飛", "趙雲", "唐三藏", "豬八戒", "沙悟淨", "射日勇士・瓦旦", "玉山取火獵人・比勇", "海岸守護勇士・馬耀", "五年祭刺球手・拉瓦斯", "鬼湖百合公主・巴冷", "拼板舟飛魚勇士・希瑪拉歐", "魔法少女", "偶像歌手", "點心師傅", "漫畫家", "美容師", "主廚", "太空人", "媽祖", "鄭成功"];
 let OWN=null; /* 玩家擁有的英雄（主遊戲名）；null＝試玩模式，全部當作擁有 */
-function loadOwn(){OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON)OWN=mztOwn()}
+function loadOwn(){if(!loadOwn._f){loadOwn._f=1;try{tcfgFetch()}catch(e){}}OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON)OWN=mztOwn()}
 /* ===== ★ 12-13 老師(試玩版)英雄解鎖：一開始開放全部 R、SR(主角不開放)；每打贏一場 BOSS 送 4 張「SSR 英雄自選卷」，自己挑 SSR 解鎖；全部 SSR 都解鎖後，自選卷才可以換 UR。
    記錄只存在玩家這台裝置(localStorage「mzt_save」，實際鍵有 mzT_ 前綴)：{v:1,own:[解鎖的英雄名],tk:自選卷張數,boss:打贏 BOSS 次數}。存英雄「名字」不存圖；以後正式版要繼承就讀這一筆。 */
 const MZT_ON=MZTEST&&!!window.MZT_RAR&&!(()=>{try{return parent!==window&&!!parent._mzBridge}catch(e){return false}})();   /* 試玩版＋免登入才啟用 */let MZT=null;
 function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_save')||'null')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:1,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0)};return MZT}
 function mztStore(){try{localStorage.setItem('mzt_save',JSON.stringify(MZT))}catch(e){}}
 function mztRar(n){return (window.MZT_RAR||{})[n]||'SR'}
-function mztOwn(){const s=mztLoad(),o=[];for(const n in MZ_READY){const r=mztRar(n);if(r==='R'||r==='SR'||((r==='SSR'||r==='UR')&&s.own.includes(n)))o.push(n)}return o}
-function mztLeft(r){let c=0;for(const n in MZ_READY)if(mztRar(n)===r&&!mztLoad().own.includes(n))c++;return c}
-function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!n||s.own.includes(n)||s.tk<1)return false;if(r!=='SSR'&&!(r==='UR'&&mztLeft('SSR')===0))return false;s.tk--;s.own.push(n);mztStore();loadOwn();try{advSfx('sfx-level-up',.7)}catch(e){}toast('🎉 解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
-function mztBossWin(){if(!MZT_ON)return;const s=mztLoad();s.tk+=4;s.boss++;mztStore();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 4 張「SSR 英雄自選卷」（現在有 '+s.tk+' 張），到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
+/* ===== ★ 12-13 老師：GM 試玩設定(GM 視窗「🧪 試玩設定」分頁，存在雲端設定區 mzCfg/trial，公開可讀、只有 GM 能寫)。
+   all 全部開放／sr 全部 R＋SR／ssr 全部 SSR／ur 全部 UR／init4 初始 4 隻／pick 逐個勾選(英雄名用逗號隔開)：有打開的合起來就是開放名單。
+   tk 打贏 BOSS 送 4 張 SSR 自選卷，並保留玩家自己解鎖的名單／keep 讓玩家把身上的裝備和道具帶回個人倉庫。
+   讀不到雲端(還沒設定、沒網路)就用上次讀到的；從來沒讀到過就用下面的預設值。 */
+const TCFG_DEF={all:false,sr:true,ssr:false,ur:false,init4:false,pick:'',tk:true,keep:true};let TCFG=null,TCFG_PICK=null;
+const TCFG_URL='https://lxpsgame-default-rtdb.asia-southeast1.firebasedatabase.app/mzCfg/trial.json';
+function tcfgClean(o){const c=Object.assign({},TCFG_DEF);if(o&&typeof o==='object')for(const k in TCFG_DEF){if(typeof o[k]===typeof TCFG_DEF[k])c[k]=o[k]}c.pick=String(c.pick).slice(0,3000);return c}
+function tcfg(){if(!TCFG){let s=null;try{s=JSON.parse(localStorage.getItem('mzt_cfg')||'null')}catch(e){}TCFG=tcfgClean(s);TCFG_PICK=null}return TCFG}
+function tcfgSet(o){TCFG=tcfgClean(o);TCFG_PICK=null;try{localStorage.setItem('mzt_cfg',JSON.stringify(TCFG))}catch(e){}try{if(typeof OWN!=='undefined'){loadOwn();fixTeam();if($('form')&&$('form').style.display!=='none'&&typeof fmDraw==='function')fmDraw()}}catch(e){}}
+function tcfgFetch(){if(!MZT_ON)return;try{const loc=/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  (loc?fetch('/__db',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'get',path:'mzCfg/trial',auth:null})}).then(r=>r.json()).then(r=>r&&r.ok?r.val:undefined):fetch(TCFG_URL,{cache:'no-store'}).then(r=>r.ok?r.json():undefined))
+   .then(v=>{if(v&&typeof v==='object')tcfgSet(v)}).catch(()=>{})}catch(e){}}
+const MZT_INIT4=['sword','bball','flute','track'];
+/* 老師(GM)有沒有開放這位英雄 */
+function mztOpen(n){const r=mztRar(n),c=tcfg();if(r==='X')return false;if(c.all)return true;if(c.sr&&(r==='R'||r==='SR'))return true;if(c.ssr&&r==='SSR')return true;if(c.ur&&r==='UR')return true;
+ if(c.init4&&MZT_INIT4.some(k=>MZ_NAME[k]===n))return true;if(!TCFG_PICK)TCFG_PICK=new Set(c.pick.split(',').filter(Boolean));return TCFG_PICK.has(n)}
+function mztOwn(){const s=mztLoad(),c=tcfg(),o=[];for(const n in MZ_READY){if(mztOpen(n)||(c.tk&&mztRar(n)!=='X'&&s.own.includes(n)))o.push(n)}if(!o.length)MZT_INIT4.forEach(k=>{if(MZ_NAME[k])o.push(MZ_NAME[k])});return o}
+function mztLeft(r){let c=0;for(const n in MZ_READY)if(mztRar(n)===r&&!mztOpen(n)&&!mztLoad().own.includes(n))c++;return c}
+function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!tcfg().tk||!n||s.own.includes(n)||s.tk<1)return false;if(r!=='SSR'&&!(r==='UR'&&mztLeft('SSR')===0))return false;s.tk--;s.own.push(n);mztStore();loadOwn();try{advSfx('sfx-level-up',.7)}catch(e){}toast('🎉 解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
+function mztBossWin(){if(!MZT_ON||!tcfg().tk)return;const s=mztLoad();s.tk+=4;s.boss++;mztStore();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 4 張「SSR 英雄自選卷」（現在有 '+s.tk+' 張），到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
 function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
- const s=mztLoad(),L=mztLeft('SSR');bar.textContent='🎟 SSR 自選卷 '+s.tk+' 張　SSR 還有 '+L+' 位沒解鎖';
+ const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.textContent=TK?'🎟 SSR 自選卷 '+s.tk+' 張　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
  const k=fmFocus;if(!k||canUse(k))return;const n=MZ_NAME[k],r=mztRar(n);let h='';
- if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，就能用自選卷換 UR（還差 '+L+' 位 SSR）';else if(s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 4 張「SSR 英雄自選卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張自選卷解鎖這位 '+r+' 英雄（你有 '+s.tk+' 張）</button>';
+ if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，就能用自選卷換 UR（還差 '+L+' 位 SSR）';else if(s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 4 張「SSR 英雄自選卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張自選卷解鎖這位 '+r+' 英雄（你有 '+s.tk+' 張）</button>';
  const d=document.createElement('div');d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5';d.innerHTML=h;box.style.position='relative';box.appendChild(d);const b=$('mztU');if(b)b.onclick=()=>{if(mztUnlock(k))fmDraw()}}
+window.__mzT={own:()=>{loadOwn();return (OWN||[]).slice()},ready:()=>Object.keys(MZ_READY),name:k=>MZ_NAME[k],keys:()=>HKEYS.slice(),cfg:()=>tcfg(),reset:()=>{TCFG=null;MZT=null}};   /* 測試與除錯用的查詢口(只讀) */
 function owns(n){return OWN===null||OWN.includes(n)}
 function canUse(k){return HKEYS.includes(k)&&owns(MZ_NAME[k])}
 function fixTeam(){teamK=teamK.filter(canUse).slice(0,4);if(!teamK.length){const f=HKEYS.find(canUse);if(f)teamK=[f]}if(!teamK.includes(leader))leader=teamK[0]||'sword'}

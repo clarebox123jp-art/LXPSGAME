@@ -66,7 +66,7 @@ tr.bad input[type=number]{background:#ffd0c8;border-color:#b3261e}
 
 <div class="win" id="winGm" hidden>
  <div class="tabs">
-  <button data-t="net" class="on">🌐 連線設定</button><button data-t="log">🕘 改動紀錄</button>
+  <button data-t="net" class="on">🌐 連線設定</button><button data-t="tri">🧪 試玩設定</button><button data-t="log">🕘 改動紀錄</button>
   <button disabled title="之後的階段開放">⚙ 難度設定</button><button disabled title="之後的階段開放">📊 流量與費用</button><button disabled title="之後的階段開放">📜 遊玩紀錄</button><button disabled title="之後的階段開放">🎁 送禮</button>
   <span class="who">GM 已登入　<button class="b w" id="bOut2" style="padding:1px 8px;font-size:12px">登出</button></span>
  </div>
@@ -83,6 +83,22 @@ tr.bad input[type=number]{background:#ffd0c8;border-color:#b3261e}
    <div class="r" id="roomNote" style="margin-top:4px"></div>
   </div>
  </div>
+ <div class="body" id="tabTri" hidden>
+  <div class="ok" id="triOk" hidden></div><div class="err" id="triErr" hidden></div>
+  <div class="box"><h3>開放哪些英雄</h3>
+   <div class="r" style="margin-bottom:6px">有打開的項目<b>合起來</b>就是學生能用的英雄。全部都關、也沒有勾任何一位時，會自動給初始 4 隻。主角試玩版不開放。</div>
+   <table><tbody id="triRows"></tbody></table>
+  </div>
+  <div class="box"><h3>逐個勾選 <span class="r" id="triPickN"></span></h3>
+   <div class="r" style="margin-bottom:6px">只列出迷宮已經做好的英雄。這裡勾的會<b>額外</b>開放（上面的整批開關已經包含的不用再勾）。
+    <button class="b w" id="triPickNone" style="padding:1px 8px;font-size:12px">全部取消</button></div>
+   <div id="triPick"></div>
+  </div>
+  <div class="box"><h3>獎勵與保存</h3><table><tbody id="triRows2"></tbody></table>
+   <div class="foot" style="margin-top:8px"><span id="triCh" class="r"></span>　<button class="b w" id="triDef">還原預設</button> <button class="b w" id="triUndo">取消修改</button> <button class="b" id="triApply">套用</button>
+    <div class="r">套用後，學生下次打開試玩版（或重新整理）就會生效；讀不到雲端的學生會沿用他上次讀到的設定。</div></div>
+  </div>
+ </div>
  <div class="body" id="tabLog" hidden>
   <div class="box"><h3>改動紀錄（最近 50 筆）</h3>
    <table><thead><tr><th>時間</th><th>項目</th><th>改之前</th><th>改之後</th></tr></thead><tbody id="logRows"></tbody></table>
@@ -90,6 +106,7 @@ tr.bad input[type=number]{background:#ffd0c8;border-color:#b3261e}
  </div>
 </div>
 
+<script src="mzt_data.js"></script><script src="../muzha/mz_ready.js"></script><script src="../muzha/mz_ready_test.js"></script>
 <script src="mp_core.js"></script>
 <script>
 (function(){
@@ -159,16 +176,47 @@ function renderLog(v){var a=Object.keys(v||{}).map(function(k){return v[k]}).sor
   $('logRows').innerHTML=a.map(function(e){var d=new Date(e.t),p=function(n){return (n<10?'0':'')+n};
     return '<tr><td>'+(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+'</td><td>'+esc(e.k)+'</td><td>'+esc(e.a)+'</td><td><b>'+esc(e.b)+'</b></td></tr>'}).join('')||'<tr><td colspan="4" class="d">還沒有紀錄</td></tr>'}
 
-function startGm(){hasCloud=false;cloud=N.netDefaults();edit=N.netDefaults();render();
+/* ---------- 試玩設定（開放英雄、自選卷、個人倉庫） ---------- */
+var TRI=[{k:'all',n:'全部開放',tip:'迷宮做好的英雄全部能用（R、SR、SSR、UR）',def:false,g:1},{k:'sr',n:'全部 SR（含 R）',def:true,g:1},{k:'ssr',n:'全部 SSR',def:false,g:1},{k:'ur',n:'全部 UR',def:false,g:1},{k:'init4',n:'初始 4 隻',tip:'劍士、籃球隊員、直笛團員、田徑隊員',def:false,g:1},
+ {k:'tk',n:'打贏 BOSS 送 4 張「SSR 自選召喚卷」，並保留學生自己解鎖的名單',tip:'關掉＝不送卷，學生之前用卷解鎖的英雄也暫時不能用（名單不會刪，再打開就回來）',def:true,g:2},
+ {k:'keep',n:'讓學生把身上的裝備和道具帶回個人倉庫',tip:'關掉＝探險結束後裝備和道具不保留',def:true,g:2}];
+var triCloud={},triEdit={},triBusy=false,READY=(function(){var o={},a=window.MZ_READY_LIST||{},b=window.MZ_READY_TEST_LIST||{},k;for(k in a)o[k]=1;for(k in b)o[k]=1;return Object.keys(o).filter(function(n){return (window.MZT_RAR||{})[n]!=='X'})})();
+function triDef(){var o={pick:''};TRI.forEach(function(f){o[f.k]=f.def});return o}
+function triClean(s){var o=triDef();s=s||{};TRI.forEach(function(f){if(typeof s[f.k]==='boolean')o[f.k]=s[f.k]});if(typeof s.pick==='string')o.pick=s.pick;return o}
+function triChanged(){return TRI.filter(function(f){return triEdit[f.k]!==triCloud[f.k]}).map(function(f){return {n:f.n.slice(0,24),a:triCloud[f.k]?'開':'關',b:triEdit[f.k]?'開':'關'}}).concat(triEdit.pick!==triCloud.pick?[{n:'逐個勾選的英雄',a:(triCloud.pick||'（沒有）').slice(0,190),b:(triEdit.pick||'（沒有）').slice(0,190)}]:[])}
+function triMsg(id,s){$('triOk').hidden=$('triErr').hidden=true;if(id){$(id).textContent=s;$(id).hidden=false}}
+function triMark(){var n=triChanged().length;$('triCh').textContent=n?'已改 '+n+' 項':'沒有修改';$('triApply').disabled=triBusy||!n;$('triUndo').disabled=triBusy||!n;
+  var set=triEdit.pick.split(',').filter(Boolean);$('triPickN').textContent='（勾了 '+set.length+' 位）'}
+function triRender(){var row=function(f){return '<tr><td>'+esc(f.n)+(f.tip?'<div class="r">'+esc(f.tip)+'</div>':'')+'</td><td style="width:70px"><label class="sw"><input type="checkbox" id="tri_'+f.k+'"'+(triEdit[f.k]?' checked':'')+'><i></i></label></td></tr>'};
+  $('triRows').innerHTML=TRI.filter(function(f){return f.g===1}).map(row).join('');$('triRows2').innerHTML=TRI.filter(function(f){return f.g===2}).map(row).join('');
+  TRI.forEach(function(f){$('tri_'+f.k).onchange=function(){triEdit[f.k]=$('tri_'+f.k).checked;triMsg();triMark()}});
+  var set={};triEdit.pick.split(',').forEach(function(n){if(n)set[n]=1});
+  $('triPick').innerHTML=['R','SR','SSR','UR'].map(function(r){var a=READY.filter(function(n){return ((window.MZT_RAR||{})[n]||'SR')===r});if(!a.length)return '';
+    return '<div style="margin:4px 0"><b>'+r+'（'+a.length+' 位）</b> <button class="b w" data-allr="'+r+'" style="padding:0 8px;font-size:12px">這一排全勾</button><br>'+a.map(function(n){return '<label style="display:inline-block;margin:2px 10px 2px 0;white-space:nowrap"><input type="checkbox" data-h="'+esc(n)+'"'+(set[n]?' checked':'')+'> '+esc(n)+'</label>'}).join('')+'</div>'}).join('');
+  var sync=function(){triEdit.pick=[].filter.call($('triPick').querySelectorAll('[data-h]'),function(c){return c.checked}).map(function(c){return c.getAttribute('data-h')}).join(',');triMsg();triMark()};
+  [].forEach.call($('triPick').querySelectorAll('[data-h]'),function(c){c.onchange=sync});
+  [].forEach.call($('triPick').querySelectorAll('[data-allr]'),function(b){b.onclick=function(){var r=b.getAttribute('data-allr');[].forEach.call($('triPick').querySelectorAll('[data-h]'),function(c){if(((window.MZT_RAR||{})[c.getAttribute('data-h')]||'SR')===r)c.checked=true});sync()}});
+  triMark()}
+function triLoad(c){var dirty=triChanged().length>0&&Object.keys(triCloud).length>0;triCloud=triClean(c&&c.trial);if(!dirty){triEdit=JSON.parse(JSON.stringify(triCloud));triRender()}else triMark()}
+$('triPickNone').onclick=function(){triEdit.pick='';triRender()};
+$('triDef').onclick=function(){triEdit=triDef();triMsg();triRender()};
+$('triUndo').onclick=function(){triEdit=JSON.parse(JSON.stringify(triCloud));triMsg();triRender()};
+$('triApply').onclick=function(){if(triBusy)return;var ch=triChanged(),u=N.user(),up={};if(!ch.length)return;
+  up['mzCfg/trial']=JSON.parse(JSON.stringify(triEdit));up['mzCfg/ver']=cloudVer+1;up['mzCfg/at']=N.ts();
+  ch.forEach(function(f){up['mzCfgLog/'+N.newId()]={t:N.ts(),by:u.uid,k:'試玩：'+f.n,a:f.a,b:f.b}});
+  triBusy=true;triMark();N.update(up).then(function(){triBusy=false;triMark();triMsg('triOk','已套用（'+ch.length+' 項）。學生重新打開試玩版就會生效。')},
+    function(e){triBusy=false;triMark();triMsg('triErr','沒有寫入成功：'+(/PERMISSION|VALIDATE/i.test(String(e&&e.message||e))?'被雲端規則擋下（不是 GM，或別的視窗剛改過設定，請重新整理）':(e&&e.message||e)))})};
+
+function startGm(){triCloud={};triEdit=triDef();triRender();offs.push(N.on('mzCfg',triLoad,function(){}));hasCloud=false;cloud=N.netDefaults();edit=N.netDefaults();render();
   offs.push(N.on('mzCfg',loadCfg,function(){msg('errMsg','讀不到設定，先顯示內建預設值。')}));
   offs.push(N.on('mzRooms',renderRooms,function(){}));
   offs.push(N.on('mzCfgLog',renderLog,function(){}))}
 [].forEach.call(document.querySelectorAll('.tabs button[data-t]'),function(b){b.onclick=function(){
   [].forEach.call(document.querySelectorAll('.tabs button[data-t]'),function(x){x.className=x===b?'on':''});
-  $('tabNet').hidden=b.getAttribute('data-t')!=='net';$('tabLog').hidden=b.getAttribute('data-t')!=='log'}});
+  $('tabNet').hidden=b.getAttribute('data-t')!=='net';$('tabTri').hidden=b.getAttribute('data-t')!=='tri';$('tabLog').hidden=b.getAttribute('data-t')!=='log'}});
 
 N.ready().then(route,route);
-window.__gm={state:function(){return {cloud:cloud,edit:edit,ver:cloudVer,hasCloud:hasCloud}}};
+window.__gm={state:function(){return {cloud:cloud,edit:edit,ver:cloudVer,hasCloud:hasCloud,tri:triCloud,triEdit:triEdit}}};
 })();
 </script>
 </body></html>
