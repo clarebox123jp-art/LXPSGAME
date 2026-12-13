@@ -136,7 +136,7 @@ function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5)
    連線：位置封包第 6 欄 99＝坐著、98＝正在跳(舊版看不懂就當 0，不影響)。 */
 var CHAIR_ON=false,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
 function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
-function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1};A.sfx('sfx-reward-use',.35);A.toast('坐下休息一下（一移動就站起來）',1500)}
+function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
 function jump(){if(modalOn()||tutOn||HOP>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
 function nmAsk(){var NM=window.__mzName;if(!NM||modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}
 function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=NM.get();b.style.display=n&&!NET?'':'none';   /* 連線時左上隊伍列已經有自己的稱呼(點自己那一列就能改)，這顆不顯示，免得擠到上方橫幅 */
@@ -256,7 +256,7 @@ function bgmStop(){if(!BG.src)return;var n=0,t=setInterval(function(){if(open||!
 /* ---------- 互動 ---------- */
 function act(s){tgt=null;pend=null;keys={};
  if(s.chair&&NET){var cb=chairBusy(+s.id.slice(5));if(cb){A.toast('🪑 這張椅子 '+cb.name+' 坐著了，換一張吧',1800);return}}
- if(s.chair){var bk=null;if(canWalk(P.x,P.y))bk={x:P.x,y:P.y};else [[-4,0],[4,0],[0,4],[0,-4],[-7,0],[7,0],[0,7],[0,-7]].some(function(d){if(canWalk(s.chair[0]+d[0],s.chair[1]+d[1])){bk={x:s.chair[0]+d[0],y:s.chair[1]+d[1]};return true}});P.back=bk;P.x=s.chair[0];P.y=s.chair[1];P.sit=s;P.face=s.chair[2];trail.unshift({x:P.x,y:P.y,dir:0,face:P.face});A.sfx('sfx-reward-use',.4);A.toast('🪑 坐下來休息一下（再走動就會站起來）',1600);return}
+ if(s.chair){var bk=null;if(canWalk(P.x,P.y))bk={x:P.x,y:P.y};else [[-4,0],[4,0],[0,4],[0,-4],[-7,0],[7,0],[0,7],[0,-7]].some(function(d){if(canWalk(s.chair[0]+d[0],s.chair[1]+d[1])){bk={x:s.chair[0]+d[0],y:s.chair[1]+d[1]};return true}});P.back=bk;P.x=s.chair[0];P.y=s.chair[1];P.sit=s;P.face=s.chair[2];trail.unshift({x:P.x,y:P.y,dir:0,face:P.face});A.toast('🪑 坐下來休息一下（再走動就會站起來）',1600);return}
  if(s.id==='wh')return A.whOpen(hud);
  if(s.id==='dex')return A.dex();
  if(s.id==='log')return openLog();
@@ -443,7 +443,7 @@ function angStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('tea
  tutOn=true;tutI=-1;tgt=null;pend=null;keys={};stand();m.style.display='block';m.classList.add('ang');ho.style.borderRadius='50%';ho.style.display='';ho.style.width=ho.style.height='0px';ho.style.left=P.x+'%';ho.style.top=(P.y-8)+'%';hd.style.display='none';
  f.style.left=Math.max(8,Math.min(92,P.x+7))+'%';f.style.top=Math.max(12,P.y-17)+'%';f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
  tk.style.top=P.y>55?'8%':'';tk.style.bottom=P.y>55?'':'6%';$('teaTx').innerHTML='<b>小天使</b>（'+(i+1)+'/'+ANG.length+'）<br>'+ANG[i].replace('{n}',A.esc((NM&&NM.get())||'冒險者'));
- $('teaNx').textContent=i===ANG.length-1?'跟小天使走 ▶':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);angStep(i+1)}}
+ $('teaNx').textContent=i===ANG.length-1?'跟小天使走 ▶':'下一步';$('teaNx').onclick=function(){if(i===ANG.length-1)A.sfx('sfx-reward-use',.4);angStep(i+1)}}   /* 老師 12-14「音效 2～13照建議」：小天使對白每按下一步不響，只留最後一句一聲 */
 var tutI=-1;
 /* 導覽光圈：框住「目標物圖片＋它的名牌」——拿設施圖片範圍(spot.o)和名牌在畫面上的實際矩形取聯集，再加一點邊；不寫死像素，視窗大小改變、進出全螢幕會重算(fit → tutPos)。
    手指指向目標物(放在光圈正上方，上面放不下就改放下方往上指)。對話框放在光圈的另一側，而且不蓋到光圈、手指、茶老伯的臉。 */

@@ -8,8 +8,8 @@
 'use strict';
 var D=document,tk=0,A=null,btn=null,ring=null,layer=null,open=false,sel=0,lastSend=0,lastFrom={},bub={},raf=0;
 /* ★ 老師 12-13「幫12種表情符號加上顯示定型文的功能，幫助玩家可以在遊戲中進行基本溝通和打招呼」：第 4 格＝頭上泡泡會一起顯示的那句話(固定文字，連線只送編號，不能自己打字) */
-var EMO=[['開心','😊','sfx-sel','大家好！'],['大笑','😆','sfx-reward-use','哈哈，太好玩了！'],['愛心','❤️','sfx-heal','喜歡跟你們一起玩！'],['謝謝','🙏','sfx-reward-use','謝謝你！'],['加油','💪','sfx-level-up','加油，一起上！'],['驚嘆','❗','sfx-sel','小心！有危險'],
-         ['問號','❓','sfx-sel','接下來去哪裡？'],['流汗','😅','sfx-sel','等我一下～'],['哭哭','😭','sfx-sel','救救我！'],['生氣','😠','sfx-sel','可惡，再來一次！'],['睡覺','😴','sfx-sel','我休息一下'],['好讚','👍','sfx-reward-use','你好厲害！']];
+var EMO=[['開心','😊','sfx-sel','大家好！'],['大笑','😆','sfx-sel','哈哈，太好玩了！'],['愛心','❤️','sfx-heal','喜歡跟你們一起玩！'],['謝謝','🙏','sfx-sel','謝謝你！'],['加油','💪','sfx-level-up','加油，一起上！'],['驚嘆','❗','sfx-sel','小心！有危險'],
+         ['問號','❓','sfx-sel','接下來去哪裡？'],['流汗','😅','sfx-sel','等我一下～'],['哭哭','😭','sfx-sel','救救我！'],['生氣','😠','sfx-sel','可惡，再來一次！'],['睡覺','😴','sfx-sel','我休息一下'],['好讚','👍','sfx-sel','你好厲害！']];
 var IMG=[],GAP=1000,SHOW=3200;
 var CSS='#emoB{position:fixed;z-index:21;width:52px;height:52px;border-radius:50%;border:3px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:none;align-items:center;justify-content:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
 +'#emoB.on{border-color:#fff3a8;background:linear-gradient(#4a57a0,#2b3358)}#emoB small{position:absolute;right:-4px;bottom:-6px;font-size:11px;font-weight:800;background:#f2b632;color:#3a2600;border-radius:6px;padding:0 4px;line-height:16px}'
