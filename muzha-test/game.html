@@ -6086,7 +6086,7 @@ try{if(window.__mz)window.__mz.n9={N9,get st(){return N9S},spot:(x,y)=>n9Spot(x,
 const RS={T:5,HP:.1,WEAK:30,WK:.3,R:70,AI_R:46};
 STN.weak='虛弱';
 function rsOn(){return !window._mzRSOff&&!!S0&&!S0.dead&&!S0.won}
-function rsDown(i){const t=S0.team[i];return !!(t&&!t.alive&&!t.port&&t.ps&&i!==S0.ai)}
+function rsDown(i){const t=S0.team[i];return !!(t&&!t.alive&&!t.port&&(i===S0.ai?S0.mp:t.ps))}   /* ★ 連線：自己操控的角色倒下，別的玩家也要救得到(單人時倒下會自動換人，所以不算) */
 function rsCan(i){const t=S0.team[i];return !!(t&&t.alive&&!t.port&&!ctrlLocked(t))}
 function rsPos(i){const t=S0.team[i];return i===S0.ai?{x:S0.x,y:S0.y,gh:S0.gh}:t.ps}   /* 只能在「不是隊友行動中」的時候呼叫 */
 function rsNear(){if(!rsOn()||!hero().alive)return null;let b=-1,bd=RS.R;S0.team.forEach((t,i)=>{if(!rsDown(i))return;const d=dist(S0.x,S0.y,t.ps.x,t.ps.y);if(d<bd){bd=d;b=i}});return b<0?null:{k:'resc',i:b}}
@@ -6094,12 +6094,12 @@ function rsBegin(who,by,x,y){S0.resc={by,who,t:0,x,y,hp:S0.team[by].hp};S0.rescG
 function rsStart(who,by){if(!rsOn())return false;if(by==null)by=S0.ai;const me=by===S0.ai;
  if(S0.mp===2){try{if(window.__mzMP&&window.__mzMP.resc)window.__mzMP.resc(who)}catch(e){}return false}
  if(S0.resc){if(me&&S0.resc.by!==by)toast(S0.resc.who===who?'已經有隊友在救 '+S0.team[who].d.n+' 了':'一次只能有一位隊友進行救援');return false}
- if(!rsDown(who)||!rsCan(by))return false;const p=rsPos(by),q=S0.team[who].ps;if(dist(p.x,p.y,q.x,q.y)>RS.R+24)return false;
+ if(!rsDown(who)||!rsCan(by))return false;const p=rsPos(by),q=rsPos(who);if(dist(p.x,p.y,q.x,q.y)>RS.R+24)return false;
  rsBegin(who,by,p.x,p.y);if(me){S0.face=q.x>=S0.x?1:-1;toast('🚑 救援中…站著不要動，'+RS.T+' 秒就能救起 '+S0.team[who].d.n,2400)}return true}
 function rsCancel(why){const r=S0.resc;if(!r)return;S0.resc=null;const p=rsPos(r.by);if(p)addTxt(p.x,p.y-96,'救援中斷'+(why?'：'+why:''),'#ffb0b0',1);if(r.by===S0.ai)toast('救援中斷了'+(why?'（'+why+'）':'')+'，要從頭再來',1800)}
-function rsDone(){const r=S0.resc;S0.resc=null;const t=S0.team[r.who];if(!t||t.alive)return;t.alive=1;t._down=0;t.hp=Math.max(1,Math.round(t.mh*RS.HP));t.st={weak:{t:RS.WEAK,max:RS.WEAK}};
+function rsDone(){const r=S0.resc;S0.resc=null;const t=S0.team[r.who];if(!t||t.alive)return;t.alive=1;t._down=0;t.hp=Math.max(1,Math.round(t.mh*RS.HP));t.st={weak:{t:RS.WEAK,max:RS.WEAK}};const tp=rsPos(r.who);
  if(t.ps)Object.assign(t.ps,{air:0,z:0,roll:0,chant:null,chg:null,guard:0});
- fx({k:'ring',x:t.ps.x,y:t.ps.y-30,r:70,c:'#a8ff9f'});addTxt(t.ps.x,t.ps.y-110,'救起來了！','#a8ff9f',1);toast('🚑 '+S0.team[r.by].d.n+' 救起了 '+t.d.n+'！（虛弱 '+RS.WEAK+' 秒：全能力 -30%）',2800);
+ fx({k:'ring',x:tp.x,y:tp.y-30,r:70,c:'#a8ff9f'});addTxt(tp.x,tp.y-110,'救起來了！','#a8ff9f',1);toast('🚑 '+S0.team[r.by].d.n+' 救起了 '+t.d.n+'！（虛弱 '+RS.WEAK+' 秒：全能力 -30%）',2800);
  try{advSfx('sfx-revive',.7)}catch(e){}try{buildTeamHud()}catch(e){}S0.rescN=(S0.rescN||0)+1}
 function rsTick(dt){if(!rsOn()||S0.mp===2)return;const r=S0.resc;
  if(r){const b=S0.team[r.by],w=S0.team[r.who];if(!w||w.alive||w.port){S0.resc=null;return}
@@ -6113,13 +6113,13 @@ function rsTick(dt){if(!rsOn()||S0.mp===2)return;const r=S0.resc;
  /* 電腦隊友：有人倒下、自己身邊沒有敵人，就走過去救(教學關讓玩家自己救) */
  let g=S0.rescGo;if(g&&(!rsDown(g.who)||!rsCan(g.by)||g.by===S0.ai||S0.team[g.by].net))g=S0.rescGo=null;
  if(g||time<(S0.rescCd||0)||(MZTEST&&S0.tut))return;
- let who=-1;S0.team.forEach((t,i)=>{if(who<0&&rsDown(i))who=i});if(who<0)return;const q=S0.team[who].ps;let by=-1,bd=1e9;
+ let who=-1;S0.team.forEach((t,i)=>{if(who<0&&rsDown(i))who=i});if(who<0)return;const q=rsPos(who);let by=-1,bd=1e9;
  S0.team.forEach((t,i)=>{if(i===S0.ai||t.net||!t.ps||!rsCan(i))return;if(enemiesNear(t.ps.x,t.ps.y,100).length)return;const d=dist(t.ps.x,t.ps.y,q.x,q.y);if(d<bd){bd=d;by=i}});
  if(by>=0&&bd<900)S0.rescGo={by,who,t:0};else S0.rescCd=time+1}
 function rsBar(x,y,p,tx){ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(x-28,y-1,56,8);ctx.fillStyle='#7fe27a';ctx.fillRect(x-27,y,54*Math.max(0,Math.min(1,p)),6);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(tx,x,y-5);ctx.fillStyle='#d8ffd0';ctx.fillText(tx,x,y-5);ctx.restore()}
 function rsTag(x,y,tx,c){ctx.save();ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(tx,x,y);ctx.fillStyle=c;ctx.fillText(tx,x,y);ctx.restore()}
 function rsDraw(){if(!rsOn())return;const r=S0.resc;
- S0.team.forEach((t,i)=>{if(rsDown(i)){const p=t.ps,x=p.x,y=p.y-(p.gh||0)*12,on=r&&r.who===i;
+ S0.team.forEach((t,i)=>{if(rsDown(i)){const p=rsPos(i),x=p.x,y=p.y-(p.gh||0)*12,on=r&&r.who===i;
    ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+2,20,7,0,0,7);ctx.fill();if(!on){ctx.strokeStyle='rgba(127,226,122,'+(.45+.35*Math.sin(time*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,26+2*Math.sin(time*5),10,0,0,7);ctx.stroke()}ctx.font='24px sans-serif';ctx.textAlign='center';ctx.fillText('😵',x,y-4);ctx.restore();
    ovl(()=>{if(on)rsBar(x,y-36,r.t/RS.T,'救援中 '+Math.max(0,RS.T-r.t).toFixed(1)+' 秒');else rsTag(x,y-28,'🚑 '+t.d.n+' 倒下了','#ffd9d9')})}
   else if(t.alive&&!t.port&&t.st&&t.st.weak&&(i===S0.ai||t.ps)){const p=rsPos(i);ovl(()=>rsTag(p.x,p.y-(p.gh||0)*12-46,'💧虛弱 '+Math.ceil(t.st.weak.t),'#bfe6ff'))}});
@@ -6144,7 +6144,7 @@ function rsDraw(){if(!rsOn())return;const r=S0.resc;
  {const _he=healE;healE=function(ent,v,isP){if(RSW)v*=1-RS.WK;return _he(ent,v,isP)}}
  {const _us=useSkill;useSkill=function(n,mul){const h=hero(),w=!!(h&&h.st&&h.st.weak);if(w)RSW++;try{return _us(n,mul)}finally{if(w)RSW--}}}
  {const _ub=useBurst;useBurst=function(mul){const h=hero(),w=!!(h&&h.st&&h.st.weak);if(w)RSW++;try{return _ub(mul)}finally{if(w)RSW--}}}
- window.__mzRS={RS,start:rsStart,cancel:rsCancel,get state(){return S0?S0.resc:null}};
+ window.__mzRS={RS,start:rsStart,cancel:rsCancel,near:()=>rsNear(),get state(){return S0?S0.resc:null}};
 })();
 
 /* ★ 試玩版實驗功能用的資料介面(2026-12-13):只有「試玩版(MZTEST)＋免登入(GUEST)」才提供;正式登入遊玩時 window.__mzLab 不存在。

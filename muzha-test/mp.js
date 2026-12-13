@@ -396,6 +396,22 @@ document.addEventListener('pointerdown',function(){actAt=performance.now()},true
 function pushAct(cs,k,dx,dy){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy)?':'+dx+':'+dy:''));if(actQ.length>4)actQ.shift()}
 function onLocalAct(k,ai,fol,dx,dy){if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);return true}
   if(isHost){var s=seatAt[ai];if(s&&ctl[s]===0)pushAct(s,k)}return true}
+/* ===== 緊急救援(老師 12-13)：全部由隊長那台判定。隊友按救援→送「R座位」給隊長；隊長那台開始讀條(window.__mzRS.start)，
+   再把「誰在救誰、讀了幾秒、誰還在虛弱」放進世界封包的 u 段，每台照著畫讀條和虛弱。 ===== */
+var rescReq=0,rescMine=false;
+G.resc=function(who){if(isHost||downPos||ghost||!G.S)return false;var s=seatAt[who];if(!s)return false;var now=performance.now();if(now-rescReq<600)return false;rescReq=now;pushAct(myChar,'R'+s);return true};
+function hostResc(s,cs,ws){var S=G.S,R=window.__mzRS;if(!R||!S||!(ws>=1&&ws<=4)||!(cs>=1&&cs<=4)||ctl[cs]!==s)return;
+  if(R.start(idxOf[ws],idxOf[cs])&&S.resc){S.resc._net=performance.now()+700}}   /* 別台的人剛停下來時，這台看到的位置還在滑到定點：前 0.7 秒讓起點跟著它，不會誤判成「移動了」 */
+function rescStr(S){var r=S.resc,w=[],s;for(s=1;s<=4;s++){var t=S.team[idxOf[s]];w.push(t&&t.alive&&t.st&&t.st.weak?Math.ceil(t.st.weak.t):0)}
+  return 'u'+(r&&seatAt[r.by]&&seatAt[r.who]?seatAt[r.by]+','+seatAt[r.who]+','+Math.round(r.t*10):'')+'/'+w.join(',')+'/'+Math.max(0,Math.round(((S.tstop||0)-G.time)*10))+','+Math.max(0,Math.ceil((S.tstopCd||0)-G.time))}   /* 第三段：時間暫停還剩幾秒(×10)、冷卻還剩幾秒＝各台的「全停」和冷卻都照隊長那台 */
+function rescApply(v){var S=G.S,p=v.split('/'),a=p[0]?p[0].split(',').map(Number):null,w=(p[1]||'').split(','),s,old=S.resc,now=performance.now();
+  if(a&&idxOf[a[0]]!=null&&idxOf[a[1]]!=null){var by=idxOf[a[0]],who=idxOf[a[1]],bp=by===S.ai?S:(S.team[by]&&S.team[by].ps)||S;
+    if(old&&old.by===by&&old.who===who)old.t=a[2]/10;else S.resc={by:by,who:who,t:a[2]/10,x:bp.x,y:bp.y,hp:S.team[by]?S.team[by].hp:1};
+    if(by===S.ai&&!rescMine){rescMine=true;G.toast('🚑 救援中…站著不要動，5 秒就能救起 '+G.name(S.team[who].k),2400)}
+    else if(by!==S.ai&&now-rescReq<1500){rescReq=0;G.toast('已經有隊友在救援了（一次只能有一位）',2000)}}
+  else{if(old){var wd=S.team[old.who];if(rescMine&&wd&&!wd.alive)setTimeout(function(){var S2=G.S;if(S2&&S2.team[old.who]&&!S2.team[old.who].alive)G.toast('救援中斷了，要從頭再來',1800)},500)}S.resc=null;rescMine=false}
+  if(p[2]){var ts=p[2].split(','),tr=(+ts[0]||0)/10;if(tr>0){if(!(S.tstop>G.time))S.tstopOn=1;S.tstop=G.time+tr}else if(S.tstop>G.time+.25)S.tstop=G.time;S.tstopCd=G.time+(+ts[1]||0)}
+  for(s=1;s<=4;s++){var t=S.team[idxOf[s]],n=+w[s-1]||0;if(!t||!t.st)continue;if(n>0){if(t.st.weak)t.st.weak.t=n;else t.st.weak={t:n,max:30}}else if(t.st.weak)delete t.st.weak}}
 function flushActs(){if(actPending||!actQ.length||actQ[actQ.length-1]===actLastSent)return;var now=performance.now();if(now-actLastAt<90)return;var d=actQ.join(';');actLastSent=actQ[actQ.length-1];actLastAt=now;actPending=true;
   var up={};up['mzRooms/'+slot+'/act/'+mySeat]={d:d,t:N.ts()};cnt('up','出手',d.length+24);N.update(up).then(function(){actPending=false},function(){actPending=false;lat.fail++;actLastSent=''})}
 function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s===mySeat||o.t===actSeen['t'+s]||o.t<gT0)continue;actSeen['t'+s]=o.t;cnt('dn','出手',String(o.d).length+24);
@@ -403,6 +419,7 @@ function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s=
   String(o.d).split(';').forEach(function(en){var q=en.split(':'),sq=+q[0],cs=+q[1],k=q[2]||'';if(!(sq>(actSeen[s]||0)))return;actSeen[s]=sq;if(first)return;
     if(k.charAt(0)==='S'){if(isHost)hostSwitch(s,+k.slice(1));return}
     if(k.charAt(0)==='Q'){if(isHost)hostShop(s,cs,k);return}
+    if(k.charAt(0)==='R'){if(isHost)hostResc(s,cs,+k.slice(1));return}
     if(!(cs>=1&&cs<=4)||cs===myChar||'a12b'.indexOf(k)<0||k.length!==1)return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
     G.eng.act(idxOf[cs],k,+q[3]||0,+q[4]||0)})}}
 
@@ -423,6 +440,8 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   for(s=1;s<=4;s++)if(hum[s-1]){var cur=0;for(i=1;i<=4;i++)if(ctl[i]===s)cur=i;if(!cur)continue;t=S.team[idxOf[cur]];if(t&&!t.alive)for(i=1;i<=4;i++)if(mgr[i]===s&&ctl[i]===0&&S.team[idxOf[i]].alive){hostSwitch(s,i);break}}
   sec('c','c'+ctl.slice(1).join('')+'/'+on.slice(1).join('')+'/'+(document.hidden?1:0),2000);
   var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor(t.en||0)+','+(t.alive?1:0));if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
+  if(S.resc&&S.resc._net){if(now<S.resc._net){var rb=S.team[S.resc.by];if(rb&&rb.ps){S.resc.x=rb.ps.x;S.resc.y=rb.ps.y}}else delete S.resc._net}
+  sec('u',rescStr(S),1000);
   if(S.tl!=null)sec('k','k'+Math.ceil(S.tl/5)*5,8000);
   var B=S.bt;sec('b',B&&B.rc?'b'+[B.rc.x0,B.rc.y0,B.rc.x1,B.rc.y1,B.boss?1:0,Math.round((B.gp||B).x),Math.round((B.gp||B).y)].join(','):'b',2000);
   var rel={},ro=[],dy=[];S.ens.forEach(function(e){if(e.hp<=0||e.hidden||e.hidden2)return;var inB=B&&B.ens.indexOf(e)>=0,nr=inB;if(!nr)for(i=0;i<ps.length;i++)if(ps[i]&&Math.abs(ps[i].x-e.x)<760&&Math.abs(ps[i].y-e.y)<560){nr=true;break}if(!nr)return;
@@ -455,6 +474,7 @@ function onEv(e){if(!e||e.t<gT0||isHost&&evLast)return;var p=String(e.d||'').spl
 function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t;var now=performance.now();lastW=now;if(isHost)return;var d=String(w.d);cnt('dn','世界',d.length+24);wInfo.bytes+=d.length+24;wInfo.n++;
   d.split('\n').forEach(function(sec){var k=sec.charAt(0),v=sec.slice(1),i;
     if(k==='m'){mApply(v);return}
+    if(k==='u'){try{rescApply(v)}catch(e){}return}
     if(k==='c'){var pp=v.split('/'),ch=false;for(i=1;i<=4;i++){var n=+pp[0].charAt(i-1)||0;if(ctl[i]!==n){ctl[i]=n;ch=true}
         var o=pp[1]?+pp[1].charAt(i-1):1;if(o!==on[i]){on[i]=o;if(i!==mySeat&&hum[i-1])G.toast(seatName(room,i)+(o?' 回來了':' 斷線了，角色先交給電腦'),2600)}}
       var hh=+pp[2]||0;if(hh&&!hostHidden)G.toast('隊長把畫面切到背景了：怪物照常行動，但可能比較不順',3600);hostHidden=hh;if(ch||ghost)applyCtl()}
@@ -494,6 +514,7 @@ function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;shopTick(now);
     var x,y,mv;if(nd<=a.at){x=a.x;y=a.y;mv=a.m}else if(nd>=c.at){x=c.x;y=c.y;mv=nd-c.at>300?0:c.m;a=c}else{var k=(nd-a.at)/(c.at-a.at);x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;mv=c.m||1}
     if(Math.abs(x-t.ps.x)>400||Math.abs(y-t.ps.y)>400){x=c.x;y=c.y}
     var fl=a.fl|0,g0=t.ps.guard;t.ps.x=x;t.ps.y=y;t.ps.face=c.f;t.ps.dir=c.d;t.ps.moving=mv;t.ps.roll=fl&1?.1:0;t.ps.guard=fl&2?1:0;if(t.ps.guard&&!g0)t.ps.guardT0=G.time;t.ps.air=fl&4?.2:0;t.ps.z=fl&4?18:0;try{if(!(fl&4))t.ps.gh=G.hAt(x,y-4)}catch(e){}}
+  if(!isHost&&S.resc)S.resc.t=Math.min(5,S.resc.t+dt);   /* 讀條在兩次封包之間自己往前走，畫面才順 */
   /* 我的角色暫時由電腦代打(剛重連、或斷線被判定離線)：畫面跟著它走，等隊長把控制權還我 */
   if(ghost){var gb=buf[myChar];if(gb&&gb.length){var gc=gb[gb.length-1];S.x=gc.x;S.y=gc.y;S.face=gc.f;S.dir=gc.d;S.moving=gc.m;try{S.gh=G.hAt(S.x,S.y-4)}catch(e){}}}
   /* 我操控的角色倒下：留在原地等隊友打贏(隊長那台會幫我換到我管的電腦隊友，如果有的話) */
