@@ -1329,7 +1329,7 @@ function folTick(dt){if(S0.dead)return;const Ld={x:S0.x,y:S0.y,gh:S0.gh};
   try{withActor(i,()=>folAI(t,r,dt,Ld))}catch(err){console.error(err)}})}
 function folWarp(Ld){const tr=S0.trail||[];let p=null;for(let j=tr.length-3;j>=0&&j>tr.length-10;j--){const q=tr[j];if(q&&dist(q.x,q.y,Ld.x,Ld.y)<260&&!blockedP(q.x,q.y,0)){p=q;break}}if(!p)p=Ld;
  if(dist(S0.x,S0.y,p.x,p.y)>30)fx({k:'ring',x:S0.x,y:S0.y-30,r:26,c:'#ffffff'});S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh};S0.air=0;S0.z=0;S0.roll=0;S0.chant=null;S0.chg=null;fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#9ef'})}
-function folTarget(){const B=S0.bt;if(!B)return null;{const k=lockE();if(k&&B.ens.includes(k))return k}let b=null,bs=1e9;const hc=hero().d.cls;
+function folTarget(){const B=S0.bt;if(!B||!Array.isArray(B.ens))return null;{const k=lockE();if(k&&B.ens.includes(k))return k}let b=null,bs=1e9;const hc=hero().d.cls;
  for(const e of B.ens){if(e.hp<=0||e.hidden)continue;let s=dist(S0.x,S0.y,e.x,e.y);if(!canHitH(hc,S0.gh,e.gh||0,e.d.fly))s+=600;if(e.boss)s-=30;if(s<bs){bs=s;b=e}}return b}
 function folAI(h,rk,dt,Ld){
  S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);S0.guard=0;S0.chg=null;
@@ -4328,7 +4328,7 @@ function update(dt){if(S0.angP){S0.angP=0;angelDo();return}if(S0.wipeP){S0.wipeP
  /* 能量自然回復（老師 12-07）：每 5 秒 +1，上限 10 */
  S0.team.forEach(t=>{if((t.cd.bu||0)>0)t.cd.bu=Math.max(0,t.cd.bu-dt)});   /* 爆發冷卻：上場、後排、倒下都照樣倒數；暫停時不走 */
  S0.team.forEach(t=>{if(!t.alive)return;if(t.en<10){t.enT+=dt*(S0.sit?SIT_MUL:1)*(1+AT.en*atV(t,'wis'));if(t.enT>=EN_REGEN){t.enT-=EN_REGEN;t.en=Math.min(10,t.en+1);}}else t.enT=0;{const v=atV(t,'vit');if(v){t.rgT=(t.rgT||0)+dt;if(t.rgT>=AT.regenT){t.rgT-=AT.regenT;if(t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+Math.max(1,Math.round(t.mh*AT.regen*v)))}}}});   /* 每位角色各自回能量；★ 體魄自然回血 */
- S0.ens.forEach(e=>{if(S0.mp===2)return;if(e.hp>0&&(e.awake||(S0.mp?mpNearI(e,900)>=0:dist(e.x,e.y,S0.x,S0.y)<900))){if(S0.bt&&!S0.bt.ens.includes(e))return;curE=e;{const ti=S0.bt?eTarget(e):(S0.mp?Math.max(0,mpNearI(e,1e9)):S0.ai);if(ti===S0.ai)eAI(e,dt);else withActor(ti,()=>eAI(e,dt))}curE=null;const B=S0.bt;if(B)btClamp(B,e,14);}});
+ S0.ens.forEach(e=>{if(S0.mp===2)return;if(e.hp>0&&(e.awake||(S0.mp?mpNearI(e,900)>=0:dist(e.x,e.y,S0.x,S0.y)<900))){if(S0.bt&&S0.bt.ens&&!S0.bt.ens.includes(e))return;curE=e;{const ti=S0.bt?eTarget(e):(S0.mp?Math.max(0,mpNearI(e,1e9)):S0.ai);if(ti===S0.ai)eAI(e,dt);else withActor(ti,()=>eAI(e,dt))}curE=null;const B=S0.bt;if(B)btClamp(B,e,14);}});
  btTick(dt,ix,iy);
  S0.ens=S0.ens.filter(e=>e.hp>0||e===S0.boss);
  // 投射物
@@ -6167,7 +6167,10 @@ function rsDraw(){if(!rsOn())return;const r=S0.resc;
  {const _al=actLabel;actLabel=function(o){if(o&&o.k==='resc'){const r=S0.resc,n=S0.team[o.i].d.n;return r&&r.who===o.i?(r.by===S0.ai?'救援中 '+Math.max(0,RS.T-r.t).toFixed(1)+' 秒':'隊友正在救'):'救援 '+n}return _al(o)}}
  {const _it=interact;interact=function(){if(near&&near.k==='resc'){if(!paused)rsStart(near.i);return}return _it()}}
  {const _hd=hvDraw;hvDraw=function(){_hd();try{rsDraw()}catch(e){console.error(e)}}}
- {const _up=update;update=function(dt){_up(dt);try{rsTick(dt)}catch(e){console.error(e)}}}
+ /* ★ 12-14 保護：戰鬥狀態 S0.bt 存在但怪物清單 ens 不是陣列時(主控台曾出現「B.ens is not iterable」「reading 'includes'」)，每一幀開頭先補成「目前還活著的怪」，並記一次警告方便追查來源。
+   程式裡建立 S0.bt 的三個地方(遇敵 btStart、連線 btSet、接手)都會給陣列，這條是防外部把 S0.bt 換成不完整的物件 */
+let BT_WARN=0;function btFix(){const B=S0&&S0.bt;if(B&&!Array.isArray(B.ens)){B.ens=Array.isArray(S0.ens)?S0.ens.filter(e=>e&&e.hp>0):[];if(!BT_WARN++)console.warn('[木柵] 戰鬥狀態缺少怪物清單，已自動補上',new Error().stack)}}
+{const _up=update;update=function(dt){btFix();_up(dt);try{rsTick(dt)}catch(e){console.error(e)}}}
  {const _fa=folAI;folAI=function(h,rk,dt,Ld){const i=S0.ai,r=S0.resc,g=S0.rescGo;   /* 隊友行動中：S0.ai 就是這位隊友 */
    if(r&&r.by===i)return;   /* 救援中：站著不動、不出手 */
    if(g&&g.by===i&&!r&&rsOn()){const q=S0.team[g.who].ps;if(!q||enemiesNear(S0.x,S0.y,90).length){S0.rescGo=null;S0.rescCd=time+3;return _fa(h,rk,dt,Ld)}
