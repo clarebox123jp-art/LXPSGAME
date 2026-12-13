@@ -6,7 +6,7 @@
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
 <script src="../muzha-test/tea.js"></script>
-<script src="../muzha-test/lab_gear.js"></script><script src="../muzha-test/emote.js"></script>
+<script src="../muzha-test/lab_gear.js"></script><script src="../muzha-test/emote.js"></script><script src="../muzha-test/mz_set.js"></script>
 <script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213k';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
@@ -195,7 +195,7 @@ body.touch #mzSub{bottom:26vh;max-width:52vw}#mzSub.on{opacity:1}#mzSub.out{opac
 #en{display:flex;gap:1px;margin-top:5px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}#en b{flex:none;width:14px;height:15px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:rgba(20,40,60,.75)}#en b{position:relative;overflow:hidden}#en b::after{content:'';position:absolute;inset:3px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:rgba(255,255,255,.08)}#en b i{position:absolute;left:0;top:0;bottom:0;background:#bfefff;opacity:.6}#en b.f{background:linear-gradient(135deg,#f2fdff 0%,#a8e9ff 45%,#6fd0f5 100%)}#enr{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11px;color:#bfefff}#enr .t{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}#enr .t i{display:block;height:100%;width:0;background:#9fe8ff}#en.full{filter:drop-shadow(0 0 4px #bff3ff) drop-shadow(0 1px 1px rgba(0,0,0,.7))}#en.full b{background:linear-gradient(135deg,#ffffff 0%,#c8f4ff 50%,#8fdcff 100%)}
 #sts{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}#sts span{font-size:11px;background:rgba(0,0,0,.55);border-radius:6px;padding:0 5px;white-space:nowrap}
 #topR{right:8px;top:40px;text-align:right;pointer-events:auto}
-#bugB{position:fixed;right:8px;top:6px;z-index:45;border:2px solid #ffb4a8;border-radius:9px;background:rgba(90,25,25,.88);color:#fff;font:800 13px system-ui,sans-serif;padding:4px 9px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap}#bugB:active{transform:translateY(1px)}#bugW{position:fixed;inset:0;z-index:70;background:rgba(5,10,8,.72);display:flex;align-items:center;justify-content:center;padding:12px}#bugW .bx{background:#fffdf5;color:#223;border:3px solid #e0b25a;border-radius:16px;max-width:520px;width:100%;padding:14px 16px;font:15px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}#bugW textarea,#bugW input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:2px solid #cfe0d2;border-radius:10px;padding:8px}#bugW textarea{min-height:120px;resize:vertical}#bugW .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#bugW button{font:800 15px system-ui,sans-serif;border-radius:10px;border:2px solid #c9b27a;background:#fff;padding:8px 14px;cursor:pointer}#bugW button.pri{background:#ffd75a}
+#bugB{position:fixed;right:8px;top:6px;z-index:45;border:2px solid #ffb4a8;border-radius:9px;background:rgba(90,25,25,.88);color:#fff;font:800 13px system-ui,sans-serif;padding:4px 9px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap}#bugB:active{transform:translateY(1px)}#setB{position:fixed;right:52px;top:6px;z-index:45;box-sizing:border-box;min-width:34px;border:2px solid #9fd0ff;border-radius:9px;background:rgba(20,40,66,.9);color:#fff;font:800 15px system-ui,sans-serif;line-height:1;padding:0 7px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.4)}#setB:active{transform:translateY(1px)}#bugW{position:fixed;inset:0;z-index:70;background:rgba(5,10,8,.72);display:flex;align-items:center;justify-content:center;padding:12px}#bugW .bx{background:#fffdf5;color:#223;border:3px solid #e0b25a;border-radius:16px;max-width:520px;width:100%;padding:14px 16px;font:15px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}#bugW textarea,#bugW input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:2px solid #cfe0d2;border-radius:10px;padding:8px}#bugW textarea{min-height:120px;resize:vertical}#bugW .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#bugW button{font:800 15px system-ui,sans-serif;border-radius:10px;border:2px solid #c9b27a;background:#fff;padding:8px 14px;cursor:pointer}#bugW button.pri{background:#ffd75a}
 #svR{display:flex;gap:4px;justify-content:flex-end;margin:0 0 4px}#svR button{border:2px solid #ffcc44;border-radius:9px;background:rgba(20,40,30,.85);color:#fff;font-weight:800;font-size:12px;padding:3px 7px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.4)}#svR button:active{transform:translateY(1px)}
 #tmr{display:block;width:124px;margin-left:auto;text-align:center;font-size:13px;font-weight:700;color:#ffe066;text-shadow:0 1px 2px #000;margin-bottom:3px}
 #mzTU{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:rgba(0,0,0,0);animation:tuBg 1.3s forwards;padding:20px}
@@ -1164,7 +1164,7 @@ const keys={};let joy={x:0,y:0,on:0,run:0};const press={};
 let paused=true,time=0,blessing={atkMul:1,rollCd:1,rollSta:1,rollSpike:0,regen:0,cdMul:1,enMul:1,burn:0,hpMul:1,crit:0,switchBlast:0,quizHeal:0,coinMul:1,chantMul:1};
 let assist=false,subject='自然',leader='sword',teamK=['sword','bball','flute','track'];
 try{const s=JSON.parse(localStorage.getItem('mzrg')||'{}');if(s.subject)subject=s.subject;if(s.assist)assist=true;if(s.leader)leader=s.leader;if(Array.isArray(s.team)&&s.team.length&&s.team.every(k=>HD[k]))teamK=s.team.slice(0,4)}catch(e){}if(!teamK.includes(leader))leader=teamK[0];
-function saveOpt(){try{localStorage.setItem('mzrg',JSON.stringify({subject,assist,leader,team:teamK,snd:sndOn,skn,auto:AUTO,sDmg:OP_DMG,sHeal:OP_HEAL,sTele:OP_TELE,folAuto:OP_FOL,sIntro:OP_INTRO,sSay:OP_SAY,sAmb:OP_AMB}))}catch(e){}}
+function saveOpt(){try{localStorage.setItem('mzrg',JSON.stringify({subject,assist,leader,team:teamK,snd:sndOn,skn,auto:AUTO,sDmg:OP_DMG,sHeal:OP_HEAL,sTele:OP_TELE,folAuto:OP_FOL,sIntro:OP_INTRO,sSay:OP_SAY,sAmb:OP_AMB,bgmVol:Math.round(OP_BGMV*100),sfxVol:Math.round(OP_SFXV*100),voiceOff:OP_VOFF,fxOff:OP_FXOFF}))}catch(e){}}
 /* ===== ★ v5.700.0 幻境等級(老師 12-10 選「方案 C 種子保底＋部分跟隨」＋「體驗版、正式版等級共用」) =====
    ・每位英雄各自一個「幻境等級」，和主遊戲等級無關；存「累計經驗」(雲端 minigameScores/{uid}.mzLv，只增不減)。
    ・出戰 4 位英雄每打倒一隻怪都拿經驗(倒下的也拿)；每升 1 級 血/攻/特 +3%。體驗版(含免登入)最高 20 級、正式 99 級(12-12 老師改)。
@@ -1632,6 +1632,27 @@ function useBurst(mul){if(S0.mp&&!mpAct('b'))return;const h=hero();if((h.cd.bu||
  h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map(),p:buCapP(bc0)};const ok=SK[h.k].bu(h);if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(h)}catch(err){console.warn(err)}h.cd.bu=BU_CD;if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
 let hitStop=0;
 let AC=null,sndOn=true;try{sndOn=JSON.parse(localStorage.getItem('mzrg')||'{}').snd!==false}catch(e){}
+/* ★ 12-13 老師：迷宮右上角控制選單(畫面在 muzha-test/mz_set.js)。音樂音量／音效音量／爆發語音／爆發特寫動畫 存在這台裝置的 mzrg(欄位名和格式跟主遊戲 settings 一樣：bgmVol、sfxVol 0～100，voiceOff、fxOff true＝關)，
+   不寫進玩家的雲端存檔；流暢模式跟主遊戲共用同一個裝置鍵 lxps_lite_pref(auto/on/off)。
+   音量做法：所有接到喇叭的聲音先經過一個總音量節點——音樂(迷宮配樂、茶館配樂)走 mzAOut(c,1)，爆發語音直接出聲(有自己的開關)，其他全部算音效走 mzAOut(c,0) */
+let OP_BGMV=1,OP_SFXV=1,OP_VOFF=false,OP_FXOFF=false;try{const o=JSON.parse(localStorage.getItem('mzrg')||'{}'),cv=v=>Math.max(0,Math.min(1,(+v||0)/100));if(o.bgmVol!=null)OP_BGMV=cv(o.bgmVol);if(o.sfxVol!=null)OP_SFXV=cv(o.sfxVol);OP_VOFF=!!o.voiceOff;OP_FXOFF=!!o.fxOff}catch(e){}
+const MZOUT=new WeakMap(),MZOUTS=[],MZCN=window.AudioNode?AudioNode.prototype.connect:null;
+function mzAOut(c,mus){let o=MZOUT.get(c);if(!o){o={};MZOUT.set(c,o)}const k=mus?'m':'s';if(!o[k]){const g=c.createGain();g._mzRaw=1;g.gain.value=mus?OP_BGMV:OP_SFXV;MZCN.call(g,c.destination);o[k]=g;MZOUTS.push({g,mus:!!mus})}return o[k]}
+function mzVolApply(){MZOUTS.forEach(x=>{try{x.g.gain.value=x.mus?OP_BGMV:OP_SFXV}catch(e){}})}
+if(MZCN)AudioNode.prototype.connect=function(d){try{if(d&&!this._mzRaw&&d===this.context.destination){const a=[].slice.call(arguments);a[0]=mzAOut(this.context,0);return MZCN.apply(this,a)}}catch(e){}return MZCN.apply(this,arguments)};
+function mzMusCtx(){const c=acx();if(!MZCN)return c;return c._mzPx||(c._mzPx=new Proxy(c,{get(t,k){if(k==='destination')return mzAOut(t,1);const v=t[k];return typeof v==='function'?v.bind(t):v}}))}   /* 給茶館配樂用：拿到的喇叭是「音樂總音量」 */
+const MZ_RAWLS=(()=>{try{if(parent!==window&&parent.localStorage)return parent.localStorage}catch(e){}return localStorage})(),MZQ_DEF=(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?1:0;
+function mzLiteGet(){try{const v=MZ_RAWLS.getItem('lxps_lite_pref');return v==='on'||v==='off'?v:'auto'}catch(e){return 'auto'}}
+function mzLiteApply(v,first){if(v==='on'){MZQ=Math.max(1,MZQ);MZQ_FIX=false}else if(v==='off'){MZQ=0;MZQ_FIX=true}else if(!first){MZQ=MZQ_DEF;MZQ_FIX=false}MZQ_A=0;MZQ_N=0;if(!first)try{resize()}catch(e){}}
+if(!MZQ_FIX)mzLiteApply(mzLiteGet(),1);   /* 手動固定畫質(mz_q)的優先 */
+function mzSetGet(k){return k==='snd'?sndOn:k==='bgmVol'?Math.round(OP_BGMV*100):k==='sfxVol'?Math.round(OP_SFXV*100):k==='voiceOff'?OP_VOFF:k==='fxOff'?OP_FXOFF:k==='lite'?mzLiteGet():null}
+function mzSetSet(k,v){const cv=x=>Math.max(0,Math.min(1,(+x||0)/100));if(k==='lite'){v=v==='on'||v==='off'?v:'auto';try{MZ_RAWLS.setItem('lxps_lite_pref',v)}catch(e){}mzLiteApply(v);return}
+ if(k==='snd')sndOn=!!v;else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else return;mzVolApply();saveOpt()}
+function mzSetOpen(){if(!window.MZSET||$('mzSetW'))return;const mp=!!(S0&&S0.mp),wasP=paused;if(!mp)paused=true;for(const k in keys)keys[k]=0;   /* 單人：開著選單時暫停；連線：不暫停 */
+ MZSET.open({get:mzSetGet,set:mzSetSet,fs:MZSET.fs,fsToggle:MZSET.fsToggle,note:mp?'🌐 連線中：開著選單遊戲不會暫停；這些設定只影響你自己':'⏸ 開著選單時遊戲會暫停；這些設定只存在這台裝置',test:k=>{if(k==='sfxVol')mzBeep(1)},onClose(){if(!mp)paused=wasP}})}
+window.__mzSet={get:mzSetGet,set:mzSetSet,open:mzSetOpen};
+function mzSetPos(){const b=$('bugB'),s=$('setB');if(!b||!s)return;const r=b.getBoundingClientRect();if(!r.width)return;const z=r.width/(b.offsetWidth||r.width)||1;s.style.right=Math.round((innerWidth-r.left)/z+6)+'px';s.style.top=Math.round(r.top/z)+'px';s.style.height=b.offsetHeight+'px'}
+addEventListener('DOMContentLoaded',()=>{if($('setB')||!window.MZSET)return;const b=document.createElement('button');b.id='setB';b.textContent='⚙️';b.title='控制選單：音量、全螢幕、語音、動畫';b.setAttribute('aria-label','控制選單');b.onclick=mzSetOpen;document.body.appendChild(b);setTimeout(mzSetPos,0);setInterval(mzSetPos,1500);addEventListener('resize',()=>setTimeout(mzSetPos,60))});
 let skn=true;try{skn=JSON.parse(localStorage.getItem('mzrg')||'{}').skn!==false}catch(e){}document.body.classList.toggle('skn',skn);   /* 技能名稱常駐(暫停選單可關) */
 /* ===== ★ 12-07 老師：戰鬥特效、音效全部用冒險模式的 ===== */
 const FXD=window.MZ_FXD||{BU:{},SF:{}},FXT=window.MZ_FXT||null;
@@ -1677,7 +1698,7 @@ const BGMF={scene:'冒險小隊出發.m4a',   /* ★ 12-10 老師：森林迷宮
 /* ★ v5.670.0 老師:迷宮首頁、迷宮內探索都用木柵防衛戰的關卡曲(貓空冒險,循環);BOSS 戰沿用木柵 BOSS 曲;發現寶箱怪就播寶箱怪BGM */
 const BGM_VOL=.4,BGM_ONCE=['win','lose'],BGM_KEEP=['scene'];
 let bgmKey='',bgmEls={},bgmBtN=0,bgmBtRef=null,bgmBtKey='',bgmExIdx=0,bgmLast=0;
-function bgmEl(k){if(!bgmEls[k]){const a=new Audio('../'+BGMF[k].split('/').map(encodeURIComponent).join('/'));a.preload='auto';a.loop=!BGM_ONCE.includes(k);a.volume=1;a._try=0;a._v=0;try{const c=acx(),s=c.createMediaElementSource(a),g=c.createGain();g.gain.value=0;s.connect(g);g.connect(c.destination);a._g=g}catch(e){a._g=null;a.volume=0}
+function bgmEl(k){if(!bgmEls[k]){const a=new Audio('../'+BGMF[k].split('/').map(encodeURIComponent).join('/'));a.preload='auto';a.loop=!BGM_ONCE.includes(k);a.volume=1;a._try=0;a._v=0;try{const c=acx(),s=c.createMediaElementSource(a),g=c.createGain();g.gain.value=0;s.connect(g);g.connect(mzAOut(c,1));a._g=g}catch(e){a._g=null;a.volume=0}
   a.addEventListener('ended',()=>{if(bgmKey===k&&BGM_KEEP.includes(k)){bgmExIdx++;a.currentTime=0}});bgmEls[k]=a}return bgmEls[k]}
 function mimicSeen(){try{if(!S0||!S0.ens)return false;return S0.ens.some(e=>e.ty==='mimic'&&e.hp>0&&!e.hidden&&e.awake)}catch(e){return false}}
 function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)return 'win';const B=S0.bt;
@@ -1692,7 +1713,7 @@ function bgmTick(){const now=performance.now(),dt=Math.min(.1,(now-(bgmLast||now
  bgmKey=want;
  for(const k in bgmEls){const a=bgmEls[k],on=k===bgmKey,tg=on?BGM_VOL:0;
   if(on&&a.paused&&!(a.ended&&!a.loop&&!BGM_KEEP.includes(k))&&now>a._try){a._try=now+1000;a.play().catch(()=>{})}
-  a._v=Math.max(0,Math.min(1,a._v+(tg-a._v)*Math.min(1,dt*(on?2.5:4))));if(a._g)a._g.gain.value=a._v;else a.volume=a._v;
+  a._v=Math.max(0,Math.min(1,a._v+(tg-a._v)*Math.min(1,dt*(on?2.5:4))));if(a._g)a._g.gain.value=a._v;else a.volume=a._v*OP_BGMV;
   if(!on&&!a.paused&&a._v<.01){a.pause();a._v=0;if(a._g)a._g.gain.value=0}}}
 function advK(k){if(k==='swing'){cbS('swing',S0&&S0.x,.8);return true}const m=ADVK[k];return !!m&&advSfx(m[0],m[1])}
 /* ★ v5.658.0 腳步聲重做(老師 12-09：用屋內走路的錄音不對)：
@@ -1894,11 +1915,11 @@ function mzSubShow(v,ms){try{document.querySelectorAll('#mzSub').forEach(x=>x.re
  d.innerHTML=v.ja?'<div class="l1 ja">'+esc(v.ja)+'</div>'+(v.zh?'<div class="l2">'+esc(v.zh)+'</div>':''):'<div class="l1">'+esc(v.zh)+'</div>';document.body.appendChild(d);
  const lim=d.parentNode.clientWidth*(document.body.classList.contains('touch')?.52:.62);d.querySelectorAll('.l1,.l2').forEach(el=>{let f=parseFloat(getComputedStyle(el).fontSize),m=f*.6,g=0;while(el.scrollWidth>lim&&f>m&&g++<30){f*=.94;el.style.fontSize=f.toFixed(1)+'px'}if(el.scrollWidth>lim)el.classList.add('wrap')});
  requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),480)},ms)}catch(e){}}
-function mzVoice(h){try{if(window._mzVoiceOff)return;const v=mzVoiceOf(h.k);if(!v)return;
+function mzVoice(h){try{if(window._mzVoiceOff||OP_VOFF)return;const v=mzVoiceOf(h.k);if(!v)return;
  if(!sndOn){mzSubShow(v,2800);return}VDUCK=performance.now()+3000;
- advBuf(v.url).then(b=>{if(!b||!sndOn){VDUCK=0;mzSubShow(v,2800);return}const a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(a.destination);s.start();
+ advBuf(v.url).then(b=>{if(!b||!sndOn){VDUCK=0;mzSubShow(v,2800);return}const a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1.15;g._mzRaw=1;s.connect(g);g.connect(a.destination);s.start();
   VDUCK=performance.now()+b.duration*1000;mzSubShow(v,b.duration*1000+800)})}catch(e){}}
-function mzBurstFx(h){cutIn(h,h.d.bu.n);try{mzVoice(h)}catch(e){}const bu=FXD.BU[h.d.n];if(!bu||!FXT){advSfx('sfx-burst',.8);return}const bn=bu[0],gd=bu[1];
+function mzBurstFx(h){if(!OP_FXOFF)cutIn(h,h.d.bu.n);try{mzVoice(h)}catch(e){}const bu=FXD.BU[h.d.n];if(!bu||!FXT){advSfx('sfx-burst',.8);return}const bn=bu[0],gd=bu[1];
  if(gd&&gd.sfx&&gd.sfx.length)gd.sfx.forEach((s,i)=>advSfx(s[0],s[1],i*180,s[2]));else advSfx('sfx-burst',.8);
  const segs=FXT.D.BN[bn];
  if(segs){let t=0;const foes=fxFoes(560);segs.forEach((sg,i)=>{const P='burst/'+sg[0],who=sg[1],ms=sg[2];
@@ -2671,7 +2692,7 @@ window.__mzEmoApi={inRun:()=>{const f=$('form');return !!(S0&&S0.team&&S0.team.l
  send:i=>{try{window.__mzMP.emo(i)}catch(e){}},
  pos:w=>{if(!S0||!S0.team)return null;let x,y;if(w==='me'||+w===S0.ai){x=S0.x;y=S0.y-(S0.gh||0)*12-(S0.z||0)}else{const t=S0.team[+w];if(!t||!t.ps)return null;x=t.ps.x;y=t.ps.y-(t.ps.gh||0)*12-(t.ps.z||0)}return {x:(x-cam.x)*SC,y:(y-cam.y)*SC-40*SC}}};
 window.__mzTeaApi={get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),
- wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>acx(),get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
+ wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
 function teaRunStart(){try{if(!MZT_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,(p.q|0)+1);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
 window.__mzT={bgmKey:()=>bgmKey,snd:v=>{sndOn=!!v},sklLv:k=>sklLv(k),bulLv:k=>bulLv(k),talLv:k=>talLv(k),tea:()=>window.__mzTea,bl:()=>{try{return blessing.list.slice()}catch(e){return []}},teaNext:v=>{TEA_NEXT=v},tre:()=>TRE,treCum,treLv,wh:()=>whLoad(),whReset:()=>{WHD=null},own:()=>{loadOwn();return (OWN||[]).slice()},ready:()=>Object.keys(MZ_READY),name:k=>MZ_NAME[k],keys:()=>HKEYS.slice(),cfg:()=>tcfg(),reset:()=>{TCFG=null;MZT=null}};   /* 測試與除錯用的查詢口(只讀) */
