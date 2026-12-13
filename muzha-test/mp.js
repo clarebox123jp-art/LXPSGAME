@@ -221,7 +221,8 @@ function startGame(r){started=true;var c=parse(r.meta.cfg);team=c.t;hum=c.h;hz=M
     try{tkr=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},40)'],{type:'text/javascript'})));tkr.onmessage=pump}catch(e){setInterval(pump,40)}
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&isHost)G.toast('歡迎回來！你是隊長：畫面在背景時怪物照常行動，但會比較不順，盡量留在這個分頁',3600)});
     hud=document.createElement('div');hud.id='mpHud';document.body.appendChild(hud);setInterval(drawHud,1000);
-    if(resumed&&isHost){N.get('mzRooms/'+slot+'/ev').then(function(e){onEv(e);G.eng.takeover(prog);G.toast('重新連上了：你還是隊長。怪物回到原位（已經打倒的不會再出現）',4200)},function(){})}
+    if(resumed)invLoad();setInterval(invSave,2000);
+    if(resumed&&isHost){N.get('mzRooms/'+slot+'/ev').then(function(e){onEv(e);if(prog.m)mApply(prog.m,true);G.eng.takeover(prog);G.toast('重新連上了：你還是隊長。怪物回到原位（已經打倒的不會再出現）',4200)},function(){})}
     else G.toast(resumed?'重新連上了，正在把你的角色接回來…':'連線出發！房號 '+code+(isHost?'（你是隊長：怪物和戰鬥在你這台計算）':''),4200)})}
 function forget(){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}}
 function pump(){var now=performance.now();try{G.eng.bg()}catch(e){}
@@ -253,6 +254,33 @@ function onPos(p){if(!p)return;var now=performance.now();for(var s=1;s<=4;s++){v
     var a=q[1].split(','),b=buf[cs]||(buf[cs]=[]);b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
 function onSeats(seats){if(!room)return;room.seats=seats||{};if(seats&&seats[mySeat]!==N.user().uid){G.toast('你已經離開這間房',3000)}}
 
+/* ===== 竹葉幣、商店、祝福全隊共用：買賣一律由隊長那台判定 =====
+   隊友那台把要求(Q＋編號~動作~東西)跟出手放在同一個封包送出；隊長那台照順序一筆一筆處理，
+   結果(每個座位最後一筆的編號和結果)跟「現在的錢、地圖點亮了沒、祝福累積、誰還有祝福沒選」一起放在世界狀態的 m 區塊。
+   每台都記著這個 m 區塊，所以隊長換人時錢和已售出不會回到舊數字；編號不比上一筆大的要求一律不再處理，不會重複扣錢。 */
+var shopReq=null,ackOf={},owed=[0,0,0,0,0];
+function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owed.slice(1).join('')+'|'+o.bl+'|'+a.join(';')}
+function mApply(v,all){var p=String(v).split('|'),s;if(p.length<5)return;
+  String(p[4]).split(';').forEach(function(q){var a=q.split(',');if(+a[0]>=1&&+a[0]<=4&&+a[1])ackOf[+a[0]]={id:+a[1],c:a[2]||'n'}});
+  for(s=1;s<=4;s++)owed[s]=+String(p[2]).charAt(s-1)||0;
+  if(all||!isHost)G.eng.shopSet({coins:+p[0]||0,map:+p[1]||0,bl:p[3]||''});
+  var r=shopReq,k=ackOf[mySeat];if(r&&!r.done&&k&&k.id===r.id){r.done=1;r.cb(k.c)}
+  else if(r&&r.done===2&&k&&k.id===r.id&&k.c==='ok'){r.done=1;var b=r.body.split('~');   /* 等太久以為沒成功，其實隊長那台有處理：東西補給他 */
+    if(b[0]==='b'){G.toast('剛剛那一筆其實有買成，東西補給你了',3000);try{G.gotLate(b[1])}catch(e){}}}}
+/* 遊戲那邊(隊友那台)要買／賣／用東西時呼叫 */
+G.req=function(body,cb){var now=performance.now();if(shopReq&&!shopReq.done&&now-shopReq.at<8000){cb('busy');return}
+  if(isHost){var c=G.eng.shop(mySeat,idxOf[myChar],body.split('~')[0],body.split('~')[1]||'',owed);secLast.m='';cb(c);return}
+  if(ghost||downPos&&body.charAt(0)==='u'){cb('n');return}
+  shopReq={id:Math.round(N.now()),body:body,cb:cb,at:now,done:0,n:1};pushAct(myChar,'Q'+shopReq.id+'~'+body)};
+function shopTick(now){var r=shopReq;if(!r||r.done)return;var age=now-r.at;
+  if(age>8000){r.done=2;r.cb('t');return}
+  if(age>2500*r.n){r.n++;pushAct(myChar,'Q'+r.id+'~'+r.body)}}   /* 沒收到回覆就再送一次(同一個編號，隊長那台不會算兩次) */
+function hostShop(s,cs,k){var q=k.slice(1).split('~'),id=+q[0];if(!id||!hum[s-1]||(ackOf[s]&&id<=ackOf[s].id))return;
+  var idx=idxOf[(ctl[cs]===s)?cs:s];ackOf[s]={id:id,c:G.eng.shop(s,idx,q[1]||'',q[2]||'',owed)};secLast.m=''}
+/* 我自己的物品包存在這個分頁裡(不是存檔、不上雲端)：重新整理、重連後東西還在 */
+var invLast='';
+function invSave(){try{var j=JSON.stringify(G.eng.inv());if(j!==invLast){invLast=j;sessionStorage.setItem('mp_inv',code+':'+mySeat+'|'+j)}}catch(e){}}
+function invLoad(){try{var v=sessionStorage.getItem('mp_inv')||'',h=code+':'+mySeat+'|';if(v.indexOf(h)===0){G.eng.setInv(JSON.parse(v.slice(h.length)));invLast=v.slice(h.length)}}catch(e){}}
 /* 出手 */
 function pushAct(cs,k,dx,dy){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy)?':'+dx+':'+dy:''));if(actQ.length>4)actQ.shift()}
 function onLocalAct(k,ai,fol,dx,dy){if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);return true}
@@ -263,6 +291,7 @@ function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s=
   var first=actSeen[s]===undefined&&resumed;
   String(o.d).split(';').forEach(function(en){var q=en.split(':'),sq=+q[0],cs=+q[1],k=q[2]||'';if(!(sq>(actSeen[s]||0)))return;actSeen[s]=sq;if(first)return;
     if(k.charAt(0)==='S'){if(isHost)hostSwitch(s,+k.slice(1));return}
+    if(k.charAt(0)==='Q'){if(isHost)hostShop(s,cs,k);return}
     if(!(cs>=1&&cs<=4)||cs===myChar||'a12b'.indexOf(k)<0||k.length!==1)return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
     G.eng.act(idxOf[cs],k,+q[3]||0,+q[4]||0)})}}
 
@@ -300,19 +329,21 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   projQ=projQ.filter(function(z){return now-z.at<700});if(projQ.length)out.push('j'+projQ.map(function(z){z.q.i=z.id;z.q.g=Math.round(now-z.at);return JSON.stringify(z.q)}).join('\t'));
   var gi=G.eng.gis().map(function(g){if(!g.nid)g.nid=++giId;return g.nid+','+g.k+','+Math.round(g.x)+','+Math.round(g.y)});if(gi.length||secLast.i)sec('i','i'+gi.join(';'),3000);
   if(now-(sendWorld.gAt||0)>1000){sendWorld.gAt=now;var T=G.eng.tiles(),g=[];for(i=0;i<T.length;i++)if(T[i]!==tiles0[i])g.push(i+':'+T[i]);var ob=G.eng.objs(),og=[];for(i=0;i<objN0;i++)if(ob[i]&&ob[i].gone)og.push(i);sendWorld.g='g'+g.join(',')+'/'+og.join(',')
-    var kd=(G.stash||[]).filter(function(e){return e.hp<=0||e._killed}).map(function(e){return e.oi});prog={killed:kd,key:S.key|0,bossDone:S.bossDone?1:0}}
+    var kd=(G.stash||[]).filter(function(e){return e.hp<=0||e._killed}).map(function(e){return e.oi});prog={killed:kd,key:S.key|0,bossDone:S.bossDone?1:0,m:mStr()}}
   if(sendWorld.g&&(sendWorld.g!=='g/'||secLast.g))sec('g',sendWorld.g,3000);
+  sec('m','m'+mStr(),2500);
   if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));forget()}
   if(!out.length)return;var d=out.join('\n');if(d.length>2900)d=d.slice(0,2900);
   wLastAt=now;wPending=true;wInfo.ens=dy.length;wInfo.bytes+=d.length+24;wInfo.n++;
   var up={};up['mzRooms/'+slot+'/w']={d:d,t:N.ts()};cnt('up','世界',d.length+24);N.update(up).then(function(){wPending=false},function(){wPending=false;lat.fail++;secLast={};eLast={}})}
-function sendEv(){if(evPending)return;var now=performance.now();if(now-evAt<1500)return;var d=prog.key+'/'+prog.bossDone+'/'+prog.killed.join(',');if(d===evLast)return;if(d.length>590)d=d.slice(0,590);evLast=d;evAt=now;evPending=true;
+function sendEv(){if(evPending)return;var now=performance.now();if(now-evAt<1500)return;var hd=prog.key+'/'+prog.bossDone+'/',tl='/'+(prog.m||''),d=hd+prog.killed.join(',').slice(0,Math.max(0,590-hd.length-tl.length))+tl;if(d===evLast)return;evLast=d;evAt=now;evPending=true;
   var up={};up['mzRooms/'+slot+'/ev']={d:d,t:N.ts()};cnt('up','進度',d.length+24);N.update(up).then(function(){evPending=false},function(){evPending=false;evLast=''})}
-function onEv(e){if(!e||e.t<gT0||isHost&&evLast)return;var p=String(e.d||'').split('/');prog={key:+p[0]||0,bossDone:+p[1]||0,killed:p[2]?p[2].split(',').map(Number).filter(function(x){return x===x}):[]};if(!isHost)cnt('dn','進度',String(e.d).length+24)}
+function onEv(e){if(!e||e.t<gT0||isHost&&evLast)return;var p=String(e.d||'').split('/');prog={key:+p[0]||0,bossDone:+p[1]||0,killed:p[2]?p[2].split(',').map(Number).filter(function(x){return x===x}):[],m:p[3]||''};if(!isHost)cnt('dn','進度',String(e.d).length+24)}
 
 /* 隊友那台：照隊長傳來的樣子更新畫面 */
 function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t;var now=performance.now();lastW=now;if(isHost)return;var d=String(w.d);cnt('dn','世界',d.length+24);wInfo.bytes+=d.length+24;wInfo.n++;
   d.split('\n').forEach(function(sec){var k=sec.charAt(0),v=sec.slice(1),i;
+    if(k==='m'){mApply(v);return}
     if(k==='c'){var pp=v.split('/'),ch=false;for(i=1;i<=4;i++){var n=+pp[0].charAt(i-1)||0;if(ctl[i]!==n){ctl[i]=n;ch=true}
         var o=pp[1]?+pp[1].charAt(i-1):1;if(o!==on[i]){on[i]=o;if(i!==mySeat&&hum[i-1])G.toast(seatName(room,i)+(o?' 回來了':' 斷線了，角色先交給電腦'),2600)}}
       var hh=+pp[2]||0;if(hh&&!hostHidden)G.toast('隊長把畫面切到背景了：怪物照常行動，但可能比較不順',3600);hostHidden=hh;if(ch||ghost)applyCtl()}
@@ -345,7 +376,7 @@ function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;var nc=0,s;for(s=1;s<=4
   for(s in reps)G.eng.gone(reps[s],false);reps={};rost={};G.eng.btEnd();onWorld.bt=null;G.toast('原本的隊長離線了，隊長換成 '+seatName(room,nc)+'（'+nc+'P）',4200)}
 
 /* 每一格 */
-function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;
+function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;shopTick(now);
   for(s=1;s<=4;s++){if(s===myChar)continue;var t=S.team[idxOf[s]],b=buf[s];if(!t||!t.net||!t.ps||!b||!b.length)continue;
     var a=b[0],c=b[b.length-1],i;for(i=0;i<b.length-1;i++)if(b[i+1].at>=nd){a=b[i];c=b[i+1];break}
     var x,y,mv;if(nd<=a.at){x=a.x;y=a.y;mv=a.m}else if(nd>=c.at){x=c.x;y=c.y;mv=nd-c.at>300?0:c.m;a=c}else{var k=(nd-a.at)/(c.at-a.at);x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;mv=c.m||1}
