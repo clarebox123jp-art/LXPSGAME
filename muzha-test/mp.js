@@ -269,14 +269,14 @@ var shopReq=null,ackOf={},owed=[0,0,0,0,0],owedR=['','','','',''];   /* owedR：
 /* 全隊共用背包：內容(消耗品、包包裡的裝備、每個座位身上穿的)由隊長那台寫在房間的 bag 這一格，有變才寫；每台照著顯示。
    背包鎖(老師 12-13)：打開物品包要先跟隊長那台拿鎖，同時間只有一個人能開；喝藥、穿脫裝備不用鎖，由隊長那台一筆一筆判定。 */
 var bagLk={s:0,at:0},lkSeen=0,bagWant=false,bagStr='',bagPend=false,bagAt=0,bagReady=true,myLkAt=0,myLkWarn=false,actAt=0;
-function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owedR.slice(1).join('.')+'|'+o.bl+'|'+a.join(';')+'|'+(bagLk.s|0)}
+function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owedR.slice(1).join('.')+'|'+o.bl+'|'+a.join(';')+'|'+(bagLk.s|0)+'|'+(o.gs||'')}   /* 第 7 格：兩位商人賣的裝備(各 4 件的編號＋已售出記號) */
 function lockSeen(ls){if(ls===lkSeen)return;lkSeen=ls;
   if(G._bagOpen&&ls!==mySeat&&!(shopReq&&!shopReq.done))G.eng.bagClose('太久沒有操作，背包自動關上了（讓隊友也能用）');
   if(!ls&&bagWant){bagWant=false;G.toast('🎒 背包可以使用了',2400)}}
 function mApply(v,all){var p=String(v).split('|'),s;if(p.length<5)return;
   String(p[4]).split(';').forEach(function(q){var a=q.split(',');if(+a[0]>=1&&+a[0]<=4&&+a[1])ackOf[+a[0]]={id:+a[1],c:a[2]||'n'}});
   var oo=String(p[2]).split('.');for(s=1;s<=4;s++){owedR[s]=String(oo[s-1]||'').replace(/[^123]/g,'').slice(0,9);owed[s]=owedR[s].length}
-  if(all||!isHost)G.eng.shopSet({coins:+p[0]||0,map:+p[1]||0,bl:p[3]||''});
+  if(all||!isHost)G.eng.shopSet({coins:+p[0]||0,map:+p[1]||0,bl:p[3]||'',gs:p[6]||''});
   var r=shopReq,k=ackOf[mySeat];if(r&&!r.done&&k&&k.id===r.id){r.done=1;r.cb(k.c)}
   else if(r&&r.done===2&&k&&k.id===r.id&&k.c==='ok'){r.done=1;var b=r.body.split('~');   /* 等太久以為沒成功，其實隊長那台有處理 */
     if(b[0]==='b'){G.toast('剛剛那一筆其實有買成，東西已經在全隊包包裡',3000);try{G.gotLate(b[1])}catch(e){}}}
