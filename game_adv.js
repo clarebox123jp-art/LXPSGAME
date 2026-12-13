@@ -25204,6 +25204,7 @@ window._lxpsChooseLoadData = function(_main, _live, _safe, uid, apply){
 window._lxpsStudentViewSim = function(main, live, safe, uid, ctx){
   ctx = ctx || {};
   var C = function(x){ return x ? JSON.parse(JSON.stringify(x)) : null; };
+  try{ if(typeof window._lxpsLegacyView === 'function'){ main = main ? window._lxpsLegacyView(main) : main; live = live ? window._lxpsLegacyView(live) : live; safe = safe ? window._lxpsLegacyView(safe) : safe; } }catch(_eLv){}   // ★ 存檔瘦身第一段:只有字串版也讀得到
   var u12 = String(uid || '').slice(0, 12);
   var T = {}; var tr = function(n, s){ (T[n] = T[n] || []).push(s); };
   var isPHN = function(n){ try{ if(typeof _PLAYER_HERO_NAMES === 'undefined' || !_PLAYER_HERO_NAMES) return true; return _PLAYER_HERO_NAMES.has(n); }catch(_){ return true; } };
@@ -30996,10 +30997,101 @@ window._lxpsSaveMigrate = function(d){
 };
 // (SAVEFMT_END)
 
+// ════════════════════════════════════════════════════════════════════════
+// ★ 存檔瘦身第一段(老師 2026-12-13「存檔先做第一步」):讓所有讀存檔的地方都認得「只有字串版」的存檔。
+//   存檔裡很多欄位同一份存兩次:舊格式(物件/陣列 X)＋字串版(X_s)。之後第二段要停寫舊格式那一份,
+//   所以先把「只讀舊格式」的地方全部補上:讀之前先呼叫 _lxpsLegacyFill(d)(原地補)或 _lxpsLegacyView(d)(給一份補好的淺拷貝,不動原物件)。
+//   規則:舊格式那一份有 ⇒ 完全照舊;沒有 ⇒ 用字串版補上。所以這一段上線後行為和現在一模一樣,只是先把路鋪好。
+//   這一段「還沒有」停寫任何欄位:線上舊版頁面只讀舊格式的地方(英雄等級、英雄/至寶/戰鬥/果實紀錄、背包守門)還在。
+//   ⚠ 第二段注意:① 鬥技場/龍王入場券只存在舊格式的 playerBackpack 裡(字串版刻意不含)⇒ 背包不能直接停寫;
+//                ② 解鎖當下的即時寫入(arrayUnion)只寫舊格式的 _heroUnlockHistory/_treasureUnlockHistory;
+//                ③ 部分後台工具只寫舊格式不寫字串版。三件都要先處理。詳見 _tmp_claude/道具編號_1213/09 報告。
+// ════════════════════════════════════════════════════════════════════════
+window._LXPS_DUAL_OBJ = ['heroLevels','heroExp','heroStatPoints','heroStatInvested','heroCapsuleInvested','heroSkillLevels','heroBurstLevels','heroTraitLevel',
+  'playerBackpack','playerMedals','medalStats','taiwanTreasureData','equipmentData','ticketData','tamedPets','petHouseDaily','shopDailyData','shopWeeklyData','shopMonthlyData',
+  'persistentCorrectQuestions','autoBattleCfg','giftReceivedLedger','alchemyData'];
+//   (知識幣/水晶/活動/裝備取得四本帳 v5.677.0 起舊格式已是 null、各處早就只讀字串版 ⇒ 不列入,免得被整包寫回去又變胖)
+window._LXPS_DUAL_ARR = ['_heroUnlockHistory','_treasureUnlockHistory','_skinUnlockHistory','_battleHistory','_fruitHistory','_petTameHistory'];
+window._lxpsLegacyFill = function(d){
+  if(!d || typeof d !== 'object') return d;
+  var pj = function(s){ try{ return JSON.parse(s); }catch(_){ return undefined; } };
+  // 舊格式那一份「有」就完全照舊(這一段上線後行為和現在一模一樣);「沒有」(null/不存在/型別不對)才用字串版補上。
+  window._LXPS_DUAL_OBJ.forEach(function(k){
+    if(d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) return;
+    var s = d[k + '_s']; if(typeof s !== 'string' || !s) return;
+    var p = pj(s); if(p && typeof p === 'object' && !Array.isArray(p)) d[k] = p;
+  });
+  window._LXPS_DUAL_ARR.forEach(function(k){
+    if(Array.isArray(d[k])) return;
+    var s = d[k + '_s']; if(typeof s !== 'string' || !s) return;
+    var p = pj(s); if(Array.isArray(p)) d[k] = p;
+  });
+  try{ if(!Array.isArray(d.petHouseSlots) && typeof d.petHouseSlots_s === 'string'){ var ps = pj(d.petHouseSlots_s); if(Array.isArray(ps)) d.petHouseSlots = ps; } }catch(_){}
+  return d;
+};
+window._lxpsLegacyView = function(d){ try{ return window._lxpsLegacyFill(Object.assign({}, d || {})); }catch(_){ return d || {}; } };
+
+// ════════════════════════════════════════════════════════════════════════
+// ★ 存檔瘦身保險:量存檔大小。雲端一份存檔上限 1024 KB;這裡用「整份轉成文字後的位元組數」估(比雲端實際算法略大 ⇒ 偏保守)。
+//   _lxpsSaveSize(d)        ⇒ { b: 位元組, kb: KB(四捨五入), top: [[欄位, 位元組]…] 最大的 8 個欄位 }
+//   _lxpsSaveSizeCheck(d)   ⇒ 存檔前呼叫;超過 800 KB 通知 GM(每天每帳號一次),回傳大小。不改 d、不擋存檔。
+//   哪些「不可以動」(之後若要自動精簡,一律排除):英雄/等級/投資、裝備、至寶、召喚券、獎章、領獎記號、已賣名單、
+//     道具編號登記、防重領紀錄,以及被當成「來源證據」的流水帳:_heroUnlockHistory(UR/SSR 防線、擁有證明、每日比對)、
+//     _treasureUnlockHistory(至寶來源)、_skinUnlockHistory(造型稽核)、_equipUnlockHistory(裝備來源/送禮)、
+//     _petTameHistory、_itemGainLog(道具來源)、_coinTransactions/_crystalTransactions(GM 補發查證、超換清查)、
+//     _activityHistory(GM 補發查證)、_pollutionStripBackup(回收備份,救回要用)、heroOwnLedger、giftReceivedLedger、ticketData、resetLog。
+//   純紀錄、不當證據的只有 _battleHistory(戰鬥結果)與 _fruitHistory(果實)——合計只佔幾十 KB,精簡它們救不了 800 KB 的存檔。
+// ════════════════════════════════════════════════════════════════════════
+window._LXPS_SAVE_WARN_KB = 800;
+window._LXPS_SAVE_RED_KB = 600;
+window._lxpsByteLen = function(s){
+  try{ if(typeof TextEncoder === 'function') return new TextEncoder().encode(s).length; }catch(_){}
+  try{ return unescape(encodeURIComponent(s)).length; }catch(_){ return String(s || '').length * 3; }
+};
+window._lxpsSaveSize = function(d){
+  var out = { b: 0, kb: 0, top: [] };
+  try{
+    if(!d || typeof d !== 'object') return out;
+    var rows = [], tot = 2;
+    Object.keys(d).forEach(function(k){
+      var v = d[k], s; if(v === undefined) return;
+      try{ s = JSON.stringify(v); }catch(_){ s = ''; }
+      if(typeof s !== 'string') return;
+      var n = window._lxpsByteLen(s) + window._lxpsByteLen(k) + 4;
+      tot += n; rows.push([k, n]);
+    });
+    rows.sort(function(a, b){ return b[1] - a[1]; });
+    out.b = tot; out.kb = Math.round(tot / 1024); out.top = rows.slice(0, 8);
+  }catch(_){}
+  return out;
+};
+window._lxpsSaveSizeCheck = function(d){
+  var z = window._lxpsSaveSize(d);
+  try{
+    window._lxpsLastSaveSize = z;
+    if(z.kb < window._LXPS_SAVE_WARN_KB) return z;
+    var uid = String(window._gUserId || ''); if(!uid) return z;
+    var day = new Date(); var dk = day.getFullYear() + '-' + (day.getMonth() + 1) + '-' + day.getDate();
+    var lk = 'lxps_' + uid + '_szWarn';
+    var last = ''; try{ last = String(localStorage.getItem(lk) || ''); }catch(_){}
+    if(last === dk) return z;   // 今天通知過了
+    var sum = '存檔太大:' + z.kb + ' KB(上限 1024 KB,超過 ' + window._LXPS_SAVE_WARN_KB + ' KB 通知)。最大的欄位:'
+      + z.top.slice(0, 5).map(function(r){ return r[0] + ' ' + Math.round(r[1] / 1024) + 'KB'; }).join('、') + '。沒有刪任何東西,存檔照常。';
+    var sent = false;
+    if(typeof window._lxpsPolAlert === 'function'){
+      sent = !!window._lxpsPolAlert('save-big', { verdict: 'suspect', sum: sum.slice(0, 300), ev: { kb: z.kb, bytes: z.b, top: z.top.map(function(r){ return r[0] + ':' + r[1]; }).join(',') } });
+    }
+    if(sent){ try{ localStorage.setItem(lk, dk); }catch(_){} }
+    try{ console.warn('📦 [存檔大小] ' + sum); }catch(_){}
+  }catch(_){}
+  return z;
+};
+
 function _applySafeData(raw) {
   if(!raw) return;
   let data = (typeof raw === 'string') ? JSON.parse(raw) : raw;
   try{ if(typeof window._lxpsSaveMigrate === 'function') data = window._lxpsSaveMigrate(data); }catch(_eSv){}   // ★ v5.680.0 舊存檔先升級到目前格式
+  try{ if(typeof window._lxpsLegacyFill === 'function') window._lxpsLegacyFill(data); }catch(_eLf){}   // ★ 存檔瘦身第一段:存檔裡只有字串版(沒有舊格式那一份)也讀得到
   // ★ v4.90.0 主角技能繼承:載入雲端 protagBD(雲端無值則退回本地鏡像)
   try{ if(typeof window._pgiLoadBD === 'function') window._pgiLoadBD(data.protagBD); }catch(_ePgiL){}
   // ★ v3.16.5 — 擷取本 session 的權威 restore 基線:之後 onSnapshot 若看到雲端 _authoritativeRestoreAt 比此值新,
@@ -33044,6 +33136,9 @@ async function gameCloudSave() {
   }
 
   const data = _buildSafeData();
+  // ★ 存檔瘦身保險:存檔前量大小(雲端一份存檔上限 1024 KB)。超過 800 KB ⇒ 通知 GM(每天每帳號最多一次);
+  //   只通知、不刪任何東西、不擋存檔(目前沒有驗證過的安全保存處可以放被精簡的流水帳 ⇒ 依總部指示「只通知、不精簡」)。
+  try{ if(typeof window._lxpsSaveSizeCheck === 'function') window._lxpsSaveSizeCheck(data); }catch(_eSz){}
   // ★ v5.442.0 — 存檔帶上「是哪一個登入(session)寫的」,讓別台裝置能判斷自己是否過時
   try{ if(window._mySessionId) data._saveSid = String(window._mySessionId).slice(0, 48); }catch(_){}
 
@@ -33067,10 +33162,11 @@ async function gameCloudSave() {
   //       - 解鎖英雄 <= 9 隻(只剩初始 8 + 火柴人之類)但本地備份 >= 20 隻 → 拒絕
   if(window._gUserId) {
     // 舊邏輯:全空白判定
+    const _gd = (typeof window._lxpsLegacyView === 'function') ? window._lxpsLegacyView(data) : data;   // ★ 存檔瘦身第一段:守門改讀「補好的」那一份(只有字串版也看得到)
     const currLooksEmpty =
       (data.knowledgeCoins||0) === 0 &&
-      Object.keys(data.heroLevels||{}).length === 0 &&
-      Object.keys(data.playerBackpack||{}).length === 0 &&
+      Object.keys(_gd.heroLevels||{}).length === 0 &&
+      Object.keys(_gd.playerBackpack||{}).length === 0 &&
       (!Array.isArray(data.unlockedHeroes) || data.unlockedHeroes.length <= 15);  // 新玩家預設已有基礎英雄
 
     // ★ v3.11.3 — 新增:「相對倒退」判定(讀本地備份比對)
@@ -33079,7 +33175,7 @@ async function gameCloudSave() {
     try {
       const localRaw = localStorage.getItem('lxps_' + window._gUserId + '_progress');
       if(localRaw) {
-        const local = JSON.parse(localRaw);
+        const local = (typeof window._lxpsLegacyView === 'function') ? window._lxpsLegacyView(JSON.parse(localRaw)) : JSON.parse(localRaw);
         const _localHeroLevels = local.heroLevels || {};
         // ★ v3.16.93 — 稽核感知倒退豁免:被 GM 收回過度補償(admin_delete)/學生 disown(audit_error_recovered)
         //   的英雄不計入「本地備份 vs 待寫」的擁有數 → 此類『合法移除』不再觸發「⛔ 存檔保護啟動·偵測到資料倒退」誤擋。
@@ -33087,7 +33183,7 @@ async function gameCloudSave() {
         try{
           if(typeof window._lxpsLatestDeletedMap === 'function'){
             const _gHistG = [].concat(
-              Array.isArray(data._heroUnlockHistory) ? data._heroUnlockHistory : [],
+              Array.isArray(_gd._heroUnlockHistory) ? _gd._heroUnlockHistory : [],
               Array.isArray(local._heroUnlockHistory) ? local._heroUnlockHistory : []
             );
             const _gDelG = window._lxpsLatestDeletedMap(_gHistG, 'name');
@@ -33096,7 +33192,7 @@ async function gameCloudSave() {
         }catch(_eGG){ _gRemovedG = {}; }
         const _localUnlocked = Array.isArray(local.unlockedHeroes) ? local.unlockedHeroes.filter(function(n){ return !_gRemovedG[n]; }).length : 0;
         const _localMaxLv = Math.max(0, ...Object.values(_localHeroLevels).filter(v => typeof v === 'number'));
-        const _newHeroLevels = data.heroLevels || {};
+        const _newHeroLevels = _gd.heroLevels || {};
         const _newUnlocked = Array.isArray(data.unlockedHeroes) ? data.unlockedHeroes.filter(function(n){ return !_gRemovedG[n]; }).length : 0;
         const _newMaxLv = Math.max(0, ...Object.values(_newHeroLevels).filter(v => typeof v === 'number'));
         // (1) 解鎖英雄倒退 >= 10 隻
@@ -33119,7 +33215,7 @@ async function gameCloudSave() {
         //   就 autosave 的空白覆蓋。只擋「整包消失」這個明確異常,故意不擋「水晶/幣單純變少」(那是正常花費)。
         else {
           var _localBagKeys = Object.keys(local.playerBackpack || {}).length;
-          var _newBagKeys   = Object.keys((data.playerBackpack) || {}).length;
+          var _newBagKeys   = Object.keys((_gd.playerBackpack) || {}).length;
           if(_newBagKeys === 0 && _localBagKeys >= 3){
             _suspectRegression = true;
             _regressionReason = '背包整包被清空(待寫 0 種 vs 本地 ' + _localBagKeys + ' 種物品,疑似空白覆蓋)';
@@ -33132,7 +33228,7 @@ async function gameCloudSave() {
       try {
         const localRaw = localStorage.getItem('lxps_' + window._gUserId + '_progress');
         if(localRaw) {
-          const local = JSON.parse(localRaw);
+          const local = (typeof window._lxpsLegacyView === 'function') ? window._lxpsLegacyView(JSON.parse(localRaw)) : JSON.parse(localRaw);
           const localHasProgress =
             (local.knowledgeCoins||0) > 0 ||
             Object.keys(local.heroLevels||{}).length > 0 ||
@@ -87285,6 +87381,7 @@ window._adminPeekCloud = async function(){
       return { ok:false, reason:'cloud_empty', cloud:null };
     }
     // ─── 計算雲端統計 ───
+    try{ if(typeof window._lxpsLegacyFill === 'function') window._lxpsLegacyFill(cloud); }catch(_eLv){}   // ★ 存檔瘦身第一段
     const _heroLv = cloud.heroLevels || {};
     const _hLvKeys = Object.keys(_heroLv);
     const _maxLv = _hLvKeys.reduce((m,k) => Math.max(m, _heroLv[k]||0), 0);
@@ -87445,6 +87542,7 @@ window._adminForceReloadFromCloud = async function(confirmCode){
     console.log('☁️ 雲端拉回成功(來源:' + _source + '),開始套用...');
 
     // 3) 套用主要欄位(對應 _fbLoad 套用流程)
+    try{ if(typeof window._lxpsLegacyFill === 'function') window._lxpsLegacyFill(cloud); }catch(_eLv){}   // ★ 存檔瘦身第一段
     if(cloud.heroLevels && typeof _heroLevels !== 'undefined'){
       Object.keys(cloud.heroLevels).forEach(k => { _heroLevels[k] = cloud.heroLevels[k]; });
       console.log('✓ 已套用 heroLevels:', Object.keys(cloud.heroLevels).length, '隻英雄');
@@ -87749,6 +87847,7 @@ window._adminForceReloadFromCloud = async function(confirmCode){
   // 從雲端 _fbLoad 結果計算 summary(跟 _adminPeekCloud 同樣邏輯)
   function _summarizeCloud(cloud){
     if(!cloud) return null;
+    try{ if(typeof window._lxpsLegacyView === 'function') cloud = window._lxpsLegacyView(cloud); }catch(_eLv){}   // ★ 存檔瘦身第一段
     const _hLv = cloud.heroLevels || {};
     const _maxLv = Object.keys(_hLv).reduce((m,k) => Math.max(m, _hLv[k]||0), 0);
     const _totalLv = Object.keys(_hLv).reduce((s,k) => s + (_hLv[k]||0), 0);
@@ -88203,6 +88302,7 @@ window._adminForceReloadFromCloud = async function(confirmCode){
   //   回傳: 標準化的 7 欄位摘要(給對比視窗渲染用)
   window._extractDataSummaryForCompare = function(data, sourceLabel){
     if(!data) return null;
+    try{ if(typeof window._lxpsLegacyView === 'function') data = window._lxpsLegacyView(data); }catch(_eLv){}   // ★ 存檔瘦身第一段
     try {
       // 解鎖英雄
       const _unlocked = Array.isArray(data.unlockedHeroes)
