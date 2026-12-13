@@ -1287,7 +1287,9 @@ window._hpPctCap = function(target, lvCap){
     //   炸彈客爆發原為 Lv×15,老師 2026-11-07 裁定統一成 Lv×50;天神宙斯爆發程式本就 Lv×50,圖鑑同步改寫)。冒險 BOSS/菁英維持當前HP 5%,零改動。
     if(typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(target)) return Math.max(1, lvCap || 1);
     if(!window._isHpPctProtected(target)) return lvCap;
-    return Math.max(1, Math.floor((target.curHp || 0) * 0.05));
+    // ★ 老師 2026-12-13 裁定(更正版):冒險/主線的真 BOSS 與高血菁英受到 HP% 固定傷害,上限 = 該技能原設定上限的一半
+    //   (多數招式 Lv×50 ⇒ Lv×25),不再用「當前HP 5%」。龍王(上面已處理)維持原設定 Lv×N。
+    return Math.max(1, Math.floor((lvCap || 1) / 2));
   }catch(_){ return lvCap; }
 };
 // ★ v5.361.0 — 給「沒有走 _hpPctCap」的 HP% 傷害用(夢境時光/暗黑洞/雙子命星):目標是世界龍王 ⇒ 夾在施放者英雄等級×50。
@@ -32071,7 +32073,7 @@ window._cstSciB2Try = function(h, card){   // b2「最後一試星」:變賣前�
     if(it.type === 'atk'){
       var d = Math.max(1, Math.ceil((it.dmg || 0) * 0.5));
       var ts = (it.target === 'e3') ? fo() : [rnd()].filter(Boolean);
-      ts.forEach(function(t){ doDmg(t, d, { actor:h, _pierceBossReduce:true, isAoe:(it.target === 'e3'), _cstReact:1 }); try{ renderCard(t); }catch(_){} });
+      ts.forEach(function(t){ doDmg(t, d, { actor:h, _pierceBossReduce:true, _critOk:true, isAoe:(it.target === 'e3'), _cstReact:1 }); try{ renderCard(t); }catch(_){} });
     } else if(it.type === 'heal'){
       var hv = Math.max(1, Math.ceil((it.hp || 0) * 0.5));
       var hs = (it.target === 'a3') ? al() : [low()].filter(Boolean);
@@ -41395,7 +41397,9 @@ function doDmg(target, rawDmg, opts={}){
                            + ((a && a.side === 'p1' && typeof window._alchFxGet === 'function') ? (window._alchFxGet('critRate') || 0) : 0)
                            + ((a && a.name === '火山炎龍王' && a.side === 'p2') ? 0.30 : 0)  // ★ v5.298.0 火山炎龍王天賦「炎之意志」暴擊率永久 +30%(說明早就寫了、從未實作;圖鑑為準)
                            + ((a && typeof window._fmCrit === 'function') ? window._fmCrit(a) : 0));  // ★ v5.282.0 英魂陣型 暴擊率(沒有陣型時恆 0) ｜ ★ v5.109.0 天機借運丹:我方暴擊率 +50%(_alchFxGet 內建中國關戰鬥守門,其他模式恆回 0)
-  if(dmg>0 && !opts.isRebound && !opts.isTraitShare && !opts.isChaos && Math.random() < _critChance){
+  // ★ 老師 2026-12-13 裁定:HP 固定% 傷害不會暴擊。HP% 傷害以 opts._pierceBossReduce 標記(其餘 HP% 招式走 fixedDmg,本來就不經過暴擊判定);
+  //   物品卡寫死數值傷害也帶 _pierceBossReduce,但老師只講 HP% ⇒ 物品卡另帶 _critOk 維持原本可暴擊。
+  if(dmg>0 && !opts.isRebound && !opts.isTraitShare && !opts.isChaos && !(opts._pierceBossReduce && !opts._critOk) && Math.random() < _critChance){
     try{ const _cstScY = opts.actor || a; if(_cstScY && _cstScY.name === '天蠍星神') window._cstScT2Crit(_cstScY, target, opts); }catch(_eCstScT2c){}   // ✨ v5.268.0 命星 天蠍星神 t2 尾宿八毒針(只對點亮的命星做事)
     try{ const _cstIlY = opts.actor || a; if(_cstIlY && _cstIlY.name === '魔劍姬‧伊莉雅' && _cstIlY._cst) window._cstIlT2Crit(_cstIlY, target, opts); }catch(_eCstIlT2c){}   // ✨ v5.269.0 命星 伊莉雅 t2 血紋刻印
     // ★ v3.4.0 — 暴擊額外傷害基數:0.3 + (玩家英雄 atk × 0.005)
@@ -57720,7 +57724,7 @@ function applyItemOnTarget(it,a,t,extraOpts){
       flashScreen('rgba(255,120,0,1)',200);
       setTimeout(function(){ sndHellfire(); },100);
     } else { sndAtk(); }
-    doDmg(t,Math.ceil(it.dmg*_alchBoost),Object.assign({actor:_user,ignoreBuffs:false,_pierceBossReduce:true},extraOpts));  // ★ v3.16.53 物品卡寫死數值傷害不吃BOSS攻擊減傷
+    doDmg(t,Math.ceil(it.dmg*_alchBoost),Object.assign({actor:_user,ignoreBuffs:false,_pierceBossReduce:true,_critOk:true},extraOpts));  // ★ v3.16.53 物品卡寫死數值傷害不吃BOSS攻擊減傷
   }
   if(it.type==='revive'){
     // 復活本身無法放大，但復活後hp量可以提升
@@ -63488,6 +63492,12 @@ function aiAct(a){
           }else if(!_isCorrect && typeof window._wbOnQuizWrong === 'function'){
             // 答錯不再扣 HP(v3.3.2 取消所有懲罰),但仍呼叫一下保留統計與廣播
             try{ window._wbOnQuizWrong(0, (G && G.round) || 1, false); }catch(_){}
+          }
+          // ★ 老師 2026-12-13 裁定:龍王戰答錯/時間到 ⇒ 全隊每位活著的英雄各扣自己最大 HP 15%(不會倒下,最少留 1 HP)。
+          //   只在權威端(單人/房主)結算一次;隊友端只繪畫面,血量由房主狀態同步帶過去。_advRoundQuizPenalty 內含「同回合只扣一次」防重複。
+          if(!_isCorrect && !(window._wbClientMode === true || window._wbConnectedClientMode === true)){
+            try{ if(typeof _advRoundQuizPenalty === 'function') _advRoundQuizPenalty(); }catch(_ePen){ console.warn('[WB-BossQuiz] 答錯全隊扣血例外', _ePen); }
+            try{ if(window._wbConnectedHostMode && typeof window._wbHostBroadcastQuizClose === 'function') window._wbHostBroadcastQuizClose('quiz-penalty'); }catch(_ePb){}
           }
         }
       }catch(_eWbHook){ console.warn('[WB-BossQuiz hook] 例外', _eWbHook); }
