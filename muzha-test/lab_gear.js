@@ -106,9 +106,9 @@ function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inR
   [].forEach.call(st.querySelectorAll('.tabs button'),function(b){b.onclick=function(){tab=b.dataset.t;draw()}});
   [].forEach.call(st.querySelectorAll('.slot'),function(b){b.onclick=function(){sl=sl===b.dataset.sl?null:b.dataset.sl;if(tab==='st')tab=inRun()?'bag':'wh';draw()}});
   [].forEach.call(st.querySelectorAll('.flt button'),function(b){b.onclick=function(){sl=b.dataset.s||null;draw()}});
-  [].forEach.call(st.querySelectorAll('[data-on]'),function(b){b.onclick=function(){A.gearEquip(b.dataset.on,i);A.sfx('sfx-reward-use',.5);draw()}});
+  [].forEach.call(st.querySelectorAll('[data-on]'),function(b){b.onclick=function(){A.gearEquip(b.dataset.on,i);A.sfx('sfx-sel',.5);draw()}});
   [].forEach.call(st.querySelectorAll('[data-off]'),function(b){b.onclick=function(){A.gearOff(i,b.dataset.off);draw()}});
-  [].forEach.call(st.querySelectorAll('[data-won]'),function(b){b.onclick=function(){var W=A.wh(),n=A.name(k),q=W.g.filter(function(z){return z.gid===b.dataset.won})[0];if(!q||q.hold)return;W.g.forEach(function(z){if(z!==q&&z.on===n&&z.slot===q.slot)z.on=''});q.on=n;A.whStore();A.sfx('sfx-reward-use',.5);draw()}});
+  [].forEach.call(st.querySelectorAll('[data-won]'),function(b){b.onclick=function(){var W=A.wh(),n=A.name(k),q=W.g.filter(function(z){return z.gid===b.dataset.won})[0];if(!q||q.hold)return;W.g.forEach(function(z){if(z!==q&&z.on===n&&z.slot===q.slot)z.on=''});q.on=n;A.whStore();A.sfx('sfx-sel',.5);draw()}});
   [].forEach.call(st.querySelectorAll('[data-woff]'),function(b){b.onclick=function(){var q=A.wh().g.filter(function(z){return z.gid===b.dataset.woff})[0];if(!q)return;q.on='';A.whStore();draw()}})}
 function open(k,cb){if(!api())return false;if(!D.getElementById('lxgCss')){var s=D.createElement('style');s.id='lxgCss';s.textContent=CSS;D.head.appendChild(s)}
   cur=k;onClose=cb||null;sl=null;tab='st';if(!el){el=D.createElement('div');el.id='lxgear';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);addEventListener('resize',fit)}
