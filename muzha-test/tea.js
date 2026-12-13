@@ -20,6 +20,27 @@ var CFG={
   walk:[[16.5,36,85,58],[24,58,78,62.5],[34,62.5,66,66.5],[43.5,66.5,59,83],[38,83,64,99.5],[22,82.5,38,85],[8.5,76,22,83.5]],
   /* 不能走的東西：四張茶桌(含椅子) */
   block:[[19.5,40,32.5,51],[53,38.5,66,49.5],[35.5,49.5,49,60],[68.5,48,81.5,63]],
+  /* ★ 老師 12-14：「茶館的欄杆、燈、桌椅等應遮擋主角的也做好，同之前作法。」
+     做法同迷宮的景物遮擋：把底圖上「會擋在角色前面」的景物照輪廓(p＝底圖百分比座標的多邊形)再畫一次，蓋在角色上面。
+     z＝這個景物踩在地上的那條線(底圖 y%)：角色腳底的 y 比它小＝在景物後面，被遮住；比它大＝在景物前面，照舊蓋過景物。
+     sl＝斜的景物(樓梯扶手、沿著樓梯往下)切成一條一條，每條的深度＝那一條的 y＋dz(最多到 zm)。不新增圖檔，用的就是同一張底圖。 */
+  occ:[
+   {n:'燈左',z:71.5,p:[[34,61.5],[34.7,61.5],[36.45,63.4],[36.45,64.6],[35.9,64.9],[35.9,68.5],[35.05,68.6],[35.05,71.7],[33.4,71.7],[33.4,68.6],[32.9,68.5],[32.9,64.9],[32.2,64.8],[32.2,63.9],[32.6,63]]},
+   {n:'燈右',z:71.5,p:[[65.4,61.5],[66.1,61.5],[67.9,64],[67.9,64.8],[67.3,65],[67.35,68.5],[66.6,68.6],[66.6,71.7],[65,71.7],[65,68.6],[64.3,68.5],[64.3,65],[63.8,64.9],[63.7,63.2]]},
+   {n:'欄杆柱左',z:67.3,p:[[42.3,65.1],[44,65.1],[44,67.1],[43.9,69],[42.4,69],[42.3,67.1]]},
+   {n:'欄杆柱右',z:67.3,p:[[57.9,65],[59.7,65],[59.7,67.1],[59.5,69],[57.95,69],[57.9,67.1]]},
+   {n:'樓梯扶手左',sl:1.4,dz:5.5,zm:83.9,p:[[42.4,67.2],[44,67.2],[44,70.5],[43.5,73],[42.7,79],[42.6,82.3],[42.6,83.9],[41,83.9],[41,82.3],[41.2,82.3],[41.2,77.3],[41.1,77.2],[41.1,75.7]]},
+   {n:'樓梯扶手右',sl:1.4,dz:5.5,zm:83.9,p:[[57.95,67.2],[59.6,67.2],[61.35,75.8],[61.35,77.5],[61.2,77.6],[61.2,82.1],[61.5,82.1],[61.5,83.9],[59.85,83.9],[59.85,82.1],[59.9,79],[58.9,74],[57.95,70.5]]},
+   {n:'圓桌左',z:49.5,p:[[19.5,41.6],[21,40.6],[21.8,41.2],[22,43.6],[23.3,42.6],[23.5,40.5],[24.6,38],[26.2,37.9],[27.5,39.5],[27.4,42.2],[28.9,42.8],[29.8,42.6],[29.8,40],[30.6,39.9],[32.2,41.6],[32.2,49.3],[30.2,49.6],[29.3,50.3],[26,51],[22.4,50.4],[21.9,49.8],[19.8,49.8]]},
+   {n:'圓桌右',z:48,p:[[53.2,41.2],[54.9,39.7],[55.7,40.6],[55.9,43],[56.8,42],[58,41.2],[58.4,38.5],[59.5,37.5],[61.6,38.4],[61.6,41.2],[62.6,42.2],[63.6,42.6],[63.7,39.8],[64.4,39.7],[65.95,41.5],[65.95,48.6],[64,48.9],[62.5,49.7],[57,49.7],[55.5,49],[53.4,48.9]]},
+   {n:'方桌中',z:58.5,p:[[35.6,50.7],[37.4,49.2],[38.1,50],[38.3,52.5],[39.2,52.3],[39.2,50.4],[40.5,50.4],[40.5,48],[41.8,46.7],[43.7,48],[43.7,50.4],[45.2,50.4],[45.2,52.3],[46,52.5],[46.3,49.9],[46.7,49.2],[48.6,50.7],[48.6,59.3],[46.5,59.5],[45.3,60.7],[39.2,60.7],[38.6,59.2],[36.2,59],[35.8,56]]},
+   {n:'方桌右',z:61.5,p:[[69.1,48.6],[70.9,47.7],[71.6,48.5],[71.8,50.2],[72.5,50],[72.5,47.8],[73.8,46.3],[75.9,47.5],[75.9,50],[76.6,50.2],[76.8,47.8],[77.5,47.7],[78.9,48.8],[79.1,52],[80.7,53.6],[80.9,61.8],[78.5,62.2],[76.6,61],[75.2,58.8],[73.8,58.8],[73.6,61.2],[71,61.4],[69.3,60.8],[69.3,53.5]]},
+   {n:'小橋近側扶手',z:84,p:[[13.97,79.2],[15,78.5],[16.1,78],[17.5,77.3],[19,76.95],[20.55,76.8],[20.55,77.8],[19,77.9],[17.5,78.25],[16.1,78.95],[15,79.5],[13.97,80.3]]},
+   {n:'小橋近側橫梁',z:84,p:[[13.97,81.5],[16.1,80.35],[18.3,79.65],[20.55,79.4],[20.55,80.7],[18.3,81],[16.1,82.1],[13.97,83.5]]},
+   {n:'小橋欄柱1',z:84,p:[[14.94,79.5],[15.46,79.3],[15.46,81.6],[14.94,81.8]]},{n:'小橋欄柱2',z:84,p:[[16.44,78.8],[16.96,78.6],[16.96,80.3],[16.44,80.5]]},
+   {n:'小橋欄柱3',z:84,p:[[18.07,77.9],[18.65,77.8],[18.65,79.7],[18.07,79.8]]},{n:'小橋欄柱4',z:84,p:[[19.56,77.7],[20.09,77.7],[20.09,79.5],[19.56,79.6]]},
+   {n:'小橋柱左',z:84,p:[[12.45,78.6],[13.97,78.6],[13.97,85.6],[12.55,85.6],[12.45,80]]},
+   {n:'小橋柱右',z:84,p:[[20.5,74.9],[21.95,74.9],[21.95,83.5],[20.6,83.5]]}],
   water:[[16,86,37,97],[3,63,10,75]],
   /* o＝這個設施「圖片本體」在底圖上的範圍(百分比 [左,上,右,下])，導覽光圈用；x,y 是玩家要站過去的互動點(不是圖片位置)，lx,ly 是名牌位置。
      ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
@@ -51,6 +72,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaC.sit{clip-path:inset(0 0 26% 0)}'
 +'.teaAB{position:absolute;left:10px;bottom:10px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,16,50,.72);color:#fff;font-size:14px;font-weight:800;z-index:9400;pointer-events:auto;cursor:pointer;padding:0}#teaJmpB{left:72px}.teaAB i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:5px;padding:0 4px;line-height:14px}.teaAB:active{transform:scale(.93)}#teaS.sm .teaAB{width:44px;height:44px;font-size:12px;left:6px;bottom:6px}#teaS.sm #teaJmpB{left:56px}@media (hover:none){.teaAB i{display:none}}'
 +'#teaZz{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);color:#bff5c4;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;display:none}'
++'.teaOc{position:absolute;left:0;width:100%;overflow:hidden;pointer-events:none}.teaOc>i{position:absolute;left:0;width:100%;display:block;background-size:100% 100%;background-repeat:no-repeat}#teaS.ph .teaOc{display:none}'
 +'.teaSh{position:absolute;width:44px;height:14px;margin:-7px 0 0 -22px;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}'
 +'.teaN{position:absolute;width:96px;height:96px;margin:-90px 0 0 -48px;background:center/contain no-repeat;pointer-events:none;transform-origin:50% 94%}#teaS:not(.ph) .teaN{clip-path:inset(0 0 30% 0)}'
 +'.teaA{position:absolute;width:44px;height:44px;margin:-40px 0 0 -22px;background:center/contain no-repeat;pointer-events:none;transition:transform .15s}'
@@ -144,6 +166,15 @@ function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=
 function spotById(id){var a=CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function allSpots(){return CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
 /* ---------- 畫面上的東西 ---------- */
+/* 景物遮擋：把 CFG.occ 的每一塊照輪廓用同一張底圖再畫一次；OCCB＝每一塊的外框與深度(名牌貼在景物上時要排在它上面) */
+var OCCB=[];
+function occHtml(){var u=night?CFG.bg.night:CFG.bg.day,h='';OCCB=[];(CFG.occ||[]).forEach(function(o){
+  var pp=o.p.map(function(q){return q[0]+'% '+q[1]+'%'}).join(','),xs=o.p.map(function(q){return q[0]}),ys=o.p.map(function(q){return q[1]}),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),
+      im='background-image:url('+u+');clip-path:polygon('+pp+');-webkit-clip-path:polygon('+pp+')';
+  if(o.sl){for(var y=y0;y<y1-.01;y+=o.sl){var hh=Math.min(o.sl,y1-y),z=Math.min(o.zm||99,y+hh+(o.dz||0));
+     h+='<div class="teaOc" data-n="'+o.n+'" style="top:'+y.toFixed(2)+'%;height:'+hh.toFixed(2)+'%;z-index:'+Math.round(z*10)+'"><i style="top:'+(-y/hh*100).toFixed(2)+'%;height:'+(100/hh*100).toFixed(2)+'%;'+im+'"></i></div>'}
+    OCCB.push({b:[Math.min.apply(0,xs),y0,Math.max.apply(0,xs),y1],z:o.zm||y1})}
+  else{h+='<div class="teaOc" data-n="'+o.n+'" style="top:0;height:100%;z-index:'+Math.round(o.z*10)+'"><i style="top:0;height:100%;'+im+'"></i></div>';OCCB.push({b:[Math.min.apply(0,xs),y0,Math.max.apply(0,xs),y1],z:o.z})}});return h}
 function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage.classList.toggle('ph',!bgOk);
  if(!bgOk){CFG.block.forEach(function(b,i){if(i<3)h+='<div class="teaPh" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%">茶桌</div>'});
    CFG.spots.forEach(function(s){h+='<div class="teaPh" style="left:'+(s.x-5)+'%;top:'+(s.y-9)+'%;width:10%;height:7%">'+s.ic+' '+s.n+'</div>'})}
@@ -151,7 +182,7 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  h+='<div class="teaWk" style="left:59.5%;top:56%;z-index:560"><i>🛠️</i></div>';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
- L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
+ h+=occHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=CFG.zoo.map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url(../minigame/img/'+z[0]+'.webp)';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
@@ -177,7 +208,7 @@ function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||
   for(var i=0;i<C.length&&!best;i++){var cx=Math.max(w/2+4,Math.min(Wp-w/2-4,ax+C[i][0])),by=Math.max(h+4,Math.min(Hp-30,ay+C[i][1])),r=[cx-w/2-2,by-h-2,cx+w/2+2,by+2];
     if(!boxes.some(function(q){return hit(r,q)})&&!placed.some(function(q){return hit(r,q)}))best={cx:cx,by:by,r:r}}
   if(!best){var cx0=Math.max(w/2+4,Math.min(Wp-w/2-4,ax)),by0=Math.max(h+4,Math.min(Hp-30,ay));best={cx:cx0,by:by0,r:[cx0-w/2,by0-h,cx0+w/2,by0]}}
-  placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.by+'px';b.style.zIndex=Math.max(1,Math.round(best.by/Hp*1000)-2)})}
+  placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.by+'px';var lz=Math.round(best.by/Hp*1000)-2;OCCB.forEach(function(q){if(hit(best.r,[q.b[0]/100*Wp,q.b[1]/100*Hp,q.b[2]/100*Wp,q.b[3]/100*Hp]))lz=Math.max(lz,Math.round(q.z*10)+1)});b.style.zIndex=Math.max(1,lz)})}   /* 名牌貼在會遮擋的景物上時，排在那個景物上面，不然會被景物蓋掉 */
 /* ---------- 動態底圖(影片)：只有白天晴天、畫質沒有降、沒開省流量／減少動態時才播；沒載好或播不了就用靜態底圖；離開茶館就停掉釋放 ---------- */
 var vid=null;
 function vidOk(){try{if(night||!CFG.vid||!CFG.vid.day)return false;   /* ★ 12-14 老師：「背景要用動態背景」——白天下雨、起霧也播動態影片(雨、霧是疊在上面的)；夜晚沒有影片，改用下面的 dynSet 動態層 */
