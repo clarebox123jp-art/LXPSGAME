@@ -1769,7 +1769,7 @@ window._LXPS_RAW_BASE = 'https://raw.githubusercontent.com/clarebox123jp-art/LXP
 <!-- ★ v5.576.0 GM 版面調整(Ctrl+U / 影音設定選單;ui_layout.js)— 載入失敗只是 GM 不能調版面、學生端不套用調整,遊戲其餘正常 -->
 <script>document.write('<script src="' + window._lxpsFileSrc('ui_layout.js') + '" onerror="console.warn(\'[ui_layout.js] 載入失敗,版面調整暫停\');"><\/script>');</script>
 <!-- ★ 版本關卡共用檔(主遊戲/小遊戲/迷宮共用;網址帶 index.html 的版號 ⇒ 每次換版一定重抓) -->
-<script>document.write('<script src="lxps_vergate.js?v=' + String((window._LXPS_FILE_VERSIONS && (window._LXPS_FILE_VERSIONS['lxps_vergate.js'] || window._LXPS_FILE_VERSIONS['index.html'])) || '').replace(/[^\w.-]/g, '') + '" onerror="console.warn(\'[lxps_vergate.js] 載入失敗,沿用舊的自動更新\');"><\/script>');</script>
+<script>document.write('<script src="lxps_vergate.js?v=' + String((window._LXPS_FILE_VERSIONS && (window._LXPS_FILE_VERSIONS['lxps_vergate.js'] || window._LXPS_FILE_VERSIONS['index.html'])) || '').replace(/[^\w.-]/g, '') + '" onerror="console.warn(\'[lxps_vergate.js] 載入失敗,代碼 H:擋住並自動重試\');"><\/script>');</script>
 <!-- ★ v4.55.0(2026-07-17)— 主角捏臉系統 Phase 1:avatar_db.js(部件庫+渲染器+面板+名片;載入失敗不影響遊戲其餘功能) -->
 <script>document.write('<script src="' + window._lxpsFileSrc('avatar_db.js') + '" onerror="console.warn(\'[avatar_db.js] 載入失敗,主角造型功能暫停,遊戲其餘部分正常\');"><\/script>');</script>
 <!-- ★ v3.13.14(2026-06-02) — 鬥技場核心模組 arena.js -->
@@ -3895,11 +3895,12 @@ window._lxpsBootUpdLine = function(txt, color){
  *    「網路不穩寧可不能玩,也不要玩到舊快取、污染的存檔」)★★
  *   ・共用檔負責:查版本(不吃快取)、原因代碼 A～G、擋畫面視窗、本機紀錄、GM 略過、雲端緊急開關。
  *   ・這裡只給主遊戲的設定:怎麼比版本、什麼叫忙、怎麼更新、怎麼回報、哪些入口要檢查。
- *   ・共用檔沒載到(LXVG 不存在)⇒ 退回原本的 v5.379.0 自動更新機制,不會整個壞掉。
+ *   ・共用檔沒載到(LXVG 不存在)⇒ 代碼 H:擋入口、不寫雲端、跳視窗並每 10 秒自動重載;載到就照常啟動。
  * ═══════════════════════════════════════════════════════════════════════════ */
 (function _lxpsVerGateMain(){
-  if(!window.LXVG || typeof window.LXVG.init !== 'function'){ try{ console.warn('[版本關卡] lxps_vergate.js 沒載到 ⇒ 沿用舊的自動更新'); }catch(_){} return; }
-  var LX = window.LXVG;
+  var LX = null;
+  function vgReady(){ return !!(window.LXVG && typeof window.LXVG.init === 'function'); }
+  function isAdminNow(){ try{ return typeof window._isAdminUser === 'function' && window._isAdminUser() === true; }catch(_){ return false; } }
   function loggedIn(){ try{ return !!window._gUserId && window._lxpsLoggedInThisSession === true; }catch(_){ return false; } }
   function vis(id){ var e = document.getElementById(id), cs; if(!e) return false; try{ cs = window.getComputedStyle(e); if(cs.display === 'none' || cs.visibility === 'hidden') return false; }catch(_){} return (e.offsetWidth > 0 || e.offsetHeight > 0); }
   function compare(text){
@@ -3943,12 +3944,14 @@ window._lxpsBootUpdLine = function(txt, color){
       }catch(_){ res(false); }
     });
   }
+  function setup(){
+  LX = window.LXVG;
   LX.init({
     kind: 'main', verUrl: 'version.json', probeUrl: 'minigame/minigame_ver.json',
     localVer: function(){ return String(window._GAME_LOADED_VERSION || ''); },
     compare: compare, busy: busy, loggedIn: loggedIn,
     isHome: function(){ return !vis('adventure-overlay') && !vis('summon-overlay'); },
-    isAdmin: function(){ try{ return typeof window._isAdminUser === 'function' && window._isAdminUser() === true; }catch(_){ return false; } },
+    isAdmin: isAdminNow,
     saveFirst: function(){ try{ if(loggedIn() && window._progressLoaded === true && typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave())['catch'](function(){}); }catch(_){} },
     doUpdate: function(){
       try{ if(loggedIn() && vis('adventure-overlay')) localStorage.setItem('lxps_entry_after_update', JSON.stringify({ k: 'adv', t: Date.now() })); }catch(_){}
@@ -3968,15 +3971,107 @@ window._lxpsBootUpdLine = function(txt, color){
       }catch(_){ return null; }
     }
   });
+  }
+  /* ── 代碼 H:版本檢查程式(lxps_vergate.js)本身載不到(總部 12-14 轉老師原則「寧可不能玩」)──
+   *   擋入口、不寫雲端、跳視窗(重試鈕＋每 10 秒自動重載);戰鬥/答題中先不跳;GM 可緊急略過 30 分鐘;
+   *   同站最近 6 小時讀到的雲端緊急開關(lxvg_off)也算數。載到之後照常啟動。 */
+  var H = { on: false, pend: null, loading: false, tmr: null, lastTry: 0 };
+  function hFree(){
+    try{
+      if((+sessionStorage.getItem('lxvg_bypass') || 0) > Date.now()) return true;
+      var o = JSON.parse(localStorage.getItem('lxvg_off') || 'null');
+      if(o && o.off === true && (Date.now() - (+o.at || 0)) < 6 * 3600 * 1000) return true;
+    }catch(_){}
+    return false;
+  }
+  function hBlock(){ return H.on && !vgReady() && !hFree(); }
+  window._lxpsVgHBlock = hBlock;
+  function hHide(){ var o = document.getElementById('lxvg-h'); if(o) o.style.display = 'none'; }
+  function hShow(){
+    var o = document.getElementById('lxvg-h');
+    if(!o){
+      if(!document.body) return;
+      o = document.createElement('div'); o.id = 'lxvg-h';
+      o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;background:rgba(4,10,22,0.95);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;';
+      o.innerHTML = '<div style="width:min(600px,96vw);max-height:96vh;overflow:auto;box-sizing:border-box;background:linear-gradient(160deg,#0f1430,#0a0f24);border:3px solid #ffd24a;border-radius:18px;padding:clamp(10px,2.4vh,22px) clamp(14px,3vw,26px);text-align:center;color:#eef3ff;box-shadow:0 0 34px rgba(255,210,74,0.35);">'
+        + '<div id="lxvg-h-ic" style="font-size:clamp(22px,5vh,40px);line-height:1.1;">📶</div>'
+        + '<div style="font-size:clamp(18px,3.6vh,26px);font-weight:900;color:#ffd24a;margin:4px 0;">連不到伺服器</div>'
+        + '<div style="font-size:clamp(14px,2.5vh,18px);font-weight:700;line-height:1.5;">版本檢查程式載不到。<br>請檢查網路後按「重試」。</div>'
+        + '<div style="font-size:clamp(12px,2.1vh,15px);font-weight:800;color:#ffe08a;margin:6px 0 10px;">為了保護你的存檔,連上網路並更新到最新版才能玩。</div>'
+        + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+        + '<button id="lxvg-h-retry" type="button" style="min-width:200px;min-height:48px;padding:8px 22px;border:0;border-radius:14px;background:linear-gradient(90deg,#ffcf40,#ff9d3d);color:#1a1205;font-size:clamp(16px,2.8vh,20px);font-weight:900;cursor:pointer;">🔁 重試</button>'
+        + '<button id="lxvg-h-gm" type="button" style="display:none;min-height:48px;padding:8px 16px;border:2px solid #8fa0e8;border-radius:14px;background:#1c2450;color:#eef3ff;font-size:clamp(13px,2.3vh,16px);font-weight:800;cursor:pointer;">🔧 GM 緊急略過(30 分鐘)</button>'
+        + '</div>'
+        + '<div style="font-size:clamp(11px,1.9vh,13px);color:#b9c4e6;margin-top:8px;">每 10 秒會自動再試一次</div>'
+        + '<div id="lxvg-h-code" style="font-size:clamp(10px,1.7vh,12px);color:#8f9bc0;margin-top:6px;"></div>'
+        + '</div>';
+      document.body.appendChild(o);
+      document.getElementById('lxvg-h-retry').onclick = function(){ hLoad(true); };
+      document.getElementById('lxvg-h-gm').onclick = function(){
+        if(!isAdminNow()) return;
+        try{ sessionStorage.setItem('lxvg_bypass', String(Date.now() + 30 * 60 * 1000)); }catch(_){}
+        hHide(); var p = H.pend; H.pend = null; if(p){ try{ p(); }catch(_){} }
+      };
+    }
+    try{
+      var d = new Date(), z = function(n){ return (n < 10 ? '0' : '') + n; };
+      document.getElementById('lxvg-h-code').textContent = '代碼 H・主遊戲・本機 ' + String(window._GAME_LOADED_VERSION || (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['index.html']) || '') + '・' + (d.getMonth() + 1) + '/' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+      document.getElementById('lxvg-h-gm').style.display = isAdminNow() ? '' : 'none';
+      document.getElementById('lxvg-h-ic').style.display = (window.innerHeight < 460) ? 'none' : '';
+    }catch(_){}
+    o.style.display = 'flex';
+  }
+  function hDone(ok){
+    H.loading = false;
+    if(ok && vgReady()){
+      H.on = false; if(H.tmr){ clearInterval(H.tmr); H.tmr = null; } hHide();
+      try{ setup(); }catch(e){ try{ console.warn('[版本關卡] 啟動失敗', e); }catch(_){} }
+      var p = H.pend; H.pend = null;
+      if(p && LX && LX.guard){ if(!LX.guard('h-resume', p)){ try{ p(); }catch(_){} } }
+    }
+  }
+  function hLoad(force){
+    if(vgReady()) return hDone(true);
+    if(H.loading || (!force && Date.now() - H.lastTry < 9500)) return;
+    H.loading = true; H.lastTry = Date.now();
+    try{
+      var sc = document.createElement('script'), fin = false;
+      var end = function(ok){ if(fin) return; fin = true; hDone(ok); };
+      sc.src = 'lxps_vergate.js?v=' + String((window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['index.html']) || '').replace(/[^\w.-]/g, '') + '&_r=' + Date.now();
+      sc.onload = function(){ end(true); }; sc.onerror = function(){ end(false); };
+      setTimeout(function(){ end(false); }, 8000);
+      (document.head || document.documentElement).appendChild(sc);
+    }catch(_){ H.loading = false; }
+  }
+  function hTick(){
+    if(!H.on) return;
+    if(vgReady()) return hDone(true);
+    if(hFree()){ hHide(); }
+    else if(!busy()){ hShow(); }
+    hLoad(false);
+  }
+  /* 入口共用:true = 已攔下(之後放行時自己再執行 proceed) */
+  function gPass(){ if(vgReady() && LX) return LX.pass(); return !hBlock(); }
+  function gGuard(where, proceed){
+    if(vgReady() && LX) return LX.guard(where, proceed);
+    if(!hBlock()) return false;
+    H.pend = proceed; hShow(); hLoad(false); return true;
+  }
+  if(vgReady()) setup();
+  else {
+    try{ console.warn('[版本關卡] lxps_vergate.js 沒載到 ⇒ 代碼 H,擋住並自動重試'); }catch(_){}
+    H.on = true; H.tmr = setInterval(hTick, 2000);
+    if(document.body) hTick(); else document.addEventListener('DOMContentLoaded', hTick);
+  }
   /* ── 入口檢查①:按到遊戲入口的那一下(擷取階段,比按鈕自己的 onclick 早)── */
   var ENTRY_SEL = '#adventure-btn,#livequiz-btn,#minigame-btn,#island-btn,#art-btn,#adv-start-game-btn,#summon-1x-btn,#summon-10x-btn,#adv-worldboss-stage,#king-challenge-float-btn,[onclick*="_arenaStartFromMenu"],[onclick*="openSummonOverlay"],[onclick*="_mzOpen"]';
   document.addEventListener('click', function(ev){
     try{
       if(ev._lxvgPass) return;
       var t = ev.target, hit = (t && t.closest) ? t.closest(ENTRY_SEL) : null;
-      if(!hit || LX.pass()) return;
+      if(!hit || gPass()) return;
       ev.preventDefault(); ev.stopImmediatePropagation();
-      LX.guard('click:' + (hit.id || 'entry'), function(){ try{ hit.click(); }catch(_){} });
+      gGuard('click:' + (hit.id || 'entry'), function(){ try{ hit.click(); }catch(_){} });
     }catch(_){}
   }, true);
   /* ── 入口檢查②:進遊戲的函式本身也查(從別的路徑進來一樣擋)── */
@@ -3988,7 +4083,7 @@ window._lxpsBootUpdLine = function(txt, color){
         if(typeof o !== 'function' || o._lxvg) return;
         var w = function(){
           var self = this, args = arguments;
-          if(LX.guard('fn:' + n, function(){ try{ o.apply(self, args); }catch(_){} })) return;
+          if(gGuard('fn:' + n, function(){ try{ o.apply(self, args); }catch(_){} })) return;
           return o.apply(self, args);
         };
         w._lxvg = 1; window[n] = w;
@@ -11220,6 +11315,7 @@ window._lxpsOutdatedBlocksSave = function(where){
   try{
     /* ★ 版本關卡(老師 12-14「版本沒確認是最新之前不寫雲端存檔」):沒確認是最新 ⇒ 不寫;「先存檔再更新」那一次放行 */
     try{
+      if(typeof window._lxpsVgHBlock === 'function' && window._lxpsVgHBlock()) return true;   /* 代碼 H:版本檢查程式載不到 ⇒ 不寫雲端 */
       if(window.LXVG && window.LXVG.blocksSave && window.LXVG.blocksSave()){
         var _srV = window._lxpsSyncRefreshInFlight;
         if(!(_srV && (_srV === true || (Date.now() - (+_srV || 0)) < 20000))) return true;
