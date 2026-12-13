@@ -259,17 +259,17 @@ function onSeats(seats){if(!room)return;room.seats=seats||{};if(seats&&seats[myS
    隊友那台把要求(Q＋編號~動作~東西)跟出手放在同一個封包送出；隊長那台照順序一筆一筆處理，
    結果(每個座位最後一筆的編號和結果)跟「現在的錢、地圖點亮了沒、祝福累積、誰還有祝福沒選」一起放在世界狀態的 m 區塊。
    每台都記著這個 m 區塊，所以隊長換人時錢和已售出不會回到舊數字；編號不比上一筆大的要求一律不再處理，不會重複扣錢。 */
-var shopReq=null,ackOf={},owed=[0,0,0,0,0];
+var shopReq=null,ackOf={},owed=[0,0,0,0,0],owedR=['','','','',''];   /* owedR：每個座位「還沒選的祝福」各是什麼稀有度(1 普通 2 稀有 3 傳說)，由隊長那台依事件決定，例 '12'＝先一個普通再一個稀有 */
 /* 全隊共用背包：內容(消耗品、包包裡的裝備、每個座位身上穿的)由隊長那台寫在房間的 bag 這一格，有變才寫；每台照著顯示。
    背包鎖(老師 12-13)：打開物品包要先跟隊長那台拿鎖，同時間只有一個人能開；喝藥、穿脫裝備不用鎖，由隊長那台一筆一筆判定。 */
 var bagLk={s:0,at:0},lkSeen=0,bagWant=false,bagStr='',bagPend=false,bagAt=0,bagReady=true,myLkAt=0,myLkWarn=false,actAt=0;
-function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owed.slice(1).join('')+'|'+o.bl+'|'+a.join(';')+'|'+(bagLk.s|0)}
+function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owedR.slice(1).join('.')+'|'+o.bl+'|'+a.join(';')+'|'+(bagLk.s|0)}
 function lockSeen(ls){if(ls===lkSeen)return;lkSeen=ls;
   if(G._bagOpen&&ls!==mySeat&&!(shopReq&&!shopReq.done))G.eng.bagClose('太久沒有操作，背包自動關上了（讓隊友也能用）');
   if(!ls&&bagWant){bagWant=false;G.toast('🎒 背包可以使用了',2400)}}
 function mApply(v,all){var p=String(v).split('|'),s;if(p.length<5)return;
   String(p[4]).split(';').forEach(function(q){var a=q.split(',');if(+a[0]>=1&&+a[0]<=4&&+a[1])ackOf[+a[0]]={id:+a[1],c:a[2]||'n'}});
-  for(s=1;s<=4;s++)owed[s]=+String(p[2]).charAt(s-1)||0;
+  var oo=String(p[2]).split('.');for(s=1;s<=4;s++){owedR[s]=String(oo[s-1]||'').replace(/[^123]/g,'').slice(0,9);owed[s]=owedR[s].length}
   if(all||!isHost)G.eng.shopSet({coins:+p[0]||0,map:+p[1]||0,bl:p[3]||''});
   var r=shopReq,k=ackOf[mySeat];if(r&&!r.done&&k&&k.id===r.id){r.done=1;r.cb(k.c)}
   else if(r&&r.done===2&&k&&k.id===r.id&&k.c==='ok'){r.done=1;var b=r.body.split('~');   /* 等太久以為沒成功，其實隊長那台有處理 */
@@ -281,7 +281,11 @@ function canOp(s){return function(cs){cs=+cs;return cs===s||(!hum[cs-1]&&mgr[cs]
 function hostOp(s,q){var now=performance.now(),op=q[0]||'';
   if(op==='L'){if(q[1]==='1'){if(bagLk.s&&bagLk.s!==s)return 'k'+bagLk.s;bagLk={s:s,at:now};return 'ok'}if(bagLk.s===s)bagLk.s=0;return 'ok'}
   if(bagLk.s===s)bagLk.at=now;
-  return G.eng.shop({seat:s,name:seatName(room,s),op:op,a:q[1]||'',b:q[2]||'',c:q[3]||'',owed:owed,can:canOp(s)})}
+  return G.eng.shop({seat:s,name:seatName(room,s),op:op,a:q[1]||'',b:q[2]||'',c:q[3]||'',owed:owed,owedR:owedR,can:canOp(s)})}
+/* 我下一個要選的祝福是什麼稀有度(畫面顯示用；實際給幾級由隊長那台照它自己記的算) */
+G.nextRar=function(){return +String(owedR[mySeat]||'').charAt(0)||1};
+/* 隊長那台：某個事件要給某個座位一個祝福(rar 1 普通／2 稀有／3 傳說) */
+G.blOwe=function(seat,rar){if(!isHost||!(seat>=1&&seat<=4))return false;rar=Math.max(1,Math.min(3,rar|0));if(owedR[seat].length>=9)return false;owedR[seat]+=String(rar);owed[seat]=owedR[seat].length;secLast.m='';return true};
 /* 遊戲那邊要買／賣／用東西／穿脫裝備／開關背包時呼叫(每一台都走這裡，隊長那台直接判定) */
 G.req=function(body,cb0){var now=performance.now(),cb=function(c){if(body==='L~1'){if(c==='ok'){myLkAt=now;myLkWarn=false}else if(c.charAt(0)==='k')bagWant=true}cb0(c)};
   if(G._bagOpen)myLkAt=now;
