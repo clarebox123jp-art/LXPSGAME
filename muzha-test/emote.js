@@ -7,9 +7,10 @@
 (function(){
 'use strict';
 var D=document,tk=0,A=null,btn=null,ring=null,layer=null,open=false,sel=0,lastSend=0,lastFrom={},bub={},raf=0;
-var EMO=[['開心','😊','sfx-sel'],['大笑','😆','sfx-reward-use'],['愛心','❤️','sfx-heal'],['謝謝','🙏','sfx-reward-use'],['加油','💪','sfx-level-up'],['驚嘆','❗','sfx-sel'],
-         ['問號','❓','sfx-sel'],['流汗','😅','sfx-sel'],['哭哭','😭','sfx-sel'],['生氣','😠','sfx-sel'],['睡覺','😴','sfx-sel'],['好讚','👍','sfx-reward-use']];
-var IMG=[],GAP=1000,SHOW=2500;
+/* ★ 老師 12-13「幫12種表情符號加上顯示定型文的功能，幫助玩家可以在遊戲中進行基本溝通和打招呼」：第 4 格＝頭上泡泡會一起顯示的那句話(固定文字，連線只送編號，不能自己打字) */
+var EMO=[['開心','😊','sfx-sel','大家好！'],['大笑','😆','sfx-reward-use','哈哈，太好玩了！'],['愛心','❤️','sfx-heal','喜歡跟你們一起玩！'],['謝謝','🙏','sfx-reward-use','謝謝你！'],['加油','💪','sfx-level-up','加油，一起上！'],['驚嘆','❗','sfx-sel','小心！有危險'],
+         ['問號','❓','sfx-sel','接下來去哪裡？'],['流汗','😅','sfx-sel','等我一下～'],['哭哭','😭','sfx-sel','救救我！'],['生氣','😠','sfx-sel','可惡，再來一次！'],['睡覺','😴','sfx-sel','我休息一下'],['好讚','👍','sfx-reward-use','你好厲害！']];
+var IMG=[],GAP=1000,SHOW=3200;
 var CSS='#emoB{position:fixed;z-index:21;width:52px;height:52px;border-radius:50%;border:3px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:none;align-items:center;justify-content:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
 +'#emoB.on{border-color:#fff3a8;background:linear-gradient(#4a57a0,#2b3358)}#emoB small{position:absolute;right:-4px;bottom:-6px;font-size:11px;font-weight:800;background:#f2b632;color:#3a2600;border-radius:6px;padding:0 4px;line-height:16px}'
 +'@media (hover:none){#emoB small{display:none}}'
@@ -23,7 +24,7 @@ var CSS='#emoB{position:fixed;z-index:21;width:52px;height:52px;border-radius:50
 +'#emoL{position:fixed;inset:0;z-index:24;pointer-events:none;overflow:hidden}'
 +'.emoBub{position:absolute;width:62px;height:62px;margin:-74px 0 0 -31px;border-radius:50%;background:#fff;border:3px solid #2b3358;box-shadow:0 3px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;animation:emoPop .5s cubic-bezier(.3,1.6,.5,1) both;transition:opacity .4s}'
 +'.emoBub::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#2b3358;border-bottom:0}'
-+'.emoBub img{width:46px;height:46px;object-fit:contain}.emoBub b{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:12px;color:#fff;background:rgba(27,29,46,.85);border-radius:8px;padding:0 6px;line-height:17px;white-space:nowrap}'
++'.emoBub img{width:46px;height:46px;object-fit:contain}.emoBub b{position:absolute;left:50%;top:-25px;transform:translateX(-50%);font-size:15px;font-weight:800;color:#fff;background:rgba(27,29,46,.9);border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:1px 9px;line-height:20px;white-space:nowrap}'
 +'.emoBub.out{opacity:0}@keyframes emoPop{0%{transform:scale(.2) translateY(20px);opacity:0}60%{transform:scale(1.15) translateY(-6px);opacity:1}100%{transform:scale(1) translateY(0)}}';
 function api(){A=window.__mzEmoApi;return A}
 function $(i){return D.getElementById(i)}
@@ -59,7 +60,7 @@ function layout(){var r=btn.getBoundingClientRect(),w=innerWidth,h=innerHeight,s
   var cl=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))},bx=r.left+r.width/2,by=r.top+r.height/2,cx=cl(bx,pad,w-pad),cy=cl(by,pad,h-pad),best=bad(cx,cy),bd=0;
   /* 靠邊往內移；還蓋到東西就往畫面中間找最近的空位 */
   if(best){var c0=[cx,cy],st=24;for(var gy=pad;gy<=h-pad+1;gy+=st)for(var gx=pad;gx<=w-pad+1;gx+=st){var n=bad(gx,gy),d=Math.hypot(gx-c0[0],gy-c0[1]);if(n<best||(n===best&&bd&&d<bd)){best=n;bd=d||1;cx=gx;cy=gy}}}
-  ring.style.left=cx+'px';ring.style.top=cy+'px';var hh='';for(i=0;i<12;i++)hh+='<button data-i="'+i+'" style="left:'+P[i][0].toFixed(1)+'px;top:'+P[i][1].toFixed(1)+'px;animation-delay:'+(i*12)+'ms"'+(i===sel?' class="sel"':'')+' aria-label="'+EMO[i][0]+'">'+face(i)+'<i>'+EMO[i][0]+'</i></button>';
+  ring.style.left=cx+'px';ring.style.top=cy+'px';var hh='';for(i=0;i<12;i++)hh+='<button data-i="'+i+'" style="left:'+P[i][0].toFixed(1)+'px;top:'+P[i][1].toFixed(1)+'px;animation-delay:'+(i*12)+'ms"'+(i===sel?' class="sel"':'')+' aria-label="'+EMO[i][0]+'：'+EMO[i][3]+'" title="'+EMO[i][3]+'">'+face(i)+'<i>'+EMO[i][0]+'</i></button>';
   ring.innerHTML=hh;[].forEach.call(ring.children,function(b){b.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();pick(+b.dataset.i)})})}
 function setSel(i){sel=i;[].forEach.call(ring.children,function(b){b.classList.toggle('sel',+b.dataset.i===i)})}
 function toggle(){if(open)close();else if(usable()){open=true;btn.classList.add('on');$('emoBack').style.display='block';ring.style.display='block';layout()}}
@@ -68,16 +69,16 @@ function pick(i){close();var now=performance.now();if(now-lastSend<GAP){try{A.to
   show('me',i);try{A.sfx(EMO[i][2],.45)}catch(e){}try{if(A.mp())A.send(i);else if(window.__mzMP&&window.__mzMP.lobbyOn&&window.__mzMP.lobbyOn())window.__mzMP.emo(i)}catch(e){}return true}   /* 茶館連線大廳也送得出去 */
 /* who：'me'(自己操作的角色) 或 隊伍第幾位(連線收到別人的表情) */
 function show(who,i){i=i|0;if(!(i>=0&&i<12)||!layer)return;var key=String(who),o=bub[key];if(o){clearTimeout(o.t1);clearTimeout(o.t2);o.el.remove()}
-  var el=D.createElement('div');el.className='emoBub';el.innerHTML=face(i)+'<b>'+EMO[i][0]+'</b>';layer.appendChild(el);o=bub[key]={el:el,who:who,i:i};pos(o);
+  var el=D.createElement('div');el.className='emoBub';el.innerHTML=face(i)+'<b>'+EMO[i][3]+'</b>';layer.appendChild(el);o=bub[key]={el:el,who:who,i:i};pos(o);
   o.t1=setTimeout(function(){el.classList.add('out')},SHOW-400);o.t2=setTimeout(function(){el.remove();if(bub[key]===o)delete bub[key]},SHOW)}
 function pos(o){var p=null;try{if(window.__mzTea&&window.__mzTea.isOpen())p=window.__mzTea.headPos(o.who);else p=A.pos(o.who)}catch(e){}
-  if(!p){o.el.style.display='none';return}o.el.style.display='';var x=Math.max(40,Math.min(innerWidth-40,p.x)),y=Math.max(96,Math.min(innerHeight-10,p.y));o.el.style.left=x+'px';o.el.style.top=y+'px'}
+  if(!p){o.el.style.display='none';return}o.el.style.display='';var hw=o.el.firstElementChild&&o.el.lastElementChild?Math.max(40,o.el.lastElementChild.offsetWidth/2+6):40,x=Math.max(hw,Math.min(innerWidth-hw,p.x)),y=Math.max(104,Math.min(innerHeight-10,p.y));   /* 定型文那一條也要整條留在畫面內 */o.el.style.left=x+'px';o.el.style.top=y+'px'}
 /* 連線：收到別的座位的表情(mp.js 呼叫)。收的這邊也限制每個人 1 秒 1 次，編號不對的丟掉 */
 function recv(seat,teamIdx,i){i=+i;if(!(i>=0&&i<12)||i!==Math.floor(i))return false;var now=performance.now();if(now-(lastFrom[seat]||0)<GAP-100)return false;lastFrom[seat]=now;show(teamIdx,i);try{A.sfx(EMO[i][2],.3)}catch(e){}return true}
 function tick(){raf=requestAnimationFrame(tick);if(!btn)return;var sc=scene(),u=!!sc&&!modalOn();if(btn._sc!==sc||(sc==='run'&&(tk=(tk+1)%30)===0)){btn._sc=sc;place()}var d=u?'flex':'none';if(btn.style.display!==d)btn.style.display=d;if(!u&&open)close();
   for(var k in bub)pos(bub[k])}
 function init(){if(!api()){setTimeout(init,300);return}build()}
-window.__mzEmo={show:show,recv:recv,pick:function(i){return pick(i)},toggle:toggle,close:close,isOpen:function(){return open},list:EMO.map(function(e){return e[0]}),
+window.__mzEmo={show:show,recv:recv,pick:function(i){return pick(i)},toggle:toggle,close:close,isOpen:function(){return open},list:EMO.map(function(e){return e[0]}),phrases:EMO.map(function(e){return e[3]}),
   _dbg:function(){var r=btn?btn.getBoundingClientRect():null;return {open:open,sel:sel,scene:scene(),usable:usable(),btn:r&&btn.style.display!=='none'?[r.left,r.top,r.right,r.bottom]:null,
     ring:open?[].map.call(ring.children,function(b){var q=b.getBoundingClientRect();return [Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)]}):[],
     bub:Object.keys(bub).map(function(k){var q=bub[k].el.getBoundingClientRect();return {who:k,i:bub[k].i,shown:bub[k].el.style.display!=='none',r:[Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)],txt:bub[k].el.textContent}}),img:IMG.filter(function(m){return m.ok}).length}},
