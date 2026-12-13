@@ -35850,9 +35850,9 @@ function _wbContribUid(opts){
     //   依「目前難度下的星級」查表:[王血量倍率, 王普攻/技能傷害倍率, 王爆發傷害倍率, 王三圍(攻擊/特技/速度)最高那一項至少拉到多少(0=不動)]
     //   ★1–4 完全不動;★5–7 小幅;★8–10 顯著。菁英/小怪只吃 eliteK 成的加成(數值不動)。主線故事關不套用(主線另有自己的平衡)。
     //   三圍是「三項同比例放大」到最高那項達標(保留每隻王的個性),放大後才記傷害基準 ⇒ 傷害只由上面的倍率決定,不會被三圍重複放大。
-    tier: { on: true, eliteK: 0.4, tab: {
+    tier: { on: true, eliteK: { hp: 0.25, dmg: 0.5, stat: 0.85 }, mobK: { hp: 0.15, dmg: 0.3, stat: 0.70 }, tab: {
       5: [1.10, 1.05, 1.00, 50], 6: [1.15, 1.08, 1.00, 58], 7: [1.20, 1.10, 1.00, 66],
-      8: [1.50, 1.25, 1.05, 75], 9: [2.00, 1.40, 1.10, 84], 10: [2.50, 1.50, 1.15, 92] } },
+      8: [3.00, 1.25, 1.05, 75], 9: [7.00, 1.40, 1.10, 84], 10: [10.50, 1.50, 1.15, 92] } },
     comp: 0.5     // 各王技能強弱差距壓縮(開根號),保留個性又不會一招秒殺
   };
   function stageScore(){
@@ -35897,18 +35897,20 @@ function _wbContribUid(opts){
       // ★ 三段星級 BOSS 強化:查表(主線故事關、沒有王的小怪戰不套用)
       var T = null;
       try{
-        if(SB.tier && SB.tier.on && hasBoss && !(typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory')) T = SB.tier.tab[Math.floor(s + 1e-9)] || null;
+        if(SB.tier && SB.tier.on && !(typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory')) T = SB.tier.tab[Math.floor(s + 1e-9)] || null;
       }catch(_eT){ T = null; }
-      var eK = (SB.tier && SB.tier.eliteK) || 0;
+      var eKE = (SB.tier && SB.tier.eliteK) || {}, eKM = (SB.tier && SB.tier.mobK) || {};
       G.p2.forEach(function(h, i){
         if(!h || !(h.hp > 0)) return;
         var r = rs[i];
         var isB = (typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(h));
-        if(T && isB && T[3] > 0 && !h._sbTierStat){
+        var eK = isB ? { hp: 1, dmg: 1, stat: 1 } : (r >= SB.rElite ? eKE : eKM);   // 王=全額;菁英、小怪各自的比例
+        if(T && T[3] > 0 && (eK.stat > 0) && !h._sbTierStat){
           h._sbAtk0 = h.atk || 0;   // 血量換算用放大前的攻擊值 ⇒ 畫面上的血量剛好是倍率表的倍數
           var top = Math.max(h.atk || 0, h.sp || 0, h.spd || 0);
-          if(top > 0 && top < T[3]){
-            var kS = T[3] / top;
+          var tgt = T[3] * eK.stat;
+          if(top > 0 && top < tgt){
+            var kS = tgt / top;
             h.atk = Math.round((h.atk || 0) * kS); h.sp = Math.round((h.sp || 0) * kS); h.spd = Math.round((h.spd || 0) * kS);
             if(h._initState){ h._initState.atk = h.atk; h._initState.sp = h.sp; h._initState.spd = h.spd; }
           }
@@ -35916,7 +35918,7 @@ function _wbContribUid(opts){
         }
         var def = isB ? Math.min(0.6, ((h._sbAtk0 != null ? h._sbAtk0 : h.atk) || 0) * 0.01) : 0;
         var hp = Math.max(1, Math.round(budget * r / sumR * (1 - def)));
-        var tH = T ? (isB ? T[0] : 1 + (T[0] - 1) * eK) : 1, tN = T ? (isB ? T[1] : 1 + (T[1] - 1) * eK) : 1, tB = T ? (isB ? T[2] : 1 + (T[2] - 1) * eK) : 1;
+        var tH = T ? 1 + (T[0] - 1) * (eK.hp || 0) : 1, tN = T ? 1 + (T[1] - 1) * (eK.dmg || 0) : 1, tB = T ? 1 + (T[2] - 1) * (eK.dmg || 0) : 1;
         if(tH !== 1) hp = Math.max(1, Math.round(hp * tH));
         if(h._sbHpMul > 0) hp = Math.max(1, Math.round(hp * h._sbHpMul));   // ★ v5.714.0 主線個別敵人血量微調(第十二章劇情版龍王)   // 王自帶的攻擊值減傷越高,血量越少,讓實際要打的量一樣
         h.hp = hp; h.curHp = hp;
