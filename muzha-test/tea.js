@@ -49,6 +49,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaT{position:absolute;transform:translate(-50%,-100%);padding:5px 12px;min-height:44px;min-width:44px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:flex;align-items:center;gap:4px;font-family:inherit}'
 +'.teaT.far{opacity:.78;min-height:32px;min-width:32px;width:32px;height:32px;padding:0;justify-content:center;font-size:15px;border-color:rgba(242,182,50,.6);border-radius:50%}.teaT.far span{display:none}.teaT.far::after{content:"";position:absolute;inset:-8px}'
 +'#teaVid{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .8s;pointer-events:none}#teaVid.on{opacity:1}'
++'.teaT i.teaBd{position:absolute;right:-7px;top:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#e0342c;border:2px solid #fff;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:20px;box-shadow:0 0 0 3px rgba(224,52,44,.35);text-align:center;box-sizing:border-box;animation:teaBob .9s ease-in-out infinite}'
 +'.teaT.on{animation:teaBob .8s ease-in-out infinite;border-color:#fff3a8;z-index:9000!important}'
 +'@keyframes teaBob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-112%)}}'
 +'#teaHud{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:9500;flex-wrap:wrap}'
@@ -89,7 +90,7 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
- L.innerHTML=h;chars=[];var tm=A.team;if(!tm.length)tm=['sword'];
+ L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];var tm=A.team;if(!tm.length)tm=['sword'];
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=CFG.zoo.map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url(../minigame/img/'+z[0]+'.webp)';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*1.05)+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
@@ -218,8 +219,38 @@ function openLog(msg){var w=W();w.ach=w.ach||[];var canN=0,h='';ACH.forEach(func
    h+='<div class="bagR" style="'+(got?'opacity:.6':ok?'border-color:#d99a12;background:#fff3c4':'')+'"><span class="bi" style="font-size:28px">'+a[1]+'</span><div style="flex:1"><b>'+a[2]+'</b><small style="display:block">'+a[3]+'（'+v+' / '+a[5]+'）</small><div style="height:6px;border-radius:9px;background:#e8dcb8;overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:'+Math.round(v/a[5]*100)+'%;background:linear-gradient(90deg,#8fd16a,#3aa35a)"></i></div></div>'+(got?'<span style="font-weight:800;color:#2e7d32">✔ 已領</span>':'<button class="mb teaAc" data-id="'+a[0]+'"'+(ok?'':' disabled style="opacity:.5"')+'>📘 '+a[6]+'</button>')+'</div>'});
  modal('<h2>📖 冒險日誌</h2><p style="margin:2px 0 6px">完成目標就能領知識幣。已完成 '+w.ach.length+' / '+ACH.length+(canN?'，<b style="color:#b5560a">有 '+canN+' 個可以領！</b>':'')+'</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div style="max-height:52vh;overflow:auto;text-align:left">'+h+'</div><div class="row"><button class="mb pri" id="teaX">合上日誌</button></div>');
  [].forEach.call($('mbox').querySelectorAll('.teaAc'),function(b){b.onclick=function(){var a=ACH.filter(function(x){return x[0]===b.dataset.id})[0],w=W();if(w.ach.indexOf(a[0])>=0||statOf(a[4])<a[5])return;w.ach.push(a[0]);w.kc+=a[6];A.whLog('成就獎勵',{n:a[2]},'知識幣 +'+a[6]);save();A.sfx('sfx-level-up',.6);openLog('🎉 完成「'+a[2]+'」，知識幣 +'+a[6])}});closeBtn('teaX')}
-/* --- 信箱：等老師決定好友怎麼認之後才開放 --- */
-function openMail(){modal('<h2>📮 信箱</h2><p>這裡之後可以收到好友寄來的信和物品。</p><p style="color:#668">（功能準備中：要先決定試玩版怎麼認好友，才會開放。）</p><div class="row"><button class="mb pri" id="teaX">好</button></div>');closeBtn('teaX')}
+/* --- 信箱(老師 12-13「門外有信箱可以收好友寄送的信和物品」) ---
+   ● 新信有明顯提示：信箱名牌上有會跳的紅色數字(還沒看的＋有東西還沒領的)，進茶館時再跳一次短提示。
+   ● 信存在個人倉庫那一筆(mzt_wh)的 mail：[{id,from,ic,title,body,t,it:{道具:數量},kc:知識幣,read,got}]，只存文字和數字，不放圖片。
+   ● 試玩版免登入、不連雲端，所以現在只有「茶館自己寄的信」(歡迎信、探險回來的信、成就信)，每封只寄一次(用 id 認)。
+   ● 好友寄信要先能認得「誰是誰」(登入帳號＋雲端)，試玩版還沒開放；做法建議寫在說明文件，等老師決定。
+   ● 附件數量都是暫定，等老師定。 */
+var MAIL_SYS=[
+ ['hello','茶老伯','🍵','歡迎來到冒險者茶館','小英雄，歡迎光臨！\n這裡可以整理倉庫、煮料理、看冒險日誌。信箱會收到給你的信，有附東西的記得按「領取」。\n這兩瓶藥水送你，出發前可以在倉庫勾選帶去探險。',{small:2},0,function(){return true}],
+ ['run1','領角鴞商人','🦉','第一次探險辛苦了','咕咕～聽說你剛從秘林回來。\n不管有沒有打贏，願意再試一次的人最厲害。\n這張答題提示卡給你，下次遇到難題可以用。',{hint:1},0,function(s){return (s.runs|0)>=1}],
+ ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些知識幣拿去買喜歡的東西吧。',null,30,function(s){return (s.clears|0)>=1}],
+ ['run5','貓空纜車站長','🚡','常客小禮物','你已經出發探險 5 次了，纜車站的大家都認得你囉。\n送你一瓶能量藥水，繼續加油！',{energy:1},0,function(s){return (s.runs|0)>=5}]];
+function mailName(k){var o={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'};return o[k]||k}
+/* 該寄的信寄出去(每封一次)。回傳這次新寄了幾封 */
+function mailSync(){var w=W(),n=0;w.mail=w.mail||[];var s=w.st||{};MAIL_SYS.forEach(function(m){if(w.mail.some(function(x){return x.id===m[0]}))return;var ok=false;try{ok=!!m[7](s)}catch(e){}if(!ok)return;
+   w.mail.push({id:m[0],from:m[1],ic:m[2],title:m[3],body:m[4],t:Date.now(),it:m[5]||null,kc:m[6]|0,read:0,got:(m[5]||m[6])?0:1});n++});
+  if(w.mail.length>40)w.mail.splice(0,w.mail.length-40);if(n)save();return n}
+function mailNew(){var w=W();return (w.mail||[]).filter(function(x){return !x.read||!x.got}).length}
+function mailBadge(){var n=0;try{n=mailNew()}catch(e){}var b=stage&&stage.querySelector('.teaT[data-id="mail"]');if(b){var i=b.querySelector('i.teaBd');if(n){if(!i){i=document.createElement('i');i.className='teaBd';b.appendChild(i)}i.textContent=n>9?'9+':n}else if(i)i.remove()}
+  return n}
+function mailAtt(x){var a=[];if(x.it)for(var k in x.it)a.push(mailName(k)+' ×'+x.it[k]);if(x.kc)a.push('知識幣 +'+x.kc);return a}
+function openMail(msg){mailSync();var w=W(),L=(w.mail||[]).slice().reverse(),h='';
+  L.forEach(function(x){var at=mailAtt(x),nw=!x.read;h+='<div class="bagR teaMl" data-id="'+x.id+'" style="cursor:pointer;'+(nw?'border-color:#d99a12;background:#fff3c4':x.got?'opacity:.75':'')+'"><span class="bi" style="font-size:26px">'+A.esc(x.ic||'✉️')+'</span><div style="flex:1;min-width:0"><b>'+(nw?'<span style="color:#d0342c">●</span> ':'')+A.esc(x.title)+'</b><small style="display:block">'+A.esc(x.from)+(at.length?'　🎁 '+A.esc(at.join('、'))+(x.got?'（已領）':''):'')+'</small></div><span style="font-weight:800;color:#8a6a2a">'+(nw?'新':'')+'</span></div>'});
+  modal('<h2>📮 信箱</h2><p style="margin:2px 0 6px">點一封信打開來看。有 🎁 的信記得領取。</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div style="max-height:46vh;overflow:auto;text-align:left">'+(h||'<p style="text-align:center;color:#668">信箱是空的</p>')+'</div><p style="color:#668;font-size:13px;margin:6px 0 0">👫 好友寄信：試玩版還沒開放（要先能認得好友是誰）。</p><div class="row"><button class="mb pri" id="teaX">關上信箱</button></div>');
+  [].forEach.call($('mbox').querySelectorAll('.teaMl'),function(b){b.onclick=function(){mailRead(b.dataset.id)}});closeBtn('teaX',mailBadge);mailBadge()}
+function mailRead(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!x)return openMail();if(!x.read){x.read=1;save()}var at=mailAtt(x);
+  modal('<h2>'+A.esc(x.ic||'✉️')+' '+A.esc(x.title)+'</h2><div style="text-align:left;background:#fffaf0;border:2px solid #e8d7a8;border-radius:12px;padding:10px 14px;line-height:1.7;white-space:pre-line;max-height:40vh;overflow:auto">'+A.esc(x.body)+'\n\n<span style="display:block;text-align:right;font-weight:800">'+A.esc(x.from)+'</span></div>'
+   +(at.length?'<p style="margin:8px 0 0;font-weight:800">🎁 '+A.esc(at.join('、'))+(x.got?'　<span style="color:#2e7d32">✔ 已領</span>':'')+'</p>':'')
+   +'<div class="row">'+(at.length&&!x.got?'<button class="mb pri" id="teaGet">領取</button>':'')+'<button class="mb" id="teaX">回信箱</button></div>');
+  var g=$('teaGet');if(g)g.onclick=function(){var r=mailGet(id);A.sfx(r?'sfx-reward-use':'sfx-sel',.6);openMail(r?'🎁 已領取：'+r:'')};$('teaX').onclick=function(){openMail()};mailBadge()}
+/* 領附件：道具放進個人倉庫、知識幣直接加；每封只能領一次 */
+function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!x||x.got)return '';var at=mailAtt(x);x.got=1;x.read=1;if(x.it)for(var k in x.it)w.i[k]=(w.i[k]|0)+(x.it[k]|0);if(x.kc)w.kc=(w.kc|0)+(x.kc|0);
+  A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
  ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['stove','<b>爐灶</b>可以做料理。火候選對、題目答對，料理就越好吃！'],
@@ -234,12 +265,12 @@ function tutStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('tea
  $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);tutStep(i+1)}}
 /* ---------- 對外 ---------- */
 window.__mzTea={
- tutOn:function(){return !!tutOn},
+ tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
  headPos:function(){if(!open||!chars[0])return null;var r=chars[0].el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
  open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
-   P={x:50,y:91,dir:1,face:1,mv:0,sit:null};trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';paint();$('teaBg').src=night?CFG.bg.night:CFG.bg.day;vidStart();layT=0;
+   P={x:50,y:91,dir:1,face:1,mv:0,sit:null};trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;vidStart();layT=0;
    last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(!W().teaTut)setTimeout(function(){if(open)tutStep(0)},500)},
  isOpen:function(){return open},leave:leave,refresh:function(){if(open){paint();hud()}},
  /* 探險開始：吃過料理的話，把祝福交給迷宮(回傳 {bl,q,n,dish} 或 null，並從存檔拿掉) */
