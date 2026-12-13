@@ -187,7 +187,7 @@ body.portrait #rot{display:flex}
     ['../muzha/mz_ready.js','../muzha/mz_ready_test.js'].forEach(function(u){var sc=document.createElement('script');sc.src=u;sc.onload=sc.onerror=fin;document.head.appendChild(sc)})})();
   /* 首頁的錯誤回報（還沒進遊戲就卡住也能回報）：跟迷宮裡免登入的回報寫到同一個地方(bugReports，uid=guest、page=muzha_guest；page 被雲端規則鎖住不可改)，
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
-  var TV='T1213c',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1213d',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};

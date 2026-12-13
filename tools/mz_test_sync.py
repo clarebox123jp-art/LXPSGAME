@@ -13,7 +13,8 @@
 用法（在 repo 最上層執行）：
   python tools/mz_test_sync.py status            看試玩版比正式版多改了什麼（行數；加 -v 印出差異）
   python tools/mz_test_sync.py check             檢查兩份檔：單獨 LF 個數、最大內嵌 script 語法（node --check）
-  python tools/mz_test_sync.py merge <commit>    把某個分支/提交的 muzha/index.html 改動併進試玩版（例：迷宮主管的 sup/maze-fix4b）
+  python tools/mz_test_sync.py merge <commit> [上次併過的提交]   把某個分支的 muzha/index.html 改動併進試玩版（例：迷宮主管的 sup/maze-fix4b）；
+                                                 同一個分支第二次以後請附上「上次併過的提交」當底稿，才不會重複衝突
   python tools/mz_test_sync.py pull              正式版 muzha/index.html 被別人改了 → 把那些改動併進試玩版
   python tools/mz_test_sync.py promote           老師說可以上正式版時：把試玩版程式（去掉專用區塊）寫回 muzha/index.html
 promote 之後還要人工做：muzha/mz_ready_test.js 的試玩限定英雄搬進 mz_ready.js、版號由總部配（MZ_PAGE_VER、version.json 等不在這裡改）。
@@ -133,12 +134,12 @@ def cmd_check():
     sys.exit(0 if a and b else 1)
 
 
-def cmd_merge(commit):
+def cmd_merge(commit, base_commit=None):
     block, core = split(rd(TEST))
     theirs = git('show', commit + ':muzha/index.html').stdout
     if not theirs:
         sys.exit('讀不到 %s:muzha/index.html' % commit)
-    mb = git('merge-base', 'HEAD', commit).stdout.strip().decode()
+    mb = base_commit or git('merge-base', 'HEAD', commit).stdout.strip().decode()
     base = git('show', mb + ':muzha/index.html').stdout
     out, rc = merge3(core, base, theirs)
     wr(TEST, join(block, out))
@@ -195,7 +196,7 @@ if __name__ == '__main__':
     elif a[0] == 'merge':
         if len(a) < 2:
             sys.exit('用法：merge <commit>')
-        cmd_merge(a[1])
+        cmd_merge(a[1], a[2] if len(a) > 2 else None)
     elif a[0] == 'pull':
         cmd_pull()
     elif a[0] == 'promote':

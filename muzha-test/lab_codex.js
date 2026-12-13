@@ -212,7 +212,7 @@ addEventListener('keydown',function(e){if(!isOpen())return;var k=e.key;if(k==='A
 /* 在迷宮原本的三個畫面加「📖 英雄圖鑑」入口：種種子畫面、選隊伍畫面、迷宮裡的隊伍詳情 */
 function hook(){try{
   var a=$('tF'),h=$('tH');if(a&&h&&!$('dexB1')){var b=D.createElement('button');b.className='mb dexB';b.id='dexB1';b.textContent='🦸 英雄圖鑑';h.parentNode.insertBefore(b,h);b.onclick=function(){open(null,'title')}}
-  var f=$('fmB');if(f&&!$('dexB2')){var c=D.createElement('button');c.className='dexB';c.id='dexB2';c.textContent='🦸 英雄圖鑑';f.parentNode.appendChild(c);c.onclick=function(){var k=null;try{k=A.fmFocus}catch(e){}open(k,'form')}}
+  var f=$('fmB');if(f&&!$('dexB2')){var c=D.createElement('button');c.className='dexB';c.id='dexB2';c.textContent='📖 圖鑑整備';f.parentNode.appendChild(c);c.onclick=function(){var k=null;try{k=A.fmFocus}catch(e){}open(k,'form')}}
   var x=$('tiX');if(x&&!$('dexB3')){var g=D.createElement('button');g.className='mb dexB';g.id='dexB3';g.textContent='🦸 英雄圖鑑';g.style.cssText='float:right;margin-right:6px';x.parentNode.insertBefore(g,x.nextSibling);g.onclick=function(){var k=null;try{k=A.S0.team[A.TINFO_I].k}catch(e){}open(k,'ti')}}
  }catch(e){}}
 (function(){var s=D.createElement('style');s.id='lxdex-css';s.textContent=CSS;D.head.appendChild(s)})();
