@@ -1292,7 +1292,7 @@ function projHitTeam(p){if(dist(p.x,p.y,S0.x,S0.y-30)<p.r+16)return S0.ai;let r=
 const FOL_NA=()=>+(window._mzFolNA||2);
 function folTick(dt){if(S0.dead)return;const Ld={x:S0.x,y:S0.y,gh:S0.gh};
  const tr=S0.trail||(S0.trail=[]);const lt=tr[tr.length-1];if(!lt||dist(lt.x,lt.y,S0.x,S0.y)>22){if(S0.air<=0)tr.push({x:S0.x,y:S0.y,gh:S0.gh});if(tr.length>60)tr.shift()}
- let rk=0;S0.team.forEach((t,i)=>{if(i===S0.ai||!t.alive||t.port)return;if(!t.ps){psSave(t);t._down=1}rk++;const r=rk;
+ let rk=0;S0.team.forEach((t,i)=>{if(i===S0.ai||!t.alive||t.port)return;if(t.net){if(!t.ps)psSave(t);return}   /* ★ 連線 B-1：別台玩家(或房主那台的電腦隊友)的位置由連線模組寫進 t.ps，這台不替他行動 */if(!t.ps){psSave(t);t._down=1}rk++;const r=rk;
   try{withActor(i,()=>folAI(t,r,dt,Ld))}catch(err){console.error(err)}})}
 function folWarp(Ld){const tr=S0.trail||[];let p=null;for(let j=tr.length-3;j>=0&&j>tr.length-10;j--){const q=tr[j];if(q&&dist(q.x,q.y,Ld.x,Ld.y)<260&&!blockedP(q.x,q.y,0)){p=q;break}}if(!p)p=Ld;
  if(dist(S0.x,S0.y,p.x,p.y)>30)fx({k:'ring',x:S0.x,y:S0.y-30,r:26,c:'#ffffff'});S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh};S0.air=0;S0.z=0;S0.roll=0;S0.chant=null;S0.chg=null;fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#9ef'})}
@@ -2520,7 +2520,7 @@ function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;mzTal();b3Ta
  if(has('cg')){const t=S0.team.filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(t){giveShield(t,20*SHM);if(t===hero())addTxt(S0.x,S0.y-96,'上色：護盾','#ff9be0')}}
  if(hero().k==='nerd'&&Math.random()<.4){const es=enemiesNear(S0.x,S0.y,500);if(es.length){const e=es[Math.floor(Math.random()*es.length)];dmgEnemy(e,100,{fixed:1});addTxt(e.x,e.y-110,'考神附體','#fff')}}}
 function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
-function switchTo(i,forced){const t=S0.team[i];if(!t||!t.alive||i===S0.ai)return;if(t.port){toast(t.d.n+' 回港休息中');return}if(!forced&&S0.swCd>0){toast('換人冷卻 '+Math.ceil(S0.swCd)+' 秒');return}
+function switchTo(i,forced){const t=S0.team[i];if(!t||!t.alive||i===S0.ai)return;if(S0.mp&&!forced){toast(window.__mzMP&&window.__mzMP.swMsg?window.__mzMP.swMsg(i):'連線中不能切換角色',2200);return}   /* ★ 連線 B-1 */if(t.port){toast(t.d.n+' 回港休息中');return}if(!forced&&S0.swCd>0){toast('換人冷卻 '+Math.ceil(S0.swCd)+' 秒');return}
  if(ACT!==null)return;const o_=S0.team[S0.ai];S0.chant=null;S0.chg=null;S0.guard=0;psSave(o_);if(!t.ps)psSave(t);const tp={x:t.ps.x,y:t.ps.y,gh:t.ps.gh};psLoad(t);S0.chant=null;S0.chg=null;S0.guard=0;
  if(!forced&&o_.alive){fx({k:'ring',x:tp.x,y:tp.y-30,r:40,c:'#9ef'});S0.x=o_.ps.x;S0.y=o_.ps.y;S0.gh=o_.ps.gh;S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};Object.assign(o_.ps,{x:tp.x,y:tp.y,gh:tp.gh,air:0,z:0,roll:0,chant:null,chg:null,guard:0,lastSafe:{x:tp.x,y:tp.y,gh:tp.gh}})}
  S0.air=0;S0.z=0;S0.fly=0;flyFix();if(S0.sweatPend){S0.sweatPend=0;S0.sweat=0}S0.roll=0;S0.ai=i;S0.swCd=SW_CD;cbS('swap',S0.x,1);   /* ★ sfx2 (2026-12-10) 換人的聲音 */S0.iv=Math.max(S0.iv,forced?1:.3);fx({k:'ring',x:S0.x,y:S0.y-30,r:50,c:'#ffd54a'});
@@ -4023,7 +4023,7 @@ function update(dt){if(S0.angP){S0.angP=0;angelDo();return}if(S0.wipeP){S0.wipeP
   if(rm.kind==='boss'&&!S0.boss&&!S0.bossDone){const lx=S0.x/T-rm.rx*CW,ly=S0.y/T-rm.ry*CH;if(!S0.bossOk&&!S0.tut){if(!paused&&time>(S0.bossAskT||0))bossAsk()}else if(lx>2&&lx<CW-2&&ly>2&&ly<CH-2)enterBoss()}
   if(rm.rocks){rm.rt=(rm.rt||1.5)-dt;if(rm.rt<=0){rm.rt=2.8;const o=tele({sh:'c',x:S0.x+(Math.random()*40-20),y:S0.y+(Math.random()*40-20),r:46,dur:1,col:'o',rock:1});S0.sched.push({t:o.dur,f:()=>{fx({k:'area',x:o.x,y:o.y,r:46,c:'#888'});if(inTele(o,S0.x,S0.y-6))hurtHero(hero(),hero().mh*.08)}})}}}
  // 敵人
- flowT-=dt;if(flowT<=0){flowT=.25;buildFlow()}vaultTick(dt);folTick(dt);mzRespTick();
+ flowT-=dt;if(flowT<=0){flowT=.25;buildFlow()}vaultTick(dt);if(S0.mp){try{if(!S0.bt)S0.ens.length=0;window.__mzMP&&window.__mzMP.tick&&window.__mzMP.tick(dt)}catch(e){}}folTick(dt);if(!S0.mp)mzRespTick();
  hitSrc=null;
  /* 能量自然回復（老師 12-07）：每 5 秒 +1，上限 10 */
  S0.team.forEach(t=>{if(!t.alive)return;if(t.en<10){t.enT+=dt*(S0.sit?SIT_MUL:1)*(1+AT.en*atV(t,'wis'));if(t.enT>=EN_REGEN){t.enT-=EN_REGEN;t.en=Math.min(10,t.en+1);}}else t.enT=0;{const v=atV(t,'vit');if(v){t.rgT=(t.rgT||0)+dt;if(t.rgT>=AT.regenT){t.rgT-=AT.regenT;if(t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+Math.max(1,Math.round(t.mh*AT.regen*v)))}}}});   /* 每位角色各自回能量；★ 體魄自然回血 */
@@ -4949,7 +4949,7 @@ function b64(u8){let s='';for(let i=0;i<u8.length;i+=4096)s+=String.fromCharCode
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function svPlain(o,skip){const r={};for(const k in o){if(skip.includes(k))continue;const v=o[k];if(typeof v==='function')continue;try{const j=JSON.stringify(v);if(j!==undefined&&j.length<20000)r[k]=v}catch(e){}}return r}
 function mzProg(){if(!L||!L.rooms)return 0;const rs=L.rooms.filter(m=>m.kind!=='vault');return Math.round(100*rs.filter(m=>m.seen).length/Math.max(1,rs.length))}
-function mzCanSave(){return !!(S0&&L&&!S0.tut&&!S0.dead&&!S0.won&&!S0.bt&&!S0.boss&&!S0.bossDone&&!S0.ended)}
+function mzCanSave(){return !!(S0&&L&&!S0.mp&&!S0.tut&&!S0.dead&&!S0.won&&!S0.bt&&!S0.boss&&!S0.bossDone&&!S0.ended)}
 function mzSnap(){if(!mzCanSave())return null;try{psSave(hero())}catch(e){}
  const S=svPlain(S0,['ens','proj','tele','fx','txt','sched','pets','killT','bt','boss','trail','team','en']);
  return {v:SV_VER,ts:Date.now(),seed:L.seed,dim:L.dim||[7,5],scv:L.scv||0,scs:L.rooms.map(m=>m.sc||0),t:b64(L.t),e:b64(L.e),objs:L.objs.map(o=>{const r=svPlain(o,['to']);if(o.to)r.to=L.objs.indexOf(o.to);return r}),seen:L.rooms.map(m=>m.seen?1:0),gi:L.gi||[],lv:L.vault||null,
@@ -4998,7 +4998,7 @@ window.addEventListener('unhandledrejection',e=>{try{MZX_ERR.push('P:'+String(e.
 window.addEventListener('pagehide',()=>{try{let h='nav';try{if(parent&&parent!==window){const ov=parent.document.getElementById('mz-overlay');h=ov?'nav':'closed';let f=0;try{f=+parent.sessionStorage.getItem('lxps_intentional_reload')||0}catch(e){}if(ov&&f&&Date.now()-f<15000)h='reload'}}catch(e){}mzxNote('hide',h)}catch(e){}});
 let svSkip=0;
 function title(){try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(e){}try{if(S0&&!S0.tut&&!S0.dead&&!S0.won&&!S0.ended&&!title._ok){mzxNote('ttl',String(new Error().stack||'').split('\n').slice(2,6).map(s=>s.trim().replace(/https?:\/\/[^ )]*\//,'')).join(' < ').slice(0,300));const s=localStorage.getItem('mzAlive');if(s){const o=JSON.parse(s);o.why='迷宮自己回到標題';o.found=Date.now();mzxPush(o)}}title._ok=0;mzxClean()}catch(e){}if(!S0&&!svSkip){const sv=mzLoadSave();if(sv){svSkip=1;mzResumeAsk(sv);return}}svSkip=1;if(TUTL)tutRestore();if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
- if(!tutDone())return tutIntro();
+ if(!tutDone()&&!/[?&]mp=1(&|$)/.test(location.search))return tutIntro();   /* ★ 連線 B-1：帶 ?mp=1 進來不自動播開場劇情和新手教學(連線首頁會蓋在上面) */
  loadOwn();fixTeam();const subs=Object.keys(QDB);const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));seedInv=seedsGet();if(planted&&!planted.map&&!planted.used&&!(seedInv[planted.ring-1]>0))planted=null;
  const st=seedSel,seedOk=!st||seedInv[st-1]>0||(planted&&planted.used&&planted.ring===st);if(!seedOk){seedSel=0;planted=null}
  if(planted&&planted.map)seedSel=0;
@@ -5431,6 +5431,17 @@ buildTiles();
 $('svB').addEventListener('click',e=>{e.stopPropagation();mzSaveExit()});$('endB').addEventListener('click',e=>{e.stopPropagation();mzEndConfirm(0)});
 loadImgs(()=>{useAiTiles();$('load').style.display='none';mzxBoot();if(MZX_LAST)setTimeout(()=>{try{toast('⚠ 上次迷宮被中斷了（'+MZX_LAST.why+'）。進度有自動存檔，可以接著玩。',5200)}catch(e){}},900);if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');title();requestAnimationFrame(step)});
 window.__mz={kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},lockClick,mzxAlive,mzxTxt,genApply,aiTick,MAIK,eTarget,dmgEnemy,dropGI,knowPower2,KPOW,kpIntro,angelDo,hurtHero,get QDB(){return QDB},fgReset(){for(const k in SCFG)delete SCFG[k];for(const k in SCCA)delete SCCA[k]},title,bossKc,get cam(){return cam},eTarget,shopSell,gearDrop,gearEquip,sellP,get QB(){return QB},WQ,quiz,mzPuzzle,matchGame,PZ_IDS,ledgeFind,doJump,brkHv,torchNear,wadeAt,mzWaterDouse,get AMB(){return AMB},get AC(){return AC},BL,blGive,blCur,blFull,blList,pickBlessing,enterBoss,victory,get blessing(){return blessing},setEvt(v){EVT=v},setPlanted(v){planted=v},mzLoCalc,mzLo,lvRw,MZLV,lvMul,lvGain,killEnemy,formation,fmFocusSet:k=>{fmFocus=k},get HD(){return HD},BLK,openChest,bossDefeated,kcRoll,get hs(){return [hitStop,shake]},get S(){return S0},get L(){return L},get cam(){return cam},camPos:()=>camPos(),newRun,genLevel,spawnEnemy,dmgEnemy,hurtHero,isBack,hero:()=>hero(),blkRate,blkRoll,reviveSkill,QB,dropGI,useQ,throwQ,spdB,cdOf,recOf,get gi(){return L.gi},SK,useSkill,useBurst,setTeam:a=>{teamK=a.slice()},get teamK(){return teamK},switchTo:(i)=>switchTo(i,1),addSt,get time(){return time},brkHit,brkBreak,killEnemy,openPause,mzSave,mzLoadSave,mzRestore,mzRespTick,mzSnap,mkMimic,qStreak,pzAllCheck,openShop,pickBlessing,quiz,closeModal,buildTeamHud,doAttack,tutStart,startBattle,enterBoss,get QDB(){return QDB},get TCW(){return [T,CW,CH]},addTxt,startChant};
+/* ★ 連線 B-1(2026-12-13)接點：只有網址帶 ?mp=1 才會載入連線程式(../muzha-test/mp_core.js、mp.js)；沒帶的話單人試玩完全不受影響、不載入任何連線或登入程式。
+   start(o)：o={team:[四位英雄代號,照 1P～4P],me:我是第幾位(0～3),seed,ring}；同一個 seed 每台產生同一張地圖。newRun 會把「我」排到第 0 位，其他人照原順序。
+   B-1 只同步走動：這一局沒有怪物、不寫單人存檔、不能切換角色。 */
+window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,swMsg:null,
+ owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
+ card:k=>{const s=hStats(k),d=HD[k]||{};return {k,lv:s.L,hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
+ hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),get S(){return S0},get paused(){return paused},
+ start(o,done){teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];planted={idx:-2,map:o.seed,sub:subject,puz:PK[o.seed%PK.length],rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
+  try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';
+  heroLoad(teamK).then(()=>{$('load').style.display='none';newRun();S0.mp=1;S0.ens.length=0;S0.rsq=[];RUN={id:null,full:false,pending:false};buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};try{closeModal()}catch(e){}paused=false;if(done)done()})}};
+if(window.__mzMP.on){const ld=(s,f)=>{const e=document.createElement('script');e.src='../muzha-test/'+s;e.onload=f;document.head.appendChild(e)};addEventListener('load',()=>ld('mp_core.js',()=>ld('mp.js')))}
 /* ★ 試玩版實驗功能用的資料介面(2026-12-13):只有「試玩版(MZTEST)＋免登入(GUEST)」才提供;正式登入遊玩時 window.__mzLab 不存在。
    muzha-test/lab_codex.js(迷宮英雄圖鑑)透過這裡讀英雄資料、呼叫迷宮現成的配點／裝備函式,不另外抄一份。只列固定項目,沒有「執行任意程式」的入口。 */
 if(GUEST&&MZTEST)window.__mzLab={HD,HKEYS,CLS,ROLEN,HROLE,HFILT,ROLE_LINE,TYN,EQ_SL,AT_K,R,CHANT_SK,CH_TN,CH_TB,chTier,canUse,hStats,atStats,ptsFree,atOpen,mzHLv,mzXpHtml,heroPic,heroPos,imU,skI,mzSec,esc,toast,saveOpt,advSfx,fmAtHtml,fmAtBind,fmDraw,eqHtml,gearEquip,gearOff,gearSwap,title,bugOpen,teamInfo:i=>teamInfo(i),

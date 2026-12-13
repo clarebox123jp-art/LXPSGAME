@@ -37,7 +37,7 @@ function fire(){authCbs.slice().forEach(function(f){try{f(user)}catch(e){}})}
 
 /* ---------- 本機假資料庫（開發用） ---------- */
 function devBackend(){
-  var KEY='mzdev_user';
+  var KEY='mzdev_user';var es=null,esReady=null,cid='',subs={},sidN=0;
   try{var s=sessionStorage.getItem(KEY);if(s)user=JSON.parse(s)}catch(e){}
   function call(b){b.auth=user?{uid:user.uid,provider:user.anon?'anonymous':'google'}:null;
     return fetch('/__db',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
@@ -48,9 +48,11 @@ function devBackend(){
     signOut:function(){user=null;try{sessionStorage.removeItem(KEY)}catch(e){}fire();return Promise.resolve()},
     get:function(p){return call({op:'get',path:p}).then(function(r){if(!r.ok)throw new Error(r.err);return r.val})},
     update:function(u){return call({op:'write',updates:u}).then(function(r){if(!r.ok)throw new Error(r.err)})},
-    on:function(p,cb,onErr){var q='/__db/on?path='+encodeURIComponent(p)+(user?'&uid='+encodeURIComponent(user.uid)+'&prov='+(user.anon?'anonymous':'google'):'');
-      var es=new EventSource(q);es.onmessage=function(e){cb(JSON.parse(e.data))};es.addEventListener('denied',function(){if(onErr)onErr(new Error('PERMISSION_DENIED'))});
-      return function(){es.close()}},
+    /* 一個分頁只開一條監聽連線，所有訂閱共用(瀏覽器對同一個網站最多只給 6 條連線) */
+    on:function(p,cb,onErr){if(!es){cid=Math.random().toString(36).slice(2);es=new EventSource('/__db/stream?cid='+cid);
+        esReady=new Promise(function(r){es.onopen=r});es.onmessage=function(e){var m=JSON.parse(e.data),s=subs[m.sid];if(!s)return;if(m.denied){if(s.onErr)s.onErr(new Error('PERMISSION_DENIED'))}else s.cb(m.val)}}
+      var sid='s'+(++sidN);subs[sid]={cb:cb,onErr:onErr};esReady.then(function(){if(subs[sid])call({op:'sub',cid:cid,sid:sid,path:p})});
+      return function(){delete subs[sid];call({op:'unsub',cid:cid,sid:sid})}},
     TS:{'.sv':'timestamp'}
   };
 }
