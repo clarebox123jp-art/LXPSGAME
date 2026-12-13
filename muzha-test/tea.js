@@ -21,10 +21,12 @@ var CFG={
   /* 不能走的東西：四張茶桌(含椅子) */
   block:[[19.5,40,32.5,51],[53,38.5,66,49.5],[35.5,49.5,49,60],[68.5,48,81.5,63]],
   water:[[16,86,37,97],[3,63,10,75]],
+  /* o＝這個設施「圖片本體」在底圖上的範圍(百分比 [左,上,右,下])，導覽光圈用；x,y 是玩家要站過去的互動點(不是圖片位置)，lx,ly 是名牌位置。
+     ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
   spots:[
-    {id:'shop',x:26,y:37.5,lx:24,ly:36.3,n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:59.5,y:57,lx:59.5,ly:51.2,n:'工作桌',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,n:'出菜窗台',ic:'🍱'},
-    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,n:'英雄照片牆',ic:'🖼️'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,n:'個人倉庫',ic:'📦'},
-    {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,n:'出發去迷宮',ic:'🌳'}],
+    {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:59.5,y:57,lx:59.5,ly:49.6,o:[56,50,63,58.5],n:'工作桌',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
+    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
+    {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
   chairs:[[21,46,1],[30.8,44.5,-1],[55,44,1],[64.3,44,-1],[37,54.5,1],[47.3,54.5,-1],[70.5,52,1],[78,51,-1],[71,58.5,1],[78.5,58.5,-1]],
   npc:{x:30,y:32.33,s:.9},   /* ★ 12-14 老師：「茶老伯的位置要在低一些貼近桌子上緣」「茶館老伯的尺寸稍微縮小 對齊英雄群的頭部尺寸」——s＝老伯相對英雄小人的倍率(原本 1.05)。量圖：英雄小人臉寬約 27～30px、老伯臉寬(耳到耳)在 1.05 倍時約 32px → 0.9 倍時約 27px，和英雄一致。
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
@@ -109,7 +111,9 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaAngF,#teaAngI{display:none}#teaMask.ang #teaTalk img{display:none!important}#teaMask.ang #teaAngI{display:block;flex:none;width:calc(64px*var(--tz,1));text-align:center;font-size:calc(44px*var(--tz,1));line-height:1.2;filter:drop-shadow(0 0 6px #fff3a0)}#teaMask.ang #teaTalk{border-color:#e7a9d0;background:#fff7fc}'
 +'#teaMask.ang #teaAngF{display:block;position:absolute;margin:calc(-28px*var(--tz,1)) 0 0 calc(-28px*var(--tz,1));width:calc(56px*var(--tz,1));height:calc(56px*var(--tz,1));pointer-events:none;animation:teaAngFl 2.2s ease-in-out infinite alternate}#teaAngF b{display:block;font-size:calc(44px*var(--tz,1));line-height:calc(56px*var(--tz,1));text-align:center;font-weight:400;filter:drop-shadow(0 0 10px #fff3a0) drop-shadow(0 2px 2px rgba(0,0,0,.4))}#teaAngF.pop b{animation:teaAngPop .45s ease-out}'
 +'@keyframes teaAngFl{from{transform:translateY(-6%)}to{transform:translateY(10%)}}@keyframes teaAngPop{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1)}}'
-+'#mbox.teaFixM{display:flex;flex-direction:column;overflow:hidden}#mbox.teaFixM>*{flex:none}#mbox.teaFixM>.teaScr{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}#mbox.teaFixM>.row{margin-top:8px}.teaScr .bagR small.teaD{display:block;color:#3d6b4a;font-weight:700;line-height:1.35;font-size:13px}.teaScr .bagR>div{min-width:0}.teaScr .bagR .mb{flex:none}';
++'#mbox.teaFixM{display:flex;flex-direction:column;overflow:hidden}#mbox.teaFixM>*{flex:none}#mbox.teaFixM>.teaScr{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}#mbox.teaFixM>.row{margin-top:8px}.teaScr .bagR small.teaD{display:block;color:#3d6b4a;font-weight:700;line-height:1.35;font-size:13px}.teaScr .bagR>div{min-width:0}.teaScr .bagR .mb{flex:none}'
++'.teaAB{width:calc(54px*var(--tz,1));height:calc(54px*var(--tz,1));font-size:calc(16px*var(--tz,1));left:calc(10px*var(--tz,1));bottom:calc(10px*var(--tz,1))}.teaAB i{font-size:calc(11px*var(--tz,1));line-height:calc(15px*var(--tz,1));padding:0 calc(4px*var(--tz,1))}#teaS.sm .teaAB{width:46px;height:46px;font-size:13px;left:6px;bottom:6px}#teaJmpB{left:calc(72px*var(--tz,1))}#teaS.sm #teaJmpB{left:58px}'
++'#teaNmB{font-size:calc(15px*var(--tz,1))}#teaS.sm #teaNmB{font-size:13px}#teaHelp{background:rgba(14,12,40,.9);color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.35)}';
  document.head.appendChild(s)}
 function build(){css();el=document.createElement('div');el.id='tea';
  el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaNmB"></span><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b>👼</b></div><div id="teaTalk"><img alt=""><span id="teaAngI">👼</span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
@@ -123,7 +127,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(k==='e'||k===' '||k==='enter'){if(near){act(near);e.preventDefault()}else if(k===' '){jump();e.preventDefault()}}else if(k==='g')sitTog()});
  [['teaSitB',sitTog],['teaJmpB',jump]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
- window.addEventListener('resize',function(){fit();layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
+ window.addEventListener('resize',function(){fit();setTimeout(function(){try{layLabels()}catch(e){}tutPos()},380);layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
 function modalOn(){var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||!!document.querySelector('#mzDex,[id^="labDex"]')&&false}
 function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760);var tz=Math.max(1,Math.min(2.4,sw/1080));tz=Math.round(tz*100)/100;document.documentElement.style.setProperty('--tz',tz)}
 /* ★ 12-14 老師：「現在坐下來很怪，要特別畫。先取消茶館中靠近椅子的坐下動作。改成可以用野外的坐下、跳躍功能。」
@@ -431,20 +435,36 @@ var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮
 var ANG=['喂——你！對，就是你，<b>{n}</b>。看這邊啦！','我是<b>小天使</b>。先說好，茶老伯<b>看不到我</b>，你不用跟他介紹，他只會以為你在跟空氣講話。','哼，我才不是特地來接你的，只是……剛好路過而已！','你什麼都還不會就想進迷宮？太亂來了。先跟我去<b>教學關</b>練一練。','教學關過了，才能<b>跟朋友連線</b>、才能<b>種幻境種子</b>。……走啦，別讓我等！'];
 function angNeed(){try{return !NET&&A.tutDone===false&&!!A.tutGo}catch(e){return false}}
 function angTry(ms){if(!angNeed())return;setTimeout(function(){if(open&&!tutOn&&!modalOn()&&angNeed())angStep(0)},ms||0)}
-function angEnd(){var m=$('teaMask');m.style.display='none';m.classList.remove('ang');tutOn=false}
+function angEnd(){tutI=-1;var m=$('teaMask');m.style.display='none';m.classList.remove('ang');tutOn=false}
 function angStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk'),f=$('teaAngF'),NM=window.__mzName;
  if(i>=ANG.length){angEnd();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();dynOff();done=null;try{A.tutGo()}catch(e){}return}
- tutOn=true;tgt=null;pend=null;keys={};stand();m.style.display='block';m.classList.add('ang');ho.style.display='';ho.style.width=ho.style.height='0px';ho.style.left=P.x+'%';ho.style.top=(P.y-8)+'%';hd.style.display='none';
+ tutOn=true;tutI=-1;tgt=null;pend=null;keys={};stand();m.style.display='block';m.classList.add('ang');ho.style.borderRadius='50%';ho.style.display='';ho.style.width=ho.style.height='0px';ho.style.left=P.x+'%';ho.style.top=(P.y-8)+'%';hd.style.display='none';
  f.style.left=Math.max(8,Math.min(92,P.x+7))+'%';f.style.top=Math.max(12,P.y-17)+'%';f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
  tk.style.top=P.y>55?'8%':'';tk.style.bottom=P.y>55?'':'6%';$('teaTx').innerHTML='<b>小天使</b>（'+(i+1)+'/'+ANG.length+'）<br>'+ANG[i].replace('{n}',A.esc((NM&&NM.get())||'冒險者'));
  $('teaNx').textContent=i===ANG.length-1?'跟小天使走 ▶':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);angStep(i+1)}}
-function tutStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk');if(i>=TUT.length){m.style.display='none';tutOn=false;var w=W();w.teaTut=1;save();angTry(300);return}
- tutOn=true;m.style.display='block';var s=TUT[i][0]?spotById(TUT[i][0]):null,r=stage.getBoundingClientRect(),sz=Math.max(90,r.width*.13);
- if(s){ho.style.display='';hd.style.display='';ho.style.width=ho.style.height=sz+'px';ho.style.left=(s.x/100*r.width-sz/2)+'px';ho.style.top=((s.y-5)/100*r.height-sz/2)+'px';hd.style.left=(s.x/100*r.width)+'px';hd.style.top=Math.max(4,(s.y-5)/100*r.height-sz/2-52)+'px'}
+var tutI=-1;
+/* 導覽光圈：框住「目標物圖片＋它的名牌」——拿設施圖片範圍(spot.o)和名牌在畫面上的實際矩形取聯集，再加一點邊；不寫死像素，視窗大小改變、進出全螢幕會重算(fit → tutPos)。
+   手指指向目標物(放在光圈正上方，上面放不下就改放下方往上指)。對話框放在光圈的另一側，而且不蓋到光圈、手指、茶老伯的臉。 */
+function tutPos(){if(!tutOn||tutI<0||tutI>=TUT.length)return;var ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk'),s=TUT[tutI][0]?spotById(TUT[tutI][0]):null,r=stage.getBoundingClientRect(),Wp=r.width,Hp=r.height,tz=Math.max(1,Math.min(2.4,Wp/1080)),box=null,hr=null;
+ if(s){var o=s.o||[s.x-6,s.y-12,s.x+6,s.y+2],x0=o[0]/100*Wp,y0=o[1]/100*Hp,x1=o[2]/100*Wp,y1=o[3]/100*Hp,lb=stage.querySelector('.teaT[data-id="'+s.id+'"]');
+  if(lb&&lb.style.display!=='none'){var q=lb.getBoundingClientRect();if(q.width>0){x0=Math.min(x0,q.left-r.left);y0=Math.min(y0,q.top-r.top);x1=Math.max(x1,q.right-r.left);y1=Math.max(y1,q.bottom-r.top)}}
+  if(s.id==='mail'){var bd=$('teaMailBd')||stage.querySelector('.teaT[data-id="mail"] .teaBd');if(bd&&bd.getClientRects().length){var q2=bd.getBoundingClientRect();x0=Math.min(x0,q2.left-r.left);y0=Math.min(y0,q2.top-r.top);x1=Math.max(x1,q2.right-r.left);y1=Math.max(y1,q2.bottom-r.top)}}
+  var pad=Math.round(10*tz);x0=Math.max(3,x0-pad);y0=Math.max(3,y0-pad);x1=Math.min(Wp-3,x1+pad);y1=Math.min(Hp-3,y1+pad);box=[x0,y0,x1,y1];
+  ho.style.display='';ho.style.left=x0+'px';ho.style.top=y0+'px';ho.style.width=(x1-x0)+'px';ho.style.height=(y1-y0)+'px';ho.style.borderRadius=Math.round(22*tz)+'px';
+  var hs=40*tz,ox=Math.max(hs/2,Math.min(Wp-hs/2,(o[0]+o[2])/200*Wp)),HU=y0-hs*1.45>=2?[ox-hs/2,y0-hs*1.45,ox+hs/2,y0]:null,HD=y1+hs*1.5<=Hp-2?[ox-hs/2,y1,ox+hs/2,y1+hs*1.5]:null,my=(y0+y1)/2,HL=x0-hs*1.4>=2?[x0-hs*1.4,my-hs*.7,x0,my+hs*.7]:null,HR=x1+hs*1.4<=Wp-2?[x1,my-hs*.7,x1+hs*1.4,my+hs*.7]:null}
  else{ho.style.display='';ho.style.width=ho.style.height='0px';ho.style.left='50%';ho.style.top='40%';hd.style.display='none'}
- tk.style.top=(s&&s.y>55)?'8%':'';tk.style.bottom=(s&&s.y>55)?'':'6%';m.classList.remove('ang');tk.querySelector('img').src='img/o_farmer.webp';$('teaTx').innerHTML='<b>茶老伯</b>（'+(i+1)+'/'+TUT.length+'）<br>'+TUT[i][1];
- $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);tutStep(i+1)}}
+ /* 對話框：先試光圈的另一側，再試其他高度；手指先試「在上面往下指」，放不下或會被對話框蓋到就改「在下面往上指」。挑第一組不蓋到光圈、手指、茶老伯臉的 */
+ tk.style.bottom='';var th=tk.offsetHeight||90,tw=tk.offsetWidth||Wp*.9,tl=(Wp-tw)/2,k=stage._k||1,ns=(CFG.npc.s||1),nx=CFG.npc.x/100*Wp,ny=CFG.npc.y/100*Hp,face=[nx-30*k*ns,ny-92*k*ns,nx+30*k*ns,ny-26*k*ns];
+ var cy=box?(box[1]+box[3])/2:Hp*.3,T=[Hp-th-Hp*.06,Hp*.08,Hp*.42,Hp*.62,Hp*.24,Hp*.3,Hp*.35,Hp*.5,Hp*.56,Hp*.14,Hp*.7,Hp*.02],ord=cy>Hp*.5?[1,2,4,5,6,9,11,7,0,3,8,10]:[0,3,10,8,7,2,6,5,4,1,9,11],best=null,bs=1e9,bh=null;
+ (s?[HU,HD,HL,HR].filter(function(x){return x}):[null]).concat(s&&!HU&&!HD&&!HL&&!HR?[null]:[]).forEach(function(H,hn){ord.forEach(function(ix){var t=Math.max(4,Math.min(Hp-th-4,T[ix])),R=[tl,t,tl+tw,t+th],sc=hn*.2;[box,H,face].forEach(function(b,n){if(b&&hit(R,b)){var ov=(Math.min(R[2],b[2])-Math.max(R[0],b[0]))*(Math.min(R[3],b[3])-Math.max(R[1],b[1]));sc+=ov*(n===0?5:n===2?2:1)}});if(sc<bs-.5){bs=sc;best=t;bh=H}})});
+ if(s){if(bh){hd.style.display='';hd.textContent=bh===HU?'👇':bh===HD?'👆':bh===HL?'👉':'👈';hd.style.left=(bh===HL||bh===HR?(bh[0]+bh[2])/2:ox)+'px';hd.style.top=(bh===HU?bh[1]:bh===HD?bh[1]+hs*.15:bh[1]+hs*.1)+'px'}else hd.style.display='none'}
+ tk.style.top=best+'px'}
+function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style.display='none';tutOn=false;tutI=-1;var w=W();w.teaTut=1;save();angTry(300);return}
+ tutOn=true;tutI=i;m.style.display='block';m.classList.remove('ang');tk.querySelector('img').src='img/o_farmer.webp';$('teaTx').innerHTML='<b>茶老伯</b>（'+(i+1)+'/'+TUT.length+'）<br>'+TUT[i][1];
+ $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);tutStep(i+1)};
+ try{layLabels()}catch(e){}tutPos();setTimeout(tutPos,420)}
 /* ---------- 對外 ---------- */
+window.__mzTeaCfgSpot=function(id){return spotById(id)};
 window.__mzTea={
  tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
@@ -472,6 +492,6 @@ window.__mzTea={
    var cs=chars.map(function(c){var r=R(c.el);return [r[0]+20*k,r[1]+10*k,r[2]-20*k,r[3]-4*k]}),np=R($('teaNpc'));np=[np[0]+18*k,np[1]+4*k,np[2]-18*k,np[1]+(np[3]-np[1])*.66];var hud=[].slice.call($('teaHud').children).filter(function(e){return e.style.display!=='none'}).map(R),sr=R(stage);
    L.forEach(function(b,i){var r=sh(R(b),1);if(cs.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到小人');if(hit(r,np))bad.push(b.dataset.id+'蓋到茶老伯');if(hud.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到上方資訊');if(r[0]<sr[0]-1||r[2]>sr[2]+1||r[1]<sr[1]-1||r[3]>sr[3]+1)bad.push(b.dataset.id+'超出畫面');L.forEach(function(c,j){if(j>i&&hit(r,sh(R(c),1)))bad.push(b.dataset.id+'壓到'+c.dataset.id)})});
    return {bad:bad,n:L.length,far:L.filter(function(b){return b.classList.contains('far')}).map(function(b){return [b.offsetWidth,getComputedStyle(b.querySelector('span')).display]}),on:L.filter(function(b){return b.classList.contains('on')}).map(function(b){return b.dataset.id+':'+b.offsetWidth+'x'+b.offsetHeight})}},
- _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_tutEnd:function(){if($('teaMask').classList.contains('ang'))return;tutStep(99)},_ang:function(){var m=$('teaMask');return m&&m.style.display==='block'&&m.classList.contains('ang')?$('teaTx').textContent:null},_angEnd:angEnd
+ _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_hole:function(){var h=$('teaHole'),t=$('teaTalk'),d=$('teaHand'),R=function(e){var q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};return {i:tutI,hole:R(h),talk:R(t),hand:d.style.display==='none'?null:R(d)}},_tutEnd:function(){if($('teaMask').classList.contains('ang'))return;tutStep(99)},_ang:function(){var m=$('teaMask');return m&&m.style.display==='block'&&m.classList.contains('ang')?$('teaTx').textContent:null},_angEnd:angEnd
 };
 })();
