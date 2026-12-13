@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <!--MZTEST-BEGIN 試玩版專用區塊(只有 muzha-test/game.html 有;套回正式版時 tools/mz_test_sync.py promote 會拿掉)。base-blob:0a2f637ee3999bc85aa4d7a74fe920ae3c7ed0e2 -->
 <base href="../muzha/">
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213a';
+<script src="../muzha-test/mzt_data.js"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213b';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 S.getItem=function(k){return g.call(this,this===L?P+k:k)};S.setItem=function(k,v){return s.call(this,this===L?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===L?P+k:k)}}catch(e){}})();</script>
@@ -1149,7 +1150,7 @@ function saveOpt(){try{localStorage.setItem('mzrg',JSON.stringify({subject,assis
    ・怪物：各種子有最低等級(★1/★★10/★★★20)，隊伍平均等級超過的部分怪物只跟 6 成；英雄比怪高 5 級經驗打 5 折、高 10 級打 25 折。
    規則全部在 MZLV 這張表，以後調數字只改表。 */
 const MZLV={grow:.03,xp:{mob:10,el:40,boss:150,mimic:20},ringXp:[1,1.5,2],floor:[1,10,20],follow:.6,bossPlus:3,runCap:3000,
- cap(){try{return BR&&BR.lvCap?BR.lvCap():20}catch(e){return 20}}};
+ cap(){try{return BR&&BR.lvCap?BR.lvCap():(MZTEST?99:20)}catch(e){return 20}}};   /* ★ 12-13 老師：試玩版幻境等級上限 99 */
 function lvCum(L){return 10*L*(L-1)}   /* 升到 L 級要的累計經驗(L→L+1 要 L×20) */
 function lvOf(x,cap){x=Math.max(0,x|0);let L=Math.max(1,Math.floor((1+Math.sqrt(1+.4*x))/2));while(lvCum(L+1)<=x)L++;while(L>1&&lvCum(L)>x)L--;return Math.min(cap||50,L)}
 function lvMul(L){return 1+MZLV.grow*(Math.max(1,L||1)-1)}   /* 怪物等級成長(每級 +3%) */
@@ -1209,7 +1210,9 @@ async function lvFlush(){if(lvBusy||!BR||!BR.lvAdd||!LVX.pend.length)return;lvBu
 function lvCommit(){try{if(!S0||!S0.lvG)return;const g=S0.lvG;if(!Object.keys(g).length)return;S0.lvG={};
  if(BR&&BR.lvAdd){LVX.pend.push({id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),g});if(LVX.pend.length>40)LVX.pend.splice(0,LVX.pend.length-40)}
  lvStore();lvFlush()}catch(e){}}
-function mzEnemyLv(){const F=MZLV.floor[ringK()-1]||1;const ls=(S0.team||[]).map(h=>h.d.lv||1);const tl=ls.reduce((a,b)=>a+b,0)/Math.max(1,ls.length);return Math.max(F,Math.round(F+Math.max(0,tl-F)*MZLV.follow))}
+/* ★ 12-13 老師(試玩版)：怪物改「浮動等級」＝入場時全隊平均等級為基礎，再加地圖增級(★+0／★★+3／★★★+6，BOSS 另 +3)、重生每代 +1；沒有上限，可以超過 100 級 */
+const MZT_MAPLV=[0,3,6];
+function mzEnemyLv(){if(MZTEST&&!TUTL){const ls=(S0.team||[]).map(h=>h.d.lv||1);return Math.max(1,Math.round(ls.reduce((a,b)=>a+b,0)/Math.max(1,ls.length)))+(MZT_MAPLV[ringK()-1]||0)}const F=MZLV.floor[ringK()-1]||1;const ls=(S0.team||[]).map(h=>h.d.lv||1);const tl=ls.reduce((a,b)=>a+b,0)/Math.max(1,ls.length);return Math.max(F,Math.round(F+Math.max(0,tl-F)*MZLV.follow))}
 function lvGain(e){if(!S0||!S0.team)return;if(e.tutL||(S0.tut&&S0.tut.rev))return;   /* ★ 教學關第二版：練習怪、複習教學關都不給幻境經驗(防刷) */const ty=e.boss?'boss':e.ty==='mimic'?'mimic':e.el?'el':'mob';const base=MZLV.xp[ty]*(MZLV.ringXp[ringK()-1]||1);
  const eL=(e.lv||1)+(e.boss?MZLV.bossPlus:0),cap=MZLV.cap(),capX=lvCum(cap);S0.lvG=S0.lvG||{};S0.lvT=S0.lvT||{};let up=0;
  S0.team.forEach(h=>{const n=mzHName(h.k),old=LVX.xp[n]|0,L0=lvOf(old,cap),df=L0-eL;let g=Math.round(base*(df>=10?.25:df>=5?.5:1));
@@ -2470,7 +2473,22 @@ const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 const MZ_NAME={};for(const n in MZ_READY)MZ_NAME[MZ_READY[n]]=n;
 const ALLH=["喚龍使‧蜜鶴林", "熔岩巨人", "炎火超少女", "幽魂暗狐", "麻吉喵‧Nico", "貓人族長", "拘留者", "御雲使‧沐雲雪", "科學發明家", "電腦老師", "鐵匠", "偵探", "煉丹小藥童", "魔術師", "聖冥法師", "大刀勇士", "劍士", "祭司", "聖騎士", "火法師", "冰法師", "雷法師", "光法師", "暗法師", "神射手", "神偷", "刺客", "守衛", "吟遊詩人", "舞者", "警長", "煉金術師", "武鬥家", "軍師", "占星師", "大力士", "凡人", "木靈使", "機械師", "動物學家", "武士", "陰陽師", "吸血鬼", "學者", "時空法師", "小力", "籃球隊員", "直笛團員", "田徑隊員", "幼兒園小孩", "電腦繪圖師", "程式設計師", "弦樂團員", "小劇團員", "巫女", "窮奇", "科技生化人", "鋁合金暴龍", "超鬼神王", "雙星姊妹", "暗魔將·血", "死靈法師", "布奶鳥獸", "炸彈客", "紅色玩家", "地府酋長", "救醫馬", "水狐", "米鈴", "學霸(轉學生)", "維京海盜船長", "天神宙斯", "武器精靈", "神槍手", "火柴人", "青炎龍王", "鳳凰", "操偶師", "菇女", "小丑", "美人魚‧角角", "火爆女", "幽幽", "網路駭客", "風術士", "我的豚豚", "機關王雙人組", "雅典娜", "阿蘇火山龍王", "藝天使．克雷爾", "死神", "魔劍姬‧伊莉雅", "主神奧汀", "究極神兵", "天照大神", "月讀大神", "地獄將軍", "魔界花使‧朱玥", "小鬼貓與兔", "寶箱怪", "小惡魔", "行走的二宮尊德像", "座敷童子", "聖甲蟲", "貔貅", "哪吒", "孫悟空", "關羽", "姜子牙", "諸葛亮", "牡羊星神", "金牛星神", "雙子星神", "巨蟹星神", "獅子星神", "處女星神", "天秤星神", "天蠍星神", "射手星神", "摩羯星神", "水瓶星神", "雙魚星神", "楊戩", "劉備", "張飛", "趙雲", "唐三藏", "豬八戒", "沙悟淨", "射日勇士・瓦旦", "玉山取火獵人・比勇", "海岸守護勇士・馬耀", "五年祭刺球手・拉瓦斯", "鬼湖百合公主・巴冷", "拼板舟飛魚勇士・希瑪拉歐", "魔法少女", "偶像歌手", "點心師傅", "漫畫家", "美容師", "主廚", "太空人", "媽祖", "鄭成功"];
 let OWN=null; /* 玩家擁有的英雄（主遊戲名）；null＝試玩模式，全部當作擁有 */
-function loadOwn(){OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice()}
+function loadOwn(){OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON)OWN=mztOwn()}
+/* ===== ★ 12-13 老師(試玩版)英雄解鎖：一開始開放全部 R、SR(主角不開放)；每打贏一場 BOSS 送 4 張「SSR 英雄自選卷」，自己挑 SSR 解鎖；全部 SSR 都解鎖後，自選卷才可以換 UR。
+   記錄只存在玩家這台裝置(localStorage「mzt_save」，實際鍵有 mzT_ 前綴)：{v:1,own:[解鎖的英雄名],tk:自選卷張數,boss:打贏 BOSS 次數}。存英雄「名字」不存圖；以後正式版要繼承就讀這一筆。 */
+const MZT_ON=MZTEST&&!!window.MZT_RAR&&!(()=>{try{return parent!==window&&!!parent._mzBridge}catch(e){return false}})();   /* 試玩版＋免登入才啟用 */let MZT=null;
+function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_save')||'null')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:1,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0)};return MZT}
+function mztStore(){try{localStorage.setItem('mzt_save',JSON.stringify(MZT))}catch(e){}}
+function mztRar(n){return (window.MZT_RAR||{})[n]||'SR'}
+function mztOwn(){const s=mztLoad(),o=[];for(const n in MZ_READY){const r=mztRar(n);if(r==='R'||r==='SR'||((r==='SSR'||r==='UR')&&s.own.includes(n)))o.push(n)}return o}
+function mztLeft(r){let c=0;for(const n in MZ_READY)if(mztRar(n)===r&&!mztLoad().own.includes(n))c++;return c}
+function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!n||s.own.includes(n)||s.tk<1)return false;if(r!=='SSR'&&!(r==='UR'&&mztLeft('SSR')===0))return false;s.tk--;s.own.push(n);mztStore();loadOwn();try{advSfx('sfx-level-up',.7)}catch(e){}toast('🎉 解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
+function mztBossWin(){if(!MZT_ON)return;const s=mztLoad();s.tk+=4;s.boss++;mztStore();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 4 張「SSR 英雄自選卷」（現在有 '+s.tk+' 張），到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
+function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
+ const s=mztLoad(),L=mztLeft('SSR');bar.textContent='🎟 SSR 自選卷 '+s.tk+' 張　SSR 還有 '+L+' 位沒解鎖';
+ const k=fmFocus;if(!k||canUse(k))return;const n=MZ_NAME[k],r=mztRar(n);let h='';
+ if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，就能用自選卷換 UR（還差 '+L+' 位 SSR）';else if(s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 4 張「SSR 英雄自選卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張自選卷解鎖這位 '+r+' 英雄（你有 '+s.tk+' 張）</button>';
+ const d=document.createElement('div');d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5';d.innerHTML=h;box.style.position='relative';box.appendChild(d);const b=$('mztU');if(b)b.onclick=()=>{if(mztUnlock(k))fmDraw()}}
 function owns(n){return OWN===null||OWN.includes(n)}
 function canUse(k){return HKEYS.includes(k)&&owns(MZ_NAME[k])}
 function fixTeam(){teamK=teamK.filter(canUse).slice(0,4);if(!teamK.length){const f=HKEYS.find(canUse);if(f)teamK=[f]}if(!teamK.includes(leader))leader=teamK[0]||'sword'}
@@ -4979,7 +4997,7 @@ function title(){try{const t=document.getElementById('evtTag');if(t)t.style.disp
    BOSS 3000 起，怪物等級每級 +2%，古榕樹 ×1.1；精英 200(一局最多算 8 隻)；小怪 20(一局最多算 60 隻)；通關 +500(全員存活 +1000)。教學關不變。 */
 const KC_BOSS=3000,KC_BOSS_LV=.02,KC_TREE={banyan:1.1},KC_EL=200,KC_EL_N=8,KC_MOB=20,KC_MOB_N=60,KC_CLEAR=[500,1000];
 function bossKc(lv,tree){return Math.round(KC_BOSS*(1+KC_BOSS_LV*(Math.max(1,lv||1)-1))*(KC_TREE[tree]||1)/10)*10}
-function prevELv(st){const F=MZLV.floor[Math.max(1,st||1)-1]||1;let tl=1;try{const ls=teamK.map(k=>mzHLv(k)||1);tl=ls.reduce((a,c)=>a+c,0)/Math.max(1,ls.length)}catch(e){}return Math.max(F,Math.round(F+Math.max(0,tl-F)*MZLV.follow))}
+function prevELv(st){if(MZTEST){let tl=1;try{const ls=teamK.map(k=>mzHLv(k)||1);tl=ls.reduce((a,c)=>a+c,0)/Math.max(1,ls.length)}catch(e){}return Math.max(1,Math.round(tl))+(MZT_MAPLV[Math.max(1,st||1)-1]||0)}const F=MZLV.floor[Math.max(1,st||1)-1]||1;let tl=1;try{const ls=teamK.map(k=>mzHLv(k)||1);tl=ls.reduce((a,c)=>a+c,0)/Math.max(1,ls.length)}catch(e){}return Math.max(F,Math.round(F+Math.max(0,tl-F)*MZLV.follow))}
 function prevTree(){return planted&&planted.map&&treeOK(planted.tree)?planted.tree:grown&&treeOK(treeRes)?treeRes:treeSel}
 function prevHtml(sub){const st=planted&&!planted.map?planted.ring:0,tk=prevTree(),rnd=tk==='rand',m0=st?1+.5*(st-1):1,m=st&&rnd?Math.round(m0*1.1*100)/100:m0,lv=prevELv(st||1),x=v=>Math.round(v*m/10)*10;
  return '<b>④ 獎勵預覽</b>　<small>這一趟最好可以拿到：</small><ul><li>🪙 打倒 BOSS：知識幣 <b>'+x(bossKc(lv,rnd?'':tk))+'</b>'+(rnd?' 起':'')+'</li><li>🪙 金寶箱每個最高 <b>'+x(KC_RNG[3][1])+'</b>、寶箱怪答對最高 <b>'+x(MIM_KC[1]*2)+'</b></li><li>🪙 通關全員存活再加 <b>'+x(KC_CLEAR[1])+'</b>，精英每隻 '+x(KC_EL)+'</li><li>🛡 裝備最高 <b>神話</b>（BOSS 掉傳說或神話）</li><li>📘 技能升級書、研磨劑、超越極限果實、復活羽毛</li><li>🌱 BOSS 有機會掉秘林種子</li><li>'+(FREE?'🧪 體驗版不發放・':'')+'倍率 <b>×'+m+'</b>・'+(st?['','一般','★★ 敵人更強更多','★★★ 敵人最強、有天氣事件'][st]:'一般')+(assist?'（輔助）':'')+'・題庫：'+sub+(st?'・加碼：'+REW[planted.rew]:'')+'</li></ul>'}
@@ -5225,7 +5243,8 @@ function mzPar(){try{return BR&&parent&&parent!==window?parent:null}catch(e){ret
 function heroPicN(n){try{if(BR&&BR.heroImg){const u=BR.heroImg(n);if(u)return u}}catch(e){}const P=mzPar();try{if(P&&P.HERO_IMGS&&P.HERO_IMGS[n])return new URL(P.HERO_IMGS[n],P.location.href).href}catch(e){}return ''}
 /* 第二批英雄沒有 FACE 特寫校正時，卡片用主遊戲同一張頭像（接不到主遊戲時的備用） */
 const PIC2={miko:'Q巫女(縮圖).webp',tengu:'大天狗.webp',fmage:'火法師Q.webp',priest:'祭司Q.webp',guard:'守衛Q.webp',assn:'刺客Q.webp',angel:'藝天使.webp',ugod:'究極神兵.webp',odin:'主神奧汀.webp',mazu:'媽祖.webp',zcg:'鄭成功.webp',ama:'天照大神.webp',tsuk:'月讀大神.webp',archer:'神射手Q.webp',wood:'木靈使Q.webp'};
-function heroPic(k){const p=heroPicN(MZ_NAME[k]);if(p)return p;const f=FACE[k]||(PIC2[k]&&[PIC2[k]]);if(f)return '../'+encodeURIComponent(f[0]);const t=MZTEST&&window.__mzLabPics&&window.__mzLabPics[MZ_NAME[k]];/* 試玩版:沒有內建頭像的英雄改用立繪對照表(muzha-test/lab_heropic.js) */return t?'../'+encodeURIComponent(t):''}
+function heroPic(k){if(MZTEST&&window.__mzLabPics){const t0=window.__mzLabPics[MZ_NAME[k]];if(t0)return '../'+encodeURIComponent(t0)}   /* ★ 12-13 老師(試玩版)：卡牌圖不用 Q 版，優先 LV10／LV20 造型(對照表 muzha-test/mzt_data.js) */
+ const p=heroPicN(MZ_NAME[k]);if(p)return p;const f=FACE[k]||(PIC2[k]&&[PIC2[k]]);if(f)return '../'+encodeURIComponent(f[0]);const t=MZTEST&&window.__mzLabPics&&window.__mzLabPics[MZ_NAME[k]];/* 試玩版:沒有內建頭像的英雄改用立繪對照表(muzha-test/lab_heropic.js) */return t?'../'+encodeURIComponent(t):''}
 /* 玩家冒險模式皮膚的取景位置 */
 function heroPos(k){try{if(BR&&BR.heroPos&&heroPicN(MZ_NAME[k]))return BR.heroPos(MZ_NAME[k])||''}catch(e){}return ''}
 function heroLv(k){const P=mzPar();try{if(P&&P.getHeroLevel)return P.getHeroLevel(MZ_NAME[k])}catch(e){}return 0}
@@ -5283,7 +5302,8 @@ let potBusy=0;
 async function potUse(k){if(potBusy)return;if(mzInRun()&&S0.bt){toast('戰鬥中不能用重置藥水',2000);return}if(!BR||!BR.potUse){toast('登入正式版才能使用重置藥水',2200);return}if(potN<=0){toast('沒有「幻境能力重置藥水」：主遊戲超商、迷宮裡的阿伯都有賣',2800);return}
  if(!confirm('要用 1 瓶「幻境能力重置藥水」，把 '+HD[k].n+' 的四項素質全部退回未分配嗎？'))return;potBusy=1;
  try{const r=await BR.potUse(mzHName(k));if(r&&r.ok){potN=Math.max(0,(r.left!==undefined?r.left:potN-1)|0);ptsResetLocal(k);fmAdd={k,vit:0,str:0,wis:0,agi:0};toast('重置完成！'+HD[k].n+' 的素質點數全部退回來了',2400)}else toast('重置失敗，藥水沒有扣，請再試一次',2400)}catch(e){toast('重置失敗，藥水沒有扣，請再試一次',2400)}potBusy=0;if(mzInRun())teamInfo();else fmDraw()}
-function fmFocusDraw(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;if(!d){box.innerHTML='<p style="text-align:center;opacity:.6">點英雄看看他會什麼招式</p>';return}
+function fmFocusDraw(){fmFocusDraw0();mztFocus()}
+function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;if(!d){box.innerHTML='<p style="text-align:center;opacity:.6">點英雄看看他會什麼招式</p>';return}
  const inT=teamK.includes(k),own=canUse(k),roles=[d.cls].concat(HROLE[k]||[]);
  const sk=[['s1'],['s2'],['bu']].filter(([s])=>d[s]).map(([s])=>{const q=skI(d[s]),ty=d[s].p?TYN.pas:TYN[q[1]]||TYN.atk;return '<div class="fs"><span class="fi">'+q[0]+'</span><div><b>'+d[s].n+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+(CHANT_SK.has(d[s].n)?'<em style="background:#6a4fc0">'+CH_TN[chTier(d[s].n)]+(chTier(d[s].n)===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[chTier(d[s].n)]+' 秒</em>':'')+'<small>'+(s==='bu'?'能量滿 10 顆就能用':d[s].p?'自動生效':'冷卻 '+Math.round(d[s].c*R)+' 秒')+'</small><p>'+mzSec(d[s].d)+'</p></div></div>'}).join('')
   +(d.tal?'<div class="fs tal"><span class="fi">✨</span><div><b>天賦</b><p>'+mzSec(d.tal)+'</p></div></div>':'');
@@ -5323,7 +5343,7 @@ function rewardTable(half){const F=S0.F;const m=(half?.5:1)*ringRw();const tq=rw
  return `<table class="rw">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')||'<tr><td>（這局沒有拿到正式獎勵）</td></tr>'}</table>`}
 function stats(){const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60);return `<table class="rw">${planted?`<tr><td>種下的種子</td><td>${seedTxt(planted)}</td></tr>`:''}<tr><td>這張地圖的種子碼</td><td>${planted?S0.code:seedCode({sub:subject,puz:S0.puz,rew:'kc',ring:1},S0.mapSeed)}</td></tr>${S0.gotSeeds.length?`<tr><td>得到新種子</td><td>${S0.gotSeeds.map(st=>'秘林種子 '+'★'.repeat(st)).join('、')}</td></tr>`:''}<tr><td>用時</td><td>${m} 分 ${s} 秒</td></tr><tr><td>打倒敵人</td><td>${S0.kills}</td></tr><tr><td>開了寶箱</td><td>${S0.opened}</td></tr><tr><td>答題</td><td>${S0.qOk} / ${S0.qAll} 題答對</td></tr><tr><td>剩下竹葉幣</td><td>${S0.coins}</td></tr><tr><td>祝福</td><td>${blessing.list.join('、')||'—'}</td></tr></table>`}
 let winAnim=null;
-function victory(){if(S0&&S0.tut)return tutEnd();const h=hero();advSfx('sfx-level-up',.7,400);
+function victory(){if(S0&&S0.tut)return tutEnd();mztBossWin();const h=hero();advSfx('sfx-level-up',.7,400);
  showModal(`<h2 style="text-align:center">🏆 勝利！</h2><div class="winfx"><img src="../fx/ui/%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.webp" alt=""><canvas id="winc" width="360" height="360"></canvas></div><p class="cheer">${h.d.n}打倒了${BN()}！你們好厲害！</p><div class="row"><button class="mb pri" id="mOk">去營地休息</button></div>`,false);
  const c=$('winc'),g=c.getContext('2d');let t0=performance.now();const sw=HWIN.has(h.k),wid='h_'+h.k+'_win';if(sw&&!IMG[wid])heroLoad([h.k]);
  cancelAnimationFrame(winAnim);(function an(){if(!c.isConnected)return;winAnim=requestAnimationFrame(an);const t=(performance.now()-t0)/1000;g.clearRect(0,0,360,360);g.fillStyle='rgba(255,213,74,.25)';g.beginPath();g.arc(180,200,140+Math.sin(t*2)*6,0,7);g.fill();

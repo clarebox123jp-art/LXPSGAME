@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小英雄大對抗｜秘林迷宮冒險試玩版</title>
-<meta name="description" content="《小英雄大對抗》秘林迷宮冒險試玩版：免登入、146 位已開放英雄全部可選，即時探索 × 戰鬥 × 解謎。">
+<meta name="description" content="《小英雄大對抗》秘林迷宮冒險試玩版：免登入、一百多位英雄等你解鎖，即時探索 × 戰鬥 × 解謎。">
 <!--
   小英雄大對抗・秘林迷宮冒險「免登入試玩版」入口（迷宮新功能的實驗場：新東西先做在這裡，最後才套用到正式版）
   ● 試玩版有自己的遊戲檔 muzha-test/game.html（從正式版 muzha/index.html 來，新功能先改這一份）；
@@ -128,8 +128,8 @@ body.portrait #rot{display:flex}
       <span class="chip new">🧪 免登入試玩版</span><span class="brand">小英雄大對抗</span>
       <h1><span class="L2"><span class="bk" aria-hidden="true">秘林迷宮冒險</span><span class="fg">秘林迷宮冒險</span></span></h1>
       <p class="sub">即時探索 × 戰鬥 × 解謎</p>
-      <p class="d">不用帳號，馬上就能玩！<span class="hn">146</span> 位英雄全部讓你選，<br>挑 4 位組成小隊，一起闖進木柵秘林吧！</p>
-      <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 <span class="hn">146</span> 位英雄全部可選</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
+      <p class="d">不用帳號，馬上就能玩！<span class="hn">146</span> 位英雄等你來解鎖，<br>挑 4 位組成小隊，一起闖進木柵秘林吧！</p>
+      <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 <span class="hn">146</span> 位英雄・打 BOSS 解鎖</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
     </div>
     <button class="bugB" type="button" id="bugB">🐞 錯誤回報</button>
     <div class="row">
@@ -169,7 +169,7 @@ body.portrait #rot{display:flex}
   /* 三顆按鈕（行為照老師原本的版本）：開始冒險＝第一次會先玩新手教學；直接選角＝跳過開場劇情和教學，直接到選種子/選英雄；全螢幕＝放大後開始 */
   /* 實驗功能外掛：迷宮那一頁載入好之後，把 muzha-test/ 裡的實驗程式放進去執行；程式靠迷宮的 window.__mzLab 讀資料(只有免登入模式才有，正式登入的玩家用不到)。
      之後新的實驗功能，就在 LAB 這個清單多加一個檔名。 */
-  var LAB=['lab_heropic.js','lab_codex.js'],dexAuto=0;
+  var LAB=['lab_codex.js'],dexAuto=0;
   frame.addEventListener('load',function(){
     try{var w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.body||!w.__mzLab||w.__mzLabOn)return;w.__mzLabOn=1;if(dexAuto)w.__mzDexAuto=1;
       LAB.forEach(function(f){var sc=d.createElement('script');sc.async=false;sc.src=new URL(f,location.href).href;d.body.appendChild(sc)})}catch(e){}
@@ -187,7 +187,7 @@ body.portrait #rot{display:flex}
     ['../muzha/mz_ready.js','../muzha/mz_ready_test.js'].forEach(function(u){var sc=document.createElement('script');sc.src=u;sc.onload=sc.onerror=fin;document.head.appendChild(sc)})})();
   /* 首頁的錯誤回報（還沒進遊戲就卡住也能回報）：跟迷宮裡免登入的回報寫到同一個地方(bugReports，uid=guest、page=muzha_guest；page 被雲端規則鎖住不可改)，
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
-  var TV='T1213a',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1213b',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};

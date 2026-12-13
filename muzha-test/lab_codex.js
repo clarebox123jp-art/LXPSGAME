@@ -102,7 +102,7 @@ var CSS=[
 ].join('\n');
 
 function $(i){return D.getElementById(i)}
-/* 立繪：先查試玩版的小表(lab_heropic.js，完整立繪)，沒有再用迷宮自己的頭像圖 */
+/* 立繪：先查試玩版的小表(mzt_data.js，LV10／LV20 造型優先、不用 Q 版)，沒有再用迷宮自己的頭像圖 */
 var NM=null;function picOf(k){if(!NM){NM={};var L=window.MZ_READY_LIST||{};for(var n in L)NM[L[n]]=n}var P=window.__mzLabPics||{},f=P[NM[k]]||P[HD[k].n];return f?'../'+encodeURIComponent(f):heroPic(k)}
 function inRun(){try{return !!(A.S0&&A.S0.team&&!A.S0.dead&&!A.S0.won)}catch(e){return false}}
 function teamIdx(k){try{if(inRun())return A.S0.team.findIndex(function(t){return t.k===k})}catch(e){}return -1}
