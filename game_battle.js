@@ -1287,6 +1287,9 @@ window._hpPctCap = function(target, lvCap){
     //   炸彈客爆發原為 Lv×15,老師 2026-11-07 裁定統一成 Lv×50;天神宙斯爆發程式本就 Lv×50,圖鑑同步改寫)。冒險 BOSS/菁英維持當前HP 5%,零改動。
     if(typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(target)) return Math.max(1, lvCap || 1);
     if(!window._isHpPctProtected(target)) return lvCap;
+    // ★ 老師 2026-12-13 裁定:主遊戲所有 BOSS(冒險/主線的真 BOSS,龍王上面已處理)HP% 傷害上限一律「自己等級×50」,不再用「當前HP 5%」。
+    //   高血菁英不是 BOSS ⇒ 維持當前HP 5%(老師只講 BOSS)。
+    try{ if(typeof _zeusIsTrueBoss === 'function' && _zeusIsTrueBoss(target)) return Math.max(1, lvCap || 1); }catch(_eTb){}
     return Math.max(1, Math.floor((target.curHp || 0) * 0.05));
   }catch(_){ return lvCap; }
 };
@@ -41395,7 +41398,8 @@ function doDmg(target, rawDmg, opts={}){
                            + ((a && a.side === 'p1' && typeof window._alchFxGet === 'function') ? (window._alchFxGet('critRate') || 0) : 0)
                            + ((a && a.name === '火山炎龍王' && a.side === 'p2') ? 0.30 : 0)  // ★ v5.298.0 火山炎龍王天賦「炎之意志」暴擊率永久 +30%(說明早就寫了、從未實作;圖鑑為準)
                            + ((a && typeof window._fmCrit === 'function') ? window._fmCrit(a) : 0));  // ★ v5.282.0 英魂陣型 暴擊率(沒有陣型時恆 0) ｜ ★ v5.109.0 天機借運丹:我方暴擊率 +50%(_alchFxGet 內建中國關戰鬥守門,其他模式恆回 0)
-  if(dmg>0 && !opts.isRebound && !opts.isTraitShare && !opts.isChaos && Math.random() < _critChance){
+  // ★ 老師 2026-12-13 裁定:HP 固定% 傷害不會暴擊(HP% 傷害與物品卡固定數值傷害皆以 opts._pierceBossReduce 標記)
+  if(dmg>0 && !opts.isRebound && !opts.isTraitShare && !opts.isChaos && !opts._pierceBossReduce && Math.random() < _critChance){
     try{ const _cstScY = opts.actor || a; if(_cstScY && _cstScY.name === '天蠍星神') window._cstScT2Crit(_cstScY, target, opts); }catch(_eCstScT2c){}   // ✨ v5.268.0 命星 天蠍星神 t2 尾宿八毒針(只對點亮的命星做事)
     try{ const _cstIlY = opts.actor || a; if(_cstIlY && _cstIlY.name === '魔劍姬‧伊莉雅' && _cstIlY._cst) window._cstIlT2Crit(_cstIlY, target, opts); }catch(_eCstIlT2c){}   // ✨ v5.269.0 命星 伊莉雅 t2 血紋刻印
     // ★ v3.4.0 — 暴擊額外傷害基數:0.3 + (玩家英雄 atk × 0.005)
