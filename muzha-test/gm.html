@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>迷宮試玩版｜GM 視窗</title>
+<!-- 迷宮試玩版・GM 專屬視窗（A-小：登入、GM 判斷、連線設定、改動紀錄）
+     ● 權限由雲端規則擋（mzAdmins/{帳號編號}）；這一頁只是畫面。檔案裡沒有任何信箱或名單。
+     ● 只讀寫即時資料庫的 mzCfg／mzCfgLog／mzRooms／mzCodes；不碰學生正式存檔、不搶登入權。
+     ● 連線功能還沒開放時（mp_core.js 的 LIVE=false），正式網站上這一頁不會連任何雲端。 -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#22301f;font-family:"M PLUS Rounded 1c","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#3b2a10;font-size:15px}
+h1{color:#ffe9a8;font-size:20px;margin:12px 16px 4px}
+.sub{color:#d8e6c8;margin:0 16px 10px;font-size:13px}
+.win{max-width:980px;margin:0 auto 16px;background:linear-gradient(#fffdf5,#fff3d6);border:5px solid #f2b632;border-radius:16px;box-shadow:0 0 0 3px #8a5a12;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;background:#3a2a10}
+.tabs button{border:0;background:none;padding:9px 15px;color:#e9d9a8;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:#fffdf5;color:#1d3a6e;border-radius:10px 10px 0 0}
+.tabs button:disabled{color:#8a7a56;cursor:default}
+.tabs .who{margin-left:auto;color:#ffd54a;padding:9px 14px;font-size:13px}
+.body{padding:12px}
+.box{background:#fff;border:2px solid #e6cf95;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.box h3{margin:0 0 6px;font-size:16px;color:#1d3a6e}
+table{border-collapse:collapse;width:100%}
+td,th{padding:6px 6px;border-bottom:1px solid #f0e3bd;text-align:left}
+th{color:#7a6a4a;font-weight:600;font-size:13px}
+input[type=number]{width:74px;font:inherit;font-weight:800;text-align:center;border:2px solid #8a5a12;border-radius:7px;background:#fffbe8;padding:3px}
+tr.ch input[type=number]{background:#ffe1b8;border-color:#e8862a}
+tr.ch td:first-child{color:#b5560a;font-weight:800}
+tr.bad input[type=number]{background:#ffd0c8;border-color:#b3261e}
+.d{color:#999}.r{color:#7a6a4a;font-size:12px}
+.b{display:inline-block;border:2px solid #8a5a12;border-radius:8px;background:#ffd54a;font:inherit;font-weight:800;padding:4px 12px;cursor:pointer;color:#3b2a10}
+.b.w{background:#fff}.b.red{background:#ffd0c8;border-color:#b3261e;color:#b3261e}.b:disabled{opacity:.45;cursor:default}
+.sw{position:relative;display:inline-block;width:46px;height:24px;vertical-align:middle}
+.sw input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:14px;background:#aaa}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:#2c8a4a}.sw input:checked+i:after{left:25px}
+.note{background:#fff0e0;border:2px solid #e8862a;border-radius:8px;padding:7px 10px;margin-bottom:10px}
+.ok{background:#e7f4e4;border:2px solid #2c8a4a;border-radius:8px;padding:7px 10px;margin-bottom:10px;color:#1f5a30;font-weight:700}
+.err{background:#ffe3df;border:2px solid #b3261e;border-radius:8px;padding:7px 10px;margin-bottom:10px;color:#8a1c16;font-weight:700}
+.uid{font-family:Consolas,monospace;font-weight:800;background:#fffbe8;border:2px dashed #8a5a12;border-radius:7px;padding:3px 8px;user-select:all;word-break:break-all}
+.foot{text-align:right}.foot .r{margin-top:6px}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>迷宮試玩版・GM 視窗</h1>
+<p class="sub" id="modeLine"></p>
+
+<div class="win" id="winOff" hidden><div class="body"><div class="note">連線功能還沒開放。等即時資料庫的規則發布、老師說可以開，這一頁才會連上雲端。</div></div></div>
+
+<div class="win" id="winLogin" hidden><div class="body">
+ <div class="box"><h3>請先登入</h3>
+  <p>用 GM 的 Google 帳號登入。這裡的登入和主遊戲分開，不會影響正在玩主遊戲的分頁，也不會讀寫任何正式存檔。</p>
+  <div id="devLogin" hidden class="note">本機開發模式：沒有真的登入，輸入一個測試編號代替。<br>
+   測試編號 <input id="devUid" value="devGM" style="font:inherit;width:140px"> <span class="r">（devGM 已經在假資料庫的 GM 名單裡）</span></div>
+  <button class="b" id="bLogin">用 Google 帳號登入</button>
+  <div class="err" id="loginErr" hidden style="margin-top:8px"></div>
+ </div></div></div>
+
+<div class="win" id="winNoGm" hidden><div class="body">
+ <div class="box"><h3>這個帳號還不是 GM</h3>
+  <p>你的帳號編號：<span class="uid" id="myUid"></span> <button class="b w" id="bCopy">複製</button></p>
+  <p>請到 Firebase 後台 → Realtime Database → 資料，在 <b>mzAdmins</b> 底下新增一筆：名稱貼上面這串編號，值填 <b>true</b>。加好後按「重新檢查」。</p>
+  <button class="b" id="bRecheck">重新檢查</button> <button class="b w" id="bOut1">登出</button>
+ </div></div></div>
+
+<div class="win" id="winGm" hidden>
+ <div class="tabs">
+  <button data-t="net" class="on">🌐 連線設定</button><button data-t="tri">🧪 試玩設定</button><button data-t="log">🕘 改動紀錄</button>
+  <button disabled title="之後的階段開放">⚙ 難度設定</button><button disabled title="之後的階段開放">📊 流量與費用</button><button disabled title="之後的階段開放">📜 遊玩紀錄</button><button disabled title="之後的階段開放">🎁 送禮</button>
+  <span class="who">GM 已登入　<button class="b w" id="bOut2" style="padding:1px 8px;font-size:12px">登出</button></span>
+ </div>
+ <div class="body" id="tabNet">
+  <div class="note" id="noCloud" hidden>雲端還沒有設定，下面顯示的是內建預設值。按「套用」會把這份設定寫上雲端。</div>
+  <div class="ok" id="okMsg" hidden></div><div class="err" id="errMsg" hidden></div>
+  <div class="box"><h3>連線設定</h3>
+   <table><thead><tr><th>項目</th><th>目前</th><th>預設</th><th>範圍</th><th></th></tr></thead><tbody id="netRows"></tbody></table>
+   <div class="foot" style="margin-top:8px"><span id="chN" class="r"></span>　<button class="b w" id="bAllDef">全部還原預設</button> <button class="b w" id="bUndo">取消修改</button> <button class="b" id="bApply">套用</button>
+    <div class="r">房間數、總開關：套用後馬上生效（已經在玩的房間不受影響）。同步次數、背包鎖秒數：下一關才生效。</div></div>
+  </div>
+  <div class="box"><h3>現在的房間</h3>
+   <table><thead><tr><th>格子</th><th>房號</th><th>人數</th><th>狀態</th><th>已開</th><th></th></tr></thead><tbody id="roomRows"></tbody></table>
+   <div class="r" id="roomNote" style="margin-top:4px"></div>
+  </div>
+ </div>
+ <div class="body" id="tabTri" hidden>
+  <div class="ok" id="triOk" hidden></div><div class="err" id="triErr" hidden></div>
+  <div class="box"><h3>開放哪些英雄</h3>
+   <div class="r" style="margin-bottom:6px">有打開的項目<b>合起來</b>就是學生能用的英雄。全部都關、也沒有勾任何一位時，會自動給初始 4 隻。主角試玩版不開放。</div>
+   <table><tbody id="triRows"></tbody></table>
+  </div>
+  <div class="box"><h3>逐個勾選 <span class="r" id="triPickN"></span></h3>
+   <div class="r" style="margin-bottom:6px">只列出迷宮已經做好的英雄。這裡勾的會<b>額外</b>開放（上面的整批開關已經包含的不用再勾）。
+    <button class="b w" id="triPickNone" style="padding:1px 8px;font-size:12px">全部取消</button></div>
+   <div id="triPick"></div>
+  </div>
+  <div class="box"><h3>獎勵與保存</h3><table><tbody id="triRows2"></tbody></table>
+   <div class="foot" style="margin-top:8px"><span id="triCh" class="r"></span>　<button class="b w" id="triDef">還原預設</button> <button class="b w" id="triUndo">取消修改</button> <button class="b" id="triApply">套用</button>
+    <div class="r">套用後，學生下次打開試玩版（或重新整理）就會生效；讀不到雲端的學生會沿用他上次讀到的設定。</div></div>
+  </div>
+ </div>
+ <div class="body" id="tabLog" hidden>
+  <div class="box"><h3>改動紀錄（最近 50 筆）</h3>
+   <table><thead><tr><th>時間</th><th>項目</th><th>改之前</th><th>改之後</th></tr></thead><tbody id="logRows"></tbody></table>
+   <div class="r" style="margin-top:4px">每次按「套用」，有改的每一項都會留一筆，不能修改或刪除。</div></div>
+ </div>
+</div>
+
+<script src="mzt_data.js"></script><script src="../muzha/mz_ready.js"></script><script src="../muzha/mz_ready_test.js"></script>
+<script src="mp_core.js"></script>
+<script>
+(function(){
+'use strict';
+var N=window.MZNet,$=function(id){return document.getElementById(id)};
+var cloud={},cloudVer=0,hasCloud=false,edit={},offs=[],busy=false;
+function show(id){['winOff','winLogin','winNoGm','winGm'].forEach(function(w){$(w).hidden=(w!==id)})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(f,v){return f.t==='b'?(v?'開':'關'):String(v)}
+function msg(id,t){['okMsg','errMsg'].forEach(function(m){$(m).hidden=true});if(id){$(id).textContent=t;$(id).hidden=false}}
+$('modeLine').textContent=N.mode==='dev'?'本機開發模式：連的是這台電腦上的假資料庫，不是正式雲端。':N.mode==='live'?'只有 GM 帳號能使用；權限由雲端規則把關。':'連線功能尚未開放。';
+
+/* ---------- 登入與 GM 判斷 ---------- */
+function stopAll(){offs.forEach(function(f){try{f()}catch(e){}});offs=[]}
+function route(){stopAll();var u=N.user();
+  if(N.mode==='off')return show('winOff');
+  if(!u||u.anon)return show('winLogin');
+  N.isGM().then(function(gm){if(N.user()!==u)return;
+    if(!gm){$('myUid').textContent=u.uid;return show('winNoGm')}
+    show('winGm');startGm()})}
+$('devLogin').hidden=N.mode!=='dev';
+$('bLogin').onclick=function(){$('loginErr').hidden=true;
+  N.signIn('google',N.mode==='dev'?($('devUid').value.trim()||'devGM'):undefined).catch(function(e){$('loginErr').textContent='登入沒有完成：'+((e&&e.code)||(e&&e.message)||e);$('loginErr').hidden=false})};
+$('bOut1').onclick=$('bOut2').onclick=function(){N.signOut()};
+$('bRecheck').onclick=route;
+$('bCopy').onclick=function(){var t=$('myUid').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('bCopy').textContent='已複製'},function(){})};
+N.onAuth(route);
+
+/* ---------- 連線設定 ---------- */
+function changed(){return N.NET.filter(function(f){return edit[f.k]!==cloud[f.k]})}
+function invalid(f){var v=edit[f.k];return f.t==='i'&&!(typeof v==='number'&&isFinite(v)&&v%1===0&&v>=f.min&&v<=f.max)}
+function mark(){var ch=changed(),bad=N.NET.filter(invalid);
+  N.NET.forEach(function(f){var tr=$('row_'+f.k);if(!tr)return;tr.className=(invalid(f)?'bad ':'')+(edit[f.k]!==cloud[f.k]?'ch':'')});
+  $('chN').textContent=bad.length?'有 '+bad.length+' 項超出範圍（紅色）':ch.length?'已改 '+ch.length+' 項（橘色）':'沒有修改';
+  $('bApply').disabled=busy||!!bad.length||(!ch.length&&hasCloud);$('bUndo').disabled=busy||!ch.length}
+function render(){$('netRows').innerHTML=N.NET.map(function(f){
+   var inp=f.t==='b'?'<label class="sw"><input type="checkbox" id="in_'+f.k+'"'+(edit[f.k]?' checked':'')+'><i></i></label>'
+     :'<input type="number" id="in_'+f.k+'" min="'+f.min+'" max="'+f.max+'" step="1" value="'+esc(edit[f.k])+'"> <span class="r">'+esc(f.u||'')+'</span>';
+   return '<tr id="row_'+f.k+'"><td>'+esc(f.n)+(f.tip?'<div class="r">'+esc(f.tip)+'</div>':'')+'</td><td>'+inp+'</td><td class="d">'+esc(fmt(f,f.def))+'</td><td class="r">'+(f.t==='b'?'開／關':f.min+'～'+f.max)+'</td><td><button class="b w" data-def="'+f.k+'" title="還原成預設值">↺</button></td></tr>'}).join('');
+  N.NET.forEach(function(f){var el=$('in_'+f.k);el.oninput=el.onchange=function(){edit[f.k]=f.t==='b'?el.checked:(el.value===''?NaN:+el.value);msg();mark()}});
+  [].forEach.call($('netRows').querySelectorAll('[data-def]'),function(b){b.onclick=function(){var f=N.NET.filter(function(x){return x.k===b.getAttribute('data-def')})[0];edit[f.k]=f.def;render()}});
+  $('noCloud').hidden=hasCloud;mark()}
+function loadCfg(c){var dirty=hasCloud&&changed().length>0;cloud=N.netClean(c&&c.net);cloudVer=(c&&c.ver)||0;hasCloud=!!(c&&c.net);
+  if(!dirty){edit=JSON.parse(JSON.stringify(cloud));render()}else mark()}
+$('bAllDef').onclick=function(){edit=N.netDefaults();msg();render()};
+$('bUndo').onclick=function(){edit=JSON.parse(JSON.stringify(cloud));msg();render()};
+$('bApply').onclick=function(){if(busy||N.NET.some(invalid))return;var ch=changed(),u=N.user(),up={},slots={},i;
+  for(i=0;i<edit.maxRooms;i++)slots[i]=true;
+  up['mzCfg/net']=JSON.parse(JSON.stringify(edit));up['mzCfg/slots']=edit.maxRooms>0?slots:null;up['mzCfg/ver']=cloudVer+1;up['mzCfg/at']=N.ts();
+  (hasCloud?ch:[{k:'*'}]).forEach(function(f){up['mzCfgLog/'+N.newId()]=f.k==='*'?{t:N.ts(),by:u.uid,k:'第一次寫入設定',a:'—',b:'內建預設＋修改'}:{t:N.ts(),by:u.uid,k:f.n,a:fmt(f,cloud[f.k]),b:fmt(f,edit[f.k])}});
+  busy=true;mark();
+  N.update(up).then(function(){busy=false;mark();msg('okMsg','已套用'+(ch.length?'（'+ch.length+' 項）':'')+'。')},
+    function(e){busy=false;mark();msg('errMsg','沒有寫入成功：'+(/PERMISSION|VALIDATE/i.test(String(e&&e.message||e))?'被雲端規則擋下（不是 GM、超出範圍，或別的視窗剛改過設定，請重新整理）':(e&&e.message||e)))})};
+
+/* ---------- 現在的房間 ---------- */
+function renderRooms(rooms){var now=Date.now(),rows=[],live=0;rooms=rooms||{};
+  Object.keys(rooms).sort(function(a,b){return a-b}).forEach(function(s){var r=rooms[s],m=r&&r.meta;if(!m)return;
+    var dead=m.st==='end'||m.exp<now,n=r.seats?Object.keys(r.seats).length:0;if(!dead)live++;
+    rows.push('<tr><td>'+(+s+1)+'</td><td>'+esc(m.code)+'</td><td>'+n+'／'+cloud.perRoom+'</td><td>'+(dead?'<span class="d">已結束／過期</span>':m.st==='play'?'遊玩中'+(m.ring?' '+'★★★'.slice(0,m.ring):''):'等候中')+'</td><td>'+Math.max(0,Math.round((now-m.t0)/60000))+' 分</td><td><button class="b red" data-close="'+esc(s)+'" data-code="'+esc(m.code)+'">'+(dead?'清掉':'關閉')+'</button></td></tr>')});
+  $('roomRows').innerHTML=rows.join('')||'<tr><td colspan="6" class="d">目前沒有房間</td></tr>';
+  $('roomNote').textContent=live+'／'+cloud.maxRooms+' 間使用中。'+(live>=cloud.maxRooms?'再有人開房會看到「目前房間滿了，請稍後再試」。':'');
+  [].forEach.call($('roomRows').querySelectorAll('[data-close]'),function(b){b.onclick=function(){if(!confirm('要關掉房號 '+b.getAttribute('data-code')+' 這間房嗎？裡面的人會被請出去。'))return;
+    var up={};up['mzRooms/'+b.getAttribute('data-close')]=null;up['mzCodes/'+b.getAttribute('data-code')]=null;N.update(up).catch(function(e){msg('errMsg','關閉失敗：'+(e&&e.message||e))})}})}
+
+/* ---------- 改動紀錄 ---------- */
+function renderLog(v){var a=Object.keys(v||{}).map(function(k){return v[k]}).sort(function(x,y){return y.t-x.t}).slice(0,50);
+  $('logRows').innerHTML=a.map(function(e){var d=new Date(e.t),p=function(n){return (n<10?'0':'')+n};
+    return '<tr><td>'+(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+'</td><td>'+esc(e.k)+'</td><td>'+esc(e.a)+'</td><td><b>'+esc(e.b)+'</b></td></tr>'}).join('')||'<tr><td colspan="4" class="d">還沒有紀錄</td></tr>'}
+
+/* ---------- 試玩設定（開放英雄、自選卷、個人倉庫） ---------- */
+var TRI=[{k:'all',n:'全部開放',tip:'迷宮做好的英雄全部能用（R、SR、SSR、UR）',def:false,g:1},{k:'sr',n:'全部 SR（含 R）',def:true,g:1},{k:'ssr',n:'全部 SSR',def:false,g:1},{k:'ur',n:'全部 UR',def:false,g:1},{k:'init4',n:'初始 4 隻',tip:'劍士、籃球隊員、直笛團員、田徑隊員',def:false,g:1},
+ {k:'tk',n:'打贏 BOSS 送 4 張「SSR 自選召喚卷」，並保留學生自己解鎖的名單',tip:'關掉＝不送卷，學生之前用卷解鎖的英雄也暫時不能用（名單不會刪，再打開就回來）',def:true,g:2},
+ {k:'keep',n:'讓學生把身上的裝備和道具帶回個人倉庫',tip:'關掉＝探險結束後裝備和道具不保留',def:true,g:2}];
+var triCloud={},triEdit={},triBusy=false,READY=(function(){var o={},a=window.MZ_READY_LIST||{},b=window.MZ_READY_TEST_LIST||{},k;for(k in a)o[k]=1;for(k in b)o[k]=1;return Object.keys(o).filter(function(n){return (window.MZT_RAR||{})[n]!=='X'})})();
+function triDef(){var o={pick:''};TRI.forEach(function(f){o[f.k]=f.def});return o}
+function triClean(s){var o=triDef();s=s||{};TRI.forEach(function(f){if(typeof s[f.k]==='boolean')o[f.k]=s[f.k]});if(typeof s.pick==='string')o.pick=s.pick;return o}
+function triChanged(){return TRI.filter(function(f){return triEdit[f.k]!==triCloud[f.k]}).map(function(f){return {n:f.n.slice(0,24),a:triCloud[f.k]?'開':'關',b:triEdit[f.k]?'開':'關'}}).concat(triEdit.pick!==triCloud.pick?[{n:'逐個勾選的英雄',a:(triCloud.pick||'（沒有）').slice(0,190),b:(triEdit.pick||'（沒有）').slice(0,190)}]:[])}
+function triMsg(id,s){$('triOk').hidden=$('triErr').hidden=true;if(id){$(id).textContent=s;$(id).hidden=false}}
+function triMark(){var n=triChanged().length;$('triCh').textContent=n?'已改 '+n+' 項':'沒有修改';$('triApply').disabled=triBusy||!n;$('triUndo').disabled=triBusy||!n;
+  var set=triEdit.pick.split(',').filter(Boolean);$('triPickN').textContent='（勾了 '+set.length+' 位）'}
+function triRender(){var row=function(f){return '<tr><td>'+esc(f.n)+(f.tip?'<div class="r">'+esc(f.tip)+'</div>':'')+'</td><td style="width:70px"><label class="sw"><input type="checkbox" id="tri_'+f.k+'"'+(triEdit[f.k]?' checked':'')+'><i></i></label></td></tr>'};
+  $('triRows').innerHTML=TRI.filter(function(f){return f.g===1}).map(row).join('');$('triRows2').innerHTML=TRI.filter(function(f){return f.g===2}).map(row).join('');
+  TRI.forEach(function(f){$('tri_'+f.k).onchange=function(){triEdit[f.k]=$('tri_'+f.k).checked;triMsg();triMark()}});
+  var set={};triEdit.pick.split(',').forEach(function(n){if(n)set[n]=1});
+  $('triPick').innerHTML=['R','SR','SSR','UR'].map(function(r){var a=READY.filter(function(n){return ((window.MZT_RAR||{})[n]||'SR')===r});if(!a.length)return '';
+    return '<div style="margin:4px 0"><b>'+r+'（'+a.length+' 位）</b> <button class="b w" data-allr="'+r+'" style="padding:0 8px;font-size:12px">這一排全勾</button><br>'+a.map(function(n){return '<label style="display:inline-block;margin:2px 10px 2px 0;white-space:nowrap"><input type="checkbox" data-h="'+esc(n)+'"'+(set[n]?' checked':'')+'> '+esc(n)+'</label>'}).join('')+'</div>'}).join('');
+  var sync=function(){triEdit.pick=[].filter.call($('triPick').querySelectorAll('[data-h]'),function(c){return c.checked}).map(function(c){return c.getAttribute('data-h')}).join(',');triMsg();triMark()};
+  [].forEach.call($('triPick').querySelectorAll('[data-h]'),function(c){c.onchange=sync});
+  [].forEach.call($('triPick').querySelectorAll('[data-allr]'),function(b){b.onclick=function(){var r=b.getAttribute('data-allr');[].forEach.call($('triPick').querySelectorAll('[data-h]'),function(c){if(((window.MZT_RAR||{})[c.getAttribute('data-h')]||'SR')===r)c.checked=true});sync()}});
+  triMark()}
+function triLoad(c){var dirty=triChanged().length>0&&Object.keys(triCloud).length>0;triCloud=triClean(c&&c.trial);if(!dirty){triEdit=JSON.parse(JSON.stringify(triCloud));triRender()}else triMark()}
+$('triPickNone').onclick=function(){triEdit.pick='';triRender()};
+$('triDef').onclick=function(){triEdit=triDef();triMsg();triRender()};
+$('triUndo').onclick=function(){triEdit=JSON.parse(JSON.stringify(triCloud));triMsg();triRender()};
+$('triApply').onclick=function(){if(triBusy)return;var ch=triChanged(),u=N.user(),up={};if(!ch.length)return;
+  up['mzCfg/trial']=JSON.parse(JSON.stringify(triEdit));up['mzCfg/ver']=cloudVer+1;up['mzCfg/at']=N.ts();
+  ch.forEach(function(f){up['mzCfgLog/'+N.newId()]={t:N.ts(),by:u.uid,k:'試玩：'+f.n,a:f.a,b:f.b}});
+  triBusy=true;triMark();N.update(up).then(function(){triBusy=false;triMark();triMsg('triOk','已套用（'+ch.length+' 項）。學生重新打開試玩版就會生效。')},
+    function(e){triBusy=false;triMark();triMsg('triErr','沒有寫入成功：'+(/PERMISSION|VALIDATE/i.test(String(e&&e.message||e))?'被雲端規則擋下（不是 GM，或別的視窗剛改過設定，請重新整理）':(e&&e.message||e)))})};
+
+function startGm(){triCloud={};triEdit=triDef();triRender();offs.push(N.on('mzCfg',triLoad,function(){}));hasCloud=false;cloud=N.netDefaults();edit=N.netDefaults();render();
+  offs.push(N.on('mzCfg',loadCfg,function(){msg('errMsg','讀不到設定，先顯示內建預設值。')}));
+  offs.push(N.on('mzRooms',renderRooms,function(){}));
+  offs.push(N.on('mzCfgLog',renderLog,function(){}))}
+[].forEach.call(document.querySelectorAll('.tabs button[data-t]'),function(b){b.onclick=function(){
+  [].forEach.call(document.querySelectorAll('.tabs button[data-t]'),function(x){x.className=x===b?'on':''});
+  $('tabNet').hidden=b.getAttribute('data-t')!=='net';$('tabTri').hidden=b.getAttribute('data-t')!=='tri';$('tabLog').hidden=b.getAttribute('data-t')!=='log'}});
+
+N.ready().then(route,route);
+window.__gm={state:function(){return {cloud:cloud,edit:edit,ver:cloudVer,hasCloud:hasCloud,tri:triCloud,triEdit:triEdit}}};
+})();
+</script>
+</body></html>

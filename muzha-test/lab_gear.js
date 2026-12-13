@@ -1,0 +1,112 @@
+/* ===== 迷宮試玩版：英雄圖鑑的「裝備頁」＋招式頁的成長條（老師 2026-12-13） =====
+   ● 裝備頁：左邊是走路小人和兩排裝備欄位(依部位)＋至寶欄；右邊可以切換「📊 屬性(全部戰鬥屬性＋四維圖)／🎒 背包／🏠 倉庫」。
+     探險中：幫隊伍裡的英雄穿脫這一局背包裡的裝備(沿用迷宮原本的穿脫函式)。
+     不在探險中：決定個人倉庫裡的裝備「下次由誰穿」(跟倉庫視窗是同一份資料)。
+   ● 招式頁成長條：技能等級(最高 10)、天賦階段(角色 10／20／30／40 級)、極限爆發等級(最高 5，吃極限爆發果實)。
+   ● 靠 window.__mzGearApi 跟迷宮溝通；版面是我們自己的風格(只參考老師給的圖的排法)。 */
+(function(){
+'use strict';
+var A=null,el=null,cur=null,tab='st',sl=null,onClose=null,wasP=false,D=document;
+var CSS='#lxgear{position:fixed;inset:0;z-index:61;overflow:hidden;background:#f4efe2;touch-action:auto;-webkit-user-select:none;user-select:none;font-family:inherit;color:#2a2050}'
++'#lxgear .st{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(135deg,#fff7e6,#ffe9c4 55%,#ffd9a8)}'
++'#lxgear .bk{position:absolute;left:14px;top:12px;min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;font-size:17px;color:#3a2600;cursor:pointer;z-index:3}'
++'#lxgear .ttl{position:absolute;left:150px;top:14px;font-size:26px;font-weight:900;color:#7a4a08}#lxgear .ttl small{font-size:16px;color:#8a6a30;margin-left:10px}'
++'#lxgear .L{position:absolute;left:20px;top:70px;width:560px;bottom:16px;border-radius:22px;background:radial-gradient(ellipse at 50% 62%,#fffdf5 0,#ffeccb 60%,#f6d9a4 100%);border:3px solid #e2b45c;box-shadow:inset 0 0 0 4px rgba(255,255,255,.6)}'
++'#lxgear .hero{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px 0 0 -48px;background-repeat:no-repeat;background-size:384px 288px;transform:scale(2.6);animation:lxgW .8s steps(4) infinite}'
++'@keyframes lxgW{from{background-position-x:0}to{background-position-x:-384px}}'
++'#lxgear .hsh{position:absolute;left:50%;top:44%;width:150px;height:34px;margin:96px 0 0 -75px;border-radius:50%;background:rgba(120,80,20,.22)}'
++'#lxgear .col{position:absolute;top:22px;display:flex;flex-direction:column;gap:14px}#lxgear .col.a{left:18px}#lxgear .col.b{right:18px}'
++'#lxgear .slot{width:132px;height:118px;border-radius:16px;border:3px solid #d8c08a;background:#fffaf0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;position:relative;color:#2a2050}'
++'#lxgear .slot small{font-size:14px;font-weight:800;color:#8a6a30}#lxgear .slot b{font-size:14px;line-height:1.15;max-height:32px;overflow:hidden;text-align:center}#lxgear .slot .em{font-size:15px;color:#b9a67a}'
++'#lxgear .slot.on{box-shadow:0 0 0 4px #ffb020,0 6px 0 rgba(0,0,0,.12);transform:translateY(-2px)}#lxgear .slot i{position:absolute;right:-6px;top:-8px;min-width:24px;height:24px;border-radius:12px;background:#e53935;color:#fff;font-style:normal;font-weight:900;font-size:14px;line-height:24px;text-align:center}'
++'#lxgear .tre{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:236px;min-height:74px;border-radius:16px;border:3px solid #c9a0e8;background:#fbf4ff;display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px}'
++'#lxgear .tre b{display:block;font-size:15px}#lxgear .tre small{color:#7a5a9a}'
++'#lxgear .hn{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:22px;font-weight:900;color:#7a4a08;pointer-events:none}#lxgear .hn small{display:block;font-size:15px;color:#a0742a}'
++'#lxgear .R{position:absolute;left:600px;right:20px;top:70px;bottom:16px;display:flex;flex-direction:column}'
++'#lxgear .tabs{display:flex;gap:8px;margin-bottom:8px}#lxgear .tabs button{flex:1;min-height:48px;border-radius:14px 14px 4px 4px;border:3px solid #e2b45c;background:#fff3d6;font:inherit;font-weight:900;font-size:18px;color:#8a6a30;cursor:pointer}'
++'#lxgear .tabs button.on{background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;border-color:#d99a12}'
++'#lxgear .pane{flex:1;min-height:0;overflow:auto;border-radius:6px 6px 20px 20px;border:3px solid #e2b45c;background:#fffdf7;padding:12px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch}'
++'#lxgear .stw{display:flex;gap:14px;align-items:flex-start}#lxgear .rad{width:250px;flex:none;text-align:center}#lxgear .rad small{display:block;font-size:13px;color:#8a7a5a}'
++'#lxgear .stt{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}'
++'#lxgear .stt div{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;border-radius:10px;background:#fff6e0;font-size:16px;font-weight:700}#lxgear .stt div.w{grid-column:1/3;background:#ffe9b8}'
++'#lxgear .stt div b{font-size:18px;color:#7a2c0c}#lxgear .stt div>span:first-child{white-space:nowrap}#lxgear .stt div>span:last-child{text-align:right}#lxgear .stt div em{display:block;font-style:normal;font-size:12px;color:#2e7d32;line-height:1.1}'
++'#lxgear .gr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:3px solid #ecd9a8;background:#fff;margin-bottom:8px}#lxgear .gr>div{flex:1;min-width:0}#lxgear .gr b{font-size:16px}#lxgear .gr small{display:block;font-size:14px;color:#5a5070}#lxgear .gr em{font-style:normal;font-size:13px;color:#b5560a;margin-left:6px}'
++'#lxgear .gb{min-height:44px;min-width:84px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;font-size:16px;color:#3a2600;cursor:pointer;flex:none}#lxgear .gb.o{background:#fff;border-color:#b9a67a;color:#6a5a3a}'
++'#lxgear .flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#lxgear .flt button{min-height:40px;padding:2px 12px;border-radius:999px;border:2px solid #d8c08a;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#6a5a3a;cursor:pointer}#lxgear .flt button.on{background:#ffb020;border-color:#d98a00;color:#fff}'
++'#lxgear .nt{text-align:center;color:#8a7a5a;font-size:16px;padding:22px 8px;line-height:1.7}'
+/* 招式頁上方的成長條(放在圖鑑裡) */
++'.lxgrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}.lxgrow>div{border-radius:12px;padding:6px 10px;background:#fff8e6;border:2px solid #ecd9a8;font-size:14px;line-height:1.35;color:#2a2050}'
++'.lxgrow b{font-size:15px}.lxgrow .bar{height:8px;border-radius:9px;background:#e8dcb8;overflow:hidden;margin:3px 0}.lxgrow .bar i{display:block;height:100%;background:linear-gradient(90deg,#8fd16a,#3aa35a)}'
++'.lxgrow .pip{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #c9a24a;margin-right:3px;vertical-align:middle}.lxgrow .pip.on{background:#ffb020}'
++'.lxgrow button{min-height:36px;padding:2px 10px;border-radius:10px;border:2px solid #c2185b;background:linear-gradient(#ffd6e6,#ff9fc0);font:inherit;font-weight:800;font-size:14px;color:#6a0a30;cursor:pointer;margin-top:2px}.lxgrow button:disabled{opacity:.5}';
+function api(){A=window.__mzGearApi;return A}
+function inRun(){try{var S=A.S0;return !!(S&&S.team&&S.team.length&&!S.dead&&!S.won)}catch(e){return false}}
+function ti(k){return inRun()?A.S0.team.findIndex(function(t){return t.k===k}):-1}
+function worn(k){var i=ti(k);if(i>=0)return A.S0.team[i].eq||[];var n=A.name(k);return A.wh().g.filter(function(q){return q.on===n})}
+function treOf(k){var i=ti(k);if(i>=0)return A.S0.team[i].tre||null;var n=A.name(k);return A.wh().t.filter(function(q){return q.on===n})[0]||null}
+function fit(){if(!el)return;var vw=innerWidth,vh=innerHeight,k=Math.min(vw/1280,vh/640),st=el.firstChild;st.style.width=vw/k+'px';st.style.height=vh/k+'px';st.style.transform='scale('+k+')'}
+var MX=null;function maxes(){if(MX)return MX;MX={hp:1,atk:1,sp:1,spd:1};A.HKEYS.forEach(function(k){var d=A.HD[k];['hp','atk','sp','spd'].forEach(function(f){MX[f]=Math.max(MX[f],+d[f]||0)})});return MX}
+/* 全部戰鬥屬性：基本(等級＋配點) ＋ 裝備／至寶／技能等級加的 */
+function stats(k){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)});
+  var hp0=Q.hp*4,hpA=b.hp*4+Math.round(hp0*b.hpPct/100);
+  return {Q:Q,b:b,hp:hp0+hpA,hpA:hpA,atk:Q.atk+b.atk,sp:Q.sp+b.sp,spd:Q.spd+b.spd}}
+function radar(k,S){var M=maxes(),F=[['hp','❤ 血量'],['atk','⚔ 攻擊'],['spd','💨 速度'],['sp','✦ 特技']],cx=125,cy=118,r=78;
+  var base={hp:S.Q.hp,atk:S.Q.atk,spd:S.Q.spd,sp:S.Q.sp},tot={hp:S.hp/4,atk:S.atk,spd:S.spd,sp:S.sp};
+  var pt=function(i,v){var a=-Math.PI/2+i*Math.PI/2;return (cx+Math.cos(a)*r*v).toFixed(1)+','+(cy+Math.sin(a)*r*v).toFixed(1)};
+  var nv=function(o,f){return Math.max(.12,Math.min(1,(+o[f]||0)/(M[f]*1.4)))},poly=function(o){return F.map(function(x,i){return pt(i,nv(o,x[0]))}).join(' ')};
+  var h='<svg viewBox="0 0 250 236" width="250" height="236">';
+  [1,.66,.33].forEach(function(v){h+='<polygon points="'+F.map(function(x,i){return pt(i,v)}).join(' ')+'" fill="'+(v===1?'#fff6e0':'none')+'" stroke="#e2c88a" stroke-width="1.5"/>'});
+  h+='<polygon points="'+poly(tot)+'" fill="rgba(255,176,32,.35)" stroke="#e08a00" stroke-width="3" stroke-dasharray="6 4"/><polygon points="'+poly(base)+'" fill="rgba(232,98,46,.45)" stroke="#c8501e" stroke-width="3" stroke-linejoin="round"/>';
+  var LP=[[cx,16,'middle'],[248,cy+4,'end'],[cx,232,'middle'],[2,cy+4,'start']];F.forEach(function(x,i){h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900" fill="#5a3a08">'+x[1]+'</text>'});
+  return h+'</svg>'}
+function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w?' class="w"':'')+'><span>'+n+'</span><span><b>'+v+'</b>'+(add?'<em>'+add+'</em>':'')+'</span></div>'},p=function(v){return (Math.round(v*10)/10)+'%'};
+  return '<div class="stw"><div class="rad">'+radar(k,S)+'<small>橘色＝英雄本身　虛線＝加上裝備和至寶<br>跟全部英雄裡最高的比，越外面越強</small></div><div class="stt">'
+   +row('❤ 血量上限',S.hp,S.hpA?'裝備 +'+S.hpA:'')+row('⚔ 攻擊',S.atk,b.atk?'裝備 +'+b.atk:'')+row('✦ 特技',S.sp,b.sp?'裝備 +'+b.sp:'')+row('💨 速度',S.spd,b.spd?'裝備 +'+b.spd:'')
+   +row('🛡 受到傷害','-'+p(b.dr))+row('💥 所有傷害','+'+p(b.allDmg))+row('🗡 普攻傷害','+'+p(b.naDmg))+row('📗 技能傷害','+'+p(b.skDmg),A.sklLv(k)>1?'含技能 Lv.'+A.sklLv(k):'')
+   +row('🎯 暴擊率','+'+p(b.crit))+row('🍃 閃避率','+'+p(b.dodge))+row('💗 每 10 秒回血',p(b.regenPct))+row('🔰 開場護盾',b.openShield?Math.round(b.openShield*4):0)
+   +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 極限爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
+   +row('⭐ 幻境等級','Lv.'+A.mzHLv(k),'',1)+'</div></div>'}
+function fltHtml(){return '<div class="flt"><button data-s=""'+(sl?'':' class="on"')+'>全部部位</button>'+A.EQ_SL.map(function(s){return '<button data-s="'+s[0]+'"'+(sl===s[0]?' class="on"':'')+'>'+s[2]+' '+s[1]+'</button>'}).join('')+'</div>'}
+function gRow(q,who,btn){return '<div class="gr" style="border-color:'+A.esc(q.color||'#ecd9a8')+'">'+A.gearIco(q,40)+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n)+'</b><em>'+A.esc(q.slotN||'')+(who?'　'+A.esc(who):'')+'</em><small>'+A.gearTxtM(q).map(A.esc).join('、')+'</small></div>'+btn+'</div>'}
+function bagPane(k){var i=ti(k);if(!inRun())return '<p class="nt">🎒 背包是「這一局探險」撿到的裝備。<br>現在不在探險中，請切到「🏠 倉庫」換裝；探險中再回來這裡，就能穿上剛撿到的裝備。</p>';
+  if(i<0)return '<p class="nt">🎒 這位英雄不在這一局的隊伍裡，探險中不能幫他換裝。</p>';
+  var bag=(A.S0.gearBag||[]).filter(function(q){return !sl||q.slot===sl}),eq=worn(k),h=fltHtml();
+  eq.filter(function(q){return !sl||q.slot===sl}).forEach(function(q){h+=gRow(q,'現在穿著','<button class="gb o" data-off="'+A.esc(q.gid)+'">卸下</button>')});
+  bag.forEach(function(q){var has=eq.some(function(x){return x.slot===q.slot});h+=gRow(q,'在背包裡','<button class="gb" data-on="'+A.esc(q.gid)+'">'+(has?'換上':'穿上')+'</button>')});
+  if(!bag.length&&!eq.length)h+='<p class="nt">這個部位還沒有裝備。開寶箱、打倒 BOSS 都有機會拿到。</p>';return h}
+function whPane(k){if(ti(k)>=0||inRun())return '<p class="nt">🏠 探險中不能拿倉庫裡的東西。<br>回到冒險者茶館後，再來這裡決定下次要穿什麼。</p>';
+  if(!A.tcfg().keep)return '<p class="nt">🏠 老師目前沒有開放帶裝備進出個人倉庫。</p>';
+  var n=A.name(k),W=A.wh(),RO={mythic:4,legend:3,epic:2,rare:1},L=W.g.filter(function(q){return !sl||q.slot===sl}).sort(function(a,b){return (b.on===n)-(a.on===n)||(RO[b.r]|0)-(RO[a.r]|0)}),h=fltHtml();
+  L.forEach(function(q){var mine=q.on===n;h+=gRow(q,mine?'現在穿著':q.on?q.on+' 穿著':'放在倉庫',q.hold?'<button class="gb o" disabled>待確認</button>':mine?'<button class="gb o" data-woff="'+A.esc(q.gid)+'">卸下</button>':'<button class="gb" data-won="'+A.esc(q.gid)+'">'+(q.on?'拿過來穿':'穿上')+'</button>')});
+  if(!L.length)h+='<p class="nt">倉庫裡'+(sl?'這個部位':'')+'還沒有裝備。<br>去迷宮探險，把裝備帶回來吧！</p>';return h}
+function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inRun(),i=ti(k),st=el.firstChild;
+  var cnt=function(s){if(i>=0)return (A.S0.gearBag||[]).filter(function(q){return q.slot===s}).length;if(run)return 0;return A.wh().g.filter(function(q){return q.slot===s&&q.on!==A.name(k)&&!q.hold}).length};
+  var slot=function(s){var g=eq.filter(function(q){return q.slot===s[0]})[0],c=cnt(s[0]);return '<button class="slot'+(sl===s[0]?' on':'')+'" data-sl="'+s[0]+'"'+(g?' style="border-color:'+A.esc(g.color||'#d8c08a')+'"':'')+'><small>'+s[2]+' '+s[1]+'</small>'+(g?A.gearIco(g,44)+'<b>'+A.esc(g.n)+'</b>':'<span class="em">空</span>')+(c?'<i>'+c+'</i>':'')+'</button>'};
+  var S=A.EQ_SL,by=function(id){return S.filter(function(s){return s[0]===id})[0]};
+  st.innerHTML='<button class="bk" data-x="1">← 返回</button><div class="ttl">🛡 裝備<small>'+(i>=0?'探險中：穿脫這一局背包裡的裝備':run?'這位英雄不在這一局的隊伍裡':'決定下次探險穿什麼（資料在個人倉庫）')+'</small></div>'
+   +'<div class="L"><div class="hn">'+A.esc(d.n)+'<small>幻境 Lv.'+A.mzHLv(k)+'</small></div><div class="hsh"></div><div class="hero" style="background-image:url('+A.imU('h_'+k+'_walk')+')"></div>'
+   +'<div class="col a">'+['main','head','body'].map(function(x){return slot(by(x))}).join('')+'</div><div class="col b">'+['off','legs','acc'].map(function(x){return slot(by(x))}).join('')+'</div>'
+   +'<div class="tre">'+(tr?A.treIco(tr,52)+'<div><b>💎 '+A.esc(tr.n)+' Lv.'+tr.lv+'</b><small>'+A.esc(A.treTxt(tr))+'</small></div>':'<div style="flex:1;text-align:center"><b>💎 至寶</b><small>還沒有帶至寶（在個人倉庫指定）</small></div>')+'</div></div>'
+   +'<div class="R"><div class="tabs"><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 屬性</button><button data-t="bag"'+(tab==='bag'?' class="on"':'')+'>🎒 背包</button><button data-t="wh"'+(tab==='wh'?' class="on"':'')+'>🏠 倉庫</button></div>'
+   +'<div class="pane" id="lxgP">'+(tab==='st'?stPane(k):tab==='bag'?bagPane(k):whPane(k))+'</div></div>';
+  st.querySelector('[data-x]').onclick=close;
+  [].forEach.call(st.querySelectorAll('.tabs button'),function(b){b.onclick=function(){tab=b.dataset.t;draw()}});
+  [].forEach.call(st.querySelectorAll('.slot'),function(b){b.onclick=function(){sl=sl===b.dataset.sl?null:b.dataset.sl;if(tab==='st')tab=inRun()?'bag':'wh';draw()}});
+  [].forEach.call(st.querySelectorAll('.flt button'),function(b){b.onclick=function(){sl=b.dataset.s||null;draw()}});
+  [].forEach.call(st.querySelectorAll('[data-on]'),function(b){b.onclick=function(){A.gearEquip(b.dataset.on,i);A.sfx('sfx-reward-use',.5);draw()}});
+  [].forEach.call(st.querySelectorAll('[data-off]'),function(b){b.onclick=function(){A.gearOff(i,b.dataset.off);draw()}});
+  [].forEach.call(st.querySelectorAll('[data-won]'),function(b){b.onclick=function(){var W=A.wh(),n=A.name(k),q=W.g.filter(function(z){return z.gid===b.dataset.won})[0];if(!q||q.hold)return;W.g.forEach(function(z){if(z!==q&&z.on===n&&z.slot===q.slot)z.on=''});q.on=n;A.whStore();A.sfx('sfx-reward-use',.5);draw()}});
+  [].forEach.call(st.querySelectorAll('[data-woff]'),function(b){b.onclick=function(){var q=A.wh().g.filter(function(z){return z.gid===b.dataset.woff})[0];if(!q)return;q.on='';A.whStore();draw()}})}
+function open(k,cb){if(!api())return false;if(!D.getElementById('lxgCss')){var s=D.createElement('style');s.id='lxgCss';s.textContent=CSS;D.head.appendChild(s)}
+  cur=k;onClose=cb||null;sl=null;tab='st';if(!el){el=D.createElement('div');el.id='lxgear';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);addEventListener('resize',fit)}
+  el.style.display='block';try{wasP=A.paused;A.paused=true}catch(e){}fit();draw();return true}
+function close(){if(!el)return;el.style.display='none';try{A.paused=wasP}catch(e){}var c=onClose;onClose=null;if(c)c()}
+/* 招式頁上方的成長條 */
+function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.createElement('style');s.id='lxgCss';s.textContent=CSS;D.head.appendChild(s)}
+  var L=A.sklLv(k),x=A.sklExp(k),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100,T=A.talLv(k),B=A.bulLv(k),W=A.wh(),pips=function(n,m){var h='';for(var i=1;i<=m;i++)h+='<span class="pip'+(i<=n?' on':'')+'"></span>';return h};
+  return '<div class="lxgrow"><div><b>📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級）':'')+'</b><div class="bar"><i style="width:'+pc+'%"></i></div>'+(nx?'經驗 '+Math.floor(x-lo)+' / '+(nx-lo):'已經練到最高')+'<br>技能傷害 +'+(L-1)*A.SKL_PCT+'%（去探險就會慢慢升）</div>'
+   +'<div><b>✨ 天賦 第 '+T+' 階</b>（最高 4 階）<br>'+pips(T,4)+'<br>'+(T>=4?'已經封頂':'角色升到 Lv.'+(T+1)*10+' 進下一階')+'</div>'
+   +'<div><b>🌟 極限爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+'</b><br>'+pips(B,A.BUL_MAX)+'<br>爆發傷害 +'+(B-1)*A.BUL_PCT+'%　🍑 果實 '+W.fruit+' 顆<br><button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆果實升級')+'</button></div></div>'}
+function skBind(k,root,redraw){var b=root.querySelector('#lxgFeed');if(!b)return;b.onclick=function(e){e.stopPropagation();if(!b._ask){b._ask=1;b.textContent='確定要吃嗎？';return}var r=A.bulFeed(k);if(r==='ok'){A.sfx('sfx-level-up',.6);A.toast('🌟 '+A.HD[k].n+' 的極限爆發升到 Lv.'+A.bulLv(k)+'！',2600)}redraw()}}
+window.__mzGear={open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skBind:skBind,_set:function(t,s){tab=t;sl=s||null;draw()}};
+})();

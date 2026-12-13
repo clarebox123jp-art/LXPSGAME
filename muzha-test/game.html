@@ -5,7 +5,9 @@
 <!--MZTEST-BEGIN 試玩版專用區塊(只有 muzha-test/game.html 有;套回正式版時 tools/mz_test_sync.py promote 會拿掉)。base-blob:0a2f637ee3999bc85aa4d7a74fe920ae3c7ed0e2 -->
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213g';
+<script src="../muzha-test/tea.js"></script>
+<script src="../muzha-test/lab_gear.js"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213h';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 S.getItem=function(k){return g.call(this,this===L?P+k:k)};S.setItem=function(k,v){return s.call(this,this===L?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===L?P+k:k)}}catch(e){}})();</script>
@@ -1230,7 +1232,7 @@ function lvGain(e){if(!S0||!S0.team)return;if(e.tutL||(S0.tut&&S0.tut.rev))retur
  const eL=(e.lv||1),cap=MZLV.cap(),capX=lvCum(cap);S0.lvG=S0.lvG||{};S0.lvT=S0.lvT||{};let up=0;
  S0.team.forEach(h=>{const n=mzHName(h.k),old=LVX.xp[n]|0,L0=lvOf(old,cap),df=L0-eL;let g=Math.round(base*(df>=10?.25:df>=5?.5:1));
   const used=S0.lvT[n]|0;g=Math.max(0,Math.min(g,MZLV.runCap-used,capX-old));if(!g)return;
-  LVX.xp[n]=old+g;S0.lvT[n]=used+g;S0.lvG[n]=(S0.lvG[n]|0)+g;const L1=lvOf(old+g,cap);if(L1>L0){lvUp(h,L0,L1);up=1;(S0.lvUpN=S0.lvUpN||[]).push(h.d.n)}});
+  LVX.xp[n]=old+g;treXp(h,g);sklXp(h,g);S0.lvT[n]=used+g;S0.lvG[n]=(S0.lvG[n]|0)+g;const L1=lvOf(old+g,cap);if(L1>L0){lvUp(h,L0,L1);up=1;(S0.lvUpN=S0.lvUpN||[]).push(h.d.n)}});
  if(up){lvCommit();lvPop(S0.lvUpN);S0.lvUpN=[]}else lvStore()}
 function lvPop(ns){const el=$('lvBig');if(!el||!ns||!ns.length)return;el.innerHTML='<b>⬆ 升級！HP 全滿</b><small>'+ns.slice(0,4).join('、')+'</small>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(lvPop.t);lvPop.t=setTimeout(()=>el.classList.remove('on'),2200)}   /* ★ v5.738.0 升級可愛粗字(風格同進入戰鬥) */
 function lvUp(h,L0,L1){if(h.alive)h.hp=h.mh;h.d.lv=L1;   /* ★ v5.738.0 老師 12-11：幻境升級 HP 立即全滿＋身上播升級特效 */
@@ -1239,7 +1241,7 @@ function lvUp(h,L0,L1){if(h.alive)h.hp=h.mh;h.d.lv=L1;   /* ★ v5.738.0 老師 
 function mzXpHtml(t){const cap=MZLV.cap(),x=mzHXp(t.k),L=lvOf(x,cap);if(L>=cap)return '<small class="tilv">⭐ 幻境 Lv.'+L+'（已滿級'+(cap<99?'・體驗版上限 20，正式開放後可以繼續練到 99':'')+'）</small>';
  const a=x-lvCum(L),b=L*20;return '<small class="tilv">⭐ 幻境 Lv.'+L+' <i class="tixp"><i style="width:'+Math.round(100*a/b)+'%"></i></i> '+a+' / '+b+'</small>'}
 function healTeamMul(){const n=teamK.filter(k=>HD[k]&&isHealer(HD[k])).length;return n>=2?1+.15*(n-1)*(n-1):1}   /* ★ v5.700.0 補師同心：隊上補師越多全隊攻擊/特技越高(2 位 ×1.15、3 位 ×1.6、4 位 ×2.35)；隊上 2 位以上補師時跟班補師普攻不減半，補師隊一關回到 5～8 分 */
-function mkHero(k){const d=Object.assign({},HD[k]);let ab;{const S=hStats(k);ab=S.p;d.lv=S.L;d.hp=S.hp;d.atk=S.atk;d.sp=S.sp;d.spd=S.spd}   /* ★ 12-12 四項成長素質 */   /* ★ v5.710.0 卡牌版成長：血量每級 +2%＋自己分配的素質點數 */if(teamK.includes('coder')){d.atk+=3;d.sp+=3}{const hm=healTeamMul();if(hm>1){d.atk=Math.round(d.atk*hm);d.sp=Math.round(d.sp*hm)}}const mh=Math.round(d.hp*HPK*blessing.hpMul);STA.v=STA_MX;STA.ex=0;STA.t=-9;return staBind({k,d,ab,hp:mh,mh,en:3,enT:0,cd:{s1:0,s2:0},st:{},alive:1,hurtT:0,atkA:0,skA:0})}
+function mkHero(k){const d=Object.assign({},HD[k]);let ab;{const mc=window.__mzMP&&window.__mzMP.cards&&window.__mzMP.cards[k],S=mc?Object.assign({},hStats(k),mc):hStats(k);   /* ★ 連線 B-2：連線局每位英雄的等級和能力用「選他的那個人」的資料(等候室名片)，每台算出來一樣 */ab=S.p;d.lv=S.L;d.hp=S.hp;d.atk=S.atk;d.sp=S.sp;d.spd=S.spd}   /* ★ 12-12 四項成長素質 */   /* ★ v5.710.0 卡牌版成長：血量每級 +2%＋自己分配的素質點數 */if(teamK.includes('coder')){d.atk+=3;d.sp+=3}{const hm=healTeamMul();if(hm>1){d.atk=Math.round(d.atk*hm);d.sp=Math.round(d.sp*hm)}}const mh=Math.round(d.hp*HPK*blessing.hpMul);STA.v=STA_MX;STA.ex=0;STA.t=-9;return staBind({k,d,ab,hp:mh,mh,en:3,enT:0,cd:{s1:0,s2:0},st:{},alive:1,hurtT:0,atkA:0,skA:0})}
 /* ★ 12-13 開局出生點卡在牆裡：出生格固定是起點房間的第 3 格，但場景圖「茶園梯田」那一格剛好是牆，角色四個方向、翻滾、跳都動不了(200 局有 25 局)。
    改成：出生格是牆、或從出生格走不到地圖驗證過的那一格(startXY，脫困也是回這裡)時，就改站到 startXY；連 startXY 都被擋就往外一圈一圈找最近的空地 */
 /* 從 (x0,y0) 用走的(不跳)到不到得了 (x1,y1)：以地磚為單位找路，只在同一個房間大小的範圍內找 */
@@ -1256,7 +1258,7 @@ function newRun(){flow=null;vtimer=0;
  const order=teamK.slice();order.sort((a,b)=>(a===leader?-1:b===leader?1:0));
  const st=L.start;
  QB.fill(null);setTimeout(qbRender,0);S0={team:order.map(mkHero),ai:0,x:(st.rx*CW+3)*T+T/2,y:(st.ry*CH+5)*T+T/2,vx:0,vy:0,face:1,dir:2,air:0,z:0,roll:0,rollCd:0,rdx:0,rdy:0,iv:0,atkT:0,combo:0,comboT:0,swCd:0,en:3,coins:0,key:0,
-  inv:{small:1,big:0,energy:0,stamina:1,scroll:[],feather:0},F:{kc:0,treasure:0,exp:0,book:0,forge:0,fruit:0,mimic:0},opened:0,qOk:0,qAll:0,t0:0,kills:0,gotSeeds:[],puz:planted?planted.puz:PK[Math.floor(Math.random()*PK.length)],code:planted?seedCode(planted,seed):'',mapSeed:seed,
+  rid:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),inv:{small:1,big:0,energy:0,stamina:1,scroll:[],feather:0},F:{kc:0,treasure:0,exp:0,book:0,forge:0,fruit:0,mimic:0},opened:0,qOk:0,qAll:0,t0:0,kills:0,gotSeeds:[],puz:planted?planted.puz:PK[Math.floor(Math.random()*PK.length)],code:planted?seedCode(planted,seed):'',mapSeed:seed,
   ens:[],proj:[],tele:[],fx:[],pets:[],killT:[],talT:0,txt:[],sched:[],lastSafe:null,boss:null,bossDone:0,won:0,dead:0,relayNext:0,doorsClosed:0};mzSpawnFix();
  S0.team.forEach(h=>{if(h.k==='track')h.st.start={t:5*R}});S0.eLv=mzEnemyLv();S0.lvG={};S0.lvT={};if(!TUTL)questInit();mzStart();
  /* ★ v5.719.0 老師 12-11「依主管建議」：每房小怪略少(有 2 隻以上一般怪的房間，一半機率少 1 隻；菁英不動)，靠 60 秒重生補；用地圖種子固定，同種子碼一樣 */
@@ -1303,7 +1305,7 @@ function projHitTeam(p){if(dist(p.x,p.y,S0.x,S0.y-30)<p.r+16)return S0.ai;let r=
 const FOL_NA=()=>+(window._mzFolNA||2);
 function folTick(dt){if(S0.dead)return;const Ld={x:S0.x,y:S0.y,gh:S0.gh};
  const tr=S0.trail||(S0.trail=[]);const lt=tr[tr.length-1];if(!lt||dist(lt.x,lt.y,S0.x,S0.y)>22){if(S0.air<=0)tr.push({x:S0.x,y:S0.y,gh:S0.gh});if(tr.length>60)tr.shift()}
- let rk=0;S0.team.forEach((t,i)=>{if(i===S0.ai||!t.alive||t.port)return;if(!t.ps){psSave(t);t._down=1}rk++;const r=rk;
+ let rk=0;S0.team.forEach((t,i)=>{if(i===S0.ai||!t.alive||t.port)return;if(t.net){if(!t.ps)psSave(t);else try{withActor(i,()=>mpNetTick(dt))}catch(err){}return}   /* ★ 連線 B-1：別台玩家(或房主那台的電腦隊友)的位置由連線模組寫進 t.ps，這台不替他行動 */if(!t.ps){psSave(t);t._down=1}rk++;const r=rk;
   try{withActor(i,()=>folAI(t,r,dt,Ld))}catch(err){console.error(err)}})}
 function folWarp(Ld){const tr=S0.trail||[];let p=null;for(let j=tr.length-3;j>=0&&j>tr.length-10;j--){const q=tr[j];if(q&&dist(q.x,q.y,Ld.x,Ld.y)<260&&!blockedP(q.x,q.y,0)){p=q;break}}if(!p)p=Ld;
  if(dist(S0.x,S0.y,p.x,p.y)>30)fx({k:'ring',x:S0.x,y:S0.y-30,r:26,c:'#ffffff'});S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh};S0.air=0;S0.z=0;S0.roll=0;S0.chant=null;S0.chg=null;fx({k:'ring',x:S0.x,y:S0.y-30,r:30,c:'#9ef'})}
@@ -1359,7 +1361,7 @@ function folClick(ev){if(!window._mzTapSwitch)return false;   /* ★ 12-10 老�
 const TMC=['#ff9ad5','#7fd3ff','#9dff8a','#c9a8ff'];
 function teamMark(x,y){if(!S0.team||S0.team.filter(t=>t.alive).length<2)return;const lead=!folCtx();ctx.save();ctx.strokeStyle=lead?'#ffd54a':TMC[S0.ai%4];ctx.lineWidth=lead?3:2;ctx.globalAlpha=lead?.9:.7;ctx.beginPath();ctx.ellipse(x,y,16,6,0,0,7);ctx.stroke();ctx.restore()}
 function folBar(){const h=hero(),x=S0.x,lead=!folCtx(),bw=30,by=S0.y-S0.gh*12+6,hp=Math.max(0,h.hp/h.mh);   /* ★ 12-08 老師：友方血條和怪物一樣畫在腳底（帶頭的也有，金框） */ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-bw/2-1.5,by-1.5,bw+3,6);if(lead){ctx.strokeStyle='#ffd54a';ctx.lineWidth=1.2;ctx.strokeRect(x-bw/2-1.5,by-1.5,bw+3,6)}ctx.fillStyle=hp<.3?'#ff5a4a':'#5ee87a';ctx.fillRect(x-bw/2,by,bw*hp,3);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-bw/2,by,bw*hp,1);   /* ★ 12-10 老師：腳下血條再細一些(5→3px) */
- ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=lead?'#ffd54a':TMC[S0.ai%4];txSF(S0.ai+1,x-bw/2-10,by+6)}
+ ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';{const sn=(S0.mp&&h.seat)||S0.ai+1;ctx.fillStyle=lead?'#ffd54a':TMC[(sn-1)%4];txSF(sn,x-bw/2-10,by+6)}}
 function hero(){return S0.team[S0.ai]}
 /* ===== 敵人 ===== */
 /* ★ v5.632.0 老師：角色在地圖上比例不對、縮小 50%；怪物跟著縮（BOSS 縮到 65% 保留壓迫感）。改 MD 的 h，傷害數字、打擊特效位置一起跟著 */
@@ -1465,11 +1467,11 @@ function blkRate(t,isHero,back,o){const st=t.st||{};let r=(isHero?HERO_BLK:enBlk
  if(st.breakBlock)r=Math.max(0,r-st.breakBlock.v);if(st.sureBlock)r=1;if(back)r*=BACK_BLK;return r}
 function blkRoll(t,isHero,back,o){o=o||{};const r=blkRate(t,isHero,back,o);if(r<=0)return false;if(Math.random()>=r)return false;
  if(o.pierce&&Math.random()<o.pierce){o.pierced=1;return false}return true}
-function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);if(kbHit(e,o))return 0;if(aiDef(e,o))return 0;
+function dmgEnemy(e,amt,o){o=o||{};if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);if(kbHit(e,o))return 0;if(aiDef(e,o))return 0;
  if(o.fixed){const a=Math.round(amt);e.hp-=a;e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.22});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'固定 '+a,'#fff',2);if(e.hp<=0)killEnemy(e);return a}
  if(!o.dot&&!o.any){const hc=hero().d.cls;if(!canHitH(hc,S0.gh,e.gh||0,e.d.fly)){if(!e.hgT||time>e.hgT){e.hgT=time+1;addTxt(e.x,e.y-e.d.h-(e.gh||0)*12,'高低差打不到','#ccc')}return 0}amt*=highBonus(S0.gh,e.d.fly?S0.gh:(e.gh||0));o.back=isBack(S0.x,S0.y,e.x,e.y,[e.face||1,0]);if(o.back)amt*=BACK_MUL;o.blk=blkRoll(e,0,o.back,o);if(e.d.shieldF&&!o.back&&!e.down&&e.state!=='rec'&&!CTRL.some(k=>e.st[k])){o.mul=(o.mul||1)*(o.skill||o.fin?.7:.4);if(!e.shT||time>e.shT){e.shT=time+.8;addTxt(e.x,e.y-e.d.h-30,'蟹殼擋住！繞到背後打','#9fd0ff')}}}
  if(e.st.invinc&&!o.dot&&!o.ignore){addTxt(e.x,e.y-e.d.h,'無敵','#ccc');return 0}
- let a=amt*(o.dot?1:CH_MUL);if(!o.dot){a*=blessing.atkMul*(o.mul||1);const h=hero();a*=abDmg(h,o);if(h.st.relay)a*=1.5;if(h.st.flash){a*=2;delete h.st.flash}if(h.st.atkup)a*=1+(h.st.atkup.v||.3);if(h.st.awaken)a*=2;if(h.k==='twin'&&twinDark(h))a*=1.3;if(h.k==='mjj')a*=1+(h.mjStack||0);const eb=h.eqB||null;if(eb)a*=1+((eb.allDmg||0)+(o.normal?eb.naDmg||0:0)+(o.skill?eb.skDmg||0:0))/100;
+ let a=amt*(o.dot?1:CH_MUL);if(!o.dot){a*=blessing.atkMul*(o.mul||1);const h=hero();a*=abDmg(h,o);if(h.st.relay)a*=1.5;if(h.st.flash){a*=2;delete h.st.flash}if(h.st.atkup)a*=1+(h.st.atkup.v||.3);if(h.st.awaken)a*=2;if(h.k==='twin'&&twinDark(h))a*=1.3;if(h.k==='mjj')a*=1+(h.mjStack||0);if(o.skill&&S0.buT>time&&S0.buK===h.k&&sklOn())a*=1+(bulLv(h.k)-1)*BUL_PCT/100;const eb=h.eqB||null;if(eb)a*=1+((eb.allDmg||0)+(o.normal?eb.naDmg||0:0)+(o.skill?eb.skDmg||0:0))/100;
   let cc=.1+blessing.crit+(eb&&eb.crit?eb.crit/100:0)+(h.k==='zcg'?(h.tide||0)*.1:0);let cm=1.5;if(o.normal&&S0.team.some(t=>t.k==='bball'&&t.alive)){cc+=.5;cm=1.5}
   if(h.k==='mjj'&&!o.pet){o.crit=true;cm+=.1}if(o.crit===undefined)o.crit=Math.random()<cc;if(o.crit)a*=cm;a*=.9+Math.random()*.2}
  if(e.down)a*=1.5;if(e.coreT&&time<e.coreT)a*=2;if(e.st.vuln&&!o.dot)a*=1+(e.st.vuln.v||.25);if(!o.dot&&e.st.wet&&(o.el||elH(hero()))==='thunder'){a*=1.3;o.wz=1}   /* ★ 元素連鎖：濕身被雷打 ×1.3 */if(e.st.sleep&&e.boss)a*=1.5;if(e.boss&&e.tired)a*=1+.2*e.tired;if(e.boss&&e.fitD)a*=e.fitD;if(o.blk&&!e.down){a*=.5;addTxt(e.x,e.y-e.d.h-26,'格擋','#9fd0ff');advSfx('sfx-guard',.6)}if(o.pierced)addTxt(e.x,e.y-e.d.h-26,'貫穿格擋','#ffb020');if(o.back)addTxt(e.x,e.y-e.d.h-44,'背擊！','#ff9a3c');
@@ -1497,7 +1499,7 @@ function killEnemy(e){if(e.mimV&&!e.mimDone){if(!(e.hp>=1))e.hp=1;mimBeg(e);retu
  else if(e.ty==='mimic'){S0.F.mimic++;gainSeed('寶箱怪',e.mimRes>1?3:2);mzMimicPrize(e)}else if(!e.rsp&&Math.random()<(e.el?SEED_P.elite:SEED_P.mob))gainSeed(e.el?'精英怪':e.d.n)
  {if(e.el||e.ty==='mimic'||Math.random()<.06*(EVT==='harvest'?2.5:1))dropGI(randQI(),e.x+(Math.random()*30-15),e.y+12)}
  if(e.el){L.objs.push({k:'chest',rar:1,x:e.x,y:e.y,lock:0});toast('精英倒下，掉出銀箱！')}}
-function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=0)return;if(h!==hero()){if(o.dot){h.hp=Math.max(1,h.hp-amt)}return}
+function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=0)return;if(S0.mp===2)return;if(h!==hero()){if(o.dot){h.hp=Math.max(1,h.hp-amt)}return}
  if(!o.dot&&(S0.iv>0||(S0.roll>0&&!S0.rollNoIv)||h.st.invinc)){if(S0.roll>0&&!S0.rollNoIv){addTxt(S0.x,S0.y-70,'閃避！','#9ef');advSfx('sfx-evade',.7);S0.dodgeN=(S0.dodgeN||0)+1};return}
  if(!o.dot&&h.k==='drama'&&Math.random()<.25){healE(h,amt,1);addTxt(S0.x,S0.y-100,'吃苦：變回血','#a8ff9f');return}
  const shOn=!!h.st.shield;
@@ -1514,7 +1516,7 @@ function hurtHero(h,amt,o){o=o||{};const src=o.src||hitSrc;hitSrc=null;if(h.hp<=
  if(h.hp<=0&&h.st.deathless){h.hp=1;addTxt(S0.x,S0.y-100,'不倒下！','#ff5050');return}
  if(h.hp<=0&&h.st.guard){h.hp=1;delete h.st.guard;S0.iv=1;toast('保命！留下 1 點血');addTxt(S0.x,S0.y-100,'保命！','#ffd54a',1);return}
  if(h.hp<=0){h.hp=0;if(S0.inv.feather>0&&!S0.team.some(t=>t!==h&&t.alive)){S0.inv.feather--;h.hp=h.mh;S0.iv=2;advSfx('sfx-revive',.85);toast('奇蹟復活羽毛發光了！滿血復活');return}
-  h.alive=0;h.st={};h._down=1;if(src&&src.ty&&src.hp>0)mobSay(src,'ko',1);b4Fall(h);toast(h.d.n+' 倒下了！');const nx=S0.team.findIndex(t=>t.alive);if(nx<0){if(angelTry())return;if(bossWipe())return;gameOver();return}if(!folCtx()){switchTo(nx,1);S0.iv=Math.max(S0.iv,2.5);S0.ens.forEach(e=>{if(e.hp>0&&!e.boss&&dist(e.x,e.y,S0.x,S0.y)<220){const a=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<6;i++)stepE(e,Math.cos(a)*20,Math.sin(a)*20);e.atkCd=Math.max(e.atkCd,1.5);if(e.state==='wind'){e.state='idle';e.act=null}}});fx({k:'ring',x:S0.x,y:S0.y-30,r:110,c:'#bff'});addTxt(S0.x,S0.y-120,'換人保護 2.5 秒','#bff',1)}}}   /* ★ 12-08 隊友倒下換人：新上場英雄 2.5 秒無敵、周圍小怪被震開 */
+  h.alive=0;h.st={};h._down=1;if(src&&src.ty&&src.hp>0)mobSay(src,'ko',1);b4Fall(h);toast(h.d.n+' 倒下了！');const nx=S0.team.findIndex(t=>t.alive);if(nx<0){if(angelTry())return;if(bossWipe())return;gameOver();return}if(!folCtx()&&!S0.mp){switchTo(nx,1);S0.iv=Math.max(S0.iv,2.5);S0.ens.forEach(e=>{if(e.hp>0&&!e.boss&&dist(e.x,e.y,S0.x,S0.y)<220){const a=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<6;i++)stepE(e,Math.cos(a)*20,Math.sin(a)*20);e.atkCd=Math.max(e.atkCd,1.5);if(e.state==='wind'){e.state='idle';e.act=null}}});fx({k:'ring',x:S0.x,y:S0.y-30,r:110,c:'#bff'});addTxt(S0.x,S0.y-120,'換人保護 2.5 秒','#bff',1)}}}   /* ★ 12-08 隊友倒下換人：新上場英雄 2.5 秒無敵、周圍小怪被震開 */
 let shake=0;function hurtFx(){$('hurtv').style.opacity=0}
 /* ===== 英雄動作 ===== */
 function enemiesNear(x,y,r){r*=chRM(CH_MUL);return S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(x,y,e.x,e.y)<=r)}
@@ -1524,7 +1526,7 @@ function enemiesNear(x,y,r){r*=chRM(CH_MUL);return S0.ens.filter(e=>e.hp>0&&!e.h
    aimEnemy()：瞄準方向 ±0.32 弧度內(或離點擊處 70px 內)有敵人 → 自動對準牠(輔助瞄準)；沒有 → 朝那個點空射／空揮。 */
 const AIM={cx:0,cy:0,on:0,t:0,touch:0,id:null,end:0};
 function aimSet(e,touch){AIM.cx=e.clientX;AIM.cy=e.clientY;AIM.on=1;AIM.t=performance.now();AIM.touch=touch?1:0;if(touch)AIM.end=0}
-function aimPt(){if(!AIM.on||!S0||folCtx())return null;const n=performance.now();if(AIM.touch){if(AIM.end&&n-AIM.end>250)return null}else if(n-AIM.t>3000)return null;return{x:cam.x+AIM.cx/SC,y:cam.y+AIM.cy/SC+S0.gh*12}}
+function aimPt(){if(S0&&S0.mp&&window.__mzMP._aim)return window.__mzMP._aim;   /* ★ 連線 B-3：重播別人的出手時，用他自己瞄準的方向 */if(!AIM.on||!S0||folCtx())return null;const n=performance.now();if(AIM.touch){if(AIM.end&&n-AIM.end>250)return null}else if(n-AIM.t>3000)return null;return{x:cam.x+AIM.cx/SC,y:cam.y+AIM.cy/SC+S0.gh*12}}
 function aimAng(tg,ap){return tg?Math.atan2(tg.y-S0.y,tg.x-S0.x):ap?Math.atan2(ap.y-(S0.y-28),ap.x-S0.x):(S0.face>0?0:Math.PI)}
 function aimEnemy(ap,r,any){const hc=hero().d.cls,a0=Math.atan2(ap.y-(S0.y-28),ap.x-S0.x);let b=null,bv=1e9;S0.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;if(!any&&!canHitH(hc,S0.gh,e.gh||0,e.d.fly))return;if(dist(S0.x,S0.y,e.x,e.y)>r)return;
   const ea=Math.atan2(e.y-e.d.h*.4-(S0.y-28),e.x-S0.x),da=Math.abs(((ea-a0)+Math.PI*3)%(Math.PI*2)-Math.PI),dp=dist(ap.x,ap.y,e.x,e.y-e.d.h*.4);if(da>.32&&dp>70)return;const v=dp<70?dp/1000:da;if(v<bv){bv=v;b=e}});return b}
@@ -1554,7 +1556,7 @@ const RNGT={archer:14,zcg:10,ugod:10,odin:6,fmage:10,tmage:10,dmage:10,mazu:10,a
 function isHealer(d){if(d._heal!==undefined)return d._heal;return d._heal=['s1','s2'].some(n=>d[n]&&(SKIC[d[n].n]||[])[1]==='heal')}
 function naAtk(h){return Math.max(9,h.d.atk,isHealer(h.d)?Math.round(h.d.sp*.9):0)}   /* ★ v5.700.0 補師普攻保底＝特技 90%(媽祖/天照約 30、祭司 18)：全補師隊一關不再 12～15 分 */   /* ★ 12-08 普攻保底攻擊 9：攻擊低的英雄(守衛、火法師…)普攻不會打不動；技能不變 */
 function reachOf(h){return RNGT[h.k]?RNGT[h.k]*T:(h.d.cls==='c'?240:380)}
-function doAttack(){const h=hero();if(!folCtx())S0.lastAtkT=time;if(h.st.rest){toast('調息中，暫時不能出手');return}if(S0.atkT>0||S0.roll>0||ctrlLocked(h)||S0.guard||S0.chant)return;   /* ★ 跳躍中也能普攻 */
+function doAttack(){if(S0.mp&&!mpAct('a'))return;const h=hero();if(!folCtx())S0.lastAtkT=time;if(h.st.rest){toast('調息中，暫時不能出手');return}if(S0.atkT>0||S0.roll>0||ctrlLocked(h)||S0.guard||S0.chant)return;   /* ★ 跳躍中也能普攻 */
  const reach=reachOf(h)*(assist?1.35:1);const ap=aimPt(),tg=ap?aimEnemy(ap,h.d.melee?(assist?260:200):reach):nearest(h.d.melee?(assist?260:200):reach);if(tg)faceTo(tg);else if(ap)faceTo(ap);   /* ★ v5.769.0 有瞄準點就朝瞄準點 */
  const twice=h.st.dribble?2:1;
  if(h.d.melee){S0.combo=(S0.comboT>0?S0.combo+1:0)%3;S0.comboT=.7;S0.atkT=recOf(h,.3);h.atkA=.3;const fin=S0.combo===2;const mul=fin?.9:.5;
@@ -1580,14 +1582,14 @@ function pjDraw(p){if(p.k===undefined){const t=S0.team[p.act!=null?p.act:S0.ai];
  const ang=Math.atan2(p.vy,p.vx);ctx.rotate(ang);ctx.drawImage(im,-w*.62,-h/2,w,h)
  ctx.restore();return true}
 function shoot(tg,dmg,o,c,flute){const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);o=Object.assign({hs:shotSnd(hero())},o);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,r:12,own:'p',dmg,o,c,life:1.2,tg,flute})}
-function useSkill(n,mul){const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}h.dt=skDT(s);
+function useSkill(n,mul){if(S0.mp&&!mpAct(n==='s1'?'1':'2'))return;const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}h.dt=skDT(s);
  if(h.cd[n]>0){toast(s.n+' 冷卻中 '+Math.ceil(h.cd[n])+' 秒');return}
  const ok=SK[h.k][n](h);if(ok===false)return;try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}h.cd[n]=cdOf(h,s.c*R)*((mul||1)>1?1.5:1);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
  if(!((mul||1)>1))addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',2);   /* ★ v5.728.0 技能名字縮小；詠唱唸完放的招，光環中央已顯示技能名，不再重複跳字 */
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
-function useBurst(mul){const h=hero();if(S0.en<10){if(folCtx())return;toast('能量還沒滿（'+Math.floor(S0.en)+'/10）');return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
- h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;h.kbA=Math.max(h.kbA||0,time+3);const ok=SK[h.k].bu(h);if(ok===false){S0.buT=bu0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(h)}catch(err){console.warn(err)}S0.en=(mul||1)>1?-5:0;if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
+function useBurst(mul){if(S0.mp&&!mpAct('b'))return;const h=hero();if(S0.en<10){if(folCtx())return;toast('能量還沒滿（'+Math.floor(S0.en)+'/10）');return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
+ h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const ok=SK[h.k].bu(h);if(ok===false){S0.buT=bu0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(h)}catch(err){console.warn(err)}S0.en=(mul||1)>1?-5:0;if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
 let hitStop=0;
 let AC=null,sndOn=true;try{sndOn=JSON.parse(localStorage.getItem('mzrg')||'{}').snd!==false}catch(e){}
 let skn=true;try{skn=JSON.parse(localStorage.getItem('mzrg')||'{}').skn!==false}catch(e){}document.body.classList.toggle('skn',skn);   /* 技能名稱常駐(暫停選單可關) */
@@ -1645,7 +1647,7 @@ function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)retu
  if(mimicSeen())return 'chest';
  return 'scene'}
 function bgmTick(){const now=performance.now(),dt=Math.min(.1,(now-(bgmLast||now))/1000);bgmLast=now;
- const want=(sndOn&&!document.hidden)?bgmWant():'';
+ const want=(sndOn&&!document.hidden&&!(window.__mzTea&&window.__mzTea.isOpen()))?bgmWant():'';   /* 在冒險者茶館時迷宮音樂淡出，換茶館自己的曲子 */
  if(want&&want!==bgmKey){const a=bgmEl(want);if(!BGM_KEEP.includes(want)||a.ended)try{a.currentTime=0}catch(e){}a._try=0}
  bgmKey=want;
  for(const k in bgmEls){const a=bgmEls[k],on=k===bgmKey,tg=on?BGM_VOL:0;
@@ -2495,22 +2497,140 @@ const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 const MZ_NAME={};for(const n in MZ_READY)MZ_NAME[MZ_READY[n]]=n;
 const ALLH=["喚龍使‧蜜鶴林", "熔岩巨人", "炎火超少女", "幽魂暗狐", "麻吉喵‧Nico", "貓人族長", "拘留者", "御雲使‧沐雲雪", "科學發明家", "電腦老師", "鐵匠", "偵探", "煉丹小藥童", "魔術師", "聖冥法師", "大刀勇士", "劍士", "祭司", "聖騎士", "火法師", "冰法師", "雷法師", "光法師", "暗法師", "神射手", "神偷", "刺客", "守衛", "吟遊詩人", "舞者", "警長", "煉金術師", "武鬥家", "軍師", "占星師", "大力士", "凡人", "木靈使", "機械師", "動物學家", "武士", "陰陽師", "吸血鬼", "學者", "時空法師", "小力", "籃球隊員", "直笛團員", "田徑隊員", "幼兒園小孩", "電腦繪圖師", "程式設計師", "弦樂團員", "小劇團員", "巫女", "窮奇", "科技生化人", "鋁合金暴龍", "超鬼神王", "雙星姊妹", "暗魔將·血", "死靈法師", "布奶鳥獸", "炸彈客", "紅色玩家", "地府酋長", "救醫馬", "水狐", "米鈴", "學霸(轉學生)", "維京海盜船長", "天神宙斯", "武器精靈", "神槍手", "火柴人", "青炎龍王", "鳳凰", "操偶師", "菇女", "小丑", "美人魚‧角角", "火爆女", "幽幽", "網路駭客", "風術士", "我的豚豚", "機關王雙人組", "雅典娜", "阿蘇火山龍王", "藝天使．克雷爾", "死神", "魔劍姬‧伊莉雅", "主神奧汀", "究極神兵", "天照大神", "月讀大神", "地獄將軍", "魔界花使‧朱玥", "小鬼貓與兔", "寶箱怪", "小惡魔", "行走的二宮尊德像", "座敷童子", "聖甲蟲", "貔貅", "哪吒", "孫悟空", "關羽", "姜子牙", "諸葛亮", "牡羊星神", "金牛星神", "雙子星神", "巨蟹星神", "獅子星神", "處女星神", "天秤星神", "天蠍星神", "射手星神", "摩羯星神", "水瓶星神", "雙魚星神", "楊戩", "劉備", "張飛", "趙雲", "唐三藏", "豬八戒", "沙悟淨", "射日勇士・瓦旦", "玉山取火獵人・比勇", "海岸守護勇士・馬耀", "五年祭刺球手・拉瓦斯", "鬼湖百合公主・巴冷", "拼板舟飛魚勇士・希瑪拉歐", "魔法少女", "偶像歌手", "點心師傅", "漫畫家", "美容師", "主廚", "太空人", "媽祖", "鄭成功"];
 let OWN=null; /* 玩家擁有的英雄（主遊戲名）；null＝試玩模式，全部當作擁有 */
-function loadOwn(){OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON)OWN=mztOwn()}
+function loadOwn(){if(!loadOwn._f){loadOwn._f=1;try{tcfgFetch()}catch(e){}}OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON)OWN=mztOwn()}
 /* ===== ★ 12-13 老師(試玩版)英雄解鎖：一開始開放全部 R、SR(主角不開放)；每打贏一場 BOSS 送 4 張「SSR 英雄自選卷」，自己挑 SSR 解鎖；全部 SSR 都解鎖後，自選卷才可以換 UR。
    記錄只存在玩家這台裝置(localStorage「mzt_save」，實際鍵有 mzT_ 前綴)：{v:1,own:[解鎖的英雄名],tk:自選卷張數,boss:打贏 BOSS 次數}。存英雄「名字」不存圖；以後正式版要繼承就讀這一筆。 */
 const MZT_ON=MZTEST&&!!window.MZT_RAR&&!(()=>{try{return parent!==window&&!!parent._mzBridge}catch(e){return false}})();   /* 試玩版＋免登入才啟用 */let MZT=null;
 function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_save')||'null')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:1,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0)};return MZT}
 function mztStore(){try{localStorage.setItem('mzt_save',JSON.stringify(MZT))}catch(e){}}
 function mztRar(n){return (window.MZT_RAR||{})[n]||'SR'}
-function mztOwn(){const s=mztLoad(),o=[];for(const n in MZ_READY){const r=mztRar(n);if(r==='R'||r==='SR'||((r==='SSR'||r==='UR')&&s.own.includes(n)))o.push(n)}return o}
-function mztLeft(r){let c=0;for(const n in MZ_READY)if(mztRar(n)===r&&!mztLoad().own.includes(n))c++;return c}
-function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!n||s.own.includes(n)||s.tk<1)return false;if(r!=='SSR'&&!(r==='UR'&&mztLeft('SSR')===0))return false;s.tk--;s.own.push(n);mztStore();loadOwn();try{advSfx('sfx-level-up',.7)}catch(e){}toast('🎉 解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
-function mztBossWin(){if(!MZT_ON)return;const s=mztLoad();s.tk+=4;s.boss++;mztStore();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 4 張「SSR 英雄自選卷」（現在有 '+s.tk+' 張），到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
+/* ===== ★ 12-13 老師：GM 試玩設定(GM 視窗「🧪 試玩設定」分頁，存在雲端設定區 mzCfg/trial，公開可讀、只有 GM 能寫)。
+   all 全部開放／sr 全部 R＋SR／ssr 全部 SSR／ur 全部 UR／init4 初始 4 隻／pick 逐個勾選(英雄名用逗號隔開)：有打開的合起來就是開放名單。
+   tk 打贏 BOSS 送 4 張 SSR 自選卷，並保留玩家自己解鎖的名單／keep 讓玩家把身上的裝備和道具帶回個人倉庫。
+   讀不到雲端(還沒設定、沒網路)就用上次讀到的；從來沒讀到過就用下面的預設值。 */
+const TCFG_DEF={all:false,sr:true,ssr:false,ur:false,init4:false,pick:'',tk:true,keep:true};let TCFG=null,TCFG_PICK=null;
+const TCFG_URL='https://lxpsgame-default-rtdb.asia-southeast1.firebasedatabase.app/mzCfg/trial.json';
+function tcfgClean(o){const c=Object.assign({},TCFG_DEF);if(o&&typeof o==='object')for(const k in TCFG_DEF){if(typeof o[k]===typeof TCFG_DEF[k])c[k]=o[k]}c.pick=String(c.pick).slice(0,3000);return c}
+function tcfg(){if(!TCFG){let s=null;try{s=JSON.parse(localStorage.getItem('mzt_cfg')||'null')}catch(e){}TCFG=tcfgClean(s);TCFG_PICK=null}return TCFG}
+function tcfgSet(o){TCFG=tcfgClean(o);TCFG_PICK=null;try{localStorage.setItem('mzt_cfg',JSON.stringify(TCFG))}catch(e){}try{if(typeof OWN!=='undefined'){loadOwn();fixTeam();if($('form')&&$('form').style.display!=='none'&&typeof fmDraw==='function')fmDraw()}}catch(e){}}
+function tcfgFetch(){if(!MZT_ON)return;try{const loc=/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  (loc?fetch('/__db',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'get',path:'mzCfg/trial',auth:null})}).then(r=>r.json()).then(r=>r&&r.ok?r.val:undefined):fetch(TCFG_URL,{cache:'no-store'}).then(r=>r.ok?r.json():undefined))
+   .then(v=>{if(v&&typeof v==='object')tcfgSet(v)}).catch(()=>{})}catch(e){}}
+const MZT_INIT4=['sword','bball','flute','track'];
+/* 老師(GM)有沒有開放這位英雄 */
+function mztOpen(n){const r=mztRar(n),c=tcfg();if(r==='X')return false;if(c.all)return true;if(c.sr&&(r==='R'||r==='SR'))return true;if(c.ssr&&r==='SSR')return true;if(c.ur&&r==='UR')return true;
+ if(c.init4&&MZT_INIT4.some(k=>MZ_NAME[k]===n))return true;if(!TCFG_PICK)TCFG_PICK=new Set(c.pick.split(',').filter(Boolean));return TCFG_PICK.has(n)}
+function mztOwn(){const s=mztLoad(),c=tcfg(),o=[];for(const n in MZ_READY){if(mztOpen(n)||(c.tk&&mztRar(n)!=='X'&&s.own.includes(n)))o.push(n)}if(!o.length)MZT_INIT4.forEach(k=>{if(MZ_NAME[k])o.push(MZ_NAME[k])});return o}
+function mztLeft(r){let c=0;for(const n in MZ_READY)if(mztRar(n)===r&&!mztOpen(n)&&!mztLoad().own.includes(n))c++;return c}
+function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!tcfg().tk||!n||s.own.includes(n)||s.tk<1)return false;if(r!=='SSR'&&!(r==='UR'&&mztLeft('SSR')===0))return false;s.tk--;s.own.push(n);mztStore();loadOwn();try{advSfx('sfx-level-up',.7)}catch(e){}toast('🎉 解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
+function mztBossWin(){if(!MZT_ON||!tcfg().tk)return;const s=mztLoad();s.tk+=4;s.boss++;mztStore();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 4 張「SSR 英雄自選卷」（現在有 '+s.tk+' 張），到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
 function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
- const s=mztLoad(),L=mztLeft('SSR');bar.textContent='🎟 SSR 自選卷 '+s.tk+' 張　SSR 還有 '+L+' 位沒解鎖';
+ const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.textContent=TK?'🎟 SSR 自選卷 '+s.tk+' 張　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
  const k=fmFocus;if(!k||canUse(k))return;const n=MZ_NAME[k],r=mztRar(n);let h='';
- if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，就能用自選卷換 UR（還差 '+L+' 位 SSR）';else if(s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 4 張「SSR 英雄自選卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張自選卷解鎖這位 '+r+' 英雄（你有 '+s.tk+' 張）</button>';
+ if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，就能用自選卷換 UR（還差 '+L+' 位 SSR）';else if(s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 4 張「SSR 英雄自選卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張自選卷解鎖這位 '+r+' 英雄（你有 '+s.tk+' 張）</button>';
  const d=document.createElement('div');d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5';d.innerHTML=h;box.style.position='relative';box.appendChild(d);const b=$('mztU');if(b)b.onclick=()=>{if(mztUnlock(k))fmDraw()}}
+/* ===== ★ 12-13 老師：個人倉庫（試玩版，100 格）=====
+   存在玩家這台裝置(localStorage「mzt_wh」，實際鍵有 mzT_ 前綴)，只存名稱、數字、編號和圖片網址，不存圖。
+   kc 知識幣(不佔格子)／g 裝備(每件一格；on＝穿在哪位英雄身上，下次探險會帶進去；out＝這一局帶出門了)／i 道具數量(每種一格)／carry 下次要帶去探險的道具數量／
+   t 至寶(每件一格)／runs 已經結算過的局編號(同一局不會存兩次)／log 進出紀錄(最近 120 筆)。
+   規則：探險結束(不管過關、全滅還是時間到)時，GM 有開「帶回個人倉庫」就把身上穿的＋包包裡的裝備和道具存進來；沒用完的竹葉幣由小天使換成知識幣(×10)。 */
+const WH_MAX=100,WH_IT=[['small','小補血藥水'],['big','大補血藥水'],['energy','能量藥水'],['stamina','活力果汁'],['hint','答題提示卡'],['feather','奇蹟復活羽毛']];let WHD=null,WHT='all',WHS='';
+function whLoad(){if(WHD)return WHD;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_wh')||'null')}catch(e){}if(!s||typeof s!=='object')s={};
+ WHD={v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null};return WHD}
+function whStore(){try{localStorage.setItem('mzt_wh',JSON.stringify(WHD));return true}catch(e){toast('倉庫存檔失敗（裝置空間不足）');return false}}
+function whCount(){const W=whLoad();return W.g.length+W.t.length+WH_IT.filter(q=>W.i[q[0]]>0).length}
+function whLog(w,q,x){const W=whLoad();W.log.push({t:Date.now(),w,gid:q&&(q.gid||q.id)||'',n:q&&q.n||'',run:(S0&&S0.rid)||'',x:x||''});if(W.log.length>120)W.log.splice(0,W.log.length-120)}
+function whPack(q,on){return {gid:q.gid,n:q.n,icon:q.icon||'',slot:q.slot,slotN:q.slotN||'',r:q.r,rn:q.rn||'',color:q.color||'',fx:(q.fx||[]).map(e=>({k:e.k,v:e.v})),img:q.img||undefined,src:q.src||'',t:q.t||Date.now(),on:on||'',hold:q.hold?1:undefined}}
+function whSid(q){const s=String(q.gid||q.id||'');return '#'+(s.indexOf('-')>0?s.split('-').slice(1).join('-'):s.slice(-6))}
+/* 回到種種子畫面、沒有進行中的探險時：把上次帶出門沒結算到的東西(例如中途關掉又放棄續玩)放回倉庫 */
+function whSettle(){const W=whLoad();let ch=0;W.g.forEach(q=>{if(q.out){delete q.out;ch=1}});if(W.outI){for(const k in W.outI.it)W.i[k]=(W.i[k]|0)+(W.outI.it[k]|0);W.outI=null;ch=1}if(ch)whStore()}
+/* 探險開始：倉庫裡「穿在這位英雄身上」的裝備帶進去；勾了要帶的道具放進物品包 */
+function whRunStart(){if(!MZT_ON||!S0||S0.tut||S0.mp||!tcfg().keep)return;const W=whLoad();whSettle();let n=0;
+ S0.team.forEach(t=>{const nm=MZ_NAME[t.k],a=W.g.filter(q=>q.on===nm&&!q.hold);if(!a.length)return;const used={};t.eq=[];a.forEach(q=>{if(used[q.slot])return;used[q.slot]=1;q.out=S0.rid;const c=whPack(q,'');c.local=1;c.wh=1;delete c.on;t.eq.push(c);n++});try{eqRecalc(t);t.hp=t.mh}catch(e){}});
+ const tn=[];S0.team.forEach(t=>{const q=W.t.find(z=>z.on===MZ_NAME[t.k]);if(!q)return;t.tre={gid:q.gid,id:q.id,n:q.n,lv:q.lv||1,exp:+q.exp||0};tn.push(t.d.n+'：'+q.n+' Lv.'+t.tre.lv);try{eqRecalc(t);t.hp=t.mh}catch(e){}});if(tn.length)setTimeout(()=>toast('💎 帶著至寶出發：'+tn.join('、'),3600),2500);
+ const it={};WH_IT.forEach(q=>{const k=q[0],c=Math.min(W.carry[k]|0,W.i[k]|0);if(c>0){S0.inv[k]=(S0.inv[k]|0)+c;W.i[k]-=c;it[k]=c}});if(Object.keys(it).length)W.outI={rid:S0.rid,it};
+ if(n||W.outI){whLog('帶出門',null,n+' 件裝備'+(W.outI?'＋道具 '+JSON.stringify(it):''));whStore()}}
+/* 探險結束：回傳要顯示在結算畫面的一段文字 */
+function whRunEnd(kind,half){if(!MZT_ON||!S0||S0.tut||S0.mp)return '';const W=whLoad(),rid=S0.rid||('R'+Date.now());if(W.runs.includes(rid))return S0._whTxt||'';
+ const kcRun=Math.round((S0.F.kc|0)*(half?.5:1)*ringRw()),leaf=Math.max(0,S0.coins|0),kcLeaf=leaf*10,L=[];W.kc+=kcRun+kcLeaf;
+ L.push('📘 這趟賺到的知識幣 <b>'+kcRun+'</b>'+(half?'（沒過關保留一半）':''));if(leaf)L.push('👼 小天使把沒用完的 '+leaf+' 竹葉幣換成知識幣 <b>+'+kcLeaf+'</b>（竹葉幣 ×10）');
+ if(tcfg().keep){const all=[];S0.team.forEach(t=>(t.eq||[]).forEach(q=>all.push([q,MZ_NAME[t.k]])));(S0.gearBag||[]).forEach(q=>all.push([q,'']));const here={};all.forEach(a=>{here[a[0].gid]=1});
+  W.g=W.g.filter(q=>{if(q.out&&!here[q.gid]){whLog('探險中賣掉或丟掉',q);return false}return true});let add=0,lost=[];
+  all.forEach(a=>{const q=a[0],o=W.g.find(z=>z.gid===q.gid);if(o){o.on=a[1];delete o.out;return}if(q.hold)return;if(whCount()>=WH_MAX){lost.push(q.n);return}const c=whPack(q,a[1]);if(!c.src)c.src='探險掉落';W.g.push(c);add++;whLog('帶回倉庫',c,c.src)});
+  const gift={small:1,stamina:1};let itn=0;WH_IT.forEach(z=>{const k=z[0];let c=(S0.inv[k]|0)-(gift[k]|0);if(c<=0)return;if(!(W.i[k]>0)&&whCount()>=WH_MAX){lost.push(z[1]+'×'+c);return}W.i[k]=(W.i[k]|0)+c;itn+=c});W.outI=null;
+  L.push('🎒 帶回個人倉庫：新裝備 <b>'+add+'</b> 件、道具 <b>'+itn+'</b> 個（倉庫 '+whCount()+'/'+WH_MAX+' 格）'+(itn||add?'':'<small>　出發時送的 1 瓶小補血藥水和 1 瓶活力果汁不算</small>'));
+  if(lost.length)L.push('<span style="color:#b3261e">⚠ 倉庫滿了，這些帶不回來：'+lost.map(esc).join('、')+'</span>')}
+ else{W.g.forEach(q=>{delete q.out});L.push('🎒 老師目前沒有開放把裝備和道具帶回個人倉庫')}
+ S0.team.forEach(t=>{if(!t.tre)return;const q=W.t.find(z=>z.gid===t.tre.gid);if(q&&(t.tre.exp>q.exp||t.tre.lv>q.lv)){if(t.tre.lv>q.lv)L.push('💎 至寶「'+esc(q.n)+'」升到 <b>Lv.'+t.tre.lv+'</b>');q.exp=t.tre.exp;q.lv=t.tre.lv}});
+ (S0.treBag||[]).forEach(q=>{if(W.t.some(z=>z.gid===q.gid))return;if(whCount()>=WH_MAX){L.push('<span style="color:#b3261e">⚠ 倉庫滿了，至寶「'+esc(q.n)+'」帶不回來</span>');return}W.t.push(q);whLog('至寶帶回倉庫',q,q.src);L.push('💎 得到至寶「<b>'+esc(q.n)+'</b>」，已放進個人倉庫（到倉庫指定一位英雄帶著它）')});
+ try{if(window.__mzTea)window.__mzTea.stat({runs:1,clears:kind==='clear'?1:0,kills:S0.kills|0,chests:S0.opened|0,qOk:S0.qOk|0,perfect:(S0.bossDone&&/^(\d+)\/\1$/.test(S0.treQ||'')&&S0.treQ!=='0/0')?1:0,kcAll:kcRun+kcLeaf})}catch(e){}
+ if(kind==='clear'&&(S0.fruitForce||Math.random()<FRUIT_P)){W.fruit=(W.fruit|0)+1;L.push('🍑 <b style="color:#c2185b">超稀有！得到 1 顆極限爆發果實</b>（到英雄圖鑑的招式頁餵給英雄，爆發等級 +1）');whLog('得到極限爆發果實',null,'共 '+W.fruit+' 顆')}
+ L.push('📘 個人倉庫現在有知識幣 <b>'+W.kc+'</b>');W.runs.push(rid);if(W.runs.length>40)W.runs.shift();whLog('結算',null,kind+' 知識幣+'+(kcRun+kcLeaf));whStore();
+ S0._whTxt='<div class="mzrX" style="text-align:left;line-height:1.7">'+L.map(x=>'<div>'+x+'</div>').join('')+'</div>';return S0._whTxt}
+function whOpen(back,msg){const W=whLoad();if(!S0)whSettle();const tabs=[['all','全部'],['gear','裝備'],['item','道具'],['tre','至寶']],RO={mythic:4,legend:3,epic:2,rare:1};
+ const team=teamK.map(k=>MZ_NAME[k]).filter(Boolean),sl=WHS;let rows=[];
+ if(WHT==='all'||WHT==='gear')W.g.filter(q=>!sl||q.slot===sl).sort((a,b)=>(RO[b.r]|0)-(RO[a.r]|0)||String(a.slot).localeCompare(b.slot)).forEach(q=>{const names=team.slice();if(q.on&&!names.includes(q.on))names.push(q.on);
+   rows.push('<div class="bagR" style="border-color:'+esc(q.color||'#ecd9a8')+'">'+gearIco(q,36)+'<div style="flex:1;min-width:0"><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b> <small style="opacity:.6">'+esc(q.slotN||'')+'　'+esc(whSid(q))+'</small>'+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+'<small style="display:block">'+gearTxtM(q).map(esc).join('、')+'</small></div>'
+    +'<select class="whOn" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"'+(q.hold?' disabled':'')+'><option value="">放在倉庫</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+'>'+esc(n)+' 穿</option>').join('')+'</select><button class="mb whD" data-g="'+esc(q.gid)+'" style="min-width:64px">丟掉</button></div>')});
+ if(WHT==='all'||WHT==='item')WH_IT.forEach(z=>{const k=z[0],n=W.i[k]|0;if(n<=0)return;const c=Math.min(W.carry[k]|0,n);
+   rows.push('<div class="bagR"><span class="bi">'+icI(k)+'</span><div style="flex:1"><b>'+z[1]+' ×'+n+'</b><small style="display:block">下次探險帶 '+c+' 個去</small></div><button class="mb whC" data-k="'+k+'" data-d="-1" style="min-width:44px">－</button><b style="min-width:26px;text-align:center">'+c+'</b><button class="mb whC" data-k="'+k+'" data-d="1" style="min-width:44px">＋</button></div>')});
+ if(WHT==='all'||WHT==='tre')W.t.forEach(q=>{rows.push(typeof whTreRow==='function'?whTreRow(q,team):'')});
+ showModal('<h2>🏠 個人倉庫　<small style="font-size:15px">'+whCount()+' / '+WH_MAX+' 格</small></h2><p style="margin:2px 0 6px">📘 知識幣 <b>'+W.kc+'</b>　<small>（探險帶出來的都存在這裡；知識幣不佔格子）</small></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')
+  +'<div class="bagT">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(WHT===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'
+  +(WHT==='gear'||WHT==='all'?'<div class="subj" id="whSl" style="margin:0 0 6px"><button class="mb '+(sl?'':'sel')+'" data-s="">全部部位</button>'+EQ_SL.map(s=>'<button class="mb '+(sl===s[0]?'sel':'')+'" data-s="'+s[0]+'">'+s[2]+' '+s[1]+'</button>').join('')+'</div>':'')
+  +'<div id="whL" style="max-height:46vh;overflow:auto;text-align:left">'+(rows.join('')||'<p style="text-align:center;color:#887">這一類現在是空的。去迷宮探險，把裝備和道具帶回來吧！</p>')+'</div>'
+  +'<p style="font-size:13px;color:#668;margin:6px 0 0">裝備選「○○ 穿」，下次那位英雄去探險就會穿著它出發；同一個部位只能穿一件。'+(tcfg().keep?'':'<b style="color:#b3261e">　老師目前沒有開放帶裝備和道具進出倉庫。</b>')+'</p><div class="row"><button class="mb pri" id="whX">關上</button></div>',false);
+ $('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>{WHT=b.dataset.t;whOpen(back)});if($('whSl'))$('whSl').querySelectorAll('button').forEach(b=>b.onclick=()=>{WHS=b.dataset.s;whOpen(back)});
+ $('mbox').querySelectorAll('.whOn').forEach(s=>s.onchange=()=>{const q=W.g.find(z=>z.gid===s.dataset.g);if(!q)return;const v=s.value;if(v)W.g.forEach(z=>{if(z!==q&&z.on===v&&z.slot===q.slot)z.on=''});q.on=v;whStore();whOpen(back,v?'「'+esc(q.n)+'」下次會穿在 '+esc(v)+' 身上':'')});
+ $('mbox').querySelectorAll('.whTr').forEach(s=>s.onchange=()=>{const q=W.t.find(z=>z.gid===s.dataset.g);if(!q)return;const v=s.value;if(v)W.t.forEach(z=>{if(z!==q&&z.on===v)z.on=''});q.on=v;whStore();whOpen(back,v?'至寶「'+esc(q.n)+'」下次會由 '+esc(v)+' 帶著':'')});
+ $('mbox').querySelectorAll('.whD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定？';b.classList.add('pri');return}const k=W.g.findIndex(z=>z.gid===b.dataset.g);if(k<0)return;const q=W.g.splice(k,1)[0];whLog('從倉庫丟掉',q);whStore();whOpen(back,'丟掉了「'+esc(q.n)+'」')});
+ $('mbox').querySelectorAll('.whC').forEach(b=>b.onclick=()=>{const k=b.dataset.k;W.carry[k]=Math.max(0,Math.min(W.i[k]|0,(W.carry[k]|0)+(+b.dataset.d)));whStore();whOpen(back)});
+ $('whX').onclick=()=>{closeModal();if(back)back()}}
+/* ===== ★ 12-13 老師：至寶 =====
+   每一關 BOSS：BOSS 戰裡出的題全部答對(至少答 1 題、沒有答錯)時，BOSS 寶箱有 10% 機率多掉一件隨機至寶(一場 BOSS 最多 1 件)。
+   至寶在個人倉庫裡指定給一位英雄帶著(一位英雄帶一件)；帶在身上時，主人每拿到經驗值，至寶就拿到其中的 10%，最高 10 級。
+   升到 L 級需要累計 27×L×(L−1) 點：主人從 1 級練到 50 級共拿 24500 點，至寶拿 2450 點，剛好 10 級(2430)。
+   能力＝主遊戲同一件至寶的基礎能力(HP／攻擊／特技／速度)，每升 1 級多 10%(10 級＝1.9 倍)；主遊戲的特殊能力在迷宮裡先不生效。
+   名單沿用主遊戲 13 件(台灣 10 件＋封神／西遊／三國 3 件；龍王至寶是龍王戰專屬，不放)。每件有自己的永久編號(T 開頭)。 */
+const TRE={pearl_grail:{n:'珍珠奶茶聖杯',r:'legend',ic:'🥤',b:[15,0,0,0]},sun_moon_mirror:{n:'日月潭靈鏡',r:'legend',ic:'🪞',b:[5,0,5,5]},pineapple_charm:{n:'鳳梨酥幸運符',r:'rare',ic:'🍍',b:[0,0,0,15]},stinky_tofu_sword:{n:'深坑臭豆腐神劍',r:'epic',ic:'⚔️',b:[0,10,5,0]},alishan_tea_staff:{n:'阿里山神木茶杖',r:'legend',ic:'🪄',b:[0,0,15,0]},taipei_101_spear:{n:'台北 101 擎天神槍',r:'legend',ic:'🔱',b:[0,15,0,0]},lanyu_bow:{n:'蘭嶼拼板舟神弓',r:'rare',ic:'🏹',b:[0,5,10,0]},yushan_shield:{n:'玉山巔峰之盾',r:'mythic',ic:'🛡️',b:[15,0,0,0]},braised_pork_cauldron:{n:'滷肉飯萬用鼎',r:'rare',ic:'🍚',b:[5,5,5,0]},sanxia_indigo_robe:{n:'三峽藍染雲袖',r:'legend',ic:'🎽',b:[0,0,0,15]},dashen_whip:{n:'打神鞭',r:'mythic',ic:'⚡',b:[0,5,10,0]},jingu_bang:{n:'金箍棒',r:'mythic',ic:'🥢',b:[0,10,0,0]},qinglong_blade:{n:'青龍偃月刀',r:'legend',ic:'🗡️',b:[0,15,0,0]}},TRE_P=.1,TRE_MAX=10,TRE_RN={rare:'稀有',epic:'史詩',legend:'傳說',mythic:'神話'},TRE_RC={rare:'#66ddff',epic:'#aa66ff',legend:'#ffaa44',mythic:'#ff5577'};
+function treCum(L){return 27*L*(L-1)}
+function treLv(x){let L=1;while(L<TRE_MAX&&x>=treCum(L+1))L++;return L}
+function treImg(id){const d=TRE[id];return d?'../'+encodeURIComponent(d.n)+'.webp':''}
+function treStat(q){const d=TRE[q.id];if(!d)return [0,0,0,0];const m=1+.1*((q.lv||1)-1);return d.b.map(v=>Math.round(v*m))}
+function treTxt(q){const s=treStat(q),a=[];if(s[0])a.push('HP 上限 +'+s[0]*4);if(s[1])a.push('攻擊 +'+s[1]);if(s[2])a.push('特技 +'+s[2]);if(s[3])a.push('速度 +'+s[3]);return a.join('、')}
+function treIco(q,px){const d=TRE[q.id]||{};return '<img src="'+treImg(q.id)+'" alt="" style="width:'+px+'px;height:'+px+'px;object-fit:contain;vertical-align:middle" onerror="this.replaceWith(\''+(d.ic||'💎')+'\')">'}
+function treNew(src){const ids=Object.keys(TRE),id=ids[Math.floor(Math.random()*ids.length)];return {gid:'T'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),id,n:TRE[id].n,lv:1,exp:0,on:'',src:src||'',t:Date.now()}}
+/* 主人拿到經驗值：身上的至寶拿 10% */
+function treXp(h,gain){const q=h&&h.tre;if(!q||!(gain>0)||q.lv>=TRE_MAX)return;q.exp=Math.min(treCum(TRE_MAX),Math.round((q.exp+gain*.1)*10)/10);const L=treLv(q.exp);if(L>q.lv){q.lv=L;try{eqRecalc(h)}catch(e){}toast('💎 '+h.d.n+' 的至寶「'+q.n+'」升到 Lv.'+L+'！'+(L>=TRE_MAX?'（滿級）':''),3200);try{advSfx('sfx-level-up',.6)}catch(e){}}}
+/* BOSS 倒下時決定這場有沒有至寶；開 BOSS 寶箱時拿到 */
+function treBossRoll(){try{if(!MZT_ON||S0.tut||S0.mp)return;const K=S0.bt&&S0.bt.kb;const ok=!!(K&&K.boss&&(K.ok|0)>=1&&!(K.bad|0));S0.treOk=S0.treForce?1:(ok&&Math.random()<TRE_P?1:0);S0.treQ=K?(K.ok|0)+'/'+((K.ok|0)+(K.bad|0)):''}catch(e){}}
+function treChest(lines){if(!S0.treOk||S0.treGot)return;S0.treGot=1;const q=treNew('BOSS 寶箱@'+ringK()+'星');(S0.treBag=S0.treBag||[]).push(q);lines.push('💎【至寶】'+TRE_RN[TRE[q.id].r]+'・'+q.n+'（BOSS 題目全部答對的獎勵！探險結束後會放進個人倉庫）');try{advSfx('sfx-level-up',.8)}catch(e){}}
+function whTreRow(q,team){const d=TRE[q.id]||{r:'rare'},nx=q.lv>=TRE_MAX?0:treCum(q.lv+1),lo=treCum(q.lv),pc=nx?Math.max(0,Math.min(100,Math.round((q.exp-lo)/(nx-lo)*100))):100,names=team.slice();if(q.on&&!names.includes(q.on))names.push(q.on);
+ return '<div class="bagR" style="border-color:'+TRE_RC[d.r]+'">'+treIco(q,40)+'<div style="flex:1;min-width:0"><b>💎 '+esc(TRE_RN[d.r]+'・'+q.n)+'　Lv.'+q.lv+'</b> <small style="opacity:.6">'+esc(whSid(q))+'</small><small style="display:block">'+esc(treTxt(q))+'</small>'
+  +'<div style="height:7px;border-radius:9px;background:#e8dcb8;overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#ffd54a,#ff9f1a)"></i></div><small>'+(nx?'經驗 '+Math.floor(q.exp-lo)+' / '+(nx-lo)+'（主人拿到的經驗值會分 10% 給它）':'已經滿級')+'</small></div>'
+  +'<select class="whTr" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"><option value="">放在倉庫</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+'>'+esc(n)+' 帶</option>').join('')+'</select></div>'}
+/* ===== ★ 12-13 老師：技能等級(最高 10，跟至寶一樣拿主人 10% 經驗)、極限爆發等級(最高 5，要吃極限爆發果實)、天賦階段(角色 10／20／30／40 級) =====
+   都存在個人倉庫那一筆(mzt_wh)：skx 各英雄技能經驗、bul 各英雄爆發等級、fruit 果實顆數。只有試玩版單人生效(連線、教學關不算)。 */
+const SKL_MAX=10,BUL_MAX=5,FRUIT_P=.05,SKL_PCT=3,BUL_PCT=10;
+function growW(){const W=whLoad();W.skx=W.skx||{};W.bul=W.bul||{};W.fruit=W.fruit|0;return W}
+function sklOn(){return MZT_ON&&!(S0&&(S0.mp||S0.tut))}
+function sklExp(k){return +growW().skx[k]||0}
+function sklLv(k){return Math.min(SKL_MAX,treLv(sklExp(k)))}
+function bulLv(k){return Math.max(1,Math.min(BUL_MAX,growW().bul[k]|0||1))}
+function talLv(k){return Math.max(0,Math.min(4,Math.floor(mzHLv(k)/10)))}
+function sklXp(h,gain){if(!sklOn()||!h||!(gain>0))return;const W=growW(),k=h.k,L0=sklLv(k);if(L0>=SKL_MAX)return;W.skx[k]=Math.min(treCum(SKL_MAX),Math.round((sklExp(k)+gain*.1)*10)/10);const L=sklLv(k);if(L>L0){try{eqRecalc(h)}catch(e){}toast('📗 '+h.d.n+' 的技能升到 Lv.'+L+'！技能傷害 +'+(L-1)*SKL_PCT+'%'+(L>=SKL_MAX?'（滿級）':''),3200);try{advSfx('sfx-level-up',.6)}catch(e){}}S0.sklDirty=1}
+function bulFeed(k){const W=growW(),L=bulLv(k);if(L>=BUL_MAX)return 'max';if(W.fruit<1)return 'none';W.fruit--;W.bul[k]=L+1;whLog('吃極限爆發果實',{n:MZ_NAME[k]||k},'爆發 Lv.'+(L+1));whStore();try{if(S0&&S0.team){const t=S0.team.find(q=>q.k===k);if(t)eqRecalc(t)}}catch(e){}return 'ok'}
+/* 裝備頁(muzha-test/lab_gear.js)用的接口 */
+window.__mzGearApi={get HD(){return HD},get HKEYS(){return HKEYS},get EQ_SL(){return EQ_SL},get CLS(){return CLS},imU:k=>imU(k),esc:s=>esc(s),hStats:k=>hStats(k),eqSum:t=>eqSum(t),gearIco:(g,p)=>gearIco(g,p),gearTxtM:g=>gearTxtM(g),gearEquip:(g,i)=>gearEquip(g,i),gearOff:(i,g)=>gearOff(i,g),
+ treIco:(q,p)=>treIco(q,p),treTxt:q=>treTxt(q),name:k=>MZ_NAME[k],wh:()=>growW(),whStore:()=>whStore(),tcfg:()=>tcfg(),toast:(s,ms)=>toast(s,ms),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},mzHLv:k=>mzHLv(k),get S0(){return S0},get paused(){return paused},set paused(v){paused=v},
+ sklLv,sklExp,bulLv,talLv,bulFeed,treCum:L=>treCum(L),SKL_MAX,BUL_MAX,SKL_PCT,BUL_PCT};
+/* ===== ★ 12-13 老師：冒險者茶館(muzha-test/tea.js)用的接口 ===== */
+let TEA_NEXT=1;   /* 1＝下一次要顯示種種子畫面時，先到茶館(剛打開試玩版、每次探險結束之後) */
+window.__mzTeaApi={get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),
+ wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>acx(),get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
+/* 探險開始：吃過料理的話，一開始就多一個祝福 */
+function teaRunStart(){try{if(!MZT_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,(p.q|0)+1);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
+window.__mzT={bgmKey:()=>bgmKey,snd:v=>{sndOn=!!v},sklLv:k=>sklLv(k),bulLv:k=>bulLv(k),talLv:k=>talLv(k),tea:()=>window.__mzTea,bl:()=>{try{return blessing.list.slice()}catch(e){return []}},teaNext:v=>{TEA_NEXT=v},tre:()=>TRE,treCum,treLv,wh:()=>whLoad(),whReset:()=>{WHD=null},own:()=>{loadOwn();return (OWN||[]).slice()},ready:()=>Object.keys(MZ_READY),name:k=>MZ_NAME[k],keys:()=>HKEYS.slice(),cfg:()=>tcfg(),reset:()=>{TCFG=null;MZT=null}};   /* 測試與除錯用的查詢口(只讀) */
 function owns(n){return OWN===null||OWN.includes(n)}
 function canUse(k){return HKEYS.includes(k)&&owns(MZ_NAME[k])}
 function fixTeam(){teamK=teamK.filter(canUse).slice(0,4);if(!teamK.length){const f=HKEYS.find(canUse);if(f)teamK=[f]}if(!teamK.includes(leader))leader=teamK[0]||'sword'}
@@ -2531,7 +2651,7 @@ function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;mzTal();b3Ta
  if(has('cg')){const t=S0.team.filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(t){giveShield(t,20*SHM);if(t===hero())addTxt(S0.x,S0.y-96,'上色：護盾','#ff9be0')}}
  if(hero().k==='nerd'&&Math.random()<.4){const es=enemiesNear(S0.x,S0.y,500);if(es.length){const e=es[Math.floor(Math.random()*es.length)];dmgEnemy(e,100,{fixed:1});addTxt(e.x,e.y-110,'考神附體','#fff')}}}
 function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
-function switchTo(i,forced){const t=S0.team[i];if(!t||!t.alive||i===S0.ai)return;if(t.port){toast(t.d.n+' 回港休息中');return}if(!forced&&S0.swCd>0){toast('換人冷卻 '+Math.ceil(S0.swCd)+' 秒');return}
+function switchTo(i,forced){const t=S0.team[i];if(!t||!t.alive||i===S0.ai)return;if(S0.mp&&!forced){if(window.__mzMP.sw)window.__mzMP.sw(i);return}   /* ★ 連線 B-2：能不能換、換給誰由連線模組照規則決定(隊長那台裁決) */   /* ★ 連線 B-1 */if(t.port){toast(t.d.n+' 回港休息中');return}if(!forced&&S0.swCd>0){toast('換人冷卻 '+Math.ceil(S0.swCd)+' 秒');return}
  if(ACT!==null)return;const o_=S0.team[S0.ai];S0.chant=null;S0.chg=null;S0.guard=0;psSave(o_);if(!t.ps)psSave(t);const tp={x:t.ps.x,y:t.ps.y,gh:t.ps.gh};psLoad(t);S0.chant=null;S0.chg=null;S0.guard=0;
  if(!forced&&o_.alive){fx({k:'ring',x:tp.x,y:tp.y-30,r:40,c:'#9ef'});S0.x=o_.ps.x;S0.y=o_.ps.y;S0.gh=o_.ps.gh;S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};Object.assign(o_.ps,{x:tp.x,y:tp.y,gh:tp.gh,air:0,z:0,roll:0,chant:null,chg:null,guard:0,lastSafe:{x:tp.x,y:tp.y,gh:tp.gh}})}
  S0.air=0;S0.z=0;S0.fly=0;flyFix();if(S0.sweatPend){S0.sweatPend=0;S0.sweat=0}S0.roll=0;S0.ai=i;S0.swCd=SW_CD;cbS('swap',S0.x,1);   /* ★ sfx2 (2026-12-10) 換人的聲音 */S0.iv=Math.max(S0.iv,forced?1:.3);fx({k:'ring',x:S0.x,y:S0.y-30,r:50,c:'#ffd54a'});
@@ -2897,7 +3017,7 @@ const QIM={};for(const k in QI){const im=new Image();im.src=ICP[QI[k].im];QIM[k]
 const QB=[null,null,null];let qbFullT=0;
 function dropGI(k,x,y,vx,vy){if(L.gi&&L.gi.length>40)L.gi.shift();(L.gi=L.gi||[]).push({k,x,y,vx:vx||0,vy:vy||0,cd:vx||vy?1.2:.4,t:0})}
 function tickGI(dt){itipGI();if(!L.gi)return;for(let i=L.gi.length-1;i>=0;i--){const g=L.gi[i];g.t+=dt;g.cd-=dt;if(g.vx||g.vy){const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(!solid(tAt(nx,ny),1,1)){g.x=nx;g.y=ny}else{g.vx=g.vy=0}g.vx*=Math.pow(.05,dt);g.vy*=Math.pow(.05,dt);if(Math.hypot(g.vx,g.vy)<8)g.vx=g.vy=0}
-  if(g.cd<=0&&dist(g.x,g.y,S0.x,S0.y)<34&&S0.air<=0){const j=QB.indexOf(null);if(j<0)continue;   /* ★ v5.769.0 欄位滿：改由 itipGI 在物品旁顯示說明(不再每 2 秒跳提示) */
+  if(g.cd<=0&&S0.mp!==2&&dist(g.x,g.y,S0.x,S0.y)<34&&S0.air<=0){const j=QB.indexOf(null);if(j<0)continue;   /* ★ v5.769.0 欄位滿：改由 itipGI 在物品旁顯示說明(不再每 2 秒跳提示) */
    QB[j]=g.k;L.gi.splice(i,1);sfx('coin');if(S0.tut)S0.tut.gi=1;addTxt(S0.x,S0.y-80,'撿到 '+QI[g.k].n,'#ffe27a');qbRender()}}}
 function drawGI(){if(!L.gi)return;L.gi.forEach(g=>{if(Math.abs(g.x-S0.x)>VW/SC||Math.abs(g.y-S0.y)>VH/SC)return;const y=g.y-hAt(g.x,g.y-6)*12,b=Math.sin(g.t*4)*3;shadow(g.x,y,12);ctx.globalAlpha=.35+.15*Math.sin(g.t*5);ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(g.x,y-14+b,16,0,7);ctx.fill();ctx.globalAlpha=1;const qm=QIM[g.k];if(qm&&qm.complete&&qm.naturalWidth){const s=30/Math.max(qm.naturalWidth,qm.naturalHeight),w=qm.naturalWidth*s,hh=qm.naturalHeight*s;ctx.drawImage(qm,g.x-w/2,y-14+b-hh/2,w,hh)}else{ctx.font='22px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(QI[g.k].ic,g.x,y-14+b);ctx.textBaseline='alphabetic'}})}
 function useQ(i){const k=QB[i];if(!k||!S0||paused)return;const h=hero();if(!h.alive)return;
@@ -2932,7 +3052,7 @@ function findNear(){let b=null,bd=70;L.objs.forEach(o=>{if(o.gone||(o.k==='torch
  return b}
 const RAR=[{n:'木箱',c:'#9b6a3a',q:1},{n:'銀箱',c:'#b8c4cc',q:1},{n:'金箱',c:'#e0a21b',q:2},{n:'彩虹箱',c:'#c07cff',q:3}];
 function actLabel(o){if(!o)return'';if(o.k==='harv')return S0.hv&&S0.hv.q===o.q?'採集中…':'採集';if(o.k&&o.k.slice(0,2)==='wq')return wqLabel(o);if(o.k==='weak')return'讀弱點石碑';if(o.k==='rune')return o.done?'已打開':o.lock>0?'鎖住 '+Math.ceil(o.lock):'解開符文門';if(o.k==='sign')return o.done?'已指過路':o.lock>0?'鎖住 '+Math.ceil(o.lock):'讀分岔路牌';if(o.k==='pz')return o.done?'已解開':o.lock>0?'鎖住 '+Math.ceil(o.lock):'解謎：'+PZ_N[o.g];if(o.k==='chest')return o.lock>0?'鎖住 '+Math.ceil(o.lock):'開'+RAR[o.rar].n;if(o.k==='stele')return o.done?'已解開':(o.lock>0?'鎖住 '+Math.ceil(o.lock):'讀石碑');if(o.k==='lever')return o.on?'已拉下':'拉拉桿';if(o.k==='plate'){if(o.done)return'機關已打開';const hd=plateHolder(o);return hd>=0&&hd!==S0.ai?'叫 '+S0.team[hd].d.n+' 回來':'派隊友踩住（要 '+plateNeed(o)+' 人）'}if(o.k==='portal')return'傳送';if(o.k==='shop')return o.owl?'領角鴞商人':'商店';if(o.k==='bossdoor')return'開 BOSS 門';if(o.k==='lamp')return o.on?'已點亮':'點亮石燈';if(o.k==='torch')return'點燃火把';if(o.k==='vportal')return'進入寶物庫';if(o.k==='vexit')return'回到迷宮';return'互動'}
-function interact(){if(paused||(CPEND&&CPEND.s===S0))return;const o=near;if(!o)return;if(o.k==='harv'){hvStart(o.q);return}if(o.k&&o.k.slice(0,2)==='wq'){wqAct(o);return}   /* ★ 委託任務 */   /* CPEND：寶箱特效播放中、獎勵視窗還沒跳出來，先不能開下一個(BOSS 連開兩箱會蓋掉視窗) */
+function interact(){if(paused||(CPEND&&CPEND.s===S0))return;if(S0.mp===2){const o2=near;if(o2&&o2.k==='shop'){S0.shopOwl=o2.owl?1:0;openShop();return}toast('連線版：石碑、寶箱、採集先由隊長那台操作；商店每個人都可以逛',2400);return}const o=near;if(!o)return;if(o.k==='harv'){hvStart(o.q);return}if(o.k&&o.k.slice(0,2)==='wq'){wqAct(o);return}   /* ★ 委託任務 */   /* CPEND：寶箱特效播放中、獎勵視窗還沒跳出來，先不能開下一個(BOSS 連開兩箱會蓋掉視窗) */
  if(o.k==='chest'){if(o.kbN){o.gone=1;S0.opened++;kbOpen(o);return}if(o.lock>0){toast('寶箱鎖住了，'+Math.ceil(o.lock)+' 秒後換一題再試');return}
   if(!S0.tut&&bagFull()){bagFullMsg();return}if(o.bossC){o.gone=1;S0.opened++;openChest(o);return}
   if(o.mimic){o.gone=1;mkMimic(o.x,o.y,'是寶箱怪！');return}
@@ -2976,6 +3096,7 @@ function openChest(o){let r=o.rar;if(S0.upNext&&!o.vault&&!o.bossC&&r<3){S0.upNe
   if(add)lines.push('【種子加成】'+add)}
  {const gp=[.08,.2,.45,.8][r]+.10*(ringK()-1);/* ★ 12-13 老師(試玩版)：寶箱出裝備機率 ★ +0、★★ +10%、★★★ +20%(金／彩虹箱 80%+20%＝100%) */if(Math.random()<Math.min(1,gp)){const g=gearDrop(['wood','silver','gold','gold'][r]);if(g)lines.push('【裝備】'+g.rn+'・'+g.slotN+'・'+g.n+'（按 P 穿上）')}}
  if(o.vault){for(const k in F){const d=F[k]-F0[k];if(d<=0)continue;if(k==='kc')F[k]=F0[k]+Math.round(d/2);else{let keep=0;for(let i=0;i<d;i++)if(Math.random()<.5)keep++;F[k]=F0[k]+keep}}lines.push('寶物庫寶箱：正式獎勵減半（局內照常）')}
+ if(o.bossC)try{treChest(lines)}catch(e){}
  if(o.k==='chest'){o.open=1;o.ot=time}   /* ★ 12-09 老師：寶箱打開後留在地上變成「開著」的樣子(drawChestOpen)，依稀有度有不同特效＋音效 */
  chestSfx(r);if(r>=2){shake=Math.max(shake,r===3?7:4)}
  CPEND={s:S0,due:time+CHEST_WAIT[r]/1000,fn:()=>{showModal(`<h2>${RAR[r].n}打開了！</h2><div class="mhero">${r>=1?`<img class="fx" src="../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp" alt="">`:''}<img class="m" src="img/o_chest_open${r>=2?'_r':''}.webp" alt=""></div><div class="rbar" style="background:${RAR[r].c}"></div><div class="rwc">${lines.map((s,i)=>rwRow(S0.tut?String(s).replace('【正式】','【練習】'):FREE?String(s).replace('【正式】',''):s,i)).join('')}</div><p style="font-size:13px;color:#557">${FREE?'🧪 試玩體驗版：這裡拿到的任何獎勵都<b>不會</b>發放到你的帳號。':'標「正式」的獎勵，打完這一局會一起放進你的帳號'+(BR?'':'（試玩版不會真的放進去）')+'！'}</p><div class="row"><button class="mb pri" id="mOk">太棒了！</button></div>`,true);
@@ -3008,6 +3129,7 @@ const BUG_ERR=[];addEventListener('error',e=>{BUG_ERR.push((e.message||'')+' @'+
 addEventListener('unhandledrejection',e=>{BUG_ERR.push('promise: '+String(e.reason&&(e.reason.message||e.reason)).slice(0,160));if(BUG_ERR.length>8)BUG_ERR.shift()});
 function bugCtx(){const L2=[];try{{const x=mzxTxt();if(x)L2.push('- 迷宮中斷紀錄：\n'+x)}L2.push('- 迷宮版本：'+(window.MZ_PAGE_VER||'')+'　模式：'+(MZTEST?'試玩版 '+(window.MZ_TEST_VER||''):GUEST?'免登入體驗版':TRIAL?'試玩體驗版':PAY?'正式':'其他'));L2.push('- 網址：'+location.href);L2.push('- 畫面：'+innerWidth+'×'+innerHeight+'　'+navigator.userAgent.slice(0,140));
  if(S0){L2.push('- 這一局：'+(S0.tut?'新手教學':('★'.repeat(ringK())))+'　已玩 '+Math.round(S0.t0||0)+' 秒　探索 '+mzProg()+'%　位置 '+Math.floor(S0.x/T)+','+Math.floor(S0.y/T)+(S0.bt?'　戰鬥中':'')+(S0.dead?'　已全滅':''));L2.push('- 隊伍：'+teamK.map(k=>HD[k]?HD[k].n:k).join('、'))}else L2.push('- 還沒開始探索（在選單畫面）');
+ try{if(window.__mzMP&&window.__mzMP.on&&window.__mzMP.info)L2.push('- '+window.__mzMP.info())}catch(e){}
  if(BUG_ERR.length)L2.push('- 最近的程式錯誤：\n  '+BUG_ERR.join('\n  '))}catch(e){L2.push('- (環境資訊讀取失敗)')}return L2.join('\n')}
 function bugSendGuest(txt,who){const id='bug_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);const ctx=bugCtx();
  const content=('## 🌳 木柵秘林迷宮（'+(MZTEST?'試玩版 '+(window.MZ_TEST_VER||''):'免登入體驗版')+'）錯誤回報\n'+(who?'回報人：'+who+'\n':'')+'\n'+txt+'\n\n## 🎮 環境資訊\n'+ctx).slice(0,2900);
@@ -3235,12 +3357,13 @@ function blGive(x,up){blInit();const cur=blCur(x.id),nl=Math.min(BL_MAX,blLv(x)+
  if(x.id==='hp'&&S0&&S0.team)S0.team.forEach(t=>{const a=Math.round(t.d.hp*HPK*add);t.mh+=a;if(t.alive)t.hp+=a});return add}
 /* 結算頁/續玩用的祝福清單：同一種合併，例「竹刃普攻 ×2（全隊傷害 +15%）」 */
 function blList(){blInit();return BL.filter(x=>blCur(x.id)>0).map(x=>x.n+' Lv.'+blLv(x)+'（'+blS(x,blCur(x.id))+(blFull(x)?'・滿級':'')+'）')}
-function pickBlessing(rar,after,title){blInit();const pool=BL.filter(x=>!blFull(x)).sort(()=>Math.random()-.5).slice(0,3);const BLR=80;
+function pickBlessing(rar,after,title){blInit();if(S0.mp)rar=1;const pool=BL.filter(x=>!blFull(x)).sort(()=>Math.random()-.5).slice(0,3);const BLR=80;
+ if(!pool.length&&S0.mp){toast('🌟 所有祝福都已經滿級了',2600);if(after)after();return}
  if(!pool.length){const c=60*rar;S0.coins+=c;toast('🌟 所有祝福都已經滿級了！改送你 '+c+' 竹葉幣',3000);if(after)after();return}
  const more=BL.filter(x=>!blFull(x)).length>pool.length;
  advSfx('sfx-goddess',.55);showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E6%98%9F%E7%A9%BA%E7%A5%9D%E7%A6%8F.webp)"></div><h2>${title||'選一個祝福'}</h2><p>選一個喜歡的，這一局全隊都會變更強！選到一樣的會升級，最高 Lv.${BL_MAX}。<span class="tagc" style="background:${RC[rar]}">${RN[rar]}</span></p><div class="bl">${pool.map((b,i)=>{const cur=blCur(b.id),lv=blLv(b),nl=Math.min(BL_MAX,lv+rar),nv=blV(b,nl);return `<button class="mb r${rar}" data-i="${i}"><b>${b.n} ${lv?'Lv.'+lv+' → Lv.'+nl:'Lv.'+nl}</b>${nl>=BL_MAX?' <span class="tagc" style="background:#c0392b">滿級</span>':''}<br><span style="font-size:14px">${b.d(nv)}</span>${lv?`<br><span style="font-size:12px;opacity:.85">現在 ${blS(b,cur)} → 升級後 ${blS(b,nv)}</span>`:''}</button>`}).join('')}</div><div class="row"><button class="mb" id="blRe" ${S0.coins<BLR||!more?'disabled style="opacity:.5"':''}>🔄 重抽三個祝福（${icI('leaf')}${BLR}，你有 ${S0.coins}）</button></div>`,false);
- $('blRe').onclick=()=>{if(S0.coins<BLR||!more)return;S0.coins-=BLR;advSfx('sfx-sell-item',.6);pickBlessing(rar,after,title)};
- $('mbox').querySelectorAll('.bl button').forEach(x=>x.onclick=()=>{const b=pool[+x.dataset.i];const lv0=blLv(b);blGive(b,rar);blessing.list.push(b.n+'（'+RN[rar]+'）');advSfx('sfx-reward-use',.75);closeModal();toast('得到祝福：'+b.n+(lv0?' Lv.'+lv0+' → Lv.'+blLv(b):' Lv.'+blLv(b))+'（'+b.d(blCur(b.id))+(blFull(b)?'・滿級':'')+'）',3200);if(after)after()})}
+ $('blRe').onclick=()=>{if(S0.coins<BLR||!more)return;if(S0.mp){mpReq('r',ok=>{if(ok)pickBlessing(rar,after,title)});return}S0.coins-=BLR;advSfx('sfx-sell-item',.6);pickBlessing(rar,after,title)};
+ $('mbox').querySelectorAll('.bl button').forEach(x=>x.onclick=()=>{const b=pool[+x.dataset.i];if(S0.mp){mpReq('g~'+b.id,ok=>{closeModal();if(ok)toast('得到祝福：'+b.n+'（全隊一起變強）',2600);if(after)after()});return}const lv0=blLv(b);blGive(b,rar);blessing.list.push(b.n+'（'+RN[rar]+'）');advSfx('sfx-reward-use',.75);closeModal();toast('得到祝福：'+b.n+(lv0?' Lv.'+lv0+' → Lv.'+blLv(b):' Lv.'+blLv(b))+'（'+b.d(blCur(b.id))+(blFull(b)?'・滿級':'')+'）',3200);if(after)after()})}
 /* ===== 商店、道具 ===== */
 const POT_P=50,POT_RUN=4;
 function potShop(back){const used=t=>{const p=ptsOf(t.k);return p.vit+p.str+p.wis+p.agi};
@@ -3252,40 +3375,46 @@ const BOSS_TIP={
  xing:['牠的<b>魅惑花香</b>是腳下的粉紅圈，被聞到 3 秒內<b>走路方向會顛倒</b>，看到圈就先離開。','<b>花瓣雨</b>會連續落下好幾波，不要停在原地。','血剩一半時牠會叫<b>頑皮妖精</b>來幫忙，先打妖精；牠喜歡躲遠遠的，遠程英雄比較好打。'],
  tree:['牠的<b>根鬚突刺</b>會從地下冒出來，看到紅圈就離開。','牠會種下<b>壞樹苗</b>，10 秒內打掉，不然會長成棘藤妖。','牠走得很慢，被追的時候拉開距離、補好血再回來打。']};
 function bossTipHtml(){const k=BK(),tp=BOSS_TIP[k]||['先把血補滿、能量存好再進去。','地上出現紅圈就快離開。'];return '「咕咕——裡面是<b>'+esc(BN())+'</b>。聽好囉：」<ul class="owlTip">'+tp.map(x=>'<li>'+x+'</li>').join('')+'</ul>「需要什麼就跟我買，準備好再進去！」'}
-function openShop(back){back=back||closeModal;const it=[{k:'small',im:'hp',n:'小補血藥水（回 30% 血）',p:30},{k:'big',im:'big',n:'大補血藥水（回 60% 血）',p:60},{k:'energy',im:'en',n:'能量藥水（能量 +5）',p:50},{k:'stamina',im:'staj',n:'活力果汁（耐力回滿、10 秒不耗耐力）',p:40},{k:'bless',n:'祝福三選一（普通）',p:120},{k:'hint',n:'💡 答題提示卡（答題時刪掉一個錯的選項）',p:50},{k:'map',n:'🗺️ 點亮整張小地圖',p:100,lim:!!S0.mapRev},{k:'rev',n:'💖 全隊復活（倒下的隊友回 50% 血）',p:150,lim:!S0.team.some(t=>!t.alive)}];
+function openShop(back,_only){back=back||closeModal;const it=[{k:'small',im:'hp',n:'小補血藥水（回 30% 血）',p:30},{k:'big',im:'big',n:'大補血藥水（回 60% 血）',p:60},{k:'energy',im:'en',n:'能量藥水（能量 +5）',p:50},{k:'stamina',im:'staj',n:'活力果汁（耐力回滿、10 秒不耗耐力）',p:40},{k:'bless',n:'祝福三選一（普通）',p:120},{k:'hint',n:'💡 答題提示卡（答題時刪掉一個錯的選項）',p:50},{k:'map',n:'🗺️ 點亮整張小地圖',p:100,lim:!!S0.mapRev},{k:'rev',n:'💖 全隊復活（倒下的隊友回 50% 血）',p:150,lim:!S0.team.some(t=>!t.alive)}];
  /* ★ 老師 12-12：阿伯也賣「幻境能力重置藥水」50 竹葉幣，每個迷宮最多 4 瓶；「買了就立即生效」：選一位英雄當場重置，不進背包。S0.potB 跟著迷宮存檔，重新整理不能多買。教學關不賣。 */
- if(!S0.tut)it.push({k:'pot',n:'🧪 幻境能力重置藥水（買了馬上重置一位英雄的素質）'+((S0.potB|0)?'　已買 '+(S0.potB|0)+'/'+POT_RUN:''),p:POT_P,lim:(S0.potB|0)>=POT_RUN});
+ /* 連線局不賣重置藥水：它會改到個人的素質存檔，連線測試版不動任何存檔 */
+ if(!S0.tut&&!S0.mp)it.push({k:'pot',n:'🧪 幻境能力重置藥水（買了馬上重置一位英雄的素質）'+((S0.potB|0)?'　已買 '+(S0.potB|0)+'/'+POT_RUN:''),p:POT_P,lim:(S0.potB|0)>=POT_RUN});
  /* ★ v5.754.0 老師 12-12「教學關讓阿伯免費讓玩家買一件商品」：教學中第一次逛小攤可任選一件免費(秘林種子除外)，拿完其他恢復原價。
     送的都是這一局用的消耗品/祝福，不會變成正式資產；重開教學也只是這一局用，不能刷。 */
+ if(S0.mp)it.forEach(x=>{if(x.k==='map'&&x.lim)x.n+='　（已售出）'});if(_only)return it;   /* 連線：隊長那台判定買賣時，價錢和能不能買都從這一份表拿 */
  const fr=()=>!!(S0.tut&&!S0.tut.free),frOk=x=>fr()&&x.k!=='seed'&&!x.lim,cost=x=>frOk(x)?0:x.p;
- const owl=!!S0.shopOwl&&!S0.tut;const draw=()=>{showModal(`<h2>${owl?'領角鴞的小攤':'茶農阿伯的小攤'}</h2><div class="npc"><img src="img/${owl?'wq_owl':'o_farmer'}.webp" alt=""><div class="say">${owl?bossTipHtml():''}${owl?'':fr()?'「小英雄第一次來吧？阿伯請客！<b>任選一樣免費送你</b>，下次就要用竹葉幣買囉～」':'「小英雄，辛苦啦！用竹葉幣換點好東西，繼續加油喔！」'}<br>${icI('leaf')} 你有 <b>${S0.coins}</b> 竹葉幣</div></div>${shopTabs('b')}${fr()?'<p class="bagN">🎓 教學贈送：點一樣就免費拿走（只送一次）</p>':''}<div class="ch">${it.map((x,i)=>`<button data-i="${i}" ${S0.coins<cost(x)||x.lim?'disabled style="opacity:.5"':''}>${x.im?icI(x.im,'big2')+' ':x.k==='seed'?icI('seed','big2')+' ':''}${x.n}　<b style="float:right">${frOk(x)?'<span style="color:#2e9e4a">🎁 免費</span> <s style="opacity:.55;font-weight:400">'+icI('leaf')+x.p+'</s>':icI('leaf')+x.p}</b></button>`).join('')}</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>`,true);
-  $('mOk').onclick=back;shopTabBind(back);$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<cost(x)||x.lim)return;if(x.k==='pot'){potShop(back);return}if(['small','big','energy','stamina','hint'].includes(x.k)&&!(S0.inv[x.k]>0)&&bagFull()){bagFullMsg();return}if(x.k==='seed')weekBuyAdd();const gift=frOk(x);S0.coins-=cost(x);if(gift){S0.tut.free=1;toast('🍃 茶農阿伯：「拿去吧！之後打怪、開寶箱存竹葉幣，再來找阿伯買喔！」',3200)}if(S0.tut)S0.tut.buy=1;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
+ const owl=!!S0.shopOwl&&!S0.tut;const draw=()=>{if(S0.mp){const nw=openShop(null,1);it.forEach((x,i)=>{if(nw[i]&&nw[i].k===x.k){x.lim=nw[i].lim;x.n=nw[i].n}})}showModal(`<h2>${owl?'領角鴞的小攤':'茶農阿伯的小攤'}</h2><div class="npc"><img src="img/${owl?'wq_owl':'o_farmer'}.webp" alt=""><div class="say">${owl?bossTipHtml():''}${owl?'':fr()?'「小英雄第一次來吧？阿伯請客！<b>任選一樣免費送你</b>，下次就要用竹葉幣買囉～」':'「小英雄，辛苦啦！用竹葉幣換點好東西，繼續加油喔！」'}<br>${icI('leaf')} ${S0.mp?'全隊共有':'你有'} <b>${S0.coins}</b> 竹葉幣${S0.mp?'（大家一起用）':''}</div></div>${shopTabs('b')}${fr()?'<p class="bagN">🎓 教學贈送：點一樣就免費拿走（只送一次）</p>':''}<div class="ch">${it.map((x,i)=>`<button data-i="${i}" ${S0.coins<cost(x)||x.lim?'disabled style="opacity:.5"':''}>${x.im?icI(x.im,'big2')+' ':x.k==='seed'?icI('seed','big2')+' ':''}${x.n}　<b style="float:right">${frOk(x)?'<span style="color:#2e9e4a">🎁 免費</span> <s style="opacity:.55;font-weight:400">'+icI('leaf')+x.p+'</s>':icI('leaf')+x.p}</b></button>`).join('')}</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>`,true);
+  window.__mzMP._shopDraw=draw;window.__mzMP._shopBox=$('mbox').firstElementChild;
+  $('mOk').onclick=back;shopTabBind(back);$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<cost(x)||x.lim)return;if(x.k==='pot'){potShop(back);return}if(['small','big','energy','stamina','hint'].includes(x.k)&&!(S0.inv[x.k]>0)&&bagFull()){bagFullMsg();return}
+   if(S0.mp){b.disabled=true;b.style.opacity=.5;mpReq('b~'+x.k,ok=>{if(ok)mpGot(x.k,()=>openShop(back));else draw()});return}   /* 連線：每一台(含隊長)都走同一條路，由隊長那台判定；買到的東西進全隊共用背包 */
+   if(x.k==='seed')weekBuyAdd();const gift=frOk(x);S0.coins-=cost(x);if(gift){S0.tut.free=1;toast('🍃 茶農阿伯：「拿去吧！之後打怪、開寶箱存竹葉幣，再來找阿伯買喔！」',3200)}if(S0.tut)S0.tut.buy=1;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
 /* ★ v5.738.0 老師 12-11「左下方新增物品包可以查詢所持物(分頁：消耗品、裝備、任務道具)」：B 鍵／左下 🎒 物品包；消耗品點一下就用 */
 let BAGT='c';
-function openItems(){if(paused||!S0)return;bagDraw(BAGT)}
+function openItems(){if(paused||!S0)return;if(S0.mp){mpReq('L~1',ok=>{if(ok){window.__mzMP._bagOpen=1;bagDraw(BAGT)}});return}bagDraw(BAGT)}
 function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="bagR"><span class="bi">'+ic+'</span><div><b>'+n+'</b><small>'+d+'</small></div></div>';let body='';
  if(BAGT==='c'){const list=[];if(I.small)list.push(['small',icI('hp','big2')+' 小補血藥水 ×'+I.small]);if(I.big)list.push(['big',icI('big','big2')+' 大補血藥水 ×'+I.big]);if(I.energy)list.push(['energy',icI('en','big2')+' 能量藥水 ×'+I.energy]);if(I.stamina)list.push(['stamina',icI('staj','big2')+' 活力果汁 ×'+I.stamina+'（耐力回滿、10 秒不耗耐力）']);I.scroll.forEach((s,i)=>list.push(['sc'+i,icI('scroll','big2')+' 法寶卷軸：'+SCN[s]]));if(I.feather&&S0.team.some(t=>!t.alive))list.push(['feather',icI('feather','big2')+' 奇蹟復活羽毛 ×'+I.feather+'（詠唱 5 秒救回倒下的隊友）']);
   QB.forEach((k,i)=>{if(k)list.push(['q'+i,icI(QI[k].im,'big2')+' '+QI[k].n+'（'+QI[k].d+'）　'+'ZXC'[i]+' 鍵'])});
   body=(list.length?'<p class="bagN">點一下就使用</p><div class="ch">'+list.map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join('')+'</div>':'<p>還沒有消耗品喔！開寶箱、逛小攤、打怪就能拿到。</p>')+(I.feather?`<p class="bagN">奇蹟復活羽毛 ×${I.feather}（隊友倒下時可在這裡使用，要詠唱 5 秒；全隊最後一人倒下時會自動使用）</p>`:'')}
  else if(BAGT==='g'){const bag=S0.gearBag||[],on=[];S0.team.forEach(t=>(t.eq||[]).forEach(g=>on.push([t,g])));
-  const gr=(g,who)=>'<div class="bagR">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+(g.n||'裝備'))+'</b>'+(who?'<em>穿在 '+esc(who)+' 身上</em>':'<em class="nw">還沒穿</em>')+'<small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(who?'':'<button class="mb bagD" data-g="'+esc(g.gid)+'">丟掉</button>')+'</div>';
+  const gr=(g,who)=>'<div class="bagR">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+(g.n||'裝備'))+'</b>'+mpGTag(g)+(who?'<em>穿在 '+esc(who)+' 身上</em>':'<em class="nw">還沒穿</em>')+'<small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(who?'':'<button class="mb bagD" data-g="'+esc(g.gid)+'">丟掉</button>')+'</div>';
   body=bag.length||on.length?bag.map(g=>gr(g)).join('')+on.map(([t,g])=>gr(g,t.d.n)).join('')+'<div class="row"><button class="mb" id="bagP">👕 穿脫裝備（P）</button></div>':'<p>還沒有裝備。打倒 BOSS、開寶箱有機會掉落！</p>'}
  else{const li=[row('🗝️','竹葉鑰匙',S0.key?'有了！可以打開 BOSS 門':'還沒拿到（去知識石碑答對題目）')];const sd=S0.gotSeeds||[];
   li.push(row('🌱','秘林種子'+(sd.length?' ×'+sd.length:''),sd.length?sd.map(s=>'★'.repeat(s)).join('　')+'（結算後放進背包）':'這局還沒撿到'));
   if(S0.wq&&S0.wq.list)S0.wq.list.forEach(w=>{const D=WQ[w.q];if(D)li.push(row(D.ic,esc(D.t),w.st===2?'✅ 已完成':w.st===0?'還沒接（去找'+D.nn+'）':wqDone(w)?'❓ 回去找'+D.nn+'回報':wqProg(w)))});
   body=li.join('')}
  showModal(`<h2>🎒 物品包 <small style="font-size:14px;color:${bagFull()?'#c0392b':'#668'}">${bagCount()}/${BAG_MAX} 格${bagFull()?'（滿了！）':''}</small></h2><div class="bagT">${[['c','🧪 消耗品'],['g','🛡️ 裝備'],['q','📜 任務道具']].map(([k,n])=>`<button data-t="${k}" class="${k===BAGT?'on':''}">${n}</button>`).join('')}</div><div class="bagB">${body}</div><div class="row"><button class="mb pri" id="mOk">關閉</button></div>`,true);
- $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>bagDraw(b.dataset.t));if($('bagP'))$('bagP').onclick=()=>{closeModal();teamInfo(S0.ai)};$('mbox').querySelectorAll('.bagD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定丟掉？';b.classList.add('pri');return}gearTake(b.dataset.g);toast('丟掉了',1200);bagDraw('g')});
+ $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>bagDraw(b.dataset.t));if($('bagP'))$('bagP').onclick=()=>{closeModal();teamInfo(S0.ai)};$('mbox').querySelectorAll('.bagD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定丟掉？';b.classList.add('pri');return}if(S0.mp){mpReq('d~'+b.dataset.g,ok=>{if(ok)toast('丟掉了',1200)});return}gearTake(b.dataset.g);toast('丟掉了',1200);bagDraw('g')});
  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,h=hero();
   if(/^q\d$/.test(k)){closeModal();useQ(+k[1]);return}
   if(k==='feather'){closeModal();startChant({kind:'item',need:reviveT(h),n:'奇蹟復活羽毛'});return}
+  if(S0.mp&&['small','big','energy','stamina'].includes(k)){closeModal();mpReq('u~'+k+'~'+hero().seat,ok=>{if(ok)advSfx(k==='small'||k==='big'?'sfx-heal':'sfx-recharge',.6)});return}   /* 連線：全隊共用的藥水，由隊長那台扣一瓶、幫這位英雄生效 */
   if(k==='small'){I.small--;healE(h,h.mh*.3,1);advSfx('sfx-heal',.6)}else if(k==='big'){I.big--;healE(h,h.mh*.6,1);advSfx('sfx-heal',.6)}else if(k==='energy'){I.energy--;S0.en=Math.min(10,S0.en+5);advSfx('sfx-recharge',.6)}else if(k==='stamina'){I.stamina--;staGain(h,STA_MX,'耐力回滿！');h.st.staFree={t:10};advSfx('sfx-recharge',.6)}
   else{const i=+k.slice(2),s=I.scroll.splice(i,1)[0];if(s==='tea')S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*.5,1)});if(s==='clean')S0.team.forEach(t=>{for(const q of ['poison','burn','slow','blind','stun','para','sleep','root','reverse','magic'])delete t.st[q]});
    if(s==='tail')S0.ens.forEach(e=>{if(e.hp>0&&dist(e.x,e.y,S0.x,S0.y)<520)dmgEnemy(e,Math.max(1,e.hp*.2),{dot:1})});fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffb15c'})}
   closeModal()})}
 /* ===== 視窗 ===== */
 function showModal(html,canClose){$('mbox').className='box';$('mbox').style.opacity='';$('modal').classList.remove('bmM');$('mbox').innerHTML=html;$('modal').style.display='flex';paused=true;modalCanClose=canClose;for(const k in keys)keys[k]=0;atkHold=0}
-function closeModal(){$('modal').style.display='none';paused=false;last=performance.now();TINFO=0}
+function closeModal(){if(window.__mzMP&&window.__mzMP._bagOpen){window.__mzMP._bagOpen=0;try{window.__mzMP.req&&window.__mzMP.req('L~0',()=>{})}catch(e){}}$('modal').style.display='none';paused=false;last=performance.now();TINFO=0}
 /* ===== ★ 12-08 老師：每局隨機任務（3 個）＋每日委託（每天 1 個，跨局累計，正式獎勵一天一次走雲端記號） ===== */
 const QPOOL={kill:{n:()=>8+2*ringK(),t:n=>'打倒 '+n+' 隻怪',g:()=>S0.kills||0},chest:{n:()=>4,t:n=>'打開 '+n+' 個寶箱或石台',g:()=>S0.opened||0},quiz:{n:()=>5,t:n=>'答對 '+n+' 題',g:()=>S0.qOk||0},
  star:{n:()=>2,t:n=>'吃到 '+n+' 顆知識之星',g:()=>S0.starN||0},elite:{n:()=>1,t:()=>'打倒 1 隻菁英怪（比較大隻、會發光）',g:()=>S0.eliteK||0},perfect:{n:()=>1,t:()=>'打倒 BOSS 時四個人都沒倒下',g:()=>S0.perfectB||0},dodge:{n:()=>8,t:n=>'翻滾閃避攻擊 '+n+' 次',g:()=>S0.dodgeN||0}};
@@ -3451,16 +3580,17 @@ function gearIco(g,px){px=px||36;return g.img?'<img src="'+esc(g.img)+'" alt="" 
 function gearDrop(tier){if(!S0||S0.tut)return null;let g=null;
  if(PAY){if(!RUN||!RUN.id)return null;try{g=BR.gearRoll(RUN.id,tier)}catch(e){g=null}}
  else{const pool=LGEAR.filter(x=>tier==='boss'||tier==='gold'?x.r!=='rare':tier==='wood'?x.r==='rare':true);g=Object.assign({gid:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),local:1},pool[Math.floor(Math.random()*pool.length)])}
- if(!g)return null;S0.gearBag=S0.gearBag||[];S0.gearBag.push(g);return g}
+ if(!g)return null;if(S0.mp){g.gid=mpGid();g.src=(tier||'drop')+'@'+(planted&&planted.ring||1);g.own=0;g.lk=0}   /* 連線：編號由隊長那台發(含時間、房號、流水號，跨裝置不會重複)，並記來源 */
+ S0.gearBag=S0.gearBag||[];S0.gearBag.push(g);return g}
 function eqSum(t){const b={hp:0,hpPct:0,atk:0,sp:0,spd:0,dr:0,allDmg:0,naDmg:0,skDmg:0,crit:0,dodge:0,regenPct:0,openShield:0,openEnergy:0};
- (t.eq||[]).forEach(g=>(g.fx||[]).forEach(e=>{const k=e.k==='hpMax'?'hp':e.k==='burstDmg'?'skDmg':e.k;if(k in b)b[k]+=+e.v||0}));return b}
+ (t.eq||[]).forEach(g=>(g.fx||[]).forEach(e=>{const k=e.k==='hpMax'?'hp':e.k==='burstDmg'?'skDmg':e.k;if(k in b)b[k]+=+e.v||0}));if(t.tre){try{const s=treStat(t.tre);b.hp+=s[0];b.atk+=s[1];b.sp+=s[2];b.spd+=s[3]}catch(e){}}try{if(t.k&&sklOn())b.skDmg+=(sklLv(t.k)-1)*SKL_PCT}catch(e){}return b}
 function eqRecalc(t,restored){const o=restored?{atk:0,sp:0,spd:0,hpAdd:(t.eqA&&t.eqA.hpAdd)||0}:(t.eqA||{atk:0,sp:0,spd:0,hpAdd:0});const b=eqSum(t);
  t.d.atk+=b.atk-o.atk;t.d.sp+=b.sp-o.sp;t.d.spd=(t.d.spd||0)+b.spd-o.spd;
  let hpAdd=o.hpAdd;if(!restored){const base=t.mh-o.hpAdd;hpAdd=b.hp*4+Math.round(base*b.hpPct/100);const f=t.mh>0?t.hp/t.mh:1;t.mh=base+hpAdd;if(t.alive)t.hp=Math.max(1,Math.min(t.mh,Math.round(t.mh*f)))}
  t.eqA={atk:b.atk,sp:b.sp,spd:b.spd,hpAdd};t.eqB=b}
-function gearEquip(gid,i){const bag=S0.gearBag||[],k=bag.findIndex(x=>x.gid===gid),t=S0.team[i];if(k<0||!t)return;const g=bag.splice(k,1)[0];t.eq=t.eq||[];
+function gearEquip(gid,i){if(S0.mp){mpBag(['e',gid,S0.team[i].seat],i);return}const bag=S0.gearBag||[],k=bag.findIndex(x=>x.gid===gid),t=S0.team[i];if(k<0||!t)return;const g=bag.splice(k,1)[0];t.eq=t.eq||[];
  const j=t.eq.findIndex(x=>x.slot===g.slot);if(j>=0)bag.push(t.eq.splice(j,1)[0]);t.eq.push(g);eqRecalc(t);sfx('coin');teamInfo(i)}
-function gearOff(i,gid){const t=S0.team[i];if(!t||!t.eq)return;const j=t.eq.findIndex(x=>x.gid===gid);if(j<0)return;S0.gearBag=S0.gearBag||[];S0.gearBag.push(t.eq.splice(j,1)[0]);eqRecalc(t);teamInfo(i)}
+function gearOff(i,gid){if(S0.mp){mpBag(['o',gid,S0.team[i].seat],i);return}const t=S0.team[i];if(!t||!t.eq)return;const j=t.eq.findIndex(x=>x.gid===gid);if(j<0)return;S0.gearBag=S0.gearBag||[];S0.gearBag.push(t.eq.splice(j,1)[0]);eqRecalc(t);teamInfo(i)}
 /* ★ 老師 12-12「迷宮中獲得的裝備同樣可以幫角色裝備六個部位。角色資訊每個人獨立，六件裝備欄位清楚好更換(可以直接和另一個穿的角色交換或直接卸下)。
    迷宮中物品包包有上限 50 格。超過要賣給 NPC 或丟棄。」
    六格固定：主手/副手/頭部/身軀/腿部/飾品(和冒險模式同一組部位)。點一格 ⇒ 下面列出：現在穿的(卸下)、包包裡同部位的(穿上/換上)、隊友同部位的(交換/拿過來/給他穿)。
@@ -3472,11 +3602,11 @@ function bagFull(){return bagCount()>=BAG_MAX}
 function bagFullMsg(){toast('🎒 物品包滿了（'+bagCount()+'/'+BAG_MAX+' 格）！先把不要的裝備賣給茶農阿伯，或在物品包裡丟掉',3000)}
 function gearSellP(g){return GEAR_SELL[g.r]||5}
 function gearTake(gid){const bag=S0.gearBag||[],k=bag.findIndex(x=>x.gid===gid);return k<0?null:bag.splice(k,1)[0]}
-function gearSwap(i,j,slot){const a=S0.team[i],b=S0.team[j];if(!a||!b||i===j)return;a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(x=>x.slot===slot),ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib=b.eq.findIndex(x=>x.slot===slot),gb=ib>=0?b.eq.splice(ib,1)[0]:null;if(!ga&&!gb)return;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);sfx('coin');teamInfo(i)}
+function gearSwap(i,j,slot){if(S0.mp){mpBag(['w',slot,S0.team[i].seat,S0.team[j].seat],i);return}const a=S0.team[i],b=S0.team[j];if(!a||!b||i===j)return;a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(x=>x.slot===slot),ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib=b.eq.findIndex(x=>x.slot===slot),gb=ib>=0?b.eq.splice(ib,1)[0]:null;if(!ga&&!gb)return;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);sfx('coin');teamInfo(i)}
 function eqHtml(i){const t=S0.team[i],bag=S0.gearBag||[],eq=t.eq||[];
  let h='<div class="eqg">'+EQ_SL.map(([s,n,ic])=>{const g=eq.find(x=>x.slot===s),c=bag.filter(x=>x.slot===s).length;return '<button class="eqs'+(TI_SL===s?' on':'')+(g?'':' em')+'" data-s="'+s+'"'+(g?' style="border-color:'+g.color+'"':'')+'><small>'+ic+' '+n+(c?'<i class="eqn">'+c+'</i>':'')+'</small>'+(g?gearIco(g,28)+'<b>'+esc(g.n)+'</b>':'<span class="eqe">空</span>')+'</button>'}).join('')+'</div>';
  if(!TI_SL)return h+'<small class="eqh">點一個部位：換裝備、和隊友交換、卸下（紅色數字＝包包裡有幾件可以換）</small>';
- const s=TI_SL,sn=(EQ_SL.find(x=>x[0]===s)||[])[1]||'',g=eq.find(x=>x.slot===s),row=(q,who,btn)=>'<div class="eqr" style="border-color:'+q.color+'">'+gearIco(q,30)+'<div><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b>'+(who?'<em>'+who+'</em>':'')+'<small>'+gearTxtM(q).map(esc).join('、')+'</small></div>'+btn+'</div>';
+ const s=TI_SL,sn=(EQ_SL.find(x=>x[0]===s)||[])[1]||'',g=eq.find(x=>x.slot===s),row=(q,who,btn)=>'<div class="eqr" style="border-color:'+q.color+'">'+gearIco(q,30)+'<div><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b>'+mpGTag(q)+(who?'<em>'+who+'</em>':'')+'<small>'+gearTxtM(q).map(esc).join('、')+'</small></div>'+btn+'</div>';
  h+='<div class="eqp"><div class="eqpt">'+sn+'</div>';
  if(g)h+=row(g,'現在穿著','<button class="mb tiu" data-i="'+i+'" data-g="'+esc(g.gid)+'">卸下</button>');
  const c=bag.filter(x=>x.slot===s);c.forEach(q=>{h+=row(q,'在包包裡','<button class="mb pri tie" data-g="'+esc(q.gid)+'" data-i="'+i+'">'+(g?'換上':'穿上')+'</button>')});
@@ -3505,10 +3635,11 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
  const qs=[];if(S0.key)qs.push(R('🗝️','竹葉鑰匙','開 BOSS 門用',LK('任務物品不可賣')));const sd=S0.gotSeeds||[];if(sd.length)qs.push(R('🌱','秘林種子 ×'+sd.length,'結算後帶回背包',LK('任務物品不可賣')));
  if(S0.wq&&S0.wq.list)S0.wq.list.forEach(w=>{const D=WQ[w.q];if(D&&w.st===1)qs.push(R(D.ic,esc(D.t),'委託進行中',LK('任務物品不可賣')))});
  const sec=(t,a,none)=>'<p class="slh">'+t+'</p>'+(a.length?a.join(''):'<p class="sln">'+none+'</p>');
- showModal('<h2>'+(owl?'領角鴞的小攤':'茶農阿伯的小攤')+'</h2><div class="npc"><img src="img/'+(owl?'wq_owl':'o_farmer')+'.webp" alt=""><div class="say">「用不到的東西可以賣給我，<b>價錢是買的一半</b>喔！賣掉就拿不回來，想清楚再賣。」<br>'+icI('leaf')+' 你有 <b id="slC">'+S0.coins+'</b> 竹葉幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格</div></div>'+shopTabs('s')+'<p class="slm" id="slM">'+(msg||'')+'</p><div class="bagB" id="slB">'+sec('🧪 消耗品',rows,'沒有可以賣的消耗品。')+sec('🛡️ 裝備（包包裡沒穿的）',gears.concat(lock),'沒有裝備。')+(qs.length?sec('📜 任務物品',qs,''):'')+'</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>',true);
+ showModal('<h2>'+(owl?'領角鴞的小攤':'茶農阿伯的小攤')+'</h2><div class="npc"><img src="img/'+(owl?'wq_owl':'o_farmer')+'.webp" alt=""><div class="say">「用不到的東西可以賣給我，<b>價錢是買的一半</b>喔！賣掉就拿不回來，想清楚再賣。」<br>'+icI('leaf')+' '+(S0.mp?'全隊共有':'你有')+' <b id="slC">'+S0.coins+'</b> 竹葉幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格</div></div>'+shopTabs('s')+'<p class="slm" id="slM">'+(msg||'')+'</p><div class="bagB" id="slB">'+sec('🧪 消耗品',rows,'沒有可以賣的消耗品。')+sec('🛡️ 裝備（包包裡沒穿的）',gears.concat(lock),'沒有裝備。')+(qs.length?sec('📜 任務物品',qs,''):'')+'</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>',true);
  $('mOk').onclick=back;shopTabBind(back);
  $('mbox').querySelectorAll('.gsl').forEach(x=>x.onclick=()=>{if(x.dataset.c&&!x._ask){x._ask=1;x.innerHTML='確定賣掉？';x.classList.add('pri');setTimeout(()=>{if(document.body.contains(x)){x._ask=0;x.classList.remove('pri');x.innerHTML='賣 '+icI('leaf')+x.dataset.p}},3000);return}
   const k=x.dataset.k,I=S0.inv;let nm='',p=0;
+  if(S0.mp){if(!(SELL_BUY[k]||k==='feather'||k.slice(0,2)==='g:')){toast('連線版：這一格先不能賣（快捷欄物品、卷軸之後開放）',2400);return}x.disabled=true;mpReq('s~'+k,ok=>{if(ok){advSfx('sfx-sell-item',.6);shopSell(back,'💰 賣掉了，得到 '+icI('leaf')+' <b>'+x.dataset.p+'</b> 竹葉幣（加進全隊共用的錢）')}else shopSell(back)});return}
   if(k.slice(0,2)==='g:'){const g0=(S0.gearBag||[]).find(g=>g.gid===k.slice(2));if(!g0)return;p=gearSellP(g0);if(!gearTake(g0.gid))return;nm=g0.n||'裝備'}
   else if(/^q[0-2]$/.test(k)){const i=+k[1],q=QB[i];if(!q||!QI[q])return;p=sellP('q_'+q);nm=QI[q].n;QB[i]=null;try{qbRender()}catch(e){}}
   else if(/^sc[0-9]+$/.test(k)){const i=+k.slice(2);if(!(I.scroll&&i<I.scroll.length))return;I.scroll.splice(i,1);p=sellP('scroll');nm='法寶卷軸'}
@@ -3517,7 +3648,7 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
   S0.coins+=p;S0.soldN=(S0.soldN|0)+1;advSfx('sfx-sell-item',.6);advSfx('sfx-coin',.45,120);try{mzSave(1)}catch(e){}const sy=$('slB')?$('slB').scrollTop:0;shopSell(back,'💰 賣掉「'+esc(nm)+'」，得到 '+icI('leaf')+' <b>'+p+'</b> 竹葉幣');if($('slB'))$('slB').scrollTop=sy})}
 /* 茶農阿伯收購：包包裡沒穿的裝備，稀有 5／史詩 10／傳說 20／神話 40 竹葉幣(賣掉就不能帶回冒險背包) */
 function gearSell(back){const bag=S0.gearBag||[];showModal('<h2>💰 賣裝備給茶農阿伯</h2><p class="bagN">'+icI('leaf')+' 你有 <b>'+S0.coins+'</b> 竹葉幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格<br>只能賣包包裡沒穿的；賣掉就拿不回來，也不能帶回冒險背包喔！</p><div class="bagB">'+(bag.length?bag.map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n)+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div><button class="mb gsl" data-g="'+esc(g.gid)+'">賣 '+icI('leaf')+gearSellP(g)+'</button></div>').join(''):'<p>包包裡沒有可以賣的裝備。</p>')+'</div><div class="row"><button class="mb pri" id="mOk">回小攤</button></div>',true);
- $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
+ $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{if(S0.mp){mpReq('s~g:'+b.dataset.g,ok=>{if(ok)advSfx('sfx-sell-item',.6);gearSell(back)});return}const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
 function gearAll(){return (S0.gearBag||[]).concat(...S0.team.map(t=>t.eq||[]))}
 /* ===== ★ 12-08 老師：P 鍵（或長按左上隊友頭像）開「四人詳情」：狀態剩幾秒、能力、技能、裝備；開著時遊戲暫停，Esc／✕／再按 P 關閉 ===== */
 let TINFO=0;const CLSN={m:'近戰',r:'遠程',c:'特殊'};
@@ -3557,8 +3688,8 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
  pageCard($('tiW'),n,()=>TINFO_I,go);
  $('mbox').querySelectorAll('.tie').forEach(b=>b.onclick=()=>gearEquip(b.dataset.g,+b.dataset.i));$('mbox').querySelectorAll('.tiu').forEach(b=>b.onclick=()=>gearOff(+b.dataset.i,b.dataset.g));$('mbox').querySelectorAll('.eqs').forEach(b=>b.onclick=()=>{TI_SL=TI_SL===b.dataset.s?null:b.dataset.s;teamInfo(i)});$('mbox').querySelectorAll('.tisw').forEach(b=>b.onclick=()=>gearSwap(i,+b.dataset.j,TI_SL))}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&modalCanClose&&S0&&!S0.won&&!S0.dead)closeModal()});
-function openPause(){const ck=S0&&!S0.tut&&!S0.won?'<p class="cheer pzClk">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':'';showModal(`<h2>暫停</h2>${ck}<div class="ch optr"><button id="pR">▶ 繼續</button>${ck?'<button id="pSv">💾 存檔，暫時離開（下次從剩下的時間繼續）</button>':''}${S0&&!S0.won?'<button id="pEnd">🏁 結束探索（帶著目前的獎勵離開）</button>':''}</div><div class="optT">⚙️ 設定</div><div class="ch optg"><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pAm">環境音：${OP_AMB?'開':'關'}<small>鳥叫、蟲鳴、風聲、水聲</small></button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pDm">傷害數字：${OP_DMG?'顯示':'不顯示'}</button><button id="pHe">治療數字：${OP_HEAL?'顯示':'不顯示'}</button><button id="pTe">警戒區域：${OP_TELE?'顯示':'不顯示'}<small>敵人攻擊範圍的紅色預警</small></button><button id="pFo">隊友自動戰鬥：${OP_FOL?'開':'關'}<small>${OP_FOL?'隊友會自己打怪':'隊友只跟著走，切換過去才會打'}</small></button><button id="pIn">遇敵開場演出：${OP_INTRO?'開':'關'}<small>${OP_INTRO?'3 秒排好隊形再開打':'碰到就直接開打'}</small></button><button id="pSy">怪物說話：${OP_SAY?'開':'關'}<small>小怪和 BOSS 頭上的對話泡泡</small></button>${OP_FOL?`<button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button>`:''}<button id="pA">輔助模式：${assist?'開<small>敵人出招較慢、受到傷害 -40%、自動瞄準更遠</small>':'關'}</button></div><div class="ch optr"><button id="pH">📖 冒險小教室／操作說明</button><button id="pN">放棄這局，回到標題${PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
- $('pR').onclick=closeModal;if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()};if($('pEnd'))$('pEnd').onclick=()=>{closeModal();mzEndConfirm(0)};$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pAm').onclick=()=>{OP_AMB=OP_AMB?0:1;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};if($('pAu'))$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pDm').onclick=()=>{OP_DMG=OP_DMG?0:1;saveOpt();openPause()};$('pHe').onclick=()=>{OP_HEAL=OP_HEAL?0:1;saveOpt();openPause()};$('pTe').onclick=()=>{OP_TELE=OP_TELE?0:1;saveOpt();openPause()};$('pFo').onclick=()=>{OP_FOL=OP_FOL?0:1;saveOpt();openPause()};$('pIn').onclick=()=>{OP_INTRO=OP_INTRO?0:1;saveOpt();openPause()};$('pSy').onclick=()=>{OP_SAY=OP_SAY?0:1;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>guide(openPause,0);$('pN').onclick=()=>{mzClearSave();mzxClean();S0=null;title()}}
+function openPause(){const ck=S0&&!S0.tut&&!S0.won?'<p class="cheer pzClk">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':'';const mpOn=!!(S0&&S0.mp);showModal(`<h2>${mpOn?'選單':'暫停'}</h2>${mpOn?'<p class="cheer pzClk">🌐 連線中：開著這個視窗遊戲不會暫停，怪物照常行動</p>':ck}<div class="ch optr"><button id="pR">▶ 繼續</button>${ck&&!mpOn?'<button id="pSv">💾 存檔，暫時離開（下次從剩下的時間繼續）</button>':''}${S0&&!S0.won&&!mpOn?'<button id="pEnd">🏁 結束探索（帶著目前的獎勵離開）</button>':''}</div><div class="optT">⚙️ 設定</div><div class="ch optg"><button id="pSnd">音效：${sndOn?'開':'關'}</button><button id="pAm">環境音：${OP_AMB?'開':'關'}<small>鳥叫、蟲鳴、風聲、水聲</small></button><button id="pSk">技能名稱：${skn?'常駐顯示':'按住技能才看'}</button><button id="pDm">傷害數字：${OP_DMG?'顯示':'不顯示'}</button><button id="pHe">治療數字：${OP_HEAL?'顯示':'不顯示'}</button><button id="pTe">警戒區域：${OP_TELE?'顯示':'不顯示'}<small>敵人攻擊範圍的紅色預警</small></button><button id="pFo">隊友自動戰鬥：${OP_FOL?'開':'關'}<small>${OP_FOL?'隊友會自己打怪':'隊友只跟著走，切換過去才會打'}</small></button><button id="pIn">遇敵開場演出：${OP_INTRO?'開':'關'}<small>${OP_INTRO?'3 秒排好隊形再開打':'碰到就直接開打'}</small></button><button id="pSy">怪物說話：${OP_SAY?'開':'關'}<small>小怪和 BOSS 頭上的對話泡泡</small></button>${OP_FOL?`<button id="pAu">跟班 AI：${AUTO_N[AUTO]}</button>`:''}<button id="pA">輔助模式：${assist?'開<small>敵人出招較慢、受到傷害 -40%、自動瞄準更遠</small>':'關'}</button></div><div class="ch optr"><button id="pH">📖 冒險小教室／操作說明</button><button id="pN">${mpOn?'離開這場連線（角色交給電腦，隊友可以繼續玩）':'放棄這局，回到標題'}${mpOn?'':PAY?'（這局不入帳，種下的種子不退）':''}</button></div>`,true);
+ $('pR').onclick=closeModal;if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()};if($('pEnd'))$('pEnd').onclick=()=>{closeModal();mzEndConfirm(0)};$('pSnd').onclick=()=>{sndOn=!sndOn;saveOpt();openPause()};$('pAm').onclick=()=>{OP_AMB=OP_AMB?0:1;saveOpt();openPause()};$('pSk').onclick=()=>{skn=!skn;document.body.classList.toggle('skn',skn);saveOpt();openPause()};if($('pAu'))$('pAu').onclick=()=>{AUTO=(AUTO+1)%3;saveOpt();openPause()};$('pDm').onclick=()=>{OP_DMG=OP_DMG?0:1;saveOpt();openPause()};$('pHe').onclick=()=>{OP_HEAL=OP_HEAL?0:1;saveOpt();openPause()};$('pTe').onclick=()=>{OP_TELE=OP_TELE?0:1;saveOpt();openPause()};$('pFo').onclick=()=>{OP_FOL=OP_FOL?0:1;saveOpt();openPause()};$('pIn').onclick=()=>{OP_INTRO=OP_INTRO?0:1;saveOpt();openPause()};$('pSy').onclick=()=>{OP_SAY=OP_SAY?0:1;saveOpt();openPause()};$('pA').onclick=()=>{assist=!assist;saveOpt();openPause()};$('pH').onclick=()=>guide(openPause,0);$('pN').onclick=()=>{if(S0&&S0.mp){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}location.reload();return}mzClearSave();mzxClean();S0=null;title()}}
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['滑鼠右鍵','防禦（剛舉起＝完美防禦）'],
   ['E　R','技能；魔法技能按住詠唱加強（3／6 秒）'],['Q','極限爆發（能量滿 10）；終極法術一定要唸完 10 秒，按一下就開始唸'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（回復 +50%）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
@@ -3648,7 +3779,7 @@ function startBattle(e,force){if(S0.bt||!e||e.hp<=0)return;if(!force&&time<(S0.b
     rc＝小區的矩形；x/y/r 留著給舊程式用(小區中心、半徑＝短邊一半) */
  const rc=e.boss?btRc(((L.boss.rx*CW+CW/2)*T),((L.boss.ry*CH+CH/2)*T)):btRc(S0.x,S0.y),cx=(rc.x0+rc.x1)/2,cy=(rc.y0+rc.y1)/2,r=Math.min(rc.x1-rc.x0,rc.y1-rc.y0)/2;
  const ens=S0.ens.filter(o=>o.hp>0&&!o.hidden&&(o===e||(o.x>=rc.x0&&o.x<=rc.x1&&o.y>=rc.y0&&o.y<=rc.y1)));
- ens.forEach(o=>{o.awake=1;o.calm=0});S0.bt={x:cx,y:cy,r,rc,ens,esc:0,t:0,boss:!!e.boss};btExits(S0.bt);btGain0(S0.bt);try{if(kbWant(S0.bt,e))kbStart(S0.bt)}catch(err){_mzErr('kb',err)}S0.sit=0;S0.team.forEach(t=>{const b=t.eqB;if(!t.alive||!b)return;if(b.openShield){const o=t.st.shield;t.st.shield={t:Math.max(o?o.t:0,15),v:(o?o.v:0)+Math.round(b.openShield)}}if(b.openEnergy){if(t===hero())S0.en=Math.min(10,S0.en+b.openEnergy);else t.en=Math.min(10,(t.en||0)+b.openEnergy)}});
+ ens.forEach(o=>{o.awake=1;o.calm=0});S0.bt={x:cx,y:cy,r,rc,ens,esc:0,t:0,boss:!!e.boss};if(S0.mp)S0.bt.gp=btIn(S0.bt,S0.x,S0.y,20)?{x:S0.x,y:S0.y}:{x:cx,y:cy};btExits(S0.bt);btGain0(S0.bt);try{if(kbWant(S0.bt,e))kbStart(S0.bt)}catch(err){_mzErr('kb',err)}S0.sit=0;S0.team.forEach(t=>{const b=t.eqB;if(!t.alive||!b)return;if(b.openShield){const o=t.st.shield;t.st.shield={t:Math.max(o?o.t:0,15),v:(o?o.v:0)+Math.round(b.openShield)}}if(b.openEnergy){if(t===hero())S0.en=Math.min(10,S0.en+b.openEnergy);else t.en=Math.min(10,(t.en||0)+b.openEnergy)}});
  hitStop=Math.max(hitStop,.25);shake=Math.max(shake,8);sfx('enc');const f=$('encf');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
  if(e.boss||(OP_INTRO&&!(S0.tut&&TLS[S0.tut.st]&&S0.tut.ph===S0.tut.st)))btIntroMk(S0.bt,e);   /* 教學練習課不播 3 秒開場演出：演出會把怪重新排位置，練習靶要留在原地 */else toast('⚔️ 遇敵！進入戰鬥',1200)}   /* ★ v5.738.0 老師 12-11 遇敵開場演出 */
 /* ===== ★ v5.738.0 老師 12-11：遇敵開場 3 秒演出／戰鬥範圍＝整個小區／勝利獲得一覽 =====
@@ -3844,6 +3975,7 @@ function drawStars(){const B=S0.bt;
 function btTick(dt,ix,iy){
  if(S0.sit){if(ix||iy||S0.atkT>0||S0.air>0||S0.roll>0||S0.bt)S0.sit=0;else S0.team.forEach(t=>{if(!t.alive)return;t.hp=Math.min(t.mh,t.hp+t.mh*SIT_HP*dt)})}   /* 坐下：HP 每秒回 SIT_HP；能量回復速度 ×1.5(在下面每人回能量那段) */
  const B=S0.bt;if(!B)return;B.t+=dt;
+ if(S0.mp===2){btClamp(B,S0,3);return}if(S0.mp&&B.gp&&!btIn(B,S0.x,S0.y,0)){S0.x=B.gp.x;S0.y=B.gp.y;S0.gh=hAt(S0.x,S0.y-4);S0.air=0;S0.z=0}   /* ★ 連線 B-2：開打時不在這間房的人，拉到開打的地方 */
  try{kbTick(B,dt)}catch(err){_mzErr('kb',err)}if(B.ens.every(e=>e.hp<=0)){endBattle('win');return}
  starTick(B,dt);try{aiTick(B,dt)}catch(err){_mzErr('ai',err)}
  btClamp(B,S0,3);   /* ★ v5.738.0 戰鬥範圍＝整個小區：走到小區出口(兩張地圖的接縫)還一直往外推才會出現逃跑讀條；BOSS 房門關著，貼著牆往外推 */
@@ -3861,7 +3993,7 @@ function drawBtTop(){const x=S0.x,y=S0.y-S0.gh*12-104;ctx.textAlign='center';ctx
  if(S0.chant){}   /* ★ 12-11 老師：詠唱時不再顯示秒數條與提示字，只在光環中央顯示技能名稱 */
  else if(S0.bt&&S0.bt.esc>0){const N=btEscN(S0.bt),p=Math.min(1,S0.bt.esc/N),s='準備逃跑 '+Math.max(0,N-S0.bt.esc).toFixed(1)+' 秒';ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-44,y,88,10);ctx.fillStyle='#7fd3ff';ctx.fillRect(x-42,y+2,84*p,6);ctx.fillStyle='#fff';txSF(s,x,y-4)}
  else if(S0.sit){const s='休息中 💤';ctx.fillStyle='#bff5c4';txSF(s,x,y+6);for(let i=0;i<3;i++){const ph=(time*.8+i/3)%1;ctx.globalAlpha=1-ph;ctx.fillStyle='#8f8';ctx.fillText('+',x-24+i*24,S0.y-S0.gh*12-40-ph*40)}ctx.globalAlpha=1}}
-function bossIntro(e){paused=true;const o=$('bi');o.innerHTML='<div class="lb t"></div><div class="lb b"></div><canvas width="320" height="320"></canvas><div class="bt"><small>'+((TREES[S0.tree]||TREES.bamboo).e)+' 秘林之主</small><b>'+e.d.n+'</b><em>點一下跳過</em></div>';o.style.display='block';
+function bossIntro(e){if(S0.mp){const sb=()=>{const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};const B=S0.bt;if(B&&B.intro){B.intro.wait=0;B.intro.onEnd=sb}else sb();return}   /* ★ 連線 B-2：連線時不播會暫停畫面的登場動畫(隊長暫停＝大家的怪物都停) */paused=true;const o=$('bi');o.innerHTML='<div class="lb t"></div><div class="lb b"></div><canvas width="320" height="320"></canvas><div class="bt"><small>'+((TREES[S0.tree]||TREES.bamboo).e)+' 秘林之主</small><b>'+e.d.n+'</b><em>點一下跳過</em></div>';o.style.display='block';
  const c=o.querySelector('canvas'),g=c.getContext('2d'),im=mspOf(e.ty);g.translate(320,0);g.scale(-1,1);if(im)g.drawImage(im,0,e.ty==='cat'?128:0,128,128,0,0,320,320);else if(IMG['m_'+e.ty]&&IMG['m_'+e.ty].naturalWidth)g.drawImage(IMG['m_'+e.ty],20,20,280,280);
  sfx('boss');let done=false;
  const end=()=>{if(done)return;done=true;o.style.display='none';o.onpointerdown=null;paused=false;last=performance.now();const B=S0.bt;if(B&&B.intro){B.intro.wait=0;B.intro.onEnd=()=>{const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';b.classList.remove('shock');void b.offsetWidth;b.classList.add('shock');toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};return}const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';b.classList.remove('shock');void b.offsetWidth;b.classList.add('shock');shake=12;hitStop=.3;sfx('boss');toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};   /* ★ v5.738.0 BOSS 登場畫面 → 玩家站位 → BOSS 跳出來震地 → 開戰 */
@@ -3876,14 +4008,15 @@ function bossAsk(){showModal(`<div class="mhero" style="height:110px"><img class
  $('bkY').onclick=()=>{S0.bossOk=1;closeModal()};$('bkN').onclick=()=>{const p=S0.preBoss;if(p){S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh}}S0.bossAskT=time+4;closeModal();toast('準備好了再進來吧！',1600)}}
 function enterBoss(){const b=L.boss;S0.doorsClosed=1;b.doors.forEach(([x,y])=>setT(x,y,W));const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+4)*T+T/2;const e=spawnEnemy(S0.tut?'cat':BK(),cx,cy,0,b.i);e.awake=1;S0.boss=e;bossFit(e);S0.sched.push({t:.6,f:()=>mobSay(e,'in',1,1)});if(b.hpKeep&&!S0.tut)e.hp=Math.max(1,Math.min(e.mh,Math.round(b.hpKeep)));   /* ★ 12-08 逃跑再進來：BOSS 只回 20%，不會全滿 */if(S0.tut){e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6}
  startBattle(e,1);bossIntro(e)}
-function bossDefeated(e){if(S0.bossDone)return;S0.bossDone=1;if(S0.team.every(t=>t.alive))S0.perfectB=1;{const g=gearDrop('boss');if(g)setTimeout(()=>toast('🎁 '+e.d.n+'掉落裝備：'+g.rn+'・'+g.n+'（按 P 穿上）',3200),1800)}$('boss').style.display='none';try{const q=$('kbq');if(q)q.style.display='none';if(S0.bt&&S0.bt.kb)S0.bt.kb.done=1}catch(_){}L.boss.doors.forEach(([x,y])=>setT(x,y,G));{const kc=S0.tut?60:bossKc(e.lv,TREE);S0.F.kc+=kc;if(!S0.tut)try{addTxt(e.x,e.y-90,'知識幣 +'+Math.round(kc*ringRw()),'#ffe27a',1)}catch(_){}}S0.F.book++;if(!S0.tut&&Math.random()<SEED_P.boss)gainSeed(e.d.n);S0.ens.forEach(x=>{if(x!==e)x.hp=0});if(e.ty==='tree')setTimeout(()=>toast('🌳 被纏住的老榕樹恢復健康了！',2600),600);
+function bossDefeated(e){if(S0.bossDone)return;S0.bossDone=1;treBossRoll();if(S0.team.every(t=>t.alive))S0.perfectB=1;{const g=gearDrop('boss');if(g)setTimeout(()=>toast('🎁 '+e.d.n+'掉落裝備：'+g.rn+'・'+g.n+'（按 P 穿上）',3200),1800)}$('boss').style.display='none';try{const q=$('kbq');if(q)q.style.display='none';if(S0.bt&&S0.bt.kb)S0.bt.kb.done=1}catch(_){}L.boss.doors.forEach(([x,y])=>setT(x,y,G));{const kc=S0.tut?60:bossKc(e.lv,TREE);S0.F.kc+=kc;if(!S0.tut)try{addTxt(e.x,e.y-90,'知識幣 +'+Math.round(kc*ringRw()),'#ffe27a',1)}catch(_){}}S0.F.book++;if(!S0.tut&&Math.random()<SEED_P.boss)gainSeed(e.d.n);S0.ens.forEach(x=>{if(x!==e)x.hp=0});if(e.ty==='tree')setTimeout(()=>toast('🌳 被纏住的老榕樹恢復健康了！',2600),600);
  if(S0.tut){S0.won=1;setTimeout(victory,900);return}
+ if(S0.mp){S0.won=1;setTimeout(victory,1500);return}   /* ★ 連線 B-3：連線局 BOSS 倒下直接過關(BOSS 寶箱和獎勵要等「過關分配」那一批，先不掉) */
  /* ★ v5.617.0 BOSS 倒下必掉 3 個寶箱：這局答對題數決定等級（0~2 木、3~5 銀、6~9 金、10 題以上彩虹），免答題直接開，3 個都開完才結算 */
  const qk=S0.qOk||0,qa=Math.max(1,S0.qAll||0),acc=qk/qa,tt=acc>=.9&&qk>=12?3:acc>=.7&&qk>=6?2:qk>=3?1:0,   /* ★ v5.719.0 老師 12-11：看答對率，90% 以上且 12 題以上才彩虹、70% 以上且 6 題以上金箱 */rs=[tt,Math.random()<.5?tt:Math.max(0,tt-1),Math.max(0,tt-1)];S0.bossCh=3;
  rs.forEach((rr,i)=>{L.objs.push({k:'chest',rar:rr,x:e.x+(i-1)*T*1.4,y:e.y+(i===1?T*.6:0),lock:0,bossC:1});fx({k:'ring',x:e.x+(i-1)*T*1.4,y:e.y,r:50,c:RAR[rr].c})});
  setTimeout(()=>toast('🎁 這局答對 '+qk+'／'+qa+' 題（答對率 '+Math.round(acc*100)+'%）！'+e.d.n+'留下 3 個寶箱（'+rs.map(x=>RAR[x].n).join('、')+'），打開它們就結算',4200),1200)}
 /* ===== 敵人 AI ===== */
-function tele(o){if(curE&&!o.src)o.src=curE;o.t=0;o.dur=o.dur*(assist?1.4:1);S0.tele.push(o);return o}
+function tele(o){if(curE&&!o.src)o.src=curE;o.t=0;o.dur=o.dur*(assist?1.4:1);S0.tele.push(o);if(S0.mp===1&&window.__mzMP.onTele)try{window.__mzMP.onTele(o)}catch(err){}return o}
 function inTele(o,x,y){if(o.sh==='c')return dist(x,y,o.x,o.y)<=o.r;
  if(o.sh==='r'){const dx=x-o.x,dy=y-o.y,c=Math.cos(o.a),s=Math.sin(o.a);const u=dx*c+dy*s,v=-dx*s+dy*c;return u>=0&&u<=o.len&&Math.abs(v)<=o.w/2}
  if(o.sh==='f'){const d=dist(x,y,o.x,o.y);if(d>o.r)return false;const a=Math.atan2(y-o.y,x-o.x);const da=Math.abs(((a-o.a)+Math.PI*3)%(Math.PI*2)-Math.PI);return da<=o.sp}
@@ -4062,7 +4195,7 @@ function mzPfRec(gap,js){if(document.hidden||gap>4000)return;mzPfN++;if(gap>mzPf
  if(mzPfN%30===0){mzPfEl.textContent='效能記錄中 最長卡 '+mzPfMax+'ms・'+mzPfL.length+' 筆(點我複製)';if(mzPfSv){mzPfSv=0;try{localStorage.setItem('mzPerfLog',JSON.stringify(mzPfL))}catch(e){}}}}
 function step(now){if(MZPF&&S0&&L){const g=now-last,t0=performance.now();step0(now);mzPfRec(g,performance.now()-t0);return}step0(now)}
 function step0(now){requestAnimationFrame(step);if(S0&&L)mzqTick(now-last);let dt=Math.min(.05,(now-last)/1000);last=now;try{bgmTick()}catch(e){}if(!S0||!L)return;
- DTL=dt;try{if(!paused){if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else{if(hitStop>0){hitStop-=dt;dt*=.15}update(dt)}}}catch(e){_mzErr('update',e)}
+ DTL=dt;try{if(!paused||mpRun()){   /* ★ 連線 B-3：連線局開視窗(背包、暫停、答題)時世界照常進行，只是自己的角色不動；不然隊長一開視窗大家的怪都停 */if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else{if(hitStop>0){hitStop-=dt;dt*=.15}update(dt)}}}catch(e){_mzErr('update',e)}
  if(S0&&S0.tut)try{tutPtrUpd()}catch(_){}   /* 教學游標每一格畫面都跟著鏡頭更新(開場演出鏡頭在移動時也要跟上) */
  try{draw()}catch(e){OVQ=null;_mzErr('draw',e);try{ctx.reset?ctx.reset():ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}catch(_){}}
  try{WFX.forEach(wfxPos);if(window._mzStepOn)stepTick();   /* ★ 12-10 老師：走路腳步聲不自然，先移除(要再開：window._mzStepOn=1) */hudT-=dt;if(hudT<=0){hudT=.1;hud()}miniT-=dt;if(miniT<=0){miniT=.25;drawMini()}}catch(e){_mzErr('hud',e)}}
@@ -4097,14 +4230,14 @@ function update(dt){if(S0.angP){S0.angP=0;angelDo();return}if(S0.wipeP){S0.wipeP
  const rm=roomOf(S0.x,S0.y);if(rm){if(!rm.seen){rm.seen=1;if(rm.bn&&rm.kind!=='vault')banner(rm.bn,rm.kind==='boss'?'BOSS 就在這裡'+(S0.tut?'':'　Lv.'+((S0.eLv||1)+MZLV.bossLv)):rm.kind==='shop'?'茶農阿伯的小攤':(!S0.tut&&rm.kind!=='start'?'這一區的魔物 Lv.'+((S0.eLv||1)+mzLo(rm.i)):''))}
   if(rm.kind!=='boss'&&!S0.bt)S0.preBoss={x:S0.x,y:S0.y,gh:S0.gh};
   /* ★ 12-08 老師：進 BOSS 房前先問「前方感受到強大的不友善氣息，要繼續前進嗎？」；選先不要 ⇒ 退回門外 */
-  if(rm.kind==='boss'&&!S0.boss&&!S0.bossDone){const lx=S0.x/T-rm.rx*CW,ly=S0.y/T-rm.ry*CH;if(!S0.bossOk&&!S0.tut){if(!paused&&time>(S0.bossAskT||0))bossAsk()}else if(lx>2&&lx<CW-2&&ly>2&&ly<CH-2)enterBoss()}
+  if(rm.kind==='boss'&&!S0.boss&&!S0.bossDone&&S0.mp===2){if(time>(S0.bossAskT||0)){S0.bossAskT=time+6;toast('這裡是 BOSS 房：等隊長走進來、決定開打，BOSS 戰才會開始',2600)}}else if(rm.kind==='boss'&&!S0.boss&&!S0.bossDone){const lx=S0.x/T-rm.rx*CW,ly=S0.y/T-rm.ry*CH;if(!S0.bossOk&&!S0.tut){if(!paused&&time>(S0.bossAskT||0))bossAsk()}else if(lx>2&&lx<CW-2&&ly>2&&ly<CH-2)enterBoss()}
   if(rm.rocks){rm.rt=(rm.rt||1.5)-dt;if(rm.rt<=0){rm.rt=2.8;const o=tele({sh:'c',x:S0.x+(Math.random()*40-20),y:S0.y+(Math.random()*40-20),r:46,dur:1,col:'o',rock:1});S0.sched.push({t:o.dur,f:()=>{fx({k:'area',x:o.x,y:o.y,r:46,c:'#888'});if(inTele(o,S0.x,S0.y-6))hurtHero(hero(),hero().mh*.08)}})}}}
  // 敵人
- flowT-=dt;if(flowT<=0){flowT=.25;buildFlow()}vaultTick(dt);folTick(dt);mzRespTick();
+ flowT-=dt;if(flowT<=0){flowT=.25;buildFlow()}vaultTick(dt);if(S0.mp){try{window.__mzMP.tick&&window.__mzMP.tick(dt)}catch(e){console.error(e)}}folTick(dt);if(S0.mp!==2)mzRespTick();   /* ★ 連線 B-2：S0.mp 1＝隊長那台(怪物、戰鬥都在這台算)，2＝隊友那台(只顯示隊長傳來的結果) */
  hitSrc=null;
  /* 能量自然回復（老師 12-07）：每 5 秒 +1，上限 10 */
  S0.team.forEach(t=>{if(!t.alive)return;if(t.en<10){t.enT+=dt*(S0.sit?SIT_MUL:1)*(1+AT.en*atV(t,'wis'));if(t.enT>=EN_REGEN){t.enT-=EN_REGEN;t.en=Math.min(10,t.en+1);}}else t.enT=0;{const v=atV(t,'vit');if(v){t.rgT=(t.rgT||0)+dt;if(t.rgT>=AT.regenT){t.rgT-=AT.regenT;if(t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+Math.max(1,Math.round(t.mh*AT.regen*v)))}}}});   /* 每位角色各自回能量；★ 體魄自然回血 */
- S0.ens.forEach(e=>{if(e.hp>0&&(e.awake||dist(e.x,e.y,S0.x,S0.y)<900)){if(S0.bt&&!S0.bt.ens.includes(e))return;curE=e;{const ti=S0.bt?eTarget(e):S0.ai;if(ti===S0.ai)eAI(e,dt);else withActor(ti,()=>eAI(e,dt))}curE=null;const B=S0.bt;if(B)btClamp(B,e,14);}});
+ S0.ens.forEach(e=>{if(S0.mp===2)return;if(e.hp>0&&(e.awake||(S0.mp?mpNearI(e,900)>=0:dist(e.x,e.y,S0.x,S0.y)<900))){if(S0.bt&&!S0.bt.ens.includes(e))return;curE=e;{const ti=S0.bt?eTarget(e):(S0.mp?Math.max(0,mpNearI(e,1e9)):S0.ai);if(ti===S0.ai)eAI(e,dt);else withActor(ti,()=>eAI(e,dt))}curE=null;const B=S0.bt;if(B)btClamp(B,e,14);}});
  btTick(dt,ix,iy);
  S0.ens=S0.ens.filter(e=>e.hp>0||e===S0.boss);
  // 投射物
@@ -4317,7 +4450,7 @@ function lockClick(ev){if(!S0||paused||INB())return;if(ev.pointerType==='mouse'&
  if(!b)return;const cont=LOCK===b&&n-LOCK_T<1200;LOCK_T=n;if(cont)return;   /* 連續點著同一隻打(1.2 秒內)不算「再點一次」，鎖定不會閃來閃去 */
  if(LOCK===b){LOCK=null;addTxt(b.x,b.y-b.d.h-30,'解除鎖定','#ccc')}else{LOCK=b;addTxt(b.x,b.y-b.d.h-30,'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}}}
 function kbOk(e){return !!(e&&e.hp>0&&!e.boss&&!e.hidden&&!e.hidden2&&!e.vault&&!e.mimV&&e.ty!=='mimic'&&e.ty!=='sapling'&&e.ty!=='tree'&&!e.planting)}
-function kbWant(B,e){if(!S0||S0.tut||window._mzKbOff||inVault(S0.y))return false;if(e.boss)return true;return B.ens.some(kbOk)}
+function kbWant(B,e){if(!S0||S0.tut||S0.mp||window._mzKbOff||inVault(S0.y))return false;if(e.boss)return true;return B.ens.some(kbOk)}
 function kbMkQ(multi,fixed){if(fixed)return fixed;const q=nextQ();let o=q[1].map((t,i)=>({t:String(t),c:multi?(i!==q[2]?1:0):(i===q[2]?1:0)}));
  if(!multi&&o.length>3&&Math.random()<.4){const w=o.filter(x=>!x.c);o.splice(o.indexOf(w[Math.floor(Math.random()*w.length)]),1)}
  return {q:multi?'下面哪些「不是」這一題的答案？　'+q[0]:q[0],o,n:o.filter(x=>x.c).length,multi:multi?1:0,src:q}}
@@ -4395,7 +4528,7 @@ function mzRespTick(){if(!S0.rsq||!S0.rsq.length||S0.tut||(S0.boss&&!S0.bossDone
 /* ★ v5.716.0 老師 12-11「每個森林迷宮進入後開始倒數 10 分鐘，顯示在右上角小地圖旁；計時旁有暫停鈕(停止倒數)或存檔暫時離開」
    BOSS 戰中倒數暫停(打 BOSS 不會被時間打斷)；剩 1 分鐘、30 秒提醒，最後 10 秒每秒嗶；歸零＝帶著已拿到的獎勵結束探索(同「結束探索」，沒開的寶箱放棄)。存檔離開會記住剩下的時間。 */
 const MZ_TL=1200;   /* ★ v5.733.0(暫定) 老師 12-11 晚「迷宮探索時間上限改成 20 分鐘」 ｜ ★ v5.719.0 10 分鐘 → 12 分鐘 */
-function mzClockOn(){return !!(S0&&!S0.tut&&!S0.won&&!S0.dead&&!S0.ended)}
+function mzClockOn(){return !!(S0&&!S0.tut&&!S0.won&&!S0.dead&&!S0.ended&&S0.mp!==2)}   /* 連線局：倒數只在隊長那台算，隊友那台跟著隊長的時間 */
 function mzClock(dt){if(!mzClockOn())return;if(S0.tl==null)S0.tl=MZ_TL;if(S0.boss&&!S0.bossDone)return;const o=S0.tl;S0.tl=Math.max(0,o-dt);
  if(o>60&&S0.tl<=60){toast('⏳ 只剩 1 分鐘！秘林的霧越來越濃了…',2600);try{advSfx('sfx-quiz-wrong',.45)}catch(e){}}if(o>30&&S0.tl<=30)toast('⏳ 剩 30 秒！',2000);
  if(S0.tl<=10&&S0.tl>0&&Math.ceil(S0.tl)<Math.ceil(o))mzBeep(S0.tl<=3);if(S0.tl<=0&&o>0)mzTimeUp()}
@@ -4445,7 +4578,7 @@ function mzStars(kind){if(kind==='dead')return 1;if(kind==='clear')return S0.tea
 function mzStarSnd(i,last){if(!sndOn)return;try{const a=acx(),t=a.currentTime+.01,f=[660,784,988][i]||660;[f,last?f*1.5:0].forEach((q,k)=>{if(!q)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=q;g.gain.setValueAtTime(.0001,t+k*.12);g.gain.exponentialRampToValueAtTime(.14,t+k*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+k*.12+.5);o.connect(g);g.connect(a.destination);o.start(t+k*.12);o.stop(t+k*.12+.55)})}catch(e){}}
 function mzLog(kind,st){try{const k='mzlog_'+svKey().slice(7),a=JSON.parse(localStorage.getItem(k)||'[]');   /* 結算紀錄備查(本機只留最近 20 筆，小小的數字，不放圖)；正式獎勵另有雲端領取記號＋活動紀錄 */
  a.unshift({ts:Date.now(),kind,st,mode:PAY?'pay':FREE?'free':'trial',code:S0.code||'',tree:S0.tree||'',prog:mzProg(),t:Math.round(S0.t0),tl:Math.round(S0.tl||0),kills:S0.kills,opened:S0.opened,q:S0.qOk+'/'+S0.qAll,brk:Object.keys(S0.brkG||{}).length,run:(RUN&&RUN.id)||'',F:FREE?null:formalF()});localStorage.setItem(k,JSON.stringify(a.slice(0,20)))}catch(e){}}
-function mzResult(kind){mzxClean();const C=MZR[kind]||MZR.end,half=C[4],st=mzStars(kind);if(kind==='clear'&&!S0.tut&&!S0._cb){S0._cb=1;S0.F.kc+=KC_CLEAR[st>=3?1:0]}   /* ★ 12-12 通關獎金 */mzLog(kind,st);try{advSfx(C[1]==='w'?'sfx-level-up':'sfx-quiz-wrong',.6,300)}catch(e){}
+function mzResult(kind){mzxClean();const C=MZR[kind]||MZR.end,half=C[4],st=mzStars(kind);if(kind==='clear'&&!S0.tut&&!S0._cb){S0._cb=1;S0.F.kc+=KC_CLEAR[st>=3?1:0]}   /* ★ 12-12 通關獎金 */mzLog(kind,st);let whTxt='';try{whTxt=whRunEnd(kind,half)}catch(e){console.error(e)}try{advSfx(C[1]==='w'?'sfx-level-up':'sfx-quiz-wrong',.6,300)}catch(e){}
  const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60),cell=(ic,n,v)=>`<div class="mzrC"><span>${ic}</span><small>${n}</small><b>${v}</b></div>`;
  const grid=[cell('🗺️','探索度',mzProg()+'%'),cell('⏱','用時',m+':'+String(s).padStart(2,'0')),cell('⏳','剩下時間',kind==='time'?'0:00':mzClockTxt().replace('⏳ ','').replace('⏱ ','')),cell('👾','打倒敵人',S0.kills),
   cell('📦','開了寶箱',S0.opened),cell('❓','答對題目',S0.qOk+' / '+S0.qAll),cell('🌿','打破草木',Object.keys(S0.brkG||{}).length),cell('🍃','剩下竹葉幣',S0.coins)].join('');
@@ -4454,10 +4587,10 @@ function mzResult(kind){mzxClean();const C=MZR[kind]||MZR.end,half=C[4],st=mzSta
  const rwT=FREE?'🎁 這趟拿到的獎勵<small>（🧪 試玩體驗版：不會發放）</small>':half?'🎁 正式獎勵<small>（努力的成果保留一半）</small>':'🎁 正式獎勵<small>（一局結束時一次入帳）</small>';
  const note=kind==='clear'?`<p class="mzrN">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。':''}第二層「溪谷茶園」快要開放了，敬請期待！</p>`:'';
  showModal(`<div class="mzr k${C[1]}"><div class="mzrT">${C[0]}</div><div class="mzrSt">${[0,1,2].map(i=>`<i class="${i<st?'on':''}" style="animation-delay:${.3+i*.35}s">★</i>`).join('')}</div><p class="mzrSub">${C[2]}</p><div class="mzrTm">${team}</div>`+
-  `<div class="mzrG"><div class="mzrB"><h3>📜 這趟的紀錄</h3><div class="mzrCs">${grid}</div><div class="mzrX">${ex}</div></div><div class="mzrB"><h3>${rwT}</h3>${PAY?'<div id="payBox"></div>':rewardTable(half)+((S0.gearBag||[]).length?'<div class="mzrX">🎒 撿到的裝備：'+S0.gearBag.map(g=>esc((g.rn||'')+'・'+g.n)).join('、')+'</div>':'')}${note}</div></div>`+
+  `<div class="mzrG"><div class="mzrB"><h3>📜 這趟的紀錄</h3><div class="mzrCs">${grid}</div><div class="mzrX">${ex}</div></div><div class="mzrB"><h3>${rwT}</h3>${PAY?'<div id="payBox"></div>':rewardTable(half)+((S0.gearBag||[]).length?'<div class="mzrX">🎒 撿到的裝備：'+S0.gearBag.map(g=>esc((g.rn||'')+'・'+g.n)).join('、')+'</div>':'')+whTxt}${note}</div></div>`+
   `<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">${C[3]}</button></div></div>`,false);$('mbox').classList.add('mzrBox');
  for(let i=0;i<st;i++)setTimeout(()=>mzStarSnd(i,i===st-1&&st===3),300+i*350);
- $('mOk').onclick=title;if($('mX'))$('mX').onclick=()=>{try{(mzxClean(),BR.close())}catch(e){}};gearPickThen(half,'payBox')}
+ $('mOk').onclick=()=>{TEA_NEXT=1;title()};if($('mX'))$('mX').onclick=()=>{try{(mzxClean(),BR.close())}catch(e){}};gearPickThen(half,'payBox')}
 const NAT_SH=(()=>{const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d'),gd=g.createRadialGradient(32,16,2,32,16,31);gd.addColorStop(0,'rgba(10,25,10,.55)');gd.addColorStop(1,'rgba(10,25,10,0)');g.fillStyle=gd;g.fillRect(0,0,64,32);return c})();
 const AO_N=(()=>{const c=document.createElement('canvas');c.width=48;c.height=22;const g=c.getContext('2d'),gd=g.createLinearGradient(0,0,0,22);gd.addColorStop(0,'rgba(8,30,8,.42)');gd.addColorStop(1,'rgba(8,30,8,0)');g.fillStyle=gd;g.fillRect(0,0,48,22);return c})();
 const AO_S=(()=>{const c=document.createElement('canvas');c.width=48;c.height=14;const g=c.getContext('2d'),gd=g.createLinearGradient(0,14,0,0);gd.addColorStop(0,'rgba(8,30,8,.3)');gd.addColorStop(1,'rgba(8,30,8,0)');g.fillStyle=gd;g.fillRect(0,0,48,14);return c})();
@@ -4975,7 +5108,7 @@ function drawMini(){const c=$('mini');if(!L||!S0)return;if(hero().st.blind){cons
 /* ===== HUD ===== */
 const portC={};
 function portrait(k,c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const im=oImg('h_'+k+'_walk');if(!im)return;g.drawImage(im,10,0,76,64,0,0,c.width,c.width*64/76)}
-function buildTeamHud(){const el=$('team');el.innerHTML='';S0.team.forEach((t,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<canvas width="88" height="88"></canvas><b class="tn${t.d.n.length>=5?' lg':''}">${t.d.n}<small class="tlv"></small></b><span class="k">${i+1}</span><div class="hb"><i></i></div><div class="eb"><i></i></div><div class="cdv"></div>`;portrait(t.k,d.firstChild);let lp=null;const lpX=()=>{if(lp){clearTimeout(lp);lp=null}};d.addEventListener('pointerdown',e=>{e.stopPropagation();if(paused)return;lpX();lp=setTimeout(()=>{lp=null;d._lp=1;teamInfo(i)},550)});d.addEventListener('pointerup',e=>{e.stopPropagation();const w=!!lp;lpX();if(d._lp){d._lp=0;return}if(w&&!paused)switchTo(i)});d.addEventListener('pointerleave',lpX);d.addEventListener('pointercancel',lpX);d.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(d)});
+function buildTeamHud(){const el=$('team');el.innerHTML='';S0.team.forEach((t,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<canvas width="88" height="88"></canvas><b class="tn${t.d.n.length>=5?' lg':''}">${t.d.n}<small class="tlv"></small></b><span class="k">${(S0.mp&&t.seat)?t.seat+"P":i+1}</span><div class="hb"><i></i></div><div class="eb"><i></i></div><div class="cdv"></div>`;portrait(t.k,d.firstChild);let lp=null;const lpX=()=>{if(lp){clearTimeout(lp);lp=null}};d.addEventListener('pointerdown',e=>{e.stopPropagation();if(paused)return;lpX();lp=setTimeout(()=>{lp=null;d._lp=1;teamInfo(i)},550)});d.addEventListener('pointerup',e=>{e.stopPropagation();const w=!!lp;lpX();if(d._lp){d._lp=0;return}if(w&&!paused)switchTo(i)});d.addEventListener('pointerleave',lpX);d.addEventListener('pointercancel',lpX);d.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(d)});
  const en=$('en');en.innerHTML='';for(let i=0;i<10;i++)en.appendChild(document.createElement('b'))}
 /* 技能圖示:[圖示, 類型] 類型決定按鍵顏色(傷害紅、控制紫、治療綠、增益金、防護藍、被動灰) */
 const SKIC={'迅雷連斬':['⚡','atk'],'刀背擊':['🗡️','ctrl'],'劍神連斬':['⚔️','atk'],'三分投射':['🏀','atk'],'運球':['🔁','buff'],'絕殺灌籃':['💥','atk'],
@@ -5026,7 +5159,7 @@ function b64(u8){let s='';for(let i=0;i<u8.length;i+=4096)s+=String.fromCharCode
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function svPlain(o,skip){const r={};for(const k in o){if(skip.includes(k))continue;const v=o[k];if(typeof v==='function')continue;try{const j=JSON.stringify(v);if(j!==undefined&&j.length<20000)r[k]=v}catch(e){}}return r}
 function mzProg(){if(!L||!L.rooms)return 0;const rs=L.rooms.filter(m=>m.kind!=='vault');return Math.round(100*rs.filter(m=>m.seen).length/Math.max(1,rs.length))}
-function mzCanSave(){return !!(S0&&L&&!S0.tut&&!S0.dead&&!S0.won&&!S0.bt&&!S0.boss&&!S0.bossDone&&!S0.ended)}
+function mzCanSave(){return !!(S0&&L&&!S0.mp&&!S0.tut&&!S0.dead&&!S0.won&&!S0.bt&&!S0.boss&&!S0.bossDone&&!S0.ended)}
 function mzSnap(){if(!mzCanSave())return null;try{psSave(hero())}catch(e){}
  const S=svPlain(S0,['ens','proj','tele','fx','txt','sched','pets','killT','bt','boss','trail','team','en']);
  return {v:SV_VER,ts:Date.now(),seed:L.seed,dim:L.dim||[7,5],scv:L.scv||0,scs:L.rooms.map(m=>m.sc||0),t:b64(L.t),e:b64(L.e),objs:L.objs.map(o=>{const r=svPlain(o,['to']);if(o.to)r.to=L.objs.indexOf(o.to);return r}),seen:L.rooms.map(m=>m.seen?1:0),gi:L.gi||[],lv:L.vault||null,
@@ -5050,11 +5183,11 @@ function svAgo(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));return 
 function mzResumeAsk(sv){showModal(`<h2>⏸ 上次的探險還沒結束</h2><p class="cheer">${sv.lead||''}的隊伍還在秘林裡！（探索度 <b>${sv.prog||0}%</b>${sv.S&&sv.S.tl!=null?'，倒數還剩 <b>'+Math.floor(Math.ceil(sv.S.tl)/60)+':'+String(Math.ceil(sv.S.tl)%60).padStart(2,'0')+'</b>':''}，${svAgo(sv.ts)}存的）</p><p style="font-size:14px">可以回到存檔的位置繼續探險，或是現在就結束這場探索、帶著目前拿到的獎勵離開。</p><div class="ch"><button id="rsC">▶ 繼續探險</button><button id="rsE">🏁 結束探索並結算</button></div>`,false);
  const go=end=>{if(!go._ok){go._ok=1;$('load').style.display='flex';$('load').textContent='英雄準備中…';heroLoad((sv.g&&sv.g.teamK)||[]).then(()=>{$('load').style.display='none';go(end)});return}try{mzRestore(sv)}catch(err){console.error(err);mzClearSave();toast('存檔讀不到，重新開始一局吧！',2600);title();return}if(end){mzEndConfirm(1);return}closeModal();toast('歡迎回來！繼續探險吧！',2200)};
  $('rsC').onclick=()=>go(0);$('rsE').onclick=()=>go(1)}
-function mzSaveExit(){if(!S0||S0.dead||S0.won||paused)return;if(S0.bt){toast('戰鬥中不能存檔，打完或逃出戰鬥圈再存！',2200);return}if(S0.boss&&!S0.bossDone){toast('BOSS 戰中不能存檔！',2000);return}
+function mzSaveExit(){if(!S0||S0.dead||S0.won||paused)return;if(S0.mp){toast('連線中不能存檔',1800);return}if(S0.bt){toast('戰鬥中不能存檔，打完或逃出戰鬥圈再存！',2200);return}if(S0.boss&&!S0.bossDone){toast('BOSS 戰中不能存檔！',2000);return}
  if(!mzSave()){toast('現在不能存檔');return}
  showModal(`<h2>💾 已經存檔</h2><p class="cheer">探索度 ${mzProg()}%。下次進「木柵秘林迷宮」就可以從這裡繼續！</p><div class="row">${BR?'<button class="mb pri" id="svX">↩ 回到冒險關卡</button>':''}<button class="mb" id="svT">回到迷宮標題</button><button class="mb" id="svK">繼續玩</button></div>`,false);
  if($('svX'))$('svX').onclick=()=>{mzSave(1);try{(mzxClean(),BR.close())}catch(e){}};$('svT').onclick=()=>{mzSave(1);mzxClean();S0=null;title()};$('svK').onclick=closeModal}
-function mzEndConfirm(fromResume){if(!S0||S0.dead||S0.won)return;
+function mzEndConfirm(fromResume){if(!S0||S0.dead||S0.won)return;if(S0.mp){toast('連線中不能自己結束探索；要離開請開選單按「離開這場連線」',2600);return}
  showModal(`<h2>🏁 結束這場迷宮探索？</h2><p class="cheer">目前探索度 ${mzProg()}%。</p><p style="font-size:14px;color:#a33">⚠ 結束後，<b>還沒打開的寶箱全部放棄</b>，直接帶著現在拿到的獎勵離開這一關（不會再回來）。</p><div class="ch"><button id="enY">✅ 確定結束，帶獎勵離開</button><button id="enN">${fromResume?'↩ 不要，繼續探險':'↩ 再想想，繼續探險'}</button></div>`,false);
  $('enY').onclick=mzEndRun;$('enN').onclick=()=>{closeModal();if(fromResume)toast('歡迎回來！繼續探險吧！',2000)}}
 function mzEndRun(kind){kind=kind==='time'?'time':'end';if(!S0||S0._resShown)return;S0._resShown=1;S0.ended=1;S0.won=1;mzClearSave();const t=$('mzTU');if(t)t.remove();mzResult(kind)}
@@ -5074,8 +5207,8 @@ window.addEventListener('error',e=>{try{MZX_ERR.push(String(e.message||'').slice
 window.addEventListener('unhandledrejection',e=>{try{MZX_ERR.push('P:'+String(e.reason&&e.reason.message||e.reason||'').slice(0,80));if(MZX_ERR.length>8)MZX_ERR.shift()}catch(_){}});
 window.addEventListener('pagehide',()=>{try{let h='nav';try{if(parent&&parent!==window){const ov=parent.document.getElementById('mz-overlay');h=ov?'nav':'closed';let f=0;try{f=+parent.sessionStorage.getItem('lxps_intentional_reload')||0}catch(e){}if(ov&&f&&Date.now()-f<15000)h='reload'}}catch(e){}mzxNote('hide',h)}catch(e){}});
 let svSkip=0;
-function title(){try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(e){}try{if(S0&&!S0.tut&&!S0.dead&&!S0.won&&!S0.ended&&!title._ok){mzxNote('ttl',String(new Error().stack||'').split('\n').slice(2,6).map(s=>s.trim().replace(/https?:\/\/[^ )]*\//,'')).join(' < ').slice(0,300));const s=localStorage.getItem('mzAlive');if(s){const o=JSON.parse(s);o.why='迷宮自己回到標題';o.found=Date.now();mzxPush(o)}}title._ok=0;mzxClean()}catch(e){}if(!S0&&!svSkip){const sv=mzLoadSave();if(sv){svSkip=1;mzResumeAsk(sv);return}}svSkip=1;if(TUTL)tutRestore();if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
- if(!tutDone())return tutIntro();
+function title(){try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(e){}try{if(S0&&!S0.tut&&!S0.dead&&!S0.won&&!S0.ended&&!title._ok){mzxNote('ttl',String(new Error().stack||'').split('\n').slice(2,6).map(s=>s.trim().replace(/https?:\/\/[^ )]*\//,'')).join(' < ').slice(0,300));const s=localStorage.getItem('mzAlive');if(s){const o=JSON.parse(s);o.why='迷宮自己回到標題';o.found=Date.now();mzxPush(o)}}title._ok=0;mzxClean()}catch(e){}if(!S0&&!svSkip){const sv=mzLoadSave();if(sv){svSkip=1;mzResumeAsk(sv);return}}svSkip=1;if(TUTL)tutRestore();if(MZT_ON&&TEA_NEXT&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search)){TEA_NEXT=0;if(S0){planted=null;grown=null}S0=null;try{$('modal').style.display='none';$('boss').style.display='none'}catch(e){}loadOwn();fixTeam();window.__mzTea.open(()=>title());return}if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
+ if(!tutDone()&&!/[?&]mp=1(&|$)/.test(location.search))return tutIntro();   /* ★ 連線 B-1：帶 ?mp=1 進來不自動播開場劇情和新手教學(連線首頁會蓋在上面) */
  loadOwn();fixTeam();const subs=Object.keys(QDB);const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));seedInv=seedsGet();if(planted&&!planted.map&&!planted.used&&!(seedInv[planted.ring-1]>0))planted=null;
  const st=seedSel,seedOk=!st||seedInv[st-1]>0||(planted&&planted.used&&planted.ring===st);if(!seedOk){seedSel=0;planted=null}
  if(planted&&planted.map)seedSel=0;
@@ -5094,8 +5227,8 @@ function title(){try{const t=document.getElementById('evtTag');if(t)t.style.disp
  <div class="ch"><button id="tA">🛡 輔助模式：${assist?'開':'關'}（敵人變慢、受傷變少）</button></div></div>
  <div class="plR"><div class="scene${lockd?' grown':''}" id="scn"><img class="bg" src="img/plant_bg.webp" alt="" onerror="this.style.visibility='hidden'"><img class="spr" src="img/plant_sprout.webp" alt="" onerror="this.remove()"><img class="tree" src="img/${lockd&&treeRes==='banyan'?'plant_tree_banyan':'plant_tree'}.webp" alt="" onerror="this.remove()"><div class="slot" id="slot">${planted&&!planted.map?'<span class="sdS">🌱</span>':planted&&planted.map?'<span class="sdS">📜</span>':'<img class="sdS" src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')">'}</div><div class="glow"></div><div class="scnT">${lockd?'✨ '+(treeOK(treeRes)?TREES[treeRes].e+' '+TREES[treeRes].n+'長大了，':'')+'迷宮入口長出來了！':'把種子種進發光的空格'}</div></div>
  <div class="pvw"><div class="prev">${prevHtml(sub)}</div><div class="mlist">${mobHtml()}</div></div>
- <div class="row">${BR?'<button class="mb" id="tX">↩ 回到冒險</button>':''}<button class="mb" id="tH">📖 冒險小教室／操作說明</button><button class="mb pri" id="tS">${lockd?'⚔ 開始探索':'🌱 種下種子'}</button></div><p style="font-size:12px;color:#668;margin:4px 0 0">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。平板橫著拿更好玩！':FREE?'🧪 '+(GUEST?'免登入':'試玩')+'體驗版：★～★★★ 種子隨你選、不會用掉，可以一直挑戰不同難度；這裡拿到的任何獎勵都不會發放到你的帳號。':'試玩版：獎勵不會真的放進帳號。'}</p></div></div>`,false);$('mbox').classList.add('wide');
- $('tF').onclick=()=>formation(title);
+ <div class="row">${BR?'<button class="mb" id="tX">↩ 回到冒險</button>':''}${MZT_ON?'<button class="mb" id="tW">🍵 回冒險者茶館</button>':''}<button class="mb" id="tH">📖 冒險小教室／操作說明</button><button class="mb pri" id="tS">${lockd?'⚔ 開始探索':'🌱 種下種子'}</button></div><p style="font-size:12px;color:#668;margin:4px 0 0">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。平板橫著拿更好玩！':FREE?'🧪 '+(GUEST?'免登入':'試玩')+'體驗版：★～★★★ 種子隨你選、不會用掉，可以一直挑戰不同難度；這裡拿到的任何獎勵都不會發放到你的帳號。':'試玩版：獎勵不會真的放進帳號。'}</p></div></div>`,false);$('mbox').classList.add('wide');
+ $('tF').onclick=()=>formation(title);if($('tW'))$('tW').onclick=()=>{TEA_NEXT=1;closeModal();title()};
  if($('pTree'))$('pTree').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='tut')return tutAsk();treeSel=b.dataset.v;try{localStorage.setItem('mzrg_tree',treeSel)}catch(e){}title()});
  $('pSub').querySelectorAll('button').forEach(b=>b.onclick=()=>{subject=b.dataset.v;if(planted&&!planted.map)planted.sub=subject;saveOpt();title()});
  $('seedl').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;seedSel=n;planted=n?{ring:n,sub:subject,puz:PK[0],rew:RK[0]}:null;title()});
@@ -5104,7 +5237,7 @@ function title(){try{const t=document.getElementById('evtTag');if(t)t.style.disp
  $('codeB').onclick=()=>{const s=parseCode($('codeIn').value);if(!s){$('codeIn').style.borderColor='#b3261e';$('codeIn').value='';$('codeIn').placeholder='種子碼格式不對，再看一次';return}planted=Object.assign({idx:-2},s);seedSel=0;title()};
  $('tA').onclick=()=>{assist=!assist;saveOpt();title()};$('tH').onclick=()=>guide(title,0);
  const plantNow=()=>{if(planted&&!planted.map&&!planted.used){const st=planted.ring;if(PAY){let ok=false;try{ok=BR.useSeed(st)}catch(e){}if(!ok){toast('背包裡沒有這種種子了',2200);planted=null;seedSel=0;return title()}}else{seedInv=seedsGet();if(!(seedInv[st-1]>0)){planted=null;seedSel=0;return title()}seedInv[st-1]--;seedsSet(seedInv)}planted.map=0;planted.used=1}treeRes=planted&&planted.map&&treeOK(planted.tree)?planted.tree:treeSel==='rand'?['bamboo','banyan'][Math.floor(Math.random()*2)]:treeOK(treeSel)?treeSel:'bamboo';if(planted&&!planted.map)planted.tree=treeRes;grown={ring:planted?planted.ring:0};{const ti=document.querySelector('#scn .tree');if(ti&&treeRes==='banyan')ti.style.filter='hue-rotate(-28deg) saturate(1.35) brightness(.88)'}plantAnim(title)};
- const startGo=()=>{fixTeam();if(!teamK.length||!teamK.every(canUse)){toast('先選至少 1 位已擁有、已開放的英雄',2400);return title()}grown=null;go()};$('tS').onclick=()=>grown?formation(startGo):plantNow();const go=()=>{if(!go._ok){go._ok=1;$('load').style.display='flex';$('load').textContent='英雄準備中…';heroLoad(teamK).then(()=>{$('load').style.display='none';go();go._ok=0});return}newRun();runBegin();buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k);mzVoicePre(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};const pb=()=>pickBlessing(1,()=>{toast('找到知識石碑、拿鑰匙、打倒 BOSS！',2600)},'出發前：選一個祝福');let seen=0;try{seen=localStorage.getItem('mzrg_tut')==='1'}catch(e){}if(seen)pb();else tutorial(pb)}}
+ const startGo=()=>{fixTeam();if(!teamK.length||!teamK.every(canUse)){toast('先選至少 1 位已擁有、已開放的英雄',2400);return title()}grown=null;go()};$('tS').onclick=()=>grown?formation(startGo):plantNow();const go=()=>{if(!go._ok){go._ok=1;$('load').style.display='flex';$('load').textContent='英雄準備中…';heroLoad(teamK).then(()=>{$('load').style.display='none';go();go._ok=0});return}newRun();runBegin();whRunStart();teaRunStart();buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k);mzVoicePre(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};const pb=()=>pickBlessing(1,()=>{toast('找到知識石碑、拿鑰匙、打倒 BOSS！',2600)},'出發前：選一個祝福');let seen=0;try{seen=localStorage.getItem('mzrg_tut')==='1'}catch(e){}if(seen)pb();else tutorial(pb)}}
 /* ===== ★ 12-08 老師：種種子畫面的獎勵即時預覽 ===== */
 /* ★ 12-12 老師「獎勵預覽的內容要寫最好的東西，知識幣也要大幅提高(最初階的BOSS獎金3000起)。這裡主要是來賺知識幣和裝備的」
    知識幣建議值(都還要乘種子倍率 ×1／×1.5／×2、隨機樹 ×1.1；每天前 3 局全拿、之後一半是主遊戲原本的規則)：
@@ -5492,7 +5625,7 @@ function rewardTable(half){const F=S0.F;const m=(half?.5:1)*ringRw();const tq=rw
  return `<table class="rw">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')||'<tr><td>（這局沒有拿到正式獎勵）</td></tr>'}</table>`}
 function stats(){const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60);return `<table class="rw">${planted?`<tr><td>種下的種子</td><td>${seedTxt(planted)}</td></tr>`:''}<tr><td>這張地圖的種子碼</td><td>${planted?S0.code:seedCode({sub:subject,puz:S0.puz,rew:'kc',ring:1},S0.mapSeed)}</td></tr>${S0.gotSeeds.length?`<tr><td>得到新種子</td><td>${S0.gotSeeds.map(st=>'秘林種子 '+'★'.repeat(st)).join('、')}</td></tr>`:''}<tr><td>用時</td><td>${m} 分 ${s} 秒</td></tr><tr><td>打倒敵人</td><td>${S0.kills}</td></tr><tr><td>開了寶箱</td><td>${S0.opened}</td></tr><tr><td>答題</td><td>${S0.qOk} / ${S0.qAll} 題答對</td></tr><tr><td>剩下竹葉幣</td><td>${S0.coins}</td></tr><tr><td>祝福</td><td>${blList().join('、')||'—'}</td></tr></table>`}
 let winAnim=null;
-function victory(){if(S0&&S0.tut)return tutEnd();mztBossWin();const h=hero();advSfx('sfx-level-up',.7,400);
+function victory(){if(S0&&S0.tut)return tutEnd();if(S0&&S0.mp){S0.won=1;S0.bossDone=1;window.__mzMP.eng.over(1);return}   /* ★ 連線 B-3：連線局過關每台看到同一個畫面；獎勵分配還沒做，先不發自選卷 */mztBossWin();const h=hero();advSfx('sfx-level-up',.7,400);
  showModal(`<h2 style="text-align:center">🏆 勝利！</h2><div class="winfx"><img src="../fx/ui/%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.webp" alt=""><canvas id="winc" width="360" height="360"></canvas></div><p class="cheer">${h.d.n}打倒了${BN()}！你們好厲害！</p><div class="row"><button class="mb pri" id="mOk">去營地休息</button></div>`,false);
  const c=$('winc'),g=c.getContext('2d');let t0=performance.now();const sw=HWIN.has(h.k),wid='h_'+h.k+'_win';if(sw&&!IMG[wid])heroLoad([h.k]);
  cancelAnimationFrame(winAnim);(function an(){if(!c.isConnected)return;winAnim=requestAnimationFrame(an);const t=(performance.now()-t0)/1000;g.clearRect(0,0,360,360);g.fillStyle='rgba(255,213,74,.25)';g.beginPath();g.arc(180,200,140+Math.sin(t*2)*6,0,7);g.fill();
@@ -5531,10 +5664,130 @@ document.addEventListener('visibilitychange',()=>{try{if(document.hidden){try{st
 buildTiles();
 $('svB').addEventListener('click',e=>{e.stopPropagation();mzSaveExit()});$('endB').addEventListener('click',e=>{e.stopPropagation();mzEndConfirm(0)});
 loadImgs(()=>{useAiTiles();$('load').style.display='none';mzxBoot();if(MZX_LAST)setTimeout(()=>{try{toast('⚠ 上次迷宮被中斷了（'+MZX_LAST.why+'）。進度有自動存檔，可以接著玩。',5200)}catch(e){}},900);if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');title();requestAnimationFrame(step)});
-window.__mz={kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},lockClick,mzxAlive,mzxTxt,genApply,aiTick,MAIK,eTarget,dmgEnemy,dropGI,knowPower2,KPOW,kpIntro,angelDo,hurtHero,get QDB(){return QDB},fgReset(){for(const k in SCFG)delete SCFG[k];for(const k in SCCA)delete SCCA[k]},title,bossKc,get cam(){return cam},eTarget,shopSell,gearDrop,gearEquip,sellP,get QB(){return QB},WQ,quiz,mzPuzzle,matchGame,PZ_IDS,ledgeFind,doJump,brkHv,torchNear,wadeAt,mzWaterDouse,get AMB(){return AMB},get AC(){return AC},BL,blGive,blCur,blFull,blList,pickBlessing,enterBoss,victory,roomOf,tutKb,kbSpot,btRc,CHV_KIND,chvAuto,chvKindOf:(k,sl)=>{const h={k,d:HD[k]},v=CHV_KIND[h.d[sl].n];return {tab:v||'',auto:chvAuto(h,sl)}},chvTest:(k,el,T,o)=>{if(k==='old'){chvBoom(T);advSfx('sfx-explode',[0,.45,.6,.7][T]);return}chvSnd(Object.assign({k,el:el||'light'},o||{}),T||1)},blockedP,tryMove,tAt,solid,bodyBlock,BRd,blLv,blV,blSnap,mzWalkTo,mzSnap,mzRestore,get BRP(){return BRP},get paused(){return paused},get time(){return time},genLevel,get WW(){return WW},get T(){return T},get CW(){return CW},get CH(){return CH},get blessing(){return blessing},setEvt(v){EVT=v},setPlanted(v){planted=v},mzLoCalc,mzLo,lvRw,MZLV,lvMul,lvGain,killEnemy,formation,fmFocusSet:k=>{fmFocus=k},get HD(){return HD},BLK,openChest,bossDefeated,kcRoll,get hs(){return [hitStop,shake]},get S(){return S0},get L(){return L},get cam(){return cam},camPos:()=>camPos(),newRun,genLevel,spawnEnemy,dmgEnemy,hurtHero,isBack,hero:()=>hero(),blkRate,blkRoll,reviveSkill,QB,dropGI,useQ,throwQ,spdB,cdOf,recOf,get gi(){return L.gi},SK,useSkill,useBurst,setTeam:a=>{teamK=a.slice()},get teamK(){return teamK},switchTo:(i)=>switchTo(i,1),addSt,get time(){return time},brkHit,brkBreak,killEnemy,openPause,mzSave,mzLoadSave,mzRestore,mzRespTick,mzSnap,mkMimic,qStreak,pzAllCheck,openShop,pickBlessing,quiz,closeModal,buildTeamHud,doAttack,tutStart,startBattle,enterBoss,get QDB(){return QDB},get TCW(){return [T,CW,CH]},addTxt,startChant};
+window.__mz={kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},lockClick,mzxAlive,mzxTxt,genApply,aiTick,MAIK,eTarget,dmgEnemy,dropGI,knowPower2,KPOW,kpIntro,angelDo,hurtHero,get QDB(){return QDB},fgReset(){for(const k in SCFG)delete SCFG[k];for(const k in SCCA)delete SCCA[k]},title,bossKc,get cam(){return cam},eTarget,shopSell,gearDrop,gearEquip,sellP,get QB(){return QB},WQ,quiz,mzPuzzle,matchGame,PZ_IDS,ledgeFind,doJump,brkHv,torchNear,wadeAt,mzWaterDouse,get AMB(){return AMB},get AC(){return AC},BL,blGive,blCur,blFull,blList,pickBlessing,enterBoss,victory,roomOf,tutKb,kbSpot,btRc,CHV_KIND,chvAuto,chvKindOf:(k,sl)=>{const h={k,d:HD[k]},v=CHV_KIND[h.d[sl].n];return {tab:v||'',auto:chvAuto(h,sl)}},chvTest:(k,el,T,o)=>{if(k==='old'){chvBoom(T);advSfx('sfx-explode',[0,.45,.6,.7][T]);return}chvSnd(Object.assign({k,el:el||'light'},o||{}),T||1)},blockedP,tryMove,tAt,solid,bodyBlock,BRd,blLv,blV,blSnap,mzWalkTo,mzSnap,mzRestore,get BRP(){return BRP},get paused(){return paused},genLevel,get WW(){return WW},get T(){return T},get CW(){return CW},get CH(){return CH},get blessing(){return blessing},setEvt(v){EVT=v},setPlanted(v){planted=v},mzLoCalc,mzLo,lvRw,MZLV,lvMul,lvGain,killEnemy,formation,fmFocusSet:k=>{fmFocus=k},get HD(){return HD},BLK,openChest,bossDefeated,kcRoll,get hs(){return [hitStop,shake]},get S(){return S0},get L(){return L},get cam(){return cam},camPos:()=>camPos(),newRun,genLevel,spawnEnemy,dmgEnemy,hurtHero,isBack,hero:()=>hero(),blkRate,blkRoll,reviveSkill,QB,dropGI,useQ,throwQ,spdB,cdOf,recOf,get gi(){return L.gi},SK,useSkill,useBurst,setTeam:a=>{teamK=a.slice()},get teamK(){return teamK},switchTo:(i)=>switchTo(i,1),addSt,get time(){return time},brkHit,brkBreak,killEnemy,openPause,mzSave,mzLoadSave,mzRestore,mzRespTick,mzSnap,mkMimic,qStreak,pzAllCheck,openShop,pickBlessing,quiz,closeModal,buildTeamHud,doAttack,tutStart,startBattle,enterBoss,get QDB(){return QDB},get TCW(){return [T,CW,CH]},addTxt,startChant};
+/* ★ 連線 B-1(2026-12-13)接點：只有網址帶 ?mp=1 才會載入連線程式(../muzha-test/mp_core.js、mp.js)；沒帶的話單人試玩完全不受影響、不載入任何連線或登入程式。
+   start(o)：o={team:[四位英雄代號,照 1P～4P],me:我是第幾位(0～3),seed,ring}；同一個 seed 每台產生同一張地圖。newRun 會把「我」排到第 0 位，其他人照原順序。
+   B-1 同步走動；B-2(12-13)怪物和戰鬥在隊長那台算、隊友那台顯示結果，出手用 mpAct 通知，電腦隊友可以照規則切換。連線局不寫單人存檔。 */
+window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
+ owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
+ card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {k,lv:s.L,hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
+ hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get paused(){return paused},get time(){return time},
+ /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
+ start(o,done){teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];planted={idx:-2,map:o.seed,sub:subject,puz:PK[o.seed%PK.length],rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
+  try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
+  heroLoad(teamK).then(()=>{$('load').style.display='none';newRun();S0.mp=o.host?1:2;S0.ens.forEach((e,i)=>{e.oi=i});window.__mzMP.stash=S0.ens.slice();if(S0.mp===2){S0.ens.length=0;S0.rsq=[]}S0.team.forEach(t=>{t.seat=(o.seat&&o.seat[t.k])||0});
+   /* 開局卡牆：newRun 裡的 mzSpawnFix 已經處理(只看地圖，每台算出來一樣) */
+   RUN={id:null,full:false,pending:false};buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};try{closeModal()}catch(e){}paused=false;if(done)done()})},
+ /* 連線模組要動到引擎內部的地方，都集中在這裡 */
+ eng:{
+  spawn(o){const e=spawnEnemy(o.ty,o.x,o.y,o.el?1:0,o.room|0);e.oi=o.oi;e.mh=o.mh;e.hp=o.hp;e.lv=o.lv;e.afx=o.afx||undefined;e.st={};e.spdM=1;e.awake=1;e.rep=1;e.gh=hAt(o.x,o.y-4);
+   if(e.boss){S0.boss=e;const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';toast(e.d.n+'出現了！注意地上的紅色預警！',2600)}return e},
+  gone(e,killed){if(killed&&e.hp>0){try{if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3})}catch(err){}}e.hp=0;e._killed=1;if(e===S0.boss){S0.boss=null;$('boss').style.display='none'}},
+  btSet(rc,boss,gp){if(!S0.bt){S0.bt={x:(rc.x0+rc.x1)/2,y:(rc.y0+rc.y1)/2,r:Math.min(rc.x1-rc.x0,rc.y1-rc.y0)/2,rc,ens:[],esc:0,t:0,boss:!!boss};try{btExits(S0.bt)}catch(err){}S0.sit=0;try{sfx('enc')}catch(err){}
+    if(gp&&!btIn(S0.bt,S0.x,S0.y,0)){S0.x=gp.x;S0.y=gp.y;S0.gh=hAt(S0.x,S0.y-4);S0.air=0;S0.z=0;S0.roll=0;toast('隊友開打了！把你拉到戰鬥的房間',2200)}}
+   S0.bt.rc=rc;S0.bt.ens=S0.ens.filter(e=>e.hp>0)},
+  btEnd(){if(!S0.bt)return;S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');S0.oocT=time+3},
+  tele(o){o.t=0;S0.tele.push(o)},
+  act(idx,k,dx,dy){const M=window.__mzMP;M._r=1;try{withActor(idx,()=>{M._aim=(dx||dy)?{x:S0.x+dx,y:S0.y+dy}:null;if(k==='a')doAttack();else if(k==='1')useSkill('s1');else if(k==='2')useSkill('s2');else if(k==='b')useBurst()})}catch(err){console.error(err)}finally{M._r=0;M._aim=null}},
+  sw(idx){switchTo(idx,true)},txt(x,y,s,c,big){addTxt(x,y,s,c,big)},hud(){try{buildTeamHud()}catch(err){}},
+  tiles:()=>L.t,objs:()=>L.objs,projs:()=>S0.proj,gis:()=>L.gi||[],bg:()=>mpBg(),
+  /* 隊友那台：照隊長傳來「發射那一刻」的資料放一顆怪物的飛行道具，之後自己飛(age＝已經飛了幾秒) */
+  proj(o,age){o.own='e';o.dmg=0;o.o={};o.x+=o.vx*age;o.y+=o.vy*age;o.life-=age;if(o.life>0)S0.proj.push(o)},
+  gi(list){const old={};(L.gi||[]).forEach(g=>{if(g.nid)old[g.nid]=g});L.gi=list.map(q=>{const g=old[q.id]||{k:q.k,vx:0,vy:0,cd:9,t:0,nid:q.id};g.x=q.x;g.y=q.y;return g})},
+  /* 原本的隊長不見了，這台接手：把開局時留下來的怪物名單(扣掉已經打倒的)放回場上，眼前看得到的怪沿用現在的位置和血量 */
+  takeover(o){const st=window.__mzMP.stash||[],kd=new Set(o.killed||[]),reps=S0.ens.filter(e=>e.hp>0),bossR=reps.find(e=>e.boss),out=[];
+   st.forEach(e=>{if(kd.has(e.oi)){e._killed=1;return}const r=reps.find(q=>q.oi===e.oi);if(r){e.x=r.x;e.y=r.y;e.hp=Math.max(1,Math.min(e.mh,r.hp))}e.awake=0;e.state='idle';e.st=e.st||{};out.push(e)});
+   S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');if(bossR&&!o.bossDone){bossR.rep=0;out.push(bossR);S0.boss=bossR;try{bossFit(bossR)}catch(err){}}else{S0.boss=null;$('boss').style.display='none'}
+   S0.ens=out;S0.mp=1;S0.rsq=[];S0.key=Math.max(S0.key|0,o.key|0);if(o.bossDone)S0.bossDone=1;if(bossR&&!o.bossDone){S0.bossOk=1;S0.doorsClosed=1;startBattle(bossR,1)}},room:(x,y)=>{const m=roomOf(x,y);return m?m.i:0},
+  /* ===== 連線：竹葉幣、商店、祝福全隊共用，買賣一律由隊長那台判定 =====
+     shop(seat,idx,op,arg,owed)：隊長那台處理一筆要求，回傳 ok／c(錢不夠)／x(賣完了或現在用不到)／n(不行)。
+       op：b 買、s 賣(消耗品)、u 用消耗品(作用在 idx 那位英雄)、g 選祝福、r 重抽祝福。owed[seat]＝這個人買了祝福還沒選的次數。
+     買到的消耗品放進「買的人」自己那台的物品包(由那台收到 ok 後自己加)；祝福、全隊復活、點亮地圖作用於全隊，在隊長這台生效。 */
+  shop(x){const r=this.shop0(x);if(r==='ok')this.bagRe();return r},
+  /* x＝{seat 誰要求的, name 他的暱稱, op, a, b, c, owed, can(座位號)＝他能不能操作那個座位的角色} */
+  shop0(x){try{const seat=x.seat,op=x.op,arg=x.a,owed=x.owed,I=S0.inv,bag=S0.gearBag=S0.gearBag||[],TK=window.__mzMP._taker=window.__mzMP._taker||{},by=q=>S0.team.find(t=>t.seat===+q);
+    const fullMsg='f';
+    if(op==='b'){const it=openShop(null,1).find(q=>q.k===arg);if(!it)return 'n';if(it.lim)return 'x';if(arg==='bless'){blInit();if(!BL.some(q=>!blFull(q)))return 'x'}if(S0.coins<it.p)return 'c';
+      if(['small','big','energy','stamina','hint'].includes(arg)&&!(I[arg]>0)&&bagFull())return fullMsg;S0.coins-=it.p;
+      if(arg==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ '+x.name+' 買了地圖：整張小地圖都亮起來了！',2200)}else if(arg==='rev'){reviveSkill(.5);try{buildTeamHud()}catch(err){}}else if(arg==='bless')owed[seat]=(owed[seat]|0)+1;else I[arg]=(I[arg]||0)+1;return 'ok'}
+    if(op==='s'){if(String(arg).slice(0,2)==='g:'){const k=bag.findIndex(q=>q.gid===arg.slice(2));if(k<0)return 'x'+(TK[arg.slice(2)]||'');if(bag[k].lk||bag[k].hold)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;S0.coins+=gearSellP(q);mpGLog('賣出',q,seat,0);return 'ok'}
+      if(!(SELL_BUY[arg]||arg==='feather'))return 'n';if(!(I[arg]>0))return 'x';I[arg]--;S0.coins+=sellP(arg);S0.soldN=(S0.soldN|0)+1;return 'ok'}
+    if(op==='u'){const t=by(x.b||seat);if(!t||!x.can(t.seat))return 'n';if(!(I[arg]>0))return 'x';let r='n';withActor(S0.team.indexOf(t),()=>{const h=hero();if(!h||!h.alive)return;if(arg==='small')healE(h,h.mh*.3,1);else if(arg==='big')healE(h,h.mh*.6,1);else if(arg==='energy')S0.en=Math.min(10,S0.en+5);else if(arg==='stamina'){staGain(h,STA_MX,'耐力回滿！');h.st.staFree={t:10}}else return;r='ok'});if(r==='ok')I[arg]--;return r}
+    if(op==='g'){if(!(owed[seat]>0))return 'n';const b=BL.find(q=>q.id===arg);if(!b)return 'n';owed[seat]--;const add=blGive(b,1);blessing.list.push(b.n+'（'+RN[1]+'）');toast(x.name+' 選了祝福：'+b.n+'（這次 '+blS(b,add)+'，全隊一起變強）',2800);return 'ok'}
+    if(op==='r'){if(!(owed[seat]>0))return 'n';if(S0.coins<80)return 'c';S0.coins-=80;return 'ok'}
+    /* ---- 裝備：從全隊包包穿上(e)、卸下放回包包(o)、兩個角色交換(w)、丟掉(d) ---- */
+    if(op==='e'){const t=by(x.b);if(!t||!x.can(t.seat))return 'n';const k=bag.findIndex(q=>q.gid===arg);if(k<0)return 'x'+(TK[arg]||'');const q=bag[k];if(q.hold)return 'l';if(q.lk&&q.own!==seat)return 'l';t.eq=t.eq||[];
+      const j=t.eq.findIndex(z=>z.slot===q.slot),old=j>=0?t.eq[j]:null;
+      if(old&&old.lk){if(old.own!==seat)return 'l';if(x.c!=='1')return 'q';   /* 帶進來的裝備：主人按了「確定更換」才解鎖變公用 */
+        old.lk=0;old.pub=1;old.own=0;mpGLog('放棄持有變公用',old,seat,0);toast('📢 '+x.name+' 換上新裝備，「'+old.n+'」放進全隊包包變成公用，誰都可以拿去穿',3600)}
+      bag.splice(k,1);if(old){t.eq.splice(j,1);bag.push(old)}t.eq.push(q);TK[q.gid]=seat;eqRecalc(t);mpGLog('穿上',q,seat,t.seat);return 'ok'}
+    if(op==='o'){const t=by(x.b);if(!t||!x.can(t.seat))return 'n';const j=(t.eq||[]).findIndex(z=>z.gid===arg);if(j<0)return 'x'+(TK[arg]||'');if(t.eq[j].lk)return 'l';if(bagFull())return fullMsg;const q=t.eq.splice(j,1)[0];bag.push(q);eqRecalc(t);mpGLog('卸下進包包',q,seat,0);return 'ok'}
+    if(op==='w'){const a=by(x.b),b=by(x.c);if(!a||!b||a===b)return 'n';if(!x.can(a.seat)||!x.can(b.seat))return 'n';a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(z=>z.slot===arg),ib=b.eq.findIndex(z=>z.slot===arg);if(ia<0&&ib<0)return 'x';
+      if((ia>=0&&a.eq[ia].lk)||(ib>=0&&b.eq[ib].lk))return 'l';const ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib2=b.eq.findIndex(z=>z.slot===arg),gb=ib2>=0?b.eq.splice(ib2,1)[0]:null;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);if(ga)mpGLog('交換',ga,seat,b.seat);if(gb)mpGLog('交換',gb,seat,a.seat);return 'ok'}
+    if(op==='d'){const k=bag.findIndex(q=>q.gid===arg);if(k<0)return 'x'+(TK[arg]||'');if(bag[k].lk||bag[k].hold)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;mpGLog('丟掉',q,seat,0);return 'ok'}
+    return 'n'}catch(err){console.error(err);return 'n'}},
+  /* 全隊共用背包(消耗品、包包裡的裝備、每個座位身上穿的)：隊長那台整理成一段文字給大家 */
+  bagGet(){const e={};S0.team.forEach(t=>{e[t.seat]=(t.eq||[]).map(mpGEnc)});const I=S0.inv;return JSON.stringify({i:[I.small|0,I.big|0,I.energy|0,I.stamina|0,I.hint|0,I.feather|0,I.scroll||[]],g:(S0.gearBag||[]).map(mpGEnc),e})},
+  bagSet(str){let o;try{o=JSON.parse(str)}catch(err){return}if(!o||!o.i)return;const I=S0.inv;['small','big','energy','stamina','hint','feather'].forEach((k,j)=>{I[k]=o.i[j]|0});I.scroll=(o.i[6]||[]).slice();const wasLk={};gearAll().forEach(q=>{if(q.lk)wasLk[q.gid]=q.onm||''});S0.gearBag=(o.g||[]).map(mpGDec);S0.gearBag.forEach(q=>{if(q.pub&&!q.lk&&(q.gid in wasLk))toast('📢 '+(wasLk[q.gid]||'隊友')+' 換上新裝備，「'+q.n+'」放進全隊包包變成公用，誰都可以拿去穿',3600)});
+    S0.team.forEach(t=>{t.eq=((o.e||{})[t.seat]||[]).map(mpGDec);try{eqRecalc(t)}catch(err){}});this.bagRe()},
+  /* 開著的物品包／角色資訊／商店：內容變了就重畫 */
+  bagRe(){try{if($('modal').style.display!=='flex')return;const M=window.__mzMP;if(TINFO&&$('mbox').querySelector('.eqg'))teamInfo();else if(M._bagOpen&&$('mbox').querySelector('.bagT button[data-t]'))bagDraw(BAGT);else this.shopRe()}catch(err){}},
+  bagClose(msg){const M=window.__mzMP;if(M._bagOpen){M._bagOpen=0;$('modal').style.display='none';paused=false;last=performance.now();if(msg)toast(msg,2800)}},
+  /* 對帳用：全隊裝備總件數、編號清單、有沒有重複編號 */
+  gearCount(){const all=gearAll(),ids=all.map(q=>q.gid);return {n:all.length,ids:ids.slice().sort().join(','),dup:ids.filter((q,i)=>ids.indexOf(q)!==i).length,lk:all.filter(q=>q.lk).length}},
+  /* 核對：同一個編號出現兩件 ⇒ 後面那件先扣住標「待確認」(不刪)，並留紀錄 */
+  gearAudit(){const seen={};let n=0;gearAll().forEach(q=>{if(seen[q.gid]&&!q.hold){q.hold=1;n++;mpGLog('編號重複，扣住待確認',q,0,0)}seen[q.gid]=1});return n},
+  glog:()=>(window.__mzMP._glog||[]).slice(),
+  /* 隊長那台：現在的錢、地圖有沒有點亮、祝福累積 */
+  shopGet(){blInit();const s=blessing.st||{};return {coins:S0.coins|0,map:S0.mapRev?1:0,bl:Object.keys(s).filter(k=>s[k]>0).map(k=>k+':'+s[k]).join(',')}},
+  /* 隊友那台(或重新連上的隊長)：照隊長傳來的數字更新；商店開著就重畫，馬上看到最新的錢和已售出 */
+  shopSet(o){let ch=false;if(S0.coins!==o.coins){S0.coins=o.coins;ch=true}if(o.map&&!S0.mapRev){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});ch=true}
+    blInit();const cur=Object.keys(blessing.st).filter(k=>blessing.st[k]>0).map(k=>k+':'+blessing.st[k]).join(',');if(cur!==o.bl){const st={},ct={};String(o.bl||'').split(',').forEach(q=>{const a=q.split(':');if(a[0]&&+a[1]>0){st[a[0]]=+a[1];ct[a[0]]=blessing.ct[a[0]]||1}});blessing.st=st;blessing.ct=ct;blApply()}
+    if(ch)this.shopRe()},
+  /* 商店開著就重畫(錢或已售出變了) */
+  shopRe(){const M=window.__mzMP;if($('slC'))$('slC').textContent=S0.coins;if(M._shopBox&&M._shopBox.isConnected&&$('modal').style.display==='flex'&&M._shopDraw){try{M._shopDraw()}catch(err){}}},
+  over(won,tu,msg){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(msg||(won?'全隊一起過關，辛苦了！':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。'))+'</div>'+(won?mpGSum():'')+'<p style="font-size:14px;color:#7a4a00;background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0">🧪 連線測試版先不發獎勵：BOSS 寶箱、知識幣、英雄自選卷這一局都不會拿到，也不會存檔。</p><div class="row"><button class="mb pri" id="mpBk">回連線首頁</button></div>',false);$('mpBk').onclick=()=>location.reload()}}};
+/* 別台玩家的角色：這台只幫他跑出手後的計時(位置、翻滾、防禦由連線模組寫進 t.ps) */
+function mpNetTick(dt){S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);if(S0.chant){try{chantTick(dt,ctrlLocked(hero()))}catch(err){}}}
+/* 離怪物最近、還站著的隊員(連線時四個人可能不在一起，怪物要看得到每一位) */
+function mpNearI(e,r){let b=-1,bd=r;S0.team.forEach((t,i)=>{if(!t.alive||t.port)return;const p=i===S0.ai?S0:t.ps;if(!p)return;const d=dist(e.x,e.y,p.x,p.y);if(d<bd){bd=d;b=i}});return b}
+/* ===== 連線：全隊共用背包與裝備 =====
+   每件裝備帶：gid 永久編號、src 來源(哪種掉落@幾星)、own 主人座位(0＝公用)、onm 主人暱稱、lk 上鎖(帶進來的)、hold 待確認(編號有問題先扣住)。 */
+const MPR={rare:['稀有','#66ddff'],epic:['史詩','#aa66ff'],legend:['傳說','#ffaa44'],mythic:['神話','#ff5577']};
+function mpGid(){const M=window.__mzMP;M._gseq=(M._gseq|0)+1;return 'M'+Date.now().toString(36)+'-'+(M.code||'0')+'-'+M._gseq.toString(36)+Math.random().toString(36).slice(2,4)}
+function mpGEnc(q){return [q.gid,q.n,q.icon||'',q.slot,q.r,(q.fx||[]).map(e=>e.k+':'+e.v).join(','),q.own|0,q.lk?1:0,q.img||'',q.src||'',q.onm||'',q.hold?1:0,q.pub?1:0]}
+function mpGDec(a){const sl=EQ_SL.find(z=>z[0]===a[3])||[],r=MPR[a[4]]||['',''];return {gid:a[0],n:a[1],icon:a[2],slot:a[3],slotN:sl[1]||'',r:a[4],rn:r[0],color:r[1],fx:String(a[5]||'').split(',').filter(Boolean).map(q=>{const p=q.split(':');return {k:p[0],v:+p[1]}}),own:a[6]|0,lk:a[7]?1:0,img:a[8]||undefined,src:a[9]||'',onm:a[10]||'',hold:a[11]?1:0,pub:a[12]?1:0,local:1}}
+function mpGTag(q){if(!S0||!S0.mp||!q)return '';return (q.lk?' <em style="color:#b3261e;font-style:normal;font-weight:800">🔒'+esc(q.onm||(q.own+'P'))+'</em>':q.pub?' <em style="color:#2e7d32;font-style:normal">公用</em>':'')+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+' <small style="opacity:.55">#'+esc(String(q.gid).split('-').slice(1).join('-')||String(q.gid).slice(-6))+'</small>'}
+/* 過關時的裝備歸屬：穿在誰身上就歸誰；留在包包沒人穿的等「需求／放棄」分配(之後開放)。只列出來並留紀錄，這一版不寫進任何存檔 */
+function mpGSum(){try{const M=window.__mzMP,nm=s=>M.nameOf?M.nameOf(s):s+'P',rows=[];S0.team.forEach(t=>{(t.eq||[]).forEach(q=>{rows.push('<li>'+esc(q.n)+mpGTag(q)+' → <b>'+esc(nm(t.seat))+'</b>（穿在 '+esc(t.d.n)+' 身上）</li>');if(S0.mp===1)mpGLog('過關歸屬(穿在身上)',q,0,t.seat)})});
+  const bag=(S0.gearBag||[]);if(S0.mp===1)bag.forEach(q=>mpGLog('過關時留在包包(待分配)',q,0,0));if(!rows.length&&!bag.length)return '';
+  return '<div style="text-align:left;font-size:14px;margin:6px 0"><b>🛡️ 裝備歸屬</b><ul style="margin:4px 0 4px 18px;padding:0">'+rows.join('')+(bag.length?'<li>全隊包包裡還有 '+bag.length+' 件沒人穿：之後用「需求／放棄」分配</li>':'')+'</ul></div>'}catch(err){return ''}}
+/* 每一次轉手、變更留一筆(時間、做了什麼、編號、名稱、誰做的、給了誰)；連線模組會把它寫進這間房的紀錄 */
+function mpGLog(what,q,from,to){const M=window.__mzMP;M._glog=M._glog||[];const r={t:Date.now(),w:what,gid:q.gid,n:q.n,src:q.src||'',by:from|0,to:to|0};M._glog.push(r);if(M._glog.length>200)M._glog.shift();try{M.onGLog&&M.onGLog(r)}catch(err){}}
+/* 把一筆買／賣／用東西／穿脫裝備的要求送給隊長那台判定，等它回覆(cb(成功嗎,代碼))；不成功一律不扣錢、不給東西、不動裝備 */
+function mpReq(body,cb){const M=window.__mzMP;if(!M.req){toast('連線還沒準備好，等一下再試');cb(false,'n');return}
+ M.req(body,code=>{const c0=code.charAt(0),who=code.length>1&&M.nameOf?M.nameOf(+code.slice(1)):'';
+  const msg=code==='ok'||c0==='q'?'':(c0==='c'?'🍃 竹葉幣不夠了（可能隊友剛剛先花掉了）：這次沒有買成，沒有扣錢':c0==='x'?(who?'這件剛被 '+who+' 拿走了':'這個剛剛被隊友買走／用掉了（或現在用不到）：沒有扣錢'):c0==='k'?'🔒 '+(who||'隊友')+' 正在使用背包，等他關上就可以用':c0==='f'?'🎒 全隊的包包滿了（'+bagCount()+'/'+BAG_MAX+' 格）：先賣掉或丟掉一些，才能卸下或替換':c0==='l'?'🔒 這件是帶進來的裝備（上鎖中）：只有主人能穿，不能單獨卸下、賣出、丟掉或跟別人交換':code==='t'?'隊長那台沒有回應：這次沒有成功。等一下再試一次':code==='busy'?'上一筆還在處理，等一下再按':body.charAt(0)==='L'?'':'這個現在不能做（不是你能操作的角色，或東西已經不在了）');if(msg)toast(msg,3400);
+  try{cb(code==='ok',code)}catch(err){console.error(err)}})}
+/* 隊長說「買成了」之後(東西已經在全隊包包裡)：祝福要買的人自己選一個 */
+function mpGot(k,after){if(k==='bless'){pickBlessing(1,after);return}advSfx('sfx-sell-item',.6);if(k==='rev')toast('💖 倒下的隊友都救回來了！',2200);if(after)after()}
+/* 穿上／卸下／交換：送隊長判定。要換掉自己帶進來的上鎖裝備時，先跳確認(預設停在「先不要」) */
+function mpBag(a,i,sure){mpReq(a.join('~')+(sure?'~1':''),(ok,code)=>{if(ok){sfx('coin');if(TINFO)teamInfo(i);return}
+  if(code==='q'){const t=S0.team[i],nw=(S0.gearBag||[]).find(q=>q.gid===a[1]),old=nw&&(t.eq||[]).find(q=>q.slot===nw.slot);if(!nw||!old){if(TINFO)teamInfo(i);return}
+   const box=(q,tt)=>'<div class="bagR" style="border-color:'+q.color+'">'+gearIco(q,34)+'<div><b>'+tt+'：'+esc((q.rn?q.rn+'・':'')+q.n)+'</b><small>'+gearTxtM(q).map(esc).join('、')+'</small></div></div>';TINFO=0;
+   showModal('<h2>⚠️ 要換掉帶進來的裝備嗎？</h2><p>換上新裝備後，<b>「'+esc(old.n)+'」會放進全隊包包變成公用</b>，隊友可以拿走，<b>你會失去這件裝備</b>。確定要換嗎？</p>'+box(nw,'換上')+box(old,'放棄（變公用）')+'<div class="row"><button class="mb pri" id="mpNo">先不要</button><button class="mb" id="mpYes">確定更換</button></div>',false);
+   $('mpNo').onclick=()=>{closeModal();teamInfo(i)};$('mpYes').onclick=()=>{closeModal();mpBag(a,i,1);setTimeout(()=>{try{teamInfo(i)}catch(e){}},400)};try{$('mpNo').focus()}catch(e){}return}
+  if(TINFO)teamInfo(i)})}
+/* 出手前問連線模組：自己出手／隊長那台的電腦隊友出手 ⇒ 通知其他台；重播別人的出手(_r)直接放行 */
+function mpAct(k){const M=window.__mzMP;if(M._r||!M.act)return true;let dx=0,dy=0;if(!folCtx()){const ap=aimPt();if(ap){dx=Math.round(ap.x-S0.x);dy=Math.round(ap.y-S0.y)}}return M.act(k,S0.ai,folCtx(),dx,dy)!==false}
+/* 連線局：視窗開著(paused)也要讓世界繼續；自己的按鍵先清掉，角色站著不動 */
+function mpRun(){if(!S0||!S0.mp||S0.mpOver||S0.timeUp||S0.dead||S0.won)return false;for(const k in keys)keys[k]=0;joy.on=0;joy.x=0;joy.y=0;return true}
+/* 分頁被切到背景時瀏覽器不畫畫面(主迴圈停)，改由背景計時器推動「只算不畫」，怪物才不會停 */
+function mpBg(){if(!document.hidden||!S0||!S0.mp||S0.mpOver||S0.timeUp||S0.dead||S0.won||!L)return;const now=performance.now();let dt=Math.min(.1,(now-last)/1000);if(dt<.03)return;last=now;try{for(const k in keys)keys[k]=0;if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else update(dt)}catch(e){_mzErr('update',e)}}
+if(window.__mzMP.on){const ld=(s,f)=>{const e=document.createElement('script');e.src='../muzha-test/'+s;e.onload=f;document.head.appendChild(e)};addEventListener('load',()=>ld('mp_core.js',()=>ld('mp.js')))}
 /* ★ 試玩版實驗功能用的資料介面(2026-12-13):只有「試玩版(MZTEST)＋免登入(GUEST)」才提供;正式登入遊玩時 window.__mzLab 不存在。
    muzha-test/lab_codex.js(迷宮英雄圖鑑)透過這裡讀英雄資料、呼叫迷宮現成的配點／裝備函式,不另外抄一份。只列固定項目,沒有「執行任意程式」的入口。 */
-if(GUEST&&MZTEST)window.__mzLab={HD,HKEYS,CLS,ROLEN,HROLE,HFILT,ROLE_LINE,TYN,EQ_SL,AT_K,R,CHANT_SK,CH_TN,CH_TB,chTier,canUse,hStats,atStats,ptsFree,atOpen,mzHLv,mzXpHtml,heroPic,heroPos,imU,skI,mzSec,esc,toast,saveOpt,advSfx,fmAtHtml,fmAtBind,fmDraw,eqHtml,gearEquip,gearOff,gearSwap,title,bugOpen,teamInfo:i=>teamInfo(i),
+if(GUEST&&MZTEST)window.__mzLab={gx:window.__mzGearApi,HD,HKEYS,CLS,ROLEN,HROLE,HFILT,ROLE_LINE,TYN,EQ_SL,AT_K,R,CHANT_SK,CH_TN,CH_TB,chTier,canUse,hStats,atStats,ptsFree,atOpen,mzHLv,mzXpHtml,heroPic,heroPos,imU,skI,mzSec,esc,toast,saveOpt,advSfx,fmAtHtml,fmAtBind,fmDraw,eqHtml,gearEquip,gearOff,gearSwap,title,bugOpen,teamInfo:i=>teamInfo(i),
  get S0(){return S0},get teamK(){return teamK},set teamK(v){teamK=v},get leader(){return leader},set leader(v){leader=v},get TI_SL(){return TI_SL},set TI_SL(v){TI_SL=v},get fmAdd(){return fmAdd},set fmAdd(v){fmAdd=v},get paused(){return paused},set paused(v){paused=v},get fmFocus(){return fmFocus},get TINFO_I(){return TINFO_I}};
 }
 </script>
