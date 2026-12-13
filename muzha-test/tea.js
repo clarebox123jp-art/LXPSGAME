@@ -42,6 +42,11 @@ var CFG={
    {n:'小橋柱左',z:84,p:[[12.45,78.6],[13.97,78.6],[13.97,85.6],[12.55,85.6],[12.45,80]]},
    {n:'小橋柱右',z:84,p:[[20.5,74.9],[21.95,74.9],[21.95,83.5],[20.6,83.5]]}],
   water:[[16,86,37,97],[3,63,10,75]],
+  /* ★ 老師 12-14：「茶館的水流要有波光，靠近時要有流水聲。參考荒島做法。」
+     spark＝水面上的十字星光位置(底圖百分比；從白天、夜晚兩張底圖都是水的地方算出來的，不會落在石頭、荷葉、小橋上)。畫法同荒島：大部分時間暗、瞬間一閃，慢慢往旁邊漂。
+     wsrc＝會發出水聲的地方(瀑布、橋下小瀑布、池塘、溪流)；wsnd＝荒島現成的溪流環境音(不新增檔案)。離最近的水源越近越大聲，走遠就聽不到。 */
+  spark:[[18.3,85.3],[16.7,85.1],[19.1,91.6],[17.4,91.1],[22.2,86.8],[18.4,90.2],[7.3,76],[7,65.9],[18.9,87.8],[25,87.3],[17.8,83.1],[4.5,78.2],[20,88],[5.3,76.1],[23.1,88.7],[26.6,95.6],[9.4,69.2],[6.6,78.2],[20.9,92.9],[20.1,90.2],[9.3,73.1],[27.6,87.7],[16.7,83],[19.9,93.5],[10.8,72.9],[20.6,85.7],[8.2,67.2],[23.9,87.5],[10.5,76.7],[21.7,94],[17.1,89.1],[15.7,83.9],[28.7,88.7],[3.6,77.1],[25.6,96.2],[23.4,95.8],[3.5,79.1],[4,64.9],[10.3,71.3],[27,97.2],[5.6,77.7],[5.2,65],[7.1,63.8]],
+  wsrc:[[8,70],[17,84],[26,90],[6,76]],wsnd:'../minigame/audio/%E6%BA%AA%E6%B5%81.m4a',
   /* o＝這個設施「圖片本體」在底圖上的範圍(百分比 [左,上,右,下])，導覽光圈用；x,y 是玩家要站過去的互動點(不是圖片位置)，lx,ly 是名牌位置。
      ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
   spots:[
@@ -52,7 +57,9 @@ var CFG={
   /* ★ 12-14 老師：臉部大小對齊——每位角色的縮放係數和迷宮共用同一個 hScale()(在 game.html，__mzTeaApi.hScale)，這裡不另外存一套 */
   npc:{x:30,y:32.17,s:.85},   /* ★ 12-14 老師：「茶老伯的位置要在低一些貼近桌子上緣」「茶館老伯的尺寸稍微縮小 對齊英雄群的頭部尺寸」——s＝老伯相對英雄小人的倍率(原本 1.05；0.9 → 12-14 再依臉部基準 25 調成 0.85：老伯臉寬(不含斗笠)1.05 倍時約 32 → 0.85 倍約 26)。量圖：英雄小人臉寬約 27～30px、老伯臉寬(耳到耳)在 1.05 倍時約 32px → 0.9 倍時約 27px，和英雄一致。
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
-  zooR:[38.5,84,64.5,99],zoo:[['animal_bulbul',44,88],['animal_barbet',60,93],['animal_dog',56,86]]
+  zooR:[38.5,84,64.5,99],/* ★ 老師 12-14：「小動物只用台灣會在山中出現的寵物，隨機出現1隻。」每次進茶館從這份名單隨機挑 1 隻(圖是荒島現成的 minigame/img/animal_*.webp)。
+     名單：台灣獼猴、石虎、五色鳥、白頭翁、黑冠麻鷺、梅花鹿。沒放的：狗(不是山裡的野生動物)、月輪熊/綠雉/大山椒魚(圖是日本篇的動物)。 */
+  zoo:[['animal_macaque',56,87],['animal_leopardcat',56,87],['animal_barbet',60,92],['animal_bulbul',44,88],['animal_nightheron',44,89],['animal_sikadeer',57,88]]
 };
 function inR(r,x,y){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
 function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
@@ -72,10 +79,11 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaC.sit{clip-path:inset(0 0 26% 0)}'
 +'.teaAB{position:absolute;left:10px;bottom:10px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,16,50,.72);color:#fff;font-size:14px;font-weight:800;z-index:9400;pointer-events:auto;cursor:pointer;padding:0}#teaJmpB{left:72px}.teaAB i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:5px;padding:0 4px;line-height:14px}.teaAB:active{transform:scale(.93)}#teaS.sm .teaAB{width:44px;height:44px;font-size:12px;left:6px;bottom:6px}#teaS.sm #teaJmpB{left:56px}@media (hover:none){.teaAB i{display:none}}'
 +'#teaZz{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);color:#bff5c4;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;display:none}'
-+'.teaOc{position:absolute;left:0;width:100%;overflow:hidden;pointer-events:none}.teaOc>i{position:absolute;left:0;width:100%;display:block;background-size:100% 100%;background-repeat:no-repeat}#teaS.ph .teaOc{display:none}'
++'.teaOc{position:absolute;left:0;width:100%;overflow:hidden;pointer-events:none}.teaOc>i{position:absolute;left:0;width:100%;display:block;background-size:100% 100%;background-repeat:no-repeat}#teaS.ph .teaOc,#teaS.ph .teaWs{display:none}'
++'.teaWs{position:absolute;width:0;height:0;pointer-events:none;z-index:1;opacity:0;animation:teaWsT var(--d,3s) linear var(--dl,0s) infinite}.teaWs:before,.teaWs:after{content:"";position:absolute;background:#fff;border-radius:2px;box-shadow:0 0 4px #fff}.teaWs:before{left:calc(var(--s)*var(--tz,1)*-1);top:-.8px;width:calc(var(--s)*var(--tz,1)*2);height:1.6px}.teaWs:after{top:calc(var(--s)*var(--tz,1)*-.7);left:-.8px;height:calc(var(--s)*var(--tz,1)*1.4);width:1.6px}@keyframes teaWsT{0%,58%{opacity:0;transform:translateX(0) scale(.5)}70%{opacity:.95;transform:translateX(3px) scale(1.15)}82%{opacity:.25;transform:translateX(5px) scale(.8)}100%{opacity:0;transform:translateX(7px) scale(.5)}}'
 +'.teaSh{position:absolute;width:44px;height:14px;margin:-7px 0 0 -22px;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}'
 +'.teaN{position:absolute;width:96px;height:96px;margin:-90px 0 0 -48px;background:center/contain no-repeat;pointer-events:none;transform-origin:50% 94%}#teaS:not(.ph) .teaN{clip-path:inset(0 0 30% 0)}'
-+'.teaA{position:absolute;width:44px;height:44px;margin:-40px 0 0 -22px;background:center/contain no-repeat;pointer-events:none;transition:transform .15s}'
++'.teaA{position:absolute;width:44px;height:44px;margin:-40px 0 0 -22px;background:center/contain no-repeat;pointer-events:none}   /* 老師 12-14：「小動物翻頁像紙片很怪，直接切換就好」——轉向不做翻面動畫 */'
 +'.teaWk{position:absolute;width:6.2%;height:3.6%;transform:translate(-50%,-100%);border-radius:5px 5px 2px 2px;background:linear-gradient(#b98a4e,#8a5f2e);border:2px solid #5a3a18;box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none}.teaWk i{position:absolute;left:50%;top:-78%;transform:translateX(-50%);font-style:normal;font-size:20px;line-height:1}.teaWk::before,.teaWk::after{content:"";position:absolute;bottom:-38%;width:10%;height:38%;background:#5a3a18}.teaWk::before{left:8%}.teaWk::after{right:8%}#teaS.sm .teaWk i{font-size:15px}@keyframes fgShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}'
 +'.teaT{position:absolute;transform:translate(-50%,-100%);padding:5px 12px;min-height:44px;min-width:44px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:flex;align-items:center;gap:4px;font-family:inherit}'
 +'.teaT.far{opacity:.92;min-height:30px;min-width:32px;padding:2px 10px;justify-content:center;font-size:13px;border-color:rgba(242,182,50,.7)}.teaT.far::after{content:"";position:absolute;inset:-8px}'   /* ★ 老師 12-13「茶館要顯示各互動功能物件的名稱標籤」：遠的名牌也一直顯示名稱(只是小一號)，靠近的那一個放大跳動 */
@@ -166,6 +174,17 @@ function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=
 function spotById(id){var a=CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function allSpots(){return CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
 /* ---------- 畫面上的東西 ---------- */
+/* 水面波光：十字星光。流暢模式只放三分之一 */
+function sparkHtml(){var h='',lt=liteOn();(CFG.spark||[]).forEach(function(q,i){if(lt&&i%3)return;var r=(i*37%17)/17,r2=(i*53%23)/23;h+='<i class="teaWs" style="left:'+q[0]+'%;top:'+q[1]+'%;--s:'+(3.5+r*3.5).toFixed(1)+'px;--d:'+(2.2+r2*2.6).toFixed(2)+'s;--dl:-'+(r*4.7).toFixed(2)+'s"></i>'});return h}
+/* 流水聲：離最近的水源越近越大聲(三段＋再遠線性變小到聽不到)；音量每 0.22 秒才算一次(同荒島，iPad 每幀改音量會有雜音)。用音訊緩衝循環，跟音效開關連動 */
+var WS_VOL=.45,WS={st:0,buf:null,src:null,g:null,v:0,w:0,t:9};
+function wsNear(){var best=1e9;(CFG.wsrc||[]).forEach(function(q){var d=Math.sqrt(Math.pow((q[0]-P.x)*1.5,2)+Math.pow(q[1]-P.y,2));if(d<best)best=d});return best<=9?1:best<=15?.75:best<=22?.5:Math.max(0,.5-(best-22)*.03)}
+function wsLoad(){WS.st=1;try{fetch(CFG.wsnd).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){return new Promise(function(ok,no){A.acx().decodeAudioData(ab,ok,no)})}).then(function(b){WS.buf=b;WS.st=2}).catch(function(){WS.st=3})}catch(e){WS.st=3}}
+function wsOff(){if(WS.src){try{WS.src.stop()}catch(e){}try{WS.src.disconnect();WS.g.disconnect()}catch(e){}}WS.src=null;WS.g=null;WS.v=0}
+function wsTick(dt){WS.t+=dt;if(WS.t>=.22){WS.t=0;WS.w=open&&A.snd&&!document.hidden?WS_VOL*wsNear():0}
+ if(WS.w>0&&!WS.st)wsLoad();if(WS.st!==2)return;WS.v+=(WS.w-WS.v)*Math.min(1,dt*3);
+ if(WS.w>0&&!WS.src){try{var c=A.acx(),g=c.createGain(),s=c.createBufferSource();g.gain.value=0;s.buffer=WS.buf;s.loop=true;s.connect(g);g.connect(c.destination);s.start(0);WS.src=s;WS.g=g}catch(e){WS.st=3;return}}
+ if(WS.g)WS.g.gain.value=Math.max(0,Math.min(1,WS.v));if(WS.w===0&&WS.src&&WS.v<.004)wsOff()}
 /* 景物遮擋：把 CFG.occ 的每一塊照輪廓用同一張底圖再畫一次；OCCB＝每一塊的外框與深度(名牌貼在景物上時要排在它上面) */
 var OCCB=[];
 function occHtml(){var u=night?CFG.bg.night:CFG.bg.day,h='';OCCB=[];(CFG.occ||[]).forEach(function(o){
@@ -182,9 +201,9 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  h+='<div class="teaWk" style="left:59.5%;top:56%;z-index:560"><i>🛠️</i></div>';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
- h+=occHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
+ h+=occHtml()+sparkHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
- animals=CFG.zoo.map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url(../minigame/img/'+z[0]+'.webp)';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
+ animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url(../minigame/img/'+z[0]+'.webp)';L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
 function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
@@ -268,8 +287,8 @@ function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){if(
  var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(r.name)+'</b>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
  if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點一下改稱呼';me.onclick=function(ev){ev.stopPropagation();nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
 /* 單人(沒開房)：走出門口直接開編組畫面，編組好再去種種子 */
-function leaveForm(){if(!A.form)return leave();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();dynOff();done=null;A.form()}
-function loop(now){if(!open)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;try{step(dt);bgmTick(dt)}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
+function leaveForm(){if(!A.form)return leave();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null;A.form()}
+function loop(now){if(!open)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;try{step(dt);bgmTick(dt);wsTick(dt)}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 /* ---------- 音樂：茶館專用曲(檔案由總部提供；沒有檔案就安靜，不報錯)。循環、進出淡入淡出、跟音樂開關連動 ---------- */
 /* 進茶館才下載(不拖慢首頁)；用音訊緩衝循環播放，接點不會停頓(iPad 用 <audio> 循環 MP3 會頓一下)。
    音量 TEA_VOL=.32：這首 -15.6 LUFS、迷宮探索曲 -13.7 LUFS 用 .4 播 ⇒ 茶館大約比迷宮小聲 4 dB(老師要安靜的氛圍)。 */
@@ -297,7 +316,7 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='meal')return openMeal();
  if(s.id==='mail')return openMail();
  if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}return leaveForm()}}
-function leave(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();dynOff();var d=done;done=null;if(d)d()}
+function leave(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();var d=done;done=null;if(d)d()}
 /* ★ 12-14 老師截圖：櫃台視窗右邊有兩條捲軸(清單一條、整個視窗一條)。改成視窗本身不捲，只有中間清單(.teaScr)捲；標題和最下面那排按鈕固定，不會被切到 */
 function modal(html){A.showModal(html,false);var b=$('mbox');if(b&&b.querySelector(':scope>.teaScr'))b.classList.add('teaFixM')}
 function closeBtn(id,fn){var b=$(id);if(b)b.onclick=function(){A.closeModal();hud();if(fn)fn()}}
@@ -471,7 +490,7 @@ function angNeed(){try{return !NET&&A.tutDone===false&&!!A.tutGo}catch(e){return
 function angTry(ms){if(!angNeed())return;setTimeout(function(){if(open&&!tutOn&&!modalOn()&&angNeed())angStep(0)},ms||0)}
 function angEnd(){tutI=-1;var m=$('teaMask');m.style.display='none';m.classList.remove('ang');tutOn=false}
 function angStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk'),f=$('teaAngF'),NM=window.__mzName;
- if(i>=ANG.length){angEnd();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();vidStop();dynOff();done=null;try{A.tutGo()}catch(e){}return}
+ if(i>=ANG.length){angEnd();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null;try{A.tutGo()}catch(e){}return}
  tutOn=true;tutI=-1;tgt=null;pend=null;keys={};stand();m.style.display='block';m.classList.add('ang');ho.style.borderRadius='50%';ho.style.display='';ho.style.width=ho.style.height='0px';ho.style.left=P.x+'%';ho.style.top=(P.y-8)+'%';hd.style.display='none';
  f.style.left=Math.max(8,Math.min(92,P.x+7))+'%';f.style.top=Math.max(12,P.y-17)+'%';f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
  tk.style.top=P.y>55?'8%':'';tk.style.bottom=P.y>55?'':'6%';$('teaTx').innerHTML='<b>小天使</b>（'+(i+1)+'/'+ANG.length+'）<br>'+ANG[i].replace('{n}',A.esc((NM&&NM.get())||'冒險者'));
@@ -529,6 +548,6 @@ window.__mzTea={
    var cs=chars.map(function(c){var r=R(c.el);return [r[0]+20*k,r[1]+10*k,r[2]-20*k,r[3]-4*k]}),np=R($('teaNpc'));np=[np[0]+18*k,np[1]+4*k,np[2]-18*k,np[1]+(np[3]-np[1])*.66];var hud=[].slice.call($('teaHud').children).filter(function(e){return e.style.display!=='none'}).map(R),sr=R(stage);
    L.forEach(function(b,i){var r=sh(R(b),1);if(cs.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到小人');if(hit(r,np))bad.push(b.dataset.id+'蓋到茶老伯');if(hud.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到上方資訊');if(r[0]<sr[0]-1||r[2]>sr[2]+1||r[1]<sr[1]-1||r[3]>sr[3]+1)bad.push(b.dataset.id+'超出畫面');L.forEach(function(c,j){if(j>i&&hit(r,sh(R(c),1)))bad.push(b.dataset.id+'壓到'+c.dataset.id)})});
    return {bad:bad,n:L.length,far:L.filter(function(b){return b.classList.contains('far')}).map(function(b){return [b.offsetWidth,getComputedStyle(b.querySelector('span')).display]}),on:L.filter(function(b){return b.classList.contains('on')}).map(function(b){return b.dataset.id+':'+b.offsetWidth+'x'+b.offsetHeight})}},
- _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_hole:function(){var h=$('teaHole'),t=$('teaTalk'),d=$('teaHand'),R=function(e){var q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};return {i:tutI,hole:R(h),talk:R(t),hand:d.style.display==='none'?null:R(d)}},_tutEnd:function(){if($('teaMask').classList.contains('ang'))return;tutStep(99)},_ang:function(){var m=$('teaMask');return m&&m.style.display==='block'&&m.classList.contains('ang')?$('teaTx').textContent:null},_angEnd:angEnd
+ _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_ws:function(){return {n:document.querySelectorAll('.teaWs').length,st:WS.st,v:+WS.v.toFixed(3),w:+WS.w.toFixed(3),near:wsNear(),on:!!WS.src}},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_hole:function(){var h=$('teaHole'),t=$('teaTalk'),d=$('teaHand'),R=function(e){var q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};return {i:tutI,hole:R(h),talk:R(t),hand:d.style.display==='none'?null:R(d)}},_tutEnd:function(){if($('teaMask').classList.contains('ang'))return;tutStep(99)},_ang:function(){var m=$('teaMask');return m&&m.style.display==='block'&&m.classList.contains('ang')?$('teaTx').textContent:null},_angEnd:angEnd
 };
 })();
