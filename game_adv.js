@@ -20065,7 +20065,7 @@ function _advStartRoundQuiz(){
             _advFinishRoundQuiz();
           }
         } else {
-          // 答錯 → 龍王打最低血英雄(維持既有規則)+ 解鎖戰鬥
+          // 答錯 → 全隊各扣自己最大 HP 15%(不會倒下)+ 解鎖戰鬥
           console.log('🎓 [v3.6.0] 答錯,套用懲罰');
           _advRoundQuizPenalty();
           _advFinishRoundQuiz();
@@ -20427,7 +20427,10 @@ function _arenaAIApplyReward(id){
   }
 }
 
-// 答錯/超時的懲罰:龍王或第一個 BOSS 打最低血英雄
+// 答錯/超時的懲罰:全隊每位活著的英雄各扣「自己最大 HP 的 15%」(老師 2026-12-13 裁定;原為打最低血英雄一位)
+//   ・固定扣血:不吃減傷/護盾/無敵,也不走 doDmg(所以不會觸發反擊、代替承傷、受傷類天賦)。
+//   ・不會倒下:最少留 1 HP ⇒ 不會觸發倒下 hook(奧汀重生、海燈歸航、免死等)。
+//   ・冒險各星級與龍王戰(單人/組隊)共用本函式;組隊時只有房主端會跑(隊友端不開新回合答題),血量由房主狀態同步帶過去。
 function _advRoundQuizPenalty(){
   try{
     if(!G || !G.p1 || !G.p2) return;
@@ -20435,20 +20438,35 @@ function _advRoundQuizPenalty(){
     if(!_alive.length) return;
     const _boss = G.p2.find(h => h && h.curHp > 0);
     if(!_boss) return;
-    const _target = _alive.reduce((lo, h) => (h.curHp < lo.curHp ? h : lo), _alive[0]);
-    const _dmg = Math.max(1, Math.floor(_target.hp * 0.15));
-    try{ log('💥 答題失敗![' + _boss.name + '] 對最低血英雄 [' + _target.name + '] 造成 ' + _dmg + ' 點傷害!'); }catch(_){}
-    try{ bannerFX(_target, '❌ 答題失敗!', '#ff4466', 1100); }catch(_){}
+    // 龍王戰有「王行動前題」與「新回合題」兩個入口 ⇒ 同一回合只扣一次,避免重複扣
     try{
-      if(typeof doDmg === 'function'){
-        doDmg(_target, _dmg, { fixedDmg:true, actor:_boss, ignoreBuffs:true, isRebound:true });
-      } else {
-        _target.curHp = Math.max(0, _target.curHp - _dmg);
+      if(typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss'){
+        const _penR = G.round || 1;
+        if(window._advQuizPenRound === _penR && window._advQuizPenG === G) return;
+        window._advQuizPenRound = _penR; window._advQuizPenG = G;
       }
     }catch(_){}
-    try{ if(typeof renderCard === 'function') renderCard(_target); }catch(_){}
+    const _PCT = 0.15;
+    let _sum = 0;
+    _alive.forEach(function(h){
+      try{
+        const _want = Math.max(1, Math.floor((h.hp || 0) * _PCT));
+        const _before = h.curHp;
+        const _after = Math.max(1, _before - _want);   // 最少留 1 HP,絕不倒下
+        const _lost = _before - _after;
+        if(_lost > 0){
+          h.curHp = _after;
+          _sum += _lost;
+          try{ if(typeof showPopup === 'function') showPopup(h, _lost, 'dmg'); }catch(_){}
+          try{ if(typeof flashCard === 'function') flashCard(h, '#ff4466', 400); }catch(_){}
+        }
+        try{ if(typeof renderCard === 'function') renderCard(h); }catch(_){}
+      }catch(_eOne){}
+    });
+    try{ log('💥 答題失敗![' + _boss.name + '] 震懾全隊:每位活著的英雄各扣自己最大 HP 的 15%(不會倒下,最少留 1 HP),全隊共扣 ' + _sum + ' 點!'); }catch(_){}
+    try{ bannerFX(_alive[0], '❌ 答題失敗!全隊 -15%', '#ff4466', 1100); }catch(_){}
     try{ if(typeof updateUI === 'function') updateUI(); }catch(_){}
-  }catch(e){ console.warn('[v3.6.0 _advRoundQuizPenalty] 例外', e); }
+  }catch(e){ console.warn('[_advRoundQuizPenalty] 例外', e); }
 }
 
 // 結束新回合答題流程:解鎖對手行動

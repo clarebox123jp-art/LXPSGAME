@@ -63489,6 +63489,12 @@ function aiAct(a){
             // 答錯不再扣 HP(v3.3.2 取消所有懲罰),但仍呼叫一下保留統計與廣播
             try{ window._wbOnQuizWrong(0, (G && G.round) || 1, false); }catch(_){}
           }
+          // ★ 老師 2026-12-13 裁定:龍王戰答錯/時間到 ⇒ 全隊每位活著的英雄各扣自己最大 HP 15%(不會倒下,最少留 1 HP)。
+          //   只在權威端(單人/房主)結算一次;隊友端只繪畫面,血量由房主狀態同步帶過去。_advRoundQuizPenalty 內含「同回合只扣一次」防重複。
+          if(!_isCorrect && !(window._wbClientMode === true || window._wbConnectedClientMode === true)){
+            try{ if(typeof _advRoundQuizPenalty === 'function') _advRoundQuizPenalty(); }catch(_ePen){ console.warn('[WB-BossQuiz] 答錯全隊扣血例外', _ePen); }
+            try{ if(window._wbConnectedHostMode && typeof window._wbHostBroadcastQuizClose === 'function') window._wbHostBroadcastQuizClose('quiz-penalty'); }catch(_ePb){}
+          }
         }
       }catch(_eWbHook){ console.warn('[WB-BossQuiz hook] 例外', _eWbHook); }
       try{ window._bossQuizInFlight = false; }catch(_){}
