@@ -95,6 +95,16 @@ body.lyA #lyA{display:block}
 /* ============ 首頁的錯誤回報 ============ */
 #lyA .bugB{position:absolute;right:22px;top:18px;height:52px;padding:0 20px;border-radius:99px;font-size:22px;font-weight:800;color:#ffe9e9;background:rgba(70,16,24,.85);border:2px solid #ff9aa8}
 #lyA .bugB:active{transform:translateY(2px)}
+#tvN{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,15,10,.8);align-items:center;justify-content:center;padding:10px}
+#tvN.on{display:flex}
+#tvN .bx{width:min(640px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
+#tvN h3{margin:0;padding:12px 16px 6px;font-size:21px}
+#tvN .sc{overflow:auto;padding:0 16px 6px;-webkit-overflow-scrolling:touch}
+#tvN p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#33443a}
+#tvN h4{margin:8px 0 4px;font-size:16px;color:#1c6b3c}
+#tvN ul{margin:0 0 6px;padding-left:22px;font-size:15px;line-height:1.6}
+#tvN .sg{text-align:right;color:#556;font-size:14px}
+#tvN button{margin:8px 16px 12px;padding:12px;border:0;border-radius:12px;background:#ffcc44;color:#3a2a00;font:800 18px 'M PLUS Rounded 1c',system-ui,sans-serif;cursor:pointer}
 #bugW{display:none;position:fixed;inset:0;z-index:50;background:rgba(5,15,10,.78);align-items:center;justify-content:center;padding:12px}
 #bugW.on{display:flex}
 #bugW .bx{width:min(520px,96vw);max-height:94vh;overflow:auto;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;padding:14px 16px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif;-webkit-user-select:text;user-select:text}
@@ -151,6 +161,16 @@ body.portrait #rot{display:flex}
 
 <div id="rot"><div class="ph">📱</div><b>請把手機橫放</b><p>橫著拿，畫面比較大、比較好玩喔！</p><button type="button" id="rotOk">沒關係，直接開始玩</button></div>
 
+<!-- ★ 2026-12-13 老師：進入大廳先跳出測試版說明＋正在開發／未來規劃的功能。每次進大廳都顯示，按鈕關掉。 -->
+<div id="tvN"><div class="bx"><h3>🧪 測試版說明</h3><div class="sc">
+<p>這裡是「秘林迷宮冒險」的<b>測試版</b>，內容還在調整，可能會遇到錯誤、數值也可能會變動；存檔和正式版是分開的。遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！</p>
+<h4>🔧 正在開發、還沒開放</h4>
+<ul><li>緊急救援：靠近倒下的隊友，把他救起來</li><li>茶館工作桌：裝備洗鍊與研磨</li><li>走出茶館自動「準備出發」和全隊編組</li><li>三張新地圖場景</li><li>更多表情圖案與英雄爆發語音</li></ul>
+<h4>🌱 未來規劃</h4>
+<ul><li>無限知識之塔：一層一層往上挑戰</li><li>委託人好感度：常幫忙會有專屬獎勵</li><li>委託依科目出題</li><li>更多迷宮地圖、BOSS 與 8～10 星難度</li><li>茶館夜晚場景</li><li>信箱加好友、和朋友互送物品</li><li>更多英雄的迷宮專屬動作</li></ul>
+<p>功能和上線時間可能會調整，請大家多多包涵，也敬請期待！</p><p class="sg">— 小英雄GM老師</p>
+</div><button type="button" id="tvNok">我知道了，進入大廳</button></div></div>
+
 <div id="bugW"><div class="bx"><h3>🐞 錯誤回報（會送給 GM 老師）</h3><p>進不去、卡住、畫面怪怪的？寫下來，老師會看到。<br>已經進到遊戲裡的話，請按遊戲右上角的 🐞。</p><input id="bugWho" maxlength="30" placeholder="你的名字或班級座號（可以不填）"><textarea id="bugTx" maxlength="500" placeholder="例：按了開始冒險，一直停在載入中"></textarea><p id="bugMsg"></p><div class="r"><button type="button" id="bugC">取消</button><button type="button" class="pri" id="bugS">📨 送出</button></div></div></div>
 
 <div id="game"><iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe></div>
@@ -197,7 +217,9 @@ body.portrait #rot{display:flex}
     ['../muzha/mz_ready.js','../muzha/mz_ready_test.js'].forEach(function(u){var sc=document.createElement('script');sc.src=u;sc.onload=sc.onerror=fin;document.head.appendChild(sc)})})();
   /* 首頁的錯誤回報（還沒進遊戲就卡住也能回報）：跟迷宮裡免登入的回報寫到同一個地方(bugReports，uid=guest、page=muzha_guest；page 被雲端規則鎖住不可改)，
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
-  var TV='T1213i',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  /* 測試版說明：每次進大廳都跳出。自動測試(webdriver)不顯示以免擋住腳本點擊；網址加 ?notice=1 可強制顯示。 */
+  (function(){var n=document.getElementById('tvN');if(!n)return;var f=/[?&]notice=1/.test(location.search);if(navigator.webdriver&&!f)return;n.classList.add('on');document.getElementById('tvNok').onclick=function(){n.classList.remove('on')}})();
+  var TV='T1213j',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};
