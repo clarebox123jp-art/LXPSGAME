@@ -15027,7 +15027,27 @@
   //         但「權威防重複」永遠是 globalRewardClaims 認領文件,快取只是省讀取,壞了也擋得住雙領。
   // ════════════════════════════════════════════════════════════════════════════
 
-  // GM:建立一筆全體獎勵。reward = _buildReward 產生的 payload;meta = { items, title, note, expiresDays }
+  /* ★ 新版專用獎勵(老師 12-11「先發下,學生要更新到新版才看得到道歉信和領獎」)
+     做法:獎勵文件寫 nvOnly:true＋expiresAt:1(1970 年就過期)＋nvExpiresAt(真正到期,0=永久)。
+       ・舊版程式只認 expiresAt ⇒ 當成「已過期」⇒ 不顯示、不領(全體獎勵 _fbClaimGlobalRewards、課堂獎勵收件箱/領取都一樣)。
+       ・新版認得 nvOnly ⇒ 改看 nvExpiresAt;而且要「存檔已載入、登入=頁面主人、本頁沒讓出/沒停用」才發(_lxpsNvSafe)。
+     舊版一開遊戲就會被強制更新成新版,所以學生只是「晚一點看到」,不會領不到。對帳/UR 防線工具不看 expiresAt,照常認得。 */
+  window._lxpsNvEffExp = function(rw){
+    try{ if(rw && rw.nvOnly === true) return Math.max(0, Number(rw.nvExpiresAt) || 0); return Math.max(0, Number(rw && rw.expiresAt) || 0); }catch(_){ return 0; }
+  };
+  window._lxpsNvSafe = function(uid){
+    try{
+      if(!uid || window._gUserId !== uid) return false;
+      if(window._progressLoaded !== true) return false;
+      if(window._lxpsAcctSwitchBlock || window._lxpsTabYielded || window._lxpsSwitchDeferUid) return false;
+      if(window._lxpsPagePinUid && window._lxpsPagePinUid !== uid) return false;
+      const _au = (window._fbUser && window._fbUser.uid) || '';
+      if(_au && _au !== uid) return false;
+      return true;
+    }catch(_){ return false; }
+  };
+
+  // GM:建立一筆全體獎勵。reward = _buildReward 產生的 payload;meta = { items, title, note, expiresDays, nvOnly }
   window._fbCreateGlobalReward = async function(reward, meta){
     if(!_fbDb) throw new Error('Firestore 未就緒');
     meta = meta || {};
@@ -15038,12 +15058,13 @@
       reward: reward || {},
       items: Array.isArray(meta.items) ? meta.items.slice(0, 40) : [],
       title: String(meta.title || '全體獎勵').slice(0, 60),
-      note: String(meta.note || '').slice(0, 300),
+      note: String(meta.note || '').slice(0, meta.nvOnly ? 2000 : 300),   // ★ 新版專用:道歉信全文可到 2000 字
       createdAt: _now,
       createdBy: String(_by).slice(0, 60),
       expiresAt: _days > 0 ? (_now + _days * 86400 * 1000) : 0,
       enabled: true,
     };
+    if(meta.nvOnly){ _doc.nvOnly = true; _doc.nvExpiresAt = _doc.expiresAt; _doc.expiresAt = 1; }   // ★ 舊版看成已過期
     // 無 addDoc 匯入 → 用 doc(collection(...)) 產生 auto-id ref 再 setDoc
     const _ref = doc(collection(_fbDb, 'globalRewards'));
     await setDoc(_ref, _doc);
@@ -15093,9 +15114,10 @@
     return getDocFromServer(doc(_fbDb, 'players', uid));
   };
 
-  window._fbClaimGlobalRewards = async function(){
+  window._fbClaimGlobalRewards = async function(opts){
     const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
     if(!_uid || !_fbDb) return { claimed: [] };
+    const _nvPass = !!(opts && opts.nv);   // ★ 新版專用獎勵另外一輪(等存檔載入後才領);一般這輪跳過新版專用
     let _activeList = [];
     try{
       // 只讀 enabled==true(需 globalRewards 規則允許登入者 list;見部署說明)
@@ -15110,8 +15132,9 @@
     // ★ v4.10.0 需求1 — 「寵物同萌」全服上線禮(硬編碼注入·不需 GM 在後台建立):
     //   隨機寵物召喚卷×1 + 高級寵物飼料×10。防重複:走既有 globalRewardClaims/{uid}_{rid}
     //   transaction create-only 認領文件(UID 雲端權威·免疫三槽合併復活/跨裝置重複)。
+    _activeList = _activeList.filter(function(r){ return (r && r.nvOnly === true) === _nvPass; });
     try{
-      if(window._petSysOpenForMe && window._petSysOpenForMe()){
+      if(!_nvPass && window._petSysOpenForMe && window._petSysOpenForMe()){
         _activeList.unshift({
           id: 'pet40_launch_v4100',
           title: '🐾 寵物同萌 正式上線禮',
@@ -15181,7 +15204,8 @@
         }catch(_eHeal){ console.warn('[全體獎勵] 補建認領文件失敗(下次登入再試)rid=' + _rid, _eHeal); }
         continue;
       }
-      if(_rw.expiresAt && _now > _rw.expiresAt) continue;        // 已過期 → 不領
+      { const _ex = window._lxpsNvEffExp(_rw); if(_ex && _now > _ex) continue; }   // 已過期 → 不領(★ 新版專用看 nvExpiresAt)
+      if(_rw.nvOnly === true && !window._lxpsNvSafe(_uid)){ try{ console.warn('[全體獎勵·新版專用] 存檔還沒載好/帳號不符/本頁已停用 ⇒ 這次先不領 rid=' + _rid); }catch(_){} continue; }
       /* ★ v5.305.0(老師「深度檢查…GM 獎勵遺失」甲)— 舊版 ① 先建立永久認領文件再發獎,發獎失敗就永久漏發且學生不知道。
          新版:① 只讀認領文件 → ①.5 主檔 transaction 原子標記 _grClaimed(防兩台同時登入重複領)
          → ② 發獎 → 成功(或已記進補發佇列)才建立永久認領文件。 */
@@ -15231,7 +15255,7 @@
         // ★ v3.17.8 — 一併帶 reward 原始 payload,讓登入端呼叫者能即時把 backpack 部分套進記憶體
         //   (比照 v3.16.97 GM課堂獎勵修法),免疫「沒重整就繼續遊戲→autosave 用舊背包沖掉剛領的獎勵」。
         //   ★ v5.689.0 再帶 tkInst(這次寫進三槽的券編號),畫面端用同一批編號,不另生
-        _newlyClaimed.push({ id: _rid, title: _rw.title || '全體獎勵', items: _items, note: _rw.note || '', reward: _rw.reward || {}, tkInst: (_grCmp && _grCmp.tkInst) || null });
+        _newlyClaimed.push({ id: _rid, title: _rw.title || '全體獎勵', items: _items, note: _rw.note || '', reward: _rw.reward || {}, tkInst: (_grCmp && _grCmp.tkInst) || null, nvOnly: _rw.nvOnly === true });
         _toCacheAppend.push(_rid);
         await _mkClaimDoc();   // ★ v5.305.0 發獎成功後才建立永久認領文件
         // ★ v3.17.8 — 自寫一筆 _grClaimLog(self-write),供 _fbReconcileGlobalRewardTickets 登入回溯對帳
@@ -15609,7 +15633,9 @@
         _blocks += '<div style="margin:10px 0;padding:10px 12px;background:rgba(255,210,90,0.10);'
           + 'border:1px solid rgba(255,210,90,0.45);border-radius:10px;text-align:left;">'
           + '<div style="color:#ffe066;font-weight:900;font-size:17px;">🎁 ' + _esc(rw.title || '全體獎勵') + '</div>'
-          + (rw.note ? ('<div style="color:#cbd6ea;font-size:12px;margin:3px 0 6px;">' + _esc(rw.note) + '</div>') : '')
+          + (rw.note ? (rw.nvOnly
+              ? ('<div style="color:#eef3ff;font-size:14.5px;line-height:1.75;margin:6px 0 10px;white-space:pre-wrap;">' + _esc(rw.note) + '</div>')   /* ★ 新版專用:道歉信全文 */
+              : ('<div style="color:#cbd6ea;font-size:12px;margin:3px 0 6px;">' + _esc(rw.note) + '</div>')) : '')
           + (_items.length ? ('<div style="color:#fff;font-size:15px;font-weight:800;line-height:1.8;">'
               + _items.map(_esc).join('<br>') + '</div>') : '')
           + '</div>';
@@ -15620,26 +15646,52 @@
       _ov.id = '_global-reward-notice';
       _ov.style.cssText = 'position:fixed;inset:0;z-index:99000;display:flex;align-items:center;justify-content:center;'
         + 'background:rgba(0,0,0,0.72);padding:20px;';
-      _ov.innerHTML = '<div style="max-width:440px;width:100%;max-height:86vh;overflow-y:auto;'
+      const _hasLetter = list.some(function(r){ return r && r.nvOnly && r.note && String(r.note).length > 120; });
+      /* ★ 新版專用(道歉信):領到補償後「權威保護 v3.16.5」約 2 秒就會自動重新整理讀進老師發的東西 ⇒ 信只閃一下。
+         信先記在這台(鍵名帶本人帳號),重新整理後再跳一次,直到學生按「我看完了」或「重新整理看獎勵」才收。 */
+      try{
+        const _nvKeep = list.filter(function(r){ return r && r.nvOnly === true; }).map(function(r){ return { id: r.id, title: r.title, items: r.items, note: r.note, nvOnly: true }; });
+        const _nvUid = window._gUserId || '';
+        if(_nvKeep.length && _nvUid) localStorage.setItem('lxps_nv_letter_' + _nvUid, JSON.stringify({ at: Date.now(), list: _nvKeep }));
+      }catch(_eNk){}
+      _ov.innerHTML = '<div style="max-width:' + (_hasLetter ? 560 : 440) + 'px;width:100%;max-height:86vh;overflow-y:auto;'
         + 'background:linear-gradient(160deg,#1a2548,#0e1730);border:2px solid rgba(255,210,90,0.6);'
         + 'border-radius:18px;padding:22px 20px;box-shadow:0 10px 40px rgba(0,0,0,0.6);text-align:center;'
         + 'font-family:inherit;">'
-        + '<div style="font-size:26px;font-weight:900;color:#ffd54f;letter-spacing:1px;">🎉 你收到全體獎勵！</div>'
+        + '<div style="font-size:26px;font-weight:900;color:#ffd54f;letter-spacing:1px;">' + (_hasLetter ? '📮 老師寫給你的信' : '🎉 你收到全體獎勵！') + '</div>'
         + '<div style="font-size:13px;color:#bbcce0;margin-top:4px;">老師發送給全班的獎勵已存入你的帳號</div>'
         + _blocks
         + '<div style="font-size:12px;color:#9fb0cc;margin-top:6px;">重新整理後就能看到囉！</div>'
         + '<div style="display:flex;gap:10px;margin-top:14px;justify-content:center;flex-wrap:wrap;">'
-        + '<button onclick="_lxpsReloadKeepLoginIfLoggedIn()" style="padding:11px 22px;font-size:15px;font-weight:800;'   /* ★ v5.148.0 舊:onclick=location.reload() 會被攔截器踢出 */
+        + '<button onclick="_lxpsNvLetterDone(true)" style="padding:11px 22px;font-size:15px;font-weight:800;'   /* ★ v5.148.0 舊:onclick=location.reload() 會被攔截器踢出 */
         + 'background:linear-gradient(135deg,#2a8a3a,#1d7a2a);border:2px solid #66dd88;color:#fff;'
         + 'border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:1px;">🔄 重新整理看獎勵</button>'
-        + '<button onclick="(function(){var e=document.getElementById(\'_global-reward-notice\');if(e)e.remove();})()" '
+        + '<button onclick="_lxpsNvLetterDone(false)" '
         + 'style="padding:11px 18px;font-size:14px;font-weight:700;background:rgba(120,140,180,0.25);'
         + 'border:1.5px solid rgba(150,170,210,0.5);color:#dfe7f5;border-radius:10px;cursor:pointer;'
-        + 'font-family:inherit;">稍後再看</button>'
+        + 'font-family:inherit;">' + (_hasLetter ? '✅ 我看完了' : '稍後再看') + '</button>'
         + '</div></div>';
       document.body.appendChild(_ov);
       try{ if(typeof playSfx === 'function') playSfx('sfx-coin', 0.85); }catch(_){}
     }catch(e){ console.warn('[全體獎勵通知] 彈窗失敗', e); }
+  };
+  // ★ 新版專用:學生關掉信(或按重新整理看獎勵)⇒ 這封信不再重跳
+  window._lxpsNvLetterDone = function(reload){
+    try{ if(window._gUserId) localStorage.removeItem('lxps_nv_letter_' + window._gUserId); }catch(_){}
+    try{ const e = document.getElementById('_global-reward-notice'); if(e) e.remove(); }catch(_){}
+    if(reload){ try{ _lxpsReloadKeepLoginIfLoggedIn(); }catch(_){ try{ location.reload(); }catch(__){} } }
+  };
+  // ★ 新版專用:上次領到的信還沒看完(多半是領完自動重新整理)⇒ 再跳一次(只認本人帳號、7 天內)
+  window._lxpsNvLetterReshow = function(){
+    try{
+      const _u = window._gUserId; if(!_u) return false;
+      const _pv = JSON.parse(localStorage.getItem('lxps_nv_letter_' + _u) || 'null');
+      if(!_pv || !Array.isArray(_pv.list) || !_pv.list.length) return false;
+      if((Date.now() - (+_pv.at || 0)) > 7 * 86400000){ localStorage.removeItem('lxps_nv_letter_' + _u); return false; }
+      if(document.getElementById('_global-reward-notice')) return false;
+      window._showGlobalRewardNotice(_pv.list);
+      return true;
+    }catch(_){ return false; }
   };
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -15678,6 +15730,7 @@
       enabled: true,
     };
     if(term && term.id){ _doc.term = String(term.id).slice(0, 40); _doc.termName = String(term.name || '').slice(0, 60); }
+    if(term && term.nvOnly){ _doc.nvOnly = true; _doc.nvExpiresAt = 0; _doc.expiresAt = 1; }   // ★ 新版專用:舊版看成已過期
     const _ref = doc(collection(_fbDb, 'gmClassRewards', String(uid), 'items'));
     await setDoc(_ref, _doc);
     console.info('✅ [GM課堂獎勵] 已指派給 ' + uid + ' → ' + _ref.id);
@@ -15712,7 +15765,7 @@
     _all.forEach(function(rw){
       if(!rw.id) return;
       if(rw.enabled === false) return;
-      if(rw.expiresAt && _now > rw.expiresAt) return;
+      { const _ex = window._lxpsNvEffExp(rw); if(_ex && _now > _ex) return; }   // ★ 新版專用看 nvExpiresAt
       if(_claimedSet.has(rw.id)) return;
       _pending.push(rw);
     });
@@ -15736,7 +15789,8 @@
       return { ok: false, reason: '讀取獎勵失敗,請稍後再試' };
     }
     if(_rw.enabled === false) return { ok: false, reason: '這筆獎勵已被老師停用' };
-    if(_rw.expiresAt && Date.now() > _rw.expiresAt) return { ok: false, reason: '這筆獎勵已過期' };
+    { const _ex = window._lxpsNvEffExp(_rw); if(_ex && Date.now() > _ex) return { ok: false, reason: '這筆獎勵已過期' }; }
+    if(_rw.nvOnly === true && !window._lxpsNvSafe(_uid)) return { ok: false, reason: '存檔還在讀取中,請等幾秒再按一次領取' };   // ★ 新版專用:存檔載好、確認是本人才發
     const _itemsLabel = Array.isArray(_rw.itemsLabel) ? _rw.itemsLabel : [];
     const _now = Date.now();
     const _claimRef = doc(_fbDb, 'gmClassRewardClaims', _uid + '_' + rewardId);
@@ -23887,7 +23941,7 @@
           if(_exists(_cs)){ _st = 'claimed'; _cAt = +((_cs.data() || {}).at) || 0; }
         }catch(_){}
         if(!_st && _claimedSet[x.id]) _st = 'claimed';
-        if(!_st){ _st = (x.enabled === false) ? 'disabled' : ((x.expiresAt && _now > x.expiresAt) ? 'expired' : 'pending'); }
+        if(!_st){ _st = (x.enabled === false) ? 'disabled' : ((window._lxpsNvEffExp(x) && _now > window._lxpsNvEffExp(x)) ? 'expired' : 'pending'); }
         _rows.push({ kind:'class', id:x.id, title:String(x.label || '課堂獎勵'), merit:String(x.merit || ''),
                      at:(+x.at || 0), urTk:(p.ticketN || 0), urHeroes:_urH, items:_lbl.join('、'),
                      status:_st, claimedAt:_cAt, by:String(x.by || ''), term:String(x.termName || '') });
@@ -23910,7 +23964,7 @@
           var _cs2 = await getDoc(doc(_fbDb, 'globalRewardClaims', _uid + '_' + _d.id));
           if(_exists(_cs2)){ _st2 = 'claimed'; _cAt2 = +((_cs2.data() || {}).at) || 0; }
         }catch(_){}
-        if(!_st2){ _st2 = (_d.r.enabled === false) ? 'disabled' : ((_d.r.expiresAt && _now > _d.r.expiresAt) ? 'expired' : 'pending'); }
+        if(!_st2){ _st2 = (_d.r.enabled === false) ? 'disabled' : ((window._lxpsNvEffExp(_d.r) && _now > window._lxpsNvEffExp(_d.r)) ? 'expired' : 'pending'); }
         _rows.push({ kind:'global', id:_d.id, title:String(_d.r.title || '全體獎勵'), merit:'',
                      at:(+(_d.r.createdAt || _d.r.at) || 0), urTk:(_d.p.ticketN || 0), urHeroes:_d.h,
                      items:(Array.isArray(_d.r.items) ? _d.r.items.join('、') : ''), status:_st2, claimedAt:_cAt2, by:'' });
@@ -29372,6 +29426,25 @@
             window._showGlobalRewardNotice(_list);
           }
         }catch(_eMain){ console.warn('[全體獎勵 登入領取] 例外', _eMain); }
+        // ★ 新版專用獎勵(道歉信＋補償):等存檔載入完(最多 90 秒)、帳號沒換才領;領完先套記憶體再馬上存檔
+        try{
+          if(typeof window._lxpsRankClaimSafe !== 'function' || typeof window._fbClaimGlobalRewards !== 'function') return;
+          try{ if(typeof window._lxpsNvLetterReshow === 'function') window._lxpsNvLetterReshow(); }catch(_eRs){}   // 上次的信還沒看完 ⇒ 再跳
+          const _nvList = [];
+          await window._lxpsRankClaimSafe(async function(){
+            const _r2 = await window._fbClaimGlobalRewards({ nv: true });
+            const _l2 = (_r2 && Array.isArray(_r2.claimed)) ? _r2.claimed : [];
+            _l2.forEach(function(_rw){
+              try{
+                if(_rw && _rw.reward && _rw.reward.backpack && typeof _rw.reward.backpack === 'object' && typeof window._ticketApplyGrantMem === 'function')
+                  window._ticketApplyGrantMem(_rw.reward.backpack, _rw.tkInst || null, '全體獎勵');
+              }catch(_eAm){ console.warn('[全體獎勵·新版專用] 套記憶體背包失敗(下次登入對帳會補)', _eAm); }
+              _nvList.push(_rw);
+            });
+            return _l2.length ? _l2 : null;
+          }, '全體獎勵·新版專用');
+          if(_nvList.length && typeof window._showGlobalRewardNotice === 'function') window._showGlobalRewardNotice(_nvList);
+        }catch(_eNv){ console.warn('[全體獎勵·新版專用 登入領取] 例外', _eNv); }
       }, 5500);
 
       // ★ v5.305.0 — 登入 1.2 秒先把「看過了」雲端記錄讀進快取(登入提醒視窗大多在 2.5 秒之後才判斷)

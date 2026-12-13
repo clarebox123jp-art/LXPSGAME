@@ -2332,7 +2332,10 @@ async function _showAdminStatsPanelImpl(){
             </select>
           </label>
         </div>
-        <textarea id="_gr-note" maxlength="200" placeholder="給玩家看的訊息（選填,例:謝謝大家這學期的努力!）" style="width:100%;min-height:60px;padding:10px 12px;font-size:14px;background:rgba(0,0,0,0.5);border:1.5px solid rgba(210,150,240,0.4);color:#fff;border-radius:8px;font-family:inherit;line-height:1.6;box-sizing:border-box;resize:vertical;"></textarea>
+        <textarea id="_gr-note" maxlength="2000" placeholder="給玩家看的訊息（選填,例:謝謝大家這學期的努力!）" style="width:100%;min-height:60px;padding:10px 12px;font-size:14px;background:rgba(0,0,0,0.5);border:1.5px solid rgba(210,150,240,0.4);color:#fff;border-radius:8px;font-family:inherit;line-height:1.6;box-sizing:border-box;resize:vertical;"></textarea>
+        <label style="display:flex;align-items:flex-start;gap:7px;font-size:13.5px;color:#bfffd0;margin-top:8px;cursor:pointer;line-height:1.5;">
+          <input type="checkbox" id="_gr-nv-only" checked style="width:17px;height:17px;cursor:pointer;margin-top:2px;">🆕 只有新版看得到(建議勾):舊版平板看不到、也領不到,學生開遊戲自動更新成新版後才會領到;新版還會等存檔讀好、確認是本人才發。訊息可寫到 2000 字(道歉信全文),學生領到時會整封顯示。
+        </label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
           <button id="_gr-send-btn" style="padding:11px 24px;font-size:14px;font-weight:900;
             background:linear-gradient(135deg,#9a3aca,#7a2aaa);border:2px solid #d68cf0;color:#fff;
@@ -2386,6 +2389,9 @@ async function _showAdminStatsPanelImpl(){
           </div>
           <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;color:#ffe9b0;margin-top:8px;cursor:pointer;">
             <input type="checkbox" id="_cr-need-sign" checked style="width:17px;height:17px;cursor:pointer;">✍️ 考卷要有家長簽名才發(比對名單後逐位勾「家長已簽名」;沒勾的這次不發,記在本期「待簽名」)
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:7px;font-size:13.5px;color:#bfffd0;margin-top:6px;cursor:pointer;line-height:1.5;">
+            <input type="checkbox" id="_cr-nv-only" style="width:17px;height:17px;cursor:pointer;margin-top:2px;">🆕 只有新版看得到(道歉補償 UR 卷請勾):舊版平板的「🎁 GM獎勵」看不到這筆,學生開遊戲自動更新成新版後才看得到、才能領;新版還會確認存檔讀好、是本人才發。
           </label>
           <div id="_cr-term-msg" style="font-size:12px;color:#cbb;margin-top:5px;"></div>
         </div>
@@ -11991,6 +11997,7 @@ async function _showAdminStatsPanelImpl(){
       if(!_term){ resEl.innerHTML = '<span style="color:#ff8866;">請先在上方「📚 獎勵期別」選擇這次發獎屬於哪一期(沒有就新增一個)</span>'; return; }
       const _merit0 = _buildMerit();
       const _merit = ('【' + _term.name + '】' + (_merit0 || '')).slice(0, 120);
+      const _nvOnly = _chk('_cr-nv-only');   // ★ 新版專用(舊版看成已過期)
       // ★ v5.371.0 考卷家長簽名:有勾才發;沒勾的記在本期「待簽名」(不發)
       const _needSign = _chk('_cr-need-sign');
       const _toSend   = _needSign ? _matched.filter(function(m){ return !!m.signed; }) : _matched.slice();
@@ -11999,6 +12006,7 @@ async function _showAdminStatsPanelImpl(){
       if(!(await window._lxpsConfirm((_needSign ? ('✍️ 家長已簽名 ' + _toSend.length + ' 位 → 發放;未簽名 ' + _unsigned.length + ' 位 → 這次不發、記為「待簽名」\n\n') : '')
                   + '確認指派給 ' + _toSend.length + ' 位學生?\n\n期別:' + _term.name + '\n\n獎勵:\n' + items.join('\n')
                   + '\n\n事蹟:' + (_merit0 || '(未填)')
+                  + (_nvOnly ? '\n\n🆕 只有新版看得到:舊版平板看不到,更新成新版後才能領。' : '')
                   + '\n\n※改為「待領取」:學生下次登入在「🎁 GM獎勵」按「確認領取」才入帳(嚴防共用裝置領錯人;UR 安全)。'))) return;
       sendBtn.disabled = true; const _old = sendBtn.textContent; sendBtn.textContent = '指派中...';
       const _adminEmail = (window._fbUser && window._fbUser.email) || 'admin';
@@ -12006,7 +12014,7 @@ async function _showAdminStatsPanelImpl(){
       let _done = 0; const _fail = [];
       for(const m of _toSend){
         try{
-          const _wr = await window._fbWriteGmClassReward(m.uid, m.label, m.email, reward, items, _merit, { id: _term.id, name: _term.name });
+          const _wr = await window._fbWriteGmClassReward(m.uid, m.label, m.email, reward, items, _merit, { id: _term.id, name: _term.name, nvOnly: _nvOnly });
           _done++; sendBtn.textContent = '指派中... ' + _done + '/' + _toSend.length;
           // ★ v5.371.0 這一期的 GM 發送紀錄(只增)
           try{ await _RT.recordSend(_term.id, { uid: m.uid, label: String(m.label || '').slice(0, 80), email: String(m.email || '').slice(0, 80), items: items.slice(0, 30), merit: _merit0 || '', rewardId: (_wr && _wr.id) || '', at: Date.now(), by: _adminEmail, signed: _needSign ? 1 : 0 }); }
@@ -15537,12 +15545,14 @@ async function _showAdminStatsPanelImpl(){
       const _note  = (_noteEl && _noteEl.value.trim()) || '';
       const _days  = _expEl ? parseInt(_expEl.value, 10) || 0 : 0;
       const _expLabel = _days > 0 ? (_days + ' 天內有效') : '永久有效';
+      const _nvOnly = _chk('_gr-nv-only');   // ★ 新版專用(舊版看成已過期)
       if(!(await window._lxpsConfirm('確認發送給【全班所有玩家】?\n\n標題:' + _title + '\n獎勵:' + items.join('、')
                   + '\n有效期:' + _expLabel
+                  + (_nvOnly ? '\n\n🆕 只有新版看得到:舊版平板看不到也領不到,更新成新版後才領。' : '\n\n⚠ 沒勾「只有新版看得到」:舊版平板也會領。')
                   + '\n\n每位玩家下次登入會自動領取一次(union 合併不降級;每人只領一次)。'))) return;
       sendBtn.disabled = true; const _old = sendBtn.textContent; sendBtn.textContent = '建立中...';
       try{
-        const _r = await window._fbCreateGlobalReward(reward, { items: items, title: _title, note: _note, expiresDays: _days });
+        const _r = await window._fbCreateGlobalReward(reward, { items: items, title: _title, note: _note, expiresDays: _days, nvOnly: _nvOnly });
         if(_r && _r.ok){
           resEl.innerHTML = '<div style="color:#88ff88;font-weight:800;">✅ 已建立全體獎勵「' + _esc(_title) + '」!</div>'
             + '<div style="color:#cfe;margin-top:3px;">📦 ' + items.map(_esc).join('、') + '</div>'
@@ -15585,10 +15595,11 @@ async function _showAdminStatsPanelImpl(){
       html += '<div style="color:#cba6e0;margin-bottom:6px;">共 ' + _list.length + ' 筆(新→舊):</div>';
       _list.forEach(function(r){
         const _items = Array.isArray(r.items) ? r.items : [];
-        const _expired = r.expiresAt && _now > r.expiresAt;
+        const _effExp = (r.nvOnly === true) ? (Number(r.nvExpiresAt) || 0) : (Number(r.expiresAt) || 0);   // ★ 新版專用看 nvExpiresAt
+        const _expired = _effExp && _now > _effExp;
         const _on = r.enabled !== false && !_expired;
-        const _statusTxt = _expired ? '⏱ 已過期' : (r.enabled !== false ? '🟢 發放中' : '⏸ 已停用');
-        const _expTxt = r.expiresAt ? ('有效至 ' + new Date(r.expiresAt).toLocaleString('zh-TW', { hour12:false })) : '永久';
+        const _statusTxt = (_expired ? '⏱ 已過期' : (r.enabled !== false ? '🟢 發放中' : '⏸ 已停用')) + (r.nvOnly === true ? ' ・🆕 只有新版看得到' : '');
+        const _expTxt = _effExp ? ('有效至 ' + new Date(_effExp).toLocaleString('zh-TW', { hour12:false })) : '永久';
         const _ct = r.createdAt ? new Date(r.createdAt).toLocaleString('zh-TW', { hour12:false }) : '?';
         html += '<div style="padding:7px 0;border-bottom:1px dashed rgba(200,150,230,0.18);">'
           + '<div><span style="color:#fff;font-weight:800;">' + _esc(r.title || '(無標題)') + '</span> '
