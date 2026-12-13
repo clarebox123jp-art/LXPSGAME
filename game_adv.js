@@ -6388,7 +6388,7 @@ const ADV_TREASURES = [
 // ── 答對獎勵定義 ──
 const ADV_REWARDS = [
   {id:'fullheal_min', icon:'💖', name:'緊急救援',   desc:'將HP最少的隊友補滿血'},
-  {id:'revive',       icon:'💫', name:'奇蹟復活',   desc:'以100%HP復活1名倒下的隊友'},
+  {id:'revive',       icon:'💫', name:'奇蹟復活',   desc:'選擇1名倒下的隊友，以100%HP復活'},
   {id:'full_energy',  icon:'⚡', name:'能量爆發',   desc:'己方能量補滿（+10顆）'},
   // ★ v5.89.0（老師需求②）— 文案明示「含強力版」。機制自 v3.15.9 起本來就走 _clairClearAllBad
   //   （含強力版），但 desc 沒寫 → 玩家看不出差別。⚠ ADV_REWARDS 全表為單一 desc、無 cute/premium
@@ -13836,7 +13836,7 @@ function _renderDialogWithHighlights(txt){
     if(cp && cp.children.length > 0) return 'choice';
     var cls = ['adv-treasure-popup','adv-quiz-overlay','adv-reward-overlay','adv-unlock-overlay','adv-mini-result','adv-boss-intro','battle-start-overlay'];
     for(var i = 0; i < cls.length; i++){ var e = _byId(cls[i]); if(e && e.classList && e.classList.contains('show') && _vis(e)) return cls[i]; }
-    var pres = ['_tg-pet-accept','adv-jp-diff-modal','custom-confirm-overlay','_deadlock-rescue-menu','adv-skip-select-box','_upfront-yes','adv-crash-recovery-box','_rollback-menu'];
+    var pres = ['_tg-pet-accept','_tg-pet-card','adv-jp-diff-modal','custom-confirm-overlay','_deadlock-rescue-menu','adv-skip-select-box','_upfront-yes','adv-crash-recovery-box','_rollback-menu'];
     for(var j = 0; j < pres.length; j++){ var p = _byId(pres[j]); if(p && _vis(p)) return pres[j]; }
     return '';
   }
@@ -14970,6 +14970,7 @@ function _advTgEventForceProceeed(){
     // 清理事件殘留 UI / 旗標
     try{ if(typeof _tgHidePetSpotlight === 'function') _tgHidePetSpotlight(); }catch(_){}
     try{ const _ab = document.getElementById('_tg-pet-accept'); if(_ab) _ab.remove(); }catch(_){}
+    try{ _tgHidePetCard(); }catch(_){}
     try{ const _qOv = document.getElementById('adv-quiz-overlay'); if(_qOv){ _qOv.classList.remove('show'); } }catch(_){}
     try{ const _tp = document.getElementById('adv-treasure-popup'); if(_tp) _tp.classList.remove('show'); }catch(_){}
     try{ window._tgPetQuizMode = false; window._miniQuizOnDone = null; window._miniQuizPhase = null; }catch(_){}
@@ -15146,51 +15147,123 @@ function advTgEvent_petEncounter(){
     : CARRY_PET_DB;
   const pet = _petPool[Math.floor(Math.random() * _petPool.length)];
   const petName = (pet && pet.pet) || (pet && pet.n) || '神秘野生動物';
+  _tgWildPetPrep(petName);   // ★ v5.787.0 劇情立繪用的去背圖先載好
   _tgShowDialog('🐾 野生動物', [
     `茶園的小徑上，一隻可愛的 ${petName} 正在歪著頭打量你們！`,
     `「咦？這隻動物好像對我們有興趣！」隊員悄悄說。`,
     `「牠好像想考考我們——只要答對問題，牠就願意跟著我們冒險！」`,
   ], () => {
-    // ★ 畫面中間顯示野生動物圖片與名稱（答題時仍保留在畫面上）
-    _tgShowPetSpotlight(pet, petName);
-    // 使用既有的答題系統問玩家一題（鎖定玩家難度科目）
-    if(typeof _advMiniQuizAsk === 'function'){
-      _tgAskPetQuestion(pet, petName);
-    } else {
-      _tgHidePetSpotlight();
-      _tgPetCorrect(pet, petName);
-    }
+    // ★ v5.787.0 老師 12-13「野生動物要有去背圖，同時放大出現的圖鑑卡和說明」:
+    //   先出大圖鑑卡(看完按「開始答題」)，答題時牠的圖和名字放在題目視窗最上面(不再浮在左邊蓋到題目)
+    _tgShowPetCard(pet, petName, () => {
+      _tgShowPetSpotlight(pet, petName);
+      // 使用既有的答題系統問玩家一題（鎖定玩家難度科目）
+      if(typeof _advMiniQuizAsk === 'function'){
+        _tgAskPetQuestion(pet, petName);
+      } else {
+        _tgHidePetSpotlight();
+        _tgPetCorrect(pet, petName);
+      }
+    });
   });
 }
 
-// 顯示野生動物「聚光燈」視窗（答題前與答題中皆可見）
-// ★ 修正：定位在畫面左側，避免遮擋中央的問題視窗
+// ★ v5.787.0 野生動物去背圖(寵物名_去背／_開心／_不悅.webp，圖鑑與寵物小屋同一套圖)
+function _tgPetCutUrl(name, mood){ return './' + encodeURIComponent(name + '_' + (mood || '去背') + '.webp'); }
+// 先載好三張圖並記下寬高，劇情對白的立繪(game_adv.js 檔尾「劇情立繪」)會用到
+function _tgWildPetPrep(name){
+  try{
+    const o = { name: name, pics: {} };
+    window._tgWildPet = o;
+    ['去背','開心','不悅'].forEach(m => {
+      const im = new Image();
+      im.onload = () => { o.pics[m] = { src: im.src, w: im.naturalWidth || 1, h: im.naturalHeight || 1 }; };
+      im.src = _tgPetCutUrl(name, m);
+    });
+  }catch(_){}
+}
+function _tgPetEsc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+// 去背圖 → 載不到退回圖鑑照片 → 再不行就放圖示
+function _tgPetImg(pet, name, mood){
+  const photo = (pet && pet.petImg) || '';
+  return '<img class="tgp-img" alt="" draggable="false" src="' + _tgPetCutUrl(name, mood) + '" data-ph="' + _tgPetEsc(photo) + '" data-ic="' + _tgPetEsc((pet && pet.icon) || '🐾') + '" onerror="_tgPetImgErr(this)">';
+}
+function _tgPetImgErr(el){
+  try{
+    const ph = el.getAttribute('data-ph');
+    if(ph){ el.removeAttribute('data-ph'); el.classList.add('tgp-photo'); el.src = ph; return; }
+    const d = document.createElement('div'); d.className = 'tgp-ico'; d.textContent = el.getAttribute('data-ic') || '🐾'; el.replaceWith(d);
+  }catch(_){}
+}
+window._tgPetImgErr = _tgPetImgErr;
+function _tgPetCss(){
+  if(document.getElementById('tgp-css')) return;
+  const st = document.createElement('style'); st.id = 'tgp-css';
+  // 尺寸一律用 --u(畫面短邊的 1%)：平板、電腦、手機橫向同一套比例
+  st.textContent =
+    '.tgp-wrap{--u:min(1vh,.62vw);position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:rgba(4,8,16,.62);font-family:"M PLUS Rounded 1c","Nunito",sans-serif;}' +
+    '.tgp-card{box-sizing:border-box;width:min(94vw,calc(var(--u)*138));max-height:94vh;display:flex;flex-direction:column;border-radius:calc(var(--u)*3);border:3px solid rgba(120,230,140,.8);background:linear-gradient(160deg,#12301c,#07150c);box-shadow:0 0 60px rgba(100,220,120,.35);padding:calc(var(--u)*2.6) calc(var(--u)*3.4);animation:advChoiceIn .35s cubic-bezier(.34,1.56,.64,1);}' +
+    '.tgp-main{display:flex;gap:calc(var(--u)*3.4);align-items:center;min-height:0;}' +
+    '.tgp-pic{flex:0 0 38%;height:calc(var(--u)*50);display:flex;align-items:center;justify-content:center;border-radius:calc(var(--u)*2.4);background:radial-gradient(ellipse at 50% 62%,rgba(190,255,170,.34),rgba(60,120,70,.14) 62%,rgba(0,0,0,0) 78%);}' +
+    '.tgp-img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*1.2) rgba(0,0,0,.55));}' +
+    '.tgp-img.tgp-photo{border-radius:calc(var(--u)*2);}' +
+    '.tgp-ico{font-size:calc(var(--u)*24);line-height:1;}' +
+    '.tgp-txt{flex:1 1 0;min-width:0;max-height:calc(var(--u)*56);overflow-y:auto;text-align:left;scrollbar-width:none;}' +
+    '.tgp-txt::-webkit-scrollbar{display:none;}' +
+    '.tgp-nm{font-size:calc(var(--u)*6.6);font-weight:900;color:#a5ffbd;line-height:1.2;}' +
+    '.tgp-desc{font-size:calc(var(--u)*3.6);color:#f2fff0;line-height:1.5;margin:calc(var(--u)*.8) 0 calc(var(--u)*1.4);}' +
+    '.tgp-row{font-size:calc(var(--u)*3.1);color:#dcefdc;line-height:1.45;margin-top:calc(var(--u)*.7);}' +
+    '.tgp-row b{color:#ffe08a;font-weight:800;margin-right:.5em;}' +
+    '.tgp-eff{font-size:calc(var(--u)*3.6);font-weight:800;color:#ffd76a;background:rgba(255,200,70,.12);border:1.5px solid rgba(255,210,100,.45);border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.9) calc(var(--u)*1.6);margin-top:calc(var(--u)*1.4);line-height:1.4;}' +
+    '.tgp-note{font-size:calc(var(--u)*2.9);color:#c5d6c5;line-height:1.5;margin-top:calc(var(--u)*1.2);}' +
+    '.tgp-btns{flex:none;display:flex;gap:calc(var(--u)*2.4);justify-content:center;margin-top:calc(var(--u)*2.2);}' +
+    '.tgp-btn{min-height:44px;padding:calc(var(--u)*1.3) calc(var(--u)*5);font-size:max(16px,calc(var(--u)*3.7));font-weight:900;border-radius:calc(var(--u)*1.8);cursor:pointer;font-family:inherit;border:2.5px solid #6dffa0;background:linear-gradient(180deg,#2f9c55,#1c6a38);color:#fff;}' +
+    '.tgp-btn.no{border-color:#8f9a94;background:linear-gradient(180deg,#46504a,#2c332f);color:#e2e8e4;}' +
+    '#_tg-pet-spotlight{display:flex;align-items:center;gap:18px;margin:0 0 12px;padding:8px 18px;border-radius:16px;border:2px solid rgba(120,230,140,.6);background:linear-gradient(90deg,rgba(30,90,50,.75),rgba(12,36,20,.75));text-align:left;}' +
+    '#_tg-pet-spotlight .tgp-img{width:210px;height:170px;flex:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));}' +
+    '#_tg-pet-spotlight .tgp-ico{font-size:120px;}' +
+    '#_tg-pet-spotlight .t1{font-size:48px;font-weight:900;color:#a5ffbd;line-height:1.25;}' +
+    '#_tg-pet-spotlight .t2{font-size:34px;color:#eaf6ea;line-height:1.4;}';
+  document.head.appendChild(st);
+}
+function _tgPetFacts(petName){
+  let k = null;
+  try{ k = (typeof PET_KNOWLEDGE !== 'undefined') ? PET_KNOWLEDGE[petName] : null; }catch(_){}
+  if(!k) return '';
+  return [['別名', k.alias], ['住在哪裡', k.region], ['吃什麼', k.food], ['特別習性', k.habit]]
+    .filter(r => r[1]).map(r => '<div class="tgp-row"><b>' + r[0] + '</b>' + _tgPetEsc(r[1]) + '</div>').join('');
+}
+// 大圖鑑卡：出題前先認識這隻動物
+function _tgShowPetCard(pet, petName, onGo){
+  _tgHidePetCard(); _tgPetCss();
+  const w = document.createElement('div');
+  w.id = '_tg-pet-card'; w.className = 'tgp-wrap'; w.setAttribute('data-lxps-no-pczoom', '1');
+  w.innerHTML = '<div class="tgp-card"><div class="tgp-main"><div class="tgp-pic">' + _tgPetImg(pet, petName) + '</div>'
+    + '<div class="tgp-txt"><div class="tgp-nm">' + _tgPetEsc(petName) + '</div>'
+    + '<div class="tgp-desc">' + _tgPetEsc((pet && pet.petDesc) || '') + '</div>' + _tgPetFacts(petName) + '</div></div>'
+    + '<div class="tgp-btns"><button type="button" class="tgp-btn" id="_tg-pet-go">📝 開始答題</button></div></div>';
+  document.body.appendChild(w);
+  try{ _advTgEventArmWatchdog(); }catch(_){}   // 看圖鑑卡的時間重新計時
+  let went = false;
+  document.getElementById('_tg-pet-go').onclick = () => {
+    if(went) return; went = true;
+    try{ playSfx('sfx-sel', 0.5); }catch(_){}
+    try{ _advTgEventArmWatchdog(); }catch(_){}
+    _tgHidePetCard();
+    onGo();
+  };
+}
+function _tgHidePetCard(){ const o = document.getElementById('_tg-pet-card'); if(o) o.remove(); }
+
+// 答題時：動物的圖和名字放在題目視窗最上面一條(跟著題目視窗一起縮放，不會蓋到題目)
 function _tgShowPetSpotlight(pet, petName){
-  _tgHidePetSpotlight();
+  _tgHidePetSpotlight(); _tgPetCss();
+  const qb = document.getElementById('adv-quiz-box'); if(!qb) return;
   const box = document.createElement('div');
   box.id = '_tg-pet-spotlight';
-  box.style.cssText = [
-    // ★ 改為左側垂直置中，寵物縮小避免蓋住問題視窗
-    'position:fixed;top:50%;left:2.5vw;transform:translateY(-50%);',
-    'z-index:9400;',  // 高於 cutscene(620) 也高於 quiz(提升後 9500 會蓋在它上面正好)
-    'background:linear-gradient(160deg,#0a1c10,#061208);',
-    'border:2.5px solid rgba(100,220,120,0.75);border-radius:18px;',
-    'padding:12px 14px 14px;',
-    'text-align:center;box-shadow:0 0 50px rgba(100,220,120,0.35);',
-    'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;',
-    'animation:advChoiceIn 0.4s cubic-bezier(0.34,1.56,0.64,1);',
-    'pointer-events:none;',
-    'max-width:min(22vw,200px);',
-  ].join('');
-  const imgHtml = (pet && pet.petImg)
-    ? `<img src="${pet.petImg}" style="width:min(18vw,140px);height:min(18vw,140px);object-fit:cover;border-radius:12px;border:2px solid rgba(100,220,120,0.5);display:block;margin:0 auto 8px;">`
-    : `<div style="font-size:min(12vw,80px);margin-bottom:4px;">${(pet&&pet.icon)||'🐾'}</div>`;
-  box.innerHTML = `
-    ${imgHtml}
-    <div style="font-size:min(3vw,22px);font-weight:900;color:#88ffaa;letter-spacing:1px;">🐾 ${petName}</div>
-    ${pet && pet.petDesc ? `<div style="font-size:min(2vw,13px);color:#ccddcc;margin-top:4px;font-style:italic;line-height:1.4;">${pet.petDesc}</div>` : ''}
-  `;
-  document.body.appendChild(box);
+  box.innerHTML = _tgPetImg(pet, petName) + '<div><div class="t1">🐾 ' + _tgPetEsc(petName) + '</div>'
+    + '<div class="t2">' + _tgPetEsc((pet && pet.petDesc) || '') + '</div></div>';
+  qb.insertBefore(box, qb.firstChild);
 }
 function _tgHidePetSpotlight(){
   const old = document.getElementById('_tg-pet-spotlight');
@@ -15232,6 +15305,7 @@ function _tgAskPetQuestion(pet, petName){
       if(ok) _tgPetCorrect(pet, petName);
       else   _tgPetWrong(pet, petName);
     });
+    try{ const _lb = document.getElementById('adv-quiz-label'); if(_lb && window._tgPetQuizMode) _lb.textContent = '野生動物出題！答對了，牠就願意跟你走'; }catch(_){}
     // ★ v3.3.7+ — 啟動題目可見性 watchdog
     try{ _startQuizVisibilityCheck('mini-quiz-pet-dialog'); }catch(_){}
   }catch(e){
@@ -15252,32 +15326,16 @@ function _tgPetCorrect(pet, petName){
     // ★ 改用獨立的高 z-index 確認小視窗，避免 equip-overlay (z=130) 被 cutscene (z=620) 遮住
     const old = document.getElementById('_tg-pet-accept');
     if(old) old.remove();
+    _tgPetCss();
     const box = document.createElement('div');
-    box.id = '_tg-pet-accept';
-    box.style.cssText = [
-      'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);',
-      'z-index:9500;',
-      'background:linear-gradient(160deg,#0a1c10,#061208);',
-      'border:2.5px solid rgba(100,220,120,0.7);border-radius:18px;',
-      'padding:clamp(16px,3vw,28px) clamp(20px,4vw,40px);',
-      'max-width:min(96vw,620px);width:min(92vw,560px);',
-      'text-align:center;box-shadow:0 0 60px rgba(100,220,120,0.3);',
-      'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;',
-      'animation:advChoiceIn 0.35s cubic-bezier(0.34,1.56,0.64,1);',
-    ].join('');
-    const imgHtml = pet.petImg
-      ? `<img src="${pet.petImg}" style="width:160px;height:160px;object-fit:cover;border-radius:14px;border:2px solid rgba(100,220,120,0.4);margin-bottom:14px;">`
-      : `<div style="font-size:90px;margin-bottom:10px;">${pet.icon||'🐾'}</div>`;
-    box.innerHTML = `
-      ${imgHtml}
-      <div style="font-size:34px;font-weight:900;color:#88ffaa;margin-bottom:8px;letter-spacing:2px;">攜帶 ${petName}？</div>
-      <div style="font-size:22px;color:#ccddcc;line-height:1.6;margin-bottom:10px;font-style:italic;">${pet.petDesc||''}</div>
-      <div style="font-size:24px;color:#f0c060;margin-bottom:18px;padding:10px;background:rgba(212,168,67,0.08);border-radius:10px;">⚔ 效果：${pet.d||''}</div>
-      <div style="font-size:19px;color:#aaa;margin-bottom:20px;">接受後，${petName} 會在 BOSS 戰開場時自動放入你的物品格。</div>
-      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-        <button id="_tg-pet-yes" style="padding:14px 32px;font-size:24px;font-weight:800;background:rgba(60,180,80,0.25);border:2px solid #44ff88;color:#aaffcc;border-radius:12px;cursor:pointer;font-family:inherit;">✅ 接受同行</button>
-        <button id="_tg-pet-no"  style="padding:14px 32px;font-size:24px;font-weight:700;background:rgba(60,60,60,0.4);border:1.5px solid #888;color:#aaa;border-radius:12px;cursor:pointer;font-family:inherit;">↩ 婉拒</button>
-      </div>`;
+    box.id = '_tg-pet-accept'; box.className = 'tgp-wrap'; box.setAttribute('data-lxps-no-pczoom', '1');
+    box.innerHTML = '<div class="tgp-card"><div class="tgp-main"><div class="tgp-pic">' + _tgPetImg(pet, petName, '開心') + '</div>'
+      + '<div class="tgp-txt"><div class="tgp-nm">帶 ' + _tgPetEsc(petName) + ' 一起走？</div>'
+      + '<div class="tgp-desc">' + _tgPetEsc(pet.petDesc || '') + '</div>'
+      + '<div class="tgp-eff">⚔ 效果：' + _tgPetEsc(pet.d || '') + '</div>'
+      + '<div class="tgp-note">接受後，' + _tgPetEsc(petName) + ' 會在 BOSS 戰開場時自動放入你的物品格。</div></div></div>'
+      + '<div class="tgp-btns"><button type="button" class="tgp-btn" id="_tg-pet-yes">✅ 接受同行</button>'
+      + '<button type="button" class="tgp-btn no" id="_tg-pet-no">↩ 婉拒</button></div></div>';
     document.body.appendChild(box);
     document.getElementById('_tg-pet-yes').onclick = () => {
       try{ playSfx('sfx-equip',0.6); }catch(_){}
@@ -20766,6 +20824,8 @@ function _advUseKnowledgePower_doApply(){
       try{ bannerFX(null, '⚠ 答題中,稍候再用', '#ffaa44', 900); }catch(_){}
       return;
     }
+    // ★ v5.788.0 奇蹟復活:倒下 2 位以上先選要救誰(取消的話獎勵還留在格子裡)
+    if(_r.id === 'revive' && !window._advReviveTarget && _advShowReviveTargetPicker(_advUseKnowledgePower_doApply)) return;
     console.log('🎓 [v3.6.0] 玩家使用知識化為力量:', _r.name);
     // ★ v3.13.32(2026-06-03) — 任務 3:鬥技場時 banner 文字中 BOSS 改為對手
     const _kpInArena = (typeof _adventureMode !== 'undefined' && _adventureMode === false);
@@ -21504,6 +21564,7 @@ function advShowReward() {
   // ★ v1.0.20260423.2400 — 兩段式流程:點獎勵高亮,顯示「立即使用」「保留至下回合」確認按鈕
   //   1. 先清除舊的選擇狀態
   window._advSelectedRewardId = null;
+  try{ document.getElementById('adv-reward-title').textContent = '🎉 答對了！選擇獎勵'; document.getElementById('adv-reward-subtitle').textContent = '點選一項獎勵,再選擇立即使用或存到技能格 3'; }catch(_){}   // ★ v5.788.0 選過寵物/極限爆發後標題沒改回來
   window._advRewardContext = 'boss'; // 區分 BOSS 戰 / 小怪戰路徑
   const _confirmRow = document.getElementById('adv-reward-confirm-row');
   if(_confirmRow) _confirmRow.classList.remove('show');
@@ -21581,10 +21642,77 @@ function advRewardCancelSelection(){
   if(_confirmRow) _confirmRow.classList.remove('show');
 }
 
+// ★ v5.788.0 老師 12-13「寵物出現選擇攜帶的角色圖片用走路小人」:獎勵視窗選隊友(寵物/復活/極限爆發)共用,
+//   和戰鬥行動順序條同一套小人圖(_lxTobWalk),這裡改成正面走路;沒有小人圖的退回原本的符號。
+function _advRwWalk(h){
+  try{
+    if(!document.getElementById('rw-wk-css')){
+      const st = document.createElement('style'); st.id = 'rw-wk-css';
+      st.textContent = '@keyframes rwWk{from{background-position:0 0}to{background-position:133.333% 0}}'
+        + '.rw-wk{display:inline-block;position:relative;flex:none;width:130px;height:130px;vertical-align:middle}'
+        + '.rw-wk .tob-wk{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}'
+        + '.rw-wk .tob-wk-s{background-size:400% 300%;animation:rwWk .8s steps(4) infinite}'
+        + '.rw-wk .tob-wk-c{background-size:contain;background-position:center}'
+        + '.rw-wk .tob-wk-p{border-radius:50%;background-size:cover;background-position:center 18%}';
+      document.head.appendChild(st);
+    }
+    const w = window._lxTobWalk ? window._lxTobWalk(h, false) : '';
+    if(w) return '<span class="rw-wk">' + w.replace(/^<div/, '<span').replace(/<\/div>$/, '</span>') + '</span>';
+  }catch(_){}
+  return '<span style="font-size:1.6em;">' + ((typeof AVATARS !== 'undefined' && AVATARS[h.name]) || '⚔') + '</span>';
+}
+// ★ v5.788.0 奇蹟復活:選要救誰。視窗還是同一個獎勵視窗(回合流程完全不動),選完再走原本的「立即使用」。
+//   回傳 true = 已開啟選人畫面;false = 不用選(倒下不到 2 位)或開不起來 → 照舊直接使用。
+function _advReviveList(){
+  try{ return G.p1.filter(h => h && h.curHp === 0 && !(h._petNoRevive > 0) && !(h._burstNoRevive > 0) && !h._inuRetired); }catch(_){ return []; }
+}
+// kpDone:從「知識化為力量」格使用時傳入(那時獎勵視窗是關著的 → 這裡打開,選完/取消就關上)
+function _advShowReviveTargetPicker(kpDone){
+  try{
+    const dead = _advReviveList();
+    const choices = document.getElementById('adv-reward-choices');
+    const title = document.getElementById('adv-reward-title'), sub = document.getElementById('adv-reward-subtitle');
+    const row = document.getElementById('adv-reward-confirm-row');
+    const ov = document.getElementById('adv-reward-overlay');
+    if(dead.length < 2 || !choices || !title || !sub || !ov) return false;
+    const old = Array.from(choices.childNodes), t0 = title.textContent, s0 = sub.textContent;
+    const restore = () => { if(kpDone){ ov.classList.remove('show'); ov.style.display = ''; } title.textContent = t0; sub.textContent = s0; choices.innerHTML = ''; old.forEach(n => choices.appendChild(n)); };
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+    title.textContent = '💫 要復活哪一位隊友？';
+    sub.textContent = '點一位倒下的隊友，馬上以滿血復活';
+    if(row) row.classList.remove('show');
+    choices.innerHTML = '';
+    dead.forEach(h => {
+      const b = document.createElement('button');
+      b.className = 'adv-reward-btn adv-revive-pick';
+      const nm = (typeof window._heroDisplayName === 'function' && window._heroDisplayName(h.name)) || h.name;
+      const pic = _advRwWalk(h);
+      b.innerHTML = '<span style="display:flex;align-items:center;gap:22px;text-align:left;">' + pic
+        + '<span style="flex:1;">' + esc(nm) + '<br><span style="font-size:36px;color:#ffffff;font-weight:500;">復活後 HP ' + h.hp + '</span></span></span>';
+      b.onclick = () => {
+        if((!kpDone && window._advSelectedRewardId !== 'revive') || h.curHp !== 0) return;
+        window._advReviveTarget = h;
+        restore();
+        try{ if(kpDone) kpDone(); else advRewardConfirmUse(); } finally { window._advReviveTarget = null; }
+      };
+      choices.appendChild(b);
+    });
+    const back = document.createElement('button');
+    back.className = 'adv-reward-btn';
+    back.textContent = kpDone ? '↶ 取消，先不使用' : '↶ 回上一頁，換別的獎勵';
+    back.onclick = () => { restore(); if(!kpDone) advRewardCancelSelection(); };
+    choices.appendChild(back);
+    if(kpDone){ ov.classList.add('show'); ov.style.display = 'flex'; }
+    try{ playSfx('sfx-confirm2', 0.5); }catch(_){}
+    return true;
+  }catch(e){ console.warn('[奇蹟復活 選人] 例外,改用隨機', e); return false; }
+}
 // 確認使用選中的獎勵
 function advRewardConfirmUse(){
   const _id = window._advSelectedRewardId;
   if(!_id) return;
+  // ★ v5.788.0 老師 12-13「答題獎勵的復活改成可以指定目標」:倒下 2 位以上 → 先選人,選好才真的使用獎勵
+  if(_id === 'revive' && !window._advReviveTarget && _advShowReviveTargetPicker()) return;
   try{ playSfx('sfx-reward-use', 0.8); }catch(_){}
   // 關閉確認區
   const _confirmRow = document.getElementById('adv-reward-confirm-row');
@@ -21838,8 +21966,10 @@ function advApplyReward(id) {
         }
       }
     } else if (id === 'revive') {
-      const dead = G.p1.filter(x=>x.curHp===0);
-      if(dead.length){ const h=dead[Math.floor(Math.random()*dead.length)]; doRevive(h,1.0);
+      // ★ v5.788.0 有指定目標就救那一位;沒有(只倒 1 位、或防卡死流程直接套用)才照舊隨機;優先挑沒有被「禁止復活」的
+      const dead = (_advReviveList().length ? _advReviveList() : G.p1.filter(x=>x.curHp===0));
+      const _tgt = window._advReviveTarget;
+      if(dead.length){ const h=(_tgt && dead.indexOf(_tgt) >= 0) ? _tgt : dead[Math.floor(Math.random()*dead.length)]; doRevive(h,1.0);
         healParticles(h); ringFX(h,'#ffcc44',700);
         bannerFX(h,'💫 奇蹟復活！','#ffcc44',900);
         playSfx('sfx-revive',0.9);
@@ -22143,7 +22273,7 @@ function _advShowBurstTargetPicker(heroes) {
     const btn = document.createElement('button');
     btn.className = 'adv-reward-btn';
     btn.style.textAlign = 'left';
-    const av = (typeof AVATARS!=='undefined'&&AVATARS[h.name])||'⚔';
+    const av = _advRwWalk(h).replace('class="rw-wk"', 'class="rw-wk" style="width:76px;height:76px;margin:-8px 0"');   // ★ v5.788.0 走路小人(小一點,名單不會變長)
     // ★ 顯示爆發技名稱與效果說明
     const _bd = (typeof BURST_DB!=='undefined' && BURST_DB[h.name]) || null;
     const _burstName = _bd ? _bd.n : '極限爆發';
@@ -22171,7 +22301,7 @@ function _advShowBurstTargetPicker(heroes) {
     const _bLvStr = _bLv > 0 ? ` <span style="color:#ffaa44;font-size:0.85em;">Lv${_bLv+1}</span>` : '';
     btn.innerHTML =
       `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">`
-      + `<span style="font-size:1.15em;">${av}</span>`
+      + av
       + `<span style="font-weight:900;font-size:1.1em;">${h.name}</span>`
       + `<span style="color:#aaa;font-size:0.85em;margin-left:auto;">HP ${h.curHp}/${h.hp}</span>`
       + `</div>`
@@ -22245,28 +22375,30 @@ function _advShowPetTargetPicker(petEquip) {
     return;
   }
 
-  // 為每位英雄建一個按鈕
+  // 為每位英雄建一個按鈕(★ v5.788.0 兩欄排列,四位英雄不用捲動就看得到)
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;';
+  choicesDiv.appendChild(grid);
   allHeroes.forEach(h => {
     const btn = document.createElement('button');
     btn.className = 'adv-reward-btn';
-    btn.style.textAlign = 'left';
-    const av = (typeof AVATARS!=='undefined' && AVATARS[h.name]) || '⚔';
+    btn.style.cssText = 'text-align:left;min-width:0;padding:10px 12px;';
+    const av = _advRwWalk(h);   // ★ v5.788.0 走路小人(舊:AVATARS 符號)
     const _hasPet = !!h.equip;
     const _curEqText = _hasPet ? (h.equip.pet || h.equip.n || '已有裝備') : '無';
+    const _dn = (typeof window._heroDisplayName === 'function' && window._heroDisplayName(h.name)) || h.name;
     btn.innerHTML =
-      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">' +
-      '<span style="font-size:1.3em;">' + av + '</span>' +
-      '<span style="font-weight:900;font-size:1.15em;">' + h.name + '</span>' +
-      '<span style="color:#aaa;font-size:0.85em;margin-left:auto;">HP ' + h.curHp + '/' + h.hp + '</span>' +
-      '</div>' +
-      '<div style="background:' + (_hasPet ? 'rgba(255,140,80,0.12)' : 'rgba(120,255,180,0.12)') + ';border-radius:8px;padding:6px 10px;">' +
-      '<div style="font-size:0.9em;color:' + (_hasPet ? '#ffaa66' : '#88ffaa') + ';">' +
-      (_hasPet ? '⚠ 目前裝備:' + _curEqText + '(會被取代並丟失)' : '✓ 目前無裝備,可立即裝備') +
-      '</div></div>';
+      '<div style="display:flex;align-items:center;gap:10px;">' + av +
+      '<div style="flex:1;min-width:0;">' +
+      '<div style="font-weight:900;font-size:1.05em;line-height:1.2;">' + _dn + '</div>' +
+      '<div style="color:#bbb;font-size:0.75em;">HP ' + h.curHp + '/' + h.hp + '</div>' +
+      '<div style="font-size:0.75em;line-height:1.3;color:' + (_hasPet ? '#ffaa66' : '#88ffaa') + ';">' +
+      (_hasPet ? '⚠ 會取代:' + _curEqText : '✓ 可立即裝備') +
+      '</div></div></div>';
     btn.onclick = () => {
       _advFinishPetPick(petEquip, h, false);
     };
-    choicesDiv.appendChild(btn);
+    grid.appendChild(btn);
   });
 
   // 加入背包按鈕
@@ -77576,6 +77708,7 @@ function _advMiniShowReward(onDone) {
 
   // ★ v1.0.20260423.2400 — 兩段式流程:點獎勵高亮,顯示使用/保留按鈕
   window._advSelectedRewardId = null;
+  try{ document.getElementById('adv-reward-title').textContent = '🎉 答對了！選擇獎勵'; document.getElementById('adv-reward-subtitle').textContent = '點選一項獎勵,再選擇立即使用或存到技能格 3'; }catch(_){}   // ★ v5.788.0 選過寵物/極限爆發後標題沒改回來
   window._advRewardContext = 'mini';
   window._advMiniRewardOnDone = onDone;
   const _confirmRow = document.getElementById('adv-reward-confirm-row');
@@ -78036,7 +78169,7 @@ window._chinaEliteDialog = function(vid, doneCb){
       var w = document.getElementById('cn-elite-dlg-who');
       var t = document.getElementById('cn-elite-dlg-txt');
       var hint = document.getElementById('cn-elite-dlg-hint');
-      if(w) w.innerHTML = '<span style="font-size:32px;">' + (L.icon || '💬') + '</span>' +
+      if(w) w.innerHTML = (L.who === '墨靈' ? '<img src="./cast/' + encodeURIComponent('墨靈') + '.webp" alt="" style="height:92px;width:auto;margin:-14px 0;">' : '<span style="font-size:32px;">' + (L.icon || '💬') + '</span>') +   /* ★ v5.788.0 墨靈小圖 */
         '<span style="font-size:22px;font-weight:900;color:#ffd98a;letter-spacing:1px;">' + (L.who || '') + '</span>';
       if(t) t.textContent = (_cute ? L.cute : L.premium) || L.premium || L.cute || '';
       if(hint) hint.textContent = (idx + 1) + ' / ' + lines.length + '　' +
@@ -95726,7 +95859,15 @@ window._lxpsChibiHtml = function(name, em, front){
   var SC_REF_WU = 4.0;   /* v5.579.0 固定基準:頭頂到對話框上緣 ≈ 4 個頭 */
   var MOB_H = 3.4, MOB_H_TALL = 4.6;   /* ★ v5.755.0 劇情小怪整隻站立:只放 1～2 隻代表所以略放大;Q 版小怪(體型 0.72)身高 ≈ 3.4 個頭(史萊姆 0.6 更矮、哥布林 0.8 略高);寫實全身圖(圖高 ≥420,中國關)≈ 4.6 個頭 × 體型 */
   var SC_SCALE = { '小劇團員': 1.1, '大力士': 1.05, '冰法師': 1.05, '守衛': 1.1, '占星師': 0.95, '神射手': 0.9, '武鬥家': 1.05, '煉金術師': 1.6, '聖騎士': 1.05, '軍師': 1.3, '陰陽師': 1.2, '吸血鬼': 1.15, '機械師': 1.1, '程式設計師': 1.1, '警長': 0.95 };   /* 後半為 Claude 依老師標準判斷 */   /* 老師個別指定的大小 */
+  var NPC_CUT = { '墨靈': [640, 535, 3.5] };   /* 不在英雄名單裡的 NPC 去背圖 cast/<名>.webp:[寬, 高, 顯示高度(幾個頭)] */
   function picOf(key, label, side){
+    if(String(key).indexOf('pet:') === 0){   /* ★ v5.787.0 野生動物去背圖(冒險事件) */
+      var wa = String(key).split(':'), wq = W._tgWildPet, wi = wq && wq.name === wa[1] && wq.pics[wa[2]];
+      if(wi) return { src: wi.src, cut: true, pet: true, w: wi.w, h: wi.h, f: 1, emo: '🐾', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
+    }
+    /* ★ v5.788.0 老師 12-13:NPC 墨靈(坐在大毛筆上的小書僮)整個人飄在對話框上方,不切腰 */
+    var npk = key ? '' : stripEmo(label), np = NPC_CUT[npk];
+    if(np) return { src: './cast/' + encodeURIComponent(npk) + '.webp?v=' + ver(), cut: true, npc: np[2], w: np[0], h: np[1], f: 1, emo: emoOf(label) || '🖌️', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     var im = heroImgs(), d = heroDb(), url = (im && key) ? im[key] : '';
     var f = 1;   /* 老師 2026-12-05「頭的尺寸還是差很多」→ BOSS 也不再整體放大,頭一律等大 */
     var emo = (d && d[key] && d[key].emoji) || emoOf(label) || (side === 'R' ? '👹' : '🙂');
@@ -95858,6 +95999,15 @@ window._lxpsChibiHtml = function(name, em, front){
         mobs.forEach(function(n){ var k = resolveName(n) || n; var c = addCast(cast, k, n, 'R'); c.mob = 1; mk.push(k); });
         var sk = spk0.map(function(n){ return resolveName(n) || n; }).filter(function(k){ return mk.indexOf(k) >= 0; });
         return { root: rootOf(box), box: box, cast: cast, spk: sk.length ? sk : mk, sig: 'advmob' + mk.join(','), mood: 0 };
+      }
+      /* ★ v5.787.0 老師 12-13「冒險關卡出現野生動物要有去背圖」:右邊站這隻動物的去背圖;答對換開心、答錯換難過的表情 */
+      var wp = W._tgWildPet;
+      if(/野生動物/.test(fb) && wp && wp.pics && wp.pics['去背']){
+        var md = /答對啦|開心地|一起去冒險/.test(txt) ? '開心' : (/答錯了|失望|下次再見/.test(txt) ? '不悅' : '去背');
+        if(!wp.pics[md]) md = '去背';
+        var wk = 'pet:' + wp.name + ':' + md;
+        addCast(cast, wk, wp.name, 'R').mob = 1;
+        return { root: rootOf(box), box: box, cast: cast, spk: [wk], sig: 'advpet' + wk, mood: 0 };
       }
       castFromLines(cast, advSceneLines(), fb);
       var s = lineSpeaker(txt, fb), ks = speakKeys(s, cast);
@@ -95991,8 +96141,10 @@ window._lxpsChibiHtml = function(name, em, front){
     /* ★ 老師 2026-12-05(二):高低要平衡 → 每個人都只露「腰部以上」:各自的腰對齊對話框上緣,頭頂自然同高 */
     pics.forEach(function(p, i){
       /* ★ v5.755.0 劇情裡的小怪:整隻站在對話框上緣(不切腰、不羽化),身高照體型表;Q 版小怪 ≈ 3.4 個頭,寫實全身的人形小怪(中國關)≈ 4.6 個頭 */
-      if(list[i].mob && p.cut && !p.svg){
+      if((list[i].mob || p.npc) && p.cut && !p.svg){
         var mkey = String(list[i].key), mh = (p.h < 420) ? MOB_H * ((HT[mkey] || 0.8) / 0.72) : MOB_H_TALL * (HT[mkey] || 1);
+        if(p.npc) mh = p.npc;
+        if(p.pet) mh = Math.min(3.6, 4.2 * p.h / p.w);   /* ★ v5.787.0 野生動物:高的 ≈3.6 個頭,魚、龜這種寬的依寬度算 */
         p.full = true; p.a = mh; p.ht = 0; p.wu = mh; p.x0 = 0; p.x1 = 1;
         return;
       }
@@ -96072,7 +96224,7 @@ window._lxpsChibiHtml = function(name, em, front){
   function figOne(c, p, x, w, G, s, vh, info){
     var h = s * p.a;
     if(p.full){   /* ★ v5.755.0 小怪整隻站在對話框上緣:腳下加一塊地面影子,不切腰 */
-      var lift = Math.max(3, s * 0.05), fl = (c.side === 'R' && !W._SC_NO_FLIP) ? ' sc-flip' : '';
+      var lift = Math.max(3, s * 0.05), fl = (c.side === 'R' && !W._SC_NO_FLIP && !p.pet && !p.npc) ? ' sc-flip' : '';
       return '<div class="sc-fig sc-mob' + fl + '" data-k="' + String(c.key).replace(/"/g, '&quot;') + '" style="--scw:' + w.toFixed(1) + 'px;left:' + x.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;bottom:' + (vh - G + lift).toFixed(1) + 'px;"><div class="sc-mob-sh"></div>' + figHtml(c, p) + bubHtml(c, p, fl, h) + '</div>';
     }
     G = G + s * (p.a - p.ht - p.wu);                /* 腰對齊對話框上緣,腰以下藏進框裡 */
