@@ -22,7 +22,7 @@ var CFG={
   block:[[19.5,40,32.5,51],[53,38.5,66,49.5],[35.5,49.5,49,60],[68.5,48,81.5,63]],
   water:[[16,86,37,97],[3,63,10,75]],
   spots:[
-    {id:'shop',x:26,y:37.5,lx:24,ly:36.3,n:'茶老伯的櫃台',ic:'🍵'},{id:'stove',x:49,y:37,lx:49,ly:33.8,n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,n:'出菜窗台',ic:'🍱'},
+    {id:'shop',x:26,y:37.5,lx:24,ly:36.3,n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:59.5,y:57,lx:59.5,ly:51.2,n:'工作桌',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,n:'出菜窗台',ic:'🍱'},
     {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,n:'英雄照片牆',ic:'🖼️'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,n:'出發去迷宮',ic:'🌳'}],
   chairs:[[21,46,1],[30.8,44.5,-1],[55,44,1],[64.3,44,-1],[37,54.5,1],[47.3,54.5,-1],[70.5,52,1],[78,51,-1],[71,58.5,1],[78.5,58.5,-1]],
@@ -48,6 +48,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaSh{position:absolute;width:44px;height:14px;margin:-7px 0 0 -22px;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}'
 +'.teaN{position:absolute;width:96px;height:96px;margin:-90px 0 0 -48px;background:center/contain no-repeat;pointer-events:none;transform-origin:50% 94%}#teaS:not(.ph) .teaN{clip-path:inset(0 0 30% 0)}'
 +'.teaA{position:absolute;width:44px;height:44px;margin:-40px 0 0 -22px;background:center/contain no-repeat;pointer-events:none;transition:transform .15s}'
++'.teaWk{position:absolute;width:6.2%;height:3.6%;transform:translate(-50%,-100%);border-radius:5px 5px 2px 2px;background:linear-gradient(#b98a4e,#8a5f2e);border:2px solid #5a3a18;box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none}.teaWk i{position:absolute;left:50%;top:-78%;transform:translateX(-50%);font-style:normal;font-size:20px;line-height:1}.teaWk::before,.teaWk::after{content:"";position:absolute;bottom:-38%;width:10%;height:38%;background:#5a3a18}.teaWk::before{left:8%}.teaWk::after{right:8%}#teaS.sm .teaWk i{font-size:15px}@keyframes fgShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}'
 +'.teaT{position:absolute;transform:translate(-50%,-100%);padding:5px 12px;min-height:44px;min-width:44px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:flex;align-items:center;gap:4px;font-family:inherit}'
 +'.teaT.far{opacity:.92;min-height:30px;min-width:32px;padding:2px 10px;justify-content:center;font-size:13px;border-color:rgba(242,182,50,.7)}.teaT.far::after{content:"";position:absolute;inset:-8px}'   /* ★ 老師 12-13「茶館要顯示各互動功能物件的名稱標籤」：遠的名牌也一直顯示名稱(只是小一號)，靠近的那一個放大跳動 */
 +'#teaVid{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .8s;pointer-events:none}#teaVid.on{opacity:1}'
@@ -99,6 +100,7 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  if(!bgOk){CFG.block.forEach(function(b,i){if(i<3)h+='<div class="teaPh" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%">茶桌</div>'});
    CFG.spots.forEach(function(s){h+='<div class="teaPh" style="left:'+(s.x-5)+'%;top:'+(s.y-9)+'%;width:10%;height:7%">'+s.ic+' '+s.n+'</div>'})}
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
+ h+='<div class="teaWk" style="left:59.5%;top:56%;z-index:560"><i>🛠️</i></div>';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
  L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
@@ -192,6 +194,7 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='dex')return A.dex();
  if(s.id==='log')return openLog();
  if(s.id==='shop')return openShop();
+ if(s.id==='forge')return openForge();
  if(s.id==='stove')return openCook();
  if(s.id==='meal')return openMeal();
  if(s.id==='mail')return openMail();
@@ -206,11 +209,77 @@ function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p s
  SHOP.forEach(function(x){h+='<div class="bagR"><span class="bi">'+A.icI(x[0])+'</span><div style="flex:1"><b>'+x[1]+'</b><small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(w.kc<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+f[0]+'</span><div style="flex:1"><b>'+f[1]+'</b><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(w.kc<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
- h+='</div><div class="row"><button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);
+ h+=fgShopHtml(w);
+ h+='</div><div class="row"><button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
  [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(w.kc<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
    w.kc-=p;w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:b.parentNode.querySelector('b').textContent},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+b.parentNode.querySelector('b').textContent+' ×1')}});
  [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(w.kc<f[2])return;w.kc-=f[2];w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')}});
  closeBtn('teaX')}
+/* --- 工作桌：裝備洗鍊、研磨（老師 12-13「洗鍊和研磨 只能在茶館進行。茶館新增一個工作桌」「直接搬主遊戲的系統即可」） ---
+   規則、數值照搬主遊戲 game_adv.js 51747～52208（_lxpsGrindCalc／_lxpsRerollPool／_lxpsRerollAffix／_lxpsForgeGo／_lxpsForgeChoose）：
+   ・一次選 1 條詞條、用掉 1 個研磨劑或洗鍊劑，不另外收錢。
+   ・研磨：80% 成功＝+max(1, 四捨五入(現值×0.5))；20% 大成功＝max(現值+1, 現值×2)；都不超過該詞條的最高值，到最高就不能再磨。沒有失敗。
+   ・洗鍊：從可以出現的詞條裡照權重抽 1 種(可以和別條重複)，數值在最低～最高之間隨機；抽完由玩家選「保留原有」或「換成新的」，沒選就關掉＝保留原有。洗鍊劑在抽的時候就用掉。
+   ・詞條表 FG_POOL 抄自主遊戲 game_battle.js 82816 的 GEAR_AFFIX_POOL(編號、最低、最高、權重、部位限制都一樣)，只留「在迷宮裡有效果」的 11 種；
+     主遊戲另外 47 種(命中、治癒、格擋、抗性、免疫、掉寶、金幣、經驗、反彈、攻擊附加狀態、狀態抵抗、開場增益)在迷宮沒有作用，先不放進來。
+   ・材料來源照主遊戲超商：研磨劑 10000、洗鍊劑 5000 知識幣，每週各限 10 個(茶老伯的櫃台)；第一次來工作桌各送 1 個(主遊戲鐵匠教學也是各送 1 個)。
+   ・連線：只在茶館、只動自己個人倉庫裡的裝備，迷宮裡不能做；每次洗鍊、研磨都寫進倉庫紀錄(道具編號、原本→之後)。 */
+var FG_BIG=.2,FG_PRICE={g:10000,r:5000},FG_WEEK=10,FG_N={g:'裝備研磨劑',r:'裝備洗鍊劑'},FG_IC={g:'🧪',r:'🎲'};
+var FG_POOL=[{id:'af_hp',k:'hp',min:4,max:12,w:10},{id:'af_atk',k:'atk',min:2,max:8,w:10},{id:'af_sp',k:'sp',min:2,max:8,w:10},{id:'af_spd',k:'spd',min:2,max:6,w:8},{id:'af_dodge',k:'dodge',min:3,max:8,w:6},{id:'af_crit',k:'crit',min:3,max:10,w:6},{id:'af_dr',k:'dr',min:2,max:6,w:6},
+ {id:'af_na_dmg',k:'naDmg',min:3,max:10,w:6},{id:'af_sk_dmg',k:'skDmg',min:3,max:10,w:6},{id:'af_burst_dmg',k:'burstDmg',min:3,max:10,w:5},{id:'af_open_shield',k:'openShield',min:12,max:20,w:4,slot:'acc'}];
+var FG_R={rare:0,epic:1,legend:2,mythic:3},FG={m:'g',gid:'',sel:-1,pend:null,busy:0,msg:''};
+function fgDef(k){for(var i=0;i<FG_POOL.length;i++)if(FG_POOL[i].k===k)return FG_POOL[i];return null}
+function fgBag(w){w.fg=w.fg||{g:0,r:0,gift:0,wk:'',bg:0,br:0};return w.fg}
+function fgWk(w){var f=fgBag(w),d=new Date(Date.now()+8*3600e3),mon=Math.floor(d.getTime()/864e5)-(d.getUTCDay()+6)%7,k='w'+mon;if(f.wk!==k){f.wk=k;f.bg=0;f.br=0}return f}
+/* 研磨算式(主遊戲 _lxpsGrindCalc) */
+function fgGrind(e){var d=fgDef(e.k),v=+e.v||0;if(!d)return {ok:false,why:'none'};if(v>=d.max)return {ok:false,why:'max',v:v,max:d.max};return {ok:true,v:v,max:d.max,s:Math.min(d.max,v+Math.max(1,Math.round(v*.5))),b:Math.min(d.max,Math.max(v+1,v*2))}}
+function fgCan(g,m){return (g.fx||[]).some(function(e){return m==='r'||fgGrind(e).ok})}
+/* 洗鍊可以抽到的詞條(主遊戲 _lxpsRerollPool：部位限制一樣、可以和別條重複) */
+function fgPool(g){return FG_POOL.filter(function(d){return !d.slot||d.slot===g.slot})}
+function fgRoll(g){var p=fgPool(g),t=0,i,r;for(i=0;i<p.length;i++)t+=p[i].w;r=Math.random()*t;for(i=0;i<p.length;i++){r-=p[i].w;if(r<0)break}var d=p[Math.min(i,p.length-1)];return {k:d.k,v:d.min+Math.floor(Math.random()*(d.max-d.min+1))}}
+function fgFind(w,gid){for(var i=0;i<w.g.length;i++)if(w.g[i].gid===gid)return w.g[i];return null}
+function fgKeep(){var w=W(),p=FG.pend;if(!p)return;FG.pend=null;var g=fgFind(w,p.gid);if(g)A.whLog('洗鍊（保留原有）',g,A.effTxt(p.old)+'；沒換成 '+A.effTxt(p.nw));save()}
+function fgTag(e){var d=fgDef(e.k),v=+e.v||0;return !d?'沒有最高值，不能研磨':v>=d.max?'已經最高':v+' / 最高 '+d.max}
+function openForge(){var w=W(),f=fgBag(w);if(!f.gift){f.gift=1;f.g+=1;f.r+=1;save();FG.msg='🎁 第一次來工作桌：送你 研磨劑 ×1、洗鍊劑 ×1！'}
+ FG.gid='';FG.sel=-1;FG.pend=null;FG.busy=0;fgList()}
+function fgHead(w){var f=fgBag(w),h='<h2>🛠️ 工作桌：裝備研磨、洗鍊</h2>'+(FG.msg?'<p id="fgMsg" style="color:#2e7d32;font-weight:700;margin:2px 0">'+FG.msg+'</p>':'');FG.msg='';
+ return h+'<div class="row" style="margin:4px 0"><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button></div>'}
+function fgBindHead(){[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;FG.gid?fgGear():fgList()}})}
+function fgList(){var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
+ var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div style="max-height:44vh;overflow:auto;text-align:left">';
+ if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
+ gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.name(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='g'?'🧪 研磨':'🎲 洗鍊'):'已經最強')+'</button></div>'});
+ h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
+ [].forEach.call($('mbox').querySelectorAll('.fgG'),function(b){b.onclick=function(){FG.gid=b.dataset.g;FG.sel=-1;fgGear()}});closeBtn('teaX')}
+function fgGear(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}
+ var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.name(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
+ if(FG.pend){h+=A.gfChoices([FG.pend.old,FG.pend.nw],'🎲 洗鍊出新的詞條了！選 1 個留下：')+'<p style="font-size:12px;color:#777;margin:4px 0 0">沒有選就離開，會保留原有的詞條。</p>'}
+ else if(!ef){h+='<p class="tgQ">👆 先點上面一條發亮的詞條</p>';dis='先選詞條'}
+ else if(m==='g'){var c=fgGrind(ef);if(!c.ok){h+='<p class="tgQ">「'+e(A.effTxt(ef))+'」'+(c.why==='max'?'已經是最高值了，不能再研磨':'沒有最高值，不能研磨（可以改用洗鍊換成別的詞條）')+'</p>';dis=c.why==='max'?'已經最高':'不能研磨'}
+   else h+='<p class="tgQ">研磨「'+e(A.effTxt(ef))+'」（'+fgTag(ef)+'）</p><p style="margin:2px 0;font-size:14px">成功 80% → <b>'+e(A.effTxt({k:ef.k,v:c.s}))+'</b><br>大成功 20% → <b style="color:#c2410c">'+e(A.effTxt({k:ef.k,v:c.b}))+'</b></p>'}
+ else h+='<p class="tgQ">洗鍊「'+e(A.effTxt(ef))+'」</p><p style="margin:2px 0;font-size:14px">會從 <b>'+fgPool(g).length+'</b> 種詞條裡隨機抽一種（可能和原本一樣），抽完再選要不要換。</p>';
+ if(!FG.pend&&!dis&&n<=0)dis='沒有'+nm+'了';
+ h+='</div><div class="row">'+(FG.pend?'':'<button class="mb pri" id="fgGo" style="min-height:44px"'+(dis?' disabled style="opacity:.5"':'')+'>'+(dis||FG_IC[m]+' '+(m==='g'?'研磨':'洗鍊')+'（用掉 1 個，還有 '+n+'）')+'</button>')+'<button class="mb" id="fgBk" style="min-height:44px">🔄 換一件裝備</button><button class="mb" id="teaX" style="min-height:44px">離開工作桌</button></div>';
+ modal(h);fgBindHead();
+ [].forEach.call($('mbox').querySelectorAll('.tgA.pk'),function(a){var i=+a.dataset.a;a.title=fgTag(g.fx[i]);if(i===sel){a.style.background='#ffd27a';a.style.borderColor='#e8590c'}a.onclick=function(){if(FG.busy)return;FG.sel=i;A.sfx('sfx-sel',.4);fgGear()}});
+ [].forEach.call($('mbox').querySelectorAll('.tgC'),function(b,i){b.textContent=(i?'換成新的：':'保留原有：')+b.textContent;b.style.minHeight='44px';if(!i)b.classList.remove('pri');b.onclick=function(){fgChoose(i===1)}});
+ var go=$('fgGo');if(go&&!dis)go.onclick=fgGo;$('fgBk').onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.gid='';FG.sel=-1;fgList()};
+ $('teaX').onclick=function(){if(FG.pend)fgKeep();A.closeModal();hud()}}
+function fgGo(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,i=FG.sel;if(FG.busy||FG.pend||!g||!(i>=0)||!g.fx[i])return;if((m==='g'?f.g:f.r)<=0)return;
+ var ef=g.fx[i];
+ if(m==='g'){var c=fgGrind(ef);if(!c.ok)return;var big=Math.random()<FG_BIG,nv=big?c.b:c.s,old={k:ef.k,v:ef.v};f.g-=1;ef.v=nv;A.whLog(big?'研磨（大成功）':'研磨（成功）',g,A.effTxt(old)+' → '+A.effTxt(ef));save();
+   FG.busy=1;A.sfx('sfx-recharge',.5);fgFx(big?'✨ 大成功！':'🧪 研磨成功',A.effTxt(old)+' → '+A.effTxt(ef),big,function(){FG.busy=0;A.sfx(big?'sfx-level-up':'sfx-statup',.6);fgGear()})}
+ else{var nw=fgRoll(g);f.r-=1;FG.pend={gid:g.gid,i:i,old:{k:ef.k,v:ef.v},nw:nw};save();FG.busy=1;A.sfx('sfx-recharge',.5);fgFx('🎲 洗鍊出…',A.effTxt(nw),false,function(){FG.busy=0;A.sfx('sfx-summon-reveal',.5);fgGear()})}}
+function fgChoose(rep){var w=W(),p=FG.pend;if(!p||FG.busy)return;var g=fgFind(w,p.gid);FG.pend=null;if(!g||!g.fx[p.i]){fgGear();return}
+ var cur=g.fx[p.i];if(rep&&cur.k===p.old.k&&cur.v===p.old.v){g.fx[p.i]={k:p.nw.k,v:p.nw.v};A.whLog('洗鍊（換成新的）',g,A.effTxt(p.old)+' → '+A.effTxt(p.nw));FG.msg='🎲 換成新的詞條：'+A.effTxt(p.nw)}
+ else{A.whLog('洗鍊（保留原有）',g,A.effTxt(p.old)+'；沒換成 '+A.effTxt(p.nw));FG.msg='保留原有的詞條：'+A.effTxt(p.old)}
+ save();A.sfx('sfx-sel',.5);FG.sel=-1;fgGear()}
+function fgFx(t,s,big,done){var bx=$('fgP');if(!bx){done();return}bx.innerHTML='<div style="text-align:center;padding:10px 0;animation:fgShake .5s"><div style="font-size:22px;font-weight:900;color:'+(big?'#c2410c':'#2d5a1e')+'">'+t+'</div><div style="font-size:16px;font-weight:700;margin-top:4px">'+A.esc(s)+'</div></div>';
+ [].forEach.call($('mbox').querySelectorAll('button'),function(b){b.disabled=true});setTimeout(done,900)}
+/* 茶老伯的櫃台：研磨劑、洗鍊劑(價錢、每週限購照主遊戲超商) */
+function fgShopHtml(w){var f=fgWk(w),h='<p class="plh" style="margin:8px 0 4px">🛠️ 工作桌用的材料（每週一重新計算，各限買 '+FG_WEEK+' 個；不佔倉庫格子）</p>';
+ ['g','r'].forEach(function(m){var bought=m==='g'?f.bg:f.br,p=FG_PRICE[m],no=w.kc<p||bought>=FG_WEEK;h+='<div class="bagR"><span class="bi" style="font-size:26px">'+FG_IC[m]+'</span><div style="flex:1"><b>'+FG_N[m]+'</b><small style="display:block">你有 '+(m==='g'?f.g:f.r)+' 個・這週買了 '+bought+'/'+FG_WEEK+'</small></div><button class="mb teaG" data-m="'+m+'"'+(no?' disabled style="opacity:.5"':'')+'>'+(bought>=FG_WEEK?'這週買完了':'📘 '+p)+'</button></div>'});return h}
+function fgShopBind(){[].forEach.call($('mbox').querySelectorAll('.teaG'),function(b){b.onclick=function(){var m=b.dataset.m,w=W(),f=fgWk(w),p=FG_PRICE[m];if(w.kc<p||(m==='g'?f.bg:f.br)>=FG_WEEK)return;w.kc-=p;if(m==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}A.whLog('向茶老伯買',{n:FG_N[m]},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+FG_N[m]+' ×1')}})}
 /* --- 爐灶：選食譜 → 選火候 → 答一題 → 料理放到出菜窗台 --- */
 var HEAT=['小火','中火','大火'];
 var RCP=[{id:'egg',n:'茶葉蛋',e:'🥚',need:{tea:1,egg:1},heat:0,why:'茶葉蛋要用小火慢慢滷，味道才會進去',bl:'hp'},
@@ -287,7 +356,7 @@ function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===i
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
- ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['stove','<b>爐灶</b>可以做料理。火候選對、題目答對，料理就越好吃！'],
+ ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','茶桌中間這張<b>工作桌</b>可以把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這兩件事只有在茶館才能做。'],['stove','<b>爐灶</b>可以做料理。火候選對、題目答對，料理就越好吃！'],
  ['meal','料理做好會放在<b>出菜窗台</b>。全隊吃了，下一場探險一開始就多一個祝福。'],['wh','<b>個人倉庫</b>有 100 格，探險帶回來的裝備、道具、至寶和知識幣都放這裡，也在這裡決定誰穿什麼、帶什麼去。'],
  ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以看每位英雄的介紹。'],
  ['mail','門外的<b>信箱</b>之後可以收好友寄來的信和物品。'],['exit','準備好了，就從這條路<b>出發去迷宮</b>：種下種子、選好隊伍就能開始。祝你們探險順利！']];
