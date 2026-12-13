@@ -29,14 +29,14 @@ var css=document.createElement('style');css.textContent=
 '#mpUI .cd.me{border-color:#2c8a4a;box-shadow:0 0 0 2px #bfe8c8}#mpUI .cd.dup{border-color:#d3261e;background:#fff0ee;box-shadow:0 0 0 3px #f5a9a3}'+
 '#mpUI .cd .sp{width:96px;height:96px;margin:0 auto;background-repeat:no-repeat;background-size:384px auto;image-rendering:auto}'+
 '#mpUI .cd .pn{font-weight:800;color:#1d3a6e}#mpUI .cd .hn{font-weight:800;font-size:17px}#mpUI .cd .lv{font-size:13px;color:#7a6a4a}'+
-'#mpUI .tag{display:inline-block;border-radius:7px;padding:0 7px;font-size:12px;font-weight:800;color:#fff;background:#888}#mpUI .tag.ok{background:#2c8a4a}#mpUI .tag.dupT{background:#d3261e}#mpUI .tag.ai{background:#6a6fb3}#mpUI .tag.cap{background:#e8862a}'+
-'#mpUI .why{color:#b3261e;font-weight:800}#mpUI .hint{color:#7a6a4a;font-size:13px}#mpUI .err{color:#b3261e;font-weight:800;min-height:1.3em}'+
+'#mpUI .tag{display:inline-block;border-radius:7px;padding:0 7px;font-size:13.5px;font-weight:800;color:#fff;background:#888}#mpUI .tag.ok{background:#2c8a4a}#mpUI .tag.dupT{background:#d3261e}#mpUI .tag.ai{background:#6a6fb3}#mpUI .tag.cap{background:#e8862a}'+
+'#mpUI .why{color:#b3261e;font-weight:800}#mpUI .hint{color:#7a6a4a;font-size:14px}#mpUI .err{color:#b3261e;font-weight:800;min-height:1.3em}'+
 '#mpUI .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:6px;max-height:52vh;overflow:auto;margin:8px 0}'+
-'#mpUI .hb{border:2px solid #c9b27a;border-radius:9px;background:#fff;font:inherit;padding:5px 3px;cursor:pointer;font-weight:700}#mpUI .hb.used{background:#ffe3df;border-color:#d3261e}#mpUI .hb.cur{background:#dff3e2;border-color:#2c8a4a}'+
+'#mpUI .hb{border:2px solid #c9b27a;border-radius:9px;background:#fff;font:inherit;padding:4px 3px 5px;cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.25}#mpUI .hb i.sp{display:block;width:48px;height:48px;background-repeat:no-repeat;background-size:192px 144px;background-position:0 0;pointer-events:none}#mpUI .hb .hint{font-size:13px}#mpUI .hb.used{background:#ffe3df;border-color:#d3261e}#mpUI .hb.cur{background:#dff3e2;border-color:#2c8a4a}'+
 '#mpUI table{border-collapse:collapse;width:100%}#mpUI td,#mpUI th{border-bottom:1px solid #f0e3bd;padding:5px 8px;text-align:center}#mpUI td.hi{background:#dff3e2;font-weight:900;color:#1f5a30}'+
 '#mpUI .inv{background:#e3f4ff;border:2px solid #4a90c2;border-radius:10px;padding:8px 10px;font-weight:800;color:#12456b}#mpUI .inv b{font-size:20px;color:#b3261e;letter-spacing:2px}'+
 '#mpUI .code{font-size:34px;font-weight:900;letter-spacing:5px;color:#b3261e;user-select:all}'+
-'#mpHud{position:fixed;left:8px;bottom:56px;z-index:99980;background:rgba(0,0,0,.55);color:#fff;font:700 12px/1.5 system-ui,sans-serif;padding:3px 8px;border-radius:8px;pointer-events:none;white-space:pre}body.touch #mpHud{left:52px;bottom:auto;top:204px;white-space:pre;max-width:46vw;overflow:hidden}';
+'#mpHud{position:fixed;left:8px;bottom:56px;z-index:99980;background:rgba(0,0,0,.55);color:#fff;font:700 13.5px/1.5 system-ui,sans-serif;padding:3px 8px;border-radius:8px;pointer-events:none;white-space:pre}body.touch #mpHud{left:52px;bottom:auto;top:204px;white-space:pre;max-width:46vw;overflow:hidden}';
 document.head.appendChild(css);
 var ui=document.createElement('div');ui.id='mpUI';document.body.appendChild(ui);
 function setHtml(h){ui.style.display='flex';ui.innerHTML='<div class="w">'+h+'</div>'}
@@ -156,7 +156,7 @@ function renderLobby(){var r=room,cap=capSeat(r),iAmCap=cap===mySeat,dm=dupMap(r
     N.update(up).then(function(){leaveLocal('')},function(){leaveLocal('')})}}
 /* 換角色（自己的，或我負責的電腦隊友） */
 function renderPick(){var r=room,s=pick.seat,cur=seatCard(r,s),dm=dupMap(r),own=G.owned(),h='<h2>選角色：'+s+'P '+esc(seatName(r,s))+'</h2><p class="hint">紅色＝已經有人選了（選了會重複，要有一個人換掉才能出發）。換角後要重新按「準備好了」。</p><div class="grid">';
-  own.forEach(function(k){var c=G.card(k),u=dm[k]&&dm[k].filter(function(x){return x!==s}).length;h+='<button class="hb'+(cur&&cur.k===k?' cur':u?' used':'')+'" data-k="'+esc(k)+'">'+esc(G.name(k))+'<br><span class="hint">'+esc(G.rar(k))+' Lv.'+c.lv+(u?'　已有人選':'')+'</span></button>'});
+  own.forEach(function(k){var c=G.card(k),u=dm[k]&&dm[k].filter(function(x){return x!==s}).length;h+='<button class="hb'+(cur&&cur.k===k?' cur':u?' used':'')+'" data-k="'+esc(k)+'">'+(G.spr?'<i class="sp" style="background-image:url('+esc(G.spr(k))+')"></i>':'')+esc(G.name(k))+'<span class="hint">'+esc(G.rar(k))+' Lv.'+c.lv+(u?'　已有人選':'')+'</span></button>'});
   h+='</div><div class="row"><button class="b w2" id="mpBack">返回</button></div>';setHtml(h);
   $('mpBack').onclick=function(){pick=null;renderLobby()};
   [].forEach.call(ui.querySelectorAll('.hb'),function(b){b.onclick=function(){var k=b.getAttribute('data-k'),c=parse(room.card[mySeat]);

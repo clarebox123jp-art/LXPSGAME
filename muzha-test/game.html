@@ -268,7 +268,7 @@ html body #modal p.cheer.pzClk{display:table;margin:2px auto 6px;padding:5px 16p
 .optT{margin-top:12px;font-weight:700;color:#3a5a44;font-size:15px}
 .ch.optg{grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .ch.optg button{font-size:14px;min-height:40px;padding:6px 10px;line-height:1.3}
-.ch.optg button small{display:block;font-size:11.5px;color:#5b6b60;font-weight:400}
+.ch.optg button small{display:block;font-size:13px;color:#5b6b60;font-weight:400}
 @media (max-height:520px){.ch.optr{grid-template-columns:1fr 1fr;gap:6px}.ch.optr button{min-height:40px;font-size:14px;padding:6px 10px}.ch.optg button{font-size:13px;min-height:34px;padding:4px 8px}.ch.optg button small{font-size:10.5px}}
 .ch button,.mb{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid #cfe0d2;background:#fff;color:#16261b;text-align:left;padding:8px 12px;cursor:pointer}
 .ch button:hover,.mb:hover{border-color:#2f8f4e}
@@ -1414,7 +1414,12 @@ function addTxt(x,y,s,c,big){{const q=String(s);if(/^(暴擊 )?-?\d+$|^固定 \d
  if(num){let k=0;S0.txt.forEach(o=>{if(o.num&&o.t<.35&&Math.abs(o.x-x)<46&&Math.abs(o.y0-y)<30)k++});y-=k*22;if(/^暴擊 /.test(s))s=String(s).slice(3)+'!'}
  S0.txt.push({x,y,y0:y,s,c,t:0,big,num,crit:num&&/!$/.test(s)});if(S0.txt.length>[24,18,12][MZQ])S0.txt.shift()}   /* ★ v5.760.0(暫定) 老師 12-12「一定要非常順暢，嘗試減少一些特效粒子」：同時浮字上限 40/28/18→24/18/12(實測 4 倍降速時浮字是最吃效能的一項) */
 function fx(o){S0.fx.push(Object.assign({t:0},o));if(S0.fx.length>MZQ_FX[MZQ])S0.fx.shift()}
-function toast(s,ms){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,ms||1800)}
+/* 老師鐵則「圖文不可蓋字」：有視窗開著的時候，提示不再浮在上面(會蓋住視窗標題)，改成插在視窗標題下面的一條，時間到自己收掉；視窗重畫也會補回去 */
+let TOA=null;
+function toastIn(){const m=$('modal'),b=$('mbox');let o=$('mToast');if(!TOA||performance.now()>TOA.until||!m||!b||m.style.display!=='flex'){if(o)o.remove();return false}const h=b.querySelector('h2');if(!h)return false;
+ if(!o){o=document.createElement('div');o.id='mToast';o.style.cssText='margin:6px auto 6px;padding:6px 14px;border-radius:14px;background:linear-gradient(#2b3358,#1a1d2e);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:15px;line-height:1.4;text-align:center;max-width:96%;box-sizing:border-box'}
+ o.textContent=TOA.s;if(o.previousElementSibling!==h||!o.isConnected)h.insertAdjacentElement('afterend',o);$('toast').style.opacity=0;return true}
+function toast(s,ms){const e=$('toast');e.textContent=s;clearTimeout(toast.t);ms=ms||1800;TOA={s,until:performance.now()+ms};if(toastIn()){toast.t=setTimeout(()=>{TOA=null;toastIn()},ms);return}e.style.opacity=1;toast.t=setTimeout(()=>{e.style.opacity=0;TOA=null},ms)}
 function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(isP)d=Math.min(d,CTRL_P_MAX);if(ent.boss)d*=.5;return d}if(ty==='invinc')return rounds*INV_R;return rounds*R}
 function addSt(ent,ty,rounds,isP,extra){
  if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<(ent.mimT?.3:MIM_EV)){mimMiss(ent);return false}}
@@ -3431,7 +3436,7 @@ function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="ba
    if(s==='tail')S0.ens.forEach(e=>{if(e.hp>0&&dist(e.x,e.y,S0.x,S0.y)<520)dmgEnemy(e,Math.max(1,e.hp*.2),{dot:1})});fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffb15c'})}
   closeModal()})}
 /* ===== 視窗 ===== */
-function showModal(html,canClose){$('mbox').className='box';$('mbox').style.opacity='';$('modal').classList.remove('bmM');$('mbox').innerHTML=html;$('modal').style.display='flex';paused=true;modalCanClose=canClose;for(const k in keys)keys[k]=0;atkHold=0}
+function showModal(html,canClose){$('mbox').className='box';$('mbox').style.opacity='';$('modal').classList.remove('bmM');$('mbox').innerHTML=html;$('modal').style.display='flex';try{toastIn()}catch(e){}paused=true;modalCanClose=canClose;for(const k in keys)keys[k]=0;atkHold=0}
 function closeModal(){if(window.__mzMP&&window.__mzMP._bagOpen){window.__mzMP._bagOpen=0;try{window.__mzMP.req&&window.__mzMP.req('L~0',()=>{})}catch(e){}}$('modal').style.display='none';paused=false;last=performance.now();TINFO=0}
 /* ===== ★ 12-08 老師：每局隨機任務（3 個）＋每日委託（每天 1 個，跨局累計，正式獎勵一天一次走雲端記號） ===== */
 const QPOOL={kill:{n:()=>8+2*ringK(),t:n=>'打倒 '+n+' 隻怪',g:()=>S0.kills||0},chest:{n:()=>4,t:n=>'打開 '+n+' 個寶箱或石台',g:()=>S0.opened||0},quiz:{n:()=>5,t:n=>'答對 '+n+' 題',g:()=>S0.qOk||0},
@@ -5687,7 +5692,7 @@ window.__mz={kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},l
    start(o)：o={team:[四位英雄代號,照 1P～4P],me:我是第幾位(0～3),seed,ring}；同一個 seed 每台產生同一張地圖。newRun 會把「我」排到第 0 位，其他人照原順序。
    B-1 同步走動；B-2(12-13)怪物和戰鬥在隊長那台算、隊友那台顯示結果，出手用 mpAct 通知，電腦隊友可以照規則切換。連線局不寫單人存檔。 */
 window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
- owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
+ owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,spr:k=>imU('h_'+k+'_walk'),rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {k,lv:s.L,hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
  hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get paused(){return paused},get time(){return time},
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
