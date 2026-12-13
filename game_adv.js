@@ -20430,6 +20430,7 @@ function _arenaAIApplyReward(id){
 // 答錯/超時的懲罰:全隊每位活著的英雄各扣「自己最大 HP 的 15%」(老師 2026-12-13 裁定;原為打最低血英雄一位)
 //   ・固定扣血:不吃減傷/護盾/無敵,也不走 doDmg(所以不會觸發反擊、代替承傷、受傷類天賦)。
 //   ・不會倒下:最少留 1 HP ⇒ 不會觸發倒下 hook(奧汀重生、海燈歸航、免死等)。
+//   ・只限 BOSS 戰(有真 BOSS 的冒險/主線戰鬥、龍王戰);無王小戰鬥與鬥技場維持原規則(打最低血一位)。
 //   ・冒險各星級與龍王戰(單人/組隊)共用本函式;組隊時只有房主端會跑(隊友端不開新回合答題),血量由房主狀態同步帶過去。
 function _advRoundQuizPenalty(){
   try{
@@ -20438,6 +20439,39 @@ function _advRoundQuizPenalty(){
     if(!_alive.length) return;
     const _boss = G.p2.find(h => h && h.curHp > 0);
     if(!_boss) return;
+    // ── 只有「BOSS 戰」才全隊扣:龍王戰,或冒險模式且這一場敵方名單裡有真 BOSS(王已倒下、只剩小怪也算;精英不算王)。
+    //    沒有王的冒險小戰鬥、鬥技場回合答題 ⇒ 維持原規則:打最低血英雄一位 15%(走 doDmg,可倒下)。
+    let _isBossBattle = false;
+    try{
+      const _isWbStage = (typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss');
+      const _isAdvMode = (typeof _adventureMode !== 'undefined' && _adventureMode);
+      if(_isWbStage) _isBossBattle = true;
+      else if(_isAdvMode){
+        _isBossBattle = G.p2.some(function(h){
+          if(!h || h._isBossClone) return false;
+          try{
+            if(typeof _zeusIsTrueBoss === 'function') return !!_zeusIsTrueBoss(h);
+            return (typeof _ZEUS_TRUE_BOSSES !== 'undefined') && _ZEUS_TRUE_BOSSES.has(h.name);
+          }catch(_){ return false; }
+        });
+      }
+    }catch(_){ _isBossBattle = false; }
+    if(!_isBossBattle){
+      const _target = _alive.reduce((lo, h) => (h.curHp < lo.curHp ? h : lo), _alive[0]);
+      const _dmg = Math.max(1, Math.floor(_target.hp * 0.15));
+      try{ log('💥 答題失敗![' + _boss.name + '] 對最低血英雄 [' + _target.name + '] 造成 ' + _dmg + ' 點傷害!'); }catch(_){}
+      try{ bannerFX(_target, '❌ 答題失敗!', '#ff4466', 1100); }catch(_){}
+      try{
+        if(typeof doDmg === 'function'){
+          doDmg(_target, _dmg, { fixedDmg:true, actor:_boss, ignoreBuffs:true, isRebound:true });
+        } else {
+          _target.curHp = Math.max(0, _target.curHp - _dmg);
+        }
+      }catch(_){}
+      try{ if(typeof renderCard === 'function') renderCard(_target); }catch(_){}
+      try{ if(typeof updateUI === 'function') updateUI(); }catch(_){}
+      return;
+    }
     // 龍王戰有「王行動前題」與「新回合題」兩個入口 ⇒ 同一回合只扣一次,避免重複扣
     try{
       if(typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss'){
@@ -20465,6 +20499,11 @@ function _advRoundQuizPenalty(){
     });
     try{ log('💥 答題失敗![' + _boss.name + '] 震懾全隊:每位活著的英雄各扣自己最大 HP 的 15%(不會倒下,最少留 1 HP),全隊共扣 ' + _sum + ' 點!'); }catch(_){}
     try{ bannerFX(_alive[0], '❌ 答題失敗!全隊 -15%', '#ff4466', 1100); }catch(_){}
+    // 老師 2026-12-13:答錯扣血時要有畫面震動＋受擊音效(只在真的有人被扣到血時)
+    if(_sum > 0){
+      try{ if(typeof _screenShake2 === 'function') _screenShake2(); }catch(_){}
+      try{ if(typeof playSfx === 'function') playSfx('sfx-punch', 0.9); }catch(_){}
+    }
     try{ if(typeof updateUI === 'function') updateUI(); }catch(_){}
   }catch(e){ console.warn('[_advRoundQuizPenalty] 例外', e); }
 }
