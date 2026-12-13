@@ -242,15 +242,21 @@ function wantSwitch(i){var s=seatAt[i],S=G.S;if(!s||s===myChar||ghost)return;var
 function hostSwitch(H,s){var S=G.S,t=S.team[idxOf[s]];if(!(s>=1&&s<=4)||ctl[s]!==0||!t||!t.alive)return false;if(!(s===H||mgr[s]===H)||(hum[s-1]&&s!==H))return false;
   for(var o=1;o<=4;o++)if(ctl[o]===H)ctl[o]=0;ctl[s]=H;applyCtl();return true}
 
+/* 表情符號：只送編號 0～11 和一個流水號，附在自己的位置封包最後面(例 |E3.17)；選了之後連送 1.5 秒，收的人用流水號認同一個只顯示一次 */
+var emoOut=null,emoSeq=0,emoIn={};
+G.emo=function(i){i=i|0;if(!(i>=0&&i<12))return false;var now=performance.now();if(emoOut&&now-emoOut.at<900)return false;emoSeq=(emoSeq+1)%100;emoOut={i:i,q:emoSeq,at:now};return true};
+function emoRead(s,d){var m=/\|E(\d{1,2})\.(\d{1,2})$/.exec(String(d));if(!m)return;if(emoIn[s]===m[2])return;emoIn[s]=m[2];var i=+m[1];if(!(i>=0&&i<12))return;var cs=s;for(var c=1;c<=4;c++)if(ctl[c]===s){cs=c;break}
+  try{if(window.__mzEmo)window.__mzEmo.recv(s,idxOf[cs],i)}catch(e){}}
 /* 位置 */
 function pk(s,o){return s+':'+Math.round(o.x)+','+Math.round(o.y)+','+(o.face>0?1:0)+','+(o.dir|0)+','+(o.moving|0)+','+((o.roll>0?1:0)|(o.guard?2:0)|(o.air>0?4:0))}
 function near3(a,b){var x=a.split('|'),y=b.split('|');if(x.length!==y.length)return false;for(var i=0;i<x.length;i++){var p=x[i].split(/[:,]/),q=y[i].split(/[:,]/);if(p[0]!==q[0]||Math.abs(p[1]-q[1])>=3||Math.abs(p[2]-q[2])>=3||p[3]!==q[3]||p[4]!==q[4]||p[5]!==q[5]||p[6]!==q[6])return false}return true}
 function send(){var S=G.S;if(!S||!S.mp||pending)return;var d=ghost?'0':pk(myChar,S),now=performance.now(),s;
   if(isHost)for(s=1;s<=4;s++)if(ctl[s]===0&&s!==myChar){var t=S.team[idxOf[s]];if(t&&t.ps)d+='|'+pk(s,t.ps)}
+  if(emoOut){if(now-emoOut.at>1500)emoOut=null;else d+='|E'+emoOut.i+'.'+emoOut.q}
   if(now-lastSendAt<2000&&(d===lastSent||(lastSent&&lastSent!=='0'&&d!=='0'&&near3(d,lastSent))))return;
   var keep=d===lastSent;lastSent=d;lastSendAt=now;pending=true;var up={};up['mzRooms/'+slot+'/p/'+mySeat]={d:d,t:N.ts()};cnt('up',keep?'平安':'位置',d.length+24);var tS=now;
   N.update(up).then(function(){pending=false;latAdd(performance.now()-tS)},function(){pending=false;lat.fail++;lastSent=''})}   /* 沒送成功(例如兩筆被網路擠在一起、被規則擋掉)：下一次重送 */
-function onPos(p){if(!p)return;var now=performance.now();for(var s=1;s<=4;s++){var o=p[s];if(!o||s===mySeat||o.t===lastT[s]||o.t<gT0)continue;lastT[s]=o.t;seen[s]=now;cnt('dn','位置',String(o.d).length+24);
+function onPos(p){if(!p)return;var now=performance.now();for(var s=1;s<=4;s++){var o=p[s];if(!o||s===mySeat||o.t===lastT[s]||o.t<gT0)continue;lastT[s]=o.t;seen[s]=now;cnt('dn','位置',String(o.d).length+24);emoRead(s,o.d);
   String(o.d).split('|').forEach(function(en){var q=en.split(':'),cs=+q[0];if(!(cs>=1&&cs<=4)||(cs===myChar&&!ghost)||!q[1])return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
     var a=q[1].split(','),b=buf[cs]||(buf[cs]=[]);b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
 function onSeats(seats){if(!room)return;room.seats=seats||{};if(seats&&seats[mySeat]!==N.user().uid){G.toast('你已經離開這間房',3000)}}

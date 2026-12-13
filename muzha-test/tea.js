@@ -234,6 +234,9 @@ function tutStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('tea
  $('teaNx').textContent=i===TUT.length-1?'知道了！':'下一步';$('teaNx').onclick=function(){A.sfx('sfx-reward-use',.4);tutStep(i+1)}}
 /* ---------- 對外 ---------- */
 window.__mzTea={
+ tutOn:function(){return !!tutOn},
+ /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
+ headPos:function(){if(!open||!chars[0])return null;var r=chars[0].el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
  open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
    P={x:50,y:91,dir:1,face:1,mv:0,sit:null};trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';paint();$('teaBg').src=night?CFG.bg.night:CFG.bg.day;vidStart();layT=0;

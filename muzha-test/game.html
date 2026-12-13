@@ -6,7 +6,7 @@
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
 <script src="../muzha-test/tea.js"></script>
-<script src="../muzha-test/lab_gear.js"></script>
+<script src="../muzha-test/lab_gear.js"></script><script src="../muzha-test/emote.js"></script>
 <script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1213h';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
@@ -2626,6 +2626,10 @@ window.__mzGearApi={get HD(){return HD},get HKEYS(){return HKEYS},get EQ_SL(){re
  sklLv,sklExp,bulLv,talLv,bulFeed,treCum:L=>treCum(L),SKL_MAX,BUL_MAX,SKL_PCT,BUL_PCT};
 /* ===== ★ 12-13 老師：冒險者茶館(muzha-test/tea.js)用的接口 ===== */
 let TEA_NEXT=1;   /* 1＝下一次要顯示種種子畫面時，先到茶館(剛打開試玩版、每次探險結束之後) */
+/* 表情符號(emote.js)要用到的東西：角色頭頂在畫面上的位置、音效、連線 */
+window.__mzEmoApi={inRun:()=>{const f=$('form');return !!(S0&&S0.team&&S0.team.length&&(!f||f.style.display==='none'))},mp:()=>!!(S0&&S0.mp),toast:(s,ms)=>toast(s,ms),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},
+ send:i=>{try{window.__mzMP.emo(i)}catch(e){}},
+ pos:w=>{if(!S0||!S0.team)return null;let x,y;if(w==='me'||+w===S0.ai){x=S0.x;y=S0.y-(S0.gh||0)*12-(S0.z||0)}else{const t=S0.team[+w];if(!t||!t.ps)return null;x=t.ps.x;y=t.ps.y-(t.ps.gh||0)*12-(t.ps.z||0)}return {x:(x-cam.x)*SC,y:(y-cam.y)*SC-40*SC}}};
 window.__mzTeaApi={get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),
  wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>acx(),get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{try{window.__mzDexOpen()}catch(e){toast('英雄圖鑑還在準備中')}}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */

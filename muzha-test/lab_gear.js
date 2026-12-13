@@ -76,7 +76,7 @@ function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w
    +row('❤ 血量上限',S.hp,S.hpA?'裝備 +'+S.hpA:'')+row('⚔ 攻擊',S.atk,b.atk?'裝備 +'+b.atk:'')+row('✦ 特技',S.sp,b.sp?'裝備 +'+b.sp:'')+row('💨 速度',S.spd,b.spd?'裝備 +'+b.spd:'')
    +row('🛡 受到傷害','-'+p(b.dr))+row('💥 所有傷害','+'+p(b.allDmg))+row('🗡 普攻傷害','+'+p(b.naDmg))+row('📗 技能傷害','+'+p(b.skDmg),A.sklLv(k)>1?'含技能 Lv.'+A.sklLv(k):'')
    +row('🎯 暴擊率','+'+p(b.crit))+row('🍃 閃避率','+'+p(b.dodge))+row('💗 每 10 秒回血',p(b.regenPct))+row('🔰 開場護盾',b.openShield?Math.round(b.openShield*4):0)
-   +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 極限爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
+   +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
    +row('⭐ 幻境等級','Lv.'+A.mzHLv(k),'',1)+'</div></div>'}
 function fltHtml(){return '<div class="flt"><button data-s=""'+(sl?'':' class="on"')+'>全部部位</button>'+A.EQ_SL.map(function(s){return '<button data-s="'+s[0]+'"'+(sl===s[0]?' class="on"':'')+'>'+s[2]+' '+s[1]+'</button>'}).join('')+'</div>'}
 function gRow(q,who,btn){return '<div class="gr" style="border-color:'+A.esc(q.color||'#ecd9a8')+'">'+A.gearIco(q,40)+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n)+'</b><em>'+A.esc(q.slotN||'')+(who?'　'+A.esc(who):'')+'</em><small>'+A.gearTxtM(q).map(A.esc).join('、')+'</small></div>'+btn+'</div>'}
