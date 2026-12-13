@@ -48,7 +48,7 @@ function sprite(k){return '<div class="sp" style="background-image:url(img/h_'+e
 /* ---------- 首頁：開房／加入 ---------- */
 function home(err){view='home';
   /* ★ 12-14 老師：「教學關完成才能解鎖連線遊玩功能和種樹功能」——教學關還沒過：連線首頁只顯示上鎖說明，按鈕帶回單人(茶館→小天使→教學關)。邀請連結點進來也一樣。 */
-  try{var TA=window.__mzTeaApi;if(TA&&TA.tutDone===false){setHtml('<h2>🔒 跟朋友連線</h2><p style="font-size:44px;margin:4px 0">👼</p><p>小天使：「哼，教學關都還沒過，就想跟朋友連線？」</p><p><b>先完成新手教學關</b>，連線就會解鎖。到茶館找小天使，她會帶你去。</p><div class="row"><button class="b go w2" id="mpLockGo">去茶館找小天使</button></div>');$('mpLockGo').onclick=function(){try{if(parent!==window&&parent.__mzTutFirst){parent.__mzTutFirst();return}}catch(e){}quitToSolo()};return}}catch(e){}
+  try{var TA=window.__mzTeaApi;if(TA&&TA.tutDone===false){setHtml('<h2>🔒 跟朋友連線</h2><p style="margin:4px 0"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使" style="height:96px;width:auto"></p><p>小天使：「哼，教學關都還沒過，就想跟朋友連線？」</p><p><b>先完成新手教學關</b>，連線就會解鎖。到茶館找小天使，她會帶你去。</p><div class="row"><button class="b go w2" id="mpLockGo">去茶館找小天使</button></div>');$('mpLockGo').onclick=function(){try{if(parent!==window&&parent.__mzTutFirst){parent.__mzTutFirst();return}}catch(e){}quitToSolo()};return}}catch(e){}
   if(N.mode!=='off'&&!NM.get()){setHtml('<h2>🤝 跟朋友連線</h2><p>先讓茶老伯知道怎麼稱呼你。</p>');NM.ask(function(){home(err)});return}
   if(N.mode==='off'){setHtml('<h2>🤝 跟朋友連線</h2><p>連線功能還沒開放，老師開放後就能用。</p><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');$('mpX').onclick=quitToSolo;return}
   setHtml('<h2>🤝 跟朋友連線（試玩版）</h2>'+
