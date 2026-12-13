@@ -135,10 +135,12 @@ function skHtml(k){var d=HD[k],h='';
     try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
     h+='<div class="skb" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'能量滿 10 顆就能用':s.p?'自動生效':'冷卻 '+Math.round(s.c*R)+' 秒')+'</small><p>'+mzSec(s.d)+'</p></div></div>'});
   if(d.tal)h+='<div class="skb" style="--k:#b07a10"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+'</p></div></div>';
-  return '<div class="sk">'+h+'</div>'}
+  var gx='';try{if(window.__mzGear)gx=window.__mzGear.skExtra(k)}catch(e){}
+  return gx+'<div class="sk">'+h+'</div>'}
 
 function stHtml(k){var xp='';try{xp=mzXpHtml({k:k})}catch(e){}
-  return '<div class="stw"><div class="rad">'+radar(k)+'<small>跟全部英雄裡最高的比<br>越外面越強</small></div><div class="atp'+(inRun()?'':' g')+'">'+(xp?'<div class="xp">'+xp+'</div>':'')+fmAtHtml(k,true,inRun()?(atOpen(k)?2:1):0)+'</div></div>'}
+  var r4='',pre=null;try{if(A.fmAdd&&A.fmAdd.k===k)pre=A.fmAdd;if(window.__mzGear&&window.__mzGear.radarHtml)r4=window.__mzGear.radarHtml(k,pre)}catch(e){}
+  return '<div class="stw"><div class="rad">'+(r4?r4+window.__mzGear.radarNote():radar(k)+'<small>跟全部英雄裡最高的比<br>越外面越強</small>')+'</div><div class="atp'+(inRun()?'':' g')+'">'+(xp?'<div class="xp">'+xp+'</div>':'')+fmAtHtml(k,true,inRun()?(atOpen(k)?2:1):0)+'</div></div>'}
 
 function eqPane(k){var i=teamIdx(k);
   if(i>=0)return '<div class="eqw">'+eqHtml(i)+'</div>';
@@ -169,7 +171,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'</div>';
   bind(k,ti);
   /* 招式字太多放不下時，一步步縮字(最小 15)，真的還放不下才讓它捲 */
-  if(tab==='sk'){var p=$('dxPane'),s=p.firstChild,z=19;while(p.scrollHeight>p.clientHeight+1&&z>15){z-=1;s.style.setProperty('--sf',z+'px')}}
+  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=19;while(p.scrollHeight>p.clientHeight+1&&z>15){z-=1;s.style.setProperty('--sf',z+'px')}}
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
 
@@ -179,7 +181,8 @@ function bind(k,ti){var st=el.firstChild;
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
     if(a==='out'){A.teamK=A.teamK.filter(function(x){return x!==k});if(A.leader===k)A.leader=A.teamK[0]||null;saveOpt();draw(0)}}});
   st.querySelectorAll('.flt button').forEach(function(b){b.onclick=function(){filt=b.getAttribute('data-f');draw(0)}});
-  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.getAttribute('data-t');A.TI_SL=null;draw(0)}});
+  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.open(k,function(){draw(0)}))return;tab=t0;A.TI_SL=null;draw(0)}});
+  if(tab==='sk'){try{if(window.__mzGear)window.__mzGear.skBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='st'){try{fmAtBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='eq'&&ti>=0){
     st.querySelectorAll('.eqs').forEach(function(b){b.onclick=function(){A.TI_SL=A.TI_SL===b.dataset.s?null:b.dataset.s;draw(0)}});
@@ -207,7 +210,7 @@ function isOpen(){return !!(el&&el.style.display!=='none')}
 
 
 addEventListener('resize',fit);
-addEventListener('keydown',function(e){if(!isOpen())return;var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
+addEventListener('keydown',function(e){if(!isOpen())return;if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
 
 /* 在迷宮原本的三個畫面加「📖 英雄圖鑑」入口：種種子畫面、選隊伍畫面、迷宮裡的隊伍詳情 */
 function hook(){try{

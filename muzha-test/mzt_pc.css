@@ -1,0 +1,124 @@
+/* 試玩版・電腦網頁版放大（老師 12-13：「電腦網頁版的編組太密集字太小。關卡選擇要改成全螢幕尺寸，文字和欄位都再更大些。」）
+   只在寬 1100 以上、高 600 以上的畫面生效；手機橫向、iPad 1024 不受影響。
+   --pf 內文字級(至少 18px)、--ps 次要說明(至少 16px)，都跟著視窗大小縮放。這個檔由 game.html 檔頭的試玩版區塊載入，樣式全部集中在這裡。 */
+@media (min-width:1100px) and (min-height:600px){
+:root{--pf:clamp(18px,min(1.1vw,2.35vh),24px);--ps:max(16px,calc(var(--pf)*.86));--pc:5;--tc:6;--sc:6}
+/* 不顯示粗灰捲動條（滾輪、按住拖曳、鍵盤都能捲，見 mzt_pc.js） */
+#form .fm-grid,#form .fm-focus,#mbox:has(.pl) .plL,#mbox:has(.pl) .pvw{scrollbar-width:none;-ms-overflow-style:none}
+#form .fm-grid::-webkit-scrollbar,#form .fm-focus::-webkit-scrollbar,#mbox:has(.pl) .plL::-webkit-scrollbar,#mbox:has(.pl) .pvw::-webkit-scrollbar{display:none}
+
+/* ===== 一、編組「英雄召集中」 ===== */
+#form .fm-top{padding:14px 28px 10px 190px}
+#form .fm-top h2{font-size:calc(var(--pf)*1.9)}
+#form .fm-top p{font-size:calc(var(--pf)*1.2);margin-top:6px}
+#form .fm-back{font-size:calc(var(--pf)*1.1);padding:10px 22px;min-height:52px;top:14px;left:14px}
+#form .fm-bar{gap:8px;padding:14px 16px 8px}
+#form .fm-bar span{font-size:var(--pf)}
+#form .fm-bar button{font-size:var(--pf)!important;padding:8px clamp(12px,1vw,20px)!important;min-height:48px!important}
+#form #mztBar{font-size:var(--pf)!important;padding:8px 16px!important;margin:6px 14px 10px!important}
+#form .fm-fate{font-size:calc(var(--pf)*1.5);padding:8px 0}
+#form .fm-none{font-size:var(--pf)}
+#form .fm-grid{grid-template-columns:repeat(var(--pc),minmax(0,1fr));gap:16px;padding:10px 16px 30px}
+#form .fm-card .fn{font-size:calc(var(--pf)*1.12);padding:7px 4px 0;line-height:1.25}
+#form .fm-card .fn small{display:block;font-size:var(--ps);margin-top:2px;white-space:nowrap}
+#form .fm-card .htag{font-size:var(--ps);padding:2px 4px 9px;line-height:1.3}
+#form .fm-card .ft{font-size:var(--pf)}
+#form .fm-num{width:34px;height:34px;font-size:19px}
+#form .fm-right{padding:10px 16px 12px 12px;gap:10px}
+#form .fm-focus{font-size:var(--pf)!important;overflow-y:auto!important;padding:14px 16px;column-gap:16px;align-content:start}
+#form .fm-illus{position:sticky;top:0;height:auto;aspect-ratio:.78;align-self:start}
+#form .fm-nm small{font-size:max(16px,.56em)}
+#form .fm-line{font-size:1em;margin:.3em 0 .5em}
+#form .fm-st{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em;margin-bottom:.5em}
+#form .fm-st span{font-size:1em;padding:.25em .1em}
+#form .fm-ath{font-size:1.05em;margin:.4em 0 .3em}
+#form .fm-ath small{font-size:var(--ps)}
+#form .fm-at{gap:.45em;grid-template-columns:repeat(var(--ac,4),minmax(0,1fr))}
+#form .fm-at .fa i small{font-size:max(16px,.6em)}
+#form .fm-at .fa{padding:.35em .25em .45em}
+#form .fm-at .fa b{font-size:1em}
+#form .fm-at .fa em{font-size:var(--ps);line-height:1.3;min-height:2.6em}
+#form .fm-at .fa button{min-width:40px;min-height:40px}
+#form .fm-atb{margin:.5em 0 .4em}
+#form .fm-atb button{font-size:1em;min-height:44px;padding:.2em .9em}
+#form .fm-atb small,#form .fm-pt{font-size:var(--ps)}
+#form .fm-sk{padding-top:.5em}
+#form .fm-skh{font-size:1.05em;margin-bottom:.2em}
+#form .fs{padding:.45em 0;gap:.6em}
+#form .fs b{font-size:1.1em}
+#form .fs em,#form .fs small{font-size:var(--ps)}
+#form .fs p{font-size:1em;line-height:1.45;margin:.2em 0 0}
+#form .fm-btns{margin-top:.7em;gap:.6em}
+#form .fm-btns button{font-size:1.1em;min-height:2.7em}
+#form .fm-focus button,#form .fm-focus p{font-size:1em}
+#form .fm-team{height:clamp(110px,17vh,210px)}
+#form .fm-vn{font-size:var(--pf)}
+#form .fm-vn small{font-size:var(--ps)}
+#form .fm-ld{font-size:16px;padding:2px 8px}
+#form .fm-go{gap:14px}
+#form .fm-go span{font-size:var(--ps);flex:1 1 0;min-width:0;text-align:right;line-height:1.3}
+#form #fmRdy{font-size:calc(var(--pf)*1.2)!important;min-height:56px!important;padding:8px 18px!important;white-space:nowrap;flex:0 0 auto}
+#form #fmGo{font-size:calc(var(--pf)*1.4);padding:10px clamp(18px,1.8vw,36px);min-height:56px;white-space:nowrap;flex:0 0 auto}
+#dexB2{font-size:var(--pf)!important;min-height:50px!important;padding:8px 20px!important}
+
+/* ===== 二、關卡選擇「自由探索・秘林迷宮」：全螢幕 ===== */
+#modal:has(.pl){padding:0}
+#modal .box.wide:has(.pl){zoom:1;width:100vw;max-width:none;height:100vh;max-height:none;box-sizing:border-box;border-radius:0;border-width:0;outline:0;padding:0;overflow:hidden;font-size:var(--pf);animation:none}
+#modal .box.wide:has(.pl)::before,#modal .box.wide:has(.pl)::after{display:none}
+#mbox:has(.pl) .pl{height:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(16px,1.6vw,34px);padding:clamp(12px,1.8vh,22px) clamp(70px,4vw,90px) clamp(10px,1.6vh,20px) clamp(18px,2vw,44px);align-items:stretch}
+#mbox:has(.pl) .plL{min-height:0;overflow-y:auto;padding:2px 8px 12px 2px}
+#mbox:has(.pl) h2{font-size:calc(var(--pf)*1.55);padding:12px 40px 13px!important;margin-bottom:14px!important}
+#mbox:has(.pl) .tmstrip{font-size:calc(var(--pf)*1.05);gap:12px;padding:10px 14px;margin:8px 0 6px}
+#mbox:has(.pl) .tmf{width:3.6em;height:3.6em}
+#mbox:has(.pl) .mb{font-size:calc(var(--pf)*1.05);min-height:3em;padding:.5em .9em}
+#mbox:has(.pl) .plh{font-size:calc(var(--pf)*1.08);margin:.8em 0 .4em}
+#mbox:has(.pl) .ch{gap:10px;margin-top:8px}
+#mbox:has(.pl) .ch button{font-size:calc(var(--pf)*1.12);min-height:3em;padding:.55em .9em;line-height:1.4}
+#mbox:has(.pl) .ch button small{font-size:var(--ps)}
+#mbox:has(.pl) .sdi{width:1.6em;height:1.6em}
+#mbox:has(.pl) #pTree{grid-template-columns:repeat(var(--tc),minmax(0,1fr));gap:10px}
+#mbox:has(.pl) #pSub{grid-template-columns:repeat(var(--sc),minmax(0,1fr));gap:10px}
+#mbox:has(.pl) #pPuz,#mbox:has(.pl) #pRew{gap:10px}
+#mbox:has(.pl) .subj button{font-size:calc(var(--pf)*1.05);min-height:3.1em;padding:.4em .3em;line-height:1.3;white-space:nowrap}
+#mbox:has(.pl) #pTree button small{font-size:var(--ps);display:block}
+#mbox:has(.pl) #codeIn{font-size:var(--pf)!important;min-height:3em!important;flex:1 1 100%!important;padding:0 14px!important;min-width:0;box-sizing:border-box}
+#mbox:has(.pl) #codeIn::placeholder{font-size:var(--ps)}
+#mbox:has(.pl) #codeB{flex:1 1 100%}
+#mbox:has(.pl) .plL p[style]{font-size:var(--ps)!important}
+#mbox:has(.pl) .plR{position:static;padding-top:0;display:flex;flex-direction:column;min-height:0}
+#mbox:has(.pl) .plR .scene{flex:1 1 0;min-height:13vh;aspect-ratio:auto}
+#mbox:has(.pl) .scene .scnT{font-size:calc(var(--pf)*1.15);bottom:10px}
+#mbox:has(.pl) .pvw{flex:0 1 auto;min-height:0;overflow-y:auto;gap:12px;margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,var(--mw,1.3fr))}
+#mbox:has(.pl) .pvw .prev{font-size:var(--pf);padding:10px 14px;line-height:1.45}
+#mbox:has(.pl) .pvw .prev small{font-size:var(--ps)}
+#mbox:has(.pl) .pvw .prev ul{padding-left:1.3em}
+#mbox:has(.pl) .pvw .prev li{margin:.2em 0}
+#mbox:has(.pl) .mlist{font-size:var(--pf);padding:10px 12px}
+#mbox:has(.pl) .mlist small{font-size:var(--ps)}
+#mbox:has(.pl) .mlg{gap:8px;margin-top:8px;grid-template-columns:repeat(var(--mc,3),minmax(0,1fr))}
+#mbox:has(.pl) .mc{padding:4px 3px 6px;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-end}
+#mbox:has(.pl) .mc i{width:clamp(48px,3.4vw,68px);height:clamp(48px,3.4vw,68px)}
+#mbox:has(.pl) .mc.q i{line-height:clamp(48px,3.4vw,68px);font-size:calc(var(--pf)*1.7)}
+#mbox:has(.pl) .mc b{font-size:var(--ps);white-space:normal;overflow:visible;text-overflow:clip}
+#mbox:has(.pl) .mc small{font-size:16px;white-space:nowrap;overflow:visible;letter-spacing:-.3px}
+#mbox:has(.pl) .mc em{position:static;align-self:center;font-size:16px;padding:0 8px;margin-bottom:2px}
+#mbox:has(.pl) .plR .row{flex:none;margin-top:12px;gap:12px}
+#mbox:has(.pl) .plR .row .mb{font-size:calc(var(--pf)*1.15);min-height:3.2em}
+#mbox:has(.pl) .plR .row #tH{flex:1.6 1 200px}
+#mbox:has(.pl) .plR .row .mb.pri{white-space:nowrap;flex:1.2 0 auto;font-size:calc(var(--pf)*1.35)}
+#mbox:has(.pl) .plR>p{flex:none;font-size:var(--ps)!important;margin:8px 0 0!important;line-height:1.4}
+}
+@media (min-width:1100px) and (max-width:1365px) and (min-height:600px){:root{--pc:4;--tc:3;--sc:3;--ac:2}
+#mbox:has(.pl) .mc small{white-space:normal;letter-spacing:0}
+#mbox:has(.pl) .plR .row .mb{font-size:var(--pf);padding:.4em .5em}
+#mbox:has(.pl) .plR .row .mb.pri{font-size:calc(var(--pf)*1.2)}}
+@media (min-width:1366px) and (max-width:1699px) and (min-height:600px){:root{--tc:3;--ac:2}}
+@media (min-width:1800px) and (min-height:600px){:root{--pc:6}}
+/* 很寬的螢幕：左邊選項排成兩欄(一頁看完)、魔物一排 4 隻 */
+@media (min-width:1700px) and (min-height:600px){:root{--mc:4;--mw:1.45fr;--tc:3;--sc:3}
+#mbox:has(.pl) .pl{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+#mbox:has(.pl) .plL{column-count:2;column-gap:clamp(18px,1.6vw,34px)}
+#mbox:has(.pl) .plL h2{column-span:all}
+#mbox:has(.pl) .plL .plh{break-after:avoid;margin-top:0;padding-top:.7em}
+#mbox:has(.pl) .plL .ch,#mbox:has(.pl) .plL .subj,#mbox:has(.pl) .plL .row,#mbox:has(.pl) .plL .tmstrip,#mbox:has(.pl) .plL button{break-inside:avoid}
+#mbox:has(.pl) .plL .tmstrip{margin-top:0}}
