@@ -26,7 +26,7 @@ var CSS='#lxgear{position:fixed;inset:0;z-index:61;overflow:hidden;background:#f
 +'#lxgear .tabs{display:flex;gap:8px;margin-bottom:8px}#lxgear .tabs button{flex:1;min-height:48px;border-radius:14px 14px 4px 4px;border:3px solid #e2b45c;background:#fff3d6;font:inherit;font-weight:900;font-size:18px;color:#8a6a30;cursor:pointer}'
 +'#lxgear .tabs button.on{background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;border-color:#d99a12}'
 +'#lxgear .pane{flex:1;min-height:0;overflow:auto;border-radius:6px 6px 20px 20px;border:3px solid #e2b45c;background:#fffdf7;padding:12px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch}'
-+'#lxgear .stw{display:flex;gap:14px;align-items:flex-start}#lxgear .rad{width:250px;flex:none;text-align:center}#lxgear .rad small{display:block;font-size:13px;color:#8a7a5a}'
++'#lxgear .stw{display:flex;gap:14px;align-items:flex-start}#lxgear .rad{width:270px;flex:none;text-align:center}#lxgear .rad small{display:block;font-size:13px;color:#8a7a5a}'
 +'#lxgear .stt{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}'
 +'#lxgear .stt div{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;border-radius:10px;background:#fff6e0;font-size:16px;font-weight:700}#lxgear .stt div.w{grid-column:1/3;background:#ffe9b8}'
 +'#lxgear .stt div b{font-size:18px;color:#7a2c0c}#lxgear .stt div>span:first-child{white-space:nowrap}#lxgear .stt div>span:last-child{text-align:right}#lxgear .stt div em{display:block;font-style:normal;font-size:12px;color:#2e7d32;line-height:1.1}'
@@ -50,21 +50,33 @@ var MX=null;function maxes(){if(MX)return MX;MX={hp:1,atk:1,sp:1,spd:1};A.HKEYS.
 function stats(k){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)});
   var hp0=Q.hp*4,hpA=b.hp*4+Math.round(hp0*b.hpPct/100);
   return {Q:Q,b:b,hp:hp0+hpA,hpA:hpA,atk:Q.atk+b.atk,sp:Q.sp+b.sp,spd:Q.spd+b.spd}}
-function radar(k,S){var M=maxes(),F=[['hp','❤ 血量'],['atk','⚔ 攻擊'],['spd','💨 速度'],['sp','✦ 特技']],cx=125,cy=118,r=78;
-  var base={hp:S.Q.hp,atk:S.Q.atk,spd:S.Q.spd,sp:S.Q.sp},tot={hp:S.hp/4,atk:S.atk,spd:S.spd,sp:S.sp};
-  var pt=function(i,v){var a=-Math.PI/2+i*Math.PI/2;return (cx+Math.cos(a)*r*v).toFixed(1)+','+(cy+Math.sin(a)*r*v).toFixed(1)};
-  var nv=function(o,f){return Math.max(.12,Math.min(1,(+o[f]||0)/(M[f]*1.4)))},poly=function(o){return F.map(function(x,i){return pt(i,nv(o,x[0]))}).join(' ')};
-  var h='<svg viewBox="0 0 250 236" width="250" height="236">';
-  [1,.66,.33].forEach(function(v){h+='<polygon points="'+F.map(function(x,i){return pt(i,v)}).join(' ')+'" fill="'+(v===1?'#fff6e0':'none')+'" stroke="#e2c88a" stroke-width="1.5"/>'});
-  h+='<polygon points="'+poly(tot)+'" fill="rgba(255,176,32,.35)" stroke="#e08a00" stroke-width="3" stroke-dasharray="6 4"/><polygon points="'+poly(base)+'" fill="rgba(232,98,46,.45)" stroke="#c8501e" stroke-width="3" stroke-linejoin="round"/>';
-  var LP=[[cx,16,'middle'],[248,cy+4,'end'],[cx,232,'middle'],[2,cy+4,'start']];F.forEach(function(x,i){h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900" fill="#5a3a08">'+x[1]+'</text>'});
+/* 四維圖(老師 12-13)：體魄／力量／智慧／敏捷。每條線分 10 格，99 到頂。
+   兩個不同顏色的區塊：橘色＝基礎數值(已經配的點數)，綠色＝再加上裝備和至寶提升的(血量→體魄、攻擊→力量、特技→智慧、速度→敏捷，1 點換 1 點)。
+   pre＝圖鑑配點頁按 ＋ 預覽時多加的點數(畫成虛線)。 */
+var R4=[['vit','🛡 體魄'],['str','💪 力量'],['agi','🪶 敏捷'],['wis','📘 智慧']],R4MAX=99;
+function radar4(k,pre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)}),G={vit:b.hp,str:b.atk,wis:b.sp,agi:b.spd},cx=150,cy=132,r=92,h='',pv=0;
+  var base={},tot={},prv={};R4.forEach(function(x){var f=x[0];base[f]=Math.max(0,Math.min(R4MAX,+Q.p[f]||0));tot[f]=Math.max(0,Math.min(R4MAX,base[f]+Math.max(0,Math.round(+G[f]||0))));var a=(pre&&+pre[f])||0;pv+=a;prv[f]=Math.max(0,Math.min(R4MAX,tot[f]+a))});
+  var pt=function(i,v){var a=-Math.PI/2+i*Math.PI/2;return [(cx+Math.cos(a)*r*v),(cy+Math.sin(a)*r*v)]},ps=function(i,v){var q=pt(i,v);return q[0].toFixed(1)+','+q[1].toFixed(1)},nv=function(o,f){return Math.max(.035,o[f]/R4MAX)},poly=function(o){return R4.map(function(x,i){return ps(i,nv(o,x[0]))}).join(' ')};
+  h='<svg viewBox="0 0 300 264" width="100%" style="max-width:300px" class="r4">';
+  for(var n=10;n>=1;n--)h+='<polygon points="'+R4.map(function(x,i){return ps(i,n/10)}).join(' ')+'" fill="'+(n===10?'#fffaf0':'none')+'" stroke="'+(n===10||n===5?'#c9a85a':'#ead9ae')+'" stroke-width="'+(n===10?2:n===5?1.4:1)+'"/>';
+  R4.forEach(function(x,i){h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ps(i,1).split(',')[0]+'" y2="'+ps(i,1).split(',')[1]+'" stroke="#c9a85a" stroke-width="1.5"/>';
+    for(var n=1;n<=10;n++){var q=pt(i,n/10),d=n===10||n===5?4:2.5;h+=(i%2===0)?'<line x1="'+(q[0]-d)+'" y1="'+q[1]+'" x2="'+(q[0]+d)+'" y2="'+q[1]+'" stroke="#a8843a" stroke-width="1.2"/>':'<line x1="'+q[0]+'" y1="'+(q[1]-d)+'" x2="'+q[0]+'" y2="'+(q[1]+d)+'" stroke="#a8843a" stroke-width="1.2"/>'}});
+  if(pv)h+='<polygon class="r4p" points="'+poly(prv)+'" fill="rgba(255,190,40,.2)" stroke="#e09a10" stroke-width="2.5" stroke-dasharray="6 4"/>';
+  h+='<polygon class="r4t" points="'+poly(tot)+'" fill="rgba(60,170,90,.42)" stroke="#2e8b4a" stroke-width="2.5" stroke-linejoin="round"/>';
+  h+='<polygon class="r4b" points="'+poly(base)+'" fill="rgba(240,120,50,.62)" stroke="#c8501e" stroke-width="2.5" stroke-linejoin="round"/>';
+  R4.forEach(function(x,i){var f=x[0],q=pt(i,nv(tot,f)),q0=pt(i,nv(base,f));if(tot[f]>base[f])h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.5" fill="#2e8b4a" stroke="#fff" stroke-width="1.5"/>';h+='<circle cx="'+q0[0].toFixed(1)+'" cy="'+q0[1].toFixed(1)+'" r="4.5" fill="#c8501e" stroke="#fff" stroke-width="1.5"/>'});
+  var LP=[[cx,14,'middle'],[298,cy-12,'end'],[cx,250,'middle'],[2,cy-12,'start']];
+  R4.forEach(function(x,i){var f=x[0],g=tot[f]-base[f],a=prv[f]-tot[f];h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="14" font-weight="900" fill="#5a3a08">'+x[1]+'</text>'
+    +'<text x="'+LP[i][0]+'" y="'+(LP[i][1]+(i===2?-16:16))+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900"><tspan fill="#c8501e" class="r4v" data-f="'+f+'" data-b="'+base[f]+'" data-g="'+g+'">'+base[f]+'</tspan>'+(g?'<tspan fill="#2e8b4a"> +'+g+'</tspan>':'')+(a?'<tspan fill="#c8780a"> →'+prv[f]+'</tspan>':'')+'</text>'});
   return h+'</svg>'}
+function radarHtml(k,pre){if(!api())return '';try{return radar4(k,pre)}catch(e){return ''}}
+var R4NOTE='<small><b style="color:#c8501e">■</b> 基礎（配點）　<b style="color:#2e8b4a">■</b> 加上裝備、至寶<br>每條線分 10 格，99 到頂</small>';
 function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w?' class="w"':'')+'><span>'+n+'</span><span><b>'+v+'</b>'+(add?'<em>'+add+'</em>':'')+'</span></div>'},p=function(v){return (Math.round(v*10)/10)+'%'};
-  return '<div class="stw"><div class="rad">'+radar(k,S)+'<small>橘色＝英雄本身　虛線＝加上裝備和至寶<br>跟全部英雄裡最高的比，越外面越強</small></div><div class="stt">'
+  return '<div class="stw"><div class="rad">'+radar4(k)+R4NOTE+'</div><div class="stt">'
    +row('❤ 血量上限',S.hp,S.hpA?'裝備 +'+S.hpA:'')+row('⚔ 攻擊',S.atk,b.atk?'裝備 +'+b.atk:'')+row('✦ 特技',S.sp,b.sp?'裝備 +'+b.sp:'')+row('💨 速度',S.spd,b.spd?'裝備 +'+b.spd:'')
    +row('🛡 受到傷害','-'+p(b.dr))+row('💥 所有傷害','+'+p(b.allDmg))+row('🗡 普攻傷害','+'+p(b.naDmg))+row('📗 技能傷害','+'+p(b.skDmg),A.sklLv(k)>1?'含技能 Lv.'+A.sklLv(k):'')
    +row('🎯 暴擊率','+'+p(b.crit))+row('🍃 閃避率','+'+p(b.dodge))+row('💗 每 10 秒回血',p(b.regenPct))+row('🔰 開場護盾',b.openShield?Math.round(b.openShield*4):0)
-   +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 極限爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
+   +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
    +row('⭐ 幻境等級','Lv.'+A.mzHLv(k),'',1)+'</div></div>'}
 function fltHtml(){return '<div class="flt"><button data-s=""'+(sl?'':' class="on"')+'>全部部位</button>'+A.EQ_SL.map(function(s){return '<button data-s="'+s[0]+'"'+(sl===s[0]?' class="on"':'')+'>'+s[2]+' '+s[1]+'</button>'}).join('')+'</div>'}
 function gRow(q,who,btn){return '<div class="gr" style="border-color:'+A.esc(q.color||'#ecd9a8')+'">'+A.gearIco(q,40)+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n)+'</b><em>'+A.esc(q.slotN||'')+(who?'　'+A.esc(who):'')+'</em><small>'+A.gearTxtM(q).map(A.esc).join('、')+'</small></div>'+btn+'</div>'}
@@ -108,5 +120,5 @@ function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.
    +'<div><b>✨ 天賦 第 '+T+' 階</b>（最高 4 階）<br>'+pips(T,4)+'<br>'+(T>=4?'已經封頂':'角色升到 Lv.'+(T+1)*10+' 進下一階')+'</div>'
    +'<div><b>🌟 極限爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+'</b><br>'+pips(B,A.BUL_MAX)+'<br>爆發傷害 +'+(B-1)*A.BUL_PCT+'%　🍑 果實 '+W.fruit+' 顆<br><button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆果實升級')+'</button></div></div>'}
 function skBind(k,root,redraw){var b=root.querySelector('#lxgFeed');if(!b)return;b.onclick=function(e){e.stopPropagation();if(!b._ask){b._ask=1;b.textContent='確定要吃嗎？';return}var r=A.bulFeed(k);if(r==='ok'){A.sfx('sfx-level-up',.6);A.toast('🌟 '+A.HD[k].n+' 的極限爆發升到 Lv.'+A.bulLv(k)+'！',2600)}redraw()}}
-window.__mzGear={open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skBind:skBind,_set:function(t,s){tab=t;sl=s||null;draw()}};
+window.__mzGear={open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
 })();

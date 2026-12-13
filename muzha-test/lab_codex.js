@@ -139,7 +139,8 @@ function skHtml(k){var d=HD[k],h='';
   return gx+'<div class="sk">'+h+'</div>'}
 
 function stHtml(k){var xp='';try{xp=mzXpHtml({k:k})}catch(e){}
-  return '<div class="stw"><div class="rad">'+radar(k)+'<small>跟全部英雄裡最高的比<br>越外面越強</small></div><div class="atp'+(inRun()?'':' g')+'">'+(xp?'<div class="xp">'+xp+'</div>':'')+fmAtHtml(k,true,inRun()?(atOpen(k)?2:1):0)+'</div></div>'}
+  var r4='',pre=null;try{if(A.fmAdd&&A.fmAdd.k===k)pre=A.fmAdd;if(window.__mzGear&&window.__mzGear.radarHtml)r4=window.__mzGear.radarHtml(k,pre)}catch(e){}
+  return '<div class="stw"><div class="rad">'+(r4?r4+window.__mzGear.radarNote():radar(k)+'<small>跟全部英雄裡最高的比<br>越外面越強</small>')+'</div><div class="atp'+(inRun()?'':' g')+'">'+(xp?'<div class="xp">'+xp+'</div>':'')+fmAtHtml(k,true,inRun()?(atOpen(k)?2:1):0)+'</div></div>'}
 
 function eqPane(k){var i=teamIdx(k);
   if(i>=0)return '<div class="eqw">'+eqHtml(i)+'</div>';
