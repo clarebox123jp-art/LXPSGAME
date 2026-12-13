@@ -64,7 +64,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'@keyframes tdMv{0%{transform:translate(0,0)}25%{transform:translate(260%,-180%)}50%{transform:translate(-140%,-320%)}75%{transform:translate(-300%,120%)}100%{transform:translate(180%,220%)}}@keyframes tdBk{0%,100%{opacity:.1}45%{opacity:1}60%{opacity:.85}}'
 +'.tdT{width:.34%;aspect-ratio:1;border-radius:50%;background:#fff8d8;box-shadow:0 0 3px 1px rgba(255,240,180,.8);animation:tdTw 3s ease-in-out infinite}@keyframes tdTw{0%,100%{opacity:.05}50%{opacity:.95}}'
 +'.teaT i.teaBd{position:absolute;right:-7px;top:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#e0342c;border:2px solid #fff;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:20px;box-shadow:0 0 0 3px rgba(224,52,44,.35);text-align:center;box-sizing:border-box;animation:teaBob .9s ease-in-out infinite}'
-+'.teaT.on{animation:teaBob .8s ease-in-out infinite;border-color:#fff3a8;z-index:9000!important}'
++'.teaT.on{border-color:#fff3a8;box-shadow:0 3px 0 #0c0e1a,0 0 0 3px rgba(255,243,168,.55)}'
 +'@keyframes teaBob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-112%)}}'
 +'#teaHud{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:9500;flex-wrap:wrap}'
 +'#teaHud span{padding:5px 12px;border-radius:999px;background:rgba(20,16,50,.82);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:14px}'
@@ -90,7 +90,21 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'@keyframes teaPt{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,12px)}}'
 +'#teaTalk{position:absolute;left:50%;transform:translateX(-50%);width:min(92%,640px);background:#fffaf0;border:3px solid #d99a12;border-radius:16px;padding:10px 14px;color:#3a2a10;font-size:16px;line-height:1.55;display:flex;gap:10px;align-items:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}'
 +'#teaTalk img{width:64px;height:64px;object-fit:contain;flex:none}#teaTalk b{color:#8a5a12}'
-+'#teaTalk button{min-height:44px;min-width:88px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;color:#3a2600;cursor:pointer;flex:none}';
++'#teaTalk button{min-height:44px;min-width:88px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;color:#3a2600;cursor:pointer;flex:none}'
+/* ★ 12-14 老師：「全螢幕後的茶館字都好小，都放大」——茶館裡的字和按鈕跟著茶館圖實際顯示的寬度等比放大(--tz：圖寬 1080 時 1 倍、1620 時 1.5 倍、2160 時 2 倍，由 fit() 算；不會小於 1)。
+   手機橫放(.sm)另外把名牌提高到 14px、資訊列 13px、底部說明 12px。只動字級與版面，下面這一整段是覆蓋用的樣式 */
++'.teaT,.teaT.far{font-size:calc(14px*var(--tz,1));padding:calc(2px*var(--tz,1)) calc(10px*var(--tz,1));min-height:calc(32px*var(--tz,1));min-width:calc(32px*var(--tz,1));gap:calc(4px*var(--tz,1));justify-content:center;opacity:1}.teaT::after{content:"";position:absolute;inset:calc(-8px*var(--tz,1))}'
++'.teaT i.teaBd{right:calc(-7px*var(--tz,1));top:calc(-8px*var(--tz,1));min-width:calc(24px*var(--tz,1));height:calc(24px*var(--tz,1));padding:0 calc(5px*var(--tz,1));border-radius:calc(12px*var(--tz,1));font-size:calc(14px*var(--tz,1));line-height:calc(20px*var(--tz,1))}'
++'.teaWk i{font-size:calc(20px*var(--tz,1))}'
++'#teaHud{left:calc(10px*var(--tz,1));top:calc(8px*var(--tz,1));gap:calc(8px*var(--tz,1))}#teaHud span{padding:calc(5px*var(--tz,1)) calc(12px*var(--tz,1));font-size:calc(14px*var(--tz,1))}'
++'.teaNm{font-size:calc(13px*var(--tz,1));padding:calc(1px*var(--tz,1)) calc(8px*var(--tz,1));margin-top:calc(5px*var(--tz,1))}'
++'#teaTW{left:calc(10px*var(--tz,1));top:calc(50px*var(--tz,1));gap:calc(4px*var(--tz,1))}#teaOp{gap:calc(5px*var(--tz,1))}#teaOpL,#teaFind{min-height:calc(32px*var(--tz,1));padding:calc(2px*var(--tz,1)) calc(10px*var(--tz,1));font-size:calc(14px*var(--tz,1));gap:calc(4px*var(--tz,1))}#teaOpC{width:calc(17px*var(--tz,1));height:calc(17px*var(--tz,1))}'
++'#teaRoom{padding:calc(5px*var(--tz,1)) calc(12px*var(--tz,1));font-size:calc(14px*var(--tz,1))}#teaTeam{gap:calc(4px*var(--tz,1))}'
++'#teaTeam .tr{gap:calc(6px*var(--tz,1));padding:calc(3px*var(--tz,1)) calc(10px*var(--tz,1)) calc(3px*var(--tz,1)) calc(4px*var(--tz,1));font-size:calc(14px*var(--tz,1))}#teaTeam .tr i{width:calc(34px*var(--tz,1));height:calc(34px*var(--tz,1));background-size:calc(272px*var(--tz,1)) calc(204px*var(--tz,1));background-position:calc(-17px*var(--tz,1)) calc(-5px*var(--tz,1))}#teaTeam .tr em{font-size:calc(13px*var(--tz,1));padding:calc(1px*var(--tz,1)) calc(8px*var(--tz,1))}#teaTeam .tr u{font-size:calc(12px*var(--tz,1))}'
++'#teaHelp{bottom:calc(8px*var(--tz,1));padding:calc(4px*var(--tz,1)) calc(14px*var(--tz,1));font-size:calc(14px*var(--tz,1))}#teaHand{font-size:calc(40px*var(--tz,1))}'
++'#teaTalk{width:min(92%,calc(640px*var(--tz,1)));font-size:calc(16px*var(--tz,1));padding:calc(10px*var(--tz,1)) calc(14px*var(--tz,1));gap:calc(10px*var(--tz,1));border-radius:calc(16px*var(--tz,1))}#teaTalk img{width:calc(64px*var(--tz,1));height:calc(64px*var(--tz,1))}#teaTalk button{min-height:calc(44px*var(--tz,1));min-width:calc(88px*var(--tz,1));padding:0 calc(12px*var(--tz,1));border-radius:calc(12px*var(--tz,1))}'
++'#teaS.sm .teaT,#teaS.sm .teaT.far{font-size:14px;min-height:26px;min-width:28px;padding:1px 7px}#teaS.sm #teaHud span{font-size:13px}#teaS.sm #teaHelp{font-size:12px}#teaS.sm .teaNm{font-size:12px}#teaS.sm #teaOpL,#teaS.sm #teaFind,#teaS.sm #teaRoom,#teaS.sm #teaTeam .tr{font-size:13px}#teaS.sm #teaTeam .tr em,#teaS.sm #teaTeam .tr u{font-size:12px}';
++'#teaNmB{font-size:calc(14px*var(--tz,1));padding:calc(4px*var(--tz,1)) calc(12px*var(--tz,1))}#teaS.sm #teaNmB{font-size:13px;padding:2px 8px}'
  document.head.appendChild(s)}
 function build(){css();el=document.createElement('div');el.id='tea';
  el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><span id="teaNmB"></span><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaTalk"><img alt=""><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button></div></div></div>';
@@ -106,7 +120,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
  window.addEventListener('resize',function(){fit();layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
 function modalOn(){var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||!!document.querySelector('#mzDex,[id^="labDex"]')&&false}
-function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760)}
+function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760);var tz=Math.max(1,Math.min(2.4,sw/1080));tz=Math.round(tz*100)/100;document.documentElement.style.setProperty('--tz',tz)}
 /* ★ 12-14 老師：「現在坐下來很怪，要特別畫。先取消茶館中靠近椅子的坐下動作。改成可以用野外的坐下、跳躍功能。」
    椅子的「坐下」先關掉(CHAIR_ON，等專用的坐姿圖畫好再開)；改成跟迷宮野外一樣：G 鍵／「坐下」鈕＝原地坐下休息(一移動就站起來)，空白鍵／「跳」鈕＝跳一下。
    連線：位置封包第 6 欄 99＝坐著、98＝正在跳(舊版看不懂就當 0，不影響)。 */
@@ -137,12 +151,11 @@ function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板走路・點發亮的名牌互動':'WASD／方向鍵走路・靠近後按 E 或空白鍵互動（也可以用滑鼠點）'}
 function place(c,x,y,moving,dir,face,sit){var k=stage._k||1;c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit?'none':'';
  var fr=moving?Math.floor(T*8)%4:0,row=dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*(row===2&&face<0?-1:1))+','+k+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1}
-/* 名牌不可以蓋到小人、茶老伯的臉，也不互相重疊：先放在景物上的固定位置，被擋到就依序試「往上、左、右、下」 */
+/* 名牌不可以蓋到茶老伯的臉、左上資訊列，也不互相重疊：放在景物上的固定位置。
+   ★ 12-14 老師：「功能設施名稱文字位置固定就好，並且不要蓋住角色」——不再跟著小人閃來閃去(小人、連線隊友不算進避讓)；名牌的層級排在它腳下那個高度，走到名牌前面的小人會畫在名牌上面，不會被蓋住；靠近時只換邊框顏色，不放大、不跳動 */
 var layT=0,layN=null;
 function hit(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
 function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||1,boxes=[],placed=[];if(!Wp)return;
- chars.forEach(function(c){var X=parseFloat(c.el.style.left)/100*Wp,Y=parseFloat(c.el.style.top)/100*Hp;if(isNaN(X))return;boxes.push([X-30*k,Y-88*k,X+30*k,Y+4])});
- for(var ps in PEER){var pp=PEER[ps];if(pp.el)boxes.push([pp.x/100*Wp-30*k,pp.y/100*Hp-88*k,pp.x/100*Wp+30*k,pp.y/100*Hp+22])}
  var tmE=$('teaTW');if(tmE&&tmE.offsetWidth>0){var tr0=tmE.getBoundingClientRect(),sr0=stage.getBoundingClientRect();boxes.push([tr0.left-sr0.left-3,tr0.top-sr0.top-3,tr0.right-sr0.left+3,tr0.bottom-sr0.top+3])}
  var nx=CFG.npc.x/100*Wp,ny=CFG.npc.y/100*Hp;boxes.push([nx-30*k,ny-96*k,nx+30*k,ny-26*k]);
  var sr=stage.getBoundingClientRect();[].forEach.call($('teaHud').children,function(e){if(e.style.display==='none')return;var r=e.getBoundingClientRect();boxes.push([r.left-sr.left-3,r.top-sr.top-3,r.right-sr.left+3,r.bottom-sr.top+3])});var hp=$('teaHelp').getBoundingClientRect();boxes.push([hp.left-sr.left,hp.top-sr.top,hp.right-sr.left,hp.bottom-sr.top]);
@@ -153,7 +166,7 @@ function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||
   for(var i=0;i<C.length&&!best;i++){var cx=Math.max(w/2+4,Math.min(Wp-w/2-4,ax+C[i][0])),by=Math.max(h+4,Math.min(Hp-30,ay+C[i][1])),r=[cx-w/2-2,by-h-2,cx+w/2+2,by+2];
     if(!boxes.some(function(q){return hit(r,q)})&&!placed.some(function(q){return hit(r,q)}))best={cx:cx,by:by,r:r}}
   if(!best){var cx0=Math.max(w/2+4,Math.min(Wp-w/2-4,ax)),by0=Math.max(h+4,Math.min(Hp-30,ay));best={cx:cx0,by:by0,r:[cx0-w/2,by0-h,cx0+w/2,by0]}}
-  placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.by+'px'})}
+  placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.by+'px';b.style.zIndex=Math.max(1,Math.round(best.by/Hp*1000)-2)})}
 /* ---------- 動態底圖(影片)：只有白天晴天、畫質沒有降、沒開省流量／減少動態時才播；沒載好或播不了就用靜態底圖；離開茶館就停掉釋放 ---------- */
 var vid=null;
 function vidOk(){try{if(night||!CFG.vid||!CFG.vid.day)return false;   /* ★ 12-14 老師：「背景要用動態背景」——白天下雨、起霧也播動態影片(雨、霧是疊在上面的)；夜晚沒有影片，改用下面的 dynSet 動態層 */
