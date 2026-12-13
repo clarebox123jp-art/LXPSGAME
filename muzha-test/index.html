@@ -6,12 +6,12 @@
 <title>小英雄大對抗｜秘林迷宮冒險試玩版</title>
 <meta name="description" content="《小英雄大對抗》秘林迷宮冒險試玩版：免登入、146 位已開放英雄全部可選，即時探索 × 戰鬥 × 解謎。">
 <!--
-  小英雄大對抗・秘林迷宮冒險「免登入試玩版」入口（新功能實驗場）
-  ● 這一頁只有「首頁」＋一個內嵌框；遊戲本體、圖片、字型全部直接用正式版 ../muzha/ 和 ../ui/ 的同一份檔案，沒有複製。
-    ⇒ 正式版迷宮更新，試玩版自動跟著更新，不會脫節。
-  ● 免登入怎麼來的：迷宮自己會看「外層頁面有沒有登入橋接(_mzBridge)」。這一頁沒有 ⇒ 迷宮自動走免登入體驗模式：
-    英雄全部可選、進度只記在這台裝置的瀏覽器(localStorage)，完全不碰正式玩家的雲端存檔。
-    ★ 所以這一頁「永遠不可以」定義 window._mzBridge，也不要載入 Firebase / 登入程式。
+  小英雄大對抗・秘林迷宮冒險「免登入試玩版」入口（迷宮新功能的實驗場：新東西先做在這裡，最後才套用到正式版）
+  ● 試玩版有自己的遊戲檔 muzha-test/game.html（從正式版 muzha/index.html 來，新功能先改這一份）；
+    圖片、音效、題庫等素材仍讀共用的 muzha/，沒有複製。兩份怎麼比對、怎麼套回正式版：見 tools/mz_test_sync.py。
+  ● 免登入：這一頁沒有登入橋接(_mzBridge) ⇒ 迷宮自動走免登入體驗模式，不碰正式玩家的雲端存檔。
+    ★ 這一頁「永遠不可以」定義 window._mzBridge，也不要載入 Firebase / 登入程式。
+  ● 存檔分開：game.html 檔頭把它用到的 localStorage 鍵全部加 mzT_ 前綴，跟正式版互不影響。
   ● 版面：設計稿 1280 寬 × 至少 640 高，用 JS 整塊等比縮放填滿畫面（電腦、iPad、手機橫向都一頁放完、不捲動）。
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,6 +90,21 @@ body.lyA #lyA{display:block}
 .gem.pur{background:linear-gradient(180deg,#c9a2ff,#7a4ad0);-webkit-text-stroke:2px #3a1a80;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #3a1a80,0 9px 18px rgba(0,0,0,.35)}
 .gem.blue{background:linear-gradient(180deg,#7cc4ff,#2a78d0);-webkit-text-stroke:2px #0c3a70;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0c3a70,0 9px 18px rgba(0,0,0,.35)}
 
+/* ============ 首頁的錯誤回報 ============ */
+#lyA .bugB{position:absolute;right:22px;top:18px;height:52px;padding:0 20px;border-radius:99px;font-size:22px;font-weight:800;color:#ffe9e9;background:rgba(70,16,24,.85);border:2px solid #ff9aa8}
+#lyA .bugB:active{transform:translateY(2px)}
+#bugW{display:none;position:fixed;inset:0;z-index:50;background:rgba(5,15,10,.78);align-items:center;justify-content:center;padding:12px}
+#bugW.on{display:flex}
+#bugW .bx{width:min(520px,96vw);max-height:94vh;overflow:auto;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;padding:14px 16px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+#bugW h3{margin:0 0 6px;font-size:20px}
+#bugW p{margin:0 0 8px;font-size:14px;color:#556;line-height:1.5}
+#bugW input,#bugW textarea{display:block;width:100%;font:inherit;font-size:16px;border:2px solid #cfe0d2;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+#bugW textarea{height:110px;resize:none}
+#bugW .r{display:flex;gap:10px}
+#bugW .r button{flex:1;min-height:48px;border-radius:12px;border:2px solid #cfe0d2;background:#fff;font-size:17px;font-weight:800;color:#16261b}
+#bugW .r button.pri{background:linear-gradient(#ffe98a,#ffc93c);border-color:#d99a12;color:#3a2600}
+#bugW #bugMsg{min-height:1.4em;margin:0 0 6px;font-weight:700;color:#a03020}
+
 /* ============ 直拿手機時的提示 ============ */
 #rot{display:none;position:fixed;inset:0;z-index:40;background:rgba(6,6,22,.94);flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
 body.portrait #rot{display:flex}
@@ -113,9 +128,10 @@ body.portrait #rot{display:flex}
       <span class="chip new">🧪 免登入試玩版</span><span class="brand">小英雄大對抗</span>
       <h1><span class="L2"><span class="bk" aria-hidden="true">秘林迷宮冒險</span><span class="fg">秘林迷宮冒險</span></span></h1>
       <p class="sub">即時探索 × 戰鬥 × 解謎</p>
-      <p class="d">不用帳號，馬上就能玩！146 位英雄全部讓你選，<br>挑 4 位組成小隊，一起闖進木柵秘林吧！</p>
-      <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 146 位英雄全部可選</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
+      <p class="d">不用帳號，馬上就能玩！<span class="hn">146</span> 位英雄全部讓你選，<br>挑 4 位組成小隊，一起闖進木柵秘林吧！</p>
+      <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 <span class="hn">146</span> 位英雄全部可選</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
     </div>
+    <button class="bugB" type="button" id="bugB">🐞 錯誤回報</button>
     <div class="row">
       <div class="cd c1"><span class="no">1</span><div class="art"><i class="wk" data-h="sword"></i><i class="wk" data-h="mazu"></i><i class="wk" data-h="tengu"></i><i class="wk" data-h="bball"></i></div><b>選四位英雄</b><small>組成你的冒險小隊</small></div>
       <div class="cd c2"><span class="no">2</span><div class="art"><img src="../muzha/img/plant_seed.webp" alt=""></div><b>種下種子</b><small>長出迷宮的入口</small></div>
@@ -131,6 +147,8 @@ body.portrait #rot{display:flex}
 </main>
 
 <div id="rot"><div class="ph">📱</div><b>請把手機橫放</b><p>橫著拿，畫面比較大、比較好玩喔！</p><button type="button" id="rotOk">沒關係，直接開始玩</button></div>
+
+<div id="bugW"><div class="bx"><h3>🐞 錯誤回報（會送給 GM 老師）</h3><p>進不去、卡住、畫面怪怪的？寫下來，老師會看到。<br>已經進到遊戲裡的話，請按遊戲右上角的 🐞。</p><input id="bugWho" maxlength="30" placeholder="你的名字或班級座號（可以不填）"><textarea id="bugTx" maxlength="500" placeholder="例：按了開始冒險，一直停在載入中"></textarea><p id="bugMsg"></p><div class="r"><button type="button" id="bugC">取消</button><button type="button" class="pri" id="bugS">📨 送出</button></div></div></div>
 
 <div id="game"><iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe></div>
 
@@ -158,12 +176,34 @@ body.portrait #rot{display:flex}
   });
   /* 按鈕：開始冒險＝第一次會先玩新手教學；直接選角＝跳過開場劇情和教學，直接到選種子/選英雄；英雄圖鑑＝進去後直接打開圖鑑；全螢幕＝放大後開始 */
   function start(skipTutorial,dex){
-    if(skipTutorial){try{localStorage.setItem('mzrg_dream','1');localStorage.setItem('mzrg_story','1')}catch(e){}}
-    if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='../muzha/'}
+    if(skipTutorial){try{localStorage.setItem('mzT_mzrg_dream','1');localStorage.setItem('mzT_mzrg_story','1')   /* 試玩版的存檔鍵都有 mzT_ 前綴(跟正式版分開) */}catch(e){}}
+    if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html'}
     else if(dex){try{frame.contentWindow.__mzDexOpen()}catch(e){}}
     home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start(false)}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='heroes'||a==='dex',a==='dex')})});
+  /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */
+  (function(){var n=0,done=0;function fin(){if(++done<2)return;var c=0,k;for(k in (window.MZ_READY_LIST||{}))c++;for(k in (window.MZ_READY_TEST_LIST||{}))c++;if(c)[].forEach.call(document.querySelectorAll('.hn'),function(e){e.textContent=c})}
+    ['../muzha/mz_ready.js','../muzha/mz_ready_test.js'].forEach(function(u){var sc=document.createElement('script');sc.src=u;sc.onload=sc.onerror=fin;document.head.appendChild(sc)})})();
+  /* 首頁的錯誤回報（還沒進遊戲就卡住也能回報）：跟迷宮裡免登入的回報寫到同一個地方(bugReports，uid=guest、page=muzha_guest；page 被雲端規則鎖住不可改)，
+     標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
+  var TV='T1213a',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
+  function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
+  document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};
+  document.getElementById('bugC').onclick=function(){bugW.classList.remove('on')};
+  document.getElementById('bugS').onclick=function(){
+    var txt=document.getElementById('bugTx').value.trim(),who=document.getElementById('bugWho').value.trim();
+    if(bugBusy)return;if(txt.length<4){bugMsg('請多寫幾個字，告訴老師發生什麼事。');return}
+    bugBusy=1;bugMsg('送出中…');
+    var id='bug_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),S=function(v){return {stringValue:String(v)}};
+    var ctx='- 位置：試玩版首頁（還沒進遊戲）　試玩版版本：'+TV+'\n- 網址：'+location.href+'\n- 畫面：'+innerWidth+'×'+innerHeight+'　'+navigator.userAgent.slice(0,140)+(ERR.length?'\n- 最近的程式錯誤：\n  '+ERR.join('\n  '):'');
+    var content=('## 🌳 木柵秘林迷宮（試玩版 '+TV+'・首頁）錯誤回報\n'+(who?'回報人：'+who+'\n':'')+'\n'+txt+'\n\n## 🎮 環境資訊\n'+ctx).slice(0,2900);
+    var body={fields:{id:S(id),email:S(('訪客'+(who?'：'+who:'')).slice(0,60)),uid:S('guest'),content:S(content),page:S('muzha_guest'),version:S('試玩'+TV+'-首頁'),timestamp:{integerValue:String(Date.now())},_userText:S(txt.slice(0,500)),categories:{arrayValue:{values:[S('other')]}}}};
+    fetch('https://firestore.googleapis.com/v1/projects/lxpsgame/databases/(default)/documents/bugReports?documentId='+id+'&key=AIzaSyDTsWozvDMoJyDhPmiYi1QZ31rlyy7fxZc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);bugBusy=0;document.getElementById('bugTx').value='';bugMsg('✅ 送出了，謝謝你！老師會看到。');setTimeout(function(){bugW.classList.remove('on')},1600)})
+      .catch(function(){bugBusy=0;bugMsg('送不出去，請檢查網路後再按一次。')});
+  };
   /* 手機直拿又不想轉：直接開始玩（首頁在直的畫面會縮得太小） */
   document.getElementById('rotOk').onclick=function(){rotOff=1;start(false)};
 })();
