@@ -739,7 +739,7 @@ html body #bS1 b,html body #bS2 b,html body #bBu b{font-weight:700}
 .fs small{font-size:.72em}
 .fs p{font-size:.82em;line-height:1.35;margin:.1em 0 0}
 .fm-btns{margin-top:.4em;gap:.4em}
-.fm-btns button{min-height:2.4em;font-size:.95em}
+.fm-btns button{min-height:max(44px,2.4em);font-size:.95em}
 .fm-team{height:clamp(84px,18vh,180px)}
 .fm-slot{background:radial-gradient(ellipse at 50% 85%,rgba(255,220,120,.18),rgba(20,22,36,.75) 70%)}
 .fm-slot::after{display:none}
@@ -1380,7 +1380,9 @@ function folClick(ev){if(!window._mzTapSwitch)return false;   /* ★ 12-10 老�
 /* 腳下標記：隊長金色圈、跟班藍色圈＋編號＋小血條 */
 const TMC=['#ff9ad5','#7fd3ff','#9dff8a','#c9a8ff'];
 function teamMark(x,y){if(!S0.team||S0.team.filter(t=>t.alive).length<2)return;const lead=!folCtx();ctx.save();ctx.strokeStyle=lead?'#ffd54a':TMC[S0.ai%4];ctx.lineWidth=lead?3:2;ctx.globalAlpha=lead?.9:.7;ctx.beginPath();ctx.ellipse(x,y,16,6,0,0,7);ctx.stroke();ctx.restore()}
+function castBar(x,y,p,col){const bw=30;p=Math.max(0,Math.min(1,p));ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(x-bw/2-1.5,y-1.5,bw+3,7);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.strokeRect(x-bw/2-1.5,y-1.5,bw+3,7);ctx.fillStyle=col;ctx.fillRect(x-bw/2,y,bw*p,4);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(x-bw/2,y,bw*p,1)}
 function folBar(){const h=hero(),x=S0.x,lead=!folCtx(),bw=30,by=S0.y-S0.gh*12+6,hp=Math.max(0,h.hp/h.mh);   /* ★ 12-08 老師：友方血條和怪物一樣畫在腳底（帶頭的也有，金框） */ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-bw/2-1.5,by-1.5,bw+3,6);if(lead){ctx.strokeStyle='#ffd54a';ctx.lineWidth=1.2;ctx.strokeRect(x-bw/2-1.5,by-1.5,bw+3,6)}ctx.fillStyle=hp<.3?'#ff5a4a':'#5ee87a';ctx.fillRect(x-bw/2,by,bw*hp,3);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-bw/2,by,bw*hp,1);   /* ★ 12-10 老師：腳下血條再細一些(5→3px) */
+ {const c=S0.chant,r=S0.resc;if(c)castBar(x,by+7,c.t/(c.need||1),'#b48cff');else if(r&&r.by===S0.ai)castBar(x,by+7,r.t/RS.T,'#ffd54a')}   /* ★ 12-14 老師：「詠唱時玩家血條下方出現進度條」(紫＝詠唱、金＝緊急救援；被打斷 S0.chant 清掉就消失) */
  ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';{const sn=(S0.mp&&h.seat)||S0.ai+1;ctx.fillStyle=lead?'#ffd54a':TMC[(sn-1)%4];txSF(sn,x-bw/2-10,by+6)}}
 function hero(){return S0.team[S0.ai]}
 /* ===== 敵人 ===== */
@@ -5709,7 +5711,8 @@ function fmDraw(){const el=$('form');if(!el)return;const tk=HKEYS.filter(canUse)
  +'<div class="fm-right"><div id="fmFocus" class="fm-focus"></div><div class="fm-bot"><div class="fm-team">'+[0,1,2,3].map(i=>{const k=teamK[i];return k?'<div class="fm-slot on'+(k===leader?' ld':'')+'" data-k="'+k+'"><span class="fm-halo"></span><canvas width="120" height="120"></canvas><b class="fm-vn">'+HD[k].n+'<small>Lv.'+mzHLv(k)+'</small></b>'+(k===leader?'<em class="fm-ld">★ 隊長</em>':'')+'</div>':'<div class="fm-slot"><span class="fm-plus">＋</span></div>'}).join('')+'</div>'
  +'<div class="fm-go"><span>'+(teamK.length?'準備好了嗎？出發去冒險！':'先點左邊的英雄加入隊伍喔！')+'</span><button id="fmGo"'+(teamK.length?'':' disabled')+'>✔ 決定隊伍</button></div></div></div></div>';
  el.querySelectorAll('.fm-bar button').forEach(b=>b.onclick=()=>{hFilt=b.dataset.f;fmDraw()});
- el.querySelectorAll('.fm-card[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;if(k===fmFocus&&canUse(k)&&!teamK.includes(k)&&teamK.length<4){teamK.push(k);if(!leader)leader=k;saveOpt()}fmFocus=k;fmDraw()});
+ el.querySelectorAll('.fm-card[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;if(teamK.includes(k)){fmFocus=k;fmOut(k);return}   /* ★ 12-14 老師：「只要點一下左方已經在隊伍的英雄就會移出隊伍」 */
+  if(k===fmFocus&&canUse(k)&&!teamK.includes(k)&&teamK.length<4){teamK.push(k);if(!leader)leader=k;saveOpt()}fmFocus=k;fmDraw()});
  el.querySelectorAll('.fm-slot.on').forEach(c=>{c.onclick=()=>{fmFocus=c.dataset.k;fmDraw()};chibi(c.dataset.k,c.querySelector('canvas'))});
  $('fmB').onclick=()=>{fmClose();title()};
  $('fmGo').onclick=()=>{if(!teamK.length)return;saveOpt();fmClose();const d=fmDone;fmDone=null;if(d)d()};
@@ -5753,6 +5756,8 @@ function fmReadyUi(){if(!MZTEST)return;const el=$('form'),go=$('fmGo');if(!el||!
  const k=fmFocus,inT=teamK.includes(k),nx=teamK.find(x=>!FM_RD.has(x));
  if(inT){rb.style.display='';const sm=innerWidth<900;rb.style.padding=sm?'4px 8px':'6px 14px';rb.style.fontSize=sm?'13px':'';rb.textContent=FM_RD.has(k)?(sm?'↩ 取消':'↩ '+HD[k].n+' 取消準備'):(sm?'👍 準備好了':'👍 '+HD[k].n+' 準備好了');rb.onclick=()=>{if(FM_RD.has(k))FM_RD.delete(k);else{FM_RD.add(k);try{advSfx('sfx-reward-use',.5)}catch(e){}const t=teamK.find(x=>!FM_RD.has(x));if(t)fmFocus=t}fmDraw()}}
  else if(nx){rb.style.display='';rb.textContent='👉 看 '+HD[nx].n;rb.onclick=()=>{fmFocus=nx;fmDraw()}}else rb.style.display='none'}
+/* ★ 12-14 老師：移出隊伍的共用入口(左邊點隊伍裡的英雄、右邊預覽的「離開隊伍」鈕)。隊伍至少留 1 位 */
+function fmOut(k){if(!teamK.includes(k))return;if(teamK.length<=1){toast('隊伍至少要留 1 位英雄喔！',1800);fmDraw();return}teamK=teamK.filter(x=>x!==k);if(leader===k)leader=teamK[0]||null;saveOpt();fmDraw()}
 function fmFocusDraw(){fmFocusDraw0();mztFocus();fmReadyUi()}
 function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;if(!d){box.innerHTML='<p style="text-align:center;opacity:.6">點英雄看看他會什麼招式</p>';return}
  const inT=teamK.includes(k),own=canUse(k),roles=[d.cls].concat(HROLE[k]||[]);
@@ -5761,9 +5766,9 @@ function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;
  const lv=mzHLv(k);box.style.setProperty('--fz',1);box.innerHTML='<div class="fm-illus"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'></div><div class="fm-inf"><div class="fm-nm"><img class="fm-av" src="'+heroPic(k)+'" alt="">'+d.n+(lv?'<small>⭐ 幻境 Lv.'+lv+'</small>':'')+'</div><div class="fm-line">'+roles.map(r=>ROLE_LINE[r]).filter(Boolean).slice(0,2).join('<br>')+'</div>'
  +fmAtHtml(k,false)+(own?'<div class="fm-dexT">🌱 配點請到右上角「圖鑑整備」</div>':'')   /* ★ 12-13 老師：選角頁右邊的英雄介紹不放配點，配點去圖鑑整備 */
  +'<div class="fm-sk"><div class="fm-skh">🌲 迷宮裡的招式</div>'+sk+'</div>'
- +'<div class="fm-btns">'+(!own?'<button disabled>還沒擁有這位英雄</button>':inT?(k!==leader?'<button class="ld" id="fmL">★ 設成隊長（先上場）</button>':'<button disabled>★ 隊長（第一個上場）</button>')+'<button class="out" id="fmO">移出隊伍</button>':'<button class="in" id="fmI">＋ 加入隊伍</button>')+'</div></div>';fmFit(box);
+ +'<div class="fm-btns">'+(!own?'<button disabled>還沒擁有這位英雄</button>':inT?(k!==leader?'<button class="ld" id="fmL">★ 設成隊長（先上場）</button>':'<button disabled>★ 隊長（第一個上場）</button>')+'<button class="out" id="fmO">✖ 離開隊伍</button>':'<button class="in" id="fmI">＋ 加入隊伍</button>')+'</div></div>';fmFit(box);
  if($('fmI'))$('fmI').onclick=()=>{if(teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}teamK.push(k);if(!leader)leader=k;saveOpt();fmDraw()};
- if($('fmO'))$('fmO').onclick=()=>{teamK=teamK.filter(x=>x!==k);if(leader===k)leader=teamK[0]||null;saveOpt();fmDraw()};
+ if($('fmO'))$('fmO').onclick=()=>fmOut(k);
  if($('fmL'))$('fmL').onclick=()=>{leader=k;saveOpt();fmDraw()};fmAtBind(k)}
 /* 老師 12-07：卡住時的自救鍵（右上小地圖旁）：移到附近的空地；戰鬥中只會移到戰鬥圈裡；8 秒冷卻 */
 function unstuck(){if(!S0||paused||S0.dead||S0.won)return;if(time<(S0.ustT||0)){toast('脫困鍵休息中，'+Math.ceil(S0.ustT-time)+' 秒後再按',1400);return}
