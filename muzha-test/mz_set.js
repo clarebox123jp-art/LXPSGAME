@@ -1,0 +1,60 @@
+/* 迷宮「控制選單」(老師 12-13：迷宮右上角新增控制選單，音樂音量、音效音量、全螢幕、語音、動畫...等比照主遊戲和這裡共通的)
+   這個檔只負責畫選單，首頁(index.html)和迷宮(game.html)共用同一個畫面；真正讀寫設定由呼叫的那一頁給的 host 處理：
+     host.get(k) / host.set(k,v)：k＝snd(全部聲音 true/false)、bgmVol / sfxVol(0～100，跟主遊戲 settings.bgmVol / sfxVol 同格式)、
+                                   voiceOff / fxOff(true＝關，跟主遊戲 settings.voiceOff / fxOff 同格式)、lite('auto'/'on'/'off'，跟主遊戲 lxps_lite_pref 同一個鍵)
+     host.fs()＝{ok:這台裝置能不能全螢幕,on:現在是不是全螢幕}、host.fsToggle()、host.note＝標題下面那行小字、host.test(k)＝放開拉桿時試聽、host.onClose()
+   設定只存在這台裝置，不寫進玩家的雲端存檔；連線時每個人的設定只影響自己。 */
+(function(){
+var CSS='#mzSetW{position:fixed;inset:0;z-index:80;background:rgba(5,10,8,.72);display:flex;align-items:center;justify-content:center;padding:8px;touch-action:auto;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}'
++'#mzSetW .mzs-p{box-sizing:border-box;width:min(520px,96vw);max-height:96vh;overflow:auto;background:#14212e;border:3px solid #f0c060;border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}'
++'#mzSetW h3{margin:0 0 2px;font-size:20px;color:#ffe066;text-align:center;font-weight:900}'
++'#mzSetW .mzs-n{font-size:13px;color:#cfe0ff;text-align:center;margin:0 0 8px;min-height:1em}'
++'#mzSetW .mzs-s{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:10px;padding:6px 10px;margin:0 0 8px}'
++'#mzSetW .mzs-s b{flex:0 0 auto;font-size:16px;font-weight:800;white-space:nowrap}'
++'#mzSetW .mzs-s input{flex:1 1 auto;min-width:0;height:32px;accent-color:#f0c060;touch-action:pan-x}'
++'#mzSetW .mzs-s i{flex:0 0 3.2em;text-align:right;font-style:normal;font-size:16px;font-weight:900;color:#ffe066}'
++'#mzSetW .mzs-s.off{opacity:.45}'
++'#mzSetW .mzs-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
++'#mzSetW .mzs-g button{min-height:46px;border-radius:10px;border:2px solid #5b6f86;background:#1d3145;color:#fff;font-size:15px;font-weight:800;padding:4px 6px;cursor:pointer;line-height:1.25;font-family:inherit}'
++'#mzSetW .mzs-g button small{display:block;font-size:11px;font-weight:500;color:#b9c8da}'
++'#mzSetW .mzs-g button.on{border-color:#3ec87a;background:#17402b}'
++'#mzSetW .mzs-g button.no{opacity:.5;cursor:default}'
++'#mzSetW .mzs-g .mzs-x{border-color:#f0c060;background:#5a4410;color:#ffe9a8;font-size:17px}'
++'@media (max-height:430px){#mzSetW .mzs-p{width:min(640px,96vw);padding:8px 12px}#mzSetW h3{font-size:17px}#mzSetW .mzs-n{font-size:12px;margin-bottom:5px}#mzSetW .mzs-s{margin-bottom:5px;padding:3px 10px}#mzSetW .mzs-g{grid-template-columns:1fr 1fr 1fr;gap:6px}#mzSetW .mzs-g button{min-height:44px;font-size:14px}}';
+function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
+ if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
+ function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
+ var w=D.createElement('div');w.id='mzSetW';
+ w.innerHTML='<div class="mzs-p" role="dialog" aria-label="控制選單"><h3>⚙️ 控制選單</h3><div class="mzs-n"></div>'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')
+  +'<div class="mzs-g">'+['snd','voiceOff','fxOff','lite','fs'].map(function(k){return '<button type="button" data-k="'+k+'"></button>'}).join('')+'<button type="button" class="mzs-x">✔ 關閉</button></div></div>';
+ D.body.appendChild(w);
+ var LT={auto:'自動',on:'開',off:'關'};
+ function g(k){try{return host.get(k)}catch(e){return null}}
+ function btn(k){return w.querySelector('[data-k="'+k+'"]')}
+ function draw(){var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=host.note||'';
+  ['bgmVol','sfxVol'].forEach(function(k){var r=w.querySelector('[data-s="'+k+'"]'),v=Math.max(0,Math.min(100,+g(k)));if(isNaN(v))v=100;r.classList.toggle('off',!snd);if(D.activeElement!==r.querySelector('input'))r.querySelector('input').value=v;r.querySelector('i').textContent=v?v+'%':'靜音'});
+  var b=btn('snd');b.innerHTML='🔈 全部聲音：'+(snd?'開':'關');b.classList.toggle('on',snd);
+  var vo=!!g('voiceOff');b=btn('voiceOff');b.innerHTML='🗣️ 爆發語音：'+(vo?'關':'開')+'<small>關掉時台詞字幕也不顯示</small>';b.classList.toggle('on',!vo);
+  var fo=!!g('fxOff');b=btn('fxOff');b.innerHTML='🎬 爆發特寫動畫：'+(fo?'關':'開');b.classList.toggle('on',!fo);
+  var lt=g('lite')||'auto';b=btn('lite');b.innerHTML='🚀 流暢模式：'+(LT[lt]||'自動')+'<small>開了特效變少，比較不會卡</small>';b.classList.toggle('on',lt==='on');
+  var f={ok:false,on:false};try{f=host.fs()||f}catch(e){}b=btn('fs');b.innerHTML=f.ok?('⛶ 全螢幕：'+(f.on?'開<small>點一下離開</small>':'關<small>點一下放大</small>')):'⛶ 全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',!!f.on);b.classList.toggle('no',!f.ok)}
+ function set(k,v){try{host.set(k,v)}catch(e){}draw()}
+ function close(){D.removeEventListener('keydown',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);clearInterval(tm);w.remove();try{host.onClose&&host.onClose()}catch(e){}}
+ function key(e){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}}
+ D.addEventListener('keydown',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);var tm=setInterval(draw,600);
+ ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
+ w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+  if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
+  if(k==='snd')set('snd',g('snd')===false);else if(k==='voiceOff'||k==='fxOff')set(k,!g(k));
+  else if(k==='lite'){var o=['auto','on','off'],c=o.indexOf(g('lite')||'auto');set('lite',o[(c+1)%3])}
+  else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}});
+ [].forEach.call(w.querySelectorAll('.mzs-s input'),function(inp){var k=inp.parentNode.getAttribute('data-s');
+  inp.addEventListener('input',function(){set(k,+inp.value)});inp.addEventListener('change',function(){set(k,+inp.value);try{host.test&&host.test(k)}catch(e){}})});
+ draw();return {close:close,draw:draw}}
+/* 全螢幕：放大最外層那一頁(迷宮是被首頁或主遊戲用 iframe 包著的) */
+function topDoc(){try{if(parent!==window&&parent.document)return parent.document}catch(e){}return document}
+function fs(){var D=topDoc(),el=D.documentElement;return {ok:!!(el.requestFullscreen||el.webkitRequestFullscreen),on:!!(D.fullscreenElement||D.webkitFullscreenElement)}}
+function fsToggle(){var D=topDoc(),el=D.documentElement,p;try{if(D.fullscreenElement||D.webkitFullscreenElement)p=D.exitFullscreen?D.exitFullscreen():D.webkitExitFullscreen?D.webkitExitFullscreen():0;
+ else p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}}
+window.MZSET={open:open,fs:fs,fsToggle:fsToggle};
+})();
