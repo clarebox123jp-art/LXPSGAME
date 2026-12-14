@@ -11,7 +11,7 @@
 <script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1215e';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
-S.getItem=function(k){return g.call(this,this===L?P+k:k)};S.setItem=function(k,v){return s.call(this,this===L?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===L?P+k:k)}}catch(e){}})();</script>
+S.getItem=function(k){return g.call(this,this===L?P+k:k)};S.setItem=function(k,v){return s.call(this,this===L?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===L?P+k:k)};window.__mzRaw=function(k){try{return g.call(L,String(k))}catch(e){return null}}/* ★ 12-15 搬移說明視窗用：只讀不寫，照原本的鑰匙名字讀(不加前綴) */}catch(e){}})();</script>
 <script>/* 電腦網頁版放大(老師 12-13)：樣式全在 mzt_pc.css、拖曳與鍵盤捲動在 mzt_pc.js；等原本的樣式都載完再接在最後面 */
 addEventListener('DOMContentLoaded',function(){var l=document.createElement('link');l.rel='stylesheet';l.href='../muzha-test/mzt_pc.css?'+window.MZ_TEST_VER;document.head.appendChild(l);var s=document.createElement('script');s.src='../muzha-test/mzt_pc.js?'+window.MZ_TEST_VER;document.head.appendChild(s)});</script>
 <!--MZTEST-END-->
@@ -6625,7 +6625,7 @@ let BT_WARN=0;function btFix(){const B=S0&&S0.bt;if(B&&!Array.isArray(B.ens)){B.
 
 /* ★ 試玩版實驗功能用的資料介面(2026-12-13):只有「試玩版(MZTEST)＋免登入(GUEST)」才提供;正式登入遊玩時 window.__mzLab 不存在。
    muzha-test/lab_codex.js(迷宮英雄圖鑑)透過這裡讀英雄資料、呼叫迷宮現成的配點／裝備函式,不另外抄一份。只列固定項目,沒有「執行任意程式」的入口。 */
-if(MZF_ON&&!window.__mzLabOn){window.__mzLabOn=1;setTimeout(()=>{try{const sc=document.createElement('script');sc.src='../muzha-test/lab_codex.js';document.body.appendChild(sc)}catch(e){}},0)}   /* 正式模式沒有公開版首頁幫忙載入圖鑑整備，自己載 */
+if(MZF_ON&&!window.__mzLabOn){window.__mzLabOn=1;{const e=document.createElement('script');e.src='../muzha-test/mz_mig.js?'+window.MZ_TEST_VER;document.head.appendChild(e)}/* ★ 12-15 搬移說明視窗：只載入、不自動跳(裡面的 MIG_ON 開關關著) */setTimeout(()=>{try{const sc=document.createElement('script');sc.src='../muzha-test/lab_codex.js';document.body.appendChild(sc)}catch(e){}},0)}   /* 正式模式沒有公開版首頁幫忙載入圖鑑整備，自己載 */
 try{window.__mzMode={MZT_ON,MZF_ON,WH_ON,PAY,GUEST,get own(){return OWN?OWN.slice():null}}}catch(e){}   /* 給測試看目前是哪一種模式(只有真假值) */
 if((GUEST||MZF_ON)&&MZTEST)window.__mzLab={gx:window.__mzGearApi,atBase,HD,HKEYS,CLS,ROLEN,HROLE,HFILT,ROLE_LINE,TYN,EQ_SL,AT_K,R,CHANT_SK,CH_TN,CH_TB,chTier,canUse,hStats,atStats,ptsFree,atOpen,mzHLv,mzXpHtml,heroPic,heroPos,imU,skI,skIcH,mzSec,esc,toast,saveOpt,advSfx,fmAtHtml,fmAtBind,fmDraw,eqHtml,gearEquip,gearOff,gearSwap,title,bugOpen,teamInfo:i=>teamInfo(i),
  get S0(){return S0},get teamK(){return teamK},set teamK(v){teamK=v},get leader(){return leader},set leader(v){leader=v},get TI_SL(){return TI_SL},set TI_SL(v){TI_SL=v},get fmAdd(){return fmAdd},set fmAdd(v){fmAdd=v},get paused(){return paused},set paused(v){paused=v},get fmFocus(){return fmFocus},get TINFO_I(){return TINFO_I}};
