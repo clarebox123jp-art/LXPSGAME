@@ -228,7 +228,7 @@ function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector(
  if(main){var b=document.createElement('button');b.type='button';b.className='teaLv';b.style.cssText='grid-column:1/-1;border-color:#ff9a6a;background:#5a2a18;color:#ffe9dc';two(b,'🚪 離開茶館','回到小英雄大對抗主畫面（進度也會先存好）',function(){try{save()}catch(e){}lvGo()});x.parentNode.insertBefore(b,x)}}
 function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
  try{bgmStop()}catch(e){}try{wsOff()}catch(e){}try{vidStop()}catch(e){}try{parent.__mzSolo()}catch(e){}}
-function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser();b.style.display=NET?'none':'';b.textContent=u?'👤 已登入・登出':'🔑 登入';g.style.display=(u&&ACC.gm&&!NET)?'':'none';layT=0;
+function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.textContent=u?'👤 已登入・登出':'🔑 登入';g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
   g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;try{window.open('../muzha-test/gm.html','_blank')}catch(x){}}}
 function accInAsk(){A.showModal('<h2>🔑 登入帳號</h2><p>用 Google 帳號登入。試玩版的登入跟主遊戲是分開的，<b>不會動到主遊戲的存檔</b>，試玩版也不發任何獎勵。</p><p id="teaAcMsg" style="min-height:1.4em;color:#ffd27a"></p><div class="row"><button class="mb pri" id="teaAcGo" disabled>準備中…</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
