@@ -27793,7 +27793,13 @@
            判定:本頁之前接受過「另一個帳號」的登入,而且此刻本頁沒有任何登入動作在進行或剛結束(也不是 redirect 回程)
            ⇒ 這一輪不算主動登入;本頁停用(不登出、不讀檔、不存檔),畫面顯示「遊戲已經改到別的地方玩了」。 */
         try{
-          if(_activeThisPage && user && window._lxpsEverAcceptedUid && window._lxpsEverAcceptedUid !== user.uid
+          /* ★★ 同一個帳號也要擋(老師 12-14「羅晨豪玩森林迷宮時一直遇到上一個裝置未登出、同步異常」)★★
+             原本只擋「換成另一個帳號」。同一台平板開著兩個遊戲視窗、同一位同學登入時:他在甲視窗登入 ⇒ 登入狀態同步給背景的乙視窗
+             ⇒ 乙當成「本人剛登入」去搶登入權 ⇒ 甲被踢、6 秒後自動登出 ⇒ 再登入又被搶,一直循環(14:24～14:33 被踢 6 次)。
+             ⇒ 不分帳號,只要不是這一頁自己登入的就停用這一頁。本頁自己登入的例外:登入動作進行中/剛結束、redirect 回程、
+               或這個 User 物件就是本頁登入拿到的那一個。保障期原地復原在更前面就結束了,不會走到這裡。 */
+          const _ownSignIn = !!(window._lxpsActiveSignInLast && window._lxpsActiveSignInLast.user === user);
+          if(_activeThisPage && user && window._lxpsEverAcceptedUid && !_ownSignIn
              && !(typeof window._lxpsSignInFlowRecent === 'function' && window._lxpsSignInFlowRecent(20000))
              && window._lxpsRedirectSignInThisPageload !== true
              && !sessionStorage.getItem('lxps_pending_redirect_session')){
