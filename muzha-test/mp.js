@@ -80,18 +80,20 @@ function fail(m){var e=new Error(m);e.mpMsg=m;return e}
 function firstHero(used){var own=G.owned();for(var i=0;i<own.length;i++)if(used.indexOf(own[i])<0)return own[i];return own[0]}
 function cardOf(k){var c=G.card(k);return {k:c.k,lv:c.lv,hp:Math.round(c.hp),atk:Math.round(c.atk),sp:Math.round(c.sp),spd:Math.round(c.spd),p:c.p}}
 
+/* ★ 12-15 老師裁定：正式版連線和公開版分開房間。不改資料庫結構：正式模式的房號一律 9 開頭、公開版是 1～8 開頭；開房、輸入房號、找公開茶館都只認自己這一邊的房號。 */
+var MPF=!!(window.__mzMode&&window.__mzMode.MZF_ON);function codeMine(c){return (String(c||'').charAt(0)==='9')===MPF}
 function create(nick){if(cfg.pause)throw fail('現在暫停開新房，請稍後再試');if(cfg.needLogin&&N.user().anon)throw fail('現在只開放登入的人開房');
   var uid=N.user().uid,i=0;
   function trySlot(){if(i>=cfg.maxRooms)throw fail('目前房間滿了，請稍後再試');var s=String(i++);
     return N.get('mzRooms/'+s+'/meta').then(function(m){if(m&&m.st!=='end'&&m.exp>N.now())return trySlot();
-      var c=String(Math.floor(100000+Math.random()*900000)),up={},old=m&&m.code&&m.code!==c?m.code:'';
+      var c=MPF?'9'+String(Math.floor(10000+Math.random()*90000)):String(Math.floor(100000+Math.random()*800000)),up={},old=m&&m.code&&m.code!==c?m.code:'';
       up['mzRooms/'+s+'/meta']={code:c,host:uid,t0:N.ts(),exp:N.now()+(cfg.maxMin-1)*60000,st:'wait',ring:1};
       return N.update(up).then(function(){var u0={},n;for(n=1;n<=4;n++)u0['mzRooms/'+s+'/seats/'+n]=null;   /* 上一局留下的座位(新隊長可以清) */
           return N.update(u0).catch(function(){}).then(function(){if(!old)return;var u1={};u1['mzCodes/'+old]=null;return N.update(u1).catch(function(){})})})
         .then(function(){var u2={};u2['mzCodes/'+c]=s;u2['mzRooms/'+s+'/seats/1']=uid;u2['mzRooms/'+s+'/nick/1']=nick;u2['mzRooms/'+s+'/card/1']=JSON.stringify(Object.assign(cardOf(firstHero([])),{r:0,a:1}));
         return N.update(u2)}).then(function(){enter(s,c,1)},function(){return trySlot()})},function(e){var x=String((e&&(e.code||e.message))||e);throw fail(/permission|denied/i.test(x)?'連線功能還沒開放：老師還沒在雲端貼上連線規則':'連不上雲端：請檢查網路再試一次')})}
   return trySlot()}
-function join(nick,c){if(!/^\d{6}$/.test(c))throw fail('房號是 6 個數字，請再看一次');var uid=N.user().uid;
+function join(nick,c){if(!/^\d{6}$/.test(c))throw fail('房號是 6 個數字，請再看一次');if(!codeMine(c))throw fail(MPF?'這是公開版的房號，正式版不能加入公開版的房間':'這是正式版的房號，公開版不能加入');var uid=N.user().uid;
   return N.get('mzCodes/'+c).then(function(s){if(s==null)throw fail('找不到這個房號：可能打錯了，或這間房已經關了');
     return N.get('mzRooms/'+s+'/meta').then(function(m){if(!m||m.code!==c||m.exp<N.now()||m.st==='end')throw fail('這間房已經關了，請跟朋友要新的房號');
       /* 我是不是已經在這間房裡(同一個瀏覽器重新整理，或開了第二個分頁)：讀得到座位表就代表我在裡面，直接回到原本的座位 */
@@ -180,7 +182,7 @@ function findOpen(msg){var inRoom=!!(slot&&room&&view==='lobby'),nowS=slot;view=
         busy=true;$('mpErr').textContent='送出申請中…';
         var pre=inRoom&&slot===nowS?leaveQuiet():Promise.resolve();
         pre.then(function(){return applyTo(g.s,g.m,myNick())}).then(function(){busy=false},function(e){busy=false;findOpen(e&&e.mpMsg?e.mpMsg:'沒有送出成功，請再試一次')})}})}
-  for(i=0;i<n;i++)(function(s){N.get('mzRooms/'+s+'/meta').then(function(m){if(m&&m.open&&m.who&&m.st!=='end'&&m.exp>N.now()&&String(s)!==String(nowS))got.push({s:String(s),m:m});done()},function(){done()})})(i)}
+  for(i=0;i<n;i++)(function(s){N.get('mzRooms/'+s+'/meta').then(function(m){if(m&&m.open&&m.who&&codeMine(m.code)&&m.st!=='end'&&m.exp>N.now()&&String(s)!==String(nowS))got.push({s:String(s),m:m});done()},function(){done()})})(i)}
 function leaveQuiet(){var up={},p='mzRooms/'+slot+'/',c=code;
   if(capSeat(room)===mySeat&&humans(room).length<2){up[p+'meta']=Object.assign({},room.meta,{st:'end',open:null,who:null});up['mzCodes/'+c]=null}
   else{up[p+'seats/'+mySeat]=null;up[p+'nick/'+mySeat]=null;up[p+'card/'+mySeat]=null}

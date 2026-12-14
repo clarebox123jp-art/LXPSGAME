@@ -85,6 +85,16 @@ function inP(p,x,y){var c=false,i,j;for(i=0,j=p.length-1;i<p.length;j=i++){if((p
 function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)for(i=0;i<(CFG.walkP||[]).length;i++)if(inP(CFG.walkP[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
 function stand(){if(P.sit){P.sit=null;if(P.back){P.x=P.back.x;P.y=P.back.y}}}
 function W(){return A.wh()}
+/* ★ 12-15 老師裁定：正式版茶館的知識幣和主遊戲合併成一種。正式模式(MZF_ON)下倉庫自己那份知識幣不用，
+   看餘額、扣款、入帳都透過 window.__mzKc 問主遊戲(game.html 提供；主遊戲還沒接上時商店會說「還沒開放」，不會扣也不會給)。
+   公開版照舊直接改倉庫那份數字。 kcPay／kcGain 都是「主遊戲確認成功才執行 done」，失敗就什麼都不變。 */
+var kcBusy=0;
+function kcF(){return !!(window.__mzMode&&window.__mzMode.MZF_ON)}
+function kcHave(w){if(!kcF())return w.kc;var K=window.__mzKc;return K&&K.ready()?K.get():0}
+function kcPay(w,p,why,done){if(!kcF()){w.kc-=p;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的茶館商店還沒有開放，先不能買東西',2600);return}if(kcBusy)return;kcBusy=1;
+ K.spend(p,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0;A.toast('知識幣沒有扣成功，所以沒有買。請再試一次',2800)})}
+function kcGain(w,n,id,why,done){if(!kcF()){w.kc=(w.kc|0)+n;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的知識幣獎勵還沒有開放，先不能領',2600);return}if(kcBusy)return;kcBusy=1;
+ K.give(id,n,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('知識幣沒有領成功，請再試一次',2800)},function(){kcBusy=0;A.toast('知識幣沒有領成功，請再試一次',2800)})}
 function save(){A.whStore()}
 function css(){if($('teaCss'))return;var s=document.createElement('style');s.id='teaCss';s.textContent=
  '#tea{position:fixed;inset:0;z-index:19;background:#0d1a14;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}'
@@ -280,7 +290,7 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);sitOk(k);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url('+(z[0].indexOf('/')>=0?z[0]:'../minigame/img/'+z[0]+'.webp')+')';var o=z[3]||{},U=function(n){return n.indexOf('/')>=0?n:'../minigame/img/'+n+'.webp'};if(o.sh)a.style.backgroundSize='400% 300%';if(o.wk){new Image().src=U(o.wk)}L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1,o:o,u0:U(z[0]),u1:o.wk?U(o.wk):'',row:0,cur:0}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
-function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
+function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板走路・點發亮的名牌互動':'WASD／方向鍵走路・靠近後按 E 或空白鍵互動（也可以用滑鼠點）'}
@@ -443,17 +453,17 @@ function closeBtn(id,fn){var b=$(id);if(b)b.onclick=function(){A.closeModal();hu
 /* --- 茶老伯的櫃台：用知識幣買迷宮用的東西和食材 --- */
 var SHOP=[['small','小補血藥水',300],['big','大補血藥水',600],['energy','能量藥水',500],['stamina','活力果汁',400],['hint','答題提示卡',500],['feather','奇蹟復活羽毛',3000]];
 var FOOD={tea:['🍃','茶葉',100],rice:['🍚','白米',100],egg:['🥚','雞蛋',120],veg:['🥬','青菜',120],yam:['🍠','地瓜',100],fish:['🐟','溪魚',200],pork:['🥩','豬肉',200]};
-function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「年輕人，出發前帶點東西吧！」　📘 你有知識幣 <b>'+w.kc+'</b></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div class="teaScr" style="text-align:left"><p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
- SHOP.forEach(function(x){var inf=(A.itemInfo&&A.itemInfo(x[0]))||{};h+='<div class="bagR"><span class="bi">'+(A.itemIc?A.itemIc(x[0]):A.icI(x[0]))+'</span><div style="flex:1"><b>'+x[1]+'</b>'+(inf.d?'<small class="teaD">'+inf.d+'</small>':'')+'<small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(w.kc<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
+function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「年輕人，出發前帶點東西吧！」　📘 你有知識幣 <b>'+kcHave(w)+'</b></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div class="teaScr" style="text-align:left"><p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
+ SHOP.forEach(function(x){var inf=(A.itemInfo&&A.itemInfo(x[0]))||{};h+='<div class="bagR"><span class="bi">'+(A.itemIc?A.itemIc(x[0]):A.icI(x[0]))+'</span><div style="flex:1"><b>'+x[1]+'</b>'+(inf.d?'<small class="teaD">'+inf.d+'</small>':'')+'<small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(kcHave(w)<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
- Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+f[0]+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(w.kc<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
+ Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+f[0]+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(kcHave(w)<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
  h+=fgShopHtml(w);
  h+='</div><div class="row"><button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&A.tutGo?'<button class="mb" id="teaReAng">👼 找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
- [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(w.kc<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
-   w.kc-=p;w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:b.parentNode.querySelector('b').textContent},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+b.parentNode.querySelector('b').textContent+' ×1')}});
- [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(w.kc<f[2])return;w.kc-=f[2];w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')}});
+ [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(kcHave(w)<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
+   var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')})}});
+ [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(kcHave(w)<f[2])return;kcPay(w,f[2],'茶館買 '+f[1],function(){var w=W();w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')})}});
  closeBtn('teaX')}
 /* --- 工作桌：裝備洗鍊、研磨（老師 12-13「洗鍊和研磨 只能在茶館進行。茶館新增一個工作桌」「直接搬主遊戲的系統即可」） ---
    規則、數值照搬主遊戲 game_adv.js 51747～52208（_lxpsGrindCalc／_lxpsRerollPool／_lxpsRerollAffix／_lxpsForgeGo／_lxpsForgeChoose）：
@@ -521,8 +531,8 @@ function fgFx(t,s,big,done){var bx=$('fgP');if(!bx){done();return}bx.innerHTML='
 function foodUse(k){var a=RCP.filter(function(r){return r.need[k]>0}).map(function(r){return r.e+r.n});return a.length?'可以做：'+a.join('、'):'目前沒有用到的料理'}
 var FG_D={g:'在工作桌用：把裝備的一條詞條數值磨高（不會失敗）',r:'在工作桌用：把裝備的一條詞條換成新的（可以選要不要換）'};
 function fgShopHtml(w){var f=fgWk(w),h='<p class="plh" style="margin:8px 0 4px">🛠️ 工作桌用的材料（每週一重新計算，各限買 '+FG_WEEK+' 個；不佔倉庫格子）</p>';
- ['g','r'].forEach(function(m){var bought=m==='g'?f.bg:f.br,p=FG_PRICE[m],no=w.kc<p||bought>=FG_WEEK;h+='<div class="bagR"><span class="bi" style="font-size:26px">'+FG_IC[m]+'</span><div style="flex:1"><b>'+FG_N[m]+'</b><small class="teaD">'+FG_D[m]+'</small><small style="display:block">你有 '+(m==='g'?f.g:f.r)+' 個・這週買了 '+bought+'/'+FG_WEEK+'</small></div><button class="mb teaG" data-m="'+m+'"'+(no?' disabled style="opacity:.5"':'')+'>'+(bought>=FG_WEEK?'這週買完了':'📘 '+p)+'</button></div>'});return h}
-function fgShopBind(){[].forEach.call($('mbox').querySelectorAll('.teaG'),function(b){b.onclick=function(){var m=b.dataset.m,w=W(),f=fgWk(w),p=FG_PRICE[m];if(w.kc<p||(m==='g'?f.bg:f.br)>=FG_WEEK)return;w.kc-=p;if(m==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}A.whLog('向茶老伯買',{n:FG_N[m]},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+FG_N[m]+' ×1')}})}
+ ['g','r'].forEach(function(m){var bought=m==='g'?f.bg:f.br,p=FG_PRICE[m],no=kcHave(w)<p||bought>=FG_WEEK;h+='<div class="bagR"><span class="bi" style="font-size:26px">'+FG_IC[m]+'</span><div style="flex:1"><b>'+FG_N[m]+'</b><small class="teaD">'+FG_D[m]+'</small><small style="display:block">你有 '+(m==='g'?f.g:f.r)+' 個・這週買了 '+bought+'/'+FG_WEEK+'</small></div><button class="mb teaG" data-m="'+m+'"'+(no?' disabled style="opacity:.5"':'')+'>'+(bought>=FG_WEEK?'這週買完了':'📘 '+p)+'</button></div>'});return h}
+function fgShopBind(){[].forEach.call($('mbox').querySelectorAll('.teaG'),function(b){b.onclick=function(){var m=b.dataset.m,w=W(),f=fgWk(w),p=FG_PRICE[m];if(kcHave(w)<p||(m==='g'?f.bg:f.br)>=FG_WEEK)return;kcPay(w,p,'茶館買 '+FG_N[m],function(){var w=W(),f=fgWk(w);if(m==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}A.whLog('向茶老伯買',{n:FG_N[m]},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+FG_N[m]+' ×1')})}})}
 /* --- 爐灶：選食譜 → 選火候 → 答一題 → 料理放到出菜窗台 --- */
 var HEAT=['小火','中火','大火'];
 var RCP=[{id:'egg',n:'茶葉蛋',e:'🥚',need:{tea:1,egg:1},heat:0,why:'茶葉蛋要用小火慢慢滷，味道才會進去',bl:'hp'},
@@ -564,7 +574,7 @@ function statOf(k){var w=W(),s=w.st||{};if(k==='tre')return w.t.length;if(k==='t
 function openLog(msg){var w=W();w.ach=w.ach||[];var canN=0,h='';ACH.forEach(function(a){var v=Math.min(statOf(a[4]),a[5]),ok=v>=a[5],got=w.ach.indexOf(a[0])>=0;if(ok&&!got)canN++;
    h+='<div class="bagR" style="'+(got?'opacity:.6':ok?'border-color:#d99a12;background:#fff3c4':'')+'"><span class="bi" style="font-size:28px">'+a[1]+'</span><div style="flex:1"><b>'+a[2]+'</b><small style="display:block">'+a[3]+'（'+v+' / '+a[5]+'）</small><div style="height:6px;border-radius:9px;background:#e8dcb8;overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:'+Math.round(v/a[5]*100)+'%;background:linear-gradient(90deg,#8fd16a,#3aa35a)"></i></div></div>'+(got?'<span style="font-weight:800;color:#2e7d32">✔ 已領</span>':'<button class="mb teaAc" data-id="'+a[0]+'"'+(ok?'':' disabled style="opacity:.5"')+'>📘 '+a[6]+'</button>')+'</div>'});
  modal('<h2>📖 冒險日誌</h2><p style="margin:2px 0 6px">完成目標就能領知識幣。已完成 '+w.ach.length+' / '+ACH.length+(canN?'，<b style="color:#b5560a">有 '+canN+' 個可以領！</b>':'')+'</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div class="teaScr" style="text-align:left">'+h+'</div><div class="row"><button class="mb pri" id="teaX">合上日誌</button></div>');
- [].forEach.call($('mbox').querySelectorAll('.teaAc'),function(b){b.onclick=function(){var a=ACH.filter(function(x){return x[0]===b.dataset.id})[0],w=W();if(w.ach.indexOf(a[0])>=0||statOf(a[4])<a[5])return;w.ach.push(a[0]);w.kc+=a[6];A.whLog('成就獎勵',{n:a[2]},'知識幣 +'+a[6]);save();A.sfx('sfx-level-up',.6);openLog('🎉 完成「'+a[2]+'」，知識幣 +'+a[6])}});closeBtn('teaX')}
+ [].forEach.call($('mbox').querySelectorAll('.teaAc'),function(b){b.onclick=function(){var a=ACH.filter(function(x){return x[0]===b.dataset.id})[0],w=W();if(w.ach.indexOf(a[0])>=0||statOf(a[4])<a[5])return;kcGain(w,a[6],'mzach_'+a[0],'茶館成就 '+a[2],function(){var w=W();if(w.ach.indexOf(a[0])<0)w.ach.push(a[0]);A.whLog('成就獎勵',{n:a[2]},'知識幣 +'+a[6]);save();A.sfx('sfx-level-up',.6);openLog('🎉 完成「'+a[2]+'」，知識幣 +'+a[6])})}});closeBtn('teaX')}
 /* --- 信箱(老師 12-13「門外有信箱可以收好友寄送的信和物品」) ---
    ● 新信有明顯提示：信箱名牌上有會跳的紅色數字(還沒看的＋有東西還沒領的)，進茶館時再跳一次短提示。
    ● 信存在個人倉庫那一筆(mzt_wh)的 mail：[{id,from,ic,title,body,t,it:{道具:數量},kc:知識幣,read,got}]，只存文字和數字，不放圖片。
@@ -595,7 +605,9 @@ function mailRead(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===
    +'<div class="row">'+(at.length&&!x.got?'<button class="mb pri" id="teaGet">領取</button>':'')+'<button class="mb" id="teaX">回信箱</button></div>');
   var g=$('teaGet');if(g)g.onclick=function(){var r=mailGet(id);A.sfx(r?'sfx-reward-use':'sfx-sel',.6);openMail(r?'🎁 已領取：'+r:'')};$('teaX').onclick=function(){openMail()};mailBadge()}
 /* 領附件：道具放進個人倉庫、知識幣直接加；每封只能領一次 */
-function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!x||x.got)return '';var at=mailAtt(x);x.got=1;x.read=1;if(x.it)for(var k in x.it)w.i[k]=(w.i[k]|0)+(x.it[k]|0);if(x.kc)w.kc=(w.kc|0)+(x.kc|0);
+function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!x||x.got)return '';var at=mailAtt(x);
+  if(kcF()&&x.kc){/* 正式模式：信裡有知識幣就先請主遊戲入帳(每封信一個領取記號)，成功才標成已領 */kcGain(w,x.kc|0,'mzmail_'+id,'茶館信箱 '+x.title,function(){var w=W(),y=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!y||y.got)return;y.got=1;y.read=1;if(y.it)for(var k in y.it)w.i[k]=(w.i[k]|0)+(y.it[k]|0);A.whLog('信箱領取',{n:y.title},at.join('、'));save();hud();A.sfx('sfx-reward-use',.6);openMail('🎁 已領取：'+at.join('、'))});return ''}
+  x.got=1;x.read=1;if(x.it)for(var k in x.it)w.i[k]=(w.i[k]|0)+(x.it[k]|0);if(x.kc)w.kc=(w.kc|0)+(x.kc|0);
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
