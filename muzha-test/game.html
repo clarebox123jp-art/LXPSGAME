@@ -5245,10 +5245,12 @@ const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
    迷宮、茶館(tea.js 經 __mzTeaApi.hScale)都呼叫同一個 hScale()，不要各處各一套。
    CARD_S＝新手教學劇情「卡片變小人」那一幕用的是另一批圖(tutc_／chibi)，同一個臉部基準量出來的係數(老師：「神射手要縮小」)。 */
 const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.05,archer:.88,fmage:1.07};   /* ★ 12-14 老師：卡片變小人那一幕要看「整隻」平衡(腳底到頭頂，不算長槍、馬尾、羽毛)，不是只對臉 */
-/* ★ 12-14 老師「我非常在意走路小人的尺寸問題」：舊做法依頭高把整隻放大 0.9～1.3 倍(藝天使 1.28、鄭成功 1.14、月讀 1.0)，頭對齊了但身高差到三成。
-   原圖本身腳底到頭頂都是 86 點左右(tools/check_sprite_size.py 全檢)，所以改成一律照原圖大小畫＝本體同高；只留老師點名的例外(BODY_S)。HEADH／FACE_S 保留當資料，不再拿來縮放。 */
-const BODY_S={bball:.95};   /* 老師 12-14：「籃球員要比劍士縮小一點才會合理」 */
-function hScale(k){return BODY_S[k]||1}
+/* ★ 12-14 老師「我非常在意走路小人的尺寸問題」「不是身高一樣，有些角色就是應該長比較高，你根據角色體型比例判斷，例如守衛一定要比木靈使高」「木靈使是幼兒體型」
+   舊做法依頭高把整隻放大 0.9～1.3 倍(藝天使 1.28、鄭成功 1.14、月讀 1.0)，體型順序亂掉。改用老師核定的「預定身高表」tools/sprite_height.json：
+   巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
+   這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
+const BODY_H={alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.14,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:1.04,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:.96,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:.95,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.97,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.98,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.88,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96};
+function hScale(k){return BODY_H[k]||1}
 function hFoot(k){return (FOOTY[k]||90)/CELL}
 const HURTC=document.createElement('canvas');HURTC.width=HURTC.height=96;
 function staArc(x,cy,dw){const now=performance.now()/1000,dt=Math.min(.1,now-(STA.lt||now));STA.lt=now;const full=STA.v>=STA_MX-.01;STA.hold=full?(STA.hold||0)+dt:0;

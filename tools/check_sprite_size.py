@@ -2,10 +2,8 @@
 # check_sprite_size.py：小人圖尺寸檢查（老師 12-14「我非常在意走路小人的尺寸問題」）
 # 用法：python tools/check_sprite_size.py            → 全部英雄
 #       python tools/check_sprite_size.py sword mjj   → 只看這幾位(迷宮代號)
-# 檢查兩件事：
-#  1. 走路圖正面列「腳底到頭頂」(取腳正上方中央帶，不算兩側的翅膀／武器)和標準 86 點差超過 5% 的列出來。
-#  2. 同一位英雄的 跑/跳/攻擊/受傷/勝利/翻滾/詠唱/坐下，各格外框高的中位數和自己的走路圖差超過 12% 的列出來。
-# 遊戲裡一律照原圖大小畫(迷宮 hScale 只留 BODY_S 例外)，所以圖本身要對。新圖交件前必跑，有 ✗ 先修再交。
+#       --fix 圖換過後重算係數寫回表；--js 印出迷宮 game.html 要貼的 BODY_H 那一行
+# 以老師核定的預定身高表 tools/sprite_height.json 為準(說明見 main)。新圖交件前必跑，有 ✗ 先修再交。
 import io, json, os, re, sys
 import numpy as np
 from PIL import Image
@@ -32,22 +30,34 @@ def sheet(path, rows=None):
             m = cell_metrics(im.crop((c * 96, r * 96, c * 96 + 96, r * 96 + 96)))
             if m: out.append(m)
     return np.median(np.array(out), axis=0) if out else None
+def fmt(v): t = ('%.2f' % v).rstrip('0').rstrip('.'); return t[1:] if t.startswith('0.') else t
 def main():
-    L = names(); keys = sys.argv[1:] or sorted(L); bad = 0; res = {}
+    # 以 tools/sprite_height.json（老師 12-14 核定的預定身高表）為準：
+    #  1. 每位英雄都要在表裡；2. 走路圖本體高和表裡記的 body 差 >3% → 圖換過了，係數要重算(--fix 會重寫表)；
+    #  3. 迷宮試玩版 game.html 的 BODY_H 要和表一致(--js 印出該行)；4. 各動作圖和自己的走路圖大小要一致。
+    L = names(); args = [a for a in sys.argv[1:] if not a.startswith('--')]; keys = args or sorted(L); bad = 0
+    tp = os.path.join(ROOT, 'tools', 'sprite_height.json'); TB = json.load(open(tp, encoding='utf8')); H = TB['heroes']
+    gp = os.path.join(ROOT, 'muzha-test', 'game.html'); m = re.search(r'const BODY_H=\{([^}]*)\}', open(gp, encoding='utf8').read())
+    live = {k: float(v) for k, v in re.findall(r'([a-z0-9_]+):([0-9.]+)', m.group(1))} if m else {}
     for k in keys:
-        wp = os.path.join(IMG, 'h_%s_walk.webp' % k)
+        wp = os.path.join(IMG, 'h_%s_walk.webp' % k); msg = []
         if not os.path.exists(wp): print('✗ %-10s 沒有走路圖' % k); bad += 1; continue
-        core, bbox, foot = sheet(wp, rows=[0]); wall = sheet(wp)[1]; body = max(core, min(bbox, core * 1.06)); dev = body / STD - 1; msg = []
-        if abs(dev) > TOL and k not in SMALL_OK: msg.append('走路本體 %.0f 點(標準 %d，%+.0f%%)' % (body, STD, dev * 100))
-        acts = {}
+        core, bbox, foot = sheet(wp, rows=[0]); wall = sheet(wp)[1]; body = max(core, min(bbox, core * 1.06))
+        if k not in H: msg.append('不在預定身高表 tools/sprite_height.json 裡（新英雄要先請老師定身高級別）')
+        else:
+            h = H[k]
+            if abs(body / h['body'] - 1) > .03:
+                if '--fix' in sys.argv: h['body'] = round(float(body), 1); h['coef'] = round(h['pct'] * STD / 100 / body, 2)
+                else: msg.append('走路本體 %.0f 點，表裡記 %.0f（圖換過了，跑 --fix 重算係數）' % (body, h['body']))
+            if abs(live.get(k, 1) - h['coef']) > .011: msg.append('遊戲裡係數 %.2f，表是 %.2f（跑 --js 更新 BODY_H）' % (live.get(k, 1), h['coef']))
         for a in ('run', 'jump', 'atk', 'hit', 'win', 'roll', 'chant', 'sit'):
             p = os.path.join(IMG, 'h_%s_%s.webp' % (k, a))
             if not os.path.exists(p): continue
-            h = sheet(p)[1]; acts[a] = float(h); lim = {'roll': .42, 'hit': .3, 'jump': .3, 'atk': .26}.get(a, TOL_ACT)   # 翻滾縮成球、倒地、跳起本來就會變矮或變高
-            if abs(h / wall - 1) > lim: msg.append('%s 外框高 %.0f 對走路 %.0f(%+.0f%%)' % (a, h, wall, (h / wall - 1) * 100))
-        res[k] = dict(name=L.get(k, ''), body=float(body), foot=float(foot), acts=acts)
+            hh = sheet(p)[1]; lim = {'roll': .42, 'hit': .3, 'jump': .3, 'atk': .26}.get(a, TOL_ACT)
+            if abs(hh / wall - 1) > lim: msg.append('%s 外框高 %.0f 對走路 %.0f(%+.0f%%)' % (a, hh, wall, (hh / wall - 1) * 100))
         if msg: bad += 1; print('✗ %-10s %s：%s' % (k, L.get(k, ''), '；'.join(msg)))
+    if '--fix' in sys.argv: json.dump(TB, open(tp, 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('已重寫 tools/sprite_height.json')
+    if '--js' in sys.argv: print('const BODY_H={' + ','.join('%s:%s' % (k, fmt(v['coef'])) for k, v in sorted(H.items()) if abs(v['coef'] - 1) >= .005) + '};')
     print('共 %d 位，%d 位要看' % (len(keys), bad))
-    if '--json' in os.environ.get('SPRITE_SIZE_OUT', ''): json.dump(res, open('sprite_size.json', 'w', encoding='utf8'), ensure_ascii=False)
     return 1 if bad else 0
 if __name__ == '__main__': sys.exit(main())
