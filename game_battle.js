@@ -74170,7 +74170,7 @@ window._logExpanded = false;
       if(s1 && s1.getAttribute('data-lx-cost') !== String(c1)) s1.setAttribute('data-lx-cost', c1);
       if(s2 && s2.getAttribute('data-lx-cost') !== String(c2)) s2.setAttribute('data-lx-cost', c2);
       try{ W._lxSkTyPaint(s1, a.s1); W._lxSkTyPaint(s2, a.s2); }catch(_){}
-      W._lxSkShort(); W._lxAutoBar(); W._lxFit();
+      W._lxSkShort(); W._lxSkIcon(); W._lxAutoBar(); W._lxFit();
     }catch(_){}
   };
   /* ★ v5.770.0(老師 12-12 選方案三後追加)— 物品三格、行動順序走路小人、右欄自動縮排 */
@@ -74226,7 +74226,7 @@ window._logExpanded = false;
       _fitRaf = 0;
       try{
         var sb = $('sb'), R = D.documentElement; if(!sb || !sb.clientHeight) return;
-        for(var k = 0; k <= 4; k++){ if(R.getAttribute('data-lxfit') !== String(k)) R.setAttribute('data-lxfit', k); if(sb.scrollHeight <= sb.clientHeight + 1) break; }
+        for(var k = 0; k <= 4; k++){ if(R.getAttribute('data-lxfit') !== String(k)) R.setAttribute('data-lxfit', k); if(sb.scrollHeight <= sb.clientHeight + 1) break; } if(W._lxSkIconFit) W._lxSkIconFit();
       }catch(_){}
     });
   };
@@ -74270,11 +74270,65 @@ window._logExpanded = false;
   try{ W.addEventListener('resize', function(){ try{ _bpKey = ''; var b = $('log-toggle-btn'); if(b && b.style.display !== 'none') W._lxBlogBtnPlace(b); }catch(_){} }); }catch(_){}
   /* ── 自動戰鬥列:#b-auto-battle(id/onclick 不變)搬到指令卷軸下方的 #lx-auto-bar,敵方回合與自動進行中也一直看得到;旁邊 #lx-auto-gear 開設定 ── */
   /* 技能鈕上的說明只留一句精簡版(老師 12-12「技能說明都簡化＋問號開詳細說明」):去掉【】與括號補充、只取第一句、太長在逗號處收尾加…;完整說明照舊按招式名旁的「?」 */
-  W._lxSkBrief = function(t){
+  W._lxSkBrief = function(t, mx){ mx = mx || 22;
     var o = String(t || '').replace(/【[^】]*】/g, '').replace(/[(（][^)）]*[)）]/g, '').replace(/^[ 　]+/, ''), cut = false;
     var m = o.search(/[;；。]/); if(m > 0){ cut = cut || m < o.length - 1; o = o.slice(0, m); }
-    if(o.length > 22){ var c = Math.max(o.lastIndexOf(',', 22), o.lastIndexOf('，', 22), o.lastIndexOf('、', 22)); o = o.slice(0, c >= 10 ? c : 21); cut = true; }
+    if(o.length > mx){ var c = Math.max(o.lastIndexOf(',', mx), o.lastIndexOf('，', mx), o.lastIndexOf('、', mx)); o = o.slice(0, c >= 10 ? c : mx - 1); cut = true; }
     return o + (cut ? '…' : '');
+  };
+  /* ★ 技能圓形圖示(老師 12-14「技能圖示完成後，套用到迷宮中，同時也套用到主遊戲的戰鬥畫面右邊的技能欄中」):
+     招式名 → 迷宮技能圖示檔(muzha-test/img/sk_<代號>_<s1|s2|bu>.webp，和迷宮共用同一批圖)。技能一、二鈕左邊放圓形圖示;對不到名字或圖載不到就不放，鈕照舊。 */
+  W._LX_SK_ICON = {"迅雷連斬":"sword_s1","刀背擊":"sword_s2","劍神連斬":"sword_bu","三分投射":"bball_s1","運球":"bball_s2","絕殺灌籃":"bball_bu","不熟練習曲":"flute_s1","餘音繞樑":"flute_s2","天籟之音":"flute_bu","圖層隱藏":"cg_s1","色彩噴濺":"cg_s2","萬物創生":"cg_bu","小星星變奏曲":"violin_s1","雙小提琴協奏曲":"violin_s2","流浪者之歌":"violin_bu","修改代碼":"coder_s1","邏輯優化":"coder_s2","BUG修復":"coder_bu","星手保護":"twin_s1","流星降雨":"twin_s2","同生共死":"twin_bu","變臉戲法":"drama_s1","舞台聚光燈":"drama_s2","謝幕掌聲":"drama_bu","五科滿分考卷":"nerd_s1","下課時光":"nerd_s2","壓力轉移":"nerd_bu","動物召喚":"zoo_s1","動物守護":"zoo_s2","動物大軍":"zoo_bu","神籤":"miko_s1","破魔矢":"miko_s2","神樂舞":"miko_bu","疾風團扇擊":"tengu_s1","風捲殘雲":"tengu_s2","神威風獵":"tengu_bu","火焰球":"fmage_s1","地獄之火":"fmage_s2","烈焰爆發":"fmage_bu","救贖神光":"priest_s1","治癒之風":"priest_s2","璀璨聖光":"priest_bu","潛行暗殺":"assn_s1","隱身療傷":"assn_s2","死神之鐮":"assn_bu","七彩天使神光":"angel_s1","聖潔彩繪":"angel_s2","天界彩繪．毀滅與重生":"angel_bu","破盾神槍":"ugod_s1","神兵四連砲":"ugod_s2","究極神兵・天穹裂光":"ugod_bu","岡格尼爾的制裁":"odin_s1","英靈殿的守望者":"odin_s2","諸神的黃昏":"odin_bu","平浪":"mazu_s1","順風令":"mazu_s2","聖母護世":"mazu_bu","破城砲":"zcg_s1","艦隊齊射":"zcg_s2","鹿耳門大捷":"zcg_bu","日暮":"ama_s1","烈日":"ama_s2","永晝":"ama_bu","弦月":"tsuk_s1","滿月":"tsuk_s2","永夜":"tsuk_bu","朱雀召喚":"onmyo_s1","青龍召喚":"onmyo_s2","四聖降臨":"onmyo_bu","血劍·防":"xue_s1","血劍·攻":"xue_s2","血劍·爆破":"xue_bu","九尾狐火":"tamamo_s1","妖狐幻惑":"tamamo_s2","禍世邪魅":"tamamo_bu","捨命揮斬":"hellg_s1","將軍的守護":"hellg_s2","死亡怒火":"hellg_bu","瞬殺":"redp_s1","反域":"redp_s2","超頻爆發":"redp_bu","靈魂收割":"vamp_s1","召喚蝙蝠群":"vamp_s2","鮮血契約":"vamp_bu","連鎖閃電":"tmage_s1","麻痺落雷":"tmage_s2","怒雷狂襲":"tmage_bu","命運塔羅牌":"astro_s1","轉禍為福":"astro_s2","星空祝福":"astro_bu","鬼力橫掃":"shuten_s1","乾杯":"shuten_s2","鬼王酒宴":"shuten_bu","死亡宣告":"dmage_s1","黑暗封印":"dmage_s2","毀滅禁咒":"dmage_bu","巨爪攻擊":"qiongqi_s1","死亡之吼":"qiongqi_s2","召喚上古四凶獸":"qiongqi_bu","瞄準射擊":"archer_s1","天羅地網":"archer_s2","流星箭雨":"archer_bu","機械熱能劍（斬）":"steam_s1","機械熱能劍（刺）":"steam_s2","機械神形態":"steam_bu","黏住他":"slimeman_s1","分身":"slimeman_s2","大刀揮砍":"slimeman_bu","彩虹花計":"sci_s1","獎狀太亮了！":"sci_s2","團隊合作獎":"sci_bu","赤焰鐵拳":"crimson_s1","血祭波動":"crimson_s2","血雨風暴":"crimson_bu","釘子大炮":"nail_s1","釘子手":"nail_s2","超大鐵鎚":"nail_bu","天青龍召喚":"dragcall_s1","杳杳香魂":"dragcall_s2","魂芳雲魄":"dragcall_bu","熔岩巨砲":"lava_s1","烈焰力場":"lava_s2","火山之怒":"lava_bu","殘影抓擊":"ghostfox_s1","魂飛魄散擊":"ghostfox_s2","靈魂交換":"ghostfox_bu","雷精靈風暴":"catchief_s1","冰精靈守護":"catchief_s2","上級元素精靈‧引爆":"catchief_bu","螢幕廣播系統":"itteach_s1","很難的五大任務攻擊":"itteach_s2","系統還原":"itteach_bu","武器精煉強化":"smith_s1","防具精煉強化":"smith_s2","裝備破壞奧義":"smith_bu","魔術閃光":"magician_s1","表演魔術":"magician_s2","禁錮牢籠":"magician_bu","死之轉刃":"holynec_s1","生與死的洗禮":"holynec_s2","聖光與暗影的調停":"holynec_bu","霸道裂地斬":"blade_s1","勇士決勝之力":"blade_s2","奧義‧勇士大刀滅絕斬":"blade_bu","神聖鎚擊":"paladin_s1","聖殿領域":"paladin_s2","最終殿堂":"paladin_bu","冰凍之矛":"image_s1","暴風雪":"image_s2","冰封末日":"image_bu","日月同輝":"lmage_s1","極限閃光":"lmage_s2","審判光束":"lmage_bu","盜取":"thief_s1","急速閃躲":"thief_s2","俠盜飛梭":"thief_bu","搖籃曲":"bard_s1","天堂樂章":"bard_s2","無盡長眠":"bard_bu","熱情之舞":"dancer_s1","魅惑之舞":"dancer_s2","激戰之舞":"dancer_bu","物品查封":"sheriff_s1","警示鳴槍":"sheriff_s2","正義制裁":"sheriff_bu","道具複製":"alchem_s1","賢者之石":"alchem_s2","真理之門":"alchem_bu","金鐘罩":"monk_s1","降龍伏虎拳":"monk_s2","明鏡止水":"monk_bu","出奇制勝":"strat_s1","兵貴神速之計":"strat_s2","逆轉神計":"strat_bu","泰山壓頂":"strong_s1","不動如山":"strong_s2","地球上投":"strong_bu","定時炸彈":"mech_s1","亂槍射擊":"mech_s2","負荷超載":"mech_bu","鑑往知來":"scholar_s1","歷史的教訓":"scholar_s2","元素智慧":"scholar_bu","時間暫停":"timemage_s1","時間倒轉":"timemage_s2","時間壓縮":"timemage_bu","忠犬守護":"xiaoli_s1","愛護校犬":"xiaoli_s2","夾尾皺眉":"xiaoli_bu","大聲啼哭":"kinder_s1","午睡時間":"kinder_s2","夢境時光":"kinder_bu","機械爪":"cyborg_s1","科技能量":"cyborg_s2","輻射核砲":"cyborg_bu","超能衝鋒":"trex_s1","炸彈四重奏":"trex_s2","死神龍王登場":"trex_bu","暗黑洞":"oniking_s1","鮮紅舌頭":"oniking_s2","大嘴吸入":"oniking_bu","冥佑":"necro_s1","死者轉生":"necro_s2","亡靈怨念一擊":"necro_bu","拆家":"bunai_s1","布奶的保護":"bunai_s2","生氣的布丁&奶茶":"bunai_bu","炸彈投擲":"bomber_s1","炸彈連續投擲":"bomber_s2","超級大爆炸":"bomber_bu","支配鎖鍊":"hadesch_s1","血色風暴":"hadesch_s2","刀山火海":"hadesch_bu","馬上救你一命":"medhorse_s1","等死不救":"medhorse_s2","救救昏倒夥":"medhorse_bu","水精靈合奏":"wfox_s1","蛟龍出海":"wfox_s2","萬流歸宗·神龍降臨":"wfox_bu","鈴音淨化":"milin_s1","女僕們的整潔活動":"milin_s2","夢幻的茶會":"milin_bu","龍飛鳳舞火炮轟擊":"viking_s1","鎖定目標":"viking_s2","海盜威能":"viking_bu","驚雷":"zeus_s1","雷鳴":"zeus_s2","天降雷罰":"zeus_bu","斧頭重擊":"wspirit_s1","弓弩連射":"wspirit_s2","銀齒迴力鏢旋風":"wspirit_bu","迴旋子彈":"gunner_s1","多重掃射":"gunner_s2","火焰神槍":"gunner_bu","燃燒的火柴盒":"match_s1","保持正能量":"match_s2","燃燒自己,照亮別人":"match_bu","苦痛灼燒":"phoenix_s1","焚風淨滅":"phoenix_s2","神炎之翼":"phoenix_bu","傀儡守護":"puppet_s1","火箭拳":"puppet_s2","魁儡城牆":"puppet_bu","滿血菇":"shroomgirl_s1","極限菇":"shroomgirl_s2","天女散花菇":"shroomgirl_bu","恐怖禮炮":"clown_s1","魔術大槌":"clown_s2","致命笑氣罐":"clown_bu","水花":"mermaid_s1","水箭之雨":"mermaid_s2","百萬水箭共鳴曲":"mermaid_bu","一擊必殺":"hotgirl_s1","超級射線":"hotgirl_s2","三刀射擊":"hotgirl_bu","惡鬼撲食":"youyou_s1","暗行":"youyou_s2","惡夢遊魂":"youyou_bu","攻陷防火牆":"hacker_s1","強化BUG":"hacker_s2","超極密檔案GET!":"hacker_bu","風恆之星":"windmage_s1","蝴蝶效應":"windmage_s2","風之脈動":"windmage_bu","機關連結":"robo2_s1","重力加速攻擊":"robo2_s2","霸王投石機":"robo2_bu","進攻號令":"athena_s1","新生的誕生":"athena_s2","戰爭女神的權威":"athena_bu","龍神分身術":"aso_s1","火山噴發":"aso_s2","超光速衝擊波":"aso_bu","死亡連擊":"reaper_s1","死亡劈砍":"reaper_s2","死亡審判":"reaper_bu","四季輪轉":"zhuyue_s1","寄生":"zhuyue_s2","百花盛開":"zhuyue_bu","烈日貓抓":"catbunny_s1","月影兔咬":"catbunny_s2","貓兔齊抓咬":"catbunny_bu","風火輪‧連環踏":"nezha_s1","乾坤圈":"nezha_s2","三頭六臂‧蓮華滅世":"nezha_bu","如意金箍棒":"wukong_s1","七十二變":"wukong_s2","大鬧天宮":"wukong_bu","青龍斬":"guanyu_s1","單刀赴會":"guanyu_s2","青龍偃月‧武聖降臨":"guanyu_bu","打神鞭":"jiang_s1","封神符詔":"jiang_s2","封神台‧眾神歸位":"jiang_bu","八陣圖":"zhuge_s1","諸葛連弩":"zhuge_s2","借東風・火燒赤壁":"zhuge_bu","五連奪魂斬":"aries_s1","破甲斷擊":"aries_s2","牡羊終焉斬":"aries_bu","巨盾衝擊":"taurus_s1","仁王不動":"taurus_s2","大地審判":"taurus_bu","逆位塔羅":"gemini_s1","命運轉輪":"gemini_s2","星命輪迴":"gemini_bu","潮聲搖籃曲":"cancer_s1","巨蟹庇佑頌":"cancer_s2","深海母巢":"cancer_bu","烈日連鎖":"leo_s1","王座雷霆":"leo_s2","太陽王座":"leo_bu","豐收神光":"virgo_s1","淨土之風":"virgo_s2","處女豐穰頌":"virgo_bu","天秤查封令":"libra_s1","秩序制裁":"libra_s2","至公審判":"libra_bu","劇毒尾刺":"scorpio_s1","暗影潛遁":"scorpio_s2","星蠍絕殺":"scorpio_bu","疾風連矢":"sagit_s1","貫心穿透箭":"sagit_s2","天穹裂空・萬矢歸墟":"sagit_bu","山嶽衝撞":"capri_s1","龍岩逆鱗":"capri_s2","千仞崩岩":"capri_bu","逆天封流":"aquar_s1","顛倒乾坤":"aquar_s2","星海覆滅・時代革新":"aquar_bu","迷幻月光":"pisces_s1","深淵幻光":"pisces_s2","雙生幻滅・鏡海沉淪":"pisces_bu","天眼神光":"yangjian_s1","神犬撲咬":"yangjian_s2","劈山救母・開天神斧":"yangjian_bu","仁德之心":"liubei_s1","雙股劍":"liubei_s2","桃園結義・三英同心":"liubei_bu","丈八蛇矛":"zhangfei_s1","斷橋怒吼":"zhangfei_s2","喝斷長坂橋":"zhangfei_bu","龍膽亮銀槍":"zhaoyun_s1","七進七出":"zhaoyun_s2","單騎救主・長坂龍吟":"zhaoyun_bu","緊箍真言":"tangseng_s1","慈悲普渡":"tangseng_s2","西天取經・萬佛朝宗":"tangseng_bu","九齒釘鈀":"bajie_s1","天蓬吃飽飽":"bajie_s2","天蓬元帥・銀河翻浪":"bajie_bu","降妖寶杖":"wujing_s1","流沙捲浪":"wujing_s2","流沙河・降妖九珠":"wujing_bu","雙日之箭":"watan_s1","長征之路":"watan_s2","射日・一箭化月":"watan_bu","銜火歸來":"biyung_s1","螃蟹斷蛇":"biyung_s2","聖火回家":"biyung_bu","浪潮圍網":"mayaw_s1","芒草結":"mayaw_s2","全部落出擊":"mayaw_bu","連刺藤球":"lavas_s1","竹竿高舉":"lavas_s2","福球高飛":"lavas_bu","鬼湖之霧":"baleng_s1","蛇王之盾":"baleng_s2","鬼湖婚約":"baleng_bu","拼板舟衝浪":"simalao_s1","黑翅飛魚群":"simalao_s2","飛魚神之約":"simalao_bu","愛心光束":"mgirl_s1","星之願":"mgirl_s2","奇蹟・閃耀星光砲":"mgirl_bu","元氣應援歌":"idol_s1","雙人合聲":"idol_s2","巔峰演唱會":"idol_bu","現烤馬卡龍":"pastry_s1","甜點融合":"pastry_s2","夢幻甜點塔":"pastry_bu","速寫定格":"manga_s1","名場面重現":"manga_s2","完結篇・跨頁大格":"manga_bu","煥然一新":"beauty_s1","色彩診斷":"beauty_s2","閃耀改造秀":"beauty_bu","中華鐵鍋":"chef_s1","三道式套餐":"chef_s2","滿漢全席":"chef_bu","無重力漂浮":"astron_s1","重力反轉":"astron_s2","流星雨墜落":"astron_bu","王權法杖":"pharaoh_s1","黃沙風暴":"pharaoh_s2","太陽神的審判":"pharaoh_bu","魅惑之吻":"cleo_s1","蛇與蜜":"cleo_s2","尼羅河的詛咒":"cleo_bu","混天霹靂":"bullking_s1","牛魔真身":"bullking_s2","牛魔真火・焚天蹄":"bullking_bu","方天畫戟":"lubu_s1","轅門神射":"lubu_s2","無雙・戟舞八方":"lubu_bu","八十一神兵":"chiyou_s1","風伯雨師":"chiyou_s2","涿鹿風暴":"chiyou_bu","異界之力":"protag_bu"};
+  W._lxSkIcon = function(){
+    try{ ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id); if(!b) return; var t = b.querySelector('.csk-detail-btn-lg'), n = t && t.getAttribute('data-skname'), f = n && W._LX_SK_ICON[n], old = b.querySelector('img.lx-sk-ico');
+      if(!f){ if(old) old.remove(); b.classList.remove('lx-has-ico'); return; } if(old && old.getAttribute('data-f') === f) return; if(old) old.remove();
+      var im = document.createElement('img'); im.className = 'lx-sk-ico'; im.setAttribute('data-f', f); im.alt = ''; im.draggable = false; im.onerror = function(){ try{ var p = this.parentNode; this.remove(); if(p) p.classList.remove('lx-has-ico'); }catch(_){} }; im.src = 'muzha-test/img/sk_' + f + '.webp'; b.insertBefore(im, b.firstChild); b.classList.add('lx-has-ico'); }); }catch(_){}
+    W._lxSkIconFit();
+    try{ clearTimeout(_icoT); _icoT = setTimeout(W._lxSkIconFit, 260); }catch(_){}   /* 「能量不足」標籤、字型晚一點才到位 ⇒ 稍後再量一次 */
+  };
+  /* ★ 老師 12-15「技能圖示大一點(技能按鍵格子高度的9成高)」:圖示直徑 = 按鈕高度 × 0.9,寫進按鈕的 --lx-ico(CSS 用它決定圖示大小與左邊留白);
+     圖示變大後文字欄變窄,說明改成「照實際寬度量到剛好填滿兩行」(不再固定 22 字,避免第二行只剩一兩個字)。手機橫放(技能一二左右並排)按鈕太窄,維持圖示在名字上方。 */
+  var _icoPhone = null, _icoT = 0;
+  try{ if(D.fonts && D.fonts.ready) D.fonts.ready.then(function(){ try{ W._lxSkIconFit(); }catch(_){} }); }catch(_){}
+  /* 有圖示時招式名不換行(換行會讓按鈕變高→圖示跟著變大→文字欄更窄);放不下就把字縮小,最小 20px */
+  function _nameFit(b, on){
+    try{ var nb = b.querySelector('b'); if(!nb) return;
+      if(!on || D.documentElement.getAttribute('data-lxap') !== '3'){ if(nb.getAttribute('data-lx-nf')){ nb.style.removeProperty('font-size'); nb.style.fontSize = nb.getAttribute('data-lx-nf'); nb.removeAttribute('data-lx-nf'); } return; }
+      if(!nb.getAttribute('data-lx-nf')) nb.setAttribute('data-lx-nf', nb.style.fontSize || '36px');
+      var last = nb.lastElementChild, pr = parseFloat(getComputedStyle(nb).paddingRight) || 0;   /* 用最後一個標籤(等級)的右緣比,避開 padding 造成 scrollWidth 量不準 */
+      for(var f = 28; f >= 20; f -= 2){ nb.style.setProperty('font-size', f + 'px', 'important'); if(last ? (last.offsetLeft + last.offsetWidth <= nb.offsetLeft + nb.clientWidth - pr + 1) : (nb.scrollWidth <= nb.clientWidth + 1)) break; }
+    }catch(_){}
+  }
+  W._lxSkIconFit = function(){
+    try{
+      if(_icoPhone === null){ try{ _icoPhone = W.matchMedia('(orientation:landscape) and (max-height:520px)'); }catch(_){ _icoPhone = { matches:false }; } }
+      var fit = D.documentElement.getAttribute('data-lxfit') || '0';
+      ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id); if(!b || !b.offsetHeight) return;
+        var sp = b.querySelector('b + span.lx-sk-short');
+        if(b.classList.contains('lx-has-ico') && !_icoPhone.matches){
+          for(var k = 0; k < 3; k++){ var d = Math.round(b.offsetHeight * .9), cur = parseFloat(b.style.getPropertyValue('--lx-ico')) || 0; if(Math.abs(cur - d) < 2) break; b.style.setProperty('--lx-ico', d + 'px'); _nameFit(b, true); if(sp) W._lxSkBriefFit(sp, fit); }
+          _nameFit(b, true);
+        } else { if(b.style.getPropertyValue('--lx-ico')) b.style.removeProperty('--lx-ico'); _nameFit(b, false); }
+        if(sp) W._lxSkBriefFit(sp, fit);
+      });
+    }catch(_){}
+  };
+  W._lxSkBriefFit = function(sp, fit){
+    try{
+      var full = sp.getAttribute('data-lx-full'); if(!full || !sp.clientWidth) return;
+      var cs = getComputedStyle(sp), lines = fit === '3' ? 1 : 2, lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+      var key = full.length + '|' + sp.clientWidth + '|' + lines + '|' + cs.fontSize; if(sp.getAttribute('data-lx-bk') === key) return;
+      var st = sp.style, sav = st.cssText, maxH = lh * lines + 3;
+      st.setProperty('display', 'block', 'important'); st.setProperty('-webkit-line-clamp', 'unset', 'important'); st.setProperty('overflow', 'visible', 'important'); st.setProperty('padding-bottom', '0', 'important'); st.setProperty('height', 'auto', 'important');
+      var t = W._lxSkBrief(full, 999), ok = function(x){ sp.textContent = x; return sp.offsetHeight <= maxH; };
+      if(!ok(t)){
+        var base = t.replace(/…$/, ''), lo = 4, hi = base.length - 1;
+        while(lo < hi){ var mid = (lo + hi + 1) >> 1; if(ok(base.slice(0, mid) + '…')) lo = mid; else hi = mid - 1; }
+        var c = Math.max(base.lastIndexOf(',', lo), base.lastIndexOf('，', lo), base.lastIndexOf('、', lo));   /* 逗號就在最後幾個字內 ⇒ 收在逗號,句子比較完整 */
+        t = base.slice(0, (c >= 10 && lo - c <= 5) ? c : lo) + '…';
+      }
+      st.cssText = sav; sp.textContent = t; sp.setAttribute('data-lx-bk', key);
+    }catch(_){}
   };
   W._lxSkShort = function(){
     try{ ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id), sp = b && b.querySelector('b + span'); if(sp && sp.parentNode === b && !sp.classList.contains('lx-sk-short')){ sp.setAttribute('data-lx-full', sp.textContent); sp.textContent = W._lxSkBrief(sp.textContent); sp.classList.add('lx-sk-short'); } }); }catch(_){}
@@ -74319,7 +74373,7 @@ window._logExpanded = false;
         if(eb && wo && fd && eb.offsetWidth > 0 && D.body.classList.contains('lxps-phone-landscape')){ var wr = wo.getBoundingClientRect(), fr3 = fd.getBoundingClientRect(), mz = $('wb-adv-mega-zone'), mb = mz ? mz.getBoundingClientRect().bottom : wr.bottom;
           var er = Math.round(W.innerWidth - fr3.right + 4) + 'px', et = Math.round(mb + 4) + 'px';
           if(eb.style.right !== er || eb.style.top !== et || eb.style.left !== 'auto'){ eb.style.left = 'auto'; eb.style.right = er; eb.style.top = et; } } }catch(_){}
-      W._lxSkShort();
+      W._lxSkShort(); W._lxSkIcon();
       var show = b.style.display !== 'none', dv = show ? 'flex' : 'none';
       if(bar.style.display !== dv){ bar.style.display = dv; W._lxFit(); }
       if(sb.scrollHeight > sb.clientHeight + 1 && D.documentElement.getAttribute('data-lxfit') !== '4') W._lxFit();   /* 內容後來變高(換人、技能說明變長)⇒ 再縮一次 */
