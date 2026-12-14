@@ -18938,14 +18938,61 @@ function mgPolFlush(){
   }catch(e){}
   return ps.length ? Promise.all(ps) : null;
 }
+/* ★ 共用裝置登入紀錄(老師 2026-12-14「共用裝置防污染新增一個gm可查的後台記錄:上一個登入該裝置的玩家id,是否有任何資料汙染帶入」)
+   跟大對抗 game_cloud.js 同一套、同一把本機 key(名稱含 @@ ⇒ 大對抗的分帳號儲存原樣放行,兩邊讀到同一個):
+     lxps_devcode@@device     這台裝置的固定代號(整台共用)
+     lxps_dev_logins@@device  這台裝置的登入順序 [{u,t,k}] 最多 12 筆(登出不清)
+     lxps_dev_al@@device      這台裝置最近的資料警報原因 [{u,r,t}] 最多 30 筆
+   登入、雲端資料開始讀之後約 3 秒,寫一筆 { t:'chk', k:'mg', pv:上一位 uid, pva, ck, al } 到 players/{uid}/saves/loginLog(本人寫自己的,規則不用改)。 */
+function mgDevId(){
+  try{
+    var v = localStorage.getItem('lxps_devcode@@device');
+    if(!v || !/^[A-Z0-9]{4,12}$/.test(v)){
+      var old = ''; try{ old = String(localStorage.getItem('lxps_dev_id') || ''); }catch(_o){}
+      v = /^[A-Z0-9]{4,12}$/.test(old) ? old : Math.random().toString(36).slice(2, 8).toUpperCase();
+      if(v.length < 4) v = (v + 'XXXX').slice(0, 6);
+      localStorage.setItem('lxps_devcode@@device', v);
+    }
+    return v;
+  }catch(e){ return '?'; }
+}
+var _mgDevLoginChecked = '';
+function mgDevLoginCheck(u){
+  try{
+    if(!u || !u.uid || !MG.fb || !MG.fb.db) return;
+    var uid = String(u.uid); if(_mgDevLoginChecked === uid) return; _mgDevLoginChecked = uid;
+    var a = []; try{ a = JSON.parse(localStorage.getItem('lxps_dev_logins@@device') || '[]'); if(!Array.isArray(a)) a = []; }catch(_p){ a = []; }
+    var t0 = Date.now(), last = a.length ? a[a.length - 1] : null, sm = !!(last && last.u === uid), pv = '', pva = 0;
+    for(var i = a.length - 1; i >= 0; i--){ if(a[i] && a[i].u && a[i].u !== uid){ pv = String(a[i].u); pva = +a[i].t || 0; break; } }
+    if(sm && (t0 - (+last.t || 0)) < 60000) last.t = t0; else a.push({ u: uid, t: t0, k: 'mg' });
+    if(a.length > 12) a = a.slice(-12);
+    try{ localStorage.setItem('lxps_dev_logins@@device', JSON.stringify(a)); }catch(_w){}
+    setTimeout(function(){
+      try{
+        var cu = MG.fb.auth && MG.fb.auth.currentUser; if(!cu || cu.uid !== uid) return;
+        if(typeof _mgPinUid !== 'undefined' && _mgPinUid && _mgPinUid !== uid) return;
+        var al = [], seen = {}, la = []; try{ la = JSON.parse(localStorage.getItem('lxps_dev_al@@device') || '[]'); if(!Array.isArray(la)) la = []; }catch(_q){ la = []; }
+        la.forEach(function(x){ if(x && x.u === uid && (t0 - (+x.t || 0)) < 180000 && !seen[x.r]){ seen[x.r] = 1; al.push(x.r); } });
+        var ua = 'other'; try{ var s = navigator.userAgent || '', tc = (navigator.maxTouchPoints || 0) > 1; ua = (/iPad/.test(s) || (/Macintosh/.test(s) && tc)) ? 'iPad' : /iPhone/.test(s) ? 'iPhone' : /Android/.test(s) ? 'Android' : /CrOS/.test(s) ? 'Chromebook' : /Windows/.test(s) ? 'Windows' : /Macintosh/.test(s) ? 'Mac' : 'other'; }catch(_u){}
+        var e = { t: 'chk', at: Date.now(), dev: mgDevId(), ua: ua, k: 'mg', ck: al.length ? 'hit' : (pv ? (sm ? 'same' : 'switch') : (sm ? 'same' : 'first')) };
+        if(pv){ e.pv = pv; e.pva = pva; }
+        if(al.length) e.al = al.slice(0, 10);
+        var FV = window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue;
+        if(!FV) return;
+        MG.fb.db.collection('players').doc(uid).collection('saves').doc('loginLog').set({ list: FV.arrayUnion(e), updatedAt: Date.now() }, { merge: true })['catch'](function(){});
+      }catch(_e){}
+    }, 3000);
+  }catch(e){}
+}
 function mgPolAlert(reason, verdict, sum, ev){
   try{
     if(!MG.fb || !MG.fb.db || !MG.fb.auth) return;
     var cu = MG.fb.auth.currentUser; if(!cu || !cu.uid) return;
     var me = String(cu.uid), now = Date.now(), dk = 'lxps_pol_last_' + me.slice(0, 12) + '_mg_' + reason;
+    try{ var _al = JSON.parse(localStorage.getItem('lxps_dev_al@@device') || '[]'); if(!Array.isArray(_al)) _al = []; _al.push({ u: me, r: ('mg-' + reason).slice(0, 30), t: now }); if(_al.length > 30) _al = _al.slice(-30); localStorage.setItem('lxps_dev_al@@device', JSON.stringify(_al)); }catch(_a){}   /* ★ 共用裝置登入紀錄:這次登入有哪些警報 */
     try{ var last = JSON.parse(localStorage.getItem(dk) || 'null'); if(last && now - (+last.t || 0) < 600000) return; }catch(_l){}
     try{ localStorage.setItem(dk, JSON.stringify({ t: now })); }catch(_s){}
-    var dev = ''; try{ dev = String(localStorage.getItem('lxps_dev_id') || ''); }catch(_d){}
+    var dev = mgDevId();
     var prev = []; try{ var h = JSON.parse(localStorage.getItem('lxps_dev_hist') || '[]'); if(Array.isArray(h)) prev = h.filter(function(x){ return x && x.u && x.u !== me; }).slice(-5).reverse(); }catch(_h){}
     var id = me.slice(0, 12) + '_mg-' + reason + '_' + now.toString(36);
     var d = { uid: me, reason: 'mg-' + reason, at: now, lastAt: now, n: 1, ver: 'mg ' + String(MG_VER || ''), dev: dev || '?', verdict: verdict || 'suspect', status: 'open',
@@ -19383,6 +19430,7 @@ function onUser(u){
       localStorage.setItem('lxps_shared_login_email', u.email || '');
     }catch(_){}
     loadCloud();
+    try{ mgDevLoginCheck(u); }catch(_dl){}   /* ★ 共用裝置登入紀錄(同頁同帳號只記一次) */
     mgLoadUnlockedHeroes();   /* ★ v1.31.0 — 唯讀 players/{uid}.unlockedHeroes,決定戰鬥模式選角範圍 */
     /* ★ v1.10.0 週排行榜:重抓週文件同步「我本週各遊戲最高分」;老師登入順便建檔 */
     MG.wk.mine = {};
