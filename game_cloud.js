@@ -3086,6 +3086,28 @@
         }
       }
       if(!why.length) return false;
+      /* ★ 12-14 重新載入迴圈根治(6221:主檔 11 萬、即時槽 61 萬 ⇒ 55 分鐘內自動重載 21 次,學生完全不能玩)
+         迴圈成因:載入時三槽都讀到了,規則決定「採主檔」(老師剛改過主檔 / 主檔最新)⇒ 記憶體 = 主檔;
+         之後存即時槽,這裡看到即時槽比記憶體多很多 ⇒ 擋下並重新載入 ⇒ 載入又採主檔 ⇒ 永遠一樣。
+         判斷:雲端這一槽「就是本頁載入時看到的那一份」(存檔時間、修訂號、知識幣都沒變)而且本頁是照規則採主檔載入的
+         ⇒ 記憶體不是舊快取,是規則選出來的那一份;重新載入不會有任何不同 ⇒ 放行這次寫入,讓這一槽對齊主檔,並記進資產帳本給老師看。
+         保護不變的部分:這一槽在本頁載入「之後」被任何人寫過(時間或修訂號不同)⇒ 照舊擋下重載;不是採主檔的載入(合併/本機備份)⇒ 照舊;
+         備份槽只有「老師剛改過主檔」那種載入才放行(平常備份槽照舊只增不減,保留當保命底稿)。 */
+      try{
+        var _mk = (S && S.sl) ? (where === 'safe' ? S.sl.safe : S.sl.live) : null;
+        var _seen = !!(_mk && _mk.at > 0 && (+existing.savedAt || 0) === _mk.at && (+existing._rev || 0) === _mk.rev && (+existing.knowledgeCoins || 0) === _mk.coins);
+        if(_seen && (where === 'safe' ? S.gm === true : S.auth === true)){
+          try{ console.warn('🛡️ [只增不減守門] 這一槽是本頁載入時已看過、規則沒採用的舊份 ⇒ 不重載,讓它對齊主檔:' + why.join(';')); }catch(_){}
+          try{
+            if(!window._lxpsRegressAlignLogged && typeof window._lxpsAssetLedgerWrite === 'function'){
+              window._lxpsRegressAlignLogged = 1;
+              var _I2 = window._lxpsLoadInfo || {};
+              window._lxpsAssetLedgerWrite(uid, [], { kind: 'reconcile', note: '⚠️三份存檔不一致(' + (where === 'safe' ? '備份槽' : '即時槽') + '比主檔多):' + why.join(';') + '｜載入採主檔(' + (_I2.slot || '') + ')，該槽已對齊主檔;若較多的那份才是對的請老師補發｜' + String(window._GAME_LOADED_VERSION || '') });
+            }
+          }catch(_){}
+          return false;
+        }
+      }catch(_eSeen){}
       // ★ v5.677.0 safe 只是「比較健康才更新」的保命底稿:擋下就好(不寫這一次),不要因為它把整頁停存重整 ⇒ 主檔/live 照常存
       if(where === 'safe'){
         try{ console.warn('🛡️ [只增不減守門 v5.677.0] safe 備份槽這次不更新(不重整):' + why.join(';')); }catch(_){}

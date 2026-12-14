@@ -35508,6 +35508,19 @@ window.gameCloudLoad = async function(uid) {
   try{
     var _lsBp = 0; try{ Object.keys(_playerBackpack || {}).forEach(function(k){ var n = +_playerBackpack[k]; if(isFinite(n) && n > 0) _lsBp += n; }); }catch(_){}
     window._lxpsLoadSnap = { uid: uid, coins: (+_knowledgeCoins || 0), bp: _lsBp, baseAt: (+window._lxpsCloudBaseAt || 0), at: Date.now() };
+    /* ★ 12-14 重新載入迴圈(6221:55 分鐘內自動重載 21 次)— 記下「這次載入時看到的即時槽/備份槽是哪一份」(存檔時間＋修訂號)
+       與「這次是不是照規則採主檔」。只增不減守門用:雲端那一槽若就是載入時看過、而且規則已決定不採用的那一份,
+       重新載入只會得到一模一樣的結果 ⇒ 不可再重載(見 game_cloud.js _lxpsRegressBlocked)。只在真的從雲端載入時才記。 */
+    try{
+      if(source === 'cloud'){
+        var _lsRaw = window._lxpsLastRawSlots, _lsMk = function(s){ return (s && typeof s === 'object') ? { at: (+s.savedAt || 0), rev: (+s._rev || 0), coins: (+s.knowledgeCoins || 0) } : null; };
+        if(_lsRaw && _lsRaw.uid === uid && Array.isArray(_lsRaw.slots)){
+          window._lxpsLoadSnap.sl = { live: _lsMk(_lsRaw.slots[1]), safe: _lsMk(_lsRaw.slots[2]) };
+          window._lxpsLoadSnap.auth = (window._lxpsAuthoritativeLoad === true && window._lxpsAuthoritativeDataUid === uid);
+          window._lxpsLoadSnap.gm = (window._lxpsLoadSnap.auth && window._lxpsAuthoritativeGmFresh === true);
+        }
+      }
+    }catch(_eLsSl){}
     var _lsUa = ''; try{ var _ua = navigator.userAgent || ''; _lsUa = (/iPad|Macintosh.*Mobile|Macintosh(?=.*Safari)(?!.*Chrome)/.test(_ua) && 'ontouchend' in document) ? 'iPad' : (/iPhone/.test(_ua) ? 'iPhone' : (/Android/.test(_ua) ? 'Android' : (/Windows/.test(_ua) ? 'Windows' : (/Mac/.test(_ua) ? 'Mac' : (/CrOS/.test(_ua) ? 'Chromebook' : 'other'))))); _lsUa += /Edg\//.test(_ua) ? '/Edge' : (/Chrome\//.test(_ua) ? '/Chrome' : (/Safari\//.test(_ua) ? '/Safari' : '')); }catch(_){}
     window._lxpsLoadInfo = { src: source || '?', slot: String(window._chosenSaveSlot || ''), base: (+window._lxpsCloudBaseAt || 0), at: Date.now(), dev: _lsUa,
       coins: (+_knowledgeCoins || 0), bp: _lsBp, sid: String(window._mySessionId || '').slice(-6) };
