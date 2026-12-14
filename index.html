@@ -21538,7 +21538,7 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
     if(!a || !a.length) a = D._fallback || ['今天也一起努力答題吧！', '準備好了就出發冒險！', '你的每一次進步，我都看見了！'];
     return a;
   }
-  function hideSay(){ clearMood(); if(sayEl){ sayEl.classList.remove('on'); clearTimeout(sayT); var s0 = sayEl; sayT = setTimeout(function(){ if(s0) s0.style.display = 'none'; }, 220); } }
+  function hideSay(){ clearMood(); if(sayEl){ sayEl.classList.remove('on'); clearTimeout(sayT); var s0 = sayEl; sayT = setTimeout(function(){ if(s0) s0.style.display = 'none'; try{ if(window._m2HomeTrackPlace) window._m2HomeTrackPlace(); }catch(_){} }, 220); } }
   function say(o){
     var root = $('advB'); if(!root || !el) return;
     var n = repName(); if(!n) return;
@@ -21573,6 +21573,9 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
         if(bR - bL > 120 * k && bB - bT > 40 * k){
           sayEl.classList.add('rt');
           var f2 = fs; sayEl.style.maxWidth = Math.floor((bR - bL) / k) + 'px';
+          /* ★ v5.804.0 老師 12-14:追蹤目標小視窗在同一欄的上面 ⇒ 泡泡從它下面開始;放不下就請它縮成一行 */
+          try{ var tkF = window._m2HomeTrackPlace; if(tkF){ var tT = bT, tkB = tkF('full'); if(tkB) bT = Math.max(tT, rr.top + (tkB + 8) * k);
+            if(tkB && sayEl.offsetHeight * k > bB - bT){ tkB = tkF('min'); bT = tkB ? Math.max(tT, rr.top + (tkB + 8) * k) : tT; } } }catch(_tk){}
           while(f2 > 12 && sayEl.offsetHeight * k > bB - bT){ f2 -= 1; sayEl.style.fontSize = f2 + 'px'; }
           var H2 = sayEl.offsetHeight * k;
           sayEl.style.left = Math.round((bL - rr.left) / k) + 'px'; sayEl.style.top = Math.round((Math.max(bT, bB - H2) - rr.top) / k) + 'px';
