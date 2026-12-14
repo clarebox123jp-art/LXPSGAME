@@ -570,6 +570,7 @@ body.lxps-lite .lx-glow::after{animation:none!important}
       //   且回程頁載也尚無 uid，語意是裝置層；列入全域避免任何命名空間落差讓 state 對不上。
       'lxps_oauth_direct_pending':1,
       'lxps_login_trail':1,            // ★ 主畫面登入不順(12-14)登入足跡:登入前就要記,裝置層
+      'lxps_a2hs_day':1,               // ★ 主畫面優先引導(12-14)今天提醒過沒:裝置層
       'lxps_google_web_client_id':1,
       'lxps_login_then_adventure':1,   // 登入流程旗標
       'lxps_game_version':1,           // 版本/裝置層
@@ -23078,5 +23079,113 @@ html[data-lxap="3"][data-lxfit="4"] body.lxps-phone-landscape #item-panel .ibox 
 /* [第三批追加] 冒險結算外框:原本有一條「右邊留 120」的規則,只在寬 900 以下取消 ⇒ 915 寬的手機整個框往左偏、左緣被切約 8px。手機橫向一律置中 */
 html body.lxps-phone-landscape #adv-result-box{margin-left:auto !important;margin-right:auto !important}
 </style>
+<!-- ════════════════════════════════════════════════════════════════════
+     ★ 主畫面優先引導(老師 12-14「統一用主畫面優先」＋「要」加清素材按鈕)
+     只在 iPad/iPhone 的 Safari 分頁、已登入、停在首頁時顯示;主畫面版/電腦/Android 不顯示;每天最多一次;不擋人。
+     「清掉 Safari 這邊下載的素材」只刪 Cache Storage 裡的素材快取(圖片/音樂/影片,名稱固定四個),
+     不碰 localStorage、IndexedDB(登入狀態、存檔、創藝作品都在那裡)、也不碰程式快取。
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+(function _lxpsA2HS(){
+  var DAY_KEY = 'lxps_a2hs_day';
+  var ASSET_CACHES = ['lxps-assets-v2', 'lxpsgame-light-v1', 'lxps-mini-assets-v1', 'lxps-mini-island-v1'];   /* 只有素材;程式快取(lxps-shell-*, lxps-mini-shell-*)不在內 */
+  function isIOS(){ try{ var ua = navigator.userAgent || ''; return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1); }catch(_){ return false; } }
+  function standalone(){ try{ return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches); }catch(_){ return false; } }
+  function isSafariTab(){ try{ var ua = navigator.userAgent || ''; return isIOS() && !standalone() && !/CriOS|FxiOS|EdgiOS|Line\/|FBAN|FBAV|Instagram/i.test(ua); }catch(_){ return false; } }
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function seenToday(){ try{ return localStorage.getItem(DAY_KEY) === today(); }catch(_){ return true; } }   /* 讀不到就當看過(不吵) */
+  function markToday(){ try{ localStorage.setItem(DAY_KEY, today()); }catch(_){} }
+  function vis(id){ var e = document.getElementById(id), cs; if(!e) return false; try{ cs = window.getComputedStyle(e); if(cs.display === 'none' || cs.visibility === 'hidden') return false; }catch(_){} return (e.offsetWidth > 0 || e.offsetHeight > 0); }
+  function atHome(){
+    try{
+      if(/[?&]gmtool=1/.test(location.search || '')) return false;
+      if(!window._gUserId || window._lxpsLoggedInThisSession !== true || window._cloudLoadDone !== true) return false;
+      if(typeof window._lxpsForceUpdBusy === 'function' && window._lxpsForceUpdBusy() !== '') return false;
+      if(vis('adventure-overlay') || vis('summon-overlay') || vis('_login-error-tip') || vis('lxvg-ov') || vis('lxps-op-ov') || vis('lxps-opsel-ov') || vis('lxps-opc-ov') || vis('lxps-dlg-ov')) return false;   /* 冒險/召喚/登入提示/版本視窗/開場動畫/其他對話框開著 ⇒ 先不跳 */
+      if(window.LXVG && window.LXVG.state && window.LXVG.state().pass !== true) return false;   /* 版本還沒確認 ⇒ 不疊東西 */
+      return true;
+    }catch(_){ return false; }
+  }
+  function mb(n){ return (n / 1048576) >= 10 ? Math.round(n / 1048576) + ' MB' : (Math.round(n / 104857.6) / 10) + ' MB'; }
+  function usage(){ try{ if(navigator.storage && navigator.storage.estimate) return navigator.storage.estimate().then(function(e){ return (e && e.usage) || 0; }, function(){ return -1; }); }catch(_){} return Promise.resolve(-1); }
+  /* 只刪素材快取;回傳 { n: 刪掉幾個檔, freed: 釋出位元組(-1 = 這台量不到) } */
+  function clearAssets(){
+    if(!window.caches) return Promise.resolve({ n: 0, freed: -1, err: 'no-cache-api' });
+    var n = 0;
+    return usage().then(function(u0){
+      return ASSET_CACHES.reduce(function(p, name){
+        return p.then(function(){ return caches.has(name); }).then(function(has){
+          if(!has) return;
+          return caches.open(name).then(function(c){ return c.keys(); }).then(function(ks){ n += ks.length; return caches['delete'](name); });
+        })['catch'](function(){});
+      }, Promise.resolve()).then(function(){ return usage(); }).then(function(u1){
+        return { n: n, freed: (u0 >= 0 && u1 >= 0) ? Math.max(0, u0 - u1) : -1 };
+      });
+    });
+  }
+  window._lxpsA2hsClearAssets = clearAssets;
+  var CSS = '#lxa2-ov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px;font-family:"M PLUS Rounded 1c","Nunito",sans-serif}'
+    + '#lxa2-card{background:linear-gradient(160deg,#10224a,#081230);border:3px solid #66ccff;border-radius:20px;padding:20px 22px;width:min(540px,94vw);max-height:92vh;overflow-y:auto;color:#e8eefc;box-shadow:0 0 40px rgba(100,200,255,.35);-webkit-overflow-scrolling:touch}'
+    + '#lxa2-card h3{margin:0 0 8px;font-size:clamp(18px,2.6vw,24px);color:#8fdcff;text-align:center;line-height:1.4}'
+    + '#lxa2-card p{margin:0 0 10px;font-size:clamp(14px,1.9vw,17px);line-height:1.7}'
+    + '#lxa2-card ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(14px,1.9vw,17px);line-height:1.8}'
+    + '#lxa2-card .lxa2-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}'
+    + '#lxa2-card button{min-height:44px;padding:10px 18px;font-size:clamp(14px,1.9vw,17px);font-weight:900;border-radius:12px;cursor:pointer;font-family:inherit}'
+    + '#lxa2-ok{background:linear-gradient(135deg,#3b8cff,#2a5fd6);border:2px solid #9cc6ff;color:#fff}'
+    + '#lxa2-clr,#lxa2-back{background:rgba(255,255,255,.08);border:2px solid #7f93b8;color:#cfe0ff}'
+    + '#lxa2-go{background:linear-gradient(135deg,#ff8a5c,#e2553a);border:2px solid #ffc2ad;color:#fff}'
+    + '#lxa2-card .lxa2-note{font-size:clamp(12px,1.6vw,14px);color:#a9bbdc;margin:8px 0 0;text-align:center}'
+    + '@media (max-height:460px){#lxa2-card{padding:12px 16px}#lxa2-card h3{font-size:17px;margin-bottom:4px}#lxa2-card p,#lxa2-card ol{font-size:13.5px;line-height:1.5;margin-bottom:6px}#lxa2-card button{min-height:40px;padding:7px 14px;font-size:14px}}';
+  function close(){ var o = document.getElementById('lxa2-ov'); if(o) o.remove(); }
+  function paintMain(card){
+    card.innerHTML = '<h3>📱 把遊戲放到主畫面,以後從那裡進來</h3>'
+      + '<p>從主畫面開遊戲畫面比較大、不會誤關分頁,老師也比較好幫你處理問題。</p>'
+      + '<ol><li>按 Safari 的「分享」鈕(方框加往上的箭頭)</li><li>選「加入主畫面」→ 按「加入」</li><li>回主畫面,點「小英雄」圖示進來,登入同一個 Google 帳號,進度都在</li></ol>'
+      + '<div class="lxa2-btns"><button id="lxa2-ok" type="button">我知道了</button><button id="lxa2-clr" type="button">🧹 清掉 Safari 這邊下載的素材</button></div>'
+      + '<div class="lxa2-note">已經都從主畫面玩了?可以清掉 Safari 這邊的素材,幫平板省空間。今天不會再提醒。</div>';
+    document.getElementById('lxa2-ok').onclick = close;
+    document.getElementById('lxa2-clr').onclick = function(){ paintConfirm(card); };
+  }
+  function paintConfirm(card){
+    card.innerHTML = '<h3>🧹 要清掉 Safari 這邊下載的素材嗎?</h3>'
+      + '<p>會刪掉:Safari 這邊已經下載的<b>圖片、音樂、影片</b>。</p>'
+      + '<p>不會動:你的<b>登入、存檔、英雄、創藝工坊作品</b>;主畫面版下載的東西也不會動。</p>'
+      + '<p style="color:#ffd28a">清掉之後,如果還用 Safari 玩,圖片和音樂要<b>重新下載</b>(會比較慢、吃網路)。</p>'
+      + '<div class="lxa2-btns"><button id="lxa2-back" type="button">先不要</button><button id="lxa2-go" type="button">確定清掉</button></div>';
+    document.getElementById('lxa2-back').onclick = function(){ paintMain(card); };
+    document.getElementById('lxa2-go').onclick = function(){
+      var b = document.getElementById('lxa2-go'); b.disabled = true; b.textContent = '⏳ 清除中…'; document.getElementById('lxa2-back').disabled = true;
+      clearAssets().then(function(r){ paintDone(card, r); }, function(){ paintDone(card, { n: 0, freed: -1, err: 'fail' }); });
+    };
+  }
+  function paintDone(card, r){
+    var msg;
+    if(r && r.err) msg = '這台平板沒辦法清除(可能不支援)。沒有刪掉任何東西。';
+    else if(!r.n) msg = 'Safari 這邊本來就沒有下載的素材,不用清。';
+    else msg = '清好了!刪掉 <b>' + r.n + '</b> 個素材檔' + (r.freed > 0 ? ',大約釋出 <b>' + mb(r.freed) + '</b>' : '') + '。' + (r.freed === 0 ? '<br><span style="color:#a9bbdc">(平板回報的空間數字要過一會兒才會更新。)</span>' : '');
+    card.innerHTML = '<h3>🧹 清除結果</h3><p style="text-align:center">' + msg + '</p><p style="text-align:center">登入和存檔都沒有動。以後請從主畫面的「小英雄」圖示進來。</p><div class="lxa2-btns"><button id="lxa2-ok" type="button">好</button></div>';
+    document.getElementById('lxa2-ok').onclick = close;
+  }
+  function show(){
+    if(document.getElementById('lxa2-ov') || !document.body) return false;
+    var st = document.getElementById('lxa2-css'); if(!st){ st = document.createElement('style'); st.id = 'lxa2-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var ov = document.createElement('div'); ov.id = 'lxa2-ov';
+    var card = document.createElement('div'); card.id = 'lxa2-card'; ov.appendChild(card);
+    document.body.appendChild(ov);
+    paintMain(card);
+    return true;
+  }
+  window._lxpsA2hsShow = show;   /* 測試/老師預覽用:直接叫出卡片(不看條件、不記今天) */
+  if(!isSafariTab()) return;
+  var okN = 0, t = setInterval(function(){
+    try{
+      if(seenToday()){ clearInterval(t); return; }
+      if(!atHome()){ okN = 0; return; }
+      if(++okN < 3) return;          /* 連續 3 次(約 6 秒)都停在首頁才跳,不搶剛登入那幾秒的其他視窗 */
+      clearInterval(t); markToday(); show();
+    }catch(_){}
+  }, 2000);
+})();
+</script>
 </body>
 </html>
