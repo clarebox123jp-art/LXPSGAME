@@ -14,6 +14,9 @@
  *         C 連得到但版本檔不對(抓不到版本檔但對照檔抓得到、格式壞、缺欄位)……我們或部署的錯
  *         D 版本確實比較舊,等學生按更新(正常)
  *         E 按了更新、重新載入後仍是舊版(快取或背景程式沒換掉)
+ *           ・細節 reload-swallowed = 按了更新但這一頁一直沒有換頁。12-14 Safari 案例後改成兩段:
+ *             第一段照各頁自己的更新流程(存檔、清程式快取);12 秒還沒換頁 ⇒ 第二段由這支檔案直接帶新網址換頁
+ *             (不等任何東西);再 12 秒仍在原頁才記 E,細節會帶「卡在哪一步」「第二段做了什麼」。
  *         F 檢查程式自己出錯(例外)……一定是我們的錯
  *         G 本機比伺服器新(推送途中版本檔還沒上去)……不擋,只記錄
  *     ・戰鬥/答題中(cfg.busy)不跳視窗,等回到首頁再擋。
@@ -271,7 +274,7 @@
     C: ['🛠️', '版本檢查沒有通過', '遊戲的版本資料讀不出來,這不是你的錯。<br>已經自動通知老師,請等一下再按「重試」。'],
     F: ['🛠️', '版本檢查沒有通過', '檢查程式出了問題,這不是你的錯。<br>已經自動通知老師,請等一下再按「重試」。'],
     D: ['🆕', '遊戲有新版本', '請按下面的按鈕更新,更新後才能繼續玩。'],
-    E: ['🔁', '還沒有更新成功', '剛剛按了更新,但這台裝置拿到的還是舊版。<br><span style="display:inline-block;text-align:left;margin-top:4px;">① 按「再試一次」 ② 還是不行:把這個分頁(或 App)整個關掉再重新打開 ③ 還是不行:按「回報給老師」</span>']
+    E: ['🔁', '還沒有更新成功', '剛剛按了更新,但這台裝置拿到的還是舊版。<br><span style="display:inline-block;text-align:left;margin-top:4px;">① 按「再試一次」<br>② 還是不行:把這個分頁(或 App)整個關掉,再重新打開遊戲<br>③ 還是不行:按「回報給老師」,先玩別的等老師處理</span>']
   };
   function el(id){ return document.getElementById(id); }
   function fmtT(t){ var d = new Date(t || now()); var p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
@@ -339,6 +342,35 @@
     el('lxvg-ov').style.display = 'flex';
   }
   function hide(){ var o = el('lxvg-ov'); if(o) o.style.display = 'none'; S.shownCode = ''; }
+  /* ── 第二段保險:不等任何東西,直接帶新網址換頁 ──
+     ① 先叫這一頁做換頁前的準備(cfg.beforeNav,例如「這次重整是自己按的、不要登出」的記號)
+     ② 把這一頁的背景程式(Service Worker)解除,最多等 1.5 秒 ⇒ 新頁直接跟伺服器拿,不經過可能卡住的背景程式;
+        素材快取不動,新頁開起來會自己重新登記背景程式
+     ③ location.replace(網址加時間參數,不吃瀏覽器快取);4 秒後還在原頁再用 location.href 推一次(不同路徑) */
+  var NAV = { replace: function(u){ location.replace(u); }, assign: function(u){ location.href = u; } };
+  function bustUrl(){
+    var p = (cfg && cfg.navParam) || '_vgr';
+    try{ var u = new URL(location.href); u.searchParams.set(p, String(now())); return u.toString(); }
+    catch(e){ var q = String(location.search || ''); return location.pathname + (q ? q + '&' : '?') + p + '=' + now(); }
+  }
+  function directNav(run){
+    var went = false;
+    var go = function(){
+      if(went || S.updRun !== run) return; went = true;
+      try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){}
+      try{ NAV.replace(bustUrl()); S.nav += '>replace'; }catch(e){ S.nav += '>replace-throw'; }
+      setTimeout(function(){ if(S.updRun !== run) return; try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){} try{ NAV.assign(bustUrl()); S.nav += '>href'; }catch(e){ S.nav += '>href-throw'; } }, 4000);
+    };
+    S.nav = (S.nav ? S.nav + '>' : '') + 'direct';
+    try{
+      var sw = navigator.serviceWorker;
+      if(sw && typeof sw.getRegistration === 'function'){
+        Promise.resolve(sw.getRegistration()).then(function(r){ if(r && typeof r.unregister === 'function'){ S.nav += '>unreg'; return r.unregister(); } }).then(go, go);
+      }
+      else go();
+    }catch(e){ go(); }
+    setTimeout(go, 1500);
+  }
   function onMain(e){
     try{ e.stopPropagation(); }catch(_){}
     var b = el('lxvg-main'); if(b.disabled) return;
@@ -349,11 +381,21 @@
       logRow(S.code, 'click-update#' + u.n);
       b.disabled = true; b.style.opacity = '0.7'; b.textContent = '⏳ 更新中…';
       S.updating = now();
-      try{ cfg.doUpdate(); }catch(_e){ try{ location.reload(); }catch(__){} }
-      setTimeout(function(){   /* 20 秒後還在這一頁 ⇒ 換頁被吞掉:算 E */
+      /* ★ 12-14 Safari「按了更新 20 秒沒換頁、連兩次 E reload-swallowed」:
+         各頁自己的更新流程(存檔→讀版本表→清程式快取→問背景程式)裡有幾步在 Safari 可能一直等不到結果,
+         換頁那一行就永遠跑不到。⇒ 這裡加第二段保險:時間到還在原頁,就不再等任何東西,直接帶新網址換頁。
+         只是換頁方式更硬,新頁照樣要通過版本檢查才放行;不寫存檔、不放行舊版。 */
+      var run = (S.updRun = (S.updRun | 0) + 1), wd = (u.n >= 2) ? 8000 : 12000;   /* 第二次以後(已經失敗過)少等一點 */
+      S.nav = '';
+      try{ cfg.doUpdate({ n: u.n, full: u.n >= 2 }); }catch(_e){ S.nav = 'doUpdate-throw'; }
+      setTimeout(function(){ if(S.updRun === run) directNav(run); }, S.nav ? 300 : wd);
+      setTimeout(function(){   /* 第二段也過了 12 秒還在這一頁 ⇒ 換頁真的被吞掉:算 E */
+        if(S.updRun !== run) return;
         if(!el('lxvg-ov') || el('lxvg-ov').style.display === 'none') return;
-        S.updating = 0; S.detail = 'reload-swallowed'; setCode('E', 'reload-swallowed'); logRow('E', 'swallowed'); show();
-      }, 20000);
+        var st = ''; try{ st = String(call(cfg.updStage, '') || ''); }catch(_s){}
+        var d = 'reload-swallowed' + (st ? ' st:' + st : '') + ' nav:' + (S.nav || '-');
+        S.updating = 0; setCode('E', d); logRow('E', 'swallowed'); show();
+      }, wd + 12000);
       return;
     }
     b.disabled = true; b.style.opacity = '0.7'; b.textContent = '⏳ 檢查中…';
@@ -448,5 +490,5 @@
 
   window.LXVG = { _v: 1, init: init, initPage: initPage, check: check, pass: pass, guard: guard, blocksSave: blocksSave, state: state, verCmp: verCmp, flush: flush,
     log: function(){ return jget('lxvg_log', []); }, devId: devId, devType: devType,
-    _test: { S: S, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
+    _test: { S: S, NAV: NAV, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
 })();
