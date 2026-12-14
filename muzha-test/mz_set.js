@@ -26,7 +26,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
  w.innerHTML='<div class="mzs-p" role="dialog" aria-label="控制選單"><h3>⚙️ 控制選單</h3><div class="mzs-n"></div>'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')
-  +'<div class="mzs-g">'+['snd','voiceOff','fxOff','lite','fs'].concat(host.autoFs?['autoFs']:[]).map(function(k){return '<button type="button" data-k="'+k+'"></button>'}).join('')+'<button type="button" class="mzs-x">✔ 關閉</button></div></div>';
+  +'<div class="mzs-g">'+['snd','voiceOff','fxOff','lite'].concat(['sMsg','sDmg','sHeal'].filter(function(k){try{return host.get(k)!=null}catch(e){return false}}),['fs'],host.autoFs?['autoFs']:[]).map(function(k){return '<button type="button" data-k="'+k+'"></button>'}).join('')+'<button type="button" class="mzs-x">✔ 關閉</button></div></div>';
  D.body.appendChild(w);
  var LT={auto:'自動',on:'開',off:'關'};
  function g(k){try{return host.get(k)}catch(e){return null}}
@@ -36,6 +36,8 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   var b=btn('snd');b.innerHTML='🔈 全部聲音：'+(snd?'開':'關');b.classList.toggle('on',snd);
   var vo=!!g('voiceOff');b=btn('voiceOff');b.innerHTML='🗣️ 爆發語音：'+(vo?'關':'開')+'<small>關掉時台詞字幕也不顯示</small>';b.classList.toggle('on',!vo);
   var fo=!!g('fxOff');b=btn('fxOff');b.innerHTML='🎬 爆發特寫動畫：'+(fo?'關':'開');b.classList.toggle('on',!fo);
+  /* 老師 12-14：迷宮設定新增 戰鬥文字訊息／傷害值／治療值 三個開關(只有迷宮那一頁有，茶館和大廳沒有這三顆) */
+  [['sMsg','💬 戰鬥文字訊息','狀態名、招式名、格擋閃避免疫等飄字；重要提示照常顯示'],['sDmg','💥 傷害值',''],['sHeal','💚 治療值','']].forEach(function(a){var x=btn(a[0]);if(!x)return;var on=!!g(a[0]);x.innerHTML=a[1]+'：'+(on?'開':'關')+(a[2]?'<small>'+a[2]+'</small>':'');x.classList.toggle('on',on)});
   var lt=g('lite')||'auto';b=btn('lite');b.innerHTML='🚀 流暢模式：'+(LT[lt]||'自動')+'<small>開了特效變少，比較不會卡</small>';b.classList.toggle('on',lt==='on');
   var f={ok:false,on:false};try{f=host.fs()||f}catch(e){}b=btn('fs');b.innerHTML=f.ok?('⛶ 全螢幕：'+(f.on?'開<small>點一下離開</small>':'關<small>點一下放大</small>')):'⛶ 全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',!!f.on);b.classList.toggle('no',!f.ok);
   b=btn('autoFs');if(b){var au=autoGet();b.innerHTML=f.ok?('🚪 進入時自動全螢幕：'+(au?'開':'關')+'<small>按「進入大廳」「開始冒險」時放大</small>'):'🚪 進入時自動全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',au&&f.ok);b.classList.toggle('no',!f.ok)}}
@@ -46,7 +48,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
   if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
-  if(k==='snd')set('snd',g('snd')===false);else if(k==='voiceOff'||k==='fxOff')set(k,!g(k));
+  if(k==='snd')set('snd',g('snd')===false);else if(k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));
   else if(k==='lite'){var o=['auto','on','off'],c=o.indexOf(g('lite')||'auto');set('lite',o[(c+1)%3])}
   else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}
   else if(k==='autoFs'){if(fs().ok){autoSet(!autoGet());draw()}}});

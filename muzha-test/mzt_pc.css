@@ -50,6 +50,13 @@
 #form .fs b{font-size:1.1em}
 #form .fs em,#form .fs small{font-size:var(--ps)}
 #form .fs p{font-size:1em;line-height:1.45;margin:.2em 0 0}
+/* 老師 12-14：招式四格 2×2——格內的字跟著格子一起縮(fmFit 的 --sz)，四格都要完整在卡片裡 */
+#form .fm-skg .fs{padding:.3em .45em;gap:.4em}
+#form .fm-skg .fs b{font-size:1.05em}
+#form .fm-skg .fs em,#form .fm-skg .fs small{font-size:.8em}
+#form .fm-skg .fs p{font-size:.95em;line-height:1.28;margin:.1em 0 0}
+#form .fm-focus .fm-skh{display:none}#form .fm-focus .fm-sk{padding-top:.3em}#form .fm-focus .fm-line{margin:.15em 0 .3em}#form .fm-focus .fm-st{margin-bottom:.3em}   /* 省下「迷宮裡的招式」標題那一行，讓四格的字可以大一點 */
+#form .fm-skg .fs .fi{flex:0 0 1.8em;height:1.8em;font-size:1em}
 #form .fm-btns{margin-top:.7em;gap:.6em}
 #form .fm-btns button{font-size:1.1em;min-height:2.7em}
 #form .fm-focus button,#form .fm-focus p{font-size:1em}
@@ -71,7 +78,7 @@
 #mbox:has(.pl) .plL{min-height:0;overflow-y:auto;padding:2px 8px 12px 2px}
 #mbox:has(.pl) h2{font-size:calc(var(--pf)*1.55);padding:12px 40px 13px!important;margin-bottom:14px!important}
 #mbox:has(.pl) .tmstrip{font-size:calc(var(--pf)*1.05);gap:12px;padding:10px 14px;margin:8px 0 6px}
-#mbox:has(.pl) .tmf{width:4.6em;height:auto}#mbox:has(.pl) .tmf u{font-size:.62em}#mbox:has(.pl) .tmf em{font-size:.56em}#mbox:has(.pl) .tmstrip .mb{font-size:var(--pf)}
+#mbox:has(.pl) .tmf{width:4.6em;height:auto}#mbox:has(.pl) .tmf canvas.tmw{height:auto;aspect-ratio:1}#mbox:has(.pl) .tmf u{font-size:.62em}#mbox:has(.pl) .tmf em{font-size:.56em}#mbox:has(.pl) .tmstrip .mb{font-size:var(--pf)}
 #mbox:has(.pl) .mb{font-size:calc(var(--pf)*1.05);min-height:3em;padding:.5em .9em}
 #mbox:has(.pl) .plh{font-size:calc(var(--pf)*1.08);margin:.8em 0 .4em}
 #mbox:has(.pl) .ch{gap:10px;margin-top:8px}
