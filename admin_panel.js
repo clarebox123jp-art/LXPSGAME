@@ -1825,6 +1825,19 @@ async function _showAdminStatsPanelImpl(){
             上面「開放給學生」勾起來時,以正式版為準(這格不影響)。
           </div>
         </div>
+        <!-- ★ 12-14 老師:「現在先把試玩關做到正式版主遊戲的關卡入口內。開放讓玩家體驗遊玩。目前體驗版先完全不發獎勵。」「主遊戲也連接試玩版的gm選單。」存 gameConfig/stageGates.muzhaTestOff(true=關) -->
+        <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(40,50,100,0.55);border:1px solid rgba(170,190,255,0.6);">
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+            <input type="checkbox" id="_admin-muzha-test" style="width:20px;height:20px;cursor:pointer;">
+            <span style="flex:1;font-size:16px;font-weight:800;color:#eee;">🧪 新版迷宮「體驗版」入口開放給學生(完全不發獎勵)</span>
+            <span id="_admin-muzha-test-state" style="font-size:14px;font-weight:900;color:#ffcc88;">讀取中...</span>
+          </label>
+          <div style="font-size:13px;color:#ccd;line-height:1.6;margin-top:6px;">
+            預設是<b>開放</b>。勾著 = 學生在冒險首頁「木柵秘林迷宮」看得到入口(標「🧪 體驗版・不發獎勵」),進去前會先跳說明。<br>
+            體驗版就是獨立試玩版那一套(同一份檔案),<b>不寫學生的正式存檔</b>,拿到的東西全部不發;進度只存在那台裝置。
+          </div>
+          <button type="button" id="_admin-muzha-test-gm" style="margin-top:8px;padding:8px 16px;border-radius:8px;border:2px solid rgba(255,190,140,0.85);background:rgba(120,60,30,0.75);color:#ffe9dc;font-size:15px;font-weight:800;cursor:pointer;">🛠 開啟迷宮試玩版 GM 選單(另開分頁)</button>
+        </div>
       </div>
 
       <!-- ★ v4.21.0 — 寵物系統開關(由寵物小屋內移來:騰出小屋槽位空間,改在此後台一鍵切換全體開放/暫時關閉) -->
@@ -9876,6 +9889,38 @@ async function _showAdminStatsPanelImpl(){
         st.style.color = '#aaa'; st.textContent = '設定中...';
         let ok = false;
         try{ ok = (typeof window._fbSetMuzhaOpen === 'function') ? !!(await window._fbSetMuzhaOpen(want)) : false; }catch(_){ ok = false; }
+        cb.disabled = false;
+        if(!ok){ cb.checked = !want; st.style.color = '#ff6666'; st.textContent = '❌ 設定失敗,請稍後再試'; return; }
+        _show();
+      });
+    })();
+    // ★ 12-14 新版迷宮「體驗版」入口(muzha-test;預設開放,取消勾選=關掉)＋試玩版 GM 選單連結
+    (function _initMuzhaTest(){
+      const cb = document.getElementById('_admin-muzha-test');
+      const st = document.getElementById('_admin-muzha-test-state');
+      const gm = document.getElementById('_admin-muzha-test-gm');
+      if(gm) gm.addEventListener('click', function(){ try{ if(typeof window._mzTestGm === 'function') window._mzTestGm(); }catch(_){} });
+      if(!cb || !st) return;
+      function _show(){
+        if(window._muzhaTestKnown !== true){ cb.checked = false; cb.disabled = true; st.style.color = '#ffcc88'; st.textContent = '還沒讀到設定,請按重新讀取'; return; }
+        cb.disabled = false;
+        const on = (window._muzhaTestOff !== true);
+        cb.checked = on;
+        st.style.color = on ? '#8fffb0' : '#ffcc88';
+        st.textContent = on ? '🟢 學生可以體驗' : '⚪ 已關閉';
+      }
+      setTimeout(_show, 1300);
+      reloadBtn.addEventListener('click', function(){ setTimeout(_show, 1300); });
+      cb.addEventListener('change', async function(){
+        const want = !!cb.checked;
+        const msg = want
+          ? '確定要開放新版迷宮「體驗版」入口給全校學生嗎?\n\n學生在冒險首頁「木柵秘林迷宮」會看到入口(標「體驗版・不發獎勵」)。體驗版拿到的東西全部不發,也不寫學生的正式存檔。'
+          : '確定要關掉新版迷宮「體驗版」入口嗎?\n\n學生的入口會消失(除非原本的迷宮有開放)。';
+        if(!(await window._lxpsConfirm(msg))){ cb.checked = !want; return; }
+        cb.disabled = true;
+        st.style.color = '#aaa'; st.textContent = '設定中...';
+        let ok = false;
+        try{ ok = (typeof window._fbSetMuzhaTestOff === 'function') ? !!(await window._fbSetMuzhaTestOff(!want)) : false; }catch(_){ ok = false; }
         cb.disabled = false;
         if(!ok){ cb.checked = !want; st.style.color = '#ff6666'; st.textContent = '❌ 設定失敗,請稍後再試'; return; }
         _show();

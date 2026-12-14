@@ -80649,6 +80649,7 @@ window._fbLoadStageGates = function(){
         window._stageGateRetry = 0;
         window._muzhaOpen = (d.muzhaOpen === true);   // ★ v5.594.0 木柵秘林迷宮對學生開放(fail-closed:沒有這欄=不開放)
         window._muzhaTrial = (d.muzhaTrial === true);   // ★ v5.636.0 木柵秘林迷宮試玩體驗版(學生可玩、獎勵一律不發放;fail-closed)
+        window._muzhaTestOff = (d.muzhaTestOff === true); window._muzhaTestKnown = true;   // ★ 12-14 迷宮「體驗版」(muzha-test)入口:預設開放,GM 勾關閉才關;讀到閘門之前不顯示
         try{ if(typeof window._mzRefreshEntry === 'function') window._mzRefreshEntry(); }catch(_){}
       }catch(_){ window._stageGates = null; }
       try{ if(typeof window._applyStageGateUi === 'function') window._applyStageGateUi(); }catch(_){}
