@@ -54,10 +54,10 @@ function stats(k){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)});
    兩個不同顏色的區塊：橘色＝基礎數值(已經配的點數)，綠色＝再加上裝備和至寶提升的(血量→體魄、攻擊→力量、特技→智慧、速度→敏捷，1 點換 1 點)。
    pre＝圖鑑配點頁按 ＋ 預覽時多加的點數(畫成虛線)。 */
 var R4=[['vit','🛡 體魄'],['str','💪 力量'],['agi','🪶 敏捷'],['wis','📘 智慧']],R4MAX=99;
-function radar4(k,pre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)}),G={vit:b.hp,str:b.atk,wis:b.sp,agi:b.spd},cx=150,cy=132,r=92,h='',pv=0;
+function radar4(k,pre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)}),G={vit:b.hp,str:b.atk,wis:b.sp,agi:b.spd},cx=150,cy=124,r=74,h='',pv=0;   /* ★ 12-14 老師：四個數值放大(中文在上、數值在下)，圖本身縮一點把位置讓給字，整張大小不變 */
   var base={},tot={},prv={},bas={},B0=A.atBase?A.atBase(k):{};R4.forEach(function(x){var f=x[0];bas[f]=Math.max(0,Math.min(R4MAX,+B0[f]||0));base[f]=Math.max(0,Math.min(R4MAX,bas[f]+(+Q.p[f]||0)));tot[f]=Math.max(0,Math.min(R4MAX,base[f]+Math.max(0,Math.round(+G[f]||0))));var a=(pre&&+pre[f])||0;pv+=a;prv[f]=Math.max(0,Math.min(R4MAX,tot[f]+a))});
   var pt=function(i,v){var a=-Math.PI/2+i*Math.PI/2;return [(cx+Math.cos(a)*r*v),(cy+Math.sin(a)*r*v)]},ps=function(i,v){var q=pt(i,v);return q[0].toFixed(1)+','+q[1].toFixed(1)},nv=function(o,f){return Math.max(.035,o[f]/R4MAX)},poly=function(o){return R4.map(function(x,i){return ps(i,nv(o,x[0]))}).join(' ')};
-  h='<svg viewBox="0 0 300 264" width="100%" style="max-width:300px" class="r4">';
+  h='<svg viewBox="0 0 300 250" width="100%" style="max-width:300px" class="r4">';
   for(var n=10;n>=1;n--)h+='<polygon points="'+R4.map(function(x,i){return ps(i,n/10)}).join(' ')+'" fill="'+(n===10?'#fffaf0':'none')+'" stroke="'+(n===10||n===5?'#c9a85a':'#ead9ae')+'" stroke-width="'+(n===10?2:n===5?1.4:1)+'"/>';
   R4.forEach(function(x,i){h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ps(i,1).split(',')[0]+'" y2="'+ps(i,1).split(',')[1]+'" stroke="#c9a85a" stroke-width="1.5"/>';
     for(var n=1;n<=10;n++){var q=pt(i,n/10),d=n===10||n===5?4:2.5;h+=(i%2===0)?'<line x1="'+(q[0]-d)+'" y1="'+q[1]+'" x2="'+(q[0]+d)+'" y2="'+q[1]+'" stroke="#a8843a" stroke-width="1.2"/>':'<line x1="'+q[0]+'" y1="'+(q[1]-d)+'" x2="'+q[0]+'" y2="'+(q[1]+d)+'" stroke="#a8843a" stroke-width="1.2"/>'}});
@@ -66,9 +66,9 @@ function radar4(k,pre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:worn(k),tre:treOf(k)}
   h+='<polygon class="r4b" points="'+poly(base)+'" fill="rgba(240,120,50,.62)" stroke="#c8501e" stroke-width="2.5" stroke-linejoin="round"/>';
   h+='<polygon class="r4a" points="'+poly(bas)+'" fill="rgba(70,140,230,.6)" stroke="#2a6fc0" stroke-width="2.5" stroke-linejoin="round"/>';
   R4.forEach(function(x,i){var f=x[0],q=pt(i,nv(tot,f)),q0=pt(i,nv(base,f));if(tot[f]>base[f])h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.5" fill="#2e8b4a" stroke="#fff" stroke-width="1.5"/>';h+='<circle cx="'+q0[0].toFixed(1)+'" cy="'+q0[1].toFixed(1)+'" r="4.5" fill="#c8501e" stroke="#fff" stroke-width="1.5"/>'});
-  var LP=[[cx,14,'middle'],[298,cy-12,'end'],[cx,250,'middle'],[2,cy-12,'start']];
-  R4.forEach(function(x,i){var f=x[0],g=tot[f]-base[f],a=prv[f]-tot[f];h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="14" font-weight="900" fill="#5a3a08">'+x[1]+'</text>'
-    +'<text x="'+LP[i][0]+'" y="'+(LP[i][1]+(i===2?-16:16))+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900"><tspan fill="#2a6fc0">'+bas[f]+'</tspan><tspan fill="#c8501e" class="r4v" data-f="'+f+'" data-b="'+base[f]+'" data-g="'+g+'">＋'+(base[f]-bas[f])+'</tspan>'+(g?'<tspan fill="#2e8b4a"> +'+g+'</tspan>':'')+(a?'<tspan fill="#c8780a"> →'+prv[f]+'</tspan>':'')+'</text>'});
+  var LP=[[cx,18,'middle'],[298,cy-30,'end'],[cx,222,'middle'],[2,cy-30,'start']],HALO=' stroke="#fffaf0" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
+  R4.forEach(function(x,i){var f=x[0],g=tot[f]-base[f],a=prv[f]-tot[f];h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="18" font-weight="900" fill="#5a3a08"'+HALO+'>'+x[1]+'</text>'
+    +'<text x="'+LP[i][0]+'" y="'+(LP[i][1]+22)+'" text-anchor="'+LP[i][2]+'" font-size="20" font-weight="900"'+HALO+'><tspan fill="#2a6fc0">'+bas[f]+'</tspan><tspan fill="#c8501e" class="r4v" data-f="'+f+'" data-b="'+base[f]+'" data-g="'+g+'">＋'+(base[f]-bas[f])+'</tspan>'+(g?'<tspan fill="#2e8b4a"> +'+g+'</tspan>':'')+(a?'<tspan fill="#c8780a"> →'+prv[f]+'</tspan>':'')+'</text>'});
   return h+'</svg>'}
 function radarHtml(k,pre){if(!api())return '';try{return radar4(k,pre)}catch(e){return ''}}
 var R4NOTE='<small><b style="color:#2a6fc0">■</b> 基本　<b style="color:#c8501e">■</b> 配點　<b style="color:#2e8b4a">■</b> 裝備、至寶<br>每條線分 10 格，99 到頂</small>';
@@ -78,7 +78,7 @@ function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w
    +row('🛡 受到傷害','-'+p(b.dr))+row('💥 所有傷害','+'+p(b.allDmg))+row('🗡 普攻傷害','+'+p(b.naDmg))+row('📗 技能傷害','+'+p(b.skDmg),A.sklLv(k)>1?'含技能 Lv.'+A.sklLv(k):'')
    +row('🎯 暴擊率','+'+p(b.crit))+row('🍃 閃避率','+'+p(b.dodge))+row('💗 每 10 秒回血',p(b.regenPct))+row('🔰 開場護盾',b.openShield?Math.round(b.openShield*4):0)
    +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
-   +row('⭐ 幻境等級','Lv.'+A.mzHLv(k),'',1)+'</div></div>'}
+   +'</div></div>'}   /* ★ 12-14 老師：幻境等級不用顯示 */
 function fltHtml(){return '<div class="flt"><button data-s=""'+(sl?'':' class="on"')+'>全部部位</button>'+A.EQ_SL.map(function(s){return '<button data-s="'+s[0]+'"'+(sl===s[0]?' class="on"':'')+'>'+s[2]+' '+s[1]+'</button>'}).join('')+'</div>'}
 function gRow(q,who,btn){return '<div class="gr" style="border-color:'+A.esc(q.color||'#ecd9a8')+'">'+A.gearIco(q,40)+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n)+'</b><em>'+A.esc(q.slotN||'')+(who?'　'+A.esc(who):'')+'</em><small>'+A.gearTxtM(q).map(A.esc).join('、')+'</small></div>'+btn+'</div>'}
 function bagPane(k){var i=ti(k);if(!inRun())return '<p class="nt">🎒 背包是「這一局探險」撿到的裝備。<br>現在不在探險中，請切到「🏠 倉庫」換裝；探險中再回來這裡，就能穿上剛撿到的裝備。</p>';
