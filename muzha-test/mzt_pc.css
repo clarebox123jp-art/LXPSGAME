@@ -27,6 +27,8 @@
 #form .fm-right{padding:10px 16px 12px 12px;gap:10px}
 #form .fm-focus{font-size:var(--pf)!important;overflow-y:auto!important;padding:14px 16px;column-gap:16px;align-content:start}
 #form .fm-illus{position:sticky;top:0;height:auto;aspect-ratio:.78;align-self:start}
+/* 老師 12-14：隊長／離開隊伍 兩顆按鈕搬到大圖正下方，跟大圖一起固定在左欄 */
+#form .fm-lc{position:sticky;top:0;align-self:start}#form .fm-lc .fm-illus{position:static;flex:none;width:100%}
 #form .fm-nm small{font-size:max(16px,.56em)}
 #form .fm-line{font-size:1em;margin:.3em 0 .5em}
 #form .fm-st{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em;margin-bottom:.5em}
@@ -69,21 +71,21 @@
 #mbox:has(.pl) .plL{min-height:0;overflow-y:auto;padding:2px 8px 12px 2px}
 #mbox:has(.pl) h2{font-size:calc(var(--pf)*1.55);padding:12px 40px 13px!important;margin-bottom:14px!important}
 #mbox:has(.pl) .tmstrip{font-size:calc(var(--pf)*1.05);gap:12px;padding:10px 14px;margin:8px 0 6px}
-#mbox:has(.pl) .tmf{width:3.6em;height:3.6em}
+#mbox:has(.pl) .tmf{width:4.6em;height:auto}#mbox:has(.pl) .tmf u{font-size:.62em}#mbox:has(.pl) .tmf em{font-size:.56em}#mbox:has(.pl) .tmstrip .mb{font-size:var(--pf)}
 #mbox:has(.pl) .mb{font-size:calc(var(--pf)*1.05);min-height:3em;padding:.5em .9em}
 #mbox:has(.pl) .plh{font-size:calc(var(--pf)*1.08);margin:.8em 0 .4em}
 #mbox:has(.pl) .ch{gap:10px;margin-top:8px}
-#mbox:has(.pl) .ch button{font-size:calc(var(--pf)*1.12);min-height:3em;padding:.55em .9em;line-height:1.4}
+#mbox:has(.pl) .ch button{font-size:calc(var(--pf)*1.28);min-height:3em;padding:.55em .9em;line-height:1.4}
 #mbox:has(.pl) .ch button small{font-size:var(--ps)}
 #mbox:has(.pl) .sdi{width:1.6em;height:1.6em}
 #mbox:has(.pl) #pTree{grid-template-columns:repeat(var(--tc),minmax(0,1fr));gap:10px}
 #mbox:has(.pl) #pSub{grid-template-columns:repeat(var(--sc),minmax(0,1fr));gap:10px}
 #mbox:has(.pl) #pPuz,#mbox:has(.pl) #pRew{gap:10px}
-#mbox:has(.pl) .subj button{font-size:calc(var(--pf)*1.05);min-height:3.1em;padding:.4em .3em;line-height:1.3;white-space:nowrap}
+#mbox:has(.pl) .subj button{font-size:calc(var(--pf)*1.28);min-height:2.6em;padding:.3em .3em;line-height:1.25;white-space:normal}
 #mbox:has(.pl) #pTree button small{font-size:var(--ps);display:block}
-#mbox:has(.pl) #codeIn{font-size:var(--pf)!important;min-height:3em!important;flex:1 1 100%!important;padding:0 14px!important;min-width:0;box-sizing:border-box}
+#mbox:has(.pl) #codeIn{font-size:var(--pf)!important;min-height:3em!important;flex:1.4 1 0!important;padding:0 14px!important;min-width:0;box-sizing:border-box}
 #mbox:has(.pl) #codeIn::placeholder{font-size:var(--ps)}
-#mbox:has(.pl) #codeB{flex:1 1 100%}
+#mbox:has(.pl) #codeB{flex:1 1 0}
 #mbox:has(.pl) .plL p[style]{font-size:var(--ps)!important}
 #mbox:has(.pl) .plR{position:static;padding-top:0;display:flex;flex-direction:column;min-height:0}
 #mbox:has(.pl) .plR .scene{flex:1 1 0;min-height:13vh;aspect-ratio:auto}
@@ -96,15 +98,15 @@
 #mbox:has(.pl) .mlist{font-size:var(--pf);padding:10px 12px}
 #mbox:has(.pl) .mlist small{font-size:var(--ps)}
 #mbox:has(.pl) .mlg{gap:8px;margin-top:8px;grid-template-columns:repeat(var(--mc,3),minmax(0,1fr))}
-#mbox:has(.pl) .mc{padding:4px 3px 6px;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-end}
-#mbox:has(.pl) .mc i{width:clamp(48px,3.4vw,68px);height:clamp(48px,3.4vw,68px)}
-#mbox:has(.pl) .mc.q i{line-height:clamp(48px,3.4vw,68px);font-size:calc(var(--pf)*1.7)}
-#mbox:has(.pl) .mc b{font-size:var(--ps);white-space:normal;overflow:visible;text-overflow:clip}
-#mbox:has(.pl) .mc small{font-size:16px;white-space:nowrap;overflow:visible;letter-spacing:-.3px}
+#mbox:has(.pl) .mc{padding:4px 3px 6px;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+#mbox:has(.pl) .mc i{width:var(--mi,clamp(48px,3.4vw,68px));height:var(--mi,clamp(48px,3.4vw,68px))}
+#mbox:has(.pl) .mc.q i{line-height:var(--mi,clamp(48px,3.4vw,68px));font-size:calc(var(--mi,60px)*.6)}
+#mbox:has(.pl) .mc b{font-size:var(--pf);white-space:normal;overflow:visible;text-overflow:clip}
+#mbox:has(.pl) .mc small{font-size:var(--ps);white-space:nowrap;overflow:visible;letter-spacing:-.3px}
 #mbox:has(.pl) .mc em{position:static;align-self:center;font-size:16px;padding:0 8px;margin-bottom:2px}
-#mbox:has(.pl) .plR .row{flex:none;margin-top:12px;gap:12px}
+#mbox:has(.pl) .plR .row{flex:none;margin-top:12px;gap:12px;flex-wrap:nowrap}#mbox:has(.pl) .plR .row .mb{white-space:nowrap;flex:1 1 auto;padding:.4em .6em}#mbox:has(.pl) .prev1{font-size:calc(var(--pf)*1.1);padding:.4em .8em}
 #mbox:has(.pl) .plR .row .mb{font-size:calc(var(--pf)*1.15);min-height:3.2em}
-#mbox:has(.pl) .plR .row #tH{flex:1.6 1 200px}
+#mbox:has(.pl) .plR .row #tH{flex:1.2 1 auto}
 #mbox:has(.pl) .plR .row .mb.pri{white-space:nowrap;flex:1.2 0 auto;font-size:calc(var(--pf)*1.35)}
 #mbox:has(.pl) .plR>p{flex:none;font-size:var(--ps)!important;margin:8px 0 0!important;line-height:1.4}
 }
@@ -117,8 +119,5 @@
 /* 很寬的螢幕：左邊選項排成兩欄(一頁看完)、魔物一排 4 隻 */
 @media (min-width:1700px) and (min-height:600px){:root{--mc:4;--mw:1.45fr;--tc:3;--sc:3}
 #mbox:has(.pl) .pl{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-#mbox:has(.pl) .plL{column-count:2;column-gap:clamp(18px,1.6vw,34px)}
-#mbox:has(.pl) .plL h2{column-span:all}
-#mbox:has(.pl) .plL .plh{break-after:avoid;margin-top:0;padding-top:.7em}
-#mbox:has(.pl) .plL .ch,#mbox:has(.pl) .plL .subj,#mbox:has(.pl) .plL .row,#mbox:has(.pl) .plL .tmstrip,#mbox:has(.pl) .plL button{break-inside:avoid}
+/* ★ 老師 12-14「左下太多空白了。整體放大文字和圖片盡量填滿」：左邊不再分兩欄(分兩欄後下面會空一大片)，改成一欄撐滿整個高度(game.html 的 #mbox.plfull 規則)，按鈕和字放大 */
 #mbox:has(.pl) .plL .tmstrip{margin-top:0}}

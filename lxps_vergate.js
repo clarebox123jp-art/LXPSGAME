@@ -232,7 +232,7 @@
         /* ★ 12-14(老師裁定)主畫面 App 從背景叫回來的那一刻,網路常常還沒接上,第一次查一定失敗 ⇒ 一閃而過的「連不到伺服器」。
            從背景回來(visible / bfcache / online)觸發的檢查:第一次連不上先等 2 秒再查一次,仍然失敗才算 B。
            等的這 2 秒不放行任何東西(狀態維持原樣,入口照樣要等檢查結果)。 */
-        var resume = /^(visible|bfcache|online)$/.test(String(why || '')), again = false;
+        var resume = /^(visible|bfcache|online|wake)$/.test(String(why || '')), again = false;
         var onVer = function(r, second){
           if(!r.ok && resume && !again && /^(timeout|net)/.test(String(r.why))){
             again = true;
@@ -430,15 +430,48 @@
     el('lxvg-msg').innerHTML = T[2] + (c === 'D' && call(cfg.loggedIn, false) ? '<br>會先幫你存檔,不用重新登入。' : '')
       + ((c === 'E' && (ST.bad || LS_BAD)) ? '<br><span style="color:#ffb199;">⚠ 這台平板的儲存空間可能滿了,請告訴老師。</span>' : '');
     var b = el('lxvg-main'); b.style.display = ''; b.disabled = false; b.style.opacity = '1';
-    b.textContent = (c === 'D') ? '🔄 按這裡更新' : (c === 'E') ? '🔄 再試一次' : '🔁 重試';
+    if(!(c === 'D' && S.autoT)) b.textContent = (c === 'D') ? '🔄 按這裡更新' : (c === 'E') ? '🔄 再試一次' : '🔁 重試';
     el('lxvg-rep').style.display = (c === 'E' || c === 'C' || c === 'F' || S.nFail >= 3) ? '' : 'none';
     el('lxvg-rep').disabled = false; el('lxvg-rep').textContent = '📨 回報給老師';
     el('lxvg-gm').style.display = call(cfg.isAdmin, false) ? '' : 'none';
     el('lxvg-auto').textContent = (c === 'D' || c === 'E') ? '已下載的圖片、音樂都會保留' : '每 10 秒會自動再查一次';
     el('lxvg-code').textContent = codeLine();
     el('lxvg-ov').style.display = 'flex';
+    autoUpdArm();
   }
-  function hide(){ var o = el('lxvg-ov'); if(o) o.style.display = 'none'; S.shownCode = ''; }
+  /* ★ 主畫面常停在舊版(老師 12-14「主畫面常常沒有更新到最新版導致登入困難」)— 發現舊版(代碼 D)時不再只等學生按鈕:
+     主畫面 App、或這一頁沒有人登入(沒有進度可丟)⇒ 倒數 5 秒自動開始更新(畫面看得到倒數,也可以自己先按)。
+     只自動一次:10 分鐘內已經試過更新(不管自動或手動)就不再自動,回到原本的按鈕/代碼 E 流程,不會無限重整。
+     走的是同一個 onMain(先存檔→各頁自己的更新→第二段直接換頁),新頁照樣要通過版本檢查;不放行舊版、不略過檢查。 */
+  function autoUpdOk(armed){
+    try{
+      S.autoWhy = '';
+      if(!cfg || cfg.noAutoUpdate || S.code !== 'D' || S.updating){ S.autoWhy = 'state'; return false; }
+      if(!armed && call(cfg.busy, false)){ S.autoWhy = 'busy'; return false; }   /* 只在開始倒數那一刻看忙不忙(戰鬥/答題中本來就不會跳這個視窗);倒數中才冒出來的小視窗被本視窗蓋住、學生也按不到,不算 */
+      if(!(isPwa() || !call(cfg.loggedIn, false))){ S.autoWhy = 'tab-loggedin'; return false; }
+      var u = updRec(); if(u && u.t && (now() - u.t) < 10 * 60 * 1000){ S.autoWhy = 'tried'; return false; }
+      return true;
+    }catch(e){ S.autoWhy = 'err:' + String((e && e.message) || e).slice(0, 40); return false; }
+  }
+  function autoUpdStop(){ if(S.autoT){ clearInterval(S.autoT); S.autoT = null; } S.autoLeft = 0; }
+  function autoUpdArm(){
+    if(S.autoT) return;
+    if(!autoUpdOk()) return;
+    S.autoLeft = 5;
+    var paint = function(){ try{ var b = el('lxvg-main'); if(b && !b.disabled) b.textContent = '🔄 更新(' + S.autoLeft + ' 秒後自動開始)'; }catch(e){} };
+    paint();
+    S.autoT = setInterval(function(){
+      var o = el('lxvg-ov');
+      if(!o || o.style.display === 'none' || S.code !== 'D' || document.hidden){ autoUpdStop(); if(S.code === 'D' && o && o.style.display !== 'none'){ try{ el('lxvg-main').textContent = '🔄 按這裡更新'; }catch(e){} } return; }
+      S.autoLeft--;
+      if(S.autoLeft > 0){ paint(); return; }
+      autoUpdStop();
+      if(!autoUpdOk(true)){ try{ el('lxvg-main').textContent = '🔄 按這裡更新'; }catch(e){} return; }
+      logRow('D', 'auto-update');
+      onMain(null);
+    }, 1000);
+  }
+  function hide(){ autoUpdStop(); var o = el('lxvg-ov'); if(o) o.style.display = 'none'; S.shownCode = ''; }
   /* ── 第二段保險:不等任何東西,直接帶新網址換頁 ──
      ① 先叫這一頁做換頁前的準備(cfg.beforeNav,例如「這次重整是自己按的、不要登出」的記號)
      ② 把這一頁的背景程式(Service Worker)解除,最多等 1.5 秒 ⇒ 新頁直接跟伺服器拿,不經過可能卡住的背景程式;
@@ -472,6 +505,7 @@
   function onMain(e){
     try{ e.stopPropagation(); }catch(_){}
     var b = el('lxvg-main'); if(b.disabled) return;
+    autoUpdStop();
     if(S.code === 'D' || S.code === 'E'){
       var u = updRec() || { n: 0 };
       u = { t: now(), n: (u.n | 0) + 1, from: S.local, want: S.server, pageT: PAGE_T };
@@ -563,7 +597,7 @@
     }catch(e){}
   }
 
-  function state(){ return { code: S.code, local: S.local, server: S.server, okAt: S.okAt, lastAt: S.lastAt, ms: S.ms, detail: S.detail, off: gateOff(), bypass: bypassed(), pass: pass(), blocksSave: blocksSave(), shown: !!(el('lxvg-ov') && el('lxvg-ov').style.display !== 'none') }; }
+  function state(){ return { code: S.code, local: S.local, server: S.server, okAt: S.okAt, lastAt: S.lastAt, ms: S.ms, detail: S.detail, off: gateOff(), bypass: bypassed(), pass: pass(), blocksSave: blocksSave(), autoWhy: S.autoWhy || '', shown: !!(el('lxvg-ov') && el('lxvg-ov').style.display !== 'none') }; }
 
   function init(c){
     if(cfg || !c || !c.verUrl || typeof c.compare !== 'function' || typeof c.doUpdate !== 'function') return false;
@@ -577,6 +611,10 @@
         var inNow = call(cfg.loggedIn, false) === true;
         if(inNow && !wasIn){ lsDel('lxvg_flush_at'); flush(false); killStale(); }
         wasIn = inNow;
+        /* ★ 主畫面常停在舊版(12-14):主畫面 App 從背景叫回來時,iPad 不一定會通知「畫面回來了」(這一頁只是被凍住再解凍)。
+           計時器每 3 秒跑一次,中間隔了 10 秒以上 = 剛被凍住過 ⇒ 當成「叫回來」立刻重查版本(查不到照樣擋)。 */
+        var tk = now(), gap = tk - (S.tickAt || tk); S.tickAt = tk;
+        if(gap > 10000 && !document.hidden && !cfg.noPoll && !allowed() && !call(cfg.busy, false) && (tk - S.lastAt) > 5000){ check('wake'); return; }
         storageBanner();   /* 儲存有問題的提示(不忙的時候才顯示;按「知道了」10 分鐘內不再跳) */
         readSwitch();
         if(allowed()){ hide(); return; }

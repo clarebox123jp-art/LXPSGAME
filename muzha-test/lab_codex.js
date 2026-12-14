@@ -66,7 +66,7 @@ var CSS=[
 '#lxdex .pane{flex:1;min-height:0;margin-top:-8px;border:3px solid var(--a);border-radius:0 0 16px 16px;background:rgba(255,255,255,.88);padding:8px 10px 6px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}',
 '#lxdex .act{display:flex;gap:10px;align-items:center;margin-left:auto}',
 '#lxdex .act small{flex:1;font-size:17px;font-weight:700;color:#2a2050;text-shadow:0 0 4px #fff}',
-'#lxdex .act button{height:46px;padding:0 20px;border-radius:14px;border:2px solid #d99a12;font-size:21px;font-weight:900;color:#fff;background:linear-gradient(#ffe98a,#ffc93c);box-shadow:0 3px 0 #9c6a06;text-shadow:-2px -2px 0 #1d6a3a,2px -2px 0 #1d6a3a,-2px 2px 0 #1d6a3a,2px 2px 0 #1d6a3a,0 -2px 0 #1d6a3a,0 2px 0 #1d6a3a,-2px 0 0 #1d6a3a,2px 0 0 #1d6a3a}',
+'#lxdex .act button{height:46px;padding:0 20px;border-radius:14px;border:2px solid #d99a12;font-size:21px;font-weight:900;color:#fff;background:linear-gradient(#ffe98a,#ffc93c);box-shadow:0 3px 0 #9c6a06;text-shadow:2.2px 0 .6px #1d6a3a,2.033px 0.843px .6px #1d6a3a,1.555px 1.555px .6px #1d6a3a,0.843px 2.033px .6px #1d6a3a,0 2.2px .6px #1d6a3a,-0.843px 2.033px .6px #1d6a3a,-1.555px 1.555px .6px #1d6a3a,-2.033px 0.843px .6px #1d6a3a,-2.2px 0 .6px #1d6a3a,-2.033px -0.843px .6px #1d6a3a,-1.555px -1.555px .6px #1d6a3a,-0.843px -2.033px .6px #1d6a3a,0 -2.2px .6px #1d6a3a,0.843px -2.033px .6px #1d6a3a,1.555px -1.555px .6px #1d6a3a,2.033px -0.843px .6px #1d6a3a}',
 '#lxdex .act button.out{background:#fff;border-color:#c9cfe0;box-shadow:0 4px 0 #cfd9e8;color:#445;text-shadow:none}',
 '#lxdex .act button:disabled{opacity:.55}',
 /* 招式 */
@@ -138,7 +138,7 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
     try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
-    h+='<div class="skb" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'能量滿 10 顆就能用':s.p?'自動生效':'冷卻 '+Math.round(s.c*R)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:P.sk):'')+'</p></div></div>'});
+    h+='<div class="skb" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'放完冷卻 2 分鐘（不能縮短）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
   if(d.tal)h+='<div class="skb" style="--k:#b07a10"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
