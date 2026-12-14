@@ -269,7 +269,7 @@ function occHtml(){var u=night?CFG.bg.night:CFG.bg.day,h='';OCCB=[];(CFG.occ||[]
      h+='<div class="teaOc" data-n="'+o.n+'" style="top:'+y.toFixed(2)+'%;height:'+hh.toFixed(2)+'%;z-index:'+Math.round(z*10)+'"><i style="top:'+(-y/hh*100).toFixed(2)+'%;height:'+(100/hh*100).toFixed(2)+'%;'+im+'"></i></div>'}
     OCCB.push({b:[Math.min.apply(0,xs),y0,Math.max.apply(0,xs),y1],z:o.zm||y1})}
   else{h+='<div class="teaOc" data-n="'+o.n+'" style="top:0;height:100%;z-index:'+Math.round(o.z*10)+'"><i style="top:0;height:100%;'+im+'"></i></div>';OCCB.push({b:[Math.min.apply(0,xs),y0,Math.max.apply(0,xs),y1],z:o.z})}});return h}
-function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){return s.id==='exit'})[0],s0=!NET&&A&&A.sv&&A.sv();if(sx){sx.n=s0?'繼續剛剛的探險':'出發去迷宮';sx.ic=s0?'▶':'🌳'}}catch(e){}stage.classList.toggle('nt',night);stage.classList.toggle('ph',!bgOk);
+function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){return s.id==='exit'})[0],s0=!NET&&A&&A.sv&&A.sv();if(sx){sx.n=s0?'繼續剛剛的探險':'出口：森林／學校';sx.ic=s0?'▶':'🚪'}}catch(e){}stage.classList.toggle('nt',night);stage.classList.toggle('ph',!bgOk);
  if(!bgOk){CFG.block.forEach(function(b,i){if(i<3)h+='<div class="teaPh" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%">茶桌</div>'});
    CFG.spots.forEach(function(s){h+='<div class="teaPh" style="left:'+(s.x-5)+'%;top:'+(s.y-9)+'%;width:10%;height:7%">'+s.ic+' '+s.n+'</div>'})}
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
@@ -367,7 +367,7 @@ function netStep(dt){
      if(p.hopT>0)p.hopT=Math.max(0,p.hopT-dt);p.hop=hopY(p.hopT||0);var mv=!ch&&(p.mv||Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.25);place(p,p.x,p.y,mv?1:0,ch?0:p.dir,ch?ch[2]:p.face,ch?{chair:ch}:(p.zz?{floor:1,a8:p.a8==null?0:p.a8}:null));
      var nmT=p.name+(p.zz?' 💤':'');if(p.nm.textContent!==nmT)p.nm.textContent=nmT;p.nm.style.left=p.x+'%';p.nm.style.top=p.y+'%';p.nm.style.zIndex=Math.round(p.y*10)+1}}
  /* 門口：走到最下面那一段＝走出茶館；要往回走過一小段才算回來(不會在邊界上一直跳) */
- if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){var sv9=A.sv&&A.sv();if(sv9)svAsk(sv9);else{leaveForm();return}}}}
+ if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){doorAsk(A.sv&&A.sv())}}}
  teamT-=dt;if(teamT<=0){teamT=NET?.3:.8;teamDraw()}}
 function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){rm.style.display='none';$('teaOp').style.display='none';
   /* ★ 老師 12-14：「茶館中左上角也顯示當前的隊伍成員英雄名稱(後面括弧內寫玩家暱稱)。」單人：自己編好的隊伍，每位一行「英雄名稱（自己的暱稱）」 */
@@ -410,18 +410,32 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='stove')return openCook();
  if(s.id==='meal')return openMeal();
  if(s.id==='mail')return openMail();
- if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}var sv=A.sv&&A.sv();if(sv)return svAsk(sv);return leaveForm()}}
+ if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}return doorAsk(A.sv&&A.sv())}}
 /* ★ 12-14 老師「存檔回到茶館…整備後可以再繼續回到剛剛的迷宮位置」：有暫停中的探險時，門口不開編組畫面，改問要不要繼續(不能換英雄、不能同時開第二場) */
 function svTxt(sv){var m=Math.max(0,Math.round((Date.now()-sv.ts)/60000)),ago=m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前';
  return '探索度 <b>'+(sv.prog|0)+'%</b>'+(sv.tl!=null?'，倒數還剩 <b>'+Math.floor(sv.tl/60)+':'+String(sv.tl%60).padStart(2,'0')+'</b>':'')+'，'+ago+'存的'}
 function teaHide(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null}
-function svAsk(sv){var d=A.svDays?A.svDays():7;
- A.showModal('<h2>⏸ 剛剛的探險還在等你</h2><p class="cheer">'+A.esc(sv.lead||'')+'的隊伍停在秘林裡（'+svTxt(sv)+'）</p>'
+/* ★ 老師 12-14：「迷宮的茶館中往下走到出口，可選擇『回到學校(主遊戲的主畫面)』和『前往森林探索』」
+   門口(走到最下面／點門口)一律先跳這個選擇，不再直接開編組畫面(順便防誤觸)。和「暫停中的探險」併成同一個視窗：
+   沒有暫停的探險：🌲 前往森林探索(開編組畫面) ／ 🏫 回到學校 ／ ↩ 留在茶館
+   有暫停的探險：🌲 前往森林探索＝繼續剛剛的探險 ／ 🏁 不回去了，結算 ／ 🏫 回到學校(暫停的探險留著) ／ ↩ 再整備一下
+   回到學校：先存檔；從主遊戲進來＝關掉迷宮回主遊戲主畫面，獨立試玩版沒有主遊戲＝回迷宮首頁(按鈕上寫明)。連線等候室(NET)不走這裡，門口仍是「準備出發」。 */
+function schDest(){if(bkMain())return 'main';try{if(parent&&parent!==window&&parent.__mzSolo)return 'home'}catch(e){}return ''}
+function goSchool(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
+ A.closeModal();if(bkMain()){try{vidStop()}catch(e){}lvGo()}else svHome()}
+function doorAsk(sv){var d=A.svDays?A.svDays():7,dst=schDest(),sm='<br><span style="font-size:12px;opacity:.72">',
+  sch=dst?'<button id="teaExSch">🏫 回到學校'+sm+(dst==='main'?'存檔後回小英雄大對抗主畫面':(sv?'存檔後回迷宮首頁':'存檔後回迷宮首頁（試玩版沒有學校）'))+(sv?'・探險會留著':'')+'</span></button>':'';
+ if(!sv)A.showModal('<h2>🚪 要去哪裡呢？</h2><p class="cheer">走到茶館門口了！</p><div class="ch" style="grid-template-columns:1fr 1fr">'
+   +'<button id="teaExGo">🌲 前往森林探索'+sm+'選英雄、編好隊伍就出發</span></button>'+sch+'<button id="teaSvNo" style="grid-column:1/-1">↩ 留在茶館</button></div>',false);
+ else A.showModal('<h2>🚪 要去哪裡呢？</h2><p style="font-size:15px;margin:4px 0">⏸ <b>'+A.esc(sv.lead||'')+'</b>的隊伍還停在秘林裡（'+svTxt(sv)+'）</p>'
   +(sv.old?'<p style="font-size:14px;color:#a33">⚠ 這份存檔已經超過 '+d+' 天，不能再回去了，只能結算、帶走那一趟拿到的獎勵。</p>'
-   :'<p style="font-size:14px;text-align:left;line-height:1.7">回去時會回到原本的位置，怪物和寶箱都和離開時一樣。<br>📦 在個人倉庫改成「○○ 穿」的裝備會換上，要帶的道具會補到設定的數量。<br>🍱 剛吃的料理會生效（一趟探險只算一次）。<br>🚫 隊伍不能換人；想換英雄或開新的探險，要先結算這一場。</p>')
-  +'<div class="ch">'+(sv.old?'':'<button id="teaSvGo">▶ 繼續剛剛的探險</button>')+'<button id="teaSvEnd">🏁 不回去了，結算這場探險</button><button id="teaSvNo">↩ 再整備一下</button></div>',false);
+   :'<p style="font-size:13px;line-height:1.45;margin:2px 0">回去會回到原本的位置；倉庫換好的裝備、要帶的道具、剛吃的料理都會帶上，隊伍不能換人。</p>')
+  +'<div class="ch" style="grid-template-columns:1fr 1fr;margin-top:6px">'+(sv.old?'':'<button id="teaSvGo">🌲 前往森林探索'+sm+'▶ 繼續剛剛的探險</span></button>')+'<button id="teaSvEnd">🏁 不回去了'+sm+'結算這場探險</span></button>'+sch+'<button id="teaSvNo">↩ 再整備一下</button></div>',false);
  var g=$('teaSvGo');if(g)g.onclick=function(){A.closeModal();teaHide();A.svGo()};
- $('teaSvEnd').onclick=function(){A.closeModal();teaHide();A.svEnd()};$('teaSvNo').onclick=function(){A.closeModal()}}
+ var e=$('teaSvEnd');if(e)e.onclick=function(){A.closeModal();teaHide();A.svEnd()};
+ var f=$('teaExGo');if(f)f.onclick=function(){A.closeModal();leaveForm()};
+ var c=$('teaExSch');if(c)c.onclick=goSchool;/* 留在茶館：停下腳步、退回門內一步(再往下走就會再問一次，不會關掉後馬上又跳出來) */
+ $('teaSvNo').onclick=function(){tgt=null;pend=null;keys={};if(P.y>=IN_Y-.6){P.y=IN_Y-.6}outSt=false;A.closeModal()}}
 function leave(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();var d=done;done=null;if(d)d()}
 /* ★ 12-14 老師截圖：櫃台視窗右邊有兩條捲軸(清單一條、整個視窗一條)。改成視窗本身不捲，只有中間清單(.teaScr)捲；標題和最下面那排按鈕固定，不會被切到 */
 function modal(html){A.showModal(html,false);var b=$('mbox');if(b&&b.querySelector(':scope>.teaScr'))b.classList.add('teaFixM')}
