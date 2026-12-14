@@ -1410,7 +1410,7 @@ function folAI(h,rk,dt,Ld){
 /* 跟班自動放技能：補血技能等有人血量低於 60% 才放；攻擊/控制技能等敵人在射程內；增益/防禦技能戰鬥中就放 */
 function folSkill(h,tg,d){if(!AUTO||!OP_FOL||tutSolo()||S0.chant||S0.atkT>0||time<(h.skN||0)||h.st.rest)return;h.skN=time+.6;
  const low=S0.team.some(t=>t.alive&&t.hp<t.mh*.6);
- for(const n of ['s1','s2']){const s=h.d[n];if(!s||s.p||S0.en<skCost(h,s))continue;const ty=(SKIC[s.n]||[])[1]||'atk';let go=false;
+ for(const n of ['s1','s2']){const s=h.d[n];if(!s||s.p||S0.en<skCost(h,s)||skLeft(h,n)>0)continue;const ty=(SKIC[s.n]||[])[1]||'atk';let go=false;
   if(ty==='heal')go=low;else if(ty==='pas')go=false;else if(!S0.bt)go=false;else if(ty==='atk'||ty==='ctrl')go=!!tg&&d<(h.d.melee?170:reachOf(h));else go=!!tg;
   if(go){try{useSkill(n)}catch(err){console.error(err)}return}}
  if(AUTO>=2&&S0.bt&&!((h.cd.bu||0)>0)&&tg&&d<420){const bn=h.d.bu&&h.d.bu.n;
@@ -1526,6 +1526,14 @@ function spdB(h){const st=h.st||{};return SPD_MAX*Math.min(100,Math.max(0,(h.d.s
    原本會縮短冷卻的東西(速度、再行動／覺醒、冷卻沙漏祝福、藝天使天賦)改成減少耗能，最少花原本的 30%，四捨五入到 0.5。
    爆發不再看能量：每位英雄各自 BU_CD 秒冷卻，進迷宮時是準備好的，任何效果都不能縮短。 */
 const BU_CD=120,PT_LV=2,BU_START=120,BU_BOSS_CAP=.15,BU_CAP_T=6,SK_CAP_T=4,NA_BOSS_CAP=.005;   /* ★ 12-13 老師：進迷宮時爆發先冷卻 120 秒；單次爆發對 BOSS 最多扣最大血量的 15%(放出後 6 秒內這位英雄的非普攻、非持續傷害合計) */
+/* ★ 12-14 老師：「s1和s2的冷卻計算修正－根據技能耗能，每耗1能量冷卻+1秒。」裁定公式＝基礎 0 秒＋每 1 能量 1 秒(耗 3 能量＝冷卻 3 秒)。
+   用招式資料原本的耗能 c 算(不看減耗效果)，任何效果都不能縮短；SK_CD_X 留給「過強技能另外延長冷卻」用(招式名字→秒數)，老師還沒定，先空著。
+   冷卻記在英雄身上的 skT(放完那一刻的遊戲時間＋冷卻)，換人、退到後排都照樣倒數；暫停時遊戲時間不走所以也不會偷跑。 */
+const SK_CD_BASE=0,SK_CD_PER=1,SK_CD_X={};
+function skCd(s){if(!s||s.p)return 0;return SK_CD_X[s.n]!=null?SK_CD_X[s.n]:SK_CD_BASE+SK_CD_PER*(s.c||0)}
+function skLeft(h,n){const s=h&&h.d&&h.d[n];if(!s||s.p)return 0;const e=(h.skT&&h.skT[n])||0;return Math.max(0,Math.min(skCd(s),e-time))}
+function skCdSet(h,n){if(!h)return;(h.skT||(h.skT={}))[n]=time+skCd(h.d[n])}
+try{window.MZ_SKCD=skCd}catch(e){}
 function skCost(h,s){if(!s||s.p||!s.c)return 0;const c=s.c,raw=c*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(.5,Math.round(Math.max(raw,c*CD_FLOOR)*2)/2)}
 const enTx=v=>String(Math.floor(Math.max(0,v)*10)/10);
 function cdOf(h,base){const raw=base*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(raw,Math.min(base,Math.max(base*CD_FLOOR,CD_MIN)))}
@@ -1681,10 +1689,11 @@ function pjDraw(p){if(p.k===undefined){const t=S0.team[p.act!=null?p.act:S0.ai];
  const ang=Math.atan2(p.vy,p.vx);ctx.rotate(ang);ctx.drawImage(im,-w*.62,-h/2,w,h)
  ctx.restore();return true}
 function shoot(tg,dmg,o,c,flute){const ang=Math.atan2(tg.y-20-(S0.y-30),tg.x-S0.x);o=Object.assign({hs:shotSnd(hero())},o);S0.proj.push({x:S0.x,y:S0.y-30,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,r:12,own:'p',dmg,o,c,life:1.2,tg,flute})}
-function useSkill(n,mul){if(S0.mp&&!mpAct(n==='s1'?'1':'2'))return;const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}h.dt=skDT(s);
+function useSkill(n,mul){{const h0=hero();if(h0&&skLeft(h0,n)>0){if(!folCtx())btnNo(n==='s2'?'bS2':'bS1');return}}if(S0.mp&&!mpAct(n==='s1'?'1':'2'))return;const h=hero();if(!h.alive||ctrlLocked(h)||S0.roll>0)return;if(h.st.rest){toast('調息中，暫時不能出手');return}const s=h.d[n];if(s.p){toast(s.n+' 是被動技能，會自動生效');return}h.dt=skDT(s);
+ if(skLeft(h,n)>0){if(!folCtx())btnNo(n==='s2'?'bS2':'bS1');return}
  const ec=skCost(h,s);if(S0.en<ec){if(!folCtx())btnNo(h.d.s2===s?'bS2':'bS1');return}
  const bc0=h.buCap;h.buCap={t:time+SK_CAP_T,m:new Map(),f:BU_BOSS_CAP*Math.min(10,s.c||0)/10,sk:1,p:buCapP(bc0)};   /* ★ 12-13 老師：技能 1、2 對 BOSS 的上限依耗能比例(爆發當 10 能量＝15%；耗 5 能量的技能＝7.5%)，用招式原本的耗能算 */
- const ok=SK[h.k][n](h);if(ok===false){h.buCap=bc0;return}try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
+ const ok=SK[h.k][n](h);if(ok===false){h.buCap=bc0;return}try{mzSkillFx(h,s.n,mul)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);skCdSet(h,n);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
  if(!((mul||1)>1))addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',2);   /* ★ v5.728.0 技能名字縮小；詠唱唸完放的招，光環中央已顯示技能名，不再重複跳字 */
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
@@ -2820,7 +2829,7 @@ function chantK(h){return 1-.75*spdVal(h)/100}
 function reviveT(h){let t=5*chantK(h)*(blessing.chantMul||1);if(h.st.haste||h.st.spdUp||h.st.awaken)t*=.7;return Math.max(.5,t)}
 function canCast(h,s){if(!h.alive||ctrlLocked(h)||S0.roll>0)return false;if(h.st.rest){toast('調息中，暫時不能出手');return false}
  if(s==='bu'){if((h.cd.bu||0)>0){btnNo('bBu');return false}return true}
- const sk=h.d[s];if(sk.p){toast(sk.n+' 是被動技能，會自動生效');return false}{const ec=skCost(h,sk);if(S0.en<ec){btnNo(s==='s2'?'bS2':'bS1');return false}}return true}
+ const sk=h.d[s];if(sk.p){toast(sk.n+' 是被動技能，會自動生效');return false}if(skLeft(h,s)>0){btnNo(s==='s2'?'bS2':'bS1');return false}{const ec=skCost(h,sk);if(S0.en<ec){btnNo(s==='s2'?'bS2':'bS1');return false}}return true}
 function skDown(s){if(S0&&!paused&&S0.chant&&S0.chant.must&&S0.chant.s===s){S0.chant=null;chvDroneOff(1);addTxt(S0.x,S0.y-110,'取消詠唱','#ccc');return}   /* ★ 終極法術唸到一半再按一次＝取消 */
  if(!S0||paused||S0.chant)return;const h=hero();if(!canCast(h,s))return;
  if(isRevSk(h,s)){startChant({s,need:reviveT(h),kind:'rev',n:h.d[s].n,T:2});return}
@@ -3122,7 +3131,7 @@ function bindSkill(id,s){const b=$(id);let tm=null,held=0;
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
 const TYN={atk:['傷害','#c3402a'],ctrl:['控制','#7a3fc0'],heal:['治療','#2a8a45'],buff:['增益','#b07a10'],def:['防護','#2a5fb0'],pas:['被動','#666']};
 function showTip(b,s){if(!S0)return;const h=hero(),sk=h.d[s];if(!sk)return;const q=skI(sk),ty=sk.p?'pas':q[1];const tp=$('sktip');
- tp.innerHTML='<b>'+q[0]+' '+sk.n+'</b>'+(CHANT_SK.has(sk.n)?'<span class="ty" style="background:#6a4fc0">'+(chTier(sk.n)===3?'必須詠唱 10 秒':'可詠唱 '+CH_TB[chTier(sk.n)]+' 秒')+'</span>':'')+'<span class="ty" style="background:'+TYN[ty][1]+'">'+TYN[ty][0]+'</span><br>'+sk.d+'<br><small>'+(s==='bu'?'冷卻固定 '+BU_CD+' 秒（不能縮短）':sk.p?'被動技能(自動生效)':'花 '+skCost(h,sk)+' 點能量，能量夠就能放')+'</small>';
+ tp.innerHTML='<b>'+q[0]+' '+sk.n+'</b>'+(CHANT_SK.has(sk.n)?'<span class="ty" style="background:#6a4fc0">'+(chTier(sk.n)===3?'必須詠唱 10 秒':'可詠唱 '+CH_TB[chTier(sk.n)]+' 秒')+'</span>':'')+'<span class="ty" style="background:'+TYN[ty][1]+'">'+TYN[ty][0]+'</span><br>'+sk.d+'<br><small>'+(s==='bu'?'冷卻固定 '+BU_CD+' 秒（不能縮短）':sk.p?'被動技能(自動生效)':'花 '+skCost(h,sk)+' 點能量・放完冷卻 '+skCd(sk)+' 秒')+'</small>';
  const r=b.getBoundingClientRect();tp.style.display='block';tp.style.right=Math.max(6,VW-r.right)+'px';tp.style.left='auto';tp.style.bottom=(VH-r.top+8)+'px'}
 function hideTip(){$('sktip').style.display='none'}
 function bindBtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(isTouchEv(e))document.body.classList.add('touch');if(paused||INB())return;down()});if(up){b.addEventListener('pointerup',e=>{up()});b.addEventListener('pointerleave',()=>up());b.addEventListener('pointercancel',()=>up())}b.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -3835,8 +3844,8 @@ let TIBX=0;function chibiH(k,cls){return '<i class="'+(cls||'tch')+'" style="bac
 function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').style.display==='flex'&&!TINFO)return;
  if(typeof sel==='number'&&sel>=0&&sel<S0.team.length)TINFO_I=sel;else if(!TINFO)TINFO_I=S0.ai;
  const i=Math.max(0,Math.min(S0.team.length-1,TINFO_I)),t=S0.team[i],d=t.d;
- const sk=['s1','s2','bu'].filter(k=>d[k]).map(k=>{const q=d[k],cd=k==='bu'?(t.cd.bu||0):Math.max(0,skCost(t,q)-t.en);
-   const ok=!(cd>0),st=k==='bu'?(ok?'可以用':'冷卻 '+Math.ceil(cd)+' 秒'):q.p?'自動生效':(ok?'可以用（花 '+skCost(t,q)+' 能量）':'能量不夠（要 '+skCost(t,q)+'）');
+ const sk=['s1','s2','bu'].filter(k=>d[k]).map(k=>{const q=d[k],cl=k==='bu'?0:skLeft(t,k),cd=k==='bu'?(t.cd.bu||0):Math.max(cl,Math.max(0,skCost(t,q)-t.en));
+   const ok=!(cd>0),st=k==='bu'?(ok?'可以用':'冷卻 '+Math.ceil(cd)+' 秒'):q.p?'自動生效':(ok?'可以用（花 '+skCost(t,q)+' 能量）':cl>0?'冷卻 '+Math.ceil(cl)+' 秒':'能量不夠（要 '+skCost(t,q)+'）');
    return '<div class="tsk '+k+'"><div class="tskh"><span class="tskt">'+(k==='bu'?'💥 爆發':k==='s1'?'① 技能一':'② 技能二')+'</span><b>'+esc(q.n)+'</b><span class="tsks'+(ok?' ok':'')+'">'+st+'</span></div><div class="tskd">'+esc(q.d||'')+'</div></div>'}).join('');
  const sts=Object.keys(t.st||{}).filter(k=>STN[k]).map(k=>'<span class="tist">'+STN[k]+(stSec(t.st[k])?' '+stSec(t.st[k]):'')+'</span>').join('')||'<small>（沒有）</small>';
  const eq=eqHtml(i);
@@ -5374,7 +5383,7 @@ function hud(){if(!S0)return;const h=hero();const sl=$('team').children;S0.team.
   if(V){li.push('<div class="t" style="margin-top:3px">寶物庫線索</div>');if(V.done)li.push('<div class="d">寶物庫已關閉</div>');else if(V.entered)li.push(`<div class="v">⏳ 剩 ${mm(V.t)}　快開寶箱！</div>`);else if(V.open)li.push(`<div class="v">✦ 傳送門在〔${L.vroom.bn}〕</div>`);else li.push(`<div>${VCN[V.cond]}（${Math.min(V.prog,V.need)}/${V.need}）</div>`)}
   _hx($('quest'),li.join(''));taskRender()}
  const I=S0.inv;{const s=`${planted?icI('seed')+PUZ[planted.puz]+' ':''}${icI('leaf')} ${S0.coins}　${S0.key?'🗝️ 鑰匙':'🗝️ 無'}<br>${icI('hp')}${I.small+I.big} ${icI('en')}${I.energy} ${icI('scroll')}${I.scroll.length}${I.feather?' '+icI('feather')+I.feather:''}`,ie=$('inv');if(ie._s!==s){ie._s=s;ie.innerHTML=s}}
- [['bS1','s1'],['bS2','s2']].forEach(([id,s])=>{const b=$(id),sk=h.d[s];_tx(b.querySelector('b'),sk.n);{const q=skI(sk);_tx(b.querySelector('.ic'),q[0]);b.dataset.ty=sk.p?'pas':q[1]}const sm=b.querySelector('small');const ec=skCost(h,sk),lack=!sk.p&&S0.en<ec;let ts=0;try{if(s==='s1'&&h.k==='timemage')ts=Math.max(0,(S0.tstopCd||0)-time)}catch(e){}_tx(sm,sk.p?'被動':'⚡'+ec+(ts>0?'　'+Math.ceil(ts)+'秒':''));b.querySelector('.cd').style.setProperty('--p',sk.p?'0%':ts>0?Math.min(100,Math.round(ts/((typeof N9==='object'&&N9.STOP_CD)||120)*100))+'%':!lack?'0%':Math.round((1-Math.max(0,S0.en)/ec)*100)+'%');b.classList.toggle('dis',!!sk.p);b.classList.toggle('lack',lack);{const rd=!sk.p&&!lack&&!(ts>0)?1:0;if(rd&&b._rd===0&&b._rk===h.k+s){b.classList.remove('bfl');void b.offsetWidth;b.classList.add('bfl')}b._rd=rd;b._rk=h.k+s}});
+ [['bS1','s1'],['bS2','s2']].forEach(([id,s])=>{const b=$(id),sk=h.d[s];_tx(b.querySelector('b'),sk.n);{const q=skI(sk);_tx(b.querySelector('.ic'),q[0]);b.dataset.ty=sk.p?'pas':q[1]}const sm=b.querySelector('small');const ec=skCost(h,sk),lack=!sk.p&&S0.en<ec;let ts=0;try{if(s==='s1'&&h.k==='timemage')ts=Math.max(0,(S0.tstopCd||0)-time)}catch(e){}const cl=ts>0?0:skLeft(h,s);_tx(sm,sk.p?'被動':'⚡'+ec+(ts>0?'　'+Math.ceil(ts)+'秒':cl>0?'　'+Math.ceil(cl)+'秒':''));b.querySelector('.cd').style.setProperty('--p',sk.p?'0%':ts>0?Math.min(100,Math.round(ts/((typeof N9==='object'&&N9.STOP_CD)||120)*100))+'%':cl>0?Math.min(100,Math.round(cl/Math.max(.1,skCd(sk))*100))+'%':!lack?'0%':Math.round((1-Math.max(0,S0.en)/ec)*100)+'%');b.classList.toggle('dis',!!sk.p);b.classList.toggle('lack',lack);{const rd=!sk.p&&!lack&&!(ts>0)&&!(cl>0)?1:0;if(rd&&b._rd===0&&b._rk===h.k+s){b.classList.remove('bfl');void b.offsetWidth;b.classList.add('bfl')}b._rd=rd;b._rk=h.k+s}});
  {const bb=$('bBu'),q=skI(h.d.bu);const bc=h.cd.bu||0;bb.classList.toggle('rdy',!(bc>0));_tx(bb.querySelector('b'),h.d.bu.n);_tx(bb.querySelector('small'),bc>0?Math.ceil(bc)+'秒':'');_tx(bb.querySelector('.ic'),q[0]);bb.dataset.ty=q[1];bb.querySelector('.cd').style.setProperty('--p',(bc/BU_CD*100)+'%')}
  $('bSit').classList.toggle('dis',!!S0.bt);$('bSit').classList.toggle('rdy',!!S0.sit);try{mzFlyUi()}catch(e){}try{atBadge()}catch(e){}const ba=$('bAct');const ak=$('actK');if(near&&!paused){ba.style.display='flex';_tx(ba,actLabel(near));ak.style.display='flex';_tx(ak.lastChild,actLabel(near))}else{ba.style.display='none';ak.style.display='none';const ap=$('actP');if(ap)ap.style.display='none'}
  if(S0.boss&&S0.boss.hp>0){$('bhp').style.width=(S0.boss.hp/S0.boss.mh*100)+'%';$('btg').style.width=(S0.boss.down>0?0:S0.boss.tough)+'%'}
