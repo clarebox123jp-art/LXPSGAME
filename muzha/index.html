@@ -4507,7 +4507,10 @@ const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色�
    畫的時候以頭高 32 為準縮放(0.9～1.3 倍)，並以腳底對齊站立點，所以大家頭差不多大、腳都踩在同一條線上。 */
 const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:29,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30};
 const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
-function hScale(k){const h=HEADH[k];return h?Math.max(.9,Math.min(1.3,32/h)):1}
+/* ★ 12-14 老師「我非常在意走路小人的尺寸問題」：舊做法依頭高把整隻放大 0.9～1.3 倍(藝天使 1.28、鄭成功 1.14、月讀 1.0)，頭對齊了但身高差到三成。
+   原圖本身腳底到頭頂都是 86 點左右(tools/check_sprite_size.py 全檢)，所以改成一律照原圖大小畫＝本體同高；只留老師點名的例外(BODY_S)。HEADH／FACE_S 保留當資料，不再拿來縮放。 */
+const BODY_S={bball:.95};   /* 老師 12-14：「籃球員要比劍士縮小一點才會合理」 */
+function hScale(k){return BODY_S[k]||1}
 function hFoot(k){return (FOOTY[k]||90)/CELL}
 const HURTC=document.createElement('canvas');HURTC.width=HURTC.height=96;
 function staArc(x,cy,dw){const now=performance.now()/1000,dt=Math.min(.1,now-(STA.lt||now));STA.lt=now;const full=STA.v>=STA_MX-.01;STA.hold=full?(STA.hold||0)+dt:0;

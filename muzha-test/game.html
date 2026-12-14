@@ -5245,7 +5245,10 @@ const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
    迷宮、茶館(tea.js 經 __mzTeaApi.hScale)都呼叫同一個 hScale()，不要各處各一套。
    CARD_S＝新手教學劇情「卡片變小人」那一幕用的是另一批圖(tutc_／chibi)，同一個臉部基準量出來的係數(老師：「神射手要縮小」)。 */
 const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.05,archer:.88,fmage:1.07};   /* ★ 12-14 老師：卡片變小人那一幕要看「整隻」平衡(腳底到頭頂，不算長槍、馬尾、羽毛)，不是只對臉 */
-function hScale(k){if(FACE_S[k])return FACE_S[k];const h=HEADH[k];return h?Math.max(.9,Math.min(1.3,32/h)):1}
+/* ★ 12-14 老師「我非常在意走路小人的尺寸問題」：舊做法依頭高把整隻放大 0.9～1.3 倍(藝天使 1.28、鄭成功 1.14、月讀 1.0)，頭對齊了但身高差到三成。
+   原圖本身腳底到頭頂都是 86 點左右(tools/check_sprite_size.py 全檢)，所以改成一律照原圖大小畫＝本體同高；只留老師點名的例外(BODY_S)。HEADH／FACE_S 保留當資料，不再拿來縮放。 */
+const BODY_S={bball:.95};   /* 老師 12-14：「籃球員要比劍士縮小一點才會合理」 */
+function hScale(k){return BODY_S[k]||1}
 function hFoot(k){return (FOOTY[k]||90)/CELL}
 const HURTC=document.createElement('canvas');HURTC.width=HURTC.height=96;
 function staArc(x,cy,dw){const now=performance.now()/1000,dt=Math.min(.1,now-(STA.lt||now));STA.lt=now;const full=STA.v>=STA_MX-.01;STA.hold=full?(STA.hold||0)+dt:0;
