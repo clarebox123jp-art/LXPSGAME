@@ -503,6 +503,7 @@
   W._mzOpen = function(which){
     try{
       // ★ 老師 12-14：「點進主遊戲的密林迷宮是直接開啟試玩版的茶館。原本就還沒開放沒有存檔問題。」
+      //   老師 12-14 再補：「正式版主遊戲點了迷宮關卡也是先進迷宮專門的首頁。」→ 開的是 muzha-test 首頁，不直接跳進茶館。
       //   體驗版入口開著(預設)時，所有人(含 GM)點入口都直接開試玩版；GM 在後台把體驗版入口關掉，才回到原本的迷宮(舊 muzha/ 檔案保留不刪)。
       if(which !== 'official' && W._mzTestOn()){ W._mzTestOpen(); return; }
       if(which === 'official' && !W._mzHasOfficial()) return;
