@@ -25226,12 +25226,13 @@ window._lxpsSlotSplitOf = function(_main, _live, _safe){
   [['live', '即時槽'], ['safe', '備份槽']].forEach(function(p){
     var o = S[p[0]]; if(!o) return;
     if(typeof o.coins === 'number' && typeof S.main.coins === 'number'){
-      var hi = Math.max(o.coins, S.main.coins), d = Math.abs(o.coins - S.main.coins);
-      if(d >= 50000 && d >= hi * 0.3) why.push(p[1] + '知識幣 ' + o.coins + ' ／主檔 ' + S.main.coins);
+      // ★ 12-14 晚 只報「這一槽比主檔多很多」。比主檔少是正常的(備份槽本來就比較舊、主檔剛領到老師的獎勵…),
+      //   上線當天就誤報一筆(備份槽 24 萬／主檔 36 萬,學生完全正常)。會出事的是「較多的那份沒被採用」,只有那種要老師看。
+      var d = o.coins - S.main.coins;
+      if(d >= 50000 && d >= o.coins * 0.3) why.push(p[1] + '知識幣 ' + o.coins + ' ／主檔 ' + S.main.coins);
     }
     if(o.bp >= 0 && S.main.bp >= 0){
-      var hb = Math.max(o.bp, S.main.bp), lb = Math.min(o.bp, S.main.bp);
-      if(hb - lb >= 20 && lb < hb * 0.5) why.push(p[1] + '背包 ' + o.bp + ' 個／主檔 ' + S.main.bp + ' 個');
+      if(o.bp - S.main.bp >= 20 && S.main.bp < o.bp * 0.5) why.push(p[1] + '背包 ' + o.bp + ' 個／主檔 ' + S.main.bp + ' 個');
     }
   });
   return { why: why, slots: S };
