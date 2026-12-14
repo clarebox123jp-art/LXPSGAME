@@ -120,6 +120,11 @@ function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.
   return '<div class="lxgrow"><div><b>📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級）':'')+'</b><div class="bar"><i style="width:'+pc+'%"></i></div>'+(nx?'經驗 '+Math.floor(x-lo)+' / '+(nx-lo):'已經練到最高')+'<br>技能傷害 +'+(L-1)*A.SKL_PCT+'%（去探險就會慢慢升）</div>'
    +'<div><b>✨ 天賦 第 '+T+' 階</b>（最高 4 階）<br>'+pips(T,4)+'<br>'+(T>=4?'已經封頂':'角色升到 Lv.'+(T+1)*10+' 進下一階')+'</div>'
    +'<div><b>🌟 極限爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+'</b><br>'+pips(B,A.BUL_MAX)+'<br>爆發傷害 +'+(B-1)*A.BUL_PCT+'%　🍑 果實 '+W.fruit+' 顆<br><button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆果實升級')+'</button></div></div>'}
+/* ★ 12-14 老師：「三個技能等級和經驗條直接移到技能說明內的後方連接在一起」——不再放上方三個方塊，改成三小段，由圖鑑接在各自說明文字的後面 */
+function skParts(k){if(!api())return null;var L=A.sklLv(k),x=A.sklExp(k),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100,T=A.talLv(k),B=A.bulLv(k),W=A.wh(),pips=function(n,m){var h='';for(var i=1;i<=m;i++)h+='<i class="pp'+(i<=n?' on':'')+'"></i>';return h};
+  return {sk:'<span class="skx">📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級）':'')+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'・傷害 +'+(L-1)*A.SKL_PCT+'%</span>',
+    tal:'<span class="skx">✨ 第 '+T+' 階'+pips(T,4)+(T>=4?'已經封頂':'角色 Lv.'+(T+1)*10+' 進下一階')+'</span>',
+    bu:'<span class="skx">🌟 爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+pips(B,A.BUL_MAX)+'傷害 +'+(B-1)*A.BUL_PCT+'%・🍑 果實 '+W.fruit+' 顆<button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆升級')+'</button></span>'}}
 function skBind(k,root,redraw){var b=root.querySelector('#lxgFeed');if(!b)return;b.onclick=function(e){e.stopPropagation();if(!b._ask){b._ask=1;b.textContent='確定要吃嗎？';return}var r=A.bulFeed(k);if(r==='ok'){A.sfx('sfx-level-up',.6);A.toast('🌟 '+A.HD[k].n+' 的極限爆發升到 Lv.'+A.bulLv(k)+'！',2600)}redraw()}}
-window.__mzGear={open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
+window.__mzGear={open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skParts:skParts,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
 })();

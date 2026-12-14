@@ -50,10 +50,10 @@ var CSS=[
 '#lxdex .inL{animation:dxInL .32s cubic-bezier(.2,.9,.25,1.05) both}#lxdex .inR{animation:dxInR .32s cubic-bezier(.2,.9,.25,1.05) both}',
 '@keyframes dxInL{0%{opacity:0;transform:translateX(-60px)}100%{opacity:1;transform:none}}@keyframes dxInR{0%{opacity:0;transform:translateX(60px)}100%{opacity:1;transform:none}}',
 /* 右半：名字、標籤、分頁 */
-'#lxdex .R{position:absolute;left:520px;right:90px;top:70px;bottom:14px;display:flex;flex-direction:column;gap:8px;min-height:0}',
+'#lxdex .R{position:absolute;left:520px;right:90px;top:68px;bottom:10px;display:flex;flex-direction:column;gap:6px;min-height:0}',
 '#lxdex .nmr{display:flex;align-items:flex-end;gap:14px;white-space:nowrap}',
-'#lxdex .nm{font-size:62px;font-weight:900;line-height:1.08;letter-spacing:3px;background:linear-gradient(180deg,var(--b) 0%,var(--t) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 0 6px #fff)}',
-'#lxdex .nm.lg{font-size:46px}#lxdex .nm.xl{font-size:36px}',
+'#lxdex .nm{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:3px;background:linear-gradient(180deg,var(--b) 0%,var(--t) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 0 6px #fff)}',
+'#lxdex .nm.lg{font-size:44px}#lxdex .nm.xl{font-size:34px}',
 '#lxdex .lv{font-size:22px;font-weight:900;color:var(--t);margin-bottom:8px;text-shadow:0 0 4px #fff,0 0 8px #fff}',
 '#lxdex .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
 '#lxdex .chip{display:inline-flex;align-items:center;padding:3px 15px;border-radius:99px;font-size:20px;font-weight:900;background:#fff;border:2px solid var(--a);color:var(--t);white-space:nowrap}',
@@ -63,22 +63,27 @@ var CSS=[
 '#lxdex .tabs button{flex:1;height:52px;border-radius:14px 14px 0 0;border:3px solid var(--a);border-bottom:0;background:rgba(255,255,255,.7);color:var(--t);font-size:22px;font-weight:900;white-space:nowrap;padding:0 4px}',
 '#lxdex .tabs button.on{background:var(--a);color:#fff}',
 '#lxdex .tabs button em{font-style:normal;font-size:15px;background:#e2542b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}',
-'#lxdex .pane{flex:1;min-height:0;margin-top:-8px;border:3px solid var(--a);border-radius:0 0 16px 16px;background:rgba(255,255,255,.88);padding:10px 12px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}',
-'#lxdex .act{display:flex;gap:10px;align-items:center}',
+'#lxdex .pane{flex:1;min-height:0;margin-top:-8px;border:3px solid var(--a);border-radius:0 0 16px 16px;background:rgba(255,255,255,.88);padding:8px 10px 6px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}',
+'#lxdex .act{display:flex;gap:10px;align-items:center;margin-left:auto}',
 '#lxdex .act small{flex:1;font-size:17px;font-weight:700;color:#2a2050;text-shadow:0 0 4px #fff}',
-'#lxdex .act button{height:54px;padding:0 26px;border-radius:14px;border:2px solid #d99a12;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(#ffe98a,#ffc93c);box-shadow:0 4px 0 #9c6a06;text-shadow:-2px -2px 0 #1d6a3a,2px -2px 0 #1d6a3a,-2px 2px 0 #1d6a3a,2px 2px 0 #1d6a3a,0 -2px 0 #1d6a3a,0 2px 0 #1d6a3a,-2px 0 0 #1d6a3a,2px 0 0 #1d6a3a}',
+'#lxdex .act button{height:46px;padding:0 20px;border-radius:14px;border:2px solid #d99a12;font-size:21px;font-weight:900;color:#fff;background:linear-gradient(#ffe98a,#ffc93c);box-shadow:0 3px 0 #9c6a06;text-shadow:-2px -2px 0 #1d6a3a,2px -2px 0 #1d6a3a,-2px 2px 0 #1d6a3a,2px 2px 0 #1d6a3a,0 -2px 0 #1d6a3a,0 2px 0 #1d6a3a,-2px 0 0 #1d6a3a,2px 0 0 #1d6a3a}',
 '#lxdex .act button.out{background:#fff;border-color:#c9cfe0;box-shadow:0 4px 0 #cfd9e8;color:#445;text-shadow:none}',
 '#lxdex .act button:disabled{opacity:.55}',
 /* 招式 */
-'#lxdex .sk{display:flex;flex-direction:column;gap:8px;font-size:var(--sf,19px)}',
-'#lxdex .skb{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3d9f5;border-left:8px solid var(--k,#c3402a);border-radius:12px;padding:6px 10px}',
+'#lxdex .sk{display:flex;flex-direction:column;gap:5px;font-size:var(--sf,19px)}',
+'#lxdex .skb{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3d9f5;border-left:8px solid var(--k,#c3402a);border-radius:12px;padding:3px 10px 4px}',
 '#lxdex .skb .ic{flex:0 0 2.5em;height:2.5em;border-radius:.6em;background:var(--b1);border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.25em}',
 '#lxdex .skb .ic img{width:80%;height:80%;object-fit:contain}',
 '#lxdex .skb b{font-size:1.16em;font-weight:900;color:#1c1840;margin-right:.4em}',
 '#lxdex .skb u{text-decoration:none;font-size:.78em;font-weight:900;color:#fff;background:#445;border-radius:6px;padding:1px 7px;margin-right:.4em;vertical-align:2px}',
 '#lxdex .skb em{font-style:normal;font-size:.78em;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-right:.3em;vertical-align:2px;white-space:nowrap}',
 '#lxdex .skb small{font-size:.8em;font-weight:700;color:#667;white-space:nowrap}',
-'#lxdex .skb p{margin:2px 0 0;font-weight:700;line-height:1.35;color:#333}',
+'#lxdex .skb p{margin:1px 0 0;font-weight:700;line-height:1.32;color:#333}',
+'#lxdex .skx{display:inline-flex;align-items:center;gap:.35em;vertical-align:middle;white-space:nowrap;font-size:.84em;font-weight:800;color:#3a2a6a;background:#f3eeff;border:1.5px solid #d6c8f5;border-radius:99px;padding:1px .7em;margin-left:.2em}',
+'#lxdex .skx .br{display:inline-block;width:4.2em;height:.5em;border-radius:99px;background:#ddd3f3;overflow:hidden}#lxdex .skx .br i{display:block;height:100%;background:linear-gradient(90deg,#7c5cf0,#b79cff)}',
+'#lxdex .skx .pp{display:inline-block;width:.7em;height:.7em;border-radius:50%;border:2px solid #e0a020;background:#fff;margin-left:.12em}#lxdex .skx .pp.on{background:#ffb820}#lxdex .skx .pp:last-of-type{margin-right:.25em}',
+'#lxdex .skx button{height:2.5em;min-width:6em;padding:0 .8em;border-radius:99px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-size:1em;font-weight:900;margin:1px -.45em 1px .2em}#lxdex .skx button:disabled{background:#f1e6ea;border-color:#e3b6c4;color:#a88}',
+'#lxdex .st.w2 .sk{display:grid;grid-template-columns:1fr 1fr;align-content:start}#lxdex .st.w2 .skb{align-self:stretch;min-width:0}#lxdex .st.w2 .skb>div{min-width:0}#lxdex .st.w2 .skx{display:flex;flex-wrap:wrap;white-space:normal;border-radius:12px;margin:3px 0 0;padding:2px .6em;row-gap:1px}#lxdex .st.w2 .skx button{margin:1px 0 1px auto}',
 /* 能力・配點 */
 '#lxdex .stw{display:flex;gap:12px;align-items:stretch;height:100%}',
 '#lxdex .rad{flex:0 0 250px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:2px solid #e3d9f5;border-radius:14px}',
@@ -113,7 +118,7 @@ function list(){var a=HKEYS.filter(function(k){try{return canUse(k)&&match(k)}ca
   return tm.filter(function(k){return a.indexOf(k)>=0}).concat(a.filter(function(k){return tm.indexOf(k)<0}))}
 function maxes(){if(MX)return MX;MX={hp:1,atk:1,sp:1,spd:1};HKEYS.forEach(function(k){var d=HD[k];['hp','atk','sp','spd'].forEach(function(f){MX[f]=Math.max(MX[f],+d[f]||0)})});return MX}
 
-function fit(){if(!el)return;var vw=innerWidth,vh=innerHeight,k=Math.min(vw/1280,vh/640),st=el.firstChild;st.style.width=vw/k+'px';st.style.height=vh/k+'px';st.style.transform='scale('+k+')'}
+function fit(){if(!el)return;var vw=innerWidth,vh=innerHeight,k=Math.min(vw/1280,vh/640),st=el.firstChild;st.style.width=vw/k+'px';st.style.height=vh/k+'px';st.style.transform='scale('+k+')';st.classList.toggle('w2',vw/vh>=1.9)}   /* ★ 12-14 手機橫放(很寬很扁)：招式改排兩欄，字才不用縮到看不清 */
 
 /* 四維圖：血量／攻擊／速度／特技，跟「全部英雄裡最高的」比；按 ＋ 預覽時多畫一圈虛線 */
 function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f){var a=(A.fmAdd&&A.fmAdd.k===k&&A.fmAdd[f])||0;has+=a;p2[f]=Q.p[f]+a});var N=atStats(HD[k],p2);
@@ -130,12 +135,12 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
   F.forEach(function(x,i){var f=x[0],ch=N[f]!==Q[f];h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900" fill="#2a2050">'+x[1]+'</text><text x="'+LP[i][0]+'" y="'+(LP[i][1]+(i===2?-17:17))+'" text-anchor="'+LP[i][2]+'" font-size="16" font-weight="900" fill="'+(ch?'#c8780a':'var(--t)')+'">'+Q[f]+(ch?'→'+N[f]:'')+'</text>'});
   return h+'</svg>'}
 
-function skHtml(k){var d=HD[k],h='';
+function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
     try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
-    h+='<div class="skb" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'能量滿 10 顆就能用':s.p?'自動生效':'冷卻 '+Math.round(s.c*R)+' 秒')+'</small><p>'+mzSec(s.d)+'</p></div></div>'});
-  if(d.tal)h+='<div class="skb" style="--k:#b07a10"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+'</p></div></div>';
-  var gx='';try{if(window.__mzGear)gx=window.__mzGear.skExtra(k)}catch(e){}
+    h+='<div class="skb" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'能量滿 10 顆就能用':s.p?'自動生效':'冷卻 '+Math.round(s.c*R)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:P.sk):'')+'</p></div></div>'});
+  if(d.tal)h+='<div class="skb" style="--k:#b07a10"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
+  var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
 
 function stHtml(k){var xp='';try{xp=mzXpHtml({k:k})}catch(e){}
@@ -163,15 +168,14 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="L'+cls+'"><div class="moon"></div><div class="cw"><div class="cardf'+(pic?'':' np')+'">'+(pic?'<img src="'+pic+'" alt=""'+(pos?' style="object-position:'+pos+'"':'')+' onerror="this.parentNode.classList.add(\'np\')">':'')+'<i class="big" style="background-image:url('+imU('h_'+k+'_walk')+')"></i><div class="shine"></div></div>'
    +'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
    +'<div class="R'+cls+'"><div class="nmr"><div class="nm'+nc+'">'+nm+'</div><div class="lv">⭐ 幻境 Lv.'+lv+'</div></div>'
-   +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+'</div>'
+   +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
    +'<div class="role">'+roles.map(function(r){return ROLE_LINE[r]}).filter(Boolean).slice(0,2).join('　')+'</div>'
    +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button></div>'
    +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
-   +(run?'':'<div class="act"><small>'+(inT?'這位英雄已經在你的隊伍裡。':'隊伍目前 '+A.teamK.length+' / 4 位。')+'</small>'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍</button>')+'</div>')
    +'</div>';
   bind(k,ti);
   /* 招式字太多放不下時，一步步縮字(最小 15)，真的還放不下才讓它捲 */
-  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=19;while(p.scrollHeight>p.clientHeight+1&&z>15){z-=1;s.style.setProperty('--sf',z+'px')}}
+  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=19;while(p.scrollHeight>p.clientHeight+1&&z>14){z-=1;s.style.setProperty('--sf',z+'px')}}
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
 
