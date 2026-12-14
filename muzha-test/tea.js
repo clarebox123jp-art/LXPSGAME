@@ -65,7 +65,7 @@ var CFG={
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
   zooR:[38.5,84,64.5,99],/* ★ 老師 12-14：「小動物只用台灣會在山中出現的寵物，隨機出現1隻。」每次進茶館從這份名單隨機挑 1 隻(圖是荒島現成的 minigame/img/animal_*.webp)。
      名單：台灣獼猴、石虎、五色鳥、白頭翁、黑冠麻鷺、梅花鹿、校犬小力、台灣藍鵲。沒放的：其他狗、月輪熊/綠雉/大山椒魚(圖是日本篇的動物)。 */
-  zoo:[['animal_macaque',56,87],['animal_leopardcat',56,87],['animal_barbet',60,92],['animal_bulbul',44,88],['animal_nightheron',44,89],['animal_sikadeer',57,88],['../muzha/img/h_xiaoli_walk.webp',56,87,{sh:1,s:1.15}],['island_bt_pet_bluemagpie_idle',60,91,{s:1.5,wk:'island_bt_pet_bluemagpie_walk'}]]
+  zoo:[['../muzha-test/img/zoo_macaque_walk.webp',56,87,{sh:1,s:1.35}],['../muzha-test/img/zoo_leopardcat_walk.webp',56,87,{sh:1,s:1.35}],['../muzha-test/img/zoo_barbet_walk.webp',60,92,{sh:1,s:1.35}],['../muzha-test/img/zoo_bulbul_walk.webp',44,88,{sh:1,s:1.35}],['../muzha-test/img/zoo_nightheron_walk.webp',44,89,{sh:1,s:1.35}],['../muzha-test/img/zoo_sikadeer_walk.webp',57,88,{sh:1,s:1.35}],['../muzha/img/h_xiaoli_walk.webp',56,87,{sh:1,s:1.15}],['island_bt_pet_bluemagpie_idle',60,91,{s:1.5,wk:'island_bt_pet_bluemagpie_walk'}]]
   /* 第 4 格(可省略)：sh=迷宮走路圖表(4 格×3 列：正面/背面/側面，會照方向換列、走路換格)；wk=走路時交替的第二張圖；s=放大倍率(圖四周留白多的用) */   /* 老師 12-14：「可以，狗? 小力可以。」——狗只放校犬小力(迷宮的走路圖表 h_xiaoli_walk)，其他狗不放；「台灣動物還有 台灣藍鵲 石虎」——台灣藍鵲用荒島夥伴的站姿圖 */
 };
 /* ★ 老師 12-14：「單人版茶館中預設用自己的代表英雄小人走路(或上一次的隊長)。後面不要跟著其他角色。」
@@ -178,9 +178,12 @@ function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5)
 /* ★ 12-14 老師：「現在坐下來很怪，要特別畫。先取消茶館中靠近椅子的坐下動作。改成可以用野外的坐下、跳躍功能。」
    椅子的「坐下」先關掉(CHAIR_ON，等專用的坐姿圖畫好再開)；改成跟迷宮野外一樣：G 鍵／「坐下」鈕＝原地坐下休息(一移動就站起來)，空白鍵／「跳」鈕＝跳一下。
    連線：位置封包第 6 欄 99＝坐著、98＝正在跳(舊版看不懂就當 0，不影響)。 */
+/* ★ 12-14 坐姿圖第一批到了，程式已接好(自己的英雄有坐下圖才開放坐椅子)，但十張椅子的位置和桌椅遮擋還沒一張一張對準(實測人會浮在椅背上、近側椅子被桌子整個蓋住)，
+   所以 CHAIR_ON 先維持關；對準後把 CHAIR_ON 改 true 即可。測試可用 window.__mzTea._chair(1) 暫時打開。 */
+function chOn(){try{return CHAIR_ON&&!!(chars&&chars[0]&&sitOk(chars[0].k))}catch(e){return false}}
 var CHAIR_ON=false,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
 function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
-function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
+function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1,a8:P.a8==null?(P.dir===1?4:P.dir===2?(P.face<0?6:2):0):P.a8};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
 function jump(){if(modalOn()||tutOn||HOP>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
 function nmAsk(){var NM=window.__mzName;if(!NM||modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}
 function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=NM.get();b.style.display=n&&!NET?'':'none';   /* 連線時左上隊伍列已經有自己的稱呼(點自己那一列就能改)，這顆不顯示，免得擠到上方橫幅 */
@@ -228,8 +231,8 @@ function accOutAsk(){A.showModal('<h2>👤 登出帳號</h2><p>要登出嗎？�
       else A.toast(goo?'已登出（本機測試不會真的登出 Google）':'已登出',1800)},function(){A.toast('登出沒有完成，請再試一次',2000)})};
   $('teaAcO1').onclick=function(){out(false)};$('teaAcO2').onclick=function(){out(true)}}
 function accInit(){accPaint();if(window.MZNet||accFlag()||(window.__mzMP&&window.__mzMP.on))accNet(function(N){if(N)try{N.ready().then(accGm,function(){})}catch(e){}})}
-function spotById(id){var a=CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
-function allSpots(){return CFG.spots.concat((CHAIR_ON?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
+function spotById(id){var a=CFG.spots.concat((chOn()?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function allSpots(){return CFG.spots.concat((chOn()?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
 /* ---------- 畫面上的東西 ---------- */
 /* 水面波光：十字星光。流暢模式只放三分之一 */
 function sparkHtml(){var h='',lt=liteOn();(CFG.spark||[]).forEach(function(q,i){if(lt&&i%3)return;var r=(i*37%17)/17,r2=(i*53%23)/23;h+='<i class="teaWs" style="left:'+q[0]+'%;top:'+q[1]+'%;--s:'+(3.5+r*3.5).toFixed(1)+'px;--d:'+(2.2+r2*2.6).toFixed(2)+'s;--dl:-'+(r*4.7).toFixed(2)+'s"></i>'});return h}
@@ -267,7 +270,15 @@ function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板走路・點發亮的名牌互動':'WASD／方向鍵走路・靠近後按 E 或空白鍵互動（也可以用滑鼠點）'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
-function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),sh=fl?'jump':'walk';if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')'}if(fl){moving=0;dir=0}c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit&&!fl?'none':'';
+/* ★ 老師 12-14：「小人坐下(坐在椅子、石頭上)要有八個角度(每45度一張)」。坐下圖 muzha/img/h_<代號>_sit.webp：384×192、4 欄×2 列，
+   八格＝0 正面、1 右前、2 正右、3 右後、4 背面、5 左後、6 正左、7 左前。有圖的英雄才用(一批一批上)，沒有的照舊(椅子＝走路圖遮腿、地上＝蹲下格)。
+   坐椅子：照椅子朝向(朝右＝右前、朝左＝左前；椅子設定第 4 個數字可指定角度)。坐地上：照坐下前最後移動的方向(八方向)。 */
+var SITOK={};
+function sitOk(k){if(!k)return 0;if(SITOK[k]==null){SITOK[k]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth>=384)SITOK[k]=1};im.src=A.img(k,'sit')}catch(e){}}return SITOK[k]}
+function chA8(ch){return ch&&ch[3]!=null?(ch[3]&7):(ch&&ch[2]<0?7:1)}
+function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)return chA8(sit.chair);return face<0?7:1}
+function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&sitOk(c.k)),sh=so?'sit':fl?'jump':'walk';if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':''}
+ if(so){var a8=sitA8(sit,face);if(!fl)y+=1.7;   /* 椅子座標原本是配「走路圖遮腿」定的，坐下圖要往下 1.7% 屁股才會落在椅墊上 */c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='scale('+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+5;c.el.classList.remove('sit');c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit&&!fl?'none':'';
  var fr=moving?Math.floor(T*8)%4:0,row=dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1}
 /* 名牌不可以蓋到茶老伯的臉、左上資訊列，也不互相重疊：放在景物上的固定位置。
    ★ 12-14 老師：「功能設施名稱文字位置固定就好，並且不要蓋住角色」——不再跟著小人閃來閃去(小人、連線隊友不算進避讓)；名牌的層級排在它腳下那個高度，走到名牌前面的小人會畫在名牌上面，不會被蓋住；靠近時只換邊框顏色，不放大、不跳動 */
@@ -316,7 +327,7 @@ function step(dt){var vx=0,vy=0,sp=26*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
  if(vx||vy){tgt=null;pend=null;stand()}else if(tgt){stand();var dx=tgt.x-P.x,dy=(tgt.y-P.y),d=Math.hypot(dx,dy*1.5);if(d<.8){tgt=null;if(pend){var s=pend;pend=null;if(Math.hypot(P.x-s.x,P.y-s.y)<7)act(s)}}else{vx=dx/d;vy=dy*1.5/d}}
  P.mv=0;if(vx||vy){var n=Math.hypot(vx,vy);vx=vx/n*sp;vy=vy/n*sp*.67;var nx=P.x+vx,ny=P.y+vy,moved=false;
    if(canWalk(nx,ny)){P.x=nx;P.y=ny;moved=true}else if(canWalk(nx,P.y)){P.x=nx;moved=true}else if(canWalk(P.x,ny)){P.y=ny;moved=true}else{tgt=null;if(pend){var s2=pend;pend=null;if(Math.hypot(P.x-s2.x,P.y-s2.y)<9)act(s2)}}
-   if(moved){P.mv=1;P.sit=null;if(Math.abs(vx)>Math.abs(vy)*1.2){P.dir=2;P.face=vx<0?-1:1}else P.dir=vy<0?1:0;trail.unshift({x:P.x,y:P.y,dir:P.dir,face:P.face});if(trail.length>80)trail.pop()}}
+   if(moved){P.mv=1;P.sit=null;P.a8=(Math.round(Math.atan2(vx,vy)/(Math.PI/4))+8)&7;if(Math.abs(vx)>Math.abs(vy)*1.2){P.dir=2;P.face=vx<0?-1:1}else P.dir=vy<0?1:0;trail.unshift({x:P.x,y:P.y,dir:P.dir,face:P.face});if(trail.length>80)trail.pop()}}
  if(HOP>0)HOP=Math.max(0,HOP-dt);var fl=P.sit&&P.sit.floor;if(!zzEl||!zzEl.isConnected){zzEl=document.createElement('div');zzEl.id='teaZz';zzEl.textContent='休息中 💤';$('teaL').appendChild(zzEl)}zzEl.style.display=fl?'block':'none';if(fl){zzEl.style.left=P.x+'%';zzEl.style.top=P.y+'%';zzEl.style.zIndex=Math.round(P.y*10)+2}
  chars.forEach(function(c,i){if(i===0){c.hop=hopY(HOP);place(c,P.x,P.y,P.mv,P.sit&&!fl?0:P.dir,P.face,P.sit)}else{var t=trail[Math.min(trail.length-1,i*14)];if(t){var mv=P.mv&&(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.01);c.x=t.x;c.y=t.y;place(c,t.x,t.y,mv,t.dir,t.face,P.sit&&P.sit.floor?P.sit:null)}else place(c,P.x-i*2.4,P.y+.6,0,0,1,P.sit&&P.sit.floor?P.sit:null)}});
  netStep(dt);
@@ -336,7 +347,7 @@ function chairBusy(i){for(var s in PEER)if(PEER[s].sit===i+1)return PEER[s];retu
 function netStep(dt){
  if(NET){for(var s in PEER){var p=PEER[s];if(!p.el||!p.el.isConnected||p.k0!==p.k){[p.el,p.sh,p.nm].forEach(function(e){if(e&&e.remove)e.remove()});peerMk(p)}if(!p.el)continue;
      var ch=p.sit?CFG.chairs[p.sit-1]:null;if(ch){p.x=ch[0];p.y=ch[1]}else{var dx=p.tx-p.x,dy=p.ty-p.y;if(Math.abs(dx)+Math.abs(dy)>30){p.x=p.tx;p.y=p.ty}else{var f=Math.min(1,dt*9);p.x+=dx*f;p.y+=dy*f}}
-     if(p.hopT>0)p.hopT=Math.max(0,p.hopT-dt);p.hop=hopY(p.hopT||0);var mv=!ch&&(p.mv||Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.25);place(p,p.x,p.y,mv?1:0,ch?0:p.dir,ch?ch[2]:p.face,ch?1:(p.zz?{floor:1}:null));
+     if(p.hopT>0)p.hopT=Math.max(0,p.hopT-dt);p.hop=hopY(p.hopT||0);var mv=!ch&&(p.mv||Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.25);place(p,p.x,p.y,mv?1:0,ch?0:p.dir,ch?ch[2]:p.face,ch?{chair:ch}:(p.zz?{floor:1,a8:p.a8==null?0:p.a8}:null));
      var nmT=p.name+(p.zz?' 💤':'');if(p.nm.textContent!==nmT)p.nm.textContent=nmT;p.nm.style.left=p.x+'%';p.nm.style.top=p.y+'%';p.nm.style.zIndex=Math.round(p.y*10)+1}}
  /* 門口：走到最下面那一段＝走出茶館；要往回走過一小段才算回來(不會在邊界上一直跳) */
  if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){leaveForm();return}}}
@@ -593,8 +604,8 @@ window.__mzTea={
    var NM=window.__mzName;if(NM&&!NM.get())setTimeout(function(){if(!open)return;NM.ask(function(){nmPaint();if(open)A.toast('🍵 歡迎你，'+NM.get()+'！',2200);tour()})},450);else tour()},
  /* 連線大廳接口(mp.js 用)：net(o) 開關大廳模式，o={hero,go(走出門口?),roster(),note()}；peer(座位,英雄,暱稱,封包) 更新別人的位置，封包給 null＝這個人不在茶館了 */
  net:function(o){NET=o||null;if(!NET){for(var s in PEER)peerDel(s);teamDraw()}},
- peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=CHAIR_ON&&si>=1&&si<=CFG.chairs.length?si:0;p.zz=si===99?1:0;if(si===98){if(!p.hopOn)p.hopT=HOP_T;p.hopOn=1}else p.hopOn=0},
- pkt:function(){var si=P.sit?(P.sit.floor?99:(+String(P.sit.id).slice(5)+1)):HOP>0?98:0;return Math.round(P.x*10)+','+Math.round(P.y*10)+','+(P.sit?0:P.dir)+','+(P.face>0?1:0)+','+(P.mv?1:0)+','+si},
+ peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.a8=p.dir>=10?(p.dir-10)&7:null;if(p.dir>=10)p.dir=0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=si>=1&&si<=CFG.chairs.length?si:0;p.zz=si===99?1:0;if(si===98){if(!p.hopOn)p.hopT=HOP_T;p.hopOn=1}else p.hopOn=0},
+ pkt:function(){var si=P.sit?(P.sit.floor?99:(+String(P.sit.id).slice(5)+1)):HOP>0?98:0;return Math.round(P.x*10)+','+Math.round(P.y*10)+','+(P.sit?(P.sit.floor?10+(P.sit.a8&7):0):P.dir)+','+(P.face>0?1:0)+','+(P.mv?1:0)+','+si},
  out:function(){return outSt},netOn:function(){return !!NET},
  /* 從編組畫面回茶館：站回門內 */
  comeIn:function(){P.x=50;P.y=89;P.dir=1;P.sit=null;tgt=null;pend=null;outSt=false;trail=[]},
@@ -610,6 +621,6 @@ window.__mzTea={
    var cs=chars.map(function(c){var r=R(c.el);return [r[0]+20*k,r[1]+10*k,r[2]-20*k,r[3]-4*k]}),np=R($('teaNpc'));np=[np[0]+18*k,np[1]+4*k,np[2]-18*k,np[1]+(np[3]-np[1])*.66];var hud=[].slice.call($('teaHud').children).filter(function(e){return e.style.display!=='none'}).map(R),sr=R(stage);
    L.forEach(function(b,i){var r=sh(R(b),1);if(cs.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到小人');if(hit(r,np))bad.push(b.dataset.id+'蓋到茶老伯');if(hud.some(function(q){return hit(r,q)}))bad.push(b.dataset.id+'蓋到上方資訊');if(r[0]<sr[0]-1||r[2]>sr[2]+1||r[1]<sr[1]-1||r[3]>sr[3]+1)bad.push(b.dataset.id+'超出畫面');L.forEach(function(c,j){if(j>i&&hit(r,sh(R(c),1)))bad.push(b.dataset.id+'壓到'+c.dataset.id)})});
    return {bad:bad,n:L.length,far:L.filter(function(b){return b.classList.contains('far')}).map(function(b){return [b.offsetWidth,getComputedStyle(b.querySelector('span')).display]}),on:L.filter(function(b){return b.classList.contains('on')}).map(function(b){return b.dataset.id+':'+b.offsetWidth+'x'+b.offsetHeight})}},
- _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_ws:function(){return {n:document.querySelectorAll('.teaWs').length,st:WS.st,v:+WS.v.toFixed(3),w:+WS.w.toFixed(3),near:wsNear(),on:!!WS.src}},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_hole:function(){var h=$('teaHole'),t=$('teaTalk'),d=$('teaHand'),R=function(e){var q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};return {i:tutI,hole:R(h),talk:R(t),hand:d.style.display==='none'?null:R(d)}},_tutEnd:function(){if($('teaMask').classList.contains('ang'))return;tutStep(99)},_ang:function(){var m=$('teaMask');return m&&m.style.display==='block'&&m.classList.contains('ang')?$('teaTx').textContent:null},_angEnd:angEnd
+ _go:function(id){var s=spotById(id);if(s){P.x=s.x;P.y=s.y+(s.chair?0:1);act(s)}},_tp:function(x,y){P.x=x;P.y=y;tgt=null},_chair:function(v){CHAIR_ON=!!v},_sit:function(){return {ok:SITOK,a8:P.a8,sit:P.sit?{floor:!!P.sit.floor,a8:sitA8(P.sit,P.face)}:null,sh:chars[0]&&chars[0]._sh,bp:chars[0]&&chars[0].el.style.backgroundPosition,cls:chars[0]&&chars[0].el.className}},_ws:function(){return {n:document.querySelectorAll('.teaWs').length,st:WS.st,v:+WS.v.toFixed(3),w:+WS.w.toFixed(3),near:wsNear(),on:!!WS.src}},_tap:function(x,y){tgt={x:x,y:y}},_canWalk:canWalk,_hole:function(){var h=$('teaHole'),t=$('teaTalk'),d=$('teaHand'),R=function(e){var q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};return {i:tutI,hole:R(h),talk:R(t),hand:d.style.display==='none'?null:R(d)}},_tutEnd:function(){if($('teaMask').classList.contains('ang'))return;tutStep(99)},_ang:function(){var m=$('teaMask');return m&&m.style.display==='block'&&m.classList.contains('ang')?$('teaTx').textContent:null},_angEnd:angEnd
 };
 })();
