@@ -468,6 +468,19 @@ self.addEventListener('fetch', function(e){
 
   var sameOrigin = (url.origin === self.location.origin);
 
+  /* ══ ★★ 12-14(老師三大問題之三「創藝工坊作品沒有從雲端同步下來」根因)★★ ══
+     【根因】本檔最後那條「跨域素材 cache-first」原意是快取別的網域的音效,卻把所有跨網域 GET 都算進去,
+     連 Firebase 雲端(firebasestorage.googleapis.com)也被永久快取:
+       ① 讀作品清單 _sync.json 時,SDK 先問「檔案資訊」(網址固定、不帶版本)⇒ 第一次問到的答案被永久存下;
+       ② 檔案資訊裡有當時的下載代碼 ⇒ 之後每次都拿舊代碼組出舊下載網址 ⇒ 又命中當時快取的舊清單。
+     結果:每台平板對每個帳號,永遠只看得到「第一次在這台同步時」的清單與作品 ⇒ 別台後來畫的看不到;
+     再用舊清單合併寫回,還會把別台新登記的作品從清單上擠掉(雲端有、清單沒登記)。
+     老師台「一鍵補正」寫入成功卻回報 not-saved、重掃還是同一批,也是讀到這份舊快取(12-14 實證:
+     雲端清單 12/14 21:46 已更新,快取裡的檔案資訊還是 12/10 的)。
+     【修法】Google／Firebase 的雲端服務一律不攔截,交回瀏覽器直接走網路(頁面端本來就帶 cache:'no-store')。
+     只排除這些主機,別的跨域素材照舊 cache-first。舊的快取項目留著不會再被讀到(不攔截就不查快取)。 */
+  if(!sameOrigin && /(^|\.)(googleapis\.com|firebaseio\.com|firebasestorage\.app|firebaseapp\.com|cloudfunctions\.net)$/i.test(url.hostname)) return;
+
   /* ★ v1.372.0(老師「完整下載主程式非常久,設法提高下載速度」)—— 「完整下載」用的同源請求(頁面端 islInstGet)會帶 X-Lxps-Install 標頭,
      本 SW 一律不攔截,交給瀏覽器直接走網路。以前這些請求會落進下面的 cacheFirst:未命中就抓網路、複製一份存進 ASSET 快取,
      頁面拿到回應後又 cache.put 進 ISLAND ⇒ 每個檔案存兩份(寫入量與 iPad 配額都吃雙倍),而且 cacheFirst 有 15 秒逾時,
