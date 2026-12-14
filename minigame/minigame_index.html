@@ -13558,7 +13558,10 @@ var MG_WALK_FLOAT = { '幽幽': 0.16, '美人魚‧角角': 0.14, '御雲使‧�
 var MG_WALK_MOVE = { '麻吉喵‧Nico':'bounce', '鳳凰':'fly', '窮奇':'fly', '布奶鳥獸':'fly', '青炎龍王':'hover', '小鬼貓與兔':'hover', '我的豚豚':'swim', '水狐':'swim',
   '小力':'quad', '救醫馬':'quad', '熔岩巨人':'heavy', '鋁合金暴龍':'heavy', '牛魔王':'heavy', '超鬼神王':'heavy', '科技生化人':'mech' };
 MG_WALK_FLOAT['青炎龍王'] = 0.18; MG_WALK_FLOAT['小鬼貓與兔'] = 0.16; MG_WALK_FLOAT['水狐'] = 0.14;
-MG_WALK_IDLE['麻吉喵‧Nico'] = '222';   /* 麻吉喵 12-11 重畫成圓球彈跳表,停著用第 3 格(正圓) */
+MG_WALK_IDLE['麻吉喵‧Nico'] = '222';
+/* ★ 2026-12-14 老師「先把小人圖全部做齊全」:走路名單補 10 位(五位 UR＋學生設計 SSR 五位;圖在 walk/<名>_w.webp),移動方式照主遊戲 _CN_WALK_MOVE */
+['主神奧汀','天照大神','月讀大神','媽祖','鄭成功','蒸氣龐克未來機械人','史萊姆人','科展小組','血紅戰甲','釘子手'].forEach(function(n){ if(MG_WALK_HEROES.indexOf(n) < 0) MG_WALK_HEROES.push(n); });
+MG_WALK_MOVE['蒸氣龐克未來機械人'] = 'heavy'; MG_WALK_MOVE['血紅戰甲'] = 'fly';   /* 麻吉喵 12-11 重畫成圓球彈跳表,停著用第 3 格(正圓) */
 function mgWalkAir(n){ return +(MG_WALK_FLOAT[n] || 0) || (MG_WALK_MOVE[n] === 'fly' ? 0.18 : 0); }   /* 離地高度(格子高的比例) */
 function mgWalkGait(n, ph, fr){ var m = MG_WALK_MOVE[n];   /* 走路時的上下位移(往上為正,單位=格子高的比例) */
   if(m === 'quad') return Math.abs(Math.sin(ph)) * 0.05;
