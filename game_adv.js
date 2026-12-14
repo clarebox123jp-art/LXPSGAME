@@ -46167,7 +46167,7 @@ function _lxpsStarOpen(n, rareIdx, onDone, goldIdx){
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;opacity:0;transition:opacity 0.35s ease;overflow:hidden;'
       + 'background:radial-gradient(ellipse at 50% 38%,rgba(40,30,95,0.93),rgba(6,4,24,0.97) 70%);';
     cv = document.createElement('canvas');
-    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';   /* 12-14:畫布不接點擊(本來就沒有點擊功能,點到的改算在有底色的外框上)⇒ 卡頓黑盒子不再把「召喚星空時點畫面」誤記成「透明層擋住點擊」 */
     ov.appendChild(cv);
     if(ten){
       var sk = document.createElement('button');

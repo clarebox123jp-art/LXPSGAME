@@ -1679,7 +1679,7 @@ function noise(dur,vol){
         var r = tg.getBoundingClientRect();
         var tiny = parseFloat(cs.opacity) < 0.1 || cs.visibility === 'hidden';
         var empty = !tg.children.length && !(tg.innerText || '').trim() && (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent') && cs.backgroundImage === 'none';
-        if(r.width * r.height > innerWidth * innerHeight * 0.5 && (tiny || empty)) push({ t: hhmm(), type: '透明層擋住點擊', target: desc(tg), z: cs.zIndex });
+        if(r.width * r.height > innerWidth * innerHeight * 0.5 && (tiny || empty)) push({ t: hhmm(), type: '透明層擋住點擊', target: desc(tg) + (tg.parentNode && tg.parentNode.nodeType === 1 ? ' ⊂ ' + desc(tg.parentNode) : ''), z: cs.zIndex, ctx: ctx() });   /* 12-14:多記外層是誰、當時在哪個畫面(6415 回報只記到「canvas」無從判斷) */
       }
     }catch(_){}
   }, { capture: true, passive: true });

@@ -972,6 +972,114 @@
       }).join(''));
     }catch(_){ return ''; }
   }
+  // ════════════════════════════════════════════════════════════════════
+  // ★ 主畫面登入不順(老師 12-14「從主畫面啟動遊戲無法順利登入,在瀏覽器就可以」)— 登入足跡＋沒回來的偵測＋中文指引
+  //   程式流程在模擬裡走得通,真機斷點多半在 iPad 系統層:主畫面 App 要去 Google(站外網址)時,系統可能把
+  //   Google 頁開在「另一個小視窗」(Apple 文件:範圍外的連結開在 Safari View Controller;OAuth 靠系統猜測才留在 App 內)。
+  //   那個小視窗的儲存空間跟 App 不同 ⇒ 登入結果帶不回 App(App 這頁根本沒離開,或回程那頁找不到暫存紀錄)。
+  //   這裡做三件事(都不放行任何東西、不寫雲端存檔、不碰版本檢查):
+  //   ① 足跡:每一步記在這台裝置(只記步驟代號/時間/是否主畫面版,不記帳號信箱),登入成功後自動補報給老師。
+  //   ② 偵測:按了登入、去了 Google,卻沒帶著結果回到這一頁 ⇒ 跳清楚的中文指引(代碼 L2)。
+  //   ③ 回程那頁找不到暫存紀錄(多半就是那個小視窗)⇒ 講清楚該回哪裡(代碼 L1),不再只說「資料對不上」。
+  // ════════════════════════════════════════════════════════════════════
+  const _LXPS_LOGIN_TRAIL_KEY = 'lxps_login_trail';
+  function _lxpsLoginTrailGet(){
+    try{ const a = JSON.parse(localStorage.getItem(_LXPS_LOGIN_TRAIL_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
+  }
+  function _lxpsLoginTrail(step, extra){
+    try{
+      const a = _lxpsLoginTrailGet();
+      a.push({ t: Date.now(), s: String(step || '').slice(0, 24), sa: _lxpsIsIOSStandalone() ? 1 : 0, x: String(extra || '').replace(/[^\w\-\/:.]/g, '').slice(0, 48) });
+      while(a.length > 16) a.shift();
+      localStorage.setItem(_LXPS_LOGIN_TRAIL_KEY, JSON.stringify(a));
+    }catch(_){}
+    try{ _fbDiag('loginTrail:' + step + (extra ? ' ' + extra : '')); }catch(_){}
+  }
+  window._lxpsLoginTrailText = function(){
+    try{
+      return _lxpsLoginTrailGet().map(function(e){
+        const d = new Date(e.t || 0);
+        return ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2)
+          + ' ' + (e.sa ? '主畫面' : '瀏覽器') + ' ' + e.s + (e.x ? '(' + e.x + ')' : '') + (e.r ? '' : ' *');
+      }).join('\n');
+    }catch(_){ return ''; }
+  };
+  const _LXPS_LOGIN_FAIL_RE = /^(no-return|back-norec|back-state|back-timeout|back-nonce|cred-fail|g-err|no-cid)/;
+  // 登入成功後把「還沒報過的失敗足跡」補報一次(寫既有 bugReports,page='login_trail';不含信箱)
+  function _lxpsLoginTrailReport(){
+    try{
+      if(!window._gUserId || window._lxpsLoggedInThisSession !== true) return;
+      const F = window._fbFns, db = window._fbDb;
+      if(!F || !db || typeof F.setDoc !== 'function' || typeof F.doc !== 'function') return;
+      const a = _lxpsLoginTrailGet();
+      const bad = a.filter(function(e){ return !e.r && _LXPS_LOGIN_FAIL_RE.test(String(e.s || '')); });
+      if(!bad.length) return;
+      const txt = window._lxpsLoginTrailText();
+      a.forEach(function(e){ e.r = 1; });
+      try{ localStorage.setItem(_LXPS_LOGIN_TRAIL_KEY, JSON.stringify(a)); }catch(_){}
+      const cnt = {}; bad.forEach(function(e){ cnt[e.s] = (cnt[e.s] | 0) + 1; });
+      const sum = Object.keys(cnt).sort().map(function(k){ return k + '×' + cnt[k]; }).join(' ');
+      const sa = bad.some(function(e){ return e.sa; });
+      const ua = String(navigator.userAgent || '').replace(/\s+/g, ' ').slice(0, 140);
+      const id = 'lg_' + Date.now() + '_' + _lxpsRandHex(3);
+      F.setDoc(F.doc(db, 'bugReports', id), {
+        id: id, uid: window._gUserId, page: 'login_trail', auto: true, categories: ['login'], timestamp: Date.now(),
+        version: String(window._GAME_LOADED_VERSION || ''), ua: ua, standalone: sa, codes: cnt,
+        content: '[登入足跡・自動] ' + (sa ? '主畫面版' : '瀏覽器') + ' 登入失敗紀錄:' + sum + '(這台裝置登入成功後補送;不一定是這個帳號遇到的)\n' + txt,
+        _userText: ''
+      }).then(function(){}, function(){});
+    }catch(_){}
+  }
+  try{ setInterval(_lxpsLoginTrailReport, 20000); }catch(_){}
+  // 回主畫面 App 卻沒帶登入結果:顯示指引(同一筆只顯示一次)
+  let _lxpsNoReturnShownFor = '';
+  function _lxpsLoginNoReturnTip(rec){
+    try{
+      if(!rec || _lxpsNoReturnShownFor === rec.state) return;
+      _lxpsNoReturnShownFor = rec.state;
+      _lxpsLoginTrail('no-return', 'age' + Math.round((Date.now() - (rec.ts || 0)) / 1000));
+      try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){}
+      _signInBusy = false;
+      const sa = _lxpsIsIOSStandalone();
+      _showLoginErrorTip('登入沒有回到這裡',
+        '<b>代碼 L2</b><br>剛才的 Google 登入沒有把結果帶回' + (sa ? '這個主畫面 App' : '這一頁') + '(可能是取消了,或 Google 頁被開在另一個小視窗)。<br><br>' +
+        '<b>請這樣做:</b><br>' +
+        (sa ? '① 如果畫面上還有 Google 的小視窗,先按它左上角的「完成」關掉。<br>' : '') +
+        (sa ? '②' : '①') + ' 再按一次登入,選好帳號後<b>等它自己跳回遊戲</b>,中途不要按「完成」或切到別的 App。<br>' +
+        (sa ? '③ 試兩次都不行:回主畫面,改用 <b>Safari</b> 開遊戲網址登入(進度在雲端,登入同一個帳號就在),並把<b>代碼 L2</b>告訴老師。'
+            : '② 試兩次都不行,請把<b>代碼 L2</b>告訴老師。'));
+    }catch(_){}
+  }
+  function _lxpsLoginNoReturnCheck(why){
+    try{
+      const h = String(window.location.hash || '');
+      if(h.indexOf('id_token=') >= 0 || h.indexOf('error=') >= 0) return;   // 回程處理中
+      let rec = null;
+      try{ rec = JSON.parse(localStorage.getItem(_LXPS_OAUTH_DIRECT_KEY) || 'null'); }catch(_){ rec = null; }
+      if(!rec || !rec.state) return;
+      const age = Date.now() - (rec.ts || 0);
+      if(age > 15 * 60 * 1000){ try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){} return; }   // 過期殘留:清掉就好
+      try{ if(_fbAuth && _fbAuth.currentUser && window._lxpsLoggedInThisSession === true){ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); return; } }catch(_){}
+      if(why === 'boot'){
+        // 開機那次:只在主畫面 App 判斷(App 只有一頁;瀏覽器可能是「另一個分頁正在 Google 登入中」,不可誤判也不可刪它的紀錄)
+        if(!_lxpsIsIOSStandalone() || age < 8000) return;
+      }else{
+        // 其他時機:只有「發起登入的就是這一頁、而且這一頁沒被換掉」才判斷
+        if(!window._lxpsOAuthGoState || window._lxpsOAuthGoState !== rec.state) return;
+        if(age < 8000) return;
+        if(document.visibilityState !== 'visible') return;
+        try{ if(typeof document.hasFocus === 'function' && !document.hasFocus()) return; }catch(_){}
+      }
+      _lxpsLoginNoReturnTip(rec);
+    }catch(_){}
+  }
+  try{
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') setTimeout(function(){ _lxpsLoginNoReturnCheck('visible'); }, 1500); });
+    window.addEventListener('pageshow', function(ev){ if(ev && ev.persisted) setTimeout(function(){ _lxpsLoginNoReturnCheck('bfcache'); }, 1500); });
+    setInterval(function(){ _lxpsLoginNoReturnCheck('tick'); }, 4000);
+  }catch(_){}
+  window._lxpsLoginNoReturnCheck = _lxpsLoginNoReturnCheck;
+
   // 取得 Web client ID：常數 → 本機快取 → createAuthUri 自動探索
   window._lxpsOAuthDirectClientId = async function(){
     try{
@@ -1010,7 +1118,7 @@
   window._lxpsOAuthDirectStart = async function(opts){
     opts = opts || {};
     const cid = await window._lxpsOAuthDirectClientId();
-    if(!cid){ _fbDiag('oauthDirect:無 client ID，無法直連', 'warn'); return false; }
+    if(!cid){ _fbDiag('oauthDirect:無 client ID，無法直連', 'warn'); _lxpsLoginTrail('no-cid'); return false; }
     try{
       const state = _lxpsRandHex(16), nonce = _lxpsRandHex(16);
       const redirect = window.location.origin + window.location.pathname;
@@ -1029,6 +1137,8 @@
       if(opts.loginHint) p.set('login_hint', String(opts.loginHint));
       const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
       _fbDiag('oauthDirect:整頁導向 Google 登入 redirect=' + redirect + (opts.loginHint ? ' hint=' + opts.loginHint : ''));
+      _lxpsLoginTrail('go');
+      window._lxpsOAuthGoState = state;   // ★ 主畫面登入不順(12-14):這一頁若沒被換掉(Google 被開到別的視窗),幾秒後由 _lxpsLoginNoReturnCheck 提示
       window.location.assign(url);
       return true;
     }catch(e){
@@ -1050,6 +1160,7 @@
     try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){}
     if(err){
       _fbDiag('oauthDirect:Google 回傳 error=' + err, 'warn');
+      _lxpsLoginTrail('g-err', err);
       if(err !== 'access_denied'){
         _showLoginErrorTip('Google 登入未完成', '<b>錯誤代碼:</b> <code style="color:#ffaa66;">' + String(err).replace(/[<>]/g, '') + '</code><br><br>請重新點登入再試一次；重複失敗請把代碼告訴老師。');
       }
@@ -1058,10 +1169,22 @@
     if(!idTok) return null;
     if(!rec || !st || rec.state !== st){
       _fbDiag('oauthDirect:state 對不上（rec=' + (rec ? 'Y' : 'N') + '）', 'warn');
-      _showLoginErrorTip('登入驗證資料對不上', '為了安全，這次登入結果不予採用。<br>請重新點「開始遊戲」再登入一次。');
+      _lxpsLoginTrail(rec ? 'back-state' : 'back-norec');
+      if(!rec && _lxpsIsIOS() && !_lxpsIsIOSStandalone()){
+        // ★ 主畫面登入不順(12-14):這一頁沒有「剛才按登入」的暫存紀錄 ⇒ 多半是主畫面 App 把 Google 開到這個小視窗/Safari,
+        //   兩邊資料分開,結果帶不回 App。照舊不採用這次結果(安全檢查不放寬),但講清楚該怎麼做。
+        _showLoginErrorTip('這個視窗接不到剛才的登入',
+          '<b>代碼 L1</b><br>你是在「主畫面的遊戲 App」按登入的，但 iPad 把 Google 登入開到了這個視窗。兩邊的資料是分開的，所以登入結果帶不回 App（為了安全，這次結果不採用）。<br><br>' +
+          '<b>請這樣做：</b><br>' +
+          '① 按這個視窗左上角的「完成」（或關掉這個分頁）回到遊戲 App，再按一次登入。<br>' +
+          '② 試兩次都不行：改用 <b>Safari</b> 開遊戲網址，在 Safari 裡按「開始遊戲」登入來玩（進度在雲端，登入同一個帳號就在），並把<b>代碼 L1</b>告訴老師。');
+      }else{
+        _showLoginErrorTip('登入驗證資料對不上', '為了安全，這次登入結果不予採用。<br>請重新點「開始遊戲」再登入一次。');
+      }
       return null;
     }
     if(Date.now() - (rec.ts || 0) > 15 * 60 * 1000){
+      _lxpsLoginTrail('back-timeout');
       _fbDiag('oauthDirect:回程逾時（>15 分鐘）', 'warn');
       _showLoginErrorTip('登入逾時', '從按下登入到回來已超過 15 分鐘。<br>請重新點「開始遊戲」再登入一次。');
       return null;
@@ -1070,6 +1193,7 @@
     try{ payload = JSON.parse(_lxpsB64UrlDecode(idTok.split('.')[1] || '')); }catch(_){ payload = null; }
     if(!payload || payload.nonce !== rec.nonce || (rec.cid && payload.aud !== rec.cid)){
       _fbDiag('oauthDirect:nonce/aud 驗證失敗', 'warn');
+      _lxpsLoginTrail('back-nonce');
       _showLoginErrorTip('登入驗證資料對不上', '為了安全，這次登入結果不予採用。<br>請重新點「開始遊戲」再登入一次。');
       return null;
     }
@@ -1083,6 +1207,7 @@
       if(u){
         window._lxpsOAuthDirectResumedUid = u.uid;
         _fbDiag('oauthDirect:✅ signInWithCredential 成功 user=' + (u.email || u.uid));
+        _lxpsLoginTrail('cred-ok');
         try{ if(typeof window._addRecentAccount === 'function') window._addRecentAccount(u); }catch(_){}
         try{ if(typeof window._lxpsMarkActiveSignIn === 'function') window._lxpsMarkActiveSignIn(u, 'oauthDirect'); }catch(_){}   // ★ v5.304.0
         // ★ v5.373.0(老師「學生在創藝工坊左上角登入,不到 3 秒又變訪客」)— 小遊戲/荒島/創藝工坊在 iPad 主畫面版
@@ -1108,6 +1233,7 @@
     }catch(e){
       const code = e && e.code;
       _fbDiag('oauthDirect:signInWithCredential 失敗 code=' + (code || 'unknown'), 'error');
+      _lxpsLoginTrail('cred-fail', code || 'unknown');
       window._lxpsRedirectSignInThisPageload = false;
       _showLoginErrorTip('登入時發生錯誤', '<b>錯誤代碼:</b> <code style="color:#ffaa66;">' + (code || 'unknown') + '</code><br><br>請重新點「開始遊戲」再登入一次。<br>如果重複失敗，請把這個錯誤代碼告訴老師。');
       return null;
@@ -27416,6 +27542,8 @@
       const _du = await window._lxpsOAuthDirectResume();
       if(_du) return _du;
     }catch(_eDr){ _fbDiag('redirect:直連回程處理例外 ' + (_eDr && (_eDr.code || _eDr.message)), 'error'); }
+    // ★ 主畫面登入不順(12-14):開機時留著「去 Google 登入」的暫存紀錄、網址卻沒帶結果 ⇒ 上次登入沒回來,提示並清掉殘留
+    try{ setTimeout(function(){ try{ window._lxpsLoginNoReturnCheck('boot'); }catch(_){} }, 2500); }catch(_){}
 
     // ════════════════════════════════════════════════════════════════
     // ★★ v5.136.0 — redirect 登入「本次頁載」runtime 旗標 ★★
