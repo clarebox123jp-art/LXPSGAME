@@ -47539,7 +47539,7 @@ function _urSwapConfirm(fromName, toName){
     + '<div style="font-size:15px;color:#9ff0c0;">✅ 會一起搬過去:等級 Lv' + _lv + '、經驗、素質投資、技能 Lv' + _s1 + '/Lv' + _s2 + '、極限爆發 Lv' + (_bl + 1) + '、天賦等級</div>'
     + '<div style="font-size:15px;color:#ffc48a;margin-top:6px;">🧰 會先卸下來(東西都還在,可以再裝到別人身上):至寶、寵物、裝備</div>'
     + (function(){ try{ var _cn = (typeof window._cstHeld === 'function' && window._cstOpenForMe && window._cstOpenForMe()) ? window._cstHeld(fromName) : 0;
-        return _cn > 0 ? '<div style="font-size:15px;color:#ffe08a;margin-top:6px;">✨ ' + fromName + ' 的 ' + _cn + ' 顆命星會退回成 ' + _cn + ' 顆「' + _R + ' 自選命星」(召喚星空的命星工坊可以送給你其他的 ' + _R + ')</div>' : ''; }catch(_){ return ''; } })()
+        return _cn > 0 ? '<div style="font-size:15px;color:#ffe08a;margin-top:6px;">✨ ' + fromName + ' 的 ' + _cn + ' 顆命星會退回成 ' + _cn + ' 顆「' + _R + ' 自選命星」。<br><b style="color:#fff3b0;">⚠ 命星不會自動裝到 ' + toName + ' 身上</b>,替換後要自己到「召喚星空 → ✨ 命星工坊」,把自選命星送給你想要的 ' + _R + ' 英雄。</div>' : ''; }catch(_){ return ''; } })()
     + '<div style="font-size:15px;color:#ff9a9a;margin-top:6px;">⚠ <b>' + fromName + ' 會從你的英雄圖鑑裡消失</b>,而且<b>換不回來</b>。</div>'
     + '<div style="font-size:13px;color:#a79ad0;margin-top:8px;">按下「確定替換」之後會消耗 1 張 ' + _cf.name + '。</div>'
     + '</div>';
@@ -47620,6 +47620,8 @@ async function _urSwapRun(fromName, toName){
     /* ── 雲端成功了,才同步本機記憶體(順序不可顛倒:先改本機、雲端又失敗 = 兩邊對不起來)── */
     try{ window._lxpsURSwapApplyLocal(fromName, toName, _R); }catch(_eL){ console.warn('[替換券] 本機同步例外(雲端已完成,重整後即正確)', _eL); }
     /* ★ v5.254.0 命座(裁定 13甲):被換掉的英雄身上所有命星(含已點亮)退回成等量「同稀有度自選命星」,只能用在已擁有的同稀有度英雄(★ v5.454.0 SSR/SR 比照 UR) */
+    /* ★ v5.796.0(老師 12-14「學生使用替換卷有命星就自動有提示視窗告知玩家去補命星」)先記下退回幾顆,替換完成視窗要提醒 */
+    var _cstN = 0; try{ _cstN = (typeof window._cstHeld === 'function' && window._cstOpenForMe && window._cstOpenForMe()) ? (window._cstHeld(fromName) | 0) : 0; }catch(_eCn){ _cstN = 0; }
     try{ if(typeof window._cstOnURSwap === 'function') window._cstOnURSwap(fromName, _R); }catch(_eCstSw){ console.warn('[替換券] 命星退回例外', _eCstSw); }
     /* ── 最後才扣券,並即時落地(與召喚卷同一條車道)── */
     try{ backpackRemove(_tid, 1); }catch(_){}
@@ -47634,7 +47636,7 @@ async function _urSwapRun(fromName, toName){
 
     window._urSwapBusy = false;
     try{ clearTimeout(window._urSwapBusyT); }catch(_){}
-    _urSwapDone(fromName, toName);
+    _urSwapDone(fromName, toName, _cstN, _R);
   }catch(e){
     console.error('[替換券] 例外', e);
     try{ localStorage.removeItem('lxps_urswap_txn'); }catch(_){}
@@ -47648,13 +47650,15 @@ function _urSwapFail(msg){
   try{ playSfx('sfx-cancel', 0.6); }catch(_){}
   try{ _showInGameToast('🛠️ 這次替換沒有完成:' + msg + '\n你的替換' + _swapCur().unit + '沒有被扣掉,可以再試一次。', '#ffaa44', 7000); }catch(_){}
 }
-function _urSwapDone(fromName, toName){
+function _urSwapDone(fromName, toName, cstN, rar){
   var h = '<div style="text-align:center;padding:6px 0;">'
     + '<div style="font-size:56px;margin-bottom:6px;">🎉</div>'
     + '<div style="font-size:20px;font-weight:900;color:#ffe9b0;margin-bottom:10px;">替換完成!</div>'
     + '<div style="font-size:17px;color:#e8dcff;line-height:1.9;">' + fromName + ' <span style="color:#ffd166;">➜</span> <b>' + toName + '</b><br>'
     + '等級與所有養成都已經搬過去了。<br>'
-    + '<span style="font-size:14px;color:#ffc48a;">原本裝在 ' + fromName + ' 身上的至寶、寵物、裝備已經卸下來,記得到英雄圖鑑重新裝備。</span></div></div>';
+    + '<span style="font-size:14px;color:#ffc48a;">原本裝在 ' + fromName + ' 身上的至寶、寵物、裝備已經卸下來,記得到英雄圖鑑重新裝備。</span></div>'
+    + ((cstN | 0) > 0 ? '<div style="margin-top:12px;padding:10px 12px;border-radius:12px;border:2px solid #ffd166;background:rgba(255,200,80,0.14);font-size:15.5px;line-height:1.8;color:#fff3b0;">✨ <b>別忘了補命星!</b><br>' + fromName + ' 的 ' + (cstN | 0) + ' 顆命星已經變成 <b>' + (cstN | 0) + ' 顆「' + (rar || '') + ' 自選命星」</b>,<b>沒有自動裝到 ' + toName + ' 身上</b>。<br>請到「召喚星空 → ✨ 命星工坊」,把自選命星送給你想要的 ' + (rar || '') + ' 英雄(也可以送給 ' + toName + ')。</div>' : '')
+    + '</div>';
   var f = '<div style="text-align:center;margin-top:14px;"><button type="button" data-urswap="cancel"'
     + ' style="font-size:19px;padding:12px 34px;border-radius:14px;border:2px solid #ffd166;background:rgba(255,200,80,0.18);color:#ffe9b0;font-weight:900;">太好了!</button></div>';
   var w = _urSwapShell('替換完成', h, f);
