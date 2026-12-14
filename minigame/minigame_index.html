@@ -25953,8 +25953,8 @@ window.MG_CSYNC = function(o){
     if(ch){ try{ if(o.onSet) o.onSet(); }catch(e){} } }
   function fetchJson(ref){ return ref.getDownloadURL().then(function(u){ return fetch(u, { cache: 'no-store' }); }).then(function(r){ if(!r.ok) throw { code: 'http-' + r.status }; return r.json(); }); }
   function isNF(e){ return !!(e && /object-not-found/.test(String(e.code || e.message || ''))); }
-  function why(e){ var c = String((e && (e.code || e.message)) || e || ''); if(c === 'fmt-newer') return 'fmt'; if(/unauthorized|permission/i.test(c)) return 'rules'; if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(c) || (e && e.name === 'TypeError')) return 'cors'; return 'net'; }
-  function errMsg(w){ if(w === 'fmt') return '別台用的是比較新的版本,請重新整理更新遊戲後再同步'; return w === 'rules' ? '雲端拒絕存取(請老師確認 Storage 規則已發布)' : (w === 'cors' ? '雲端下載被瀏覽器擋住(請老師開 Storage 的 CORS)' : '目前連不上雲端,作品先存在這台,連上後會自動同步'); }
+  function why(e){ var c = String((e && (e.code || e.message)) || e || ''); if(c === 'fmt-newer') return 'fmt'; if(c === 'local-full') return 'full'; if(/unauthorized|permission/i.test(c)) return 'rules'; if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(c) || (e && e.name === 'TypeError')) return 'cors'; return 'net'; }
+  function errMsg(w){ if(w === 'fmt') return '別台用的是比較新的版本,請重新整理更新遊戲後再同步'; if(w === 'full') return '雲端的作品放不進這台平板(儲存空間可能滿了)。作品還在雲端、沒有不見,請告訴老師'; return w === 'rules' ? '雲端拒絕存取(請老師確認 Storage 規則已發布)' : (w === 'cors' ? '雲端下載被瀏覽器擋住(請老師開 Storage 的 CORS)' : '目前連不上雲端,作品先存在這台,連上後會自動同步'); }
   function mNorm(m){ m = (m && typeof m === 'object') ? m : {}; return { v: 1, uid: uid(), idx: m.idx || {}, del: m.del || {}, set: m.set || null, setAt: +m.setAt || 0 }; }
   /* ★ v1.574.0(2026-12-07・老師「創藝工坊全修」)目錄逐鍵合併:a = 雲端剛讀到的、b = 這台手上的 C.M。
      idx/del 各取較大時間;del ≥ idx 的從 idx 拿掉;set/setAt 由 setAt 較新的那邊勝出。
@@ -26019,7 +26019,7 @@ window.MG_CSYNC = function(o){
       if(uid() !== u || !r || r.id !== id || (r.uid && r.uid !== u)){ cb(false); return; }
       if(tooNew(r)){ cb(false, { code: 'fmt-newer' }); return; }   /* ★ v1.613.0 比這版程式新的存檔格式(別台已更新)⇒ 不寫進這台,免得舊程式讀壞 */
       if(gate && !gate()){ cb(false, 'cancel'); return; }
-      o.putLocal(r, function(okk){ if(okk !== false){ var ca = jget(K('ca')); ca[id] = +o.recT(r) || 0; jset(K('ca'), ca); } cb(okk !== false); });
+      o.putLocal(r, function(okk){ if(okk !== false){ var ca = jget(K('ca')); ca[id] = +o.recT(r) || 0; jset(K('ca'), ca); cb(true); } else cb(false, { code: 'local-full' }); });   /* ★ 主畫面作品沒同步回來(老師 12-14):雲端作品下載到了卻寫不進這台(多半是平板空間滿)⇒ 以前不算錯誤、照樣顯示「已同步」,作品永遠不出現也沒人知道;改成明講 */
     }, function(e){ cb(false, e); }); }
   function seq(list, fn, done){ var i = 0, n = 0, bad = null; (function nx(){ if(i >= list.length){ done(n, bad); return; } fn(list[i++], function(okk, e){ if(okk) n++; else if(e && !bad) bad = e; nx(); }); })(); }
   /* ★ v1.601.0(2026-12-09・老師「請把所有學生的作品檔案在存好時自動同步到雲端,並在他們之後登入時都自動下載雲端的進度在他們進美術設計師時登記到清單中,
