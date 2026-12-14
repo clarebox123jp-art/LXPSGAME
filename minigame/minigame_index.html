@@ -18473,6 +18473,41 @@ function mgRandHex(n){
   try{ a = new Uint8Array(n); crypto.getRandomValues(a); for(i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
   catch(e){ for(i = 0; i < n * 2; i++) s += Math.floor(Math.random() * 16).toString(16); return s; }
 }
+/* ★ 主畫面登入不順(老師 12-14「從主畫面啟動遊戲無法順利登入,在瀏覽器就可以」)— 與大對抗 game_cloud.js 同一套:
+   ①登入足跡記在這台裝置(lxps_login_trail,只記步驟代號/時間/是否主畫面版,不記帳號),之後在大對抗登入成功時自動補報給老師;
+   ②按了登入、去了 Google,這一頁卻沒被換掉(Google 被 iPad 開到另一個小視窗,結果帶不回來)⇒ 8 秒後跳中文指引(代碼 L2)。
+   不放行任何東西、不寫雲端、不碰版本檢查。 */
+function mgLoginTrail(step, extra){
+  try{
+    var a = JSON.parse(localStorage.getItem('lxps_login_trail') || '[]'); if(!(a instanceof Array)) a = [];
+    a.push({ t: Date.now(), s: String(step || '').slice(0, 24), sa: mgIsIOSStandalone() ? 1 : 0, x: String(extra || '').replace(/[^\w\-\/:.]/g, '').slice(0, 48) });
+    while(a.length > 16) a.shift();
+    localStorage.setItem('lxps_login_trail', JSON.stringify(a));
+  }catch(e){}
+}
+var _mgNoRetT = null;
+function mgLoginNoReturnWatch(state){
+  if(_mgNoRetT){ clearInterval(_mgNoRetT); _mgNoRetT = null; }
+  var t0 = Date.now();
+  _mgNoRetT = setInterval(function(){
+    try{
+      var rec = null, sa, msg;
+      if(Date.now() - t0 > 15 * 60 * 1000 || MG.user){ clearInterval(_mgNoRetT); _mgNoRetT = null; return; }
+      if(Date.now() - t0 < 8000 || document.visibilityState !== 'visible') return;
+      try{ if(typeof document.hasFocus === 'function' && !document.hasFocus()) return; }catch(e0){}
+      try{ rec = JSON.parse(localStorage.getItem('lxps_oauth_direct_pending') || 'null'); }catch(e1){ rec = null; }
+      clearInterval(_mgNoRetT); _mgNoRetT = null;
+      if(!rec || rec.state !== state) return;   /* 已被回程那頁用掉或換了新的一筆 */
+      try{ localStorage.removeItem('lxps_oauth_direct_pending'); }catch(e2){}
+      mgLoginTrail('no-return', 'mg');
+      sa = mgIsIOSStandalone();
+      msg = '【代碼 L2】剛才的 Google 登入沒有把結果帶回' + (sa ? '這個主畫面 App' : '這一頁') + '(可能是取消了,或 Google 頁被開在另一個小視窗)。\n\n'
+        + (sa ? '① 畫面上還有 Google 的小視窗,就按它左上角的「完成」關掉。\n② ' : '① ') + '再按一次登入,選好帳號後等它自己跳回來,中途不要按「完成」或切到別的 App。\n'
+        + (sa ? '③ 試兩次都不行:回主畫面,改用 Safari 開遊戲網址登入(進度在雲端,登入同一個帳號就在),並把代碼 L2 告訴老師。' : '② 試兩次都不行,請把代碼 L2 告訴老師。');
+      try{ mgDlgAlert(msg); }catch(e3){ try{ toast('登入沒有回到這裡(代碼 L2),請再按一次登入;不行就改用 Safari'); }catch(e4){} }
+    }catch(e){}
+  }, 2000);
+}
 function mgOAuthDirectGo(){
   try{
     var main = location.pathname.replace(/\/minigame\/[^\/]*$/, '/');
@@ -18489,6 +18524,7 @@ function mgOAuthDirectGo(){
       + '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + nonce + '&state=' + state
       + '&prompt=select_account' + (hint ? '&login_hint=' + encodeURIComponent(hint) : '');
     try{ toast('正在前往 Google 登入…'); }catch(e3){}
+    try{ mgLoginTrail('go-mg'); mgLoginNoReturnWatch(state); }catch(e4){}
     location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + q);
     return true;
   }catch(e){ return false; }

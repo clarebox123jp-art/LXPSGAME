@@ -569,6 +569,7 @@ body.lxps-lite .lx-glow::after{animation:none!important}
       // ★ v5.148.0 — 直連 Google OAuth 的 state/nonce 暫存與 Web client ID 快取：登入流程中尚無 uid，
       //   且回程頁載也尚無 uid，語意是裝置層；列入全域避免任何命名空間落差讓 state 對不上。
       'lxps_oauth_direct_pending':1,
+      'lxps_login_trail':1,            // ★ 主畫面登入不順(12-14)登入足跡:登入前就要記,裝置層
       'lxps_google_web_client_id':1,
       'lxps_login_then_adventure':1,   // 登入流程旗標
       'lxps_game_version':1,           // 版本/裝置層
