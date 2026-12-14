@@ -955,10 +955,10 @@
   },
   "shroomgirl": {
    "name": "菇女",
-   "pct": 94,
-   "tier": "少年少女",
+   "pct": 88,
+   "tier": "孩童／小型",
    "body": 83.0,
-   "coef": 0.97
+   "coef": 0.91
   },
   "slimeman": {
    "name": "史萊姆人",
@@ -976,10 +976,10 @@
   },
   "twin": {
    "name": "雙星姊妹",
-   "pct": 94,
-   "tier": "少年少女",
+   "pct": 88,
+   "tier": "孩童／小型",
    "body": 82.5,
-   "coef": 0.98
+   "coef": 0.92
   },
   "violin": {
    "name": "弦樂團員",
