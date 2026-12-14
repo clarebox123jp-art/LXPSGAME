@@ -525,9 +525,9 @@ G.orbHum=function(){var r=[],c;for(c=1;c<=4;c++){var s=ctl[c];if(s&&(s===mySeat|
 G.orbOn=function(i){var c=seatAt[i],s=c?ctl[c]:0;return !!(s&&(s===mySeat||on[s]!==0))};
 G.orbName=function(i){var c=seatAt[i],s=c?ctl[c]:0;try{return s?seatName(room,s):''}catch(e){return ''}};
 function orbStr(S){var tt=S.orbS,ob=tt&&tt.orbs&&tt.orbs[0],p=tt&&tt.pick,ls=tt&&tt.last;
-  return 'o'+(ob?Math.round(ob.x)+','+Math.round(ob.y):'')+'/'+(p&&seatAt[p.i]?[seatAt[p.i],p.q,p.si,p.sel,p.res].join(','):'')+'/'+(ls&&seatAt[ls.i]?[ls.n,seatAt[ls.i],ls.ok].join(','):'')}
+  return 'o'+(ob?Math.round(ob.x)+','+Math.round(ob.y):'')+'/'+(p&&seatAt[p.i]?[seatAt[p.i],p.q,p.si,p.sel,p.res].join(','):'')+'/'+(ls&&seatAt[ls.i]?[ls.n,seatAt[ls.i],ls.ok,ls.d|0].join(','):'')}
 function orbApply(v){var p=v.split('/'),a=p[0]?p[0].split(',').map(Number):null,b=p[1]?p[1].split(',').map(Number):null,c=p[2]?p[2].split(',').map(Number):null;
-  G.eng.orbSet(a,b&&idxOf[b[0]]!=null?{i:idxOf[b[0]],q:b[1],si:b[2],sel:b[3],res:b[4]}:null,c&&idxOf[c[1]]!=null?{n:c[0],i:idxOf[c[1]],ok:c[2]}:null)}
+  G.eng.orbSet(a,b&&idxOf[b[0]]!=null?{i:idxOf[b[0]],q:b[1],si:b[2],sel:b[3],res:b[4]}:null,c&&idxOf[c[1]]!=null?{n:c[0],i:idxOf[c[1]],ok:c[2],d:c[3]|0}:null)}
 function flushActs(){if(actPending||!actQ.length||actQ[actQ.length-1]===actLastSent)return;var now=performance.now();if(now-actLastAt<90)return;var d=actQ.join(';');actLastSent=actQ[actQ.length-1];actLastAt=now;actPending=true;
   var up={};up['mzRooms/'+slot+'/act/'+mySeat]={d:d,t:N.ts()};cnt('up','出手',d.length+24);N.update(up).then(function(){actPending=false},function(){actPending=false;lat.fail++;actLastSent=''})}
 function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s===mySeat||o.t===actSeen['t'+s]||o.t<gT0)continue;actSeen['t'+s]=o.t;cnt('dn','出手',String(o.d).length+24);
