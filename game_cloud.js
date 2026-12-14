@@ -59,6 +59,11 @@
     if(!_lxpsCvMine(_lxpsCvPath(ref))) return data;
     var o = Object.assign({}, data); o._cv = _lxpsCvNow(); o._cvAt = _fsServerTimestamp();
     try{ o._owner = String(_fbAuth.currentUser.uid); }catch(_){}   // ★ v5.726.0 存檔主人章(規則要求 = 登入帳號;寫之前 _lxpsOwnerGuard 已確認記憶體/頁面/路徑都是同一位)
+    /* ★ 12-14「登入權版本章」(6213 案:一個停在 v5.713.0、一直沒重新載入的舊頁面還能用同帳號搶登入權)—
+         搶/交出登入權的寫入(動到 activeSession)多帶兩欄:sessCv = 登入權協定版(整數)、sessCvAt = 伺服器時間。
+         規則(給老師貼的追加段 lxSessGate)要求:改 activeSession 的寫入 sessCv ≥ 最低版、sessCvAt = 這次寫入的時間
+         ⇒ 沒有這兩欄的舊頁面(或把舊值原樣帶回)搶不到登入權,也踢不掉正在用新版的裝置。規則沒貼之前這兩欄沒有任何作用。 */
+    try{ if(Object.prototype.hasOwnProperty.call(o, 'activeSession')){ o.sessCv = 1; o.sessCvAt = _fsServerTimestamp(); } }catch(_){}
     return o;
   }
   /* ★★ v5.726.0 存檔綁帳號(老師 12-11「絕對不要再有前一個同學帳號存在平板然後寫到下一個登入同學的帳號資料中…用力防堵」)★★

@@ -316,6 +316,7 @@
     var c = S.code;
     if(c === 'OK' || c === 'G'){
       if(c === 'G' && prev !== 'G') logRow('G');
+      if(S.killWant && call(cfg.loggedIn, false)) killStale();
       hide(); stopRetry();
       var p = S.pend; S.pend = null;
       if(p){ try{ p(); }catch(e){} }
@@ -532,6 +533,36 @@
     var p = S.pend; S.pend = null; if(p){ try{ p(); }catch(_){} }
   }
 
+  /* ── ★ 12-14 讓同一台裝置上「很久沒重新載入的舊頁面」失效(6213 案:停在 v5.713.0 的頁面還在跑、還會搶登入)──
+     ① 背景程式問「你是哪一版」(LXPS_PING_VER)時回答 ⇒ 表示這一頁是有版本關卡的新頁面,不會被強制重載。
+     ② 這一頁有人登入、而且確認是最新版的那一刻,請背景程式把同裝置上不會回答的舊頁面重新載入(見 sw.js 檔尾 _lxpsKillStale)。
+     只對同一個瀏覽器(同一個背景程式)管得到的頁面有效;別台裝置、或 iPad「主畫面 App」和 Safari 之間互相管不到,那要靠雲端規則。 */
+  function swListen(){
+    try{
+      var sw = navigator.serviceWorker; if(!sw || !sw.addEventListener) return;
+      sw.addEventListener('message', function(ev){
+        try{
+          var d = ev.data || {};
+          if(d.type === 'LXPS_PING_VER'){
+            var ans = { type: 'LXPS_VER', kind: kind(), local: String(S.local || ''), code: S.code };
+            if(ev.ports && ev.ports[0]) ev.ports[0].postMessage(ans);
+          }
+        }catch(e){}
+      });
+      if(sw.startMessages){ try{ sw.startMessages(); }catch(e){} }
+    }catch(e){}
+  }
+  var killAt = 0;
+  function killStale(){
+    try{
+      if(!passNow()){ S.killWant = true; return; }   /* 還沒確認這一頁是最新版 ⇒ 先記著,確認後再做(舊頁面不可以去重載別人) */
+      S.killWant = false;
+      if(now() - killAt < 60000) return; killAt = now();
+      var sw = navigator.serviceWorker;
+      if(sw && sw.controller) sw.controller.postMessage({ type: 'LXPS_KILL_STALE', kind: kind(), ver: String(S.local || '') });
+    }catch(e){}
+  }
+
   function state(){ return { code: S.code, local: S.local, server: S.server, okAt: S.okAt, lastAt: S.lastAt, ms: S.ms, detail: S.detail, off: gateOff(), bypass: bypassed(), pass: pass(), blocksSave: blocksSave(), shown: !!(el('lxvg-ov') && el('lxvg-ov').style.display !== 'none') }; }
 
   function init(c){
@@ -544,7 +575,7 @@
       try{
         /* ★ 12-14 有人登入的那一刻:把這台之前沒登入時存下來的失敗紀錄補送出去(不受 5 分鐘一次的限制) */
         var inNow = call(cfg.loggedIn, false) === true;
-        if(inNow && !wasIn){ lsDel('lxvg_flush_at'); flush(false); }
+        if(inNow && !wasIn){ lsDel('lxvg_flush_at'); flush(false); killStale(); }
         wasIn = inNow;
         storageBanner();   /* 儲存有問題的提示(不忙的時候才顯示;按「知道了」10 分鐘內不再跳) */
         readSwitch();
@@ -565,6 +596,7 @@
     try{ window.addEventListener('online', function(){ if(!allowed() && S.code !== 'OK') check('online'); }); }catch(e){}
     try{ window.addEventListener('offline', function(){ if(!allowed() && !call(cfg.busy, false)) check('offline'); }); }catch(e){}
     storageProbe();
+    swListen();
     check('init');
     return true;
   }
@@ -606,5 +638,5 @@
 
   window.LXVG = { _v: 1, init: init, initPage: initPage, check: check, pass: pass, guard: guard, blocksSave: blocksSave, state: state, verCmp: verCmp, flush: flush,
     log: function(){ return jget('lxvg_log', []); }, devId: devId, devType: devType,
-    _test: { S: S, NAV: NAV, ST: ST, storageBanner: storageBanner, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
+    _test: { S: S, NAV: NAV, killStale: killStale, ST: ST, storageBanner: storageBanner, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
 })();
