@@ -36658,6 +36658,26 @@ window._ticketApplyGrantMem = function(backpack, tkInst, src){
     }
   }catch(_eBp){ try{ console.warn('[_ticketApplyGrantMem] 套背包失敗', _eBp); }catch(_){} }
 };
+/* ★ 12-14 道歉信 50 萬知識幣被蓋掉(8 位)— 領獎後把「背包以外」的獎勵也套進記憶體(目前:知識幣)。
+   雲端三槽已由 _fbCompensatePlayer 寫好;這裡只讓「這一頁的記憶體」跟上,重新載入前若有存檔溜過去也不會把幣寫回舊值。
+   算法與 _fbCompensatePlayer 相同:coinsMode==='add' 用加的,否則取較大值。存檔還沒載入 ⇒ 不動(載入時自然從雲端帶進來)。
+   不走 addKnowledgeCoins(那會算進「賺到的知識幣」獎章統計、手帳加成,還會馬上存檔)。回傳實際加了多少。 */
+window._lxpsRewardApplyMem = function(reward, src){
+  var out = { coins: 0 };
+  try{
+    if(!reward || typeof reward !== 'object') return out;
+    if(window._progressLoaded !== true) return out;
+    if(typeof reward.coins !== 'number' || !isFinite(reward.coins) || !reward.coins) return out;
+    var cur = Math.max(0, Math.round(+_knowledgeCoins || 0));
+    var nw = (reward.coinsMode === 'add') ? Math.max(0, cur + Math.round(reward.coins)) : Math.max(cur, Math.max(0, Math.round(reward.coins)));
+    if(nw === cur) return out;
+    _knowledgeCoins = nw;
+    out.coins = nw - cur;
+    try{ if(typeof _logCoinTx === 'function') _logCoinTx(out.coins, String(src || '老師發放的獎勵')); }catch(_){}
+    try{ if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay(); else if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay(); }catch(_){}
+  }catch(_eRm){ try{ console.warn('[_lxpsRewardApplyMem] 套知識幣失敗(雲端已有,重新載入會帶進來)', _eRm); }catch(_){} }
+  return out;
+};
 window._ticketAdoptFromHistory = function(data){
   try{
     if(!data || typeof data !== 'object') return 0;
@@ -43094,6 +43114,7 @@ async function _doRedeem(){
         window._ticketApplyGrantMem(r.reward.backpack, r.tkInst || null, '兌換碼 ' + String(code || '').slice(0, 16));
       }
     }catch(_eApplyMem){ console.warn('[序號兌換] 套記憶體背包失敗(不影響·重新整理會補)', _eApplyMem); }
+    try{ if(r.reward && typeof window._lxpsRewardApplyMem === 'function') window._lxpsRewardApplyMem(r.reward, '兌換碼獎勵'); }catch(_eCoinMem){}   // ★ 知識幣也套進記憶體
     const listHtml = items.length
       ? ('<div style="margin-top:10px;color:#ffe066;font-weight:800;font-size:16px;line-height:1.8;">' + items.map(function(s){ return _redeemEsc(s); }).join('<br>') + '</div>')
       : '';
@@ -43296,6 +43317,7 @@ async function _claimGmClassRewardFromInbox(rid, btn){
         window._ticketApplyGrantMem(r.reward.backpack, r.tkInst || null, 'GM課堂獎勵#' + String(rid || '').slice(0, 24));
       }
     }catch(_eApplyMem){ console.warn('[GM獎勵領取·甲] 套記憶體背包失敗(不影響·reload 會補)', _eApplyMem); }
+    try{ if(r.reward && typeof window._lxpsRewardApplyMem === 'function') window._lxpsRewardApplyMem(r.reward, 'GM課堂獎勵'); }catch(_eCoinMem){}   // ★ 知識幣也套進記憶體
     setTimeout(function(){ try{ window._lxpsReloadKeepLogin(); }catch(_e){ try{ location.reload(); }catch(__){} } }, 1800);   // ★ v5.141.0 — 自家重載設放行旗標
     return;
   }

@@ -2825,6 +2825,15 @@
   };
   // ★ v5.523.0/v5.581.0 老師改動戳記守門(獨立出來,給 _lxpsStaleWriteBlocked 在保險絲之前呼叫)
   window._lxpsGmStampBlocked = function(existing, where){
+    /* ★ 12-14 道歉信 50 萬知識幣被蓋掉(8 位)根因:即時監聽先收到老師改動(發獎)⇒ 把戳記記成「看過了」並排定重新載入;
+       這時「已經在路上的存檔」(領排行獎勵、領完獎馬上存的那一次)走到交易裡,下面的比對因為「看過了」而放行 ⇒ 舊知識幣寫回主檔。
+       ⇒ 只要本頁已排定「老師改動重新載入」,這一頁的整份存檔一律不准寫(重新載入後就是雲端最新的)。 */
+    try{
+      if(window._authoritativeReloadTriggered === true){
+        try{ console.warn('🛡️ [老師改動守門] 拒絕寫入 ' + where + ' — 本頁已排定重新載入老師的改動,這次存檔不寫'); }catch(_){}
+        return true;
+      }
+    }catch(_eArt){}
     try{
       var _gmRA = +(existing && existing._authoritativeRestoreAt) || 0;
       if(_gmRA > 0 && typeof window._lxpsAuthRestoreFromSave === 'function'){
@@ -14964,7 +14973,10 @@
             const _rG = await window._fbCompensatePlayer(_uid, Object.assign({}, _vr, {
               reason: (_it.reason || '補發') + '(自動補發)', summary: _it.summary || '', by: _it.by, onceBy: true
             }));
-            if(!(_rG && _rG.already)) _granted.push(_it);   // ★ v5.684.0 另一個分頁剛補過 ⇒ 不算這次補發
+            if(!(_rG && _rG.already)){
+              _granted.push(_it);   // ★ v5.684.0 另一個分頁剛補過 ⇒ 不算這次補發
+              try{ if(window._gUserId === _uid && typeof window._lxpsRewardApplyMem === 'function') window._lxpsRewardApplyMem(_vr, '自動補發的獎勵'); }catch(_eCoinMem){}   // ★ 12-14 知識幣也套進記憶體
+            }
           }
         }catch(e){ console.warn('[補發佇列 v5.305.0] 補發仍失敗,下次登入再試:' + _it.by, e); continue; }
       }
@@ -29573,6 +29585,8 @@
                   if(_bq > 0) backpackAdd(_bk, _bq);
                 });
               }
+              // ★ 12-14 知識幣也套進記憶體(原本只套背包 ⇒ 重新載入前溜過去的存檔會把幣寫回舊值)
+              try{ if(_rw && _rw.reward && typeof window._lxpsRewardApplyMem === 'function') window._lxpsRewardApplyMem(_rw.reward, '全體獎勵:' + String(_rw.title || '').slice(0, 20)); }catch(_eCoinMem){}
             });
           }catch(_eApplyMem){ console.warn('[全體獎勵] 套記憶體背包失敗(不影響·下次登入對帳會補)', _eApplyMem); }
           if(_list.length && typeof window._showGlobalRewardNotice === 'function'){
@@ -29592,6 +29606,7 @@
                 if(_rw && _rw.reward && _rw.reward.backpack && typeof _rw.reward.backpack === 'object' && typeof window._ticketApplyGrantMem === 'function')
                   window._ticketApplyGrantMem(_rw.reward.backpack, _rw.tkInst || null, '全體獎勵');
               }catch(_eAm){ console.warn('[全體獎勵·新版專用] 套記憶體背包失敗(下次登入對帳會補)', _eAm); }
+              try{ if(_rw && _rw.reward && typeof window._lxpsRewardApplyMem === 'function') window._lxpsRewardApplyMem(_rw.reward, '全體獎勵:' + String(_rw.title || '').slice(0, 20)); }catch(_eCoinMem){}   // ★ 12-14 知識幣也套進記憶體
               _nvList.push(_rw);
             });
             return _l2.length ? _l2 : null;
