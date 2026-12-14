@@ -16,10 +16,14 @@ var CFG={
   /* 動態底圖(白天晴天才用)：靜音循環影片，構圖跟底圖一樣，疊在底圖上。檔案由總部提供；沒有檔案或播不了就維持靜態底圖 */
   vid:{day:'../muzha-test/img/tea_day_loop.mp4',night:'../muzha-test/img/tea_night_loop.mp4'},
   /* 夜晚影片(12-14 老師同意用 Gemini 生成)是 16:9，只蓋住底圖中間那一段(上下各留 7.8% 是靜態底圖)：[上緣%,高度%]。白天影片跟底圖同比例，不用設 */
-  vidBox:{night:[7.8125,84.375]},bgm:'../muzha-test/bgm/tea_inn.mp3',
+  vidBox:{night:[7.8125,84.375]},bgm:'../%E5%8F%B0%E7%81%A3%E9%97%9C%E5%8D%A1%E7%B0%A1%E4%BB%8B%E5%8A%87%E6%83%85BGM.m4a',   /* 老師 12-14：「茶館的bgm 試玩版和正式版 都換成「台灣關卡簡介劇情.m4a」」——沿用主遊戲根目錄現成的那個檔，不另外複製 */
+  
   /* 以下座標都是「底圖的百分比」，照 tea_day.webp／tea_night.webp(1536×1024，兩張構圖相同)量的 */
   /* 可以走的區塊(長方形 x1,y1,x2,y2)：木地板、台階、前院石板路、往小橋的路、小橋 */
-  walk:[[16.5,36,85,58],[24,58,78,62.5],[34,62.5,66,66.5],[43.5,66.5,59,83],[38,83,64,99.5],[22,82.5,38,85],[8.5,76,22,83.5]],
+  walk:[[16.5,36,85,58],[24,58,78,62.5],[34,62.5,66,66.5],[43.5,66.5,59,83],[38,83,64,99.5],[23,82.5,38,85]],
+  /* ★ 老師 12-14：「這裡的木橋欄杆遮擋沒做好人物穿過欄杆踏到橋下了。」——小橋原本是一整塊長方形(包到橋下的水面)，改成照橋面描的多邊形：
+     橋面(兩排欄杆中間的木板)、橋左端下去的石板、橋右端繞過欄柱後方接到岸邊石頭。腳只能踩在這些範圍裡，走不到欄杆外面和橋下。 */
+  walkP:[[[8.9,79.6],[18,76.7],[20.7,77.7],[12.5,81.4]],[[6.5,80.4],[9.4,79.7],[12.5,81.5],[11.6,85.2],[6.5,85.2]],[[19.6,76.9],[23.6,77.4],[25.6,82.7],[23,82.7],[20.6,78.1]]],
   /* 不能走的東西：四張茶桌(含椅子) */
   block:[[19.5,40,32.5,51],[53,38.5,66,49.5],[35.5,49.5,49,60],[68.5,48,81.5,63]],
   /* ★ 老師 12-14：「茶館的欄杆、燈、桌椅等應遮擋主角的也做好，同之前作法。」
@@ -64,8 +68,12 @@ var CFG={
   zoo:[['animal_macaque',56,87],['animal_leopardcat',56,87],['animal_barbet',60,92],['animal_bulbul',44,88],['animal_nightheron',44,89],['animal_sikadeer',57,88],['../muzha/img/h_xiaoli_walk.webp',56,87,{sh:1,s:1.15}],['island_bt_pet_bluemagpie_idle',60,91,{s:1.5,wk:'island_bt_pet_bluemagpie_walk'}]]
   /* 第 4 格(可省略)：sh=迷宮走路圖表(4 格×3 列：正面/背面/側面，會照方向換列、走路換格)；wk=走路時交替的第二張圖；s=放大倍率(圖四周留白多的用) */   /* 老師 12-14：「可以，狗? 小力可以。」——狗只放校犬小力(迷宮的走路圖表 h_xiaoli_walk)，其他狗不放；「台灣動物還有 台灣藍鵲 石虎」——台灣藍鵲用荒島夥伴的站姿圖 */
 };
+/* ★ 老師 12-14：「單人版茶館中預設用自己的代表英雄小人走路(或上一次的隊長)。後面不要跟著其他角色。」
+   單人只放一個小人：有代表英雄資料(之後從主遊戲入口進來時由 window.__mzTeaRep() 提供英雄代號)就用它，沒有就用上一次的隊長。連線大廳不受影響。 */
+function soloTeam(){var k='';try{if(window.__mzTeaRep)k=window.__mzTeaRep()||''}catch(e){}if(!k)try{k=A.leader||''}catch(e){}if(!k)k=(A.team&&A.team[0])||'sword';return [k]}
 function inR(r,x,y){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
-function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
+function inP(p,x,y){var c=false,i,j;for(i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c}return c}
+function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)for(i=0;i<(CFG.walkP||[]).length;i++)if(inP(CFG.walkP[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
 function stand(){if(P.sit){P.sit=null;if(P.back){P.x=P.back.x;P.y=P.back.y}}}
 function W(){return A.wh()}
 function save(){A.whStore()}
@@ -237,7 +245,7 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  h+='<div class="teaWk" style="left:59.5%;top:56%;z-index:560"><i>🛠️</i></div>';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
- h+=occHtml()+sparkHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:A.team;if(!tm.length)tm=['sword'];
+ h+=occHtml()+sparkHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:soloTeam();if(!tm.length)tm=['sword'];
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url('+(z[0].indexOf('/')>=0?z[0]:'../minigame/img/'+z[0]+'.webp')+')';var o=z[3]||{},U=function(n){return n.indexOf('/')>=0?n:'../minigame/img/'+n+'.webp'};if(o.sh)a.style.backgroundSize='400% 300%';if(o.wk){new Image().src=U(o.wk)}L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1,o:o,u0:U(z[0]),u1:o.wk?U(o.wk):'',row:0,cur:0}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
@@ -582,6 +590,7 @@ window.__mzTea={
  takePre:function(){var a=window.__mzTeaApi;if(!a)return null;var w=a.wh(),p=w.pre||null;if(p){w.pre=null;a.whStore()}return p},
  /* 探險結束：累計成就用的統計 */
  stat:function(o){var a=window.__mzTeaApi;if(!a)return;var w=a.wh(),s=w.st=w.st||{};['runs','clears','kills','chests','qOk','perfect','kcAll'].forEach(function(k){s[k]=(s[k]|0)+(o[k]|0)})},
+ _cw:function(x,y){return canWalk(x,y)},_nch:function(){return chars.length},
  _acc:function(){var u=accUser(),b=$('teaAcc'),g=$('teaGm');return {user:!!u,gm:ACC.gm,flag:accFlag(),net:!!window.MZNet,acc:b&&b.style.display!=='none'?b.textContent:null,gmBtn:!!g&&g.style.display!=='none'}},
  _dbg:function(){return {q:A?A.q:null,dyn:$('teaDyn')?$('teaDyn').children.length:0,npcY:CFG.npc.y,vid:vid?{shown:vid.classList.contains('on'),src:vid.getAttribute('src'),t:vid.currentTime,paused:vid.paused,w:vid.videoWidth,drop:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().droppedVideoFrames:-1),tot:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().totalVideoFrames:-1)}:null,vidOk:open?vidOk():null,bgm:{st:BG.st,on:!!BG.src,v:Math.round(bgmV*100)/100,a:BG.a,b:BG.b,len:BG.buf?BG.buf.duration:0},P:P,near:near&&near.id,out:outSt,net:!!NET,peers:Object.keys(PEER).map(function(s){var p=PEER[s];return {seat:+s,k:p.k,name:p.name,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,sit:p.sit,el:!!(p.el&&p.el.isConnected)}}),team:[].map.call(document.querySelectorAll('#teaTeam .tr'),function(e){return e.textContent}),open:open,night:night,weather:weather,tut:tutOn,bgOk:bgOk,chars:chars.length,animals:animals.map(function(a){return [a.x,a.y]}),CFG:CFG}},
  _lay:function(){layLabels();var R=function(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]},sh=function(r,d){return [r[0]+d,r[1]+d,r[2]-d,r[3]-d]},L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'}),bad=[],k=stage._k||1;
