@@ -41,6 +41,7 @@ var CFG={
    {n:'圓桌右',z:48,p:[[53.2,41.2],[54.9,39.7],[55.7,40.6],[55.9,43],[56.8,42],[58,41.2],[58.4,38.5],[59.5,37.5],[61.6,38.4],[61.6,41.2],[62.6,42.2],[63.6,42.6],[63.7,39.8],[64.4,39.7],[65.95,41.5],[65.95,48.6],[64,48.9],[62.5,49.7],[57,49.7],[55.5,49],[53.4,48.9]]},
    {n:'方桌中',z:58.5,p:[[35.6,50.7],[37.4,49.2],[38.1,50],[38.3,52.5],[39.2,52.3],[39.2,50.4],[40.5,50.4],[40.5,48],[41.8,46.7],[43.7,48],[43.7,50.4],[45.2,50.4],[45.2,52.3],[46,52.5],[46.3,49.9],[46.7,49.2],[48.6,50.7],[48.6,59.3],[46.5,59.5],[45.3,60.7],[39.2,60.7],[38.6,59.2],[36.2,59],[35.8,56]]},
    {n:'方桌右',z:61.5,p:[[69.1,48.6],[70.9,47.7],[71.6,48.5],[71.8,50.2],[72.5,50],[72.5,47.8],[73.8,46.3],[75.9,47.5],[75.9,50],[76.6,50.2],[76.8,47.8],[77.5,47.7],[78.9,48.8],[79.1,52],[80.7,53.6],[80.9,61.8],[78.5,62.2],[76.6,61],[75.2,58.8],[73.8,58.8],[73.6,61.2],[71,61.4],[69.3,60.8],[69.3,53.5]]},
+   {n:'方桌右近側',z:61.7,p:[[70.2,52.4],[76.8,50.6],[79.1,53.6],[80.9,54],[80.9,61.8],[78.5,62.2],[76.6,61],[75.2,58.8],[73.8,58.8],[73.6,61.2],[71,61.4],[69.3,60.8],[69.3,54],[70.2,53.5]]},   /* 桌面＋近側兩張椅子：擋住坐在遠側椅子上的人的腿 */
    {n:'小橋近側扶手',z:84,p:[[13.97,79.2],[15,78.5],[16.1,78],[17.5,77.3],[19,76.95],[20.55,76.8],[20.55,77.8],[19,77.9],[17.5,78.25],[16.1,78.95],[15,79.5],[13.97,80.3]]},
    {n:'小橋近側橫梁',z:84,p:[[13.97,81.5],[16.1,80.35],[18.3,79.65],[20.55,79.4],[20.55,80.7],[18.3,81],[16.1,82.1],[13.97,83.5]]},
    {n:'小橋欄柱1',z:84,p:[[14.94,79.5],[15.46,79.3],[15.46,81.6],[14.94,81.8]]},{n:'小橋欄柱2',z:84,p:[[16.44,78.8],[16.96,78.6],[16.96,80.3],[16.44,80.5]]},
@@ -59,7 +60,13 @@ var CFG={
     {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:59.5,y:57,lx:59.5,ly:49.6,o:[56,50,63,58.5],n:'工作桌',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
     {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
-  chairs:[[21,46,1],[30.8,44.5,-1],[55,44,1],[64.3,44,-1],[37,54.5,1],[47.3,54.5,-1],[70.5,52,1],[78,51,-1],[71,58.5,1],[78.5,58.5,-1]],
+  /* ★ 老師 12-14：「坐下圖留給椅子和石頭用。」十張椅子一張一張對底圖：[x,y,朝向(舊欄位),坐下圖第幾格,疊放順序]。
+     x,y＝人要站的點(屁股落在椅墊上：椅墊中心往下約 1%)；第幾格＝0 正面 1 右前 2 正右 3 右後 4 背面 5 左後 6 正左 7 左前；
+     疊放順序要比那張桌子的遮擋大 1(人畫在自己的椅子上面)。右下方桌是斜的：遠側兩張(右前/左前)要被桌面和近側椅子擋住，所以排在「方桌右近側」那塊遮擋(617)下面；
+     近側兩張背對鏡頭(右後/左後)，排在最上面。 */
+  chairs:[[21.3,46,1,1,496],[30.3,45.3,-1,7,496],[55.2,45.5,1,1,481],[64.8,45.3,-1,7,481],[38.2,55.5,1,1,586],[47.2,55.3,-1,7,586],[71,53.3,1,1,616],[77.9,53,-1,7,616],[72,59.2,1,3,623],[79,58.5,-1,5,623],
+   /* 庭院池邊兩顆平的石頭也能坐(疊放順序 0＝照腳底位置算)；第 6 個是按鈕圖示 */
+   [39.3,87.3,1,1,0,'🪨'],[41.4,91.8,-1,7,0,'🪨']],
   /* ★ 12-14 老師：臉部大小對齊——每位角色的縮放係數和迷宮共用同一個 hScale()(在 game.html，__mzTeaApi.hScale)，這裡不另外存一套 */
   npc:{x:30,y:32.17,s:.85},   /* ★ 12-14 老師：「茶老伯的位置要在低一些貼近桌子上緣」「茶館老伯的尺寸稍微縮小 對齊英雄群的頭部尺寸」——s＝老伯相對英雄小人的倍率(原本 1.05；0.9 → 12-14 再依臉部基準 25 調成 0.85：老伯臉寬(不含斗笠)1.05 倍時約 32 → 0.85 倍約 26)。量圖：英雄小人臉寬約 27～30px、老伯臉寬(耳到耳)在 1.05 倍時約 32px → 0.9 倍時約 27px，和英雄一致。
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
@@ -181,7 +188,7 @@ function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5)
 /* ★ 12-14 坐姿圖第一批到了，程式已接好(自己的英雄有坐下圖才開放坐椅子)，但十張椅子的位置和桌椅遮擋還沒一張一張對準(實測人會浮在椅背上、近側椅子被桌子整個蓋住)，
    所以 CHAIR_ON 先維持關；對準後把 CHAIR_ON 改 true 即可。測試可用 window.__mzTea._chair(1) 暫時打開。 */
 function chOn(){try{return CHAIR_ON&&!!(chars&&chars[0]&&sitOk(chars[0].k))}catch(e){return false}}
-var CHAIR_ON=false,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
+var CHAIR_ON=true,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
 function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
 function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1,a8:P.a8==null?(P.dir===1?4:P.dir===2?(P.face<0?6:2):0):P.a8};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
 function jump(){if(modalOn()||tutOn||HOP>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
@@ -231,8 +238,8 @@ function accOutAsk(){A.showModal('<h2>👤 登出帳號</h2><p>要登出嗎？�
       else A.toast(goo?'已登出（本機測試不會真的登出 Google）':'已登出',1800)},function(){A.toast('登出沒有完成，請再試一次',2000)})};
   $('teaAcO1').onclick=function(){out(false)};$('teaAcO2').onclick=function(){out(true)}}
 function accInit(){accPaint();if(window.MZNet||accFlag()||(window.__mzMP&&window.__mzMP.on))accNet(function(N){if(N)try{N.ready().then(accGm,function(){})}catch(e){}})}
-function spotById(id){var a=CFG.spots.concat((chOn()?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
-function allSpots(){return CFG.spots.concat((chOn()?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:'🪑',chair:c}}))}
+function spotById(id){var a=CFG.spots.concat((chOn()?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:c[5]||'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function allSpots(all){return CFG.spots.concat(((all?CHAIR_ON:chOn())?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:c[5]||'🪑',chair:c}}))}   /* all＝畫按鈕用(坐下圖還在載入時也先畫好、先藏著)；平常＝自己的英雄有坐下圖才算 */
 /* ---------- 畫面上的東西 ---------- */
 /* 水面波光：十字星光。流暢模式只放三分之一 */
 function sparkHtml(){var h='',lt=liteOn();(CFG.spark||[]).forEach(function(q,i){if(lt&&i%3)return;var r=(i*37%17)/17,r2=(i*53%23)/23;h+='<i class="teaWs" style="left:'+q[0]+'%;top:'+q[1]+'%;--s:'+(3.5+r*3.5).toFixed(1)+'px;--d:'+(2.2+r2*2.6).toFixed(2)+'s;--dl:-'+(r*4.7).toFixed(2)+'s"></i>'});return h}
@@ -260,9 +267,9 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
  h+='<div class="teaWk" style="left:59.5%;top:56%;z-index:560"><i>🛠️</i></div>';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
- allSpots().forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
+ allSpots(1).forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
  h+=occHtml()+sparkHtml();L.innerHTML=h;try{mailBadge()}catch(e){}chars=[];for(var ps in PEER){PEER[ps].el=null}var tm=NET?[NET.hero]:soloTeam();if(!tm.length)tm=['sword'];
- tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
+ tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);sitOk(k);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url('+(z[0].indexOf('/')>=0?z[0]:'../minigame/img/'+z[0]+'.webp')+')';var o=z[3]||{},U=function(n){return n.indexOf('/')>=0?n:'../minigame/img/'+n+'.webp'};if(o.sh)a.style.backgroundSize='400% 300%';if(o.wk){new Image().src=U(o.wk)}L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1,o:o,u0:U(z[0]),u1:o.wk?U(o.wk):'',row:0,cur:0}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
 function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';
@@ -277,8 +284,9 @@ var SITOK={};
 function sitOk(k){if(!k)return 0;if(SITOK[k]==null){SITOK[k]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth>=384)SITOK[k]=1};im.src=A.img(k,'sit')}catch(e){}}return SITOK[k]}
 function chA8(ch){return ch&&ch[3]!=null?(ch[3]&7):(ch&&ch[2]<0?7:1)}
 function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)return chA8(sit.chair);return face<0?7:1}
-function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&sitOk(c.k)),sh=so?'sit':fl?'jump':'walk';if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':''}
- if(so){var a8=sitA8(sit,face);if(!fl)y+=1.7;   /* 椅子座標原本是配「走路圖遮腿」定的，坐下圖要往下 1.7% 屁股才會落在椅墊上 */c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='scale('+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+5;c.el.classList.remove('sit');c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit&&!fl?'none':'';
+function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
+ sh=so?'sit':fl?'jump':'walk';if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':''}
+ if(so){var a8=sitA8(sit,face);c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='scale('+(k*fs)+')';c.el.style.zIndex=(sit.chair&&sit.chair[4])||Math.round(y*10)+5;c.el.classList.remove('sit');c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}c.el.style.left=x+'%';c.el.style.top=y+'%';c.sh.style.left=x+'%';c.sh.style.top=y+'%';c.sh.style.display=sit&&!fl?'none':'';
  var fr=moving?Math.floor(T*8)%4:0,row=dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1}
 /* 名牌不可以蓋到茶老伯的臉、左上資訊列，也不互相重疊：放在景物上的固定位置。
    ★ 12-14 老師：「功能設施名稱文字位置固定就好，並且不要蓋住角色」——不再跟著小人閃來閃去(小人、連線隊友不算進避讓)；名牌的層級排在它腳下那個高度，走到名牌前面的小人會畫在名牌上面，不會被蓋住；靠近時只換邊框顏色，不放大、不跳動 */
@@ -333,7 +341,7 @@ function step(dt){var vx=0,vy=0,sp=26*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
  netStep(dt);
  /* 靠近哪個互動點 */
  var best=null,bd=6.5;allSpots().forEach(function(s){var d=Math.hypot(P.x-s.x,(P.y-s.y)*1.3);if(d<bd){bd=d;best=s}});
- if(best!==near){near=best;[].forEach.call(stage.querySelectorAll('.teaT'),function(b){var on=near&&b.dataset.id===near.id;b.classList.toggle('on',!!on);b.classList.toggle('far',!on);if(b.dataset.id.indexOf('chair')===0)b.style.display=on&&!P.sit?'flex':'none'})}
+ if(best!==near){near=best;[].forEach.call(stage.querySelectorAll('.teaT'),function(b){var on=near&&b.dataset.id===near.id;b.classList.toggle('on',!!on);b.classList.toggle('far',!on);if(b.dataset.id.indexOf('chair')===0)b.style.display=on&&!P.sit&&chOn()?'flex':'none'})}
  layT-=dt;if(layT<=0||best!==layN){layT=.15;layN=best;layLabels()}
  /* 小動物：在家附近晃，人靠近就跳開一點，不進水、不上地板 */
  animals.forEach(function(a){a.w-=dt;var dP=Math.hypot(a.x-P.x,a.y-P.y);if(dP<7&&dP>.01){a.tx=a.x+(a.x-P.x)/dP*6;a.ty=a.y+(a.y-P.y)/dP*3;a.w=1.2}else if(a.w<=0){a.tx=a.hx+(Math.random()*14-7);a.ty=a.hy+(Math.random()*5-2.5);a.w=2+Math.random()*4}
