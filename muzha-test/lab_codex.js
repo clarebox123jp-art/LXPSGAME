@@ -73,6 +73,9 @@ var CSS=[
 '#lxdex .sk{display:flex;flex-direction:column;gap:5px;font-size:var(--sf,19px)}',
 '#lxdex .skb{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3d9f5;border-left:8px solid var(--k,#c3402a);border-radius:12px;padding:3px 10px 4px}',
 '#lxdex .skb .ic{flex:0 0 2.5em;height:2.5em;border-radius:.6em;background:var(--b1);border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.25em}',
+'/* 12-14 老師：爆發技能和天賦用不同的色彩和邊框顯示來強調不同——爆發＝暖金橘底＋發光實線框，天賦＝青綠底＋虛線框(和編組頁同一套) */'+
+'#lxdex .skb.bu{background:linear-gradient(135deg,#fff4d8,#ffd7a6);border:3px solid #e8791a;border-left:8px solid #e0461c;box-shadow:0 0 0 2px rgba(255,170,60,.3),0 0 10px rgba(255,140,30,.5)}#lxdex .skb.bu u{background:linear-gradient(#ff9a2e,#e0461c);font-size:.9em}#lxdex .skb.bu b{color:#8a2a05}#lxdex .skb.bu .ic{border-color:#e8791a;background:#fff0d0}'+
+'#lxdex .skb.tal{background:linear-gradient(135deg,#eafcf7,#cdeee5);border:3px dashed #1f9c86;border-left:8px solid #1f9c86}#lxdex .skb.tal u{background:#168a76;font-size:.9em}#lxdex .skb.tal .ic{border-color:#1f9c86;background:#e2f8f1}'+
 '#lxdex .skb .ic img{width:80%;height:80%;object-fit:contain}',
 '#lxdex .skb b{font-size:1.16em;font-weight:900;color:#1c1840;margin-right:.4em}',
 '#lxdex .skb u{text-decoration:none;font-size:.78em;font-weight:900;color:#fff;background:#445;border-radius:6px;padding:1px 7px;margin-right:.4em;vertical-align:2px}',
@@ -138,8 +141,8 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
     try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
-    h+='<div class="skb" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'進迷宮先冷卻 120 秒，冷卻好就能用；放完再冷卻 120 秒（不能縮短）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
-  if(d.tal)h+='<div class="skb" style="--k:#b07a10"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
+    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'進迷宮先冷卻 120 秒，冷卻好就能用；放完再冷卻 120 秒（不能縮短）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
+  if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
 
