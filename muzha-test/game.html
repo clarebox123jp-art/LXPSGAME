@@ -3143,13 +3143,14 @@ setInterval(()=>{if(itipWho==='gi'&&(paused||!S0))itipHide('gi')},250);
 /* ★ 12-14 老師：「靠近寶箱、npc、採集等的互動鍵提示要在靠近角色和該物件的位置而不是全部統一放最上方很難定位。」
    #actP：互動提示貼在「最近的可互動物件」正上方(跟著畫面位置)，電腦顯示 F 鍵、手機平板可以直接點；其他附近的可互動物件只畫小黃點(actDots)。
    不蓋主角的臉(會往上讓)、靠近畫面邊緣自動往內收。畫面頂端舊的 #actK 不再顯示。 */
-function actTop(o){const k=o.k||'';return k==='resc'?22:k==='shop'||k==='npc'||k.slice(0,2)==='wq'?66:k==='chest'?28:k==='harv'?26:32}
-function actXY(o){if(o.k==='resc'){const t=S0.team[o.i],q=t&&t.ps;return q?{x:q.x,y:q.y-(q.gh||0)*12}:{x:S0.x,y:S0.y}}const s=o.x==null&&o.q?o.q:o;return {x:s.x,y:s.y-(S0.gh||0)*12}}   /* 採集物的位置在 o.q */
+function actTop(o){const k=o.k||'';return k==='resc'?22:k==='shop'&&!o.owl?90:k==='shop'||k==='npc'||k.slice(0,2)==='wq'?66:k==='chest'?28:k==='harv'?26:32}
+function actXY(o){if(o.k==='resc'){const t=S0.team[o.i],q=t&&t.ps;return q?{x:q.x,y:q.y-(q.gh||0)*12}:{x:S0.x,y:S0.y}}const s=o.x==null&&o.q?o.q:o;return {x:s.x,y:s.y-hAt(s.x,s.y-12)*12}}   /* 採集物的位置在 o.q */
 function actPUi(){const el=$('actP');if(!el)return;const o=near,tx=o&&!paused&&S0&&!S0.dead?actLabel(o):'';if(!tx){if(el.style.display!=='none')el.style.display='none';return}
  if(actPUi.tx!==tx){el.lastChild.textContent=tx;actPUi.tx=tx;actPUi.w=0}if(el.style.display!=='flex'){el.style.display='flex';actPUi.w=0}
  if(!actPUi.w){actPUi.w=el.offsetWidth;actPUi.h=el.offsetHeight}const w=actPUi.w,h=actPUi.h,q=actXY(o);
  let sx=(q.x-cam.x)*SC,sy=(q.y-actTop(o)-cam.y)*SC-10;const hx=(S0.x-cam.x)*SC,hy=(S0.y-(S0.gh||0)*12-(S0.z||0)-cam.y)*SC;
  if(Math.abs(sx-hx)<w/2+14*SC&&sy>hy-50*SC&&sy-h<hy-6*SC)sy=hy-54*SC;   /* 會蓋到主角的頭 → 讓到主角頭上 */
+ if(sy<h+60){sx+=(sx>=hx?1:-1)*(w/2+56*SC);sy=Math.max(h+60,(q.y-cam.y)*SC-8*SC)}   /* ★ 12-14 物件太靠近畫面上緣、提示放不到頭上時改放到物件旁邊(主角的另一側)，不要壓在名牌上 */
  sx=Math.max(w/2+8,Math.min(innerWidth-w/2-8,sx));sy=Math.max(h+60,Math.min(innerHeight-10,sy));el.style.transform='translate('+Math.round(sx-w/2)+'px,'+Math.round(sy-h)+'px)'}
 function actDots(){if(!L||!L.objs||paused)return;L.objs.forEach(o=>{if(o===near||o.gone||o.done||o.open||(o.k==='torch'&&o.on))return;{const dd=dist(S0.x,S0.y,o.x,o.y);if(dd>230||dd<44)return}let tx='';try{tx=actLabel(o)}catch(e){}if(!tx)return;
   const x=o.x,y=o.y-hAt(o.x,o.y-12)*12-actTop(o)-8+Math.sin(time*3+o.x)*2;ctx.fillStyle='rgba(20,30,50,.85)';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#1a1d2e';for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(x+i*3.2,y,1.1,0,7);ctx.fill()}})}
