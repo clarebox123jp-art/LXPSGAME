@@ -1,0 +1,1069 @@
+{
+ "_note": "老師 12-14 核定的預定身高表：pct＝預定身高(一般成人＝100，量本體頭頂到腳底)；body＝走路圖正面列本體點數；coef＝pct×0.86÷body＝迷宮 hScale 係數。改這張表後跑 python tools/check_sprite_size.py --js 產生 BODY_H 那一行。",
+ "heroes": {
+  "aso": {
+   "name": "阿蘇火山龍王",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 84.0,
+   "coef": 1.21
+  },
+  "bullking": {
+   "name": "牛魔王",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 84.5,
+   "coef": 1.2
+  },
+  "chiyou": {
+   "name": "蚩尤",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 85.5,
+   "coef": 1.19
+  },
+  "crimson": {
+   "name": "血紅戰甲",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 83.5,
+   "coef": 1.22
+  },
+  "lava": {
+   "name": "熔岩巨人",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 82.5,
+   "coef": 1.23
+  },
+  "oniking": {
+   "name": "超鬼神王",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 83.5,
+   "coef": 1.22
+  },
+  "trex": {
+   "name": "鋁合金暴龍",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 82.0,
+   "coef": 1.24
+  },
+  "ugod": {
+   "name": "究極神兵",
+   "pct": 118,
+   "tier": "巨型",
+   "body": 86.0,
+   "coef": 1.18
+  },
+  "blade": {
+   "name": "大刀勇士",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.5,
+   "coef": 1.13
+  },
+  "bluedragon": {
+   "name": "青炎龍王",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 81.0,
+   "coef": 1.19
+  },
+  "capri": {
+   "name": "摩羯星神",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.0,
+   "coef": 1.13
+  },
+  "cyborg": {
+   "name": "科技生化人",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 84.3,
+   "coef": 1.14
+  },
+  "guanyu": {
+   "name": "關羽",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.5,
+   "coef": 1.13
+  },
+  "guard": {
+   "name": "守衛",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 82.5,
+   "coef": 1.17
+  },
+  "hadesch": {
+   "name": "地府酋長",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 81.0,
+   "coef": 1.19
+  },
+  "hellg": {
+   "name": "地獄將軍",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 83.2,
+   "coef": 1.16
+  },
+  "leo": {
+   "name": "獅子星神",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 84.0,
+   "coef": 1.15
+  },
+  "lubu": {
+   "name": "呂布",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.0,
+   "coef": 1.13
+  },
+  "odin": {
+   "name": "主神奧汀",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 82.0,
+   "coef": 1.17
+  },
+  "paladin": {
+   "name": "聖騎士",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 84.0,
+   "coef": 1.15
+  },
+  "pharaoh": {
+   "name": "法老王",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.0,
+   "coef": 1.13
+  },
+  "qiongqi": {
+   "name": "窮奇",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.0,
+   "coef": 1.13
+  },
+  "shuten": {
+   "name": "酒吞童子",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 82.5,
+   "coef": 1.17
+  },
+  "steam": {
+   "name": "蒸氣龐克未來機械人",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.5,
+   "coef": 1.13
+  },
+  "strong": {
+   "name": "大力士",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.0,
+   "coef": 1.13
+  },
+  "taurus": {
+   "name": "金牛星神",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 83.0,
+   "coef": 1.16
+  },
+  "tengu": {
+   "name": "大天狗",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 84.0,
+   "coef": 1.15
+  },
+  "viking": {
+   "name": "維京海盜船長",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.0,
+   "coef": 1.13
+  },
+  "wujing": {
+   "name": "沙悟淨",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 86.0,
+   "coef": 1.12
+  },
+  "xue": {
+   "name": "暗魔將·血",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 84.5,
+   "coef": 1.14
+  },
+  "zeus": {
+   "name": "天神宙斯",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 84.0,
+   "coef": 1.15
+  },
+  "zhangfei": {
+   "name": "張飛",
+   "pct": 112,
+   "tier": "高大成人",
+   "body": 85.5,
+   "coef": 1.13
+  },
+  "ama": {
+   "name": "天照大神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 87.0,
+   "coef": 1.05
+  },
+  "aquar": {
+   "name": "水瓶星神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 84.5,
+   "coef": 1.08
+  },
+  "aries": {
+   "name": "牡羊星神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 84.5,
+   "coef": 1.08
+  },
+  "assn": {
+   "name": "刺客",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 87.0,
+   "coef": 1.05
+  },
+  "athena": {
+   "name": "雅典娜",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "bajie": {
+   "name": "豬八戒",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 82.5,
+   "coef": 1.1
+  },
+  "biyung": {
+   "name": "玉山取火獵人・比勇",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "detainer": {
+   "name": "拘留者",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "gunner": {
+   "name": "神槍手",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "holynec": {
+   "name": "聖冥法師",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "jiang": {
+   "name": "姜子牙",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 82.5,
+   "coef": 1.1
+  },
+  "lavas": {
+   "name": "五年祭刺球手・拉瓦斯",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "libra": {
+   "name": "天秤星神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 84.0,
+   "coef": 1.09
+  },
+  "liubei": {
+   "name": "劉備",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "mayaw": {
+   "name": "海岸守護勇士・馬耀",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "mazu": {
+   "name": "媽祖",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 90.0,
+   "coef": 1.01
+  },
+  "monk": {
+   "name": "武鬥家",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "necro": {
+   "name": "死靈法師",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 84.5,
+   "coef": 1.08
+  },
+  "onmyo": {
+   "name": "陰陽師",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "reaper": {
+   "name": "死神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 71.0,
+   "coef": 1.28
+  },
+  "redp": {
+   "name": "紅色玩家",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "sagit": {
+   "name": "射手星神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "samurai": {
+   "name": "武士",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "scorpio": {
+   "name": "天蠍星神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 82.5,
+   "coef": 1.1
+  },
+  "sheriff": {
+   "name": "警長",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "simalao": {
+   "name": "拼板舟飛魚勇士・希瑪拉歐",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "smith": {
+   "name": "鐵匠",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 84.5,
+   "coef": 1.08
+  },
+  "strat": {
+   "name": "軍師",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 84.5,
+   "coef": 1.08
+  },
+  "tamamo": {
+   "name": "玉藻前",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "tangseng": {
+   "name": "唐三藏",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "tsuk": {
+   "name": "月讀大神",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "vamp": {
+   "name": "吸血鬼",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "watan": {
+   "name": "射日勇士・瓦旦",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
+  },
+  "wspirit": {
+   "name": "武器精靈",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.0,
+   "coef": 1.07
+  },
+  "yangjian": {
+   "name": "楊戩",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "zcg": {
+   "name": "鄭成功",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.5,
+   "coef": 1.05
+  },
+  "zhaoyun": {
+   "name": "趙雲",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "zhuge": {
+   "name": "諸葛亮",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 85.5,
+   "coef": 1.07
+  },
+  "alchem": {
+   "name": "煉金術師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "angel": {
+   "name": "藝天使．克雷爾",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "archer": {
+   "name": "神射手",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "astro": {
+   "name": "占星師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "astron": {
+   "name": "太空人",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "baleng": {
+   "name": "鬼湖百合公主・巴冷",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.0,
+   "coef": 1.01
+  },
+  "bard": {
+   "name": "吟遊詩人",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "beauty": {
+   "name": "美容師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "bomber": {
+   "name": "炸彈客",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.0,
+   "coef": 1.01
+  },
+  "cancer": {
+   "name": "巨蟹星神",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.0,
+   "coef": 1.02
+  },
+  "catchief": {
+   "name": "貓人族長",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 82.5,
+   "coef": 1.04
+  },
+  "chef": {
+   "name": "主廚",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "cleo": {
+   "name": "埃及豔后",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "cloud": {
+   "name": "御雲使‧沐雲雪",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.0,
+   "coef": 1.02
+  },
+  "clown": {
+   "name": "小丑",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "dancer": {
+   "name": "舞者",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "detect": {
+   "name": "偵探",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "dmage": {
+   "name": "暗法師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "dragcall": {
+   "name": "喚龍使‧蜜鶴林",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "fmage": {
+   "name": "火法師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 87.0,
+   "coef": 0.99
+  },
+  "gemini": {
+   "name": "雙子星神",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "ghostfox": {
+   "name": "幽魂暗狐",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.3,
+   "coef": 1.02
+  },
+  "hacker": {
+   "name": "網路駭客",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "hotgirl": {
+   "name": "火爆女",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "idol": {
+   "name": "偶像歌手",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "image": {
+   "name": "冰法師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 83.0,
+   "coef": 1.04
+  },
+  "inventor": {
+   "name": "科學發明家",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.0,
+   "coef": 1.01
+  },
+  "itteach": {
+   "name": "電腦老師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "lmage": {
+   "name": "光法師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "magician": {
+   "name": "魔術師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "manga": {
+   "name": "漫畫家",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "mech": {
+   "name": "機械師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "medhorse": {
+   "name": "救醫馬",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "mermaid": {
+   "name": "美人魚‧角角",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 81.5,
+   "coef": 1.06
+  },
+  "miko": {
+   "name": "巫女",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 81.0,
+   "coef": 1.06
+  },
+  "mjj": {
+   "name": "魔劍姬‧伊莉雅",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "mortal": {
+   "name": "凡人",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "nail": {
+   "name": "釘子手",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.0,
+   "coef": 1.01
+  },
+  "pastry": {
+   "name": "點心師傅",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.0,
+   "coef": 1.02
+  },
+  "phoenix": {
+   "name": "鳳凰",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "pisces": {
+   "name": "雙魚星神",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.0,
+   "coef": 1.01
+  },
+  "priest": {
+   "name": "祭司",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "puppet": {
+   "name": "操偶師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "scholar": {
+   "name": "學者",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "sword": {
+   "name": "劍士",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.5,
+   "coef": 0.99
+  },
+  "thief": {
+   "name": "神偷",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "timemage": {
+   "name": "時空法師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "tmage": {
+   "name": "雷法師",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "virgo": {
+   "name": "處女星神",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "windmage": {
+   "name": "風術士",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "wukong": {
+   "name": "孫悟空",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "zhuyue": {
+   "name": "魔界花使‧朱玥",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "cg": {
+   "name": "電腦繪圖師",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 85.0,
+   "coef": 0.95
+  },
+  "coder": {
+   "name": "程式設計師",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 86.0,
+   "coef": 0.94
+  },
+  "dolphin": {
+   "name": "我的豚豚",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 85.0,
+   "coef": 0.95
+  },
+  "drama": {
+   "name": "小劇團員",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.0,
+   "coef": 0.96
+  },
+  "flamegirl": {
+   "name": "炎火超少女",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.0,
+   "coef": 0.96
+  },
+  "flute": {
+   "name": "直笛團員",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 87.0,
+   "coef": 0.93
+  },
+  "match": {
+   "name": "火柴人",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.3,
+   "coef": 0.96
+  },
+  "mgirl": {
+   "name": "魔法少女",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 86.0,
+   "coef": 0.94
+  },
+  "milin": {
+   "name": "米鈴",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.0,
+   "coef": 0.96
+  },
+  "nerd": {
+   "name": "學霸(轉學生)",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 85.5,
+   "coef": 0.95
+  },
+  "nezha": {
+   "name": "哪吒",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.0,
+   "coef": 0.96
+  },
+  "protag": {
+   "name": "主角",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 87.0,
+   "coef": 0.93
+  },
+  "robo2": {
+   "name": "機關王雙人組",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.8,
+   "coef": 0.95
+  },
+  "sci": {
+   "name": "科展小組",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 85.5,
+   "coef": 0.95
+  },
+  "shroomgirl": {
+   "name": "菇女",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 83.0,
+   "coef": 0.91
+  },
+  "slimeman": {
+   "name": "史萊姆人",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 86.0,
+   "coef": 0.94
+  },
+  "track": {
+   "name": "田徑隊員",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 87.0,
+   "coef": 0.93
+  },
+  "twin": {
+   "name": "雙星姊妹",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 82.5,
+   "coef": 0.92
+  },
+  "violin": {
+   "name": "弦樂團員",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 86.0,
+   "coef": 0.94
+  },
+  "zoo": {
+   "name": "動物學家",
+   "pct": 94,
+   "tier": "少年少女",
+   "body": 84.5,
+   "coef": 0.96
+  },
+  "bball": {
+   "name": "籃球隊員",
+   "pct": 90,
+   "tier": "少年少女",
+   "body": 87.0,
+   "coef": 0.89
+  },
+  "alchboy": {
+   "name": "煉丹小藥童",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 86.0,
+   "coef": 0.88
+  },
+  "bunai": {
+   "name": "布奶鳥獸",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 79.0,
+   "coef": 0.96
+  },
+  "kinder": {
+   "name": "幼兒園小孩",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 86.0,
+   "coef": 0.88
+  },
+  "wfox": {
+   "name": "水狐",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 85.0,
+   "coef": 0.89
+  },
+  "wood": {
+   "name": "木靈使",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 85.5,
+   "coef": 0.89
+  },
+  "xiaoli": {
+   "name": "小力",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 86.0,
+   "coef": 0.88
+  },
+  "youyou": {
+   "name": "幽幽",
+   "pct": 88,
+   "tier": "孩童／小型",
+   "body": 85.0,
+   "coef": 0.89
+  },
+  "nico": {
+   "name": "麻吉喵‧Nico",
+   "pct": 78,
+   "tier": "Q 小型",
+   "body": 69.5,
+   "coef": 0.97
+  },
+  "catbunny": {
+   "name": "小鬼貓與兔",
+   "pct": 72,
+   "tier": "Q 小型",
+   "body": 64.7,
+   "coef": 0.96
+  }
+ }
+}
