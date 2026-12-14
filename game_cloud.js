@@ -10582,7 +10582,7 @@
         var _n = 0, _items = [];
         snap.forEach(function(d){
           var _r = d.data() || {};
-          if(!_r.adminReply){
+          if(!_r.adminReply && !_r.handledAt){   // ★ 12-14 「只標已處理(不回覆)」也算處理過
             _n++;
             _items.push({ t: +_r.timestamp || 0, who: String(_r.email || _r.uid || ''), em: String(_r.email || ''), txt: String(_r._userText || '').slice(0, 80), page: String(_r.page || '') });
           }
@@ -11492,6 +11492,10 @@
           adminReply: v.adminReply || '',
           adminReplyTs: v.adminReplyTs || 0,
           adminReplyTime: v.adminReplyTs ? new Date(v.adminReplyTs).toLocaleString('zh-TW') : '',
+          // ★ 12-14 「只標已處理(不回覆)」內部欄位(學生端清單不帶這幾欄)
+          handledAt: +v.handledAt || 0,
+          handledNote: v.handledNote || '',
+          handledTime: v.handledAt ? new Date(+v.handledAt).toLocaleString('zh-TW') : '',
         });
       });
       // 按時間倒序(最新在前)
@@ -11536,6 +11540,25 @@
       return true;
     } catch(e) {
       console.error('[BUG 回報] 更新管理員回覆失敗', e);
+      return false;
+    }
+  };
+
+  // ★ 12-14(老師:「系統發的錯誤回報不需要回覆直接已處理」)— 只標已處理、不回覆
+  //   原本後台只有「寫回覆」一種標記方式,寫了學生在「管理員回信」頁就看得到那段字。
+  //   這裡只寫三個內部欄位 handledAt / handledBy / handledNote,不碰 adminReply ⇒ 學生端不跳通知、回信頁也不顯示
+  //   (學生端清單 _fbListBugReportsByUid 只挑固定欄位,不含這三欄)。handledBy 只寫 'gm',不放老師信箱(學生讀得到自己的回報文件)。
+  //   「系統發的」判定 = 回報的 page 是程式自動送出的那幾種(不是學生按回報鈕寫的):
+  window._LXPS_BUG_SYS_PAGES = { 'vergate': 1, 'ur-guard': 1, 'ssr-guard': 1, 'minigame-auth': 1, 'pollution-alert': 1 };
+  window._lxpsBugIsSystem = function(page){ return !!window._LXPS_BUG_SYS_PAGES[String(page || '')]; };
+  window._lxpsBugIsHandled = function(r){ return !!(r && (r.adminReply || r.handledAt)); };
+  window._fbMarkBugReportHandled = async function(id, note) {
+    if(!id) return false;
+    try {
+      await updateDoc(doc(_fbDb, 'bugReports', id), { handledAt: Date.now(), handledBy: 'gm', handledNote: (note || '').toString().slice(0, 300) });
+      return true;
+    } catch(e) {
+      console.error('[BUG 回報] 標已處理失敗', e);
       return false;
     }
   };
