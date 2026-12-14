@@ -74456,6 +74456,74 @@ let _gpHeartbeatInterval = null;
 const _GP_HB_INTERVAL = 3000;    // 3 秒檢查一次
 const _GP_TIMEOUT = 20000;       // 持續 20 秒視為卡死(原邏輯保留)
 
+/* ★ 小怪全倒後結算太慢 修正(老師 12-14「小怪全倒下時會卡住超過 8 秒才跳出升級報告和結算視窗」)
+   根因:冒險戰鬥的結算不是在「最後一隻倒下」當下觸發,而是等「換下一位行動(startTurn)」時順便發現全滅才收場;
+        最後一擊之後若換人被排得很晚(長動畫、暫停中的計時器排隊、連段沒接到收尾),就只能乾等上面 3 秒巡邏
+        或 4～6 秒的看門狗補救 ⇒ 玩家看到全倒了卻卡住好幾秒。跟雲端存檔無關(結算流程沒有等存檔)。
+   修法:加一條 0.3 秒一拍的快速巡邏:敵方全滅且「連續 0.6 秒都還是全滅」⇒ 直接走與 startTurn 全滅保險相同的正規收場
+        (checkWin)。只管「敵方全滅＝勝利」;我方全滅(接關流程)照舊交給原本的保險。
+   不介入:世界 BOSS、鬥技場(非冒險)、已結算、爆發施放/影片/過場中、答題中、劇情過場、小怪結算視窗顯示中。
+   發獎安全:checkWin → advFinishMiniBattle 有戰鬥 ID 已結算守門,之後 startTurn/看門狗再來也不會重複發獎。
+   緊急關閉:localStorage.lxps_fastwin = 'off'(重開生效)。 */
+(function _lxpsFastWinPatrolInit(){
+  if(window._lxpsFastWinPatrolInt) return;
+  try{ if(localStorage.getItem('lxps_fastwin') === 'off') return; }catch(_){}
+  var _deadSince = 0, _deadG = null;
+  window._lxpsFastWinPatrolTick = function(){
+    try{
+      if(typeof _adventureMode === 'undefined' || !_adventureMode){ _deadSince = 0; return 'not-adv'; }
+      if(typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss'){ _deadSince = 0; return 'wb'; }
+      if(typeof G === 'undefined' || !G || !Array.isArray(G.p1) || !G.p1.length || !Array.isArray(G.p2) || !G.p2.length){ _deadSince = 0; return 'no-battle'; }
+      if(G._resultShown || G._fastWinPatrolFired || window._advMiniResultShowing){ _deadSince = 0; return 'settled'; }
+      if(!G.p2.every(function(h){ return !h || h.curHp <= 0; })){ _deadSince = 0; return 'alive'; }
+      if(G.p1.every(function(h){ return !h || h.curHp <= 0; })){ _deadSince = 0; return 'both-dead'; }   /* 同歸於盡交給原本的保險判定 */
+      var hold = '';
+      try{ if(window._burstCastActive) hold = 'burst'; }catch(_){}
+      try{ if(!hold && document.getElementById('_bv-overlay')) hold = 'video'; }catch(_){}
+      try{ if(!hold){ var _bc = document.getElementById('burst-cinematic'); if(_bc && _bc.offsetParent !== null) hold = 'cinematic'; } }catch(_){}
+      try{ if(!hold && typeof _advQuizPhase !== 'undefined' && (_advQuizPhase === 'asking' || _advQuizPhase === 'answered')) hold = 'quiz'; }catch(_){}
+      try{ if(!hold){ var _cs = document.getElementById('adv-cutscene-overlay'); if(_cs && (_cs.style.display === 'flex' || _cs.classList.contains('show'))) hold = 'cutscene'; } }catch(_){}
+      if(hold){ _deadSince = 0; return 'hold:' + hold; }
+      var now = Date.now();
+      if(_deadG !== G || !_deadSince){ _deadG = G; _deadSince = now; return 'start'; }
+      if(now - _deadSince < 600) return 'wait';
+      G._fastWinPatrolFired = true; _deadSince = 0;
+      try{ console.warn('🛡 [快速全滅巡邏] 敵方全滅約 1 秒仍未結算 → 直接收場(不等換人)'); }catch(_){}
+      try{ window._lxpsFastWinPatrolFired = (window._lxpsFastWinPatrolFired | 0) + 1; }catch(_){}
+      var handled = false;
+      try{ if(typeof checkWin === 'function' && checkWin()) handled = true; }catch(_eFw){ try{ console.error('[快速全滅巡邏] checkWin 例外', _eFw); }catch(_){} }
+      return handled ? 'fired' : 'fired-nohandle';   /* 沒接管就留給原本 3 秒巡邏/看門狗 */
+    }catch(_){ return 'err'; }
+  };
+  /* 偏慢留紀錄(只寫主控台,會跟著 BUG 回報的黑盒子送出;不存檔、不上雲端):
+     ①敵方全倒 → 升級報告/結算視窗出現 超過 3 秒 ⇒ 記下各段花多久、當時在等什麼
+     ②巡邏這一拍比預定晚 2 秒以上 ⇒ 畫面整個凍住過(主程式忙不過來),記下凍多久 */
+  var _tm = { g: null, dead: 0, settle: 0, hold: '', done: false }, _lastTick = 0;
+  window._lxpsFastWinPatrolInt = setInterval(function(){
+    var now = Date.now(), lag = _lastTick ? (now - _lastTick - 300) : 0; _lastTick = now;
+    var r = window._lxpsFastWinPatrolTick();
+    try{
+      if(typeof G === 'undefined' || !G || !Array.isArray(G.p2) || !G.p2.length) return;
+      if(typeof _adventureMode === 'undefined' || !_adventureMode) return;
+      if(lag > 2000 && !document.hidden) console.warn('[畫面凍結] 戰鬥中畫面停住約 ' + lag + ' 毫秒(' + r + ')');
+      if(_tm.g !== G) _tm = { g: G, dead: 0, settle: 0, hold: '', done: false };
+      if(_tm.done) return;
+      var allDead = G.p2.every(function(h){ return !h || h.curHp <= 0; });
+      if(!_tm.dead){ if(allDead && !G._resultShown){ _tm.dead = now - Math.max(0, lag); } else if(G._resultShown){ _tm.done = true; } return; }
+      if(String(r).indexOf('hold:') === 0 && _tm.hold.indexOf(r) < 0) _tm.hold += (_tm.hold ? ',' : '') + r;
+      if(!_tm.settle && G._resultShown) _tm.settle = now;
+      var mr = document.getElementById('adv-mini-result'), ro = document.getElementById('adv-result-overlay'), lu = document.getElementById('_levelup-ov');
+      var shown = !!(lu && lu.isConnected) || !!(mr && mr.classList.contains('show')) || !!(ro && ro.classList.contains('show')) || !!window._advMiniResultShowing;
+      if(shown || now - _tm.dead > 60000){
+        _tm.done = true;
+        var total = now - _tm.dead;
+        if(total > 3000) console.warn('[結算偏慢] 敵方全倒→視窗出現 ' + total + ' 毫秒;其中 全倒→開始結算 ' + (_tm.settle ? (_tm.settle - _tm.dead) : -1)
+          + '、開始結算→視窗 ' + (_tm.settle ? (now - _tm.settle) : -1) + ';等待原因:' + (_tm.hold || '無') + ';視窗' + (shown ? '有出現' : '60 秒沒出現'));
+      }
+    }catch(_){}
+  }, 300);
+})();
+
 function _gpStartHeartbeat(){
   if(_gpHeartbeatInterval) return;
   _gpHeartbeatInterval = setInterval(_gpHeartbeatCheck, _GP_HB_INTERVAL);
