@@ -3513,6 +3513,24 @@ async function _showAdminStatsPanelImpl(){
         <div id="_admin-vg-list" style="font-size:13px;color:#cfd8f3;line-height:1.6;margin-top:8px;max-height:260px;overflow:auto;"></div>
       </div>
 
+      <!-- ★ 🔁 共用裝置登入紀錄(老師 12-14「共用裝置防污染新增一個gm可查的後台記錄:上一個登入該裝置的玩家id,是否有任何資料汙染帶入」) -->
+      <div id="_admin-devlogin-section" style="background:rgba(20,44,40,0.55);border:2px solid rgba(110,220,190,0.7);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:20px;font-weight:900;color:#bff5e6;margin-bottom:6px;">🔁 共用裝置登入紀錄</div>
+        <div style="font-size:14px;color:#d6efe8;margin-bottom:10px;line-height:1.6;">
+          每次學生登入、存檔讀好之後,遊戲會記一筆:這台裝置<b>上一位登入的是誰</b>、這次登入<b>有沒有資料被帶入或被擋下</b>(主遊戲、小遊戲都記)。<br>
+          判定:<b style="color:#aff;">沒問題</b>=這次登入沒有觸發任何資料警報 ・ <b style="color:#ffd27a;">有狀況</b>=這次登入觸發了資料警報(被擋下或進隔離區;右邊會列出是什麼,細節到「🚨 資料警報清單」看)。<br>
+          <span style="color:#a9c9c0;">只從這一版上線後開始記;清瀏覽資料、無痕、換瀏覽器或主畫面 App 會是不同的裝置代號。</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <input id="_admin-dl-q" type="text" placeholder="學生姓名／班級座號／學號,或裝置代號(6 碼)" style="flex:1;min-width:240px;padding:8px 10px;font-size:15px;border-radius:6px;border:2px solid #6edcbe;background:rgba(0,0,0,0.35);color:#fff;font-family:inherit;">
+          <button id="_admin-dl-stu" style="padding:8px 16px;font-size:14px;font-weight:800;background:rgba(110,220,190,0.22);border:2px solid #6edcbe;color:#dffbf3;border-radius:6px;cursor:pointer;font-family:inherit;">👤 依學生查</button>
+          <button id="_admin-dl-dev" style="padding:8px 16px;font-size:14px;font-weight:800;background:rgba(140,170,255,0.22);border:2px solid #8caaff;color:#dfe7ff;border-radius:6px;cursor:pointer;font-family:inherit;">📱 依裝置查</button>
+          <button id="_admin-dl-hit" style="padding:8px 16px;font-size:14px;font-weight:800;background:rgba(255,210,122,0.2);border:2px solid #ffd27a;color:#ffe9bd;border-radius:6px;cursor:pointer;font-family:inherit;">⚠️ 全校:只看有狀況的</button>
+        </div>
+        <div id="_admin-dl-status" style="font-size:14px;color:#ffe9bd;line-height:1.6;min-height:20px;"></div>
+        <div id="_admin-dl-out" style="font-size:14px;color:#fff;line-height:1.7;margin-top:6px;max-height:420px;overflow:auto;"></div>
+      </div>
+
       <!-- ★ v5.281.0 — 👤 學生資產總覽(老師「gm查詢玩家持有資產更簡單,直接輸入姓名或班級座號,方便管理英雄救援和刪除」) -->
       <div id="_admin-stuasset-section" style="background:rgba(22,32,52,0.6);border:2px solid rgba(130,190,255,0.65);border-radius:10px;padding:16px;margin-bottom:22px;">
         <div style="font-size:20px;font-weight:900;color:#bfe0ff;margin-bottom:6px;">👤 學生資產總覽</div>
@@ -5417,6 +5435,7 @@ async function _showAdminStatsPanelImpl(){
     const SIDEBAR_ITEMS = [
       { sec: '_admin-polalert-section',         label: '🚨 資料警報清單',          hint:'學生資料被別的帳號帶進來/舊頁面或換帳號想寫入 ⇒ 自動擋下隔離並即時通知,附證據包;可放行或確認汙染(v5.726.0)' },
       { sec: '_admin-vergate-section',          label: '🚪 強制更新被擋彙總',      hint:'各原因幾次、幾台、有沒有達到「大量無法登入」門檻;緊急時可全校暫時不擋' },
+      { sec: '_admin-devlogin-section',         label: '🔁 共用裝置登入紀錄',      hint:'每次登入:這台裝置上一位是誰、有沒有資料被帶入或擋下;可依學生查、依裝置查' },
       { sec: '_admin-stuasset-section',        label: '👤 學生資產總覽',         hint: '輸入姓名或班級座號 → 英雄/命星/至寶/道具/知識幣一頁看完,英雄可直接刪除或救援(v5.281.0)' },
       { sec: '_admin-maint-section',            label: '🔧 維修模式',              hint: '非管理員登入封鎖' },
       { sec: '_admin-restsched-section',        label: '🌙 伺服器休息/開機排程',   hint: '每日自動休息時段(到點全體存檔並進休息畫面)+開機倒數後自動重整;管理員不受限' },
@@ -5553,7 +5572,7 @@ async function _showAdminStatsPanelImpl(){
     //   重新分成 11 組(+⭐常用置頂):單一學生查詢／發放與補償／課堂教學／稽核與清查／帳號修復／系統／世界BOSS／
     //   鬥技場／統計報表／內容與創作／GM 自己的測試工具。退役 3 張(見 _ADMIN_RETIRED_SECS)、新合併 4 組(見 _ADMIN_MERGE_MAP)。
     const SIDEBAR_GROUPS = [
-      { label:'🚨 資料警報',       secs:['_admin-polalert-section', '_admin-vergate-section'], alwaysOpen:true },   // ★ v5.726.0 最優先:永遠展開、排在最上面(不影響下面「單一學生查詢」預設展開)
+      { label:'🚨 資料警報',       secs:['_admin-polalert-section', '_admin-vergate-section', '_admin-devlogin-section'], alwaysOpen:true },   // ★ v5.726.0 最優先:永遠展開、排在最上面(不影響下面「單一學生查詢」預設展開)
       { label:'👤 單一學生查詢',   secs:['_admin-stuasset-section','_admin-activity-section','_admin-onechk-section','_admin-assetled-section','_admin-acctlog-section','_admin-skin-recovery-section'] },
       { label:'🎁 發放與補償',     secs:['_admin-classreward-section','_admin-globalreward-section','_admin-redeem-section','_admin-comp-section','_admin-cst-section','_admin-gear-section'] },
       { label:'🎓 課堂教學',       secs:['_admin-classboost-section','_admin-dynquiz-section','_admin-livequiz-section','_admin-wq-section'] },
@@ -20143,6 +20162,114 @@ async function _showAdminStatsPanelImpl(){
       }catch(_){}
     })();
 
+    // ★ 🔁 共用裝置登入紀錄(self-contained;資料來自 players/{uid}/saves/loginLog 的 t:'chk' 紀錄;game_cloud 的 _fbAdminReadLoginLog / _fbAdminScanLoginLogs)
+    (function(){
+      var _q = document.getElementById('_admin-dl-q'), _bS = document.getElementById('_admin-dl-stu'), _bD = document.getElementById('_admin-dl-dev'), _bH = document.getElementById('_admin-dl-hit');
+      var _st = document.getElementById('_admin-dl-status'), _out = document.getElementById('_admin-dl-out');
+      if(!_q || !_bS || !_out) return;
+      function _esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function _d(t){ try{ if(!(+t > 0)) return '—'; var d = new Date(+t), p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }catch(_){ return ''; } }
+      var _names = {};   // uid → 顯示名(班級座號＋姓名);只放這一頁記憶體
+      function _lbl(email, name){ try{ if(typeof _getAdminPlayerLabel === 'function') return _getAdminPlayerLabel(email, name, { adminShowReal: true }); }catch(_){} return String(name || ''); }
+      async function _who(uid){
+        if(!uid) return '';
+        if(_names[uid]) return _names[uid];
+        var c = window._lxpsDevScanCache;
+        if(c && c.names && c.names[uid]){ _names[uid] = _lbl(c.names[uid].email, c.names[uid].name) || ('帳號 ' + String(uid).slice(0, 6)); return _names[uid]; }
+        try{
+          var F = window._fbFns, db = window._fbDb, sn = await F.getDoc(F.doc(db, 'players', uid)), v = sn.exists() ? (sn.data() || {}) : {};
+          var nm = _lbl(v.email || '', v.displayName || v.name || '');
+          if(nm){ _names[uid] = nm; return nm; }
+        }catch(_){}
+        return '帳號 ' + String(uid).slice(0, 6);   /* 查不到名字:不記住,下次再查 */
+      }
+      var RTXT = { 'acct-switch':'換帳號時頁面還留著前一位的資料(已擋下)', 'tab-switch':'另一個分頁換了帳號(已停止存檔)', 'owner-mismatch':'存檔主人不符(已擋下)', 'field-clone':'資料和前一位一模一樣', 'coin-clone':'知識幣和前一位一模一樣',
+        'unsourced':'英雄來源不明(已隔離)', 'tre-unsourced':'至寶來源不明(已隔離)', 'ur-guard':'UR 防線擋下', 'ssr-guard':'SSR 防線擋下', 'old-page':'舊頁面想存檔(已擋下)', 'net-block':'網路層擋下寫入', 'save-big':'存檔過大', 'daily-diff':'每日比對不符' };
+      function _rt(r){ r = String(r || ''); var mg = /^mg-/.test(r), k = r.replace(/^mg-/, ''); if(/^vergate_/.test(k)) return (mg ? '小遊戲・' : '') + '版本關卡 ' + k.slice(8); return (mg ? '小遊戲・' : '') + (RTXT[k] || k); }
+      function _ckTxt(e){
+        if(e.ck === 'hit') return '<b style="color:#ffd27a;">⚠️ 有狀況</b>';
+        if(e.ck === 'quar') return '<span style="color:#ffe9bd;">沒有新狀況</span>(之前隔離的還在)';
+        if(e.ck === 'switch') return '<b style="color:#aff;">沒問題</b>(換人)';
+        if(e.ck === 'same') return '<span style="color:#cde;">沒問題</span>(同一人)';
+        return '<span style="color:#cde;">沒問題</span>(這台第一位)';
+      }
+      // 一列:時間 ・ [學生] ・ 來源 ・ 裝置 ・ 上一位 ・ 判定 ・ 帶入內容
+      async function _row(e, uid, showWho){
+        var h = '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.12);">' + _esc(_d(e.at));
+        if(showWho) h += ' ・ <a href="#" data-dl-uid="' + _esc(uid) + '" style="color:#bff5e6;font-weight:800;">' + _esc(await _who(uid)) + '</a>';
+        h += ' ・ ' + (e.k === 'mg' ? '小遊戲' : '主遊戲') + ' ・ ' + _esc(e.ua || '') + ' 裝置 <a href="#" data-dl-dev="' + _esc(e.dev || '') + '" style="color:#c9d6ff;">' + _esc(e.dev || '?') + '</a>';
+        h += ' ・ 上一位:' + (e.pv ? ('<a href="#" data-dl-uid="' + _esc(e.pv) + '" style="color:#ffe9bd;">' + _esc(await _who(e.pv)) + '</a>(' + _esc(_d(e.pva)) + ')') : '(沒有別人)');
+        h += ' ・ ' + _ckTxt(e);
+        var ex = [];
+        if(Array.isArray(e.al) && e.al.length) ex.push('警報:' + e.al.map(_rt).map(_esc).join('、'));
+        if(Array.isArray(e.q) && e.q.length) ex.push('隔離中:' + e.q.map(_esc).join('、'));
+        if(ex.length) h += '<div style="color:#ffe9bd;padding-left:14px;">' + ex.join(' ・ ') + '</div>';
+        return h + '</div>';
+      }
+      function _bind(){
+        Array.prototype.forEach.call(_out.querySelectorAll('[data-dl-uid]'), function(a){ a.onclick = function(ev){ ev.preventDefault(); _showStu(a.getAttribute('data-dl-uid')); }; });
+        Array.prototype.forEach.call(_out.querySelectorAll('[data-dl-dev]'), function(a){ a.onclick = function(ev){ ev.preventDefault(); _q.value = a.getAttribute('data-dl-dev'); _showDev(a.getAttribute('data-dl-dev')); }; });
+      }
+      async function _showStu(uid){
+        _st.textContent = '讀取中…'; _out.innerHTML = '';
+        try{
+          var l = await window._fbAdminReadLoginLog(uid), who = await _who(uid);
+          var chk = l.filter(function(e){ return e && e.t === 'chk'; }), io = l.filter(function(e){ return e && e.t !== 'chk'; });
+          _st.textContent = who + ':登入檢查紀錄 ' + chk.length + ' 筆(另有登入/登出 ' + io.length + ' 筆;新的在上面)' + (chk.length ? '' : ' — 這一版上線後他還沒登入過,所以還沒有「上一位」資料。');
+          var h = ''; for(var i = 0; i < chk.length && i < 80; i++) h += await _row(chk[i], uid, false);
+          _out.innerHTML = h; _bind();
+        }catch(e){ _st.textContent = '讀取失敗:' + ((e && e.message) || e); }
+      }
+      async function _scan(){
+        if(typeof window._fbAdminScanLoginLogs !== 'function') throw new Error('這一版沒有掃描工具,請重新整理');
+        var r = await window._fbAdminScanLoginLogs(function(m){ _st.textContent = m; });
+        if(!r || !r.ok) throw new Error((r && r.why) || '掃描失敗');
+        return r;
+      }
+      function _flat(r, f){ var a = []; r.rows.forEach(function(x){ x.list.forEach(function(e){ if(e && e.t === 'chk' && f(e)) a.push({ uid: x.uid, e: e }); }); }); a.sort(function(x, y){ return (y.e.at || 0) - (x.e.at || 0); }); return a; }
+      async function _showDev(dev){
+        dev = String(dev || '').trim().toUpperCase();
+        if(!/^[A-Z0-9?]{1,12}$/.test(dev)){ _st.textContent = '請輸入裝置代號(登入紀錄裡「裝置」後面那 6 碼)。'; return; }
+        _st.textContent = '掃描全校登入紀錄中…(第一次約半分鐘到一分鐘,10 分鐘內重查不用再等)'; _out.innerHTML = '';
+        try{
+          var r = await _scan(), a = _flat(r, function(e){ return String(e.dev || '').toUpperCase() === dev; });
+          var us = {}; a.forEach(function(x){ us[x.uid] = 1; });
+          _st.textContent = '裝置 ' + dev + ':登入檢查 ' + a.length + ' 筆、' + Object.keys(us).length + ' 個帳號用過(新的在上面;掃描時間 ' + _d(r.at) + ')';
+          var h = ''; for(var i = 0; i < a.length && i < 200; i++) h += await _row(a[i].e, a[i].uid, true);
+          _out.innerHTML = h; _bind();
+        }catch(e){ _st.textContent = '讀取失敗:' + ((e && e.message) || e); }
+      }
+      async function _showHits(){
+        _st.textContent = '掃描全校登入紀錄中…(第一次約半分鐘到一分鐘)'; _out.innerHTML = '';
+        try{
+          var r = await _scan(), all = _flat(r, function(){ return true; }), a = all.filter(function(x){ return x.e.ck === 'hit'; });
+          var sw = all.filter(function(x){ return x.e.ck === 'switch'; }).length;
+          _st.textContent = '全校登入檢查 ' + all.length + ' 筆:有狀況 ' + a.length + ' 筆、換人後沒問題 ' + sw + ' 筆(掃描時間 ' + _d(r.at) + ')' + (a.length ? '' : ' — 沒有任何一次登入帶入或擋下東西。');
+          var h = ''; for(var i = 0; i < a.length && i < 200; i++) h += await _row(a[i].e, a[i].uid, true);
+          _out.innerHTML = h; _bind();
+        }catch(e){ _st.textContent = '讀取失敗:' + ((e && e.message) || e); }
+      }
+      async function _goStu(){
+        var q = String(_q.value || '').trim();
+        if(!q){ _st.textContent = '請輸入學生姓名、班級座號或學號。'; return; }
+        if(/^[A-Za-z0-9]{20,}$/.test(q)){ _showStu(q); return; }
+        _st.textContent = '查詢中…'; _out.innerHTML = '';
+        try{
+          var r = await window._fbAdminFindPlayersByName(q), ps = (r && r.players) || [];
+          if(!ps.length){ _st.textContent = '查無此人:' + q; return; }
+          ps.forEach(function(p){ _names[p.uid] = _lbl(p.email, p.name) || ('帳號 ' + String(p.uid).slice(0, 6)); });
+          if(ps.length === 1){ _showStu(ps[0].uid); return; }
+          _st.textContent = '找到 ' + ps.length + ' 位,請點選:';
+          _out.innerHTML = ps.slice(0, 30).map(function(p){ return '<div><a href="#" data-dl-uid="' + _esc(p.uid) + '" style="color:#bff5e6;font-weight:800;">' + _esc(_names[p.uid]) + '</a></div>'; }).join('');
+          _bind();
+        }catch(e){ _st.textContent = '查詢失敗:' + ((e && e.message) || e); }
+      }
+      _bS.onclick = _goStu;
+      if(_bD) _bD.onclick = function(){ _showDev(_q.value); };
+      if(_bH) _bH.onclick = _showHits;
+      _q.onkeydown = function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); if(/^[A-Za-z0-9]{4,8}$/.test(String(_q.value || '').trim()) && !/^\d+$/.test(String(_q.value).trim())) _showDev(_q.value); else _goStu(); } };
+    })();
+
     // ★ v5.726.0 — 🚨 資料警報(self-contained;資料來自 game_cloud 的即時監聽 window._lxpsPolAlerts)
     (function(){
       var _list = document.getElementById('_admin-pol-list'), _flt = document.getElementById('_admin-pol-filters'), _cnt = document.getElementById('_admin-pol-count');
@@ -25215,13 +25342,13 @@ async function _showAdminStatsPanelImpl(){
       }catch(e){ err = String((e && e.message) || e); }
       if(_curUid !== uid) return;
       var h = '<div style="padding:10px 12px;background:rgba(20,40,60,0.4);border:2px solid #6fb0e0;border-radius:10px;">'
-        + '<div style="font-size:14px;font-weight:900;color:#cfe6ff;margin-bottom:5px;">🕒 最近登入/登出紀錄 <span style="font-size:11px;font-weight:400;color:#9ab;">(v5.523.9 起才有紀錄;「裝置」代號相同＝同一台平板)</span></div>';
+        + '<div style="font-size:14px;font-weight:900;color:#cfe6ff;margin-bottom:5px;">🕒 最近登入/登出紀錄 <span style="font-size:11px;font-weight:400;color:#9ab;">(v5.523.9 起才有紀錄;上一位是誰、有沒有帶入資料請到「🔁 共用裝置登入紀錄」查)</span></div>';
       if(err) h += '<div style="color:#ff9a8a;font-size:12px;">讀取失敗:' + _esc(err) + '</div>';
       else if(!list || !list.length) h += '<div style="color:#99a;font-size:12px;">還沒有紀錄(這位同學在新版上線後還沒登入過)。</div>';
       else {
         var _kind = { active:'親自登入', passive:'自動恢復登入', manual:'自己按登出' };
         h += '<div style="max-height:220px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:6px;padding:4px 8px;">';
-        list.slice(0, 40).forEach(function(e){
+        list.filter(function(e){ return e && e.t !== 'chk'; }).slice(0, 40).forEach(function(e){   /* t:'chk'(登入檢查)在「🔁 共用裝置登入紀錄」看,這裡不重複列 */
           var _in = (e.t !== 'out');
           h += '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;">'
             + (_in ? '<span style="color:#9effb0;font-weight:800;">🔓 登入</span>' : '<span style="color:#ffb070;font-weight:800;">🔒 登出</span>')

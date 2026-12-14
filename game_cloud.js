@@ -381,6 +381,7 @@
       try{ if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return false; }catch(_){}
       var me = _polMe(); if(!me) return false;
       info = info || {};
+      try{ if(typeof window._lxpsDevAlNote === 'function') window._lxpsDevAlNote(me, reason); }catch(_){}   // ★ 共用裝置登入紀錄:這次登入有哪些警報
       var dk = 'lxps_pol_last_' + me.slice(0, 12) + '_' + reason, now = Date.now(), last = _polLs(dk);
       if(last && last.id && (now - (+last.t || 0)) < _POL_WIN){   // 10 分鐘內同帳號同原因 ⇒ 併進同一筆(次數 +1)
         last.n = (+last.n || 1) + 1; _polSet(dk, last);
@@ -1874,6 +1875,7 @@
   // game_adv.js 的 gameCloudLoad 每次「讀取成功」都會呼叫(含登入當下、原頁重試成功、進關卡前重讀)
   window._lxpsOnCloudLoadOk = function(uid){
     try{ window._lxpsLoginSucceeded(uid); }catch(_){}
+    try{ if(typeof window._lxpsDevLoginCheck === 'function') window._lxpsDevLoginCheck(uid); }catch(_){}   // ★ 共用裝置登入紀錄(同頁同帳號只記一次)
     try{
       if(uid && window._lxpsCampPendingReady === uid && window._lxpsLoginState === 'ok'){
         window._lxpsCampPendingReady = null;
@@ -2130,8 +2132,76 @@
   // ★ v5.523.9(老師「查詢新增最近遊玩登入時間和登出記錄」)— 登入/登出紀錄(追查共用 iPad 用)
   //   寫 players/{uid}/saves/loginLog = { list:[{t:'in'|'out',at,dev,ua,k}], updatedAt }(arrayUnion、fire-and-forget,不擋登入登出)
   //   dev = 這台裝置的固定代號(localStorage lxps_dev_id,整台共用、不分帳號)⇒ 同一個代號出現在不同同學 = 同一台 iPad。
+  // ★ 共用裝置登入紀錄(老師 2026-12-14「共用裝置防污染新增一個gm可查的後台記錄:上一個登入該裝置的玩家id,是否有任何資料汙染帶入」)
+  //   舊的 lxps_dev_id 會被 index.html 的「本機分帳號儲存」改寫成 lxps_dev_id@@<uid> ⇒ 同一台平板每位同學代號都不同,不能拿來認「同一台」。
+  //   改用名稱含 @@ 的 key(分帳號儲存看到 @@ 就原樣放行;小遊戲沒有那一層,讀到的是同一把)⇒ 真正整台共用、主遊戲小遊戲同一個代號。
+  //   第一次產生時沿用這個帳號原本的舊代號當起始值(舊紀錄還對得上)。清瀏覽資料／無痕／換瀏覽器會是新代號。
+  window._LXPS_DEVCODE_KEY = 'lxps_devcode@@device';
   window._lxpsDevId = function(){
-    try{ var v = localStorage.getItem('lxps_dev_id'); if(!v){ v = Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem('lxps_dev_id', v); } return v; }catch(_){ return '?'; }
+    try{
+      var v = localStorage.getItem(window._LXPS_DEVCODE_KEY);
+      if(!v || !/^[A-Z0-9]{4,12}$/.test(v)){
+        var old = ''; try{ old = String(localStorage.getItem('lxps_dev_id') || ''); }catch(_){}
+        v = /^[A-Z0-9]{4,12}$/.test(old) ? old : Math.random().toString(36).slice(2, 8).toUpperCase();
+        if(v.length < 4) v = (v + 'XXXX').slice(0, 6);
+        localStorage.setItem(window._LXPS_DEVCODE_KEY, v);
+      }
+      return v;
+    }catch(_){ return '?'; }
+  };
+  // 這台裝置的登入順序(整台共用;登出、換帳號清本機資料都不會清)= [{ u:uid, t:時間, k:'main'|'mg' }],最多 12 筆
+  window._LXPS_DEVLOGINS_KEY = 'lxps_dev_logins@@device';
+  window._LXPS_DEVAL_KEY = 'lxps_dev_al@@device';      // 這台裝置最近的資料警報原因 [{ u, r, t }],最多 30 筆(整頁重新載入前發的警報,載入後的登入檢查才接得上)
+  var _dlLs = function(k){ try{ var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; } };
+  var _dlSet = function(k, a){ try{ localStorage.setItem(k, JSON.stringify(a)); }catch(_){} };
+  // 記一次登入,回傳 { pv:上一位「別人」的 uid, pva:他的時間, sm:緊接的上一次是不是同一人, first:這台第一次有人登入 }
+  window._lxpsDevLoginNote = function(uid, kind){
+    var out = { pv: '', pva: 0, sm: false, first: false };
+    try{
+      uid = String(uid || ''); if(!uid) return out;
+      var a = _dlLs(window._LXPS_DEVLOGINS_KEY), now = Date.now();
+      out.first = !a.length;
+      var last = a.length ? a[a.length - 1] : null;
+      out.sm = !!(last && last.u === uid);
+      for(var i = a.length - 1; i >= 0; i--){ if(a[i] && a[i].u && a[i].u !== uid){ out.pv = String(a[i].u); out.pva = +a[i].t || 0; break; } }
+      if(out.sm && (now - (+last.t || 0)) < 60000){ last.t = now; }   // 同一人一分鐘內重複(重新整理)不另加一筆
+      else a.push({ u: uid, t: now, k: String(kind || 'main').slice(0, 4) });
+      if(a.length > 12) a = a.slice(-12);
+      _dlSet(window._LXPS_DEVLOGINS_KEY, a);
+    }catch(_){}
+    return out;
+  };
+  window._lxpsDevAlNote = function(uid, reason){
+    try{ if(!uid || !reason) return; var a = _dlLs(window._LXPS_DEVAL_KEY); a.push({ u: String(uid), r: String(reason).slice(0, 30), t: Date.now() }); if(a.length > 30) a = a.slice(-30); _dlSet(window._LXPS_DEVAL_KEY, a); }catch(_){}
+  };
+  // 存檔讀好後記一筆「登入檢查」到 players/{uid}/saves/loginLog(t:'chk'):這台裝置上一位是誰、這次登入有沒有東西被帶入／擋下。
+  //   只存 id、時間、代碼與判定(不存圖、不放信箱);同一頁同一帳號只記一次;GM 查詢分頁不記。規則不用改(本人寫自己的 saves、沒有資產欄位)。
+  window._lxpsDevLoginCheck = function(uid){
+    try{
+      uid = String(uid || ''); if(!uid) return;
+      if(window._lxpsGmToolTab && window._lxpsGmToolTab()) return;
+      if(window._lxpsDevLoginChecked === uid) return;
+      window._lxpsDevLoginChecked = uid;
+      var t0 = Date.now(), note = window._lxpsDevLoginNote(uid, 'main');
+      setTimeout(function(){
+        try{
+          var cur = _fbAuth && _fbAuth.currentUser; if(!cur || cur.uid !== uid) return;
+          if(window._lxpsAcctSwitchBlock || window._lxpsTabYielded) return;
+          var al = [], seen = {};
+          _dlLs(window._LXPS_DEVAL_KEY).forEach(function(x){ if(x && x.u === uid && (t0 - (+x.t || 0)) < 180000 && !seen[x.r]){ seen[x.r] = 1; al.push(x.r); } });   // 登入前 3 分鐘內(含整頁重新載入前)到現在
+          var q = []; try{ if(typeof window._lxpsQuarNames === 'function'){ var qn = window._lxpsQuarNames(); if(Array.isArray(qn)) q = qn.slice(0, 8).map(function(n){ return String(n).slice(0, 24); }); } }catch(_){}
+          // hit = 這次登入有警報(新進隔離區會發 unsourced 警報,也算);quar = 沒有新警報,只是之前隔離的東西還在
+          var ck = al.length ? 'hit' : q.length ? 'quar' : (note.pv ? (note.sm ? 'same' : 'switch') : (note.sm ? 'same' : 'first'));
+          var e = { t: 'chk', at: Date.now(), dev: window._lxpsDevId(), ua: window._lxpsUaShort(), k: 'main', ck: ck };
+          if(note.pv){ e.pv = note.pv; e.pva = note.pva; }
+          if(al.length) e.al = al.slice(0, 10);
+          if(q.length) e.q = q;
+          window._lxpsDevLoginLast = e;
+          var ref = doc(_fbDb, 'players', uid, 'saves', 'loginLog');
+          setDoc(ref, { list: arrayUnion(e), updatedAt: Date.now() }, { merge: true }).catch(function(err){ try{ console.warn('[登入檢查紀錄] 寫入失敗(不影響遊戲)', err && (err.code || err.message)); }catch(_){} });
+        }catch(_){}
+      }, 2600);
+    }catch(_){}
   };
   window._lxpsUaShort = function(){
     try{ var u = navigator.userAgent || ''; var t = (navigator.maxTouchPoints || 0) > 1;
@@ -2144,8 +2214,8 @@
       var e = { t: (t === 'out' ? 'out' : 'in'), at: Date.now(), dev: window._lxpsDevId(), ua: window._lxpsUaShort(), k: String(k || '').slice(0, 12) };
       var ref = doc(_fbDb, 'players', uid, 'saves', 'loginLog');
       return setDoc(ref, { list: arrayUnion(e), updatedAt: Date.now() }, { merge: true }).then(function(){
-        if(Math.random() < 0.1){   // 偶爾修剪,只留最近 80 筆
-          getDoc(ref).then(function(sn){ try{ var l = (sn.data() || {}).list || []; if(l.length > 80){ l.sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); setDoc(ref, { list: l.slice(-80) }, { merge: true }).catch(function(){}); } }catch(_){} }).catch(function(){});
+        if(Math.random() < 0.1){   // 偶爾修剪,只留最近 160 筆(多了 t:'chk' 登入檢查,一次登入約 3 筆;每筆約 150 位元組)
+          getDoc(ref).then(function(sn){ try{ var l = (sn.data() || {}).list || []; if(l.length > 160){ l.sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); setDoc(ref, { list: l.slice(-160) }, { merge: true }).catch(function(){}); } }catch(_){} }).catch(function(){});
         }
       }).catch(function(err){ try{ console.warn('[登入紀錄] 寫入失敗(不影響登入)', err && (err.code || err.message)); }catch(_){} });
     }catch(_){}
@@ -2156,6 +2226,29 @@
     l = Array.isArray(l) ? l.slice() : [];
     l.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
     return l;
+  };
+  // ★ 共用裝置登入紀錄(GM):掃描全校每位學生的 loginLog,回傳 { at, players, rows:[{ uid, name, email, list }] }(唯讀;結果留在這一頁記憶體,10 分鐘內重用)
+  //   規則只開 players/{uid}/saves/{slot}(本人＋GM),不能跨學生一次查 ⇒ 逐人各讀 1 次(全校約 470 次讀取)。
+  window._fbAdminScanLoginLogs = async function(onProg, force){
+    if(!(typeof window._isAdminUser === 'function' && window._isAdminUser() === true)) return { ok: false, why: 'not-admin' };
+    var c = window._lxpsDevScanCache;
+    if(!force && c && (Date.now() - c.at) < 600000) return c;
+    if(typeof onProg === 'function') onProg('讀取全校名單中…');
+    var snap = await getDocs(collection(_fbDb, 'players')), who = [];
+    snap.forEach(function(ds){ var d = ds.data() || {}; who.push({ uid: ds.id, name: String(d.displayName || d.name || ''), email: String(d.email || '') }); });
+    var rows = [], done = 0, i = 0;
+    var one = async function(w){
+      try{
+        var sn = await getDoc(doc(_fbDb, 'players', w.uid, 'saves', 'loginLog'));
+        var l = sn.exists() ? ((sn.data() || {}).list || []) : [];
+        if(Array.isArray(l) && l.length) rows.push({ uid: w.uid, name: w.name, email: w.email, list: l });
+      }catch(_){}
+      done++; if(typeof onProg === 'function' && done % 40 === 0) onProg('讀取登入紀錄 ' + done + ' / ' + who.length);
+    };
+    while(i < who.length){ await Promise.all(who.slice(i, i + 20).map(one)); i += 20; }
+    var names = {}; who.forEach(function(w){ names[w.uid] = { name: w.name, email: w.email }; });
+    c = window._lxpsDevScanCache = { ok: true, at: Date.now(), players: who.length, rows: rows, names: names };
+    return c;
   };
   window._fbCreateSession = async function(uid, sessionId, meta) {
     if(window._lxpsGmToolTab && window._lxpsGmToolTab()){ try{ console.log('[Session] ★ v5.600.0 GM 查詢分頁(?gmtool=1)不搶登入權'); }catch(_){} return; }
