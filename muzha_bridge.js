@@ -43,7 +43,7 @@
       if(t){
         var gmTest = on && W._muzhaOpen !== true && !trial;
         var tx = trial ? '🧪 試玩體驗版・獎勵不發放' : (W._mzIsGM() && W._muzhaTrial === true && W._muzhaOpen !== true ? '🧪 學生試玩體驗中' : '🔧 GM 測試中');
-        var testOnly = on && !W._mzHasOfficial();   // ★ 12-14 只有體驗版可玩的學生
+        var testOnly = on && W._mzTestOn();   // ★ 12-14 體驗版入口開著：點進去一律是試玩版
         if(testOnly) tx = '🧪 體驗版・不發獎勵';
         if(t.textContent !== tx) t.textContent = tx;
         t.style.display = (gmTest || trial || testOnly) ? '' : 'none';
@@ -52,7 +52,7 @@
       var sv = null;
       try{ sv = JSON.parse(localStorage.getItem('mzsave_' + (W._gUserId || 'guest')) || 'null'); }catch(_){}
       var rt = document.getElementById('adv-muzha-resume');
-      if(sv && sv.seed && on){
+      if(sv && sv.seed && on && !W._mzTestOn()){   // ★ 12-14 體驗版入口開著時不顯示舊迷宮的「未完成的探險」
         if(!rt){ rt = document.createElement('span'); rt.id = 'adv-muzha-resume';
           rt.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 10px;border-radius:999px;background:rgba(255,200,60,0.92);color:#3a2400;font-size:clamp(11px,1.2vw,15px);font-weight:900;white-space:nowrap;vertical-align:middle;animation:pulse 1.6s infinite;';
           b.appendChild(rt); }
@@ -99,25 +99,6 @@
       try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
       go(W.confirm(msg));
     }catch(e){ console.warn('[木柵秘林] 體驗版開啟失敗', e); }
-  };
-  // ★ 12-14 正式版和體驗版都能進的人(GM、或正式版已開放時)：先選要進哪一個
-  W._mzChoose = function(){
-    try{
-      if(document.getElementById('mz-choose')) return;
-      var bx = document.createElement('div'); bx.id = 'mz-choose';
-      bx.style.cssText = 'position:fixed;inset:0;z-index:29990;background:rgba(0,0,0,0.62);display:flex;align-items:center;justify-content:center;';
-      var bs = 'display:block;width:100%;margin:10px 0 0;padding:14px 16px;border-radius:14px;border:3px solid rgba(150,230,170,0.9);background:linear-gradient(135deg,rgba(30,110,70,0.96),rgba(20,70,60,0.96));color:#fff;font-size:clamp(17px,2vw,24px);font-weight:900;cursor:pointer;text-align:left;';
-      bx.innerHTML = '<div style="width:min(92vw,520px);padding:20px 22px;border-radius:18px;background:#14241b;border:3px solid rgba(255,220,140,0.85);color:#fff;font-size:clamp(16px,1.8vw,22px);font-weight:800;">🌲 木柵秘林迷宮：要進哪一個？'
-        + '<button id="mz-ch-off" style="' + bs + '">🌲 原本的迷宮<br><span style="font-size:0.72em;font-weight:700;opacity:0.9;">' + (W._mzTrialOnly() ? '試玩體驗版・獎勵不發放' : '種下秘林種子探險') + '</span></button>'
-        + '<button id="mz-ch-test" style="' + bs + 'border-color:rgba(170,190,255,0.9);background:linear-gradient(135deg,rgba(60,70,150,0.96),rgba(40,40,100,0.96));">🧪 新版體驗版<br><span style="font-size:0.72em;font-weight:700;opacity:0.9;">製作中的新版・完全不發獎勵</span></button>'
-        + '<button id="mz-ch-no" style="' + bs + 'border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.1);text-align:center;font-size:clamp(15px,1.6vw,20px);">先不要</button></div>';
-      document.body.appendChild(bx);
-      var end = function(){ try{ bx.remove(); }catch(_){} };
-      bx.addEventListener('click', function(e){ if(e.target === bx) end(); });
-      document.getElementById('mz-ch-no').onclick = end;
-      document.getElementById('mz-ch-off').onclick = function(){ end(); W._mzOpen('official'); };
-      document.getElementById('mz-ch-test').onclick = function(){ end(); W._mzTestOpen(); };
-    }catch(e){ console.warn(e); }
   };
   // ★ 12-09 GM 寫「試玩體驗版」開關(只寫 muzhaTrial,merge)→ Promise<bool>
   W._fbSetMuzhaTrial = function(on){
@@ -520,8 +501,9 @@
   // ── 開啟/關閉迷宮畫面 ──
   W._mzOpen = function(which){
     try{
-      // ★ 12-14 體驗版入口：只能玩體驗版的人直接進體驗版；兩個都能進的人先選
-      if(which !== 'official' && W._mzTestOn()){ if(!W._mzHasOfficial()){ W._mzTestOpen(); return; } W._mzChoose(); return; }
+      // ★ 老師 12-14：「點進主遊戲的密林迷宮是直接開啟試玩版的茶館。原本就還沒開放沒有存檔問題。」
+      //   體驗版入口開著(預設)時，所有人(含 GM)點入口都直接開試玩版；GM 在後台把體驗版入口關掉，才回到原本的迷宮(舊 muzha/ 檔案保留不刪)。
+      if(which !== 'official' && W._mzTestOn()){ W._mzTestOpen(); return; }
       if(which === 'official' && !W._mzHasOfficial()) return;
       if(!W._mzCanEnter()){ _showInGameToast('🌲 木柵秘林迷宮還在準備中,敬請期待!', '#ffaa44', 3000); return; }
       if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }

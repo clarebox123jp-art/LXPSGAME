@@ -1833,7 +1833,8 @@ async function _showAdminStatsPanelImpl(){
             <span id="_admin-muzha-test-state" style="font-size:14px;font-weight:900;color:#ffcc88;">讀取中...</span>
           </label>
           <div style="font-size:13px;color:#ccd;line-height:1.6;margin-top:6px;">
-            預設是<b>開放</b>。勾著 = 學生在冒險首頁「木柵秘林迷宮」看得到入口(標「🧪 體驗版・不發獎勵」),進去前會先跳說明。<br>
+            預設是<b>開放</b>。勾著 = 所有人(含 GM)點冒險首頁「木柵秘林迷宮」都直接開新版體驗版的茶館(標「🧪 體驗版・不發獎勵」),進去前會先跳說明。<br>
+            取消勾選 = 回到原本的迷宮(照上面兩格的設定;原本的迷宮還沒對學生開放)。<br>
             體驗版就是獨立試玩版那一套(同一份檔案),<b>不寫學生的正式存檔</b>,拿到的東西全部不發;進度只存在那台裝置。
           </div>
           <button type="button" id="_admin-muzha-test-gm" style="margin-top:8px;padding:8px 16px;border-radius:8px;border:2px solid rgba(255,190,140,0.85);background:rgba(120,60,30,0.75);color:#ffe9dc;font-size:15px;font-weight:800;cursor:pointer;">🛠 開啟迷宮試玩版 GM 選單(另開分頁)</button>
