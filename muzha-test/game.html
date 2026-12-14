@@ -4468,7 +4468,7 @@ function update(dt){if(S0.angP){S0.angP=0;angelDo();return}if(S0.wipeP){S0.wipeP
  S0.txt.forEach(t=>{t.t+=dt;if(t.num){const e=Math.min(1,t.t/.9);t.y=t.y0-46*(1-Math.pow(1-e,3))}else t.y-=28*dt});S0.txt=S0.txt.filter(t=>t.t<1);
  shake=Math.max(0,shake-dt*30);
  for(const o of L.objs){if(o.lock>0)o.lock-=dt}
- tickGI(dt);tickPets(dt);b5Tick(dt);plateTick();if(S0.tut)tutTick(dt);heroTalTick(dt);if(S0.stress){S0.stress.t-=dt;if(S0.stress.t<=0){const acc=S0.stress.acc;S0.stress=null;const e=nearest(700,1);if(e&&acc>0){dmgEnemy(e,acc,{fixed:1});fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(e.y-S0.y,e.x-S0.x),len:dist(S0.x,S0.y,e.x,e.y),c:'#ffd54a'});toast('壓力轉移！打回 '+Math.round(acc)+' 傷害')}else toast('壓力轉移結束（沒有累積傷害）')}}
+ tickGI(dt);tickPets(dt);b5Tick(dt);plateTick();if(S0.tut)tutTick(dt);else orbRun(dt);heroTalTick(dt);if(S0.stress){S0.stress.t-=dt;if(S0.stress.t<=0){const acc=S0.stress.acc;S0.stress=null;const e=nearest(700,1);if(e&&acc>0){dmgEnemy(e,acc,{fixed:1});fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(e.y-S0.y,e.x-S0.x),len:dist(S0.x,S0.y,e.x,e.y),c:'#ffd54a'});toast('壓力轉移！打回 '+Math.round(acc)+' 傷害')}else toast('壓力轉移結束（沒有累積傷害）')}}
  near=findNear();}
 /* ===== ★ 12-07 老師：地板機關 =====
    同一組機關有 2～4 塊，要「同時」有那麼多位隊員站在上面才會打開金箱房的木柵門(隊員倒下太多時，改成活著的人數)。
@@ -4691,7 +4691,7 @@ function kbDeal(B){const K=B.kb;K.cur=kbMkQ(K.boss||Math.random()<KB_MULTI,K.fix
 function kbHud(B){let el=$('kbq');const K=B&&B.kb;if(!K||K.done||!K.cur){if(el)el.style.display='none';return}if(!el){el=document.createElement('div');el.id='kbq';document.body.appendChild(el)}
  const c=K.cur;el.className=K.boss?'boss':'';el.innerHTML='<b>'+(K.boss?'👑 BOSS 的問題':K.tut?'🧠 知識戰示範':'❓ 知識戰 第 '+(K.qi+1)+'／'+K.n+' 題')+'</b><span>'+esc(c.q)+'</span><small>'+(K.boss&&K.open?'✅ 答對了！現在可以攻擊 BOSS（<i id="kbT"></i> 秒後出下一題）':'正確答案有 <em>'+c.n+'</em> 個：打倒頭上是正確答案的小怪！'+(K.boss?'（BOSS 無敵中，<i id="kbT"></i> 秒後換題）':K.tut?'':'　🎁 獎勵 ×'+Math.max(0,K.ok-K.bad)))+'</small>';el.style.display='block';try{toastFix()}catch(_){}}
 function kbClear(B){B.ens.forEach(e=>{if(e.kbT==null&&e.kbC==null)return;e.kbT=null;e.kbC=null;e.kbX=0;e.kbG=0;if(e.kbAdd&&e.hp>0){e.hp=0;e._killed=1;fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'})}})}
-function kbHit(e,o){const B=S0.bt,K=B&&B.kb;if(!K||K.done)return 0;
+function kbHit(e,o){const B=S0.bt,K=B&&B.kb;if(!K||K.done||o.orb)return 0;
  if(K.rd>0){if(time>(e.kbM||0)){e.kbM=time+.9;addTxt(e.x,e.y-e.d.h-20,'先看題目！','#ffe27a')}return 1}
  if(e.boss){if(K.boss&&!K.open){if(time>(e.kbM||0)){e.kbM=time+.8;addTxt(e.x,e.y-e.d.h-20,'無敵！先打倒答對的小怪','#ffe27a')}return 1}return 0}
  if(e.kbC==null||e.kbC===1||o.dot||o.fixed)return 0;const h=hero();if(time<(h.kbA||0)){if(e.kbDgK!==h.kbA){e.kbDgK=h.kbA;e.kbDg=Math.random()<KB_DODGE?1:0}if(!e.kbDg)return 0;e.hop=.3;if(time>(e.kbM||0)){e.kbM=time+.7;addTxt(e.x,e.y-e.d.h-30,'閃避！','#9ef',1)}return 1}
@@ -4999,7 +4999,7 @@ function draw(){TXC_MISS=0;if(paused&&!INB())shake=0;const c=camPos();cam.x+=(c.
  const x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(WW-1,Math.ceil((cam.x+c.vw)/T)),y1=Math.min(WH-1,Math.ceil((cam.y+c.vh)/T));
  drawScenes(x0,y0,x1,y1);drawSeams(x0,y0,x1,y1);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x],hh=L.e[y*WW+x];const sm=scOf(x,y);if(!sm&&t===W&&y<MH)continue;if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()&&Math.floor(time*10)%2){ctx.fillStyle='rgba(255,200,0,.35)';ctx.fillRect(x*T,y*T,T,T)}}
- drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1);brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&S0.tut&&S0.tut.orbs)drawOrbs();drawBtRing(c);
+ drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1);brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
  // 預警
  if(OP_TELE)S0.tele.forEach(drawTele);drawChantG();   /* ★ v5.728.0 設定可關警戒區域 */
  S0.fx.forEach(f=>{if(f.k==='goo'){ctx.fillStyle='rgba(150,110,60,.45)';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill()}if(f.k==='spore'){const q=Math.max(0,1-f.t/f.life);ctx.fillStyle='rgba(150,80,200,'+(.38*Math.min(1,q*3))+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill();ctx.fillStyle='rgba(210,160,255,'+(.5*q)+')';for(let i=0;i<5;i++){const a=i*1.26+time*.8;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.r*.55,f.y+Math.sin(a)*f.r*.35-6-((time*20+i*9)%18),4,0,7);ctx.fill()}}});
@@ -5819,20 +5819,28 @@ function tutAsk(){showModal('<h2>🎓 教學關・複習</h2><div class="npc"><i
 function tutMimic(x,y){const e=mkMimic(x,y,'');e.mimT=1;e.mh=e.hp=12;toast('🎁 草叢後面跳出小寶箱怪！牠會閃、會逃，每下只扣 1，打到剩 1 血會求饒！',3400);return e}
 function tutMimPrize(e){const ok=e.mimRes>1;S0.tut.mim=1;addTxt(e.x,e.y-70,ok?'答對！':'答錯…','#ffe27a',1);
  setTimeout(()=>toast(ok?'🎉 答對了！正式迷宮裡答對＝獎勵翻倍、裝備升一階！（教學關只送竹葉幣）':'答錯了…正式迷宮裡只留下一半獎勵、裝備降一階。（教學關只送竹葉幣）',3800),300)}
-/* 光球：BOSS 戰每 5 秒冒一顆(最多 2 顆、12 秒後消失)；上場的英雄碰到＝光之一擊，扣 BOSS 最大血量 12%
+/* 光球(以下是最早的教學關版本說明，數字已依 12-14 晚新規格改，見下方)：BOSS 戰每 5 秒冒一顆(最多 2 顆、12 秒後消失)；上場的英雄碰到＝光之一擊，扣 BOSS 最大血量 12%
    ★ 老師 12-14：「boss戰掉落的光之一擊碰觸後要回答正確才會發動對王造成傷害，答錯就會對友方全體造成15%hp傷害(此傷害不會倒下)。」
    碰到光球先跳一題(沿用迷宮現有的答題視窗 quiz()，答題時遊戲暫停、BOSS 不會動)：答對＝照原本發動；答錯＝不發動，還活著的隊友各扣最大 HP 的 15%、最低留 1 HP(不會倒下)。
-   光球目前只出現在教學關的 BOSS 戰(單人)，正式迷宮 BOSS 和連線都沒有光球。 */
+   ★ 12-14 晚 老師(以此為準)：「光之一擊答題，多人連線時任何人吃到就會暫停開啟答題視窗，吃的人回答，答對傷害boss、答錯傷害全隊15%hp。降低光之一擊的對boss傷害至10%。頻率改成30秒隨機位置出現1顆。」
+   老師裁定：擴大到所有 BOSS 戰(教學關、一般迷宮 BOSS、多人連線)。這一版先做單人(教學關＋一般迷宮 BOSS)；多人連線的同步(全員暫停、吃的人回答)另外做，做好前連線中不出光球。
+   規則：場上同時最多 ORB_MAX 顆、不累積；場上沒有光球時才倒數 ORB_GAP 秒(答題暫停的時間不算)；位置在 BOSS 戰範圍內隨機一個走得到的地面(不在障礙、不在 BOSS 腳下)；
+   只有玩家操作的英雄碰得到(電腦隊友不會吃)；答對＝BOSS 扣最大血量 ORB_DMG(獨立來源，不受技能上限、知識戰無敵影響)；答錯＝全隊各扣最大 HP 的 ORB_HURT、最低留 1(不會倒下)。
+   教學關為了教學節奏，出現間隔用 ORB_GAP_TUT(比較快)、沒人吃 ORB_LIFE_TUT 秒後消失；其餘同上。數字都放在下面這一行，要調只改這裡。 */
+const ORB_GAP=30,ORB_MAX=1,ORB_DMG=.10,ORB_HURT=.15,ORB_LIFE=0,ORB_FIRST=30,ORB_GAP_TUT=5,ORB_LIFE_TUT=12;
+function orbSt(){return S0.tut||(S0.orbS||(S0.orbS={orbs:[],ot:ORB_FIRST}))}
+/* 一般迷宮：BOSS 戰進行中才跑；不在 BOSS 戰(還沒開打、打完、滅團退回)就把場上的光球收掉、重新倒數 */
+function orbRun(dt){if(S0.tut||S0.mp)return;const on=S0.boss&&S0.boss.hp>0&&!S0.bossDone&&S0.bt&&S0.bt.boss&&!S0.dead;if(!on){if(S0.orbS&&(S0.orbS.orbs.length||S0.orbS.ot!==ORB_FIRST)){S0.orbS.orbs.length=0;S0.orbS.ot=ORB_FIRST;S0.orbS.orbQ=0}return}orbTick(dt)}
 const ORB_IM=new Image();ORB_IM.src='../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp';
-function orbTick(dt){const tt=S0.tut,b=L.boss,e=S0.boss;tt.ot-=dt;
- if(tt.ot<=0&&tt.orbs.length<2){tt.ot=5;const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+5)*T+T/2;let x=cx,y=cy;for(let k=0;k<30;k++){const xx=cx+(Math.random()-.5)*8*T,yy=cy+(Math.random()-.5)*6*T,ti=L.t[Math.floor(yy/T)*WW+Math.floor(xx/T)];if((ti===G||ti===P_)&&dist(xx,yy,e.x,e.y)>90&&(!MZTEST||(!blockedP(xx,yy,0)&&mzWalkTo(S0.x,S0.y,xx,yy)))){x=xx;y=yy;break}}if(MZTEST&&x===cx&&y===cy&&!mzWalkTo(S0.x,S0.y,x,y)){x=S0.x+(S0.face>0?70:-70);y=S0.y;if(blockedP(x,y,0)){x=S0.x;y=S0.y+50}}
+function orbTick(dt){const tt=orbSt(),b=L.boss,e=S0.boss,tu=!!S0.tut,B=S0.bt;if(tt.orbs.length<ORB_MAX&&!tt.orbQ)tt.ot-=dt;
+ if(tt.ot<=0&&tt.orbs.length<ORB_MAX){tt.ot=tu?ORB_GAP_TUT:ORB_GAP;const big=!tu&&B&&B.r>0,cx=big?B.x:(b.rx*CW+6)*T+T/2,cy=big?B.y:(b.ry*CH+5)*T+T/2,sw=big?Math.min(B.r*1.5,10*T):8*T,sh=big?Math.min(B.r*1.2,8*T):6*T;let x=cx,y=cy,got=0;for(let k=0;k<40;k++){const xx=cx+(Math.random()-.5)*sw,yy=cy+(Math.random()-.5)*sh,ti=L.t[Math.floor(yy/T)*WW+Math.floor(xx/T)];if((ti===G||ti===P_)&&dist(xx,yy,e.x,e.y)>90&&(!MZTEST||(!blockedP(xx,yy,0)&&mzWalkTo(S0.x,S0.y,xx,yy)))){x=xx;y=yy;got=1;break}}if(MZTEST&&!got&&(blockedP(x,y,0)||!mzWalkTo(S0.x,S0.y,x,y)||dist(x,y,e.x,e.y)<=90)){x=S0.x+(S0.face>0?70:-70);y=S0.y;if(blockedP(x,y,0)){x=S0.x;y=S0.y+50}}
   tt.orbs.push({x,y,t:0});fx({k:'ring',x,y:y-24,r:40,c:'#fff3a0'});if(!tt.orbTold){tt.orbTold=1;toast('✨ 光球出現了！跑過去碰它，答對就能發動光之一擊！',2200)}}
- for(let i=tt.orbs.length-1;i>=0;i--){const o=tt.orbs[i];o.t+=dt;if(o.t>12){tt.orbs.splice(i,1);continue}
-  if(!tt.orbQ&&dist(S0.x,S0.y,o.x,o.y)<40){tt.orbs.splice(i,1);tt.orbQ=1;fx({k:'ring',x:S0.x,y:S0.y-30,r:70,c:'#ffe066'});quiz.hint='答對才會發動「光之一擊」打 BOSS！答錯全隊會受傷';quiz.wrongTxt='光之一擊沒有發動，全隊各受到 15% 的傷害（不會倒下）。';
+ {const life=tu?ORB_LIFE_TUT:ORB_LIFE;for(let i=tt.orbs.length-1;i>=0;i--){const o=tt.orbs[i];o.t+=dt;if(life>0&&o.t>life){tt.orbs.splice(i,1);continue}
+  if(!tt.orbQ&&dist(S0.x,S0.y,o.x,o.y)<40){tt.orbs.splice(i,1);tt.orbQ=1;fx({k:'ring',x:S0.x,y:S0.y-30,r:70,c:'#ffe066'});quiz.hint='答對才會發動「光之一擊」打 BOSS！答錯全隊會受傷';quiz.wrongTxt='光之一擊沒有發動，全隊各受到 '+Math.round(ORB_HURT*100)+'% 的傷害（不會倒下）。';
    quiz(1,'✨ 光之一擊：答對才會發動！',1,ok=>{quiz.hint='';quiz.wrongTxt='';tt.orbQ=0;tt.ot=Math.max(tt.ot,2);if(!S0||!S0.boss||S0.boss.hp<=0)return;const e=S0.boss;
-    if(ok){const d=Math.round(e.mh*.12);advSfx('sfx-level-up',.6,250);fx({k:'ring',x:e.x,y:e.y-40,r:150,c:'#fff3a0'});hitStop=.12;shake=10;toast('✨ 答對了！光之一擊！九尾空貓怪受到 '+d+' 點傷害！',2000);dmgEnemy(e,d,{fixed:1})}
-    else{let n=0;S0.team.forEach((t,ix)=>{if(!t.alive||t.hp<=0)return;const d=Math.min(Math.round(t.mh*.15),Math.max(0,Math.ceil(t.hp)-1));t.hp=Math.max(1,t.hp-d);n++;if(ix===S0.ai)addTxt(S0.x,S0.y-70,'-'+d,'#ff5a4a',1);else if(t.ps)addTxt(t.ps.x,t.ps.y-60,'-'+d,'#ff5a4a')});shake=14;hitStop=.1;fx({k:'ring',x:S0.x,y:S0.y-30,r:120,c:'#ff5a4a'});toast('✖ 答錯了…光之一擊沒有發動，全隊受到 15% 傷害！',2400)}})}}}
-function drawOrbs(){for(const o of S0.tut.orbs){const k=Math.min(1,o.t*3),f=o.t>10?Math.max(0,(12-o.t)/2):1,y=o.y-26+Math.sin(time*3+o.x)*6;ctx.save();ctx.globalAlpha=f;
+    if(ok){const d=Math.round(e.mh*ORB_DMG);advSfx('sfx-level-up',.6,250);fx({k:'ring',x:e.x,y:e.y-40,r:150,c:'#fff3a0'});hitStop=.12;shake=10;toast('✨ 答對了！光之一擊！'+((e.d&&e.d.n)||'BOSS')+'受到 '+d+' 點傷害！',2000);dmgEnemy(e,d,{fixed:1,orb:1})}
+    else{let n=0;S0.team.forEach((t,ix)=>{if(!t.alive||t.hp<=0)return;const d=Math.min(Math.round(t.mh*ORB_HURT),Math.max(0,Math.ceil(t.hp)-1));t.hp=Math.max(1,t.hp-d);n++;if(ix===S0.ai)addTxt(S0.x,S0.y-70,'-'+d,'#ff5a4a',1);else if(t.ps)addTxt(t.ps.x,t.ps.y-60,'-'+d,'#ff5a4a')});shake=14;hitStop=.1;fx({k:'ring',x:S0.x,y:S0.y-30,r:120,c:'#ff5a4a'});toast('✖ 答錯了…光之一擊沒有發動，全隊受到 '+Math.round(ORB_HURT*100)+'% 傷害！',2400)}})}}}}
+function drawOrbs(){const life=S0.tut?ORB_LIFE_TUT:ORB_LIFE;for(const o of orbSt().orbs){const k=Math.min(1,o.t*3),f=life>0&&o.t>life-2?Math.max(0,(life-o.t)/2):1,y=o.y-26+Math.sin(time*3+o.x)*6;ctx.save();ctx.globalAlpha=f;
  const gd=ctx.createRadialGradient(o.x,y,2,o.x,y,46*k);gd.addColorStop(0,'rgba(255,255,220,.95)');gd.addColorStop(.4,'rgba(255,230,120,.55)');gd.addColorStop(1,'rgba(255,220,90,0)');ctx.fillStyle=gd;ctx.beginPath();ctx.arc(o.x,y,46*k,0,7);ctx.fill();
  if(ORB_IM.complete&&ORB_IM.naturalWidth){const w=60*k;ctx.translate(o.x,y);ctx.rotate(time*.8);ctx.drawImage(ORB_IM,-w/2,-w/2,w,w)}ctx.restore();
  ctx.save();ctx.globalAlpha=.35*f;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(o.x,o.y,16,6,0,0,7);ctx.fill();ctx.restore()}}
