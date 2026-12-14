@@ -20446,6 +20446,7 @@ body.gc-tall #adventure-overlay.advB #adv-bottom-nav .adv-nav-label{font-size:va
     ov.classList.toggle('advB-pn', on);
     ov.classList.toggle('advB-pn-txt', B.pn === 'txt');
     ov.classList.toggle('advB-pn-ms', ms);
+    try{ if(window._advRepPanel) window._advRepPanel(on); }catch(_){}   /* ★ v5.806.0 說明/主線面板開著 ⇒ 代表英雄泡泡先收起,關掉再恢復 */
   }
 
   /* ── 畫面更新 ── */
@@ -21508,6 +21509,7 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
   function dailyTick(){
     try{
       if(dailyBusy || !el || !repName()) return;
+      if(pnOn() || sayPend){ dailyT0 = 0; return; }
       var uidOk = (typeof window._lxpsResolveUid === 'function') ? window._lxpsResolveUid() : (window._gUserId || '');
       if(!uidOk || window._progressLoaded !== true) return;
       var day = dayStr(); try{ if(localStorage.getItem(DKEY) === day) return; }catch(_){ return; }
@@ -21522,7 +21524,7 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
       teacherWord().then(function(d){
         dailyBusy = false;
         try{
-          var n = repName(); if(!n || !el) return;
+          var n = repName(); if(!n || !el || pnOn()) return;
           var tw = twText(d), o = tw ? { text: tw, tag: '📣 老師說', mood: 'j', hold: 9000 } : dailyPick(n, false);
           if(!o) return;
           say(o);
@@ -21538,10 +21540,28 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
     if(!a || !a.length) a = D._fallback || ['今天也一起努力答題吧！', '準備好了就出發冒險！', '你的每一次進步，我都看見了！'];
     return a;
   }
-  function hideSay(){ clearMood(); if(sayEl){ sayEl.classList.remove('on'); clearTimeout(sayT); var s0 = sayEl; sayT = setTimeout(function(){ if(s0) s0.style.display = 'none'; try{ if(window._m2HomeTrackPlace) window._m2HomeTrackPlace(); }catch(_){} }, 220); } }
+  /* ★ v5.806.0 老師 12-14「英雄說話時打開『說明』面板,泡泡會和面板疊在一起」⇒「修。」:
+       面板開著時泡泡不出現;正在說的那句(連同「帶我去」鈕、剩下的秒數)先記著,關掉面板再重新排位置說完;
+       面板開著時點英雄 ⇒ 關掉面板後才說。每日一句也等面板關掉。 */
+  var sayCur = null, sayEnd = 0, sayPend = null, pnWas = false;
+  function pnOn(){ var ov = $('adventure-overlay'); return !!(ov && ov.classList.contains('advB-pn')); }
+  function onPanel(on){
+    if(on === pnWas) return; pnWas = on;
+    if(on){
+      if(sayEl && sayEl.classList.contains('on') && sayCur){ var left = sayEnd - Date.now(); if(left > 600){ sayCur.hold = Math.max(2500, left); sayPend = { o: sayCur }; } }
+      clearTimeout(sayT); clearMood(); if(sayEl){ sayEl.classList.remove('on'); sayEl.style.display = 'none'; }
+    } else setTimeout(function(){
+      if(pnOn() || !sayPend) return; var p = sayPend; sayPend = null;
+      try{ place(); say(p.o); }catch(_){}
+    }, 120);
+  }
+  window._advRepPanel = onPanel;
+  function hideSay(){ sayPend = null; clearMood(); if(sayEl){ sayEl.classList.remove('on'); clearTimeout(sayT); var s0 = sayEl; sayT = setTimeout(function(){ if(s0) s0.style.display = 'none'; try{ if(window._m2HomeTrackPlace) window._m2HomeTrackPlace(); }catch(_){} }, 220); } }
   function say(o){
     var root = $('advB'); if(!root || !el) return;
     var n = repName(); if(!n) return;
+    if(pnOn()){ sayPend = { o: o || null }; return; }   /* ★ v5.806.0 面板開著 ⇒ 關掉再說 */
+    sayPend = null;
     /* ★ 每日一句:今天的提醒還沒做完 ⇒ 平常點英雄時,大約四次有一次再提醒一下 */
     if(!(o && o.text) && Math.random() < 0.25){ try{ var rm = dailyPick(n, true); if(rm) o = rm; }catch(_){} }
     var a = linesOf(n), i = Math.floor(Math.random() * a.length);
@@ -21555,7 +21575,10 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
     if(o && o.text && o.tag){ var tg = document.createElement('span'); tg.className = 'rp-tw'; tg.textContent = o.tag; sayEl.insertBefore(tg, sayEl.firstChild); }
     if(sayGo){ var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'rp-go'; gb.textContent = (o.goLabel || '帶我去') + ' ▶'; sayEl.appendChild(gb);
       if(!sayEl._goBound){ sayEl._goBound = 1; sayEl.addEventListener('click', function(ev){ if(!(ev.target && ev.target.closest && ev.target.closest('.rp-go'))) return; ev.stopPropagation(); var f = sayGo; sayGo = null; hideSay(); try{ if(typeof playSfx === 'function') playSfx('sfx-confirm', 0.5); }catch(_){} try{ if(f) f(); }catch(_){} }); } }
-    try{ showMood((o && o.text) ? (MK[o.mood] || '') : moodOf(n, i, a[i])); }catch(_){}   /* ★ v5.773.0 依台詞情緒換表情/冒圖案泡泡 */
+    var mk = ''; try{ mk = (o && o.text) ? (o.mk != null ? o.mk : (MK[o.mood] || '')) : moodOf(n, i, a[i]); }catch(_){}
+    var dur = (o && o.text) ? (o.hold || 6500) : 3600; sayEnd = Date.now() + dur;
+    sayCur = { text: (o && o.text) ? o.text : a[i], tag: o && o.text && o.tag, go: sayGo, goLabel: o && o.goLabel, mk: mk, hold: dur };
+    try{ showMood(mk); }catch(_){}   /* ★ v5.773.0 依台詞情緒換表情/冒圖案泡泡 */
     var rr = root.getBoundingClientRect(), k = rr.width / (root.offsetWidth || 1) || 1;
     var er = el.getBoundingClientRect();
     var fs = Math.max(20, Math.min(36, er.height / k * 0.08));
@@ -21581,7 +21604,7 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
           sayEl.style.left = Math.round((bL - rr.left) / k) + 'px'; sayEl.style.top = Math.round((Math.max(bT, bB - H2) - rr.top) / k) + 'px';
           void sayEl.offsetWidth; sayEl.classList.add('on');
           try{ if(typeof playSfx === 'function') playSfx('sfx-gentle', 0.45); }catch(_){}
-          sayT = setTimeout(hideSay, (o && o.text) ? (o.hold || 6500) : 3600);
+          sayT = setTimeout(hideSay, dur);
           return;
         }
       }
@@ -21608,7 +21631,7 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
     sayEl.style.left = Math.round((left - rr.left) / k) + 'px'; sayEl.style.top = Math.round((best - rr.top) / k) + 'px';
     void sayEl.offsetWidth; sayEl.classList.add('on');
     try{ if(typeof playSfx === 'function') playSfx('sfx-gentle', 0.45); }catch(_){}
-    sayT = setTimeout(hideSay, (o && o.text) ? (o.hold || 6500) : 3600);
+    sayT = setTimeout(hideSay, dur);
   }
   window._advRepSay = say;
   /* ── ★ v5.756.0 關卡卡牌標題字 200%:一行放得下就一行,放不下照老師指定斷點兩行;還是太寬就只縮那張的字;
