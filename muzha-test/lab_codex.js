@@ -9,7 +9,7 @@
 var A=window.__mzLab;if(!A||window.__mzDex)return;window.__mzDex=1;
 /* 迷宮提供的資料和函式(固定不變的直接取出來用;會變的(隊伍、這一局 S0…)每次都從 A 讀) */
 var HD=A.HD,HKEYS=A.HKEYS,CLS=A.CLS,ROLEN=A.ROLEN,HROLE=A.HROLE,HFILT=A.HFILT,ROLE_LINE=A.ROLE_LINE,TYN=A.TYN,EQ_SL=A.EQ_SL,AT_K=A.AT_K,R=A.R,CHANT_SK=A.CHANT_SK,CH_TN=A.CH_TN,CH_TB=A.CH_TB,chTier=A.chTier,
-    canUse=A.canUse,hStats=A.hStats,atStats=A.atStats,ptsFree=A.ptsFree,atOpen=A.atOpen,mzHLv=A.mzHLv,mzXpHtml=A.mzXpHtml,heroPic=A.heroPic,heroPos=A.heroPos,imU=A.imU,skI=A.skI,mzSec=A.mzSec,esc=A.esc,toast=A.toast,saveOpt=A.saveOpt,advSfx=A.advSfx,
+    canUse=A.canUse,hStats=A.hStats,atStats=A.atStats,ptsFree=A.ptsFree,atOpen=A.atOpen,mzHLv=A.mzHLv,mzXpHtml=A.mzXpHtml,heroPic=A.heroPic,heroPos=A.heroPos,imU=A.imU,skI=A.skI,skIcH=A.skIcH||function(k,s,e){return e},mzSec=A.mzSec,esc=A.esc,toast=A.toast,saveOpt=A.saveOpt,advSfx=A.advSfx,
     fmAtHtml=A.fmAtHtml,fmAtBind=A.fmAtBind,fmDraw=A.fmDraw,eqHtml=A.eqHtml,gearEquip=A.gearEquip,gearOff=A.gearOff,gearSwap=A.gearSwap,title=A.title,teamInfo=A.teamInfo;
 var D=document,el=null,cur=null,tab='sk',filt='all',from='',wasPaused=false,rowT=0,flip=0,MX=null;
 var TH={m:{c:'#ffb48a',a:'#e8622e',t:'#9a2c0c',b:'#ff8a3c',b1:'#fff3ea',b2:'#ffd9bf'},
@@ -141,7 +141,7 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
     try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
-    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'進迷宮先冷卻 120 秒；冷卻好而且能量滿 10 顆才能放；放完能量歸零、再冷卻 120 秒（不能縮短）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
+    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+skIcH(k,x[0],q[0])+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'冷卻 120 秒＋能量滿 10 顆才能放；放完能量歸零（進迷宮先冷卻一次）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
   if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
