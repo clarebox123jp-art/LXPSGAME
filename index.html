@@ -3953,8 +3953,17 @@ window._lxpsBootUpdLine = function(txt, color){
     isHome: function(){ return !vis('adventure-overlay') && !vis('summon-overlay'); },
     isAdmin: isAdminNow,
     saveFirst: function(){ try{ if(loggedIn() && window._progressLoaded === true && typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave())['catch'](function(){}); }catch(_){} },
-    doUpdate: function(){
+    /* ★ 12-14 Safari「按更新沒換頁」:共用檔 12 秒後會自己直接換頁(第二段保險),這三項是給它用的:
+       navParam 換頁網址用的時間參數名、beforeNav 換頁前補「自己按的重整、不要登出」記號(只有本頁真的登入過才記)、
+       updStage 卡住時回報卡在哪一步(寫進代碼 E 的細節,方便總部判斷)。 */
+    navParam: '_hardRefresh',
+    beforeNav: function(){ try{ if(loggedIn() && typeof window._lxpsMarkIntentionalReload === 'function') window._lxpsMarkIntentionalReload(); }catch(_){} },
+    updStage: function(){ return String(window._lxpsHrStage || ''); },
+    doUpdate: function(o){
+      window._lxpsHrStage = 'start';
       try{ if(loggedIn() && vis('adventure-overlay')) localStorage.setItem('lxps_entry_after_update', JSON.stringify({ k: 'adv', t: Date.now() })); }catch(_){}
+      /* 已經失敗過一次(第 2 次以後按)⇒ 直接走「徹底清」:刪程式快取＋解除背景程式(沿用破快取教學的做法);素材快取照樣保留 */
+      try{ if(o && o.full){ var _n = Date.now(); sessionStorage.setItem('lxps_hr_light_log', JSON.stringify([_n, _n])); } }catch(_){}
       if(loggedIn() && typeof window._lxpsSyncThenHardRefresh === 'function'){ window._lxpsSyncRefreshInFlight = false; window._lxpsSyncThenHardRefresh('vergate_click'); }
       else if(typeof window._hardRefreshForPWAUpdate === 'function') window._hardRefreshForPWAUpdate();
       else { var u = new URL(location.href); u.searchParams.set('_hardRefresh', String(Date.now())); location.replace(u.toString()); }
@@ -10716,6 +10725,7 @@ window._lxpsSyncThenHardRefresh = function(reason){
     }catch(_){ try{ if(window._lxpsMarkIntentionalReload) window._lxpsMarkIntentionalReload(); location.reload(true); }catch(__){ location.reload(); } }
   };
   console.log('[v3.17.1 更新] 強制重整前先同步存檔到雲端(' + (reason || '') + ')');
+  window._lxpsHrStage = 'save';
   var _timeout = setTimeout(_go, 6000);
   try{
     if(typeof gameCloudSave === 'function'){
@@ -10989,6 +10999,10 @@ window._refreshForUpdate = async function(){
 window._hardRefreshForPWAUpdate = async function(){
   const _doHardRefresh = async function(){
     console.log('[v3.6.9 _hardRefreshForPWAUpdate] 開始徹底清快取 + reload');
+    window._lxpsHrStage = 'hr-begin';
+    /* ★ 12-14 Safari「按更新 20 秒沒換頁」:下面清快取、問背景程式的 await 以前沒有時限,
+       Safari 的快取/背景程式偶爾會一直不回應 ⇒ 最後換頁那一行永遠跑不到。每一段都加上限,時間到就往下走。 */
+    const _hrCap = function(p, ms){ return Promise.race([ Promise.resolve(p), new Promise(function(r){ setTimeout(function(){ r('__cap'); }, ms); }) ]); };
     /* ★★ v5.286.0 安全修正(獨立稽核發現,v5.285.0 開機版本檢查把它變成每次開機都可能觸發)★★
        舊碼無條件設「自家重整放行」旗標 ⇒ 若在**尚未登入**時硬刷(開機版本檢查、點入口前的入口更新),
        重整後 Firebase 還原的是**上一位沒登出學生**的 token,旗標讓 onAuth 攔截器放行 ⇒ 下一位坐進別人帳號
@@ -11038,6 +11052,7 @@ window._hardRefreshForPWAUpdate = async function(){
         _hrLog.push(Date.now()); try{ sessionStorage.setItem(_hrK, JSON.stringify(_hrLog)); }catch(_){}
       }catch(_){ _lxpsHrFull = true; }
       if(!_lxpsHrFull){
+        window._lxpsHrStage = 'ver-json';
         try{
           const _vr = await Promise.race([
             fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }),
@@ -11048,7 +11063,9 @@ window._hardRefreshForPWAUpdate = async function(){
         if(!_lxpsHrVers) _lxpsHrFull = true;
       }
       console.log('[v5.523.1 更新] 模式=' + (_lxpsHrFull ? '徹底清(保險)' : '輕量(只換有改的程式檔)'));
+      window._lxpsHrStage = 'cache';
       if('caches' in window){
+        const _cacheJob = (async function(){
         try{
           const _keys = await caches.keys();
           /* ★ v5.230.0 — 保留名單補上 light：sw-light 的素材家 'lxpsgame-light-v1' 以前不在保留名單，老師每上傳一版、
@@ -11086,11 +11103,15 @@ window._hardRefreshForPWAUpdate = async function(){
         }catch(eCache){
           console.warn('[v3.6.9] cache 清除部分失敗(可繼續)', eCache);
         }
+        })();
+        if((await _hrCap(_cacheJob, 6000)) === '__cap') console.warn('[更新] 清程式快取 6 秒沒回應 ⇒ 不等了,繼續換頁');
       }
+      window._lxpsHrStage = 'sw';
       // 2) ★ v5.523.1 輕量模式:不解除 SW,請它更新(新版 sw.js 有就立刻接手);徹底清模式才 unregister
       if(!_lxpsHrFull && 'serviceWorker' in navigator){
         try{
-          const _regs2 = await navigator.serviceWorker.getRegistrations();
+          const _regs2 = await _hrCap(navigator.serviceWorker.getRegistrations(), 3000);
+          if(_regs2 === '__cap') throw new Error('getRegistrations 3 秒沒回應');
           await Promise.all(_regs2.map(function(r){
             return Promise.race([
               Promise.resolve(r.update()).catch(function(){}),
@@ -11103,9 +11124,10 @@ window._hardRefreshForPWAUpdate = async function(){
       }
       else if('serviceWorker' in navigator){
         try{
-          const _regs = await navigator.serviceWorker.getRegistrations();
+          const _regs = await _hrCap(navigator.serviceWorker.getRegistrations(), 3000);
+          if(_regs === '__cap') throw new Error('getRegistrations 3 秒沒回應');
           console.log('[v3.6.9] unregister SW:', _regs.length, '個');
-          await Promise.all(_regs.map(r => r.unregister().catch(_=>{})));
+          await _hrCap(Promise.all(_regs.map(r => r.unregister().catch(_=>{}))), 3000);
         }catch(eSw){
           console.warn('[v3.6.9] SW unregister 部分失敗(可繼續)', eSw);
         }
@@ -11114,6 +11136,7 @@ window._hardRefreshForPWAUpdate = async function(){
       console.warn('[v3.6.9] hard refresh 清理階段例外(仍繼續 reload)', eAll);
     }
     // 3) 加 cache buster URL 參數 → 強制 reload 拿新版
+    window._lxpsHrStage = 'nav';
     try{
       const _u = new URL(location.href);
       _u.searchParams.set('_hardRefresh', Date.now().toString());
@@ -11127,6 +11150,7 @@ window._hardRefreshForPWAUpdate = async function(){
   try{
     // 戰鬥中先確認(沿用 _refreshForUpdate 的安全邏輯)
     if(typeof _isInBattleNow === 'function' && _isInBattleNow()){
+      window._lxpsHrStage = 'battle-confirm';
       if(typeof _customConfirm === 'function'){
         _customConfirm(
           '⚠️ 你目前還在戰鬥中!\n\n「強制檢查更新」會清掉 APP 暫存並重新載入網頁,可能遺失本場戰鬥進度。\n\n建議先回關卡選擇頁、把進度同步到雲端再操作。\n\n確定現在強制重新整理?',
