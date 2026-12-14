@@ -20184,7 +20184,7 @@ async function _showAdminStatsPanelImpl(){
         return '帳號 ' + String(uid).slice(0, 6);   /* 查不到名字:不記住,下次再查 */
       }
       var RTXT = { 'acct-switch':'換帳號時頁面還留著前一位的資料(已擋下)', 'tab-switch':'另一個分頁換了帳號(已停止存檔)', 'owner-mismatch':'存檔主人不符(已擋下)', 'field-clone':'資料和前一位一模一樣', 'coin-clone':'知識幣和前一位一模一樣',
-        'unsourced':'英雄來源不明(已隔離)', 'tre-unsourced':'至寶來源不明(已隔離)', 'ur-guard':'UR 防線擋下', 'ssr-guard':'SSR 防線擋下', 'old-page':'舊頁面想存檔(已擋下)', 'net-block':'網路層擋下寫入', 'save-big':'存檔過大', 'daily-diff':'每日比對不符' };
+        'unsourced':'英雄來源不明(已隔離)', 'tre-unsourced':'至寶來源不明(已隔離)', 'ur-guard':'UR 防線擋下', 'ssr-guard':'SSR 防線擋下', 'old-page':'舊頁面想存檔(已擋下)', 'net-block':'網路層擋下寫入', 'save-big':'存檔過大', 'daily-diff':'每日比對不符', 'slot-split':'三份存檔不一致' };
       function _rt(r){ r = String(r || ''); var mg = /^mg-/.test(r), k = r.replace(/^mg-/, ''); if(/^vergate_/.test(k)) return (mg ? '小遊戲・' : '') + '版本關卡 ' + k.slice(8); return (mg ? '小遊戲・' : '') + (RTXT[k] || k); }
       function _ckTxt(e){
         if(e.ck === 'hit') return '<b style="color:#ffd27a;">⚠️ 有狀況</b>';
@@ -20276,7 +20276,7 @@ async function _showAdminStatsPanelImpl(){
       if(!_list || !_flt) return;
       var F = { mode: 'open' }, _open = {}, _cmp = {};
       var RTXT = { 'acct-switch':'換帳號時頁面還留著前一位的資料', 'tab-switch':'另一個分頁換了帳號', 'owner-mismatch':'存檔主人和登入帳號不一樣', 'old-page':'舊版/過期頁面想存檔',
-        'ur-guard':'UR 防線', 'ssr-guard':'SSR 防線', 'unsourced':'多出查不到來源的英雄', 'coin-clone':'知識幣和另一位同學一模一樣', 'foreign-local':'平板上留著別人的資料', 'daily-diff':'每日比對不一致',
+        'ur-guard':'UR 防線', 'ssr-guard':'SSR 防線', 'unsourced':'多出查不到來源的英雄', 'coin-clone':'知識幣和另一位同學一模一樣', 'foreign-local':'平板上留著別人的資料', 'daily-diff':'每日比對不一致', 'slot-split':'三份存檔的知識幣或背包差很多',
         'mg-owner-mismatch':'小遊戲:頁面主人和登入帳號不一樣', 'mg-acct-switch':'小遊戲:換帳號時頁面還留著前一位',
         'net-block':'網路層擋下雲端寫入(頁面主人不對)', 'mg-net-block':'小遊戲:網路層擋下雲端寫入', 'field-clone':'道具/裝備/至寶/寵物…和另一位同學一模一樣', 'tre-unsourced':'多出查不到來源的台灣至寶' };   /* ★ v5.726.0 補完 */
       var VTXT = { polluted: ['汙染', '#ff8a8a'], suspect: ['疑似', '#ffd27a'], blocked: ['已擋下', '#9fd6ff'] };

@@ -299,6 +299,7 @@
     'net-block': '網路層擋下一筆雲端寫入(這一頁的主人和登入的人不一樣)',   // ★ v5.726.0 補完
     'field-clone': '道具/裝備/至寶/寵物等和這台平板上另一位同學一模一樣(已改回雲端的值)',
     'tre-unsourced': '多出查不到來源的台灣至寶(已隔離,沒有存進存檔)',
+    'slot-split': '三份存檔(主檔/即時槽/備份槽)的知識幣或背包差很多(只通知,沒有改資料;請老師看哪一份才對)',   // ★ 12-14
     'save-big': '存檔太大(超過 800 KB,上限 1024 KB;沒有刪任何東西,存檔照常,請老師安排瘦身)'   // ★ 存檔瘦身保險
   };
   function _polMe(){ try{ return (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || ''; }catch(_){ return ''; } }
@@ -3102,6 +3103,7 @@
             if(!window._lxpsRegressAlignLogged && typeof window._lxpsAssetLedgerWrite === 'function'){
               window._lxpsRegressAlignLogged = 1;
               var _I2 = window._lxpsLoadInfo || {};
+              try{ if(typeof window._lxpsPolAlert === 'function') window._lxpsPolAlert('slot-split', { verdict: 'suspect', sum: '三份存檔不一致(' + (where === 'safe' ? '備份槽' : '即時槽') + '比主檔多):' + why.join(';') + '｜該槽已對齊主檔,若較多的那份才對請老師補發', ev: { where: String(where || 'live'), why: why.slice(0, 5), slot: String(_I2.slot || '') } }); }catch(_){}   // ★ 12-14 同時發 🚨 資料警報
               window._lxpsAssetLedgerWrite(uid, [], { kind: 'reconcile', note: '⚠️三份存檔不一致(' + (where === 'safe' ? '備份槽' : '即時槽') + '比主檔多):' + why.join(';') + '｜載入採主檔(' + (_I2.slot || '') + ')，該槽已對齊主檔;若較多的那份才是對的請老師補發｜' + String(window._GAME_LOADED_VERSION || '') });
             }
           }catch(_){}

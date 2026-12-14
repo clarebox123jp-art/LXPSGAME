@@ -25119,6 +25119,26 @@ window._LXPS_CV_ADV = 5726;   // ★ v5.726.0 甲:這份 game_adv.js 有 v5.726.
 //   GM 查詢核心沒辦法呼叫 ⇒ 只能自己猜學生看到什麼。現在整段原樣搬成函式,學生登入(apply=true)與
 //   GM 查詢核心(apply=false,不改任何全域變數、不印記錄)都呼叫這一支 ⇒ 兩邊結果保證相同。
 //   回傳 { data, chosen, authoritative, gmFresh }。apply=false 時呼叫端要先自行深拷貝三槽(合併/保底會改到輸入)。
+/* ★ 12-14 三份存檔不一致的判定(載入時發 🚨 資料警報用;純計算,不改資料)。門檻和只增不減守門一致:
+     知識幣差 ≥5 萬且 ≥較多那份的三成;背包總數差 ≥20 個且較少那份不到一半。回傳 { why:[…], slots:{main,live,safe} }。 */
+window._lxpsSlotSplitOf = function(_main, _live, _safe){
+  var bpT = function(s){ try{ return (typeof window._lxpsBpTotalOf === 'function') ? window._lxpsBpTotalOf(s) : -1; }catch(_){ return -1; } };
+  var mk = function(s){ return (s && typeof s === 'object') ? { coins: (typeof s.knowledgeCoins === 'number' ? s.knowledgeCoins : null), bp: bpT(s), savedAt: (+s.savedAt || 0), rev: (+s._rev || 0), ra: (+s._authoritativeRestoreAt || 0) } : null; };
+  var S = { main: mk(_main), live: mk(_live), safe: mk(_safe) }, why = [];
+  if(!S.main) return { why: why, slots: S };
+  [['live', '即時槽'], ['safe', '備份槽']].forEach(function(p){
+    var o = S[p[0]]; if(!o) return;
+    if(typeof o.coins === 'number' && typeof S.main.coins === 'number'){
+      var hi = Math.max(o.coins, S.main.coins), d = Math.abs(o.coins - S.main.coins);
+      if(d >= 50000 && d >= hi * 0.3) why.push(p[1] + '知識幣 ' + o.coins + ' ／主檔 ' + S.main.coins);
+    }
+    if(o.bp >= 0 && S.main.bp >= 0){
+      var hb = Math.max(o.bp, S.main.bp), lb = Math.min(o.bp, S.main.bp);
+      if(hb - lb >= 20 && lb < hb * 0.5) why.push(p[1] + '背包 ' + o.bp + ' 個／主檔 ' + S.main.bp + ' 個');
+    }
+  });
+  return { why: why, slots: S };
+};
 window._lxpsChooseLoadData = function(_main, _live, _safe, uid, apply){
   var _set = function(k, v){ if(apply) window[k] = v; };
   var _flUnlocked = function(d){
@@ -35398,12 +35418,30 @@ window.gameCloudLoad = async function(uid) {
         && (!_ac0 || !_ac0.ownerUid || _ac0.ownerUid === uid)
         && (typeof window._lxpsAuthUid !== 'function' || window._lxpsAuthUid() === uid);
     }catch(_eAU){ _authUidOk = false; }
+    /* ★ 12-14 三份存檔不一致 → 🚨 資料警報(原本只記資產帳本,老師要主動查才看得到)
+       載入時三槽都在手上:即時槽/備份槽的知識幣或背包總數和主檔差很多(≥5 萬且 ≥三成 / ≥20 個且少一半)⇒ 發一筆「slot-split」給 GM,
+       附三槽各自的數字、存檔時間、修訂號、這次採哪一份。只通知,不改任何資料;10 分鐘內同帳號只併一筆(_lxpsPolAlert 內建)。 */
+    try{
+      var _ssRaw = window._lxpsLastRawSlots;
+      if(_ssRaw && _ssRaw.uid === uid && Array.isArray(_ssRaw.slots) && typeof window._lxpsSlotSplitOf === 'function'){
+        var _ss = window._lxpsSlotSplitOf(_ssRaw.slots[0], _ssRaw.slots[1], _ssRaw.slots[2]);
+        if(_ss && _ss.why.length && typeof window._lxpsPolAlert === 'function'){
+          window._lxpsPolAlert('slot-split', { verdict: 'suspect',
+            sum: '三份存檔不一致:' + _ss.why.join(';') + '｜這次載入採「' + String(window._chosenSaveSlot || '?') + '」',
+            ev: { slots: _ss.slots, chosen: String(window._chosenSaveSlot || ''), gmFresh: window._lxpsAuthoritativeGmFresh === true } });
+        }
+      }
+    }catch(_eSs){}
+    /* ★ 12-14 修正:這一段從搬進 game_adv.js 之後就沒有執行過 —— 原本寫 typeof setDoc / typeof doc,但這兩個名字只存在 game_cloud.js 模組裡,
+       這個檔看不到(永遠是 undefined)⇒ 條件永遠不成立、也不會報錯 ⇒「老師改過主檔後把另外兩槽對齊」一直沒發生。
+       改用 game_cloud.js 公開的 window._fbFns(有蓋存檔版本章/主人章、有存檔綁帳號檢查的那一組)。 */
+    var _alF = window._fbFns || null, _alDb = window._fbDb || null;
     if(window._lxpsAuthoritativeLoad && window._lxpsAuthoritativeGmFresh && window._lxpsAuthoritativeData && _authUidOk
-       && typeof setDoc === 'function' && typeof doc === 'function' && _fbDb){
+       && _alF && typeof _alF.setDoc === 'function' && typeof _alF.doc === 'function' && _alDb){
       var _authClean = window._lxpsAuthoritativeData;
       Promise.resolve()
-        .then(function(){ return setDoc(doc(_fbDb, 'players', uid, 'saves', 'live'), _authClean, { merge: false }); })
-        .then(function(){ return setDoc(doc(_fbDb, 'players', uid, 'saves', 'safe'), _authClean, { merge: false }); })
+        .then(function(){ return _alF.setDoc(_alF.doc(_alDb, 'players', uid, 'saves', 'live'), _authClean, { merge: false }); })
+        .then(function(){ return _alF.setDoc(_alF.doc(_alDb, 'players', uid, 'saves', 'safe'), _authClean, { merge: false }); })
         .then(function(){ try{ console.log('[權威下載 v3.16.87] 三槽歸一完成(live/safe 已對齊乾淨主檔)'); }catch(_e){} })
         .catch(function(_eSlot){ try{ console.warn('[權威下載 v3.16.87] 三槽歸一寫入失敗(不影響本次載入,下次存檔自癒)', _eSlot); }catch(_e){} });
     }
