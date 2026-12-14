@@ -91087,7 +91087,7 @@ function _showKickedNoticeLegacy(){
 function _sessionReclaim(){
   // 產生新 sessionId 重新取得控制
   if(!window._gUserId) return;
-  const newSid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const newSid = Math.random().toString(36).slice(2) + Date.now().toString(36) + (typeof window._lxpsSidTag === 'function' ? window._lxpsSidTag() : '');   // ★ 尾巴帶裝置代號(見 game_cloud.js _lxpsSidTag)
   // ★ v5.582.0 登入編號只存在本頁記憶體(不再寫 localStorage 讓別的分頁共用);記進「本瀏覽器的登入權」清單
   try{ if(typeof window._lxpsLocalSessionAdd === 'function') window._lxpsLocalSessionAdd(window._gUserId, newSid); }catch(_){}
   window._mySessionId = newSid;

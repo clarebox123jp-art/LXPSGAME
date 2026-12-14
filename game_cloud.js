@@ -1587,9 +1587,15 @@
       sessionStorage.setItem('lxps_local_sessions_tab', JSON.stringify(b.slice(-12)));
     }catch(_){}
   };
+  /* ★★ 同一台平板把自己當成別台(12-14 登入紀錄:11 次「被別台踢下線」有 10 次前後都是同一台的裝置代號)★★
+     上面那份清單只要少記一筆(兩個視窗同時開、空間滿),大對抗和小遊戲就互相登出 ⇒ 學生一登入就變訪客。
+     ⇒ 登入權代號尾巴直接帶「這台裝置代號」(_d+代號),和本機同一把裝置代號相同就是自己這台,不靠清單。
+     代號存在這個瀏覽器的本機空間,別台平板一定不同 ⇒「一個帳號一台裝置」不變。 */
+  window._lxpsSidTag = function(){ try{ const d = String(window._lxpsDevId() || ''); return (/^[A-Z0-9]{4,12}$/.test(d) && localStorage.getItem('lxps_devcode@@device') === d) ? '_d' + d : ''; }catch(_){ return ''; } };
   window._lxpsSessionIsLocal = function(sid, uid){
     try{
       if(!sid) return false;
+      { const _tg = window._lxpsSidTag(); if(_tg && String(sid).slice(-_tg.length) === _tg) return true; }
       let a = _lgJson(localStorage.getItem(_LG_LOCAL_SID_KEY));
       if(!Array.isArray(a)) a = [];
       try{ const b = _lgJson(sessionStorage.getItem('lxps_local_sessions_tab')); if(Array.isArray(b)) a = a.concat(b); }catch(_){}
@@ -28795,7 +28801,7 @@
       // ★ v5.582.0 登入編號改成「每次開頁/每次登入都重新產生」(舊版存在 localStorage,同一台的所有分頁、每次重整都用同一個編號
       //   ⇒ 放了好幾天的舊分頁醒來存檔,守門以為是「本台自己寫的」直接放行,把新進度蓋回舊的)。
       //   同一個瀏覽器的其他分頁仍可由 lxps_local_sessions@@device 認出來(_lxpsSessionIsLocal),不會被當成別台裝置而登出。
-      const _sid = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const _sid = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + (typeof window._lxpsSidTag === 'function' ? window._lxpsSidTag() : '');   // ★ 尾巴帶裝置代號(見 _lxpsSidTag)
       try{ localStorage.removeItem('lxps_session_' + user.uid); }catch(_){}
       window._mySessionId = _sid;
       // ★ v5.443.0 登入交接 — 搶登入權之前先記下「目前是哪一台持有登入」(最多 3 秒;讀不到就照舊流程)

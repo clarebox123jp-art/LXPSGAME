@@ -18595,12 +18595,15 @@ function mgSessLocal(sid, uid){
   var a, n = Date.now(), i, x;
   try{
     if(!sid) return false;
+    x = mgSidTag(); if(x && String(sid).slice(-x.length) === x) return true;   /* ★ v1.658.0 同一台裝置代號 ⇒ 自己人 */
     a = JSON.parse(localStorage.getItem(MG_LSID_KEY) || '[]'); if(!Array.isArray(a)) a = [];
     try{ x = JSON.parse(sessionStorage.getItem('lxps_local_sessions_tab') || '[]'); if(Array.isArray(x)) a = a.concat(x); }catch(e1){}   /* ★ v1.658.0 */
     for(i = 0; i < a.length; i++){ x = a[i]; if(x && x.sid === String(sid) && (!uid || x.uid === String(uid)) && n - (+x.t || 0) < 86400000) return true; }
   }catch(e){}
   return false;
 }
+/* ★ v1.658.0 登入權代號尾巴帶「這台裝置代號」(和大對抗 _lxpsSidTag 同一套):清單少記一筆也認得是自己這台 ⇒ 不會自己踢自己 */
+function mgSidTag(){ try{ var d = String(mgDevId() || ''); return (/^[A-Z0-9]{4,12}$/.test(d) && localStorage.getItem('lxps_devcode@@device') === d) ? '_d' + d : ''; }catch(e){ return ''; } }
 function mgSessLocalAdd(uid, sid){
   var a, n = Date.now();
   try{
@@ -18700,7 +18703,7 @@ function mgSessGate(u, active, cb){
 }
 function mgSessClaim(uid, active, p, gen, cb){
   var db = MG.fb.db, ref = db.collection('players').doc(uid), n = Date.now();
-  var sid = 'mg' + n.toString(36) + Math.random().toString(36).slice(2, 8);
+  var sid = 'mg' + n.toString(36) + Math.random().toString(36).slice(2, 8) + mgSidTag();
   var w = { activeSession: sid, sessionAt: n, sessionKind: active ? 'active' : 'passive', sessionLoginAt: n, sessionKeep: false };
   mgSessLocalAdd(uid, sid);   /* 先記再寫雲端:同一個瀏覽器的大對抗分頁收到時一定認得是自己人 */
   mgTimeout(ref.update(w).then(function(){ return true; }, function(){ return ref.set(w, { merge: true }).then(function(){ return true; }, function(){ return false; }); }), 6000, false).then(function(ok){
