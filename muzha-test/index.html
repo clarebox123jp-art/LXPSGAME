@@ -246,7 +246,7 @@ body.portrait #rot{display:flex}
       set:function(k,v){var s=gs();if(s){s.set(k,v);return}try{if(k==='lite'){localStorage.setItem('lxps_lite_pref',v);return}var o=rd();o[k]=v;localStorage.setItem('mzT_mzrg',JSON.stringify(o))}catch(e){}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1215c',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1215d',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};
