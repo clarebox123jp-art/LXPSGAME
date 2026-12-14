@@ -872,7 +872,10 @@ window._lxpsMarkAppHandoff = function(uid){
   }catch(_){}
   if(!_u) return;
   var _payload = '';
-  try{ _payload = JSON.stringify({ uid: String(_u), ts: Date.now() }); }catch(_){ return; }
+  /* ★ 創藝登入變訪客(老師 12-14)— 鑰匙多帶這一頁的登入權代號 sid:共用平板本機空間滿時,「這台建立過的登入權」清單寫不進去,
+     小遊戲會把剛剛這一頁當成「別台裝置」⇒ 登入後立刻變訪客。sid 只跟著這把一次性、120 秒、綁本人 uid 的鑰匙走。 */
+  var _sid = ''; try{ if(window._mySessionId && String(window._gUserId || _u) === String(_u)) _sid = String(window._mySessionId); }catch(_){}
+  try{ _payload = JSON.stringify(_sid ? { uid: String(_u), ts: Date.now(), sid: _sid } : { uid: String(_u), ts: Date.now() }); }catch(_){ return; }
   try{ sessionStorage.setItem(window._LXPS_HANDOFF_KEY, _payload); }catch(_){}
   try{ localStorage.setItem(window._LXPS_HANDOFF_KEY + '_ls', _payload); }catch(_){}
   /* ★ v5.374.0(老師「檢查所有登入按鈕…不會再登入又被登出」稽核)— 交接鑰匙只在學生親手點入口時才蓋 = 真的有人在操作。
@@ -895,6 +898,7 @@ window._lxpsConsumeAppHandoff = function(uid){
        && (Date.now() - (parseInt(_o.ts, 10) || 0) < window._LXPS_HANDOFF_TTL)
        && (!uid || String(_o.uid) === String(uid))){
       _ok = true;
+      try{ if(_o.sid && typeof window._lxpsLocalSessionAdd === 'function') window._lxpsLocalSessionAdd(String(_o.uid), String(_o.sid)); }catch(_s){}   /* ★ 小遊戲那一頁的登入權 ⇒ 是自己人,不是別台 */
     }
   }catch(_){}
   return _ok;
@@ -3036,6 +3040,61 @@ window._lxpsSyncArtBtnState = function(){
   }
 };
 window._lxpsArtSoonClose = function(){ var m = document.getElementById('art-soon-modal'); if(m) m.style.display = 'none'; };
+/* ★★ 創藝登入變訪客(老師 2026-12-14「張紫晴、謝承軒、張安均無法正常登入創意工坊,登入就立刻變訪客」)★★
+   【問題】小遊戲的 Service Worker 是「先拿快取裡的網頁秒開、再背景更新」。荒島/迷你遊戲入口有先比版本,創藝工坊入口和
+     「從小遊戲按登入、登入完回小遊戲」這兩條沒有 ⇒ 平板存著很久以前的網頁時會開到舊版
+     (12-14 實際查到一台還在用 12-09 以前的版本存作品;更新寫不進快取的平板會每次都是舊版)。舊版沒有版本關卡,也看不懂新版的登入權。
+   【做法】換頁去小遊戲之前,讀快取裡那份網頁的版號,和網站上的 minigame_ver.json 比;不一樣(或看不出版號)⇒ 只刪那份網頁
+     (圖片、音樂一個都不動),Service Worker 就一定會去網路拿最新版。刪除不需要空間,平板滿了也做得到。
+     網址多帶版號 _mv,避開瀏覽器 10 分鐘的網頁暫存。最多等 8 秒,查不到版本也照樣換頁(新版小遊戲自己有版本關卡)。 */
+window._lxpsMgFreshen = async function(){
+  var out = { ver: '', purged: 0, seen: [] };
+  try{
+    var r = await fetch('minigame/minigame_ver.json?_f=' + Date.now(), { cache: 'no-store' });
+    if(r && r.ok){ var j = await r.json(); if(j && /^v?\d+\.\d+/.test(String(j.v || ''))) out.ver = String(j.v); }
+  }catch(_){}
+  if(!out.ver) return out;   /* 沒網路/查不到 ⇒ 不動快取,免得連離線版都沒了 */
+  try{
+    if(!window.caches || !caches.keys) return out;
+    var ks = (await caches.keys()).filter(function(k){ return k.indexOf('lxps-mini') === 0; }), i, n, c, reqs, res, t, m;
+    for(i = 0; i < ks.length; i++){
+      c = await caches.open(ks[i]); reqs = await c.keys();
+      for(n = 0; n < reqs.length; n++){
+        if(!/\/minigame\/(minigame_index\.html)?(\?|$)/.test(reqs[n].url)) continue;
+        m = null;
+        try{ res = await c.match(reqs[n]); t = res ? await res.text() : ''; m = t.match(/var\s+MG_VER\s*=\s*['"]([^'"]+)['"]/); }catch(_){}
+        if(m && m[1] === out.ver) continue;
+        out.seen.push(m ? m[1] : '?');
+        if(await c.delete(reqs[n])) out.purged++;
+      }
+    }
+    if(out.purged){ try{ console.warn('[小遊戲舊網頁] 平板裡存的是 ' + out.seen.join(',') + ',網站是 ' + out.ver + ' ⇒ 已刪掉舊網頁'); }catch(_){} }
+  }catch(_){}
+  return out;
+};
+/* uid 有值 = 這次是本人登入中要過去 ⇒ 換頁前一刻再蓋一次鑰匙(檢查花了幾秒也不會過期);期間換人/登出就不補蓋 */
+window._lxpsMgGo = function(href, uid, replace){
+  if(window._lxpsMgGoing) return; window._lxpsMgGoing = true;
+  var done = false, lim = 0, tip = setTimeout(function(){ try{ window._lxpsEntryUpdOverlay('🔍 正在確認是不是最新版…', '只要幾秒鐘'); }catch(_){} }, 700);
+  function go(r){
+    if(done) return; done = true; clearTimeout(tip); clearTimeout(lim);
+    try{ window._lxpsEntryUpdOverlay(null); }catch(_){}
+    try{ var cu = window._fbAuth && window._fbAuth.currentUser; if(uid && cu && String(cu.uid) === String(uid)) window._lxpsMarkAppHandoff(String(uid)); }catch(_){}
+    var u = String(href || 'minigame/minigame_index.html');
+    try{
+      if(r && r.ver){
+        var h = u.indexOf('#'), tail = h >= 0 ? u.slice(h) : '', q; if(h >= 0) u = u.slice(0, h);
+        q = u.indexOf('?') >= 0 ? u.slice(u.indexOf('?') + 1).split('&').filter(function(x){ return x && x.indexOf('_mv=') !== 0; }) : [];
+        q.push('_mv=' + encodeURIComponent(r.ver));
+        u = u.split('?')[0] + '?' + q.join('&') + tail;
+      }
+    }catch(_){}
+    setTimeout(function(){ window._lxpsMgGoing = false; }, 3000);   /* 換頁沒成功(或按返回鍵回來)⇒ 可以再按 */
+    if(replace) window.location.replace(u); else window.location.href = u;
+  }
+  lim = setTimeout(function(){ go(null); }, 8000);
+  window._lxpsMgFreshen().then(go, function(){ go(null); });
+};
 window._lxpsArtEntry = function(a){
   try{ playSfx('sfx-gentle', 0.4); }catch(_){}
   if(window._lxpsRestBlockEntry && window._lxpsRestBlockEntry('art')) return false;
@@ -3085,14 +3144,15 @@ window._lxpsArtEntry = function(a){
         if(_ok || !_cu || String(_cu.uid) !== _wantUid || Date.now() - _t0 > 20000){
           clearInterval(_tw); window._lxpsArtEntryWaiting = false;
           if(_ok){ try{ if(typeof window._lxpsMarkAppHandoff === 'function') window._lxpsMarkAppHandoff(); }catch(_e3){} }
-          window.location.href = _href;
+          window._lxpsMgGo(_href, _ok ? _wantUid : '');
         }
       }, 400);
       return false;
     }
   }catch(_eW){}
   try{ if(typeof window._lxpsMarkAppHandoff === 'function') window._lxpsMarkAppHandoff(); }catch(_){}   /* 跨程式交接鑰匙:GM 進去不用重登 */
-  return true;
+  window._lxpsMgGo((a && a.getAttribute('href')) || 'minigame/minigame_index.html?mode=art', window._gUserId || '');   /* ★ 先確認平板裡沒有舊版小遊戲網頁再換頁(說明見 _lxpsMgGo) */
+  return false;
 };
 (function(){
   var n = 0, t = setInterval(function(){ n++; try{ window._lxpsSyncArtBtnState(); }catch(_){} if(n >= 60) clearInterval(t); }, 1000);
@@ -3432,7 +3492,7 @@ window._lxpsGoPendingEntry = function(kind){
   /* ★ v5.227.0 導頁前一刻才清旗標:清完就馬上換頁,不會有「清了卻沒走成」的空窗。
      ⚠ 順序不可顛倒——先換頁再清,iPad 上換頁可能在 clear 執行前就把 JS 停掉,旗標會殘留給下一位同學。 */
   try{ window._lxpsClearPendingEntry(); }catch(_){}
-  window.location.href = (a && a.getAttribute('href')) || def.fallback;
+  window._lxpsMgGo((a && a.getAttribute('href')) || def.fallback, window._gUserId || '');
   return true;
 };
 /* ★ v5.227.0 — 開機補救:不挑登入路徑的單一出口。
@@ -3479,7 +3539,7 @@ window._lxpsEntryConfirmGo = function(){
   try{ if(typeof window._lxpsMarkAppHandoff==='function') window._lxpsMarkAppHandoff(); }catch(_){}
   var def = window._LXPS_ENTRY_DEF[window._lxpsEntryKind] || window._LXPS_ENTRY_DEF.mg;
   var a = document.getElementById(def.btnId);
-  window.location.href = (a && a.getAttribute('href')) || def.fallback;
+  window._lxpsMgGo((a && a.getAttribute('href')) || def.fallback, window._gUserId || '');
 };
 /* ★ 舊名保留(v5.186.0~v5.189.0 的荒島入口),避免任何殘留呼叫點壞掉;內部改走新的共用視窗。 */
 window._lxpsIslandEntry = function(a){ return window._lxpsEntryConfirm('isl', a); };

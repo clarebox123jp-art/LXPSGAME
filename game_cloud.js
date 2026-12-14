@@ -1073,7 +1073,7 @@
             try{ localStorage.setItem('lxps_idle_last', JSON.stringify({ uid: u.uid, t: Date.now() })); }catch(_){}
             try{ if(typeof window._lxpsMarkAppHandoff === 'function') window._lxpsMarkAppHandoff(u.uid); }catch(_){}
             _fbDiag('oauthDirect:小遊戲發起的登入 → 回到 ' + _bk);
-            setTimeout(function(){ try{ localStorage.setItem('lxps_idle_last', JSON.stringify({ uid: u.uid, t: Date.now() })); }catch(_){} try{ if(typeof window._lxpsMarkAppHandoff === 'function') window._lxpsMarkAppHandoff(u.uid); }catch(_){} try{ window.location.replace(_bk); }catch(_){} }, 400);
+            setTimeout(function(){ try{ localStorage.setItem('lxps_idle_last', JSON.stringify({ uid: u.uid, t: Date.now() })); }catch(_){} try{ if(typeof window._lxpsMarkAppHandoff === 'function') window._lxpsMarkAppHandoff(u.uid); }catch(_){} try{ if(typeof window._lxpsMgGo === 'function') window._lxpsMgGo(_bk, u.uid, true); else window.location.replace(_bk); }catch(_){ try{ window.location.replace(_bk); }catch(_2){} } }, 400);   // ★ 創藝登入變訪客(12-14):回小遊戲前先刪掉平板裡的舊版網頁
           }
         }catch(_eBk){}
         return u;
@@ -1577,12 +1577,22 @@
       if(a.length > 30) a = a.slice(a.length - 30);
       localStorage.setItem(_LG_LOCAL_SID_KEY, JSON.stringify(a));
     }catch(_){}
+    // ★ 創藝登入變訪客(老師 12-14):平板本機空間滿時上面那份寫不進去 ⇒ 這個分頁(sessionStorage)也記一份,同分頁換到小遊戲仍認得是自己人。
+    //   App 關掉就沒有;同樣綁 uid、24 小時 ⇒ 共用平板防線不變。
+    try{
+      if(!uid || !sid) return;
+      let b = _lgJson(sessionStorage.getItem('lxps_local_sessions_tab')); if(!Array.isArray(b)) b = [];
+      b = b.filter(function(x){ return x && x.sid && x.sid !== String(sid); });
+      b.push({ uid: String(uid), sid: String(sid), t: Date.now() });
+      sessionStorage.setItem('lxps_local_sessions_tab', JSON.stringify(b.slice(-12)));
+    }catch(_){}
   };
   window._lxpsSessionIsLocal = function(sid, uid){
     try{
       if(!sid) return false;
-      const a = _lgJson(localStorage.getItem(_LG_LOCAL_SID_KEY));
-      if(!Array.isArray(a)) return false;
+      let a = _lgJson(localStorage.getItem(_LG_LOCAL_SID_KEY));
+      if(!Array.isArray(a)) a = [];
+      try{ const b = _lgJson(sessionStorage.getItem('lxps_local_sessions_tab')); if(Array.isArray(b)) a = a.concat(b); }catch(_){}
       const n = Date.now();
       return a.some(function(x){ return x && x.sid === String(sid) && (!uid || x.uid === String(uid)) && (n - (+x.t || 0)) < 24 * 3600 * 1000; });
     }catch(_){ return false; }
