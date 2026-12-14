@@ -459,7 +459,7 @@ function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p s
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+f[0]+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(kcHave(w)<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
  h+=fgShopHtml(w);
  var MG=kcF()&&window.__mzMig&&window.__mzMig.CFG.MIG_ON;   /* ★ 12-15 老師：搬移說明按了「之後再說」，到茶老伯這裡再打開(開關關著時不顯示) */
- h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&A.tutGo?'<button class="mb" id="teaReAng">👼 找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
+ h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&A.tutGo?'<button class="mb" id="teaReAng"><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
  var mg=$('teaMig');if(mg)mg.onclick=function(){A.closeModal();hud();window.__mzMig.open()};
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
@@ -632,7 +632,7 @@ function angEnd(){tutI=-1;var m=$('teaMask');m.style.display='none';m.classList.
 function angStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk'),f=$('teaAngF'),NM=window.__mzName;
  if(i>=ANG.length){angEnd();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null;try{A.tutGo()}catch(e){}return}
  try{var w0=W();if(!w0.teaAng){w0.teaAng=1;save()}}catch(e){}
- $('teaSk').onclick=function(){angEnd();A.toast('👼 小天使：哼，那我先去旁邊等。想找我，到櫃台按「找小天使去教學關」',3200)};
+ $('teaSk').onclick=function(){angEnd();A.toast('小天使：哼，那我先去旁邊等。想找我，到櫃台按「找小天使去教學關」',3200)};
  tutOn=true;tutI=-1;tgt=null;pend=null;keys={};stand();m.style.display='block';m.classList.add('ang');ho.style.borderRadius='50%';ho.style.display='';ho.style.width=ho.style.height='0px';ho.style.left=P.x+'%';ho.style.top=(P.y-8)+'%';hd.style.display='none';
  f.style.left=Math.max(8,Math.min(92,P.x+7))+'%';f.style.top=Math.max(12,P.y-17)+'%';f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
  tk.style.top=P.y>55?'8%':'';tk.style.bottom=P.y>55?'':'6%';$('teaTx').innerHTML='<b>小天使</b>（'+(i+1)+'/'+ANG.length+'）<br>'+ANG[i].replace('{n}',A.esc((NM&&NM.get())||'冒險者'));

@@ -4220,10 +4220,10 @@ function angSay(k){const a=ANG_SAY[k];if(k==='in'&&S0){if(S0.angO==null)S0.angO=
 function angelTry(){if(!S0||S0.tut||window._mzAngelOff)return false;S0.angelN=(S0.angelN|0)+1;S0.angP=1;return true}   /* ★ 12-13 老師裁定：小天使每次全滅都來，開場白每次不同(10 句輪流，不連續重複) */
 function angelDo(){const boss=!!(S0.bt&&S0.bt.boss);try{$('toast').style.opacity=0}catch(e){}advSfx('sfx-goddess',.7);
  showModal('<h2><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">小天使降臨</h2><div class="angB"><div class="angI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></div><div class="say">'+angSay('in')+'<br><br>我出 <b>3 個問題</b>，全部答對，就讓大家<b>滿血站起來繼續打</b>。<br>答錯任何一題，就只能送你們回'+(boss?'BOSS 房門口':'起點')+'了。</div></div><div class="row"><button class="mb pri" id="angGo">接受考驗！</button></div>',false);
- $('angGo').onclick=()=>{quiz.hint=null;quiz.wrongTxt='小天使嘆了一口氣…';quiz(3,'👼 小天使的考驗',1,ok=>{quiz.wrongTxt=null;if(!S0)return;if(ok)angelRevive();else angelBack(boss)})}}
+ $('angGo').onclick=()=>{quiz.hint=null;quiz.wrongTxt='小天使嘆了一口氣…';quiz(3,'<img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">小天使的考驗',1,ok=>{quiz.wrongTxt=null;if(!S0)return;if(ok)angelRevive();else angelBack(boss)})}}
 function angelRevive(){S0.team.forEach(t=>{t.alive=1;t._down=0;t.st={};t.hp=t.mh});S0.iv=Math.max(S0.iv,3);S0.chant=null;S0.chg=null;S0.guard=0;S0.roll=0;try{buildTeamHud()}catch(e){}advSfx('sfx-revive',.85);fx({k:'ring',x:S0.x,y:S0.y-30,r:140,c:'#fff3a0'});
  const o=document.createElement('div');o.className='kpow';o.innerHTML='<i></i><b>全員復活！<small><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">'+angSay('ok')+'</small></b>';document.body.appendChild(o);setTimeout(()=>o.remove(),2600)}
-function angelBack(boss){const say=angSay('ng');if(boss){bossWipeDo();toast('👼 '+say,3600);return}
+function angelBack(boss){const say=angSay('ng');if(boss){bossWipeDo();toast('小天使：'+say,3600);return}
  try{endBattle('esc')}catch(e){}S0.chant=null;S0.chg=null;S0.guard=0;S0.roll=0;S0.air=0;S0.z=0;S0.fly=0;S0.x=L.startXY.x;S0.y=L.startXY.y;S0.gh=hAt(S0.x,S0.y-4);S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};
  S0.team.forEach((t,i)=>{t.alive=1;t._down=0;t.st={};t.hp=t.mh;if(t.ps&&i!==S0.ai){t.ps.x=S0.x;t.ps.y=S0.y;t.ps.gh=S0.gh;t.ps.air=0;t.ps.z=0;t.ps.roll=0;t.ps.chant=null;t.ps.chg=null;t.ps.guard=0;t.ps.lastSafe={x:S0.x,y:S0.y,gh:S0.gh}}});
  S0.iv=Math.max(S0.iv,2);S0.proj.length=0;try{buildTeamHud()}catch(e){}try{mzSave(1)}catch(e){}
@@ -5763,7 +5763,7 @@ function tutGear(pg){const tt=S0&&S0.tut;if(!tt)return;const D=tt.gd||(tt.gd=tut
 const TSEG=[[5,'🔥 詠唱、治療、極限爆發（第 6～8 步）'],[8,'🧘 坐下休息、使用物品（第 9～10 步）'],[T_KEY,'📜 解謎、地板機關（第 11～12 步）'],[T_STAR,'⭐ 知識之星、知識戰（第 13～14 步）'],[T_GEAR,'🧿 裝備、至寶、洗鍊、研磨（第 15 步）'],[T_MIM,'🎁 寶箱怪、茶農阿伯、BOSS、緊急救援（第 16～19 步）']];
 function tutJump(st){const tt=S0.tut,X=L.tutX;if(!tt||!X)return;tt.st=st;tt.ph=-1;tt.solo=0;tt.clr=0;const go=ri=>{const m=L.rooms[ri];S0.x=(m.rx*CW+CW/2)*T;S0.y=(m.ry*CH+CH/2)*T;S0.gh=hAt(S0.x,S0.y-4);S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};S0.team.forEach((t,i)=>{if(i!==S0.ai){t.ps=null;t._down=1}});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2}};
  if(st>=T_STAR){S0.key=1;L.objs.forEach(o=>{if(o.k==='plate')o.done=1});if(st>T_STAR)tt.star=1;if(st>T_KB)tt.kb=1;if(st>T_GEAR)tt.gear=1;go(X.r4)}else go(X.r1);
- if(st===T_GEAR)setTimeout(()=>{try{if(S0&&S0.tut&&S0.tut.st===T_GEAR&&!S0.tut.gear&&$('modal').style.display!=='flex')tutGear(1)}catch(e){}},900);tutShow();toast('👼 小天使：從「'+(TUTS[st][0].split('：')[1]||'')+'」開始練習！',2600)}
+ if(st===T_GEAR)setTimeout(()=>{try{if(S0&&S0.tut&&S0.tut.st===T_GEAR&&!S0.tut.gear&&$('modal').style.display!=='flex')tutGear(1)}catch(e){}},900);tutShow();toast('小天使：從「'+(TUTS[st][0].split('：')[1]||'')+'」開始練習！',2600)}
 /* ★ 12-13 老師(試玩版)「教學關卡的知識戰，npc 隊友要自動停手，等玩家指命答案目標再協同攻擊」：只有教學關。
    每一題開始時 K.pk=0 ⇒ 隊友只跟著走(不普攻、不放技能、不爆發)；玩家點選鎖定或自己打到第一下 ⇒ K.pk=1，隊友一起打那一隻；換題重新停手 */
 function tutKbWait(){const B=S0&&S0.bt;return !!(MZTEST&&S0&&S0.tut&&B&&B.kb&&!B.kb.pk)}
@@ -6191,8 +6191,8 @@ function whSent(gid){if(!MZF_ON||!gid)return;try{const W=whLoad(),q=W.g.find(z=>
 function payout(half,box,gid){if(!PAY)return;const el=$(box);if(!el)return;const r=RUN;
  if(!r||!r.id){el.innerHTML='<p>⚠ 這局沒有拿到開局號碼（網路不穩），獎勵沒有入帳。</p>';return}
  el.innerHTML='<p>獎勵入帳中…</p>';
- _to(_p(()=>BR.finish(r.id,formalF(),half,gid||null)),20000).then(o=>{if(!$(box))return;if(!o||o.error){$(box).innerHTML=`<p>⚠ 獎勵沒有入帳（${o&&o.reason==='short'?'這局不到 2 分鐘':o&&o.reason==='run'?'這局已經領過了':'網路不穩，請截圖給老師'}）。</p>${o&&o.reason!=='short'&&o.reason!=='run'?'<button class="mb" id="payRe">🔄 再試一次入帳</button>':''}`;if($('payRe'))$('payRe').onclick=()=>payout(half,box,gid);return}
-  if(gid&&o.gearNote!=='full')whSent(gid);
+ _to(_p(()=>BR.finish(r.id,formalF(),half,gid||null)),20000).then(o=>{if(o&&o.error&&o.reason==='run'&&gid&&o.gearGot===gid)whSent(gid);   /* ★ 12-15 接口規格：回「這局已經領過」時一併回 gearGot＝上次實際收下的裝備(沒有就空字串)；確定收下了才補移除，消除兩邊都有 */if(!$(box))return;if(!o||o.error){$(box).innerHTML=`<p>⚠ 獎勵沒有入帳（${o&&o.reason==='short'?'這局不到 2 分鐘':o&&o.reason==='run'?'這局已經領過了':'網路不穩，請截圖給老師'}）。</p>${o&&o.reason!=='short'&&o.reason!=='run'?'<button class="mb" id="payRe">🔄 再試一次入帳</button>':''}`;if($('payRe'))$('payRe').onclick=()=>payout(half,box,gid);return}
+  if(gid&&('gearGot' in o?o.gearGot===gid:o.gearNote!=='full'))whSent(gid);   /* 主遊戲有回 gearGot(實際收下的那件，沒收下是空字串)就以它為準 */
   $(box).innerHTML=`<p style="margin:4px 0">✅ 已放進你的帳號${o.full?'':'（今天第 4 局以後，減半）'}${half?'（倒下保留一半）':''}：</p><div class="rwc">${o.items.length?o.items.map((x,i)=>rwRow('【正式】'+x.name+' ×'+x.n,i)).join(''):'<p>（這局沒有正式獎勵）</p>'}</div>${o.gearNote==='full'?'<p style="color:#b3261e">⚠ 冒險裝備背包滿了，選的裝備沒有帶回。</p>':''}`;sfx('coin')}).catch(()=>{if($(box))$(box).innerHTML='<p>⚠ 獎勵入帳失敗，請截圖給老師。</p>'})}
 /* ★ 12-08 獎-3：有拿到的道具打折後至少 1 個(四捨五入)，和 muzha_bridge.js finish 同一算法 */
 function rwQ(v,m){v=Number(v)||0;return v>0?Math.max(1,Math.round(v*m)):0}
