@@ -82,7 +82,7 @@ var CSS=[
 '#lxdex .skx{display:inline-flex;align-items:center;gap:.35em;vertical-align:middle;white-space:nowrap;font-size:.84em;font-weight:800;color:#3a2a6a;background:#f3eeff;border:1.5px solid #d6c8f5;border-radius:99px;padding:1px .7em;margin-left:.2em}',
 '#lxdex .skx .br{display:inline-block;width:4.2em;height:.5em;border-radius:99px;background:#ddd3f3;overflow:hidden}#lxdex .skx .br i{display:block;height:100%;background:linear-gradient(90deg,#7c5cf0,#b79cff)}',
 '#lxdex .skx .pp{display:inline-block;width:.7em;height:.7em;border-radius:50%;border:2px solid #e0a020;background:#fff;margin-left:.12em}#lxdex .skx .pp.on{background:#ffb820}#lxdex .skx .pp:last-of-type{margin-right:.25em}',
-'#lxdex .skx button{height:2.5em;min-width:6em;padding:0 .8em;border-radius:99px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-size:1em;font-weight:900;margin:1px -.45em 1px .2em}#lxdex .skx button:disabled{background:#f1e6ea;border-color:#e3b6c4;color:#a88}',
+'#lxdex .skx button{height:2.9em;min-width:7.5em;padding:0 .8em;border-radius:99px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-size:1em;font-weight:900;margin:1px -.45em 1px .2em}#lxdex .skx button:disabled{background:#f1e6ea;border-color:#e3b6c4;color:#a88}',
 '#lxdex .st.w2 .sk{display:grid;grid-template-columns:1fr 1fr;align-content:start}#lxdex .st.w2 .skb{align-self:stretch;min-width:0}#lxdex .st.w2 .skb>div{min-width:0}#lxdex .st.w2 .skx{display:flex;flex-wrap:wrap;white-space:normal;border-radius:12px;margin:3px 0 0;padding:2px .6em;row-gap:1px}#lxdex .st.w2 .skx button{margin:1px 0 1px auto}',
 /* 能力・配點 */
 '#lxdex .stw{display:flex;gap:12px;align-items:stretch;height:100%}',
@@ -169,13 +169,12 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
    +'<div class="R'+cls+'"><div class="nmr"><div class="nm'+nc+'">'+nm+'</div><div class="lv">⭐ 幻境 Lv.'+lv+'</div></div>'
    +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
-   +'<div class="role">'+roles.map(function(r){return ROLE_LINE[r]}).filter(Boolean).slice(0,2).join('　')+'</div>'
    +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button></div>'
    +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
    +'</div>';
   bind(k,ti);
   /* 招式字太多放不下時，一步步縮字(最小 15)，真的還放不下才讓它捲 */
-  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=19;while(p.scrollHeight>p.clientHeight+1&&z>14){z-=1;s.style.setProperty('--sf',z+'px')}}
+  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=23;s.style.setProperty('--sf',z+'px');while(p.scrollHeight>p.clientHeight+1&&z>14){z-=1;s.style.setProperty('--sf',z+'px')}}
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
 
