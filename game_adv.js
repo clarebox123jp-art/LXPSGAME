@@ -90143,34 +90143,68 @@ window._m2HomeTrackPaint = function(){
     }
     if(!document.getElementById('lxps-m2ht-css')){
       const st = document.createElement('style'); st.id = 'lxps-m2ht-css';
-      st.textContent = '#m2-hometrk{position:absolute;z-index:30;right:300px;top:190px;width:330px;padding:10px 12px;border-radius:14px;cursor:pointer;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;'
-        + 'background:linear-gradient(160deg,rgba(248,237,211,.95),rgba(232,214,176,.95));border:2px solid #8a6238;box-shadow:0 6px 16px rgba(0,0,0,.45);color:#3b2a18;}'
-        + '#m2-hometrk .h{font-size:18px;font-weight:900;color:#6a3d14;margin-bottom:6px;}'
-        + '#m2-hometrk .r{display:flex;align-items:center;gap:8px;margin-top:6px;}'
-        + '#m2-hometrk .r .ic{width:34px;height:38px;flex:none;}'
-        + '#m2-hometrk .r .b{flex:1;min-width:0;}'
-        + '#m2-hometrk .r .n{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
-        + '#m2-hometrk .r .p{font-size:13px;font-weight:800;color:#7a4a1c;display:flex;align-items:center;gap:6px;}'
-        + '#m2-hometrk .r .p div{flex:1;height:7px;border-radius:9px;background:rgba(120,90,50,.2);overflow:hidden;}'
+      /* ★ v5.804.0 老師 12-14「追蹤獎章的小視窗不要蓋住英雄的對話泡泡,且左邊緣對齊開始整隊的按鈕」:
+         位置由 _m2HomeTrackPlace 量出來(大按鈕那一欄、資源列下方);每個目標一行;.min = 只剩標題一行(泡泡說話時空間不夠才縮)。 */
+      st.textContent = '#m2-hometrk{position:absolute;z-index:30;left:1405px;top:170px;width:340px;box-sizing:border-box;padding:6px 11px 8px;border-radius:14px;cursor:pointer;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;font-size:18px;'
+        + 'background:linear-gradient(160deg,rgba(248,237,211,.95),rgba(232,214,176,.95));border:2px solid #8a6238;box-shadow:0 6px 16px rgba(0,0,0,.45);color:#3b2a18;-webkit-tap-highlight-color:transparent;}'
+        + '#m2-hometrk .h{font-size:1em;line-height:1.3;font-weight:900;color:#6a3d14;white-space:nowrap;}'
+        + '#m2-hometrk .h span{display:none;}'
+        + '#m2-hometrk .r{display:flex;align-items:center;gap:.35em;margin-top:.2em;height:1.5em;}'
+        + '#m2-hometrk .r .ic{width:1.3em;height:1.45em;flex:none;}#m2-hometrk .r .ic svg{display:block;width:100%;height:100%;}'
+        + '#m2-hometrk .r .n{flex:0 1 auto;min-width:0;font-size:.95em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
+        + '#m2-hometrk .r .p{flex:1 0 auto;display:flex;align-items:center;gap:.35em;font-size:.82em;font-weight:800;color:#7a4a1c;white-space:nowrap;}'
+        + '#m2-hometrk .r .p div{flex:1;min-width:1.8em;height:.5em;border-radius:9px;background:rgba(120,90,50,.2);overflow:hidden;}'
         + '#m2-hometrk .r .p div i{display:block;height:100%;background:linear-gradient(90deg,#f0a030,#ffd75e);}'
-        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk{width:520px;top:200px;padding:14px 18px;}'
-        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk .h{font-size:30px;}html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .n{font-size:27px;}html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .p{font-size:22px;}'
-        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .ic{width:54px;height:60px;}html:not(.lxps-pcz) body.gc-tall #m2-hometrk .r .p div{height:12px;}'
-        + 'body.gc-short #m2-hometrk{width:400px;top:105px;padding:6px 12px;}body.gc-short #m2-hometrk .h{font-size:22px;margin-bottom:2px;}body.gc-short #m2-hometrk .r{margin-top:3px;}body.gc-short #m2-hometrk .r .n{font-size:20px;}body.gc-short #m2-hometrk .r .p{font-size:16px;}body.gc-short #m2-hometrk .r .ic{width:38px;height:42px;}'
-        + '#adventure-overlay:not(.advB) #m2-hometrk{display:none;}';
+        + '#m2-hometrk.min{width:auto !important;padding-top:4px;padding-bottom:4px;}#m2-hometrk.min .r{display:none;}#m2-hometrk.min .h span{display:inline;}'
+        + 'html:not(.lxps-pcz) body.gc-tall #m2-hometrk{font-size:26px;padding:8px 14px 10px;}'
+        + 'body.gc-short #m2-hometrk{font-size:27px;padding:4px 11px 6px;}body.gc-short #m2-hometrk .r{height:1.32em;margin-top:.08em;}'
+        + '#adventure-overlay:not(.advB) #m2-hometrk,#adventure-overlay.advB-pn #m2-hometrk{display:none;}';
       document.head.appendChild(st);
     }
     const cute = _m2Cute();
-    let h = '<div class="h">📌 ' + (cute ? '我在追的目標' : '追蹤目標') + '</div>';
+    let h = '<div class="h">📌 ' + (cute ? '我在追的目標' : '追蹤目標') + '<span> ' + trk.ids.length + ' 個</span></div>';
     trk.ids.forEach(function(id){
       const m = MEDAL_DEFS.find(function(x){ return x.id === id; }); if(!m) return;
       const stt = _m2State(m), p = stt === 'run' ? _m2Prog(m) : null;
       const pct = p ? Math.max(0, Math.min(100, Math.floor(p.n * 100 / p.need))) : (stt === 'run' ? 0 : 100);
-      h += '<div class="r"><div class="ic">' + _m2TierSvg(_m2Tier(m), stt === 'run') + '</div><div class="b"><div class="n">' + m.icon + ' ' + _m2Esc(m.name) + '</div>'
-        + '<div class="p"><div><i style="width:' + pct + '%"></i></div>' + (stt !== 'run' ? (cute ? '✅ 完成' : '✅ 已達成') : (p ? Math.min(p.n, p.need).toLocaleString() + '/' + p.need.toLocaleString() : (cute ? '加油中' : '進行中'))) + '</div></div></div>';
+      h += '<div class="r"><div class="ic">' + _m2TierSvg(_m2Tier(m), stt === 'run') + '</div><div class="n">' + m.icon + ' ' + _m2Esc(m.name) + '</div>'
+        + '<div class="p"><div><i style="width:' + pct + '%"></i></div>' + (stt !== 'run' ? (cute ? '✅ 完成' : '✅ 已達成') : (p ? Math.min(p.n, p.need).toLocaleString() + '/' + p.need.toLocaleString() : (cute ? '加油中' : '進行中'))) + '</div></div>';
     });
     if(box._h !== h){ box._h = h; box.innerHTML = h; }
+    window._m2HomeTrackPlace();
   }catch(e){ console.warn('[獎章追蹤首頁] 失敗', e); }
+};
+// ★ v5.804.0 追蹤小視窗定位:左邊緣＝「開始整隊／進入迷宮」大按鈕左邊緣;上＝資源列下方;下不超過大按鈕;右邊讓開「封面／說明」鈕。
+//   代表英雄說話時:放得下就都完整顯示;放不下 ⇒ 縮成一行;連一行都會碰到 ⇒ 先藏起來,泡泡消失再回來。
+//   mode:'full' 一律完整、'min' 一律縮一行、不給 ⇒ 自動。回傳下緣(設計座標),沒顯示回傳 0。
+window._m2HomeTrackPlace = function(mode){
+  try{
+    const box = document.getElementById('m2-hometrk'), host = document.getElementById('adventure-overlay'), go = document.getElementById('advB-go');
+    if(!box || !host || !host.offsetWidth) return 0;
+    const hr = host.getBoundingClientRect(), k = hr.width / host.offsetWidth;
+    const rc = function(e){ if(!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return r.width ? { l: (r.left - hr.left) / k, t: (r.top - hr.top) / k, r: (r.right - hr.left) / k, b: (r.bottom - hr.top) / k } : null; };
+    const g = rc(go); if(!g){ box.style.visibility = 'hidden'; return 0; }
+    if(!box._ro && window.ResizeObserver){
+      box._ro = new ResizeObserver(function(){ window._m2HomeTrackPlace(); });
+      [go, document.getElementById('advB-tabs'), document.getElementById('advB-res')].forEach(function(e){ if(e) box._ro.observe(e); });
+      window.addEventListener('resize', function(){ setTimeout(function(){ window._m2HomeTrackPlace(); }, 120); });
+    }
+    const bot = g.t - 10; let top = 8, right = g.l + (g.r - g.l) * (document.body.classList.contains('gc-short') ? 0.92 : 0.72);
+    const rs = rc(document.getElementById('advB-res')); if(rs && rs.b < bot) top = rs.b + 10;
+    const tb = document.getElementById('advB-tabs');
+    if(tb && tb.offsetWidth) Array.prototype.forEach.call(tb.children, function(c){ const r = rc(c); if(r && r.b > top && r.t < bot && r.l > g.l) right = Math.min(right, r.l - 10); });
+    box.style.left = Math.round(g.l) + 'px'; box.style.top = Math.round(top) + 'px'; box.style.width = Math.round(right - g.l) + 'px';
+    const say = document.getElementById('advB-say'), on = !mode && say && say.style.display !== 'none' && say.classList.contains('on');
+    const bad = function(){
+      const b = top + box.offsetHeight; if(b > bot) return true;
+      return !!on && say.offsetTop < b + 6 && say.offsetTop + say.offsetHeight > top && say.offsetLeft < g.l + box.offsetWidth && say.offsetLeft + say.offsetWidth > g.l;
+    };
+    box.classList.toggle('min', mode === 'min');
+    if(mode !== 'min' && bad()) box.classList.add('min');
+    const hide = box.classList.contains('min') && bad();
+    box.style.visibility = hide ? 'hidden' : '';
+    return hide || !box.offsetWidth ? 0 : top + box.offsetHeight;
+  }catch(e){ console.warn('[獎章追蹤首頁] 定位失敗', e); return 0; }
 };
 setInterval(function(){ try{ const ao = document.getElementById('adventure-overlay'); if(ao && ao.style.display !== 'none'){ window._m2HomeTrackPaint(); window._mdlPerkCheckCelebrate(); } }catch(_){} }, 2500);
 
