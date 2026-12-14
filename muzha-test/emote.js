@@ -25,6 +25,8 @@ var CSS='#emoB{position:fixed;z-index:21;width:52px;height:52px;border-radius:50
 +'.emoBub{position:absolute;width:62px;height:62px;margin:-74px 0 0 -31px;border-radius:50%;background:#fff;border:3px solid #2b3358;box-shadow:0 3px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;animation:emoPop .5s cubic-bezier(.3,1.6,.5,1) both;transition:opacity .4s}'
 +'.emoBub::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#2b3358;border-bottom:0}'
 +'.emoBub img{width:46px;height:46px;object-fit:contain}.emoBub b{position:absolute;left:50%;top:-25px;transform:translateX(-50%);font-size:15px;font-weight:800;color:#fff;background:rgba(27,29,46,.9);border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:1px 9px;line-height:20px;white-space:nowrap}'
+/* 老師 12-14：「當隊友不在畫面中或距離較遠時，發表情和定型文會出現在左上的隊友列表該位發表情的玩家血條右邊。」——dk=停靠在隊友列表那一列的右邊(表情在左、定型文在右，一條橫的) */
++'.emoBub.dk{width:34px;height:34px;margin:-17px 0 0 0;border-width:2px;font-size:19px;animation:emoDk .3s ease-out both}.emoBub.dk::after{left:-8px;bottom:50%;margin:0 0 -6px 0;border:6px solid transparent;border-right-color:#2b3358;border-left:0}.emoBub.dk img{width:26px;height:26px}.emoBub.dk b{left:100%;top:50%;transform:translate(5px,-50%);font-size:13px;line-height:18px;padding:1px 7px}@keyframes emoDk{0%{transform:translateX(-10px);opacity:0}100%{transform:none;opacity:1}}'
 +'.emoBub.out{opacity:0}@keyframes emoPop{0%{transform:scale(.2) translateY(20px);opacity:0}60%{transform:scale(1.15) translateY(-6px);opacity:1}100%{transform:scale(1) translateY(0)}}';
 function api(){A=window.__mzEmoApi;return A}
 function $(i){return D.getElementById(i)}
@@ -71,7 +73,18 @@ function pick(i){close();var now=performance.now();if(now-lastSend<GAP){try{A.to
 function show(who,i){i=i|0;if(!(i>=0&&i<12)||!layer)return;var key=String(who),o=bub[key];if(o){clearTimeout(o.t1);clearTimeout(o.t2);o.el.remove()}
   var el=D.createElement('div');el.className='emoBub';el.innerHTML=face(i)+'<b>'+EMO[i][3]+'</b>';layer.appendChild(el);o=bub[key]={el:el,who:who,i:i};pos(o);
   o.t1=setTimeout(function(){el.classList.add('out')},SHOW-400);o.t2=setTimeout(function(){el.remove();if(bub[key]===o)delete bub[key]},SHOW)}
-function pos(o){var p=null;try{if(window.__mzTea&&window.__mzTea.isOpen())p=window.__mzTea.headPos(o.who);else p=A.pos(o.who)}catch(e){}
+/* 隊友列表那一列的位置：回傳 {x:這一列(含之後加在右邊的狀態圖示)的最右邊, y:血條的高度}。這一列沒顯示就回 null。
+   其他模組如果把狀態圖示放在這一列外面，可以提供 window.__mzEmoDockX(i) 回傳圖示的最右邊，表情會排在它後面。 */
+function dockAt(who){var tm=$('team'),s=tm&&tm.children[+who];if(!s)return null;var r=s.getBoundingClientRect();if(r.width<3||r.height<3)return null;var x=r.right,hb=s.querySelector('.hb'),y=r.top+r.height/2;
+  [].forEach.call(s.querySelectorAll('*'),function(e){var q=e.getBoundingClientRect();if(q.width>2&&q.height>2&&q.right>x&&q.right<innerWidth*.6)x=q.right});
+  try{if(window.__mzEmoDockX){var x2=+window.__mzEmoDockX(+who);if(x2>x)x=x2}}catch(e){}
+  if(hb){var h=hb.getBoundingClientRect();if(h.height)y=h.top+h.height/2}return {x:x+10,y:Math.max(20,y)}}
+/* 迷宮裡別人的表情：人在畫面外、或離我比較遠(超過畫面寬的三分之一左右)就改停靠在隊友列表 */
+function farOff(p){if(!p)return true;var w=innerWidth,h=innerHeight;if(p.x<24||p.x>w-24||p.y<24||p.y>h-10)return true;var m=null;try{m=A.pos('me')}catch(e){}if(!m)return false;return Math.hypot(p.x-m.x,(p.y-m.y)*1.3)>Math.min(w*.36,h*.62)}
+function pos(o){var p=null,tea=false;try{if(window.__mzTea&&window.__mzTea.isOpen()){tea=true;p=window.__mzTea.headPos(o.who)}else p=A.pos(o.who)}catch(e){}
+  if(!tea&&o.who!=='me'){var dk=o.dk;if(dk==null||(performance.now()-(o.dkT||0)>600)){var f=farOff(p);if(f!==dk){o.dk=dk=f;o.dkT=performance.now()}}   /* 來回切換至少隔 0.6 秒，免得在邊界上閃 */
+    var d=dk?dockAt(o.who):null;if(d){if(!o.el.classList.contains('dk'))o.el.classList.add('dk');o.el.style.display='';o.el.style.left=d.x+'px';o.el.style.top=d.y+'px';return}
+    if(o.el.classList.contains('dk'))o.el.classList.remove('dk')}
   if(!p){o.el.style.display='none';return}o.el.style.display='';var hw=o.el.firstElementChild&&o.el.lastElementChild?Math.max(40,o.el.lastElementChild.offsetWidth/2+6):40,x=Math.max(hw,Math.min(innerWidth-hw,p.x)),y=Math.max(104,Math.min(innerHeight-10,p.y));   /* 定型文那一條也要整條留在畫面內 */o.el.style.left=x+'px';o.el.style.top=y+'px'}
 /* 連線：收到別的座位的表情(mp.js 呼叫)。收的這邊也限制每個人 1 秒 1 次，編號不對的丟掉 */
 function recv(seat,teamIdx,i){i=+i;if(!(i>=0&&i<12)||i!==Math.floor(i))return false;var now=performance.now();if(now-(lastFrom[seat]||0)<GAP-100)return false;lastFrom[seat]=now;show(teamIdx,i);try{A.sfx(EMO[i][2],.3)}catch(e){}return true}
@@ -81,7 +94,7 @@ function init(){if(!api()){setTimeout(init,300);return}build()}
 window.__mzEmo={show:show,recv:recv,pick:function(i){return pick(i)},toggle:toggle,close:close,isOpen:function(){return open},list:EMO.map(function(e){return e[0]}),phrases:EMO.map(function(e){return e[3]}),
   _dbg:function(){var r=btn?btn.getBoundingClientRect():null;return {open:open,sel:sel,scene:scene(),usable:usable(),btn:r&&btn.style.display!=='none'?[r.left,r.top,r.right,r.bottom]:null,
     ring:open?[].map.call(ring.children,function(b){var q=b.getBoundingClientRect();return [Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)]}):[],
-    bub:Object.keys(bub).map(function(k){var q=bub[k].el.getBoundingClientRect();return {who:k,i:bub[k].i,shown:bub[k].el.style.display!=='none',r:[Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)],txt:bub[k].el.textContent}}),img:IMG.filter(function(m){return m.ok}).length}},
+    bub:Object.keys(bub).map(function(k){var q=bub[k].el.getBoundingClientRect();return {who:k,i:bub[k].i,dk:bub[k].el.classList.contains('dk'),shown:bub[k].el.style.display!=='none',r:[Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)],txt:bub[k].el.textContent}}),img:IMG.filter(function(m){return m.ok}).length}},
   _reset:function(){lastSend=0;lastFrom={}}};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init);else init();
 })();
