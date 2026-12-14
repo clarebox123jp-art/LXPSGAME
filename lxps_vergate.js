@@ -219,6 +219,7 @@
         if(fin) return;
         S.ms = now() - t0;
         var prev = S.code;
+        if(code === 'B' && again) detail = String(detail || '') + ' after-2s';   /* 從背景回來、隔 2 秒再查仍然失敗 */
         setCode(code, detail);
         fin = true; S.checking = null;
         try{ afterCheck(prev); }catch(e){}
@@ -228,7 +229,15 @@
         var online = true; try{ online = navigator.onLine !== false; }catch(e){}
         if(!online){ S.server = ''; return done('A', 'navigator.onLine=false'); }
         S.local = String(call(cfg.localVer, '') || '');
+        /* ★ 12-14(老師裁定)主畫面 App 從背景叫回來的那一刻,網路常常還沒接上,第一次查一定失敗 ⇒ 一閃而過的「連不到伺服器」。
+           從背景回來(visible / bfcache / online)觸發的檢查:第一次連不上先等 2 秒再查一次,仍然失敗才算 B。
+           等的這 2 秒不放行任何東西(狀態維持原樣,入口照樣要等檢查結果)。 */
+        var resume = /^(visible|bfcache|online)$/.test(String(why || '')), again = false;
         var onVer = function(r, second){
+          if(!r.ok && resume && !again && /^(timeout|net)/.test(String(r.why))){
+            again = true;
+            return new Promise(function(rs){ setTimeout(rs, 2000); }).then(function(){ return fetchText(cfg.verUrl); }).then(function(r2){ return onVer(r2, second); });
+          }
           if(!r.ok){
             /* 對照:同網站另一個小檔。兩個都失敗才算 B;對照抓得到 ⇒ 是版本檔自己有問題(C) */
             if(!cfg.probeUrl){ S.server = ''; return done('B', 'ver:' + r.why); }
@@ -445,6 +454,7 @@
     var go = function(){
       if(went || S.updRun !== run) return; went = true;
       try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){}
+      try{ var rec = jget('lxvg_upd_' + kind(), null); if(rec && rec.t){ rec.nav = S.nav + '>replace'; lsSet('lxvg_upd_' + kind(), JSON.stringify(rec)); } }catch(e){}   /* 換頁前把「第二段做了什麼」記進記號,新頁才帶得出來 */
       try{ NAV.replace(bustUrl()); S.nav += '>replace'; }catch(e){ S.nav += '>replace-throw'; }
       setTimeout(function(){ if(S.updRun !== run) return; try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){} try{ NAV.assign(bustUrl()); S.nav += '>href'; }catch(e){ S.nav += '>href-throw'; } }, 4000);
     };
