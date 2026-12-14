@@ -77,13 +77,18 @@
       if(last && last.c === code && last.k === kind() && (t - last.t) < 60000 && !extra){ last.n = (last.n | 0) + 1; last.t2 = t; }
       else {
         var row = { t: t, k: kind(), c: code, l: String(S.local || '').slice(0, 24), s: String(S.server || '').slice(0, 24), ms: S.ms | 0, d: devId(), ua: devType(), n: 1 };
-        if(S.detail) row.x = String(S.detail).slice(0, 80);
+        if(S.detail) row.x = String(S.detail).slice(0, 120);
+        if(cfg && !call(cfg.loggedIn, false)) row.g = 1;   /* g=1:這一筆發生時沒有登入(先存在這台,之後有人登入才補送) */
         if(LS_BAD) row.ls = 0;   /* 0 = 這台的本機儲存寫不進去 */
         if(extra) row.e = String(extra).slice(0, 40);
         q.push(row);
         if(code === 'C' || code === 'E' || code === 'F'){ try{ if(cfg && typeof cfg.alert === 'function') cfg.alert(code, row); }catch(_){} }
       }
-      while(q.length > LOG_MAX) q.shift();
+      /* ★ 12-14 沒登入時不能上傳,紀錄要在這台留到有人登入:滿了先丟「正常」的(D 等按更新、G、OK),失敗紀錄(A/B/C/E/F/H/S)留到最後 */
+      while(q.length > LOG_MAX){
+        var di = -1; for(var qi = 0; qi < q.length - 1; qi++){ if(/^(D|G|OK)$/.test(q[qi].c)){ di = qi; break; } }
+        q.splice(di < 0 ? 0 : di, 1);
+      }
       lsSet('lxvg_log', JSON.stringify(q));
     }catch(e){}
   }
@@ -96,8 +101,8 @@
       if(!worth && !force){ if(q.length > 20) lsSet('lxvg_log', JSON.stringify(q.slice(-20))); return; }   /* 只有 D(等按更新)/G/OK 這種正常紀錄 ⇒ 不上傳,免得洗版 */
       if(!force && (now() - (+lsGet('lxvg_flush_at') || 0)) < 5 * 60 * 1000) return;   /* 最多 5 分鐘補送一次 */
       flushing = true;
-      var n = q.length;
-      Promise.resolve(cfg.report(q.slice(), { dev: devId(), ua: devType(), kind: kind() })).then(function(ok){
+      var n = q.length, gN = 0; for(var gi = 0; gi < q.length; gi++){ if(q[gi].g) gN++; }
+      Promise.resolve(cfg.report(q.slice(), { dev: devId(), ua: devType(), kind: kind(), guestN: gN })).then(function(ok){
         flushing = false;
         if(ok === true){ lsSet('lxvg_flush_at', String(now())); var q2 = jget('lxvg_log', []); lsSet('lxvg_log', JSON.stringify(Array.isArray(q2) ? q2.slice(n) : [])); }
       }, function(){ flushing = false; });
@@ -202,7 +207,7 @@
           if(c.state === 'old'){
             /* 剛按過更新、載入後還是舊的 ⇒ E */
             var u = updRec();
-            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0) + (u.url ? ' urlmark' : ''));
+            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0) + (u.url ? ' urlmark' : '') + (u.st ? ' st:' + u.st : '') + (u.nav ? ' nav:' + u.nav : ''));
             return done('D', c.detail || '');
           }
           if(c.state === 'ok'){
@@ -258,6 +263,7 @@
     }
     if(prev !== c || !S.loggedThis){ logRow(c); S.loggedThis = true; }
     else logRow(c);
+    flush(false);   /* ★ 12-14 被擋住時也試著補送(以前只有通過檢查才送 ⇒ 一直卡住的裝置永遠不會自動回報);沒登入時 cfg.report 回 false,紀錄原封不動留著 */
     if(call(cfg.busy, false) && !S.pend){ startRetry(); return; }   /* 戰鬥/答題中:不跳,等回首頁(背景繼續查) */
     show();
     if(c !== 'D' && c !== 'E') startRetry(); else stopRetry();
@@ -417,11 +423,22 @@
       var run = (S.updRun = (S.updRun | 0) + 1), wd = (u.n >= 2) ? 8000 : 12000;   /* 第二次以後(已經失敗過)少等一點 */
       S.nav = '';
       try{ cfg.doUpdate({ n: u.n, full: u.n >= 2 }); }catch(_e){ S.nav = 'doUpdate-throw'; }
+      /* ★ 12-14 更新走到哪一步(存檔→讀版本表→清快取→背景程式→換頁)邊走邊記進「按過更新」的記號:
+         換頁後如果還是舊版(代碼 E),細節就帶得出上一次走到哪裡;沒登入也先存在這台,登入後補送。 */
+      var trail = [], lastNav = '', stT = setInterval(function(){
+        if(S.updRun !== run){ clearInterval(stT); return; }
+        var st = ''; try{ st = String(call(cfg.updStage, '') || '').slice(0, 16); }catch(_s){}
+        var ch = false;
+        if(st && trail[trail.length - 1] !== st){ trail.push(st); if(trail.length > 10) trail.shift(); u.st = trail.join('>'); ch = true; }
+        if(S.nav !== lastNav){ lastNav = S.nav; u.nav = S.nav; ch = true; }
+        if(ch) lsSet('lxvg_upd_' + kind(), JSON.stringify(u));
+      }, 400);
+      setTimeout(function(){ clearInterval(stT); }, wd + 13000);
       setTimeout(function(){ if(S.updRun === run) directNav(run); }, S.nav ? 300 : wd);
       setTimeout(function(){   /* 第二段也過了 12 秒還在這一頁 ⇒ 換頁真的被吞掉:算 E */
         if(S.updRun !== run) return;
         if(!el('lxvg-ov') || el('lxvg-ov').style.display === 'none') return;
-        var st = ''; try{ st = String(call(cfg.updStage, '') || ''); }catch(_s){}
+        var st = u.st || ''; if(!st){ try{ st = String(call(cfg.updStage, '') || ''); }catch(_s){} }
         var d = 'reload-swallowed' + (st ? ' st:' + st : '') + ' nav:' + (S.nav || '-');
         S.updating = 0; setCode('E', d); logRow('E', 'swallowed'); show();
       }, wd + 12000);
@@ -459,8 +476,13 @@
     cfg = c;
     S.local = String(call(cfg.localVer, '') || '');
     var wasHome = false;
+    var wasIn = false;
     var tick = function(){
       try{
+        /* ★ 12-14 有人登入的那一刻:把這台之前沒登入時存下來的失敗紀錄補送出去(不受 5 分鐘一次的限制) */
+        var inNow = call(cfg.loggedIn, false) === true;
+        if(inNow && !wasIn){ lsDel('lxvg_flush_at'); flush(false); }
+        wasIn = inNow;
         readSwitch();
         if(allowed()){ hide(); return; }
         if(document.hidden) return;

@@ -3998,7 +3998,8 @@ window._lxpsBootUpdLine = function(txt, color){
           id: id, uid: window._gUserId, page: 'vergate', auto: true, categories: ['vergate'], timestamp: Date.now(),
           version: String(window._GAME_LOADED_VERSION || ''), dev: meta.dev, ua: meta.ua, kind: meta.kind, manual: meta.manual === true,
           codes: cnt, rows: rows.slice(-40),
-          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum,
+          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum + (meta.guestN ? '(其中 ' + meta.guestN + ' 筆是沒登入時存在這台、登入後補送的,不一定是這個帳號遇到的)' : ''),
+          guestN: meta.guestN | 0,
           _userText: meta.manual ? '(學生在更新視窗按了「回報給老師」)' : ''
         }).then(function(){ res(true); }, function(){ res(false); });
       }catch(_){ res(false); }

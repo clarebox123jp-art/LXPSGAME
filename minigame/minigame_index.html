@@ -21175,15 +21175,17 @@ function boot(){
        ⇒ 只要 location.reload() 丟例外走到這條退路(iOS 在某些狀態會),重整後網址沒有 ?mode=island,
          開機直入判斷讀不到 ⇒ **正好停在小遊戲大廳**,學生看到的就是「15 個小遊戲首頁」。
        改成保留原本的 search,只追加 r= 破快取參數;而且在重整前再確認一次 ?mode=island 有標上去。 */
+    window._mgUpdStage = 'cache';   /* ★ 12-14 版本關卡回報用:更新走到哪一步(save→cache→sw→reload→href) */
     function go(){
       if(done) return; done = true;
+      window._mgUpdStage = 'reload';
       try{ if(_IS && _IS.on && window.islMarkUrlMode) islMarkUrlMode(true); }catch(_){}
       try{ if(_IS && _IS.on) localStorage.setItem('isl_resume_camp', '1'); }catch(_rc0){}   /* ★ v1.197.0 老師「手動更新後沒有順利回到遊戲,應該直接回到營地」— 不論更新當下在哪個畫面,記一個一次性旗標,islEnter() 重新載入完成後看到就直接開營地(最穩定、一定能開的畫面),不回預設的大地圖(見下方 islEnter 內的消費點) */
       try{ if(MG.user){ localStorage.setItem('lxps_mg_reload_keep_login', '1'); sessionStorage.setItem('lxps_mg_reload_keep_login', '1'); } }catch(_kl0){}   /* ★ v1.255.0 老師「荒島更新後回到營地變成未登入訪客模式」— 更新一定要靠 location.reload() 換頁,而共用裝置防護(見 onUser 說明)看不出「這次重整是玩家自己觸發的」跟「換了一台裝置自動還原別人帳號」有什麼差別,兩者都會被當成陌生人擋下靜默登出。這裡先確認「重整前本來就是登入狀態」才寫一次性旗標(local+session 雙軌,比照既有 redirect 旗標的雙軌寫法,避免單一儲存區被瀏覽器在某些情境下清掉),onUser 收到新頁面的登入回呼時讀到這個旗標就知道「不是陌生人,是我自己重整的」,放行不登出。 */
       var _q = location.search || '';
       _q = _q ? (_q + '&r=' + Date.now()) : ('?r=' + Date.now());
       var _navDone = false;
-      function hardNav(){ if(_navDone) return; _navDone = true; try{ location.href = location.pathname + _q; }catch(_hn){} }
+      function hardNav(){ if(_navDone) return; _navDone = true; window._mgUpdStage = 'href'; try{ location.href = location.pathname + _q; }catch(_hn){} }
       /* ★★ v1.234.0(老師回報「iPad 常常卡在遊戲更新日誌,要按重新整理以套用更新,點了沒反應」)★★
          根治:go() 只在 setTimeout(4000)/Promise 回呼這兩條「非同步」路徑裡被呼叫,不是點擊當下同步執行——
          iOS Safari(尤其加到主畫面的獨立模式 PWA,學校 iPad 多半是這樣用)碰到從非同步回呼發出的
@@ -21236,7 +21238,7 @@ function boot(){
       })['catch'](function(){});
     }
     if('serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
-      p = p.then(function(){ return navigator.serviceWorker.getRegistration(); }).then(function(reg){
+      p = p.then(function(){ window._mgUpdStage = 'sw'; return navigator.serviceWorker.getRegistration(); }).then(function(reg){
         if(reg && reg.update) return reg.update();
       })['catch'](function(){});
     }
@@ -21483,7 +21485,8 @@ function boot(){
           id: id, uid: MG.user.uid, page: 'vergate', auto: true, categories: ['vergate'], timestamp: Date.now(),
           version: MG_VER, dev: meta.dev, ua: meta.ua, kind: meta.kind, manual: meta.manual === true,
           codes: cnt, rows: rows.slice(-40),
-          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum,
+          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum + (meta.guestN ? '(其中 ' + meta.guestN + ' 筆是沒登入時存在這台、登入後補送的,不一定是這個帳號遇到的)' : ''),
+          guestN: meta.guestN | 0,
           _userText: meta.manual ? '(學生在更新視窗按了「回報給老師」)' : ''
         }).then(function(){ res(true); }, function(){ res(false); });
       }catch(_){ res(false); }
@@ -21509,7 +21512,9 @@ function boot(){
       isAdmin: function(){ try{ return mgIsAdmin(MG.user) === true; }catch(e){ return false; } },
       loggedIn: mgVgLoggedIn,
       saveFirst: mgVgSaveFirst,
+      updStage: function(){ return String(window._mgUpdStage || ''); },
       doUpdate: function(){
+        window._mgUpdStage = 'save';
         mgVgSaveFirst();
         setTimeout(function(){ try{ window.mgVerReload(); }catch(e){ try{ location.reload(); }catch(_){} } }, 400);
       },
