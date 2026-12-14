@@ -458,7 +458,9 @@ function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p s
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+f[0]+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(kcHave(w)<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
  h+=fgShopHtml(w);
- h+='</div><div class="row"><button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&A.tutGo?'<button class="mb" id="teaReAng">👼 找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
+ var MG=kcF()&&window.__mzMig&&window.__mzMig.CFG.MIG_ON;   /* ★ 12-15 老師：搬移說明按了「之後再說」，到茶老伯這裡再打開(開關關著時不顯示) */
+ h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&A.tutGo?'<button class="mb" id="teaReAng">👼 找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
+ var mg=$('teaMig');if(mg)mg.onclick=function(){A.closeModal();hud();window.__mzMig.open()};
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
  [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(kcHave(w)<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
