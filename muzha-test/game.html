@@ -475,6 +475,9 @@ html body:not(.touch) #bSit::after{content:'G';position:absolute;right:-4px;top:
 .fm-left{flex:1 1 52%;display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .fm-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px 2px}
 .fm-bar span{font-size:15px;color:#bbb}
+.fm-bar2{padding-top:2px}.fm-bar2 .hps{padding:3px 10px;font-size:14px;min-height:32px}.fm-bar2 span{font-size:14px}.fm-bar2 span~span{margin-left:8px}.fm-bar2 .fm-sort{margin-left:auto}
+/* 矮畫面(手機橫向)：兩排篩選各自排成一列、可以左右滑，不往下長，英雄格才不會被擠掉 */
+@media(max-height:520px){.fm-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 8px 1px;gap:4px}.fm-bar::-webkit-scrollbar{display:none}.fm-bar>*{flex:none}.fm-bar .hps{padding:2px 9px;min-height:30px;font-size:13px}.fm-bar span{font-size:13px}.fm-bar2 .fm-sort{margin-left:6px}}
 .hps{padding:4px 12px;font-size:15px;font-weight:700;background:rgba(30,30,50,.85);border:1.5px solid rgba(212,168,67,.35);color:#ccc;border-radius:8px;cursor:pointer;min-height:36px}
 .hps:hover{border-color:rgba(212,168,67,.7);color:#ffe8a0}
 .hps.on{background:rgba(212,168,67,.25);border-color:rgba(212,168,67,.95);color:#ffe066}
@@ -2623,7 +2626,7 @@ function mztOwn(){const s=mztLoad(),c=tcfg(),o=[];for(const n in MZ_READY){if(mz
 function mztLeft(r){let c=0;for(const n in MZ_READY)if(mztRar(n)===r&&!mztOpen(n)&&!mztLoad().own.includes(n))c++;return c}
 function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!tcfg().tk||!n||s.own.includes(n)||s.tk<1)return false;if(r!=='SSR'&&!(r==='UR'&&mztLeft('SSR')===0))return false;s.tk--;s.own.push(n);mztStore();loadOwn();try{advSfx('sfx-level-up',.7)}catch(e){}toast('🎉 解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
 function mztBossWin(){if(!MZT_ON||!tcfg().tk)return;const s=mztLoad();s.tk+=4;s.boss++;mztStore();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 4 張「SSR 英雄自選卷」（現在有 '+s.tk+' 張），到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
-function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
+function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar2')||el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
  const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.textContent=TK?'🎟 SSR 自選卷 '+s.tk+' 張　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
  const k=fmFocus;if(!k||canUse(k))return;const n=MZ_NAME[k],r=mztRar(n);let h='';
  if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，就能用自選卷換 UR（還差 '+L+' 位 SSR）';else if(s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 4 張「SSR 英雄自選卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張自選卷解鎖這位 '+r+' 英雄（你有 '+s.tk+' 張）</button>';
@@ -5847,18 +5850,27 @@ let fmFocus=null,fmDone=null;
 function formation(done){FM_RD.clear();fmDone=done||title;fixTeam();potRefresh();if(!fmFocus||!HD[fmFocus])fmFocus=leader||teamK[0]||HKEYS[0];let el=$('form');if(!el){el=document.createElement('div');el.id='form';document.body.appendChild(el)}
  el.style.display='flex';paused=true;fmDraw()}
 function fmClose(){const el=$('form');if(el)el.style.display='none'}
-function fmCard(k,no){if(!hMatch(k))return '';const n=MZ_NAME[k]||HD[k].n,lv=mzHLv(k),i=teamK.indexOf(k);
+/* ★ 12-14 老師「迷宮編組的篩選新增LV、稀有度」：原本只有站位／職責一排，下面多一排「稀有度」「LV」(可以和上面那排一起用)，再加一顆排序。
+   稀有度用試玩版的英雄稀有度表(MZT_RAR)；LV 是幻境等級(mzHLv)。選到的條件只留在這次開著的網頁，不存檔。 */
+const FM_RAR=['UR','SSR','SR','R'],FM_RO={UR:4,SSR:3,SR:2,R:1},FM_LV=[['all','全部'],['a','1～9',1,9],['b','10～29',10,29],['c','30～59',30,59],['d','60 以上',60,999]],FM_SORT=[['def','預設順序'],['lv','等級高→低'],['rar','稀有度高→低']];
+let fmRar='all',fmLv='all',fmSort='def';
+function fmRarOf(k){try{const r=(window.MZT_RAR||{})[MZ_NAME[k]];return FM_RO[r]?r:''}catch(e){return ''}}
+function fmMatch(k){if(fmRar!=='all'&&fmRarOf(k)!==fmRar)return false;if(fmLv!=='all'){const f=FM_LV.find(x=>x[0]===fmLv),L=mzHLv(k)||1;if(f&&(L<f[2]||L>f[3]))return false}return true}
+function fmOrd(a){if(fmSort==='def')return a;const v=k=>fmSort==='lv'?(mzHLv(k)||1):(FM_RO[fmRarOf(k)]|0);return a.map((k,i)=>[k,i]).sort((x,y)=>v(y[0])-v(x[0])||x[1]-y[1]).map(x=>x[0])}
+function fmCard(k,no){if(!hMatch(k)||!fmMatch(k))return '';const n=MZ_NAME[k]||HD[k].n,lv=mzHLv(k),i=teamK.indexOf(k);
  return '<div class="fm-card'+(no?' no':'')+(i>=0?' pk':'')+(k===fmFocus?' fc':'')+'" data-k="'+k+'" style="'+(i>=0?'':heroCardSt(n))+'"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'>'+(i>=0?'<i class="fm-num">'+(k===leader?'★':i+1)+'</i>':'')+'<div class="fn">'+HD[k].n+(lv?' <small title="幻境等級(只在迷宮裡)">幻境Lv.'+lv+'</small>':'')+'</div>'+hTags(k)+(no?'<div class="ft">還沒擁有</div>':'')+'</div>'}
 function fmDraw(){const el=$('form');if(!el)return;const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));
  el.innerHTML='<button class="fm-back" id="fmB">← 返回</button><div class="fm-top"><h2>▸ 英雄召集中</h2><p>選 4 位英雄一起出發吧！（已選 '+teamK.length+' / 4）</p></div>'
  +'<div class="fm-body"><div class="fm-left"><div class="fm-bar"><span>篩選：</span>'+HFILT.map(f=>'<button class="hps'+(f[0]===hFilt?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>'
+ +'<div class="fm-bar fm-bar2">'+(window.MZT_RAR?'<span>稀有度：</span>'+[['all','全部']].concat(FM_RAR.filter(r=>HKEYS.some(k=>fmRarOf(k)===r)).map(r=>[r,r])).map(f=>'<button class="hps'+(f[0]===fmRar?' on':'')+'" data-r="'+f[0]+'">'+f[1]+'</button>').join(''):'')
+  +'<span>LV：</span>'+FM_LV.map(f=>'<button class="hps'+(f[0]===fmLv?' on':'')+'" data-l="'+f[0]+'">'+f[1]+'</button>').join('')+'<button class="hps fm-sort'+(fmSort!=='def'?' on':'')+'" id="fmSort">↕ '+FM_SORT.find(x=>x[0]===fmSort)[1]+'</button></div>'
  +'<div class="fm-fate">與你命運交織的夥伴</div><div class="fm-grid">'
- +tk.map(k=>fmCard(k,0)).join('')+tkNo.map(k=>fmCard(k,1)).join('')
- +(hFilt==='all'?lockN.map(n=>{const p=heroPicN(n);return '<div class="fm-card lock">'+(p?'<img src="'+p+'" alt="">':'<div class="nopic">🔒</div>')+'<div class="fn">'+n+'</div><div class="ft">🔒 日後開放</div></div>'}).join(''):'')
+ +fmOrd(tk).map(k=>fmCard(k,0)).join('')+fmOrd(tkNo).map(k=>fmCard(k,1)).join('')
+ +(hFilt==='all'&&fmRar==='all'&&fmLv==='all'?lockN.map(n=>{const p=heroPicN(n);return '<div class="fm-card lock">'+(p?'<img src="'+p+'" alt="">':'<div class="nopic">🔒</div>')+'<div class="fn">'+n+'</div><div class="ft">🔒 日後開放</div></div>'}).join(''):'')
  +'</div><p class="fm-none" id="fmNone"></p></div>'
  +'<div class="fm-right"><div id="fmFocus" class="fm-focus"></div><div class="fm-bot"><div class="fm-team">'+[0,1,2,3].map(i=>{const k=teamK[i];return k?'<div class="fm-slot on'+(k===leader?' ld':'')+'" data-k="'+k+'"><span class="fm-halo"></span><canvas width="120" height="120"></canvas><b class="fm-vn">'+HD[k].n+'<small>Lv.'+mzHLv(k)+'</small></b>'+(k===leader?'<em class="fm-ld">★ 隊長</em>':'')+'</div>':'<div class="fm-slot"><span class="fm-plus">＋</span></div>'}).join('')+'</div>'
  +'<div class="fm-go"><span>'+(teamK.length?'準備好了嗎？出發去冒險！':'先點左邊的英雄加入隊伍喔！')+'</span><button id="fmGo"'+(teamK.length?'':' disabled')+'>✔ 決定隊伍</button></div></div></div></div>';
- el.querySelectorAll('.fm-bar button').forEach(b=>b.onclick=()=>{hFilt=b.dataset.f;fmDraw()});
+ el.querySelectorAll('.fm-bar button').forEach(b=>b.onclick=()=>{if(b.id==='fmSort')fmSort=FM_SORT[(FM_SORT.findIndex(x=>x[0]===fmSort)+1)%FM_SORT.length][0];else if(b.dataset.r)fmRar=b.dataset.r;else if(b.dataset.l)fmLv=b.dataset.l;else hFilt=b.dataset.f;fmDraw()});
  el.querySelectorAll('.fm-card[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;fmFocus=k;if(teamK.includes(k)){fmOut(k);return}   /* ★ 12-14 老師：「編組頁左邊點一下英雄就直接加入/離開，這裡有個音效換輕音。也可以按右邊的『加入隊伍』『離開隊伍』按鈕。」 */
   if(canUse(k)){fmIn(k);return}fmDraw()});
  el.querySelectorAll('.fm-slot.on').forEach(c=>{c.onclick=()=>{fmFocus=c.dataset.k;fmDraw()};chibi(c.dataset.k,c.querySelector('canvas'))});
