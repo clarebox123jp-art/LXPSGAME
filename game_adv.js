@@ -24050,6 +24050,44 @@ const ADMIN_ALL_HEROES = [
   W._lxpsHLIsRemoved = function(name){
     return !!(W._lxpsHLReady() && W._lxpsHeroLedgerRemoved(W._lxpsHLMem.L, name));
   };
+  /* ★ 12-14「收回後又出現」防線(原本只有 UR、SSR 有最後防線;R、SR 被老師收回或學生自己申請移除後,
+       舊平板的本機清單、待同步佇列、三份存檔聯集都可能把牠加回來,而且沒有任何一關擋)。
+     判斷:永久擁有證明裡「最近一次動作是移除」(_lxpsHeroLedgerRemoved:移除晚於任何一次正式獲得;只認本帳號的移除)
+       ⇒ 不顯示、不能用。清單出口過濾後的結果就是存檔內容 ⇒ 也不會再寫回雲端。不分稀有度(UR、SSR 的既有防線照舊在後面跑)。
+     不會誤擋:收回之後再抽到、老師重新發放、補登記都會留下比移除更晚的正式獲得 ⇒ 自然放行。主角不管。
+     唯讀:不改本機清單。發一筆 🚨 資料警報(removed-back,已擋下)讓老師知道哪一台在把收回的英雄帶回來。 */
+  W._lxpsRemovedGuardEval = function(list){
+    try{
+      if(W._LXPS_REMOVED_GUARD_ON === false) return [];
+      if(typeof W._isAdminUser === 'function' && W._isAdminUser()) return [];
+      var uid = W._gUserId; if(!uid || W._progressLoaded !== true || !W._lxpsHLReady()) return [];
+      if(typeof W._lxpsHeroShouldAutoRedelete !== 'function') return [];
+      var su = localStorage.getItem('adv_unlocked_heroes_uid'); if(su && su !== uid) return [];
+      var L = W._lxpsHLMem.L, u12 = W._lxpsHLMem.uid12, bad = [];
+      // 條件和登入對帳的「自動再刪除」完全同一支(_lxpsHeroShouldAutoRedelete):移除晚於正式獲得、是本帳號的移除(ru)、
+      //   2026/6/30 之後、來源是老師刪除或學生自己申請移除。差別只在:那邊只在登入時跑一次,這裡每次讀清單都擋(登入後才被加回來的也擋得住)。
+      (Array.isArray(list) ? list : []).forEach(function(n){
+        if(!n || !L.h[n]) return;
+        try{ if(W._isProtagHero && W._isProtagHero(n)) return; }catch(_){}
+        if(W._lxpsHeroShouldAutoRedelete(L, n, u12)) bad.push(n);
+      });
+      W._lxpsRemovedHidden = bad.slice();
+      if(bad.length){
+        var key = bad.slice().sort().join('|');
+        if(W._lxpsRemovedGuardLast !== key){
+          W._lxpsRemovedGuardLast = key;
+          try{ console.warn('[收回後又出現防線] 已收回的英雄又出現在清單,不顯示、不存檔:', bad); }catch(_){}
+          try{
+            if(typeof W._lxpsPolAlert === 'function'){
+              var items = bad.slice(0, 40).map(function(n){ var e = L.h[n] || {}; var rar = ''; try{ rar = (typeof W._getHeroRarity === 'function') ? String(W._getHeroRarity(n) || '') : ''; }catch(_){} return { name: n, rarity: rar, removedAt: +e.r || 0, removedBy: String(e.rs || ''), lastGot: +e.l || 0 }; });
+              W._lxpsPolAlert('removed-back', { verdict: 'blocked', sum: '已收回的英雄又出現(' + bad.length + ' 隻:' + bad.slice(0, 6).join('、') + (bad.length > 6 ? '…' : '') + '),已擋下不顯示、不存檔', ev: { items: items } });
+            }
+          }catch(_){}
+        }
+      }
+      return bad;
+    }catch(e){ try{ console.warn('[收回後又出現防線] 例外(本次不擋)', e); }catch(_){} return []; }
+  };
   W._lxpsHLSafeField = function(list){
     try{
       if(!W._lxpsHLReady()) return {};
@@ -24666,6 +24704,10 @@ window._LXPS_CV_ADV = 5726;   // ★ v5.726.0 甲:這份 game_adv.js 有 v5.726.
           }
           if(mineRec[n]){ ok[n] = '本人取得紀錄'; return; }
         }
+        /* ★ 12-14(6107 姜子牙型誤擋)— 這台平板上「本人帳號的召喚紀錄」裡有抽到這隻 ⇒ 放行。
+           情境:用券抽到後那次存檔沒上雲端,之後回到同一台,清單被本機帶回、但取得紀錄(只留最新 200 筆)沒帶上 ⇒ 被當成沒有來源。
+           只有學生端會帶 localFn(GM 模擬沒有本機資料,行為不變);已被收回的(上面 Removed)輪不到這裡。 */
+        try{ var lf = (o && typeof o.localFn === 'function') ? o.localFn(n) : ''; if(lf){ ok[n] = String(lf); return; } }catch(_eLf){}
         bad.push(n);
       });
     }catch(_){ return { bad: [], ok: {}, err: 1 }; }
@@ -24693,6 +24735,43 @@ window._LXPS_CV_ADV = 5726;   // ★ v5.726.0 甲:這份 game_adv.js 有 v5.726.
       return a;
     }catch(_){ return []; }
   }
+  /* ★ 12-14 本機召喚紀錄當證據:lxps_summon_history_<本人 uid>(每批 { t, items:[{ n, hero }] },最多 60 批;鍵名帶帳號,別人的讀不到)。
+     命中 ⇒ 放行,並把一筆帶本人章的取得紀錄補回本機取得紀錄(下次存檔上雲端、下次載入折進永久擁有證明 ⇒ 換平板也不會再被擋)。
+     補的那筆時間用「現在」(原始召喚時間另存 origAt):取得紀錄只留最新 200 筆,用舊時間會再被擠掉。每頁每隻只補一次。 */
+  var _sc = { raw: null, map: {} }, _sFixed = {};
+  function _summonMap(){
+    try{
+      var uid = W._gUserId; if(!uid) return {};
+      var raw = localStorage.getItem('lxps_summon_history_' + uid) || '';
+      if(raw === _sc.raw) return _sc.map;
+      var a = []; try{ a = JSON.parse(raw || '[]'); if(!Array.isArray(a)) a = []; }catch(_){ a = []; }
+      var m = {};
+      a.forEach(function(b){ if(!b || !Array.isArray(b.items)) return; b.items.forEach(function(it){ if(it && it.hero === true && it.n){ var t = +b.t || 0; if(!m[it.n] || t < m[it.n]) m[it.n] = t || 1; } }); });
+      _sc = { raw: raw, map: m };
+      return m;
+    }catch(_){ return {}; }
+  }
+  function _localProof(n){
+    try{
+      var t = _summonMap()[n]; if(!t) return '';
+      if(!_sFixed[n]){
+        _sFixed[n] = 1;
+        try{
+          var uid = W._gUserId, u12 = String(uid || '').slice(0, 12);
+          if(u12 && localStorage.getItem('adv_unlocked_heroes_uid') === uid){
+            var h = []; try{ h = JSON.parse(localStorage.getItem('adv_hero_unlock_history') || '[]'); if(!Array.isArray(h)) h = []; }catch(_){ h = []; }
+            if(!h.some(function(r){ return r && r.name === n && r.source === 'summon_local_proof'; })){
+              h.push({ name: n, source: 'summon_local_proof', at: Date.now(), origAt: t, uid: u12, note: '本機召喚紀錄有、取得紀錄沒帶上(存檔當時沒上雲端)⇒ 自動補登' });
+              localStorage.setItem('adv_hero_unlock_history', JSON.stringify(h));
+              try{ console.info('[SSR 防線] 本機召喚紀錄有這隻,補登取得紀錄並放行:', n); }catch(_){}
+              try{ if(typeof W._lxpsAssetLedgerWrite === 'function') W._lxpsAssetLedgerWrite(uid, [], { kind: 'reconcile', note: '🧾SSR 防線:「' + n + '」這台平板的召喚紀錄裡有(原始時間 ' + new Date(t).toLocaleString() + '),取得紀錄當時沒上雲端 ⇒ 自動補登並放行｜' + String(W._GAME_LOADED_VERSION || '') }); }catch(_){}
+            }
+          }
+        }catch(_eFix){}
+      }
+      return '本機召喚紀錄';
+    }catch(_){ return ''; }
+  }
   function _rawList(){   // 防線回報用的完整清單(本機清單;不經過防線本身)
     try{ var a = JSON.parse(localStorage.getItem('adv_unlocked_heroes') || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
   }
@@ -24708,7 +24787,7 @@ window._LXPS_CV_ADV = 5726;   // ★ v5.726.0 甲:這份 game_adv.js 有 v5.726.
       var V = W._lxpsVaultStu;
       var names = (Array.isArray(list) ? list : []).slice(), held0 = _heldGet();
       held0.forEach(function(n){ if(n && names.indexOf(n) < 0) names.push(n); });
-      var r = W._lxpsSSRPendPure({ names: names, L: L, histFn: _hist, u12: M.uid12,
+      var r = W._lxpsSSRPendPure({ names: names, L: L, histFn: _hist, u12: M.uid12, localFn: _localProof,
                                    vaultH: (V && V.snap && V.snap.h) || null, mature: !!M.mature, extra: W._lxpsSSRGuardExtra });
       var held = r.bad.filter(function(n){ try{ return !(W._lxpsHLIsRemoved && W._lxpsHLIsRemoved(n)); }catch(_){ return true; } });
       if(JSON.stringify(held) !== JSON.stringify(held0)) _heldSet(held);
@@ -25664,6 +25743,13 @@ function advGetUnlockedHeroes() {
       }
     }
   }catch(_eAr){ /* 例外 → 不過濾(保守保留) */ }
+  // ★ 12-14「收回後又出現」防線:永久擁有證明裡最近一次是移除的英雄(不分稀有度,補上 R、SR 的缺口)不顯示、不存檔(唯讀)
+  try{
+    if(typeof window._lxpsRemovedGuardEval === 'function'){
+      var _rmHide = window._lxpsRemovedGuardEval(_list);
+      if(_rmHide.length) _list = _list.filter(function(_n){ return _rmHide.indexOf(_n) < 0; });
+    }
+  }catch(_eRmG){}
   // ★ v5.603.0 UR 最後防線:查不到正規來源的 UR 不顯示、不能用(唯讀:不寫回 localStorage;存檔由 _lxpsURHeldSave 原樣保留)
   try{
     if(typeof window._lxpsURGuardEval === 'function'){
