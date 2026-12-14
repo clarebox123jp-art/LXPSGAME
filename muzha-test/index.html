@@ -156,6 +156,8 @@ body.portrait #rot{display:flex}
         <span class="chip tip">📱 用手機玩，請把手機橫放</span>
         <div class="two"><button class="gem s pur" type="button" data-act="dex">🦸 英雄圖鑑</button><button class="gem s blue fs" type="button" data-act="full" aria-label="全螢幕">⛶<small>全螢幕</small></button></div>
         <div class="two"><button class="gem s grn mp" type="button" id="mpB">🤝 跟朋友連線</button></div>
+        <!-- ★ 老師 12-14 體驗版接進主遊戲：從主遊戲的關卡入口開進來時才顯示，按了關掉體驗版回主遊戲(呼叫主遊戲的 _mzClose，不傳任何資料) -->
+        <div class="two" id="backMainW" hidden><button class="gem s blue" type="button" id="backMain">⬅ 回主遊戲</button></div>
         <button class="gem gold" id="goA" type="button" data-act="start">▶ 開始冒險</button>
       </div>
     </div>
@@ -220,6 +222,7 @@ body.portrait #rot{display:flex}
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start()}
+  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').hidden=false;document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}})}}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='dex')})});
   /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */
   (function(){var n=0,done=0;function fin(){if(++done<2)return;var c=0,k;for(k in (window.MZ_READY_LIST||{}))c++;for(k in (window.MZ_READY_TEST_LIST||{}))c++;if(c)[].forEach.call(document.querySelectorAll('.hn'),function(e){e.textContent=c})}
