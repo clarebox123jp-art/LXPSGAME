@@ -11,6 +11,10 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='repla
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMG = os.path.join(ROOT, 'muzha', 'img')
 STD, TOL, TOL_ACT = 86.0, .05, .12
 SMALL_OK = {'catbunny', 'nico', 'reaper', 'bunai'}   # 刻意比較小或懸空的：小鬼貓與兔、麻吉喵(圓球)、死神(離地)、布奶鳥獸(兩隻一組)
+# 看過確認沒問題的個別動作(姿勢本來就比較矮或比較高，角色本體沒有縮放)
+ACT_OK = {('xiaoli', 'run'), ('youyou', 'run'),   # 跑步壓低身體往前衝，面積和走路一樣
+          ('mermaid', 'sit'),                      # 坐下時尾巴翹起來
+          ('catbunny', 'chant'), ('bunai', 'win'), ('bunai', 'chant'), ('bunai', 'sit')}   # 12-14 已放大到和走路圖同面積，蹲低／閉眼姿勢外框仍略矮
 def names():
     L = {}
     for f in ('mz_ready.js', 'mz_ready_test.js'):
@@ -54,6 +58,7 @@ def main():
             p = os.path.join(IMG, 'h_%s_%s.webp' % (k, a))
             if not os.path.exists(p): continue
             hh = sheet(p)[1]; lim = {'roll': .42, 'hit': .3, 'jump': .3, 'atk': .26}.get(a, TOL_ACT)
+            if (k, a) in ACT_OK: continue
             if abs(hh / wall - 1) > lim: msg.append('%s 外框高 %.0f 對走路 %.0f(%+.0f%%)' % (a, hh, wall, (hh / wall - 1) * 100))
         if msg: bad += 1; print('✗ %-10s %s：%s' % (k, L.get(k, ''), '；'.join(msg)))
     if '--fix' in sys.argv: json.dump(TB, open(tp, 'w', encoding='utf8'), ensure_ascii=False, indent=1); print('已重寫 tools/sprite_height.json')
