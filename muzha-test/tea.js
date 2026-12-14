@@ -130,6 +130,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaRoom{pointer-events:auto;cursor:pointer;position:relative;padding:5px 12px;border-radius:999px;border:2px solid #8a5a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-weight:800;font-size:14px;white-space:nowrap}#teaRoom::after{content:"";position:absolute;inset:-7px -4px}'
 +'#teaTeam{display:none;flex-direction:column;gap:4px;pointer-events:none}'
 +'#teaTeam .tr{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(20,16,50,.84);border:2px solid #8a93c8;color:#fff;font-size:14px;font-weight:800;white-space:nowrap}'
++'#teaTeam .tr s{text-decoration:none;font-weight:700;color:#cfe0ff;margin-left:-4px}#teaTeam .tr.solo{font-size:13px;padding:2px 9px 2px 3px}#teaTeam .tr.solo i{width:26px;height:26px;background-size:208px 156px;background-position:-13px -4px}#teaS.sm #teaTeam .tr.solo{font-size:11px;padding:0 6px 0 2px}#teaS.sm #teaTeam .tr.solo i{width:18px;height:18px;background-size:144px 108px;background-position:-9px -3px}'
 +'#teaTeam .tr.me{border-color:#f2b632}#teaTeam .tr i{width:34px;height:34px;border-radius:50%;background-color:#dfeaf5;background-repeat:no-repeat;background-size:272px 204px;background-position:-17px -5px;flex:none}'
 +'#teaTeam .tr em{font-style:normal;font-size:13px;padding:1px 8px;border-radius:999px;background:#5b6488;color:#fff}#teaTeam .tr em.go{background:#e08a1a}#teaTeam .tr em.pick{background:#2f7fd0}#teaTeam .tr em.ok{background:#2f9d55}#teaTeam .tr em.off{background:#a33}#teaTeam .tr u{text-decoration:none;font-size:12px;color:#ffe27a}'
 +'#teaS.sm #teaHud{top:37px}#teaS.sm #teaTW{left:4px;top:62px;gap:3px}#teaS.sm #teaRoom{font-size:12px;padding:3px 9px;border-width:1px}#teaS.sm #teaTeam{gap:2px}#teaS.sm #teaTeam .tr{font-size:12px;padding:1px 7px 1px 2px;border-width:1px;gap:4px}#teaS.sm #teaTeam .tr i{width:24px;height:24px;background-size:192px 144px;background-position:-12px -3px}#teaS.sm #teaTeam .tr em{font-size:11px;padding:0 6px}#teaS.sm #teaTeam .tr u{font-size:11px}'
@@ -169,7 +170,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaNmB{font-size:calc(15px*var(--tz,1))}#teaS.sm #teaNmB{font-size:13px}#teaHelp{background:rgba(14,12,40,.9);color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.35)}';
  document.head.appendChild(s)}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
+ el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><div id="teaFx"></div><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
  stage.addEventListener('pointerdown',function(e){if(tutOn)return;var t=e.target.closest&&e.target.closest('.teaT');var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
@@ -217,10 +218,16 @@ function bkMain(){try{var T=window.top;if(T&&T!==window&&T!==parent&&typeof T._m
 function lvGo(){try{bgmStop()}catch(e){}try{wsOff()}catch(e){}var T=bkMain();if(T){try{T._mzClose()}catch(e){}return}try{if(parent&&parent!==window&&parent.__mzSolo)parent.__mzSolo()}catch(e){}}
 function lvHook(){var M=window.MZSET;if(!M||!M.open||M.open._tea)return;var o=M.open;M.open=function(){var r=o.apply(this,arguments);try{lvAdd()}catch(e){}return r};M.open._tea=1}
 function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector('.teaLv')||!(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()))return;
- var x=w.querySelector('.mzs-x');if(!x)return;var main=!!bkMain(),sub=main?'回到小英雄大對抗主畫面':'回到迷宮首頁';
- var b=document.createElement('button');b.type='button';b.className='teaLv';b.style.cssText='grid-column:1/-1;border-color:#ff9a6a;background:#5a2a18;color:#ffe9dc';
- b.innerHTML='🚪 離開茶館<small>'+sub+'</small>';x.parentNode.insertBefore(b,x);var t=0;
- b.addEventListener('click',function(){if(Date.now()-t<3000){try{x.click()}catch(e){}lvGo();return}t=Date.now();b.innerHTML='🚪 再按一次就離開茶館<small>'+sub+'</small>';setTimeout(function(){if(b.parentNode)b.innerHTML='🚪 離開茶館<small>'+sub+'</small>'},3000)})}
+ var x=w.querySelector('.mzs-x');if(!x)return;var main=!!bkMain(),solo=false;try{solo=!!(parent&&parent!==window&&parent.__mzSolo)}catch(e){}
+ /* ★ 老師 12-14：「茶館中右上角也新增存檔回到迷宮首頁的功能。」
+    兩顆各管一件事、不重複：「💾 存檔回迷宮首頁」＝先把倉庫／茶館進度存好，回到迷宮自己的首頁(暫停中的探險留著，下次進茶館到門口還能繼續)；
+    「🚪 離開茶館」只在從主遊戲進來時出現＝整個關掉、回主遊戲。獨立試玩版原本的「離開茶館」目的地就是迷宮首頁，所以改成只留上面那一顆。按兩下才動作(防誤觸)。 */
+ var two=function(b,txt,sub,go){b.innerHTML=txt+'<small>'+sub+'</small>';var t=0;b.addEventListener('click',function(){if(Date.now()-t<3000){try{x.click()}catch(e){}go();return}t=Date.now();b.innerHTML='再按一次：'+txt+'<small>'+sub+'</small>';setTimeout(function(){if(b.parentNode)b.innerHTML=txt+'<small>'+sub+'</small>'},3000)})};
+ if(solo){var s=document.createElement('button');s.type='button';s.className='teaLv teaSvHome';s.style.cssText='grid-column:1/-1;border-color:#f2b632;background:#3a3214;color:#fff6d0';
+  var pend=false;try{pend=!!(A&&A.sv&&A.sv())}catch(e){}two(s,'💾 存檔回迷宮首頁',pend?'進度都會存好；暫停中的探險會留著，下次到門口可以繼續':'倉庫、知識幣和茶館進度都會存好',svHome);x.parentNode.insertBefore(s,x)}
+ if(main){var b=document.createElement('button');b.type='button';b.className='teaLv';b.style.cssText='grid-column:1/-1;border-color:#ff9a6a;background:#5a2a18;color:#ffe9dc';two(b,'🚪 離開茶館','回到小英雄大對抗主畫面（進度也會先存好）',function(){try{save()}catch(e){}lvGo()});x.parentNode.insertBefore(b,x)}}
+function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
+ try{bgmStop()}catch(e){}try{wsOff()}catch(e){}try{vidStop()}catch(e){}try{parent.__mzSolo()}catch(e){}}
 function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser();b.style.display=NET?'none':'';b.textContent=u?'👤 已登入・登出':'🔑 登入';g.style.display=(u&&ACC.gm&&!NET)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
   g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;try{window.open('../muzha-test/gm.html','_blank')}catch(x){}}}
@@ -262,7 +269,7 @@ function occHtml(){var u=night?CFG.bg.night:CFG.bg.day,h='';OCCB=[];(CFG.occ||[]
      h+='<div class="teaOc" data-n="'+o.n+'" style="top:'+y.toFixed(2)+'%;height:'+hh.toFixed(2)+'%;z-index:'+Math.round(z*10)+'"><i style="top:'+(-y/hh*100).toFixed(2)+'%;height:'+(100/hh*100).toFixed(2)+'%;'+im+'"></i></div>'}
     OCCB.push({b:[Math.min.apply(0,xs),y0,Math.max.apply(0,xs),y1],z:o.zm||y1})}
   else{h+='<div class="teaOc" data-n="'+o.n+'" style="top:0;height:100%;z-index:'+Math.round(o.z*10)+'"><i style="top:0;height:100%;'+im+'"></i></div>';OCCB.push({b:[Math.min.apply(0,xs),y0,Math.max.apply(0,xs),y1],z:o.z})}});return h}
-function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage.classList.toggle('ph',!bgOk);
+function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){return s.id==='exit'})[0],s0=!NET&&A&&A.sv&&A.sv();if(sx){sx.n=s0?'繼續剛剛的探險':'出發去迷宮';sx.ic=s0?'▶':'🌳'}}catch(e){}stage.classList.toggle('nt',night);stage.classList.toggle('ph',!bgOk);
  if(!bgOk){CFG.block.forEach(function(b,i){if(i<3)h+='<div class="teaPh" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%">茶桌</div>'});
    CFG.spots.forEach(function(s){h+='<div class="teaPh" style="left:'+(s.x-5)+'%;top:'+(s.y-9)+'%;width:10%;height:7%">'+s.ic+' '+s.n+'</div>'})}
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
@@ -273,7 +280,7 @@ function paint(){var L=$('teaL'),h='',i;stage.classList.toggle('nt',night);stage
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);sitOk(k);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url('+(z[0].indexOf('/')>=0?z[0]:'../minigame/img/'+z[0]+'.webp')+')';var o=z[3]||{},U=function(n){return n.indexOf('/')>=0?n:'../minigame/img/'+n+'.webp'};if(o.sh)a.style.backgroundSize='400% 300%';if(o.wk){new Image().src=U(o.wk)}L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1,o:o,u0:U(z[0]),u1:o.wk?U(o.wk):'',row:0,cur:0}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
-function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';
+function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+w.kc;var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板走路・點發亮的名牌互動':'WASD／方向鍵走路・靠近後按 E 或空白鍵互動（也可以用滑鼠點）'}
@@ -295,6 +302,7 @@ var layT=0,layN=null;
 function hit(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
 function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||1,boxes=[],placed=[];if(!Wp)return;
  var tmE=$('teaTW');if(tmE&&tmE.offsetWidth>0){var tr0=tmE.getBoundingClientRect(),sr0=stage.getBoundingClientRect();boxes.push([tr0.left-sr0.left-3,tr0.top-sr0.top-3,tr0.right-sr0.left+3,tr0.bottom-sr0.top+3])}
+ var tq=$('teaTeam');if(tq&&tq.style.position==='absolute'&&tq.offsetWidth>0){var tr1=tq.getBoundingClientRect(),sr1=stage.getBoundingClientRect();boxes.push([tr1.left-sr1.left-3,tr1.top-sr1.top-3,tr1.right-sr1.left+3,tr1.bottom-sr1.top+3])}
  var nx=CFG.npc.x/100*Wp,ny=CFG.npc.y/100*Hp;var ns=(CFG.npc.s||1)/1.05;boxes.push([nx-30*k*ns,ny-96*k*ns,nx+30*k*ns,ny-26*k*ns]);
  var sr=stage.getBoundingClientRect();[].forEach.call($('teaHud').children,function(e){if(e.style.display==='none')return;var r=e.getBoundingClientRect();boxes.push([r.left-sr.left-3,r.top-sr.top-3,r.right-sr.left+3,r.bottom-sr.top+3])});var hp=$('teaHelp').getBoundingClientRect();boxes.push([hp.left-sr.left,hp.top-sr.top,hp.right-sr.left,hp.bottom-sr.top]);
  var L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'});L.sort(function(a,b){return (b.classList.contains('on')?1:0)-(a.classList.contains('on')?1:0)});
@@ -359,15 +367,22 @@ function netStep(dt){
      if(p.hopT>0)p.hopT=Math.max(0,p.hopT-dt);p.hop=hopY(p.hopT||0);var mv=!ch&&(p.mv||Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.25);place(p,p.x,p.y,mv?1:0,ch?0:p.dir,ch?ch[2]:p.face,ch?{chair:ch}:(p.zz?{floor:1,a8:p.a8==null?0:p.a8}:null));
      var nmT=p.name+(p.zz?' 💤':'');if(p.nm.textContent!==nmT)p.nm.textContent=nmT;p.nm.style.left=p.x+'%';p.nm.style.top=p.y+'%';p.nm.style.zIndex=Math.round(p.y*10)+1}}
  /* 門口：走到最下面那一段＝走出茶館；要往回走過一小段才算回來(不會在邊界上一直跳) */
- if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){leaveForm();return}}}
- if(NET){teamT-=dt;if(teamT<=0){teamT=.3;teamDraw()}}}
-function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){if(e.style.display!=='none'){e.style.display='none';e.innerHTML='';teamH=''}rm.style.display='none';$('teaOp').style.display='none';return}
+ if(!tutOn&&!modalOn()){var o=outSt?P.y>=IN_Y:P.y>=OUT_Y;if(o!==outSt){outSt=o;if(NET){try{NET.go(o)}catch(e){}hud()}else if(o){var sv9=A.sv&&A.sv();if(sv9)svAsk(sv9);else{leaveForm();return}}}}
+ teamT-=dt;if(teamT<=0){teamT=NET?.3:.8;teamDraw()}}
+function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;if(!NET){rm.style.display='none';$('teaOp').style.display='none';
+  /* ★ 老師 12-14：「茶館中左上角也顯示當前的隊伍成員英雄名稱(後面括弧內寫玩家暱稱)。」單人：自己編好的隊伍，每位一行「英雄名稱（自己的暱稱）」 */
+  var nk='',hs='';try{nk=(window.__mzName&&window.__mzName.get())||''}catch(x){}try{(A.team||[]).forEach(function(k,i){hs+='<div class="tr solo'+(k===A.leader?' me':'')+'"><i style="background-image:url('+A.img(k,'walk')+')"></i><b>'+A.esc(A.name(k)||'')+'</b>'+(nk?'<s>（'+A.esc(nk)+'）</s>':'')+(k===A.leader?'<u>隊長</u>':'')+'</div>'})}catch(x){}
+  e.classList.add('solo');if(hs!==teamH){teamH=hs;e.innerHTML=hs;e.style.display=hs?'flex':'none';layT=0}
+  /* 小畫面(手機橫向)：左上角放四行會蓋到茶老伯的臉和設施名牌，所以名單改放在左邊靠下(瀑布那一塊、「坐下／跳」按鈕的正上方)，那裡沒有人臉、名牌和按鈕 */
+  try{var sm=hs&&stage.classList.contains('sm'),tp='';if(sm){var tw=$('teaTW').getBoundingClientRect(),sb=$('teaSitB'),br=sb&&sb.offsetParent?sb.getBoundingClientRect():null,bot=br?br.top-6:stage.getBoundingClientRect().bottom-60;tp=Math.round(bot-e.offsetHeight-tw.top)+'px'}
+   if(e.style.top!==tp){e.style.position=sm?'absolute':'';e.style.left=sm?'0':'';e.style.top=tp;layT=0}}catch(x){}return}
+ e.classList.remove('solo');if(e.style.position){e.style.position='';e.style.left='';e.style.top=''}
  var op=NET.open?NET.open():null,ob=$('teaOp'),oc=$('teaOpC');ob.style.display=op?'flex':'none';if(op){if(oc.checked!==!!op.on)oc.checked=!!op.on;if(oc.disabled!==!op.can){oc.disabled=!op.can;$('teaOpL').classList.toggle('off',!op.can);$('teaOpL').title=op.can?'':'只有隊長可以改';layT=0}}
  var rt=NET.roomTx?NET.roomTx():'';if(rm.textContent!==rt){rm.textContent=rt;rm.style.display=rt?'':'none';layT=0}
- var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(r.name)+'</b>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
+ var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(A.name(r.k)||'')+'</b><s>（'+A.esc(r.name)+'）</s>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
  if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點一下改稱呼';me.onclick=function(ev){ev.stopPropagation();nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
 /* 單人(沒開房)：走出門口直接開編組畫面，編組好再去種種子 */
-function leaveForm(){if(!A.form)return leave();open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null;A.form()}
+function leaveForm(){if(!A.form)return leave();teaHide();A.form()}
 function loop(now){if(!open)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;try{step(dt);bgmTick(dt);wsTick(dt)}catch(e){console.error(e)}raf=requestAnimationFrame(loop)}
 /* ---------- 音樂：茶館專用曲(檔案由總部提供；沒有檔案就安靜，不報錯)。循環、進出淡入淡出、跟音樂開關連動 ---------- */
 /* 進茶館才下載(不拖慢首頁)；用音訊緩衝循環播放，接點不會停頓(iPad 用 <audio> 循環 MP3 會頓一下)。
@@ -395,7 +410,18 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='stove')return openCook();
  if(s.id==='meal')return openMeal();
  if(s.id==='mail')return openMail();
- if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}return leaveForm()}}
+ if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}var sv=A.sv&&A.sv();if(sv)return svAsk(sv);return leaveForm()}}
+/* ★ 12-14 老師「存檔回到茶館…整備後可以再繼續回到剛剛的迷宮位置」：有暫停中的探險時，門口不開編組畫面，改問要不要繼續(不能換英雄、不能同時開第二場) */
+function svTxt(sv){var m=Math.max(0,Math.round((Date.now()-sv.ts)/60000)),ago=m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前';
+ return '探索度 <b>'+(sv.prog|0)+'%</b>'+(sv.tl!=null?'，倒數還剩 <b>'+Math.floor(sv.tl/60)+':'+String(sv.tl%60).padStart(2,'0')+'</b>':'')+'，'+ago+'存的'}
+function teaHide(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null}
+function svAsk(sv){var d=A.svDays?A.svDays():7;
+ A.showModal('<h2>⏸ 剛剛的探險還在等你</h2><p class="cheer">'+A.esc(sv.lead||'')+'的隊伍停在秘林裡（'+svTxt(sv)+'）</p>'
+  +(sv.old?'<p style="font-size:14px;color:#a33">⚠ 這份存檔已經超過 '+d+' 天，不能再回去了，只能結算、帶走那一趟拿到的獎勵。</p>'
+   :'<p style="font-size:14px;text-align:left;line-height:1.7">回去時會回到原本的位置，怪物和寶箱都和離開時一樣。<br>📦 在個人倉庫改成「○○ 穿」的裝備會換上，要帶的道具會補到設定的數量。<br>🍱 剛吃的料理會生效（一趟探險只算一次）。<br>🚫 隊伍不能換人；想換英雄或開新的探險，要先結算這一場。</p>')
+  +'<div class="ch">'+(sv.old?'':'<button id="teaSvGo">▶ 繼續剛剛的探險</button>')+'<button id="teaSvEnd">🏁 不回去了，結算這場探險</button><button id="teaSvNo">↩ 再整備一下</button></div>',false);
+ var g=$('teaSvGo');if(g)g.onclick=function(){A.closeModal();teaHide();A.svGo()};
+ $('teaSvEnd').onclick=function(){A.closeModal();teaHide();A.svEnd()};$('teaSvNo').onclick=function(){A.closeModal()}}
 function leave(){open=false;cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();var d=done;done=null;if(d)d()}
 /* ★ 12-14 老師截圖：櫃台視窗右邊有兩條捲軸(清單一條、整個視窗一條)。改成視窗本身不捲，只有中間清單(.teaScr)捲；標題和最下面那排按鈕固定，不會被切到 */
 function modal(html){A.showModal(html,false);var b=$('mbox');if(b&&b.querySelector(':scope>.teaScr'))b.classList.add('teaFixM')}
