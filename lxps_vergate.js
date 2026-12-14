@@ -163,7 +163,7 @@
         var online = true; try{ online = navigator.onLine !== false; }catch(e){}
         if(!online){ S.server = ''; return done('A', 'navigator.onLine=false'); }
         S.local = String(call(cfg.localVer, '') || '');
-        fetchText(cfg.verUrl).then(function(r){
+        var onVer = function(r, second){
           if(!r.ok){
             /* 對照:同網站另一個小檔。兩個都失敗才算 B;對照抓得到 ⇒ 是版本檔自己有問題(C) */
             if(!cfg.probeUrl){ S.server = ''; return done('B', 'ver:' + r.why); }
@@ -171,7 +171,15 @@
               S.server = '';
               var on2 = true; try{ on2 = navigator.onLine !== false; }catch(e){}
               if(!on2) return done('A', 'offline-during-check');
-              if(p.ok) return done('C', 'ver:' + r.why + ' probe:ok');
+              if(p.ok){
+                /* 版本檔只是逾時/斷線、同站對照檔卻抓得到 ⇒ 多半是網路慢或剛好卡一下:先再抓一次;
+                   還是不行算 B(連線問題)。只有「抓得到但狀態碼/內容不對」才算 C(我們或部署的問題)。 */
+                if(/^(timeout|net)/.test(String(r.why))){
+                  if(!second) return fetchText(cfg.verUrl).then(function(r2){ return onVer(r2, true); });
+                  return done('B', 'ver:' + r.why + ' probe:ok slow');
+                }
+                return done('C', 'ver:' + r.why + ' probe:ok');
+              }
               return done('B', 'ver:' + r.why + ' probe:' + p.why);
             });
           }
@@ -195,7 +203,8 @@
             return done('OK', '');
           }
           return done('C', 'unknown-state');
-        })['catch'](function(e){ S.server = ''; done('F', 'check:' + String((e && e.message) || e).slice(0, 50)); });
+        };
+        fetchText(cfg.verUrl).then(function(r){ return onVer(r, false); })['catch'](function(e){ S.server = ''; done('F', 'check:' + String((e && e.message) || e).slice(0, 50)); });
       }catch(e){ S.server = ''; done('F', 'outer:' + String((e && e.message) || e).slice(0, 50)); }
     });
     S.checking = fin ? null : pr;   /* 離線時是當場就有結果:不可以把「已經結束的檢查」留著,否則之後永遠不會再查 */

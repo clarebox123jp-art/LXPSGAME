@@ -8194,6 +8194,8 @@
       const rows = [];
       snap.forEach(d => { const v = d.data() || {}; if(v.page !== 'vergate' || !Array.isArray(v.rows)) return;
         v.rows.forEach(r => { if(r && r.t >= since) rows.push({ t: r.t, t2: r.t2 || r.t, c: String(r.c || '?'), k: String(r.k || ''), d: String(r.d || v.dev || '?'), dt: String(r.ua || v.ua || ''), l: String(r.l || ''), s: String(r.s || ''), n: (r.n | 0) || 1, x: String(r.x || ''), e: String(r.e || '') }); }); });
+      /* v5.793.0 的學生端把「版本檔逾時/斷線但對照檔抓得到」記成 C;那其實是連線慢 ⇒ 彙總時當 B 算,免得誤報「我們的問題」 */
+      rows.forEach(r => { if(r.c === 'C' && /ver:(timeout|net)/.test(r.x)){ r.c = 'B'; r.x += ' (原記 C:連線慢)'; } });
       const seen = {}; const uniq = rows.filter(r => { const k = r.d + '|' + r.t + '|' + r.c; if(seen[k]) return false; seen[k] = 1; return true; });
       const byCode = {}; uniq.forEach(r => { const o = byCode[r.c] || (byCode[r.c] = { name: NAME[r.c] || r.c, times: 0, devs: {} }); o.times += r.n; o.devs[r.d] = r.dt; });
       const now = Date.now(), BLOCK = { A: 1, B: 1, C: 1, E: 1, F: 1, H: 1 };

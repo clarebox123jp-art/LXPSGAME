@@ -3482,6 +3482,23 @@ async function _showAdminStatsPanelImpl(){
         <div id="_admin-pol-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
+      <!-- ★ 🚪 版本關卡(強制更新)被擋彙總＋緊急開關(老師 12-14「發現大量無法登入的問題就立即審查解決」) -->
+      <div id="_admin-vergate-section" style="background:rgba(16,30,70,0.55);border:2px solid rgba(140,170,255,0.75);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:20px;font-weight:900;color:#c9d6ff;margin-bottom:6px;">🚪 強制更新:被擋彙總 <span id="_admin-vg-state" style="font-size:15px;color:#fff;"></span></div>
+        <div style="font-size:14px;color:#d6def3;margin-bottom:10px;line-height:1.6;">
+          學生沒更新到最新版、或連不到伺服器時會被擋在首頁。這裡看「各原因幾次、幾台」,判斷是裝置、網路還是我們程式的問題。<br>
+          <b>A</b> 裝置沒網路 ・ <b>B</b> 連不到網站(單一台=那台裝置;全班同時=學校網路或網站) ・ <b style="color:#ff9a9a;">C</b> 版本檔不對(我們) ・ <b>D</b> 等學生按更新(正常,不上傳) ・ <b style="color:#ffd27a;">E</b> 按了更新仍舊版 ・ <b style="color:#ff9a9a;">F</b> 檢查程式出錯(我們) ・ <b>H</b> 檢查程式載不到<br>
+          警報門檻:10 分鐘內 5 台被擋=警報、15 台=嚴重;C、F、H 一台就算;E 兩台或同一台兩次。
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <button id="_admin-vg-refresh" style="padding:8px 16px;font-size:14px;font-weight:800;background:rgba(140,170,255,0.22);border:2px solid #8caaff;color:#dfe7ff;border-radius:6px;cursor:pointer;font-family:inherit;">🔄 重新整理(最近 24 小時)</button>
+          <button id="_admin-vg-off" style="padding:8px 16px;font-size:14px;font-weight:800;background:rgba(255,120,120,0.22);border:2px solid #ff8a8a;color:#ffd6d6;border-radius:6px;cursor:pointer;font-family:inherit;">🆘 緊急:全校暫時不擋</button>
+          <button id="_admin-vg-on" style="padding:8px 16px;font-size:14px;font-weight:800;background:rgba(90,220,180,0.22);border:2px solid #5adcb4;color:#aff;border-radius:6px;cursor:pointer;font-family:inherit;">✅ 恢復強制更新</button>
+        </div>
+        <div id="_admin-vg-sum" style="font-size:15px;color:#fff;line-height:1.7;white-space:pre-wrap;"></div>
+        <div id="_admin-vg-list" style="font-size:13px;color:#cfd8f3;line-height:1.6;margin-top:8px;max-height:260px;overflow:auto;"></div>
+      </div>
+
       <!-- ★ v5.281.0 — 👤 學生資產總覽(老師「gm查詢玩家持有資產更簡單,直接輸入姓名或班級座號,方便管理英雄救援和刪除」) -->
       <div id="_admin-stuasset-section" style="background:rgba(22,32,52,0.6);border:2px solid rgba(130,190,255,0.65);border-radius:10px;padding:16px;margin-bottom:22px;">
         <div style="font-size:20px;font-weight:900;color:#bfe0ff;margin-bottom:6px;">👤 學生資產總覽</div>
@@ -5385,7 +5402,8 @@ async function _showAdminStatsPanelImpl(){
     // ★ v3.11.35 階段 4d(2026-05-29) — 玩家活動記錄查詢插入第 3 位(老師指示)
     const SIDEBAR_ITEMS = [
       { sec: '_admin-polalert-section',         label: '🚨 資料警報清單',          hint:'學生資料被別的帳號帶進來/舊頁面或換帳號想寫入 ⇒ 自動擋下隔離並即時通知,附證據包;可放行或確認汙染(v5.726.0)' },
-      { sec: '_admin-stuasset-section',        label: '👤 學生資產總覽',          hint: '輸入姓名或班級座號 → 英雄/命星/至寶/道具/知識幣一頁看完,英雄可直接刪除或救援(v5.281.0)' },
+      { sec: '_admin-vergate-section',          label: '🚪 強制更新被擋彙總',      hint:'各原因幾次、幾台、有沒有達到「大量無法登入」門檻;緊急時可全校暫時不擋' },
+      { sec: '_admin-stuasset-section',        label: '👤 學生資產總覽',         hint: '輸入姓名或班級座號 → 英雄/命星/至寶/道具/知識幣一頁看完,英雄可直接刪除或救援(v5.281.0)' },
       { sec: '_admin-maint-section',            label: '🔧 維修模式',              hint: '非管理員登入封鎖' },
       { sec: '_admin-restsched-section',        label: '🌙 伺服器休息/開機排程',   hint: '每日自動休息時段(到點全體存檔並進休息畫面)+開機倒數後自動重整;管理員不受限' },
       // ★ v4.21.0 — 寵物系統開關(由寵物小屋內移來:一鍵對全體開放/暫時關閉小屋・馴養・召喚寵物)
@@ -5521,7 +5539,7 @@ async function _showAdminStatsPanelImpl(){
     //   重新分成 11 組(+⭐常用置頂):單一學生查詢／發放與補償／課堂教學／稽核與清查／帳號修復／系統／世界BOSS／
     //   鬥技場／統計報表／內容與創作／GM 自己的測試工具。退役 3 張(見 _ADMIN_RETIRED_SECS)、新合併 4 組(見 _ADMIN_MERGE_MAP)。
     const SIDEBAR_GROUPS = [
-      { label:'🚨 資料警報',       secs:['_admin-polalert-section'], alwaysOpen:true },   // ★ v5.726.0 最優先:永遠展開、排在最上面(不影響下面「單一學生查詢」預設展開)
+      { label:'🚨 資料警報',       secs:['_admin-polalert-section', '_admin-vergate-section'], alwaysOpen:true },   // ★ v5.726.0 最優先:永遠展開、排在最上面(不影響下面「單一學生查詢」預設展開)
       { label:'👤 單一學生查詢',   secs:['_admin-stuasset-section','_admin-activity-section','_admin-onechk-section','_admin-assetled-section','_admin-acctlog-section','_admin-skin-recovery-section'] },
       { label:'🎁 發放與補償',     secs:['_admin-classreward-section','_admin-globalreward-section','_admin-redeem-section','_admin-comp-section','_admin-cst-section','_admin-gear-section'] },
       { label:'🎓 課堂教學',       secs:['_admin-classboost-section','_admin-dynquiz-section','_admin-livequiz-section','_admin-wq-section'] },
@@ -20027,6 +20045,57 @@ async function _showAdminStatsPanelImpl(){
       // 重置 select 方便連續加
       sel.value = '';
     };
+
+    // ★ 🚪 版本關卡(強制更新)被擋彙總＋緊急開關(self-contained;資料來自 game_cloud 的 _gmVerGateSummary / _fbGetVerGate / _fbAdminSetVerGate)
+    (function(){
+      var _sum = document.getElementById('_admin-vg-sum'), _lst = document.getElementById('_admin-vg-list'), _st = document.getElementById('_admin-vg-state');
+      var _bR = document.getElementById('_admin-vg-refresh'), _bOff = document.getElementById('_admin-vg-off'), _bOn = document.getElementById('_admin-vg-on');
+      if(!_sum || !_bR) return;
+      function _esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function _d(t){ try{ var d = new Date(+t), p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }catch(_){ return ''; } }
+      var _busy = false;
+      function _paintState(g){
+        if(!_st) return;
+        if(g === null){ _st.textContent = '(開關狀態讀不到)'; _st.style.color = '#ffd27a'; return; }
+        if(g && g.off === true){ _st.textContent = '⚠️ 目前:全校暫時不擋(' + _d(g.at) + ' 關的)'; _st.style.color = '#ff9a9a'; }
+        else { _st.textContent = '目前:強制更新運作中'; _st.style.color = '#aff'; }
+      }
+      function _refresh(){
+        if(_busy) return; _busy = true; _sum.textContent = '讀取中…';
+        var P1 = (typeof window._gmVerGateSummary === 'function') ? window._gmVerGateSummary(24) : Promise.resolve({ ok: false, why: '這一版沒有彙總工具' });
+        var P2 = (typeof window._fbGetVerGate === 'function') ? window._fbGetVerGate() : Promise.resolve(null);
+        Promise.all([P1, P2]).then(function(a){
+          _busy = false;
+          var s = a[0] || {}; _paintState(a[1]);
+          if(!s.ok){ _sum.textContent = '讀不到彙總:' + (s.why || ''); _lst.innerHTML = ''; return; }
+          _sum.textContent = s.text + '\n(最近 10 分鐘被擋 ' + ((s.recent10m && s.recent10m.devices) || 0) + ' 台 ・ 更新時間 ' + _d(Date.now()) + ')';
+          _sum.style.color = (s.alarms && s.alarms.length) ? '#ffb3b3' : '#fff';
+          var rows = (s.rows || []).slice().sort(function(x, y){ return (y.t2 || y.t) - (x.t2 || x.t); }).slice(0, 60);
+          _lst.innerHTML = rows.length ? rows.map(function(r){
+            return '<div>' + _esc(_d(r.t)) + ' ・ 代碼 <b>' + _esc(r.c) + '</b>' + (r.n > 1 ? '×' + r.n : '') + ' ・ ' + _esc(r.k === 'mg' ? '小遊戲' : (r.k === 'main' ? '主遊戲' : '迷宮')) + ' ・ 本機 ' + _esc(r.l || '?') + ' ・ 伺服器 ' + _esc(r.s || '查不到') + ' ・ ' + _esc(r.dt) + ' ・ 裝置 ' + _esc(r.d) + (r.x ? ' ・ ' + _esc(r.x) : '') + '</div>';
+          }).join('') : '';
+        }, function(e){ _busy = false; _sum.textContent = '讀取失敗:' + ((e && e.message) || e); });
+      }
+      function _set(off){
+        var msg = off
+          ? '確定要「全校暫時不擋」嗎?\n\n按下後,學生就算沒更新到最新版、或連不到伺服器,也可以進遊戲(約 5 分鐘內生效)。\n只有在「大量學生被誤擋」時才用,處理完請記得按「恢復強制更新」。'
+          : '確定要恢復強制更新嗎?(約 5 分鐘內生效)';
+        if(!window.confirm(msg)) return;
+        if(typeof window._fbAdminSetVerGate !== 'function'){ alert('這一版沒有開關工具'); return; }
+        window._fbAdminSetVerGate(off).then(function(r){
+          if(r && r.ok){ alert(off ? '已設定:全校暫時不擋。' : '已恢復強制更新。'); _refresh(); }
+          else alert('設定失敗:' + ((r && r.why) || ''));
+        });
+      }
+      _bR.onclick = _refresh;
+      if(_bOff) _bOff.onclick = function(){ _set(true); };
+      if(_bOn) _bOn.onclick = function(){ _set(false); };
+      try{ _refresh(); }catch(_){}
+      try{
+        if(window._lxpsVgGmTmr) clearInterval(window._lxpsVgGmTmr);   /* 後台重畫時不要疊出好幾個計時器 */
+        window._lxpsVgGmTmr = setInterval(function(){ try{ if(document.body.contains(_sum) && _sum.offsetParent !== null && !document.hidden) _refresh(); }catch(_){} }, 5 * 60 * 1000);
+      }catch(_){}
+    })();
 
     // ★ v5.726.0 — 🚨 資料警報(self-contained;資料來自 game_cloud 的即時監聽 window._lxpsPolAlerts)
     (function(){
