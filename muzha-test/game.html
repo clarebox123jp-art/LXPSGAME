@@ -3942,7 +3942,10 @@ function btGainShow(B){const g=B.g0,el=$('btGain');if(!g||!el)return;const c=S0.
 function btRole(t){const r=HROLE[t.k]||[];if(r.includes('tank'))return 0;if(t.d.melee||t.d.cls==='m')return 1;if(r.includes('heal')||isHealer(t.d))return 3;return 2}
 function btSpot(B,x,y,isE){for(let r=0;r<=132;r+=12){const n=r?Math.max(8,Math.round(r/6)):1;for(let k=0;k<n;k++){const a=k/n*6.283,nx=x+Math.cos(a)*r,ny=y+Math.sin(a)*r;if(!btIn(B,nx,ny,52))continue;const tt=tAt(nx,ny-4);if(tt===D||tt===CR||tt===LO||tt===SP)continue;if(isE?blockedE(nx,ny,0,14):blockedP(nx,ny,0))continue;if(B.used.some(p=>Math.hypot(p.x-nx,p.y-ny)<36))continue;const p={x:nx,y:ny};B.used.push(p);return p}}return null}
 function heroAt(i,f){const t=S0.team[i];if(!t||!t.alive)return;if(i===S0.ai)f();else if(t.ps)withActor(i,f)}
-function btIntroMk(B,e){B.used=[];const R=B.rc,boss=!!e.boss,mv=[];
+/* ★ 12-14 老師：知識戰「怪生在畫面內」——倒數時鏡頭最多拉遠到 55%，照那時畫面放得下的高度決定小怪排幾排(手機橫放 2 排、多的往旁邊排)，英雄站位也跟著收窄 */
+const KB_BOT=()=>VH<=520?44:12;   /* 手機橫放底下有物品列，倒數時小怪不要排到物品列後面 */
+function kbRoom(){const S1=SC0*ZM*.55,top=K_TOP()+40;return {w:VW*.94/S1,h:Math.max(60,VH-top-KB_BOT())/S1}}
+function btIntroMk(B,e){B.used=[];const R=B.rc,boss=!!e.boss,mv=[];const KZ=B.kb&&!boss?kbRoom():null,kR=KZ?Math.max(1,Math.min(4,Math.floor((KZ.h-190)/68)+1)):4,kY=KZ?Math.min(1,Math.max(.35,(KZ.h-110)/224)):1;
  const movE=B.ens.filter(o=>o.hp>0&&!o.boss&&!o.hidden&&!o.hidden2&&!o.planting&&!o.vault&&o.ty!=='mimic'&&o.ty!=='tree'&&o.ty!=='sapling');
  const ref=boss||!movE.length?e:{x:movE.reduce((a,o)=>a+o.x,0)/movE.length};const u=Math.sign(S0.x-ref.x)||1;
  const C=boss?{x:e.x,y:e.y}:{x:(R.x0+R.x1)/2,y:(R.y0+R.y1)/2};
@@ -3950,11 +3953,12 @@ function btIntroMk(B,e){B.used=[];const R=B.rc,boss=!!e.boss,mv=[];
  /* 英雄站位(參考荒島：坦克最前 → 近戰 → 遠程 → 治療最後)；離怪群的距離 */
  const HX=boss?[125,165,235,262]:[30,78,165,205],HY=[[0,-66,66],[-42,42,-112,112],[34,-48,104,-112],[-18,60,-92,112]],cnt=[0,0,0,0];
  const hs=S0.team.map((t,i)=>i).filter(i=>{const t=S0.team[i];return t.alive&&!t.port&&!t.hold&&(i===S0.ai||t.ps)}).sort((a,b)=>btRole(S0.team[a])-btRole(S0.team[b]));
- hs.forEach((i,j)=>{const t=S0.team[i],rk=btRole(t),yo=HY[rk][cnt[rk]++%HY[rk].length],cur=i===S0.ai?{x:S0.x,y:S0.y}:t.ps,p=btSpot(B,C.x+u*HX[rk],C.y+yo,0)||{x:C.x+u*HX[rk],y:C.y+yo};
+ hs.forEach((i,j)=>{const t=S0.team[i],rk=btRole(t),yo=HY[rk][cnt[rk]++%HY[rk].length]*kY,cur=i===S0.ai?{x:S0.x,y:S0.y}:t.ps,p=btSpot(B,C.x+u*HX[rk],C.y+yo,0)||{x:C.x+u*HX[rk],y:C.y+yo};
   const dd=dist(cur.x,cur.y,p.x,p.y);mv.push({i,x0:cur.x,y0:cur.y,x1:p.x,y1:p.y,t0:(boss?.2:.55)+j*.13,d:.5+Math.min(.25,dd/1600),h:Math.min(96,34+dd/5),f:-u})});
  /* 小怪一隻一隻跳進來站好(面向英雄) */
  const st=Math.min(.3,1.5/Math.max(1,movE.length));
- movE.forEach((o,j)=>{const col=j<4?0:1,row=j%4,yo=[0,-68,68,-136][row]+(col?34:0),p=btSpot(B,C.x-u*(110+col*72),C.y+yo,1)||{x:o.x,y:o.y};
+ const kC=Math.ceil(movE.length/kR),kS=KZ?Math.min(120,150/Math.max(1,kC-1)):72;   /* 知識戰：左右排開一點，字卡比較不會互相蓋住 */
+ movE.forEach((o,j)=>{const col=KZ?Math.floor(j/kR):(j<4?0:1),row=j%kR,yo=KZ?(kR===2?[-34,34][row]:[0,-68,68,-136][row])+(kR>3&&col%2?34:0):[0,-68,68,-136][row]+(col?34:0),p=btSpot(B,C.x-u*(110+col*kS),C.y+yo,1)||(KZ?{x:clamp(C.x-u*(110+col*kS),R.x0+52,R.x1-52),y:C.y+yo}:{x:o.x,y:o.y});
   const dd=dist(o.x,o.y,p.x,p.y);mv.push({e:o,x0:o.x,y0:o.y,x1:p.x,y1:p.y,t0:.25+j*st,d:.42+Math.min(.2,dd/1600),h:Math.min(110,40+dd/4),f:u})});
  let sx=0,sy=0,n=0;mv.forEach(m=>{sx+=m.x1;sy+=m.y1;n++});if(boss){sx+=e.x*2;sy+=e.y*2;n+=2}
  B.intro={t:0,dur:boss?3.3:3,mv,cx:n?sx/n:C.x,cy:n?sy/n:C.y,boss:boss?e:null,bd:1.2,bl:1.65,bn:boss?2:.15,wait:boss?1:0};B.used=null;
@@ -4459,7 +4463,7 @@ function kbPull(B,ww,hh){const mx=S0.x,my=S0.y-27;B.used=B.ens.filter(e=>e.hp>0)
   const p=btSpot(B,clamp(e.x,xa,xb),clamp(e.y,Math.min(ya,yb),yb),1);if(p){fx({k:'poof',x:e.x,y:e.y-20,c:'#fff'});e.x=p.x;e.y=p.y;if(e.home&&typeof e.home==='object'){e.home.x=p.x;e.home.y=p.y}fx({k:'poof',x:p.x,y:p.y-20,c:'#fff'})}});B.used=null}   /* 怪生在畫面內的最後一道：拉到最遠還看不到的小怪，直接移到看得到的地方 */
 function kbCamFit(){const B=S0&&S0.bt,K=B&&B.kb,on=!!(K&&!K.done&&K.rd>0&&!INB()),S1=SC0*ZM;if(!on){KBFIT_OK=0;if(KBFIT){SC=S1;KBFIT=0}return null}
  let x0=S0.x-30,x1=S0.x+30,y0=S0.y-70,y1=S0.y+16;B.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;const h=e.d.h*(e.el?1.2:1)*(e.scl||1);x0=Math.min(x0,e.x-46);x1=Math.max(x1,e.x+46);y0=Math.min(y0,e.y-(e.gh||0)*12-h-96);y1=Math.max(y1,e.y+18)});
- const top=K_TOP()+40,bot=document.body.classList.contains('touch')?16:12,aw=VW*.94,ah=Math.max(60,VH-top-bot),need=Math.min(1,aw/(x1-x0)/S1,ah/(y1-y0)/S1),st=[1,.85,.7,.55].find(v=>v<=need+.001)||.55;   /* 分四段拉遠(場景圖是照縮放比例快取的，連續變化會整片重畫變黑)；最多拉遠到平常的 55% */if(!KBFIT||st*S1<SC-.001){KBFIT=1;SC=st*S1}KBFIT_OK=1;
+ const top=K_TOP()+40,bot=KB_BOT(),aw=VW*.94,ah=Math.max(60,VH-top-bot),need=Math.min(1,aw/(x1-x0)/S1,ah/(y1-y0)/S1);if(need<.55&&!K.pull){K.pull=1;kbPull(B,aw/S1/.55,ah/S1/.55)}const st=[1,.85,.7,.55].find(v=>v<=need+.001)||.55;   /* 分四段拉遠(場景圖是照縮放比例快取的，連續變化會整片重畫變黑)；最多拉遠到平常的 55% */if(!KBFIT||st*S1<SC-.001){KBFIT=1;SC=st*S1}KBFIT_OK=1;
  return {x:(x0+x1)/2-VW/SC/2,y:(y0+y1)/2-(top+ah/2)/SC,vw:VW/SC,vh:VH/SC}}
 function btCamGlide(){const B=S0&&S0.bt,g=B&&B.cg;if(!g)return null;const el=(performance.now()-g.t)/1000;if(!INB()&&el>=BT_CAM_T){B.cg=null;return null}
  const vw=VW/SC,vh=VH/SC,p=Math.min(1,el/BT_CAM_T),q=p*p*(3-2*p),tx=B.x-vw/2,ty=B.y-vh/2;return {x:g.x+(tx-g.x)*q,y:g.y+(ty-g.y)*q,vw,vh,snap:1}}   /* 開場演出期間鏡頭停在戰區中心；演出結束(或沒有演出時滿 1 秒)才回到跟著主角 */
@@ -4674,7 +4678,7 @@ function kbCard(e){e.kbR=null;const h=e.d.h*(e.el?1.2:1)*(e.scl||1),x=e.x,y0=e.y
   /* ★ 12-14 老師：答案字卡永遠固定在頭頂正上方，不再為了怕被遮住上下移動(允許重疊) */
   {const kz=KBFIT?Math.max(1,Math.min(1.85,SC0*ZM/SC)):1;if(kz>1.01){ctx.translate(x,y0);ctx.scale(kz,kz);ctx.translate(-x,-y0)}e.kbR={x:x-w*kz/2,y:y0-hh*kz,w:w*kz,h:hh*kz}}   /* 倒數鏡頭拉遠時字卡放大回原本的螢幕大小，才看得清楚 */KBL.push({x,y:yy,w,h:hh});const far=y0-hh-yy>4,below=yy>y0;
   if(e.kbX){const q=Math.max(0,Math.min(1,(time-(e.kbXt||0)-.45)/.3)),sc=1-.4*q,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay);ctx.globalAlpha=1-.3*q}else if(e.kbG){const sc=1.2+Math.sin(time*6)*.03,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay)}   /* ★ 12-14 老師：錯的答案打紅色叉叉後縮小，留在原位 */
-  ctx.fillStyle=e.kbX?'rgba(226,58,58,.97)':'rgba(255,255,255,.97)';ctx.strokeStyle=e.kbX?'#7a0d0d':'#3a4a7a';ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,yy,w,hh,7);else ctx.rect(x-w/2,yy,w,hh);ctx.fill();ctx.stroke();
+  ctx.fillStyle=e.kbX?'rgba(226,58,58,.97)':e.kbG?'rgba(255,248,205,.98)':'rgba(255,255,255,.97)';ctx.strokeStyle=e.kbX?'#7a0d0d':e.kbG?'#e0a100':'#3a4a7a';ctx.lineWidth=e.kbG&&!e.kbX?3:2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,yy,w,hh,7);else ctx.rect(x-w/2,yy,w,hh);ctx.fill();ctx.stroke();
   if(far&&!below){ctx.save();ctx.strokeStyle=e.kbX?'#d33':'#3a4a7a';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x,yy+hh);ctx.lineTo(x,y0+4);ctx.stroke();ctx.restore()}ctx.beginPath();if(below){ctx.moveTo(x-5,yy);ctx.lineTo(x+5,yy);ctx.lineTo(x,yy-6)}else{ctx.moveTo(x-5,yy+hh);ctx.lineTo(x+5,yy+hh);ctx.lineTo(x,yy+hh+6)}ctx.closePath();ctx.fill();
   ctx.fillStyle=e.kbX?'#fff':'#1b2240';ls.forEach((l,i)=>ctx.fillText(l,x,yy+10+i*13));
   if(e.kbX){ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-w/2+5,yy+4);ctx.lineTo(x+w/2-5,yy+hh-4);ctx.moveTo(x+w/2-5,yy+4);ctx.lineTo(x-w/2+5,yy+hh-4);ctx.stroke()}
