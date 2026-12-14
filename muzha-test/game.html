@@ -684,13 +684,14 @@ html body #bS2{width:64px;height:64px;right:110px;bottom:212px}
 html body #bItem{right:310px;bottom:24px}
 html body #bAct{right:300px;bottom:200px}
 #actPad{position:fixed;z-index:5;right:72px;bottom:72px;width:136px;height:136px;pointer-events:none;background:radial-gradient(circle at 100% 100%,transparent 0 60px,rgba(8,16,26,.42) 62px 128px,rgba(120,230,255,.32) 129px 131px,transparent 132px)}
-html body #bRoll,html body #bGuard,html body /* ★ 12-13 老師：有飛行能力的英雄，跳鈕上方多一個「飛」；平常暗，跳起來可以滯空飛行時「飛」和跳鈕邊框亮起 */
+/* ★ 12-13 老師：有飛行能力的英雄，跳鈕上方多一個「飛」；平常暗，跳起來可以滯空飛行時「飛」和跳鈕邊框亮起 */
 #bFly{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);width:68%;height:68%;min-width:30px;min-height:30px;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;background:rgba(12,18,30,.86);border:2px solid #77839a;color:#aab4c6;opacity:.9;font-size:9px;line-height:1;box-sizing:border-box}
 #bFly svg{width:58%;height:58%;display:block}#bFly b{font-weight:900;font-size:max(9px,.9em)}
 #bJump.hasFly #bFly{display:flex}
 #bJump.flyRdy #bFly{opacity:1;color:#fff3b0;border-color:#ffe066;background:rgba(70,52,8,.92);box-shadow:0 0 10px 2px rgba(255,224,102,.85)}
 #bJump.flyRdy{border-color:#ffe066!important;box-shadow:0 0 12px 3px rgba(255,224,102,.9)!important;outline:3px solid #ffe066;outline-offset:1px;opacity:1!important}
-#bJump{background:radial-gradient(circle at 50% 32%,rgba(48,62,82,.94),rgba(12,18,30,.92));border:2px solid rgba(130,232,255,.8);box-shadow:0 2px 6px rgba(0,0,0,.55);color:#fff;font-size:10px;gap:1px}
+/* ★ 12-14 急修 老師「森林迷宮右下角沒有出現防禦和閃避」：12-13 加「飛」鈕時，上面 #bFly 那一段被插進「翻滾／防禦／跳」三顆共用外觀這一條的選擇器中間，翻滾和防禦變成吃到 #bFly 的設定(display:none、位置跑掉)，觸控裝置上整顆不見。把選擇器接回來 */
+html body #bRoll,html body #bGuard,html body #bJump{background:radial-gradient(circle at 50% 32%,rgba(48,62,82,.94),rgba(12,18,30,.92));border:2px solid rgba(130,232,255,.8);box-shadow:0 2px 6px rgba(0,0,0,.55);color:#fff;font-size:10px;gap:1px}
 html body #bRoll:active,html body #bGuard:active,html body #bJump:active,html body #bRoll.kp,html body #bGuard.kp,html body #bJump.kp{background:radial-gradient(circle at 50% 32%,rgba(70,140,180,.95),rgba(20,50,80,.92));border-color:#bff4ff}
 .btn .aic{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000);pointer-events:none}
 .btn .alb{font-size:10px;line-height:1;pointer-events:none;text-shadow:0 1px 2px #000}
