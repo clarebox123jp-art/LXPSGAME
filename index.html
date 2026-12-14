@@ -21823,15 +21823,20 @@ html[data-lxap="3"] #item-panel #alch-box-head > span:first-child{font-size:24px
 html[data-lxap="3"] #action-panel > #b-s1 > b + span.lx-sk-short,html[data-lxap="3"] #action-panel > #b-s2 > b + span.lx-sk-short{display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* 技能圓形圖示(老師 12-14)：技能一、二鈕左邊的圓形小圖，和迷宮共用 */
 /* 圖示用絕對定位放在類型旗右邊、上下置中，不佔高度(不會把說明擠掉);有圖示的鈕左邊多留位置給它 */
-#action-panel > .abtn.lx-has-ico{position:relative;padding-left:84px !important}
-#action-panel > .abtn > img.lx-sk-ico{position:absolute;left:10px;top:50%;width:64px;height:64px;margin-top:-32px;border-radius:50%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-html[data-lxap="3"] #action-panel > #b-s1.lx-has-ico,html[data-lxap="3"] #action-panel > #b-s2.lx-has-ico{padding-left:136px !important}
-html[data-lxap="3"] #action-panel > #b-s1 > img.lx-sk-ico,html[data-lxap="3"] #action-panel > #b-s2 > img.lx-sk-ico{left:66px}
-#action-panel > .abtn:disabled > img.lx-sk-ico{filter:grayscale(.7) brightness(.75)}
+#action-panel > .abtn.lx-has-ico{position:relative;padding-left:calc(var(--lx-ico,64px) + 20px) !important}
+#action-panel > .abtn > img.lx-sk-ico{position:absolute;left:10px;top:50%;width:var(--lx-ico,64px);height:var(--lx-ico,64px);margin-top:calc(var(--lx-ico,64px) / -2);border-radius:50%;pointer-events:none;-webkit-user-drag:none;
+  box-shadow:0 0 0 3px #ffe27a,0 0 12px 5px rgba(255,214,90,.95),0 0 24px 8px rgba(255,170,40,.55)}   /* 老師 12-15:可以用時圖示邊緣發光亮起(只用 box-shadow,不跑動畫、不用濾鏡) */
+html[data-lxap="3"] #action-panel > #b-s1.lx-has-ico,html[data-lxap="3"] #action-panel > #b-s2.lx-has-ico{padding-left:calc(var(--lx-ico,64px) + 70px) !important}
+html[data-lxap="3"] #action-panel > #b-s1 > img.lx-sk-ico,html[data-lxap="3"] #action-panel > #b-s2 > img.lx-sk-ico{left:61px}
+html[data-lxap="3"] #action-panel > #b-s1.lx-has-ico > b,html[data-lxap="3"] #action-panel > #b-s2.lx-has-ico > b{font-size:28px !important;white-space:nowrap !important;overflow:hidden}
+html[data-lxap="3"] #action-panel > #b-s1.lx-has-ico > b + span,html[data-lxap="3"] #action-panel > #b-s2.lx-has-ico > b + span{font-size:20px !important}
+/* 不能用(能量不足、冷卻、被封、不是自己回合):不發光、變暗(用透明度,省效能) */
+#action-panel > .abtn:disabled > img.lx-sk-ico,#action-panel > .abtn[data-lx-why]:not([data-lx-why=""]) > img.lx-sk-ico{box-shadow:0 0 0 2px rgba(90,70,40,.55);opacity:.5}
 /* 手機橫放(技能一二左右並排、按鈕窄):圖示改放名字上方置中,不擠名字 */
 @media (orientation:landscape) and (max-height:520px){
-  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1.lx-has-ico,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2.lx-has-ico{padding-left:62px !important;padding-top:92px !important}
-  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1 > img.lx-sk-ico,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2 > img.lx-sk-ico{left:50%;top:8px;width:80px;height:80px;margin:0 0 0 -9px}
+  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1.lx-has-ico,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2.lx-has-ico{padding-left:62px !important;padding-top:96px !important}
+  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1 > img.lx-sk-ico,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2 > img.lx-sk-ico{left:50%;top:8px;width:84px;height:84px;margin:0 0 0 -11px}
+  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1.lx-has-ico > b,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2.lx-has-ico > b{font-size:30px !important;white-space:normal !important;overflow:visible}
 }
 html[data-lxap="3"][data-lxfit="1"] #action-panel > #b-s1 > b + span,html[data-lxap="3"][data-lxfit="1"] #action-panel > #b-s2 > b + span{font-size:19px !important;line-height:1.28 !important}
 html[data-lxap="3"]:not([data-lxfit="0"]):not([data-lxfit="1"]) #action-panel > #b-s1 > b + span,html[data-lxap="3"]:not([data-lxfit="0"]):not([data-lxfit="1"]) #action-panel > #b-s2 > b + span{

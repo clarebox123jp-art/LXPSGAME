@@ -74226,7 +74226,7 @@ window._logExpanded = false;
       _fitRaf = 0;
       try{
         var sb = $('sb'), R = D.documentElement; if(!sb || !sb.clientHeight) return;
-        for(var k = 0; k <= 4; k++){ if(R.getAttribute('data-lxfit') !== String(k)) R.setAttribute('data-lxfit', k); if(sb.scrollHeight <= sb.clientHeight + 1) break; }
+        for(var k = 0; k <= 4; k++){ if(R.getAttribute('data-lxfit') !== String(k)) R.setAttribute('data-lxfit', k); if(sb.scrollHeight <= sb.clientHeight + 1) break; } if(W._lxSkIconFit) W._lxSkIconFit();
       }catch(_){}
     });
   };
@@ -74270,10 +74270,10 @@ window._logExpanded = false;
   try{ W.addEventListener('resize', function(){ try{ _bpKey = ''; var b = $('log-toggle-btn'); if(b && b.style.display !== 'none') W._lxBlogBtnPlace(b); }catch(_){} }); }catch(_){}
   /* ── 自動戰鬥列:#b-auto-battle(id/onclick 不變)搬到指令卷軸下方的 #lx-auto-bar,敵方回合與自動進行中也一直看得到;旁邊 #lx-auto-gear 開設定 ── */
   /* 技能鈕上的說明只留一句精簡版(老師 12-12「技能說明都簡化＋問號開詳細說明」):去掉【】與括號補充、只取第一句、太長在逗號處收尾加…;完整說明照舊按招式名旁的「?」 */
-  W._lxSkBrief = function(t){
+  W._lxSkBrief = function(t, mx){ mx = mx || 22;
     var o = String(t || '').replace(/【[^】]*】/g, '').replace(/[(（][^)）]*[)）]/g, '').replace(/^[ 　]+/, ''), cut = false;
     var m = o.search(/[;；。]/); if(m > 0){ cut = cut || m < o.length - 1; o = o.slice(0, m); }
-    if(o.length > 22){ var c = Math.max(o.lastIndexOf(',', 22), o.lastIndexOf('，', 22), o.lastIndexOf('、', 22)); o = o.slice(0, c >= 10 ? c : 21); cut = true; }
+    if(o.length > mx){ var c = Math.max(o.lastIndexOf(',', mx), o.lastIndexOf('，', mx), o.lastIndexOf('、', mx)); o = o.slice(0, c >= 10 ? c : mx - 1); cut = true; }
     return o + (cut ? '…' : '');
   };
   /* ★ 技能圓形圖示(老師 12-14「技能圖示完成後，套用到迷宮中，同時也套用到主遊戲的戰鬥畫面右邊的技能欄中」):
@@ -74283,6 +74283,52 @@ window._logExpanded = false;
     try{ ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id); if(!b) return; var t = b.querySelector('.csk-detail-btn-lg'), n = t && t.getAttribute('data-skname'), f = n && W._LX_SK_ICON[n], old = b.querySelector('img.lx-sk-ico');
       if(!f){ if(old) old.remove(); b.classList.remove('lx-has-ico'); return; } if(old && old.getAttribute('data-f') === f) return; if(old) old.remove();
       var im = document.createElement('img'); im.className = 'lx-sk-ico'; im.setAttribute('data-f', f); im.alt = ''; im.draggable = false; im.onerror = function(){ try{ var p = this.parentNode; this.remove(); if(p) p.classList.remove('lx-has-ico'); }catch(_){} }; im.src = 'muzha-test/img/sk_' + f + '.webp'; b.insertBefore(im, b.firstChild); b.classList.add('lx-has-ico'); }); }catch(_){}
+    W._lxSkIconFit();
+    try{ clearTimeout(_icoT); _icoT = setTimeout(W._lxSkIconFit, 260); }catch(_){}   /* 「能量不足」標籤、字型晚一點才到位 ⇒ 稍後再量一次 */
+  };
+  /* ★ 老師 12-15「技能圖示大一點(技能按鍵格子高度的9成高)」:圖示直徑 = 按鈕高度 × 0.9,寫進按鈕的 --lx-ico(CSS 用它決定圖示大小與左邊留白);
+     圖示變大後文字欄變窄,說明改成「照實際寬度量到剛好填滿兩行」(不再固定 22 字,避免第二行只剩一兩個字)。手機橫放(技能一二左右並排)按鈕太窄,維持圖示在名字上方。 */
+  var _icoPhone = null, _icoT = 0;
+  try{ if(D.fonts && D.fonts.ready) D.fonts.ready.then(function(){ try{ W._lxSkIconFit(); }catch(_){} }); }catch(_){}
+  /* 有圖示時招式名不換行(換行會讓按鈕變高→圖示跟著變大→文字欄更窄);放不下就把字縮小,最小 20px */
+  function _nameFit(b, on){
+    try{ var nb = b.querySelector('b'); if(!nb) return;
+      if(!on || D.documentElement.getAttribute('data-lxap') !== '3'){ if(nb.getAttribute('data-lx-nf')){ nb.style.removeProperty('font-size'); nb.style.fontSize = nb.getAttribute('data-lx-nf'); nb.removeAttribute('data-lx-nf'); } return; }
+      if(!nb.getAttribute('data-lx-nf')) nb.setAttribute('data-lx-nf', nb.style.fontSize || '36px');
+      var last = nb.lastElementChild, pr = parseFloat(getComputedStyle(nb).paddingRight) || 0;   /* 用最後一個標籤(等級)的右緣比,避開 padding 造成 scrollWidth 量不準 */
+      for(var f = 28; f >= 20; f -= 2){ nb.style.setProperty('font-size', f + 'px', 'important'); if(last ? (last.offsetLeft + last.offsetWidth <= nb.offsetLeft + nb.clientWidth - pr + 1) : (nb.scrollWidth <= nb.clientWidth + 1)) break; }
+    }catch(_){}
+  }
+  W._lxSkIconFit = function(){
+    try{
+      if(_icoPhone === null){ try{ _icoPhone = W.matchMedia('(orientation:landscape) and (max-height:520px)'); }catch(_){ _icoPhone = { matches:false }; } }
+      var fit = D.documentElement.getAttribute('data-lxfit') || '0';
+      ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id); if(!b || !b.offsetHeight) return;
+        var sp = b.querySelector('b + span.lx-sk-short');
+        if(b.classList.contains('lx-has-ico') && !_icoPhone.matches){
+          for(var k = 0; k < 3; k++){ var d = Math.round(b.offsetHeight * .9), cur = parseFloat(b.style.getPropertyValue('--lx-ico')) || 0; if(Math.abs(cur - d) < 2) break; b.style.setProperty('--lx-ico', d + 'px'); _nameFit(b, true); if(sp) W._lxSkBriefFit(sp, fit); }
+          _nameFit(b, true);
+        } else { if(b.style.getPropertyValue('--lx-ico')) b.style.removeProperty('--lx-ico'); _nameFit(b, false); }
+        if(sp) W._lxSkBriefFit(sp, fit);
+      });
+    }catch(_){}
+  };
+  W._lxSkBriefFit = function(sp, fit){
+    try{
+      var full = sp.getAttribute('data-lx-full'); if(!full || !sp.clientWidth) return;
+      var cs = getComputedStyle(sp), lines = fit === '3' ? 1 : 2, lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+      var key = full.length + '|' + sp.clientWidth + '|' + lines + '|' + cs.fontSize; if(sp.getAttribute('data-lx-bk') === key) return;
+      var st = sp.style, sav = st.cssText, maxH = lh * lines + 3;
+      st.setProperty('display', 'block', 'important'); st.setProperty('-webkit-line-clamp', 'unset', 'important'); st.setProperty('overflow', 'visible', 'important'); st.setProperty('padding-bottom', '0', 'important'); st.setProperty('height', 'auto', 'important');
+      var t = W._lxSkBrief(full, 999), ok = function(x){ sp.textContent = x; return sp.offsetHeight <= maxH; };
+      if(!ok(t)){
+        var base = t.replace(/…$/, ''), lo = 4, hi = base.length - 1;
+        while(lo < hi){ var mid = (lo + hi + 1) >> 1; if(ok(base.slice(0, mid) + '…')) lo = mid; else hi = mid - 1; }
+        var c = Math.max(base.lastIndexOf(',', lo), base.lastIndexOf('，', lo), base.lastIndexOf('、', lo));   /* 逗號就在最後幾個字內 ⇒ 收在逗號,句子比較完整 */
+        t = base.slice(0, (c >= 10 && lo - c <= 5) ? c : lo) + '…';
+      }
+      st.cssText = sav; sp.textContent = t; sp.setAttribute('data-lx-bk', key);
+    }catch(_){}
   };
   W._lxSkShort = function(){
     try{ ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id), sp = b && b.querySelector('b + span'); if(sp && sp.parentNode === b && !sp.classList.contains('lx-sk-short')){ sp.setAttribute('data-lx-full', sp.textContent); sp.textContent = W._lxSkBrief(sp.textContent); sp.classList.add('lx-sk-short'); } }); }catch(_){}
