@@ -157,7 +157,7 @@ body.portrait #rot{display:flex}
         <div class="two"><button class="gem s pur" type="button" data-act="dex">🦸 英雄圖鑑</button><button class="gem s blue fs" type="button" data-act="full" aria-label="全螢幕">⛶<small>全螢幕</small></button></div>
         <div class="two"><button class="gem s grn mp" type="button" id="mpB">🤝 跟朋友連線</button></div>
         <!-- ★ 老師 12-14 體驗版接進主遊戲：從主遊戲的關卡入口開進來時才顯示，按了關掉體驗版回主遊戲(呼叫主遊戲的 _mzClose，不傳任何資料) -->
-        <div class="two" id="backMainW" hidden><button class="gem s blue" type="button" id="backMain">⬅ 回主遊戲</button></div>
+        <div class="two" id="backMainW" style="display:none"><button class="gem s blue" type="button" id="backMain">⬅ 回主遊戲</button></div>
         <button class="gem gold" id="goA" type="button" data-act="start">▶ 開始冒險</button>
       </div>
     </div>
@@ -224,7 +224,7 @@ body.portrait #rot{display:flex}
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start()}
-  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').hidden=false;document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}});
+  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').style.display='';document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}});
     /* ★ 老師 12-14：「點進主遊戲的密林迷宮是直接開啟試玩版的茶館。」從主遊戲入口進來(?from=main)不停在這個首頁，直接開始(第一次仍照原本流程先看開場/教學)。帶房號的邀請連結照舊走連線 */
     if(/[?&]from=main(&|$)/.test(location.search)&&!mpRoom)setTimeout(function(){start()},0)}}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='dex')})});
