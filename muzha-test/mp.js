@@ -519,6 +519,15 @@ function rescApply(v){var S=G.S,p=v.split('/'),a=p[0]?p[0].split(',').map(Number
   else{if(old){var wd=S.team[old.who];if(rescMine&&wd&&!wd.alive)setTimeout(function(){var S2=G.S;if(S2&&S2.team[old.who]&&!S2.team[old.who].alive)G.toast('救援中斷了，要從頭再來',1800)},500)}S.resc=null;rescMine=false}
   if(p[2]){var ts=p[2].split(','),tr=(+ts[0]||0)/10;if(tr>0){if(!(S.tstop>G.time))S.tstopOn=1;S.tstop=G.time+tr}else if(S.tstop>G.time+.25)S.tstop=G.time;S.tstopCd=G.time+(+ts[1]||0)}
   for(s=1;s<=4;s++){var t=S.team[idxOf[s]],n=+w[s-1]||0;if(!t||!t.st)continue;if(n>0){if(t.st.weak)t.st.weak.t=n;else t.st.weak={t:n,max:30}}else if(t.st.weak)delete t.st.weak}}
+/* ===== 光之一擊(老師 12-14 晚)：光球位置、誰在回答、最近一次結果，放進世界封包的 o 段；作答的人用出手訊號 Oq(出了哪一題)／O1、O0(選了哪個、對或錯)回報隊長 ===== */
+G.orbAct=function(k,a,b){pushAct(myChar,'O'+k,(a|0)+1,(b|0)+1)};
+G.orbHum=function(){var r=[],c;for(c=1;c<=4;c++){var s=ctl[c];if(s&&(s===mySeat||on[s]!==0)&&idxOf[c]!=null)r.push(idxOf[c])}return r};
+G.orbOn=function(i){var c=seatAt[i],s=c?ctl[c]:0;return !!(s&&(s===mySeat||on[s]!==0))};
+G.orbName=function(i){var c=seatAt[i],s=c?ctl[c]:0;try{return s?seatName(room,s):''}catch(e){return ''}};
+function orbStr(S){var tt=S.orbS,ob=tt&&tt.orbs&&tt.orbs[0],p=tt&&tt.pick,ls=tt&&tt.last;
+  return 'o'+(ob?Math.round(ob.x)+','+Math.round(ob.y):'')+'/'+(p&&seatAt[p.i]?[seatAt[p.i],p.q,p.si,p.sel,p.res].join(','):'')+'/'+(ls&&seatAt[ls.i]?[ls.n,seatAt[ls.i],ls.ok].join(','):'')}
+function orbApply(v){var p=v.split('/'),a=p[0]?p[0].split(',').map(Number):null,b=p[1]?p[1].split(',').map(Number):null,c=p[2]?p[2].split(',').map(Number):null;
+  G.eng.orbSet(a,b&&idxOf[b[0]]!=null?{i:idxOf[b[0]],q:b[1],si:b[2],sel:b[3],res:b[4]}:null,c&&idxOf[c[1]]!=null?{n:c[0],i:idxOf[c[1]],ok:c[2]}:null)}
 function flushActs(){if(actPending||!actQ.length||actQ[actQ.length-1]===actLastSent)return;var now=performance.now();if(now-actLastAt<90)return;var d=actQ.join(';');actLastSent=actQ[actQ.length-1];actLastAt=now;actPending=true;
   var up={};up['mzRooms/'+slot+'/act/'+mySeat]={d:d,t:N.ts()};cnt('up','出手',d.length+24);N.update(up).then(function(){actPending=false},function(){actPending=false;lat.fail++;actLastSent=''})}
 function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s===mySeat||o.t===actSeen['t'+s]||o.t<gT0)continue;actSeen['t'+s]=o.t;cnt('dn','出手',String(o.d).length+24);
@@ -527,6 +536,7 @@ function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s=
     if(k.charAt(0)==='S'){if(isHost)hostSwitch(s,+k.slice(1));return}
     if(k.charAt(0)==='Q'){if(isHost)hostShop(s,cs,k);return}
     if(k.charAt(0)==='R'){if(isHost)hostResc(s,cs,+k.slice(1));return}
+    if(k.charAt(0)==='O'){if(isHost&&cs>=1&&cs<=4&&ctl[cs]===s)try{G.eng.orbMsg(idxOf[cs],k.slice(1),(+q[3]||0)-1,(+q[4]||0)-1)}catch(e){}return}
     if(!(cs>=1&&cs<=4)||cs===myChar||'a12b'.indexOf(k)<0||k.length!==1)return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
     G.eng.act(idxOf[cs],k,+q[3]||0,+q[4]||0)})}}
 
@@ -549,6 +559,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor(t.en||0)+','+(t.alive?1:0));if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
   if(S.resc&&S.resc._net){if(now<S.resc._net){var rb=S.team[S.resc.by];if(rb&&rb.ps){S.resc.x=rb.ps.x;S.resc.y=rb.ps.y}}else delete S.resc._net}
   sec('u',rescStr(S),1000);
+  if(S.orbS)sec('o',orbStr(S),1000);
   if(S.tl!=null)sec('k','k'+Math.ceil(S.tl/5)*5,8000);
   var B=S.bt;sec('b',B&&B.rc?'b'+[B.rc.x0,B.rc.y0,B.rc.x1,B.rc.y1,B.boss?1:0,Math.round((B.gp||B).x),Math.round((B.gp||B).y)].join(','):'b',2000);
   var rel={},ro=[],dy=[];S.ens.forEach(function(e){if(e.hp<=0||e.hidden||e.hidden2)return;var inB=B&&B.ens.indexOf(e)>=0,nr=inB;if(!nr)for(i=0;i<ps.length;i++)if(ps[i]&&Math.abs(ps[i].x-e.x)<760&&Math.abs(ps[i].y-e.y)<560){nr=true;break}if(!nr)return;
@@ -590,6 +601,7 @@ function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t
   d.split('\n').forEach(function(sec){var k=sec.charAt(0),v=sec.slice(1),i;
     if(k==='m'){mApply(v);return}
     if(k==='u'){try{rescApply(v)}catch(e){}return}
+    if(k==='o'){try{orbApply(v)}catch(e){}return}
     if(k==='c'){var pp=v.split('/'),ch=false;for(i=1;i<=4;i++){var n=+pp[0].charAt(i-1)||0;if(ctl[i]!==n){ctl[i]=n;ch=true}
         var o=pp[1]?+pp[1].charAt(i-1):1;if(o!==on[i]){on[i]=o;if(i!==mySeat&&hum[i-1])G.toast(seatName(room,i)+(o?' 回來了':' 斷線了，角色先交給電腦'),2600)}}
       var hh=+pp[2]||0;if(hh&&!hostHidden)G.toast('隊長把畫面切到背景了：怪物照常行動，但可能比較不順',3600);hostHidden=hh;if(ch||ghost)applyCtl()}

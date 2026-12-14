@@ -3380,10 +3380,10 @@ function qAns(t,why){return '<div class="qans">✅ 正確答案：'+esc(t)+(why?
 function qLock(id){const k=$(id);if(!k)return;const t=k.textContent;let n=2;k.disabled=true;k.style.opacity='.55';k.textContent=t+'（'+n+'）';const iv=setInterval(()=>{if(!document.body.contains(k)){clearInterval(iv);return}n--;if(n<=0){clearInterval(iv);k.disabled=false;k.style.opacity='';k.textContent=t}else k.textContent=t+'（'+n+'）'},800)}
 function qSnd(){advSfx('sfx-quiz-correct',.7);advSfx('sfx-reward-energy',.55,350);if(blessing.quizHeal)advSfx('sfx-heal',.5,500)}
 function quiz(n,title,rar,cb){let k=0;S0.qAll;
- function ask(){const q=nextQ(rar===0,quiz.hard);const opts=q[1].map((s,i)=>({s,i})).sort(()=>Math.random()-.5);
+ function ask(){const q=nextQ(rar===0,quiz.hard);try{quiz.onAsk&&quiz.onAsk(q)}catch(e){}const opts=q[1].map((s,i)=>({s,i})).sort(()=>Math.random()-.5);
   advSfx('sfx-gentle',.45);showModal(`<h2>${title}</h2><p>${n>1?`第 ${k+1}／${n} 題（要連續答對）`:(quiz.hint||'答對就打開')}　<span style="color:#668;font-size:13px">科目：${curSub()}${planted?'（種子鎖定）':''}</span></p><div class="q">${esc(q[0])}</div><div class="ch">${opts.map(o=>`<button data-i="${o.i}">${esc(o.s)}</button>`).join('')}</div>${S0.inv.hint?`<div class="row"><button class="mb" id="qHint">💡 用提示卡（剩 ${S0.inv.hint}）</button></div>`:''}<p id="qres"></p>`,false);if(quiz.star)kStarUi(k,n);
   if($('qHint'))$('qHint').onclick=()=>{const w=[...$('mbox').querySelectorAll('.ch button')].filter(x=>+x.dataset.i!==q[2]&&!x.disabled);if(!w.length||!S0.inv.hint)return;S0.inv.hint--;const x=w[Math.floor(Math.random()*w.length)];x.disabled=true;x.style.opacity='.3';x.style.textDecoration='line-through';$('qHint').remove();advSfx('sfx-gentle',.5)};
-  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];S0.qAll++;mzRec(q,ok);$('mbox').querySelectorAll('.ch button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])qMark(x,1,ok?'✔ 答對':'✔ 正確答案')});if($('qHint'))$('qHint').remove();qStamp(ok);
+  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];try{quiz.onPick&&quiz.onPick(q,ok,+b.dataset.i)}catch(e){}S0.qAll++;mzRec(q,ok);$('mbox').querySelectorAll('.ch button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])qMark(x,1,ok?'✔ 答對':'✔ 正確答案')});if($('qHint'))$('qHint').remove();qStamp(ok);
    qStreak(ok);if(ok&&quiz.star)kStarUi(k+1,n,1);if(ok){if(quiz.star){kStarSnd(k+1);advSfx('sfx-reward-energy',.4,350)}else qSnd();S0.qOk++;S0.en=Math.min(10,S0.en+2*blessing.enMul);if(blessing.quizHeal)S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*blessing.quizHeal,1)});k++;
     if(k>=n){$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 答對了！能量 +2</span>';setTimeout(()=>{closeModal();cb(true)},1050)}else{$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 答對了！下一題…</span>';setTimeout(ask,1050)}}
    else{advSfx('sfx-quiz-wrong',.7);qMark(b,0);$('qres').innerHTML=qAns(q[1][q[2]])+'<span class="ng">答錯了。</span>'+(quiz.wrongTxt||'鎖住 5 秒後再換一題試試。')+'<div class="row"><button class="mb pri" id="qok">知道了</button></div>';$('qok').onclick=()=>{closeModal();cb(false)};qLock('qok');try{$('qres').scrollIntoView({block:'nearest'})}catch(e){}}})}
@@ -4407,7 +4407,7 @@ function mzPfRec(gap,js){if(document.hidden||gap>4000)return;mzPfN++;if(gap>mzPf
  if(mzPfN%30===0){mzPfEl.textContent='效能記錄中 最長卡 '+mzPfMax+'ms・'+mzPfL.length+' 筆(點我複製)';if(mzPfSv){mzPfSv=0;try{localStorage.setItem('mzPerfLog',JSON.stringify(mzPfL))}catch(e){}}}}
 function step(now){if(MZPF&&S0&&L){const g=now-last,t0=performance.now();step0(now);mzPfRec(g,performance.now()-t0);return}step0(now)}
 function step0(now){requestAnimationFrame(step);if(S0&&L)mzqTick(now-last);let dt=Math.min(.05,(now-last)/1000);last=now;try{bgmTick()}catch(e){}if(!S0||!L)return;
- DTL=dt;try{if(!paused||mpRun()){   /* ★ 連線 B-3：連線局開視窗(背包、暫停、答題)時世界照常進行，只是自己的角色不動；不然隊長一開視窗大家的怪都停 */if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else{if(hitStop>0){hitStop-=dt;dt*=.15}update(dt)}}}catch(e){_mzErr('update',e)}
+ DTL=dt;try{if(orbFz()){mpRun();try{window.__mzMP.tick&&window.__mzMP.tick(dt)}catch(e){console.error(e)}orbFzTick()}else if(!paused||mpRun()){   /* ★ 連線 B-3：連線局開視窗(背包、暫停、答題)時世界照常進行，只是自己的角色不動；不然隊長一開視窗大家的怪都停 */if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else{if(hitStop>0){hitStop-=dt;dt*=.15}update(dt)}}}catch(e){_mzErr('update',e)}
  if(S0&&S0.tut)try{tutPtrUpd()}catch(_){}   /* 教學游標每一格畫面都跟著鏡頭更新(開場演出鏡頭在移動時也要跟上) */
  try{draw()}catch(e){OVQ=null;_mzErr('draw',e);try{ctx.reset?ctx.reset():ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}catch(_){}}
  try{WFX.forEach(wfxPos);if(window._mzStepOn)stepTick();   /* ★ 12-10 老師：走路腳步聲不自然，先移除(要再開：window._mzStepOn=1) */hudT-=dt;if(hudT<=0){hudT=.1;hud()}miniT-=dt;if(miniT<=0){miniT=.25;drawMini()}}catch(e){_mzErr('hud',e)}}
@@ -5829,14 +5829,56 @@ function tutMimPrize(e){const ok=e.mimRes>1;S0.tut.mim=1;addTxt(e.x,e.y-70,ok?'�
    只有玩家操作的英雄碰得到(電腦隊友不會吃)；答對＝BOSS 扣最大血量 ORB_DMG(獨立來源，不受技能上限、知識戰無敵影響)；答錯＝全隊各扣最大 HP 的 ORB_HURT、最低留 1(不會倒下)。
    教學關為了教學節奏，出現間隔用 ORB_GAP_TUT(比較快)、沒人吃 ORB_LIFE_TUT 秒後消失；其餘同上。數字都放在下面這一行，要調只改這裡。 */
 const ORB_GAP=30,ORB_MAX=1,ORB_DMG=.10,ORB_HURT=.15,ORB_LIFE=0,ORB_FIRST=30,ORB_GAP_TUT=5,ORB_LIFE_TUT=12;
+/* ===== ★ 12-14 晚 老師：光之一擊多人連線 —「任何人吃到就會暫停開啟答題視窗，吃的人回答，答對傷害boss、答錯傷害全隊15%hp」=====
+   全部由隊長那台判定：光球只在隊長那台產生，位置放進世界封包的 o 段，每台照著畫；隊長那台判斷「哪一位真人操控的角色碰到」(電腦隊友不會吃)。
+   碰到 ⇒ S0.orbS.pick 有值 ⇒ 每一台都整個停住(orbFz：BOSS、小怪、倒數計時、所有玩家都不動，只有連線訊號照常)；
+   吃到的那一台跳出題目作答，把「出了哪一題、選了哪個、對或錯」送給隊長；其他人看到「○○ 正在回答」和同一題、選了什麼、結果。
+   隊長收到結果 ⇒ 答對 BOSS 扣 ORB_DMG、答錯全隊扣 ORB_HURT(最低留 1)，結果多停 ORB_RES_T 秒給大家看，然後一起恢復。
+   保底(老師還沒回覆，先照「視為取消」)：作答的人斷線、或超過 ORB_ANS_T 秒沒答 ⇒ 取消，不傷 BOSS；ORB_TMO_HURT 改成 1 就變成「當作答錯扣血」。 */
+const ORB_ANS_T=25,ORB_RES_T=1.8,ORB_RES_T_NG=3.2,ORB_TMO_HURT=0;
+function orbFz(){return !!(S0&&S0.mp&&S0.orbS&&S0.orbS.pick&&!S0.mpOver&&!S0.dead&&!S0.won)}
+function orbMpWho(o){const M=window.__mzMP,hs=(M&&M.orbHum&&M.orbHum())||[S0.ai];for(const i of hs){const t=S0.team[i];if(!t||!t.alive)continue;const q=i===S0.ai?S0:t.ps;if(q&&dist(q.x,q.y,o.x,o.y)<40)return i}return -1}
+function orbMpPick(i){const tt=S0.orbS;tt.pick={i,at:performance.now(),q:-1,si:-1,sel:-1,res:-1,end:0};const q=i===S0.ai?S0:S0.team[i].ps;if(q)fx({k:'ring',x:q.x,y:q.y-30,r:70,c:'#ffe066'});if(i===S0.ai){tt.pick.mine=1;orbAskMe()}orbWatchUpd()}
+function orbAskEnd(){quiz.hint='';quiz.wrongTxt='';quiz.onAsk=null;quiz.onPick=null;if(S0&&S0.orbS)S0.orbS.asking=0}
+function orbAskMe(){const tt=S0.orbS;if(tt.asking)return;tt.asking=1;quiz.hint='答對才會發動「光之一擊」打 BOSS！答錯全隊會受傷（大家都在等你）';quiz.wrongTxt='光之一擊沒有發動，全隊各受到 '+Math.round(ORB_HURT*100)+'% 的傷害（不會倒下）。';
+ quiz.onAsk=q=>{const ks=Object.keys(QDB),sub=QDB[curSub()]?curSub():'自然';orbSend('q',QDB[sub].indexOf(q),ks.indexOf(sub))};quiz.onPick=(q,ok,sel)=>{orbSend(ok?'1':'0',sel,0)};
+ quiz(1,'✨ 光之一擊：答對才會發動！',1,()=>{orbAskEnd()})}
+function orbSend(k,a,b){if(S0.mp===1){const p=S0.orbS.pick;orbHostMsg(p?p.i:-1,k,a,b)}else{try{window.__mzMP.orbAct(k,a,b)}catch(e){}const p=S0.orbS.pick;if(p){if(k==='q'){p.q=a;p.si=b}else{p.sel=a}}}}
+function orbName(i){let n='';try{n=window.__mzMP.orbName(i)||''}catch(e){}const t=S0.team[i];return n||(t&&t.d&&t.d.n)||'隊友'}
+function orbToast(ls){const nm=orbName(ls.i);if(ls.ok===1)toast('✨ '+nm+' 答對了！光之一擊！BOSS 受到 '+Math.round(ORB_DMG*100)+'% 傷害！',2400);else if(ls.ok===0)toast('✖ '+nm+' 答錯了…光之一擊沒有發動，全隊受到 '+Math.round(ORB_HURT*100)+'% 傷害！',2600);else toast('✨ 光之一擊取消了（'+nm+' 沒有作答），沒有人受傷',2600)}
+function orbHit(ok){const e=S0.boss;if(ok){if(!e||e.hp<=0)return;const d=Math.round(e.mh*ORB_DMG);try{advSfx('sfx-level-up',.6,250)}catch(_){}fx({k:'ring',x:e.x,y:e.y-40,r:150,c:'#fff3a0'});shake=10;dmgEnemy(e,d,{fixed:1,orb:1})}
+ else{S0.team.forEach((t,ix)=>{if(!t.alive||t.hp<=0)return;const d=Math.min(Math.round(t.mh*ORB_HURT),Math.max(0,Math.ceil(t.hp)-1));t.hp=Math.max(1,t.hp-d);if(ix===S0.ai)addTxt(S0.x,S0.y-70,'-'+d,'#ff5a4a',1);else if(t.ps)addTxt(t.ps.x,t.ps.y-60,'-'+d,'#ff5a4a')});shake=14;fx({k:'ring',x:S0.x,y:S0.y-30,r:120,c:'#ff5a4a'})}}
+function orbLast(i,ok){const tt=S0.orbS;tt.last={n:((tt.last&&tt.last.n)|0)+1,i,ok};tt.lastN=tt.last.n;orbToast(tt.last)}
+/* 隊長那台：收到作答的人送來的「出了哪一題／選了哪個、對或錯」 */
+function orbHostMsg(i,k,a,b){const tt=S0.orbS,p=tt&&tt.pick;if(S0.mp!==1||!p||p.i!==i||p.res>=0)return;if(k==='q'){p.q=a;p.si=b}else if(k==='1'||k==='0'){p.sel=a;p.res=k==='1'?1:0;p.end=performance.now()+(p.res?ORB_RES_T:ORB_RES_T_NG)*1000;orbHit(p.res===1);orbLast(i,p.res)}orbWatchUpd()}
+/* 停住的期間每一格畫面跑這個(世界不跑)：隊長那台負責放行、逾時與斷線保底 */
+function orbFzTick(){const tt=S0.orbS,p=tt.pick,now=performance.now();if(S0.mp===1&&p){let on=1;try{on=window.__mzMP.orbOn(p.i)?1:0}catch(e){}
+  if(p.res>=0){if(now>p.end){tt.pick=null;tt.ot=ORB_GAP}}
+  else if(!on||now-p.at>ORB_ANS_T*1000){if(ORB_TMO_HURT){orbHit(false);orbLast(p.i,0)}else orbLast(p.i,-1);tt.pick=null;tt.ot=ORB_GAP;if(p.i===S0.ai&&tt.asking){try{closeModal()}catch(e){}orbAskEnd()}}}
+ orbWatchUpd()}
+/* 其他人看的小視窗：誰在回答、題目、選了哪個、結果(不能按)。放在畫面上方中間，世界停住時才出現 */
+function orbWatchUpd(){const tt=S0&&S0.orbS,p=tt&&tt.pick;let el=$('orbW');if(!p||(p.i===S0.ai&&tt.asking)||!S0.mp){if(el&&el.style.display!=='none'){el.style.display='none';el._sig=''}return}
+ if(!el){el=document.createElement('div');el.id='orbW';el.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:99970;width:min(560px,86vw);box-sizing:border-box;padding:12px 16px;border-radius:16px;border:3px solid #e0a100;background:rgba(255,250,225,.97);color:#2a2140;font:700 16px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 22px rgba(0,0,0,.35)';document.body.appendChild(el)}
+ const left=Math.max(0,Math.ceil(ORB_ANS_T-(performance.now()-p.at)/1000)),sig=[p.i,p.q,p.si,p.sel,p.res,p.res<0?left:0].join(',');if(el._sig===sig&&el.style.display!=='none')return;el._sig=sig;el.style.display='block';
+ let h='<div style="font-size:1.1em">✨ 光之一擊｜<b>'+esc(orbName(p.i))+'</b> 正在回答（大家先暫停）'+(p.res<0?'　<span style="color:#a05a00">'+left+' 秒</span>':'')+'</div>';
+ try{const pool=QDB[Object.keys(QDB)[p.si]],q=pool&&pool[p.q];if(q){h+='<div style="margin:6px 0;font-size:1.05em">'+esc(q[0])+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+q[1].map((t,ix)=>{const sel=ix===p.sel,cor=p.res>=0&&ix===q[2];return '<span style="padding:5px 8px;border-radius:10px;border:2px solid '+(cor?'#1f9d4d':sel?'#d33':'#c9b27a')+';background:'+(cor?'#dff7e4':sel?'#ffe1e1':'#fff')+'">'+(cor?'✔ ':sel?(p.res===1?'✔ ':'✖ '):'')+esc(t)+'</span>'}).join('')+'</div>'}}catch(e){}
+ if(p.res===1)h+='<div style="margin-top:6px;color:#1f7a3d;font-size:1.1em">⭕ 答對了！光之一擊發動！</div>';else if(p.res===0)h+='<div style="margin-top:6px;color:#c22;font-size:1.1em">✖ 答錯了…全隊受到 '+Math.round(ORB_HURT*100)+'% 傷害</div>';
+ el.innerHTML=h}
+/* 隊友那台：照隊長送來的 o 段更新(光球位置、誰在回答、最近一次結果) */
+function orbNetSet(ob,pk,ls){const tt=S0.orbS||(S0.orbS={orbs:[],ot:ORB_FIRST});tt.orbs=ob?[{x:ob[0],y:ob[1],t:1}]:[];const old=tt.pick;
+ if(pk&&pk.i>=0){if(!old||old.i!==pk.i)tt.pick={i:pk.i,at:performance.now(),q:-1,si:-1,sel:-1,res:-1,end:0};const p=tt.pick;if(!(p.mine&&pk.res<0)){p.q=pk.q;p.si=pk.si;p.sel=pk.sel}if(pk.res>=0&&p.res<0)p.end=performance.now()+(pk.res?ORB_RES_T:ORB_RES_T_NG)*1000;p.res=pk.res;
+  if(pk.i===S0.ai&&!p.mine&&pk.res<0){p.mine=1;orbAskMe()}}
+ else if(old){tt.pick=null;if(tt.asking&&ls&&ls.ok<0){try{closeModal()}catch(e){}orbAskEnd()}}
+ if(ls){if(tt.lastN===undefined)tt.lastN=ls.n;else if(ls.n!==tt.lastN){tt.lastN=ls.n;tt.last=ls;orbToast(ls)}else tt.last=ls}orbWatchUpd()}
 function orbSt(){return S0.tut||(S0.orbS||(S0.orbS={orbs:[],ot:ORB_FIRST}))}
 /* 一般迷宮：BOSS 戰進行中才跑；不在 BOSS 戰(還沒開打、打完、滅團退回)就把場上的光球收掉、重新倒數 */
-function orbRun(dt){if(S0.tut||S0.mp)return;const on=S0.boss&&S0.boss.hp>0&&!S0.bossDone&&S0.bt&&S0.bt.boss&&!S0.dead;if(!on){if(S0.orbS&&(S0.orbS.orbs.length||S0.orbS.ot!==ORB_FIRST)){S0.orbS.orbs.length=0;S0.orbS.ot=ORB_FIRST;S0.orbS.orbQ=0}return}orbTick(dt)}
+function orbRun(dt){if(S0.tut||S0.mp===2)return;const on=S0.boss&&S0.boss.hp>0&&!S0.bossDone&&S0.bt&&S0.bt.boss&&!S0.dead;if(!on){if(S0.orbS&&(S0.orbS.orbs.length||S0.orbS.ot!==ORB_FIRST)){S0.orbS.orbs.length=0;S0.orbS.ot=ORB_FIRST;S0.orbS.orbQ=0}return}orbTick(dt)}
 const ORB_IM=new Image();ORB_IM.src='../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp';
 function orbTick(dt){const tt=orbSt(),b=L.boss,e=S0.boss,tu=!!S0.tut,B=S0.bt;if(tt.orbs.length<ORB_MAX&&!tt.orbQ)tt.ot-=dt;
  if(tt.ot<=0&&tt.orbs.length<ORB_MAX){tt.ot=tu?ORB_GAP_TUT:ORB_GAP;const big=!tu&&B&&B.r>0,cx=big?B.x:(b.rx*CW+6)*T+T/2,cy=big?B.y:(b.ry*CH+5)*T+T/2,sw=big?Math.min(B.r*1.5,10*T):8*T,sh=big?Math.min(B.r*1.2,8*T):6*T;let x=cx,y=cy,got=0;for(let k=0;k<40;k++){const xx=cx+(Math.random()-.5)*sw,yy=cy+(Math.random()-.5)*sh,ti=L.t[Math.floor(yy/T)*WW+Math.floor(xx/T)];if((ti===G||ti===P_)&&dist(xx,yy,e.x,e.y)>90&&(!MZTEST||(!blockedP(xx,yy,0)&&mzWalkTo(S0.x,S0.y,xx,yy)))){x=xx;y=yy;got=1;break}}if(MZTEST&&!got&&(blockedP(x,y,0)||!mzWalkTo(S0.x,S0.y,x,y)||dist(x,y,e.x,e.y)<=90)){x=S0.x+(S0.face>0?70:-70);y=S0.y;if(blockedP(x,y,0)){x=S0.x;y=S0.y+50}}
   tt.orbs.push({x,y,t:0});fx({k:'ring',x,y:y-24,r:40,c:'#fff3a0'});if(!tt.orbTold){tt.orbTold=1;toast('✨ 光球出現了！跑過去碰它，答對就能發動光之一擊！',2200)}}
  {const life=tu?ORB_LIFE_TUT:ORB_LIFE;for(let i=tt.orbs.length-1;i>=0;i--){const o=tt.orbs[i];o.t+=dt;if(life>0&&o.t>life){tt.orbs.splice(i,1);continue}
+  if(S0.mp){if(!tt.pick){const w=orbMpWho(o);if(w>=0){tt.orbs.splice(i,1);orbMpPick(w)}}continue}
   if(!tt.orbQ&&dist(S0.x,S0.y,o.x,o.y)<40){tt.orbs.splice(i,1);tt.orbQ=1;fx({k:'ring',x:S0.x,y:S0.y-30,r:70,c:'#ffe066'});quiz.hint='答對才會發動「光之一擊」打 BOSS！答錯全隊會受傷';quiz.wrongTxt='光之一擊沒有發動，全隊各受到 '+Math.round(ORB_HURT*100)+'% 的傷害（不會倒下）。';
    quiz(1,'✨ 光之一擊：答對才會發動！',1,ok=>{quiz.hint='';quiz.wrongTxt='';tt.orbQ=0;tt.ot=Math.max(tt.ot,2);if(!S0||!S0.boss||S0.boss.hp<=0)return;const e=S0.boss;
     if(ok){const d=Math.round(e.mh*ORB_DMG);advSfx('sfx-level-up',.6,250);fx({k:'ring',x:e.x,y:e.y-40,r:150,c:'#fff3a0'});hitStop=.12;shake=10;toast('✨ 答對了！光之一擊！'+((e.d&&e.d.n)||'BOSS')+'受到 '+d+' 點傷害！',2000);dmgEnemy(e,d,{fixed:1,orb:1})}
@@ -6097,6 +6139,7 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
     if(gp&&!btIn(S0.bt,S0.x,S0.y,0)){S0.x=gp.x;S0.y=gp.y;S0.gh=hAt(S0.x,S0.y-4);S0.air=0;S0.z=0;S0.roll=0;toast('隊友開打了！把你拉到戰鬥的房間',2200)}}
    S0.bt.rc=rc;S0.bt.ens=S0.ens.filter(e=>e.hp>0)},
   btEnd(){if(!S0.bt)return;S0.bt=null;S0.tele.length=0;S0.proj=S0.proj.filter(p=>p.own==='p');btClean();S0.oocT=time+3},
+  orbSet(ob,pk,ls){orbNetSet(ob,pk,ls)},orbMsg(i,k,a,b){orbHostMsg(i,k,a,b)},
   tele(o){o.t=0;S0.tele.push(o)},
   act(idx,k,dx,dy){const M=window.__mzMP;M._r=1;try{withActor(idx,()=>{M._aim=(dx||dy)?{x:S0.x+dx,y:S0.y+dy}:null;if(k==='a')doAttack();else if(k==='1')useSkill('s1');else if(k==='2')useSkill('s2');else if(k==='b')useBurst()})}catch(err){console.error(err)}finally{M._r=0;M._aim=null}},
   sw(idx){switchTo(idx,true)},txt(x,y,s,c,big){addTxt(x,y,s,c,big)},hud(){try{buildTeamHud()}catch(err){}},
