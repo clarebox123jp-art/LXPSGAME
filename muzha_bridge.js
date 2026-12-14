@@ -25,7 +25,15 @@
   //   但這裡所有發東西的函式(入帳、種子、每日委託、教學幻境種子、扣種子、開局號碼)一律不做事；冒險關卡也不掉種子、超商不賣種子(仍看 _mzOpenForMe)。
   W._muzhaTrial = false;
   W._mzTrialOnly = function(){ return !W._mzIsGM() && W._muzhaOpen !== true && W._muzhaTrial === true; };
-  W._mzCanEnter = function(){ return W._mzOpenForMe() || W._mzTrialOnly(); };
+  // ★ 老師 12-14：「現在先把試玩關做到正式版主遊戲的關卡入口內。開放讓玩家體驗遊玩。目前體驗版先完全不發獎勵。」
+  //   「體驗版」＝獨立試玩版 muzha-test/ 那一套(同一份檔案，不另外複製，之後修正兩邊自動同步)。
+  //   ● 預設開放；GM 可在後台關掉(雲端 gameConfig/stageGates.muzhaTestOff === true 才關)。關卡閘門還沒讀到之前先不顯示(_muzhaTestKnown)。
+  //   ● 體驗版完全不經過下面的 _mzBridge：muzha-test 的遊戲頁在自己的首頁框架裡，上一層不是主遊戲，拿不到 _mzBridge，
+  //     所以入帳、種子、每日委託、答題紀錄…一個都呼叫不到；存檔只放在這台裝置的 mzT_ 開頭鍵，不寫玩家雲端存檔。
+  W._muzhaTestOff = false; W._muzhaTestKnown = false;
+  W._mzTestOn = function(){ return W._muzhaTestKnown === true && W._muzhaTestOff !== true; };
+  W._mzHasOfficial = function(){ return W._mzOpenForMe() || W._mzTrialOnly(); };
+  W._mzCanEnter = function(){ return W._mzHasOfficial() || W._mzTestOn(); };
   W._mzRefreshEntry = function(){
     try{
       var b = document.getElementById('adv-muzha-btn'); if(!b) return;
@@ -35,14 +43,16 @@
       if(t){
         var gmTest = on && W._muzhaOpen !== true && !trial;
         var tx = trial ? '🧪 試玩體驗版・獎勵不發放' : (W._mzIsGM() && W._muzhaTrial === true && W._muzhaOpen !== true ? '🧪 學生試玩體驗中' : '🔧 GM 測試中');
+        var testOnly = on && W._mzTestOn();   // ★ 12-14 體驗版入口開著：點進去一律是試玩版
+        if(testOnly) tx = '🧪 體驗版・不發獎勵';
         if(t.textContent !== tx) t.textContent = tx;
-        t.style.display = (gmTest || trial) ? '' : 'none';
+        t.style.display = (gmTest || trial || testOnly) ? '' : 'none';
       }
       // ★ v5.605.0 有沒結束的探險(迷宮每 8 秒存在這台裝置)→ 入口顯示「⏸ 未完成・探索度 xx%」
       var sv = null;
       try{ sv = JSON.parse(localStorage.getItem('mzsave_' + (W._gUserId || 'guest')) || 'null'); }catch(_){}
       var rt = document.getElementById('adv-muzha-resume');
-      if(sv && sv.seed && on){
+      if(sv && sv.seed && on && !W._mzTestOn()){   // ★ 12-14 體驗版入口開著時不顯示舊迷宮的「未完成的探險」
         if(!rt){ rt = document.createElement('span'); rt.id = 'adv-muzha-resume';
           rt.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 10px;border-radius:999px;background:rgba(255,200,60,0.92);color:#3a2400;font-size:clamp(11px,1.2vw,15px);font-weight:900;white-space:nowrap;vertical-align:middle;animation:pulse 1.6s infinite;';
           b.appendChild(rt); }
@@ -53,6 +63,44 @@
     }catch(_){}
   };
   setInterval(W._mzRefreshEntry, 1500);
+  // ★ 12-14 GM 寫「體驗版入口」開關(只寫 muzhaTestOff,merge;true=關掉)→ Promise<bool>
+  W._fbSetMuzhaTestOff = function(off){
+    return new Promise(function(resolve){
+      try{
+        var F = W._fbFns;
+        if(!(F && F.setDoc && F.doc && W._fbDb) || !W._mzIsGM()){ resolve(false); return; }
+        F.setDoc(F.doc(W._fbDb, 'gameConfig', 'stageGates'), { muzhaTestOff: !!off, muzhaTestAt: Date.now() }, { merge: true })
+          .then(function(){ W._muzhaTestOff = !!off; W._muzhaTestKnown = true; W._mzRefreshEntry(); resolve(true); })
+          .catch(function(){ resolve(false); });
+      }catch(_){ resolve(false); }
+    });
+  };
+  // ★ 12-14 老師：「主遊戲也連接試玩版的gm選單。」只有 GM 能開；那一頁自己還會用雲端 mzAdmins 再檢查一次
+  W._mzTestGm = function(){ try{ if(!W._mzIsGM()) return false; W.open('muzha-test/gm.html', '_blank'); return true; }catch(_){ return false; } };
+  // ★ 12-14 開體驗版(muzha-test 首頁，同一份檔案)。進去前先說明「完全不發獎勵」
+  W._mzTestOpen = function(){
+    try{
+      if(!W._mzTestOn()) return;
+      if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }
+      if(document.getElementById('mz-overlay')) return;
+      var go = function(ok){
+        if(!ok || document.getElementById('mz-overlay')) return;
+        try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.6); }catch(_){}
+        try{ if(typeof bgmStop === 'function') bgmStop(); }catch(_){}
+        var ov = document.createElement('div'); ov.id = 'mz-overlay'; ov.setAttribute('data-mz', 'test');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:#0d1a12;';
+        var fr = document.createElement('iframe'); fr.id = 'mz-frame'; fr.setAttribute('allow', 'autoplay; fullscreen');
+        fr.style.cssText = 'border:0;width:100%;height:100%;display:block;';
+        fr.src = 'muzha-test/index.html?from=main&v=' + MZ_VER;
+        ov.appendChild(fr); document.body.appendChild(ov);
+        try{ fr.focus(); }catch(_){}
+      };
+      // ★ 12-14 總部：從主遊戲進來只跳這一則(試玩版自己的「測試版說明」這時不再跳)。老師原話補充的那句和試玩版說明文字一致
+      var msg = '🧪 木柵秘林迷宮【體驗版・不發獎勵】\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。\n在體驗版裡拿到的任何東西（知識幣、裝備、道具、英雄…）都「不會」發放到你的帳號，也不會動到你原本的存檔；體驗版的進度只存在這台裝置上。\n\n🦸 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
+      try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
+      go(W.confirm(msg));
+    }catch(e){ console.warn('[木柵秘林] 體驗版開啟失敗', e); }
+  };
   // ★ 12-09 GM 寫「試玩體驗版」開關(只寫 muzhaTrial,merge)→ Promise<bool>
   W._fbSetMuzhaTrial = function(on){
     return new Promise(function(resolve){
@@ -452,15 +500,20 @@
   };
 
   // ── 開啟/關閉迷宮畫面 ──
-  W._mzOpen = function(){
+  W._mzOpen = function(which){
     try{
+      // ★ 老師 12-14：「點進主遊戲的密林迷宮是直接開啟試玩版的茶館。原本就還沒開放沒有存檔問題。」
+      //   老師 12-14 再補：「正式版主遊戲點了迷宮關卡也是先進迷宮專門的首頁。」→ 開的是 muzha-test 首頁，不直接跳進茶館。
+      //   體驗版入口開著(預設)時，所有人(含 GM)點入口都直接開試玩版；GM 在後台把體驗版入口關掉，才回到原本的迷宮(舊 muzha/ 檔案保留不刪)。
+      if(which !== 'official' && W._mzTestOn()){ W._mzTestOpen(); return; }
+      if(which === 'official' && !W._mzHasOfficial()) return;
       if(!W._mzCanEnter()){ _showInGameToast('🌲 木柵秘林迷宮還在準備中,敬請期待!', '#ffaa44', 3000); return; }
       if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }
       if(document.getElementById('mz-overlay')) return;
       // ★ 12-09 試玩體驗版：進去前先告訴學生「拿到的獎勵都不會發放」，按「我知道了」才進入
       if(W._mzTrialOnly() && !W._mzTrialOk){
         var msg = '🧪 木柵秘林迷宮【試玩體驗版】\n\n這是先給大家體驗的版本，在迷宮裡拿到的任何獎勵（知識幣、經驗書、技能書、裝備、秘林種子、每日委託…）都「不會」發放到你的帳號喔！\n\n只是先玩玩看、熟悉操作。準備好了就出發吧！';
-        var go = function(ok){ if(!ok) return; W._mzTrialOk = true; W._mzOpen(); setTimeout(function(){ W._mzTrialOk = false; }, 1500); };
+        var go = function(ok){ if(!ok) return; W._mzTrialOk = true; W._mzOpen('official'); setTimeout(function(){ W._mzTrialOk = false; }, 1500); };
         try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
         go(W.confirm(msg)); return;
       }
