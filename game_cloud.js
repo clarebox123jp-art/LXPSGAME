@@ -284,7 +284,7 @@
    *   ・verdict 自動判斷:polluted 汙染(已隔離等老師判斷)/ suspect 疑似 / blocked 已擋下(資料沒有寫進去,只需知道)
    *   ・學生畫面不出現「汙染」字眼;GM 帳號自己的頁面不發(GM 端每日比對另走 _lxpsPolAlertGM)。
    * ══════════════════════════════════════════════════════════════════════════ */
-  var _POL_WIN = 10 * 60 * 1000, _polInflight = {};
+  var _POL_WIN = 10 * 60 * 1000, _polInflight = {}, _polMemLast = {};
   window._LXPS_POL_TXT = {
     'acct-switch': '換帳號時,頁面上還留著前一位同學的資料(已擋下、整頁重新載入)',
     'tab-switch': '另一個分頁換了帳號,這一頁還開著前一位的資料(已停止存檔、重新載入)',
@@ -369,7 +369,14 @@
           var q2 = _polLs('lxps_pol_q'); if(Array.isArray(q2)) _polSet('lxps_pol_q', q2.filter(function(y){ return !(y && y.id === x.id); }));
         };
         ps.push(window._lxpsPolSend(x.id, x.d).then(done, function(e){
-          if(e && e.code === 'permission-denied'){ if(x.tr > 1) done(); else return _polFallback(x).then(done, function(){ delete _polInflight[x.id]; }); }
+          if(e && e.code === 'permission-denied'){
+            if(x.tr > 1){ done(); return; }
+            /* ★ 12-14 洗版修正:文件編號改成「帳號＋原因＋10 分鐘時段」後,同一時段再送一次會撞到已存在的那一筆(學生不能覆寫 ⇒ 被拒)。
+               先試「次數 +1」:成功 = 那一筆已經在雲端 ⇒ 併進去就好,不另開新的;失敗 = 真的是規則還沒貼(整個集合寫不進)⇒ 照舊改送回報信箱。 */
+            return Promise.resolve().then(function(){ return window._lxpsPolBump(x.id); }).then(done, function(){
+              return _polFallback(x).then(done, function(){ delete _polInflight[x.id]; });
+            });
+          }
           else delete _polInflight[x.id];
         }));
       });
@@ -384,13 +391,23 @@
       var me = _polMe(); if(!me) return false;
       info = info || {};
       try{ if(typeof window._lxpsDevAlNote === 'function') window._lxpsDevAlNote(me, reason); }catch(_){}   // ★ 共用裝置登入紀錄:這次登入有哪些警報
+      /* ★ 12-14 洗版修正(8zWVpu:90 分鐘 531 筆同內容警報)
+         根因:「10 分鐘內併成一筆」的記號只存在本機(而且是分帳號的鍵)。那一頁處在「不寫本機進度」的狀態時
+           (同帳號開了另一個分頁、這一頁已讓出 / 換帳號重新載入中 / 這一頁屬於別的帳號)⇒ 記號寫不進去、也不會報錯,
+           但待送佇列是裝置層的鍵照樣寫得進去 ⇒ 每次都當成第一次、每次開一筆新的。
+         改成三層:① 這一頁的記憶體也記一份(本機寫不進去時仍然有效)② 本機記號(跨重新載入)
+           ③ 文件編號改成「帳號＋原因＋10 分鐘時段」:前兩層都失效(每次重新載入又寫不進本機)時,同一時段也只會落在同一份文件上,
+              第二次以後改成對那一份「次數 +1」(見 _lxpsPolFlush)。 */
       var dk = 'lxps_pol_last_' + me.slice(0, 12) + '_' + reason, now = Date.now(), last = _polLs(dk);
+      var ml = _polMemLast[dk];
+      if(ml && ml.id && (!last || !last.id || (+ml.t || 0) > (+last.t || 0))) last = ml;
       if(last && last.id && (now - (+last.t || 0)) < _POL_WIN){   // 10 分鐘內同帳號同原因 ⇒ 併進同一筆(次數 +1)
-        last.n = (+last.n || 1) + 1; _polSet(dk, last);
+        last.n = (+last.n || 1) + 1; _polMemLast[dk] = last; _polSet(dk, last);
         try{ window._lxpsPolBump(last.id).catch(function(){}); }catch(_){}
         return false;
       }
-      var id = me.slice(0, 12) + '_' + reason + '_' + now.toString(36);
+      var id = me.slice(0, 12) + '_' + reason + '_w' + Math.floor(now / _POL_WIN).toString(36);
+      _polMemLast[dk] = { t: now, n: 1, id: id };
       _polSet(dk, { t: now, n: 1, id: id });
       var d = { uid: me, reason: reason, at: now, lastAt: now, n: 1, ver: String(window._GAME_LOADED_VERSION || ''),
         dev: (typeof window._lxpsDevId === 'function') ? window._lxpsDevId() : '?',
@@ -399,7 +416,8 @@
         ev: window._lxpsPolEvidence(info.ev || null) };
       try{ var _sz = JSON.stringify(d).length; if(_sz > 200000) d.ev = { cut: _sz, dev: d.dev, ver: d.ver, items: (info.ev && info.ev.items) ? String(JSON.stringify(info.ev.items)).slice(0, 20000) : '' }; }catch(_){}
       var q = _polLs('lxps_pol_q'); if(!Array.isArray(q)) q = [];
-      q.push({ id: id, o: me, d: d }); if(q.length > 30) q = q.slice(-30);
+      if(!q.some(function(y){ return y && y.id === id; })) q.push({ id: id, o: me, d: d });   // ★ 12-14 同一時段的那一筆已在待送佇列 ⇒ 不重複排
+      if(q.length > 30) q = q.slice(-30);
       _polSet('lxps_pol_q', q);
       try{ console.warn('🚨 [v5.726.0 資料警報] ' + reason + ' ' + d.verdict + ':' + d.sum); }catch(_){}
       window._lxpsPolFlush();

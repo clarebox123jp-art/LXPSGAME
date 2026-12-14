@@ -24996,8 +24996,21 @@ window._LXPS_CV_ADV = 5726;   // ★ v5.726.0 甲:這份 game_adv.js 有 v5.726.
     }catch(_){ return false; }
   };
   function _qKey(uid){ return 'lxps_quar_' + uid; }
-  function _qGet(uid){ try{ var o = JSON.parse(localStorage.getItem(_qKey(uid)) || 'null'); return (o && o.u === uid && o.h) ? o : { u: uid, h: {} }; }catch(_){ return { u: uid, h: {} }; } }
-  function _qPut(Q){ try{ localStorage.setItem(_qKey(Q.u), JSON.stringify(Q)); }catch(_){} }
+  /* ★ 12-14 洗版修正:隔離名單原本只存本機。這一頁處在「不寫本機進度」的狀態時(同帳號另一個分頁接手、換帳號重新載入中…)
+       寫不進去也不報錯 ⇒ 下一次讀清單又把同一批當成「新發現」⇒ 每幾秒發一次同內容的資料警報(8zWVpu 90 分鐘 531 筆)。
+     這一頁的記憶體也留一份(_qMem):本機讀不到或比較舊時用記憶體的;_alerted 記這一頁已經報過的名字,同一隻一頁只報一次。 */
+  var _qMem = {}, _alerted = {};
+  function _qGet(uid){
+    var o = null;
+    try{ o = JSON.parse(localStorage.getItem(_qKey(uid)) || 'null'); }catch(_){ o = null; }
+    if(!(o && o.u === uid && o.h)) o = { u: uid, h: {} };
+    try{ var m = _qMem[uid]; if(m && m.h){ if((+m.at || 0) >= (+o.at || 0)) o = { u: uid, h: JSON.parse(JSON.stringify(m.h)), at: m.at }; } }catch(_){}
+    return o;
+  }
+  function _qPut(Q){
+    try{ Q.at = Date.now(); _qMem[Q.u] = { h: JSON.parse(JSON.stringify(Q.h)), at: Q.at }; }catch(_){}
+    try{ localStorage.setItem(_qKey(Q.u), JSON.stringify(Q)); }catch(_){}
+  }
   var _hc = { raw: null, arr: [] };
   function _hist(){ try{ var raw = localStorage.getItem('adv_hero_unlock_history') || ''; if(raw !== _hc.raw){ var a = []; try{ a = JSON.parse(raw || '[]'); }catch(_){ a = []; } _hc = { raw: raw, arr: Array.isArray(a) ? a : [] }; } return _hc.arr; }catch(_){ return []; } }
   // 這隻英雄在本帳號「有正規來源」嗎?(有 ⇒ 不隔離)
@@ -25041,6 +25054,11 @@ window._LXPS_CV_ADV = 5726;   // ★ v5.726.0 甲:這份 game_adv.js 有 v5.726.
     _pendT = 0;
     try{
       var names = _pend.splice(0, _pend.length); if(!names.length) return;
+      // ★ 12-14 同一隻英雄在這一頁只報一次(隔離照做,只是不重複通知)
+      var _ak = function(n){ return _me() + '|' + n; };
+      names = names.filter(function(n, i){ return names.indexOf(n) === i && !_alerted[_ak(n)]; });
+      if(!names.length) return;
+      names.forEach(function(n){ _alerted[_ak(n)] = 1; });
       var uid = _me(), L = (W._lxpsHLMem && W._lxpsHLMem.L) || { h: {} }, u12 = uid.slice(0, 12), hs = _hist();
       var prev = (typeof W._lxpsDevHistOthers === 'function') ? W._lxpsDevHistOthers(uid) : [];
       var recentOther = prev.filter(function(x){ return x && (Date.now() - (+x.t || 0)) < 3 * 3600000; }).length > 0;
