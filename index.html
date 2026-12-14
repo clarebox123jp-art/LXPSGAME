@@ -21828,6 +21828,11 @@ html[data-lxap="3"] #action-panel > #b-s1 > b + span.lx-sk-short,html[data-lxap=
 html[data-lxap="3"] #action-panel > #b-s1.lx-has-ico,html[data-lxap="3"] #action-panel > #b-s2.lx-has-ico{padding-left:136px !important}
 html[data-lxap="3"] #action-panel > #b-s1 > img.lx-sk-ico,html[data-lxap="3"] #action-panel > #b-s2 > img.lx-sk-ico{left:66px}
 #action-panel > .abtn:disabled > img.lx-sk-ico{filter:grayscale(.7) brightness(.75)}
+/* 手機橫放(技能一二左右並排、按鈕窄):圖示改放名字上方置中,不擠名字 */
+@media (orientation:landscape) and (max-height:520px){
+  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1.lx-has-ico,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2.lx-has-ico{padding-left:62px !important;padding-top:92px !important}
+  html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s1 > img.lx-sk-ico,html[data-lxap="3"][data-lxap][data-lxap][data-lxap] #action-panel > #b-s2 > img.lx-sk-ico{left:50%;top:8px;width:80px;height:80px;margin:0 0 0 -9px}
+}
 html[data-lxap="3"][data-lxfit="1"] #action-panel > #b-s1 > b + span,html[data-lxap="3"][data-lxfit="1"] #action-panel > #b-s2 > b + span{font-size:19px !important;line-height:1.28 !important}
 html[data-lxap="3"]:not([data-lxfit="0"]):not([data-lxfit="1"]) #action-panel > #b-s1 > b + span,html[data-lxap="3"]:not([data-lxfit="0"]):not([data-lxfit="1"]) #action-panel > #b-s2 > b + span{
   font-size:19px !important;line-height:1.28 !important;display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:0 !important}
