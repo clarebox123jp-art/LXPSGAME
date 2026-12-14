@@ -4687,22 +4687,27 @@ function brkSnd(mt,x,z){if(!sndOn)return;const now=performance.now();if(now-BRK_
       獎勵跟著變好：竹葉幣每代 +20%、知識幣每代 +20%(這部分整趟最多多拿 KC_GEN_CAP)、幻境經驗照怪物等級算。防刷：重生怪不掉種子(原本就是)、
       小怪知識幣仍受「整趟 60 隻」上限、經驗受整趟上限、迷宮 20 分鐘倒數。
    5. 坦克型英雄(HROLE 有 tank)預設容易成為目標：怪物每次重新選目標時 60% 直接選坦克(被嘲諷時照嘲諷)。
-   6. 怪物 AI 依迷宮星級變強(MAIK 表，★／★★／★★★)：會吃地上的補品、翻滾迴避、防禦格擋、優先打正在詠唱的人、把寶箱搬到同一間房別的空地藏起來。
+   6. 怪物 AI 依「怪比玩家高幾級」變強(MAIK 表，高 0～5 級六階；12-15 老師改，原本是看迷宮星級)：會吃地上的補品、翻滾迴避、防禦格擋、優先打正在詠唱的人、把寶箱搬到同一間房別的空地藏起來。
       新手教學關、BOSS、寶箱怪不套用。緊急關閉 window._mzAiOff=1 */
 const GEN_MAX=5,GEN_STAT=.10,GEN_COIN=.2,GEN_KC=.2,KC_GEN_CAP=600;
 function genApply(e,gen){gen=Math.max(0,Math.min(GEN_MAX,gen|0));e.gen=gen;if(!gen)return;const m=(1+GEN_STAT*gen)/(1+MZLV.grow*gen)*lvMul((e.lv||1)+gen)/lvMul(e.lv||1);e.lv=Math.min((e.lv||1)+gen,Math.max(e.lv||1,((S0&&S0.eLv)||1)+MZLV.mobMax));   /* ★ 12-13 重生升級後顯示等級最高 基礎+9(不可以追上王)；血量攻擊加成照舊 */e.mh=Math.round(e.mh*m);e.hp=e.mh;e.atk*=m;e.sp*=m}
 function genKc(e){const g=e.gen|0;if(!g)return 0;const F=S0.F,v=Math.min(Math.round(KC_MOB*GEN_KC*g),KC_GEN_CAP-(F.kcG|0));if(v<=0)return 0;F.kcG=(F.kcG|0)+v;F.kc+=v;return v}
-const MAIK={eat:[.25,.5,.8],dodge:[.05,.1,.16],guard:[.05,.1,.15],chant:[.3,.6,.9],carry:[0,.25,.5]};
-function aiK(k){return MAIK[k][ringK()-1]||0}
+/* ★ 12-15 老師：小怪 AI 改成看「怪比玩家高幾級」(不再看迷宮星級)。每高 1 級 AI 高一階，最多算到高 5 級；怪和玩家同級或比較低＝第 0 階(幾乎不耍花招)。
+   玩家等級＝隊伍四人的平均幻境等級(四捨五入)。表格六格依序是 高 0／1／2／3／4／5 級。
+   不要讓玩家打不到怪：翻滾迴避最高 16%、同一隻 6 秒內只躲一次，而且全場 AI_DG_GAP 秒內最多只有一隻怪躲掉(一群怪不會輪流躲)；格擋只是傷害減半、不會落空。 */
+const MAIK={eat:[.15,.3,.45,.6,.7,.8],dodge:[0,.04,.07,.1,.13,.16],guard:[0,.04,.07,.1,.13,.15],chant:[.15,.3,.45,.6,.75,.9],carry:[0,.1,.2,.3,.4,.5]},AI_GAP_MAX=5,AI_DG_GAP=2.5;
+function aiPLv(){const tm=(S0&&S0.team)||[];if(!tm.length)return 1;return Math.max(1,Math.round(tm.reduce((a,t)=>a+((t.d&&t.d.lv)||1),0)/tm.length))}
+function aiGap(e){return Math.max(0,Math.min(AI_GAP_MAX,Math.round(((e&&e.lv)||1)-aiPLv())))}
+function aiK(k,e){return MAIK[k][aiGap(e)]||0}
 function aiOn(e){return !!(S0&&!S0.tut&&!window._mzAiOff&&e&&!e.boss&&e.ty!=='mimic'&&!e.mimV&&!e.vault&&e.hp>0)}
 function aiFree(e){return !e.down&&e.state!=='wind'&&!CTRL.some(k=>e.st[k])&&!e.kb}
 /* 被打的瞬間：翻滾迴避(整下躲掉、往旁邊跳開，6 秒內不會再躲)或舉手格擋(這一下傷害減半，4 秒內不再擋)。持續傷害、固定傷害不能躲；爆發放出後 3 秒內不會翻滾(老師 12-13：翻滾躲不掉爆發)，格擋照舊 */
 function aiDef(e,o){if(!aiOn(e)||o.dot||o.fixed||o.burst||!aiFree(e))return 0;
- if(time>(e.aiDg||0)&&!(time<(S0.buT||0))&&Math.random()<aiK('dodge')){e.aiDg=time+6;const a=Math.atan2(e.y-S0.y,e.x-S0.x)+(Math.random()<.5?1.2:-1.2);for(let i=0;i<8;i++)stepE(e,Math.cos(a)*9,Math.sin(a)*9);e.hop=.3;addTxt(e.x,e.y-e.d.h-10,'翻滾迴避！','#9ef');advSfx('sfx-evade',.5);S0.aiN=S0.aiN||{};S0.aiN.dodge=(S0.aiN.dodge|0)+1;return 1}
- if(time>(e.aiGd||0)&&Math.random()<aiK('guard')){e.aiGd=time+4;o.mul=(o.mul||1)*.5;addTxt(e.x,e.y-e.d.h-10,'防禦！','#9fd0ff');sfx('block');S0.aiN=S0.aiN||{};S0.aiN.guard=(S0.aiN.guard|0)+1}
+ if(time>(e.aiDg||0)&&time>(S0.aiDgT||0)&&!(time<(S0.buT||0))&&Math.random()<aiK('dodge',e)){e.aiDg=time+6;S0.aiDgT=time+AI_DG_GAP;const a=Math.atan2(e.y-S0.y,e.x-S0.x)+(Math.random()<.5?1.2:-1.2);for(let i=0;i<8;i++)stepE(e,Math.cos(a)*9,Math.sin(a)*9);e.hop=.3;addTxt(e.x,e.y-e.d.h-10,'翻滾迴避！','#9ef');advSfx('sfx-evade',.5);S0.aiN=S0.aiN||{};S0.aiN.dodge=(S0.aiN.dodge|0)+1;return 1}
+ if(time>(e.aiGd||0)&&Math.random()<aiK('guard',e)){e.aiGd=time+4;o.mul=(o.mul||1)*.5;addTxt(e.x,e.y-e.d.h-10,'防禦！','#9fd0ff');sfx('block');S0.aiN=S0.aiN||{};S0.aiN.guard=(S0.aiN.guard|0)+1}
  return 0}
 /* 選目標：先看有沒有人在詠唱(星級越高越會盯)，再看坦克 60% */
-function aiTarget(e,ok){const tm=S0.team;if(aiOn(e)){const ch=[];tm.forEach((t,i)=>{if(ok(i)&&(i===S0.ai?S0.chant:(t.ps&&t.ps.chant)))ch.push(i)});if(ch.length&&Math.random()<aiK('chant')){e.aiCh=1;return ch[Math.floor(Math.random()*ch.length)]}}
+function aiTarget(e,ok){const tm=S0.team;if(aiOn(e)){const ch=[];tm.forEach((t,i)=>{if(ok(i)&&(i===S0.ai?S0.chant:(t.ps&&t.ps.chant)))ch.push(i)});if(ch.length&&Math.random()<aiK('chant',e)){e.aiCh=1;return ch[Math.floor(Math.random()*ch.length)]}}
  e.aiCh=0;if(!window._mzTankOff&&!S0.tut){const tk=[];tm.forEach((t,i)=>{if(ok(i)&&(HROLE[t.k]||[]).includes('tank'))tk.push(i)});if(tk.length&&Math.random()<.6)return tk.sort((a,b)=>{const p=a===S0.ai?S0:tm[a].ps,q=b===S0.ai?S0:tm[b].ps;return dist(e.x,e.y,p.x,p.y)-dist(e.x,e.y,q.x,q.y)})[0]}
  return -1}
 /* 寶箱只會搬到同一間房裡「走得到的空地」：平地(草地/石板)、不在高台、不被擋、離原位至少 3 格；找不到就不搬 */
@@ -4718,9 +4723,9 @@ function aiTick(B,dt){if(!S0||S0.tut||window._mzAiOff||B.boss)return;B.aiT=(B.ai
   if(!scan||!aiFree(e))continue;
   /* 吃補品：血量不到 6 成、附近有掉在地上的道具 */
   if(L.gi&&L.gi.length&&e.hp<e.mh*.6&&time>(e.aiEt||0)){let gi=-1,bd=170;L.gi.forEach((g,i)=>{const d=dist(e.x,e.y,g.x,g.y);if(d<bd&&!(g.vx||g.vy)){bd=d;gi=i}});
-   if(gi>=0&&Math.random()<aiK('eat')){const g=L.gi[gi];if(bd<40){L.gi.splice(gi,1);e.aiEt=time+8;const v=Math.round(e.mh*.25);e.hp=Math.min(e.mh,e.hp+v);addTxt(e.x,e.y-e.d.h-10,'偷吃補品 +'+v,'#7f7',1);fx({k:'ring',x:e.x,y:e.y-20,r:36,c:'#7dff9a'});advSfx('sfx-heal',.45);S0.aiN=S0.aiN||{};S0.aiN.eat=(S0.aiN.eat|0)+1}else{e.aiGo={x:g.x,y:g.y,t:1}}}}
+   if(gi>=0&&Math.random()<aiK('eat',e)){const g=L.gi[gi];if(bd<40){L.gi.splice(gi,1);e.aiEt=time+8;const v=Math.round(e.mh*.25);e.hp=Math.min(e.mh,e.hp+v);addTxt(e.x,e.y-e.d.h-10,'偷吃補品 +'+v,'#7f7',1);fx({k:'ring',x:e.x,y:e.y-20,r:36,c:'#7dff9a'});advSfx('sfx-heal',.45);S0.aiN=S0.aiN||{};S0.aiN.eat=(S0.aiN.eat|0)+1}else{e.aiGo={x:g.x,y:g.y,t:1}}}}
   /* 搬寶箱：每場最多 1 隻、每個寶箱只會被搬 1 次 */
-  if(!B.aiCarry&&!e.el&&aiK('carry')>0){const o=L.objs.find(q=>aiChestOk(q)&&dist(q.x,q.y,e.x,e.y)<280&&roomOf(q.x,q.y)===roomOf(e.x,e.y));if(o){B.aiCarry=1;if(Math.random()<aiK('carry')){const to=aiChestSpot(o);if(to){e.aiC={o,to,t:5,got:0,from:{x:o.x,y:o.y}};o.aiBy=1}}}}}
+  if(!B.aiCarry&&!e.el&&aiK('carry',e)>0){const o=L.objs.find(q=>aiChestOk(q)&&dist(q.x,q.y,e.x,e.y)<280&&roomOf(q.x,q.y)===roomOf(e.x,e.y));if(o){B.aiCarry=1;if(Math.random()<aiK('carry',e)){const to=aiChestSpot(o);if(to){e.aiC={o,to,t:5,got:0,from:{x:o.x,y:o.y}};o.aiBy=1}}}}}
  for(const e of B.ens){const g=e.aiGo;if(!g||e.hp<=0)continue;g.t-=dt;const d=dist(e.x,e.y,g.x,g.y);if(g.t<=0||d<30||!aiFree(e)){e.aiGo=null;continue}stepE(e,(g.x-e.x)/d*120*dt,(g.y-e.y)/d*120*dt)}}
 function aiChestDrop(e){const c=e.aiC;if(!c)return;const o=c.o;e.aiC=null;o.aiBy=null;if(o.gone)return;if(!c.got){return}
  let p={x:e.x,y:e.y+8};if(blockedP(p.x,p.y,0)||L.e[Math.floor((p.y-4)/T)*WW+Math.floor(p.x/T)]||roomOf(p.x,p.y)!==roomOf(c.from.x,c.from.y))p=c.to;o.x=p.x;o.y=p.y;o.aiMoved=1;fx({k:'poof',x:o.x,y:o.y-10,c:'#ffe27a'});S0.aiN=S0.aiN||{};S0.aiN.carry=(S0.aiN.carry|0)+1;toast('📦 寶箱被怪物搬到別的地方藏起來了！按 M 看地圖找找',2600)}
