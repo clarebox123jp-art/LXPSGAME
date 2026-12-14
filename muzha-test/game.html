@@ -2634,7 +2634,9 @@ function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el
    規則：探險結束(不管過關、全滅還是時間到)時，GM 有開「帶回個人倉庫」就把身上穿的＋包包裡的裝備和道具存進來；沒用完的竹葉幣由小天使換成知識幣(×10)。 */
 const WH_MAX=100,WH_IT=[['small','小補血藥水'],['big','大補血藥水'],['energy','能量藥水'],['stamina','活力果汁'],['hint','答題提示卡'],['feather','奇蹟復活羽毛']];let WHD=null,WHT='all',WHS='';
 function whLoad(){if(WHD)return WHD;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_wh')||'null')}catch(e){}if(!s||typeof s!=='object')s={};
- WHD={v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null,tb10k:s.tb10k?1:0};if(!WHD.tb10k){/* 老師 12-14：測試版一開始給所有玩家 10000 知識幣(只補一次) */WHD.kc=Math.max(WHD.kc,10000);WHD.tb10k=1;try{localStorage.setItem('mzt_wh',JSON.stringify(WHD))}catch(e){}}return WHD}
+ /* ★ 12-14 老師「茶館的小天使新手教學不要重複出現」根因：以前這裡只留下面列出的幾個欄位，其他存在同一筆倉庫存檔裡的東西(茶館導覽看過了 teaTut、小天使看過了 teaAng、食材 food、料理 meal/pre、成就 st/ach、技能經驗 skx、子彈 bul、果實 fruit…)
+    重新整理後讀進來就被丟掉，下一次存檔又把它們從存檔裡蓋掉 ⇒ 每次重新整理導覽和小天使都重來一次。改成：存檔裡原本有的欄位全部保留，下面這幾個照舊檢查格式 */
+ WHD=Object.assign({},s,{v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null,tb10k:s.tb10k?1:0});if(!WHD.tb10k){/* 老師 12-14：測試版一開始給所有玩家 10000 知識幣(只補一次) */WHD.kc=Math.max(WHD.kc,10000);WHD.tb10k=1;try{localStorage.setItem('mzt_wh',JSON.stringify(WHD))}catch(e){}}return WHD}
 function whStore(){try{localStorage.setItem('mzt_wh',JSON.stringify(WHD));return true}catch(e){toast('倉庫存檔失敗（裝置空間不足）');return false}}
 function whCount(){const W=whLoad();return W.g.length+W.t.length+WH_IT.filter(q=>W.i[q[0]]>0).length}
 function whLog(w,q,x){const W=whLoad();W.log.push({t:Date.now(),w,gid:q&&(q.gid||q.id)||'',n:q&&q.n||'',run:(S0&&S0.rid)||'',x:x||''});if(W.log.length>120)W.log.splice(0,W.log.length-120)}
@@ -5608,9 +5610,9 @@ function tutLTick(dt,s,rx){const tt=S0.tut,D=TLS[s],h=hero();
  if(tt.clr)return s;
  const live=S0.ens.some(e=>e.tutL&&e.hp>0);
  if(tt.ph!==s){if(S0.bt||live||rx!==1||time<(tt.nxT||0)||$('modal').style.display==='flex')return s;tutLSetup(s);return s}
+ if(tt.sp)try{tutLFix(dt,s)}catch(err){_mzErr('tutLFix',err)}
  if(D.h&&h.k!==D.h){if(s>=5&&s<=7&&tt.sp&&!live&&s!==6)tt.sp=0;return s}
  if(!tt.sp){tt.sp=1;tutLSpawn(s);return s}
- if(tt.sp)try{tutLFix(dt,s)}catch(err){_mzErr('tutLFix',err)}
  let ok=false;
  if(s===3||s===5)S0.ens.forEach(e=>{if(e.tutL&&e.hp>0&&e.st.root)e.st.root.t=Math.max(e.st.root.t,30)});   /* 練習靶一直定在原地 */
  if(s===1)ok=!live;
