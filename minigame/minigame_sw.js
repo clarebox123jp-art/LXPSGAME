@@ -568,3 +568,49 @@ self.addEventListener('fetch', function(e){
     );
   }
 });
+
+/* ══ ★★ 12-14「讓很久沒重新載入的舊頁面失效」(6213 案:一個停在 v5.713.0 的頁面還在跑、還會搶登入)★★ ══
+   新版頁面登入的那一刻會送 {type:'LXPS_KILL_STALE'} 過來。這裡逐一問同一台裝置上、歸本背景程式管的其他頁面
+   「你是哪一版」(LXPS_PING_VER):新版頁面(版本關卡)2.5 秒內會回答 ⇒ 不動它(新舊由版本關卡自己管);
+   不會回答的 = 這個機制上線之前就開著、一直沒重新載入的舊頁面 ⇒ 由背景程式直接幫它帶時間參數重新載入
+   (navigate:不需要舊頁面配合;重新載入後就是新版,要通過版本關卡才能玩)。
+   ・GM 工具分頁(網址帶 gmtool=1)不動:老師的查詢分頁重載要重新登入。
+   ・發出要求的那一頁不動。只處理看得到的網頁視窗,不動任何快取與存檔。 */
+function _lxpsKillStale(senderId){
+  try{
+    return self.clients.matchAll({ type: 'window', includeUncontrolled: false }).then(function(list){
+      return Promise.all(list.map(function(w){
+        try{
+          if(!w || w.id === senderId) return null;
+          if(/[?&]gmtool=1/.test(String(w.url || ''))) return null;
+          return new Promise(function(done){
+            var answered = false, ch = null;
+            var tm = setTimeout(function(){
+              if(answered) return done('alive?');
+              try{
+                var u = new URL(w.url); u.searchParams.set('_hardRefresh', String(Date.now())); u.searchParams.set('_vgk', '1');
+                Promise.resolve(w.navigate(u.toString())).then(function(){ done('reloaded'); }, function(){ done('nav-fail'); });
+              }catch(e){ done('nav-throw'); }
+            }, 2500);
+            try{
+              ch = new MessageChannel();
+              ch.port1.onmessage = function(){ answered = true; clearTimeout(tm); done('ok'); };
+              w.postMessage({ type: 'LXPS_PING_VER' }, [ch.port2]);
+            }catch(e){}
+          });
+        }catch(e){ return null; }
+      }));
+    })['catch'](function(){ return []; });
+  }catch(e){ return Promise.resolve([]); }
+}
+self.addEventListener('message', function(event){
+  try{
+    var d = event.data || {};
+    if(d.type !== 'LXPS_KILL_STALE') return;
+    var from = event.source, fromId = (from && from.id) || '';
+    var job = _lxpsKillStale(fromId).then(function(r){
+      try{ if(from && from.postMessage) from.postMessage({ type: 'LXPS_KILL_STALE_DONE', r: r }); }catch(_){}
+    });
+    if(event.waitUntil) event.waitUntil(job);
+  }catch(e){}
+});

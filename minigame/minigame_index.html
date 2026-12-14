@@ -18705,6 +18705,9 @@ function mgSessClaim(uid, active, p, gen, cb){
   var db = MG.fb.db, ref = db.collection('players').doc(uid), n = Date.now();
   var sid = 'mg' + n.toString(36) + Math.random().toString(36).slice(2, 8) + mgSidTag();
   var w = { activeSession: sid, sessionAt: n, sessionKind: active ? 'active' : 'passive', sessionLoginAt: n, sessionKeep: false };
+  /* ★ 12-14 登入權版本章(跟大對抗 game_cloud.js 同一套;6213 案:沒重新載入的舊頁面還能搶登入權)—
+     動到 activeSession 的寫入多帶 sessCv(登入權協定版)＋ sessCvAt(伺服器時間)。規則追加段 lxSessGate 貼上後,沒帶的舊頁面搶不到登入權。 */
+  try{ w.sessCv = 1; w.sessCvAt = window.firebase.firestore.FieldValue.serverTimestamp(); }catch(_scv){}
   mgSessLocalAdd(uid, sid);   /* 先記再寫雲端:同一個瀏覽器的大對抗分頁收到時一定認得是自己人 */
   mgTimeout(ref.update(w).then(function(){ return true; }, function(){ return ref.set(w, { merge: true }).then(function(){ return true; }, function(){ return false; }); }), 6000, false).then(function(ok){
     if(gen !== _mgSess.gen) return;
@@ -18779,7 +18782,7 @@ function mgSessRelease(){
   if(!_mgSess.own || !sid || _mgSess.kicked || !MG.fb) return;
   try{
     ref = MG.fb.db.collection('players').doc(uid);
-    MG.fb.db.runTransaction(function(tx){ return tx.get(ref).then(function(s){ if(s.exists && (s.data() || {}).activeSession === sid) tx.update(ref, { activeSession: null, sessionAt: null }); }); })['catch'](function(){});
+    MG.fb.db.runTransaction(function(tx){ return tx.get(ref).then(function(s){ if(s.exists && (s.data() || {}).activeSession === sid) tx.update(ref, (function(){ var o = { activeSession: null, sessionAt: null }; try{ o.sessCv = 1; o.sessCvAt = window.firebase.firestore.FieldValue.serverTimestamp(); }catch(_scv){} return o; })()); }); })['catch'](function(){});   /* ★ 12-14 交出登入權也帶登入權版本章 */
   }catch(e){}
 }
 function mgSessDeny(u){
