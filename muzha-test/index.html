@@ -222,7 +222,9 @@ body.portrait #rot{display:flex}
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start()}
-  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').hidden=false;document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}})}}catch(e){}
+  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').hidden=false;document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}});
+    /* ★ 老師 12-14：「點進主遊戲的密林迷宮是直接開啟試玩版的茶館。」從主遊戲入口進來(?from=main)不停在這個首頁，直接開始(第一次仍照原本流程先看開場/教學)。帶房號的邀請連結照舊走連線 */
+    if(/[?&]from=main(&|$)/.test(location.search)&&!mpRoom)setTimeout(function(){start()},0)}}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='dex')})});
   /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */
   (function(){var n=0,done=0;function fin(){if(++done<2)return;var c=0,k;for(k in (window.MZ_READY_LIST||{}))c++;for(k in (window.MZ_READY_TEST_LIST||{}))c++;if(c)[].forEach.call(document.querySelectorAll('.hn'),function(e){e.textContent=c})}
