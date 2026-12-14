@@ -14887,7 +14887,9 @@
         const _s = await tx.get(_ref);
         const _q = (_s.exists() && Array.isArray((_s.data() || {})._grantRetryQ)) ? _s.data()._grantRetryQ.slice() : [];
         if(_q.some(function(x){ return x && x.by === item.by; })) return;
-        _q.push({ by: String(item.by), reward: item.reward || {}, reason: String(item.reason || '補發'), summary: String(item.summary || '').slice(0, 200), at: Date.now() });
+        const _qi = { by: String(item.by), reward: item.reward || {}, reason: String(item.reason || '補發'), summary: String(item.summary || '').slice(0, 200), at: Date.now() };
+        if(typeof item.nb === 'number' && item.nb > 0) _qi.nb = item.nb;   // ★ 12-14 這個時間之前先不補(等可能正在發的那一頁發完)
+        _q.push(_qi);
         tx.set(_ref, { _grantRetryQ: _q.slice(-50) }, { merge: true });
       });
       console.warn('[補發佇列 v5.305.0] 已記下待補發:' + item.by);
@@ -14963,6 +14965,7 @@
     for(const _it of _q){
       if(!_it || !_it.by) continue;
       if(window._gUserId && window._gUserId !== _uid) break;   // 換帳號就停
+      if(typeof _it.nb === 'number' && Date.now() < _it.nb) continue;   // ★ 12-14 還沒到可以補的時間 ⇒ 留在佇列,下次登入再補
       const _done = _hist.some(function(h){ return h && h.by === _it.by; });
       if(!_done){
         try{
@@ -15356,7 +15359,7 @@
             if(!window.__lxpsGrMainCh || window.__lxpsGrMainCh.uid !== _uid){
               try{ const _mp = await getDocFromServer(doc(_fbDb, 'players', _uid)); const _md = _mp.exists() ? (_mp.data() || {}) : {};
                    let _ch = _md._compensationHistory_s || _md._compensationHistory || []; if(typeof _ch === 'string'){ try{ _ch = JSON.parse(_ch); }catch(_){ _ch = []; } }
-                   window.__lxpsGrMainCh = { uid: _uid, by: (Array.isArray(_ch) ? _ch : []).map(function(c){ return String((c && c.by) || ''); }) }; }catch(_){ window.__lxpsGrMainCh = { uid: _uid, by: [] }; }
+                   window.__lxpsGrMainCh = { uid: _uid, ok: true, by: (Array.isArray(_ch) ? _ch : []).map(function(c){ return String((c && c.by) || ''); }) }; }catch(_){ window.__lxpsGrMainCh = { uid: _uid, by: [] }; }   // ok:true = 真的從伺服器讀到(讀失敗不可當成「沒發過」)
             }
             const _granted = window.__lxpsGrMainCh && window.__lxpsGrMainCh.uid === _uid && window.__lxpsGrMainCh.by.indexOf('globalReward:' + _rid) >= 0;
             if(_granted) await runTransaction(_fbDb, async (tx) => {
@@ -15365,6 +15368,15 @@
               tx.set(_claimRef, { uid: _uid, rewardId: _rid, at: Date.now(), items: Array.isArray(_rw.items) ? _rw.items.slice(0, 40) : [] });   // 規則只准這 4 欄
             });
             if(_granted){ try{ localStorage.setItem(_okKey, '1'); }catch(_){} }
+            /* ★ 12-14 廖婉芸案:主檔已標「領過」,但沒有認領文件、補償紀錄也沒有這一筆 ⇒ 上次標記完、發獎前那一頁就被重新載入/登出了
+               (標記與發獎之間隔了幾次雲端讀寫),獎勵其實沒發到,而且標記在 ⇒ 之後永遠跳過。
+               ⇒ 記進補發佇列(同一筆不重複記;內容由補發時回雲端查老師那一筆;onceBy 防重複)。
+               nb = 兩分鐘後才准補:萬一另一台裝置此刻正發到一半,等它發完(補償紀錄有了)補發時就會判定已發、不重複。 */
+            else if(typeof window._lxpsGrantRetryEnqueue === 'function' && window.__lxpsGrMainCh && window.__lxpsGrMainCh.uid === _uid && window.__lxpsGrMainCh.ok === true){
+              const _itemsQ = Array.isArray(_rw.items) ? _rw.items : [];
+              try{ await window._lxpsGrantRetryEnqueue(_uid, { by: 'globalReward:' + _rid, reward: _rw.reward || {}, reason: '全體獎勵發放', nb: Date.now() + 120000,
+                summary: '全體獎勵：' + (_rw.title || '') + (_itemsQ.length ? ('（' + _itemsQ.join('、') + '）') : '') }); }catch(_eEnq){}
+            }
           }
         }catch(_eHeal){ console.warn('[全體獎勵] 補建認領文件失敗(下次登入再試)rid=' + _rid, _eHeal); }
         continue;
