@@ -66,7 +66,7 @@ var CSS=[
 '#lxdex .pane{flex:1;min-height:0;margin-top:-8px;border:3px solid var(--a);border-radius:0 0 16px 16px;background:rgba(255,255,255,.88);padding:8px 10px 6px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}',
 '#lxdex .act{display:flex;gap:10px;align-items:center;margin-left:auto}',
 '#lxdex .act small{flex:1;font-size:17px;font-weight:700;color:#2a2050;text-shadow:0 0 4px #fff}',
-'#lxdex .act button{height:46px;padding:0 20px;border-radius:14px;border:2px solid #d99a12;font-size:21px;font-weight:900;color:#fff;background:linear-gradient(#ffe98a,#ffc93c);box-shadow:0 3px 0 #9c6a06;text-shadow:-2px -2px 0 #1d6a3a,2px -2px 0 #1d6a3a,-2px 2px 0 #1d6a3a,2px 2px 0 #1d6a3a,0 -2px 0 #1d6a3a,0 2px 0 #1d6a3a,-2px 0 0 #1d6a3a,2px 0 0 #1d6a3a}',
+'#lxdex .act button{height:46px;padding:0 20px;border-radius:14px;border:2px solid #d99a12;font-size:21px;font-weight:900;color:#fff;background:linear-gradient(#ffe98a,#ffc93c);box-shadow:0 3px 0 #9c6a06;text-shadow:2.2px 0 .6px #1d6a3a,2.033px 0.843px .6px #1d6a3a,1.555px 1.555px .6px #1d6a3a,0.843px 2.033px .6px #1d6a3a,0 2.2px .6px #1d6a3a,-0.843px 2.033px .6px #1d6a3a,-1.555px 1.555px .6px #1d6a3a,-2.033px 0.843px .6px #1d6a3a,-2.2px 0 .6px #1d6a3a,-2.033px -0.843px .6px #1d6a3a,-1.555px -1.555px .6px #1d6a3a,-0.843px -2.033px .6px #1d6a3a,0 -2.2px .6px #1d6a3a,0.843px -2.033px .6px #1d6a3a,1.555px -1.555px .6px #1d6a3a,2.033px -0.843px .6px #1d6a3a}',
 '#lxdex .act button.out{background:#fff;border-color:#c9cfe0;box-shadow:0 4px 0 #cfd9e8;color:#445;text-shadow:none}',
 '#lxdex .act button:disabled{opacity:.55}',
 /* 招式 */
