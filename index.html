@@ -3998,7 +3998,8 @@ window._lxpsBootUpdLine = function(txt, color){
           id: id, uid: window._gUserId, page: 'vergate', auto: true, categories: ['vergate'], timestamp: Date.now(),
           version: String(window._GAME_LOADED_VERSION || ''), dev: meta.dev, ua: meta.ua, kind: meta.kind, manual: meta.manual === true,
           codes: cnt, rows: rows.slice(-40),
-          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum,
+          content: '[版本關卡' + (meta.manual ? '・學生按回報' : '・自動彙總') + '] ' + meta.ua + ' 裝置 ' + meta.dev + ':' + sum + (meta.guestN ? '(其中 ' + meta.guestN + ' 筆是沒登入時存在這台、登入後補送的,不一定是這個帳號遇到的)' : ''),
+          guestN: meta.guestN | 0,
           _userText: meta.manual ? '(學生在更新視窗按了「回報給老師」)' : ''
         }).then(function(){ res(true); }, function(){ res(false); });
       }catch(_){ res(false); }
@@ -11131,8 +11132,10 @@ window._hardRefreshForPWAUpdate = async function(){
           /* ★ v5.230.0 — 保留名單補上 light：sw-light 的素材家 'lxpsgame-light-v1' 以前不在保留名單，老師每上傳一版、
              版本自癒硬刷一次，沒按過完整下載的 iPad（多數學生）素材整包歸零重抓＝「重開遊戲又要慢慢重載圖片」的主因。
              sw-light v3.12.0 起素材改存共用的 lxps-assets-v2（名稱含 asset 本就保留），舊家搬完才刪，本行是雙保險。 */
-          const _keep = _keys.filter(k => /asset|island|light/i.test(k));
-          let _drop = _keys.filter(k => !/asset|island|light/i.test(k));
+          /* ★ 12-14(老師「徹底清之前不可丟掉還沒上傳的作品/存檔」)— 存檔在 localStorage、作品在 IndexedDB,這裡本來就不碰;
+             保留名單再補上作品/存檔類的名字當保險(目前沒有這種名字的快取,將來有人加也不會被清掉)。 */
+          const _keep = _keys.filter(k => /asset|island|light|art|dsg|work|draft|save/i.test(k));
+          let _drop = _keys.filter(k => !/asset|island|light|art|dsg|work|draft|save/i.test(k));
           if(!_lxpsHrFull && _drop.indexOf('lxps-shell-v1') >= 0){
             // ★ v5.523.1 主程式的程式快取改成「逐筆挑」:沒改的 ?v= 檔留著
             _drop = _drop.filter(function(k){ return k !== 'lxps-shell-v1'; });

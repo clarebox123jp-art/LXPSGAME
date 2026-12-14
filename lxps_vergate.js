@@ -19,6 +19,7 @@
  *             (不等任何東西);再 12 秒仍在原頁才記 E,細節會帶「卡在哪一步」「第二段做了什麼」。
  *         F 檢查程式自己出錯(例外)……一定是我們的錯
  *         G 本機比伺服器新(推送途中版本檔還沒上去)……不擋,只記錄
+ *         S 這台裝置的本機儲存寫不進去或快滿了……不擋,畫面上方跳提示、記錄並回報(12-14)
  *     ・戰鬥/答題中(cfg.busy)不跳視窗,等回到首頁再擋。
  *     ・GM 可以「緊急略過 30 分鐘」;GM 可以用雲端開關整個關掉(cfg.cloudSwitch 讀得到 off:true 才生效)。
  *   每一頁先設定 LXVG.init({...}) 才會啟動;沒呼叫 init 這支檔案什麼都不做。
@@ -77,13 +78,18 @@
       if(last && last.c === code && last.k === kind() && (t - last.t) < 60000 && !extra){ last.n = (last.n | 0) + 1; last.t2 = t; }
       else {
         var row = { t: t, k: kind(), c: code, l: String(S.local || '').slice(0, 24), s: String(S.server || '').slice(0, 24), ms: S.ms | 0, d: devId(), ua: devType(), n: 1 };
-        if(S.detail) row.x = String(S.detail).slice(0, 80);
+        if(S.detail) row.x = String(S.detail).slice(0, 120);
+        if(cfg && !call(cfg.loggedIn, false)) row.g = 1;   /* g=1:這一筆發生時沒有登入(先存在這台,之後有人登入才補送) */
         if(LS_BAD) row.ls = 0;   /* 0 = 這台的本機儲存寫不進去 */
         if(extra) row.e = String(extra).slice(0, 40);
         q.push(row);
         if(code === 'C' || code === 'E' || code === 'F'){ try{ if(cfg && typeof cfg.alert === 'function') cfg.alert(code, row); }catch(_){} }
       }
-      while(q.length > LOG_MAX) q.shift();
+      /* ★ 12-14 沒登入時不能上傳,紀錄要在這台留到有人登入:滿了先丟「正常」的(D 等按更新、G、OK),失敗紀錄(A/B/C/E/F/H/S)留到最後 */
+      while(q.length > LOG_MAX){
+        var di = -1; for(var qi = 0; qi < q.length - 1; qi++){ if(/^(D|G|OK)$/.test(q[qi].c)){ di = qi; break; } }
+        q.splice(di < 0 ? 0 : di, 1);
+      }
       lsSet('lxvg_log', JSON.stringify(q));
     }catch(e){}
   }
@@ -92,12 +98,12 @@
     try{
       if(flushing || !cfg || typeof cfg.report !== 'function') return;
       var q = jget('lxvg_log', []); if(!Array.isArray(q) || !q.length) return;
-      var worth = false; for(var i = 0; i < q.length; i++){ if(/^[ABCEFH]$/.test(q[i].c)){ worth = true; break; } }
+      var worth = false; for(var i = 0; i < q.length; i++){ if(/^[ABCEFHS]$/.test(q[i].c)){ worth = true; break; } }
       if(!worth && !force){ if(q.length > 20) lsSet('lxvg_log', JSON.stringify(q.slice(-20))); return; }   /* 只有 D(等按更新)/G/OK 這種正常紀錄 ⇒ 不上傳,免得洗版 */
       if(!force && (now() - (+lsGet('lxvg_flush_at') || 0)) < 5 * 60 * 1000) return;   /* 最多 5 分鐘補送一次 */
       flushing = true;
-      var n = q.length;
-      Promise.resolve(cfg.report(q.slice(), { dev: devId(), ua: devType(), kind: kind() })).then(function(ok){
+      var n = q.length, gN = 0; for(var gi = 0; gi < q.length; gi++){ if(q[gi].g) gN++; }
+      Promise.resolve(cfg.report(q.slice(), { dev: devId(), ua: devType(), kind: kind(), guestN: gN })).then(function(ok){
         flushing = false;
         if(ok === true){ lsSet('lxvg_flush_at', String(now())); var q2 = jget('lxvg_log', []); lsSet('lxvg_log', JSON.stringify(Array.isArray(q2) ? q2.slice(n) : [])); }
       }, function(){ flushing = false; });
@@ -122,6 +128,57 @@
   /* ── 版號比較:v5.792.0 這種格式;看不懂回 null ── */
   function verParts(v){ var m = String(v == null ? '' : v).match(/(\d+)\.(\d+)(?:\.(\d+))?/); return m ? [+m[1], +m[2], +(m[3] || 0)] : null; }
   function verCmp(a, b){ var x = verParts(a), y = verParts(b); if(!x || !y) return null; for(var i = 0; i < 3; i++){ if(x[i] !== y[i]) return x[i] > y[i] ? 1 : -1; } return 0; }
+
+  /* ── ★ 12-14 本機儲存健康檢查(老師「平板本機空間滿／寫入失敗時明確提示」)──
+     開頁時試寫一筆再讀回來;另外問瀏覽器已用空間(問得到才算)。有問題 ⇒ 代碼 S:
+     不擋遊戲(登入後進度照樣存雲端),但畫面上方跳提示請學生先登入並告訴老師,同時記一筆紀錄回報。
+     只看能不能寫,不讀也不動裡面的存檔或作品。 */
+  var ST = { bad: '', closedAt: 0, done: false };
+  function storageProbe(){
+    if(ST.done) return; ST.done = true;
+    var why = '';
+    try{ var k = 'lxvg_probe', v = 'p' + now(); localStorage.setItem(k, v); if(localStorage.getItem(k) !== v) why = 'ls-readback'; localStorage.removeItem(k); }
+    catch(e){ why = 'ls-write:' + String((e && e.name) || 'err').slice(0, 24); }
+    var fin = function(extra){
+      if(extra) why = why ? (why + ' ' + extra) : extra;
+      if(!why) return;
+      ST.bad = why; if(/^ls-/.test(why)) LS_BAD++;
+      logRow('S', why);
+      try{ console.warn('[版本關卡] 這台裝置的本機儲存有問題:' + why); }catch(_){}
+    };
+    try{
+      if(navigator.storage && typeof navigator.storage.estimate === 'function'){
+        var tm = setTimeout(function(){ tm = null; fin(''); }, 3000);
+        navigator.storage.estimate().then(function(e){
+          if(!tm) return; clearTimeout(tm);
+          var q = +(e && e.quota) || 0, us = +(e && e.usage) || 0;
+          fin((q > 0 && us / q >= 0.95) ? ('quota:' + Math.round(us / q * 100) + '%') : '');
+        }, function(){ if(tm){ clearTimeout(tm); fin(''); } });
+        return;
+      }
+    }catch(e){}
+    fin('');
+  }
+  function storageMsg(){
+    return /^ls-/.test(ST.bad)
+      ? '這台平板的儲存空間滿了(或存不進去),進度和作品可能存不到這台。<br>請先登入帳號(登入後會存到雲端),並告訴老師這台平板需要清出空間。'
+      : '這台平板的儲存空間快滿了。<br>請先登入帳號(登入後會存到雲端),並告訴老師這台平板需要清出空間。';
+  }
+  function storageBanner(){
+    try{
+      var b = el('lxvg-st');
+      if(!ST.bad || !document.body || (ST.closedAt && (now() - ST.closedAt) < 10 * 60 * 1000) || (cfg && call(cfg.busy, false))){ if(b) b.style.display = 'none'; return; }
+      if(!b){
+        b = document.createElement('div'); b.id = 'lxvg-st'; b.setAttribute('role', 'alert');
+        b.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:min(680px,94vw);background:#3a1010;border:3px solid #ff8a5c;border-radius:14px;padding:10px 14px;color:#fff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:clamp(15px,2.4vmin,20px);line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,0.5);display:flex;gap:10px;align-items:center;';
+        b.innerHTML = '<div style="font-size:1.6em;line-height:1;">⚠️</div><div id="lxvg-st-t" style="flex:1;text-align:left;"></div><button id="lxvg-st-x" type="button" style="flex:none;padding:8px 14px;font-size:1em;font-weight:800;background:#ffcc44;border:none;color:#1a1400;border-radius:10px;cursor:pointer;font-family:inherit;">知道了</button>';
+        document.body.appendChild(b);
+        el('lxvg-st-x').addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} ST.closedAt = now(); b.style.display = 'none'; }, false);
+      }
+      el('lxvg-st-t').innerHTML = storageMsg() + '<div style="font-size:0.8em;color:#ffd9c2;margin-top:2px;">代碼 S・' + ST.bad + '・裝置 ' + devId() + '</div>';
+      b.style.display = 'flex';
+    }catch(e){}
+  }
 
   /* ── GM 略過與雲端緊急開關 ── */
   function bypassed(){ try{ return (+sessionStorage.getItem('lxvg_bypass') || 0) > now(); }catch(e){ return false; } }
@@ -162,6 +219,7 @@
         if(fin) return;
         S.ms = now() - t0;
         var prev = S.code;
+        if(code === 'B' && again) detail = String(detail || '') + ' after-2s';   /* 從背景回來、隔 2 秒再查仍然失敗 */
         setCode(code, detail);
         fin = true; S.checking = null;
         try{ afterCheck(prev); }catch(e){}
@@ -171,7 +229,15 @@
         var online = true; try{ online = navigator.onLine !== false; }catch(e){}
         if(!online){ S.server = ''; return done('A', 'navigator.onLine=false'); }
         S.local = String(call(cfg.localVer, '') || '');
+        /* ★ 12-14(老師裁定)主畫面 App 從背景叫回來的那一刻,網路常常還沒接上,第一次查一定失敗 ⇒ 一閃而過的「連不到伺服器」。
+           從背景回來(visible / bfcache / online)觸發的檢查:第一次連不上先等 2 秒再查一次,仍然失敗才算 B。
+           等的這 2 秒不放行任何東西(狀態維持原樣,入口照樣要等檢查結果)。 */
+        var resume = /^(visible|bfcache|online)$/.test(String(why || '')), again = false;
         var onVer = function(r, second){
+          if(!r.ok && resume && !again && /^(timeout|net)/.test(String(r.why))){
+            again = true;
+            return new Promise(function(rs){ setTimeout(rs, 2000); }).then(function(){ return fetchText(cfg.verUrl); }).then(function(r2){ return onVer(r2, second); });
+          }
           if(!r.ok){
             /* 對照:同網站另一個小檔。兩個都失敗才算 B;對照抓得到 ⇒ 是版本檔自己有問題(C) */
             if(!cfg.probeUrl){ S.server = ''; return done('B', 'ver:' + r.why); }
@@ -202,7 +268,7 @@
           if(c.state === 'old'){
             /* 剛按過更新、載入後還是舊的 ⇒ E */
             var u = updRec();
-            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0) + (u.url ? ' urlmark' : ''));
+            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0) + (u.url ? ' urlmark' : '') + (u.st ? ' st:' + u.st : '') + (u.nav ? ' nav:' + u.nav : ''));
             return done('D', c.detail || '');
           }
           if(c.state === 'ok'){
@@ -258,6 +324,7 @@
     }
     if(prev !== c || !S.loggedThis){ logRow(c); S.loggedThis = true; }
     else logRow(c);
+    flush(false);   /* ★ 12-14 被擋住時也試著補送(以前只有通過檢查才送 ⇒ 一直卡住的裝置永遠不會自動回報);沒登入時 cfg.report 回 false,紀錄原封不動留著 */
     if(call(cfg.busy, false) && !S.pend){ startRetry(); return; }   /* 戰鬥/答題中:不跳,等回首頁(背景繼續查) */
     show();
     if(c !== 'D' && c !== 'E') startRetry(); else stopRetry();
@@ -359,7 +426,8 @@
     }
     el('lxvg-ico').textContent = T[0]; el('lxvg-ttl').textContent = T[1];
     try{ el('lxvg-ico').style.display = (window.innerHeight < 460) ? 'none' : ''; }catch(_){}   /* 手機橫放高度不夠:省掉大圖示,文字和按鈕才不用捲 */
-    el('lxvg-msg').innerHTML = T[2] + (c === 'D' && call(cfg.loggedIn, false) ? '<br>會先幫你存檔,不用重新登入。' : '');
+    el('lxvg-msg').innerHTML = T[2] + (c === 'D' && call(cfg.loggedIn, false) ? '<br>會先幫你存檔,不用重新登入。' : '')
+      + ((c === 'E' && (ST.bad || LS_BAD)) ? '<br><span style="color:#ffb199;">⚠ 這台平板的儲存空間可能滿了,請告訴老師。</span>' : '');
     var b = el('lxvg-main'); b.style.display = ''; b.disabled = false; b.style.opacity = '1';
     b.textContent = (c === 'D') ? '🔄 按這裡更新' : (c === 'E') ? '🔄 再試一次' : '🔁 重試';
     el('lxvg-rep').style.display = (c === 'E' || c === 'C' || c === 'F' || S.nFail >= 3) ? '' : 'none';
@@ -386,6 +454,7 @@
     var go = function(){
       if(went || S.updRun !== run) return; went = true;
       try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){}
+      try{ var rec = jget('lxvg_upd_' + kind(), null); if(rec && rec.t){ rec.nav = S.nav + '>replace'; lsSet('lxvg_upd_' + kind(), JSON.stringify(rec)); } }catch(e){}   /* 換頁前把「第二段做了什麼」記進記號,新頁才帶得出來 */
       try{ NAV.replace(bustUrl()); S.nav += '>replace'; }catch(e){ S.nav += '>replace-throw'; }
       setTimeout(function(){ if(S.updRun !== run) return; try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){} try{ NAV.assign(bustUrl()); S.nav += '>href'; }catch(e){ S.nav += '>href-throw'; } }, 4000);
     };
@@ -414,14 +483,25 @@
          各頁自己的更新流程(存檔→讀版本表→清程式快取→問背景程式)裡有幾步在 Safari 可能一直等不到結果,
          換頁那一行就永遠跑不到。⇒ 這裡加第二段保險:時間到還在原頁,就不再等任何東西,直接帶新網址換頁。
          只是換頁方式更硬,新頁照樣要通過版本檢查才放行;不寫存檔、不放行舊版。 */
-      var run = (S.updRun = (S.updRun | 0) + 1), wd = (u.n >= 2) ? 8000 : 12000;   /* 第二次以後(已經失敗過)少等一點 */
+      var run = (S.updRun = (S.updRun | 0) + 1), wd0 = Math.max(6000, +(cfg.updWaitMs) || 12000), wd = (u.n >= 2) ? Math.round(wd0 * 2 / 3) : wd0;   /* 第二次以後(已經失敗過)少等一點;小遊戲要先等作品上傳,自己設 updWaitMs */
       S.nav = '';
       try{ cfg.doUpdate({ n: u.n, full: u.n >= 2 }); }catch(_e){ S.nav = 'doUpdate-throw'; }
+      /* ★ 12-14 更新走到哪一步(存檔→讀版本表→清快取→背景程式→換頁)邊走邊記進「按過更新」的記號:
+         換頁後如果還是舊版(代碼 E),細節就帶得出上一次走到哪裡;沒登入也先存在這台,登入後補送。 */
+      var trail = [], lastNav = '', stT = setInterval(function(){
+        if(S.updRun !== run){ clearInterval(stT); return; }
+        var st = ''; try{ st = String(call(cfg.updStage, '') || '').slice(0, 16); }catch(_s){}
+        var ch = false;
+        if(st && trail[trail.length - 1] !== st){ trail.push(st); if(trail.length > 10) trail.shift(); u.st = trail.join('>'); ch = true; }
+        if(S.nav !== lastNav){ lastNav = S.nav; u.nav = S.nav; ch = true; }
+        if(ch) lsSet('lxvg_upd_' + kind(), JSON.stringify(u));
+      }, 400);
+      setTimeout(function(){ clearInterval(stT); }, wd + 13000);
       setTimeout(function(){ if(S.updRun === run) directNav(run); }, S.nav ? 300 : wd);
       setTimeout(function(){   /* 第二段也過了 12 秒還在這一頁 ⇒ 換頁真的被吞掉:算 E */
         if(S.updRun !== run) return;
         if(!el('lxvg-ov') || el('lxvg-ov').style.display === 'none') return;
-        var st = ''; try{ st = String(call(cfg.updStage, '') || ''); }catch(_s){}
+        var st = u.st || ''; if(!st){ try{ st = String(call(cfg.updStage, '') || ''); }catch(_s){} }
         var d = 'reload-swallowed' + (st ? ' st:' + st : '') + ' nav:' + (S.nav || '-');
         S.updating = 0; setCode('E', d); logRow('E', 'swallowed'); show();
       }, wd + 12000);
@@ -459,8 +539,14 @@
     cfg = c;
     S.local = String(call(cfg.localVer, '') || '');
     var wasHome = false;
+    var wasIn = false;
     var tick = function(){
       try{
+        /* ★ 12-14 有人登入的那一刻:把這台之前沒登入時存下來的失敗紀錄補送出去(不受 5 分鐘一次的限制) */
+        var inNow = call(cfg.loggedIn, false) === true;
+        if(inNow && !wasIn){ lsDel('lxvg_flush_at'); flush(false); }
+        wasIn = inNow;
+        storageBanner();   /* 儲存有問題的提示(不忙的時候才顯示;按「知道了」10 分鐘內不再跳) */
         readSwitch();
         if(allowed()){ hide(); return; }
         if(document.hidden) return;
@@ -478,6 +564,7 @@
     try{ window.addEventListener('pageshow', function(ev){ if(ev && ev.persisted && !allowed()) check('bfcache'); }); }catch(e){}
     try{ window.addEventListener('online', function(){ if(!allowed() && S.code !== 'OK') check('online'); }); }catch(e){}
     try{ window.addEventListener('offline', function(){ if(!allowed() && !call(cfg.busy, false)) check('offline'); }); }catch(e){}
+    storageProbe();
     check('init');
     return true;
   }
@@ -519,5 +606,5 @@
 
   window.LXVG = { _v: 1, init: init, initPage: initPage, check: check, pass: pass, guard: guard, blocksSave: blocksSave, state: state, verCmp: verCmp, flush: flush,
     log: function(){ return jget('lxvg_log', []); }, devId: devId, devType: devType,
-    _test: { S: S, NAV: NAV, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
+    _test: { S: S, NAV: NAV, ST: ST, storageBanner: storageBanner, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
 })();
