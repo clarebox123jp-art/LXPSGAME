@@ -556,7 +556,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* 倒下的人如果有自己管的電腦隊友還站著，自動換過去(和單人「倒下換人」一樣) */
   for(s=1;s<=4;s++)if(hum[s-1]){var cur=0;for(i=1;i<=4;i++)if(ctl[i]===s)cur=i;if(!cur)continue;t=S.team[idxOf[cur]];if(t&&!t.alive)for(i=1;i<=4;i++)if(mgr[i]===s&&ctl[i]===0&&S.team[idxOf[i]].alive){hostSwitch(s,i);break}}
   sec('c','c'+ctl.slice(1).join('')+'/'+on.slice(1).join('')+'/'+(document.hidden?1:0),2000);
-  var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor(t.en||0)+','+(t.alive?1:0));if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
+  var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor(t.en||0)+','+(t.alive?1:0)+','+Math.ceil((t.cd&&t.cd.bu)||0));   /* 第 4 欄＝爆發冷卻剩幾秒(12-14：爆發要冷卻好＋能量滿，隊友那台的爆發鈕才顯示得準) */if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
   if(S.resc&&S.resc._net){if(now<S.resc._net){var rb=S.team[S.resc.by];if(rb&&rb.ps){S.resc.x=rb.ps.x;S.resc.y=rb.ps.y}}else delete S.resc._net}
   sec('u',rescStr(S),1000);
   if(S.orbS)sec('o',orbStr(S),1000);
@@ -605,7 +605,7 @@ function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t
     if(k==='c'){var pp=v.split('/'),ch=false;for(i=1;i<=4;i++){var n=+pp[0].charAt(i-1)||0;if(ctl[i]!==n){ctl[i]=n;ch=true}
         var o=pp[1]?+pp[1].charAt(i-1):1;if(o!==on[i]){on[i]=o;if(i!==mySeat&&hum[i-1])G.toast(seatName(room,i)+(o?' 回來了':' 斷線了，角色先交給電腦'),2600)}}
       var hh=+pp[2]||0;if(hh&&!hostHidden)G.toast('隊長把畫面切到背景了：怪物照常行動，但可能比較不順',3600);hostHidden=hh;if(ch||ghost)applyCtl()}
-    else if(k==='t')v.split(';').forEach(function(q,j){var a=q.split(','),t=S.team[idxOf[j+1]];if(!t)return;var al=a[2]==='1';t.hp=Math.min(t.mh,+a[0]);t.en=+a[1];
+    else if(k==='t')v.split(';').forEach(function(q,j){var a=q.split(','),t=S.team[idxOf[j+1]];if(!t)return;var al=a[2]==='1';t.hp=Math.min(t.mh,+a[0]);t.en=+a[1];if(a[3]!==undefined&&t.cd){var bq=+a[3]||0;if(Math.abs((t.cd.bu||0)-bq)>1.5)t.cd.bu=bq}
       if(!!t.alive!==al){t.alive=al?1:0;if(al){t.st={};t._down=0}else t.hp=0;G.eng.hud()}})
     else if(k==='b'){if(!v){G.eng.btEnd();onWorld.bt=null}else{var a=v.split(',').map(Number);onWorld.bt={x0:a[0],y0:a[1],x1:a[2],y1:a[3]};onWorld.boss=a[4];onWorld.gp={x:a[5],y:a[6]}}}
     else if(k==='r'){rost={};if(v)v.split(';').forEach(function(q){var a=q.split(',');rost[a[0]]={ty:a[1],el:+a[2],mh:+a[3],lv:+a[4],afx:a[5],room:+a[6],oi:a[7]===''||a[7]===undefined?undefined:+a[7]}})}
