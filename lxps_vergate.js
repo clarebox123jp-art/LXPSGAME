@@ -37,9 +37,13 @@
   var S = { code: '', okAt: 0, local: '', server: '', sig: '', checking: null, lastAt: 0, ms: 0, why: '', detail: '', off: false, offAt: 0, shownCode: '', retryT: null, pollT: null, pend: null, nFail: 0 };
 
   function now(){ return Date.now(); }
-  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
-  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  /* ★ 12-14 主畫面 App:有的 iPad 本機儲存寫不進去(滿了或被系統擋)。以前寫失敗就當沒事 ⇒
+     「按過更新」的記號、被擋紀錄都不見:永遠停在代碼 D、不會升級成徹底清、老師也收不到回報。
+     ⇒ 寫失敗改記在記憶體(這一頁還用得到),並記下 LS_BAD,回報時帶「本機儲存寫不進去」。 */
+  var MEM = {}, LS_BAD = 0;
+  function lsGet(k){ if(Object.prototype.hasOwnProperty.call(MEM, k)) return MEM[k]; try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); if(localStorage.getItem(k) !== v) throw new Error('readback'); delete MEM[k]; return true; }catch(e){ MEM[k] = v; LS_BAD++; return false; } }
+  function lsDel(k){ delete MEM[k]; try{ localStorage.removeItem(k); }catch(e){} }
   function jget(k, d){ try{ var v = JSON.parse(lsGet(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
   function call(fn, d){ try{ return (typeof fn === 'function') ? fn() : d; }catch(e){ return d; } }
   function kind(){ return (cfg && cfg.kind) || 'x'; }
@@ -74,6 +78,7 @@
       else {
         var row = { t: t, k: kind(), c: code, l: String(S.local || '').slice(0, 24), s: String(S.server || '').slice(0, 24), ms: S.ms | 0, d: devId(), ua: devType(), n: 1 };
         if(S.detail) row.x = String(S.detail).slice(0, 80);
+        if(LS_BAD) row.ls = 0;   /* 0 = 這台的本機儲存寫不進去 */
         if(extra) row.e = String(extra).slice(0, 40);
         q.push(row);
         if(code === 'C' || code === 'E' || code === 'F'){ try{ if(cfg && typeof cfg.alert === 'function') cfg.alert(code, row); }catch(_){} }
@@ -196,13 +201,13 @@
           if(c.state === 'ahead') return done('G', c.detail || 'local-ahead');
           if(c.state === 'old'){
             /* 剛按過更新、載入後還是舊的 ⇒ E */
-            var u = jget('lxvg_upd_' + kind(), null);
-            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0));
+            var u = updRec();
+            if(u && u.t && (now() - u.t) < 10 * 60 * 1000 && u.pageT !== PAGE_T) return done('E', (c.detail || '') + ' tried:' + (u.n | 0) + (u.url ? ' urlmark' : ''));
             return done('D', c.detail || '');
           }
           if(c.state === 'ok'){
-            var u2 = jget('lxvg_upd_' + kind(), null);
-            if(u2){ lsDel('lxvg_upd_' + kind()); logRow('OK', 'updated'); }
+            var u2 = updRec();
+            if(u2){ lsDel('lxvg_upd_' + kind()); setUrlMark(0); logRow('OK', 'updated'); }
             return done('OK', '');
           }
           return done('C', 'unknown-state');
@@ -212,6 +217,25 @@
     });
     S.checking = fin ? null : pr;   /* 離線時是當場就有結果:不可以把「已經結束的檢查」留著,否則之後永遠不會再查 */
     return pr;
+  }
+  /* ★ 12-14「按過更新」的記號除了本機儲存,網址上也帶一份(_vgn=第幾次.時間):
+     儲存寫不進去的裝置,重新載入後一樣認得出「剛按過更新還是舊版」(代碼 E),第 2 次起也照樣走徹底清。10 分鐘內有效。 */
+  function urlMark(){
+    try{
+      var m = String(location.search || '').match(/[?&]_vgn=(\d+)\.(\d+)/);
+      if(!m) return null;
+      var t = +m[2];
+      if(!(t > 0) || (now() - t) > 10 * 60 * 1000 || t > now() + 60000) return null;
+      return { t: t, n: +m[1] | 0, pageT: 0, url: 1 };
+    }catch(e){ return null; }
+  }
+  function setUrlMark(n){
+    try{ var u = new URL(location.href); if(n) u.searchParams.set('_vgn', n + '.' + now()); else u.searchParams['delete']('_vgn'); history.replaceState(history.state, '', u.toString()); }catch(e){}
+  }
+  function updRec(){
+    var u = jget('lxvg_upd_' + kind(), null), m = urlMark();
+    if(u && u.t) return (m && m.n > (u.n | 0)) ? m : u;
+    return m;
   }
   var PAGE_T = now();   /* 這一頁載入的時間:分辨「按過更新之後重新載入的新頁」和「同一頁還沒重整」 */
 
@@ -308,7 +332,7 @@
   }
   function codeLine(){
     var c = S.code || '…';
-    return '代碼 ' + c + '・' + kindName() + '・本機 ' + (S.local || '?') + '・伺服器 ' + (S.server || '查不到') + '・' + fmtT(S.lastAt) + '・' + devType() + '・裝置 ' + devId();
+    return '代碼 ' + c + '・' + kindName() + '・本機 ' + (S.local || '?') + '・伺服器 ' + (S.server || '查不到') + '・' + fmtT(S.lastAt) + '・' + devType() + '・裝置 ' + devId() + (LS_BAD ? '・儲存✗' : '');
   }
   function kindName(){ return ({ main: '主遊戲', mg: '小遊戲', muzha: '秘林迷宮', muzhaT: '迷宮試玩版' })[kind()] || kind(); }
   function showChecking(){
@@ -321,10 +345,14 @@
     el('lxvg-auto').textContent = ''; el('lxvg-code').textContent = '';
     el('lxvg-ov').style.display = 'flex';
   }
+  function isPwa(){ try{ return /主畫面App/.test(devType()); }catch(e){ return false; } }
+  /* 主畫面 App 沒有網址列、沒有重新整理鈕,「把分頁關掉」學生不知道怎麼做 ⇒ 換成平板上實際的手勢 */
+  var E_PWA = '剛剛按了更新,但這台平板拿到的還是舊版。<br><span style="display:inline-block;text-align:left;margin-top:4px;">① 按「再試一次」,等 30 秒不要連點<br>② 還是不行:從螢幕最下面往上滑、停一下,把這個遊戲的畫面往上滑掉(整個關閉),再點主畫面的圖示重新打開<br>③ 還是不行:按「回報給老師」,先玩別的等老師處理</span>';
   function show(){
     if(!document.body){ document.addEventListener('DOMContentLoaded', show); return; }
     var c = S.code, T = TXT[c];
     if(!T) return;
+    if(c === 'E' && isPwa()) T = [T[0], T[1], E_PWA];
     ensureBox();
     if(S.shownCode !== c){ S.shownAt = now(); S.shownCode = c;
       if(c === 'D'){ try{ if(typeof cfg.saveFirst === 'function') cfg.saveFirst(); }catch(e){} }   /* 視窗一出現先存一次檔(8 秒放行) */
@@ -375,9 +403,10 @@
     try{ e.stopPropagation(); }catch(_){}
     var b = el('lxvg-main'); if(b.disabled) return;
     if(S.code === 'D' || S.code === 'E'){
-      var u = jget('lxvg_upd_' + kind(), null) || { n: 0 };
+      var u = updRec() || { n: 0 };
       u = { t: now(), n: (u.n | 0) + 1, from: S.local, want: S.server, pageT: PAGE_T };
       lsSet('lxvg_upd_' + kind(), JSON.stringify(u));
+      setUrlMark(u.n);   /* 各頁自己的更新流程、第二段直接換頁都是拿目前網址去加參數 ⇒ 記號會一路帶到新頁 */
       logRow(S.code, 'click-update#' + u.n);
       b.disabled = true; b.style.opacity = '0.7'; b.textContent = '⏳ 更新中…';
       S.updating = now();
@@ -490,5 +519,5 @@
 
   window.LXVG = { _v: 1, init: init, initPage: initPage, check: check, pass: pass, guard: guard, blocksSave: blocksSave, state: state, verCmp: verCmp, flush: flush,
     log: function(){ return jget('lxvg_log', []); }, devId: devId, devType: devType,
-    _test: { S: S, NAV: NAV, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
+    _test: { S: S, NAV: NAV, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
 })();

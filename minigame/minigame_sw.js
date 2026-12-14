@@ -407,28 +407,48 @@ function swrNotify(){
    而且完整下載存進去的那一份(無 query)永遠對不上 ⇒ 等於沒有快取。
    index.html 的內容跟 query 無關(query 是 JS 執行期自己讀的),共用一把鍵才正確。 */
 function staleWhileRevalidate(req){
-  var KEY = './minigame_index.html';
-  /* ★★ v1.180.0 根治:這裡以前是 `caches.match(KEY)` —— 掃全庫、以快取建立順序先命中者為準。
-     完整下載把網頁本體也存了一份進 ISLAND,而 ISLAND 建立得比每一版新的 SHELL 都早 ⇒
-     不論背景重抓幾次、把新版寫進 SHELL 幾次,回給使用者的永遠是下載當天那一份。
-     改成**只讀當前 SHELL**(caches.open(SHELL).match),SHELL 每版改名 ⇒ 新版 SW 一裝好就必定是空的 ⇒
-     第一次開頁一定走網路拿最新,之後才吃自己這版的快取。
-     ⚠ 只有「SHELL 沒有、網路也失敗」時才退回全庫(caches.match)——那是離線情境,
-       寧可給舊網頁也不要給一片白畫面;線上情境永遠不會走到那裡。 */
+  /* ★★ 12-14(老師「立即修復主畫面沒有同步更新的問題,全校平板幾乎都用主畫面遊玩」
+        「網路不穩寧可不能玩,也不要玩到舊快取」)— 網頁本體改成「先問伺服器」★★
+     舊做法(v1.127.0 起):快取裡有就**立刻回快取那一份**,背景才去抓新的,而且不看網址上的時間參數。
+       ⇒ ①每次改版後,每台裝置第一次開一定是舊頁,要等學生按更新;
+          ②按更新時如果 4 秒內沒來得及刪掉舊程式快取(iPad 的快取有時回應很慢),重新載入拿到的還是舊頁
+            ——學生看到的就是「按了更新沒有用」,要再按一次才會好。
+     新做法:
+       ・更新用的換頁(網址帶 r= / _vgr= / _vgn= / _hardRefresh=)⇒ 一定等伺服器,不拿快取頂;
+         只有網路真的失敗才給快取(那時頁面的版本關卡會擋住不給玩)。
+       ・一般開機 ⇒ 先問伺服器(沒改過只回 304,很快);4 秒還沒回應才先給快取那一份,背景照樣更新。
+     函式名沿用舊名(呼叫點不動)。快取鍵仍然只用正規鍵 ./minigame_index.html(理由見上方說明)。 */
+  var KEY = './minigame_index.html', isUpd = false;
+  try{ isUpd = /[?&](r|_vgr|_vgn|_hardRefresh)=/.test(new URL(req.url).search); }catch(e){}
   return caches.open(SHELL).then(function(sc){ return sc.match(KEY); })['catch'](function(){ return null; }).then(function(hit){
-    var net = fetch(req).then(function(res){
+    function getNet(){
+      /* 用網址重抓、要求一定回伺服器確認(no-cache);萬一被轉址(Safari 不收背景程式回的轉址後回應)或丟例外,退回原請求 */
+      try{
+        return fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function(r){
+          if(r && (r.redirected || r.type !== 'basic')) return fetch(req);
+          return r;
+        }, function(){ return fetch(req); });
+      }catch(e){ return fetch(req); }
+    }
+    var net = getNet().then(function(res){
       if(res && res.ok){
         var copy = res.clone(), oldTag = swrTag(hit), newTag = swrTag(res);
         caches.open(SHELL).then(function(c){ return c.put(KEY, copy); })['catch'](function(){});
         if(hit && oldTag && newTag && oldTag !== newTag) swrNotify();
+        return res;
       }
-      return res;
+      return null;   /* 伺服器回錯誤(404/5xx)⇒ 當成沒抓到,走下面的快取退路 */
     })['catch'](function(){ return null; });
-    if(hit) return hit;   /* 有快取 ⇒ 立刻回應,網路更新在背景自己跑完 */
-    return net.then(function(r){
-      if(r) return r;
+    function offline(){
+      if(hit) return hit;
       if(req.mode === 'navigate') return caches.match('./minigame_index.html').then(function(h){ return h || new Response('', { status: 504 }); });
       return new Response('', { status: 504 });
+    }
+    if(isUpd || !hit) return net.then(function(r){ return r || offline(); });
+    return new Promise(function(resolve){
+      var done = false, fin = function(r){ if(!done){ done = true; resolve(r); } };
+      var tm = setTimeout(function(){ fin(hit); }, 4000);   /* 一般開機:4 秒沒回應先給快取(背景的 net 仍會把新版存進快取) */
+      net.then(function(r){ clearTimeout(tm); fin(r || hit); });
     });
   });
 }
