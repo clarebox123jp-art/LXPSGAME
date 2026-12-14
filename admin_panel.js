@@ -7912,6 +7912,8 @@ async function _showAdminStatsPanelImpl(){
     // ★ v5.99.0 — 批次寄出的「召喚卷確認」問卷回覆（學生端 _pageLabel2 已同步補上）
     if(p === 'asset_self_check') return '🎫 召喚卷確認回覆';
     if(p === 'island') return '🏝 荒島求生回報';   // ★ v5.427.0 小遊戲 v1.449.0 荒島 🆘「回報錯誤給老師」改送進 bugReports
+    if(p === 'vergate') return '🚧 版本關卡(系統自動彙總)';
+    if(p === 'pollution-alert') return '🚨 資料警報(系統自動・備援)';
     if(p === 'minigame-auth') return '🚪 登入異常(系統自動・小遊戲)';
     if(p === 'ssr-guard') return '🛡 SSR 防線(系統自動:沒有取得紀錄的 SSR 已暫扣)';   // ★ v5.726.0
     if(p === 'ur-guard') return '🛡 UR 守門(系統自動:查不到來源的 UR 已擋下)';   // ★ v5.603.0   // ★ v5.524.8 小遊戲 v1.503.0 mgAuthAutoReport 自動送出(學生端不顯示)
@@ -7949,6 +7951,10 @@ async function _showAdminStatsPanelImpl(){
       const _adminReplyEsc = _escHtml(_adminReplyRaw);
       const _adminReplyTime = _escHtml(item.adminReplyTime || '');
       const _hasReply = !!_adminReplyRaw.trim();
+      // ★ 12-14 只標已處理(不回覆):內部欄位 handledAt;系統自動回報 = _lxpsBugIsSystem(page)
+      const _isHandled = !!item.handledAt;
+      const _isSys = (typeof window._lxpsBugIsSystem === 'function') && window._lxpsBugIsSystem(item.page);
+      const _isOpen = !_hasReply && !_isHandled;
       // ★ v3.5.42 — 玩家勾選的 BUG 分類(若有)
       const _CAT_DISPLAY = {
         dead_lock:         { ic: '🛑', lbl: '對手不動卡死',           color: '#ff8866' },
@@ -7974,7 +7980,7 @@ async function _showAdminStatsPanelImpl(){
       // ★ v5.143.0 — 召喚卷回覆卡片的「🛠 一鍵處理」列（只有 page=asset_self_check 且解析得到才有）
       const _ascStrip = (item.page === 'asset_self_check') ? _ascStripHtml(item) : '';
       _html +=
-        '<div data-bug-id="' + _id + '" data-bug-uid="' + _escHtml(item.uid || '') + '" style="margin-bottom:8px;padding:10px 12px;border-radius:8px;text-align:left;'
+        '<div data-bug-id="' + _id + '" data-bug-uid="' + _escHtml(item.uid || '') + '" data-bug-sys="' + (_isSys ? '1' : '0') + '" data-bug-open="' + (_isOpen ? '1' : '0') + '" style="margin-bottom:8px;padding:10px 12px;border-radius:8px;text-align:left;'
         + (_isUrAppeal
             ? 'background:rgba(180,140,240,0.12);border:2px solid rgba(200,160,255,0.6);position:relative;"'
             : 'background:rgba(255,140,200,0.06);border:1px solid rgba(255,140,200,0.25);position:relative;"')
@@ -7996,6 +8002,12 @@ async function _showAdminStatsPanelImpl(){
         +         'border:1.5px solid #66bbff;color:#ddf0ff;'
         +         'border-radius:5px;font-family:inherit;'
         +         'box-shadow:0 0 6px rgba(120,200,255,0.3);">📋 複製給 Claude</button>'
+        +       (_isOpen
+                  ? '<button class="_bug-handled-btn" data-id="' + _id + '" title="只在後台記「已處理」,不會寫回覆,學生看不到" '
+                    + 'style="padding:4px 10px;font-size:12px;font-weight:800;cursor:pointer;'
+                    + 'background:rgba(120,220,150,0.22);border:1.5px solid #77dd99;color:#d6ffe2;'
+                    + 'border-radius:5px;font-family:inherit;">✔ 只標已處理(不回覆)</button>'
+                  : '')
         +       '<button class="_bug-del-btn" data-id="' + _id + '" '
         +         'style="padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer;'
         +         'background:rgba(255,80,80,0.2);border:1px solid #ff6666;color:#ffaaaa;'
@@ -8006,6 +8018,7 @@ async function _showAdminStatsPanelImpl(){
         +     '🕐 ' + _time + ' &nbsp;|&nbsp; ' + _page + ' &nbsp;|&nbsp; ' + _ver
         +     ' &nbsp;|&nbsp; <span style="color:#aaa;">' + _rawContent.length + ' 字</span>'
         +     (_hasReply ? ' &nbsp;|&nbsp; <span style="color:#88ccff;font-weight:700;">✓ 已回覆</span>' : '')
+        +     '<span class="_bug-handled-tag">' + (_isHandled ? ' &nbsp;|&nbsp; <span style="color:#88e8a8;font-weight:700;">✔ 已標已處理(沒有回覆學生)' + (item.handledTime ? ' ' + _escHtml(item.handledTime) : '') + '</span>' : '') + '</span>'
         +   '</div>'
         // ★ v3.5.42 — 分類標籤(玩家勾選的 BUG 類型)
         +   (_catTagsHtml ? '<div style="margin-bottom:6px;">' + _catTagsHtml + '</div>' : '')
@@ -8048,9 +8061,58 @@ async function _showAdminStatsPanelImpl(){
         +   '</div>'
         + '</div>';
     });
-    _bugListEl.innerHTML = _html;
+    // ★ 12-14 清單最上面:待處理數 ＋「系統自動回報全部標已處理(不回覆)」
+    const _barHtml = '<div class="_bug-sysbar" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:rgba(120,220,150,0.08);border:1px solid rgba(120,220,150,0.35);display:flex;flex-wrap:wrap;align-items:center;gap:8px;">'
+      + '<span class="_bug-sysbar-txt" style="font-size:13px;color:#d6ffe2;flex:1;min-width:180px;"></span>'
+      + '<button class="_bug-sysall-btn" title="版本關卡彙總、UR/SSR 防線、小遊戲登入異常、資料警報備援這幾種程式自動送出的回報;只在後台記已處理,不寫回覆,學生看不到" '
+      + 'style="padding:6px 12px;font-size:13px;font-weight:800;cursor:pointer;background:rgba(120,220,150,0.25);border:1.5px solid #77dd99;color:#eafff0;border-radius:6px;font-family:inherit;">✔ 系統自動回報全部標已處理(不回覆)</button>'
+      + '</div>';
+    _bugListEl.innerHTML = _barHtml + _html;
     // 暫存,讓 toggle/copy handler 取得完整內容
     _bugListEl._fullContentMap = _fullContentMap;
+
+    const _sysBarSync = () => {
+      const t = _bugListEl.querySelector('._bug-sysbar-txt'), b = _bugListEl.querySelector('._bug-sysall-btn'); if(!t || !b) return;
+      const open = _bugListEl.querySelectorAll('[data-bug-id][data-bug-open="1"]').length;
+      const sys = _bugListEl.querySelectorAll('[data-bug-id][data-bug-open="1"][data-bug-sys="1"]').length;
+      t.textContent = '待處理 ' + open + ' 則：學生寫的 ' + (open - sys) + ' 則、系統自動送出的 ' + sys + ' 則';
+      b.disabled = !sys; b.style.opacity = sys ? '1' : '0.45';
+    };
+    const _markCardHandled = (card) => {
+      card.setAttribute('data-bug-open', '0');
+      const hb = card.querySelector('._bug-handled-btn'); if(hb) hb.remove();
+      const tg = card.querySelector('._bug-handled-tag'); if(tg) tg.innerHTML = ' &nbsp;|&nbsp; <span style="color:#88e8a8;font-weight:700;">✔ 已標已處理(沒有回覆學生)</span>';
+    };
+    _sysBarSync();
+    _bugListEl.querySelectorAll('._bug-handled-btn').forEach(btn => {
+      btn.onclick = async (ev) => {
+        ev.stopPropagation();
+        const _id = btn.getAttribute('data-id'); if(!_id) return;
+        if(typeof window._fbMarkBugReportHandled !== 'function'){ alert('標記功能尚未就緒'); return; }
+        btn.disabled = true; btn.textContent = '⏳ 標記中…';
+        const _ok = await window._fbMarkBugReportHandled(_id, '');
+        if(_ok){ const card = btn.closest('[data-bug-id]'); if(card) _markCardHandled(card); _sysBarSync(); }
+        else { btn.disabled = false; btn.textContent = '✔ 只標已處理(不回覆)'; alert('標記失敗,請查 console'); }
+      };
+    });
+    const _sysAllBtn = _bugListEl.querySelector('._bug-sysall-btn');
+    if(_sysAllBtn) _sysAllBtn.onclick = async () => {
+      if(typeof window._fbMarkBugReportHandled !== 'function'){ alert('標記功能尚未就緒'); return; }
+      const cards = Array.prototype.slice.call(_bugListEl.querySelectorAll('[data-bug-id][data-bug-open="1"][data-bug-sys="1"]'));
+      if(!cards.length) return;
+      if(!confirm('把 ' + cards.length + ' 則「系統自動送出」的回報標成已處理？\n\n・只在後台記一筆已處理,不寫回覆,學生看不到。\n・學生自己寫的回報不會被標。\n・不會動任何學生資料。')) return;
+      _sysAllBtn.disabled = true;
+      let ok = 0, fail = 0;
+      for(let i = 0; i < cards.length; i++){
+        _sysAllBtn.textContent = '⏳ 標記中 ' + (i + 1) + '/' + cards.length;
+        const r = await window._fbMarkBugReportHandled(cards[i].getAttribute('data-bug-id'), '系統自動回報・批次標已處理');
+        if(r){ ok++; _markCardHandled(cards[i]); } else fail++;
+      }
+      _sysAllBtn.disabled = false;
+      _sysAllBtn.textContent = '✔ 系統自動回報全部標已處理(不回覆)';
+      _sysBarSync();
+      alert('已標 ' + ok + ' 則' + (fail ? ('，失敗 ' + fail + ' 則(請查 console)') : '') + '。');
+    };
 
     // ★ v3.5.30 / ★ v3.13.49(2026-06-05)— 綁定「🔬 查此學生資料」按鈕
     //   v3.13.49 改向:點下後直接開「📜 玩家活動記錄查詢」頁(取代舊的「填補償工具」),
@@ -8106,6 +8168,7 @@ async function _showAdminStatsPanelImpl(){
           // 直接從 DOM 移除,免重新拉
           const _card = btn.closest('[data-bug-id]');
           if(_card) _card.remove();
+          _sysBarSync();   // ★ 12-14
           // 更新計數
           const _remaining = _bugListEl.querySelectorAll('[data-bug-id]').length;
           if(_bugCountEl) _bugCountEl.textContent = '共 ' + _remaining + ' 筆';
@@ -8261,6 +8324,7 @@ async function _showAdminStatsPanelImpl(){
           // 同時更新卡片 header 的「✓ 已回覆」標記
           const _card = btn.closest('[data-bug-id]');
           if(_card){
+            _card.setAttribute('data-bug-open', '0'); { const _hb = _card.querySelector('._bug-handled-btn'); if(_hb) _hb.remove(); } _sysBarSync();   // ★ 12-14 回覆過就不再算待處理
             const _meta = _card.querySelector('div[style*="font-size:11px"]');
             if(_meta && !_meta.innerHTML.includes('✓ 已回覆')){
               _meta.innerHTML += ' &nbsp;|&nbsp; <span style="color:#88ccff;font-weight:700;">✓ 已回覆</span>';
