@@ -534,7 +534,7 @@ function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s=
 function onTele(o){teles.push({id:++teleId,o:o,at:performance.now()})}
 function prim(o,q){for(var k in o){var v=o[k];if(k.charAt(0)==='_'||k==='t'||k==='src')continue;if(typeof v==='number'||typeof v==='string'||typeof v==='boolean')q[k]=typeof v==='number'?Math.round(v*100)/100:v;
   else if(Array.isArray(v)&&v.length<=12)try{q[k]=JSON.parse(JSON.stringify(v,function(_,x){return typeof x==='number'?Math.round(x*10)/10:x}))}catch(e){}}return q}   /* 陣列(例如 BOSS 大招的安全區)也要帶，不然隊友那台畫不出來 */
-function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),urg=teles.some(function(z){return !z.s})||G.eng.projs().some(function(p){return p.own==='e'&&!p._n});   /* 有新的預警或飛行道具：馬上送，不等固定間隔 */
+function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),urg=teles.some(function(z){return !z.s})||G.eng.projs().some(function(p){return !p._n&&!p.vis});   /* 有新的預警或飛行道具：馬上送，不等固定間隔 */
   if(now-wLastAt<(urg?90:S.bt?190:480))return;
   var s,i,t,ps=[],out=[];
   /* 每一段「有變才送」，沒變的話隔一陣子補送一次(怕有人漏接) */
@@ -562,15 +562,23 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(dy.length)out.push('e'+dy.join(';'));
   teles=teles.filter(function(z){return now-z.at<700});if(teles.length)out.push('z'+teles.map(function(z){z.s=1;return JSON.stringify(prim(z.o,{i:z.id}))}).join('\t'));
   /* 怪物的飛行道具：只在「發射那一刻」記下起點和速度，之後每台自己讓它飛 */
-  G.eng.projs().forEach(function(p){if(p.own==='e'&&!p._n){p._n=++projId;projQ.push({id:p._n,at:now,q:prim(p,{})})}});
-  projQ=projQ.filter(function(z){return now-z.at<700});if(projQ.length)out.push('j'+projQ.map(function(z){z.q.i=z.id;z.q.g=Math.round(now-z.at);return JSON.stringify(z.q)}).join('\t'));
+  /* ★ 12-14：英雄射出去的也送(以前只送怪物的，隊友畫面看不到自己和別人射出去的子彈，只看得到傷害數字)。隊友那台只畫不算傷害。 */
+  G.eng.projs().forEach(function(p){if(!p._n&&!p.vis){p._n=++projId;projQ.push({id:p._n,at:now,q:prim(p,{})})}});
+  projQ=projQ.filter(function(z){return now-z.at<700||(!z.n&&now-z.at<1500)});   /* 還沒成功排進任何一包的，多留一下(最多 1.5 秒) */if(projQ.length)out.push('j'+projQ.map(function(z){z.q.i=z.id;z.q.g=Math.round(now-z.at);return JSON.stringify(z.q)}).join('\t'));
   var gi=G.eng.gis().map(function(g){if(!g.nid)g.nid=++giId;return g.nid+','+g.k+','+Math.round(g.x)+','+Math.round(g.y)});if(gi.length||secLast.i)sec('i','i'+gi.join(';'),3000);
   if(now-(sendWorld.gAt||0)>1000){sendWorld.gAt=now;var T=G.eng.tiles(),g=[];for(i=0;i<T.length;i++)if(T[i]!==tiles0[i])g.push(i+':'+T[i]);var ob=G.eng.objs(),og=[];for(i=0;i<objN0;i++)if(ob[i]&&ob[i].gone)og.push(i);sendWorld.g='g'+g.join(',')+'/'+og.join(',')
     var kd=(G.stash||[]).filter(function(e){return e.hp<=0||e._killed}).map(function(e){return e.oi});prog={killed:kd,key:S.key|0,bossDone:S.bossDone?1:0,m:mStr()}}
   if(sendWorld.g&&(sendWorld.g!=='g/'||secLast.g))sec('g',sendWorld.g,3000);
   sec('m','m'+mStr(),2500);
   if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));forget()}
-  if(!out.length)return;var d=out.join('\n');if(d.length>2900)d=d.slice(0,2900);
+  if(!out.length)return;
+  /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
+     飛行道具(j)、掉落物(i)、地形(g)剛好排在後面，就被切掉了，而且還被記成「已經送過」，要等下一次變化或 3 秒後才補。
+     現在改成整段取捨：照重要順序挑(結束＞飛行道具＞預警＞掉落物＞怪物動態＞怪物名單＞地形＞竹葉幣)，裝不下的整段留到下一包，並記成「還沒送」。 */
+  var PR={x:0,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
+  ord.forEach(function(s,i){if(i===0||len+s.length+1<=2900){ok[s.charAt(0)]=1;len+=s.length+1}else{var k=s.charAt(0);delete secLast[k];delete secAt[k];if(k==='e')eLast={};wInfo.cut=(wInfo.cut||0)+1}});
+  out=out.filter(function(s){return ok[s.charAt(0)]});if(ok.j)projQ.forEach(function(z){z.n=(z.n|0)+1});
+  var d=out.join('\n');if(d.length>2900)d=d.slice(0,2900);
   wLastAt=now;wPending=true;wInfo.ens=dy.length;wInfo.bytes+=d.length+24;wInfo.n++;
   var up={};up['mzRooms/'+slot+'/w']={d:d,t:N.ts()};cnt('up','世界',d.length+24);N.update(up).then(function(){wPending=false},function(){wPending=false;lat.fail++;secLast={};eLast={}})}
 function sendEv(){if(evPending)return;var now=performance.now();if(now-evAt<1500)return;var hd=prog.key+'/'+prog.bossDone+'/',tl='/'+(prog.m||''),d=hd+prog.killed.join(',').slice(0,Math.max(0,590-hd.length-tl.length))+tl;if(d===evLast)return;evLast=d;evAt=now;evPending=true;

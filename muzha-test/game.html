@@ -4401,11 +4401,11 @@ function update(dt){if(S0.angP){S0.angP=0;angelDo();return}if(S0.wipeP){S0.wipeP
  btTick(dt,ix,iy);
  S0.ens=S0.ens.filter(e=>e.hp>0||e===S0.boss);
  // 投射物
- for(let i=S0.proj.length-1;i>=0;i--){const p=S0.proj[i];p.life-=dt;if(p.homing&&p.tg&&p.tg.hp>0){const a=Math.atan2(p.tg.y-30-p.y,p.tg.x-p.x);p.vx=Math.cos(a)*600;p.vy=Math.sin(a)*600}
+ for(let i=S0.proj.length-1;i>=0;i--){const p=S0.proj[i];p.life-=dt;if(p.vis&&p.homing&&!(p.tg&&p.tg.hp>0)){let bd=1e9;p.tg=null;for(const e of S0.ens){if(e.hp<=0||e.hidden)continue;const d=dist(p.x,p.y,e.x,e.y);if(d<bd){bd=d;p.tg=e}}}if(p.homing&&p.tg&&p.tg.hp>0){const a=Math.atan2(p.tg.y-30-p.y,p.tg.x-p.x);p.vx=Math.cos(a)*600;p.vy=Math.sin(a)*600}
   p.x+=p.vx*dt;p.y+=p.vy*dt;let hit=false;
-  if(p.own==='p'){const run=()=>{for(const e of S0.ens){if(e.hp<=0||e.hidden||(p.hitS&&p.hitS.has(e)))continue;if(dist(p.x,p.y,e.x,e.y-e.d.h*.4)<p.r+(e.boss?40:22)){const cr=p.o.crit;dmgEnemy(e,p.dmg,Object.assign({},p.o));if(p.o.onCrit&&cr){S0.en=Math.min(10,S0.en+2);addTxt(S0.x,S0.y-100,'暴擊 +2 能量','#4fd2ff')}if(p.flute&&Math.random()<.5)addSt(e,'confuse',1);if(p.o.heavy){fx({k:'ring',x:p.x,y:p.y,r:72,c:p.c});fx({k:'ring',x:p.x,y:p.y,r:44,c:'#fff'});shake=Math.max(shake,7)}else fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}}};const A=p.act;if(A!==undefined&&A!==S0.ai&&S0.team[A]&&S0.team[A].alive&&S0.team[A].ps)withActor(A,run);else run()}
+  if(p.own==='p'){const run=()=>{for(const e of S0.ens){if(e.hp<=0||e.hidden||(p.hitS&&p.hitS.has(e)))continue;if(dist(p.x,p.y,e.x,e.y-e.d.h*.4)<p.r+(e.boss?40:22)){if(p.vis){fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}const cr=p.o.crit;dmgEnemy(e,p.dmg,Object.assign({},p.o));if(p.o.onCrit&&cr){S0.en=Math.min(10,S0.en+2);addTxt(S0.x,S0.y-100,'暴擊 +2 能量','#4fd2ff')}if(p.flute&&Math.random()<.5)addSt(e,'confuse',1);if(p.o.heavy){fx({k:'ring',x:p.x,y:p.y,r:72,c:p.c});fx({k:'ring',x:p.x,y:p.y,r:44,c:'#fff'});shake=Math.max(shake,7)}else fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}}};const A=p.act;if(A!==undefined&&A!==S0.ai&&S0.team[A]&&S0.team[A].alive&&S0.team[A].ps)withActor(A,run);else run()}
   else{const hi=projHitTeam(p);if(hi>=0){const sr={x:p.x-p.vx*.2,y:p.y-p.vy*.2,gh:p.gh};withActor(hi,()=>hurtHero(hero(),p.dmg,{src:sr}));cbS('hMagic',p.x,.45);hit=true}}
-  if(!hit&&p.own==='p'&&L.brk){const bq=brkAt(p.x,p.y+18,p.r);if(bq){brkBreak(bq);if(p.tg&&p.tg.hp===1&&!p.tg.d&&!p.pierce)hit=true}}
+  if(!hit&&p.own==='p'&&!p.vis&&L.brk){const bq=brkAt(p.x,p.y+18,p.r);if(bq){brkBreak(bq);if(p.tg&&p.tg.hp===1&&!p.tg.d&&!p.pierce)hit=true}}
   if(!hit&&!p.homing&&solid(tAt(p.x,p.y+20),1,1))hit=true;
   if(hit||p.life<=0)S0.proj.splice(i,1)}
  // 預警
@@ -5961,7 +5961,7 @@ window.__mzMP={on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:nu
   sw(idx){switchTo(idx,true)},txt(x,y,s,c,big){addTxt(x,y,s,c,big)},hud(){try{buildTeamHud()}catch(err){}},
   tiles:()=>L.t,objs:()=>L.objs,projs:()=>S0.proj,gis:()=>L.gi||[],bg:()=>mpBg(),
   /* 隊友那台：照隊長傳來「發射那一刻」的資料放一顆怪物的飛行道具，之後自己飛(age＝已經飛了幾秒) */
-  proj(o,age){o.own='e';o.dmg=0;o.o={};o.x+=o.vx*age;o.y+=o.vy*age;o.life-=age;if(o.life>0)S0.proj.push(o)},
+  proj(o,age){const hp=o.own==='p';o.own=hp?'p':'e';if(hp)o.vis=1;o.dmg=0;o.o={};o.x+=o.vx*age;o.y+=o.vy*age;o.life-=age;if(o.life>0)S0.proj.push(o)},   /* ★ 12-14 連線：英雄射出的飛行道具隊友那台也畫出來(vis＝只有畫面，不算傷害、不打破東西；傷害一律隊長那台算) */
   gi(list){const old={};(L.gi||[]).forEach(g=>{if(g.nid)old[g.nid]=g});L.gi=list.map(q=>{const g=old[q.id]||{k:q.k,vx:0,vy:0,cd:9,t:0,nid:q.id};g.x=q.x;g.y=q.y;return g})},
   /* 原本的隊長不見了，這台接手：把開局時留下來的怪物名單(扣掉已經打倒的)放回場上，眼前看得到的怪沿用現在的位置和血量 */
   takeover(o){const st=window.__mzMP.stash||[],kd=new Set(o.killed||[]),reps=S0.ens.filter(e=>e.hp>0),bossR=reps.find(e=>e.boss),out=[];
