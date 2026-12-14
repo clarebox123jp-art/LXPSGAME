@@ -141,7 +141,7 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
     try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
-    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'進迷宮先冷卻 120 秒；冷卻好而且能量滿 10 顆才能放；放完再冷卻 120 秒（不能縮短）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
+    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+q[0]+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'進迷宮先冷卻 120 秒；冷卻好而且能量滿 10 顆才能放；放完能量歸零、再冷卻 120 秒（不能縮短）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
   if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
