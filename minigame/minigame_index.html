@@ -21513,10 +21513,21 @@ function boot(){
       loggedIn: mgVgLoggedIn,
       saveFirst: mgVgSaveFirst,
       updStage: function(){ return String(window._mgUpdStage || ''); },
+      /* ★ 12-14(老師「徹底清之前不可丟掉還沒上傳的作品/存檔」)— 換頁前先等作品真的送上雲端:
+         以前只呼叫存檔就在 0.4 秒後換頁,創藝工坊／美術設計師正在上傳的作品可能被換頁切斷(本機那份還在,但雲端沒收到)。
+         改成:創藝工坊 ARTW.flushAll、美術設計師 DSGW.flush 都有「做完才回呼」(各自最多 8 秒)⇒ 等它們回來才換頁,最多等 9 秒。
+         作品與草稿放在平板的資料庫(IndexedDB lxps_art / lxps_dsg)和本機儲存,更新只清「程式快取」、不碰這兩個地方,所以就算沒等到也不會不見。 */
+      updWaitMs: 21000,   /* 版本關卡的第二段保險(直接換頁)要等這裡存完:9 秒存檔 + 4 秒清程式快取 + 換頁 */
       doUpdate: function(){
         window._mgUpdStage = 'save';
         mgVgSaveFirst();
-        setTimeout(function(){ try{ window.mgVerReload(); }catch(e){ try{ location.reload(); }catch(_){} } }, 400);
+        var _w = 0, _went = false;
+        var _go = function(){ if(_went) return; _went = true; try{ window.mgVerReload(); }catch(e){ try{ location.reload(); }catch(_){} } };
+        var _one = function(){ _w--; if(_w <= 0) setTimeout(_go, 400); };
+        try{ if(window.ARTW && window.ARTW.isOn && window.ARTW.isOn() && typeof window.ARTW.flushAll === 'function'){ _w++; window.ARTW.flushAll(_one); } }catch(_a){ _w = Math.max(0, _w - 1); }
+        try{ if(window.DSGW && window.DSGW.isOn && window.DSGW.isOn() && typeof window.DSGW.flush === 'function'){ _w++; window.DSGW.flush(_one); } }catch(_d){ _w = Math.max(0, _w - 1); }
+        if(_w <= 0) setTimeout(_go, 400);
+        setTimeout(_go, 9000);
       },
       report: mgVgReport,
       alert: function(code, row){
