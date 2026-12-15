@@ -34,7 +34,7 @@ function rows(o){var Y='✅',N='❌';return [
  [N,'公開試玩版的知識幣','不會搬'+(o.kc?'（你有 '+num(o.kc)+'）':'')+'。主遊戲正式版用你在主遊戲的知識幣'],
  [N,'竹葉幣','每一趟探險結束就歸零，本來就不會留下來'],
  [N,'公開試玩版解鎖的英雄','不會搬。主遊戲正式版只能用你在主遊戲裡擁有的英雄'],
- [N,'SSR／UR 自選卷','不會搬'+((o.tk||o.utk)?'（你還有 '+(o.tk+o.utk)+' 張沒用）':'')+'。這是公開這一邊專用的'],
+ [N,'迷宮SSR/UR英雄招募卷','不會搬'+((o.tk||o.utk)?'（你還有 '+(o.tk+o.utk)+' 張沒用）':'')+'。這是公開這一邊專用的'],
  [N,'還沒吃的極限爆發果實','不會搬'+(o.fruit?'（你有 '+o.fruit+' 顆）':'')+'。主遊戲正式版用的是主遊戲的「超越極限果實」'],
  [N,'玩到一半的探險','不會搬。還沒打完的探險請先打完']]}
 var CSS='#mzMig{position:fixed;inset:0;z-index:60;background:rgba(5,15,10,.82);display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));font-family:inherit}'+

@@ -210,7 +210,7 @@ var CFG={
 /* 從主遊戲入口進來時(最上層是主遊戲)：讀主遊戲的代表英雄名字(只讀)，換成迷宮的英雄代號；那位英雄迷宮裡沒有就回空字串 */
 function repFromMain(){try{var T=window.top;if(!T||T===window||T===parent)return '';var n=T._myRepHero&&T._myRepHero.name;var M=window.MZ_READY_LIST;if(!n||!M)return '';return M[n]||''}catch(e){}return ''}
 var teaPicked=false;
-function soloTeam(){if(teaPicked&&A.leader)return [A.leader];var k='';try{k=window.__mzTeaRep?(window.__mzTeaRep()||''):repFromMain()}catch(e){}if(!k)try{k=A.leader||''}catch(e){}if(!k)k=(A.team&&A.team[0])||'sword';return [k]}
+function soloTeam(){if(A.resting)return [A.resting];if(teaPicked&&A.leader)return [A.leader];var k='';try{k=window.__mzTeaRep?(window.__mzTeaRep()||''):repFromMain()}catch(e){}if(!k)try{k=A.leader||''}catch(e){}if(!k)k=(A.team&&A.team[0])||'sword';return [k]}
 function inR(r,x,y){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
 function inP(p,x,y){var c=false,i,j;for(i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c}return c}
 function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)for(i=0;i<(CFG.walkP||[]).length;i++)if(inP(CFG.walkP[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
@@ -381,7 +381,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
  if((k==='p'||e.code==='KeyP')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
   e.preventDefault();e.stopPropagation();
-  if(!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
+  if(A.resting||!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
   keys={};tgt=pend=null;
   if(NET)A.pickTea(NET.hero,NET.pickHero);
   else A.pickTea(A.leader,null,function(){
@@ -681,7 +681,7 @@ function teaHide(){open=false;roomOff();cancelAnimationFrame(raf);el.style.displ
 function schDest(){if(bkMain())return 'main';try{if(parent&&parent!==window&&parent.__mzSolo)return 'home'}catch(e){}return ''}
 function goSchool(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
  A.closeModal();if(bkMain()){try{vidStop()}catch(e){}lvGo()}else svHome()}
-function doorAsk(sv){var d=A.svDays?A.svDays():7,dst=schDest(),sm='<br><span style="font-size:12px;opacity:.72">',
+function doorAsk(sv){if(A.resting){leave();return}if(sv&&sv.quick&&!sv.old){if(!open)return;tgt=pend=null;keys={};teaHide();A.svGo();return}var d=A.svDays?A.svDays():7,dst=schDest(),sm='<br><span style="font-size:12px;opacity:.72">',
   sch=dst?'<button id="teaExSch">🏫 回到學校'+sm+(dst==='main'?'存檔後回小英雄大對抗主畫面':(sv?'存檔後回迷宮首頁':'存檔後回迷宮首頁（試玩版沒有學校）'))+(sv?'・探險會留著':'')+'</span></button>':'';
  if(!sv)A.showModal('<h2>🚪 要去哪裡呢？</h2><p class="cheer">走到茶館門口了！</p><div class="ch" style="grid-template-columns:1fr 1fr">'
    +'<button id="teaExGo">🌲 前往森林探索'+sm+'選好英雄，再種下種子出發</span></button>'+sch+'<button id="teaSvNo" style="grid-column:1/-1">↩ 留在茶館</button></div>',false);
@@ -736,7 +736,7 @@ function openShop(msg){
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+ingredient(k,32)+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(kcHave(w)<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
  h+=fgShopHtml(w);
  var MG=kcF()&&window.__mzMig&&window.__mzMig.CFG.MIG_ON;   /* ★ 12-15 老師：搬移說明按了「之後再說」，到茶老伯這裡再打開(開關關著時不顯示) */
- h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&A.tutGo?'<button class="mb" id="teaReAng"><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
+ h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&!A.resting&&A.tutGo?'<button class="mb" id="teaReAng"><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);fgShopBind();
  var mg=$('teaMig');if(mg)mg.onclick=function(){A.closeModal();hud();window.__mzMig.open()};
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
@@ -959,7 +959,7 @@ function angNeed(){try{return !NET&&A.tutDone===false&&!!A.tutGo}catch(e){return
    對白多一個「先等一下」可以關掉；想再看：到櫃台按「找小天使去教學關」(angAsk)。走到門口出發時，教學關沒過一樣會先進教學關，不會因為跳過就卡住。 */
 function angSeen(){try{return !!W().teaAng}catch(e){return false}}
 function angTry(ms){if(!angNeed()||angSeen())return;setTimeout(function(){if(open&&!tutOn&&!modalOn()&&angNeed()&&!angSeen())angStep(0)},ms||0)}
-function angAsk(){if(NET||!A.tutGo||tutOn)return false;angStep(0);return true}
+function angAsk(){if(A.resting||NET||!A.tutGo||tutOn)return false;angStep(0);return true}
 function angEnd(){tutI=-1;var m=$('teaMask');m.style.display='none';m.classList.remove('ang');tutOn=false}
 function angStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk'),f=$('teaAngF'),NM=window.__mzName;
  if(i>=ANG.length){angEnd();open=false;roomOff();cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();done=null;try{A.tutGo()}catch(e){}return}
@@ -1003,7 +1003,7 @@ window.__mzTea={
  open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
    teaElapsed=teaNext=HOP=0;P={x:50,y:91,dir:1,face:1,mv:0,sit:null};outSt=false;teamT=0;teamH='';if($('teaTeam')){$('teaTeam').style.display='none';$('teaTeam').innerHTML=''}trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;roomOff();alignRoom();roomMode(true)
-   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500);else angTry(700)};
+   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(A.resting||!NET&&A.sv?.()?.quick)return;if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500);else angTry(700)};
    /* ★ 12-14 老師：「首次進入茶館時老伯會問玩家怎麼稱呼，只能從兩組形容詞+名詞組合」——還沒取過稱呼就先問(取名視窗貼在畫面下方，不蓋住老伯的臉)，取完才接導覽 */
    var NM=window.__mzName;if(NM&&!NM.get())setTimeout(function(){if(!open)return;NM.ask(function(){nmPaint();if(open)A.toast('🍵 歡迎你，'+NM.get()+'！',2200);tour()})},450);else tour()},
  /* 連線大廳接口(mp.js 用)：net(o) 開關大廳模式，o={hero,go(走出門口?),roster(),note()}；peer(座位,英雄,暱稱,封包) 更新別人的位置，封包給 null＝這個人不在茶館了 */

@@ -127,10 +127,11 @@ row(55,148,47,12);row(212,55,43,14);row(241,217,40,-14)
 sceneId='s04'
 rock(70,167,10);rock(82,94,9);rock(251,90,9)
 sceneId='s05'
-put('遺跡拱門',3,88,63,16,6,'70,64 70,41 77,33 92,26 99,29 103,52 98,54 95,36 86,38 79,44 79,63')
+put('古林石拱門',3,85,64,16,6,'69,66 69,52 68,46 72,41 72,34 92,26 101,29 101,41 100,56 92,59 92,44 90,40 87,40 84,43 82,48 82,64 75,68',[133,46])
 put('石柱',1,187,51,5,4,'183,51 184,35 189,34 191,51')
 put('石柱',1,190,66,5,4,'185,66 186,55 193,55 195,66')
-put('圍牆',2,234,68,24,5,'205,67 213,56 224,47 235,44 243,58 254,59 262,68 235,65 222,63')
+put('斷牆',2,222,68,19,5,'201,70 201,65 208,64 214,56 223,48 233,43 237,45 241,62 232,64 219,66 210,73',[189,40])
+put('斷牆',2,271,63,14,4,'253,60 259,55 265,53 267,42 273,36 285,39 280,48 277,63 269,65',[189,40])
 put('遺跡拱門',2,65,169,13,5,'51,168 52,145 57,140 69,142 77,149 78,170 73,169 71,152 59,147 58,167')
 put('遺跡石牆',2,119,174,19,7,'94,173 97,151 104,144 125,149 139,172 128,178 120,161 107,157 103,172')
 put('圍牆',2,51,209,32,6,'14,205 15,189 28,187 44,195 62,204 74,192 83,191 84,211 66,217 48,215 30,207')
@@ -210,7 +211,7 @@ function prepare(id,source){
 }
 function underlay(id,source){
  if(!art[id])return source
- prepare(id,source)
+ prepare(id,source.cardArt||source)
  const c=document.createElement('canvas'),g=c.getContext('2d')
  c.width=source.width;c.height=source.height
  g.scale(c.width/340,c.height/288);g.drawImage(source,0,0,340,288)
@@ -243,8 +244,8 @@ function underlay(id,source){
   
   const f=source.width/340,k=source.height/288
   // Use small pieces of clear ground from the same room under each lifted silhouette.
-  const safe={s01:[153,183],s02:[164,176],s03:[144,178],s04:[121,167],s05:[158,180],s06:[158,177],s07:[158,160],s08:[151,158]}
-  const [px,py]=d.built?(id==='s06'?[148,81]:[96,104]):safe[id]
+  const safe={s01:[153,183],s02:[164,176],s03:[144,178],s04:[121,167],s05:[158,180],s06:[158,177],s07:[158,160],s08:[151,158],s09:[125,86]}
+  const [px,py]=d.built?(id==='s06'?[148,81]:[96,104]):(d.patch||safe[id])
   const tea=d.name==='茶樹'
   const shade=tea?'#52652b':d.name.includes('瀑布')?'#395548':'#748139'
   g.fillStyle=shade;g.fillRect(d.left,d.top,d.w,d.h)
@@ -638,6 +639,7 @@ const ledges={
  s04:[[41,'38,33 86,29 109,35 135,32 158,42 156,54 137,60 116,60 93,56 68,53 43,48'],[41,'177,37 209,32 240,42 265,42 291,52 282,62 257,66 231,68 212,58 187,52'],[25,'40,188 67,176 91,188 108,199 130,206 132,217 112,226 89,231 62,230 40,223 35,205'],[17,'43,186 66,178 84,181 87,191 73,199 48,199']],
  s05:[[26,'170,59 193,50 211,54 225,41 251,44 278,46 299,56 313,70 297,80 277,77 254,70 229,74 199,79 177,77'],[32,'226,201 239,184 262,177 285,180 304,191 305,207 294,215 274,217 253,215 233,211']],
  s06:[[28,'122,69 133,54 153,48 182,49 199,55 213,72 205,87 182,101 161,97 141,91 126,84'],[21,'186,102 202,72 218,65 238,54 264,49 291,61 307,77 314,101 293,114 274,113 252,108 225,110 204,115 186,111'],[18,'232,61 249,48 282,45 308,56 305,74 288,79 265,75 246,72'],[25,'40,188 67,176 91,188 108,199 130,206 132,217 112,226 89,231 62,230 40,223 35,205'],[17,'43,186 66,178 84,181 87,191 73,199 48,199']],
+ s09:[[10,'140,138 144,127 153,118 164,114 177,114 189,119 197,129 200,140 198,150 190,159 177,164 163,164 150,158 142,149']],
  s07:[[31,'216,74 232,59 244,51 264,53 281,48 310,56 319,76 306,86 280,86 264,75 243,77 230,82']]
 }
 // Endpoints of both edges at the top and foot, on the 1020x864 proof.
@@ -648,6 +650,7 @@ const approaches={
  s04:[[365,166,419,161,475,265,418,278,41,0,10],[214,597,254,578,289,627,249,650,42,25,5],[316,685,362,657,412,718,364,750,25,0,6]],
  s05:[[775,632,836,631,845,722,766,725,32,0,8]],
  s06:[[444,275,503,286,472,362,413,349,28,0,7],[764,212,806,229,765,294,721,272,39,21,6],[597,325,638,345,588,407,551,384,21,0,6],[214,597,254,578,289,627,249,650,42,25,5],[316,685,362,657,412,718,364,750,25,0,6]],
+ s09:[],
  s07:[[749,205,822,236,773,328,693,291,31,0,7]]
 }
 for(const [id,rows] of Object.entries(approaches)){
@@ -1139,7 +1142,7 @@ function makeTreeLine(ready){
     #include <colorspace_fragment>
    }`
  })
- const gaps={s01:[145,185],s02:[148,184],s03:[139,183],s04:[139,192],s05:[139,191],s06:[149,192],s07:[139,187],s08:[137,190]}
+ const gaps={s01:[145,185],s02:[148,184],s03:[139,183],s04:[139,192],s05:[139,191],s06:[149,192],s07:[139,187],s08:[137,190],s09:[152,188]}
  function add(group,id,elevation){
   if(!gaps[id])return null
   const [left,right]=gaps[id],pos=[],off=[],styles=[],uv=[],idx=[]
@@ -1266,18 +1269,22 @@ export function create(canvas){
    const d=model.userData.source
    if(d.attached||d.built||model.userData.depthSprite)continue
    const x=d.x+e.m.rx*W,y=d.y+e.m.ry*H,q=project(x,y)
-   const factor=1
+   const factor=d.name==='巨菇'&&!d.rise?.86:1
    const w=d.w*U*factor,h=d.h*U*factor
    if(q[0]<-w||q[0]>wide+w||q[1]<0||q[1]>high+h)continue
    const f=()=>{
     const u=(d.left*U-d.x)*factor,v=(d.top*H/288-d.y)*factor
     ctx.save();ctx.setTransform(k,0,0,k,q[0]*k,q[1]*k)
-    ctx.fillStyle='rgba(21,28,12,.31)';ctx.beginPath();ctx.ellipse(0,0,d.rx,d.ry*sp,0,0,7);ctx.fill()
+    ctx.fillStyle='rgba(21,28,12,.31)';ctx.beginPath();if(d.name==='古林石拱門'){
+     for(const side of [-1,1]){ctx.moveTo(side*10*U+6*U,0);ctx.ellipse(side*10*U,0,6*U,d.ry*sp*.66,0,0,7)}
+    }else ctx.ellipse(0,0,d.rx,d.ry*sp,0,0,7)
+    ctx.fill()
     if(focus){
      const p=project(focus.x,focus.y)
      if(p[1]<q[1]&&p[1]>q[1]-h-12&&Math.abs(p[0]-q[0])<w*.5+9)ctx.globalAlpha=.52
     }
-    ctx.globalAlpha*=mix(edgeAlpha(d.x,d.y,e.edges),1,skyMix);ctx.drawImage(focusedCard(d.c,q[1]),u,v,w,h)
+    const edge=edgeAlpha(d.x,d.y,e.edges)
+    ctx.globalAlpha*=d.name==='巨菇'&&!d.rise?Math.sqrt(edge)*mix(edge,1,skyMix):mix(edge,1,skyMix);ctx.drawImage(focusedCard(d.c,q[1]),u,v,w,h)
     ctx.restore()
    }
    list.push({card:true,x,y,depth:q[1],f})
