@@ -5021,6 +5021,47 @@
                        tDiff: cnt(function(x){ return x.tDiff.length; }), kDiff: cnt(function(x){ return x.kDiff.length; }), urBad: cnt(function(x){ return x.urBad.length; }) } };
   };
   // ════════════════════════════════════════════════════════════════════════
+  // ★★ 12-15 🔎「英雄入帳、券沒扣」唯讀清查(6225 林夏天案;給 sup-report 在 GM 主控台用)★★
+  //   唯讀:每位學生主檔只讀 1 次,不寫任何資料。判定邏輯在 game_adv.js 的 _lxpsGmTkHalfUseAnalyze(A 券號還在/B GM 券號重複)。
+  //   用法(GM 登入後主控台):
+  //     await _fbAuditGmTkHalfUse()                              全校掃一遍,回傳有疑點的學生
+  //     await _fbAuditGmTkHalfUse({ uids: ['uid1','uid2'] })    只查指定學生
+  //     await _fbAuditGmTkHalfUse({ since: Date.parse('2026-12-01') })  只看這天之後的紀錄
+  //   ⚠ 只是名單與證據(券號、英雄、時間),要不要收回/補扣一律等老師看過再決定。
+  window._fbAuditGmTkHalfUse = async function(opts){
+    opts = opts || {};
+    if(!_fbDb) throw new Error('雲端尚未就緒');
+    if(typeof window._lxpsGmTkHalfUseAnalyze !== 'function') throw new Error('檢查程式還沒載入,請重新整理');
+    var since = +opts.since || 0;
+    var RO = window._STUDENT_ROSTER || {};
+    var docs = [];
+    if(Array.isArray(opts.uids) && opts.uids.length){
+      for(var i = 0; i < opts.uids.length; i++){
+        try{ var s1 = await getDoc(doc(_fbDb, 'players', String(opts.uids[i]))); if(s1 && s1.exists()) docs.push({ uid: s1.id, d: s1.data() || {} }); }catch(_e1){ docs.push({ uid: String(opts.uids[i]), err: String((_e1 && _e1.message) || _e1) }); }
+      }
+    } else {
+      var ps = await getDocs(collection(_fbDb, 'players'));
+      ps.forEach(function(s){ docs.push({ uid: s.id, d: s.data() || {} }); });
+    }
+    var rows = [], errs = [];
+    docs.forEach(function(p){
+      if(p.err){ errs.push({ uid: p.uid, err: p.err }); return; }
+      try{
+        var r = window._lxpsGmTkHalfUseAnalyze(p.d);
+        var fl = r.flags.filter(function(f){ if(!since) return true; if(f.k === 'A') return (f.at || 0) >= since; return (f.list || []).some(function(x){ return (x.at || 0) >= since; }); });
+        if(!fl.length) return;
+        var ro = RO[String(p.d.email || '').toLowerCase()] || {};
+        rows.push({ uid: p.uid, cls: ro.class || '', seat: ro.seatNo || '', name: ro.fullName || '', email: String(p.d.email || ''),
+                    nA: fl.filter(function(f){ return f.k === 'A'; }).length, nB: fl.filter(function(f){ return f.k === 'B'; }).length,
+                    flags: fl, gmHeld: r.gmHeld, note: r.note });
+      }catch(e){ errs.push({ uid: p.uid, err: String((e && e.message) || e) }); }
+    });
+    try{
+      console.table(rows.map(function(x){ return { 班級: x.cls, 座號: x.seat, 姓名: x.name, uid: x.uid.slice(0, 8), 'A 券還在': x.nA, 'B GM券重複': x.nB, '背包GM券': x.gmHeld.length }; }));
+    }catch(_){}
+    return { at: Date.now(), scanned: docs.length, hits: rows, errors: errs };
+  };
+  // ════════════════════════════════════════════════════════════════════════
   // ★★ v5.775.0 🔎 英雄來源重掃(老師 12-12「重新掃描全校每一位學生所有英雄的持有來源」)★★
   //   唯讀:只讀每位學生的主檔 1 次,不寫任何資料。判定與學生圖鑑同一套(_lxpsHeroOriginsFromDoc,在 game_battle.js)。
   //   產出:各來源數量、「紀錄不足(早期取得)」名單、「查無紀錄/等老師確認」名單、
