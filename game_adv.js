@@ -26204,6 +26204,7 @@ function advSaveUnlockedHero(name, source) {
     try{ if(window._gUserId && window._lxpsSessAcq) window._lxpsSessAcq[name] = String(window._gUserId); }catch(_eSA){}   // ★ v5.726.0 本人這一頁真的取得(隔離區認得)
     // ★ v5.280.0 永久擁有證明:真的新獲得才記一筆(二審 M5:已在清單的重複呼叫不蓋「現在」章,免得把老師剛刪的英雄壓回來)
     try{ if(_isNew && typeof window._lxpsHLRecordAcq === 'function') window._lxpsHLRecordAcq(name, source); }catch(_eHLA){}
+    try{ if(_isNew && String(source).indexOf('ticket_') === 0 && window._gmTkNoteResult) window._gmTkNoteResult(name); }catch(_eGmR){}   // ★ 12-15 GM 卷換到誰
     // ★ v5.723.0 根治 1b 雙寫:真的新獲得 ⇒ 同時排一筆權狀(只排 SSR;UR 學生端不寫,由 GM 每日比對補)。失敗不影響解鎖
     try{ if(_isNew && typeof window._lxpsVaultAcq === 'function'){ var _vTid = ''; try{ _vTid = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(source) : ''; }catch(_){} window._lxpsVaultAcq({ c: 'hero', k: name, src: source, ref: _vTid ? ('tid=' + _vTid) : '' }); } }catch(_eVA){}
     localStorage.setItem('adv_unlocked_heroes', JSON.stringify(list));
@@ -26508,6 +26509,7 @@ window._advSaveTreasureUnlockHistory = function(id, source){
       uid: String(window._gUserId || (window._fbUser && window._fbUser.uid) || '').slice(0, 12)
     };
     try{ const _tt = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(source) : ''; if(_tt) _entry.tid = _tt; }catch(_){}   // ★ v5.143.0 券換的至寶記 tid
+    try{ if(String(source).indexOf('ticket') >= 0 && window._gmTkNoteResult) window._gmTkNoteResult((window.TAIWAN_TREASURES && window.TAIWAN_TREASURES[id] && window.TAIWAN_TREASURES[id].name) || String(id)); }catch(_eGmT){}   // ★ 12-15 GM 卷換到哪件至寶
     // ★ v5.723.0 根治 1b 雙寫:拿到至寶 ⇒ 同時排一筆權狀(日本三神器不算;GM 帳號不排)。失敗不影響獲得
     try{ if(typeof window._lxpsVaultAcq === 'function') window._lxpsVaultAcq({ c: 'tre', k: id, src: source, ref: _entry.tid ? ('tid=' + _entry.tid) : '' }); }catch(_eVT){}
     // 寫本地
@@ -36589,6 +36591,41 @@ window._gmTicketDescTail = function(itemId){
     return '🎁 這是老師親自發放的獎勵召喚卷';
   }catch(_){ return '🎁 這是老師親自發放的獎勵召喚卷'; }
 };
+// ── ★ GM 獎勵信箱重新排版(老師 12-15)— GM 卷「使用紀錄」(本機小欄位,供信箱顯示「何時用掉、換到什麼」)──
+//   以前 GM 卷用掉時,券編號只進「已用清單」(沒有時間、沒有換到什麼),而且一律先換成一般券再用,
+//   英雄/至寶帳本記到的是一般券編號 ⇒ 信箱無從得知「老師發的那張」換到誰。
+//   現在:backpackRemove 扣到 gm_ 卷那一刻記 { t:券編號, it:券種, at:時間, s:來源(含獎勵編號前 10 碼) };
+//   接著 30 分鐘內同一個召喚卷流程發出的英雄/命星/至寶 ⇒ 補上 r:獲得名稱、ra:時間(只填一次)。
+//   只存名稱/編號/時間(不存圖片),localStorage lxps_gmtk_use_{uid},最多 300 筆;只在這台裝置看得到(雲端同步方案另寫)。
+window._gmTkUseKey = function(uid){ return 'lxps_gmtk_use_' + (uid || window._gUserId || 'anon'); };
+window._gmTkUseRead = function(uid){
+  try{ var a = JSON.parse(localStorage.getItem(window._gmTkUseKey(uid)) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
+};
+window._gmTkUseRecord = function(it, tids, srcMap){
+  try{
+    if(!window._gUserId || !Array.isArray(tids) || !tids.length) return;
+    var a = window._gmTkUseRead(), now = Date.now(), pend = [];
+    tids.forEach(function(t){
+      if(!t || a.some(function(e){ return e && e.t === t; })) return;
+      a.push({ t: String(t).slice(0, 40), it: String(it).slice(0, 40), at: now, s: String((srcMap && srcMap[t]) || '').slice(0, 30) });
+      pend.push(String(t));
+    });
+    if(a.length > 300) a = a.slice(-300);
+    localStorage.setItem(window._gmTkUseKey(), JSON.stringify(a));
+    if(pend.length) window._gmTkPend = { tids: pend, at: now, uid: String(window._gUserId) };
+  }catch(_e){ try{ console.warn('[GM卷使用紀錄]', _e); }catch(_){} }
+};
+// 召喚卷流程發出結果時呼叫(英雄名/「某某 命星」/至寶名);只有剛用掉 GM 卷(30 分鐘內)才會記
+window._gmTkNoteResult = function(label){
+  try{
+    var p = window._gmTkPend;
+    if(!p || !label || p.uid !== String(window._gUserId || '') || (Date.now() - (p.at || 0)) > 30 * 60 * 1000){ return; }
+    var a = window._gmTkUseRead(), hit = false;
+    a.forEach(function(e){ if(e && !e.r && p.tids.indexOf(e.t) >= 0){ e.r = String(label).slice(0, 40); e.ra = Date.now(); hit = true; } });
+    window._gmTkPend = null;
+    if(hit) localStorage.setItem(window._gmTkUseKey(), JSON.stringify(a));
+  }catch(_e){ try{ console.warn('[GM卷使用紀錄·結果]', _e); }catch(_){} }
+};
 // ════════════════════════════════════════════════════════════════════
 // ★★ v5.135.0（2026-09-03・老師裁定「所有的卷都補上 ID，一張卷對應一隻角色／至寶」）★★
 //   【召喚卷唯一 ID・實例制】根治「一張券被用多次 → 資產複製」
@@ -37028,7 +37065,10 @@ function backpackRemove(id, n=1, src){   // ★ v5.247.0 第三參數 src = 用�
   // ★ v5.135.0 — 先消費實例（刪 inst ＋ push used ＋ un 計數），再把背包數字投影過去
   var _usedTids = [];    // ★ v5.143.0 — 本次用掉的券 tid：帶進 ticketLedger use 紀錄，並暫存供英雄／至寶解鎖帳本寫 tid
   if(_isTk && actual > 0){
+    var _gmSrcMap = null;   // ★ 12-15 GM 獎勵信箱:先記下 gm_ 卷各編號的來源(消費後實例就刪了)
+    try{ if(window._isGmTicketId(id) && window._ticketData && window._ticketData.inst){ _gmSrcMap = {}; Object.keys(window._ticketData.inst).forEach(function(t){ var r = window._ticketData.inst[t]; if(r && r.it === id) _gmSrcMap[t] = r.src || ''; }); } }catch(_eGs){ _gmSrcMap = null; }
     try{ _usedTids = window._ticketConsumeInst(id, actual) || []; }catch(_eTkR){}
+    if(_gmSrcMap && _usedTids.length){ try{ window._gmTkUseRecord(id, _usedTids, _gmSrcMap); }catch(_eGr){} }
     try{ window._ticketLastUsed = { it: id, tids: _usedTids.slice(), at: Date.now() }; }catch(_eTkL){}
     // ★ v5.723.0 根治 1b 雙寫:用掉的券 ⇒ 權狀那張標「已用」(用途 src)
     try{ if(_usedTids.length && typeof window._lxpsVaultAcq === 'function') _usedTids.forEach(function(t){ window._lxpsVaultAcq({ c: 'tk', k: t, a: 'used', 'for': String(src || '') }); }); }catch(_eVU){}
@@ -43298,105 +43338,289 @@ async function _doRedeem(){
 //   領取成功 → 1.8s 自動 location.reload():讓剛入帳獎勵(尤其 UR 英雄)從雲端乾淨載入,
 //   避免被遊戲記憶體狀態於下次 autosave 覆蓋(同序號兌換/全體獎勵「reload 生效」原則)。
 // ════════════════════════════════════════════════════════════════════
+// ★ 12-15(老師「主遊戲gm獎勵信箱的視窗重新排版優化,讓玩家清楚看到所有發放、是否領取、是否使用、使用後獲得、時間戳記等」)
+//   信箱改成「每筆一列」:發了什麼|發放時間|領取(時間)|使用(時間)|使用後獲得;上方篩選(全部/未領/已領未用/已用完)＋新舊排序。
+//   資料:window._fbReadMyGmClassRewardsAll(收件箱全部＋已領編號＋領取紀錄＋券編號,只讀) + 記憶體券實例(_ticketData)
+//        + 本機「GM 卷使用紀錄」(_gmTkUseRead,12-15 起才有)。舊資料沒記到的一律顯示「—(舊紀錄)」,不猜。
+//   領取流程/問卷鎖/重新整理對帳完全沿用(_claimGmClassRewardFromInbox / _gmcrOpenAscForm / _gmcrRefreshInbox 不變)。
+window._gmxState = window._gmxState || { f: 'all', asc: false };
+function _gmxCss(){
+  if(document.getElementById('gmx-css')) return;
+  var st = document.createElement('style'); st.id = 'gmx-css';
+  st.textContent =
+    '#gmcr-bar .gmx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;}'
+  + '#gmcr-bar .gmx-f{padding:8px 14px;font-size:26px;font-weight:900;border-radius:999px;cursor:pointer;font-family:inherit;border:2px solid rgba(190,150,255,0.5);background:rgba(40,30,80,0.7);color:#d8c8f4;line-height:1.2;}'
+  + '#gmcr-bar .gmx-f b{display:inline-block;min-width:1.4em;margin-left:6px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,0.14);font-size:24px;}'
+  + '#gmcr-bar .gmx-f.on{background:linear-gradient(180deg,#ffe27a,#f0a020);border-color:#ffd36a;color:#3a1c00;}'
+  + '#gmcr-bar .gmx-f.on b{background:rgba(60,30,0,0.18);}'
+  + '#gmcr-bar .gmx-f.pend:not(.on){border-color:#ff7a8a;color:#ffd0d6;}'
+  + '#gmcr-bar .gmx-sp{flex:1 1 auto;}'
+  + '#gmcr-bar .gmx-sort{padding:8px 14px;font-size:24px;font-weight:800;border-radius:12px;cursor:pointer;font-family:inherit;border:2px solid rgba(160,190,255,0.5);background:rgba(30,40,90,0.7);color:#cfe0ff;}'
+  + '#gmcr-bar #gmcr-refresh-btn{padding:8px 16px;font-size:24px;font-weight:900;border-radius:12px;cursor:pointer;font-family:inherit;}'
+  + '#gmcr-bar .gmx-hint{width:100%;font-size:22px;color:#a9b8dc;line-height:1.4;}'
+  + '#gmcr-inbox .gmx-sec{font-size:30px;font-weight:900;margin:6px 4px 10px;letter-spacing:1px;}'
+  + '#gmcr-inbox .gmx-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 22px;margin:0 0 14px;padding:16px 20px 16px 22px;border-radius:16px;'
+  +   'background:linear-gradient(180deg,rgba(34,26,78,0.9),rgba(16,12,40,0.92));border:2px solid rgba(190,160,255,0.35);border-left-width:12px;box-sizing:border-box;}'
+  + '#gmcr-inbox .gmx-row.st-pend{border-color:rgba(255,120,140,0.85);background:linear-gradient(180deg,rgba(90,30,60,0.88),rgba(40,14,34,0.92));box-shadow:0 0 18px rgba(255,90,120,0.35);}'
+  + '#gmcr-inbox .gmx-row.st-held{border-left-color:#ffc94a;}'
+  + '#gmcr-inbox .gmx-row.st-used{border-left-color:#5fd68a;}'
+  + '#gmcr-inbox .gmx-row.st-done{border-left-color:#7fb4ff;}'
+  + '#gmcr-inbox .gmx-row.st-unk{border-left-color:#8a8fa8;}'
+  + '#gmcr-inbox .gmx-chip{display:inline-block;padding:4px 14px;border-radius:999px;font-size:24px;font-weight:900;margin:0 8px 6px 0;vertical-align:middle;line-height:1.3;}'
+  + '#gmcr-inbox .c-pend{background:#ff4d6d;color:#fff;animation:gmxPulse 1.4s ease-in-out infinite;}'
+  + '#gmcr-inbox .c-held{background:#ffc94a;color:#3a2400;}'
+  + '#gmcr-inbox .c-used{background:#3fbf6f;color:#06240f;}'
+  + '#gmcr-inbox .c-done{background:#5c9cff;color:#06173a;}'
+  + '#gmcr-inbox .c-unk{background:#5a5f78;color:#e6e8f2;}'
+  + '#gmcr-inbox .c-term{background:rgba(255,255,255,0.12);color:#d8d0f0;font-weight:700;}'
+  + '@keyframes gmxPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}'
+  + '#gmcr-inbox .gmx-merit{font-size:26px;color:#ffd98c;font-weight:800;line-height:1.45;margin-bottom:4px;word-break:break-word;}'
+  + '#gmcr-inbox .gmx-items{font-size:32px;color:#ffe066;font-weight:900;line-height:1.45;word-break:break-word;}'
+  + '#gmcr-inbox .gmx-tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:start;font-size:25px;line-height:1.4;}'
+  + '#gmcr-inbox .gmx-tl .k{color:#a9a3c8;font-weight:800;white-space:nowrap;}'
+  + '#gmcr-inbox .gmx-tl .v{color:#f2eeff;font-weight:700;word-break:break-word;}'
+  + '#gmcr-inbox .gmx-tl .v.no{color:#ff9aa8;font-weight:900;}'
+  + '#gmcr-inbox .gmx-tl .v.wait{color:#ffd36a;font-weight:900;}'
+  + '#gmcr-inbox .gmx-tl .v.mut{color:#8e93ad;font-weight:600;}'
+  + '#gmcr-inbox .gmx-tl .v.got{color:#9ff0bd;font-weight:900;}'
+  + '#gmcr-inbox .gmx-act{grid-column:1 / -1;}'
+  + '#gmcr-inbox .gmcr-claim-btn{width:100%;padding:14px;font-size:36px;font-weight:900;border-radius:14px;cursor:pointer;font-family:inherit;letter-spacing:2px;}'
+  + '#gmcr-inbox .gmcr-card-result{margin-top:8px;font-size:28px;text-align:center;line-height:1.5;}'
+  + '#gmcr-inbox .gmx-empty{font-size:30px;color:#9aa6c8;text-align:center;padding:26px 16px;border:2px dashed rgba(160,170,210,0.3);border-radius:14px;line-height:1.6;}'
+  /* 窄畫面(手機直向/直式 iPad 畫布變窄)⇒ 左右兩欄改上下排 */
+  + '@media (max-aspect-ratio: 1/1){#gmcr-inbox .gmx-row{grid-template-columns:minmax(0,1fr);}}'
+  /* 手機橫放 #gc 縮到約 0.44 倍 ⇒ 字放大到實際約 12～15px */
+  + 'body.lxps-phone-landscape #gmcr-bar .gmx-f{font-size:36px;padding:10px 20px;}'
+  + 'body.lxps-phone-landscape #gmcr-bar .gmx-f b{font-size:32px;}'
+  + 'body.lxps-phone-landscape #gmcr-bar .gmx-sort,body.lxps-phone-landscape #gmcr-bar #gmcr-refresh-btn{font-size:34px;}'
+  + 'body.lxps-phone-landscape #gmcr-bar .gmx-hint{display:none;}'
+  + 'body.lxps-phone-landscape #gmcr-inbox .gmx-chip{font-size:30px;}'
+  + 'body.lxps-phone-landscape #gmcr-inbox .gmx-merit{font-size:32px;}'
+  + 'body.lxps-phone-landscape #gmcr-inbox .gmx-items{font-size:38px;}'
+  + 'body.lxps-phone-landscape #gmcr-inbox .gmx-tl{font-size:32px;}'
+  + 'body.lxps-phone-landscape #gmcr-inbox .gmcr-claim-btn{font-size:42px;}'
+  + 'body.lxps-phone-landscape #gmcr-inbox .gmx-hint2{font-size:28px !important;}'
+  + 'body.lxps-phone-landscape #gmr-code-toggle{font-size:36px !important;}';
+  (document.head || document.documentElement).appendChild(st);
+}
+function _gmxToggleCode(){
+  var b = document.getElementById('gmr-code-body'), t = document.getElementById('gmr-code-toggle');
+  if(!b) return;
+  var open = b.style.display === 'none';
+  b.style.display = open ? 'block' : 'none';
+  if(t) t.textContent = open ? '🎟️ 序號兌換 ▴(再按一次收起)' : '🎟️ 有老師給的序號?點這裡兌換 ▾';
+  try{ if(open){ var sc = document.getElementById('gmcr-scroll'); var i = document.getElementById('redeem-input'); if(i) setTimeout(function(){ try{ i.scrollIntoView({ block: 'nearest' }); }catch(_){} }, 50); } }catch(_){}
+}
+try{ window._gmxToggleCode = _gmxToggleCode; }catch(_){}
+function _gmxTime(ms){
+  if(!ms) return '';
+  var d = new Date(ms), now = new Date();
+  var s = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return (d.getFullYear() !== now.getFullYear()) ? (d.getFullYear() + '/' + s) : s;
+}
+// 一筆獎勵 ⇒ 整理成畫面要的列資料
+function _gmxBuildRow(rw, ctx){
+  var row = { id: rw.id, at: rw.at || 0, merit: rw.merit || '', term: rw.termName || '', items: (rw.itemsLabel || []).slice(),
+              pending: !!rw._pending, claimAt: 0, claimKnown: false, tk: 0, unused: 0, used: 0, unk: 0, useAt: 0, got: [], gotUnk: 0, deleted: !!rw._deleted, recover: !!rw._recover };
+  var lg = ctx.logBy[rw.id];
+  if(lg){ row.claimAt = lg.at || 0; row.claimKnown = !!lg.at; if(!row.items.length && Array.isArray(lg.items)) row.items = lg.items.slice(); if(!row.merit && lg.merit) row.merit = lg.merit; }
+  if(row.pending) { row.st = 'pend'; return row; }
+  // 券類張數(gm_ 卷與一般卷都算;其他道具/知識幣/英雄一領就直接入帳)
+  var bp = rw.backpack || {};
+  Object.keys(bp).forEach(function(k){ try{ if(window._isTicketInstId && window._isTicketInstId(k)) row.tk += Math.max(0, parseInt(bp[k], 10) || 0); }catch(_){} });
+  if(row.deleted){ row.st = 'unk'; row.noBp = true; return row; }   // 只剩領取紀錄(收件箱那筆已被刪/系統補發)⇒ 不知道內容有沒有券,不猜
+  if(!row.tk){ row.st = 'done'; return row; }
+  if(!ctx.tkReady){ row.st = 'unk'; row.unk = row.tk; row.tkLoading = true; return row; }
+  var srcA = ('gmClassReward:' + rw.id).slice(0, 24), srcB = ('GM課堂獎勵#' + rw.id).slice(0, 24);
+  var isMine = function(s){ s = String(s || ''); return s === srcA || s === srcB || (s.length >= 20 && (srcA.indexOf(s) === 0 || srcB.indexOf(s) === 0)); };
+  var useOf = {}; ctx.useLog.forEach(function(e){ if(e && e.t) useOf[e.t] = e; });
+  var cp = ctx.compBy[rw.id], seen = {};
+  var markUse = function(e){ row.used++; if(e.at && e.at > row.useAt) row.useAt = e.at; if(e.r) row.got.push(e.r); else row.gotUnk++; };
+  if(cp && Array.isArray(cp.tids) && cp.tids.length){
+    cp.tids.forEach(function(t){
+      seen[t] = 1;
+      if(ctx.inst[t]) row.unused++;
+      else if(useOf[t]) markUse(useOf[t]);
+      else if(ctx.usedSet[t]){ row.used++; row.gotUnk++; row.useOld = true; }
+      else row.unk++;
+    });
+  } else {
+    Object.keys(ctx.inst).forEach(function(t){ var r = ctx.inst[t]; if(r && isMine(r.src)){ seen[t] = 1; row.unused++; } });
+    ctx.useLog.forEach(function(e){ if(e && e.t && !seen[e.t] && isMine(e.s)){ seen[e.t] = 1; markUse(e); } });
+    row.unk = Math.max(0, row.tk - row.unused - row.used);
+  }
+  row.st = row.unused > 0 ? 'held' : (row.unk > 0 ? 'unk' : 'used');
+  return row;
+}
+function _gmxRowHtml(r, asc){
+  var E = _redeemEsc, h = '';
+  var chip = { pend: ['c-pend', '🔴 還沒領'], held: ['c-held', '🎫 已領・還沒用'], used: ['c-used', '✅ 已用完'], done: ['c-done', '✅ 已領・已入帳'], unk: ['c-unk', '📦 已領'] }[r.st] || ['c-unk', '已領'];
+  h += '<div class="gmx-row st-' + r.st + (r.pending ? ' gmcr-card' : '') + '" data-rid="' + E(r.id) + '">';
+  // 左:發了什麼
+  h += '<div style="min-width:0;">';
+  h += '<span class="gmx-chip ' + chip[0] + '">' + chip[1] + '</span>';
+  if(r.term) h += '<span class="gmx-chip c-term">' + E(r.term) + '</span>';
+  if(r.recover) h += '<span class="gmx-chip c-term">系統補發</span>';
+  if(r.merit) h += '<div class="gmx-merit">🏅 ' + E(r.merit) + '</div>';
+  var _its = r.items.length ? r.items.map(E).join('、') : '(獎勵內容)';
+  h += '<div class="gmx-items">' + (/^🎁/.test(_its) ? '' : '🎁 ') + _its + '</div>';
+  h += '</div>';
+  // 右:時間軸
+  var OLD = '—(舊紀錄)';
+  h += '<div class="gmx-tl">';
+  h += '<span class="k">📮 發放</span><span class="v' + (r.at ? '' : ' mut') + '">' + (r.at ? E(_gmxTime(r.at)) : OLD) + '</span>';
+  if(r.pending){
+    h += '<span class="k">📥 領取</span><span class="v no">還沒領取,按下面按鈕領</span>';
+  } else {
+    h += '<span class="k">📥 領取</span><span class="v' + (r.claimKnown ? '' : ' mut') + '">' + (r.claimKnown ? ('已領 ' + E(_gmxTime(r.claimAt))) : ('已領 ' + OLD)) + '</span>';
+    var useTxt = '', useCls = '', gotTxt = '', gotCls = '';
+    if(r.noBp){
+      useTxt = OLD; useCls = ' mut'; gotTxt = OLD; gotCls = ' mut';
+    } else if(!r.tk){
+      useTxt = '不用使用(領取時已直接放進帳號)'; useCls = ' mut';
+      gotTxt = r.items.length ? E(r.items.join('、')) : OLD; gotCls = r.items.length ? ' got' : ' mut';
+    } else if(r.tkLoading){
+      useTxt = '召喚卷資料讀取中…'; useCls = ' mut'; gotTxt = '—'; gotCls = ' mut';
+    } else {
+      var parts = [];
+      if(r.used) parts.push('已用 ' + r.used + ' 張' + (r.useAt ? ('(最後 ' + _gmxTime(r.useAt) + ')') : (r.useOld ? '(時間' + OLD + ')' : '')));
+      if(r.unused) parts.push('還沒用 ' + r.unused + ' 張');
+      if(r.unk) parts.push(r.unk + ' 張:' + OLD);
+      useTxt = E(parts.join(';')) + (r.unused ? ' <span style="color:#ffd36a;">→ 到召喚星空使用</span>' : '');
+      useCls = r.unused ? ' wait' : (r.unk && !r.used ? ' mut' : '');
+      if(r.got.length){ gotTxt = E(r.got.join('、')) + (r.gotUnk ? ('、另 ' + r.gotUnk + ' 張' + OLD) : ''); gotCls = ' got'; }
+      else if(r.gotUnk || (r.unk && !r.unused)){ gotTxt = OLD; gotCls = ' mut'; }
+      else { gotTxt = '用了之後會顯示換到什麼'; gotCls = ' mut'; }
+    }
+    h += '<span class="k">🎫 使用</span><span class="v' + useCls + '">' + useTxt + '</span>';
+    h += '<span class="k">✨ 獲得</span><span class="v' + gotCls + '">' + gotTxt + '</span>';
+  }
+  h += '</div>';
+  if(r.pending){
+    h += '<div class="gmx-act">';
+    if(window._LXPS_ASC_BLOCK){
+      h += '<button class="gmcr-claim-btn" data-rid="' + E(r.id) + '" disabled style="background:#3a3030;border:2px solid #6a5a4a;color:#9a8f85;cursor:not-allowed;">🔒 先填最上面的確認單</button>';
+    } else {
+      h += '<button class="gmcr-claim-btn" data-rid="' + E(r.id) + '" style="background:linear-gradient(135deg,#2a8a3a,#1d7a2a);border:2px solid #66dd88;color:#fff;">✅ 領取這份獎勵</button>';
+    }
+    h += '<div class="gmcr-card-result"></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+function _gmxPaint(){
+  var box = document.getElementById('gmcr-inbox'), bar = document.getElementById('gmcr-bar');
+  var D = window._gmxData; if(!box || !D) return;
+  var S = window._gmxState, rows = D.rows.slice();
+  var cnt = { all: rows.length, pend: 0, held: 0, used: 0 };
+  rows.forEach(function(r){ if(r.st === 'pend') cnt.pend++; else if(r.st === 'held') cnt.held++; else if(r.st === 'used' || r.st === 'done') cnt.used++; });
+  var cute = (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
+  if(bar){
+    var fb = function(k, txt, extra){ return '<button class="gmx-f' + (S.f === k ? ' on' : '') + (extra || '') + '" onclick="_gmxSetFilter(\'' + k + '\')">' + txt + '<b>' + cnt[k] + '</b></button>'; };
+    bar.innerHTML = '<div class="gmx-bar">'
+      + fb('all', '全部') + fb('pend', '🔴 未領', cnt.pend ? ' pend' : '') + fb('held', '🎫 已領未用') + fb('used', '✅ 已用完')
+      + '<span class="gmx-sp"></span>'
+      + '<button class="gmx-sort" onclick="_gmxToggleSort()">🕐 ' + (S.asc ? '舊→新' : '新→舊') + '</button>'
+      + '<button id="gmcr-refresh-btn" onclick="_gmcrRefreshInbox(this)">🔄 重新整理</button>'
+      + '</div>';
+  }
+  var keyT = function(r){ return r.at || r.claimAt || 0; };
+  rows.sort(function(a, b){ return S.asc ? (keyT(a) - keyT(b)) : (keyT(b) - keyT(a)); });
+  var pick = rows.filter(function(r){
+    if(S.f === 'all') return true;
+    if(S.f === 'pend') return r.st === 'pend';
+    if(S.f === 'held') return r.st === 'held';
+    return r.st === 'used' || r.st === 'done';
+  });
+  var h = D.ascHtml || '';
+  if(!rows.length){
+    h += '<div class="gmx-empty gmx-panel">📭 目前信箱是空的<br><span style="font-size:24px;color:#7f8aa8;">老師發獎後,這裡會出現獎勵,按「✅ 領取」就能收下</span></div>';
+  } else if(!pick.length){
+    h += '<div class="gmx-empty gmx-panel">' + ({ pend: '🎉 全部都領完了,沒有還沒領的獎勵', held: '沒有「領了還沒用」的召喚卷', used: '還沒有用完的獎勵' }[S.f] || '沒有符合的獎勵') + '</div>';
+  } else if(S.f === 'all' && cnt.pend){
+    // 全部:未領的置頂(最醒目),其餘照時間
+    h += '<div class="gmx-sec" style="color:#ff9aaa;">🔴 還沒領的獎勵(' + cnt.pend + ')</div>';
+    pick.filter(function(r){ return r.st === 'pend'; }).forEach(function(r){ h += _gmxRowHtml(r); });
+    var rest = pick.filter(function(r){ return r.st !== 'pend'; });
+    if(rest.length){ h += '<div class="gmx-sec" style="color:#bfb3e6;margin-top:16px;">📜 已領取的紀錄(' + rest.length + ')</div>'; rest.forEach(function(r){ h += _gmxRowHtml(r); }); }
+  } else {
+    pick.forEach(function(r){ h += _gmxRowHtml(r); });
+  }
+  h += '<div class="gmx-hint2" style="font-size:22px;color:#a9b8dc;text-align:center;margin:8px 0 2px;line-height:1.5;">' + (cute ? '老師剛發的獎勵沒出現?按上面「🔄 重新整理」從雲端再拿一次(不會重複領)。' : '老師剛發的獎勵還沒出現時,點上面「🔄 重新整理」重新同步(不會重複領取)。') + '</div>';
+  if(D.tkNote) h += '<div class="gmx-hint2" style="font-size:22px;color:#8e93ad;text-align:center;margin:4px 0 4px;line-height:1.5;">' + D.tkNote + '</div>';
+  box.innerHTML = h;
+  Array.prototype.forEach.call(box.querySelectorAll('.gmcr-claim-btn'), function(btn){
+    btn.onclick = function(){ _claimGmClassRewardFromInbox(btn.getAttribute('data-rid'), btn); };
+  });
+  var _ascBtn = document.getElementById('gmcr-asc-btn');
+  if(_ascBtn && window._LXPS_ASC_PENDING){
+    _ascBtn.onclick = function(){ _gmcrOpenAscForm(window._LXPS_ASC_PENDING, window._LXPS_ASC_UID, _ascBtn); };
+  }
+}
+function _gmxSetFilter(k){ try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.4); }catch(_){} window._gmxState.f = k; _gmxPaint(); try{ var sc = document.getElementById('gmcr-scroll'); if(sc) sc.scrollTop = 0; }catch(_){} }
+function _gmxToggleSort(){ try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.4); }catch(_){} window._gmxState.asc = !window._gmxState.asc; _gmxPaint(); }
+try{ window._gmxSetFilter = _gmxSetFilter; window._gmxToggleSort = _gmxToggleSort; }catch(_){}
+
 async function _renderGmClassRewardInbox(){
   var box = document.getElementById('gmcr-inbox');
   if(!box) return;
-  box.innerHTML = '<div style="font-size:36px;color:#cbb8e0;text-align:center;padding:18px;">📨 讀取老師發的獎勵中…</div>';
-  var list = [];
-  try{ if(typeof window._fbReadMyGmClassRewards === 'function') list = await window._fbReadMyGmClassRewards(); }
-  catch(e){ list = []; }
-  // ★ v3.16.66 — 一併讀「已領取紀錄」(_gmcrClaimLog),領完不再空白→根治學生不認帳
-  var claimed = [];
-  try{ if(typeof window._fbReadMyGmClassRewardLog === 'function') claimed = await window._fbReadMyGmClassRewardLog(); }
-  catch(_e){ claimed = []; }
-
-  var html = '';
-  // ★ v5.204.0（老師需求：「自選卷確認單的登入提示改成進入冒險模式後出現在 GM 獎勵箱，
-  //   要勾選完送出才能繼續領取 GM 獎勵」）— 先問「這位學生還有沒有一封沒填的召喚卷確認單」。
-  //   有 ⇒ 置頂一張問卷卡，且下面所有「✅ 確認領取」一律鎖住（鈕 disabled + 點擊時再守一次）。
-  //   ⚠ 查不到／讀失敗一律不擋（_fbAssetSelfCheckPending 內部已 fail-open）：
-  //     問卷再重要，也不該因為一次網路不順就讓學生領不到獎。
+  _gmxCss();
+  box.innerHTML = '<div class="gmx-empty gmx-panel">📨 讀取老師發的獎勵中…</div>';
+  // ① 一次讀齊(新);讀不到退回舊的兩支(待領 + 已領紀錄)
+  var R = null;
+  try{ if(typeof window._fbReadMyGmClassRewardsAll === 'function') R = await window._fbReadMyGmClassRewardsAll(); }catch(_eA){ R = null; }
+  var src = [], logArr = [], compArr = [];
+  if(R && R.ok){
+    var cSet = {}; (R.claimed || []).forEach(function(x){ cSet[x] = 1; });
+    logArr = R.log || []; compArr = R.comp || [];
+    var logIds = {}; logArr.forEach(function(e){ if(e && e.rewardId) logIds[e.rewardId] = 1; });
+    (R.all || []).forEach(function(rw){ src.push(Object.assign({}, rw, { _pending: !(cSet[rw.id] || logIds[rw.id]) })); });
+    var have = {}; src.forEach(function(rw){ have[rw.id] = 1; });
+    logArr.forEach(function(e){   // 收件箱已刪掉的(或系統補發)⇒ 用領取紀錄補一列
+      if(!e || !e.rewardId || have[e.rewardId]) return;
+      src.push({ id: e.rewardId, at: 0, merit: e.merit || '', itemsLabel: Array.isArray(e.items) ? e.items : [], backpack: {}, _deleted: true, _recover: !!e._recover });
+    });
+  } else {
+    var list = [], claimed = [];
+    try{ if(typeof window._fbReadMyGmClassRewards === 'function') list = await window._fbReadMyGmClassRewards(); }catch(e){ list = []; }
+    try{ if(typeof window._fbReadMyGmClassRewardLog === 'function') claimed = await window._fbReadMyGmClassRewardLog(); }catch(_e){ claimed = []; }
+    logArr = claimed || [];
+    (list || []).forEach(function(rw){ src.push({ id: rw.id, at: rw.at || 0, merit: rw.merit || '', termName: rw.termName || '', itemsLabel: rw.itemsLabel || [], backpack: (rw.reward && rw.reward.backpack) || {}, _pending: true }); });
+    logArr.forEach(function(e){ if(e && e.rewardId) src.push({ id: e.rewardId, at: 0, merit: e.merit || '', itemsLabel: Array.isArray(e.items) ? e.items : [], backpack: {}, _deleted: true, _recover: !!e._recover }); });
+  }
+  // ② 問卷鎖(v5.204.0 沿用):有沒填的召喚卷確認單 ⇒ 置頂卡、所有領取鈕鎖住
   var _ascP = null, _ascUid = '';
   try{
     _ascUid = (window._fbAuth && window._fbAuth.currentUser && window._fbAuth.currentUser.uid) || window._gUserId || '';
     if(_ascUid && typeof window._fbAssetSelfCheckPending === 'function') _ascP = await window._fbAssetSelfCheckPending(_ascUid);
   }catch(_eAscP){ _ascP = null; }
   try{ window._LXPS_ASC_BLOCK = !!_ascP; window._LXPS_ASC_UID = _ascUid; window._LXPS_ASC_PENDING = _ascP; }catch(_){}
-  // ★ v4.8.0(2026-07-04·老師需求 1)— 🔄 重新整理鈕(雲端同步收件箱+已領取紀錄):
-  //   _gmcrRefreshInbox 走 v3.16.97 冪等對帳(_fbReconcileGmClassRewardTickets·永不重複發)
-  //   後重繪本收件箱;不碰任何領取/去重/transaction 邏輯。說明句依鐵律 1.232 雙版。
-  var _gmcrIsCute = (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
-  var _gmcrRefHint = _gmcrIsCute
-    ? '沒看到老師發的獎勵?按一下,從雲端再拿一次!'
-    : '如果老師剛發的獎勵還沒出現,點「🔄 重新整理」會重新連線雲端,同步收件箱與已領取紀錄(不會重複領取)。';
-  html += '<div style="margin:0 0 18px;padding:14px 16px;background:rgba(90,140,220,0.10);border:1.5px solid rgba(120,170,255,0.4);border-radius:14px;text-align:center;">'
-    + '<button id="gmcr-refresh-btn" onclick="_gmcrRefreshInbox(this)" style="padding:14px 34px;font-size:34px;font-weight:900;background:linear-gradient(135deg,#3a6fd8,#2a4fa8);border:2px solid #88bbff;color:#fff;border-radius:12px;cursor:pointer;font-family:inherit;letter-spacing:2px;">🔄 重新整理</button>'
-    + '<div style="font-size:26px;color:#a9c8f0;margin-top:10px;line-height:1.6;">' + _gmcrRefHint + '</div>'
-    + '</div>';
-  // ★ v5.204.0 — 召喚卷確認單置頂卡（沒填完就領不了獎）
+  var ascHtml = '';
   if(_ascP){
     var _ascCute = (typeof _artStyle !== 'undefined' && _artStyle === 'cute');
-    html += '<div id="gmcr-asc-card" style="margin:0 0 18px;padding:22px;background:linear-gradient(160deg,rgba(255,150,90,0.14),rgba(255,90,90,0.10));border:2.5px solid rgba(255,170,90,0.75);border-radius:16px;text-align:left;">'
-      + '<div style="font-size:42px;font-weight:900;color:#ffcf8a;margin-bottom:10px;">🎫 老師要先問你一件事</div>'
-      + '<div style="font-size:34px;color:#ffe7cc;line-height:1.7;margin-bottom:14px;">'
+    ascHtml = '<div id="gmcr-asc-card" class="gmx-panel" style="margin:0 0 14px;padding:18px 20px;background:linear-gradient(160deg,rgba(255,150,90,0.14),rgba(255,90,90,0.10));border:2.5px solid rgba(255,170,90,0.75);border-radius:16px;text-align:left;">'
+      + '<div style="font-size:36px;font-weight:900;color:#ffcf8a;margin-bottom:8px;">🎫 老師要先問你一件事</div>'
+      + '<div style="font-size:28px;color:#ffe7cc;line-height:1.6;margin-bottom:12px;">'
       + (_ascCute
-          ? '關於老師發給你的<b>召喚卷</b>，有幾個小問題想確認一下。<br>照實際情況勾一勾、送出，就可以繼續領獎勵了！<br><span style="font-size:28px;color:#ffd9a8;">老實說不會被罵，這是遊戲的問題，老師只是想把該補的補給你。</span>'
-          : '關於老師發給你的<b>召喚卷</b>，請先完成一份簡短的確認單。<br>依實際情況勾選並送出後，即可繼續領取 GM 獎勵。<br><span style="font-size:28px;color:#ffd9a8;">據實回報不會受到任何處分，這是程式端的問題，老師只是要把該補發的補給你。</span>')
+          ? '關於老師發給你的<b>召喚卷</b>，有幾個小問題想確認一下。照實際情況勾一勾、送出，就可以繼續領獎勵了！<br><span style="font-size:24px;color:#ffd9a8;">老實說不會被罵，這是遊戲的問題，老師只是想把該補的補給你。</span>'
+          : '關於老師發給你的<b>召喚卷</b>，請先完成一份簡短的確認單。依實際情況勾選並送出後，即可繼續領取 GM 獎勵。<br><span style="font-size:24px;color:#ffd9a8;">據實回報不會受到任何處分，這是程式端的問題，老師只是要把該補發的補給你。</span>')
       + '</div>'
-      + '<button id="gmcr-asc-btn" style="width:100%;padding:20px;font-size:46px;font-weight:900;background:linear-gradient(135deg,#d77a2a,#b0541d);border:2px solid #ffc07a;color:#fff;border-radius:14px;cursor:pointer;font-family:inherit;letter-spacing:2px;">📝 開始填寫（填完才能領獎）</button>'
+      + '<button id="gmcr-asc-btn" style="width:100%;padding:16px;font-size:38px;font-weight:900;background:linear-gradient(135deg,#d77a2a,#b0541d);border:2px solid #ffc07a;color:#fff;border-radius:14px;cursor:pointer;font-family:inherit;letter-spacing:2px;">📝 開始填寫（填完才能領獎）</button>'
       + '</div>';
   }
-  // ── 上半:待領獎勵 ──
-  if(list && list.length){
-    html += '<div style="font-size:44px;font-weight:900;color:#ffd54f;text-align:center;margin-bottom:18px;letter-spacing:1px;">🎉 老師發給你 ' + list.length + ' 份獎勵!</div>';
-    list.forEach(function(rw){
-      var items = Array.isArray(rw.itemsLabel) ? rw.itemsLabel : [];
-      var rid = _redeemEsc(rw.id);
-      html += '<div class="gmcr-card" data-rid="' + rid + '" style="margin:0 0 18px;padding:22px;background:linear-gradient(160deg,rgba(255,210,90,0.10),rgba(160,110,255,0.08));border:2px solid rgba(255,210,90,0.5);border-radius:16px;text-align:left;">';
-      if(rw.merit){
-        html += '<div style="font-size:34px;font-weight:900;color:#ffd98c;margin-bottom:8px;">🏅 表現優良事蹟</div><div style="font-size:40px;color:#fff;font-weight:800;line-height:1.6;margin-bottom:16px;">' + _redeemEsc(rw.merit) + '</div>';
-      }
-      html += '<div style="font-size:34px;font-weight:800;color:#a9d8ff;margin-bottom:6px;">🎁 獲得獎項</div><div style="font-size:42px;color:#ffe066;font-weight:900;line-height:1.9;margin-bottom:18px;">' + (items.length ? items.map(_redeemEsc).join('<br>') : '(獎勵內容)') + '</div>';
-      /* ★ v5.204.0 問卷沒填完 ⇒ 領取鈕鎖住（灰階 + disabled），並明講原因與解法 */
-      if(_ascP){
-        html += '<button class="gmcr-claim-btn" data-rid="' + rid + '" disabled style="width:100%;padding:20px;font-size:48px;font-weight:900;background:#3a3030;border:2px solid #6a5a4a;color:#9a8f85;border-radius:14px;cursor:not-allowed;font-family:inherit;letter-spacing:2px;">🔒 先填上面的確認單</button>';
-        html += '<div style="margin-top:10px;font-size:28px;color:#ffcf8a;text-align:center;line-height:1.6;">⬆ 填完最上面那張「🎫 召喚卷確認」並送出，這顆按鈕就會解開。</div>';
-      } else {
-        html += '<button class="gmcr-claim-btn" data-rid="' + rid + '" style="width:100%;padding:20px;font-size:48px;font-weight:900;background:linear-gradient(135deg,#2a8a3a,#1d7a2a);border:2px solid #66dd88;color:#fff;border-radius:14px;cursor:pointer;font-family:inherit;letter-spacing:2px;">✅ 確認領取</button>';
-      }
-      html += '<div class="gmcr-card-result" style="margin-top:12px;font-size:34px;text-align:center;line-height:1.6;"></div>';
-      html += '</div>';
-    });
-  } else {
-    html += '<div style="font-size:34px;color:#9aa6c8;text-align:center;padding:20px;background:rgba(255,255,255,0.04);border:1px dashed rgba(160,170,210,0.3);border-radius:14px;">目前沒有老師指派的待領獎勵<br><span style="font-size:28px;color:#7f8aa8;">老師發獎後,這裡會出現「確認領取」的卡片</span></div>';
-  }
-
-  // ── 下半:已領取紀錄(_gmcrClaimLog·含獎項/事蹟/領取時間) ──
-  if(claimed && claimed.length){
-    html += '<div style="margin:22px 0 12px;border-top:2px dashed rgba(160,170,210,0.3);"></div>';
-    html += '<div style="font-size:38px;font-weight:900;color:#9fe0b0;text-align:center;margin-bottom:14px;letter-spacing:1px;">✅ 已領取紀錄（' + claimed.length + '）</div>';
-    claimed.forEach(function(cl){
-      var its = Array.isArray(cl && cl.items) ? cl.items : [];
-      var dt = new Date(cl && cl.at ? cl.at : 0);
-      var dstr = (cl && cl.at) ? ((dt.getMonth() + 1) + '/' + dt.getDate() + '/' + dt.getFullYear() + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0')) : '';
-      html += '<div style="margin:0 0 14px;padding:18px 18px;background:rgba(90,200,140,0.08);border:1.5px solid rgba(120,210,160,0.4);border-radius:14px;text-align:left;">';
-      if(cl && cl.merit) html += '<div style="font-size:30px;color:#bff0cf;font-weight:800;margin-bottom:7px;">🏅 ' + _redeemEsc(cl.merit) + '</div>';
-      html += '<div style="font-size:36px;color:#ffe066;font-weight:800;line-height:1.7;">🎁 ' + (its.length ? its.map(_redeemEsc).join('、') : '(獎勵內容)') + '</div>';
-      if(dstr) html += '<div style="font-size:26px;color:#9ad6b0;margin-top:8px;">🕐 領取時間：' + _redeemEsc(dstr) + '</div>';
-      html += '</div>';
-    });
-  }
-
-  box.innerHTML = html;
-  Array.prototype.forEach.call(box.querySelectorAll('.gmcr-claim-btn'), function(btn){
-    btn.onclick = function(){ _claimGmClassRewardFromInbox(btn.getAttribute('data-rid'), btn); };
-  });
-  /* ★ v5.204.0 問卷卡的「開始填寫」：開既有問卷視窗（同一支，不另做第二份），
-     送出成功後那支視窗自己會消化通知並把快取標成已回答 ⇒ 這裡只要重繪，領獎鈕就解開。 */
-  var _ascBtn = document.getElementById('gmcr-asc-btn');
-  if(_ascBtn && _ascP){
-    _ascBtn.onclick = function(){ _gmcrOpenAscForm(_ascP, _ascUid, _ascBtn); };
-  }
+  // ③ 券的現況(記憶體券實例;還沒從雲端載入完就先標「讀取中」)
+  var inst = {}, usedSet = {}, tkReady = !!window._ticketHydrated;
+  try{ var td = window._ticketData || {}; inst = td.inst || {}; (td.used || []).forEach(function(t){ usedSet[t] = 1; }); }catch(_){}
+  var useLog = []; try{ if(typeof window._gmTkUseRead === 'function') useLog = window._gmTkUseRead(); }catch(_){}
+  var ctx = { logBy: {}, compBy: {}, inst: inst, usedSet: usedSet, useLog: useLog, tkReady: tkReady };
+  logArr.forEach(function(e){ if(e && e.rewardId) ctx.logBy[e.rewardId] = e; });
+  compArr.forEach(function(c){ if(c && c.rid && !ctx.compBy[c.rid]) ctx.compBy[c.rid] = c; });
+  var rows = src.map(function(rw){ return _gmxBuildRow(rw, ctx); });
+  var anyOld = rows.some(function(r){ return r.noBp || r.unk > 0 || r.gotUnk > 0 || !r.at || (!r.pending && !r.claimKnown); });
+  window._gmxData = { rows: rows, ascHtml: ascHtml,
+    tkNote: anyOld ? '「—(舊紀錄)」= 以前的版本沒有記下這項資料,系統不會亂猜。從現在起用掉的老師召喚卷,會記下使用時間和換到什麼(記在這台裝置)。' : '' };
+  // 有未領的就預設停在「全部」(未領置頂);篩選選到空的類別時不自動切換,讓學生知道那一類沒有東西
+  _gmxPaint();
   try{ _refreshGmClassRewardBadge(); }catch(_e){}
 }
 
@@ -93065,6 +93289,7 @@ function makeRadar(dims, size) {
     if(overflow){ d.got[ovKey] = (d.got[ovKey] | 0) + overflow; }
     if(star) _log('get', k, star, src);
     if(overflow) _log((rar === 'UR' || rar === 'R') ? 'pick_get' : 'void', ovKey, overflow, (src || '') + ':' + k);
+    try{ if(String(src || '').indexOf('ticket_') === 0 && W._gmTkNoteResult) W._gmTkNoteResult(k + (star ? ' 命星' : ' 命星(已滿,轉' + rar + '命星)')); }catch(_eGmS){}   // ★ 12-15 GM 卷換成命星
     return { star:star, overflow:overflow, ovKey:ovKey, rar:rar };
   };
 

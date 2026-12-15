@@ -5695,48 +5695,41 @@ body.lxps-lite #smB-wish .wf{animation:none}
   <div id="redeem-overlay" style="display:none;position:fixed;inset:0;z-index:3000;
     background:rgba(0,0,0,0.72);align-items:center;justify-content:center;
     font-family:'M PLUS Rounded 1c','Nunito',sans-serif;padding:20px;box-sizing:border-box;">
-    <div style="position:relative;width:100%;max-width:min(96vw,1180px);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+    <div style="position:relative;width:100%;max-width:min(96vw,1500px);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
       background:linear-gradient(160deg,rgba(45,35,70,0.98),rgba(30,22,55,0.98));
-      border:3px solid rgba(190,150,255,0.7);border-radius:22px;padding:34px 30px;
+      border:3px solid rgba(190,150,255,0.7);border-radius:22px;padding:24px 28px 20px;
       box-shadow:0 0 40px rgba(160,110,255,0.5);box-sizing:border-box;">
       <button onclick="playSfx('sfx-cancel',0.4);closeRedeemDialog()" style="position:absolute;top:14px;right:16px;
         font-size:44px;background:rgba(0,0,0,0.4);border:none;color:#caa;cursor:pointer;font-weight:700;
         border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;z-index:3;">✕</button>
-      <div style="font-size:72px;font-weight:900;color:#ddbbff;text-align:center;margin-bottom:8px;letter-spacing:2px;flex:0 0 auto;">🎁 GM 獎勵</div>
-      <div id="gmr-subtitle" style="font-size:30px;color:#cbb8e0;text-align:center;margin-bottom:18px;line-height:1.5;flex:0 0 auto;">老師發的獎勵與序號兌換,往下捲動就能看到全部(含底部的領取/兌換按鈕)</div>
+      <div style="font-size:64px;font-weight:900;color:#ddbbff;text-align:center;margin:0 90px 4px;letter-spacing:2px;flex:0 0 auto;line-height:1.2;">🎁 GM 獎勵信箱</div>
+      <div id="gmr-subtitle" style="font-size:26px;color:#cbb8e0;text-align:center;margin:0 90px 12px;line-height:1.45;flex:0 0 auto;">發了什麼、何時發、領了沒、用了沒、換到什麼,一筆一列都看得到</div>
 
-      <!-- ★ v3.16.81 — 外層單一捲動容器:保證底部「確認領取/兌換」鈕在任何裝置(尤其直式 iPad 兩區堆疊時)都能捲到。內含左右兩區。 -->
-      <div style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
-      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;">
+      <!-- ★ 12-15 GM 獎勵信箱重新排版:上方工具列(篩選/排序/重新整理,固定不捲)+ 中間清單(每筆一列,可捲)+ 底部序號兌換(收合) -->
+      <div id="gmcr-bar" style="flex:0 0 auto;"></div>
+      <div id="gmcr-scroll" data-noscrhint="1" style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:6px;">
+        <div id="gmcr-inbox"></div>
+      </div>
 
-        <!-- 左區:GM 獎勵(課堂獎勵收件區) -->
-        <div style="flex:1 1 360px;min-width:min(100%,330px);display:flex;flex-direction:column;min-height:0;">
-          <div style="font-size:46px;font-weight:900;color:#ddbbff;text-align:center;margin-bottom:12px;letter-spacing:1px;flex:0 0 auto;">🎁 老師發的獎勵</div>
-          <div style="flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:6px;min-height:120px;">
-            <div id="gmcr-inbox"></div>
+      <!-- 序號兌換(既有 id 不變;平常收合成一列,按了才展開) -->
+      <div id="gmr-code-wrap" style="flex:0 0 auto;margin-top:12px;border-top:2px dashed rgba(190,150,255,0.35);padding-top:10px;">
+        <button id="gmr-code-toggle" onclick="_gmxToggleCode()" style="width:100%;padding:12px 16px;font-size:30px;font-weight:900;background:rgba(120,90,190,0.25);border:2px solid rgba(190,150,255,0.55);color:#e6d6ff;border-radius:14px;cursor:pointer;font-family:inherit;">🎟️ 有老師給的序號?點這裡兌換 ▾</button>
+        <div id="gmr-code-body" style="display:none;margin-top:10px;">
+          <div id="redeem-intro" style="font-size:28px;color:#cbb8e0;text-align:center;margin-bottom:10px;line-height:1.5;">
+            輸入老師給你的<b style="color:#ffe066;">虛寶序號</b>,即可領取獎勵!
+            <span style="font-size:24px;color:#a99ab8;">每個序號只能用一次喔</span>
           </div>
-        </div>
-
-        <!-- 右區:序號兌換(既有 id 不變) -->
-        <div style="flex:1 1 360px;min-width:min(100%,330px);display:flex;flex-direction:column;min-height:0;border-left:2px dashed rgba(190,150,255,0.35);padding-left:22px;">
-          <div style="font-size:46px;font-weight:900;color:#ddbbff;text-align:center;margin-bottom:12px;letter-spacing:1px;flex:0 0 auto;">🎟️ 序號兌換</div>
-          <div style="flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:6px;min-height:120px;">
-            <div id="redeem-intro" style="font-size:30px;color:#cbb8e0;text-align:center;margin-bottom:20px;line-height:1.6;">
-              輸入老師給你的<b style="color:#ffe066;">虛寶序號</b>,即可領取獎勵!<br>
-              <span style="font-size:24px;color:#a99ab8;">每個序號只能用一次喔</span>
-            </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <input type="text" id="redeem-input" maxlength="40" autocomplete="off" autocapitalize="characters"
-              placeholder="請輸入序號" style="width:100%;padding:18px 16px;font-size:36px;font-weight:800;text-align:center;
+              placeholder="請輸入序號" style="flex:1 1 360px;min-width:0;padding:14px 16px;font-size:34px;font-weight:800;text-align:center;
               letter-spacing:2px;background:rgba(0,0,0,0.5);border:2px solid rgba(190,150,255,0.5);color:#fff;
               border-radius:14px;font-family:'Courier New',monospace;box-sizing:border-box;text-transform:uppercase;">
-            <button id="redeem-submit-btn" onclick="_doRedeem()" style="width:100%;margin-top:16px;padding:18px;
-              font-size:42px;font-weight:900;background:linear-gradient(135deg,#8a4abb,#6a2a9a);
+            <button id="redeem-submit-btn" onclick="_doRedeem()" style="flex:0 0 auto;min-width:220px;padding:14px 26px;
+              font-size:38px;font-weight:900;background:linear-gradient(135deg,#8a4abb,#6a2a9a);
               border:2px solid #bb88ee;color:#fff;border-radius:14px;cursor:pointer;font-family:inherit;letter-spacing:2px;">✨ 兌換</button>
-            <div id="redeem-result" style="margin-top:18px;font-size:34px;text-align:center;line-height:1.6;min-height:34px;"></div>
           </div>
+          <div id="redeem-result" style="margin-top:12px;font-size:32px;text-align:center;line-height:1.6;min-height:10px;"></div>
         </div>
-
-      </div>
       </div>
     </div>
   </div>
@@ -22093,7 +22086,7 @@ button.hpsort-btn.active{background:linear-gradient(180deg,#5a3cc8,#2e1a7a) !imp
 #redeem-overlay #gmcr-refresh-btn{border-color:transparent !important;background-origin:border-box !important;border-radius:14px !important;background:linear-gradient(180deg,#5865e8,#3d48b8) !important;color:#fff !important;-webkit-text-stroke:0 !important;text-shadow:0 1px 1px #1c2470,0 0 2px #1c2470 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 0 #1c2470,0 7px 12px rgba(0,0,0,.35) !important;}
 #redeem-overlay #redeem-submit-btn{border-color:transparent !important;background-origin:border-box !important;border-radius:14px !important;background:linear-gradient(180deg,#ffe27a,#f0a020) !important;color:#3a1c00 !important;-webkit-text-stroke:0 !important;text-shadow:0 1px 0 rgba(255,255,255,.5) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 0 #8a4a00,0 7px 12px rgba(0,0,0,.35) !important;}
 #redeem-overlay #redeem-input{background:rgba(6,6,22,.92) !important;border-color:rgba(240,190,90,.75) !important;border-radius:12px !important;color:#fff !important;}
-#redeem-overlay #gmcr-inbox > div{background:linear-gradient(180deg,rgba(30,22,74,.82),rgba(12,10,32,.9)) !important;border-color:rgba(240,190,90,.5) !important;box-shadow:inset 0 0 0 1px rgba(255,243,207,.1) !important;}
+#redeem-overlay #gmcr-inbox > .gmx-panel{background:linear-gradient(180deg,rgba(30,22,74,.82),rgba(12,10,32,.9)) !important;border-color:rgba(240,190,90,.5) !important;box-shadow:inset 0 0 0 1px rgba(255,243,207,.1) !important;}
 
 /* ═══ 6. 寵物小屋/寵物圖鑑/魔物圖鑑(房間背景圖、圖鑑色系照舊,只換頂列與按鈕) ═══ */
 #pet-house-overlay > div:first-child{background:linear-gradient(180deg,rgba(34,24,86,.94),rgba(14,10,40,.94)) !important;box-shadow:inset 0 -2px 0 rgba(201,154,58,.6),0 4px 12px rgba(0,0,0,.4) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}

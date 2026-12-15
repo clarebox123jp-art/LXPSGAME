@@ -16420,6 +16420,57 @@
     }catch(e){ console.warn('[GM獎勵] 讀已領紀錄失敗', e); return []; }
   };
 
+  // ★ GM 獎勵信箱重新排版(老師 12-15「讓玩家清楚看到所有發放、是否領取、是否使用、使用後獲得、時間戳記」)
+  //   一次讀齊信箱要的東西(只讀自己的資料,不寫任何東西):
+  //     all   = 自己收件箱全部獎勵(含已領;跳過老師停用/過期且沒領過的)→ 有「發放時間 at」
+  //     claimed = 主檔 _gmcrClaimed(已領編號)
+  //     log   = 主檔 _gmcrClaimLog(領取時間/獎項/事蹟)
+  //     comp  = 主檔補償紀錄裡「課堂獎勵」那幾筆的券編號 {rid, at, tids:[...]}(v5.689.0 起才有;判斷券用了沒)
+  //   讀失敗回 { ok:false },畫面改用舊的兩支讀法。
+  window._fbReadMyGmClassRewardsAll = async function(){
+    const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
+    if(!_uid || !_fbDb) return { ok: false };
+    let _items = [];
+    try{
+      const _snap = await getDocs(collection(_fbDb, 'gmClassRewards', _uid, 'items'));
+      _snap.forEach(function(d){ _items.push(Object.assign({ id: d.id }, d.data() || {})); });
+    }catch(e){ console.warn('[GM獎勵信箱] 讀收件箱失敗', e); return { ok: false }; }
+    let _pd = {};
+    try{
+      const _ps = await getDocFromServer(doc(_fbDb, 'players', _uid));
+      if(_ps.exists()) _pd = _ps.data() || {};
+    }catch(e){ console.warn('[GM獎勵信箱] 讀主檔失敗', e); return { ok: false }; }
+    const _claimed = Array.isArray(_pd._gmcrClaimed) ? _pd._gmcrClaimed.slice() : [];
+    const _cSet = new Set(_claimed);
+    const _log = Array.isArray(_pd._gmcrClaimLog) ? _pd._gmcrClaimLog.slice() : [];
+    const _logSet = new Set(_log.map(function(e){ return e && e.rewardId; }));
+    let _hist = null;
+    try{ if(typeof _pd._compensationHistory_s === 'string' && _pd._compensationHistory_s) _hist = JSON.parse(_pd._compensationHistory_s); }catch(_){ _hist = null; }
+    if(!Array.isArray(_hist)) _hist = Array.isArray(_pd._compensationHistory) ? _pd._compensationHistory : [];
+    const _comp = [];
+    _hist.forEach(function(e){
+      if(!e || typeof e.by !== 'string' || e.by.indexOf('gmClassReward:') !== 0) return;
+      _comp.push({ rid: e.by.slice('gmClassReward:'.length), at: e.at || 0,
+                   tids: (e.tkInst && typeof e.tkInst === 'object') ? Object.keys(e.tkInst) : null });
+    });
+    const _now = Date.now();
+    const _all = _items.filter(function(rw){
+      if(!rw || !rw.id) return false;
+      if(_cSet.has(rw.id) || _logSet.has(rw.id)) return true;            // 領過的永遠列出(老師後來停用也照樣看得到紀錄)
+      if(rw.enabled === false) return false;
+      try{ const _ex = window._lxpsNvEffExp(rw); if(_ex && _now > _ex) return false; }catch(_){}
+      return true;
+    }).map(function(rw){   // 只帶畫面要的欄位(不帶 email/by)
+      return { id: rw.id, at: rw.at || 0, label: rw.label || '', merit: rw.merit || '', termName: rw.termName || '',
+               itemsLabel: Array.isArray(rw.itemsLabel) ? rw.itemsLabel : [],
+               backpack: (rw.reward && rw.reward.backpack && typeof rw.reward.backpack === 'object') ? rw.reward.backpack : {},
+               coins: (rw.reward && typeof rw.reward.coins === 'number') ? rw.reward.coins : 0,
+               heroes: (rw.reward && Array.isArray(rw.reward.unlockedHeroes)) ? rw.reward.unlockedHeroes.slice(0, 20) : [],
+               enabled: rw.enabled !== false };
+    });
+    return { ok: true, all: _all, claimed: _claimed, log: _log, comp: _comp };
+  };
+
   // ★ v3.16.66 — GM:讀某玩家「GM 獎勵領取紀錄」(權威·直接讀 gmClassRewardClaims·含 transaction 寫入的精確時間)。
   //   email / 學號(lsps...) → where('email') 反查 uid;其餘當 uid。再 where('uid') 撈該玩家所有認領文件(GM isAdmin 放行)。
   //   獎項名/事蹟從 gmClassRewards/{uid}/items 反查補(若原獎勵還在);回傳 { uid, email, claims:[{rewardId,at,items,label,merit}...] }(新→舊)。
