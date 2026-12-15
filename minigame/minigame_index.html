@@ -18493,15 +18493,16 @@ function mgLoginNoReturnWatch(state){
     try{
       var rec = null, sa, msg;
       if(Date.now() - t0 > 15 * 60 * 1000 || MG.user){ clearInterval(_mgNoRetT); _mgNoRetT = null; return; }
-      if(Date.now() - t0 < 8000 || document.visibilityState !== 'visible') return;
+      if(Date.now() - t0 < 20000 || document.visibilityState !== 'visible') return;   /* ★ 12-15 iPad 主畫面登入失敗根治:8 秒太短(整班同時登入時 Google 頁常要 10 秒以上才出來) */
       try{ if(typeof document.hasFocus === 'function' && !document.hasFocus()) return; }catch(e0){}
       try{ rec = JSON.parse(localStorage.getItem('lxps_oauth_direct_pending') || 'null'); }catch(e1){ rec = null; }
       clearInterval(_mgNoRetT); _mgNoRetT = null;
       if(!rec || rec.state !== state) return;   /* 已被回程那頁用掉或換了新的一筆 */
-      try{ localStorage.removeItem('lxps_oauth_direct_pending'); }catch(e2){}
+      /* ★ 12-15 根治:不再刪暫存紀錄(Google 頁晚一點才出來、選完帳號回來仍要認得;之前刪掉造成「回來沒紀錄」) */
       mgLoginTrail('no-return', 'mg');
       sa = mgIsIOSStandalone();
       msg = '【代碼 L2】剛才的 Google 登入沒有把結果帶回' + (sa ? '這個主畫面 App' : '這一頁') + '(可能是取消了,或 Google 頁被開在另一個小視窗)。\n\n'
+        + '・如果 Google 的頁面正在出現,就等它出來、照常選帳號,不用理這個視窗。\n'
         + (sa ? '① 畫面上還有 Google 的小視窗,就按它左上角的「完成」關掉。\n② ' : '① ') + '再按一次登入,選好帳號後等它自己跳回來,中途不要按「完成」或切到別的 App。\n'
         + (sa ? '③ 試兩次都不行:回主畫面,改用 Safari 開遊戲網址登入(進度在雲端,登入同一個帳號就在),並把代碼 L2 告訴老師。' : '② 試兩次都不行,請把代碼 L2 告訴老師。');
       try{ mgDlgAlert(msg); }catch(e3){ try{ toast('登入沒有回到這裡(代碼 L2),請再按一次登入;不行就改用 Safari'); }catch(e4){} }
@@ -18518,7 +18519,17 @@ function mgOAuthDirectGo(){
       var _ts = parseInt(localStorage.getItem('lxps_shared_login_ts') || '0', 10), _em = localStorage.getItem('lxps_shared_login_email') || '';
       if(_em && _ts && (Date.now() - _ts) < 30 * 60 * 1000) hint = _em;
     }catch(e1){}
-    localStorage.setItem('lxps_oauth_direct_pending', JSON.stringify({ state: state, nonce: nonce, ts: Date.now(), hint: hint, thenAdv: 0, redirect: redirect, cid: MG_GOOGLE_WEB_CLIENT_ID, back: back }));
+    /* ★ 12-15 iPad 主畫面登入失敗根治:前幾筆保留在 prev(與大對抗 _lxpsOAuthPendPut 同格式),連按兩次或先前那趟晚回來,大對抗回程都認得 */
+    var _prev = [];
+    try{
+      var _o = JSON.parse(localStorage.getItem('lxps_oauth_direct_pending') || 'null'), _ol = [], _pi;
+      if(_o && typeof _o === 'object'){ _ol.push(_o); if(_o.prev instanceof Array) _ol = _ol.concat(_o.prev); }
+      for(_pi = 0; _pi < _ol.length && _prev.length < 4; _pi++){
+        var _r = _ol[_pi];
+        if(_r && _r.state && _r.nonce && (Date.now() - (_r.ts || 0)) < 60 * 60 * 1000) _prev.push({ state: _r.state, nonce: _r.nonce, ts: _r.ts, hint: _r.hint || '', thenAdv: _r.thenAdv || 0, redirect: _r.redirect || '', cid: _r.cid || '', back: _r.back || '' });
+      }
+    }catch(e0){ _prev = []; }
+    localStorage.setItem('lxps_oauth_direct_pending', JSON.stringify({ state: state, nonce: nonce, ts: Date.now(), hint: hint, thenAdv: 0, redirect: redirect, cid: MG_GOOGLE_WEB_CLIENT_ID, back: back, prev: _prev }));
     try{ if(typeof ISL !== 'undefined' && ISL && typeof _IS !== 'undefined' && _IS && _IS.on) islSave('login_go', true, true); }catch(e2){}
     var q = 'client_id=' + encodeURIComponent(MG_GOOGLE_WEB_CLIENT_ID) + '&redirect_uri=' + encodeURIComponent(redirect)
       + '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + nonce + '&state=' + state

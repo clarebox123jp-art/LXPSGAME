@@ -982,6 +982,40 @@
   //   ② 偵測:按了登入、去了 Google,卻沒帶著結果回到這一頁 ⇒ 跳清楚的中文指引(代碼 L2)。
   //   ③ 回程那頁找不到暫存紀錄(多半就是那個小視窗)⇒ 講清楚該回哪裡(代碼 L1),不再只說「資料對不上」。
   // ════════════════════════════════════════════════════════════════════
+  // ════════════════════════════════════════════════════════════════════
+  // ★ iPad 主畫面登入失敗根治(12-15,602 班 5 台主畫面 App 失敗 1～3 次才成功:沒回來／回來沒紀錄／回來 state 對不上)
+  //   【根因】12-14 加的「登入沒回來」偵測:按登入後 8 秒,這一頁還看得見就判定沒回來,並**刪掉暫存紀錄**。
+  //     但整班同時登入、校網慢時,前往 Google 的那 8 秒裡舊頁面本來就還在畫面上(新頁面還沒載進來)
+  //     ⇒ 誤判 L2 ＋ 刪紀錄 ⇒ Google 頁接著出現、學生選完帳號回來 ⇒ 找不到紀錄(back-norec)。
+  //     學生看到 L2 又按一次登入 ⇒ 新紀錄蓋掉舊的 ⇒ 先前那趟回來 state 對不上(back-state)。三種失敗是同一條連鎖。
+  //   【修法】①暫存紀錄改成「最新一筆＋前幾筆(prev)」,回程比對任何一筆 15 分鐘內的都算(每筆有自己的 state/nonce,
+  //     安全檢查一樣嚴格)②沒回來的偵測不再刪紀錄,且等 20 秒才提示 ③主畫面 App 回程真的找不到紀錄時,
+  //     自動重新前往 Google 一次(state 開頭 r 標記,只重試一次不會循環),學生只要再選一次帳號。
+  //   同一個 key、同一個資料格式(多一個 prev 欄位),不用新增裝置層 key;舊版小遊戲寫的單筆紀錄照樣認得。
+  // ════════════════════════════════════════════════════════════════════
+  function _lxpsOAuthPendRead(){
+    try{ const r = JSON.parse(localStorage.getItem(_LXPS_OAUTH_DIRECT_KEY) || 'null'); return (r && typeof r === 'object') ? r : null; }catch(_){ return null; }
+  }
+  // 最新一筆在前,其後是 prev;只留 60 分鐘內的(逾時判斷在回程另做,才能分辨「逾時」與「沒紀錄」)
+  function _lxpsOAuthPendList(rec){
+    const out = [];
+    try{
+      if(!rec) return out;
+      const now = Date.now();
+      const one = function(r){ if(r && r.state && r.nonce && (now - (r.ts || 0)) < 60 * 60 * 1000) out.push(r); };
+      one(rec);
+      if(Array.isArray(rec.prev)) rec.prev.forEach(one);
+    }catch(_){}
+    return out;
+  }
+  function _lxpsOAuthPendPut(rec){
+    const old = _lxpsOAuthPendList(_lxpsOAuthPendRead()).slice(0, 4).map(function(r){
+      return { state: r.state, nonce: r.nonce, ts: r.ts, hint: r.hint || '', thenAdv: r.thenAdv || 0, redirect: r.redirect || '', cid: r.cid || '', back: r.back || '' };
+    });
+    rec.prev = old;
+    localStorage.setItem(_LXPS_OAUTH_DIRECT_KEY, JSON.stringify(rec));
+  }
+  window._lxpsOAuthPendList = function(){ return _lxpsOAuthPendList(_lxpsOAuthPendRead()); };
   const _LXPS_LOGIN_TRAIL_KEY = 'lxps_login_trail';
   function _lxpsLoginTrailGet(){
     try{ const a = JSON.parse(localStorage.getItem(_LXPS_LOGIN_TRAIL_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
@@ -1033,17 +1067,20 @@
   try{ setInterval(_lxpsLoginTrailReport, 20000); }catch(_){}
   // 回主畫面 App 卻沒帶登入結果:顯示指引(同一筆只顯示一次)
   let _lxpsNoReturnShownFor = '';
-  function _lxpsLoginNoReturnTip(rec){
+  function _lxpsLoginNoReturnTip(rec, dropRec){
     try{
       if(!rec || _lxpsNoReturnShownFor === rec.state) return;
       _lxpsNoReturnShownFor = rec.state;
       _lxpsLoginTrail('no-return', 'age' + Math.round((Date.now() - (rec.ts || 0)) / 1000));
-      try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){}
+      // ★ 12-15 根治:只有「App 重開」那次(這趟登入確定已經斷了)才清紀錄;頁面還活著時不刪,
+      //   Google 頁晚一點才出來、學生選完帳號回來仍認得(之前就是這裡刪掉造成「回來沒紀錄」)。
+      if(dropRec){ try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){} }
       _signInBusy = false;
       const sa = _lxpsIsIOSStandalone();
       _showLoginErrorTip('登入沒有回到這裡',
         '<b>代碼 L2</b><br>剛才的 Google 登入沒有把結果帶回' + (sa ? '這個主畫面 App' : '這一頁') + '(可能是取消了,或 Google 頁被開在另一個小視窗)。<br><br>' +
         '<b>請這樣做:</b><br>' +
+        (dropRec ? '' : '・如果 Google 的頁面正在出現,就等它出來、照常選帳號,不用理這個視窗。<br>') +
         (sa ? '① 如果畫面上還有 Google 的小視窗,先按它左上角的「完成」關掉。<br>' : '') +
         (sa ? '②' : '①') + ' 再按一次登入,選好帳號後<b>等它自己跳回遊戲</b>,中途不要按「完成」或切到別的 App。<br>' +
         (sa ? '③ 試兩次都不行:回主畫面,改用 <b>Safari</b> 開遊戲網址登入(進度在雲端,登入同一個帳號就在),並把<b>代碼 L2</b>告訴老師。'
@@ -1066,11 +1103,11 @@
       }else{
         // 其他時機:只有「發起登入的就是這一頁、而且這一頁沒被換掉」才判斷
         if(!window._lxpsOAuthGoState || window._lxpsOAuthGoState !== rec.state) return;
-        if(age < 8000) return;
+        if(age < 20000) return;   // ★ 12-15:8 秒太短(整班同時登入時 Google 頁常要 10 秒以上才出來,舊頁面這段時間還在畫面上)
         if(document.visibilityState !== 'visible') return;
         try{ if(typeof document.hasFocus === 'function' && !document.hasFocus()) return; }catch(_){}
       }
-      _lxpsLoginNoReturnTip(rec);
+      _lxpsLoginNoReturnTip(rec, why === 'boot');
     }catch(_){}
   }
   try{
@@ -1120,12 +1157,13 @@
     const cid = await window._lxpsOAuthDirectClientId();
     if(!cid){ _fbDiag('oauthDirect:無 client ID，無法直連', 'warn'); _lxpsLoginTrail('no-cid'); return false; }
     try{
-      const state = _lxpsRandHex(16), nonce = _lxpsRandHex(16);
+      const state = (opts.autoRetry ? 'r' : '') + _lxpsRandHex(16), nonce = _lxpsRandHex(16);   // ★ 12-15 自動重試的那趟 state 開頭 r(Google 原樣帶回)⇒ 回程再失敗不會無限重試
       const redirect = window.location.origin + window.location.pathname;
       let _thenAdv = 0;
       try{ _thenAdv = sessionStorage.getItem('lxps_login_then_adventure') ? 1 : 0; }catch(_){}
       const rec = { state: state, nonce: nonce, ts: Date.now(), hint: String(opts.loginHint || ''), thenAdv: _thenAdv, redirect: redirect, cid: cid };
-      localStorage.setItem(_LXPS_OAUTH_DIRECT_KEY, JSON.stringify(rec));
+      if(opts.back) rec.back = String(opts.back);
+      _lxpsOAuthPendPut(rec);   // ★ 12-15 前幾筆保留在 prev(連按兩次登入、或先前那趟晚回來都認得)
       const p = new URLSearchParams();
       p.set('client_id', cid);
       p.set('redirect_uri', redirect);
@@ -1155,8 +1193,13 @@
     const idTok = params.get('id_token'), st = params.get('state'), err = params.get('error');
     // 立刻把 token 從網址與歷史紀錄拿掉（重整不會再處理一次、也不留在 history）
     try{ history.replaceState(null, '', window.location.pathname + window.location.search); }catch(_){}
+    // ★ 12-15 根治:回程比對「最新一筆＋prev」裡 state 相同的那一筆(每筆各有 nonce,下面照樣驗 nonce/aud)
+    const _top = _lxpsOAuthPendRead();
+    const _all = _lxpsOAuthPendList(_top);
     let rec = null;
-    try{ rec = JSON.parse(localStorage.getItem(_LXPS_OAUTH_DIRECT_KEY) || 'null'); }catch(_){ rec = null; }
+    for(let i = 0; i < _all.length; i++){ if(st && _all[i].state === st){ rec = _all[i]; break; } }
+    if(rec && rec !== _all[0]) _lxpsLoginTrail('back-prev');   // 先前那趟晚回來(舊版會判成 state 對不上)
+    const _hadRec = _all.length > 0;
     try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){}
     if(err){
       _fbDiag('oauthDirect:Google 回傳 error=' + err, 'warn');
@@ -1168,9 +1211,23 @@
     }
     if(!idTok) return null;
     if(!rec || !st || rec.state !== st){
-      _fbDiag('oauthDirect:state 對不上（rec=' + (rec ? 'Y' : 'N') + '）', 'warn');
-      _lxpsLoginTrail(rec ? 'back-state' : 'back-norec');
-      if(!rec && _lxpsIsIOS() && !_lxpsIsIOSStandalone()){
+      _fbDiag('oauthDirect:state 對不上（rec=' + (_hadRec ? 'Y' : 'N') + '）', 'warn');
+      _lxpsLoginTrail(_hadRec ? 'back-state' : 'back-norec');
+      // ★ 12-15 根治:主畫面 App 自己回來卻找不到紀錄 ⇒ 不要學生重按,自動重新前往 Google 一次(這次結果照樣不採用,安全檢查不放寬)。
+      //   state 開頭 r = 已經是自動重試那一趟 ⇒ 不再重試,改顯示說明(不會循環)。
+      if(_lxpsIsIOSStandalone() && !/^r/.test(String(st || '')) && navigator.onLine !== false){
+        _lxpsLoginTrail('auto-retry');
+        try{ if(typeof window._showSimpleToast === 'function') window._showSimpleToast('登入資料沒接上,自動重新前往 Google…請再選一次你的帳號', 'warn'); }catch(_){}
+        setTimeout(function(){
+          try{
+            window._lxpsOAuthDirectStart({ prompt: 'select_account', autoRetry: true, back: (_top && _top.back) || '' }).then(function(ok){
+              if(!ok) _showLoginErrorTip('登入驗證資料對不上', '為了安全，這次登入結果不予採用。<br>請重新點「開始遊戲」再登入一次。');
+            }, function(){});
+          }catch(_){}
+        }, 1200);
+        return null;
+      }
+      if(!_hadRec && _lxpsIsIOS() && !_lxpsIsIOSStandalone()){
         // ★ 主畫面登入不順(12-14):這一頁沒有「剛才按登入」的暫存紀錄 ⇒ 多半是主畫面 App 把 Google 開到這個小視窗/Safari,
         //   兩邊資料分開,結果帶不回 App。照舊不採用這次結果(安全檢查不放寬),但講清楚該怎麼做。
         _showLoginErrorTip('這個視窗接不到剛才的登入',
