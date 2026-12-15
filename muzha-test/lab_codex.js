@@ -163,7 +163,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
   var nm=esc(d.n),nc=d.n.length>9?' xl':d.n.length>6?' lg':'',bagN=0;
   try{if(ti>=0)bagN=(A.S0.gearBag||[]).length}catch(e){}
   var cls=anim>0?' inR':anim<0?' inL':'';
-  st.innerHTML='<div class="bg"></div>'
+  var restore=window.mzScroll(st);st.innerHTML='<div class="bg"></div>'
    +'<button class="bk" data-a="x">← 返回</button>'
    +'<div class="flt">'+HFILT.map(function(f){return '<button data-f="'+f[0]+'"'+(f[0]===filt?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
    +'<div class="cnt">'+(i+1)+' / '+L.length+'</div>'
@@ -175,7 +175,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button></div>'
    +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
    +'</div>';
-  bind(k,ti);
+restore();  bind(k,ti);
   fitSkills();
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
