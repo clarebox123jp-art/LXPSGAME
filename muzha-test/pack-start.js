@@ -46,31 +46,81 @@ window.mzPrepare=async function(host){
   if(left){
    await ask('需要下載 '+mb(left)+'，建議使用 Wi-Fi。請保持畫面開啟，中斷後可接續下載。',stored.size?'補齊遊戲資源':'下載完整資源')
    bar.hidden=false;bar.max=total;bar.value=total-left
-   let count=all.length-pending.length,failed=0,quota=false
-   function progress(){label.textContent='下載中 '+count+' / '+all.length+'　'+mb(bar.value)+' / '+mb(total)}
-   progress()
-   async function next(){
-    while(pending.length&&!quota&&failed<8){
-     const [url,size,hash]=pending.pop()
-     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000)
+   // Group only complete, missing sets. Partial downloads resume file by file.
+   const missing=new Set(pending),jobs=[]
+   for(const [id,indices] of window.MZ_PARTS||[]){
+    const rows=indices.map(i=>all[i])
+    if(!rows.every(row=>missing.has(row)))continue
+    for(const row of rows)missing.delete(row)
+    jobs.push([new URL('packs/'+id+'.bin',location.href).href,rows])
+   }
+   const singles=Array.from(missing).sort((a,b)=>a[1]-b[1])
+   let count=all.length-pending.length,failed=0,quota=false,done=total-left
+   let lastPaint=0,packed=true
+   const started=performance.now()
+   function progress(force=false){
+    const now=performance.now()
+    if(!force&&now-lastPaint<160)return
+    lastPaint=now;bar.value=done
+    const speed=(done-total+left)/Math.max(1,(now-started)/1000)
+    label.textContent='已完成 '+mb(done)+' / '+mb(total)+(speed?'　'+mb(speed)+'/秒':'')
+   }
+   progress(true)
+   async function read(url){
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000)
+    try{
+     const res=await fetch(url,{cache:'no-store',signal:ctrl.signal})
+     if(!res.ok){if(res.status===404&&url.endsWith('.bin'))packed=false;throw Error(res.status)}
+     return [await res.arrayBuffer(),res.headers.get('Content-Type')]
+    }finally{clearTimeout(timer)}
+   }
+   async function save([url,size,hash],bytes,type){
+    if(bytes.byteLength!==size)throw Error('長度不符')
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+    const code=Array.from(digest.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')
+    if(code!==hash)throw Error('檔案版本不同')
+    await cache.put(url,new Response(bytes,{headers:{'Content-Type':type||'application/octet-stream'}}))
+    count++;done+=size;progress()
+   }
+   async function group(){
+    while(jobs.length&&!quota&&failed<8){
+     const [url,rows]=jobs.pop()
+     let i=0,offset=0
      try{
-      const res=await fetch(url,{cache:'no-store',signal:ctrl.signal})
-      if(!res.ok)throw Error(res.status)
-      const bytes=await res.arrayBuffer()
-      const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
-      const code=Array.from(digest.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')
-      if(bytes.byteLength!==size||code!==hash)throw Error('檔案版本不同')
-      await cache.put(url,new Response(bytes,{headers:{'Content-Type':res.headers.get('Content-Type')||'application/octet-stream'}}))
-      count++;bar.value+=size
-      if(!(count%5)||count===all.length)progress()
+      if(!packed){singles.push(...rows);continue}
+      const [buffer]=await read(url)
+      if(buffer.byteLength!==sum(rows))throw Error('分包長度不符')
+      for(;i<rows.length&&!quota;i++){
+       const row=rows[i],ext=new URL(row[0]).pathname.split('.').pop()
+       const type={webp:'image/webp',png:'image/png',mp3:'audio/mpeg',m4a:'audio/mp4'}[ext]
+       if(!type)throw Error('未知格式')
+       await save(row,new Uint8Array(buffer,offset,row[1]),type)
+       offset+=row[1]
+      }
      }catch(err){
-      failed++;if(err.name==='QuotaExceededError')quota=true
-      console.warn('迷宮資源下載失敗',url,err)
-     }finally{clearTimeout(timer)}
+      if(err.name==='QuotaExceededError')quota=true
+      else singles.push(...rows.slice(i))
+     }
     }
    }
-   await Promise.all(Array.from({length:4},next))
-   if(failed)throw Error(quota?'儲存空間不足，請先清出空間':'還有 '+(all.length-count)+' 個檔案未完成，請確認網路')
+   async function single(){
+    while(singles.length&&!quota&&failed<8){
+     const row=singles.pop()
+     try{
+      const [bytes,type]=await read(row[0])
+      await save(row,bytes,type)
+     }catch(err){
+      failed++;if(err.name==='QuotaExceededError')quota=true
+      console.warn('迷宮資源下載失敗',row[0],err)
+     }
+    }
+   }
+   const low=navigator.connection?.saveData||navigator.deviceMemory<=2
+   const workers=low?4:8,batches=Math.min(jobs.length,low?2:3)
+   await Promise.all(Array.from({length:workers},(_,i)=>i<batches?group():single()))
+   if(singles.length&&!quota&&!failed)await Promise.all(Array.from({length:workers},single))
+   progress(true)
+   if(quota||count!==all.length)throw Error(quota?'儲存空間不足，請先清出空間':'還有 '+(all.length-count)+' 個檔案未完成，請確認網路')
   }
   for(const [url] of all)stored.delete(url)
   for(const url of stored)await cache.delete(url)
