@@ -1016,6 +1016,27 @@
     localStorage.setItem(_LXPS_OAUTH_DIRECT_KEY, JSON.stringify(rec));
   }
   window._lxpsOAuthPendList = function(){ return _lxpsOAuthPendList(_lxpsOAuthPendRead()); };
+  // ★ 12-15 晚:回程用掉的紀錄另存一份(3 小時、最多 6 筆),給「iPad 回到舊的 Google 頁再選一次帳號」那一趟用。
+  //   另用一個 key:待處理 key 存在時開機版本檢查會略過,不能拿它放 3 小時。
+  const _LXPS_OAUTH_USED_KEY = 'lxps_oauth_direct_used';
+  function _lxpsOAuthUsedRead(){
+    try{
+      const a = JSON.parse(localStorage.getItem(_LXPS_OAUTH_USED_KEY) || '[]'), now = Date.now();
+      return Array.isArray(a) ? a.filter(function(r){ return r && r.state && r.nonce && (now - (r.ts || 0)) < 3 * 60 * 60 * 1000; }) : [];
+    }catch(_){ return []; }
+  }
+  function _lxpsOAuthUsedAdd(list){
+    try{
+      if(!list || !list.length) return;
+      const seen = {}, out = [];
+      list.concat(_lxpsOAuthUsedRead()).forEach(function(r){
+        if(!r || !r.state || seen[r.state] || out.length >= 6) return;
+        seen[r.state] = 1;
+        out.push({ state: r.state, nonce: r.nonce, ts: r.ts, thenAdv: r.thenAdv || 0, cid: r.cid || '' });   // 不留 back/hint:舊頁回來只回大對抗首頁
+      });
+      localStorage.setItem(_LXPS_OAUTH_USED_KEY, JSON.stringify(out));
+    }catch(_){}
+  }
   const _LXPS_LOGIN_TRAIL_KEY = 'lxps_login_trail';
   function _lxpsLoginTrailGet(){
     try{ const a = JSON.parse(localStorage.getItem(_LXPS_LOGIN_TRAIL_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
@@ -1197,10 +1218,19 @@
     // ★ 12-15 根治:回程比對「最新一筆＋prev」裡 state 相同的那一筆(每筆各有 nonce,下面照樣驗 nonce/aud)
     const _top = _lxpsOAuthPendRead();
     const _all = _lxpsOAuthPendList(_top);
-    let rec = null;
+    let rec = null, _fromUsed = false;
     for(let i = 0; i < _all.length; i++){ if(st && _all[i].state === st){ rec = _all[i]; break; } }
     if(rec && rec !== _all[0]) _lxpsLoginTrail('back-prev');   // 先前那趟晚回來(舊版會判成 state 對不上)
+    // ★ 12-15 晚(603 班足跡:登入成功幾分鐘～45 分鐘後,沒按登入就出現 back-norec)— iPad 從歷史紀錄回到「舊的 Google 選帳號頁」
+    //   (在 App 裡從左緣往右滑＝上一頁),學生選帳號後 Google 帶著那一趟的舊 state 回來,紀錄已用掉 ⇒ 判失敗。
+    //   用過的紀錄留在這台 3 小時(lxps_oauth_direct_used),同一趟再回來仍驗 nonce/aud;Google 頁網址本身有 prompt=select_account,學生一定親手選過帳號。
+    if(!rec && st){
+      const _u = _lxpsOAuthUsedRead();
+      for(let i = 0; i < _u.length; i++){ if(_u[i].state === st){ rec = _u[i]; _fromUsed = true; break; } }
+      if(rec) _lxpsLoginTrail('back-used');
+    }
     const _hadRec = _all.length > 0;
+    _lxpsOAuthUsedAdd(_all);
     try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){}
     if(err){
       _fbDiag('oauthDirect:Google 回傳 error=' + err, 'warn');
@@ -1241,7 +1271,7 @@
       }
       return null;
     }
-    if(Date.now() - (rec.ts || 0) > 15 * 60 * 1000){
+    if(!_fromUsed && Date.now() - (rec.ts || 0) > 15 * 60 * 1000){   // 用過的那幾筆另以 3 小時為限(_lxpsOAuthUsedRead)
       _lxpsLoginTrail('back-timeout');
       _fbDiag('oauthDirect:回程逾時（>15 分鐘）', 'warn');
       _showLoginErrorTip('登入逾時', '從按下登入到回來已超過 15 分鐘。<br>請重新點「開始遊戲」再登入一次。');
