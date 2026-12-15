@@ -74287,8 +74287,8 @@ window._logExpanded = false;
     try{ clearTimeout(_icoT); _icoT = setTimeout(W._lxSkIconFit, 260); }catch(_){}   /* 「能量不足」標籤、字型晚一點才到位 ⇒ 稍後再量一次 */
   };
   /* ★ 老師 12-15「技能圖示大一點(技能按鍵格子高度的9成高)」:圖示直徑 = 按鈕高度 × 0.9,寫進按鈕的 --lx-ico(CSS 用它決定圖示大小與左邊留白);
-     圖示變大後文字欄變窄,說明改成「照實際寬度量到剛好填滿兩行」(不再固定 22 字,避免第二行只剩一兩個字)。手機橫放(技能一二左右並排)按鈕太窄,維持圖示在名字上方。 */
-  var _icoPhone = null, _icoT = 0;
+     圖示變大後文字欄變窄,說明改成「照實際寬度量到剛好填滿兩行」(不再固定 22 字,避免第二行只剩一兩個字)。手機橫放也一樣九成高(12-15 老師「改版型做到九成」:技能一二改上下排)。 */
+  var _icoT = 0;
   try{ if(D.fonts && D.fonts.ready) D.fonts.ready.then(function(){ try{ W._lxSkIconFit(); }catch(_){} }); }catch(_){}
   /* 有圖示時招式名不換行(換行會讓按鈕變高→圖示跟著變大→文字欄更窄);放不下就把字縮小,最小 20px */
   function _nameFit(b, on){
@@ -74301,11 +74301,10 @@ window._logExpanded = false;
   }
   W._lxSkIconFit = function(){
     try{
-      if(_icoPhone === null){ try{ _icoPhone = W.matchMedia('(orientation:landscape) and (max-height:520px)'); }catch(_){ _icoPhone = { matches:false }; } }
       var fit = D.documentElement.getAttribute('data-lxfit') || '0';
       ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id); if(!b || !b.offsetHeight) return;
         var sp = b.querySelector('b + span.lx-sk-short');
-        if(b.classList.contains('lx-has-ico') && !_icoPhone.matches){
+        if(b.classList.contains('lx-has-ico')){
           for(var k = 0; k < 3; k++){ var d = Math.round(b.offsetHeight * .9), cur = parseFloat(b.style.getPropertyValue('--lx-ico')) || 0; if(Math.abs(cur - d) < 2) break; b.style.setProperty('--lx-ico', d + 'px'); _nameFit(b, true); if(sp) W._lxSkBriefFit(sp, fit); }
           _nameFit(b, true);
         } else { if(b.style.getPropertyValue('--lx-ico')) b.style.removeProperty('--lx-ico'); _nameFit(b, false); }
@@ -74316,7 +74315,7 @@ window._logExpanded = false;
   W._lxSkBriefFit = function(sp, fit){
     try{
       var full = sp.getAttribute('data-lx-full'); if(!full || !sp.clientWidth) return;
-      var cs = getComputedStyle(sp), lines = fit === '3' ? 1 : 2, lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+      var cs = getComputedStyle(sp), lines = (fit === '3' || parseInt(cs.webkitLineClamp, 10) === 1) ? 1 : 2, lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
       var key = full.length + '|' + sp.clientWidth + '|' + lines + '|' + cs.fontSize; if(sp.getAttribute('data-lx-bk') === key) return;
       var st = sp.style, sav = st.cssText, maxH = lh * lines + 3;
       st.setProperty('display', 'block', 'important'); st.setProperty('-webkit-line-clamp', 'unset', 'important'); st.setProperty('overflow', 'visible', 'important'); st.setProperty('padding-bottom', '0', 'important'); st.setProperty('height', 'auto', 'important');
