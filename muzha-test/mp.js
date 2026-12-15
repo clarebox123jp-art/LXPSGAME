@@ -55,10 +55,20 @@ function home(err){view='home';
    (INV?'<p class="inv">朋友邀請你加入房號 <b>'+esc(INV)+'</b>：按「加入」就可以了，不用登入。</p>':'')+
    '<p class="hint">最多 4 個人一起闖同一座迷宮，不用登入。一個人「開新房間」，把房號或邀請連結傳給朋友；朋友輸入房號按「加入」。<br>怪物和戰鬥在隊長（開房的人）那台計算；石碑、寶箱、商店這一版先由隊長操作。連線測試版不發獎勵、不存檔。'+(N.mode==='dev'?'<br>本機開發模式：連的是這台電腦上的假資料庫。':'')+'</p>'+
    '<div class="row">稱呼 <b id="mpNickT" style="font-size:1.1em;color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
-   '<div class="row">'+(INV?'':'<button class="b" id="mpNew">開新房間</button><span>或</span>')+'<input id="mpCode" inputmode="numeric" maxlength="6" size="7" placeholder="房號" value="'+esc(INV)+'"><button class="b'+(INV?' go':'')+'" id="mpJoin">加入</button>'+(INV?'<button class="b w2" id="mpNew">我要自己開新房間</button>':'')+'</div>'+
+   '<div class="row">'+(INV?'':'<button class="b" id="mpNew">開新房間</button><span>或</span>')+'<input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" size="9" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b'+(INV?' go':'')+'" id="mpJoin">加入</button>'+(INV?'<button class="b w2" id="mpNew">我要自己開新房間</button>':'')+'</div>'+
    '<div class="row"><button class="b" id="mpFind">🔍 搜尋開放的茶館</button></div>'+
    '<div class="err" id="mpErr">'+esc(err||'')+'</div><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');
   $('mpNew').onclick=function(){go(create)};$('mpJoin').onclick=function(){go(join)};$('mpX').onclick=quitToSolo;$('mpFind').onclick=function(){go(function(){return findOpen('')})};
+  var codeBox=$('mpCode');
+  function digits(s){return s.replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-65248)}).replace(/[^0-9]/g,'')}
+  codeBox.oninput=function(){this.value=digits(this.value).slice(0,6)};
+  codeBox.onpaste=function(e){
+   if(!e.clipboardData)return;
+   const text=e.clipboardData.getData('text'),m=text.match(/[?&]room=(\d{6})(?:&|$)/);
+   e.preventDefault();const value=m?m[1]:digits(text);
+   this.value=value.length===6?value:'';
+   $('mpErr').textContent=this.value?'':'請貼上六位數房號或邀請連結'
+  };
   $('mpCode').onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')go(join)};if($('mpNickE'))$('mpNickE').onclick=function(){NM.ask(function(){home()},{change:1})}}
 function quitToSolo(){try{if(parent!==window&&parent.__mzSolo){parent.__mzSolo();return}}catch(e){}location.href=location.href.replace(/([?&])room=\d*(&|$)/,function(m,a,b){return b?a:''}).replace(/([?&])mp=1(&|$)/,function(m,a,b){return b?a:''})}
 /* ★ 12-14 老師：稱呼只能用「形容詞＋名詞」(mz_name.js，詞庫同主遊戲)，連線不再自由打暱稱。傳出去的是代號(~xxxx)，收到的一律用 NM.dec 解回文字；不是代號的顯示「冒險者」。 */
@@ -67,7 +77,9 @@ function myNick(){var c=NM.code();if(!c){NM.set(NM.ADJ[Math.floor(Math.random()*
 /* 在房間裡改了稱呼：把自己座位的稱呼代號更新上去，別台馬上看得到 */
 try{window.addEventListener('mzname',function(){try{if(slot&&mySeat&&room&&room.seats&&room.seats[mySeat]===N.user().uid){var u={};u['mzRooms/'+slot+'/nick/'+mySeat]=NM.code();N.update(u).catch(function(){})}}catch(e){}})}catch(e){}
 function whoNames(w){return String(w||'').split('、').filter(Boolean).map(function(c){return NM.dec(c)})}
-function go(fn){if(busy)return;busy=true;var nick=myNick(),codeIn=$('mpCode')?$('mpCode').value.trim():'';$('mpErr').textContent='連線中…';
+function go(fn){if(busy)return;var nick=myNick(),codeIn=$('mpCode')?$('mpCode').value.trim():'';
+  if(fn===join&&!/^\d{6}$/.test(codeIn)){$('mpErr').textContent='請輸入六位數房號';$('mpCode').focus();return}
+  busy=true;$('mpErr').textContent='連線中…';
   var NONET='連不上雲端：請檢查網路再試一次（學校或公司的網路有時會擋住連線）';
   function limit(pr,ms){return new Promise(function(res,rej){var tm=setTimeout(function(){rej(fail(NONET))},ms);pr.then(function(v){clearTimeout(tm);res(v)},function(e){clearTimeout(tm);rej(e)})})}
   limit(N.ready(),15000).then(null,function(e){throw e&&e.mpMsg?e:fail(NONET)})
@@ -141,7 +153,7 @@ function roster(){var r=room;if(!r||!r.meta)return [];var cap=capSeat(r);return 
 function teaNote(){var r=room;if(!r)return '';var me=parse(r.card&&r.card[mySeat]),w=cHum(r).filter(function(s){var c=parse(r.card[s]);return s!==mySeat&&!(c.g||c.r)}).map(function(s){return seatName(r,s)});
   if(me.g)return w.length?'🚩 你準備出發了！還在等 '+w.join('、')+' 走出門口（走回茶館可以取消）':'🚩 大家都準備出發了！';
   return humans(r).length>1&&!w.length?'🚩 隊友都準備出發了，就等你！往下走出門口':'🚩 逛完了就往下走出門口＝準備出發'}
-function teaShow(back){if(!TEA||!TEA.net||!room)return false;var me=parse(room.card[mySeat]);myK=me.k;TEA.net({hero:me.k,go:onDoor,roster:roster,note:teaNote,roomTx:function(){return '👥 房號 '+code+'・邀請／離開'},menu:roomMenu,open:function(){return room&&room.meta?{on:!!room.meta.open,can:capSeat(room)===mySeat}:null},setOpen:setOpen,find:function(){findOpen('')}});
+function teaShow(back){if(!TEA||!TEA.net||!room)return false;var me=parse(room.card[mySeat]);myK=me.k;TEA.net({code:code,hero:me.k,go:onDoor,roster:roster,note:teaNote,roomTx:function(){return '👥 邀請／離開房間'},menu:roomMenu,open:function(){return room&&room.meta?{on:!!room.meta.open,can:capSeat(room)===mySeat}:null},setOpen:setOpen,find:function(){findOpen('')}});
   if(!inTea){inTea=true;hideUi();try{G.hideTitle()}catch(e){}TEA.open(function(){});if(back)TEA.comeIn();for(var s=1;s<=4;s++)if(s!==mySeat)pT[s]=0}return true}
 function teaHide(){if(!inTea)return;inTea=false;try{G.hideTitle();TEA.net(null);if(TEA.isOpen())TEA.leave()}catch(e){}}
 function onDoor(o){if(!room||started)return;var c=parse(room.card[mySeat]);if(!c.k)return;c.g=o?1:0;c.r=0;room.card[mySeat]=JSON.stringify(c);writeMyCard(c);

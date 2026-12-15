@@ -176,18 +176,43 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
    +'</div>';
   bind(k,ti);
-  /* 招式字太多放不下時，一步步縮字(最小 15)，真的還放不下才讓它捲 */
-  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=23;s.style.setProperty('--sf',z+'px');while(p.scrollHeight>p.clientHeight+1&&z>14){z-=1;s.style.setProperty('--sf',z+'px')}}
+  fitSkills();
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
 
+const skillSizes=new Map();
+function fitSkills(){
+ if(tab!=='sk')return;
+ const p=$('dxPane'),s=p.querySelector('.sk');
+ if(!s)return;
+ const key=cur+'|'+innerWidth+'|'+innerHeight;
+ const set=z=>s.style.setProperty('--sf',z+'px');
+ set(skillSizes.get(key)||23);
+ requestAnimationFrame(()=>{
+ if(!s.isConnected||tab!=='sk'||!isOpen())return;
+ if(skillSizes.has(key)&&p.scrollHeight<=p.clientHeight+1)return;
+ set(23);
+ if(p.scrollHeight<=p.clientHeight+1){skillSizes.set(key,23);return}
+ let lo=14,hi=22;
+ while(lo<hi){
+  const mid=Math.ceil((lo+hi)/2);set(mid);
+  if(p.scrollHeight<=p.clientHeight+1)lo=mid;else hi=mid-1
+ }
+ set(lo);if(skillSizes.size>=100)skillSizes.clear();skillSizes.set(key,lo);
+ })
+}
 function bind(k,ti){var st=el.firstChild;
   st.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-a');
     if(a==='x')return close();if(a==='p')return go(-1);if(a==='n')return go(1);
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
     if(a==='out'){A.teamK=A.teamK.filter(function(x){return x!==k});if(A.leader===k)A.leader=A.teamK[0]||null;saveOpt();draw(0)}}});
   st.querySelectorAll('.flt button').forEach(function(b){b.onclick=function(){filt=b.getAttribute('data-f');draw(0)}});
-  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.open(k,function(){draw(0)}))return;tab=t0;A.TI_SL=null;draw(0)}});
+  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.open(k,function(){draw(0)}))return;if(tab===t0)return;
+    tab=t0;A.TI_SL=null;
+    const pane=$('dxPane');
+    st.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
+    pane.innerHTML=tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k);
+    pane.scrollTop=0;bind(k,ti);fitSkills()}});
   if(tab==='sk'){try{if(window.__mzGear)window.__mzGear.skBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='st'){try{fmAtBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='eq'&&ti>=0){
