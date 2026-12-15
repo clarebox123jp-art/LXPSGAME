@@ -396,6 +396,7 @@ function startGame(r){started=true;lobStop();var c=parse(r.meta.cfg);team=c.t;hu
     offs.push(N.on('mzRooms/'+slot+'/w',onWorld,function(){}));
     offs.push(N.on('mzRooms/'+slot+'/ev',onEv,function(){}));
     offs.push(N.on('mzRooms/'+slot+'/bag',onBag,function(){}));G.code=code;
+    if(MPF){rwStr='';actN=0;try{if(resumed)actN=+sessionStorage.getItem('mp_acts')||0;else sessionStorage.removeItem('mp_acts')}catch(e){}offs.push(N.on('mzRooms/'+slot+'/rw',onRw,function(){}));G.rwPut=rwPut;G.acts=function(){return actN};G.hums=function(){return room?humans(room).join(''):''}}
     offs.push(N.on('mzRooms/'+slot+'/seats',onSeats,function(){}));
     offs.push(N.on('mzRooms/'+slot+'/nick',function(nk){if(room)room.nick=nk||{}},function(){}));
     offs.push(N.on('mzRooms/'+slot+'/card',function(cd){if(room){room.card=cd||{};lateScan()}},function(){}));
@@ -494,6 +495,11 @@ function shopTick(now){var r=shopReq;
     if(bagReady&&!bagPend&&now-bagAt>300){bagAt=now;var s=G.eng.bagGet();if(s!==bagStr){if(s.length>7900){if(!shopTick.big){shopTick.big=1;G.toast('包包裡的東西太多，隊友那邊可能看不到最新的內容：先賣掉或丟掉一些',4000)}}
         else{bagPend=true;var up={};up['mzRooms/'+slot+'/bag']={d:s,t:N.ts()};cnt('up','背包',s.length+24);N.update(up).then(function(){bagPend=false;bagStr=s},function(){bagPend=false;lat.fail++})}}}
     if(now-(shopTick.au||0)>5000){shopTick.au=now;try{if(G.eng.gearAudit())G.toast('⚠ 發現編號重複的裝備，先扣住標「待確認」，不能穿也不能帶走',4000)}catch(e){}}}}
+/* ★ 12-15 主遊戲正式版連線獎勵：隊長那台把全隊獎勵數量寫在房間的 rw 這一格(有變才寫、最快 4 秒一次；結束時一定寫到成功為止)，隊員照這份結算。公開試玩版不會用到 */
+var rwStr='',rwAt=0,rwPend=false,actN=0;
+function rwPut(s,force,n){if(!MPF||!isHost||!slot||s===rwStr)return;var now=performance.now();if(rwPend||(!force&&now-rwAt<4000)){if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},400);return}rwAt=now;rwPend=true;var up={};up['mzRooms/'+slot+'/rw']={d:s,t:N.ts()};
+  N.update(up).then(function(){rwPend=false;rwStr=s},function(){rwPend=false;if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},600)})}
+function onRw(b){if(!b||!G.S||b.t<gT0||isHost)return;try{G.eng.rwSet(String(b.d))}catch(e){}}
 function onBag(b){if(!b||!G.S||b.t<gT0)return;if(isHost)return;cnt('dn','背包',String(b.d).length+24);bagStr=String(b.d);G.eng.bagSet(bagStr)}
 function hostShop(s,cs,k){if(k==='QX'){if(bagLk.s===s){bagLk.s=0;secLast.m=''}return}var q=k.slice(1).split('~'),id=+q[0];if(!id||!hum[s-1]||(ackOf[s]&&id<=ackOf[s].id))return;
   ackOf[s]={id:id,c:hostOp(s,q.slice(1))};secLast.m=''}
@@ -503,7 +509,7 @@ G.onGLog=function(r){if(!isHost)return;try{var up={},o={k:'gear',code:code,w:r.w
 document.addEventListener('pointerdown',function(){actAt=performance.now()},true);document.addEventListener('keydown',function(){actAt=performance.now()},true);
 /* 出手 */
 function pushAct(cs,k,dx,dy){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy)?':'+dx+':'+dy:''));if(actQ.length>4)actQ.shift()}
-function onLocalAct(k,ai,fol,dx,dy){if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);return true}
+function onLocalAct(k,ai,fol,dx,dy){if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);if(MPF){actN++;try{sessionStorage.setItem('mp_acts',String(actN))}catch(e){}}return true}
   if(isHost){var s=seatAt[ai];if(s&&ctl[s]===0)pushAct(s,k)}return true}
 /* ===== 緊急救援(老師 12-13)：全部由隊長那台判定。隊友按救援→送「R座位」給隊長；隊長那台開始讀條(window.__mzRS.start)，
    再把「誰在救誰、讀了幾秒、誰還在虛弱」放進世界封包的 u 段，每台照著畫讀條和虛弱。 ===== */
@@ -582,7 +588,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(now-(sendWorld.gAt||0)>1000){sendWorld.gAt=now;var T=G.eng.tiles(),g=[];for(i=0;i<T.length;i++)if(T[i]!==tiles0[i])g.push(i+':'+T[i]);var ob=G.eng.objs(),og=[];for(i=0;i<objN0;i++)if(ob[i]&&ob[i].gone)og.push(i);sendWorld.g='g'+g.join(',')+'/'+og.join(',')
     var kd=(G.stash||[]).filter(function(e){return e.hp<=0||e._killed}).map(function(e){return e.oi});prog={killed:kd,key:S.key|0,bossDone:S.bossDone?1:0,m:mStr()}}
   if(sendWorld.g&&(sendWorld.g!=='g/'||secLast.g))sec('g',sendWorld.g,3000);
-  sec('m','m'+mStr(),2500);
+  sec('m','m'+mStr(),2500);if(MPF)rwPut(G.eng.rwGet(),false);
   if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));forget()}
   if(!out.length)return;
   /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
