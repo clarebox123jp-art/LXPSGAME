@@ -46781,8 +46781,36 @@ function _openSummonTicketModal(){
     const _treaRandLeft = (typeof _treasureTicketNotOwned === 'function') ? _treasureTicketNotOwned().length : 0;
     const _treaPickLeft = (typeof _treasureTicketPickNotOwned === 'function') ? _treasureTicketPickNotOwned().length : _treaRandLeft;
 
+    /* ★ 12-15(老師「召喚星空的使用召喚卷的視窗改成不用捲動就看得到全部召喚卷及數量」)— 版面改成格狀小卡:
+       每張卡=圖示＋名稱＋持有數量(大字)＋一行說明＋使用鈕;全部卡片排在同一個格子,欄數與字級由 _stkFit 依畫面自動算到「不用捲動」。
+       只改版面:每顆按鈕呼叫的函式、能不能按的判斷、召喚/扣卷流程一字不動。0 張的卡變灰、排到後面。 */
+    const _stkEsc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+    const _stkIcon = function(itemId, icon){ try{ return (typeof window._bpIconHtml === 'function') ? window._bpIconHtml(itemId, '1em', icon) : icon; }catch(_){ return icon; } };
+    /* o:{ itemId, icon, label, accent, qty(數量字), info(說明 html), tip(完整說明純文字), btn(按鈕 html), off(0 張變灰), kind } */
+    const _stkCell = function(o){
+      return '<div class="stk-c k-' + (o.kind || 'h') + (o.off ? ' stk-off' : '') + '" style="--ac:' + o.accent + ';"' + (o.tip ? ' title="' + _stkEsc(o.tip) + '"' : '') + '>'
+        + '<div class="stk-h"><span class="stk-ic">' + _stkIcon(o.itemId, o.icon) + '</span>'
+        +   '<span class="stk-n">' + (o.kind === 'gm' ? '<i class="stk-gm">🎁<span class="stk-ln">老師發</span></i>' : '')
+        +     '<span class="stk-ln">' + o.label + '</span><span class="stk-sn">' + _stkShort(o.label) + '</span></span>'
+        +   '<b class="stk-q">' + o.qty + '</b></div>'
+        + '<div class="stk-i">' + (o.info || '&nbsp;') + '</div>'
+        + o.btn
+        + '</div>';
+    };
+    const _stkBtn = function(onclick, txt, cls){
+      return onclick
+        ? '<button class="stk-b ' + (cls || '') + '" onclick="' + onclick + '">' + txt + '</button>'
+        : '<button class="stk-b stk-dis" disabled>' + txt + '</button>';
+    };
+    /* 精簡卡(手機橫放)用的短名稱:標題已寫「使用召喚卷」,卡上只留種類 */
+    const _stkShort = function(label){
+      return String(label).replace('隨機至寶召喚卷', '至寶隨機').replace('自選至寶召喚卷', '至寶自選').replace('隨機至寶卷', '至寶隨機').replace('自選至寶卷', '至寶自選')
+        .replace(' 英雄召喚卷', ' 隨機').replace(' 自選召喚卷', ' 自選').replace(/^(S?SR)卷$/, '$1隨機').replace('自選卷', '自選').replace(' 靈魂碎片', ' 碎片');
+    };
+    const _stkNoHave = function(){ return _stkBtn('', '還沒有這張'); };
+
     // ★ v3.13.74 — isPick=true 時,按鈕改開「自選英雄」挑選面板(_openSummonTicketPickModal)
-    const _card = function(tier, label, icon, accent, have, leftCount, isPick, starCount){
+    const _card = function(tier, label, icon, accent, have, leftCount, isPick, starCount, itemId){
       starCount = isPick ? (starCount | 0) : 0;   /* ★ v5.279.0 自選卷:已收錄可換命星的人數 */
       /* ★ v5.309.0 隨機卷套用祈願:顯示「這張券必出 X」;X 不在隨機池時(例:BOSS 同名英雄)券照樣可用 */
       let _wishT = '';
@@ -46802,10 +46830,10 @@ function _openSummonTicketModal(){
       const _wishPlus = _wishStar ? 1 : 0;
       const _canUse = have > 0 && (leftCount + starCount + _wishPlus) > 0;
       const _fnName = isPick ? '_openSummonTicketPickModal' : '_useSummonTicket';
-      const _btnTxt = isPick ? ('🌟 使用自選 ' + tier + ' 卷') : ('✨ 使用 ' + tier + ' 召喚卷' + ((_rndStar || _wishStar) ? '(換命星)' : ''));
-      let _btnHtml;
+      const _btnTxt = isPick ? '🌟 挑選英雄' : ('✨ 使用' + ((_rndStar || _wishStar) ? '(換命星)' : ''));
+      let _btnHtml, _lockLine = '';
       if(have <= 0){
-        _btnHtml = '<div style="margin-top:8px;font-size:14px;color:#888;text-align:center;">尚未持有此召喚卷</div>';
+        _btnHtml = _stkNoHave();
       } else if((leftCount + starCount + _wishPlus) <= 0){
         // ★★ v5.97.0（學生回報「無法使用 SSR 隨機召喚券」）— 文案要講實話 ★★
         //   舊碼一律寫「已全收錄」，但真正的原因常常是「還沒開放的新英雄不入池」
@@ -46818,62 +46846,43 @@ function _openSummonTicketModal(){
         var _lockSub = (_pi.lockedNew > 0)
           ? ('還有 ' + _pi.lockedNew + ' 名 ' + tier + ' 英雄尚未正式開放，開放後這張券就能用了。召喚卷會一直保留，不會消失。')
           : ('召喚卷保留中,日後有新 ' + tier + ' 英雄時即可使用');
-        _btnHtml = '<button disabled style="margin-top:8px;width:100%;padding:11px;font-size:15px;font-weight:800;'
-          + 'background:rgba(80,80,90,0.5);border:2px solid #666;color:#aaa;border-radius:10px;cursor:not-allowed;'
-          + 'font-family:inherit;">' + _lockTxt + '</button>'
-          + '<div style="margin-top:4px;font-size:11px;color:#999;text-align:center;line-height:1.5;">'
-          + _lockSub + '</div>';
+        _btnHtml = _stkBtn('', '🔒 暫時不能用');
+        _lockLine = ((_pi.lockedNew > 0) ? ('🔒 目前沒有可召喚的 ' + tier) : ('🔒 ' + tier + ' 已全收錄')) + '・卷會保留';
+        _lockSub = _lockTxt + '。' + _lockSub;
       } else {
-        _btnHtml = '<button onclick="playSfx(\'sfx-sel\',0.7);' + _fnName + '(\'' + tier + '\')" '
-          + 'style="margin-top:8px;width:100%;padding:11px;font-size:17px;font-weight:900;cursor:pointer;'
-          + 'background:linear-gradient(135deg,' + accent + ',rgba(255,210,90,0.9));border:none;color:#2a1500;'
-          + 'border-radius:10px;font-family:inherit;letter-spacing:2px;box-shadow:0 0 16px ' + accent + '99;">'
-          + _btnTxt + '</button>';
+        _btnHtml = _stkBtn('playSfx(\'sfx-sel\',0.7);' + _fnName + '(\'' + tier + '\')', _btnTxt);
       }
-      return '<div style="flex:1;min-width:240px;background:rgba(0,0,20,0.5);border:2px solid ' + accent + '88;'
-        + 'border-radius:14px;padding:16px;">'
-        + '<div style="font-size:20px;font-weight:900;color:' + accent + ';text-align:center;margin-bottom:6px;">'
-        +   icon + ' ' + label + '</div>'
-        + '<div style="font-size:15px;color:#e8e0ff;text-align:center;">持有 <b style="font-size:22px;color:#fff;">'
-        +   have + '</b> 張</div>'
-        + '<div style="font-size:13px;color:#aabbcc;text-align:center;margin-top:4px;">'
-        +   '尚有 <b style="color:' + accent + ';">' + leftCount + '</b> 名 ' + tier + ' 英雄未收錄</div>'
-        + ((starCount > 0 && !_wishT) ? ('<div style="font-size:12px;color:#ffd97a;text-align:center;margin-top:2px;">' + (_rndStar ?('⭐ 已全收錄!這張券會從已收錄的 ' + starCount + ' 名中隨機換 1 顆命星') : ('⭐ 已收錄的 ' + starCount + ' 名可換成命星')) + '</div>') : '')
-        + (_wishT ? ('<div style="font-size:14px;font-weight:900;color:#ffe066;text-align:center;margin-top:4px;">🌠 祈願中:這張券必出「' + _wishT + '」' + (_wishStar ? '的 1 顆命星(你已經有他了)' : '') + '</div>'
-            + '<div style="font-size:11px;color:#e8d8a0;text-align:center;margin-top:2px;">用了就算本週第一次召喚 ' + tier + ',願望會用掉</div>') : '')
-        + _btnHtml
-        + '</div>';
+      /* 說明一行:未收錄人數/可換命星/祈願/鎖住原因(完整句子放在 title,長按或滑過可看) */
+      let _info = '未收錄 <b>' + leftCount + '</b> 名';
+      let _tip = label + ':持有 ' + have + ' 張,尚有 ' + leftCount + ' 名 ' + tier + ' 英雄未收錄';
+      if(starCount > 0 && !_wishT){
+        _info += _rndStar ? ('・全收錄,隨機換命星') : ('・<b>' + starCount + '</b> 名可換命星');
+        _tip += _rndStar ? (';已全收錄!這張券會從已收錄的 ' + starCount + ' 名中隨機換 1 顆命星') : (';已收錄的 ' + starCount + ' 名可換成命星');
+      }
+      if(_wishT){
+        _info = '<span class="stk-wish">🌠 祈願:必出「' + _stkEsc(_wishT) + '」' + (_wishStar ? '命星' : '') + '</span>';
+        _tip += ';祈願中:這張券必出「' + _wishT + '」' + (_wishStar ? '的 1 顆命星(你已經有他了)' : '') + ',用了就算本週第一次召喚 ' + tier + ',願望會用掉';
+      }
+      if(_lockLine && have > 0){ _info = '<span class="stk-lock">' + _lockLine + '</span>'; _tip += ';' + _lockSub; }
+      return { have: have, html: _stkCell({ itemId: itemId, icon: icon, label: label, accent: accent, qty: '×' + have, info: _info, tip: _tip, btn: _btnHtml, off: have <= 0, kind: 'h' }) };
     };
 
     // ★ v3.15.64 — 至寶卡 helper(與英雄券同列對齊;onclick 接既有至寶券後端函式)
-    const _treaCard = function(label, icon, accent, have, leftCount, isPick){
+    const _treaCard = function(label, icon, accent, have, leftCount, isPick, itemId){
       const _fnName = isPick ? '_openTreasureTicketPickModal' : '_useTreasureTicket';
-      const _btnTxt = isPick ? '💠 使用自選至寶卷' : '💎 使用隨機至寶卷';
-      let _btnHtml;
+      const _btnTxt = isPick ? '💠 挑選至寶' : '💎 使用';
+      let _btnHtml, _info = '未擁有 <b>' + leftCount + '</b> 件至寶';
       if(have <= 0){
-        _btnHtml = '<div style="margin-top:8px;font-size:14px;color:#888;text-align:center;">尚未持有此召喚卷</div>';
+        _btnHtml = _stkNoHave();
       } else if(leftCount <= 0){
-        _btnHtml = '<button onclick="playSfx(\'sfx-sel\',0.7);' + _fnName + '()" '
-          + 'style="margin-top:8px;width:100%;padding:11px;font-size:15px;font-weight:800;cursor:pointer;'
-          + 'background:rgba(80,80,90,0.85);border:2px solid #888;color:#ddd;border-radius:10px;'
-          + 'font-family:inherit;">📜 至寶已全收齊(使用改贈經驗卷軸)</button>';
+        _btnHtml = _stkBtn('playSfx(\'sfx-sel\',0.7);' + _fnName + '()', '📜 使用(改贈卷軸)', 'stk-gray');
+        _info = '至寶已全收齊,使用改贈經驗卷軸';
       } else {
-        _btnHtml = '<button onclick="playSfx(\'sfx-sel\',0.7);' + _fnName + '()" '
-          + 'style="margin-top:8px;width:100%;padding:11px;font-size:17px;font-weight:900;cursor:pointer;'
-          + 'background:linear-gradient(135deg,' + accent + ',rgba(120,220,255,0.9));border:none;color:#06243a;'
-          + 'border-radius:10px;font-family:inherit;letter-spacing:2px;box-shadow:0 0 16px ' + accent + '99;">'
-          + _btnTxt + '</button>';
+        _btnHtml = _stkBtn('playSfx(\'sfx-sel\',0.7);' + _fnName + '()', _btnTxt, 'stk-blue');
       }
-      return '<div style="flex:1;min-width:240px;background:rgba(0,10,25,0.5);border:2px solid ' + accent + '88;'
-        + 'border-radius:14px;padding:16px;">'
-        + '<div style="font-size:20px;font-weight:900;color:' + accent + ';text-align:center;margin-bottom:6px;">'
-        +   icon + ' ' + label + '</div>'
-        + '<div style="font-size:15px;color:#e0f0ff;text-align:center;">持有 <b style="font-size:22px;color:#fff;">'
-        +   have + '</b> 張</div>'
-        + '<div style="font-size:13px;color:#aaccdd;text-align:center;margin-top:4px;">'
-        +   '尚有 <b style="color:' + accent + ';">' + leftCount + '</b> 件至寶未擁有</div>'
-        + _btnHtml
-        + '</div>';
+      const _tip = label + ':持有 ' + have + ' 張,尚有 ' + leftCount + ' 件至寶未擁有'
+        + (isPick ? '(可從全部至寶:台灣、寶島二部曲、龍王、中國古代中親自挑一件)' : '(必得隨機「尚未擁有」的台灣至寶)');
+      return { have: have, html: _stkCell({ itemId: itemId, icon: icon, label: label, accent: accent, qty: '×' + have, info: _info, tip: _tip, btn: _btnHtml, off: have <= 0, kind: 't' }) };
     };
 
     // ★ v3.15.42(乙) — 靈魂碎片合成自選召喚卷:碎片數量 + 合成卡片 helper
@@ -46884,18 +46893,17 @@ function _openSummonTicketModal(){
     const _synthCard = function(rarity, shardLabel, ticketLabel, accent, have, need){
       const _can = have >= need;
       const _btn = _can
-        ? '<button onclick="playSfx(\'sfx-sel\',0.7);_synthShardToPickTicket(\'' + rarity + '\')" style="margin-top:10px;width:100%;padding:11px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,' + accent + ',rgba(255,210,90,0.9));border:none;color:#1a0c2e;border-radius:10px;font-family:inherit;letter-spacing:1px;box-shadow:0 0 14px ' + accent + '88;">🔨 合成 1 張</button>'
-        : '<button disabled style="margin-top:10px;width:100%;padding:11px;font-size:15px;font-weight:800;background:rgba(80,80,90,0.5);border:2px solid #666;color:#aaa;border-radius:10px;cursor:not-allowed;font-family:inherit;">還差 ' + (need - have) + ' 個</button>';
-      return '<div style="flex:1;min-width:240px;background:rgba(0,0,20,0.5);border:2px solid ' + accent + '88;border-radius:14px;padding:16px;">'
-        + '<div style="font-size:18px;font-weight:900;color:' + accent + ';text-align:center;margin-bottom:6px;">' + shardLabel + '</div>'
-        + '<div style="font-size:15px;color:#e8e0ff;text-align:center;">持有 <b style="font-size:22px;color:#fff;">' + have + '</b> / ' + need + ' 個</div>'
-        + '<div style="font-size:12px;color:#aabbcc;text-align:center;margin-top:4px;">' + need + ' 個 → ' + ticketLabel + ' ×1</div>'
-        + _btn
-        + '</div>';
+        ? _stkBtn('playSfx(\'sfx-sel\',0.7);_synthShardToPickTicket(\'' + rarity + '\')', '🔨 合成 1 張', 'stk-purple')
+        : _stkBtn('', '還差 ' + (need - have) + ' 個');
+      const _ic = shardLabel.split(' ')[0], _lb = shardLabel.slice(_ic.length + 1);
+      return { have: have, html: _stkCell({ itemId: 'soul_shard_' + rarity, icon: _ic, label: _lb, accent: accent, qty: have + '<small>/' + need + '</small>',
+        info: need + ' 個 → ' + ticketLabel + ' ×1',
+        tip: shardLabel + ':持有 ' + have + ' / ' + need + ' 個;' + need + ' 個可合成 ' + ticketLabel + ' ×1(打 BOSS 機率解鎖關「沒解鎖」時會掉落)',
+        btn: _btn, off: false, kind: 's' }) };
     };
 
     // ★ v3.17.6(老師需求 2)— 「🎁 老師發放的召喚卷」專區(僅在持有任一 gm_ 卷時顯示;與自己合成的分開)
-    var _gmSection = '';
+    var _gmCells = [];
     try{
       var _gmDefs = [
         { id:'gm_summon_ticket_ur_pick',       icon:'👑', label:'GM獎勵·UR自選', accent:'#ff5e9c' },
@@ -46906,7 +46914,7 @@ function _openSummonTicketModal(){
         { id:'gm_summon_ticket_treasure',      icon:'💎', label:'GM獎勵·隨機至寶', accent:'#7fc8ff' },
         { id:'gm_summon_ticket_treasure_pick', icon:'💠', label:'GM獎勵·自選至寶', accent:'#66e6ff' }
       ];
-      var _gmCards = _gmDefs.map(function(g){
+      _gmCells = _gmDefs.map(function(g){
         var _have = (typeof backpackGet === 'function') ? (backpackGet(g.id)||0) : 0;
         if(_have <= 0) return '';
         var _meta = (typeof window._getGmTicketMeta === 'function') ? window._getGmTicketMeta(g.id) : null;
@@ -46915,7 +46923,7 @@ function _openSummonTicketModal(){
           var _d = _meta.at ? new Date(_meta.at) : null;
           var _dstr = _d ? ((_d.getMonth()+1)+'/'+_d.getDate()+' '+String(_d.getHours()).padStart(2,'0')+':'+String(_d.getMinutes()).padStart(2,'0')) : '';
           var _mt = _meta.merit ? String(_meta.merit).replace(/[<>&]/g,'') : '';
-          _reasonHtml = '<div style="font-size:12px;color:#ffe6b0;text-align:center;margin-top:3px;line-height:1.4;">🎁 老師發放'+(_mt?('・'+_mt):'')+(_dstr?('（'+_dstr+'）'):'')+'</div>';
+          _reasonHtml = (_mt ? _mt : '老師發放') + (_dstr ? ('（' + _dstr + '）') : '');
         }
         // ★★ v5.97.0（學生回報）— GM 券卡片預先顯示「現在用不用得出去」★★
         //   舊版一律顯示可按的「🎁 使用這張」，按下去卻可能被 _useGmTicket 擋回來
@@ -46941,83 +46949,161 @@ function _openSummonTicketModal(){
             try{ if(typeof window._wishTicketTarget === 'function' && window._wishTicketTarget(_gTr)) _gmStar += 1; }catch(_){}
           }
         }catch(_eGs){ _gmStar = 0; }
-        var _gmBtnHtml;
+        var _gmBtnHtml, _gmInfo = '<span class="stk-lock">🎁 ' + _stkEsc(_reasonHtml || '老師發放的獎勵卷') + '</span>';
+        var _gmTip = '老師發放的' + g.label.replace('GM獎勵·', '') + '召喚卷:持有 ' + _have + ' 張' + (_reasonHtml ? ('(' + _reasonHtml + ')') : '') + ';與你自己獲得的分開,使用效果相同';
         if(_gmPi && _gmPi.usable <= 0 && _gmStar <= 0){
-          _gmBtnHtml = '<button disabled style="margin-top:8px;width:100%;padding:11px;font-size:14px;font-weight:800;'
-            + 'background:rgba(80,80,90,0.5);border:2px solid #666;color:#aaa;border-radius:10px;cursor:not-allowed;'
-            + 'font-family:inherit;">🔒 目前沒有可召喚的對象</button>'
-            + '<div style="margin-top:4px;font-size:11px;color:#e6c8a0;text-align:center;line-height:1.5;">'
-            + ((_gmPi.lockedNew > 0)
+          _gmBtnHtml = _stkBtn('', '🔒 暫時不能用');
+          _gmInfo = '<span class="stk-lock">🔒 目前沒有可召喚的對象・卷會保留</span>';
+          _gmTip += ';' + ((_gmPi.lockedNew > 0)
                 ? ('還有 ' + _gmPi.lockedNew + ' 名英雄尚未正式開放，開放後就能用。')
-                : '你已經全部收錄、而且都滿 6 命了，等有新英雄就能用。')
-            + '券會一直保留著，不會消失。</div>';
+                : '你已經全部收錄、而且都滿 6 命了，等有新英雄就能用。') + '券會一直保留著，不會消失。';
         } else {
-          _gmBtnHtml = '<button onclick="playSfx(\'sfx-sel\',0.7);_useGmTicket(\''+g.id+'\')" style="margin-top:8px;width:100%;padding:11px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,'+g.accent+',rgba(255,200,120,0.92));border:none;color:#2a1500;border-radius:10px;font-family:inherit;letter-spacing:1px;box-shadow:0 0 14px '+g.accent+'88;">🎁 使用這張</button>';
+          _gmBtnHtml = _stkBtn('playSfx(\'sfx-sel\',0.7);_useGmTicket(\'' + g.id + '\')', '🎁 使用');
         }
-        return '<div style="flex:1;min-width:210px;background:rgba(30,16,0,0.5);border:2px solid '+g.accent+'88;border-radius:14px;padding:14px;">'
-          + '<div style="font-size:19px;font-weight:900;color:'+g.accent+';text-align:center;margin-bottom:4px;">'+g.icon+' '+g.label+'</div>'
-          + '<div style="font-size:14px;color:#ffe0c0;text-align:center;">持有 <b style="font-size:22px;color:#fff;">'+_have+'</b> 張</div>'
-          + _reasonHtml
-          + _gmBtnHtml
-          + '</div>';
-      }).filter(Boolean).join('');
-      if(_gmCards){
-        _gmSection = '<div style="margin-top:18px;padding-top:16px;border-top:2px solid rgba(255,200,120,0.55);">'
-          + '<div style="font-size:clamp(16px,2vw,20px);font-weight:900;color:#ffcf6a;text-align:center;letter-spacing:1px;margin-bottom:4px;text-shadow:0 0 10px rgba(255,180,80,0.5);">🎁 老師發放的召喚卷</div>'
-          + '<div style="font-size:12px;color:#e6c8a0;text-align:center;line-height:1.5;margin-bottom:10px;">這些是老師親自發放的獎勵召喚卷(與你自己合成的分開;使用效果相同)</div>'
-          + '<div style="display:flex;gap:12px;flex-wrap:wrap;">'+_gmCards+'</div>'
-          + '</div>';
-      }
-    }catch(_egm){ _gmSection = ''; }
+        return _stkCell({ itemId: g.id, icon: g.icon, label: g.label.replace('GM獎勵·', '') + '卷', accent: g.accent, qty: '×' + _have, info: _gmInfo, tip: _gmTip, btn: _gmBtnHtml, off: false, kind: 'gm' });
+      }).filter(Boolean);
+    }catch(_egm){ _gmCells = []; }
+
+    /* ── 排列:有持有的在前、0 張的變灰排後面,靈魂碎片合成固定最後 ── */
+    const _base = [
+      _card('SSR', 'SSR 英雄召喚卷', '🌈', '#ff8ad9', _ssrCnt, _ssrLeft, false, 0, 'summon_ticket_ssr'),
+      _card('SR',  'SR 英雄召喚卷',  '⭐', '#ffd33b', _srCnt,  _srLeft,  false, 0, 'summon_ticket_sr'),
+      _card('SSR', 'SSR 自選召喚卷', '🌟', '#ffb347', _ssrPickCnt, _ssrPickLeft, true, _ssrPickStar, 'summon_ticket_ssr_pick'),
+      _card('SR',  'SR 自選召喚卷',  '✨', '#7fe0ff', _srPickCnt,  _srPickLeft,  true, _srPickStar, 'summon_ticket_sr_pick'),
+      _card('UR',  'UR 自選召喚卷',  '👑', '#ff5e9c', _urPickCnt,  _urPickLeft,  true, _urPickStar, 'summon_ticket_ur_pick'),
+      _treaCard('隨機至寶召喚卷', '💎', '#7fc8ff', _treaRandCnt, _treaRandLeft, false, 'summon_ticket_treasure'),
+      _treaCard('自選至寶召喚卷', '💠', '#66e6ff', _treaPickCnt, _treaPickLeft, true, 'summon_ticket_treasure_pick')
+    ];
+    const _cellsHtml = _base.filter(function(c){ return c.have > 0; }).map(function(c){ return c.html; })
+      .concat(_gmCells)
+      .concat(_base.filter(function(c){ return !(c.have > 0); }).map(function(c){ return c.html; }))
+      .concat([
+        _synthCard('ssr','🔮 SSR 靈魂碎片','SSR 自選卷','#aa66ff', _ssrShardCnt, _ssrShardNeed).html,
+        _synthCard('sr', '💧 SR 靈魂碎片', 'SR 自選卷', '#66bbff', _srShardCnt,  _srShardNeed).html
+      ]).join('');
+
+    if(!document.getElementById('lxps-stk-css')){
+      const _st = document.createElement('style');
+      _st.id = 'lxps-stk-css';
+      _st.textContent = ''
+        + '#_summon-ticket-modal{--u:1;--cols:4;--bmin:44px}'
+        + '#_summon-ticket-modal .stk-box{box-sizing:border-box;width:min(1240px,calc(100vw - 12px));max-height:calc(100vh - 12px);overflow:hidden;display:flex;flex-direction:column;'
+        +   'background:linear-gradient(160deg,#1a1040,#0c0826);border:3px solid rgba(255,180,120,.7);border-radius:calc(var(--u)*18px);'
+        +   'padding:calc(var(--u)*10px) calc(var(--u)*14px) calc(var(--u)*12px);box-shadow:0 0 50px rgba(255,160,90,.35);color:#e8e0ff;font-size:calc(var(--u)*15px)}'
+        + '#_summon-ticket-modal .stk-top{flex:none;display:flex;align-items:center;gap:calc(var(--u)*12px);margin-bottom:calc(var(--u)*8px)}'
+        + '#_summon-ticket-modal .stk-t{flex:none;font-size:calc(var(--u)*26px);font-weight:900;color:#ffd9a0;letter-spacing:2px;white-space:nowrap;text-shadow:0 0 16px rgba(255,180,100,.5)}'
+        + '#_summon-ticket-modal .stk-lg{flex:1;min-width:0;font-size:calc(var(--u)*12.5px);color:#bbaadd;line-height:1.35}'
+        + '#_summon-ticket-modal .stk-lg b{color:#ffd9a0}'
+        + '#_summon-ticket-modal .stk-x{flex:none;height:max(var(--bmin),calc(var(--u)*46px));padding:0 calc(var(--u)*22px);font-size:calc(var(--u)*17px);font-weight:800;'
+        +   'background:rgba(40,30,70,.85);border:2px solid rgba(180,140,255,.6);color:#cfc4ff;border-radius:10px;cursor:pointer;font-family:inherit;letter-spacing:2px;white-space:nowrap}'
+        + '#_summon-ticket-modal .stk-g{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:calc(var(--u)*8px)}'
+        + '#_summon-ticket-modal .stk-c{min-width:0;display:flex;flex-direction:column;background:rgba(0,0,20,.5);border:2px solid var(--ac);border-radius:calc(var(--u)*12px);'
+        +   'padding:calc(var(--u)*7px) calc(var(--u)*9px) calc(var(--u)*8px);box-shadow:inset 0 0 calc(var(--u)*14px) rgba(0,0,0,.35)}'
+        + '#_summon-ticket-modal .stk-c.k-t{background:rgba(0,14,32,.55)}'
+        + '#_summon-ticket-modal .stk-c.k-gm{background:rgba(48,26,0,.55);border-style:dashed}'
+        + '#_summon-ticket-modal .stk-c.k-s{background:rgba(26,6,44,.55)}'
+        + '#_summon-ticket-modal .stk-c.stk-off{opacity:.42;filter:grayscale(.9)}'
+        + '#_summon-ticket-modal .stk-h{display:flex;align-items:center;gap:calc(var(--u)*6px)}'
+        + '#_summon-ticket-modal .stk-ic{flex:none;font-size:calc(var(--u)*30px);line-height:1;width:1em;height:1em;display:flex;align-items:center;justify-content:center}'
+        + '#_summon-ticket-modal .stk-n{flex:1;min-width:0;font-weight:900;color:var(--ac);font-size:calc(var(--u)*15px);line-height:1.2;white-space:nowrap;text-align:left}'
+        + '#_summon-ticket-modal .stk-gm{font-style:normal;display:inline-block;font-size:.74em;background:#ffcf6a;color:#3a1c00;border-radius:6px;padding:0 .3em;margin-right:.25em;vertical-align:.1em;white-space:nowrap}'
+        + '#_summon-ticket-modal .stk-q{flex:none;font-size:calc(var(--u)*26px);font-weight:900;color:#fff;line-height:1;text-shadow:0 0 8px var(--ac)}'
+        + '#_summon-ticket-modal .stk-q small{font-size:.55em;color:#ccc;text-shadow:none}'
+        + '#_summon-ticket-modal .stk-i{font-size:calc(var(--u)*12px);color:#aabbcc;line-height:1.3;margin:calc(var(--u)*4px) 0 calc(var(--u)*5px);height:2.6em;text-align:left;'
+        +   'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}'
+        + '#_summon-ticket-modal .stk-i b{color:var(--ac)}'
+        + '#_summon-ticket-modal .stk-wish{color:#ffe066;font-weight:900}'
+        + '#_summon-ticket-modal .stk-lock{color:#e6c8a0}'
+        + '#_summon-ticket-modal .stk-b{display:block;width:100%;margin-top:auto;min-height:max(var(--bmin),calc(var(--u)*46px));padding:2px 4px;font-size:calc(var(--u)*16px);font-weight:900;line-height:1.15;cursor:pointer;'
+        +   'border:none;border-radius:calc(var(--u)*10px);font-family:inherit;letter-spacing:1px;color:#2a1500;background:linear-gradient(135deg,var(--ac),rgba(255,210,90,.9));box-shadow:0 0 calc(var(--u)*12px) rgba(255,190,110,.35)}'
+        + '#_summon-ticket-modal .stk-b.stk-blue{color:#06243a;background:linear-gradient(135deg,var(--ac),rgba(120,220,255,.9))}'
+        + '#_summon-ticket-modal .stk-b.stk-gray{background:rgba(80,80,90,.85);border:2px solid #888;color:#ddd;box-shadow:none}'
+        + '#_summon-ticket-modal .stk-b.stk-purple{color:#1a0c2e}'
+        + '#_summon-ticket-modal.stk-compact .stk-lg,#_summon-ticket-modal.stk-compact .stk-i{display:none}'
+        + '#_summon-ticket-modal.stk-compact .stk-c{flex-direction:row;align-items:center;gap:calc(var(--u)*7px);padding:calc(var(--u)*6px) calc(var(--u)*7px)}'
+        + '#_summon-ticket-modal.stk-compact .stk-h{flex:none;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*3px)}'
+        + '#_summon-ticket-modal.stk-compact .stk-q{font-size:calc(var(--u)*24px)}'
+        + '#_summon-ticket-modal.stk-compact .stk-b{flex:1;min-width:0;margin-top:0;font-size:calc(var(--u)*15px);letter-spacing:0}'
+        + '#_summon-ticket-modal .stk-sn,#_summon-ticket-modal.stk-compact .stk-ln,#_summon-ticket-modal.stk-compact .stk-ic{display:none}'
+        + '#_summon-ticket-modal.stk-compact .stk-x{margin-left:auto}'
+        + '#_summon-ticket-modal.stk-compact .stk-sn{display:inline}'
+        + '#_summon-ticket-modal .stk-b.stk-dis{background:rgba(80,80,90,.5);border:2px solid #666;color:#aaa;cursor:not-allowed;box-shadow:none}';
+      document.head.appendChild(_st);
+    }
 
     const _modal = document.createElement('div');
     _modal.id = '_summon-ticket-modal';
+    _modal.setAttribute('data-lxps-no-pczoom', '1');   /* 字級由 _stkFit 依畫面自己算(電腦放大模組不要再放大,否則會超出畫面) */
     _modal.style.cssText = 'position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;'
-      + 'background:rgba(5,2,20,0.82);backdrop-filter:blur(5px);padding:20px;'
+      + 'background:rgba(5,2,20,0.82);backdrop-filter:blur(5px);padding:6px;box-sizing:border-box;'
       + "font-family:'M PLUS Rounded 1c','Nunito',sans-serif;";
     _modal.innerHTML =
-      '<div style="background:linear-gradient(160deg,#1a1040,#0c0826);border:3px solid rgba(255,180,120,0.7);'
-        + 'border-radius:20px;padding:26px 28px;max-width:min(720px,94vw);max-height:90vh;overflow-y:auto;box-shadow:0 0 50px rgba(255,160,90,0.35);">'
-        + '<div style="font-size:clamp(24px,3vw,32px);font-weight:900;color:#ffd9a0;text-align:center;'
-          + 'letter-spacing:3px;margin-bottom:6px;text-shadow:0 0 16px rgba(255,180,100,0.5);">🎟 使用召喚卷</div>'
-        + '<div style="font-size:13px;color:#bbaadd;text-align:center;line-height:1.6;margin-bottom:14px;">'
-          + '<b style="color:#ffd9a0;">隨機券</b>:必得一個隨機「尚未擁有」的對應內容(英雄全收錄時,改成隨機換一顆命星)。<br>'
-          + '<b style="color:#ffe066;">自選券</b>:可從尚未擁有的對應內容中,<b>親自挑選一個</b>!</div>'
-        + '<div style="font-size:clamp(15px,1.8vw,18px);font-weight:900;color:#ffcf9a;text-align:center;letter-spacing:1px;margin-bottom:8px;">🦸 英雄召喚卷</div>'
-        + '<div style="display:flex;gap:14px;flex-wrap:wrap;">'
-          + _card('SSR', 'SSR 英雄召喚卷', '🌈', '#ff8ad9', _ssrCnt, _ssrLeft, false)
-          + _card('SR',  'SR 英雄召喚卷',  '⭐', '#ffd33b', _srCnt,  _srLeft,  false)
-          + _card('SSR', 'SSR 自選召喚卷', '🌟', '#ffb347', _ssrPickCnt, _ssrPickLeft, true, _ssrPickStar)
-          + _card('SR',  'SR 自選召喚卷',  '✨', '#7fe0ff', _srPickCnt,  _srPickLeft,  true, _srPickStar)
-          + _card('UR',  'UR 自選召喚卷',  '👑', '#ff5e9c', _urPickCnt,  _urPickLeft,  true, _urPickStar)
+      '<div class="stk-box">'
+        + '<div class="stk-top">'
+          + '<div class="stk-t">🎟 使用召喚卷</div>'
+          + '<div class="stk-lg"><b>隨機卷</b>:必得一個「尚未擁有」的(英雄全收錄時改成隨機換一顆命星)　<b style="color:#ffe066;">自選卷</b>:親自挑選一個!　'
+            + '<b style="color:#ffcf6a;white-space:nowrap;">🎁老師發</b>:老師發的獎勵卷,效果相同　<b style="color:#c9a6ff;">靈魂碎片</b>:打 BOSS 掉落,集滿可合成自選卷</div>'
+          + '<button class="stk-x" onclick="playSfx(\'sfx-cancel\',0.5);(function(){var m=document.getElementById(\'_summon-ticket-modal\');if(m)m.remove();})()">關閉</button>'
         + '</div>'
-        // ★ v3.15.64 — 至寶召喚卷分組(與英雄券同面板對齊;後端沿用既有至寶券系統)
-        + '<div style="font-size:clamp(15px,1.8vw,18px);font-weight:900;color:#aee0ff;text-align:center;letter-spacing:1px;margin:18px 0 4px;">💎 至寶召喚卷</div>'
-        + '<div style="font-size:12px;color:#aac8e0;text-align:center;line-height:1.55;margin-bottom:8px;">隨機券必得隨機「尚未擁有」的台灣至寶;自選券可從全部至寶(台灣、寶島二部曲、龍王、中國古代)中親自挑一件</div>'
-        + '<div style="display:flex;gap:14px;flex-wrap:wrap;">'
-          + _treaCard('隨機至寶召喚卷', '💎', '#7fc8ff', _treaRandCnt, _treaRandLeft, false)
-          + _treaCard('自選至寶召喚卷', '💠', '#66e6ff', _treaPickCnt, _treaPickLeft, true)
-        + '</div>'
-        + _gmSection
-        + '<div style="margin-top:18px;padding-top:16px;border-top:2px dashed rgba(180,140,255,0.35);">'
-          + '<div style="font-size:clamp(18px,2.2vw,22px);font-weight:900;color:#c9a6ff;text-align:center;letter-spacing:2px;margin-bottom:4px;">🔨 靈魂碎片合成</div>'
-          + '<div style="font-size:12px;color:#aabbcc;text-align:center;line-height:1.6;margin-bottom:12px;">打 BOSS 機率解鎖關「沒解鎖」時會掉落「靈魂碎片」,集滿即可在此合成「自選召喚卷」!</div>'
-          + '<div style="display:flex;gap:14px;flex-wrap:wrap;">'
-            + _synthCard('ssr','🔮 SSR 靈魂碎片','🌟 SSR 自選召喚卷','#aa66ff', _ssrShardCnt, _ssrShardNeed)
-            + _synthCard('sr', '💧 SR 靈魂碎片', '✨ SR 自選召喚卷', '#66bbff', _srShardCnt,  _srShardNeed)
-          + '</div>'
-        + '</div>'
-        + '<div style="text-align:center;margin-top:20px;">'
-          + '<button onclick="playSfx(\'sfx-cancel\',0.5);(function(){var m=document.getElementById(\'_summon-ticket-modal\');if(m)m.remove();})()" '
-          + 'style="padding:10px 32px;font-size:17px;font-weight:800;background:rgba(40,30,70,0.85);'
-          + 'border:2px solid rgba(180,140,255,0.6);color:#cfc4ff;border-radius:10px;cursor:pointer;'
-          + 'font-family:inherit;letter-spacing:2px;">關閉</button>'
-        + '</div>'
+        + '<div class="stk-g">' + _cellsHtml + '</div>'
       + '</div>';
     document.body.appendChild(_modal);
+    try{ window._stkFit(_modal); }catch(_){}
+    setTimeout(function(){ try{ window._stkFit(_modal); }catch(_){} }, 350);   /* 字型/圖示載入後再算一次 */
+    const _rf = function(){ if(!document.body.contains(_modal)){ window.removeEventListener('resize', _rf); return; } try{ window._stkFit(_modal); }catch(_){} };
+    window.addEventListener('resize', _rf);
     _modal.onclick = function(ev){ if(ev.target === _modal) _modal.remove(); };
   }catch(e){ console.warn('[召喚卷面板]', e); }
 }
+/* ★ 12-15 使用召喚卷視窗:自動算欄數＋字級,讓全部卡片不用捲動就看得到。
+   試 3～7 欄,每種欄數用二分法找「放得下」的最大字級倍率 --u,選字最大的那種(一樣大就選欄數少的,卡片比較寬)。
+   放得下=視窗內容高 ≤ 可視高,而且每張卡/名稱沒有橫向被擠出。按鈕最小高度一律 44px(iPad/手機觸控下限)。 */
+window._stkFit = function(m, _compact){
+  m = m || document.getElementById('_summon-ticket-modal');
+  if(!m) return;
+  if(!_compact) m.classList.remove('stk-compact');   /* 每次先用完整版算(畫面變大時會自動放回說明) */
+  var box = m.querySelector('.stk-box'), g = m.querySelector('.stk-g');
+  if(!box || !g) return;
+  var n = g.children.length || 1, W = window.innerWidth || 1024, H = window.innerHeight || 768;
+  var cells = g.children, names = g.querySelectorAll('.stk-n');
+  var fits = function(){
+    if(box.scrollHeight > box.clientHeight + 1) return false;
+    if(box.scrollWidth > box.clientWidth + 1) return false;
+    for(var i = 0; i < cells.length; i++){ if(cells[i].scrollWidth > cells[i].clientWidth + 1) return false; }
+    for(var j = 0; j < names.length; j++){ if(names[j].scrollWidth > names[j].clientWidth + 1) return false; }   /* 名稱不可擠進數量 */
+    return true;
+  };
+  var uMax = Math.min(1.6, Math.max(0.6, W / 800));
+  var best = null, tries = [];
+  for(var cols = 3; cols <= 7; cols++){
+    if(cols > n && cols > 3) break;
+    m.style.setProperty('--cols', String(cols));
+    var lo = 0.4, hi = uMax, ok = 0;
+    m.style.setProperty('--u', String(hi));
+    if(fits()) ok = hi;
+    else {
+      for(var k = 0; k < 9; k++){
+        var mid = (lo + hi) / 2;
+        m.style.setProperty('--u', mid.toFixed(3));
+        if(fits()){ ok = mid; lo = mid; } else hi = mid;
+      }
+    }
+    tries.push(cols + ':' + ok.toFixed(2));
+    if(!best || ok > best.u + 0.02) best = { u: ok, cols: cols };
+  }
+  if(!best || best.u <= 0) best = { u: 0.4, cols: Math.min(7, Math.max(3, Math.ceil(Math.sqrt(n * 2)))) };
+  /* 說明字(12×u)小到看不清(<10.5px,多半是手機橫放)⇒ 改精簡卡:收起上方說明與每張卡的說明行,只留圖示＋名稱＋數量＋按鈕,再算一次。
+     收起的說明仍在卡片 title(滑過/長按可看);鎖住的卷按鈕本身寫「暫時不能用」。 */
+  if(!_compact && best.u * 12 < 10.5){
+    m.classList.add('stk-compact');
+    return window._stkFit(m, true);
+  }
+  m.style.setProperty('--cols', String(best.cols));
+  m.style.setProperty('--u', best.u.toFixed(3));
+  m.setAttribute('data-stk-fit', tries.join(' '));   /* 量測紀錄(除錯用):欄數:字級倍率 */
+  /* 真的放不下(極小螢幕):留可捲當最後保險,不讓卡片被切掉 */
+  box.style.overflowY = fits() ? 'hidden' : 'auto';
+};
 
 // ★ v3.17.6(老師需求 2)— 使用一張「GM 發放召喚卷」:
 //   作法=消耗 1 張 gm_ 卷 → 暫時實體化 1 張對應 base 卷(抑制帳本記錄,不算學生自己合成)→ 呼叫既有 base 卷使用流程。
