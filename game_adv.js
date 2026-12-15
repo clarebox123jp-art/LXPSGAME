@@ -33130,6 +33130,13 @@ function _lxpsFreeLocalStorageQuota(currentUid){
 try{ window._lxpsFreeLocalStorageQuota = _lxpsFreeLocalStorageQuota; }catch(_){}   // ★ v5.704.0 S2 給 index.html 本機儲存外層在空間滿時呼叫
 
 async function gameCloudSave() {
+  /* ★ 12-15 幽靈卷根治(甲):召喚卷「發英雄 → 扣券」這一小段同步流程中途被呼叫的整份存檔(例如第一次拿到 UR 觸發獎章 → 知識幣 → 存檔),
+     舊碼會當場拍下「英雄有了、券還沒扣」的半套狀態,而整份存檔要先讀雲端再寫(多一趟網路),
+     結果比「英雄＋扣券」那一筆即時寫入更晚落地 ⇒ 把券蓋回來(主檔與 live 槽一起蓋,載入時已用編號也合併不回來)。
+     現在這一段期間的存檔一律延到這段做完(下一個 tick)才拍,拍到的一定是扣完券的狀態。 */
+  if(window._lxpsSaveDeferTk && (Date.now() - window._lxpsSaveDeferTk) < 5000){   /* 值是開始時間;萬一沒被收掉,5 秒後自動失效,不會一直延 */
+    return new Promise(function(res){ setTimeout(function(){ try{ Promise.resolve(gameCloudSave()).then(res, function(){ res(false); }); }catch(_){ res(false); } }, 30); });
+  }
   // ★ v5.369.0 已讓出給別的分頁(index.html _lxpsMediaGuard.yieldHere)⇒ 這裡的進度是舊的,一律不存(避免蓋掉新分頁的進度)
   if(window._lxpsTabYielded) return false;
   // ★ v5.726.0 乙 這一頁的登入帳號換了(記憶體還是上一位的)⇒ 一律不存,等整頁重新載入
@@ -45468,9 +45475,53 @@ function openSummonOverlay(){
   try{ bgmFadeTo('bgm-summon', 400); }catch(e){ try{ bgmPlay('bgm-summon'); }catch(_){} }
 }
 
+/* ══ ★ 12-15 老師「不少學生在 iPad 上用 UR 召喚卷召喚時閃退跳出遊戲」══
+   iPad 閃退(整頁被系統殺掉重新載入)= 記憶體爆掉。召喚卷演出期間,畫面被開場星星層/全畫面「獲得角色」整個蓋住,
+   但底下的召喚星空還在跑:1280×720 背景影片持續解碼(與爆發影片同時 = 兩支影片一起解碼)、60 顆閃爍星星、
+   每 0.45 秒新生的螢火蟲、流星與漣漪。這些學生根本看不到,卻和演出搶同一份記憶體。
+   _lxpsSumBgHold(key, on):演出開始時「借走」背景(停影片並釋放解碼器、停螢火蟲),全部演出結束才還原。
+   用 key 記誰在借(召喚卷儀式 'tk'、全畫面獲得角色 'hg'),全部還完才恢復;離開召喚頁一律清空、不恢復。
+   畫面差異:被蓋住的時候沒有差;結果頁背景會短暫是靜態星空圖(與流暢模式相同),按確認後影片淡入。 */
+window._lxpsSumBgHolds = window._lxpsSumBgHolds || {};
+window._lxpsSumBgHold = function(key, on){
+  try{
+    var H = window._lxpsSumBgHolds;
+    if(on) H[key] = Date.now(); else delete H[key];
+    var any = Object.keys(H).length > 0;
+    var v = document.getElementById('summon-bg-video');
+    if(any){
+      if(window._lxpsSumBgHeld) return;
+      window._lxpsSumBgHeld = true;
+      try{ _stopSummonFireflies(); }catch(_){}
+      if(v && v.getAttribute('src')){
+        try{ v.pause(); }catch(_){}
+        try{ v.style.opacity = '0'; v.removeAttribute('src'); v.load(); }catch(_){}   /* 釋放解碼器與畫面緩衝(只 pause 不會放掉) */
+        try{ if(window._lxpsBgVidOn) window._lxpsBgVidOn['summon-bg-video'] = false; }catch(_){}
+        window._lxpsSumBgVidWas = true;
+      }
+      /* 保險:演出意外卡住、沒人還 ⇒ 90 秒後自動還原(只影響背景,不影響召喚結果) */
+      try{ clearTimeout(window._lxpsSumBgHoldT); }catch(_){}
+      window._lxpsSumBgHoldT = setTimeout(function(){ try{ window._lxpsSumBgHolds = {}; window._lxpsSumBgHold('_', false); }catch(_){} }, 90000);
+      return;
+    }
+    if(!window._lxpsSumBgHeld) return;
+    window._lxpsSumBgHeld = false;
+    try{ clearTimeout(window._lxpsSumBgHoldT); }catch(_){}
+    var so = document.getElementById('summon-overlay');
+    var open = !!(so && so.style.display !== 'none' && so.style.display !== '');
+    var was = !!window._lxpsSumBgVidWas; window._lxpsSumBgVidWas = false;
+    if(!open) return;
+    try{ _startSummonFireflies(); }catch(_){}
+    var lite = false; try{ lite = !!(window._lxpsLiteOn && window._lxpsLiteOn()); }catch(_){}
+    if(was && !lite){ try{ if(window._lxpsActivateBgVideo) window._lxpsActivateBgVideo('summon-bg-video'); }catch(_){} }
+  }catch(_){}
+};
+
 function closeSummonOverlay(){
   const ov = document.getElementById('summon-overlay');
   if(ov) ov.style.display = 'none';
+  /* ★ 12-15 離開召喚頁:演出借走的背景一律清空(不恢復,下次進來 openSummonOverlay 會重新載入) */
+  try{ window._lxpsSumBgHolds = {}; window._lxpsSumBgHeld = false; window._lxpsSumBgVidWas = false; clearTimeout(window._lxpsSumBgHoldT); }catch(_){}
   _stopSummonFireflies();
   // ★ v1.0.20260501.4720 — 關閉時停止倒數計時(節省資源)
   try{ if(typeof _stopSummonBtnTimer === 'function') _stopSummonBtnTimer(); }catch(_){}
@@ -47334,6 +47385,7 @@ async function _useSummonTicket(tier){
       // 因此「抽到的英雄」即使本次雲端保存失敗也不會遺失;扣券與解鎖在同一個 _buildSafeData blob 原子保存。
       try{ window._lxpsTicketPreTag(_ticketId); }catch(_){}   /* ★ 12-15 解鎖紀錄記「這次用的券號」 */
       var _deferR = false, _defR = null;   /* ★ 12-15 英雄即時寫入延後,扣完券後同一次寫入(同自選卷) */
+      window._lxpsSaveDeferTk = Date.now();   /* ★ 12-15 幽靈卷根治(甲),同自選卷 */
       try{ _deferR = window._lxpsHeroDeferBegin(_picked); }catch(_){ _deferR = false; }
       try{
         if(typeof advSaveUnlockedHero === 'function'){
@@ -47343,6 +47395,7 @@ async function _useSummonTicket(tier){
       var _gotRnd = false;
       try{ _gotRnd = (typeof advGetUnlockedHeroes === 'function') && advGetUnlockedHeroes().indexOf(_picked) >= 0; }catch(_eChk2){ _gotRnd = false; }
       if(!_gotRnd){
+        window._lxpsSaveDeferTk = 0;
         try{ window._lxpsTicketPreTagClear(); }catch(_){}
         window._summonTicketUsing = false;
         try{ _lxpsSummonTxnClear(); }catch(_eTx1){}   /* ★ v5.227.0 沒發成功 ⇒ 整筆作廢,券完好,不必也不可以補扣 */
@@ -47362,20 +47415,22 @@ async function _useSummonTicket(tier){
       //   補一道即時落地（含重試 2 次），與自選券同口徑；_progressLoaded 未就緒時自動略過。
       /* ★ 12-15 有延後的英雄寫入 ⇒ 英雄＋解鎖紀錄＋扣完的背包＋券實例同一次寫入;沒有才走原本的背包即時落地 */
       if(_deferR){
-        try{ window._lxpsCloudInstantUnlock(window._lxpsHeroTicketPatch(_picked, _defR && _defR.entry), '隨機召喚卷英雄+扣券:' + _picked, function(){ window._lxpsSummonTxnClearIf(_txR && _txR.ts); }); }
+        try{ window._lxpsCloudInstantUnlock(window._lxpsHeroTicketPatch(_picked, _defR && _defR.entry), '隨機召喚卷英雄+扣券:' + _picked); }   /* ★ 12-15(乙)即時寫入成功不收帳,見自選卷 */
         catch(_eHT){ try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('隨機召喚卷:' + _ticketId); }catch(_){} }
       } else {
         try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('隨機召喚卷:' + _ticketId); }catch(_eIbp){}
       }
+      window._lxpsSaveDeferTk = 0;   /* ★ 12-15(甲)這段做完 */
       try{ _lxpsSummonTxnStage('charged'); }catch(_eTx3){}   /* ★ v5.227.0 兩件事本機都做完了;雲端若只落地一半,下次開機由 _lxpsSummonTxnRecover 補齊 */
       /* ★ v5.677.0 整份存檔寫成功(英雄+扣券一起在雲端)⇒ 對帳帳本收掉,不留著讓之後的替換/重整誤補 */
-      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(!_deferR && ok !== false && _o && _o.hero === _picked && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15 走同車寫入時只認那一筆的雲端確認(整份存檔回 true 不代表主檔真的寫到) */
+      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === _picked && _o.stage === 'charged' && (!_txR || _o.ts === _txR.ts)) _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15 走同車寫入時只認那一筆的雲端確認(整份存檔回 true 不代表主檔真的寫到) */
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       // 關面板 + 用召喚開場動畫呈現抽到的英雄(沿用單抽特效層)
       const _m = document.getElementById('_summon-ticket-modal'); if(_m) _m.remove();
       _showSummonTicketResult(tier, _picked);
       if(_wishH && _picked === _wishH){ setTimeout(function(){ try{ _showInGameToast('🌠 願望實現!「' + _wishH + '」來了!(本週 ' + tier + ' 願望已用掉,下週一早上 8:00 重置)', '#ffe066', 4200); }catch(_){} }, 2600); }
     } finally {
+      window._lxpsSaveDeferTk = 0;
       window._summonTicketUsing = false;
     }
   }catch(e){
@@ -47732,6 +47787,7 @@ async function _useSummonTicketPick(tier, heroName){
       var _txP = null; try{ _txP = _lxpsSummonTxnBegin(tier, heroName, _ticketId); }catch(_eTxP0){}
       try{ window._lxpsTicketPreTag(_ticketId); }catch(_){}   /* ★ 12-15 解鎖紀錄記「這次用的券號」 */
       var _deferOn = false;   /* ★ 12-15 英雄即時寫入延後,下面與扣券合成同一次寫入 */
+      window._lxpsSaveDeferTk = Date.now();   /* ★ 12-15 幽靈卷根治(甲):發英雄→扣券→即時寫入這段期間的整份存檔延到做完才拍(見 gameCloudSave 開頭) */
       try{ _deferOn = window._lxpsHeroDeferBegin(heroName); }catch(_){ _deferOn = false; }
       try{
         if(typeof advSaveUnlockedHero === 'function'){
@@ -47742,6 +47798,7 @@ async function _useSummonTicketPick(tier, heroName){
       var _gotIt = false;
       try{ _gotIt = (typeof advGetUnlockedHeroes === 'function') && advGetUnlockedHeroes().indexOf(heroName) >= 0; }catch(_eChk){ _gotIt = false; }
       if(!_gotIt){
+        window._lxpsSaveDeferTk = 0;
         window._summonTicketUsing = false;
         try{ clearTimeout(window._summonTicketUsingT); }catch(_){}
         try{ window._lxpsTicketPreTagClear(); }catch(_){}
@@ -47790,17 +47847,20 @@ async function _useSummonTicketPick(tier, heroName){
               console.warn('[自選券] _progressLoaded 未就緒，本次只即時寫英雄、扣券交 gameCloudSave 補');
             }
           }catch(_eBagPick){ console.warn('[自選券 扣券併入原子寫] 失敗，改交 gameCloudSave 補', _eBagPick); }
-          var _pickFull = !!_pickPatch.playerBackpack_s;   /* ★ 12-15 有帶扣完的背包才算「同一筆全到」 */
-          window._lxpsCloudInstantUnlock(_pickPatch, '自選券英雄+扣券:' + heroName, function(){ if(_pickFull) window._lxpsSummonTxnClearIf(_txP && _txP.ts); });
+          /* ★ 12-15 幽靈卷根治(乙):即時寫入成功「不」收交易帳 —— 在它之前已經出發、還在路上的整份存檔(先讀雲端再寫)
+             可能比它晚落地、把扣券蓋回去;交易帳要留到下面「扣完券之後才拍」的整份存檔成功才收,中途閃退下次開機照樣補扣。 */
+          window._lxpsCloudInstantUnlock(_pickPatch, '自選券英雄+扣券:' + heroName);
         }
       }catch(_eInstPick){ console.warn('[自選券無條件權威寫 v3.16.93 / v5.91.0]', _eInstPick); }
+      window._lxpsSaveDeferTk = 0;   /* ★ 12-15(甲)這段做完,存檔恢復正常 */
       try{ _lxpsSummonTxnStage('charged'); }catch(_eTxP3){}   /* ★ v5.227.0 本機兩件事都做完;雲端若只落地一半,下次開機由 _lxpsSummonTxnRecover 補齊 */
       /* ★ v5.677.0 整份存檔寫成功 ⇒ 對帳帳本收掉(同上) */
-      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(!_deferOn && ok !== false && _o && _o.hero === heroName && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15 同上 */
+      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === heroName && _o.stage === 'charged' && (!_txP || _o.ts === _txP.ts)) _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15(乙)扣完券之後拍的整份存檔成功 ⇒ 才收交易帳 */
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       const _m = document.getElementById('_summon-ticket-pick-modal'); if(_m) _m.remove();
       _showSummonTicketResult(tier, heroName);
     } finally {
+      window._lxpsSaveDeferTk = 0;   /* ★ 12-15(甲)保險:任何中途例外也一定收掉 */
       window._summonTicketUsing = false;
       try{ clearTimeout(window._summonTicketUsingT); }catch(_){}
     }
@@ -47916,6 +47976,7 @@ window._lxpsSummonTxnRecover = function(){
 
     /* ── 情況 A:英雄沒到手 ── */
     var _defRc = null, _needPersist = false;   /* ★ 12-15 補發英雄＋補扣券也走同一次寫入 */
+    window._lxpsSaveDeferTk = Date.now();   /* ★ 12-15 幽靈卷根治(甲):補發→補扣→即時寫入這段期間的整份存檔延到做完才拍 */
     if(!owned){
       if(o.stage === 'charged' || o.stage === 'granted'){
         /* 本機扣過券(或已驗證到手),但雲端只落地了扣券那一半 ⇒ 英雄要補發,否則學生是「券白扣」 */
@@ -47927,6 +47988,7 @@ window._lxpsSummonTxnRecover = function(){
         if(owned) fixed.push('補發了 ' + o.hero);
       }else{
         /* stage='begin' 且沒到手 ⇒ 整筆根本沒開始,券完好無損,什麼都不必補 */
+        window._lxpsSaveDeferTk = 0;
         _lxpsSummonTxnClear();
         try{ _showInGameToast('上次的召喚沒有完成,你的召喚卷還在背包裡,可以再試一次 🎫', '#ffd166', 6000); }catch(_){}
         return;
@@ -47960,14 +48022,16 @@ window._lxpsSummonTxnRecover = function(){
     /* 補過了 ⇒ 帳改標成「這一頁的」,這一頁再跑對帳(開機輪詢＋其他呼叫)就不會把它當成沒事收掉 */
     if(fixed.length){ try{ o.pg = window._lxpsPageSid; _lxpsSummonTxnWrite(o); }catch(_){} }
     try{
-      if(_defRc && owned){ window._lxpsCloudInstantUnlock(window._lxpsHeroTicketPatch(o.hero, _defRc.entry), '召喚對帳(英雄+扣券):' + o.hero, _clr); _sent = true; }
-      else if(_needPersist && typeof window._lxpsInstantBackpackPersist === 'function'){ window._lxpsInstantBackpackPersist('召喚對帳補扣:' + o.ticketId, _clr); _sent = true; }
+      /* ★ 12-15 幽靈卷根治(乙):即時寫入成功不收帳,等下面扣完之後才拍的整份存檔成功才收(理由同 _useSummonTicketPick) */
+      if(_defRc && owned){ window._lxpsCloudInstantUnlock(window._lxpsHeroTicketPatch(o.hero, _defRc.entry), '召喚對帳(英雄+扣券):' + o.hero); _sent = true; }
+      else if(_needPersist && typeof window._lxpsInstantBackpackPersist === 'function'){ window._lxpsInstantBackpackPersist('召喚對帳補扣:' + o.ticketId); _sent = true; }
     }catch(_eRcW){}
+    window._lxpsSaveDeferTk = 0;
 
     /* 沒有任何一項需要修 ⇒ 上次其實是正常完成的(只是帳本沒被清掉),安靜收工,不要對學生講話。
        ⚠ 這很重要:每次開機都彈一句「已經幫你補完了」會讓學生以為遊戲壞掉。 */
     if(!fixed.length || !_sent){ _lxpsSummonTxnClear(); if(!fixed.length) return; }
-    try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
+    try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ if(ok !== false) _clr(); }).catch(function(){}); }catch(_){}
 
     /* ── 告訴學生結果:他上次沒看到結果視窗,一定要補講一次「你召喚到誰」 ── */
     if(owned){
@@ -47978,6 +48042,7 @@ window._lxpsSummonTxnRecover = function(){
       try{ console.warn('[召喚對帳 v5.227.0] 已修復', o, fixed); }catch(_){}
     }
   }catch(e){
+    window._lxpsSaveDeferTk = 0;
     try{ console.warn('[召喚對帳 v5.227.0] 例外,保守丟掉這筆帳(不做任何補償)', e); }catch(_){}
     _lxpsSummonTxnClear();
   }
@@ -48495,6 +48560,8 @@ function _showSummonTicketResult(tier, heroName){
       const _results = [{ kind:'rare_hero', heroName: heroName, name: heroName, icon: _icon, qty:1, isRare:true, _rarityTier: tier }];
       // 標記此次為「召喚卷儀式」→ 結果視窗按「確認」關閉後,自動重開召喚卷面板(沿用原連續使用體驗)
       window._summonTicketCeremony = true;
+      /* ★ 12-15 iPad 閃退:儀式期間借走召喚星空背景(影片/螢火蟲),按結果「確認」(_dismissSummonResults)才還 */
+      try{ window._lxpsSumBgHold('tk', true); }catch(_){}
       /* ══ ★ v5.197.0(學生回報「用券後白頻跳出遊戲,也不知道有沒有召喚成功」)══
          【舊碼的洞】`_showSummonResults` 一旦 throw,catch 只寫 console 就結束 ⇒
            **特效層已經蓋滿整個畫面、結果視窗卻永遠沒畫出來** = 學生看到的那片白,只能重開。
@@ -48509,6 +48576,7 @@ function _showSummonTicketResult(tier, heroName){
       var _tkRescue = function(why){
         if(_tkDone) return; _tkDone = true;
         try{ console.warn('[召喚卷·改走純文字結果]', why); }catch(_){}
+        try{ window._lxpsSumBgHold('tk', false); }catch(_){}
         try{ _lxpsSummonTicketFallback(tier, heroName); }catch(_eFb){ try{ _showInGameToast('✅ 已召喚到 ' + heroName + '(已收進英雄圖鑑)', '#66ddaa', 5000); }catch(_){} }
       };
       var _tkWatch = setTimeout(function(){ _tkRescue('逾時:12 秒內沒有出現結果視窗'); }, 12000);
@@ -49797,6 +49865,11 @@ function _lxpsSumNewArrivalsPanels(items){
       '@keyframes lxhgOk{0%,100%{box-shadow:0 0 0 3px var(--a),0 6px 18px rgba(80,40,120,.35)}50%{box-shadow:0 0 0 6px var(--c),0 0 26px var(--a)}}',
       '#lxhg-ov .tip{position:absolute;left:50%;bottom:1.2%;transform:translateX(-50%);font-size:12px;color:rgba(40,30,80,.75);text-shadow:0 0 3px #fff;z-index:7;}',
       '#lxhg-ov.out{animation:lxhgOut .3s ease-in both;}',
+      /* ★ 12-15 iPad UR 召喚卷閃退:全畫面「獲得角色」(底色不透明)蓋住時,底下的召喚星空(星星/螢火蟲/結果長卡的動畫)不再繪製,
+         放掉它們佔的畫面緩衝;關閉淡出(.out)時立刻恢復。用 :has 判斷「這層還在」,這層不見就自動恢復,不會卡成看不見(舊 iOS 不支援 :has ⇒ 照舊,不影響)。 */
+      'body:has(> #lxhg-ov:not(.out)) #summon-overlay{visibility:hidden !important;}',
+      /* ★ 12-15 iPad:UR 全畫面底色的彩虹變色(整片 hue-rotate 濾鏡)只轉一圈(6 秒,剛好蓋過爆發影片),不無限重繪整個螢幕 */
+      '#lxhg-ov.ur.lowfx .bg{animation-iteration-count:1;}',
       '@keyframes lxhgOut{to{opacity:0;transform:scale(1.04)}}',
       /* 點畫面跳過:進場動畫全部瞬間到位 */
       '#lxhg-ov.skip .porIn,#lxhg-ov.skip .ghostIn,#lxhg-ov.skip .lnIn,#lxhg-ov.skip .getIn,#lxhg-ov.skip .stars b.on,#lxhg-ov.skip .sweep,#lxhg-ov.skip .flash{animation-delay:0s !important;animation-duration:.01s !important;}',
@@ -49830,11 +49903,12 @@ function _lxpsSumNewArrivalsPanels(items){
 
   /* ── canvas:旋轉光芒＋上升閃光粒子 ── */
   function fxCanvas(cv, ov, col){
-    var ctx = cv.getContext('2d'), dpr = Math.min(1.5, W.devicePixelRatio || 1), w = 0, h = 0, pts = [], t0 = performance.now(), alive = true, raf = 0;
+    var low = !!W._lxpsIsIOS;   /* ★ 12-15 iPad/iPhone 閃退:畫布解析度 1 倍(粒子本來就是柔光點,看起來一樣)、粒子約少 1/3 */
+    var ctx = cv.getContext('2d'), dpr = low ? 1 : Math.min(1.5, W.devicePixelRatio || 1), w = 0, h = 0, pts = [], t0 = performance.now(), alive = true, raf = 0;
     var small = Math.min(W.innerWidth, W.innerHeight) < 500;
     function size(){ w = ov.clientWidth; h = ov.clientHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size();
-    var N = small ? 34 : 60;
+    var N = small ? 34 : (low ? 42 : 60);
     function mk(burst){
       var cx = w * parseFloat(getComputedStyle(ov).getPropertyValue('--mx')) / 100 || w * 0.27, cy = h * (ov.classList.contains('tall') ? 0.27 : 0.52);
       var a = Math.random() * Math.PI * 2, sp = burst ? (2 + Math.random() * 7) : 0;
@@ -49842,7 +49916,7 @@ function _lxpsSumNewArrivalsPanels(items){
         r: 1.5 + Math.random() * (small ? 3 : 4.5), c: col[(Math.random() * col.length) | 0], life: burst ? 60 + Math.random() * 40 : 1e9, tw: Math.random() * 6 };
     }
     for(var i = 0; i < N; i++) pts.push(mk(false));
-    for(i = 0; i < (small ? 40 : 70); i++) pts.push(mk(true));
+    for(i = 0; i < (small ? 40 : (low ? 48 : 70)); i++) pts.push(mk(true));
     function star(x, y, r){ ctx.beginPath(); ctx.moveTo(x, y - r * 2.2); ctx.quadraticCurveTo(x, y, x + r * 2.2, y); ctx.quadraticCurveTo(x, y, x, y + r * 2.2); ctx.quadraticCurveTo(x, y, x - r * 2.2, y); ctx.quadraticCurveTo(x, y, x, y - r * 2.2); ctx.fill(); }
     function frame(tm){
       if(!alive) return;
@@ -49877,7 +49951,7 @@ function _lxpsSumNewArrivalsPanels(items){
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
-    return function(){ alive = false; try{ cancelAnimationFrame(raf); }catch(_){} };
+    return function(){ alive = false; try{ cancelAnimationFrame(raf); }catch(_){} try{ cv.width = 0; cv.height = 0; }catch(_){} };   /* ★ 12-15 關閉時畫布歸零,立刻放掉緩衝(不等回收) */
   }
 
   function placeGhost(gh, p){
@@ -49924,6 +49998,7 @@ function _lxpsSumNewArrivalsPanels(items){
     try{ var o0 = document.getElementById('lxhg-ov'); if(o0) o0.remove(); }catch(_){}
     var ov = document.createElement('div'); ov.id = 'lxhg-ov';
     if(d.rar === 'UR') ov.className = 'ur';
+    if(W._lxpsIsIOS) ov.classList.add('lowfx');   /* ★ 12-15 iPad 省記憶體版(見 css 的 .lowfx) */
     ov.style.setProperty('--a', c.a); ov.style.setProperty('--b', c.b); ov.style.setProperty('--c', c.c); ov.style.setProperty('--t', c.t);
     ov.style.setProperty('--bg1', c.bg1); ov.style.setProperty('--bg2', c.bg2);
     if(from){ ov.style.setProperty('--fx', from.x + 'px'); ov.style.setProperty('--fy', from.y + 'px'); }
@@ -50074,7 +50149,9 @@ function _lxpsSumNewArrivalsPanels(items){
         setTimeout(function(){ if(vidState !== 'load' && ac) try{ ac.abort(); }catch(_){} }, 4600);
         fetch(bvUrl, ac ? { signal: ac.signal } : undefined).then(function(r){ if(!r || !r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){
           var bu = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
-          try{ if(W._BV_BLOB_CACHE && !W._BV_BLOB_CACHE[bvUrl]){ W._BV_BLOB_CACHE[bvUrl] = bu; if(W._BV_BLOB_ORDER) W._BV_BLOB_ORDER.push(bvUrl); } }catch(_){}
+          try{ if(W._BV_BLOB_CACHE && !W._BV_BLOB_CACHE[bvUrl]){ W._BV_BLOB_CACHE[bvUrl] = bu; if(W._BV_BLOB_ORDER){ W._BV_BLOB_ORDER.push(bvUrl);
+            /* ★ 12-15 這條路舊碼放進快取後沒有照上限淘汰 ⇒ 連續召喚時影片 blob 只增不減;補上與 _bvPrefetchBlob 同一套上限(正在播的這支不淘汰) */
+            while(W._BV_BLOB_ORDER.length > (W._BV_BLOB_MAX || 8)){ var _ok = W._BV_BLOB_ORDER.shift(); if(_ok === bvUrl){ W._BV_BLOB_ORDER.push(_ok); if(W._BV_BLOB_ORDER.length <= 1) break; continue; } var _ou = W._BV_BLOB_CACHE[_ok]; if(_ou){ try{ URL.revokeObjectURL(_ou); }catch(_){} } delete W._BV_BLOB_CACHE[_ok]; } } } }catch(_){}
           go(bu);
         }).catch(function(){ if(vidState === 'load') vidEnd(true); });
       } else go(bvUrl);
@@ -50115,8 +50192,10 @@ function _lxpsSumNewArrivalsPanels(items){
       /* ★ v5.613.0 一開場就把這批每位的爆發影片依序先下載(十連抽時後面幾位等前面的看完就已經下載好) */
       try{ if(typeof W._bvPrefetchBlob === 'function') arr.forEach(function(x){ if(!x.noVideo){ var u = hgVideoUrl(x.name); if(u) W._bvPrefetchBlob(u); } }); }catch(_){}
       var i = 0;
+      /* ★ 12-15 iPad 閃退:整批「獲得角色」播放期間借走召喚星空背景(影片解碼器/螢火蟲),全部看完才還 */
+      try{ if(typeof W._lxpsSumBgHold === 'function') W._lxpsSumBgHold('hg', true); }catch(_){}
       var next = function(){
-        if(i >= arr.length){ if(onDone) try{ onDone(); }catch(_){} return; }
+        if(i >= arr.length){ try{ if(typeof W._lxpsSumBgHold === 'function') W._lxpsSumBgHold('hg', false); }catch(_){} if(onDone) try{ onDone(); }catch(_){} return; }
         var k = i++, it = arr[k];
         var go = function(){
           try{ showOne(it, opt.from ? opt.from(k) : null, next); }
@@ -50126,7 +50205,7 @@ function _lxpsSumNewArrivalsPanels(items){
       };
       next();
       return true;
-    }catch(e){ try{ console.warn('[獲得角色全畫面]', e); }catch(_){} return false; }
+    }catch(e){ try{ console.warn('[獲得角色全畫面]', e); }catch(_){} try{ W._lxpsSumBgHold('hg', false); }catch(_){} return false; }
   };
 })();
 /* ★★★ v5.586.0 全畫面「獲得角色」新英雄登場 END ★★★ */
@@ -50339,6 +50418,7 @@ function _dismissSummonResults(){
   const fx = document.getElementById('summon-fx-layer');
   if(fx){ fx.innerHTML = ''; fx.style.display = 'none'; }
   try{ var _sx = document.getElementById('lxsr2-safe-x'); if(_sx) _sx.remove(); }catch(_){}   /* ★ v5.589.0 */
+  try{ window._lxpsSumBgHold('tk', false); }catch(_){}   /* ★ 12-15 召喚卷儀式結束 ⇒ 還原召喚星空背景 */
   // 解鎖按鈕
   const btn1 = document.getElementById('summon-1x-btn');
   const btn10 = document.getElementById('summon-10x-btn');
