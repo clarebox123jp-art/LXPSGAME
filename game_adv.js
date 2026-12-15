@@ -26011,7 +26011,7 @@ window._advHasEventUnlockEvidence = function(name){
 //     「解鎖當下」就落地雲端 → 撐得過共用平板切帳號。失敗自動重試 2 次(間隔 5s),仍敗交既有
 //     reconcile/gameCloudSave/_lxpsInstantPersist 多重兜底。
 // ════════════════════════════════════════════════════════════════════
-window._lxpsCloudInstantUnlock = function(patch, label){
+window._lxpsCloudInstantUnlock = function(patch, label, onOk){   // ★ 12-15 onOk(選用):雲端確認寫入成功才呼叫(召喚交易帳靠它收帳)
   try{
     const _uid = window._gUserId || null;
     const _fns = window._fbFns;
@@ -26030,7 +26030,7 @@ window._lxpsCloudInstantUnlock = function(patch, label){
     const _attempt = function(retry){
       try{
         Promise.resolve(_fns.updateDoc(_ref, patch))
-          .then(function(){ try{ console.log('[_lxpsCloudInstantUnlock] ✅ ' + (label || '') + ' 即時雲端寫入成功'); }catch(_){} })
+          .then(function(){ try{ console.log('[_lxpsCloudInstantUnlock] ✅ ' + (label || '') + ' 即時雲端寫入成功'); }catch(_){} try{ if(typeof onOk === 'function') onOk(); }catch(_eOk){} })
           .catch(function(_e){
             if(retry > 0){ setTimeout(function(){ _attempt(retry - 1); }, 5000); }
             else { try{ console.warn('[_lxpsCloudInstantUnlock] ' + (label || '') + ' 即時寫入最終失敗(交 reconcile/gameCloudSave 補)', _e); }catch(_){} }
@@ -26065,7 +26065,7 @@ window._lxpsCloudInstantUnlock = function(patch, label){
 //   ⚠ updateDoc 對 map 欄位是「整個取代」而非深合併 —— 這正是我們要的（消除已刪子鍵的幻影）。
 //   ⚠ 管理員由 _lxpsCloudInstantUnlock 內部早退，不會寫（GM 自測不重現此 BUG，屬預期）。
 // ════════════════════════════════════════════════════════════════════
-window._lxpsInstantBackpackPersist = function(label){
+window._lxpsInstantBackpackPersist = function(label, onOk){   // ★ 12-15 onOk(選用):同 _lxpsCloudInstantUnlock
   try{
     // 資料未成功載入 → 一律不寫（防把空背包覆蓋上雲）
     if(window._progressLoaded !== true){
@@ -26091,7 +26091,7 @@ window._lxpsInstantBackpackPersist = function(label){
         _patchIbp.ticketData_s = JSON.stringify(_tkSnap);
       }
     }catch(_eTkIbp){ try{ console.warn('[消耗即時落地] 券實例快照失敗，交 gameCloudSave 補', _eTkIbp); }catch(_){} }
-    window._lxpsCloudInstantUnlock(_patchIbp, '消耗即時落地:' + (label || '背包'));
+    window._lxpsCloudInstantUnlock(_patchIbp, '消耗即時落地:' + (label || '背包'), onOk);
   }catch(_e){ try{ console.warn('[_lxpsInstantBackpackPersist]', _e); }catch(_){} }
 };
 
@@ -26270,7 +26270,10 @@ function advSaveUnlockedHero(name, source) {
         //   傳同一個 _entry 物件讓 arrayUnion 與本地/gameCloudSave 路徑去重;繞過 _progressLoaded 守門+輕量寫,
         //   撐過共用平板切帳號 → 根治抽到/解鎖英雄「得到又消失」。失敗交既有重試/reconcile 兜底)
         try{
-          if(typeof window._lxpsCloudInstantUnlock === 'function' && window._fbFns && typeof window._fbFns.arrayUnion === 'function'){
+          /* ★ 12-15 林夏天案:召喚卷流程要「英雄＋扣券」同一次寫入 ⇒ 這裡先不寫,把這筆紀錄交給呼叫端一起送 */
+          var _hDef = window._lxpsHeroDefer;
+          if(_hDef && _hDef.name === name){ _hDef.entry = _entry; }
+          else if(typeof window._lxpsCloudInstantUnlock === 'function' && window._fbFns && typeof window._fbFns.arrayUnion === 'function'){
             window._lxpsCloudInstantUnlock({
               unlockedHeroes: window._fbFns.arrayUnion(name),
               _heroUnlockHistory: window._fbFns.arrayUnion(_entry)
@@ -36595,28 +36598,76 @@ window._gmTicketDescTail = function(itemId){
     return '🎁 這是老師親自發放的獎勵召喚卷';
   }catch(_){ return '🎁 這是老師親自發放的獎勵召喚卷'; }
 };
-// ── ★ GM 獎勵信箱重新排版(老師 12-15)— GM 卷「使用紀錄」(本機小欄位,供信箱顯示「何時用掉、換到什麼」)──
+// ── ★ GM 獎勵信箱(老師 12-15)— GM 卷「使用紀錄」:何時用掉、換到什麼 ──
 //   以前 GM 卷用掉時,券編號只進「已用清單」(沒有時間、沒有換到什麼),而且一律先換成一般券再用,
 //   英雄/至寶帳本記到的是一般券編號 ⇒ 信箱無從得知「老師發的那張」換到誰。
-//   現在:backpackRemove 扣到 gm_ 卷那一刻記 { t:券編號, it:券種, at:時間, s:來源(含獎勵編號前 10 碼) };
+//   現在:backpackRemove 扣到 gm_ 卷那一刻記 { t:券編號, it:券種, at:使用時間, rid:獎勵編號(前段) };
 //   接著 30 分鐘內同一個召喚卷流程發出的英雄/命星/至寶 ⇒ 補上 r:獲得名稱、ra:時間(只填一次)。
-//   只存名稱/編號/時間(不存圖片),localStorage lxps_gmtk_use_{uid},最多 300 筆;只在這台裝置看得到(雲端同步方案另寫)。
+//   ★ v5.814.0 後(老師裁定雲端方案甲):同一份紀錄也寫進雲端主檔 players/{uid}._gmTkUse(game_cloud.js
+//     _fbGmTkUsePush/_fbGmTkUseSync,arrayUnion 只增不減;完整存檔不帶這欄 ⇒ 舊存檔蓋不掉),換裝置也看得到。
+//   本機 localStorage lxps_gmtk_use_{uid} 是快取＋離線暫存;兩邊一律用 _gmTkUseMerge 依券編號聯集。
+//   只存編號/時間/獎勵編號/名稱(不存圖片),最多保留最近 200 張。v5.814.0 本機舊格式(s:來源)自動轉成 rid。
+window._GMTK_USE_CAP = 200;
 window._gmTkUseKey = function(uid){ return 'lxps_gmtk_use_' + (uid || window._gUserId || 'anon'); };
+// 來源標籤 ⇒ 獎勵編號前段('gmClassReward:xxxx' / 舊制 'GM課堂獎勵#xxxx');其他來源回 ''
+window._gmTkRidFromSrc = function(s){
+  s = String(s || '');
+  if(s.indexOf('gmClassReward:') === 0) return s.slice(14, 40);
+  if(s.indexOf('GM課堂獎勵#') === 0) return s.slice(7, 40);
+  return '';
+};
+// 一筆(本機或雲端、完整或只有一半)⇒ 乾淨格式;沒有券編號回 null
+window._gmTkUseNorm = function(e){
+  if(!e || typeof e !== 'object' || !e.t) return null;
+  var o = { t: String(e.t).slice(0, 40) };
+  if(e.it) o.it = String(e.it).slice(0, 40);
+  if(+e.at > 0) o.at = +e.at;
+  var rid = e.rid ? String(e.rid).slice(0, 40) : window._gmTkRidFromSrc(e.s);
+  if(rid) o.rid = rid;
+  if(e.r) o.r = String(e.r).slice(0, 40);
+  if(+e.ra > 0) o.ra = +e.ra;
+  return o;
+};
+// 依券編號聯集(任意多個清單):同一張的欄位互補;使用時間取最早、結果取最早填的那筆;最多留最近 CAP 張
+window._gmTkUseMerge = function(){
+  var by = {};
+  for(var i = 0; i < arguments.length; i++){
+    var L = arguments[i]; if(!Array.isArray(L)) continue;
+    L.forEach(function(x){
+      var e = window._gmTkUseNorm(x); if(!e) return;
+      var c = by[e.t];
+      if(!c){ by[e.t] = e; return; }
+      if(!c.it && e.it) c.it = e.it;
+      if(!c.rid && e.rid) c.rid = e.rid;
+      if(e.at && (!c.at || e.at < c.at)) c.at = e.at;
+      if(e.r && (!c.r || (e.ra && c.ra && e.ra < c.ra))){ c.r = e.r; if(e.ra) c.ra = e.ra; }
+    });
+  }
+  var out = Object.keys(by).map(function(k){ return by[k]; });
+  var key = function(e){ return Math.max(e.at || 0, e.ra || 0); };
+  out.sort(function(a, b){ return key(a) - key(b) || (a.t < b.t ? -1 : 1); });
+  if(out.length > window._GMTK_USE_CAP) out = out.slice(-window._GMTK_USE_CAP);
+  return out;
+};
 window._gmTkUseRead = function(uid){
-  try{ var a = JSON.parse(localStorage.getItem(window._gmTkUseKey(uid)) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
+  try{ var a = JSON.parse(localStorage.getItem(window._gmTkUseKey(uid)) || '[]'); return Array.isArray(a) ? window._gmTkUseMerge(a) : []; }catch(_){ return []; }
+};
+window._gmTkUseWriteLocal = function(list, uid){
+  try{ localStorage.setItem(window._gmTkUseKey(uid), JSON.stringify(window._gmTkUseMerge(list))); }catch(_){}
 };
 window._gmTkUseRecord = function(it, tids, srcMap){
   try{
     if(!window._gUserId || !Array.isArray(tids) || !tids.length) return;
-    var a = window._gmTkUseRead(), now = Date.now(), pend = [];
+    var a = window._gmTkUseRead(), now = Date.now(), pend = [], add = [];
     tids.forEach(function(t){
       if(!t || a.some(function(e){ return e && e.t === t; })) return;
-      a.push({ t: String(t).slice(0, 40), it: String(it).slice(0, 40), at: now, s: String((srcMap && srcMap[t]) || '').slice(0, 30) });
-      pend.push(String(t));
+      var e = window._gmTkUseNorm({ t: t, it: it, at: now, s: (srcMap && srcMap[t]) || '' });
+      if(!e) return;
+      a.push(e); add.push(e); pend.push(e.t);
     });
-    if(a.length > 300) a = a.slice(-300);
-    localStorage.setItem(window._gmTkUseKey(), JSON.stringify(a));
+    window._gmTkUseWriteLocal(a);
     if(pend.length) window._gmTkPend = { tids: pend, at: now, uid: String(window._gUserId) };
+    if(add.length){ try{ if(typeof window._fbGmTkUsePush === 'function') window._fbGmTkUsePush(add); }catch(_eP){} }   // 雲端(失敗沒關係,下次同步補)
   }catch(_e){ try{ console.warn('[GM卷使用紀錄]', _e); }catch(_){} }
 };
 // 召喚卷流程發出結果時呼叫(英雄名/「某某 命星」/至寶名);只有剛用掉 GM 卷(30 分鐘內)才會記
@@ -36624,10 +36675,13 @@ window._gmTkNoteResult = function(label){
   try{
     var p = window._gmTkPend;
     if(!p || !label || p.uid !== String(window._gUserId || '') || (Date.now() - (p.at || 0)) > 30 * 60 * 1000){ return; }
-    var a = window._gmTkUseRead(), hit = false;
-    a.forEach(function(e){ if(e && !e.r && p.tids.indexOf(e.t) >= 0){ e.r = String(label).slice(0, 40); e.ra = Date.now(); hit = true; } });
+    var a = window._gmTkUseRead(), add = [], now = Date.now();
+    a.forEach(function(e){ if(e && !e.r && p.tids.indexOf(e.t) >= 0){ e.r = String(label).slice(0, 40); e.ra = now; add.push({ t: e.t, r: e.r, ra: e.ra }); } });
     window._gmTkPend = null;
-    if(hit) localStorage.setItem(window._gmTkUseKey(), JSON.stringify(a));
+    if(add.length){
+      window._gmTkUseWriteLocal(a);
+      try{ if(typeof window._fbGmTkUsePush === 'function') window._fbGmTkUsePush(add); }catch(_eP){}
+    }
   }catch(_e){ try{ console.warn('[GM卷使用紀錄·結果]', _e); }catch(_){} }
 };
 // ════════════════════════════════════════════════════════════════════
@@ -43450,7 +43504,8 @@ function _gmxBuildRow(rw, ctx){
     });
   } else {
     Object.keys(ctx.inst).forEach(function(t){ var r = ctx.inst[t]; if(r && isMine(r.src)){ seen[t] = 1; row.unused++; } });
-    ctx.useLog.forEach(function(e){ if(e && e.t && !seen[e.t] && isMine(e.s)){ seen[e.t] = 1; markUse(e); } });
+    var ridMine = function(rid){ rid = String(rid || ''); return rid.length >= 8 && String(rw.id).indexOf(rid) === 0; };   // 使用紀錄記的是獎勵編號前段
+    ctx.useLog.forEach(function(e){ if(e && e.t && !seen[e.t] && ridMine(e.rid)){ seen[e.t] = 1; markUse(e); } });
     row.unk = Math.max(0, row.tk - row.unused - row.used);
   }
   row.st = row.unused > 0 ? 'held' : (row.unk > 0 ? 'unk' : 'used');
@@ -43615,7 +43670,8 @@ async function _renderGmClassRewardInbox(){
   // ③ 券的現況(記憶體券實例;還沒從雲端載入完就先標「讀取中」)
   var inst = {}, usedSet = {}, tkReady = !!window._ticketHydrated;
   try{ var td = window._ticketData || {}; inst = td.inst || {}; (td.used || []).forEach(function(t){ usedSet[t] = 1; }); }catch(_){}
-  var useLog = []; try{ if(typeof window._gmTkUseRead === 'function') useLog = window._gmTkUseRead(); }catch(_){}
+  // GM 卷使用紀錄:雲端主檔 _gmTkUse(換裝置也看得到)＋本機,依券編號聯集;讀檔時已順便把兩邊互補(_fbReadMyGmClassRewardsAll)
+  var useLog = []; try{ if(typeof window._gmTkUseMerge === 'function') useLog = window._gmTkUseMerge((R && R.ok && Array.isArray(R.gmTkUse)) ? R.gmTkUse : [], window._gmTkUseRead()); }catch(_){}
   var ctx = { logBy: {}, compBy: {}, inst: inst, usedSet: usedSet, useLog: useLog, tkReady: tkReady };
   logArr.forEach(function(e){ if(e && e.rewardId) ctx.logBy[e.rewardId] = e; });
   compArr.forEach(function(c){ if(c && c.rid && !ctx.compBy[c.rid]) ctx.compBy[c.rid] = c; });
@@ -47018,6 +47074,11 @@ function _useGmTicket(gmId){
        GM 券留在背包原封不動,直到學生在「英雄介紹」視窗按下「✅ 確定召喚」、真的要發英雄/命星的那一刻,
        才由 window._gmPickMaterialize(tier) 同步換成一般自選卷並立刻被該流程扣掉(同一次原子寫入落地)。
        只按使用、看一看就關掉 ⇒ GM 券完全沒動。 */
+    /* ★ 12-15 林夏天案:雲端進度/券實例沒載好 ⇒ 不准用(換券、扣券都會落不了地,只剩英雄上雲) */
+    if(!window._lxpsTicketDataReady()){
+      try{ _showInGameToast('資料還在載入,等一下再用這張券', '#ffaa44', 3000); }catch(_){}
+      return;   // 一張券都不動
+    }
     if(_base === 'summon_ticket_ur_pick' || _base === 'summon_ticket_ssr_pick' || _base === 'summon_ticket_sr_pick'){
       var _tierDef = (_base === 'summon_ticket_ur_pick') ? 'UR' : (_base === 'summon_ticket_ssr_pick') ? 'SSR' : 'SR';
       window._gmPickPending = { gmId: gmId, base: _base, tier: _tierDef, uid: String(window._gUserId || ''), at: Date.now() };
@@ -47026,6 +47087,7 @@ function _useGmTicket(gmId){
       return;
     }
     // 消耗 gm_ 卷 + 實體化 base 卷(抑制帳本,避免多記一筆「獲得 base 卷」)
+    try{ window._lxpsGmMatMark(gmId, _base); }catch(_){}   /* ★ 12-15 隨機券的召喚交易帳也記住「是 GM 券換的」 */
     window._suppressTicketLedger = true;
     try{ if(typeof backpackRemove === 'function') backpackRemove(gmId, 1); }catch(_){}
     try{ if(typeof backpackAdd === 'function') backpackAdd(_base, 1); }catch(_){}
@@ -47055,6 +47117,124 @@ function _useGmTicket(gmId){
    _gmPickMaterialize(tier):在「真的要發英雄/命星」的同一個同步流程裡,把 1 張 GM 券換成 1 張一般自選卷
    (一般自選卷已有就不動,直接用它);回傳 true=現在背包有一般自選卷可扣。 */
 window._gmPickPending = null;
+/* ★★ 12-15(6225 林夏天:兩張 GM UR 自選卷,召喚中途 iPad 閃退 ⇒ 兩隻 UR 都入帳、11:57 那張 GM 卷沒扣)★★
+   【根因】GM 券確定召喚時先換成一般自選卷(GM 券 −1、一般卷 +1),召喚交易帳 _lxpsSummonTxn 只記「一般卷」與它的張數。
+     英雄的即時雲端寫入跑在最前面先落地;換券/扣券那兩筆沒落地(或當時 _progressLoaded 未就緒被略過)就閃退。
+     重進後雲端回捲成「GM 券還在、一般卷 0 張」,對帳看一般卷 0 ≠ 扣款前 1 ⇒ 判定「已扣過」⇒ GM 券永遠沒扣。
+     第二次召喚又把那張還在的 10:07 GM 券換掉用掉(所以兩筆解鎖紀錄都記 10:07 的券號),11:57 那張多出來。
+   【修法】① 交易帳另記「GM 券是哪一種、換之前幾張」,對帳時一般卷沒得補扣就改補扣 GM 券(冪等:張數要等於換之前);
+     ② 英雄的即時寫入延後,與扣券後的背包、券實例合成同一次寫入(_lxpsHeroDefer*);
+     ③ 資料沒載好(_progressLoaded / 券實例)不准用 GM 券、不准確定召喚,什麼都不動。 */
+window._lxpsGmMatLast = null;
+window._lxpsGmMatMark = function(gmId, base){
+  try{
+    window._lxpsGmMatLast = { gmId: String(gmId || ''), base: String(base || ''),
+      gmBefore: (typeof backpackGet === 'function') ? (backpackGet(gmId) | 0) : 0,
+      uid: String(window._gUserId || ''), at: Date.now() };
+  }catch(_){ window._lxpsGmMatLast = null; }
+};
+/* 交易帳開帳時取用(只認同帳號、同一種一般卷、2 分鐘內換的;取用一次就清掉。
+   自選卷是同一個同步流程內換＋開帳;隨機券中間最多等一次祈願確認,2 分鐘綽綽有餘,也避免殘留的記號被別次召喚誤用) */
+window._lxpsGmMatTake = function(base){
+  try{
+    var g = window._lxpsGmMatLast;
+    if(!g) return null;
+    if(g.base !== base || g.uid !== String(window._gUserId || '') || (Date.now() - (g.at || 0)) > 2 * 60 * 1000){ if((Date.now() - (g.at || 0)) > 2 * 60 * 1000) window._lxpsGmMatLast = null; return null; }
+    window._lxpsGmMatLast = null;
+    return { id: g.gmId, before: g.gmBefore | 0, at: g.at };
+  }catch(_){ return null; }
+};
+/* 資料都載好了沒(用券前一律問):雲端進度載入成功＋券實例已就位 */
+window._lxpsTicketDataReady = function(){
+  try{ return window._progressLoaded === true && window._ticketHydrated === true && !!window._gUserId; }catch(_){ return false; }
+};
+/* 英雄即時寫入延後:召喚卷流程呼叫 advSaveUnlockedHero 前開、扣完券後收,
+   收的時候把「英雄＋解鎖紀錄＋扣完的背包＋券實例」用同一次 updateDoc 送出(要嘛全到、要嘛全沒到)。 */
+window._lxpsHeroDefer = null;
+window._lxpsHeroDeferBegin = function(name){
+  try{
+    if(window._progressLoaded !== true || typeof window._lxpsCloudInstantUnlock !== 'function'
+       || !window._fbFns || typeof window._fbFns.arrayUnion !== 'function'){ window._lxpsHeroDefer = null; return false; }
+    window._lxpsHeroDefer = { name: String(name || ''), entry: null, at: Date.now() };
+    return true;
+  }catch(_){ window._lxpsHeroDefer = null; return false; }
+};
+window._lxpsHeroDeferEnd = function(){ var d = window._lxpsHeroDefer; window._lxpsHeroDefer = null; return d; };
+/* 同一次寫入的內容(英雄、解鎖紀錄、背包、券實例);資料沒載好時只帶英雄(由交易帳補扣) */
+window._lxpsHeroTicketPatch = function(heroName, entry){
+  var F = window._fbFns, p = { unlockedHeroes: F.arrayUnion(heroName) };
+  if(entry) p._heroUnlockHistory = F.arrayUnion(entry);
+  try{
+    if(window._progressLoaded === true && typeof _playerBackpack === 'object' && _playerBackpack){
+      var bag = JSON.parse(JSON.stringify(_playerBackpack));
+      p.playerBackpack = bag; p.playerBackpack_s = JSON.stringify(bag);
+      if(typeof window._ticketDataForCloud === 'function'){ var tk = window._ticketDataForCloud(); p.ticketData = tk; p.ticketData_s = JSON.stringify(tk); }
+    }
+  }catch(_eP){ try{ console.warn('[英雄＋扣券同車] 背包/券實例快照失敗,交 gameCloudSave 與交易帳補', _eP); }catch(_){} }
+  return p;
+};
+/* 發英雄前先標好「這次要用哪一張券」⇒ 解鎖紀錄的 tid 就是這張(舊碼會記成上一張);流程中止要呼叫 _lxpsTicketPreTagClear */
+window._lxpsTicketPreTag = function(itemId){
+  try{
+    var l = window._ticketLastUsed;
+    if(l && l.it && String(l.it).indexOf('gm_') === 0 && (Date.now() - (l.at || 0)) < 5000) return;   /* 剛換過 GM 券 ⇒ 保留 GM 券號 */
+    var head = (typeof window._ticketListOf === 'function') ? window._ticketListOf(itemId)[0] : '';
+    if(head) window._ticketLastUsed = { it: itemId, tids: [head], at: Date.now(), pre: 1 };
+  }catch(_){}
+};
+window._lxpsTicketPreTagClear = function(){ try{ var l = window._ticketLastUsed; if(l && l.pre) window._ticketLastUsed = null; }catch(_){} };
+/* ★★ 12-15 唯讀檢查(給 sup-report / GM 用):一位學生主檔裡有沒有「英雄入帳、券沒扣」的痕跡 ★★
+   只看傳進來的主檔資料物件,不讀不寫雲端。GM 端批次版是 game_cloud.js 的 window._fbAuditGmTkHalfUse。
+   判斷依據(券號 tid 是唯一的,一張券只會被用一次):
+     A 券號還在 ⇒ 解鎖/至寶紀錄寫著用了券號 T,但 T 還在 ticketData.inst(背包裡)⇒ 確定「英雄入帳、券沒扣」。
+     B GM 券號重複 ⇒ 同一張 GM 券(券碼 G 開頭)出現在兩隻以上不同英雄/至寶的紀錄 ⇒ 一張 GM 券換了兩次,
+       通常代表「另一張同種 GM 券沒被扣」(林夏天案:10:07 那張記在兩隻 UR 上,11:57 那張還在背包)。
+   回傳 { flags:[{k:'A'|'B', ...}], gmHeld:[目前背包裡的 GM 券], note } ;flags 空 = 沒發現。 */
+window._lxpsGmTkHalfUseAnalyze = function(d){
+  var out = { flags: [], gmHeld: [], note: '' };
+  try{
+    d = d || {};
+    var arr = function(k){
+      var a = [], seen = {};
+      var add = function(x){ (Array.isArray(x) ? x : []).forEach(function(e){ if(!e || typeof e !== 'object') return; var key = [e.name || e.id || '', e.at || '', e.tid || '', e.source || ''].join('|'); if(seen[key]) return; seen[key] = 1; a.push(e); }); };
+      add(d[k]);
+      try{ if(typeof d[k + '_s'] === 'string') add(JSON.parse(d[k + '_s'])); }catch(_){}
+      return a;
+    };
+    var td = null;
+    try{ if(typeof d.ticketData_s === 'string') td = JSON.parse(d.ticketData_s); }catch(_){ td = null; }
+    if(!td || typeof td !== 'object') td = (d.ticketData && typeof d.ticketData === 'object') ? d.ticketData : {};
+    var inst = (td.inst && typeof td.inst === 'object') ? td.inst : {};
+    if(!Object.keys(inst).length && !(Array.isArray(td.used) && td.used.length)) out.note = '這個存檔沒有券實例資料(舊存檔),只能人工對照';
+    var recs = [];
+    arr('_heroUnlockHistory').forEach(function(e){ recs.push({ kind: '英雄', name: String(e.name || ''), at: +e.at || 0, src: String(e.source || ''), tid: String(e.tid || '') }); });
+    arr('_treasureUnlockHistory').forEach(function(e){ recs.push({ kind: '至寶', name: String(e.name || e.id || ''), at: +e.at || 0, src: String(e.source || ''), tid: String(e.tid || '') }); });
+    var CODE = { GSSR: 'gm_summon_ticket_ssr', GSR: 'gm_summon_ticket_sr', GSSP: 'gm_summon_ticket_ssr_pick', GSRP: 'gm_summon_ticket_sr_pick', GURP: 'gm_summon_ticket_ur_pick', GTRE: 'gm_summon_ticket_treasure', GTRP: 'gm_summon_ticket_treasure_pick' };
+    var codeOf = function(t){ var p = String(t || '').split('-'); return p.length >= 4 ? p[1] : ''; };
+    var byTid = {};
+    recs.forEach(function(r){
+      if(!r.tid) return;
+      r.tid.split(',').forEach(function(t){
+        t = t.trim(); if(!t) return;
+        if(inst[t]) out.flags.push({ k: 'A', what: '紀錄寫著用了這張券,但券還在背包(英雄入帳、券沒扣)', tid: t, item: inst[t].it || '', ticketSrc: inst[t].src || '', kind: r.kind, name: r.name, at: r.at, src: r.src });
+        if(/^G/.test(codeOf(t))){ (byTid[t] = byTid[t] || []).push(r); }
+      });
+    });
+    Object.keys(byTid).forEach(function(t){
+      var names = {}; byTid[t].forEach(function(r){ names[r.kind + ':' + r.name] = r; });
+      var ks = Object.keys(names);
+      if(ks.length >= 2){
+        var it = CODE[codeOf(t)] || '';
+        out.flags.push({ k: 'B', what: '同一張 GM 券記在 ' + ks.length + ' 隻不同的英雄/至寶上(一張券換了兩次,另一張同種 GM 券可能沒扣)',
+          tid: t, item: it, list: ks.map(function(x){ var r = names[x]; return { kind: r.kind, name: r.name, at: r.at, src: r.src }; }),
+          extra: ks.length - 1 });
+      }
+    });
+    Object.keys(inst).forEach(function(t){ var r = inst[t] || {}; if(String(r.it || '').indexOf('gm_') === 0) out.gmHeld.push({ tid: t, item: r.it, src: r.src || '', at: +r.at || 0 }); });
+    out.gmHeld.sort(function(a, b){ return a.at - b.at; });
+  }catch(e){ out.note = '檢查失敗:' + ((e && e.message) || e); }
+  return out;
+};
 window._gmPickAvail = function(tier){
   try{
     var p = window._gmPickPending;
@@ -47069,10 +47249,13 @@ window._gmPickMaterialize = function(tier){
     if(!p || p.tier !== tier) return false;
     if(window._gmPickAvail(tier) <= 0){ window._gmPickPending = null; return false; }
     if((typeof backpackGet === 'function' ? backpackGet(p.base) : 0) > 0) return true;   /* 學生自己還有一般自選卷 ⇒ 先用它,GM 券不動 */
+    window._lxpsGmMatMark(p.gmId, p.base);   /* ★ 12-15 林夏天案:交易帳要記得「這張一般卷是 GM 券換的」(閃退回捲時補扣 GM 券) */
     window._suppressTicketLedger = true;
     try{ backpackRemove(p.gmId, 1); backpackAdd(p.base, 1); }finally{ window._suppressTicketLedger = false; }
     window._gmPickPending = null;
-    try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('GM券確定召喚換發:' + p.gmId); }catch(_){}
+    /* ★ 12-15(林夏天 6225 案)拿掉這裡原本的「換券即時落地」:
+       換券的中間狀態(GM 券扣了、一般卷多一張)不再單獨上雲;呼叫端(自選卷/命星)緊接著扣掉一般卷,
+       並把「英雄/命星＋背包＋券實例」放在同一次寫入送出 ⇒ 雲端只會看到「全部完成」或「全部沒發生」。 */
     return (typeof backpackGet === 'function' ? backpackGet(p.base) : 0) > 0;
   }catch(e){ window._suppressTicketLedger = false; try{ console.warn('[_gmPickMaterialize]', e); }catch(_){} return false; }
 };
@@ -47136,6 +47319,8 @@ async function _useSummonTicket(tier){
     }
     // ★ v3.11.24 防重入(避免連點消耗兩張)
     if(window._summonTicketUsing){ return; }
+    /* ★ 12-15 資料沒載好就不發英雄(同自選卷;否則只有英雄的即時寫入會上雲,扣券落不了地) */
+    if(!window._lxpsTicketDataReady()){ _showInGameToast('資料還在載入,等一下再用(券沒有扣)', '#ffaa44', 3000); return; }
     window._summonTicketUsing = true;
     try{
       // ★ v5.198.0 — 比照自選券改「先發英雄→驗證到手→才扣券」(見自選券該處說明)
@@ -47144,15 +47329,21 @@ async function _useSummonTicket(tier){
          老師回報 MAC 版「動畫播到一半跳回資源載入中 0%,券沒扣英雄也沒拿到」的根因是
          發英雄與扣券的雲端落地都是非同步的,重載搶在它們前面 ⇒ 兩筆一起被回捲。
          有了這本帳,下次開機 _lxpsSummonTxnRecover() 會把缺的那一半補齊,見該函式說明。 */
-      try{ _lxpsSummonTxnBegin(tier, _picked, _ticketId); }catch(_eTx0){}
+      var _txR = null; try{ _txR = _lxpsSummonTxnBegin(tier, _picked, _ticketId); }catch(_eTx0){}
       // advSaveUnlockedHero 會即時寫 localStorage 解鎖清單,且 reconcile 系統會在下次登入補上雲端,
       // 因此「抽到的英雄」即使本次雲端保存失敗也不會遺失;扣券與解鎖在同一個 _buildSafeData blob 原子保存。
-      if(typeof advSaveUnlockedHero === 'function'){
-        advSaveUnlockedHero(_picked, (tier === 'SSR') ? 'ticket_ssr' : 'ticket_sr');
-      }
+      try{ window._lxpsTicketPreTag(_ticketId); }catch(_){}   /* ★ 12-15 解鎖紀錄記「這次用的券號」 */
+      var _deferR = false, _defR = null;   /* ★ 12-15 英雄即時寫入延後,扣完券後同一次寫入(同自選卷) */
+      try{ _deferR = window._lxpsHeroDeferBegin(_picked); }catch(_){ _deferR = false; }
+      try{
+        if(typeof advSaveUnlockedHero === 'function'){
+          advSaveUnlockedHero(_picked, (tier === 'SSR') ? 'ticket_ssr' : 'ticket_sr');
+        }
+      }finally{ _defR = window._lxpsHeroDeferEnd(); }
       var _gotRnd = false;
       try{ _gotRnd = (typeof advGetUnlockedHeroes === 'function') && advGetUnlockedHeroes().indexOf(_picked) >= 0; }catch(_eChk2){ _gotRnd = false; }
       if(!_gotRnd){
+        try{ window._lxpsTicketPreTagClear(); }catch(_){}
         window._summonTicketUsing = false;
         try{ _lxpsSummonTxnClear(); }catch(_eTx1){}   /* ★ v5.227.0 沒發成功 ⇒ 整筆作廢,券完好,不必也不可以補扣 */
         try{ _lxpsSummonTicketFailCard(tier, _picked, '英雄沒有成功寫入解鎖清單'); }catch(_){}
@@ -47169,10 +47360,16 @@ async function _useSummonTicket(tier){
       //   → 上面註解說的「扣券與解鎖在同一個 _buildSafeData blob 原子保存」在
       //     v3.15.21 即時寫入機制上線後**已不再成立**，兩者早就分屬不同車道。
       //   補一道即時落地（含重試 2 次），與自選券同口徑；_progressLoaded 未就緒時自動略過。
-      try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('隨機召喚卷:' + _ticketId); }catch(_eIbp){}
+      /* ★ 12-15 有延後的英雄寫入 ⇒ 英雄＋解鎖紀錄＋扣完的背包＋券實例同一次寫入;沒有才走原本的背包即時落地 */
+      if(_deferR){
+        try{ window._lxpsCloudInstantUnlock(window._lxpsHeroTicketPatch(_picked, _defR && _defR.entry), '隨機召喚卷英雄+扣券:' + _picked, function(){ window._lxpsSummonTxnClearIf(_txR && _txR.ts); }); }
+        catch(_eHT){ try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('隨機召喚卷:' + _ticketId); }catch(_){} }
+      } else {
+        try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('隨機召喚卷:' + _ticketId); }catch(_eIbp){}
+      }
       try{ _lxpsSummonTxnStage('charged'); }catch(_eTx3){}   /* ★ v5.227.0 兩件事本機都做完了;雲端若只落地一半,下次開機由 _lxpsSummonTxnRecover 補齊 */
       /* ★ v5.677.0 整份存檔寫成功(英雄+扣券一起在雲端)⇒ 對帳帳本收掉,不留著讓之後的替換/重整誤補 */
-      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === _picked && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}
+      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(!_deferR && ok !== false && _o && _o.hero === _picked && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15 走同車寫入時只認那一筆的雲端確認(整份存檔回 true 不代表主檔真的寫到) */
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       // 關面板 + 用召喚開場動畫呈現抽到的英雄(沿用單抽特效層)
       const _m = document.getElementById('_summon-ticket-modal'); if(_m) _m.remove();
@@ -47503,6 +47700,10 @@ async function _useSummonTicketPick(tier, heroName){
       return;
     }
     if(window._summonTicketUsing){ return; }
+    /* ★ 12-15 林夏天案:資料沒載好就不發英雄(否則只有英雄的即時寫入會上雲,扣券落不了地) */
+    if(!window._lxpsTicketDataReady()){
+      _showInGameToast('資料還在載入,等一下再按確定召喚(券沒有扣)', '#ffaa44', 3000); return;
+    }
     window._summonTicketUsing = true;
     /* ★ v5.198.0(學生回報「SSR 自選卷選哪吒→白頻、沒拿到英雄、券也沒消失,之後就無法正常使用」)—
        防重入旗標的自動解鎖:舊碼只在 finally 清,一旦流程在任何想不到的地方中斷(例如 await 之後
@@ -47528,16 +47729,22 @@ async function _useSummonTicketPick(tier, heroName){
            絕不會出現「券花了沒東西」。發成功才扣券,兩者仍在同一次原子 patch 一起上雲(下方不變)。 */
       var _pickSrc = (tier === 'SSR') ? 'ticket_ssr_pick' : (tier === 'UR') ? 'ticket_ur_pick' : 'ticket_sr_pick';
       /* ★ v5.227.0 同隨機券：開一筆可續傳的召喚交易帳，頁面播動畫時被重載也能在下次開機對帳補齊（見 _lxpsSummonTxnRecover） */
-      try{ _lxpsSummonTxnBegin(tier, heroName, _ticketId); }catch(_eTxP0){}
-      if(typeof advSaveUnlockedHero === 'function'){
-        advSaveUnlockedHero(heroName, _pickSrc);
-      }
+      var _txP = null; try{ _txP = _lxpsSummonTxnBegin(tier, heroName, _ticketId); }catch(_eTxP0){}
+      try{ window._lxpsTicketPreTag(_ticketId); }catch(_){}   /* ★ 12-15 解鎖紀錄記「這次用的券號」 */
+      var _deferOn = false;   /* ★ 12-15 英雄即時寫入延後,下面與扣券合成同一次寫入 */
+      try{ _deferOn = window._lxpsHeroDeferBegin(heroName); }catch(_){ _deferOn = false; }
+      try{
+        if(typeof advSaveUnlockedHero === 'function'){
+          advSaveUnlockedHero(heroName, _pickSrc);
+        }
+      }finally{ var _defer = window._lxpsHeroDeferEnd(); }
       /* 驗證英雄真的進了本機解鎖清單,沒進就整筆中止(券不扣) */
       var _gotIt = false;
       try{ _gotIt = (typeof advGetUnlockedHeroes === 'function') && advGetUnlockedHeroes().indexOf(heroName) >= 0; }catch(_eChk){ _gotIt = false; }
       if(!_gotIt){
         window._summonTicketUsing = false;
         try{ clearTimeout(window._summonTicketUsingT); }catch(_){}
+        try{ window._lxpsTicketPreTagClear(); }catch(_){}
         try{ _lxpsSummonTxnClear(); }catch(_eTxP1){}   /* ★ v5.227.0 沒發成功 ⇒ 整筆作廢，券完好，不必也不可以補扣 */
         try{ _lxpsSummonTicketFailCard(tier, heroName, '英雄沒有成功寫入解鎖清單'); }catch(_){}
         return;
@@ -47562,7 +47769,8 @@ async function _useSummonTicketPick(tier, heroName){
         if(typeof window._lxpsCloudInstantUnlock === 'function' && window._fbFns && typeof window._fbFns.arrayUnion === 'function'){
           var _pickPatch = {
             unlockedHeroes: window._fbFns.arrayUnion(heroName),
-            _heroUnlockHistory: window._fbFns.arrayUnion((function(){ var _e = { name: heroName, at: Date.now(), source: _pickSrc, uid: (window._gUserId || '').slice(0, 12) }; try{ var _tt = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(_pickSrc) : ''; if(_tt) _e.tid = _tt; }catch(_){} return _e; })())   // ★ v5.143.0 帶 tid
+            /* ★ 12-15 有延後的英雄寫入 ⇒ 用 advSaveUnlockedHero 那一筆同一個物件(與本機/整份存檔去重),不再多記一筆 */
+            _heroUnlockHistory: window._fbFns.arrayUnion((_deferOn && _defer && _defer.entry) ? _defer.entry : (function(){ var _e = { name: heroName, at: Date.now(), source: _pickSrc, uid: (window._gUserId || '').slice(0, 12) }; try{ var _tt = (typeof window._ticketTidTag === 'function') ? window._ticketTidTag(_pickSrc) : ''; if(_tt) _e.tid = _tt; }catch(_){} return _e; })())   // ★ v5.143.0 帶 tid
           };
           try{
             if(window._progressLoaded === true && typeof _playerBackpack === 'object' && _playerBackpack){
@@ -47582,12 +47790,13 @@ async function _useSummonTicketPick(tier, heroName){
               console.warn('[自選券] _progressLoaded 未就緒，本次只即時寫英雄、扣券交 gameCloudSave 補');
             }
           }catch(_eBagPick){ console.warn('[自選券 扣券併入原子寫] 失敗，改交 gameCloudSave 補', _eBagPick); }
-          window._lxpsCloudInstantUnlock(_pickPatch, '自選券英雄+扣券:' + heroName);
+          var _pickFull = !!_pickPatch.playerBackpack_s;   /* ★ 12-15 有帶扣完的背包才算「同一筆全到」 */
+          window._lxpsCloudInstantUnlock(_pickPatch, '自選券英雄+扣券:' + heroName, function(){ if(_pickFull) window._lxpsSummonTxnClearIf(_txP && _txP.ts); });
         }
       }catch(_eInstPick){ console.warn('[自選券無條件權威寫 v3.16.93 / v5.91.0]', _eInstPick); }
       try{ _lxpsSummonTxnStage('charged'); }catch(_eTxP3){}   /* ★ v5.227.0 本機兩件事都做完;雲端若只落地一半,下次開機由 _lxpsSummonTxnRecover 補齊 */
       /* ★ v5.677.0 整份存檔寫成功 ⇒ 對帳帳本收掉(同上) */
-      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === heroName && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}
+      try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(!_deferOn && ok !== false && _o && _o.hero === heroName && _o.stage === 'charged') _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15 同上 */
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       const _m = document.getElementById('_summon-ticket-pick-modal'); if(_m) _m.remove();
       _showSummonTicketResult(tier, heroName);
@@ -47642,12 +47851,15 @@ async function _useSummonTicketPick(tier, heroName){
  *   ⚠ 這是安全網不是修法:真正降低當掉機率的是同輪的特效瘦身(見 _lxpsSummonFxImgHtml)。
  * ══════════════════════════════════════════════════════════════════════════════ */
 var _LXPS_SUMMON_TXN_KEY = 'lxps_summon_txn';
+window._lxpsPageSid = window._lxpsPageSid || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));   /* ★ 12-15 這次開頁的識別碼(重新整理/閃退重進就會換) */
 function _lxpsSummonTxnWrite(o){
   try{ localStorage.setItem(_LXPS_SUMMON_TXN_KEY, JSON.stringify(o)); }catch(_){}
 }
 function _lxpsSummonTxnRead(){
   try{ return JSON.parse(localStorage.getItem(_LXPS_SUMMON_TXN_KEY) || 'null'); }catch(_){ return null; }
 }
+/* ★ 12-15 只收「這一筆」(開帳時間對得上);雲端確認寫入成功時用 */
+window._lxpsSummonTxnClearIf = function(ts){ try{ var o = _lxpsSummonTxnRead(); if(o && ts && o.ts === ts) _lxpsSummonTxnClear(); }catch(_){} };
 function _lxpsSummonTxnClear(){
   try{ localStorage.removeItem(_LXPS_SUMMON_TXN_KEY); }catch(_){}
 }
@@ -47656,7 +47868,9 @@ function _lxpsSummonTxnBegin(tier, heroName, ticketId){
   var n = 0;
   try{ n = (typeof backpackGet === 'function') ? (backpackGet(ticketId) | 0) : 0; }catch(_){}
   var o = { stage: 'begin', tier: tier, hero: heroName, ticketId: ticketId,
-            ticketBefore: n, uid: (window._gUserId || ''), ts: Date.now() };
+            ticketBefore: n, uid: (window._gUserId || ''), ts: Date.now(), pg: window._lxpsPageSid };   /* ★ 12-15 pg:哪一次開頁開的帳 */
+  /* ★ 12-15 林夏天案:這張一般卷若是剛由 GM 券換來的,記下 GM 券種類與「換之前」張數(對帳時改補扣 GM 券) */
+  try{ var _gm = (typeof window._lxpsGmMatTake === 'function') ? window._lxpsGmMatTake(ticketId) : null; if(_gm) o.gm = _gm; }catch(_){}
   _lxpsSummonTxnWrite(o);
   return o;
 }
@@ -47670,9 +47884,18 @@ function _lxpsSummonTxnStage(stage){
 window._lxpsSummonTxnRecover = function(){
   var o = _lxpsSummonTxnRead();
   if(!o) return;
+  /* ★ 12-15 這一頁自己剛開的帳 = 召喚正在進行/雲端寫入還在路上,不是上次閃退留下的 ⇒ 不碰
+     (舊碼:開機 1.2 秒後的對帳若剛好撞上學生正在召喚,會把進行中的帳當成「沒事」收掉,之後閃退就沒得補) */
+  if(o.pg && o.pg === window._lxpsPageSid) return;
   try{
     /* ── 一律先丟掉不屬於這次、或已經過期的帳 ── */
     if(!window._gUserId || window._progressLoaded !== true) return;   /* 還沒載好 ⇒ 下一輪再看,不要用空資料下判斷 */
+    /* ★ 12-15 券實例還沒就位時 backpackGet 讀的是背包數字(可能是舊投影)⇒ 等就位再對帳(最多再等 30 秒) */
+    if(window._ticketHydrated !== true){
+      window._lxpsSummonTxnWaitN = (window._lxpsSummonTxnWaitN | 0) + 1;
+      if(window._lxpsSummonTxnWaitN <= 15) setTimeout(function(){ try{ window._lxpsSummonTxnRecover(); }catch(_){} }, 2000);
+      return;
+    }
     if(o.uid && o.uid !== window._gUserId){ _lxpsSummonTxnClear(); return; }   /* 共用裝置換人 ⇒ 直接丟掉 */
     if(!o.ts || (Date.now() - o.ts) > 24 * 3600 * 1000){ _lxpsSummonTxnClear(); return; }
 
@@ -47692,10 +47915,14 @@ window._lxpsSummonTxnRecover = function(){
     }
 
     /* ── 情況 A:英雄沒到手 ── */
+    var _defRc = null, _needPersist = false;   /* ★ 12-15 補發英雄＋補扣券也走同一次寫入 */
     if(!owned){
       if(o.stage === 'charged' || o.stage === 'granted'){
         /* 本機扣過券(或已驗證到手),但雲端只落地了扣券那一半 ⇒ 英雄要補發,否則學生是「券白扣」 */
+        var _dOnRc = false;
+        try{ _dOnRc = window._lxpsHeroDeferBegin(o.hero); }catch(_){ _dOnRc = false; }
         try{ if(typeof advSaveUnlockedHero === 'function') advSaveUnlockedHero(o.hero, (o.tier === 'SSR') ? 'ticket_ssr' : (o.tier === 'SR' ? 'ticket_sr' : 'ticket_ur_pick')); }catch(_){}
+        finally{ var _dRc = window._lxpsHeroDeferEnd(); if(_dOnRc) _defRc = _dRc || { name: o.hero, entry: null }; }
         try{ owned = advGetUnlockedHeroes().indexOf(o.hero) >= 0; }catch(_){}
         if(owned) fixed.push('補發了 ' + o.hero);
       }else{
@@ -47709,14 +47936,37 @@ window._lxpsSummonTxnRecover = function(){
     /* ── 情況 B:英雄到手了,但券還停在扣款前的張數 ⇒ 補扣一次(冪等的唯一判斷點) ── */
     if(owned && cur > 0 && cur === (o.ticketBefore | 0)){
       try{ if(typeof backpackRemove === 'function') backpackRemove(o.ticketId, 1); }catch(_){}
-      try{ if(typeof window._lxpsInstantBackpackPersist === 'function') window._lxpsInstantBackpackPersist('召喚對帳補扣:' + o.ticketId); }catch(_){}
+      _needPersist = true;
       fixed.push('補扣了 1 張召喚卷');
     }
+    /* ── ★ 12-15 情況 C(林夏天案):這張一般卷是 GM 券換來的,而「換券」也一起被回捲了 ──
+       雲端回到「GM 券還在(張數 = 換之前)、一般卷 0 張」⇒ 上面情況 B 看一般卷補不到,改補扣那張 GM 券。
+       冪等:只在 GM 券張數「剛好等於換之前」時扣 1 張;扣過一次張數就少 1,再對帳幾次都不會再扣。 */
+    else if(owned && o.gm && o.gm.id){
+      var _gCur = 0;
+      try{ _gCur = (typeof backpackGet === 'function') ? (backpackGet(o.gm.id) | 0) : 0; }catch(_){}
+      if(_gCur > 0 && _gCur === (o.gm.before | 0)){
+        try{ if(typeof backpackRemove === 'function') backpackRemove(o.gm.id, 1, '召喚對帳補扣 GM 券:' + o.hero); }catch(_){}
+        try{ if(window._gmTkNoteResult) window._gmTkNoteResult(o.hero); }catch(_){}
+        _needPersist = true;
+        fixed.push('補扣了 1 張老師發的召喚卷');
+      }
+    }
+    /* ★ 12-15 補發的英雄與補扣的券同一次寫入;只有補扣才走背包即時落地 */
+    /* ★ 12-15 有補的時候,帳本留到「這一筆補救寫入」雲端確認成功才收:補完又閃退(寫入沒到雲端)⇒ 下次開機照同一套張數判斷再補一次,
+       張數判斷保證不會多扣(雲端若已落地,張數就不等於扣款前)。 */
+    var _clr = function(){ window._lxpsSummonTxnClearIf(o.ts); };
+    var _sent = false;
+    /* 補過了 ⇒ 帳改標成「這一頁的」,這一頁再跑對帳(開機輪詢＋其他呼叫)就不會把它當成沒事收掉 */
+    if(fixed.length){ try{ o.pg = window._lxpsPageSid; _lxpsSummonTxnWrite(o); }catch(_){} }
+    try{
+      if(_defRc && owned){ window._lxpsCloudInstantUnlock(window._lxpsHeroTicketPatch(o.hero, _defRc.entry), '召喚對帳(英雄+扣券):' + o.hero, _clr); _sent = true; }
+      else if(_needPersist && typeof window._lxpsInstantBackpackPersist === 'function'){ window._lxpsInstantBackpackPersist('召喚對帳補扣:' + o.ticketId, _clr); _sent = true; }
+    }catch(_eRcW){}
 
-    _lxpsSummonTxnClear();
     /* 沒有任何一項需要修 ⇒ 上次其實是正常完成的(只是帳本沒被清掉),安靜收工,不要對學生講話。
        ⚠ 這很重要:每次開機都彈一句「已經幫你補完了」會讓學生以為遊戲壞掉。 */
-    if(!fixed.length) return;
+    if(!fixed.length || !_sent){ _lxpsSummonTxnClear(); if(!fixed.length) return; }
     try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){}
 
     /* ── 告訴學生結果:他上次沒看到結果視窗,一定要補講一次「你召喚到誰」 ── */
