@@ -22805,7 +22805,8 @@ function advDoContinue() {
     console.log('[v3.13.9 接關後清守門] 清 _showResultWatchdog + _advResultDramaDone(本戰)+ _advBattleResultShown,確保流程乾淨');
   }catch(_eClearAfterRevive){ console.warn('[v3.13.9 接關後清守門] 例外', _eClearAfterRevive); }
   // ★ v5.378.0 接關:從「前鋒」全滿開始接(後備下次全滅時再現建,一樣全滿)
-  try{ if(window._RSV) window._RSV.restoreFront(); }catch(_eRsvCont){}
+  let _rsvBackToFront = false;
+  try{ if(window._RSV) _rsvBackToFront = !!window._RSV.restoreFront(); }catch(_eRsvCont){}
   // 隊伍全部復活
   G.p1.forEach(h => {
     h.curHp = h.hp;
@@ -22815,6 +22816,9 @@ function advDoContinue() {
     h.acted = false;
     renderCard(h);
   });
+  // ★ 12-15 老師回報「前鋒隊伍顯示後備隊伍的圖片(角色資料是前鋒)」:後備上場後又全倒 → 接關換回前鋒時,
+  //   畫面上的卡片還是後備登場時建的(圖片沿用、點卡片也還連到後備英雄)⇒ 換回前鋒就整排卡片重建。
+  if(_rsvBackToFront){ try{ renderField(false); }catch(_eRsvRf){ console.warn('[接關 換回前鋒 重建卡片]', _eRsvRf); } }
   G.energy.p1 = 2;
   updateUI();
   log('💪 接關！隊伍以全血量復活，繼續戰鬥！');

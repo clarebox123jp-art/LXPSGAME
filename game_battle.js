@@ -17120,8 +17120,10 @@ function renderCard(h){
   // 保存舊圖片避免iPad閃爍
   const _illusOld = el.querySelector('.card-illus-space');
   // ★ v4.18.0 — 排除寵物浮動去背圖(.pet-float-img),避免無英雄肖像時把寵物圖誤當肖像保存重用
-  const _imgOld = _illusOld ? _illusOld.querySelector('img:not(.pet-float-img)') : null;
+  let _imgOld = _illusOld ? _illusOld.querySelector('img:not(.pet-float-img)') : null;
   if(_imgOld) _illusOld.removeChild(_imgOld); // 先把img從舊DOM取出保存
+  // ★ 12-15「前鋒隊伍顯示後備隊伍的圖片」:同一格換了另一位英雄(後備↔前鋒)時,舊圖不能沿用,改重建這位的圖
+  if(_imgOld && _imgOld.getAttribute('data-lxhero') !== h.name) _imgOld = null;
   window._lxpsMorphHtml(el, _rcHtml);   /* ★ v5.627.0 只改有變的字(原:el.innerHTML=_rcHtml;) */
   try{ if(window._lxpsStRowFit) window._lxpsStRowFit(el); }catch(_eStFit){}   // ★ v5.495.0 狀態列單行直式標籤:超過能顯示的數量 ⇒ 收成「+N」
   const _illusNew = el.querySelector('.card-illus-space');
@@ -17132,6 +17134,7 @@ function renderCard(h){
       const _imgNew = document.createElement('img');
       _imgNew.src = imgUrl;
       _imgNew.alt = h.name;
+      _imgNew.setAttribute('data-lxhero', h.name);
       _imgNew.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:'+getHeroBattleCardObjPos(h.name)+';display:block;opacity:0.92;';
       _imgNew.onerror = function(){ this.style.display='none'; };
       _illusNew.appendChild(_imgNew);
