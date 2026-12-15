@@ -1023,7 +1023,8 @@
   function _lxpsLoginTrail(step, extra){
     try{
       const a = _lxpsLoginTrailGet();
-      a.push({ t: Date.now(), s: String(step || '').slice(0, 24), sa: _lxpsIsIOSStandalone() ? 1 : 0, x: String(extra || '').replace(/[^\w\-\/:.]/g, '').slice(0, 48) });
+      // ★ 12-15 晚:每一步記「當時跑的版本」(v)。補報那則的 version 是「登入成功那頁」的版本,失敗那一步可能還在舊版,之前分不出來
+      a.push({ t: Date.now(), s: String(step || '').slice(0, 24), sa: _lxpsIsIOSStandalone() ? 1 : 0, v: String(window._GAME_LOADED_VERSION || '').slice(0, 12), x: String(extra || '').replace(/[^\w\-\/:.]/g, '').slice(0, 48) });
       while(a.length > 16) a.shift();
       localStorage.setItem(_LXPS_LOGIN_TRAIL_KEY, JSON.stringify(a));
     }catch(_){}
@@ -1034,7 +1035,7 @@
       return _lxpsLoginTrailGet().map(function(e){
         const d = new Date(e.t || 0);
         return ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2)
-          + ' ' + (e.sa ? '主畫面' : '瀏覽器') + ' ' + e.s + (e.x ? '(' + e.x + ')' : '') + (e.r ? '' : ' *');
+          + ' ' + (e.sa ? '主畫面' : '瀏覽器') + ' ' + (e.v ? e.v + ' ' : '') + e.s + (e.x ? '(' + e.x + ')' : '') + (e.r ? '' : ' *');
       }).join('\n');
     }catch(_){ return ''; }
   };

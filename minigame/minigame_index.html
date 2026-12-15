@@ -18480,7 +18480,7 @@ function mgRandHex(n){
 function mgLoginTrail(step, extra){
   try{
     var a = JSON.parse(localStorage.getItem('lxps_login_trail') || '[]'); if(!(a instanceof Array)) a = [];
-    a.push({ t: Date.now(), s: String(step || '').slice(0, 24), sa: mgIsIOSStandalone() ? 1 : 0, x: String(extra || '').replace(/[^\w\-\/:.]/g, '').slice(0, 48) });
+    a.push({ t: Date.now(), s: String(step || '').slice(0, 24), sa: mgIsIOSStandalone() ? 1 : 0, v: 'mg' + String(window.MG_VER || '').slice(0, 10), x: String(extra || '').replace(/[^\w\-\/:.]/g, '').slice(0, 48) });   /* ★ 12-15 晚:記當時版本 */
     while(a.length > 16) a.shift();
     localStorage.setItem('lxps_login_trail', JSON.stringify(a));
   }catch(e){}
