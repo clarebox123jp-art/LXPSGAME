@@ -140,7 +140,7 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
 
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
-    try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
+    try{if(A.skillChants(d,x[0])){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
     h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+skIcH(k,x[0],q[0])+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'冷卻 120 秒＋能量滿 10 顆才能放；放完能量歸零（進迷宮先冷卻一次）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
   if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
@@ -163,7 +163,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
   var nm=esc(d.n),nc=d.n.length>9?' xl':d.n.length>6?' lg':'',bagN=0;
   try{if(ti>=0)bagN=(A.S0.gearBag||[]).length}catch(e){}
   var cls=anim>0?' inR':anim<0?' inL':'';
-  st.innerHTML='<div class="bg"></div>'
+  var restore=window.mzScroll(st);st.innerHTML='<div class="bg"></div>'
    +'<button class="bk" data-a="x">← 返回</button>'
    +'<div class="flt">'+HFILT.map(function(f){return '<button data-f="'+f[0]+'"'+(f[0]===filt?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
    +'<div class="cnt">'+(i+1)+' / '+L.length+'</div>'
@@ -175,19 +175,44 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button></div>'
    +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
    +'</div>';
-  bind(k,ti);
-  /* 招式字太多放不下時，一步步縮字(最小 15)，真的還放不下才讓它捲 */
-  if(tab==='sk'){var p=$('dxPane'),s=p.querySelector('.sk'),z=23;s.style.setProperty('--sf',z+'px');while(p.scrollHeight>p.clientHeight+1&&z>14){z-=1;s.style.setProperty('--sf',z+'px')}}
+restore();  bind(k,ti);
+  fitSkills();
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
 
+const skillSizes=new Map();
+function fitSkills(){
+ if(tab!=='sk')return;
+ const p=$('dxPane'),s=p.querySelector('.sk');
+ if(!s)return;
+ const key=cur+'|'+innerWidth+'|'+innerHeight;
+ const set=z=>s.style.setProperty('--sf',z+'px');
+ set(skillSizes.get(key)||23);
+ requestAnimationFrame(()=>{
+ if(!s.isConnected||tab!=='sk'||!isOpen())return;
+ if(skillSizes.has(key)&&p.scrollHeight<=p.clientHeight+1)return;
+ set(23);
+ if(p.scrollHeight<=p.clientHeight+1){skillSizes.set(key,23);return}
+ let lo=14,hi=22;
+ while(lo<hi){
+  const mid=Math.ceil((lo+hi)/2);set(mid);
+  if(p.scrollHeight<=p.clientHeight+1)lo=mid;else hi=mid-1
+ }
+ set(lo);if(skillSizes.size>=100)skillSizes.clear();skillSizes.set(key,lo);
+ })
+}
 function bind(k,ti){var st=el.firstChild;
   st.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-a');
     if(a==='x')return close();if(a==='p')return go(-1);if(a==='n')return go(1);
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
     if(a==='out'){A.teamK=A.teamK.filter(function(x){return x!==k});if(A.leader===k)A.leader=A.teamK[0]||null;saveOpt();draw(0)}}});
   st.querySelectorAll('.flt button').forEach(function(b){b.onclick=function(){filt=b.getAttribute('data-f');draw(0)}});
-  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.open(k,function(){draw(0)}))return;tab=t0;A.TI_SL=null;draw(0)}});
+  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.open(k,function(){draw(0)}))return;if(tab===t0)return;
+    tab=t0;A.TI_SL=null;
+    const pane=$('dxPane');
+    st.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
+    pane.innerHTML=tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k);
+    pane.scrollTop=0;bind(k,ti);fitSkills()}});
   if(tab==='sk'){try{if(window.__mzGear)window.__mzGear.skBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='st'){try{fmAtBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='eq'&&ti>=0){
@@ -198,7 +223,9 @@ function bind(k,ti){var st=el.firstChild;
 
 function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.length)%L.length];A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}try{advSfx('sfx-sel',.4,0)}catch(e){}draw(n)}
 
-function open(k,src){
+var warehouseBack=null;
+function open(k,src,back){
+  warehouseBack=src==='warehouse'?back:null;
   from=src||'';filt='all';tab='sk';try{A.TI_SL=null}catch(e){}
   cur=(k&&HD[k])?k:(inRun()?A.S0.team[A.S0.ai||0].k:(A.leader||A.teamK[0]||HKEYS[0]));
   if(!el){el=D.createElement('div');el.id='lxdex';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);
@@ -208,7 +235,8 @@ function open(k,src){
 
 function close(){if(!el)return;el.style.display='none';clearInterval(rowT);try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
   try{ /* 回到原本的畫面，並讓它照最新的隊伍／配點／裝備重畫 */
-    if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
+    if(from==='warehouse'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
+    else if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
     else if($('form')&&$('form').style.display==='flex'){fmDraw()}
     else if(from==='title'&&!A.S0){title()}
     else A.paused=wasPaused}catch(e){}}

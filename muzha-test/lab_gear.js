@@ -96,13 +96,13 @@ function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inR
   var cnt=function(s){if(i>=0)return (A.S0.gearBag||[]).filter(function(q){return q.slot===s}).length;if(run)return 0;return A.wh().g.filter(function(q){return q.slot===s&&q.on!==A.name(k)&&!q.hold}).length};
   var slot=function(s){var g=eq.filter(function(q){return q.slot===s[0]})[0],c=cnt(s[0]);return '<button class="slot'+(sl===s[0]?' on':'')+'" data-sl="'+s[0]+'"'+(g?' style="border-color:'+A.esc(g.color||'#d8c08a')+'"':'')+'><small>'+s[2]+' '+s[1]+'</small>'+(g?A.gearIco(g,44)+'<b>'+A.esc(g.n)+'</b>':'<span class="em">空</span>')+(c?'<i>'+c+'</i>':'')+'</button>'};
   var S=A.EQ_SL,by=function(id){return S.filter(function(s){return s[0]===id})[0]};
-  st.innerHTML='<button class="bk" data-x="1">← 返回</button><div class="ttl">🛡 裝備<small>'+(i>=0?'探險中：穿脫這一局背包裡的裝備':run?'這位英雄不在這一局的隊伍裡':'決定下次探險穿什麼（資料在個人倉庫）')+'</small></div>'
+  var restore=window.mzScroll(st);st.innerHTML='<button class="bk" data-x="1">← 返回</button><div class="ttl">🛡 裝備<small>'+(i>=0?'探險中：穿脫這一局背包裡的裝備':run?'這位英雄不在這一局的隊伍裡':'決定下次探險穿什麼（資料在個人倉庫）')+'</small></div>'
    +'<div class="L"><div class="hn">'+A.esc(d.n)+'<small>幻境 Lv.'+A.mzHLv(k)+'</small></div><div class="hsh"></div><div class="hero" style="background-image:url('+A.imU('h_'+k+'_walk')+')"></div>'
    +'<div class="col a">'+['main','head','body'].map(function(x){return slot(by(x))}).join('')+'</div><div class="col b">'+['off','legs','acc'].map(function(x){return slot(by(x))}).join('')+'</div>'
    +'<div class="tre">'+(tr?A.treIco(tr,52)+'<div><b>💎 '+A.esc(tr.n)+' Lv.'+tr.lv+'</b><small>'+A.esc(A.treTxt(tr))+'</small></div>':'<div style="flex:1;text-align:center"><b>💎 至寶</b><small>還沒有帶至寶（在個人倉庫指定）</small></div>')+'</div></div>'
    +'<div class="R"><div class="tabs"><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 屬性</button><button data-t="bag"'+(tab==='bag'?' class="on"':'')+'>🎒 背包</button><button data-t="wh"'+(tab==='wh'?' class="on"':'')+'>🏠 倉庫</button></div>'
    +'<div class="pane" id="lxgP">'+(tab==='st'?stPane(k):tab==='bag'?bagPane(k):whPane(k))+'</div></div>';
-  st.querySelector('[data-x]').onclick=close;
+  restore();st.querySelector('[data-x]').onclick=close;
   [].forEach.call(st.querySelectorAll('.tabs button'),function(b){b.onclick=function(){tab=b.dataset.t;draw()}});
   [].forEach.call(st.querySelectorAll('.slot'),function(b){b.onclick=function(){sl=sl===b.dataset.sl?null:b.dataset.sl;if(tab==='st')tab=inRun()?'bag':'wh';draw()}});
   [].forEach.call(st.querySelectorAll('.flt button'),function(b){b.onclick=function(){sl=b.dataset.s||null;draw()}});
@@ -121,7 +121,7 @@ function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.
    +'<div><b>✨ 天賦 第 '+T+' 階</b>（最高 4 階）<br>'+pips(T,4)+'<br>'+(T>=4?'已經封頂':'角色升到 Lv.'+(T+1)*10+' 進下一階')+'</div>'
    +'<div><b>🌟 極限爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+'</b><br>'+pips(B,A.BUL_MAX)+'<br>爆發傷害 +'+(B-1)*A.BUL_PCT+'%　🍑 果實 '+W.fruit+' 顆<br><button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆果實升級')+'</button></div></div>'}
 /* ★ 12-14 老師：「三個技能等級和經驗條直接移到技能說明內的後方連接在一起」——不再放上方三個方塊，改成三小段，由圖鑑接在各自說明文字的後面 */
-function skParts(k){if(!api())return null;var one=function(n){var L=A.sklLv(k,n),x=A.sklExp(k,n),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100;return '<span class="skx">📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級）':'')+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'・傷害 +'+(L-1)*A.SKL_PCT+'%・戰鬥中有放這招才會漲</span>'};   /* ★ 12-14 老師：技能一、技能二各自的等級與經驗 */
+function skParts(k){if(!api())return null;var one=function(n){var L=A.sklLv(k,n),x=A.sklExp(k,n),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100;return '<span class="skx">📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級）':'')+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'・傷害 +'+(L-1)*A.SKL_PCT+'%</span>'};   /* ★ 12-14 老師：技能一、技能二各自的等級與經驗 */
   var L=A.sklLv(k),x=A.sklExp(k),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100,T=A.talLv(k),B=A.bulLv(k),W=A.wh(),pips=function(n,m){var h='';for(var i=1;i<=m;i++)h+='<i class="pp'+(i<=n?' on':'')+'"></i>';return h};
   return {s1:one('s1'),s2:one('s2'),sk:'<span class="skx">📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級）':'')+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'・傷害 +'+(L-1)*A.SKL_PCT+'%</span>',
     tal:'<span class="skx">✨ 第 '+T+' 階'+pips(T,4)+(T>=4?'已經封頂':'角色 Lv.'+(T+1)*10+' 進下一階')+'</span>',

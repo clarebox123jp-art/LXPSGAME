@@ -17,7 +17,7 @@ var FB_CFG={apiKey:'AIzaSyDTsWozvDMoJyDhPmiYi1QZ31rlyy7fxZc',authDomain:'lxpsgam
 /* 連線設定：每一項的預設值與允許範圍（雲端規則也擋同樣的範圍；讀不到雲端時用這裡的預設值） */
 var NET=[
  {k:'pause',n:'暫停開新房（總開關）',t:'b',def:false,tip:'打開＝不能再開新房；已經在玩的不受影響'},
- {k:'maxRooms',n:'最多同時幾間房',t:'i',def:1,min:0,max:20,u:'間'},
+ {k:'maxRooms',n:'最多同時幾間房',t:'i',def:10,min:0,max:20,u:'間'},
  {k:'perRoom',n:'每間房人數上限',t:'i',def:4,min:2,max:4,u:'人'},
  {k:'maxMin',n:'每間最長',t:'i',def:40,min:10,max:90,u:'分鐘'},
  {k:'idleMin',n:'沒人操作自動關',t:'i',def:5,min:1,max:15,u:'分鐘'},

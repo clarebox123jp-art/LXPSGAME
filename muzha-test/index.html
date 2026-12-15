@@ -65,7 +65,8 @@ body.lyA #lyA{display:block}
 #lyA .d{font-size:25px;font-weight:700;line-height:1.5;color:#fff;text-shadow:0 2px 6px #000;max-width:760px;margin:0}
 #lyA .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #home.short #lyA .chips{display:none}
-#lyA .row{position:absolute;left:44px;right:44px;bottom:26px;height:clamp(236px,35%,330px);display:flex;gap:18px;align-items:stretch}
+#trialVersion{position:absolute;right:14px;bottom:5px;z-index:3;pointer-events:none;color:#fff3cc;background:rgba(10,24,23,.68);font:600 16px/22px system-ui,sans-serif;letter-spacing:.04em;border-radius:7px;padding:0 9px}
+#lyA .row{position:absolute;left:44px;right:44px;bottom:38px;height:clamp(236px,35%,330px);display:flex;gap:18px;align-items:stretch}
 #lyA .cd{position:relative;flex:1 1 0;max-width:330px;border-radius:17px;overflow:hidden;background:#120c2c center/cover no-repeat;box-shadow:0 0 0 2.5px rgba(255,214,120,.6),0 9px 18px rgba(0,0,0,.55)}
 #lyA .cd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,20,.05) 0%,rgba(6,6,20,.15) 45%,rgba(6,6,20,.94) 100%);pointer-events:none}
 #lyA .cd .no{position:absolute;left:10px;top:10px;z-index:2;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#3a2600;background:linear-gradient(180deg,#ffe98a,#ffc93c);box-shadow:0 0 0 3px #fff6c8,0 3px 6px rgba(0,0,0,.5)}
@@ -163,6 +164,7 @@ body.portrait #rot{display:flex}
     </div>
   </section>
 
+  <span id="trialVersion"></span>
 </main>
 
 <div id="rot"><div class="ph">📱</div><b>請把手機橫放</b><p>橫著拿，畫面比較大、比較好玩喔！</p><button type="button" id="rotOk">沒關係，直接開始玩</button></div>
@@ -204,7 +206,7 @@ body.portrait #rot{display:flex}
   var LAB=['lab_codex.js'],dexAuto=0;
   frame.addEventListener('load',function(){
     try{var w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.body||!w.__mzLab||w.__mzLabOn)return;w.__mzLabOn=1;if(dexAuto)w.__mzDexAuto=1;
-      LAB.forEach(function(f){var sc=d.createElement('script');sc.async=false;sc.src=new URL(f,location.href).href;d.body.appendChild(sc)})}catch(e){}
+      LAB.forEach(function(f){var sc=d.createElement('script');sc.async=false;sc.src=new URL(f+'?v='+TV,location.href).href;d.body.appendChild(sc)})}catch(e){}
   });
   /* 按鈕：開始冒險＝第一次會先玩新手教學；英雄圖鑑＝進去後直接打開圖鑑；全螢幕＝放大後開始 */
   function autoFs(){try{window.MZSET&&MZSET.autoTry()}catch(e){}}   /* 進入時自動全螢幕(控制選單可關)；不支援或玩家自己離開過就不做 */
@@ -212,19 +214,27 @@ body.portrait #rot{display:flex}
   if(navigator.webdriver&&/[?&]mztskip=1(&|$)/.test(location.search)){try{localStorage.setItem('mzT_mzrg_dream','1');localStorage.setItem('mzT_mzrg_story','1')}catch(e){}}
   function start(dex){
     autoFs();
-    if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html'}
+    if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html?v='+TV}
     else if(dex){try{frame.contentWindow.__mzDexOpen()}catch(e){}}
     home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
   /* 跟朋友連線：迷宮那一頁帶 ?mp=1 才會載入連線程式(單人試玩不帶，所以不會載入任何連線或登入的檔案)。
      邀請連結長這樣：…/muzha-test/index.html?room=六碼房號，點開直接進連線畫面並帶好房號。 */
   var mpRoom=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';
-  function startMp(){autoFs();frame.src='game.html?mp=1'+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
-  window.__mzSolo=function(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
+  function startMp(){autoFs();frame.src='game.html?mp=1&v='+TV+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
+  function afterLobby(done){
+    var mp=frame.contentWindow&&frame.contentWindow.__mzMP;
+    if(!mp||!mp.lobbyOn||!mp.lobbyOn())return done();
+    if(afterLobby.pending)return;
+    afterLobby.pending=true;
+    return mp.exitLobby().then(function(){afterLobby.pending=false;done()},function(){afterLobby.pending=false})
+  }
+  window.__mzSolo=function(){return afterLobby(resetHome)};
+  function resetHome(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
   window.__mzTutFirst=function(){window.__mzSolo();start()};   /* ★ 12-14 老師：教學關沒過不能連線——連線畫面的「去茶館找小天使」：回單人，進茶館由小天使帶去教學關 */
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start()}
-  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').style.display='';document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}})}}catch(e){}
+  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').style.display='';document.getElementById('backMain').addEventListener('click',function(){afterLobby(function(){try{parent._mzClose()}catch(e){}})})}}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='dex')})});
   /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */
   (function(){var n=0,done=0;function fin(){if(++done<2)return;var c=0,k;for(k in (window.MZ_READY_LIST||{}))c++;for(k in (window.MZ_READY_TEST_LIST||{}))c++;if(c)[].forEach.call(document.querySelectorAll('.hn'),function(e){e.textContent=c})}
@@ -246,7 +256,8 @@ body.portrait #rot{display:flex}
       set:function(k,v){var s=gs();if(s){s.set(k,v);return}try{if(k==='lite'){localStorage.setItem('lxps_lite_pref',v);return}var o=rd();o[k]=v;localStorage.setItem('mzT_mzrg',JSON.stringify(o))}catch(e){}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1215g',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1216a',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  document.getElementById('trialVersion').textContent='試玩版 '+TV;
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};
