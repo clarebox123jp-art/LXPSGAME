@@ -3087,6 +3087,44 @@
     }catch(_eGmRA){}
     return false;
   };
+  /* ★ 12-15 發獎被舊存檔蓋回根治(sup/reward-overwrite;老師「查且修」)
+     有幾條領獎是「本頁自己用交易直接把知識幣/背包加進雲端主檔」,事後才把同樣的量加進記憶體
+     (週答題、答對率排行、鬥技場排名、小遊戲週排行、創藝週排行、龍王結算);這些不蓋老師改動戳記,所以上面的戳記守門擋不到。
+     洞:整份存檔是「先打包記憶體 → 再讀雲端比對 → 才寫」,打包在領獎之前、寫入在領獎之後 ⇒ 舊數字把剛領的蓋回去。
+     修法(只看本頁自己,不需要雲端新欄位,舊版/別台不受影響):
+       ① 領獎交易開始到記憶體補好之前 ⇒ 本頁不打包整份存檔(gameCloudSave 稍等再存);
+       ② 記憶體補好的時間記下來;要寫的那一份若是在這之前打包的(savedAt ≤ 補好時間)⇒ 這次不寫,
+          gameCloudSave 會馬上用「已含獎勵」的記憶體重存一次(不跳網路忙碌提示)。
+     只會讓存檔晚一點、多存一次,不會多給、不會讓舊資料寫進去;萬一領獎卡住,15 秒後自動失效,不會永遠不能存。 */
+  window._lxpsGrantMark = window._lxpsGrantMark || { n: 0, busyAt: 0, memAt: 0, hitAt: 0 };
+  window._lxpsGrantBegin = function(){
+    var G = window._lxpsGrantMark, done = false;
+    G.n++; G.busyAt = Date.now();
+    return function(applied){
+      if(done) return; done = true;
+      G.n = Math.max(0, G.n - 1);
+      if(applied) G.memAt = Date.now();
+    };
+  };
+  window._lxpsGrantBusy = function(){
+    var G = window._lxpsGrantMark;
+    return !!(G && G.n > 0 && (Date.now() - (+G.busyAt || 0)) < 15000);
+  };
+  window._lxpsGrantStaleBlocked = function(data, where, uid){
+    try{
+      if(!data || typeof data !== 'object' || data._adminForceRestore || data._adminRescueSignal) return false;
+      if(!uid || uid !== window._gUserId) return false;
+      var built = +data.savedAt || 0;
+      if(!built) return false;
+      var G = window._lxpsGrantMark, why = '';
+      if(window._lxpsGrantBusy()) why = '本頁正在領獎(雲端已加、記憶體還沒補)';
+      else if(G.memAt && built <= G.memAt) why = '這份存檔是在領到獎勵之前打包的';
+      if(!why) return false;
+      G.hitAt = Date.now();
+      try{ console.warn('🛡️ [領獎守門 12-15] 拒絕寫入 ' + where + ' — ' + why + ',改用最新記憶體重存'); }catch(_){}
+      return true;
+    }catch(_e){ return false; }
+  };
   // ★ v5.582.0 存檔修訂號(_rev):整數、只增不減。本頁載入時記下三槽最大值(_lxpsRevBase),
   //   每次整份存檔寫 _rev = 基準+1,寫成功才把基準推到新值。雲端修訂號 > 本頁基準 ⇒ 別人寫過 ⇒ 擋。
   //   _lxpsRevBase === null(還沒從雲端讀到)⇒ 不判定(交給「雲端沒讀到守門」)。
@@ -3893,6 +3931,7 @@
             if(typeof window._lxpsGmStampBlocked === 'function' && window._lxpsGmStampBlocked(_cur, 'main(交易)')) return false;
             if(typeof window._lxpsRevBlocked === 'function' && window._lxpsRevBlocked(_cur, 'main(交易)')) return false;
           }
+          if(typeof window._lxpsGrantStaleBlocked === 'function' && window._lxpsGrantStaleBlocked(_writeData, 'main(交易)', uid)) return false;   // ★ 12-15 領獎前打包的不寫
           tx.set(_mainRef, _writeData, { merge: true });
           return true;
         });
@@ -6411,6 +6450,10 @@
               return { written: false, reason: 'stale_session', rejectReasons: [] };
             }
           }
+          // ★ 12-15 領獎前打包的不寫(gameCloudSave 會用最新記憶體重存)
+          if(typeof window._lxpsGrantStaleBlocked === 'function' && window._lxpsGrantStaleBlocked(data, 'live', uid)){
+            return { written: false, reason: 'grant_stale', rejectReasons: [] };
+          }
           // ★ v5.473.0 甲 — live 槽也不准大幅倒退(三槽合併時消耗品取最新的槽,live 被舊資料蓋掉一樣會害到主檔)
           if(!(data && (data._adminForceRestore || data._adminRescueSignal))
              && typeof window._lxpsRegressBlocked === 'function' && window._lxpsRegressBlocked(_existing, data, uid)){
@@ -6576,6 +6619,7 @@
           return { written: true, reason: 'health_check_passed' };
         });
         if(!_gateResult.written && _gateResult.reason === 'stale_session') return false;   // ★ v5.442.0 過時裝置:安靜拒寫(不跳紅框)
+        if(!_gateResult.written && _gateResult.reason === 'grant_stale') return false;     // ★ 12-15 領獎前打包的:安靜拒寫(gameCloudSave 會重存)
         if(!_gateResult.written){
           console.error('🛡️ [_fbSaveLive v3.6.5 健康度守門] 拒絕寫入 — 偵測到資料倒退:',
             _gateResult.rejectReasons);
@@ -6677,6 +6721,7 @@
              && typeof window._lxpsStaleWriteBlocked === 'function' && window._lxpsStaleWriteBlocked(_existing2, 'live', uid)){
             return false;
           }
+          if(typeof window._lxpsGrantStaleBlocked === 'function' && window._lxpsGrantStaleBlocked(data, 'live(無摘要)', uid)) return false;   // ★ 12-15
           // 皮膚/選擇聯集
           if(data && (data.heroPortraitUnlocked || data.heroPortraitChoice)){
             const _patch = {};
@@ -6853,6 +6898,10 @@
              || (typeof window._lxpsRevBlocked === 'function' && window._lxpsRevBlocked(_mSnapS.data(), 'safe(主檔修訂號)')))){
             return { written: false, reason: 'stale_session', prevSummary: _existing ? (_existing._dataSummary || null) : null, newSummary: data._dataSummary || null };
           }
+        }
+        // ★ 12-15 領獎前打包的不寫(safe 是定時更新的保命底稿,下一輪會用最新記憶體)
+        if(typeof window._lxpsGrantStaleBlocked === 'function' && window._lxpsGrantStaleBlocked(data, 'safe', uid)){
+          return { written: false, reason: 'grant_stale', prevSummary: _existing ? (_existing._dataSummary || null) : null, newSummary: data._dataSummary || null };
         }
         // ★ v5.473.0 甲 — safe 槽同樣不准大幅倒退
         if(_existing && !(data._adminForceRestore || data._adminRescueSignal)
@@ -34603,6 +34652,7 @@
           }catch(_){}
 
           // 用 transaction 領獎(防多 tab 同時觸發)
+          var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門:雲端加完、記憶體補好前不打包存檔
           const _result = await runTransaction(_fbDb, async (tx) => {
             const _txSnap = await tx.get(PLAYER_DOC(window._gUserId));
             const _txData = _txSnap.exists() ? (_txSnap.data() || {}) : {};
@@ -34645,6 +34695,7 @@
               if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
               if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
             }catch(_syncE){ console.warn('[WeeklyQuiz claim] 本地同步失敗', _syncE); }
+            _gEnd(true);   // ★ 12-15 記憶體已補好
             // ★ v3.5.66 — 領到上週獎勵時觸發小博士排名獎章檢查
             //   注意:_result.rank 由前面 transaction 中讀的 _txPending.rank 帶出
             try{
@@ -34654,8 +34705,10 @@
               }
             }catch(_eRkW){ console.warn('[獎章 wq rank check]', _eRkW); }
           }
+          _gEnd(false);
           return _result;
         }catch(e){
+          try{ if(typeof _gEnd === 'function') _gEnd(false); }catch(_){}
           console.warn('[WeeklyQuiz] claimPendingAward 失敗', e);
           return null;
         }
@@ -35142,6 +35195,7 @@
             }
           }
           if(!wk) return null;
+          var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門
           const res = await runTransaction(_fbDb, async (tx) => {
             const snap = await tx.get(PLAYER_DOC(uid));
             const data = snap.exists() ? (snap.data() || {}) : {};
@@ -35160,7 +35214,7 @@
             return Object.assign({ weekKey: wk }, aw);
           });
           try{ localStorage.setItem(_claimedLocalKey(uid, wk), '1'); }catch(_){}
-          if(!res || res.already) return null;
+          if(!res || res.already){ _gEnd(false); return null; }
           try{
             if(typeof _knowledgeCoins !== 'undefined' && res.coins) window._knowledgeCoins = (_knowledgeCoins || 0) + res.coins;
             if(typeof _playerBackpack === 'object' && _playerBackpack){
@@ -35172,8 +35226,9 @@
             if(typeof _logCrystalTx === 'function' && res.crystals > 0) _logCrystalTx(res.crystals, '答對率排行獎勵(第' + res.rank + '名)');
             if(typeof _logCoinTx === 'function' && res.coins > 0) _logCoinTx(res.coins, '答對率排行獎勵(第' + res.rank + '名)');
           }catch(_se){ console.warn('[答對率排行 領獎] 本地同步', _se); }
+          _gEnd(true);   // ★ 12-15 記憶體已補好
           return res;
-        }catch(e){ console.warn('[答對率排行] 領獎失敗', e); return null; }
+        }catch(e){ try{ if(typeof _gEnd === 'function') _gEnd(false); }catch(_){} console.warn('[答對率排行] 領獎失敗', e); return null; }
       }
 
       // GM:查單一玩家(uid 或 email)
@@ -35479,6 +35534,7 @@
           }
           if(!targetWk || !myAward) return null;
 
+          var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門
           const result = await runTransaction(_fbDb, async (tx) => {
             const snap = await tx.get(PLAYER_DOC(uid));
             const data = snap.exists() ? (snap.data() || {}) : {};
@@ -35511,10 +35567,12 @@
               if(typeof _logCrystalTx === 'function' && result.crystals > 0) _logCrystalTx(result.crystals, '鬥技場排名獎勵(第' + result.rank + '名)');
               if(typeof _logCoinTx === 'function' && result.coins > 0) _logCoinTx(result.coins, '鬥技場排名獎勵(第' + result.rank + '名)');
             }catch(_se){ console.warn('[ArenaRank claim] 本地同步', _se); }
+            _gEnd(true);   // ★ 12-15 記憶體已補好
             try{ if(typeof window._arenaGrantZheng === 'function' && result.zheng > 0) window._arenaGrantZheng(result.zheng); }catch(_ze){}
           }
+          _gEnd(false);
           return result;
-        }catch(e){ console.warn('[ArenaRank] claimMyAward 失敗', e); return null; }
+        }catch(e){ try{ if(typeof _gEnd === 'function') _gEnd(false); }catch(_){} console.warn('[ArenaRank] claimMyAward 失敗', e); return null; }
       }
 
       // 我本週即時排名(顯示用)
@@ -35817,6 +35875,7 @@
             targetWk = wk; myAward = aw[uid]; break;
           }
           if(!targetWk || !myAward) return null;
+          var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門
           const result = await runTransaction(_fbDb, async (tx) => {
             const cs = await tx.get(CLAIM_DOC(uid, targetWk));
             if(cs.exists()) return { already: true };
@@ -35839,8 +35898,8 @@
             }, { merge: true });
             return { claimed: true };
           });
-          if(result && result.already){ try{ localStorage.setItem(_claimedLocalKey(uid, targetWk), '1'); }catch(_){} return null; }
-          if(!result || !result.claimed) return null;
+          if(result && result.already){ _gEnd(false); try{ localStorage.setItem(_claimedLocalKey(uid, targetWk), '1'); }catch(_){} return null; }
+          if(!result || !result.claimed){ _gEnd(false); return null; }
           try{ localStorage.setItem(_claimedLocalKey(uid, targetWk), '1'); }catch(_){}
           // 本地即時同步(否則 autosave 用舊記憶體把剛領的沖掉)
           try{
@@ -35854,8 +35913,10 @@
             if(typeof _logCrystalTx === 'function' && myAward.crystals > 0) _logCrystalTx(myAward.crystals, '小遊戲週排行獎勵(第' + myAward.rank + '名)');
             if(typeof _logCoinTx === 'function' && myAward.coins > 0) _logCoinTx(myAward.coins, '小遊戲週排行獎勵(第' + myAward.rank + '名)');
           }catch(_se){ console.warn('[MinigameRank claim] 本地同步', _se); }
+          _gEnd(true);   // ★ 12-15 記憶體已補好
           return Object.assign({ weekKey: targetWk, gameName: _gname(myAward.gid) }, myAward);
         }catch(e){
+          try{ if(typeof _gEnd === 'function') _gEnd(false); }catch(_){}
           if(e && e.code === 'permission-denied') console.warn('[MinigameRank] 認領文件寫入被 rules 拒絕(minigameRankClaims 規則尚未部署?)→ 本次不發獎,下次登入再試');
           else console.warn('[MinigameRank] claimMyAward 失敗', e);
           return null;
@@ -36031,6 +36092,7 @@
           }
           if(!wk) return null;
           const rw = rewardOf(mine);
+          var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門
           const result = await runTransaction(_fbDb, async (tx) => {
             const cs = await tx.get(CLAIM_DOC(uid, wk));
             if(cs.exists()) return { already: true };
@@ -36049,7 +36111,7 @@
             return { claimed: true };
           });
           try{ localStorage.setItem(_lk(uid, wk), '1'); }catch(_){}
-          if(!result || !result.claimed) return null;
+          if(!result || !result.claimed){ _gEnd(false); return null; }
           // ★ v5.694.0 自選召喚卷走老師發券同一條路(三槽寫券編號);失敗進補發佇列,下次登入自動補
           let _tkInst = null;
           if(rw.ssrPick || rw.srPick){
@@ -36075,9 +36137,11 @@
             if(typeof _logCrystalTx === 'function' && rw.crystals) _logCrystalTx(rw.crystals, why);
             if(typeof _logCoinTx === 'function' && rw.coins) _logCoinTx(rw.coins, why);
           }catch(_se){ console.warn('[ArtRank claim] 本地同步', _se); }
+          _gEnd(true);   // ★ 12-15 記憶體已補好
           // ★ v5.602.0 第 1 名原本另發 SSR 自選命星(_fbCstGrantMany),改成 SSR 自選召喚卷,已在上面同一個 transaction 進背包
           return Object.assign({ weekKey: wk }, rw);
         }catch(e){
+          try{ if(typeof _gEnd === 'function') _gEnd(false); }catch(_){}
           if(e && e.code === 'permission-denied') console.warn('[ArtRank] 認領文件寫入被 rules 拒絕 → 本次不發獎,下次登入再試');
           else console.warn('[ArtRank] claimMyAward 失敗', e);
           return null;
@@ -36822,6 +36886,7 @@
           //   注意:火龍王之牙 + 至寶機率 + 稱號發放走 window._taiwanTreasureData 等本地狀態,
           //         不適合在 transaction 內處理 — transaction 只負責「金幣 / 召喚水晶 / 經驗書」,
           //         並把 pending 標記為 claimed
+          var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門(下面「立刻存檔」之前一定結束)
           const _result = await runTransaction(_fbDb, async (tx) => {
             const _txSnap = await tx.get(PLAYER_DOC(window._gUserId));
             const _txData = _txSnap.exists() ? (_txSnap.data() || {}) : {};
@@ -36875,6 +36940,7 @@
               if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
               if(typeof refreshAllCoinsDisplay === 'function') refreshAllCoinsDisplay();
             }catch(_eSync){ console.warn('[WbSettle claim 本地同步]', _eSync); }
+            _gEnd(true);   // ★ 12-15 記憶體已補好(要在下面 gameCloudSave 之前,否則那次存檔會等到守門逾時)
             // ★ v5.449.0 本機餘額一加完就記帳(要搶在任何 gameCloudSave 的對帳之前,否則會先被記成「未分類變動」);SSR 自選命星擲完後再補記
             try{ _wbAwardLogGain(_result, Date.now(), { live: true }); }catch(_eLg0){}
             // ★ v5.451.0 立刻存檔(不等下一次自動存檔):載入時知識幣/背包取「savedAt 最新的存檔槽」,
@@ -37055,8 +37121,10 @@
             // ★ v5.449.0 寫進背包「📜 最近獲得」(知識幣/水晶/經驗書/卷軸/SSR 自選命星;龍王至寶與未收錄至寶走至寶解鎖歷史本來就看得到)
             try{ _wbAwardLogGain(_result, Date.now(), { live: true, cstPick: (_cstPickResult && _cstPickResult.granted) ? 1 : 0 }); }catch(_eLg){}
           }
+          _gEnd(false);
           return _result;
         }catch(e){
+          try{ if(typeof _gEnd === 'function') _gEnd(false); }catch(_){}
           console.error('[WbSettle] claimPending 失敗', e);
           return null;
         }

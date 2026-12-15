@@ -33137,6 +33137,11 @@ async function gameCloudSave() {
   if(window._lxpsSaveDeferTk && (Date.now() - window._lxpsSaveDeferTk) < 5000){   /* 值是開始時間;萬一沒被收掉,5 秒後自動失效,不會一直延 */
     return new Promise(function(res){ setTimeout(function(){ try{ Promise.resolve(gameCloudSave()).then(res, function(){ res(false); }); }catch(_){ res(false); } }, 30); });
   }
+  /* ★ 12-15 發獎被舊存檔蓋回根治:本頁正在領獎(雲端已加、記憶體還沒補)⇒ 先別打包,等記憶體補好再存
+     (_lxpsGrantBusy 最多 15 秒就失效,不會一直延) */
+  if(typeof window._lxpsGrantBusy === 'function' && window._lxpsGrantBusy()){
+    return new Promise(function(res){ setTimeout(function(){ try{ Promise.resolve(gameCloudSave()).then(res, function(){ res(false); }); }catch(_){ res(false); } }, 300); });
+  }
   // ★ v5.369.0 已讓出給別的分頁(index.html _lxpsMediaGuard.yieldHere)⇒ 這裡的進度是舊的,一律不存(避免蓋掉新分頁的進度)
   if(window._lxpsTabYielded) return false;
   // ★ v5.726.0 乙 這一頁的登入帳號換了(記憶體還是上一位的)⇒ 一律不存,等整頁重新載入
@@ -33428,6 +33433,7 @@ async function gameCloudSave() {
     // ★ v5.582.0 存檔修訂號:這次存檔 = 基準 + 1(主檔與 live 同一個號碼);寫成功才推進基準
     var _revThis = 0;
     try{ _revThis = (typeof window._lxpsRevNext === 'function') ? window._lxpsRevNext() : 0; if(_revThis > 0) data._rev = _revThis; }catch(_){}
+    var _grantHit0 = (window._lxpsGrantMark && +window._lxpsGrantMark.hitAt) || 0;   // ★ 12-15 這次存檔有沒有被「領獎前打包」擋下
     if(window._fbSaveLive) _saveOps.push({ name: 'live',   p: window._fbSaveLive(window._gUserId, data) });
     if(window._fbSave)     _saveOps.push({ name: 'legacy', p: window._fbSave(window._gUserId, data) });
     if(_saveOps.length > 0){
@@ -33451,6 +33457,22 @@ async function gameCloudSave() {
         }
       } catch(e) { console.error('[雲端存檔失敗]', e); }
     }
+    /* ★ 12-15 這次打包的資料比本頁剛領到的獎勵舊(被領獎守門擋下)⇒ 不算網路失敗、不跳提示,
+       稍等一下用「已含獎勵」的最新記憶體重存一次(新打包的 savedAt 一定晚於記憶體補好的時間,會通過)。 */
+    try{
+      if(((window._lxpsGrantMark && +window._lxpsGrantMark.hitAt) || 0) > _grantHit0 && !window._lxpsStaleBlocked){
+        if(!window._lxpsGrantResaveT){
+          window._lxpsGrantResaveT = new Promise(function(res){
+            setTimeout(function(){
+              window._lxpsGrantResaveT = null;
+              window._lxpsCloudSaveForceNext = true;
+              try{ Promise.resolve(gameCloudSave()).then(res, function(){ res(false); }); }catch(_){ res(false); }
+            }, 600);
+          });
+        }
+        if(!_cloudOk) return window._lxpsGrantResaveT;
+      }
+    }catch(_eGr){}
     try{
       if(_cloudOk){
         window._lxpsSaveRetryN = 0;
