@@ -6,9 +6,9 @@
 <!--MZTEST-BEGIN 試玩版專用區塊(只有 muzha-test/game.html 有;套回正式版時 tools/mz_test_sync.py promote 會拿掉)。base-blob:0a2f637ee3999bc85aa4d7a74fe920ae3c7ed0e2 -->
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
-<script src="../muzha-test/tea.js?v=T1215q"></script>
-<script src="../muzha-test/lab_gear.js?v=T1215q"></script><script src="../muzha-test/emote.js"></script><script src="../muzha-test/mz_name.js?v=1214a"></script><script src="../muzha-test/mz_set.js"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1215q';
+<script src="../muzha-test/tea.js?v=T1215r"></script>
+<script src="../muzha-test/lab_gear.js?v=T1215r"></script><script src="../muzha-test/emote.js"></script><script src="../muzha-test/mz_name.js?v=1214a"></script><script src="../muzha-test/mz_set.js"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1215r';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 S.getItem=function(k){return g.call(this,this===L?P+k:k)};S.setItem=function(k,v){return s.call(this,this===L?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===L?P+k:k)};window.__mzRaw=function(k){try{return g.call(L,String(k))}catch(e){return null}}/* ★ 12-15 搬移說明視窗用：只讀不寫，照原本的鑰匙名字讀(不加前綴) */}catch(e){}})();</script>
@@ -879,8 +879,8 @@ body.skn #bBu .ic.pic~small,body.skn .btn[data-ty=pas] .ic.pic~small{align-items
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1215q"></script>
-<script src="../muzha-test/pack-start.js?v=T1215q"></script>
+<script src="../muzha-test/pack-list.js?v=T1215r"></script>
+<script src="../muzha-test/pack-start.js?v=T1215r"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -4746,16 +4746,40 @@ function endBattle(kind,retreat=false){const B=S0.bt;if(!B)return;if(B.ens.some(
    小怪瞬間全滅；BOSS 不會被秒殺，但扣最大 HP 的 25%(這下可以打倒 BOSS，無敵中也有效)。答錯星星就消失。 */
 const STAR_FIRST=[10,18],STAR_NEXT=[24,36],STAR_LIFE=15;   /* ★ 12-08 戰鬥中知識之星掉少一點 */
 const starRnd=(a)=>a[0]+Math.random()*(a[1]-a[0]);
-function starTick(B,dt){if(B.starT===undefined)B.starT=S0.tut&&S0.tut.st===T_STAR&&!S0.tut.star?2.5:starRnd(STAR_FIRST);if(S0.tut&&S0.tut.st===T_STAR&&!S0.tut.star&&!B.star&&B.starT>4)B.starT=4;   /* ★ v5.722.0 教學第 6 步保證掉知識之星 */
+function tutorialCatStar(B,dt){
+ const cat=S0.boss
+ if(!B.boss||cat?.ty!=='cat'||cat.hp<=0)return
+ if(!S0.tut.catHalfStar&&cat.hp<=cat.mh*.5){
+  S0.tut.catHalfStar=true
+  let x=S0.x,y=S0.y
+  // Prefer a short, unobstructed walk within the arena.
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,dx=Math.cos(a)*24,dy=Math.sin(a)*24
+   let clear=true
+   for(let j=1;j<=4;j++){
+    const px=S0.x+j*dx,py=S0.y+j*dy
+    if(!btIn(B,px,py,20)||blockedP(px,py,0)||cardAt(px,py,10)||hBlock(px,py)){clear=false;break}
+   }
+   if(clear&&dist(cat.x,cat.y,S0.x+4*dx,S0.y+4*dy)>65){x+=4*dx;y+=4*dy;break}
+  }
+  placeKnowledgeStar(B,x,y)
+ }
+ if(B.star)starTick(B,dt)
+}
+function starTick(B,dt){
+ if(B.starT===undefined&&!S0.tut)B.starT=starRnd(STAR_FIRST)
  const s=B.star;
- if(!s){B.starT-=dt;if(B.starT<=0){B.starT=starRnd(STAR_NEXT);starDrop(B)}return}
+ if(!s){if(S0.tut)return;B.starT-=dt;if(B.starT<=0){B.starT=starRnd(STAR_NEXT);starDrop(B)}return}
  s.t+=dt;if(s.t>STAR_LIFE){B.star=null;fx({k:'poof',x:s.x,y:s.y-20,c:'#ffe27a'});return}
  if(s.t>s.fall&&!S0.dead&&S0.roll<=0&&dist(S0.x,S0.y,s.x,s.y)<40&&S0.z<30){B.star=null;starEat(B)}}
-function starDrop(B){const tN=S0.tut&&!S0.tut.star,ox=tN?S0.x:B.x,oy=tN?S0.y:B.y;for(let i=0;i<40;i++){const a=Math.random()*6.283,d=tN?90+Math.random()*120:60+Math.random()*(B.r-120),x=ox+Math.cos(a)*d,y=oy+Math.sin(a)*d;
+function starDrop(B){for(let i=0;i<40;i++){const a=Math.random()*6.283,d=60+Math.random()*(B.r-120),x=B.x+Math.cos(a)*d,y=B.y+Math.sin(a)*d;
   if(solid(tAt(x,y),0,0)||solid(tAt(x+18,y),0,0)||solid(tAt(x-18,y),0,0)||solid(tAt(x,y-18),0,0)||inVault(y)!==inVault(S0.y))continue;
-  B.star={x,y,t:0,fall:.9};advSfx('sfx-fantasy',.55);addTxt(x,y-120,'知識之星！','#ffe27a',1);return}}
+  placeKnowledgeStar(B,x,y);return}}
+function placeKnowledgeStar(B,x,y){
+ B.star={x,y,t:0,fall:.9};advSfx('sfx-fantasy',.55);addTxt(x,y-120,'知識之星！','#ffe27a',1)
+}
 function starEat(B){S0.starN=(S0.starN||0)+1;if(S0.tut)S0.tut.star=1;advSfx('sfx-goddess',.7);hitStop=Math.max(hitStop,.15);
- if(S0.tut){quiz.star=1;quiz.hint='連續答對 3 題，星星三層全亮，就能施展「知識就是力量」！';quiz.wrongTxt='星星的光散掉了…沒關係，再吃一顆試試！';quiz(3,'⭐ 知識之星',1,ok=>{quiz.star=0;quiz.hint=null;quiz.wrongTxt=null;if(!S0||S0.dead)return;if(ok){knowPower2();setTimeout(()=>{try{if(S0&&S0.tut&&!S0.tut.kpI){S0.tut.kpI=1;kpIntro()}}catch(e){}},2800)}else toast('知識之星飛走了…連續答對 3 題才能發動喔！',2200)});return}   /* ★ 12-13 老師：教學關也改成連答 3 題＋隨機 8 種效果(題目用一般難度，不出最難題)，第一次發動後跳一張 8 種效果介紹 */
+ if(S0.tut){quiz.star=1;quiz.hint='連續答對 3 題，星星三層全亮，就能施展「知識就是力量」！';quiz.wrongTxt='星星的光散掉了…沒關係，繼續挑戰九尾空貓怪！';quiz(3,'⭐ 知識之星',1,ok=>{quiz.star=0;quiz.hint=null;quiz.wrongTxt=null;if(!S0||S0.dead)return;if(ok){knowPower2();setTimeout(()=>{try{if(S0&&S0.tut&&!S0.tut.kpI){S0.tut.kpI=1;kpIntro()}}catch(e){}},2800)}else toast('知識之星飛走了…連續答對 3 題才能發動喔！',2200)});return}   /* ★ 12-13 老師：教學關也改成連答 3 題＋隨機 8 種效果(題目用一般難度，不出最難題)，第一次發動後跳一張 8 種效果介紹 */
   quiz.star=1;quiz.hard=1;quiz.wrongTxt='星星的光散掉了…下次再接再厲！';quiz(3,'⭐ 知識之星',1,ok=>{quiz.star=0;quiz.hard=0;quiz.wrongTxt=null;if(!S0||S0.dead)return;if(ok)knowPower2();else toast('知識之星飛走了…連續答對 3 題才能發動喔！',2200)})}
 /* ===== ★ 12-13 老師「讓每一場戰鬥都充滿知識挑戰」第一批 =====
    1. 知識之星：題目變難(先出「我很會」題)，要連續答對 3 題才發動。題目旁有一顆三層的星星，答對一題亮一層、發光粒子變多，三層全亮就發動。
@@ -4843,7 +4867,7 @@ function btTick(dt,ix,iy){
  const B=S0.bt;if(!B)return;B.t+=dt;
  if(S0.mp===2){btClamp(B,S0,3);return}if(S0.mp&&B.gp&&!btIn(B,S0.x,S0.y,0)){S0.x=B.gp.x;S0.y=B.gp.y;S0.gh=hAt(S0.x,S0.y-4);S0.air=0;S0.z=0}   /* ★ 連線 B-2：開打時不在這間房的人，拉到開打的地方 */
  try{kbTick(B,dt)}catch(err){_mzErr('kb',err)}if(B.ens.every(e=>e.hp<=0)){endBattle('win');return}
- if(!S0.tut)starTick(B,dt);try{aiTick(B,dt)}catch(err){_mzErr('ai',err)}
+ if(S0.tut)tutorialCatStar(B,dt);else starTick(B,dt);try{aiTick(B,dt)}catch(err){_mzErr('ai',err)}
  btClamp(B,S0,3);   /* ★ v5.738.0 戰鬥範圍＝整個小區：走到小區出口(兩張地圖的接縫)還一直往外推才會出現逃跑讀條；BOSS 房門關著，貼著牆往外推 */
  const ed=!S0.tut&&btEdge(B,ix,iy,B.boss?72:30);if(ed)B.ed=ed;
  const out=!!ed&&!(B.boss&&time-(S0.lastAtkT||-99)<2);   /* ★ 12-08 BOSS 戰：一邊後退一邊攻擊(風箏)不算逃跑；停手 2 秒以上往外推才算 */

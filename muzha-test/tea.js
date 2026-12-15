@@ -695,7 +695,33 @@ function teaArt(id,size){return '<img src="../muzha-test/img/inventory_T1215m/'+
 function ingredient(k,size){return teaArt(32+Object.keys(FOOD).indexOf(k),size)}
 function dishArt(r,size){return teaArt(39+RCP.indexOf(r),size)}
 var FOOD={tea:['🍃','茶葉',50],rice:['🍚','白米',50],egg:['🥚','雞蛋',60],veg:['🥬','青菜',60],yam:['🍠','地瓜',50],fish:['🐟','溪魚',100],pork:['🥩','豬肉',100]};
-function openShop(msg){var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　📘 你有知識幣 <b>'+kcHave(w)+'</b></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div class="teaScr" style="text-align:left"><p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
+function openShop(msg){
+ // Keep the same scroll container and purchase buttons alive during a transaction.
+ if(msg){
+  var list=$('teaShopList')
+  if(!list)return
+  var state=W(),balance=kcHave(state),weekly=fgWk(state)
+  $('teaShopBalance').textContent=balance
+  $('teaShopStatus').textContent=msg
+  list.querySelectorAll('.teaB,.teaF,.teaG').forEach(function(btn){
+   var k=btn.dataset.k,m=btn.dataset.m,price,info,sold=false
+   if(m){
+    var bought=m==='g'?weekly.bg:weekly.br
+    price=FG_PRICE[m];sold=bought>=FG_WEEK
+    info='你有 '+(m==='g'?weekly.g:weekly.r)+' 個・這週買了 '+bought+'/'+FG_WEEK
+    if(sold)btn.textContent='這週買完了'
+   }else if(btn.classList.contains('teaF')){
+    price=FOOD[k][2];info='食材籃裡有 '+((state.food||{})[k]|0)+' 個'
+   }else{
+    price=+btn.dataset.p;info='倉庫裡有 '+(state.i[k]|0)+' 個'
+   }
+   var counter=btn.parentNode.querySelector('div>small:last-child')
+   if(counter&&counter.textContent!==info)counter.textContent=info
+   btn.disabled=sold||balance<price;btn.style.opacity=btn.disabled?'.5':''
+  })
+  return
+ }
+ var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　📘 你有知識幣 <b id="teaShopBalance">'+kcHave(w)+'</b></p><div id="teaShopStatus" role="status" style="color:#2e7d32;font-weight:700;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div><div id="teaShopList" class="teaScr" style="text-align:left"><p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
  SHOP.forEach(function(x){var inf=(A.itemInfo&&A.itemInfo(x[0]))||{};h+='<div class="bagR"><span class="bi">'+(A.itemIc?A.itemIc(x[0]):A.icI(x[0]))+'</span><div style="flex:1"><b>'+x[1]+'</b>'+(inf.d?'<small class="teaD">'+inf.d+'</small>':'')+'<small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(kcHave(w)<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];h+='<div class="bagR"><span class="bi" style="font-size:26px">'+ingredient(k,32)+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(kcHave(w)<f[2]?' disabled style="opacity:.5"':'')+'>📘 '+f[2]+'</button></div>'});
@@ -777,31 +803,86 @@ var FG_D={g:'在工作桌用：把裝備的一條詞條數值磨高（不會失�
 function fgShopHtml(w){var f=fgWk(w),h='<p class="plh" style="margin:8px 0 4px">🛠️ 工作桌用的材料（每週一重新計算，各限買 '+FG_WEEK+' 個；不佔倉庫格子）</p>';
  ['g','r'].forEach(function(m){var bought=m==='g'?f.bg:f.br,p=FG_PRICE[m],no=kcHave(w)<p||bought>=FG_WEEK;h+='<div class="bagR"><span class="bi" style="font-size:26px">'+teaArt(m==='g'?30:31,32)+'</span><div style="flex:1"><b>'+FG_N[m]+'</b><small class="teaD">'+FG_D[m]+'</small><small style="display:block">你有 '+(m==='g'?f.g:f.r)+' 個・這週買了 '+bought+'/'+FG_WEEK+'</small></div><button class="mb teaG" data-m="'+m+'"'+(no?' disabled style="opacity:.5"':'')+'>'+(bought>=FG_WEEK?'這週買完了':'📘 '+p)+'</button></div>'});return h}
 function fgShopBind(){[].forEach.call($('mbox').querySelectorAll('.teaG'),function(b){b.onclick=function(){var m=b.dataset.m,w=W(),f=fgWk(w),p=FG_PRICE[m];if(kcHave(w)<p||(m==='g'?f.bg:f.br)>=FG_WEEK)return;kcPay(w,p,'茶館買 '+FG_N[m],function(){var w=W(),f=fgWk(w);if(m==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}A.whLog('向茶老伯買',{n:FG_N[m]},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+FG_N[m]+' ×1')})}})}
-/* --- 爐灶：選食譜 → 選火候 → 答一題 → 料理放到出菜窗台 --- */
-var HEAT=['小火','中火','大火'];
-var RCP=[{id:'egg',n:'茶葉蛋',e:'🥚',need:{tea:1,egg:1},heat:0,why:'茶葉蛋要用小火慢慢滷，味道才會進去',bl:'hp'},
- {id:'porridge',n:'地瓜粥',e:'🥣',need:{rice:1,yam:1},heat:0,why:'煮粥火太大會燒焦黏鍋，小火慢慢熬',bl:'regen'},
- {id:'friedrice',n:'鐵觀音炒飯',e:'🍛',need:{rice:1,tea:1,egg:1},heat:2,why:'炒飯要大火快炒，飯粒才會粒粒分明',bl:'atk'},
- {id:'fish',n:'清蒸溪魚',e:'🐟',need:{fish:1,veg:1},heat:1,why:'蒸魚用中火，水滾了蒸幾分鐘剛剛好',bl:'qh'},
- {id:'stew',n:'包種茶燉肉',e:'🍲',need:{pork:1,tea:1},heat:1,why:'燉肉用中火先煮滾，肉才會熟透又不柴',bl:'en'},
- {id:'veg',n:'快炒青菜',e:'🥬',need:{veg:2},heat:2,why:'青菜大火快炒，才會翠綠又脆',bl:'crit'},
- {id:'soup',n:'茶香魚湯',e:'🍵',need:{fish:1,tea:1,veg:1},heat:0,why:'煮湯用小火慢慢煮，湯才會清、魚肉不會散',bl:'cd'}];
-var QN=['普通','美味','完美'];
+/* --- 爐灶：選食譜 → 甜蜜點起鍋 → 料理放到出菜窗台 --- */
+
+var RCP=[{id:'egg',n:'茶葉蛋',e:'🥚',need:{tea:1,egg:1},bl:'hp'},
+ {id:'porridge',n:'地瓜粥',e:'🥣',need:{rice:1,yam:1},bl:'regen'},
+ {id:'friedrice',n:'鐵觀音炒飯',e:'🍛',need:{rice:1,tea:1,egg:1},bl:'atk'},
+ {id:'fish',n:'清蒸溪魚',e:'🐟',need:{fish:1,veg:1},bl:'qh'},
+ {id:'stew',n:'包種茶燉肉',e:'🍲',need:{pork:1,tea:1},bl:'en'},
+ {id:'veg',n:'快炒青菜',e:'🥬',need:{veg:2},bl:'crit'},
+ {id:'soup',n:'茶香魚湯',e:'🍵',need:{fish:1,tea:1,veg:1},bl:'cd'}];
+var QN=['普通','普通','優質'];
 function blOf(id){for(var i=0;i<A.BL.length;i++)if(A.BL[i].id===id)return A.BL[i];return null}
 function blTxt(r,q){var b=blOf(r.bl);return b?b.n+'：'+b.d(b.cap*(q+1)/5):''}
 function has(need){var f=W().food||{};for(var k in need)if((f[k]|0)<need[k])return false;return true}
 function needTxt(need){var f=W().food||{};return Object.keys(need).map(function(k){var ok=(f[k]|0)>=need[k];return '<span style="color:'+(ok?'#2e7d32':'#b3261e')+'">'+ingredient(k,20)+FOOD[k][1]+'×'+need[k]+'</span>'}).join('　')}
-function openCook(msg){var w=W(),h='<h2>🔥 爐灶：做一道料理</h2><p style="margin:2px 0 6px">全隊吃了料理，<b>下一場探險一開始</b>就多一個祝福。火候選對、題目答對，料理越好、祝福越強。</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+(w.meal?'<p style="color:#b5560a;margin:2px 0">出菜窗台上已經有一道「'+w.meal.n+'」，再做會換掉它。</p>':'')+'<div class="teaScr" style="text-align:left">';
- RCP.forEach(function(r){var ok=has(r.need);h+='<div class="bagR"><span class="bi" style="font-size:28px">'+dishArt(r,36)+'</span><div style="flex:1"><b>'+r.n+'</b><small style="display:block">'+needTxt(r.need)+'</small><small style="display:block">祝福：'+A.esc(blTxt(r,0))+'（完美時 '+A.esc(blOf(r.bl).d(blOf(r.bl).cap*3/5).replace(/^.*?([+\-]?[\d.]+%).*$/,'$1'))+'）</small></div><button class="mb teaR" data-id="'+r.id+'"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?'開始做':'食材不夠')+'</button></div>'});
+function openCook(msg){var w=W(),h='<h2>🔥 爐灶：做一道料理</h2><p style="margin:2px 0 6px">全隊吃了料理，<b>下一場探險一開始</b>就多一個祝福。備料、烹調、起鍋各按一次，命中兩次金色甜蜜點就能做出效果多 50% 的優質料理。</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+(w.meal?'<p style="color:#b5560a;margin:2px 0">出菜窗台上已經有一道「'+w.meal.n+'」，再做會換掉它。</p>':'')+'<div class="teaScr" style="text-align:left">';
+ RCP.forEach(function(r){var ok=has(r.need);h+='<div class="bagR"><span class="bi" style="font-size:28px">'+dishArt(r,36)+'</span><div style="flex:1"><b>'+r.n+'</b><small style="display:block">'+needTxt(r.need)+'</small><small style="display:block">普通：'+A.esc(blTxt(r,1))+'<br>優質：'+A.esc(blTxt(r,2))+'</small></div><button class="mb teaR" data-id="'+r.id+'"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?'開始做':'食材不夠')+'</button></div>'});
  h+='</div><p style="font-size:13px;color:#668;margin:6px 0 0">食材跟櫃台的茶老伯買。</p><div class="row"><button class="mb pri" id="teaX">離開爐灶</button></div>';modal(h);
- [].forEach.call($('mbox').querySelectorAll('.teaR'),function(b){b.onclick=function(){cookHeat(RCP.filter(function(r){return r.id===b.dataset.id})[0])}});closeBtn('teaX')}
-function cookHeat(r){modal('<h2>'+dishArt(r,36)+' '+r.n+'：選火候</h2><p>「'+A.esc(r.why.replace(/小火|中火|大火/g,'？火'))+'」</p><p>要用哪一種火呢？</p><div class="row">'+HEAT.map(function(n,i){return '<button class="mb teaH" data-i="'+i+'" style="min-width:90px">🔥 '+n+'</button>'}).join('')+'</div>');
- [].forEach.call($('mbox').querySelectorAll('.teaH'),function(b){b.onclick=function(){cookQuiz(r,+b.dataset.i===r.heat)}})}
-function cookQuiz(r,heatOk){var db=A.QDB[A.subject]||A.QDB[Object.keys(A.QDB)[0]],q=db[Math.floor(Math.random()*db.length)],order=q[1].map(function(_,i){return i}).sort(function(){return Math.random()-.5});
- modal('<h2>👨‍🍳 起鍋前考考你</h2><p style="font-size:17px;font-weight:700">'+A.esc(q[0])+'</p><div class="ch">'+order.map(function(i){return '<button class="teaQ" data-i="'+i+'">'+A.esc(q[1][i])+'</button>'}).join('')+'</div>');
- [].forEach.call($('mbox').querySelectorAll('.teaQ'),function(b){b.onclick=function(){var ok=+b.dataset.i===q[2];cookDone(r,heatOk,ok,q)}})}
-function cookDone(r,heatOk,quizOk,q){var w=W(),k;if(!has(r.need)){openCook();return}for(k in r.need)w.food[k]-=r.need[k];var ql=(heatOk?1:0)+(quizOk?1:0);w.meal={id:r.id,n:QN[ql]+'的'+r.n,q:ql,bl:r.bl};w.st=w.st||{};w.st.cook=(w.st.cook|0)+1;if(ql===2)w.st.cookP=(w.st.cookP|0)+1;save();A.sfx(ql===2?'sfx-level-up':'sfx-reward-use',.6);
- modal('<h2>'+dishArt(r,36)+' 做好了：'+QN[ql]+'的'+r.n+'！</h2><p>火候：'+(heatOk?'✅ 選對了':'❌ 不太對——'+A.esc(r.why))+'</p><p>題目：'+(quizOk?'✅ 答對了':'❌ 答錯了，正確答案是「'+A.esc(q[1][q[2]])+'」')+'</p><p>祝福：<b>'+A.esc(blTxt(r,ql))+'</b></p><p>料理放到<b>出菜窗台</b>了，走過去讓全隊開動吧！</p><div class="row"><button class="mb pri" id="teaX">好</button></div>');closeBtn('teaX')}
+ [].forEach.call($('mbox').querySelectorAll('.teaR'),function(b){b.onclick=function(){cookTiming(RCP.filter(function(r){return r.id===b.dataset.id})[0])}});closeBtn('teaX')}
+function cookTiming(r,step=0,hits=0){
+ var stages=['備料','烹調','起鍋'],stage=stages[step]
+ var center=32+Math.random()*36,half=10,pos=0,finished=false,frame,start
+ modal('<h2>'+dishArt(r,40)+' '+r.n+'</h2>'+
+  '<p>'+stages.map(function(n,i){return i===step?'<b style="color:#9b4700">【'+n+'】</b>':n}).join(' → ')+'<br>已命中 '+hits+' 次，三次中命中兩次，料理效果多 50%。</p>'+
+  '<div id="cookTrack" style="position:relative;height:32px;margin:25px 18px;border:3px solid #503220;border-radius:18px;background:linear-gradient(#201e2d,#514259);box-shadow:inset 0 3px 6px #0007">'+
+  '<div style="position:absolute;inset:0 auto 0 '+(center-half)+'%;width:'+2*half+'%;background:linear-gradient(#fff2a3,#ffc334,#ec8517);box-shadow:0 0 14px #ffbd3a;text-align:center;line-height:32px;color:#744012">★</div>'+
+  '<i id="cookNeedle" style="position:absolute;top:-7px;bottom:-7px;width:5px;left:0;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #402818,0 0 9px white;border-radius:5px"></i></div>'+
+  '<div class="row"><button class="mb" id="cookCancel">返回</button><button class="mb pri" id="cookStop" style="min-width:150px;min-height:52px;touch-action:manipulation">🍳 '+stage+'（空白鍵）</button></div>')
+ var btn=$('cookStop'),needle=$('cookNeedle'),track=$('cookTrack')
+ function active(){return btn.isConnected&&$('modal').style.display==='flex'}
+ function stop(){
+  finished=true;cancelAnimationFrame(frame)
+  window.removeEventListener('keydown',key,true)
+ }
+ function tick(now){
+  if(finished||!active()){stop();return}
+  if(start==null)start=now
+  pos=100*(1-Math.abs(((now-start)/1250)%2-1))
+  needle.style.left=pos+'%'
+  frame=requestAnimationFrame(tick)
+ }
+ function hit(e){
+  if(finished||!active()||e.button>0)return
+  e.preventDefault();stop()
+  var sweet=Math.abs(pos-center)<=half
+  btn.disabled=true;$('cookCancel').disabled=true
+  if(sweet)hits++
+  btn.textContent=sweet?'✨ 命中甜蜜點！':'已完成'+stage
+  if(step<2)A.sfx(sweet?'sfx-quiz-correct':'sfx-sel',.45)
+  if(sweet){
+   track.style.boxShadow='0 0 20px #ffb12d'
+   if(track.animate)track.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],240)
+  }
+  setTimeout(function(){
+   if(!active())return
+   if(step<2)cookTiming(r,step+1,hits)
+   else cookDone(r,hits)
+  },550)
+ }
+ function key(e){
+  if(e.code==='Space'&&active()){
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)hit(e)
+  }
+ }
+ $('cookCancel').onclick=function(){stop();openCook()}
+ btn.onpointerdown=hit;btn.onclick=hit
+ window.addEventListener('keydown',key,true)
+ frame=requestAnimationFrame(tick)
+}
+function cookDone(r,hits){
+ var sweet=hits>=2
+ var w=W(),ql=sweet?2:1
+ if(!has(r.need)){openCook();return}
+ for(var k in r.need)w.food[k]-=r.need[k]
+ w.meal={id:r.id,n:QN[ql]+'的'+r.n,q:ql,bl:r.bl}
+ w.st=w.st||{};w.st.cook=(w.st.cook|0)+1
+ if(sweet)w.st.cookP=(w.st.cookP|0)+1
+ save();A.sfx(sweet?'sfx-level-up':'sfx-reward-use',.6)
+ modal('<h2>'+dishArt(r,36)+' '+w.meal.n+'！</h2><p>命中 '+hits+' / 3　'+(sweet?'✨ 祝福效果多 50%！':'下次再挑戰優質料理！')+'</p><p>祝福：<b>'+A.esc(blTxt(r,ql))+'</b></p><p>料理放到<b>出菜窗台</b>了，走過去讓全隊開動吧！</p><div class="row"><button class="mb pri" id="teaX">好</button></div>')
+ closeBtn('teaX')
+}
 /* --- 出菜窗台：全隊吃料理 --- */
 function openMeal(){var w=W(),h='<h2>🍱 出菜窗台</h2>';
  if(w.pre)h+='<p>全隊已經吃飽了：下一場探險一開始會得到<br><b>'+A.esc(w.pre.n)+'</b></p>'+(w.meal?'<p style="color:#b5560a">窗台上還有一道「'+A.esc(w.meal.n)+'」，要等這次的祝福用掉（去探險一次）才能再吃。</p>':'')+'<div class="row"><button class="mb pri" id="teaX">好</button></div>';
@@ -813,7 +894,7 @@ var ACH=[['run1','🌱','第一次探險','完成 1 次迷宮探險','runs',1,20
  ['kill100','⚔️','小試身手','累計打倒 100 個敵人','kills',100,500],['kill1000','🗡️','千人斬','累計打倒 1000 個敵人','kills',1000,3000],['chest30','📦','開箱達人','累計打開 30 個寶箱','chests',30,800],
  ['q100','📚','用功的冒險者','累計答對 100 題','qOk',100,1000],['q500','🎓','知識小博士','累計答對 500 題','qOk',500,4000],['perf1','💯','BOSS 題全對','BOSS 戰的題目全部答對 1 次','perfect',1,1500],
  ['tre1','💎','第一件至寶','得到 1 件至寶','tre',1,2000],['tre10','🔱','至寶滿級','把 1 件至寶練到 Lv.10','treMax',10,5000],['gear20','🛡️','裝備收藏家','個人倉庫裡有 20 件裝備','gear',20,1000],
- ['cook1','🍳','小廚師','做出 1 道料理','cook',1,300],['cook10','👨‍🍳','茶館主廚','做出 10 道料理','cook',10,1500],['cookP','✨','完美料理','做出 1 道「完美」的料理','cookP',1,800],['kc50k','💰','小富翁','累計賺到 50000 知識幣','kcAll',50000,3000]];
+ ['cook1','🍳','小廚師','做出 1 道料理','cook',1,300],['cook10','👨‍🍳','茶館主廚','做出 10 道料理','cook',10,1500],['cookP','✨','優質料理','做出 1 道「優質」的料理','cookP',1,800],['kc50k','💰','小富翁','累計賺到 50000 知識幣','kcAll',50000,3000]];
 function statOf(k){var w=W(),s=w.st||{};if(k==='tre')return w.t.length;if(k==='treMax')return w.t.reduce(function(m,q){return Math.max(m,q.lv|0)},0);if(k==='gear')return w.g.length;return s[k]|0}
 function openLog(msg){var w=W();w.ach=w.ach||[];var canN=0,h='';ACH.forEach(function(a){var v=Math.min(statOf(a[4]),a[5]),ok=v>=a[5],got=w.ach.indexOf(a[0])>=0;if(ok&&!got)canN++;
    h+='<div class="bagR" style="'+(got?'opacity:.6':ok?'border-color:#d99a12;background:#fff3c4':'')+'"><span class="bi" style="font-size:28px">'+a[1]+'</span><div style="flex:1"><b>'+a[2]+'</b><small style="display:block">'+a[3]+'（'+v+' / '+a[5]+'）</small><div style="height:6px;border-radius:9px;background:#e8dcb8;overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:'+Math.round(v/a[5]*100)+'%;background:linear-gradient(90deg,#8fd16a,#3aa35a)"></i></div></div>'+(got?'<span style="font-weight:800;color:#2e7d32">✔ 已領</span>':'<button class="mb teaAc" data-id="'+a[0]+'"'+(ok?'':' disabled style="opacity:.5"')+'>📘 '+a[6]+'</button>')+'</div>'});
@@ -855,7 +936,7 @@ function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===i
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
- ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作桌</b>可以把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這兩件事只有在茶館才能做。'],['stove','<b>爐灶</b>可以做料理。火候選對、題目答對，料理就越好吃！'],
+ ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作桌</b>可以把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這兩件事只有在茶館才能做。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
  ['meal','料理做好會放在<b>出菜窗台</b>。全隊吃了，下一場探險一開始就多一個祝福。'],['wh','<b>個人倉庫</b>有 100 格，探險帶回來的裝備、道具、至寶和知識幣都放這裡，也在這裡決定誰穿什麼、帶什麼去。'],
  ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以看每位英雄的介紹。'],
  ['mail','門外的<b>信箱</b>之後可以收好友寄來的信和物品。'],['exit','準備好了，就從這條路<b>出發去迷宮</b>：選好隊伍、全員準備好，再種下種子就能開始。祝你們探險順利！']];
