@@ -3381,16 +3381,35 @@ function canvasOpen(opt){
     try{ stage.setPointerCapture(e.pointerId); }catch(_){}
     /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:QuickShape 第二指吸附 — 形狀已辨識、手還沒放開時,另一指按住畫面 ⇒ 吸成正圓/正方形/45° 直線(不進捏合縮放;
        之後繼續拖,PK.shapeAdjust 會自己看 PK.qsSnapHeld 判斷另一指還按著沒,放開那一指就恢復自由調整) */
-    if(S.stroke && S.stroke.qs && e.pointerId !== S.stroke.pid && PK && PK.shapeSnap){ S.stroke.qs.s = PK.shapeSnap(S.stroke.qs.s); qsRedraw(); return; }
+    var qsP = S.stroke && S.ptr[S.stroke.pid];   /* (2026-12-15)畫線那一指超過 3 秒沒動 ⇒ 多半是漏送放開的幽靈手指,不再當成「按住吸附」(否則之後每一下都被吃掉) */
+    if(S.stroke && S.stroke.qs && e.pointerId !== S.stroke.pid && PK && PK.shapeSnap && !(qsP && now() - (qsP.lm || qsP.t) > 3000)){ S.stroke.qs.s = PK.shapeSnap(S.stroke.qs.s); qsRedraw(); return; }
     S.ptrType = e.pointerType;
     if(e.pointerType === 'pen') S.penSeen = true;
     S.ptr[e.pointerId] = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: now(), type: e.pointerType };
-    var touches = pts().filter(function(p){ return p.type === 'touch'; });
+    var touches = tps();
     if(e.pointerType === 'touch') S.lastDown = e;
-    if(e.pointerType === 'touch' && touches.length >= 2){ gestStart(touches); return; }
+    if(e.pointerType === 'touch' && touches.length >= 2){
+      /* ★ (2026-12-15・老師「創意工坊用手指畫圖時會發生畫一畫突然無法用手指畫變成只能移動畫布」)手掌防誤觸 —
+         根因:畫畫時手掌/手腕碰到螢幕,或 iPad 漏送某指放開(幽靈手指),都被算成「第二根手指」⇒ 進兩指縮放/移動畫布;
+         手掌一直靠著 ⇒ 之後每一筆都變成移動畫布。
+         改法(學 Procreate):兩指縮放要兩根手指差不多同時按下(0.4 秒內)。
+           ・先按的那一指正在畫(移動過、0.5 秒內還在動)⇒ 新來的這一下當手掌,不理它,繼續畫。
+           ・先按的那一指按了超過 0.4 秒、現在沒在動 ⇒ 它是靠著的手掌(或漏送放開的幽靈手指)⇒ 它當手掌(畫過的線照樣留著),用新的這一指畫。
+         被當成手掌的觸碰不算手指數,直到它放開。 */
+      var me = S.ptr[e.pointerId], ot = touches.filter(function(p){ return p !== me; }), o = ot[0];
+      if(!S.gest && ot.length === 1){
+        var mv = Math.abs(o.x - o.sx) + Math.abs(o.y - o.sy), old = now() - o.t > 400, busy = now() - (o.lm || o.t) < 500;
+        if(old ? (mv >= 8 && busy) : mv >= 24){ me.palm = true; return; }
+        if(old){ o.palm = true; if(S.stroke && S.stroke.pid === o.id && mv >= 8) strokeEnd(); opsClear(); down1(e); return; }
+      }
+      gestStart(touches); return;
+    }
     down1(e);
   });
-  function gestStart(touches){ cancelStroke(); clearTimeout(S.lp); S.stampPend = null; S.bucketPend = null; if(S.lasso){ S.lasso = null; } if(S.fdrag){ S.fdrag = null; if(S.float) S.float.hot = null; } S.selDrag = null; S.vpDrag = null; S.textPend = null; S.rcPend = null;
+  /* 目前算數的手指(不含被當成手掌的觸碰) */
+  function tps(){ return pts().filter(function(p){ return p.type === 'touch' && !p.palm; }); }
+  function opsClear(){ cancelStroke(); clearTimeout(S.lp); S.stampPend = null; S.bucketPend = null; S.wandPend = null; S.lpDone = null; if(S.lasso){ S.lasso = null; } if(S.fdrag){ S.fdrag = null; if(S.float) S.float.hot = null; } S.selDrag = null; S.vpDrag = null; S.textPend = null; S.rcPend = null; if(S.pan){ S.pan = null; stage.style.cursor = S.space ? 'grab' : 'crosshair'; } }
+  function gestStart(touches){ opsClear();
     var c0 = mid(touches[0], touches[1]);
     S.gest = { n: touches.length, t: now(), moved: false, d0: dist(touches[0], touches[1]), c0: c0, a0: Math.atan2(touches[1].y - touches[0].y, touches[1].x - touches[0].x), v0: { s: S.view.s, x: S.view.x, y: S.view.y, r: S.view.r }, w0: toWorld(c0.x, c0.y), ids: [touches[0].id, touches[1].id] }; }
   /* ★ v1.1.10(老師「一隻手指畫不出線條,反而變成縮放」)— 根因:iPad 偶爾漏送某根手指的 pointerup/pointercancel,
@@ -3406,6 +3425,7 @@ function canvasOpen(opt){
     if(S.stroke && !S.ptr[S.stroke.pid] && S.ptrType === 'touch') strokeEnd();
     if(S.stampPend && !S.ptr[S.stampPend.id]) S.stampPend = null;
     if(!S.gest) return;
+    tp = tp.filter(function(q){ return !q.palm; });   /* 手掌不算手指 */
     if(tp.length >= 2){ gestStart(tp); return; }
     var wasNew = !S.gest.moved && now() - S.gest.t < 400; S.gest = null;
     d = S.lastDown;
@@ -3444,8 +3464,9 @@ function canvasOpen(opt){
     var p = S.ptr[e.pointerId], ts;
     if(e.pointerType !== 'touch'){ S.hover = toWorld(e.clientX, e.clientY); S.ptrType = e.pointerType; if(!S.stroke) req(); }
     if(!p) return;
-    p.x = e.clientX; p.y = e.clientY;
-    if(S.gest){ ts = pts().filter(function(q){ return q.type === 'touch'; }); if(ts.length >= 2){
+    p.x = e.clientX; p.y = e.clientY; p.lm = now();
+    if(p.palm) return;   /* 被當成手掌的觸碰:不畫、不縮放 */
+    if(S.gest){ ts = tps(); if(ts.length >= 2){
         /* ★ v1.3.0 兩指:捏合縮放+平移+旋轉(老師選乙第 7 項「雙指旋轉畫布」);轉到接近 0°/90°/180°/270° 會自動吸正;手指下面那一點不跑掉 */
         var t0 = ts[0], t1 = ts[1], G = S.gest, ia, ib;
         if(G.ids){ ia = S.ptr[G.ids[0]]; ib = S.ptr[G.ids[1]]; if(ia && ib){ t0 = ia; t1 = ib; } }
@@ -3472,7 +3493,8 @@ function canvasOpen(opt){
   function upH(e){
     var p = S.ptr[e.pointerId], g = S.gest;
     delete S.ptr[e.pointerId]; clearTimeout(S.lp);
-    if(g){ if(!pts().filter(function(q){ return q.type === 'touch'; }).length){ S.gest = null; if(!g.moved && now() - g.t < 350) multiTapGo(g.n, g.t); } return; }   /* ★ v1.3.0 四指點一下 = 全螢幕(收起工具列);★ v1.3.8 經 multiTapGo 去重 */
+    if(p && p.palm) return;   /* 手掌放開:什麼都不做 */
+    if(g){ if(!tps().length){ S.gest = null; if(!g.moved && now() - g.t < 350) multiTapGo(g.n, g.t); } return; }   /* ★ v1.3.0 四指點一下 = 全螢幕(收起工具列);★ v1.3.8 經 multiTapGo 去重 */
     if(S.pan){ S.pan = null; stage.style.cursor = S.space ? 'grab' : 'crosshair'; return; }
     if(S.vpDrag && S.vpDrag.pid === e.pointerId){ S.vpDrag = null; req(); return; }
     if(S.selDrag && S.selDrag.pid === e.pointerId){ var sd2 = S.selDrag; S.selDrag = null; if(e.type === 'pointerup') selEnd(sd2); req(); return; }
