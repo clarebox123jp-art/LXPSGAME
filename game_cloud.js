@@ -16468,7 +16468,76 @@
                heroes: (rw.reward && Array.isArray(rw.reward.unlockedHeroes)) ? rw.reward.unlockedHeroes.slice(0, 20) : [],
                enabled: rw.enabled !== false };
     });
-    return { ok: true, all: _all, claimed: _claimed, log: _log, comp: _comp };
+    // ★ 雲端方案甲:GM 卷使用紀錄(_gmTkUse)跟本機聯集,順便把本機有、雲端沒有的補上雲(含 v5.814.0 只記在本機的舊紀錄)
+    let _gmTkUse = [];
+    try{ _gmTkUse = await window._fbGmTkUseSync(_pd, _uid); }catch(_eTu){ _gmTkUse = []; }
+    return { ok: true, all: _all, claimed: _claimed, log: _log, comp: _comp, gmTkUse: _gmTkUse };
+  };
+
+  // ════════════════════════════════════════════════════════════════════
+  // ★ GM 卷使用紀錄上雲(老師 12-15 裁定雲端方案「甲」)
+  //   欄位:主檔 players/{uid}._gmTkUse(陣列),只存 { t:券編號, it:券種, at:使用時間, rid:獎勵編號前段, r:換到什麼, ra:時間 }。
+  //   ① 寫入一律 arrayUnion(伺服器端聯集)⇒ 兩台裝置各自寫、互不覆蓋;完整存檔(gameCloudSave/三槽)從不帶這欄 ⇒ 舊存檔蓋不掉。
+  //      「用掉」與「換到什麼」是兩次寫入(兩筆半紀錄),讀的時候 _gmTkUseMerge 依券編號合成一筆。
+  //   ② 筆數上限:陣列超過 400 筆(約 200 張×2 筆)時用交易改寫成「合併後最近 200 張」。
+  //   ③ 不在資產欄位清單(_LXPS_CV_KEYS)⇒ 不受存檔版本章限制;學生寫自己主檔本來就允許 ⇒ 不用改資料庫規則。
+  //   ④ 只寫「目前登入本人」的主檔(_gUserId 與登入 uid 一致才寫),共用平板換人時不會寫到別人。
+  // ════════════════════════════════════════════════════════════════════
+  const _gmTkMe = function(){
+    try{
+      const _a = (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || '';
+      const _g = String(window._gUserId || '');
+      return (_a && _a === _g) ? _a : '';
+    }catch(_){ return ''; }
+  };
+  window._fbGmTkUsePush = async function(entries){
+    try{
+      const _uid = _gmTkMe();
+      if(!_uid || !_fbDb || !Array.isArray(entries) || !entries.length) return false;
+      const _clean = entries.map(function(e){ return window._gmTkUseNorm ? window._gmTkUseNorm(e) : null; }).filter(Boolean).slice(0, 50);
+      if(!_clean.length) return false;
+      await setDoc(doc(_fbDb, 'players', _uid), { _gmTkUse: arrayUnion.apply(null, _clean) }, { merge: true });
+      return true;
+    }catch(e){ try{ console.warn('[GM卷使用紀錄] 上雲失敗(本機保留,下次開信箱/登入再補)', e && (e.code || e.message)); }catch(_){} return false; }
+  };
+  // 同步:雲端 ∪ 本機 → 寫回本機;本機有、雲端沒有(或雲端缺「換到什麼」)的補上雲;雲端太長就整理成最近 200 張。回傳合併後清單。
+  //   pdOpt = 已讀到的主檔資料(省一次讀取);uidOpt = 讀主檔時的 uid(和現在登入者不同就只讀不寫)
+  window._fbGmTkUseSync = async function(pdOpt, uidOpt){
+    if(typeof window._gmTkUseMerge !== 'function') return [];
+    const _me = _gmTkMe();
+    const _uid = uidOpt || _me;
+    if(!_uid || !_fbDb) return [];
+    let _pd = pdOpt;
+    if(!_pd){
+      try{ const _ps = await getDocFromServer(doc(_fbDb, 'players', _uid)); _pd = _ps.exists() ? (_ps.data() || {}) : {}; }
+      catch(e){ return window._gmTkUseRead(_uid); }   // 讀不到雲端 ⇒ 只用本機,什麼都不寫
+    }
+    const _raw = Array.isArray(_pd._gmTkUse) ? _pd._gmTkUse : [];
+    const _cloud = window._gmTkUseMerge(_raw);
+    const _local = window._gmTkUseRead(_uid);
+    const _merged = window._gmTkUseMerge(_cloud, _local);
+    if(_uid !== _me) return _merged;                          // 帳號對不上 ⇒ 只讀
+    try{ window._gmTkUseWriteLocal(_merged, _uid); }catch(_){}
+    // 補上雲:本機那筆比雲端多東西(雲端沒有這張 / 少了使用時間 / 少了換到什麼)
+    const _cBy = {}; _cloud.forEach(function(e){ _cBy[e.t] = e; });
+    const _up = _local.filter(function(e){
+      const c = _cBy[e.t];
+      return !c || (e.at && !c.at) || (e.r && !c.r) || (e.rid && !c.rid);
+    });
+    for(let i = 0; i < _up.length; i += 50){ await window._fbGmTkUsePush(_up.slice(i, i + 50)); }
+    // 太長 ⇒ 交易改寫成合併後最近 200 張(交易內重讀,不會吃掉同時寫進來的新紀錄)
+    if(_raw.length + _up.length > window._GMTK_USE_CAP * 2){
+      try{
+        await runTransaction(_fbDb, async (tx) => {
+          const _ref = doc(_fbDb, 'players', _uid);
+          const _s = await tx.get(_ref);
+          const _arr = (_s.exists() && Array.isArray((_s.data() || {})._gmTkUse)) ? _s.data()._gmTkUse : [];
+          if(_arr.length <= window._GMTK_USE_CAP * 2) return;
+          tx.set(_ref, { _gmTkUse: window._gmTkUseMerge(_arr) }, { merge: true });
+        });
+      }catch(_eTr){ try{ console.warn('[GM卷使用紀錄] 整理筆數失敗(下次再整理)', _eTr && (_eTr.code || _eTr.message)); }catch(_){} }
+    }
+    return _merged;
   };
 
   // ★ v3.16.66 — GM:讀某玩家「GM 獎勵領取紀錄」(權威·直接讀 gmClassRewardClaims·含 transaction 寫入的精確時間)。
@@ -29215,6 +29284,8 @@
       try{ if(typeof window._fbSyncSummonHistoryOnLogin === 'function') window._fbSyncSummonHistoryOnLogin(); }catch(_){}
       // ★ v3.17.6 — 登入同步召喚卷 UID 帳本(雲端↔本地合併·只增不減·換裝置也看得到完整領/用紀錄)
       try{ if(typeof window._fbSyncTicketLedgerOnLogin === 'function') window._fbSyncTicketLedgerOnLogin(); }catch(_){}
+      // ★ 12-15 GM 卷使用紀錄:登入時雲端↔本機聯集,把這台之前只記在本機的紀錄搬上雲(只有讀檔成功、確定是本人才寫)
+      try{ if(_lgLoadOk && typeof window._fbGmTkUseSync === 'function') window._fbGmTkUseSync().catch(function(){}); }catch(_){}
       // ★ v3.16.97 — 登入對帳:補上「已領課堂獎勵自選卷·實際沒拿到的」(安全不等式·永不重複發)
       try{ if(typeof window._fbReconcileGmClassRewardTickets === 'function') window._fbReconcileGmClassRewardTickets(); }catch(_){}
       // ★ v3.17.8 — 同款登入對帳,補齊序號兌換 / 全體獎勵漏拿到的自選卷(同一套安全不等式·永不重複發)

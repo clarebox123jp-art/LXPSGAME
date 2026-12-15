@@ -36591,28 +36591,76 @@ window._gmTicketDescTail = function(itemId){
     return '🎁 這是老師親自發放的獎勵召喚卷';
   }catch(_){ return '🎁 這是老師親自發放的獎勵召喚卷'; }
 };
-// ── ★ GM 獎勵信箱重新排版(老師 12-15)— GM 卷「使用紀錄」(本機小欄位,供信箱顯示「何時用掉、換到什麼」)──
+// ── ★ GM 獎勵信箱(老師 12-15)— GM 卷「使用紀錄」:何時用掉、換到什麼 ──
 //   以前 GM 卷用掉時,券編號只進「已用清單」(沒有時間、沒有換到什麼),而且一律先換成一般券再用,
 //   英雄/至寶帳本記到的是一般券編號 ⇒ 信箱無從得知「老師發的那張」換到誰。
-//   現在:backpackRemove 扣到 gm_ 卷那一刻記 { t:券編號, it:券種, at:時間, s:來源(含獎勵編號前 10 碼) };
+//   現在:backpackRemove 扣到 gm_ 卷那一刻記 { t:券編號, it:券種, at:使用時間, rid:獎勵編號(前段) };
 //   接著 30 分鐘內同一個召喚卷流程發出的英雄/命星/至寶 ⇒ 補上 r:獲得名稱、ra:時間(只填一次)。
-//   只存名稱/編號/時間(不存圖片),localStorage lxps_gmtk_use_{uid},最多 300 筆;只在這台裝置看得到(雲端同步方案另寫)。
+//   ★ v5.814.0 後(老師裁定雲端方案甲):同一份紀錄也寫進雲端主檔 players/{uid}._gmTkUse(game_cloud.js
+//     _fbGmTkUsePush/_fbGmTkUseSync,arrayUnion 只增不減;完整存檔不帶這欄 ⇒ 舊存檔蓋不掉),換裝置也看得到。
+//   本機 localStorage lxps_gmtk_use_{uid} 是快取＋離線暫存;兩邊一律用 _gmTkUseMerge 依券編號聯集。
+//   只存編號/時間/獎勵編號/名稱(不存圖片),最多保留最近 200 張。v5.814.0 本機舊格式(s:來源)自動轉成 rid。
+window._GMTK_USE_CAP = 200;
 window._gmTkUseKey = function(uid){ return 'lxps_gmtk_use_' + (uid || window._gUserId || 'anon'); };
+// 來源標籤 ⇒ 獎勵編號前段('gmClassReward:xxxx' / 舊制 'GM課堂獎勵#xxxx');其他來源回 ''
+window._gmTkRidFromSrc = function(s){
+  s = String(s || '');
+  if(s.indexOf('gmClassReward:') === 0) return s.slice(14, 40);
+  if(s.indexOf('GM課堂獎勵#') === 0) return s.slice(7, 40);
+  return '';
+};
+// 一筆(本機或雲端、完整或只有一半)⇒ 乾淨格式;沒有券編號回 null
+window._gmTkUseNorm = function(e){
+  if(!e || typeof e !== 'object' || !e.t) return null;
+  var o = { t: String(e.t).slice(0, 40) };
+  if(e.it) o.it = String(e.it).slice(0, 40);
+  if(+e.at > 0) o.at = +e.at;
+  var rid = e.rid ? String(e.rid).slice(0, 40) : window._gmTkRidFromSrc(e.s);
+  if(rid) o.rid = rid;
+  if(e.r) o.r = String(e.r).slice(0, 40);
+  if(+e.ra > 0) o.ra = +e.ra;
+  return o;
+};
+// 依券編號聯集(任意多個清單):同一張的欄位互補;使用時間取最早、結果取最早填的那筆;最多留最近 CAP 張
+window._gmTkUseMerge = function(){
+  var by = {};
+  for(var i = 0; i < arguments.length; i++){
+    var L = arguments[i]; if(!Array.isArray(L)) continue;
+    L.forEach(function(x){
+      var e = window._gmTkUseNorm(x); if(!e) return;
+      var c = by[e.t];
+      if(!c){ by[e.t] = e; return; }
+      if(!c.it && e.it) c.it = e.it;
+      if(!c.rid && e.rid) c.rid = e.rid;
+      if(e.at && (!c.at || e.at < c.at)) c.at = e.at;
+      if(e.r && (!c.r || (e.ra && c.ra && e.ra < c.ra))){ c.r = e.r; if(e.ra) c.ra = e.ra; }
+    });
+  }
+  var out = Object.keys(by).map(function(k){ return by[k]; });
+  var key = function(e){ return Math.max(e.at || 0, e.ra || 0); };
+  out.sort(function(a, b){ return key(a) - key(b) || (a.t < b.t ? -1 : 1); });
+  if(out.length > window._GMTK_USE_CAP) out = out.slice(-window._GMTK_USE_CAP);
+  return out;
+};
 window._gmTkUseRead = function(uid){
-  try{ var a = JSON.parse(localStorage.getItem(window._gmTkUseKey(uid)) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; }
+  try{ var a = JSON.parse(localStorage.getItem(window._gmTkUseKey(uid)) || '[]'); return Array.isArray(a) ? window._gmTkUseMerge(a) : []; }catch(_){ return []; }
+};
+window._gmTkUseWriteLocal = function(list, uid){
+  try{ localStorage.setItem(window._gmTkUseKey(uid), JSON.stringify(window._gmTkUseMerge(list))); }catch(_){}
 };
 window._gmTkUseRecord = function(it, tids, srcMap){
   try{
     if(!window._gUserId || !Array.isArray(tids) || !tids.length) return;
-    var a = window._gmTkUseRead(), now = Date.now(), pend = [];
+    var a = window._gmTkUseRead(), now = Date.now(), pend = [], add = [];
     tids.forEach(function(t){
       if(!t || a.some(function(e){ return e && e.t === t; })) return;
-      a.push({ t: String(t).slice(0, 40), it: String(it).slice(0, 40), at: now, s: String((srcMap && srcMap[t]) || '').slice(0, 30) });
-      pend.push(String(t));
+      var e = window._gmTkUseNorm({ t: t, it: it, at: now, s: (srcMap && srcMap[t]) || '' });
+      if(!e) return;
+      a.push(e); add.push(e); pend.push(e.t);
     });
-    if(a.length > 300) a = a.slice(-300);
-    localStorage.setItem(window._gmTkUseKey(), JSON.stringify(a));
+    window._gmTkUseWriteLocal(a);
     if(pend.length) window._gmTkPend = { tids: pend, at: now, uid: String(window._gUserId) };
+    if(add.length){ try{ if(typeof window._fbGmTkUsePush === 'function') window._fbGmTkUsePush(add); }catch(_eP){} }   // 雲端(失敗沒關係,下次同步補)
   }catch(_e){ try{ console.warn('[GM卷使用紀錄]', _e); }catch(_){} }
 };
 // 召喚卷流程發出結果時呼叫(英雄名/「某某 命星」/至寶名);只有剛用掉 GM 卷(30 分鐘內)才會記
@@ -36620,10 +36668,13 @@ window._gmTkNoteResult = function(label){
   try{
     var p = window._gmTkPend;
     if(!p || !label || p.uid !== String(window._gUserId || '') || (Date.now() - (p.at || 0)) > 30 * 60 * 1000){ return; }
-    var a = window._gmTkUseRead(), hit = false;
-    a.forEach(function(e){ if(e && !e.r && p.tids.indexOf(e.t) >= 0){ e.r = String(label).slice(0, 40); e.ra = Date.now(); hit = true; } });
+    var a = window._gmTkUseRead(), add = [], now = Date.now();
+    a.forEach(function(e){ if(e && !e.r && p.tids.indexOf(e.t) >= 0){ e.r = String(label).slice(0, 40); e.ra = now; add.push({ t: e.t, r: e.r, ra: e.ra }); } });
     window._gmTkPend = null;
-    if(hit) localStorage.setItem(window._gmTkUseKey(), JSON.stringify(a));
+    if(add.length){
+      window._gmTkUseWriteLocal(a);
+      try{ if(typeof window._fbGmTkUsePush === 'function') window._fbGmTkUsePush(add); }catch(_eP){}
+    }
   }catch(_e){ try{ console.warn('[GM卷使用紀錄·結果]', _e); }catch(_){} }
 };
 // ════════════════════════════════════════════════════════════════════
@@ -43446,7 +43497,8 @@ function _gmxBuildRow(rw, ctx){
     });
   } else {
     Object.keys(ctx.inst).forEach(function(t){ var r = ctx.inst[t]; if(r && isMine(r.src)){ seen[t] = 1; row.unused++; } });
-    ctx.useLog.forEach(function(e){ if(e && e.t && !seen[e.t] && isMine(e.s)){ seen[e.t] = 1; markUse(e); } });
+    var ridMine = function(rid){ rid = String(rid || ''); return rid.length >= 8 && String(rw.id).indexOf(rid) === 0; };   // 使用紀錄記的是獎勵編號前段
+    ctx.useLog.forEach(function(e){ if(e && e.t && !seen[e.t] && ridMine(e.rid)){ seen[e.t] = 1; markUse(e); } });
     row.unk = Math.max(0, row.tk - row.unused - row.used);
   }
   row.st = row.unused > 0 ? 'held' : (row.unk > 0 ? 'unk' : 'used');
@@ -43611,7 +43663,8 @@ async function _renderGmClassRewardInbox(){
   // ③ 券的現況(記憶體券實例;還沒從雲端載入完就先標「讀取中」)
   var inst = {}, usedSet = {}, tkReady = !!window._ticketHydrated;
   try{ var td = window._ticketData || {}; inst = td.inst || {}; (td.used || []).forEach(function(t){ usedSet[t] = 1; }); }catch(_){}
-  var useLog = []; try{ if(typeof window._gmTkUseRead === 'function') useLog = window._gmTkUseRead(); }catch(_){}
+  // GM 卷使用紀錄:雲端主檔 _gmTkUse(換裝置也看得到)＋本機,依券編號聯集;讀檔時已順便把兩邊互補(_fbReadMyGmClassRewardsAll)
+  var useLog = []; try{ if(typeof window._gmTkUseMerge === 'function') useLog = window._gmTkUseMerge((R && R.ok && Array.isArray(R.gmTkUse)) ? R.gmTkUse : [], window._gmTkUseRead()); }catch(_){}
   var ctx = { logBy: {}, compBy: {}, inst: inst, usedSet: usedSet, useLog: useLog, tkReady: tkReady };
   logArr.forEach(function(e){ if(e && e.rewardId) ctx.logBy[e.rewardId] = e; });
   compArr.forEach(function(c){ if(c && c.rid && !ctx.compBy[c.rid]) ctx.compBy[c.rid] = c; });
