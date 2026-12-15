@@ -589,6 +589,7 @@
   var killAt = 0;
   function killStale(){
     try{
+      if(/[?&]gmtool=1(?:&|#|$)/.test(location.search || '')) return;   /* ★ 12-15 GM 查詢分頁(?gmtool=1)只查資料,不去叫背景程式重載同瀏覽器的其他分頁(老師:GM 查詢分頁不能讓老師自己的遊戲/GM 分頁被停掉) */
       if(!passNow()){ S.killWant = true; return; }   /* 還沒確認這一頁是最新版 ⇒ 先記著,確認後再做(舊頁面不可以去重載別人) */
       S.killWant = false;
       if(now() - killAt < 60000) return; killAt = now();

@@ -28153,6 +28153,9 @@
            修法:這一輪是合法登入(不是自動還原)時,在本機記 lxps_xtab_signin = {uid, t};
              別的分頁收到「自動還原」而且同一個帳號 2 分鐘內剛在本機某個分頁合法登入過 ⇒ 不登出,只在這個分頁顯示「遊戲已在另一個分頁登入,請關閉這個分頁」並停止(不讀存檔、不寫任何東西)。
            ⚠ 共用平板保護不變:必須是「同一個帳號、2 分鐘內、本機真的有人親自登入」才成立;週一還原上週帳號(幾天前)照樣強制登出。 */
+        // ★ GM 查詢分頁(老師 12-15):網址帶 ?gmtool=1 而且登入的是 GM 白名單帳號(此時 _fbUser 還沒設,直接看這一輪的 user.email)
+        let _gmToolAdm = false, _gmToolPass = false;
+        try{ _gmToolAdm = !!(user && user.uid && /[?&]gmtool=1(?:&|#|$)/.test(location.search || '') && typeof window._lxpsIsAdminEmail === 'function' && window._lxpsIsAdminEmail(user.email)); }catch(_eGa){}
         try{
           if(!_isAutoRestore && user && user.uid){ localStorage.setItem('lxps_xtab_signin', JSON.stringify({ uid: user.uid, t: Date.now() })); window._lxpsXtabSelf = { uid: user.uid, t: Date.now() }; }   // ★ v5.369.0 _lxpsXtabSelf:本頁親自登入的記號(分頁互通回應「我還活著」用)
           else if(_isAutoRestore && user && user.uid){
@@ -28179,6 +28182,18 @@
                舊版超過 2 分鐘就照樣把帳號登出,而登出是整個瀏覽器共用的 ⇒ 正在玩的那個分頁跟著被登出。 */
             try{ if(!_xtHit && typeof window._lxpsOtherTabLive === 'function' && window._lxpsOtherTabLive(user.uid)) _xtHit = true; }catch(_eLs){}
             try{ if(_xtHit && window._lxpsXtabTakePass(user.uid)){ _xtHit = false; _fbDiag('onAuth:這個分頁剛按過「在這裡繼續玩」→ 不再擋', 'info'); } }catch(_eTp){}   // ★ v5.600.0
+            /* ★ GM 查詢分頁(老師 12-15「修」:學生錯誤回報主管開 ?gmtool=1 分頁,老師另一個分頁開著遊戲/GM 時被這個畫面擋住,不按「在這裡繼續玩」就不會完成登入、GM 工具判定為否)
+               根因:v5.600.0 的 gmtool 豁免(_lxpsGmToolTab)要等 window._fbUser 設好才成立,而 _fbUser 在這道關卡之後才設 ⇒ 這裡永遠認不出是 GM 查詢分頁;
+                 只要老師別的分頁 30 秒內有報到(或 2 分鐘內剛登入)就擋。背景分頁的計時器會被 Chrome 降頻,報到時間忽長忽短 ⇒ 有時擋、有時不擋。
+               修法:網址帶 ?gmtool=1 + 登入的是 GM 帳號 + 這個帳號此刻就在這個瀏覽器的另一個分頁用著(本來就要擋的條件,或當面問得到活著的分頁)
+                 ⇒ 不擋、不登出,當被動登入往下跑(之後 _lxpsGmToolTab 成立:不搶登入權、不報到租約、不回應探詢 ⇒ 老師的分頁完全不受影響)。
+               學生帳號不會走到這裡(只認 GM 白名單) ⇒「一帳號一裝置、同台兩視窗互踢」不變。 */
+            try{
+              if(_gmToolAdm){
+                if(!_xtHit && window._lxpsMediaGuard && typeof window._lxpsMediaGuard.probe === 'function'){ try{ _xtHit = !!(await window._lxpsMediaGuard.probe(user.uid, 1500)); }catch(_eGp){} }
+                if(_xtHit){ _xtHit = false; _gmToolPass = true; _fbDiag('onAuth:GM 查詢分頁(?gmtool=1),這個 GM 帳號正在本瀏覽器另一個分頁使用 → 不擋、不登出,當被動登入(不搶登入權)', 'info'); }
+              }
+            }catch(_eGt){}
             if(_xtHit){
               _fbDiag('onAuth:同一帳號 2 分鐘內剛在本機另一個分頁登入 → 這個分頁不登出(避免把另一個分頁一起登出),改顯示請關閉分頁', 'warn');
               window._lxpsOtherTabOwnsLogin = true;
@@ -28365,7 +28380,7 @@
           }
         }
         let _blkTakeover = false;   // ★ v5.506.0 攔截途中發現本人已親自登入 ⇒ 這一輪改當主動登入跑完
-        _lgBlock: if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_sameUidReSignedIn && !_gmKeepRestore){   // ★ v5.584.0 加 && !_gmKeepRestore   // ★ v5.248.0 加 || _idleExpiredRestore ｜ ★ v5.304.0 加 && !_sameUidReSignedIn
+        _lgBlock: if((_isAutoRestore || _idleExpiredRestore) && !_bypassAutoLoginBlock && !_isDeviceTrusted && !_sameUidReSignedIn && !_gmKeepRestore && !_gmToolPass){   // ★ 12-15 加 && !_gmToolPass(GM 查詢分頁、帳號正在另一個分頁用著 ⇒ 不登出、不擋)   // ★ v5.584.0 加 && !_gmKeepRestore   // ★ v5.248.0 加 || _idleExpiredRestore ｜ ★ v5.304.0 加 && !_sameUidReSignedIn
           // ★ v5.248.0 — 上面自家 reload／交接鑰匙分支可能已把本頁標成「主動登入」;逾時情境要撤回,不留後門
           if(_idleExpiredRestore){ try{ window._lxpsActiveSignInThisPageload = false; }catch(_){} }
           console.warn('[禁止自動登入 v3.10.1] 偵測到 Firebase 自動還原 token,' +
