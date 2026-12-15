@@ -209,7 +209,8 @@ var CFG={
    單人只放一個小人：有代表英雄資料(之後從主遊戲入口進來時由 window.__mzTeaRep() 提供英雄代號)就用它，沒有就用上一次的隊長。連線大廳不受影響。 */
 /* 從主遊戲入口進來時(最上層是主遊戲)：讀主遊戲的代表英雄名字(只讀)，換成迷宮的英雄代號；那位英雄迷宮裡沒有就回空字串 */
 function repFromMain(){try{var T=window.top;if(!T||T===window||T===parent)return '';var n=T._myRepHero&&T._myRepHero.name;var M=window.MZ_READY_LIST;if(!n||!M)return '';return M[n]||''}catch(e){}return ''}
-function soloTeam(){var k='';try{k=window.__mzTeaRep?(window.__mzTeaRep()||''):repFromMain()}catch(e){}if(!k)try{k=A.leader||''}catch(e){}if(!k)k=(A.team&&A.team[0])||'sword';return [k]}
+var teaPicked=false;
+function soloTeam(){if(teaPicked&&A.leader)return [A.leader];var k='';try{k=window.__mzTeaRep?(window.__mzTeaRep()||''):repFromMain()}catch(e){}if(!k)try{k=A.leader||''}catch(e){}if(!k)k=(A.team&&A.team[0])||'sword';return [k]}
 function inR(r,x,y){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
 function inP(p,x,y){var c=false,i,j;for(i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c}return c}
 function canWalk(x,y){var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)for(i=0;i<(CFG.walkP||[]).length;i++)if(inP(CFG.walkP[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
@@ -378,6 +379,17 @@ function build(){css();el=document.createElement('div');el.id='tea';
  $('teaOp').addEventListener('pointerdown',function(e){e.stopPropagation()});$('teaOpC').addEventListener('change',function(){if(NET&&NET.setOpen)NET.setOpen($('teaOpC').checked)});$('teaFind').addEventListener('click',function(e){e.preventDefault();if(NET&&NET.find&&!tutOn)NET.find()});
  $('teaRoom').addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();if(NET&&NET.menu&&!tutOn)NET.menu()});
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
+ if((k==='p'||e.code==='KeyP')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
+  e.preventDefault();e.stopPropagation();
+  if(!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
+  keys={};tgt=pend=null;
+  if(NET)A.pickTea(NET.hero,NET.pickHero);
+  else A.pickTea(A.leader,null,function(){
+   teaPicked=true;var c=chars[0];if(c){c.k=A.leader;c.el.style.backgroundImage='url('+A.img(c.k,'walk')+')';sitOk(c.k)}
+   teamDraw();hud()
+  });
+  return
+ }
  if(k==='f'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(near)act(near)}
  else if(k===' '){jump();e.preventDefault()}else if(k==='g')sitTog()});
  [['teaSitB',sitTog],['teaJmpB',jump]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
@@ -416,7 +428,7 @@ function accGm(){var N=window.MZNet;if(!N||!accUser()){ACC.gm=false;accPaint();r
    右上角 ⚙️ 控制選單(mz_set.js，和迷宮共用)在茶館裡打開時，多一顆「🚪 離開茶館」：從主遊戲進來＝關掉體驗版回主遊戲；獨立試玩版＝回迷宮首頁。
    按兩下才離開(防誤觸)。只呼叫關閉函式，不傳任何資料。(原本左上那顆「回主遊戲」拿掉，不重複佔位) */
 function bkMain(){try{var T=window.top;if(T&&T!==window&&T!==parent&&typeof T._mzClose==='function')return T}catch(e){}return null}
-function lvGo(){try{bgmStop()}catch(e){}try{wsOff()}catch(e){}var T=bkMain();if(T){try{T._mzClose()}catch(e){}return}try{if(parent&&parent!==window&&parent.__mzSolo)parent.__mzSolo()}catch(e){}}
+function lvGo(){if(NET&&window.__mzMP?.lobbyOn?.()){window.__mzMP.exitLobby().then(lvGo,function(){});return}try{bgmStop()}catch(e){}try{wsOff()}catch(e){}var T=bkMain();if(T){try{T._mzClose()}catch(e){}return}try{if(parent&&parent!==window&&parent.__mzSolo)parent.__mzSolo()}catch(e){}}
 function lvHook(){var M=window.MZSET;if(!M||!M.open||M.open._tea)return;var o=M.open;M.open=function(){var r=o.apply(this,arguments);try{lvAdd()}catch(e){}return r};M.open._tea=1}
 function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector('.teaLv')||!(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()))return;
  var x=w.querySelector('.mzs-x');if(!x)return;var main=!!bkMain(),solo=false;try{solo=!!(parent&&parent!==window&&parent.__mzSolo)}catch(e){}
@@ -428,6 +440,7 @@ function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector(
   var pend=false;try{pend=!!(A&&A.sv&&A.sv())}catch(e){}two(s,'💾 存檔回迷宮首頁',pend?'進度都會存好；暫停中的探險會留著，下次到門口可以繼續':'倉庫、知識幣和茶館進度都會存好',svHome);x.parentNode.insertBefore(s,x)}
  if(main){var b=document.createElement('button');b.type='button';b.className='teaLv';b.style.cssText='grid-column:1/-1;border-color:#ff9a6a;background:#5a2a18;color:#ffe9dc';two(b,'🚪 離開茶館','回到小英雄大對抗主畫面（進度也會先存好）',function(){try{save()}catch(e){}lvGo()});x.parentNode.insertBefore(b,x)}}
 function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
+ if(NET){parent.__mzSolo();return}
  try{bgmStop()}catch(e){}try{wsOff()}catch(e){}try{vidStop()}catch(e){}try{parent.__mzSolo()}catch(e){}}
 function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.textContent=u?'👤 已登入・登出':'🔑 登入';g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
@@ -484,7 +497,7 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
 function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
- $('teaHelp').textContent=('ontouchstart' in window)?'點地板移動・點名稱互動':'WASD／方向鍵走路・靠近後按 F 互動・空白鍵跳躍'}
+ $('teaHelp').textContent=('ontouchstart' in window)?'點地板移動・點名稱互動':'WASD／方向鍵走路・F 互動・P 換角・空白鍵跳躍'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
 /* ★ 老師 12-14：「小人坐下(坐在椅子、石頭上)要有八個角度(每45度一張)」。坐下圖 muzha/img/h_<代號>_sit.webp：384×192、4 欄×2 列，
    八格＝0 正面、1 右前、2 正右、3 右後、4 背面、5 左後、6 正左、7 左前。有圖的英雄才用(一批一批上)，沒有的照舊(椅子＝走路圖遮腿、地上＝蹲下格)。
@@ -532,11 +545,7 @@ function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||
  var sr=stage.getBoundingClientRect();[].forEach.call($('teaHud').children,function(e){if(e.style.display==='none')return;var r=e.getBoundingClientRect();boxes.push([r.left-sr.left-3,r.top-sr.top-3,r.right-sr.left+3,r.bottom-sr.top+3])});var hp=$('teaHelp').getBoundingClientRect();boxes.push([hp.left-sr.left,hp.top-sr.top,hp.right-sr.left,hp.bottom-sr.top]);
  var L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'});L.sort(function(a,b){return (b.classList.contains('on')?1:0)-(a.classList.contains('on')?1:0)});
  L.forEach(function(b){var s=spotById(b.dataset.id);if(!s)return;var w=b.offsetWidth,h=b.offsetHeight,pt=point(s.lx||s.x,s.ly||(s.y-3)),ax=pt[0]/100*Wp,ay=pt[1]/100*Hp,g=6;
-  if(b.classList.contains('on')){
-   const [px,py]=point(P.x,P.y)
-   const x=px*Wp/100,y=py*Hp/100
-   ax=x+(px>72?-1:1)*(w/2+42*k);ay=y-18*k
-  }
+  if(s.chair&&b.classList.contains('on'))ay-=32*k
   var DX=[0,-(w/2+38*k),(w/2+38*k),-(w+70*k),(w+70*k)],DY=[0,-(h+g),-98*k,h+g+4,-150*k,h+62*k,-(h+g)*2-98*k],C=[],best=null;
   DX.forEach(function(dx){DY.forEach(function(dy){C.push([dx,dy])})});C.sort(function(p,q){return (Math.abs(p[0])+Math.abs(p[1]))-(Math.abs(q[0])+Math.abs(q[1]))});
   for(var i=0;i<C.length&&!best;i++){var cx=Math.max(w/2+4,Math.min(Wp-w/2-4,ax+C[i][0])),by=Math.max(h+4,Math.min(Hp-30,ay+C[i][1])),r=[cx-w/2-2,by-h-2,cx+w/2+2,by+2];

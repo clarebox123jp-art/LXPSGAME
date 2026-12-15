@@ -221,12 +221,20 @@ body.portrait #rot{display:flex}
      邀請連結長這樣：…/muzha-test/index.html?room=六碼房號，點開直接進連線畫面並帶好房號。 */
   var mpRoom=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';
   function startMp(){autoFs();frame.src='game.html?mp=1&v='+TV+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
-  window.__mzSolo=function(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
+  function afterLobby(done){
+    var mp=frame.contentWindow&&frame.contentWindow.__mzMP;
+    if(!mp||!mp.lobbyOn||!mp.lobbyOn())return done();
+    if(afterLobby.pending)return;
+    afterLobby.pending=true;
+    return mp.exitLobby().then(function(){afterLobby.pending=false;done()},function(){afterLobby.pending=false})
+  }
+  window.__mzSolo=function(){return afterLobby(resetHome)};
+  function resetHome(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
   window.__mzTutFirst=function(){window.__mzSolo();start()};   /* ★ 12-14 老師：教學關沒過不能連線——連線畫面的「去茶館找小天使」：回單人，進茶館由小天使帶去教學關 */
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
   function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start()}
-  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').style.display='';document.getElementById('backMain').addEventListener('click',function(){try{parent._mzClose()}catch(e){}})}}catch(e){}
+  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').style.display='';document.getElementById('backMain').addEventListener('click',function(){afterLobby(function(){try{parent._mzClose()}catch(e){}})})}}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='dex')})});
   /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */
   (function(){var n=0,done=0;function fin(){if(++done<2)return;var c=0,k;for(k in (window.MZ_READY_LIST||{}))c++;for(k in (window.MZ_READY_TEST_LIST||{}))c++;if(c)[].forEach.call(document.querySelectorAll('.hn'),function(e){e.textContent=c})}
@@ -248,7 +256,7 @@ body.portrait #rot{display:flex}
       set:function(k,v){var s=gs();if(s){s.set(k,v);return}try{if(k==='lite'){localStorage.setItem('lxps_lite_pref',v);return}var o=rd();o[k]=v;localStorage.setItem('mzT_mzrg',JSON.stringify(o))}catch(e){}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1215s',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1216a',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='試玩版 '+TV;
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
