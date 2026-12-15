@@ -21198,6 +21198,12 @@ body.gc-tall #adventure-overlay.advB #adv-bottom-nav .stage-enhance-badge,body.g
 /* 圖在文字下層:關卡文字加深色描邊保持可讀;文字區不擋點圖(GM 版面調整中照舊可選) */
 #adventure-overlay.advB #advB .advB-sub,#adventure-overlay.advB #advB .advB-d,#adventure-overlay.advB #advB .advB-hpt{text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px #000,0 0 12px rgba(0,0,0,.75)}
 html:not(.lxl-editing) #adventure-overlay.advB #advB-info{pointer-events:none}
+/* ★ 老師 12-15「代表英雄被左方關卡說明文字遮住」:文字欄最寬到代表英雄圖左緣(--advB-colW 由下方 colFit 算);放不下的說明段收起(右上「📋 說明」看完整) */
+#adventure-overlay.advB:not(.advB-pn) #advB .advB-info{max-width:var(--advB-colW,none)}   /* 說明/主線面板開著時圖大多在面板後面 ⇒ 照舊 */
+#adventure-overlay.advB #advB .advB-d.advB-dcut{display:none}
+#adventure-overlay.advB:not(.advB-pn) #advB .advB-d.advB-dclamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+#adventure-overlay.advB #advB .advB-hp{max-width:100%;box-sizing:border-box}
+#adventure-overlay.advB:not(.advB-pn) #advB .advB-sub{text-wrap:balance}   /* 欄變窄時副標題兩行平均,不會剩一個字掛在第二行 */
 html:not(.lxl-editing) #adventure-overlay.advB #advB-info .advB-chips>*,html:not(.lxl-editing) #adventure-overlay.advB #advB-info #advB-dtask,html:not(.lxl-editing) #adventure-overlay.advB #advB-info #advB-hpw *{pointer-events:auto}
 #advB-rep{position:absolute;z-index:auto;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:100% 100%}
 #advB-rep.on{display:block}
@@ -21375,6 +21381,10 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
     try{ if(h1 && h1.offsetWidth){ var rg = document.createRange(); rg.selectNodeContents(h1); var hr = rg.getBoundingClientRect(); if(!hr.height) hr = h1.getBoundingClientRect(); if(hr.height) topPx = hr.top; } }catch(_){}
     var rightPx = gr.left - 12, leftLim = rr.left + 8 * k;
     try{ var sd = $('advB-side'); if(sd && sd.offsetWidth){ var sr = sd.getBoundingClientRect(); leftLim = Math.max(leftLim, sr.right + 10 * k); } }catch(_){}
+    /* ★ 老師 12-15「代表英雄被左方關卡說明文字遮住」:左邊先保留一欄給關卡文字(文字左緣到「開始整隊」之間的 38%),
+       圖只在不夠時(主要是 iPad)才等比例縮;文字欄寬等圖算完再依圖的左緣定(colFit),兩邊不再重疊 */
+    var info = $('advB-info'), ir0 = null, gapT = 14 * k;
+    try{ if(info && info.offsetWidth){ ir0 = info.getBoundingClientRect(); if(!(info.closest && info.closest('.advB-pn'))) leftLim = Math.max(leftLim, ir0.left + (rightPx - ir0.left) * 0.38 + gapT); } }catch(_){}
     var ar = parseFloat(el.dataset.ar || '1') || 1; ar = Math.max(0.6, Math.min(1.6, ar));
     /* 先用一般卡牌(最低那排)的上緣;圖若伸到較高的選中卡正上方,就改站在那張卡上緣(只往上不往下,不會來回跳) */
     var bot = -1e9, ww = 0, hh = 0;
@@ -21398,6 +21408,40 @@ body.gc-tall #adventure-overlay.advB #advB .advB-cd.on b{font-size:68px}
     el.style.bottom = Math.round((rr.bottom - bot) / k) + 'px';
     /* 皇冠字級跟著圖大小(手機不要太大) */
     el.style.setProperty('--rpf', Math.max(16, Math.min(26, h * 0.07)).toFixed(1) + 'px');
+    /* 文字欄正下方最高那張卡牌的上緣(選中的卡比較高) */
+    var cTop = bot; try{ var cR = rightPx - ww; for(var jc = 0; jc < crs.length; jc++) if(crs[jc].left < cR && crs[jc].top < cTop) cTop = crs[jc].top; }catch(_){}
+    try{ colFit(info, ir0, rightPx - ww - gapT, cTop); }catch(_){}
+  }
+  /* ★ 老師 12-15:關卡文字欄寬 ＝ 文字左緣到代表英雄圖左緣(留空隙);大標題放不下就縮字;
+     文字太長往下碰到關卡卡牌 ⇒ 說明那段先縮字,還不夠就收起(完整說明在右上「📋 說明」) */
+  var colSig = '';
+  function colFit(info, ir0, maxR, cardTop){
+    if(!info || !ir0 || !info.offsetWidth) return;
+    var s = ir0.width / info.offsetWidth || 1;   /* 螢幕 px ÷ 文字區自己的 px(左上群組有縮放) */
+    var w = Math.max(150, Math.floor((maxR - ir0.left) / s));
+    var h1 = $('advB-h1'), d = $('advB-d'), sub = $('advB-sub'), ch = $('advB-chips'), dt = $('advB-dtask'), hp = $('advB-hpw');
+    var sg = [w, Math.round(cardTop), h1 && h1.getAttribute('data-k'), sub && sub.textContent, ch && ch.innerHTML.length, dt && dt.textContent, hp && hp.innerHTML.length, document.body.className, info.closest && info.closest('.advB-pn') ? 1 : 0].join('|');
+    if(sg === colSig) return; colSig = sg;
+    info.style.setProperty('--advB-colW', w + 'px');
+    var pn = !!(info.closest && info.closest('.advB-pn'));   /* 面板開著 ⇒ 不限寬、不縮字(照舊) */
+    if(h1 && pn) h1.style.removeProperty('font-size');
+    if(d && pn){ d.style.removeProperty('font-size'); d.style.removeProperty('-webkit-line-clamp'); d.classList.remove('advB-dcut', 'advB-dclamp'); }
+    if(pn) return;
+    /* 手機版字級有 !important ⇒ 這裡也用 important 才蓋得過 */
+    if(h1){ h1.style.removeProperty('font-size'); var wm = 0; Array.prototype.forEach.call(h1.querySelectorAll('.L2'), function(x){ wm = Math.max(wm, x.offsetWidth); });
+      if(wm > w){ var f0 = parseFloat(getComputedStyle(h1).fontSize) || 91; h1.style.setProperty('font-size', Math.floor(f0 * w / wm) + 'px', 'important'); } }
+    if(!d) return;
+    d.style.removeProperty('font-size'); d.style.removeProperty('-webkit-line-clamp'); d.classList.remove('advB-dcut', 'advB-dclamp');
+    function over(){ var b = 0; Array.prototype.forEach.call(info.children, function(c){ if(c.offsetWidth){ var r = c.getBoundingClientRect(); if(r.height) b = Math.max(b, r.bottom); } }); return b > cardTop - 8 * s; }
+    if(!over()) return;
+    /* ① 說明字最多縮到 70% ② 還放不下 ⇒ 只留前幾行(結尾…) ③ 一行都放不下才整段收起 */
+    var f1 = parseFloat(getComputedStyle(d).fontSize) || 26, i;
+    for(i = 1; i <= 3 && over(); i++) d.style.setProperty('font-size', (f1 * (1 - i * 0.1)).toFixed(1) + 'px', 'important');
+    if(!over()) return;
+    var lh = parseFloat(getComputedStyle(d).lineHeight) || 30, n = Math.max(1, Math.round(d.offsetHeight / lh));
+    d.classList.add('advB-dclamp');
+    for(i = n - 1; i >= 1; i--){ d.style.setProperty('-webkit-line-clamp', String(i)); if(!over()) return; }
+    d.classList.remove('advB-dclamp'); d.style.removeProperty('-webkit-line-clamp'); d.classList.add('advB-dcut');
   }
   /* ── ★ v5.756.0 對話泡泡:點代表英雄 ⇒ 角色左側冒一句台詞(rep_lines_db.js;不同皮膚共用英雄名那筆;沒有 ⇒ _fallback);
        幾秒後自動消失、再點換下一句(不連續重複);避開按鈕/任務列/難度標籤/卡牌;音效走 playSfx(跟著靜音設定) ── */
