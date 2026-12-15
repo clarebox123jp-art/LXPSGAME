@@ -66,12 +66,30 @@ window.mzPrepare=async function(host){
     label.textContent='已完成 '+mb(done)+' / '+mb(total)+(speed?'　'+mb(speed)+'/秒':'')
    }
    progress(true)
+   // Measure only real pack requests. Safari may not expose navigator.connection.
+   const net=navigator.connection,low=net?.saveData||navigator.deviceMemory<=2
+   const ceiling=low?4:12
+   let limit=low||/2g|3g/.test(net?.effectiveType||'')?3:8
+   let since=started,received=0,elapsed=0,samples=0,prior=0
+   function measure(bytes,ms,error){
+    const now=performance.now()
+    received+=bytes;elapsed+=ms;samples++
+    if(!error&&now-since<1000)return
+    const rate=received/Math.max(.001,(now-since)/1000),avg=elapsed/samples
+    if(error||avg>3200||rate<500000||prior&&rate<prior*.6)limit=Math.max(2,limit-2)
+    else if(avg<1500&&rate>=1500000)limit=Math.min(ceiling,limit+2)
+    prior=rate;received=elapsed=samples=0;since=now
+   }
    async function read(url){
+    const began=performance.now()
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000)
     try{
      const res=await fetch(url,{cache:'no-store',signal:ctrl.signal})
      if(!res.ok){if(res.status===404&&url.endsWith('.bin'))packed=false;throw Error(res.status)}
-     return [await res.arrayBuffer(),res.headers.get('Content-Type')]
+     const bytes=await res.arrayBuffer()
+      measure(bytes.byteLength,performance.now()-began,false)
+      return [bytes,res.headers.get('Content-Type')]
+     }catch(err){measure(0,performance.now()-began,true);throw err
     }finally{clearTimeout(timer)}
    }
    async function save([url,size,hash],bytes,type){
@@ -83,11 +101,11 @@ window.mzPrepare=async function(host){
     count++;done+=size;progress()
    }
    async function group(){
-    while(jobs.length&&!quota&&failed<8){
+    {
      const [url,rows]=jobs.pop()
      let i=0,offset=0
      try{
-      if(!packed){singles.push(...rows);continue}
+      if(!packed){singles.push(...rows);return}
       const [buffer]=await read(url)
       if(buffer.byteLength!==sum(rows))throw Error('分包長度不符')
       for(;i<rows.length&&!quota;i++){
@@ -104,7 +122,7 @@ window.mzPrepare=async function(host){
     }
    }
    async function single(){
-    while(singles.length&&!quota&&failed<8){
+    {
      const row=singles.pop()
      try{
       const [bytes,type]=await read(row[0])
@@ -115,10 +133,22 @@ window.mzPrepare=async function(host){
      }
     }
    }
-   const low=navigator.connection?.saveData||navigator.deviceMemory<=2
-   const workers=low?4:8,batches=Math.min(jobs.length,low?2:3)
-   await Promise.all(Array.from({length:workers},(_,i)=>i<batches?group():single()))
-   if(singles.length&&!quota&&!failed)await Promise.all(Array.from({length:workers},single))
+   // No cancellation when shrinking the pool. Let current writes finish first.
+   await new Promise((resolve,reject)=>{
+    let active=0,groups=0
+    function pump(){
+     while(active<limit&&!quota&&failed<8){
+      const batch=jobs.length&&groups<Math.min(4,Math.ceil(limit/3))
+      if(!batch&&!singles.length)break
+      active++
+      if(batch)groups++
+      const task=batch?group():single()
+      task.then(()=>{active--;if(batch)groups--;pump()},reject)
+     }
+     if(!active)resolve()
+    }
+    pump()
+   })
    progress(true)
    if(quota||count!==all.length)throw Error(quota?'儲存空間不足，請先清出空間':'還有 '+(all.length-count)+' 個檔案未完成，請確認網路')
   }

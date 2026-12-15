@@ -50,7 +50,7 @@ function weatherFrame(){
    g.strokeStyle='rgba(219,239,255,'+(.17+.36*z)+')';g.lineWidth=.85+z;g.stroke()
   }
   for(let i=0;i<26;i++){
-   const [a,b,z]=motes[i],t=(z+T*1.6)%1
+   const [a,b,z]=motes[i],t=((z+T*1.6)%1+1)%1
    const [x,y]=point(17+a*12,86+b*8)
    g.strokeStyle='rgba(214,247,255,'+(.55*(1-t))+')';g.lineWidth=1.4
    g.beginPath();g.ellipse(x*15.36,y*10.24,2+10*t,1+3*t,0,0,Math.PI*2);g.stroke()
@@ -620,7 +620,7 @@ function leaveForm(){if(!A.form)return leave();teaHide();A.form()}
 var teaNext=0,teaElapsed=0;
 function loop(now){
  if(!open)return;
- var dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;
+ var dt=Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;T+=dt;
  try{
   const panel=modalOn();
   bgmTick(dt);wsTick(dt);
@@ -659,7 +659,7 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='stove')return openCook();
  if(s.id==='meal')return openMeal();
  if(s.id==='mail')return openMail();
- if(s.id==='exit'){if(NET){A.toast(outSt?'🚩 你已經準備出發了！等大家都走出門口，就會一起選英雄':'🚩 再往門口走一點，就會標示「準備出發」',2400);return}return doorAsk(A.sv&&A.sv())}}
+ if(s.id==='exit'){if(NET){NET.go(true);return}return doorAsk(A.sv&&A.sv())}}
 /* ★ 12-14 老師「存檔回到茶館…整備後可以再繼續回到剛剛的迷宮位置」：有暫停中的探險時，門口不開編組畫面，改問要不要繼續(不能換英雄、不能同時開第二場) */
 function svTxt(sv){var m=Math.max(0,Math.round((Date.now()-sv.ts)/60000)),ago=m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前';
  return '探索度 <b>'+(sv.prog|0)+'%</b>'+(sv.tl!=null?'，倒數還剩 <b>'+Math.floor(sv.tl/60)+':'+String(sv.tl%60).padStart(2,'0')+'</b>':'')+'，'+ago+'存的'}

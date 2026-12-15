@@ -1474,7 +1474,7 @@ export function create(canvas){
   cx=o.x+wide/2;cy=o.y+high/2;ox=wide/2+o.sx;oy=high/2+o.sy
   skyMix=1-smooth(skyLimit,.72,pitch)
   fringe.view.set(skyMix,angle)
-  oy+=high*.125*skyMix
+  oy+=high*.125*skyMix*smooth(.5,.85,o.zoom||1)
   soft=smooth(1,2,o.zoom||1)
   sky.paint(o,angle,pitch,skyMix)
   panorama(angle,skyMix,o.night,cx,cy,soft)

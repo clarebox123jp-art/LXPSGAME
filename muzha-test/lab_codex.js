@@ -140,7 +140,7 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
 
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
-    try{if(CHANT_SK.has(s.n)){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
+    try{if(A.skillChants(d,x[0])){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
     h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+skIcH(k,x[0],q[0])+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'冷卻 120 秒＋能量滿 10 顆才能放；放完能量歸零（進迷宮先冷卻一次）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
   if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
@@ -223,7 +223,9 @@ function bind(k,ti){var st=el.firstChild;
 
 function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.length)%L.length];A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}try{advSfx('sfx-sel',.4,0)}catch(e){}draw(n)}
 
-function open(k,src){
+var warehouseBack=null;
+function open(k,src,back){
+  warehouseBack=src==='warehouse'?back:null;
   from=src||'';filt='all';tab='sk';try{A.TI_SL=null}catch(e){}
   cur=(k&&HD[k])?k:(inRun()?A.S0.team[A.S0.ai||0].k:(A.leader||A.teamK[0]||HKEYS[0]));
   if(!el){el=D.createElement('div');el.id='lxdex';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);
@@ -233,7 +235,8 @@ function open(k,src){
 
 function close(){if(!el)return;el.style.display='none';clearInterval(rowT);try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
   try{ /* 回到原本的畫面，並讓它照最新的隊伍／配點／裝備重畫 */
-    if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
+    if(from==='warehouse'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
+    else if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
     else if($('form')&&$('form').style.display==='flex'){fmDraw()}
     else if(from==='title'&&!A.S0){title()}
     else A.paused=wasPaused}catch(e){}}

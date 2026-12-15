@@ -143,7 +143,7 @@ function whyNot(r){var m=dupMap(r),k,i;for(i=1;i<=4;i++){var c=seatCard(r,i);if(
    6 秒沒消息＝斷線(列表標示)；20 秒沒消息＝不列入「大家都準備好了沒」的計算，不會卡住其他人。 */
 var TEA=window.__mzTea,inTea=false,inForm=false,lobT=null,seenL={},pT={},lobSent='',lobSentAt=0,lobPend=false,lobLast='500,910,1,1,0,0',prevG={},rdySig='',roomSig='',cntSig='',capPrev=0,takeAt=0,myK='';
 function lobReset(){inTea=false;inForm=false;seenL={};pT={};lobSent='';lobSentAt=0;lobPend=false;prevG={};rdySig='';roomSig='';cntSig='';capPrev=0;takeAt=0;myK='';if(lobT)clearInterval(lobT);lobT=setInterval(lobTick,125)}
-function lobStop(){if(lobT){clearInterval(lobT);lobT=null}teaHide();ASK={};askDraw()}
+function lobStop(){G.roomFormation(null);if(lobT){clearInterval(lobT);lobT=null}teaHide();ASK={};askDraw()}
 function online(s){return s===mySeat||performance.now()-(seenL[s]||0)<6000}
 function counted(s){return s===mySeat||performance.now()-(seenL[s]||0)<20000}
 function cHum(r){return humans(r).filter(counted)}
@@ -152,12 +152,12 @@ function stOf(r,s){var c=parse(r.card&&r.card[s]);if(!online(s))return ['斷線'
 function roster(){var r=room;if(!r||!r.meta)return [];var cap=capSeat(r);return humans(r).map(function(s){var st=stOf(r,s),c=parse(r.card&&r.card[s]);return {seat:s,name:seatName(r,s),k:c.k||'sword',st:st[0],c:st[1],me:s===mySeat,cap:s===cap}})}
 function teaNote(){var r=room;if(!r)return '';var me=parse(r.card&&r.card[mySeat]),w=cHum(r).filter(function(s){var c=parse(r.card[s]);return s!==mySeat&&!(c.g||c.r)}).map(function(s){return seatName(r,s)});
   if(me.g)return w.length?'🚩 你準備出發了！還在等 '+w.join('、')+' 走出門口（走回茶館可以取消）':'🚩 大家都準備出發了！';
-  return humans(r).length>1&&!w.length?'🚩 隊友都準備出發了，就等你！往下走出門口':'🚩 逛完了就往下走出門口＝準備出發'}
+  return humans(r).length>1&&!w.length?'🚩 隊友都準備出發了，就等你！往下走出門口':'🚩 往下走出門口，進入英雄召集'}
 function teaShow(back){if(!TEA||!TEA.net||!room)return false;var me=parse(room.card[mySeat]);myK=me.k;TEA.net({code:code,hero:me.k,go:onDoor,roster:roster,note:teaNote,roomTx:function(){return '👥 邀請／離開房間'},menu:roomMenu,open:function(){return room&&room.meta?{on:!!room.meta.open,can:capSeat(room)===mySeat}:null},setOpen:setOpen,find:function(){findOpen('')}});
-  if(!inTea){inTea=true;hideUi();try{G.hideTitle()}catch(e){}TEA.open(function(){});if(back)TEA.comeIn();for(var s=1;s<=4;s++)if(s!==mySeat)pT[s]=0}return true}
+  if(!inTea){G.roomFormation(null);inTea=true;hideUi();try{G.hideTitle()}catch(e){}TEA.open(function(){});if(back)TEA.comeIn();for(var s=1;s<=4;s++)if(s!==mySeat)pT[s]=0}return true}
 function teaHide(){if(!inTea)return;inTea=false;try{G.hideTitle();TEA.net(null);if(TEA.isOpen())TEA.leave()}catch(e){}}
 function onDoor(o){if(!room||started)return;var c=parse(room.card[mySeat]);if(!c.k)return;c.g=o?1:0;c.r=0;room.card[mySeat]=JSON.stringify(c);writeMyCard(c);
-  G.toast(o?'🚩 準備出發！等大家都走出門口，就會一起選英雄':'↩ 回到茶館，取消準備出發',2400);lobEval()}
+  G.toast(o?'🚩 先選英雄，等隊友到齊再出發':'↩ 回到茶館，取消準備出發',2400);lobEval()}
 function copyInv(row,tx,err){var u=invUrl();row.style.display='flex';tx.value=u;tx.focus();tx.select();
   var ok=function(){err.textContent='✅ 邀請連結複製好了，貼給朋友就可以'},no=function(){try{if(document.execCommand('copy'))return ok()}catch(e){}err.textContent='請長按（或全選）上面那一行連結，自己複製'};
   try{navigator.clipboard.writeText(u).then(ok,no)}catch(e){no()}}
@@ -291,9 +291,9 @@ function lobEval(){var r=room;if(!r||!r.meta||started||!slot)return;var me=parse
   if(me.r&&rdySig&&humans(r).join('')!==rdySig){me.r=0;r.card[mySeat]=JSON.stringify(me);writeMyCard(me);msgT='隊伍有變動，請再按一次「準備完成」'}
   if(!TEA||!TEA.net){if(me.k&&!me.g){me.g=1;r.card[mySeat]=JSON.stringify(me);writeMyCard(me)}inForm=true}
   else if(!me.g&&!me.r){inForm=false;pick=null;cmp=null;if(!inTea)teaShow(true);else if(myK!==me.k){teaShow();TEA.refresh()}}
-  else if(ag&&!inForm){inForm=true;teaHide();pick=null;cmp=null;msgT=msgT||'大家都準備出發了！確認要派出的英雄，再按「準備完成」'}
-  else if(!inForm&&!inTea)teaShow(true);
-  if(inForm){teaHide();if(pick)renderPick();else if(cmp)renderCmp();else renderLobby()}}
+  else if(!inForm){inForm=true;teaHide();pick=null;cmp=null;msgT=''}
+
+  if(inForm){teaHide();if(cmp)renderCmp();else if(pick&&pick.settings)renderSettings();else renderLobby()}}
 var prevN={};
 function writeMyCard(c){var up={};up['mzRooms/'+slot+'/card/'+mySeat]=JSON.stringify(c);return N.update(up).catch(function(){})}
 /* 我負責的電腦隊友：沒選的自動補一位沒人用的；不歸我的清掉 */
@@ -316,9 +316,9 @@ function onRoom(r){room=r;if(started)return;
   if(fixMyAi(r))return;
   lobPos(r);var sg=JSON.stringify([r.meta,r.seats,r.nick,r.card]);if(sg===roomSig)return;roomSig=sg;   /* 只有位置在變的時候不重畫畫面 */
   lobEval()}
-function renderLobby(){var r=room,cap=capSeat(r),iAmCap=cap===mySeat,dm=dupMap(r),why=whyNot(r),me=parse(r.card[mySeat]),h='';
+function renderSettings(){G.roomFormation(null);var r=room,cap=capSeat(r),iAmCap=cap===mySeat,dm=dupMap(r),why=whyNot(r),me=parse(r.card[mySeat]),h='';
   var sf=$('mpSeed'),sv=sf&&document.activeElement===sf?sf.value:null,ag=allGo(r);
-  h+='<h2>🧭 出發前編組</h2><div class="row">房號 <span class="code">'+esc(code)+'</span><button class="b" id="mpInv">📋 複製邀請連結</button><span class="hint">把房號或連結傳給朋友（最多 '+cfg.perRoom+' 人，不用登入）</span></div><div class="row" id="mpInvRow" style="display:none"><input id="mpInvTx" readonly style="flex:1;min-width:0;font-size:14px;text-align:left"></div><div class="cards">';
+  h+='<h2>🧭 房間設定與隊伍比較</h2><div class="row">房號 <span class="code">'+esc(code)+'</span><button class="b" id="mpInv">📋 複製邀請連結</button><span class="hint">把房號或連結傳給朋友（最多 '+cfg.perRoom+' 人，不用登入）</span></div><div class="row" id="mpInvRow" style="display:none"><input id="mpInvTx" readonly style="flex:1;min-width:0;font-size:14px;text-align:left"></div><div class="cards">';
   for(var i=1;i<=4;i++){var c=seatCard(r,i),hum=humans(r).indexOf(i)>=0,ch=chooser(r,i),dup=c&&c.k&&dm[c.k].length>1,rc=hum?parse(r.card[i]):null;
     h+='<div class="cd'+(i===mySeat?' me':'')+(dup?' dup':'')+'" data-seat="'+i+'"><div class="pn">'+i+'P　'+esc(seatName(r,i))+'</div>'+
       (c&&c.k?sprite(c.k)+'<div class="hn">'+esc(G.name(c.k))+'</div><div class="lv">Lv.'+(c.lv|0)+'　血 '+(c.hp|0)+'　攻 '+(c.atk|0)+'</div>':'<div class="sp"></div><div class="hn">還沒選</div>')+
@@ -326,7 +326,7 @@ function renderLobby(){var r=room,cap=capSeat(r),iAmCap=cap===mySeat,dm=dupMap(r
       (hum?(function(st){return '<span class="tag st_'+st[1]+'" data-st="'+i+'">'+(i===cap&&st[1]==='pick'&&!whyNot(r)?'可以出發':st[0])+'</span> '})(stOf(r,i)):'')+(dup?'<span class="tag dupT">角色重複</span>':'')+'</div></div>'}
   h+='</div><div class="row">星級 '+[1,2,3].map(function(k){return '<button class="b '+((r.meta.ring||1)===k?'':'w2')+'" data-ring="'+k+'"'+(iAmCap?'':' disabled')+'>'+'★★★'.slice(0,k)+'</button>'}).join('')+(iAmCap?'':'<span class="hint">（隊長決定）</span>')+
      '　地圖 '+(iAmCap?'<input id="mpSeed" inputmode="numeric" maxlength="8" size="9" placeholder="隨機" value="'+(r.meta.seed>=1e7?r.meta.seed:'')+'"><button class="b w2" id="mpSeedR">🎲 隨機</button>':'<b id="mpSeedV">'+(r.meta.seed>=1e7?'編號 '+r.meta.seed:'🎲 隨機（出發時抽）')+'</b>')+'</div>';
-  h+='<div class="row"><button class="b" id="mpPick">換我的角色</button>'+
+  h+='<div class="row"><button class="b" id="mpPick">回英雄召集</button>'+
      (iAmCap?'<button class="b go" id="mpGo"'+(why?' disabled':'')+'>帶隊出發！</button>':'<button class="b '+(me.r?'w2':'go')+'" id="mpRdy"'+(ag||me.r?'':' disabled')+'>'+(me.r?'取消準備':'準備完成')+'</button>')+
      (TEA&&TEA.net?'<button class="b w2" id="mpTea">🍵 回茶館</button>':'')+'<button class="b w2" id="mpLeave">'+(iAmCap&&humans(r).length<2?'關閉房間':'離開房間')+'</button></div>';
   h+='<div class="why'+(why?'':' okk')+'" id="mpWhy">'+esc(why?(iAmCap?'還不能出發：':'')+why:(iAmCap?'大家都準備完成了，可以帶隊出發！':'大家都準備完成了，等隊長按「帶隊出發」'))+'</div><div class="err" id="mpErr">'+esc(msgT)+'</div>';
@@ -347,13 +347,47 @@ function renderLobby(){var r=room,cap=capSeat(r),iAmCap=cap===mySeat,dm=dupMap(r
   if($('mpGo'))$('mpGo').onclick=depart;
   $('mpLeave').onclick=leaveRoom}
 /* 換角色（自己的，或我負責的電腦隊友） */
-function renderPick(){var r=room,s=pick.seat,cur=seatCard(r,s),dm=dupMap(r),own=G.owned(),h='<h2>選角色：'+s+'P '+esc(seatName(r,s))+'</h2><p class="hint">紅色＝已經有人選了（選了會重複，要有一個人換掉才能出發）。換角後要重新按「準備好了」。</p><div class="grid">';
-  own.forEach(function(k){var c=G.card(k),u=dm[k]&&dm[k].filter(function(x){return x!==s}).length;h+='<button class="hb'+(cur&&cur.k===k?' cur':u?' used':'')+'" data-k="'+esc(k)+'">'+(G.spr?'<i class="sp" style="background-image:url('+esc(G.spr(k))+')"></i>':'')+esc(G.name(k))+'<span class="hint">'+esc(G.rar(k))+' Lv.'+c.lv+(u?'　已有人選':'')+'</span></button>'});
-  h+='</div><div class="row"><button class="b w2" id="mpBack">返回</button></div>';setHtml(h);
-  $('mpBack').onclick=function(){pick=null;renderLobby()};
-  [].forEach.call(ui.querySelectorAll('.hb'),function(b){b.onclick=function(){var k=b.getAttribute('data-k'),c=parse(room.card[mySeat]);
-    if(s===mySeat){var ai=c.ai,g0=c.g;c=cardOf(k);c.r=0;if(g0)c.g=1;if(ai)c.ai=ai}else{c.ai=c.ai||{};c.ai[s]=cardOf(k);c.r=0}
-    pick=null;writeMyCard(c)}})}
+function renderPick(){renderLobby(true)}
+function renderLobby(reset){
+ if(!room||started||!inForm)return
+ var r=room,cap=capSeat(r),me=parse(r.card[mySeat]),dm=dupMap(r),why=whyNot(r),host=cap===mySeat
+ function mine(s){return s===mySeat||chooser(room,s)===mySeat}
+ if(!pick||!mine(pick.seat)){pick={seat:mySeat};reset=true}
+ pick.settings=false
+ var s=pick.seat
+ var seats=[1,2,3,4].map(function(i){
+  var c=seatCard(r,i)||{},ai=chooser(r,i)
+  return {k:c.k,lv:c.lv|0,name:seatName(r,i),cap:i===cap,mine:mine(i),
+   dup:!!(c.k&&dm[c.k].length>1),status:ai?(mine(i)?'我選電腦':ai+'P選'):(i===mySeat?'我':stOf(r,i)[0])}
+ })
+ hideUi()
+ G.roomFormation({seats:seats,target:s,code:code,reset:reset===true,
+  action:host?'帶隊出發':me.r?'取消準備':'準備完成',
+  disabled:host?!!why:!me.r&&!allGo(r),
+  message:msgT||why||(host?'全員到齊，可以出發！':'等隊長帶隊出發'),
+  back:backToTea,
+  settings:function(){pick.settings=true;renderSettings()},
+  select:function(i){
+   if(!mine(i)){G.roomFormation(null);cmp={seats:[i]};renderCmp();return}
+   pick={seat:i};renderPick()
+  },
+  assign:function(k){
+   if(!room||started||!mine(s)||G.owned().indexOf(k)<0)return
+   var c=parse(room.card[mySeat])
+   if(s===mySeat){var ai=c.ai;c=cardOf(k);if(ai)c.ai=ai}
+   else{c.ai=c.ai||{};c.ai[s]=cardOf(k)}
+   c.r=0;c.g=1;rdySig='';writeMyCard(c)
+  },
+  go:function(){
+   if(!room||started)return
+   if(capSeat(room)===mySeat){if(!whyNot(room))depart();return}
+   var c=parse(room.card[mySeat])
+   if(!c.r&&!allGo(room))return
+   c.r=c.r?0:1;c.g=1;rdySig=c.r?humans(room).join(''):'';writeMyCard(c)
+  }
+ })
+ msgT=''
+}
 /* 看能力／重複時並排比較 */
 function renderCmp(){var r=room,ss=cmp.seats.filter(function(s){return seatCard(r,s)}),cs=ss.map(function(s){return seatCard(r,s)});if(!ss.length){cmp=null;return renderLobby()}
   var rows=[['等級','lv'],['血量','hp'],['攻擊','atk'],['特技','sp'],['速度','spd']],k0=cs[0].k,full=G.card(k0);
