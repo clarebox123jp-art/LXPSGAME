@@ -9689,6 +9689,14 @@
     if(!uid || typeof _fbDb === 'undefined' || !_fbDb || !name) return { error:true, reason:'nouser' };
     // 共用平板保險:記憶體裡的存檔不是這個登入者的 ⇒ 不登記、不發(v5.677.0 _memoryOwnerUid)
     if(typeof window._memoryOwnerUid === 'string' && window._memoryOwnerUid && window._memoryOwnerUid !== uid) return { error:true, reason:'owner' };
+    /* ★ 12-16 5301 案:這一頁馬上要重新載入(老師改動/本頁剛領了寫雲端的獎勵/已判定過時)⇒ 現在登記的「只加記憶體」獎勵
+       存不上雲就會跟著重新載入消失,而登記已寫「領過」⇒ 永遠拿不到。⇒ 先不登記、不發,重新載入後再領。 */
+    var _gate = window._progressLoaded === true;
+    if(_gate){
+      if(window._authoritativeReloadTriggered || window._lxpsStaleBlocked) return { error:true, reason:'reload' };
+      var _sc = window._lxpsSelfComp;
+      if(_sc && (_sc.n > 0 || _sc.done)) return { error:true, reason:'selfcomp' };
+    }
     var batch = Array.isArray(opts.keys) ? opts.keys : (Array.isArray(key) ? key : null);
     if(kind === 'daily' && !key) return { error:true, reason:'nokey' };
     if(kind === 'event' && !batch && (key === undefined || key === null || key === '')) return { error:true, reason:'nokey' };
@@ -9708,6 +9716,12 @@
         var ref = doc(_fbDb, 'players', uid);
         var snap = await tx.get(ref);
         var d = snap.exists() ? (snap.data() || {}) : {};
+        // ★ 12-16 雲端有本頁還沒看過的老師改動戳記(即時監聽還沒送到)⇒ 這一頁之後的存檔都會被擋、會重新載入 ⇒ 先不登記
+        if(_gate){
+          var _ra = +d._authoritativeRestoreAt || 0, _rs = +window._mySessionRestoreSeen || 0;
+          try{ var _rp = parseInt(localStorage.getItem('_lxpsAuthRestoreSeen') || '0', 10); if(!isNaN(_rp) && _rp > _rs) _rs = _rp; }catch(_){}
+          if(_ra > 0 && _ra > _rs) return { error:true, reason:'gmstamp' };
+        }
         var now = Date.now(), up = {};
         if(kind === 'once'){
           var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
@@ -22267,7 +22281,36 @@
     }catch(e){ console.warn('[至寶殘留清除 v5.704.0] 失敗(不影響補償)', e); return 0; }
   };
 
+  /* ★ 12-16 5301 案(登入先領「審查道歉補償」10 萬＋水晶,幾秒後領「寵物上線禮」⇒ 10 萬不見)根治:
+     道歉補償這類「雲端先登記、獎勵只加在記憶體、靠之後存檔上雲」的獎勵,在存檔落地前,
+     本頁自己領的另一份獎勵走這裡蓋了老師改動戳記 ⇒ 之後每次存檔都被戳記守門擋下 ⇒ 整頁重新載入 ⇒ 記憶體裡還沒存的獎勵消失,
+     登記已寫「領過」不會再發。
+     修法:① 本頁替自己領(uid=本頁登入者)⇒ 先把記憶體存上雲(最多等 8 秒),再寫補償;
+          ② 本頁替自己領的期間與之後(到重新載入為止)⇒ _lxpsClaim 不登記新的「只加記憶體」獎勵,重新載入後再領。 */
+  window._lxpsSelfComp = window._lxpsSelfComp || { n: 0, done: 0 };
   window._fbCompensatePlayer = async function(uid, compensation){
+    var _self = false;
+    try{ _self = !!(uid && uid === window._gUserId && window._progressLoaded === true && !(window._lxpsGmToolTab && window._lxpsGmToolTab())); }catch(_){ _self = false; }
+    if(_self){
+      window._lxpsSelfComp.n++;
+      try{
+        if(!window._authoritativeReloadTriggered && !window._lxpsStaleBlocked
+           && !(typeof window._lxpsGrantBusy === 'function' && window._lxpsGrantBusy())
+           && typeof window._lxpsSaveNow === 'function'){
+          var _fl = await window._lxpsSaveNow(8000);
+          if(!_fl){ try{ console.warn('[補償 12-16] 領獎前先存檔沒成功(仍照常領;記憶體裡還沒上雲的進度可能在重新載入後消失)'); }catch(_){} }
+        }
+      }catch(_eFl){}
+    }
+    try{
+      const _res = await _lxpsCompensatePlayerRetry(uid, compensation);
+      if(_self && !(_res && _res.already)) window._lxpsSelfComp.done = Date.now();   // 已蓋戳記 ⇒ 這一頁會重新載入
+      return _res;
+    }finally{
+      if(_self) window._lxpsSelfComp.n = Math.max(0, window._lxpsSelfComp.n - 1);
+    }
+  };
+  const _lxpsCompensatePlayerRetry = async function(uid, compensation){
     let _lastConflict = null;
     for(let _try = 0; _try < 4; _try++){
       try{
