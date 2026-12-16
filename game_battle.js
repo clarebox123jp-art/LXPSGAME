@@ -16811,8 +16811,8 @@ function renderCard(h){
     return _stagFlagLocked(b);
   }
   const statTags=[
-    ...h.status.map(s=>`<span class="stag ${s.type}${_isBadLocked(s)?' stag-locked-bad':''}">${statusName(s.type, s)}</span>`),
-    ...h.buffs.map(b=>`<span class="stag ${buffClass(b.type)}${_isGoodLocked(b)?' stag-locked-good':''}">${buffName(b.type)}${b.type==='_echoEvade'&&b._stacks?(' ×'+b._stacks):''}</span>`)
+    ...h.status.map(s=>`<span class="stag ${s.type}${_isBadLocked(s)?' stag-locked-bad':''}">${_cardStateText(s.type,statusName(s.type,s),'減益')}</span>`),
+    ...h.buffs.map(b=>`<span class="stag ${buffClass(b.type)}${_isGoodLocked(b)?' stag-locked-good':''}">${_cardStateText(b.type,buffName(b.type),'增益')}</span>`)
   ].join('') + ((typeof window._cn2CardTags === 'function') ? window._cn2CardTags(h) : '');   // ★ v5.295.0 新 SSR:肚量條/看破次數/羈絆標籤
   const isTauntTarget=G.taunted&&G.taunted.target===h;
   const isTaunted=G.taunted&&G.taunted.attacker===h;
@@ -17093,7 +17093,7 @@ function renderCard(h){
       </div>`;
       })()}
         
-      <div class="card-status2 _lxps-strow" onclick="window._lxpsStRowClick&&window._lxpsStRowClick(event,this)">${statTags}${isTauntTarget?'<span class="stag taunt">嘲諷目標</span>':''}${isTaunted?'<span class="stag stun">被嘲諷</span>':''}</div>
+      <div class="card-status2 _lxps-strow" onclick="window._lxpsStRowClick&&window._lxpsStRowClick(event,this)">${statTags}${isTauntTarget?'<span class="stag taunt">嘲諷</span>':''}${isTaunted?'<span class="stag stun">受挑</span>':''}</div>
     </div>
   </div>
   <div class="card-equip-ext">${equipExtHTML(h)}</div>`;
@@ -17403,16 +17403,16 @@ window._lxpsStRowFit = function(el){
   var row = el && el.querySelector && el.querySelector('.card-status2._lxps-strow');
   if(!row) return;
   var tags = row.children, n = tags.length, max = window._LXPS_STROW_MAX || 10;
-  // ★ v5.500.0 iPad 文字被裁切:依字數自動縮字級,讓每個標籤文字完整顯示(約 6 字高 ≤ 72px),寬度由 flex 平均分配
-  for(var k = 0; k < n; k++){
-    var len = (tags[k].textContent || '').replace(/\s/g, '').length;
-    if(len > 5){ tags[k].style.fontSize = Math.max(9, Math.floor(72 / len)) + 'px'; }
+  // 羈絆、量表等額外標籤也使用短名，原始數量與進度仍可點開查看。
+  for(var k=0;k<n;k++){
+    var text=tags[k].textContent;
+    if(!/^[一-鿿]{2}$/.test(text)) tags[k].textContent=_cardStateText('',text,'印記');
   }
   if(n <= max) return;
   for(var i = max - 1; i < n; i++){ tags[i].style.display = 'none'; }
   var more = document.createElement('span');
   more.className = 'stag _lxps-stmore';
-  more.textContent = '+' + (n - max + 1);
+  more.textContent = '更多';
   row.appendChild(more);
 };
 window._lxpsStRowClick = function(ev, row){
@@ -17438,6 +17438,7 @@ window._lxpsStatusPopOpen = function(h){
   (h.status || []).forEach(function(s){
     if(!s) return;
     var nm = (typeof statusName === 'function') ? statusName(s.type, s) : s.type;
+    if(nm===s.type || /[a-z]/i.test(nm)) nm=_cardStateText(s.type,nm,'減益');
     var ds = split(SD[s.type]);
     if(s._strong) ds = '🔒 強力版(不能被淨化/解除)' + (ds ? '。' + ds : '');
     bad += '<div class="_stp-row" style="background:rgba(200,30,30,0.16);border:1px solid rgba(220,70,70,0.45);"><span class="stag ' + esc(s.type) + '">' + esc(nm) + '</span><div class="_stp-d">' + esc(ds || '不利狀態') + '</div><span class="_stp-t">' + turns(s.dur) + '</span></div>';
@@ -17447,7 +17448,8 @@ window._lxpsStatusPopOpen = function(h){
     var nm = (typeof buffName === 'function') ? buffName(b.type) : b.type;
     if(b.type === '_echoEvade' && b._stacks) nm += ' ×' + b._stacks;
     var cls = (typeof buffClass === 'function') ? buffClass(b.type) : '';
-    var ds = split(BD[b.type]);
+    if(nm===b.type || /[a-z]/i.test(nm)) nm=_cardStateText(b.type,nm,'增益');
+    var ds = b.type==='_nezhaSixArm' ? '普通攻擊連打六次' : split(BD[b.type]);
     if(b._strong) ds = '🔒 強力版(不能被消除/奪取)' + (ds ? '。' + ds : '');
     good += '<div class="_stp-row" style="background:rgba(30,200,100,0.12);border:1px solid rgba(70,210,130,0.45);"><span class="stag ' + esc(cls) + '">' + esc(nm) + '</span><div class="_stp-d">' + esc(ds || '有利狀態') + '</div><span class="_stp-t">' + turns(b.dur) + '</span></div>';
   });
@@ -17477,6 +17479,41 @@ window._lxpsStatusPopOpen = function(h){
   document.body.appendChild(ov);
   try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.4); }catch(_){}
 };
+// 卡片只放兩字。完整名稱、數值和剩餘回合留在點開的說明。
+const _cardStateNames = {
+  _nezhaSixArm:'六臂',nezhaGuard:'減傷',niuGuard:'鐵壁',niuReflect:'反彈',rebirth:'重生',noRecover:'禁療',
+  _pipaVeil:'護膜',_aquariusWeak:'弱化',_mzBless:'庇佑',_zcAtkUp:'軍威',_cuteWeaken:'軟化',
+  deathmark:'死宣',noheal_curse:'禁療',stubbornDebuff:'怨念',strongTaunt:'強挑',traitSlow:'緩速',traitRage:'怒火',
+  dmgVuln:'易傷',healReduced:'減療',healcut:'減療',burstReflect:'反彈',comboFatigue:'疲勞',yjMark:'天眼',
+  _traitSeal:'封賦',_burstSeal:'封爆',_passiveSeal:'封技',booklock:'禁書',burstVamp:'嗜血',_inuPity:'憐惜',
+  _slamSpd:'灌籃',_sprintBurst:'閃燃',_sprint:'起跑',_cstTrRec:'疾跑',_cryDebuff:'啼哭',_dreamDebuff:'夢境',
+  _napShield:'睡盾',_youyouDevour:'吞食',judgmentEnd:'審判',_zeusSpDown:'降技',_tenguSpdDown:'降速',
+  _gunDelayDmg:'延傷',_cstRod:'避雷',statusImmune:'免疫',ctrlImmune:'免控',joker_sad_mask:'悲傷',
+  _burstSellDouble:'倍售',_timebomb:'炸彈',_blkWeak:'降攻',_blkVuln:'易傷',reviveImmune:'復護',
+  _windEvade:'疾風',_swkCloud:'筋斗',_jzyBlock:'格擋',deathimmune:'免死',immovable:'免疫',halfDmg:'減傷',
+  regen:'回血',fieldImmune:'免場',protectBuff:'護持',counter:'金鐘',misfortune:'轉福',misfortune2:'轉福',
+  alchemist:'複製',divineBlessing:'賜福',hpRegen:'回血',mercyRain:'慈雨',chargeAtk:'蓄力',zeroCost:'免耗',
+  nioGuard:'仁王',shutenBoost:'乾杯',burstUndying:'不倒',inuInvisible:'隱身',_inventEnergyAtk:'強攻',
+  _inventCounter:'反制',_leoCharge:'蓄力',_taurusAegis:'庇護',_geminiFortune:'轉輪',inuGuard:'犬守',
+  _inuGuard:'犬守',_relay:'接力',elemBoost:'增幅',trapShield:'天網',taunt:'嘲諷',_ponyMaxHpBuff:'增血',
+  _waterFoxBless:'水佑',_scholarBreak:'加速',_pressureAbsorb:'蓄壓',fire_immune:'免火',joker_happy_mask:'快樂',
+  magicImmune:'免魔',atkUp:'強攻',spdup:'加速',reverseDomain:'反轉',reverseDomainCurse:'反咒',
+  _animalBurstShield:'獸盾',_buffSeal:'禁益',_bugStack:'故障',_colorBoostMark:'增色',_costHalf:'半耗',
+  _danceBurstShield:'舞盾',_gunGuardSpd:'疾守',_rogueSwift:'敏捷',_cn2Rescue:'救主',_echoEvade:'迴聲',
+  _gmLinkStrong:'強連',_blkWeaponBuff:'鍛武',_blkArmorBuff:'鍛甲',_gearBkWeapon:'鍛武',_gearBkArmor:'鍛甲',
+  _gearSpUp:'靈感',_gearDefUp:'增防',_gearSpdUp:'搶跑',_gearCounter:'反擊',_gearCritUp:'銳眼',
+  _gearLifesteal:'汲取',_catIceGuard:'冰護',_cstVpFeast:'血宴',_cstNcGuard:'魂守',_cstNano:'修復',
+  _cstBnWing:'羽護',_cstPnSpd:'疾蹄',_cstGsCover:'掩護',_cstPearl:'泡泡',_cstPigCute:'超萌',_cstPhRoyal:'王權',
+  _cstMgClone:'幻影',_cstWkEye:'火眼',_cstWkMonkey:'分身',_cstArFleece:'金毛',_cstTzJudge:'天關',
+  _cstLeoSun:'威光',_cstLeoRoar:'咆哮',_cstVgAegis:'正義',_cstScAmb:'伏擊',_cstCpGoat:'羊魚',
+  _cstAqFlow:'倒注',_cstClDodge:'畫護',_cstOdEmber:'餘燼',_cstAmMoonSun:'日月',_odinGuard:'守望',
+  _amaReflect:'反照',_amaSunAtk:'烈日',_iliyaBurst:'覺醒',badimmune:'免疫',firegodbody:'火神'
+};
+function _cardStateText(type, label, fallback){
+  if(Object.prototype.hasOwnProperty.call(_cardStateNames,type)) return _cardStateNames[type];
+  const cn=String(label||'').replace(/[^一-鿿]/g,'').replace(/^強力/,'');
+  return cn.length>=2 ? cn.slice(0,2) : fallback;
+}
 function statusName(t, st){
   // ★ v3.13.73 — DoT 統一命名:中毒/猛毒(poison ±_strong)、出血/強力出血(bleed ±_strong)
   if(t === 'poison') return (st && st._strong) ? '猛毒' : '中毒';
@@ -20625,7 +20662,7 @@ window._bvUrlFor = function(name){
    戰鬥中「這次爆發要播哪一支影片」的單一閘門(execBurst / _runBurst / 預熱 / 龍王戰隊友端重播 共用):
    ・我方(p1):照舊依自己穿的皮膚(_bvUrlFor);SR 只有穿對應皮膚才播。
    ・敵方(p2):原本只有中國關 BOSS 版(bossSide)才播 → 改成故事冒險各關 BOSS、龍王戰、鬥技場對手都播原版影片;
-     敵方的皮膚本機不知道 ⇒ 只播「不綁皮膚」的原版(skin 條目一律不播)。
+     鬥技場電腦對手使用登錄的主影片，冒險敵方仍排除綁定造型的影片。
    ・連線對戰(PvP)對手不播:對手的爆發是遠端重放,插入 3 秒影片會讓兩邊時序錯開。 */
 window._bvBattleUrl = function(name, side){
   try{
@@ -20633,6 +20670,8 @@ window._bvBattleUrl = function(name, side){
     if(!e || !e.url) return null;
     if(side !== 'p2') return (typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || (e.skin ? null : e.url);
     if(window._pvpCtx && window._pvpCtx.battleLive) return null;
+    // 鬥技場對手沒有本機造型資料，直接選主影片，不套用玩家的造型。
+    if(typeof _adventureMode !== 'undefined' && !_adventureMode) return e.url;
     return e.skin ? null : e.url;
   }catch(_){ return null; }
 };
