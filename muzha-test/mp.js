@@ -644,10 +644,12 @@ function send(){var S=G.S;if(!S||!S.mp||pending)return;var d=ghost?'0':pk(myChar
   if(now-lastSendAt<2000&&(d===lastSent||(lastSent&&lastSent!=='0'&&d!=='0'&&near3(d,lastSent))))return;
   var keep=d===lastSent;lastSent=d;lastSendAt=now;pending=true;var up={};up['mzRooms/'+slot+'/p/'+mySeat]={d:d,t:N.ts()};cnt('up',keep?'平安':'位置',d.length+24);var tS=now;
   N.update(up).then(function(){pending=false;latAdd(performance.now()-tS)},function(){pending=false;lat.fail++;lastSent=''})}   /* 沒送成功(例如兩筆被網路擠在一起、被規則擋掉)：下一次重送 */
-function onPos(p){if(!p)return;var now=performance.now();for(var s=1;s<=4;s++){var o=p[s];if(!o||s===mySeat||o.t===lastT[s]||o.t<gT0)continue;lastT[s]=o.t;seen[s]=now;cnt('dn','位置',String(o.d).length+24);emoRead(s,o.d);
+function onPos(p){if(!p)return;var now=performance.now();for(var s=1;s<=4;s++){var o=p[s];if(!o||s===mySeat||!Number.isFinite(o.t)||o.t<=(lastT[s]||0)||o.t<gT0)continue;lastT[s]=o.t;seen[s]=now;cnt('dn','位置',String(o.d).length+24);emoRead(s,o.d);
   const rest=Number(/\|8:([1-4])/.exec(o.d)?.[1]);if(room?.seats?.[s])setAway(s,rest&&ctl[rest]===s?rest:0);
   String(o.d).split('|').forEach(function(en){var q=en.split(':'),cs=+q[0];if(!(cs>=1&&cs<=4)||(cs===myChar&&!ghost)||!q[1])return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
-    var a=q[1].split(',');if(ctl[cs]===s)busySeat[s]=(+a[5]&8)!==0;var b=buf[cs]||(buf[cs]=[]);b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
+    var a=q[1].split(',');if(a.length<6||!Number.isFinite(+a[0])||!Number.isFinite(+a[1]))return;if(ctl[cs]===s)busySeat[s]=(+a[5]&8)!==0;var b=buf[cs]||(buf[cs]=[]),prev=b[b.length-1];
+    if(prev&&(now-prev.at>750||Math.abs(+a[0]-prev.x)>400||Math.abs(+a[1]-prev.y)>400))b.length=0;
+    b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
 function onSeats(seats){if(!room)return;room.seats=seats||{};for(let j=1;j<=4;j++)if(hum[j-1]&&j!==mySeat&&!room.seats[j])setAway(j,j);try{lateScan()}catch(e){}if(seats&&seats[mySeat]!==N.user().uid){G.toast('你已經離開這間房',3000)}}
 
 /* ===== 竹葉幣、商店、祝福全隊共用：買賣一律由隊長那台判定 =====
@@ -1101,7 +1103,7 @@ function sendEv(){if(evPending)return;var now=performance.now();if(now-evAt<1500
 function onEv(e){if(!e||e.t<gT0||isHost&&evLast)return;var p=String(e.d||'').split('/');prog={key:+p[0]||0,bossDone:+p[1]||0,killed:p[2]?p[2].split(',').map(Number).filter(function(x){return x===x}):[],m:p[3]||''};if(!isHost)cnt('dn','進度',String(e.d).length+24)}
 
 /* 隊友那台：照隊長傳來的樣子更新畫面 */
-function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t;var now=performance.now();lastW=now;if(isHost)return;var d=String(w.d);cnt('dn','世界',d.length+24);wInfo.bytes+=d.length+24;wInfo.n++;
+function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t<gT0)return;wSeenT=w.t;var now=performance.now();lastW=now;if(isHost)return;var d=String(w.d);cnt('dn','世界',d.length+24);wInfo.bytes+=d.length+24;wInfo.n++;
   d.split('\n').forEach(function(sec){var k=sec.charAt(0),v=sec.slice(1),i;
     if(k==='J'){readReport(S,v);return}
     if(k==='D'){
@@ -1147,10 +1149,14 @@ function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t
 function checkHost(now){if(isHost||taking||now-stat.t0<10000||now-lastW<9000)return;
   for(var s=1;s<=4;s++){if(!hum[s-1]||s===capS)continue;if(s===mySeat)break;if(now-(seen[s]||0)<6000)return}
   taking=true;var up={};up['mzRooms/'+slot+'/meta/host']=N.user().uid;N.update(up).then(function(){taking=false},function(){taking=false;lastW=now-5000})}
-function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg).h;if(lh)for(var ls=1;ls<=4;ls++)if(lh[ls-1]&&!hum[ls-1])lateApply(ls)}catch(e){}var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;viewShared(null);panelRx=null;remoteBattle=null;labels=null;G.eng.battleLabel(null);G.eng.clearLock();lastW=performance.now();
+function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg).h;if(lh)for(var ls=1;ls<=4;ls++)if(lh[ls-1]&&!hum[ls-1])lateApply(ls)}catch(e){}var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;
+  // 換隊長後，預警與飛行特效的序號會從頭開始。
+  teleSeen={};projSeen={};busySeat[old]=false;
+  for(s=1;s<=4;s++)if(ctl[s]===old||!ctl[s])buf[s]=[];
+  viewShared(null);panelRx=null;remoteBattle=null;labels=null;G.eng.battleLabel(null);G.eng.clearLock();lastW=performance.now();
   for(s=1;s<=4;s++)if(!hum[s-1]&&mgr[s]===old)mgr[s]=nc;
   if(isHost&&nc!==mySeat){try{tkr&&tkr.terminate()}catch(e){}G.toast('連線中斷太久，隊長已經換人。重新連線中…',2500);setTimeout(function(){location.reload()},1200);return}
-  if(nc===mySeat&&!isHost){isHost=true;quizNode=null;answerSeat=0;secLast={};secAt={};bagLk={s:0,at:0};if(shopReq&&!shopReq.done){shopReq.done=2;try{shopReq.cb('t')}catch(e){}}G.eng.takeover(prog);reps={};rost={};repSeen={};nidSeq=10000;prevRel={};secLast={};secAt={};eLast={};evLast='';onWorld.bt=null;G.onTele=onTele;
+  if(nc===mySeat&&!isHost){isHost=true;quizNode=null;answerSeat=0;secLast={};secAt={};bagLk={s:0,at:0};if(shopReq&&!shopReq.done){shopReq.done=2;try{shopReq.cb('t')}catch(e){}}G.eng.takeover(prog);reps={};rost={};repSeen={};nidSeq=10000*mySeat;giId=10000*mySeat;prevRel={};secLast={};secAt={};eLast={};evLast='';onWorld.bt=null;G.onTele=onTele;
     on=[1,1,1,1,1];on[old]=0;seen[old]=0;for(s=1;s<=4;s++)if(ctl[s]===old)ctl[s]=0;applyCtl();G.toast('原本的隊長離線了：現在由你這台接手當隊長，怪物和戰鬥改在你這台計算',5000);return}
   for(s in reps)G.eng.gone(reps[s],false);reps={};rost={};G.eng.btEnd();onWorld.bt=null;G.toast('原本的隊長離線了，隊長換成 '+seatName(room,nc)+'（'+nc+'P）',4200)}
 
@@ -1158,7 +1164,7 @@ function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg)
 function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;shopTick(now);if((askN=(askN+1)%10)===0)try{askTick()}catch(e){}
   for(s=1;s<=4;s++){if(s===myChar)continue;var t=S.team[idxOf[s]],b=buf[s];if(!t||t.inTea||!t.net||!t.ps||!b||!b.length)continue;
     var a=b[0],c=b[b.length-1],i;for(i=0;i<b.length-1;i++)if(b[i+1].at>=nd){a=b[i];c=b[i+1];break}
-    var x,y,mv;if(nd<=a.at){x=a.x;y=a.y;mv=a.m}else if(nd>=c.at){x=c.x;y=c.y;mv=nd-c.at>300?0:c.m;a=c}else{var k=(nd-a.at)/(c.at-a.at);x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;mv=c.m||1}
+    var x,y,mv;if(nd<=a.at){x=a.x;y=a.y;mv=a.m}else if(nd>=c.at){x=c.x;y=c.y;mv=nd-c.at>300?0:c.m;a=c}else{var k=(nd-a.at)/(c.at-a.at);x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;mv=c.m||(a.x!==c.x||a.y!==c.y?1:0)}
     if(Math.abs(x-t.ps.x)>400||Math.abs(y-t.ps.y)>400){x=c.x;y=c.y}
     var fl=a.fl|0,g0=t.ps.guard;t.ps.x=x;t.ps.y=y;t.ps.face=c.f;t.ps.dir=c.d;t.ps.moving=mv;if((fl&1)&&!(t.ps.roll>0))t.netRollAt=G.time;t.ps.roll=fl&1?.1:0;t.ps.guard=fl&2?1:0;if(t.ps.guard&&!g0)t.ps.guardT0=G.time;t.ps.air=fl&4?.2:0;t.ps.z=fl&4?18:0;try{if(!(fl&4))t.ps.gh=G.hAt(x,y-4)}catch(e){}}
   if(!isHost&&S.resc)S.resc.t=Math.min(5,S.resc.t+dt);   /* 讀條在兩次封包之間自己往前走，畫面才順 */
