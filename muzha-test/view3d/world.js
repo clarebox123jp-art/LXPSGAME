@@ -1288,7 +1288,60 @@ export function create(canvas){
   }
   ctx.restore()
  }
+ // Keep each splash at its original footprint, including after the hero steps out.
+ const wakes=Array.from({length:6},()=>({born:-Infinity}))
+ let wetBefore=false,airBefore=false,nextWake=0,wakeIndex=0,wakeTime=0,stepsWet=false
+ function wakeUpdate(o){
+  const f=o.focus,t=o.gameTime
+  if(!f||!Number.isFinite(t)||level!==o.level||wakeTime>t||o.detail?.water===false||o.reduceMotion){
+   if(stepsWet)for(const w of wakes)w.born=-Infinity
+   stepsWet=wetBefore=airBefore=false;nextWake=0;wakeTime=0
+   return
+  }
+  wakeTime=t
+  const wet=!!o.wading,moving=f.moving||f.roll>0
+  if(wet&&(airBefore||!wetBefore||t>=nextWake||moving&&nextWake-t>.3)){
+   const w=wakes[wakeIndex++%wakes.length],impact=airBefore||f.roll>0
+   w.x=f.x;w.y=f.y;w.born=t;w.size=impact?34:moving?26:17
+   w.drops=impact?18:!wetBefore?12:moving?6:0
+   w.lift=impact?26:14
+   nextWake=t+(moving?(f.moving===2?.15:.23):1.12)
+   stepsWet=true
+  }
+  wetBefore=wet;airBefore=!!f.air||f.z>0
+ }
+ function drawWakes(ctx){
+  if(!stepsWet)return
+  stepsWet=false
+  ctx.save();ctx.setTransform(k,0,0,k,0,0)
+  ctx.strokeStyle='#c6faff';ctx.fillStyle='#dcffff';ctx.lineWidth=1.45
+  for(const w of wakes){
+   const age=wakeTime-w.born
+   if(age<0||age>1)continue
+   stepsWet=true
+   const [x,y]=project(w.x,w.y)
+   for(let i=0;i<(quality?1:2);i++){
+    const p=(age-i*.115)/.88
+    if(p<0||p>=1)continue
+    const r=6+w.size*p
+    ctx.globalAlpha=.76*(1-p)**1.35
+    ctx.beginPath();ctx.ellipse(x,y,r,r*sp,0,0,7);ctx.stroke()
+   }
+   if(age>.54||detail.particles===false)continue
+   ctx.beginPath();ctx.globalAlpha=.93
+   for(let i=0;i<w.drops;i+=quality?2:1){
+    const a=i*2.4+w.born*7+angle,p=age/(.3+.06*(i%5))
+    if(p>=1)continue
+    const radius=5+p*w.size*(.6+(i%4)*.18)
+    const u=x+Math.cos(a)*radius,v=y+sp*Math.sin(a)*radius-cp*w.lift*4*p*(1-p)
+    ctx.moveTo(u+1,v);ctx.ellipse(u,v,1,1+1.3*(1-p),0,0,7)
+   }
+   ctx.fill()
+  }
+  ctx.restore()
+ }
  function visibleCards(ctx,list,focus){
+ drawWakes(ctx)
  const t=clock.value,foot=focus&&detail.fade!==false?project(focus.x,focus.y):null
  for(const e of cache.values()){
   if(!e.group.visible)continue
@@ -1558,6 +1611,7 @@ export function create(canvas){
  }
  function view(a,p){angle=clamp(a,-Math.PI/4,Math.PI/4);pitch=clamp(p,skyLimit,1.36)}
  function draw(o){
+  wakeUpdate(o)
   if(level!==o.level||quality!==o.low){clear();level=o.level;quality=o.low}
   scale=o.sc;k=scale*o.dpr;wide=o.w/scale;high=o.h/scale
   cx=o.x+wide/2;cy=o.y+high/2;ox=wide/2+o.sx;oy=high/2+o.sy
