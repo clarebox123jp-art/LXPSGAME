@@ -40,10 +40,11 @@ CSS+=`
 @media(max-width:450px){#mzSetW .mzs-p{padding:10px}#mzSetW .mzs-g{grid-template-columns:1fr}#mzSetW .mzs-nav button{font-size:14px}}
 `
 const groups={
- 畫面:{lite:'',fs:'',autoFs:'',blur:'遠景柔焦',fade:'遮擋淡化',loot:'寶箱動畫',fxOff:''},
+ 畫面:{mapView:'',lite:'',fs:'',autoFs:'',blur:'遠景柔焦',fade:'遮擋淡化',loot:'寶箱動畫',fxOff:''},
  環境:{grass:'草地互動',wind:'植被擺動',particles:'花瓣、落葉與螢火蟲',water:'水波反光'},
  戰鬥:{preview:'技能範圍',danger:'首領預警倒數',sTele:'地面預警',colors:'屬性傷害顏色',impact:'命中停頓（單人）',slow:'完美閃避慢動作（單人）',sMsg:'',sDmg:'',sHeal:''},
- 隊伍:{ping:'隊訊與標記',rescue:'救援指引',status:'隊友狀態',report:'貢獻表'},
+ 冒險:{sSkill:'技能名稱常駐',sIntro:'遇敵開場演出',sTalk:'怪物說話',allyTalk:'AI 隊友說話',sAssist:'輔助模式'},
+ 隊伍:{sFollow:'隊友自動戰鬥',sAuto:'',ping:'隊訊與標記',rescue:'救援指引',status:'隊友狀態',report:'貢獻表'},
  音效:{snd:'',voiceOff:'',sAmb:'環境音',steps:'腳步聲'}
 }
 const labels=Object.assign({},...Object.values(groups))
@@ -51,8 +52,9 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
- const pages=Object.keys(groups)
- const keys=Object.keys(labels).filter(k=>k==='autoFs'?host.autoFs:!['sMsg','sDmg','sHeal'].includes(k)||g(k)!=null)
+ const pages=Object.keys(groups).filter(p=>host.game||p!=='冒險')
+ const keys=Object.keys(labels).filter(k=>k==='mapView'?!!host.mapView:
+  k in groups.冒險||k==='sFollow'||k==='sAuto'?host.game:k==='autoFs'?host.autoFs:!['sMsg','sDmg','sHeal'].includes(k)||g(k)!=null)
  w.innerHTML='<div class="mzs-p" role="dialog" aria-modal="true" aria-label="遊戲設定"><h3>遊戲設定</h3><div class="mzs-n"></div>'+
  '<div class="mzs-nav">'+pages.map(p=>'<button type="button" data-page="'+p+'">'+p+'</button>').join('')+'</div>'+
  '<div class="mzs-list">'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
@@ -81,7 +83,15 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
    b.classList.toggle('on',on)
    b.setAttribute('aria-pressed',String(on))
   })
-  var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=host.note||'';
+  if(btn('mapView'))btn('mapView').textContent='地圖比較 · 2D / 3D'
+  if(host.game){
+   const ai=btn('sAuto')
+   ai.disabled=!g('sFollow')
+   ai.textContent=ai.disabled?'跟班 AI（請先開啟隊友自動戰鬥）':'跟班 AI · '+host.aiNames[g('sAuto')]
+   btn('sAssist').innerHTML+='<small>敵人出招較慢、減傷 40%、瞄準更遠</small>'
+  }
+  for(const k of ['voiceOff','fxOff'])btn(k).setAttribute('aria-pressed',String(!g(k)))
+  var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=typeof host.note==='function'?host.note():host.note||'';
   ['bgmVol','sfxVol'].forEach(function(k){var r=w.querySelector('[data-s="'+k+'"]'),v=Math.max(0,Math.min(100,+g(k)));if(isNaN(v))v=100;r.classList.toggle('off',!snd);if(D.activeElement!==r.querySelector('input'))r.querySelector('input').value=v;r.querySelector('i').textContent=v?v+'%':'靜音'});
   var b=btn('snd');b.innerHTML='🔈 全部聲音：'+(snd?'開':'關');b.classList.toggle('on',snd);
   var vo=!!g('voiceOff');b=btn('voiceOff');b.innerHTML='🗣️ 爆發語音：'+(vo?'關':'開')+'<small>關掉時台詞字幕也不顯示</small>';b.classList.toggle('on',!vo);
@@ -93,7 +103,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   b=btn('autoFs');if(b){var au=autoGet();b.innerHTML=f.ok?('🚪 進入時自動全螢幕：'+(au?'開':'關')+'<small>按「進入大廳」「開始冒險」時放大</small>'):'🚪 進入時自動全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',au&&f.ok);b.classList.toggle('no',!f.ok)}}
  function set(k,v){try{host.set(k,v)}catch(e){}draw()}
  var previousFocus=D.activeElement;
- function close(){if(!w.isConnected)return;D.removeEventListener('keydown',key,true);D.removeEventListener('keyup',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});try{host.onClose&&host.onClose()}catch(e){}}
+ function close(){if(!w.isConnected)return;window.removeEventListener('mz-pref-refresh',draw);D.removeEventListener('keydown',key,true);D.removeEventListener('keyup',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});try{host.onClose&&host.onClose()}catch(e){}}
  function key(e){
   e.stopPropagation()
   if(e.type!=='keydown')return
@@ -117,13 +127,15 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
   if(b.dataset.page){page(b.dataset.page);return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
+  if(k==='mapView'){close();host.mapView();return}
+  if(k==='sAuto'){set(k);return}
   if(k==='snd')set('snd',g('snd')===false);else if(labels[k]||k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));
   else if(k==='lite'){var o=['auto','on','off'],c=o.indexOf(g('lite')||'auto');set('lite',o[(c+1)%3])}
   else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}
   else if(k==='autoFs'){if(fs().ok){autoSet(!autoGet());draw()}}});
  [].forEach.call(w.querySelectorAll('.mzs-s input'),function(inp){var k=inp.parentNode.getAttribute('data-s');
   inp.addEventListener('input',function(){var v=+inp.value;inp.parentNode.querySelector('i').textContent=v?v+'%':'靜音';try{host.set(k,v)}catch(e){}});inp.addEventListener('change',function(){set(k,+inp.value);try{host.test&&host.test(k)}catch(e){}})});
- draw();w.querySelector('.mzs-nav [aria-pressed=true]')?.focus({preventScroll:true});return {close:close,draw:draw}}
+ window.addEventListener('mz-pref-refresh',draw);draw();w.querySelector('.mzs-nav [aria-pressed=true]')?.focus({preventScroll:true});return {close:close,draw:draw}}
 /* 全螢幕：放大最外層那一頁(迷宮是被首頁或主遊戲用 iframe 包著的) */
 function topDoc(){try{if(parent!==window&&parent.document)return parent.document}catch(e){}return document}
 function fs(){var D=topDoc(),el=D.documentElement;return {ok:!!(el.requestFullscreen||el.webkitRequestFullscreen),on:!!(D.fullscreenElement||D.webkitFullscreenElement)}}
@@ -132,8 +144,8 @@ function fsToggle(){var D=topDoc(),el=D.documentElement,p;try{if(D.fullscreenEle
 /* 進入時自動全螢幕(老師 12-14：試玩網頁連結能預設全螢幕嗎)：瀏覽器規定一定要玩家點一下才能全螢幕，所以掛在「我知道了，進入大廳」「開始冒險」「跟朋友連線」那一下。
    開關存在這台裝置(預設開)；不支援的裝置(iPhone 的 Safari)什麼都不做、不跳提示；玩家自己離開全螢幕(Esc、手勢、選單)之後，這次瀏覽就不再自動拉回去。 */
 function topLS(k){try{var w=topDoc().defaultView;return w[k]}catch(e){return null}}
-function autoGet(){try{return topLS('localStorage').getItem('mzT_autofs')!=='0'}catch(e){return true}}
-function autoSet(v){try{topLS('localStorage').setItem('mzT_autofs',v?'1':'0')}catch(e){}}
+function autoGet(){return MZPrefs.get('autoFs')}
+function autoSet(v){MZPrefs.set('autoFs',!!v)}
 function autoTry(){try{var f=fs();if(!f.ok||f.on||!autoGet())return false;if(topLS('sessionStorage').getItem('mzT_fs_left')==='1')return false;fsToggle();return true}catch(e){return false}}
 (function(){try{var D=topDoc();if(D.__mzFsW)return;D.__mzFsW=1;var was=!!(D.fullscreenElement||D.webkitFullscreenElement);function ch(){var on=!!(D.fullscreenElement||D.webkitFullscreenElement);if(was&&!on){try{D.defaultView.sessionStorage.setItem('mzT_fs_left','1')}catch(e){}}was=on}
  D.addEventListener('fullscreenchange',ch);D.addEventListener('webkitfullscreenchange',ch)}catch(e){}})();

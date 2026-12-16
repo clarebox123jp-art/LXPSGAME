@@ -230,7 +230,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="L'+cls+'"><div class="moon"></div><div class="cw"><div class="cardf'+(pic?'':' np')+'">'+(pic?'<img src="'+pic+'" alt=""'+(pos?' style="object-position:'+pos+'"':'')+' onerror="this.parentNode.classList.add(\'np\')">':'')+'<i class="big" style="background-image:url('+imU('h_'+k+'_walk')+')"></i><div class="shine"></div></div>'
    +'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
    +'<div class="R'+cls+'"><div class="nmr"><div class="nm'+nc+'">'+nm+'</div><div class="lv">⭐ 幻境 Lv.'+lv+'</div></div>'
-   +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
+   +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run||from==='preset'?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
    +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button></div>'
    +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
    +'</div>';
@@ -285,7 +285,7 @@ function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.l
 
 var warehouseBack=null;
 function open(k,src,back){
-  warehouseBack=src==='warehouse'?back:null;
+  warehouseBack=(src==='warehouse'||src==='preset')?back:null;
   from=src||'';filt='all';tab='sk';try{A.TI_SL=null}catch(e){}
   cur=(k&&HD[k])?k:(inRun()?A.S0.team[A.S0.ai||0].k:(A.leader||A.teamK[0]||HKEYS[0]));
   if(!el){el=D.createElement('div');el.id='lxdex';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);
@@ -295,7 +295,7 @@ function open(k,src,back){
 
 function close(){if(!el)return;$('lxArea')?.remove();el.style.display='none';clearInterval(rowT);try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
   try{ /* 回到原本的畫面，並讓它照最新的隊伍／配點／裝備重畫 */
-    if(from==='warehouse'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
+    if(from==='warehouse'||from==='preset'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
     else if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
     else if($('form')&&$('form').style.display==='flex'){fmDraw()}
     else if(from==='title'&&!A.S0){title()}

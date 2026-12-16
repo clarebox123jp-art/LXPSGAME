@@ -93,6 +93,11 @@ window.mzPrepare=async function(host){
     }finally{clearTimeout(timer)}
    }
    async function save([url,size,hash],bytes,type){
+    // 本機 Windows 檢出為 CRLF，網站的 JS 使用 Git 的 LF。正規化後仍核對長度與完整雜湊前綴。
+    if(bytes.byteLength!==size&&/\/(adv_quiz_db|tw_encounters)\.js$/.test(new URL(url).pathname)){
+     const text=new TextDecoder('utf-8',{ignoreBOM:true,fatal:true}).decode(bytes)
+     bytes=new TextEncoder().encode(text.replace(/\r\n/g,'\n'))
+    }
     if(bytes.byteLength!==size)throw Error('長度不符')
     const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
     const code=Array.from(digest.slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')

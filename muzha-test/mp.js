@@ -114,13 +114,13 @@ function home(err){view='home';
   try{var TA=window.__mzTeaApi;if(TA&&TA.tutDone===false){setHtml('<h2>🔒 跟朋友連線</h2><p style="margin:4px 0"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使" style="height:96px;width:auto"></p><p>小天使：「哼，教學關都還沒過，就想跟朋友連線？」</p><p><b>先完成新手教學關</b>，連線就會解鎖。到茶館找小天使，她會帶你去。</p><div class="row"><button class="b go w2" id="mpLockGo">去茶館找小天使</button></div>');$('mpLockGo').onclick=function(){try{if(parent!==window&&parent.__mzTutFirst){parent.__mzTutFirst();return}}catch(e){}quitToSolo()};return}}catch(e){}
   if(N.mode!=='off'&&!NM.get()){setHtml('<h2>🤝 跟朋友連線</h2><p>先讓茶老伯知道怎麼稱呼你。</p>');NM.ask(function(){home(err)});return}
   if(N.mode==='off'){setHtml('<h2>🤝 跟朋友連線</h2><p>連線功能還沒開放，老師開放後就能用。</p><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');$('mpX').onclick=quitToSolo;return}
-  setHtml('<h2>🤝 跟朋友連線（試玩版）</h2>'+
-   (INV?'<p class="inv">朋友邀請你加入房號 <b>'+esc(INV)+'</b>：按「加入」就可以了，不用登入。</p>':'')+
-   '<p class="hint">最多 4 人同遊，試玩不發獎勵、不存檔。</p>'+
-   '<div class="row">稱呼 <b id="mpNickT" style="font-size:1.1em;color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
-   '<div class="row">'+'<button class="b" id="mpNew">開新房間</button><span>或</span>'+'<input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" size="9" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b'+(INV?' go':'')+'" id="mpJoin">加入</button>'+(INV?'<button class="b w2" id="mpNew">我要自己開新房間</button>':'')+'</div>'+
-   '<div class="row"><button class="b" id="mpFind">🔍 搜尋開放的茶館</button></div>'+
-   '<div class="err" id="mpErr">'+esc(err||'')+'</div><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');
+  setHtml('<h2>跟朋友連線</h2>'+
+   '<p class="hint">最多 4 人 · 免登入 · 不存檔、不發獎勵</p>'+
+   (INV?'<p class="inv">受邀房號 <b>'+esc(INV)+'</b></p>':'')+
+   '<div class="row">稱呼 <b id="mpNickT" style="color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
+   '<div class="actions"><div class="row join"><button class="b" id="mpNew">開新房間</button><span>或</span><input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b" id="mpJoin">加入</button></div>'+
+   '<div class="row"><button class="b" id="mpFind">搜尋開放的茶館</button></div></div>'+
+   '<div class="err" role="status" id="mpErr">'+esc(err||'')+'</div><div class="row"><button class="b w2" id="mpX">返回首頁</button></div>');
   $('mpNew').onclick=function(){go(create)};$('mpJoin').onclick=function(){go(join)};$('mpX').onclick=quitToSolo;$('mpFind').onclick=function(){go(function(){return findOpen('')})};
   var codeBox=$('mpCode');
   function digits(s){return s.replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-65248)}).replace(/[^0-9]/g,'')}
@@ -132,7 +132,7 @@ function home(err){view='home';
    this.value=value.length===6?value:'';
    $('mpErr').textContent=this.value?'':'請貼上六位數房號或邀請連結'
   };
-  $('mpCode').onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')go(join)};if($('mpNickE'))$('mpNickE').onclick=function(){NM.ask(function(){home()},{change:1})}}
+  $('mpCode').onkeydown=function(e){if(e.key==='Tab'||e.key==='Escape')return;e.stopPropagation();if(e.key==='Enter')go(join)};if($('mpNickE'))$('mpNickE').onclick=function(){NM.ask(function(){home()},{change:1})}}
 function quitToSolo(){try{if(parent!==window&&parent.__mzSolo){parent.__mzSolo();return}}catch(e){}location.href=location.href.replace(/([?&])room=\d*(&|$)/,function(m,a,b){return b?a:''}).replace(/([?&])mp=1(&|$)/,function(m,a,b){return b?a:''})}
 /* ★ 12-14 老師：稱呼只能用「形容詞＋名詞」(mz_name.js，詞庫同主遊戲)，連線不再自由打暱稱。傳出去的是代號(~xxxx)，收到的一律用 NM.dec 解回文字；不是代號的顯示「冒險者」。 */
 var NM=window.__mzName;
@@ -172,7 +172,7 @@ async function create(nick,unused,slots){
   const c=MPF?'9'+String(Math.floor(10000+Math.random()*90000)):String(Math.floor(100000+Math.random()*800000))
   let claimed=false
   try{
-   await N.update({[meta]:{code:c,host:uid,t0:N.ts(),exp:N.now()+(cfg.maxMin-1)*60000,st:'wait',ring:1}})
+   await N.update({[meta]:{code:c,host:uid,t0:N.ts(),exp:N.now()+(cfg.maxMin-1)*60000,st:'wait',ring:Math.max(1,Math.min(3,window.MZPrefs?.get('difficulty')|0))}})
    claimed=true
    const clear={}
    for(let n=1;n<=4;n++)clear[p+'seats/'+n]=null
@@ -469,7 +469,7 @@ function renderSettings(){G.roomFormation(null);var r=room,cap=capSeat(r),iAmCap
       (c&&c.k?sprite(c.k)+'<div class="hn">'+esc(G.name(c.k))+'</div><div class="lv">Lv.'+(c.lv|0)+'　血 '+(c.hp|0)+'　攻 '+(c.atk|0)+'</div>':'<div class="sp"></div><div class="hn">還沒選</div>')+
       '<div>'+(i===cap?'<span class="tag cap">隊長</span> ':'')+(i===mySeat?'<span class="tag ok">我</span> ':'')+(!hum?'<span class="tag ai">電腦'+(ch?'・'+esc(seatName(r,ch))+'選':'')+'</span> ':'')+
       (hum?(function(st){return '<span class="tag st_'+st[1]+'" data-st="'+i+'">'+(i===cap&&st[1]==='pick'&&!whyNot(r)?'可以出發':st[0])+'</span> '})(stOf(r,i)):'')+(dup?'<span class="tag dupT">角色重複</span>':'')+'</div></div>'}
-  h+='</div><div class="row">星級 '+[1,2,3].map(function(k){return '<button class="b '+((r.meta.ring||1)===k?'':'w2')+'" data-ring="'+k+'"'+(iAmCap?'':' disabled')+'>'+'★★★'.slice(0,k)+'</button>'}).join('')+(iAmCap?'':'<span class="hint">（隊長決定）</span>')+
+  h+='</div><div class="row">難度 '+[1,2,3].map(function(k){return '<button class="b '+((r.meta.ring||1)===k?'':'w2')+'" data-ring="'+k+'"'+(iAmCap?'':' disabled')+'>'+['','簡單','普通','困難'][k]+'</button>'}).join('')+(iAmCap?'':'<span class="hint">（隊長決定）</span>')+
      '　地圖 '+(iAmCap?'<input id="mpSeed" inputmode="numeric" maxlength="8" size="9" placeholder="隨機" value="'+(r.meta.seed>=1e7?r.meta.seed:'')+'"><button class="b w2" id="mpSeedR">🎲 隨機</button>':'<b id="mpSeedV">'+(r.meta.seed>=1e7?'編號 '+r.meta.seed:'🎲 隨機（出發時抽）')+'</b>')+'</div>';
   h+='<div class="row"><button class="b" id="mpPick">回英雄召集</button>'+
      (iAmCap?'<button class="b go" id="mpGo"'+(why?' disabled':'')+'>選擇種子與關卡</button>':'<button class="b '+(me.r?'w2':'go')+'" id="mpRdy"'+(ag||me.r?'':' disabled')+'>'+(me.r?'取消準備':'準備完成')+'</button>')+
@@ -557,12 +557,17 @@ function depart(){
  '<label>地圖種子　<input id="routeSeed" style="width:60%" placeholder="8 位數或 MZ 種子碼" value="'+(+room.meta.seed||'')+'"></label>'+
  '<button class="b" id="rollSeed">🎲 隨機產生種子</button>'+
  '<label>關卡　<select id="routeTree">'+opt('','請選擇關卡')+r.trees.map(t=>opt(t[0],t[1])).join('')+'</select></label><small id="routeInfo"></small>'+
- '<label>年輪　<select id="routeRing">'+[1,2,3].map(i=>opt(i,'★'.repeat(i))).join('')+'</select></label>'+
+ '<label>難度　<select id="routeRing">'+[1,2,3].map(i=>opt(i,['','簡單','普通','困難'][i])).join('')+'</select></label>'+
+ '<label><input type="checkbox" id="routeKnowledge" style="width:24px;height:24px;vertical-align:middle"> 知識戰 <small id="routeNotice"></small></label>'+
  '<label>科目　<select id="routeSub">'+r.subs.map(t=>opt(t,t)).join('')+'</select></label>'+
  '<div hidden id="reviewOpts">'+r.reviewSelect('routeExam',false)+'</div>'+
  '<label>石碑　<select id="routePuzzle">'+Object.keys(r.puzzles).map(k=>opt(k,r.puzzles[k])).join('')+'</select></label></div>'+
  '<p id="mpErr" class="err"></p><div class="row"><button class="b" id="routeBack">回編組</button><button class="b go" id="routeStart">確認種子並出發</button></div>')
- const field=$('routeSeed'),tree=$('routeTree')
+ const field=$('routeSeed'),tree=$('routeTree'),knowledge=$('routeKnowledge')
+ $('routeRing').value=room.meta.ring||1
+ knowledge.checked=window.MZPrefs?.get('knowledge')!==false
+ knowledge.onchange=()=>{$('routeNotice').textContent=knowledge.checked?'':'會減少大量學習機會和獎勵'}
+ knowledge.onchange()
  $('routeSub').onchange=()=>{$('reviewOpts').hidden=$('routeSub').value!=='考試複習'}
  ui.querySelectorAll('select').forEach(e=>e.style.cssText='font:inherit;padding:6px 12px;border-radius:10px')
  tree.onchange=()=>{$('routeInfo').textContent=r.trees.find(t=>t[0]===tree.value)?.[2]||''}
@@ -573,7 +578,9 @@ function depart(){
   const v=field.value.trim(),c=r.parse(v),seed=c?c.map:+v
   if(!/^[1-9][0-9]{7}$/.test(String(seed))||(!c&&!/^[1-9][0-9]{7}$/.test(v))){$('mpErr').textContent='請輸入有效的種子，或按「隨機產生種子」';return}
   if(!tree.value){$('mpErr').textContent='請選擇要探索的關卡';return}
-  chooseStart({seed,tree:tree.value,ring:+$('routeRing').value,sub:$('routeSub').value,exam:$('routeSub').value==='考試複習'?$('routeExam').value:undefined,puz:$('routePuzzle').value,rew:c?.rew})
+  window.MZPrefs?.set('difficulty',+$('routeRing').value)
+  window.MZPrefs?.set('knowledge',knowledge.checked)
+  chooseStart({seed,tree:tree.value,knowledge:knowledge.checked,ring:+$('routeRing').value,sub:$('routeSub').value,exam:$('routeSub').value==='考試複習'?$('routeExam').value:undefined,puz:$('routePuzzle').value,rew:c?.rew})
  }
 }
 function chooseStart(route){if(busy||!choosing)return;busy=true;
@@ -633,7 +640,7 @@ function startGame(r){idleSince=Date.now();started=true;lobStop();var c=parse(r.
     try{tkr=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},40)'],{type:'text/javascript'})));tkr.onmessage=pump;tkr.onerror=function(){tkr.terminate();setInterval(pump,40)}}catch(e){setInterval(pump,40)}
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&isHost)G.toast('歡迎回來！你是隊長：畫面在背景時怪物照常行動，但會比較不順，盡量留在這個分頁',3600)});
     hud=document.createElement('div');hud.id='mpHud';document.body.appendChild(hud);setInterval(drawHud,1000);
-    if(resumed&&isHost){bagReady=false;N.get('mzRooms/'+slot+'/bag').then(function(b){if(b&&b.t>=gT0){bagStr=String(b.d);G.eng.bagSet(bagStr)}bagReady=true},function(){bagReady=true});
+    if(resumed&&isHost){bagReady=false;resumeTeamBag();
       N.get('mzRooms/'+slot+'/ev').then(function(e){onEv(e);if(prog.m)mApply(prog.m,true);G.eng.takeover(prog);G.toast('重新連上了：你還是隊長。怪物回到原位（已經打倒的不會再出現）',4200)},function(){})}
     else G.toast(resumed?'重新連上了，正在把你的角色接回來…':'連線出發！房號 '+code+(isHost?'（你是隊長：怪物和戰鬥在你這台計算）':''),4200)})}
 function forget(){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}}
@@ -692,10 +699,10 @@ function wantSwitch(i){var s=seatAt[i],S=G.S;if(!s||s===myChar||ghost)return;var
 function hostSwitch(H,s){if(away[H])return false;var S=G.S,t=S.team[idxOf[s]];if(!(s>=1&&s<=4)||ctl[s]!==0||!t||!t.alive)return false;if(!(s===H||mgr[s]===H)||(hum[s-1]&&s!==H))return false;
   for(var o=1;o<=4;o++)if(ctl[o]===H)ctl[o]=0;ctl[s]=H;applyCtl();return true}
 
-/* 表情符號：只送編號 0～11 和一個流水號，附在自己的位置封包最後面(例 |E3.17)；選了之後連送 1.5 秒，收的人用流水號認同一個只顯示一次 */
+/* 表情符號：只送定型文編號 0～47 和一個流水號，附在自己的位置封包最後面(例 |E3.17)；選了之後連送 1.5 秒，收的人用流水號認同一個只顯示一次 */
 var emoOut=null,emoSeq=0,emoIn={};
-G.emo=function(i){i=i|0;if(!(i>=0&&i<12))return false;var now=performance.now();if(emoOut&&now-emoOut.at<900)return false;emoSeq=(emoSeq+1)%100;emoOut={i:i,q:emoSeq,at:now};return true};
-function emoRead(s,d){var m=/\|E(\d{1,2})\.(\d{1,2})$/.exec(String(d));if(!m)return;if(emoIn[s]===m[2])return;emoIn[s]=m[2];var i=+m[1];if(!(i>=0&&i<12))return;var cs=s;for(var c=1;c<=4;c++)if(ctl[c]===s){cs=c;break}
+G.emo=function(i){if(!Number.isInteger(i))return false;if(!(i>=0&&i<48))return false;var now=performance.now();if(emoOut&&now-emoOut.at<900)return false;emoSeq=(emoSeq+1)%100;emoOut={i:i,q:emoSeq,at:now};return true};
+function emoRead(s,d){var m=/\|E(\d{1,2})\.(\d{1,2})$/.exec(String(d));if(!m)return;if(emoIn[s]===m[2])return;emoIn[s]=m[2];var i=+m[1];if(!(i>=0&&i<48))return;var cs=s;for(var c=1;c<=4;c++)if(ctl[c]===s){cs=c;break}
   try{if(window.__mzEmo)window.__mzEmo.recv(s,idxOf[cs],i)}catch(e){}}
 /* 位置 */
 function pk(s,o){return s+':'+Math.round(o.x)+','+Math.round(o.y)+','+(o.face>0?1:0)+','+(o.dir|0)+','+(o.moving|0)+','+((o.roll>0?1:0)|(o.guard?2:0)|(o.air>0?4:0)|(o.fly>0?16:0)|(o.air>0&&!(o.fly>0)?(o.j2?32:0)|Math.min(63,Math.max(1,Math.round(63*o.air/(o.airMax||.55))))<<6|Math.min(127,Math.max(0,Math.round(o.z||0)))<<12:0)|(s===myChar?prepState():0))}
@@ -723,6 +730,49 @@ var shopReq=null,ackOf={},owed=[0,0,0,0,0],owedR=['','','','',''];   /* owedR：
 /* 全隊共用背包：內容(消耗品、包包裡的裝備、每個座位身上穿的)由隊長那台寫在房間的 bag 這一格，有變才寫；每台照著顯示。
    背包鎖(老師 12-13)：打開物品包要先跟隊長那台拿鎖，同時間只有一個人能開；喝藥、穿脫裝備不用鎖，由隊長那台一筆一筆判定。 */
 var bagLk={s:0,at:0},lkSeen=0,bagWant=false,bagStr='',bagPend=false,bagAt=0,bagReady=true,myLkAt=0,myLkWarn=false,actAt=0;
+// 隊長連同整袋道具送出當趟幸運與至寶快照。隊員及重新連線的隊長只還原，不抽獎、不寫倉庫。
+const treasureSources=['','杏花妖','幸運草・菁英','幸運草・小怪','BOSS 寶箱@1星','BOSS 寶箱@2星','BOSS 寶箱@3星']
+function teamBag(){
+ const raw=G.eng.bagGet(),S=G.S
+ const drops=(S.treBag||[]).map(q=>[q.gid,q.id,Math.max(0,treasureSources.indexOf(q.src)),q.t])
+ const luck=[S.luckStacks|0,S.luckStreak|0,S.treGot?1:0,S.treOk?1:0,S.treQ||'',drops]
+ return raw.slice(0,-1)+',"luck":'+JSON.stringify(luck)+'}'
+}
+function restoreTeamBag(raw){
+ const S=G.S
+ if(!S)return
+ let bag
+ try{bag=JSON.parse(raw)}catch{return}
+ if(!Array.isArray(bag?.i))return
+ G.eng.bagSet(raw)
+ bagStr=raw
+ if(!Array.isArray(bag.luck))return
+ const [stacks,streak,got,ok,q,drops]=bag.luck
+ const uint=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
+ if(!uint(stacks,10)||!uint(streak,2)||!uint(got,1)||!uint(ok,1)||
+    typeof q!=='string'||! /^(?:\d{1,7}\/\d{1,7})?$/.test(q)||!Array.isArray(drops))return
+ const defs=window.__mzTeaApi?.tre?.(),seenIds=new Set(),loot=[]
+ for(const row of drops){
+  if(!Array.isArray(row))return
+  const [gid,id,src,t]=row
+  if(typeof gid!=='string'||!/^T[a-z0-9]+-[a-z0-9]{0,6}$/.test(gid)||!defs||
+     typeof id!=='string'||!Object.hasOwn(defs,id)||!uint(src,treasureSources.length-1)||!uint(t,Number.MAX_SAFE_INTEGER))return
+  if(seenIds.has(gid))continue
+  seenIds.add(gid)
+  loot.push({gid,id,n:defs[id].n,src:treasureSources[src],t,lv:1,exp:0,on:''})
+ }
+ Object.assign(S,{luckStacks:stacks,luckStreak:streak,treGot:got,treOk:ok,treQ:q,treBag:loot})
+}
+function resumeTeamBag(){
+ N.get('mzRooms/'+slot+'/bag').then(function(b){
+  if(!isHost||!G.S)return
+  if(b&&b.t>=gT0)restoreTeamBag(String(b.d))
+  bagReady=true
+ },function(){
+  // 沒讀到時不能拿空背包蓋掉原本快照。
+  if(isHost&&G.S&&!bagReady)setTimeout(resumeTeamBag,1500)
+ })
+}
 function mStr(){var o=G.eng.shopGet(),a=[],s;for(s=1;s<=4;s++)if(ackOf[s])a.push(s+','+ackOf[s].id+','+ackOf[s].c);return o.coins+'|'+o.map+'|'+owedR.slice(1).join('.')+'|'+o.bl+'|'+a.join(';')+'|'+(bagLk.s|0)+'|'+(o.gs||'')}   /* 第 7 格：兩位商人賣的裝備(各 4 件的編號＋已售出記號) */
 function lockSeen(ls){if(ls===lkSeen)return;lkSeen=ls;
   if(G._bagOpen&&ls!==mySeat&&!(shopReq&&!shopReq.done))G.eng.bagClose('太久沒有操作，背包自動關上了（讓隊友也能用）');
@@ -763,7 +813,7 @@ function shopTick(now){var r=shopReq;
     if(!myLkWarn&&now-myLkAt>sec-7000){myLkWarn=true;G.toast('⏳ 再不操作，背包幾秒後會自動關上（讓隊友也能用）',3000)}}
   if(isHost){if(bagLk.s&&(now-bagLk.at>sec||(bagLk.s!==mySeat&&on[bagLk.s]===0))){bagLk.s=0;secLast.m=''}lockSeen(bagLk.s|0);
     /* 背包內容有變就寫到房間的 bag 那一格 */
-    if(bagReady&&!bagPend&&now-bagAt>300){bagAt=now;var s=G.eng.bagGet();if(s!==bagStr){if(s.length>7900){if(!shopTick.big){shopTick.big=1;G.toast('包包裡的東西太多，隊友那邊可能看不到最新的內容：先賣掉或丟掉一些',4000)}}
+    if(bagReady&&!bagPend&&now-bagAt>300){bagAt=now;var s=teamBag();if(s!==bagStr){if(s.length>7900){if(!shopTick.big){shopTick.big=1;G.toast('包包裡的東西太多，隊友那邊可能看不到最新的內容：先賣掉或丟掉一些',4000)}}
         else{bagPend=true;var up={};up['mzRooms/'+slot+'/bag']={d:s,t:N.ts()};cnt('up','背包',s.length+24);N.update(up).then(function(){bagPend=false;bagStr=s},function(){bagPend=false;lat.fail++})}}}
     if(now-(shopTick.au||0)>5000){shopTick.au=now;try{if(G.eng.gearAudit())G.toast('⚠ 發現編號重複的裝備，先扣住標「待確認」，不能穿也不能帶走',4000)}catch(e){}}}}
 /* ★ 12-15 主遊戲正式版連線獎勵：隊長那台把全隊獎勵數量寫在房間的 rw 這一格(有變才寫、最快 4 秒一次；結束時一定寫到成功為止)，隊員照這份結算。公開試玩版不會用到 */
@@ -771,7 +821,7 @@ var rwStr='',rwAt=0,rwPend=false,actN=0;
 function rwPut(s,force,n){if(!MPF||!isHost||!slot||s===rwStr)return;var now=performance.now();if(rwPend||(!force&&now-rwAt<4000)){if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},400);return}rwAt=now;rwPend=true;var up={};up['mzRooms/'+slot+'/rw']={d:s,t:N.ts()};
   N.update(up).then(function(){rwPend=false;rwStr=s},function(){rwPend=false;if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},600)})}
 function onRw(b){if(!b||!G.S||b.t<gT0||isHost)return;try{G.eng.rwSet(String(b.d))}catch(e){}}
-function onBag(b){if(!b||!G.S||b.t<gT0)return;if(isHost)return;cnt('dn','背包',String(b.d).length+24);bagStr=String(b.d);G.eng.bagSet(bagStr)}
+function onBag(b){if(!b||!G.S||b.t<gT0)return;if(isHost)return;cnt('dn','背包',String(b.d).length+24);restoreTeamBag(String(b.d))}
 function hostShop(s,cs,k){if(k==='QX'){if(bagLk.s===s){bagLk.s=0;secLast.m=''}return}var q=k.slice(1).split('~'),id=+q[0];if(!id||!hum[s-1]||(ackOf[s]&&id<=ackOf[s].id))return;
   ackOf[s]={id:id,c:hostOp(s,q.slice(1))};secLast.m=''}
 /* 裝備每一次轉手、變更：隊長那台寫一筆到這間房的紀錄(誰、哪一件、做了什麼、時間) */
@@ -992,21 +1042,21 @@ function viewShared(d){
 
 const pockets=Array.from({length:5},()=>[null,null,null]),redirects={},fieldLast={},away={},fieldChunks={}
 let fieldParts=[],fieldRev=0,fieldPos=0,fieldStamp=0,fieldText='',lastMove='',nextUse=0
-G.field=(k,x,y)=>{
+G.field=(k,x,y,token)=>{
  if(!started||isHost||away[mySeat]||ghost||!Number.isFinite(x+y)||!/^\w+$/.test(k))return
  const now=performance.now()
  if(k==='take'&&now<nextUse)return
  nextUse=now+200
- pushAct(myChar,'I'+k+'~'+Math.round(x)+'~'+Math.round(y))
+ pushAct(myChar,'I'+k+'~'+Math.round(x)+'~'+Math.round(y)+(k==='harv'?'~'+token:''))
  flushActs()
 }
 function handleField(s,cs,msg){
  if(!isHost||!canAnswer(s)||ctl[cs]!==s||cs===myChar||!idxOf[cs])return
- const [kind,x,y]=msg.split('~'),now=performance.now()
+ const [kind,x,y,token]=msg.split('~'),now=performance.now()
  const key=s+':'+(kind==='take'?'pickup':'use')
  if(!Number.isFinite(+x+ +y)||now-(fieldLast[key]||0)<140)return
  fieldLast[key]=now
- const result=G.eng.fieldUse(idxOf[cs],kind,+x,+y,pockets[s])
+ const result=G.eng.fieldUse(idxOf[cs],kind,+x,+y,pockets[s],+token)
  if(Array.isArray(result))redirects[s]=[N.now(),...result]
  if(result){fieldStamp=0;sendWorld.gAt=0;secLast.i=''}
 }
@@ -1085,7 +1135,7 @@ function battleData(S){
  const {q,kind,n,multi}=K.cur
  const responder=kbOwner(K)
  if($('kbOwner')&&+$('kbOwner').dataset.owner!==responder)G.eng.battleLabel(K)
- return [{responder,reading:K.rd>0,lockRound:K.lockRound,cur:{q,kind,n,multi,pic:K.cur.pic},boss:K.boss,open:K.open,n:K.n,qi:K.qi,pickedCount:K.pickedCount,ok:K.ok,bad:K.bad,t:Math.floor(K.t||0)},S.bt.ens.filter(e=>e.kbT&&e.hp>0).map(e=>[e.nid,e.kbT,e.kbX||0,e.kbG||0])]
+ return [{responder,reading:K.rd>0,rd:Math.ceil(K.rd||0),lockRound:K.lockRound,cur:{q,kind,n,multi,pic:K.cur.pic},boss:K.boss,open:K.open,n:K.n,qi:K.qi,pickedCount:K.pickedCount,ok:K.ok,bad:K.bad,t:Math.floor(K.t||0)},S.bt.ens.filter(e=>e.kbT&&e.hp>0).map(e=>[e.nid,e.kbT,e.kbX||0,e.kbG||0])]
 }
 let labels=null
 function readBattle(data){
@@ -1118,7 +1168,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* 倒下的人如果有自己管的電腦隊友還站著，自動換過去(和單人「倒下換人」一樣) */
   for(s=1;s<=4;s++)if(hum[s-1]){var cur=0;for(i=1;i<=4;i++)if(ctl[i]===s)cur=i;if(!cur||away[s])continue;t=S.team[idxOf[cur]];if(t&&!t.alive)for(i=1;i<=4;i++)if(mgr[i]===s&&ctl[i]===0&&S.team[idxOf[i]].alive){hostSwitch(s,i);break}}
   sec('c','c'+ctl.slice(1).join('')+'/'+on.slice(1).join('')+'/'+(document.hidden?1:0),2000);
-  var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor((t.en||0)*4)/4+','+(t.alive?1:0)+','+Math.ceil((t.cd&&t.cd.bu)||0)+','+(t.skyHits||0)+','+(t.st?.stun?.fall?Math.ceil(t.st.stun.t*10):0)+(t.netPush&&G.time*1000-t.netPush[0]<900?','+t.netPush.join(','):''));   /* 第 4 欄＝爆發冷卻剩幾秒(12-14：爆發要冷卻好＋能量滿，隊友那台的爆發鈕才顯示得準) */if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
+  var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];var extra7=G.forestNet?.(t);tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor((t.en||0)*4)/4+','+(t.alive?1:0)+','+Math.ceil((t.cd&&t.cd.bu)||0)+','+(t.skyHits||0)+','+(t.st?.stun?.fall?Math.ceil(t.st.stun.t*10):0)+(t.netPush&&G.time*1000-t.netPush[0]<900?','+t.netPush.join(','):extra7?',,,':'')+(extra7?','+extra7:''));   /* 第 4 欄＝爆發冷卻剩幾秒(12-14：爆發要冷卻好＋能量滿，隊友那台的爆發鈕才顯示得準) */if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
   if(S.resc&&S.resc._net){if(now<S.resc._net){var rb=S.team[S.resc.by];if(rb&&rb.ps){S.resc.x=rb.ps.x;S.resc.y=rb.ps.y}}else delete S.resc._net}
   sec('u',rescStr(S),1000);
   if(S.orbS)sec('o',orbStr(S),1000);
@@ -1189,7 +1239,10 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     if(k==='c'){var pp=v.split('/'),ch=false;for(i=1;i<=4;i++){var n=+pp[0].charAt(i-1)||0;if(ctl[i]!==n){ctl[i]=n;ch=true}
         var o=pp[1]?+pp[1].charAt(i-1):1;if(o!==on[i]){on[i]=o;if(i!==mySeat&&hum[i-1])G.toast(seatName(room,i)+(o?' 回來了':' 斷線了，角色先交給電腦'),2600)}}
       var hh=+pp[2]||0;if(hh&&!hostHidden)G.toast('隊長把畫面切到背景了：怪物照常行動，但可能比較不順',3600);hostHidden=hh;if(ch||ghost)applyCtl()}
-    else if(k==='t')v.split(';').forEach(function(q,j){var a=q.split(','),t=S.team[idxOf[j+1]];if(!t)return;t.skyHits=a[4]|0;if(a[6]&&t===S.team[S.ai]&&t.lastPush!==a[6]){t.lastPush=a[6];var px=+a[7],py=+a[8],len=Math.hypot(px,py);if(len>0&&len<=114)t.pushWave={x:px/len,y:py/len,left:len}}if(+a[5]>0){const p=t===S.team[S.ai]?S:t.ps;if(p){p.fly=p.z=p.air=p.roll=p.guard=0;p.chant=p.chg=null;p.gh=G.hAt(p.x,p.y-4)}if(t.st){delete t.st.n9float;t.st.stun={t:a[5]/10,max:2,fall:1}}}else if(t.st?.stun?.fall)delete t.st.stun;var al=a[2]==='1';t.hp=Math.min(t.mh,+a[0]);t.en=+a[1];if(a[3]!==undefined&&t.cd){var bq=+a[3]||0;if(Math.abs((t.cd.bu||0)-bq)>1.5)t.cd.bu=bq}
+    else if(k==='t')v.split(';').forEach(function(q,j){var a=q.split(','),t=S.team[idxOf[j+1]];if(!t)return;if(a.length===14)G.forestRead?.(t,a.slice(9));t.skyHits=a[4]|0;if(a[6]&&t===S.team[S.ai]&&t.lastPush!==a[6]){t.lastPush=a[6];var px=+a[7],py=+a[8],len=Math.hypot(px,py);if(len>0&&len<=114)t.pushWave={x:px/len,y:py/len,left:len}}if(+a[5]>0){const p=t===S.team[S.ai]?S:t.ps;if(p){p.fly=p.z=p.air=p.roll=p.guard=0;p.chant=p.chg=null;p.gh=G.hAt(p.x,p.y-4)}if(t.st){delete t.st.n9float;t.st.stun={t:a[5]/10,max:2,fall:1}}}else if(t.st?.stun?.fall)delete t.st.stun;var al=a[2]==='1';t.hp=Math.min(t.mh,+a[0]);t.en=+a[1];if(a[3]!==undefined&&t.cd){var bq=+a[3]||0;
+ if(t._voiceCd===0&&bq>0&&!isHost)G.burstVoice?.(t)
+ t._voiceCd=bq
+ if(Math.abs((t.cd.bu||0)-bq)>1.5)t.cd.bu=bq}
       if(!!t.alive!==al){t.alive=al?1:0;if(al){t.st={};t._down=0}else t.hp=0;G.eng.hud()}})
     else if(k==='b'){if(!v){G.eng.btEnd();onWorld.bt=null}else{var a=v.split(',').map(Number);onWorld.bt={x0:a[0],y0:a[1],x1:a[2],y1:a[3]};onWorld.boss=a[4];onWorld.gp={x:a[5],y:a[6]}}}
     else if(k==='r'){rost={};if(v)v.split(';').forEach(function(q){var a=q.split(',');rost[a[0]]={ty:a[1],el:+a[2],mh:+a[3],lv:+a[4],afx:a[5],room:+a[6],oi:a[7]===''||a[7]===undefined?undefined:+a[7]}})}
