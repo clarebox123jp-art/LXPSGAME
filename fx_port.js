@@ -103,9 +103,9 @@
       }
     }
     /* 祈願開始:按下召喚的同時,開場星星層會立刻蓋住整個畫面 ⇒ 收束改畫在最上層一張「只活 0.9 秒」的透明畫布:
-       金星/藍星交錯,從祈願星飛向開場那顆星(畫面中央偏上)收成一點,結束就拆掉畫布(不留記憶體、不擋點擊) */
+       金星/藍星交錯,從浮動水晶球中心飛向開場那顆星(畫面中央偏上)收成一點,結束就拆掉畫布(不留記憶體、不擋點擊) */
     function gatherBegin(){
-      var b = $('summon-wish-btn'); if(!b || !b.offsetWidth) return false;
+      var b = document.querySelector('#smB-altar .orb'); if(!b || !b.offsetWidth) return false;
       var r = b.getBoundingClientRect(), w = window.innerWidth || 800, h = window.innerHeight || 600;
       var c = S.gcv;
       if(!c){ c = S.gcv = document.createElement('canvas'); c.id = 'smB-fxg'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483647;'; }
