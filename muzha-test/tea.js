@@ -153,7 +153,7 @@ var CFG={
   walk:[[16.5,36,85,58],[24,58,78,62.5],[34,62.5,66,66.5],[43.5,66.5,59,83],[38,83,64,99.5],[23,82.5,38,85]],
   /* ★ 老師 12-14：「這裡的木橋欄杆遮擋沒做好人物穿過欄杆踏到橋下了。」——小橋原本是一整塊長方形(包到橋下的水面)，改成照橋面描的多邊形：
      橋面(兩排欄杆中間的木板)、橋左端下去的石板、橋右端繞過欄柱後方接到岸邊石頭。腳只能踩在這些範圍裡，走不到欄杆外面和橋下。 */
-  walkP:[[[8.9,79.6],[18,76.7],[20.7,77.7],[12.5,81.4]],[[6.5,80.4],[9.4,79.7],[12.5,81.5],[11.6,85.2],[6.5,85.2]],[[19.6,76.9],[23.6,77.4],[25.6,82.7],[23,82.7],[20.6,78.1]]],
+  walkP:[[[8.9,79.6],[18,76.7],[20.7,77.7],[12.5,81.4]],[[6.5,80.4],[9.4,79.45],[12.5,81.25],[11.6,85.2],[6.5,85.2]],[[19.6,76.9],[23.6,77.4],[25.6,82.7],[23,82.7],[20.35,78.1]]],
   /* 不能走的東西：四張茶桌(含椅子) */
   block:[[16.8,55.8,24.8,60.6],[19.5,40,32.5,51],[53,38.5,66,49.5],[35.5,49.5,49,60],[68.5,48,81.5,63]],
   /* ★ 老師 12-14：「茶館的欄杆、燈、桌椅等應遮擋主角的也做好，同之前作法。」
@@ -187,7 +187,7 @@ var CFG={
   /* o＝這個設施「圖片本體」在底圖上的範圍(百分比 [左,上,右,下])，導覽光圈用；x,y 是玩家要站過去的互動點(不是圖片位置)，lx,ly 是名牌位置。
      ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
   spots:[
-    {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:25.7,y:56.8,lx:20.8,ly:52.6,o:[16.8,52.5,25,60.6],n:'工作桌',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
+    {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:25.7,y:56.8,lx:20.8,ly:52.6,o:[16.8,52.5,25,60.6],n:'工作台',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
     {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
   /* ★ 老師 12-14：「坐下圖留給椅子和石頭用。」十張椅子一張一張對底圖：[x,y,朝向(舊欄位),坐下圖第幾格,疊放順序]。
@@ -395,7 +395,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  [['teaSitB',sitTog],['teaJmpB',jump]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
  window.addEventListener('resize',function(){fit();setTimeout(function(){try{layLabels()}catch(e){}tutPos()},380);layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
-function modalOn(){var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||$('lxdex')?.style.display==='block'}
+function modalOn(){if($('fieldBook')?.open)return true;if(window.__mzGear?.isOpen())return true;var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||$('lxdex')?.style.display==='block'}
 function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760);var tz=Math.max(1,Math.min(2.4,sw/1080));tz=Math.round(tz*100)/100;document.documentElement.style.setProperty('--tz',tz)}
 /* ★ 12-14 老師：「現在坐下來很怪，要特別畫。先取消茶館中靠近椅子的坐下動作。改成可以用野外的坐下、跳躍功能。」
    椅子的「坐下」先關掉(CHAIR_ON，等專用的坐姿圖畫好再開)；改成跟迷宮野外一樣：G 鍵／「坐下」鈕＝原地坐下休息(一移動就站起來)，空白鍵／「跳」鈕＝跳一下。
@@ -606,10 +606,87 @@ function vidStart(){vidStop();dynSet();if(!vidOk())return;try{var v=document.cre
   v.src=CFG.vid[vk];stage.insertBefore(v,$('teaL'));vid=v;var p=v.play();if(p&&p.catch)p.catch(bad)}catch(e){vidStop()}}
 function vidStop(){var v=vid;vid=null;if(!v)return;try{v.pause();v.removeAttribute('src');v.load()}catch(e){}try{v.remove()}catch(e){}}
 function goSpot(s){stand();if(Math.hypot(P.x-s.x,P.y-s.y)<5){act(s);return}pend=s;tgt={x:s.x,y:s.y+(s.chair?0:1)}}
-function step(dt){var vx=0,vy=0,sp=26*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.arrowleft)vx-=1;if(keys.d||keys.arrowright)vx+=1;if(keys.w||keys.arrowup)vy-=1;if(keys.s||keys.arrowdown)vy+=1}
- if(vx||vy){tgt=null;pend=null;stand()}else if(tgt){stand();var dx=tgt.x-P.x,dy=(tgt.y-P.y),d=Math.hypot(dx,dy*1.5);if(d<.8){tgt=null;if(pend){var s=pend;pend=null;if(Math.hypot(P.x-s.x,P.y-s.y)<7)act(s)}}else{vx=dx/d;vy=dy*1.5/d}}
- P.mv=0;if(vx||vy){var n=Math.hypot(vx,vy);vx=vx/n*sp;vy=vy/n*sp*.67;var nx=P.x+vx,ny=P.y+vy,moved=false;
-   if(canWalk(nx,ny)){P.x=nx;P.y=ny;moved=true}else if(canWalk(nx,P.y)){P.x=nx;moved=true}else if(canWalk(P.x,ny)){P.y=ny;moved=true}else{tgt=null;if(pend){var s2=pend;pend=null;if(Math.hypot(P.x-s2.x,P.y-s2.y)<9)act(s2)}}
+// 僅往返左下橋時使用。橋端先對準石板，再轉入橋面。
+var bridgeGraph=null
+function bridgeClear(a,b){
+ var dx=b.x-a.x,dy=b.y-a.y,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*10))
+ for(var i=1;i<n;i++)if(!canWalk(a.x+dx*i/n,a.y+dy*i/n))return false
+ return canWalk(b.x,b.y)
+}
+function bridgeDist(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)/.67)}
+function bridgeNodes(){
+ if(bridgeGraph)return bridgeGraph
+ var pts=[[25,61],[34.5,62],[35,65],[44,66],[58.5,66],[65,65],[65,62],[44,83.5],[58,83.5],
+  [38.5,84],[24.5,83.5],[24.3,82.6],[22.4,78.3],[20.5,77.5],[19.5,77.7],[11,80.4],[9,81]]
+ CFG.block.forEach(function(b){
+  for(var x of [b[0]-.55,b[2]+.55])for(var y of [b[1]-.55,b[3]+.55])pts.push([x,y])
+ })
+ var nodes=pts.filter(function(p){return canWalk(p[0],p[1])}).map(function(p){return {x:p[0],y:p[1],edges:[]}})
+ nodes.forEach(function(a,i){
+  for(var j=0;j<i;j++){var b=nodes[j];if(!bridgeClear(a,b))continue
+   var d=bridgeDist(a,b);a.edges.push([j,d]);b.edges.push([i,d])
+  }
+ })
+ return bridgeGraph=nodes
+}
+function bridgePath(goal){
+ if(bridgeClear(P,goal))return [goal]
+ var nodes=bridgeNodes(),prev=[],used=[],dist=nodes.map(function(a){return bridgeClear(P,a)?bridgeDist(P,a):Infinity})
+ var last=-1,best=Infinity
+ for(;;){
+  var k=-1
+  for(var j=0;j<nodes.length;j++)if(!used[j]&&dist[j]<best&&(k<0||dist[j]<dist[k]))k=j
+  if(k<0)break
+  used[k]=true
+  var a=nodes[k],total=dist[k]+bridgeDist(a,goal)
+  if(total<best&&bridgeClear(a,goal)){best=total;last=k}
+  for(var edge of a.edges){var v=edge[0],cost=dist[k]+edge[1];if(cost<dist[v]){dist[v]=cost;prev[v]=k}}
+ }
+ if(last<0)return null
+ var way=[goal]
+ for(;last!=null;last=prev[last])way.unshift(nodes[last])
+ return way
+}
+function bridgeZone(p){return p.x<38.5&&p.y>75&&p.y<86}
+function bridgeStep(sp){
+ if(!tgt.bridge){
+  var goal={x:tgt.x,y:tgt.y}
+  if(!canWalk(goal.x,goal.y)){
+   // 點到欄杆附近時，將落腳點吸附到最近的可走位置。
+   var best=pend?36:4
+   for(var i=-24;i<=24;i++)for(var j=-16;j<=16;j++){
+    var d=(i*i+2.25*j*j)/16
+    if(d<best&&canWalk(tgt.x+i/4,tgt.y+j/4)){best=d;goal={x:tgt.x+i/4,y:tgt.y+j/4}}
+   }
+   if(!canWalk(goal.x,goal.y)){tgt=pend=null;return}
+  }
+  var path=bridgePath(goal)
+  if(!path){tgt=pend=null;return}
+  tgt.bridge=path;tgt.index=0
+ }
+ var pt=tgt.bridge[tgt.index],dx=pt.x-P.x,dy=pt.y-P.y,d=bridgeDist(P,pt)
+ var ratio=d>sp?sp/d:1
+ var nx=ratio===1?pt.x:P.x+dx*ratio,ny=ratio===1?pt.y:P.y+dy*ratio
+ if(!canWalk(nx,ny)){tgt=pend=null;return}
+ P.x=nx;P.y=ny
+ if(ratio===1&&++tgt.index===tgt.bridge.length){
+  var s=pend;tgt=pend=null
+  if(s&&s.id!=='exit'&&Math.hypot(P.x-s.x,P.y-s.y)<7)act(s)
+ }
+ return {x:dx,y:dy/.67}
+}
+function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.arrowleft)vx-=1;if(keys.d||keys.arrowright)vx+=1;if(keys.w||keys.arrowup)vy-=1;if(keys.s||keys.arrowdown)vy+=1}
+ var via=null
+ if(!vx&&!vy&&tgt&&(tgt.bridge||bridgeZone(P)||bridgeZone(tgt))){
+  if(modalOn()||tutOn){tgt=pend=null}
+  else{stand();via=bridgeStep(sp)}
+ }else if(vx||vy){tgt=null;pend=null;stand()}else if(tgt){stand();var dx=tgt.x-P.x,dy=(tgt.y-P.y),d=Math.hypot(dx,dy*1.5);if(d<.8){tgt=null;if(pend){var s=pend;pend=null;if(Math.hypot(P.x-s.x,P.y-s.y)<7)act(s)}}else{vx=dx/d;vy=dy*1.5/d}}
+ P.mv=0
+ if(via){vx=via.x;vy=via.y}
+ if(vx||vy){
+  var moved=!!via
+  if(!via){var n=Math.hypot(vx,vy);vx=vx/n*sp;vy=vy/n*sp*.67;var nx=P.x+vx,ny=P.y+vy;
+   if(canWalk(nx,ny)){P.x=nx;P.y=ny;moved=true}else if(canWalk(nx,P.y)){P.x=nx;moved=true}else if(canWalk(P.x,ny)){P.y=ny;moved=true}else{tgt=null;if(pend){var s2=pend;pend=null;if(Math.hypot(P.x-s2.x,P.y-s2.y)<9)act(s2)}}}
    if(moved){P.mv=1;P.sit=null;P.a8=(Math.round(Math.atan2(vx,vy)/(Math.PI/4))+8)&7;if(Math.abs(vx)>Math.abs(vy)*1.2){P.dir=2;P.face=vx<0?-1:1}else P.dir=vy<0?1:0;trail.unshift({x:P.x,y:P.y,dir:P.dir,face:P.face});if(trail.length>80)trail.pop()}}
  if(HOP>0)HOP=Math.max(0,HOP-dt);var fl=P.sit&&P.sit.floor;if(!zzEl||!zzEl.isConnected){zzEl=document.createElement('div');zzEl.id='teaZz';zzEl.textContent='休息中 💤';$('teaL').appendChild(zzEl)}zzEl.style.display=fl?'block':'none';if(fl){pin(zzEl,P.x,P.y);zzEl.style.zIndex=Math.round(P.y*10)+2}
  chars.forEach(function(c,i){if(i===0){c.hopT=HOP;c.hop=hopY(HOP);place(c,P.x,P.y,P.mv,P.sit&&!fl?0:P.dir,P.face,P.sit)}else{var t=trail[Math.min(trail.length-1,i*14)];if(t){var mv=P.mv&&(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.01);c.x=t.x;c.y=t.y;place(c,t.x,t.y,mv,t.dir,t.face,P.sit&&P.sit.floor?P.sit:null)}else place(c,P.x-i*2.4,P.y+.6,0,0,1,P.sit&&P.sit.floor?P.sit:null)}});
@@ -684,7 +761,7 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.chair&&NET){var cb=chairBusy(+s.id.slice(5));if(cb){A.toast('🪑 這張椅子 '+cb.name+' 坐著了，換一張吧',1800);return}}
  if(s.chair){var bk=null;if(canWalk(P.x,P.y))bk={x:P.x,y:P.y};else [[-4,0],[4,0],[0,4],[0,-4],[-7,0],[7,0],[0,7],[0,-7]].some(function(d){if(canWalk(s.chair[0]+d[0],s.chair[1]+d[1])){bk={x:s.chair[0]+d[0],y:s.chair[1]+d[1]};return true}});P.back=bk;P.x=s.chair[0];P.y=s.chair[1];P.sit=s;P.face=s.chair[2];trail.unshift({x:P.x,y:P.y,dir:0,face:P.face});A.toast('🪑 坐下來休息一下（再走動就會站起來）',1600);return}
  if(s.id==='wh')return A.whOpen(hud);
- if(s.id==='dex')return A.dex();
+ if(s.id==='dex')return dexChoice();
  if(s.id==='log')return openLog();
  if(s.id==='shop')return openShop();
  if(s.id==='forge')return openForge();
@@ -774,9 +851,9 @@ function openShop(msg){
    ・洗鍊：從可以出現的詞條裡照權重抽 1 種(可以和別條重複)，數值在最低～最高之間隨機；抽完由玩家選「保留原有」或「換成新的」，沒選就關掉＝保留原有。洗鍊劑在抽的時候就用掉。
    ・詞條表 FG_POOL 抄自主遊戲 game_battle.js 82816 的 GEAR_AFFIX_POOL(編號、最低、最高、權重、部位限制都一樣)，只留「在迷宮裡有效果」的 11 種；
      主遊戲另外 47 種(命中、治癒、格擋、抗性、免疫、掉寶、金幣、經驗、反彈、攻擊附加狀態、狀態抵抗、開場增益)在迷宮沒有作用，先不放進來。
-   ・茶館半價：研磨劑 5000、洗鍊劑 2500 知識幣，每週各限 10 個(茶老伯的櫃台)；第一次來工作桌各送 1 個(主遊戲鐵匠教學也是各送 1 個)。
+   ・茶館定價：研磨劑 1500、洗鍊劑 500 知識幣，每週各限 10 個(茶老伯的櫃台)；第一次來工作桌各送 1 個(主遊戲鐵匠教學也是各送 1 個)。
    ・連線：只在茶館、只動自己個人倉庫裡的裝備，迷宮裡不能做；每次洗鍊、研磨都寫進倉庫紀錄(道具編號、原本→之後)。 */
-var FG_BIG=.2,FG_PRICE={g:5000,r:2500},FG_WEEK=10,FG_N={g:'裝備研磨劑',r:'裝備洗鍊劑'},FG_IC={g:'🧪',r:'🎲'};
+var FG_BIG=.2,FG_PRICE={g:1500,r:500},FG_WEEK=10,FG_N={g:'裝備研磨劑',r:'裝備洗鍊劑'},FG_IC={g:'🧪',r:'🎲'};
 var FG_POOL=[{id:'af_hp',k:'hp',min:4,max:12,w:10},{id:'af_atk',k:'atk',min:2,max:8,w:10},{id:'af_sp',k:'sp',min:2,max:8,w:10},{id:'af_spd',k:'spd',min:2,max:6,w:8},{id:'af_dodge',k:'dodge',min:3,max:8,w:6},{id:'af_crit',k:'crit',min:3,max:10,w:6},{id:'af_dr',k:'dr',min:2,max:6,w:6},
  {id:'af_na_dmg',k:'naDmg',min:3,max:10,w:6},{id:'af_sk_dmg',k:'skDmg',min:3,max:10,w:6},{id:'af_burst_dmg',k:'burstDmg',min:3,max:10,w:5},{id:'af_open_shield',k:'openShield',min:12,max:20,w:4,slot:'acc'}];
 var FG_R={rare:0,epic:1,legend:2,mythic:3},FG={m:'g',gid:'',sel:-1,pend:null,busy:0,msg:''};
@@ -792,11 +869,109 @@ function fgRoll(g){var p=fgPool(g),t=0,i,r;for(i=0;i<p.length;i++)t+=p[i].w;r=Ma
 function fgFind(w,gid){for(var i=0;i<w.g.length;i++)if(w.g[i].gid===gid)return w.g[i];return null}
 function fgKeep(){var w=W(),p=FG.pend;if(!p)return;FG.pend=null;var g=fgFind(w,p.gid);if(g)A.whLog('洗鍊（保留原有）',g,A.effTxt(p.old)+'；沒換成 '+A.effTxt(p.nw));save()}
 function fgTag(e){var d=fgDef(e.k),v=+e.v||0;return !d?'沒有最高值，不能研磨':v>=d.max?'已經最高':v+' / 最高 '+d.max}
+// 木柵魔物野帳。評級來自魔物基礎資料，不參與戰鬥結算。
+const fieldNotes={
+ goblin:['天沒亮就摸進竹林，背袋裡的筍殼常常一路掉到藏身處。','看準蓄力的空檔往側面閃。','留心腳下的土坑。'],
+ bamboo:['雨後的嫩筍最愛躲在落葉堆裡。別急著伸手，筍尖正對著你呢！','硬起筍殼保護自己。','小心從地面竄出的筍尖。'],
+ slime:['貓空茶農一轉身，茶甕就少了半甕。循著茶香找找看，牠還在打嗝。','舔一口，恢復生命。','地上的黏液會讓腳步變慢。'],
+ fairy:['花叢裡的笑聲忽遠忽近。杏花妖一聲呼喚，牠就會趕來助陣。','從遠處擲出花瓣。','花粉會干擾視線。'],
+ shroom:['老榕樹下光線微弱，菇傘卻鮮豔得發亮。那是牠在警告你別靠近。','孢子雲會使人中毒，趕緊離開。'],
+ mole:['地面鼓起一串小土包時，這位地下旅客就快到腳邊了。','潛入地下，再從腳邊突襲。'],
+ bat:['榕樹洞裡傳來細碎的振翅聲。牠掠過頭頂時，試試遠程攻擊。','咬傷獵物，吸取生命。'],
+ vine:['牠從不追人，卻記得每一條通往老樹的小路。','藤刺向外伸展，離開預警區。'],
+ hornet:['聽到一陣急促的嗡嗡聲，記得抬頭。牠已在樹冠間瞄準了。','帶著毒針從空中衝下。'],
+ crab:['溪石旁的小武士總是舉著雙鉗。繞到背後，就能避開正面的硬殼。','雙鉗近身夾擊，別在面前久留。'],
+ stag:['牠把大顎磨得鋥亮，只等有人踏上林間小徑，接受牠的挑戰。','直線衝鋒，夾住獵物再甩開。'],
+ mimic:['這只寶箱竟然有腳印！追上牠以前，先想好怎麼回答求饒時的考題。','每失去三成生命就求饒，最多三次。答錯會逃走。'],
+ sapling:['根鬚冒出的嫩芽正在倒數。趁它還沒長滿尖刺，快把它拔掉！','十秒後長成棘藤妖。'],
+ cat:['貓空的夜霧中，九條尾巴一閃而過。別被牠慵懶的呵欠騙了。','撲向紅圈連抓，往側邊閃。','睡著後會回血，連打四下叫醒牠。'],
+ tree:['這棵巨木把根鬚伸遍了整片榕林。腳下的震動比眼前的枝葉更值得留意。','根鬚從地下冒出，避開紅圈。','趁樹苗尚未長大先清掉。'],
+ xing:['收集五片杏花瓣，獻給杏花林的祭壇。風一停，她就會從落花間現身。','讓隊友倒戈，可用淨化解除。','花瓣接連落下，持續移動躲避。']
+}
+function dexChoice(){
+ modal('<h2>英雄照片牆</h2><div class="row"><button id="heroBook" class="mb pri">英雄圖鑑</button><button class="mb" id="wildBook">魔物圖鑑</button></div><button class="mb" id="teaX">回茶館</button>')
+ closeBtn('heroBook',()=>A.dex());closeBtn('wildBook',fieldBook);closeBtn('teaX')
+}
+function fieldBook(){
+ const {MD,TREES,MEL}=A.fieldData,ids=Object.keys(fieldNotes).filter(k=>MD[k])
+ const root=document.createElement('dialog');root.id='fieldBook'
+ const css=`#fieldBook{margin:auto;border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#192b27;color:#4b3422;overflow:hidden;font-family:"Kaiti TC","DFKai-SB","Microsoft JhengHei",sans-serif}
+ #fieldBook::backdrop{background:#192b27}#fieldBook *{box-sizing:border-box}
+ #fieldBook article{position:absolute;width:1200px;height:720px;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom));background:#fbeac5 url(../muzha-test/img/monster-note.webp) center/100% 100%;display:grid;grid-template-columns:1fr 1fr;line-height:1.42}
+ #fieldBook section{padding:48px 52px 32px;display:flex;flex-direction:column;gap:14px;min-width:0}
+ #fieldBook button,#fieldBook select{font:700 21px inherit;font-family:inherit;font-size:21px;color:inherit;cursor:pointer;background:#fff8e2bb;border:1px solid #ab8456;border-radius:12px;padding:7px 13px;min-height:46px}
+ #fieldBook header,#fieldBook footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #fieldBook header{justify-content:flex-end;font:bold 22px Georgia,serif;color:#845938;letter-spacing:2px}
+ #fieldBook h2{font-size:42px;color:#215845;margin:6px 0 0;text-align:center;line-height:1.15}
+ #fieldBook h3{margin:0;font-size:24px;color:#245748;border-bottom:2px dashed #8d6a4355;padding-bottom:4px}
+ #fieldBook p{margin:0;font-size:22px}#fieldBook small{font-size:17px;color:#74533b}
+ #fieldBook .specimen{display:flex;align-items:center;height:267px;justify-content:space-around}
+ #fieldBook .wild{height:202px;width:202px;filter:drop-shadow(1px 6px 3px #66351044);background:0 0/400% 400% no-repeat}
+ #fieldBook footer{margin-top:auto;padding-left:35px}
+ #fieldBook .label{text-align:center;font-size:20px;color:#844429;font-weight:bold}
+ #fieldBook .caption{font-size:22px;align-self:center;width:90%;padding:12px 14px;background:#fff6da88;transform:rotate(-1deg);border-left:3px solid #b5804b}
+ #fieldBook .loot{max-width:420px;background:#fff4d9a6;padding:5px}
+ #fieldBook strong{color:#9c4524}#fieldBook button:hover{background:#ffefb1}
+ #fieldBook select{max-width:290px}
+ #fieldBook .stamp{background:#21634e;color:#fff8e1;font-weight:bold}
+ #fieldBook .stamp:hover{background:#366d57}`
+ document.body.appendChild(root)
+ let index=0
+ function fitBook(){root.style.setProperty('--zoom',Math.min(innerWidth/1200,innerHeight/720))}
+ function turn(i){
+  index=(i+ids.length)%ids.length
+  const k=ids[index],d=MD[k],note=fieldNotes[k]
+  const where=({xing:'杏花林 · 祭壇',mimic:'秘林各區 · 開啟寶箱時可能遇見',sapling:'古榕樹 · 絞殺巨木靈的戰場'})[k]||Object.values(TREES).filter(t=>t.mob?.includes(k)||t.el===k||t.boss===k).map(t=>t.n).join('、')+(k==='fairy'?'、杏花林':'')+(d.boss?' · 首領房':'')
+  const loot=k==='xing'?'知識幣、首領經驗，機率獲得裝備或至寶。':d.boss?'單人通關可開三個寶箱，另有機會獲得裝備、至寶。':k==='mimic'?'竹葉幣、種子、知識幣與隨機獎勵。答對求饒題可追加獎勵。':k==='sapling'?'召喚物，優先阻止它長大。':'竹葉幣，機率獲得種子、補給品。精英另掉銀箱。'
+  const grade=['hp','atk','sp','spd'].map(f=>Math.min(5,1+Math.floor(5*ids.filter(id=>MD[id][f]<d[f]).length/ids.length)))
+  const poly=v=>[0,1,2,3].map(j=>[135+[0,1,0,-1][j]*15*v[j],123+[-1,0,1,0][j]*15*v[j]].join(',')).join(' ')
+  const graph='<svg width="270" height="259" viewBox="0 0 270 259" role="img" aria-label="四維評級">'+[1,2,3,4,5].map(n=>'<polygon points="'+poly([n,n,n,n])+'" stroke="#a78857" stroke-width="1.3" fill="none"/>').join('')+'<path d="M60 123H210M135 48V198" stroke="#936946" stroke-dasharray="4 4"/><polygon points="'+poly(grade)+'" fill="#39947755" stroke="#215845" stroke-width="3"/>'+['體質','力量','智慧','敏捷'].map((n,j)=>'<text x="'+[135,235,135,35][j]+'" y="'+[36,129,222,129][j]+'" text-anchor="middle" font-size="18" fill="#49331e">'+n+' <tspan fill="#a34421" font-weight="bold">'+' DCBAS'[grade[j]]+'</tspan></text>').join('')+'</svg>'
+  const src=k==='xing'?'../cast/BOSS杏花妖.webp':'img/m_'+k+'_sp.webp'
+  root.innerHTML='<style>'+css+'</style><article><section><header>秘林觀察筆記　Nº '+String(index+1).padStart(2,'0')+'</header><h2>'+d.n+'</h2><div class="label">'+(d.boss?'首領':k==='stag'?'精英':d.fly?'飛行':d.fix?'扎根':'林間魔物')+'　·　'+({m:'近戰',c:'中程',r:'遠程'})[d.cls]+(MEL[k]?'　'+MEL[k]:'')+'</div><div class="specimen"><div class="wild" style="background-image:url('+src+');'+(k==='xing'?'background-size:contain;background-position:center;':'')+'"></div>'+graph+'</div><div class="caption">'+note[0]+'</div><footer><button id="wildPrev" aria-label="上一頁">◀</button><select id="wildIndex" aria-label="選擇魔物">'+ids.map((id,j)=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+MD[id].n+'</option>').join('')+'</select><button id="wildNext" aria-label="下一頁">▶</button></footer></section><section><header><button id="swapDex">英雄圖鑑</button><button id="wildClose" class="stamp">收起筆記 ×</button></header><h3>招式與應對</h3>'+ (d.sk.length?d.sk:[{n:'生長'}]).map((s,j)=>'<p><strong>'+s.n+'</strong>　'+note[j+1]+'</p>').join('')+'<h3>出沒區域</h3><p>'+where+'</p><h3>掉落與獎勵</h3><p class="loot">'+loot+'</p><small>成長評級　S ＞ A ＞ B ＞ C ＞ D<br>體質、力量、智慧按各物種每級增量比較。<br>敏捷不隨等級增加，採基礎速度評級。</small></section></article>'
+  $('wildIndex').onchange=e=>turn(+e.target.value)
+  $('wildPrev').onclick=()=>turn(index-1);$('wildNext').onclick=()=>turn(index+1)
+  $('wildClose').onclick=()=>root.close();$('swapDex').onclick=()=>{root.close();A.dex()}
+ }
+ root.onkeydown=e=>{e.stopPropagation();if(e.target.tagName!=='SELECT'){if(e.key==='ArrowLeft')turn(index-1);if(e.key==='ArrowRight')turn(index+1)}}
+ root.onclose=()=>{removeEventListener('resize',fitBook);root.remove()}
+ addEventListener('resize',fitBook);fitBook();turn(0);root.showModal()
+}
+function forgeGems(){
+ const G=window.__mzGearApi,gear=window.__mzGear
+ if(!G||!gear||A.resting||A.sv()||NET)return A.toast('請在單人探索結束後回茶館整備')
+ const items=[...W().g,...W().t].filter(q=>G.gemCap(q)&&q.on)
+ const keys=[...new Set([A.leader,...A.team,...G.HKEYS.filter(k=>G.canUse(k)&&items.some(q=>q.on===G.name(k)))])].filter(k=>G.HD[k])
+ modal('<h2>💎 工作台 · 技能寶石</h2><p>選擇英雄，再點防具或至寶的空槽。其他英雄可先在個人倉庫穿戴裝備。</p><div class="teaScr">'+keys.map(k=>'<button class="mb" data-jewel="'+k+'">'+A.esc(G.HD[k].n)+' · '+items.filter(q=>q.on===G.name(k)).reduce((n,q)=>n+G.gemCap(q),0)+' 槽</button>').join('')+'</div><div class="row"><button class="mb" id="fgLearn">小天使教學</button><button class="mb" id="fgBack">回工作台</button></div>')
+ $('fgBack').onclick=fgList
+ $('fgLearn').onclick=()=>{A.closeModal();gemLesson(0)}
+ $('mbox').querySelectorAll('[data-jewel]').forEach(b=>b.onclick=()=>{A.closeModal();gear.open(b.dataset.jewel,forgeGems,true)})
+}
+function gemLesson(i){
+ const lines=['拿到寶石了呀！看見個人倉庫右下方、欄杆旁的<b>工作台</b>了嗎？選「鑲嵌寶石」，再選英雄和空槽。','<b>綠色素質晶石</b>能裝在六個裝備部位和至寶。史詩有 1 槽、傳說 2 槽、神話 3 槽，稀有沒有槽喔！','<b>紅色攻晶</b>可裝主手、副手或至寶。<b>藍色守晶</b>可裝頭部、身軀、腿部或飾品。同元素同類型每顆加 10%，三顆就是 30%！','把主動技能練滿就能拿到<b>紫色英雄寶石</b>。裝在至寶後用 T、Y 施放。每招只有一顆，爆發技要留給原英雄喔！']
+ if(i===lines.length){angEnd();openForge();forgeGems();return}
+ const m=$('teaMask'),f=$('teaAngF'),tk=$('teaTalk')
+ tutOn=true;tutI=-1;tgt=null;pend=null;keys={};stand();m.style.display='block';m.classList.add('ang')
+ $('teaHole').style.width=$('teaHole').style.height='0px';$('teaHand').style.display='none'
+ f.style.left='28%';f.style.top='45%';tk.style.top='6%';tk.style.bottom=''
+ $('teaAngI').querySelector('img').src='../muzha-test/img/'+['angel_wow_m','npc_angel_bust','angel_worry_m','angel_joy_m'][i]+'.webp'
+ $('teaTx').innerHTML='<b>小天使 · 寶石課 '+(i+1)+'/4</b><br>'+lines[i]
+ $('teaSk').onclick=angEnd
+ $('teaNx').textContent=i===3?'試試鑲嵌':'下一步'
+ $('teaNx').onclick=()=>gemLesson(i+1)
+ if(!i){const g=window.__mzGearApi;g.gemBook().introSeen=1;g.whStore()}
+}
+function gemWelcome(){
+ if(!open||NET||A.resting||A.sv()||!window.__mzGearApi)return
+ const G=window.__mzGearApi,b=G.gemBook()
+ if(b.introSeen||(!b.introReady&&!G.gemLibrary().some(g=>g.k)&&!Object.keys(b.bound).length))return
+ if(tutOn||modalOn()||window.__mzGear?.isOpen())return setTimeout(gemWelcome,800)
+ gemLesson(0)
+}
 function openForge(){var w=W(),f=fgBag(w);if(!f.gift){f.gift=1;f.g+=1;f.r+=1;save();FG.msg='🎁 第一次來工作桌：送你 研磨劑 ×1、洗鍊劑 ×1！'}
  FG.gid='';FG.sel=-1;FG.pend=null;FG.busy=0;fgList()}
-function fgHead(w){var f=fgBag(w),h='<h2>🛠️ 工作桌：裝備研磨、洗鍊</h2>'+(FG.msg?'<p id="fgMsg" style="color:#2e7d32;font-weight:700;margin:2px 0">'+FG.msg+'</p>':'');FG.msg='';
- return h+'<div class="row" style="margin:4px 0"><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button></div>'}
-function fgBindHead(){[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;FG.gid?fgGear():fgList()}})}
+function fgHead(w){var f=fgBag(w),h='<h2>🛠️ 工作台 · 裝備整備</h2>'+(FG.msg?'<p id="fgMsg" style="color:#2e7d32;font-weight:700;margin:2px 0">'+FG.msg+'</p>':'');FG.msg='';
+ return h+'<div class="row" style="margin:4px 0"><button class="mb" id="fgGems">💎 鑲嵌寶石</button><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button></div>'}
+function fgBindHead(){$('fgGems').onclick=()=>{if(FG.busy)return;if(FG.pend)fgKeep();forgeGems()};[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;FG.gid?fgGear():fgList()}})}
 function fgList(){var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
  var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
  if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
@@ -828,7 +1003,7 @@ function fgChoose(rep){var w=W(),p=FG.pend;if(!p||FG.busy)return;var g=fgFind(w,
  save();A.sfx('sfx-sel',.5);FG.sel=-1;fgGear()}
 function fgFx(t,s,big,done){var bx=$('fgP');if(!bx){done();return}bx.innerHTML='<div style="text-align:center;padding:10px 0;animation:fgShake .5s"><div style="font-size:22px;font-weight:900;color:'+(big?'#c2410c':'#2d5a1e')+'">'+t+'</div><div style="font-size:16px;font-weight:700;margin-top:4px">'+A.esc(s)+'</div></div>';
  [].forEach.call($('mbox').querySelectorAll('button'),function(b){b.disabled=true});setTimeout(done,900)}
-/* 茶老伯的櫃台：研磨劑、洗鍊劑(茶館半價，限購數量不變) */
+/* 茶老伯的櫃台：研磨劑、洗鍊劑(限購數量不變) */
 /* ★ 12-14 老師：「補上這些商店道具的功能說明在後面」——食材的說明＝可以做哪些料理，直接從食譜表 RCP 算出來(食譜改了這裡自動跟著變) */
 function foodUse(k){var a=RCP.filter(function(r){return r.need[k]>0}).map(function(r){return r.e+r.n});return a.length?'可以做：'+a.join('、'):'目前沒有用到的料理'}
 var FG_D={g:'在工作桌用：把裝備的一條詞條數值磨高（不會失敗）',r:'在工作桌用：把裝備的一條詞條換成新的（可以選要不要換）'};
@@ -968,9 +1143,9 @@ function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===i
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
- ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作桌</b>可以把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這兩件事只有在茶館才能做。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
+ ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作台</b>可以鑲嵌技能寶石，也能把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這些都要在茶館完成。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
  ['meal','料理做好會放在<b>出菜窗台</b>。全隊吃了，下一場探險一開始就多一個祝福。'],['wh','<b>個人倉庫</b>有 100 格，探險帶回來的裝備、道具、至寶和知識幣都放這裡，也在這裡決定誰穿什麼、帶什麼去。'],
- ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以看每位英雄的介紹。'],
+ ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以選英雄圖鑑或魔物圖鑑。'],
  ['mail','門外的<b>信箱</b>之後可以收好友寄來的信和物品。'],['exit','準備好了，就從這條路<b>出發去迷宮</b>：選好隊伍、全員準備好，再種下種子就能開始。祝你們探險順利！']];
 /* ★ 12-14 老師：「所有進遊戲到茶館看完介紹後，就會有劇情對白出現傲驕小天使(老伯看不到小天使)帶玩家進入教學關。教學關完成才能解鎖連線遊玩功能和種樹功能。」
    茶老伯導覽看完(或之前看過了但教學關還沒過)→ 小天使飄到玩家旁邊講幾句 → 最後一句只有一個鈕，按了就離開茶館進教學關。教學關過了就不再出現。
@@ -981,7 +1156,7 @@ function angNeed(){try{return !NET&&A.tutDone===false&&!!A.tutGo}catch(e){return
    現在跟茶老伯導覽(teaTut)同一個做法：第一句一出現就在個人倉庫那一筆存檔記 teaAng=1(只存一個數字；存檔跟著帳號，沒登入就跟著這台裝置)，之後不再自動出現；
    對白多一個「先等一下」可以關掉；想再看：到櫃台按「找小天使去教學關」(angAsk)。走到門口出發時，教學關沒過一樣會先進教學關，不會因為跳過就卡住。 */
 function angSeen(){try{return !!W().teaAng}catch(e){return false}}
-function angTry(ms){if(!angNeed()||angSeen())return;setTimeout(function(){if(open&&!tutOn&&!modalOn()&&angNeed()&&!angSeen())angStep(0)},ms||0)}
+function angTry(ms){if(!angNeed()||angSeen()){setTimeout(gemWelcome,ms||0);return}setTimeout(function(){if(open&&!tutOn&&!modalOn()&&angNeed()&&!angSeen())angStep(0)},ms||0)}
 function angAsk(){if(A.resting||NET||!A.tutGo||tutOn)return false;angStep(0);return true}
 function angEnd(){tutI=-1;var m=$('teaMask');m.style.display='none';m.classList.remove('ang');tutOn=false}
 function angStep(i){var m=$('teaMask'),ho=$('teaHole'),hd=$('teaHand'),tk=$('teaTalk'),f=$('teaAngF'),NM=window.__mzName;

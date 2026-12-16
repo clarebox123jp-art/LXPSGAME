@@ -72,6 +72,7 @@ var CSS=[
 /* 招式 */
 '#lxdex .sk{display:flex;flex-direction:column;gap:5px;font-size:var(--sf,19px)}',
 '#lxdex .skb{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3d9f5;border-left:8px solid var(--k,#c3402a);border-radius:12px;padding:3px 10px 4px}',
+'#lxdex .skillBadge{display:flex;flex-direction:column;align-items:center;flex:none;min-width:4.6em;gap:4px}#lxdex .skillBadge .ic{width:2.5em}#lxdex .skillFee{white-space:nowrap;font:bold max(13px,.7em)/1.3 system-ui;color:#20476b;font-variant-numeric:tabular-nums}#lxdex .skb.bu .skillFee{color:#72360c}#lxdex .skillBadge+div{min-width:0;flex:1}',
 '#lxdex .skb .ic{flex:0 0 2.5em;height:2.5em;border-radius:.6em;background:var(--b1);border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.25em}',
 '/* 12-14 老師：爆發技能和天賦用不同的色彩和邊框顯示來強調不同——爆發＝暖金橘底＋發光實線框，天賦＝青綠底＋虛線框(和編組頁同一套) */'+
 '#lxdex .skb.bu{background:linear-gradient(135deg,#fff4d8,#ffd7a6);border:3px solid #e8791a;border-left:8px solid #e0461c;box-shadow:0 0 0 2px rgba(255,170,60,.3),0 0 10px rgba(255,140,30,.5)}#lxdex .skb.bu u{background:linear-gradient(#ff9a2e,#e0461c);font-size:.9em}#lxdex .skb.bu b{color:#8a2a05}#lxdex .skb.bu .ic{border-color:#e8791a;background:#fff0d0}'+
@@ -138,11 +139,69 @@ function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f)
   F.forEach(function(x,i){var f=x[0],ch=N[f]!==Q[f];h+='<text x="'+LP[i][0]+'" y="'+LP[i][1]+'" text-anchor="'+LP[i][2]+'" font-size="15" font-weight="900" fill="#2a2050">'+x[1]+'</text><text x="'+LP[i][0]+'" y="'+(LP[i][1]+(i===2?-17:17))+'" text-anchor="'+LP[i][2]+'" font-size="16" font-weight="900" fill="'+(ch?'#c8780a':'var(--t)')+'">'+Q[f]+(ch?'→'+N[f]:'')+'</text>'});
   return h+'</svg>'}
 
+function areaBtn(slot){
+ return '<button type="button" data-area="'+slot+'" style="float:right;margin-left:6px;font:inherit;font-size:max(17px,.85em);font-weight:bold;background:#fff7da;color:#714510;border:2px solid #e2b559;border-radius:20px;padding:5px 12px">◎ 範圍預覽</button>'
+}
+function areaSvg(a){
+ const shape=a.shape,center=['self','all','cross'].includes(shape),x=center?180:46,y=100
+ const tint={ally:'#67f4bb',foe:'#ffa983',both:'#ead1ff',caster:'#85e6ff'}[a.side]||'#ffe48a'
+ const circle=(u,v,r)=>'<circle cx="'+u+'" cy="'+v+'" r="'+r+'"/>'
+ const w=Math.min(76,Math.max(16,Math.round((a.width||48)/(a.r||240)*(center?82:260))))
+ const rad=Math.min(179.9,(a.angle||80)/2)*Math.PI/180
+ const len=Math.min(255,85/Math.sin(Math.min(rad,Math.PI/2)))
+ const dx=x+len*Math.cos(rad),dy=len*Math.sin(rad)
+ const shapes={
+  ground:circle(236,y,74)+'<path d="M220 100h32M236 84v32"/>',
+  target:circle(236,y,74)+circle(236,y,18),
+  self:circle(x,y,a.side==='caster'?22:84),
+  line:'<rect x="46" y="'+(100-w/2)+'" width="264" height="'+w+'" rx="4"/>',
+  cone:'<path d="M46 100L'+dx+' '+(y-dy)+'A'+len+' '+len+' 0 '+(rad>Math.PI/2?1:0)+' 1 '+dx+' '+(y+dy)+'Z"/>',
+  cross:'<path d="M'+(180-w/2)+' 16h'+w+'v'+(84-w/2)+'h'+(84-w/2)+'v'+w+'h-'+(84-w/2)+'v'+(84-w/2)+'h-'+w+'v-'+(84-w/2)+'h-'+(84-w/2)+'v-'+w+'h'+(84-w/2)+'Z"/>',
+  all:'<rect x="12" y="12" width="336" height="176" rx="21"/>',
+  single:circle(236,y,22),
+  random:''
+ }
+ const spots=center?[[180,42],[238,100],[180,158],[122,100],[293,45],[67,148]]:[[236,100],[200,65],[273,135],[140,100],[150,164],[310,36]]
+ let marks=''
+ if(a.side!=='caster')spots.forEach(([u,v],i)=>{
+  const hit={all:true,random:[0,3,5,1,4,2].indexOf(i)<Math.min(a.count||1,6),single:i===0,self:i<4,cross:i<4,line:Math.abs(v-y)<w/2,cone:Math.hypot(u-x,v-y)<=len&&Math.abs(Math.atan2(v-y,u-x))<=rad,target:i<3,ground:i<3}[shape]
+  const ally=a.side==='ally'||a.side==='both'&&i%2
+  marks+='<g transform="translate('+u+' '+v+')" opacity="'+(hit?1:.4)+'">'+(hit&&shape==='random'?'<circle r="18" stroke="'+tint+'" fill="none" stroke-width="2" stroke-dasharray="4 3"/>':'')+'<circle r="10" stroke="#fff" stroke-width="2" fill="'+(hit?ally?'#119169':'#dc533d':'#556781')+'"/><path d="'+(ally?'M-5 0h10M0 -5v10':'M-4 -4l8 8M-4 4l8 -8')+'" stroke="white" stroke-width="2.5"/></g>'
+ })
+ return '<svg viewBox="0 0 360 200" style="display:block;width:100%;max-height:44vh;margin:8px auto" aria-hidden="true"><defs><pattern id="lxGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#577088" opacity=".5" fill="none"/></pattern></defs><rect width="360" height="200" rx="16" fill="#203455"/><rect width="360" height="200" rx="16" fill="url(#lxGrid)"/><g fill="'+tint+'" fill-opacity=".24" stroke="'+tint+'" stroke-width="2">'+shapes[shape]+'</g>'+marks+'<g transform="translate('+x+' 100)"><circle r="14" fill="#ffd351" stroke="#fff" stroke-width="2"/><path d="M-5 -8L9 0L-5 8Z" fill="#694001"/></g></svg>'
+}
+function showArea(k,b){
+ const slot=b.dataset.area,a=window.mzArea?.(k,slot)
+ if(!a)return toast('暫時無法取得範圍資料',1500)
+ const panel=D.createElement('div')
+ panel.id='lxArea'
+ panel.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#121d38a6;z-index:100;touch-action:pan-y'
+ const side={ally:'友方',foe:'敵方',both:'敵我雙方',caster:'自身'}[a.side]
+ const info=[side,a.label]
+ if(a.side!=='caster'&&a.r>0&&!['all','single','random'].includes(a.shape))info.push((['cone','line'].includes(a.shape)?'長度 ':'半徑 ')+Math.round(a.r))
+ if(a.width>0&&['line','cross'].includes(a.shape))info.push('寬 '+Math.round(a.width))
+ if(a.shape==='cone')info.push(a.angle+'°')
+ if(a.count>1&&['single','random'].includes(a.shape))info.push(a.count+' 次')
+ if(a.shape==='single'&&a.r>0)info.push('施放距離 '+Math.round(a.r))
+ if(['random','all'].includes(a.shape))info.push('本場戰鬥')
+ if(a.extra)info.push(a.extra)
+ if(slot==='tal'||HD[k][slot]?.p)info.push('依說明條件觸發')
+ const name=slot==='tal'?'天賦':HD[k][slot].n
+ panel.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="lxAreaTitle" style="width:min(92vw,450px);max-height:92vh;box-sizing:border-box;overflow:auto;touch-action:pan-y;padding:14px;background:#fff9e8;border:3px solid #e3af4e;border-radius:22px;box-shadow:0 6px 0 #865225;color:#243654;text-align:center;font-size:16px"><button type="button" aria-label="關閉預覽" style="float:right;background:#28375a;border-radius:50%;color:white;font-size:24px;width:44px;height:44px;border:none">×</button><strong id="lxAreaTitle" style="font-size:20px">'+esc(HD[k].n+' · '+name)+'</strong><div style="color:#85531e;font-weight:bold">'+esc(info.join(' · '))+'</div>'+areaSvg(a)+'<b>🟡 施放者　＋ 友方　× 敵方</b><div>亮色表示受影響的目標'+(a.shape==='random'?'，隨機目標僅為示例':'')+'</div><small>示意圖以基礎範圍呈現。智慧與詠唱可擴大範圍型技能的作用區域。</small></section>'
+ const exit=panel.querySelector('button')
+ const dismiss=()=>{panel.remove();if(b.isConnected)b.focus({preventScroll:true})}
+ for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','wheel','contextmenu'])panel.addEventListener(ev,e=>e.stopPropagation())
+ panel.onclick=e=>{e.stopPropagation();if(e.target===panel||e.target===exit)dismiss()}
+ el.appendChild(panel);exit.focus({preventScroll:true})
+}
 function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGear.skParts)P=window.__mzGear.skParts(k)}catch(e){}   /* ★ 12-14 等級、經驗條接在各自說明的後面 */
   [['s1','技能一'],['s2','技能二'],['bu','爆發']].forEach(function(x){var s=d[x[0]];if(!s)return;var q=skI(s),ty=s.p?TYN.pas:(TYN[q[1]]||TYN.atk),ch='';
     try{if(A.skillChants(d,x[0])){var t=chTier(s.n);ch='<em style="background:#6a4fc0">'+CH_TN[t]+(t===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[t]+' 秒</em>'}}catch(e){}
-    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="ic">'+skIcH(k,x[0],q[0])+'</span><div><u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<small>'+(x[0]==='bu'?'冷卻 120 秒＋能量滿 10 顆才能放；放完能量歸零（進迷宮先冷卻一次）':s.p?'自動生效':'花 '+s.c+' 點能量・冷卻 '+(window.MZ_SKCD?window.MZ_SKCD(s):s.c)+' 秒')+'</small><p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
-  if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div><u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
+    const burst=x[0]==='bu',energy=burst?10:(s.c||0),seconds=burst?120:(window.MZ_SKCD?window.MZ_SKCD(s):s.c)
+    const note='消耗 '+energy+' 點能量，冷卻 '+seconds+' 秒'+(burst?'。進迷宮先冷卻一次，能量滿才能施放，施放後歸零。':'')
+    const cost=s.p&&!burst?'<span class="skillFee">自動生效</span>':'<span class="skillFee" role="img" aria-label="'+note+'" title="'+note+'">🔷'+energy+' ⌛'+seconds+'秒</span>'
+    h+='<div class="skb '+x[0]+'" style="--k:'+ty[1]+'"><span class="skillBadge"><span class="ic">'+skIcH(k,x[0],q[0])+'</span>'+cost+'</span><div>'+areaBtn(x[0])+'<u>'+x[1]+'</u><b>'+esc(s.n)+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+ch+'<p>'+mzSec(s.d)+(P?' '+(x[0]==='bu'?P.bu:s.p?'':(P[x[0]]||P.sk)):'')+'</p></div></div>'});
+  if(d.tal)h+='<div class="skb tal" style="--k:#1f9c86"><span class="ic">✨</span><div>'+areaBtn('tal')+'<u>天賦</u><p>'+mzSec(d.tal)+(P?' '+P.tal:'')+'</p></div></div>';
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
 
@@ -202,6 +261,7 @@ function fitSkills(){
  })
 }
 function bind(k,ti){var st=el.firstChild;
+  st.querySelectorAll('[data-area]').forEach(b=>b.onclick=e=>{e.stopPropagation();showArea(k,b)})
   st.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-a');
     if(a==='x')return close();if(a==='p')return go(-1);if(a==='n')return go(1);
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
@@ -233,7 +293,7 @@ function open(k,src,back){
     el.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>60)go(dx<0?1:-1)})}
   el.style.display='block';try{wasPaused=A.paused;A.paused=true}catch(e){}fit();draw(0)}
 
-function close(){if(!el)return;el.style.display='none';clearInterval(rowT);try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
+function close(){if(!el)return;$('lxArea')?.remove();el.style.display='none';clearInterval(rowT);try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
   try{ /* 回到原本的畫面，並讓它照最新的隊伍／配點／裝備重畫 */
     if(from==='warehouse'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
     else if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
@@ -244,7 +304,7 @@ function isOpen(){return !!(el&&el.style.display!=='none')}
 
 
 addEventListener('resize',fit);
-addEventListener('keydown',function(e){if(!isOpen())return;if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
+addEventListener('keydown',function(e){if(!isOpen())return;if($('lxArea')){e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();if(e.key==='Escape')$('lxArea').querySelector('button').click()}return}if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
 
 /* 在迷宮原本的三個畫面加「📖 英雄圖鑑」入口：種種子畫面、選隊伍畫面、迷宮裡的隊伍詳情 */
 function hook(){try{

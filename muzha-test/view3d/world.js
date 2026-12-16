@@ -268,6 +268,18 @@ function frameTexture(source,m,edges){
  g.drawImage(source,0,0)
  g.scale(c.width/W,c.height/H)
  siteBase(g,m.sc)
+ // Bake soft contact shadows into the ground layer only, leaving the painted models untouched.
+ const feet={
+  s05:[[51,165,13,6,.34],[78,170,10,5,.31],[102,175,14,7,.32],[137,185,12,6,.26]],
+  s06:[[176,76,30,13,.44],[171,89,8,3,.51]],
+  s07:[[54,99,19,10,.46],[122,93,19,11,.47],[89,96,39,8,.28]]
+ }[m.sc]
+ if(feet)for(const [x,y,w,h,a] of feet){
+  g.save();g.translate(x*U,y*H/288);g.scale(w*U,h*H/288)
+  const sh=g.createRadialGradient(0,0,.05,0,0,1)
+  sh.addColorStop(0,'rgba(26,21,12,'+a+')');sh.addColorStop(1,'rgba(26,21,12,0)')
+  g.fillStyle=sh;g.fillRect(-1,-1,2,2);g.restore()
+ }
  for(const [a,b,size] of rooms[m.sc]?.[3]||[]){
   const x=a*U,y=b*H/288
   g.save();g.translate(x,y);g.scale(size*U*.4,size*U*.18)
@@ -464,7 +476,11 @@ function structures(group,id,elevation,paint,solid){
    return [x*U,h+extra,(y*H/288+h*cr)/sr]
   }
   const origin=shrine?anchor(176,76,28):anchor(89,96)
-  const at=(x,y,z)=>[origin[0]+x,origin[1]+y,origin[2]+z]
+  // Aim local +Z at the actual stair landing in projected world space.
+const landing=shrine?anchor(...approaches.s06[0].at(0,.5)):origin
+const yaw=shrine?Math.atan2(landing[0]-origin[0],landing[2]-origin[2]):0
+const sn=Math.sin(yaw),cs=Math.cos(yaw)
+const at=(x,y,z)=>[origin[0]+cs*x+sn*z,origin[1]+y,origin[2]+cs*z-sn*x]
   const V=p=>new T.Vector3(...p)
   function sweep(points,radii,color,n=9,steps=12,grain=false){
    const curve=new T.CatmullRomCurve3(points.map(V)),frames=curve.computeFrenetFrames(steps,false)
@@ -645,11 +661,11 @@ const ledges={
 // Endpoints of both edges at the top and foot, on the 1020x864 proof.
 // Winding: upper left, upper right, lower right, lower left. Zero steps = dirt.
 const approaches={
- s02:[[473,291,514,282,543,344,490,357,18,0,6],[284,239,336,244,326,281,269,277,18,0,4],[744,270,789,259,801,302,757,313,16,0,4]],
- s03:[[596,336,645,350,600,419,546,400,29,0,0],[770,203,804,215,769,290,721,276,52,29,0]],
- s04:[[365,166,419,161,475,265,418,278,41,0,10],[214,597,254,578,289,627,249,650,42,25,5],[316,685,362,657,412,718,364,750,25,0,6]],
+ s02:[[473,291,514,282,543,344,490,357,18,0,6],[284,239,336,244,326,281,269,277,18,0,4],[744,265,789,259,801,302,757,313,16,0,4]],
+ s03:[[595,309,649,323,600,419,546,400,29,0,0],[770,203,804,215,769,290,721,276,52,29,0]],
+ s04:[[365,166,419,161,475,265,418,278,41,0,10],[211,587,249,568,289,627,249,650,42,25,5],[316,677,362,657,412,718,364,750,25,0,6]],
  s05:[[775,632,836,631,845,722,766,725,32,0,8]],
- s06:[[444,275,503,286,472,362,413,349,28,0,7],[764,212,806,229,765,294,721,272,39,21,6],[597,325,638,345,588,407,551,384,21,0,6],[214,597,254,578,289,627,249,650,42,25,5],[316,685,362,657,412,718,364,750,25,0,6]],
+ s06:[[444,275,503,286,472,362,413,349,28,0,7],[764,207,806,223,765,294,721,272,39,21,6],[597,318,638,336,588,407,551,384,21,0,6],[211,587,249,568,289,627,249,650,42,25,5],[316,677,362,657,412,718,364,750,25,0,6]],
  s09:[],
  s07:[[749,205,822,236,773,328,693,291,31,0,7]]
 }
@@ -689,11 +705,21 @@ function inside(poly,x,y){
  }
  return hit
 }
+// Keep the apron's painted UVs, geometry and projected feet on the same slope.
+const altarEdges=ledges.s09[0][1].map(([x,y],i,p)=>{
+ const [a,b]=p[(i+1)%p.length],d=(b-y)*(x-170)-(a-x)*(y-139)
+ return [(b-y)/d,(x-a)/d]
+})
 function terrace(id,x,y){
  if(!ledges[id])return 0
  const u=x/U,v=y*288/H
  const surface=onApproach(id,u,v)
  if(surface!==null)return surface
+ if(id==='s09'){
+  let r=1
+  for(const edge of altarEdges)r=Math.max(r,(u-170)*edge[0]+(v-139)*edge[1])
+  return 10*clamp((1.32-r)/.32,0,1)
+ }
  let h=0
  for(const [rise,poly] of ledges[id])if(inside(poly,u,v))h+=rise
  return h
@@ -727,12 +753,10 @@ function bankField(id,source){
  }
  // Extend the basin beneath the lifted bridge decks, leaving the banks dry.
  for(const span of spans[id]||[]){
-  if(id==="s04")continue
   const p=[...span.rows.map(r=>r.slice(0,2)),...span.rows.map(r=>r.slice(2)).reverse()].map(([x,y])=>[x/3,y/3])
   const xx=p.map(q=>q[0]),yy=p.map(q=>q[1])
-  for(let y=Math.floor(Math.min(...yy));y<=Math.max(...yy);y++)for(let x=Math.floor(Math.min(...xx));x<=Math.max(...xx);x++)if(inside(p,x,y))a[y*340+x]=1
+  for(let y=Math.floor(Math.min(...yy));y<=Math.max(...yy);y++)for(let x=Math.floor(Math.min(...xx));x<=Math.max(...xx);x++)if((id!=='s04'||y>=180&&y<205)&&inside(p,x,y))a[y*340+x]=1
  }
- if(id==='s04')for(let y=180;y<205;y++)for(let x=191;x<235;x++)a[y*340+x]=1
  for(let pass=0;pass<3;pass++){
   const b=new Float32Array(a.length)
   for(let y=2;y<286;y++)for(let x=2;x<338;x++){
@@ -769,6 +793,10 @@ function buildHeights(group,id,mat,base){
  function side(a,b,hi,lo,seed,shade){
   const [x,y]=a,[u,v]=b
   
+  if(id==='s09'){
+   const rim=(a,b)=>vertex(170+(a-170)*1.32,139+(b-139)*1.32,0,undefined,undefined,.84)
+   quad(vertex(x,y,hi),vertex(u,v,hi),rim(u,v),rim(x,y));return
+  }
   const dark=.45+.12*Math.sin(seed*13)
   // Vertical strips sample the cliff immediately below the painted lip.
   const V=(t,h,l)=>vertex(mix(x,u,t),mix(y,v,t),h,mix(x,u,t),mix(y,v,t)+Math.min(18,(hi-h)*.57),l)
@@ -861,6 +889,7 @@ function buildHeights(group,id,mat,base){
 }
 
 // Animated only where the original illustration contains blue-green water.
+const bambooGroups=[[[-.17,-.05,.8],[.16,-.04,.86],[0,.08,1]],[[-.21,-.05,.78],[.16,-.09,.91],[0,.02,1.06],[-.11,.09,.6],[.22,.06,.68]]]
 const wetRooms=new Set(['s03','s04','s07','s08'])
 function animateWater(material,id,clock,low){
  // Painting coordinates, with y increasing downstream at the falls.
@@ -868,7 +897,7 @@ function animateWater(material,id,clock,low){
   s03:'(q.y>211. && q.y<258. && abs(q.x+0.64*(q.y-228.)-193.)>13.) || pool(q,vec2(58.,81.),vec2(40.,19.))>0.',
   s04:'(q.y<154. && q.x>145. && q.x<221.) || (q.y>172. && q.y<212. && q.x>155. && q.x<283. && abs(q.x-.22*(q.y-180.)-212.)>17.)',
   s07:'pool(q,vec2(275.,243.),vec2(53.,22.))>0.',
-  s08:'(q.y>65. && q.y<182. && q.x<315.) || (q.y>192. && q.y<274. && q.x>24. && q.x<314.)'
+  s08:'(q.y>61. && q.y<187. && q.x<322.) || (q.y>191. && q.y<278. && q.x>22. && q.x<316.)'
  }[id]
  if(!region)return
  material.customProgramCacheKey=()=>id+'-water3-'+Number(low)
@@ -1383,13 +1412,15 @@ export function create(canvas){
   }
   if(e.m.sc==='s01'&&bamboo.complete&&bamboo.naturalWidth){
     for(const [cx0,cy0,size] of rooms.s01[3]){
-     const grove=size>55?[[-.21,-.05,.78],[.16,-.09,.91],[0,.02,1.06],[-.11,.09,.6],[.22,.06,.68]]:[[-.17,-.05,.8],[.16,-.04,.86],[0,.08,1]]
+     const grove=bambooGroups[+(size>55)]
      for(const [du,dv,factor] of grove){
      const u=cx0+du*size,v=cy0+dv*size
      const x=e.m.rx*W+u*U,y=e.m.ry*H+v*H/288,[a,b]=project(x,y),h=size*U*factor,w=h*.71
+     if(a<-.56*w||a>wide+.56*w||b<-.08*h||b>high+1.06*h)continue
      const f=()=>{
       ctx.save();ctx.setTransform(((du<0)!==(cx0%2===0)?-1:1)*k,0,0,k,a*k,b*k)
       if(foot&&Math.abs(foot[0]-a)<w*.42&&foot[1]<=b&&foot[1]>b-h)ctx.globalAlpha=.22
+      ctx.globalAlpha*=mix(edgeAlpha(u*U,v*H/288,e.edges),1,skyMix)
       if(!quiet&&detail.wind!==false)ctx.rotate(.016*Math.sin(t*1.55+x*.023)+.009*Math.sin(t*2.5+y*.03))
       ctx.drawImage(focusedCard(bamboo,b),-w*.5,-h*.97,w,h);ctx.restore()
      }
@@ -1413,7 +1444,7 @@ export function create(canvas){
     ctx.fill()
     if(foot){
      const p=foot
-     if(p[1]<q[1]&&p[1]>q[1]-h-12&&Math.abs(p[0]-q[0])<w*.5+9)ctx.globalAlpha=.37
+     if(p[1]<q[1]&&p[1]>q[1]+v-12&&p[0]>q[0]+u-9&&p[0]<q[0]+u+w+9)ctx.globalAlpha=(d.name==='茶樹'||d.bush) ? .26 : .37
     }
     if(!quiet&&detail.wind!==false&&(d.bush||d.name==='茶樹'||d.name==='巨菇'))ctx.rotate(.012*Math.sin(t*1.6+x*.04+y*.007))
     const edge=edgeAlpha(d.x,d.y,e.edges)

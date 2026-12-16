@@ -635,7 +635,7 @@ G.emo=function(i){i=i|0;if(!(i>=0&&i<12))return false;var now=performance.now();
 function emoRead(s,d){var m=/\|E(\d{1,2})\.(\d{1,2})$/.exec(String(d));if(!m)return;if(emoIn[s]===m[2])return;emoIn[s]=m[2];var i=+m[1];if(!(i>=0&&i<12))return;var cs=s;for(var c=1;c<=4;c++)if(ctl[c]===s){cs=c;break}
   try{if(window.__mzEmo)window.__mzEmo.recv(s,idxOf[cs],i)}catch(e){}}
 /* 位置 */
-function pk(s,o){return s+':'+Math.round(o.x)+','+Math.round(o.y)+','+(o.face>0?1:0)+','+(o.dir|0)+','+(o.moving|0)+','+((o.roll>0?1:0)|(o.guard?2:0)|(o.air>0?4:0)|(s===myChar?prepState():0))}
+function pk(s,o){return s+':'+Math.round(o.x)+','+Math.round(o.y)+','+(o.face>0?1:0)+','+(o.dir|0)+','+(o.moving|0)+','+((o.roll>0?1:0)|(o.guard?2:0)|(o.air>0?4:0)|(o.fly>0?16:0)|(o.air>0&&!(o.fly>0)?(o.j2?32:0)|Math.min(63,Math.max(1,Math.round(63*o.air/(o.airMax||.55))))<<6|Math.min(127,Math.max(0,Math.round(o.z||0)))<<12:0)|(s===myChar?prepState():0))}
 function near3(a,b){var x=a.split('|'),y=b.split('|');if(x.length!==y.length)return false;for(var i=0;i<x.length;i++){var p=x[i].split(/[:,]/),q=y[i].split(/[:,]/);if(p[0]!==q[0]||Math.abs(p[1]-q[1])>=3||Math.abs(p[2]-q[2])>=3||p[3]!==q[3]||p[4]!==q[4]||p[5]!==q[5]||p[6]!==q[6])return false}return true}
 function send(){var S=G.S;if(!S||!S.mp||pending)return;var d=ghost?'0':pk(myChar,S),now=performance.now(),s;
   if(isHost)for(s=1;s<=4;s++)if(ctl[s]===0&&s!==myChar){var t=S.team[idxOf[s]];if(t&&t.ps)d+='|'+pk(s,t.ps)}
@@ -757,9 +757,9 @@ function readReport(S,v){
  if(a.length!==4||a.some(r=>r.length!==4||r.some(n=>!Number.isSafeInteger(n)||n<0)))return
  S.contrib={1:a[0],2:a[1],3:a[2],4:a[3]}
 }
-function pushAct(cs,k,dx,dy){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy)?':'+dx+':'+dy:''));if(actQ.length>4)actQ.shift()}
-function onLocalAct(k,ai,fol,dx,dy){if(G.quizPaused())return false;if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);if(MPF){actN++;try{sessionStorage.setItem('mp_acts',String(actN))}catch(e){}}return true}
-  if(isHost){var s=seatAt[ai];if(s&&ctl[s]===0)pushAct(s,k)}return true}
+function pushAct(cs,k,dx,dy,packet){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy||packet)?':'+(dx||0)+':'+(dy||0):'')+(packet?':'+packet:''));if(actQ.length>4)actQ.shift()}
+function onLocalAct(k,ai,fol,dx,dy,packet){if(G.quizPaused())return false;if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy,packet);if(MPF){actN++;try{sessionStorage.setItem('mp_acts',String(actN))}catch(e){}}return true}
+  if(isHost){var s=seatAt[ai];if(s&&ctl[s]===0)pushAct(s,k,dx,dy,packet)}return true}
 /* ===== 緊急救援(老師 12-13)：全部由隊長那台判定。隊友按救援→送「R座位」給隊長；隊長那台開始讀條(window.__mzRS.start)，
    再把「誰在救誰、讀了幾秒、誰還在虛弱」放進世界封包的 u 段，每台照著畫讀條和虛弱。 ===== */
 var rescReq=0,rescMine=false;
@@ -771,7 +771,7 @@ function rescStr(S){var r=S.resc,w=[],s;for(s=1;s<=4;s++){var t=S.team[idxOf[s]]
 function rescApply(v){var S=G.S,p=v.split('/'),a=p[0]?p[0].split(',').map(Number):null,w=(p[1]||'').split(','),s,old=S.resc,now=performance.now();
   if(a&&idxOf[a[0]]!=null&&idxOf[a[1]]!=null){var by=idxOf[a[0]],who=idxOf[a[1]],bp=by===S.ai?S:(S.team[by]&&S.team[by].ps)||S;
     if(old&&old.by===by&&old.who===who)old.t=a[2]/10;else S.resc={by:by,who:who,t:a[2]/10,x:bp.x,y:bp.y,hp:S.team[by]?S.team[by].hp:1};
-    if(by===S.ai&&!rescMine){rescMine=true;G.toast('🚑 救援中…站著不要動，5 秒就能救起 '+G.name(S.team[who].k),2400)}
+    if(by===S.ai&&!rescMine){rescMine=true;G.toast('🚑 正在救援 '+G.name(S.team[who].k)+'，請站著不要動',2400)}
     else if(by!==S.ai&&now-rescReq<1500){rescReq=0;G.toast('已經有隊友在救援了（一次只能有一位）',2000)}}
   else{if(old){var wd=S.team[old.who];if(rescMine&&wd&&!wd.alive)setTimeout(function(){var S2=G.S;if(S2&&S2.team[old.who]&&!S2.team[old.who].alive)G.toast('救援中斷了，要從頭再來',1800)},500)}S.resc=null;rescMine=false}
   if(p[2]){var ts=p[2].split(','),tr=(+ts[0]||0)/10;if(tr>0){if(!(S.tstop>G.time))S.tstopOn=1;S.tstop=G.time+tr}else if(S.tstop>G.time+.25)S.tstop=G.time;S.tstopCd=G.time+(+ts[1]||0)}
@@ -807,7 +807,7 @@ function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s=
     if(k.charAt(0)==='R'){if(isHost)hostResc(s,cs,+k.slice(1));return}
     if(k.charAt(0)==='O'){if(isHost&&cs>=1&&cs<=4&&ctl[cs]===s)try{G.eng.orbMsg(idxOf[cs],k.slice(1),(+q[3]||0)-1,(+q[4]||0)-1)}catch(e){}return}
     if(!(cs>=1&&cs<=4)||cs===myChar||'a12bH'.indexOf(k)<0||k.length!==1)return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
-    G.eng.act(idxOf[cs],k,+q[3]||0,+q[4]||0)})}}
+    G.eng.act(idxOf[cs],k,+q[3]||0,+q[4]||0,q[5])})}}
 
 /* 隊長那台：把「世界現在的樣子」整理成一小段文字 */
 function onTele(o){teles.push({id:++teleId,o:o,at:performance.now()})}
@@ -1055,7 +1055,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* 倒下的人如果有自己管的電腦隊友還站著，自動換過去(和單人「倒下換人」一樣) */
   for(s=1;s<=4;s++)if(hum[s-1]){var cur=0;for(i=1;i<=4;i++)if(ctl[i]===s)cur=i;if(!cur||away[s])continue;t=S.team[idxOf[cur]];if(t&&!t.alive)for(i=1;i<=4;i++)if(mgr[i]===s&&ctl[i]===0&&S.team[idxOf[i]].alive){hostSwitch(s,i);break}}
   sec('c','c'+ctl.slice(1).join('')+'/'+on.slice(1).join('')+'/'+(document.hidden?1:0),2000);
-  var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor(t.en||0)+','+(t.alive?1:0)+','+Math.ceil((t.cd&&t.cd.bu)||0));   /* 第 4 欄＝爆發冷卻剩幾秒(12-14：爆發要冷卻好＋能量滿，隊友那台的爆發鈕才顯示得準) */if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
+  var tm=[];for(s=1;s<=4;s++){t=S.team[idxOf[s]];tm.push(Math.max(0,Math.round(t.hp))+','+Math.floor((t.en||0)*4)/4+','+(t.alive?1:0)+','+Math.ceil((t.cd&&t.cd.bu)||0)+','+(t.skyHits||0)+','+(t.st?.stun?.fall?Math.ceil(t.st.stun.t*10):0)+(t.netPush&&G.time*1000-t.netPush[0]<900?','+t.netPush.join(','):''));   /* 第 4 欄＝爆發冷卻剩幾秒(12-14：爆發要冷卻好＋能量滿，隊友那台的爆發鈕才顯示得準) */if(t.alive)ps.push(idxOf[s]===S.ai?S:t.ps)}sec('t','t'+tm.join(';'),2000);
   if(S.resc&&S.resc._net){if(now<S.resc._net){var rb=S.team[S.resc.by];if(rb&&rb.ps){S.resc.x=rb.ps.x;S.resc.y=rb.ps.y}}else delete S.resc._net}
   sec('u',rescStr(S),1000);
   if(S.orbS)sec('o',orbStr(S),1000);
@@ -1063,7 +1063,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   var B=S.bt;sec('b',B&&B.rc?'b'+[B.rc.x0,B.rc.y0,B.rc.x1,B.rc.y1,B.boss?1:0,Math.round((B.gp||B).x),Math.round((B.gp||B).y)].join(','):'b',2000);
   var rel={},ro=[],dy=[];S.ens.forEach(function(e){if(e.hp<=0||e.hidden||e.hidden2)return;var inB=B&&B.ens.indexOf(e)>=0,nr=inB;if(!nr)for(i=0;i<ps.length;i++)if(ps[i]&&Math.abs(ps[i].x-e.x)<760&&Math.abs(ps[i].y-e.y)<560){nr=true;break}if(!nr)return;
     if(!e.nid)e.nid=++nidSeq;rel[e.nid]=e;ro.push([e.nid,e.ty,e.el?1:0,e.mh,e.lv||1,e.afx||'',e.room|0,e.oi===undefined?'':e.oi].join(','));
-    var ds=[e.nid,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp)),Math.max(0,EST.indexOf(e.state)),e.face>0?1:0,Object.keys(e.st||{}).join('.'),e.ty==='mimic'?(e.beg?'B':e.mimV?'M':Number.isFinite(e.flee)&&e.flee<1e8?Math.ceil(e.flee):'V')+(e.mimV?','+(e.mimBonus||0):''):''].join(','),el=eLast[e.nid]||(eLast[e.nid]={s:'',at:0});
+    var ds=[e.nid,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp)),Math.max(0,EST.indexOf(e.state)),e.face>0?1:0,Object.keys(e.st||{}).join('.'),e.ty==='mimic'?(e.beg?'B':e.mimV?'M':Number.isFinite(e.flee)&&e.flee<1e8?Math.ceil(e.flee):'V')+(e.mimV?','+(e.mimBonus||0):''):e.skyLeft>0||e.skyHits||e.skyPhase||e.skyCd>0||e.st?.stun?.fall?[Math.ceil((e.skyLeft||0)*2),e.skyHits||0,e.skyPhase||0,e.st?.stun?.fall?Math.ceil(e.st.stun.t*10):0,Math.ceil(e.skyCd||0),e.skyCasts||0,e.state==='wind'&&e.skyLeft>0?(e.castN==='落雷'?1:e.castN==='雲露回春'?2:0):0,Math.ceil((e.wt||0)*10),Math.ceil((e.wtMax||0)*10)].join('.'):''].join(','),el=eLast[e.nid]||(eLast[e.nid]={s:'',at:0});
     /* 戰鬥中的怪有變就送；沒在戰鬥的怪(附近閒晃的)一秒送一次就好 */
     if((inB&&ds!==el.s)||now-el.at>1000){dy.push(ds);el.s=ds;el.at=now}});
   for(i in prevRel)if(!rel[i]&&prevRel[i].hp<=0)deadList.push({id:i,x:Math.round(prevRel[i].x),y:Math.round(prevRel[i].y),at:now});prevRel=rel;
@@ -1126,7 +1126,7 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     if(k==='c'){var pp=v.split('/'),ch=false;for(i=1;i<=4;i++){var n=+pp[0].charAt(i-1)||0;if(ctl[i]!==n){ctl[i]=n;ch=true}
         var o=pp[1]?+pp[1].charAt(i-1):1;if(o!==on[i]){on[i]=o;if(i!==mySeat&&hum[i-1])G.toast(seatName(room,i)+(o?' 回來了':' 斷線了，角色先交給電腦'),2600)}}
       var hh=+pp[2]||0;if(hh&&!hostHidden)G.toast('隊長把畫面切到背景了：怪物照常行動，但可能比較不順',3600);hostHidden=hh;if(ch||ghost)applyCtl()}
-    else if(k==='t')v.split(';').forEach(function(q,j){var a=q.split(','),t=S.team[idxOf[j+1]];if(!t)return;var al=a[2]==='1';t.hp=Math.min(t.mh,+a[0]);t.en=+a[1];if(a[3]!==undefined&&t.cd){var bq=+a[3]||0;if(Math.abs((t.cd.bu||0)-bq)>1.5)t.cd.bu=bq}
+    else if(k==='t')v.split(';').forEach(function(q,j){var a=q.split(','),t=S.team[idxOf[j+1]];if(!t)return;t.skyHits=a[4]|0;if(a[6]&&t===S.team[S.ai]&&t.lastPush!==a[6]){t.lastPush=a[6];var px=+a[7],py=+a[8],len=Math.hypot(px,py);if(len>0&&len<=114)t.pushWave={x:px/len,y:py/len,left:len}}if(+a[5]>0){const p=t===S.team[S.ai]?S:t.ps;if(p){p.fly=p.z=p.air=p.roll=p.guard=0;p.chant=p.chg=null;p.gh=G.hAt(p.x,p.y-4)}if(t.st){delete t.st.n9float;t.st.stun={t:a[5]/10,max:2,fall:1}}}else if(t.st?.stun?.fall)delete t.st.stun;var al=a[2]==='1';t.hp=Math.min(t.mh,+a[0]);t.en=+a[1];if(a[3]!==undefined&&t.cd){var bq=+a[3]||0;if(Math.abs((t.cd.bu||0)-bq)>1.5)t.cd.bu=bq}
       if(!!t.alive!==al){t.alive=al?1:0;if(al){t.st={};t._down=0}else t.hp=0;G.eng.hud()}})
     else if(k==='b'){if(!v){G.eng.btEnd();onWorld.bt=null}else{var a=v.split(',').map(Number);onWorld.bt={x0:a[0],y0:a[1],x1:a[2],y1:a[3]};onWorld.boss=a[4];onWorld.gp={x:a[5],y:a[6]}}}
     else if(k==='r'){rost={};if(v)v.split(';').forEach(function(q){var a=q.split(',');rost[a[0]]={ty:a[1],el:+a[2],mh:+a[3],lv:+a[4],afx:a[5],room:+a[6],oi:a[7]===''||a[7]===undefined?undefined:+a[7]}})}
@@ -1134,7 +1134,7 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
       if(!e){if(hp<=0||!rost[id])return;var ri=rost[id];try{e=reps[id]=G.eng.spawn({ty:ri.ty,x:+a[1],y:+a[2],el:ri.el,room:ri.room,mh:ri.mh,hp:hp,lv:ri.lv,afx:ri.afx,oi:ri.oi})}catch(err){return}}
       e.nid=+id;if(hp<=0){G.eng.gone(e,true);delete reps[id];return}
       if(hp<e.hp){G.eng.txt(e.x+(Math.random()*20-10),e.y-e.d.h-6,String(Math.round(e.hp-hp)),'#fff');e.hurt=.18}e.hp=hp;e.tx=+a[1];e.ty2=+a[2];e.state=EST[+a[4]]||'idle';e.face=+a[5]?1:-1;
-      if(e.ty==='mimic'){e.beg=a[7]==='B';e.mimV=e.beg||a[7]==='M';e.mimBonus=Math.min(3,Math.max(0,a[8]|0));e.flee=a[7]&&Number.isFinite(+a[7])?+a[7]:1e9}var st={};if(a[6])a[6].split('.').forEach(function(x){st[x]={t:9,v:1}});e.st=st})
+      if(e.ty==='mimic'){e.beg=a[7]==='B';e.mimV=e.beg||a[7]==='M';e.mimBonus=Math.min(3,Math.max(0,a[8]|0));e.flee=a[7]&&Number.isFinite(+a[7])?+a[7]:1e9}var st={};if(a[6])a[6].split('.').forEach(function(x){st[x]={t:9,v:1}});if(e.ty!=='mimic'){const f=(a[7]||'').split('.');e.skyLeft=(f[0]|0)/2;e.skyHits=f[1]|0;e.skyPhase=f[2]|0;e.skyCd=f[4]|0;e.skyCasts=f[5]|0;if(+f[6]){e.castN=+f[6]===1?'落雷':'雲露回春';e.wt=(f[7]|0)/10;e.wtMax=(f[8]|0)/10;e.skyCasting=1}else if(e.skyCasting){e.skyCasting=0;e.castN=null}if(+f[3])st.stun={t:f[3]/10,max:2,fall:1}}e.st=st})
     else if(k==='z')v.split('\t').forEach(function(q){var o=parse(q);if(!o.i||teleSeen[o.i])return;teleSeen[o.i]=1;delete o.i;G.eng.tele(o)})
     else if(k==='j')v.split('\t').forEach(function(q){var o=parse(q);if(!o.i||projSeen[o.i])return;projSeen[o.i]=1;var age=Math.min(.6,((o.g|0)+120)/1000);delete o.i;delete o.g;G.eng.proj(o,age)})
     else if(k==='i'){G.eng.gi(v?v.split(';').map(function(q){var a=q.split(',');return {id:a[0],k:a[1],x:+a[2],y:+a[3]}}):[])}
@@ -1166,7 +1166,7 @@ function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;shopTick(now);if(
     var a=b[0],c=b[b.length-1],i;for(i=0;i<b.length-1;i++)if(b[i+1].at>=nd){a=b[i];c=b[i+1];break}
     var x,y,mv;if(nd<=a.at){x=a.x;y=a.y;mv=a.m}else if(nd>=c.at){x=c.x;y=c.y;mv=nd-c.at>300?0:c.m;a=c}else{var k=(nd-a.at)/(c.at-a.at);x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;mv=c.m||(a.x!==c.x||a.y!==c.y?1:0)}
     if(Math.abs(x-t.ps.x)>400||Math.abs(y-t.ps.y)>400){x=c.x;y=c.y}
-    var fl=a.fl|0,g0=t.ps.guard;t.ps.x=x;t.ps.y=y;t.ps.face=c.f;t.ps.dir=c.d;t.ps.moving=mv;if((fl&1)&&!(t.ps.roll>0))t.netRollAt=G.time;t.ps.roll=fl&1?.1:0;t.ps.guard=fl&2?1:0;if(t.ps.guard&&!g0)t.ps.guardT0=G.time;t.ps.air=fl&4?.2:0;t.ps.z=fl&4?18:0;try{if(!(fl&4))t.ps.gh=G.hAt(x,y-4)}catch(e){}}
+    var fl=a.fl|0,g0=t.ps.guard;if(mv){const ds=Math.hypot(x-t.ps.x,y-t.ps.y);if(ds<60)t.stride=((t.stride||0)+ds/(mv===2?21:19))%4}t.ps.x=x;t.ps.y=y;t.ps.face=c.f;t.ps.dir=c.d;t.ps.moving=mv;if((fl&1)&&!(t.ps.roll>0))t.netRollAt=G.time;t.ps.roll=fl&1?.1:0;t.ps.guard=fl&2?1:0;if(t.ps.guard&&!g0)t.ps.guardT0=G.time;t.ps.fly=fl&16&&!t.st?.stun?.fall?1:0;const ticks=(fl>>6)&63;t.ps.j2=!!(fl&32&&fl&4&&!t.ps.fly);t.ps.airMax=t.ps.j2?.62:.55;t.ps.air=t.ps.fly?.3:fl&4?(ticks?t.ps.airMax*ticks/63:.2):0;t.ps.z=t.ps.fly?56:fl&4?(ticks?(fl>>12)&127:18):0;try{if(!(fl&4))t.ps.gh=G.hAt(x,y-4)}catch(e){}}
   if(!isHost&&S.resc)S.resc.t=Math.min(5,S.resc.t+dt);   /* 讀條在兩次封包之間自己往前走，畫面才順 */
   /* 我的角色暫時由電腦代打(剛重連、或斷線被判定離線)：畫面跟著它走，等隊長把控制權還我 */
   if(ghost){var gb=buf[myChar];if(gb&&gb.length){var gc=gb[gb.length-1];S.x=gc.x;S.y=gc.y;S.face=gc.f;S.dir=gc.d;S.moving=gc.m;try{S.gh=G.hAt(S.x,S.y-4)}catch(e){}}}

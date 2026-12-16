@@ -5,13 +5,13 @@
      host.fs()＝{ok:這台裝置能不能全螢幕,on:現在是不是全螢幕}、host.fsToggle()、host.note＝標題下面那行小字、host.test(k)＝放開拉桿時試聽、host.onClose()
    設定只存在這台裝置，不寫進玩家的雲端存檔；連線時每個人的設定只影響自己。 */
 (function(){
-var CSS='#mzSetW{position:fixed;inset:0;z-index:80;background:rgba(5,10,8,.72);display:flex;align-items:center;justify-content:center;padding:8px;touch-action:auto;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}'
+var CSS='#mzSetW{position:fixed;inset:0;z-index:100100;background:rgba(5,10,8,.72);display:flex;align-items:center;justify-content:center;padding:8px;touch-action:auto;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}'
 +'#mzSetW .mzs-p{box-sizing:border-box;width:min(520px,96vw);max-height:96vh;overflow:auto;background:#14212e;border:3px solid #f0c060;border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}'
 +'#mzSetW h3{margin:0 0 2px;font-size:20px;color:#ffe066;text-align:center;font-weight:900}'
 +'#mzSetW .mzs-n{font-size:13px;color:#cfe0ff;text-align:center;margin:0 0 8px;min-height:1em}'
 +'#mzSetW .mzs-s{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:10px;padding:6px 10px;margin:0 0 8px}'
 +'#mzSetW .mzs-s b{flex:0 0 auto;font-size:16px;font-weight:800;white-space:nowrap}'
-+'#mzSetW .mzs-s input{flex:1 1 auto;min-width:0;height:32px;accent-color:#f0c060;touch-action:pan-x}'
++'#mzSetW .mzs-s input{flex:1 1 auto;min-width:0;height:32px;accent-color:#f0c060;touch-action:pan-y}'
 +'#mzSetW .mzs-s i{flex:0 0 3.2em;text-align:right;font-style:normal;font-size:16px;font-weight:900;color:#ffe066}'
 +'#mzSetW .mzs-s.off{opacity:.45}'
 +'#mzSetW .mzs-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
@@ -31,6 +31,9 @@ CSS+=`
 #mzSetW .mzs-g button{min-height:52px;border-width:1px;background:#192c46;color:#c6d4ed;font-size:15px}
 #mzSetW .mzs-g button.on{background:#17444d;border-color:#57b9af;color:#e1fffa}
 #mzSetW .mzs-g button small{font-size:12px;margin-top:3px}
+#mzSetW{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#mzSetW .mzs-p{max-height:100%;box-sizing:border-box}
+@media(pointer:coarse){#mzSetW .mzs-s input,#mzSetW .mzs-nav button,#mzSetW .mzs-x,#mzSetW .mzs-g button[data-k]{min-height:44px}}
 #mzSetW [hidden]{display:none!important}
 #mzSetW button:focus-visible{outline:2px solid #fff1a5;outline-offset:-3px}
 @media(max-height:450px){#mzSetW .mzs-p{padding:6px 10px}#mzSetW .mzs-nav{padding:0 0 5px}#mzSetW .mzs-g{gap:5px}#mzSetW .mzs-g button{min-height:43px}#mzSetW .mzs-x{margin-top:5px}}
@@ -54,11 +57,16 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  '<div class="mzs-nav">'+pages.map(p=>'<button type="button" data-page="'+p+'">'+p+'</button>').join('')+'</div>'+
  '<div class="mzs-list">'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
  '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div></div><button type="button" class="mzs-x">完成</button></div>'
+ const positions=new Map(),list=w.querySelector('.mzs-list')
+ let activePage
  function page(p){
+  if(activePage===p)return
+  if(activePage)positions.set(activePage,list.scrollTop)
+  activePage=p
   w.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===p)))
   keys.forEach(k=>btn(k).hidden=!(k in groups[p]))
   w.querySelectorAll('.mzs-s').forEach(r=>r.hidden=p!=='音效')
-  w.querySelector('.mzs-list').scrollTop=0
+  list.scrollTop=positions.get(p)||0
  }
  page(pages[0])
  D.body.appendChild(w);
@@ -84,9 +92,28 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   var f={ok:false,on:false};try{f=host.fs()||f}catch(e){}b=btn('fs');b.innerHTML=f.ok?('⛶ 全螢幕：'+(f.on?'開<small>點一下離開</small>':'關<small>點一下放大</small>')):'⛶ 全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',!!f.on);b.classList.toggle('no',!f.ok);
   b=btn('autoFs');if(b){var au=autoGet();b.innerHTML=f.ok?('🚪 進入時自動全螢幕：'+(au?'開':'關')+'<small>按「進入大廳」「開始冒險」時放大</small>'):'🚪 進入時自動全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',au&&f.ok);b.classList.toggle('no',!f.ok)}}
  function set(k,v){try{host.set(k,v)}catch(e){}draw()}
- function close(){D.removeEventListener('keydown',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();try{host.onClose&&host.onClose()}catch(e){}}
- function key(e){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}}
- D.addEventListener('keydown',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);
+ var previousFocus=D.activeElement;
+ function close(){if(!w.isConnected)return;D.removeEventListener('keydown',key,true);D.removeEventListener('keyup',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});try{host.onClose&&host.onClose()}catch(e){}}
+ function key(e){
+  e.stopPropagation()
+  if(e.type!=='keydown')return
+  if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='Tab'){
+   const controls=Array.from(w.querySelectorAll('button,input')).filter(b=>!b.disabled&&b.getClientRects().length)
+   const n=controls.length
+   if(!n)return
+   e.preventDefault()
+   const i=controls.indexOf(D.activeElement)
+   controls[i<0?0:(i+(e.shiftKey?-1:1)+n)%n].focus()
+  }
+  const tab=e.target.closest?.('[data-page]')
+  if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const i=pages.indexOf(tab.dataset.page),n=pages.length
+  const dest=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowLeft'?-1:1)+n)%n
+  page(pages[dest]);w.querySelectorAll('[data-page]')[dest].focus()
+ }
+ D.addEventListener('keydown',key,true);D.addEventListener('keyup',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
   if(b.dataset.page){page(b.dataset.page);return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
@@ -95,8 +122,8 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}
   else if(k==='autoFs'){if(fs().ok){autoSet(!autoGet());draw()}}});
  [].forEach.call(w.querySelectorAll('.mzs-s input'),function(inp){var k=inp.parentNode.getAttribute('data-s');
-  inp.addEventListener('input',function(){set(k,+inp.value)});inp.addEventListener('change',function(){set(k,+inp.value);try{host.test&&host.test(k)}catch(e){}})});
- draw();return {close:close,draw:draw}}
+  inp.addEventListener('input',function(){var v=+inp.value;inp.parentNode.querySelector('i').textContent=v?v+'%':'靜音';try{host.set(k,v)}catch(e){}});inp.addEventListener('change',function(){set(k,+inp.value);try{host.test&&host.test(k)}catch(e){}})});
+ draw();w.querySelector('.mzs-nav [aria-pressed=true]')?.focus({preventScroll:true});return {close:close,draw:draw}}
 /* 全螢幕：放大最外層那一頁(迷宮是被首頁或主遊戲用 iframe 包著的) */
 function topDoc(){try{if(parent!==window&&parent.document)return parent.document}catch(e){}return document}
 function fs(){var D=topDoc(),el=D.documentElement;return {ok:!!(el.requestFullscreen||el.webkitRequestFullscreen),on:!!(D.fullscreenElement||D.webkitFullscreenElement)}}

@@ -1,5 +1,5 @@
 /* ===== 迷宮試玩版：表情符號（老師 2026-12-13）=====
-   ● 一顆表情鍵，按下去展開環形 12 種表情；再按一次、點旁邊、選好之後都會收合。電腦快捷鍵 T(方向鍵選、Enter 送出、Esc 收合)。
+   ● 一顆表情鍵，按下去展開環形 12 種表情；再按一次、點旁邊、選好之後都會收合。電腦快捷鍵 H(方向鍵選、Enter 送出、Esc 收合)。
    ● 表情出現在自己角色頭上的對話泡泡(彈出、輕輕跳一下、約 2.5 秒淡出)。茶館、冒險、連線都能用；倒下也能用；不會打斷移動和攻擊。
    ● 連線只送表情編號 0～11(附在自己的位置封包裡)，送的人和收的人都限制每人大約 1 秒 1 次；沒有自由打字。
    ● 圖：img/emo_0.webp～emo_11.webp(我們自己畫的)；圖還沒放進來或載不到時用系統表情字代替。
@@ -33,12 +33,12 @@ function $(i){return D.getElementById(i)}
 function face(i){return IMG[i]&&IMG[i].ok?'<img src="'+IMG[i].src+'" alt="">':EMO[i][1]}
 function build(){if(btn)return;var s=D.createElement('style');s.textContent=CSS;D.head.appendChild(s);
   for(var i=0;i<12;i++)(function(i){var im=new Image();im.onload=function(){im.ok=true};im.src='../muzha-test/img/emo_'+i+'.webp';IMG[i]=im})(i);
-  btn=D.createElement('button');btn.id='emoB';btn.setAttribute('aria-label','表情符號');btn.innerHTML='😊<small>T</small>';D.body.appendChild(btn);
+  btn=D.createElement('button');btn.id='emoB';btn.setAttribute('aria-label','表情符號');btn.innerHTML='😊<small>H</small>';D.body.appendChild(btn);
   var bk=D.createElement('div');bk.id='emoBack';D.body.appendChild(bk);ring=D.createElement('div');ring.id='emoR';D.body.appendChild(ring);layer=D.createElement('div');layer.id='emoL';D.body.appendChild(layer);
   btn.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();toggle()});bk.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();close()});
   addEventListener('keydown',function(e){if(!usable())return;var k=e.key;
-    if(!open){if((k==='t'||k==='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){e.preventDefault();e.stopImmediatePropagation();toggle()}return}
-    if(k==='t'||k==='T'||k==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}
+    if(!open){if((k==='h'||k==='H'||e.code==='KeyH')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){e.preventDefault();e.stopImmediatePropagation();toggle()}return}
+    if(k==='h'||k==='H'||e.code==='KeyH'||k==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}
     else if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();e.stopImmediatePropagation();setSel((sel+1)%12)}
     else if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();setSel((sel+11)%12)}
     else if(k==='Enter'){e.preventDefault();e.stopImmediatePropagation();pick(sel)}},true);
