@@ -50,7 +50,7 @@ window.ISL_DB = (function(){
   'use strict';
 
   var D = {};
-  D.VER = 'v1.567.0';   /* ★ v1.567.0 補 21 個物品圖(頭目喚醒鈴、小昆蟲、19 種夥伴進化食材) */ void 'v1.566.0';   /* ★ v1.566.0 小木屋五張房間圖改 WebP(9.4MB→1.1MB,尺寸 1600×1000 不變) */ void 'v1.552.0';   /* ★ v1.552.0 本檔未改內容,只跟 sea_db(D.FG2 新通行格與前景)同步版號 */ void 'v1.548.0';   /* ★ v1.548.0 本檔未改內容,只跟 sea_db(進化食物尋寶掉率 25%)同步版號 */ void 'v1.547.0';   /* ★ v1.547.0 裝飾品製作配方 D.DRESS_COST */ void 'v1.544.0';   /* ★ v1.544.0 本檔未改內容,只跟 sea_db(D.FG 前景遮蔽)同步版號 */ void 'v1.542.0';   /* ★ v1.542.0 檔尾 D.DRESS_SLOTS/D.DRESS/D.DRESS_RULE(裝飾打扮)+公告 */ void 'v1.539.0';   /* ★ v1.539.0 進化食物小怪 10%、頭目 75% */ void 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
+  D.VER = 'v1.666.1';   /* ★ v1.567.0 補 21 個物品圖(頭目喚醒鈴、小昆蟲、19 種夥伴進化食材) */ void 'v1.566.0';   /* ★ v1.566.0 小木屋五張房間圖改 WebP(9.4MB→1.1MB,尺寸 1600×1000 不變) */ void 'v1.552.0';   /* ★ v1.552.0 本檔未改內容,只跟 sea_db(D.FG2 新通行格與前景)同步版號 */ void 'v1.548.0';   /* ★ v1.548.0 本檔未改內容,只跟 sea_db(進化食物尋寶掉率 25%)同步版號 */ void 'v1.547.0';   /* ★ v1.547.0 裝飾品製作配方 D.DRESS_COST */ void 'v1.544.0';   /* ★ v1.544.0 本檔未改內容,只跟 sea_db(D.FG 前景遮蔽)同步版號 */ void 'v1.542.0';   /* ★ v1.542.0 檔尾 D.DRESS_SLOTS/D.DRESS/D.DRESS_RULE(裝飾打扮)+公告 */ void 'v1.539.0';   /* ★ v1.539.0 進化食物小怪 10%、頭目 75% */ void 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
   void 'v1.455.0';   /* ★ v1.455.0(2026-11-24・老師「荒島新增飢餓值」)— 本檔實質異動:檔尾新增 D.HUNGER/HUNGER_STAGE/FOOD_GRP/FOOD_FULL/PET_NO_FOOD/DIET/PET_DIET、新物品 🐛 bug(ITEM_ORDER/SHOP.sell/4 區 pick)、D.SK_HUN_PATCH 改 10 個天賦節點效果與說明、D.LOG 一筆 */
   void 'v1.454.0';   /* ★ v1.454.0(2026-11-24・老師「主角與營地裝飾互動」)— 本檔實質異動:檔尾新增 D.DECO_ACT(營地裝飾互動表)+ 坐/躺動作圖 24 張圖鍵 + D.LOG 一筆 */
   void 'v1.399.0';   /* ★ v1.399.0(2026-10-18・老師「荒島求生新增尋寶系統」)— 本檔實質異動:檔尾新增 D.TREASURE(全部數字)/D.TREASURE_COL(11 件收藏品,同時登記為室內裝飾 D.DECOS)/D.TOOLS 自製羅盤(needZone:'cave')/D.IMG 24 張尋寶圖＋點擊星星.gif;D.STATS 四維、5 隻寵物天賦、4 件配件、2 件防具、水晶風鈴的說明文字補上尋寶效果;D.LOG 一筆。 */   void 'v1.396.0';   /* ★ v1.396.0(2026-10-13)— D.STATS 腳程說明補上「走路/奔跑速度最多 +50%、野外少遇到魔物最多 −50%」(公式在 index islMoveBonus/islEncDodge) */  void 'v1.394.0';   /* ★ v1.394.0(2026-10-12・老師「智取改成不再是相同的回答,把原本的提示改成隨機情境(依天氣、晝夜、現場環境),讓玩家選擇正確的措施才會成功造成傷害」)— 本檔實質異動:檔尾新增 D.WIT_ZT(區域→環境標籤)/D.WIT_ZT_N/D.WIT_CAT(弱點類別名)/D.WIT_SC(86 題情境);D.LOG 一筆。D.WIT_HINT 保留不再讀取。 */
@@ -6862,3 +6862,35 @@ window.ISL_DB = (function(){
     if(!D.IMG[it.img]) D.IMG[it.img] = 'island_res_' + ks[i] + '.png';
   }
 })();
+
+ISL_DB.IMG.angle_boy_h0 = 'island_angle_boy_h0.png';
+ISL_DB.IMG.angle_boy = 'island_angle_boy.png';
+ISL_DB.IMG.angle_girl = 'island_angle_girl.png';
+ISL_DB.ANGLE_ANCHOR = {
+ chair:['l',0,45,1,'r',0,45],table:['r',-30,29,1],logseat:['r',-5,18,1,'r',0,15],
+ sofa:['r',-8,32,1,'r',-6,28],dining:['r',-10,31,1,'r',-18,30],
+ desk:['l',39,45,0,'l',37,46],dresser:['l',38,46,0,'l',36,46],organ:['l',32,46,0,'l',32,46],
+ rocker:['l',-6,43,1,'r',-3,37],swing:['r',21,39,1,'r',20,39],
+ bed:['l',0,37,2],bunkbed:['r',-1,31,2,'r',0,27],hammock:['r',-2,23,2,'r',0,26],
+ cushion:['r',-6,35,1,'r',-6,33],picnic:['r',-4,23,1,'r',-4,23],
+ rug:['r',-5,31,1],roundrug:['r',-5,21,1,'r',-5,21],
+ pool:['r',-6,13,1,'r',-5,15],fountain:['r',-5,43,1,'r',-5,43],
+ guitar:['l',31,46,0,'l',29,43],chime:['l',40,48,0],r_buoy:['l',39,49,0],
+ globe:['l',37,51,0,'l',38,51],windmill:['l',35,41,0,'l',31,42],
+ pot:['l',47,49,3],flower:['l',53,50,3],hangplant:['l',46,49,3,'l',47,49],
+ bamboo:['l',38,45,0,'l',33,45],palm:['l',24,45,0,'l',24,45],
+ r_sapling:['l',47,49,3],lotuspond:['l',43,34,3,'l',40,32],
+ r_wetland:['l',47,45,3],r_ash:['l',43,44,3],scarecrow:['l',32,47,0,'l',30,48],
+ cupboard:['l',41,50,0,'l',42,50],wardrobe:['l',39,49,0,'l',39,50],
+ basket:['l',48,48,3,'l',48,46],mailbox:['l',37,51,0,'l',35,50],
+ curtain:['l',36,46,0,'l',37,46],bookshelf:['l',42,49,0,'l',42,49],
+ well:['l',36,44,0,'l',35,44],teaset:['l',53,43,3,'l',55,43],
+ stove:['l',43,47,0,'l',44,47],telescope:['l',34,43,0,'l',32,42],
+ specimen:['l',43,48,0,'l',44,48],aquarium:['l',41,45,0,'l',41,45],
+ painting:['l',42,48,0,'l',44,47],mirror:['l',38,47,0],sundial:['l',43,48,0,'l',42,47],
+ clock:['l',38,49,0,'l',38,48],birdhouse:['l',32,50,0,'l',32,50],
+ statue:['l',45,45,3],vase:['l',42,47,3],r_crystal:['l',46,45,3],r_ice:['l',47,45,3],
+ koi:['l',31,49,0],r_banner:['l',27,48,0],plushbear:['l',36,48,3,'l',35,48],
+ lamp:['l',34,47,0],floorlamp:['l',30,49,0,'l',30,49],r_stonelamp:['l',39,47,0],
+ r_elamp:['l',27,48,0],lights:['l',40,42,0,'l',40,43],fireplace:['l',37,47,0,'l',37,46]
+};

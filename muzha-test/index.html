@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js"></script><script data-vg-skip="1">try{ window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>小英雄大對抗｜秘林迷宮冒險試玩版</title>
+<title>小英雄大對抗ARPG版｜秘林迷宮冒險試玩版</title>
 <meta name="description" content="《小英雄大對抗》秘林迷宮冒險試玩版：免登入、一百多位英雄等你解鎖，即時探索 × 戰鬥 × 解謎。">
 <!--
   小英雄大對抗・秘林迷宮冒險「免登入試玩版」入口（迷宮新功能的實驗場：新東西先做在這裡，最後才套用到正式版）
@@ -29,76 +29,54 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .ly{display:none;position:absolute;inset:0}
 body.lyA #lyA{display:block}
 
-/* 走路小人（直接用迷宮的動作表 h_<代號>_walk.webp：4 格 × 3 列，每格 96） */
-.wk{display:inline-block;width:96px;height:96px;background:0 0/384px 288px no-repeat;animation:wk .64s steps(4) infinite;image-rendering:auto}
-@keyframes wk{to{background-position-x:-384px}}
 
 /* 主遊戲首頁的彩虹標題「小英雄大對抗」(縮小版) */
 .brand{display:inline-block;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;font-weight:800;letter-spacing:.07em;line-height:1.1;white-space:nowrap;
   background:linear-gradient(135deg,#ff6b6b 0%,#ff9f43 14%,#ffd43b 28%,#69db7c 42%,#38d9a9 56%,#74c0fc 70%,#cc5de8 85%,#ff6b9d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   -webkit-text-stroke:1.5px rgba(255,255,255,.6);filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 0 6px rgba(0,0,0,.85)) drop-shadow(2px 3px 4px rgba(0,0,0,.8))}
 
-/* ============ 首頁（老師 12-13 選定方案 A：冒險首頁「章節卡牌」風） ============ */
-#lyA .bg{position:absolute;inset:0;background:#0a0b22 url(../ui/advhome/muzha_big.webp) center 30%/cover no-repeat}
-#lyA .shade{position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(6,6,22,.5) 0%,rgba(6,6,22,.1) 26%,rgba(6,6,22,.3) 48%,rgba(6,6,22,.9) 72%,rgba(6,6,22,.98) 100%),
-             linear-gradient(90deg,rgba(6,6,22,.88) 0%,rgba(6,6,22,.62) 40%,transparent 66%,transparent 82%,rgba(6,6,22,.45))}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:22px;font-weight:800;padding:6px 18px;border-radius:99px;background:rgba(10,12,30,.74);border:2px solid rgba(255,220,140,.7);color:#ffe9a8;white-space:nowrap}
-.chip.new{background:linear-gradient(180deg,#7bf0a8,#20a860);border-color:#d8ffe8;color:#06361a}
-.chip.hot{background:linear-gradient(180deg,#ff8a5c,#e0422a);border-color:#ffd2b0;color:#fff}
-.gem{position:relative;border:0;font-weight:900;color:#fff;border-radius:18px;
-  background:linear-gradient(180deg,#5fe6dd,#1f9a93);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0d5652,0 9px 18px rgba(0,0,0,.35);
-  -webkit-text-stroke:2px #0b4a46;paint-order:stroke fill;transition:transform .08s}
-.gem:active{transform:translateY(3px)}
-.gem.gold{background:linear-gradient(180deg,#ffe27a,#f0a020);-webkit-text-stroke:3px #6a3a00;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 6px 0 #8a4a00,0 10px 20px rgba(0,0,0,.4)}
-.gem.gold::after{content:"";position:absolute;inset:-8px;border-radius:30px;border:3px solid rgba(255,240,170,.9);opacity:0;animation:glow 1.6s ease-in-out infinite;pointer-events:none}
-@keyframes glow{50%{opacity:.9}}
-#lyA .top{position:absolute;left:44px;top:26px;transform-origin:0 0;transform:scale(var(--g));width:860px}
-#lyA .L2{position:relative;display:inline-block;white-space:nowrap}
-#lyA .L2 .bk{position:absolute;left:0;top:0;right:0}
-#lyA .L2 .fg{position:relative}
-#lyA .brand{font-size:46px;margin-left:14px;vertical-align:middle}
-#lyA h1{margin:8px 0 0;font-family:LxAdvS2,'Huninn',sans-serif;font-size:96px;line-height:1.08;font-weight:400;letter-spacing:.04em}
-#lyA h1 .bk{color:#1d5a1a;-webkit-text-stroke:14px #1d5a1a;filter:drop-shadow(0 6px 0 #0c2c0a)}
-#lyA h1 .fg{background:linear-gradient(180deg,#fffbe8 0%,#ffe08a 45%,#e8a43a 57%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#lyA .sub{font-size:32px;font-weight:800;color:#ffe9b0;margin:10px 0 8px;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.6)}
-#lyA .d{font-size:25px;font-weight:700;line-height:1.5;color:#fff;text-shadow:0 2px 6px #000;max-width:760px;margin:0}
-#lyA .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-#home.short #lyA .chips{display:none}
-#trialVersion{position:absolute;right:14px;bottom:5px;z-index:3;pointer-events:none;color:#fff3cc;background:rgba(10,24,23,.68);font:600 16px/22px system-ui,sans-serif;letter-spacing:.04em;border-radius:7px;padding:0 9px}
-#lyA .row{position:absolute;left:44px;right:44px;bottom:38px;height:clamp(236px,35%,330px);display:flex;gap:18px;align-items:stretch}
-#lyA .cd{position:relative;flex:1 1 0;max-width:330px;border-radius:17px;overflow:hidden;background:#120c2c center/cover no-repeat;box-shadow:0 0 0 2.5px rgba(255,214,120,.6),0 9px 18px rgba(0,0,0,.55)}
-#lyA .cd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,20,.05) 0%,rgba(6,6,20,.15) 45%,rgba(6,6,20,.94) 100%);pointer-events:none}
-#lyA .cd .no{position:absolute;left:10px;top:10px;z-index:2;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#3a2600;background:linear-gradient(180deg,#ffe98a,#ffc93c);box-shadow:0 0 0 3px #fff6c8,0 3px 6px rgba(0,0,0,.5)}
-#lyA .cd b{position:absolute;left:8px;right:8px;bottom:44px;z-index:2;text-align:center;font-family:LxAdvS2,'Huninn',sans-serif;font-weight:400;font-size:34px;line-height:1.1;color:#fff;text-shadow:3.3px 0 .6px #1d5a1a,3.138px 1.02px .6px #1d5a1a,2.67px 1.94px .6px #1d5a1a,1.94px 2.67px .6px #1d5a1a,1.02px 3.138px .6px #1d5a1a,0 3.3px .6px #1d5a1a,-1.02px 3.138px .6px #1d5a1a,-1.94px 2.67px .6px #1d5a1a,-2.67px 1.94px .6px #1d5a1a,-3.138px 1.02px .6px #1d5a1a,-3.3px 0 .6px #1d5a1a,-3.138px -1.02px .6px #1d5a1a,-2.67px -1.94px .6px #1d5a1a,-1.94px -2.67px .6px #1d5a1a,-1.02px -3.138px .6px #1d5a1a,0 -3.3px .6px #1d5a1a,1.02px -3.138px .6px #1d5a1a,1.94px -2.67px .6px #1d5a1a,2.67px -1.94px .6px #1d5a1a,3.138px -1.02px .6px #1d5a1a,0 5px 0 #0c2c0a}
-#lyA .cd small{position:absolute;left:6px;right:6px;bottom:12px;z-index:2;text-align:center;font-size:21px;font-weight:800;color:#ffe9b0;text-shadow:0 2px 4px #000;white-space:nowrap}
-#lyA .cd .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:70px}
-#lyA .cd.c1{background:linear-gradient(180deg,#3b2f8a,#1a1450)}
-#lyA .cd.c1 .art{gap:0}
-#lyA .cd.c1 .wk{margin:0 -14px;transform:scale(1.15)}
-#lyA .cd.c2{background-image:url(../muzha/img/plant_bg.webp)}
-#lyA .cd.c2 .art img{height:46%;filter:drop-shadow(0 0 14px #fff6a0);animation:bob 1.8s ease-in-out infinite alternate}
-#lyA .cd.c3{background-image:url(../muzha/img/sc_s01.webp)}
-#lyA .cd.c3 .boss{width:128px;height:128px;background:url(../muzha/img/m_cat_sp.webp) 0 0/512px 512px no-repeat;animation:bs .7s steps(4) infinite;transform:scale(1.35);filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
-@keyframes bs{to{background-position-x:-512px}}
-@keyframes bob{to{transform:translateY(-10px)}}
-#lyA .go{flex:0 0 400px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;margin-left:10px}
-#lyA .go .tip{align-self:center}
-#lyA #goA{font-size:56px;height:112px;border-radius:28px;white-space:nowrap}
-#lyA .go .two{display:flex;gap:8px}
-#lyA .go .gem.s{flex:1 1 0;font-size:25px;height:62px;white-space:nowrap;padding:0}
-#lyA .go .gem.s.fs{flex:0 0 66px;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#lyA .go .gem.s.fs small{font-size:15px;-webkit-text-stroke:0;text-shadow:0 1px 2px #0c3a70}
-.gem.pur{background:linear-gradient(180deg,#c9a2ff,#7a4ad0);-webkit-text-stroke:2px #3a1a80;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #3a1a80,0 9px 18px rgba(0,0,0,.35)}
-.gem.grn{background:linear-gradient(180deg,#8fe38a,#2f9a4a);-webkit-text-stroke:2px #14502a;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #14502a,0 9px 18px rgba(0,0,0,.35)}
-#lyA .go .gem.s.mp{flex:1 1 100%;height:56px}
-.gem.blue{background:linear-gradient(180deg,#7cc4ff,#2a78d0);-webkit-text-stroke:2px #0c3a70;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0c3a70,0 9px 18px rgba(0,0,0,.35)}
+/* 由 view3d/world.js 的 s06 取景。角色使用遊戲四格走路圖。 */
+#lyA{isolation:isolate;background:#244322}
+.scenery{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.land{position:absolute;width:max(100%,177.778% / var(--ratio,1.778));height:max(100%,56.25% * var(--ratio,1.778));left:50%;top:50%;transform:translate(-50%,-50%);background:url(img/lobby-shrine-T1216h.webp) center/cover}
+.scenery:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#031e1cce,transparent 28%,transparent 75%,#051d23a1),radial-gradient(ellipse 48% 40% at 21% 27%,#032a23b8,transparent)}
+.team{position:absolute;top:63%;left:53%;display:flex;align-items:flex-end;transform:translate(-50%,-50%);width:46%;height:26%;justify-content:center}
+.heroStep{position:relative;width:29%;flex:none;aspect-ratio:1;margin:0 -3%;filter:drop-shadow(0 3px 1px #41240e88)}
+.heroStep:nth-child(1){bottom:7%;transform:scale(.91)}
+.heroStep:nth-child(3){bottom:12%;transform:scale(1.08)}
+.heroStep:nth-child(4){bottom:19%;transform:scale(.93)}
+.heroStep:before{content:"";position:absolute;inset:85% 22% 3%;background:#3f210b70;border-radius:50%;filter:blur(3px)}
+.wk{position:absolute;inset:0;background:0 0/400% 300% no-repeat;animation:wk .88s steps(4) infinite}
+@keyframes wk{to{background-position-x:133.333333%}}
+.top{position:absolute;top:16%;left:6%;text-align:center;filter:drop-shadow(0 5px 8px #001e1abb)}
+.brand{font-size:36px}
+h1{margin:5px 0;font:400 87px/1.2 LxAdvS2,'Huninn',sans-serif;letter-spacing:.035em}
+.L2{position:relative;display:inline-block;white-space:nowrap}
+.bk{position:absolute;inset:0;color:#123e2e;-webkit-text-stroke:14px #123e2e;filter:drop-shadow(0 6px 0 #08271f)}
+.fg{position:relative;background:linear-gradient(#fffde5 12%,#fff3ad 48%,#ffd46b 52%,#ffb339 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tools{position:absolute;right:2.5%;top:4%;display:flex;gap:12px}
+.tool,#trialVersion{color:#fff8d8;font-weight:800;background:#082820dc;border:2px solid #ffeabaac;border-radius:99px;font-size:22px;min-height:58px;padding:0 20px;box-shadow:0 4px 8px #00190d55;white-space:nowrap}
+.tools .tool{min-width:60px;padding:0 15px}
+#backMainW{position:absolute;left:2.5%;top:4%}
+.tool svg,.gem svg{width:1.18em;height:1.18em;vertical-align:-.21em;margin-right:.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools svg{margin:0;font-size:26px}
+.gem{position:absolute;bottom:10%;min-height:88px;min-width:255px;border-radius:50px;border:3px solid #fff2bd;padding:12px 28px;font-size:31px;line-height:1.15;font-weight:900;white-space:nowrap;color:white;text-shadow:0 2px 2px var(--rim);box-shadow:inset 0 4px 0 #ffffff52,inset 0 -5px 0 #0002,0 6px 0 var(--rim),0 10px 18px #07181090;transition:translate .15s}
+.dex{left:5%;--rim:#352369;background:linear-gradient(#ac86fb,#6743b9)}
+#mpB{right:5%;--rim:#004438;background:linear-gradient(#29bf98,#00745c)}
+#goA{bottom:6%;left:50%;transform:translateX(-50%);min-width:370px;min-height:106px;font-size:46px;color:#562909;--rim:#873c0c;text-shadow:0 2px #fff9;background:linear-gradient(#fff198,#ffc23c 62%,#f59a15);border:4px solid #fff7c2;outline:2px solid #b76510}
+#goA svg{fill:currentColor;width:.8em}
+#lyA button:hover{translate:0 -3px;filter:brightness(1.1)}
+#lyA button:active{translate:0 3px}
+button:focus-visible{outline:4px solid white!important;outline-offset:5px}
+@media(prefers-reduced-motion:reduce){.wk{animation:none}}
+@media(max-aspect-ratio: 6/5){.top{top:19%;left:50%;transform:translateX(-50%)}.gem{bottom:18%}#goA{bottom:6%}.team{width:58%;top:58%}}
+@media(orientation:portrait){.team{width:72%;height:15%}.gem{font-size:42px;padding:22px 45px}#goA{font-size:60px}.tool{font-size:34px;min-height:88px}.brand{font-size:46px}h1{font-size:126px}}
+#trialVersion{position:absolute;right:2%;bottom:1%;color:#fff5cf;font-size:17px;min-height:36px;border:0;padding:0 14px}
+#game.mpHome{background:transparent}
+#game.mpWait iframe{visibility:hidden}
+#mpWaitBox{display:none}
+#game.mpWait #mpWaitBox{display:grid;place-content:center;justify-items:center;gap:20px;position:absolute;inset:0;background:#06241db0;font-size:clamp(22px,2vw,40px);font-weight:bold}
 
-/* ============ 首頁的錯誤回報 ============ */
-#lyA .bugB{position:absolute;right:22px;top:18px;height:52px;padding:0 20px;border-radius:99px;font-size:22px;font-weight:800;color:#ffe9e9;background:rgba(70,16,24,.85);border:2px solid #ff9aa8}
-#lyA .bugB:active{transform:translateY(2px)}
-#lyA .setB{position:absolute;right:210px;top:18px;height:52px;min-width:52px;padding:0 14px;border-radius:99px;font-size:24px;font-weight:800;color:#fff;background:rgba(20,40,66,.88);border:2px solid #9fd0ff}
-#lyA .setB:active{transform:translateY(2px)}
 #tvN{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,15,10,.8);align-items:center;justify-content:center;padding:10px}
 #tvN.on{display:flex}
 #tvN .bx{width:min(640px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
@@ -135,55 +113,38 @@ body.portrait #rot{display:flex}
 #game.on{display:block}
 #game iframe{border:0;width:100%;height:100%;display:block}
 </style>
+
 </head>
 <body class="lyA">
 <main id="home">
   <section class="ly" id="lyA">
-    <div class="bg"></div><div class="shade"></div>
-    <div class="top">
-      <span class="chip new">🧪 免登入試玩版</span><span class="brand">小英雄大對抗</span>
-      <h1><span class="L2"><span class="bk" aria-hidden="true">秘林迷宮冒險</span><span class="fg">秘林迷宮冒險</span></span></h1>
-      <p class="sub">即時探索 × 戰鬥 × 解謎</p>
-      <p class="d">不用帳號，馬上就能玩！<span class="hn">146</span> 位英雄等你來解鎖，<br>挑 4 位組成小隊，一起闖進木柵秘林吧！</p>
-      <div class="chips"><span class="chip">✅ 不用登入</span><span class="chip">🦸 <span class="hn">146</span> 位英雄・打 BOSS 解鎖</span><span class="chip">🎁 試玩獎勵不會發到帳號</span></div>
-    </div>
-    <button class="bugB" type="button" id="bugB">🐞 錯誤回報</button>
-    <button class="setB" type="button" id="setB" title="控制選單：音量、全螢幕、語音、動畫" aria-label="控制選單">⚙️</button>
-    <div class="row">
-      <div class="cd c1"><span class="no">1</span><div class="art"><i class="wk" data-h="sword"></i><i class="wk" data-h="mazu"></i><i class="wk" data-h="tengu"></i><i class="wk" data-h="bball"></i></div><b>選四位英雄</b><small>組成你的冒險小隊</small></div>
-      <div class="cd c2"><span class="no">2</span><div class="art"><img src="../muzha/img/plant_seed.webp" alt=""></div><b>種下種子</b><small>長出迷宮的入口</small></div>
-      <div class="cd c3"><span class="no">3</span><div class="art"><i class="boss"></i></div><b>闖進迷宮</b><small>答題、解謎、打倒 BOSS</small></div>
-      <div class="go">
-        <span class="chip tip">📱 用手機玩，請把手機橫放</span>
-        <div class="two"><button class="gem s pur" type="button" data-act="dex">🦸 英雄圖鑑</button><button class="gem s blue fs" type="button" data-act="full" aria-label="全螢幕">⛶<small>全螢幕</small></button></div>
-        <div class="two"><button class="gem s grn mp" type="button" id="mpB">🤝 跟朋友連線</button></div>
-        <!-- ★ 老師 12-14 體驗版接進主遊戲：從主遊戲的關卡入口開進來時才顯示，按了關掉體驗版回主遊戲(呼叫主遊戲的 _mzClose，不傳任何資料) -->
-        <div class="two" id="backMainW" style="display:none"><button class="gem s blue" type="button" id="backMain">⬅ 回主遊戲</button></div>
-        <button class="gem gold" id="goA" type="button" data-act="start">▶ 開始冒險</button>
-      </div>
-    </div>
-  </section>
+    <div class="scenery" aria-hidden="true"><div class="land"></div>
+    <div class="team"><span class="heroStep"><i class="wk" data-h="sword"></i></span><span class="heroStep"><i class="wk" data-h="archer"></i></span><span class="heroStep"><i class="wk" data-h="fmage"></i></span><span class="heroStep"><i class="wk" data-h="wood"></i></span></div>
+  </div>
+  <div class="top"><span class="brand">小英雄大對抗ARPG版</span>
+    <h1><span class="L2"><span class="bk" aria-hidden="true">秘林迷宮冒險</span><span class="fg">秘林迷宮冒險</span></span></h1>
+  </div>
+  <div id="backMainW"><button class="tool" type="button" id="backMain">← 回主遊戲</button></div>
+  <div class="tools">
+    <button class="tool" type="button" data-act="full" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+    <button class="tool" type="button" id="setB" aria-label="設定" title="設定"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+    <button class="tool" type="button" id="bugB">錯誤回報</button>
+  </div>
+  <button class="gem dex" type="button" data-act="dex"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>英雄圖鑑</button>
+  <button class="gem" id="goA" type="button" data-act="start"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z"/></svg>開始冒險</button>
+  <button class="gem" type="button" id="mpB" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 7 0 0114 0M16 4a4 4 0 010 8m2 2q4 1 4 6"/></svg>跟朋友連線</button>
 
-  <span id="trialVersion"></span>
+</section>
+
+  <button type="button" id="trialVersion" title="試玩說明"></button>
 </main>
 
 <div id="rot"><div class="ph">📱</div><b>請把手機橫放</b><p>橫著拿，畫面比較大、比較好玩喔！</p><button type="button" id="rotOk">沒關係，直接開始玩</button></div>
 
-<!-- ★ 2026-12-13 老師：進入大廳先跳出測試版說明＋正在開發／未來規劃的功能。每次進大廳都顯示，按鈕關掉。 -->
-<div id="tvN"><div class="bx"><h3>🧪 測試版說明</h3><div class="sc">
-<p>這裡是「秘林迷宮冒險」的<b>測試版</b>，內容還在調整，可能會遇到錯誤、數值也可能會變動；存檔和正式版是分開的。遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！</p>
-<!-- ★ 老師 12-14 原話：「試玩體驗說明補充 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。」這句和主遊戲入口說明(muzha_bridge.js _mzTestOpen)文字要一致 -->
-<p>🦸 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。</p>
-<h4>🔧 正在開發、還沒開放</h4>
-<ul><li>迷宮探索途中，讓別人申請中途加入</li><li>三張新地圖場景</li><li>更多表情圖案與英雄爆發語音</li></ul>
-<h4>🌱 未來規劃</h4>
-<ul><li>無限知識之塔：一層一層往上挑戰</li><li>委託人好感度：常幫忙會有專屬獎勵</li><li>委託依科目出題</li><li>更多迷宮地圖、BOSS 與 8～10 星難度</li><li>茶館夜晚場景</li><li>信箱加好友、和朋友互送物品</li><li>更多英雄的迷宮專屬動作</li></ul>
-<p>功能和上線時間可能會調整，請大家多多包涵，也敬請期待！</p><p class="sg">— 小英雄GM老師</p>
-</div><button type="button" id="tvNok">我知道了，進入大廳</button></div></div>
-
+<div id="tvN"><div class="bx"><h3>免登入試玩版</h3><div class="sc"><p>存檔與正式版分開，試玩獎勵不會發到帳號。</p></div><button type="button" id="tvNok">關閉</button></div></div>
 <div id="bugW"><div class="bx"><h3>🐞 錯誤回報（會送給 GM 老師）</h3><p>進不去、卡住、畫面怪怪的？寫下來，老師會看到。<br>已經進到遊戲裡的話，請按遊戲右上角的 🐞。</p><input id="bugWho" maxlength="30" placeholder="你的名字或班級座號（可以不填）"><textarea id="bugTx" maxlength="500" placeholder="例：按了開始冒險，一直停在載入中"></textarea><p id="bugMsg"></p><div class="r"><button type="button" id="bugC">取消</button><button type="button" class="pri" id="bugS">📨 送出</button></div></div></div>
 
-<div id="game"><iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe></div>
+<div id="game"><div id="mpWaitBox"><span>正在開啟連線大廳…</span><button id="mpCancel" class="tool">返回首頁</button></div><iframe id="frame" title="小英雄大對抗・秘林迷宮冒險試玩版" allow="autoplay; fullscreen"></iframe></div>
 
 <script src="mz_set.js?v=T1216e"></script>
 <script>
@@ -195,12 +156,12 @@ body.portrait #rot{display:flex}
   function fit(){
     var vw=window.innerWidth,vh=window.innerHeight,k=Math.min(vw/1280,vh/640),W=vw/k,H=vh/k;
     home.style.width=W+'px';home.style.height=H+'px';home.style.transform='scale('+k+')';
-    home.style.setProperty('--g',Math.max(1,Math.min(1.25,H/720)).toFixed(3));
-    home.classList.toggle('short',H<700);   /* 很扁的手機：收掉重複的小標籤，免得壓到下面的卡牌 */
-    document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.classList.contains('on'));
+    home.style.setProperty('--ratio',vw/vh);document.documentElement.style.setProperty('--uk',Math.max(1,Math.min(2.2,vw/1280,vh/720)));
+
+document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.classList.contains('on'));
   }
   fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,200)});
-  /* 三顆按鈕（行為照老師原本的版本）：開始冒險＝第一次會先玩新手教學；全螢幕＝放大後開始。★ 12-14 老師：「直接選角」這顆先移除(它會把教學關記成已過，繞過「教學關完成才解鎖連線和種樹」) */
+  /* 三顆按鈕（行為照老師原本的版本）：開始冒險＝第一次會先玩新手教學；全螢幕＝切換顯示。★ 12-14 老師：「直接選角」這顆先移除(它會把教學關記成已過，繞過「教學關完成才解鎖連線和種樹」) */
   /* 實驗功能外掛：迷宮那一頁載入好之後，把 muzha-test/ 裡的實驗程式放進去執行；程式靠迷宮的 window.__mzLab 讀資料(只有免登入模式才有，正式登入的玩家用不到)。
      之後新的實驗功能，就在 LAB 這個清單多加一個檔名。 */
   var LAB=['lab_codex.js'],dexAuto=0;
@@ -208,11 +169,12 @@ body.portrait #rot{display:flex}
     try{var w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.body||!w.__mzLab||w.__mzLabOn)return;w.__mzLabOn=1;if(dexAuto)w.__mzDexAuto=1;
       LAB.forEach(function(f){var sc=d.createElement('script');sc.async=false;sc.src=new URL(f+'?v='+TV,location.href).href;d.body.appendChild(sc)})}catch(e){}
   });
-  /* 按鈕：開始冒險＝第一次會先玩新手教學；英雄圖鑑＝進去後直接打開圖鑑；全螢幕＝放大後開始 */
+  /* 按鈕：開始冒險＝第一次會先玩新手教學；英雄圖鑑＝進去後直接打開圖鑑；全螢幕＝切換顯示 */
   function autoFs(){try{window.MZSET&&MZSET.autoTry()}catch(e){}}   /* 進入時自動全螢幕(控制選單可關)；不支援或玩家自己離開過就不做 */
   /* 首頁沒有任何按鈕會把教學關記成已過。自動測試要跳過開場和教學時，網址加 ?mztskip=1，而且只有自動化瀏覽器(navigator.webdriver)才有效，一般玩家加了也沒用 */
   if(navigator.webdriver&&/[?&]mztskip=1(&|$)/.test(location.search)){try{localStorage.setItem('mzT_mzrg_dream','1');localStorage.setItem('mzT_mzrg_story','1')}catch(e){}}
   function start(dex){
+
     autoFs();
     if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html?v='+TV}
     else if(dex){try{frame.contentWindow.__mzDexOpen()}catch(e){}}
@@ -220,7 +182,19 @@ body.portrait #rot{display:flex}
   /* 跟朋友連線：迷宮那一頁帶 ?mp=1 才會載入連線程式(單人試玩不帶，所以不會載入任何連線或登入的檔案)。
      邀請連結長這樣：…/muzha-test/index.html?room=六碼房號，點開直接進連線畫面並帶好房號。 */
   var mpRoom=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';
-  function startMp(){autoFs();frame.src='game.html?mp=1&v='+TV+(mpRoom?'&room='+mpRoom:'');home.style.display='none';game.classList.add('on');fit();try{frame.focus()}catch(e){}}
+  function startMp(){
+
+    game.classList.add('on','mpHome','mpWait');home.inert=true;
+    frame.src='game.html?mp=1&v='+TV+(mpRoom?'&room='+mpRoom:'');
+    fit();document.getElementById('mpCancel').focus()
+  }
+  document.getElementById('mpCancel').onclick=resetHome;
+  window.__mzLobbyLayer=function(child,open){
+    if(child!==frame.contentWindow||!frame.hasAttribute('src'))return;
+    game.classList.remove('mpWait');game.classList.toggle('mpHome',open);
+    home.style.display=open?'':'none';
+    if(open)frame.focus()
+  };
   function afterLobby(done){
     var mp=frame.contentWindow&&frame.contentWindow.__mzMP;
     if(!mp||!mp.lobbyOn||!mp.lobbyOn())return done();
@@ -228,28 +202,31 @@ body.portrait #rot{display:flex}
     afterLobby.pending=true;
     return mp.exitLobby().then(function(){afterLobby.pending=false;done()},function(){afterLobby.pending=false})
   }
-  window.__mzSolo=function(){return afterLobby(resetHome)};
-  function resetHome(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on');home.style.display='';fit()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
-  window.__mzTutFirst=function(){window.__mzSolo();start()};   /* ★ 12-14 老師：教學關沒過不能連線——連線畫面的「去茶館找小天使」：回單人，進茶館由小天使帶去教學關 */
+  window.__mzSolo=function(){return afterLobby(()=>{resetHome()})};
+  function resetHome(){mpRoom='';try{history.replaceState(null,'',location.pathname)}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on','mpWait','mpHome');home.inert=false;home.style.display='';fit();document.getElementById('mpB').focus()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
+  window.__mzTutFirst=function(){
+    const begin=()=>{resetHome();start()}
+    return afterLobby(()=>begin())
+  };   /* ★ 12-14 老師：教學關沒過不能連線——連線畫面的「去茶館找小天使」：回單人，進茶館由小天使帶去教學關 */
   document.getElementById('mpB').addEventListener('click',startMp);
   if(mpRoom)setTimeout(startMp,0);
-  function full(){var el=document.documentElement;try{var p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():0;if(p&&p.catch)p.catch(function(){})}catch(e){}start()}
-  try{if(parent&&parent!==window&&typeof parent._mzClose==='function'){document.getElementById('backMainW').style.display='';document.getElementById('backMain').addEventListener('click',function(){afterLobby(function(){try{parent._mzClose()}catch(e){}})})}}catch(e){}
+  function full(){if(window.MZSET&&MZSET.fsToggle)return MZSET.fsToggle();try{document.documentElement.requestFullscreen()}catch(e){}}
+  document.getElementById('backMain').onclick=function(){
+    try{if(parent!==window&&typeof parent._mzClose==='function'){afterLobby(function(){parent._mzClose()});return}}catch(e){}
+    location.href='../index.html'
+  };
   [].forEach.call(document.querySelectorAll('[data-act]'),function(b){var a=b.getAttribute('data-act');b.addEventListener('click',a==='full'?full:function(){start(a==='dex')})});
-  /* 英雄數字：照共用名單 mz_ready.js(正式)＋mz_ready_test.js(試玩限定)自動算，不寫死 */
-  (function(){var n=0,done=0;function fin(){if(++done<2)return;var c=0,k;for(k in (window.MZ_READY_LIST||{}))c++;for(k in (window.MZ_READY_TEST_LIST||{}))c++;if(c)[].forEach.call(document.querySelectorAll('.hn'),function(e){e.textContent=c})}
-    ['../muzha/mz_ready.js','../muzha/mz_ready_test.js'].forEach(function(u){var sc=document.createElement('script');sc.src=u;sc.onload=sc.onerror=fin;document.head.appendChild(sc)})})();
+
   /* 首頁的錯誤回報（還沒進遊戲就卡住也能回報）：跟迷宮裡免登入的回報寫到同一個地方(bugReports，uid=guest、page=muzha_guest；page 被雲端規則鎖住不可改)，
      標題和版本欄標明「試玩版 首頁」讓 GM 分得出來。 */
-  /* 測試版說明：每次進大廳都跳出。自動測試(webdriver)不顯示以免擋住腳本點擊；網址加 ?notice=1 可強制顯示。 */
-  (function(){var n=document.getElementById('tvN');if(!n)return;var f=/[?&]notice=1/.test(location.search);if(navigator.webdriver&&!f)return;
-    /* ★ 12-14 總部：從主遊戲入口進來的人，主遊戲已經先跳過一則合併好的說明(不發獎勵＋開放所有英雄)，這裡不再跳第二則 */
-    try{if(!f&&/[?&]from=main(&|$)/.test(location.search)&&parent&&parent!==window&&typeof parent._mzClose==='function')return}catch(e){}
-    n.classList.add('on');document.getElementById('tvNok').onclick=function(){n.classList.remove('on');autoFs()}})();
-  /* 控制選單(老師 12-13)：畫面在 mz_set.js，跟迷宮裡右上角那顆是同一個選單。迷宮那一頁已經開著就直接改它；還沒開就先寫進這台裝置的同一份設定(mzT_mzrg)，進迷宮會照用。不寫雲端存檔 */
+  var notice=document.getElementById('tvN');
+  document.getElementById('trialVersion').onclick=function(){notice.classList.add('on')};
+  document.getElementById('tvNok').onclick=function(){notice.classList.remove('on')};
+  if(!mpRoom&&/[?&]notice=1(&|$)/.test(location.search))notice.classList.add('on');
+  /* 控制選單(老師 12-13)：畫面在 mz_set.js，跟迷宮裡右上角那顆是同一個選單。主遊戲入口使用帳號的迷宮存檔，公開入口只存本機。 */
   (function(){var b=document.getElementById('setB'),bg=document.getElementById('bugB');if(!b||!window.MZSET){if(b)b.style.display='none';return}
-    function pos(){if(bg.offsetWidth)b.style.right=(22+bg.offsetWidth+12)+'px'}pos();setTimeout(pos,700);
-    function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet||null}catch(e){return null}}
+
+function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet||null}catch(e){return null}}
     function rd(){try{return JSON.parse(localStorage.getItem('mzT_mzrg')||'{}')||{}}catch(e){return {}}}
     var detailKeys=["blur","fade","loot","grass","wind","particles","water","preview","danger","colors","impact","slow","ping","rescue","status","report","steps"];
     var H={get:function(k){var s=gs();if(s)return s.get(k);if(k==='lite'){try{var v=localStorage.getItem('lxps_lite_pref');return v==='on'||v==='off'?v:'auto'}catch(e){return 'auto'}}
@@ -257,8 +234,8 @@ body.portrait #rot{display:flex}
       set:function(k,v){var s=gs();if(s){s.set(k,v);return}try{if(k==='lite'){localStorage.setItem('lxps_lite_pref',v);return}var o=rd();if(detailKeys.includes(k)){(o.detail??={})[k]=!!v}else o[k]=['sAmb','sTele','sDmg','sHeal','sMsg'].includes(k)?+!!v:v;localStorage.setItem('mzT_mzrg',JSON.stringify(o))}catch(e){}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:'這些設定只存在這台裝置，進迷宮後一樣有效'};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1216e1',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
-  document.getElementById('trialVersion').textContent='試玩版 '+TV;
+  var TV='T1216e2',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
   document.getElementById('bugB').onclick=function(){bugMsg('');bugW.classList.add('on')};

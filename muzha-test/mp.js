@@ -39,8 +39,71 @@ var css=document.createElement('style');css.textContent=
 '#mpHud{position:fixed;left:8px;bottom:56px;z-index:99980;background:rgba(0,0,0,.55);color:#fff;font:700 13.5px/1.5 system-ui,sans-serif;padding:3px 8px;border-radius:8px;pointer-events:none;white-space:pre}body.touch #mpHud{left:52px;bottom:auto;top:204px;white-space:pre;max-width:46vw;overflow:hidden}';
 document.head.appendChild(css);
 var ui=document.createElement('div');ui.id='mpUI';document.body.appendChild(ui);
-function setHtml(h){ui.style.display='flex';ui.innerHTML='<div class="w">'+h+'</div>'}
-function hideUi(){ui.style.display='none';ui.innerHTML=''}
+/* 只在連線入口透出父頁的秘林場景，加入房間後恢復遊戲畫面。 */
+css.textContent+=`
+html.mzFront #mzNm{z-index:100005;align-items:center;background:#051d2090}
+html.mzFront #mzNm .bx{max-height:94vh;overflow:auto}
+html.mzFront,html.mzFront body{background:transparent!important}
+html.mzFront body>:not(#mpUI):not(#mzNm){visibility:hidden!important}
+#mpUI.mpFront{background:#051d20a8;padding:10px;box-sizing:border-box}
+#mpUI.mpFront .w{box-sizing:border-box;position:relative;width:min(92vw,38em);max-height:94vh;font-size:clamp(19px,min(1.56vw,2.9vh),40px);line-height:1.4;padding:1.15em 1.6em;border-radius:1em;text-align:center;border:.14em solid #ffe296;box-shadow:0 0 0 3px #8d592d,0 20px 70px #03191180;background:linear-gradient(#fffdf4,#fff2d2)}
+#mpUI.mpFront h2{font-size:1.65em;color:#134e42;margin:0 0 .28em;line-height:1.2}
+#mpUI.mpFront .hint{font-size:.85em;color:#68471f}
+#mpUI.mpFront .row{justify-content:center;gap:.65em;margin:.68em 0}
+#mpUI.mpFront .b,#mpUI.mpFront input{box-sizing:border-box;font-size:1em;padding:.38em .88em;min-height:2.45em;border-radius:.56em;border:2px solid #956123;box-shadow:0 .12em 0 #926129;font-weight:800}
+#mpUI.mpFront .b{background:linear-gradient(#ffe888,#ffbf35)}
+#mpUI.mpFront #mpNickE,#mpUI.mpFront .w2{font-size:.88em;background:#fffdf4;box-shadow:none}
+#mpUI.mpFront #mpCode{width:8em;letter-spacing:.1em;user-select:text;background:white;box-shadow:inset 0 2px 4px #37241220}
+#mpUI.mpFront #mpCode::placeholder{letter-spacing:0;color:#796e60}
+#mpUI.mpFront #mpJoin{background:linear-gradient(#229675,#056750);border-color:#175540;box-shadow:0 .12em 0 #084e41;color:white}
+#mpUI.mpFront #mpFind{width:100%;background:#e6f6ed;color:#165342;border-color:#429877;box-shadow:0 .1em 0 #246353}
+#mpUI.mpFront .actions{max-width:26em;margin:auto}
+#mpUI.mpFront .join{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:.52em}
+#mpUI.mpFront .join #mpCode{width:100%;min-width:0}
+#mpUI.mpFront .err,#mpUI.mpFront .inv b{font-size:1em}
+#mpUI.mpFront .err:empty{display:none}
+#mpUI.mpFront .inv{font-size:.92em}
+#mpUI.mpFront .row:last-child{margin-bottom:0}
+#mpUI.mpFront .b:hover{filter:brightness(1.05)}
+#mpUI.mpFront .b:active{transform:translateY(2px)}
+#mpUI.mpFront .b:focus-visible,#mpUI.mpFront input:focus-visible{outline:3px solid #1579ae;outline-offset:3px}
+@media(max-height:540px),(max-width:680px){
+ #mpUI.mpFront .w{font-size:clamp(16px,4.6vh,20px);padding:.65em .9em}
+ #mpUI.mpFront .row{margin:.46em 0}
+ #mpUI.mpFront .b,#mpUI.mpFront input{padding:.3em .6em;min-height:2.2em}
+ #mpUI.mpFront h2{font-size:1.35em}
+}
+@media(max-width:490px){
+ #mpUI.mpFront .join{grid-template-columns:1fr auto}
+ #mpUI.mpFront .join #mpNew{grid-column:span 2}
+ #mpUI.mpFront .join span{display:none}
+}
+`;
+function frontLayer(on){
+  ui.classList.toggle('mpFront',on);
+  var embedded=false;
+  try{if(parent!==window&&typeof parent.__mzLobbyLayer==='function'){embedded=true;parent.__mzLobbyLayer(window,on)}}catch(e){}
+  document.documentElement.classList.toggle('mzFront',on&&embedded)
+}
+function setHtml(h){
+  ui.style.display='flex';ui.innerHTML='<div class="w">'+h+'</div>';
+  frontLayer(view==='home');
+  if(view==='home'){
+    var card=ui.firstElementChild;card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','跟朋友連線');
+    if(!$('mpX')){var back=document.createElement('button');back.id='mpX';back.className='b w2';back.textContent='返回首頁';back.onclick=quitToSolo;card.appendChild(back)}
+    card.tabIndex=-1;card.focus({preventScroll:true})
+  }
+}
+ui.addEventListener('keydown',function(e){
+ if(view!=='home')return;
+ if(e.key==='Escape'&&!busy){e.preventDefault();quitToSolo();return}
+ if(e.key==='Tab'){
+  var fields=ui.querySelectorAll('button:not(:disabled),input:not(:disabled)'),first=fields[0],last=fields[fields.length-1];
+  if(e.shiftKey&&(e.target===first||e.target===ui.firstElementChild)){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+ }
+});
+function hideUi(){frontLayer(false);ui.style.display='none';ui.innerHTML=''}
 function nickGet(){try{return localStorage.getItem('mp_nick')||''}catch(e){return ''}}
 function nickSet(v){try{localStorage.setItem('mp_nick',v)}catch(e){}}
 function sprite(k){return '<div class="sp" style="background-image:url(img/h_'+esc(k)+'_walk.webp)"></div>'}
@@ -53,7 +116,7 @@ function home(err){view='home';
   if(N.mode==='off'){setHtml('<h2>🤝 跟朋友連線</h2><p>連線功能還沒開放，老師開放後就能用。</p><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');$('mpX').onclick=quitToSolo;return}
   setHtml('<h2>🤝 跟朋友連線（試玩版）</h2>'+
    (INV?'<p class="inv">朋友邀請你加入房號 <b>'+esc(INV)+'</b>：按「加入」就可以了，不用登入。</p>':'')+
-   '<p class="hint">最多 4 個人一起闖同一座迷宮，不用登入。一個人「開新房間」，把房號或邀請連結傳給朋友；朋友輸入房號按「加入」。<br>怪物和戰鬥在隊長（開房的人）那台計算；隊友也能採集、開寶箱。點選小地圖標記位置，按「隊訊」呼叫隊友。連線測試版不發獎勵、不存檔。'+(N.mode==='dev'?'<br>本機開發模式：連的是這台電腦上的假資料庫。':'')+'</p>'+
+   '<p class="hint">最多 4 人同遊，試玩不發獎勵、不存檔。</p>'+
    '<div class="row">稱呼 <b id="mpNickT" style="font-size:1.1em;color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
    '<div class="row">'+'<button class="b" id="mpNew">開新房間</button><span>或</span>'+'<input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" size="9" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b'+(INV?' go':'')+'" id="mpJoin">加入</button>'+(INV?'<button class="b w2" id="mpNew">我要自己開新房間</button>':'')+'</div>'+
    '<div class="row"><button class="b" id="mpFind">🔍 搜尋開放的茶館</button></div>'+
