@@ -53,7 +53,7 @@ function home(err){view='home';
   if(N.mode==='off'){setHtml('<h2>🤝 跟朋友連線</h2><p>連線功能還沒開放，老師開放後就能用。</p><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');$('mpX').onclick=quitToSolo;return}
   setHtml('<h2>🤝 跟朋友連線（試玩版）</h2>'+
    (INV?'<p class="inv">朋友邀請你加入房號 <b>'+esc(INV)+'</b>：按「加入」就可以了，不用登入。</p>':'')+
-   '<p class="hint">最多 4 個人一起闖同一座迷宮，不用登入。一個人「開新房間」，把房號或邀請連結傳給朋友；朋友輸入房號按「加入」。<br>怪物和戰鬥在隊長（開房的人）那台計算；石碑、寶箱、商店這一版先由隊長操作。連線測試版不發獎勵、不存檔。'+(N.mode==='dev'?'<br>本機開發模式：連的是這台電腦上的假資料庫。':'')+'</p>'+
+   '<p class="hint">最多 4 個人一起闖同一座迷宮，不用登入。一個人「開新房間」，把房號或邀請連結傳給朋友；朋友輸入房號按「加入」。<br>怪物和戰鬥在隊長（開房的人）那台計算；隊友也能採集、開寶箱。點選小地圖標記位置，按「隊訊」呼叫隊友。連線測試版不發獎勵、不存檔。'+(N.mode==='dev'?'<br>本機開發模式：連的是這台電腦上的假資料庫。':'')+'</p>'+
    '<div class="row">稱呼 <b id="mpNickT" style="font-size:1.1em;color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
    '<div class="row">'+'<button class="b" id="mpNew">開新房間</button><span>或</span>'+'<input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" size="9" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b'+(INV?' go':'')+'" id="mpJoin">加入</button>'+(INV?'<button class="b w2" id="mpNew">我要自己開新房間</button>':'')+'</div>'+
    '<div class="row"><button class="b" id="mpFind">🔍 搜尋開放的茶館</button></div>'+
@@ -635,7 +635,7 @@ G.emo=function(i){i=i|0;if(!(i>=0&&i<12))return false;var now=performance.now();
 function emoRead(s,d){var m=/\|E(\d{1,2})\.(\d{1,2})$/.exec(String(d));if(!m)return;if(emoIn[s]===m[2])return;emoIn[s]=m[2];var i=+m[1];if(!(i>=0&&i<12))return;var cs=s;for(var c=1;c<=4;c++)if(ctl[c]===s){cs=c;break}
   try{if(window.__mzEmo)window.__mzEmo.recv(s,idxOf[cs],i)}catch(e){}}
 /* 位置 */
-function pk(s,o){return s+':'+Math.round(o.x)+','+Math.round(o.y)+','+(o.face>0?1:0)+','+(o.dir|0)+','+(o.moving|0)+','+((o.roll>0?1:0)|(o.guard?2:0)|(o.air>0?4:0))}
+function pk(s,o){return s+':'+Math.round(o.x)+','+Math.round(o.y)+','+(o.face>0?1:0)+','+(o.dir|0)+','+(o.moving|0)+','+((o.roll>0?1:0)|(o.guard?2:0)|(o.air>0?4:0)|(s===myChar?prepState():0))}
 function near3(a,b){var x=a.split('|'),y=b.split('|');if(x.length!==y.length)return false;for(var i=0;i<x.length;i++){var p=x[i].split(/[:,]/),q=y[i].split(/[:,]/);if(p[0]!==q[0]||Math.abs(p[1]-q[1])>=3||Math.abs(p[2]-q[2])>=3||p[3]!==q[3]||p[4]!==q[4]||p[5]!==q[5]||p[6]!==q[6])return false}return true}
 function send(){var S=G.S;if(!S||!S.mp||pending)return;var d=ghost?'0':pk(myChar,S),now=performance.now(),s;
   if(isHost)for(s=1;s<=4;s++)if(ctl[s]===0&&s!==myChar){var t=S.team[idxOf[s]];if(t&&t.ps)d+='|'+pk(s,t.ps)}
@@ -647,7 +647,7 @@ function send(){var S=G.S;if(!S||!S.mp||pending)return;var d=ghost?'0':pk(myChar
 function onPos(p){if(!p)return;var now=performance.now();for(var s=1;s<=4;s++){var o=p[s];if(!o||s===mySeat||o.t===lastT[s]||o.t<gT0)continue;lastT[s]=o.t;seen[s]=now;cnt('dn','位置',String(o.d).length+24);emoRead(s,o.d);
   const rest=Number(/\|8:([1-4])/.exec(o.d)?.[1]);if(room?.seats?.[s])setAway(s,rest&&ctl[rest]===s?rest:0);
   String(o.d).split('|').forEach(function(en){var q=en.split(':'),cs=+q[0];if(!(cs>=1&&cs<=4)||(cs===myChar&&!ghost)||!q[1])return;if(!(ctl[cs]===s||(ctl[cs]===0&&s===capS)))return;
-    var a=q[1].split(','),b=buf[cs]||(buf[cs]=[]);b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
+    var a=q[1].split(',');if(ctl[cs]===s)busySeat[s]=(+a[5]&8)!==0;var b=buf[cs]||(buf[cs]=[]);b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
 function onSeats(seats){if(!room)return;room.seats=seats||{};for(let j=1;j<=4;j++)if(hum[j-1]&&j!==mySeat&&!room.seats[j])setAway(j,j);try{lateScan()}catch(e){}if(seats&&seats[mySeat]!==N.user().uid){G.toast('你已經離開這間房',3000)}}
 
 /* ===== 竹葉幣、商店、祝福全隊共用：買賣一律由隊長那台判定 =====
@@ -714,6 +714,47 @@ G.onGLog=function(r){if(!isHost)return;try{var up={},o={k:'gear',code:code,w:r.w
   up['mzLogs/'+N.newId()]={t:N.ts(),by:N.user().uid,slot:slot,d:JSON.stringify(o)};N.update(up).catch(function(){})}catch(e){}};
 document.addEventListener('pointerdown',function(){actAt=performance.now()},true);document.addEventListener('keydown',function(){actAt=performance.now()},true);
 /* 出手 */
+// 合作訊號走既有出手通道，只允許預設短語與地圖座標。
+G.ownerOf=cs=>ctl[cs]||0
+G.playerSeat=s=>!!hum?.[s-1]
+G.answering=()=>answerSeat||mySeat
+const busySeat=[],pingAt=[]
+function prepState(){
+ const visible=$('modal')?.style.display==='flex'||!!$('mzSetW')
+ return visible&&!shareInfo()&&!lastPanel&&!G.S?.orbS?.pick?8:0
+}
+G.partyStatus=cs=>{
+ const s=ctl[cs]||cs
+ if(!hum[s-1])return '電腦'
+ if(!on[s]&&s!==mySeat||!room?.seats?.[s])return '離線'
+ if(away[s])return '茶館'
+ if(!ctl[cs])return '電腦'
+ if((isHost?G.S?.bt?.kb:remoteBattle)?.responder===s||G.S?.orbS?.pick?.i===idxOf[cs]||(isHost?quizNode&&answerSeat:sharedSeat)===s)return '答題'
+ if(s===mySeat?prepState():busySeat[s])return '整備'
+ return ''
+}
+function pingReceive(s,k,x,y){
+ if(G.detail?.ping===false)return false
+ const now=performance.now()
+ if(!Number.isInteger(k)||k<0||k>4||!Number.isFinite(x+y)||x<0||y<0||x>50000||y>50000||now-(pingAt[s]??-2000)<950)return false
+ pingAt[s]=now
+ G.S.signal={s,k,x,y,until:now+7500}
+ G.toast(s+'P　'+['集合','救我','發現寶箱','跟我走','地圖標記'][k],1800)
+ return true
+}
+G.signal=(k,x,y)=>{
+ if(!G.S||!started||G.S.mpOver||restPoint||G.quizPaused())return
+ x=Math.round(x);y=Math.round(y)
+ if(pingReceive(mySeat,k,x,y))pushAct(myChar,'P'+k,x,y)
+}
+function partyReport(S){
+ return [1,2,3,4].map(i=>(S.contrib?.[i]||[0,0,0,0]).map(Math.round).join(',')).join(';')
+}
+function readReport(S,v){
+ const a=v.split(';').map(r=>r.split(',').map(Number))
+ if(a.length!==4||a.some(r=>r.length!==4||r.some(n=>!Number.isSafeInteger(n)||n<0)))return
+ S.contrib={1:a[0],2:a[1],3:a[2],4:a[3]}
+}
 function pushAct(cs,k,dx,dy){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy)?':'+dx+':'+dy:''));if(actQ.length>4)actQ.shift()}
 function onLocalAct(k,ai,fol,dx,dy){if(G.quizPaused())return false;if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy);if(MPF){actN++;try{sessionStorage.setItem('mp_acts',String(actN))}catch(e){}}return true}
   if(isHost){var s=seatAt[ai];if(s&&ctl[s]===0)pushAct(s,k)}return true}
@@ -747,6 +788,7 @@ function flushActs(){if(actPending||!actQ.length||actQ[actQ.length-1]===actLastS
 function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s===mySeat||o.t===actSeen['t'+s]||o.t<gT0)continue;actSeen['t'+s]=o.t;cnt('dn','出手',String(o.d).length+24);
   var first=actSeen[s]===undefined&&resumed;
   String(o.d).split(';').forEach(function(en){var q=en.split(':'),sq=+q[0],cs=+q[1],k=q[2]||'';if(!(sq>(actSeen[s]||0)))return;actSeen[s]=sq;if(first||away[s]||!room?.seats?.[s])return;
+    if(/^P[0-4]$/.test(k)){if(N.now()-o.t<8000)pingReceive(s,+k[1],+(q[3]||0),+(q[4]||0));return}
     if(k[0]==='L'){
      const K=G.S.bt?.kb
      if(isHost&&K&&!K.done&&kbOwner(K)===s&&ctl[cs]===s){
@@ -770,7 +812,7 @@ function onTele(o){teles.push({id:++teleId,o:o,at:performance.now()})}
 function prim(o,q){for(var k in o){var v=o[k];if(k.charAt(0)==='_'||k==='t'||k==='src')continue;if(typeof v==='number'||typeof v==='string'||typeof v==='boolean')q[k]=typeof v==='number'?Math.round(v*100)/100:v;
   else if(Array.isArray(v)&&v.length<=12)try{q[k]=JSON.parse(JSON.stringify(v,function(_,x){return typeof x==='number'?Math.round(x*10)/10:x}))}catch(e){}}return q}   /* 陣列(例如 BOSS 大招的安全區)也要帶，不然隊友那台畫不出來 */
 // 只轉送題目和祝福的顯示資料，答案、事件處理與獎勵留在隊長端。
-let quizRev=0,quizNode=null,answerSeat=0,allowedNodes=[],remoteClick=false,lastPanel='',sharedAt=0
+let sharedSeat=0,quizRev=0,quizNode=null,answerSeat=0,allowedNodes=[],remoteClick=false,lastPanel='',sharedAt=0
 function canAnswer(s){
  return !!(s&&room?.seats?.[s]&&hum[s-1]&&!isAsk(room,s)&&!away[s]&&(s===mySeat||performance.now()-(seen[s]||stat.t0)<6500))
 }
@@ -782,7 +824,7 @@ function shareInfo(){
  return {box,node,quiz:!node.matches('.bl,#bkY,#wqYes,#wqOk,#angGo,#cB')}
 }
 // 只凍結模擬。位置心跳、作答與隊長交接仍由 pump 處理。
-G.quizPaused=()=>!!(started&&G.S&&!G.S.mpOver&&(isHost?shareInfo():lastPanel||remoteBattle?.reading))
+G.quizPaused=()=>!!(started&&G.S&&!G.S.mpOver&&(isHost?shareInfo():lastPanel||(!restPoint&&panelRx?.parts.includes(null))||remoteBattle?.reading))
 function eligible(){return [1,2,3,4].filter(s=>s!==mySeat&&canAnswer(s))}
 function quizStep(){
  const info=shareInfo()
@@ -854,6 +896,7 @@ function readPanel(d){
  if(!panelRx.parts.includes(null))viewShared(JSON.parse(panelRx.parts.join('')))
 }
 function viewShared(d){
+ sharedSeat=d?.q?d.s:0
  if(restPoint||!d||!d.v){$('mpShared')?.remove();lastPanel='';return}
  const signature=JSON.stringify(d)
  if(signature===lastPanel&&$('mpShared'))return
@@ -1018,16 +1061,16 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   var B=S.bt;sec('b',B&&B.rc?'b'+[B.rc.x0,B.rc.y0,B.rc.x1,B.rc.y1,B.boss?1:0,Math.round((B.gp||B).x),Math.round((B.gp||B).y)].join(','):'b',2000);
   var rel={},ro=[],dy=[];S.ens.forEach(function(e){if(e.hp<=0||e.hidden||e.hidden2)return;var inB=B&&B.ens.indexOf(e)>=0,nr=inB;if(!nr)for(i=0;i<ps.length;i++)if(ps[i]&&Math.abs(ps[i].x-e.x)<760&&Math.abs(ps[i].y-e.y)<560){nr=true;break}if(!nr)return;
     if(!e.nid)e.nid=++nidSeq;rel[e.nid]=e;ro.push([e.nid,e.ty,e.el?1:0,e.mh,e.lv||1,e.afx||'',e.room|0,e.oi===undefined?'':e.oi].join(','));
-    var ds=[e.nid,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp)),Math.max(0,EST.indexOf(e.state)),e.face>0?1:0,Object.keys(e.st||{}).join('.'),e.ty==='mimic'?(e.beg?'B':e.mimV?'M':Number.isFinite(e.flee)&&e.flee<1e8?Math.ceil(e.flee):'V'):''].join(','),el=eLast[e.nid]||(eLast[e.nid]={s:'',at:0});
+    var ds=[e.nid,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp)),Math.max(0,EST.indexOf(e.state)),e.face>0?1:0,Object.keys(e.st||{}).join('.'),e.ty==='mimic'?(e.beg?'B':e.mimV?'M':Number.isFinite(e.flee)&&e.flee<1e8?Math.ceil(e.flee):'V')+(e.mimV?','+(e.mimBonus||0):''):''].join(','),el=eLast[e.nid]||(eLast[e.nid]={s:'',at:0});
     /* 戰鬥中的怪有變就送；沒在戰鬥的怪(附近閒晃的)一秒送一次就好 */
     if((inB&&ds!==el.s)||now-el.at>1000){dy.push(ds);el.s=ds;el.at=now}});
   for(i in prevRel)if(!rel[i]&&prevRel[i].hp<=0)deadList.push({id:i,x:Math.round(prevRel[i].x),y:Math.round(prevRel[i].y),at:now});prevRel=rel;
   deadList=deadList.filter(function(d){return now-d.at<1500});deadList.forEach(function(d){dy.push([d.id,d.x,d.y,0,0,1,''].join(','))});
   if(currentLoot&&N.now()-currentLoot[0]<3600)sec('D','D'+JSON.stringify(currentLoot),1100)
   const shared=quizStep()
-  if(shared||secLast.Y)sendPanel(shared,sec)
+  sendPanel(shared,sec)
   const battle=battleData(S)
-  if(battle||secLast.K)sec('K','K'+JSON.stringify(battle),1700)
+  sec('K','K'+JSON.stringify(battle),1700)
   fieldSync(now,sec)
   var rs=ro.join(';');sec('r','r'+rs,2000);
   if(dy.length)out.push('e'+dy.join(';'));
@@ -1041,12 +1084,13 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
     var kd=(G.stash||[]).filter(function(e){return e.hp<=0||e._killed}).map(function(e){return e.oi});prog={killed:kd,key:S.key|0,bossDone:S.bossDone?1:0,m:mStr()}}
   if(sendWorld.g&&(sendWorld.g!=='g/'||secLast.g))sec('g',sendWorld.g,3000);
   sec('m','m'+mStr(),2500);if(MPF)rwPut(G.eng.rwGet(),false);
+  if(S.dead||S.won||S.timeUp||now-(S.reportAt||0)>1000){S.reportAt=now;sec('J','J'+partyReport(S),4000)}
   if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));forget()}
   if(!out.length)return;
   /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
      飛行道具(j)、掉落物(i)、地形(g)剛好排在後面，就被切掉了，而且還被記成「已經送過」，要等下一次變化或 3 秒後才補。
      現在改成整段取捨：照重要順序挑(結束＞飛行道具＞預警＞掉落物＞怪物動態＞怪物名單＞地形＞竹葉幣)，裝不下的整段留到下一包，並記成「還沒送」。 */
-  var PR={x:0,Y:.2,K:.4,F:4.5,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
+  var PR={x:0,J:.1,Y:.2,K:.4,F:4.5,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
   ord.forEach(function(s,i){if(i===0||len+s.length+1<=2900){ok[s.charAt(0)]=1;len+=s.length+1}else{var k=s.charAt(0);delete secLast[k];delete secAt[k];if(k==='e')eLast={};wInfo.cut=(wInfo.cut||0)+1}});
   out=out.filter(function(s){return ok[s.charAt(0)]});if(ok.j)projQ.forEach(function(z){z.n=(z.n|0)+1});
   var d=out.join('\n');if(d.length>2900)d=d.slice(0,2900);
@@ -1059,6 +1103,7 @@ function onEv(e){if(!e||e.t<gT0||isHost&&evLast)return;var p=String(e.d||'').spl
 /* 隊友那台：照隊長傳來的樣子更新畫面 */
 function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t;var now=performance.now();lastW=now;if(isHost)return;var d=String(w.d);cnt('dn','世界',d.length+24);wInfo.bytes+=d.length+24;wInfo.n++;
   d.split('\n').forEach(function(sec){var k=sec.charAt(0),v=sec.slice(1),i;
+    if(k==='J'){readReport(S,v);return}
     if(k==='D'){
      try{
       const [at,x,y,icons,coins]=JSON.parse(v)
@@ -1087,7 +1132,7 @@ function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t
       if(!e){if(hp<=0||!rost[id])return;var ri=rost[id];try{e=reps[id]=G.eng.spawn({ty:ri.ty,x:+a[1],y:+a[2],el:ri.el,room:ri.room,mh:ri.mh,hp:hp,lv:ri.lv,afx:ri.afx,oi:ri.oi})}catch(err){return}}
       e.nid=+id;if(hp<=0){G.eng.gone(e,true);delete reps[id];return}
       if(hp<e.hp){G.eng.txt(e.x+(Math.random()*20-10),e.y-e.d.h-6,String(Math.round(e.hp-hp)),'#fff');e.hurt=.18}e.hp=hp;e.tx=+a[1];e.ty2=+a[2];e.state=EST[+a[4]]||'idle';e.face=+a[5]?1:-1;
-      if(e.ty==='mimic'){e.beg=a[7]==='B';e.mimV=e.beg||a[7]==='M';e.flee=a[7]&&Number.isFinite(+a[7])?+a[7]:1e9}var st={};if(a[6])a[6].split('.').forEach(function(x){st[x]={t:9,v:1}});e.st=st})
+      if(e.ty==='mimic'){e.beg=a[7]==='B';e.mimV=e.beg||a[7]==='M';e.mimBonus=Math.min(3,Math.max(0,a[8]|0));e.flee=a[7]&&Number.isFinite(+a[7])?+a[7]:1e9}var st={};if(a[6])a[6].split('.').forEach(function(x){st[x]={t:9,v:1}});e.st=st})
     else if(k==='z')v.split('\t').forEach(function(q){var o=parse(q);if(!o.i||teleSeen[o.i])return;teleSeen[o.i]=1;delete o.i;G.eng.tele(o)})
     else if(k==='j')v.split('\t').forEach(function(q){var o=parse(q);if(!o.i||projSeen[o.i])return;projSeen[o.i]=1;var age=Math.min(.6,((o.g|0)+120)/1000);delete o.i;delete o.g;G.eng.proj(o,age)})
     else if(k==='i'){G.eng.gi(v?v.split(';').map(function(q){var a=q.split(',');return {id:a[0],k:a[1],x:+a[2],y:+a[3]}}):[])}
@@ -1102,10 +1147,10 @@ function onWorld(w){var S=G.S;if(!w||!S||w.t===wSeenT||w.t<gT0)return;wSeenT=w.t
 function checkHost(now){if(isHost||taking||now-stat.t0<10000||now-lastW<9000)return;
   for(var s=1;s<=4;s++){if(!hum[s-1]||s===capS)continue;if(s===mySeat)break;if(now-(seen[s]||0)<6000)return}
   taking=true;var up={};up['mzRooms/'+slot+'/meta/host']=N.user().uid;N.update(up).then(function(){taking=false},function(){taking=false;lastW=now-5000})}
-function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg).h;if(lh)for(var ls=1;ls<=4;ls++)if(lh[ls-1]&&!hum[ls-1])lateApply(ls)}catch(e){}var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;lastW=performance.now();
+function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg).h;if(lh)for(var ls=1;ls<=4;ls++)if(lh[ls-1]&&!hum[ls-1])lateApply(ls)}catch(e){}var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;viewShared(null);panelRx=null;remoteBattle=null;labels=null;G.eng.battleLabel(null);G.eng.clearLock();lastW=performance.now();
   for(s=1;s<=4;s++)if(!hum[s-1]&&mgr[s]===old)mgr[s]=nc;
   if(isHost&&nc!==mySeat){try{tkr&&tkr.terminate()}catch(e){}G.toast('連線中斷太久，隊長已經換人。重新連線中…',2500);setTimeout(function(){location.reload()},1200);return}
-  if(nc===mySeat&&!isHost){isHost=true;bagLk={s:0,at:0};if(shopReq&&!shopReq.done){shopReq.done=2;try{shopReq.cb('t')}catch(e){}}G.eng.takeover(prog);reps={};rost={};repSeen={};nidSeq=10000;prevRel={};secLast={};secAt={};eLast={};evLast='';onWorld.bt=null;G.onTele=onTele;
+  if(nc===mySeat&&!isHost){isHost=true;quizNode=null;answerSeat=0;secLast={};secAt={};bagLk={s:0,at:0};if(shopReq&&!shopReq.done){shopReq.done=2;try{shopReq.cb('t')}catch(e){}}G.eng.takeover(prog);reps={};rost={};repSeen={};nidSeq=10000;prevRel={};secLast={};secAt={};eLast={};evLast='';onWorld.bt=null;G.onTele=onTele;
     on=[1,1,1,1,1];on[old]=0;seen[old]=0;for(s=1;s<=4;s++)if(ctl[s]===old)ctl[s]=0;applyCtl();G.toast('原本的隊長離線了：現在由你這台接手當隊長，怪物和戰鬥改在你這台計算',5000);return}
   for(s in reps)G.eng.gone(reps[s],false);reps={};rost={};G.eng.btEnd();onWorld.bt=null;G.toast('原本的隊長離線了，隊長換成 '+seatName(room,nc)+'（'+nc+'P）',4200)}
 
@@ -1115,7 +1160,7 @@ function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;shopTick(now);if(
     var a=b[0],c=b[b.length-1],i;for(i=0;i<b.length-1;i++)if(b[i+1].at>=nd){a=b[i];c=b[i+1];break}
     var x,y,mv;if(nd<=a.at){x=a.x;y=a.y;mv=a.m}else if(nd>=c.at){x=c.x;y=c.y;mv=nd-c.at>300?0:c.m;a=c}else{var k=(nd-a.at)/(c.at-a.at);x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;mv=c.m||1}
     if(Math.abs(x-t.ps.x)>400||Math.abs(y-t.ps.y)>400){x=c.x;y=c.y}
-    var fl=a.fl|0,g0=t.ps.guard;t.ps.x=x;t.ps.y=y;t.ps.face=c.f;t.ps.dir=c.d;t.ps.moving=mv;t.ps.roll=fl&1?.1:0;t.ps.guard=fl&2?1:0;if(t.ps.guard&&!g0)t.ps.guardT0=G.time;t.ps.air=fl&4?.2:0;t.ps.z=fl&4?18:0;try{if(!(fl&4))t.ps.gh=G.hAt(x,y-4)}catch(e){}}
+    var fl=a.fl|0,g0=t.ps.guard;t.ps.x=x;t.ps.y=y;t.ps.face=c.f;t.ps.dir=c.d;t.ps.moving=mv;if((fl&1)&&!(t.ps.roll>0))t.netRollAt=G.time;t.ps.roll=fl&1?.1:0;t.ps.guard=fl&2?1:0;if(t.ps.guard&&!g0)t.ps.guardT0=G.time;t.ps.air=fl&4?.2:0;t.ps.z=fl&4?18:0;try{if(!(fl&4))t.ps.gh=G.hAt(x,y-4)}catch(e){}}
   if(!isHost&&S.resc)S.resc.t=Math.min(5,S.resc.t+dt);   /* 讀條在兩次封包之間自己往前走，畫面才順 */
   /* 我的角色暫時由電腦代打(剛重連、或斷線被判定離線)：畫面跟著它走，等隊長把控制權還我 */
   if(ghost){var gb=buf[myChar];if(gb&&gb.length){var gc=gb[gb.length-1];S.x=gc.x;S.y=gc.y;S.face=gc.f;S.dir=gc.d;S.moving=gc.m;try{S.gh=G.hAt(S.x,S.y-4)}catch(e){}}}

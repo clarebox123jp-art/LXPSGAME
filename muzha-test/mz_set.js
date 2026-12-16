@@ -21,17 +21,59 @@ var CSS='#mzSetW{position:fixed;inset:0;z-index:80;background:rgba(5,10,8,.72);d
 +'#mzSetW .mzs-g button.no{opacity:.5;cursor:default}'
 +'#mzSetW .mzs-g .mzs-x{grid-column:1/-1;min-height:42px;border-color:#f0c060;background:#5a4410;color:#ffe9a8;font-size:17px}'
 +'@media (max-height:430px){#mzSetW .mzs-p{width:min(640px,96vw);padding:8px 12px}#mzSetW h3{font-size:17px}#mzSetW .mzs-n{font-size:12px;margin-bottom:5px}#mzSetW .mzs-s{margin-bottom:5px;padding:3px 10px}#mzSetW .mzs-g{grid-template-columns:1fr 1fr 1fr;gap:6px}#mzSetW .mzs-g button{min-height:44px;font-size:14px}}';
+CSS+=`
+#mzSetW .mzs-p{display:flex;flex-direction:column;width:min(630px,96vw);max-height:95dvh;overflow:hidden;background:linear-gradient(145deg,#1d3652,#101c32);border:1px solid #d4aa5c;padding:14px}
+#mzSetW .mzs-nav{display:flex;gap:4px;padding:6px 0 10px}
+#mzSetW .mzs-nav button,#mzSetW .mzs-x{font:700 16px system-ui;color:#d8e7ff;cursor:pointer;min-height:42px;border:1px solid #476383;background:#152742;border-radius:10px;flex:1;padding:4px}
+#mzSetW .mzs-nav [aria-pressed=true],#mzSetW .mzs-x{background:linear-gradient(#ffe5a2,#dfb563);color:#16243a;border-color:#ffedbc}
+#mzSetW .mzs-x{margin-top:10px;flex:none}
+#mzSetW .mzs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px}
+#mzSetW .mzs-g button{min-height:52px;border-width:1px;background:#192c46;color:#c6d4ed;font-size:15px}
+#mzSetW .mzs-g button.on{background:#17444d;border-color:#57b9af;color:#e1fffa}
+#mzSetW .mzs-g button small{font-size:12px;margin-top:3px}
+#mzSetW [hidden]{display:none!important}
+#mzSetW button:focus-visible{outline:2px solid #fff1a5;outline-offset:-3px}
+@media(max-height:450px){#mzSetW .mzs-p{padding:6px 10px}#mzSetW .mzs-nav{padding:0 0 5px}#mzSetW .mzs-g{gap:5px}#mzSetW .mzs-g button{min-height:43px}#mzSetW .mzs-x{margin-top:5px}}
+@media(max-width:450px){#mzSetW .mzs-p{padding:10px}#mzSetW .mzs-g{grid-template-columns:1fr}#mzSetW .mzs-nav button{font-size:14px}}
+`
+const groups={
+ 畫面:{lite:'',fs:'',autoFs:'',blur:'遠景柔焦',fade:'遮擋淡化',loot:'寶箱動畫',fxOff:''},
+ 環境:{grass:'草地互動',wind:'植被擺動',particles:'花瓣、落葉與螢火蟲',water:'水波反光'},
+ 戰鬥:{preview:'技能範圍',danger:'首領預警倒數',sTele:'地面預警',colors:'屬性傷害顏色',impact:'命中停頓（單人）',slow:'完美閃避慢動作（單人）',sMsg:'',sDmg:'',sHeal:''},
+ 隊伍:{ping:'隊訊與標記',rescue:'救援指引',status:'隊友狀態',report:'貢獻表'},
+ 音效:{snd:'',voiceOff:'',sAmb:'環境音',steps:'腳步聲'}
+}
+const labels=Object.assign({},...Object.values(groups))
 function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
- w.innerHTML='<div class="mzs-p" role="dialog" aria-label="控制選單"><h3>⚙️ 控制選單</h3><div class="mzs-n"></div>'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')
-  +'<div class="mzs-g">'+['snd','voiceOff','fxOff','lite'].concat(['sMsg','sDmg','sHeal'].filter(function(k){try{return host.get(k)!=null}catch(e){return false}}),['fs'],host.autoFs?['autoFs']:[]).map(function(k){return '<button type="button" data-k="'+k+'"></button>'}).join('')+'<button type="button" class="mzs-x">✔ 關閉</button></div></div>';
+ const pages=Object.keys(groups)
+ const keys=Object.keys(labels).filter(k=>k==='autoFs'?host.autoFs:!['sMsg','sDmg','sHeal'].includes(k)||g(k)!=null)
+ w.innerHTML='<div class="mzs-p" role="dialog" aria-modal="true" aria-label="遊戲設定"><h3>遊戲設定</h3><div class="mzs-n"></div>'+
+ '<div class="mzs-nav">'+pages.map(p=>'<button type="button" data-page="'+p+'">'+p+'</button>').join('')+'</div>'+
+ '<div class="mzs-list">'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
+ '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div></div><button type="button" class="mzs-x">完成</button></div>'
+ function page(p){
+  w.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===p)))
+  keys.forEach(k=>btn(k).hidden=!(k in groups[p]))
+  w.querySelectorAll('.mzs-s').forEach(r=>r.hidden=p!=='音效')
+  w.querySelector('.mzs-list').scrollTop=0
+ }
+ page(pages[0])
  D.body.appendChild(w);
  var LT={auto:'自動',on:'開',off:'關'};
  function g(k){try{return host.get(k)}catch(e){return null}}
  function btn(k){return w.querySelector('[data-k="'+k+'"]')}
- function draw(){var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=host.note||'';
+ function draw(){
+  keys.forEach(k=>{
+   if(!labels[k])return
+   const b=btn(k),on=!!g(k)
+   b.textContent=labels[k]+'　'+(on?'開':'關')
+   b.classList.toggle('on',on)
+   b.setAttribute('aria-pressed',String(on))
+  })
+  var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=host.note||'';
   ['bgmVol','sfxVol'].forEach(function(k){var r=w.querySelector('[data-s="'+k+'"]'),v=Math.max(0,Math.min(100,+g(k)));if(isNaN(v))v=100;r.classList.toggle('off',!snd);if(D.activeElement!==r.querySelector('input'))r.querySelector('input').value=v;r.querySelector('i').textContent=v?v+'%':'靜音'});
   var b=btn('snd');b.innerHTML='🔈 全部聲音：'+(snd?'開':'關');b.classList.toggle('on',snd);
   var vo=!!g('voiceOff');b=btn('voiceOff');b.innerHTML='🗣️ 爆發語音：'+(vo?'關':'開')+'<small>關掉時台詞字幕也不顯示</small>';b.classList.toggle('on',!vo);
@@ -42,13 +84,13 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   var f={ok:false,on:false};try{f=host.fs()||f}catch(e){}b=btn('fs');b.innerHTML=f.ok?('⛶ 全螢幕：'+(f.on?'開<small>點一下離開</small>':'關<small>點一下放大</small>')):'⛶ 全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',!!f.on);b.classList.toggle('no',!f.ok);
   b=btn('autoFs');if(b){var au=autoGet();b.innerHTML=f.ok?('🚪 進入時自動全螢幕：'+(au?'開':'關')+'<small>按「進入大廳」「開始冒險」時放大</small>'):'🚪 進入時自動全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',au&&f.ok);b.classList.toggle('no',!f.ok)}}
  function set(k,v){try{host.set(k,v)}catch(e){}draw()}
- function close(){D.removeEventListener('keydown',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);clearInterval(tm);w.remove();try{host.onClose&&host.onClose()}catch(e){}}
+ function close(){D.removeEventListener('keydown',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();try{host.onClose&&host.onClose()}catch(e){}}
  function key(e){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}}
- D.addEventListener('keydown',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);var tm=setInterval(draw,600);
+ D.addEventListener('keydown',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
-  if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
-  if(k==='snd')set('snd',g('snd')===false);else if(k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));
+  if(b.dataset.page){page(b.dataset.page);return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
+  if(k==='snd')set('snd',g('snd')===false);else if(labels[k]||k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));
   else if(k==='lite'){var o=['auto','on','off'],c=o.indexOf(g('lite')||'auto');set('lite',o[(c+1)%3])}
   else if(k==='fs'){try{host.fsToggle()}catch(e2){}setTimeout(draw,350)}
   else if(k==='autoFs'){if(fs().ok){autoSet(!autoGet());draw()}}});

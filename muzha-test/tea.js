@@ -423,7 +423,30 @@ function accNet(cb){var done=function(){var N=window.MZNet||null;if(N&&!ACC.hook
   if(window.__mzMP&&window.__mzMP.on){var n=0,t=setInterval(function(){if(window.MZNet||++n>60){clearInterval(t);fin()}},250);return}   /* 連線版自己會載入，等它 */
   var e=document.createElement('script');e.src='../muzha-test/mp_core.js';e.onload=fin;e.onerror=fin;document.head.appendChild(e)}
 function accUser(){var N=window.MZNet,u=null;try{u=N&&N.user()}catch(e){}return u&&!u.anon?u:null}
-function accGm(){var N=window.MZNet;if(!N||!accUser()){ACC.gm=false;accPaint();return}N.isGM().then(function(g){ACC.gm=!!g&&!!accUser();accPaint()},function(){ACC.gm=false;accPaint()})}
+var gmEpoch=0,gmUid=null;
+function accGm(){
+  var N=window.MZNet,u=accUser(),epoch=++gmEpoch;
+  ACC.gm=false;gmUid=null;accPaint();
+  if(!N||!u||!u.uid)return;
+  N.isGM().then(function(ok){
+    var current=accUser();
+    if(epoch!==gmEpoch||!current||current.uid!==u.uid||window.MZNet!==N)return;
+    ACC.gm=!!ok;gmUid=ok?u.uid:null;accPaint();
+  },function(){});
+}
+function gmAllowed(){var u=accUser();return !!(ACC.gm&&gmUid&&u&&u.uid===gmUid)}
+function openGmSettings(){
+  if(!gmAllowed())return;
+  try{var w=window.open('../muzha-test/gm.html','mzGM','popup,width=1000,height=800,resizable=yes,scrollbars=yes');
+    if(w){w.focus();return}
+  }catch(err){}
+  if(A&&A.toast)A.toast('請允許此網站開啟彈出式視窗',2400);
+}
+window.addEventListener('keydown',function(e){
+  if(e.key!=='F10'||!e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||!gmAllowed())return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat)openGmSettings();
+},true);
 /* ★ 老師 12-14：「茶館中右上角的選單要有離開茶館(回到遊戲主畫面)的選項。」
    右上角 ⚙️ 控制選單(mz_set.js，和迷宮共用)在茶館裡打開時，多一顆「🚪 離開茶館」：從主遊戲進來＝關掉體驗版回主遊戲；獨立試玩版＝回迷宮首頁。
    按兩下才離開(防誤觸)。只呼叫關閉函式，不傳任何資料。(原本左上那顆「回主遊戲」拿掉，不重複佔位) */
@@ -444,7 +467,7 @@ function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!o
  try{bgmStop()}catch(e){}try{wsOff()}catch(e){}try{vidStop()}catch(e){}try{parent.__mzSolo()}catch(e){}}
 function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.textContent=u?'👤 已登入・登出':'🔑 登入';g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
-  g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;try{window.open('../muzha-test/gm.html','_blank')}catch(x){}}}
+  g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;openGmSettings()}}
 function accInAsk(){A.showModal('<h2>🔑 登入帳號</h2><p>用 Google 帳號登入。試玩版的登入跟主遊戲是分開的，<b>不會動到主遊戲的存檔</b>，試玩版也不發任何獎勵。</p><p id="teaAcMsg" style="min-height:1.4em;color:#ffd27a"></p><div class="row"><button class="mb pri" id="teaAcGo" disabled>準備中…</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
   closeBtn('teaAcNo');var go=$('teaAcGo'),msg=$('teaAcMsg');
   accNet(function(N){if(!go.isConnected)return;if(!N||N.mode==='off'){msg.textContent='登入功能現在沒有開放。';go.textContent='不能登入';return}

@@ -874,8 +874,10 @@ function animateWater(material,id,clock,low){
  material.customProgramCacheKey=()=>id+'-water3-'+Number(low)
  material.onBeforeCompile=shader=>{
   shader.uniforms.waterTime=clock
+  shader.uniforms.waterSky=clock.sky
   const defs=`
    uniform float waterTime;
+   uniform float waterSky;
    float pool(vec2 q,vec2 center,vec2 radius){
     vec2 d=(q-center)/radius;
     return 1.-smoothstep(.12,1.,dot(d,d));
@@ -889,7 +891,7 @@ function animateWater(material,id,clock,low){
   shader.fragmentShader=defs+shader.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 q=vec2(vMapUv.x*340.,(1.-vMapUv.y)*288.);
-   if(${region}){
+   if(waterSky>=0. && (${region})){
     float t=waterTime;
     float wet=aqua(diffuseColor.rgb);
     ${id==='s04'?`
@@ -919,6 +921,9 @@ function animateWater(material,id,clock,low){
      waterColor=mix(waterColor,sampleColor,.84*aqua(sampleColor));
      `}
      float glint=smoothstep(.56,.93,wave)*(.58+.42*swell);
+     // Broken reflections on crests, brightest at a grazing angle.
+     float crest=1.-smoothstep(.028,.15,abs(wave-.64+.1*crossWave));
+     glint+=crest*smoothstep(.05,.76,swell)*(1.-curtain)*(.23+.53*waterSky);
      vec3 light=vec3(.55,.86,1.)*(glint*${id==='s07'?'.085':id==='s08'?'.115':'.2'}+curtain*(.12+.11*wave));
      diffuseColor.rgb=mix(diffuseColor.rgb,waterColor*(1.+wave*.14)+light,wet);
     }
@@ -1185,7 +1190,7 @@ function makeTreeLine(ready){
 }
 
 export function create(canvas){
- const clock={value:0}
+ const clock={value:0,sky:{value:0}}
  const bamboo=new Image()
  bamboo.onload=()=>revision++
  bamboo.src=new URL('./bamboo_card-fcd8294ccd.webp',import.meta.url).href
@@ -1212,9 +1217,82 @@ export function create(canvas){
   }
   return copies[tier]
  }
+ // 每種背景只取樣一次，草叢以地圖座標固定在草地上。
+ const meadows=new Map()
+ function meadow(id,im,field){
+  if(!id)return []
+  if(meadows.has(id))return meadows.get(id)
+  const c=document.createElement('canvas');c.width=85;c.height=72
+  const g=c.getContext('2d');g.drawImage(im,0,0,85,72)
+  const px=g.getImageData(0,0,85,72).data,points=[]
+  for(let i=0;i<280&&points.length<46;i++){
+   const u=6+(i*37+i*i*11)%73,v=5+(i*23+Math.floor(i/73)*7)%61
+   const j=4*(u+85*v),x=(u+.5)*W/85,y=(v+.5)*H/72
+   if(px[j+1]<97||px[j+1]<px[j]*.94||px[j+1]<px[j+2]*1.48||px[j+3]<200||shore(field,x,y)>0)continue
+   if(art[id]?.some(d=>Math.abs(x-d.x)<d.rx&&Math.abs(y-d.y)<d.ry))continue
+   points.push([x,y,i*2.39,relief(id,x,y),terrace(id,x,y)])
+  }
+  meadows.set(id,points)
+  return points
+ }
+ let nightScene=false,quiet=false,detail={}
+ function drawMeadow(ctx,e,focus,t,list){
+  const x0=e.m.rx*W,y0=e.m.ry*H
+  ctx.save();ctx.setTransform(k,0,0,k,0,0)
+  const flowers=e.m.sc==='s09'
+  // Static tufts need no per-frame bridge triangle lookup.
+  const stride=quality?4:1
+  for(let i=0;i<e.grass.length;i+=stride){
+   const [u,v,s,h,rise]=e.grass[i],x=x0+u,y=y0+v
+   const dx=x-cx,dz=(y-cy+h*cr)/sr
+   const a=ox+cos*dx-sin*dz,b=oy+sp*(sin*dx+cos*dz)-cp*(h+rise)
+   if(a<-16||a>wide+16||b<-20||b>high+132)continue
+   const touch=detail.grass!==false&&focus&&!focus.air&&!focus.fly&&Math.abs(x-focus.x)<32&&Math.abs(y-focus.y)<32?1-Math.min(1,Math.hypot(x-focus.x,y-focus.y)/32):0
+   const gust=quiet||detail.wind===false?0:1.8*Math.sin(t*1.65+s)+1.2*Math.sin(t*.9+x*.02)
+   const bend=gust+touch*((x-focus.x)*cos-(y-focus.y)*sin/sr>0?7:-7)
+   ctx.globalAlpha=.76*edgeAlpha(u,v,e.edges)
+   for(let j=-1;j<=1;j++){
+    const h=(j?6:9)*(1-.5*touch),ax=a+j*2
+    ctx.fillStyle=nightScene?(j?'#35564c':'#7a9862'):(j?'#51732d':'#a6bd49')
+    ctx.beginPath();ctx.moveTo(ax-1.4,b);ctx.quadraticCurveTo(ax-1,b-h*.67,ax+bend+j*5,b-h);ctx.lineTo(ax+1.5,b);ctx.fill()
+   }
+   if(quiet||detail.particles===false||i%3!==0)continue
+   if(nightScene&&i%2===0&&(!flowers||i%8===0)){
+    const mx=a+8*Math.sin(s+t),my=b-19+6*Math.cos(s+t*.83)
+    ctx.globalAlpha*=.6+.39*Math.sin(s+t*2)
+    ctx.fillStyle='#ebff7b50';ctx.beginPath();ctx.arc(mx,my,4.5,0,7);ctx.fill()
+    ctx.fillStyle='#ffff9e';ctx.beginPath();ctx.arc(mx,my,1.65,0,7);ctx.fill()
+   }else if(flowers){
+    // Horizontal drift follows the world axes. Height projects with camera pitch.
+    const z=(i%5)*.25,phase=(s+t*(.18+z*.11))%1
+    const drift=phase*26+gust*3,side=6*Math.sin(s+t*1.6)
+    const px=a+cos*drift-sin*side,ground=b+sp*(sin*drift+cos*side)
+    const py=ground-(1-phase)*cp*(68+62*z),size=2.5+z*1.7
+    const opacity=ctx.globalAlpha*Math.sin(Math.PI*phase)
+    const drawPetal=()=>{
+     ctx.save();ctx.setTransform(k,0,0,k,px*k,py*k)
+     ctx.globalAlpha=opacity
+     ctx.rotate(s+t*1.9)
+     ctx.fillStyle=nightScene?'#eda2ca':z>.5?'#ffdcdf':'#fa9da9'
+     ctx.beginPath();ctx.ellipse(0,0,size,size*(.27+.36*Math.abs(Math.cos(t*3+s))),0,0,7);ctx.fill()
+     ctx.restore()
+    }
+    if(quality)drawPetal()
+    else list.push({card:true,x,y,depth:ground,f:drawPetal})
+   }else if(i%9===0){
+    const f=(s+t*.265)%1
+    ctx.globalAlpha*=Math.sin(Math.PI*f)
+    ctx.fillStyle='#c6cf62'
+    ctx.beginPath();ctx.ellipse(a+gust*4+f*24,b-85+85*f,3.4,1.9,s+t*2,0,7);ctx.fill()
+   }
+  }
+  ctx.restore()
+ }
  function visibleCards(ctx,list,focus){
+ const t=clock.value,foot=focus&&detail.fade!==false?project(focus.x,focus.y):null
  for(const e of cache.values()){
   if(!e.group.visible)continue
+  drawMeadow(ctx,e,focus,t,list)
   // The hero is on a second canvas. Punch out only the nearer faces of
   // the landmark, preserving the open space between roots and columns.
   const mesh=e.group.userData.landmark
@@ -1258,7 +1336,8 @@ export function create(canvas){
      const x=e.m.rx*W+u*U,y=e.m.ry*H+v*H/288,[a,b]=project(x,y),h=size*U*factor,w=h*.71
      const f=()=>{
       ctx.save();ctx.setTransform(((du<0)!==(cx0%2===0)?-1:1)*k,0,0,k,a*k,b*k)
-      if(focus){const q=project(focus.x,focus.y);if(Math.abs(q[0]-a)<w*.42&&q[1]<=b&&q[1]>b-h)ctx.globalAlpha=.22}
+      if(foot&&Math.abs(foot[0]-a)<w*.42&&foot[1]<=b&&foot[1]>b-h)ctx.globalAlpha=.22
+      if(!quiet&&detail.wind!==false)ctx.rotate(.016*Math.sin(t*1.55+x*.023)+.009*Math.sin(t*2.5+y*.03))
       ctx.drawImage(focusedCard(bamboo,b),-w*.5,-h*.97,w,h);ctx.restore()
      }
      list.push({card:true,x,y,depth:b,f})
@@ -1279,10 +1358,11 @@ export function create(canvas){
      for(const side of [-1,1]){ctx.moveTo(side*10*U+6*U,0);ctx.ellipse(side*10*U,0,6*U,d.ry*sp*.66,0,0,7)}
     }else ctx.ellipse(0,0,d.rx,d.ry*sp,0,0,7)
     ctx.fill()
-    if(focus){
-     const p=project(focus.x,focus.y)
-     if(p[1]<q[1]&&p[1]>q[1]-h-12&&Math.abs(p[0]-q[0])<w*.5+9)ctx.globalAlpha=.52
+    if(foot){
+     const p=foot
+     if(p[1]<q[1]&&p[1]>q[1]-h-12&&Math.abs(p[0]-q[0])<w*.5+9)ctx.globalAlpha=.37
     }
+    if(!quiet&&detail.wind!==false&&(d.bush||d.name==='茶樹'||d.name==='巨菇'))ctx.rotate(.012*Math.sin(t*1.6+x*.04+y*.007))
     const edge=edgeAlpha(d.x,d.y,e.edges)
     ctx.globalAlpha*=d.name==='巨菇'&&!d.rise?Math.sqrt(edge)*mix(edge,1,skyMix):mix(edge,1,skyMix);ctx.drawImage(focusedCard(d.c,q[1]),u,v,w,h)
     ctx.restore()
@@ -1385,9 +1465,11 @@ export function create(canvas){
    group.add(new T.Mesh(g,material))
   }
   pack(boards,mat,true);pack(sides.filter(s=>s.wood),wood,false);pack(sides.filter(s=>!s.wood),stone,false)
+  const crowns=[]
   for(const [u,v,size] of rooms[id]?.[3]||[]){
    if(id==="s01")continue
-   const h=elevation(u*U,v*U),tree=new T.Sprite(trees[(u+v)%3])
+   const h=elevation(u*U,v*U),tree=new T.Sprite(trees[(u+v)%3].clone())
+   tree.material.transparent=true;tree.material.depthWrite=false;tree.material.alphaTest=.08;crowns.push([tree,u*U,v*U])
    tree.center.set(.5,.04);tree.scale.set(size*U*.81,size*U,1)
    tree.position.set(u*U,h+1,(v*U+cr*h)/sr);group.add(tree)
   }
@@ -1416,7 +1498,7 @@ export function create(canvas){
   }
   const border=fringe.add(group,id,elevation)
   scene.add(group)
-  return {group,border,field,picks,edges,models,byShape:new Map(models.map(o=>[o.userData.source.pts,o])),tex,mat,m,dispose(){scene.remove(group);for(const o of models){const s=o.userData.depthSprite;if(s){s.material.map.dispose();s.material.dispose()}}group.traverse(o=>{if(o.isMesh&&(!id||o!==groundMesh))o.geometry.dispose()});cliffMaterial?.dispose();if(deckMat!==mat){deckMat.map.dispose();deckMat.dispose()}tex.dispose();mat.dispose()}}
+  return {group,border,field,picks,edges,grass:meadow(id,im.cardArt||im,field),crowns,models,byShape:new Map(models.map(o=>[o.userData.source.pts,o])),tex,mat,m,dispose(){scene.remove(group);for(const [tree] of crowns)tree.material.dispose();for(const o of models){const s=o.userData.depthSprite;if(s){s.material.map.dispose();s.material.dispose()}}group.traverse(o=>{if(o.isMesh&&(!id||o!==groundMesh))o.geometry.dispose()});cliffMaterial?.dispose();if(deckMat!==mat){deckMat.map.dispose();deckMat.dispose()}tex.dispose();mat.dispose()}}
  }
  function collisionTop(rx,ry,d){
   const e=cache.get(rx+','+ry)
@@ -1482,7 +1564,8 @@ export function create(canvas){
   skyMix=1-smooth(skyLimit,.72,pitch)
   fringe.view.set(skyMix,angle)
   oy+=high*.125*skyMix*smooth(.5,.85,o.zoom||1)
-  soft=smooth(1,2,o.zoom||1)
+  detail=o.detail||{}
+  soft=detail.blur===false?0:smooth(1,2,o.zoom||1)
   sky.paint(o,angle,pitch,skyMix)
   panorama(angle,skyMix,o.night,cx,cy,soft)
   const filter=o.night?'brightness(.69) saturate(.85) hue-rotate(18deg)':'none'
@@ -1517,10 +1600,22 @@ export function create(canvas){
    }
   for(const [key,e] of cache)if(!e.group.visible&&(tick-e.used>150||cache.size>15)){e.dispose();cache.delete(key)}
   const rate=quality?12:24
+  nightScene=!!o.night;quiet=!!o.reduceMotion
+  clock.sky.value=detail.water===false?-1:cp*(nightScene?.62:1)
   clock.value=Math.floor(performance.now()*.001*rate)/rate
 
-  const key=[last,revision,angle,pitch,cx,cy,scale,ox,oy,soft,o.night,wet?clock.value:0].join('|')
-  if(previous!==key){renderFocus(width,height,soft*(quality?1.8:3.8)*height/o.h,high);previous=key}
+  const wind=quality||quiet||detail.wind===false?0:Math.floor(clock.value*10)/10
+  let treesVisible=false,occlusionChanged=false
+  const feet=o.focus&&detail.fade!==false?project(o.focus.x,o.focus.y):null
+  for(const e of cache.values())if(e.group.visible)for(const [tree,u,v] of e.crowns){
+   treesVisible=true
+   const [a,b]=project(e.m.rx*W+u,e.m.ry*H+v)
+   tree.material.rotation=wind?.015*Math.sin(wind*1.45+u*.08):0
+   const opacity=feet&&Math.abs(feet[0]-a)<tree.scale.x*.4&&feet[1]<b&&feet[1]>b-tree.scale.y?.32:1
+   if(opacity!==tree.material.opacity){tree.material.opacity=opacity;occlusionChanged=true}
+  }
+  const key=[last,revision,angle,pitch,cx,cy,scale,ox,oy,soft,o.night,wet&&detail.water!==false?clock.value:-1,treesVisible?wind:0].join('|')
+  if(occlusionChanged||previous!==key){renderFocus(width,height,soft*(quality?1.8:3.8)*height/o.h,high);previous=key}
   return [cx-mx,cy-my,cx+mx,cy+my]
  }
  return {hideSky(){sky.layer.hidden=true},draw,deckRise,visibleCards,collisionTop,clear,project,inverse,anchor,ground,view,delta,get angle(){return angle},get pitch(){return pitch}}
