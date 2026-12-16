@@ -12,9 +12,11 @@ var CSS='#lxgear{position:fixed;inset:0;z-index:61;overflow:hidden;background:#f
 +'#lxgear .bk{position:absolute;left:14px;top:12px;min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);font:inherit;font-weight:800;font-size:17px;color:#3a2600;cursor:pointer;z-index:3}'
 +'#lxgear .ttl{position:absolute;left:150px;top:14px;font-size:26px;font-weight:900;color:#7a4a08}#lxgear .ttl small{font-size:16px;color:#8a6a30;margin-left:10px}'
 +'#lxgear .L{position:absolute;left:20px;top:70px;width:560px;bottom:16px;border-radius:22px;background:radial-gradient(ellipse at 50% 62%,#fffdf5 0,#ffeccb 60%,#f6d9a4 100%);border:3px solid #e2b45c;box-shadow:inset 0 0 0 4px rgba(255,255,255,.6)}'
-+'#lxgear .hero{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px 0 0 -48px;background-repeat:no-repeat;background-size:384px 288px;transform:scale(2.6);animation:lxgW .8s steps(4) infinite}'
++'#lxgear .portrait{position:absolute;left:158px;right:158px;top:82px;bottom:100px;pointer-events:none;display:flex;align-items:center;justify-content:center}'
++'#lxgear .portrait img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;image-rendering:auto;filter:drop-shadow(0 5px 4px rgba(100,60,12,.18))}'
++'#lxgear .hero{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;background-repeat:no-repeat;background-size:384px 288px;transform:scale(2.6);animation:lxgW .8s steps(4) infinite}'
 +'@keyframes lxgW{from{background-position-x:0}to{background-position-x:-384px}}'
-+'#lxgear .hsh{position:absolute;left:50%;top:44%;width:150px;height:34px;margin:96px 0 0 -75px;border-radius:50%;background:rgba(120,80,20,.22)}'
++'#lxgear .hsh{position:absolute;left:50%;top:50%;width:150px;height:34px;margin:96px 0 0 -75px;border-radius:50%;background:rgba(120,80,20,.22)}'
 +'#lxgear .col{position:absolute;top:22px;display:flex;flex-direction:column;gap:14px}#lxgear .col.a{left:18px}#lxgear .col.b{right:18px}'
 +'#lxgear .slot{width:132px;height:118px;border-radius:16px;border:3px solid #d8c08a;background:#fffaf0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;position:relative;color:#2a2050}'
 +'#lxgear .slot small{font-size:14px;font-weight:800;color:#8a6a30}#lxgear .slot b{font-size:14px;line-height:1.15;max-height:32px;overflow:hidden;text-align:center}#lxgear .slot .em{font-size:15px;color:#b9a67a}'
@@ -191,11 +193,16 @@ function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inR
   var slot=function(s){var g=eq.filter(function(q){return q.slot===s[0]})[0],c=cnt(s[0]);return '<button class="slot'+(sl===s[0]?' on':'')+'" data-sl="'+s[0]+'"'+(g?' style="border-color:'+A.esc(g.color||'#d8c08a')+'"':'')+'><small>'+s[2]+' '+s[1]+'</small>'+(g?A.gearIco(g,44)+'<b>'+A.esc(g.n)+'</b>':'<span class="em">空</span>')+(c?'<i>'+c+'</i>':'')+'</button>'};
   var S=A.EQ_SL,by=function(id){return S.filter(function(s){return s[0]===id})[0]};
   var restore=window.mzScroll(st);st.innerHTML='<button class="bk" data-x="1">← 返回</button><div class="ttl">🛡 裝備<small>'+(i>=0?'探險中：穿脫這一局背包裡的裝備':run?'這位英雄不在這一局的隊伍裡':'決定下次探險穿什麼（資料在個人倉庫）')+'</small></div>'
-   +'<div class="L"><div class="hn">'+A.esc(d.n)+'<small>幻境 Lv.'+A.mzHLv(k)+'</small></div><div class="hsh"></div><div class="hero" style="background-image:url('+A.imU('h_'+k+'_walk')+')"></div>'
+   +'<div class="L"><div class="hn">'+A.esc(d.n)+'<small>幻境 Lv.'+A.mzHLv(k)+'</small></div><div class="portrait"></div>'
    +'<div class="col a">'+['main','head','body'].map(function(x){return slot(by(x))}).join('')+'</div><div class="col b">'+['off','legs','acc'].map(function(x){return slot(by(x))}).join('')+'</div>'
    +'<div class="tre">'+(tr?A.treIco(tr,52)+'<div><b>💎 '+A.esc(tr.n)+' Lv.'+tr.lv+'</b><small>'+A.esc(A.treTxt(tr))+'</small></div>':'<div style="flex:1;text-align:center"><b>💎 至寶</b><small>還沒有帶至寶（在個人倉庫指定）</small></div>')+'</div></div>'
    +'<div class="R"><div class="tabs"><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 屬性</button><button data-t="bag"'+(tab==='bag'?' class="on"':'')+'>🎒 背包</button><button data-t="wh"'+(tab==='wh'?' class="on"':'')+'>🏠 倉庫</button>'+(forgeMode?'<button data-t="gem" class="'+(tab==='gem'?'on':'')+'">💎 鑲嵌</button>':'')+'</div>'
    +'<div class="pane" id="lxgP">'+(tab==='gem'?gemPane(k):tab==='st'?stPane(k):tab==='bag'?bagPane(k):whPane(k))+'</div></div>';
+  var frame=st.querySelector('.portrait'),src=A.heroPic&&A.heroPic(k);
+  function fallback(){frame.innerHTML='<div class="hsh"></div><div class="hero" style="background-image:url('+A.imU('h_'+k+'_walk')+')"></div>'}
+  if(src){
+    var art=D.createElement('img');art.alt=d.n;art.onerror=fallback;frame.appendChild(art);art.src=src;
+  }else fallback();
   restore();st.querySelector('[data-x]').onclick=close;if(tab==='gem')gemBind(st,k);
   [].forEach.call(st.querySelectorAll('.tabs button'),function(b){b.onclick=function(){tab=b.dataset.t;draw()}});
   [].forEach.call(st.querySelectorAll('.slot'),function(b){b.onclick=function(){if(tab==='gem'){const q=eq.find(v=>v.slot===b.dataset.sl);if(A.gemCap(q)){gemSel=q.gid;gemIdx=0;draw();return}}sl=sl===b.dataset.sl?null:b.dataset.sl;if(tab==='st'||tab==='gem')tab=inRun()?'bag':'wh';draw()}});
