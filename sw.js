@@ -122,6 +122,7 @@ function _lxpsBroadcastAll(msg){
 const SHELL_URLS = [
   './',
   './index.html',
+  './minigame/play_tab.js',
   './main.css',
   './adv_quiz_db.js',
   './hero_db.js',

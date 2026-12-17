@@ -3500,6 +3500,7 @@
         if(typeof onSnapshot !== 'function' || typeof _fbDb === 'undefined' || !_fbDb){ resolve('none'); return; }
       }catch(_){ resolve('none'); return; }
       var _cute = (window._artStyle === 'cute');
+      var sameBrowser = window._lxpsSessionIsLocal(prev.sid, uid);
       var _ACK_MS = 4000, _DONE_MS = 12000;
       var _t0 = Date.now(), _sawSaving = false, _fin = false, _unsub = null, _tm = null;
       window._lxpsHandoffInPending = true;
@@ -3512,7 +3513,7 @@
         console.log('🤝 [登入交接 v5.443.0] 新裝置等待結果:' + r + '(' + (Date.now() - _t0) + 'ms)');
         resolve(r);
       };
-      window._lxpsHandoffBanner(_cute ? '🔄 正在把你在另一台的進度搬過來…' : '🔄 正在同步你在另一台裝置的最新進度…');
+      window._lxpsHandoffBanner(sameBrowser ? '🔄 正在同步這台裝置的遊戲進度…' : _cute ? '🔄 正在把你在另一台的進度搬過來…' : '🔄 正在同步你在另一台裝置的最新進度…');
       var _arm = function(ms, tag){ try{ if(_tm) clearTimeout(_tm); }catch(_){} _tm = setTimeout(function(){ _finish(tag); }, ms); };
       _arm(_ACK_MS, 'timeout');
       try{
@@ -3525,7 +3526,7 @@
             if(h.state === 'done'){ _finish(h.ok ? 'done' : 'skip'); return; }
             if(h.state === 'saving' && !_sawSaving){
               _sawSaving = true;
-              window._lxpsHandoffBanner(_cute ? '💾 另一台正在幫你存檔,馬上好…' : '💾 另一台裝置正在儲存最後進度,請稍候…');
+              window._lxpsHandoffBanner(sameBrowser ? '💾 正在確認上次存檔…' : _cute ? '💾 另一台正在幫你存檔,馬上好…' : '💾 另一台裝置正在儲存最後進度,請稍候…');
               _arm(Math.max(1000, _DONE_MS - (Date.now() - _t0)), 'timeout_saving');
             }
           }catch(_){}
@@ -28554,20 +28555,6 @@
             window._lxpsActiveSignInThisPageload = true;
           }
         }catch(_){}
-        /* ★★ v5.525.8 — 第六道放行:同一個瀏覽器裡,小遊戲分頁(創藝工坊/荒島/設計師)此刻正用這個帳號在玩
-             (小遊戲 90 秒內有報到 + 這個帳號 30 分鐘內有人操作,見 _lxpsMgTabLive)。
-           【根因】學生開著創藝工坊,又開一個大對抗分頁(書籤/新分頁)⇒ 沒有交接鑰匙 ⇒ 被當成共用平板殘留帳號 signOut,
-             登出是全瀏覽器共用的 ⇒ 正在畫圖的分頁一起被登出(回報:「不做假登出救回:大對抗故意登出記號」)。
-           【為什麼安全】這個帳號此刻就在同一個瀏覽器的另一個分頁裡登入著、30 分鐘內有人操作;擋下這一頁也擋不住任何人用那一頁,
-             只會把那一頁一起登出。放著沒人碰的分頁(30 分鐘無操作)不算,照樣攔。 */
-        let _mgTabContinue = false;
-        try{
-          if(!_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload
-             && user && user.uid && typeof window._lxpsMgTabProbe === 'function' && await window._lxpsMgTabProbe(user.uid, 1500)){
-            _mgTabContinue = true;
-            _fbDiag('onAuth:同一個瀏覽器的小遊戲分頁正在用這個帳號玩 → 放行(不登出,以免把小遊戲分頁一起登出)', 'info');
-          }
-        }catch(_eMgL){}
         /* ★ v5.600.0(2026-12-07・老師「遊戲已經在另一個分頁打開的視窗常常出現,而且點了在這裡繼續玩也沒有反應」) 第七道放行:這個分頁剛按「▶ 在這裡繼續玩」(2 分鐘內的接手通行證)
            ＋這個帳號 30 分鐘內在這台有人操作(lxps_idle_last)⇒ 就是剛剛在另一個分頁玩的同一位,改在這裡接著玩。
            放著沒人碰的帳號(30 分鐘無操作)不算,照樣攔(共用平板防線不變)。 */
@@ -28578,7 +28565,7 @@
             if(_il && String(_il.uid || '') === String(user.uid) && (Date.now() - (Number(_il.t) || 0)) < 30 * 60 * 1000){ _takeContinue = true; _fbDiag('onAuth:按過「在這裡繼續玩」且這個帳號 30 分鐘內在這台有人操作 → 改在這個分頁繼續', 'info'); }
           }
         }catch(_eTk){}
-        const _isAutoRestore = !_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload && !_mgTabContinue && !_takeContinue;   // ★ v5.175.0（舊:尾端沒有 && !_appHandoff）｜★ v5.379.0 加 && !_sameSessionReload ｜★ v5.525.8 加 && !_mgTabContinue
+        const _isAutoRestore = !_activeThisPage && !_pendingRedirect && !_intentionalReload && !_appHandoff && !_sameSessionReload && !_takeContinue;   // ★ v5.175.0（舊:尾端沒有 && !_appHandoff）｜★ v5.379.0 加 && !_sameSessionReload ｜★ v5.525.8 加
         /* ★★ v5.366.0(2026-11-08・老師「莫名地一直自動登出,無法正常遊玩」)★★
            根因(實際發生):同一台電腦的同一個瀏覽器同時開著兩個遊戲分頁。A 分頁按登入成功後,Firebase 會把登入狀態同步給 B 分頁;
              B 分頁沒有按過登入 ⇒ 被當成「共用平板殘留帳號」⇒ B 執行 signOut ⇒ 登出是全瀏覽器共用的,A 分頁也跟著被登出 ⇒ 再登入又被踢,無限循環。
@@ -28588,6 +28575,25 @@
         // ★ GM 查詢分頁(老師 12-15):網址帶 ?gmtool=1 而且登入的是 GM 白名單帳號(此時 _fbUser 還沒設,直接看這一輪的 user.email)
         let _gmToolAdm = false, _gmToolPass = false;
         try{ _gmToolAdm = !!(user && user.uid && /[?&]gmtool=1(?:&|#|$)/.test(location.search || '') && typeof window._lxpsIsAdminEmail === 'function' && window._lxpsIsAdminEmail(user.email)); }catch(_eGa){}
+        // 舊工坊仍開著也不能把它當成新頁的登入許可。保留 GM 查詢頁例外。
+        if(!_gmToolAdm && window === window.top && user && user.uid){
+          const gate = window.LXPlayTab;
+          if(!gate){ _lxpsShowOtherTabOverlay(user.uid); return; }
+          const peer = () => window._lxpsMgTabProbe(user.uid, 2000);
+          // 舊版工坊沒有 Web Locks，仍須向有報到的分頁確認。
+          if(!gate.owns(user.uid) && window._lxpsMgTabLive(user.uid) && await peer()){
+            if(_lxpsAuthFlowStale(user, '確認工坊分頁')) return;
+            gate.pause();
+            window._lxpsOtherTabOwnsLogin = true;
+            return;
+          }
+          if(_lxpsAuthFlowStale(user, '跨遊戲分頁進入')) return;
+          if(!(await gate.enter(user.uid, 'shared', peer))){
+            window._lxpsOtherTabOwnsLogin = true;
+            return;
+          }
+          if(_lxpsAuthFlowStale(user, '跨遊戲分頁確認')) return;
+        }
         try{
           if(!_isAutoRestore && user && user.uid){ localStorage.setItem('lxps_xtab_signin', JSON.stringify({ uid: user.uid, t: Date.now() })); window._lxpsXtabSelf = { uid: user.uid, t: Date.now() }; }   // ★ v5.369.0 _lxpsXtabSelf:本頁親自登入的記號(分頁互通回應「我還活著」用)
           else if(_isAutoRestore && user && user.uid){
@@ -28622,6 +28628,7 @@
               }
             }catch(_eGt){}
             if(_xtHit){
+              if(window.LXPlayTab) window.LXPlayTab.release();
               _fbDiag('onAuth:同一帳號 2 分鐘內剛在本機另一個分頁登入 → 這個分頁不登出(避免把另一個分頁一起登出),改顯示請關閉分頁', 'warn');
               window._lxpsOtherTabOwnsLogin = true;
               window._lxpsXtabUid = user.uid;
@@ -30740,6 +30747,7 @@
       try { localStorage.removeItem('lxps_last_active_uid'); } catch(_){}
       try { sessionStorage.removeItem('lxps_sess_uid'); } catch(_){}   // ★ v5.379.0 登出就收回「同分頁重載放行」記號
       window._gUserId = null;
+      if(window.LXPlayTab) window.LXPlayTab.release();
       const btnWrap = document.getElementById('google-login-btn-wrap');
       const userInfo = document.getElementById('google-user-info');
       // ★ v5.195.0(老師「左上角恢復帳號登入的按鈕」)— 登出後還原顯示(舊 v5.136.0 裁定「一律隱藏」作廢)。

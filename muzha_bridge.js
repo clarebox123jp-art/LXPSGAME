@@ -108,7 +108,7 @@
         ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:#0d1a12;';
         var fr = document.createElement('iframe'); fr.id = 'mz-frame'; fr.setAttribute('allow', 'autoplay; fullscreen');
         fr.style.cssText = 'border:0;width:100%;height:100%;display:block;';
-        fr.src = 'muzha-test/index.html?from=main&v=T1217d'+(Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
+        fr.src = 'muzha-test/index.html?from=main&v=T1217e'+(Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
         ov.appendChild(fr); document.body.appendChild(ov);
         try{ fr.focus(); }catch(_){}
       };
