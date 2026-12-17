@@ -1440,7 +1440,7 @@ function _clearPendingTimers(reason){
   }
 }
 // ====== GLOBAL CONSTANTS (must be declared before any function that references them) ======
-const BAD_STATUS=['stun','freeze','sleep','para','trap','seal','noatk','nosell','forecast','spddown','hellfire','poison','bleed','noheal_curse','stubbornDebuff','berserk','exhaust','deathmark','booklock','confused','traitSlow','traitWeak','dmgVuln','healReduced','weakened','_cryDebuff','_dreamDebuff','strongTaunt','charm','breakDef','_zeusSpDown','_tenguSpdDown','locked','phoenixFeather','_youyouNightmare','_cuteWeaken','detain','_blkWeak','_blkVuln','_traitSeal','_burstSeal','_confess','imprison','_passiveSeal','lightshadow','breakBlock','taunt','_aquariusMark','reverseDomainCurse'];
+const BAD_STATUS=['atonement','monaRepeat','stun','freeze','sleep','para','trap','seal','noatk','nosell','forecast','spddown','hellfire','poison','bleed','noheal_curse','stubbornDebuff','berserk','exhaust','deathmark','booklock','confused','traitSlow','traitWeak','dmgVuln','healReduced','weakened','_cryDebuff','_dreamDebuff','strongTaunt','charm','breakDef','_zeusSpDown','_tenguSpdDown','locked','phoenixFeather','_youyouNightmare','_cuteWeaken','detain','_blkWeak','_blkVuln','_traitSeal','_burstSeal','_confess','imprison','_passiveSeal','lightshadow','breakBlock','taunt','_aquariusMark','reverseDomainCurse'];
 // ★★ v5.89.0(老師 2026-08-20 裁定甲)— 新增 'taunt'(普通挑釁·「群體挑釁」施加)登錄本表。
 //   稽核發現它是全庫唯一「有完整實作卻沒登錄 BAD_STATUS」的不利狀態:
 //   實作在 startTurn 的行動目標鎖定段(status.find(s=>s.type==='taunt') → 強制只能打 _tauntTarget),
@@ -6208,6 +6208,8 @@ const PET_KNOWLEDGE = {
 
 
 const STATUS_DESCS = {
+  atonement:'贖罪：不能使用造成傷害的行動，仍可治療、輔助或休息。',
+  monaRepeat:'禁重：不能重複自己上一個行動，請換招。',
   jingu:        '緊箍：每次使用技能都會頭痛受到傷害，並有七成以上機率技能失敗（BOSS 機率減半）',   // ★ v5.421.0 緊箍大加強 ｜ v5.295.0 唐三藏 緊箍真言
   yjMark:       '天眼印：被楊戩的天眼鎖定，對方全體對他的攻擊必定命中，哮天犬也會優先咬他',   // ★ v5.295.0 楊戩 天眼神光
   stun:         '暈眩：本回合無法行動',
@@ -6576,7 +6578,7 @@ const BURST_UPGRADE_DEF = {
     [4,'依攻擊980%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)(MAX)'],
   ] },
   ...Object.fromEntries((window._STU7?.heroes||[]).map(h=>[h.name,{rows:[0,1,2,3,4].map(lv=>[
-    lv,h.bu.d.replace(h.bu.fx.healAll || h.bu.fx.markPop ? /(\d+)%/g : /(\d+)%/,(m,p)=>Math.round(+p*(1+lv/10))+'%')+(lv===4?' (MAX)':'')
+    lv,window._STU7.levelText(h.bu.n,h.bu.d,lv)+(lv===4?' (MAX)':'')
   ])}])),
   // ★ v5.541.0 — 台灣部族傳說勇士 6 位爆發升級(每升 1 級 +10% 乘算 _burstMult;附帶狀態與獨特機制次數固定)
   '射日勇士・瓦旦': { rows: [
@@ -16906,7 +16908,7 @@ function renderCard(h){
       <div class="hp-label">HP</div>
       <div class="hp-txt2">${Math.ceil(h.curHp)}${_shieldTotal>0?`<span style="color:#ffd83b;text-shadow:0 0 4px rgba(255,200,40,0.9),0 1px 2px rgba(0,0,0,0.8)">+${Math.ceil(_shieldTotal)}</span>`:''}/<span style="${(()=>{const _ih=(h._initState&&h._initState.hp)||h.hp;return h.hp>_ih?'color:#ff9944':h.hp<_ih?'color:#88aaff':'';})()}">${h.hp}</span></div>
     </div>
-    <div class="card-illus-space"></div>
+    <div class="card-illus-space">${window._CN2X?.markOrbit?.(h)||''}</div>
     <div class="card-bottom">
       ${(()=>{
         // ★ v3.10.7(2026-05-26) — 召喚物 HP 條搬到「攻特速」上方
@@ -17060,12 +17062,12 @@ function renderCard(h){
         const _aa=_statArrow(h.atk,_base_atk,_eq_atk);
         const _sc=_statStyle(h.sp,_base_sp,_eq_sp);
         const _sa=_statArrow(h.sp,_base_sp,_eq_sp);
-        const _dc=_statStyle(h.spd,_base_spd,_eq_spd);
-        const _da=_statArrow(h.spd,_base_spd,_eq_spd);
+        const _dc=_statStyle(_chainSpeed(h),_base_spd,_eq_spd);
+        const _da=_statArrow(_chainSpeed(h),_base_spd,_eq_spd);
         return `<div class="card-mini-stats">
           <span class="cms-atk">攻擊<b style="${_ac}">${h.atk}${_aa?`<span style="font-size:16px;vertical-align:middle">${_aa}</span>`:''}</b></span>
           <span class="cms-sp">特技<b style="${_sc}">${h.sp}${_sa?`<span style="font-size:16px;vertical-align:middle">${_sa}</span>`:''}</b></span>
-          <span class="cms-spd">速度<b style="${_dc}">${h.spd}${_da?`<span style="font-size:16px;vertical-align:middle">${_da}</span>`:''}</b></span>
+          <span class="cms-spd">速度<b style="${_dc}">${_chainSpeed(h)}${_da?`<span style="font-size:16px;vertical-align:middle">${_da}</span>`:''}</b></span>
         </div>`;
       })()}
      ${(()=>{
@@ -17502,7 +17504,7 @@ const _cardStateNames = {
   _inuGuard:'犬守',_relay:'接力',elemBoost:'增幅',trapShield:'天網',taunt:'嘲諷',_ponyMaxHpBuff:'增血',
   _waterFoxBless:'水佑',_scholarBreak:'加速',_pressureAbsorb:'蓄壓',fire_immune:'免火',joker_happy_mask:'快樂',
   magicImmune:'免魔',atkUp:'強攻',spdup:'加速',reverseDomain:'反轉',reverseDomainCurse:'反咒',
-  _animalBurstShield:'獸盾',_buffSeal:'禁益',_bugStack:'故障',_colorBoostMark:'增色',_costHalf:'半耗',
+  atonement:'贖罪',monaRepeat:'禁重',_animalBurstShield:'獸盾',_buffSeal:'禁益',_bugStack:'故障',_colorBoostMark:'增色',_costHalf:'半耗',
   _danceBurstShield:'舞盾',_gunGuardSpd:'疾守',_rogueSwift:'敏捷',_cn2Rescue:'救主',_echoEvade:'迴聲',
   _gmLinkStrong:'強連',_blkWeaponBuff:'鍛武',_blkArmorBuff:'鍛甲',_gearBkWeapon:'鍛武',_gearBkArmor:'鍛甲',
   _gearSpUp:'靈感',_gearDefUp:'增防',_gearSpdUp:'搶跑',_gearCounter:'反擊',_gearCritUp:'銳眼',
@@ -17535,7 +17537,7 @@ function statusName(t, st){
   const m={stun:'暈眩',freeze:'冰凍',sleep:'睡眠',trap:'禁動',para:'麻痺',seal:'封印',noatk:'無力',deathmark:'死亡宣告',nosell:'查封',forecast:'失明',spddown:'遲緩',hellfire:'燃燒',poison:'中毒',noheal_curse:'不治詛咒',stubbornDebuff:'怨念強化',berserk:'狂亂',strongTaunt:'強力挑釁',exhaust:'消耗',confused:'疑惑',traitSlow:'緩速（特質）',traitWeak:'迷戀',traitRage:'怒火（特質）',dmgVuln:'承傷+50%',healReduced:'治療減半',burstReflect:'正義反彈',weakened:'虛弱',comboFatigue:'連招疲勞',_mayin:'魔音',charm:'魅惑',pursuit:'追擊',breakDef:'💣 破防',
   // ★ v3.15.64 — 拘留者 S1「神刃之力」附加狀態:拘留(無法行動,可疊2層)
   detain:'🚨 拘留',
-  jingu:'📿 緊箍', yjMark:'👁 天眼印',   // ★ v5.295.0 唐三藏 緊箍真言 / 楊戩 天眼神光
+  atonement:'贖罪', monaRepeat:'禁重', jingu:'📿 緊箍', yjMark:'👁 天眼印',   // ★ v5.295.0 唐三藏 緊箍真言 / 楊戩 天眼神光
   _cstBloodMark:'🩸 血痕',   // ✨ 命星 ✦ 吸血鬼 s2
   _traitSeal:'🔍 天賦失效', _burstSeal:'🚫 爆發封印', _confess:'⚖️ 認罪',
   imprison:'🔒 禁錮', _passiveSeal:'🎭 被動失效',
@@ -17897,8 +17899,8 @@ function updateUI(){
     const _ilResting = window._iliyaIsResting(a);   // ★ v5.316.0 魔劍姬「調息」:技能/普攻/爆發全部不可用
     const isSealed = hasStatus(a,'seal') || fieldHas('sealall', a.side) || _ilResting;
     // 按鈕 disabled 判斷：已行動 or 能量不足 or 封印 or 被動
-    s1b.disabled = a.acted || s1IsPassive || G.energy.p1<c1 || isSealed;
-    s2b.disabled = a.acted || s2IsPassive || G.energy.p1<c2 || (a.s2.once&&a.s2used) || isSealed;
+    s1b.disabled = a.acted || _monaLocked(a,a.s1.n) || s1IsPassive || G.energy.p1<c1 || isSealed;
+    s2b.disabled = a.acted || _monaLocked(a,a.s2.n) || s2IsPassive || G.energy.p1<c2 || (a.s2.once&&a.s2used) || isSealed;
     // ★ v5.770.0 能量不足時在技能鈕右上角標「能量不足」(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定)
     /* ★ 12-12 技能類型旗(老師 12-12)不能施放的原因全部標出來,可同時多個:seal=被封印 / rest=調息中 / used=本場已用過 / en=能量不足(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定) */
     try{ var _lxWhy = function(pas, once, c){ if(a.acted || pas) return ''; var w = []; if(_ilResting) w.push('rest'); else if(isSealed) w.push('seal'); if(once) w.push('used'); if(G.energy.p1 < c) w.push('en'); return w.join(' '); };
@@ -17967,7 +17969,7 @@ function updateUI(){
         else{ _sealHintEl.style.display = 'none'; }
       }
     }catch(_eSealHint){}
-    document.getElementById('b-atk').disabled = a.acted || hasStatus(a,'noatk') || _ilResting;
+    document.getElementById('b-atk').disabled = a.acted || _monaLocked(a,'普通攻擊') || hasStatus(a,'noatk') || _ilResting;
     try{ document.getElementById('b-atk').setAttribute('data-lx-why', a.acted ? '' : (_ilResting ? 'rest' : (hasStatus(a,'noatk') ? 'noatk' : ''))); }catch(_){}   /* ★ 12-12 技能類型旗 普攻被封也標出原因 */
     // ★ v3.14.25 — 普攻按鈕圖示改成英雄「目前攜帶的元素屬性」圖示,讓玩家知道普攻是什麼屬性傷害
     try{
@@ -17993,7 +17995,12 @@ function updateUI(){
     }
     // rest is ALWAYS available when it's your turn (safety escape)
     const bRest=document.getElementById('b-rest');
-    if(bRest) bRest.disabled = a.acted;
+    if(bRest){
+      const skip=_monaLocked(a,'休息') && s1b.disabled && s2b.disabled && document.getElementById('b-atk').disabled;
+      bRest.disabled = a.acted || (_monaLocked(a,'休息') && !skip);
+      if(skip && !bRest.dataset.monaLabel){ bRest.dataset.monaLabel=bRest.innerHTML; bRest.textContent='略過行動'; }
+      else if(!skip && bRest.dataset.monaLabel){ bRest.innerHTML=bRest.dataset.monaLabel; delete bRest.dataset.monaLabel; }
+    }
     // 被動按鈕顯示「條件觸發」提示
     if(s1IsPassive) s1b.innerHTML=`<b style="font-size:20px;white-space:normal;line-height:1.3;display:block">⚙ ${a.s1.n} 🔷${c1} <span class="csk-detail-btn-lg" data-skname="${a.s1.n}" data-skmeta="${'🔷'+c1+' [被動]'}" data-skdesc="${(a.s1.fd||a.s1.d||'').replace(/"/g,'&quot;')}"${(window._lxpsCstAttr?window._lxpsCstAttr(a,'s1',a.s1.n):'')} onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span></b><span style="color:#ff9900;font-size:22px;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s1.d||''}</span>`;
     if(s2IsPassive) s2b.innerHTML=`<b style="font-size:20px;white-space:normal;line-height:1.3;display:block">⚙ ${a.s2.n} 🔷${c2} <span class="csk-detail-btn-lg" data-skname="${a.s2.n}" data-skmeta="${'🔷'+c2+' [被動]'}" data-skdesc="${(a.s2.fd||a.s2.d||'').replace(/"/g,'&quot;')}"${(window._lxpsCstAttr?window._lxpsCstAttr(a,'s2',a.s2.n):'')} onclick="event.stopPropagation();showSkillDetailPopup(this)" style="border-radius:50%;width:30px;height:30px;line-height:30px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px">?</span></b><span style="color:#ff9900;font-size:22px;display:block;margin-top:3px;line-height:1.4;white-space:normal">${a.s2.d||''}</span>`;
@@ -19021,6 +19028,7 @@ window._burstMaxFor = function(h){
   return 2;
 };
 function _canBurst(h){
+  if(_monaBurstLocked(h)) return false;
   // ★ v5.53.0 — BOSS 尊嚴鎖血反擊(_lifelineForcedBurst·老師裁定):免疫「爆發封印」且不需能量
   //   (旗標僅由 _scheduleBossLifelineCounter 設置·execBurst 同步段消費後即清除;憤怒/能量爆發不適用維持原機制)
   const _lfForced = !!(h && h._lifelineForcedBurst);
@@ -19726,6 +19734,7 @@ function _asoCheckTenacity(h){
   }catch(_eTn){ console.warn('[阿蘇火山龍王 頑強] 失敗', _eTn); return false; }
 }
 function _clairAddShield(target, amt, actor){
+  if(target?.buffs?.some(b=>b.type==='_buffSeal')) return;
   if(!target || !(amt > 0)) return;
   try{
     if(!Array.isArray(target.buffs)) target.buffs = [];
@@ -20111,6 +20120,7 @@ function _clairClearAllBad(target){
 }
 
 function execBurst(side, pos, expectedName){
+  if(_monaBurstLocked(G?.[side]?.[pos])) return;
   // ★★ v5.80.0(老師裁定⑤)— 出血「自己行動」觸發點:普攻/技能/爆發各觸發 1 次(每回合上限 2·同一次行動只計 1)
   try{ const _bh=(G&&G[side])?G[side][pos]:null; window._bleedTryProc(_bh, 'act'); }catch(_eBldB){}
   try{ const _bhMy=(G&&G[side])?G[side][pos]:null; if(_bhMy && _bhMy._muyunHoldTurnUntil) _bhMy._muyunHoldTurnUntil = 0; }catch(_eMyClr){}   // 🔧 v5.258.0 舊 bug(審查 M1):自己發動的爆發一定要推進回合 ⇒ 清掉浮雲入夢/極限菇殘留的「不推進」旗標
@@ -21573,6 +21583,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
   try{ window._burstWatch = { h: h, intr: _interrupted, at: Date.now(), idle: 0, hp: -1 }; h._burstForceFinished = false; }catch(_){}   // ★ v5.305.0 爆發看門狗登記
   const burstName = bd.n; // ★ 修正：burstName 從爆發資料取得
   // ★ v3.15.72 — 偵探 S1「察覺蛛絲馬跡」:記錄施術者本次爆發名,供下次禁連招(AI 爆發決策處)比對。
+  _monaRecord(h,bd.n);
   try{ h._lastActionName = bd.n; }catch(_){}
   // ★ v1.0.20260424.1063 — 設定 _curSkillName 讓 doDmg 能正確套用 SKILL_FORCE_ELEMENT
   //   爆發技內部呼叫 doDmg 多半是 isSkill:true,需要這個值才能找對技能屬性
@@ -22912,7 +22923,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       const _skfsMult = 8.0 + _burstLv * 0.6;  // Lv0=800%, Lv4=1040%
       const _cstTmDealt = doDmg(t,Math.floor(spv*_skfsMult*_burstMult),{actor:h,isSkill:true,ignoreBuffs:true,ignoreEvasion:true,noHidden:true});
       try{ if(h.name==='時空法師' && !wasDead) window._cstTmEchoRec(h, t, _cstTmDealt); }catch(_eCstTmB2r){}   // ✨ 命星 時空法師 b2:記錄實際傷害,2 回合後回放 50%
-      if(!wasDead && t.curHp<=0){ t._burstNoRevive=3+_lv5Extra; bannerFX(t,'無法復活！','#cc44ff',1000); }
+      if(!wasDead && t.curHp<=0){ delete t._voidSeal; t._burstNoRevive=3+_lv5Extra; bannerFX(t,'無法復活！','#cc44ff',1000); }
       // ✨ 命星 時空法師 b1:未擊倒目標 ⇒ 行動條擊退至最後(spddown,同大天狗疾風團扇擊作法);對 BOSS 改擊退 50%
       try{
         if(h.name==='時空法師' && window._cstHasN(h,'b1','時空法師') && t.curHp>0){
@@ -26019,7 +26030,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
     if(!G[opp].some(x => x && x.curHp > 0)){ _burstFinish(h, _interrupted); return; }
     try{ log(`💥 [${h.name}] 極限爆發「${burstName}」!`); }catch(_){}
     try{ flashScreen('rgba(255,200,120,0.25)', 600); }catch(_){}
-    try{ const _cn2BM = window._CN2.skillMap[burstName]; window._cn2RunFx(h, (_cn2BM.hero && typeof window._cn2FxCst === 'function') ? window._cn2FxCst(h, 'bu', _cn2BM.fx) : _cn2BM.fx, side, { mult:_burstMult, isBurst:true, label:burstName, pref:(side === 'p1' && typeof _pickAutoBurstTarget === 'function') ? _pickAutoBurstTarget(G[opp].filter(x => x && x.curHp > 0)) : null }); }
+    try{ const _cn2BM = window._CN2.skillMap[burstName]; window._cn2RunFx(h, (_cn2BM.hero && typeof window._cn2FxCst === 'function') ? window._cn2FxCst(h, 'bu', _cn2BM.fx) : _cn2BM.fx, side, { mult:_burstMult, sevenLv:_burstLv, isBurst:true, label:burstName, pref:(side === 'p1' && typeof _pickAutoBurstTarget === 'function') ? _pickAutoBurstTarget(G[opp].filter(x => x && x.curHp > 0)) : null }); }
     catch(_eCn2Bu){ console.warn('[v5.293.0 CN2 BOSS 爆發]', _eCn2Bu); }
     _pSetTimeout(() => { try{ updateUI(); }catch(_){} _burstFinish(h, _interrupted); }, 700);
     return;
@@ -30484,7 +30495,8 @@ function _cstS2Hp(x){ return (x && x.hp > 0) ? (x.curHp / x.hp) : 1; }
 function _cstS2Low(side, excl){ var L = _cstS1Alive(side).filter(function(x){ return x !== excl; }); return L.length ? L.slice().sort(function(x, y){ return _cstS2Hp(x) - _cstS2Hp(y); })[0] : null; }
 function _cstS2High(list){ return (list && list.length) ? list.slice().sort(function(x, y){ return _cstS2Hp(y) - _cstS2Hp(x); })[0] : null; }
 function _cstS2Sp(h, pct){ try{ return Math.max(1, Math.floor(window._lxpsSpv(h) * pct)); }catch(_){ return 1; } }
-function _cstS2Shield(h, amt, tag, dur){   // 命星護盾(type:'shield' 帶數值):同 tag 取大值覆蓋;回傳實際給的量(0 = 原本的比較大)
+function _cstS2Shield(h, amt, tag, dur){
+  if(h?.buffs?.some(b=>b.type==='_buffSeal')) return 0;   // 命星護盾(type:'shield' 帶數值):同 tag 取大值覆蓋;回傳實際給的量(0 = 原本的比較大)
   try{
     amt = Math.floor(amt || 0);
     if(!h || !(amt > 0)) return 0;
@@ -44400,7 +44412,12 @@ function doRevive(target, pct=0.5, full=false, opts={}){
   // ★ v5.359.0(老師「所有的復活、回復手段都要有同樣的提示」)— 三種「無法復活」一律在目標頭上顯示「💔 復活失敗:原因」(_lxpsFailFX)
   if(target._inuRetired){ log(`🐕 [${target.name}] 在休息中，無法被復活！`); try{ _lxpsFailFX(target, 'revive', '正在休息'); }catch(_){} return false; }
   // 時空法師爆發：無法被復活
-  if(target._burstNoRevive>0 && !_fTR){ log(`⏳ [${target.name}] 時間壓縮：無法被復活！`); try{ _lxpsFailFX(target, 'revive', '時間壓縮中'); }catch(_){} return false; }
+  if(target._burstNoRevive>0 && !_fTR){
+    const reason=target._voidSeal?'死亡虛空':'時間壓縮';
+    log('⏳ ['+target.name+'] '+reason+'：無法被復活！');
+    try{ _lxpsFailFX(target,'revive',reason); }catch(_){}
+    return false;
+  }
   // ★ v4.5.0 Phase C — 阿努比斯胡狼「冥界審判」:目標禁止復活 2 回合(獨立旗標,與禁療分開)
   if(target._petNoRevive>0 && !_fTR){ try{ log(`⚰️ [${target.name}] 冥界審判:無法被復活!`); }catch(_){} try{ _lxpsFailFX(target, 'revive', '冥界審判中'); }catch(_){} return false; }
   try{ if(!_fTR && typeof G !== 'undefined' && G && G._cstMyHalf && window._cstMyB2NoRev(target)) return false; }catch(_eCstMyB2r){}   // ✨ v5.272.0 命星 沐雲雪 b2:雙虹喚發的爆發不附帶復活
@@ -45208,8 +45225,75 @@ function closeDice(){document.getElementById('dice-overlay').style.display='none
 // ====== 行動確認系統 ======
 let _pendingActionType = null;
 
+// 墨娜只記已執行的行動，取消選招不計。分開記錄每位角色，避免共用偵探的 AI 判斷。
+function _monaRecord(h,key){
+  if(!h || !key) return;
+  h._monaAction={serial:(G._monaSerial=(G._monaSerial||0)+1),battle:_cstBidD(),key,seq:G._actSeq||0};
+}
+function _chainSpeed(h){
+  const marks=h?._cn2xMk;
+  const n=marks?.m?.chain?.n;
+  if(!n || marks.bid!==_cstBidD() || !(h.spd>0)) return h.spd;
+  return Math.max(1,Math.floor(h.spd*(100-30*Math.min(3,n))/100));
+}
+function _atonementBlocks(h,key,action){
+  if(!key || !h?.status?.some(s=>s.type==='atonement') || key==='休息') return false;
+  if(key==='普通攻擊') return true;
+  const sk=action || [h.s1,h.s2,typeof BURST_DB!=='undefined' && BURST_DB[h.name]].find(x=>x && x.n===key);
+  if(sk?.type==='atk' || sk?.dmg>0) return true;
+  const fx=sk?.fx || window._CN2?.skillMap?.[key]?.fx;
+  if(fx?.dmg || fx?.markPop || fx?.foe?.some(x=>['poison','hellfire','bleed','deathmark'].includes(x.st))) return true;
+  if(fx?.seven) return false;
+  const text=(sk?.d||'')+' '+(sk?.fd||'');
+  const kind=window._LX_SKTY_FIX?.[key];
+  return !!(kind ? kind.includes('攻') : window._lxSkTyAll?.(text).includes('攻') || /中毒|燃燒|流血|死亡宣告|扣除敵方生命/.test(text));
+}
+function _monaLocked(h,key,action){
+  if(_atonementBlocks(h,key,action)) return true;
+  return !!(h && key && h.status?.some(s=>s.type==='monaRepeat') &&
+    h._monaAction?.battle===_cstBidD() && h._monaAction.key===key);
+}
+function _monaReject(h,key,action){
+  if(_atonementBlocks(h,key,action)){
+    log('⛓️ 贖罪：['+h.name+'] 不能使用傷害行動，請改用輔助或休息。');
+    try{ bannerFX(h,'贖罪・不能傷敵','#ce9dff',850); }catch(_){}
+    return true;
+  }
+  if(!_monaLocked(h,key,action)) return false;
+  log('🔮 詛咒之眼：['+h.name+'] 不能連續使用「'+key+'」，請換個行動。');
+  try{ bannerFX(h,'禁重・請換招','#ce9dff',850); }catch(_){}
+  return true;
+}
+function _monaChoice(h,type){
+  return type==='atk'?'普通攻擊':type==='rest'?'休息':h[type]?.n;
+}
+function _monaBurstLocked(h){
+  return !!(h && !h._lifelineForcedBurst && typeof BURST_DB!=='undefined' && _monaLocked(h,BURST_DB[h.name]?.n));
+}
+// 以一次施放為單位，同招下一次施放才消耗預言，免疫該次所有段數。
+function _monaForecast(s,actor,opts,cast,round,percent){
+  const action=actor._monaAction, seq=G._actSeq||0;
+  const current=action?.battle===_cstBidD() && action.seq===seq ? action : null;
+  const key=cast?.label || opts.skillLabel || current?.key || (opts.isSkill && window._curSkillName) || '普通攻擊';
+  const token=cast?.monaCast || current?.serial || actor.side+':'+actor.pos;
+  if(s.predictionCast!==token || s.predictionSeq!==seq || s.predictionRound!==round || s.predictionKey!==key){
+    s.predictionCast=token; s.predictionSeq=seq; s.predictionRound=round; s.predictionKey=key;
+    const pending=s.predictedMoves || (s.predictedMoves=[]);
+    const i=pending.indexOf(key);
+    s.predictionImmune=i>=0;
+    if(i>=0) pending.splice(i,1);
+    else if(s.foreseen!==round){
+      s.foreseen=round;
+      pending.push(key);
+      return 1-percent/100;
+    }
+  }
+  return s.predictionImmune?0:1;
+}
 function requestAction(type, btnEl){
   const a=G.activeChar; if(!a||a.acted) return;
+  const monaSkip=type==='rest' && _monaLocked(a,'休息') && !!document.getElementById('b-rest')?.dataset.monaLabel;
+  if(!monaSkip && _monaReject(a,_monaChoice(a,type))) return;
   // ★ v5.316.0 — 魔劍姬「調息」:只能休息或使用物品
   if((type==='atk'||type==='s1'||type==='s2') && window._iliyaIsResting(a)){ log(`🧘 [${a.name}] 調息中,只能休息或使用物品!`); try{ bannerFX(a,'🧘 調息中','#9b8cff',800); }catch(_){} return; }
   // ★ v3.15.39 — 連發防護:上一個行動還在執行(動畫/結算未完)→ 忽略本次點擊(8 秒逾時保險)
@@ -45260,7 +45344,7 @@ function requestAction(type, btnEl){
   // 取得按鈕名稱
   let actionName = '此行動';
   if(type==='atk') actionName='普通攻擊';
-  else if(type==='rest') actionName='休息';
+  else if(type==='rest') actionName=monaSkip?'略過行動':'休息';
   else if(type==='s1') actionName=a.s1.n;
   else if(type==='s2') actionName=a.s2.n;
 
@@ -45327,6 +45411,7 @@ function confirmAction(){
 
 function selMove(type){
   const a=G.activeChar; if(!a||a.acted) return;
+  if(_monaReject(a,_monaChoice(a,type))) return;
   // ★ v5.316.0 — 魔劍姬「調息」:只能休息或使用物品(selMove 只處理普攻/技能,一律擋)
   if(window._iliyaIsResting(a)){ log(`🧘 [${a.name}] 調息中,只能休息或使用物品!`); try{ bannerFX(a,'🧘 調息中','#9b8cff',800); }catch(_){} return; }
   try{ window._cstPgS1NewAct(a); }catch(_){}   // 🔧 v5.259.0 審查 M2:再行動(同一 _actSeq)開始新行動 ⇒ 解除上一發技能一的窗口
@@ -45508,6 +45593,7 @@ function execAtk(actor, target, dmg, opts={}){
   //   失明 50% MISS / 強力失明 70% MISS。MISS 時不打傷害、不觸發攻擊類天賦
   //   普攻本來就不耗能量,所以直接 return 就好,呼叫者(execSkill / requestAction)會跑 endAction
   //   _isStrongTaunt 強制挑釁也不繞過(被失明本來就應該打不準)
+  if(!opts?._dribble2nd && !opts?._vkBerserkSecond) _monaRecord(actor,'普通攻擊');
   if(_checkBlindMiss(actor, 'attack')){
     return;
   }
@@ -48213,6 +48299,7 @@ window._ZS12 = (function(){
 //   放在 doDmg 的 _critChance 計算式旁(見下方 _sagittariusCritBonus 變數宣告處)。
 
 function execSkill(a, sk, cost, stype){
+  if(sk && !sk.p && _monaReject(a,sk.n,sk)){ clearSel(); updateUI(); return; }
   try{ if(window._SR7) window._SR7.markSkill(a, sk); }catch(_eSr7Mk){}   // ★ v5.376.0 七職人 雙人合聲:標記「正在用技能」
   try{ if(a) a._fmArm = !!(sk && !sk.p); }catch(_eFmNc){}   // ★ v5.282.0 英魂陣型(審查 M3):這裡只「預約」;玩家能量在 endAction 才扣,那時才算用掉「每回合第一次技能 −1」(取消選目標不算)
   // ★★ v5.80.0(老師裁定⑤)— 出血「自己行動」觸發點:普攻/技能/爆發各觸發 1 次(每回合上限 2·同一次行動只計 1)
@@ -48275,6 +48362,7 @@ function execSkill(a, sk, cost, stype){
   try{ if(sk && !sk.p && a && a._soulSwapOrigS1 !== undefined) window._cstFxB2Note(a, sk, false); }catch(_eCstFxB2p){}   // ✨ v5.267.0 命星 幽魂暗狐 b2:換魂中施放對手技能 ⇒ 先武裝,endAction 才計次
   try{ if(sk && !sk.p && cost > 0 && a && Array.isArray(a.status) && a.status.some(function(_s){ return _s && _s._cstLbS2By; })) window._cstLbS2Note(a, sk, false); }catch(_eCstLbS2p){}   // ✨ v5.268.0 命星 天秤星神 s2 秩序稅收:先武裝,endAction 才確認
   const _isCleanseSk = !!(sk && typeof _CLEANSE_SKILLS !== 'undefined' && _CLEANSE_SKILLS.has(sk.n));
+  if(sk && !sk.p) _monaRecord(a,sk.n);
   if(sk && !sk.p && !_isCleanseSk && _checkBlindMiss(a, 'skill')){
     endAction(a, cost);
     return;
@@ -49527,8 +49615,11 @@ function execSkill(a, sk, cost, stype){
     const _h2Opp = a.side==='p1' ? 'p2' : 'p1';
     const _h2Need = _h2Fx.dmg ? (_h2Fx.dmg.t === 'one') : !!(_h2Fx.foe && _h2Fx.foe.length);
     const _h2Run = function(t){
-      try{ window._cn2RunFx(a, _h2Fx, a.side, { mult:1, label:n, pref:t || null }); }catch(_eH2p){ console.warn('[v5.293.0 新SSR ' + n + ']', _eH2p); }
-      updateUI(); endAction(a, cost);
+      let refund=0;
+      try{ const lv=_h2Fx.seven && typeof _activeSkLv==='number'?_activeSkLv:0;
+        const apply=()=>window._cn2RunFx(a, _h2Fx, a.side, { mult:1+lv*0.05, sevenLv:lv, label:n, pref:t || null });
+        if(_h2Fx.seven) _cstUrNoLv(apply); else apply(); refund=_h2Fx.refundEnergy||0; }catch(_eH2p){ console.warn('[v5.293.0 新SSR ' + n + ']', _eH2p); }
+      updateUI(); endAction(a, cost, false, refund);
     };
     if(_h2Fx.dmg && !G[_h2Opp].some(h=>h && h.curHp>0)){ endAction(a, cost); return; }
     if(_h2Need) setPending('enemy', t => _h2Run(t));
@@ -56922,7 +57013,14 @@ window._cstAlchFreeCheck = function(a, cost){
     return true;
   }catch(_eCstAlFree){ return false; }
 };
-function endAction(a, cost, noFinish=false){
+function _refundSkillEnergy(side,amount){
+  if(!amount || !G.energy || typeof G.energy[side]!=='number') return;
+  const before=G.energy[side];
+  if(before>=10) return;
+  G.energy[side]=Math.min(10,before+amount);
+  log('🔥 魔火吸燃：恢復'+(G.energy[side]-before)+'點能量。');
+}
+function endAction(a, cost, noFinish=false, refundEnergy=0){
   try{ if(window._SR7) window._SR7.endMark(a); }catch(_eSr7Em){}   // ★ v5.376.0 七職人 雙人合聲:行動結束 1.2 秒後不再跟唱
   // ★ v3.15.39 — 行動完成即解除連發鎖,讓下一個行動可正常開始
   try{ window._pActBusy = false; }catch(_){}
@@ -57123,6 +57221,7 @@ function endAction(a, cost, noFinish=false){
   else if(_cstFanT1 && cost>0 && !hasStatus(a,'confused')){ try{ a._cstSaveMiss = (a._cstSaveMiss||0) + 1; }catch(_eCstFanT1c){} }
   try{ if(cost>0 && !noFinish && typeof window._cstAlchFreeCheck==='function' && window._cstAlchFreeCheck(a, cost)) cost = 0; }catch(_eCstAlFreeP){}   /* noFinish=被動道具複製/戰場交易等非主動技能,不吃免費次數 */   // ✨ 命星 煉金術師 b1:守恆期間技能免能量(最多 2 次)
   G.energy[a.side]=Math.max(0,G.energy[a.side]-cost);
+  if(refundEnergy) _refundSkillEnergy(a.side,refundEnergy);
   try{ if(window._SR7 && !noFinish) window._SR7.afterAct(a); }catch(_eSr7Aa){}   // ★ v5.384.0 七職人 點心師傅天賦:每個友方行動結束後我方能量 +1(扣完本次能量之後才加)
   // ★ v3.12.4(2026-05-30) — 劍士「技能造成傷害」路徑的再行動 hook
   //   doDmg 內已設 _kenshiReActPending 旗標(line ~30095),這裡接手執行再行動
@@ -57599,6 +57698,7 @@ function showAlchemistPrompt(it, actor, onConfirm, onSkip){
 
 function prepItemUse(){
   const a=G.activeChar; const it=G.selItem;
+  if(it && _monaReject(a,it.n,it)){ clearSel(); return; }
   if(!a||!it||a.acted) return;
   // 能量寶石只能賣出，不可直接使用
   if(it.type==='energy'){ log('⚠ 能量寶石只能販賣，無法直接使用。'); clearSel(); return; }
@@ -57713,6 +57813,7 @@ function _cstAlchRefund(h){
   }catch(_eCstRef){}
 }
 function _alchResult(it, a, useAlch){
+  _monaRecord(a,it?.n);
   if(it && it._cstNoKeep){ removeItem(it); renderItems(); return; }   // ✨ v5.270.0 命星 ⚙ 賢者碎片:無法保留/複製,用後必定消耗(只有命星產生的卡有這個欄位)
   const _actor = G.activeChar || a;
   // 守恆狀態：100%保留
@@ -57741,6 +57842,7 @@ function _alchResult(it, a, useAlch){
 }
 
 function doUseItemOn(it,a,t){
+  _monaRecord(a,it?.n);
   // ★ v3.7.5 — 失明強化:物品 MISS 判定(老師需求 10)
   //   失明 50% MISS / 強力失明 70% MISS。MISS 時:仍消耗物品(removeItem)、
   //   仍結束回合(a.acted=true; endAction(a,0)),但不執行物品效果(不呼叫 applyItemOnTarget)
@@ -59507,6 +59609,7 @@ function _cstShTmpTick(h){
   }catch(_eCstShTick){}
 }
 function _cstBAddShield(h, amt, dur){
+  if(h?.buffs?.some(b=>b.type==='_buffSeal')) return 0;
   try{
     if(!h || h.curHp <= 0 || !(amt > 0)) return 0;
     if(!Array.isArray(h.buffs)) h.buffs = [];
@@ -60270,7 +60373,7 @@ function startTurn(){
   const _cstLbSpdAdj = h => { try{ if(!h || h.name !== '呂布' || !(h.curHp > 0) || !(h.hp > 0) || h.curHp >= h.hp * 0.30 || !window._cstHasN(h,'t1','呂布')) return 0; if(typeof G !== 'undefined' && G && h._cstLbSpdR !== G.round){ h._cstLbSpdR = G.round; log('✨ [' + h.name + '] 命星:飛將絕境!HP 低於 30%,速度 +20%!'); } return (fieldHas('reverse') ? -1 : 1) * Math.floor(Math.abs(h.spd) * 0.20); }catch(_eCstLbSpd){ return 0; } };
   const _fmSpdAdj = h => { try{ return (typeof G !== 'undefined' && G && G._fm && window._fmSpd) ? ((fieldHas('reverse') ? -1 : 1) * window._fmSpd(h)) : 0; }catch(_eFmSpd){ return 0; } };   // ★ v5.282.0 英魂陣型 速度 +X% / 第一回合全隊先手(沒有陣型時恆 0)
   const _cstHasteAdj = h => _cstHasteAdj0(h) + _cstLbSpdAdj(h) + window._cstS2SpdAdj(h) + _fmSpdAdj(h);   // ✨ v5.265.0 命星 救醫馬 t2 速度 +5(只認命星標記;沒有 ⇒ 0)
-  const _effSpd = h => hasStatus(h,'spddown') ? -9999 : (h.spd + ((h && h._treasureEff && h._treasureEff.spdRampPerRound) ? Math.floor(h.spd * Math.min(30, ((typeof G!=='undefined' && G.round) ? G.round : 1) * h._treasureEff.spdRampPerRound) / 100) : 0) - ((h && h._cstPush) ? ((fieldHas('reverse') ? -1 : 1) * Math.floor(Math.abs(h.spd) * h._cstPush)) : 0) + _cstHasteAdj(h));
+  const _effSpd = h => hasStatus(h,'spddown') ? -9999 : (_chainSpeed(h) + ((h && h._treasureEff && h._treasureEff.spdRampPerRound) ? Math.floor(h.spd * Math.min(30, ((typeof G!=='undefined' && G.round) ? G.round : 1) * h._treasureEff.spdRampPerRound) / 100) : 0) - ((h && h._cstPush) ? ((fieldHas('reverse') ? -1 : 1) * Math.floor(Math.abs(h.spd) * h._cstPush)) : 0) + _cstHasteAdj(h));
   const sortFn = fieldHas('reverse')
     ? (a,b)=>_effSpd(a)-_effSpd(b)
     : (a,b)=>_effSpd(b)-_effSpd(a);
@@ -62718,7 +62821,7 @@ G.p1.concat(G.p2).forEach(h=>{
     if(h._pushBackSpd!==undefined){ h.spd=h._pushBackSpd; delete h._pushBackSpd; }
     h.acted=false; h._guardUsedThisRound=false; h._immovableUsedThisTurn=false; h._windSelfHealUsed=false; h._spaceFruitUsedThisTurn=false; h._softCloudRoundUsed=0;  // ★ v3.13.65 風術士自癒每回合重置;★ v3.15.64 拘留者空間果實每回合重置;★ v3.16.41 沐雲雪軟軟的雲每回合重置
     // 時空法師爆發：無法復活計時
-    if(h._burstNoRevive>0){ h._burstNoRevive--; }
+    if(h._burstNoRevive>0){ h._burstNoRevive--; if(!h._burstNoRevive) delete h._voidSeal; }
     // ════════════════════════════════════════════════════════════════
     // ★ v4.5.0 Phase C — 寵物極限爆發 startTurn 收尾(在 tickStatus 之前跑,讓持續回血/能量以本回合仍有效的 buff 為準)
     //   ① 翠鳥「翠影急襲」下回合保證先手:上回合暫拉滿的速度先還原,再依旗標本回合拉滿
@@ -63404,6 +63507,7 @@ function _aiConsumeUsedItem(a, it){
 }
 // 🔧 v5.262.0 舊 bug:AI 用物品沒有失明 MISS ⇒ 對齊玩家 doUseItemOn:失明 50%/強力失明 75% MISS ⇒ 卡片照樣消耗、不執行效果、不扣能量,直接結束行動(比照 AI 用完物品的收尾,不會卡住)
 function _aiItemBlindMiss(a, it){
+  _monaRecord(a,it?.n);
   if(!a || !it || typeof _checkBlindMiss!=='function' || !_checkBlindMiss(a,'item')) return false;
   _aiRemoveInv(a.side, it.uid);
   try{ if(a.side==='p1' && typeof renderItems==='function') renderItems(); }catch(_){}
@@ -63836,6 +63940,8 @@ function _realAiAct(a){
       try{ console.log('[WB-AI v5.445.0] 元素護盾回合 ⇒ ' + a.name + ' 普攻破盾'); }catch(_){}
     }
   }catch(_eWbShAtk){}
+  if(_monaLocked(a,a.s1?.n)) _abAllowS1=false;
+  if(_monaLocked(a,a.s2?.n)) _abAllowS2=false;
   // ★ v1.0.20260428.4010 — [診斷] _realAiAct 進入
   try{
     // ★ v1.0.20260513.6440 — 擴充:不再限 taiwan,所有冒險模式都印
@@ -64194,7 +64300,8 @@ function _realAiAct(a){
     }
   }catch(_eCstShB2){}
   const _canUseItems = !hasStatus(a,'nosell') && !fieldHas('noshop', a.side);
-  const inv = _canUseItems ? ((a.side==='p2'?G.inv2:G.inv)||[]) : [];
+  const _aiBag = _canUseItems ? ((a.side==='p2'?G.inv2:G.inv)||[]) : [];
+  const inv = (hasStatus(a,'monaRepeat') || hasStatus(a,'atonement')) ? _aiBag.filter(it=>it && !_monaLocked(a,it.n,it)) : _aiBag;
   const canSeal = fieldHas('sealall', a.side)||hasStatus(a,'seal');
   const s1cost = skillCost(a.s1,a), s2cost = skillCost(a.s2,a);
   const canS1 = G.energy[a.side]>=s1cost && !canSeal && !a.s1.p;
@@ -64505,6 +64612,7 @@ function _realAiAct(a){
       const noEquipAllies=allies.filter(h=>!h.equip);
       const target=(noEquipAllies.length?noEquipAllies.sort((x,y)=>x.curHp-y.curHp)[0]:allies.sort((x,y)=>x.curHp-y.curHp)[0])||a;
       if(target.equip){ const old=CARRY_PET_DB.find(e=>e.n===target.equip.n); if(old&&old.onRemove)old.onRemove(target); }
+      _monaRecord(a,equipItem.n);
       target.equip={n:equipItem.n};
       if(eq.onEquip)eq.onEquip(target);
       log('['+a.name+'] AI攜帶 ['+equipItem.n+'] → ['+target.name+']！');
@@ -64688,7 +64796,7 @@ function _realAiAct(a){
       }catch(_eAtkTrait){ _aiUsesNormalAtk = true; }
     }
   }
-  if(!hasStatus(a,'noatk') && _aiUsesNormalAtk){
+  if(!hasStatus(a,'noatk') && _aiUsesNormalAtk && !_monaLocked(a,'普通攻擊')){
     // ★ v3.13.8(2026-05-31)— BUG A 細粒度 trace:綠竹筍小妖 21:24:16 silent 卡死
     //   現象:trace 印「進入優先3普攻判定 noatk=false」之後完全沒下文,3 秒 watchdog 觸發
     //   既有 catch 攔得到 throw,但 console 連 [AI卡死防護] 都沒印 → 不是 throw
@@ -64699,6 +64807,7 @@ function _realAiAct(a){
       _v3_12_17_trace('⚠ 普攻分支:atkTarget null/已死,走休息分支');
     } else {
       log('['+a.name+'] AI普攻 ['+atkTarget.name+']');
+      _monaRecord(a,'普通攻擊');
       a._lastActionName='普通攻擊';  // ★ v3.15.72 偵探 S1 禁連招:普攻更新行動名(避免下次誤擋同名技能)
       _v3_12_17_trace('普攻分支 ② log 已印');
       try{ showActionLabel(a, '⚔ 普通攻擊！'); }catch(_eAL){ console.warn('[v3.13.8] showActionLabel throw', _eAL); }
@@ -64886,6 +64995,7 @@ function _realAiAct(a){
   W._cn2ApplyBuff = function(h, b){
     try{
       if(!h || h.curHp <= 0 || !b || !b.b) return;
+      if(b.b==='shield' && h.buffs?.some(x=>x.type==='_buffSeal')) return;
       if(b.b === 'shield'){
         if(!Array.isArray(h.buffs)) h.buffs = [];
         var src = 'cn2_' + h.name;
@@ -64967,6 +65077,15 @@ function _realAiAct(a){
         var t1 = (opts.pref && opts.pref.side === opp && opts.pref.curHp > 0) ? opts.pref : _rnd(foes);
         var _t1Live = !!(t1 && t1.curHp > 0);
         for(var i = 0; i < hits; i++){ if(t1 && t1.curHp > 0) hitOne(t1, per, elemOf(i), i > 0 ? { noCounter:true } : null); }
+        if(_t1Live && fx.seven==='voidgod' && fx.slot==='bu'){
+          if(t1.curHp<=0){
+            if(!(t1._burstNoRevive>2+fx.extraTurns)){ t1._burstNoRevive=2+fx.extraTurns; t1._voidSeal=true; }
+            try{ bannerFX(t1,'死亡虛空・禁復活'+(2+fx.extraTurns)+'回合','#c7a0ff',1000); }catch(_){}
+          }else if(a.curHp>0){
+            addBuff(a,'immune',1+fx.extraTurns);
+            if(hasBuff(a,'immune')) try{ bannerFX(a,'死亡虛空・無敵'+(1+fx.extraTurns)+'回合','#c7a0ff',1000); }catch(_){}
+          }
+        }
         if(t1 && (!fx.seven || hitT.includes(t1))) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t1, sp); });
         // ★ v5.295.0 唐三藏 緊箍真言:套上「緊箍」(記下施術者特技值與失敗率,施法懲罰在 _cn2JinguCast)
         if(fx.jingu && t1 && t1.curHp > 0){
@@ -64986,7 +65105,7 @@ function _realAiAct(a){
       } else if(d.t === 'split'){
         var each = Math.max(1, Math.floor(per / Math.max(1, foes.length)));
         try{ log('  └ 傷害由全體 ' + foes.length + ' 名對手分攤(每名 ' + each + ')'); }catch(_){}
-        foes.forEach(function(t){ hitOne(t, each, elemOf(0)); if(t.curHp > 0) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t, sp); }); });
+        foes.forEach(function(t){ hitOne(t, each, elemOf(0)); if(t.curHp > 0 && (!fx.seven || hitT.includes(t))) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t, sp); }); });
       } else {   // rand:隨機連擊,每擊各自判定附加狀態
         for(var j = 0; j < hits; j++){
           var live = _alive(G[opp]); if(!live.length) break;
@@ -65112,7 +65231,7 @@ function _realAiAct(a){
     if(!m) return false;
     var lv = 0;
     try{ lv = (a._skLv && typeof a._skLv[m.slot] === 'number') ? a._skLv[m.slot] : 0; }catch(_){ lv = 0; }
-    try{ W._cn2RunFx(a, m.hero ? W._cn2FxCst(a, m.slot, m.fx) : m.fx, a.side, { mult: 1 + lv * 0.05, label:n, pref:pref }); }
+    try{ W._cn2RunFx(a, m.hero ? W._cn2FxCst(a, m.slot, m.fx) : m.fx, a.side, { mult: 1 + lv * 0.05, sevenLv:lv, label:n, pref:pref }); if(m.fx.refundEnergy) _refundSkillEnergy(a.side,m.fx.refundEnergy); }
     catch(_e){ console.warn('[CN2 AI 技能] ' + n, _e); }
     return true;
   };
@@ -66013,6 +66132,9 @@ function _realAiAct(a){
 })();
 // ★★★ v5.295.0 七位新 SSR 獨特機制 END ★★★
 function aiUseSkill(a,sk,cost,pref){
+  if(sk && !sk.p && _monaLocked(a,sk.n,sk)){
+    _restEffects(a); a.acted=true; updateUI(); _pSetTimeout(startTurn,500); return;
+  }
   try{ if(window._SR7) window._SR7.markSkill(a, sk); }catch(_eSr7Mk){}   // ★ v5.376.0 七職人 雙人合聲:標記「正在用技能」
   try{ if(window._fmNoteCast) window._fmNoteCast(a, sk); }catch(_eFmNc){}   // ★ v5.282.0 英魂陣型
   G.lastSkill={...sk,actor:a};
@@ -66037,7 +66159,7 @@ function aiUseSkill(a,sk,cost,pref){
         a.acted=true; try{ updateUI(); }catch(_){}; _pSetTimeout(startTurn,500); return;
       }
     }
-    if(sk && sk.n && !sk.p) a._lastActionName = sk.n;
+    if(sk && sk.n && !sk.p){ a._lastActionName = sk.n; _monaRecord(a,sk.n); }
   }catch(_eDetS1){ console.warn('[偵探 S1 禁連招] 失敗', _eDetS1); }
   // ✨ 命星 劍士 b2「劍心通明星」:劍心期間的再行動不可使用刀背擊 ⇒ AI 改普攻(比照貓人族長/偵探改普攻寫法,能量未扣)
   try{
@@ -78706,8 +78828,8 @@ function startTurnTimer(actor){
           // ★ v5.316.0 — 魔劍姬「調息」:逾時代管只能休息
           if(window._iliyaIsResting(actor)){ _aiDone=true; clearTimeout(_aiTimeout); doRest(); return; }
           // Pick best action: use highest-value skill if enough energy, else attack, else rest
-          var _canS1=!actor.s1.p && G.energy.p1>=skillCost(actor.s1,actor,true) && !fieldHas('sealall', actor.side) && !hasStatus(actor,'seal');
-          var _canS2=!actor.s2.p && !(actor.s2.once&&actor.s2used) && G.energy.p1>=skillCost(actor.s2,actor,true) && !fieldHas('sealall', actor.side) && !hasStatus(actor,'seal');
+          var _canS1=!_monaLocked(actor,actor.s1.n) && !actor.s1.p && G.energy.p1>=skillCost(actor.s1,actor,true) && !fieldHas('sealall', actor.side) && !hasStatus(actor,'seal');
+          var _canS2=!_monaLocked(actor,actor.s2.n) && !actor.s2.p && !(actor.s2.once&&actor.s2used) && G.energy.p1>=skillCost(actor.s2,actor,true) && !fieldHas('sealall', actor.side) && !hasStatus(actor,'seal');
           var _enemies=G.p2.filter(function(h){return h.curHp>0;});
           if(_enemies.length>0){
             // Prefer skill with highest damage potential
@@ -78728,7 +78850,7 @@ function startTurnTimer(actor){
               log('[AI代管] '+actor.name+' 普通攻擊');
               // Directly attack a random enemy (don't use selMove which requires user target selection)
               var _aiEnemies=G.p2.filter(function(h){return h.curHp>0;});
-              if(_aiEnemies.length){
+              if(_aiEnemies.length && !_monaLocked(actor,'普通攻擊')){
                 var _aiTgt=_aiEnemies[Math.floor(Math.random()*_aiEnemies.length)];
                 execAtk(actor,_aiTgt,actor.atk);
                 endAction(actor,0);
@@ -79045,6 +79167,8 @@ function doRest(){
 //   手動 doRest 與 AI 休息(_realAiAct 尾端)共用,確保自動戰鬥休息與手動休息效果一致。
 //   ⚠ 本函式不做回合推進(endAction / acted / startTurn 由呼叫端各自處理,不會變兩次)。
 function _restEffects(a){
+  if(_monaLocked(a,'休息')){ _monaRecord(a,'略過'); log('🔮 禁重：本次略過行動，不獲得休息效果。'); return; }
+  _monaRecord(a,'休息');
   try{ window._cstPgS1NewAct(a); }catch(_){}
   try{ window._cstPrT2Rest(a); }catch(_eCstPrT2){}   // ✨ 命星 祭司 t2「禱言迴響星」:休息必定聖癒(手動/AI 休息共用)   // 🔧 v5.259.0 審查 M2:再行動改休息 ⇒「異界旅人的歇息」不吃技能一 +20%(手動/AI 休息共用)
   // 休息重置連招疲勞
@@ -79648,7 +79772,7 @@ function renderTurnOrderBar(){
   const _tobSpd = function(h){
     try{
       if(typeof window._lxpsTurnEffSpd === 'function') return window._lxpsTurnEffSpd(h);
-      return (h.spd || 0) + ((G && G._fm && typeof window._fmSpd === 'function') ? (fieldHas('reverse') ? -1 : 1) * window._fmSpd(h) : 0);
+      return (_chainSpeed(h) || 0) + ((G && G._fm && typeof window._fmSpd === 'function') ? (fieldHas('reverse') ? -1 : 1) * window._fmSpd(h) : 0);
     }catch(_eTob){ return h.spd || 0; }
   };
   const sortFn2 = fieldHas('reverse') ? (a,b)=>_tobSpd(a)-_tobSpd(b) : (a,b)=>_tobSpd(b)-_tobSpd(a);
@@ -79718,10 +79842,10 @@ function renderTurnOrderBar(){
       + '<div class="tob-name">'+h.name+'</div>'
       + '<div class="tob-spd">SPD:'+(function(){   // ★ v5.284.0 顯示含英魂陣型速度加成的數值;第一回合先手另標「先手」
           try{
-            if(!(G && G._fm && typeof window._fmSpd === 'function')) return h.spd;
+            if(!(G && G._fm && typeof window._fmSpd === 'function')) return _chainSpeed(h);
             var _fs = window._fmSpd(h), _first = _fs >= 100000;
             if(_first) _fs -= 100000;
-            return (h.spd + _fs) + (_fs > 0 ? '↑' : '') + (_first ? ' 先手' : '');
+            return (_chainSpeed(h) + _fs) + (_fs > 0 ? '↑' : '') + (_first ? ' 先手' : '');
           }catch(_eTobS){ return h.spd; }
         })()+'</div>';
     wrapper.appendChild(slot);
@@ -98022,6 +98146,45 @@ window._FM_DEFS = {
   try{ if(!W._cn2xWxIv) W._cn2xWxIv = setInterval(function(){ try{ if(document.querySelector('div[id^="_cn2x-wx-"]')) V.weatherSync(); }catch(_){} }, 1500); }catch(_){}
   // ── 卡片標籤(資料驅動:名稱/圖示都取自資料)──
   function _tag(bg, bd, col, txt){ return '<span class="stag" style="background:' + bg + ';border:1px solid ' + bd + ';color:' + col + ';white-space:nowrap;">' + txt + '</span>'; }
+  // 每一環共用一次旋轉，單層一枚符文。圖形只占肖像邊緣，不攔截點擊。
+  const orbitGlyphs={
+    void:['#cf94ff','M0 -6L4 0L0 6L-4 0Z M0 -2L-1 0L0 2L1 0Z'],
+    chain:['#57f6eb','M-2 -6H2V0H-2Z M-1 -4H1V-2H-1Z M-2 1H2V6H-2Z M-1 2H1V5H-1Z'],
+    nail:['#ffbe86','M-4 -5H4V-3H1L0 6L-1 -3H-4Z'],
+    planets:['#ffe16a','M-3 0A3 3 0 1 0 3 0A3 3 0 1 0 -3 0M-6 4L5 -5L6 -4L-5 5Z'],
+    grudge:['#ff548b','M1 -6Q-6 0 -3 4Q1 8 4 2L3 -3L1 0Z'],
+    charge:['#85ffae','M1 -6L-4 1H0L-2 6L5 -2H1Z'],
+    pass:['#caff76','M-5 -5L1 0L-5 5V2L-2 0L-5 -2Z M0 -5L6 0L0 5V2L3 0L0 -2Z'],
+    curse:['#ef88ff','M-4 -5L4 5H1L-4 -1Z M4 -5L-4 5H-1L4 -1Z'],
+    eye:['#afaaff','M-6 0Q0 -7 6 0Q0 7 -6 0M-2 0A2 2 0 1 0 2 0A2 2 0 1 0 -2 0']
+  };
+  X.markOrbit=function(h){
+    if(!h || h.curHp<=0) return '';
+    const s=_hsPeek(h)||{}, m=_marks(h)||{};
+    const counts={void:m.void?.n,chain:m.chain?.n,nail:m.nail?.n,planets:s.planets,charge:s.charge,
+      grudge:s.grudge,pass:s.pass?1:0,curse:s.curse?1:0,eye:s.predictedMoves?.length};
+    const keys=Object.keys(counts).filter(k=>counts[k]>0);
+    if(!keys.length) return '';
+    const still=V.fxOff()||W._lxpsFxOff||W._lxpsLiteOn?.()||W.navigator?.deviceMemory<=4||
+      W.navigator?.hardwareConcurrency<=4||W.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if(!still && !document.getElementById('lx-mark-motion')){
+      const css=document.createElement('style');css.id='lx-mark-motion';
+      css.textContent='@keyframes lxMarkSpin{to{transform:rotate(360deg)}}';
+      document.head.appendChild(css);
+    }
+    return '<svg aria-hidden="true" viewBox="-50 -50 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3">'+keys.map((k,j)=>{
+      const [color,path]=orbitGlyphs[k],n=Math.min(6,counts[k]),r=42-(j%3)*5;
+      const spin=still?'':'animation:lxMarkSpin '+(6+j)+'s linear infinite '+(j%2?'reverse':'normal');
+      let art='<circle r="'+r+'" fill="none" stroke="'+color+'" stroke-width=".6" opacity=".56" stroke-dasharray="20 4 2 6"/>';
+      for(let i=0;i<n;i++){
+        art+='<g transform="rotate('+(i*360/n+25+j*137)+') translate(0 -'+r+')">'+
+          '<path d="M-24 7Q-13 1 0 0" fill="none" stroke="'+color+'" stroke-width="1.4" opacity=".6"/>'+
+          '<circle r="6" fill="'+color+'" opacity=".35"/><path d="'+path+'" fill-rule="evenodd" fill="'+color+'" stroke="#190d37" stroke-width=".6"/>'+
+          '<circle cx="-8" cy="1" r=".9" fill="white"/></g>';
+      }
+      return '<g data-mark="'+k+'" style="transform-origin:center;'+spin+'">'+art+'</g>';
+    }).join('')+'</svg>';
+  };
   V.cardTags = function(h){
     var out = '';
     try{
@@ -98045,6 +98208,7 @@ window._FM_DEFS = {
       });
       var tf = _tf(h); if(tf) out += _tag('rgba(255,207,106,0.22)', '#ffcf6a', '#fff0c8', (tf.icon || '✨') + ' ' + tf.name);
       var cl = _clones(h);
+      if(s.clone?.shadow && s.clone.returnRound>_rd()) out+=_tag('rgba(130,80,200,0.2)','#daf','#edf','分身 '+(s.clone.returnRound-_rd()));
       if(cl.length){
         var c0 = s.clone, big = cl.filter(function(c){ return !c.small; }).length, sm = cl.length - big;
         out += _tag('rgba(123,232,123,0.2)', '#7be87b', '#d8ffd0', (c0.icon || '👥') + ' ' + (big ? c0.name + '×' + big : '') + (big && sm ? '・' : '') + (sm ? c0.small + '×' + sm : '') + ' (' + cl.map(function(c){ return c.hp; }).join('/') + ')');
@@ -98239,7 +98403,7 @@ window._FM_DEFS = {
     if(s.curse && s.curse.start<r){
       const c=s.curse, owner=G[c.side].find(x=>x && x.pos===c.pos && x.name==='墨娜');
       if(--c.left<=0) delete s.curse;
-      if(owner?.curHp>0) _hit(owner,h,c.amount,'dark',{_isDotTick:true,skillLabel:'地面詛咒'});
+      if(owner) _hit(owner,h,c.amount,'dark',{_isDotTick:true,skillLabel:'地面詛咒'});
     }
     if(!t || h.curHp<=0) return;
     if(t.id==='solfall') s.planets=Math.min(3,(s.planets||0)+1);
@@ -98247,13 +98411,13 @@ window._FM_DEFS = {
     if(t.id==='mooncap'){
       const team=_alive(G[h.side]), low=team.reduce((a,b)=>a.curHp/a.hp<=b.curHp/b.hp?a:b);
       const mate=team.find(x=>x.name==='菇女' && x!==low);
-      const total=Math.max(1,Math.floor(_spv(h)*_arenaK(t.v)/100)), share=mate?Math.floor(total*0.3):0;
+      const total=Math.max(1,Math.floor(_spv(h)*_arenaK(t.v)/100)), extra=mate?Math.floor(total/2):0;
       const src='mooncap_'+h.pos;
       for(const ally of G[h.side]) if(ally && ally.curHp<=0 && ally.buffs) ally.buffs=ally.buffs.filter(b=>b?._src!==src);
       for(const ally of team){
         ally.buffs=(ally.buffs||[]).filter(b=>b._src!==src);
-        const val=ally===low?total-share:ally===mate?share:0;
-        if(val){
+        const val=ally===low?total:ally===mate?extra:0;
+        if(val && !_hasBuff(ally,'_buffSeal')){
           ally.buffs.push({type:'shield',val,dur:99,_src:src});
           _ban(ally,'🔥 火靈護盾 '+val);
         }
@@ -98262,12 +98426,20 @@ window._FM_DEFS = {
     }
     _rc(h);
   }
+  // 防守分攤走底層傷害函式，須在分攤後單獨套用承傷者的蓄力減傷。
+  function strikerFactor(h,opts){
+    if(opts?.fixedDmg || opts?._voidCounter) return 1;
+    const layers=_hsPeek(h)?.charge;
+    if(!layers) return 1;
+    const tr=_trait(h,'seven');
+    return tr?.id==='striker' ? (100-Math.min(2,layers)*tr.dr)/100 : 1;
+  }
   function sevenCast(a,fx){
     const s=_hs(a), key=fx.slot, tr=_trait(a,'seven');
     let bonus=0;
     if(fx.seven==='solfall'){
       if(key==='s1') s.planets=Math.min(3,(s.planets||0)+1);
-      else { bonus=(s.planets||0)*(key==='s2'?15:10); s.planets=0; }
+      else { bonus=(s.planets||0)*20; s.planets=0; }
     }
     if(fx.seven==='voidgod' && key==='s2' && a.curHp>0){
       a.curHp=Math.max(1,a.curHp-Math.max(1,Math.floor(a.hp/10)));
@@ -98276,7 +98448,7 @@ window._FM_DEFS = {
       if(key==='bu'){ bonus=(s.charge||0)*(tr?.v||0); s.charge=0; }
       else {
         if(tr) s.charge=Math.min(2,(s.charge||0)+1);
-        if(key==='s1'){_gs().guardRound=_rd();s.guardRound=_rd();s.guard=fx.power;}
+        if(key==='s1'){s.guardRound=_rd()+fx.extraTurns;_gs().guardRound=Math.max(_gs().guardRound||0,s.guardRound);s.guard=fx.power;}
         else {
           const team=_alive(G[a.side]), next=team[(team.indexOf(a)+1)%team.length];
           if(next && next!==a){_hs(next).pass=fx.power;_ban(next,'⚽ 接力 +'+fx.power+'%');_rc(next);}
@@ -98296,13 +98468,20 @@ window._FM_DEFS = {
     }
     if(target.curHp<=0) return;
     if(fx?.seven==='mona' && fx.slot==='s1'){
-      _hs(target).curse={side:a.side,pos:a.pos,start:_rd(),left:2,amount:_spv(a)*0.5};
-      _ban(target,'🔮 地面詛咒');
+      _hs(target).curse={side:a.side,pos:a.pos,start:_rd(),left:2+fx.extraTurns,amount:_spv(a)*0.5*fx.castMult};
+      addBuff(target,'_buffSeal',2+fx.extraTurns);
+      _ban(target,'🔮 詛咒・禁益');
     }
-    if(fx?.seven==='hexdoll' && fx.slot==='bu' && hp0<target.hp*0.4)
-      _hit(a,target,_atkv(a)*2,'dark',{_sevenExtra:true,skillLabel:'斷頭追加'});
-    if(def?.id==='voidgod' && !opts?.noCounter && a.curHp>0 && target.curHp>0 && Math.random()*100<def.v)
-      _hit(target,a,_atkv(target)*0.8,'dark',{_sevenExtra:true,skillLabel:'虛空反擊'});
+    // 追加段也屬直接攻擊，可暴擊及吸血，但不可再次觸發斷頭。
+    if(fx?.seven==='hexdoll' && fx.slot==='bu' && !opts?._dollFollow && hp0*5<target.hp*2)
+      _hit(a,target,_atkv(a)*3*fx.castMult,'dark',{_dollFollow:true,skillLabel:'斷頭追加'});
+    if(def?.id==='voidgod' && !opts?.noCounter && a.curHp>0 && target.curHp>0 && Math.random()*100<def.v){
+      // 依當下攻擊值算出反擊量，再走固定傷害結算，保留無敵、保命及首領上限。
+      if(_hasBuff(a,'immune')){ _ban(a,'無敵'); return; }
+      _ban(target,'虛空反擊');
+      _hit(target,a,_atkv(target)*0.8,'dark',{_sevenExtra:true,_voidCounter:true,fixedDmg:true,
+        noHalfDmg:true,noGuard:true,skillLabel:'虛空反擊'});
+    }
   }
   function _battleStart(){
     try{
@@ -98315,7 +98494,7 @@ window._FM_DEFS = {
           tl.forEach(function(t){
             if(t.k==='seven'){
               sevenRound(h);
-              if(t.id==='locklord') _cloneSpawn(h,{clone:1,cloneName:'幽影分身',clonePct:t.v,cloneD:2,cloneAtkPct:50,cloneE:'dark'});
+              if(t.id==='locklord') _shadowSpawn(h,t);
             } else if(t.k === 'partner'){
               var mates = _alive(G[sd]).filter(function(x){ return x !== h && (t.with || []).indexOf(x.name) >= 0; });
               if(!mates.length) return;
@@ -98382,6 +98561,12 @@ window._FM_DEFS = {
     }catch(_e){ console.warn('[CN2X 團隊進度]', _e); }
   }
   // ── clone 分身 ──
+  function _shadowSpawn(h,t){
+    if(h.curHp<=0 || _clones(h).length) return;
+    _cloneSpawn(h,{clone:1,cloneName:'幽影分身',clonePct:t.v,cloneD:3,cloneAtkPct:t.v,cloneE:'dark'});
+    const C=_hs(h).clone;
+    C.shadow=true; C.spawnRound=_rd(); delete C.returnRound;
+  }
   function _cloneSpawn(a, fx){
     var s = _hs(a), n = Math.max(1, fx.clone || 1), pct = fx.clonePct || 40, hpMax = Math.max(1, Math.floor((a.hp || 0) * pct / 100));
     var C = s.clone || (s.clone = { list:[], splitUsed:0 });
@@ -98393,6 +98578,7 @@ window._FM_DEFS = {
     _ban(a, C.icon + ' ' + C.name + '×' + n, '#7be87b', 1100); V.play(C.vfx, a, []); _rc(a);
   }
   function _cloneBroken(owner, C, c){
+    if(C.shadow) C.returnRound=_rd()+2;
     if(!c.small && C.split.n > 0 && !C.splitUsed && owner.curHp > 0){
       C.splitUsed = 1;
       var sh = Math.max(1, Math.floor((owner.hp || 0) * C.split.pct / 100));
@@ -98406,14 +98592,29 @@ window._FM_DEFS = {
   // ① 技能/爆發(包 _cn2RunFx:前段記下情境,後段跑新欄位)
   var CUR = null;
   var _rf0 = W._cn2RunFx;
+    const applyStatus=W._cn2ApplySt;
+    if(typeof applyStatus==='function') W._cn2ApplySt=function(h,sp){
+      if(CUR?.immune?.has(h)) return false;
+      return applyStatus.apply(this,arguments);
+    };
   if(typeof _rf0 === 'function'){
     W._cn2RunFx = function(a, fx, side, opts){
       if(!a || !fx) return _rf0.apply(this, arguments);
       opts = opts || {};
       _battleStart();
       var label = opts.label || '', mult = (typeof opts.mult === 'number' && opts.mult > 0) ? opts.mult : 1;
-      var prev = CUR, me = { a:a, fx:fx, hits:[], label:label, mergeN:0 };
+      if(fx.seven){
+        fx=W._STU7.levelFx(fx,opts.sevenLv);
+        fx.castMult=mult;
+        arguments[1]=fx;
+      }
+      var prev = CUR, me = { a:a, fx:fx, hits:[], label:label, mergeN:0, monaCast:'cast'+(G._monaSerial=(G._monaSerial||0)+1) };
       if(fx.cloneMerge){ me.mergeN = _clones(a).length; if(me.mergeN){ var C0 = _hs(a).clone; _say((C0.icon || '') + ' [' + a.name + '] 合體!' + me.mergeN + ' 隻' + C0.name + '衝回來,這一招傷害 +' + (me.mergeN * fx.cloneMerge) + '%!'); } }
+      if(fx.randomDouble){
+        // 每次施放獨立擲一次，不改動英雄共用技能資料。
+        fx=me.fx=Object.assign({},fx,{dmg:Object.assign({},fx.dmg,{h:Math.random()<0.5?1:2})});
+        arguments[1]=fx;
+      }
       if(fx.seven) me.bonus=sevenCast(a,fx);
       CUR = me;
       var r;
@@ -98445,11 +98646,12 @@ window._FM_DEFS = {
         if(fx.markPop && hits[0]){
           var ht = hits[0], mk = _marks(ht), rec = mk && mk[fx.markPop], nN = rec ? rec.n : 0;
           V.play(fx.markVfx, a, [ht], { n:nN });
+          if(nN>0){ delete mk[fx.markPop]; _rc(ht); }
           if(nN > 0 && ht.curHp > 0){
-            delete mk[fx.markPop];
             var per = _base(a, fx.markS || 'atk') * (fx.markP || 40) / 100 * mult;
-            _say('💥 [' + a.name + '] 把 [' + ht.name + '] 身上的 ' + nN + ' 個' + (rec.name || '印記') + '全部敲進去!每個追加 ' + (fx.markP || 40) + '%!');
+            _say('💥 [' + a.name + '] 把 [' + ht.name + '] 身上的 ' + nN + ' 個' + (rec.name || '印記') + '全部敲進去!每個追加 ' + Math.round((fx.markP || 40)*mult) + '%!');
             for(var k = 0; k < nN && ht.curHp > 0; k++) _hit(a, ht, per, fx.markE || '', { skillLabel:(rec.name || '印記') + '引爆', mustHit:true, ignoreEvasion:true, _cn2xPop:1 });
+            if(fx.markPop==='chain' && ht.curHp>0) W._cn2ApplySt(ht,{st:'atonement',d:2+fx.extraTurns});
           } else if(ht.curHp > 0) _say('💥 [' + ht.name + '] 身上沒有' + ((rec && rec.name) || '印記') + '可以引爆。');
           _rc(ht);
         }
@@ -98511,7 +98713,7 @@ window._FM_DEFS = {
         var m = W._CN2.skillMap[n], fx = m && m.fx; if(!fx) return v;
         if(fx.seven==='striker' && !fx.dmg){
           if(_alive(G[a.side]).length<2) return 1;
-          return fx.slot==='s1' ? (_hsPeek(a)?.guardRound===_rd()?1:55) : 45;
+          return fx.slot==='s1' ? (_hsPeek(a)?.guardRound>=_rd()?1:55) : 45;
         }
         if(fx.clone){ if(_clones(a).length) return 5; return Math.max(v || 0, Math.floor((a.atk || 0) * (fx.cloneAtkPct || fx.clonePct || 40) / 100 * (fx.clone || 1) * (fx.cloneD || 3)) + 30); }
       }catch(_){}
@@ -98539,17 +98741,22 @@ window._FM_DEFS = {
           var s = _hsPeek(h); if(!s) return;
           if(s.tf && !R.active(s.tf, r)){ _say((s.tf.icon || '') + ' [' + h.name + '] 「' + s.tf.name + '」解除。'); s.tf = null; _rc(h); }
           var C = s.clone;
-          if(C && C.list.length){
+          if(C?.shadow && C.returnRound<=r && !C.list.length){
+            const tr=_trait(h,'seven');
+            if(tr?.id==='locklord') _shadowSpawn(h,tr);
+          }
+          if(C && C.list.length && !(C.shadow && C.spawnRound===r)){
             var L = C.list.filter(function(c){ return c.hp > 0; });
             if(L.length){
               var tg = [];
-              L.forEach(function(c){ var t = _rnd(_alive(G[opp])); if(!t) return; tg.push(t); _hit(h, t, Math.max(1, _atkv(h) * c.pct / 100), C.e, { skillLabel:c.small ? C.small : C.name, _cn2xClone:1 }); });
+              L.forEach(function(c){ var t = _rnd(_alive(G[opp])); if(!t) return; tg.push(t); _hit(h, t, Math.max(1, (C.shadow?_spv(h):_atkv(h)) * c.pct / 100), C.e, { skillLabel:c.small ? C.small : C.name, _cn2xClone:1 }); });
               _say(C.icon + ' [' + h.name + '] 的 ' + L.length + ' 隻分身一起撲向對手!');
               V.play(C.hitVfx, h, tg.slice(0, 1));
               L.forEach(function(c){ c.left--; });
               var keep = L.filter(function(c){ return c.left > 0; });
               if(keep.length < L.length) _say(C.icon + ' [' + h.name + '] 有 ' + (L.length - keep.length) + ' 隻分身時間到,消失了。');
-              C.list = keep;
+              C.list = keep.filter(c=>c.hp>0);
+              if(C.shadow && !C.list.length) C.returnRound=r+2;
             } else C.list = [];
             _rc(h);
           }
@@ -98585,6 +98792,9 @@ window._FM_DEFS = {
       var dot = _isDot(opts), S = _gsPeek();
       var inCur = !!(CUR && act === CUR.a && foeHit);
       try{
+        // 舊招式及道具未標註攻擊類別時仍擋住主動傷害，不取消已在場的持續傷害或被動反擊。
+        if(foeHit && !dot && !opts?.isRebound && !opts?.isReflect && !opts?._cn2xClone && !opts?._sevenExtra &&
+           (G.activeChar===act || inCur) && act.status?.some(s=>s.type==='atonement')) return 0;
         if(inCur && !CUR.fx.seven) CUR.hits.push(target);
         if(foeHit){
           var f = 1;
@@ -98594,13 +98804,19 @@ window._FM_DEFS = {
               const def=W._STU7?.byName[target.name] && _trait(target,'seven'), saved=_hsPeek(act);
               if(def?.id==='solfall' && _hsPeek(target)?.planets>0 && !opts?.mustHit && !opts?.ignoreEvasion &&
                  Math.random()*100<(_hs(target).planets||0)*def.v){ _ban(target,'星軌迴避'); return 0; }
-              if(def?.id==='mona' && _hs(target).foreseen!==_rd()){
-                _hs(target).foreseen=_rd(); f*=1-def.v/100; _ban(target,'預言減傷');
+              if(def?.id==='mona'){
+                const p=_monaForecast(_hs(target),act,opts,inCur?CUR:null,_rd(),def.v);
+                if(!p){ if(inCur) (CUR.immune ||= new Set()).add(target); _ban(target,'預言免疫'); return 0; }
+                if(p<1){ f*=p; _ban(target,'預言減傷'); }
               }
               if(saved?.pass){ f*=1+saved.pass/100; delete saved.pass; _rc(act); }
               if(inCur && CUR.bonus) f*=1+CUR.bonus/100;
-              if(cfx?.seven==='hexdoll' && cfx.slot==='s2' && saved?.grudge>=3 && _trait(act,'seven'))
-                opts=Object.assign({},opts,{forceCritRate:1});
+              if(saved?.grudge && _trait(act,'seven')?.id==='hexdoll' && !opts.isReflect && !opts.isTraitShare){
+                const layers=Math.min(5,saved.grudge);
+                const stab=cfx?.seven==='hexdoll' && cfx.slot==='s2' && layers>=3;
+                opts={...opts,critBoost:(opts.critBoost||0)+layers/10};
+                if(stab) Object.assign(opts,{critBoost:1,ignoreBuffs:true,noHalfDmg:true});
+              }
             }
             var chainP = (S && S.chain && S.chain.cur && S.chain.cur === act) ? S.chain.p : null;
             if(atl || wx.length || cfx || chainP !== null || atf){
@@ -98616,18 +98832,20 @@ window._FM_DEFS = {
             }
           }
           var dtl = _traits(target), dwx = _weathers(target.side), dtf = _tf(target);
-          if(dtl || dwx.length || dtf){
+          if(!opts?._voidCounter && (dtl || dwx.length || dtf)){
             f *= R.defFactor({ traits:dtl || [], lowHp:function(p){ return target.curHp < target.hp * p / 100; }, tf:dtf, weatherDr:dwx.map(function(w){ return w.dr; }) });
           }
+          f*=strikerFactor(target,opts);
           if(f !== 1) rawDmg = Math.max(1, Math.floor(rawDmg * f));
           // 分身代承(同貓人族長小精靈口徑:扣原始傷害、溢出照打本體;無敵中不代承)
           if(!dot && !opts?.isRebound && !opts?._sevenExtra && !opts?.noGuard && target.curHp>0 && !_hasBuff(target,'immune')){
-            const guard=S?.guardRound===_rd() && G[target.side]?.find(x=>x && x!==target && x.curHp>0 && _hsPeek(x)?.guardRound===_rd());
+            const guard=S?.guardRound>=_rd() && G[target.side]?.find(x=>x && x!==target && x.curHp>0 && _hsPeek(x)?.guardRound>=_rd());
             if(guard){
               const part=Math.floor(rawDmg*_hs(guard).guard/100);
               if(part>0){
                 rawDmg-=part;
-                _d0(guard,part,{...opts,noCounter:true,noGuard:true,_sevenExtra:true});
+                const taken=Math.max(1,Math.floor(part*strikerFactor(guard,opts)));
+                _d0(guard,taken,{...opts,noCounter:true,noGuard:true,_sevenExtra:true});
                 _rc(guard);
               }
             }
@@ -98658,7 +98876,9 @@ window._FM_DEFS = {
           if(inCur && CUR.fx.seven && target.curHp < hp0) CUR.hits.push(target);
           if(W._STU7?.byName[act.name] || W._STU7?.byName[target.name])
             sevenAfter(act,target,hp0,inCur?CUR.fx:null,opts);
-          if(inCur && CUR.fx.markAdd && target.curHp < hp0 && !(opts && opts._cn2xPop)){
+          if(inCur && CUR.fx.markAdd && target.curHp < hp0 && !(opts && opts._cn2xPop) &&
+             !(CUR.fx.randomDouble && CUR.marked)){
+            if(CUR.fx.randomDouble) CUR.marked=true;
             var id = CUR.fx.markAdd, mt = _trait(act, 'stackMark', id) || {};
             var b = _bid(); if(!target._cn2xMk || target._cn2xMk.bid !== b) target._cn2xMk = { bid:b, m:{} };
             var cur = target._cn2xMk.m[id] || { n:0, name:mt.name || id, icon:mt.icon || '◆' };

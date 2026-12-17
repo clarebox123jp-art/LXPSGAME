@@ -56942,7 +56942,7 @@ const SKILL_UPGRADE_DEF = {
   '血祭波動':     { cat:'dmg', label:'技能傷害', first:1 },
   '釘子大炮':     { cat:'dmg', label:'技能傷害', first:1 },
   ...Object.fromEntries((window._STU7?.heroes || []).flatMap(h=>[h.s1,h.s2].map(sk=>[sk.n,
-    sk.fx.dmg ? {cat:'dmg',label:'技能傷害',first:1} : {cat:'no_upgrade',label:'固定效果，透過命星強化'}]))),
+    {cat:'studentSeven',label:sk.fx.dmg?'技能傷害':sk.n==='防守'?'分擔傷害':'接力增傷'}]))),
   '釘子手':       { cat:'dmg', label:'技能傷害', first:1 },
   '風火輪‧連環踏': { cat:'special_nezha_s1',  label:'技能傷害' },   // 110%×4段 升;每段 30% 貫穿固定(v5.53.0 3段→4段)
   '乾坤圈':        { cat:'special_nezha_s2',  label:'技能傷害' },   // 95% 升;50% 暈眩固定(v5.53.0 30→50%)
@@ -57413,6 +57413,7 @@ function _renderSkillFdWithLv(skillName, originalFd, skLv){
     : '<span style="color:#fff;font-weight:700;">' + txt + '</span>';
   // 等級標籤
   const _lvTag = ' <span style="color:#ffcc44;font-weight:900;background:rgba(255,200,0,0.15);padding:1px 8px;border-radius:6px;margin-left:4px;">Lv.' + (skLv+1) + (skLv>=9?' MAX':'') + '</span>';
+  if(def?.cat==='studentSeven') return window._STU7.levelText(skillName,originalFd,skLv,HL)+_lvTag;
   // 沒有 def 或被動 → 直接加 Lv 標籤
   if(!def || def.cat === 'no_upgrade'){
     return originalFd + _lvTag;
@@ -59282,6 +59283,7 @@ function _renderBurstFdWithLv(burstName, originalFd, burstLv){
     ? '<span style="color:#ff8866;font-weight:900;">' + txt + '</span>'
     : '<span style="color:#fff;font-weight:700;">' + txt + '</span>';
   const _lvTag = ' <span style="color:#ff9955;font-weight:900;background:rgba(255,150,80,0.15);padding:1px 8px;border-radius:6px;margin-left:4px;">Lv.' + (burstLv+1) + (burstLv>=4?' MAX':'') + '</span>';
+  if(window._STU7?.bySkill?.[burstName]?.fx.slot==='bu') return window._STU7.levelText(burstName,originalFd,burstLv,HL)+_lvTag;
   let fd = originalFd;
   const _mult = 1.0 + burstLv * 0.10;  // 通用爆發倍率
   // 通用百分比升級:把 fd 中的 N% 數值用 (N * (1 + burstLv*0.10)) 替換
@@ -60519,7 +60521,9 @@ function buildSkillLvTable(skillName, currentLv) {
     const isNow = lv === currentLv;
     const isNext = lv === currentLv+1;
     let effectText = '';
-    if(cat==='dmg'||cat==='heal'||cat==='mixed'){
+    if(cat==='studentSeven'){
+      effectText=window._STU7.levelText(skillName,window._STU7.bySkill[skillName].d,lv);
+    } else if(cat==='dmg'||cat==='heal'||cat==='mixed'){
       effectText = lv===0 ? def.label+'（基礎）' : def.label+'+'+lv*5+'%';  // ★ 每級+5%
     } else if(cat==='shield'){
       const v = Math.round((def.base||30)*(1+lv*0.05));  // ★ 每級+5%
@@ -79786,7 +79790,9 @@ window._petFollowBurstName = function(h){
     var pn = (h._followPet) ? h._followPet : (window._petFollowOf ? window._petFollowOf(h.name) : null);
     if(!pn) return null;
     if(!window.PET_BURST_DB || !window.PET_BURST_DB[pn]) return null;
-    return window.PET_BURST_DB[pn].n;
+    const petBurst=window.PET_BURST_DB[pn];
+    if(h.status?.some(s=>s.type==='atonement') && /(?:主要敵人|單一敵人|全體敵人|對隨機)/.test(petBurst.premium)) return null;
+    return petBurst.n;
   }catch(_){ return null; }
 };
 // ── 寵物爆發是否還可用(未達每場次數上限;滿好感度 _petBurstBonus 多 1 次) ──
