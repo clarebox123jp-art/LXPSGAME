@@ -6265,6 +6265,7 @@
         try{
           _msClearScenePos(cid);                       // ★ Q2:整章完成→清續播點
           _msMarkChapterDone(cid);
+          if(cid !== "prologue" && typeof window._lxqDailyMark === 'function') window._lxqDailyMark('adv');
           _msEnsureChapterState(cid);                  // ★ v4.81.0 A2 — 跳過演出也保證套用狀態型變更(第六章覺醒)
           if(cid !== "prologue") _msGrantChapterReward(cid); // 序章不發獎(規格)
           _msGrantAllClearReward(); // 全通關檢查(冪等)

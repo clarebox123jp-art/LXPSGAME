@@ -4990,6 +4990,7 @@ function _kingPickAnswer(pickIdx){
     _kc._curIdx++;
     _kingPersistSnapshot();
     if(_kc._curIdx >= _kc._curQuestions.length){
+      if(_kc._curQuestions.length && typeof window._lxqDailyMark === 'function') window._lxqDailyMark('king');
       _kingShowResultPopup();
     } else {
       _kingShowQuestionPopup();
@@ -51588,6 +51589,7 @@ async function shopBuyItem(id, _portraitConfirmed){
     }
     try{ _shopWeeklyRecordBuy(id, _mzR.got); }catch(_){}
     const _mzStars = _mzR.stars.map(function(s){ return '★'.repeat(s); }).join('、');
+    if(_mzR.got > 0 && typeof window._lxqDailyMark === 'function') window._lxqDailyMark('shop');
     _showInGameToast(`✅ 買到秘林種子 ×${_mzR.got}(年輪 ${_mzStars})!支出 ${(effectivePrice * _mzR.got).toLocaleString()} 知識幣`, '#44ff88', 3200);
     try{ const _sfxMz = document.getElementById('sfx-sell-item'); if(_sfxMz){ _sfxMz.currentTime = 0; _sfxMz.volume = 0.595; _sfxMz.play().catch(()=>{}); } }catch(_){}
     _syncCoinsDisplay();
@@ -51673,6 +51675,7 @@ async function shopBuyItem(id, _portraitConfirmed){
   if(prod.dailyLimit > 0) _shopDailyRecordBuy(id, qty);
   if(prod.weeklyLimit > 0) _shopWeeklyRecordBuy(id, qty);  // ★ v3.13.83 — 記錄每週購買
   if(prod.monthlyLimit > 0) _shopMonthlyRecordBuy(id, qty); // ★ v5.227.0 — 記錄每月購買(UR 英雄替換卷)
+  if(qty > 0 && typeof window._lxqDailyMark === 'function') window._lxqDailyMark('shop');
   // ★ v4.97.0 主線第二章商店實戰教學 — 購買完成通知(教學未啟動時為 no-op)
   try{ if(typeof window._msShopTutNotify === 'function') window._msShopTutNotify('buy', id); }catch(_msTutE2){}
   try{ _checkMedalShop(); }catch(_){}
@@ -97380,7 +97383,7 @@ window._lxpsChibiHtml = function(name, em, front){
 //      連續答對 3 題 ⇒ 「知識寶箱」(隨機:知識幣/經驗書/技能書/研磨洗鍊劑/豪華經驗書/水晶),每天最多 10 個(雲端記號 kChest_<日>_<n>)。
 //   ③ 知識之路:答對不同題目(quizUC,跟 2000 題 UR 獎章同一份)每 100 題 🔮×1,每 500 題另給 SSR 自選命星(500/1500/…)或自選至寶召喚卷(1000/2000/…);
 //      發放前用 quizUC.rw.kp<題數> 雲端 transaction 記號(題數夠、沒領過才成功)⇒ 換平板也只發一次。BOSS 結算畫面顯示「這關新答對 N 題」與下一站。
-//   ④ 每日 10 分鐘任務卡:免費召喚＋1 次知識預習＋打贏 1 關冒險 ⇒ 🔮×1＋📖技能書×1(雲端每日記號 dTask)。鬥技場場次可累積(見 arena.js,上限 9)。
+//   ④ 每日 10 分鐘任務卡:免費召喚＋商店購買＋知識王通關＋通過任意一關 ⇒ 🔮×1＋📖技能書×1(雲端每日記號 dTask)。鬥技場場次可累積(見 arena.js,上限 9)。
 //   ⑤ 我很會首通:有星級的關卡第一次用「我很會」打贏 ⇒ 👑 金框徽章＋🍑超越極限果實×1(雲端一次性記號 hcFirst_<關卡>)。
 //   緊急關閉:window._LXQ_OFF = true(全部回到舊規則;寶箱怪改回舊的 2500～5000 隨機)。
 ;(function(){
@@ -97768,11 +97771,16 @@ window._lxpsChibiHtml = function(name, em, front){
   })(0);
 
   // ════════ ④ 每日 10 分鐘任務卡 ════════
-  var TASKS = [ { k:'sm', t:'免費召喚', ic:'🔮' }, { k:'pv', t:'知識預習', ic:'📘' }, { k:'adv', t:'打贏一關', ic:'⚔️' } ];
+  var TASKS = [
+    { k:'sm', t:'每日免費 1 抽', ic:'🔮' },
+    { k:'shop', t:'商店購買 1 樣物品', ic:'🛒' },
+    { k:'king', t:'知識王通關', ic:'👑' },
+    { k:'adv', t:'通過任意 1 關', ic:'⚔️' }
+  ];
   function dtKey(){ return 'lxps_dtask_' + uid(); }
   function dtState(){ var s = lsGet(dtKey(), {}); if(s.d !== day()) s = { d: day() }; return s; }
   W._lxqDailyMark = function(k){
-    try{ if(off() || !uid()) return; var s = dtState(); if(s[k]) return; s[k] = Date.now(); lsSet(dtKey(), s); dtRender(); }catch(_){}
+    try{ if(off() || !uid() || !TASKS.some(function(t){ return t.k === k; })) return; var s = dtState(); if(s[k]) return; s[k] = Date.now(); lsSet(dtKey(), s); dtRender(); }catch(_){}
   };
   function smDone(){ try{ return typeof _isDailyFreeSummonAvailable === 'function' && !_isDailyFreeSummonAvailable(); }catch(_){ return false; } }
   function dtRender(){
@@ -97782,15 +97790,19 @@ window._lxpsChibiHtml = function(name, em, front){
       if(off() || !info || !uid()){ if(el) el.remove(); return; }
       css();
       var s = dtState();
-      if(smDone() && !s.sm){ s.sm = Date.now(); lsSet(dtKey(), s); }
+      var kc = W._kingChallenge, changed = false;
+      if(smDone() && !s.sm){ s.sm = Date.now(); changed = true; }
+      if(!s.king && kc && kc._todayClaimed && kc._todayDateStr === s.d){ s.king = Date.now(); changed = true; }
+      if(changed) lsSet(dtKey(), s);
       var n = 0; TASKS.forEach(function(t){ if(s[t.k]) n++; });
-      var h = '<span class="i">📋 ' + T('今日任務', '今日 10 分鐘任務') + ' ' + n + '/3</span>';
+      var h = '<span class="i">📋 ' + T('今日任務', '今日 10 分鐘任務') + ' ' + n + '/' + TASKS.length + '</span>';
       TASKS.forEach(function(t){ h += '<span class="i' + (s[t.k] ? ' d' : '') + '">' + (s[t.k] ? '✅' : '⬜') + t.t + '</span>'; });
-      h += '<span class="rw">' + (s.rw ? '🎉 已領' : (n >= 3 ? '👉 點我領 🔮×1＋📖×1' : '→ 🔮×1＋📖×1')) + '</span>';
+      h += '<span class="rw">' + (s.rw ? '🎉 已領' : (n === TASKS.length ? '👉 點我領 🔮×1＋📖×1' : '→ 🔮×1＋📖×1')) + '</span>';
       if(!el){ el = document.createElement('div'); el.id = 'advB-dtask'; el.onclick = dtClaim; info.appendChild(el); }
       else if(el.parentNode !== info) info.appendChild(el);
       if(el._h !== h){ el._h = h; el.innerHTML = h; }
-      el.classList.toggle('ready', n >= 3 && !s.rw);
+      el.dataset.remaining = String(TASKS.length - n);
+      el.classList.toggle('ready', n === TASKS.length && !s.rw);
       el.classList.toggle('done', !!s.rw);
     }catch(_){}
   }
@@ -97801,14 +97813,19 @@ window._lxpsChibiHtml = function(name, em, front){
     if(s.rw){ toast(T('今天的任務獎勵已經領過了,明天 8:00 再來!', '今日任務獎勵已領取'), '#cfe8ff', 2400); return; }
     var miss = TASKS.filter(function(t){ return !s[t.k]; }).map(function(t){ return t.ic + t.t; });
     if(miss.length){ toast(T('還差:', '尚未完成:') + miss.join('、') + T(',做完就能領 🔮×1＋📖×1!', ' ⇒ 完成可領 🔮×1＋📖×1'), '#ffe2a0', 3200); return; }
-    if(S.dtBusy) return; S.dtBusy = true;
+    if(S.dtBusy || off() || !uid()) return;
+    var claimant = uid(); S.dtBusy = true;
     var r = (typeof W._fbClaimDaily === 'function') ? await W._fbClaimDaily('dTask', day()).catch(function(){ return { error:true }; }) : await claim('dTask', day(), 'daily');
     S.dtBusy = false;
+    if(claimant !== uid()) return;
+    var sameDay = s.d === day();
+    if(!sameDay && !(r && r.ok)){ dtRender(); return; }
     s = dtState();
     if(r && r.already){ s.rw = Date.now(); lsSet(dtKey(), s); dtRender(); toast(T('今天的任務獎勵已經領過了(可能在別台)', '今日任務獎勵已領取(其他裝置)'), '#cfe8ff', 2600); return; }
     if(!(r && r.ok)){ toast('📶 ' + T('網路不穩,還沒領到,請再按一次', '網路不穩,請再試一次'), '#ff8844', 2600); return; }
     try{ backpackAdd('summon_crystal', 1, '每日任務卡'); backpackAdd('skill_upgrade_book', 1, '每日任務卡'); }catch(_){}
-    s.rw = Date.now(); lsSet(dtKey(), s); dtRender();
+    if(sameDay){ s.rw = Date.now(); lsSet(dtKey(), s); }
+    dtRender();
     sfx('sfx-powerup', 0.8);
     toast('🎉 ' + T('今日任務完成!🔮 召喚水晶 ×1＋📖 技能升級書 ×1', '今日任務完成:🔮×1、📖×1'), '#9dff8a', 3600);
     try{ if(typeof gameCloudSave === 'function'){ var p = gameCloudSave(); if(p && p.catch) p.catch(function(){}); } }catch(_){}
