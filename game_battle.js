@@ -65079,8 +65079,9 @@ function _realAiAct(a){
         for(var i = 0; i < hits; i++){ if(t1 && t1.curHp > 0) hitOne(t1, per, elemOf(i), i > 0 ? { noCounter:true } : null); }
         if(_t1Live && fx.seven==='voidgod' && fx.slot==='bu'){
           if(t1.curHp<=0){
-            if(!(t1._burstNoRevive>2+fx.extraTurns)){ t1._burstNoRevive=2+fx.extraTurns; t1._voidSeal=true; }
-            try{ bannerFX(t1,'死亡虛空・禁復活'+(2+fx.extraTurns)+'回合','#c7a0ff',1000); }catch(_){}
+            const sealTurns=2+fx.extraTurns+(fx.sealExtra||0);
+            if(!(t1._burstNoRevive>sealTurns)){ t1._burstNoRevive=sealTurns; t1._voidSeal=true; }
+            try{ bannerFX(t1,'死亡虛空・禁復活'+t1._burstNoRevive+'回合','#c7a0ff',1000); }catch(_){}
           }else if(a.curHp>0){
             addBuff(a,'immune',1+fx.extraTurns);
             if(hasBuff(a,'immune')) try{ bannerFX(a,'死亡虛空・無敵'+(1+fx.extraTurns)+'回合','#c7a0ff',1000); }catch(_){}
@@ -98148,6 +98149,26 @@ window._FM_DEFS = {
   function _tag(bg, bd, col, txt){ return '<span class="stag" style="background:' + bg + ';border:1px solid ' + bd + ';color:' + col + ';white-space:nowrap;">' + txt + '</span>'; }
   // 每一環共用一次旋轉，單層一枚符文。圖形只占肖像邊緣，不攔截點擊。
   const orbitGlyphs={
+    aquarius:['#62eaff','M-6 -1L-3 -4L0 -2L3 -4L6 -2V0L3 -2L0 0L-3 -2L-6 1Z M-6 3L-3 0L0 2L3 0L6 2V4L3 2L0 4L-3 2L-6 5Z'],
+    prey:['#ffb85b','M-6 -5H-1V-3H-4V0H-6Z M6 5H1V3H4V0H6Z M0 -2L2 0L0 2L-2 0Z'],
+    mask:['#ff8fcf','M-6 -4Q0 -6 6 -4Q6 4 0 6Q-6 4 -6 -4M-4 -2L-1 0H-4Z M4 -2L1 0H4Z M-2 3Q0 0 2 3Z'],
+    blood:['#f93869','M0 -6Q-9 5 0 6Q9 5 0 -6M0 -1L2 2L0 4L-2 2Z'],
+    spirit:['#fff3a2','M0 6L-4 -4L-1 -2V-6H1V-2L4 -4Z M-6 -5L-3 3L-6 0Z M6 -5L3 3L6 0Z'],
+    time:['#bdacff','M-5 -6H5L2 0L5 6H-5L-2 0Z M-2 -4H2L0 -1Z M-2 4H2L0 1Z'],
+    skull:['#dec8ff','M-5 1Q-7 -6 0 -6Q7 -6 5 1L3 3V5H-3V3Z M-4 -2H-1V1H-4Z M1 -2H4V1H1Z'],
+    steal:['#99d2f5','M-6 -4L0 -2L6 -4L4 2L0 4L-4 2Z M-4 -1L-1 0L-3 1Z M4 -1L1 0L3 1Z'],
+    wanted:['#ffdb74','M0 -6L2 -2L6 -2L3 1L4 6L0 3L-4 6L-3 1L-6 -2L-2 -2Z'],
+    bomb:['#ff915b','M0 -3A4 4 0 1 0 .1 -3L1 -5L4 -6L3 -4Z'],
+    red:['#ff473c','M-6 0L-4 -2L-1 1L5 -5L6 -3L-1 5Z'],
+    azure:['#52aaff','M0 -6Q6 0 4 4Q0 8 -4 4L-5 -3L-2 0Z M0 0L2 4H-2Z'],
+    rod:['#d1ff39','M-2 -6H4L0 -1H4L-3 6L-1 1H-5Z'],
+    beacon:['#fff694','M0 -6L2 -2L6 0L2 2L0 6L-2 2L-6 0L-2 -2Z'],
+    fang:['#fc668d','M-6 -4H6L4 5L2 -1H-2L-4 5Z'],
+    devour:['#ba84ff','M5 -4A6 6 0 1 0 5 4L0 0Z M-2 -3H0V-1H-2Z'],
+    horn:['#f9bd44','M-6 -6L-2 -1H2L6 -6L5 1L0 5L-5 1Z'],
+    tide:['#6bdaff','M-6 4Q-2 -8 5 -3Q-1 -3 1 1Q3 4 6 0Q6 6 -6 4Z'],
+    doom:['#eb97fc','M-2 -6H2V-3H5V0H2V6H-2V0H-5V-3H-2Z'],
+    seal:['#e6abff','M0 -6L6 0L0 6L-6 0Z M-3 -1H3V1H-3Z'],
     void:['#cf94ff','M0 -6L4 0L0 6L-4 0Z M0 -2L-1 0L0 2L1 0Z'],
     chain:['#57f6eb','M-2 -6H2V0H-2Z M-1 -4H1V-2H-1Z M-2 1H2V6H-2Z M-1 2H1V5H-1Z'],
     nail:['#ffbe86','M-4 -5H4V-3H1L0 6L-1 -3H-4Z'],
@@ -98163,6 +98184,34 @@ window._FM_DEFS = {
     const s=_hsPeek(h)||{}, m=_marks(h)||{};
     const counts={void:m.void?.n,chain:m.chain?.n,nail:m.nail?.n,planets:s.planets,charge:s.charge,
       grudge:s.grudge,pass:s.pass?1:0,curse:s.curse?1:0,eye:s.predictedMoves?.length};
+    // 舊技能沿用原有戰鬥識別、期限和消耗條件。不另外啟動計時器或改寫狀態。
+    const bid=_bid(), round=_rd(), current=rec=>rec && rec.b===bid;
+    if(current(h._cstIlMk)) counts.blood=h._cstIlMk.n;
+    if(current(h._cstDtMk)) counts.time=h._cstDtMk.n;
+    if(current(h._cstOdMk)) counts.spirit=1;
+    if(current(h._cstGrMark)&&round<=h._cstGrMark.until) counts.skull=1;
+    if(current(h._cstScRed)&&round<=h._cstScRed.until) counts.red=1;
+    if(current(h._cstThMk)&&round<=h._cstThMk.r0+1) counts.steal=1;
+    if(current(h._cstAzBr)&&round<=h._cstAzBr.r+1) counts.azure=1;
+    if(h._cstWantedG===bid&&round<=h._cstWantedUntil) counts.wanted=1;
+    if(h._cstBombMark?.r>=round) counts.bomb=1;
+    if(h._zsPrey && W._ZS12?.isPrey?.(h._zsPrey,h)) counts.prey=1;
+    if(h._zcTide) counts.tide=h._zcTide;
+    const horn=h.buffs?.find(b=>b?._tbHorn);
+    if(horn) counts.horn=horn._tbHorn;
+    for(const st of h.status||[]){
+      if(!st || st.dur<=0) continue;
+      switch(st.type){
+        case '_aquariusMark':counts.aquarius=st._layers||1;break;
+        case 'joker_sad_mask':counts.mask=st._stacks||1;break;
+        case '_cstRod':counts.rod=1;break;
+        case '_cstBeacon':counts.beacon=1;break;
+        case '_cstBloodMark':counts.fang=1;break;
+        case '_youyouDevour':counts.devour=1;break;
+        case 'deathmark':counts[st._bomb?'bomb':'doom']=1;break;
+        case 'noheal_curse':if(st._cstTmSd) counts.seal=1;break;
+      }
+    }
     const keys=Object.keys(counts).filter(k=>counts[k]>0);
     if(!keys.length) return '';
     const still=V.fxOff()||W._lxpsFxOff||W._lxpsLiteOn?.()||W.navigator?.deviceMemory<=4||
@@ -98173,8 +98222,8 @@ window._FM_DEFS = {
       document.head.appendChild(css);
     }
     return '<svg aria-hidden="true" viewBox="-50 -50 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3">'+keys.map((k,j)=>{
-      const [color,path]=orbitGlyphs[k],n=Math.min(6,counts[k]),r=42-(j%3)*5;
-      const spin=still?'':'animation:lxMarkSpin '+(6+j)+'s linear infinite '+(j%2?'reverse':'normal');
+      const [color,path]=orbitGlyphs[k],n=Math.min(k==='nail'?8:k==='mask'?7:6,counts[k]),r=42-(j%3)*5;
+      const spin=still||j>=3?'':'animation:lxMarkSpin '+(6+j)+'s linear infinite '+(j%2?'reverse':'normal');
       let art='<circle r="'+r+'" fill="none" stroke="'+color+'" stroke-width=".6" opacity=".56" stroke-dasharray="20 4 2 6"/>';
       for(let i=0;i<n;i++){
         art+='<g transform="rotate('+(i*360/n+25+j*137)+') translate(0 -'+r+')">'+
@@ -98399,6 +98448,7 @@ window._FM_DEFS = {
     if(!t && !old?.curse) return;
     const s=_hs(h), r=_rd();
     if(s.sevenRound===r) return;
+    const opening=s.sevenRound==null?(t?.opening||0):0;
     s.sevenRound=r;
     if(s.curse && s.curse.start<r){
       const c=s.curse, owner=G[c.side].find(x=>x && x.pos===c.pos && x.name==='墨娜');
@@ -98406,12 +98456,13 @@ window._FM_DEFS = {
       if(owner) _hit(owner,h,c.amount,'dark',{_isDotTick:true,skillLabel:'地面詛咒'});
     }
     if(!t || h.curHp<=0) return;
-    if(t.id==='solfall') s.planets=Math.min(3,(s.planets||0)+1);
-    if(t.id==='hexdoll') s.grudge=Math.min(5,(s.grudge||0)+1);
+    if(t.id==='solfall') s.planets=Math.min(3,(s.planets||0)+1+opening);
+    if(t.id==='hexdoll') s.grudge=Math.min(5,(s.grudge||0)+1+opening);
     if(t.id==='mooncap'){
       const team=_alive(G[h.side]), low=team.reduce((a,b)=>a.curHp/a.hp<=b.curHp/b.hp?a:b);
       const mate=team.find(x=>x.name==='菇女' && x!==low);
-      const total=Math.max(1,Math.floor(_spv(h)*_arenaK(t.v)/100)), extra=mate?Math.floor(total/2):0;
+      const bonus=low.curHp*2<low.hp?(t.lowShield||0):0;
+      const total=Math.max(1,Math.floor(_spv(h)*_arenaK(t.v)*(100+bonus)/10000)), extra=mate?Math.floor(total/2):0;
       const src='mooncap_'+h.pos;
       for(const ally of G[h.side]) if(ally && ally.curHp<=0 && ally.buffs) ally.buffs=ally.buffs.filter(b=>b?._src!==src);
       for(const ally of team){
@@ -98439,19 +98490,19 @@ window._FM_DEFS = {
     let bonus=0;
     if(fx.seven==='solfall'){
       if(key==='s1') s.planets=Math.min(3,(s.planets||0)+1);
-      else { bonus=(s.planets||0)*20; s.planets=0; }
+      else { bonus=(s.planets||0)*20; s.planets=s.planets===3?(fx.reorbit||0):0; }
     }
     if(fx.seven==='voidgod' && key==='s2' && a.curHp>0){
       a.curHp=Math.max(1,a.curHp-Math.max(1,Math.floor(a.hp/10)));
     }
     if(fx.seven==='striker'){
-      if(key==='bu'){ bonus=(s.charge||0)*(tr?.v||0); s.charge=0; }
+      if(key==='bu'){ bonus=(s.charge||0)*(tr?.v||0); s.charge=s.charge===2?(fx.recharge||0):0; }
       else {
         if(tr) s.charge=Math.min(2,(s.charge||0)+1);
         if(key==='s1'){s.guardRound=_rd()+fx.extraTurns;_gs().guardRound=Math.max(_gs().guardRound||0,s.guardRound);s.guard=fx.power;}
         else {
           const team=_alive(G[a.side]), next=team[(team.indexOf(a)+1)%team.length];
-          if(next && next!==a){_hs(next).pass=fx.power;_ban(next,'⚽ 接力 +'+fx.power+'%');_rc(next);}
+          if(next && next!==a){const pass=fx.power+(tr?.passUp||0);_hs(next).pass=pass;_ban(next,'⚽ 接力 +'+pass+'%');_rc(next);}
         }
       }
     }
@@ -98463,23 +98514,23 @@ window._FM_DEFS = {
     if(loss<=0 || opts?.isRebound || opts?._sevenExtra) return;
     const tr=_trait(a,'seven'), def=_trait(target,'seven');
     if(tr?.id==='hexdoll' && a.curHp>0){
-      const heal=Math.floor(loss*(_hs(a).grudge||0)*tr.v/100);
+      const heal=Math.floor(loss*Math.min(50,(_hs(a).grudge||0)*tr.v)/100);
       if(heal) _heal(a,heal,a);
     }
     if(target.curHp<=0) return;
     if(fx?.seven==='mona' && fx.slot==='s1'){
-      _hs(target).curse={side:a.side,pos:a.pos,start:_rd(),left:2+fx.extraTurns,amount:_spv(a)*0.5*fx.castMult};
+      _hs(target).curse={side:a.side,pos:a.pos,start:_rd(),left:2+fx.extraTurns,amount:_spv(a)*(50+(tr?.curseUp||0))/100*fx.castMult};
       addBuff(target,'_buffSeal',2+fx.extraTurns);
       _ban(target,'🔮 詛咒・禁益');
     }
     // 追加段也屬直接攻擊，可暴擊及吸血，但不可再次觸發斷頭。
-    if(fx?.seven==='hexdoll' && fx.slot==='bu' && !opts?._dollFollow && hp0*5<target.hp*2)
+    if(fx?.seven==='hexdoll' && fx.slot==='bu' && !opts?._dollFollow && hp0*100<target.hp*(40+(fx.executeUp||0)))
       _hit(a,target,_atkv(a)*3*fx.castMult,'dark',{_dollFollow:true,skillLabel:'斷頭追加'});
     if(def?.id==='voidgod' && !opts?.noCounter && a.curHp>0 && target.curHp>0 && Math.random()*100<def.v){
       // 依當下攻擊值算出反擊量，再走固定傷害結算，保留無敵、保命及首領上限。
       if(_hasBuff(a,'immune')){ _ban(a,'無敵'); return; }
       _ban(target,'虛空反擊');
-      _hit(target,a,_atkv(target)*0.8,'dark',{_sevenExtra:true,_voidCounter:true,fixedDmg:true,
+      _hit(target,a,_atkv(target)*(80+(def.counterUp||0))/100,'dark',{_sevenExtra:true,_voidCounter:true,fixedDmg:true,
         noHalfDmg:true,noGuard:true,skillLabel:'虛空反擊'});
     }
   }
@@ -98563,7 +98614,7 @@ window._FM_DEFS = {
   // ── clone 分身 ──
   function _shadowSpawn(h,t){
     if(h.curHp<=0 || _clones(h).length) return;
-    _cloneSpawn(h,{clone:1,cloneName:'幽影分身',clonePct:t.v,cloneD:3,cloneAtkPct:t.v,cloneE:'dark'});
+    _cloneSpawn(h,{clone:1,cloneName:'幽影分身',clonePct:t.v,cloneD:3,cloneAtkPct:t.v+(t.shadowUp||0),cloneE:'dark'});
     const C=_hs(h).clone;
     C.shadow=true; C.spawnRound=_rd(); delete C.returnRound;
   }
@@ -98803,7 +98854,7 @@ window._FM_DEFS = {
             if(!opts?.isRebound && !opts?._sevenExtra && target.curHp>0){
               const def=W._STU7?.byName[target.name] && _trait(target,'seven'), saved=_hsPeek(act);
               if(def?.id==='solfall' && _hsPeek(target)?.planets>0 && !opts?.mustHit && !opts?.ignoreEvasion &&
-                 Math.random()*100<(_hs(target).planets||0)*def.v){ _ban(target,'星軌迴避'); return 0; }
+                 Math.random()<Math.min(70,_hs(target).planets*def.v+(def.orbitDodge||0))/100){ _ban(target,'星軌迴避'); return 0; }
               if(def?.id==='mona'){
                 const p=_monaForecast(_hs(target),act,opts,inCur?CUR:null,_rd(),def.v);
                 if(!p){ if(inCur) (CUR.immune ||= new Set()).add(target); _ban(target,'預言免疫'); return 0; }
@@ -98811,6 +98862,7 @@ window._FM_DEFS = {
               }
               if(saved?.pass){ f*=1+saved.pass/100; delete saved.pass; _rc(act); }
               if(inCur && CUR.bonus) f*=1+CUR.bonus/100;
+              if(cfx?.cursedBonus && _hsPeek(target)?.curse) f*=1+cfx.cursedBonus/100;
               if(saved?.grudge && _trait(act,'seven')?.id==='hexdoll' && !opts.isReflect && !opts.isTraitShare){
                 const layers=Math.min(5,saved.grudge);
                 const stab=cfx?.seven==='hexdoll' && cfx.slot==='s2' && layers>=3;
