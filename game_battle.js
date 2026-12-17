@@ -77767,44 +77767,73 @@ try{
   document.addEventListener('focusin', function(e){ if(window._lxpsIsTypingField(e.target)) window._lxpsTypingLastTs = Date.now(); }, true);
   document.addEventListener('focusout', function(e){ if(window._lxpsIsTypingField(e.target)) window._lxpsTypingLastTs = Date.now(); }, true);
 }catch(_eTyp){}
-function ctrlFullscreen(){
-  const btn=document.getElementById('ctrl-fs');
+// 主動退出後，本頁不再自動進入。只有觸控裝置意外退出時才恢復。
+function _lxpsFsActive(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+    document.webkitCurrentFullScreenElement || document.webkitIsFullScreen ||
+    document.mozFullScreenElement || document.msFullscreenElement);
+}
+function _lxpsCanRestoreFs(){
+  return !window._lxpsFsWindowed && !_lxpsFsActive() && document.visibilityState==='visible' &&
+    !!(window._isMobileDevice && window._isMobileDevice()) &&
+    !(window._lxpsTypingActive && window._lxpsTypingActive());
+}
+function _lxpsFsSync(root=document){
+  const active=_lxpsFsActive(), label=active?'離開全螢幕':'全螢幕';
+  root.querySelectorAll('#ctrl-fs,[data-lxps-fs]').forEach(btn=>{
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-label',label);
+    btn.setAttribute('aria-pressed',String(active));
+    const tip=btn.querySelector('.ctrl-tip');
+    if(tip) tip.textContent=label;
+    else btn.title=label;
+  });
+}
+function _lxpsFsCall(exit,failed){
   const el=document.documentElement;
-  // Already in fullscreen → exit
-  const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-  if(isFs){
-    const exit = document.exitFullscreen || document.webkitExitFullscreen;
-    if(exit) exit.call(document).catch(()=>{});
+  const fn=exit ? (document.exitFullscreen || document.webkitExitFullscreen ||
+    document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen)
+    : (el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen ||
+       el.mozRequestFullScreen || el.msRequestFullscreen);
+  if(!fn){ failed(); return; }
+  try{
+    const result=exit ? fn.call(document) : fn.call(el);
+    Promise.resolve(result).then(()=>_lxpsFsSync(),failed);
+  }catch(_){ failed(); }
+}
+function ctrlFullscreen(){
+  const exit=_lxpsFsActive();
+  window._lxpsFsWindowed=exit;
+  clearTimeout(window._fsAutoRestoreTimer);
+  const failed=()=>{
+    _lxpsFsSync();
+    if(typeof _showInGameToast==='function'){
+      _showInGameToast(/Macintosh/.test(navigator.userAgent) && !navigator.maxTouchPoints ?
+        '請從瀏覽器「顯示方式」選單切換全螢幕，或點視窗左上角綠色按鈕。' :
+        '瀏覽器未能切換全螢幕，請使用瀏覽器的全螢幕功能。','#ffe066',3600);
+    }
+  };
+  if(!exit && /Macintosh/.test(navigator.userAgent) && !navigator.maxTouchPoints &&
+     window.matchMedia?.('(display-mode: fullscreen)').matches){
+    window._lxpsFsWindowed=true;
+    failed();
     return;
   }
-  // Request fullscreen (PC + iPad/Safari)
-  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-  if(req){
-    req.call(el,{navigationUI:'hide'}).catch(e=>{
-      // On some iPad/iOS, fullscreen API not supported — try screen.orientation lock as fallback
-      if(screen.orientation && screen.orientation.lock){
-        screen.orientation.lock('landscape').catch(()=>{});
-      }
-    });
-  } else if(screen.orientation && screen.orientation.lock){
-    // Fallback for environments without fullscreen API
-    screen.orientation.lock('landscape').catch(()=>{});
-  }
+  _lxpsFsCall(exit,failed);
+
 }
 // Keep button state in sync for all fullscreen change events (PC + iPad)
-['fullscreenchange','webkitfullscreenchange','mozfullscreenchange'].forEach(ev=>{
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
   document.addEventListener(ev,()=>{
-    const btn=document.getElementById('ctrl-fs');
-    if(btn){
-      const isFs=document.fullscreenElement||document.webkitFullscreenElement;
-      btn.classList.toggle('active',!!isFs);
-      btn.querySelector('.ctrl-tip').textContent=isFs?'離開全螢幕':'全螢幕';
+    _lxpsFsSync();
+    if(document.getElementById('ctrl-fs')){
       // ★ v1.0.20260422.0108 — 用 retry 版本解決 iPad viewport 延遲回報問題
       if(typeof _scaleToViewportRetry === 'function') _scaleToViewportRetry();
       else setTimeout(scaleToViewport,100);
     }
     // ★ 退出全螢幕後自動重取（平板不小心滑到邊界觸發退出時自動恢復）
-    const _isNowFs = document.fullscreenElement||document.webkitFullscreenElement;
+    const _isNowFs = _lxpsFsActive();
+    if(!_isNowFs && !(window._isMobileDevice && window._isMobileDevice())) window._lxpsFsWindowed=true;
     if(!_isNowFs && document.visibilityState==='visible'){
       // ★ 全螢幕退出時，立即恢復 BGM（Safari 退出全螢幕不會停音，但以防萬一）
       try{
@@ -77813,23 +77842,12 @@ function ctrlFullscreen(){
           if(_bgmEl2 && _bgmEl2.paused && !_bgmMuted) _bgmEl2.play().catch(()=>{});
         }
       }catch(_){}
-      // 延遲 1.5 秒後重取，避免使用者主動退出時也強制恢復
-      if(window._fsAutoRestoreTimer) clearTimeout(window._fsAutoRestoreTimer);
-      window._fsAutoRestoreTimer = setTimeout(function(){
-        // 再次確認：若 1.5 秒後依然不在全螢幕 → 自動重取
-        if(window._lxpsTypingActive && window._lxpsTypingActive()) return;   /* ★ v5.233.0 正在打字不重取(iPad Safari 全螢幕不允許打字,重取會收掉鍵盤) */
-        if(!(document.fullscreenElement||document.webkitFullscreenElement)){
-          const el2 = document.documentElement;
-          const fn2 = el2.requestFullscreen||el2.webkitRequestFullscreen||el2.mozRequestFullScreen;
-          // ★ v1.0.20260428.3930 — 必須處理 promise rejection,
-          //   否則「API can only be initiated by a user gesture」會變成 unhandled rejection 中斷後續流程
-          if(fn2){ try{ const _p = fn2.call(el2,{navigationUI:'hide'}); if(_p && _p.catch) _p.catch(()=>{}); }catch(_){} }
-          // 同時鎖橫式
-          if(screen.orientation&&screen.orientation.lock){
-            screen.orientation.lock('landscape').catch(()=>{});
-          }
-        }
-      }, 1500);
+      clearTimeout(window._fsAutoRestoreTimer);
+      if(_lxpsCanRestoreFs()){
+        window._fsAutoRestoreTimer=setTimeout(()=>{
+          if(_lxpsCanRestoreFs()) _lxpsFsCall(false,()=>{});
+        },1500);
+      }
     } else if(_isNowFs){
       // 進入全螢幕時：立即鎖橫式
       if(screen.orientation&&screen.orientation.lock){
@@ -77908,10 +77926,9 @@ function ctrlBattleToggle(show){
 function ctrlQuit(){
   _customConfirm('確定要結束遊戲嗎？', function(){
   // Exit fullscreen first
-  const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen;
-  if((document.fullscreenElement||document.webkitFullscreenElement) && exitFs){
-    exitFs.call(document).catch(()=>{});
-  }
+  window._lxpsFsWindowed=true;
+  clearTimeout(window._fsAutoRestoreTimer);
+  if(_lxpsFsActive()) _lxpsFsCall(true,()=>{});
   // Stop ALL audio immediately (mobile fix)
   bgmStop();
   exitAdventureMode();
@@ -77966,14 +77983,14 @@ function ctrlQuit(){
 
 // Auto-fullscreen on first interaction (required by browser policy)
 let _autoFsAttempted = false;
-function _tryAutoFullscreen(){
+function _tryAutoFullscreen(e){
   if(_autoFsAttempted) return;
-  _autoFsAttempted = true;
-  const el=document.documentElement;
-  const req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
-  if(req) req.call(el,{navigationUI:'hide'}).catch(()=>{});
+  _autoFsAttempted=true;
   document.removeEventListener('click',_tryAutoFullscreen,true);
   document.removeEventListener('touchstart',_tryAutoFullscreen,true);
+  if(window._lxpsFsWindowed || _lxpsFsActive() ||
+     e?.target?.closest?.('#ctrl-fs,[data-lxps-fs]')) return;
+  _lxpsFsCall(false,()=>{});
 }
 // Trigger on very first click anywhere (covers both PC click and iPad tap)
 document.addEventListener('click',_tryAutoFullscreen,true);
@@ -79250,13 +79267,8 @@ document.addEventListener('visibilitychange', function(){
     }
     // ★ 回前台自動重取全螢幕 + 鎖橫式（防止 iPad 退出全螢幕後不會自動恢復）
     setTimeout(function(){
-      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if(!isFs && !(window._lxpsTypingActive && window._lxpsTypingActive())){   /* ★ v5.233.0 正在打字不重取 */
-        const el = document.documentElement;
-        const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
-        // ★ v1.0.20260428.3930 — 處理 promise rejection
-        if(fn){ try{ const _p = fn.call(el,{navigationUI:'hide'}); if(_p && _p.catch) _p.catch(()=>{}); }catch(_){} }
-      }
+      if(_lxpsCanRestoreFs()) _lxpsFsCall(false,()=>{});
+      if(window._lxpsFsWindowed) return;
       // 鎖橫式方向
       if(screen.orientation && screen.orientation.lock){
         screen.orientation.lock('landscape').catch(()=>{});
@@ -79551,12 +79563,13 @@ window.addEventListener('pagehide', function(e){
       var newH = window.visualViewport.height;
       // 高度縮小超過 50px = Safari UI 出現了
       // ★ v5.233.0 — 但鍵盤彈出也會讓高度縮小超過 50px!此時重取全螢幕會把鍵盤收掉(iPad Safari 全螢幕不允許打字)⇒ 正在打字就跳過
-      if(_lastViewportH - newH > 50 && !(window._lxpsTypingActive && window._lxpsTypingActive())){
+      if(_lastViewportH - newH > 50 && _lxpsCanRestoreFs()){
         // 嘗試重取全螢幕
         setTimeout(function(){
           var el = document.documentElement;
           var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
-          if(fn && !(document.fullscreenElement || document.webkitFullscreenElement)){
+          if(!_lxpsCanRestoreFs()) return;
+          if(fn){
             // ★ v1.0.20260428.3930 — 處理 promise rejection
             try{ var _p = fn.call(el, {navigationUI:'hide'}); if(_p && _p.catch) _p.catch(function(){}); }catch(_){}
           }
@@ -79738,7 +79751,7 @@ window.addEventListener('orientationchange',function(){
       screen.orientation.lock('landscape').catch(()=>{});
     }
     // 若全螢幕遺失則重取
-    if(!(document.fullscreenElement||document.webkitFullscreenElement)){
+    if(_lxpsCanRestoreFs()){
       const el = document.documentElement;
       const fn = el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen;
       // ★ v1.0.20260428.3930 — 處理 promise rejection
@@ -86545,6 +86558,7 @@ ADV_STAGES.china = {
 try{ window.ADV_STAGES = ADV_STAGES; }catch(_){}
 
 function _requestFullscreenAll(){
+  if(window._lxpsFsWindowed || _lxpsFsActive()) return;
   // ★ v3.16.40 — 請求全螢幕前先設「全螢幕切換瞬間」旗標,讓 visibilitychange 略過進全螢幕那一下的假隱藏。
   try{ if(typeof window._lxpsMarkFsTransition === 'function') window._lxpsMarkFsTransition(); }catch(_){}
   // 支援各平台全螢幕：標準、webkit（iOS/Safari）、moz（Firefox）、ms（舊Edge）

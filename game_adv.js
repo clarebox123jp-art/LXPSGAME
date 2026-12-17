@@ -11324,7 +11324,7 @@ window._showTaiwanMap = function(){
     'display:flex;align-items:center;justify-content:center;transition:all 0.15s;';
   taiwanCtrlBar.innerHTML =
     '<button onclick="try{playSfx(\'sfx-gentle\',0.4);ctrlFullscreen();}catch(_){}"' +
-      ' style="' + _twCtrlBtnStyle + '" title="全螢幕"' +
+      ' data-lxps-fs style="' + _twCtrlBtnStyle + '" title="全螢幕"' +
       ' onmouseover="this.style.background=\'rgba(40,60,100,1)\';this.style.transform=\'scale(1.08)\';"' +
       ' onmouseout="this.style.background=\'rgba(8,10,20,0.85)\';this.style.transform=\'scale(1)\';">⛶</button>' +
     '<button onclick="try{playSfx(\'sfx-gentle\',0.4);ctrlOpenVolumePanel(\'bgm\');}catch(_){}"' +
@@ -11340,6 +11340,7 @@ window._showTaiwanMap = function(){
       ' onmouseover="this.style.background=\'rgba(80,30,30,1)\';this.style.transform=\'scale(1.08)\';"' +
       ' onmouseout="this.style.background=\'rgba(8,10,20,0.85)\';this.style.transform=\'scale(1)\';">✕</button>';
   ov.appendChild(taiwanCtrlBar);
+  if(typeof _lxpsFsSync==='function') _lxpsFsSync(ov);
 
   // ── 主區域:左欄 / 中央地圖 / 右欄 ──
   // ★ v1.0.20260428.3820 — 改用 position:relative + 子元素 absolute,讓地圖填滿整個區域、卡片浮在兩側
@@ -64579,6 +64580,7 @@ window._isIOS = function(){
 
 // 一鍵開啟全螢幕並嘗試鎖定橫式(必須在 user gesture 內呼叫,如按鈕 click)
 window._enterMobileFullscreenLandscape = async function(){
+  if(window._lxpsFsWindowed) return;
   try{
     // 1. 進入全螢幕
     const _el = document.documentElement;
@@ -64689,7 +64691,7 @@ async function _openInChrome() {
     try{
       const el = document.documentElement;
       const fn = el.requestFullscreen || el.webkitRequestFullscreen;
-      if(fn) fn.call(el, {navigationUI:'hide'}).catch(()=>{});
+      if(fn && !window._lxpsFsWindowed) Promise.resolve(fn.call(el)).catch(()=>{});
     }catch(_){}
     return;
   }
@@ -70657,7 +70659,7 @@ window._lxpsToggleCdn = function(enabled){
       var el = document.documentElement;
       var fn = el.requestFullscreen || el.webkitRequestFullscreen;
       // ★ v1.0.20260428.3930 — 處理 promise rejection
-      if(fn) try{ var _p = fn.call(el, {navigationUI:'hide'}); if(_p && _p.catch) _p.catch(function(){}); }catch(_){}
+      if(fn && !window._lxpsFsWindowed) try{ var _p = fn.call(el, {navigationUI:'hide'}); if(_p && _p.catch) _p.catch(function(){}); }catch(_){}
       if(screen.orientation && screen.orientation.lock){
         screen.orientation.lock('landscape').catch(function(){});
       }

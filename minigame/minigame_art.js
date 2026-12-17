@@ -36,7 +36,7 @@
 (function(){
 'use strict';
 if(window.ARTW) return;
-var ART_VER = 'v1.4.36'; /* ★ v1.641.0(2026-12-11・老師「創藝工坊的老師台 新增把作品傳送到交給老師」)老師台看繳交/評分牆「📤 傳給美術老師」;學生畫室看得到美術老師的評分 */ void 'v1.4.35'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)同步狀態紅字(待補登記/版本太舊)、老師台📋清單落後掃描＋一鍵補正 */ void 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.38'; /* ★ v1.641.0(2026-12-11・老師「創藝工坊的老師台 新增把作品傳送到交給老師」)老師台看繳交/評分牆「📤 傳給美術老師」;學生畫室看得到美術老師的評分 */ void 'v1.4.35'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)同步狀態紅字(待補登記/版本太舊)、老師台📋清單落後掃描＋一鍵補正 */ void 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -2458,7 +2458,7 @@ function canvasOpen(opt){
   var ratio = RATIOS[opt.ratio] ? opt.ratio : '4:3';
   W = Math.round(RATIOS[ratio][0] * scale); H = Math.round(RATIOS[ratio][1] * scale);
   var S = { tool: opt.gray ? 'pencil' : (opt.brushes && opt.brushes[0]) || 'pencil', size: {}, op: 1, color: opt.gray ? '#292929' : '#2e6fd8', prev: '#ffffff', recent: (function(){ try{ var a = JSON.parse(lsGet('art_rc_' + (A.uid || 'guest')) || '[]'); return (a && a.push) ? a.filter(function(x){ return typeof x === 'string' && /^#[0-9a-f]{3,8}$/i.test(x); }).slice(0, 10) : []; }catch(eR){ return []; } })(),   /* ★ v1.626.0 最近顏色記在這台、依帳號分開(同美術設計師) */ layers: [], li: 0, undo: [], redo: [], view: { s: 1, x: 0, y: 0 }, grid: !!opt.grid,
-            ptr: {}, stroke: null, gest: null, penSeen: false, space: false, dirty: 0, strokes: 0, eyedrop: false, rafq: false, closed: false, used: {}, tlN: {}, lid: 0, ck: '', sticker: '⭐',
+            ptr: {}, stroke: null, gest: null, penSeen: 0, space: false, dirty: 0, strokes: 0, eyedrop: false, rafq: false, closed: false, used: {}, tlN: {}, lid: 0, ck: '', sticker: '⭐',
             tol: 32, float: null, fdrag: null, lasso: null, xmode: 'uni', lastFill: null };   /* ★ v1.2.0 tol 油漆桶臨界值、float 剪下/變形中的浮動圖片、lasso 剪刀路徑 */
   /* ★ v1.3.0(2026-11-19・老師選「乙」+「畫筆感壓、即時反應和流暢感再提升;網路上推薦的其他繪圖 APP 好用功能學起來」)
      新狀態:view.r 旋轉(弧度)、view.fx 左右翻轉檢視(1/-1);sym 對稱輔助;persp 透視格線;sel 選取範圍(canvas);selMode 選取方式;
@@ -3376,16 +3376,52 @@ function canvasOpen(opt){
   /* ── 指標事件:筆/滑鼠/觸控 ── */
   function pts(){ var a = [], k2; for(k2 in S.ptr){ if(S.ptr.hasOwnProperty(k2)) a.push(S.ptr[k2]); } return a; }
   stage.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  function finishPointer(p){
+    if(!p) return;
+    if(wrap._mgPalm && wrap._mgPalm.release) wrap._mgPalm.release(p.id);
+    upH({type:'pointercancel', pointerId:p.id, pointerType:p.type, clientX:p.x, clientY:p.y});
+    try{ if(stage.hasPointerCapture(p.id)) stage.releasePointerCapture(p.id); }catch(_){}
+  }
+  function outsideUp(e){
+    if(!S.closed && S.ptr[e.pointerId] && !stage.contains(e.target)) finishPointer(S.ptr[e.pointerId]);
+  }
+  // WebKit 遺漏抬筆又沒有捕捉時，筆尖可能已經移到工具列。
+  function outsideHover(e){
+    if(e.pointerType !== 'touch' && e.buttons === 0 && !(e.pressure > 0)) outsideUp(e);
+  }
+  window.addEventListener('pointermove',outsideHover,true);
+  window.addEventListener('pointerup',outsideUp,true);
+  window.addEventListener('pointercancel',outsideUp,true);
   stage.addEventListener('pointerdown', function(e){
+    if(e.target.closest && e.target.closest('button,input,select,textarea,.cvpop,#art-cv-wur,#art-cv-rotb')) return;
     e.preventDefault();
+    // 新落筆優先，清除漏掉放開事件的上一筆及殘留縮放手勢。
+    if(e.pointerType === 'touch' && S.ptr[e.pointerId]){
+      S.gest = null;
+      upH({type:'pointercancel',pointerId:e.pointerId});
+    }
+    if(e.pointerType !== 'touch'){
+      S.gest = null;
+      pts().forEach(function(p){
+        if(p.type === 'touch') p.palm = true;
+        else if(p.id === e.pointerId || p.type === e.pointerType || e.pointerType === 'pen') {
+          if(p.id === e.pointerId) upH({type:'pointercancel',pointerId:p.id});
+          else finishPointer(p);
+        }
+      });
+      if(S.stroke && (!S.ptr[S.stroke.pid] || S.ptr[S.stroke.pid].palm)) strokeEnd();
+    }
     try{ stage.setPointerCapture(e.pointerId); }catch(_){}
     /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:QuickShape 第二指吸附 — 形狀已辨識、手還沒放開時,另一指按住畫面 ⇒ 吸成正圓/正方形/45° 直線(不進捏合縮放;
        之後繼續拖,PK.shapeAdjust 會自己看 PK.qsSnapHeld 判斷另一指還按著沒,放開那一指就恢復自由調整) */
     var qsP = S.stroke && S.ptr[S.stroke.pid];   /* (2026-12-15)畫線那一指超過 3 秒沒動 ⇒ 多半是漏送放開的幽靈手指,不再當成「按住吸附」(否則之後每一下都被吃掉) */
     if(S.stroke && S.stroke.qs && e.pointerId !== S.stroke.pid && PK && PK.shapeSnap && !(qsP && now() - (qsP.lm || qsP.t) > 3000)){ S.stroke.qs.s = PK.shapeSnap(S.stroke.qs.s); qsRedraw(); return; }
     S.ptrType = e.pointerType;
-    if(e.pointerType === 'pen') S.penSeen = true;
+    if(e.pointerType === 'pen') S.penSeen = now();
     S.ptr[e.pointerId] = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: now(), type: e.pointerType };
+    if(e.pointerType === 'touch' && pts().some(function(p){ return p.type === 'pen'; })){
+      S.ptr[e.pointerId].palm = true; return;
+    }
     var touches = tps();
     if(e.pointerType === 'touch') S.lastDown = e;
     if(e.pointerType === 'touch' && touches.length >= 2){
@@ -3436,7 +3472,10 @@ function canvasOpen(opt){
   stage.addEventListener('touchcancel', tSync, { passive: true });
   stage.addEventListener('lostpointercapture', function(e){ if(S.ptr[e.pointerId]) upH(e); });
   function down1(e){
-    if(e.pointerType === 'touch' && S.penSeen && opt.task !== 'dots') return;   /* 防手掌誤觸:用過筆之後,手指只負責手勢;★ v1.3.6 點描關例外:手指也能點(老師「可以用手指來點」) */
+    if(e.pointerType === 'touch' && S.penSeen && opt.task !== 'dots'){
+      var sincePen = now()-S.penSeen;
+      if(sincePen < 250 || (sincePen < 2000 && Math.max(e.width||0,e.height||0)>=60)) return;
+    }
     if(S.pop || S.lmenu){ if(S.pop) popClose(); if(S.lmenu){ S.lmenu = 0; paintLayers(); } e.preventDefault(); return; }   /* ★ v1.626.0(老師「功能小視窗開啟時,點畫布任意地方都要自動關閉該視窗,加快節奏」)這一下只關視窗、不畫筆畫(免得誤畫) */
     if(S.adj){ toast(T({ c: '🎛 先按「✅ 套用」或「取消」再畫', p: '🎛 請先完成調整' })); return; }
     if(e.pointerType === 'mouse' && e.button === 2){ ctxMenu(e.clientX, e.clientY); return; }
@@ -3464,6 +3503,7 @@ function canvasOpen(opt){
     var p = S.ptr[e.pointerId], ts;
     if(e.pointerType !== 'touch'){ S.hover = toWorld(e.clientX, e.clientY); S.ptrType = e.pointerType; if(!S.stroke) req(); }
     if(!p) return;
+    if(p.type !== 'touch' && e.buttons === 0 && !(e.pressure > 0)){ finishPointer(p); return; }
     p.x = e.clientX; p.y = e.clientY; p.lm = now();
     if(p.palm) return;   /* 被當成手掌的觸碰:不畫、不縮放 */
     if(S.gest){ ts = tps(); if(ts.length >= 2){
@@ -3492,8 +3532,10 @@ function canvasOpen(opt){
     fire: function(n, st, t0){ var k; for(k in S.ptr){ if(S.ptr.hasOwnProperty(k) && S.ptr[k].type === 'touch') delete S.ptr[k]; } S.gest = null; multiTapGo(n, t0); } });
   function upH(e){
     var p = S.ptr[e.pointerId], g = S.gest;
+    if(!p) return;
+    if(p.type === 'pen') S.penSeen = now();
     delete S.ptr[e.pointerId]; clearTimeout(S.lp);
-    if(p && p.palm) return;   /* 手掌放開:什麼都不做 */
+    if(p.palm) return;   /* 手掌放開:什麼都不做 */
     if(g){ if(!tps().length){ S.gest = null; if(!g.moved && now() - g.t < 350) multiTapGo(g.n, g.t); } return; }   /* ★ v1.3.0 四指點一下 = 全螢幕(收起工具列);★ v1.3.8 經 multiTapGo 去重 */
     if(S.pan){ S.pan = null; stage.style.cursor = S.space ? 'grab' : 'crosshair'; return; }
     if(S.vpDrag && S.vpDrag.pid === e.pointerId){ S.vpDrag = null; req(); return; }
@@ -3564,7 +3606,15 @@ function canvasOpen(opt){
     else return;
     e.preventDefault();
   }
-  function onBlur(){ S.space = false; if(!S.pan) stage.style.cursor = 'crosshair'; }   /* ★ v1.2.1 切到別的視窗時放開空白鍵收不到 ⇒ 不要卡在手掌模式(下一筆畫不出來) */
+  function onBlur(){
+    if(S.closed) return;
+    S.space=false; S.gest=null; S.hover=null; S.lastDown=null;
+    if(S.stroke) strokeEnd();
+    opsClear();
+    pts().forEach(function(p){ try{ stage.releasePointerCapture(p.id); }catch(_){} });
+    S.ptr={}; S.penSeen=0; stage.style.cursor='crosshair';
+    if(wrap._mgPalm && wrap._mgPalm.reset) wrap._mgPalm.reset();
+  }
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey); window.addEventListener('blur', onBlur);
   /* ★ v1.0.3 畫布的遊玩說明:題目+評分標準(畫畫題)+畫布操作 */
   function cvHow(){
@@ -3910,7 +3960,7 @@ function canvasOpen(opt){
   function draftNow(){ if(!opt.task || !draftKey || S.noDraft || !S.dirty) return; if(S.float) floatCommit(); S.dseq = (S.dseq | 0) + 1;
     try{ var dr = { uid: cvUid, id: 'draft_' + dId, t: now(), stamp: fmtStamp(), ratio: ratio, lnames: lnames(), lprops: lprops(), tln: JSON.parse(JSON.stringify(S.tlN)), layers: S.layers.map(function(l){ return l.c.toDataURL('image/png'); }) };
       idbPut(draftKey, dr); clearTimeout(cdT[dr.id]); delete cdR[dr.id]; if(A.uid === cvUid) cloudWorkPut(dr, true); }catch(e){} }
-  function onHide(){ if(document.hidden && !S.closed){ if(sKey){ clearTimeout(dT); sDraftNow(); } else if(opt.task && draftKey){ clearTimeout(dT); draftNow(); } } }   /* 切背景/睡眠前先存 */
+  function onHide(){ if(document.hidden && !S.closed){ onBlur(); if(sKey){ clearTimeout(dT); sDraftNow(); } else if(opt.task && draftKey){ clearTimeout(dT); draftNow(); } } }   /* 切背景/睡眠前先存 */
   document.addEventListener('visibilitychange', onHide);
   function draftSoon(){ if(sKey){ sDraftSoon(); return; } if(!opt.task || !draftKey) return; clearTimeout(dT); dT = setTimeout(function(){ if(S.closed) return; if(S.float || S.stroke || S.adj){ draftSoon(); return; } var seq = ++S.dseq, rec = { uid: A.uid, id: 'draft_' + dId, t: now(), stamp: fmtStamp(), ratio: ratio, lnames: lnames(), lprops: lprops(), tln: JSON.parse(JSON.stringify(S.tlN)) };
     layersAsync(function(u){ if(seq !== S.dseq || S.noDraft) return; rec.layers = u; idbPut(draftKey, rec); cloudDraftSoon(rec); }); }, 2500); }   /* ★ v1.3.0 背景轉圖;★ v1.4.10 已過關/交件(noDraft)⇒ 背景轉好的也不存回來 */
@@ -4020,7 +4070,7 @@ function canvasOpen(opt){
     cloudWorkPut(rec);   /* ★ v1.1.0 第 3 項 */
     try{ dailyHit('paint', paintInfo(analyzeImg())); }catch(e){}   /* ★ v1.1.0 第 19 項:畫室作品類的每日挑戰 */
   }
-  function close(silent){ if(S.closed) return; if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); draftNow(); /* ★ v1.4.10 第 5 項:關卡草稿關畫布時也立刻存+送雲端 */ document.removeEventListener('visibilitychange', onHide); S.closed = true; (function(){ var u = S.undo.concat(S.redo), i; S.undo = []; S.redo = []; S.lastFill = null; for(i = 0; i < u.length; i++) opFree(u[i]); })();   /* ★ v1.3.9 離開畫布:復原紀錄的畫布立刻還記憶體 */ clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
+  function close(silent){ if(S.closed) return; if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); draftNow(); /* ★ v1.4.10 第 5 項:關卡草稿關畫布時也立刻存+送雲端 */ document.removeEventListener('visibilitychange', onHide); S.closed = true; (function(){ var u = S.undo.concat(S.redo), i; S.undo = []; S.redo = []; S.lastFill = null; for(i = 0; i < u.length; i++) opFree(u[i]); })();   /* ★ v1.3.9 離開畫布:復原紀錄的畫布立刻還記憶體 */ clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('pointermove',outsideHover,true); window.removeEventListener('pointerup',outsideUp,true); window.removeEventListener('pointercancel',outsideUp,true); if(wrap._mgPalm) wrap._mgPalm.destroy(); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
   /* ★ v1.4.10(2026-12-07・老師「創藝工坊全修」)第 4 項:過關/交件後把這題草稿丟掉(本機+雲端墓碑),之後關畫布也不再存回來 */
   function dropDraft(){ S.noDraft = true; S.dseq = (S.dseq | 0) + 1; clearTimeout(dT); if(opt.task && draftKey){ idbDel(draftKey); if(A.uid === cvUid) draftCloudDel('draft_' + dId); } }
   var cvObj = { close: close, flatten: flatten, dropDraft: dropDraft, demoOn: function(){ if(!hasDemo) return; S.demo.on = true; req(); toast(T({ c: '🖼 參考示範打開了,照著描吧!右上角可以調透明度', p: '已開啟參考示範' })); } };

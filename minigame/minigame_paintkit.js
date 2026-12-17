@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.4.5' };   /* ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助 K.symT/K.perspDir/K.perspProj/K.guideDraw/K.perspHit、換色範圍 K.rcMask(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.6' };   /* ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助 K.symT/K.perspDir/K.perspProj/K.guideDraw/K.perspHit、換色範圍 K.rcMask(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -886,13 +886,17 @@ K.palmGuard = function(o){
   function gTEnd(e){ var i; for(i = 0; e.changedTouches && i < e.changedTouches.length; i++) gEnd('t' + e.changedTouches[i].identifier); }
   on('touchend', gTEnd, { capture: true, passive: true }); on('touchcancel', gTEnd, { capture: true, passive: true });
   on('pointerdown', function(e){
+    delete bad[e.pointerId];
     if(e.pointerType === 'pen'){ G.penDown = true; G.penAt = G.penSeen = now(); }
     if(inside(e.target)){ G.draw[e.pointerId] = { t: e.pointerType || 1, at: now() }; G.seq++; rlLockAll(); return; }   /* ★ v1.3.2 開始畫 ⇒ 按著的滑桿退回原值並鎖住 */
     if(e.pointerType !== 'touch' || K.penOwn(e.clientX, e.clientY)) return;   /* ★ v1.2.5 筆自己帶出來的觸碰不擋 */
     var rg = rangeOf(e.target); if(rg) rlAdd('p' + e.pointerId, rg, false);
     if(palmFree(e.target) && !drawingNow() && !G.penDown && !big(e)) return;   /* ★ v1.3.0 ↶↷/色票:只在畫布上真的有東西按著時才擋 */
     if(drawing(e.clientX, e.clientY) || penBusy() || big(e)){ bad[e.pointerId] = 1; if(rg) rlAdd('p' + e.pointerId, rg, true); kill(e); } }, true);
-  on('pointermove', function(e){ if(e.pointerType === 'pen'){ if(e.buttons || e.pressure > 0) G.penAt = now(); else G.penDown = false; } if(G.draw[e.pointerId]) G.draw[e.pointerId].at = now(); if(bad[e.pointerId] || (rl['p' + e.pointerId] && rl['p' + e.pointerId].lock)) kill(e); }, true);
+  on('pointermove', function(e){ if(e.pointerType === 'pen'){ if(e.buttons || e.pressure > 0) G.penAt = now(); else G.penDown = false; } if(G.draw[e.pointerId]){
+      if(e.pointerType !== 'touch' && e.buttons === 0 && !(e.pressure > 0)) delete G.draw[e.pointerId];
+      else G.draw[e.pointerId].at = now();
+    } if(bad[e.pointerId] || (rl['p' + e.pointerId] && rl['p' + e.pointerId].lock)) kill(e); }, true);
   function up(e){ if(e.pointerType === 'pen'){ G.penDown = false; G.penAt = now(); }
     if(G.draw[e.pointerId]){ delete G.draw[e.pointerId]; G.upAt = now(); G.upX = e.clientX; G.upY = e.clientY; }   /* ★ v1.3.0 記住放開位置 */
     rlDrop('p' + e.pointerId);   /* ★ v1.3.2 */
@@ -917,7 +921,16 @@ K.palmGuard = function(o){
   function tclr(e){ var k; if(e.type === 'touchcancel'){ for(k in rl){ if(rl.hasOwnProperty(k) && k.charAt(0) === 't') rlDrop(k); } } if(e.touches && e.touches.length) return;for(k in G.draw){ if(G.draw.hasOwnProperty(k) && G.draw[k].t !== 'mouse'){ delete G.draw[k]; G.upAt = now(); } } if(G.penDown){ G.penDown = false; G.penAt = now(); } }
   function tclrW(e){ if(root._mgPalm === G && document.documentElement.contains(root)) tclr(e); else { window.removeEventListener('touchend', tclrW, true); window.removeEventListener('touchcancel', tclrW, true); } }   /* 掛在 window 捕捉階段:比本面板自己的 touchend(會 stopImmediatePropagation)先跑 */
   window.addEventListener('touchend', tclrW, { capture: true, passive: true }); window.addEventListener('touchcancel', tclrW, { capture: true, passive: true });
-  on('lostpointercapture', function(e){ if(G.draw[e.pointerId] && e.pointerType !== 'mouse'){ delete G.draw[e.pointerId]; G.upAt = now(); } }, true);
+  G.release = function(id){
+    if(G.draw[id] && G.draw[id].t === 'pen') G.penDown = false;
+    delete G.draw[id]; delete bad[id]; rlDrop('p' + id);
+  };
+  on('lostpointercapture', function(e){ if(G.draw[e.pointerId]) G.release(e.pointerId); }, true);
+  G.reset = function(){
+    G.draw = {}; G.penDown = false; G.penAt = G.upAt = killUntil = 0;
+    bad = {}; tch = {}; gA = {};
+    Object.keys(rl).forEach(rlDrop);
+  };
   on('click', function(e){ if(now() < killUntil && !inside(e.target) && e.pointerType !== 'pen' && e.pointerType !== 'mouse' && e.isTrusted && !K.penOwn(e.clientX, e.clientY, e)) kill(e); }, true);   /* ★ v1.2.5 補按的、筆尖位置的點擊不擋 */
   G.busy = function(){ return drawing(); };
   G.free = palmFree;
@@ -1124,7 +1137,7 @@ K.loupe = function(cx, cy, hex, old){ var e = document.getElementById('pk-loupe'
 /* ★ v1.2.5 這個觸碰/點擊是不是觸控筆自己的:筆正按著、或 0.8 秒內剛按過,而且位置在筆尖 48px 內;我們補按的點擊(_mgPen)也算 */
 K.penLast = null;
 K.penOwn = function(x, y, e){ var d = K.penLast; if(e && (e._mgPen || e.pointerType === 'pen')) return true; if(!d || x == null) return false;
-  if(!d.down && Date.now() - d.t > 800) return false; return Math.abs(x - d.x) + Math.abs(y - d.y) < 48; };
+  if(Date.now() - d.t > (d.down ? 4000 : 800)) return false; return Math.abs(x - d.x) + Math.abs(y - d.y) < 48; };
 K.penTap = (function(){
   var P = null, synT = null, synAt = 0, synX = -1e9, synY = -1e9;
   function skip(t){ var tg = t && t.tagName, ty; if(!tg) return true; tg = tg.toUpperCase();
@@ -1144,10 +1157,14 @@ K.penTap = (function(){
   function fire(el, x, y){ var ev; synAt = Date.now(); synT = el; synX = x; synY = y;   /* ★ v1.3.0 記住補按位置 */
     try{ ev = new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0, detail: 1 }); ev._mgPen = 1; el.dispatchEvent(ev); }catch(_){ try{ el.click(); }catch(_2){} } }
   function settle(e, cancelled){ var d = P; if(!d || e.pointerId !== d.id) return; P = null;
+    if(cancelled || d.down.defaultPrevented && d.touch) return;
     if(Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 18 || Date.now() - d.t > 2000) return;
-    var up = cancelled ? d.t0 : (document.elementFromPoint(e.clientX, e.clientY) || e.target);
-    if(!cancelled && !(contains(d.h, up) || contains(up, d.t0))) return;
-    d.wait = setTimeout(function(){ if(d.got) return; if(!d.t0.isConnected) return; fire(d.t0, e.clientX, e.clientY); }, 80);
+    var up = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+    if(!contains(d.h, up)) return;
+    d.wait = setTimeout(function(){ if(d.got || document.hidden || !d.h.isConnected || d.h.disabled || e.defaultPrevented && d.touch) return;
+      if(!contains(d.h, document.elementFromPoint(e.clientX, e.clientY))) return;
+      fire(d.t0.isConnected ? d.t0 : d.h, e.clientX, e.clientY);
+    }, d.touch ? 350 : 80);
     d.ux = e.clientX; d.uy = e.clientY; K._ptLast = d; }
   if(typeof document === 'undefined' || document._mgpkPenTap) return { on: false };
   document._mgpkPenTap = 1;
@@ -1157,14 +1174,34 @@ K.penTap = (function(){
   document.addEventListener('pointerdown', function(e){ penMark(e, true); }, true);
   document.addEventListener('pointerup', function(e){ penMark(e, false); }, true);
   document.addEventListener('pointercancel', function(e){ penMark(e, false); }, true);
-  document.addEventListener('pointerdown', function(e){ P = null; if(e.pointerType === 'pen') synT = null;   /* ★ v1.3.0 筆又按下一次 = 新的一下(連點兩下不會被當成遲到的 click 吃掉) */
-    if(e.pointerType !== 'pen' || (e.button && e.button !== 0)) return;
-    if(skip(e.target)) return; var h = hot(e.target); if(!h) return;
-    P = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), t0: e.target, h: h, got: false }; }, true);
-  document.addEventListener('pointerup', function(e){ if(e.pointerType === 'pen') settle(e, false); }, true);
-  document.addEventListener('pointercancel', function(e){ if(e.pointerType === 'pen') settle(e, true); }, true);
+  // 繪圖板可能回報成滑鼠或觸控。工坊內只補同一控制項的短按，不補拖曳、取消或被擋的手掌。
+  document.addEventListener('pointerdown', function(e){
+    var art = e.target.closest && e.target.closest('#art-cv'), pen = e.pointerType === 'pen';
+    if(P && e.pointerId !== P.id && e.pointerType === 'touch' && P.pen && Date.now()-P.t<2000) return;
+    P = null; synT = null;
+    if((!pen && !art) || e.isPrimary === false || e.button > 0 || skip(e.target)) return;
+    var h = hot(e.target); if(!h || h.disabled) return;
+    if(!pen && !h.closest('button,[role="button"],[onclick],[data-tool],[data-wur],[data-c],[data-sw],[data-vis],[data-ly]')) return;
+    P = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), t0:e.target, h:h, got:false,
+          down:e, pen:pen, touch:e.pointerType === 'touch' };
+  }, true);
+  document.addEventListener('pointermove', function(e){
+    if(!P || P.id !== e.pointerId) return;
+    if(Math.abs(e.clientX-P.x)+Math.abs(e.clientY-P.y)>18) P=null;
+  }, true);
+  document.addEventListener('pointerup', function(e){ settle(e, false); }, true);
+  document.addEventListener('pointercancel', function(e){ settle(e, true); }, true);
+  function clearTap(){ P = synT = K.penLast = null; if(K._ptLast) clearTimeout(K._ptLast.wait); K._ptLast = null; }
+  window.addEventListener('blur',clearTap);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) clearTap(); });
   document.addEventListener('click', function(e){
-    if(!e.isTrusted) return;   /* 我們自己補的 */
+    if(e._mgPen) return;
+    // 原生 click 或控制項自行觸發 click 都取消待補按，鍵盤操作不被去重邏輯攔截。
+    if(!e.isTrusted || e.detail === 0){
+      if(K._ptLast && contains(K._ptLast.h,e.target)) K._ptLast.got=true;
+      return;
+    }
+    if(P && contains(P.h, e.target)) P.got = true;
     /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)觸控筆偶爾按兩次 — 根因:面板按一下常會整個重畫(innerHTML),
        遲到的真 click 落在「新的」按鈕上,跟補按的舊按鈕沒有包含關係 ⇒ 沒被認出來 ⇒ 又按一次。
        改成:①真 click 跟筆放開處 ±12px 內也算「真的有來」(不補)②補按後 0.8 秒內、同位置 ±12px(或同一個按鈕)的真 click 一律吃掉(不只吃一次) */
