@@ -3402,6 +3402,8 @@ function canvasOpen(opt){
     }
     if(e.pointerType !== 'touch'){
       S.gest = null;
+      /* ★ v1.668.0 筆落下時,正在畫的是剛開始(<600ms)的手指筆畫 ⇒ 多半是手掌,整筆取消不留下 */
+      var _sp = S.stroke && S.ptr[S.stroke.pid], _palmStroke = !!(e.pointerType === 'pen' && _sp && _sp.type === 'touch' && now() - _sp.t < 600);
       pts().forEach(function(p){
         if(p.type === 'touch') p.palm = true;
         else if(p.id === e.pointerId || p.type === e.pointerType || e.pointerType === 'pen') {
@@ -3409,7 +3411,7 @@ function canvasOpen(opt){
           else finishPointer(p);
         }
       });
-      if(S.stroke && (!S.ptr[S.stroke.pid] || S.ptr[S.stroke.pid].palm)) strokeEnd();
+      if(S.stroke && (!S.ptr[S.stroke.pid] || S.ptr[S.stroke.pid].palm)){ if(_palmStroke) cancelStroke(); else strokeEnd(); }
     }
     try{ stage.setPointerCapture(e.pointerId); }catch(_){}
     /* ★ (2026-12-07・老師「創藝工坊全修」)接 MGPK v1.3.0:QuickShape 第二指吸附 — 形狀已辨識、手還沒放開時,另一指按住畫面 ⇒ 吸成正圓/正方形/45° 直線(不進捏合縮放;
@@ -3417,7 +3419,7 @@ function canvasOpen(opt){
     var qsP = S.stroke && S.ptr[S.stroke.pid];   /* (2026-12-15)畫線那一指超過 3 秒沒動 ⇒ 多半是漏送放開的幽靈手指,不再當成「按住吸附」(否則之後每一下都被吃掉) */
     if(S.stroke && S.stroke.qs && e.pointerId !== S.stroke.pid && PK && PK.shapeSnap && !(qsP && now() - (qsP.lm || qsP.t) > 3000)){ S.stroke.qs.s = PK.shapeSnap(S.stroke.qs.s); qsRedraw(); return; }
     S.ptrType = e.pointerType;
-    if(e.pointerType === 'pen') S.penSeen = now();
+    if(e.pointerType === 'pen'){ S.penSeen = now(); S.penUsed = true; }   /* ★ v1.668.0 penUsed:這張畫布用過筆(切背景也不清) */
     S.ptr[e.pointerId] = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: now(), type: e.pointerType };
     if(e.pointerType === 'touch' && pts().some(function(p){ return p.type === 'pen'; })){
       S.ptr[e.pointerId].palm = true; return;
@@ -3472,6 +3474,8 @@ function canvasOpen(opt){
   stage.addEventListener('touchcancel', tSync, { passive: true });
   stage.addEventListener('lostpointercapture', function(e){ if(S.ptr[e.pointerId]) upH(e); });
   function down1(e){
+    /* ★ v1.668.0 iPad/平板:用過筆之後手指只做手勢(移動/縮放),永遠不畫(防手掌);放寬秒數只給電腦/Mac */
+    if(e.pointerType === 'touch' && S.penUsed && opt.task !== 'dots' && isTablet()) return;
     if(e.pointerType === 'touch' && S.penSeen && opt.task !== 'dots'){
       var sincePen = now()-S.penSeen;
       if(sincePen < 250 || (sincePen < 2000 && Math.max(e.width||0,e.height||0)>=60)) return;

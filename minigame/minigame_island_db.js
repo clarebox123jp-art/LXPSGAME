@@ -6899,37 +6899,19 @@ ISL_DB.ANGLE_ANCHOR = {
 (function installIslandSupport(db){
   'use strict';
   if(!db || db.sevenSupport) return;
-  // 每點力氣的攻擊、基礎防禦、每點巧手的暴擊率、每點移動的速度、命中區寬度。
-  const effects={
-    mona:    [0,    2, .03, 0,   .09],
-    solfall: [.025, 1, .05, 0,   0],
-    voidgod: [.03,  1, 0,   .02, 0],
-    striker: [0,    3, 0,   .04, 0],
-    hexdoll: [.02,  1, .07, 0,   0],
-    locklord:[0,    2, 0,   .02, .12],
-    mooncap: [0,    3, .01, 0,   .04]
-  };
-  const fields=['POW_ATK','BASE_DEF','DEX_CRIT','MOV_SPD','DEX_HIT'];
+  /* ★ v1.668.0 只保留支援小人演出;戰鬥數值加成(攻擊/防禦/暴擊/速度/命中區)拿掉,荒島平衡照老師原設定 */
+  const supportIds={mona:1,solfall:1,voidgod:1,striker:1,hexdoll:1,locklord:1,mooncap:1};
   function current(){
     if(typeof document==='undefined') return null;
     const root=document.getElementById('island-root');
     if(!root || !root.classList.contains('inbattle')) return null;
     const camp=document.getElementById('isl-camp-char'), hero=camp && camp._sevenHero;
-    if(!hero || !Object.prototype.hasOwnProperty.call(effects,hero.id) ||
+    if(!hero || !Object.prototype.hasOwnProperty.call(supportIds,hero.id) ||
        !window.MG_SEVEN || window.MG_SEVEN.indexOf(hero)<0) return null;
     try{ return localStorage.getItem('_mgHero')===hero.n ? hero : null; }
     catch(e){ return null; }
   }
   db.sevenSupport=current;
-  // 保留海島資料表的原值和後續調整。只在參戰期間讀取加成，不寫回基值。
-  fields.forEach(function(field,i){
-    let base=db.BT[field];
-    Object.defineProperty(db.BT,field,{
-      enumerable:true,configurable:true,
-      get(){const hero=current();return hero ? base+effects[hero.id][i] : base;},
-      set(v){base=v;}
-    });
-  });
   function watch(){
     const battle=document.getElementById('isl-battle'),root=document.getElementById('island-root');
     if(!battle || !root) return;

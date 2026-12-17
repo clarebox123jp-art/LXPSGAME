@@ -7833,14 +7833,17 @@
       }
       return v;
     },
-    // 全員明確離房立即結束。意外斷線沿用換隊長的心跳與戰場同步寬限。
+    /* ★ v5.837.0 全員「按離開」(leaveRoom 標 left:true)才立即結束;
+       換隊長時也會把舊隊長標 online:false/lastSeen:0,那是斷線不是離開,所以不能拿 lastSeen===0 當離開記號。
+       意外斷線恢復 v5.360.0 的 30 分鐘寬限(老師:四個人都斷線,原隊長也要能回去)。 */
+    ABANDON_MS: 30 * 60 * 1000,
     _isDead: function(d, now){
       if(!d || !d.meta || d.meta.status !== 'fighting') return false;
       const ps = (d.players || []).filter(p=>p && p.uid && !/^host_npc_/i.test(p.uid));
-      if(ps.every(p=>p.online===false && p.lastSeen===0))return true;
+      if(ps.length && ps.every(p=>p.left===true && p.online===false))return true;
       const lastSync = Number(d.battle && d.battle._syncTs) || 0;
-      if(now-lastSync<=30000)return false;
-      return ps.every(p=>now-(Number(p.lastSeen)||0)>45000);
+      if(now-lastSync<=this.ABANDON_MS)return false;
+      return ps.every(p=>now-(Number(p.lastSeen)||0)>this.ABANDON_MS);
     },
     _abandonIfDead: async function(roomId, d){
       if(!this._isDead(d, Date.now()))return false;
@@ -28641,8 +28644,25 @@
         try{ _gmToolAdm = !!(user && user.uid && /[?&]gmtool=1(?:&|#|$)/.test(location.search || '') && typeof window._lxpsIsAdminEmail === 'function' && window._lxpsIsAdminEmail(user.email)); }catch(_eGa){}
         // 舊工坊仍開著也不能把它當成新頁的登入許可。保留 GM 查詢頁例外。
         if(!_gmToolAdm && window === window.top && user && user.uid){
-          const gate = window.LXPlayTab;
-          if(!gate){ _lxpsShowOtherTabOverlay(user.uid); return; }
+          /* ★ v5.837.0 分頁保護(play_tab.js)沒載入 ≠ 另一個分頁在玩:先補載一次;還是失敗就放行(只記警告),
+             一帳號一裝置仍由雲端裝置關卡把關,不再讓每次登入都誤顯示「遊戲已在另一個分頁打開」 */
+          let gate = window.LXPlayTab;
+          if(!gate){
+            _fbDiag('onAuth:分頁保護未載入,重新載入 play_tab.js 一次', 'warn');
+            try{
+              await new Promise(function(res){
+                const _s = document.createElement('script');
+                _s.src = 'minigame/play_tab.js?r=' + Date.now();
+                const _t = setTimeout(res, 6000);
+                _s.onload = _s.onerror = function(){ clearTimeout(_t); res(); };
+                (document.head || document.documentElement).appendChild(_s);
+              });
+            }catch(_ePt){}
+            if(_lxpsAuthFlowStale(user, '補載分頁保護')) return;
+            gate = window.LXPlayTab;
+            if(!gate) console.warn('[LXPlayTab] 分頁保護補載失敗,放行登入(一帳號一裝置仍由雲端裝置關卡把關)');
+          }
+          if(gate){
           const peer = () => window._lxpsMgTabProbe(user.uid, 2000);
           // 舊版工坊沒有 Web Locks，仍須向有報到的分頁確認。
           if(!gate.owns(user.uid) && window._lxpsMgTabLive(user.uid) && await peer()){
@@ -28657,6 +28677,7 @@
             return;
           }
           if(_lxpsAuthFlowStale(user, '跨遊戲分頁確認')) return;
+          }
         }
         try{
           if(!_isAutoRestore && user && user.uid){ localStorage.setItem('lxps_xtab_signin', JSON.stringify({ uid: user.uid, t: Date.now() })); window._lxpsXtabSelf = { uid: user.uid, t: Date.now() }; }   // ★ v5.369.0 _lxpsXtabSelf:本頁親自登入的記號(分頁互通回應「我還活著」用)
@@ -31231,6 +31252,7 @@
             let _vacate = false;
             if(data.meta && data.meta.status === 'fighting' && data.meta.hostUid === window._gUserId && _wbHostStale(data, _nowJ)) _vacate = true;
             players[existIdx].online = true; players[existIdx].lastSeen = _nowJ;
+            players[existIdx].left = false;   /* ★ v5.837.0 回到房間就清掉離開記號 */
             if(_vacate){
               tx.update(ref, { players: players, 'meta.hostUid': 'host_vacant', 'meta.prevHostUid': window._gUserId, 'meta.hostMigratedAt': _nowJ });
             }else{
@@ -31307,7 +31329,7 @@
               const succ = _wbPickSuccessor(d, n2, window._gUserId);
               if(!succ) return closeRoom();
               const players = d.players || [];
-              players.forEach(p => { if(p && p.uid === window._gUserId){ p.online = false; p.lastSeen = 0; } });
+              players.forEach(p => { if(p && p.uid === window._gUserId){ p.online = false; p.lastSeen = 0; p.left = true; /* ★ v5.837.0 明確離開記號 */ } });
               tx.update(ref, { 'meta.hostUid': succ.uid, 'meta.prevHostUid': window._gUserId,
                                'meta.hostMigratedAt': n2, players: players });
               return true;
@@ -31332,6 +31354,7 @@
               if(idx >= 0){
                 players[idx].online = false;
                 players[idx].lastSeen = 0;  // 設 0 確保 watchdog 不會立刻把他標回 online
+                players[idx].left = true;   /* ★ v5.837.0 明確離開記號(和換隊長時的斷線標記區分) */
                 const patch={players};
                 if(window._fbWbRejoin._isDead(data,Date.now())){
                   Object.assign(patch,{'meta.status':'ended','meta.endedReason':'all_players_left','meta.endedAt':Date.now()});
@@ -32199,11 +32222,38 @@
             _clrPa();
             // 求救只要求快照。acted 也可能表示動畫或答題尚未結束。
             const now = Date.now();
+            /* ★ v5.837.0 不再用隊友裝置的 pa.ts 判斷過期(平板時鐘可能差好幾分鐘),只靠房主端每人 1.5 秒節流 */
             if(data.meta?.status !== 'fighting' || !window._wbConnectedHostMode ||
                !data.players?.some(p => p.uid === pa.actorUid) ||
-               !Number.isFinite(pa.ts) || now - pa.ts > 30000 ||
                now - (session.lastResync.get(pa.actorUid) ?? -Infinity) < 1500) return;
             session.lastResync.set(pa.actorUid, now);
+            /* ★ v5.837.0 找回 BUG 1 根治(房主 activeChar 已行動卻沒推進 ⇒ 強制 startTurn),
+               但要「同一個已行動角色停住 4 秒以上、且沒有答題/動作/爆發動畫在跑」才推,避免把正常演出切掉 */
+            try{
+              const _hG0 = (typeof window._wbGetG === 'function') ? window._wbGetG() : window.G;
+              const _hAct0 = _hG0 && _hG0.activeChar;
+              if(_hAct0 && _hAct0.acted === true && typeof window.startTurn === 'function' && !WB._wbStuckAdvT){
+                const _busy = function(){
+                  return !!(window._bossQuizInFlight || window._burstCastActive ||
+                    (window._pActBusy && (Date.now() - (window._pActBusyTs || 0) < 8000)));
+                };
+                WB._wbStuckAdvT = setTimeout(function(){
+                  WB._wbStuckAdvT = null;
+                  try{
+                    const _hG = (typeof window._wbGetG === 'function') ? window._wbGetG() : window.G;
+                    const _hAct = _hG && _hG.activeChar;
+                    if(!window._wbConnectedHostMode || session !== WB.syncSession || !WB.isHost) return;
+                    if(_hG !== _hG0 || _hAct !== _hAct0 || !_hAct || _hAct.acted !== true || _busy()) return;
+                    console.warn('🆘 [client_stuck_resync] 房主端 activeChar(' + (_hAct.name||'?')
+                      + ' ' + (_hAct.side||'?') + '-' + (_hAct.pos) + ') 已行動 4 秒仍卡著,強制 startTurn 推進(BUG 1 根治)');
+                    try{ window._gamePaused = false; }catch(_){}
+                    try{ if(typeof _resumeTimers === 'function') _resumeTimers(); }catch(_){}
+                    try{ window.startTurn(); }catch(_eStHost){ console.warn('[client_stuck_resync] 強制 startTurn 例外', _eStHost); }
+                    try{ if(typeof window._wbHostSyncG === 'function') window._wbHostSyncG('client-stuck-force-advance'); }catch(_){}
+                  }catch(_eForceAdv){ console.warn('[client_stuck_resync] 強制推進檢查例外', _eForceAdv); }
+                }, 4000);
+              }
+            }catch(_eForceAdv0){ console.warn('[client_stuck_resync] 強制推進排程例外', _eForceAdv0); }
             // 立即重發 sync(若 host 已安裝 _wbHostSyncG)
             try{
               if(window._wbConnectedHostMode && typeof window._wbHostSyncG === 'function'){

@@ -209,17 +209,9 @@
     else S.nFail++;
     try{ if(cfg && typeof cfg.onState === 'function') cfg.onState(state()); }catch(e){}
   }
-  var deferredCheck;
-  function deferVerifiedPlay(){
-    if(!playing() || (S.code!=='OK' && S.code!=='G') || !S.okAt || now()-S.okAt>=SAVE_OK_MS)return false;
-    if(!deferredCheck)deferredCheck=setInterval(function(){
-      if(document.hidden||playing())return;
-      clearInterval(deferredCheck);deferredCheck=null;check('after-play');
-    },1200);
-    return true;
-  }
+  /* ★ v5.837.0 遊玩中照常查版本(不再 15 分鐘內略過不查):查到新版照樣記成 D ⇒ 舊程式的存檔閘門照舊擋住;
+     只有「跳更新視窗/換頁」延到玩完(見 holdUpdate) */
   function check(why){
-    if(cfg && !S.pend && deferVerifiedPlay())return Promise.resolve(state());
     if(!cfg) return Promise.resolve(state());
     if(S.checking) return S.checking;
     S.why = why || '';
@@ -230,9 +222,6 @@
         S.ms = now() - t0;
         var prev = S.code;
         if(code === 'B' && again) detail = String(detail || '') + ' after-2s';   /* 從背景回來、隔 2 秒再查仍然失敗 */
-        if(!S.pend && (code==='D'||code==='E')&&deferVerifiedPlay()){
-          fin=true;S.checking=null;res(state());return;
-        }
         setCode(code, detail);
         fin = true; S.checking = null;
         try{ afterCheck(prev); }catch(e){}
@@ -328,9 +317,27 @@
     if(typeof window._lxpsPlayingForUpdate==='function' && window._lxpsPlayingForUpdate())return true;
     return kind()==='muzhaT' && !!(document.querySelector('#game.on') || window.__mzTea?.isOpen?.() || window.__mzT?.state?.()?.team);
   }
+  /* ★ v5.837.0 主遊戲內嵌迷宮:「遊玩中」只因為迷宮開著時,查到新版就先請迷宮存檔回茶館(_mzBeforeReload,不跳提示),
+     存好後主遊戲把迷宮當成「可以更新」⇒ 照常跳更新並換頁;迷宮回報還不能存(戰鬥中、連線中…)⇒ 照舊延後,10 秒後再試;
+     只對代碼 D 自動做(代碼 E = 剛更新過還是舊版,不自動重來,免得一直重載) */
+  var mzTryAt = 0, mzRun = false;
+  function mazeOnly(){ try{ return typeof window._lxpsMazeOnlyPlaying === 'function' && !!window._lxpsMazeOnlyPlaying(); }catch(e){ return false; } }
+  function mazeUpdate(){
+    if(!cfg || allowed() || S.code !== 'D' || !mazeOnly() || typeof window._mzBeforeReload !== 'function') return false;
+    if(mzRun || document.hidden || now() - mzTryAt < 10000) return true;
+    mzTryAt = now(); mzRun = true;
+    Promise.resolve(window._mzBeforeReload(true)).then(function(ok){
+      mzRun = false;
+      if(!ok || playing()){ startRetry(); return; }   /* 存不了 ⇒ 繼續延後 */
+      show();
+      if(el('lxvg-main') && !S.updating) onMain(null, true);
+    }, function(){ mzRun = false; startRetry(); });
+    return true;
+  }
   var playWatch;
   function holdUpdate(){
     if(!playing())return false;
+    mazeUpdate();
     if(S.updating){S.updRun=(S.updRun|0)+1;S.updating=0}
     hide();
     if(blocked())startRetry();
@@ -358,6 +365,12 @@
     if(prev !== c || !S.loggedThis){ logRow(c); S.loggedThis = true; }
     else logRow(c);
     flush(false);   /* ★ 12-14 被擋住時也試著補送(以前只有通過檢查才送 ⇒ 一直卡住的裝置永遠不會自動回報);沒登入時 cfg.report 回 false,紀錄原封不動留著 */
+    /* ★ v5.837.0 遊玩中(例如召喚畫面)按的動作沒通過版本確認 ⇒ 這次不執行(不留到之後突然執行),畫面上說一聲 */
+    if(S.pend && playing()){
+      S.pend = null;
+      try{ if(typeof window._showInGameToast === 'function') window._showInGameToast((c === 'D' || c === 'E') ? '這次操作尚未執行，請回首頁更新後再試。' : '版本確認沒有通過，這次操作尚未執行，請稍後再試。', '#ffdc78', 2800); }catch(e){}
+    }
+    if(mazeUpdate()){ startRetry(); return; }   /* ★ v5.837.0 只因內嵌迷宮而忙:先存迷宮再更新 */
     if(call(cfg.busy, false) && !S.pend){ startRetry(); return; }   /* 戰鬥/答題中:不跳,等回首頁(背景繼續查) */
     if(holdUpdate())return;
     show();
@@ -368,7 +381,7 @@
     S.retryT = setInterval(function(){
       if(allowed()){ stopRetry(); hide(); return; }
       if(S.code === 'OK' || S.code === 'G'){ stopRetry(); return; }
-      if(S.code === 'D' || S.code === 'E'){ if(!call(cfg.busy, false)) show(); return; }
+      if(S.code === 'D' || S.code === 'E'){ if(mazeUpdate()) return; if(!call(cfg.busy, false)) show(); return; }   /* ★ v5.837.0 內嵌迷宮:每 10 秒再試存檔回茶館 */
       check('auto-retry');
     }, RETRY_MS);
   }
@@ -376,9 +389,7 @@
 
   /* ── 入口檢查:回傳 true = 擋下(呼叫端就不要進去) ── */
   function guard(where, proceed){
-    if(pass()) return false;
-    if((where==='fn:doSummon'||where==='click:summon-1x-btn'||where==='click:summon-10x-btn') &&
-        el('summon-overlay')?.getClientRects().length && deferVerifiedPlay())return false;
+    if(pass()) return false;   /* ★ v5.837.0 召喚不再有 15 分鐘通行:和其他入口一樣,3 分鐘內確認過才放行,否則當場再查(查好自動接著召喚) */
     if(playing() && (S.code==='D'||S.code==='E')){
       if(typeof window._showInGameToast==='function')window._showInGameToast('這次操作尚未執行，請回首頁更新後再試。','#ffdc78',2800);
       startRetry();return true;
@@ -646,7 +657,12 @@
       sw.addEventListener('message', function(ev){
         try{
           var d = ev.data || {};
-          if(d.type==='LXPS_DEFERRED_VERSION_CHECK'){if(!holdUpdate())check('worker');else startRetry();return}
+          if(d.type==='LXPS_DEFERRED_VERSION_CHECK'){
+            /* ★ v5.837.0 先立刻回條給背景程式(證明是新頁面、不要強制重載),再照常查版本;遊玩中查到新版只記不跳 */
+            try{ if(ev.ports && ev.ports[0]) ev.ports[0].postMessage({ type: 'LXPS_DEFERRED_ACK', kind: kind() }); }catch(_a){}
+            check('worker');
+            return;
+          }
           if(d.type === 'LXPS_PING_VER'){
             var ans = { type: 'LXPS_VER', kind: kind(), local: String(S.local || ''), code: S.code };
             if(ev.ports && ev.ports[0]) ev.ports[0].postMessage(ans);

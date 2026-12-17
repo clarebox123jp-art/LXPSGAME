@@ -5008,7 +5008,11 @@
       name: a.name,
       type: type,
       ts: Date.now(),
-      sentToHost: false,
+      _sent: false,
+      /* ★ v5.837.0 爆發卡住 watchdog(game_battle.js)只看 sentToHost:第一次還在送(sending)時也回 true,
+         避免 5 秒後用新行動編號重送 ⇒ 房主執行兩次;真的送失敗(sending 結束且 _sent=false)才讓它重送 */
+      get sentToHost(){ return this._sent || this.sending; },
+      set sentToHost(v){ this._sent = !!v; },
     };
 
     // 本機代執行(走跟房主一樣的 _wbExecPlayerAction 路徑)
@@ -5024,6 +5028,12 @@
         const ok = await net.sendAction({ type });
         // 回覆只屬於發出時的操作，不能標記下一位角色。
         pending.sentToHost = ok === true;
+        /* ★ v5.837.0 網路層重試 3 次失敗是回傳 false(不丟例外),也要提示玩家 */
+        //   (watchdog 5 秒會把 _wbClientOptimisticActor 清成 null,清掉的情況也要提示)
+        if(ok !== true && (window._wbClientOptimisticActor === pending || window._wbClientOptimisticActor == null) && window._wbClientMode &&
+           window._wbNet === net && net?.getRoomId?.() === pending.roomId && !net?.isHost?.()){
+          window._showSimpleToast?.('行動未送出，請等候房主同步', 'warn');
+        }
       }catch(err){
         console.warn('[WB-Client] 行動送出例外', err);
         if(window._wbClientOptimisticActor === pending && window._wbClientMode &&

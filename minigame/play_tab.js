@@ -7,9 +7,12 @@
   var tab = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var signalKey = 'lxps_play_probe@@device';
   function signal(ticket, to) {
-    localStorage.setItem(signalKey, JSON.stringify({uid:ticket.uid, mode:ticket.mode,
-      from:tab, to:to, nonce:Math.random()}));
-    localStorage.removeItem(signalKey);
+    /* ★ v1.668.0 儲存空間滿了寫不進去也不擋人，只靠存活查詢判斷 */
+    try {
+      localStorage.setItem(signalKey, JSON.stringify({uid:ticket.uid, mode:ticket.mode,
+        from:tab, to:to, nonce:Math.random()}));
+    } catch (_) {}
+    try { localStorage.removeItem(signalKey); } catch (_) {}
   }
   window.addEventListener('storage', function (e) {
     if (!held || e.key !== signalKey || !e.newValue) return;
@@ -56,7 +59,7 @@
       }
       function fallback() {
         if (ticket !== held) return resolve(false);
-        try { signal(ticket, ''); } catch (_) { return finish(false); }
+        try { signal(ticket, ''); } catch (_) {} /* ★ v1.668.0 通知失敗不永久卡「另一個分頁」，改用存活查詢結果 */
         Promise.all([Promise.resolve().then(probe), new Promise(function (r) { setTimeout(r, 450); })])
           .then(function (result) { finish(!result[0] && !ticket.conflict); }, function () { finish(false); });
       }

@@ -98702,7 +98702,12 @@ window._FM_DEFS = {
             var per = _base(a, fx.markS || 'atk') * (fx.markP || 40) / 100 * mult;
             _say('💥 [' + a.name + '] 把 [' + ht.name + '] 身上的 ' + nN + ' 個' + (rec.name || '印記') + '全部敲進去!每個追加 ' + Math.round((fx.markP || 40)*mult) + '%!');
             for(var k = 0; k < nN && ht.curHp > 0; k++) _hit(a, ht, per, fx.markE || '', { skillLabel:(rec.name || '印記') + '引爆', mustHit:true, ignoreEvasion:true, _cn2xPop:1 });
-            if(fx.markPop==='chain' && ht.curHp>0) W._cn2ApplySt(ht,{st:'atonement',d:2+fx.extraTurns});
+            if(fx.markPop==='chain' && ht.curHp>0){
+              /* ★ v5.837.0 審查:贖罪會讓出手者所有傷害歸 0;冒險 BOSS 與龍王免疫,避免輪流放把首領整場鎖死(引爆傷害照算) */
+              var _atBoss = false; try{ _atBoss = !!(W._cstCap && W._cstCap.isBoss && W._cstCap.isBoss(ht)) || !!ht._isBoss; }catch(_){}
+              if(_atBoss) _say('⛓️ [' + ht.name + '] 是首領,不受「贖罪」影響!');
+              else W._cn2ApplySt(ht,{st:'atonement',d:2+fx.extraTurns});
+            }
           } else if(ht.curHp > 0) _say('💥 [' + ht.name + '] 身上沒有' + ((rec && rec.name) || '印記') + '可以引爆。');
           _rc(ht);
         }
