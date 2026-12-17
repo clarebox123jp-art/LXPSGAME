@@ -11118,6 +11118,40 @@ try{
       // 後續:套 fullWireG → 重繪
       console.log(`[WB-Client v6] sync v=${ver} reason=${battle._syncReason||'?'} turn=${battle.turn} actorIdx=${battle.currentActorIdx}`);
 
+      // ★ v5.841.0 學生回報「對手不動卡死」(12/17 龍王戰):輪到龍王(或停在已行動角色)後房主 2 分多鐘沒再送同步,
+      //   隊友只能等。現在:每次收到同步就重新計時,25 秒內沒有新同步、且輪到龍王或停在已行動角色、自己沒在答題
+      //   ⇒ 自動向房主要求同步(房主端已會在「已行動卻沒推進」時強制換人)。同一個卡點最多自動要求 3 次。
+      try{
+        if(window._wbBossIdleTimer){ clearTimeout(window._wbBossIdleTimer); window._wbBossIdleTimer = null; }
+        const _idleVer = ver;
+        const _idleKey = [battle.round, battle.turn, battle.currentActorIdx].join(':');
+        if(window._wbBossIdleKey !== _idleKey){ window._wbBossIdleKey = _idleKey; window._wbBossIdleTries = 0; }
+        const _armIdle = function(){
+          window._wbBossIdleTimer = setTimeout(function(){
+            window._wbBossIdleTimer = null;
+            try{
+              if(!window._wbConnectedClientMode || window._wbLastSyncVerSeen !== _idleVer) return;
+              const _g = (typeof G !== 'undefined') ? G : null;
+              const _a = _g && _g.activeChar;
+              if(!_a) return;
+              if(!(_a.side === 'p2' || _a.acted === true)) return;
+              const _q = document.getElementById('adv-quiz-overlay');
+              if(_q && _q.classList.contains('show')) return;
+              if((window._wbBossIdleTries || 0) >= 3) return;
+              window._wbBossIdleTries = (window._wbBossIdleTries || 0) + 1;
+              console.warn('[WB-Client v5.841] 輪到 ' + (_a.name || '?') + ' 已 25 秒沒有新同步,自動向房主要求同步(第 ' + window._wbBossIdleTries + ' 次)');
+              if(window._wbNet && typeof window._wbNet.sendAction === 'function'){
+                Promise.resolve(window._wbNet.sendAction({ type: '_client_stuck_resync', ts: Date.now(),
+                  reason: 'boss_idle_25s', actor: _a.name || '', round: _g.round, turn: _g.turn })).catch(function(){});
+              }
+              _armIdle();
+            }catch(_eIdle){ console.warn('[WB-Client v5.841] 龍王回合閒置檢查例外', _eIdle); }
+          }, 25000);
+        };
+        window._wbLastSyncVerSeen = _idleVer;
+        _armIdle();
+      }catch(_eIdleArm){}
+
       // ★ FIX 20260519 — 收到開戰題完成 sync,清掉「房主答題中」提示
       // ★ v3.3.2 — 也支援 'opening-quiz-correct' / 'opening-quiz-wrong' 兩個新 reason
       //   (來自 v3.3.2 改寫的開戰題 cb,房主答對/答錯都會 sync 過來)
