@@ -80704,7 +80704,9 @@ window._openFollowPetPicker = function(heroName){
     var rec = window._tamedPets[pn];
     var eq = (typeof CARRY_PET_DB !== 'undefined') ? CARRY_PET_DB.find(function(x){ return x.n === pn; }) : null;
     var b = window._petStatBonusFull(pn, rec.lv, rec);
-    var busy = (rec.followTo && rec.followTo !== heroName) ? '(目前跟隨:'+rec.followTo+')' : '';
+    var owner = rec.followTo || (pn === cur ? heroName : '');
+    var followTag = owner ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;color:#ffdf90;font-size:16px;font-weight:800;overflow-wrap:anywhere;">'
+      + '<span>目前跟隨</span>' + window._lxpsHeroTag(owner, 2.6) + '</div>' : '';
     var isCur = (pn === cur);
     // ★ v4.14.0(需求2)— Lv 後加好感度數值+稱號;第二行效果後加寵物爆發效果說明(依年齡層雙版·鐵律1.232)
     var _aff = 0, _affLbl = '';
@@ -80726,8 +80728,8 @@ window._openFollowPetPicker = function(heroName){
             : '<span style="font-size:44px;line-height:1;">'+(eq&&eq.icon?eq.icon:'🐾')+'</span>')
       + '</div><div style="flex:1;min-width:0;">'
       + '<div style="font-size:20px;font-weight:900;">'+pn+' '+window._petRarityBadgeHtml(pn,13)+' <span style="color:#ffee88;">Lv.'+rec.lv+'</span> <span style="font-size:14px;color:#ff9ac0;font-weight:800;">💖'+_aff+(_affLbl?('('+_affLbl+')'):'')+'</span>'+(isCur?' <span style="color:#99ffcc;">✅ 跟隨中</span>':'')+'</div>'
-      + '<div style="font-size:14px;color:#aaccbb;margin-top:3px;">素質 HP+'+b.hp+' 攻+'+b.atk+' 特+'+b.sp+' 速+'+b.spd+' ｜ 效果:'+((typeof _CARRY_PET_SHORT!=='undefined'&&_CARRY_PET_SHORT[pn])||(eq&&eq.d)||'—')+' <span style="color:#88aa99;">'+busy+'</span></div>'
-      + _pbHtml + '</div></div></button>';
+      + '<div style="font-size:14px;color:#aaccbb;margin-top:3px;">素質 HP+'+b.hp+' 攻+'+b.atk+' 特+'+b.sp+' 速+'+b.spd+' ｜ 效果:'+((typeof _CARRY_PET_SHORT!=='undefined'&&_CARRY_PET_SHORT[pn])||(eq&&eq.d)||'—')+'</div>'
+      + _pbHtml + followTag + '</div></div></button>';
   }).join('') : '<div style="font-size:17px;color:#99bbaa;padding:14px;text-align:center;">'+(_cute?'還沒有馴養的寵物。在戰鬥中攜帶寵物時按「🐾 馴養」試試!':'尚未馴養任何寵物。於戰鬥中攜帶未馴養寵物時,可使用「🐾 馴養」按鈕消耗飼料嘗試收服。')+'</div>';
   m.innerHTML = '<div style="background:linear-gradient(160deg,rgba(16,30,22,0.98),rgba(8,14,10,0.98));border:2px solid rgba(80,220,140,0.6);border-radius:18px;max-width:620px;width:100%;max-height:88vh;overflow-y:auto;padding:22px 24px;">'
     + '<div style="font-size:30px;font-weight:900;color:#aaffcc;letter-spacing:2px;margin-bottom:8px;">🐾 為 ['+heroName+'] 選擇跟隨寵物</div>'

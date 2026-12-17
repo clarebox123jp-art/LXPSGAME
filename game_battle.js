@@ -86530,7 +86530,7 @@ function _showTaiwanTreasureEquipPicker(treasureId){
     // 同 slot 一定會被換掉
     const _sameSlot = _otherEquipped.find(e => e.def && e.def.slot === def.slot);
     if(_sameSlot){
-      _replaceText = '<div style="font-size:11px;color:#ff8844;margin-top:2px;">將替換: ' + _sameSlot.def.name + '</div>';
+      _replaceText = '<div style="font-size:clamp(15px,1.2vw,22px);color:#ffb77d;margin-top:5px;">▲ 將替換：' + _sameSlot.def.name + '</div>';
     } else if(_otherEquipped.length >= _maxSlots){
       // 沒同 slot 但已滿 → 卸最舊一件
       const order = (typeof _TAIWAN_TREASURE_ORDER !== 'undefined' && Array.isArray(_TAIWAN_TREASURE_ORDER))
@@ -86541,29 +86541,29 @@ function _showTaiwanTreasureEquipPicker(treasureId){
         if(_f){ _toRemove = _f; break; }
       }
       if(_toRemove){
-        _replaceText = '<div style="font-size:11px;color:#ff8844;margin-top:2px;">將替換: ' + _toRemove.def.name + '</div>';
+        _replaceText = '<div style="font-size:clamp(15px,1.2vw,22px);color:#ffb77d;margin-top:5px;">▲ 將替換：' + _toRemove.def.name + '</div>';
       }
     } else if(_slot2OK && _otherEquipped.length === 1){
       // 第二格解鎖且只裝 1 件不同 slot → 加裝為副裝備,不會替換
-      _replaceText = '<div style="font-size:11px;color:#88ddff;margin-top:2px;">✨ 已解鎖副裝備 → 將加裝</div>';
+      _replaceText = '<div style="font-size:clamp(15px,1.2vw,22px);color:#88ddff;margin-top:5px;">✨ 已解鎖副裝備 → 將加裝</div>';
     }
     _btnsHtml +=
-      '<button class="tt-pick-hero-btn" data-name="' + name + '" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(40,30,60,0.7);border:2px solid rgba(180,100,255,0.4);border-radius:10px;cursor:pointer;font-family:inherit;color:#eee;text-align:left;width:100%;">' +
-      (_img ? '<img src="' + _img + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.outerHTML=\'<span style=&quot;font-size:36px;flex-shrink:0;&quot;>' + _av + '</span>\'">'
-            : '<span style="font-size:36px;flex-shrink:0;">' + _av + '</span>') +
-      '<div style="flex:1;min-width:0;">' +
-        '<div style="font-weight:900;font-size:16px;color:#fff;letter-spacing:1px;">' + name + (_slot2OK ? ' <span style="font-size:11px;color:#ffcc66;">⛰</span>' : '') + '</div>' +
+      '<button class="tt-pick-hero-btn" data-name="' + name + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:8px 8px 12px;overflow-wrap:anywhere;line-height:1.3;background:rgba(40,30,60,0.7);border:2px solid rgba(180,100,255,0.4);border-radius:10px;cursor:pointer;font-family:inherit;color:#eee;text-align:center;width:100%;box-sizing:border-box;">' +
+      (_img ? '<img alt="" loading="lazy" decoding="async" src="' + _img + '" style="width:100%;height:clamp(106px,19vh,280px);border-radius:8px;object-fit:cover;object-position:50% 24%;flex-shrink:0;" onerror="this.outerHTML=\'<span style=&quot;font-size:64px;flex-shrink:0;&quot;>' + _av + '</span>\'">'
+            : '<span style="font-size:64px;flex-shrink:0;">' + _av + '</span>') +
+      '<div style="width:100%;min-width:0;">' +
+        '<div style="font-weight:900;font-size:clamp(20px,1.6vw,32px);color:#fff;letter-spacing:1px;">' + name + (_slot2OK ? ' <span style="font-size:.8em;color:#ffcc66;">⛰</span>' : '') + '</div>' +
         _replaceText +
       '</div>' +
     '</button>';
   });
 
   modal.innerHTML =
-    '<div style="background:linear-gradient(160deg,rgba(40,30,60,0.97),rgba(20,10,30,0.97));border:3px solid rgba(180,100,255,0.6);border-radius:18px;padding:22px 26px;max-width:520px;width:92vw;max-height:80vh;display:flex;flex-direction:column;">' +
-      '<div style="font-size:24px;font-weight:900;color:#cc88ff;letter-spacing:3px;text-align:center;margin-bottom:6px;">🛡 選擇要裝備的英雄</div>' +
-      '<div style="font-size:13px;color:#ddccff;text-align:center;margin-bottom:14px;">「' + def.name + '」</div>' +
-      '<div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:4px;">' + _btnsHtml + '</div>' +
-      '<button id="tt-equip-cancel" style="margin-top:14px;padding:10px 20px;font-size:16px;font-weight:700;background:rgba(60,30,30,0.7);border:1.5px solid rgba(220,100,100,0.4);color:#ffaaaa;border-radius:8px;cursor:pointer;font-family:inherit;letter-spacing:2px;">✕ 取消</button>' +
+    '<div style="background:linear-gradient(160deg,rgba(40,30,60,0.97),rgba(20,10,30,0.97));border:3px solid rgba(180,100,255,0.6);box-sizing:border-box;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));width:100%;height:100%;min-height:0;display:flex;flex-direction:column;">' +
+      '<div style="font-size:clamp(21px,3.7vh,42px);font-weight:900;color:#e0bdff;text-align:center;">🛡 選擇要裝備的英雄</div>' +
+      '<div style="font-size:clamp(16px,2.5vh,28px);color:#ffdd90;text-align:center;margin-bottom:6px;">「' + def.name + '」</div>' +
+      '<div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(132px,14vw,260px)),1fr));gap:clamp(8px,1vw,18px);padding:4px;">' + _btnsHtml + '</div>' +
+      '<button id="tt-equip-cancel" style="flex:none;align-self:center;width:min(420px,90%);margin-top:6px;padding:8px 20px;min-height:44px;font-size:clamp(20px,2.5vh,30px);font-weight:700;background:rgba(60,30,30,0.7);border:1.5px solid rgba(220,100,100,0.4);color:#ffaaaa;border-radius:8px;cursor:pointer;font-family:inherit;letter-spacing:2px;">✕ 取消</button>' +
     '</div>';
   document.body.appendChild(modal);
 
