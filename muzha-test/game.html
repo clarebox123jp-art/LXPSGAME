@@ -9,7 +9,7 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea.js?v=T1216h"></script>
 <script src="../muzha-test/lab_gear.js?v=T1216e"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1216h1"></script><script src="../muzha-test/mz_prefs.js?v=T1216h"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1216h"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1217f';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1217g';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -984,7 +984,7 @@ html body #bGY{right:202px;bottom:238px}
 <link rel="stylesheet" href="../muzha-test/panels.css?v=T1216h">
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1217f"></script>
+<script src="../muzha-test/pack-list.js?v=T1217g"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -2882,8 +2882,8 @@ function addSt(ent,ty,rounds,isP,extra){
  if(CTRL.includes(ty)){if(ent.st.ctrlImmune){if(!isP)addTxt(ent.x,ent.y-70,'控制免疫','#9cf');return false}if(ent.boss){ent.tough=Math.max(0,ent.tough-35);}}
  const d=stDur(ent,ty,rounds,isP)*abRes(ent,ty);const o=Object.assign({t:d,max:d},extra||{});
  if(ty==='poison'||ty==='burn'){o.tick=2;o.per=extra&&extra.per||Math.max(1,ent.mh*.04/5)}
- if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
- if(ty==='regen'){o.tick=2;o.per=extra&&extra.per||12*4/5}
+ if(currentCastFx&&!isP&&(ty==='burn'||ty==='poison'))o.per*=mzCastPower();if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
+ if(ty==='regen'){o.tick=2;o.per=(extra&&extra.per||12*4/5)*(isP?mzCastPower():1)}
  if(CH_MUL>1&&o.per&&(ty==='poison'||ty==='burn'||ty==='regen'))o.per*=CH_MUL;   /* ★ 12-11 詠唱加成也算進燃燒／中毒／持續回血 */
  if(o.tick!==undefined)o.meritSource=S0.ai
  if(!isP&&d>0&&DEBUFF.includes(ty)&&!S0.team.includes(ent))mzMerit(3,1)
@@ -2897,7 +2897,7 @@ function tickSt(ent,dt,isP,isBench){for(const k in ent.st){const o=ent.st[k];if(
     o.forestBurn=Math.max(0,o.forestBurn-used)
    }}}}
   if(o.t<=0){delete ent.st[k];if(CTRL.includes(k))ent.st.ctrlImmune={t:R};if(k==='freeze'&&!isP&&ent.ty&&ent.hp>0)mobSay(ent,'thaw',.5)}}}
-function healE(ent,v,isP,source=hero()){if(ent.hp<=0)return;if(isP)castTarget(ent,true);v*=CH_MUL;const healed=Math.max(0,Math.min(ent.mh-ent.hp,v));ent.hp=Math.min(ent.mh,ent.hp+v);if(isP&&healed){mzMerit(1,healed,source);contribute(1,healed);const p=ent===hero()?S0:ent.ps;if(p)addTxt(p.x,p.y-70,'+'+hpN(healed),'#7fef9a')}}
+function healE(ent,v,isP,source=hero(),scaled=false){if(ent.hp<=0)return;if(isP)castTarget(ent,true);if(!scaled)v*=CH_MUL*(isP?mzCastPower():1);const healed=Math.max(0,Math.min(ent.mh-ent.hp,v));ent.hp=Math.min(ent.mh,ent.hp+v);if(isP&&healed){mzMerit(1,healed,source);contribute(1,healed);const p=ent===hero()?S0:ent.ps;if(p)addTxt(p.x,p.y-70,'+'+hpN(healed),'#7fef9a')}}
 function critRoll(base){return Math.random()<base}
 /* ===== 背擊與格擋（老師 12-07）：攻擊者在目標面向的背後半邊＝背擊，傷害 ×1.2、目標格擋率 ×0.2；格擋成功＝傷害減半 ===== */
 /* ===== 速度值（老師 12-07）：速度 100 時移動、技能後搖、冷卻都快 30%，速度越低越少（直線換算）=====
@@ -2999,7 +2999,7 @@ function gemWeapon(g,e){
  return {el,lv}
 }
 function gemProc(g,e){for(const k in g)if(GEM_AIL[k]&&Math.random()<.1*Math.min(3,g[k]))addSt(e,GEM_AIL[k],1,0)}
-function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&skyUp(e)&&hero().d.cls==='m')return 0;if(kbFollower()&&kbOrder()!==e)return 0;if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.bt?.kb?.tut&&S0.bt.kb.picked!==e)return 0;if(S0.tut?.aimMob===e)return 0;
+function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=mzCastPower();if(!o.dot&&skyUp(e)&&hero().d.cls==='m')return 0;if(kbFollower()&&kbOrder()!==e)return 0;if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.bt?.kb?.tut&&S0.bt.kb.picked!==e)return 0;if(S0.tut?.aimMob===e)return 0;
  if(e.heavyTarget&&heavyLesson()){
   if(!o.heavy||hero().k!=='sword')return 0
  }
@@ -3258,12 +3258,12 @@ function useSkill(n,mul){if(!mul&&!spellScope&&instantArea(hero(),n))return doCa
  if(skLeft(h,n)>0){if(!folCtx())btnNo(skillBtn(n));return}
  const ec=skCost(h,s);if(S0.en<ec){if(!folCtx())btnNo(skillBtn(n));return}
  if(spellMiss(h,n,ec))return;const bc0=h.buCap;h.buCap={t:time+SK_CAP_T,m:new Map(),f:BU_BOSS_CAP*Math.min(10,s.c||0)/10,sk:1,p:buCapP(bc0)};   /* ★ 12-13 老師：技能 1、2 對 BOSS 的上限依耗能比例(爆發當 10 能量＝15%；耗 5 能量的技能＝7.5%)，用招式原本的耗能算 */
- const cast=newCastFx(h),ok=inCastFx(cast,()=>SK[gemSource(h,n)][gemSlot(h,n)](h));if(ok===false){h.buCap=bc0;return}try{mzSkillFx(gemFxHero(h,n),s.n,cast)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);skCdSet(h,n);sklUse(h,n);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
+ const cast=newCastFx(h,n),ok=inCastFx(cast,()=>SK[gemSource(h,n)][gemSlot(h,n)](h));if(ok===false){h.buCap=bc0;return}try{mzSkillFx(gemFxHero(h,n),s.n,cast)}catch(err){console.warn(err)}S0.en=Math.max(0,S0.en-ec);skCdSet(h,n);sklUse(h,n);S0.atkT=Math.max(S0.atkT,recOf(h,SK_REC));h.skA=.45;
  if(!((mul||1)>1))addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',2);   /* ★ v5.728.0 技能名字縮小；詠唱唸完放的招，光環中央已顯示技能名，不再重複跳字 */
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
 function useBurst(mul){if(!mul&&!spellScope&&instantArea(hero(),'bu'))return doCast('bu',1);if(S0.mp&&!mpAct('b'))return;const h=hero();if((h.cd.bu||0)>0){if(folCtx())return;btnNo('bBu');return}if((h.en||0)<BU_EN-1e-6){if(folCtx())return;btnNo('bBu');toast('⚡ 能量滿 '+BU_EN+' 顆才能放爆發（現在 '+Math.floor(h.en||0)+' 顆）',1600);return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
- if(spellMiss(h,'bu',BU_EN))return;h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map(),p:buCapP(bc0)};const cast=newCastFx(h),ok=inCastFx(cast,()=>SK[gemSource(h,'bu')].bu(h));if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(gemFxHero(h,'bu'),cast)}catch(err){console.warn(err)}h.cd.bu=BU_CD;h.en=0;h.enT=0;   /* ★ 12-14 老師：「爆發放完，能量當然要歸零」 */if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
+ if(spellMiss(h,'bu',BU_EN))return;h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map(),p:buCapP(bc0)};const cast=newCastFx(h,'bu'),ok=inCastFx(cast,()=>SK[gemSource(h,'bu')].bu(h));if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */try{mzBurstFx(gemFxHero(h,'bu'),cast)}catch(err){console.warn(err)}h.cd.bu=BU_CD;h.en=0;h.enT=0;   /* ★ 12-14 老師：「爆發放完，能量當然要歸零」 */if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
 let hitStop=0;
 let AC=null,sndOn=true;try{sndOn=JSON.parse(localStorage.getItem('mzrg')||'{}').snd!==false}catch(e){}
 /* ★ 12-13 老師：迷宮右上角控制選單(畫面在 muzha-test/mz_set.js)。音樂音量／音效音量／爆發語音／爆發特寫動畫 存在這台裝置的 mzrg(欄位名和格式跟主遊戲 settings 一樣：bgmVol、sfxVol 0～100，voiceOff、fxOff true＝關)，
@@ -3606,9 +3606,387 @@ function hitSnd(e,o){const v=combatVol();if(o.heavy)actionCue('atk');else if(o.c
 const FXB={};function fxBlob(p){if(!FXB[p])FXB[p]=fetch('../fx/'+p.split('/').map(encodeURIComponent).join('/')+'.webp').then(r=>r.ok?r.blob():null).catch(()=>null);return FXB[p]}
 const WFX=[];
 // 每次施放各自記錄實際目標。延遲攻擊與飛行物用弱參照關聯，不寫進連線或存檔資料。
+/* 單次技能平衡。每兩格是「範圍內敵數、威力百分比」，中間線性內插。
+   用基礎能量、犧牲血量、控制時間和單次總療盾/傷害估算。保留分攤、次數及 BOSS 硬上限。
+   在施放時取一次快照，沿用 pendingCastFx，延遲段和子彈不重算。 */
+const MZ_CAST_POWER={
+ "sword.s1":[1,108],
+ "sword.bu":[1,145],
+ "bball.bu":[1,80],
+ "flute.s1":[1,212,4,74,5,61,8,45],
+ "flute.s2":[1,34,4,31,5,30,8,26],
+ "flute.bu":[1,38,4,45,7,46,8,46],
+ "cg.s1":[1,212,4,88,7,55,8,48],
+ "cg.bu":[1,124,4,155,7,167,8,169],
+ "violin.s1":[1,212,4,100,8,63],
+ "violin.s2":[1,134],
+ "violin.bu":[1,120,4,90,7,68,8,68],
+ "coder.s1":[1,91],
+ "coder.bu":[1,66,4,81,8,89],
+ "twin.s1":[1,77],
+ "twin.s2":[1,50],
+ "twin.bu":[1,86],
+ "nerd.s1":[1,172],
+ "nerd.s2":[1,27],
+ "zoo.s1":[1,188],
+ "mjj.s1":[1,55],
+ "track.s2":[1,115],
+ "track.bu":[1,93,4,117,7,126,8,128],
+ "miko.s1":[1,83],
+ "miko.s2":[1,127],
+ "miko.bu":[1,50],
+ "tengu.s1":[1,66],
+ "tengu.s2":[1,114,4,40,6,27,8,18],
+ "tengu.bu":[1,64,4,53,8,39],
+ "fmage.s1":[1,67],
+ "fmage.s2":[1,130,4,54,5,47,8,34],
+ "fmage.bu":[1,75,4,71,8,61],
+ "priest.s1":[1,82],
+ "priest.s2":[1,93],
+ "priest.bu":[1,74],
+ "guard.bu":[1,310,4,310,8,310],
+ "assn.s1":[1,64],
+ "assn.bu":[1,141],
+ "angel.s1":[1,41],
+ "angel.s2":[1,27],
+ "angel.bu":[1,40],
+ "ugod.s1":[1,57],
+ "ugod.s2":[1,45,4,53,8,55],
+ "ugod.bu":[1,62,4,79,8,87],
+ "odin.s1":[1,114],
+ "odin.bu":[1,49,4,54,8,59],
+ "mazu.s1":[1,47],
+ "mazu.bu":[1,83,4,93,8,88],
+ "zcg.s1":[1,58],
+ "zcg.s2":[1,65,4,66,8,64],
+ "zcg.bu":[1,64,4,56,8,42],
+ "ama.s2":[1,153,4,64,8,40],
+ "ama.bu":[1,45,4,44,8,35],
+ "tsuk.s1":[1,56],
+ "tsuk.s2":[1,126,4,52,8,33],
+ "tsuk.bu":[1,67,4,76,8,73],
+ "onmyo.s1":[1,212,4,129,6,100,8,82],
+ "onmyo.s2":[1,212,4,146,7,84,8,72],
+ "onmyo.bu":[1,100,4,85,8,58],
+ "xue.s2":[1,156,4,100,5,100,8,82],
+ "xue.bu":[1,100,4,125,8,138],
+ "tamamo.s1":[1,68,4,66,8,63],
+ "tamamo.s2":[1,84,4,74,8,77],
+ "hellg.s1":[1,121],
+ "hellg.bu":[1,145],
+ "redp.s1":[1,82],
+ "vamp.s1":[1,82],
+ "vamp.s2":[1,124,4,149,8,154],
+ "tmage.s2":[1,117],
+ "tmage.bu":[1,136],
+ "astro.s1":[1,109,4,74,6,65,8,60],
+ "shuten.s1":[1,179,4,75,6,58],
+ "shuten.s2":[1,31],
+ "shuten.bu":[1,108,4,108,6,108,8,108],
+ "dmage.bu":[1,83,4,100,8,93],
+ "qiongqi.s1":[1,63],
+ "qiongqi.s2":[1,212,4,100,5,87,8,64],
+ "qiongqi.bu":[1,108,4,123,8,120],
+ "samurai.bu":[1,107],
+ "archer.s1":[1,123],
+ "archer.s2":[1,212,4,82,7,48,8,41],
+ "archer.bu":[1,131,4,158,8,167],
+ "wood.bu":[1,140],
+ "steam.s1":[1,80],
+ "steam.s2":[1,75],
+ "steam.bu":[1,93],
+ "slimeman.s1":[1,117],
+ "slimeman.bu":[1,174],
+ "sci.s1":[1,212,4,85,7,54,8,48],
+ "crimson.s1":[1,69],
+ "crimson.s2":[1,45],
+ "crimson.bu":[1,212,4,93,8,59],
+ "nail.s1":[1,67,4,74,8,76],
+ "nail.s2":[1,65],
+ "nail.bu":[1,64],
+ "dragcall.s1":[1,45],
+ "dragcall.s2":[1,212,4,92,6,68,8,54],
+ "dragcall.bu":[1,41],
+ "lava.s1":[1,70,4,78,8,78],
+ "lava.s2":[1,108],
+ "lava.bu":[1,88,4,93,8,93],
+ "flamegirl.s2":[1,72,4,87,8,88],
+ "flamegirl.bu":[1,65,4,50,5,46,8,29],
+ "ghostfox.s1":[1,90],
+ "ghostfox.s2":[1,116],
+ "ghostfox.bu":[1,123],
+ "nico.s2":[1,212],
+ "catchief.s1":[1,60,4,67,8,69],
+ "catchief.bu":[1,52,4,39,5,36,8,24],
+ "detainer.s2":[1,127],
+ "detainer.bu":[1,100,4,90,6,77,8,63],
+ "cloud.bu":[1,52],
+ "inventor.s1":[1,48],
+ "inventor.bu":[1,30],
+ "itteach.s2":[1,84,4,82,8,80],
+ "itteach.bu":[1,112,4,100,5,92,8,67],
+ "smith.bu":[1,108],
+ "detect.bu":[1,141],
+ "alchboy.bu":[1,108],
+ "magician.s1":[1,62],
+ "magician.bu":[1,183],
+ "holynec.s2":[1,29,4,32,5,33,8,29],
+ "holynec.bu":[1,46,4,48,5,48,8,41],
+ "blade.s1":[1,70],
+ "blade.s2":[1,89,4,100,8,109],
+ "blade.bu":[1,82,4,100,8,100],
+ "paladin.s1":[1,88],
+ "paladin.bu":[1,85],
+ "image.s1":[1,71],
+ "image.s2":[1,212,4,122,5,100,8,71],
+ "image.bu":[1,92,4,72,5,67,8,45],
+ "lmage.s1":[1,74,4,58,5,54,8,44],
+ "lmage.bu":[1,63,4,58,5,55,8,42],
+ "thief.s1":[1,164],
+ "thief.bu":[1,315],
+ "bard.s2":[1,66],
+ "bard.bu":[1,114,4,123,6,117,8,109],
+ "sheriff.s2":[1,113],
+ "alchem.s1":[1,64],
+ "alchem.s2":[1,39],
+ "alchem.bu":[1,72],
+ "monk.s2":[1,112],
+ "strong.bu":[1,125],
+ "mortal.s2":[1,133],
+ "mortal.bu":[1,116],
+ "mech.s1":[1,108,4,45,7,31],
+ "mech.s2":[1,86,4,100,8,106],
+ "mech.bu":[1,62,4,68,6,66,8,62],
+ "scholar.s1":[1,74],
+ "scholar.s2":[1,196,4,82,5,71,8,52],
+ "scholar.bu":[1,169],
+ "timemage.s2":[1,57],
+ "timemage.bu":[1,117],
+ "xiaoli.s1":[1,57],
+ "xiaoli.s2":[1,211],
+ "kinder.s1":[1,400,4,141,5,108,8,74],
+ "kinder.bu":[1,580,4,262,5,224,8,158],
+ "cyborg.s2":[1,88],
+ "cyborg.bu":[1,100,4,82,5,77,8,52],
+ "trex.s1":[1,173],
+ "trex.s2":[1,157,4,185,8,190],
+ "trex.bu":[1,152,4,138,5,134,8,100],
+ "oniking.s1":[1,212,4,82,5,70,8,47],
+ "oniking.s2":[1,205,4,85,6,65,8,54],
+ "oniking.bu":[1,137,4,108,5,100,8,68],
+ "necro.s1":[1,61],
+ "necro.bu":[1,83,4,84,6,78,8,69],
+ "bunai.s1":[1,212,4,122,5,106,8,79],
+ "bunai.s2":[1,130],
+ "bunai.bu":[1,132,4,163,8,172],
+ "bomber.s1":[1,125],
+ "bomber.s2":[1,125,4,137,8,139],
+ "bomber.bu":[1,212,4,100,6,76,8,63],
+ "hadesch.s1":[1,110],
+ "hadesch.s2":[1,158,4,66,5,57,8,42],
+ "hadesch.bu":[1,88,4,79,5,76,8,57],
+ "medhorse.s2":[1,94],
+ "medhorse.bu":[1,67],
+ "wfox.s1":[1,94,4,107,8,110],
+ "wfox.s2":[1,212,4,81,5,67,8,42],
+ "wfox.bu":[1,149,4,100,5,91,8,72],
+ "milin.s1":[1,184,4,184,8,184],
+ "milin.s2":[1,250,4,250,8,250],
+ "milin.bu":[1,155],
+ "viking.s1":[1,74,4,88,8,90],
+ "zeus.s2":[1,189,4,79,5,68,8,50],
+ "wspirit.s1":[1,130],
+ "wspirit.s2":[1,120],
+ "wspirit.bu":[1,111,4,100,5,92,8,67],
+ "gunner.s1":[1,78],
+ "gunner.s2":[1,78,4,92,8,100],
+ "gunner.bu":[1,93,4,92,8,90],
+ "match.s1":[1,75],
+ "match.s2":[1,39],
+ "match.bu":[1,185],
+ "bluedragon.s1":[1,212,4,100,6,75,8,62],
+ "bluedragon.bu":[1,69,4,63,5,61,8,46],
+ "phoenix.s1":[1,90],
+ "phoenix.s2":[1,152,4,63,5,55,8,40],
+ "phoenix.bu":[1,91,4,100,8,100],
+ "puppet.s2":[1,135],
+ "puppet.bu":[1,43],
+ "shroomgirl.s1":[1,48],
+ "shroomgirl.bu":[1,109,4,135,8,144],
+ "clown.s1":[1,88],
+ "clown.s2":[1,111],
+ "clown.bu":[1,176],
+ "mermaid.s1":[1,84],
+ "mermaid.s2":[1,212,4,100,5,87,8,64],
+ "mermaid.bu":[1,91,4,118,8,128],
+ "hotgirl.s1":[1,123],
+ "hotgirl.s2":[1,118,4,100,5,100,8,72],
+ "hotgirl.bu":[1,65,4,71,8,71],
+ "youyou.s1":[1,92],
+ "hacker.s1":[1,300,4,300,6,300,8,300],
+ "hacker.bu":[1,188],
+ "windmage.s1":[1,36],
+ "windmage.bu":[1,63,4,79,8,80],
+ "dolphin.s1":[1,91],
+ "dolphin.bu":[1,110,4,121,8,120],
+ "robo2.s2":[1,212],
+ "robo2.bu":[1,100,4,130,8,135],
+ "athena.s1":[1,55],
+ "athena.s2":[1,36],
+ "aso.s1":[1,142],
+ "aso.s2":[1,107],
+ "aso.bu":[1,147],
+ "reaper.s1":[1,112,4,123,8,125],
+ "reaper.s2":[1,134],
+ "reaper.bu":[1,90,4,77,6,66,8,54],
+ "zhuyue.s1":[1,40],
+ "zhuyue.s2":[1,69],
+ "zhuyue.bu":[1,74,4,93,8,100],
+ "catbunny.s1":[1,87],
+ "catbunny.s2":[1,78],
+ "nezha.s1":[1,83],
+ "nezha.s2":[1,265,4,125,6,100,8,75],
+ "nezha.bu":[1,111,4,136,8,142],
+ "wukong.s1":[1,65,4,71,8,72],
+ "wukong.bu":[1,112,4,93,5,88,8,62],
+ "guanyu.s1":[1,74],
+ "guanyu.s2":[1,92],
+ "guanyu.bu":[1,82],
+ "jiang.s1":[1,110],
+ "jiang.bu":[1,111,4,88,5,82,8,55],
+ "zhuge.s1":[1,212,4,91,5,78,8,57],
+ "zhuge.s2":[1,108],
+ "zhuge.bu":[1,65,4,50,5,47,8,35],
+ "aries.s1":[1,68],
+ "aries.s2":[1,130],
+ "aries.bu":[1,120],
+ "taurus.s1":[1,144],
+ "gemini.bu":[1,91],
+ "cancer.s2":[1,65],
+ "leo.s1":[1,42,4,47,8,49],
+ "leo.s2":[1,94],
+ "leo.bu":[1,87],
+ "virgo.s1":[1,84],
+ "virgo.s2":[1,83],
+ "virgo.bu":[1,129],
+ "scorpio.s1":[1,60],
+ "scorpio.s2":[1,212],
+ "scorpio.bu":[1,55],
+ "sagit.s1":[1,72,4,82,8,85],
+ "sagit.s2":[1,89],
+ "capri.s1":[1,152],
+ "capri.bu":[1,212,4,209,5,202,8,149],
+ "aquar.bu":[1,108,4,41,5,35,8,23],
+ "pisces.s1":[1,140],
+ "pisces.bu":[1,133,4,51,5,43,8,29],
+ "yangjian.s2":[1,84],
+ "yangjian.bu":[1,91],
+ "liubei.s1":[1,132],
+ "liubei.s2":[1,93],
+ "liubei.bu":[1,81],
+ "zhangfei.s1":[1,84],
+ "zhangfei.bu":[1,108,4,93,5,88,8,64],
+ "zhaoyun.s1":[1,63,4,75,8,76],
+ "zhaoyun.s2":[1,114],
+ "zhaoyun.bu":[1,63,4,77,8,79],
+ "tangseng.s1":[1,82],
+ "tangseng.s2":[1,64],
+ "tangseng.bu":[1,39,4,33,5,31,8,26],
+ "bajie.s1":[1,109],
+ "bajie.s2":[1,47],
+ "bajie.bu":[1,113,4,55,5,47,8,33],
+ "wujing.s1":[1,115],
+ "wujing.s2":[1,280,4,111,5,92,8,55],
+ "wujing.bu":[1,78,4,62,5,58,8,39],
+ "watan.s1":[1,80],
+ "watan.s2":[1,209],
+ "watan.bu":[1,111,4,93,5,89,8,64],
+ "biyung.s1":[1,34],
+ "biyung.s2":[1,84],
+ "biyung.bu":[1,68,4,57,5,53,8,44],
+ "mayaw.s1":[1,212,4,93,5,78,8,45],
+ "mayaw.s2":[1,76],
+ "mayaw.bu":[1,67,4,84,8,89],
+ "lavas.s1":[1,83],
+ "lavas.bu":[1,74,4,74,6,65,8,55],
+ "baleng.s2":[1,108],
+ "baleng.bu":[1,77],
+ "simalao.s1":[1,78],
+ "simalao.s2":[1,44,4,52,8,54],
+ "simalao.bu":[1,82,4,36,5,31,8,20],
+ "mgirl.s1":[1,60],
+ "mgirl.s2":[1,38],
+ "mgirl.bu":[1,78],
+ "idol.s1":[1,87],
+ "idol.bu":[1,131,4,163,6,172,8,178],
+ "pastry.s1":[1,84],
+ "pastry.s2":[1,34],
+ "pastry.bu":[1,48],
+ "manga.s1":[1,80],
+ "manga.s2":[1,92],
+ "manga.bu":[1,92,4,73,5,68,8,46],
+ "beauty.s1":[1,85],
+ "beauty.bu":[1,117],
+ "chef.s1":[1,212],
+ "chef.s2":[1,120],
+ "chef.bu":[1,64],
+ "astron.bu":[1,136,4,165,8,169],
+ "pharaoh.s1":[1,74],
+ "pharaoh.s2":[1,125,4,36,5,31,8,23],
+ "pharaoh.bu":[1,65,4,65,6,59,8,52],
+ "cleo.s1":[1,124],
+ "cleo.s2":[1,35],
+ "cleo.bu":[1,127,4,100,6,81,8,63],
+ "bullking.s1":[1,166],
+ "bullking.s2":[1,212,4,132,5,115,8,85],
+ "bullking.bu":[1,100,4,78,5,73,8,54],
+ "lubu.s2":[1,62,4,75,8,78],
+ "lubu.bu":[1,84,4,89,8,87],
+ "chiyou.s1":[1,175,4,73,5,63,8,46],
+ "chiyou.s2":[1,212,4,62,5,54,8,40],
+ "chiyou.bu":[1,80,4,63,5,59,8,40],
+ "protag.s1":[1,117],
+ "protag.s2":[1,118],
+ "protag.bu":[1,72],
+ "mona.s1":[1,198,3,87,4,68],
+ "mona.s2":[1,169],
+ "mona.bu":[1,437,4,174,7,116,8,100],
+ "solfall.s1":[1,197],
+ "solfall.s2":[1,277,3,139,4,115,6,88],
+ "solfall.bu":[1,507,4,211,7,146,8,134],
+ "voidgod.s1":[1,197],
+ "voidgod.s2":[1,354,3,178,4,147,5,127],
+ "voidgod.bu":[1,281],
+ "striker.bu":[1,580,4,275,8,174],
+ "hexdoll.s1":[1,214],
+ "hexdoll.s2":[1,175],
+ "hexdoll.bu":[1,295],
+ "locklord.s1":[1,216],
+ "locklord.s2":[1,365,3,169,4,135,5,112],
+ "locklord.bu":[1,580,4,287,6,220,8,182],
+ "mooncap.s1":[1,165],
+ "mooncap.s2":[1,306,3,154,4,127,5,110],
+ "mooncap.bu":[1,209,4,156,6,132,8,115],
+}
+function mzCastRate(key,count){
+ const row=MZ_CAST_POWER[key]
+ if(!row)return 1
+ if(count<=row[0])return row[1]/100
+ for(let j=2;j<row.length;j+=2){
+  if(count<=row[j])return (row[j-1]+(row[j+1]-row[j-1])*(count-row[j-2])/(row[j]-row[j-2]))/100
+ }
+ return row[row.length-1]/100
+}
+function mzPowerNote(h,s){
+ const row=MZ_CAST_POWER[gemSource(h,s)+'.'+gemSlot(h,s)]
+ if(!row)return ''
+ return '<br>'+(gemSource(h,s)==='alchem'&&gemSlot(h,s)==='s1'?'未合成時治療與護盾':'幻境威力')+' ×'+row[1]/100+(row.length>2?'（範圍內 '+row.at(-2)+' 敵時 ×'+row.at(-1)/100+'）':'')
+}
+function mzCastPower(){return currentCastFx?.power??1}
+/* 平衡結束 */
 let currentCastFx=null;
 const pendingCastFx=new WeakMap();
-function newCastFx(h){return {game:S0,room:L,battle:S0.bt,h,allies:new Set(),foes:new Set(),parts:[]}}
+function newCastFx(h,s){return {power:mzCastRate(gemSource(h,s)+"."+gemSlot(h,s),spellScope?.foe?spellScope.enemies.length:1),game:S0,room:L,battle:S0.bt,h,allies:new Set(),foes:new Set(),parts:[]}}
 function castHere(c){return S0===c.game&&L===c.room&&(!c.battle||S0.bt===c.battle)}
 function inCastFx(c,fn){
  if(!c)return fn();
@@ -4014,7 +4392,7 @@ Object.assign(HROLE,{miko:['heal','sup'],priest:['heal'],guard:['tank'],angel:['
 /* ---- 共用小工具 ---- */
 const MZ_BUFS=[['atkup',{v:.3}],['haste',null],['regen',null],['dr',{v:.3}],['shield',null]];
 function rndBuff(t,rounds,strong){const b=MZ_BUFS[Math.floor(Math.random()*MZ_BUFS.length)];if(b[0]==='shield'){giveShield(t,(strong?45:25)*SHM);return 'shield'}const ex=b[1]?{v:b[1].v*(strong?1.6:1)}:null;addSt(t,b[0],rounds,1,ex);return b[0]}
-function healOv(t,amt){if(!t.alive){reviveHero(t);t.hp=Math.max(1,Math.round(Math.min(t.mh,amt)));return 1}const b=t.hp;healE(t,amt,1);const over=amt*CH_MUL-(t.hp-b);if(over>1)giveShield(t,over);return 0}
+function healOv(t,amt){if(!t.alive){reviveHero(t);t.hp=Math.max(1,Math.round(Math.min(t.mh,amt)));return 1}const b=t.hp;healE(t,amt,1);const over=amt*CH_MUL*mzCastPower()-(t.hp-b);if(over>1)giveShield(t,over,true);return 0}
 function lowestT(dead){const L2=spellTeam().slice();if(aidScope)return aidScope.target;if(spellScope?.target&&L2.includes(spellScope.target))return spellScope.target;if(dead){const d=L2.find(t=>!t.alive&&!t.port);if(d)return d}return L2.filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0]}
 function rndE(r){const hc=hero().d.cls;const es=enemiesNear(S0.x,S0.y,r).filter(e=>skyReach(hc,e));return es.length?es[Math.floor(Math.random()*es.length)]:null}
 function bolt(t,dmg,o,c,after,big){faceTo(t);if(window.FXE&&!window._mzFxOff&&elH(hero())==='thunder')FXE.chain([{x:S0.x,y:S0.y-34},{x:t.x,y:t.y-30}],{gap:0,w:big?6:4,life:.3});else fx({k:'line',x:S0.x,y:S0.y-34,a:Math.atan2(t.y-30-(S0.y-34),t.x-S0.x),len:dist(S0.x,S0.y-34,t.x,t.y-30),c,life:.3});S0.sched.push({t:.28,f:()=>{if(t.hp>0){dmgEnemy(t,dmg,o);if(after)after(t);fx({k:'spark',x:t.x,y:t.y-30,c:c,life:.3})}}})}
@@ -4198,7 +4576,7 @@ function b3In(h,a,o,src){
  if(h.k==='shuten'&&Math.random()<.3)h.en=Math.min(10,h.en+1);
  if(S0.fortune&&time<S0.fortune)h.en=Math.min(10,h.en+1);
  return a}
-function b3Post(e,o,a){const h=hero();if(h&&h.bloodPact&&time<h.bloodPact&&a>0)healE(h,a,1)}
+function b3Post(e,o,a){const h=hero();if(h&&h.bloodPact&&time<h.bloodPact&&a>0)healE(h,a,1,h,true)}
 function b3Rescue(h){if(h.k==='samurai'&&!h.rise){h.rise=1;reviveHero(h);h.hp=Math.round(h.mh*.3);h.d=Object.assign({},h.d,{atk:h.d.atk+5,sp:h.d.sp+5});addTxt(S0.x,S0.y-100,'崛起鬥志！','#e0f0ff',1);return true}return false}
 function b3Tal(){S0.team.forEach(t=>{if(!t.alive)return;if(t.k==='hellg')healE(t,t.mh*.1,1);if(t.k==='astro'&&Math.random()<.4)t.en=Math.min(10,t.en+3)})}
 /* ===== 第四批 12-08（主線「森林迷宮探索」新夥伴）：神射手／木靈使 ===== */
@@ -4439,13 +4817,13 @@ Object.assign(HD,{
  chiyou:{n:'蚩尤',cls:'m',hp:85,atk:14,sp:16,spd:5,melee:1,el:'earth',s1:{n:'八十一神兵',c:6,d:'攻擊+特技 130% 地屬性傷害範圍內全部敵人'},s2:{n:'風伯雨師',c:7,d:'特技 90% 風屬性傷害範圍內全部敵人，特技 90% 水屬性傷害範圍內全部敵人，緩速 2 回合、失明 2 回合'},bu:{n:'涿鹿風暴',d:'攻擊+特技 700% 分攤傷害範圍內全部敵人（無視護盾），緩速 2 回合，拆掉範圍內全部敵人的全部有利狀態'},tal:'兵主戰魂：普攻 40% 機率追加 1 下'},
  protag:{n:'主角',cls:'r',hp:79,atk:13,sp:13,spd:13,melee:0,el:'light',s1:{n:'三分投射',c:3,d:'特技 250% 傷害 1 名敵人'},s2:{n:'變臉戲法',c:4,d:'自己攻擊 +30% 1 回合，攻擊+特技 150% 傷害 1 名敵人'},bu:{n:'異界之力',d:'異界之力分給夥伴：全隊回 30% 最大血量，全隊攻擊 +30% 2 回合，全隊加速 2 回合'},tal:'異界旅人的歇息：在隊上時每 10 秒全隊回 3% 最大血量'}
 });
-const B6S={"dragcall":{"s1":[["S",0.75,{"of":"m","t":"self"}],["P",[["x",1.2,{"n":2,"s":1}]],{"every":2.5,"n":6}]],"s2":[["a",1.2,{"s":1,"st":["charm",1,0.6]}]],"bu":[["S",1.5,{"of":"m","t":"self"}],["h",6,{"s":1}],["P",[["x",2,{"n":2,"s":1}]],{"every":2.5,"n":6}]],"tal":[["thorn",0.3,["magic",1]]]},"lava":{"s1":[["x",3,{"n":2,"s":1,"el":"fire"}]],"s2":[["S",0.5,{"of":"m","t":"self"}],["B","thorn",{"r":3,"v":0.5,"t":"self"}]],"bu":[["x",2.5,{"n":3,"s":1,"ig":1,"st":["burn",2]}]],"tal":[["in",0.85],["thorn",0.5,["burn",2]]]},"flamegirl":{"s2":[["x",1,{"n":5,"s":1,"strip":1}]],"bu":[["a",9,{"s":1,"split":1,"ig":1,"st":["nobuff",3]}],["B","dr",{"r":3,"v":0.5,"t":"self"}],["B","deathless",{"r":3,"t":"self"}]],"tal":[["tick",[["x",0.4,{"n":4,"s":1,"st":["burn",2]}]]],["out",1.2,"burn"]]},"ghostfox":{"s1":[["h",2,{"s":1,"n":2}]],"s2":[["K",0.5],["h",5,{"s":1,"ig":1,"st":["stun",2],"boss":0.5}]],"bu":[["h",4,{"s":1,"n":2,"strip":9}],["B","atkup",{"r":2,"v":0.5,"t":"self"}]],"tal":[["evade",0.2]]},"nico":{"s2":[["B","invinc",{"r":1,"t":"self"}],["B","invinc",{"r":1,"t":"low"}],["H",0.25,{"of":"m","t":"self"}]],"bu":[["h",1,{"n":7,"re":1,"st":["stun",1]}],["H",0.5,{"of":"m","t":"self"}]],"tal":[["teamDr",0.9],["regen",0.05]]},"catchief":{"s1":[["x",1,{"n":4,"s":1,"el":"wind","st":["para",1,0.7]}]],"s2":[["B","dr",{"r":2,"v":0.5}],["D",["slow",2],{"all":1}]],"bu":[["a",5,{"s":1,"split":1,"ig":1,"el":"fire","st":["burn",2]}],["a",5,{"s":1,"split":1,"ig":1,"el":"ice","st":["freeze",1]}],["a",5,{"s":1,"split":1,"ig":1,"el":"thunder","st":["para",1]}]],"tal":[["tick",[["x",0.6,{"n":2,"s":1,"st":["para",1,0.3]}]]]]},"detainer":{"s2":[["h",2.5,{"as":1,"ig":1,"st":["stun",1]}]],"bu":[["a",6,{"as":1,"split":1,"ig":1}]],"tal":[["ref",0.3,0.5],["again",0.3]]},"cloud":{"s1":[["R",0.3],["B","haste",{"r":2}]],"bu":[["H",0.5,{"of":"m","t":"all","rev":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["ref",0.35,1],["teamEvade",0.15]]},"inventor":{"s1":[["H",1.2,{"s":1,"t":"all"}],["B","haste",{"r":2}]],"bu":[["H",1,{"of":"m","t":"all","rev":1}],["B","invinc",{"r":1}],["B","atkup",{"r":1,"v":0.2}]],"tal":[["castHeal",0.2,0.75]]},"itteach":{"s1":[["D",["stun",1,0.8],{"all":1}]],"s2":[["x",1,{"n":5,"s":1,"st":["burn",2]}]],"bu":[["E",9,{"all":1}],["C",99,{"t":"all"}],["R",1],["a",6,{"s":1,"split":1,"ig":1}]],"tal":[["pure",0.5]]},"smith":{"s1":[["B","atkup",{"r":5,"v":0.2}]],"s2":[["B","dr",{"r":5,"v":0.2}]],"bu":[["h",6.5,{"ig":1,"strip":9,"st":[["vuln",3,null,0.3],["weak",3,null,0.3]]}]],"tal":[["ampAll",1.1],["guts",0.2,0]]},"detect":{"s2":[["D",["magic",2,0.5],{}]],"bu":[["h",5,{"s":1,"ig":1,"strip":9,"st":["vuln",1,null,1]}]],"tal":[["teamThorn",0.3,["nobuff",1]]]},"alchboy":{"bu":[["H",0.2,{"of":"m","t":"all","rev":1}],["B","pure",{"r":2}]],"tal":[["teamRegen",0.03],["poisonOut",0.25]]},"magician":{"s1":[["h",3,{"s":1}],["B","invinc",{"r":1,"t":"self"}],["H",0.2,{"of":"m","t":"self"}]],"s2":[["D",["stun",1,0.7],{"all":1}]],"bu":[["D",["stun",3],{}],["D",["nobuff",3],{}],["h",3,{"s":1}]],"tal":[["tick",[["D",["stun",1,0.3],{"rand":1}]]]]},"holynec":{"s1":[["D",["stun",2,0.6],{"rand":2}]],"s2":[["H",1,{"of":"m","t":"low2","rev":1}],["a",3.5,{"s":1,"split":1}]],"bu":[["H",0.5,{"of":"m","t":"all","rev":1}],["a",3,{"s":1,"split":1,"el":"light"}],["a",3,{"s":1,"split":1,"el":"dark"}]],"tal":[["regen",0.15],["selfCleanse",1]]},"blade":{"s1":[["h",5,{"ig":1,"boss":1.5}]],"s2":[["x",0.8,{"n":4,"lif":0.5}]],"bu":[["x",2.5,{"n":3,"lif":0.5,"boss":2}]],"tal":[["stack",0.03,0.3]]},"paladin":{"s1":[["h",3,{}],["H",0.2,{"of":"m","t":"low"}]],"s2":[["B","dr",{"r":2,"v":0.5}]],"bu":[["B","invinc",{"r":1}],["H",0.4,{"of":"m","t":"all"}]],"tal":[["blk",0.6,0.5]]},"image":{"s1":[["h",2.5,{"s":1,"el":"ice","st":["freeze",1]}]],"s2":[["a",0.7,{"s":1,"el":"ice","st":["freeze",1,0.5]}]],"bu":[["a",8,{"s":1,"split":1,"el":"ice","st":["freeze",2]}]],"tal":[["onHit",0.3,["slow",1]]]},"lmage":{"s1":[["a",1,{"s":1,"el":"light"}],["H",0.8,{"s":1,"t":"all"}]],"s2":[["D",["blind",2],{"rand":3}]],"bu":[["a",6,{"s":1,"split":1,"el":"light","st":["blind",2]}],["H",1.5,{"s":1,"t":"all"}]],"tal":[["onHit",0.3,["blind",1]]]},"thief":{"s1":[["h",1.5,{"strip":1}],["B","haste",{"r":2,"t":"self"}]],"s2":[["B","evade",{"r":2,"v":0.5,"t":"self"}]],"bu":[["h",4,{"strip":9}],["B","haste",{"r":3,"t":"self"}],["B","atkup",{"r":3,"v":0.3,"t":"self"}]],"tal":[["onHit",0.25,["nobuff",1]]]},"bard":{"s1":[["D",["sleep",2],{"all":1}]],"s2":[["H",1.2,{"s":1,"t":"all"}],["R",0.3],["S",0.6,{"s":1,"t":"all"}]],"bu":[["D",["sleep",3],{"all":1}],["B","regen",{"r":3}]],"tal":[["hitHeal",0.25,0.1]]},"dancer":{"s1":[["B","atkup",{"r":2,"v":0.3}],["B","haste",{"r":2}]],"s2":[["D",["charm",2],{}]],"bu":[["B","atkup",{"r":3,"v":0.5}],["B","haste",{"r":3}],["D",["nobuff",3],{"all":1}]],"tal":[["onHit",0.3,["weak",1,null,0.25]]]},"sheriff":{"s1":[["D",["magic",2,0.7],{"all":1}]],"s2":[["h",1.5,{}],["D",["stun",1,0.5],{}]],"bu":[["D",["magic",3],{"all":1}],["B","thorn",{"r":2,"v":1}]],"tal":[["onHit",0.3,["slow",1]]]},"alchem":{"s1":[["H",0.8,{"s":1,"t":"all"}],["S",0.5,{"s":1,"t":"all"}]],"s2":[["H",1,{"of":"m","t":"low","rev":1}],["B","deathless",{"r":2,"t":"low"}]],"bu":[["H",0.3,{"of":"m","t":"all"}],["B","atkup",{"r":2,"v":0.3}],["B","dr",{"r":2,"v":0.3}]],"tal":[["teamHealAmp",1.2]]},"monk":{"s1":[["B","thorn",{"r":2,"v":1,"t":"self"}],["B","dr",{"r":2,"v":0.3,"t":"self"}]],"s2":[["h",2,{"as":1,"ig":1}]],"bu":[["B","invinc",{"r":2,"t":"self"}],["B","atkup",{"r":2,"v":1,"t":"self"}],["C",99,{"t":"self"}]],"tal":[["guts",0.3,0.2]]},"strat":{"s1":[["B","atkup",{"r":2,"v":0.25}],["D",["slow",2],{"all":1}]],"s2":[["B","haste",{"r":2}]],"bu":[["E",9,{"all":1}],["C",99,{"t":"all"}],["B","atkup",{"r":2,"v":0.3}],["B","haste",{"r":2}]],"tal":[["onHit",0.3,["confuse",1]]]},"strong":{"s1":[["h",2,{"st":["stun",1]}]],"s2":[["B","pure",{"r":2,"t":"self"}],["C",99,{"t":"self"}]],"bu":[["h",7,{"ig":1,"st":["stun",2]}]],"tal":[["out",1.25,"low"]]},"mortal":{"s2":[["h",2,{"as":1}],["C",1,{"t":"self"}]],"bu":[["h",3,{"as":1,"n":2,"strip":2}]],"tal":[["thorn",0.3,["slow",1]],["in",0.9]]},"mech":{"s1":[["a",3,{"rad":160}]],"s2":[["x",1,{"n":5}]],"bu":[["H",0.5,{"of":"m","t":"all"}],["a",5,{"split":1,"rad":320}]],"tal":[["thorn",0.3,["para",1]]]},"scholar":{"s1":[["h",2,{"s":1}],["B","thorn",{"r":2,"v":0.5}]],"s2":[["E",3,{"all":1}],["a",1.5,{"s":1}]],"bu":[["h",5,{"s":1,"ig":1,"lif":0.5}]],"tal":[["out",1.1]]},"timemage":{"s1":[["D",["stun",1],{"all":1}]],"s2":[["H",0.3,{"of":"m","t":"all"}],["C",99,{"t":"all"}]],"bu":[["h",8,{"s":1,"ig":1}]],"tal":[["onHit",0.3,["nobuff",1]]]},"xiaoli":{"s1":[["B","dr",{"r":1,"v":0.5}],["S",0.3,{"of":"m","t":"self"}]],"s2":[["B","invinc",{"r":1,"t":"self"}],["H",1,{"s":1,"t":"self"}]],"bu":[["D",["weak",2,null,0.5],{"all":1}]],"tal":[["teamDr",0.85],["castHeal",0.3,0.8]]},"kinder":{"s1":[["a",1.5,{"st":["weak",2,0.75,0.1]}]],"s2":[["S",4.0,{"t":"self"}],["B","regen",{"r":4,"t":"self"}]],"bu":[["a",3,{"st":["weak",1,null,0.25]}]],"tal":[["teamDr",0.9]]},"cyborg":{"s1":[["h",1.5,{"n":2}]],"s2":[["H",0.7,{"s":1,"t":"all"}],["B","atkup",{"r":2,"v":0.15}]],"bu":[["a",5.2,{"as":1,"split":1,"st":["weak",2,null,0.5]}]],"tal":[["splash",0.3]]},"trex":{"s1":[["h",1.8,{"boss":2}]],"s2":[["x",0.8,{"n":4,"s":1}],["H",0.6,{"s":1,"t":"low"}]],"bu":[["a",6.8,{"split":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["in",0.8]]},"oniking":{"s1":[["a",1,{"s":1,"ig":1,"st":["stun",1,0.6]}]],"s2":[["D",["poison",2],{"all":1}]],"bu":[["a",5.6,{"s":1,"split":1,"st":["nobuff",2]}]],"tal":[["onHit",0.3,["nobuff",1]]]},"necro":{"s1":[["B","invinc",{"r":1,"t":"self"}],["H",1.5,{"s":1,"t":"self"}],["B","regen",{"r":2}]],"s2":[["R",0.3],["B","atkup",{"r":2,"v":0.5}]],"bu":[["a",4,{"s":1,"split":1}],["H",1.2,{"s":1,"t":"all","rev":1}]],"tal":[["guts",1,0.5]]},"bunai":{"s1":[["a",1.5,{"s":1,"ig":1}],["S",0.5,{"s":1,"t":"self"}]],"s2":[["H",2,{"s":1,"t":"low","rev":1}]],"bu":[["x",1,{"n":9,"s":1,"ig":1}]],"tal":[["double",0.5]]},"bomber":{"s1":[["h",3,{"ig":1,"boss":0.7}]],"s2":[["x",3,{"n":2,"ig":1,"boss":0.7}]],"bu":[["a",8,{"ig":1,"rad":300}],["K",0.9]],"tal":[["onHit",0.25,["vuln",1,null,0.25]]]},"hadesch":{"s1":[["h",3,{"s":1,"ig":1,"st":["vuln",2,null,0.3]}]],"s2":[["a",1,{"s":1,"st":["poison",2]}]],"bu":[["a",8,{"s":1,"split":1}],["h",1,{"s":1,"st":["stun",1]}]],"tal":[["stack",0.02,0.1]]},"medhorse":{"s1":[["B","deathless",{"r":3,"t":"low"}],["B","pure",{"r":3,"t":"low"}]],"s2":[["h",1.8,{"s":1,"st":["poison",2]}]],"bu":[["H",2,{"s":1,"t":"all","rev":1}],["B","pure",{"r":2}]],"tal":[["castHeal",0.3,0.8]]},"wfox":{"s1":[["H",1.5,{"s":1,"t":"low","rev":1}],["x",0.4,{"n":3,"s":1}]],"s2":[["a",0.8,{"s":1,"st":["slow",2,0.6]}],["a",0.8,{"s":1}]],"bu":[["a",2.3,{"s":1,"ig":1}],["H",1,{"s":1,"t":"all","rev":1}],["C",99,{"t":"all"}]],"tal":[["castHeal",0.25,0.8]]},"milin":{"s1":[["H",1.5,{"s":1,"t":"low","rev":1}],["C",99,{"t":"low"}],["x",0.9,{"n":1,"s":1,"ig":1}]],"s2":[["C",99,{"t":"all"}],["x",0.75,{"n":3,"s":1,"ig":1}]],"bu":[["H",1.75,{"s":1,"t":"all","rev":1}],["B","pure",{"r":2}]],"tal":[["teamCleanse",1]]},"viking":{"s1":[["x",1.2,{"n":4}]],"s2":[["D",[["vuln",1,null,1],["nobuff",1]],{}]],"bu":[["D",["magic",2],{"all":1}],["B","atkup",{"r":2,"v":0.4,"t":"self"}]],"tal":[["out",1.1]]},"zeus":{"s1":[["D",["weak",2,null,0.5],{"rand":2}],["x",1.2,{"n":2,"s":1}]],"s2":[["a",0.55,{"s":1}],["a",0.55,{"s":1}],["a",0.55,{"s":1}]],"bu":[["h",6,{"s":1,"ig":1}],["D",["para",1],{"all":1}]],"tal":[["onHit",0.5,["para",1]]]},"wspirit":{"s1":[["h",2.5,{"st":["stun",1]}]],"s2":[["h",1.75,{"s":1,"n":2,"ig":1}]],"bu":[["a",5,{"as":1,"split":1,"ig":1}]],"tal":[["evade",0.2]]},"gunner":{"s1":[["h",2.5,{"ig":1}],["P",[["h",1.5,{"ig":1}]],{"every":2,"n":1}]],"s2":[["x",1.25,{"n":4,"ig":1}]],"bu":[["x",2.2,{"n":4,"ig":1,"st":[["blind",2],["burn",2]]}]],"tal":[["startShield",0.15]]},"match":{"s1":[["h",2,{"s":1}],["x",2,{"n":1,"s":1,"ig":1}]],"s2":[["H",1.25,{"s":1,"t":"all"}],["R",0.3],["B","evade",{"r":2,"v":0.3}]],"bu":[["h",5,{"s":1,"ig":1}],["D",["charm",1],{"all":1}],["K",0.95]],"tal":[["ref",0.3,0.8]]},"bluedragon":{"s1":[["K",0.25],["a",1.5,{"s":1}]],"bu":[["a",8,{"s":1,"split":1}],["R",0.3],["B","evade",{"r":2,"v":0.3}]],"tal":[["thorn",0.65,["burn",2]],["lowShield",0.2]]},"phoenix":{"s1":[["h",1.5,{"s":1,"st":["burn",4]}]],"s2":[["a",1.2,{"s":1,"st":["burn",2]}]],"bu":[["x",1.8,{"n":5,"s":1,"st":["burn",2]}]],"tal":[["guts",1,1]]},"puppet":{"s1":[["S",2.7,{"t":"all"}]],"s2":[["h",1.8,{"strip":1}]],"bu":[["S",1,{"of":"m","t":"all"}],["B","dr",{"r":2,"v":0.3}]],"tal":[["startShield",0.3]]},"shroomgirl":{"s1":[["H",1,{"of":"m","t":"low","rev":1}],["B","atkup",{"r":2,"v":0.25,"t":"low"}]],"s2":[["B","atkup",{"r":2,"v":0.5}],["B","haste",{"r":2}]],"bu":[["x",0.5,{"n":10,"s":1}],["H",0.5,{"s":1,"t":"low","rev":1}],["H",2,{"s":1,"t":"low"}]],"tal":[["guts",1,0.5]]},"clown":{"s1":[["h",1.8,{"s":1,"st":[["burn",2],["weak",2,0.6,0.5]]}]],"s2":[["h",3,{"s":1}],["B","invinc",{"r":1,"t":"self"}]],"bu":[["h",5.5,{"s":1,"ig":1,"boss":1.5}],["D",["stun",1,0.5],{"all":1}]],"tal":[["out",1.15]]},"mermaid":{"s1":[["h",2.4,{"s":1,"st":["wet",2]}],["x",0.6,{"n":3,"s":1,"st":["wet",2]}]],"s2":[["a",0.4,{"s":1}],["a",0.4,{"s":1}],["a",0.4,{"s":1}]],"bu":[["x",0.8,{"n":10,"s":1}],["C",99,{"t":"all"}],["B","dr",{"r":2,"v":0.3}]],"tal":[["teamHealTick",0.4]]},"hotgirl":{"s1":[["h",1.5,{"as":1,"boss":2}]],"s2":[["a",4,{"s":1,"split":1,"el":"water","ig":1}]],"bu":[["B","atkup",{"r":2,"v":0.5,"t":"self"}],["x",2.5,{"n":3,"as":1,"ig":1,"st":["poison",2]}]],"tal":[["out",1.2]]},"youyou":{"s1":[["h",3,{"s":1,"st":["vuln",3,null,0.3]}]],"s2":[["B","invinc",{"r":2,"t":"self"}],["B","atkup",{"r":2,"v":1,"t":"self"}]],"bu":[["D",["vuln",2,null,1],{"all":1}],["B","dr",{"r":2,"v":0.7}]],"tal":[["in",0.85]]},"hacker":{"s1":[["E",3,{"all":1}],["S",0.6,{"s":1,"t":"self"}]],"s2":[["D",[["slow",2],["blind",2]],{"all":1}]],"bu":[["E",1,{}],["x",1.5,{"n":3,"s":1,"lif":1}]],"tal":[["tick",[["D",["slow",1],{"rand":1}]]]]},"windmage":{"s1":[["B","regen",{"r":3}],["H",1,{"s":1,"t":"low"}]],"s2":[["B","evade",{"r":2,"v":0.3}]],"bu":[["x",1,{"n":4,"s":1}],["H",2,{"s":1,"t":"low","rev":1}],["B","regen",{"r":2}],["B","evade",{"r":2,"v":0.3}]],"tal":[["teamEvade",0.1]]},"dolphin":{"s1":[["h",0.4,{"n":5,"st":["weak",2,0.5,0.05]}]],"bu":[["x",4,{"n":2,"ig":1,"st":["stun",1]}]],"tal":[["evade",0.3]]},"robo2":{"s1":[["B","dr",{"r":2,"v":0.1}]],"s2":[["h",3,{"ig":1}]],"bu":[["x",3,{"n":4,"ig":1}],["B","dr",{"r":2,"v":0.25}]],"tal":[["tick",[["E",1,{"all":1}]]]]},"athena":{"s1":[["h",5,{"as":1,"ig":1}]],"s2":[["H",1,{"of":"m","t":"low","rev":1}],["S",1,{"of":"m","t":"low"}],["B","atkup",{"r":2,"v":0.5,"t":"low"}]],"bu":[["B","haste",{"r":2}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["blk",0.4,0.6],["pure",0.3]]},"aso":{"s1":[["H",1,{"s":1,"t":"all"}],["B","invinc",{"r":1}]],"s2":[["h",2.5,{"s":1,"st":["burn",2]}]],"bu":[["K",0.3],["h",1.5,{"s":1,"n":6,"ig":1}]],"tal":[["out",2,"low"],["guts",1,0]]},"reaper":{"s1":[["x",1.2,{"n":2,"s":1,"boss":1.5}]],"s2":[["h",2.4,{"s":1,"boss":1.5}]],"bu":[["a",10,{"s":1,"split":1}]],"tal":[["ref",0.6,0.5]]},"zhuyue":{"s1":[["B","regen",{"r":3}],["B","atkup",{"r":3,"v":0.2}]],"s2":[["D",["poison",3],{}],["H",1,{"s":1,"t":"low"}]],"bu":[["x",2,{"n":4,"s":1,"ig":1}],["B","invinc",{"r":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["teamHealTick",0.5]]},"catbunny":{"s1":[["h",2,{"el":"light","st":["blind",2]}]],"s2":[["h",2,{"el":"dark","st":["poison",2]}]],"bu":[["h",2,{"n":2,"el":"light","ig":1}],["h",2,{"n":2,"el":"dark","ig":1,"st":[["poison",2],["blind",2]]}]],"tal":[["ref",0.3,0.5]]},"nezha":{"s1":[["h",1.1,{"n":4}]],"s2":[["a",0.95,{"st":["stun",1,0.5]}]],"bu":[["x",1.2,{"n":6,"ig":1}],["B","dr",{"r":2,"v":0.4,"t":"self"}]],"tal":[["guts",1,0.3],["regen",0.1]]},"wukong":{"s1":[["x",2.6,{"n":2}]],"s2":[["h",3,{"n":2}]],"bu":[["a",6,{"split":1,"ig":1,"st":["confuse",1]}],["B","atkup",{"r":2,"v":0.3,"t":"self"}]],"tal":[["evade",0.25]]},"guanyu":{"s1":[["h",2.3,{}]],"s2":[["h",3.5,{"ig":1}]],"bu":[["h",8,{"ig":1}],["B","pure",{"r":2,"t":"self"}]],"tal":[["out",1.2]]},"jiang":{"s1":[["h",1.8,{"s":1,"st":["para",2,0.75]}]],"s2":[["D",["magic",1,0.65],{"all":1}],["B","dr",{"r":2,"v":0.2}]],"bu":[["a",6,{"s":1,"split":1,"ig":1,"st":["magic",2]}]],"tal":[["pure",0.5]]},"zhuge":{"s1":[["a",0.7,{"s":1,"st":["nobuff",1]}],["B","atkup",{"r":3,"v":0.15}]],"s2":[["h",0.9,{"n":5}]],"bu":[["a",6,{"s":1,"split":1,"ig":1,"st":["burn",2]}],["B","atkup",{"r":3,"v":0.3}],["B","haste",{"r":3}]],"tal":[["tick",[["x",0.8,{"n":1,"s":1,"st":["burn",2]}]]]]},"aries":{"s1":[["h",0.8,{"n":5}]],"s2":[["h",2.2,{"strip":1,"st":["vuln",1,null,0.25]}]],"bu":[["h",8,{"ig":1}],["B","atkup",{"r":1,"v":0.35,"t":"self"}]],"tal":[["stack",0.05,0.3]]},"taurus":{"s1":[["h",1.5,{"st":["weak",1,null,0.3]}]],"s2":[["B","dr",{"r":2,"v":0.6,"t":"self"}],["B","thorn",{"r":2,"v":0.3,"t":"self"}],["B","dr",{"r":2,"v":0.2}]],"bu":[["B","pure",{"r":2,"t":"self"}],["B","dr",{"r":1,"v":0.2}]],"tal":[["teamDr",0.85],["in",0.8]]},"gemini":{"s1":[["D",["magic",2],{}]],"s2":[["K",0.2],["B","atkup",{"r":1,"v":0.3}],["B","haste",{"r":1}]],"bu":[["h",8,{"s":1,"ig":1}],["D",["magic",1],{"all":1}]],"tal":[["again",0.3]]},"cancer":{"s1":[["D",["sleep",2,0.6],{"all":1}]],"s2":[["H",0.9,{"s":1,"t":"all"}],["S",0.43478260869565216,{"s":1,"t":"all"}],["R",0.3]],"bu":[["H",1.1,{"s":1,"t":"all","rev":1}],["B","regen",{"r":1}]],"tal":[["lowShield",0.15]]},"leo":{"s1":[["x",1,{"n":6,"s":1,"st":["burn",2,0.3]}]],"s2":[["h",2.2,{"s":1,"st":["para",1]}]],"bu":[["h",8,{"s":1}],["B","atkup",{"r":1,"v":0.5,"t":"self"}]],"tal":[["ampAll",1.1]]},"virgo":{"s1":[["H",1.4,{"s":1,"t":"low","rev":1}],["C",99,{"t":"low"}],["B","pure",{"r":2,"t":"low"}]],"s2":[["H",1,{"s":1,"t":"all"}],["C",99,{"t":"all"}]],"bu":[["H",1.2,{"s":1,"t":"all","rev":1}]],"tal":[["teamHealAmp",1.15]]},"libra":{"s1":[["D",["slow",2,0.8],{"all":1}]],"s2":[["D",[["magic",2],["weak",2,null,0.2]],{}]],"bu":[["h",6,{"s":1}],["D",["slow",2],{"all":1}]],"tal":[["teamThorn",0.4,["stun",1]]]},"scorpio":{"s1":[["h",2.2,{"as":1,"st":[["poison",2],["vuln",2,null,0.3]]}]],"s2":[["B","invinc",{"r":1,"t":"self"}],["H",0.9,{"s":1,"t":"self"}]],"bu":[["h",8,{"as":1}],["D",["poison",3],{"all":1}]],"tal":[["out",1.3,"low"]]},"sagit":{"s1":[["x",1,{"n":3}]],"s2":[["h",2.8,{"ig":1}],["x",1.4,{"n":1}]],"bu":[["h",7.5,{"ig":1}],["x",2,{"n":1,"ig":1}]],"tal":[["out",1.3,"low"]]},"capri":{"s1":[["h",1.5,{"st":["weak",1,null,0.3]}]],"s2":[["B","thorn",{"r":2,"v":0.8,"t":"self"}]],"bu":[["a",3.5,{"split":1}],["B","dr",{"r":2,"v":0.4,"t":"self"}],["B","thorn",{"r":2,"v":1,"t":"self"}]],"tal":[["ref",0.5,0.5],["in",0.9]]},"aquar":{"s1":[["h",1.8,{"s":1,"st":["vuln",3,0.6,0.15]}]],"s2":[["D",[["weak",2,null,0.2],["vuln",2,null,0.15]],{"all":1}]],"bu":[["a",6,{"s":1,"ig":1,"st":["nobuff",2]}]],"tal":[["onHit",0.5,["vuln",2,null,0.1]]]},"pisces":{"s1":[["h",1.5,{"s":1,"st":["confuse",1,0.6]}]],"s2":[["D",["weak",2,null,0.5],{}]],"bu":[["a",5,{"s":1,"ig":1,"st":["weak",2,null,0.3]}]],"tal":[["lowShield",0.2]]},"yangjian":{"s1":[["h",2.1,{"strip":2,"st":["blind",2,0.5]}]],"s2":[["h",1,{"n":3,"st":["poison",2,0.3]}]],"bu":[["h",7,{"ig":1,"st":["vuln",2,null,0.3]}],["B","atkup",{"r":2,"v":0.3,"t":"self"}]],"tal":[["tick",[["D",["blind",1],{"rand":1}]]]]},"liubei":{"s1":[["H",1.5,{"s":1,"t":"low"}],["C",1,{"t":"low"}],["S",0.4,{"s":1,"t":"low"}]],"s2":[["h",0.8,{"as":1,"n":2}]],"bu":[["H",1.5,{"s":1,"t":"all","rev":1}],["C",99,{"t":"all"}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["teamHealAmp",1.15]]},"zhangfei":{"s1":[["h",2.3,{"st":["stun",1,0.3]}]],"s2":[["B","dr",{"r":2,"v":0.3,"t":"self"}],["B","thorn",{"r":2,"v":0.3,"t":"self"}]],"bu":[["a",5,{"split":1,"st":["stun",1,0.4]}],["B","dr",{"r":2,"v":0.3,"t":"self"}]],"tal":[["ref",0.3,0.6],["out",1.3,"low"]]},"zhaoyun":{"s1":[["x",0.85,{"n":4}]],"s2":[["h",1.7,{}],["B","evade",{"r":1,"v":0.5,"t":"self"}],["B","atkup",{"r":1,"v":0.3,"t":"self"}]],"bu":[["x",2,{"n":5,"ig":1}],["B","evade",{"r":2,"v":0.4,"t":"self"}]],"tal":[["lowShield",0.2]]},"tangseng":{"s1":[["h",1.8,{"s":1,"st":["magic",3,0.7]}]],"s2":[["H",1,{"s":1,"t":"all"}],["C",1,{"t":"all"}]],"bu":[["a",2,{"s":1}],["H",1.5,{"s":1,"t":"all","rev":1}],["B","dr",{"r":2,"v":0.5}],["B","deathless",{"r":2}]],"tal":[["teamHealTick",0.4]]},"bajie":{"s1":[["h",2,{"st":["vuln",2,0.5,0.25]}]],"s2":[["H",0.25,{"of":"m","t":"all"}],["B","dr",{"r":2,"v":0.5,"t":"self"}]],"bu":[["a",4,{"st":["slow",2]}],["S",0.5,{"of":"m","t":"self"}]],"tal":[["in",0.85]]},"wujing":{"s1":[["h",1.2,{"as":1,"st":["stun",1,0.35]}]],"s2":[["a",0.9,{"s":1,"st":["slow",2,0.7]}],["C",99,{"t":"self"}]],"bu":[["a",6,{"as":1,"split":1,"st":["vuln",2,null,0.25]}]],"tal":[["selfCleanse",1],["startShield",0.1]]},"watan":{"s1":[["h",1.4,{"n":2,"st":["blind",1,0.3]}]],"s2":[["H",0.15,{"of":"m","t":"self"}],["C",1,{"t":"self"}],["B","atkup",{"r":2,"v":0.3,"t":"self"}]],"bu":[["a",6,{"split":1,"st":["blind",1,0.5]}]],"tal":[["teamDr",0.9]]},"biyung":{"s1":[["H",0.95,{"s":1,"t":"all"}],["C",1,{"t":"all"}],["B","regen",{"r":3}]],"s2":[["h",1.8,{"s":1,"el":"water","st":["vuln",2,null,0.25]}]],"bu":[["a",2,{"s":1}],["H",1.5,{"s":1,"t":"all","rev":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["tick",[["B","atkup",{"r":1,"v":0.15}]]]]},"mayaw":{"s1":[["a",1,{"s":1,"st":["slow",2,0.6]}]],"s2":[["S",0.2,{"of":"m","t":"all"}]],"bu":[["x",1.5,{"n":5,"as":1}],["B","atkup",{"r":2,"v":0.2}]],"tal":[["in",0.85],["thorn",0.3,["slow",1]]]},"lavas":{"s1":[["h",0.8,{"n":3,"st":["vuln",1,0.3,0.2]}],["H",0.4,{"t":"low"}]],"s2":[["B","atkup",{"r":2,"v":0.3,"t":"self"}],["B","evade",{"r":1,"v":0.5,"t":"self"}]],"bu":[["a",5,{"split":1}],["B","atkup",{"r":2,"v":0.3}],["B","dr",{"r":2,"v":0.2}]],"tal":[["ref",0.3,0.6]]},"baleng":{"s1":[["B","evade",{"r":2,"v":0.3}],["D",["slow",2],{"all":1}]],"s2":[["H",1.2,{"s":1,"t":"low"}],["S",0.3,{"of":"m","t":"low"}],["C",99,{"t":"low"}]],"bu":[["S",0.3,{"of":"m","t":"all"}],["H",1,{"s":1,"t":"all"}],["B","deathless",{"r":2}]],"tal":[["in",0.85],["teamCleanse",1]]},"simalao":{"s1":[["h",2.4,{}],["B","evade",{"r":1,"v":0.5,"t":"self"}]],"s2":[["x",0.8,{"n":5,"as":1}],["H",0.5,{"s":1,"t":"all"}]],"bu":[["a",5,{"as":1,"st":["slow",2]}],["H",1,{"s":1,"t":"all"}]],"tal":[["teamRegen",0.04]]},"mgirl":{"s1":[["h",2.6,{"s":1,"st":["blind",1]}]],"s2":[["H",1,{"s":1,"t":"all"}],["C",99,{"t":"all"}],["B","atkup",{"r":2,"v":0.2}]],"bu":[["h",6.5,{"s":1,"st":["blind",2]}],["B","atkup",{"r":3,"v":0.2,"t":"self"}],["S",0.3,{"of":"m","t":"self"}]],"tal":[["out",1.2]]},"idol":{"s1":[["H",0.4,{"s":1,"t":"all"}],["B","atkup",{"r":2,"v":0.2}]],"s2":[["B","haste",{"r":2}],["B","atkup",{"r":2,"v":0.3,"t":"low"}]],"bu":[["H",1,{"s":1,"t":"all"}],["B","haste",{"r":3}],["B","atkup",{"r":3,"v":0.3}],["D",["charm",1,0.5],{"all":1}]],"tal":[["tick",[["B","atkup",{"r":1,"v":0.1}]]]]},"pastry":{"s1":[["H",1.8,{"s":1,"t":"low"}],["C",1,{"t":"low"}],["B","atkup",{"r":2,"v":0.2,"t":"low"}]],"s2":[["H",0.8,{"s":1,"t":"all"}],["B","regen",{"r":2}]],"bu":[["H",1.5,{"s":1,"t":"all","rev":1}],["B","regen",{"r":3}],["B","atkup",{"r":2,"v":0.2}]],"tal":[["teamHealAmp",1.15]]},"manga":{"s1":[["h",2.2,{"s":1,"st":["stun",1,0.8]}]],"s2":[["h",4,{"s":1,"boss":0.5}]],"bu":[["a",8,{"s":1,"split":1,"st":["magic",2]}]],"tal":[["tick",[["D",["slow",1],{"rand":1}]]]]},"beauty":{"s1":[["C",99,{"t":"low"}],["H",3,{"s":1,"t":"low"}]],"s2":[["H",1.2,{"s":1,"t":"low"}],["B","atkup",{"r":3,"v":0.25,"t":"low"}]],"bu":[["H",1.2,{"s":1,"t":"all"}],["C",99,{"t":"all"}],["B","pure",{"r":2}]],"tal":[["startShield",0.08]]},"chef":{"s1":[["S",1.5,{"of":"a","t":"self"}],["B","dr",{"r":2,"v":0.3,"t":"self"}]],"s2":[["H",0.6,{"s":1,"t":"all"}],["B","atkup",{"r":2,"v":0.2}]],"bu":[["S",3,{"of":"a","t":"self"}],["S",1.5,{"of":"a","t":"all"}],["H",0.5,{"of":"m","t":"all"}]],"tal":[["in",0.8]]},"astron":{"s1":[["h",1.8,{"s":1,"st":["slow",2]}]],"s2":[["B","invinc",{"r":2,"t":"low"}]],"bu":[["x",1.4,{"n":5,"s":1}]],"tal":[["evade",0.15],["pure",0.3]]},"pharaoh":{"s1":[["h",1.5,{"as":1,"el":"light","st":["stun",1,0.7]}]],"s2":[["a",0.8,{"as":1,"el":"light"}],["a",0.8,{"as":1,"el":"light","st":[["slow",2],["blind",2]]}]],"bu":[["a",7,{"s":1,"split":1,"el":"light"}],["R",0.25],["H",0.25,{"of":"m","t":"all"}]],"tal":[["stack",0.05,0.3]]},"cleo":{"s1":[["h",2,{"s":1,"el":"dark","st":["charm",2,0.7]}]],"s2":[["H",0.35,{"of":"m","t":"all"}],["B","atkup",{"r":2,"v":0.5}]],"bu":[["a",6.5,{"s":1,"split":1,"el":"water","st":["magic",2]}]],"tal":[["thorn",0.3,["charm",1]]]},"bullking":{"s1":[["h",0.75,{"as":1,"el":"fire"}],["h",0.75,{"as":1,"el":"wind","st":["stun",1,0.6]}]],"s2":[["B","atkup",{"r":2,"v":0.6,"t":"self"}],["B","dr",{"r":2,"v":0.6,"t":"self"}],["a",0.9,{}]],"bu":[["a",7,{"split":1,"ig":1,"el":"fire","st":["burn",2]}],["B","thorn",{"r":2,"v":0.5,"t":"self"}]],"tal":[["in",0.75],["ref",0.5,0.3]]},"lubu":{"s1":[["h",1.6,{"as":1,"el":"wind","st":["vuln",2,null,0.25]}]],"s2":[["x",1.2,{"n":5}]],"bu":[["x",1,{"n":8,"ig":1,"st":["poison",2]}]],"tal":[["out",1.4,"low"]]},"chiyou":{"s1":[["a",1.3,{"as":1,"el":"earth"}]],"s2":[["a",0.9,{"s":1,"el":"wind"}],["a",0.9,{"s":1,"el":"water","st":[["slow",2],["blind",2]]}]],"bu":[["a",7,{"as":1,"split":1,"ig":1,"st":["slow",2]}],["E",9,{"all":1}]],"tal":[["double",0.4]]},"protag":{"s1":[["h",2.5,{"s":1}]],"s2":[["B","atkup",{"r":1,"v":0.3,"t":"self"}],["h",1.5,{"as":1}]],"bu":[["H",0.3,{"of":"m","t":"all"}],["B","atkup",{"r":2,"v":0.3}],["B","haste",{"r":2}]],"tal":[["teamRegen",0.03]]}};
+const B6S={"dragcall":{"s1":[["S",0.75,{"of":"m","t":"self"}],["P",[["x",1.2,{"n":2,"s":1}]],{"every":2.5,"n":6}]],"s2":[["a",1.2,{"s":1,"st":["charm",1,0.6]}]],"bu":[["S",1.5,{"of":"m","t":"self"}],["h",6,{"s":1}],["P",[["x",2,{"n":2,"s":1}]],{"every":2.5,"n":6}]],"tal":[["thorn",0.3,["magic",1]]]},"lava":{"s1":[["x",3,{"n":2,"s":1,"el":"fire"}]],"s2":[["S",0.5,{"of":"m","t":"self"}],["B","thorn",{"r":3,"v":0.5,"t":"self"}]],"bu":[["x",2.5,{"n":3,"s":1,"ig":1,"st":["burn",2]}]],"tal":[["in",0.85],["thorn",0.5,["burn",2]]]},"flamegirl":{"s2":[["x",1,{"n":5,"s":1,"strip":1}]],"bu":[["a",9,{"s":1,"split":1,"ig":1,"st":["nobuff",3]}],["B","dr",{"r":3,"v":0.5,"t":"self"}],["B","deathless",{"r":3,"t":"self"}]],"tal":[["tick",[["x",0.4,{"n":4,"s":1,"st":["burn",2]}]]],["out",1.2,"burn"]]},"ghostfox":{"s1":[["h",2,{"s":1,"n":2}]],"s2":[["K",0.5],["h",5,{"s":1,"ig":1,"st":["stun",2],"boss":0.5}]],"bu":[["h",4,{"s":1,"n":2,"strip":9}],["B","atkup",{"r":2,"v":0.5,"t":"self"}]],"tal":[["evade",0.2]]},"nico":{"s2":[["B","invinc",{"r":1,"t":"self"}],["B","invinc",{"r":1,"t":"low"}],["H",0.25,{"of":"m","t":"self"}]],"bu":[["h",1,{"n":7,"re":1,"st":["stun",1]}],["H",0.5,{"of":"m","t":"self"}]],"tal":[["teamDr",0.9],["regen",0.05]]},"catchief":{"s1":[["x",1,{"n":4,"s":1,"el":"wind","st":["para",1,0.7]}]],"s2":[["B","dr",{"r":2,"v":0.5}],["D",["slow",2],{"all":1}]],"bu":[["a",5,{"s":1,"split":1,"ig":1,"el":"fire","st":["burn",2]}],["a",5,{"s":1,"split":1,"ig":1,"el":"ice","st":["freeze",1]}],["a",5,{"s":1,"split":1,"ig":1,"el":"thunder","st":["para",1]}]],"tal":[["tick",[["x",0.6,{"n":2,"s":1,"st":["para",1,0.3]}]]]]},"detainer":{"s2":[["h",2.5,{"as":1,"ig":1,"st":["stun",1]}]],"bu":[["a",6,{"as":1,"split":1,"ig":1}]],"tal":[["ref",0.3,0.5],["again",0.3]]},"cloud":{"s1":[["R",0.3],["B","haste",{"r":2}]],"bu":[["H",0.5,{"of":"m","t":"all","rev":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["ref",0.35,1],["teamEvade",0.15]]},"inventor":{"s1":[["H",1.2,{"s":1,"t":"all"}],["B","haste",{"r":2}]],"bu":[["H",1,{"of":"m","t":"all","rev":1}],["B","invinc",{"r":1}],["B","atkup",{"r":1,"v":0.2}]],"tal":[["castHeal",0.2,0.75]]},"itteach":{"s1":[["D",["stun",1,0.8],{"all":1}]],"s2":[["x",1,{"n":5,"s":1,"st":["burn",2]}]],"bu":[["E",9,{"all":1}],["C",99,{"t":"all"}],["R",1],["a",6,{"s":1,"split":1,"ig":1}]],"tal":[["pure",0.5]]},"smith":{"s1":[["B","atkup",{"r":5,"v":0.2}]],"s2":[["B","dr",{"r":5,"v":0.2}]],"bu":[["h",6.5,{"ig":1,"strip":9,"st":[["vuln",3,null,0.3],["weak",3,null,0.3]]}]],"tal":[["ampAll",1.1],["guts",0.2,0]]},"detect":{"s2":[["D",["magic",2,0.5],{}]],"bu":[["h",5,{"s":1,"ig":1,"strip":9,"st":["vuln",1,null,1]}]],"tal":[["teamThorn",0.3,["nobuff",1]]]},"alchboy":{"bu":[["H",0.2,{"of":"m","t":"all","rev":1}],["B","pure",{"r":2}]],"tal":[["teamRegen",0.03],["poisonOut",0.25]]},"magician":{"s1":[["h",3,{"s":1}],["B","invinc",{"r":1,"t":"self"}],["H",0.2,{"of":"m","t":"self"}]],"s2":[["D",["stun",1,0.7],{"all":1}]],"bu":[["D",["stun",3],{}],["D",["nobuff",3],{}],["h",3,{"s":1}]],"tal":[["tick",[["D",["stun",1,0.3],{"rand":1}]]]]},"holynec":{"s1":[["D",["stun",2,0.6],{"rand":2}]],"s2":[["H",1,{"of":"m","t":"low2","rev":1}],["a",3.5,{"s":1,"split":1}]],"bu":[["H",0.5,{"of":"m","t":"all","rev":1}],["a",3,{"s":1,"split":1,"el":"light"}],["a",3,{"s":1,"split":1,"el":"dark"}]],"tal":[["regen",0.15],["selfCleanse",1]]},"blade":{"s1":[["h",5,{"ig":1,"boss":1.5}]],"s2":[["x",0.8,{"n":4,"lif":0.5}]],"bu":[["x",2.5,{"n":3,"lif":0.5,"boss":2}]],"tal":[["stack",0.03,0.3]]},"paladin":{"s1":[["h",3,{}],["H",0.2,{"of":"m","t":"low"}]],"s2":[["B","dr",{"r":2,"v":0.5}]],"bu":[["B","invinc",{"r":1}],["H",0.4,{"of":"m","t":"all"}]],"tal":[["blk",0.6,0.5]]},"image":{"s1":[["h",2.5,{"s":1,"el":"ice","st":["freeze",1]}]],"s2":[["a",0.7,{"s":1,"el":"ice","st":["freeze",1,0.5]}]],"bu":[["a",8,{"s":1,"split":1,"el":"ice","st":["freeze",2]}]],"tal":[["onHit",0.3,["slow",1]]]},"lmage":{"s1":[["a",1,{"s":1,"el":"light"}],["H",0.8,{"s":1,"t":"all"}]],"s2":[["D",["blind",2],{"rand":3}]],"bu":[["a",6,{"s":1,"split":1,"el":"light","st":["blind",2]}],["H",1.5,{"s":1,"t":"all"}]],"tal":[["onHit",0.3,["blind",1]]]},"thief":{"s1":[["h",1.5,{"strip":1}],["B","haste",{"r":2,"t":"self"}]],"s2":[["B","evade",{"r":2,"v":0.5,"t":"self"}]],"bu":[["h",4,{"strip":9}],["B","haste",{"r":3,"t":"self"}],["B","atkup",{"r":3,"v":0.3,"t":"self"}]],"tal":[["onHit",0.25,["nobuff",1]]]},"bard":{"s1":[["D",["sleep",2],{"all":1}]],"s2":[["H",1.2,{"s":1,"t":"all"}],["R",0.3],["S",0.6,{"s":1,"t":"all"}]],"bu":[["D",["sleep",3],{"all":1}],["B","regen",{"r":3}]],"tal":[["hitHeal",0.25,0.1]]},"dancer":{"s1":[["B","atkup",{"r":2,"v":0.3}],["B","haste",{"r":2}]],"s2":[["D",["charm",2],{}]],"bu":[["B","atkup",{"r":3,"v":0.5}],["B","haste",{"r":3}],["D",["nobuff",3],{"all":1}]],"tal":[["onHit",0.3,["weak",1,null,0.25]]]},"sheriff":{"s1":[["D",["magic",2,0.7],{"all":1}]],"s2":[["h",1.5,{}],["D",["stun",1,0.5],{}]],"bu":[["D",["magic",3],{"all":1}],["B","thorn",{"r":2,"v":1}]],"tal":[["onHit",0.3,["slow",1]]]},"alchem":{"s1":[["H",0.8,{"s":1,"t":"all"}],["S",0.5,{"s":1,"t":"all"}]],"s2":[["H",1,{"of":"m","t":"low","rev":1}],["B","deathless",{"r":2,"t":"low"}]],"bu":[["H",0.3,{"of":"m","t":"all"}],["B","atkup",{"r":2,"v":0.3}],["B","dr",{"r":2,"v":0.3}]],"tal":[["teamHealAmp",1.2]]},"monk":{"s1":[["B","thorn",{"r":2,"v":1,"t":"self"}],["B","dr",{"r":2,"v":0.3,"t":"self"}]],"s2":[["h",2,{"as":1,"ig":1}]],"bu":[["B","invinc",{"r":2,"t":"self"}],["B","atkup",{"r":2,"v":1,"t":"self"}],["C",99,{"t":"self"}]],"tal":[["guts",0.3,0.2]]},"strat":{"s1":[["B","atkup",{"r":2,"v":0.25}],["D",["slow",2],{"all":1}]],"s2":[["B","haste",{"r":2}]],"bu":[["E",9,{"all":1}],["C",99,{"t":"all"}],["B","atkup",{"r":2,"v":0.3}],["B","haste",{"r":2}]],"tal":[["onHit",0.3,["confuse",1]]]},"strong":{"s1":[["h",2,{"st":["stun",1]}]],"s2":[["B","pure",{"r":2,"t":"self"}],["C",99,{"t":"self"}]],"bu":[["h",7,{"ig":1,"st":["stun",2]}]],"tal":[["out",1.25,"low"]]},"mortal":{"s2":[["h",2,{"as":1}],["C",1,{"t":"self"}]],"bu":[["h",3,{"as":1,"n":2,"strip":2}]],"tal":[["thorn",0.3,["slow",1]],["in",0.9]]},"mech":{"s1":[["a",3,{"rad":160}]],"s2":[["x",1,{"n":5}]],"bu":[["H",0.5,{"of":"m","t":"all"}],["a",5,{"split":1,"rad":320}]],"tal":[["thorn",0.3,["para",1]]]},"scholar":{"s1":[["h",2,{"s":1}],["B","thorn",{"r":2,"v":0.5}]],"s2":[["E",3,{"all":1}],["a",1.5,{"s":1}]],"bu":[["h",5,{"s":1,"ig":1,"lif":0.5}]],"tal":[["out",1.1]]},"timemage":{"s1":[["D",["stun",1],{"all":1}]],"s2":[["H",0.3,{"of":"m","t":"all"}],["C",99,{"t":"all"}]],"bu":[["h",8,{"s":1,"ig":1}]],"tal":[["onHit",0.3,["nobuff",1]]]},"xiaoli":{"s1":[["B","dr",{"r":1,"v":0.5}],["S",0.3,{"of":"m","t":"self"}]],"s2":[["B","invinc",{"r":1,"t":"self"}],["H",1,{"s":1,"t":"self"}]],"bu":[["D",["weak",2,null,0.5],{"all":1}]],"tal":[["teamDr",0.85],["castHeal",0.3,0.8]]},"kinder":{"s1":[["a",1.5,{"st":["weak",2,0.75,0.1]}]],"s2":[["S",4.0,{"t":"self"}],["B","regen",{"r":4,"t":"self"}]],"bu":[["a",3,{"st":["weak",1,null,0.25]}]],"tal":[["teamDr",0.9]]},"cyborg":{"s1":[["h",1.5,{"n":2}]],"s2":[["H",0.7,{"s":1,"t":"all"}],["B","atkup",{"r":2,"v":0.15}]],"bu":[["a",5.2,{"as":1,"split":1,"st":["weak",2,null,0.5]}]],"tal":[["splash",0.3]]},"trex":{"s1":[["h",1.8,{"boss":2}]],"s2":[["x",0.8,{"n":4,"s":1}],["H",0.6,{"s":1,"t":"low"}]],"bu":[["a",6.8,{"split":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["in",0.8]]},"oniking":{"s1":[["a",1,{"s":1,"ig":1,"st":["stun",1,0.6]}]],"s2":[["D",["poison",2],{"all":1}]],"bu":[["a",5.6,{"s":1,"split":1,"st":["nobuff",2]}]],"tal":[["onHit",0.3,["nobuff",1]]]},"necro":{"s1":[["B","invinc",{"r":1,"t":"self"}],["H",1.5,{"s":1,"t":"self"}],["B","regen",{"r":2}]],"s2":[["R",0.3],["B","atkup",{"r":2,"v":0.5}]],"bu":[["a",4,{"s":1,"split":1}],["H",1.2,{"s":1,"t":"all","rev":1}]],"tal":[["guts",1,0.5]]},"bunai":{"s1":[["a",1.5,{"s":1,"ig":1}],["S",0.5,{"s":1,"t":"self"}]],"s2":[["H",2,{"s":1,"t":"low","rev":1}]],"bu":[["x",1,{"n":9,"s":1,"ig":1}]],"tal":[["double",0.5]]},"bomber":{"s1":[["h",3,{"ig":1,"boss":0.7}]],"s2":[["x",3,{"n":2,"ig":1,"boss":0.7}]],"bu":[["a",8,{"ig":1,"rad":300}],["K",0.9]],"tal":[["onHit",0.25,["vuln",1,null,0.25]]]},"hadesch":{"s1":[["h",3,{"s":1,"ig":1,"st":["vuln",2,null,0.3]}]],"s2":[["a",1,{"s":1,"st":["poison",2]}]],"bu":[["a",8,{"s":1,"split":1}],["h",1,{"s":1,"st":["stun",1]}]],"tal":[["stack",0.02,0.1]]},"medhorse":{"s1":[["B","deathless",{"r":3,"t":"low"}],["B","pure",{"r":3,"t":"low"}]],"s2":[["h",1.8,{"s":1,"st":["poison",2]}]],"bu":[["H",2,{"s":1,"t":"all","rev":1}],["B","pure",{"r":2}]],"tal":[["castHeal",0.3,0.8]]},"wfox":{"s1":[["H",1.5,{"s":1,"t":"low","rev":1}],["x",0.4,{"n":3,"s":1}]],"s2":[["a",0.8,{"s":1,"st":["slow",2,0.6]}],["a",0.8,{"s":1}]],"bu":[["a",2.3,{"s":1,"ig":1}],["H",1,{"s":1,"t":"all","rev":1}],["C",99,{"t":"all"}]],"tal":[["castHeal",0.25,0.8]]},"milin":{"s1":[["H",1.5,{"s":1,"t":"low","rev":1}],["C",99,{"t":"low"}],["x",0.9,{"n":1,"s":1,"ig":1}]],"s2":[["C",99,{"t":"all"}],["x",0.75,{"n":3,"s":1,"ig":1}]],"bu":[["H",1.75,{"s":1,"t":"all","rev":1}],["B","pure",{"r":2}]],"tal":[["teamCleanse",1]]},"viking":{"s1":[["x",1.2,{"n":4}]],"s2":[["D",[["vuln",1,null,1],["nobuff",1]],{}]],"bu":[["D",["magic",2],{"all":1}],["B","atkup",{"r":2,"v":0.4,"t":"self"}]],"tal":[["out",1.1]]},"zeus":{"s1":[["D",["weak",2,null,0.5],{"rand":2}],["x",1.2,{"n":2,"s":1}]],"s2":[["a",0.55,{"s":1}],["a",0.55,{"s":1}],["a",0.55,{"s":1}]],"bu":[["h",6,{"s":1,"ig":1}],["D",["para",1],{"all":1}]],"tal":[["onHit",0.5,["para",1]]]},"wspirit":{"s1":[["h",2.5,{"st":["stun",1]}]],"s2":[["h",1.75,{"s":1,"n":2,"ig":1}]],"bu":[["a",5,{"as":1,"split":1,"ig":1}]],"tal":[["evade",0.2]]},"gunner":{"s1":[["h",2.5,{"ig":1}],["P",[["h",1.5,{"ig":1}]],{"every":2,"n":1}]],"s2":[["x",1.25,{"n":4,"ig":1}]],"bu":[["x",2.2,{"n":4,"ig":1,"st":[["blind",2],["burn",2]]}]],"tal":[["startShield",0.15]]},"match":{"s1":[["h",2,{"s":1}],["x",2,{"n":1,"s":1,"ig":1}]],"s2":[["H",1.25,{"s":1,"t":"all"}],["R",0.3],["B","evade",{"r":2,"v":0.3}]],"bu":[["h",5,{"s":1,"ig":1}],["D",["charm",1],{"all":1}],["K",0.95]],"tal":[["ref",0.3,0.8]]},"bluedragon":{"s1":[["K",0.25],["a",1.5,{"s":1}]],"bu":[["a",8,{"s":1,"split":1}],["R",0.3],["B","evade",{"r":2,"v":0.3}]],"tal":[["thorn",0.65,["burn",2]],["lowShield",0.2]]},"phoenix":{"s1":[["h",1.5,{"s":1,"st":["burn",4]}]],"s2":[["a",1.2,{"s":1,"st":["burn",2]}]],"bu":[["x",1.8,{"n":5,"s":1,"st":["burn",2]}]],"tal":[["guts",1,1]]},"puppet":{"s1":[["S",2.7,{"t":"all"}]],"s2":[["h",1.8,{"strip":1}]],"bu":[["S",1,{"of":"m","t":"all"}],["B","dr",{"r":2,"v":0.3}]],"tal":[["startShield",0.3]]},"shroomgirl":{"s1":[["H",1,{"of":"m","t":"low","rev":1}],["B","atkup",{"r":2,"v":0.25,"t":"low"}]],"s2":[["B","atkup",{"r":2,"v":0.5}],["B","haste",{"r":2}]],"bu":[["x",0.5,{"n":10,"s":1}],["H",0.5,{"s":1,"t":"low","rev":1}],["H",2,{"s":1,"t":"low"}]],"tal":[["guts",1,0.5]]},"clown":{"s1":[["h",1.8,{"s":1,"st":[["burn",2],["weak",2,0.6,0.5]]}]],"s2":[["h",3,{"s":1}],["B","invinc",{"r":1,"t":"self"}]],"bu":[["h",5.5,{"s":1,"ig":1,"boss":1.5}],["D",["stun",1,0.5],{"all":1}]],"tal":[["out",1.15]]},"mermaid":{"s1":[["h",2.4,{"s":1,"st":["wet",2]}],["x",0.6,{"n":3,"s":1,"st":["wet",2]}]],"s2":[["a",0.4,{"s":1}],["a",0.4,{"s":1}],["a",0.4,{"s":1}]],"bu":[["x",0.8,{"n":10,"s":1}],["C",99,{"t":"all"}],["B","dr",{"r":2,"v":0.3}]],"tal":[["teamHealTick",0.4]]},"hotgirl":{"s1":[["h",1.5,{"as":1,"boss":2}]],"s2":[["a",4,{"s":1,"split":1,"el":"water","ig":1}]],"bu":[["B","atkup",{"r":2,"v":0.5,"t":"self"}],["x",2.5,{"n":3,"as":1,"ig":1,"st":["poison",2]}]],"tal":[["out",1.2]]},"youyou":{"s1":[["h",3,{"s":1,"st":["vuln",3,null,0.3]}]],"s2":[["B","invinc",{"r":2,"t":"self"}],["B","atkup",{"r":2,"v":1,"t":"self"}]],"bu":[["D",["vuln",2,null,1],{"all":1}],["B","dr",{"r":2,"v":0.7}]],"tal":[["in",0.85]]},"hacker":{"s1":[["E",3,{"all":1}],["S",0.6,{"s":1,"t":"self"}]],"s2":[["D",[["slow",2],["blind",2]],{"all":1}]],"bu":[["E",1,{}],["x",1.5,{"n":3,"s":1,"lif":1}]],"tal":[["tick",[["D",["slow",1],{"rand":1}]]]]},"windmage":{"s1":[["B","regen",{"r":3}],["H",1,{"s":1,"t":"low"}]],"s2":[["B","evade",{"r":2,"v":0.3}]],"bu":[["x",1,{"n":4,"s":1}],["H",2,{"s":1,"t":"low","rev":1}],["B","regen",{"r":2}],["B","evade",{"r":2,"v":0.3}]],"tal":[["teamEvade",0.1]]},"dolphin":{"s1":[["h",0.4,{"n":5,"st":["weak",2,0.5,0.05]}]],"bu":[["x",4,{"n":2,"ig":1,"st":["stun",1]}]],"tal":[["evade",0.3]]},"robo2":{"s1":[["B","dr",{"r":2,"v":0.1}]],"s2":[["h",3,{"ig":1}]],"bu":[["x",3,{"n":4,"ig":1}],["B","dr",{"r":2,"v":0.25}]],"tal":[["tick",[["E",1,{"all":1}]]]]},"athena":{"s1":[["h",5,{"as":1,"ig":1}]],"s2":[["H",1,{"of":"m","t":"low","rev":1}],["S",1,{"of":"m","t":"low"}],["B","atkup",{"r":2,"v":0.5,"t":"low"}]],"bu":[["B","haste",{"r":2}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["blk",0.4,0.6],["pure",0.3]]},"aso":{"s1":[["H",1,{"s":1,"t":"all"}],["B","invinc",{"r":1}]],"s2":[["h",2.5,{"s":1,"st":["burn",2]}]],"bu":[["K",0.3],["h",1.5,{"s":1,"n":6,"ig":1}]],"tal":[["out",2,"low"],["guts",1,0]]},"reaper":{"s1":[["x",1.2,{"n":2,"s":1,"boss":1.5}]],"s2":[["h",2.4,{"s":1,"boss":1.5}]],"bu":[["a",10,{"s":1,"split":1}]],"tal":[["ref",0.6,0.5]]},"zhuyue":{"s1":[["B","regen",{"r":3}],["B","atkup",{"r":3,"v":0.2}]],"s2":[["D",["poison",3],{}],["H",1,{"s":1,"t":"low"}]],"bu":[["x",2,{"n":4,"s":1,"ig":1}],["B","invinc",{"r":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["teamHealTick",0.5]]},"catbunny":{"s1":[["h",2,{"el":"light","st":["blind",2]}]],"s2":[["h",2,{"el":"dark","st":["poison",2]}]],"bu":[["h",2,{"n":2,"el":"light","ig":1}],["h",2,{"n":2,"el":"dark","ig":1,"st":[["poison",2],["blind",2]]}]],"tal":[["ref",0.3,0.5]]},"nezha":{"s1":[["h",1.1,{"n":4}]],"s2":[["a",0.95,{"st":["stun",1,0.5]}]],"bu":[["x",1.2,{"n":6,"ig":1}],["B","dr",{"r":2,"v":0.4,"t":"self"}]],"tal":[["guts",1,0.3],["regen",0.1]]},"wukong":{"s1":[["x",2.6,{"n":2}]],"s2":[["h",3,{"n":2}]],"bu":[["a",6,{"split":1,"ig":1,"st":["confuse",1]}],["B","atkup",{"r":2,"v":0.3,"t":"self"}]],"tal":[["evade",0.25]]},"guanyu":{"s1":[["h",2.3,{}]],"s2":[["h",3.5,{"ig":1}]],"bu":[["h",8,{"ig":1}],["B","pure",{"r":2,"t":"self"}]],"tal":[["out",1.2]]},"jiang":{"s1":[["h",1.8,{"s":1,"st":["para",2,0.75]}]],"s2":[["D",["magic",1,0.65],{"all":1}],["B","dr",{"r":2,"v":0.2}]],"bu":[["a",6,{"s":1,"split":1,"ig":1,"st":["magic",2]}]],"tal":[["pure",0.5]]},"zhuge":{"s1":[["a",0.7,{"s":1,"st":["nobuff",1]}],["B","atkup",{"r":3,"v":0.15}]],"s2":[["h",0.9,{"n":5}]],"bu":[["a",6,{"s":1,"split":1,"ig":1,"st":["burn",2]}],["B","atkup",{"r":3,"v":0.3}],["B","haste",{"r":3}]],"tal":[["tick",[["x",0.8,{"n":1,"s":1,"st":["burn",2]}]]]]},"aries":{"s1":[["h",0.8,{"n":5}]],"s2":[["h",2.2,{"strip":1,"st":["vuln",1,null,0.25]}]],"bu":[["h",8,{"ig":1}],["B","atkup",{"r":1,"v":0.35,"t":"self"}]],"tal":[["stack",0.05,0.3]]},"taurus":{"s1":[["h",1.5,{"st":["weak",1,null,0.3]}]],"s2":[["B","dr",{"r":2,"v":0.6,"t":"self"}],["B","thorn",{"r":2,"v":0.3,"t":"self"}],["B","dr",{"r":2,"v":0.2}]],"bu":[["B","pure",{"r":2,"t":"self"}],["B","dr",{"r":1,"v":0.2}]],"tal":[["teamDr",0.85],["in",0.8]]},"gemini":{"s1":[["D",["magic",2],{}]],"s2":[["K",0.2],["B","atkup",{"r":1,"v":0.3}],["B","haste",{"r":1}]],"bu":[["h",8,{"s":1,"ig":1}],["D",["magic",1],{"all":1}]],"tal":[["again",0.3]]},"cancer":{"s1":[["D",["sleep",2,0.6],{"all":1}]],"s2":[["H",0.9,{"s":1,"t":"all"}],["S",0.43478260869565216,{"s":1,"t":"all"}],["R",0.3]],"bu":[["H",1.1,{"s":1,"t":"all","rev":1}],["B","regen",{"r":1}]],"tal":[["lowShield",0.15]]},"leo":{"s1":[["x",1,{"n":6,"s":1,"st":["burn",2,0.3]}]],"s2":[["h",2.2,{"s":1,"st":["para",1]}]],"bu":[["h",8,{"s":1}],["B","atkup",{"r":1,"v":0.5,"t":"self"}]],"tal":[["ampAll",1.1]]},"virgo":{"s1":[["H",1.4,{"s":1,"t":"low","rev":1}],["C",99,{"t":"low"}],["B","pure",{"r":2,"t":"low"}]],"s2":[["H",1,{"s":1,"t":"all"}],["C",99,{"t":"all"}]],"bu":[["H",1.2,{"s":1,"t":"all","rev":1}]],"tal":[["teamHealAmp",1.15]]},"libra":{"s1":[["D",["slow",2,0.8],{"all":1}]],"s2":[["D",[["magic",2],["weak",2,null,0.2]],{}]],"bu":[["h",6,{"s":1}],["D",["slow",2],{"all":1}]],"tal":[["teamThorn",0.4,["stun",1]]]},"scorpio":{"s1":[["h",2.2,{"as":1,"st":[["poison",2],["vuln",2,null,0.3]]}]],"s2":[["B","invinc",{"r":1,"t":"self"}],["H",0.9,{"s":1,"t":"self"}]],"bu":[["h",8,{"as":1}],["D",["poison",3],{"all":1}]],"tal":[["out",1.3,"low"]]},"sagit":{"s1":[["x",1,{"n":3}]],"s2":[["h",2.8,{"ig":1}],["x",1.4,{"n":1}]],"bu":[["h",7.5,{"ig":1}],["x",2,{"n":1,"ig":1}]],"tal":[["out",1.3,"low"]]},"capri":{"s1":[["h",1.5,{"st":["weak",1,null,0.3]}]],"s2":[["B","thorn",{"r":2,"v":0.8,"t":"self"}]],"bu":[["a",3.5,{"split":1}],["B","dr",{"r":2,"v":0.4,"t":"self"}],["B","thorn",{"r":2,"v":1,"t":"self"}]],"tal":[["ref",0.5,0.5],["in",0.9]]},"aquar":{"s1":[["h",1.8,{"s":1,"st":["vuln",3,0.6,0.15,"aquar"]}]],"s2":[["D",[["weak",2,null,0.2],["vuln",2,null,0.15,"aquar"]],{"all":1}]],"bu":[["a",6,{"s":1,"ig":1,"st":["nobuff",2]}]],"tal":[["onHit",0.5,["vuln",2,null,0.1,"aquar"]]]},"pisces":{"s1":[["h",1.5,{"s":1,"st":["confuse",1,0.6]}]],"s2":[["D",["weak",2,null,0.5],{}]],"bu":[["a",5,{"s":1,"ig":1,"st":["weak",2,null,0.3]}]],"tal":[["lowShield",0.2]]},"yangjian":{"s1":[["h",2.1,{"strip":2,"st":["blind",2,0.5]}]],"s2":[["h",1,{"n":3,"st":["poison",2,0.3]}]],"bu":[["h",7,{"ig":1,"st":["vuln",2,null,0.3]}],["B","atkup",{"r":2,"v":0.3,"t":"self"}]],"tal":[["tick",[["D",["blind",1],{"rand":1}]]]]},"liubei":{"s1":[["H",1.5,{"s":1,"t":"low"}],["C",1,{"t":"low"}],["S",0.4,{"s":1,"t":"low"}]],"s2":[["h",0.8,{"as":1,"n":2}]],"bu":[["H",1.5,{"s":1,"t":"all","rev":1}],["C",99,{"t":"all"}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["teamHealAmp",1.15]]},"zhangfei":{"s1":[["h",2.3,{"st":["stun",1,0.3]}]],"s2":[["B","dr",{"r":2,"v":0.3,"t":"self"}],["B","thorn",{"r":2,"v":0.3,"t":"self"}]],"bu":[["a",5,{"split":1,"st":["stun",1,0.4]}],["B","dr",{"r":2,"v":0.3,"t":"self"}]],"tal":[["ref",0.3,0.6],["out",1.3,"low"]]},"zhaoyun":{"s1":[["x",0.85,{"n":4}]],"s2":[["h",1.7,{}],["B","evade",{"r":1,"v":0.5,"t":"self"}],["B","atkup",{"r":1,"v":0.3,"t":"self"}]],"bu":[["x",2,{"n":5,"ig":1}],["B","evade",{"r":2,"v":0.4,"t":"self"}]],"tal":[["lowShield",0.2]]},"tangseng":{"s1":[["h",1.8,{"s":1,"st":["magic",3,0.7]}]],"s2":[["H",1,{"s":1,"t":"all"}],["C",1,{"t":"all"}]],"bu":[["a",2,{"s":1}],["H",1.5,{"s":1,"t":"all","rev":1}],["B","dr",{"r":2,"v":0.5}],["B","deathless",{"r":2}]],"tal":[["teamHealTick",0.4]]},"bajie":{"s1":[["h",2,{"st":["vuln",2,0.5,0.25]}]],"s2":[["H",0.25,{"of":"m","t":"all"}],["B","dr",{"r":2,"v":0.5,"t":"self"}]],"bu":[["a",4,{"st":["slow",2]}],["S",0.5,{"of":"m","t":"self"}]],"tal":[["in",0.85]]},"wujing":{"s1":[["h",1.2,{"as":1,"st":["stun",1,0.35]}]],"s2":[["a",0.9,{"s":1,"st":["slow",2,0.7]}],["C",99,{"t":"self"}]],"bu":[["a",6,{"as":1,"split":1,"st":["vuln",2,null,0.25]}]],"tal":[["selfCleanse",1],["startShield",0.1]]},"watan":{"s1":[["h",1.4,{"n":2,"st":["blind",1,0.3]}]],"s2":[["H",0.15,{"of":"m","t":"self"}],["C",1,{"t":"self"}],["B","atkup",{"r":2,"v":0.3,"t":"self"}]],"bu":[["a",6,{"split":1,"st":["blind",1,0.5]}]],"tal":[["teamDr",0.9]]},"biyung":{"s1":[["H",0.95,{"s":1,"t":"all"}],["C",1,{"t":"all"}],["B","regen",{"r":3}]],"s2":[["h",1.8,{"s":1,"el":"water","st":["vuln",2,null,0.25]}]],"bu":[["a",2,{"s":1}],["H",1.5,{"s":1,"t":"all","rev":1}],["B","atkup",{"r":2,"v":0.3}]],"tal":[["tick",[["B","atkup",{"r":1,"v":0.15}]]]]},"mayaw":{"s1":[["a",1,{"s":1,"st":["slow",2,0.6]}]],"s2":[["S",0.2,{"of":"m","t":"all"}]],"bu":[["x",1.5,{"n":5,"as":1}],["B","atkup",{"r":2,"v":0.2}]],"tal":[["in",0.85],["thorn",0.3,["slow",1]]]},"lavas":{"s1":[["h",0.8,{"n":3,"st":["vuln",1,0.3,0.2]}],["H",0.4,{"t":"low"}]],"s2":[["B","atkup",{"r":2,"v":0.3,"t":"self"}],["B","evade",{"r":1,"v":0.5,"t":"self"}]],"bu":[["a",5,{"split":1}],["B","atkup",{"r":2,"v":0.3}],["B","dr",{"r":2,"v":0.2}]],"tal":[["ref",0.3,0.6]]},"baleng":{"s1":[["B","evade",{"r":2,"v":0.3}],["D",["slow",2],{"all":1}]],"s2":[["H",1.2,{"s":1,"t":"low"}],["S",0.3,{"of":"m","t":"low"}],["C",99,{"t":"low"}]],"bu":[["S",0.3,{"of":"m","t":"all"}],["H",1,{"s":1,"t":"all"}],["B","deathless",{"r":2}]],"tal":[["in",0.85],["teamCleanse",1]]},"simalao":{"s1":[["h",2.4,{}],["B","evade",{"r":1,"v":0.5,"t":"self"}]],"s2":[["x",0.8,{"n":5,"as":1}],["H",0.5,{"s":1,"t":"all"}]],"bu":[["a",5,{"as":1,"st":["slow",2]}],["H",1,{"s":1,"t":"all"}]],"tal":[["teamRegen",0.04]]},"mgirl":{"s1":[["h",2.6,{"s":1,"st":["blind",1]}]],"s2":[["H",1,{"s":1,"t":"all"}],["C",99,{"t":"all"}],["B","atkup",{"r":2,"v":0.2}]],"bu":[["h",6.5,{"s":1,"st":["blind",2]}],["B","atkup",{"r":3,"v":0.2,"t":"self"}],["S",0.3,{"of":"m","t":"self"}]],"tal":[["out",1.2]]},"idol":{"s1":[["H",0.4,{"s":1,"t":"all"}],["B","atkup",{"r":2,"v":0.2}]],"s2":[["B","haste",{"r":2}],["B","atkup",{"r":2,"v":0.3,"t":"low"}]],"bu":[["H",1,{"s":1,"t":"all"}],["B","haste",{"r":3}],["B","atkup",{"r":3,"v":0.3}],["D",["charm",1,0.5],{"all":1}]],"tal":[["tick",[["B","atkup",{"r":1,"v":0.1}]]]]},"pastry":{"s1":[["H",1.8,{"s":1,"t":"low"}],["C",1,{"t":"low"}],["B","atkup",{"r":2,"v":0.2,"t":"low"}]],"s2":[["H",0.8,{"s":1,"t":"all"}],["B","regen",{"r":2}]],"bu":[["H",1.5,{"s":1,"t":"all","rev":1}],["B","regen",{"r":3}],["B","atkup",{"r":2,"v":0.2}]],"tal":[["teamHealAmp",1.15]]},"manga":{"s1":[["h",2.2,{"s":1,"st":["stun",1,0.8]}]],"s2":[["h",4,{"s":1,"boss":0.5}]],"bu":[["a",8,{"s":1,"split":1,"st":["magic",2]}]],"tal":[["tick",[["D",["slow",1],{"rand":1}]]]]},"beauty":{"s1":[["C",99,{"t":"low"}],["H",3,{"s":1,"t":"low"}]],"s2":[["H",1.2,{"s":1,"t":"low"}],["B","atkup",{"r":3,"v":0.25,"t":"low"}]],"bu":[["H",1.2,{"s":1,"t":"all"}],["C",99,{"t":"all"}],["B","pure",{"r":2}]],"tal":[["startShield",0.08]]},"chef":{"s1":[["S",1.5,{"of":"a","t":"self"}],["B","dr",{"r":2,"v":0.3,"t":"self"}]],"s2":[["H",0.6,{"s":1,"t":"all"}],["B","atkup",{"r":2,"v":0.2}]],"bu":[["S",3,{"of":"a","t":"self"}],["S",1.5,{"of":"a","t":"all"}],["H",0.5,{"of":"m","t":"all"}]],"tal":[["in",0.8]]},"astron":{"s1":[["h",1.8,{"s":1,"st":["slow",2]}]],"s2":[["B","invinc",{"r":2,"t":"low"}]],"bu":[["x",1.4,{"n":5,"s":1}]],"tal":[["evade",0.15],["pure",0.3]]},"pharaoh":{"s1":[["h",1.5,{"as":1,"el":"light","st":["stun",1,0.7]}]],"s2":[["a",0.8,{"as":1,"el":"light"}],["a",0.8,{"as":1,"el":"light","st":[["slow",2],["blind",2]]}]],"bu":[["a",7,{"s":1,"split":1,"el":"light"}],["R",0.25],["H",0.25,{"of":"m","t":"all"}]],"tal":[["stack",0.05,0.3]]},"cleo":{"s1":[["h",2,{"s":1,"el":"dark","st":["charm",2,0.7]}]],"s2":[["H",0.35,{"of":"m","t":"all"}],["B","atkup",{"r":2,"v":0.5}]],"bu":[["a",6.5,{"s":1,"split":1,"el":"water","st":["magic",2]}]],"tal":[["thorn",0.3,["charm",1]]]},"bullking":{"s1":[["h",0.75,{"as":1,"el":"fire"}],["h",0.75,{"as":1,"el":"wind","st":["stun",1,0.6]}]],"s2":[["B","atkup",{"r":2,"v":0.6,"t":"self"}],["B","dr",{"r":2,"v":0.6,"t":"self"}],["a",0.9,{}]],"bu":[["a",7,{"split":1,"ig":1,"el":"fire","st":["burn",2]}],["B","thorn",{"r":2,"v":0.5,"t":"self"}]],"tal":[["in",0.75],["ref",0.5,0.3]]},"lubu":{"s1":[["h",1.6,{"as":1,"el":"wind","st":["vuln",2,null,0.25]}]],"s2":[["x",1.2,{"n":5}]],"bu":[["x",1,{"n":8,"ig":1,"st":["poison",2]}]],"tal":[["out",1.4,"low"]]},"chiyou":{"s1":[["a",1.3,{"as":1,"el":"earth"}]],"s2":[["a",0.9,{"s":1,"el":"wind"}],["a",0.9,{"s":1,"el":"water","st":[["slow",2],["blind",2]]}]],"bu":[["a",7,{"as":1,"split":1,"ig":1,"st":["slow",2]}],["E",9,{"all":1}]],"tal":[["double",0.4]]},"protag":{"s1":[["h",2.5,{"s":1}]],"s2":[["B","atkup",{"r":1,"v":0.3,"t":"self"}],["h",1.5,{"as":1}]],"bu":[["H",0.3,{"of":"m","t":"all"}],["B","atkup",{"r":2,"v":0.3}],["B","haste",{"r":2}]],"tal":[["teamRegen",0.03]]}};
 /* --- b6 共用小工具：動作清單 → 即時技能 --- */
 Object.assign(STN,{thorn:'反彈',weak:'虛弱',evade:'閃避'});
 const B6C={fire:'#ff8a3c',water:'#5cb8ff',ice:'#bfeaff',wind:'#7fe0b0',thunder:'#ffe14a',light:'#fff3a8',dark:'#b08cff',grass:'#8fe07a',earth:'#d8b07a'};
 function b6Col(h,o){return B6C[(o&&o.el)||h.d.el]||'#fff'}
 function b6Am(h,m,o){return (o.s?h.d.sp:o.as?h.d.atk+h.d.sp:h.d.atk)*m*SKM}
-function b6St(e,st){if(!st||!e||e.hp<=0)return;(Array.isArray(st[0])?st:[st]).forEach(s=>{if(s[2]==null||Math.random()<s[2])addSt(e,s[0],s[1],0,s[3]!=null?{v:s[3]}:undefined)})}
+function b6St(e,st){if(!st||!e||e.hp<=0)return;(Array.isArray(st[0])?st:[st]).forEach(s=>{if(s[2]==null||Math.random()<s[2])addSt(e,s[0],s[1],0,s[4]==='aquar'?{v:s[3],aquarius:true}:s[3]!=null?{v:s[3]}:undefined)})}
 function b6Strip(e,n){let c=0;for(const k of POSBUF.concat(['dr','atkup'])){if(c>=n)break;if(e.st[k]){delete e.st[k];c++}}if(c)addTxt(e.x,e.y-100,'拆掉有利','#9cf')}
 function b6Low(n){return spellFirst(spellTeam().filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)).slice(0,n||1)}
 function b6Who(t){return t==='self'?[hero()]:t==='low'?b6Low(1):t==='low2'?b6Low(2):spellTeam().filter(x=>x.alive)}
@@ -4530,7 +4908,7 @@ function b6HealAmp(ent){let m=1;if(S0.team&&S0.team.includes(ent))b6Tals(1).forE
  b5Tal=function(){_t();b6Tal()};
  b5Cast=function(h,n){_c(h,n);b6Cast(h,n)};
  addSt=function(ent,ty,r,isP,ex){if(S0.team&&S0.team.includes(ent)&&DEBUFF.includes(ty)&&b6Pure(ent))return false;return _a(ent,ty,r,isP,ex)};
- healE=function(ent,v,isP,source){return _h(ent,v*b6HealAmp(ent),isP,source)}}
+ healE=function(ent,v,isP,source,scaled){return _h(ent,v*b6HealAmp(ent),isP,source,scaled)}}
 
 const B6_KEYS=Object.keys(B6S);B6_KEYS.forEach(k=>{SK[k]=b6Mk(k);HATK.add(k);HCHANT.add(k);HROLL.add(k);HHIT.add(k)});
 Object.assign(HROLE,{"dragcall":[],"lava":[],"flamegirl":[],"ghostfox":[],"nico":["tank"],"catchief":[],"detainer":[],"cloud":["heal"],"inventor":["heal"],"itteach":[],"smith":[],"detect":[],"alchboy":["heal"],"magician":[],"holynec":[],"blade":[],"paladin":["tank","heal"],"image":[],"lmage":["heal"],"thief":[],"bard":["heal"],"dancer":[],"sheriff":[],"alchem":["heal"],"monk":[],"strat":[],"strong":["tank"],"mortal":[],"mech":["tank"],"scholar":[],"timemage":[],"xiaoli":["tank"],"kinder":[],"cyborg":[],"trex":["tank"],"oniking":[],"necro":["heal"],"bunai":["heal"],"bomber":[],"hadesch":[],"medhorse":["heal"],"wfox":["heal"],"milin":["heal"],"viking":[],"zeus":[],"wspirit":[],"gunner":["tank"],"match":["heal"],"bluedragon":[],"phoenix":[],"puppet":["tank"],"shroomgirl":["heal"],"clown":[],"mermaid":["heal"],"hotgirl":[],"youyou":[],"hacker":[],"windmage":["heal"],"dolphin":[],"robo2":["tank"],"athena":[],"aso":[],"reaper":[],"zhuyue":["heal"],"catbunny":[],"nezha":[],"wukong":[],"guanyu":[],"jiang":[],"zhuge":[],"aries":[],"taurus":["tank"],"gemini":[],"cancer":["heal"],"leo":[],"virgo":["heal"],"libra":[],"scorpio":[],"sagit":[],"capri":["tank"],"aquar":[],"pisces":[],"yangjian":[],"liubei":["heal"],"zhangfei":["tank"],"zhaoyun":[],"tangseng":["heal"],"bajie":["tank"],"wujing":[],"watan":[],"biyung":["heal"],"mayaw":[],"lavas":[],"baleng":["tank","heal"],"simalao":[],"mgirl":[],"idol":["heal"],"pastry":["heal"],"manga":[],"beauty":["heal"],"chef":["tank"],"astron":[],"pharaoh":[],"cleo":[],"bullking":["tank"],"lubu":[],"chiyou":[],"protag":[]});
@@ -4569,8 +4947,8 @@ const forestSSR={
   ['斷頭',0,'攻擊 600%，消耗怨念每層加 40%，目標半血以下再加 200%。','atk']],
  locklord:['暗影將軍','dark',[55,4,24,17],'r','懸浮','e420 a170 a300',
   '幽影分身：每回合準備一個分身，下次普攻命中標記目標時追加特技 80%。',
-  ['暗影突襲',3,'特技 280%，以鎖鏈標記敵人 8 秒並降低命中。','ctrl'],
-  ['奪魂',5,'範圍特技 250%，束縛敵人並附上幽火 8 秒。','ctrl'],
+  ['暗影突襲',3,'特技 280%，以鎖鏈標記敵人直到引爆，並短暫降低命中。','ctrl'],
+  ['奪魂',5,'範圍特技 250%，短暫束縛敵人，幽火保留直到引爆。','ctrl'],
   ['不祥之力',0,'周圍特技 300%，引爆鎖鏈和幽火，每種再加 100%。','atk']],
  mooncap:['菇火明月','fire',[56,4,25,15],'r','小步跑','e430 a165 m310',
   '火靈守護：每回合為血量比例最低者加上特技 80% 護盾。菇女在隊時分得其中三成。',
@@ -4635,7 +5013,7 @@ function forestIn(h,a,src){
  if(h.k==='solfall'&&Math.random()<(h.orbs7||0)*.04){addTxt(S0.x,S0.y-80,'星軌迴避','#ffdf76');return 0}
  if(h.k==='mona'&&!(h.eye7>time)){h.eye7=time+R;a*=.6;addTxt(S0.x,S0.y-80,'預言之眼','#d5bbff')}
  if(h.k==='voidgod'&&src?.hp>0&&src.d&&S0.bt?.ens.includes(src)&&!(h.counter7>time)&&dist(S0.x,S0.y,src.x,src.y)<140&&forestClear(S0,src)){
-  h.counter7=time+R;src.void7=time+8;dmgEnemy(src,h.d.atk,{normal:1,chain:1})
+  h.counter7=time+R;src.void7=1;dmgEnemy(src,h.d.atk,{normal:1,chain:1})
  }
  const guard=S0.team.find(t=>t!==h&&t.alive&&t.hp>1&&t.def7>time&&t.ps&&!t.inTea&&!t.port&&dist(t.ps.x,t.ps.y,S0.x,S0.y)<260&&forestClear(t.ps,S0))
  if(guard){const v=Math.min(guard.hp-1,Math.round(a*.35));if(!reviveSafe(guard))guard.hp-=v;a-=v}
@@ -4644,7 +5022,7 @@ function forestIn(h,a,src){
 function forestNormal(h,e,a){
  if(S0.mp===2||a<=0)return
  if(h.k==='hexdoll')healE(h,a*.1,1)
- if(h.k==='locklord'&&e.hp>0&&e.lock7>time&&!(h.echo7>time)&&forestClear(S0,e)){
+ if(h.k==='locklord'&&e.hp>0&&e.lock7&&!(h.echo7>time)&&forestClear(S0,e)){
   h.echo7=time+R;dmgEnemy(e,h.d.sp*.8,{normal:1,chain:1})
  }
 }
@@ -4689,7 +5067,7 @@ function forestCast(k,s,h){
  if(id==='striker.s2'){
   const team=S0.team,i=team.indexOf(h),t=team.slice(i+1).concat(team.slice(0,i)).find(t=>t.alive&&!t.inTea&&!t.port&&forestClear(S0,t.ps))
   if(!t)return false
-  if(S0.mp!==2){h.pass7=time+8;addSt(t,'atkup',1,1,{t:8,v:.3})}
+  if(S0.mp!==2){h.pass7=1;addSt(t,'atkup',1,1,{t:8,v:.3})}
   ring(t.ps,32);castTarget(t,true);return
  }
  if(id==='mooncap.bu')for(const t of forestAllies()){
@@ -4722,18 +5100,19 @@ function forestCast(k,s,h){
   if(!clear&&!behind)return false
   const ok=clear&&forestMove(e,x,y,true)
   if(dist(S0.x,S0.y,e.x,e.y)>80)return false
-  if(hit(e,atk*(behind?4:3),null,canBack&&ok?true:undefined)&&!behind)e.void7=time+8
+  if(hit(e,atk*(behind?4:3),null,canBack&&ok?true:undefined)&&!behind)e.void7=1
   break}
  case 'voidgod.s2':
   if(S0.mp!==2)h.hp=Math.max(1,h.hp-Math.floor(h.hp*.1))
-  for(const t of targets){const v=t.void7>time?4:2.5;if(S0.mp!==2)t.void7=0;hit(t,atk*v)}break
+  for(const t of targets){const v=t.void7?4:2.5;if(hit(t,atk*v)>0)t.void7=0}break
  case 'voidgod.bu':case 'hexdoll.s1':{
-  const shadow=k==='voidgod',v=shadow?(e.void7>time?2:1.6):.7
-  if(shadow&&S0.mp!==2)e.void7=0
-  for(let j=0;j<(shadow?5:4);j++)after(.12*j,()=>{if(valid(e)){fx({k:'spark',x:e.x+(j%2?24:-24),y:e.y-32,c:color,life:.2});hit(e,atk*v)}})
+  const shadow=k==='voidgod',v=shadow?(e.void7?2:1.6):.7
+  // 只在第一段實際命中時消耗原印記，後續段不清除新印記。
+  let used=false
+  for(let j=0;j<(shadow?5:4);j++)after(.12*j,()=>{if(valid(e)){fx({k:'spark',x:e.x+(j%2?24:-24),y:e.y-32,c:color,life:.2});if(hit(e,atk*v)>0&&shadow&&!used){used=true;e.void7=0}}})
   break}
  case 'striker.bu':{
-  const v=h.pass7>time?5:4;if(S0.mp!==2)h.pass7=0;ring(S0,44)
+  const v=h.pass7?5:4;if(S0.mp!==2)h.pass7=0;ring(S0,44)
   after(.6,()=>{
    fx({k:'line',x:origin.x,y:origin.y-20,a:plan?.rot??0,len:range,c:color})
    // 鎖定射門方向，蓄力完成時依當下站位判定。
@@ -4743,9 +5122,9 @@ function forestCast(k,s,h){
   })
   break}
  case 'hexdoll.bu':hit(e,atk*(6+.4*(h.orbs7||0)+(e.hp*2<=e.mh?2:0)));if(S0.mp!==2)h.orbs7=0;break
- case 'locklord.s1':if(hit(e,sp*2.8,'blind'))e.lock7=time+8;break
- case 'locklord.s2':for(const t of targets)if(hit(t,sp*2.5,'root'))t.fire7=time+8;break
- case 'locklord.bu':for(const t of targets){hit(t,sp*(3+Number(t.lock7>time)+Number(t.fire7>time)));if(S0.mp!==2)t.lock7=t.fire7=0}break
+ case 'locklord.s1':if(hit(e,sp*2.8,'blind'))e.lock7=1;break
+ case 'locklord.s2':for(const t of targets)if(hit(t,sp*2.5,'root'))t.fire7=1;break
+ case 'locklord.bu':for(const t of targets){if(hit(t,sp*(3+Number(!!t.lock7)+Number(!!t.fire7)))>0)t.lock7=t.fire7=0}break
  case 'mooncap.s1':hit(e,sp*4,'burn');break
  case 'mooncap.s2':{
   let a=0
@@ -4753,7 +5132,7 @@ function forestCast(k,s,h){
    const hp=Math.max(0,t.hp)
    a+=Math.min(hp,hit(t,sp*3))
   }
-  if(a>0)healE(forestLow(),a*.25,1)
+  if(a>0)healE(forestLow(),a*.25,1,h,true)
   break}
  case 'mooncap.bu':for(const t of targets)hit(t,sp*4);break
  }
@@ -4763,12 +5142,12 @@ function forestCast(k,s,h){
 function forestNet(t){
  if(!forestSSR[t.k])return ''
  const left=x=>Math.max(0,Math.ceil((x||0)-time))
- return [t.orbs7||0,left(t.def7),left(t.pass7),left(t.skT?.s1),left(t.skT?.s2)].join(',')
+ return [t.orbs7||0,left(t.def7),t.pass7?1:0,left(t.skT?.s1),left(t.skT?.s2)].join(',')
 }
 function forestRead(t,a){
  if(!forestSSR[t.k]||a.length!==5||!a.every(v=>/^\d{1,2}$/.test(v)))return
  t.orbs7=Math.min(5,+a[0])
- t.def7=time+Math.min(6,+a[1]);t.pass7=time+Math.min(8,+a[2])
+ t.def7=time+Math.min(6,+a[1]);t.pass7=+a[2]?1:0
  t.skT??={}
  for(const [i,n] of ['s1','s2'].entries()){
   const delta=Math.min(skCd(t.d[n]),+a[3+i])
@@ -5347,7 +5726,7 @@ const HEALM=4,SHM=2.5,DEBUFF=['bloomCharm','poison','burn','slow','freeze','wet'
 function areaEs(r,c){const es=enemiesNear(S0.x,S0.y,r);areaFx(S0.x,S0.y,r,c);if(!es.length){toast('範圍內沒有敵人');return null}return es}
 function stripBuff(e){let n=0;POSBUF.forEach(k=>{if(e.st[k]){delete e.st[k];n++}});if(n)addTxt(e.x,e.y-100,'有利失效','#c79bff');return n}
 function clearDebuff(t){let n=0;DEBUFF.forEach(k=>{if(t.st[k]){delete t.st[k];n++}});return n}
-function giveShield(t,v){castTarget(t,true);const o=t.st.shield;t.st.shield={t:Math.max(o?o.t:0,15),v:(o?o.v:0)+Math.round(v)}}
+function giveShield(t,v,scaled){if(!scaled)v*=mzCastPower();castTarget(t,true);const o=t.st.shield;t.st.shield={t:Math.max(o?o.t:0,15),v:(o?o.v:0)+Math.round(v)}}
 function randQI(){const ks=['hp','en','sh','sta','sta','stah'];return ks[Math.floor(Math.random()*ks.length)]}
 function reviveOrGuard(rv){if(rv){toast('救回 '+rv+' 位隊友！');return}if(S0.guardUsed)return;S0.guardUsed=1;hero().st.guard={t:10};addTxt(S0.x,S0.y-100,'沒人倒下：保命 10 秒','#ffd54a')}
 function twinDark(h){return h.hp/h.mh<.25}
@@ -5998,7 +6377,7 @@ function bindSkill(id,s){const b=$(id);let tm=null,held=0;
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
 const TYN={atk:['傷害','#c3402a'],ctrl:['控制','#7a3fc0'],heal:['治療','#2a8a45'],buff:['增益','#b07a10'],def:['防護','#2a5fb0'],pas:['被動','#666']};
 function showTip(b,s){if(!S0)return;const h=hero(),sk=h.d[s];if(!sk)return;const q=skI(sk),ty=sk.p?'pas':q[1];const tp=$('sktip');
- tp.innerHTML='<b>'+q[0]+' '+sk.n+'</b>'+(isChant(h,s)?'<span class="ty" style="background:#6a4fc0">'+((chTier(sk.n)===3?'必須詠唱 ':'可詠唱 ')+CH_TB[chTier(sk.n)]+' 秒')+'</span>':'')+'<span class="ty" style="background:'+TYN[ty][1]+'">'+TYN[ty][0]+'</span><br>'+sk.d+'<br><small>'+(s==='bu'?'冷卻固定 '+BU_CD+' 秒（不能縮短）':sk.p?'被動技能(自動生效)':'花 '+skCost(h,sk)+' 點能量・放完冷卻 '+skCd(sk)+' 秒')+'</small>';
+ tp.innerHTML='<b>'+q[0]+' '+sk.n+'</b>'+(isChant(h,s)?'<span class="ty" style="background:#6a4fc0">'+((chTier(sk.n)===3?'必須詠唱 ':'可詠唱 ')+CH_TB[chTier(sk.n)]+' 秒')+'</span>':'')+'<span class="ty" style="background:'+TYN[ty][1]+'">'+TYN[ty][0]+'</span><br>'+sk.d+mzPowerNote(h,s)+'<br><small>'+(s==='bu'?'冷卻固定 '+BU_CD+' 秒（不能縮短）':sk.p?'被動技能(自動生效)':'花 '+skCost(h,sk)+' 點能量・放完冷卻 '+skCd(sk)+' 秒')+'</small>';
  const r=b.getBoundingClientRect();tp.style.display='block';tp.style.right=Math.max(6,VW-r.right)+'px';tp.style.left='auto';tp.style.bottom=(VH-r.top+8)+'px'}
 function hideTip(){$('sktip').style.display='none'}
 function bindBtn(id,down,up){
@@ -9165,7 +9544,7 @@ function drawEnemy(e0){drawEnemy0(e0);if((e0.kbT||LOCK===e0)&&e0.hp>0&&!e0.hidde
 let OVQ=null;function ovl(f){if(OVQ)OVQ.push(f);else f()}
 function ovlFlush(){const q=OVQ;OVQ=null;kbScreenCards.length=0;KBL.length=0;for(const r of KBX)KBL.push(r);KBX.length=0;if(!q||!q.length)return;ctx.save();ctx.globalAlpha=1;q.forEach(f=>{try{f()}catch(e){}});ctx.restore()}
 function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx.fillStyle='rgba(110,80,50,.85)';ctx.beginPath();ctx.ellipse(e0.x,y,22,9,0,0,7);ctx.fill();ctx.fillStyle='rgba(150,115,75,.9)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(e0.x-14+i*9,y-4-Math.abs(Math.sin(time*12+i))*5,4,0,7);ctx.fill()}ctx.restore();return}const e=Object.create(e0);if(e0.hop>0){e0.hop-=1/60;}e.y=e0.y-skyHeight(e0)-(e0.gh||0)*12-(e0.hop>0?Math.sin(e0.hop/.3*Math.PI)*18:0)-(e0.jz||0);const im=IMG['m_'+(e.ty==='cat'?'cat':e.ty)];const h=e.d.h*(e.el?1.2:1)*(e.scl||1);const bob=Math.sin(time*5+e.bob)*2;
- shadow(e.x,e.y+skyHeight(e0)+(e0.jz||0),(e.boss?40:10)*(skyUp(e)?.72:1)*(e0.jz>0?Math.max(.35,1-e0.jz/400):1));
+ if(!e.hidden&&e.hp>0&&(e.void7||e.fire7||e.lock7||e.nails||e.st?.vuln?.aquarius))forestOrbit(e,e.x,e.y-h*.55,Math.max(26,h*.5));shadow(e.x,e.y+skyHeight(e0)+(e0.jz||0),(e.boss?40:10)*(skyUp(e)?.72:1)*(e0.jz>0?Math.max(.35,1-e0.jz/400):1));
  if(e.ty==='mimic'&&false){}
  if(skyUp(e))airWings(ctx,e.ty,e.x,e.y-h*.52,Math.min(108,h*.86),time+e.bob,e.face>0?1:3,MZ_RM);
  const _ec=stBuffs(e.st),_er=Math.min(64,h*.42),_ey=e.y-h*.42;auraHalf(e.x,_ey,_er,_ec,0);
@@ -9292,12 +9671,39 @@ function playerPose(h,k){
  else{sheet='walk';fr=1}   /* 老師 12-07：停止時用雙腳貼地那張 */
  return {facing,sheet,row,fr,flip,sw,rolling,turn,leftRoll,rlI,flipJump}
 }
-function drawPlayer0(){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.gh*12;const lift=playerLift(k)
- if((k==='solfall'||k==='hexdoll')&&h.orbs7){
-  ctx.save();ctx.fillStyle=k==='solfall'?'#ffdc72':'#dd9aff'
-  for(let i=0;i<h.orbs7;i++){const a=time*2+i*2*Math.PI/h.orbs7;ctx.beginPath();ctx.arc(x+34*Math.cos(a),y-lift-40+12*Math.sin(a),4,0,Math.PI*2);ctx.fill()}
+function forestOrbit(t,x,y,r){
+ const still=MZ_RM||MZQ===2||window._mzFxOff
+ const n=t.orbs7||0,nails=Math.min(6,t.nails||0),tide=Math.min(3,t.tide||0),aq=!!t.st?.vuln?.aquarius,total=n+nails+tide+aq+!!t.pass7+!!t.void7+!!t.lock7+!!t.fire7
+ if(!total)return
+ ctx.save();ctx.lineWidth=1.6
+ let i=0
+ function glyph(kind,col){
+  const a=(still?-.8:time*1.9)+i++*Math.PI*2/total
+  const dx=x+r*Math.cos(a),dy=y+r*.48*Math.sin(a)
+  ctx.save();ctx.translate(dx,dy);ctx.strokeStyle='#201938';ctx.fillStyle=col
+  if(!still&&MZQ===0){ctx.globalAlpha*=.3;ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.globalAlpha/=.3}
+  ctx.beginPath()
+  if(kind==='nail'){ctx.rotate(a+.5);ctx.moveTo(-5,-6);ctx.lineTo(5,-6);ctx.lineTo(5,-3);ctx.lineTo(1.5,-3);ctx.lineTo(0,8);ctx.lineTo(-1.5,-3);ctx.lineTo(-5,-3);ctx.closePath();ctx.fill();ctx.stroke()}
+  else if(kind==='aquarius'||kind==='tide'){for(const y of [-2,2]){ctx.moveTo(-7,y);ctx.quadraticCurveTo(-4,y-4,0,y);ctx.quadraticCurveTo(4,y+4,7,y)}ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke()}
+  else if(kind==='chain'){ctx.ellipse(0,0,7,3.5,-.6,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke()}
+  else{if(kind==='void'){ctx.moveTo(0,-8);ctx.lineTo(5,0);ctx.lineTo(0,8);ctx.lineTo(-5,0);ctx.closePath()}
+   else if(kind==='fire'){ctx.moveTo(0,-9);ctx.bezierCurveTo(14,8,-12,11,0,-9)}
+   else ctx.arc(0,0,5,0,Math.PI*2)
+   ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(-2,-3,2,2)}
   ctx.restore()
  }
+ for(let j=0;j<n;j++)glyph('orb',t.k==='solfall'?'#ffdc72':'#dd9aff')
+ for(let j=0;j<nails;j++)glyph('nail','#ffe08a')
+ for(let j=0;j<tide;j++)glyph('tide','#59caff')
+ if(aq)glyph('aquarius','#96fff5')
+ if(t.void7)glyph('void','#ab85ff')
+ if(t.fire7)glyph('fire','#59efff')
+ if(t.lock7)glyph('chain','#f7cf6e')
+ if(t.pass7)glyph('orb','#68ffaf')
+ ctx.restore()
+}
+function drawPlayer0(){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.gh*12;const lift=playerLift(k)
+ if(h.orbs7||h.pass7||h.tide)forestOrbit(h,x,y-lift-40,34)
  ctx.save();ctx.globalAlpha*=Math.max(.36,1-lift*.007);
  if(S0.fly>0){
   const r=Math.max(6,18-lift*.16);shadow(x,y,r*1.35);shadow(x,y,r)
@@ -11068,7 +11474,7 @@ if(n9On()){
  /* 造成傷害：隱身的人一出手就現形；有分身時，分身慢一拍補上同一下(傷害 50%) */
  {const _de=dmgEnemy;dmgEnemy=function(e,amt,o){o=o||{};const h=S0&&S0.team?hero():null,real=!o.dot&&!o.pet&&!o.n9c&&!o.fake;
    if(h&&real&&n9Hid(h))n9Show(h);
-   const o2=h&&real&&h.cloneT>time&&e&&amt>0?Object.assign({},o,{n9c:1}):null;const hpb=e?e.hp:0;const r=_de(e,amt,o);if(h&&real&&e&&h.alive){const dealt=Math.max(0,hpb-Math.max(0,e.hp));if(dealt>0){const ls=N9.LS[h.k];if(ls&&h.hp<h.mh)healE(h,Math.max(1,dealt*ls),1);if(o.normal&&N9.MP.has(h.k)&&S0.en<10&&time>(h.mpT||0)){h.mpT=time+N9.MP_CD;S0.en=Math.min(10,S0.en+.5);addTxt(S0.x,S0.y-104,'吸魔 +0.5','#4fd2ff')}}}
+   const o2=h&&real&&h.cloneT>time&&e&&amt>0?Object.assign({},o,{n9c:1}):null;const hpb=e?e.hp:0;const r=_de(e,amt,o);if(h&&real&&e&&h.alive){const dealt=Math.max(0,hpb-Math.max(0,e.hp));if(dealt>0){const ls=N9.LS[h.k];if(ls&&h.hp<h.mh)healE(h,Math.max(1,dealt*ls),1,h,true);if(o.normal&&N9.MP.has(h.k)&&S0.en<10&&time>(h.mpT||0)){h.mpT=time+N9.MP_CD;S0.en=Math.min(10,S0.en+.5);addTxt(S0.x,S0.y-104,'吸魔 +0.5','#4fd2ff')}}}
    if(o2)S0.sched.push({t:.2,f:()=>{if(e.hp>0){fx({k:'slash',x:e.x,y:e.y-30,a:Math.random()*6.28,c:'#bfe8ff'});dmgEnemy(e,amt*.5,o2)}}});return r}}
  {const _da=doAttack;doAttack=function(){const h=hero(),a0=S0.atkT;_da();if(S0.atkT>a0)n9Show(h)}}
  {const _ha=heavyAtk;heavyAtk=function(){const h=hero(),a0=S0.atkT,r=_ha.apply(this,arguments);if(S0.atkT>a0)n9Show(h);return r}}
@@ -11237,7 +11643,7 @@ let BT_WARN=0;function btFix(){const B=S0&&S0.bt;if(B&&!Array.isArray(B.ens)){B.
  {const _de=dmgEnemy;dmgEnemy=function(e,amt,o){const h=hero();if(h&&h.st&&h.st.weak&&amt>0&&!(o&&(o.dot||o.fixed)))amt*=1-RS.WK;const b0=e&&e.boss&&S0&&S0.tstop>time&&N9.STOP_BRK>0?e.hp:null,r=_de(e,amt,o);
    if(b0!=null&&S0&&S0.tstop>time){S0.tstopDm=(S0.tstopDm||0)+Math.max(0,b0-Math.max(0,e.hp));if(S0.tstopDm>=e.mh*N9.STOP_BRK-.5){S0.tstop=time;toast('⏳ BOSS 被打掉 '+Math.round(N9.STOP_BRK*100)+'% 的血，掙脫了！時間恢復流動',2600)}}return r}}   /* ★ 12-14 老師：時停中全隊對 BOSS 合計打掉 15% 血就解除暫停(不是封頂傷害，那一下照常算) */
  {const _hh=hurtHero;hurtHero=function(h,amt,o){if(h&&h.st&&h.st.weak&&amt>0)amt*=1+RS.WK;return _hh(h,amt,o)}}
- {const _he=healE;healE=function(ent,v,isP,source){if(RSW)v*=1-RS.WK;return _he(ent,v,isP,source)}}
+ {const _he=healE;healE=function(ent,v,isP,source,scaled){if(RSW)v*=1-RS.WK;return _he(ent,v,isP,source,scaled)}}
  {const _us=useSkill;useSkill=function(n,mul){const h=hero(),w=!!(h&&h.st&&h.st.weak),e0=S0?S0.en:0,tk=h&&h.k==='timemage'&&n==='s1';if(w)RSW++;try{return _us(n,mul)}finally{if(w)RSW--;if(S0&&h&&!tk&&S0.en<e0-.01&&rsAtkTy(h.d[n]))rsStopHit()}}}
  {const _ub=useBurst;useBurst=function(mul){const h=hero(),w=!!(h&&h.st&&h.st.weak),c0=h?(h.cd.bu||0):0;if(w)RSW++;try{return _ub(mul)}finally{if(w)RSW--;if(S0&&h&&(h.cd.bu||0)>c0+1&&rsAtkTy(h.d.bu))rsStopHit()}}}
  window.__mzRS={RS,start:rsStart,cancel:rsCancel,near:()=>rsNear(),get state(){return S0?S0.resc:null}};
