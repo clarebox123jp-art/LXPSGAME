@@ -988,6 +988,78 @@ html body #bGY{right:202px;bottom:238px}
 }
 </style>
 <link rel="stylesheet" href="../muzha-test/panels.css?v=T1216h">
+<style>
+#modal #mbox.groveBox{position:fixed;inset:0;zoom:1!important;border-radius:0;animation:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;overflow:hidden!important;box-sizing:border-box;padding:0!important;border:0;outline:none;background:#123e34;max-width:none!important}
+.grove{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3vh;padding:1.6vh 2vw 2vh;box-sizing:border-box;font: bold clamp(15px,min(1.61vw,2.8vh),38px)/1.35 LxAdvS2,system-ui,sans-serif;color:#294638;background:linear-gradient(#092739bf,transparent 40%,#122c21c9),url(img/plant_bg.webp) center/cover;text-align:center}
+.grove [hidden]{display:none!important}
+.grove header,.grove footer,.grove nav,.grove header div,.groveTeam,.groveTeam span,.groveCode{display:flex;align-items:center;gap:.5em}
+.grove nav{justify-content:center;color:white;text-shadow:0 2px 4px #102614;font-size:1.15em}
+.grove nav span{display:flex;align-items:center;gap:.35em}
+.grove nav span+span:before{content:'';width:4vw;background:#ffdf95;height:2px;margin-right:.25em}
+.grove nav i{border-radius:50%;background:#154639;color:white;font-style:normal;width:1.55em;line-height:1.55;border:2px solid #ffe6a0}
+.grove nav .here{color:#ffe089}
+.grove nav .here i{background:#ffda73;color:#522e09;text-shadow:none}
+.grove button,.grove input,.grove summary{font:inherit;cursor:pointer;color:#334734;background:linear-gradient(#fffef7,#ffeec9);border:2px solid #bd9553;border-radius:.65em;padding:.4em .75em;box-shadow:0 .12em #97622e;min-width:0;margin:0;line-height:1.28}
+.grove :is(header,footer) button{background:linear-gradient(#28645d,#103c38);color:#fff8d4;border-color:#ecd691;box-shadow:0 .13em #13291f}
+.grove button:enabled:hover,.grove button:focus-visible{filter:brightness(1.09);outline:3px solid #ffcb49}
+.grove button:active{transform:translateY(2px)}
+.grove button:disabled{filter:grayscale(.86);opacity:.76;cursor:default}
+.grove button[aria-pressed=true],.grove button[aria-checked=true]{color:white;background:linear-gradient(#258a73,#10554e);border-color:#ffe795;box-shadow:0 0 0 2px #327664,0 .15em #123d34}
+.grove main{min-height:0;display:flex;overflow:auto}
+.grove section{background:linear-gradient(120deg,#fffff3f7,#ffedc9f2);padding:2.5vh 3vw;border:3px solid #e2b55d;box-shadow:inset 0 0 0 4px #fff7d6,inset 0 0 2em #dab6777d;border-radius:1.15em;width:min(86vw,48em);margin:auto;box-sizing:border-box;animation:groveIn .25s ease-out}
+@keyframes groveIn{from{opacity:.65;transform:perspective(80em) rotateY(-9deg)}}
+.grove h3{font:inherit;font-size:1.18em;margin:.6em 0 .35em;color:#71441c}
+.grove h3:before,.grove h3:after{content:'✦';margin:0 .6em;color:#c89741}
+.grove .groveQ{width:auto;height:auto;display:inline-block;font-size:.82em;padding:.1em .5em!important;box-shadow:none}
+.groveTeam{justify-content:center;flex-wrap:wrap;font-size:.83em;padding-bottom:.45em;border-bottom:1px solid #bf995d}
+.groveTeam canvas{width:3.2em;height:3.2em}
+.grove :is(#pSub,#seedl,.switches,#pPuz,#pRew,.twChoice,.groveHelp){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.grove :is(#pSub,#pRew){grid-template-columns:repeat(4,minmax(0,1fr))}
+.grove #seedl{grid-template-columns:repeat(3,1fr)}
+.grove #seedl button{color:white;background:linear-gradient(#318866,#176048);border-color:#ffeab3}
+.grove #seedl [data-n="2"]{background:linear-gradient(#448dd5,#295391)}
+.grove #seedl [data-n="3"]{background:linear-gradient(#d95e45,#932f29)}
+.grove #seedl [aria-pressed=true]{box-shadow:0 0 0 .16em #e7991d,0 0 .9em #ffd441}
+.grove #seedl [aria-pressed=true]:before{content:'✓ '}
+.grove small{font-size:.78em;display:block;margin-top:.28em}
+.grove .switches button{font-size:1.22em;padding:.6em}
+.grove .switches b{display:inline-block;margin-left:.55em;font-size:.75em;padding:.08em .6em;border-radius:2em;color:white;background:#6b747a}
+.grove .switches [aria-checked=true] b{background:#fcea91;color:#124833}
+.grove .switches span{font-size:1.6em;display:block}
+.grove .groveHelp button{background:none;border:none;text-decoration:underline;margin-top:.45em}
+.grove footer{justify-content:flex-start;font-size:.92em}
+.grove #gBack{margin-left:auto}
+.grove :is(#gNext,#tS){font-size:1.24em;padding:.37em 1.5em;background:linear-gradient(#fff293,#ffbc36);color:#653706;box-shadow:0 .16em #92510c}
+.grove [hidden]#gBack+#gNext{margin-left:auto}
+.groveSplit{display:grid;grid-template-columns:34% minmax(0,1fr);gap:1.4em;align-items:center}
+.grove #pTree,.groveView{display:grid;gap:.55em;font-size:.9em}
+.grove #pTree{grid-template-columns:minmax(0,1fr)}.grove #pTree button,.grove #pSub button{font-size:inherit;padding:.45em}.grove #pTree .grain{font-size:1.16em}.grove #pTree h3{margin:0}
+.grove #pTree .grain small{font:inherit;font-size:.8em}
+.grove #pTree .grain{padding:.3em .5em}
+.grove #pTree button{min-height:0}
+.grove #pTree .grain svg{flex-shrink:0}
+.grove .grain{display:flex;align-items:center;justify-content:center;gap:1em;font-size:1.13em}
+.grove .grain img,.grove .grain svg{height:3em;width:2.45em;object-fit:contain;filter:drop-shadow(0 2px 3px #52340d5e)}
+.groveCode input{flex:1;cursor:text;background:white;box-shadow:none}
+.groveView{min-width:0}
+.groveView details{cursor:pointer}
+.groveView summary{font-size:.9em;padding:.24em}
+.grove #scn{width:100%;height:36vh;--sx:50%;--sy:80%;border-radius:.8em;margin:0;box-sizing:border-box;position:relative;overflow:hidden}
+.grove #scn .tree{height:81%;width:90%;object-fit:contain;transform-origin:center bottom}
+.grove #scn .slot{width:20%}
+.grove #scn strong{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;text-shadow:0 1px 4px black;background:#10342bcc;border-radius:2em;padding:.12em .8em}
+.grove .gate{position:absolute;height:33%;aspect-ratio:.74;bottom:18%;left:50%;transform:translateX(-50%) scale(0);border-radius:55% 55% 22% 22%;overflow:hidden;box-shadow:0 0 .2em white,0 0 .7em cyan,0 0 1.4em #e77aff,0 0 2em gold;border:.13em solid #fff9c7}
+.grove .grown .gate{transition:transform .52s .7s;transform:translateX(-50%) scale(1)}
+.grove .grown .gate i{position:absolute;inset:-50%;background:conic-gradient(#ff3d59,#ffa62c,#fff756,#32ff8b,#2aefff,#5d62ff,#df35ff,#ff3d59);animation:gateSpin 1.7s linear infinite}
+.grove .grown .gate:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,white 10%,#fff9 42%,transparent 72%),repeating-conic-gradient(#ffffff73 0deg,transparent 9deg 17deg);animation:gatePulse .75s ease-in-out alternate infinite}
+@keyframes gateSpin{to{transform:rotate(360deg)}}@keyframes gatePulse{to{transform:scale(1.5)}}
+.grove.growing .groveSplit{display:block}
+.grove.growing :is(#pTree,.groveView>:not(#scn)){display:none}
+.grove #scn.planting{height:53vh}
+@media(max-height:620px){.grove{gap:1vh;font-size:clamp(13px,3.25vh,18px)}.grove section{padding:1.7vh 2vw;width:91vw}.grove h3{margin:.3em 0}.grove button{padding:.27em .45em}.groveTeam canvas{height:2.4em;width:2.4em}.grove .switches span{display:inline;font-size:1em}.grove .grain img,.grove .grain svg{height:2.25em}.grove #pTree button,.grove #pSub button{padding:.24em}.grove #pTree{gap:.4em}}
+@media(max-aspect-ratio:1/1){.groveSplit{grid-template-columns:1fr}.grove #scn{height:24vh}.grove section{width:94vw}.grove footer,.groveTeam{flex-wrap:wrap}.grove :is(#pSub,#pRew){grid-template-columns:1fr 1fr}.grove nav{font-size:.91em}.grove nav span+span:before{display:none}.grove #seedl button{padding:.35em .1em}.grove .switches button{font-size:1em}.grove header{padding-top:38px}}
+@media(prefers-reduced-motion:reduce){.grove section,.grove .grown .gate i,.grove .grown .gate:after{animation:none}}
+</style>
 </head>
 <body>
 <script src="../muzha-test/pack-list.js?v=T1217h"></script>
@@ -5889,6 +5961,7 @@ window.__mzGearApi={heroPic,canUse,gemCap,gemFits,gemLibrary,gemBook,gemSet,gemA
 /* ===== ★ 12-13 老師：冒險者茶館(muzha-test/tea.js)用的接口 ===== */
 let departure=null
 function confirmParty(){
+ grovePage=1
  departure={members:teamK.slice(),leader}
  title()
 }
@@ -10526,6 +10599,7 @@ window.addEventListener('unhandledrejection',e=>{try{MZX_ERR.push('P:'+String(e.
 window.addEventListener('pagehide',()=>{try{let h='nav';try{if(parent&&parent!==window){const ov=parent.document.getElementById('mz-overlay');h=ov?'nav':'closed';let f=0;try{f=+parent.sessionStorage.getItem('lxps_intentional_reload')||0}catch(e){}if(ov&&f&&Date.now()-f<15000)h='reload'}}catch(e){}mzxNote('hide',h)}catch(e){}});
 let svSkip=0;
 function returnTea(){
+ grovePage=1
  if(!WH_ON||!window.__mzTea){TEA_NEXT=0;title();return}
  fmClose();fmDone=null;closeModal()
  if(TUTL)tutRestore()
@@ -10551,12 +10625,27 @@ function returnTea(){
  if(window.__mzTea.isOpen())window.__mzTea.comeIn()
  window.__mzTea.open(()=>title())
 }
-function seedBoughs(){
- const branch='<path d="M-5 7Q43 38 117 4M-5 7Q17 25 10 103M19 20Q44 29 54 52" stroke="#704c2d" stroke-width="3" fill="none"/>'
- const leaves=[[1,7,22,1],[8,17,58,1],[20,20,-28,.82],[33,21,30,.88],[52,20,-36,.76],[66,17,12,.81],[88,11,-20,.73],[106,7,6,.53],[8,40,48,.81],[12,61,86,.86],[11,88,65,.55],[31,28,71,.74],[53,49,30,.48]]
- const vine=branch+leaves.map(([x,y,a,s],i)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 0Q12 -19 39 -4Q22 15 0 0Z" fill="${['#588449','#80aa50','#396f50'][i%3]}" stroke="#335c35"/><path d="M1 0Q15 -17 38 -4Q14 -6 1 0" fill="#cfdf76" opacity=".55"/><path d="M2 0L32 -4M15 -2L21 3M20 -3L24 -8" fill="none" stroke="#f4eb93" opacity=".7"/></g>`).join('')+
- [[21,24,1],[76,14,.68],[10,74,.57]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${[0,72,144,216,288].map(a=>`<ellipse cy="-7" rx="5.6" ry="7" transform="rotate(${a})" fill="#fffbed" stroke="#eac496"/>`).join('')}<circle r="5" fill="#e79d27"/><circle cy="-1" r="3" fill="#ffdc55"/></g>`).join('')
- return ['nw','ne','sw','se'].map(c=>`<svg class="seedVine ${c}" aria-hidden="true" viewBox="0 0 130 112">${vine}</svg>`).join('')
+let grovePage=1
+function groveSeed(k,id='dateGlow'){
+ if(k!=='desert')return '<img class="sdS" src="img/plant_seed.webp" alt="">'
+ return `<svg class="sdS" viewBox="0 0 90 112" aria-hidden="true"><defs><radialGradient id="${id}" cx=".3" cy=".3" r=".72"><stop stop-color="#fff4a5"/><stop offset=".45" stop-color="#eda838"/><stop offset=".86" stop-color="#ad441d"/><stop offset="1" stop-color="#662c24"/></radialGradient></defs>
+ <path d="M51 38Q34 20 50 4Q60 14 55 30Q64 7 88 10Q76 33 51 38" fill="#78c95c" stroke="#367449" stroke-width="3"/>
+ <g transform="rotate(23 42 65)"><ellipse cx="42" cy="65" rx="30" ry="46" fill="url(#${id})" stroke="#7b421b" stroke-width="3"/>
+ <path d="M46 23Q23 61 46 105Q37 64 46 23" fill="#92441c"/><path d="M49 31Q40 72 50 94M21 59L30 72L23 78M62 44L54 61L64 72" fill="none" stroke="#ffe990" stroke-width="3"/>
+ <path d="M54 47L58 58L67 62L58 65L54 77L51 65L42 62L51 58Z" fill="#82faff" stroke="#fff"/></g></svg>`
+}
+function groveScene(k){
+ const sc=$('scn'),tree=sc.querySelector('.tree')
+ sc.querySelector('strong').textContent=k==='rand'?'隨機幻境':realmName(k)+' · '+TREES[k].n
+ if(k==='bamboo'){
+   tree.style.background='url(../muzha-test/img/realm_props.png) 100% 33.33333% / 400% 400% no-repeat'
+   tree.style.width='auto';tree.style.aspectRatio='1'
+   tree.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+ }else{
+   tree.removeAttribute('style')
+   tree.src='img/'+(k==='banyan'?'plant_tree_banyan':'plant_tree')+'.webp'
+   Realms.preview(k)
+ }
 }
 function title(){try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(e){}try{if(S0&&!S0.tut&&!S0.dead&&!S0.won&&!S0.ended&&!title._ok){mzxNote('ttl',String(new Error().stack||'').split('\n').slice(2,6).map(s=>s.trim().replace(/https?:\/\/[^ )]*\//,'')).join(' < ').slice(0,300));const s=localStorage.getItem('mzAlive');if(s){const o=JSON.parse(s);o.why='迷宮自己回到標題';o.found=Date.now();mzxPush(o)}}title._ok=0;mzxClean()}catch(e){}if(!S0&&!svSkip){const sv=mzLoadSave();if(sv&&!(sv.tea&&WH_ON&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search))){svSkip=1;mzResumeAsk(sv);return}}   /* ★ 12-14 「存檔回茶館」的存檔：不在這裡問，直接進茶館，走到門口再選要不要繼續 */svSkip=1;if(TUTL)tutRestore();if(WH_ON&&TEA_NEXT&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search)){returnTea();return}if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
  if(!tutDone()&&!/[?&]mp=1(&|$)/.test(location.search))return tutIntro();   /* ★ 連線 B-1：帶 ?mp=1 進來不自動播開場劇情和新手教學(連線首頁會蓋在上面) */
@@ -10566,29 +10655,61 @@ function title(){try{const t=document.getElementById('evtTag');if(t)t.style.disp
  if(treeSel!=='rand'&&!realmOpen(treeSel,progress))treeSel='bamboo'
  const knowledge=planted.knowledge!==false
 
- const previousScroll=$('mbox').querySelector('.plL')?.scrollTop||0,lockd=!!grown,dis=lockd?' disabled':'';
- const sub=planted?planted.sub:subject;
- showModal(`${seedBoughs()}<div class="pl"><div class="plL"><h2>🌳 自由探索・幻境迷宮</h2>
- <div class="tmstrip"><b>我的隊伍</b>${teamK.map(k=>`<span class="tmf${k===leader?' ld':''}" title="${HD[k].n}"><canvas class="tmw" width="192" height="192" data-k="${k}"></canvas><u>${esc(HD[k].n)}</u>${(()=>{try{return MZTEST?'<em>Lv.'+mzHLv(k)+'</em>':''}catch(e){return ''}})()}</span>`).join('')||'<span>還沒選英雄</span>'}${partyReady()?'<small>✓ 全員準備完成</small>':'<button class="mb" id="tF">替換隊員</button>'}</div>
- <p class="plh">① 知識戰與難度 <button type="button" class="plq" data-q="seed" aria-label="說明">?</button><span class="seedHint">${knowledge?'難度越高，敵人越強！':'會減少大量學習機會和獎勵'}</span></p><div class="ch sdg" id="seedl">
- <button type="button" id="kbSwitch" role="checkbox" aria-checked="${knowledge}"${dis}><span aria-hidden="true">${knowledge?'☑':'☐'}</span> 知識戰開關<small>${knowledge?'開啟・答題拿寶箱':'關閉・沒有答題寶箱'}</small></button>
- ${[1,2,3].map(s=>`<button type="button" data-n="${s}" aria-pressed="${planted.ring===s}"${dis}>${planted.ring===s?'✓ ':''}${DIFFICULTY[s]}<small>${planted.map&&planted.ring===s?'同學的地圖':['','−3 級','±0 級','+3 級'][s]+'・獎勵 ×'+(1+.5*(s-1))}</small></button>`).join('')}</div>
- ${planted&&planted.map?'':`<p class="plh">② 選幻境種子 <span class="seedHint">${realmHint(progress)}</span></p><div class="subj" id="pTree" style="grid-template-columns:minmax(0,4fr) minmax(0,1fr)"><select id="realmPick" class="mb" style="width:100%;min-width:0;font:inherit;background:#fff5dd;color:#174736;border:2px solid #74964b;border-radius:10px;padding:.35em"${dis}>${TREE_K.filter(treeOK).map(k=>'<option value="'+k+'" '+(k===prevTree()?'selected ':'')+(realmOpen(k,progress)?'>':'disabled>🔒 ')+realmLabel(k)+'</option>').join('')}<option value="rand" ${prevTree()==='rand'?'selected':''}>🎲 隨機已解鎖幻境　獎勵 +10%</option></select><button class="mb" data-v="tut" id="pTut"${dis}>🎓 教學關</button></div>${lockd&&treeOK(treeRes)?'<p style="font-size:12.5px;color:#556;margin:2px 0 6px">長出來的是：'+TREES[treeRes].e+' '+TREES[treeRes].n+'。</p>':''}`}
- <p class="plh">③ 選題庫</p><div class="subj" id="pSub">${subs.map(x=>`<button class="mb ${x===sub?'sel':''}" data-v="${x}"${dis}>${x}</button>`).join('')}</div>
- ${sub===REVIEW?reviewSelect('reviewBook',lockd||!!planted?.map):''}
- ${planted&&!planted.map?`<p class="plh">解謎類型</p><div class="subj" id="pPuz">${PK.map(x=>`<button class="mb ${x===planted.puz?'sel':''}" data-v="${x}"${dis}>${PUZ[x]}</button>`).join('')}</div><p class="plh">寶箱加碼的獎勵</p><div class="subj" id="pRew">${RK.map(x=>`<button class="mb ${x===planted.rew?'sel':''}" data-v="${x}"${dis}>${REW[x]}</button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:6px"><input id="codeIn" placeholder="同學的種子碼"${dis} style="flex:2 1 200px;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid #cfe0d2;padding:0 10px"><button class="mb" id="codeB"${dis}>用種子碼</button></div>
- ${planted&&planted.map?`<p style="font-size:13px">📜 同學的地圖：${seedTxt(planted)}（一樣的地圖、題庫和難度，但不吃種子加成）</p>`:''}
- <div class="ch asRow"><button id="tA">🛡 輔助模式：${assist?'開':'關'}<small>${assist?'已開：敵人慢一點、受傷少 40%、自動瞄準更遠':'覺得太難可以打開，讓戰鬥輕鬆一點'}</small></button><button type="button" class="plq" data-q="assist" aria-label="輔助模式說明">?</button></div></div>
- <div class="plR"><div class="scene${lockd?' grown':''}" id="scn"><img class="bg" src="img/plant_bg.webp" alt="" onerror="this.style.visibility='hidden'"><img class="spr" src="img/plant_sprout.webp" alt="" onerror="this.remove()"><img class="tree" src="img/${lockd&&treeRes==='banyan'?'plant_tree_banyan':'plant_tree'}.webp" alt="" onerror="this.remove()"><div class="slot" id="slot">${planted&&!planted.map?'<span class="sdS">🌱</span>':planted&&planted.map?'<span class="sdS">📜</span>':'<img class="sdS" src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')">'}</div><div class="glow"></div><div class="scnT">${lockd?'✨ '+(treeOK(treeRes)?TREES[treeRes].e+' '+TREES[treeRes].n+'長大了，':'')+'迷宮入口長出來了！':'把種子種進發光的空格'}</div></div>
- <div class="prev1">${prevShort()} <button type="button" class="plq" data-q="rew" aria-label="說明">?</button>${PAY?'':`<span class="plNote">${FREE?'🧪 體驗版：獎勵不會進帳號':'試玩版：獎勵不會進帳號'} <button type="button" class="plq" data-q="note" aria-label="說明">?</button></span>`}</div><div class="mlist">${mobHtml()}</div>
- <div class="row">${BR?'<button class="mb" id="tX">↩ 回到冒險</button>':''}${WH_ON?'<button class="mb" id="tW">🍵 回到茶館</button>':''}<button class="mb" id="tE">✦ 元素相剋</button><button class="mb" id="tH">📖 操作說明</button><button class="mb pri" id="tS">${lockd?'⚔ 開始探索':'🌱 種下種子'}</button></div>${PAY?'<p style="font-size:13px;color:#668;margin:4px 0 0;text-align:right">每天前 3 局拿全部獎勵 <button type="button" class="plq" data-q="note" aria-label="說明">?</button></p>':''}</div></div>`,false);$('mbox').classList.add('wide');
- /* ★ 12-14 老師：「這頁字太多了，重新排版並縮減文字」「大部分說明都可以預設隱藏，按「?」展開視窗」——種子、獎勵、注意事項的長說明都收進「?」小視窗 */
- $('mbox').querySelectorAll('.plq').forEach(q=>q.onclick=e=>{e.stopPropagation();plHelp(q.dataset.q,sub)});
- $('mbox').classList.add('plfull');$('tE').onclick=()=>plHelp('elem',sub);plFit();$('mbox').querySelector('.plL').scrollTop=previousScroll;setTimeout(plFit,60);setTimeout(plFit,600);
- if($('tF'))$('tF').onclick=()=>formation(confirmParty);try{$('mbox').querySelectorAll('.tmf canvas.tmw').forEach(c=>chibi(c.dataset.k,c))}catch(e){}   /* ★ 12-14 老師：「左上的隊伍圖片換成走路小人」 */
+ const lockd=!!grown,dis=lockd?' disabled':'',sub=planted.sub
+ const page=lockd?3:grovePage,key=prevTree(),forest=key==='banyan'?'banyan':'bamboo'
+ const subjects={國語文:'📜',英語:'🔤',數學:'📐',自然:'🌱',社會:'🌏',生活常識:'💡',考試複習:'📚'}
+ const toggle=(id,on,icon,n,desc)=>`<button id="${id}" role="switch" aria-checked="${on}"${dis}><span>${icon}</span>${n}<b>${on?'開':'關'}</b><small>${desc}</small></button>`
+ const seeds=RealmMobs.order.filter(treeOK).map(k=>{
+   const pick=k==='bamboo'?forest:k,open=realmOpen(k,progress)
+   return `<button class="grain" data-v="${pick}" aria-pressed="${key===pick}"${!open||lockd||planted.map?' disabled':''}>${groveSeed(pick)}<span>${realmName(k)}<small>${open?TREES[pick].n+'種子':'🔒 '+realmName(RealmMobs.order[RealmMobs.stage(k)-1])+'通關'}</small></span></button>`
+ }).join('')
+ showModal(`<div class="grove" data-page="${page}">
+ <header><div>${WH_ON?'<button id="tW">🍵 回到茶館</button>':''}<button id="dexB1">📖 英雄圖鑑</button>${BR?'<button id="tX">回到冒險</button>':''}</div></header>
+ <nav>${['科目與難度','探索設定','選擇種子'].map((n,i)=>`<span class="${i+1===page?'here':''}"><i>${i+1}</i>${n}</span>`).join('')}</nav>
+ <main>
+ <section ${page===1?'':'hidden'}>
+ <div class="groveTeam">${teamK.map(k=>`<span><canvas class="tmw" width="192" height="192" data-k="${k}"></canvas>${esc(HD[k].n)}</span>`).join('')}<button id="tF">調整隊伍</button></div>
+ <h3>選擇科目</h3><div id="pSub">${subs.map(x=>`<button aria-pressed="${x===sub}" data-v="${x}"${lockd||planted.map?' disabled':''}>${subjects[x]||'📘'} ${x}</button>`).join('')}</div>
+ ${sub===REVIEW?reviewSelect('reviewBook',lockd||!!planted.map):''}
+ <h3>挑戰難度 <button class="groveQ" data-q="seed">?</button></h3>
+ <div id="seedl">${[1,2,3].map(s=>`<button data-n="${s}" aria-pressed="${planted.ring===s}"${dis}>${['','★','★★','★★★'][s]} ${DIFFICULTY[s]}<small>${['','−3 級','±0 級','+3 級'][s]}　獎勵 ×${1+.5*(s-1)}</small></button>`).join('')}</div>
+ </section>
+ <section ${page===2?'':'hidden'}>
+ <div class="switches">${toggle('kbSwitch',knowledge,'📚','知識戰',knowledge?'答對問題，贏得寶箱':'會減少大量學習機會和獎勵')}${toggle('tA',assist,'🛡️','輔助模式','敵人減速、減傷 40%、瞄準更遠')}</div>
+ <div class="groveHelp"><button class="groveQ" data-q="seed">知識戰說明</button><button class="groveQ" data-q="assist">輔助說明</button></div>
+ ${planted.map?'':`<h3>解謎類型</h3><div id="pPuz">${PK.map(x=>`<button aria-pressed="${x===planted.puz}" data-v="${x}"${dis}>${PUZ[x]}</button>`).join('')}</div>
+ <h3>寶箱加碼</h3><div id="pRew">${RK.map(x=>`<button aria-pressed="${x===planted.rew}" data-v="${x}"${dis}>${REW[x]}</button>`).join('')}</div>`}
+ </section>
+ <section ${page===3?'':'hidden'}>
+ <div class="groveSplit">
+ <div id="pTree"><h3>選擇幻境種子</h3>${seeds}
+ ${['bamboo','banyan'].includes(key)&&treeOK('banyan')&&!planted.map?`<div class="twChoice">${['bamboo','banyan'].map(t=>`<button data-v="${t}" aria-pressed="${key===t}"${dis}>${TREES[t].n}</button>`).join('')}</div>`:''}
+ ${planted.map?`<p>同學的地圖 · ${seedTxt(planted)}</p><button id="clearMap"${dis}>改用自己的設定</button>`:`<button data-v="rand" aria-pressed="${key==='rand'}"${dis}>🎲 隨機幻境　獎勵 +10%</button>`}
+ <div class="groveCode"><input id="codeIn" aria-label="同學的種子碼" placeholder="同學的種子碼"${dis}><button id="codeB"${dis}>套用</button></div></div>
+ <div class="groveView">
+ <div class="scene" id="scn"><img class="bg" src="img/plant_bg.webp" alt=""><img class="spr" src="img/plant_sprout.webp" alt=""><img class="tree" alt=""><div class="slot" id="slot">${groveSeed(key,'slotGlow')}</div><div class="gate"><i></i></div><strong></strong></div>
+ <div>${prevShort()} <button class="groveQ" data-q="rew">?</button>　${PAY?'每日前 3 局全額':'試玩獎勵不進帳號'} <button class="groveQ" data-q="note">?</button></div>
+ <details><summary>查看魔物與等級</summary>${mobHtml()}</details>
+ </div></div></section>
+ </main>
+ <footer><button id="tH">操作說明</button><button id="tE">元素相剋</button><button id="pTut"${dis}>教學關</button>
+ <button id="gBack" ${page===1||lockd?'hidden':''}>‹ 上一步</button><button id="gNext" ${page===3?'hidden':''}>${page===1?'探索設定':'選擇種子'} ›</button><button id="tS" ${page===3?'':'hidden'}>${lockd?'開始探索':'種下種子'}</button></footer>
+ </div>`,false)
+ $('mbox').classList.add('groveBox')
+ $('gBack').onclick=()=>{grovePage=Math.max(1,grovePage-1);title();document.querySelector('.grove main').scrollTop=0}
+ $('gNext').onclick=()=>{grovePage=Math.min(3,grovePage+1);title();document.querySelector('.grove main').scrollTop=0}
+ $('dexB1').onclick=()=>window.__mzDexOpen?window.__mzDexOpen(null,'preset',title):toast('英雄圖鑑還在準備中')
+ $('pTut').onclick=tutAsk
+ $('tE').onclick=()=>plHelp('elem',sub)
+ if($('clearMap'))$('clearMap').onclick=()=>{planted=planDifficulty(planted.ring,knowledge);grovePage=1;title()}
+ $('pTree').querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{
+   if(b.dataset.v!=='rand'&&!realmOpen(b.dataset.v))return realmLocked(b.dataset.v)
+   treeSel=b.dataset.v;try{localStorage.setItem('mzrg_tree',treeSel)}catch(e){}title()
+ })
+ if(page===3){groveScene(key);if(lockd)$('scn').classList.add('grown')}
+ $('mbox').querySelectorAll('.groveQ').forEach(q=>q.onclick=e=>{e.stopPropagation();plHelp(q.dataset.q,sub)});
+ if($('tF'))$('tF').onclick=()=>formation(confirmParty);try{$('mbox').querySelectorAll('.groveTeam canvas.tmw').forEach(c=>chibi(c.dataset.k,c))}catch(e){}   /* ★ 12-14 老師：「左上的隊伍圖片換成走路小人」 */
  if($('tW'))$('tW').onclick=returnTea;
- Realms.preview(prevTree());if($('realmPick'))$('realmPick').onchange=e=>{if(e.target.value!=='rand'&&!realmOpen(e.target.value)){realmLocked(e.target.value);e.target.value=treeSel;return}treeSel=e.target.value;try{localStorage.setItem('mzrg_tree',treeSel)}catch(e){}title()};if($('pTree'))$('pTree').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='tut')return tutAsk();treeSel=b.dataset.v;try{localStorage.setItem('mzrg_tree',treeSel)}catch(e){}title()});
  if($('reviewBook'))$('reviewBook').onchange=e=>{reviewBook=e.target.value;if(planted)planted.exam=reviewBook;try{localStorage.setItem('mz-review-book',reviewBook)}catch{}}
  $('pSub').querySelectorAll('button').forEach(b=>b.onclick=()=>{subject=b.dataset.v;if(planted&&!planted.map){planted.sub=subject;planted.exam=subject===REVIEW?reviewBook:undefined}saveOpt();title()});
  $('kbSwitch').onclick=()=>{
@@ -10606,9 +10727,9 @@ function title(){try{const t=document.getElementById('evtTag');if(t)t.style.disp
  })
  ;[['pPuz','puz'],['pRew','rew']].forEach(([id,k])=>{const el=$(id);if(el)el.querySelectorAll('button').forEach(b=>b.onclick=()=>{planted[k]=b.dataset.v;title()})});
  if($('tX'))$('tX').onclick=()=>{try{(mzxClean(),BR.close())}catch(e){}};
- $('codeB').onclick=()=>{const s=parseCode($('codeIn').value);if(!s){$('codeIn').style.borderColor='#b3261e';$('codeIn').value='';$('codeIn').placeholder='種子碼格式不對，再看一次';return}if(!realmOpen(s.tree))return realmLocked(s.tree);planted=Object.assign({idx:-2,knowledge},s);title()};
+ $('codeB').onclick=()=>{const s=parseCode($('codeIn').value);if(!s){$('codeIn').style.borderColor='#b3261e';$('codeIn').value='';$('codeIn').placeholder='種子碼格式不對，再看一次';return}if(!realmOpen(s.tree))return realmLocked(s.tree);planted=Object.assign({idx:-2,knowledge},s);grovePage=1;title()};
  $('tA').onclick=()=>{mzSetSet('sAssist',!assist);title()};$('tH').onclick=()=>guide(title,0);
- const plantNow=()=>{planted.used=1;treeRes=planted&&planted.map&&treeOK(planted.tree)?planted.tree:treeSel==='rand'?Realms.pick(TREE_K.filter(k=>realmOpen(k))):treeOK(treeSel)?treeSel:'bamboo';if(planted&&!planted.map)planted.tree=treeRes;grown={ring:planted?planted.ring:0};{const ti=document.querySelector('#scn .tree');if(ti&&treeRes==='banyan')ti.style.filter='hue-rotate(-28deg) saturate(1.35) brightness(.88)'}Realms.preview(treeRes);plantAnim(startGo)};
+ const plantNow=()=>{planted.used=1;treeRes=planted&&planted.map&&treeOK(planted.tree)?planted.tree:treeSel==='rand'?Realms.pick(TREE_K.filter(k=>realmOpen(k))):treeOK(treeSel)?treeSel:'bamboo';if(planted&&!planted.map)planted.tree=treeRes;grown={ring:planted?planted.ring:0};groveScene(treeRes);plantAnim(startGo)};
  const startGo=()=>{fixTeam();if(!teamK.length||!teamK.every(canUse)){toast('先選至少 1 位已擁有、已開放的英雄',2400);return title()}grown=null;departure=null;go()};$('tS').onclick=()=>{
   const choice=grown?treeRes:planted?.map?planted.tree:treeSel
   if(choice!=='rand'&&!realmOpen(choice))return realmLocked(choice)
@@ -10679,7 +10800,7 @@ function mobHtml(){const st=planted?planted.ring:0,tk=prevTree(),lv=prevELv(ring
  return '<div class="mlh"><b>👾 會遇到的魔物</b>　<small>'+T.e+' '+T.n+'</small></div><div class="mlg">'+'<div class="mc q bs"><em>BOSS</em><i>？</i><b>隨機首領</b><small>幻境 Lv.'+prevELv(ringK(),MZLV.bossLv)+'</small></div>'+(T.el?c(T.el,'el','精英'):'')+ids.map(k=>c(k,'','')).join('')+'</div>'}
 /* 種下 → 種子沉進土裡 → 發芽 → 長成大樹、樹洞變成迷宮入口 */
 function plantAnim(after){const sc=$('scn');if(!sc){after();return}$('tS').disabled=true;$('mbox').querySelectorAll('button,input').forEach(b=>b.disabled=true);
- sc.classList.add('planting');advSfx('sfx-powerup',.5);setTimeout(()=>{sc.classList.add('sprout');sfx('coin')},700);setTimeout(()=>{sc.classList.add('grown');advSfx('sfx-level-up',.6,300)},1700);setTimeout(after,3000)}
+ sc.closest('.grove').classList.add('growing');sc.classList.add('planting');sc.closest('main').scrollTop=0;advSfx('sfx-powerup',.5);setTimeout(()=>{sc.classList.add('sprout');sfx('coin')},700);setTimeout(()=>{sc.classList.add('grown');advSfx('sfx-level-up',.6,300)},1700);setTimeout(after,4100)}
 /* ===== ★ 12-08 老師：新手教學關 ===== */
 const TUT4=['sword','archer','fmage','wood'];   /* ★ 教學關第二版：近戰→弓箭手→火法師→木靈使 */   /* ★ v5.617.0 主線第八章：神射手、木靈使、火法師、劍士 */
 const TUT_SC=['s01','s03','s02','s06','s04','s05'];   /* ★ v5.632.0 老師：新手教學關用 6 張場景圖（起點竹林→打怪溪谷→解謎茶園→機關土地公廟→霧瀑峽谷→BOSS 古林遺跡） */

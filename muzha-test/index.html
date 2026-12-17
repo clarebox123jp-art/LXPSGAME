@@ -245,6 +245,24 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
   function entryReady(){
     return !(parent!==window&&new URLSearchParams(location.search).get('from')==='main')||!!window.MZTrialAccount?.valid()
   }
+  // 兩個入口共用首頁音樂。切到子頁後，由遊戲自己的混音器接手。
+  const groveMusic=new Audio('../冒險小隊出發.m4a')
+  groveMusic.loop=true
+  function syncGroveMusic(){
+    const level=MZPrefs.get('bgmVol')/100
+    if(document.hidden||!entryReady()||game.classList.contains('on')||!MZPrefs.get('snd')||!level){
+      groveMusic.pause()
+      return
+    }
+    groveMusic.volume=.38*level
+    if(groveMusic.paused)groveMusic.play().catch(()=>{})
+  }
+  for(const event of ['click','keydown','pageshow','mz-pref-refresh','mz-account-ready'])
+    window.addEventListener(event,syncGroveMusic,true)
+  document.addEventListener('visibilitychange',syncGroveMusic)
+  window.addEventListener('pagehide',()=>groveMusic.pause())
+  new MutationObserver(syncGroveMusic).observe(game,{attributes:true,attributeFilter:['class']})
+  syncGroveMusic()
   /* MZ_UPDATE_GATE_BEGIN */
   let preparingUpdate=null
   window.__mzPrepareUpdate=function(){
@@ -329,7 +347,7 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
 
 function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet||null}catch(e){return null}}
     var H={get:k=>gs()?.get(k)??MZPrefs.get(k),
-      set(k,v){const active=gs();if(active)active.set(k,v);else MZPrefs.set(k,v)},
+      set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
   var TV='T1217h',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
