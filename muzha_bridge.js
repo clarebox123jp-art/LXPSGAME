@@ -78,7 +78,24 @@
   // ★ 12-14 老師：「主遊戲也連接試玩版的gm選單。」只有 GM 能開；那一頁自己還會用雲端 mzAdmins 再檢查一次
   W._mzTestGm = function(){ try{ if(!W._mzIsGM()) return false; W.open('muzha-test/gm.html', '_blank'); return true; }catch(_){ return false; } };
   // ★ 12-14 開體驗版(muzha-test 首頁，同一份檔案)。進去前先說明「完全不發獎勵」
-  W._mzTestOpen = function(){
+  // 同一分頁、同一帳號、同一次回茶館才接續，實際存檔另由迷宮核對。
+  (function(){
+    var rec;
+    try{rec=JSON.parse(sessionStorage.getItem('mzAfterUpdate')||'null')}catch(_){}
+    if(!rec||!Number.isSafeInteger(rec.stamp)||rec.stamp<=0)return;
+    var timer=setInterval(function(){
+      var u=W._gUserId;
+      if(Date.now()-rec.time>600000 || (u&&u!==rec.uid) || document.getElementById('mz-overlay')){
+        clearInterval(timer);sessionStorage.removeItem('mzAfterUpdate');return;
+      }
+      if(!u||!W._mzTestOn()||W._fbAuth?.currentUser?.uid!==u||W._memoryOwnerUid!==u||
+         W._dataReadyForUid!==u||!W._progressLoaded||!W._lxpsNvSafe?.(u))return;
+      clearInterval(timer);
+      sessionStorage.removeItem('mzAfterUpdate');
+      W._mzTestOpen(rec.stamp);
+    },500);
+  })();
+  W._mzTestOpen = function(resumeStamp){
     try{
       if(!W._mzTestOn()) return;
       if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }
@@ -91,12 +108,13 @@
         ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:#0d1a12;';
         var fr = document.createElement('iframe'); fr.id = 'mz-frame'; fr.setAttribute('allow', 'autoplay; fullscreen');
         fr.style.cssText = 'border:0;width:100%;height:100%;display:block;';
-        fr.src = 'muzha-test/index.html?from=main&v=' + MZ_VER;
+        fr.src = 'muzha-test/index.html?from=main&v=T1217a'+(Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
         ov.appendChild(fr); document.body.appendChild(ov);
         try{ fr.focus(); }catch(_){}
       };
       // ★ 12-14 總部：從主遊戲進來只跳這一則(試玩版自己的「測試版說明」這時不再跳)。老師原話補充的那句和試玩版說明文字一致
       var msg = '🧪 木柵秘林迷宮【體驗版・不發獎勵】\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。\n在體驗版裡拿到的任何東西（知識幣、裝備、道具、英雄…）都「不會」發放到你的帳號，也不會動到你原本的存檔；體驗版的進度只存在這台裝置上。\n\n🦸 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
+      if(Number.isSafeInteger(resumeStamp)&&resumeStamp>0){go(true);return}
       try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
       go(W.confirm(msg));
     }catch(e){ console.warn('[木柵秘林] 體驗版開啟失敗', e); }

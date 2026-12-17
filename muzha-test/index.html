@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js"></script><script data-vg-skip="1">try{ window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
+<!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5826"></script><script data-vg-skip="1">try{ window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小英雄大對抗ARPG版｜秘林迷宮冒險試玩版</title>
 <meta name="description" content="《小英雄大對抗》秘林迷宮冒險試玩版：免登入、一百多位英雄等你解鎖，即時探索 × 戰鬥 × 解謎。">
@@ -188,6 +188,44 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
   function entryReady(){
     return !(parent!==window&&new URLSearchParams(location.search).get('from')==='main')||!!window.MZTrialAccount?.valid()
   }
+  /* MZ_UPDATE_GATE_BEGIN */
+  let preparingUpdate=null
+  window.__mzPrepareUpdate=function(){
+    if(preparingUpdate)return preparingUpdate
+    window.__mzUpdateTeaAt=0
+    window.__mzPrepareUpdateError=''
+    preparingUpdate=Promise.resolve().then(async()=>{
+      const fail=text=>{window.__mzPrepareUpdateError=text;return false}
+      if(!entryReady())return fail('帳號尚未就緒，請先確認登入狀態。')
+      const account=window.MZTrialAccount
+      const view=frame.hasAttribute('src')?frame.contentWindow:null
+      if(view&&typeof view.__mzSaveForUpdate!=='function')return fail('迷宮載入中，請稍後再更新。')
+      const result=view?view.__mzSaveForUpdate():{tea:0}
+      if(result.error)return fail(result.error)
+      if(account){
+        let timer
+        try{
+          const ok=await Promise.race([account.flush(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),15000)})])
+          if(!ok||account!==window.MZTrialAccount||!account.valid())return fail('迷宮進度還沒同步完成，請保留本頁並確認網路，再試一次。')
+        }finally{clearTimeout(timer)}
+      }
+      if((frame.hasAttribute('src')?frame.contentWindow:null)!==view)return fail('迷宮畫面已變更，請再試一次。')
+      window.__mzUpdateTeaAt=result.tea||0
+      return true
+    }).catch(()=>{window.__mzPrepareUpdateError='無法確認迷宮存檔，已取消更新。';return false}).finally(()=>{preparingUpdate=null})
+    return preparingUpdate
+  }
+  const updateStamp=Number(new URLSearchParams(location.search).get('resumeUpdate'))
+  if(!mpRoom&&Number.isSafeInteger(updateStamp)&&updateStamp>0){
+    const resume=()=>{
+      if(!entryReady()||frame.getAttribute('src'))return
+      frame.src='game.html?v='+TV+'&resumeUpdate='+updateStamp
+      start(false)
+    }
+    if(entryReady())setTimeout(resume,0)
+    else window.addEventListener('mz-account-ready',resume,{once:true})
+  }
+  /* MZ_UPDATE_GATE_END */
   function startMp(){
     if(!entryReady())return;
     game.classList.add('on','mpHome','mpWait');home.inert=true;
@@ -237,7 +275,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else MZPrefs.set(k,v)},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1216h1',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1217a',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}

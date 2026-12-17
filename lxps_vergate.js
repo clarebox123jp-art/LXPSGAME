@@ -435,6 +435,9 @@
     el('lxvg-rep').disabled = false; el('lxvg-rep').textContent = '📨 回報給老師';
     el('lxvg-gm').style.display = call(cfg.isAdmin, false) ? '' : 'none';
     el('lxvg-auto').textContent = (c === 'D' || c === 'E') ? '已下載的圖片、音樂都會保留' : '每 10 秒會自動再查一次';
+    if((c==='D'||c==='E')&&(document.getElementById('mz-frame')||window.__mzPrepareUpdate)){
+      el('lxvg-auto').textContent='單人探險會先存檔回茶館，更新後可繼續冒險。';
+    }
     el('lxvg-code').textContent = codeLine();
     el('lxvg-ov').style.display = 'flex';
     autoUpdArm();
@@ -444,6 +447,7 @@
      只自動一次:10 分鐘內已經試過更新(不管自動或手動)就不再自動,回到原本的按鈕/代碼 E 流程,不會無限重整。
      走的是同一個 onMain(先存檔→各頁自己的更新→第二段直接換頁),新頁照樣要通過版本檢查;不放行舊版、不略過檢查。 */
   function autoUpdOk(armed){
+    if(document.getElementById('mz-frame')||window.__mzPrepareUpdate)return false;
     try{
       S.autoWhy = '';
       if(!cfg || cfg.noAutoUpdate || S.code !== 'D' || S.updating){ S.autoWhy = 'state'; return false; }
@@ -502,11 +506,30 @@
     }catch(e){ go(); }
     setTimeout(go, 1500);
   }
-  function onMain(e){
+  function onMain(e,mazeReady){
     try{ e.stopPropagation(); }catch(_){}
     var b = el('lxvg-main'); if(b.disabled) return;
     autoUpdStop();
     if(S.code === 'D' || S.code === 'E'){
+      if(!mazeReady && (document.getElementById('mz-frame')||window.__mzPrepareUpdate)){
+        b.disabled=true;b.textContent='正在保存迷宮進度…';
+        Promise.resolve().then(function(){
+          if(window._mzBeforeReload)return window._mzBeforeReload();
+          return window.__mzPrepareUpdate().then(function(ok){
+            if(!ok)throw Error(window.__mzPrepareUpdateError||'尚未完成存檔');
+            const url=new URL(location.href);
+            if(window.__mzUpdateTeaAt)url.searchParams.set('resumeUpdate',window.__mzUpdateTeaAt);
+            else url.searchParams.delete('resumeUpdate');
+            history.replaceState(history.state,'',url);
+            return true;
+          });
+        }).catch(function(err){window.alert((err.message||'存檔失敗')+'，已取消更新。');return false}).then(function(ok){
+          b.disabled=false;
+          if(!ok){hide();return}
+          onMain(e,true);
+        });
+        return;
+      }
       var u = updRec() || { n: 0 };
       u = { t: now(), n: (u.n | 0) + 1, from: S.local, want: S.server, pageT: PAGE_T };
       lsSet('lxvg_upd_' + kind(), JSON.stringify(u));
