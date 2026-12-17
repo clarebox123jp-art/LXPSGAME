@@ -91009,6 +91009,7 @@ function _wbSoloResumeUnit(){
 }
 function _wbSoloShowResumeBox(snap){
   try{
+    if(document.getElementById('mz-overlay'))return;
     ['adv-crash-recovery-box','_crv_discard_confirm','adv-wb-crash-notice'].forEach(function(id){ var o = document.getElementById(id); if(o) o.remove(); });
     var wb = snap.wb || {};
     var bs = snap.battleState || {};
@@ -91058,12 +91059,13 @@ function _wbSoloShowResumeBox(snap){
       + '</div></div>';
     document.body.appendChild(box);
     document.getElementById('_wbsr_go').onclick = async function(){
+      if(document.getElementById('mz-overlay'))return;
       try{ if(typeof playSfx === 'function') playSfx('sfx-confirm', 0.5); }catch(_){}
       var btn = this; btn.disabled = true; btn.textContent = cute ? '⏳ 載入中…' : '⏳ 載入龍王戰…';
       var ok = false;
       try{
         var uiOk = (typeof window._wbEnsureUi === 'function') ? await window._wbEnsureUi() : false;
-        if(uiOk && typeof window._wbSoloResumeFromSnap === 'function'){
+        if(uiOk && !document.getElementById('mz-overlay') && typeof window._wbSoloResumeFromSnap === 'function'){
           ok = await window._wbSoloResumeFromSnap(snap);
         }
       }catch(eGo){ console.warn('[v5.447.0 龍王續戰] 例外', eGo); }
@@ -91208,36 +91210,10 @@ function _advCheckCrashRecovery(){
       return;
     }
     if(snap.stage === 'worldboss'){
-      console.log('[crash recovery] 偵測到上次世界 BOSS 戰中斷(round=' + snap.round
-        + '),改顯示重新加入提示(不嘗試還原戰場)');
-      // 清掉快照,避免下次又彈
-      localStorage.removeItem('adv_battle_snap');
-      localStorage.removeItem('adv_crash_snapshot');
-      // 顯示溫和提示
-      const _wbBox = document.createElement('div');
-      _wbBox.id = 'adv-wb-crash-notice';
-      _wbBox.style.cssText = 'position:fixed;inset:0;z-index:9900;background:rgba(0,0,8,0.92);'
-        + 'display:flex;align-items:center;justify-content:center;padding:24px;'
-        + 'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;';
-      _wbBox.innerHTML =
-        '<div style="background:linear-gradient(160deg,rgba(20,12,40,0.99),rgba(8,5,20,0.99));'
-        + 'border:2.5px solid #ff8844;border-radius:20px;padding:32px 40px;'
-        + 'width:min(96vw,560px);text-align:center;box-shadow:0 0 60px rgba(255,140,60,0.3);">'
-        + '<div style="font-size:54px;margin-bottom:10px;">🌋</div>'
-        + '<div style="font-size:26px;font-weight:900;color:#ffaa66;margin-bottom:14px;">'
-        + '上次的世界 BOSS 戰中斷了</div>'
-        + '<div style="font-size:18px;color:#ddd;line-height:1.7;margin-bottom:22px;text-align:left;">'
-        + '系統偵測到你上次的世界 BOSS 戰被意外中斷(可能是分頁切換、瀏覽器當機或網路中斷)。<br><br>'
-        + '🌋 世界 BOSS 戰需要連線同步,<b style="color:#ffcc44;">無法直接續戰</b>。<br>'
-        + '請從關卡選擇進入世界 BOSS 重新加入,你對 BOSS 造成的傷害<b style="color:#88ffcc;">已經保留在雲端</b>。'
-        + '</div>'
-        + '<button id="_wb_crash_ok_btn" style="padding:14px 40px;font-size:22px;font-weight:900;'
-        + 'background:linear-gradient(135deg,rgba(255,140,60,0.3),rgba(200,80,40,0.3));'
-        + 'border:2px solid #ff8844;color:#ffcc88;border-radius:14px;cursor:pointer;font-family:inherit;">'
-        + '我知道了</button>'
-        + '</div>';
-      document.body.appendChild(_wbBox);
-      document.getElementById('_wb_crash_ok_btn').onclick = function(){ _wbBox.remove(); };
+      // Multiplayer recovery requires a live room verified by _fbWbRejoin.
+      for(const k of ['adv_battle_snap','adv_crash_snapshot']){
+        if(localStorage.getItem(k)===raw)localStorage.removeItem(k);
+      }
       return;
     }
 

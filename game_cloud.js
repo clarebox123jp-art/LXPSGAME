@@ -7784,39 +7784,47 @@
       }
       return v;
     },
-    // ★ v5.360.0(老師「全隊都斷線、沒人回來的房間要清掉」)— 戰鬥中但全隊心跳＋戰場同步都超過 30 分鐘沒動 ⇒ 標成結束(abandoned)。
-    //   沒有獎勵、沒有結算(沒人在打);只是不讓它永遠掛著「戰鬥中」。回傳 true=已判定死房。
-    ABANDON_MS: 30 * 60 * 1000,
+    // 全員明確離房立即結束。意外斷線沿用換隊長的心跳與戰場同步寬限。
     _isDead: function(d, now){
       if(!d || !d.meta || d.meta.status !== 'fighting') return false;
+      const ps = (d.players || []).filter(p=>p && p.uid && !/^host_npc_/i.test(p.uid));
+      if(ps.every(p=>p.online===false && p.lastSeen===0))return true;
       const lastSync = Number(d.battle && d.battle._syncTs) || 0;
-      if(now - lastSync <= this.ABANDON_MS) return false;
-      const ps = (d.players || []).filter(function(p){ return p && p.uid && !/^host_npc_/i.test(p.uid); });
-      for(let i = 0; i < ps.length; i++){ if(now - (Number(ps[i].lastSeen) || 0) <= this.ABANDON_MS) return false; }
-      return true;
+      if(now-lastSync<=30000)return false;
+      return ps.every(p=>now-(Number(p.lastSeen)||0)>45000);
     },
-    _abandonIfDead: function(roomId, d){
-      const now = Date.now();
-      if(!this._isDead(d, now)) return false;
+    _abandonIfDead: async function(roomId, d){
+      if(!this._isDead(d, Date.now()))return false;
+      const ref=doc(_fbDb,'worldBossRooms',String(roomId));
+      const uid=window._gUserId;
       try{
-        setDoc(doc(_fbDb, 'worldBossRooms', String(roomId)),
-          { meta: { status: 'ended', endedReason: 'abandoned', endedAt: now } }, { merge: true }).catch(function(){});
-      }catch(_){}
-      console.warn('[WB-Rejoin v5.360.0] 全隊離開超過 30 分鐘,房間標為結束:', roomId);
-      return true;
+        return await runTransaction(_fbDb,async tx=>{
+          const snap=await tx.get(ref);
+          if(!snap.exists())return true;
+          const fresh=snap.data(), now=Date.now();
+          if(!this._isDead(fresh,now))return false;
+          if(uid && uid===window._gUserId && fresh.players?.some(p=>p?.uid===uid)){
+            tx.update(ref,{'meta.status':'ended','meta.endedReason':'all_players_left','meta.endedAt':now});
+          }
+          return true;
+        });
+      }catch(_){return null}
     },
     check: async function(roomId){
       const me = window._gUserId;
       if(!me || !roomId) return { ok: false };
       try{
-        const s = await getDoc(doc(_fbDb, 'worldBossRooms', String(roomId)));
+        const s = await getDocFromServer(doc(_fbDb, 'worldBossRooms', String(roomId)));
         if(!s.exists()) return { ok: false, why: 'gone' };
         const d = s.data() || {};
         const st = d.meta && d.meta.status;
         const p = (d.players || []).find(function(x){ return x && x.uid === me; });
         if(st !== 'fighting' || !d.battle) return { ok: false, why: 'ended' };
         if(!p) return { ok: false, why: 'notMember' };
-        if(this._abandonIfDead(roomId, d)) return { ok: false, why: 'abandoned' };
+        if(this._isDead(d,Date.now())){
+          const closed=await this._abandonIfDead(roomId,d);
+          return {ok:false,why:closed?'abandoned':'err'};
+        }
         // ★ v5.360.0 我還掛著隊長:隊長這邊沒在運算(全隊斷線過)⇒ 可以回去(joinRoom 會空出隊長位置再自動接任);
         //   隊長心跳/戰場同步都還新 ⇒ 是同帳號另一台還在跑,不要搶。
         if(d.meta && d.meta.hostUid === me){
@@ -31116,7 +31124,8 @@
           const data = sn.data();
           const players = Array.isArray(data.players) ? data.players : [];
           const existIdx = players.findIndex(p => p.uid === window._gUserId);
-          // ★ FIX 20260517(x) — 已在 players 內 → 視為重連,放行任何 status(含 fighting)
+          // 檢查續戰與實際進房之間，全隊可能已離場。
+          if(data.meta?.status==='ended' || window._fbWbRejoin._isDead(data,Date.now()))throw new Error('ROOM_FINISHED');
           if(existIdx >= 0){
             const _nowJ = Date.now();
             // ★ v5.360.0(老師「四個人都斷線時,原隊長也要能回去」)— 戰鬥中、我還掛著隊長、但隊長這邊早已沒在運算(_wbHostStale)
@@ -31160,6 +31169,7 @@
         if(_wbQuotaTrip(e)){ _emit('onError', { msg: _wbQuotaMsg() }); return false; }  // ★ v5.11.0 — 配額耗盡改友善雙版訊息
         const msgMap = {
           ROOM_NOT_FOUND: '找不到這個房號',
+          ROOM_FINISHED: '這場龍王戰已經結束',
           ROOM_IN_BATTLE: '這個房間已經開戰',
           ROOM_FULL: '房間已滿 (4/4)'
         };
@@ -31171,6 +31181,7 @@
     async function leaveRoom(){
       if(!WB.roomId) return;
       const roomId = WB.roomId;
+      const leavingUid = window._gUserId;
       _stopHeartbeat(); _stopOfflineWatchdog(); _stopHostWatch(); _unsubscribeRoom();
       try{
         if(WB.isHost){
@@ -31183,17 +31194,22 @@
               const sn = await tx.get(ref);
               if(!sn.exists()) return false;
               const d = sn.data();
-              if(!d.meta || d.meta.status !== 'fighting') return false;
-              if(window._wbAdvBattleEnded || window._wbResultExecuting) return false;   // 隊長端已經結算(打完才離房)⇒ 不交棒,照舊關房
+              if(!leavingUid || leavingUid!==window._gUserId || !d.meta || d.meta.status==='ended')return false;
+              if(d.meta.hostUid!==leavingUid)return false;
+              function closeRoom(){
+                tx.update(ref,{'meta.status':'ended','meta.endedReason':'host_left','meta.endedAt':Date.now()});
+                return false;
+              }
+              if(d.meta.status!=='fighting' || window._wbAdvBattleEnded || window._wbResultExecuting)return closeRoom();
               try{
                 const _bz = (d.battle && Array.isArray(d.battle.p2)) ? d.battle.p2.find(h => h && h.isWorldBoss !== false && typeof h.curHp === 'number') : null;
-                if(_bz && _bz.curHp <= 0) return false;                                   // 龍王已倒
+                if(_bz && _bz.curHp <= 0) return closeRoom();                              // 龍王已倒
                 const _p1z = (d.battle && Array.isArray(d.battle.p1)) ? d.battle.p1 : [];
-                if(_p1z.length && _p1z.every(h => !h || (h.curHp || 0) <= 0)) return false; // 全滅
+                if(_p1z.length && _p1z.every(h => !h || (h.curHp || 0) <= 0)) return closeRoom(); // 全滅
               }catch(_){}
               const n2 = Date.now();
               const succ = _wbPickSuccessor(d, n2, window._gUserId);
-              if(!succ) return false;
+              if(!succ) return closeRoom();
               const players = d.players || [];
               players.forEach(p => { if(p && p.uid === window._gUserId){ p.online = false; p.lastSeen = 0; } });
               tx.update(ref, { 'meta.hostUid': succ.uid, 'meta.prevHostUid': window._gUserId,
@@ -31201,11 +31217,7 @@
               return true;
             });
           }catch(_eHand){ _handed = false; }
-          if(!_handed){
-            await updateDoc(doc(_fbDb, 'worldBossRooms', roomId), {
-              'meta.status': 'ended', 'meta.endedReason': 'host_left', 'meta.endedAt': Date.now()
-            });
-          }else{
+          if(_handed){
             console.warn('[WB-HostMigrate v5.360.0] 戰鬥中隊長離開 ⇒ 已交棒給下一位玩家');
           }
         }else{
@@ -31215,6 +31227,7 @@
             if(!sn.exists()) return;
             const data = sn.data();
             const status = data.meta && data.meta.status;
+            if(!leavingUid || leavingUid!==window._gUserId || status==='ended')return;
             const inBattle = (status === 'fighting');
             if(inBattle){
               // 戰鬥中:標 offline,不移除
@@ -31223,7 +31236,11 @@
               if(idx >= 0){
                 players[idx].online = false;
                 players[idx].lastSeen = 0;  // 設 0 確保 watchdog 不會立刻把他標回 online
-                tx.update(ref, { players: players });
+                const patch={players};
+                if(window._fbWbRejoin._isDead(data,Date.now())){
+                  Object.assign(patch,{'meta.status':'ended','meta.endedReason':'all_players_left','meta.endedAt':Date.now()});
+                }
+                tx.update(ref, patch);
               }
             }else{
               // 戰鬥前:從 players 移除 + 重排 slotIdx
@@ -31547,6 +31564,7 @@
     async function sendAction(action){
       if(!WB.roomId) return false;
       if(WB.isHost){
+        if(action?.type === '_client_stuck_resync') return false;
         if(window._wbConnectedHostMode && typeof window._wbExecPlayerAction === 'function'){
           try{ window._wbExecPlayerAction(WB.mySlot, action); }catch(e){ console.error('[WBNet] _wbExecPlayerAction', e); }
         }else if(typeof window._wbHostExecuteAction === 'function'){
@@ -31565,11 +31583,14 @@
       //         ⇒ 隊友剛好在房主推送的那一瞬間按下按鈕,他的行動就被清掉,要等卡死偵測(3~5 秒)才補救。
       //   修法:每一筆行動用自己的編號存成 actionQ 底下的一格(updateDoc 點路徑只動這一格),
       //         房主推送不再碰行動欄位;房主處理完才刪掉那一格。舊版 pendingAction 仍可讀(混版期相容)。
+      const session = WB.syncSession;
+      const authority = session?.authority;
       const _aid = String(window._gUserId || 'u').replace(/[^A-Za-z0-9]/g, '').slice(0, 10)
                  + '_' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
       const _maxAttempts = 3;
       let _lastErr = null;
       for(let _attempt = 0; _attempt < _maxAttempts; _attempt++){
+        if(!session || session !== WB.syncSession || authority !== session.authority || WB.isHost) return false;
         try{
           await updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), {
             ['actionQ.' + _aid]: {
@@ -31643,6 +31664,17 @@
 
     async function hostPushBattleState(newState){
       if(!WB.isHost || !WB.roomId) return false;
+      const session = WB.syncSession;
+      if(!session) return false;
+      // 本機連發時，訂閱快照可能還停在上一版。
+      const version = session.version = Math.max(session.version, Number(WB.lastSeenSnap?.battle?.version) || 1) + 1;
+      const authority = session.authority;
+      if(newState._syncReason === 'quiz-show') session.quiz = newState._wbQuizPayload;
+      if(newState._syncReason === 'quiz-close' || newState.ended) session.quiz = null;
+      // 答題期間求救須保留原題與 timestamp，避免覆蓋未送達的題目。
+      if(newState._syncReason === 'client-stuck-resync' && session.quiz){
+        newState = { ...newState, _syncReason: 'quiz-show', _wbQuizPayload: session.quiz };
+      }
       try{
         const existing = WB.lastSeenSnap?.battle?.log || [];
         const newLog = existing.concat(newState.logEntries || []).slice(-60);
@@ -31658,7 +31690,7 @@
           }catch(_){}
           battle = Object.assign({}, newState.fullWireG, {
             log: newLog,
-            version: ((WB.lastSeenSnap?.battle?.version) || 1) + 1,
+            version,
             _syncReason: newState._syncReason || 'unknown',
             _syncTs: Date.now(),
             _schemaV6: true,
@@ -31689,7 +31721,7 @@
             p1: _heroesToWire(newState.p1),
             p2: _heroesToWire(newState.p2),
             log: newLog,
-            version: ((WB.lastSeenSnap?.battle?.version) || 1) + 1
+            version
           };
         }
         // ★ v5.347.0 — 推送不再寫 pendingAction:null(會清掉隊友剛送出的行動);行動佇列由房主處理完逐格刪除
@@ -31717,6 +31749,8 @@
         let _lastErr = null;
         for(let _i = 0; _i < _maxAttempts; _i++){
           try{
+            if(session !== WB.syncSession || !WB.isHost || authority !== session.authority ||
+               version !== session.version) return false;
             await updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), _cleanPayload);
             if(_i > 0){
               console.info('[WBNet] hostPushBattleState 第 ' + (_i+1) + ' 次重試成功 reason=' + (newState._syncReason || 'unknown'));
@@ -31910,7 +31944,13 @@
     // ─── E. 訂閱 / 心跳 ─────────────────────────────────────────
     function _subscribeRoom(roomId){
       _unsubscribeRoom();
-      WB.roomUnsub = onSnapshot(doc(_fbDb, 'worldBossRooms', roomId), (sn) => {
+      const session = WB.syncSession = { version: 0, authority: 0, lastResync: new Map() };
+      const listen = () => {
+        if(session !== WB.syncSession || roomId !== WB.roomId) return;
+        WB.roomUnsub = onSnapshot(doc(_fbDb, 'worldBossRooms', roomId), onRoom, onFailure);
+      };
+      function onRoom(sn){
+        if(session !== WB.syncSession || roomId !== WB.roomId) return;
         // ════════════════════════════════════════════════════════════════
         // ★ v3.12.1(2026-05-30) — 修補學生回報:房主離開後其他人「房間已關閉」無限彈窗
         // ────────────────────────────────────────────────────────────────
@@ -31927,6 +31967,7 @@
           return;
         }
         const data = sn.data();
+        if(!sn.metadata?.fromCache) session.retries = 0;
         const prev = WB.lastSeenSnap;
         WB.lastSeenSnap = data;
         const meIdx = (data.players || []).findIndex(p => p.uid === window._gUserId);
@@ -31938,6 +31979,7 @@
         WB.mySlot = meIdx;
         const _wasHostBefore = WB.isHost;
         WB.isHost = (data.meta && data.meta.hostUid === window._gUserId);
+        if(WB.isHost !== _wasHostBefore){ session.authority++; session.lastResync.clear(); session.quiz = null; }
         // ★ v5.360.0(老師「隊長斷線的話,立刻由第二位加入的玩家當作隊長,所有隊長的回答權限和資料權限都轉移。原本的隊長連回來就成為隊員」)
         //   戰鬥中 hostUid 換成我(我是被選中的接任者,或原隊長按離開時直接交棒給我)⇒ 啟動隊長端離線監測、通知 UI 接手引擎。
         if(!_wasHostBefore && WB.isHost && prev && data.meta && data.meta.status === 'fighting'){
@@ -32058,30 +32100,14 @@
             return;
           }
           if(pa && pa.action && pa.action.type === '_client_stuck_resync'){
-            console.log('[WBNet host] 收到 client 卡死求救,重發 sync',
-              { from: pa.actorUid, reason: pa.action.reason, actor: pa.action.actor });
-            // 清掉 pendingAction 避免重複觸發(v5.347.0:只清這一筆)
             _clrPa();
-            // ★ v3.13.57(2026-06-05)— BUG 1 根治:client 卡死求救時,若房主端 G.activeChar 卡在
-            //   「已行動完(acted=true)的角色」,表示房主端 startTurn 漏跑/被擋住沒推進
-            //   (這正是 client 卡死的根因 —— client 的 activeChar 推進完全靠房主廣播,
-            //    房主沒推進就永遠等不到下一個 turn-start)。
-            //   只重發 sync 沒用(重發的還是同一個卡住狀態,client 還是卡)→ 必須主動推進。
-            //   安全守門:只在 activeChar.acted===true(已行動卻仍停著)才強制推進
-            //   (沒行動的角色停著是正常等待玩家操作,絕不可亂推);先解 _gamePaused 再直接 startTurn。
-            try{
-              const _hG = (typeof window._wbGetG === 'function') ? window._wbGetG() : window.G;
-              const _hAct = _hG && _hG.activeChar;
-              if(window._wbConnectedHostMode && _hAct && _hAct.acted === true
-                 && typeof window.startTurn === 'function'){
-                console.warn('🆘 [client_stuck_resync] 房主端 activeChar(' + (_hAct.name||'?')
-                  + ' ' + (_hAct.side||'?') + '-' + (_hAct.pos) + ') 已行動卻仍卡著,'
-                  + '強制 startTurn 推進到下一個 actor(BUG 1 根治)');
-                try{ window._gamePaused = false; }catch(_){}
-                try{ if(typeof _resumeTimers === 'function') _resumeTimers(); }catch(_){}
-                try{ window.startTurn(); }catch(_eStHost){ console.warn('[client_stuck_resync] 強制 startTurn 例外', _eStHost); }
-              }
-            }catch(_eForceAdv){ console.warn('[client_stuck_resync] 強制推進檢查例外', _eForceAdv); }
+            // 求救只要求快照。acted 也可能表示動畫或答題尚未結束。
+            const now = Date.now();
+            if(data.meta?.status !== 'fighting' || !window._wbConnectedHostMode ||
+               !data.players?.some(p => p.uid === pa.actorUid) ||
+               !Number.isFinite(pa.ts) || now - pa.ts > 30000 ||
+               now - (session.lastResync.get(pa.actorUid) ?? -Infinity) < 1500) return;
+            session.lastResync.set(pa.actorUid, now);
             // 立即重發 sync(若 host 已安裝 _wbHostSyncG)
             try{
               if(window._wbConnectedHostMode && typeof window._wbHostSyncG === 'function'){
@@ -32194,12 +32220,25 @@
           }
           })(_paItems[_pi].pa, _paItems[_pi].key); }
         }
-      }, (err) => {
+      }
+      function onFailure(err){
+        if(session !== WB.syncSession) return;
+        // onSnapshot 的錯誤回呼代表此監聽已終止。保留已處理的行動及版本。
+        const count = session.retries || 0;
+        if(count < 3 && ['unavailable','aborted','deadline-exceeded','internal'].includes(err.code)){
+          session.retries = count + 1;
+          session.retryTimer = setTimeout(listen, 1000 * (2 ** count));
+          return;
+        }
         console.error('[WBNet] 監聽錯誤', err);
         _emit('onError', { msg: '連線中斷:' + (err.code || err.message) });
-      });
+      }
+      listen();
     }
     function _unsubscribeRoom(){
+      clearTimeout(WB.syncSession?.retryTimer);
+      WB.syncSession = null;
+      window._wbResetSyncWait?.();
       if(WB.roomUnsub){ try{ WB.roomUnsub(); }catch(_){} WB.roomUnsub = null; }
       WB.lastSeenSnap = null;
       // ★ v5.347.0 換房/離房時清空行動佇列的已處理紀錄
@@ -32211,7 +32250,7 @@
       const idx = data.battle.currentActorIdx;
       if(idx < 0 || idx >= order.length) return;
       const actor = order[idx];
-      if(actor.side !== 'p1') return;
+      if(!actor || actor.side !== 'p1' || !data.battle.p1?.[actor.pos]) return;
       const player = data.players.find(p => p.slotIdx === actor.pos);
       if(player && player.uid === window._gUserId){
         // ★ FIX 20260517(x) — 自己被標離線時不觸發 onMyTurn(代打中,房主在操作)

@@ -10946,6 +10946,7 @@ try{
 
       // 首次:啟動主程式 #gc 戰場 + advStartBattle()
       if(window._wbClientFirstBattleUpdate){
+        window._wbClientOptimisticActor = null;
         window._wbClientFirstBattleUpdate = false;
         console.log('[WB-Client v6] 首次收到 onBattleUpdate,啟動主程式 #gc 戰場');
 
@@ -11412,16 +11413,21 @@ try{
       //   若樂觀更新動畫還沒播完(_wbClientAnimEndTs 還沒到),延後 apply
       //   多筆 sync 進來時用 _wbClientPendingApply 記最新一筆,中間的丟掉
       const now = Date.now();
+      // 即時套用也要取消舊動畫的延遲更新，避免戰況倒退。
+      if(window._wbClientPendingApplyTimer){
+        clearTimeout(window._wbClientPendingApplyTimer);
+        window._wbClientPendingApplyTimer = null;
+      }
       const animEnd = window._wbClientAnimEndTs || 0;
       if(animEnd > now){
         const wait = animEnd - now + 50;  // 多 50ms 緩衝
         console.log(`[WB-Client v6] 樂觀動畫未播完,延後 ${wait}ms apply sync v=${ver}`);
-        // 取消前一筆延後 apply
-        if(window._wbClientPendingApplyTimer){
-          clearTimeout(window._wbClientPendingApplyTimer);
-        }
-        window._wbClientPendingApplyTimer = setTimeout(() => {
+        const room = window._wbNet.getRoomId();
+        const timer = window._wbClientPendingApplyTimer = setTimeout(() => {
+          if(window._wbClientPendingApplyTimer !== timer) return;
           window._wbClientPendingApplyTimer = null;
+          if(!window._wbClientMode || window._wbNet.getRoomId() !== room ||
+             window._wbNet.isHost() || (ver && window._wbClientLastVersion !== ver)) return;
           _wbClientApplyWire(battle);
           try{ _wbRenderBattleScreen(battle); }catch(eR){ console.warn('[WB-Client v6] renderBattleScreen 例外', eR); }
           // ★ v3.3.3 — 延後 apply 路徑也要重播 FX
@@ -11461,6 +11467,27 @@ try{
   });
 
   // ★ v6 Phase 4 — 套 wire 到主程式 G,並重繪主程式 UI
+  // 原有等待隊友的提示不涵蓋首領。僅在同一戰局停留 30 秒後請求一次快照。
+  let _wbBossSyncTimer = null;
+  function _wbWatchBossSync(battle, state){
+    clearTimeout(_wbBossSyncTimer);
+    _wbBossSyncTimer = null;
+    const actor = state.activeChar;
+    if(!window._wbConnectedClientMode || actor?.side !== 'p2' || battle.ended ||
+       ['client-stuck-resync','quiz-show'].includes(battle._syncReason)) return;
+    const net = window._wbNet, room = net?.getRoomId?.();
+    if(!room) return;
+    const version = window._wbClientLastVersion;
+    _wbBossSyncTimer = setTimeout(() => {
+      if(!window._wbConnectedClientMode || window._wbAdvBattleEnded ||
+         window._wbNet !== net || net.getRoomId() !== room || net.isHost() ||
+         version !== window._wbClientLastVersion || state.activeChar !== actor ||
+         (window._wbGetG ? window._wbGetG() : window.G) !== state ||
+         window._bossQuizInFlight || window._gamePaused) return;
+      if(typeof _rescueSyncWorldBoss === 'function') _rescueSyncWorldBoss();
+    }, 30000);
+  }
+
   function _wbClientApplyWire(battle){
     const wireUtils = window._wbWireUtils;
     if(!wireUtils || typeof wireUtils.applyWireToG !== 'function'){
@@ -11527,6 +11554,7 @@ try{
       }catch(eAct){
         console.warn('[WB-Client v6] activeChar 重建失敗', eAct);
       }
+      _wbWatchBossSync(battle, G);
 
       // 重繪主程式 UI
       try{ if(typeof updateUI === 'function') updateUI(); }catch(_){}
@@ -11712,6 +11740,7 @@ try{
       window._wbConnectedClientMode = true;
       window._wbClientMode = true;
       window._wbClientForceCheckWin = false;
+      window._wbClientOptimisticActor = null;
       window._wbClientLastVersion = 0;   // 收新隊長的任何版本
       try{ window._gamePaused = false; }catch(_){}
       try{ _wbShowBattleToast('👑 你剛才斷線,隊長已由隊友接任;你現在是隊員,英雄稍後交還給你', 'reconnecting'); }catch(_){}

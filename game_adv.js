@@ -41110,7 +41110,44 @@ function _showBattleHelpMenu(){
   if(cb) cb.onclick = function(){ try{ playSfx('sfx-cancel',0.5); }catch(_){} _close(); };
 }
 
+// 連線隊員的救援只要求房主同步，不得在本機結算或清掉正在進行的答題。
+function _rescueIsWorldBossClient(){
+  return typeof _adventureStage !== 'undefined' && _adventureStage === 'worldboss' &&
+    (window._wbConnectedClientMode === true || window._wbClientMode === true);
+}
+function _rescueSyncWorldBoss(){
+  const net = window._wbNet;
+  const battle = typeof G !== 'undefined' && G;
+  const tell = (msg, color) => {
+    if(typeof _showInGameToast === 'function') _showInGameToast(msg, color, 3500);
+  };
+  if(!net || !battle || typeof net.sendAction !== 'function' || !net.getRoomId?.() || net.isHost?.()){
+    tell('⚠️ 房間連線尚未恢復，請確認連線後重試。', '#ffaa44');
+    return;
+  }
+  const room = net.getRoomId();
+  const now = Date.now();
+  if(window._wbClientStuckResyncTs && now - window._wbClientStuckResyncTs < 3000){
+    tell('正在等待房主同步，請稍候。', '#88ccff');
+    return;
+  }
+  window._wbClientStuckResyncTs = now;
+  const failed = () => {
+    if(window._wbClientStuckResyncTs !== now || !_rescueIsWorldBossClient() ||
+       G !== battle || window._wbNet !== net || net.getRoomId() !== room) return;
+    window._wbClientStuckResyncTs = 0;
+    tell('⚠️ 同步要求送出失敗，請確認連線後重試。', '#ffaa44');
+  };
+  try{
+    const a = battle.activeChar;
+    const req = net.sendAction({type:'_client_stuck_resync', ts:now, reason:'rescue_skip_turn',
+      actor:a?.name || '', round:battle.round, turn:battle.turn});
+    tell('正在向房主要求同步戰況…', '#88ccff');
+    Promise.resolve(req).then(ok => { if(ok === false) failed(); }, failed);
+  }catch(_){ failed(); }
+}
 function _showDeadlockRescueMenu(){
+  const _syncOnly = _rescueIsWorldBossClient();
   // 防止重複開啟
   const old = document.getElementById('_deadlock-rescue-menu');
   if(old){ old.remove(); return; }
@@ -41127,17 +41164,17 @@ function _showDeadlockRescueMenu(){
   const _now = Date.now();
   const _cooldownUntil = (typeof window._rescueSkipCooldownUntil === 'number')
     ? window._rescueSkipCooldownUntil : 0;
-  const _inCooldown = _cooldownUntil > _now;
+  const _inCooldown = !_syncOnly && _cooldownUntil > _now;
   const _remainSec = _inCooldown ? Math.ceil((_cooldownUntil - _now) / 1000) : 0;
 
   // ★ v3.13.82 — 玩家分支改為「跳過此回合→推進到下一個行動」(老師指示 BUG3,有 30 秒冷卻)
   //   敵方分支維持「強制 BOSS 普攻一次後跳過」防作弊(BOSS 仍然會打)
-  const _skipBtnLabel = _inCooldown
+  const _skipBtnLabel = _syncOnly ? '🔄 與房主重新同步' : _inCooldown
     ? '⏳ 冷卻中(剩 ' + _remainSec + ' 秒)'
     : (_isEnemyTurnNow
         ? '⚔ 強制 BOSS 普攻一次後跳過(防作弊)'
         : '⏭ 跳過此回合(輪到下一個行動)');
-  const _skipBtnDesc = _inCooldown
+  const _skipBtnDesc = _syncOnly ? '重新取得最新戰況，不會讓首領多攻擊一次。' : _inCooldown
     ? '⏳ 30 秒冷卻中,避免狂點。請稍候或選擇其他選項'
     : (_isEnemyTurnNow
         ? '⚠ 偵測到當前是 BOSS 回合,為防止濫用躲避攻擊,BOSS 仍會對玩家普攻一次後才跳過'
@@ -41186,7 +41223,7 @@ function _showDeadlockRescueMenu(){
         </span>
       </button>
       <!-- ★ v3.7.3 — 從「每場 3 次上限」改為「30 秒冷卻」,_inCooldown 期間按鈕灰色 disabled -->
-      <button onclick="${_inCooldown ? '' : '_deadlockRescueSkipTurn()'}"
+      <button onclick="${_inCooldown ? '' : (_syncOnly ? '_deadlockRescueSkipTurn(true)' : '_deadlockRescueSkipTurn()')}"
         ${_inCooldown ? 'disabled' : ''}
         style="padding:16px 18px;text-align:left;font-size:19px;font-weight:700;
           cursor:${_inCooldown ? 'not-allowed' : 'pointer'};
@@ -41255,10 +41292,12 @@ window._deadlockRescueOpenBugReport = function(){
   }
 };
 
-window._deadlockRescueSkipTurn = function(){
+window._deadlockRescueSkipTurn = function(syncOnly){
   const menu = document.getElementById('_deadlock-rescue-menu');
   if(menu) menu.remove();
   try{
+    if(_rescueIsWorldBossClient()) return _rescueSyncWorldBoss();
+    if(syncOnly === true) return; // 選單開啟後若已換房主，不執行跳回合。
     // ★ v3.7.3 — 從「3 次上限」改為「30 秒冷卻」(老師決策)
     //   雙保險:即使按鈕沒被 disabled(被外掛或舊 UI 殘留繞過),也再次檢查冷卻
     const _now = Date.now();
@@ -41457,26 +41496,6 @@ window._deadlockRescueSkipTurn = function(){
       }catch(_){}
     }
     // ★ v3.13.82 — 推進到下一個行動者(取代 v3.7.3 的「只 updateUI 不推進」)
-    //   先判定連線 client:client 不本機推進(避免與房主狀態打架),改向房主求救重送同步。
-    const _isWbClientRescue = !!(window._wbConnectedClientMode === true || window._wbClientMode === true);
-    if(_isWbClientRescue){
-      // 連線 client:解暫停 + 刷新畫面 + 向房主送 _client_stuck_resync(房主收到會重發最新狀態)
-      try{ window._gamePaused = false; }catch(_){}
-      try{ if(typeof _resumeTimers === 'function') _resumeTimers(); }catch(_){}
-      try{ if(typeof updateUI === 'function') updateUI(); }catch(_){}
-      try{
-        if(window._wbNet && typeof window._wbNet.sendAction === 'function'){
-          window._wbNet.sendAction({ type: '_client_stuck_resync', ts: Date.now(),
-                                     reason: 'rescue_skip_turn',
-                                     actor: (G && G.activeChar && G.activeChar.name) || '' });
-          console.warn('[卡死自救 v3.13.82] 連線 client → 已向房主送 _client_stuck_resync,等待重新同步');
-        }
-      }catch(_eRq){ console.warn('[卡死自救 v3.13.82] client resync 送出失敗', _eRq); }
-      try{ _showInGameToast('🔧 已嘗試解除卡住,正在與房主重新同步…', '#88ccff', 3500); }catch(_){}
-      return;
-    }
-    // 單人 / 房主:把當前行動者標 acted=true,再 startTurn 推進到下一個行動者
-    //   (這樣就算「輪到自己卻沒指令」的死局,也保證跳過後輪到下一個正常行動)
     try{
       if(typeof G !== 'undefined' && G && G.activeChar){
         G.activeChar.acted = true;

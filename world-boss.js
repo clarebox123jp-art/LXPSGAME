@@ -2574,10 +2574,13 @@
     }
     // 節流:同 tick 內多次呼叫合併
     if(_wbHostSyncPending) return;
-    _wbHostSyncPending = true;
+    const token = _wbHostSyncPending = {};
+    const room = window._wbNet.getRoomId?.();
     const _r = reason || 'unknown';
     Promise.resolve().then(() => {
+      if(_wbHostSyncPending !== token) return;
       _wbHostSyncPending = false;
+      if(!window._wbConnectedHostMode || room !== window._wbNet?.getRoomId?.()) return;
       try{
         const G = (typeof window._wbGetG === 'function') ? window._wbGetG() : window.G;
         if(!G){ console.warn('[WB-Sync v6] G 不存在,跳過 push'); return; }
@@ -3030,6 +3033,25 @@
   //   - 房主代打槽 → hero._wbIsHostNpc === true (空槽 / 玩家離線)
   //   - 真人槽 → 透過 _wbNet.getSnapshot().players[pos].uid === window._gUserId
   // ════════════════════════════════════════════════════════════════════
+  function _wbClearWaitBanner(){
+    clearTimeout(window._wbWaitBannerStuckTimer);
+    window._wbWaitBannerStuckTimer = null;
+    window._wbWaitBannerKey = null;
+    window._wbWaitBannerStartTs = 0;
+    const banner = document.getElementById('_wb-wait-banner');
+    if(banner) banner.style.display = 'none';
+  }
+  window._wbResetSyncWait = function(){
+    _wbClearWaitBanner();
+    window._wbClientOptimisticActor = null;
+    window._wbClientStuckResyncTs = 0;
+    clearTimeout(window._wbClientPendingApplyTimer);
+    window._wbClientPendingApplyTimer = null;
+    window._wbClientAnimEndTs = 0;
+    window._wbClientLastVersion = 0;
+    _wbHostSyncPending = null;
+  };
+
   function _wbInstallUpdateUIGuard(){
     if(typeof window.updateUI !== 'function') return false;
     if(window._wbUpdateUIGuardPatched) return true;
@@ -3047,10 +3069,7 @@
         //   任何 early return(BOSS 回合 / actor 行動完 / 沒 activeChar)前都要呼叫,
         //   否則上一輪藏的狀態會卡死,造成「BOSS 回合時隊友還在等候畫面」之類錯亂。
         const _wbRestoreUI = function(){
-          try{
-            const banner = document.getElementById('_wb-wait-banner');
-            if(banner && banner.style.display !== 'none') banner.style.display = 'none';
-          }catch(_){}
+          _wbClearWaitBanner();
           try{
             const ip = document.getElementById('item-panel');
             if(ip && ip.style.display === 'none'){
@@ -3145,7 +3164,7 @@
             // ★ v3.5.1 — 等待 banner 顯示時追蹤「同一角色卡多久」
             //   若同一個 actor 顯示等待 banner 超過 30 秒 → 自動觸發 stuck_resync
             //   避免房主端寫入失敗(failed-precondition)+ client 收不到 sync 雙重故障時全場卡死
-            const _bannerKey = (actor.side || 'p1') + ':' + pos + ':' + heroName;
+            const _bannerKey = [G.round, G.turn, G.currentActorIdx].join(':') + ':' + (actor.side || 'p1') + ':' + pos + ':' + heroName;
             if(window._wbWaitBannerKey !== _bannerKey){
               // 換 actor 了 → reset 計時
               window._wbWaitBannerKey = _bannerKey;
@@ -3159,7 +3178,7 @@
                   const _curBanner = document.getElementById('_wb-wait-banner');
                   if(!_curBanner || _curBanner.style.display === 'none') return;
                   // 還在卡 → 觸發自動救援
-                  if(window._wbWaitBannerKey === _bannerKey){
+                  if(window._wbConnectedClientMode && window._wbWaitBannerKey === _bannerKey){
                     console.warn('[WB-UIGuard v6] 同一 actor 等待超過 30 秒,自動觸發 stuck_resync');
                     // 提示玩家
                     try{
@@ -3178,7 +3197,7 @@
                     // 如果再卡 30 秒仍沒解,再送一次(總共最多 2 次)
                     window._wbWaitBannerStuckTimer = setTimeout(function(){
                       try{
-                        if(window._wbWaitBannerKey === _bannerKey){
+                        if(window._wbConnectedClientMode && window._wbWaitBannerKey === _bannerKey){
                           console.error('[WB-UIGuard v6] 第二次 stuck_resync 後仍卡同一 actor');
                           if(window._wbNet && typeof window._wbNet.sendAction === 'function'){
                             window._wbNet.sendAction({
@@ -4952,7 +4971,7 @@
       // ★ v3.13.57(2026-06-05)— BUG 1 根治:client 的 activeChar 卡在「已行動角色」時,
       //   玩家每點一次按鈕都會走到這裡被跳過(根因:房主端沒推進、client 永遠等不到下一個
       //   turn-start 廣播)。既然玩家正在主動嘗試操作,代表確實卡住 → 立即向房主送
-      //   _client_stuck_resync 求救(房主收到會在 activeChar.acted 時強制 startTurn 推進);
+      //   _client_stuck_resync 求救(房主只重發狀態);
       //   不必苦等 endAction watchdog 的 5 秒。節流 3 秒一次,避免洗版 Firestore。
       try{
         if(a && a.acted && window._wbConnectedClientMode === true){
@@ -4980,7 +4999,11 @@
     window._wbClientOptimistic = true;
 
     // ★ v3.5.1 — 記錄本次樂觀更新的 actor,給 watchdog 在強解時識別
-    window._wbClientOptimisticActor = {
+    const net = window._wbNet;
+    const pending = window._wbClientOptimisticActor = {
+      roomId: net?.getRoomId?.(),
+      version: window._wbClientLastVersion,
+      sending: true,
       pos: a.pos,
       name: a.name,
       type: type,
@@ -4995,62 +5018,21 @@
       }
     }catch(eOp){ console.warn('[WB-Client v6] 樂觀更新失敗', eOp); }
 
-    // ★ v3.5.1 — 同時送 Firestore 給房主(加上重試機制 + 失敗 fallback)
-    //   原問題:_wbNet.sendAction 用 Firestore transaction 寫 worldBossRooms 文件,
-    //          多人同時寫會撞到 failed-precondition (樂觀鎖衝突) → action 永遠送不到房主
-    //          → 房主以為玩家還沒操作 → 全場卡死(包括房主自己畫面)
-    //   修法:① 包成 async 重試,最多 3 次,每次間隔 600ms 後增加(指數退避)
-    //         ② 全部失敗時記在 console,並設旗標讓 watchdog 知道
-    //         ③ 成功時清旗標
-    (async function _sendWithRetry(){
-      const _maxAttempts = 3;
-      let _lastErr = null;
-      for(let _i = 0; _i < _maxAttempts; _i++){
-        try{
-          if(window._wbNet && typeof window._wbNet.sendAction === 'function'){
-            const _result = window._wbNet.sendAction({ type: type });
-            // sendAction 可能回傳 Promise(transaction)或 undefined(同步)
-            if(_result && typeof _result.then === 'function'){
-              await _result;
-            }
-            // 成功 → 標記
-            if(window._wbClientOptimisticActor){
-              window._wbClientOptimisticActor.sentToHost = true;
-            }
-            if(_i > 0){
-              console.info('[WB-Client v6] sendAction 第 ' + (_i+1) + ' 次重試成功');
-            }
-            return;
-          }
-        }catch(eSd){
-          _lastErr = eSd;
-          const _isPrecond = eSd && (eSd.code === 'failed-precondition' ||
-                                     (eSd.message || '').includes('failed-precondition'));
-          console.warn('[WB-Client v6] sendAction 第 ' + (_i+1) + ' 次失敗' +
-            (_isPrecond ? ' (樂觀鎖衝突, 將重試)' : ''), eSd && eSd.message);
-          if(_i < _maxAttempts - 1){
-            // 指數退避:600ms → 1200ms → 2400ms
-            await new Promise(r => setTimeout(r, 600 * Math.pow(2, _i)));
-          }
-        }
-      }
-      // 全部失敗 → 嚴重狀態,通知玩家
-      console.error('[WB-Client v6] sendAction 重試 ' + _maxAttempts + ' 次都失敗,房主端可能不知道此次操作', _lastErr);
+    // 網路層已用同一個行動編號重試三次。再呼叫 sendAction 會產生另一筆行動。
+    (async function sendOnce(){
       try{
-        // 顯示給玩家看的 toast
-        if(typeof window._showSimpleToast === 'function'){
-          window._showSimpleToast('⚠ 操作未成功送到房主,請稍待房主端同步...如果持續卡住請投降重來', 'warn');
-        } else {
-          const _t = document.createElement('div');
-          _t.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:99999;' +
-            'background:rgba(120,80,20,0.96);border:2.5px solid #ffaa44;color:#ffe0aa;' +
-            'font-size:15px;padding:12px 22px;border-radius:10px;max-width:90vw;text-align:center;line-height:1.6;';
-          _t.innerHTML = '⚠ <b>操作未成功送到房主</b><br>' +
-            '<span style="font-size:13px;color:#ffd699;">請稍待房主端同步,如果持續卡住請投降重來</span>';
-          document.body.appendChild(_t);
-          setTimeout(() => { if(_t.parentNode) _t.remove(); }, 8000);
+        const ok = await net.sendAction({ type });
+        // 回覆只屬於發出時的操作，不能標記下一位角色。
+        pending.sentToHost = ok === true;
+      }catch(err){
+        console.warn('[WB-Client] 行動送出例外', err);
+        if(window._wbClientOptimisticActor === pending && window._wbClientMode &&
+           window._wbNet === net && net?.getRoomId?.() === pending.roomId){
+          window._showSimpleToast?.('行動未送出，請等候房主同步', 'warn');
         }
-      }catch(_){}
+      }finally{
+        pending.sending = false;
+      }
     })();
 
     window._wbClientOptimistic = false;
@@ -6009,6 +5991,7 @@
       }
     }catch(_eLv){ console.warn('[WB] 結算後 leaveRoom 例外', _eLv); }
     // ★ v6 Phase 4 — 清理連線模式 / client mode 旗標
+    window._wbResetSyncWait();
     window._wbConnectedHostMode = false;
     window._wbConnectedClientMode = false;
     window._wbClientMode = false;
@@ -6642,6 +6625,7 @@
       st.id = 'lx-wbrj-css';
       st.textContent = (base ? base.textContent.split('#wb-inv-lite-stack').join('#lx-wbrj-stack') : '') +
         '#lx-wbrj-stack{left:50%;right:auto;top:90px;bottom:auto;transform:translateX(-50%);}' +
+        'body:has(#mz-overlay) #lx-wbrj-stack{display:none!important;}' +
         '#lx-wbrj-stack .wbl-card{animation:none;}' +
         '#lx-wbrj-stack .rj-sub{font-size:22px;color:#e8dcff;margin-top:6px;line-height:1.45;}' +
         '@media (max-width:700px){#lx-wbrj-stack{left:50%;right:auto;top:10px;bottom:auto;transform:translateX(-50%);}#lx-wbrj-stack .rj-sub{font-size:13px}}' +
@@ -6663,6 +6647,7 @@
     function _hide(){ const s = document.getElementById('lx-wbrj-stack'); if(s) s.innerHTML = ''; }
     function _blocked(){
       try{
+        if(document.getElementById('mz-overlay')) return true;
         if(window._wbInWorldBossMode || window._wbRejoining) return true;
         if(typeof window._wbInvBattleOnScreen === 'function' && window._wbInvBattleOnScreen()) return true;
         const lob = document.getElementById('wb-lobby-overlay');
@@ -6684,7 +6669,7 @@
     }
     async function _onClick(ev){
       const b = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
-      if(!b || _busy) return;
+      if(!b || _busy || _blocked() || _uid!==window._gUserId) return;
       ev.stopPropagation();
       const act = b.getAttribute('data-act');
       try{ if(typeof playSfx === 'function') playSfx('sfx-sel', 0.5); }catch(_){}
@@ -6693,10 +6678,11 @@
       _busy = true; _render();
       try{
         const chk = await window._fbWbRejoin.check(_info.roomId);
+        if(_blocked() || _uid!==window._gUserId)return;
         if(!chk.ok){
           if(chk.why === 'hostActive'){ _wbGameAlert('這場戰鬥正在你的另一台平板上進行中,請回到那台平板繼續。'); _info = null; _hide(); return; }   /* ★ v5.360.0 */
           if(chk.why === 'err'){ _wbGameAlert('網路不太穩,請稍後再按一次「回到戰鬥」。'); return; }
-          _wbGameAlert(chk.why === 'abandoned' ? '全隊離開太久(超過 30 分鐘),這場龍王戰已經結束了。' : '這場龍王戰已經結束了,沒辦法再回去囉。');
+          _wbGameAlert(chk.why === 'abandoned' ? '全隊都已離開，這場龍王戰已經結束。' : '這場龍王戰已經結束了,沒辦法再回去囉。');
           try{ window._fbWbRejoin.clear(); }catch(_){}
           _info = null; return;
         }
@@ -6705,26 +6691,29 @@
           if(al && getComputedStyle(al).display !== 'none' && typeof window._closeArenaLobby === 'function') window._closeArenaLobby();
         }catch(_){}
         const ok = await _wbEnsureUi();
+        if(_blocked() || _uid!==window._gUserId || !_info)return;
         if(!ok || typeof window._wbUiRejoinBattle !== 'function'){ _wbGameAlert('龍王戰畫面載入失敗,請檢查網路後再試一次。'); return; }
         const rid = _info.roomId;
         _info = null; _hide();
         await window._wbUiRejoinBattle(rid);
       }catch(e){
         console.warn('[WB-Rejoin] 回到戰鬥失敗', e);
+        if(document.getElementById('mz-overlay'))return;
         _wbGameAlert('回到戰鬥沒有成功,請再試一次。');
       }finally{ _busy = false; _render(); }
     }
     async function _check(){
-      if(_checking || !window._gUserId || !window._fbWbRejoin) return;
+      if(_checking || _busy || !window._gUserId || !window._fbWbRejoin) return;
       if(_uid !== window._gUserId){ _uid = window._gUserId; _info = null; _snoozeUntil = 0; }
       if(_blocked()){ _hide(); return; }
       _checking = true;
       try{
         const v = await window._fbWbRejoin.get();
+        if(_blocked() || _uid!==window._gUserId)return;
         if(!v){ _info = null; _hide(); return; }
         try{ if(window._wbNet && window._wbNet.getRoomId && window._wbNet.getRoomId() === v.roomId && window._wbInWorldBossMode){ _info = null; _hide(); return; } }catch(_){}
         const chk = await window._fbWbRejoin.check(v.roomId);
-        if(_uid !== window._gUserId) return;
+        if(_uid !== window._gUserId || _blocked()) return;
         if(!chk.ok){
           if(chk.why !== 'err' && chk.why !== 'hostActive'){ try{ window._fbWbRejoin.clear(); }catch(_){} }   /* ★ v5.360.0 另一台還在跑 ⇒ 指標留著 */
           _info = null; _hide(); return;
@@ -6744,7 +6733,10 @@
       }catch(_){}
     }, 20000);
     // 戰鬥畫面出現/消失時即時收放(不必等 20 秒)
-    setInterval(function(){ try{ if(_info) _render(); }catch(_){} }, 1500);
+    setInterval(function(){ try{
+      if(document.getElementById('mz-overlay')){_info=null;_hide();return}
+      if(_info) _render();
+    }catch(_){} }, 1500);
   })();
 
   // ════════════════════════════════════════════════════════════════
