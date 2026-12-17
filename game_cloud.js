@@ -16339,6 +16339,43 @@
     return _pending;
   };
 
+  // 新版信件必須等本人存檔就緒。分頁讓出、切帳及存檔保護不能靠等候解除。
+  function gmMailBlock(uid){
+    const w=window;
+    if(w._lxpsTabYielded || w._lxpsSwitchDeferUid)
+      return '這個分頁已停用，請在正在玩的分頁打開獎勵信箱。';
+    if(w._lxpsAcctSwitchBlock || w._kickedFromSession || w._authoritativeReloadTriggered || w._lxpsStaleBlocked ||
+       !uid || w._fbAuth?.currentUser?.uid!==uid || w._fbUser?.uid!==uid || w._gUserId!==uid ||
+       [w._lxpsPagePinUid,w._memoryOwnerUid,w._dataReadyForUid,w._lxpsCloudLoadInflight?.uid].some(id=>id && id!==uid))
+      return '無法確認目前帳號，請回首頁重新登入自己的帳號再領取。';
+    return '';
+  }
+  function gmMailReady(uid){
+    return !gmMailBlock(uid) && window._lxpsNvSafe(uid) &&
+      window._dataReadyForUid===uid && window._memoryOwnerUid===uid;
+  }
+  async function waitForGmMail(uid){
+    const blocked=gmMailBlock(uid);
+    if(blocked || gmMailReady(uid))return blocked;
+    let load=window._lxpsCloudLoadInflight?.p;
+    // 只在上次讀檔已結束且完全沒有載入資料時，使用原本的讀檔重試流程。
+    if(!load && window._cloudLoadDone===true && window._progressLoaded===false && window._lxpsLoadInfo?.src==='cloud_fail' &&
+       !window._dataReadyForUid && !window._memoryOwnerUid && !window._lxpsLoadFailedRetrying &&
+       typeof window.gameCloudLoad==='function' && typeof window._lxpsLoadFailedRetry==='function'){
+      load=window._lxpsLoadFailedRetry();
+    }
+    if(load){
+      let timer;
+      try{
+        await Promise.race([load,new Promise(resolve=>{timer=setTimeout(resolve,12000)})]);
+      }catch(_){}finally{clearTimeout(timer)}
+    }
+    if(gmMailReady(uid))return '';
+    return gmMailBlock(uid) || (window._lxpsCloudLoadInflight?.p
+      ? '雲端讀檔尚未完成，請確認網路，等讀檔完成後再領取。'
+      : '存檔未通過確認。請先處理存檔提示，或回首頁重新登入再領取。');
+  }
+
   // 玩家:領取單筆課堂獎勵。transaction 原子認領(免疫存檔復活/跨裝置重複),認領成功才以「伺服器權威 reward」入帳。
   //   回傳 { ok, already, reason, itemsLabel, merit }
   window._fbClaimGmClassReward = async function(rewardId){
@@ -16356,7 +16393,17 @@
     }
     if(_rw.enabled === false) return { ok: false, reason: '這筆獎勵已被老師停用' };
     { const _ex = window._lxpsNvEffExp(_rw); if(_ex && Date.now() > _ex) return { ok: false, reason: '這筆獎勵已過期' }; }
-    if(_rw.nvOnly === true && !window._lxpsNvSafe(_uid)) return { ok: false, reason: '存檔還在讀取中,請等幾秒再按一次領取' };   // ★ 新版專用:存檔載好、確認是本人才發
+    if(_rw.nvOnly === true && !gmMailReady(_uid)){
+      const reason=await waitForGmMail(_uid);
+      if(reason)return {ok:false,reason};
+      // 讀檔期間老師可能撤回或停用這封信。僅等待過的領取需要重讀。
+      try{
+        const fresh=await getDocFromServer(doc(_fbDb,'gmClassRewards',_uid,'items',rewardId));
+        if(!fresh.exists())return {ok:false,reason:'這筆獎勵已被收回'};
+        _rw=fresh.data()||{};
+        if(_rw.enabled===false || _rw.nvOnly!==true)return {ok:false,reason:'獎勵已變更，請重新開啟信箱。'};
+      }catch(_){return {ok:false,reason:'無法重新確認獎勵，請檢查網路再試。'}}
+    }
     const _itemsLabel = Array.isArray(_rw.itemsLabel) ? _rw.itemsLabel : [];
     const _now = Date.now();
     const _claimRef = doc(_fbDb, 'gmClassRewardClaims', _uid + '_' + rewardId);
@@ -16400,10 +16447,17 @@
           if(Array.isArray(_pd._gmcrClaimed)) _cacheBefore = _pd._gmcrClaimed.slice();
         }
         if(_cacheBefore.indexOf(rewardId) >= 0) return { already: true };
+        if(_rw.nvOnly===true){
+          if(!gmMailReady(_uid))return {reason:gmMailBlock(_uid)||'存檔狀態已變更，請重新開啟信箱。'};
+          if(window._LXPS_ASC_BLOCK)return {reason:'請先完成召喚卷確認。'};
+          const ex=window._lxpsNvEffExp(_rw);
+          if(ex && Date.now()>ex)return {reason:'這筆獎勵已過期'};
+        }
         const _markedCache = Array.from(new Set(_cacheBefore.concat([rewardId]))).slice(-300);
         tx.set(_playerRef, { _gmcrClaimed: _markedCache }, { merge: true });
         return { marked: true };
       });
+      if(_mk?.reason)return {ok:false,reason:_mk.reason};
       if(_mk && _mk.already) return { ok: false, already: true, reason: '這筆獎勵已經領過了' };
     }catch(_eMark){
       console.warn('[GM獎勵] 標記 _gmcrClaimed 失敗(尚未發獎·可重試)rid=' + rewardId, _eMark);
@@ -16478,7 +16532,7 @@
       await setDoc(_playerRef, { _gmcrClaimed: _merged, _gmcrClaimLog: _log }, { merge: true });
     }catch(_eWr){ console.warn('[GM獎勵] 寫入已領紀錄失敗(不影響防重複·已標記)', _eWr); }
     // ★ v3.16.97 — 甲:回傳結構化 reward,讓 client 領取後「即時把獎勵套進記憶體背包」(防 autosave 覆蓋丟券)
-    return { ok: true, itemsLabel: _itemsLabel, merit: _rw.merit || '', reward: (_rw.reward && typeof _rw.reward === 'object') ? _rw.reward : {},
+    return { ok: true, claimUid:_uid, itemsLabel: _itemsLabel, merit: _rw.merit || '', reward: (_rw.reward && typeof _rw.reward === 'object') ? _rw.reward : {},
              tkInst: (_gmcrCmp && _gmcrCmp.tkInst) || null };   // ★ v5.689.0
   };
 

@@ -43755,7 +43755,7 @@ async function _gmcrRefreshInbox(btn){
 try{ window._gmcrRefreshInbox = _gmcrRefreshInbox; }catch(_e){}
 
 async function _claimGmClassRewardFromInbox(rid, btn){
-  if(!rid) return;
+  if(!rid || btn?.disabled) return;
   /* ★ v5.204.0 第二道守門：鈕本身已經 disabled，這裡再擋一次（DOM 被改、或重繪前殘留的舊鈕） */
   if(window._LXPS_ASC_BLOCK){
     try{ _showInGameToast('請先完成最上面那張「🎫 召喚卷確認」再領取獎勵', '#ffcc66', 3200); }
@@ -43769,6 +43769,13 @@ async function _claimGmClassRewardFromInbox(rid, btn){
   var r;
   try{ r = await window._fbClaimGmClassReward(rid); }
   catch(e){ r = { ok:false, reason:'領取發生錯誤,請稍後再試' }; }
+  if(r?.ok && r.claimUid && (window._fbAuth?.currentUser?.uid!==r.claimUid ||
+      window._gUserId!==r.claimUid || window._memoryOwnerUid!==r.claimUid ||
+      window._dataReadyForUid!==r.claimUid || !window._lxpsNvSafe(r.claimUid))){
+    if(resEl)resEl.textContent='獎勵已存入原帳號，請用原帳號重新登入查看。';
+    if(btn)btn.textContent='已領取';
+    return;
+  }
   if(r && r.ok){
     try{ if(typeof playSfx==='function') playSfx('sfx-coin',0.9); }catch(_e){}
     var items = (r.itemsLabel || []);

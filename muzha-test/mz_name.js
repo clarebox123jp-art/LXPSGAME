@@ -21,12 +21,14 @@ function session(){
   const host=window.top,uid=host._fbUser?.uid
   if(!uid||host._gUserId!==uid)return null
   const valid=()=>{try{return account()===link&&link.valid()&&host._gUserId===uid&&host._fbUser?.uid===uid}catch(_){return false}}
-  const name=host._playerNickname||''
-  return {valid,host,name:ok(name)?name:''}
+  // 初次載入時主遊戲可能尚未帶入稱呼。不可把隨機組合當成玩家要求改名。
+  const raw=host._playerNickname
+  const name=typeof raw==='string'&&ok(raw)?raw:''
+  return {valid,host,name,keepOnly:!name}
  }catch(_){return null}
 }
 function main(){
- if(account())return session()?.name||''
+ if(account()){const s=session();return s?.name||(s?.keepOnly?ANON:'')}
  try{var b=parent&&parent!==window&&parent._mzBridge;if(b&&b.info){var i=b.info();if(i&&i.login&&ok(i.name))return String(i.name).replace(/\s*#\d+$/,'').trim()}}catch(e){}return ''
 }
 let greeted=false
@@ -56,27 +58,66 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
  +'<div class="rw"><span class="pv" id="mzNmP"></span><button type="button" id="mzNmR">🎲 隨機</button>'+(o.change?'<button type="button" id="mzNmX">取消</button>':'')+'<button type="button" class="go" id="mzNmOk">就叫這個</button></div></div>';
  document.body.appendChild(d);var A=d.querySelector('#mzNmA'),N=d.querySelector('#mzNmN'),P=d.querySelector('#mzNmP');
  const msg=d.querySelector('.tk p')
- if(user)msg.textContent='茶老伯：'+(user.name?'歡迎你，'+user.name+'！':'請挑一個稱呼。')+'改名也會同步到主遊戲。'
- function pv(){const nick=adj[+A.value]+noun[+N.value];P.textContent=user&&enc(nick)===enc(user.name)?user.name:nick}A.onchange=N.onchange=pv;pv();
+ if(user)msg.textContent='茶老伯：'+(user.name?'歡迎你，'+user.name+'！':'可以直接沿用主遊戲稱呼。')+'改名也會同步到主遊戲。'
+ // 主遊戲預設稱呼可能含個資，保留原值但不傳給其他玩家。
+ if(user?.keepOnly){
+  for(const select of [A,N])select.add(new Option('沿用原稱呼','',true,true),0)
+ }
+ function pv(){
+  if(user?.keepOnly&&(!A.value||!N.value)){P.textContent='沿用主遊戲稱呼';return}
+  const nick=adj[+A.value]+noun[+N.value];P.textContent=user&&enc(nick)===enc(user.name)?user.name:nick
+ }
+ A.onchange=N.onchange=function(){
+  if(user?.keepOnly){
+   const other=this===A?N:A
+   if(!this.value)other.value=''
+   else if(!other.value)other.value='0'
+  }
+  pv()
+ };pv();
  ['keydown','keyup','keypress','pointerdown','mousedown','touchstart','click','wheel'].forEach(function(t){d.addEventListener(t,function(e){e.stopPropagation()})});
  d.querySelector('#mzNmR').onclick=function(){A.value=Math.floor(Math.random()*ADJ.length);N.value=Math.floor(Math.random()*NOUN.length);pv()};
  var x=d.querySelector('#mzNmX');if(x)x.onclick=function(){d.remove();if(cb)cb('')};
  const confirm=d.querySelector('#mzNmOk')
+ let press,tapFallback
+ confirm.style.touchAction='manipulation'
+ confirm.onpointerdown=e=>{if(e.isPrimary&&e.button===0)press=e.pointerId}
+ confirm.onpointercancel=()=>{press=null}
+ confirm.onpointerup=e=>{
+  const hit=press===e.pointerId&&document.elementFromPoint(e.clientX,e.clientY)===confirm
+  press=null
+  if(hit){
+   clearTimeout(tapFallback)
+   tapFallback=setTimeout(()=>{if(d.isConnected&&!confirm.disabled)confirm.click()},180)
+  }
+ }
  confirm.onclick=async function(){
-  const a=adj[+A.value],n=noun[+N.value]
-  if(!a||!n||confirm.disabled)return
-  let nm=a+n
+  clearTimeout(tapFallback)
+  if(confirm.disabled||!d.isConnected)return
   if(link!==account()||user&&!user.valid()){msg.textContent='登入已變更，請重新進入茶館。';return}
+  if(user?.keepOnly&&!A.value&&!N.value)return finish(main()||ANON)
+  const a=adj[+A.value],n=noun[+N.value]
+  if(!a||!n){msg.textContent='請重新選擇稱呼。';return}
+  let nm=a+n
   if(user){
-   if(enc(nm)===enc(user.name))nm=user.name
+   const current=main()
+   if(nm===current||user.name&&enc(nm)===enc(user.name))return finish(current||ANON)
    else{
     const disable=flag=>d.querySelectorAll('button,select').forEach(el=>el.disabled=flag)
     disable(true);msg.textContent='正在更新主遊戲暱稱…'
-    let result
-    try{result=await user.host._mzSaveNickname(a,n,user.valid)}catch(_){}
+    let result,timer
+    try{
+     result=await Promise.race([user.host._mzSaveNickname(a,n,user.valid),new Promise(resolve=>{
+      timer=setTimeout(()=>resolve({timeout:true}),12000)
+     })])
+    }catch(_){}finally{clearTimeout(timer)}
     if(!d.isConnected)return
     disable(false)
     if(!user.valid()){msg.textContent='登入已變更，請重新進入茶館。';return}
+    if(result?.timeout){
+     if(user.host._playerNickname===nm)result={name:nm,synced:false}
+     else{msg.textContent='同步等待過久，請再試一次。';return}
+    }
     if(result?.name!==nm){msg.textContent='無法更新，請確認稱號已解鎖，或重新進入茶館。';return}
     window.dispatchEvent(new Event('mzname'))
     if(!result.synced){
@@ -92,7 +133,7 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
   }else if(!set(a,n))return
   finish(nm)
  }
- function finish(nm){greeted=true;d.remove();if(cb)cb(nm)}
+ function finish(nm){if(!d.isConnected)return;greeted=true;d.remove();if(cb)cb(nm)}
 }
 function need(cb){var g=get();if(g){if(cb)cb(g);return}ask(cb)}
 window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){return !!account()},welcome:function(){return !!session()&&!greeted},fixed:function(){return account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
