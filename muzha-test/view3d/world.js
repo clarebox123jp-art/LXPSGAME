@@ -18,7 +18,12 @@ function smooth(a,b,x){const v=clamp((x-a)/(b-a),0,1);return v*v*(3-2*v)}
 // Limit terrain slope in BOTH axes so opposite views cannot fold a painted surface over itself.
 const fields=new Map()
 function relief(id,x,y){
- if(!rooms[id])return 0
+ if(!rooms[id]){
+  if(!id?.startsWith('desert'))return 0
+  const n=+id.slice(6)
+  // 地面以低振幅起伏，邊界和橋接處平順銜接，低角度點選仍可反投影。
+  return n ? Math.sin(Math.PI*x/W)*Math.sin(Math.PI*y/H)*(8*Math.sin(x*.017+n)+6*Math.cos(y*.023+n*2)) : 0
+ }
  const nx=53,ny=45
  let a=fields.get(id)
  if(!a){
@@ -1044,7 +1049,7 @@ function skyLayer(canvas){
   if(canvas.style.backgroundColor!==backing)canvas.style.backgroundColor=backing
   if(layer.hidden)return
   const t=Math.floor(performance.now()*(low?.012:.024))/(low?12:24)
-  const key=[w,h,a,p,night,t,low].join()
+  const key=[w,h,a,p,night,t,low,o.desert].join()
   if(key===last)return
   last=key
   const dpr=Math.min(o.dpr,low?.8:1.35)
@@ -1083,7 +1088,7 @@ function skyLayer(canvas){
    g.fillStyle=c;g.fill();g.restore()
   }
   for(let j=0;j<4;j++){
-   g.fillStyle=(night?['#34436a','#263453','#14233e','#091425']:['#91b4bd','#63929a','#38656a','#173839'])[j]
+   g.fillStyle=(night?['#34436a','#263453','#14233e','#091425']:o.desert?['#f2c685','#db975e','#b26940','#75402e']:['#91b4bd','#63929a','#38656a','#173839'])[j]
    g.beginPath();g.moveTo(0,h)
    for(let i=0;i<=w+4;i+=3){
     const s=(i-pan*(.64+.22*j))/w
@@ -1093,7 +1098,7 @@ function skyLayer(canvas){
    g.lineTo(w,h);g.fill()
   }
   const haze=g.createLinearGradient(0,horizon*.88,0,horizon*2.18)
-  haze.addColorStop(0,'rgba(0,0,0,0)');haze.addColorStop(.38,night?'#091425':'#173839');haze.addColorStop(1,'#000')
+  haze.addColorStop(0,'rgba(0,0,0,0)');haze.addColorStop(.38,night?'#091425':o.desert?'#75402e':'#173839');haze.addColorStop(1,'#000')
   g.fillStyle=haze;g.fillRect(0,0,w,h)
   if(paper)paper.style.filter=night?'brightness(.68) saturate(.8)':'none'
   if(!night)for(let i=0;i<6;i++){
@@ -1249,7 +1254,7 @@ export function create(canvas){
  // 每種背景只取樣一次，草叢以地圖座標固定在草地上。
  const meadows=new Map()
  function meadow(id,im,field){
-  if(!id)return []
+  if(!id||id.startsWith('desert'))return []
   if(meadows.has(id))return meadows.get(id)
   const c=document.createElement('canvas');c.width=85;c.height=72
   const g=c.getContext('2d');g.drawImage(im,0,0,85,72)
@@ -1459,7 +1464,7 @@ export function create(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.5,16000)
  const sky=skyLayer(canvas),renderFocus=softDistance(renderer,scene,camera)
- let soft=0,skyMix=0
+ let soft=0,skyMix=0,sandView=false
  const cache=new Map(),wood=new T.MeshLambertMaterial({color:0x795039}),stone=new T.MeshLambertMaterial({color:0x80786a})
  const sun=new T.DirectionalLight(0xffefcf,1.8);sun.position.set(-150,350,120)
  scene.add(sun,new T.HemisphereLight(0xfff9ea,0x819885,1.9))
@@ -1618,10 +1623,14 @@ export function create(canvas){
   const a=x-cx,b=(y-cy+h*cr)/sr
   return [ox+cos*a-sin*b,oy+sp*(sin*a+cos*b)-cp*(h+extra)]
  }
+ function raisedPoint(x,y,h){
+  const [a,b]=project(x,y)
+  return [a,b-cp*h]
+ }
  function inverse(x,y){
   const u=x/scale-ox,v=y/scale-oy
   let a,b,h=0,extra=0
-  for(let i=0;i<3;i++){
+  for(let i=0;i<(sandView&&sp<.6?9:3);i++){
    const z=(v+cp*(h+extra))/sp
    a=cx+cos*u+sin*z;b=cy+sr*(cos*z-sin*u)-h*cr;h=height(a,b);extra=deckRise(a,b)
   }
@@ -1642,6 +1651,7 @@ export function create(canvas){
  }
  function view(a,p){angle=clamp(a,-Math.PI/4,Math.PI/4);pitch=clamp(p,skyLimit,1.36)}
  function draw(o){
+  sandView=!!o.desert
   wakeUpdate(o)
   if(level!==o.level||quality!==o.low){clear();level=o.level;quality=o.low}
   scale=o.sc;k=scale*o.dpr;wide=o.w/scale;high=o.h/scale
@@ -1652,7 +1662,7 @@ export function create(canvas){
   detail=o.detail||{}
   soft=detail.blur===false?0:smooth(1,2,o.zoom||1)
   sky.paint(o,angle,pitch,skyMix)
-  panorama(angle,skyMix,o.night,cx,cy,soft)
+  panorama(angle,o.desert?0:skyMix,o.night,cx,cy,soft)
   const filter=o.night?'brightness(.69) saturate(.85) hue-rotate(18deg)':'none'
   if(canvas.style.filter!==filter)canvas.style.filter=filter
   cos=Math.cos(angle);sin=Math.sin(angle);sp=Math.sin(pitch);cp=Math.cos(pitch)
@@ -1703,5 +1713,5 @@ export function create(canvas){
   if(occlusionChanged||previous!==key){renderFocus(width,height,soft*(quality?1.8:3.8)*height/o.h,high);previous=key}
   return [cx-mx,cy-my,cx+mx,cy+my]
  }
- return {hideSky(){sky.layer.hidden=true},draw,deckRise,visibleCards,collisionTop,clear,project,inverse,anchor,ground,view,delta,get angle(){return angle},get pitch(){return pitch}}
+ return {hideSky(){sky.layer.hidden=true},draw,deckRise,visibleCards,collisionTop,clear,project,raisedPoint,inverse,anchor,ground,view,delta,get angle(){return angle},get pitch(){return pitch}}
 }

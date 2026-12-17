@@ -1,0 +1,448 @@
+// 幻境地面與立體紙卡分層。碰撞、繪製、腳底排序共用同一地格。
+window.Realms=(()=>{
+ const trees={},layouts={}
+ const data=[
+ ['desert','埃及','海棗','流金沙漠','🌴','#995728','沙丘 綠洲 石碑谷 風蝕道 沙海 驛站'],
+ ['jungle','巴西','吉貝木','熱帶叢林','🌿','#24553a','雨林 樹海 古道 石像林 藤谷 林間潭'],
+ ['cave','越南','榕樹','鐘乳洞遺跡','🪨','#193750','岩窟 暗河 石筍林 地宮 遺跡 石廊'],
+ ['volcano','日本','紅楓','熔岩火山','🍁','#541f28','灰燼谷 黑巖 斷層 熔岩道 玄武岩台 火口'],
+ ['ocean','印尼','紅樹','珊瑚海底','🪸','#156379','海溝 潮汐谷 淺灘 珊瑚礁 藍洞 海床'],
+ ['glacier','挪威','雲杉','雪地冰山','❄️','#457295','冰脊 雪原 冰河 霜谷 冰壁 峰頂'],
+ ['castle','法國','橡樹','歐洲古堡','🏰','#504561','中庭 塔樓 回廊 城牆 花園 鐘樓']]
+// 每條線都是實際場景的路心，座標為畫面寬、高百分比。分號代表岔道。
+ const trails={
+ desert:[
+ '日輪天階|29 94 31 84 72 72 78 65 74 61 25 53 20 49 24 44 73 35 75 31 50 25',
+ '黑貓綠洲|65 96 66 78 36 71 25 56 28 42 47 29 50 18 76 12 91 28 96 54 88 69 66 78;76 12 84 3;53 75 62 52',
+ '赤岩石拱橋|5 92 14 89 20 73 36 59 74 37 85 19 96 15',
+ '沉船斷崖|17 77 43 77 61 65 80 61 65 48 85 36 72 19 91 4',
+ '香料水市|43 97 59 76 56 57 32 43 26 25 33 7;56 57 79 40 88 22 96 16',
+ '聖甲蟲王陵|61 96 66 85 56 80 24 77 21 63 22 47 35 41 59 39 61 22 70 17 86 17',
+ '月白龍骨灣|5 13 24 16 28 24 14 59 20 74 36 83 67 84 81 76 87 66 96 62',
+ '玫瑰空中城|17 76 32 71 50 61 57 49 76 39 87 25 93 12 84 4'],
+ jungle:[
+ '雙神瀑布|8 94 34 74 47 68 54 61 70 56 60 48 72 43 83 33',
+ '翠潭岔口|31 96 36 90 58 85 69 75 68 57 75 44 91 28 94 16 84 4;68 57 43 44',
+ '古榕地宮|75 88 83 79 78 72 60 66 42 68 32 60 36 53 60 46 63 40 56 36 63 29;36 53 29 43 16 40',
+ '大王花溪谷|16 48 22 55 22 70 33 83 52 88 73 83 83 72 86 54 81 28 84 12 93 4',
+ '三島浮橋|5 94 10 85 31 68 46 47 61 40 74 20 90 5',
+ '金字塔層臺|36 95 64 84 55 78 20 69 16 65 25 57 74 45 72 39 24 32 26 27 76 15 50 10',
+ '石面環道|5 73 20 62 10 48 16 29 27 19 34 15;20 62 50 72 80 65 91 51 92 30 76 15 88 4',
+ '探險隊吊橋|7 94 24 69 81 22 95 9;65 35 42 32 30 37'],
+ cave:[
+ '龍宮金廊|5 94 35 81 61 83 78 71 77 45 64 31 36 31 9 37',
+ '暗河棧道|94 5 86 15 96 32 76 47 48 25 39 66 64 64 76 47',
+ '紫晶蛇道|34 95 37 85 22 72 32 62 78 50 81 43 73 39 30 31 27 25 39 21 78 12 81 4',
+ '古鐘靈泉|92 25 77 35 90 53 87 62 60 81 43 84 21 77 8 62 12 45 30 34;60 81 47 62',
+ '深淵礦軌|6 96 30 74 41 56 90 21 96 8',
+ '琥珀鐘乳橋|94 80 62 65 34 51 53 40 28 28 16 25',
+ '夜光菇林|27 96 50 83 49 61 14 38 13 21 4 15;49 61 82 40 91 21',
+ '千層石灰池|44 96 48 90 30 82 31 73 61 60 62 50 18 34 34 20 31 13 6 8'],
+ volcano:[
+ '火鳥祭壇|4 59 16 56 21 36 42 20 65 20 84 36 84 60 68 81 43 83 20 71 16 56;50 82 50 96',
+ '熔岩吊橋|6 91 25 77 83 24 87 13 96 6',
+ '硫黃石階|6 93 26 74 39 56 56 49 69 26 85 15',
+ '灰燼村|14 96 46 74 50 57 18 40 10 23 4 18;50 57 79 38 94 21',
+ '黑曜石裂谷|50 96 70 79 27 53 50 27 37 21 4 5',
+ '紅楓湯谷|4 50 14 53 27 77 44 84 67 82 79 70 80 34 91 27 96 27',
+ '熔爐群島|94 95 65 76 43 70 23 43 70 24',
+ '龍骨火口|24 96 43 85 82 78 75 68 30 57 38 50 80 40 56 32 53 25 88 13 66 4'],
+ ocean:[
+ '海皇三叉戟|50 96 50 60 21 42 14 26 4 21;50 60 80 42 87 23 96 18;29 76 51 83 74 76',
+ '海盜藏寶灣|5 93 24 84 32 66 64 57 67 48 58 39 72 29 88 25 95 7',
+ '紅珊瑚彎道|48 96 58 84 29 68 20 52 23 35 34 27 66 17 84 22 94 5',
+ '巨蚌群島|7 96 27 88 36 76 69 51 48 48 29 32 13 35;69 51 95 38',
+ '海神殿遺跡|35 96 24 82 34 75 78 62 84 54 75 47 27 32 22 26 35 19 68 12 75 4',
+ '海藻森林|39 96 46 86 17 72 8 56 16 32 39 16 61 15 77 21 89 44 94 62 76 75 46 86',
+ '黑煙囪長橋|5 89 24 72 57 49 86 29 96 17',
+ '星砂斷階|5 96 22 76 40 61 60 54 48 42 66 35 70 17 86 9'],
+ glacier:[
+ '極光冰宮|42 96 55 81 48 64 60 46 51 36;48 64 27 49;48 64 77 49',
+ '藍冰瀑布|26 96 32 79 75 68 66 60 47 55 58 47 88 40 82 33 52 23 80 11 84 4',
+ '長船冰灣|53 96 51 89 23 78 7 49 20 24 50 9 72 9 90 33 93 60 77 78 51 89',
+ '松林小屋|6 94 18 77 74 36 91 18 89 5;56 49 44 34 32 35',
+ '冰隙礦橋|9 5 18 14 49 21 64 35 52 42 74 54 88 76 68 90 66 96',
+ '雪原符石陣|47 96 49 70 18 51 11 35 16 18 23 10;49 70 83 46 95 34 80 11',
+ '猛獁遺骸|51 96 57 83 24 72 23 59 41 53 68 56 68 40 83 36 84 28 63 24',
+ '雪國車站|57 96 63 90 30 82 15 67 11 48 23 36 48 27 83 17 94 26 84 43 90 64 63 90'],
+ castle:[
+ '王座長廊|6 95 27 77 44 56 37 37;44 56 86 22 94 6',
+ '玫瑰庭院|96 6 75 26 45 27 69 39 52 56 77 73 90 71 86 94;75 26 91 47 77 73',
+ '大圖書館|35 96 46 68 26 45 8 39;46 68 79 51 84 26 95 20',
+ '彩窗禮拜堂|5 96 32 84 83 67 82 58 66 46 85 29 78 12 96 4',
+ '護城河畔|15 96 29 85 66 77 82 62 88 43 83 33 65 28 37 31 5 48',
+ '古堡高塔|34 6 14 34 24 56 62 35 81 67 60 76 24 56;81 67 96 73',
+ '軍械庫|24 96 9 82 18 69 75 51 81 44 77 39 35 30 50 18 86 8 82 3',
+ '占星塔|56 96 63 82 28 74 14 54 16 37 34 22 50 17;63 82 86 64 91 48 83 30 96 23']
+ }
+
+ // 景物剪影以圖面百分比標記；末端的基準線決定人物站在景物前方或後方。
+ const fronts={
+  desert:[
+   '27 59 33 55 46 53 58 57 68 65 44 70 27 70',
+   '49 47 53 29 60 26 62 17 67 22 71 17 74 34 80 45 74 51 58 54',
+   '23 68 34 56 48 50 53 51 45 56 31 65 21 76',
+   '36 51 46 48 50 43 58 46 53 58 48 65 34 62',
+   '32 29 42 16 54 12 65 16 74 26 68 38 49 43 34 42',
+   '15 64 19 53 25 49 31 54 33 63 27 68 18 70',
+   '16 43 20 36 25 32 30 32 29 39 24 47 18 51',
+   '47 54 50 42 55 40 60 44 61 52 70 55 54 64 42 61'],
+  jungle:[
+   '19 76 28 65 33 65 34 72 46 75 38 84 23 82',
+   '42 60 46 50 58 55 61 63 49 66',
+   '28 80 36 73 48 66 55 70 61 65 72 69 66 84 55 92 31 92',
+   '7 55 14 53 20 59 23 66 20 73 10 69',
+   '39 49 39 42 48 33 57 36 59 48 54 51 46 50',
+   '34 66 43 55 76 51 86 54 89 71 79 74 40 68',
+   '37 42 40 24 48 13 56 12 65 24 66 39 76 46 77 59 58 63 41 56',
+   '23 63 38 51 53 40 55 43 40 55 23 69'],
+  cave:[
+   '10 38 15 28 21 25 28 31 32 38 29 43 19 43',
+   '12 69 21 55 31 54 35 60 44 56 53 65 46 78 22 81',
+   '43 47 51 39 59 42 63 36 68 43 59 51',
+   '38 58 43 38 51 31 63 38 66 48 65 64 41 64',
+   '60 57 70 41 76 51 85 32 89 53 97 73 70 79',
+   '24 72 34 53 39 61 46 53 49 71 56 77 29 84',
+   '17 42 20 28 29 22 40 28 39 38 32 40 35 52',
+   '17 47 30 42 39 37 48 48 43 54 34 58 19 58'],
+  volcano:[
+   '30 50 40 35 48 23 54 21 60 31 70 45 65 62 44 65',
+   '49 67 54 54 63 56 66 68 65 75 46 74',
+   '5 87 8 77 20 69 24 73 19 85',
+   '5 63 11 48 19 46 33 53 36 61 32 67 15 68',
+   '37 74 41 65 45 61 57 66 62 76 34 84',
+   '5 81 13 67 21 72 30 83 20 91 3 90',
+   '52 76 59 60 69 53 79 55 81 72 67 78',
+   '18 59 25 49 30 52 35 62 33 73 19 67'],
+  ocean:[
+   '40 49 43 36 51 34 59 39 55 45 50 50',
+   '34 61 39 50 44 49 53 55 51 63 41 69',
+   '8 37 15 32 20 39 24 49 20 56 10 51',
+   '21 76 24 66 31 62 38 67 41 75 32 79',
+   '8 63 14 48 21 42 27 50 36 58 29 65 16 68',
+   '24 20 31 13 36 17 42 24 39 37 27 34',
+   '27 57 38 50 53 42 55 46 40 55 28 62',
+   '38 66 43 56 48 55 53 62 51 71 37 73'],
+  glacier:[
+   '43 65 47 58 52 54 56 59 59 68 55 74 45 72',
+   '22 48 30 31 41 38 46 48 45 53 32 58',
+   '20 53 25 29 38 19 58 20 66 24 69 54 78 69 69 76 35 71 24 63',
+   '5 43 13 31 22 17 33 32 36 42 26 50',
+   '20 18 25 8 30 15 34 23 33 31 21 33',
+   '21 49 25 36 29 36 34 46 34 54 26 57',
+   '27 34 45 11 54 13 60 27 58 44 48 53 39 48',
+   '31 28 36 18 44 17 53 21 56 27 42 33 35 32'],
+  castle:[
+   '31 71 48 58 62 46 80 35 83 42 64 53 43 71 32 80',
+   '39 32 41 25 46 21 53 24 56 30 51 35 42 36',
+   '39 31 45 18 55 16 68 27 71 41 60 53 45 50',
+   '38 85 49 73 60 72 66 80 61 89 44 93',
+   '6 54 9 42 15 37 21 42 20 53 12 57',
+   '13 53 18 45 25 49 32 56 36 65 21 68 13 65',
+   '24 59 26 40 41 36 57 39 67 45 54 51 32 56',
+   '39 56 45 32 44 18 55 10 61 24 56 44 67 49 58 63 42 63']
+ }
+ function foreground(c,k,m,T,actor){
+  const index=+m.sc.slice(k.length),im=sheets[k]
+  if(!index||!im?.naturalWidth||actor.fly>0||actor.z>14)return
+  const w=13*T,h=11*T,ox=m.rx*w,oy=m.ry*h
+  const x=(actor.x-ox)*100/w,y=(actor.y-oy)*100/h
+  const f=layouts[k][index]
+  if(!f.front){
+   const p=fronts[k][index-1].split(' ').map(Number),path=new Path2D()
+   let left=100,right=0,top=100,base=0
+   for(let j=0;j<p.length;j+=2){
+    const u=p[j],v=p[j+1]
+    path.lineTo(u*w/100,v*h/100)
+    left=Math.min(left,u);right=Math.max(right,u);top=Math.min(top,v);base=Math.max(base,v)
+   }
+   path.closePath();f.front={path,left,right,top,base,T}
+  }
+  const {path,left,right,top,base}=f.front
+  if(x<left-6||x>right+6||y<top||y>base)return
+  for(const [a,b,u,v] of m.links||[]){
+   if(distance(x*.13-.5,y*.11-.5,a,b,u,v)<.64)return
+  }
+  c.save();c.translate(ox,oy);c.clip(path)
+  c.beginPath();c.rect(actor.x-ox-T,actor.y-oy-1.7*T,T*2,1.88*T);c.clip()
+  c.globalAlpha*=.45
+  cell(c,im,index-1,0,0,w+1,h+1);c.restore()
+ }
+ function distance(x,y,a,b,u,v){
+  const dx=u-a,dy=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)))
+  return Math.hypot(x-a-dx*t,y-b-dy*t)
+ }
+ const altars={}
+ function altar(k){
+  if(!altars[k]){
+   for(const key of Object.keys(altars))delete altars[key]
+   const im=altars[k]=new Image()
+   im.src='../muzha-test/img/altar_'+k+'.png'
+  }
+  return altars[k]
+ }
+ // 進出格子仍須通過原有門鎖檢查，額外限制腳底不可踏出棧橋兩側。
+ function bridgeBlocked(k,m,x,y,T){
+  if(!m?.links?.length||!m.sc)return false
+  const a=x/T-m.rx*13-.5,b=(y-4)/T-m.ry*11-.5
+  const sc=layouts[k][+m.sc.slice(k.length)]
+  if(!sc||/[.s~]/.test(sc.m[Math.round(b)]?.[Math.round(a)])&&a>.5&&a<11.5&&b>.5&&b<9.5)return false
+  return !m.links.some(([p,q,r,s])=>distance(a,b,p,q,r,s)<.48)
+ }
+ const sheets={}
+ function load(k){
+  if(!sheets[k]){
+   if(Object.keys(sheets).length>=3)delete sheets[Object.keys(sheets)[0]]
+   const im=new Image()
+   im.src='../muzha-test/img/realm_'+k+'.png'
+   sheets[k]=im
+  }
+  return sheets[k]
+ }
+ const ports=[[6,0],[12,5],[6,10],[0,5]]
+ // 平岸可下水區 [起點格 x,y,橫列]。保留原路與接橋候選，橋面由 join 覆寫為乾地。
+ const pools={
+  desert2:[[2,3,'s'],[1,4,'~s'],[1,5,'s'],[1,6,'s']],
+  desert7:[[4,4,'ss'],[3,5,'s~~s'],[3,6,'s~~s'],[4,7,'sss']],
+  jungle2:[[2,6,'ss~~ss'],[3,7,'s~~ss']],
+  jungle4:[[7,4,'sss'],[6,5,'s~~s'],[5,6,'s~~~s'],[5,7,'ss~~s'],[6,8,'ss']],
+  jungle7:[[5,9,'ss~ss']],
+  cave1:[[3,6,'ss'],[2,7,'s~~ss']],
+  cave8:[[7,8,'ss~ss'],[7,9,'s~~s']],
+  volcano6:[[5,4,'ss'],[4,5,'s~~s'],[4,6,'s~~ss'],[5,7,'sss']],
+  ocean3:[[4,4,'sss'],[4,5,'s~~s'],[4,6,'s~~s'],[6,7,'ss']],
+  glacier8:[[5,5,'sss'],[4,6,'s~~ss'],[4,7,'s~~~s'],[6,8,'ss']],
+  castle5:[[6,5,'sss'],[5,6,'s~~s'],[4,7,'s~~s']]
+ }
+ function mapRoom(k,i,text){
+  const [n,route]=text.split('|')
+  const points=[]
+  for(const line of route.split(';')){
+   const a=line.split(' ').map(Number)
+   for(let p=2;p<a.length;p+=2)for(let j=0;j<=60;j++){
+    const f=j/60
+    points.push([(a[p-2]*(1-f)+a[p]*f)*.13-.5,(a[p-1]*(1-f)+a[p+1]*f)*.11-.5])
+   }
+  }
+  const cells=[]
+  const m=Array.from({length:11},(_,y)=>Array.from({length:13},(_,x)=>{
+   if(!x||!y||x===12||y===10)return ports.some(([a,b])=>x===a&&y===b)?'.':'#'
+   if(i===0?Math.hypot((x-6)/5.65,(y-5)/4.75)<=1:points.some(([a,b])=>(a-x)**2+(b-y)**2<=.99)){
+    cells.push([x,y]);return '.'
+   }
+   return '#'
+  }).join(''))
+  for(const [x,y,row] of pools[k+i]||[]){
+   for(let j=0;j<row.length;j++){
+    const u=x+j
+    if(m[y][u]==='#')m[y]=m[y].slice(0,u)+row[j]+m[y].slice(u+1)
+   }
+  }
+  return {id:k+i,n:trees[k].zone+' · '+n,ex:'NESW',m,cells,i}
+ }
+ data.forEach(([k,country,n,zone,e,color],id)=>{
+  trees[k]={id,country,n,zone,e,color,d:zone+'的幻境之樹',sc:null}
+  layouts[k]=['守護者祭壇|50 50',...trails[k]].map((s,i)=>mapRoom(k,i,s))
+ })
+ function nearest(sc,x,y){
+  let best=Infinity,result
+  for(const [u,v] of sc.cells){
+   const d=(x-u)**2+(y-v)**2
+   if(d<best){best=d;result=[u,v]}
+  }
+  return result
+ }
+ // 接到圖中最近的路段，只為實際開啟的門架設棧橋。
+ function join(m,sc,set){
+  m.links=[]
+  ports.forEach(([x,y],d)=>{
+   if(!m.o[d])return
+   // 入口先直進一格，轉向後將整段橋面依角色腳底寬度打通。
+   const a=Math.max(1,Math.min(11,x)),b=Math.max(1,Math.min(9,y))
+   const [u,v]=nearest(sc,a,b)
+   set(x,y);set(a,b)
+   m.links.push([x,y,a,b])
+   if(u===a&&v===b)return
+   for(let j=0;j<=100;j++){
+    const px=a+(u-a)*j/100,py=b+(v-b)*j/100
+    for(const dx of [-.34,.34])for(const dy of [-.34,.34])set(Math.round(px+dx),Math.round(py+dy))
+   }
+   m.links.push([a,b,u,v])
+  })
+ }
+const atlas=new Image(),props=new Image()
+ atlas.src='../muzha-test/img/realm_ground.png';props.src='../muzha-test/img/realm_props.png'
+ const ready=Promise.all([atlas.decode(),props.decode()])
+ function cell(c,im,id,x,y,w,h){
+  const a=im.naturalWidth/4,b=im.naturalHeight/(im===props?4:2),pad=im===props?2:6
+  if(a)c.drawImage(im,id%4*a+pad,(id>>2)*b+pad,a-2*pad,b-2*pad,x,y,w,h)
+ }
+ function preview(k){
+  const t=trees[k],scene=document.querySelector('#scn')
+  if(!scene||!t)return
+  scene.dataset.realm=k
+  const picture=load(k);Promise.all([ready,picture.decode()]).then(()=>{
+   if(!scene.isConnected||scene.dataset.realm!==k)return
+   const cv=document.createElement('canvas'),c=cv.getContext('2d')
+   cv.width=320;cv.height=320;cell(c,props,t.id,0,0,320,320)
+   scene.querySelector('.tree').src=cv.toDataURL()
+   cv.width=840;cv.height=340;cell(c,picture,1,0,0,840,340)
+   scene.querySelector('.bg').src=cv.toDataURL()
+  })
+ }
+ // 沙漠棧橋用半透明接觸陰影、風化木紋與編繩護欄。材質只烘焙一次。
+ const timbers=new Map()
+ function desertDeck(c,T,link){
+  const [x,y,u,v]=link,len=Math.hypot(u-x,v-y)*T,key=T+':'+len.toFixed(2)
+  let image=timbers.get(key)
+  if(!image){
+   image=document.createElement('canvas')
+   const g=image.getContext('2d'),n=Math.ceil((len/T+.68)*4),w=(len+T*.68)/n
+   image.width=Math.ceil((len+T)*2);image.height=Math.ceil(T*2.4)
+   g.scale(2,2);g.translate(T*.5,T*.6)
+   g.fillStyle='#37180883';g.fillRect(-T*.47,-T*.43,len+T*.66,T*.94)
+   for(let j=0;j<n;j++){
+    const a=j*w-T*.5,r=T*(.437+.018*Math.cos(j*17))
+    const wood=g.createLinearGradient(a,-r,a,r)
+    wood.addColorStop(0,'#9d5d36');wood.addColorStop(.19,'#dc9d65')
+    wood.addColorStop(.57,['#f9d399','#edb57e','#f5bf84'][j%3]);wood.addColorStop(1,'#a56136')
+    g.fillStyle=wood;g.fillRect(a,-r,w-.55,r*2)
+    g.fillStyle='#ffe4b3c0';g.fillRect(a,-r,.85,r*2)
+    for(let i=0;i<4;i++){
+     const p=a+w*(.16+i*.2),q=r*Math.sin(i*3+j*9)*.7
+     g.strokeStyle=i%2?'#633c2440':'#fff1c371';g.lineWidth=.45;g.beginPath()
+     g.moveTo(p,q-r*.25);g.quadraticCurveTo(p+.8,q,p-.3,q+r*.22);g.stroke()
+    }
+   }
+   for(const side of [-1,1]){
+    const y=side*T*.395
+    g.fillStyle='#623722';g.fillRect(-T*.5,y-1.8,len+T*.6,3.5)
+    g.fillStyle='#db9d57';g.fillRect(-T*.5,y-1.6,len+T*.6,1)
+    const count=Math.max(1,Math.round(len/T))
+    for(let j=0;j<=count;j++){
+     const x=len*j/count
+     for(const [r,col,dy] of [[3.65,'#593017',1],[3.25,'#bf7841',0],[2.35,'#f7d68d',-.9],[1.2,'#b6753c',-.9]]){
+      g.fillStyle=col;g.beginPath();g.arc(x,y+dy,r,0,Math.PI*2);g.fill()
+     }
+    }
+   }
+   if(timbers.size>=24)timbers.delete(timbers.keys().next().value)
+   timbers.set(key,image)
+  }
+  c.save();c.translate((x+.5)*T,(y+.5)*T);c.rotate(Math.atan2(v-y,u-x))
+  c.drawImage(image,-T*.5,-T*.6,image.width*.5,image.height*.5);c.restore()
+ }
+ function deck(c,T,[x,y,u,v]){
+  const len=Math.hypot(u-x,v-y)*T
+  c.save();c.translate((x+.5)*T,(y+.5)*T);c.rotate(Math.atan2(v-y,u-x))
+  c.fillStyle='#361f1ad6';c.fillRect(-T*.51,-T*.47,len+T*.72,T*.94)
+  for(let a=-T*.5,j=0;a<len+5;a+=T*.23,j++){
+   c.fillStyle=['#b77942','#d09353','#be8546'][j%3]
+   c.fillRect(a,-T*.45,T*.21,T*.9)
+   c.fillStyle='#ffdb93';c.fillRect(a,-T*.45,1.8,T*.9)
+   c.fillStyle='#623719'
+   for(let b of [-.36,.36])c.fillRect(a+3,T*b,3,3)
+  }
+  c.restore()
+ }
+ function render(c,k,l,{T,CW,CH,WW,WH,W,S,D},x0,y0,x1,y1){
+  const t=trees[k],w=CW*T,h=CH*T,im=load(k)
+  for(let j=Math.floor(y0/CH);j<=Math.floor(y1/CH);j++)for(let i=Math.floor(x0/CW);i<=Math.floor(x1/CW);i++){
+   const m=l.rooms[j*(WW/CW)+i]
+   if(!m||m.rx!==i||!m.sc)continue
+   const index=Number(m.sc.slice(k.length))
+   c.save();c.translate(i*w,j*h)
+   c.fillStyle=t.color;c.fillRect(0,0,w+1,h+1)
+   if(index&&im.naturalWidth)cell(c,im,index-1,0,0,w+1,h+1)
+   else if(index===0&&altar(k).naturalWidth)cell(c,altar(k),0,0,0,w+1,h+1)
+   else cell(c,atlas,t.id,0,0,w+1,h+1)
+   for(const dim of [0,1]){
+    const grad=c.createLinearGradient(0,0,dim?0:w,dim?h:0)
+    for(const a of [0,.075,.925,1])grad.addColorStop(a,a===0||a===1?'#0b0a1aca':'#0b0a1a00')
+    c.fillStyle=grad;c.fillRect(0,0,w,h)
+   }
+   for(const link of m.links||[])(k==='desert'?desertDeck:deck)(c,T,link)
+   c.restore()
+  }
+ }
+ function push(list,c,k,l,{T,WW,WH,W},x0,y0,x1,y1,hero){
+  for(const obj of list){
+   if(!obj.actor)continue
+   const m=l.rooms[Math.floor(obj.y/(11*T))*(WW/13)+Math.floor(obj.x/(13*T))]
+   if(!m?.sc||m===l.boss)continue
+   const draw=obj.f
+   obj.f=()=>{draw();foreground(c,k,m,T,obj.main?hero:obj)}
+  }
+  const m=l.boss
+  if(!m||altar(k).naturalWidth)return
+  for(const x of [2,10])for(const y of [1,9]){
+   const a=(m.rx*13+x+.5)*T,b=(m.ry*11+y+.85)*T,size=T*2.45
+   list.push({x:a,y:b,f:()=>{
+    c.save()
+    if(hero.y<b&&hero.y>b-size&&Math.abs(hero.x-a)<size*.38)c.globalAlpha=.42
+    cell(c,props,trees[k].id+(y===1?8:0),a-size/2,b-size*.94,size,size)
+    c.restore()
+   }})
+  }
+ }
+ // 椰棗與方尖碑只放在實際不可通行的格子，和角色共用投影後的腳底深度。
+ const sites=[
+  [[2.3,1.8,2],[10.7,1.8,2]], // 祭壇兩側石台
+  [], // 日輪天階的兩側是立壁及瀑布
+  [[9.04,6.94,1]], // 黑貓神像右下草岸
+  [[2.03,6.65,1]], // 赤岩拱橋西岸小片岩地
+  [[5.23,2.56,2]], // 沉船與祭壇間的沙丘
+  [[6.45,3.35,1]], // 市集中央岩頂
+  [[6.62,6.84,2]], // 王陵藍磚平台
+  [], // 龍骨灣不插沙漠植栽
+  [] // 空中城的崖壁只保留原畫
+ ]
+ function sand3(list,c,l,{T,WW,W},x0,y0,x1,y1,hero,view,detail){
+  const feet=detail?.fade===false?null:view.project(hero.x,hero.y)
+  for(let j=Math.floor(y0/11);j<=Math.floor(y1/11);j++)for(let i=Math.floor(x0/13);i<=Math.floor(x1/13);i++){
+   const m=l.rooms[j*(WW/13)+i]
+   if(!m?.sc?.startsWith('desert')||m.rx!==i||m.ry!==j)continue
+   const arr=sites[+m.sc.slice(6)]
+   if(!arr)continue
+   for(const [sx,sy,kind] of arr){
+    const a=i*13+Math.floor(sx),b=j*11+Math.floor(sy)
+    if(l.t[b*WW+a]!==W)continue
+    const x=(i*13+sx)*T,y=(j*11+sy)*T,h=T*(kind===1?1.42:1.28)
+    list.push({x,y,f:()=>{
+     const [u,v]=view.project(x,y)
+     c.save()
+     const shadow=c.createRadialGradient(0,0,0,0,0,T*.48)
+     shadow.addColorStop(0,'rgba(64,31,14,.57)');shadow.addColorStop(1,'rgba(64,31,14,0)')
+     c.save();c.translate(x,y);c.scale(1,.37);c.fillStyle=shadow;c.fillRect(-T/2,-T/2,T,T);c.restore()
+     if(feet&&Math.abs(feet[0]-u)<(kind===1?h*.48:T*.51)&&feet[1]<=v&&feet[1]>v-h-40)c.globalAlpha*=.32
+     if(kind===1){if(props.naturalWidth)cell(c,props,0,x-h/2,y-.95*h,h,h)}
+     else{
+      // 方尖碑收尖、石座與鍍金頂。每個頂點由世界座標投影，鏡頭旋轉可看見兩側。
+      const ring=(r,t)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([dx,dy])=>{
+       const [px,py]=view.raisedPoint(x+dx*r,y+dy*r*.71,t)
+       return [x+px-u,y+py-v]
+      })
+      function face(p,color){
+       c.fillStyle=color;c.beginPath();for(const q of p)c.lineTo(...q)
+       c.closePath();c.fill();c.strokeStyle='rgba(78,38,15,.36)';c.lineWidth=.75;c.stroke()
+      }
+      function step(bottom,top,r1,r2,lit,shade){
+       const low=ring(T*r1,h*bottom),high=ring(T*r2,h*top)
+       const side=view.angle>0?1:3
+       face([low[side],low[(side+1)%4],high[(side+1)%4],high[side]],shade)
+       face([low[2],low[3],high[3],high[2]],lit)
+       if(r2)face(high,'#ffe09b')
+      }
+      step(0,.09,.39,.38,'#c9905d','#87502e')
+      step(.09,.16,.33,.29,'#edbb73','#a46740')
+      step(.16,.77,.22,.15,'#d9a466','#965734')
+      step(.77,.82,.18,.18,'#33797b','#194451')
+      step(.82,1,.18,0,'#ffdf68','#ce7f23')
+     }
+     c.restore()
+    }})
+   }
+  }
+ }
+ return {trees,layouts,load,altar,sand3,foreground,bridgeBlocked,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+})()

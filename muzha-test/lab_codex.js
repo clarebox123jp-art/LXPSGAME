@@ -116,7 +116,8 @@ var NM=null;function picOf(k){if(!NM){NM={};var L=window.MZ_READY_LIST||{};for(v
 function inRun(){try{return !!(A.S0&&A.S0.team&&!A.S0.dead&&!A.S0.won)}catch(e){return false}}
 function teamIdx(k){try{if(inRun())return A.S0.team.findIndex(function(t){return t.k===k})}catch(e){}return -1}
 function match(k){if(filt==='all')return true;if(CLS[filt])return HD[k].cls===filt;return (HROLE[k]||[]).indexOf(filt)>=0}
-function list(){var a=HKEYS.filter(function(k){try{return canUse(k)&&match(k)}catch(e){return false}});
+var lesson=null;
+function list(){if(lesson)return [lesson.k];var a=HKEYS.filter(function(k){try{return canUse(k)&&match(k)}catch(e){return false}});
   /* 排序：隊伍裡的排最前面，其他照迷宮原本的順序 */
   var tm=inRun()?A.S0.team.map(function(t){return t.k}):A.teamK.slice();
   return tm.filter(function(k){return a.indexOf(k)>=0}).concat(a.filter(function(k){return tm.indexOf(k)<0}))}
@@ -205,7 +206,9 @@ function skHtml(k){var d=HD[k],h='',P=null;try{if(window.__mzGear&&window.__mzGe
   var gx='';try{if(window.__mzGear&&!P)gx=window.__mzGear.skExtra(k)}catch(e){}
   return gx+'<div class="sk">'+h+'</div>'}
 
-function stHtml(k){var xp='';try{xp=mzXpHtml({k:k})}catch(e){}
+function stHtml(k){
+  if(lesson)return '<div class="stw"><div class="rad" style="color:#362857;font-size:21px;text-align:center;line-height:1.55"><img src="../muzha-test/img/angel_joy_m.webp" alt="" width="88"><div>'+lesson.hint()+'</div></div><div class="atp">'+fmAtHtml(k,true,2,lesson)+'</div></div>';
+  var xp='';try{xp=mzXpHtml({k:k})}catch(e){}
   var r4='',pre=null;try{if(A.fmAdd&&A.fmAdd.k===k)pre=A.fmAdd;if(window.__mzGear&&window.__mzGear.radarHtml)r4=window.__mzGear.radarHtml(k,pre)}catch(e){}
   return '<div class="stw"><div class="rad">'+(r4?r4+window.__mzGear.radarNote():radar(k)+'<small>跟全部英雄裡最高的比<br>越外面越強</small>')+'</div><div class="atp'+(inRun()?'':' g')+'">'+(xp?'<div class="xp">'+xp+'</div>':'')+fmAtHtml(k,true,inRun()?(atOpen(k)?2:1):0)+'</div></div>'}
 
@@ -216,7 +219,7 @@ function eqPane(k){var i=teamIdx(k);
 
 function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()}if(L.indexOf(cur)<0)cur=L[0];
   var k=cur,d=HD[k],th=TH[d.cls]||TH.m,st=el.firstChild,i=L.indexOf(k),lv=mzHLv(k),ti=teamIdx(k),run=inRun(),inT=run?ti>=0:A.teamK.indexOf(k)>=0,roles=[d.cls].concat(HROLE[k]||[]),fr=0;
-  try{fr=ptsFree(k)}catch(e){}
+  if(lesson){fr=lesson.left;lv=lesson.L}else try{fr=ptsFree(k)}catch(e){}
   ['c','a','t','b','b1','b2'].forEach(function(x){st.style.setProperty('--'+x,th[x])});
   var pos='',pic='';try{pos=heroPos(k)}catch(e){}try{pic=picOf(k)}catch(e){}   /* 免登入模式有些英雄沒有立繪檔 ⇒ 卡片改放大的走路小人 */
   var nm=esc(d.n),nc=d.n.length>9?' xl':d.n.length>6?' lg':'',bagN=0;
@@ -261,6 +264,13 @@ function fitSkills(){
  })
 }
 function bind(k,ti){var st=el.firstChild;
+  if(lesson){
+    st.querySelectorAll('.flt,.cnt,.nav,.act').forEach(b=>b.style.display='none');
+    st.querySelectorAll('.tabs button').forEach(b=>b.disabled=true);
+    st.querySelector('.bk').onclick=close;
+    lesson.bind(st,()=>draw(0),close);
+    return
+  }
   st.querySelectorAll('[data-area]').forEach(b=>b.onclick=e=>{e.stopPropagation();showArea(k,b)})
   st.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-a');
     if(a==='x')return close();if(a==='p')return go(-1);if(a==='n')return go(1);
@@ -285,15 +295,18 @@ function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.l
 
 var warehouseBack=null;
 function open(k,src,back){
+  if(lesson&&src!=='lesson')return;
   warehouseBack=(src==='warehouse'||src==='preset')?back:null;
-  from=src||'';filt='all';tab='sk';try{A.TI_SL=null}catch(e){}
+  from=src||'';filt='all';tab=lesson?'st':'sk';try{A.TI_SL=null}catch(e){}
   cur=(k&&HD[k])?k:(inRun()?A.S0.team[A.S0.ai||0].k:(A.leader||A.teamK[0]||HKEYS[0]));
   if(!el){el=D.createElement('div');el.id='lxdex';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);
     var sx=null;el.addEventListener('pointerdown',function(e){sx=(e.target.closest&&e.target.closest('button,.pane'))?null:e.clientX});
     el.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>60)go(dx<0?1:-1)})}
   el.style.display='block';try{wasPaused=A.paused;A.paused=true}catch(e){}fit();draw(0)}
 
-function close(){if(!el)return;$('lxArea')?.remove();el.style.display='none';clearInterval(rowT);try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
+function close(){if(!el)return;$('lxArea')?.remove();el.style.display='none';clearInterval(rowT);
+  if(lesson){lesson=null;from='';A.paused=wasPaused;el.firstChild.innerHTML='';return}
+  try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
   try{ /* 回到原本的畫面，並讓它照最新的隊伍／配點／裝備重畫 */
     if(from==='warehouse'||from==='preset'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
     else if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
@@ -316,6 +329,13 @@ function hook(){try{
 new MutationObserver(hook).observe(D.body,{childList:true,subtree:true});hook();
 
 window.__mzDexOpen=open;
+window.__mzDexLesson=function(p){
+  if(isOpen())return true;
+  const prev=A.paused;
+  lesson=p;
+  try{open(p.k,'lesson');return true}
+  catch(e){console.warn('配點教學改用備援面板',e);if(el)close();lesson=null;A.paused=prev;return false}
+};
 /* 從試玩版首頁按「英雄圖鑑」進來：迷宮載入好就直接打開 */
 if(window.__mzDexAuto){var n=0,t=setInterval(function(){var l=$('load');if((!l||l.style.display==='none')||++n>80){clearInterval(t);open(null,$('tF')?'title':'')}},250)}
 })();
