@@ -1865,9 +1865,29 @@
   try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden) _lgLeaseBeat(); }); }catch(_){}
   window._lxpsLeaseBeat = _lgLeaseBeat;
   // 別的分頁「正在」用這個帳號玩(30 秒內有報到)
+  // 滑掉 App 不一定有離頁事件。僅在本次開機忽略探詢過且沒有更新的那一筆報到。
+  let _lgSilentLease = null;
+  const _lgSameLease = (a,b) => !!(a && b && a.tab === b.tab && a.uid === b.uid && a.at === b.at && a.hb === b.hb);
   window._lxpsOtherTabLive = function(uid){
     const l = _lgLeaseRead();
+    if(_lgSameLease(l, _lgSilentLease)) return false;
     return !!(l && l.tab && l.tab !== _lgTabId && (!uid || l.uid === uid) && (Date.now() - (+l.hb || 0)) < 30000);
+  };
+  window._lxpsProbeRestoredTab = async function(uid, recentSignIn){
+    const guard = window._lxpsMediaGuard;
+    const suspect = !!recentSignIn || window._lxpsOtherTabLive(uid);
+    if(!suspect || !guard || typeof guard.probe !== 'function') return suspect;
+    const before = _lgLeaseRead();
+    const signIn = function(){ try{ return localStorage.getItem('lxps_xtab_signin'); }catch(_){ return null; } };
+    const marker = signIn();
+    try{
+      if(await guard.probe(uid, 1800) !== false) return true;
+      const now = _lgLeaseRead();
+      const next = signIn();
+      if(next && next !== marker && (_lgJson(next) || {}).uid === uid) return true;
+      if(_lgSameLease(before, now) && now.uid === uid && now.tab !== _lgTabId) _lgSilentLease = now;
+      return window._lxpsOtherTabLive(uid);
+    }catch(_){ return true; }
   };
   const _lgLeaseRelease = function(){
     try{ const l = _lgLeaseRead(); if(l && l.tab === _lgTabId) localStorage.removeItem(_LG_LEASE_KEY); }catch(_){}
@@ -2586,6 +2606,8 @@
     if(window._lxpsGmToolTab && window._lxpsGmToolTab()) return;   // ★ v5.600.0 GM 查詢分頁沒有登入權可被踢
 
     const _installedAt = Date.now();
+    const watchUid = window._gUserId, watchSid = window._mySessionId;
+    const watchCurrent = () => watchUid === window._gUserId && watchSid === window._mySessionId;
     const GRACE_MS = 4000;  // session 建立寫入傳播緩衝，避免剛登入/剛取回就誤判被踢
 
     // 被踢處理(原 _checkHeartbeat 'kicked' 分支，集中一處)
@@ -2695,6 +2717,7 @@
     //   (2) hasPendingWrites=true 的快照(本機尚有未送達寫入的 latency-compensated 視圖)
     //       → 不判,等 server 確認快照。
     const _checkSnapData = function(d, withinGrace, hasPendingWrites){
+      if(!watchCurrent()) return;
       if(window._kickedFromSession) return;
       if(!d) return;
       if(hasPendingWrites === true) return;                 // ★ v3.14.4 (2)
@@ -2750,6 +2773,8 @@
       // 只有「別的裝置帶真實 session 上線」才算被踢；activeSession 為空不踢(避免誤殺)
       if(d.activeSession && d.activeSession !== window._mySessionId){
         if(withinGrace) return;  // 緩衝期內先忽略(claim 寫入可能還沒到)
+        // 同機重開的新頁已取得登入權，舊頁只交接，不可用登入保障反搶。
+        if(window._lxpsSessionIsLocal(d.activeSession, watchUid)) return _onKicked(d.activeSession);
         /* ★★ v5.506.0 登入守護 — 不是真的被踢:對方是「被動還原」(別台平板的舊分頁自己重新載入、更新重整、信任裝置自動登入,
            沒有人親自登入),而本台還在成功登入後的 30 分鐘保障期 ⇒ 把登入權拿回來,不登出。
            (新版的被動還原看到本台還在線就不會搶,這裡是保險,也擋還沒更新到新版的裝置之外的意外。)
@@ -2776,12 +2801,15 @@
     try{
       window._sessionListenerUnsub = onSnapshot(
         doc(_fbDb, 'players', window._gUserId),
+        { includeMetadataChanges: true },
         function(snap){
           if(!snap || !snap.exists()) return;  // 文件暫時讀不到 → 不誤判
+          if(snap.metadata && snap.metadata.fromCache) return; // 重開後先收到的舊登入權不能用來踢人
           const _hpw = !!(snap.metadata && snap.metadata.hasPendingWrites);
           _checkSnapData(snap.data() || {}, (Date.now() - _installedAt) < GRACE_MS, _hpw);
         },
         function(err){
+          if(!watchCurrent()) return;
           console.warn('[SessionWatcher] onSnapshot error,8 秒後自動重裝', err);
           try{ if(window._sessionListenerUnsub){ window._sessionListenerUnsub(); } }catch(_){}
           window._sessionListenerUnsub = null;
@@ -2817,7 +2845,8 @@
       }
       try{
         getDoc(doc(_fbDb, 'players', window._gUserId)).then(function(snap){
-          if(snap && snap.exists()) _checkSnapData(snap.data() || {}, false, false);
+          if(snap && snap.exists() && !(snap.metadata && snap.metadata.fromCache))
+            _checkSnapData(snap.data() || {}, false, !!(snap.metadata && snap.metadata.hasPendingWrites));
         }).catch(function(){});
       }catch(_){}
     };
@@ -3589,7 +3618,7 @@
     // 看目前登入權在誰手上
     var _holder = null, _holderKind = '';
     try{
-      var _snap = await getDoc(doc(_fbDb, 'players', window._gUserId));
+      var _snap = await getDocFromServer(doc(_fbDb, 'players', window._gUserId));
       if(_snap && _snap.exists()){ _holder = (_snap.data() || {}).activeSession || null; _holderKind = (_snap.data() || {}).sessionKind || ''; }
     }catch(_eH){}
     /* ★ v5.506.0 登入守護 — 兩種情況不算「別台持有登入」:
@@ -3599,7 +3628,7 @@
     try{
       if(_holder && _holder !== window._mySessionId){
         if(window._sessionClaimConfirmed !== true){ _holder = null; }
-        else if(_holderKind === 'passive' && window._lxpsShieldActive && window._lxpsShieldActive(window._gUserId)){
+        else if(_holderKind === 'passive' && !window._lxpsSessionIsLocal(_holder, window._gUserId) && window._lxpsShieldActive && window._lxpsShieldActive(window._gUserId)){
           try{ window._fbCreateSession(window._gUserId, window._mySessionId, { kind: 'active', loginAt: (window._lxpsActiveLoginAt && window._lxpsActiveLoginAt(window._gUserId)) || Date.now() }); }catch(_){}
           _holder = null;
         }
@@ -28575,15 +28604,10 @@
                新版:本頁剛開機還原的登入 ⇒ 先用 _lxpsMediaGuard.probe 問 1.5 秒「還有沒有活著的分頁在玩這個帳號」,沒人回應就照一般流程(不擋)。
                本頁開著時才冒出來的登入(= 另一個分頁剛按登入)維持原判斷(那個分頁可能還在載入、還答不出來,不能把它登出)。
                擋下時畫面改成「▶ 在這裡繼續玩」:叫另一個分頁讓出(停聲音、停存檔、顯示已停止)後重新整理本頁。 */
-            if(_xtHit && window._lxpsRestoredAuthUser && user === window._lxpsRestoredAuthUser && window._lxpsMediaGuard && typeof window._lxpsMediaGuard.probe === 'function'){
-              try{
-                _xtHit = await window._lxpsMediaGuard.probe(user.uid, 1500);
-                if(!_xtHit) _fbDiag('onAuth:2 分鐘內有登入記號,但沒有活著的分頁回應(已結束/已關閉)→ 照一般流程', 'info');
-              }catch(_ePr){}
-            }
-            /* ★ v5.506.0 登入守護 — 不只看「2 分鐘內」:另一個分頁此刻正在用這個帳號玩(分頁租約 30 秒內有報到)⇒ 一樣不登出。
-               舊版超過 2 分鐘就照樣把帳號登出,而登出是整個瀏覽器共用的 ⇒ 正在玩的那個分頁跟著被登出。 */
-            try{ if(!_xtHit && typeof window._lxpsOtherTabLive === 'function' && window._lxpsOtherTabLive(user.uid)) _xtHit = true; }catch(_eLs){}
+            if(user === window._lxpsRestoredAuthUser){
+              _xtHit = await window._lxpsProbeRestoredTab(user.uid, _xtHit);
+              if(_lxpsAuthFlowStale(user, '開機確認其他分頁')) return;
+            }else if(!_xtHit) _xtHit = window._lxpsOtherTabLive(user.uid);
             try{ if(_xtHit && window._lxpsXtabTakePass(user.uid)){ _xtHit = false; _fbDiag('onAuth:這個分頁剛按過「在這裡繼續玩」→ 不再擋', 'info'); } }catch(_eTp){}   // ★ v5.600.0
             /* ★ GM 查詢分頁(老師 12-15「修」:學生錯誤回報主管開 ?gmtool=1 分頁,老師另一個分頁開著遊戲/GM 時被這個畫面擋住,不按「在這裡繼續玩」就不會完成登入、GM 工具判定為否)
                根因:v5.600.0 的 gmtool 豁免(_lxpsGmToolTab)要等 window._fbUser 設好才成立,而 _fbUser 在這道關卡之後才設 ⇒ 這裡永遠認不出是 GM 查詢分頁;

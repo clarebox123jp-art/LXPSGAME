@@ -209,7 +209,17 @@
     else S.nFail++;
     try{ if(cfg && typeof cfg.onState === 'function') cfg.onState(state()); }catch(e){}
   }
+  var deferredCheck;
+  function deferVerifiedPlay(){
+    if(!playing() || (S.code!=='OK' && S.code!=='G') || !S.okAt || now()-S.okAt>=SAVE_OK_MS)return false;
+    if(!deferredCheck)deferredCheck=setInterval(function(){
+      if(document.hidden||playing())return;
+      clearInterval(deferredCheck);deferredCheck=null;check('after-play');
+    },1200);
+    return true;
+  }
   function check(why){
+    if(cfg && !S.pend && deferVerifiedPlay())return Promise.resolve(state());
     if(!cfg) return Promise.resolve(state());
     if(S.checking) return S.checking;
     S.why = why || '';
@@ -220,6 +230,9 @@
         S.ms = now() - t0;
         var prev = S.code;
         if(code === 'B' && again) detail = String(detail || '') + ' after-2s';   /* 從背景回來、隔 2 秒再查仍然失敗 */
+        if(!S.pend && (code==='D'||code==='E')&&deferVerifiedPlay()){
+          fin=true;S.checking=null;res(state());return;
+        }
         setCode(code, detail);
         fin = true; S.checking = null;
         try{ afterCheck(prev); }catch(e){}
@@ -310,6 +323,25 @@
   function pass(){ return allowed() || passNow(); }
   function blocked(){ return !allowed() && S.code !== '' && S.code !== 'OK' && S.code !== 'G'; }
 
+  // 同時保護主遊戲內嵌迷宮和獨立試玩入口。隱藏提示不等於放行版本檢查。
+  function playing(){
+    if(typeof window._lxpsPlayingForUpdate==='function' && window._lxpsPlayingForUpdate())return true;
+    return kind()==='muzhaT' && !!(document.querySelector('#game.on') || window.__mzTea?.isOpen?.() || window.__mzT?.state?.()?.team);
+  }
+  var playWatch;
+  function holdUpdate(){
+    if(!playing())return false;
+    if(S.updating){S.updRun=(S.updRun|0)+1;S.updating=0}
+    hide();
+    if(blocked())startRetry();
+    return true;
+  }
+  function watchPlay(){
+    if(playWatch)return;
+    playWatch=setInterval(function(){
+      if(!S.shownCode || holdUpdate()){clearInterval(playWatch);playWatch=null}
+    },250);
+  }
   function afterCheck(prev){
     readSwitch();
     if(allowed()){ hide(); return; }
@@ -327,6 +359,7 @@
     else logRow(c);
     flush(false);   /* ★ 12-14 被擋住時也試著補送(以前只有通過檢查才送 ⇒ 一直卡住的裝置永遠不會自動回報);沒登入時 cfg.report 回 false,紀錄原封不動留著 */
     if(call(cfg.busy, false) && !S.pend){ startRetry(); return; }   /* 戰鬥/答題中:不跳,等回首頁(背景繼續查) */
+    if(holdUpdate())return;
     show();
     if(c !== 'D' && c !== 'E') startRetry(); else stopRetry();
   }
@@ -344,6 +377,12 @@
   /* ── 入口檢查:回傳 true = 擋下(呼叫端就不要進去) ── */
   function guard(where, proceed){
     if(pass()) return false;
+    if((where==='fn:doSummon'||where==='click:summon-1x-btn'||where==='click:summon-10x-btn') &&
+        el('summon-overlay')?.getClientRects().length && deferVerifiedPlay())return false;
+    if(playing() && (S.code==='D'||S.code==='E')){
+      if(typeof window._showInGameToast==='function')window._showInGameToast('這次操作尚未執行，請回首頁更新後再試。','#ffdc78',2800);
+      startRetry();return true;
+    }
     S.pend = (typeof proceed === 'function') ? proceed : null;
     if(S.code === 'D' || S.code === 'E'){ S.pend = null; show(); return true; }
     showChecking();
@@ -404,6 +443,8 @@
   }
   function kindName(){ return ({ main: '主遊戲', mg: '小遊戲', muzha: '秘林迷宮', muzhaT: '迷宮試玩版' })[kind()] || kind(); }
   function showChecking(){
+    if(holdUpdate())return;
+    watchPlay();
     if(!document.body){ return; }
     ensureBox();
     S.shownCode = '?';
@@ -417,6 +458,8 @@
   /* 主畫面 App 沒有網址列、沒有重新整理鈕,「把分頁關掉」學生不知道怎麼做 ⇒ 換成平板上實際的手勢 */
   var E_PWA = '剛剛按了更新,但這台平板拿到的還是舊版。<br><span style="display:inline-block;text-align:left;margin-top:4px;">① 按「再試一次」,等 30 秒不要連點<br>② 還是不行:從螢幕最下面往上滑、停一下,把這個遊戲的畫面往上滑掉(整個關閉),再點主畫面的圖示重新打開<br>③ 還是不行:按「回報給老師」,先玩別的等老師處理</span>';
   function show(){
+    if(holdUpdate())return;
+    watchPlay();
     if(!document.body){ document.addEventListener('DOMContentLoaded', show); return; }
     var c = S.code, T = TXT[c];
     if(!T) return;
@@ -447,6 +490,7 @@
      只自動一次:10 分鐘內已經試過更新(不管自動或手動)就不再自動,回到原本的按鈕/代碼 E 流程,不會無限重整。
      走的是同一個 onMain(先存檔→各頁自己的更新→第二段直接換頁),新頁照樣要通過版本檢查;不放行舊版、不略過檢查。 */
   function autoUpdOk(armed){
+    if(playing())return false;
     if(document.getElementById('mz-frame')||window.__mzPrepareUpdate)return false;
     try{
       S.autoWhy = '';
@@ -488,13 +532,14 @@
     catch(e){ var q = String(location.search || ''); return location.pathname + (q ? q + '&' : '?') + p + '=' + now(); }
   }
   function directNav(run){
+    if(holdUpdate())return;
     var went = false;
     var go = function(){
-      if(went || S.updRun !== run) return; went = true;
+      if(went || S.updRun !== run || holdUpdate()) return; went = true;
       try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){}
       try{ var rec = jget('lxvg_upd_' + kind(), null); if(rec && rec.t){ rec.nav = S.nav + '>replace'; lsSet('lxvg_upd_' + kind(), JSON.stringify(rec)); } }catch(e){}   /* 換頁前把「第二段做了什麼」記進記號,新頁才帶得出來 */
       try{ NAV.replace(bustUrl()); S.nav += '>replace'; }catch(e){ S.nav += '>replace-throw'; }
-      setTimeout(function(){ if(S.updRun !== run) return; try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){} try{ NAV.assign(bustUrl()); S.nav += '>href'; }catch(e){ S.nav += '>href-throw'; } }, 4000);
+      setTimeout(function(){ if(S.updRun !== run || holdUpdate()) return; try{ if(cfg && typeof cfg.beforeNav === 'function') cfg.beforeNav(); }catch(e){} try{ NAV.assign(bustUrl()); S.nav += '>href'; }catch(e){ S.nav += '>href-throw'; } }, 4000);
     };
     S.nav = (S.nav ? S.nav + '>' : '') + 'direct';
     try{
@@ -507,6 +552,7 @@
     setTimeout(go, 1500);
   }
   function onMain(e,mazeReady){
+    if(holdUpdate())return;
     try{ e.stopPropagation(); }catch(_){}
     var b = el('lxvg-main'); if(b.disabled) return;
     autoUpdStop();
@@ -600,6 +646,7 @@
       sw.addEventListener('message', function(ev){
         try{
           var d = ev.data || {};
+          if(d.type==='LXPS_DEFERRED_VERSION_CHECK'){if(!holdUpdate())check('worker');else startRetry();return}
           if(d.type === 'LXPS_PING_VER'){
             var ans = { type: 'LXPS_VER', kind: kind(), local: String(S.local || ''), code: S.code };
             if(ev.ports && ev.ports[0]) ev.ports[0].postMessage(ans);
@@ -686,7 +733,7 @@
           },
           busy: function(){ return false; }, isHome: function(){ return true; }, isAdmin: function(){ return false; }, loggedIn: function(){ return false; },
           doUpdate: function(){
-            var go = function(){ try{ var u = new URL(location.href); u.searchParams.set('_vgr', String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(); } };
+            var go = function(){ if(holdUpdate())return; try{ var u = new URL(location.href); u.searchParams.set('_vgr', String(Date.now())); location.replace(u.toString()); }catch(e){ location.reload(); } };
             try{ if(window.caches && caches.keys){ caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return !/asset|img|bgm|audio|video|media/i.test(k); }).map(function(k){ return caches.open(k).then(function(c){ return c.keys().then(function(rs){ return Promise.all(rs.filter(function(r){ return r.url.indexOf(path) >= 0; }).map(function(r){ return c['delete'](r); })); }); }); })); }).then(go, go); setTimeout(go, 3000); return; } }catch(e){}
             go();
           }
