@@ -1,8 +1,8 @@
-/* 小英雄大對抗 — 木柵秘林迷宮連接層 muzha_bridge.js(v5.596.0)
+/* 小英雄大對抗 — 幻境迷宮連接層 muzha_bridge.js(v5.596.0)
    載入順序:game_adv.js、mainstory.js 之後(要用 BACKPACK_ITEM_DEF / SHOP_PRODUCTS / backpackAdd 等)。
-   載入失敗只影響木柵秘林迷宮(入口不出現),遊戲其餘照常。 */
+   載入失敗只影響幻境迷宮(入口不出現),遊戲其餘照常。 */
 // ════════════════════════════════════════════════════════════════════════════
-// ★★★ v5.594.0 木柵秘林迷宮(即時動作肉鴿,遊戲本體在 muzha/index.html)★★★
+// ★★★ v5.594.0 幻境迷宮(即時動作肉鴿,遊戲本體在 muzha/index.html)★★★
 //   老師 2026-12-07:「做好後入口放在故事冒險模式的木柵關卡下方新增一個,目前只開放給 GM 測試。
 //                    GM 選單有開關勾選是否開放給學生。」
 //   ① 入口 #adv-muzha-btn(index.html 木柵防衛戰下方):GM 一律看得到;學生要等雲端開關打開才看得到。
@@ -16,11 +16,11 @@
 // ════════════════════════════════════════════════════════════════════════════
 (function(){
   var W = window;
-  var MZ_VER = 'v5.789.0';   // ★ v5.789.0 開局出生點不再卡在牆裡 ｜ ★ v5.783.0 迷宮 102 位英雄全部開放 ｜ ★ v5.782.0 迷宮新手教學關第二版(可複習＋四角色練習＋暫停與箭頭指引) ｜ ★ v5.781.0 迷宮景物遮擋改依輪廓去背(只被竹葉/樹/石燈籠/石頭擋住) ｜ ★ v5.780.0 迷宮卡頓修正＋答題回饋＋任務表移位＋血條不被遮＋小攤賣出＋怪物面向＋高台跳上跳下＋採集物不可破壞＋自由探索進場畫面＋知識幣提高 ｜ ★ v5.775.0 迷宮爆發語音依造型分男女 ｜ ★ v5.774.0 迷宮成長素質＋99級＋重置藥水＋翻滾耐力金光＋BOSS不補傷害＋滅團退回＋裝備六格＋包包50格＋技能回合換秒＋領角鴞商人＋超商每週限購雲端記數 ｜ ★ v5.769.0 迷宮任務驚嘆號黃字深藍圓底 ｜ ★ v5.767.0 迷宮委託第二批(測量/鑑定/送信/安撫/拍照) ｜ ★ v5.754.0 教學卡門＋阿伯贈送＋鎖5秒＋外圍黑＋隊友普攻減半 ｜ ★ v5.752.0 迷宮介面精簡B第二批:探索戰鬥自動切換＋閒置變淡 ｜ ★ v5.751.0 迷宮爆發左上特寫一律用英雄原圖 ｜ ★ v5.748.0 迷宮爆發語音＋台詞字幕 ｜ ★ v5.746.0(原 v5.734.0) 每日委託進度/每週種子購買次數改成每個帳號一份 ｜ ★ v5.744.0 迷宮卡牌地圖＋寶箱怪 ｜ ★ v5.742.0 迷宮地圖區域照老師調整 ｜ ★ v5.741.0 迷宮元素特效第二批:水草土風光暗＋屬性連鎖 ｜ ★ v5.740.0 迷宮元素特效第一批:雷火冰 ｜ ★ v5.739.0 迷宮第五批:學生設計 SSR 五位 ｜ ★ v5.738.0 秘林迷宮遇敵開場演出＋介面精簡 B 第一批＋可愛大字＋幻境升級 HP 全滿 ｜★ v5.735.0 秘林迷宮小人圖第二批(7 張重畫＋媽祖受傷/勝利) ｜★ v5.732.0 迷宮委託任務｜v5.731.0｜★ v5.725.0 迷宮脫困鈕深字、小字調細(介面對比修正)｜v5.722.0 新手教學補強｜★ v5.719.0 迷宮第一批調整(種子 maxStar)｜v5.718.0 寶箱怪改版(閃避/逃跑/求饒考題)｜v5.717.0 種樹關卡 Q 版圖、古榕長成圖、路牌、新場景 s07/s08｜v5.716.0 可破壞點綴物件/小怪 60 秒重生/10 分鐘倒數＋暫停｜v5.713.0 種樹關卡(樹種/新魔物/絞殺巨木靈/詞綴/天氣/符文門/路牌)｜v5.712.0 秘林迷宮小人圖全檢修正(畫壞的格子重畫、去綠邊) ｜★ v5.711.0 素質點數 ptsGet/ptsSet、防禦護盾、隊伍詳情小人、省電特效｜v5.710.0 詠唱加成依等級(小 +50%／中 +100%／終極 +200%)｜v5.708.0(原 v5.706.0 被佔改號) 秘林迷宮腳下血條變細＋法師/輔助可詠唱＋詠唱三級(3/6/10 秒)符文光環演出＋媽祖頭身比例(老師 12-10) ｜★ v5.701.0 秘林迷宮新音效(雲端錄音＋第二代合成) ｜★ v5.700.0 秘林迷宮幻境等級/補師隊平衡/名單共用 ｜★ v5.681.0 秘林迷宮iPad優化/隊伍詳情翻頁/換BGM ｜★ v5.678.0 秘林迷宮體驗版選難度/免登入連結/錯誤回報 ｜★ v5.675.0 秘林迷宮再補 26 位英雄受傷／頭暈／倒地／勝利動作圖 ｜★ v5.670.0 迷宮首頁/探索改播木柵防衛戰關卡曲(貓空冒險)、發現寶箱怪播寶箱怪BGM、回冒險首頁接回卡牌曲 ｜★ v5.669.0 迷宮英雄數值同步主遊戲 v5.666.0(8 位 UR＋大天狗) ｜★ v5.665.0 迷宮優先出沒答對過的題、正式版答題算進不重複答對題數 ｜★ v5.661.0 秘林迷宮翻滾/受傷/勝利動作圖、天照大神上場 ｜★ v5.658.0 秘林迷宮竹林樹後遮擋/房間交界漸層/出手與腳步音效 ｜★ v5.655.0 muzha/index.html 加 PNG 已刪備援(#lxps-png-gone)、背景圖改 .jpg ｜ ★ v5.652.0 迷宮星數難度照說明(老師 12-09) ｜★ v5.651.0 迷宮敵人攻擊預警區不蓋角色(老師 12-09) ｜★ v5.650.0 迷宮月讀大神改大頭 Q 版(走路/跑步/跳躍/出手/詠唱五張重畫，老師 12-09) ｜★ v5.649.0 迷宮卡頓修正(文字快取、畫面外不畫、爆發特寫預畫、HUD 沒變不重寫) ｜★ v5.636.0 試玩體驗版(老師 12-09：學生可玩、獎勵一律不發放、要告知學生) ｜★ v5.635.0 迷宮全英雄出手動作圖(普攻/技能)＋新「詠唱」動作圖(閉眼念咒、腳底氣流吹起頭髮衣服、依屬性腳底特效)、教學劇情四張 Q 版小人改高清(老師 12-09) ｜★ v5.632.0 小地圖標示玩家/小怪/BOSS/NPC/寶箱＋新手教學關 6 張場景圖＋角色擺設縮小(老師 12-09) ｜★ v5.622.0 迷宮劇情木靈使立繪＋友方腳底血條(老師 12-08) ｜★ v5.621.0 迷宮平衡(老師 12-08)：一關 5～8 分鐘、地圖 4×3、寶箱知識幣÷10、入帳上限 6 萬、楓之谷/RO 式好上手、遠程風箏 ｜★ v5.620.0 BOSS 只結算一次 ｜ ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
+  var MZ_VER = 'v5.789.0';   // ★ v5.789.0 開局出生點不再卡在牆裡 ｜ ★ v5.783.0 迷宮 102 位英雄全部開放 ｜ ★ v5.782.0 迷宮新手教學關第二版(可複習＋四角色練習＋暫停與箭頭指引) ｜ ★ v5.781.0 迷宮景物遮擋改依輪廓去背(只被竹葉/樹/石燈籠/石頭擋住) ｜ ★ v5.780.0 迷宮卡頓修正＋答題回饋＋任務表移位＋血條不被遮＋小攤賣出＋怪物面向＋高台跳上跳下＋採集物不可破壞＋自由探索進場畫面＋知識幣提高 ｜ ★ v5.775.0 迷宮爆發語音依造型分男女 ｜ ★ v5.774.0 迷宮成長素質＋99級＋重置藥水＋翻滾耐力金光＋BOSS不補傷害＋滅團退回＋裝備六格＋包包50格＋技能回合換秒＋領角鴞商人＋超商每週限購雲端記數 ｜ ★ v5.769.0 迷宮任務驚嘆號黃字深藍圓底 ｜ ★ v5.767.0 迷宮委託第二批(測量/鑑定/送信/安撫/拍照) ｜ ★ v5.754.0 教學卡門＋阿伯贈送＋鎖5秒＋外圍黑＋隊友普攻減半 ｜ ★ v5.752.0 迷宮介面精簡B第二批:探索戰鬥自動切換＋閒置變淡 ｜ ★ v5.751.0 迷宮爆發左上特寫一律用英雄原圖 ｜ ★ v5.748.0 迷宮爆發語音＋台詞字幕 ｜ ★ v5.746.0(原 v5.734.0) 每日委託進度/每週種子購買次數改成每個帳號一份 ｜ ★ v5.744.0 迷宮卡牌地圖＋寶箱怪 ｜ ★ v5.742.0 迷宮地圖區域照老師調整 ｜ ★ v5.741.0 迷宮元素特效第二批:水草土風光暗＋屬性連鎖 ｜ ★ v5.740.0 迷宮元素特效第一批:雷火冰 ｜ ★ v5.739.0 迷宮第五批:學生設計 SSR 五位 ｜ ★ v5.738.0 幻境迷宮遇敵開場演出＋介面精簡 B 第一批＋可愛大字＋幻境升級 HP 全滿 ｜★ v5.735.0 幻境迷宮小人圖第二批(7 張重畫＋媽祖受傷/勝利) ｜★ v5.732.0 迷宮委託任務｜v5.731.0｜★ v5.725.0 迷宮脫困鈕深字、小字調細(介面對比修正)｜v5.722.0 新手教學補強｜★ v5.719.0 迷宮第一批調整(種子 maxStar)｜v5.718.0 寶箱怪改版(閃避/逃跑/求饒考題)｜v5.717.0 種樹關卡 Q 版圖、古榕長成圖、路牌、新場景 s07/s08｜v5.716.0 可破壞點綴物件/小怪 60 秒重生/10 分鐘倒數＋暫停｜v5.713.0 種樹關卡(樹種/新魔物/絞殺巨木靈/詞綴/天氣/符文門/路牌)｜v5.712.0 幻境迷宮小人圖全檢修正(畫壞的格子重畫、去綠邊) ｜★ v5.711.0 素質點數 ptsGet/ptsSet、防禦護盾、隊伍詳情小人、省電特效｜v5.710.0 詠唱加成依等級(小 +50%／中 +100%／終極 +200%)｜v5.708.0(原 v5.706.0 被佔改號) 幻境迷宮腳下血條變細＋法師/輔助可詠唱＋詠唱三級(3/6/10 秒)符文光環演出＋媽祖頭身比例(老師 12-10) ｜★ v5.701.0 幻境迷宮新音效(雲端錄音＋第二代合成) ｜★ v5.700.0 幻境迷宮的幻境等級/補師隊平衡/名單共用 ｜★ v5.681.0 幻境迷宮iPad優化/隊伍詳情翻頁/換BGM ｜★ v5.678.0 幻境迷宮體驗版選難度/免登入連結/錯誤回報 ｜★ v5.675.0 幻境迷宮再補 26 位英雄受傷／頭暈／倒地／勝利動作圖 ｜★ v5.670.0 迷宮首頁/探索改播木柵防衛戰關卡曲(貓空冒險)、發現寶箱怪播寶箱怪BGM、回冒險首頁接回卡牌曲 ｜★ v5.669.0 迷宮英雄數值同步主遊戲 v5.666.0(8 位 UR＋大天狗) ｜★ v5.665.0 迷宮優先出沒答對過的題、正式版答題算進不重複答對題數 ｜★ v5.661.0 幻境迷宮翻滾/受傷/勝利動作圖、天照大神上場 ｜★ v5.658.0 幻境迷宮竹林樹後遮擋/房間交界漸層/出手與腳步音效 ｜★ v5.655.0 muzha/index.html 加 PNG 已刪備援(#lxps-png-gone)、背景圖改 .jpg ｜ ★ v5.652.0 迷宮星數難度照說明(老師 12-09) ｜★ v5.651.0 迷宮敵人攻擊預警區不蓋角色(老師 12-09) ｜★ v5.650.0 迷宮月讀大神改大頭 Q 版(走路/跑步/跳躍/出手/詠唱五張重畫，老師 12-09) ｜★ v5.649.0 迷宮卡頓修正(文字快取、畫面外不畫、爆發特寫預畫、HUD 沒變不重寫) ｜★ v5.636.0 試玩體驗版(老師 12-09：學生可玩、獎勵一律不發放、要告知學生) ｜★ v5.635.0 迷宮全英雄出手動作圖(普攻/技能)＋新「詠唱」動作圖(閉眼念咒、腳底氣流吹起頭髮衣服、依屬性腳底特效)、教學劇情四張 Q 版小人改高清(老師 12-09) ｜★ v5.632.0 小地圖標示玩家/小怪/BOSS/NPC/寶箱＋新手教學關 6 張場景圖＋角色擺設縮小(老師 12-09) ｜★ v5.622.0 迷宮劇情木靈使立繪＋友方腳底血條(老師 12-08) ｜★ v5.621.0 迷宮平衡(老師 12-08)：一關 5～8 分鐘、地圖 4×3、寶箱知識幣÷10、入帳上限 6 萬、楓之谷/RO 式好上手、遠程風箏 ｜★ v5.620.0 BOSS 只結算一次 ｜ ★ v5.618.0 寶箱知識幣 1000~30000、BOSS 三箱、入帳上限 40 萬、爆發眼睛特寫、第四批神射手/木靈使、介面放大 ｜ ★ v5.617.0 劇情/教學對白改逐字嗶嗶打字聲 ｜ ★ v5.615.0 迷宮大更新(難度/獎勵/裝備/任務/每日委託/四人詳情/耐力) ｜   // ★ v5.605.0(草稿) ★ v5.605.0 跟班 AI、存檔離開/結束探索/斷線續玩、角色依頭部大小縮放、迷宮怪物動作圖、BOSS 放大、介面改版 ｜   // ★ v5.604.0 迷宮地圖立體化(竹叢擋人、矮障礙/裂縫要跳、樹冠前景遮擋) ｜   // ★ v5.596.0 迷宮第一批 8 位英雄＋編組只放行已擁有＋已開放(_mzBridge.heroes)
   W._muzhaOpen = false;   // 雲端 gameConfig/stageGates.muzhaOpen === true 才對學生開放
   W._mzIsGM = function(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } };
   W._mzOpenForMe = function(){ return W._mzIsGM() || W._muzhaOpen === true; };
-  // ★ 12-09 老師：「開放秘林迷宮的試玩體驗版讓學生試玩，體驗版中獲得的任何獎勵都不會發放(要告知學生)。」
+  // ★ 12-09 老師：「開放幻境迷宮的試玩體驗版讓學生試玩，體驗版中獲得的任何獎勵都不會發放(要告知學生)。」
   //   雲端 gameConfig/stageGates.muzhaTrial === true(且沒有正式開放)→ 學生看得到入口(標「🧪 試玩體驗版」)、可以玩，
   //   但這裡所有發東西的函式(入帳、種子、每日委託、教學幻境種子、扣種子、開局號碼)一律不做事；冒險關卡也不掉種子、超商不賣種子(仍看 _mzOpenForMe)。
   W._muzhaTrial = false;
@@ -98,7 +98,7 @@
   W._mzTestOpen = function(resumeStamp){
     try{
       if(!W._mzTestOn()) return;
-      if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }
+      if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入幻境迷宮', '#ffaa44', 3000); return; }
       if(document.getElementById('mz-overlay')) return;
       var go = function(ok){
         if(!ok || document.getElementById('mz-overlay')) return;
@@ -108,16 +108,16 @@
         ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:#0d1a12;';
         var fr = document.createElement('iframe'); fr.id = 'mz-frame'; fr.setAttribute('allow', 'autoplay; fullscreen');
         fr.style.cssText = 'border:0;width:100%;height:100%;display:block;';
-        fr.src = 'muzha-test/index.html?from=main&v=T1217b'+(Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
+        fr.src = 'muzha-test/index.html?from=main&v=T1217c'+(Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
         ov.appendChild(fr); document.body.appendChild(ov);
         try{ fr.focus(); }catch(_){}
       };
       // ★ 12-14 總部：從主遊戲進來只跳這一則(試玩版自己的「測試版說明」這時不再跳)。老師原話補充的那句和試玩版說明文字一致
-      var msg = '🧪 木柵秘林迷宮【體驗版・不發獎勵】\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。\n在體驗版裡拿到的任何東西（知識幣、裝備、道具、英雄…）都「不會」發放到你的帳號，也不會動到你原本的存檔；體驗版的進度只存在這台裝置上。\n\n🦸 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
+      var msg = '🧪 幻境迷宮【體驗版・不發獎勵】\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。\n在體驗版裡拿到的任何東西（知識幣、裝備、道具、英雄…）都「不會」發放到你的帳號，也不會動到你原本的存檔；體驗版的進度只存在這台裝置上。\n\n🦸 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
       if(Number.isSafeInteger(resumeStamp)&&resumeStamp>0){go(true);return}
       try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
       go(W.confirm(msg));
-    }catch(e){ console.warn('[木柵秘林] 體驗版開啟失敗', e); }
+    }catch(e){ console.warn('[幻境迷宮] 體驗版開啟失敗', e); }
   };
   // ★ 12-09 GM 寫「試玩體驗版」開關(只寫 muzhaTrial,merge)→ Promise<bool>
   W._fbSetMuzhaTrial = function(on){
@@ -147,30 +147,30 @@
   };
 
   // ── 秘林種子道具 ──
-  var SEED_DESC = '木柵秘林迷宮用的神奇種子。到冒險關卡「🌲 木柵秘林迷宮」種下,可以自己選題庫、解謎類型、獎勵種類,一顆管整局。';
+  var SEED_DESC = '幻境迷宮用的神奇種子。到冒險關卡「🌲 幻境迷宮」種下,可以自己選題庫、解謎類型、獎勵種類,一顆管整局。';
   try{
     if(typeof BACKPACK_ITEM_DEF !== 'undefined'){
-      BACKPACK_ITEM_DEF['mz_seed_0'] = { name:'幻境種子', icon:'🌰', desc:'完成木柵秘林迷宮新手教學得到的神奇種子。到「🌲 木柵秘林迷宮」種下就會長出迷宮入口的大樹;一般難度,永遠不會用完。', type:'sell_only' };
+      BACKPACK_ITEM_DEF['mz_seed_0'] = { name:'幻境種子', icon:'🌰', desc:'完成幻境迷宮新手教學得到的神奇種子。到「🌲 幻境迷宮」種下就會長出迷宮入口的大樹;一般難度,永遠不會用完。', type:'sell_only' };
       BACKPACK_ITEM_DEF['mz_seed_1'] = { name:'秘林種子 ★',     icon:'🌱', desc:SEED_DESC + '年輪 1 圈:一般難度。', type:'sell_only' };
       BACKPACK_ITEM_DEF['mz_seed_2'] = { name:'秘林種子 ★★',   icon:'🌿', desc:SEED_DESC + '年輪 2 圈:敵人血量 +25%,正式獎勵 +50%。', type:'sell_only' };
       BACKPACK_ITEM_DEF['mz_seed_3'] = { name:'秘林種子 ★★★', icon:'🌳', desc:SEED_DESC + '年輪 3 圈:敵人血量 +50%,正式獎勵 +100%。', type:'sell_only' };
     }
     if(typeof SHOP_PRODUCTS !== 'undefined' && !SHOP_PRODUCTS.some(function(p){ return p && p.id === 'mz_seed'; })){
       SHOP_PRODUCTS.push({ id:'mz_seed', name:'秘林種子(隨機年輪)', icon:'🌱',
-        desc:'木柵秘林迷宮用的種子,買到的年輪隨機:★ 70%、★★ 25%、★★★ 5%。種下時自己選題庫、解謎、獎勵。每週限購 5 顆(每週一早上 8 點重置)。',
+        desc:'幻境迷宮用的種子,買到的年輪隨機:★ 70%、★★ 25%、★★★ 5%。種下時自己選題庫、解謎、獎勵。每週限購 5 顆(每週一早上 8 點重置)。',
         price:10000, stock:'每週5個', weeklyLimit:5 });
     }
     // ★ 老師 12-12「幻境能力重置藥水」:超商每瓶 1000、每週限購 10 瓶;買了進背包,在迷宮編組畫面或迷宮裡(非戰鬥)對一位英雄使用,
     //   把四項成長素質(體魄/力量/智慧/敏捷)全部退回未分配。背包裡點了不會用(sell_only、不能賣),只能到迷宮用。
     if(typeof BACKPACK_ITEM_DEF !== 'undefined'){
-      BACKPACK_ITEM_DEF['mz_reset_potion'] = { name:'幻境能力重置藥水', icon:'🧪', desc:'木柵秘林迷宮專用。到迷宮的編組畫面(或迷宮裡按 P 打開隊伍)對一位英雄使用,他的四項成長素質會全部退回未分配,可以重新加點。', type:'sell_only' };
+      BACKPACK_ITEM_DEF['mz_reset_potion'] = { name:'幻境能力重置藥水', icon:'🧪', desc:'幻境迷宮專用。到迷宮的編組畫面(或迷宮裡按 P 打開隊伍)對一位英雄使用,他的四項成長素質會全部退回未分配,可以重新加點。', type:'sell_only' };
     }
     if(typeof SHOP_PRODUCTS !== 'undefined' && !SHOP_PRODUCTS.some(function(p){ return p && p.id === 'mz_reset_potion'; })){
       SHOP_PRODUCTS.push({ id:'mz_reset_potion', name:'幻境能力重置藥水', icon:'🧪',
-        desc:'木柵秘林迷宮專用:把一位英雄的四項成長素質全部退回未分配,重新加點。到迷宮編組畫面使用。每週限購 10 瓶(每週一早上 8 點重置)。',
+        desc:'幻境迷宮專用:把一位英雄的四項成長素質全部退回未分配,重新加點。到迷宮編組畫面使用。每週限購 10 瓶(每週一早上 8 點重置)。',
         price:1000, stock:'每週10個', weeklyLimit:10 });
     }
-  }catch(_eDef){ console.warn('[木柵秘林] 道具定義失敗', _eDef); }
+  }catch(_eDef){ console.warn('[幻境迷宮] 道具定義失敗', _eDef); }
   W._mzRollStar = function(){ var p = Math.random(); return p < 0.05 ? 3 : (p < 0.30 ? 2 : 1); };
   W._mzSeedCounts = function(){ var o = [0,0,0]; try{ for(var i = 1; i <= 3; i++) o[i-1] = backpackGet('mz_seed_' + i) || 0; }catch(_){} return o; };
   // 台灣日期(早上 8 點換日,與超商同口徑)/ 本週一日期
@@ -219,10 +219,10 @@
       W._mzGrantDropSeed(kind === 'boss' ? 'BOSS' : '小怪').then(function(star){
         if(!star) return;
         var nm = ((typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF['mz_seed_' + star]) || {}).name || '秘林種子';
-        try{ setTimeout(function(){ _showInGameToast('🌱 撿到【' + nm + '】!可以到「木柵秘林迷宮」種下', '#8fe39a', 3200); }, kind === 'boss' ? 2600 : 900); }catch(_){}
+        try{ setTimeout(function(){ _showInGameToast('🌱 撿到【' + nm + '】!可以到「幻境迷宮」種下', '#8fe39a', 3200); }, kind === 'boss' ? 2600 : 900); }catch(_){}
         try{ if(typeof log === 'function') log('🌱 掉落了【' + nm + '】×1!已放入背包。'); }catch(_){}
       });
-    }catch(_e){ console.warn('[木柵秘林] 種子掉落', _e); }
+    }catch(_e){ console.warn('[幻境迷宮] 種子掉落', _e); }
   };
   // 超商買種子(shopBuyItem 內 id==='mz_seed' 時呼叫):先拿雲端每週號碼,拿到幾顆就扣幾顆的錢
   W._mzShopBuy = async function(qty, unitPrice){
@@ -273,7 +273,7 @@
     return { gid: gid, itemId: G.itemId, n: d.n, icon: d.icon || '🛡', img: img, slot: d.slot, slotN: si.n || d.slot, r: d.r, rn: ra.name || '', color: ra.color || '#66ddff', fx: f.fx, adv: f.txt };
   }
   var RW_NAME = { kc:'知識幣', exp:'英雄經驗值之書', book:'技能升級書', forge:'研磨劑或洗鍊劑', fruit:'超越極限果實', treasure:'答題寶物', mimic:'寶箱怪金幣' };
-  // ★ v5.665.0(老師 12-09「優先出現還沒做過的題目…秘林迷宮」)迷宮題目(muzha/index.html 的 QDB,270 題全部來自 ADV_QUIZ_DB)
+  // ★ v5.665.0(老師 12-09「優先出現還沒做過的題目…幻境迷宮」)迷宮題目(muzha/index.html 的 QDB,270 題全部來自 ADV_QUIZ_DB)
   //   用「題目文字＋科目」找回主題庫的題目(有題號)⇒ ① 出題時沒答對過的先出 ② 正式版(PAY)答題記進答對率/不重複答對題數(2000 題 UR)。
   var _mzQMap = null;
   function _mzQFind(text, subj){
@@ -348,7 +348,7 @@
     tutDone: function(){
       if(W._mzTrialOnly()) return true;   // ★ 12-09 試玩體驗版：不發任何獎勵
       try{
-        if((backpackGet('mz_seed_0') || 0) < 1){ backpackAdd('mz_seed_0', 1, '木柵秘林迷宮新手教學完成'); if(typeof W.gameCloudSave === 'function') W.gameCloudSave(); }
+        if((backpackGet('mz_seed_0') || 0) < 1){ backpackAdd('mz_seed_0', 1, '幻境迷宮新手教學完成'); if(typeof W.gameCloudSave === 'function') W.gameCloudSave(); }
         return true;
       }catch(_){ return false; }
     },
@@ -358,7 +358,7 @@
       if(!(star >= 1 && star <= 3)) return false;
       try{
         if((backpackGet('mz_seed_' + star) || 0) < 1) return false;
-        backpackRemove('mz_seed_' + star, 1, '木柵秘林迷宮種下');
+        backpackRemove('mz_seed_' + star, 1, '幻境迷宮種下');
         if(typeof W.gameCloudSave === 'function') W.gameCloudSave();
         return true;
       }catch(_){ return false; }
@@ -372,13 +372,13 @@
         var c = await W._fbClaimDaily('mzDaily', W._mzDayKey());
         if(c && c.already) return { already:true };
         if(!(c && c.ok)) return { error:true };
-        addKnowledgeCoins(50, '木柵秘林迷宮每日委託');
-        backpackAdd('skill_upgrade_book', 1, '木柵秘林迷宮每日委託');
+        addKnowledgeCoins(50, '幻境迷宮每日委託');
+        backpackAdd('skill_upgrade_book', 1, '幻境迷宮每日委託');
         try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { daily: W._mzDayKey(), kc: 50, book: 1 }); }catch(_){}
         if(typeof W.gameCloudSave === 'function') W.gameCloudSave();
         try{ _syncCoinsDisplay(); }catch(_){}
         return { ok:true };
-      }catch(e){ console.warn('[木柵秘林] 每日委託領取失敗', e); return { error:true }; }
+      }catch(e){ console.warn('[幻境迷宮] 每日委託領取失敗', e); return { error:true }; }
     },
     gearRoll: function(runId, tier){
       if(W._mzTrialOnly()) return null;   // ★ 12-09 試玩體驗版：不發任何獎勵
@@ -394,7 +394,7 @@
         R.gears[gid] = G;
         try{ var all = _loadRuns(); if(all[runId]){ all[runId].gears = R.gears; _storeRuns(all); } }catch(_){}
         return _mzGearPub(gid, G);
-      }catch(e){ console.warn('[木柵秘林] 抽裝備失敗', e); return null; }
+      }catch(e){ console.warn('[幻境迷宮] 抽裝備失敗', e); return null; }
     },
     startRun: async function(){
       if(W._mzTrialOnly()) return { error:true, trial:true };   // ★ 12-09 試玩體驗版：不發任何獎勵
@@ -479,14 +479,14 @@
       var exp = cap(q(F.exp), 20), book = cap(q(F.book), 10), forge = cap(q(F.forge), 6), fruit = cap(q(F.fruit), 1);
       var out = [];
       try{
-        if(kc > 0){ addKnowledgeCoins(kc, '木柵秘林迷宮'); out.push({ icon:'🪙', name:'知識幣', n:kc }); }
-        if(exp > 0){ backpackAdd('hero_exp_book', exp, '木柵秘林迷宮'); out.push({ icon:'📗', name:'英雄經驗值之書', n:exp }); }
-        if(book > 0){ backpackAdd('skill_upgrade_book', book, '木柵秘林迷宮'); out.push({ icon:'📖', name:'技能升級書', n:book }); }
+        if(kc > 0){ addKnowledgeCoins(kc, '幻境迷宮'); out.push({ icon:'🪙', name:'知識幣', n:kc }); }
+        if(exp > 0){ backpackAdd('hero_exp_book', exp, '幻境迷宮'); out.push({ icon:'📗', name:'英雄經驗值之書', n:exp }); }
+        if(book > 0){ backpackAdd('skill_upgrade_book', book, '幻境迷宮'); out.push({ icon:'📖', name:'技能升級書', n:book }); }
         for(var i = 0; i < forge; i++){
           var g = Math.random() < 0.5 ? ['gear_grind_agent','🧪','裝備研磨劑'] : ['gear_reroll_agent','🎲','裝備洗鍊劑'];
-          backpackAdd(g[0], 1, '木柵秘林迷宮'); out.push({ icon:g[1], name:g[2], n:1 });
+          backpackAdd(g[0], 1, '幻境迷宮'); out.push({ icon:g[1], name:g[2], n:1 });
         }
-        if(fruit > 0){ backpackAdd('burst_upgrade_fruit', fruit, '木柵秘林迷宮'); out.push({ icon:'🍑', name:'超越極限果實', n:fruit }); }
+        if(fruit > 0){ backpackAdd('burst_upgrade_fruit', fruit, '幻境迷宮'); out.push({ icon:'🍑', name:'超越極限果實', n:fruit }); }
         // ★ 12-08 帶回 1 件裝備：只認這局登記過的；稀有度必須是那種寶箱抽得到的；重整後從本機找回的，詞條重抽(本機資料不可信)
         var gearNote = '';
         if(gid && R.gears && R.gears[gid] && typeof GEAR_DB !== 'undefined'){
@@ -504,14 +504,14 @@
         try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { run: runId, full: R.full, half: !!half, kc: kc, exp: exp, book: book, forge: forge, fruit: fruit, gear: (gid && R.gears && R.gears[gid]) ? R.gears[gid].itemId : '' }); }catch(_){}
         if(typeof W.gameCloudSave === 'function') W.gameCloudSave();
         try{ _syncCoinsDisplay(); }catch(_){}
-      }catch(e){ console.warn('[木柵秘林] 入帳失敗', e); }
+      }catch(e){ console.warn('[幻境迷宮] 入帳失敗', e); }
       return { ok:true, full: R.full, items: out, gearNote: (typeof gearNote !== 'undefined' ? gearNote : '') };
     },
     // ★ 12-09 老師：迷宮右上角「🐞 錯誤回報」→ 走主程式的錯誤回報(GM 後台錯誤回報區看得到)。回傳 Promise<bool>
     bugReport: function(text, ctx){
       if(typeof W._fbSubmitBugReport !== 'function') return Promise.resolve(false);
       var t = String(text || '').slice(0, 500);
-      return W._fbSubmitBugReport({ content: '## 🌳 木柵秘林迷宮錯誤回報' + (W._mzTrialOnly() ? '(試玩體驗版)' : '') + '\n\n' + t + '\n\n## 🌳 迷宮裡的狀況\n' + String(ctx || '').slice(0, 1500), page: 'muzha', categories: ['other'] })
+      return W._fbSubmitBugReport({ content: '## 🌳 幻境迷宮錯誤回報' + (W._mzTrialOnly() ? '(試玩體驗版)' : '') + '\n\n' + t + '\n\n## 🌳 迷宮裡的狀況\n' + String(ctx || '').slice(0, 1500), page: 'muzha', categories: ['other'] })
         .then(function(){ return true; }, function(){ return false; });
     },
     close: function(){ W._mzClose(); }
@@ -520,17 +520,17 @@
   // ── 開啟/關閉迷宮畫面 ──
   W._mzOpen = function(which){
     try{
-      // ★ 老師 12-14：「點進主遊戲的密林迷宮是直接開啟試玩版的茶館。原本就還沒開放沒有存檔問題。」
+      // ★ 老師 12-14：「點進主遊戲的幻境迷宮是直接開啟試玩版的茶館。原本就還沒開放沒有存檔問題。」
       //   老師 12-14 再補：「正式版主遊戲點了迷宮關卡也是先進迷宮專門的首頁。」→ 開的是 muzha-test 首頁，不直接跳進茶館。
       //   體驗版入口開著(預設)時，所有人(含 GM)點入口都直接開試玩版；GM 在後台把體驗版入口關掉，才回到原本的迷宮(舊 muzha/ 檔案保留不刪)。
       if(which !== 'official' && W._mzTestOn()){ W._mzTestOpen(); return; }
       if(which === 'official' && !W._mzHasOfficial()) return;
-      if(!W._mzCanEnter()){ _showInGameToast('🌲 木柵秘林迷宮還在準備中,敬請期待!', '#ffaa44', 3000); return; }
-      if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入木柵秘林迷宮', '#ffaa44', 3000); return; }
+      if(!W._mzCanEnter()){ _showInGameToast('🌲 幻境迷宮還在準備中,敬請期待!', '#ffaa44', 3000); return; }
+      if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入幻境迷宮', '#ffaa44', 3000); return; }
       if(document.getElementById('mz-overlay')) return;
       // ★ 12-09 試玩體驗版：進去前先告訴學生「拿到的獎勵都不會發放」，按「我知道了」才進入
       if(W._mzTrialOnly() && !W._mzTrialOk){
-        var msg = '🧪 木柵秘林迷宮【試玩體驗版】\n\n這是先給大家體驗的版本，在迷宮裡拿到的任何獎勵（知識幣、經驗書、技能書、裝備、秘林種子、每日委託…）都「不會」發放到你的帳號喔！\n\n只是先玩玩看、熟悉操作。準備好了就出發吧！';
+        var msg = '🧪 幻境迷宮【試玩體驗版】\n\n這是先給大家體驗的版本，在迷宮裡拿到的任何獎勵（知識幣、經驗書、技能書、裝備、秘林種子、每日委託…）都「不會」發放到你的帳號喔！\n\n只是先玩玩看、熟悉操作。準備好了就出發吧！';
         var go = function(ok){ if(!ok) return; W._mzTrialOk = true; W._mzOpen('official'); setTimeout(function(){ W._mzTrialOk = false; }, 1500); };
         try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
         go(W.confirm(msg)); return;
@@ -548,7 +548,7 @@
       ov.appendChild(fr);
       document.body.appendChild(ov);
       try{ fr.focus(); }catch(_){}
-    }catch(e){ console.warn('[木柵秘林] 開啟失敗', e); }
+    }catch(e){ console.warn('[幻境迷宮] 開啟失敗', e); }
   };
   W._mzClose = function(){
     try{ var ov = document.getElementById('mz-overlay'); if(ov) ov.remove(); }catch(_){}
@@ -557,5 +557,5 @@
     try{ var _ac = W._mzAfterClose; W._mzAfterClose = null; if(typeof _ac === 'function') _ac(); }catch(_){}   // ★ v5.617.0 主線第八章:迷宮關掉後續播劇情
   };
 })();
-// ★★★ v5.594.0 木柵秘林迷宮 END ★★★
+// ★★★ v5.594.0 幻境迷宮 END ★★★
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['muzha_bridge.js'] = 1;

@@ -16,7 +16,7 @@ window.mzScroll=function(root){
 }
 
 window.mzPrepare=async function(host){
- host.innerHTML='<section style="width:min(84vw,440px);color:#fff4cb;text-align:center;line-height:1.6"><strong style="font-size:1.35em">木柵秘林迷宮</strong><p role="status">正在檢查遊戲資源…</p><progress hidden style="width:100%;accent-color:#efbb51"></progress><p><button hidden style="padding:12px 24px;border-radius:24px;border:0;background:#ffd575;color:#38250e;font:inherit;font-weight:bold"></button></p></section>'
+ host.innerHTML='<section style="width:min(84vw,440px);color:#fff4cb;text-align:center;line-height:1.6"><strong style="font-size:1.35em">幻境迷宮</strong><p role="status">正在檢查遊戲資源…</p><progress hidden style="width:100%;accent-color:#efbb51"></progress><p><button hidden style="padding:12px 24px;border-radius:24px;border:0;background:#ffd575;color:#38250e;font:inherit;font-weight:bold"></button></p></section>'
  const label=host.querySelector('p'),bar=host.querySelector('progress'),btn=host.querySelector('button')
  function ask(msg,action){
   label.textContent=msg

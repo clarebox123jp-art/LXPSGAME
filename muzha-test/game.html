@@ -9,7 +9,7 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea.js?v=T1216h"></script>
 <script src="../muzha-test/lab_gear.js?v=T1216e"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1216h1"></script><script src="../muzha-test/mz_prefs.js?v=T1216h"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1216h"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1217b';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1217c';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -99,7 +99,7 @@ addEventListener('DOMContentLoaded',function(){var l=document.createElement('lin
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
-<title>木柵秘林迷宮 試玩</title>
+<title>幻境迷宮 試玩</title>
 <style>
 /* VOICE: 給國小學生玩的動作冒險試玩版，親切、清楚、按鈕大
    IDEA: 竹林溪流迷宮，畫面就是遊戲本身
@@ -985,7 +985,7 @@ html body #bGY{right:202px;bottom:238px}
 </head>
 <body>
 <script src="../muzha-test/pack-list.js?v=T1216h"></script>
-<script src="../muzha-test/pack-start.js?v=T1216h"></script>
+<script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -6061,7 +6061,7 @@ function bugCtx(){const L2=[];try{{const x=mzxTxt();if(x)L2.push('- 迷宮中斷
  try{if(window.__mzMP&&window.__mzMP.on&&window.__mzMP.info)L2.push('- '+window.__mzMP.info())}catch(e){}
  if(BUG_ERR.length)L2.push('- 最近的程式錯誤：\n  '+BUG_ERR.join('\n  '))}catch(e){L2.push('- (環境資訊讀取失敗)')}return L2.join('\n')}
 function bugSendGuest(txt,who){const id='bug_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);const ctx=bugCtx();
- const content=('## 🌳 木柵秘林迷宮（'+(MZTEST?'試玩版 '+(window.MZ_TEST_VER||''):'免登入體驗版')+'）錯誤回報\n'+(who?'回報人：'+who+'\n':'')+'\n'+txt+'\n\n## 🎮 環境資訊\n'+ctx).slice(0,2900);
+ const content=('## 🌳 幻境迷宮（'+(MZTEST?'試玩版 '+(window.MZ_TEST_VER||''):'免登入體驗版')+'）錯誤回報\n'+(who?'回報人：'+who+'\n':'')+'\n'+txt+'\n\n## 🎮 環境資訊\n'+ctx).slice(0,2900);
  const S=v=>({stringValue:String(v)});const body={fields:{id:S(id),email:S(('訪客'+(who?'：'+who:'')).slice(0,60)),uid:S('guest'),content:S(content),page:S('muzha_guest'),version:S((window.MZ_PAGE_VER||'')+(MZTEST?'-試玩'+(window.MZ_TEST_VER||''):'')),timestamp:{integerValue:String(Date.now())},_userText:S(txt.slice(0,500)),categories:{arrayValue:{values:[S('other')]}}}};
  return fetch('https://firestore.googleapis.com/v1/projects/lxpsgame/databases/(default)/documents/bugReports?documentId='+id+'&key=AIzaSyDTsWozvDMoJyDhPmiYi1QZ31rlyy7fxZc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return true})}
 function bugOpen(){if($('bugW'))return;const wasP=paused;paused=true;for(const k in keys)keys[k]=0;const w=document.createElement('div');w.id='bugW';
@@ -6104,7 +6104,7 @@ function vaultTick(dt){const V=S0.vault;if(!V||S0.mp===2)return;
  if(V.cond==='streak'&&S0.qAll!==V._qa){const dA=S0.qAll-V._qa,dO=S0.qOk-V._qo;V.streak=dO<dA?0:V.streak+dO;V._qa=S0.qAll;V._qo=S0.qOk;V.prog=Math.max(V.prog,V.streak)}
  if(V.cond==='hunt')V.prog=S0.kills;
  if(V.cond==='pz')V.prog=L.objs.filter(o=>o.k==='pz'&&o.done).length;
- if(!V.open&&V.prog>=V.need){V.open=1;const p={k:'vportal',x:L.vpos.x,y:L.vpos.y};L.objs.push(p);sfx('portal');banner('秘林藏寶已解鎖！','在〔'+L.vroom.bn+'〕，小地圖上的金色點');}
+ if(!V.open&&V.prog>=V.need){V.open=1;const p={k:'vportal',x:L.vpos.x,y:L.vpos.y};L.objs.push(p);sfx('portal');banner('幻境藏寶已解鎖！','在〔'+L.vroom.bn+'〕，小地圖上的金色點');}
  if(V.entered&&!V.done){V.t-=dt;if(V.t<=0){V.t=0;V.done=1;let n=0;L.objs.forEach(o=>{if(o.vault&&!o.gone){o.gone=1;n++;fx({k:'poof',x:o.x,y:o.y-20,c:'#ffd54a'})}});S0.ens.forEach(e=>{if(e.vault&&e.hp>0){e.hp=0;e.hidden=1;fx({k:'poof',x:e.x,y:e.y-20,c:'#fff'})}});banner('時間到！','寶箱怪帶著 '+n+' 個寶箱逃走了…')}}}
 function vaultSpots(m){
  const cells=[],used=L.objs.filter(o=>!o.gone).concat((L.brk||[]).filter(o=>!o.gone)),out=[]
@@ -6137,7 +6137,7 @@ function enterVault(){
   const q=pts.shift(),e=mkMimic(q.x,q.y,'')
   e.vault=1;e.mimR=m.i;e.room=m.i
  }
- sfx('portal');banner('秘林藏寶','寶藏就在這一區！90 秒內開箱、追寶箱怪。')
+ sfx('portal');banner('幻境藏寶','寶藏就在這一區！90 秒內開箱、追寶箱怪。')
 }
 function recoverVault(){
  const v=S0.vault
@@ -6481,7 +6481,7 @@ function closeModal(){panelFrame=null;if(window.__mzMP&&window.__mzMP._bagOpen){
 /* ===== ★ 12-08 老師：每局隨機任務（3 個）＋每日委託（每天 1 個，跨局累計，正式獎勵一天一次走雲端記號） ===== */
 const QPOOL={kill:{n:()=>8+2*ringK(),t:n=>'打倒 '+n+' 隻怪',g:()=>S0.kills||0},chest:{n:()=>4,t:n=>'打開 '+n+' 個寶箱或石台',g:()=>S0.opened||0},quiz:{n:()=>5,t:n=>'答對 '+n+' 題',g:()=>S0.qOk||0},
  star:{n:()=>2,t:n=>'吃到 '+n+' 顆知識之星',g:()=>S0.starN||0},elite:{n:()=>1,t:()=>'打倒 1 隻菁英怪（比較大隻、會發光）',g:()=>S0.eliteK||0},perfect:{n:()=>1,t:()=>'打倒 BOSS 時四個人都沒倒下',g:()=>S0.perfectB||0},dodge:{n:()=>8,t:n=>'翻滾閃避攻擊 '+n+' 次',g:()=>S0.dodgeN||0}};
-const DQ=[{id:'boss',n:1,t:'打倒 1 次秘林 BOSS'},{id:'chest',n:10,t:'累計打開 10 個寶箱或石台'},{id:'quiz',n:15,t:'累計答對 15 題'},{id:'kill',n:40,t:'累計打倒 40 隻怪'}];
+const DQ=[{id:'boss',n:1,t:'打倒 1 次幻境迷宮 BOSS'},{id:'chest',n:10,t:'累計打開 10 個寶箱或石台'},{id:'quiz',n:15,t:'累計答對 15 題'},{id:'kill',n:40,t:'累計打倒 40 隻怪'}];
 /* ===== ★ 委託任務（老師 12-11「新增不同NPC在每次的關卡中隨機出現…特殊指令在物品列旁」第一批 5 種）=====
    每局 2 位荒島動物來委託(地圖種子決定是誰、在哪)；按 F 看委託→接受；接了才在場上放任務目標。
    物品列旁「V 特殊指令」：捕捉／採集／淨化／交談／修理，都要答題才成功(題目跟著這局科目走)。
@@ -7190,7 +7190,7 @@ function drawBtTop(){const x=S0.x,y=S0.y-S0.gh*12-104;ctx.textAlign='center';ctx
  if(S0.chant){}   /* ★ 12-11 老師：詠唱時不再顯示秒數條與提示字，只在光環中央顯示技能名稱 */
  else if(S0.bt&&S0.bt.esc>0){const N=btEscN(S0.bt),p=Math.min(1,S0.bt.esc/N),s='準備逃跑 '+Math.max(0,N-S0.bt.esc).toFixed(1)+' 秒';ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-44,y,88,10);ctx.fillStyle='#7fd3ff';ctx.fillRect(x-42,y+2,84*p,6);ctx.fillStyle='#fff';txSF(s,x,y-4)}
  else if(S0.sit){const s='休息中 💤';ctx.fillStyle='#bff5c4';txSF(s,x,y+6);for(let i=0;i<3;i++){const ph=(time*.8+i/3)%1;ctx.globalAlpha=1-ph;ctx.fillStyle='#8f8';ctx.fillText('+',x-24+i*24,S0.y-S0.gh*12-40-ph*40)}ctx.globalAlpha=1}}
-function bossIntro(e){if(S0.mp){const sb=()=>{const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};const B=S0.bt;if(B&&B.intro){B.intro.wait=0;B.intro.onEnd=sb}else sb();return}   /* ★ 連線 B-2：連線時不播會暫停畫面的登場動畫(隊長暫停＝大家的怪物都停) */paused=true;const o=$('bi');o.innerHTML='<div class="lb t"></div><div class="lb b"></div><canvas width="320" height="320"></canvas><div class="bt"><small>'+((TREES[S0.tree]||TREES.bamboo).e)+' 秘林之主</small><b>'+e.d.n+'</b><em>點一下跳過</em></div>';o.style.display='block';
+function bossIntro(e){if(S0.mp){const sb=()=>{const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};const B=S0.bt;if(B&&B.intro){B.intro.wait=0;B.intro.onEnd=sb}else sb();return}   /* ★ 連線 B-2：連線時不播會暫停畫面的登場動畫(隊長暫停＝大家的怪物都停) */paused=true;const o=$('bi');o.innerHTML='<div class="lb t"></div><div class="lb b"></div><canvas width="320" height="320"></canvas><div class="bt"><small>'+((TREES[S0.tree]||TREES.bamboo).e)+' 幻境之主</small><b>'+e.d.n+'</b><em>點一下跳過</em></div>';o.style.display='block';
  const c=o.querySelector('canvas'),g=c.getContext('2d'),im=mspOf(e.ty);g.translate(320,0);g.scale(-1,1);if(im)g.drawImage(im,0,e.ty==='cat'?128:0,128,128,0,0,320,320);else if(IMG['m_'+e.ty]&&IMG['m_'+e.ty].naturalWidth)g.drawImage(IMG['m_'+e.ty],20,20,280,280);
  sfx('boss');let done=false;
  const end=()=>{if(done)return;done=true;o.style.display='none';o.onpointerdown=null;paused=false;last=performance.now();const B=S0.bt;if(B&&B.intro){B.intro.wait=0;B.intro.onEnd=()=>{const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';b.classList.remove('shock');void b.offsetWidth;b.classList.add('shock');toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};return}const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';b.classList.remove('shock');void b.offsetWidth;b.classList.add('shock');shake=12;hitStop=.3;sfx('boss');toast(e.d.n+'出現了！注意地上的紅色預警！',2600)};   /* ★ v5.738.0 BOSS 登場畫面 → 玩家站位 → BOSS 跳出來震地 → 開戰 */
@@ -8130,7 +8130,7 @@ function tutKb(){const X=L.tutX,es=[];lessonStand(X.r4);for(let i=0;i<5;i++){con
 const MZ_TL=1200;   /* ★ v5.733.0(暫定) 老師 12-11 晚「迷宮探索時間上限改成 20 分鐘」 ｜ ★ v5.719.0 10 分鐘 → 12 分鐘 */
 function mzClockOn(){return !!(S0&&!S0.tut&&!S0.won&&!S0.dead&&!S0.ended&&S0.mp!==2&&!(S0.bt&&S0.bt.kb&&!S0.bt.kb.done&&S0.bt.kb.rd>0))}   /* 連線局：倒數只在隊長那台算，隊友那台跟著隊長的時間 */
 function mzClock(dt){if(!mzClockOn())return;if(S0.tl==null)S0.tl=MZ_TL;if(S0.boss&&!S0.bossDone)return;const o=S0.tl;S0.tl=Math.max(0,o-dt);
- if(o>60&&S0.tl<=60){toast('⏳ 只剩 1 分鐘！秘林的霧越來越濃了…',2600);try{advSfx('sfx-quiz-wrong',.45)}catch(e){}}if(o>30&&S0.tl<=30)toast('⏳ 剩 30 秒！',2000);
+ if(o>60&&S0.tl<=60){toast('⏳ 只剩 1 分鐘！幻境迷宮的霧越來越濃了…',2600);try{advSfx('sfx-quiz-wrong',.45)}catch(e){}}if(o>30&&S0.tl<=30)toast('⏳ 剩 30 秒！',2000);
  if(S0.tl<=10&&S0.tl>0&&Math.ceil(S0.tl)<Math.ceil(o))mzBeep(S0.tl<=3);if(S0.tl<=0&&o>0)mzTimeUp()}
 function mzBeep(hi){if(!sndOn)return;try{const a=acx(),t=a.currentTime+.005,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=hi?1320:880;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.14)}catch(e){}}
 function mzClockTxt(){if(!S0)return '';if(S0.tut)return '⏱ '+Math.floor(S0.t0/60)+':'+String(Math.floor(S0.t0%60)).padStart(2,'0');const v=Math.ceil(S0.tl==null?MZ_TL:S0.tl);return '⏳ '+Math.floor(v/60)+':'+String(v%60).padStart(2,'0')}
@@ -8193,7 +8193,7 @@ function mimBeg(e){
 function mzMimicPrize(e){const tier='gold',kc=Math.round((MIM_KC[0]+Math.random()*(MIM_KC[1]-MIM_KC[0]))/10)*10;S0.F.kc+=kc;let g=null;try{g=gearDrop(tier)}catch(err){}
  addTxt(e.x,e.y-70,'知識幣 +'+kc,'#ffe27a',1);if(g)addTxt(e.x,e.y-100,g.rn+'裝備！','#ff9be0',1);toast('打倒寶箱怪！'+(g?'掉出'+g.rn+'裝備「'+g.n+'」＋':'')+'知識幣 +'+kc+(FREE?'（體驗版不發放）':''),3200);try{advSfx('sfx-medal-unlock',.6)}catch(err){}}
 /* ★ v5.716.0 老師 12-11「成功離開或時間到被強制離開，都會有本關結算畫面，參考主遊戲的戰鬥結束面板」：VICTORY/DEFEAT 大字＋1~3 星＋隊伍三頭身＋紀錄格＋獎勵 */
-const MZR={clear:['✦ VICTORY ✦','w','🎉 秘林探索完成！你們一起闖過了秘林！','再玩一次（新地圖）！',0],
+const MZR={clear:['✦ VICTORY ✦','w','🎉 恭喜你們一起闖過了幻境迷宮！','再玩一次（新地圖）！',0],
  end:['✦ 探索結束 ✦','w','辛苦了！帶著這趟的收穫平安回家囉！','再玩一次（新地圖）！',0],
  time:['✦ DEFEAT ✦','l','此樹的幻境魔法已枯竭，隊伍被強制送出迷宮。這趟拿到的獎勵都會帶走！','再挑戰一次！',0],
  dead:['✦ DEFEAT ✦','l','大家都累倒了…沒關係！多翻滾躲攻擊、記得換人上場，下次一定更好！','再挑戰一次！',1]};
@@ -8437,7 +8437,7 @@ function draw3(sx,sy){
  const now=performance.now()
  if(v3active&&++v3frames&&now-v3at>=850){
   const rm=roomOf(S0.x,S0.y)
-  fpsCorner.title=rm?.bn||'秘林';fpsCorner.textContent=Math.round(1000*v3frames/(now-v3at))+' FPS'
+  fpsCorner.title=rm?.bn||'幻境迷宮';fpsCorner.textContent=Math.round(1000*v3frames/(now-v3at))+' FPS'
   v3frames=0;v3at=now
  }
  if(!v3active)return null
@@ -9167,7 +9167,7 @@ function growAnim(cb){let seen=0;try{seen=localStorage.getItem('mzrg_growSeen')=
   const fr=()=>{const t=(performance.now()-t0)/1000;g.fillStyle='#0d2614';g.fillRect(0,0,640,360);g.fillStyle='#3b2a18';g.beginPath();g.ellipse(320,300,200,40,0,0,7);g.fill();
    const k=Math.min(1,t/2.2);g.strokeStyle='#5fbf4a';g.lineWidth=10;g.beginPath();g.moveTo(320,300);g.quadraticCurveTo(300,300-120*k,320,300-200*k);g.stroke();
    for(let i=0;i<5;i++){const lk=Math.max(0,Math.min(1,(t-.3-i*.3)/.6));if(!lk)continue;g.fillStyle='#7ee06a';g.beginPath();g.ellipse(320+(i%2?-1:1)*30*lk,300-40-i*34*k,26*lk,10*lk,(i%2?-1:1)*.5,0,7);g.fill()}
-   const dk=Math.max(0,Math.min(1,(t-2.2)/1.2));if(dk){g.save();g.globalAlpha=dk;g.fillStyle='#6b4423';g.fillRect(200,300-170*dk,30,170*dk);g.fillRect(410,300-170*dk,30,170*dk);g.fillRect(190,300-190*dk,260,26);g.fillStyle='rgba(180,255,170,'+(.35+.25*Math.sin(t*6))+')';g.fillRect(232,300-160*dk,176,160*dk);g.fillStyle='#ffe98a';g.font='bold 26px '+FNT;g.textAlign='center';g.fillText('秘林迷宮',320,300-196*dk+20);g.restore()}
+   const dk=Math.max(0,Math.min(1,(t-2.2)/1.2));if(dk){g.save();g.globalAlpha=dk;g.fillStyle='#6b4423';g.fillRect(200,300-170*dk,30,170*dk);g.fillRect(410,300-170*dk,30,170*dk);g.fillRect(190,300-190*dk,260,26);g.fillStyle='rgba(180,255,170,'+(.35+.25*Math.sin(t*6))+')';g.fillRect(232,300-160*dk,176,160*dk);g.fillStyle='#ffe98a';g.font='bold 26px '+FNT;g.textAlign='center';g.fillText('幻境迷宮',320,300-196*dk+20);g.restore()}
    for(let i=0;i<14;i++){const a=i*.45+t,rr=60+((t*60+i*37)%160);g.fillStyle='rgba(255,240,150,'+(.6-rr/400)+')';g.beginPath();g.arc(320+Math.cos(a)*rr,220+Math.sin(a)*rr*.5,3,0,7);g.fill()}
    if(t<4)gaf=requestAnimationFrame(fr);else end()};fr()};
  v.onended=end;v.onerror=fallback;v.play().catch(fallback);if(seen)$('gSkip').onclick=fin}
@@ -9209,7 +9209,7 @@ function mzRestore(sv){const g=sv.g;planted=g.planted;subject=g.subject||subject
  buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k);mzVoicePre(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2}}
 function svAgo(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.round(m/60)+' 小時前'}
 /* 重新進迷宮：有沒結束的探險就先問 */
-function mzResumeAsk(sv){showModal(`<h2>⏸ 上次的探險還沒結束</h2><p class="cheer">${sv.lead||''}的隊伍還在秘林裡！（探索度 <b>${sv.prog||0}%</b>${sv.S&&sv.S.tl!=null?'，倒數還剩 <b>'+Math.floor(Math.ceil(sv.S.tl)/60)+':'+String(Math.ceil(sv.S.tl)%60).padStart(2,'0')+'</b>':''}，${svAgo(sv.ts)}存的）</p><p style="font-size:14px">可以回到存檔的位置繼續探險，或是現在就結束這場探索、帶著目前拿到的獎勵離開。</p><div class="ch"><button id="rsC">▶ 繼續探險</button><button id="rsE">🏁 結束探索並結算</button></div>`,false);
+function mzResumeAsk(sv){showModal(`<h2>⏸ 上次的探險還沒結束</h2><p class="cheer">${sv.lead||''}的隊伍還在幻境迷宮裡！（探索度 <b>${sv.prog||0}%</b>${sv.S&&sv.S.tl!=null?'，倒數還剩 <b>'+Math.floor(Math.ceil(sv.S.tl)/60)+':'+String(Math.ceil(sv.S.tl)%60).padStart(2,'0')+'</b>':''}，${svAgo(sv.ts)}存的）</p><p style="font-size:14px">可以回到存檔的位置繼續探險，或是現在就結束這場探索、帶著目前拿到的獎勵離開。</p><div class="ch"><button id="rsC">▶ 繼續探險</button><button id="rsE">🏁 結束探索並結算</button></div>`,false);
  const go=end=>{if(!go._ok){go._ok=1;$('load').style.display='flex';$('load').textContent='英雄準備中…';heroLoad((sv.g&&sv.g.teamK)||[]).then(()=>{$('load').style.display='none';go(end)});return}try{mzRestore(sv)}catch(err){console.error(err);mzClearSave();toast('存檔讀不到，重新開始一局吧！',2600);title();return}if(end){mzEndConfirm(1);return}closeModal();toast('歡迎回來！繼續探險吧！',2200)};
  $('rsC').onclick=()=>go(0);$('rsE').onclick=()=>go(1)}
 /* ===== ★ 12-14 老師「迷宮探險在探險中的暫停選單，新增存檔回到茶館的功能，學生在茶館整備後可以再繼續回到剛剛的迷宮位置」 =====
@@ -9335,7 +9335,7 @@ function title(){try{const t=document.getElementById('evtTag');if(t)t.style.disp
 
  const previousScroll=$('mbox').querySelector('.plL')?.scrollTop||0,lockd=!!grown,dis=lockd?' disabled':'';
  const sub=planted?planted.sub:subject;
- showModal(`${seedBoughs()}<div class="pl"><div class="plL"><h2>🌳 自由探索・秘林迷宮</h2>
+ showModal(`${seedBoughs()}<div class="pl"><div class="plL"><h2>🌳 自由探索・幻境迷宮</h2>
  <div class="tmstrip"><b>我的隊伍</b>${teamK.map(k=>`<span class="tmf${k===leader?' ld':''}" title="${HD[k].n}"><canvas class="tmw" width="192" height="192" data-k="${k}"></canvas><u>${esc(HD[k].n)}</u>${(()=>{try{return MZTEST?'<em>Lv.'+mzHLv(k)+'</em>':''}catch(e){return ''}})()}</span>`).join('')||'<span>還沒選英雄</span>'}${partyReady()?'<small>✓ 全員準備完成</small>':'<button class="mb" id="tF">替換隊員</button>'}</div>
  <p class="plh">① 知識戰與難度 <button type="button" class="plq" data-q="seed" aria-label="說明">?</button><span class="seedHint">${knowledge?'難度越高，敵人越強！':'會減少大量學習機會和獎勵'}</span></p><div class="ch sdg" id="seedl">
  <button type="button" id="kbSwitch" role="checkbox" aria-checked="${knowledge}"${dis}><span aria-hidden="true">${knowledge?'☑':'☐'}</span> 知識戰開關<small>${knowledge?'開啟・答題拿寶箱':'關閉・沒有答題寶箱'}</small></button>
@@ -9989,7 +9989,7 @@ function tutEnd(){if(S0.tut.finished)return;S0.tut.finished=1
  S0.won=1;const g=$('tutG');if(g)g.remove();
  if(S0.tut&&S0.tut.rev){tutRestore();showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎓 教學關複習完成！</h2><p class="cheer">這次練習完成的單元，已記在小天使的教學裡。</p><p style="text-align:center">複習不會用掉種子，也沒有獎勵，想再練隨時回來。</p><div class="row"><button class="mb pri" id="mOk">'+(S0.tut.fromTea?'🍵 回茶館':'🌳 回去種種子')+'</button></div>',false);$('mOk').onclick=()=>{if(S0.tut.fromTea)return returnTea();S0=null;title()};return}
  story(STORY_END,()=>{const fin=()=>{tutRestore();try{saveOpt()}catch(e){}
-   showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往秘林迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><p class="tutTip">📌 正式迷宮有 <b>20 分鐘倒數</b>，可以按 ⏸ 暫停或存檔離開；時間到會被送出迷宮。<br>🔓 寶物庫要解開 <b>3 座解謎石台</b>才會打開；🔥 連續答對 3 題，下一個寶箱會升一階！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
+   showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎁 獲得「幻境種子」！</h2><div class="gotSd"><img src="img/plant_seed.webp" alt="" onerror="this.replaceWith(\'🌰\')"></div><p class="cheer">新手教學完成！自由探索解鎖了！</p><p>把幻境種子種進土裡，就會長出通往幻境迷宮的大樹。<b>幻境種子不會用完</b>，每次種下去，迷宮都長得不一樣喔！</p><p class="tutTip">📌 正式迷宮有 <b>20 分鐘倒數</b>，可以按 ⏸ 暫停或存檔離開；時間到會被送出迷宮。<br>🔓 寶物庫要解開 <b>3 座解謎石台</b>才會打開；🔥 連續答對 3 題，下一個寶箱會升一階！</p><div class="row"><button class="mb pri" id="mOk">🌳 去種種子</button></div>',false);$('mOk').onclick=()=>{S0=null;title()}};
   if(PAY&&BR.tutDone){Promise.race([Promise.resolve().then(()=>BR.tutDone()),new Promise(r=>setTimeout(r,8000))]).then(fin,fin)}else{try{localStorage.setItem('mzrg_dream','1')}catch(e){}fin()}})}
 /* ★ v5.617.0 老師：對白改成經典 RPG 逐字「嗶嗶」打字聲（程式合成、音量小、說話的人音高不同；跳過／快轉就停，翻頁不再播攻擊音效） */
 const BLIP_F={'':[620,'triangle'],sword:[880,'square'],fmage:[1050,'square'],guard:[600,'square'],priest:[980,'triangle'],cat:[1250,'square']};
@@ -10000,7 +10000,7 @@ const STORY_IN=[['','四張英雄卡穿過綠色的門縫，輕輕落在一片�
  ['archer','落地。……嗯？我的腿變短了。'],
  ['fmage','我們都變成三頭身了！可愛度加倍——等等，我的瀏海還是焦的！'],
  ['guard','報告！盾牌卡在卡片框裡……誰來幫我拔一下，嘿咻！'],
- ['wood','（摸摸竹子）大家好。……竹子說，歡迎來到「木柵秘林」，空氣裡有茶香呢。'],
+ ['wood','（摸摸竹子）大家好。……竹子說，歡迎來到「幻境迷宮」，空氣裡有茶香呢。'],
  ['archer','腳印在這裡。九條尾巴拖過的痕跡，往深處去了。'],
  ['fmage','那我先放一顆小火球照路……啊！差點燒到竹子，對不起對不起！'],
  ['wood','烈心，在森林裡要用小小的火喔。'],
