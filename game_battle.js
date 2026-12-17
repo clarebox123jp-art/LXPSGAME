@@ -98490,7 +98490,7 @@ window._FM_DEFS = {
     let bonus=0;
     if(fx.seven==='solfall'){
       if(key==='s1') s.planets=Math.min(3,(s.planets||0)+1);
-      else { bonus=(s.planets||0)*20; s.planets=s.planets===3?(fx.reorbit||0):0; }
+      else { bonus=(s.planets||0)*10; s.planets=s.planets===3?(fx.reorbit||0):0; }   /* ★ v5.839.0 老師選乙:行星每顆增傷 20%→10%(仙后座黑洞、太陽系大爆炸) */
     }
     if(fx.seven==='voidgod' && key==='s2' && a.curHp>0){
       a.curHp=Math.max(1,a.curHp-Math.max(1,Math.floor(a.hp/10)));
@@ -98526,7 +98526,10 @@ window._FM_DEFS = {
     // 追加段也屬直接攻擊，可暴擊及吸血，但不可再次觸發斷頭。
     if(fx?.seven==='hexdoll' && fx.slot==='bu' && !opts?._dollFollow && hp0*100<target.hp*(40+(fx.executeUp||0)))
       _hit(a,target,_atkv(a)*3*fx.castMult,'dark',{_dollFollow:true,skillLabel:'斷頭追加'});
-    if(def?.id==='voidgod' && !opts?.noCounter && a.curHp>0 && target.curHp>0 && Math.random()*100<def.v){
+    /* ★ v5.839.0 老師選乙:同一位攻擊者每回合最多吃一次虛空反擊(連擊技不再每一下都被反擊) */
+    const _vcS=def?.id==='voidgod'?_hs(target):null, _vcK=_vcS?(a.side+':'+a.pos+'@'+_rd()):'';
+    if(def?.id==='voidgod' && !opts?.noCounter && a.curHp>0 && target.curHp>0 && _vcS.vcKey!==_vcK && Math.random()*100<def.v){
+      _vcS.vcKey=_vcK;
       // 依當下攻擊值算出反擊量，再走固定傷害結算，保留無敵、保命及首領上限。
       if(_hasBuff(a,'immune')){ _ban(a,'無敵'); return; }
       _ban(target,'虛空反擊');
@@ -98865,7 +98868,8 @@ window._FM_DEFS = {
                 if(!p){ if(inCur) (CUR.immune ||= new Set()).add(target); _ban(target,'預言免疫'); return 0; }
                 if(p<1){ f*=p; _ban(target,'預言減傷'); }
               }
-              if(saved?.pass){ f*=1+saved.pass/100; delete saved.pass; _rc(act); }
+              /* ★ v5.839.0 老師選乙:傳球增傷只給一般攻擊與技能,爆發不吃(留到下一次非爆發攻擊),避免 3 能量換 800% 以上 */
+              if(saved?.pass && !window._burstCastActive && cfx?.slot!=='bu'){ f*=1+saved.pass/100; delete saved.pass; _rc(act); }
               if(inCur && CUR.bonus) f*=1+CUR.bonus/100;
               if(cfx?.cursedBonus && _hsPeek(target)?.curse) f*=1+cfx.cursedBonus/100;
               if(saved?.grudge && _trait(act,'seven')?.id==='hexdoll' && !opts.isReflect && !opts.isTraitShare){
