@@ -94648,6 +94648,56 @@ function makeRadar(dims, size) {
       '  .cst-sec{padding:8px 10px;} .cst-sec h4{font-size:17px;} .cst-chip{font-size:15px;min-height:54px;gap:7px;padding:4px 12px 4px 4px;} .cst-chip img{width:44px;height:44px;border-radius:10px;} .cst-chip.cst-hc{width:104px;padding:3px 3px 6px;font-size:14px;} .cst-chip.cst-hc img{width:100%;height:108px;} .cst-tab{font-size:16px;} .cst-tslot{width:64px;height:64px;font-size:13px;}',
       '}'
     ].join('\n');
+    st.textContent += `/* 只套用在英雄命座，合成屋與其他視窗沿用原樣。 */
+#cst-map-ov .cst-card{width:min(96vw,1500px);padding:0;border:2px solid #caab69;background:linear-gradient(112deg,#08212d,#103b42 55%,#061a26);box-shadow:0 16px 66px #000b,inset 0 0 0 4px #0e2730;color:#fef4d8;overscroll-behavior:contain}
+#cst-map-ov .cst-head{padding:14px 72px 12px 24px;background:linear-gradient(95deg,#071c28,#19505a,#091e29);border-bottom:1px solid #cda75b}
+#cst-map-ov .cst-title,#cst-map-ov .cst-sname,#cst-map-ov .cst-svg text{font-family:"Noto Serif TC","PMingLiU",serif;font-weight:900}
+#cst-map-ov .cst-title{font-size:clamp(22px,2.1vw,36px);letter-spacing:.08em}
+#cst-map-ov .cst-lore,#cst-map-ov .cst-sk,#cst-map-ov .cst-foot,#cst-map-ov .cst-full{color:#c8dfda}
+#cst-map-ov .cst-stat,#cst-map-ov .cst-slot,#cst-map-ov summary{color:#a3e4d7}
+#cst-map-ov .cst-body{gap:0;margin:0}
+#cst-map-ov .cst-mapwrap{width:62%;display:flex;align-items:center;justify-content:center;background:#031925 url("muzha-test/img/astral_iris.webp") center/100% 100% no-repeat}
+#cst-map-ov .cst-svg{width:100%;height:clamp(345px,60vh,820px);height:clamp(345px,60dvh,820px);max-height:none;touch-action:manipulation}
+#cst-map-ov .cst-side{border:0;border-left:1px solid #c6a162;border-radius:0;background:radial-gradient(ellipse at top,#1c5056,transparent 80%),#051a26;padding:clamp(16px,2vw,32px);gap:12px}
+#cst-map-ov .cst-sname{font-size:clamp(21px,1.8vw,32px);letter-spacing:.04em}
+#cst-map-ov .cst-desc{font-size:clamp(17px,1.42vw,24px);color:#fff4dc}
+#cst-map-ov .cst-foot{padding:10px 20px;background:#071d28;margin:0;border-top:1px solid #b69a65}
+#cst-map-ov .cst-btn,#cst-map-ov .cst-x,#cst-map-ov .cst-sx{border:1px solid #d5b16b;background:#103540;color:#ffedbc}
+#cst-map-ov [data-cst-act="light"]{background:linear-gradient(#fff0b6,#eab554);color:#39250d;width:100%}
+#cst-map-ov .cst-star{outline:none}
+#cst-map-ov .cst-star.sel .cst-ring,#cst-map-ov .cst-star:focus-visible .cst-ring{stroke:#fffad2;stroke-width:3}
+#cst-map-ov .cst-star.lit .cst-glow{opacity:1}
+#cst-map-ov .cst-star.lit .cst-ring{stroke:#fff1a5;stroke-width:2.6}
+#cst-map-ov .cst-star.can .cst-glow{opacity:.52;animation:cstIvory 2.5s ease-in-out infinite}
+#cst-map-ov .cst-star.can .cst-ring{stroke:white;stroke-width:1.6}
+#cst-map-ov .cst-star.can circle.cst-core{animation:none}
+@keyframes cstIvory{0%,100%{opacity:.18}50%{opacity:.78}}
+#cst-map-ov .cst-lb{paint-order:stroke;stroke:#051929;stroke-width:4px;stroke-linejoin:round}
+#cst-map-ov .cst-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#cst-map-ov .cst-roster button{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #78958e;border-radius:18px 18px 6px 6px;padding:8px 4px;font:inherit;font-size:clamp(15px,1.24vw,22px);font-weight:800;color:#fff5da;background:linear-gradient(#16414b,#091e2e)}
+#cst-map-ov .cst-roster small{font-size:.88em;line-height:1.6}
+#cst-map-ov .cst-roster button:hover,#cst-map-ov .cst-roster button:focus-visible{border-color:#ffdf92;background:#235159}
+@media(orientation:portrait) and (max-width:900px){
+ #cst-map-ov .cst-body{flex-direction:column}
+ #cst-map-ov .cst-mapwrap{width:100%}
+ #cst-map-ov .cst-svg{height:min(88vw,46vh)}
+ #cst-map-ov .cst-side{border-left:0;padding:14px;gap:7px}
+ #cst-map-ov .cst-head{padding:12px 60px 10px 14px}
+ #cst-map-ov .cst-foot{padding:10px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #cst-map-ov .cst-mapwrap{width:100%}
+ #cst-map-ov .cst-head{padding:5px 65px 5px 12px}
+ #cst-map-ov .cst-title{font-size:19px}
+ #cst-map-ov .cst-svg{height:calc(100vh - 82px);height:calc(100dvh - 82px)}
+ #cst-map-ov .cst-side{padding:14px 16px;gap:6px;border-top:2px solid #cea969}
+ #cst-map-ov .cst-back{display:none}
+ #cst-map-ov .cst-foot{padding:0;border:0;background:none;max-width:21vw}
+ #cst-map-ov .cst-foot button{font-size:14px;padding:4px}
+ #cst-map-ov .cst-svg .cst-lb{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){#cst-map-ov .cst-star.can .cst-glow{animation:none}}
+`;
     (document.head || document.documentElement).appendChild(st);
   })();
 
@@ -94780,7 +94830,7 @@ function makeRadar(dims, size) {
 
   /* ════════════ 星圖視窗 ════════════ */
   var _GEO = (function(){
-    var cx = 210, cy = 222, r1 = 98, r2 = 172;
+    var cx = 210, cy = 210, r1 = 99, r2 = 171;
     function at(deg, r){ var a = deg * Math.PI / 180; return { x: Math.round(cx + r * Math.cos(a)), y: Math.round(cy + r * Math.sin(a)) }; }
     return { cx:cx, cy:cy, pos:{ b1:at(-90, r1), b2:at(-90, r2), t1:at(150, r1), t2:at(150, r2), s1:at(30, r1), s2:at(30, r2) } };
   })();
@@ -94789,15 +94839,57 @@ function makeRadar(dims, size) {
     var m = st.ty === '⚙' ? { c:'#ff9a6a', t:_T('⚙ 全新玩法', '⚙ 引擎新增') } : st.ty === '✦' ? { c:'#c9a2ff', t:_T('✦ 新招式', '✦ 新機制') } : { c:'#7fe7c4', t:_T('＋ 變更強', '＋ 強化') };
     return '<span class="cst-badge" style="color:' + m.c + ';border-color:' + m.c + ';">' + m.t + '</span>' + (st.bal ? '<span class="cst-badge" style="color:#ffd97a;border-color:#ffd97a;" title="v1.1 平衡修正">⚖</span>' : '');
   }
+  var _cstColor = { t:'#80ebcb', s:'#bba7ff', b:'#ffab83' };
+  function _cstSky(){
+    var s = `<defs>
+      <linearGradient id="csGold" x2=".2" y2="1"><stop stop-color="#fff3af"/><stop offset=".35" stop-color="#c19547"/><stop offset=".6" stop-color="#976338"/><stop offset=".92" stop-color="#f7d685"/></linearGradient>
+      <radialGradient id="csNight"><stop stop-color="#1a5257"/><stop offset="1" stop-color="#031729"/></radialGradient>
+      <radialGradient id="csEnamel" cx=".34" cy=".22" r=".85"><stop stop-color="white" stop-opacity=".48"/><stop offset=".51" stop-color="white" stop-opacity="0"/><stop offset="1" stop-opacity=".48"/></radialGradient>
+      <g id="csIris" fill="none" stroke="url(#csGold)" stroke-width=".85">
+        <path d="M0 -49 C20 -91 115 -87 0 -196 C-115 -87 -20 -91 0 -49Z" fill="#257580" fill-opacity=".25"/>
+        <path d="M0 -58 C20 -89 79 -123 0 -174 C-79 -123 -20 -89 0 -58Z"/>
+        <path d="M0 -65 Q-1 -105 -30 -118 C-46 -127 -24 -145 -19 -133 Q-18 -126 -25 -129 M0 -65 Q1 -105 30 -118 C46 -127 24 -145 19 -133 Q18 -126 25 -129"/>
+        <path d="M0 -81 Q-27 -126 0 -156 Q27 -126 0 -81 M0 -170 Q-11 -180 0 -189 Q11 -180 0 -170" fill="#488d83" fill-opacity=".6"/>
+        <path d="M0 -97L5 -119L0 -146L-5 -119Z" fill="url(#csGold)"/>
+      </g>
+      </defs><g transform="translate(210 210)" pointer-events="none"><circle r="207" fill="url(#csNight)" fill-opacity=".95"/>`;
+    for(var i=0;i<6;i++) s+='<use href="#csIris" transform="rotate('+(i*60+30)+')"/>';
+    [60,67,98,172,184,193,199,205].forEach(function(r){
+      s+='<circle r="'+r+'" fill="none" stroke="url(#csGold)" stroke-width="'+(r===205||r===60?2:1)+'" opacity="'+(r===98||r===172?.32:.88)+'"/>';
+    });
+    for(var j=0;j<120;j++)s+='<path transform="rotate('+j*3+')" d="M0 -194V-'+(j%5?197:202)+'" stroke="#f7cf85" opacity=".72"/>';
+    for(var a=0;a<12;a++)s+='<path transform="rotate('+(a*30+15)+')" d="M0 -204L4 -193L0 -181L-4 -193Z" fill="#46a398" stroke="#fbe69e"/>';
+    return s+'</g>';
+  }
+  function _cstJewel(sl,p,isLit,can,selected){
+    var color=_cstColor[sl[0]], bright=isLit||can, x=p.x, y=p.y;
+    var s='<circle class="cst-glow" cx="'+x+'" cy="'+y+'" r="44" pointer-events="none" fill="url(#'+(isLit?'csLitHalo':'csReadyHalo')+')"/><circle cx="'+x+'" cy="'+y+'" r="34" fill="transparent"/>';
+    if(selected)for(var n=0;n<8;n++)s+='<path transform="translate('+x+' '+y+') rotate('+n*45+')" d="M0 -32L5 -22H-5Z" fill="#f8c968" stroke="#fff2ab"/>';
+    s+='<circle class="cst-ring" cx="'+x+'" cy="'+y+'" r="24" fill="url(#csGold)" stroke="'+(bright?'#ffeeb1':'#74522d')+'"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="#04172c"/><circle class="cst-core" cx="'+x+'" cy="'+y+'" r="19" fill="'+color+'" fill-opacity="'+(isLit?1:can?.52:.16)+'" stroke="'+color+'"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="18" fill="url(#csEnamel)"/>';
+    s+='<path transform="translate('+x+' '+y+')" d="M0 -16L3 -5L11 -11L5 -3L16 0L5 3L11 11L3 5L0 16L-3 5L-11 11L-5 3L-16 0L-5 -3L-11 -11L-3 -5Z" fill="'+(isLit?'#fff5ae':can?'#fff':color)+'" stroke="'+(isLit?'#805124':color)+'" stroke-width=".75"/>';
+    if(isLit)s+='<circle cx="'+(x+16)+'" cy="'+(y+16)+'" r="9" fill="#07584d" stroke="#ffedaa"/><path d="M-4 0L-1 3L5 -4" transform="translate('+(x+16)+' '+(y+16)+')" stroke="white" stroke-width="2" fill="none"/>';
+    return s;
+  }
   function _svg(k, e, lit, held, owned, canLight){
     var g = _GEO, P = g.pos, s = '';
     var img = (typeof HERO_IMGS !== 'undefined' && (HERO_IMGS[k] || HERO_IMGS[W._cstKey(k)])) ? (HERO_IMGS[k] || HERO_IMGS[W._cstKey(k)]) : '';
-    s += '<svg class="cst-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="命座星圖">';
+    s += '<svg class="cst-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="命座星圖">';
     s += '<defs><radialGradient id="cstGl" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff6c8" stop-opacity="1"/><stop offset="100%" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>'
        + '<clipPath id="cstClip"><circle cx="' + g.cx + '" cy="' + g.cy + '" r="50"/></clipPath></defs>';
+    ['csLitHalo','csReadyHalo'].forEach(function(id,i){
+      var hue=i?'#fff':'#ffb518';
+      s+='<defs><radialGradient id="'+id+'"><stop offset=".48" stop-color="'+hue+'"/><stop offset=".55" stop-color="'+(i?'white':'#fff5a0')+'"/><stop offset=".66" stop-color="'+hue+'" stop-opacity=".7"/><stop offset="1" stop-color="'+hue+'" stop-opacity="0"/></radialGradient></defs>';
+    });
+    function plate(p,w){
+      var x=p.x-(p.a==='end'?w-6:p.a==='start'?6:w/2);
+      return '<rect x="'+x+'" y="'+(p.y-18)+'" width="'+w+'" height="25" rx="9" fill="#031420" fill-opacity=".96" stroke="#bda873" stroke-opacity=".62"/>';
+    }
+    s += _cstSky();
     /* 背景小星點(固定種子,不每次重抽) */
     for(var i = 0; i < 46; i++){ var x = (i * 97) % 420, y = (i * 61 + 23) % 420; s += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 3 === 0 ? 1.6 : 1) + '" fill="#ffffff" opacity="' + (0.25 + (i % 5) * 0.1) + '"/>'; }
-    var line = function(a, b, on){ return '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (on ? '#ffd97a' : '#3b4a8a') + '" stroke-width="' + (on ? 4 : 2.5) + '" stroke-linecap="round"' + (on ? '' : ' stroke-dasharray="6 6"') + '/>'; };
+    var line = function(a, b, on){ return '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (on ? '#ffd97a' : '#bc9559') + '" stroke-width="' + (on ? 4 : 2.5) + '" stroke-linecap="round"' + (on ? '' : ' stroke-dasharray="6 6"') + '/>'; };
     var C = { x:g.cx, y:g.cy };
     ['b', 't', 's'].forEach(function(t){
       s += line(C, P[t + '1'], lit.indexOf(t + '1') >= 0);
@@ -94814,8 +94906,8 @@ function makeRadar(dims, size) {
     /* ★ v5.275.0 點亮回饋:頭像外圈呼吸光芒(平時透明,點亮成功後加 .on 跑 2 秒 = 兩次呼吸) */
     s += '<circle class="cst-aura cst-auraR" cx="' + g.cx + '" cy="' + g.cy + '" r="56" fill="none" stroke="#ffd24a" stroke-width="4"/>';
     /* 軌道名(爆發在 b2 左側、天賦/技能在貳星下方;星名一律另放,彼此不重疊) */
-    var tl = { b:{ x:P.b2.x - 34, y:P.b2.y + 6, a:'end' }, t:{ x:P.t2.x + 10, y:P.t2.y + 50, a:'middle' }, s:{ x:P.s2.x - 10, y:P.s2.y + 50, a:'middle' } };
-    ['b', 't', 's'].forEach(function(t){ s += '<text class="cst-lb" x="' + tl[t].x + '" y="' + tl[t].y + '" text-anchor="' + tl[t].a + '" font-size="15" font-weight="800" fill="#9fb4ff">' + _esc(_T(TRACK[t].cute, TRACK[t].prem)) + '</text>'; });
+    var tl = { b:{ x:P.b2.x - 34, y:P.b2.y + 6, a:'end' }, t:{ x:P.t2.x + 25, y:P.t2.y + 50, a:'middle' }, s:{ x:P.s2.x - 25, y:P.s2.y + 50, a:'middle' } };
+    ['b', 't', 's'].forEach(function(t){ s += plate(tl[t],112)+'<text class="cst-lb" x="' + tl[t].x + '" y="' + tl[t].y + '" text-anchor="' + tl[t].a + '" font-size="15" font-weight="800" fill="' + _cstColor[t] + '">' + _esc(_T(TRACK[t].cute, TRACK[t].prem)) + '</text>'; });
     /* 星名位置:爆發軌放右側,天賦/技能軌放星的上方 */
     var lblPos = function(sl, p){ return (sl.charAt(0) === 'b') ? { x:p.x + 32, y:p.y + 5, a:'start' } : { x:p.x, y:p.y - 31, a:'middle' }; };
     /* 星 */
@@ -94823,14 +94915,9 @@ function makeRadar(dims, size) {
       var p = P[sl], isLit = lit.indexOf(sl) >= 0;
       var can = !isLit && owned && canLight && (!PRE[sl] || lit.indexOf(PRE[sl]) >= 0) && (held - lit.length) > 0;
       var cls = 'cst-star' + (isLit ? ' lit' : '') + (can ? ' can' : '') + (_mapState.sel === sl ? ' sel' : '');
-      var fill = isLit ? '#ffd24a' : (can ? '#ffffff' : '#2a3366');
-      s += '<g class="' + cls + '" data-cst-star="' + sl + '" tabindex="0">'
-        + '<circle class="cst-glow" cx="' + p.x + '" cy="' + p.y + '" r="40" fill="url(#cstGl)"/>'
-        + '<circle cx="' + p.x + '" cy="' + p.y + '" r="34" fill="transparent"/>'   /* 加大點擊範圍(手機橫放縮圖後仍約 46px) */
-        + '<circle class="cst-ring" cx="' + p.x + '" cy="' + p.y + '" r="24" fill="none" stroke="' + (isLit ? '#fff3c0' : '#5a6aaa') + '" stroke-width="2"/>'
-        + '<circle class="cst-core" cx="' + p.x + '" cy="' + p.y + '" r="17" fill="' + fill + '"/>'
-        + '<text x="' + p.x + '" y="' + (p.y + 6) + '" text-anchor="middle" font-size="17" font-weight="900" fill="' + (isLit ? '#5a3a00' : (can ? '#1a2266' : '#8090c8')) + '">★</text>'
-        + (function(){ var lp = lblPos(sl, p); return '<text class="cst-lb" x="' + lp.x + '" y="' + lp.y + '" text-anchor="' + lp.a + '" font-size="14" font-weight="800" fill="' + (isLit ? '#ffe9a8' : '#aab6e6') + '">' + SLOT_LBL[sl] + '</text>'; })()
+      s += '<g class="' + cls + '" data-cst-star="' + sl + '" role="button" aria-label="'+_esc(SLOT_LBL[sl]+' '+e.s[sl].n+(isLit?' 已點亮':can?' 可點亮':''))+'" tabindex="0">'
+        + _cstJewel(sl,p,isLit,can,_mapState.sel===sl)
+        + (function(){ var lp = lblPos(sl, p); return plate(lp,60)+'<text class="cst-lb" x="' + lp.x + '" y="' + lp.y + '" text-anchor="' + lp.a + '" font-size="14" font-weight="800" fill="' + (isLit ? '#ffe9a8' : _cstColor[sl[0]]) + '">' + SLOT_LBL[sl] + '</text>'; })()
         + '</g>';
     });
     s += '</svg>';
@@ -94839,13 +94926,16 @@ function makeRadar(dims, size) {
   function _sideHtml(k, e, lit, held, owned){
     var sl = _mapState.sel;
     if(!sl){
-      return '<button type="button" class="cst-sx" data-cst-act="sideclose">✕</button>'
-        + '<div class="cst-sname">' + _T('點一顆星星看看它的效果', '點選星圖上的命星以查看效果') + '</div>'
-        + '<div class="cst-desc">' + _T('每拿到 1 顆命星,就可以選一條路點亮下一顆星。同一條路要先點「壹」才能點「貳」。',
-                                         '每獲得 1 顆命星,可自選任一軌道點亮下一顆;同軌道須先點「壹」才能點「貳」。壹=進化(數值與條件),貳=質變(新機制)。') + '</div>';
+      var roster = SLOTS.map(function(slot){
+        var status = lit.indexOf(slot)>=0?'✓ 已點亮':(PRE[slot] && lit.indexOf(PRE[slot])<0?'先點壹':(held>lit.length&&owned&&_ready()&&(!_isProtag(k)||_awakened())?'可點亮':'未點亮'));
+        return '<button type="button" data-cst-star="'+slot+'"><small style="color:'+_cstColor[slot[0]]+'">'+SLOT_LBL[slot]+' · '+status+'</small>'+_esc(e.s[slot].n)+'</button>';
+      }).join('');
+      return '<div class="cst-sname">✧ 六顆命星</div><div class="cst-roster">'+roster+'</div>'
+        + '<div class="cst-desc">選一顆命星查看效果。同一路線先點亮「壹」，再點亮「貳」。</div>';
     }
     var st = e.s[sl], isLit = lit.indexOf(sl) >= 0, cute = _cute();
     var h = '<button type="button" class="cst-sx" data-cst-act="sideclose">✕</button>';
+    h += '<button type="button" class="cst-btn alt cst-back" data-cst-act="sideclose">‹ 六顆命星</button>';
     h += '<div class="cst-slot">' + SLOT_LBL[sl] + ' ' + _typeBadge(st) + '</div>';
     h += '<div class="cst-sname">' + _esc(st.n) + '</div>';
     if(st.k) h += '<div class="cst-sk">' + _T('強化技能:', '對應技能:') + '「' + _esc(st.k) + '」</div>';
@@ -94911,6 +95001,14 @@ function makeRadar(dims, size) {
       if(!ov){
         ov = document.createElement('div'); ov.id = 'cst-map-ov';
         ov.addEventListener('click', _onMapClick);
+        ov.addEventListener('keydown',function(ev){
+          var node=ev.target.closest('.cst-star');
+          if(!node||(ev.key!=='Enter'&&ev.key!==' '))return;
+          ev.preventDefault();
+          var slot=node.dataset.cstStar;
+          _onMapClick(ev);
+          ov.querySelector('.cst-star[data-cst-star="'+slot+'"]')?.focus();
+        });
         document.body.appendChild(ov);
       }
       _mapState.name = name; _mapState.sel = '';

@@ -664,7 +664,7 @@ html body #bBu.rdy{border-color:#ffe27a;box-shadow:0 0 0 2px rgba(10,14,24,.85),
  html body #bS2{width:44px;height:44px;right:88px;bottom:122.6px}   /* ★ v5.737.0 三平台重疊檢查：R 技能往下移，避開小地圖縮放鈕 */
  html body #bAct{right:215px;bottom:160px}
  #actPad{right:46px;bottom:46px;width:96px;height:96px;background:radial-gradient(circle at 100% 100%,transparent 0 40px,rgba(8,16,26,.42) 42px 91px,rgba(120,230,255,.32) 92px 94px,transparent 95px)}
- /* ★ v5.737.0 老師 12-11「檢查三個平台按鍵和視窗覆蓋重疊」手機修正：道具鈕移到 V 特殊指令正上方(原本壓在 V 上)；竹葉幣/鑰匙/藥水數字移到倒數左邊(原本被 R 技能蓋住)；小地圖 96→84；操作說明改接在隊友列表下面(小手機會被隊友列表壓住) */
+ /* ★ v5.737.0 老師 12-11「檢查三個平台按鍵和視窗覆蓋重疊」手機修正：道具鈕移到 V 特殊指令正上方(原本壓在 V 上)；幻境幣/鑰匙/藥水數字移到倒數左邊(原本被 R 技能蓋住)；小地圖 96→84；操作說明改接在隊友列表下面(小手機會被隊友列表壓住) */
  html body #bItem{right:auto;left:calc(50% + 70px);bottom:66px}
  html body #topR #inv{position:absolute;right:calc(100% + 6px);top:2px;margin:0;white-space:nowrap;font-size:12px;line-height:1.35}
  body #mini{width:84px;height:84px}body #mzb{width:84px}
@@ -915,7 +915,7 @@ function BK(){return (typeof S0!=='undefined'&&S0&&S0.bossK)||(TREES[TREE]||TREE
 function BN(){return MD[BK()].n}
 /* ★★ 起菁英帶詞綴；★★★ 每局一種天氣事件(依地圖號碼固定，種子碼重玩也一樣) */
 const AFX={rage:{n:'狂暴'},shield:{n:'護盾'},swift:{n:'迅捷'},regen:{n:'再生'},split:{n:'分裂'}};
-const EVTS={night:{n:'🌙 夜晚',d:'四周變暗，只看得到身邊'},rain:{n:'🌧 下雨',d:'毒霧和黏液很快被沖掉，怪物比較晚發現你'},harvest:{n:'🌾 豐收',d:'打倒怪物竹葉幣 ×2、比較常掉道具'},swarm:{n:'👾 魔物潮',d:'每間房多 1 隻怪，竹葉幣 ×1.5'}};
+const EVTS={night:{n:'🌙 夜晚',d:'四周變暗，只看得到身邊'},rain:{n:'🌧 下雨',d:'毒霧和黏液很快被沖掉，怪物比較晚發現你'},harvest:{n:'🌾 豐收',d:'打倒怪物幻境幣 ×2、比較常掉道具'},swarm:{n:'👾 魔物潮',d:'每間房多 1 隻怪，幻境幣 ×1.5'}};
 const EVT_K=Object.keys(EVTS);
 function evCoin(){return EVT==='harvest'?2:EVT==='swarm'?1.5:1}
 function evS(){return EVT==='rain'?.75:1}
@@ -1459,7 +1459,7 @@ function killEnemy(e){if(e.mimV&&!e.mimDone){if(!(e.hp>=1))e.hp=1;mimBeg(e);retu
  try{lvGain(e)}catch(_){}   /* ★ v5.700.0 幻境等級經驗 */
  if(e.boss){bossDefeated(e);return}
  plantOnKill(e);mzRespQ(e);
- let c=e.vault?60:e.mimT?(e.mimRes>1?40:20):e.ty==='mimic'?100:e.el?20:3+Math.floor(Math.random()*4);c=Math.round(c*blessing.coinMul*evCoin());S0.coins+=c;addTxt(e.x,e.y-40,'+'+c+' 竹葉幣','#ffe27a');S0.en=Math.min(10,S0.en+.3*blessing.enMul);
+ let c=e.vault?60:e.mimT?(e.mimRes>1?40:20):e.ty==='mimic'?100:e.el?20:3+Math.floor(Math.random()*4);c=Math.round(c*blessing.coinMul*evCoin());S0.coins+=c;addTxt(e.x,e.y-40,'+'+c+' 幻境幣','#ffe27a');S0.en=Math.min(10,S0.en+.3*blessing.enMul);
  if(e.vault){if(!S0.vault.seed&&Math.random()<.15){S0.vault.seed=1;gainSeed('寶物庫的寶箱怪',3)}}
  else if(e.mimT&&S0.tut){tutMimPrize(e)}
  else if(e.ty==='mimic'){S0.F.mimic++;gainSeed('寶箱怪',e.mimRes>1?3:2);mzMimicPrize(e)}else if(!e.rsp&&Math.random()<(e.el?SEED_P.elite:SEED_P.mob))gainSeed(e.el?'精英怪':e.d.n)
@@ -2842,13 +2842,13 @@ function interact(){if(paused||(CPEND&&CPEND.s===S0))return;const o=near;if(!o)r
  if(o.k==='vexit'){leaveVault();return}
  if(o.k==='bossdoor'){if(!S0.key){toast('需要竹葉鑰匙：找到「知識石碑」答對題目',2400);return}L.boss.doors.forEach(([x,y])=>setT(x,y,G));S0.bossOpen=1;toast('BOSS 門打開了…小心！',2000);return}}
 const RW_IMG=[['經驗值','hero_exp_book'],['技能升級書','skill_upgrade_book'],['研磨','gear_grind_agent'],['洗鍊','gear_reroll_agent'],['果實','burst_upgrade_fruit']];
-function rwRow(s,i){const ic=[['活力果汁',icI('staj')],['竹筒元氣水',icI('staw')],['疾風蜂蜜糖',icI('stah')],['竹葉幣',icI('leaf')],['大補血',icI('big')],['補血',icI('hp')],['能量',icI('en')],['卷軸',icI('scroll')],['羽毛',icI('feather')],['知識幣',icI('kc')],['答題寶物',icI('gem')],['經驗值','📘'],['技能升級書','📖'],['研磨','🧴'],['洗鍊','🎲'],['果實','🍑'],['種子',icI('seed')],['減半',icI('half')]];let em='🎁';for(const [k,v] of ic)if(s.includes(k)){em=v;break}for(const [k,v] of RW_IMG)if(s.includes(k)){em='<img src="../items/item_'+v+'.webp" alt="">';break}
+function rwRow(s,i){const ic=[['活力果汁',icI('staj')],['竹筒元氣水',icI('staw')],['疾風蜂蜜糖',icI('stah')],['幻境幣',icI('leaf')],['大補血',icI('big')],['補血',icI('hp')],['能量',icI('en')],['卷軸',icI('scroll')],['羽毛',icI('feather')],['知識幣',icI('kc')],['答題寶物',icI('gem')],['經驗值','📘'],['技能升級書','📖'],['研磨','🧴'],['洗鍊','🎲'],['果實','🍑'],['種子',icI('seed')],['減半',icI('half')]];let em='🎁';for(const [k,v] of ic)if(s.includes(k)){em=v;break}for(const [k,v] of RW_IMG)if(s.includes(k)){em='<img src="../items/item_'+v+'.webp" alt="">';break}
  const f=s.includes('【正式】'),sd=s.includes('【種子加成】'),hv=s.includes('減半');const t=s.replace('【正式】','').replace('【種子加成】','');return `<div class="${f?'f':sd?'s':''}" style="animation-delay:${i*.08}s"><i>${em}</i>${t}${hv?'':f?'<em>正式</em>':sd?'<em>種子加成</em>':'<em>這局用</em>'}</div>`}
 /* ★ v5.617.0 寶箱知識幣 1000~30000：依稀有度分區間，區間內偏向低值亂數（越高越難抽到） */
 const KC_RNG=[[100,300],[300,800],[800,1600],[1600,3000]];   /* ★ 12-08 老師選 A：寶箱知識幣全部 ÷10 */
 function kcRoll(r){const [lo,hi]=KC_RNG[r];return Math.round((lo+(hi-lo)*Math.pow(Math.random(),1.7))/10)*10}
 function openChest(o){let r=o.rar;if(S0.upNext&&!o.vault&&!o.bossC&&r<3){S0.upNext=0;r++;toast('🔥 連續答對的獎勵：這個寶箱升級成'+RAR[r].n+'！',2600)}const KC=kcRoll(r);const lines=[];const F=S0.F;const cm=blessing.coinMul;const F0=Object.assign({},F);
- const coin=Math.round([10+Math.floor(Math.random()*11),30+Math.floor(Math.random()*21),80,150][r]*.7);S0.coins+=Math.round(coin*cm);lines.push('竹葉幣 +'+Math.round(coin*cm));   /* ★ v5.719.0 寶箱竹葉幣砍三成 */
+ const coin=Math.round([10+Math.floor(Math.random()*11),30+Math.floor(Math.random()*21),80,150][r]*.7);S0.coins+=Math.round(coin*cm);lines.push('幻境幣 +'+Math.round(coin*cm));   /* ★ v5.719.0 寶箱幻境幣砍三成 */
  if(r===0){if(Math.random()<.5){S0.inv.small++;lines.push('小補血藥水 ×1')}F.kc+=KC;if(Math.random()<.2){F.treasure++;lines.push('【正式】答題寶物 ×1（＝知識幣 +20）')}lines.push('【正式】知識幣 +'+KC)}
  if(r<=1&&Math.random()<[.3,.35][r]){S0.inv.stamina=(S0.inv.stamina||0)+1;lines.push('活力果汁 ×1')}
  if(r===1){if(Math.random()<.5)S0.inv.big++,lines.push('大補血藥水 ×1');else S0.inv.energy++,lines.push('能量藥水 ×1');F.kc+=KC;lines.push('【正式】知識幣 +'+KC);if(Math.random()<.4){F.exp++;lines.push('【正式】英雄經驗值之書 ×1')}if(Math.random()<.4){F.treasure++;lines.push('【正式】答題寶物 ×1（＝知識幣 +20）')}}
@@ -3089,7 +3089,7 @@ const BL=[
  {id:'crit',n:'暴擊之眼',d:v=>`暴擊率 +${Math.round(v*100)}%`,v:[.1,.15,.25],a:v=>blessing.crit+=v},
  {id:'swb',n:'換人突擊',d:v=>`換人上場時震開周圍敵人（攻擊 ${Math.round(200*v)}%）`,v:[1,1.6,2.5],a:v=>blessing.switchBlast+=v},
  {id:'qh',n:'知識之光',d:v=>`每答對 1 題全隊回 ${Math.round(v*100)}% 血`,v:[.06,.1,.15],a:v=>blessing.quizHeal+=v},
- {id:'coin',n:'寶箱獵人',d:v=>`竹葉幣 +${Math.round(v*100)}%`,v:[.3,.5,.8],a:v=>blessing.coinMul+=v}];
+ {id:'coin',n:'寶箱獵人',d:v=>`幻境幣 +${Math.round(v*100)}%`,v:[.3,.5,.8],a:v=>blessing.coinMul+=v}];
 const RN=['','普通','稀有','傳說'],RC=['','#6b9e78','#2f7fd0','#d08a10'];
 function pickBlessing(rar,after,title){const pool=BL.slice().sort(()=>Math.random()-.5).slice(0,3);const BLR=80;
  advSfx('sfx-goddess',.55);showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E6%98%9F%E7%A9%BA%E7%A5%9D%E7%A6%8F.webp)"></div><h2>${title||'選一個祝福'}</h2><p>選一個喜歡的，這一局全隊都會變更強！<span class="tagc" style="background:${RC[rar]}">${RN[rar]}</span></p><div class="bl">${pool.map((b,i)=>`<button class="mb r${rar}" data-i="${i}"><b>${b.n}</b><br><span style="font-size:14px">${b.d(b.v[rar-1])}</span></button>`).join('')}</div><div class="row"><button class="mb" id="blRe" ${S0.coins<BLR?'disabled style="opacity:.5"':''}>🔄 重抽三個祝福（${icI('leaf')}${BLR}，你有 ${S0.coins}）</button></div>`,false);
@@ -3098,7 +3098,7 @@ function pickBlessing(rar,after,title){const pool=BL.slice().sort(()=>Math.rando
 /* ===== 商店、道具 ===== */
 const POT_P=50,POT_RUN=4;
 function potShop(back){const used=t=>{const p=ptsOf(t.k);return p.vit+p.str+p.wis+p.agi};
- showModal('<h2>🧪 幻境能力重置藥水</h2><div class="npc"><img src="img/o_farmer.webp" alt=""><div class="say">「這瓶<b>買了會馬上生效</b>喔！選一位英雄，他的四項素質會全部退回來，<b>記得馬上重新加點</b>，不然會變弱！」<br>'+icI('leaf')+' '+POT_P+' 竹葉幣（這個迷宮還能買 '+(POT_RUN-(S0.potB|0))+' 瓶）</div></div><p class="bagN">要重置哪一位？</p><div class="ch">'+S0.team.map((t,j)=>'<button data-j="'+j+'"'+(used(t)?'':' disabled style="opacity:.5"')+'>'+esc(t.d.n)+'　<small>'+(used(t)?'已分配 '+used(t)+' 點 → 全部退回':'還沒有分配過點數')+'</small></button>').join('')+'</div><div class="row"><button class="mb pri" id="mOk">先不要</button></div>',true);
+ showModal('<h2>🧪 幻境能力重置藥水</h2><div class="npc"><img src="img/o_farmer.webp" alt=""><div class="say">「這瓶<b>買了會馬上生效</b>喔！選一位英雄，他的四項素質會全部退回來，<b>記得馬上重新加點</b>，不然會變弱！」<br>'+icI('leaf')+' '+POT_P+' 幻境幣（這個迷宮還能買 '+(POT_RUN-(S0.potB|0))+' 瓶）</div></div><p class="bagN">要重置哪一位？</p><div class="ch">'+S0.team.map((t,j)=>'<button data-j="'+j+'"'+(used(t)?'':' disabled style="opacity:.5"')+'>'+esc(t.d.n)+'　<small>'+(used(t)?'已分配 '+used(t)+' 點 → 全部退回':'還沒有分配過點數')+'</small></button>').join('')+'</div><div class="row"><button class="mb pri" id="mOk">先不要</button></div>',true);
  $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,t=S0.team[j];if(!t||!used(t)||S0.coins<POT_P||(S0.potB|0)>=POT_RUN)return;S0.coins-=POT_P;S0.potB=(S0.potB|0)+1;advSfx('sfx-sell-item',.6);ptsResetLocal(t.k);fmAdd={k:t.k,vit:0,str:0,wis:0,agi:0};try{mzSave(1)}catch(e){}closeModal();toast('🧪 '+t.d.n+' 的素質全部退回來了！現在就把點數加好',3200);setTimeout(()=>{try{teamInfo(j)}catch(e){}},60)})}
 /* ★ 老師 12-12「領角鴞 NPC 會順便提示這隻的攻略要點」：每隻 BOSS 一組要點(要和實際招式一致，改 BOSS 招式時這裡一起改；新 BOSS 在這裡加一筆) */
 const BOSS_TIP={
@@ -3107,13 +3107,13 @@ const BOSS_TIP={
  tree:['牠的<b>根鬚突刺</b>會從地下冒出來，看到紅圈就離開。','牠會種下<b>壞樹苗</b>，10 秒內打掉，不然會長成棘藤妖。','牠走得很慢，被追的時候拉開距離、補好血再回來打。']};
 function bossTipHtml(){const k=BK(),tp=BOSS_TIP[k]||['先把血補滿、能量存好再進去。','地上出現紅圈就快離開。'];return '「咕咕——裡面是<b>'+esc(BN())+'</b>。聽好囉：」<ul class="owlTip">'+tp.map(x=>'<li>'+x+'</li>').join('')+'</ul>「需要什麼就跟我買，準備好再進去！」'}
 function openShop(back){back=back||closeModal;const it=[{k:'small',im:'hp',n:'小補血藥水（回 30% 血）',p:30},{k:'big',im:'big',n:'大補血藥水（回 60% 血）',p:60},{k:'energy',im:'en',n:'能量藥水（能量 +5）',p:50},{k:'stamina',im:'staj',n:'活力果汁（耐力回滿、10 秒不耗耐力）',p:40},{k:'bless',n:'祝福三選一（普通）',p:120},{k:'hint',n:'💡 答題提示卡（答題時刪掉一個錯的選項）',p:50},{k:'map',n:'🗺️ 點亮整張小地圖',p:100,lim:!!S0.mapRev},{k:'rev',n:'💖 全隊復活（倒下的隊友回 50% 血）',p:150,lim:!S0.team.some(t=>!t.alive)}];
- /* ★ 老師 12-12：阿伯也賣「幻境能力重置藥水」50 竹葉幣，每個迷宮最多 4 瓶；「買了就立即生效」：選一位英雄當場重置，不進背包。S0.potB 跟著迷宮存檔，重新整理不能多買。教學關不賣。 */
+ /* ★ 老師 12-12：阿伯也賣「幻境能力重置藥水」50 幻境幣，每個迷宮最多 4 瓶；「買了就立即生效」：選一位英雄當場重置，不進背包。S0.potB 跟著迷宮存檔，重新整理不能多買。教學關不賣。 */
  if(!S0.tut)it.push({k:'pot',n:'🧪 幻境能力重置藥水（買了馬上重置一位英雄的素質）'+((S0.potB|0)?'　已買 '+(S0.potB|0)+'/'+POT_RUN:''),p:POT_P,lim:(S0.potB|0)>=POT_RUN});
  /* ★ v5.754.0 老師 12-12「教學關讓阿伯免費讓玩家買一件商品」：教學中第一次逛小攤可任選一件免費(秘林種子除外)，拿完其他恢復原價。
     送的都是這一局用的消耗品/祝福，不會變成正式資產；重開教學也只是這一局用，不能刷。 */
  const fr=()=>!!(S0.tut&&!S0.tut.free),frOk=x=>fr()&&x.k!=='seed'&&!x.lim,cost=x=>frOk(x)?0:x.p;
- const owl=!!S0.shopOwl&&!S0.tut;const draw=()=>{showModal(`<h2>${owl?'領角鴞的小攤':'茶農阿伯的小攤'}</h2><div class="npc"><img src="img/${owl?'wq_owl':'o_farmer'}.webp" alt=""><div class="say">${owl?bossTipHtml():''}${owl?'':fr()?'「小英雄第一次來吧？阿伯請客！<b>任選一樣免費送你</b>，下次就要用竹葉幣買囉～」':'「小英雄，辛苦啦！用竹葉幣換點好東西，繼續加油喔！」'}<br>${icI('leaf')} 你有 <b>${S0.coins}</b> 竹葉幣</div></div>${shopTabs('b')}${fr()?'<p class="bagN">🎓 教學贈送：點一樣就免費拿走（只送一次）</p>':''}<div class="ch">${it.map((x,i)=>`<button data-i="${i}" ${S0.coins<cost(x)||x.lim?'disabled style="opacity:.5"':''}>${x.im?icI(x.im,'big2')+' ':x.k==='seed'?icI('seed','big2')+' ':''}${x.n}　<b style="float:right">${frOk(x)?'<span style="color:#2e9e4a">🎁 免費</span> <s style="opacity:.55;font-weight:400">'+icI('leaf')+x.p+'</s>':icI('leaf')+x.p}</b></button>`).join('')}</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>`,true);
-  $('mOk').onclick=back;shopTabBind(back);$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<cost(x)||x.lim)return;if(x.k==='pot'){potShop(back);return}if(['small','big','energy','stamina','hint'].includes(x.k)&&!(S0.inv[x.k]>0)&&bagFull()){bagFullMsg();return}if(x.k==='seed')weekBuyAdd();const gift=frOk(x);S0.coins-=cost(x);if(gift){S0.tut.free=1;toast('🍃 茶農阿伯：「拿去吧！之後打怪、開寶箱存竹葉幣，再來找阿伯買喔！」',3200)}if(S0.tut)S0.tut.buy=1;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
+ const owl=!!S0.shopOwl&&!S0.tut;const draw=()=>{showModal(`<h2>${owl?'領角鴞的小攤':'茶農阿伯的小攤'}</h2><div class="npc"><img src="img/${owl?'wq_owl':'o_farmer'}.webp" alt=""><div class="say">${owl?bossTipHtml():''}${owl?'':fr()?'「小英雄第一次來吧？阿伯請客！<b>任選一樣免費送你</b>，下次就要用幻境幣買囉～」':'「小英雄，辛苦啦！用幻境幣換點好東西，繼續加油喔！」'}<br>${icI('leaf')} 你有 <b>${S0.coins}</b> 幻境幣</div></div>${shopTabs('b')}${fr()?'<p class="bagN">🎓 教學贈送：點一樣就免費拿走（只送一次）</p>':''}<div class="ch">${it.map((x,i)=>`<button data-i="${i}" ${S0.coins<cost(x)||x.lim?'disabled style="opacity:.5"':''}>${x.im?icI(x.im,'big2')+' ':x.k==='seed'?icI('seed','big2')+' ':''}${x.n}　<b style="float:right">${frOk(x)?'<span style="color:#2e9e4a">🎁 免費</span> <s style="opacity:.55;font-weight:400">'+icI('leaf')+x.p+'</s>':icI('leaf')+x.p}</b></button>`).join('')}</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>`,true);
+  $('mOk').onclick=back;shopTabBind(back);$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.i];if(S0.coins<cost(x)||x.lim)return;if(x.k==='pot'){potShop(back);return}if(['small','big','energy','stamina','hint'].includes(x.k)&&!(S0.inv[x.k]>0)&&bagFull()){bagFullMsg();return}if(x.k==='seed')weekBuyAdd();const gift=frOk(x);S0.coins-=cost(x);if(gift){S0.tut.free=1;toast('🍃 茶農阿伯：「拿去吧！之後打怪、開寶箱存幻境幣，再來找阿伯買喔！」',3200)}if(S0.tut)S0.tut.buy=1;advSfx('sfx-sell-item',.6);if(x.k==='bless'){pickBlessing(1,()=>openShop(back))}else if(x.k==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ 整張小地圖都亮起來了！',2200);openShop(back)}else if(x.k==='rev'){reviveSkill(.5);if(typeof buildTeamHud==='function')buildTeamHud();openShop(back)}else if(x.k==='seed'){gainSeed('茶農阿伯賣你');draw()}else{S0.inv[x.k]=(S0.inv[x.k]||0)+1;draw()}})};draw()}
 /* ★ v5.738.0 老師 12-11「左下方新增物品包可以查詢所持物(分頁：消耗品、裝備、任務道具)」：B 鍵／左下 🎒 物品包；消耗品點一下就用 */
 let BAGT='c';
 function openItems(){if(paused||!S0)return;bagDraw(BAGT)}
@@ -3200,12 +3200,12 @@ function wqSpawn(w,qi){const rms=L.rooms.filter(wqRoomOk).sort(()=>Math.random()
  else if(w.q==='mail'){const st=L.start,ms=[];for(const m of rms){if(ms.length>=6)break;if(!st||m===st)continue;const p=wqTile(m);if(!p)continue;const a=[m.rx-st.rx,m.ry-st.ry];L.objs.push({k:'wqb',qi,x:p.x,y:p.y,lock:0,dx:a[0],dy:a[1]});ms.push(a)}
   w.ad=ms.sort(()=>Math.random()-.5).slice(0,3);w.need=Math.max(1,w.ad.length)}}
 function wqDlg(o){const w=wqOf(o);if(!w)return;const D=WQ[w.q],im=`<img src="img/${D.npc}.webp" alt="" style="width:86px;height:86px;object-fit:contain;float:left;margin:0 10px 4px 0">`;
- const rw=`<div style="clear:both;margin-top:6px;font-size:14px;color:#556">🎁 回報獎勵：知識幣 +${WQ_RW.kc}、英雄經驗值之書 ×${WQ_RW.exp}、竹葉幣 +${WQ_RW.coin}<br><small>忘記回報也沒關係：結算時會依完成進度發安慰獎</small></div>`;
+ const rw=`<div style="clear:both;margin-top:6px;font-size:14px;color:#556">🎁 回報獎勵：知識幣 +${WQ_RW.kc}、英雄經驗值之書 ×${WQ_RW.exp}、幻境幣 +${WQ_RW.coin}<br><small>忘記回報也沒關係：結算時會依完成進度發安慰獎</small></div>`;
  if(w.st===0){showModal(`<h2>${D.ic} ${D.nn}的委託：${D.t}</h2>${im}<p style="text-align:left">${D.d(w)}</p>${rw}<div class="row"><button class="mb" id="wqNo">先不要</button><button class="mb pri" id="wqYes">✅ 接受委託</button></div>`,true);
   $('wqNo').onclick=()=>closeModal();$('wqYes').onclick=()=>{w.st=1;wqSpawn(w,o.qi);closeModal();advSfx('sfx-powerup',.5);toast(D.ic+' 接下委託！物品列旁的「V 特殊指令」可以用「'+D.cn+'」了'+(w.q==='mail'&&w.ad&&w.ad[0]?'　第 1 封地址：'+wqAddr(w.ad[0]):''),w.q==='mail'?5000:3000);wqBtn(1)};return}
  if(w.st===1&&!wqDone(w)){showModal(`<h2>${D.ic} ${D.t}</h2>${im}<p style="text-align:left">進度：<b>${w.p} / ${w.need}</b><br>${D.d(w)}</p><div class="row" style="clear:both"><button class="mb pri" id="wqOk">好，我再去找找</button></div>`,true);$('wqOk').onclick=()=>closeModal();return}
  if(w.st===1){w.st=2;const F=S0.F;F.kc+=WQ_RW.kc;F.exp+=WQ_RW.exp;S0.coins+=WQ_RW.coin;sfx('coin');advSfx('sfx-level-up',.5);fx({k:'ring',x:o.x,y:o.y-40,r:70,c:D.c});
-  showModal(`<h2>🎉 委託完成：${D.t}</h2>${im}<p style="text-align:left">「謝謝你！${D.nn}會記得你的幫忙！」</p><div style="clear:both;text-align:left;font-size:15px">【正式】知識幣 +${WQ_RW.kc}<br>【正式】英雄經驗值之書 ×${WQ_RW.exp}<br>竹葉幣 +${WQ_RW.coin}</div><div class="row"><button class="mb pri" id="wqOk">收下</button></div>`,true);$('wqOk').onclick=()=>closeModal();return}
+  showModal(`<h2>🎉 委託完成：${D.t}</h2>${im}<p style="text-align:left">「謝謝你！${D.nn}會記得你的幫忙！」</p><div style="clear:both;text-align:left;font-size:15px">【正式】知識幣 +${WQ_RW.kc}<br>【正式】英雄經驗值之書 ×${WQ_RW.exp}<br>幻境幣 +${WQ_RW.coin}</div><div class="row"><button class="mb pri" id="wqOk">收下</button></div>`,true);$('wqOk').onclick=()=>closeModal();return}
  toast('「'+D.nn+'：謝謝你，今天幫了大忙！」')}
 /* V 特殊指令：找身邊可以用的目標 */
 function wqTargets(){const out=[];if(!S0||!S0.wq)return out;S0.wq.list.forEach((w,qi)=>{if(w.st!==1||wqDone(w))return;
@@ -3281,11 +3281,11 @@ function dayKey(){try{if(BR&&BR.day)return String(BR.day())}catch(e){}const d=ne
 function dqGet(){const k=dayKey();let o=null;try{o=JSON.parse(localStorage.getItem(mzUK('mzrg_daily'))||'null')}catch(e){}if(!o||o.d!==k){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;o={d:k,i:h%DQ.length,p:0,c:0}}return o}
 function dqSet(o){try{localStorage.setItem(mzUK('mzrg_daily'),JSON.stringify(o))}catch(e){}}
 function questTick(){if(!S0||S0.tut||!S0.quests)return;
- S0.quests.forEach(q=>{if(q.done)return;const Q=QPOOL[q.id];if(!Q||Q.g()<q.n)return;q.done=1;S0.coins+=30;S0.F.kc+=10;advSfx('sfx-level-up',.5);toast('✅ 任務完成：'+Q.t(q.n)+'　竹葉幣 +30、【正式】知識幣 +10',2600)});
+ S0.quests.forEach(q=>{if(q.done)return;const Q=QPOOL[q.id];if(!Q||Q.g()<q.n)return;q.done=1;S0.coins+=30;S0.F.kc+=10;advSfx('sfx-level-up',.5);toast('✅ 任務完成：'+Q.t(q.n)+'　幻境幣 +30、【正式】知識幣 +10',2600)});
  const sn={kill:S0.kills||0,chest:S0.opened||0,quiz:S0.qOk||0,boss:S0.bossDone?1:0},pv=S0._dq||(S0._dq=Object.assign({},sn));let ch=0;const o=dqGet(),q=DQ[o.i];
  for(const k in sn){const d=sn[k]-(pv[k]||0);if(d>0){if(k===q.id&&!o.c&&o.p<q.n){o.p=Math.min(q.n,o.p+d);ch=1;if(o.p>=q.n)toast('📅 每日委託完成！按 P 打開四人詳情領取獎勵',3000)}pv[k]=sn[k]}}if(ch)dqSet(o)}
 function questHtml(){if(!S0.quests)return '';const o=dqGet(),q=DQ[o.i];
- return '<div class="tiq"><b>📜 這局任務</b>（完成各送竹葉幣 30、正式知識幣 10）<ul>'+S0.quests.map(x=>{const Q=QPOOL[x.id];return '<li>'+(x.done?'✅ ':'⬜ ')+Q.t(x.n)+'　<small>'+Math.min(x.n,Q.g())+' / '+x.n+'</small></li>'}).join('')+'</ul>'
+ return '<div class="tiq"><b>📜 這局任務</b>（完成各送幻境幣 30、正式知識幣 10）<ul>'+S0.quests.map(x=>{const Q=QPOOL[x.id];return '<li>'+(x.done?'✅ ':'⬜ ')+Q.t(x.n)+'　<small>'+Math.min(x.n,Q.g())+' / '+x.n+'</small></li>'}).join('')+'</ul>'
   +'<b>📅 每日委託</b>（每天一次：正式知識幣 50＋技能升級書 1）<br>'+q.t+'　<small>'+o.p+' / '+q.n+'</small> '+(o.c?'<small>✅ 今天已領</small>':o.p>=q.n?(PAY?'<button class="mb pri" id="dqC">🎁 領取</button>':'<small>（'+(FREE?'試玩體驗版不發獎勵':'試玩版不會真的發獎')+'）</small>'):'')+'</div>'}
 function dqClaim(){const o=dqGet();if(o.c||o.p<DQ[o.i].n||!PAY)return;const b=$('dqC');if(b){b.disabled=true;b.textContent='領取中…'}
  _to(_p(()=>BR.dailyClaim()),15000).then(r=>{if(r&&(r.ok||r.already)){o.c=1;dqSet(o);toast(r.ok?'🎁 每日委託獎勵已放進帳號：知識幣 50、技能升級書 1':'今天的每日委託已經領過了',2600)}else toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)}).catch(()=>{toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)})}
@@ -3359,7 +3359,7 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
  const qs=[];if(S0.key)qs.push(R('🗝️','竹葉鑰匙','開 BOSS 門用',LK('任務物品不可賣')));const sd=S0.gotSeeds||[];if(sd.length)qs.push(R('🌱','秘林種子 ×'+sd.length,'結算後帶回背包',LK('任務物品不可賣')));
  if(S0.wq&&S0.wq.list)S0.wq.list.forEach(w=>{const D=WQ[w.q];if(D&&w.st===1)qs.push(R(D.ic,esc(D.t),'委託進行中',LK('任務物品不可賣')))});
  const sec=(t,a,none)=>'<p class="slh">'+t+'</p>'+(a.length?a.join(''):'<p class="sln">'+none+'</p>');
- showModal('<h2>'+(owl?'領角鴞的小攤':'茶農阿伯的小攤')+'</h2><div class="npc"><img src="img/'+(owl?'wq_owl':'o_farmer')+'.webp" alt=""><div class="say">「用不到的東西可以賣給我，<b>價錢是買的一半</b>喔！賣掉就拿不回來，想清楚再賣。」<br>'+icI('leaf')+' 你有 <b id="slC">'+S0.coins+'</b> 竹葉幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格</div></div>'+shopTabs('s')+'<p class="slm" id="slM">'+(msg||'')+'</p><div class="bagB" id="slB">'+sec('🧪 消耗品',rows,'沒有可以賣的消耗品。')+sec('🛡️ 裝備（包包裡沒穿的）',gears.concat(lock),'沒有裝備。')+(qs.length?sec('📜 任務物品',qs,''):'')+'</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>',true);
+ showModal('<h2>'+(owl?'領角鴞的小攤':'茶農阿伯的小攤')+'</h2><div class="npc"><img src="img/'+(owl?'wq_owl':'o_farmer')+'.webp" alt=""><div class="say">「用不到的東西可以賣給我，<b>價錢是買的一半</b>喔！賣掉就拿不回來，想清楚再賣。」<br>'+icI('leaf')+' 你有 <b id="slC">'+S0.coins+'</b> 幻境幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格</div></div>'+shopTabs('s')+'<p class="slm" id="slM">'+(msg||'')+'</p><div class="bagB" id="slB">'+sec('🧪 消耗品',rows,'沒有可以賣的消耗品。')+sec('🛡️ 裝備（包包裡沒穿的）',gears.concat(lock),'沒有裝備。')+(qs.length?sec('📜 任務物品',qs,''):'')+'</div><div class="row"><button class="mb pri" id="mOk">離開</button></div>',true);
  $('mOk').onclick=back;shopTabBind(back);
  $('mbox').querySelectorAll('.gsl').forEach(x=>x.onclick=()=>{if(x.dataset.c&&!x._ask){x._ask=1;x.innerHTML='確定賣掉？';x.classList.add('pri');setTimeout(()=>{if(document.body.contains(x)){x._ask=0;x.classList.remove('pri');x.innerHTML='賣 '+icI('leaf')+x.dataset.p}},3000);return}
   const k=x.dataset.k,I=S0.inv;let nm='',p=0;
@@ -3368,9 +3368,9 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
   else if(/^sc[0-9]+$/.test(k)){const i=+k.slice(2);if(!(I.scroll&&i<I.scroll.length))return;I.scroll.splice(i,1);p=sellP('scroll');nm='法寶卷軸'}
   else if(SELL_BUY[k]||k==='feather'){if(!(I[k]>0))return;I[k]--;p=sellP(k);nm={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'}[k]}
   else return;
-  S0.coins+=p;S0.soldN=(S0.soldN|0)+1;advSfx('sfx-sell-item',.6);advSfx('sfx-coin',.45,120);try{mzSave(1)}catch(e){}const sy=$('slB')?$('slB').scrollTop:0;shopSell(back,'💰 賣掉「'+esc(nm)+'」，得到 '+icI('leaf')+' <b>'+p+'</b> 竹葉幣');if($('slB'))$('slB').scrollTop=sy})}
-/* 茶農阿伯收購：包包裡沒穿的裝備，稀有 5／史詩 10／傳說 20／神話 40 竹葉幣(賣掉就不能帶回冒險背包) */
-function gearSell(back){const bag=S0.gearBag||[];showModal('<h2>💰 賣裝備給茶農阿伯</h2><p class="bagN">'+icI('leaf')+' 你有 <b>'+S0.coins+'</b> 竹葉幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格<br>只能賣包包裡沒穿的；賣掉就拿不回來，也不能帶回冒險背包喔！</p><div class="bagB">'+(bag.length?bag.map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n)+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div><button class="mb gsl" data-g="'+esc(g.gid)+'">賣 '+icI('leaf')+gearSellP(g)+'</button></div>').join(''):'<p>包包裡沒有可以賣的裝備。</p>')+'</div><div class="row"><button class="mb pri" id="mOk">回小攤</button></div>',true);
+  S0.coins+=p;S0.soldN=(S0.soldN|0)+1;advSfx('sfx-sell-item',.6);advSfx('sfx-coin',.45,120);try{mzSave(1)}catch(e){}const sy=$('slB')?$('slB').scrollTop:0;shopSell(back,'💰 賣掉「'+esc(nm)+'」，得到 '+icI('leaf')+' <b>'+p+'</b> 幻境幣');if($('slB'))$('slB').scrollTop=sy})}
+/* 茶農阿伯收購：包包裡沒穿的裝備，稀有 5／史詩 10／傳說 20／神話 40 幻境幣(賣掉就不能帶回冒險背包) */
+function gearSell(back){const bag=S0.gearBag||[];showModal('<h2>💰 賣裝備給茶農阿伯</h2><p class="bagN">'+icI('leaf')+' 你有 <b>'+S0.coins+'</b> 幻境幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格<br>只能賣包包裡沒穿的；賣掉就拿不回來，也不能帶回冒險背包喔！</p><div class="bagB">'+(bag.length?bag.map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n)+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div><button class="mb gsl" data-g="'+esc(g.gid)+'">賣 '+icI('leaf')+gearSellP(g)+'</button></div>').join(''):'<p>包包裡沒有可以賣的裝備。</p>')+'</div><div class="row"><button class="mb pri" id="mOk">回小攤</button></div>',true);
  $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
 function gearAll(){return (S0.gearBag||[]).concat(...S0.team.map(t=>t.eq||[]))}
 /* ===== ★ 12-08 老師：P 鍵（或長按左上隊友頭像）開「四人詳情」：狀態剩幾秒、能力、技能、裝備；開著時遊戲暫停，Esc／✕／再按 P 關閉 ===== */
@@ -3432,11 +3432,11 @@ const GUIDE=[
  {t:'走、跑、跳、翻滾',im:['n_peb','n_stump'],l:['電腦用 WASD 或方向鍵，手機用左下搖桿；連點兩下方向或把搖桿推到底＝跑。','<b>跳</b>可以越過矮石頭、裂縫、地刺，淺綠色高台要跳上去。','在高台邊緣<b>朝外跳</b>可以直接跳到下面；敏捷 25 點以上或會飛的英雄，也能從下面朝岩壁跳上高台。','<b>翻滾</b>中不會受傷；敏捷越高滾得越遠。跑、跳、翻滾都會用掉耐力。']},
  {t:'攻擊和防禦',im:['pj_arrow','pj_fire'],l:['<b>攻擊</b>會朝滑鼠或手指點的方向打；按住 2 秒再放開＝重攻擊。','<b>防禦</b>受傷 -70%；敵人快打到的瞬間舉起來＝完美防禦，不受傷還 +1 能量。','地上變紅的地方就是敵人要打的範圍，趕快離開！']},
  {t:'技能和極限爆發',im:['pj_star','pj_sun'],l:['每位英雄有 2 招技能，用完要等冷卻（說明裡寫的都是秒）。','魔法技能可以<b>按住詠唱</b>，唸完威力更強、範圍更大。','能量滿 10 才能放<b>極限爆發</b>；能量滿的人身上會<b>發金光</b>。']},
- {t:'採集花草',im:['n_herb','n_poppy','n_mush','n_berry'],l:['花、草、菇、莓、小樹叢、竹叢不能用打的，靠近會出現<b>「採集」</b>鍵。','按住不動 1 秒就採到，可以拿到竹葉幣，有時還有道具。','採到一半走開或被打就會中斷，再採一次就好。']},
+ {t:'採集花草',im:['n_herb','n_poppy','n_mush','n_berry'],l:['花、草、菇、莓、小樹叢、竹叢不能用打的，靠近會出現<b>「採集」</b>鍵。','按住不動 1 秒就採到，可以拿到幻境幣，有時還有道具。','採到一半走開或被打就會中斷，再採一次就好。']},
  {t:'火、水、冰的小秘密',im:['pj_fire','pj_water','ic_sta_water'],l:['<b>燒起來了</b>？跳進水裡或被水打到就會熄掉。','<b>被冰住的敵人</b>碰到火會融化解凍。','身上<b>濕濕的</b>再被緩速，會直接結冰！善用屬性打怪更輕鬆。']},
  {t:'升級和成長素質',im:['ic_ap','ic_gem'],l:['打怪、答題會拿到幻境經驗，每升 1 級得到 1 點<b>成長素質</b>。','四種素質：<b>體魄</b>（血量）、<b>力量</b>（攻擊）、<b>智慧</b>（特技）、<b>敏捷</b>（速度、翻滾、耐力）。','出發前在編組畫面加點；想重新分配就用<b>重置藥水</b>（茶農阿伯或領角鴞有賣）。']},
  {t:'裝備和物品包',im:['o_chest_c0','o_chest_c1','o_chest_c2'],l:['寶箱和 BOSS 會掉裝備。每位英雄有<b>六格</b>：主手、副手、頭、身、腿、飾品。','按 P 開隊伍資訊，點格子就能穿上、換下，或和隊友交換。','物品包最多 <b>50 格</b>，滿了就把不要的賣給商人或丟掉。']},
- {t:'動物朋友的委託',im:['wq_bear','wq_otter','wq_deer','wq_gull'],l:['頭上有<b>黃色驚嘆號</b>的動物想請你幫忙。','答應以後照牠說的做（採集、送信、鑑定、拍照…），很多要答對題目才算。','做完回去找牠，就能拿到知識幣和竹葉幣。']},
+ {t:'動物朋友的委託',im:['wq_bear','wq_otter','wq_deer','wq_gull'],l:['頭上有<b>黃色驚嘆號</b>的動物想請你幫忙。','答應以後照牠說的做（採集、送信、鑑定、拍照…），很多要答對題目才算。','做完回去找牠，就能拿到知識幣和幻境幣。']},
  {t:'挑戰 BOSS',im:['wq_owl','o_bossdoor','o_farmer'],l:['BOSS 門口有<b>領角鴞商人</b>，會告訴你這隻 BOSS 的弱點，也可以補貨。','有些 BOSS 血變少會變更強。打不贏沒關係：全隊倒下會<b>退回門口</b>，整理好再挑戰。','真的打不過就提早結束，拿到的東西都會帶走。回去升級、加點再來！']}];
 function guide(back,pg){const n=GUIDE.length;pg=Math.max(0,Math.min(n-1,pg|0));const g=GUIDE[pg];try{localStorage.setItem('mzrg_gd','1')}catch(e){}
  showModal(`<h2>📖 冒險小教室 <small style="font-size:.6em;opacity:.7">${pg+1}／${n}</small></h2><div class="gdp"><div class="gdt">${g.t}</div><div class="gdi">${g.im.map(k=>`<img src="img/${k}.webp" alt="" onerror="this.remove()">`).join('')}</div><ul class="gdl">${g.l.map(x=>'<li>'+x+'</li>').join('')}</ul></div><div class="gdd">${GUIDE.map((_,i)=>`<i data-g="${i}" class="${i===pg?'on':''}"></i>`).join('')}</div><div class="row gdr"><button class="mb" id="gdL" ${pg?'':'disabled'}>◀ 上一頁</button><button class="mb" id="gdK">⌨️ 操作表</button><button class="mb pri" id="gdR">${pg<n-1?'下一頁 ▶':'我知道了！'}</button></div><div class="row"><button class="mb" id="gdH">畫面按鍵提示：${document.body.classList.contains('helpon')?'開':'關'}</button><button class="mb" id="gdX">關閉</button></div>`,true);
@@ -3492,7 +3492,7 @@ function drawBtRoom(c,B){const R=B.rc,w=R.x1-R.x0,h=R.y1-R.y0;ctx.save();ctx.glo
  ctx.restore()}
 function btGain0(B){B.g0={c:S0.coins,k:S0.kills,s:(S0.gotSeeds||[]).length,gi:(L.gi||[]).length,ch:L.objs.filter(o=>o.k==='chest').length,xp:Object.assign({},S0.lvT||{})}}
 function btGainShow(B){const g=B.g0,el=$('btGain');if(!g||!el)return;const c=S0.coins-g.c,k=S0.kills-g.k,sd=(S0.gotSeeds||[]).slice(g.s),gi=Math.max(0,(L.gi||[]).length-g.gi),ch=Math.max(0,L.objs.filter(o=>o.k==='chest').length-g.ch);let xp=0;for(const n in (S0.lvT||{}))xp=Math.max(xp,(S0.lvT[n]|0)-(g.xp[n]|0));
- const r=[];if(k)r.push('⚔️ 打倒 <b>'+k+'</b> 隻');if(c)r.push(icI('leaf')+' 竹葉幣 <b>+'+c+'</b>');if(xp)r.push('✨ 幻境經驗 <b>+'+xp+'</b>');sd.forEach(s=>r.push(icI('seed')+' 秘林種子 <b>'+'★'.repeat(s)+'</b>'));if(gi)r.push('🎁 掉落道具 <b>×'+gi+'</b><small>（在地上，走過去撿）</small>');if(ch)r.push('📦 掉出寶箱 <b>×'+ch+'</b>');if(!r.length)r.push('這場沒有掉落東西');
+ const r=[];if(k)r.push('⚔️ 打倒 <b>'+k+'</b> 隻');if(c)r.push(icI('leaf')+' 幻境幣 <b>+'+c+'</b>');if(xp)r.push('✨ 幻境經驗 <b>+'+xp+'</b>');sd.forEach(s=>r.push(icI('seed')+' 秘林種子 <b>'+'★'.repeat(s)+'</b>'));if(gi)r.push('🎁 掉落道具 <b>×'+gi+'</b><small>（在地上，走過去撿）</small>');if(ch)r.push('📦 掉出寶箱 <b>×'+ch+'</b>');if(!r.length)r.push('這場沒有掉落東西');
  el.innerHTML='<div class="t">🏆 戰鬥勝利！</div>'+r.map(x=>'<div>'+x+'</div>').join('');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(btGainShow.t);btGainShow.t=setTimeout(()=>el.classList.remove('on'),5000);advSfx('sfx-reward-keep',.45)}
 function btRole(t){const r=HROLE[t.k]||[];if(r.includes('tank'))return 0;if(t.d.melee||t.d.cls==='m')return 1;if(r.includes('heal')||isHealer(t.d))return 3;return 2}
 function btSpot(B,x,y,isE){for(let r=0;r<=132;r+=12){const n=r?Math.max(8,Math.round(r/6)):1;for(let k=0;k<n;k++){const a=k/n*6.283,nx=x+Math.cos(a)*r,ny=y+Math.sin(a)*r;if(!btIn(B,nx,ny,52))continue;const tt=tAt(nx,ny-4);if(tt===D||tt===CR||tt===LO||tt===SP)continue;if(isE?blockedE(nx,ny,0,14):blockedP(nx,ny,0))continue;if(B.used.some(p=>Math.hypot(p.x-nx,p.y-ny)<36))continue;const p={x:nx,y:ny};B.used.push(p);return p}}return null}
@@ -3728,7 +3728,7 @@ Object.assign(AIK,{
 function afxTick(e,dt){
  if(e.burrow>0){e.burrow-=dt;e.hidden2=1;moveTo(e,S0.x,S0.y,e.d.mv*2.2*dt);
   if(e.burrow<=0){e.hidden2=0;delete e.st.invinc;const o=tele({sh:'c',x:S0.x,y:S0.y,r:62,dur:.8,col:'o',ground:1,src:e});e.state='wind';e.wt=e.wtMax=.8*(assist?1.4:1);o.dur=e.wt;e.castN='破土而出';e.castAt=time;
-   e.act=()=>{if(!blockedE(o.x,o.y,0,12)&&hAt(o.x,o.y-4)<=1){e.x=o.x;e.y=o.y}fx({k:'area',x:o.x,y:o.y,r:62,c:'#8a6a4a'});hitAll(o,()=>{hurtHero(hero(),e.atk*1.8);if(S0.coins>0&&hero()===S0.team[S0.ai]){const s=Math.min(5,S0.coins);S0.coins-=s;e.stole=(e.stole||0)+s;addTxt(S0.x,S0.y-100,'被偷 '+s+' 竹葉幣！打倒牠拿回來','#ffe27a')}})}}
+   e.act=()=>{if(!blockedE(o.x,o.y,0,12)&&hAt(o.x,o.y-4)<=1){e.x=o.x;e.y=o.y}fx({k:'area',x:o.x,y:o.y,r:62,c:'#8a6a4a'});hitAll(o,()=>{hurtHero(hero(),e.atk*1.8);if(S0.coins>0&&hero()===S0.team[S0.ai]){const s=Math.min(5,S0.coins);S0.coins-=s;e.stole=(e.stole||0)+s;addTxt(S0.x,S0.y-100,'被偷 '+s+' 幻境幣！打倒牠拿回來','#ffe27a')}})}}
   return true}
  if(e.afx==='rage'&&!e.raged&&e.hp<e.mh*.3){e.raged=1;e.atk*=1.5;e.sp*=1.5;addTxt(e.x,e.y-e.d.h-30,'狂暴！攻擊 +50%','#ff5a4a',1)}
  if(e.afx==='regen'&&e.hp<e.mh)e.hp=Math.min(e.mh,e.hp+e.mh*.006*dt);
@@ -3736,7 +3736,7 @@ function afxTick(e,dt){
 function sporeAt(x,y,r,life){S0.fx.push({k:'spore',x,y,r,t:0,life:life*(EVT==='rain'?.5:1)})}
 function plantOnKill(e){
  if(e.ty==='shroom')sporeAt(e.x,e.y,70,3.5);
- if(e.stole){S0.coins+=e.stole;addTxt(e.x,e.y-70,'拿回 '+e.stole+' 竹葉幣','#ffe27a');e.stole=0}
+ if(e.stole){S0.coins+=e.stole;addTxt(e.x,e.y-70,'拿回 '+e.stole+' 幻境幣','#ffe27a');e.stole=0}
  if(e.afx==='split'&&!e.small){for(let i=0;i<2;i++){const p=freeAt(e.x+(i?26:-26),e.y+8,e);const s=spawnEnemy(e.ty,p.x,p.y,0,e.room);s.small=1;s.scl=.7;s.mh=s.hp=Math.max(1,Math.round(e.mh*.4/2.2));s.awake=1;btJoin(s)}toast('分裂！變成 2 隻小的',1400)}}
 /* ===== 絞殺巨木靈 ===== */
 /* ★ 老師 12-12「杏花妖會魅惑」：杏花妖(遠程)。魅惑花香＝腳下粉紅圈，1.1 秒後沒離開就中「魅惑」3 秒：移動方向顛倒(上變下、左變右)；花瓣雨＝連續幾波落點紅圈；
@@ -3993,8 +3993,8 @@ function brkDraw0(q){const im=oImg(q.k);if(!im)return;const w=q.s,h=w*im.natural
  ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
 /* ★ 老師 12-12「場景物件中屬於可採收的植物改成無法攻擊，而是靠近時出現「採集」鍵讀條 1 秒獲得資源」
    可採收＝花/種子/地衣/菇/香草/莓果/葉子/纖維草(HARV)；(12-12 晚再改：小樹叢、竹叢也歸採集) 乾草堆、樹樁、石頭照舊可以打破。教學發光的那幾株不算(教學要打)。
-   靠近 58px 內出現「採集」(F／互動鍵)，站著不動讀條 1 秒：一定拿到竹葉幣(小 2~4、中 4~7)，另有原本的機率掉道具(小 10%、中 25%)。走動、進戰鬥、倒下就中斷。採過的記在 S0.brkG 跟著存檔(和打破同一份)。 */
-/* ★ 老師 12-12 晚「採集物件不可被破壞(我剛剛破壞一棵小樹後走過去還出現採集很怪)」：小樹叢(n_bush)、竹叢(n_bam)也改成只能採集、打不壞(大型 6~10 竹葉幣)；
+   靠近 58px 內出現「採集」(F／互動鍵)，站著不動讀條 1 秒：一定拿到幻境幣(小 2~4、中 4~7)，另有原本的機率掉道具(小 10%、中 25%)。走動、進戰鬥、倒下就中斷。採過的記在 S0.brkG 跟著存檔(和打破同一份)。 */
+/* ★ 老師 12-12 晚「採集物件不可被破壞(我剛剛破壞一棵小樹後走過去還出現採集很怪)」：小樹叢(n_bush)、竹叢(n_bam)也改成只能採集、打不壞(大型 6~10 幻境幣)；
    剩下能打破的只有乾草堆、石頭堆、樹樁(＋教學關發光的草叢)。生成時把離採集物 64px 內的可破壞物拿掉，不會再有「打破一個、底下還有一個可採集」；靠近採集物(170px)會有綠色小亮點，和可破壞物分得出來 */
 const HARV={n_bush:1,n_bam:1,n_poppy:1,n_seed:1,n_flow:1,n_lich:1,n_mush:1,n_herb:1,n_berry:1,n_leaf:1,n_fiber:1},HV_T=1,HV_R=58;
 function brkHv(q){return !!HARV[q.k]&&!q.tut&&!window._mzHvOff}
@@ -4002,7 +4002,7 @@ function hvNear(){if(!L||!L.brk||!S0||S0.bt||S0.dead||curE)return null;let b=nul
 function hvStart(q){if(!q||q.gone||S0.hv)return;S0.hv={q,t:0,x:S0.x,y:S0.y};S0.face=q.x>=S0.x?1:-1;try{sfx('sel')}catch(e){}}
 function hvTick(dt){const h=S0.hv;if(!h)return;if(h.q.gone||S0.bt||S0.dead||!hero().alive||Math.hypot(S0.x-h.x,S0.y-h.y)>8){S0.hv=null;return}h.t+=dt;if(h.t>=HV_T){S0.hv=null;hvDone(h.q)}}
 function hvDone(q){if(q.gone)return;q.gone=1;(S0.brkG||(S0.brkG={}))[q.id]=1;try{wqBrk(q)}catch(e){}   /* ★ 鑑定委託：採集植物也會掉發亮的碎片(植物改成採集後不經過 brkBreak) */const c=brkC(q),cl=BRK_C[q.mt]||BRK_C.p,n=q.z==='b'?6+Math.floor(Math.random()*5):q.z==='m'?4+Math.floor(Math.random()*4):2+Math.floor(Math.random()*3);
- fx({k:'poof',x:c.x,y:c.y,c:cl[3]||cl[1]});S0.coins+=n;addTxt(q.x,q.y-q.s-18,'採集 +'+n+' 竹葉幣','#c8f08a',1);try{sfx('coin')}catch(e){}
+ fx({k:'poof',x:c.x,y:c.y,c:cl[3]||cl[1]});S0.coins+=n;addTxt(q.x,q.y-q.s-18,'採集 +'+n+' 幻境幣','#c8f08a',1);try{sfx('coin')}catch(e){}
  const rm=roomOf(q.x,q.y);if(!(rm&&(rm.kind==='boss'||rm.kind==='vault'))&&Math.random()<(BRK_P[q.z]||.1))dropGI(randQI(),q.x,q.y+6,(Math.random()-.5)*90,(Math.random()-.5)*60)}
 function hvDraw(){const h=S0.hv;if(!h)return;const p=Math.min(1,h.t/HV_T),x=S0.x-20,y=S0.y-S0.gh*12-66;ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-1,y-1,42,6);ctx.fillStyle='#8fd45a';ctx.fillRect(x,y,40*p,4);ctx.restore()}
 function brkC(q){return {x:q.x,y:q.y-q.s*.3}}
@@ -4023,7 +4023,7 @@ function brkSnd(mt,x,z){if(!sndOn)return;const now=performance.now();if(now-BRK_
   const n=a.createBufferSource();n.buffer=bf;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=mt==='p'?2800:mt==='w'?850:mt==='r'?1700:1200;f.Q.value=mt==='p'?.6:1.3;n.connect(f);f.connect(g);n.start(t);
   if(mt!=='p'){const o=a.createOscillator(),og=a.createGain();o.type=mt==='r'?'square':'triangle';o.frequency.setValueAtTime(mt==='w'?230:mt==='r'?420:320,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);og.gain.setValueAtTime(mt==='r'?.18:.4,t);og.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(og);og.connect(g);o.start(t);o.stop(t+.17)}}catch(e){}}
 /* ★ v5.716.0 老師 12-11「每張小區域的小怪會在倒下後 60 秒隨機座標重生」：只限地圖原本就有的一般怪(BOSS/寶箱怪/寶物庫/召喚出來的不算；精英重生成一般怪)；
-   生在同一個房間、離每位隊員 420 以上；沒位置就 3 秒後再找。重生怪不掉秘林種子(防刷)，竹葉幣/經驗照給。 */
+   生在同一個房間、離每位隊員 420 以上；沒位置就 3 秒後再找。重生怪不掉秘林種子(防刷)，幻境幣/經驗照給。 */
 const MZ_RESP=60;
 function mzRespQ(e){if(!e.home||!S0||S0.tut||e.ty==='mimic'||e.vault||e.boss||!(e.room>=0))return;(S0.rsq||(S0.rsq=[])).push({ty:e.ty,room:e.room,at:S0.t0+MZ_RESP})}
 function mzRespSpot(ri){const m=L.rooms[ri];if(!m||m.kind==='boss'||m.kind==='vault')return null;const ox=m.rx*CW,oy=m.ry*CH,far=(px,py)=>dist(px,py,S0.x,S0.y)>=420&&S0.team.every(t=>!t.ps||!t.alive||dist(px,py,t.ps.x,t.ps.y)>=420);
@@ -4086,7 +4086,7 @@ function mzLog(kind,st){try{const k='mzlog_'+svKey().slice(7),a=JSON.parse(local
 function mzResult(kind){const C=MZR[kind]||MZR.end,half=C[4],st=mzStars(kind);if(kind==='clear'&&!S0.tut&&!S0._cb){S0._cb=1;S0.F.kc+=KC_CLEAR[st>=3?1:0]}   /* ★ 12-12 通關獎金 */mzLog(kind,st);try{advSfx(C[1]==='w'?'sfx-level-up':'sfx-quiz-wrong',.6,300)}catch(e){}
  const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60),cell=(ic,n,v)=>`<div class="mzrC"><span>${ic}</span><small>${n}</small><b>${v}</b></div>`;
  const grid=[cell('🗺️','探索度',mzProg()+'%'),cell('⏱','用時',m+':'+String(s).padStart(2,'0')),cell('⏳','剩下時間',kind==='time'?'0:00':mzClockTxt().replace('⏳ ','').replace('⏱ ','')),cell('👾','打倒敵人',S0.kills),
-  cell('📦','開了寶箱',S0.opened),cell('❓','答對題目',S0.qOk+' / '+S0.qAll),cell('🌿','打破草木',Object.keys(S0.brkG||{}).length),cell('🍃','剩下竹葉幣',S0.coins)].join('');
+  cell('📦','開了寶箱',S0.opened),cell('❓','答對題目',S0.qOk+' / '+S0.qAll),cell('🌿','打破草木',Object.keys(S0.brkG||{}).length),cell('🍃','剩下幻境幣',S0.coins)].join('');
  const ex=[planted?'種子：'+seedTxt(planted):'','種子碼：'+(planted?S0.code:seedCode({sub:subject,puz:S0.puz,rew:'kc',ring:1},S0.mapSeed)),S0.gotSeeds.length?'得到新種子：'+S0.gotSeeds.map(q=>'秘林種子 '+'★'.repeat(q)).join('、'):'',blessing.list.length?'祝福：'+blessing.list.join('、'):'',...wqSettle()].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
  const team=S0.team.map(t=>`<div class="mzrH${t.alive?'':' dn'}">${chibiH(t.k,'mzrc')}<b>${esc(t.d.n)}</b><small>幻境 Lv.${t.d.lv||1}</small></div>`).join('');
  const rwT=FREE?'🎁 這趟拿到的獎勵<small>（🧪 試玩體驗版：不會發放）</small>':half?'🎁 正式獎勵<small>（努力的成果保留一半）</small>':'🎁 正式獎勵<small>（一局結束時一次入帳）</small>';
@@ -4779,7 +4779,7 @@ const TUTS=[['🚶 第 1 步：走走看','你現在操作的是坦克「守衛�
  ['🔘 第 12 步：地板機關','這兩塊地板要 2 個人同時踩住！自己站上一塊，到另一塊旁按互動（F）派隊友去踩，就會打開右邊的木柵門。'],
  ['⭐ 第 13 步：知識之星','戰鬥中會掉⭐知識之星，跑過去吃掉並答對＝小怪全滅！'],
  ['🎁 第 14 步：寶箱怪','小寶箱怪跳出來了！牠會閃、會逃，每下只扣 1。打到剩 1 血，牠會求饒考你一題！'],
- ['🛒 第 15 步：茶農阿伯','走到茶農阿伯旁按互動（F）逛小攤！第一次阿伯會免費送你一樣，之後就用竹葉幣買。'],
+ ['🛒 第 15 步：茶農阿伯','走到茶農阿伯旁按互動（F）逛小攤！第一次阿伯會免費送你一樣，之後就用幻境幣買。'],
  ['🐱 第 16 步：挑戰 BOSS','用竹葉鑰匙打開 BOSS 門，挑戰九尾空貓怪！把剛剛學到的全部用上！'],
  ['✨ 吃光球！','BOSS 戰中會冒出發光的光球，跑過去吃掉，就能對九尾空貓怪造成超大傷害！']];
 const T_ITEM=9,T_KEY=10,T_PLATE=11,T_STAR=12,T_MIM=13,T_SHOP=14,T_BOSS=15,T_ORB=16;
@@ -4860,7 +4860,7 @@ function tutTick(dt){const tt=S0.tut,rm=roomOf(S0.x,S0.y),rx=rm?rm.rx:0,X=L.tutX
  if(s===T_BOSS&&S0.boss)s=T_ORB;
  if(s!==tt.st){const o=tt.st;tt.st=s;tutShow();if(!(o>=1&&o<=T_ITEM))[0,70,140].forEach(d=>setTimeout(()=>typeBlip('',.05),d));
   if(s===T_KEY)setTimeout(()=>toast('🚪 練習全部完成，木柵門打開了！往右走去找知識石碑！',3000),2300);
-  if(s===T_SHOP&&S0.coins<60){S0.coins=60;toast('🍃 茶農阿伯：「教學送你 60 竹葉幣，來買點東西吧！」',3000)}
+  if(s===T_SHOP&&S0.coins<60){S0.coins=60;toast('🍃 茶農阿伯：「教學送你 60 幻境幣，來買點東西吧！」',3000)}
   if(s===T_BOSS)toast('🚪 木柵門打開了！往右走去 BOSS 門吧！',2600)}
  {const k=[tt.ph,hero().k,tt.gi?1:0,tt.usedQ?1:0,Math.floor(tt.sitT||0)].join();if(k!==tt.sk){tt.sk=k;if(TLS[s])tutShow()}}
  tutGateK('go1',X.r1,s<T_KEY);tutGateK('go',X.r4,s<T_BOSS);
@@ -4903,7 +4903,7 @@ function tutPtrUpd(){const tt=S0&&S0.tut;let r=null,lab='';
 function tutAsk(){showModal('<h2>🎓 教學關・複習</h2><div class="npc"><img src="img/m_cat.webp" alt=""><div class="say">用教學小隊（守衛、神射手、火法師、木靈使）再練習一次：近戰和防禦、遠程瞄準和翻滾、詠唱魔法和治療、極限爆發、坐下休息、使用物品，最後打九尾空貓怪。<br><b>不會用掉種子，也沒有獎勵</b>；想離開隨時按 ⏸ 暫停。</div></div><div class="row"><button class="mb" id="tB">↩ 返回</button><button class="mb pri" id="tGo">▶ 開始複習</button></div>',false);$('tB').onclick=title;$('tGo').onclick=tutStart}
 function tutMimic(x,y){const e=mkMimic(x,y,'');e.mimT=1;e.mh=e.hp=12;toast('🎁 草叢後面跳出小寶箱怪！牠會閃、會逃，每下只扣 1，打到剩 1 血會求饒！',3400);return e}
 function tutMimPrize(e){const ok=e.mimRes>1;S0.tut.mim=1;addTxt(e.x,e.y-70,ok?'答對！':'答錯…','#ffe27a',1);
- setTimeout(()=>toast(ok?'🎉 答對了！正式迷宮裡答對＝獎勵翻倍、裝備升一階！（教學關只送竹葉幣）':'答錯了…正式迷宮裡只留下一半獎勵、裝備降一階。（教學關只送竹葉幣）',3800),300)}
+ setTimeout(()=>toast(ok?'🎉 答對了！正式迷宮裡答對＝獎勵翻倍、裝備升一階！（教學關只送幻境幣）':'答錯了…正式迷宮裡只留下一半獎勵、裝備降一階。（教學關只送幻境幣）',3800),300)}
 /* 光球：BOSS 戰每 5 秒冒一顆(最多 2 顆、12 秒後消失)；上場的英雄碰到＝光之一擊，扣 BOSS 最大血量 12% */
 const ORB_IM=new Image();ORB_IM.src='../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp';
 function orbTick(dt){const tt=S0.tut,b=L.boss,e=S0.boss;tt.ot-=dt;
@@ -5073,7 +5073,7 @@ function payout(half,box,gid){if(!PAY)return;const el=$(box);if(!el)return;const
 function rwQ(v,m){v=Number(v)||0;return v>0?Math.max(1,Math.round(v*m)):0}
 function rewardTable(half){const F=S0.F;const m=(half?.5:1)*ringRw();const tq=rwQ(F.treasure,m);const rows=[['知識幣',Math.round(F.kc*m)],['答題寶物（每個＝知識幣 20）',tq],['英雄經驗值之書',rwQ(F.exp,m)],['技能升級書',rwQ(F.book,m)],['研磨劑或洗鍊劑',rwQ(F.forge,m)],['超越極限果實',Math.min(1,rwQ(F.fruit,m))],['寶箱怪金幣（每枚＝知識幣 30）',F.mimic||'—']].filter(r=>r[1]&&r[1]!=='—');
  return `<table class="rw">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')||'<tr><td>（這局沒有拿到正式獎勵）</td></tr>'}</table>`}
-function stats(){const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60);return `<table class="rw">${planted?`<tr><td>種下的種子</td><td>${seedTxt(planted)}</td></tr>`:''}<tr><td>這張地圖的種子碼</td><td>${planted?S0.code:seedCode({sub:subject,puz:S0.puz,rew:'kc',ring:1},S0.mapSeed)}</td></tr>${S0.gotSeeds.length?`<tr><td>得到新種子</td><td>${S0.gotSeeds.map(st=>'秘林種子 '+'★'.repeat(st)).join('、')}</td></tr>`:''}<tr><td>用時</td><td>${m} 分 ${s} 秒</td></tr><tr><td>打倒敵人</td><td>${S0.kills}</td></tr><tr><td>開了寶箱</td><td>${S0.opened}</td></tr><tr><td>答題</td><td>${S0.qOk} / ${S0.qAll} 題答對</td></tr><tr><td>剩下竹葉幣</td><td>${S0.coins}</td></tr><tr><td>祝福</td><td>${blessing.list.join('、')||'—'}</td></tr></table>`}
+function stats(){const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60);return `<table class="rw">${planted?`<tr><td>種下的種子</td><td>${seedTxt(planted)}</td></tr>`:''}<tr><td>這張地圖的種子碼</td><td>${planted?S0.code:seedCode({sub:subject,puz:S0.puz,rew:'kc',ring:1},S0.mapSeed)}</td></tr>${S0.gotSeeds.length?`<tr><td>得到新種子</td><td>${S0.gotSeeds.map(st=>'秘林種子 '+'★'.repeat(st)).join('、')}</td></tr>`:''}<tr><td>用時</td><td>${m} 分 ${s} 秒</td></tr><tr><td>打倒敵人</td><td>${S0.kills}</td></tr><tr><td>開了寶箱</td><td>${S0.opened}</td></tr><tr><td>答題</td><td>${S0.qOk} / ${S0.qAll} 題答對</td></tr><tr><td>剩下幻境幣</td><td>${S0.coins}</td></tr><tr><td>祝福</td><td>${blessing.list.join('、')||'—'}</td></tr></table>`}
 let winAnim=null;
 function victory(){if(S0&&S0.tut)return tutEnd();const h=hero();advSfx('sfx-level-up',.7,400);
  showModal(`<h2 style="text-align:center">🏆 勝利！</h2><div class="winfx"><img src="../fx/ui/%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.webp" alt=""><canvas id="winc" width="360" height="360"></canvas></div><p class="cheer">${h.d.n}打倒了${BN()}！你們好厲害！</p><div class="row"><button class="mb pri" id="mOk">去營地休息</button></div>`,false);
