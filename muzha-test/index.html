@@ -42,12 +42,11 @@ body.lyA #lyA{display:block}
 .scenery:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#031e1cce,transparent 28%,transparent 75%,#051d23a1),radial-gradient(ellipse 48% 40% at 21% 27%,#032a23b8,transparent)}
 .team{position:absolute;top:63%;left:53%;display:flex;align-items:flex-end;transform:translate(-50%,-50%);width:46%;height:26%;justify-content:center}
 .heroStep{position:relative;width:29%;flex:none;aspect-ratio:1;margin:0 -3%;filter:drop-shadow(0 3px 1px #41240e88)}
-.heroStep:nth-child(1){bottom:7%;transform:scale(.91)}
-.heroStep:nth-child(3){bottom:12%;transform:scale(1.08)}
-.heroStep:nth-child(4){bottom:19%;transform:scale(.93)}
+.heroStep:nth-child(1){bottom:7%;transform:translateY(4%)}
+.heroStep:nth-child(3){bottom:12%}
+.heroStep:nth-child(4){bottom:19%}
 .heroStep:before{content:"";position:absolute;inset:85% 22% 3%;background:#3f210b70;border-radius:50%;filter:blur(3px)}
-.wk{position:absolute;inset:0;background:0 0/400% 300% no-repeat;animation:wk .88s steps(4) infinite}
-@keyframes wk{to{background-position-x:133.333333%}}
+.wk{transform-origin:50% 93.75%;position:absolute;inset:0;background:0 0/400% 300% no-repeat}
 .top{position:absolute;top:16%;left:6%;text-align:center;filter:drop-shadow(0 5px 8px #001e1abb)}
 .brand{font-size:36px}
 h1{margin:5px 0;font:400 87px/1.2 LxAdvS2,'Huninn',sans-serif;letter-spacing:.035em}
@@ -68,7 +67,6 @@ h1{margin:5px 0;font:400 87px/1.2 LxAdvS2,'Huninn',sans-serif;letter-spacing:.03
 #lyA button:hover{translate:0 -3px;filter:brightness(1.1)}
 #lyA button:active{translate:0 3px}
 button:focus-visible{outline:4px solid white!important;outline-offset:5px}
-@media(prefers-reduced-motion:reduce){.wk{animation:none}}
 @media(max-aspect-ratio: 6/5){.top{top:19%;left:50%;transform:translateX(-50%)}.gem{bottom:18%}#goA{bottom:6%}.team{width:58%;top:58%}}
 @media(orientation:portrait){.team{width:72%;height:15%}.gem{font-size:42px;padding:22px 45px}#goA{font-size:60px}.tool{font-size:34px;min-height:88px}.brand{font-size:46px}h1{font-size:126px}}
 #trialVersion{position:absolute;right:2%;bottom:1%;color:#fff5cf;font-size:17px;min-height:36px;border:0;padding:0 14px}
@@ -150,8 +148,67 @@ body.portrait #rot{display:flex}
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
-  /* 走路小人：用迷宮的動作表 */
-  [].forEach.call(document.querySelectorAll('.wk'),function(e,i){e.style.backgroundImage='url(../muzha/img/h_'+e.getAttribute('data-h')+'_walk.webp)';e.style.animationDelay=(-i*.17)+'s'});
+  /* 首頁共用一個時鐘。每段 12 拍，四人相隔三段，避免同時做相同動作。
+     圖表依序為檔名、列號、每拍格號。坐姿只有兩列，勝利後半切到第二列。 */
+  (function(){
+    var poses=[
+      ['walk',0,'001122330011'],
+      ['run',0,'012301230123'],
+      ['jump',0,'000112223333'],
+      ['atk',0,'001122330123'],
+      ['hit',0,'001122333311'],
+      ['roll',0,'001122333333'],
+      ['chant',0,'001122330123'],
+      ['atk',1,'000112223333'],
+      ['hit',1,'001122330123'],
+      ['win',0,'001123001123'],
+      ['sit',0,'000000000000'],
+      ['atk',2,'000112223333']
+    ];
+    var team=Array.from(home.querySelectorAll('.wk')).map(function(el){
+      return {el:el,key:el.dataset.h,images:{}};
+    });
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),timer=0,tick=0;
+    function load(h,sheet){
+      if(!h.images[sheet]){
+        var im=new Image();
+        var path=h.key==='sword' && sheet==='walk'?'../walk/劍士_w':'../muzha/img/h_'+h.key+'_'+sheet;
+        im.onerror=function(){im.onerror=null;im.src=path+'.png'};
+        im.src=path+'.webp';
+        h.images[sheet]=im;
+      }
+      return h.images[sheet];
+    }
+    function draw(h,i){
+      var still=reduced.matches, step=still?0:(Math.floor(tick/12)+i*3)%poses.length;
+      var t=still?2:tick%12, pose=poses[step], sheet=pose[0], row=pose[1], frame=Number(pose[2][t]);
+      var im=load(h,sheet);
+      if(!still && t===6)load(h,poses[(step+1)%poses.length][0]);
+      if(!im.naturalWidth){sheet='walk';row=0;frame=1;im=load(h,sheet)}
+      if(sheet==='win' && t>=6)row=1;
+      var el=h.el, style=el.style;
+      if(h.src!==im.src){
+        h.src=im.src;el.dataset.pose=sheet;
+        style.backgroundImage='url("'+im.src+'")';
+        style.backgroundSize=sheet==='sit'?'400% 200%':'400% 300%';
+      }
+      style.backgroundPosition=(frame*100/3)+'% '+(row*50)+'%';
+      var lift=sheet==='jump'?[0,0,0,10,19,25,26,24,17,8,0,0][t]:0;
+      style.transform='translateY(-'+lift+'%) scale('+({sword:1.1304,archer:1,fmage:.9414,wood:.988}[h.key]||1)+')';
+    }
+    function sync(){
+      clearInterval(timer);timer=0;
+      if(document.hidden || home.style.display==='none')return;
+      team.forEach(draw);
+      if(!reduced.matches)timer=setInterval(function(){tick=(tick+1)%(poses.length*12);team.forEach(draw)},110);
+    }
+    team.forEach(function(h){load(h,'walk')});
+    document.addEventListener('visibilitychange',sync);
+    if(reduced.addEventListener)reduced.addEventListener('change',sync);
+    else if(reduced.addListener)reduced.addListener(sync);
+    new MutationObserver(function(){if((home.style.display==='none')===!!timer)sync()}).observe(home,{attributes:true,attributeFilter:['style']});
+    sync();
+  })();
   /* 整塊等比縮放：設計稿 1280×(至少 640) */
   function fit(){
     var vw=window.innerWidth,vh=window.innerHeight,k=Math.min(vw/1280,vh/640),W=vw/k,H=vh/k;
@@ -275,7 +332,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else MZPrefs.set(k,v)},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1217c',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1217d',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
