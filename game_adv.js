@@ -7879,6 +7879,17 @@ window._CN_WALK_IDLE = {"_主角":"110","光法師":"110","冰法師":"112","凡
 window._CN_WALK_IDLE['麻吉喵‧Nico'] = '222';
 /* ★ 2026-12-14 老師「先把小人圖全部做齊全」:五位 UR 補上走/跑/跳圖(walk/<名>_w/_r/_j = 迷宮版 muzha/img/h_<key>_walk/run/jump 同一張,格式相同);天照、月讀原本就在 _CN_WALK_FLY。停止格用預設 110 */
 ['主神奧汀','天照大神','月讀大神','媽祖','鄭成功'].forEach(function(n){ if(window._CN_WALK_HEROES.indexOf(n) < 0) window._CN_WALK_HEROES.push(n); });
+for(const H of window._STU7?.heroes || []){
+  // 圖組還沒到齊時，行動列沿用卡片頭像，地圖沿用主角。
+  if(typeof Image!=='undefined'){
+    const walk=new Image();
+    walk.onload=()=>{if(!window._CN_WALK_HEROES.includes(H.name)) window._CN_WALK_HEROES.push(H.name);};
+    walk.src=window._STU7.sprite(H.name,'w');
+  }
+  window._CN_WALK_MOVE[H.name]=H.move;
+  if(H.move==='hover') window._CN_WALK_FLOAT[H.name]=0.16;
+  if(H.move==='fly') window._CN_WALK_FLY[H.name]=1;
+}
 ['蒸氣龐克未來機械人','史萊姆人','科展小組','血紅戰甲','釘子手'].forEach(function(n){ window._CN_WALK_IDLE[n] = '110'; });   // v5.739.0 學生設計 SSR 五位   // v5.734.0 麻吉喵圓球彈跳表:停著用第 3 格(正圓)
 // 可走區(★ 以「九州輿圖.webp 原圖」百分比座標標記,執行時依 object-fit:cover 的裁切換算到畫面上;圖釘仍用原本的容器座標):
 //   畫卷紙面多邊形,扣掉火焰山主峰、花果山群峰;捲軸軸桿與上下花邊在紙面外
@@ -7932,7 +7943,7 @@ window._cnWalkMount = function(mapInner, pins){
     var rep = null;
     try{ rep = (window._myRepHero && window._myRepHero.name) || null; }catch(_){}
     var heroKey = (rep && window._CN_WALK_HEROES.indexOf(rep) >= 0) ? rep : '_主角';
-    var src = function(k, s){ return './walk/' + encodeURIComponent(k + '_' + s) + '.webp?v=' + window._CN_WALK_VER; };
+    var src = function(k, s){ return window._STU7?.sprite(k,s) || './walk/' + encodeURIComponent(k + '_' + s) + '.webp?v=' + window._CN_WALK_VER; };
     var sheets = { w: null, r: null, j: null };
     var loadSheet = function(s){
       var im = new Image();
@@ -7970,7 +7981,7 @@ window._cnWalkMount = function(mapInner, pins){
     var moveK = function(){ return (window._CN_WALK_MOVE || {})[heroKey] || ''; };   // v5.734.0 移動方式
     var alwaysFly = function(){ return moveK() === 'fly' && !floatH(); };
     var airH = function(){ return floatH() + (alwaysFly() ? 0.32 : 0); };   // 頭頂進入鈕/點小人判定用的離地高度
-    var MVF = { quad: 1.45, heavy: 0.7, mech: 0.85 }, MVS = { heavy: 0.8 };   // 換格速度倍率 / 移動速度倍率
+    var MVF = { dash:1.4, dribble:1.2, small:1.35, quad: 1.45, heavy: 0.7, mech: 0.85 }, MVS = { heavy: 0.8 };   // 換格速度倍率 / 移動速度倍率
     var floatOn = null;
     var applyFloat = function(){
       var fh = floatH(), onF = fh > 0 || alwaysFly();
@@ -8027,7 +8038,9 @@ window._cnWalkMount = function(mapInner, pins){
       var mk = moveK(), gait = 0, wave = 0;   // v5.734.0 步態:gait>0 往上(px)
       if(st.moving && st.jt <= 0 && !flyK){
         var cf = (FPS[st.mode] || 7) * (MVF[mk] || 1), ph = (st.frame + Math.min(1, st.ft * cf)) * Math.PI / 2;
-        if(mk === 'quad') gait = Math.abs(Math.sin(ph)) * S * (st.mode === 'r' ? 0.07 : 0.045);
+        if(mk==='dash') gait=-S*0.055;
+        else if(mk==='small'||mk==='dribble') gait=Math.abs(Math.sin(ph))*S*(mk==='small'?0.018:0.04);
+        else if(mk === 'quad') gait = Math.abs(Math.sin(ph)) * S * (st.mode === 'r' ? 0.07 : 0.045);
         else if(mk === 'heavy') gait = -(1 - Math.abs(Math.sin(ph))) * S * 0.035;
         else if(mk === 'mech') gait = (st.frame % 2) ? S * 0.018 : 0;
         else if(mk === 'bounce') gait = Math.sin(Math.PI * (st.frame + Math.min(1, st.ft * cf)) / 4) * S * (st.mode === 'r' ? 0.24 : 0.16);
@@ -8046,6 +8059,7 @@ window._cnWalkMount = function(mapInner, pins){
       var lift = Math.round(jp * S * 0.55 + (st.fly || 0) * S * 0.32 + gait);
       applyFloat();
       var tilt = (floatOn && st.moving && st.dir === 2 && st.jt <= 0) ? (st.mode === 'r' ? 10 : 6) : (flyK && st.dir === 2 ? Math.round(8 * st.fly) : 0);   // 懸空滑行時身體往前傾
+      if(mk==='dash' && st.moving && st.dir===2) tilt=12;
       if(wave && st.dir === 2) tilt = Math.round(tilt + wave);
       sp.classList.toggle('cnw-flap', !!(flyK && !st.moving && !raf));   // 一直飛的英雄停著時:CSS 慢慢拍翅(不跑 requestAnimationFrame)
       sp.style.transform = 'translateY(' + (-lift) + 'px)' + (st.flip < 0 ? ' scaleX(-1)' : '') + (tilt ? ' rotate(' + tilt + 'deg)' : '');
@@ -44923,7 +44937,7 @@ const SUMMON_RARE_HEROES = ['大天狗','玉藻前','酒吞童子','巫女','窮
 try{ if(window._CN2 && window._CN2.hero && SUMMON_RARE_HEROES.indexOf(window._CN2.hero.name) < 0) SUMMON_RARE_HEROES.push(window._CN2.hero.name); }catch(_){}
 try{ if(window._CN2 && window._CN2.heroes2) window._CN2.heroes2.forEach(function(H){ if(SUMMON_RARE_HEROES.indexOf(H.name) < 0) SUMMON_RARE_HEROES.push(H.name); }); }catch(_){}   // ★ v5.293.0 三國/西遊新 SSR 六位(取 SSR 稀有度;CHINA_SUMMON_EXCLUDE 已排除召喚水晶池 ⇒ 只走 BOSS 招募/保底/召喚卷)   // ★ v5.293.0 新 SSR 楊戩(取 SSR 稀有度;星空只走 1% 專屬槽,一般池由 _summonStageLocked 排除)
 try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ v5.541.0 台灣部族傳說勇士 6 位(取 SSR 稀有度;召喚池由 _SUMMON_PERMA_LOCK_GROUPS tw_tribe_heroes 排除,只靠傳說試煉解鎖)
-try{ if(window._STU5 && window._STU5.heroNames) window._STU5.heroNames.forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 學生設計 SSR 五位(5年4班 蒸氣龐克未來機械人/史萊姆人/科展小組/血紅戰甲/釘子手):SSR 召喚池(同幽魂暗狐/麻吉喵口徑)
+try{ if(window._STU5 && window._STU5.heroNames) window._STU5.heroNames.concat(window._STU7?.heroNames || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 學生設計 SSR 五位(5年4班 蒸氣龐克未來機械人/史萊姆人/科展小組/血紅戰甲/釘子手):SSR 召喚池(同幽魂暗狐/麻吉喵口徑)
 try{ window.SUMMON_RARE_HEROES = SUMMON_RARE_HEROES; }catch(_){}  // ★ v3.13.39 — 暴露給 <script type="module"> 的汙染掃描 _fbAdminScanInflatedRosters 使用
 
 // ★ v3.15.43 — 防新英雄漏列(血淚:蜜鶴林 v3.15.41 加進 SUMMON_RARE_HEROES 卻漏列 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES
@@ -56924,6 +56938,8 @@ const SKILL_UPGRADE_DEF = {
   '赤焰鐵拳':     { cat:'dmg', label:'技能傷害', first:1 },
   '血祭波動':     { cat:'dmg', label:'技能傷害', first:1 },
   '釘子大炮':     { cat:'dmg', label:'技能傷害', first:1 },
+  ...Object.fromEntries((window._STU7?.heroes || []).flatMap(h=>[h.s1,h.s2].map(sk=>[sk.n,
+    sk.fx.dmg ? {cat:'dmg',label:'技能傷害',first:1} : {cat:'no_upgrade',label:'固定效果，透過命星強化'}]))),
   '釘子手':       { cat:'dmg', label:'技能傷害', first:1 },
   '風火輪‧連環踏': { cat:'special_nezha_s1',  label:'技能傷害' },   // 110%×4段 升;每段 30% 貫穿固定(v5.53.0 3段→4段)
   '乾坤圈':        { cat:'special_nezha_s2',  label:'技能傷害' },   // 95% 升;50% 暈眩固定(v5.53.0 30→50%)
@@ -96724,6 +96740,12 @@ window._LXPS_CHIBI = window._LXPS_CHIBI || ["劍士","祭司","火法師","大�
  *   _lxpsChibiHtml 先找這張名單;不在名單才退回 chibi/ 單張 Q 版(_LXPS_CHIBI 名單不動,迷宮教學卡、創藝工坊、勝利結算仍讀 chibi/)。
  *   以後補畫走路圖:切好放 chibiw/ 並把名字加進這張名單即可。 */
 window._LXPS_HWALK = ["主廚","主神奧汀","五年祭刺球手・拉瓦斯","偵探","偶像歌手","光法師","冰法師","凡人","刺客","劉備","劍士","動物學家","占星師","吟遊詩人","吸血鬼","呂布","哪吒","唐三藏","喚龍使‧蜜鶴林","地府酋長","地獄將軍","埃及豔后","大刀勇士","大力士","大天狗","天照大神","天神宙斯","天秤星神","天蠍星神","太空人","姜子牙","媽祖","孫悟空","學者","學霸(轉學生)","守衛","射手星神","射日勇士・瓦旦","小丑","小劇團員","小力","小鬼貓與兔","巨蟹星神","巫女","布奶鳥獸","幼兒園小孩","幽幽","幽魂暗狐","弦樂團員","張飛","御雲使‧沐雲雪","我的豚豚","拘留者","拼板舟飛魚勇士・希瑪拉歐","摩羯星神","操偶師","救醫馬","時空法師","暗法師","暗魔將·血","月讀大神","木靈使","楊戩","機械師","機關王雙人組","武器精靈","武士","武鬥家","死神","死靈法師","水狐","水瓶星神","沙悟淨","法老王","海岸守護勇士・馬耀","漫畫家","火柴人","火法師","火爆女","炎火超少女","炸彈客","煉丹小藥童","煉金術師","熔岩巨人","牛魔王","牡羊星神","獅子星神","玉山取火獵人・比勇","玉藻前","田徑隊員","直笛團員","神偷","神射手","神槍手","祭司","科學發明家","科技生化人","程式設計師","究極神兵","窮奇","籃球隊員","米鈴","紅色玩家","維京海盜船長","網路駭客","美人魚‧角角","美容師","聖冥法師","聖騎士","舞者","菇女","藝天使．克雷爾","處女星神","蚩尤","諸葛亮","警長","豬八戒","貓人族長","超鬼神王","趙雲","軍師","鄭成功","酒吞童子","金牛星神","鋁合金暴龍","鐵匠","關羽","阿蘇火山龍王","陰陽師","雅典娜","雙子星神","雙星姊妹","雙魚星神","雷法師","電腦繪圖師","電腦老師","青炎龍王","風術士","鬼湖百合公主・巴冷","魔劍姬‧伊莉雅","魔法少女","魔界花使‧朱玥","魔術師","鳳凰","麻吉喵‧Nico","點心師傅","蒸氣龐克未來機械人","史萊姆人","科展小組","血紅戰甲","釘子手"];
+// 七位英雄的圖鑑站姿和劇情全身圖。臉中心、頭高均以去背圖高度為單位。
+window._forestCastArt = {"墨娜":[560,840,0,0.113,0.168,0,1],"太陽系・殞":[560,840,0,0.131,0.21,0,1],"墮落戰神・虛空型態":[560,840,0,0.17,0.128,0,1],"足球隊員":[560,840,0,0.131,0.21,0,1],"殺人娃娃":[560,840,0,0.305,0.296,0,1],"暗影將軍":[560,840,0,0.308,0.322,0,1],"菇火明月":[560,840,0,0.112,0.184,0,1]};
+for (const name of Object.keys(window._forestCastArt)) {
+  if (!window._LXPS_HWALK.includes(name)) window._LXPS_HWALK.push(name);
+  if (!window._LXPS_CHIBI.includes(name)) window._LXPS_CHIBI.push(name);
+}
 window._lxpsHeroTag = function(name, em){   /* ★ v5.595.0 Q 版站立小人物在前、名字在後(沒有圖的英雄只顯示名字);name 會轉義 */
   try{
     var raw = String(name || ''), esc = raw.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
@@ -96809,6 +96831,7 @@ window._lxpsChibiHtml = function(name, em, front){
   }
   function isProtag(n){ return !!n && (n === W._PROTAG_HERO_NAME || n === W._PROTAG_SSR_NAME); }
   /* 一個角色的圖:{src, cut(是否去背), w, h, f(身高倍率), emo} */
+  Object.assign(CAST, W._forestCastArt);
   function castPic(b, f, emo){
     var c = CAST[b]; if(!c) return null;
     var bust = !!c[2], fh = c[4] || 0, cy = c[3] || 0;
@@ -96830,6 +96853,7 @@ window._lxpsChibiHtml = function(name, em, front){
     '地府酋長': 1,   /* 全罩面具 */
     '華雄': 1, '死神': 1, '白骨小兵': 1, '卡諾卜壇怪': 1, '神秘圖騰': 1, '殺生石': 1, '玉山BOSS': 1   /* 老師 12-12 裁定「那 7 位全部加」:頭部消散/骷髏/無臉怪物 */
   };
+  CAST_NOFACE['暗影將軍'] = CAST_NOFACE['墮落戰神・虛空型態'] = 1;
   function isNoFace(n){ return !!(n && CAST_NOFACE[n]); }
   /* 表情圖案泡泡:台詞 → 泡泡種類(台詞物件可用 emo:'angry' 等直接指定,emo:'normal' = 不冒泡泡) */
   var BUB = { joy: '♪', angry: '💢', sad: '💧', confused: '❓', shy: '💦', faint: '💫', surprise: '❗', proud: '✨', silent: '…', sleep: '💤' };

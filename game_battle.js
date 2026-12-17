@@ -6575,6 +6575,9 @@ const BURST_UPGRADE_DEF = {
     [3,'依攻擊910%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)'],
     [4,'依攻擊980%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)(MAX)'],
   ] },
+  ...Object.fromEntries((window._STU7?.heroes||[]).map(h=>[h.name,{rows:[0,1,2,3,4].map(lv=>[
+    lv,h.bu.d.replace(h.bu.fx.healAll || h.bu.fx.markPop ? /(\d+)%/g : /(\d+)%/,(m,p)=>Math.round(+p*(1+lv/10))+'%')+(lv===4?' (MAX)':'')
+  ])}])),
   // ★ v5.541.0 — 台灣部族傳說勇士 6 位爆發升級(每升 1 級 +10% 乘算 _burstMult;附帶狀態與獨特機制次數固定)
   '射日勇士・瓦旦': { rows: [
     [0,'依攻擊700%由全體對手分攤火屬性傷害(必中),各60%機率「失明」2回合'],
@@ -7792,6 +7795,7 @@ function _teamFormAdjustObjPosRaw(name, baseObjPos, where){
     '史萊姆人': { grid:-20, preview:0 },   // ★ 學生設計 SSR 五位(5年4班)
     '科展小組': { grid:-20, preview:0 },   // ★ 學生設計 SSR 五位(5年4班)
     '血紅戰甲': { grid:-20, preview:0 },   // ★ 學生設計 SSR 五位(5年4班)
+    ...Object.fromEntries((window._STU7?.heroNames||[]).map(n=>[n,{grid:-20,preview:0}])),
     '釘子手': { grid:-20, preview:0 },   // ★ 學生設計 SSR 五位(5年4班)
     '劉備':         { grid:-20, preview:0 },   // ★ v5.293.0 三國/西遊新 SSR 六位
     '張飛':         { grid:-20, preview:0 },
@@ -18592,7 +18596,7 @@ window._cstPgS1Live = function(a){
   // ── v5.541.0:台灣部族傳說勇士 6 位 36 顆(資料驅動:hero_db window._TWI.heroes[].cst.s[].m)──
   try{ (window._TWI && window._TWI.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eTwiMk){}
   // ── 學生設計 SSR 五位 30 顆(資料驅動:hero_db window._STU5.heroes[].cst.s[].m ⇒ _cn2FxCst/_cn2TraitsOf 套用)──
-  try{ (window._STU5 && window._STU5.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eStuMk){}
+  try{ (window._STU5?.heroNames || []).concat(window._STU7?.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eStuMk){}
   // ── v5.314.0:R 卡 11 位 66 顆一次接齊(老師 2026-10-30 裁定 3乙;效果本體在 window._cstR 與各招式內 ✨ v5.314.0 標記處)──
   ['電腦繪圖師','程式設計師','弦樂團員','小劇團員','田徑隊員','直笛團員','籃球隊員','動物學家','小力','幼兒園小孩','機關王雙人組'].forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); });
 })();
@@ -20623,7 +20627,14 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '史萊姆人': { url: _BV_RAW('史萊姆人動畫.mp4') },
   '血紅戰甲': { url: _BV_RAW('血紅戰甲動畫.mp4') },
   '釘子手': { url: _BV_RAW('釘子手動畫.mp4') },
-  '科展小組': { url: _BV_RAW('科展小組動畫.mp4') }
+  '科展小組': { url: _BV_RAW('科展小組動畫.mp4') },
+  '足球隊員': { url: _BV_RAW('足球隊員動畫.mp4') },
+  '殺人娃娃': { url: _BV_RAW('殺人娃娃動畫.mp4') },
+  '暗影將軍': { url: _BV_RAW('暗影將軍動畫.mp4') },
+  '菇火明月': { url: _BV_RAW('菇火明月動畫.mp4') },
+  '太陽系・殞': { url: _BV_RAW('太陽系・殞動畫.mp4') },
+  '墮落戰神・虛空型態': { url: _BV_RAW('墮落戰神・虛空型態動畫.mp4') },
+  '墨娜': { url: _BV_RAW('墨娜動畫.mp4') }
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
@@ -64947,7 +64958,7 @@ function _realAiAct(a){
         var before = t.curHp;
         try{ doDmg(t, amt, mk(elem, extra)); }catch(_eD){ console.warn('[CN2 doDmg]', _eD); }
         dealt += Math.max(0, before - Math.max(0, t.curHp));
-        if(hitT.indexOf(t) < 0) hitT.push(t);
+        if((!fx.seven || t.curHp < before) && hitT.indexOf(t) < 0) hitT.push(t);
         try{ renderCard(t); }catch(_){}
       };
       var hits = Math.max(1, d.h || 1);
@@ -64956,7 +64967,7 @@ function _realAiAct(a){
         var t1 = (opts.pref && opts.pref.side === opp && opts.pref.curHp > 0) ? opts.pref : _rnd(foes);
         var _t1Live = !!(t1 && t1.curHp > 0);
         for(var i = 0; i < hits; i++){ if(t1 && t1.curHp > 0) hitOne(t1, per, elemOf(i), i > 0 ? { noCounter:true } : null); }
-        if(t1) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t1, sp); });
+        if(t1 && (!fx.seven || hitT.includes(t1))) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t1, sp); });
         // ★ v5.295.0 唐三藏 緊箍真言:套上「緊箍」(記下施術者特技值與失敗率,施法懲罰在 _cn2JinguCast)
         if(fx.jingu && t1 && t1.curHp > 0){
           if(W._cn2ApplySt(t1, { st:'jingu', d:fx.jingu.d || 2 })){
@@ -64971,7 +64982,7 @@ function _realAiAct(a){
         // ★ v5.295.0 趙雲 七進七出:打倒目標 ⇒ 這次行動結束後再行動 1 次(每回合 1 次)
         if(fx.killAgain && _t1Live && t1 && t1.curHp <= 0 && typeof W._cn2KillAgain === 'function') W._cn2KillAgain(a);
       } else if(d.t === 'all'){
-        foes.forEach(function(t){ hitOne(t, per, elemOf(0)); if(t.curHp > 0) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t, sp); }); });
+        foes.forEach(function(t){ hitOne(t, per, elemOf(0)); if(t.curHp > 0 && (!fx.seven || hitT.includes(t))) (fx.foe || []).forEach(function(sp){ W._cn2ApplySt(t, sp); }); });
       } else if(d.t === 'split'){
         var each = Math.max(1, Math.floor(per / Math.max(1, foes.length)));
         try{ log('  └ 傷害由全體 ' + foes.length + ' 名對手分攤(每名 ' + each + ')'); }catch(_){}
@@ -73033,7 +73044,7 @@ window._bstatVicChibi = function(name, av){
   var walk = window._CN_WALK_HEROES;
   if(walk && walk.indexOf(name) >= 0){
     var ver = window._CN_WALK_VER || '1';
-    var url = function(k){ return './walk/' + encodeURIComponent(name + '_' + k) + '.webp?v=' + encodeURIComponent(ver); };
+    var url = function(k){ return window._STU7?.sprite(name,k) || './walk/' + encodeURIComponent(name + '_' + k) + '.webp?v=' + encodeURIComponent(ver); };
     var idle = ((window._CN_WALK_IDLE && window._CN_WALK_IDLE[name]) || '110').charAt(0);
     var ix = ({'0':'0%','1':'33.333%','2':'66.667%','3':'100%'})[idle] || '33.333%';
     return head + '<div class="bstat-vic-body">'
@@ -74282,7 +74293,7 @@ window._logExpanded = false;
       var n = h.name, WK = W._CN_WALK_HEROES || [], CH = W._LXPS_HWALK || [];
       if(_TOB_W.indexOf('|' + n + '|') >= 0 || WK.indexOf(n) >= 0){
         var idl = (W._CN_WALK_IDLE && W._CN_WALK_IDLE[n]) || '110', f = +idl.charAt(2) || 0;
-        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;./walk/' + encodeURIComponent(n + '_w') + '.webp?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%"></div>';
+        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;' + (W._STU7?.sprite(n,'w') || './walk/' + encodeURIComponent(n + '_w') + '.webp') + '?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%"></div>';
       }
       if(CH.indexOf(n) >= 0) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;./chibiw/' + encodeURIComponent(n) + (W._lxpsWebpOK === false ? '.png' : '.webp') + '&quot;)"></div>';
       var cd = D.getElementById('card-' + h.side + '-' + h.pos), im = cd && cd.querySelector('img');
@@ -74321,6 +74332,7 @@ window._logExpanded = false;
   /* ★ 技能圓形圖示(老師 12-14「技能圖示完成後，套用到迷宮中，同時也套用到主遊戲的戰鬥畫面右邊的技能欄中」):
      招式名 → 迷宮技能圖示檔(muzha-test/img/sk_<代號>_<s1|s2|bu>.webp，和迷宮共用同一批圖)。技能一、二鈕左邊放圓形圖示;對不到名字或圖載不到就不放，鈕照舊。 */
   W._LX_SK_ICON = {"迅雷連斬":"sword_s1","刀背擊":"sword_s2","劍神連斬":"sword_bu","三分投射":"bball_s1","運球":"bball_s2","絕殺灌籃":"bball_bu","不熟練習曲":"flute_s1","餘音繞樑":"flute_s2","天籟之音":"flute_bu","圖層隱藏":"cg_s1","色彩噴濺":"cg_s2","萬物創生":"cg_bu","小星星變奏曲":"violin_s1","雙小提琴協奏曲":"violin_s2","流浪者之歌":"violin_bu","修改代碼":"coder_s1","邏輯優化":"coder_s2","BUG修復":"coder_bu","星手保護":"twin_s1","流星降雨":"twin_s2","同生共死":"twin_bu","變臉戲法":"drama_s1","舞台聚光燈":"drama_s2","謝幕掌聲":"drama_bu","五科滿分考卷":"nerd_s1","下課時光":"nerd_s2","壓力轉移":"nerd_bu","動物召喚":"zoo_s1","動物守護":"zoo_s2","動物大軍":"zoo_bu","神籤":"miko_s1","破魔矢":"miko_s2","神樂舞":"miko_bu","疾風團扇擊":"tengu_s1","風捲殘雲":"tengu_s2","神威風獵":"tengu_bu","火焰球":"fmage_s1","地獄之火":"fmage_s2","烈焰爆發":"fmage_bu","救贖神光":"priest_s1","治癒之風":"priest_s2","璀璨聖光":"priest_bu","潛行暗殺":"assn_s1","隱身療傷":"assn_s2","死神之鐮":"assn_bu","七彩天使神光":"angel_s1","聖潔彩繪":"angel_s2","天界彩繪．毀滅與重生":"angel_bu","破盾神槍":"ugod_s1","神兵四連砲":"ugod_s2","究極神兵・天穹裂光":"ugod_bu","岡格尼爾的制裁":"odin_s1","英靈殿的守望者":"odin_s2","諸神的黃昏":"odin_bu","平浪":"mazu_s1","順風令":"mazu_s2","聖母護世":"mazu_bu","破城砲":"zcg_s1","艦隊齊射":"zcg_s2","鹿耳門大捷":"zcg_bu","日暮":"ama_s1","烈日":"ama_s2","永晝":"ama_bu","弦月":"tsuk_s1","滿月":"tsuk_s2","永夜":"tsuk_bu","朱雀召喚":"onmyo_s1","青龍召喚":"onmyo_s2","四聖降臨":"onmyo_bu","血劍·防":"xue_s1","血劍·攻":"xue_s2","血劍·爆破":"xue_bu","九尾狐火":"tamamo_s1","妖狐幻惑":"tamamo_s2","禍世邪魅":"tamamo_bu","捨命揮斬":"hellg_s1","將軍的守護":"hellg_s2","死亡怒火":"hellg_bu","瞬殺":"redp_s1","反域":"redp_s2","超頻爆發":"redp_bu","靈魂收割":"vamp_s1","召喚蝙蝠群":"vamp_s2","鮮血契約":"vamp_bu","連鎖閃電":"tmage_s1","麻痺落雷":"tmage_s2","怒雷狂襲":"tmage_bu","命運塔羅牌":"astro_s1","轉禍為福":"astro_s2","星空祝福":"astro_bu","鬼力橫掃":"shuten_s1","乾杯":"shuten_s2","鬼王酒宴":"shuten_bu","死亡宣告":"dmage_s1","黑暗封印":"dmage_s2","毀滅禁咒":"dmage_bu","巨爪攻擊":"qiongqi_s1","死亡之吼":"qiongqi_s2","召喚上古四凶獸":"qiongqi_bu","瞄準射擊":"archer_s1","天羅地網":"archer_s2","流星箭雨":"archer_bu","機械熱能劍（斬）":"steam_s1","機械熱能劍（刺）":"steam_s2","機械神形態":"steam_bu","黏住他":"slimeman_s1","分身":"slimeman_s2","大刀揮砍":"slimeman_bu","彩虹花計":"sci_s1","獎狀太亮了！":"sci_s2","團隊合作獎":"sci_bu","赤焰鐵拳":"crimson_s1","血祭波動":"crimson_s2","血雨風暴":"crimson_bu","釘子大炮":"nail_s1","釘子手":"nail_s2","超大鐵鎚":"nail_bu","天青龍召喚":"dragcall_s1","杳杳香魂":"dragcall_s2","魂芳雲魄":"dragcall_bu","熔岩巨砲":"lava_s1","烈焰力場":"lava_s2","火山之怒":"lava_bu","殘影抓擊":"ghostfox_s1","魂飛魄散擊":"ghostfox_s2","靈魂交換":"ghostfox_bu","雷精靈風暴":"catchief_s1","冰精靈守護":"catchief_s2","上級元素精靈‧引爆":"catchief_bu","螢幕廣播系統":"itteach_s1","很難的五大任務攻擊":"itteach_s2","系統還原":"itteach_bu","武器精煉強化":"smith_s1","防具精煉強化":"smith_s2","裝備破壞奧義":"smith_bu","魔術閃光":"magician_s1","表演魔術":"magician_s2","禁錮牢籠":"magician_bu","死之轉刃":"holynec_s1","生與死的洗禮":"holynec_s2","聖光與暗影的調停":"holynec_bu","霸道裂地斬":"blade_s1","勇士決勝之力":"blade_s2","奧義‧勇士大刀滅絕斬":"blade_bu","神聖鎚擊":"paladin_s1","聖殿領域":"paladin_s2","最終殿堂":"paladin_bu","冰凍之矛":"image_s1","暴風雪":"image_s2","冰封末日":"image_bu","日月同輝":"lmage_s1","極限閃光":"lmage_s2","審判光束":"lmage_bu","盜取":"thief_s1","急速閃躲":"thief_s2","俠盜飛梭":"thief_bu","搖籃曲":"bard_s1","天堂樂章":"bard_s2","無盡長眠":"bard_bu","熱情之舞":"dancer_s1","魅惑之舞":"dancer_s2","激戰之舞":"dancer_bu","物品查封":"sheriff_s1","警示鳴槍":"sheriff_s2","正義制裁":"sheriff_bu","道具複製":"alchem_s1","賢者之石":"alchem_s2","真理之門":"alchem_bu","金鐘罩":"monk_s1","降龍伏虎拳":"monk_s2","明鏡止水":"monk_bu","出奇制勝":"strat_s1","兵貴神速之計":"strat_s2","逆轉神計":"strat_bu","泰山壓頂":"strong_s1","不動如山":"strong_s2","地球上投":"strong_bu","定時炸彈":"mech_s1","亂槍射擊":"mech_s2","負荷超載":"mech_bu","鑑往知來":"scholar_s1","歷史的教訓":"scholar_s2","元素智慧":"scholar_bu","時間暫停":"timemage_s1","時間倒轉":"timemage_s2","時間壓縮":"timemage_bu","忠犬守護":"xiaoli_s1","愛護校犬":"xiaoli_s2","夾尾皺眉":"xiaoli_bu","大聲啼哭":"kinder_s1","午睡時間":"kinder_s2","夢境時光":"kinder_bu","機械爪":"cyborg_s1","科技能量":"cyborg_s2","輻射核砲":"cyborg_bu","超能衝鋒":"trex_s1","炸彈四重奏":"trex_s2","死神龍王登場":"trex_bu","暗黑洞":"oniking_s1","鮮紅舌頭":"oniking_s2","大嘴吸入":"oniking_bu","冥佑":"necro_s1","死者轉生":"necro_s2","亡靈怨念一擊":"necro_bu","拆家":"bunai_s1","布奶的保護":"bunai_s2","生氣的布丁&奶茶":"bunai_bu","炸彈投擲":"bomber_s1","炸彈連續投擲":"bomber_s2","超級大爆炸":"bomber_bu","支配鎖鍊":"hadesch_s1","血色風暴":"hadesch_s2","刀山火海":"hadesch_bu","馬上救你一命":"medhorse_s1","等死不救":"medhorse_s2","救救昏倒夥":"medhorse_bu","水精靈合奏":"wfox_s1","蛟龍出海":"wfox_s2","萬流歸宗·神龍降臨":"wfox_bu","鈴音淨化":"milin_s1","女僕們的整潔活動":"milin_s2","夢幻的茶會":"milin_bu","龍飛鳳舞火炮轟擊":"viking_s1","鎖定目標":"viking_s2","海盜威能":"viking_bu","驚雷":"zeus_s1","雷鳴":"zeus_s2","天降雷罰":"zeus_bu","斧頭重擊":"wspirit_s1","弓弩連射":"wspirit_s2","銀齒迴力鏢旋風":"wspirit_bu","迴旋子彈":"gunner_s1","多重掃射":"gunner_s2","火焰神槍":"gunner_bu","燃燒的火柴盒":"match_s1","保持正能量":"match_s2","燃燒自己,照亮別人":"match_bu","苦痛灼燒":"phoenix_s1","焚風淨滅":"phoenix_s2","神炎之翼":"phoenix_bu","傀儡守護":"puppet_s1","火箭拳":"puppet_s2","魁儡城牆":"puppet_bu","滿血菇":"shroomgirl_s1","極限菇":"shroomgirl_s2","天女散花菇":"shroomgirl_bu","恐怖禮炮":"clown_s1","魔術大槌":"clown_s2","致命笑氣罐":"clown_bu","水花":"mermaid_s1","水箭之雨":"mermaid_s2","百萬水箭共鳴曲":"mermaid_bu","一擊必殺":"hotgirl_s1","超級射線":"hotgirl_s2","三刀射擊":"hotgirl_bu","惡鬼撲食":"youyou_s1","暗行":"youyou_s2","惡夢遊魂":"youyou_bu","攻陷防火牆":"hacker_s1","強化BUG":"hacker_s2","超極密檔案GET!":"hacker_bu","風恆之星":"windmage_s1","蝴蝶效應":"windmage_s2","風之脈動":"windmage_bu","機關連結":"robo2_s1","重力加速攻擊":"robo2_s2","霸王投石機":"robo2_bu","進攻號令":"athena_s1","新生的誕生":"athena_s2","戰爭女神的權威":"athena_bu","龍神分身術":"aso_s1","火山噴發":"aso_s2","超光速衝擊波":"aso_bu","死亡連擊":"reaper_s1","死亡劈砍":"reaper_s2","死亡審判":"reaper_bu","四季輪轉":"zhuyue_s1","寄生":"zhuyue_s2","百花盛開":"zhuyue_bu","烈日貓抓":"catbunny_s1","月影兔咬":"catbunny_s2","貓兔齊抓咬":"catbunny_bu","風火輪‧連環踏":"nezha_s1","乾坤圈":"nezha_s2","三頭六臂‧蓮華滅世":"nezha_bu","如意金箍棒":"wukong_s1","七十二變":"wukong_s2","大鬧天宮":"wukong_bu","青龍斬":"guanyu_s1","單刀赴會":"guanyu_s2","青龍偃月‧武聖降臨":"guanyu_bu","打神鞭":"jiang_s1","封神符詔":"jiang_s2","封神台‧眾神歸位":"jiang_bu","八陣圖":"zhuge_s1","諸葛連弩":"zhuge_s2","借東風・火燒赤壁":"zhuge_bu","五連奪魂斬":"aries_s1","破甲斷擊":"aries_s2","牡羊終焉斬":"aries_bu","巨盾衝擊":"taurus_s1","仁王不動":"taurus_s2","大地審判":"taurus_bu","逆位塔羅":"gemini_s1","命運轉輪":"gemini_s2","星命輪迴":"gemini_bu","潮聲搖籃曲":"cancer_s1","巨蟹庇佑頌":"cancer_s2","深海母巢":"cancer_bu","烈日連鎖":"leo_s1","王座雷霆":"leo_s2","太陽王座":"leo_bu","豐收神光":"virgo_s1","淨土之風":"virgo_s2","處女豐穰頌":"virgo_bu","天秤查封令":"libra_s1","秩序制裁":"libra_s2","至公審判":"libra_bu","劇毒尾刺":"scorpio_s1","暗影潛遁":"scorpio_s2","星蠍絕殺":"scorpio_bu","疾風連矢":"sagit_s1","貫心穿透箭":"sagit_s2","天穹裂空・萬矢歸墟":"sagit_bu","山嶽衝撞":"capri_s1","龍岩逆鱗":"capri_s2","千仞崩岩":"capri_bu","逆天封流":"aquar_s1","顛倒乾坤":"aquar_s2","星海覆滅・時代革新":"aquar_bu","迷幻月光":"pisces_s1","深淵幻光":"pisces_s2","雙生幻滅・鏡海沉淪":"pisces_bu","天眼神光":"yangjian_s1","神犬撲咬":"yangjian_s2","劈山救母・開天神斧":"yangjian_bu","仁德之心":"liubei_s1","雙股劍":"liubei_s2","桃園結義・三英同心":"liubei_bu","丈八蛇矛":"zhangfei_s1","斷橋怒吼":"zhangfei_s2","喝斷長坂橋":"zhangfei_bu","龍膽亮銀槍":"zhaoyun_s1","七進七出":"zhaoyun_s2","單騎救主・長坂龍吟":"zhaoyun_bu","緊箍真言":"tangseng_s1","慈悲普渡":"tangseng_s2","西天取經・萬佛朝宗":"tangseng_bu","九齒釘鈀":"bajie_s1","天蓬吃飽飽":"bajie_s2","天蓬元帥・銀河翻浪":"bajie_bu","降妖寶杖":"wujing_s1","流沙捲浪":"wujing_s2","流沙河・降妖九珠":"wujing_bu","雙日之箭":"watan_s1","長征之路":"watan_s2","射日・一箭化月":"watan_bu","銜火歸來":"biyung_s1","螃蟹斷蛇":"biyung_s2","聖火回家":"biyung_bu","浪潮圍網":"mayaw_s1","芒草結":"mayaw_s2","全部落出擊":"mayaw_bu","連刺藤球":"lavas_s1","竹竿高舉":"lavas_s2","福球高飛":"lavas_bu","鬼湖之霧":"baleng_s1","蛇王之盾":"baleng_s2","鬼湖婚約":"baleng_bu","拼板舟衝浪":"simalao_s1","黑翅飛魚群":"simalao_s2","飛魚神之約":"simalao_bu","愛心光束":"mgirl_s1","星之願":"mgirl_s2","奇蹟・閃耀星光砲":"mgirl_bu","元氣應援歌":"idol_s1","雙人合聲":"idol_s2","巔峰演唱會":"idol_bu","現烤馬卡龍":"pastry_s1","甜點融合":"pastry_s2","夢幻甜點塔":"pastry_bu","速寫定格":"manga_s1","名場面重現":"manga_s2","完結篇・跨頁大格":"manga_bu","煥然一新":"beauty_s1","色彩診斷":"beauty_s2","閃耀改造秀":"beauty_bu","中華鐵鍋":"chef_s1","三道式套餐":"chef_s2","滿漢全席":"chef_bu","無重力漂浮":"astron_s1","重力反轉":"astron_s2","流星雨墜落":"astron_bu","王權法杖":"pharaoh_s1","黃沙風暴":"pharaoh_s2","太陽神的審判":"pharaoh_bu","魅惑之吻":"cleo_s1","蛇與蜜":"cleo_s2","尼羅河的詛咒":"cleo_bu","混天霹靂":"bullking_s1","牛魔真身":"bullking_s2","牛魔真火・焚天蹄":"bullking_bu","方天畫戟":"lubu_s1","轅門神射":"lubu_s2","無雙・戟舞八方":"lubu_bu","八十一神兵":"chiyou_s1","風伯雨師":"chiyou_s2","涿鹿風暴":"chiyou_bu","異界之力":"protag_bu"};
+  for(const H of W._STU7?.heroes||[]) for(const slot of ['s1','s2','bu']) W._LX_SK_ICON[H[slot].n]=H.id+'_'+slot;
   W._lxSkIcon = function(){
     try{ ['b-s1', 'b-s2'].forEach(function(id){ var b = $(id); if(!b) return; var t = b.querySelector('.csk-detail-btn-lg'), n = t && t.getAttribute('data-skname'), f = n && W._LX_SK_ICON[n], old = b.querySelector('img.lx-sk-ico');
       if(!f){ if(old) old.remove(); b.classList.remove('lx-has-ico'); return; } if(old && old.getAttribute('data-f') === f) return; if(old) old.remove();
@@ -97596,7 +97608,7 @@ window._FM_DEFS = {
   var W = window;
   var X = W._CN2X = W._CN2X || {};
   X.ver = 'cn2x-1';
-  var TRAIT_KINDS = ['gauge','partner','foeElemBoost','elemDmgUp','lowHpUp','vsStatusUp','stackMark','teamProgress'];
+  var TRAIT_KINDS = ['seven','gauge','partner','foeElemBoost','elemDmgUp','lowHpUp','vsStatusUp','stackMark','teamProgress'];
 
   // ══════════════════════ RULES:純函式(不讀 G、不碰畫面)══════════════════════
   var R = X.rules = {
@@ -97762,24 +97774,32 @@ window._FM_DEFS = {
   // ── 畫布特效:戰場上即時畫(不下載圖檔;動畫關閉時不畫;同時最多 5 張畫布)──
   function _cr(h){ try{ return cardRect(h); }catch(_){ return null; } }
   var _FX_LIVE = 0;
-  function _canvasRun(dur, draw){
+  function _canvasRun(dur, draw, quality){
     try{
       if(V.fxOff() || _FX_LIVE > 4) return;
       try{ if(typeof ensureFxLayer === 'function') ensureFxLayer(); }catch(_){}
       var L = document.getElementById('fx-layer'); if(!L) return;
       var gc = document.getElementById('gc'); var gr = gc ? gc.getBoundingClientRect() : null;
       var H = (gr && gr.width > 0) ? Math.round(1920 * gr.height / gr.width) : 1080;
-      var cv = document.createElement('canvas'); cv.width = 1920; cv.height = H;
+      var cv = document.createElement('canvas'), scale=quality ? quality.scale : 1;
+      cv.width = Math.ceil(1920*scale); cv.height = Math.ceil(H*scale);
       cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;';
       var g = cv.getContext && cv.getContext('2d'); if(!g) return;
+      if(quality) g.scale(scale,scale);
       L.appendChild(cv); _FX_LIVE++;
       var t0 = 0, done = false;
       var end = function(){ if(done) return; done = true; _FX_LIVE--; try{ if(cv.parentNode) cv.parentNode.removeChild(cv); }catch(_){} };
+      var nextFrame=0;
       var fr = function(ts){
         if(done) return;
         if(!t0) t0 = ts;
         var t = (ts - t0) / 1000; if(t > dur){ end(); return; }
-        g.clearRect(0, 0, cv.width, cv.height);
+        if(quality){
+          if(document.hidden || W._lxpsFxOff || V.fxOff()){end();return;}
+          if(ts<nextFrame){requestAnimationFrame(fr);return;}
+          nextFrame=ts+1000/quality.fps-1;
+        }
+        g.clearRect(0, 0, 1920, H);
         try{ draw(g, t, t / dur, H); }catch(_e){ end(); return; }
         requestAnimationFrame(fr);
       };
@@ -98011,6 +98031,10 @@ window._FM_DEFS = {
       if(mk) for(var id in mk){ if(mk[id] && mk[id].n > 0) out += _tag('rgba(200,210,225,0.22)', '#c8d2e1', '#eef2f8', (mk[id].icon || '◆') + ' ' + (mk[id].name || id) + '×' + mk[id].n); }
       _weathers(h.side).forEach(function(w){ out += _tag('rgba(255,120,140,0.18)', '#ff8a9a', '#ffe0e6', (w.icon || '🌦️') + ' ' + w.name); });
       var s = _hsPeek(h) || {};
+      for(const [field,label] of [['planets','行星'],['charge','蓄力'],['grudge','怨念'],['pass','接力']]){
+        if(s[field]) out+=_tag('rgba(80,122,200,0.2)','#8df','#def',label+' '+s[field]);
+      }
+      if(s.curse) out+=_tag('rgba(130,80,200,0.2)','#daf','#edf','詛咒 '+s.curse.left);
       (_traits(h) || []).forEach(function(t){
         if(t.k === 'gauge'){
           var gv = (s.gauge && s.gauge[t.id || 'g']) || 0, mx = t.max || 100, pc = Math.round(gv / mx * 100);
@@ -98062,6 +98086,225 @@ window._FM_DEFS = {
 
   // ══════════════════════ 機制本體 ══════════════════════
   // ── 開場:partner / foeElemBoost(每場一次)──
+  // 卡片的位置固定，聚怪以光軌向中心收束呈現，減速由戰鬥引擎處理。
+  // 只快取固定色光暈，粒子依時間取樣，四個目標共用一張動畫畫布。
+  const sevenHalos = new Map();
+  const sevenPalette = {
+    mona:['#cb6aff','#ff4426','#fc4ecf'],solfall:['#ffbe29','#895dff','#ff841d'],
+    voidgod:['#914aff','#547bff','#c64dff'],striker:['#33ffb3','#33e7ff','#95ff38'],
+    hexdoll:['#ff70bd','#ff3880','#fb4898'],locklord:['#2defff','#8682ff','#38d9ff'],
+    mooncap:['#ff9b21','#ff5435','#ffcf43']
+  };
+  function sevenHalo(color){
+    if(sevenHalos.has(color))return sevenHalos.get(color);
+    const c=document.createElement('canvas');c.width=c.height=96;
+    const g=c.getContext('2d'),r=g.createRadialGradient(48,48,0,48,48,48);
+    r.addColorStop(0,'#fffef2');r.addColorStop(.13,color+'e0');r.addColorStop(.48,color+'63');r.addColorStop(1,color+'00');
+    g.fillStyle=r;g.fillRect(0,0,96,96);sevenHalos.set(color,c);return c;
+  }
+  function sevenVisual(a,fx,hits){
+    if(V.fxOff()||W._lxpsFxOff||document.hidden||W.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const lite=W._lxpsLiteOn?.()||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4||_FX_LIVE>0;
+    if(_FX_LIVE>=(lite?2:3))return;
+    const src=_cr(a),points=hits.map(_cr).filter(Boolean).slice(0,4);
+    if(!src||!points.length)return;
+    const id=fx.seven,bu=fx.slot==='bu',two=fx.slot==='s2',color=sevenPalette[id][bu?2:two?1:0];
+    const halo=sevenHalo(color),tau=Math.PI*2,black=id==='solfall'&&two;
+    const cx=points.reduce((v,p)=>v+p.x,0)/points.length;
+    const count=Math.ceil((lite?7:bu?28:20)/points.length);
+    _canvasRun(bu?.91:.75,(g,t,u)=>{
+      const wave=Math.sin(Math.PI*u),q=Math.min(1,u*1.75),fade=Math.min(1,5*u,3*(1-u));
+      g.save();g.lineJoin=g.lineCap='round';
+      function light(x,y,w,h=w){g.drawImage(halo,x-w/2,y-h/2,w,h)}
+      function stroke(w=4){
+        if(!lite){g.globalAlpha=fade*.28;g.strokeStyle=color;g.lineWidth=w*3;g.stroke()}
+        g.globalAlpha=fade;g.strokeStyle=color;g.lineWidth=w;g.stroke();
+        g.strokeStyle='#fffdeb';g.lineWidth=Math.max(2,w*.32);g.stroke();
+      }
+      function orb(x,y,r){light(x,y,6*r);g.fillStyle='#fff7d8';g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+      for(const p of points){
+        const r=Math.min(119,Math.max(65,p.w*.43))*(bu?1.14:1)*(.73+.27*wave);
+        const pull=black?q*.77:0,dx=p.x+(cx-p.x)*pull,dy=p.y;
+        const self=src.x===p.x&&src.y===p.y,back=id==='mooncap'&&two;
+        const vx=back?src.x-p.x:dx-src.x,vy=back?src.y-p.y:dy-src.y;
+        const x0=back?p.x:src.x,y0=back?p.y:src.y;
+        const lift=Math.min(150,Math.hypot(vx,vy)*.22);
+        g.globalAlpha=fade;
+        if(!self){
+          // 拋物線只畫尾段，收束時保留各張卡自己的起落點。
+          const z=Math.max(0,q-(1-u)*.58),x=x0+vx*q,y=y0+vy*q-lift*4*q*(1-q);
+          g.beginPath();g.moveTo(x0+vx*z,y0+vy*z-lift*4*z*(1-z));
+          g.quadraticCurveTo(x0+vx*(q+z)/2,y0+vy*(q+z)/2-lift*2*(z+q-2*z*q),x,y);
+          stroke(bu?9:6);light(x,y,89);
+          if(id==='striker'){
+            g.save();g.translate(x,y);g.rotate(u*12);orb(0,0,26);
+            g.fillStyle='#173453';g.beginPath();
+            for(let j=0;j<5;j++)g.lineTo(11*Math.cos(j*tau/5),11*Math.sin(j*tau/5));
+            g.fill();for(let j=0;j<5;j++){g.rotate(tau/5);g.fillRect(18,-5,7,10)}g.restore();
+          }
+        }
+        g.save();g.translate(dx,dy);
+        if(id!=='striker'||self)light(0,0,2.85*r);
+        const spin=u*tau*(two?-1:1);
+        g.beginPath();
+        if(id==='solfall'){
+          const orbit=r*(black?1.48-q:bu?.38+u:1);
+          for(let j=0;j<(lite?1:3);j++){
+            const a=j*1.05;
+            g.moveTo(orbit*Math.cos(a),orbit*Math.sin(a));g.ellipse(0,0,orbit,orbit*.38,a,0,tau);
+          }
+          stroke();g.beginPath();g.fillStyle=black?'#12092e':'#fff3b6';g.arc(0,0,r*(black?.48:.27),0,tau);g.fill();stroke(6);
+          for(let j=0;j<3;j++)orb(Math.cos(spin+j*2.1)*orbit,Math.sin(spin+j*2.1)*orbit*.45,9);
+          if(bu){
+            g.beginPath();
+            for(let j=0;j<8;j++){
+              g.rotate(tau/8);g.moveTo(0,r*.35);g.lineTo(0,r*(.45+u*(j%2?.68:1.34)));
+            }
+            stroke(5);
+          }
+        }else if(id==='mona'&&!two){
+          if(!bu){g.translate(0,r*.85);g.scale(1,.54)}
+          g.moveTo(-r,0);g.quadraticCurveTo(0,-r*wave,r,0);g.quadraticCurveTo(0,r*wave,-r,0);
+          g.moveTo(.25*r,0);g.arc(0,0,.25*r,0,tau);stroke(7);
+          g.fillStyle='#32113f';g.beginPath();g.ellipse(0,0,6,.24*r,0,0,tau);g.fill();
+          if(!bu){g.beginPath();g.ellipse(0,0,1.12*r,r,0,spin,spin+5.8);stroke()}
+        }else if(id==='locklord'){
+          const links=lite?7:13;
+          for(let j=0;j<links;j++){
+            const a=j*tau/links+spin*.55,x=r*Math.cos(a),y=r*Math.sin(a)*(two?.63:1),l=r*3.9/links;
+            g.moveTo(x-l*Math.sin(a),y+l*Math.cos(a));g.ellipse(x,y,l,l*(j%2?.25:.54),a+Math.PI/2,0,tau);
+          }
+          stroke(5);
+          g.beginPath();g.arc(0,-13,19,Math.PI,2*Math.PI);g.rect(-27,-13,54,44);stroke(6);
+          if(bu){
+            g.beginPath();
+            for(let j=-1;j<=1;j++){
+              const x=j*r*.53,y=-r*(j?.3:.69);
+              light(x,y,90,150);
+              g.moveTo(x,y+26);g.bezierCurveTo(x-34,y+6,x+3,y-18,x+6,y-43);
+              g.quadraticCurveTo(x+33,y+12,x,y+26);
+            }
+            g.fillStyle='#663dd4aa';g.fill();stroke();
+          }
+        }else if(id==='voidgod'||id==='hexdoll'){
+          const doll=id==='hexdoll',cuts=Math.min(5,fx.dmg?.h||1);
+          g.rotate(two?-1.03:bu?.22:.67);
+          if(doll){
+            g.beginPath();g.arc(0,0,r*.62,0,tau);g.setLineDash([10,7]);stroke();g.setLineDash([]);
+            for(let j=0;j<4;j++)orb(j%2?14:-14,j<2?14:-14,5)
+          }else{
+            g.beginPath();g.ellipse(0,0,r*.34,r,spin*.3,0,tau);g.fillStyle='#29114dba';g.fill();stroke();
+          }
+          for(let j=0;j<cuts;j++){
+            if(u*cuts<j)break;
+            g.rotate(2.27);g.beginPath();g.moveTo(-r*1.28,r*.57);
+            g.quadraticCurveTo(-r*.45,-r*.47,r*1.28,-r*.57);g.quadraticCurveTo(0,0,-r*1.28,r*.57);stroke(5);
+          }
+          if(doll&&bu){g.beginPath();g.moveTo(-r,-r);g.lineTo(r,r);stroke(9)}
+        }else if(id==='striker'){
+          if(self){
+            g.moveTo(0,-r);g.lineTo(.8*r,-.63*r);g.quadraticCurveTo(.8*r,.56*r,0,r);g.quadraticCurveTo(-.8*r,.56*r,-.8*r,-.63*r);g.closePath();
+            g.fillStyle='#24ffd034';g.fill();
+          }else{
+            g.rotate(spin);g.ellipse(0,0,r,r*.76,0,0,5.6);g.moveTo(-r,0);g.bezierCurveTo(0,-1.6*r,0,1.6*r,r,0);
+          }
+          stroke(7);
+        }else{
+          const petals=id==='mona'?7:bu?6:3;
+          g.rotate(spin*.22);
+          for(let j=0;j<petals;j++){
+            g.rotate(tau/petals);g.moveTo(0,0);g.quadraticCurveTo(-r*.43,-r*.42,0,-r);g.quadraticCurveTo(r*.28,-r*.36,0,0);
+          }
+          g.fillStyle=color+'66';g.fill();stroke(5);orb(0,0,12);
+          if(bu){g.beginPath();g.arc(0,0,r*1.12,spin,spin+5.5);stroke()}
+        }
+        g.restore();
+        g.globalAlpha=fade;
+        for(let j=0;j<count;j++){
+          const a=j*2.4+spin*.23,d=r*(.34+(black?1-u:u)*(1+(j%5)*.24));
+          const x=dx+Math.cos(a)*d,y=dy+Math.sin(a)*d-(id==='mooncap'?u*70:0);
+          const w=(j%3?16:32)*wave;
+          light(x,y,w,w*1.65);if(!lite&&j%3===0)light(x,y,w*1.5,w*.44);
+        }
+      }
+      g.restore();
+    },lite?{scale:.5,fps:24}:{scale:.83,fps:30});
+  }
+  // 七位英雄沿用 CN2X 戰場狀態，回合開始與戰鬥開始可能同輪觸發。
+  function sevenRound(h){
+    const t=_trait(h,'seven'), old=_hsPeek(h);
+    if(!t && !old?.curse) return;
+    const s=_hs(h), r=_rd();
+    if(s.sevenRound===r) return;
+    s.sevenRound=r;
+    if(s.curse && s.curse.start<r){
+      const c=s.curse, owner=G[c.side].find(x=>x && x.pos===c.pos && x.name==='墨娜');
+      if(--c.left<=0) delete s.curse;
+      if(owner?.curHp>0) _hit(owner,h,c.amount,'dark',{_isDotTick:true,skillLabel:'地面詛咒'});
+    }
+    if(!t || h.curHp<=0) return;
+    if(t.id==='solfall') s.planets=Math.min(3,(s.planets||0)+1);
+    if(t.id==='hexdoll') s.grudge=Math.min(5,(s.grudge||0)+1);
+    if(t.id==='mooncap'){
+      const team=_alive(G[h.side]), low=team.reduce((a,b)=>a.curHp/a.hp<=b.curHp/b.hp?a:b);
+      const mate=team.find(x=>x.name==='菇女' && x!==low);
+      const total=Math.max(1,Math.floor(_spv(h)*_arenaK(t.v)/100)), share=mate?Math.floor(total*0.3):0;
+      const src='mooncap_'+h.pos;
+      for(const ally of G[h.side]) if(ally && ally.curHp<=0 && ally.buffs) ally.buffs=ally.buffs.filter(b=>b?._src!==src);
+      for(const ally of team){
+        ally.buffs=(ally.buffs||[]).filter(b=>b._src!==src);
+        const val=ally===low?total-share:ally===mate?share:0;
+        if(val){
+          ally.buffs.push({type:'shield',val,dur:99,_src:src});
+          _ban(ally,'🔥 火靈護盾 '+val);
+        }
+        _rc(ally);
+      }
+    }
+    _rc(h);
+  }
+  function sevenCast(a,fx){
+    const s=_hs(a), key=fx.slot, tr=_trait(a,'seven');
+    let bonus=0;
+    if(fx.seven==='solfall'){
+      if(key==='s1') s.planets=Math.min(3,(s.planets||0)+1);
+      else { bonus=(s.planets||0)*(key==='s2'?15:10); s.planets=0; }
+    }
+    if(fx.seven==='voidgod' && key==='s2' && a.curHp>0){
+      a.curHp=Math.max(1,a.curHp-Math.max(1,Math.floor(a.hp/10)));
+    }
+    if(fx.seven==='striker'){
+      if(key==='bu'){ bonus=(s.charge||0)*(tr?.v||0); s.charge=0; }
+      else {
+        if(tr) s.charge=Math.min(2,(s.charge||0)+1);
+        if(key==='s1'){_gs().guardRound=_rd();s.guardRound=_rd();s.guard=fx.power;}
+        else {
+          const team=_alive(G[a.side]), next=team[(team.indexOf(a)+1)%team.length];
+          if(next && next!==a){_hs(next).pass=fx.power;_ban(next,'⚽ 接力 +'+fx.power+'%');_rc(next);}
+        }
+      }
+    }
+    _rc(a);
+    return bonus;
+  }
+  function sevenAfter(a,target,hp0,fx,opts){
+    const loss=hp0-Math.max(0,target.curHp);
+    if(loss<=0 || opts?.isRebound || opts?._sevenExtra) return;
+    const tr=_trait(a,'seven'), def=_trait(target,'seven');
+    if(tr?.id==='hexdoll' && a.curHp>0){
+      const heal=Math.floor(loss*(_hs(a).grudge||0)*tr.v/100);
+      if(heal) _heal(a,heal,a);
+    }
+    if(target.curHp<=0) return;
+    if(fx?.seven==='mona' && fx.slot==='s1'){
+      _hs(target).curse={side:a.side,pos:a.pos,start:_rd(),left:2,amount:_spv(a)*0.5};
+      _ban(target,'🔮 地面詛咒');
+    }
+    if(fx?.seven==='hexdoll' && fx.slot==='bu' && hp0<target.hp*0.4)
+      _hit(a,target,_atkv(a)*2,'dark',{_sevenExtra:true,skillLabel:'斷頭追加'});
+    if(def?.id==='voidgod' && !opts?.noCounter && a.curHp>0 && target.curHp>0 && Math.random()*100<def.v)
+      _hit(target,a,_atkv(target)*0.8,'dark',{_sevenExtra:true,skillLabel:'虛空反擊'});
+  }
   function _battleStart(){
     try{
       if(!_hasG() || !G.p1 || !G.p2) return;
@@ -98071,7 +98314,10 @@ window._FM_DEFS = {
           var tl = _traits(h); if(!tl) return;
           var ti = _trInfo(h) || {};
           tl.forEach(function(t){
-            if(t.k === 'partner'){
+            if(t.k==='seven'){
+              sevenRound(h);
+              if(t.id==='locklord') _cloneSpawn(h,{clone:1,cloneName:'幽影分身',clonePct:t.v,cloneD:2,cloneAtkPct:50,cloneE:'dark'});
+            } else if(t.k === 'partner'){
               var mates = _alive(G[sd]).filter(function(x){ return x !== h && (t.with || []).indexOf(x.name) >= 0; });
               if(!mates.length) return;
               [h].concat(mates).forEach(function(x){ R.scaleStats(x, t.stats || ['atk','hp'], t.v || 0); _rc(x); _ban(x, (ti.icon || '🤝') + ' ' + (ti.name || '搭檔'), '#ffcf6a', 1200); });
@@ -98169,12 +98415,20 @@ window._FM_DEFS = {
       var label = opts.label || '', mult = (typeof opts.mult === 'number' && opts.mult > 0) ? opts.mult : 1;
       var prev = CUR, me = { a:a, fx:fx, hits:[], label:label, mergeN:0 };
       if(fx.cloneMerge){ me.mergeN = _clones(a).length; if(me.mergeN){ var C0 = _hs(a).clone; _say((C0.icon || '') + ' [' + a.name + '] 合體!' + me.mergeN + ' 隻' + C0.name + '衝回來,這一招傷害 +' + (me.mergeN * fx.cloneMerge) + '%!'); } }
+      if(fx.seven) me.bonus=sevenCast(a,fx);
       CUR = me;
       var r;
       try{ r = _rf0.apply(this, arguments); }
       finally{ CUR = prev; }
       try{
         var hits = me.hits.filter(function(x, i, arr){ return arr.indexOf(x) === i; });
+        if(fx.seven){
+          if(fx.seven==='striker' && !fx.dmg){
+            const team=_alive(G[side]);
+            hits=fx.slot==='s1'?[a]:[team[(team.indexOf(a)+1)%team.length]].filter(Boolean);
+          }
+          try{ sevenVisual(a,fx,hits); }catch(_){}
+        }
         // 畫面:專屬特效 + 有 WebP 模板對照就再加播(爆發另有爆發配方)
         if(fx.vfx) V.play(fx.vfx, a, fx.vfxEach ? me.hits : hits, fx.cloneMerge ? { n:me.mergeN } : fx.vfxO);
         try{ if(!opts.isBurst && !opts.cn2xInner && hits.length && W.LXPS_FX && LXPS_FX.hasSkill && LXPS_FX.hasSkill(label, a) && typeof playSkillFX === 'function') playSkillFX(label, a, hits); }catch(_){}
@@ -98256,6 +98510,10 @@ window._FM_DEFS = {
       var v = _est0.apply(this, arguments);
       try{
         var m = W._CN2.skillMap[n], fx = m && m.fx; if(!fx) return v;
+        if(fx.seven==='striker' && !fx.dmg){
+          if(_alive(G[a.side]).length<2) return 1;
+          return fx.slot==='s1' ? (_hsPeek(a)?.guardRound===_rd()?1:55) : 45;
+        }
         if(fx.clone){ if(_clones(a).length) return 5; return Math.max(v || 0, Math.floor((a.atk || 0) * (fx.cloneAtkPct || fx.clonePct || 40) / 100 * (fx.clone || 1) * (fx.cloneD || 3)) + 30); }
       }catch(_){}
       return v;
@@ -98278,6 +98536,7 @@ window._FM_DEFS = {
           if(w.heal){ _alive(G[sd]).forEach(function(f){ _heal(f, f.hp * w.heal / 100, f); }); _say(w.icon + ' 「' + w.name + '」:我方全體各恢復最大HP ' + w.heal + '%!(剩 ' + (w.until - r + 1) + ' 回合)'); }
         });
         _alive(G[sd]).forEach(function(h){
+          sevenRound(h);
           var s = _hsPeek(h); if(!s) return;
           if(s.tf && !R.active(s.tf, r)){ _say((s.tf.icon || '') + ' [' + h.name + '] 「' + s.tf.name + '」解除。'); s.tf = null; _rc(h); }
           var C = s.clone;
@@ -98327,11 +98586,23 @@ window._FM_DEFS = {
       var dot = _isDot(opts), S = _gsPeek();
       var inCur = !!(CUR && act === CUR.a && foeHit);
       try{
-        if(inCur) CUR.hits.push(target);
+        if(inCur && !CUR.fx.seven) CUR.hits.push(target);
         if(foeHit){
           var f = 1;
           if(!dot){
             var atl = _traits(act), wx = _weathers(act.side), cfx = inCur ? CUR.fx : null, atf = _tf(act);
+            if(!opts?.isRebound && !opts?._sevenExtra && target.curHp>0){
+              const def=W._STU7?.byName[target.name] && _trait(target,'seven'), saved=_hsPeek(act);
+              if(def?.id==='solfall' && _hsPeek(target)?.planets>0 && !opts?.mustHit && !opts?.ignoreEvasion &&
+                 Math.random()*100<(_hs(target).planets||0)*def.v){ _ban(target,'星軌迴避'); return 0; }
+              if(def?.id==='mona' && _hs(target).foreseen!==_rd()){
+                _hs(target).foreseen=_rd(); f*=1-def.v/100; _ban(target,'預言減傷');
+              }
+              if(saved?.pass){ f*=1+saved.pass/100; delete saved.pass; _rc(act); }
+              if(inCur && CUR.bonus) f*=1+CUR.bonus/100;
+              if(cfx?.seven==='hexdoll' && cfx.slot==='s2' && saved?.grudge>=3 && _trait(act,'seven'))
+                opts=Object.assign({},opts,{forceCritRate:1});
+            }
             var chainP = (S && S.chain && S.chain.cur && S.chain.cur === act) ? S.chain.p : null;
             if(atl || wx.length || cfx || chainP !== null || atf){
               f *= R.atkFactor({
@@ -98351,6 +98622,17 @@ window._FM_DEFS = {
           }
           if(f !== 1) rawDmg = Math.max(1, Math.floor(rawDmg * f));
           // 分身代承(同貓人族長小精靈口徑:扣原始傷害、溢出照打本體;無敵中不代承)
+          if(!dot && !opts?.isRebound && !opts?._sevenExtra && !opts?.noGuard && target.curHp>0 && !_hasBuff(target,'immune')){
+            const guard=S?.guardRound===_rd() && G[target.side]?.find(x=>x && x!==target && x.curHp>0 && _hsPeek(x)?.guardRound===_rd());
+            if(guard){
+              const part=Math.floor(rawDmg*_hs(guard).guard/100);
+              if(part>0){
+                rawDmg-=part;
+                _d0(guard,part,{...opts,noCounter:true,noGuard:true,_sevenExtra:true});
+                _rc(guard);
+              }
+            }
+          }
           if(!dot && target.curHp > 0 && !(opts && (opts.isRebound || opts._cn2xAbs)) && !_hasBuff(target, 'immune')){
             var L = _clones(target);
             if(L.length){
@@ -98368,11 +98650,15 @@ window._FM_DEFS = {
         }
       }catch(_ePre){ console.warn('[CN2X doDmg 前]', _ePre); }
       var hp0 = target.curHp;
-      var args = Array.prototype.slice.call(arguments); args[1] = rawDmg;
+      var args = Array.prototype.slice.call(arguments); args[1] = rawDmg; if(opts) args[2]=opts;
       var ret = _d0.apply(this, args);
       try{
         if(foeHit && !dot){
           // markAdd:這一招每次命中留印記(上限看施術者的 stackMark)
+          // 七位的印記引爆與狀態只認實際扣血，迴避或完全吸收時保留印記。
+          if(inCur && CUR.fx.seven && target.curHp < hp0) CUR.hits.push(target);
+          if(W._STU7?.byName[act.name] || W._STU7?.byName[target.name])
+            sevenAfter(act,target,hp0,inCur?CUR.fx:null,opts);
           if(inCur && CUR.fx.markAdd && target.curHp < hp0 && !(opts && opts._cn2xPop)){
             var id = CUR.fx.markAdd, mt = _trait(act, 'stackMark', id) || {};
             var b = _bid(); if(!target._cn2xMk || target._cn2xMk.bid !== b) target._cn2xMk = { bid:b, m:{} };

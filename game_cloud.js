@@ -3803,7 +3803,7 @@
                   var _adGate = false; try{ _adGate = !(typeof window._isAdminUser === 'function' && window._isAdminUser()) && typeof window._lxpsHeroShouldAutoRedelete === 'function'; }catch(_){}
                   var _wl = _writeData.unlockedHeroes.filter(function(n){
                     if(!n) return false;
-                    if(_adGate && window._lxpsHeroShouldAutoRedelete(_mgL, n, _u12L)){
+                    if(_adGate && window._lxpsHeroShouldAutoRedelete(_mgL, n, _u12L, _exGate)){
                       try{ if(window._isProtagHero && window._isProtagHero(n)) return true; }catch(_){}
                       try{ console.warn('[_fbSave v5.281.0] 擋下寫回已刪英雄:' + n); }catch(_){}
                       return false;
@@ -4555,12 +4555,21 @@
     }catch(_){}
     return out;
   };
+  // 只記設計取得時間，不增加身分欄位，也不把證明當成發放或復活指令。
+  function _designerStamp(e){
+    return Math.max(+e.designerAt || 0, e.fs === 'student_designer' ? +e.f || 0 : 0,
+                    e.ls === 'student_designer' ? +e.l || 0 : 0);
+  }
   function _hlEnt(L, name){ return L.h[name] || (L.h[name] = {}); }
   window._lxpsHeroLedgerAcq = function(L, name, at, src, u12){   // 實際獲得
     if(!L || !name) return;
     at = +at || 0; if(at <= 0) return;
     if(window._LXPS_HERO_SOFT_SRC[String(src || '')]){ window._lxpsHeroLedgerHeld(L, name, at, src, u12); return; }
     var e = _hlEnt(L, name);
+    if(u12 && (!e.u || e.u === u12)){
+      const stamp = Math.max(e.u ? _designerStamp(e) : 0, src === 'student_designer' ? at : 0);
+      if(stamp) e.designerAt = stamp;
+    }
     if(!(e.f > 0) || at < e.f){ e.f = at; e.fs = String(src || '').slice(0, 40); }
     if(!(e.l > 0) || at > e.l){ e.l = at; e.ls = String(src || '').slice(0, 40); }
     if(u12) e.u = u12;
@@ -4630,13 +4639,21 @@
   // ════════════════════════════════════════════════════════════════════════
   window._LXPS_AUTO_REDEL_SINCE = 1782748800000;   // 2026-06-30 00:00 台北時間
   //   ⑤(二審 H1)那筆移除必須確定是本帳號寫的(ru === 本帳號);沒有 ru 的舊證明不採用(帳號搬家帶來的舊移除分不出來)
-  window._lxpsHeroShouldAutoRedelete = function(L, name, u12){
+  // 只保護主檔現有英雄，不讓舊槽或舊分頁把已移除的英雄加回。
+  window._lxpsHeroShouldAutoRedelete = function(L, name, u12, main){
     var e = L && L.h && L.h[name];
     if(!e) return false;
     var r = +e.r || 0, l = window._lxpsHeroLedgerEffL(e, name);   /* ★ v5.420.0 UR 移除後非正規來源的獲得不算 */
     if(!(r > window._LXPS_AUTO_REDEL_SINCE)) return false;
     if(!(r >= l)) return false;
     if(!u12 || String(e.ru || '') !== String(u12).slice(0, 12)) return false;
+    if(e.rs === 'admin_delete' && main && _lxpsArrFromSlot(main, 'unlockedHeroes').includes(name)){
+      if(String(e.u || '').slice(0,12) === u12 && _designerStamp(e) > 0) return false;
+      const email = String(main.email || '').trim().toLowerCase();
+      if(!email || typeof window._lxpsIsOwnDesignerHero !== 'function' ||
+         typeof STUDENT_DESIGNER_HEROES === 'undefined' || typeof STUDENT_DESIGNER_HEROES_MORE === 'undefined' ||
+         window._lxpsIsOwnDesignerHero(email, name)) return false;
+    }
     return !!window._LXPS_HERO_REMOVE_SRC[String(e.rs || '')];
   };
   window._lxpsHeroLedgerMerge = function(list, u12, cutoff){
@@ -4654,6 +4671,8 @@
         var f = +e.f || 0, l = +e.l || 0, w = +e.w || 0;
         if(_cut){ if(f <= _cut) f = 0; if(l <= _cut) l = 0; if(w <= _cut) w = 0; }   // 重置前的不算
         var ee = _hlEnt(out, n);
+        const stamp = e.u && _designerStamp(e);
+        if(stamp > _cut && stamp > (ee.designerAt || 0)) ee.designerAt = stamp;
         if(l > 0 && (!(ee.l > 0) || l > ee.l)){ ee.l = l; ee.ls = String(e.ls || '').slice(0, 40); }
         if(f > 0 && (!(ee.f > 0) || f < ee.f)){ ee.f = f; ee.fs = String(e.fs || '').slice(0, 40); }
         if(w > 0 && window._lxpsHeroLedgerHeldPick(ee, w, e.ws)){ ee.w = w; ee.ws = String(e.ws || '').slice(0, 40); }   // ★ v5.726.0 待確認規則(原:!(ee.w > 0) || w > ee.w)
@@ -4887,7 +4906,7 @@
         if(!_isAdm){
           Object.keys(_final).forEach(function(n){
             try{ if(window._isProtagHero && window._isProtagHero(n)) return; }catch(_){}
-            if(window._lxpsHeroShouldAutoRedelete(L, n, u12)) _autoDel.push(n);
+            if(window._lxpsHeroShouldAutoRedelete(L, n, u12, _mainRaw)) _autoDel.push(n);
           });
         }
         if(_autoDel.length && typeof window._lxpsSlotRemoveHeroesPatch === 'function'){
@@ -5035,7 +5054,7 @@
       var proof = window._lxpsHeroLedgerStrong(L, n) ? 'strong' : (window._lxpsHeroLedgerOwned(L, n) ? 'weak' : 'none');
       return { name:n, rarity:rar(n), lv:(+lv[n] || 1), held:held(n), lit:lit(n), proof:proof,
                src:String(proof === 'strong' ? (e.ls || '') : (e.ws || '')), at:(proof === 'strong' ? (+e.l || 0) : (+e.w || 0)), first:(+e.f || 0),
-               pendingAutoDel: (function(){ try{ if(window._isProtagHero && window._isProtagHero(n)) return false; }catch(_){} return window._lxpsHeroShouldAutoRedelete(L, n, u12); })() };
+               pendingAutoDel: (function(){ try{ if(window._isProtagHero && window._isProtagHero(n)) return false; }catch(_){} return window._lxpsHeroShouldAutoRedelete(L, n, u12, main); })() };
     });
     var stash = _lxpsObjFromSlot(main, '_auditRecoveredLevels');
     var removed = [];
@@ -18214,27 +18233,66 @@
    *   全部最後都走 _fbAdminDeleteUnlockedHero / _fbAdminBulkRemoveHeroes / _fbAdminRejectAuditHeroes /
    *   _fbStudentDisownHeroes / _fbApplyAuditErrorRecover / _fbApplyBadCompReclaim。
    *   這裡統一:先查這個 uid 的信箱,名單中「這位學生自己設計的英雄」一律剔除不刪(console + 老師端提示)。
-   *   老師真的要刪設計者本人的英雄 ⇒ opts.allowDesigner = true。
+   *   本人設計永久保護，舊版略過選項不再生效。
    * ════════════════════════════════════════════════════════════════════ */
-  const _lxpsDesEmailCache = {};
+  // 只認本帳號的設計取得證明。舊檔可用原始歷程，不能以持有、一般補發或別人的紀錄代替。
+  window._lxpsDesignerProofNames = function(uid, slots){
+    const owner = String(uid || '').slice(0, 12);
+    if(!owner) throw new Error('無法核對設計者帳號');
+    const names = new Set();
+    const cut = Math.max(0, ...slots.map(s => +s._lastResetAt || 0));
+    for(const s of slots){
+      if(cut && !(+s.savedAt > cut || +s._lastResetAt === cut)) continue;
+      // 即時解鎖先寫陣列，整份存檔才更新字串。兩版分別核對本人與重置時間。
+      for(const raw of [s.heroOwnLedger_s, s.heroOwnLedger]){
+        if(raw == null || raw === '') continue;
+        const ledger = window._lxpsHeroLedgerParse(raw);
+        if(!ledger) throw new Error('永久證明格式錯誤，已暫停收回');
+        for(const [name,e] of Object.entries(ledger.h)){
+          if(e && String(e.u || '').slice(0,12) === owner && _designerStamp(e) > cut) names.add(name);
+        }
+      }
+      for(const raw of [s._heroUnlockHistory_s, s._heroUnlockHistory]){
+        if(raw == null || raw === '') continue;
+        const hist = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if(!Array.isArray(hist)) throw new Error('取得紀錄格式錯誤，已暫停收回');
+        for(const h of hist){
+          if(h && h.name && h.source === 'student_designer' && +h.at > cut &&
+             String(h.uid || '').slice(0,12) === owner) names.add(h.name);
+        }
+      }
+    }
+    return names;
+  };
+  // 收回前重新確認身分。查不到時中止，避免下游把空清單當成已處理。
   window._lxpsDropDesignerHeroes = async function(uid, names, opts){
     const _list = (Array.isArray(names) ? names : []).filter(Boolean);
-    if(!uid || !_list.length || (opts && opts.allowDesigner) || typeof window._lxpsIsOwnDesignerHero !== 'function'){
-      return { keep: _list, skipped: [] };
-    }
-    let _em = _lxpsDesEmailCache[uid];
-    if(_em === undefined){
-      try{
-        if(window._gUserId === uid && window._fbUser && window._fbUser.email) _em = window._fbUser.email;
-        else { const _s = await getDoc(doc(_fbDb, 'players', uid)); _em = (_s.exists() && (_s.data() || {}).email) || ''; }
-        _lxpsDesEmailCache[uid] = _em;
-      }catch(_){ _em = ''; }
-    }
-    if(!_em) return { keep: _list, skipped: [] };
+    if(!_list.length) return { keep:[], skipped:[] };
+    const unavailable = new Error('無法確認設計者身分，已暫停收回，請重新查詢。');
+    if(!uid || typeof window._lxpsIsOwnDesignerHero !== 'function' ||
+       typeof STUDENT_DESIGNER_HEROES !== 'object' || !STUDENT_DESIGNER_HEROES ||
+       !Object.keys(STUDENT_DESIGNER_HEROES).length ||
+       typeof STUDENT_DESIGNER_HEROES_MORE === 'undefined' ||
+       !Array.isArray(STUDENT_DESIGNER_HEROES_MORE) || !STUDENT_DESIGNER_HEROES_MORE.length) throw unavailable;
+    let _em, proof;
+    try{
+      const snaps = await Promise.all([[], ['saves','live'], ['saves','safe']].map(path =>
+        getDocFromServer(doc(_fbDb, 'players', uid, ...path))));
+      if(!snaps[0].exists()) throw unavailable;
+      const slots = snaps.filter(s => s.exists()).map(s => s.data() || {});
+      _em = slots[0].email;
+      proof = window._lxpsDesignerProofNames(uid, slots);
+    }catch(_){ throw unavailable; }
+    if(typeof _em !== 'string' || !/^[^@\s]+@[^@\s]+$/.test(_em.trim())) throw unavailable;
+    _em = _em.trim().toLowerCase();
     const _keep = [], _skipped = [];
-    _list.forEach(function(n){ (window._lxpsIsOwnDesignerHero(_em, n) ? _skipped : _keep).push(n); });
+    for(const n of _list){
+      const own = window._lxpsIsOwnDesignerHero(_em, n);
+      if(typeof own !== 'boolean') throw unavailable;
+      (own || proof.has(n) ? _skipped : _keep).push(n);
+    }
     if(_skipped.length){
-      console.warn('🎨 [設計者保護 v5.305.0] ' + _em + ' 自己設計的英雄不刪:', _skipped);
+      if(opts && opts.requireAll) throw new Error('含本人設計的英雄，整批暫停。請取消勾選受保護的英雄再試。');
       try{ if(typeof window._isAdminUser === 'function' && window._isAdminUser() && typeof window._lxpsToast === 'function') window._lxpsToast('🎨 「' + _skipped.join('、') + '」是這位學生自己設計的英雄,已保護不刪', 'warn'); }catch(_){}
     }
     return { keep: _keep, skipped: _skipped };
@@ -18297,6 +18355,7 @@
 
   /* ── v5.130.0 前的舊版(只寫主檔)整段保留備查,勿刪 ────────────────────
   window._fbAdminDeleteUnlockedHero_LEGACY_v5129 = async function(uid, heroName, opts){
+    await window._lxpsDropDesignerHeroes(uid, [heroName], {requireAll:true});
     if(!uid || !heroName) throw new Error('uid 與 heroName 為必要');
     opts = opts || {};
     const _adminEmail = (_fbAuth.currentUser && _fbAuth.currentUser.email) || 'unknown';
@@ -18450,8 +18509,12 @@
         const _legitNames = new Set();
         if(Array.isArray(_hist)){
           _hist.forEach(h => { if(h && h.name && h.source !== 'admin_delete') _legitNames.add(h.name); });
-          try{ (Array.isArray(d.unlockedHeroes) ? d.unlockedHeroes : []).forEach(n => { if(window._lxpsIsOwnDesignerHero && window._lxpsIsOwnDesignerHero(d.email, n)) _legitNames.add(n); }); }catch(_eDsg2){}   // ★ v5.305.0 設計者本人的英雄不算汙染
         }
+        if(!d.email || typeof window._lxpsIsOwnDesignerHero !== 'function') return;
+        const proof = window._lxpsDesignerProofNames(docSnap.id, [d]);
+        _unlocked.forEach(n => {
+          if(proof.has(n) || window._lxpsIsOwnDesignerHero(d.email.trim().toLowerCase(), n)) _legitNames.add(n);
+        });
         const _ssrInRoster = _unlocked.filter(n => _ssrSet.has(n));
         const _suspected = _ssrInRoster.filter(n => !_legitNames.has(n));
         if(_suspected.length >= _threshold){
@@ -18545,7 +18608,7 @@
           _auditCompCoins += Math.min(30000, Math.max(800, (Number(_lv) || 1) * 600));
         });
       }
-      return { ok:true, uid, removed:_list.length, remaining:_unlocked.length, heroes:_list,
+      return { ok:true, uid, removed:_list.length, remaining:_unlocked.length, heroes:_list, skippedDesigner:_dgB.skipped,
                protectedTreasures:_protectedTreasures, compensateCoins:_auditCompCoins, slots:_res130 };
     }catch(e){
       console.error('[_fbAdminBulkRemoveHeroes] 失敗', e);
@@ -18555,6 +18618,7 @@
 
   /* ── v5.130.0 前的舊版(只寫主檔)整段保留備查,勿刪 ────────────────────
   window._fbAdminBulkRemoveHeroes_LEGACY_v5129 = async function(uid, heroNames, opts){
+    await window._lxpsDropDesignerHeroes(uid, heroNames, {requireAll:true});
     const _list = Array.isArray(heroNames) ? heroNames.filter(Boolean) : [];
     const _removeSet = new Set(_list);
     const _adminEmail = (window._fbUser && window._fbUser.email) || 'admin';
@@ -19064,7 +19128,7 @@
   window._fbAdminRejectAuditHeroes = async function(uid, names){
     try{
       if(!uid || !names || !names.length || !window._fbDb || !window._fbFns) return false;
-      names = (await window._lxpsDropDesignerHeroes(uid, names)).keep;   // ★ v5.305.0 設計者保護
+      names = (await window._lxpsDropDesignerHeroes(uid, names, {requireAll:true})).keep;   // ★ v5.305.0 設計者保護
       if(!names.length) return true;
       // ★★ v5.130.0(老師裁定甲)— 改走三槽同寫單一真相 ★★
       //   舊版不只單寫主檔,連養成表/_s 都沒清 ⇒ 審核不通過的英雄是最容易復活的一路;比照其他移除路徑修齊。

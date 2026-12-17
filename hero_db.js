@@ -9753,10 +9753,105 @@ var _LXPS_HERO_SD = {
 
   // ══════════════════ 英雄登錄(寫入方式同 _TWI;引擎全走 CN2)══════════════════
   CN2.heroTraitMap = CN2.heroTraitMap || {}; CN2.heroByName = CN2.heroByName || {};
+  // 七位跨遊戲 SSR。配點填原始 HP，僅在建表時乘 1.3。
+  function seven(id,name,emoji,elem,role,stats,move,story,trait,skills,tags,stars){
+    const [hp,atk,sp,spd] = stats, stat = atk > sp ? 'atk' : 'sp';
+    const [title,detail,short,base,step,unit] = trait;
+    const growth={mona:'首次減傷比例',solfall:'每顆行星的迴避率',voidgod:'反擊機率',striker:'每層蓄力增傷',hexdoll:'每層怨念吸血比例',locklord:'分身生命比例',mooncap:'護盾特技倍率'}[id];
+    const max = base + 5*step;
+    const H = {id,name,emoji,elem,role,move,st:{hp:Math.round(hp*1.3),atk,sp,spd},
+      cats:role==='dmg'?['dmg']:[role,'dmg'],hex:{heal:role==='heal'?9:1,ctrl:role==='ctrl'?8:2},
+      tags,lore:story[0],bio:{role:story[1],trait:story[2],hobby:story[3],quote:story[4]},
+      tr:{name:title,icon:emoji,desc:detail,sd:short,fd:detail+' '+growth+'每級增加'+step+'個百分點，最高'+max+unit+'。',
+        fx:[{k:'seven',id,v:base,lv:{f:'v',per:step,max}}]},
+      trLv:{base:base+unit,bonus:'+'+step+unit+'/級',max:max+unit+'（Lv5）',effect:detail},
+      cst:{c:stars[0]+'座',l:stars[1],s:{}}};
+    ['s1','s2','bu'].forEach((slot,i)=>{
+      const [n,c,p,t,h,desc,sd,extra] = skills[i];
+      const fx = Object.assign({seven:id,slot,banner:emoji+' '+n},extra);
+      if(p) fx.dmg={s:stat,p,t,h,e:elem};
+      const element=id==='mona' && slot==='s2'?'fire':elem;
+      const d=(p?(t==='all'?'全體':'單體')+({fire:'火',dark:'暗',light:'光',wind:'風'})[element]+'屬性'+(stat==='sp'?'特技':'攻擊')+p+'%'+(h>1?'×'+h:'')+'。':'')+desc;
+      H[slot]={n,d,sd,fd:sd+' '+d,fx};
+      if(c) H[slot].c=c;
+    });
+    const star=(slot,n,fd,sd,m)=>{H.cst.s[slot]={n:n+'星',fd,sd,ty:'+',m:[m]};
+      if(slot[0]==='s')H.cst.s[slot].k=H[slot].n;};
+    ['t1','t2'].forEach((k,i)=>star(k,stars[2+i],title+'的'+growth+'增加'+step*2+'個百分點。',growth+'提高！',
+      {to:'tr',k:'trv',kind:'seven',f:'v',v:step*2,max:max+4*step}));
+    ['s1','s2','b1','b2'].forEach((k,i)=>{
+      const to=i<2?k:'bu', skill=H[to],d=skill.fx.dmg;
+      const v=d?Math.round(d.p*(i===3?0.15:0.1)):5;
+      star(k,stars[4+i],skill.n+(d?'每次傷害倍率':'效果比例')+'增加'+v+'個百分點。',skill.n+'更強！',
+        d?{to,k:'p',v}:{to,k:'add',f:'power',v});
+    });
+    return H;
+  }
+  const sevenHeroes = [
+    seven('mona','墨娜','🔮','dark','ctrl',[54,5,25,16],'hover',
+      ['墨娜在雨後的水窪看見明天的腳印。她把紅蓮種在腳印旁，讓追兵繞了整晚，村人趁天亮前渡過河。','守渡口的預言師','嘴硬心軟','收集雨滴','我只是剛好知道你會走這裡。'],
+      ['預言之眼','每回合首次遭直接攻擊減傷25%。','預知第一擊，少受傷害。',25,3,'%'],
+      [['偽善關心',3,200,'one',1,'腳下留下詛咒，接下來兩回合各受特技50%暗傷。','讓詛咒跟著敵人。'],
+       ['紅蓮業火',5,360,'one',1,'追蹤火焰必中，燃燒2回合。','紅蓮火追著對手跑。',{foe:[{st:'hellfire',d:2}]}],
+       ['詛咒之眼',0,400,'all',1,'各有50%機率暈眩1回合。','看見眼睛的敵人可能停一回合。',{foe:[{st:'stun',d:1,ch:50}]}]],
+      ['單體傷害','全體傷害','減傷','燃燒','暈眩','必中','暗屬性傷害','火屬性傷害'],['紅蓮預言','水面倒映一隻眼，紅蓮沿著河岸開。','初見','再望','足跡','蓮焰','凝視','破曉']),
+    seven('solfall','太陽系・殞','☀️','light','ctrl',[53,4,28,15],'fly',
+      ['最後一顆行星偏離軌道時，殞把權杖插進星海。失散的星星循著微光，重新找到了彼此。','星軌守望者','沉著有耐心','畫星圖','跟著我，別掉隊。'],
+      ['星軌迴避','每回合與一技各得1顆行星，最多3顆。每顆提供5%直接攻擊迴避率，必中除外。','行星越多，越容易閃開。',5,1,'%'],
+      [['太陽權杖・改',3,260,'one',1,'增加1顆行星。','揮杖召來行星。'],
+       ['仙后座黑洞',5,170,'all',1,'聚攏全體並減速1回合，消耗所有行星，每顆增加15%傷害。','黑洞拖慢敵人。',{foe:[{st:'spddown',d:1}]}],
+       ['太陽系大爆炸',0,380,'all',1,'消耗所有行星，每顆增加10%傷害。','把行星的力量一次放出。']],
+      ['單體傷害','全體傷害','迴避','緩速','造成傷害增加','光屬性傷害'],['落日星軌','三顆行星托住最後一束光。','晨光','軌跡','長杖','引力','日冕','新生']),
+    seven('voidgod','墮落戰神・虛空型態','🌌','dark','dmg',[48,28,4,20],'dash',
+      ['戰神追著自己的倒影跑進虛空。出口只剩一線，他回身劃下印記，替後來的人留下路標。','穿越虛空的劍士','果決','尋找裂隙','跟緊我的殘影。'],
+      ['虛空反擊','受直接攻擊有20%機率以攻擊80%反擊一次。','有機會立刻反擊。',20,3,'%'],
+      [['虛空之刃',3,240,'one',1,'瞬步刻下虛空印記，最多3層。','閃到對手身邊留下印記。',{markAdd:'void'}],
+       ['虛空之主',5,400,'one',1,'消耗自身最大HP 10%，至少留1點。引爆每層印記追加攻擊80%。','花一點體力引爆印記。',{markPop:'void',markP:80,markE:'dark'}],
+       ['死亡虛空',0,140,'one',5,'殘影連擊。','五道殘影輪流出擊。']],
+      ['單體傷害','反擊','追擊','暗屬性傷害'],['虛空裂隙','殘影連成通往出口的路。','鏡面','回聲','瞬步','裂痕','殘像','歸途']),
+    seven('striker','足球隊員','⚽','wind','tank',[53,19,4,24],'dribble',
+      ['最後一分鐘，球員把球傳給場邊最安靜的隊友。球繞過防線回到腳邊，這一球是全隊一起踢進的。','接力前鋒','信任隊友','練習帶球','空位！傳給你！'],
+      ['高速奔馳','防守或傳球後蓄力1層，最多2層。每層讓射門傷害增加10%。','接力越多，射門越強。',10,2,'%'],
+      [['防守',3,0,'',1,'本回合替隊友分擔30%直接傷害，並蓄力。','跑到隊友前面攔截。',{power:30}],
+       ['傳球',4,0,'',1,'下一順位存活隊友的下一次直接攻擊增傷40%，並蓄力。','傳球給下一位隊友。',{power:40}],
+       ['決殺射門',0,800,'one',1,'消耗全部蓄力。','迎著風用力射門。']],
+      ['單體傷害','減傷','造成傷害增加','代替承傷','風屬性傷害'],['旋風球門','六顆星畫出一記弧線球。','起跑','加速','攔截','接力','凌空','入網']),
+    seven('hexdoll','殺人娃娃','🧸','dark','dmg',[50,27,4,19],'bounce',
+      ['玩具店打烊後，娃娃把被丟下的玩具一個個縫好。她把怨念收在線軸裡，只剪斷困住朋友的線。','夜班玩具修補師','護短','縫布偶','這根線，交給我。'],
+      ['吞血','每回合增加1層怨念，上限5。每層吸收直接傷害的3%恢復自己。','怨念越多，回復越多。',3,1,'%'],
+      [['亂刀',3,52,'one',4,'連續四擊。','一口氣揮四下。'],
+       ['背刺',5,350,'one',1,'怨念達3層時繞背必定暴擊。','累積怨念，繞到背後。'],
+       ['斷頭',0,800,'one',1,'命中前對手HP低於40%時追加攻擊200%。','對手體力低時多剪一下。']],
+      ['單體傷害','吸血','追擊','暴擊增加','暗屬性傷害'],['午夜線軸','縫線穿過六顆紐扣。','棉絮','紐扣','絲線','轉身','剪影','收線']),
+    seven('locklord','暗影將軍','⛓️','dark','ctrl',[55,4,24,17],'hover',
+      ['尖耳紫兜帽下，兩道亮青色斜眼照亮菱形臉。胸前金鎖鏈掛著鎖，破布下襬飄在半空，雙手托著藍紫鬼火。城門落鎖後，將君派影子巡過六條小巷。迷路的人只要跟著幽火，就能找到回家的門。','守夜的鎖鏈使','寡言守信','修鎖','跟著燈走。'],
+      ['幽影分身','開戰時召喚1個分身，生命為自身最大HP的20%，代擋傷害並每回合以攻擊50%追擊，持續2回合。','影子替你擋傷害。',20,2,'%'],
+      [['暗影突襲',3,190,'one',1,'鎖鏈標記最多3層，失明1回合。','讓敵人看不清。',{markAdd:'chain',foe:[{st:'forecast',d:1}]}],
+       ['奪魂',5,280,'one',1,'增加1層鎖鏈，束縛使其暈眩1回合。','鎖住對手一回合。',{markAdd:'chain',foe:[{st:'stun',d:1}]}],
+       ['不祥之力',0,700,'one',1,'幽火引爆鎖鏈，每層追加特技100%。','一次引爆所有鎖鏈。',{markPop:'chain',markP:100,markS:'sp',markE:'dark'}]],
+      ['單體傷害','失明','暈眩','追擊','召喚物','暗屬性傷害'],['幽火鎖鏈','每一盞燈都是一把鑰匙。','守望','幻影','夜襲','重鎖','燈火','解印']),
+    seven('mooncap','菇火明月','🍄','fire','heal',[56,4,25,15],'small',
+      ['月光照不到菇林深處，明月便把火靈藏進菇傘。菇女提著另一半燈火，兩人分頭找回了迷路的小菇。','菇林火靈使','細心','提燈夜遊','燈分兩盞，光一樣多。'],
+      ['火靈守護','每回合為生命比例最低的我方提供特技80%的盾。菇女在場且非受盾者時分給她三成，總量不變。','火靈守護最需要幫助的人。',80,8,'%'],
+      [['占星火射',4,300,'one',1,'燃燒2回合。','星火點燃對手。',{foe:[{st:'hellfire',d:2}]}],
+       ['魔火吸燃',6,400,'one',1,'吸收實際傷害的50%恢復自己。','用火焰補回體力。',{steal:50}],
+       ['復血燃射',0,500,'one',1,'全隊各恢復特技250%的HP。','火光照亮全隊並治療大家。',{healAll:250}]],
+      ['單體傷害','燃燒','吸血','全體回復HP','護盾','火屬性傷害'],['月下菇傘','兩盞燈共用一團火。','暖光','護傘','星火','引燃','月輪','滿月'])
+  ];
+  sevenHeroes.forEach(H=>{
+    if(H.id==='mona') Object.assign(H.s2.fx.dmg,{must:true,e:'fire'});
+    if(H.id==='voidgod'||H.id==='locklord'){
+      const blade=H.id==='voidgod';
+      H.tr.fx.push({k:'stackMark',id:blade?'void':'chain',max:3,name:blade?'虛空印記':'鎖鏈',icon:H.emoji});
+    }
+  });
+  window._STU7={heroes:sevenHeroes,heroNames:sevenHeroes.map(h=>h.name),
+    byName:Object.fromEntries(sevenHeroes.map(h=>[h.name,h])),
+    sprite(n,k){const h=this.byName[n];return h?'./muzha-test/img/h_'+h.id+'_'+({w:'walk',r:'run',j:'jump'})[k]+'.webp':'';}};
   STU.heroNames = [];
-  STU.heroes.forEach(function(H){
+  STU.heroes.concat(sevenHeroes).forEach(function(H){
     var n = H.name;
-    STU.heroNames.push(n);
+    if(!H.id) STU.heroNames.push(n);
     try{
       if(typeof HERO_DB !== 'undefined' && !HERO_DB[n]){
         HERO_DB[n] = { hp:H.st.hp, atk:H.st.atk, sp:H.st.sp, spd:H.st.spd,
@@ -9803,6 +9898,7 @@ var _LXPS_HERO_SD = {
         '血雨風暴':['烈焰爆發.gif',[['sfx-explode',1],['sfx-thunder-fury',0.7]],'rgba(200,20,40,0.26)'],
         '超大鐵鎚':['煙霧爆開.gif',[['sfx-earthquake',1],['sfx-crit',0.85]],'rgba(170,130,80,0.24)']
       };
+      sevenHeroes.forEach(H=>{ _gd[H.bu.n]=[H.elem==='fire'?'烈焰爆發.gif':'金色閃光炸開.gif',[['sfx-fantasy',0.8]],'rgba(120,95,225,0.20)']; });
       Object.keys(_gd).forEach(function(k){ if(!BURST_GIF_DB[k]) BURST_GIF_DB[k] = { url:_G + encodeURIComponent(_gd[k][0]), sfx:_gd[k][1], tint:_gd[k][2], dur:2600 }; });
     }
   }catch(_eStuG){ console.warn('[學生設計五位 爆發 GIF 表]', _eStuG); }

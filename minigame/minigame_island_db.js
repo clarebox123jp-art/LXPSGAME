@@ -50,7 +50,7 @@ window.ISL_DB = (function(){
   'use strict';
 
   var D = {};
-  D.VER = 'v1.666.1';   /* ★ v1.567.0 補 21 個物品圖(頭目喚醒鈴、小昆蟲、19 種夥伴進化食材) */ void 'v1.566.0';   /* ★ v1.566.0 小木屋五張房間圖改 WebP(9.4MB→1.1MB,尺寸 1600×1000 不變) */ void 'v1.552.0';   /* ★ v1.552.0 本檔未改內容,只跟 sea_db(D.FG2 新通行格與前景)同步版號 */ void 'v1.548.0';   /* ★ v1.548.0 本檔未改內容,只跟 sea_db(進化食物尋寶掉率 25%)同步版號 */ void 'v1.547.0';   /* ★ v1.547.0 裝飾品製作配方 D.DRESS_COST */ void 'v1.544.0';   /* ★ v1.544.0 本檔未改內容,只跟 sea_db(D.FG 前景遮蔽)同步版號 */ void 'v1.542.0';   /* ★ v1.542.0 檔尾 D.DRESS_SLOTS/D.DRESS/D.DRESS_RULE(裝飾打扮)+公告 */ void 'v1.539.0';   /* ★ v1.539.0 進化食物小怪 10%、頭目 75% */ void 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
+  D.VER = 'v1.667.0';   /* ★ v1.567.0 補 21 個物品圖(頭目喚醒鈴、小昆蟲、19 種夥伴進化食材) */ void 'v1.566.0';   /* ★ v1.566.0 小木屋五張房間圖改 WebP(9.4MB→1.1MB,尺寸 1600×1000 不變) */ void 'v1.552.0';   /* ★ v1.552.0 本檔未改內容,只跟 sea_db(D.FG2 新通行格與前景)同步版號 */ void 'v1.548.0';   /* ★ v1.548.0 本檔未改內容,只跟 sea_db(進化食物尋寶掉率 25%)同步版號 */ void 'v1.547.0';   /* ★ v1.547.0 裝飾品製作配方 D.DRESS_COST */ void 'v1.544.0';   /* ★ v1.544.0 本檔未改內容,只跟 sea_db(D.FG 前景遮蔽)同步版號 */ void 'v1.542.0';   /* ★ v1.542.0 檔尾 D.DRESS_SLOTS/D.DRESS/D.DRESS_RULE(裝飾打扮)+公告 */ void 'v1.539.0';   /* ★ v1.539.0 進化食物小怪 10%、頭目 75% */ void 'v1.530.0';   /* ★ v1.530.0(2026-12-04・老師「荒島寵物進化分支」)— 本檔實質異動:檔尾 D.PET_EVO/PET_EVO_RULE/PET_EVO_PFX、D.DIET.nurse、19 種進化食物 D.ITEMS evo_*(賣 250)、幼年期圖 D.IMG bt_pet_<種類>_cub_<姿勢>、D.LOG 一筆 */   void 'v1.456.0';   /* ★ v1.456.0(2026-11-25・老師「飯桌坐下好怪」「坐的方向跟椅子不同,都要檢查修正」「物品包新增食物類標籤」)— 本檔實質異動:檔尾 D.DECO_ACT 修正(椅子朝左、長餐桌坐椅子+遮擋框 fcv、小木桌坐樹墩、書桌/梳妝台/風琴改站著互動)+ D.LOG 一筆 */
   void 'v1.455.0';   /* ★ v1.455.0(2026-11-24・老師「荒島新增飢餓值」)— 本檔實質異動:檔尾新增 D.HUNGER/HUNGER_STAGE/FOOD_GRP/FOOD_FULL/PET_NO_FOOD/DIET/PET_DIET、新物品 🐛 bug(ITEM_ORDER/SHOP.sell/4 區 pick)、D.SK_HUN_PATCH 改 10 個天賦節點效果與說明、D.LOG 一筆 */
   void 'v1.454.0';   /* ★ v1.454.0(2026-11-24・老師「主角與營地裝飾互動」)— 本檔實質異動:檔尾新增 D.DECO_ACT(營地裝飾互動表)+ 坐/躺動作圖 24 張圖鍵 + D.LOG 一筆 */
   void 'v1.399.0';   /* ★ v1.399.0(2026-10-18・老師「荒島求生新增尋寶系統」)— 本檔實質異動:檔尾新增 D.TREASURE(全部數字)/D.TREASURE_COL(11 件收藏品,同時登記為室內裝飾 D.DECOS)/D.TOOLS 自製羅盤(needZone:'cave')/D.IMG 24 張尋寶圖＋點擊星星.gif;D.STATS 四維、5 隻寵物天賦、4 件配件、2 件防具、水晶風鈴的說明文字補上尋寶效果;D.LOG 一筆。 */   void 'v1.396.0';   /* ★ v1.396.0(2026-10-13)— D.STATS 腳程說明補上「走路/奔跑速度最多 +50%、野外少遇到魔物最多 −50%」(公式在 index islMoveBonus/islEncDodge) */  void 'v1.394.0';   /* ★ v1.394.0(2026-10-12・老師「智取改成不再是相同的回答,把原本的提示改成隨機情境(依天氣、晝夜、現場環境),讓玩家選擇正確的措施才會成功造成傷害」)— 本檔實質異動:檔尾新增 D.WIT_ZT(區域→環境標籤)/D.WIT_ZT_N/D.WIT_CAT(弱點類別名)/D.WIT_SC(86 題情境);D.LOG 一筆。D.WIT_HINT 保留不再讀取。 */
@@ -6894,3 +6894,84 @@ ISL_DB.ANGLE_ANCHOR = {
  lamp:['l',34,47,0],floorlamp:['l',30,49,0,'l',30,49],r_stonelamp:['l',39,47,0],
  r_elamp:['l',27,48,0],lights:['l',40,42,0,'l',40,43],fireplace:['l',37,47,0,'l',37,46]
 };
+
+// 七位 SSR 的荒島支援。只取營地已通過選角檢查的角色，不建立寵物或好友存檔。
+(function installIslandSupport(db){
+  'use strict';
+  if(!db || db.sevenSupport) return;
+  // 每點力氣的攻擊、基礎防禦、每點巧手的暴擊率、每點移動的速度、命中區寬度。
+  const effects={
+    mona:    [0,    2, .03, 0,   .09],
+    solfall: [.025, 1, .05, 0,   0],
+    voidgod: [.03,  1, 0,   .02, 0],
+    striker: [0,    3, 0,   .04, 0],
+    hexdoll: [.02,  1, .07, 0,   0],
+    locklord:[0,    2, 0,   .02, .12],
+    mooncap: [0,    3, .01, 0,   .04]
+  };
+  const fields=['POW_ATK','BASE_DEF','DEX_CRIT','MOV_SPD','DEX_HIT'];
+  function current(){
+    if(typeof document==='undefined') return null;
+    const root=document.getElementById('island-root');
+    if(!root || !root.classList.contains('inbattle')) return null;
+    const camp=document.getElementById('isl-camp-char'), hero=camp && camp._sevenHero;
+    if(!hero || !Object.prototype.hasOwnProperty.call(effects,hero.id) ||
+       !window.MG_SEVEN || window.MG_SEVEN.indexOf(hero)<0) return null;
+    try{ return localStorage.getItem('_mgHero')===hero.n ? hero : null; }
+    catch(e){ return null; }
+  }
+  db.sevenSupport=current;
+  // 保留海島資料表的原值和後續調整。只在參戰期間讀取加成，不寫回基值。
+  fields.forEach(function(field,i){
+    let base=db.BT[field];
+    Object.defineProperty(db.BT,field,{
+      enumerable:true,configurable:true,
+      get(){const hero=current();return hero ? base+effects[hero.id][i] : base;},
+      set(v){base=v;}
+    });
+  });
+  function watch(){
+    const battle=document.getElementById('isl-battle'),root=document.getElementById('island-root');
+    if(!battle || !root) return;
+    let actor=null, motion=null;
+    function mount(){
+      const unit=document.getElementById('isl-bt-p'),h=current();
+      if(actor){actor.remove();actor=null;}
+      if(motion){motion.disconnect();motion=null;}
+      if(!unit || !h || !battle.contains(unit)) return;
+      actor=document.createElement('span');
+      actor.className='isl-seven-support';
+      actor.setAttribute('role','img');
+      actor.setAttribute('aria-label',h.n+' 支援中');
+      actor.style.cssText='position:absolute;pointer-events:none;left:-10%;bottom:1%;width:37%;aspect-ratio:1;background:transparent no-repeat;background-size:400% 300%;filter:drop-shadow(0 2px 2px #0008)';
+      unit.appendChild(actor);
+      let previous='',anim;
+      function pose(){
+        const cls=unit.classList;
+        const action=cls.contains('atk')?'atk':cls.contains('skill')?'chant':cls.contains('win')?'win':'walk';
+        actor.hidden=cls.contains('down');
+        if(previous===action)return;
+        previous=action;
+        if(!actor.hidden && (action==='atk'||action==='chant') && window.mgSevenLight)
+          window.mgSevenLight(h,actor,action==='chant');
+        actor.style.backgroundImage='url("../muzha-test/img/h_'+h.id+'_'+action+'.webp")';
+        actor.style.backgroundPosition=action==='walk'||action==='chant'?'0% 100%':'0% 0%';
+        if(anim)anim.cancel();
+        if(actor.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          anim=actor.animate([{backgroundPositionX:'0%'},{backgroundPositionX:'133.33333%'}],
+            {duration:action==='walk'?850:440,easing:'steps(4)',iterations:action==='walk'?Infinity:1});
+      }
+      motion=new MutationObserver(pose);
+      motion.observe(unit,{attributes:true,attributeFilter:['class']});
+      pose();
+    }
+    const observer=new MutationObserver(mount);
+    observer.observe(root,{attributes:true,attributeFilter:['class']});
+    observer.observe(battle,{childList:true});
+    mount();
+  }
+  if(typeof document!=='undefined' && typeof MutationObserver!=='undefined'){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch,{once:true});
+    else watch();
+  }
+})(window.ISL_DB);

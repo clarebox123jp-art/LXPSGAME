@@ -9,7 +9,7 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea.js?v=T1216h"></script>
 <script src="../muzha-test/lab_gear.js?v=T1216e"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1216h1"></script><script src="../muzha-test/mz_prefs.js?v=T1216h"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1216h"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1217e';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1217f';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -984,7 +984,7 @@ html body #bGY{right:202px;bottom:238px}
 <link rel="stylesheet" href="../muzha-test/panels.css?v=T1216h">
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1217e"></script>
+<script src="../muzha-test/pack-list.js?v=T1217f"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1504,7 +1504,8 @@ const HROLL=new Set(['ama','angel','archer','assn','astro','bball','cg','coder',
 const HHIT=new Set(['mazu','sword','flute','cg','violin','track','bball','coder','twin','drama','nerd','zoo','ama','angel','archer','assn','astro','dmage','fmage','guard','hellg','miko','mjj','odin','onmyo','priest','qiongqi','redp','samurai','shuten','tamamo','tengu','tmage','tsuk','ugod','vamp','wood','xue','zcg']),HWIN=HHIT;   /* ★ v5.675.0 再補 26 位受傷/勝利動作圖(共 38 位)；12-11 補媽祖(共 39 位) */   /* ★ 有自己受傷 h_<key>_hit／勝利 h_<key>_win 圖的英雄；沒有的退回原本畫法 */
 /* ★ 12-08 maze-02：圖片網址版本號——同名圖改過就在這裡登記日期，學生平板才會換新圖(沒改過的圖不加，避免整批重新下載) */
 const IMVM={h_mazu_win:'1211t',h_mazu_hit:'1211t',h_priest_roll:'1211t',h_shuten_roll:'1211t',h_bball_atk:'1211t',h_zcg_run:'1211t',h_odin_hit:'1211t',h_mjj_atk:'1211t',h_twin_atk:'1211t',m_shroom:'1211p',m_shroom_sp:'1211p',m_mole:'1211p',m_mole_sp:'1211p',m_bat:'1211p',m_bat_sp:'1211p',m_vine:'1211p',m_vine_sp:'1211p',m_hornet:'1211p',m_hornet_sp:'1211p',m_crab:'1211p',m_crab_sp:'1211p',m_stag:'1211p',m_stag_sp:'1211p',m_sapling:'1211p',m_sapling_sp:'1211p',m_tree:'1211p',m_tree_sp:'1211p',h_zoo_hit:'1211s',h_zoo_atk:'1211s',h_xue_atk:'1211s',h_twin_win:'1211s',h_twin_hit:'1211s',h_tengu_atk:'1211s',h_redp_atk:'1211s',h_qiongqi_atk:'1211s',h_priest_atk:'1211s',h_odin_atk:'1211s',h_miko_atk:'1211s',h_hellg_atk:'1211s',h_fmage_atk:'1211s',h_coder_atk:'1211s',h_astro_atk:'1211s',h_assn_atk:'1211s',h_mazu_walk:'1211',h_mazu_run:'1211',h_mazu_jump:'1211',h_mazu_atk:'1211',h_mazu_chant:'1211',h_tsuk_walk:'1209q',h_tsuk_run:'1209q',h_tsuk_jump:'1209q',h_tsuk_atk:'1209q',h_tsuk_chant:'1209q',h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1211s',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
-function imU(k){return (k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
+const forestSprite=/^h_(mona|solfall|voidgod|striker|hexdoll|locklord|mooncap)_/
+function imU(k){return (forestSprite.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
 function heroLoad(ks){const ps=[];ks.forEach(k=>['walk','run','jump'].concat(HROLL.has(k)?['roll']:[],HHIT.has(k)?['hit','win']:[],HATK.has(k)?['atk']:[],HCHANT.has(k)?['chant']:[]).forEach(s=>{const id='h_'+k+'_'+s;const o=IMG[id];if(o&&(o.complete||o._p)){if(o._p)ps.push(o._p);return}const im=new Image();im._p=new Promise(r=>{im.onload=()=>{im._p=null;r()};im.onerror=()=>{if(!im._r){im._r=1;im.src=imU(id)+(IMVM[id]?'&':'?')+'r='+Date.now();return}im._p=null;r()}});im.src=imU(id);IMG[id]=im;ps.push(im._p)}));
  return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,12000))])}
 function loadImgs(cb){window.mzPrepare($('load')).then(()=>loadCoreImages(cb))}
@@ -2892,7 +2893,7 @@ function tickSt(ent,dt,isP,isBench){for(const k in ent.st){const o=ent.st[k];if(
   if(o.tick!==undefined){o.tick-=dt;if(o.tick<=0){o.tick+=2;if(k==='regen'){healE(ent,o.per,isP,S0.team[o.meritSource])}else{if(isP)hurtHero(ent,o.per,{dot:1,st:k});else if(o.forestBurn===undefined)dmgEnemy(ent,o.per,{dot:1,meritSource:o.meritSource})
    else if(o.forestBurn>0){
     // 七位新英雄的 BOSS 燃燒只用該次攻擊剩餘的額度，換人後也不重置。
-    const used=dmgEnemy(ent,Math.min(o.per,o.forestBurn),{dot:1,meritSource:o.meritSource})||0
+    const used=dmgEnemy(ent,Math.min(o.per,o.forestBurn),{dot:1,forestBurn:o.forestBurn,meritSource:o.meritSource})||0
     o.forestBurn=Math.max(0,o.forestBurn-used)
    }}}}
   if(o.t<=0){delete ent.st[k];if(CTRL.includes(k))ent.st.ctrlImmune={t:R};if(k==='freeze'&&!isP&&ent.ty&&ent.hp>0)mobSay(ent,'thaw',.5)}}}
@@ -2975,7 +2976,7 @@ function blkRate(t,isHero,back,o){const st=t.st||{};let r=(isHero?HERO_BLK+.002*
 function blkRoll(t,isHero,back,o){o=o||{};const r=blkRate(t,isHero,back,o);if(r<=0)return false;if(Math.random()>=r)return false;
  if(o.pierce&&Math.random()<o.pierce){o.pierced=1;return false}return true}
 function buCapA(e,a,o){if(!e.boss)return a;if(S0.tstop>time&&n9StopMode()===2){   /* ★ 12-13 可切換(預設關)：時間暫停期間全隊對 BOSS 合計最多 N9.STOP_CAP */if(S0.tstopMk!==S0.tstop){S0.tstopMk=S0.tstop;S0.tstopM=new Map()}let v=S0.tstopM.get(e);if(v==null)v=Math.round(e.mh*N9.STOP_CAP);if(a>v){a=Math.max(0,v);addTxt(e.x,e.y-e.d.h-54,'時間暫停傷害上限','#ccc')}S0.tstopM.set(e,v-a);if(a<=0)return 0}
- if(o.dot)return a;if(o.normal)return Math.min(a,Math.max(1,Math.round(e.mh*NA_BOSS_CAP)));   /* ★ 12-13 老師：普攻打 BOSS 每一下最多最大血量的 0.5% */
+ if(o.dot)return o.forestBurn==null?a:Math.min(a,Math.max(0,o.forestBurn));if(o.normal)return Math.min(a,Math.max(1,Math.round(e.mh*NA_BOSS_CAP)));   /* ★ 12-13 老師：普攻打 BOSS 每一下最多最大血量的 0.5% */
  const bc=o.forestCap||hero().buCap;if(!bc)return a;const ch=[];for(let c=bc,n=0;c&&n<5;c=c.p,n++)if(c.t>time)ch.push(c);if(!ch.length)return a;   /* ★ 12-13 幾秒內連放兩招：每一招各有自己的額度，合起來算(先扣比較早放的那一招)，不會把前一招晚到的傷害全算到後一招頭上 */
  const lf=c=>{let v=c.m.get(e);if(v==null)v=Math.round(e.mh*(c.f!=null?c.f:BU_BOSS_CAP));return v};let tot=0;ch.forEach(c=>tot+=lf(c));if(a>tot){a=Math.max(0,tot);const c0=ch[0];if(!c0.sd){c0.sd=1;addTxt(e.x,e.y-e.d.h-40,c0.sk?'技能傷害上限':'爆發傷害上限','#ccc')}}
  let r=a;for(let i=ch.length-1;i>=0;i--){const c=ch[i],v=lf(c),u=Math.min(v,r);c.m.set(e,v-u);r-=u}return a}
@@ -3020,7 +3021,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&skyUp(e)&&hero().d.cls==='m')retur
  if(e.boss&&!o.dot&&!e.down){e.tough=Math.max(0,e.tough-a*.12);if(e.tough<=0){e.down=3;e.state='idle';e.tg=null;toast('韌性打空！BOSS 倒地 3 秒，快打！',1600)}}
  if(e.heavyTarget&&heavyLesson()&&o.heavy&&a>0)S0.tut.heavyHit=true; if(!o.dot){e.awake=1;if(o.normal){S0.en=Math.min(10,S0.en+.1*blessing.enMul)}
   if(blessing.burn&&o.normal&&Math.random()<blessing.burn)addSt(e,'burn',1,0,{per:Math.max(2,hero().d.atk*.6)});
-  talentOnDmg(o);if(o.normal){mzOnHit(e,o);b3OnHit(e,o);b4OnHit(e,o)}b3Post(e,o,a)}
+  talentOnDmg(o);if(o.normal){if(!o.chain)forestNormal(hero(),e,a);mzOnHit(e,o);b3OnHit(e,o);b4OnHit(e,o)}b3Post(e,o,a)}
  if(e.hp>0&&!o.dot){if(e.boss&&!e.sayHalf&&e.hp<e.mh*.5){e.sayHalf=1;mobSay(e,'half',1,1)}else if(!e.sayLow&&e.hp<e.mh*.25){e.sayLow=1;mobSay(e,'low',.8)}else if(o.crit||a>=e.mh*(e.boss?.06:.25))mobSay(e,'hit',.4)}
  if(e.hp<=0)killEnemy(e);return a}
 function talentOnDmg(o){const h=hero();if(h.k==='sword'&&(o.skill||o.fin)&&time>(h.tl||0)&&Math.random()<.3){h.tl=time+5;S0.en=Math.min(10,S0.en+1);addTxt(S0.x,S0.y-90,'連斬！能量 +1','#ffd54a')}}
@@ -3057,7 +3058,7 @@ function hurtHero(h,amt,o){if(h.inTea)return;o=o||{};const src=o.src||hitSrc;hit
  if(S0.stress&&!o.dot&&!folCtx()){S0.stress.acc+=a;addTxt(S0.x,S0.y-74,'壓力 +'+hpN(a),'#ffd54a');S0.iv=.45;return}
  if(h.st.shield&&!o.dot){const ab=Math.min(h.st.shield.v,a);h.st.shield.v-=ab;a-=ab;if(h.st.shield.v<=0)delete h.st.shield}
  if(a<=0)return
- if(!o.dot)a=aidIntercept(h,a)
+ if(!o.dot)a=forestIn(h,aidIntercept(h,a),src)
  const airLanded=airWeak&&a>0;a=Math.max(1,Math.round(a));mzMerit(2,1,h);h.hp-=a;if(airLanded)skyHit(h,true);if(o.dot&&o.st&&!folCtx())addTxt(S0.x,S0.y-84,(STN[o.st]||'')+' −'+a,o.st==='burn'?'#ff9a3c':'#c58cff');try{mzHurtLog(h,a,o,src)}catch(err){}if(!o.dot&&src&&src.x!==undefined&&a>=h.mh*.1&&!S0.guard&&!(S0.air>0)){const kd=24*(1-AT.kbRes*atV(h,'vit')),ka=Math.atan2(S0.y-src.y,S0.x-src.x);for(let i=0;i<4;i++)tryMove(Math.cos(ka)*kd/4,Math.sin(ka)*kd/4)}   /* ★ 12-12 擊退：一下被打掉 10% 以上血量會被推開一小段，體魄最多抗 50% */if(!o.dot&&S0.chant&&!shOn){if(Math.random()<CH_BRK*(1-.01*atV(h,'wis')))chantBreak();else addTxt(S0.x,S0.y-124,'穩住！詠唱繼續','#bfe8ff')}   /* ★ 12-13 老師：詠唱被打到改成 50% 機率中斷 */   /* 有護盾就不會被打斷 */addTxt(S0.x+(Math.random()*16-8),S0.y-74,'-'+hpN(a),o.dot?'#c9f':'#ff6b6b');
  if(!o.dot){h.hurtT=.35;h.hurtDx=src&&src.x!==undefined?(S0.x>=src.x?1:-1):-S0.face;S0.iv=.45;S0.en=Math.min(10,S0.en+.3*blessing.enMul);if(!folCtx()){shake=7;hitStop=Math.max(hitStop,.06);sfx('hurt');$('hurtv').style.opacity=1;clearTimeout(hurtFx.t);hurtFx.t=setTimeout(hurtFx,180)}}
  if(h.st.sleep&&!o.dot&&Math.random()<.5)delete h.st.sleep;
@@ -4539,11 +4540,248 @@ Object.assign(HPJ,{"dragcall":"wind","lava":"fire","flamegirl":"fire","catchief"
    之後每批做完，只要在這裡加一行「主遊戲英雄名:'迷宮代號'」就自動解鎖（代號要在 HD 和 SK 裡）。 */
 /* ★ 12-13 老師：新東西先只在試玩版開放。MZTEST＝被 /muzha-test/ 頁面嵌入，或直接開時網址帶 ?mztest=1；從主遊戲進來(_mzBridge)一律不算 */
 const MZTEST=(()=>{try{if(window.MZ_TEST_VER)return true;if(parent!==window)return !parent._mzBridge&&/\/muzha-test\//.test(parent.location.pathname);return new URLSearchParams(location.search).get('mztest')==='1'}catch(e){return false}})();
+// 七位 SSR。基礎血量先依主遊戲換算，進場再由 mkHero 套用迷宮的 HPK。
+const forestSSR={
+ mona:['墨娜','dark',[54,5,25,16],'r','飄浮','a150 e420 a360',
+  '預言之眼：每回合預知一次攻擊，受到的傷害減少 40%。',
+  ['偽善關心',3,'指定地面留下詛咒，特技 100% 連續 3 次，命中後緩速。','ctrl'],
+  ['紅蓮業火',5,'追蹤一名敵人連射四團特技 130% 的火焰，最後一擊燃燒。','atk'],
+  ['詛咒之眼',0,'視線前方扇形特技 500%，使敵人短暫暈眩。','ctrl']],
+ solfall:['太陽系・殞','light',[53,4,28,15],'r','飛行','e440 a180 a350',
+  '星軌迴避：每回合與太陽權杖命中時增加一顆行星，最多 5 顆，每顆增加 4% 閃避。',
+  ['太陽權杖・改',3,'特技 300% 擊中一名敵人並召來一顆行星。','atk'],
+  ['仙后座黑洞',5,'消耗最多兩顆行星吸引附近敵人，特技 250%，每顆額外 75%。','ctrl'],
+  ['太陽系大爆炸',0,'消耗全部行星，周圍特技 300%，每顆額外 40%。','atk']],
+ voidgod:['墮落戰神・虛空型態','dark',[48,28,4,20],'m','低身疾跑','e240 a175 e280',
+  '虛空反擊：每回合第一次受到近身攻擊時反擊 100%，留下虛空印記。',
+  ['虛空之刃',3,'瞬步靠近敵人，攻擊 300% 並留下虛空印記。','atk'],
+  ['虛空之主',5,'消耗目前生命 10%（至少留 1 點），周圍攻擊 250%，消耗印記再加 150%。','atk'],
+  ['死亡虛空',0,'五次殘影斬擊，每次攻擊 160%，消耗印記後每次改為 200%。','atk']],
+ striker:['足球隊員','wind',[53,19,4,24],'m','帶球跑','s p1 a420',
+  '高速奔馳：移速提升 15%，傳球後下一次決殺射門增傷。',
+  ['防守',3,'6 秒內攔截附近隊友受到的 35% 傷害，最多承擔至自己剩 1 血。','buff'],
+  ['傳球',4,'傳球給下一位存活隊友，讓對方 8 秒內攻擊提升 30%，自己獲得接力。','buff'],
+  ['決殺射門',0,'蓄力 0.6 秒後沿直線射門，攻擊 400%，有接力時消耗接力改為 500%。','atk']],
+ hexdoll:['殺人娃娃','dark',[50,27,4,19],'m','蹦跳','e170 e220 e185',
+  '吞血：每回合怨念 +1，最多 5 層，普攻命中回復傷害的 10%。',
+  ['亂刀',3,'快速連擊四次，每次攻擊 70%。','atk'],
+  ['背刺',5,'繞至背後攻擊 400%，成功繞背必定暴擊。','atk'],
+  ['斷頭',0,'攻擊 600%，消耗怨念每層加 40%，目標半血以下再加 200%。','atk']],
+ locklord:['暗影將軍','dark',[55,4,24,17],'r','懸浮','e420 a170 a300',
+  '幽影分身：每回合準備一個分身，下次普攻命中標記目標時追加特技 80%。',
+  ['暗影突襲',3,'特技 280%，以鎖鏈標記敵人 8 秒並降低命中。','ctrl'],
+  ['奪魂',5,'範圍特技 250%，束縛敵人並附上幽火 8 秒。','ctrl'],
+  ['不祥之力',0,'周圍特技 300%，引爆鎖鏈和幽火，每種再加 100%。','atk']],
+ mooncap:['菇火明月','fire',[56,4,25,15],'r','小步跑','e430 a165 m310',
+  '火靈守護：每回合為血量比例最低者加上特技 80% 護盾。菇女在隊時分得其中三成。',
+  ['占星火射',4,'特技 400% 的星火，命中後燃燒。','atk'],
+  ['魔火吸燃',6,'特技 300% 範圍傷害，吸取實際傷害 25% 治療血量最低的隊友。','heal'],
+  ['復血燃射',0,'特技 400% 範圍傷害，同時全隊回復特技 200% 生命。','heal']]
+}
+for(const [k,[n,el,[hp,atk,sp,spd],cls,motion,area,tal,...skills]] of Object.entries(forestSSR)){
+ const d=HD[k]={n,el,cls,hp:Math.round(hp*1.3),atk,sp,spd,melee:+(cls==='m'),tal,motion}
+ SK[k]={}
+ for(const [i,slot] of ['s1','s2','bu'].entries()){
+  const [name,c,desc]=skills[i]
+  d[slot]={n:name,c,d:desc}
+  SK[k][slot]=h=>forestCast(k,slot,h)
+ }
+ for(const set of [HATK,HCHANT,HROLL,HHIT])set.add(k)
+ HROLE[k]=k==='mooncap'?['heal','sup']:k==='striker'?['tank','sup']:['mona','locklord','solfall'].includes(k)?['sup']:[]
+ CHANT_EL[k]=el;HPJ[k]=({dark:'moon',light:'holy',wind:'wind',fire:'fire'})[el]
+ areaCodes[k]=area
+ if(window.MZT_RAR)window.MZT_RAR[n]='SSR'
+ if(window.__mzLabPics)window.__mzLabPics[n]=n+'.webp'
+}
+FLOATK.add('solfall')
+Object.assign(areaOverrides,{'mona.bu':'cone','solfall.bu':'self','voidgod.s2':'self','striker.bu':'line','locklord.bu':'self'})
+function forestClear(a,b){
+ if(!a||!b||!Number.isFinite(a.x+a.y+b.x+b.y))return false
+ const room=roomOf(a.x,a.y)
+ if(!room||room!==roomOf(b.x,b.y))return false
+ const n=Math.ceil(dist(a.x,a.y,b.x,b.y)/7)
+ for(let j=1;j<=n;j++){
+  const x=a.x+(b.x-a.x)*j/n,y=a.y+(b.y-a.y)*j/n
+  if(solid(tAt(x,y-4),0,0))return false
+ }
+ return true
+}
+function forestMove(e,x,y,player){
+ const p=player?S0:e
+ if(!forestClear(p,{x,y}))return false
+ const n=Math.ceil(dist(p.x,p.y,x,y)/5)
+ for(let i=n;i>0;i--){
+  const dx=(x-p.x)/i,dy=(y-p.y)/i
+  if(blockedP(p.x+dx,p.y+dy,0)||Math.abs(hAt(p.x+dx,p.y+dy-4)-hAt(p.x,p.y-4))>1)break
+  if(player)tryMove(dx,dy);else stepE(e,dx,dy)
+ }
+ return dist(p.x,p.y,x,y)<8
+}
+function forestAllies(){return S0.team.filter(t=>t.alive&&!t.inTea&&!t.port)}
+function forestLow(){return forestAllies().sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0]}
+function forestRound(){
+ if(S0.mp===2||!S0.bt)return
+ for(const h of forestAllies()){
+  if(h.k==='solfall'||h.k==='hexdoll')h.orbs7=Math.min(5,(h.orbs7||0)+1)
+  if(h.k==='mooncap'){
+   const low=forestLow(),girl=forestAllies().find(t=>t.k==='shroomgirl')
+   const v=Math.round(h.d.sp*.8),part=girl&&girl!==low?Math.floor(v*.3):0
+   giveShield(low,v-part);if(part)giveShield(girl,part)
+  }
+ }
+}
+function forestIn(h,a,src){
+ if(S0.mp===2||a<=0)return a
+ if(h.k==='solfall'&&Math.random()<(h.orbs7||0)*.04){addTxt(S0.x,S0.y-80,'星軌迴避','#ffdf76');return 0}
+ if(h.k==='mona'&&!(h.eye7>time)){h.eye7=time+R;a*=.6;addTxt(S0.x,S0.y-80,'預言之眼','#d5bbff')}
+ if(h.k==='voidgod'&&src?.hp>0&&src.d&&S0.bt?.ens.includes(src)&&!(h.counter7>time)&&dist(S0.x,S0.y,src.x,src.y)<140&&forestClear(S0,src)){
+  h.counter7=time+R;src.void7=time+8;dmgEnemy(src,h.d.atk,{normal:1,chain:1})
+ }
+ const guard=S0.team.find(t=>t!==h&&t.alive&&t.hp>1&&t.def7>time&&t.ps&&!t.inTea&&!t.port&&dist(t.ps.x,t.ps.y,S0.x,S0.y)<260&&forestClear(t.ps,S0))
+ if(guard){const v=Math.min(guard.hp-1,Math.round(a*.35));if(!reviveSafe(guard))guard.hp-=v;a-=v}
+ return a
+}
+function forestNormal(h,e,a){
+ if(S0.mp===2||a<=0)return
+ if(h.k==='hexdoll')healE(h,a*.1,1)
+ if(h.k==='locklord'&&e.hp>0&&e.lock7>time&&!(h.echo7>time)&&forestClear(S0,e)){
+  h.echo7=time+R;dmgEnemy(e,h.d.sp*.8,{normal:1,chain:1})
+ }
+}
+function forestCast(k,s,h){
+ const id=k+'.'+s,plan=spellScope,origin={x:S0.x,y:S0.y},zone=roomOf(S0.x,S0.y)
+ const spec=mzArea(k,s),range=plan?.radius&&spec.shape!=='single'?plan.radius:spec.r
+ const center=plan&&spec.shape==='ground'?{x:plan.x,y:plan.y}:origin
+ const valid=e=>e&&e.hp>0&&!e.hidden&&!e.hidden2&&zone&&roomOf(S0.x,S0.y)===zone&&forestClear(origin,e)&&forestClear(S0,e)&&(S0.bt?.ens||S0.ens).includes(e)
+ if(!forestClear(origin,center)||dist(origin.x,origin.y,center.x,center.y)>460)return false
+ const pool=plan?.foe?plan.enemies:(S0.bt?.ens||S0.ens)
+ const targets=pool.filter(e=>valid(e)&&dist(center.x,center.y,e.x,e.y)<=range&&(!plan?.direction||areaContains(plan,e.x,e.y)))
+  .sort((a,b)=>dist(origin.x,origin.y,a.x,a.y)-dist(origin.x,origin.y,b.x,b.y))
+ const e=targets.includes(plan?.target)?plan.target:targets[0],atk=h.d.atk,sp=h.d.sp,run=S0,actor=S0.ai
+ // 這一招的多段命中共用同一份額度，不能借用上一招的剩餘額度。
+ const forestCap=h.buCap?{...h.buCap,p:null}:null
+ let battle=S0.bt
+ const color=({dark:'#cc99ff',light:'#ffdc68',wind:'#8affe0',fire:'#ff9968'})[HD[k].el]
+ let beat=0
+ function ring(p,r){
+  // 不擠掉地面危險區。群攻仍逐隻顯示傷害，裝飾光效只用剩餘空間。
+  if(S0.fx.length>=MZQ_FX[MZQ]-2)return
+  fx({k:'ring',x:p.x,y:p.y,r,c:color,life:s==='bu'?.52:.38,seal:k,slot:s,beat:beat++,lift:r===26?30:10})
+ }
+ function after(t,fn){S0.sched.push({act:actor,t,f:()=>{
+  if(run!==S0||hero()!==h||!h.alive||S0.won||S0.dead||roomOf(S0.x,S0.y)!==zone)return
+  if((battle&&battle!==S0.bt)||S0.mpOver||S0.timeUp||h.inTea||h.port)return
+  fn()
+ }})}
+ function hit(t,v,st,crit){
+  if(!valid(t)||(battle&&battle!==S0.bt))return 0
+  ring(t,26)
+  if(S0.mp===2)return 0
+  const a=dmgEnemy(t,v,{skill:1,el:HD[k].el,crit,forestCap})||0
+  battle??=S0.bt
+  if(a>0&&st&&t.hp>0){
+   const remaining=st==='burn'&&t.boss?forestCap?.m.get(t):undefined
+   addSt(t,st,1,0,remaining===undefined?undefined:{forestBurn:remaining})
+  }
+  return a
+ }
+ if(id==='striker.s1'){if(S0.mp!==2)h.def7=time+6;ring(S0,65);return}
+ if(id==='striker.s2'){
+  const team=S0.team,i=team.indexOf(h),t=team.slice(i+1).concat(team.slice(0,i)).find(t=>t.alive&&!t.inTea&&!t.port&&forestClear(S0,t.ps))
+  if(!t)return false
+  if(S0.mp!==2){h.pass7=time+8;addSt(t,'atkup',1,1,{t:8,v:.3})}
+  ring(t.ps,32);castTarget(t,true);return
+ }
+ if(id==='mooncap.bu')for(const t of forestAllies()){
+  if(t===h||t.ps)ring(t===h?S0:t.ps,35)
+  if(S0.mp!==2)healE(t,sp*2,1)
+ }
+ if(!e&&id!=='mona.s1')return id==='mooncap.bu'?undefined:false
+ switch(id){
+ case 'mona.s1':{
+  const pulse=()=>{ring(center,range);for(const t of S0.bt?.ens||S0.ens)if(dist(center.x,center.y,t.x,t.y)<=range&&forestClear(center,t))hit(t,sp,'slow')}
+  pulse();after(.65,pulse);after(1.3,pulse);break}
+ case 'mona.s2':
+  for(let j=0;j<4;j++)after(.14+j*.23,()=>{if(!valid(e))return;fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(e.y-S0.y,e.x-S0.x),len:dist(S0.x,S0.y,e.x,e.y),c:'#ff805e'});hit(e,sp*1.3,j===3?'burn':null)})
+  break
+ case 'mona.bu':for(const t of targets)hit(t,sp*5,'stun');break
+ case 'solfall.s1':if(hit(e,sp*3))h.orbs7=Math.min(5,(h.orbs7||0)+1);break
+ case 'solfall.s2':case 'solfall.bu':{
+  const n=Math.min(h.orbs7||0,s==='bu'?5:2);if(S0.mp!==2)h.orbs7=(h.orbs7||0)-n;ring(center,range)
+  for(const t of targets){
+   if(s==='s2'&&!t.boss&&!t.d.fix&&S0.mp!==2)forestMove(t,center.x,center.y,false)
+   hit(t,sp*(s==='bu'?3+.4*n:2.5+.75*n))
+  }break}
+ case 'voidgod.s1':case 'hexdoll.s2':{
+  const len=Math.max(1,dist(S0.x,S0.y,e.x,e.y)),behind=k==='hexdoll',dir=behind?-(e.face||1):(S0.x-e.x)/len
+  const backX=e.x+dir*34
+  const canBack=behind&&forestClear(S0,{x:backX,y:e.y})&&!blockedP(backX,e.y,0)
+  // 背後無法落腳時改從原來這一側靠近，只有成功繞背才保證暴擊。
+  const x=canBack?backX:e.x+(S0.x-e.x)*34/len,y=canBack?e.y:e.y+(S0.y-e.y)*34/len
+  const clear=forestClear(S0,{x,y})&&!blockedP(x,y,0)
+  if(!clear&&!behind)return false
+  const ok=clear&&forestMove(e,x,y,true)
+  if(dist(S0.x,S0.y,e.x,e.y)>80)return false
+  if(hit(e,atk*(behind?4:3),null,canBack&&ok?true:undefined)&&!behind)e.void7=time+8
+  break}
+ case 'voidgod.s2':
+  if(S0.mp!==2)h.hp=Math.max(1,h.hp-Math.floor(h.hp*.1))
+  for(const t of targets){const v=t.void7>time?4:2.5;if(S0.mp!==2)t.void7=0;hit(t,atk*v)}break
+ case 'voidgod.bu':case 'hexdoll.s1':{
+  const shadow=k==='voidgod',v=shadow?(e.void7>time?2:1.6):.7
+  if(shadow&&S0.mp!==2)e.void7=0
+  for(let j=0;j<(shadow?5:4);j++)after(.12*j,()=>{if(valid(e)){fx({k:'spark',x:e.x+(j%2?24:-24),y:e.y-32,c:color,life:.2});hit(e,atk*v)}})
+  break}
+ case 'striker.bu':{
+  const v=h.pass7>time?5:4;if(S0.mp!==2)h.pass7=0;ring(S0,44)
+  after(.6,()=>{
+   fx({k:'line',x:origin.x,y:origin.y-20,a:plan?.rot??0,len:range,c:color})
+   // 鎖定射門方向，蓄力完成時依當下站位判定。
+   const line=plan?.direction?plan:null
+   const now=line?(S0.bt?.ens||S0.ens).filter(t=>spellValid(t,line)&&areaContains(line,t.x,t.y)):targets
+   for(const t of now)hit(t,atk*v)
+  })
+  break}
+ case 'hexdoll.bu':hit(e,atk*(6+.4*(h.orbs7||0)+(e.hp*2<=e.mh?2:0)));if(S0.mp!==2)h.orbs7=0;break
+ case 'locklord.s1':if(hit(e,sp*2.8,'blind'))e.lock7=time+8;break
+ case 'locklord.s2':for(const t of targets)if(hit(t,sp*2.5,'root'))t.fire7=time+8;break
+ case 'locklord.bu':for(const t of targets){hit(t,sp*(3+Number(t.lock7>time)+Number(t.fire7>time)));if(S0.mp!==2)t.lock7=t.fire7=0}break
+ case 'mooncap.s1':hit(e,sp*4,'burn');break
+ case 'mooncap.s2':{
+  let a=0
+  for(const t of targets){
+   const hp=Math.max(0,t.hp)
+   a+=Math.min(hp,hit(t,sp*3))
+  }
+  if(a>0)healE(forestLow(),a*.25,1)
+  break}
+ case 'mooncap.bu':for(const t of targets)hit(t,sp*4);break
+ }
+}
+
+// 只有七位新英雄附加狀態，剩餘秒數以各機本地時間還原。
+function forestNet(t){
+ if(!forestSSR[t.k])return ''
+ const left=x=>Math.max(0,Math.ceil((x||0)-time))
+ return [t.orbs7||0,left(t.def7),left(t.pass7),left(t.skT?.s1),left(t.skT?.s2)].join(',')
+}
+function forestRead(t,a){
+ if(!forestSSR[t.k]||a.length!==5||!a.every(v=>/^\d{1,2}$/.test(v)))return
+ t.orbs7=Math.min(5,+a[0])
+ t.def7=time+Math.min(6,+a[1]);t.pass7=time+Math.min(8,+a[2])
+ t.skT??={}
+ for(const [i,n] of ['s1','s2'].entries()){
+  const delta=Math.min(skCd(t.d[n]),+a[3+i])
+  if(Math.abs(skLeft(t,n)-delta)>.95)t.skT[n]=time+delta
+ }
+}
 const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST_LIST:null)
+for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
    /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
 const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 const MZ_NAME={};for(const n in MZ_READY)MZ_NAME[MZ_READY[n]]=n;
 const ALLH=["喚龍使‧蜜鶴林", "熔岩巨人", "炎火超少女", "幽魂暗狐", "麻吉喵‧Nico", "貓人族長", "拘留者", "御雲使‧沐雲雪", "科學發明家", "電腦老師", "鐵匠", "偵探", "煉丹小藥童", "魔術師", "聖冥法師", "大刀勇士", "劍士", "祭司", "聖騎士", "火法師", "冰法師", "雷法師", "光法師", "暗法師", "神射手", "神偷", "刺客", "守衛", "吟遊詩人", "舞者", "警長", "煉金術師", "武鬥家", "軍師", "占星師", "大力士", "凡人", "木靈使", "機械師", "動物學家", "武士", "陰陽師", "吸血鬼", "學者", "時空法師", "小力", "籃球隊員", "直笛團員", "田徑隊員", "幼兒園小孩", "電腦繪圖師", "程式設計師", "弦樂團員", "小劇團員", "巫女", "窮奇", "科技生化人", "鋁合金暴龍", "超鬼神王", "雙星姊妹", "暗魔將·血", "死靈法師", "布奶鳥獸", "炸彈客", "紅色玩家", "地府酋長", "救醫馬", "水狐", "米鈴", "學霸(轉學生)", "維京海盜船長", "天神宙斯", "武器精靈", "神槍手", "火柴人", "青炎龍王", "鳳凰", "操偶師", "菇女", "小丑", "美人魚‧角角", "火爆女", "幽幽", "網路駭客", "風術士", "我的豚豚", "機關王雙人組", "雅典娜", "阿蘇火山龍王", "藝天使．克雷爾", "死神", "魔劍姬‧伊莉雅", "主神奧汀", "究極神兵", "天照大神", "月讀大神", "地獄將軍", "魔界花使‧朱玥", "小鬼貓與兔", "寶箱怪", "小惡魔", "行走的二宮尊德像", "座敷童子", "聖甲蟲", "貔貅", "哪吒", "孫悟空", "關羽", "姜子牙", "諸葛亮", "牡羊星神", "金牛星神", "雙子星神", "巨蟹星神", "獅子星神", "處女星神", "天秤星神", "天蠍星神", "射手星神", "摩羯星神", "水瓶星神", "雙魚星神", "楊戩", "劉備", "張飛", "趙雲", "唐三藏", "豬八戒", "沙悟淨", "射日勇士・瓦旦", "玉山取火獵人・比勇", "海岸守護勇士・馬耀", "五年祭刺球手・拉瓦斯", "鬼湖百合公主・巴冷", "拼板舟飛魚勇士・希瑪拉歐", "魔法少女", "偶像歌手", "點心師傅", "漫畫家", "美容師", "主廚", "太空人", "媽祖", "鄭成功"];
+for(const [name] of Object.values(forestSSR))if(!ALLH.includes(name))ALLH.push(name)
 let OWN=null; /* 玩家擁有的英雄（主遊戲名）；null＝試玩模式，全部當作擁有 */
 function loadOwn(){if(!loadOwn._f){loadOwn._f=1;try{tcfgFetch()}catch(e){}}OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON){OWN=mztOwn();if(!loadOwn._g){loadOwn._g=1;try{mztUrGift()}catch(e){}}}}   /* 舊資料銜接：以前就把 SSR 全解鎖、但還沒換過 UR 的人，進來時補送那 1 張 迷宮UR英雄招募卷(只送一次) */
 /* ===== ★ 12-13 老師(試玩版)英雄解鎖：一開始開放全部 R、SR(主角不開放)；每打贏一場 BOSS 送 4 張「迷宮SSR英雄招募卷」，自己挑 SSR 解鎖；全部 SSR 都解鎖後，自選卷才可以換 UR。
@@ -5118,7 +5356,7 @@ function tickPets(dt){for(let i=S0.pets.length-1;i>=0;i--){const p=S0.pets[i];p.
   const tx=S0.x-S0.face*40,ty=S0.y+14,d=dist(p.x,p.y,tx,ty);if(d>20){const sp=Math.min(d,300*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp}if(d>500){p.x=tx;p.y=ty}
   p.cd-=dt;if(p.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(p.x,p.y,e.x,e.y)<320).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0];if(e){p.cd=1;fx({k:'slash',x:e.x,y:e.y-26,a:Math.atan2(e.y-p.y,e.x-p.x),c:'#c8a060'});dmgEnemy(e,12*p.mul*SKM*.4,{pet:1,any:1})}else p.cd=.3}}}
 function drawPets(){S0.pets.forEach(p=>anchor3(p.x,p.y,()=>{shadow(p.x,p.y,8);ctx.font='16px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.mul>=2?'🦁':'🐕',p.x,p.y-9+Math.sin(time*8)*2);ctx.textBaseline='alphabetic';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-9,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p.t/p.max);ctx.stroke()}))}
-function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;mzTal();b3Tal();b5Tal();const has=k=>S0.team.some(t=>t.k===k&&t.alive);
+function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;forestRound();mzTal();b3Tal();b5Tal();const has=k=>S0.team.some(t=>t.k===k&&t.alive);
  if(has('cg')){const t=S0.team.filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(t){giveShield(t,20*SHM);if(t===hero())addTxt(S0.x,S0.y-96,'上色：護盾','#ff9be0')}}
  if(hero().k==='nerd'&&Math.random()<.4){const es=enemiesNear(S0.x,S0.y,500);if(es.length){const e=es[Math.floor(Math.random()*es.length)];dmgEnemy(e,100,{fixed:1});addTxt(e.x,e.y-110,'考神附體','#fff')}}}
 function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
@@ -5271,6 +5509,7 @@ function guardOff(){if(S0)S0.guard=0}
 const CHANT_SK=new Set(['不熟練習曲','餘音繞樑','天籟之音','圖層隱藏','色彩噴濺','萬物創生','小星星變奏曲','雙小提琴協奏曲','流浪者之歌','星手保護','流星降雨','同生共死','下課時光','神魔滅殺',
  /* ★ v5.706.0 老師 12-10「法師系、輔助型全部照建議改」：再開放 49 招(轉禍為福/修改代碼/運球不開放) */
  '火焰球','地獄之火','烈焰爆發','連鎖閃電','麻痺落雷','怒雷狂襲','死亡宣告','黑暗封印','毀滅禁咒','朱雀召喚','青龍召喚','四聖降臨','命運塔羅牌','星空祝福','九尾狐火','妖狐幻惑','禍世邪魅','弦月','滿月','永夜','神籤','破魔矢','神樂舞','救贖神光','治癒之風','璀璨聖光','神之賜福','神樹恩澤','平浪','順風令','聖母護世','七彩天使神光','聖潔彩繪','天界彩繪．毀滅與重生','日暮','烈日','永晝','邏輯優化','BUG修復','五科滿分考卷','壓力轉移','變臉戲法','舞台聚光燈','謝幕掌聲','動物召喚','動物守護','動物大軍','三分投射','絕殺灌籃']);
+for(const k of ['mona','solfall','locklord','mooncap'])for(const slot of ['s1','s2','bu'])CHANT_SK.add(HD[k][slot].n)
 let CH_MUL=1;const CH_EM={1:1.5,2:2,3:3};function chRM(m){return m>=3?2.5:m>=2?1.75:m}   /* 效果倍率；範圍另算(小 1.5／中 1.75／終極 2.5 倍，避免超出畫面) */
 function skillChants(d,s){const sk=d[s];return !!sk&&!sk.p&&!(d.cls==='m'&&(s==='s1'||s==='s2'))&&CHANT_SK.has(sk.n)}
 function isChant(h,s){return skillChants(gemExtra(s)?HD[gemSource(h,s)]:h.d,gemSlot(h,s))}
@@ -8665,6 +8904,7 @@ if(!bounds3){ drawScenes(x0,y0,x1,y1);drawSeams(x0,y0,x1,y1);}
   const [dx,dy]=p.handRange?shotOffset(p):[0,-skyHeight(p.tg)*Math.max(0,1-dist(p.x,p.y,p.tg.x,p.tg.y-30)/230)]
   ctx.save();ctx.translate(dx,dy);try{if(!pjDraw(p)){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,pjSc(p)*p.r*(p.big?1.2:.8),0,7);ctx.fill()}}finally{ctx.restore()}return}if(p.own==='p'&&pjDraw(p))return;ctx.fillStyle=p.c;ctx.beginPath();if(p.petal){ctx.ellipse(p.x,p.y,p.r,p.r*.55,Math.atan2(p.vy,p.vx),0,7)}else ctx.arc(p.x,p.y,pjSc(p)*p.r*(p.big?1.2:.8),0,7);ctx.fill();if(p.big){ctx.strokeStyle='#5a2a00';ctx.lineWidth=2;ctx.stroke()}}));
  drawCanopies(cam.x,cam.y,c.vw,c.vh);ovl(actDots);ovlFlush();
+ forestLights=MZ_RM||window._mzFxOff?0:MZQ_WFX[MZQ]
  S0.fx.forEach(f=>{if(bounds3&&Number.isFinite(f.x)&&Number.isFinite(f.y))anchor3(f.x,f.y,()=>drawFx(f));else drawFx(f)});if(window.FXE&&!window._mzFxOff){FXE.setQ(Math.min(2,MZQ+1));FXE.draw(ctx)}drawStars();if(STA.pos){staArc(...STA.pos);if(S0.sweat>0)sweatFx(...STA.pos);STA.pos=null}
  sayDraw();ctx.textAlign='center';const TK=txK();S0.txt.forEach(t=>anchor3(t.x,t.y,()=>{const TM=ctx.getTransform();ctx.globalAlpha=1-Math.max(0,t.t-.6)/.4;
   /* 傷害數字/提示字：剛出現時彈跳放大(最大 1.7/1.6 倍)。放大 12% 以內貼「最終大小」快取圖；更大的頭幾格貼「最大字級」快取圖縮小(描邊粗細取中間值，只有約 0.06 秒)。
@@ -8718,7 +8958,54 @@ function drawTeleLine(o,base,p){ctx.strokeStyle=`rgba(${base},.95)`;ctx.lineWidt
  else if(o.sh==='r'){ctx.translate(o.x,o.y);ctx.rotate(o.a);ctx.strokeRect(0,-o.w/2,o.len,o.w);ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(o.len*p,-o.w/2);ctx.lineTo(o.len*p,o.w/2);ctx.stroke()}else if(o.sh==='box'){ctx.strokeRect(o.x,o.y,o.w,o.h)}
  else if(o.sh==='f'){ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.arc(o.x,o.y,o.r,o.a-o.sp,o.a+o.sp);ctx.closePath();ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1,o.r*p),o.a-o.sp,o.a+o.sp);ctx.stroke()}
  else if(o.sh==='all'){ctx.setLineDash([]);o.safe.forEach(s=>{ctx.strokeStyle='#7fff9a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.stroke()})}}
+// 共用元素光片，粒子位置由特效時間直接算出，不佔用粒子佇列、不建立逐幀漸層。
+let forestLights=0
+const forestInk={mona:'#e596ff',solfall:'#ffc742',voidgod:'#9c86ff',striker:'#50ffca',hexdoll:'#ff699d',locklord:'#55eaff',mooncap:'#ff9253'}
+function drawForestSeal(f,p){
+ const k=f.seal,b=f.slot==='bu',two=f.slot==='s2',v=1-p,swirl=(k==='solfall'||k==='mooncap')&&two
+ const r=f.r*(f.r===26&&b?1.55:1)*(swirl?.4+.6*v:.5+.5*(1-v*v))
+ ctx.translate(f.x,f.y-f.lift)
+ ctx.strokeStyle=forestInk[k];ctx.lineWidth=2.5
+ if(forestLights<=0||!window.FXE?.stamp){
+  ctx.beginPath();ctx.arc(0,0,MZ_RM?f.r:r,0,7);ctx.stroke();return
+ }
+ forestLights--
+ const a=(two?-1:1)*p*3+f.beat*1.8,n=MZQ===2?2:MZQ===1?4:b?10:7
+ const el=k==='mona'&&two?'fire':k==='locklord'?'bolt':k==='hexdoll'?'star':HD[k].el
+ ctx.globalAlpha=.72*v
+ FXE.stamp(ctx,el,0,0,Math.min(110,2.5*r))
+ ctx.globalAlpha=Math.min(1,v*1.65)
+ ctx.lineCap='round';ctx.beginPath()
+ if(k==='hexdoll'||k==='voidgod'){
+  ctx.rotate((f.beat%2?-1:1)*(two?1.3:.68)+p*.42)
+  ctx.moveTo(-r*1.45,r*.5);ctx.quadraticCurveTo(0,-r*.85,r*1.45,-r*.5)
+  ctx.quadraticCurveTo(0,-r*.58,-r*1.45,r*.5)
+  if(b||k==='hexdoll'){ctx.moveTo(-r,-r);ctx.quadraticCurveTo(-r*.32,0,r,r)}
+ }else if(k==='mona'){
+  ctx.moveTo(-r,0);ctx.quadraticCurveTo(0,-r,r,0);ctx.quadraticCurveTo(0,r,-r,0)
+  ctx.moveTo(r*.22,0);ctx.ellipse(0,0,r*.22,r*.39,0,0,7)
+ }else if(k==='locklord'){
+  for(let j=0;j<n+2;j++){
+   const t=a+j*6.283/(n+2),x=Math.cos(t)*r,y=Math.sin(t)*r
+   ctx.moveTo(x-Math.sin(t)*r*.39,y+Math.cos(t)*r*.39)
+   ctx.ellipse(x,y,r*.39,r*(j%2?.08:.18),t+Math.PI/2,0,6.283)
+  }
+ }else{
+  ctx.rotate(k==='striker'?-.36:a*.25)
+  ctx.ellipse(0,0,r,r*(k==='mooncap'?.72:.48),0,a,a+5.5)
+  ctx.moveTo(-r,0);ctx.bezierCurveTo(-r*.52,r*1.18,r*.73,-r*1.12,r,0)
+  if(k==='solfall'&&two){ctx.fillStyle='#251344';ctx.fill()}
+ }
+ if(!MZQ){ctx.globalAlpha=v*.38;ctx.lineWidth=7;ctx.stroke();ctx.globalAlpha=v}
+ ctx.lineWidth=3;ctx.stroke()
+ if(MZQ<2){ctx.lineWidth=1;ctx.strokeStyle='#fff9d9';ctx.stroke()}
+ for(let i=0;i<n;i++){
+  const t=a+i*6.283/n,d=r*(i%2?.86:1.12),w=(i%2?9:18)*(.4+v)
+  FXE.stamp(ctx,i%2?el:'star',Math.cos(t)*d,Math.sin(t)*d*.8-(k==='mooncap'?p*26:0),w,w*(k==='mooncap'?1.6:1))
+ }
+}
 function drawFx(f){if(f.k==='shotImpact')return drawShotImpact(f);if(f.k==='chargeArc'||f.k==='chargeWave')return chargeWave(f,Math.min(1,f.t/f.life));if(f.k==='mdie'){drawMDie(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
+ if(f.seal){drawForestSeal(f,p);ctx.restore();return}
  if(f.k==='spark'){const big=f.c!=='#fff';ctx.globalAlpha=1-p;
   ctx.strokeStyle=big?'#ffd54a':'#fff';ctx.lineWidth=(big?5:3)*(1-p)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,(10+p*(big?46:30)),(10+p*(big?46:30))*.7,0,0,7);ctx.stroke();
   const star=(x,y,r,rot)=>{ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.38:r,a=rot+i*Math.PI/4;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};
@@ -9087,6 +9374,7 @@ const SKIC={'迅雷連斬':['⚡','atk'],'刀背擊':['🗡️','ctrl'],'劍神�
  '神魔滅殺':['🌑','atk'],'魔皇鬥氣':['🔥','pas'],'魔尊覺醒':['👑','buff'],'起跑衝刺':['👟','pas'],'神籤':['🎐','buff'],'破魔矢':['🏹','atk'],'神樂舞':['⛩️','heal'],'疾風團扇擊':['🪭','atk'],'風捲殘雲':['🌪️','ctrl'],'神威風獵':['🍃','atk'],'火焰球':['🔥','atk'],'地獄之火':['🌋','atk'],'烈焰爆發':['💥','atk'],'救贖神光':['✨','heal'],'治癒之風':['🍃','heal'],'璀璨聖光':['🌟','heal'],'挺身守護':['🛡️','pas'],'仁王挺立':['🗿','def'],'最後之盾':['🛡️','def'],'潛行暗殺':['🗡️','atk'],'隱身療傷':['🌫️','def'],'死神之鐮':['💀','atk'],'七彩天使神光':['🌈','heal'],'聖潔彩繪':['🎨','heal'],'天界彩繪．毀滅與重生':['👼','heal'],'破盾神槍':['🔱','atk'],'神兵四連砲':['💣','atk'],'究極神兵・天穹裂光':['☄️','atk'],'岡格尼爾的制裁':['⚡','atk'],'英靈殿的守望者':['🏛️','def'],'諸神的黃昏':['🌅','atk'],'平浪':['🌊','heal'],'順風令':['⛵','buff'],'聖母護世':['🙏','heal'],'破城砲':['💣','atk'],'艦隊齊射':['🚢','atk'],'鹿耳門大捷':['⚓','atk'],'日暮':['🌇','def'],'烈日':['☀️','ctrl'],'永晝':['🌞','heal'],'弦月':['🌙','ctrl'],'滿月':['🌕','atk'],'永夜':['🌑','atk'],'接力傳遞':['🏃','atk'],'極速閃燃':['💨','atk']};
 Object.assign(SKIC,{'機械熱能劍（斬）':['⚙️','atk'],'機械熱能劍（刺）':['🔥','atk'],'機械神形態':['🤖','atk'],'黏住他':['🟢','ctrl'],'分身':['🫧','buff'],'大刀揮砍':['🗡️','atk'],'彩虹花計':['🌈','ctrl'],'獎狀太亮了！':['🏅','ctrl'],'團隊合作獎':['🏆','buff'],'赤焰鐵拳':['👊','atk'],'血祭波動':['💥','atk'],'血雨風暴':['🩸','atk'],'釘子大炮':['📌','atk'],'釘子手':['🔨','atk'],'超大鐵鎚':['🔨','atk']});   /* ★ v5.739.0 學生設計 SSR 五位 */
 Object.assign(SKIC,{"天青龍召喚":["🛡️","def"],"杳杳香魂":["💥","atk"],"魂芳雲魄":["💥","atk"],"熔岩巨砲":["💥","atk"],"烈焰力場":["🛡️","def"],"火山之怒":["💥","atk"],"不滅炎魂":["🔸","pas"],"怒火連環拳":["💥","atk"],"火神附體":["💥","atk"],"殘影抓擊":["💥","atk"],"魂飛魄散擊":["💥","atk"],"靈魂交換":["💥","atk"],"喵的厲害":["🔸","pas"],"Nico保護你":["💚","heal"],"怎麼樣?看看我的厲害!":["💚","heal"],"雷精靈風暴":["💥","atk"],"冰精靈守護":["✨","buff"],"上級元素精靈‧引爆":["💥","atk"],"空間果實":["🔸","pas"],"神刃之力":["💥","atk"],"時空罰罪‧天手力":["💥","atk"],"浮雲入夢":["💚","heal"],"軟軟的雲":["🔸","pas"],"霞蔚雲蒸":["💚","heal"],"即刻發明":["💚","heal"],"發明家的靈感":["🔸","pas"],"醫學界的發明奇蹟":["💚","heal"],"螢幕廣播系統":["🌀","ctrl"],"很難的五大任務攻擊":["💥","atk"],"系統還原":["💚","heal"],"武器精煉強化":["✨","buff"],"防具精煉強化":["✨","buff"],"裝備破壞奧義":["💥","atk"],"察覺蛛絲馬跡":["🔸","pas"],"名偵探的凝視":["🌀","ctrl"],"犯人就是——你！":["💥","atk"],"百草採集":["🔸","pas"],"以毒攻毒":["🔸","pas"],"神農百寶囊":["💚","heal"],"魔術閃光":["💚","heal"],"表演魔術":["🌀","ctrl"],"禁錮牢籠":["💥","atk"],"死之轉刃":["🌀","ctrl"],"生與死的洗禮":["💚","heal"],"聖光與暗影的調停":["💚","heal"],"霸道裂地斬":["💥","atk"],"勇士決勝之力":["💥","atk"],"奧義‧勇士大刀滅絕斬":["💥","atk"],"神聖鎚擊":["💚","heal"],"聖殿領域":["✨","buff"],"最終殿堂":["💚","heal"],"冰凍之矛":["💥","atk"],"暴風雪":["💥","atk"],"冰封末日":["💥","atk"],"日月同輝":["💚","heal"],"極限閃光":["🌀","ctrl"],"審判光束":["💚","heal"],"盜取":["💥","atk"],"急速閃躲":["✨","buff"],"俠盜飛梭":["💥","atk"],"搖籃曲":["🌀","ctrl"],"天堂樂章":["💚","heal"],"無盡長眠":["🌀","ctrl"],"熱情之舞":["✨","buff"],"魅惑之舞":["🌀","ctrl"],"激戰之舞":["✨","buff"],"物品查封":["🌀","ctrl"],"警示鳴槍":["💥","atk"],"正義制裁":["🌀","ctrl"],"道具複製":["💚","heal"],"賢者之石":["💚","heal"],"真理之門":["💚","heal"],"金鐘罩":["✨","buff"],"降龍伏虎拳":["💥","atk"],"明鏡止水":["✨","buff"],"出奇制勝":["✨","buff"],"兵貴神速之計":["✨","buff"],"逆轉神計":["🌀","ctrl"],"泰山壓頂":["💥","atk"],"不動如山":["✨","buff"],"地球上投":["💥","atk"],"以牙還牙":["🔸","pas"],"模仿":["💥","atk"],"臨摹大師":["💥","atk"],"定時炸彈":["💥","atk"],"亂槍射擊":["💥","atk"],"負荷超載":["💚","heal"],"鑑往知來":["💥","atk"],"歷史的教訓":["💥","atk"],"元素智慧":["💥","atk"],"時間暫停":["🌀","ctrl"],"時間倒轉":["💚","heal"],"時間壓縮":["💥","atk"],"忠犬守護":["✨","buff"],"愛護校犬":["💚","heal"],"夾尾皺眉":["🌀","ctrl"],"大聲啼哭":["💥","atk"],"午睡時間":["🛡️","def"],"夢境時光":["💥","atk"],"機械爪":["💥","atk"],"科技能量":["💚","heal"],"輻射核砲":["💥","atk"],"超能衝鋒":["💥","atk"],"炸彈四重奏":["💚","heal"],"死神龍王登場":["💥","atk"],"暗黑洞":["💥","atk"],"鮮紅舌頭":["🌀","ctrl"],"大嘴吸入":["💥","atk"],"冥佑":["💚","heal"],"死者轉生":["💚","heal"],"亡靈怨念一擊":["💚","heal"],"拆家":["💥","atk"],"布奶的保護":["💚","heal"],"生氣的布丁&奶茶":["💥","atk"],"炸彈投擲":["💥","atk"],"炸彈連續投擲":["💥","atk"],"超級大爆炸":["💥","atk"],"支配鎖鍊":["💥","atk"],"血色風暴":["💥","atk"],"刀山火海":["💥","atk"],"馬上救你一命":["✨","buff"],"等死不救":["💥","atk"],"救救昏倒夥":["💚","heal"],"水精靈合奏":["💚","heal"],"蛟龍出海":["💥","atk"],"萬流歸宗·神龍降臨":["💚","heal"],"鈴音淨化":["💚","heal"],"女僕們的整潔活動":["💥","atk"],"夢幻的茶會":["💚","heal"],"龍飛鳳舞火炮轟擊":["💥","atk"],"鎖定目標":["🌀","ctrl"],"海盜威能":["🌀","ctrl"],"驚雷":["💥","atk"],"雷鳴":["💥","atk"],"天降雷罰":["💥","atk"],"斧頭重擊":["💥","atk"],"弓弩連射":["💥","atk"],"銀齒迴力鏢旋風":["💥","atk"],"迴旋子彈":["💥","atk"],"多重掃射":["💥","atk"],"火焰神槍":["💥","atk"],"燃燒的火柴盒":["💥","atk"],"保持正能量":["💚","heal"],"燃燒自己,照亮別人":["💥","atk"],"青炎爆破":["💥","atk"],"炎之視線":["🔸","pas"],"青炎之舞":["💚","heal"],"苦痛灼燒":["💥","atk"],"焚風淨滅":["💥","atk"],"神炎之翼":["💥","atk"],"傀儡守護":["🛡️","def"],"火箭拳":["💥","atk"],"魁儡城牆":["🛡️","def"],"滿血菇":["💚","heal"],"極限菇":["✨","buff"],"天女散花菇":["💚","heal"],"恐怖禮炮":["💥","atk"],"魔術大槌":["💥","atk"],"致命笑氣罐":["💥","atk"],"水花":["💥","atk"],"水箭之雨":["💥","atk"],"百萬水箭共鳴曲":["💥","atk"],"一擊必殺":["💥","atk"],"超級射線":["💥","atk"],"三刀射擊":["💥","atk"],"惡鬼撲食":["💥","atk"],"暗行":["✨","buff"],"惡夢遊魂":["🌀","ctrl"],"攻陷防火牆":["🌀","ctrl"],"強化BUG":["🌀","ctrl"],"超極密檔案GET!":["💥","atk"],"風恆之星":["💚","heal"],"蝴蝶效應":["✨","buff"],"風之脈動":["💚","heal"],"可愛攻攻攻攻攻擊":["💥","atk"],"回聲定位":["🔸","pas"],"超可愛暴擊":["💥","atk"],"機關連結":["✨","buff"],"重力加速攻擊":["💥","atk"],"霸王投石機":["💥","atk"],"進攻號令":["💥","atk"],"新生的誕生":["💚","heal"],"戰爭女神的權威":["✨","buff"],"龍神分身術":["💚","heal"],"火山噴發":["💥","atk"],"超光速衝擊波":["💥","atk"],"死亡連擊":["💥","atk"],"死亡劈砍":["💥","atk"],"死亡審判":["💥","atk"],"四季輪轉":["✨","buff"],"寄生":["💚","heal"],"百花盛開":["💥","atk"],"烈日貓抓":["💥","atk"],"月影兔咬":["💥","atk"],"貓兔齊抓咬":["💥","atk"],"風火輪‧連環踏":["💥","atk"],"乾坤圈":["💥","atk"],"三頭六臂‧蓮華滅世":["💥","atk"],"如意金箍棒":["💥","atk"],"七十二變":["💥","atk"],"大鬧天宮":["💥","atk"],"青龍斬":["💥","atk"],"單刀赴會":["💥","atk"],"青龍偃月‧武聖降臨":["💥","atk"],"打神鞭":["💥","atk"],"封神符詔":["🌀","ctrl"],"封神台‧眾神歸位":["💥","atk"],"八陣圖":["💥","atk"],"諸葛連弩":["💥","atk"],"借東風・火燒赤壁":["💥","atk"],"五連奪魂斬":["💥","atk"],"破甲斷擊":["💥","atk"],"牡羊終焉斬":["💥","atk"],"巨盾衝擊":["💥","atk"],"仁王不動":["✨","buff"],"大地審判":["✨","buff"],"逆位塔羅":["🌀","ctrl"],"命運轉輪":["💥","atk"],"星命輪迴":["💥","atk"],"潮聲搖籃曲":["🌀","ctrl"],"巨蟹庇佑頌":["💚","heal"],"深海母巢":["💚","heal"],"烈日連鎖":["💥","atk"],"王座雷霆":["💥","atk"],"太陽王座":["💥","atk"],"豐收神光":["💚","heal"],"淨土之風":["💚","heal"],"處女豐穰頌":["💚","heal"],"天秤查封令":["🌀","ctrl"],"秩序制裁":["🌀","ctrl"],"至公審判":["💥","atk"],"劇毒尾刺":["💥","atk"],"暗影潛遁":["💚","heal"],"星蠍絕殺":["💥","atk"],"疾風連矢":["💥","atk"],"貫心穿透箭":["💥","atk"],"天穹裂空・萬矢歸墟":["💥","atk"],"山嶽衝撞":["💥","atk"],"龍岩逆鱗":["✨","buff"],"千仞崩岩":["💥","atk"],"逆天封流":["💥","atk"],"顛倒乾坤":["🌀","ctrl"],"星海覆滅・時代革新":["💥","atk"],"迷幻月光":["💥","atk"],"深淵幻光":["🌀","ctrl"],"雙生幻滅・鏡海沉淪":["💥","atk"],"天眼神光":["💥","atk"],"神犬撲咬":["💥","atk"],"劈山救母・開天神斧":["💥","atk"],"仁德之心":["💚","heal"],"雙股劍":["💥","atk"],"桃園結義・三英同心":["💚","heal"],"丈八蛇矛":["💥","atk"],"斷橋怒吼":["✨","buff"],"喝斷長坂橋":["💥","atk"],"龍膽亮銀槍":["💥","atk"],"七進七出":["💥","atk"],"單騎救主・長坂龍吟":["💥","atk"],"緊箍真言":["💥","atk"],"慈悲普渡":["💚","heal"],"西天取經・萬佛朝宗":["💚","heal"],"九齒釘鈀":["💥","atk"],"天蓬吃飽飽":["💚","heal"],"天蓬元帥・銀河翻浪":["💥","atk"],"降妖寶杖":["💥","atk"],"流沙捲浪":["💥","atk"],"流沙河・降妖九珠":["💥","atk"],"雙日之箭":["💥","atk"],"長征之路":["💚","heal"],"射日・一箭化月":["💥","atk"],"銜火歸來":["💚","heal"],"螃蟹斷蛇":["💥","atk"],"聖火回家":["💚","heal"],"浪潮圍網":["💥","atk"],"芒草結":["🛡️","def"],"全部落出擊":["💥","atk"],"連刺藤球":["💚","heal"],"竹竿高舉":["✨","buff"],"福球高飛":["💥","atk"],"鬼湖之霧":["✨","buff"],"蛇王之盾":["💚","heal"],"鬼湖婚約":["💚","heal"],"拼板舟衝浪":["💥","atk"],"黑翅飛魚群":["💚","heal"],"飛魚神之約":["💚","heal"],"愛心光束":["💥","atk"],"星之願":["💚","heal"],"奇蹟・閃耀星光砲":["💥","atk"],"元氣應援歌":["💚","heal"],"雙人合聲":["✨","buff"],"巔峰演唱會":["💚","heal"],"現烤馬卡龍":["💚","heal"],"甜點融合":["💚","heal"],"夢幻甜點塔":["💚","heal"],"速寫定格":["💥","atk"],"名場面重現":["💥","atk"],"完結篇・跨頁大格":["💥","atk"],"煥然一新":["💚","heal"],"色彩診斷":["💚","heal"],"閃耀改造秀":["💚","heal"],"中華鐵鍋":["🛡️","def"],"三道式套餐":["💚","heal"],"滿漢全席":["💚","heal"],"無重力漂浮":["💥","atk"],"重力反轉":["✨","buff"],"流星雨墜落":["💥","atk"],"王權法杖":["💥","atk"],"黃沙風暴":["💥","atk"],"太陽神的審判":["💚","heal"],"魅惑之吻":["💥","atk"],"蛇與蜜":["💚","heal"],"尼羅河的詛咒":["💥","atk"],"混天霹靂":["💥","atk"],"牛魔真身":["💥","atk"],"牛魔真火・焚天蹄":["💥","atk"],"方天畫戟":["💥","atk"],"轅門神射":["💥","atk"],"無雙・戟舞八方":["💥","atk"],"八十一神兵":["💥","atk"],"風伯雨師":["💥","atk"],"涿鹿風暴":["💥","atk"],"三分投射":["💥","atk"],"變臉戲法":["💥","atk"],"異界之力":["💚","heal"]});   /* 第六批技能圖示 */
+for(const [,row] of Object.entries(forestSSR))for(const [name,,,type] of row.slice(7))SKIC[name]=['✦',type]
 function skI(sk){return SKIC[sk.n]||['✦',/回血|治療|恢復/.test(sk.d)?'heal':/暈|麻痺|睡|狂亂|緩速|失明|魔音/.test(sk.d)?'ctrl':/護盾|減傷|不受傷/.test(sk.d)?'def':/全隊|有利|提升/.test(sk.d)?'buff':'atk']}
 /* ★ 12-09 效能：HUD 每 0.1 秒更新，字沒變就不要重寫(省掉 iPad 每次重新排版)；畫面完全一樣。緊急關閉：window._mzHudOld=1 */
 /* ★ 12-14 老師：迷宮技能圖是圓形圖示(小人圖主管量產，檔名 img/sk_<英雄代號>_<s1|s2|bu>.webp)。分批上圖：先試載一次，有圖才用圖，沒有就照舊顯示表情符號。
@@ -10448,7 +10736,7 @@ window.__mz={tutStart,atBase,rsStart,get resc(){return S0&&S0.resc},gfCard,gfCho
    B-1 同步走動；B-2(12-13)怪物和戰鬥在隊長那台算、隊友那台顯示結果，出手用 mpAct 通知，電腦隊友可以照規則切換。連線局不寫單人存檔。 */
 window.__mzMP={roomFormation,burstVoice:mzVoice,
  routes:()=>({trees:TREE_K.filter(treeOK).map(k=>[k,TREES[k].n,TREES[k].d]),subs:Object.keys(QDB),reviewSelect,puzzles:PUZ,parse:parseCode}),on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
- owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,spr:k=>imU('h_'+k+'_walk'),rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
+ forestNet,forestRead,owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,spr:k=>imU('h_'+k+'_walk'),rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {k,lv:s.L,xp:mzHXp(k),hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
  hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),hideTitle:()=>{try{closeModal()}catch(e){}try{$('modal').style.display='none'}catch(e){}},gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get detail(){return mzDetails},get paused(){return paused},get time(){return time},
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */

@@ -248,7 +248,7 @@ Object.assign(window.CONSTELLATION_DB, {
   try{
     if(!window._STU5 || !Array.isArray(window._STU5.heroes) || !window.CONSTELLATION_DB) return;
     var ROLE = { tank:'坦克', dmg:'輸出', ctrl:'控場', heal:'補師' };
-    window._STU5.heroes.forEach(function(H){
+    window._STU5.heroes.concat(window._STU7?.heroes || []).forEach(function(H){
       if(!H || !H.cst || !H.cst.s || window.CONSTELLATION_DB[H.name]) return;
       var s = {};
       ['t1','t2','s1','s2','b1','b2'].forEach(function(k){

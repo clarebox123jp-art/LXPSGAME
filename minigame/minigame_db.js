@@ -4307,6 +4307,38 @@ try {
  *   img/gif 為相對 raw 根目錄的路徑(已 encodeURIComponent);以 http 開頭者為完整網址。gif 為空 ⇒ 用 MG_BURST_DEF[cls].gif 通用特效。
  *   全部 64 隻(老師裁定:只收 SSR 英雄,不含 UR/SR/R;來源主程式 SUMMON_RARE_HEROES 扣除 _RARITY_UR_HEROES)立繪與 GIF 皆已 curl -I 驗證 200(2026-09-08)。 */
 window.MG_HERO_BASE = 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/';
+/* v1.667.0 角色資料。答題雙方沿用共同血量，四維只供角色展示。 */
+window.MG_SEVEN = [
+ ['mona','墨娜','dark','ctrl',[54,5,25,16],'預言之眼','偽善關心','紅蓮業火','詛咒之眼','首次普通受擊減 6，反擊加 3','詛咒追擊 19，封住一次出手','hover'],
+ ['solfall','太陽系・殞','light','atk',[53,4,28,15],'星軌迴避','太陽權杖・改','仙后座黑洞','太陽系大爆炸','出手集行星，滿 3 顆下次普通受擊減 4','消耗行星，每顆追擊 4','fly'],
+ ['voidgod','墮落戰神・虛空型態','dark','atk',[48,28,4,20],'虛空反擊','虛空之刃','虛空之主','死亡虛空','受擊後反擊加 2，出手疊印至 3','自損 4（保留 1），每印殘影追擊 5','dash'],
+ ['striker','足球隊員','wind','shd',[53,19,4,24],'高速奔馳','防守','傳球','決殺射門','每兩次出手傳球，下次加 3','射門追擊 12，下一次出手加 4','dribble'],
+ ['hexdoll','殺人娃娃','dark','atk',[50,27,4,19],'吞血','亂刀','背刺','斷頭','每題怨念加 1，滿 5 時出手回 1','消耗怨念，每層加 2，敵血量不逾三成再加 4','bounce'],
+ ['locklord','暗影將軍','dark','ctrl',[55,4,24,17],'幽影分身','暗影突襲','奪魂','不祥之力','每三次出手鎖鏈使敵下次傷害減 4','幽火追擊 18，帶鎖再加 4，束縛一次','hover'],
+ ['mooncap','菇火明月','fire','heal',[56,4,25,15],'火靈守護','占星火射','魔火吸燃','復血燃射','半血以下首次獲得 8 點盾','吸取 6 點生命，禁療時不回血','tiny']
+].map(function(r){
+ // 專屬效果由英雄 id 觸發，開場只為玩家套用容錯。菇火明月另有護盾及回血。
+ var id=r[0], n=r[1], guard=id==='mooncap'?20:40;
+ return {id:id,n:n,el:r[2],cls:r[3],stats:r[4],skills:r.slice(6,9),bn:r[8],move:r[11],
+   img:encodeURIComponent(n)+'.webp',pos:'25%',dur:2400,sfx:[['sfx-normalatk',0.7]],
+   tint:({fire:'#fa542433',wind:'#42ceaa33',light:'#ffd74533'})[r[2]] || '#924dc533',
+   tr:{t:'mistakeshield',v:guard,name:r[5],text:r[9]+'。玩家答錯受擊減傷 '+guard+'%（不含每回合固定扣血）'},eff2:{t:id,text:r[10]}};
+});
+// 答題卡片的動作容器高 128%，底部外移 10%。保留正方形格與原位移，
+// 在格內等比縮放七位的圖，空中角色另留懸浮與翻滾的上方空間。
+(function fitSevenBattleSprites(){
+ if(typeof document==='undefined'||!document.head||document.getElementById('mg-seven-frame'))return;
+ var style=document.createElement('style');
+ style.id='mg-seven-frame';
+ style.textContent=window.MG_SEVEN.map(function(h){
+  var air=h.move==='fly'||h.move==='hover';
+  var size=air?61:67,top=air?41:26;
+  var selector='#mgbattle .bw:not(.img) .bw-sp[style*="muzha-test/img/h_'+h.id+'_';
+  return selector+'"]{position:relative;width:'+size+'%;height:'+size+'%;left:'+((100-size)/2)+'%;top:'+top+'%;}'+
+    (air?selector+'roll.webp"]{top:46%;}':'');
+ }).join('\n');
+ document.head.appendChild(style);
+})();
 window.MG_HEROES = [
   { n:'哪吒', cls:'atk', img:'%E5%93%AA%E5%90%92.webp', bn:'三頭六臂‧蓮華滅世', gif:'%E5%A4%9A%E7%81%AB%E7%90%83%E5%B0%84%E7%B7%9A.gif', sfx:[['sfx-explode',1],['sfx-burst',0.85],['sfx-crit',0.7]], tint:'rgba(255,90,40,0.22)', dur:2470 , pos:'20%' , eff2:{t:'multihit',v:0}, tr:{t:'secondchance',v:100} },
   { n:'孫悟空', cls:'atk', img:'%E5%AD%AB%E6%82%9F%E7%A9%BA.webp', bn:'大鬧天宮', gif:'%E9%BE%8D%E6%8D%B2%E9%A2%A8.gif', sfx:[['sfx-punch',1],['sfx-explode',0.85],['sfx-powerup',0.7]], tint:'rgba(255,215,120,0.20)', dur:1440 , pos:'20%' , eff2:{t:'dodgechance3',v:0}, tr:{t:'randomvariant'} },
@@ -4394,7 +4426,7 @@ window.MG_HEROES = [
   { n:'唐三藏', cls:'heal', img:'%E5%94%90%E4%B8%89%E8%97%8F.webp', bn:'西天取經・萬佛朝宗', gif:'%E6%8C%81%E7%BA%8C%E7%A5%9E%E8%81%96%E5%85%89%E8%8A%92.gif', sfx:[['sfx-burst',1],['sfx-powerup',0.7]], tint:'rgba(255,224,120,0.22)', dur:2400 , pos:'20%' , eff2:{t:'tightband',v:6}, tr:{t:'calmtime',v:15} },
   { n:'豬八戒', cls:'shd', img:'%E8%B1%AC%E5%85%AB%E6%88%92.webp', bn:'天蓬元帥・銀河翻浪', gif:'%E6%B0%B4%E9%BE%8D%E6%94%BB%E6%93%8A.gif', sfx:[['sfx-burst',1],['sfx-powerup',0.7]], tint:'rgba(255,170,200,0.20)', dur:2400 , pos:'20%' , eff2:{t:'bellyslam',v:12}, tr:{t:'buns',v:35,m:2} },
   { n:'沙悟淨', cls:'ctrl', img:'%E6%B2%99%E6%82%9F%E6%B7%A8.webp', bn:'流沙河・降妖九珠', gif:'%E6%B7%B1%E6%B5%B7%E5%A4%A7%E6%BC%A9%E6%B8%A6.gif', sfx:[['sfx-burst',1],['sfx-powerup',0.7]], tint:'rgba(180,150,80,0.22)', dur:2400 , pos:'20%' , eff2:{t:'cleanseconvert',v:10}, tr:{t:'debuffcarry',v:50,m:4} }
-];
+].concat(window.MG_SEVEN);
 
 /* ══════════════════════════════════════════════════════════════════════════
  * ★ v1.45.0(2026-09-14・老師需求「英雄選擇頁追加『本關推薦』排序」)— 關卡 ↔ 能力適配表
