@@ -423,6 +423,14 @@
         name: String(teamData.name || '').slice(0, 20),
         heroes: teamData.heroes.slice(0, 4),
         elements: (teamData.elements || []).slice(0, 4),
+        // ★ v5.840.0(Codex 視覺請求第 8 項)— 每位英雄目前選用的造型代號(沒選 = '')。對手爆發影片依此播實穿造型;舊陣容沒有此欄 ⇒ 一律當預設造型
+        portraits: teamData.heroes.slice(0, 4).map(function(n){
+          try{
+            var _pc = (typeof _heroPortraitChoice !== 'undefined' && _heroPortraitChoice) || window._heroPortraitChoice || null;
+            var _v = _pc && _pc[n];
+            return (typeof _v === 'string' && _v && _v !== 'default') ? _v.slice(0, 40) : '';
+          }catch(_){ return ''; }
+        }),
         updatedAt: Date.now(),
         source: slotKey === ARENA_CONFIG.AUTO_WIN_SLOT_KEY ? 'auto_win' : 'preset',
       };

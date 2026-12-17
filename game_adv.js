@@ -3742,7 +3742,7 @@ function _kingUpdateFloatBtn(){
   else if(_kc._snapshot){ _state = 'playing'; }
   _btn.className = 'king-float-btn king-state-' + _state;
   let _label;
-  if(_state === 'done') _label = '👑 明天再戰';
+  if(_state === 'done') _label = _kingRetakeAvail() ? '👑 可補考 1 次' : '👑 明天再戰';
   else if(_state === 'playing') _label = '👑 繼續挑戰';
   else _label = '👑 知識王挑戰';
   const _streakStr = (_kc._streakDays && _kc._streakDays > 0) ? `<span class="king-streak">🔥 ${_kc._streakDays}</span>` : '';
@@ -3894,6 +3894,7 @@ function _kingShowEntryPopup(){
         <div class="king-rules" style="margin:0;">
           <div class="king-rule-row">📚 連續 <b>20 題</b>,每題 <b>5 分</b>(滿分 <b>100</b>)</div>
           <div class="king-rule-row">❌ 答錯 <b>不扣分</b>,可使用 3 種法寶各 1 次</div>
+          <div class="king-rule-row">🔁 第一次成績不滿意,可以<b>補考 1 次</b>(重選題目),拿<b>較高分</b>那次的獎勵</div>
           <div class="king-rule-row">🎁 領獎組距:</div>
           <div class="king-rule-detail">
             • 100 分 → 4 顆召喚水晶 + 5 本豪華典藏版書<br>
@@ -3940,6 +3941,7 @@ function _kingShowEntryPopup(){
         <button class="king-btn king-btn-cancel" onclick="playSfx('sfx-cancel',0.4);_kingRemovePopup()">取消</button>
         ${_dailyDone
           ? `<button class="king-btn" onclick="playSfx('sfx-sel',0.5);_kingShowTodayResult()" style="background:linear-gradient(135deg,rgba(110,180,120,0.78),rgba(70,140,85,0.62));border-color:#9fe0a8;color:#eafff0;">📋 查看今天的科目與成績</button>`
+            + (_kingRetakeAvail() ? `<button class="king-btn king-btn-go" onclick="playSfx('sfx-battle-start',0.6);_kingStartRetake()">🔁 不滿意,再補考</button>` : '')
           : `<button class="king-btn king-btn-go" onclick="playSfx('sfx-battle-start',0.6);_kingShowStartPopup(false)">🚀 開始今日挑戰</button>`}
       </div>
     </div>`;
@@ -4990,7 +4992,7 @@ function _kingPickAnswer(pickIdx){
     _kc._curIdx++;
     _kingPersistSnapshot();
     if(_kc._curIdx >= _kc._curQuestions.length){
-      if(_kc._curQuestions.length && typeof window._lxqDailyMark === 'function') window._lxqDailyMark('king');
+      if(_kc._curQuestions.length && (_kc._curScore || 0) >= 60 && typeof window._lxqDailyMark === 'function') window._lxqDailyMark('king');   // ★ v5.840.0 老師 12-17:60 分以上才算完成每日任務
       _kingShowResultPopup();
     } else {
       _kingShowQuestionPopup();
@@ -5089,11 +5091,14 @@ function _kingShowTodayResult(){
       + '<div style="font-size:17px;color:#d8d0f0;line-height:1.75;margin:12px 0;">今日挑戰<b style="color:#7dffa0;">已完成</b>！<br><span style="font-size:14px;color:#9a9aac;">(這次沒有留下詳細科目紀錄,下次完成後就能在這裡看到當天的科目與分數喔)</span></div>'
       + ((_kc && _kc._bestScore > 0) ? '<div style="font-size:16px;color:#ffd700;margin-top:8px;">🏆 歷史最高分:' + _kc._bestScore + '</div>' : '');
   }
+  if(_valid && _r.retake === 'done') _inner += '<div style="font-size:14px;color:#ffe2a0;margin-top:10px;">🔁 已補考:第一次 ' + (_r.firstScore || 0) + ' 分、補考 ' + (_r.retakeScore || 0) + ' 分,取較高分</div>';
+  if(_kingRetakeAvail()) _inner += '<div style="margin-top:14px;"><button class="ktr-retake" style="padding:9px 22px;font-size:17px;font-weight:800;background:linear-gradient(135deg,rgba(255,170,60,0.85),rgba(220,110,30,0.75));border:2px solid #ffd27a;color:#fff;border-radius:9px;cursor:pointer;font-family:inherit;">🔁 不滿意,再補考</button><div style="font-size:12.5px;color:#cbb8ff;margin-top:6px;">今天只能補考 1 次,重選題目,拿較高分那次的獎勵</div></div>';
   _inner += '<div style="margin-top:18px;"><button class="ktr-close" style="padding:9px 30px;font-size:17px;font-weight:700;background:rgba(120,80,200,0.7);border:2px solid rgba(200,160,255,0.7);color:#fff;border-radius:9px;cursor:pointer;font-family:inherit;letter-spacing:2px;">關閉</button></div>';
   _pop.innerHTML = '<div style="background:linear-gradient(135deg,rgba(40,30,80,0.98),rgba(60,40,100,0.98),rgba(40,20,70,0.98));border:2.5px solid #ffd700;border-radius:18px;padding:24px 28px;max-width:min(94vw,440px);text-align:center;box-shadow:0 0 32px rgba(255,215,0,0.45);color:#fff8dc;">' + _inner + '</div>';
   _pop.onclick = function(ev){ if(ev.target === _pop){ _pop.remove(); } };
   document.body.appendChild(_pop);
   try{ const _cb = _pop.querySelector('.ktr-close'); if(_cb) _cb.onclick = function(){ _pop.remove(); }; }catch(_){}
+  try{ const _rb = _pop.querySelector('.ktr-retake'); if(_rb) _rb.onclick = function(){ _pop.remove(); try{ playSfx('sfx-battle-start',0.6); }catch(_){} _kingStartRetake(); }; }catch(_){}
 }
 
 // ── 結算彈窗 ──
@@ -5129,6 +5134,7 @@ function _kingShowResultPopup(){
         <div class="king-score-detail">答對 ${_correctCount} / ${_totalQ} 題</div>
       </div>
       ${_isNewBest ? '<div class="king-new-best">🌟 創新紀錄！</div>' : ''}
+      ${_kingRetakeInfoHtml(_score, _rewards, _bonus)}
       ${(_kc._isReviewMode && _reviewBoostOn) ? `
         <div class="king-review-bonus-banner" style="margin:10px auto 6px;padding:6px 14px;background:linear-gradient(135deg,rgba(255,235,59,0.25),rgba(255,200,40,0.18));border:1px solid #ffeb3b;border-radius:14px;color:#fff8c0;text-align:center;font-size:0.95em;text-shadow:0 0 6px rgba(255,235,59,0.6);">
           📖 課堂複習挑戰 ｜ 每項獎勵都有 25% 機會多獲得 1 份！${_hasBonus ? ' <span style=\"color:#3a2a00;background:#ffeb3b;padding:1px 8px;border-radius:8px;font-weight:700;\">✨ 這次有抽到加成！</span>' : ' <span style=\"opacity:0.8;\">這次運氣差一點～下次加油！</span>'}
@@ -5145,6 +5151,94 @@ function _kingShowResultPopup(){
   document.body.appendChild(_wrap);
 }
 
+// ════════ ★ v5.840.0 知識王「不滿意,再補考」(老師 12-17):每日首次成績不滿意 ⇒ 重選題目補考 1 次,取較高分那次的獎勵 ════════
+//   ・第一次領完獎才出現;滿分(100)不出現;一天只能 1 次(雲端每日記號 kingRetake 把關,換裝置也不能再補)。
+//   ・獎勵:補考分數較高 ⇒ 每一項只補發「補考比第一次多的數量」;已發的不收回。補考較低 ⇒ 不發、成績維持第一次。
+//   ・持之以恆(80/90 天數)與每日任務「知識王 60 分以上」都看較高分。
+function _kingRetakeAvail(){
+  try{
+    const _kc = window._kingChallenge, _r = _kc && _kc._todayResult;
+    if(!_kc || !_kc._todayClaimed || !_r || typeof _r !== 'object') return false;
+    if(_r.date !== _kingGetTodayStr() || _r.retake) return false;
+    return (_r.score || 0) < 100;
+  }catch(_){ return false; }
+}
+function _kingRetakePlaying(){
+  try{ const _r = window._kingChallenge._todayResult; return !!(_r && _r.retake === 'playing' && _r.date === _kingGetTodayStr()); }catch(_){ return false; }
+}
+function _kingRetakeGiven(r){
+  if(r && r.given && typeof r.given === 'object') return { c: r.given.c || 0, p: r.given.p || 0, d: r.given.d || 0 };
+  const _w = _kingCalcRewards((r && r.score) || 0);   // 舊紀錄沒有實發數量 ⇒ 用第一次分數的基本獎勵估
+  return { c: _w.crystal, p: _w.premium, d: _w.deluxe };
+}
+function _kingStartRetake(){
+  if(!_kingRetakeAvail()) return;
+  const _kc = window._kingChallenge;
+  _kc._todayResult.retake = 'playing';
+  _kc._todayClaimed = false;
+  _kc._snapshot = null;
+  _kc._isPlaying = false;
+  _kc._reviewBonus = null;
+  try{ _kingSaveToCloud(); }catch(_){}
+  try{ _kingRemovePopup(); }catch(_){}
+  try{ _kingUpdateFloatBtn(); }catch(_){}
+  _kingShowStartPopup(false);
+}
+function _kingRetakeInfoHtml(score, rewards, bonus){
+  if(!_kingRetakePlaying()) return '';
+  const _r = window._kingChallenge._todayResult, _g = _kingRetakeGiven(_r), _f = _r.score || 0;
+  const _n = { c: rewards.crystal + (bonus.crystal || 0), p: rewards.premium + (bonus.premium || 0), d: rewards.deluxe + (bonus.deluxe || 0) };
+  const _a = { c: Math.max(0, _n.c - _g.c), p: Math.max(0, _n.p - _g.p), d: Math.max(0, _n.d - _g.d) };
+  const _txt = score > _f
+    ? ((_a.c + _a.p + _a.d) > 0 ? '補發差額:' + [_a.c ? '🔮×' + _a.c : '', _a.p ? '📚×' + _a.p : '', _a.d ? '📕×' + _a.d : ''].filter(Boolean).join(' ') : '獎勵和第一次一樣,不用補發')
+    : '沒有比第一次高,維持第一次的成績與獎勵';
+  return '<div style="margin:8px auto;padding:6px 14px;border:1px solid #ffd27a;border-radius:12px;background:rgba(255,170,60,0.18);color:#ffe9c0;font-size:0.95em;">🔁 補考:第一次 ' + _f + ' 分 → 這次 ' + score + ' 分,取較高分<br><b>' + _txt + '</b></div>';
+}
+function _kingClaimRetakeGo(){
+  const _kc = window._kingChallenge, _r = _kc._todayResult, _today = _kingGetTodayStr();
+  const _new = _kc._curScore || 0, _first = (_r && _r.score) || 0;
+  const _w = _kingCalcRewards(_new), _b = _kc._reviewBonus || { crystal: 0, premium: 0, deluxe: 0 };
+  const _g = _kingRetakeGiven(_r);
+  const _n = { c: _w.crystal + (_b.crystal || 0), p: _w.premium + (_b.premium || 0), d: _w.deluxe + (_b.deluxe || 0) };
+  const _a = _new > _first ? { c: Math.max(0, _n.c - _g.c), p: Math.max(0, _n.p - _g.p), d: Math.max(0, _n.d - _g.d) } : { c: 0, p: 0, d: 0 };
+  try{
+    if(_a.c > 0) backpackAdd('summon_crystal', _a.c, '知識王補考');
+    if(_a.p > 0) backpackAdd('hero_exp_book_premium', _a.p);
+    if(_a.d > 0) backpackAdd('hero_exp_book_deluxe', _a.d);
+    if(typeof _syncSummonCrystalDisplay === 'function') _syncSummonCrystalDisplay();
+  }catch(_e){ console.warn('[king retake] backpackAdd fail', _e); }
+  const _hi = Math.max(_new, _first);
+  if(_hi > (_kc._bestScore || 0)) _kc._bestScore = _hi;
+  try{
+    if(_hi >= 90 && _kc._ssrLastCountDate !== _today){ _kc._ssrStreakDays = (_kc._ssrStreakDays || 0) + 1; _kc._ssrLastCountDate = _today; }
+    if(_hi >= 80 && _kc._srLastCountDate !== _today){ _kc._srStreakDays = (_kc._srStreakDays || 0) + 1; _kc._srLastCountDate = _today; }
+    if(typeof window._kingAutoClaimPersistRewards === 'function') window._kingAutoClaimPersistRewards();
+  }catch(_eP){ console.warn('[king retake 持之以恆]', _eP); }
+  try{ if(typeof window._logActivity === 'function') window._logActivity('king_score', { date: _today, score: _new, retake: true, firstScore: _first, best: _hi, ssr: _hi >= 90, sr: _hi >= 80 }); }catch(_){}
+  try{
+    const _corr = (_kc._answered || []).filter(function(a){ return a === true; }).length;
+    const _nr = Object.assign({}, _r, { retake: 'done', firstScore: _first, retakeScore: _new,
+      given: { c: Math.max(_g.c, _g.c + _a.c), p: _g.p + _a.p, d: _g.d + _a.d } });
+    if(_new > _first) Object.assign(_nr, { score: _new, correct: _corr, total: (_kc._curQuestions || []).length,
+      subN: _kc._curSubject || '', subR: _kc._curSubjectReview || '', isReview: !!_kc._isReviewMode });
+    _kc._todayResult = _nr;
+  }catch(_eR){ try{ _r.retake = 'done'; }catch(_){} }
+  _kc._todayClaimed = true;
+  _kc._todayDateStr = _today;
+  _kc._snapshot = null;
+  _kc._isPlaying = false;
+  _kingSaveToCloud();
+  _kingRemovePopup();
+  _kingUpdateFloatBtn();
+  try{ if(window._weeklyQuiz && typeof window._weeklyQuiz.flushNow === 'function') window._weeklyQuiz.flushNow().catch(function(){}); }catch(_){}
+  try{ _kingSwitchBackToAdvBgm(); }catch(_){}
+  try{ if(typeof window._lxqDailyRender === 'function') window._lxqDailyRender(); }catch(_){}
+  try{
+    const _sum = _a.c + _a.p + _a.d;
+    _showInGameToast(_new > _first ? (_sum > 0 ? '🔁 補考進步了!差額獎勵已放入背包' : '🔁 補考進步了!成績已更新') : '🔁 補考完成,維持第一次的成績', '#ffd700', 2800);
+  }catch(_){}
+}
+
 // ── 領獎：發物品 + 雲端清理 + streak 計算 ──
 // ★ v5.677.0(學生回報主管「無限洗資源」)每天一次改由雲端交易領取記號把關(_dailyClaims.king = 遊戲日)。
 //   舊版只靠存檔裡的 _todayClaimed:按「領取獎勵」前先斷網 ⇒ 存檔沒上雲 ⇒ 重開後今天又能再打再領(水晶/書/持之以恆天數),可一直循環。
@@ -5153,11 +5247,19 @@ function _kingClaimRewards(){
   const _kc0 = window._kingChallenge;
   const _td0 = _kingGetTodayStr();
   let _adm = false; try{ _adm = (typeof window._isAdminUser === 'function' && window._isAdminUser()); }catch(_){}
-  if(!window._gUserId || typeof window._fbClaimDaily !== 'function' || _adm) return _kingClaimRewardsGo();
+  const _isRt = _kingRetakePlaying();
+  const _go = _isRt ? _kingClaimRetakeGo : _kingClaimRewardsGo;
+  if(!window._gUserId || typeof window._fbClaimDaily !== 'function' || _adm) return _go();
   window._kingClaimBusy = true;
-  Promise.resolve(window._fbClaimDaily('king', _td0)).then(function(r){
+  Promise.resolve(window._fbClaimDaily(_isRt ? 'kingRetake' : 'king', _td0)).then(function(r){
     window._kingClaimBusy = false;
-    if(r && r.ok) return _kingClaimRewardsGo();
+    if(r && r.ok) return _go();
+    if(r && r.already && _isRt){
+      try{ _kc0._todayResult.retake = 'done'; _kc0._todayClaimed = true; _kc0._todayDateStr = _td0; _kc0._snapshot = null; _kc0._isPlaying = false; }catch(_){}
+      try{ _kingSaveToCloud(); _kingRemovePopup(); _kingUpdateFloatBtn(); _kingSwitchBackToAdvBgm(); }catch(_){}
+      try{ _showInGameToast('今天已經補考過了(在別台裝置或上次已領),這次不會再發', '#ff8844', 4500); }catch(_){}
+      return;
+    }
     if(r && r.already){
       try{ _kc0._todayClaimed = true; _kc0._todayDateStr = _td0; _kc0._snapshot = null; _kc0._isPlaying = false; }catch(_){}
       try{ _kingSaveToCloud(); }catch(_){}
@@ -5241,6 +5343,7 @@ function _kingClaimRewardsGo(){
       subN: _kc._curSubject || '',
       subR: _kc._curSubjectReview || '',
       isReview: !!_kc._isReviewMode,
+      given: { c: _finalCrystal, p: _finalPremium, d: _finalDeluxe },   // ★ v5.840.0 補考比較用:第一次實發數量
     };
   }catch(_eTodayRes){ try{ console.warn('[今日成績記錄]', _eTodayRes); }catch(_){} }
   _kingSaveToCloud();
@@ -97878,7 +97981,7 @@ window._lxpsChibiHtml = function(name, em, front){
   var TASKS = [
     { k:'sm', t:'每日免費 1 抽', ic:'🔮' },
     { k:'shop', t:'商店購買 1 樣物品', ic:'🛒' },
-    { k:'king', t:'知識王通關', ic:'👑' },
+    { k:'king', t:'知識王 60 分以上', ic:'👑' },
     { k:'adv', t:'通過任意 1 關', ic:'⚔️' }
   ];
   function dtKey(){ return 'lxps_dtask_' + uid(); }
@@ -97896,7 +97999,8 @@ window._lxpsChibiHtml = function(name, em, front){
       var s = dtState();
       var kc = W._kingChallenge, changed = false;
       if(smDone() && !s.sm){ s.sm = Date.now(); changed = true; }
-      if(!s.king && kc && kc._todayClaimed && kc._todayDateStr === s.d){ s.king = Date.now(); changed = true; }
+      /* ★ v5.840.0 老師 12-17:知識王要 60 分以上才算完成(看今日較高分,補考進步也算) */
+      if(!s.king && kc && kc._todayClaimed && kc._todayDateStr === s.d && kc._todayResult && kc._todayResult.date === s.d && (kc._todayResult.score || 0) >= 60){ s.king = Date.now(); changed = true; }
       if(changed) lsSet(dtKey(), s);
       var n = 0; TASKS.forEach(function(t){ if(s[t.k]) n++; });
       var h = '<span class="i">📋 ' + T('今日任務', '今日 10 分鐘任務') + ' ' + n + '/' + TASKS.length + '</span>';
