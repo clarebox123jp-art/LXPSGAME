@@ -38583,7 +38583,7 @@ function doDmg(target, rawDmg, opts={}){
     // ★ v5.191.0 — 金牛星神 天賦「盤石之心」代替承受(常駐·敵我對稱)
     // ────────────────────────────────────────────────────────────────
     // 夥伴即將受到「單體攻擊」時,金牛星神必定搶先橫身代替承受(常駐,非機率),
-    // 並以自身特技值的 60%(+5%/天賦級,Lv5=80%)抵消掉那一擊的傷害。
+    // 並以自身攻擊值的 60%(+5%/天賦級,Lv5=80%)抵消掉那一擊的傷害。(v5.842.0 起由特技值改攻擊值)
     // ★ 敵我對稱(['p1','p2'] 既有慣例):直接讀 G[target.side],敵方若也有金牛星神同樣生效。
     // ★ 排除:AoE(opts.isAoe)/ 已代承鏈 / 仁王 / 混沌 / DoT・燃燒・出血・反彈・治療。
     // ★ 天賦失效守門:confused / _traitSeal / imprison。
@@ -38606,11 +38606,11 @@ function doDmg(target, rawDmg, opts={}){
             });
             if(_tzHero){
               var _tzLv  = (typeof _getTraitLv === 'function') ? (_getTraitLv('金牛星神') || 0) : 0;
-              var _tzCut = Math.floor(window._lxpsSpv(_tzHero) * Math.min(0.80, 0.60 + _tzLv * 0.05));
-              try{ if(window._cstHasN(_tzHero,'t1','金牛星神')){ _tzCut = Math.floor(window._lxpsSpv(_tzHero) * Math.min(1.0, Math.min(0.80, 0.60 + _tzLv * 0.05) + 0.20)); log('✨ [' + _tzHero.name + '] 命星:畢宿五紅眼!盤石之心以特技 ' + Math.round(Math.min(1.0, Math.min(0.80, 0.60 + _tzLv * 0.05) + 0.20) * 100) + '% 抵消(' + _tzCut + ' 點)!'); } }catch(_eCstTzT1){}   // ✨ 命星 金牛星神 t1:抵消 60%→80%(×80/60,保留天賦成長)
+              var _tzCut = Math.floor(window._lxpsAtkv(_tzHero) * Math.min(0.80, 0.60 + _tzLv * 0.05));   // ★ v5.842.0 老師 12-18:依存改攻擊值(含命星加成的攻擊)
+              try{ if(window._cstHasN(_tzHero,'t1','金牛星神')){ _tzCut = Math.floor(window._lxpsAtkv(_tzHero) * Math.min(1.0, Math.min(0.80, 0.60 + _tzLv * 0.05) + 0.20)); log('✨ [' + _tzHero.name + '] 命星:畢宿五紅眼!盤石之心以攻擊 ' + Math.round(Math.min(1.0, Math.min(0.80, 0.60 + _tzLv * 0.05) + 0.20) * 100) + '% 抵消(' + _tzCut + ' 點)!'); } }catch(_eCstTzT1){}   // ✨ 命星 金牛星神 t1:抵消 60%→80%(×80/60,保留天賦成長)
               var _tzLeft = Math.max(1, rawDmg - _tzCut);
               try{ playSfx('sfx-guard', 0.7); }catch(_){}
-              try{ log(`🪨 [${_tzHero.name}] 盤石之心!橫身擋在 [${target.name}] 身前,並以特技削去 ${_tzCut} 點鋒芒(${rawDmg} → ${_tzLeft})!`); }catch(_){}
+              try{ log(`🪨 [${_tzHero.name}] 盤石之心!橫身擋在 [${target.name}] 身前,並以攻擊削去 ${_tzCut} 點鋒芒(${rawDmg} → ${_tzLeft})!`); }catch(_){}
               try{ bannerFX(_tzHero, '🪨 盤石之心!', '#ddbb66', 900); }catch(_){}
               try{ showShieldVFX(_tzHero, 'block'); }catch(_){}
               try{ if(_tzHero._cst) window._cstTzT2Star(_tzHero); }catch(_eCstTzT2){}   // ✨ v5.268.0 命星 金牛星神 t2 昴宿七姊妹(只對點亮的命星做事)
