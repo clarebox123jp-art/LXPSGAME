@@ -259,6 +259,17 @@ function inP(p,x,y){var c=false,i,j;for(i=0,j=p.length-1;i<p.length;j=i++){if((p
 // Shallows follow the painted shoreline. Keep the bridge rail and exit separate.
 const pondEdge=[[16.8,86.2],[19,85.8],[23,86.5],[24.3,84.9],[34,84.9],[34.5,87.3],[36.5,88],[38.1,87.3],[38.1,92.2],[34,93.2],[30,93.2],[26,96],[20,94.5],[18.7,91],[17,90]]
 function inPond(x,y){return x<38&&y>85&&inP(pondEdge,x,y)}
+/* ★ T1218ae Codex 場景第 9 批(scene9/*.js)：池塘照底圖描的水界，用「腳底那一點」決定泡不泡水；池中石頭、小橋側面從水裡走過去會擋(跳起來可以過)；池水用底圖本身做緩慢水流(只在沒播影片時)。模組沒載到就全部照舊。 */
+function s9Key(){return night?'tea_night':'tea_day'}
+function s9Src(){var b=$('teaBg');return b&&bgOk&&b.naturalWidth?{img:b,sx:0,sy:0,sw:b.naturalWidth,sh:b.naturalHeight}:null}
+function s9Wet(x,y){var S=window.MzScene9;if(!S)return null;try{var k=s9Key(),f=function(a,b){return S.footWet(k,s9Src,(x+a)/100,(y+b)/100,{})},w=f(0,0);if(w!==false||S.surface(k,x/100,y/100))return w;return !!(f(-1.2,0)&&f(1.2,0)||f(0,-.8)&&f(0,.8))}catch(e){return null}}   /* 一兩步寬的小縫不算上岸，免得連續濺兩次水花 */
+function s9Block(nx,ny){var S=window.MzScene9;if(!S||HOP>0||!inPond(P.x,P.y))return false;var k=s9Key(),s=S.surface(k,nx/100,ny/100);if(!s||s.part==='entry')return false;var c=S.surface(k,P.x/100,P.y/100);return !(c&&c.top===s.top)}
+function s9Tick(){var S=window.MzScene9,cv=$('teaS9');if(!S||!cv)return;var f=null;
+ try{if(bgOk&&!(vid&&vid.classList.contains('on'))&&!liteOn()){S.config({q:A.q|0});f=S.frame(s9Key(),s9Src,T,undefined,{ov:1})}}catch(e){f=null}
+ if(!f){if(cv.style.display!=='none')cv.style.display='none';return}
+ if(cv._t!==f._s9t){cv._t=f._s9t;var r=f._s9r||[0,0,f.width,f.height];if(cv.width!==r[2]||cv.height!==r[3]){cv.width=r[2];cv.height=r[3];cv.style.left=r[0]/f.width*100+'%';cv.style.top=r[1]/f.height*100+'%';cv.style.width=r[2]/f.width*100+'%';cv.style.height=r[3]/f.height*100+'%'}var g=cv.getContext('2d');g.clearRect(0,0,r[2],r[3]);g.drawImage(f,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}   /* 只搬會動的那一塊(池塘) */
+ if(cv.style.display!=='block')cv.style.display='block'}
+function s9Off(){var cv=$('teaS9');if(cv)cv.style.display='none';var S=window.MzScene9;if(S){S.destroy('tea_day');S.destroy('tea_night')}}
 function canWalk(x,y){if(inPond(x,y))return true;var i,ok=false;for(i=0;i<CFG.walk.length;i++)if(inR(CFG.walk[i],x,y)){ok=true;break}if(!ok)for(i=0;i<(CFG.walkP||[]).length;i++)if(inP(CFG.walkP[i],x,y)){ok=true;break}if(!ok)return false;for(i=0;i<CFG.block.length;i++)if(inR(CFG.block[i],x,y))return false;return true}
 function stand(){if(P.sit){P.sit=null;if(P.back){P.x=P.back.x;P.y=P.back.y}}}
 function W(){return A.wh()}
@@ -429,7 +440,7 @@ function renderRoomCode(){
  if(copy.dataset.code!==(code||'')){copy.dataset.code=code||'';copy.textContent=code?'房號 '+code+'  ⧉ 複製':''}
 }
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤</button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
+ el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤</button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');roomControlsBar();
  try{$('teaVer').textContent='免登入試玩版 · '+(window.MZ_TEST_VER||'')}catch(e){}
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
@@ -647,7 +658,7 @@ function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A
  }else if(c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
  var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(sh==='run8'||sh==='run'||sh==='walk'&&A.heroRunSheet?.(c.k,dir)==='walk'?11:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
- if(!air&&inPond(x,y))wade(c,x,y,moving,k*fs)
+ if(!air&&inPond(x,y)&&s9Wet(x,y)!==false)wade(c,x,y,moving,k*fs)
  else dryFeet(c)
 }
 let pondNoise=null,pondSoundAt=-1
@@ -756,7 +767,7 @@ var DYN={glow:[[17,16,9],[31.5,16,9],[34.2,65.5,10],[65.8,65,10],[8,92,11],[97,8
    手機、iPad 預設是「自動」(q=1)，以前這樣就不播動態，老師 12-14 要動態背景 → 自動時照樣播(茶館畫面很輕；影片播不出來會自己退回靜態圖)。 */
 function liteOn(){try{return A.lite==='on'||(A.q|0)>=2}catch(e){return (A.q|0)>0}}
 function dynOk(){try{if(!night||window.__mzTeaNoDyn)return false;if(vidOk())return false;   /* 夜晚影片播得出來就用影片(裡面已經有螢火蟲、燈火)，不再疊程式畫的動態層 */if(liteOn())return false;var c=navigator.connection;if(c&&c.saveData)return false;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return false;return true}catch(e){return false}}
-function dynOff(){var d=$('teaDyn');if(d)d.remove()}
+function dynOff(){var d=$('teaDyn');if(d)d.remove();s9Off()}
 function dynSet(){dynOff();if(!dynOk())return;var h='',r=function(a,b){return a+Math.random()*(b-a)},j;
  DYN.glow.forEach(function(g){h+='<i class="tdG" style="left:'+g[0]+'%;top:'+g[1]+'%;width:'+g[2]+'%;margin:-'+g[2]/2+'% 0 0 -'+g[2]/2+'%;animation-duration:'+r(2.2,3.6).toFixed(2)+'s;animation-delay:-'+r(0,3).toFixed(2)+'s"></i>'});
  DYN.steam.forEach(function(s){for(j=0;j<3;j++)h+='<i class="tdS" style="left:'+(s[0]+r(-.5,.5)).toFixed(2)+'%;top:'+s[1]+'%;animation-duration:'+r(3.6,5).toFixed(2)+'s;animation-delay:-'+(j*1.5+r(0,.6)).toFixed(2)+'s"></i>'});
@@ -851,12 +862,12 @@ function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
  if(vx||vy){
   var moved=!!via
   if(!via){var n=Math.hypot(vx,vy);vx=vx/n*sp;vy=vy/n*sp*.67;var nx=P.x+vx,ny=P.y+vy;
-   if(canWalk(nx,ny)){P.x=nx;P.y=ny;moved=true}else if(canWalk(nx,P.y)){P.x=nx;moved=true}else if(canWalk(P.x,ny)){P.y=ny;moved=true}else{tgt=null;if(pend){var s2=pend;pend=null;if(Math.hypot(P.x-s2.x,P.y-s2.y)<9)act(s2)}}}
+   if(canWalk(nx,ny)&&!s9Block(nx,ny)){P.x=nx;P.y=ny;moved=true}else if(canWalk(nx,P.y)&&!s9Block(nx,P.y)){P.x=nx;moved=true}else if(canWalk(P.x,ny)&&!s9Block(P.x,ny)){P.y=ny;moved=true}else{tgt=null;if(pend){var s2=pend;pend=null;if(Math.hypot(P.x-s2.x,P.y-s2.y)<9)act(s2)}}}
    if(moved){P.mv=1;P.sit=null;P.a8=(Math.round(Math.atan2(vx,vy)/(Math.PI/4))+8)&7;if(Math.abs(vx)>Math.abs(vy)*1.2){P.dir=2;P.face=vx<0?-1:1}else P.dir=vy<0?1:0;trail.unshift({x:P.x,y:P.y,dir:P.dir,face:P.face});if(trail.length>80)trail.pop()}}
  if(wasDry&&inPond(P.x,P.y)&&HOP===0)jump()
  if(HOP>0)HOP=Math.max(0,HOP-dt);var fl=P.sit&&P.sit.floor;if(!zzEl||!zzEl.isConnected){zzEl=document.createElement('div');zzEl.id='teaZz';zzEl.textContent='休息中 💤';$('teaL').appendChild(zzEl)}zzEl.style.display=fl?'block':'none';if(fl){pin(zzEl,P.x,P.y);zzEl.style.zIndex=Math.round(P.y*10)+2}
  chars.forEach(function(c,i){if(i===0){c.hopT=HOP;c.hop=hopY(HOP);place(c,P.x,P.y,P.mv,P.sit&&!fl?0:P.dir,P.face,P.sit)}else{var t=trail[Math.min(trail.length-1,i*14)];if(t){var mv=P.mv&&(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.01);c.x=t.x;c.y=t.y;place(c,t.x,t.y,mv,t.dir,t.face,P.sit&&P.sit.floor?P.sit:null)}else place(c,P.x-i*2.4,P.y+.6,0,0,1,P.sit&&P.sit.floor?P.sit:null)}});
- netStep(dt);pondTick(false);
+ netStep(dt);pondTick(false);s9Tick();
  /* 靠近哪個互動點 */
  var best=null,bd=6.5;allSpots().forEach(function(s){var d=Math.hypot(P.x-s.x,(P.y-s.y)*1.3);if(d<bd){bd=d;best=s}});
  if(best!==near){near=best;[].forEach.call(stage.querySelectorAll('.teaT'),function(b){var on=near&&b.dataset.id===near.id;b.classList.toggle('on',!!on);b.classList.toggle('far',!on);if(b.dataset.id.indexOf('chair')===0)b.style.display=on&&!P.sit&&chOn()?'flex':'none'})}
