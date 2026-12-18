@@ -93,9 +93,15 @@ function spell(x,j,t,u,e,H,ok,N){
  let gain=Math.max(0,1-e),burst=Math.min(1,e*3)
  function obj(X,Y,k,rot=0,squash=1){x.save();x.translate(X,Y);x.rotate(rot);x.scale(k,k*squash);x.globalAlpha=.85*gain;drawProp(x,j,H,t,icon(j));x.restore()}
  function ball(X,Y,R,alpha=.45){x.save();x.globalAlpha=alpha*gain;x.beginPath();x.arc(X,Y,Math.abs(R),0,T);x.fill();x.stroke();x.beginPath();x.strokeStyle='#fff';x.arc(X,Y,Math.abs(R*.65),3.5,4.6);x.stroke();x.restore()}
+ function tentacle(i,ang,v,W){const c=cos(ang),s=sin(ang),D=110+((i*.37)%1)*170,bx=c*D,by=s*D,grow=Math.min(1,u*1.7)*(1-Math.min(1,e*1.6)),slam=Math.max(0,(u-.72)/.28),Lt=(88+((i*.53)%1)*45)*grow;if(Lt<2)return;const n=9,pts=[];
+  for(let k=0;k<=n;k++){const q=k/n,up=Lt*q*(1-slam*.85),fw=Lt*q*slam*.9+Math.sin(q*2.6+t*5+i)*12*q*(1-slam*.6);pts.push([bx+UP[0]*up+c*fw,by+UP[1]*up+s*fw])}
+  x.save();x.globalAlpha=.95*gain;x.lineCap='round';x.beginPath();x.ellipse(bx,by,22*grow+6*slam,9*grow+3*slam,0,0,T);x.fillStyle='rgba(20,60,90,.45)';x.fill();
+  for(let pass=0;pass<2;pass++)for(let k=0;k<n;k++){const w=(1-k/n)*18+3;x.strokeStyle=pass?H:'#0d2a44';x.lineWidth=pass?w:w+4;x.beginPath();x.moveTo(pts[k][0],pts[k][1]);x.lineTo(pts[k+1][0],pts[k+1][1]);x.stroke()}
+  x.fillStyle='#ffd9ef';for(let k=1;k<n-1;k+=2){const w=(1-k/n)*18+3;x.beginPath();x.arc(pts[k][0]-UP[1]*w*.25,pts[k][1]+UP[0]*w*.25,Math.max(1.5,w*.18),0,T);x.fill()}
+  if(slam>.6){x.strokeStyle='#e8fbff';x.lineWidth=2;x.globalAlpha=gain*(slam-.6)*2.5;const p=pts[n];x.beginPath();x.ellipse(p[0],p[1],18+30*slam,7+12*slam,0,0,T);x.stroke()}x.restore()}
  function line(...p){x.globalAlpha=.85*gain;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}
  for(let i=0;i<N;i++){
- let a=T*i/N,v=(t*.74+i*.618)%1,B=sin(a),A=cos(a),W=sin(t*6+i),F=(i+.5)/N-.5,R=116+320*v,L=520*u,ang=F*1.62,X=cos(ang)*330*u,Y=sin(ang)*330*u,K=.4+u*.6,Z=ok?1-burst:1+burst
+ let a=T*i/N,v=(t*.74+i*.618)%1,B=sin(a),A=cos(a),W=sin(t*6+i),F=(i+.5)/N-.5,R=116+320*v,L=520*u,ang=F*1.62,X=cos(ang)*330*u,Y=sin(ang)*330*u,K=.4+u*.6,Z=ok?1-burst:1+burst*.35
  switch(j){
  case 0:ball(260+68*A*W,52*B-90*burst,4+17*v);line(260,28,260+45*A*burst,28-115*burst*v);break
  case 1:if(!i)obj(260,45,1.7,W*.05);ball(260+F*125*v,5-190*v,5+27*v,.5*(1-v));break
@@ -105,7 +111,7 @@ function spell(x,j,t,u,e,H,ok,N){
  case 5:{let z=a+t*4,r=340*(1-v);ball(260+r*cos(z),r*sin(z)*.6,26*v);line(260+r*cos(z),r*sin(z)*.6,260+r*cos(z-.3),r*sin(z-.3)*.6);break}
  case 6:line(0,0,L*.45,F*66+W*9,L,F*95);obj(L*v,F*82,.65,1.57+W*.4);break
  case 7:obj(240+A*190*Z,B*120-65*u,1+u+W*.15);break
- case 8:if(i%2==0)obj(X*.74,Y*.74,1.9,ang+1.57+W*.4,2*u);break
+ case 8:if(i%2==0)tentacle(i,ang,v,W);break
  case 9:obj(260+cos(a+t)*175*Z,sin(a+t)*94*Z,.9,t*4);break
  case 10:ball(L*v,42*F,25*v);line(L*v,42*F,L*v-90*v,85*F);break
  case 11:if(!i)obj(155,-80,2,t);ball(155+280*v,220*v*v-80,42*v);break
@@ -122,7 +128,7 @@ function spell(x,j,t,u,e,H,ok,N){
  case 22:line(0,F*85,L*v,F*85+W*20,L,F*85);if(!i)obj(L,0,1.5);break
  case 23:ball(260,0,85*K*Z,.08);obj(260+A*320*(1-v),B*180*(1-v),.5,a);break
  case 24:obj(X*v,Y*v,.4+v,5*v+i);break
- case 25:obj(260+A*240*burst,B*180*burst,.4+burst,a);break
+ case 25:obj(260+A*(70+170*burst),B*(50+130*burst),.5+.4*u+.3*burst,a+t);break
  case 26:ball(260+F*130,140*v*v-115,17);break
  case 27:obj(500*F+240,110,.9,-u);ball(240+500*F*(1-v),110-245*sin(v*3),12);break
  case 28:if(i%3==0)obj(530*(i+1)/N,50-55*u,1.6,0,u);break
@@ -132,9 +138,9 @@ function spell(x,j,t,u,e,H,ok,N){
  case 32:obj(L-34*i,0,1.3,0,.8+.25*W);break
  case 33:obj(260+cos(a+t)*140*Z,sin(a+t)*90*Z,1.1,a+t);break
  case 34:obj(260+F*165,60-62*u,1,W*.2,2*u);break
- case 35:if(!i)obj(260,0,3*Z,burst*3);line(260,0,260+A*130*u,B*130*u);break
+ case 35:if(!i)obj(260,0,1.8*Z,burst*3);line(260,0,260+A*130*u,B*130*u);break
  case 36:obj(240+A*110,B*99,.9+W*.2);break
- case 37:if(!i)obj(260,0,5-3*u+burst,0,.75);break
+ case 37:if(!i)obj(260,0,2.6-1.2*u+.4*burst,0,.75);break
  case 38:obj(X*v,Y*v,.7+v,ang);break
  case 39:obj(260+cos(t+a)*170,sin(t+a)*120,.85,t);break
  case 40:line(0,40*B,L,40*B);if(!i)obj(L,0,1.45,t);break
@@ -142,13 +148,13 @@ function spell(x,j,t,u,e,H,ok,N){
  case 42:obj(L*v,28*W,1.1,W*.25);break
  case 43:if(!i)obj(100,-90*u,2);line(100,0,100+420*u,330*F);break
  case 44:obj(A*R,B*R,1.4,0,.4+v);break
- case 45:if(!i)obj(260,0,4*K*Z);ball(260+130*A,180-350*v,8);break
+ case 45:if(!i)obj(260,0,2.2*K*Z);ball(260+130*A,180-350*v,8);break
  case 46:obj(X*v,Y*v+34*W,.9,t*6);break
  case 47:obj(260+A*96*(1-u),B*90,1.5,a+t);break
  case 48:obj(X*.8,Y*.8,1.2,W*.2);break
  case 49:ball(260+F*540,W*110,60,.14);if(!i)obj(260,0,1.7);break
  case 50:obj(X,Y,1.4+W*.35,ang);break
- case 51:obj(420*u-40+32*W,360*F,2.4,0,1.3);break
+ case 51:obj(420*u-40+32*W,360*F,1.6,0,1.2);break
  }
  }
 }
@@ -166,15 +172,16 @@ function flowParts(x,j,t,u,e,H,sh,q,cnt){
  if(!q&&i%3==0){x.scale(.27,.27);x.stroke(icon(j))}x.restore()
  }
  x.restore()}
-function burstRing(x,j,e,H,sh,q){if(e>=1)return;const step=P[j][4],cx=sh=='圈'?260:sh=='環'||sh=='全'?0:220;
+function burstRing(x,j,e,H,sh,q){if(e>=1)return;const step=P[j][4],cx=sh=='圈'?260:sh=='環'?240:sh=='全'?0:220;
  x.save();x.translate(cx,0);x.globalCompositeOperation='lighter';x.strokeStyle=H;x.fillStyle=H;x.globalAlpha=(1-e)**2;x.lineWidth=7*(1-e);x.beginPath();x.arc(0,0,20+140*Math.sqrt(e),0,T);x.stroke()
  const n=[30,14,6][q];for(let i=0;i<n;i++){x.save();x.rotate(i*2.4+e*step*.18);let L=(65+i*37%175)*Math.sqrt(e);x.beginPath();x.moveTo(L*.4,0);x.lineTo(L,-4);x.lineTo(L,4);x.fill();if(!q){x.translate(L,0);x.scale(.25,.25);x.lineWidth=5;x.stroke(icon(j))}x.restore()}
  x.restore()}
 /* o：遊戲預警物件(要有 twj)；e>0 表示預警結束後的爆發階段(秒) */
+let UP=[0,-1];
 function draw(ctx,o,q,e,ok){
  const j=o.twj;if(!(j>=0&&j<52))return;q=Math.max(0,Math.min(2,q|0))
  const dur=o.dur||1,t=e>0?dur+e:Math.min(o.t||0,dur),u=Math.min(1,t/dur),sh=shName(o),H=e>0&&ok?'#72ffcf':'#'+P[j][0]
- ctx.save();ctx.shadowBlur=0;ctx.clip(clipPath(o),'evenodd');place(ctx,o)
+ ctx.save();ctx.shadowBlur=0;ctx.clip(clipPath(o),'evenodd');place(ctx,o);{const m=ctx.getTransform(),det=m.a*m.d-m.b*m.c||1;let ux=(m.d*0-m.c*(-1))/det,uy=(-m.b*0+m.a*(-1))/det;const L=Math.hypot(ux,uy)||1;UP=[ux/L,uy/L]}
  const pc=[40,18,0][q];if(pc)flowParts(ctx,j,t,u,e,H,sh,q,pc)
  spell(ctx,j,t,u,e,H,ok,[12,7,4][q])
  if(e>0)burstRing(ctx,j,e,H,sh,q)
