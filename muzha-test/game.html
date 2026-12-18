@@ -4529,6 +4529,9 @@ function drawWake2(){
  ctx.restore()
 }
 // 水面在角色的投影座標內繪製。剪裁和反光共用同一條波線，岸邊振幅收小。
+/* ★ T1218ag 當格每一列身體左右邊界(透明度>40)，給涉水光澤線量寬度用；每張圖每格只算一次 */
+const BSPAN=new WeakMap();
+function bodySpan(im,fr,row){if(!im||!im.naturalWidth)return null;let m=BSPAN.get(im);if(!m){m=new Map();BSPAN.set(im,m)}const key=fr+'|'+row;if(m.has(key))return m.get(key);let out=null;try{const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,fr*CELL,row*CELL,CELL,CELL,0,0,CELL,CELL);const d=g.getImageData(0,0,CELL,CELL).data;out=[];for(let y=0;y<CELL;y++){let l=CELL,r=-1;for(let x=0;x<CELL;x++)if(d[(y*CELL+x)*4+3]>40){if(x<l)l=x;r=x}out.push([l,r])}}catch(e){out=null}m.set(key,out);return out}
 function waterLine(x,y,r,phase,amp){
  const n=MZQ===0?14:8
  ctx.beginPath()
@@ -4538,12 +4541,13 @@ function waterLine(x,y,r,phase,amp){
   if(i)ctx.lineTo(x+u*r,y+h);else ctx.moveTo(x-r,y+h)
  }
 }
-function wadeFx(x,y,r=13,phase=MZ_RM?0:time*3+x,amp=1){
+/* ★ T1218ag 老師 12-19「淹入水中的光澤線變細，且要跟角色被淹沒的身體同寬」：thin=1 時線寬約減半(英雄用；寬度由呼叫端依當格輪廓算好) */
+function wadeFx(x,y,r=13,phase=MZ_RM?0:time*3+x,amp=1,thin=0){
  ctx.save()
  ctx.lineCap='round'
  waterLine(x,y,r,phase,amp)
- ctx.strokeStyle='rgba(94,209,236,.44)';ctx.lineWidth=2.6;ctx.stroke()
- ctx.strokeStyle='rgba(235,255,255,.95)';ctx.lineWidth=1.05;ctx.stroke()
+ ctx.strokeStyle='rgba(94,209,236,.44)';ctx.lineWidth=thin?1.3:2.6;ctx.stroke()
+ ctx.strokeStyle='rgba(235,255,255,.95)';ctx.lineWidth=thin?.55:1.05;ctx.stroke()
  if(mzDetails.water&&MZQ<2&&!MZ_RM){
   for(let i=-1;i<=1;i+=2){
    const a=phase*1.3+i*2
@@ -10704,7 +10708,8 @@ function drawPlayer0(depth=0){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.
    }
    body(i);ctx.restore()
   }
-  wadeFx(x,surface,rad,phase,amp)
+  let gx=x,gr=rad;try{const sp=bodySpan(im,fr,row);if(sp){const sy=Math.round((surface-(y-lift-DW*FT))/DW*CELL);let l=CELL,r=-1;for(let yy=sy-2;yy<=sy+2;yy++){const q=sp[Math.min(CELL-1,Math.max(0,yy))];if(q&&q[1]>=q[0]){l=Math.min(l,q[0]);r=Math.max(r,q[1])}}if(r>=l){const kk=DW/CELL;let a=(l-CELL/2)*kk,b=(r+1-CELL/2)*kk;if(flip){const t=-b;b=-a;a=t}gx=x+(a+b)/2;gr=Math.max(3,(b-a)/2)}}}catch(e){}
+  wadeFx(gx,surface,gr,phase,amp,1)   /* ★ T1218ag 光澤線寬＝水面那一列身體的實際寬度 */
  }
 
  try{chvFront(x,y-lift)}catch(err){}   /* ★ 12-10 詠唱：頭頂符文光環前半圈、填色頭亮光、屬性粒子(取代 12-09 氣流) */
