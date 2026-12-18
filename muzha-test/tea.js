@@ -624,7 +624,7 @@ function chA8(ch){return ch&&ch[3]!=null?(ch[3]&7):(ch&&ch[2]<0?7:1)}
 function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)return chA8(sit.chair);return face<0?7:1}
 // 坐姿以椅墊為基準，身高倍率只作用於角色本身。
 function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
- air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':moving?(A.heroRunSheet?.(c.k,dir)||'run'):'walk';
+ air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':'walk';   /* ★ T1218af 老師 12-18：茶館走路小人改成跟迷宮一樣(走路圖表、每秒 8 格；劍士用八方向走路圖)，不再用跑步圖 */
  if(c.k&&c.motionKey!==c.k){
   c.motionKey=c.k;c._sh=null;c.motion={};c.drawHeading=null;c.prevDrawX=x;c.prevDrawY=y;c.stepStart=null;
   for(const action of ['run','jump',...(A.hasEight?.(c.k)?['walk8','run8','jump8']:[])]){
@@ -657,7 +657,7 @@ function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A
   }
  }else if(c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
- var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(sh==='run8'||sh==='run'||sh==='walk'&&A.heroRunSheet?.(c.k,dir)==='walk'?11:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
+ var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
  if(!air&&inPond(x,y)&&s9Wet(x,y)!==false)wade(c,x,y,moving,k*fs)
  else dryFeet(c)
 }
