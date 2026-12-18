@@ -7,11 +7,11 @@
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
 <script src="../adv_quiz_db.js?v=T1216h"></script>
-<script src="../muzha-test/tea_books.js?v=T1218r"></script>
-<script src="../muzha-test/tea_library.js?v=T1218r"></script>
-<script src="../muzha-test/tea.js?v=T1218r"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218r"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218r"></script><script src="../muzha-test/mz_prefs.js?v=T1218r"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218r"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218r';
+<script src="../muzha-test/tea_books.js?v=T1218s"></script>
+<script src="../muzha-test/tea_library.js?v=T1218s"></script>
+<script src="../muzha-test/tea.js?v=T1218s"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218s"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218s"></script><script src="../muzha-test/mz_prefs.js?v=T1218s"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218s"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218s';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -1140,7 +1140,7 @@ html body #bGY{right:202px;bottom:238px}
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218r"></script>
+<script src="../muzha-test/pack-list.js?v=T1218s"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1198,13 +1198,13 @@ html body #bGY{right:202px;bottom:238px}
 <script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/realms.js?v=T1218r"></script>
-<script src="../muzha-test/realm_audio.js?v=T1218r"></script>
-<script src="../muzha-test/realm_weather.js?v=T1218r"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218r"></script>
-<script src="../muzha-test/maze_stars.js?v=T1218r"></script>
-<script src="../muzha-test/realm_history.js?v=T1218r"></script>
-<script src="../muzha-test/realm_mobs.js?v=T1218r"></script>
+<script src="../muzha-test/realms.js?v=T1218s"></script>
+<script src="../muzha-test/realm_audio.js?v=T1218s"></script>
+<script src="../muzha-test/realm_weather.js?v=T1218s"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218s"></script>
+<script src="../muzha-test/maze_stars.js?v=T1218s"></script>
+<script src="../muzha-test/realm_history.js?v=T1218s"></script>
+<script src="../muzha-test/realm_mobs.js?v=T1218s"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1216h"></script>
 <script src="../muzha-test/exam-review-1216.js?v=T1216e"></script>
 <script src="../skill_fx.js" defer></script>
@@ -6137,7 +6137,7 @@ function switchTo(i,forced){if(S0.team[i]?.st.bloomCharm){if(!forced)return toas
 /* ===== ★ 12-07 老師:重攻擊、防禦、魔法詠唱、復活詠唱 ===== */
 const CHG_T=2;   // 按住 2 秒＝蓄力完成
 function heavyLesson(){return S0?.tut?.st===1&&S0.tut.heavyStage&&!S0.tut.heavyHit}
-function atkDown(source='key'){if(S0&&!paused&&hero()?.alive&&window.RealmWeather?.tap(S0,hero()))return;if(!S0||paused||S0.chg||S0.chant||S0.guard||!hero().alive)return;if(S0.roll>0||ctrlLocked(hero())||hero().st.rest)return;if(!heavyLesson())doAttack();S0.chg={t:0,full:0,source}}
+function atkDown(source='key'){if(S0&&!folCtx()){S0.autoArm=1;S0.autoArmT=time}if(S0&&!paused&&hero()?.alive&&window.RealmWeather?.tap(S0,hero()))return;if(!S0||paused||S0.chg||S0.chant||S0.guard||!hero().alive)return;if(S0.roll>0||ctrlLocked(hero())||hero().st.rest)return;if(!heavyLesson())doAttack();S0.chg={t:0,full:0,source}}
 function atkUp(source='key'){const c=S0&&S0.chg;if(!c||c.source!==source)return;stopChargeVoice();S0.chg=null;if(readingQuestion())return;if(!paused&&c.full&&!(S0.sweat>0)&&staUse(hero(),20)){
   heavyAtk()
   if(heavyLesson())toast('再靠近史萊姆，對準牠再放開！',1300)
@@ -6686,9 +6686,9 @@ function doJump(){const h=hero();if(S0.air>0&&!(S0.fly>0)){tryFly(h);return}if(S
 function fileSfx(src,vol){if(!sndOn)return;advBuf(encodeURI(src)).then(b=>{if(!b||!sndOn)return;const a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start()})}
 // 只有神射手的示範會停格。保留遊戲原有的翻滾、無敵判定和音效。
 function waitRoll(){return S0?.tut?.evade==='wait'}
-/* ★ T1218o 自動連續普攻：攻擊範圍內有敵人就自己普攻(照原本的攻速)。教學關、知識戰(要自己挑答案)、讀題、舉盾、詠唱、蓄力、翻滾、坐下、手動瞄準時不自動；按攻擊鍵蓄力重擊照舊。設定「戰鬥→自動連續普攻」可關。 */
+/* ★ T1218o 自動連續普攻(T1218s 起要先按一下攻擊才開始)：攻擊範圍內有敵人就自己普攻(照原本的攻速)。教學關、知識戰(要自己挑答案)、讀題、舉盾、詠唱、蓄力、翻滾、坐下、手動瞄準時不自動；按攻擊鍵蓄力重擊照舊。設定「戰鬥→自動連續普攻」可關。 */
 function autoAtkTick(h){if(!S0||paused||S0.tut||!h||!h.alive||S0.atkT>0||S0.chg||S0.chant||S0.guard||S0.roll>0||S0.sit||S0.dead||S0.won)return;if(S0.bt?.kb&&!S0.bt.kb.done)return;if(ctrlLocked(h)||h.st.rest||readingQuestion())return;
- const r=h.d.melee?(assist?260:200):reachOf(h)*(assist?1.35:1);const t=nearest(r);if(!t||t.hp<=0||t.friendly||t.secretX)return;doAttack()}
+ const r=h.d.melee?(assist?260:200):reachOf(h)*(assist?1.35:1);const t=nearest(r);const ok=S0.autoArm&&t&&t.hp>0&&!t.friendly&&!t.secretX&&roomOf(t.x,t.y)===roomOf(S0.x,S0.y);if(!ok){if(S0.autoArm&&time-S0.autoArmT>4)S0.autoArm=0;return}S0.autoArmT=time;doAttack()}   /* ★ T1218s 老師 12-18「一進迷宮就會自己自動普攻停不下來，即使甚麼都沒按」——改成：自己先按一下攻擊才開始自動連續普攻；只打同一區(不隔牆打隔壁區)的敵人；身邊 4 秒沒有可打的敵人就停，下次要再按一下攻擊才會開始 */
 function readingQuestion(){
  const k=S0?.bt?.kb
  return !!(k&&!k.done&&k.rd>0&&!INB())
@@ -11470,8 +11470,10 @@ function tutSay(title,hk,html,after){const pic=hk?heroPic(hk):'';showModal('<h2>
 function tutRescTick(dt){const tt=S0.tut,b=S0.boss;if(tt.rescOk)return;const wi=S0.team.findIndex(t=>t.k==='wood');if(wi<0){tt.rescOk=1;return}const w=S0.team[wi];
  tt.solo=1;S0.iv=Math.max(S0.iv,.4);if(b&&b.hp>0){b.st.stun={t:.6,max:.6};b.atkCd=Math.max(b.atkCd||0,1);if(b.state==='wind'){b.state='idle';b.castN=null}}
  tt.rescT=(tt.rescT||0)+dt;
- if(!tt.rescDn){if(tt.rescT<1.5||INB())return;if(wi===S0.ai){const nx=S0.team.findIndex((t,i)=>i!==wi&&t.alive);if(nx<0){tt.rescOk=1;tt.solo=0;return}switchTo(nx,1)}if(!w.ps)return;
-  w.hp=0;w.alive=0;w.st={};w._down=1;tt.rescDn=1;fx({k:'ring',x:w.ps.x,y:w.ps.y-30,r:80,c:'#ff8a8a'});addTxt(w.ps.x,w.ps.y-90,'木靈使倒下了！','#ffb0b0',1);try{buildTeamHud()}catch(e){}
+ if(!tt.rescDn){if(!w.ps)return;if(wi===S0.ai){const nx=S0.team.findIndex((t,i)=>i!==wi&&t.alive);if(nx<0){tt.rescOk=1;tt.solo=0;return}switchTo(nx,1)}if(!w.ps)return;
+  w.hp=0;w.alive=0;w.st={};w._down=1;tt.rescDn=1;fx({k:'ring',x:w.ps.x,y:w.ps.y-30,r:80,c:'#ff8a8a'});addTxt(w.ps.x,w.ps.y-118,'「哇～我最怕貓了！」','#ffffff',1);addTxt(w.ps.x,w.ps.y-90,'木靈使倒下了！','#ffb0b0',1);try{buildTeamHud()}catch(e){}   /* ★ T1218s 老師 12-18「九尾貓跳出來、訊息出現木靈使倒下的時候，木靈使要立刻倒下 HP=0 並說一句『哇～我最怕貓了！』」——原本等 1.5 秒、又要等其他視窗關掉才倒下，跟上方訊息對不起來；改成 BOSS 一出現(這一步一開始)就倒下，說明視窗才等其他視窗關掉再跳 */
+ }
+ if(tt.rescDn&&!tt.rescSaid&&!w.alive){if(tt.rescT<.6||INB())return;tt.rescSaid=1;
   tutSay(TUTS[T_RESC][0],'wood','糟糕，九尾空貓怪把<b>木靈使</b>打倒了！別擔心，我先把 BOSS 定住。<br>隊友倒下時，走到他<b>旁邊</b>按<b>互動</b>（鍵盤 <b>F</b>／右下角的<b>救援鈕</b>），<b>站著 5 秒</b>就能救起來。<br>移動、出手或被打到都會中斷，要從頭再來；一次只能有一個人救援。');return}
  if(w.alive){tt.rescOk=1;tt.solo=0;tutSay('🚑 救起來了！','wood','謝謝你救我！<br>用<b>緊急救援</b>救起來的人只有 <b>10% 的血</b>，而且會<b>虛弱 30 秒</b>：攻擊、防禦、速度、治療都變成七成。<br>如果是用<b>技能</b>或<b>道具</b>復活，就<b>不會虛弱</b>喔！')}}
 /* 教學木柵：依序完成戰鬥、石碑、機關、知識戰與配點。地板機關會打開全圖木柵，所以每格都重設 */
@@ -11561,7 +11563,7 @@ function tutPtrUpd(){const tt=S0&&S0.tut;let r=null,lab='';
  ar.style.left=(cx-22)+'px';ar.style.top=(dn?r.t+r.h+pad+4:r.t-pad-56)+'px';
  lb.style.left=Math.max(70,Math.min(VW-70,cx))+'px';lb.style.top=(dn?r.t+r.h+pad+60:r.t-pad-86)+'px'}
 /* 複習教學關(種種子畫面「② 選樹種」那一列的「🎓 教學關」)：不吃種子、不發獎勵，隨時可以從暫停選單離開 */
-function tutAsk(){showModal('<h2>🎓 教學關・複習</h2><div class="npc"><img src="../muzha-test/img/angel_joy_m.webp" alt=""><div class="say">用教學小隊（劍士、神射手、火法師、木靈使）再練習一次：近戰和防禦、遠程瞄準和翻滾、詠唱魔法和治療、極限爆發、知識戰、升級配點，最後打九尾空貓怪。<br><b>不會用掉種子，也沒有獎勵</b>；想離開隨時按 ⏸ 暫停。</div></div><div class="row"><button class="mb" id="tB">↩ 返回</button><button class="mb pri" id="tGo">▶ 從頭開始（共 '+LESSONS.length+' 步）</button></div><p class="tgQ">或只練其中一段：</p><div class="tSegs">'+TSEG.map(a=>'<button class="mb tSeg" data-s="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>',false);$('tB').onclick=title;$('tGo').onclick=()=>tutStart();$('mbox').querySelectorAll('.tSeg').forEach(b=>b.onclick=()=>tutStart(+b.dataset.s))}
+function tutAsk(){showModal('<h2>🎓 教學關・複習</h2><div class="npc"><img src="../muzha-test/img/angel_joy_m.webp" alt=""><div class="say">用教學小隊（劍士、神射手、火法師、木靈使）再練習一次：近戰和防禦、遠程瞄準和翻滾、詠唱魔法和治療、極限爆發、知識戰、升級配點，最後打九尾空貓怪。<br><b>不會用掉種子，也沒有獎勵</b>；想離開隨時按 ⏸ 暫停。</div></div><div class="row"><button class="mb" id="tB">↩ 返回</button><button class="mb pri" id="tGo">▶ 從頭開始（共 '+LESSONS.length+' 步）</button></div><p class="tgQ">或只練其中一段：</p><div class="tSegs">'+TSEG.map(a=>'<button class="mb tSeg" data-s="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>',false);$('tB').onclick=title;$('tGo').onclick=()=>{closeModal();tutStart()};$('mbox').querySelectorAll('.tSeg').forEach(b=>b.onclick=()=>{closeModal();tutStart(+b.dataset.s)})}   /* ★ T1218s 老師 12-18「教學關複習按了其中一段沒反應」——根因：教學其實已經跳到那一段開始了，但這個複習視窗沒關，蓋在畫面上看起來像沒反應；先關視窗再開始 */
 function tutMimic(x,y){const e=mkMimic(x,y,'');e.mimT=1;e.mh=e.hp=12;toast('🎁 草叢後面跳出小寶箱怪！牠會閃、會逃，每下只扣 1，每打掉 30% 生命會求饒！',3400);return e}
 function tutMimPrize(e){S0.tut.mim=1;toast('打倒寶箱怪！每次答對多掉 1 件道具。',2400)}
 /* 光球(以下是最早的教學關版本說明，數字已依 12-14 晚新規格改，見下方)：BOSS 戰每 5 秒冒一顆(最多 2 顆、12 秒後消失)；上場的英雄碰到＝光之一擊，扣 BOSS 最大血量 12%

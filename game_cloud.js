@@ -31739,6 +31739,15 @@
       for(let _attempt = 0; _attempt < _maxAttempts; _attempt++){
         if(!session || session !== WB.syncSession || authority !== session.authority || WB.isHost) return false;
         try{
+          // ★ v5.848.0 即時資料庫通的話行動走 wbLive/{房號}/q;寫失敗就落到下面原本的 Firestore 行動佇列
+          // 只有在「房主確實在用即時資料庫送戰場」(收到的最新戰場來自即時資料庫)時才走這條,房主若已退回 Firestore,行動也跟著走 Firestore
+          const _rtB = WB._wbRtBattle, _fsV = Number(WB._wbFsRaw?.battle?.version) || 0;
+          if(_wbRtOk() && _rtB && (Number(_rtB.version) || 0) >= _fsV){
+            try{
+              await _wbRtMod.set(_wbRtMod.ref(_wbRtDb, 'wbLive/' + WB.roomId + '/q/' + _aid), { u: window._gUserId, s: WB.mySlot, a: JSON.stringify(_wbDeepCleanUndefined(action)), t: Date.now() });
+              return true;
+            }catch(_eRtA){ console.warn('[WB-RT] 行動寫入即時資料庫失敗,改走 Firestore', _eRtA && _eRtA.message); WB._wbRtBad = true; }
+          }
           await updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), {
             ['actionQ.' + _aid]: {
               aid: _aid,
@@ -31809,6 +31818,101 @@
       return null;
     }
 
+    /* ══ ★ v5.848.0(2026-12-18・老師「龍王戰只把戰鬥中的即時畫面同步」改用即時資料庫)══
+       戰鬥中房主每次出手都把整份戰場寫進 Firestore 房間文件,四個人各讀一次 ⇒ 一場仗幾百次讀寫。
+       改成:戰場畫面與隊友行動走「即時資料庫」wbLive/{房號}/b(戰場,壓縮)、wbLive/{房號}/q/{編號}(行動);
+       Firestore 只留「每 15 秒一份備份」＋開房/選角/準備/聊天/答題/結束/獎勵(全部照舊)。
+       保險:①即時資料庫連不上(規則沒發布、網路擋)⇒ 房主照舊每次寫 Firestore;
+             ②有隊友連不上即時資料庫(他的行動從 Firestore 送來)⇒ 之後 60 秒房主每次也寫 Firestore,那位隊友照舊收得到;
+             ③Firestore 的備份版本若比即時資料庫舊,一律用新的,不會倒退。 */
+    const _WBRT_URL = 'https://lxpsgame-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const _WBRT_FS_CK_MS = 15000, _WBRT_FS_PEER_MS = 60000;
+    let _wbRtMod = null, _wbRtDb = null, _wbRtP = null;
+    function _wbRtInit(){
+      if(_wbRtP) return _wbRtP;
+      _wbRtP = import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js').then(function(m){
+        _wbRtMod = m; _wbRtDb = m.getDatabase(_fbApp, _WBRT_URL); return true;
+      }).catch(function(e){ console.warn('[WB-RT] 即時資料庫模組載入失敗,龍王戰改用原本做法', e && e.message); _wbRtP = null; return false; });
+      return _wbRtP;
+    }
+    async function _wbRtPack(obj){
+      const s = JSON.stringify(obj);
+      try{
+        if(typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'){
+          const buf = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+          const u8 = new Uint8Array(buf); let bin = '';
+          for(let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+          return 'g:' + btoa(bin);
+        }
+      }catch(_eZ){}
+      return 'j:' + s;
+    }
+    async function _wbRtUnpack(str){
+      if(typeof str !== 'string' || str.length < 3) return null;
+      if(str.charAt(0) === 'j') return JSON.parse(str.slice(2));
+      if(str.charAt(0) !== 'g' || typeof DecompressionStream !== 'function') return null;
+      const bin = atob(str.slice(2)), u8 = new Uint8Array(bin.length);
+      for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const txt = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      return JSON.parse(txt);
+    }
+    function _wbRtOk(){ return !!(_wbRtDb && WB._wbRtLive && WB._wbRtLive.room === WB.roomId && WB._wbRtLive.ok && !WB._wbRtBad); }
+    // 戰鬥中才連即時資料庫;收到的戰場/行動併進 Firestore 房間資料後,走原本同一支 onRoom(全部既有判斷照用)
+    function _wbRtSubscribe(roomId, session, onRoom){
+      if(WB._wbRtLive && WB._wbRtLive.room === roomId) return;
+      _wbRtUnsubscribe();
+      const L = WB._wbRtLive = { room: roomId, session: session, ok: false, offs: [] };
+      _wbRtInit().then(function(ok){
+        if(!ok || WB._wbRtLive !== L || session !== WB.syncSession) return;
+        const M = _wbRtMod;
+        try{ M.goOnline(_wbRtDb); }catch(_){}
+        const kick = function(){
+          if(WB._wbRtLive !== L || session !== WB.syncSession || !WB._wbFsRaw) return;
+          try{ onRoom({ exists: function(){ return true; }, data: function(){ return WB._wbFsRaw; }, metadata: { fromCache: false }, _rt: true }); }catch(_eK){ console.warn('[WB-RT] 併入例外', _eK); }
+        };
+        let seq = 0;
+        const bRef = M.ref(_wbRtDb, 'wbLive/' + roomId + '/b'), qRef = M.ref(_wbRtDb, 'wbLive/' + roomId + '/q');
+        L.offs.push(M.onValue(bRef, function(s){
+          L.ok = true;
+          const v = s.val(); if(!v) return;
+          const my = ++seq;
+          _wbRtUnpack(v).then(function(b){
+            if(my !== seq || !b || WB._wbRtLive !== L) return;
+            if(WB._wbRtBattle && (Number(WB._wbRtBattle.version) || 0) >= (Number(b.version) || 0)) return;
+            WB._wbRtBattle = b; kick();
+          }).catch(function(e){ console.warn('[WB-RT] 戰場解讀失敗', e && e.message); L.ok = false; });
+        }, function(e){ console.warn('[WB-RT] 收戰場失敗,改用原本做法', e && e.message); L.ok = false; }));
+        L.offs.push(M.onValue(qRef, function(s){
+          L.ok = true;
+          const v = s.val() || {}, q = {};
+          Object.keys(v).forEach(function(k){ try{ const it = v[k]; const a = (typeof it.a === 'string') ? JSON.parse(it.a) : null; if(a) q[k] = { aid: k, actorUid: it.u, actorSlot: it.s, action: a, ts: it.t }; }catch(_){} });
+          WB._wbRtQ = q; kick();
+        }, function(e){ console.warn('[WB-RT] 收行動失敗', e && e.message); L.ok = false; }));
+      });
+    }
+    function _wbRtUnsubscribe(){
+      const L = WB._wbRtLive; WB._wbRtLive = null; WB._wbRtBattle = null; WB._wbRtQ = null; WB._wbFsRaw = null; WB._wbRtBad = false;
+      if(L && L.offs) L.offs.forEach(function(f){ try{ f(); }catch(_){} });
+      if(L && _wbRtDb){ try{ _wbRtMod.goOffline(_wbRtDb); }catch(_){} }
+    }
+    // Firestore 快照進來時:戰場用比較新的那份;行動佇列把即時資料庫那邊的一起放進來(各自記得從哪裡來,清除時清對地方)
+    function _wbRtMerge(data){
+      if(!WB._wbRtLive || WB._wbRtLive.room !== WB.roomId) return data;
+      let out = data;
+      const rb = WB._wbRtBattle;
+      if(rb && (!data.battle || (Number(data.battle.version) || 0) < (Number(rb.version) || 0))) out = Object.assign({}, out, { battle: rb });
+      if(data.actionQ && typeof data.actionQ === 'object' && Object.keys(data.actionQ).some(function(k){ return !(WB._wbPaDone && WB._wbPaDone[k]); })) WB._wbFsPeerAt = Date.now();
+      const rq = WB._wbRtQ;
+      if(rq && Object.keys(rq).length) out = Object.assign({}, out, { actionQ: Object.assign({}, data.actionQ || {}, rq) });
+      return out;
+    }
+    function _wbRtClearQ(key){
+      if(!key || !WB._wbRtQ || !WB._wbRtQ[key] || !_wbRtDb) return false;
+      try{ _wbRtMod.remove(_wbRtMod.ref(_wbRtDb, 'wbLive/' + WB.roomId + '/q/' + key)).catch(function(){}); }catch(_){}
+      return true;
+    }
+    window._wbRtStat = function(){ return { live: !!WB._wbRtLive, ok: _wbRtOk(), bad: !!WB._wbRtBad, rtPush: WB._wbRtPushN || 0, rtBytes: WB._wbRtBytes || 0, fsPush: WB._wbFsPushN || 0, fsPeerAgo: WB._wbFsPeerAt ? Date.now() - WB._wbFsPeerAt : null }; };
+
     async function hostPushBattleState(newState){
       if(!WB.isHost || !WB.roomId) return false;
       const session = WB.syncSession;
@@ -31823,7 +31927,9 @@
         newState = { ...newState, _syncReason: 'quiz-show', _wbQuizPayload: session.quiz };
       }
       try{
-        const existing = WB.lastSeenSnap?.battle?.log || [];
+        // ★ v5.848.0 即時資料庫的回音要先解壓才回到 lastSeenSnap;房主連發時改用自己上一次送出的戰報,不會掉幾行
+        const _hl = WB._wbHostLastLog, _lsv = Number(WB.lastSeenSnap?.battle?.version) || 0;
+        const existing = (_hl && _hl.room === WB.roomId && _hl.v >= _lsv) ? _hl.log : (WB.lastSeenSnap?.battle?.log || []);
         const newLog = existing.concat(newState.logEntries || []).slice(-60);
         let battle;
         if(newState.fullWireG){
@@ -31898,7 +32004,26 @@
           try{
             if(session !== WB.syncSession || !WB.isHost || authority !== session.authority ||
                version !== session.version) return false;
-            await updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), _cleanPayload);
+            // ★ v5.848.0 戰場先走即時資料庫;Firestore 只在「結束/每 15 秒備份/即時資料庫不通/有隊友沒連上即時資料庫」時才寫
+            const _now = Date.now();
+            let _fsNeed = !!newState.ended || !_wbRtOk() || (_now - (WB._wbFsCkAt || 0)) >= _WBRT_FS_CK_MS || (_now - (WB._wbFsPeerAt || 0)) < _WBRT_FS_PEER_MS;
+            if(_wbRtOk() && !newState.ended){
+              try{
+                const _pk = await _wbRtPack(_cleanPayload.battle);
+                if(session !== WB.syncSession || version !== session.version) return false;
+                await _wbRtMod.set(_wbRtMod.ref(_wbRtDb, 'wbLive/' + WB.roomId + '/b'), _pk);
+                WB._wbRtPushN = (WB._wbRtPushN || 0) + 1; WB._wbRtBytes = (WB._wbRtBytes || 0) + _pk.length;
+                WB._wbHostLastLog = { room: WB.roomId, v: version, log: _cleanPayload.battle.log || [] };
+              }catch(_eRt){
+                console.warn('[WB-RT] 戰場寫入即時資料庫失敗,這場改回 Firestore', _eRt && _eRt.message);
+                WB._wbRtBad = true; _fsNeed = true;
+              }
+            }
+            if(_fsNeed){
+              await updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), _cleanPayload);
+              WB._wbFsCkAt = Date.now(); WB._wbFsPushN = (WB._wbFsPushN || 0) + 1;
+              if(newState.ended && _wbRtDb && WB.roomId){ try{ _wbRtMod.remove(_wbRtMod.ref(_wbRtDb, 'wbLive/' + WB.roomId)).catch(function(){}); }catch(_){} }
+            }
             if(_i > 0){
               console.info('[WBNet] hostPushBattleState 第 ' + (_i+1) + ' 次重試成功 reason=' + (newState._syncReason || 'unknown'));
             }
@@ -32113,8 +32238,11 @@
           _emit('onRoomClosed', { reason: 'doc_deleted' });
           return;
         }
-        const data = sn.data();
+        // ★ v5.848.0 Firestore 原始資料留一份給即時資料庫併入用;戰場/行動佇列併入即時資料庫那邊比較新的
+        if(!sn._rt) WB._wbFsRaw = sn.data();
+        const data = _wbRtMerge(WB._wbFsRaw || sn.data());
         if(!sn.metadata?.fromCache) session.retries = 0;
+        if(data.meta && data.meta.status === 'fighting') _wbRtSubscribe(roomId, session, onRoom);
         const prev = WB.lastSeenSnap;
         WB.lastSeenSnap = data;
         const meIdx = (data.players || []).findIndex(p => p.uid === window._gUserId);
@@ -32228,6 +32356,7 @@
               if(_paKey){
                 WB._wbPaDone[_paKey] = Date.now();
                 delete WB._wbPaSeen[_paKey];
+                if(_wbRtClearQ(_paKey)) return;   /* ★ v5.848.0 即時資料庫送來的行動,清即時資料庫那一格 */
                 updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), { ['actionQ.' + _paKey]: deleteField() })
                   .catch(function(e){ console.warn('[WBNet] 清除行動佇列失敗', e && e.message); });
               }else{
@@ -32243,6 +32372,7 @@
           };
           if(_paKey && WB._wbPaDone[_paKey]){
             // 已執行過、刪除還在路上 ⇒ 再補刪一次就好,不重複執行
+            if(_wbRtClearQ(_paKey)) return;   /* ★ v5.848.0 */
             try{ updateDoc(doc(_fbDb, 'worldBossRooms', WB.roomId), { ['actionQ.' + _paKey]: deleteField() }).catch(function(){}); }catch(_){}
             return;
           }
@@ -32414,6 +32544,8 @@
       WB.syncSession = null;
       window._wbResetSyncWait?.();
       if(WB.roomUnsub){ try{ WB.roomUnsub(); }catch(_){} WB.roomUnsub = null; }
+      try{ _wbRtUnsubscribe(); }catch(_){}   /* ★ v5.848.0 離房/結束一併斷開即時資料庫 */
+      WB._wbHostLastLog = null; WB._wbFsCkAt = 0; WB._wbFsPeerAt = 0;
       WB.lastSeenSnap = null;
       // ★ v5.347.0 換房/離房時清空行動佇列的已處理紀錄
       WB._wbPaDone = {}; WB._wbPaSeen = {};

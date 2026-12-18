@@ -89,7 +89,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
    ai.disabled=!g('sFollow')
    ai.textContent=ai.disabled?'跟班 AI（請先開啟隊友自動戰鬥）':'跟班 AI · '+host.aiNames[g('sAuto')]
    btn('sAssist').innerHTML+='<small>敵人出招較慢、減傷 40%、瞄準更遠</small>'
-   if(btn('autoAtk'))btn('autoAtk').innerHTML+='<small>攻擊範圍內有敵人就自動普攻；知識戰、教學關不會自動</small>'
+   if(btn('autoAtk'))btn('autoAtk').innerHTML+='<small>先按一下攻擊，之後同一區有敵人就自動連續普攻；沒敵人 4 秒後停；知識戰、教學關不會自動</small>'
   }
   for(const k of ['voiceOff','fxOff'])btn(k).setAttribute('aria-pressed',String(!g(k)))
   var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=typeof host.note==='function'?host.note():host.note||'';

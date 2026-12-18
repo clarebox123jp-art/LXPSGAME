@@ -2,9 +2,12 @@
 window.openTeaLibrary=function(modal,close){
  const $=id=>document.getElementById(id)
  const books=[['台灣環島','TAIWAN'],['古埃及','EGYPT']]
+ /* ★ T1218s 老師 12-18「PC 版書櫃內頁面點不到返回的按鈕」——根因：電腦版視窗整體放大(#mbox 的 zoom 1.25)，
+    書櫃用畫面高度算的尺寸又被放大一次，整個書櫃比畫面高，上緣的「返回」被推出畫面外。書櫃視窗不吃這個放大(字級本來就跟畫面大小走)，
+    書櫃寬度也改成同時受畫面高度限制，三種裝置都整張放得下 */
  const css=`<style>
- #mbox.teaLibrary{padding:0!important;width:min(96vw,137vh,1360px)!important;max-width:97vw!important;max-height:96vh!important;max-height:calc(100dvh - 16px)!important;margin:auto!important;overflow:hidden!important;background:#321606!important;border:2px solid #eab264;color:#ffedbb;border-radius:16px;box-sizing:border-box;font-size:clamp(16px,2.3vmin,30px)}
- .teaLibrary .shelf{position:relative;aspect-ratio:3/2;background:center/100% 100% url("../muzha-test/img/tea_library.webp")}
+ #mbox.teaLibrary{zoom:1!important;padding:0!important;width:min(96vw,137vh,1360px)!important;max-width:97vw!important;max-height:96vh!important;max-height:calc(100dvh - 16px)!important;margin:auto!important;overflow:hidden!important;background:#321606!important;border:2px solid #eab264;color:#ffedbb;border-radius:16px;box-sizing:border-box;font-size:clamp(16px,2.3vmin,30px)}
+ .teaLibrary .shelf{position:relative;aspect-ratio:3/2;width:min(100%,calc((100dvh - 28px)*1.5));margin:0 auto;background:center/100% 100% url("../muzha-test/img/tea_library.webp")}
  .teaLibrary button,.teaLibrary select,.teaLibrary input{font:inherit;min-width:0;line-height:1.35;padding:.28em .55em;color:#fff1be;background:#44240f;border:1px solid #ffc865;border-radius:.5em;cursor:pointer;min-height:36px}
  .teaLibrary button:is(:focus-visible,:hover){outline:3px solid #fff2ab;filter:brightness(1.28)}
  .teaLibrary .spine{position:absolute;top:14.8%;height:25.8%;min-height:0;padding:0;background:#ffdb5411;border:2px solid #ffed8b;border-radius:9%;box-shadow:0 0 .6em #ffbd19,inset 0 0 1em #ffd529;line-height:1.12;font-size:clamp(11px,min(2.22vw,3.15vh),31px);font-weight:900;color:#fffadb;text-shadow:0 2px 3px #320e00,0 0 .35em #ffda38}
@@ -27,7 +30,7 @@ window.openTeaLibrary=function(modal,close){
  }
  function shelf(){
    const edges=[6.35,17.8,28.95]
-   draw('<div class="shelf"><button id="libShelfBack" style="position:absolute;left:1.6%;top:2.4%;z-index:2;font-weight:900">‹ 返回</button>'+books.map(([title,key],i)=>window.TeaBooks?.[key]?'<button data-volume="'+i+'" class="spine" style="left:'+edges[i]+'%;width:'+(edges[i+1]-edges[i])+'%"><span>'+title+'</span></button>':'').join('')+'<div class="libHead"><strong>百科全書 · 茶農阿伯的旅行筆記</strong></div></div>')
+   draw('<div class="shelf"><button id="libShelfBack" style="position:absolute;left:1.6%;top:2.4%;z-index:5;font-weight:900;min-height:44px;min-width:88px">‹ 返回</button>'+books.map(([title,key],i)=>window.TeaBooks?.[key]?'<button data-volume="'+i+'" class="spine" style="left:'+edges[i]+'%;width:'+(edges[i+1]-edges[i])+'%"><span>'+title+'</span></button>':'').join('')+'<div class="libHead"><strong>百科全書 · 茶農阿伯的旅行筆記</strong></div></div>')
    $('libShelfBack').onclick=close   /* ★ T1218m 老師 12-18：書架頁左上角「返回」關掉書架 */
    $('mbox').querySelectorAll('[data-volume]').forEach(btn=>btn.onclick=()=>read(+btn.dataset.volume))
  }
