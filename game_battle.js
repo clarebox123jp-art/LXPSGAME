@@ -16923,6 +16923,8 @@ function renderCard(h){
         //   排列順序:玄武白虎(最大、最靠近攻特速)→ 青龍 → 朱雀(離臉最近)
         //   採 column-reverse 排版,讓「新召喚」自動排到底部,視覺上更直覺
         let _summonsHtml = '';
+        // ★ v5.850.0 老師 12-18「召喚物重新生圖，角色卡片下方狀態處放召喚物圖片」：血條標籤前面換成 Codex 畫的召喚物小圖(img/summons/sum_<id>_field.webp)
+        const _sumIc = (id, sz) => `<img src="img/summons/sum_${id}_field.webp?v=1218" alt="" draggable="false" style="width:${sz||17}px;height:${sz||17}px;object-fit:contain;vertical-align:middle;margin:-4px 1px -2px -3px;filter:drop-shadow(0 0 1px #000);pointer-events:none">`;
         // 操偶師
         if(h.name === '操偶師'){
           const _pmax = h._puppetHpMax || Math.floor(h.hp * 1.5);
@@ -16946,7 +16948,7 @@ function renderCard(h){
           const _mmax = h._moonHpMax || 1;
           const _mcur = h._moonActive ? Math.max(0, h._moonHp || 0) : 0;
           const _mPct = _mmax > 0 ? Math.max(0, _mcur / _mmax) * 100 : 0;
-          const _mLabel = h._moonActive ? '🌙 衛月' : ('🌙💥 ' + (h._moonRespawnIn||0) + '回合後升起');
+          const _mLabel = h._moonActive ? (_sumIc('moon_guard') + '衛月') : ('🌙💥 ' + (h._moonRespawnIn||0) + '回合後升起');
           const _mFill = h._moonActive ? 'linear-gradient(90deg,#e8ecff,#9aa4ff)' : '#555';
           _summonsHtml += `<div class="card-hp-wrap2 moon-guard-hp-bar" style="margin-bottom:2px;height:14px;border:1.5px solid #b8c0ff;background:rgba(40,40,80,0.5);position:relative;border-radius:7px;overflow:hidden;">
             <div style="width:${_mPct}%;height:100%;background:${_mFill};transition:width 0.3s;"></div>
@@ -16960,7 +16962,7 @@ function renderCard(h){
           const _dcurU = Math.max(0, h._dragonHp || 0);
           const _dPctU = _dmaxU > 0 ? Math.max(0, _dcurU/_dmaxU)*100 : 0;
           const _isSupU = !!h._dragonSupreme;
-          const _dLabelU = _isSupU ? '🐉👑 至尊天青龍' : '🐉 天青龍';
+          const _dLabelU = _isSupU ? (_sumIc('supreme_sky_dragon') + '至尊天青龍') : (_sumIc('sky_dragon') + '天青龍');
           const _dFillU = _isSupU ? 'linear-gradient(90deg,#7df9ff,#00bcd4)' : 'linear-gradient(90deg,#a0ecef,#3fb0c8)';
           const _dBorderU = _isSupU ? '2px solid #00d4ff' : '1.5px solid #5fd0e0';
           _summonsHtml += `<div class="card-hp-wrap2" style="margin-bottom:2px;height:14px;border:${_dBorderU};background:rgba(40,70,80,0.45);position:relative;border-radius:7px;overflow:hidden;${_isSupU?'box-shadow:0 0 8px rgba(0,212,255,0.5);':''}">
@@ -16976,10 +16978,10 @@ function renderCard(h){
             const _spMaxC = _sp.hpMax || 1;
             const _spPctC = _spMaxC > 0 ? Math.max(0, (_sp.hp||0)/_spMaxC)*100 : 0;
             const _spCfg  = _sp.el==='fire'
-              ? {emo:'🔥 火精靈', fill:'linear-gradient(90deg,#ff9a5a,#ff5a2a)', border:'1.5px solid #ff8855'}
+              ? {emo:_sumIc('fire_fairy',15)+'火精靈', fill:'linear-gradient(90deg,#ff9a5a,#ff5a2a)', border:'1.5px solid #ff8855'}
               : (_sp.el==='ice'
-                ? {emo:'❄️ 冰精靈', fill:'linear-gradient(90deg,#a8ecff,#3fb0e8)', border:'1.5px solid #6fd0ff'}
-                : {emo:'⚡ 雷精靈', fill:'linear-gradient(90deg,#ffe97a,#ffcc22)', border:'2px solid #ffd744'});
+                ? {emo:_sumIc('ice_fairy',15)+'冰精靈', fill:'linear-gradient(90deg,#a8ecff,#3fb0e8)', border:'1.5px solid #6fd0ff'}
+                : {emo:_sumIc('thunder_fairy',15)+'雷精靈', fill:'linear-gradient(90deg,#ffe97a,#ffcc22)', border:'2px solid #ffd744'});
             _summonsHtml += `<div class="card-hp-wrap2" style="margin-bottom:2px;height:13px;border:${_spCfg.border};background:rgba(50,55,75,0.45);position:relative;border-radius:7px;overflow:hidden;">
               <div style="width:${_spPctC}%;height:100%;background:${_spCfg.fill};transition:width 0.3s;"></div>
               <div style="position:absolute;left:6px;top:-1px;font-size:10px;color:#eef4ff;text-shadow:0 0 3px #000;font-weight:bold;letter-spacing:1px;">${_spCfg.emo}</div>
@@ -16991,9 +16993,9 @@ function renderCard(h){
         if(h.name === '陰陽師'){
           const _shikis = [
             // 順序:由上到下印出,故朱雀放第一(會在最上面);玄武白虎放最後(會在最底,最靠近攻特速)
-            {key:'_shikigamiZhuque', label:'🐦‍🔥 朱雀', fill:'linear-gradient(90deg,#ff8866,#ff4422)', border:'1.5px solid #ff6644'},
-            {key:'_shikigamiQinglong', label:'🐉 青龍', fill:'linear-gradient(90deg,#66ccff,#3388dd)', border:'1.5px solid #44aaee'},
-            {key:'_shikigamiXuanwuBaihu', label:'🐢🐯 玄武&白虎', fill:'linear-gradient(90deg,#ffe066,#ffaa33)', border:'2px solid #ffcc44', glow:true},
+            {key:'_shikigamiZhuque', label:_sumIc('zhuque',15)+'朱雀', fill:'linear-gradient(90deg,#ff8866,#ff4422)', border:'1.5px solid #ff6644'},
+            {key:'_shikigamiQinglong', label:_sumIc('qinglong',15)+'青龍', fill:'linear-gradient(90deg,#66ccff,#3388dd)', border:'1.5px solid #44aaee'},
+            {key:'_shikigamiXuanwuBaihu', label:_sumIc('xuanwu',15)+_sumIc('baihu',15)+'玄武&白虎', fill:'linear-gradient(90deg,#ffe066,#ffaa33)', border:'2px solid #ffcc44', glow:true},
           ];
           _shikis.forEach(_s => {
             const _data = h[_s.key];
@@ -75217,6 +75219,25 @@ window._twiBossBgmId = function(p2Names){
         return (window._twiBgmReady[b.id] && document.getElementById(id)) ? id : null;
       }
     }
+  }catch(_){}
+  try{ return window._twaBossBgmId ? window._twaBossBgmId(p2Names) : null; }catch(_){}
+  return null;
+};
+// ★ v5.850.0 老師 12-18 整批：台灣第一、二章 19 關專屬 BOSS 曲(Suno A 版，和幻境迷宮 tw01～tw20 同一首；玉山保留原曲、第三章六首不變)
+//   選到的 BOSS(或中斷恢復時用第二章 BOSS 名字兜底)才臨時建 <audio id="bgm-twa-<關卡id>">；對不到就回 null ⇒ 照舊台灣 BOSS 輪播。
+window._TWA_BGM = {changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
+window._twaBossBgmId = function(p2Names){
+  try{
+    var M = window._TWA_BGM, sel = window._advSelectedTaiwanBoss, _n = Array.isArray(p2Names) ? p2Names : [], key = (sel && M[sel]) ? sel : null;
+    if(!key && window._TW2 && window._TW2.bosses) window._TW2.bosses.forEach(function(b){ if(!key && M[b.id] && _n.indexOf(b.name) >= 0) key = b.id; });
+    if(!key) return null;
+    var id = 'bgm-twa-' + key;
+    if(!document.getElementById(id)){
+      var au = document.createElement('audio');
+      au.id = id; au.preload = 'none'; au.loop = true; au.src = './' + encodeURIComponent(M[key]);
+      document.body.appendChild(au);
+    }
+    return id;
   }catch(_){}
   return null;
 };
