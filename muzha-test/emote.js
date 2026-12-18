@@ -181,7 +181,7 @@ var AVOID={run:'#team>*,#topR>*,#tmrW,#mini,#mzb,#taskC,#boss,#actPad button,#qb
 function obst(){var a=[],sc=scene();try{[].forEach.call(D.querySelectorAll(AVOID[sc]||'#none'),function(e){var q=e,s;while(q&&q!==D.body){s=getComputedStyle(q);if(s.display==='none'||s.visibility==='hidden')return;q=q.parentElement}var r=e.getBoundingClientRect();if(r.width>3&&r.height>3)a.push(r)})}catch(e){}return a}
 /* 茶館的十二句定型文圍繞本人，邊緣時把整圈移回可視區。 */
 function followTea(){
- var p=window.__mzTea.emoteCenter?.()||window.__mzTea.headPos('me')||{x:innerWidth/2,y:innerHeight/2};
+ var p=null;try{p=scene()==='tea'?(window.__mzTea.emoteCenter?.()||window.__mzTea.headPos('me')):A.pos('me')}catch(e){}if(!p)p={x:innerWidth/2,y:innerHeight/2};   /* ★ T1218ag 老師 12-19：迷宮探索也跟茶館一樣，十二句定型文圍繞主角 */
  var x=Math.round(Math.max(ring.padX,Math.min(innerWidth-ring.padX,p.x))),y=Math.round(Math.max(ring.padY,Math.min(innerHeight-ring.padY,p.y)));
  if(x!==ring.cx||y!==ring.cy){ring.cx=x;ring.cy=y;ring.style.left=x+'px';ring.style.top=y+'px'}
 }
@@ -201,7 +201,7 @@ function teaRing(){
  ring.innerHTML=html;setSel(sel);
  bindPhrases()
 }
-function layout(){var tea=scene()==='tea';ring.classList.toggle('tea',tea);$('emoBack').classList.toggle('tea',tea);if(tea)return teaRing();var r=btn.getBoundingClientRect(),w=innerWidth,h=innerHeight,sm=h<480,z=sm?46:54,R=sm?100:124,pad=R+z/2+6,O=obst(),i;ring.classList.toggle('s',sm);ring.style.setProperty('--z',z+'px');
+function layout(){var tea=true;ring.sc=scene();   /* ★ T1218ag 老師 12-19：迷宮探索按 H 也用茶館那種「定型文＋十二個表情圍繞主角」(舊的按鈕旁小圈不再用) */ring.classList.toggle('tea',tea);$('emoBack').classList.toggle('tea',tea);if(tea)return teaRing();var r=btn.getBoundingClientRect(),w=innerWidth,h=innerHeight,sm=h<480,z=sm?46:54,R=sm?100:124,pad=R+z/2+6,O=obst(),i;ring.classList.toggle('s',sm);ring.style.setProperty('--z',z+'px');
   var P=[];for(i=0;i<12;i++){var a=-Math.PI/2+i*Math.PI/6;P.push([Math.cos(a)*R,Math.sin(a)*R])}
   var bad=function(cx,cy){var n=0;for(var k=0;k<12;k++){var x=cx+P[k][0],y=cy+P[k][1];for(var m=0;m<O.length;m++){var o=O[m];if(x-z/2<o.right&&x+z/2>o.left&&y-z/2<o.bottom&&y+z/2>o.top){n++;break}}}return n};
   var cl=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))},bx=r.left+r.width/2,by=r.top+r.height/2,cx=cl(bx,pad,w-pad),cy=cl(by,pad,h-pad),best=bad(cx,cy),bd=0;
@@ -233,7 +233,7 @@ function pos(o){var p=null,tea=false;try{if(window.__mzTea&&window.__mzTea.isOpe
   if(!p){o.el.style.display='none';return}o.el.style.display='';var hw=o.el.firstElementChild&&o.el.lastElementChild?Math.max(40,o.el.lastElementChild.offsetWidth/2+6):40,x=Math.max(hw,Math.min(innerWidth-hw,p.x)),y=Math.max(104,Math.min(innerHeight-10,p.y));   /* 定型文那一條也要整條留在畫面內 */o.el.style.left=x+'px';o.el.style.top=y+'px'}
 /* 連線：收到別的座位的表情(mp.js 呼叫)。收的這邊也限制每個人 1 秒 1 次，編號不對的丟掉 */
 function recv(seat,teamIdx,i){i=+i;if(!Number.isInteger(i)||i<0||i>=48)return false;const variant=Math.floor(i/12);i%=12;var now=performance.now();if(now-(lastFrom[seat]??-Infinity)<GAP-100)return false;lastFrom[seat]=now;show(teamIdx,i,variant);try{A.sfx(EMO[i][2],.3)}catch(e){}return true}
-function tick(){raf=requestAnimationFrame(tick);if(!btn)return;var sc=scene(),u=!!sc&&!modalOn();if(btn._sc!==sc||(sc==='run'&&(tk=(tk+1)%30)===0)){btn._sc=sc;place()}var d=u?'flex':'none';if(btn.style.display!==d)btn.style.display=d;if(open&&(!u||ring.classList.contains('tea')!==(sc==='tea')))close();if(open&&sc==='tea')followTea();
+function tick(){raf=requestAnimationFrame(tick);if(!btn)return;var sc=scene(),u=!!sc&&!modalOn();if(btn._sc!==sc||(sc==='run'&&(tk=(tk+1)%30)===0)){btn._sc=sc;place()}var d=u?'flex':'none';if(btn.style.display!==d)btn.style.display=d;if(open&&(!u||ring.sc!==sc))close();if(open)followTea();
   for(var k in bub)pos(bub[k])}
 function init(){if(!api()){setTimeout(init,300);return}build()}
 window.__mzEmo={show:show,recv:recv,pick:function(i){return pick(i)},toggle:toggle,close:close,isOpen:function(){return open},list:EMO.map(function(e){return e[0]}),choices,get phrases(){return EMO.map((e,i)=>phrase(i))},
