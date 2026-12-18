@@ -9754,6 +9754,8 @@ var _LXPS_HERO_SD = {
   // ══════════════════ 英雄登錄(寫入方式同 _TWI;引擎全走 CN2)══════════════════
   CN2.heroTraitMap = CN2.heroTraitMap || {}; CN2.heroByName = CN2.heroByName || {};
   // 七位跨遊戲 SSR。配點填原始 HP，僅在建表時乘 1.3。
+  // ★ 12-18 老師「最新的七隻要補上設計者」：依學生設計單(班級為設計當時)，圖鑑設計者區塊只顯示姓氏＋同學
+  const STU7_DSG={mona:['5年5班','陳同學'],solfall:['5年4班','陳同學'],voidgod:['5年2班','羅同學'],striker:['3年7班','許同學'],hexdoll:['5年2班','江同學'],locklord:['5年2班','許同學'],mooncap:['6年3班','張同學']};
   function seven(id,name,emoji,elem,role,stats,move,story,trait,skills,tags,stars){
     const [hp,atk,sp,spd] = stats, stat = atk > sp ? 'atk' : 'sp';
     const [title,detail,short,base,step,unit] = trait;
@@ -9761,7 +9763,7 @@ var _LXPS_HERO_SD = {
     const max = base + 4*step;
     const H = {id,name,emoji,elem,role,move,st:{hp:Math.round(hp*1.3),atk,sp,spd},
       cats:role==='dmg'?['dmg']:[role,'dmg'],hex:{heal:role==='heal'?9:1,ctrl:role==='ctrl'?8:2},
-      tags,lore:story[0],bio:{role:story[1],trait:story[2],hobby:story[3],quote:story[4]},
+      tags,lore:story[0],bio:{role:story[1],trait:story[2],hobby:story[3],quote:story[4],designer:STU7_DSG[id]?{class:STU7_DSG[id][0],name:STU7_DSG[id][1],year:2026}:undefined},
       tr:{name:title,icon:emoji,desc:detail,sd:short,fd:detail+' '+growth+'每級增加'+step+'個百分點，最高'+max+unit+'。',
         fx:[{k:'seven',id,v:base,lv:{f:'v',per:step,max}}]},
       trLv:{base:base+unit,bonus:'+'+step+unit+'/級',max:max+unit+'（Lv5）',effect:detail},
