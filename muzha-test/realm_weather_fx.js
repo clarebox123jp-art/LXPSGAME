@@ -23,7 +23,7 @@ window.RealmWeatherFX=(()=>{
   let prev
   for(const f of tracks||[]){
    const [x,y]=project(f.x,f.y)
-   const scale=1.35*Math.abs(project(f.x+1,f.y)[0]-x)
+   const scale=.27*Math.abs(project(f.x+1,f.y)[0]-x)   // ★ T1218ai 老師 12-19：腳印縮小到原本 20%
    if(!(scale>0&&f.t>0))continue
    if(!feet.has(f))feet.set(f,{turn:prev&&Math.hypot(x-prev.x,y-prev.y)>1?Math.atan2(y-prev.y,x-prev.x)+Math.PI/2:(f.face<0?-1:1)*Math.PI/2,side:prev?-prev.side:1})
    const {turn,side}=feet.get(f)
@@ -218,7 +218,6 @@ window.RealmWeatherFX=(()=>{
    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'
    const p=palettes[s.key]
    if(s.key==='desert'){
-    steps(c,s.tracks,project)
     sand(c,w,h,t,s,low,u,project(run.x,run.y-25))
    }else if(s.key==='glacier'){
     frost(c,w,h,s.freeze>0?1:unit((s.meter||0)/100),s.freeze>0,low,u)
@@ -230,5 +229,11 @@ window.RealmWeatherFX=(()=>{
    hud(c,s,p,w,h,u,run)
   }finally{c.restore()}
  }
- return {draw}
+ // ★ T1218ai 地面層：在角色排序前、以世界座標畫腳印，角色會畫在腳印上面
+ function ground(c,run){
+  const s=window.RealmWeather?.state()
+  if(!run||!s||s.key!=='desert'||s.key!==run.tree||run.tut||run.dead||run.won||run.ended||!s.tracks?.length)return
+  c.save();try{steps(c,s.tracks,(x,y)=>[x,y])}finally{c.restore()}
+ }
+ return {draw,ground}
 })()

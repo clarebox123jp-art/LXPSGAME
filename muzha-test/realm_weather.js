@@ -63,7 +63,7 @@ window.RealmWeather=(()=>{
     for(const p of a)p.t-=dt
     while(a.length&&a[0].t<=0)a.shift()
     const last=a[a.length-1]
-    if(!s.air&&!s.fly&&s.moving&&(!last||Math.hypot(s.x-last.x,s.y-last.y)>26)){
+    if(!s.air&&!s.fly&&s.moving&&(!last||Math.hypot(s.x-last.x,s.y-last.y)>26)&&(!window.RealmSandAt||window.RealmSandAt(s.x,s.y))){   // ★ T1218ai 老師 12-19：腳印只出現在沙丘地形
      a.push({x:s.x,y:s.y,t:4,face:s.face||1})
      if(a.length>48)a.shift()
     }

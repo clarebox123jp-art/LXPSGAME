@@ -168,6 +168,17 @@ window.Realms=(()=>{
   c.globalAlpha*=.45
   cell(c,im,index-1,0,0,w+1,h+1);c.restore()
  }
+ // ★ T1218ai 老師 12-19「腳印只出現在沙丘地形」：各場景的沙丘範圍(圖面百分比多邊形)。目前只有沉船斷崖右側沙丘；新沙漠圖完成後依新圖重標
+ const sandAreas={desert:{4:'70 100 70 55 75 40 66 30 70 0 100 0 100 100'}}
+ function sandAt(k,l,x,y,T,WW){
+  const z=sandAreas[k];if(!z||!l?.rooms)return false
+  const m=l.rooms[Math.floor(y/(11*T))*(WW/13)+Math.floor(x/(13*T))],i=m?.sc?+m.sc.slice(k.length):0,p=z[i]
+  if(!p)return false
+  const u=(x-m.rx*13*T)*100/(13*T),v=(y-m.ry*11*T)*100/(11*T),a=p.split(' ').map(Number)
+  let inside=false
+  for(let j=0,q=a.length-2;j<a.length;q=j,j+=2){const xi=a[j],yi=a[j+1],xj=a[q],yj=a[q+1];if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)inside=!inside}
+  return inside
+ }
  function distance(x,y,a,b,u,v){
   const dx=u-a,dy=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)))
   return Math.hypot(x-a-dx*t,y-b-dy*t)
@@ -446,5 +457,5 @@ const atlas=new Image(),props=new Image()
    }
   }
  }
- return {trees,layouts,load,altar,sand3,foreground,bridgeBlocked,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ return {trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()

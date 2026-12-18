@@ -2,14 +2,16 @@
 window.MazeStars=(()=>{
  const maxLevel=5,quota=12, nodes=[], branches=[]
  const colors=['#ff986c','#59ebca','#ffcf67','#be9aff','#fff3bb']
- const stats={hit:'直接傷害',normal:'普攻傷害',skill:'技能傷害',crit:'暴擊率',power:'暴擊倍率',guard:'直接減傷',block:'防禦時額外減傷',avoid:'閃避率',coin:'寶箱幻境幣',quality:'優質材料機率',seconds:'限時問答秒數',energy:'答對單選回能'}
+ // ★ T1218ai 老師 12-19「每個節點都要有不同的效果」：23 顆星 23 種效果，val＝每升 1 級的加成(存檔只存星的編號，順序不變)
+ const stats={all:'攻防（傷害＋減傷）',hit:'直接傷害',normal:'普攻傷害',skill:'技能傷害',boss:'對首領傷害',crit:'暴擊率',power:'暴擊倍率',fresh:'對滿血敵人傷害',guard:'直接減傷',block:'防禦時額外減傷',heal:'受到的治療',regen:'每 2 秒回復生命',avoid:'閃避率',spd:'速度',roll:'翻滾耐力消耗',coin:'寶箱幻境幣',mobcoin:'打倒敵人幻境幣',quality:'優質材料機率',drop:'材料掉落機率',seconds:'限時問答秒數',quizHeal:'答對回復生命',energy:'答對單選回能',wise:'答對後 8 秒傷害'}
+ const notes={all:'造成的傷害和減少受到的傷害一起提高。',fresh:'敵人還是滿血時，第一擊打得更痛。',boss:'打首領(BOSS)時額外加傷害。',heal:'被補血、喝藥水時回得更多。',regen:'戰鬥中也會每 2 秒自動回一點血。',spd:'動作變快：攻擊、施法更俐落。',roll:'翻滾花的耐力變少，可以多滾幾次。',mobcoin:'打倒小怪、菁英掉的幻境幣變多。',drop:'打倒敵人時更容易掉材料。',quizHeal:'答對題目時，目前操作的英雄回血。',wise:'答對後 8 秒內，造成的傷害提高。',seconds:'限時問答多出秒數，慢慢想也來得及。',energy:'答對單選題時多回能量。',block:'按住防禦時，受到的傷害再減少。',power:'暴擊時打得更重。'}
  function add(name,type,val,parent,cat,x,y,glyph){
-   nodes.push({name,type,val:type==='seconds'?1:type==='energy'?val*.4:val*.5,parent,cat,x,y,glyph})
+   nodes.push({name,type,val,parent,cat,x,y,glyph})
  }
- add('初始之星','hit',2,-1,4,0,0,'star')
- add('戰鬥','crit',2,0,0,0,-93,'sword')
- add('生存','guard',2,0,1,0,93,'shield')
- add('尋寶','coin',5,0,2,-93,0,'gem')
+ add('初始之星','all',1,-1,4,0,0,'star')
+ add('戰鬥','hit',1,0,0,0,-93,'sword')
+ add('生存','guard',1,0,1,0,93,'shield')
+ add('尋寶','coin',2.5,0,2,-93,0,'gem')
  add('解謎','seconds',1,0,3,93,0,'book')
  function branch(parent,name,angle,rows){
    const {cat,glyph}=nodes[parent],rad=angle*Math.PI/180
@@ -17,12 +19,12 @@ window.MazeStars=(()=>{
    branches.push([name,...pos(angle%180===0?348:331),cat,nodes.length])
    rows.forEach(([n,t,v],i)=>add(n,t,v,i?nodes.length-1:parent,cat,...pos(156+i*65),({精準:'target',靈巧:'wind',探寶:'compass',慧心:'light'})[name]||glyph))
  }
- branch(1,'強襲',-120,[['磨鋒','normal',4],['破陣','skill',4],['勇者之刃','hit',5]])
- branch(1,'精準',-60,[['瞄準','crit',2],['弱點洞察','power',8],['鷹眼','crit',4]])
- branch(2,'守護',120,[['鐵壁','block',5],['堅韌','guard',3],['不屈之盾','block',10]])
- branch(2,'靈巧',60,[['輕步','avoid',1],['流風','avoid',2],['幻影步','avoid',3]])
- branch(3,'探寶',180,[['聚財','coin',8],['鑑定','quality',3],['黃金羅盤','quality',5]])
- branch(4,'慧心',0,[['靜思','seconds',2],['靈光','energy',0.5],['博學之眼','energy',1]])
+ branch(1,'強襲',-120,[['磨鋒','normal',2],['破陣','skill',2],['勇者之刃','boss',2.5]])
+ branch(1,'精準',-60,[['瞄準','crit',1],['弱點洞察','power',4],['鷹眼','fresh',4]])
+ branch(2,'守護',120,[['鐵壁','block',2.5],['堅韌','heal',3],['不屈之盾','regen',.2]])
+ branch(2,'靈巧',60,[['輕步','avoid',1],['流風','spd',2],['幻影步','roll',4]])
+ branch(3,'探寶',180,[['聚財','mobcoin',4],['鑑定','quality',1.5],['黃金羅盤','drop',2]])
+ branch(4,'慧心',0,[['靜思','quizHeal',2],['靈光','energy',.2],['博學之眼','wise',3]])
  const compass=nodes.findIndex(n=>n.name==='黃金羅盤')
  const icons={
  target:'M-12 0A12 12 0 1 0 12 0A12 12 0 1 0 -12 0 M-16 0H-6 M16 0H6 M0 -16V-6 M0 16V6 M-2 0A2 2 0 1 0 2 0A2 2 0 1 0 -2 0',
@@ -34,7 +36,8 @@ window.MazeStars=(()=>{
  shield:'M0 -14Q6 -9 13 -9Q14 7 0 15Q-14 7 -13 -9Q-6 -9 0 -14ZM0 -8V8M-6 -2H6',
  gem:'M-15 -4L-8 -12H8L15 -4L0 14ZM-15 -4H15M-7 -4L0 -12L7 -4L0 14Z',
  book:'M0 -7Q-7 -12 -14 -10V10Q-6 8 0 13Q6 8 14 10V-10Q7 -12 0 -7V13M4 -3L10 -5M-10 -5L-4 -3'}
- const desc=(k,v)=>stats[k]+' +'+Number(v.toFixed(2))+(k==='seconds'?' 秒':k==='energy'?' 點':'%')
+ const amt=(k,v)=>(k==='roll'?' −':' +')+Number(v.toFixed(2))+(k==='seconds'?' 秒':k==='energy'||k==='spd'?' 點':'%')
+ const desc=(k,v)=>stats[k]+amt(k,v)
  function read(a){
    const picked=[]
    if(Array.isArray(a))for(const id of a){
@@ -85,16 +88,17 @@ window.MazeStars=(()=>{
    return h
  }
  function jewel(i,r,c,lit,sel,glyph){
-   let art=sel||lit?'<circle r="'+(r+17)+'" fill="url(#mzHalo)"/>':''
+   let art=lit?'<circle class="stGlow" r="'+(r+19)+'" fill="url(#mzHalo)"/>':sel?'<circle r="'+(r+17)+'" fill="url(#mzHalo)"/>':''
    if(i===0||sel)for(let j=0;j<8;j++)art+='<path transform="rotate('+(j*45)+')" d="M0 -'+(r+13)+'l7 17h-14Z" stroke="#ffebac" fill="#cc9750"/>'
    art+='<circle r="'+(r+3)+'" fill="url(#mzBrass)" stroke="#3c291f"/><circle r="'+r+'" fill="'+(lit?c:'#0a1c30')+'" stroke="'+(sel?'#fff9cc':'#392418')+'" stroke-width="2"/>'
    art+='<circle r="'+(r-3)+'" fill="'+c+'" fill-opacity="'+(lit?1:.25)+'" stroke="'+c+'"/><circle r="'+(r-3)+'" fill="url(#mzGlass)"/>'
    return art+'<path d="'+icons[glyph]+'" transform="scale('+(i===0?1.39:1)+')" stroke="'+(lit?'#192337':c)+'" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="2.6"/>'
  }
- function open(w,save,modal,close){
+ function open(w,save,modal,close,sfx){
+   const snd=(n,v)=>{try{if(sfx)sfx(n,v);else if(window.advSfx)window.advSfx(n,v)}catch(e){}}
    let set=read(w.talentStars),focus=0,confirming=false,zoom=1
    const style=`<style>
-   #mbox.mzStars{box-sizing:border-box;width:98vw!important;height:96vh!important;height:96dvh!important;max-width:1560px!important;max-height:98vh!important;overflow:hidden!important;padding:0!important;border:1px solid #b99961!important;border-radius:20px;background:linear-gradient(110deg,#051526,#183f46,#071927)!important;text-align:left;color:#f6efdc;text-shadow:none;font:600 clamp(15px,2.1vmin,25px)/1.45 system-ui,sans-serif;display:flex;flex-direction:column}
+   #mbox.mzStars{box-sizing:border-box;width:calc(98vw / var(--uk,1))!important;height:calc(96vh / var(--uk,1))!important;height:calc(96dvh / var(--uk,1))!important;max-width:calc(1560px / var(--uk,1))!important;max-height:calc(98vh / var(--uk,1))!important;overflow:hidden!important;padding:0!important;border:1px solid #b99961!important;border-radius:20px;background:linear-gradient(110deg,#051526,#183f46,#071927)!important;text-align:left;color:#f6efdc;text-shadow:none;font:600 calc(clamp(15px,2.1vmin,25px) / var(--uk,1))/1.45 system-ui,sans-serif;display:flex;flex-direction:column}
    .mzStars *{box-sizing:border-box}
    .mzStars header,.mzStars footer,.mzStars .stRow{display:flex;gap:.5em;align-items:center;justify-content:space-between}
    .mzStars header{padding:.45em max(110px,10vw) .45em 1em;border-bottom:1px solid #ddbb7055;background:linear-gradient(90deg,#051a24,#164653,#051a24)}
@@ -109,6 +113,9 @@ window.MazeStars=(()=>{
    .mzStars .stPan{width:100%;height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:none}
    .mzStars svg{display:block;width:100%;height:100%;user-select:none}
    .mzStars .stPoint{cursor:pointer;outline:none}
+   .mzStars .stGlow{transform-box:fill-box;transform-origin:center;animation:stGlow 2.4s ease-in-out infinite}
+   @keyframes stGlow{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+   @media(prefers-reduced-motion:reduce){.mzStars .stGlow{animation:none}}
    .mzStars .stPoint:focus-visible circle,.mzStars .stPoint:hover circle{stroke:white}
    .mzStars .stZoom{position:absolute;bottom:4px;right:6px;display:flex;gap:4px}
    .mzStars aside{background:radial-gradient(ellipse at top,#164652,transparent 75%),#041b25;border-left:1px solid #b89356;padding:1em;min-height:0;overflow:auto;touch-action:pan-y}
@@ -121,7 +128,7 @@ window.MazeStars=(()=>{
    @media(orientation:portrait){.mzStars .stMain{grid-template-columns:1fr;grid-template-rows:58% 42%}.mzStars aside{padding:.5em 1em;border-top:1px solid #8196bd}.mzStars header{padding:.35em;padding-right:82px;font-size:clamp(11px,3vw,15px)}.mzStars strong{font-size:1.12em}}
    @media(max-height:520px){.mzStars aside{padding:.4em}.mzStars .stInfo{padding:.42em}.mzStars header{padding:2px 100px 2px 8px}.mzStars .stMain{grid-template-columns:62% 38%}.mzStars .stZoom button{padding:.2em .4em}}
    </style>`
-   modal(style+'<header><button id="stExit">‹ 返回</button><strong>✧ 天賦星盤 ✧</strong><span id="stLeft"></span></header><div class="stMain"><div class="stView"><div class="stPan"><svg viewBox="-384 -370 768 740" aria-label="天賦星盤">'+sky()+'<g id="stNodes"></g></svg></div><div class="stZoom"><button aria-label="縮小" id="stMinus">−</button><button id="stFit">全景</button><button aria-label="放大" id="stPlus">＋</button></div></div><aside id="stSide"></aside></div>')
+   modal(style+'<header><button id="stExit">‹ 返回</button><strong>✧ 天賦星盤 ✧</strong><span id="stLeft"></span></header><div class="stMain"><div class="stView"><div class="stPan"><svg viewBox="-384 -370 768 740" aria-label="天賦星盤">'+sky()+'<g id="stNodes"></g><g id="stFx" pointer-events="none"></g></svg></div><div class="stZoom"><button aria-label="縮小" id="stMinus">−</button><button id="stFit">全景</button><button aria-label="放大" id="stPlus">＋</button></div></div><aside id="stSide"></aside></div>')
    const $=id=>document.getElementById(id),box=$('mbox'),pan=box.querySelector('.stPan'),svg=pan.firstChild
    box.classList.add('mzStars')
    $('stExit').onclick=close
@@ -140,6 +147,19 @@ window.MazeStars=(()=>{
      const old=w.talentStars;w.talentStars=[...next]
      if(save()===false){w.talentStars=old;return}
      set=next;confirming=false;draw()
+   }
+   function burst(i,big){
+     const n=nodes[i],c=colors[n.cat],r=i===0?33:i<5?27:23,fx=$('stFx');if(!fx)return
+     let h='<g transform="translate('+n.x+' '+n.y+')"><circle r="'+(r+4)+'" fill="url(#mzHalo)" opacity="0"><animate attributeName="r" values="'+(r)+';'+(r+(big?95:60))+'" dur=".9s" fill="freeze"/><animate attributeName="opacity" values="1;0" dur=".9s" fill="freeze"/></circle>'
+     h+='<circle r="'+r+'" fill="none" stroke="'+c+'" stroke-width="5"><animate attributeName="r" values="'+r+';'+(r+(big?120:75))+'" dur=".8s" fill="freeze"/><animate attributeName="stroke-width" values="6;0" dur=".8s" fill="freeze"/></circle>'
+     h+='<circle r="'+r+'" fill="none" stroke="#fff6c8" stroke-width="3"><animate attributeName="r" values="'+r+';'+(r+(big?80:48))+'" dur=".6s" begin=".12s" fill="freeze"/><animate attributeName="opacity" values="1;0" dur=".6s" begin=".12s" fill="freeze"/></circle>'
+     const k=big?14:10
+     for(let j=0;j<k;j++){const a=j/k*Math.PI*2,d=r+(big?70:46),x=Math.cos(a)*d,y=Math.sin(a)*d
+       h+='<path d="M0 -6L1.8 -1.8L6 0L1.8 1.8L0 6L-1.8 1.8L-6 0L-1.8 -1.8Z" fill="'+(j%2?'#fff3b0':c)+'"><animateTransform attributeName="transform" type="translate" values="0 0;'+x.toFixed(1)+' '+y.toFixed(1)+'" dur=".85s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur=".85s" fill="freeze"/></path>'}
+     h+='</g>'
+     const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=h;fx.appendChild(g)
+     try{svg.setCurrentTime&&g.querySelectorAll('animate,animateTransform').forEach(a=>a.beginElement&&a.beginElement())}catch(e){}
+     setTimeout(()=>g.remove(),1300)
    }
    function draw(){
      const a=nodes[focus],lv=rank(set,focus),on=lv>=maxLevel,ready=i=>i===0||set.includes(nodes[i].parent)
@@ -160,9 +180,9 @@ window.MazeStars=(()=>{
        g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick();$('stTake').focus()}}
      })
      const hint=on?'已滿級':!ready(focus)?'先點亮「'+nodes[a.parent].name+'」':set.length===quota?'星點已用完':lv?'升至 '+(lv+1)+' 級 · 1 星點':'點亮 · 1 星點'
-     const totals=Object.entries(sum(set)).filter(([k])=>k!=='compass').map(([k,v])=>'<div class="stRow">'+stats[k]+'<b>'+desc(k,v).slice(stats[k].length)+'</b></div>').join('')
-     $('stSide').innerHTML='<div class="stInfo"><strong style="color:'+colors[a.cat]+'">'+a.name+'</strong><div class="stRank"><b>'+ '✦'.repeat(lv)+'</b>'+'✧'.repeat(maxLevel-lv)+'　'+lv+'/5</div><div>'+desc(a.type,a.val*lv)+(on?'':' → '+desc(a.type,a.val*(lv+1)).slice(stats[a.type].length))+'</div><div class="stNote">'+(focus===0?'中央基本屬性':nodes[a.parent].name+' → '+a.name)+'</div><button class="stGold" id="stTake" '+(on||!ready(focus)||set.length===quota?'disabled':'')+'>'+hint+'</button></div><footer>共用加成<button id="stReset" '+(!set.length?'disabled':'')+'>免費重置</button></footer>'+(confirming?'<div class="stInfo">退還全部 '+set.length+' 點？<footer><button id="stNo">取消</button><button id="stYes">確認重置</button></footer></div>':'')+(focus===compass||set.includes(compass)?'<div class="stNote">黃金羅盤 Lv.1 起，顯示附近寶箱名牌，並在大小地圖標出已探索區的未開寶箱。</div>':'')+(totals||'<div class="stNote">從初始之星出發。每顆星升到 1 級，就能沿金線點亮下一顆。</div>')+'<div class="stNote">單人探索時，天賦隨你切換到目前操作的英雄。AI 隊友不套用。</div>'
-     $('stTake').onclick=()=>{if(!on&&ready(focus)&&set.length<quota)update([...set,focus])}
+     const totals=Object.entries(sum(set)).filter(([k])=>k!=='compass').map(([k,v])=>'<div class="stRow">'+stats[k]+'<b>'+amt(k,v)+'</b></div>').join('')
+     $('stSide').innerHTML='<div class="stInfo"><strong style="color:'+colors[a.cat]+'">'+a.name+'</strong><div class="stRank"><b>'+ '✦'.repeat(lv)+'</b>'+'✧'.repeat(maxLevel-lv)+'　'+lv+'/5</div><div>'+desc(a.type,a.val*lv)+(on?'':' →'+amt(a.type,a.val*(lv+1)))+'</div>'+(notes[a.type]?'<div class="stNote">'+notes[a.type]+'</div>':'')+'<div class="stNote">'+(focus===0?'中央基本屬性':nodes[a.parent].name+' → '+a.name)+'</div><button class="stGold" id="stTake" '+(on||!ready(focus)||set.length===quota?'disabled':'')+'>'+hint+'</button></div><footer>共用加成<button id="stReset" '+(!set.length?'disabled':'')+'>免費重置</button></footer>'+(confirming?'<div class="stInfo">退還全部 '+set.length+' 點？<footer><button id="stNo">取消</button><button id="stYes">確認重置</button></footer></div>':'')+(focus===compass||set.includes(compass)?'<div class="stNote">黃金羅盤 Lv.1 起，另外顯示附近寶箱名牌，並在大小地圖標出已探索區的未開寶箱。</div>':'')+(totals||'<div class="stNote">從初始之星出發。每顆星升到 1 級，就能沿金線點亮下一顆。</div>')+'<div class="stNote">單人探索時，天賦隨你切換到目前操作的英雄。AI 隊友不套用。</div>'
+     $('stTake').onclick=()=>{if(!on&&ready(focus)&&set.length<quota){const f=focus,n=set.length;update([...set,f]);if(set.length>n){const top=rank(set,f)>=maxLevel;burst(f,top||f===0);snd(top?'sfx-level-up':'sfx-reward-energy',.6)}}}
      $('stReset').onclick=()=>{confirming=!confirming;draw();$('stYes')?.scrollIntoView({block:'nearest'})}
      if(confirming){$('stNo').onclick=()=>{confirming=false;draw()};$('stYes').onclick=()=>{focus=0;update([])}}
    }

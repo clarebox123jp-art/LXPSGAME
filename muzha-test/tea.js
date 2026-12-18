@@ -219,7 +219,7 @@ var CFG={
      ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
   spots:[
     {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:25.7,y:56.8,lx:20.8,ly:52.6,o:[16.8,52.5,25,60.6],n:'工作台',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
-    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'library',x:72.3,y:40.5,lx:72.3,ly:24.6,o:[69.4,23.5,75.2,36.5],n:'百科全書',ic:'📚'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
+    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'library',x:72.3,y:40.5,lx:72.3,ly:24.6,o:[69.4,23.5,75.2,36.5],n:'百科全書',ic:'📚'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'stars',x:86,y:51,lx:91.5,ly:59,n:'天賦星盤 J',ic:'✧'},   /* ★ T1218ai 老師 12-19：「天賦星盤按鈕在冒險日誌旁、快捷鍵 J」 */{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
   /* ★ 老師 12-14：「坐下圖留給椅子和石頭用。」十張椅子一張一張對底圖：[x,y,朝向(舊欄位),坐下圖第幾格,疊放順序]。
      x,y＝椅墊中心，顯示時依坐姿格的臀部定位；第幾格＝0 正面 1 右前 2 正右 3 右後 4 背面 5 左後 6 正左 7 左前；
@@ -439,18 +439,20 @@ function renderRoomCode(){
  $('teaConnect').hidden=!!NET;copy.hidden=!code
  if(copy.dataset.code!==(code||'')){copy.dataset.code=code||'';copy.textContent=code?'房號 '+code+'  ⧉ 複製':''}
 }
+function openStars(){if(tutOn||modalOn()||!window.MazeStars)return;keys={};tgt=pend=null;window.MazeStars.open(W(),()=>A.whStore(),modal,()=>{A.closeModal();hud()},function(n,s){try{A.sfx(n,s)}catch(e){}})}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤</button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
+ el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤 <small style="opacity:.75">J</small></button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');roomControlsBar();
  try{$('teaVer').textContent='免登入試玩版 · '+(window.MZ_TEST_VER||'')}catch(e){}
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
- $('teaStars').onclick=function(){if(!tutOn&&!modalOn())window.MazeStars.open(W(),()=>A.whStore(),modal,()=>{A.closeModal();hud()})};
+ $('teaStars').onclick=function(){openStars()};
  stage.addEventListener('pointerdown',function(e){if(tutOn||e.target.closest?.('.teaAB'))return;var t=e.target.closest&&e.target.closest('.teaT,.teaWk');var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;if(room)[x,y]=room.invert(x,y);
    if(t){var s=spotById(t.dataset.id);if(s){goSpot(s);e.preventDefault();return}}
    stand();pend=null;tgt={x:x,y:y}});
  $('teaOp').addEventListener('pointerdown',function(e){e.stopPropagation()});$('teaOpC').addEventListener('change',function(){if(NET&&NET.setOpen)NET.setOpen($('teaOpC').checked)});$('teaFind').addEventListener('click',function(e){e.preventDefault();if(NET&&NET.find&&!tutOn)NET.find()});
  $('teaRoom').addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();if(NET&&NET.menu&&!tutOn)NET.menu()});
- document.addEventListener('keydown',function(e){if(!open)return;if(e.code==='Space'||e.key===' ')e.stopPropagation();if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
+ document.addEventListener('keydown',function(e){if(!open)return;if(e.code==='Space'||e.key===' ')e.stopPropagation();if(e.code==='KeyJ'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){var mb=document.getElementById('mbox');if(mb&&mb.classList.contains('mzStars')&&modalOn()){e.preventDefault();var ex=document.getElementById('stExit');if(ex)ex.click();return}if(!modalOn()&&!tutOn){e.preventDefault();openStars();return}}   /* ★ T1218ai 老師 12-19：J 開關天賦星盤 */
+ if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
  if((k==='p'||e.code==='KeyP')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
   e.preventDefault();e.stopPropagation();
   if(A.resting||!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
@@ -474,7 +476,7 @@ function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5)
    連線：位置封包第 6 欄 99＝坐著、98＝正在跳(舊版看不懂就當 0，不影響)。 */
 /* ★ 12-14 坐姿圖第一批到了，程式已接好(自己的英雄有坐下圖才開放坐椅子)，但十張椅子的位置和桌椅遮擋還沒一張一張對準(實測人會浮在椅背上、近側椅子被桌子整個蓋住)，
    所以 CHAIR_ON 先維持關；對準後把 CHAIR_ON 改 true 即可。測試可用 window.__mzTea._chair(1) 暫時打開。 */
-function chOn(){try{return CHAIR_ON&&!!(chars&&chars[0]&&sitOk(chars[0].k))}catch(e){return false}}
+function chOn(){try{return CHAIR_ON&&!!(chars&&chars[0])}catch(e){return false}}   /* ★ T1218ai 沒有椅子坐姿圖的英雄也能坐(用蹲坐格) */
 var CHAIR_ON=true,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
 function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
 function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1,a8:P.a8==null?(P.dir===1?4:P.dir===2?(P.face<0?6:2):0):P.a8};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
@@ -623,7 +625,8 @@ function sitOk(k){if(!k)return 0;if(SITOK[k]==null){SITOK[k]=0;try{var im=new Im
 function chA8(ch){return ch&&ch[3]!=null?(ch[3]&7):(ch&&ch[2]<0?7:1)}
 function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)return chA8(sit.chair);return face<0?7:1}
 // 坐姿以椅墊為基準，身高倍率只作用於角色本身。
-function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
+function place(c,x,y,moving,dir,face,sit){if(sit&&sit.chair&&!sit.floor&&c.k&&!sitOk(c.k)){var ca=sitA8(sit,face);sit={floor:1,cz:sit.chair[4]||0,cd:ca>=3&&ca<=5?1:ca===0?0:2,cf:ca>=5?-1:1}}   /* ★ T1218ai 老師 12-19「茶館的椅子坐下功能遺失了」：約一半英雄沒有椅子坐姿圖，以前整個不給坐；改成用蹲坐格坐在椅子上(背對的椅子用背面) */
+var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
  air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':'walk';   /* ★ T1218af 老師 12-18：茶館走路小人改成跟迷宮一樣(走路圖表、每秒 8 格；劍士用八方向走路圖)，不再用跑步圖 */
  if(c.k&&c.motionKey!==c.k){
   c.motionKey=c.k;c._sh=null;c.motion={};c.drawHeading=null;c.prevDrawX=x;c.prevDrawY=y;c.stepStart=null;
@@ -656,8 +659,8 @@ function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A
    c.faceLayer.style.zIndex='630';c.faceLayer.style.clipPath='inset(0 0 48% 0)'
   }
  }else if(c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
- c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
- var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
+ c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=sit.cd!=null?sit.cd:0;if(sit.cf)face=sit.cf}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
+ var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=sit&&sit.cz?sit.cz:Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
  if(!air&&inPond(x,y)&&s9Wet(x,y)!==false)wade(c,x,y,moving,k*fs)
  else dryFeet(c)
 }
@@ -941,6 +944,7 @@ function act(s){tgt=null;pend=null;keys={};
  if(s.id==='dex')return dexChoice();
  if(s.id==='library')return window.openTeaLibrary(modal,()=>{A.closeModal();hud()});
  if(s.id==='log')return openLog();
+ if(s.id==='stars')return openStars();
  if(s.id==='shop')return openShop();
  if(s.id==='forge')return openForge();
  if(s.id==='stove')return openCook();
@@ -1573,12 +1577,12 @@ function openLog(msg,cat,page){
 var MAIL_SYS=[
  ['hello','茶老伯','🍵','歡迎來到冒險者茶館','小英雄，歡迎光臨！\n這裡可以整理倉庫、煮料理、看冒險日誌。信箱會收到給你的信，有附東西的記得按「領取」。\n這兩瓶藥水送你，出發前可以在倉庫勾選帶去探險。',{small:2},0,function(){return true}],
  ['run1','領角鴞商人','🦉','第一次探險辛苦了','咕咕～聽說你剛從秘林回來。\n不管有沒有打贏，願意再試一次的人最厲害。\n這張答題提示卡給你，下次遇到難題可以用。',{hint:1},0,function(s){return (s.runs|0)>=1}],
- ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些知識幣拿去買喜歡的東西吧。',null,30,function(s){return (s.clears|0)>=1}],
+ ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些知識幣拿去買喜歡的東西吧。',null,3000,function(s){return (s.clears|0)>=1}],
  ['upd1218','小英雄GM老師','📮','幻境迷宮更新通知（12 月 18 日）','小英雄，幻境迷宮這幾天更新了這些：\n🎁 寶箱：每個寶箱都會帶出主遊戲資源。知識幣、英雄豪華典藏經驗之書一定有；技能升級書、研磨劑或洗鍊劑各一半機會；極限膠囊 10%。金寶箱抽到的再 +1、彩虹寶箱再 +1～2，每一場每一種最多多拿 3 個（試玩版不會發到主遊戲帳號）。\n👥 預設隊伍改成劍士、木靈使、火法師、神射手；換過的隊伍下次打開也會記住。技能經驗照這場用了幾次來算。\n🙋 從主遊戲進來，不會每次都問暱稱了。\n🍵 茶館：百科全書書架搬到英雄照片牆和出菜窗台中間，書架頁左上角有「返回」；茶館裡的視窗都能按 Esc 關閉；白天晚上都有會動的背景；右下角看得到版本號；做好的料理會在出菜窗台上方發光飄著，點它就能走過去開動；在茶館按 P 可以直接換四位隊員。\n🆕 有新版本時畫面上方會出現通知，按「立即更新」會先幫你存檔，更新完回到原來的地方（戰鬥中要先打完）。\n🌱 選種子時，下面直接看得到會遇到哪些魔物和等級。\n🧑‍🌾 茶農阿伯變得和大家一樣是像素小人，也長高了一點。\n📋 隊伍詳情（P）重新排好：隊友頭像在標題那一排，天賦在爆發下面，狀態在頭像旁邊，裝備說明按「？」看。\n🐉 陰陽師召喚的朱雀、青龍、玄武、白虎會出現在身邊幫忙。\n🐾 動物學家的小動物夥伴直接上場，最多 3 隻一起打。\n🔉 「知識就是力量」的音效變小聲一點。\n⚡ 隊伍詳情（P）有「一鍵自動裝備」，會幫全隊換上包包裡更好的裝備。\n📜 委託做完了卻忘記回去回報，結算時的安慰獎提高到全額報酬的一半。\n💥 蓄力攻擊放出去的聲音換新了：近戰是風壓斬、中程是重魔法彈、遠程是光束。\n⚔ 普攻預設會自動連續攻擊範圍內的敵人（近戰要走到旁邊才會打）；不想要可以到「設定→戰鬥→自動連續普攻」關掉。\n🗺 地圖的 3D 視角先暫停，大家都用 2D。\n防禦耗耐力、高低差攻擊、詠唱經驗、寶箱提示，新手教學關裡有教，可以回去複習喔！',null,0,function(){return true}],
  ['run5','貓空纜車站長','🚡','常客小禮物','你已經出發探險 5 次了，纜車站的大家都認得你囉。\n送你一瓶能量藥水，繼續加油！',{energy:1},0,function(s){return (s.runs|0)>=5}]];
 function mailName(k){var o={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'};return o[k]||k}
 /* 該寄的信寄出去(每封一次)。回傳這次新寄了幾封 */
-function mailSync(){var w=W(),n=0;w.mail=w.mail||[];var s=w.st||{};MAIL_SYS.forEach(function(m){if(w.mail.some(function(x){return x.id===m[0]}))return;var ok=false;try{ok=!!m[7](s)}catch(e){}if(!ok)return;
+function mailSync(){var w=W(),n=0;w.mail=w.mail||[];var s=w.st||{};w.mail.forEach(function(x){if(x.id==='win1'&&!x.got&&(x.kc|0)<3000){x.kc=3000;n++}});   /* ★ T1218ai 老師 12-19：第一次通關信 30→3000；已收到還沒領的舊信也補成 3000 */MAIL_SYS.forEach(function(m){if(w.mail.some(function(x){return x.id===m[0]}))return;var ok=false;try{ok=!!m[7](s)}catch(e){}if(!ok)return;
    w.mail.push({id:m[0],from:m[1],ic:m[2],title:m[3],body:m[4],t:Date.now(),it:m[5]||null,kc:m[6]|0,read:0,got:(m[5]||m[6])?0:1});n++});
   if(w.mail.length>40)w.mail.splice(0,w.mail.length-40);if(n)save();return n}
 // 單元代碼與版本固定，更新時只提高該課的版本。信箱現算未讀，不占用四十封附件信的名額。
