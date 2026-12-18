@@ -177,7 +177,7 @@ function renderLog(v){var a=Object.keys(v||{}).map(function(k){return v[k]}).sor
     return '<tr><td>'+(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+'</td><td>'+esc(e.k)+'</td><td>'+esc(e.a)+'</td><td><b>'+esc(e.b)+'</b></td></tr>'}).join('')||'<tr><td colspan="4" class="d">還沒有紀錄</td></tr>'}
 
 /* ---------- 試玩設定（開放英雄、自選卷、個人倉庫） ---------- */
-var TRI=[{k:'all',n:'全部開放',tip:'迷宮做好的英雄全部能用（R、SR、SSR、UR）',def:false,g:1},{k:'sr',n:'全部 SR（含 R）',def:true,g:1},{k:'ssr',n:'全部 SSR',def:false,g:1},{k:'ur',n:'全部 UR',def:false,g:1},{k:'init4',n:'初始 4 隻',tip:'劍士、籃球隊員、直笛團員、田徑隊員',def:false,g:1},
+var TRI=[{k:'all',n:'全部開放',tip:'迷宮做好的英雄全部能用（R、SR、SSR、UR）',def:false,g:1},{k:'sr',n:'全部 SR（含 R）',def:true,g:1},{k:'ssr',n:'全部 SSR',def:false,g:1},{k:'ur',n:'全部 UR',def:false,g:1},{k:'init4',n:'初始 4 隻',tip:'劍士、木靈使、火法師、神射手',def:false,g:1},
  {k:'tk',n:'打贏 BOSS 送 1 張「SSR 自選召喚卷」，並保留學生自己解鎖的名單',tip:'關掉＝不送卷，學生之前用卷解鎖的英雄也暫時不能用（名單不會刪，再打開就回來）',def:true,g:2},
  {k:'keep',n:'讓學生把身上的裝備和道具帶回個人倉庫',tip:'關掉＝探險結束後裝備和道具不保留',def:true,g:2}];
 var triCloud={},triEdit={},triBusy=false,READY=(function(){var o={},a=window.MZ_READY_LIST||{},b=window.MZ_READY_TEST_LIST||{},k;for(k in a)o[k]=1;for(k in b)o[k]=1;return Object.keys(o).filter(function(n){return (window.MZT_RAR||{})[n]!=='X'})})();
