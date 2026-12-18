@@ -108,7 +108,7 @@
         ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:#0d1a12;';
         var fr = document.createElement('iframe'); fr.id = 'mz-frame'; fr.setAttribute('allow', 'autoplay; fullscreen');
         fr.style.cssText = 'border:0;width:100%;height:100%;display:block;';
-        fr.src = 'muzha-test/index.html?from=main&v=T1217f'+(Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
+        fr.src = 'muzha-test/index.html?from=main&v='+Date.now()+   /* ★ v5.849.0 老師 12-18「檢查主遊戲和開放測試版是否完全同步」：原本固定 v=T1217f，迷宮首頁可能吃到瀏覽器裡的舊檔(首頁再決定 game.html 版本)；改成每次開都拿最新首頁，和直接開試玩版一樣新 */ (Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
         ov.appendChild(fr); document.body.appendChild(ov);
         try{ fr.focus(); }catch(_){}
       };

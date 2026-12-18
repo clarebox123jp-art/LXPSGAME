@@ -594,7 +594,7 @@ html body:not(.touch) #bSit::after{content:'G';position:absolute;right:-4px;top:
 .fm-nm{font-size:clamp(22px,2.6vw,34px);font-weight:900;color:#f0c060;text-shadow:0 0 12px rgba(240,192,96,.5)}
 .fm-line{font-size:15px;color:#d8caff;margin:2px 0 6px;border-left:3px solid rgba(155,109,255,.6);padding-left:8px;line-height:1.45}
 .fm-tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.fm-tags span{color:#fff;font-weight:800;font-size:14px;padding:2px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 4px rgba(0,0,0,.35);line-height:1.5}
-.fm-st{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+.fm-st{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}.fm-st.fm-st2,#form .fm-st.fm-st2{grid-template-columns:repeat(4,minmax(0,1fr))}.fm-st.fm-st2 .h{grid-column:1/-1}.fm-st .d{border-color:#66aaff99;color:#8fc4ff}
 .fm-st span{font-size:14px;background:rgba(0,0,0,.4);border:1px solid;border-radius:6px;padding:3px 6px;text-align:center}
 .fm-st b{font-size:17px}
 .fm-st .h{border-color:#ffffffaa}.fm-st .a{border-color:#ff6633aa;color:#ff8855}.fm-st .p{border-color:#ffe06688;color:#ffdd55}.fm-st .s{border-color:#44ff8888;color:#55ee88}
@@ -2234,7 +2234,7 @@ function hpD(v){return Math.max(0,Math.ceil((v||0)/HPK-1e-9))}function hpN(v){re
    敏捷 agi：速度 +1(速度本來就管移動/普攻間隔/詠唱)、跳躍高度和距離 +1%(最多 +50%)、翻滾距離(0 點只有原本的 30%，每點 +1.4%，50 點回到 100%)、耐力回復速度 +1%(最多 +50%)
    存檔只存四個數字＋重置次數 r(LVX.pts[英雄名]={vit,str,wis,agi,r})，不存圖。迷宮還沒開放，舊的 hp/atk/sp/spd 點數直接不讀(老師：沒有舊存檔問題)。 */
 const AT_K=['vit','str','wis','agi'],AT_CAP=50,AT_N={vit:'🛡 體魄',str:'💪 力量',wis:'📘 智慧',agi:'🪶 敏捷'},
- AT_D={vit:'血量・回血・防禦<br>抗擊退・抗身體異常',str:'攻擊・物理傷害・擊退<br>暴擊・格擋',wis:'特技・法術威力<br>回能量・抗精神異常<br>法術範圍・抗打斷',agi:'速度・攻速・詠唱・命中・迴避<br>跳更高・翻滾更遠・耐力回更快'},
+ AT_D={vit:'血量・回血・防禦（減傷）<br>暴擊抵抗・抗擊退・抗身體異常',str:'攻擊・物理傷害・擊退<br>暴擊・格擋',wis:'特技・法術威力<br>回能量・抗精神異常<br>法術範圍・抗打斷',agi:'速度・攻速・詠唱・命中・迴避<br>跳更高・翻滾更遠・耐力回更快'},
  AT={hpPct:.02,regen:.001,regenT:10,def:.006,kbRes:.01,res:.01,dmg:.005,kb:.01,en:.01,jump:.01,roll0:.3,sta:.01},AT_BODY=['poison','stun','para','freeze','sleep'],AT_MIND=['blind','confuse','magic','reverse'];
 function lvHp(L){return 1}
 /* ★ 老師 12-12：翻滾基礎距離縮成原本的 30%，敏捷 50 點回到 100%(線性)；翻滾時間/無敵時間/耐力消耗不變，只是滾得比較近。緊急關閉 window._mzRollOff=1 */
@@ -2247,7 +2247,7 @@ function remoteCard(k){
 }
 function ptsOf(k){const n=mzHName(k),p=remoteCard(k)?.p||(LVX.pts&&LVX.pts[n])||{},L=mzHLv(k);let left=Math.max(0,L-1)*PT_LV;const o={};AT_K.forEach(f=>{const v=Math.max(0,Math.min(AT_CAP,Math.floor(+p[f]||0),left));o[f]=v;left-=v});return o}
 function ptsFree(k){const L=mzHLv(k),p=ptsOf(k);return Math.max(0,(L-1)*PT_LV-(p.vit+p.str+p.wis+p.agi))}
-function atStats(d,p){return {hp:Math.round((d.hp+p.vit)*(1+AT.hpPct*p.vit)),atk:d.atk+p.str,sp:d.sp+p.wis,spd:(d.spd||0)+p.agi}}
+function atStats(d,p){return {hp:Math.round((d.hp+p.vit)*(1+AT.hpPct*p.vit)),atk:d.atk+p.str,def:Math.round((Math.round((+d.hp||0)/6)+p.vit)*2),sp:d.sp+p.wis,spd:(d.spd||0)+p.agi}}   /* ★ T1218t 加「防禦」＝體魄總值(基本體魄＋配點) */
 /* ★ 12-13 老師：四維要「以包含基本素質為起始」，不是從 0。基本四維只是顯示用(戰鬥數值完全不變)，照現行換算反推：力量 1 點＝攻擊 1、智慧 1 點＝特技 1、敏捷 1 點＝速度 1，所以基本力量／智慧／敏捷＝英雄原本的攻擊／特技／速度；血量數字比較大(58～130)，基本體魄＝血量 ÷ AT_BASE_HP 四捨五入。配點上限 AT_CAP 不變，基本另計 */
 const AT_BASE_HP=6;function atBase(k){const d=HD[k]||{};return {vit:Math.round((+d.hp||0)/AT_BASE_HP),str:Math.round(+d.atk||0),wis:Math.round(+d.sp||0),agi:Math.round(+d.spd||0)}}
 function hStats(k){const d=HD[k],p=ptsOf(k),L=mzHLv(k);return Object.assign(atStats(d,p),{L,p,free:ptsFree(k)})}
@@ -2979,7 +2979,7 @@ function orbClear(x,y){
 Object.values(MD).forEach(d=>{if(d.h)d.h=Math.round(d.h*(d.boss?.65:.5))});
 function spawnEnemy(ty,x,y,el,room){twImage(ty);const d=MD[ty];const hm=d.boss?(MZTEST?2.4*BOSS_HP_UP:2.4):(ty==='mimic'?1:.8);   /* ★ 12-14 老師：多了光之一擊，BOSS 血量加 10%(BOSS_HP_UP) */let mh=Math.round(d.hp*hm*(el?2.2:1));
  mh=Math.round(mh*(d.boss?ringHp():rgv('hp'))*(d.boss?3:ty==='mimic'?1.5:1.3));   /* ★ 12-08 一般怪血量 2.9→1.3，幾下就打倒 */   /* 12-07 四人同時戰鬥：血量提高 */const e={gh:L&&L.e?hAt(x,y-4):0,ty,d,x,y,hp:mh,mh,atk:d.atk*(el?1.3:1)*(d.boss?1.6*rgv('boss'):1.6*rgv('atk'))   /* ★ 12-08 一般怪攻擊 ×2.09→×1.6(楓之谷/RO 式好上手) */,sp:d.sp*(el?1.3:1)*1.7*(d.boss?rgv('boss'):rgv('atk')),agi:rgv('agi'),el,room,st:{},cd:d.sk.map((s,i)=>s.c*R*(.4+Math.random()*.6)),atkCd:1+Math.random(),state:'idle',wt:0,face:1,awake:0,wx:x,wy:y,wanderT:0,hurt:0,bob:Math.random()*6,boss:!!d.boss,tough:100,down:0,ult:[0,0]};
- {const lo=d.boss?(S0&&!S0.tut&&!TUTL?MZLV.bossLv:0):mzLo(room,x,y),lv=ty==='xing'?(hero().d.lv||1)+5:S0?roomLevel(lo):1+lo,m=lvMul(lv);e.lv=lv;e.lo=lo;if(m!==1){e.mh=Math.round(e.mh*m);e.hp=e.mh;e.atk*=m;e.sp*=m}}   /* ★ 12-13 老師：每間房等級不同(mzLo)，BOSS 固定基礎+10、血量攻擊照這個等級算 */   /* ★ v5.700.0 幻境等級：怪物等級(BOSS 經驗另算 +3 級) */
+ {const lo=d.boss?(S0&&!S0.tut&&!TUTL?MZLV.bossLv:0):mzLo(room,x,y),lv=ty==='xing'?(hero().d.lv||1)+5:S0?roomLevel(lo):1+lo;e.lv=lv;e.lo=lo;mobPts(e,lv)}   /* ★ T1218t 魔物升級改成跟英雄一樣：每級 2 點素質(原本每級 +3% 血量攻擊特技) */   /* ★ 12-13 老師：每間房等級不同(mzLo)，BOSS 固定基礎+10、血量攻擊照這個等級算 */   /* ★ v5.700.0 幻境等級：怪物等級(BOSS 經驗另算 +3 級) */
  mzAffix(e);S0.ens.push(e);return e}
 function mzAffix(e){if(!e.el||e.boss||TUTL)return;   /* ★ 12-13 老師(試玩版)：★、★★、★★★ 的精英都有特殊能力；只有新手教學關沒有 */const ks=Object.keys(AFX),k=ks[Math.floor(Math.random()*ks.length)];e.afx=k;
  if(k==='shield')e.st.shield={t:9999,v:Math.round(e.mh*.3)};if(k==='swift'){e.spdM=1.3;e.agi=(e.agi||1)*1.3}}
@@ -3253,14 +3253,18 @@ function gemWeapon(g,e){
  return {el,lv}
 }
 function gemProc(g,e){for(const k in g)if(GEM_AIL[k]&&Math.random()<.1*Math.min(3,g[k]))addSt(e,GEM_AIL[k],1,0)}
-/* ★ T1218t 老師 12-18「覺得玩家造成的傷害太高了，魔物和玩家都要有防禦力」(只在試玩版 MZTEST)
-   防禦力公式(攻擊越高越能打穿，永遠打得動)：傷害 ×(攻擊+20)÷(攻擊+20+防禦)
-   魔物防禦＝(3＋每級 1.5)×(精英 1.3／BOSS 1.5)；英雄防禦＝2＋每級 0.4。英雄每級加 2 點攻擊，魔物等級跟隊伍平均等級走，
-   所以 1 級時一般怪約少 9%、30 級約少 34%、60 級以上約少 38～40%(BOSS 1 級少 14%、30 級少 44%、60 級以上少 48～50%)；魔物打英雄 1 級約少 5%、30 級少 22%、60 級少 29%。持續傷害、固定傷害、光之一擊不吃防禦。數字只改這一行。 */
-const DEF_E0=3,DEF_E_LV=1.5,DEF_EL=1.3,DEF_BOSS=1.5,DEF_H0=2,DEF_H_LV=.4,DEF_PAD=20
+/* ★ T1218t 老師 12-18「覺得玩家造成的傷害太高了，魔物和玩家都要有防禦力」＋「讓魔物升級加成也跟英雄一樣。無論是英雄還是魔物，『體質』影響基礎防禦力(減傷)和暴擊抵抗」
+   ● 防禦＝體魄(體質)總值×2：基本體魄(血量÷6，魔物最多算到 20)＋配點。魔物每升 1 級也拿 2 點，四項平均分、每項最多 50(跟英雄一樣：體魄加血量、力量 1 點＝攻擊 1、智慧 1 點＝特技 1、敏捷加閃避)。
+   ● 減傷：傷害 ×(攻擊＋20)÷(攻擊＋20＋防禦)。攻擊越高越能打穿，永遠打得動；持續傷害、固定傷害、光之一擊不吃防禦。
+   ● 暴擊抵抗：每 1 點防禦讓對方暴擊率 −0.2%(最多 −15%)。魔物也會暴擊(一般 5%、BOSS 8%，傷害 ×1.5)。
+   主遊戲進迷宮和直接開試玩版是同一份檔案、同一套規則。數字只改這一行。 */
+const DEF_PAD=20,DEF_PER_VIT=2,DEF_MOB_VIT_HP=120,CRIT_RES=.002,CRIT_RES_MAX=.15,MOB_CRIT=.05,BOSS_CRIT=.08
 function defMul(A,D){return D>0?(Math.max(0,A||0)+DEF_PAD)/(Math.max(0,A||0)+DEF_PAD+D):1}
-function eDef(e){if(e.def==null)e.def=Math.round((DEF_E0+DEF_E_LV*Math.max(0,(e.lv||1)-1))*(e.boss?DEF_BOSS:e.el?DEF_EL:1));return e.def}
-function hDef(h){return Math.round(DEF_H0+DEF_H_LV*Math.max(0,((h&&h.d&&h.d.lv)||1)-1))}
+function critRes(D){return Math.min(CRIT_RES_MAX,Math.max(0,D||0)*CRIT_RES)}
+function eDef(e){if(e.def==null)e.def=Math.round((Math.round(Math.min(DEF_MOB_VIT_HP,+e.d?.hp||0)/AT_BASE_HP)+(e.ab?.vit||0))*DEF_PER_VIT);return e.def}
+function hDef(h){if(!h)return 0;return Math.round((Math.round((+(HD[h.k]?.hp??h.d?.hp)||0)/AT_BASE_HP)+atV(h,'vit'))*DEF_PER_VIT)}
+function mobPts(e,lv){const P=PT_LV*Math.max(0,(lv||1)-1),q=Math.min(AT_CAP,Math.floor(P/4)),ab={vit:Math.min(AT_CAP,q+Math.max(0,P-4*q)),str:q,wis:q,agi:q};e.ab=ab;e.def=null
+ const am=1,sm=1;e.mh=Math.round((e.mh+ab.vit)*(1+AT.hpPct*ab.vit));e.hp=e.mh;e.atk+=ab.str*am;e.sp+=ab.wis*sm}
 function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=mzCastPower();if(!o.dot&&skyUp(e)&&hero().d.cls==='m')return 0;if(kbFollower()&&kbOrder()!==e)return 0;if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.bt?.kb?.tut&&S0.bt.kb.picked!==e)return 0;if(S0.tut?.aimMob===e)return 0;
  if(e.heavyTarget&&heavyLesson()){
   if(!o.heavy||hero().k!=='sword')return 0
@@ -3269,11 +3273,12 @@ function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=m
  if(o.fixed){const a=buCapA(e,Math.round(amt*(wrongCard?.5:1)),o);mzMerit(0,Math.min(e.hp,a),S0.team[o.meritSource]);contribute(0,Math.min(e.hp,a));e.hp-=a;if(a>0){if(o.shotEl)shotImpact(e,o.shotEl,o.heavy);castTarget(e,false);kbConfirm(e);if(airWeak)skyHit(e,false)}e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.22});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'固定 '+a,'#fff',2);if(e.hp<=0)killEnemy(e);return a}
  if(!o.dot&&!o.any){const hc=hero().d.cls;if(!skyReach(hc,e)){if(!e.hgT||time>e.hgT){e.hgT=time+1;addTxt(e.x,e.y-e.d.h-(e.gh||0)*12,'高低差打不到','#ccc')}return 0}amt*=highBonus(S0.gh,skyUp(e)?S0.gh:(e.gh||0));o.back=isBack(S0.x,S0.y,e.x,e.y,[e.face||1,0]);if(o.back)amt*=BACK_MUL;o.blk=blkRoll(e,0,o.back,o);if(e.d.shieldF&&!o.back&&!e.down&&e.state!=='rec'&&!CTRL.some(k=>e.st[k])){o.mul=(o.mul||1)*(o.skill||o.fin?.7:.4);if(!e.shT||time>e.shT){e.shT=time+.8;addTxt(e.x,e.y-e.d.h-30,'蟹殼擋住！繞到背後打','#9fd0ff')}}}
  if(e.st.invinc&&!o.dot&&!o.ignore){addTxt(e.x,e.y-e.d.h,'無敵','#ccc');return 0}
+ if(!o.dot&&!o.fixed&&!o.ignore&&e.ab?.agi&&Math.random()<Math.min(.2,.002*e.ab.agi)){addTxt(e.x,e.y-e.d.h-6,'閃避','#9ef');return 0}   /* ★ T1218t 魔物敏捷＝閃避(跟英雄一樣每點 0.2%，最多 20%) */
  let a=amt*(o.dot?1:CH_MUL);if(!o.dot){a*=blessing.atkMul*(o.mul||1);const h=hero();a*=abDmg(h,o);if(!o.pet)a*=1+(playerStar("hit")+(o.normal?playerStar("normal"):o.skill?playerStar("skill"):0))/100;if(h.st.relay)a*=1.5;if(h.st.flash){a*=2;delete h.st.flash}if(h.st.atkup)a*=1+(h.st.atkup.v||.3);if(h.st.awaken)a*=2;if(h.k==='twin'&&twinDark(h))a*=1.3;if(h.k==='mjj')a*=1+(h.mjStack||0);if(o.skill&&S0.buT>time&&S0.buK===h.k&&sklOn())a*=1+(bulLv(gemSource(h,'bu'))-1)*BUL_PCT/100;const eb=h.eqB||null,skb=o.skill?sklB(h):0;if(eb||skb)a*=1+(((eb&&eb.allDmg)||0)+(o.normal?(eb&&eb.naDmg)||0:0)+(o.skill?((eb&&eb.skDmg)||0)+skb:0))/100;
   let cc=.1+(o.pet?0:playerStar('crit')/100)+.002*atV(h,'str')+blessing.crit+(eb&&eb.crit?eb.crit/100:0)+(h.k==='zcg'?(h.tide||0)*.1:0);let cm=1.5+(o.pet?0:playerStar("power")/100);if(o.normal&&S0.team.some(t=>t.k==='bball'&&t.alive)){cc+=.5;cm=1.5}
-  if(h.k==='mjj'&&!o.pet){o.crit=true;cm+=.1}if(o.crit===undefined)o.crit=Math.random()<cc;if(o.crit)a*=cm;a*=.9+Math.random()*.2}
+  if(h.k==='mjj'&&!o.pet){o.crit=true;cm+=.1}if(o.crit===undefined)o.crit=Math.random()<cc-critRes(eDef(e));   /* ★ T1218t 魔物體魄＝暴擊抵抗 */if(o.crit)a*=cm;a*=.9+Math.random()*.2}
  if(e.twWeak>time&&!o.dot)a*=1.35;if(e.down)a*=1.5;if(e.coreT&&time<e.coreT)a*=2;if(e.st.vuln&&!o.dot)a*=1+(e.st.vuln.v||.25);if(!o.dot&&e.st.wet&&(o.el||elH(hero()))==='thunder'){a*=1.3;o.wz=1}   /* ★ 元素連鎖：濕身被雷打 ×1.3 */if(e.st.sleep&&e.boss)a*=1.5;if(e.boss&&e.tired)a*=1+.2*e.tired;if(e.boss&&e.fitD)a*=e.fitD;if(o.blk&&!e.down){a*=.5;addTxt(e.x,e.y-e.d.h-26,'格擋','#9fd0ff');advSfx('sfx-guard',.6)}if(o.pierced)addTxt(e.x,e.y-e.d.h-26,'貫穿格擋','#ffb020');if(o.back)addTxt(e.x,e.y-e.d.h-44,'背擊！','#ff9a3c');
- if(MZTEST&&!o.dot){const h=hero();a*=defMul(o.normal?naAtk(h):Math.max(h.d.atk||0,h.d.sp||0),eDef(e))}   /* ★ T1218t 魔物防禦力 */
+ if(!o.dot){const h=hero();a*=defMul(o.normal?naAtk(h):Math.max(h.d.atk||0,h.d.sp||0),eDef(e))}   /* ★ T1218t 魔物防禦力(體魄) */
  if(e.st.shield&&!o.dot&&!o.ignore){const ab=Math.min(e.st.shield.v,a);e.st.shield.v-=ab;a-=ab;if(e.st.shield.v<=0)delete e.st.shield}
  const airLanded=airWeak&&a>0;a=Math.max(1,Math.round(a*(wrongCard?.5:1)));a=buCapA(e,a,o);if(e.twTrial&&e.state==='wind'&&!o.dot&&a>0)e.twHits++;mzMerit(0,Math.min(e.hp,a),S0.team[o.meritSource]);contribute(0,Math.min(e.hp,a));e.hp-=a;if(a>0){castTarget(e,false);if(airLanded)skyHit(e,false);if(weapon&&e.hp>0)gemProc(weapon,e);if(!o.dot&&!o.pet)kbConfirm(e)}e.hurt=.18;
  if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);hitSnd(e,o);
@@ -3316,7 +3321,7 @@ function hurtHero(h,amt,o){if(h.inTea)return;o=o||{};const src=o.src||hitSrc;hit
  const shOn=!!h.st.shield;
  if(!o.dot&&S0.guard&&S0.tut&&!S0.tut.blk){S0.tut.blk=1;setTimeout(()=>toast(time-S0.guardT0<.2?'🌟 完美防禦！剛舉盾就擋下，太厲害了！':'🛡 擋下來了！傷害變很少。剛被打的瞬間才舉盾＝完美防禦！',2600),50)}
  if(!o.dot&&S0.guard){if(time-S0.guardT0<.2){addTxt(S0.x,S0.y-96,'完美防禦！','#9ff',1);timedGuard(h,src,amt);sfx('parry');hitStop=Math.max(hitStop,.12);S0.en=Math.min(10,S0.en+1);return}amt*=.3;sfx('block');addTxt(S0.x,S0.y-96,'格擋 '+Math.round(amt*7/3),'#9fd0ff');{const c=staCost(h,STA_MX*.1);if(c>0){h.sta=Math.max(0,(h.sta??STA_MX)-c);h.staT=time;if(h.sta<=0){h.staEx=1;staOut()}}}}   /* ★ T1218o：防禦中被打到(非完美防禦)耐力 -10%；完美防禦不扣 */
- let a=amt;if(!o.dot){a*=1-playerStar('guard')/100;if(S0.guard)a*=1-playerStar('block')/100}if(!o.dot&&h.eqB?.gemDef)a*=1-.1*Math.min(3,h.eqB.gemDef[o.el||gemAffinity(src)]||0);if(assist)a*=.6;if(!o.dot)a*=1-AT.def*atV(h,'vit');if(MZTEST&&!o.dot&&src&&src.atk!=null)a*=defMul(src.atk,hDef(h));   /* ★ T1218t 英雄防禦力 */   /* ★ 體魄：基本防禦最多 −30% */if(!o.dot&&S0.sweat>0){a*=1.3;addTxt(S0.x,S0.y-118,'破綻！','#ff5a4a')}{const eb=h.eqB;if(!o.dot){const dodge=Math.min(.4,((eb?.dodge||0)+playerStar("avoid"))/100+.002*atV(h,'agi'));if(dodge&&Math.random()<dodge){addTxt(S0.x,S0.y-70,'閃避！','#9ef');return}if(eb?.dr)a*=1-Math.min(.5,eb.dr/100)}}if(src&&src.boss&&!o.dot){if(!h.d.melee)a*=.75;if(src.tired)a*=1-.06*src.tired;if(src.fitD)a/=Math.sqrt(src.fitD)}if(src&&!o.dot){if(src.gh!==undefined||src.d)a*=highBonus(src.gh||0,(skyUp(src)||S0.fly>0)?(src.gh||0):S0.gh);const bk=isBack(src.x,src.y,S0.x,S0.y,heroFaceV());if(bk){a*=BACK_MUL;addTxt(S0.x,S0.y-112,'背擊！','#ff6b3c')}{const po={pierce:src.pierce||0};if(blkRoll(h,1,bk,po)){a*=.5;addTxt(S0.x,S0.y-94,'格擋','#9fd0ff');advSfx('sfx-guard',.65)}}}if(!o.dot&&h.st.dr)a*=1-(h.st.dr.v||.1);a=mzIn(h,a,o,src);if(a>0)a=b3In(h,a,o,src);if(a>0)a=b4In(h,a,o,src);if(a>0)a=b5In(h,a,o,src);if(a<=0)return;
+ let a=amt;if(!o.dot){a*=1-playerStar('guard')/100;if(S0.guard)a*=1-playerStar('block')/100}if(!o.dot&&h.eqB?.gemDef)a*=1-.1*Math.min(3,h.eqB.gemDef[o.el||gemAffinity(src)]||0);if(assist)a*=.6;if(!o.dot&&src&&src.atk!=null){a*=defMul(src.atk,hDef(h));if(Math.random()<(src.boss?BOSS_CRIT:MOB_CRIT)-critRes(hDef(h))){a*=1.5;addTxt(S0.x,S0.y-136,'被暴擊！','#ff7a5a')}}   /* ★ T1218t 英雄防禦＝體魄(原本體魄每點減傷 0.6% 改成這個)；魔物會暴擊、體魄抵抗 */if(!o.dot&&S0.sweat>0){a*=1.3;addTxt(S0.x,S0.y-118,'破綻！','#ff5a4a')}{const eb=h.eqB;if(!o.dot){const dodge=Math.min(.4,((eb?.dodge||0)+playerStar("avoid"))/100+.002*atV(h,'agi'));if(dodge&&Math.random()<dodge){addTxt(S0.x,S0.y-70,'閃避！','#9ef');return}if(eb?.dr)a*=1-Math.min(.5,eb.dr/100)}}if(src&&src.boss&&!o.dot){if(!h.d.melee)a*=.75;if(src.tired)a*=1-.06*src.tired;if(src.fitD)a/=Math.sqrt(src.fitD)}if(src&&!o.dot){if(src.gh!==undefined||src.d)a*=highBonus(src.gh||0,(skyUp(src)||S0.fly>0)?(src.gh||0):S0.gh);const bk=isBack(src.x,src.y,S0.x,S0.y,heroFaceV());if(bk){a*=BACK_MUL;addTxt(S0.x,S0.y-112,'背擊！','#ff6b3c')}{const po={pierce:src.pierce||0};if(blkRoll(h,1,bk,po)){a*=.5;addTxt(S0.x,S0.y-94,'格擋','#9fd0ff');advSfx('sfx-guard',.65)}}}if(!o.dot&&h.st.dr)a*=1-(h.st.dr.v||.1);a=mzIn(h,a,o,src);if(a>0)a=b3In(h,a,o,src);if(a>0)a=b4In(h,a,o,src);if(a>0)a=b5In(h,a,o,src);if(a<=0)return;
  if(!o.dot&&h.k==='mjj'&&time>(h.mjT||0)){h.mjT=time+R;a*=.85;S0.en=Math.min(10,S0.en+2);h.mjStack=Math.min(.5,(h.mjStack||0)+.1);addTxt(S0.x,S0.y-130,'魔皇鬥氣 攻擊+'+Math.round(h.mjStack*100)+'%','#ff5050')}
  if(S0.stress&&!o.dot&&!folCtx()){S0.stress.acc+=a;addTxt(S0.x,S0.y-74,'壓力 +'+hpN(a),'#ffd54a');S0.iv=.45;return}
  if(h.st.shield&&!o.dot){const ab=Math.min(h.st.shield.v,a);h.st.shield.v-=ab;a-=ab;if(h.st.shield.v<=0)delete h.st.shield}
@@ -11250,7 +11255,7 @@ function lessonLevel(show=false){
  if(tt.gear||paused||S0.bt)return
  if(!tt.statsLearned){
   tutSay('升級了！先認識四種素質',null,
-   '<b>🛡 體魄（體質）</b>　血量更多，受傷變少，也更能抵抗擊退。<br>'+
+   '<b>🛡 體魄（體質）</b>　血量更多，防禦變高(受傷變少)、比較不會被暴擊，也更能抵抗擊退。魔物也一樣有體魄喔！<br>'+
    '<b>💪 力量</b>　物理攻擊更強，更容易暴擊和格擋。<br>'+
    '<b>📘 智慧</b>　提升法術威力與範圍，詠唱較難被打斷。<br>'+
    '<b>🪶 敏捷（速度）</b>　移動與攻擊更快，更容易命中和閃避。',
@@ -12015,7 +12020,7 @@ let fmAdd={k:null,vit:0,str:0,wis:0,agi:0},potN=0;
 function fmAddN(){return fmAdd.vit+fmAdd.str+fmAdd.wis+fmAdd.agi}
 function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small>由隊友本人管理屬性</small>';const lock=mz===1;if(!lesson&&fmAdd.k!==k)fmAdd={k,vit:0,str:0,wis:0,agi:0};const add=lesson?lesson.draft:fmAdd,Q=lesson?{p:{vit:0,str:0,wis:0,agi:0},free:PT_LV,L:lesson.L}:hStats(k),n=lesson?PT_LV-lesson.left:fmAddN(),p2={};AT_K.forEach(f=>p2[f]=Q.p[f]+add[f]);const N=atStats(HD[k],p2),left=Q.free-n,used=Q.p.vit+Q.p.str+Q.p.wis+Q.p.agi,B0=atBase(k);
  const st=(c,ic,f)=>'<span class="'+c+'">'+ic+' <b>'+Q[f]+(N[f]!==Q[f]?'<u>→'+N[f]+'</u>':'')+'</b></span>';
- let h=mz?'':'<div class="fm-st">'+st('h','❤ 血量','hp')+st('a','⚔ 攻擊','atk')+st('p','✦ 特技','sp')+st('s','💨 速度','spd')+'</div>';
+ let h=mz?'':'<div class="fm-st fm-st2">'+st('h','❤ HP','hp')+st('a','⚔ 攻擊','atk')+st('d','🛡 防禦','def')+st('p','✦ 特技','sp')+st('s','💨 速度','spd')+'</div>';   /* ★ T1218t 老師 12-18：HP 在最上排，下面四格：攻擊 防禦 特技 速度 */
  if(!own)return h;
  h+='<div class="fm-ath">🌱 成長素質<small>'+(Q.L>=2?'可分配 <b>'+left+'</b> 點':'升到 Lv.2 開始有點數')+'（<var style="font-style:normal;color:#9fd0ff">藍色</var>＝基本、<var style="font-style:normal;color:#ffb066">橘色</var>＝配點；每升 1 級 '+PT_LV+' 點，每項最多配 '+AT_CAP+'）</small></div><div class="fm-at">'
   +AT_K.map(f=>'<div class="fa"><b>'+AT_N[f]+'</b><i title="基本 '+B0[f]+'＋配點 '+(Q.p[f]+add[f])+'"><var class="fb0">'+B0[f]+'</var><var class="fp0'+(add[f]?' fpN':'')+'">＋'+(Q.p[f]+add[f])+'</var></i><cite>配點 '+(Q.p[f]+add[f])+'/'+AT_CAP+'</cite><em>'+AT_D[f]+'</em><span><button class="am" data-f="'+f+'"'+(add[f]?'':' disabled')+'>−</button><button class="ap" data-f="'+f+'"'+(!lock&&left>0&&p2[f]<AT_CAP?'':' disabled')+'>＋</button></span></div>').join('')+'</div>'

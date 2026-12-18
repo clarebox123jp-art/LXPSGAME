@@ -76,7 +76,7 @@ function radarHtml(k,pre){if(!api())return '';try{return radar4(k,pre)}catch(e){
 var R4NOTE='<small><b style="color:#2a6fc0">■</b> 基本　<b style="color:#c8501e">■</b> 配點　<b style="color:#2e8b4a">■</b> 裝備、至寶<br>每條線分 10 格，99 到頂</small>';
 function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w?' class="w"':'')+'><span>'+n+'</span><span><b>'+v+'</b>'+(add?'<em>'+add+'</em>':'')+'</span></div>'},p=function(v){return (Math.round(v*10)/10)+'%'};
   return '<div class="stw"><div class="rad">'+radar4(k)+R4NOTE+'</div><div class="stt">'
-   +row('❤ 血量上限',S.hp,S.hpA?'裝備 +'+S.hpA:'')+row('⚔ 攻擊',S.atk,b.atk?'裝備 +'+b.atk:'')+row('✦ 特技',S.sp,b.sp?'裝備 +'+b.sp:'')+row('💨 速度',S.spd,b.spd?'裝備 +'+b.spd:'')
+   +row('❤ HP',S.hp,S.hpA?'裝備 +'+S.hpA:'',1)+row('⚔ 攻擊',S.atk,b.atk?'裝備 +'+b.atk:'')+row('🛡 防禦',S.Q.def||0,'體魄越高越硬')+row('✦ 特技',S.sp,b.sp?'裝備 +'+b.sp:'')+row('💨 速度',S.spd,b.spd?'裝備 +'+b.spd:'')   /* ★ T1218t 老師 12-18：戰鬥能力改成 HP(最上排)＋下面四格 攻擊 防禦 特技 速度 */
    +row('🛡 受到傷害','-'+p(b.dr))+row('💥 所有傷害','+'+p(b.allDmg))+row('🗡 普攻傷害','+'+p(b.naDmg))+row('📗 技能傷害','+'+p(b.skDmg),A.sklLv(k)>1?'含技能 Lv.'+A.sklLv(k):'')
    +row('🎯 暴擊率','+'+p(b.crit))+row('🍃 閃避率','+'+p(b.dodge))+row('💗 每 10 秒回血',p(b.regenPct))+row('🔰 開場護盾',b.openShield?Math.round(b.openShield*4):0)
    +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
