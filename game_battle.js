@@ -75226,6 +75226,9 @@ window._twiBossBgmId = function(p2Names){
 // ★ v5.850.0 老師 12-18 整批：台灣第一、二章 19 關專屬 BOSS 曲(Suno A 版，和幻境迷宮 tw01～tw20 同一首；玉山保留原曲、第三章六首不變)
 //   選到的 BOSS(或中斷恢復時用第二章 BOSS 名字兜底)才臨時建 <audio id="bgm-twa-<關卡id>">；對不到就回 null ⇒ 照舊台灣 BOSS 輪播。
 window._TWA_BGM = {changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
+/* ★ v5.851.0 老師 12-18：台灣關地圖 BOSS 選單改用 Codex 像素 BOSS 待機圖(img/tw_px/twNN.webp)取代縮小圓形立繪 */
+window._TW_PX = {changhua_braised:'tw01',taichung_pineapple:'tw02',shenkeng_tofu:'tw03',alishan_tree:'tw04',lanyu_octopus:'tw05',sanxia_indigo:'tw06',ximen_pearl:'tw07',sun_moon_mirror_boss:'tw08',taipei_101_warlord:'tw09',yushan_giant:'tw10',keelung_ghostport:'tw11',tamsui_sunset:'tw12',jiufen_goldmine:'tw13',tainan_anping:'tw14',kaohsiung_steel:'tw15',kenting_lighthouse:'tw16',taroko_marble:'tw17',yilan_turtle:'tw18',penghu_basalt:'tw19',kinmen_windlion:'tw20',twi_atayal_suns:'tw21',twi_bunun_flood:'tw22',twi_amis_giant:'tw23',twi_paiwan_ball:'tw24',twi_rukai_mist:'tw25',twi_tao_wave:'tw26'};
+function _getTaiwanBossPx(id){ const k = window._TW_PX && window._TW_PX[id]; return k ? 'img/tw_px/' + k + '.webp?v=1218' : ''; }
 window._twaBossBgmId = function(p2Names){
   try{
     var M = window._TWA_BGM, sel = window._advSelectedTaiwanBoss, _n = Array.isArray(p2Names) ? p2Names : [], key = (sel && M[sel]) ? sel : null;

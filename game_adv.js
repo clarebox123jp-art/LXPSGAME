@@ -11622,7 +11622,13 @@ window._showTaiwanMap = function(){
       'box-shadow:0 3px 14px rgba(0,30,80,0.6);';
 
     const _imgUrl = (typeof _getTaiwanBossImage === 'function') ? _getTaiwanBossImage(bossId) : '';
-    const _avatar =
+    const _pxUrl = (typeof _getTaiwanBossPx === 'function') ? _getTaiwanBossPx(bossId) : '';   // ★ v5.851.0 老師 12-18：像素 BOSS 待機圖取代縮小圓形立繪
+    const _avatar = _pxUrl ?
+      '<div style="width:100px;height:100px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;' +
+      'background:radial-gradient(ellipse 60% 22% at 50% 90%,' + _accent + '55,transparent 100%);">' +
+        '<img src="' + _pxUrl + '" alt="" style="max-width:100%;max-height:100%;image-rendering:pixelated;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.6));" ' +
+        'onerror="this.outerHTML=\'<span style=&quot;font-size:56px;line-height:1;&quot;>' + (boss.bossEmoji||'👹') + '</span>\'">' +
+      '</div>' :
       '<div style="width:100px;height:100px;flex-shrink:0;border-radius:50%;overflow:hidden;' +
       'background:rgba(0,0,0,0.5);border:3.5px solid ' + _accent + ';' +
       'display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;' +
