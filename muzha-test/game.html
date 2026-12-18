@@ -1072,12 +1072,13 @@ html body #bGY{right:202px;bottom:238px}
 .groveMobs .mc em{font-size:.62em}
 .grove.growing .groveMobs{display:none}
 .groveView summary{font-size:.9em;padding:.24em}
+.grove #scn .bg{object-position:50% 66.5%}   /* ★ T1218t 背景裁切時以苗圃為中心，苗圃永遠看得到 */
 .grove #scn{width:100%;height:36vh;--sx:50%;--sy:80%;border-radius:.8em;margin:0;box-sizing:border-box;position:relative;overflow:hidden}
 .grove #scn .tree{height:81%;width:90%;object-fit:contain;transform-origin:center bottom}
 .grove #scn .slot{width:20%}
 .grove #scn strong{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;text-shadow:0 1px 4px black;background:#10342bcc;border-radius:2em;padding:.12em .8em}
-.grove .gate{position:absolute;height:16.5%;aspect-ratio:.74;bottom:18%;left:50%;transform:translateX(-50%) scale(0);border-radius:55% 55% 22% 22%;overflow:hidden;box-shadow:0 0 .25em #fff6cc,0 0 .7em #b3f9ff9e; border:1px solid #fff7cd99}
-.grove .grown .gate{transition:transform .38s .48s;transform:translateX(-50%) scale(1)}
+.grove .gate{position:absolute;height:16.5%;aspect-ratio:.74;top:var(--sy);left:var(--sx);transform:translate(-50%,-50%) scale(0);border-radius:55% 55% 22% 22%;overflow:hidden;box-shadow:0 0 .25em #fff6cc,0 0 .7em #b3f9ff9e; border:1px solid #fff7cd99}
+.grove .grown .gate{transition:transform .38s .48s;transform:translate(-50%,-50%) scale(1)}   /* ★ T1218t 老師 12-18「種子、大樹和門的位置超出苗圃了，要往苗圃中央放」：門、種子、大樹都對準苗圃中心(--sx/--sy 由 groveFit 依背景圖裁切換算) */
 .grove .gate i{position:absolute;inset:0;border-radius:inherit;background-position:center;background-repeat:no-repeat;background-size:cover;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 57%,#000c 74%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 57%,#000c 74%,transparent 100%)}
 .grove .grown .gate i{animation:groveVista 2.4s ease-out both}
 @keyframes groveVista{from{transform:scale(1.16)}to{transform:scale(1)}}
@@ -1103,7 +1104,7 @@ html body #bGY{right:202px;bottom:238px}
 .grove #scn .tree{aspect-ratio:1;width:auto}
 .grove #scn.planting{height:56vh}
 .grove .gate{box-sizing:border-box}
-.grove .prismLight,.grove .gateFlash{position:absolute;left:50%;bottom:26.25%;height:16.5%;aspect-ratio:1;transform:translate(-50%,50%);pointer-events:none;opacity:0}
+.grove .prismLight,.grove .gateFlash{position:absolute;left:var(--sx);top:var(--sy);height:16.5%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
 .grove .grown .prismLight{transition:opacity .36s .52s;opacity:1}
 .prismLight i{position:absolute;left:50%;bottom:50%;animation-delay:var(--delay)!important;transform-origin:bottom center}
 .prismLight .beam{height:100%;width:34%;margin-left:-17%;background:linear-gradient(transparent,var(--tint) 67%,white);clip-path:polygon(0 0,100% 0,51% 100%,49% 100%);animation:prismBeam 1.25s ease-in-out alternate infinite}
@@ -10818,8 +10819,12 @@ function groveSeed(k,id='dateGlow'){
  <path d="M46 23Q23 61 46 105Q37 64 46 23" fill="#92441c"/><path d="M49 31Q40 72 50 94M21 59L30 72L23 78M62 44L54 61L64 72" fill="none" stroke="#ffe990" stroke-width="3"/>
  <path d="M54 47L58 58L67 62L58 65L54 77L51 65L42 62L51 58Z" fill="#82faff" stroke="#fff"/></g></svg>`
 }
+/* ★ T1218t 苗圃中心在背景圖 plant_bg 的 (50%, 66.5%)(量圖：石圈內泥土 x 33～66%、y 58～74%)；背景是 object-fit:cover，畫面比例不同時會裁掉上下或左右，所以換算成畫面上的百分比 */
+const GROVE_BED=[.5,.665],GROVE_BG=1200/746
+function groveFit(sc){if(!sc)return;const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h)return;const iw=Math.max(w,h*GROVE_BG),ih=iw/GROVE_BG;sc.style.setProperty('--sx',((w-iw)*GROVE_BED[0]+GROVE_BED[0]*iw)/w*100+'%');sc.style.setProperty('--sy',((h-ih)*GROVE_BED[1]+GROVE_BED[1]*ih)/h*100+'%')}
 function groveScene(k){
  const sc=$('scn'),tree=sc.querySelector('.tree')
+ groveFit(sc);if(!sc._gfit&&window.ResizeObserver){sc._gfit=new ResizeObserver(()=>groveFit(sc));sc._gfit.observe(sc)}
  sc.querySelector('strong').textContent=k==='rand'?'木柵樹苗田 · 隨機幻境':'木柵樹苗田 · '+TREES[k].n
  sc.querySelector('.slot').innerHTML=groveSeed(k,'slotGlow')
  // 僅門心顯示目的地。海外地圖集每列四格，第二格為各區代表景點。
