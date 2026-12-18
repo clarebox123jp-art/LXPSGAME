@@ -762,7 +762,7 @@ function restoreTeamBag(raw){
  if(!Array.isArray(bag.luck))return
  const [stacks,streak,got,ok,q,drops]=bag.luck
  const uint=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
- if(!uint(stacks,10)||!uint(streak,2)||!uint(got,1)||!uint(ok,1)||
+ if(!uint(stacks,30)||!uint(streak,2)||!uint(got,1)||!uint(ok,1)||
     typeof q!=='string'||! /^(?:\d{1,7}\/\d{1,7})?$/.test(q)||!Array.isArray(drops))return
  const defs=window.__mzTeaApi?.tre?.(),seenIds=new Set(),loot=[]
  for(const row of drops){

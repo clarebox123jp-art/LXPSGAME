@@ -1,6 +1,6 @@
 // 只保存控制選單的值。隊伍、倉庫、貨幣和副本進度走各自原有的流程。
 ;(function(){
- const defaults={knowledge:true,difficulty:1,sAuto:1,sFollow:true,sSkill:true,sIntro:true,sTalk:true,sAssist:false,sAmb:true,sTele:true,
+ const defaults={knowledge:true,kbN:3,difficulty:1,sAuto:1,sFollow:true,sSkill:true,sIntro:true,sTalk:true,sAssist:false,sAmb:true,sTele:true,
   snd:true,sMsg:false,sDmg:true,sHeal:true,voiceOff:false,fxOff:false,autoFs:true,bgmVol:100,sfxVol:100,
   lite:'auto',view:'',phrases:Array(12).fill(0)}
  const details='blur fade loot grass wind particles water preview danger colors impact slow ping rescue status report steps allyTalk autoAtk'.split(' ')
@@ -11,7 +11,7 @@
    const v=o?.[k]
    if(typeof defaults[k]==='boolean'&&typeof v==='boolean'||
      k==='sAuto'&&[0,1,2].includes(v)||
-     k==='difficulty'&&[1,2,3].includes(v)||
+     (k==='difficulty'||k==='kbN')&&[1,2,3].includes(v)||
      (k==='bgmVol'||k==='sfxVol')&&Number.isInteger(v)&&v>=0&&v<=100||
      k==='lite'&&['auto','on','off'].includes(v)||
      k==='view'&&['2D','3D'].includes(v))data[k]=v
