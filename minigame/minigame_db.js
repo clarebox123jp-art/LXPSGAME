@@ -4333,7 +4333,7 @@ window.MG_SEVEN = [
  style.textContent=window.MG_SEVEN.map(function(h){
   var air=h.move==='fly'||h.move==='hover';
   var size=air?61:67,top=air?41:26;
-  var selector='#mgbattle .bw:not(.img) .bw-sp[style*="muzha-test/img/h_'+h.id+'_';
+  var selector='#mgbattle .bw:not(.img) .bw-sp[style*="muzha/img/h_'+h.id+'_';
   return selector+'"]{position:relative;width:'+size+'%;height:'+size+'%;left:'+((100-size)/2)+'%;top:'+top+'%;}'+
     (air?selector+'roll.webp"]{top:46%;}':'');
  }).join('\n');

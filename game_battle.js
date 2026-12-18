@@ -2619,6 +2619,7 @@ function healParticles(h){
     }
   }catch(_){}
   var rc=cardRect(h);if(!rc)return;
+  try{window.LXPS_FXE_PORT?.accent?.(document.getElementById('card-'+h.side+'-'+h.pos),'heal')}catch(_){}
   spawnParticles(rc.x,rc.y,{count:16,color:'#3ec87a',size:5,spread:45,duration:700,rise:true,gravity:-0.3});
   ringFX(h,'#3ec87a',500);
 }
@@ -10585,6 +10586,7 @@ window._arenaBuildEnemyTeam = function(mine){
     var _designed = _arenaElems && _arenaElems[_idx];
     h.element = (_designed && ELEMENT_DB[_designed]) ? _designed : _elemKeys[Math.floor(Math.random() * _elemKeys.length)];
     applyElemBonus(h);
+    try{ var _pp = window._arenaPickedPortraits; if(_pp && _pp.names[_idx] === h.name){ var _pid = _pp.ids[_idx]; if(typeof _pid === 'string' && _pid && _pid !== 'default') h.portraitId = _pid.slice(0, 40); } }catch(_ePid){}
   });
   return _team;
 };
@@ -12307,6 +12309,8 @@ function _previewEnemyTeam(){
         } else {
           window._arenaPickedElements = null;  // 走原本隨機元素
         }
+        // ★ T1218q 總部複核 Codex visual1217:陣容上雲已存造型(v5.840.0 portraits),這裡帶進對手英雄,爆發影片 _bvBattleUrl 才看得到對手實穿造型(只比對同名同位置)
+        try{ window._arenaPickedPortraits = Array.isArray(_picked.portraits) ? { names:_picked.heroes.slice(0,4), ids:_picked.portraits.slice(0,4) } : null; }catch(_ePp){ window._arenaPickedPortraits = null; }
         try{ console.log('[arena v3.13.27] AI 陣容確認:', _picked.heroes.join('/')); }catch(_){}
         return;
       } else {
@@ -12340,6 +12344,7 @@ function _previewEnemyTeam(){
   _previewEnemyNames=[...forced,...fill].slice(0,4);
   window._currentArenaAIPick = null;  // fallback 沒玩家資訊
   window._arenaPickedElements = null;
+  window._arenaPickedPortraits = null;
   try{ if(typeof _updateArenaEnemyTitle === 'function') _updateArenaEnemyTitle(null); }catch(_){}
   _renderEnemySlots();
 }
@@ -17132,6 +17137,7 @@ function renderCard(h){
   if(_imgOld && _imgOld.getAttribute('data-lxhero') !== h.name) _imgOld = null;
   window._lxpsMorphHtml(el, _rcHtml);   /* ★ v5.627.0 只改有變的字(原:el.innerHTML=_rcHtml;) */
   try{ if(window._lxpsStRowFit) window._lxpsStRowFit(el); }catch(_eStFit){}   // ★ v5.495.0 狀態列單行直式標籤:超過能顯示的數量 ⇒ 收成「+N」
+  try{window.LXPS_FXE_PORT?.cardTags?.(el,h)}catch(_){}
   const _illusNew = el.querySelector('.card-illus-space');
   if(_illusNew){
     if(_imgOld){
@@ -17516,6 +17522,7 @@ const _cardStateNames = {
   _amaReflect:'反照',_amaSunAtk:'烈日',_iliyaBurst:'覺醒',badimmune:'免疫',firegodbody:'火神'
 };
 function _cardStateText(type, label, fallback){
+  if(type==='bleed' && label==='強力出血') return '強血';
   if(Object.prototype.hasOwnProperty.call(_cardStateNames,type)) return _cardStateNames[type];
   const cn=String(label||'').replace(/[^一-鿿]/g,'').replace(/^強力/,'');
   return cn.length>=2 ? cn.slice(0,2) : fallback;
@@ -20297,7 +20304,7 @@ function execBurst(side, pos, expectedName){
     && typeof _adventureMode !== 'undefined' && _adventureMode
     && typeof _adventureStage !== 'undefined' && _adventureStage === 'china');
   var _bvUrl = (_bvEntry && (side === 'p1' || _bvP2Ok)) ? ((side === 'p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_bvEntry.skin ? null : _bvEntry.url)) : null;
-  try{ if(typeof window._bvBattleUrl === 'function') _bvUrl = window._bvBattleUrl(h.name, side); }catch(_eBvG){}   /* ★ v5.527.0 敵方(BOSS/龍王/鬥技場對手)也播原版影片,PvP 對手除外(單一閘門 _bvBattleUrl) */   /* ★ v5.472.0 我方依皮膚選原版/異性版 ｜★ v5.511.0 skin 條目未穿皮膚=無影片,走原路徑 */
+  try{ if(typeof window._bvBattleUrl === 'function') _bvUrl = window._bvBattleUrl(h.name, side, h); }catch(_eBvG){}   /* ★ v5.527.0 敵方(BOSS/龍王/鬥技場對手)也播原版影片,PvP 對手除外(單一閘門 _bvBattleUrl) */   /* ★ v5.472.0 我方依皮膚選原版/異性版 ｜★ v5.511.0 skin 條目未穿皮膚=無影片,走原路徑 */
   // ★ v5.22.0 — 老師需求「所有爆發技動畫結束後才生效傷害/治療;點跳過=同時跳過動畫並立即生效」:
   //   移除 v4.33.0 的世界BOSS排除(_bvInWB)——世界BOSS戰中有爆發影片的英雄也改走
   //   「影片結束/跳過才放 GIF 特效+傷害/治療」重排路徑(先前 WB 內效果在 1.2 秒就生效、
@@ -20683,16 +20690,23 @@ window._bvUrlFor = function(name){
    戰鬥中「這次爆發要播哪一支影片」的單一閘門(execBurst / _runBurst / 預熱 / 龍王戰隊友端重播 共用):
    ・我方(p1):照舊依自己穿的皮膚(_bvUrlFor);SR 只有穿對應皮膚才播。
    ・敵方(p2):原本只有中國關 BOSS 版(bossSide)才播 → 改成故事冒險各關 BOSS、龍王戰、鬥技場對手都播原版影片;
-     鬥技場電腦對手使用登錄的主影片，冒險敵方仍排除綁定造型的影片。
+     鬥技場電腦對手依出戰造型選片，冒險敵方仍排除綁定造型的影片。
    ・連線對戰(PvP)對手不播:對手的爆發是遠端重放,插入 3 秒影片會讓兩邊時序錯開。 */
-window._bvBattleUrl = function(name, side){
+window._bvBattleUrl = function(name, side, actor){
   try{
     var e = window._BURST_VIDEO_DB && window._BURST_VIDEO_DB[name];
     if(!e || !e.url) return null;
     if(side !== 'p2') return (typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || (e.skin ? null : e.url);
     if(window._pvpCtx && window._pvpCtx.battleLive) return null;
-    // 鬥技場對手沒有本機造型資料，直接選主影片，不套用玩家的造型。
-    if(typeof _adventureMode !== 'undefined' && !_adventureMode) return e.url;
+    // 鬥技場電腦對手:照對手陣容上雲時存的造型(h.portraitId)選片,規則與我方 _bvUrlFor 相同;沒存造型 = 預設造型。
+    //   ★ T1218q 總部複核:Codex 版對 skin:'default'(綁預設立繪)的影片會誤判成不播,改成同 _bvUrlFor 口徑。
+    if(typeof _adventureMode !== 'undefined' && !_adventureMode){
+      var ch = (actor && typeof (actor.portraitId || actor.skinId) === 'string') ? (actor.portraitId || actor.skinId) : null;
+      if(e.altUrl && e.altSkin && ch === e.altSkin) return e.altUrl;
+      if(e.skinUrls && ch && e.skinUrls[ch]) return e.skinUrls[ch];
+      if(e.skin && !(ch === e.skin || (e.skin === 'default' && (!ch || ch === 'default')))) return null;
+      return e.url;
+    }
     return e.skin ? null : e.url;
   }catch(_){ return null; }
 };
@@ -20708,7 +20722,7 @@ function _lxpsBvFadeHold(hold){
 window._lxpsBurstPresent = function(h, bd, side, run){
   try{
     if(!h || !bd || typeof run !== 'function' || typeof _playBurstVideo !== 'function') return false;
-    var url = window._bvBattleUrl(h.name, side || h.side);
+    var url = window._bvBattleUrl(h.name, side || h.side, h);
     if(!url) return false;
     var hold = {};
     window._bvHoldCinematic = hold;
@@ -20741,7 +20755,7 @@ window._lxpsBurstPresent = function(h, bd, side, run){
 window._lxpsBurstReplay = function(h, bd){
   try{
     if(!h || !bd || typeof _playBurstVideo !== 'function') return false;
-    var url = window._bvBattleUrl(h.name, h.side);
+    var url = window._bvBattleUrl(h.name, h.side, h);
     if(!url) return false;
     var hold = {};
     window._bvHoldCinematic = hold;
@@ -20914,7 +20928,7 @@ window._bvPrewarmBattle = function(){
         var _e = (window._BURST_VIDEO_DB || {})[h.name];
         if(_e && _e.url){
           if(!isP2){ var _pwU = (typeof window._bvUrlFor === 'function' && window._bvUrlFor(h.name)) || (_e.skin ? null : _e.url); if(_pwU) window._bvPrewarmPush(_pwU); }   // 我方一律可能播(★ v5.472.0 依皮膚 ｜★ v5.511.0 skin 條目未穿皮膚不預熱)
-          else { var _pwU2 = (typeof window._bvBattleUrl === 'function') ? window._bvBattleUrl(h.name, 'p2') : ((_e.bossSide && _cnAdv) ? _e.url : null); if(_pwU2) window._bvPrewarmPush(_pwU2); }  // ★ v5.527.0 敵方:BOSS/龍王/鬥技場對手的原版影片(原:僅中國關 BOSS 版)
+          else { var _pwU2 = (typeof window._bvBattleUrl === 'function') ? window._bvBattleUrl(h.name, 'p2', h) : ((_e.bossSide && _cnAdv) ? _e.url : null); if(_pwU2) window._bvPrewarmPush(_pwU2); }  // ★ v5.527.0 敵方:BOSS/龍王/鬥技場對手的原版影片(原:僅中國關 BOSS 版)
         }
         // ── 爆發 GIF 特效(小檔,直接 Image 預載;不進串行佇列) ──
         try{
@@ -21610,7 +21624,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       && typeof _adventureMode !== 'undefined' && _adventureMode
       && typeof _adventureStage !== 'undefined' && _adventureStage === 'china');
     var _bvRbU = _bvRbE ? ((side==='p1' && typeof window._bvUrlFor === 'function' && window._bvUrlFor(name)) || (_bvRbE.skin ? null : _bvRbE.url)) : null;   /* ★ v5.511.0 skin 條目未穿皮膚不播 */
-    try{ if(typeof window._bvBattleUrl === 'function'){ _bvRbU = window._bvBattleUrl(name, side); _bvRbP2 = !!_bvRbU; } }catch(_eBvG2){}   /* ★ v5.527.0 同 execBurst 單一閘門 */
+    try{ if(typeof window._bvBattleUrl === 'function'){ _bvRbU = window._bvBattleUrl(name, side, h); _bvRbP2 = !!_bvRbU; } }catch(_eBvG2){}   /* ★ v5.527.0 同 execBurst 單一閘門 */
     if(_bvRbU && (side==='p1' || _bvRbP2) && !window._bvSuppressInRunBurst) _playBurstVideo(_bvRbU);   /* ★ v5.472.0 */
   }catch(_){}
   try{ window._bvSuppressInRunBurst = false; }catch(_){}
@@ -77797,7 +77811,7 @@ function backToHomeArena(){
   try{ window._arenaBattleStartPending = false; }catch(_){}
   try{ window._arenaLastResultDraw = false; }catch(_){}
   try{ window._currentArenaAIPick = null; }catch(_){}
-  try{ window._arenaPickedElements = null; }catch(_){}
+  try{ window._arenaPickedElements = null; window._arenaPickedPortraits = null; }catch(_){}
   // ★ v3.13.25 — 清答題狀態(避免下次冒險開新場時誤判「上一回合已答」)
   try{ window._advRoundQuizPending = false; }catch(_){}
   try{ window._advLastQuizRound = 0; }catch(_){}

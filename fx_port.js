@@ -16,7 +16,7 @@
  *   只有粒子存在時才跑畫面迴圈,沒粒子就停(平常零負擔);分頁隱藏時停。
  * 設定:影音設定「動畫開關」關 ⇒ 全關;「流暢模式」/平板 ⇒ 省電品質(FXE.setQ(1));系統「減少動態」⇒ 最省(setQ(2))且祈願星只留靜態亮光。
  *   一鍵開關:影音設定「✨ 新元素特效」(記在這台裝置 localStorage lxps_fxe_port=off)。
- *   個別:LXPS_FXE_PORT.set('wish'|'hit', true/false);範圍:LXPS_FXE_PORT.scope = 'adv'(預設只冒險)| 'all'(測試用)。
+ *   個別:LXPS_FXE_PORT.set('wish'|'hit', true/false);範圍:LXPS_FXE_PORT.scope = 'adv'(只冒險)| 'all'(預設)。
  * ═══════════════════════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
@@ -24,7 +24,7 @@
   var KEY = 'lxps_fxe_port';
   var P = window.LXPS_FXE_PORT = {
     on: { wish: true, hit: true },
-    scope: 'adv',
+    scope: 'all',
     stats: { hits: 0, chains: 0, wishStart: 0, reveal: 0, skipped: 0 }
   };
   function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
@@ -394,6 +394,37 @@
     return { init: init, reset: reset, kick: kick, fire: fire, E: E, unwrap: function(){ var f = window.doDmg; if(f && f._orig){ window.doDmg = f._orig; E.wrapped = false; } } };
   })();
   P.hit = H;
+  // 僅呈現畫面，沿用全域的動畫、平板與省電選項。
+  var previousTags=new WeakMap(), activeAccents=0;
+  P.accent=function(node,kind){
+    if(!node || !node.animate || document.hidden || !enabled('hit') || reduced()) return;
+    var small=quality()>0,cap=small?3:8;
+    if(activeAccents>=cap)return;
+    var color=({heal:'#6affc0',good:'#ffd263',bad:'#df8dff',right:'#72efff',wrong:'#ff8c87'})[kind];
+    if(!color)return;
+    var ring=document.createElement('span');
+    ring.setAttribute('aria-hidden','true');
+    ring.style.cssText='position:absolute;inset:2px;border-radius:inherit;pointer-events:none;z-index:3;overflow:hidden;box-shadow:inset 0 0 0 2px '+color+',inset 0 0 14px '+color+'66';
+    var duration=small?320:540;
+    if(!small)for(var i=0;i<6;i++){
+      var spark=document.createElement('i');
+      spark.style.cssText='display:block;position:absolute;background:'+color+';width:7px;height:7px;left:'+(i%2?94:3)+'%;top:'+(24+Math.floor(i/2)*29)+'%;clip-path:'+(kind==='heal'?'polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%)':'polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)');
+      ring.appendChild(spark);
+      spark.animate([{transform:'translateY(0) scale(.6)'},{transform:'translateY('+(kind==='bad'?13:-13)+'px) scale(1.35)'}],{duration:duration,easing:'ease-out',fill:'forwards'});
+    }
+    var a=ring.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],duration);
+    function finish(){if(!ring)return;ring.remove();ring=null;activeAccents--;}
+    node.appendChild(ring);activeAccents++;a.onfinish=a.oncancel=finish;
+    setTimeout(finish,duration+120);
+  };
+  P.cardTags=function(node,h){
+    if(!node||!h)return;
+    var before=previousTags.get(h),tags=new Set();
+    (h.status||[]).forEach(function(s){tags.add('bad:'+s.type+(s._strong?'!':''))});
+    (h.buffs||[]).forEach(function(b){tags.add('good:'+b.type)});
+    previousTags.set(h,tags);
+    if(before)for(var key of tags)if(!before.has(key)){P.accent(node,key.split(':')[0]);break;}
+  };
 
   /* 共用:FXE 品質跟著設定走;流暢模式切換/分頁隱藏 */
   function boot(){

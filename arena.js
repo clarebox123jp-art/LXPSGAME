@@ -596,6 +596,7 @@
               name: _pickedCloud.name,
               heroes: _pickedCloud.heroes,
               elements: _pickedCloud.elements || [],
+              portraits: Array.isArray(_pickedCloud.portraits) ? _pickedCloud.portraits.slice(0, 4) : null,   // ★ T1218q 對手實穿造型(爆發影片用)
               _isPlayerTeam: true,
               _ownerUid: _pickedCloud._ownerUid,
               _ownerLabel: _pickedCloud._ownerLabel,

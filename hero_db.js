@@ -9921,7 +9921,7 @@ var _LXPS_HERO_SD = {
   }
   window._STU7={bySkill,levelFx,levelText,heroes:sevenHeroes,heroNames:sevenHeroes.map(h=>h.name),
     byName:Object.fromEntries(sevenHeroes.map(h=>[h.name,h])),
-    sprite(n,k){const h=this.byName[n];return h?'./muzha-test/img/h_'+h.id+'_'+({w:'walk',r:'run',j:'jump'})[k]+'.webp':'';}};
+    sprite(n,k){const h=this.byName[n];return h?'./muzha/img/h_'+h.id+'_'+({w:'walk',r:'run',j:'jump'})[k]+'.webp':'';}};
   STU.heroNames = [];
   STU.heroes.concat(sevenHeroes).forEach(function(H){
     var n = H.name;

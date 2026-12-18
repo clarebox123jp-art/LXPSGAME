@@ -29612,6 +29612,7 @@ function advShowBossReact(type) {
 
   textEl.textContent = line;
   el.className = 'show ' + (type==='correct' ? 'correct-react' : type==='timeout' ? 'wrong-react' : 'wrong-react');
+  try{window.LXPS_FXE_PORT?.accent?.(el,type==='correct'?'right':'wrong')}catch(_){}
 
   // 音效
   try {

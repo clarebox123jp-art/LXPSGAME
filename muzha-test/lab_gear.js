@@ -222,11 +222,44 @@ function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.
    +'<div><b>✨ 天賦 第 '+T+' 階</b>（最高 4 階）<br>'+pips(T,4)+'<br>'+(T>=4?'已經封頂':'角色升到 Lv.'+(T+1)*10+' 進下一階')+'</div>'
    +'<div><b>🌟 極限爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+'</b><br>'+pips(B,A.BUL_MAX)+'<br>爆發傷害 +'+(B-1)*A.BUL_PCT+'%　🍑 果實 '+W.fruit+' 顆<br><button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆果實升級')+'</button></div></div>'}
 /* ★ 12-14 老師：「三個技能等級和經驗條直接移到技能說明內的後方連接在一起」——不再放上方三個方塊，改成三小段，由圖鑑接在各自說明文字的後面 */
-function skParts(k){if(!api())return null;var one=function(n){var L=A.sklLv(k,n),x=A.sklExp(k,n),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100;return '<span class="skx">📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級 💎）':'')+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'・傷害 +'+(L-1)*A.SKL_PCT+'%</span>'};   /* ★ 12-14 老師：技能一、技能二各自的等級與經驗 */
+function levelBtn(n,l,max){
+ return (l>=max?' Max':'')+'<button type="button" data-preview="'+n+'" style="height:1.65em;min-width:0;padding:0 .55em;margin:0;color:white;background:#51429c;border:1px solid #8070d0">等級預覽</button>'
+}
+/* ★ T1218q 總部複核 Codex fire1218：等級預覽照實際規則寫(game.html sklB／BUL_PCT 只加在「這招造成的傷害」)，
+   不再用描述關鍵字猜傷害類型；治療、護盾、狀態與持續時間不隨等級變。技能滿級另得英雄寶石。 */
+function showLevels(k,n,btn){
+ if(!api()||!A.HD[k]||!A.HD[k][n])return
+ const old=D.getElementById('lxgLvDlg');if(old)old.remove()
+ const s=A.HD[k][n],burst=n==='bu',max=burst?A.BUL_MAX:A.SKL_MAX,
+ level=burst?A.bulLv(k):A.sklLv(k,n),step=burst?A.BUL_PCT:A.SKL_PCT,
+ ref=btn&&btn.closest&&btn.closest('.skb'),fp=ref&&ref.querySelector('p'),fs=fp?getComputedStyle(fp).fontSize:'16px'
+ const box=D.createElement('dialog');box.id='lxgLvDlg'
+ box.style.cssText='width:min(32em,90vw);max-height:86dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:3px solid #8171cb;border-radius:1em;color:#302454;background:#faf9ff;padding:0;font:inherit;font-size:'+fs
+ box.innerHTML='<header style="position:sticky;top:0;background:#40357c;color:white;padding:.55em;display:flex;align-items:center;justify-content:space-between;gap:.5em"><b></b><button type="button" style="font:inherit;color:#302454;border-radius:1em;padding:.15em .8em;min-height:2em">關閉</button></header><section style="padding:.6em"><p style="margin:0 0 .4em"></p><p style="margin:0 0 .5em;color:#6a5a9a;font-size:.9em"></p></section>'
+ box.querySelector('b').textContent=s.n+' · 等級預覽'
+ const panel=box.querySelector('section'),ps=panel.querySelectorAll('p')
+ ps[0].textContent=s.d||''
+ ps[1].textContent=(burst?'吃果實升級':'用這招就會累積經驗')+'；每升 1 級，只加「這招造成的傷害」'+step+'%。補血、護盾、有利不利狀態和持續秒數都不變，所以只補血或只加狀態的招式，升級後效果一樣。'+(burst?'':'升到滿級還會得到 1 顆英雄寶石。')
+ for(let i=1;i<=max;i++){
+   const row=D.createElement('div')
+   row.style.cssText='padding:.32em .5em;margin-top:.2em;border-radius:.4em;background:'+(i===level?'#ffe6a6;font-weight:800':'#eeeafa')
+   row.textContent='Lv.'+i+(i===max?'（Max）':'')+(i===level?' ← 現在':'')+'　'+(i===1?'基礎效果':'這招傷害 +'+(i-1)*step+'%')+(i===max&&!burst?'・得英雄寶石':'')
+   panel.appendChild(row)
+ }
+ const close=e=>{if(e)e.stopPropagation();try{box.close()}catch(_){box.remove()}}
+ box.querySelector('header button').onclick=close
+ box.addEventListener('click',e=>{if(e.target===box)close(e)})
+ box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}})
+ box.addEventListener('wheel',e=>e.stopPropagation(),{passive:true})
+ box.onclose=()=>box.remove()
+ D.body.appendChild(box)
+ if(box.showModal)box.showModal();else box.setAttribute('open','')
+}
+function skParts(k){if(!api())return null;var one=function(n){var L=A.sklLv(k,n),x=A.sklExp(k,n),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100;return '<span class="skx">📗 技能 Lv.'+L+levelBtn(n,L,A.SKL_MAX)+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'</span>'};   /* ★ 12-14 老師：技能一、技能二各自的等級與經驗 */
   var L=A.sklLv(k),x=A.sklExp(k),lo=A.treCum(L),nx=L>=A.SKL_MAX?0:A.treCum(L+1),pc=nx?Math.max(0,Math.min(100,Math.round((x-lo)/(nx-lo)*100))):100,T=A.talLv(k),B=A.bulLv(k),W=A.wh(),pips=function(n,m){var h='';for(var i=1;i<=m;i++)h+='<i class="pp'+(i<=n?' on':'')+'"></i>';return h};
   return {s1:one('s1'),s2:one('s2'),sk:'<span class="skx">📗 技能 Lv.'+L+(L>=A.SKL_MAX?'（滿級 💎）':'')+'<i class="br"><i style="width:'+pc+'%"></i></i>'+(nx?'經驗 '+Math.floor(x-lo)+'/'+(nx-lo):'最高了')+'・傷害 +'+(L-1)*A.SKL_PCT+'%</span>',
     tal:'<span class="skx">✨ 第 '+T+' 階'+pips(T,4)+(T>=4?'已經封頂':'角色 Lv.'+(T+1)*10+' 進下一階')+'</span>',
-    bu:'<span class="skx">🌟 爆發 Lv.'+B+(B>=A.BUL_MAX?'（滿級）':'')+pips(B,A.BUL_MAX)+'傷害 +'+(B-1)*A.BUL_PCT+'%・🍑 果實 '+W.fruit+' 顆<button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆升級')+'</button></span>'}}
-function skBind(k,root,redraw){var b=root.querySelector('#lxgFeed');if(!b)return;b.onclick=function(e){e.stopPropagation();if(!b._ask){b._ask=1;b.textContent='確定要吃嗎？';return}var r=A.bulFeed(k);if(r==='ok'){A.sfx('sfx-level-up',.6);A.toast('🌟 '+A.HD[k].n+' 的極限爆發升到 Lv.'+A.bulLv(k)+'！',2600)}redraw()}}
+    bu:'<span class="skx">🌟 爆發 Lv.'+B+levelBtn('bu',B,A.BUL_MAX)+pips(B,A.BUL_MAX)+'🍑 果實 '+W.fruit+' 顆<button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆升級')+'</button></span>'}}
+function skBind(k,root,redraw){root.querySelectorAll('[data-preview]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();showLevels(k,btn.dataset.preview,btn)});var b=root.querySelector('#lxgFeed');if(!b)return;b.onclick=function(e){e.stopPropagation();if(!b._ask){b._ask=1;b.textContent='確定要吃嗎？';return}var r=A.bulFeed(k);if(r==='ok'){A.sfx('sfx-level-up',.6);A.toast('🌟 '+A.HD[k].n+' 的極限爆發升到 Lv.'+A.bulLv(k)+'！',2600)}redraw()}}
 window.__mzGear={atForge:()=>forgeMode&&tab==='gem'&&el?.style.display==='block',open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skParts:skParts,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
 })();

@@ -615,14 +615,22 @@ function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)
 function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
  air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':moving?(A.heroRunSheet?.(c.k,dir)||'run'):'walk';
  if(c.k&&c.motionKey!==c.k){
-  c.motionKey=c.k;c._sh=null;c.motion={};
-  for(const action of ['run','jump']){
+  c.motionKey=c.k;c._sh=null;c.motion={};c.drawHeading=null;c.prevDrawX=x;c.prevDrawY=y;c.stepStart=null;
+  for(const action of ['run','jump',...(A.hasEight?.(c.k)?['walk8','run8','jump8']:[])]){
    const im=new Image();c.motion[action]=im;im.src=A.img(c.k,action)
   }
  }
+ const dx=x-(c.prevDrawX??x),dy=y-(c.prevDrawY??y)
+ c.prevDrawX=x;c.prevDrawY=y
+ if(moving&&(dx||dy))c.drawHeading=A.spriteHeading?.(dx,dy/.67)
+ if(!moving||sit)c.stepStart=null
+ else if(c.stepStart==null)c.stepStart=T
+ if(moving&&!sit&&!air&&A.hasEight?.(c.k)&&T-c.stepStart<.5)sh="walk"
+ const oct=!sit&&c.motion?.[sh+'8']?.naturalWidth===384&&c.motion[sh+'8'].naturalHeight===768
+ if(oct)sh+='8'
  const sprite=c.motion&&c.motion[sh];
  if(sprite&&!(sprite.complete&&sprite.naturalWidth))sh='walk';
- if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':''}
+ if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':oct?'384px 768px':''}
  if(!so&&c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  if(so){dryFeet(c);var a8=sitA8(sit,face);pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='translateY('+(sit.chair&&sit.chair[4]?k*(12*fs-2):0)+'px) scale('+(k*fs)+')';c.el.style.zIndex=(sit.chair&&sit.chair[4])||Math.round(y*10)+5;c.el.classList.remove('sit');
  // 桌面可以擋住膝蓋，頭部使用相同的格子及投影、單獨在桌面上方顯示。
@@ -638,7 +646,7 @@ function place(c,x,y,moving,dir,face,sit){var k=stage._k||1,fs=(A.hScale&&c.k&&A
   }
  }else if(c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=0}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
- var fr=fl?0:air&&sh==='jump'?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(sh==='run'||sh==='walk'&&A.heroRunSheet?.(c.k,dir)==='walk'?11:8))%4:1,row=dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
+ var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(sh==='run8'||sh==='run'||sh==='walk'&&A.heroRunSheet?.(c.k,dir)==='walk'?11:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
  if(!air&&inPond(x,y))wade(c,x,y,moving,k*fs)
  else dryFeet(c)
 }

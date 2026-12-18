@@ -6863,9 +6863,9 @@ window.ISL_DB = (function(){
   }
 })();
 
-ISL_DB.IMG.angle_boy_h0 = 'island_angle_boy_h0.png';
-ISL_DB.IMG.angle_boy = 'island_angle_boy.png';
-ISL_DB.IMG.angle_girl = 'island_angle_girl.png';
+ISL_DB.IMG.angle_boy_h0 = 'island_angle_boy_h0.webp';
+ISL_DB.IMG.angle_boy = 'island_angle_boy.webp';
+ISL_DB.IMG.angle_girl = 'island_angle_girl.webp';
 ISL_DB.ANGLE_ANCHOR = {
  chair:['l',0,45,1,'r',0,45],table:['r',-30,29,1],logseat:['r',-5,18,1,'r',0,15],
  sofa:['r',-8,32,1,'r',-6,28],dining:['r',-10,31,1,'r',-18,30],
@@ -6936,7 +6936,7 @@ ISL_DB.ANGLE_ANCHOR = {
         previous=action;
         if(!actor.hidden && (action==='atk'||action==='chant') && window.mgSevenLight)
           window.mgSevenLight(h,actor,action==='chant');
-        actor.style.backgroundImage='url("../muzha-test/img/h_'+h.id+'_'+action+'.webp")';
+        actor.style.backgroundImage='url("../muzha/img/h_'+h.id+'_'+action+'.webp")';
         actor.style.backgroundPosition=action==='walk'||action==='chant'?'0% 100%':'0% 0%';
         if(anim)anim.cancel();
         if(actor.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)

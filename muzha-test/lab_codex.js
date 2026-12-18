@@ -317,7 +317,8 @@ function isOpen(){return !!(el&&el.style.display!=='none')}
 
 
 addEventListener('resize',fit);
-addEventListener('keydown',function(e){if(!isOpen())return;if($('lxArea')){e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();if(e.key==='Escape')$('lxArea').querySelector('button').click()}return}if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
+addEventListener('keydown',function(e){if(!isOpen())return;var lv=$('lxgLvDlg');if(lv){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();try{lv.close()}catch(_){lv.remove()}}return}   /* ★ T1218q 技能等級預覽開著:Esc 只關預覽、方向鍵不翻頁 */
+ if($('lxArea')){e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();if(e.key==='Escape')$('lxArea').querySelector('button').click()}return}if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
 
 /* 在迷宮原本的三個畫面加「📖 英雄圖鑑」入口：種種子畫面、選隊伍畫面、迷宮裡的隊伍詳情 */
 function hook(){try{
