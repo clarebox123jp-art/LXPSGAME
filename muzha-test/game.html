@@ -3320,7 +3320,7 @@ function talentOnDmg(o){const h=hero();if(h.k==='sword'&&(o.skill||o.fin)&&time>
 function killEnemy(e){if(e.mimV&&!e.mimDone){if((e.mimN||0)<3||e.beg){e.hp=Math.max(1,Math.floor(e.mh*(10-3*((e.mimN||0)+(e.beg?0:1)))/10));mimBeg(e);return}e.mimDone=1}if(e._killed)return;if(begTry(e))return;if(e.aiC)try{aiChestDrop(e)}catch(_){}e._killed=1;if(e.ty==='sapling'&&!e.absorbed)try{sapKilled(e)}catch(_){}try{kbKill(e)}catch(_){}luckMob(e);try{mobSay(e,'die',e.boss?1:.5,1);if(S0.bt)for(const o of S0.bt.ens){if(o!==e&&o.hp>0&&!o.boss&&mobSay(o,'ally',.35))break}}catch(_){}/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;
  // 補題怪在重戰時只負責出題，不重發擊破獎勵。
  if(e.kbAdd&&S0.bt?.kb?.replay){fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'});return}
- if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;if(!e.vault&&!e.boss&&!S0.tut&&e.ty!=='sapling'&&e.ty!=='mimic'){const F=S0.F;if(e.el){if((F.nE|0)<KC_EL_N){F.nE=(F.nE|0)+1;F.kc+=Math.round(KC_EL*lvRw(e))}}else if((F.nM|0)<KC_MOB_N){F.nM=(F.nM|0)+1;F.kc+=Math.round(KC_MOB*lvRw(e));genKc(e)}}   /* ★ 12-12 打怪也有知識幣(有上限，BOSS 叫出來的樹苗、寶物庫不算) */hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
+ if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if((mspOf(e.ty)||bmOf(e.ty)))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;if(!e.vault&&!e.boss&&!S0.tut&&e.ty!=='sapling'&&e.ty!=='mimic'){const F=S0.F;if(e.el){if((F.nE|0)<KC_EL_N){F.nE=(F.nE|0)+1;F.kc+=Math.round(KC_EL*lvRw(e))}}else if((F.nM|0)<KC_MOB_N){F.nM=(F.nM|0)+1;F.kc+=Math.round(KC_MOB*lvRw(e));genKc(e)}}   /* ★ 12-12 打怪也有知識幣(有上限，BOSS 叫出來的樹苗、寶物庫不算) */hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
  matDrop(e);try{lvGain(e)}catch(_){}   /* ★ v5.700.0 幻境等級經驗 */
  if(e.secretX)return bloomFinish(e);
  if(e.boss){bossDefeated(e);return}
@@ -10524,6 +10524,21 @@ const MSPF={goblin:{atk:[4,5,6]},slime:{atk:[4,5,6]}};
    面向「這隻怪現在要打的人」(eTarget：被嘲諷就是嘲諷的坦克，不然是最近/仇恨最高的隊員)；要轉身得連續 0.3 秒(BOSS 0.45 秒)都在另一邊才轉，不會左右狂閃；
    目標幾乎在正上/正下方(左右差不到 14 點)時維持原本面向；攻擊前搖、出招、收招中不轉身。血條、狀態特效、頭上圖示、對話泡泡都以身體中心為準，不受翻面影響。 */
 const MSP_NAT={cat:-1};
+/* ★ T1218aj Codex 1219 王動作表(bossmotion)：224 方格 6 欄×12 列，原點(112,202)；列＝待機/移動/普攻/一招蓄力/施放/收勢/二招蓄力/施放/收勢/受擊/破防/倒下。目前 tw16 */
+const BMOT={tw16:{cell:224,cols:6,ox:112,oy:202,body:153}};
+function bmOf(ty){const M=BMOT[ty];if(!M)return null;let im=IMG['bm_'+ty];if(!im){im=new Image();im.src='../muzha-test/img/bm_'+ty+'.webp?v=1219a';IMG['bm_'+ty]=im}return im.complete&&im.naturalWidth?im:null}
+function bmRow(e0,e){const sk=e.d.sk||[],tS=time*(e.st.slow?.5:1),cyc=(r,fps)=>[r,Math.floor(tS*fps+(e.bob||0))%6];
+ if(e.state==='wind'&&e.castN)e0._bmc=e.castN===sk[0]?.n?3:e.castN===sk[1]?.n?6:2;else if(e.state==='wind')e0._bmc=2;
+ if(e.state!==e0._bls){e0._bls=e.state;e0._bt=time}
+ const px=e0._bpx===undefined?e0.x:e0._bpx,py=e0._bpy===undefined?e0.y:e0._bpy;e0._bmv=Math.hypot(e0.x-px,e0.y-py)>.15?.12:Math.max(0,(e0._bmv||0)-1/60);e0._bpx=e0.x;e0._bpy=e0.y;
+ if(e.st.sleep||e.state==='nap'||e.down>0)return [11,5];
+ if(CTRL.some(k=>k!=='sleep'&&e.st[k]))return [10,Math.min(5,Math.floor((time-(e0._bt||time))*8))];
+ if(e.hurt>0)return [9,Math.min(5,Math.floor((.18-e.hurt)/.03))];
+ const b=e0._bmc||2,el=time-(e0._bt||time);
+ if(e.state==='wind'){const p=e.wtMax?1-e.wt/e.wtMax:0;return b===2?[2,Math.min(2,Math.floor(p*3))]:[b,Math.min(5,Math.floor(p*6))]}
+ if(e.state==='rec'){if(b===2)return [2,Math.min(5,3+Math.floor(el/.08))];const f=Math.floor(el/.07);return f<6?[b+1,f]:[b+2,Math.min(5,f-6)]}
+ if(e0._bmv>0)return cyc(1,8);return cyc(0,6)}
+function bmDraw(im,ty,rf,dh){const M=BMOT[ty],s=dh/M.body;ctx.drawImage(im,rf[1]*M.cell,rf[0]*M.cell,M.cell,M.cell,-M.ox*s,-M.oy*s,M.cell*s,M.cell*s)}
 function mspOf(ty){const im=IMG['m_'+ty+'_sp'];return im&&im.complete&&im.naturalWidth?im:null}
 // Match the hero walk cell. Cache only frames actually used, without changing world sizes.
 const monsterCells=new WeakMap()
@@ -10551,7 +10566,7 @@ function mspFrame(e0,e){const M=Object.assign({},MSPF_D,MSPF[e.ty]||{});
  if(e.state==='rec'){const i=Math.min(M.atk.length-1,1+Math.floor((time-(e0._recT||time))/(e.st.slow?.2:.1)));return M.atk[i]}
  if(e0._mv>0)return M.walk[Math.floor(tS*8+e.bob)%M.walk.length];
  return M.walk[0]}
-function drawMDie(f){const im=mspOf(f.ty);if(!im)return;const M=Object.assign({},MSPF_D,MSPF[f.ty]||{});const p=f.t/f.life;
+function drawMDie(f){const bm=bmOf(f.ty);if(bm){const p=f.t/f.life,i=Math.min(5,Math.floor(f.t/.12));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);bmDraw(bm,f.ty,[11,i],f.dh/1.12);ctx.restore();return}const im=mspOf(f.ty);if(!im)return;const M=Object.assign({},MSPF_D,MSPF[f.ty]||{});const p=f.t/f.life;
  const i=Math.min(M.down.length-1,Math.floor(f.t/.16));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);mspDraw(im,M.down[i],f.dh);ctx.restore()}
 function offTickE(e0){if(e0.hop>0)e0.hop-=1/60;if(mspOf(e0.ty))mspFrame(e0,e0)}   /* 畫面外怪物：只做 drawEnemy 裡會改到的計時，不畫 */
 function drawEnemy(e0){drawEnemy0(e0);if((e0.kbT||LOCK===e0)&&e0.hp>0&&!e0.hidden&&!e0.hidden2)ovl(()=>kbCard(e0));if(L&&L.wade&&e0.hp>0&&!e0.hidden&&!e0.hidden2&&!e0.boss&&!skyUp(e0)&&!(e0.jz>0)&&wadeAt(e0.x,e0.y))wadeFx(e0.x,e0.y-(e0.gh||0)*12)}
@@ -10565,14 +10580,15 @@ function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx
  if(skyUp(e))airWings(ctx,e.ty,e.x,e.y-h*.52,Math.min(108,h*.86),time+e.bob,e.face>0?1:3,MZ_RM);
  const _ec=stBuffs(e.st),_er=Math.min(64,h*.42),_ey=e.y-h*.42;auraHalf(e.x,_ey,_er,_ec,0);
  ctx.save();ctx.translate(e.x,e.y);if(e.face*(MSP_NAT[e.ty]||1)<0)ctx.scale(-1,1);
- const msp=mspOf(e.ty);
- if((e.secretX||e.d.art&&!e.d.portrait)&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im),-w/2,-h+bob,w,h)}
+ const msp=mspOf(e.ty),bm=bmOf(e.ty);
+ if(bm){const rf=bmRow(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;bmDraw(bm,e.ty,rf,h);ctx.globalAlpha=1}
+ else if((e.secretX||e.d.art&&!e.d.portrait)&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im),-w/2,-h+bob,w,h)}
  else if(msp){const fr=mspFrame(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;mspDraw(msp,fr,h*1.12);ctx.globalAlpha=1;if(e.el){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18+.1*Math.sin(time*6);mspDraw(msp,fr,h*1.12);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
  else{ if(e.down>0||e.st.sleep)ctx.rotate(e.boss?0:.25);
  {const rr=h*.5,cy=-rr-4+bob;ctx.fillStyle=e.boss?'#7a1f1f':e.el?'#a87a10':'#2d4a33';ctx.beginPath();ctx.arc(0,cy,rr+4,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,cy,rr,0,7);ctx.clip();if(im&&im.complete&&im.naturalWidth)ctx.drawImage(monsterPixels(im),-rr,cy-rr,rr*2,rr*2);ctx.restore();ctx.lineWidth=e.boss?5:3;ctx.strokeStyle=e.boss?'#ff5a4a':e.el?'#ffd54a':'#fff';if(e.el){ctx.shadowColor='#ffd54a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(0,cy,rr+2,0,7);ctx.stroke();ctx.shadowBlur=0}}
  if(e.hurt>0){ctx.globalCompositeOperation='source-atop';}
  ctx.restore();
- if(e.hurt>0&&!msp){ctx.fillStyle='rgba(255,255,255,'+(.75*e.hurt/.18)+')';ctx.beginPath();ctx.arc(e.x,e.y-h*.5-4,h*.52,0,7);ctx.fill()}
+ if(e.hurt>0&&!msp&&!bm){ctx.fillStyle='rgba(255,255,255,'+(.75*e.hurt/.18)+')';ctx.beginPath();ctx.arc(e.x,e.y-h*.5-4,h*.52,0,7);ctx.fill()}
  const st=Object.keys(e.st).filter(k=>STN[k]&&k!=='ctrlImmune');
  ovl(()=>{if((!e.boss||e.secretX)&&(e.hp<e.mh||e.el||(S0.bt&&S0.bt.ens.includes(e0)))){const bw=e.secretX?96:e.el?52:42,by=e.y+8,hp=Math.max(0,e.hp/e.mh);if(!S0.tut&&e.ty!=='sapling'){ctx.font='bold 10px '+FNT;ctx.textAlign='right';ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillText('Lv.'+(e.lv||1),e.x-bw/2-3,by+6);ctx.fillStyle='#fff';ctx.fillText('Lv.'+(e.lv||1),e.x-bw/2-4,by+5)}   /* ★ 12-13 血條左邊顯示等級 */ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-1.5,by-1.5,bw+3,6);ctx.fillStyle=e.el?'#ffb020':'#ff5a4a';ctx.fillRect(e.x-bw/2,by,bw*hp,3);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(e.x-bw/2,by,bw*hp,1);if(e.el){ctx.fillStyle='#ffe27a';ctx.font='bold 11px '+FNT;ctx.textAlign='center';ctx.fillText((e.afx&&AFX[e.afx]?AFX[e.afx].n+'・':'')+'精英',e.x,e.y-h-18)}}});
  if(st.length){ctx.font='bold 11px '+FNT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=3;const s=st.map(k=>STN[k]).join(' ');txSF(s,e.x,e.y+(skyUp(e)?40:30))}
@@ -12583,7 +12599,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,
     const original=window.__mzMP.stash?.[e.oi]
     if(original)original._killed=1
    }
-   if(killed&&e.hp>0){try{if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3})}catch(err){}}e.hp=0;e._killed=1;if(e===S0.boss){S0.boss=null;$('boss').style.display='none'}},
+   if(killed&&e.hp>0){try{if((mspOf(e.ty)||bmOf(e.ty)))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3})}catch(err){}}e.hp=0;e._killed=1;if(e===S0.boss){S0.boss=null;$('boss').style.display='none'}},
   btSet(rc,boss,gp){if(!S0.bt){S0.bt={x:(rc.x0+rc.x1)/2,y:(rc.y0+rc.y1)/2,r:Math.min(rc.x1-rc.x0,rc.y1-rc.y0)/2,rc,ens:[],esc:0,t:0,boss:!!boss};try{btExits(S0.bt)}catch(err){}S0.sit=0;try{sfx('enc')}catch(err){}
     if(gp&&!btIn(S0.bt,S0.x,S0.y,0)){S0.x=gp.x;S0.y=gp.y;S0.gh=hAt(S0.x,S0.y-4);S0.air=0;S0.z=0;S0.roll=0;toast('隊友開打了！把你拉到戰鬥的房間',2200)}}
    S0.bt.rc=rc;S0.bt.ens=S0.ens.filter(e=>e.hp>0)},
