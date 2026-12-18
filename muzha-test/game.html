@@ -4808,9 +4808,9 @@ function mzRescue(h){if(h.st.mzBless){h.hp=1;delete h.st.mzBless;const mz=mzHas(
 function mzTal(){S0.earUsed=0;S0.team.forEach(t=>{t.armorUsed=0});
  const now=time;S0.team.forEach(t=>{if(t.port&&now>=t.port){t.port=0;reviveHero(t);t.hp=Math.round(t.mh*.6);t.st={};giveShield(t,t.mh*.2);toast('⛵ '+t.d.n+' 回港休息完，回來了！')}});
  const mz=mzHas('mazu',1);if(mz){S0.boatT=(S0.boatT||0)+1;if(S0.boatT>=3){S0.boatT=0;if(S0.boats<4){S0.boats++;addTxt(S0.x,S0.y-130,'⛵ 小船 +1（'+S0.boats+'）','#9fe8ff')}}}
- const mk=mzHas('miko',1);if(mk){const t=S0.team.filter(t=>t.alive).sort((a,b)=>Object.keys(a.st).length-Object.keys(b.st).length)[0];if(t)rndBuff(t,2);if(Math.random()<.5)mk.en=Math.min(10,mk.en+1)}
+ const mk=mzHas('miko',1);if(mk){const t=S0.team.filter(t=>t.alive).sort((a,b)=>Object.keys(a.st).length-Object.keys(b.st).length)[0];if(t)rndBuff(t,2)}
  const tg=mzHas('tengu',1);if(tg&&(tg.spdAdd||0)<30){tg.spdAdd=Math.min(30,(tg.spdAdd||0)+2+(Math.random()<.6?1:0))}
- const am=mzHas('ama',1);if(am)S0.team.forEach(t=>{if(t.alive)healE(t,am.d.sp*.5*HEALM*.5+t.mh*.05,1)});
+ 
  const zc=mzHas('zcg',1);if(zc)tideUp(zc,mz?2:1);
  const ug=mzHas('ugod',1);if(ug){let n=0;DEBUFF.some(k=>{if(ug.st[k]){delete ug.st[k];n++}return n>=2})}
  S0.team.forEach(t=>{if(t.k==='tsuk'&&t.moon&&t.moon.v<=0&&now>=t.moonT){t.moon.v=t.moon.max;if(t===hero())addTxt(S0.x,S0.y-120,'衛月再次守護','#b9a8ff')}})}
@@ -4919,7 +4919,7 @@ function b3In(h,a,o,src){
  return a}
 function b3Post(e,o,a){const h=hero();if(h&&h.bloodPact&&time<h.bloodPact&&a>0)healE(h,a,1,h,true)}
 function b3Rescue(h){if(h.k==='samurai'&&!h.rise){h.rise=1;reviveHero(h);h.hp=Math.round(h.mh*.3);h.d=Object.assign({},h.d,{atk:h.d.atk+5,sp:h.d.sp+5});addTxt(S0.x,S0.y-100,'崛起鬥志！','#e0f0ff',1);return true}return false}
-function b3Tal(){S0.team.forEach(t=>{if(!t.alive)return;if(t.k==='hellg')healE(t,t.mh*.1,1);if(t.k==='astro'&&Math.random()<.4)t.en=Math.min(10,t.en+3)})}
+function b3Tal(){}   /* ★ T1218x 回血/回能搬到 talHealTick(每 2 秒) */
 /* ===== 第四批 12-08（主線「森林迷宮探索」新夥伴）：神射手／木靈使 ===== */
 Object.assign(HD,{
  archer:{n:'神射手',cls:'r',hp:80,atk:10,sp:17,spd:11,melee:0,s1:{n:'瞄準射擊',c:4,d:'屏住呼吸射出必中之箭：特技 240% 打 1 名敵人，無視護盾、無敵、減傷'},s2:{n:'天羅地網',c:4,d:'拋出羅網：範圍內小怪受特技 100% 傷害並被陷住；BOSS／菁英改受特技 150% 傷害'},bu:{n:'流星箭雨',d:'箭雨落下：特技 680% 範圍分攤必中（無視有利），75% 機率強力陷住（無法免疫）'},tal:'伏擊：普攻 60% 機率在腳邊佈陷阱，擋掉下一次敵人的普通攻擊'},
@@ -5031,7 +5031,7 @@ function b5In(h,a,o,src){if(o.dot)return a;
  const sl=(S0.slimes||[]).find(s=>s.hp>0);if(sl&&a>0){sl.hp-=a;addTxt(sl.x,sl.y-40,'分身擋下','#7ee06a');fx({k:'poof',x:sl.x,y:sl.y-16,c:'#7ee06a'});return 0}
  return a}
 /* 每 10 秒：血雨回血 */
-function b5Tal(){if(S0.bloodRain&&time<S0.bloodRain)S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*.05,1)})}
+function b5Tal(){}   /* ★ T1218x 血雨回血搬到 talHealTick(每 2 秒) */
 /* 分身移動、攻擊、分裂 */
 function b5Tick(dt){const L=S0.slimes;if(!L||!L.length)return;for(let i=L.length-1;i>=0;i--){const s=L[i];s.t-=dt;
   if(s.hp<=0){L.splice(i,1);fx({k:'poof',x:s.x,y:s.y-16,c:'#7ee06a'});if(!s.small&&!S0.slimeSplit){S0.slimeSplit=1;const x0=s.x,y0=s.y;b5Slime(2,.2,R,1);L.slice(-2).forEach((q,j)=>{q.x=x0+(j?20:-20);q.y=y0});addTxt(x0,y0-50,'啵！分裂成小史萊姆','#7ee06a')}continue}
@@ -5228,13 +5228,10 @@ function b6In(h,a,o,src){if(o.dot||a<=0)return a;
  return a}
 function b6Tal(){if(!S0.bt)return;const h=hero();
  b6Tals(1).forEach(([t,x])=>{const k=x[0];
-  if(k==='teamHealTick')S0.team.forEach(y=>{if(y.alive)healE(y,t.d.sp*HEALM*x[1],1)});
-  if(k==='teamRegen')S0.team.forEach(y=>{if(y.alive)healE(y,y.mh*x[1],1)});
   if(k==='teamCleanse')S0.team.forEach(y=>{if(!y.alive)return;let c=0;for(const d of DEBUFF){if(c>=x[1])break;if(y.st[d]){delete y.st[d];c++}}});
   if(k==='startShield'){const l=b6Low(1)[0];if(l)giveShield(l,l.mh*x[1])}
   if(k==='lowShield')S0.team.forEach(y=>{if(y.alive&&y.hp<y.mh*.3)giveShield(y,y.mh*x[1])});
   if(t!==h)return;
-  if(k==='regen')healE(h,h.mh*x[1],1);
   if(k==='tick')b6Run(h,x[1],null,1);
   if(k==='selfCleanse'){let c=0;for(const d of DEBUFF){if(c>=x[1])break;if(h.st[d]){delete h.st[d];c++}}}
   if(k==='stack')h.b6stk=Math.min(x[2],(h.b6stk||0)+x[1])})}
@@ -6145,7 +6142,20 @@ function tickPets(dt){for(let i=S0.pets.length-1;i>=0;i--){const p=S0.pets[i];p.
   const sl=S0.pets.indexOf(p),tx=S0.x-S0.face*(40+sl*26),ty=S0.y+14+(sl%2?-18:0)+(sl>1?18:0),d=dist(p.x,p.y,tx,ty);if(d>20){const sp=Math.min(d,300*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp}if(d>500){p.x=tx;p.y=ty}
   p.cd-=dt;if(p.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(p.x,p.y,e.x,e.y)<320).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0];if(e){p.cd=1;fx({k:'slash',x:e.x,y:e.y-26,a:Math.atan2(e.y-p.y,e.x-p.x),c:'#c8a060'});dmgEnemy(e,12*p.mul*SKM*.4,{pet:1,any:1})}else p.cd=.3}}}
 function drawPets(){S0.pets.forEach(p=>anchor3(p.x,p.y,()=>{shadow(p.x,p.y,8);ctx.font='16px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.mul>=2?'🦁':'🐕',p.x,p.y-9+Math.sin(time*8)*2);ctx.textBaseline='alphabetic';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-9,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p.t/p.max);ctx.stroke()}))}
-function heroTalTick(dt){S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;forestRound();mzTal();b3Tal();b5Tal();const has=k=>S0.team.some(t=>t.k===k&&t.alive);
+/* ★ T1218x 老師 12-18「持續回血/回能技能固定每2秒」＋「原本主遊戲的技能每1回合都換算成10秒的話，回血總量不變」：
+   天賦/技能的持續回血、回能量改成每 2 秒跳一次，每次＝原本每 10 秒的 1/5(機率型的機率也 ÷5)，總量不變。其他天賦效果(加狀態、解除、護盾…)仍每 10 秒。 */
+const TAL_TICK=2,TAL_F=TAL_TICK/R;
+function talHealTick(dt){S0.talT2=(S0.talT2||0)+dt;if(S0.talT2<TAL_TICK)return;S0.talT2-=TAL_TICK;const f=TAL_F;
+ if(S0.bloodRain&&time<S0.bloodRain)S0.team.forEach(t=>{if(t.alive)healE(t,t.mh*.05*f,1)});
+ S0.team.forEach(t=>{if(!t.alive)return;if(t.k==='hellg')healE(t,t.mh*.1*f,1);if(t.k==='astro'&&Math.random()<.4*f)t.en=Math.min(10,t.en+3)});
+ const mk=mzHas('miko',1);if(mk&&Math.random()<.5*f)mk.en=Math.min(10,mk.en+1);
+ const am=mzHas('ama',1);if(am)S0.team.forEach(t=>{if(t.alive)healE(t,(am.d.sp*.5*HEALM*.5+t.mh*.05)*f,1)});
+ if(!S0.bt)return;const h=hero();
+ b6Tals(1).forEach(([t,x])=>{const k=x[0];
+  if(k==='teamHealTick')S0.team.forEach(y=>{if(y.alive)healE(y,t.d.sp*HEALM*x[1]*f,1)});
+  if(k==='teamRegen')S0.team.forEach(y=>{if(y.alive)healE(y,y.mh*x[1]*f,1)});
+  if(t===h&&k==='regen')healE(h,h.mh*x[1]*f,1)})}
+function heroTalTick(dt){talHealTick(dt);S0.talT+=dt;if(S0.talT<R)return;S0.talT-=R;forestRound();mzTal();b3Tal();b5Tal();const has=k=>S0.team.some(t=>t.k===k&&t.alive);
  if(has('cg')){const t=S0.team.filter(t=>t.alive).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(t){giveShield(t,20*SHM);if(t===hero())addTxt(S0.x,S0.y-96,'上色：護盾','#ff9be0')}}
  if(hero().k==='nerd'&&Math.random()<.4){const es=enemiesNear(S0.x,S0.y,500);if(es.length){const e=es[Math.floor(Math.random()*es.length)];dmgEnemy(e,100,{fixed:1});addTxt(e.x,e.y-110,'考神附體','#fff')}}}
 function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
