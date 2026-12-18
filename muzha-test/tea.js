@@ -219,7 +219,7 @@ var CFG={
      ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
   spots:[
     {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:25.7,y:56.8,lx:20.8,ly:52.6,o:[16.8,52.5,25,60.6],n:'工作台',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
-    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'library',x:84,y:55,lx:90,ly:66,o:[85,53,96,65],n:'百科全書',ic:'📚'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
+    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'library',x:72.3,y:36,lx:72.3,ly:25,o:[69.4,19,75.2,32],n:'百科全書',ic:'📚'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
   /* ★ 老師 12-14：「坐下圖留給椅子和石頭用。」十張椅子一張一張對底圖：[x,y,朝向(舊欄位),坐下圖第幾格,疊放順序]。
      x,y＝椅墊中心，顯示時依坐姿格的臀部定位；第幾格＝0 正面 1 右前 2 正右 3 右後 4 背面 5 左後 6 正左 7 左前；
@@ -501,6 +501,21 @@ function openGmSettings(){
   }catch(err){}
   if(A&&A.toast)A.toast('請允許此網站開啟彈出式視窗',2400);
 }
+/* ★ T1218m 老師 12-18「所有的視窗都可 esc 關閉，有些關閉前仍須要確認的保留確認流程」：
+   茶館裡開著視窗時按 Esc ＝ 幫玩家按那個視窗自己的「返回／關閉」鈕(會跳確認的照樣跳確認，不直接關)。百科全書看書頁按 Esc 先回書架，書架再按一次關掉。 */
+window.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.repeat||e.isComposing||!open||tutOn)return;
+  if(e.target?.closest?.('input[type=search],input[type=text],textarea,[contenteditable]')&&e.target.value)return;
+  if(document.querySelector('dialog[open]'))return;
+  var m=$('modal');if(!(m&&m.style.display==='flex'))return;
+  var box=$('mbox');if(!box)return;
+  var vis=function(b){return b&&!b.disabled&&b.offsetParent!==null};
+  var ids=['libBack','libShelfBack','libClose','teaX','wildClose','fgBack','whX','tX','mX','tiX','tgX','gdX','gBack','viewBack','levelBack'],b=null;
+  for(var i=0;i<ids.length&&!b;i++){var c=box.querySelector('#'+ids[i]);if(vis(c))b=c}
+  if(!b)b=[].slice.call(box.querySelectorAll('button')).find(function(x){return vis(x)&&/^\s*(✖|×|✕|‹|←|返回|關閉|收起|取消|離開)/.test(x.textContent||'')})||null;
+  if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();b.click();
+},true);
 window.addEventListener('keydown',function(e){
   if(e.key!=='F10'||!e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||!gmAllowed())return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -569,7 +584,7 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
  if(!bgOk){CFG.block.forEach(function(b,i){if(i<3)h+='<div class="teaPh" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%">茶桌</div>'});
    CFG.spots.forEach(function(s){h+='<div class="teaPh" style="left:'+(s.x-5)+'%;top:'+(s.y-9)+'%;width:10%;height:7%">'+s.ic+' '+s.n+'</div>'})}
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
- h+='<img class="teaWk" data-id="library" alt="百科全書" draggable="false" src="../muzha-test/img/tea_shelf.webp" style="left:90%;top:65%;width:10%;z-index:650">';
+ h+='<img class="teaWk" data-id="library" alt="百科全書" draggable="false" src="../muzha-test/img/tea_shelf.webp" style="left:72.3%;top:32.5%;width:7%;z-index:320">';   /* ★ T1218m 老師 12-18：百科全書書架改到英雄照片牆和出菜窗台之間靠牆 */
  h+='<img class="teaWk" data-id="forge" alt="工作桌" draggable="false" src="../muzha-test/img/tea_bench_T1215l.webp" style="left:20.9%;top:60.6%;z-index:606">';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots(1).forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
@@ -715,7 +730,7 @@ function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||
 /* ---------- 動態底圖(影片)：只有白天晴天、畫質沒有降、沒開省流量／減少動態時才播；沒載好或播不了就用靜態底圖；離開茶館就停掉釋放 ---------- */
 var vid=null;
 var vidBad={};   /* 這次開著頁面時播不出來的影片(day/night)：不再試，夜晚退回程式畫的動態層 */
-function vidOk(){try{var vk=night?'night':'day';if(room||(night&&weather==='rain')||!CFG.vid||!CFG.vid[vk]||vidBad[vk])return false;   /* ★ 12-14 老師：「背景要用動態背景」——白天下雨、起霧也播動態影片(雨、霧是疊在上面的)；夜晚沒有影片，改用下面的 dynSet 動態層 */
+function vidOk(){try{var vk=night?'night':'day';if(!CFG.vid||!CFG.vid[vk]||vidBad[vk])return false;   /* ★ 12-14 老師：「背景要用動態背景」——白天下雨、起霧也播動態影片(雨、霧是疊在上面的)；夜晚沒有影片，改用下面的 dynSet 動態層 */
   if(window.__mzTeaNoVid)return false;if(liteOn())return false;var c=navigator.connection;if(c&&c.saveData)return false;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return false;if((navigator.deviceMemory||8)<3)return false;return true}catch(e){return false}}
 /* ★ 12-14 老師：「背景要用動態背景」夜晚版(今晚先上的做法)：夜晚底圖上疊一層用程式畫的動態——燈籠和爐火的光暈閃爍、蒸籠冒蒸氣、庭院螢火蟲、遠方城市燈火和星星閃爍、纜車燈。
@@ -734,14 +749,12 @@ function dynSet(){dynOff();if(!dynOk())return;var h='',r=function(a,b){return a+
  DYN.tw.forEach(function(t,k){for(j=0;j<(k===0?16:9);j++)h+='<i class="tdT" style="left:'+r(t[0],t[0]+t[2]).toFixed(1)+'%;top:'+r(t[1],t[1]+t[3]).toFixed(1)+'%;animation-duration:'+r(1.6,4).toFixed(1)+'s;animation-delay:-'+r(0,4).toFixed(1)+'s"></i>'});
  var d=document.createElement('div');d.id='teaDyn';d.innerHTML=h;stage.insertBefore(d,$('teaL'))}
 function vidStart(){vidStop();dynSet();if(!vidOk())return;try{var v=document.createElement('video');v.id='teaVid';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;
-  v.addEventListener('playing',function(){if(vid===v&&open)v.classList.add('on')});var vk=night?'night':'day',bad=function(){if(vid!==v)return;vidBad[vk]=1;vidStop();dynSet()};v.addEventListener('error',bad);v.addEventListener('stalled',function(){});
+  /* ★ T1218m 老師 12-18「茶館要改用動態背景圖，晝夜都是」：立體模式(預設)也播；影片藏起來，一格一格貼到立體地板上。2D 模式整張都動(不再只動室外) */
+  v.addEventListener('playing',function(){if(vid!==v||!open)return;if(room&&room.setVideo)room.setVideo(v,CFG.vidBox&&CFG.vidBox[night?'night':'day']);else v.classList.add('on')});var vk=night?'night':'day',bad=function(){if(vid!==v)return;vidBad[vk]=1;vidStop();dynSet()};v.addEventListener('error',bad);v.addEventListener('stalled',function(){});
   var bx=CFG.vidBox&&CFG.vidBox[vk];if(bx){v.style.top=bx[0]+'%';v.style.bottom='auto';v.style.height=bx[1]+'%';v.classList.add('bx')}
-  // 影片也可能自帶光點，依影片在原畫中的實際高度套用同一個庭院邊界。
-  const [sky,yard]=exteriorRegions()
-  const path=[...sky,sky[0],...yard,yard[0],sky[0]]
-  v.style.clipPath='polygon('+path.map(([x,y])=>x+'% '+(bx?(y-bx[0])*100/bx[1]:y)+'%').join(',')+')'
+  if(room)v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
   v.src=CFG.vid[vk];stage.insertBefore(v,$('teaL'));vid=v;var p=v.play();if(p&&p.catch)p.catch(bad)}catch(e){vidStop()}}
-function vidStop(){var v=vid;vid=null;if(!v)return;try{v.pause();v.removeAttribute('src');v.load()}catch(e){}try{v.remove()}catch(e){}}
+function vidStop(){var v=vid;vid=null;if(!v)return;try{if(room&&room.setVideo)room.setVideo(null)}catch(e){}try{v.pause();v.removeAttribute('src');v.load()}catch(e){}try{v.remove()}catch(e){}}
 function goSpot(s){stand();if(s.id==='library'){act(s);return}if(Math.hypot(P.x-s.x,P.y-s.y)<5){act(s);return}pend=s;tgt={x:s.x,y:s.y+(s.chair?0:1)}}
 // 僅往返左下橋時使用。橋端先對準石板，再轉入橋面。
 var bridgeGraph=null

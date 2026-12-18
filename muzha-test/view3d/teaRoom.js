@@ -99,7 +99,28 @@ export function createTea(img,host,lost){
    }
   }
  }
- return {paint,project,invert,dispose(){
+ // ★ T1218m 老師 12-18「茶館要改用動態背景圖，晝夜都是」：立體模式也貼動態影片。
+ //   每 1/18 秒把「底圖＋影片」畫到一張 1536×1024 的畫布，當作地板/牆面的貼圖重畫一次；box＝影片只蓋底圖中間那段時的 [上緣%,高度%]。
+ const comp=document.createElement('canvas');comp.width=W;comp.height=H
+ const cg=comp.getContext('2d');let vsrc=null,vbox=null,raf=0,lastT=0
+ function loop(t){
+  raf=requestAnimationFrame(loop)
+  if(!vsrc||t-lastT<55||vsrc.readyState<2||vsrc.paused)return
+  lastT=t
+  try{
+   cg.drawImage(img,0,0,W,H)
+   if(vbox)cg.drawImage(vsrc,0,vbox[0]*H/100,W,vbox[1]*H/100);else cg.drawImage(vsrc,0,0,W,H)
+   tex.image=comp;tex.needsUpdate=true;renderer.render(scene,cam)
+  }catch(_){}
+ }
+ function setVideo(v,box){
+  vsrc=v||null;vbox=box||null
+  if(vsrc){if(!raf)raf=requestAnimationFrame(loop);return}
+  cancelAnimationFrame(raf);raf=0
+  tex.image=img;tex.needsUpdate=true;try{renderer.render(scene,cam)}catch(_){}
+ }
+ return {paint,project,invert,setVideo,dispose(){
+  cancelAnimationFrame(raf);raf=0;vsrc=null
   canvas.removeEventListener('webglcontextlost',lost);canvas.remove()
   host.querySelectorAll('.teaSlice').forEach(n=>n.remove())
   geo.dispose();mat.dispose();tex.dispose();renderer.dispose();renderer.forceContextLoss()

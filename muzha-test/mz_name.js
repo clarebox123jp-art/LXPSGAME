@@ -133,8 +133,8 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
   }else if(!set(a,n))return
   finish(nm)
  }
- function finish(nm){if(!d.isConnected)return;greeted=true;d.remove();if(cb)cb(nm)}
+ function finish(nm){if(!d.isConnected)return;greeted=true;/* ★ T1218m 老師 12-18「一直被問玩家暱稱」：從主遊戲進來，打過招呼記在帳號迷宮存檔；借用帳號模式本來不用的 mzt_name 欄(舊版也認得，不會讀檔失敗)，下次不再跳 */try{if(account())localStorage.setItem(KEY,'#greeted')}catch(_){}d.remove();if(cb)cb(nm)}
 }
 function need(cb){var g=get();if(g){if(cb)cb(g);return}ask(cb)}
-window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){return !!account()},welcome:function(){return !!session()&&!greeted},fixed:function(){return account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
+window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){return !!account()},welcome:function(){if(!session()||greeted)return false;try{if(localStorage.getItem(KEY)==='#greeted')return false}catch(_){}return true},fixed:function(){return account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
 })();

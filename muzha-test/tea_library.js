@@ -22,11 +22,12 @@ window.openTeaLibrary=function(modal,close){
  function draw(body){
    modal(css+body)
    $('mbox').classList.add('teaLibrary')
-   $('libClose').onclick=close
+   if($('libClose'))$('libClose').onclick=close   /* ★ T1218m 老師 12-18：書架頁拿掉「收起書櫃」，只留左上角「返回」 */
  }
  function shelf(){
    const edges=[6.35,17.8,28.95]
-   draw('<div class="shelf">'+books.map(([title,key],i)=>window.TeaBooks?.[key]?'<button data-volume="'+i+'" class="spine" style="left:'+edges[i]+'%;width:'+(edges[i+1]-edges[i])+'%"><span>'+title+'</span></button>':'').join('')+'<div class="libHead"><strong>百科全書 · 茶農阿伯的旅行筆記</strong><button id="libClose">收起書櫃 ×</button></div></div>')
+   draw('<div class="shelf"><button id="libShelfBack" style="position:absolute;left:1.6%;top:2.4%;z-index:2;font-weight:900">‹ 返回</button>'+books.map(([title,key],i)=>window.TeaBooks?.[key]?'<button data-volume="'+i+'" class="spine" style="left:'+edges[i]+'%;width:'+(edges[i+1]-edges[i])+'%"><span>'+title+'</span></button>':'').join('')+'<div class="libHead"><strong>百科全書 · 茶農阿伯的旅行筆記</strong></div></div>')
+   $('libShelfBack').onclick=close   /* ★ T1218m 老師 12-18：書架頁左上角「返回」關掉書架 */
    $('mbox').querySelectorAll('[data-volume]').forEach(btn=>btn.onclick=()=>read(+btn.dataset.volume))
  }
  const notes={
