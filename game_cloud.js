@@ -7783,11 +7783,11 @@
     const masked = (chars.length >= 2) ? (chars[0] + '○' + chars.slice(2).join('')) : n;
     return (code ? code : '') + masked;
   };
-  // 對方是否在線上:players 主檔 lastSeenAt / lastLoginAt(心跳每 4 分鐘鏡射一次)7 分鐘內
+  // 對方是否在線上:players 主檔 lastSeenAt / lastLoginAt(心跳每 10 分鐘鏡射一次,v5.847.0 起)13 分鐘內
   window._lxpsIsOnlineByData = function(d){
     try{
       const t = Math.max(Number(d && d.lastSeenAt) || 0, Number(d && d.lastLoginAt) || 0);
-      return t > 0 && (Date.now() - t) < 7 * 60 * 1000;
+      return t > 0 && (Date.now() - t) < 13 * 60 * 1000;
     }catch(_){ return false; }
   };
   // ═════════════════════════════════════════════════════════════════
@@ -12570,6 +12570,26 @@
   window._presenceHeartbeat = null;
   window._presenceUnsubscribe = null;
 
+  // ★ v5.847.0 老師 12-18「Firebase 每天讀寫 2 萬筆內」— 每台裝置每天「心跳類」寫入上限(保險絲)。
+  //   只管不重要的寫入(在線心跳、最後上線時間、safe 備份槽定時備份);主存檔、領獎、召喚、升級一律不受限。
+  //   正常玩 3 小時約 60 次心跳 ⇒ 上限 200 次只會擋到「掛機一整天」或程式出錯的情況。
+  window._LXPS_LITE_WRITE_CAP = { presence: 200, lastSeen: 60, safeTick: 60 };
+  window._lxpsLiteWriteOk = function(kind){
+    try{
+      const cap = (window._LXPS_LITE_WRITE_CAP || {})[kind];
+      if(!cap) return true;
+      const d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      const key = 'lxps_litew_' + kind;
+      let rec = null;
+      try{ rec = JSON.parse(localStorage.getItem(key) || 'null'); }catch(_){}
+      if(!rec || rec.d !== day) rec = { d: day, n: 0 };
+      if(rec.n >= cap) return false;
+      rec.n++;
+      try{ localStorage.setItem(key, JSON.stringify(rec)); }catch(_){}
+      return true;
+    }catch(_){ return true; }
+  };
+
   // ★ v3.32.0 — 目前狀況判定(presence.scene·供 GM 線上玩家列表顯示)
   //   沿用 v3.17.1 _lxpsBusyNoReload 同款判定來源;純字串顯示用,判不到=「🏠 首頁/選單」
   window._presenceSceneNow = function(){
@@ -12619,8 +12639,12 @@
       // ★ v1.1.0 — 心跳間隔調整為 1 分鐘(在 200~300 學生規模下平衡即時性與配額)
       //   配合 _fbWatchOnlineCount 的活躍判定 = 1 分鐘
       if(window._presenceHeartbeat) clearInterval(window._presenceHeartbeat);
+      // ★ v5.847.0 老師 12-18「Firebase 每天讀寫 2 萬筆內」:心跳 1 分鐘 → 3 分鐘、背景分頁不寫、每台每天心跳類寫入上限(_lxpsLiteWriteOk)。
+      //   心跳只用來顯示「誰在線上」,與存檔/一帳號一裝置無關;各處「在線」門檻同步放寬(60 秒→200 秒、150 秒→400 秒)。
       window._presenceHeartbeat = setInterval(async () => {
         try {
+          if(document.visibilityState === 'hidden') return;
+          if(typeof window._lxpsLiteWriteOk === 'function' && !window._lxpsLiteWriteOk('presence')) return;
           await setDoc(doc(_fbDb, 'presences', uid), {
             name: name || '匿名',
             lastHeartbeat: Date.now(),
@@ -12630,13 +12654,13 @@
           //   讓好友清單即使對方是「直接關頁/當掉」也能顯示接近正確的離線時間(誤差 ≤4 分鐘)。
           try{
             const _n2 = Date.now();
-            if(!window._lxpsLastSeenMirrorAt || (_n2 - window._lxpsLastSeenMirrorAt) > 240000){
+            if((!window._lxpsLastSeenMirrorAt || (_n2 - window._lxpsLastSeenMirrorAt) > 600000) && window._lxpsLiteWriteOk('lastSeen')){   /* ★ v5.847.0 4 分鐘 → 10 分鐘＋每日上限 */
               window._lxpsLastSeenMirrorAt = _n2;
               setDoc(doc(_fbDb, 'players', uid), { lastSeenAt: _n2 }, { merge: true }).catch(function(){});
             }
           }catch(_){}
         } catch(_){}
-      }, 60000); // 60000ms = 1 分鐘
+      }, 180000); // ★ v5.847.0 180000ms = 3 分鐘(原 1 分鐘)
     } catch(e) {
       console.warn('[Presence] 啟動失敗(可能是 Firestore 配額或權限問題,已忽略):', e && e.message);
     }
@@ -12675,7 +12699,7 @@
       if(_stopped) return;
       if(document.visibilityState === 'hidden') return;
       try {
-        const _q = query(collection(_fbDb, 'presences'), where('lastHeartbeat', '>', Date.now() - 60000));
+        const _q = query(collection(_fbDb, 'presences'), where('lastHeartbeat', '>', Date.now() - 200000));   /* ★ v5.847.0 心跳改 3 分鐘 ⇒ 在線門檻 60 秒 → 200 秒 */
         const _snap = await getCountFromServer(_q);
         if(!_stopped) callback(_snap.data().count);
       } catch(err) {
@@ -12686,7 +12710,7 @@
     const _onVis = () => { if(document.visibilityState === 'visible') _once(); };
     try {
       _once();
-      _t = setInterval(_once, 120000);
+      _t = setInterval(_once, 300000);   /* ★ v5.847.0 2 分鐘 → 5 分鐘(背景分頁本來就不查;切回畫面會立刻補查一次) */
       document.addEventListener('visibilitychange', _onVis);
     } catch(e) {
       console.error('[Presence] 啟動在線人數查詢失敗', e);
@@ -12725,12 +12749,12 @@
   // ★ v5.235.0 — 改成只查「最近 60 秒有心跳」的文件(單一欄位範圍條件),不再整包讀取 presences(含大量登出/當機殘留文件)
   window._fbGetOnlineList = async function() {
     try {
-      const _snap = await getDocs(query(collection(_fbDb, 'presences'), where('lastHeartbeat', '>', Date.now() - 60000)));
+      const _snap = await getDocs(query(collection(_fbDb, 'presences'), where('lastHeartbeat', '>', Date.now() - 200000)));   /* ★ v5.847.0 60 秒 → 200 秒(心跳 3 分鐘) */
       const _now = Date.now();
       const list = [];
       _snap.forEach(d => {
         const data = d.data();
-        if(data && data.lastHeartbeat && (_now - data.lastHeartbeat) < 60000){
+        if(data && data.lastHeartbeat && (_now - data.lastHeartbeat) < 200000){
           list.push({
             uid: d.id,
             name: data.name || '匿名',
@@ -30603,9 +30627,13 @@
       };
       // 啟動 5 分鐘定時備份
       if(window._safeSlotInterval) clearInterval(window._safeSlotInterval);
+      // ★ v5.847.0 老師 12-18 省讀寫:5 分鐘 → 10 分鐘、背景分頁不跑、每日上限。safe 槽只是「健康備份」,
+      //   真正的進度仍由主存檔(發生事情就存)＋關頁時這裡的 unload 備份負責,不影響重要存檔。
       window._safeSlotInterval = setInterval(() => {
-        window._trySaveSafeIfHealthier('5min_tick');
-      }, 5 * 60 * 1000);
+        if(document.visibilityState === 'hidden') return;
+        if(typeof window._lxpsLiteWriteOk === 'function' && !window._lxpsLiteWriteOk('safeTick')) return;
+        window._trySaveSafeIfHealthier('10min_tick');
+      }, 10 * 60 * 1000);
       // 首次延遲 90 秒做一次(讓登入後的補發流程跑完再開始備份),
       // 避免新玩家剛載入就被「補發未完成版本」當 safe 寫上去
       setTimeout(() => { window._trySaveSafeIfHealthier('initial'); }, 90 * 1000);

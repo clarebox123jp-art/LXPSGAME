@@ -25,8 +25,12 @@
  function valid(){return active&&!blocked&&same()}
  function requireOwner(){if(!same())throw Error('owner')}
  function quit(){host._mzClose?.()}
+ // ★ T1218r 老師 12-18「Firebase 每天讀寫 2 萬筆內」：進度改成最多每 60 秒同步一次（原本約 1 秒），
+ //   離開迷宮、切到別的畫面、關頁、恢復連線時立刻同步；未同步的部分一直留在本機，下次進來自動補上。
+ //   四人連線走即時資料庫(mp_core.js)，不受影響。
+ const SYNC_MS=60000
  function report(){
-  badge.hidden=!dirty&&!issue
+  badge.hidden=!issue
   badge.textContent=issue||'☁ 正在同步迷宮進度'
  }
  function check(data){
@@ -51,7 +55,7 @@
   if((state[k]??null)===v)return
   if(v===null)delete state[k];else state[k]=String(v)
   dirty=true;remember();report()
-  if(!timer)timer=setTimeout(flush,900)
+  if(!timer)timer=setTimeout(flush,SYNC_MS)
  }
  function conflict(){
   blocked=true
@@ -138,7 +142,7 @@
  addEventListener('online',flush)
  addEventListener('pagehide',flush)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
- addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+ addEventListener('beforeunload',()=>{if(dirty)flush()})   /* 本機已有副本，關頁不再跳確認框 */
  setInterval(()=>{if(active&&!blocked&&!same()){
   blocked=true
   document.getElementById('frame')?.remove()

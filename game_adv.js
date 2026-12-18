@@ -73543,7 +73543,7 @@ window._friendLoginDetectFromSnap = function(snap){
       const _id = String(d.id);
       if(!_notifySet.has(_id)) return;
       const _data = d.data();
-      if(_data && _data.lastHeartbeat && (_now - _data.lastHeartbeat) < 150000){
+      if(_data && _data.lastHeartbeat && (_now - _data.lastHeartbeat) < 400000){
         _cur[_id] = true;
       }
     });
@@ -73597,7 +73597,7 @@ window._friendLoginDetectFromHb = function(hbMap){
       for(const _id in hbMap){
         if(!_notifySet.has(String(_id))) continue;
         const _hb = hbMap[_id];
-        if(typeof _hb === 'number' && (_now - _hb) < 150000){ _cur[String(_id)] = true; }
+        if(typeof _hb === 'number' && (_now - _hb) < 400000){ _cur[String(_id)] = true; }
       }
     }
     // 第一次(或換帳號)先建 baseline·不補彈已在線好友
@@ -73656,8 +73656,8 @@ window._fbFriendNotifyPollOnce = async function(){
         let _st = 'offline';
         if(typeof _h === 'number'){
           const _diff = _now - _h;
-          if(_diff < 150000) _st = 'online';
-          else if(_diff < 300000) _st = 'recent';
+          if(_diff < 400000) _st = 'online';          /* ★ v5.847.0 心跳 3 分鐘 ⇒ 門檻放寬 */
+          else if(_diff < 600000) _st = 'recent';
         }
         _sm[uid] = _st;
         _mm[uid] = { loginAt: _lg[uid] || 0, lastHb: _h || 0 };
@@ -73676,8 +73676,8 @@ window._fbStartFriendNotifyPoll = function(){
     window._friendLoginWatchArmedUid = null;     // 重置 baseline·避免登入瞬間補彈已在線好友
     window._fbFriendNotifyPollOnce();            // 立刻先建 baseline(不彈)
     window._friendNotifyPollTimer = setInterval(function(){
-      try{ window._fbFriendNotifyPollOnce(); }catch(_){}
-    }, 30000);
+      try{ if(document.visibilityState !== 'hidden') window._fbFriendNotifyPollOnce(); }catch(_){}
+    }, 90000);   /* ★ v5.847.0 30 秒 → 90 秒、背景不讀 */
   }catch(_){}
 };
 window._fbStopFriendNotifyPoll = function(){
