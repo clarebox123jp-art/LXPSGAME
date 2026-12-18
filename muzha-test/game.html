@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218af"></script>
+<script src="../muzha-test/tea.js?v=T1218ag"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ad"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218af';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ag';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -1142,7 +1142,7 @@ html body #bGY{right:202px;bottom:238px}
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218af"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ag"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1200,8 +1200,8 @@ html body #bGY{right:202px;bottom:238px}
 <script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/realms.js?v=T1218af"></script>
-<script src="../muzha-test/scene9/surface.js?v=T1218af"></script><script src="../muzha-test/scene9/waterline.js?v=T1218af"></script><script src="../muzha-test/scene9/nature.js?v=T1218af"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218af"></script><!-- ★ T1218af Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
+<script src="../muzha-test/realms.js?v=T1218ag"></script>
+<script src="../muzha-test/scene9/surface.js?v=T1218ag"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ag"></script><script src="../muzha-test/scene9/nature.js?v=T1218ag"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ag"></script><!-- ★ T1218ag Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_weather_fx.js?v=T1218ad"></script>
@@ -4449,7 +4449,7 @@ function darkDraw(k){if(!L||!L.dark||window._mzDarkOff)return;const W=cv.width,H
  const hole=(x,y,r)=>{const px=(x-cam.x)*k/q,py=(y-cam.y)*k/q,rr=r*k/q;if(px<-rr||py<-rr||px>w+rr||py>h+rr)return;const gr=g.createRadialGradient(px,py,rr*.3,px,py,rr);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(px,py,rr,0,7);g.fill()};
  hole(S0.x,S0.y-S0.gh*12-20,125);S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&t.ps)hole(t.ps.x,t.ps.y-20,75)});L.objs.forEach(o=>{if(o.k==='torch'&&o.on&&!o.gone)hole(o.x,o.y-34,195+Math.sin(time*7+o.x)*8)});
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(DKC,0,0,W,H);ctx.restore()}
-/* ★ T1218af Codex 場景第 9 批(scene9/*.js)：場景圖來源、腳底水界、橋石側壁。3D 模式全部照舊不套用。 */
+/* ★ T1218ag Codex 場景第 9 批(scene9/*.js)：場景圖來源、腳底水界、橋石側壁。3D 模式全部照舊不套用。 */
 function s9Src(key){
  if(key.startsWith('desert'))return ()=>{const i=+key.slice(6),im=i?Realms.load('desert'):Realms.altar('desert');if(!im||!im.complete||!im.naturalWidth)return null;const a=im.naturalWidth/4,b=im.naturalHeight/2,c=i?i-1:0;return {img:im,sx:c%4*a+6,sy:(c>>2)*b+6,sw:a-12,sh:b-12}}
  return ()=>{const im=oImg('sc_'+key);return im?{img:im,sx:0,sy:0,sw:im.naturalWidth,sh:im.naturalHeight}:null}
@@ -4478,7 +4478,7 @@ function s9Frame(key,m){if(!S9LIVE||v3active||!window.MzScene9)return null;MzSce
 window.__mzRealmCell=(k,i,m)=>k==='desert'&&m?s9Frame('desert'+i,m):null
 function waterDepth(x,y){
  const u=x/T,v=(y-4)/T,i=Math.floor(u),j=Math.floor(v)
- /* ★ T1218af Codex 水界：有靜態水界判定的場景，最後用「腳底那一點」決定泡不泡水(不是整格)；判定還沒建好或沒有判定的場景照舊用格子 */
+ /* ★ T1218ag Codex 水界：有靜態水界判定的場景，最後用「腳底那一點」決定泡不泡水(不是整格)；判定還沒建好或沒有判定的場景照舊用格子 */
  const px=s9Foot(x,y-4)
  if(px===false)return 0
  if(!flatWater(i,j)||v3active&&valley?.deckRise(x,y-4)>0){if(px===true&&!(v3active&&valley?.deckRise(x,y-4)>0)){const t=getT(i,j);if(t===G||t===P_||t===S)return .1}return 0}
@@ -4917,7 +4917,7 @@ function b3ShikiOn(k){return S0[k]&&time<S0[k]}
    觸發效果時(朱雀回血、式神替身)式神會閃一下。圖：Codex 交 img/summons/sum_<id>_field.webp 後自動換上，還沒交之前用色光＋符號頂著。只畫畫面，不存檔。 */
 const SHIKI={suzaku:['🐦','#ff7a3c',-1,-.6],seiryu:['🐉','#3fc4b0',1,-.6],genbu:['🐢','#5a8cff',-1,.5],byakko:['🐯','#f2f2f2',1,.5]},SHP={}
 function shikiFlash(k){const p=SHP[k];if(p){p.fl=time+.35;fx({k:'poof',x:p.x,y:p.y-26,c:SHIKI[k][1]})}}
-const SHI={};function shikiImg(k){if(!(k in SHI)){const im=SHI[k]=new Image();im.onerror=()=>{SHI[k]=null};im.src='img/summons/sum_'+k+'_field.webp'}const im=SHI[k];return im&&im.complete&&im.naturalWidth?im:null}
+const SHI={};function shikiImg(k){if(!(k in SHI)){const im=SHI[k]=new Image();im.onerror=()=>{SHI[k]=null};im.src='../img/summons/sum_'+({suzaku:'zhuque',seiryu:'qinglong',genbu:'xuanwu',byakko:'baihu'}[k]||k)+'_field.webp?v=1218'}   /* ★ T1218ag 老師 12-19「召喚的寵物圖片沒有正確套用」：圖在網站根目錄 img/summons，檔名是 zhuque/qinglong/xuanwu/baihu/dog/lion；舊路徑與名字都對不上 ⇒ 一直顯示表情符號 */const im=SHI[k];return im&&im.complete&&im.naturalWidth?im:null}
 function shikiDraw(){if(!S0)return;for(const k in SHIKI){if(!b3ShikiOn(k)){delete SHP[k];continue}const [ic,c,ox,oy]=SHIKI[k],tx=S0.x+ox*52,ty=S0.y+oy*34;let p=SHP[k];if(!p){p=SHP[k]={x:tx,y:ty,born:time};fx({k:'poof',x:tx,y:ty-26,c})}
   p.x+=(tx-p.x)*.12;p.y+=(ty-p.y)*.12;const fl=Math.sin(time*3+ox*2)*4,left=Math.max(0,S0[k]-time),tot=Math.max(left,p.tot||left);p.tot=tot;
   anchor3(p.x,p.y,()=>{shadow(p.x,p.y,10);ctx.save();const y=p.y-30+fl,pop=Math.min(1,(time-p.born)*4),hot=p.fl&&time<p.fl;ctx.globalAlpha=pop*(left<2?.5+.5*Math.sin(time*16):1);
@@ -6222,7 +6222,7 @@ function addPet(sec,mul){const z=S0.team.some(t=>t.k==='zoo'&&t.alive)?2:1,P=S0.
 function tickPets(dt){for(let i=S0.pets.length-1;i>=0;i--){const p=S0.pets[i];p.t-=dt;if(p.t<=0){S0.pets.splice(i,1);continue}
   const sl=S0.pets.indexOf(p),tx=S0.x-S0.face*(40+sl*26),ty=S0.y+14+(sl%2?-18:0)+(sl>1?18:0),d=dist(p.x,p.y,tx,ty);if(d>20){const sp=Math.min(d,300*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp}if(d>500){p.x=tx;p.y=ty}
   p.cd-=dt;if(p.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(p.x,p.y,e.x,e.y)<320).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0];if(e){p.cd=1;fx({k:'slash',x:e.x,y:e.y-26,a:Math.atan2(e.y-p.y,e.x-p.x),c:'#c8a060'});dmgEnemy(e,12*p.mul*(p.dadj||1)*SKM*.4,{pet:1,any:1})}else p.cd=.3}}}
-function drawPets(){S0.pets.forEach(p=>anchor3(p.x,p.y,()=>{shadow(p.x,p.y,8);ctx.font='16px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.mul>=2?'🦁':'🐕',p.x,p.y-9+Math.sin(time*8)*2);ctx.textBaseline='alphabetic';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-9,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p.t/p.max);ctx.stroke()}))}
+function drawPets(){S0.pets.forEach(p=>anchor3(p.x,p.y,()=>{shadow(p.x,p.y,8);const pim=shikiImg(p.mul>=2?'lion':'dog'),bob=Math.sin(time*8)*2;if(pim){const h=30,w=pim.naturalWidth*h/pim.naturalHeight;ctx.drawImage(pim,p.x-w/2,p.y+4-h+bob,w,h)}else{ctx.font='16px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.mul>=2?'🦁':'🐕',p.x,p.y-9+bob);ctx.textBaseline='alphabetic'}   /* ★ T1218ag 小動物夥伴改用 Codex 召喚物圖(小狗/獅子)，圖沒載到才用表情符號 */ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-9,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p.t/p.max);ctx.stroke()}))}
 /* ★ T1218ab 老師 12-18「持續回血/回能技能固定每2秒」＋「原本主遊戲的技能每1回合都換算成10秒的話，回血總量不變」：
    天賦/技能的持續回血、回能量改成每 2 秒跳一次，每次＝原本每 10 秒的 1/5(機率型的機率也 ÷5)，總量不變。其他天賦效果(加狀態、解除、護盾…)仍每 10 秒。 */
 const TAL_TICK=2,TAL_F=TAL_TICK/R;
@@ -9852,7 +9852,7 @@ function mzFeather(x0,y0,x1,y1){if(!L||!L.rooms)return;const F=MZ_FW,R0=Math.max
   if(mzVoidR(rx,ry-1)){ctx.fillStyle=gr(0,Y,0,Y+F);ctx.fillRect(X,Y,w,F)}
   if(mzVoidR(rx,ry+1)){ctx.fillStyle=gr(0,Y+h,0,Y+h-F);ctx.fillRect(X,Y+h-F,w,F)}}}
 function drawScenes(x0,y0,x1,y1){for(let ry=Math.floor(y0/CH);ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.floor(x0/CW);rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;
- const im0=sceneArt(m.sc),im=im0&&s9Frame(m.sc,m)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218af 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im)ctx.drawImage(im,X,Y,CW*T,CH*T);else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
+ const im0=sceneArt(m.sc),im=im0&&s9Frame(m.sc,m)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ag 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im)ctx.drawImage(im,X,Y,CW*T,CH*T);else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
 /* ★ v5.658.0 老師 12-09「竹林和樹木背後的遮擋」：照荒島野外前景遮蔽做法——竹林/樹木邊緣標 f 的格子可以走進去，
    那格的竹葉樹葉另外切成前景(邊緣照顏色判斷葉子、不是方塊硬切)，照角色前後排序蓋上去：站在樹後面會被擋住(半透明看得到自己)，站在樹前面不會。 */
 const SCCA={};
