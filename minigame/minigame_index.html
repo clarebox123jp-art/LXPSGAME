@@ -6879,6 +6879,10 @@ body.isl-def-on #toast{bottom:auto !important;top:70px;}   /* ★ v1.288.0(老�
    一併宣告 font-weight/text-align,避免未來再從容器繼承到別的意外值。 */
 .isl-poi.isl-npc .nl{ line-height:1.25; padding:2px 11px; font-weight:700; text-align:center; }
 .isl-deco.flip img{ transform:scaleX(-1); }
+.isl-deco canvas.cfx0{ display:none; pointer-events:none; }   /* ★ v1.672.0 CampFx0 動態畫布:平常藏著,cfx0on 才換上、原圖收起 */
+.isl-deco.cfx0on canvas.cfx0{ display:inline-block; }
+.isl-deco.cfx0on > img.isl-ico{ display:none; }
+.isl-deco.flip canvas.cfx0{ transform:scaleX(-1); }
 /* 治療特效:塞在 #isl-camp-char 裡面 ⇒ 跟著人走,不會在他走路時飄在原地 */
 .isl-fx.onchar{ position:absolute; left:50%; top:50%; width:128px; height:128px; margin:-64px 0 0 -64px; pointer-events:none; z-index:6; }
 /* ★ v1.197.0 頂部醒目更新通知(比照大對抗頂部通知條的做法:滿版一條、金色底、點了就更新) */
@@ -33059,7 +33063,8 @@ function islCampFxTick(t){
 }
 function islCampTick(t){
   _IS.campBeat = islNow();   /* ★ v1.262.0 心跳:證明這條迴圈這一幀真的有跑到(islCampRafStart/islCampWatch 靠它判斷死活) */
-  try{ if(_IS.on && _IS.screen === 'camp') islCampFxTick(t); else if(ISL_CFX.src || ISL_CFX.busy) islCampFxStop(); }catch(_cfx){}   /* ★ v1.672.0 營地日夜動態(海浪＋植被),離開營地就收掉 */
+  try{ if(_IS.on && _IS.screen === 'camp') islCampFxTick(t); else if(ISL_CFX.src || ISL_CFX.busy) islCampFxStop(); }catch(_cfx){}
+  try{ if(_IS.on && _IS.screen === 'camp' && !_IS.cabin) islFx0Tick(t); }catch(_fx0t){}   /* ★ v1.672.0 營地日夜動態(海浪＋植被),離開營地就收掉 */
   if(!_IS.on || _IS.screen !== 'camp'){ if(_IS.campAct) islDecoActStop(true); islActBubHide(); _IS.campRaf = 0; islRunSfxSync(false);   /* ★ v1.454.0 離開營地 ⇒ 互動結束、泡泡收起 */ islCabinStepSync(false); mgWalkStepOff(); return; }   /* ★ v1.344.0 屋內腳步聲一併停 */   /* ★ v1.274.0 離開營地畫面一律順手停跑步音效 */
   var dt = _IS.campLastT ? Math.min(0.05, (t - _IS.campLastT) / 1000) : 0, p = islCampCharPos(), w = _IS.campWalk, k = _IS.keys || {}, dx, dy, dist, vx = 0, vy = 0, spd, cb, manual, running, runActive = false, stepOn = false;   /* ★ v1.274.0 runActive:這一幀「持續奔跑中」的最終結論,manual/w 分支各自算,else 分支(站著不動)維持預設 false */
   _IS.campLastT = t;
@@ -39471,6 +39476,51 @@ function islDecoTurnBtn(o, def, repaint, saveTag){
   if(!def.front) return { t: '🔁 左右翻轉', cls: 'gold', cb: function(){ o.f = o.f ? 0 : 1; playSfx('sfx-tap', 0.3); toast('🔁 翻轉了'); repaint(); islSave(saveTag); } };
   return { t: '🔄 轉向(現在:' + names[islDecoFace(o, def)] + ')', cls: 'gold', cb: function(){ var nf = (islDecoFace(o, def) + 1) % 3; o.f = nf; playSfx('sfx-tap', 0.3); toast('🔄 ' + def.n + ' 轉成' + names[nf]); repaint(); islSave(saveTag); } };
 }
+/* ══ ★ v1.672.0 營地九件布料/吊掛裝飾隨風動(Codex camp-trio-v2 CampFx0:風鈴、銅鈴、鯉魚旗、窗簾、椰樹吊床、吊床、鞦韆、搖椅、守護旗)。
+   做法:只在該裝飾的圖示位置放一張同尺寸畫布、原圖藏起來;位置/縮放/圖層/點擊/拖曳/翻轉照舊由外層 .isl-deco 負責。
+   互動中(坐/躺/撥弄)、拖曳中、長按選取、亮燈 ⇒ 換回原圖,讓原本的 CSS 互動動畫照常播、不疊播。
+   系統減少動態 ⇒ 完全不掛;載入失敗 ⇒ 保留原圖。 */
+var ISL_FX0 = { list: [], ok: 0, last: 0 };
+var ISL_FX0_IDS = { chime:1, copperbell:1, koinobori:1, curtain:1, cocohammock:1, hammock:1, swing:1, rocker:1, r_banner:1 };
+function islFx0Scan(){
+  var layer = $('isl-camp-deco'), els, i, el, idx, o, img, cv;
+  ISL_FX0.list = [];
+  if(!layer || !ISL || !ISL.camp || islSfxReduced()) return;
+  els = layer.querySelectorAll('.isl-deco[data-d]');
+  for(i = 0; i < els.length; i++){
+    el = els[i]; idx = parseInt(el.getAttribute('data-d'), 10); o = (ISL.camp.deco || [])[idx];
+    if(!o || !ISL_FX0_IDS[o.id]) continue;
+    img = el.querySelector('img.isl-ico'); if(!img) continue;
+    ISL_FX0.list.push({ el: el, img: img, id: o.id, cv: null });
+  }
+  if(ISL_FX0.list.length && !ISL_FX0.ok) islSfxJs('camp_fx0', function(ok){ ISL_FX0.ok = ok && window.CampFx0 ? 1 : 0; });
+}
+function islFx0Tick(t){
+  var L = ISL_FX0.list, i, a, n, px, cw, g, low, fall;
+  if(!L.length || !ISL_FX0.ok || !window.CampFx0 || document.hidden) return;
+  low = islSfxLow();
+  if(ISL_FX0.last && t - ISL_FX0.last < (low ? 125 : 41)) return;   /* 一般 24 格/秒、省電 8 格/秒(模組本身也照這個節拍) */
+  ISL_FX0.last = t;
+  for(i = 0; i < L.length; i++){
+    a = L[i];
+    if(!a.el.isConnected) continue;
+    fall = /(^|\s)(act-on|drag|isl-hold|lit|fx-[a-z]+)(\s|$)/.test(a.el.className);
+    if(fall || !a.img.complete || !(n = a.img.naturalWidth)){ a.el.classList.remove('cfx0on'); continue; }
+    try{
+      if(!a.cv){
+        px = a.img.offsetWidth || parseInt(a.img.style.width, 10) || 80;
+        cw = Math.max(32, Math.min(n, Math.round(px * Math.min(2, window.devicePixelRatio || 1))));
+        a.cv = document.createElement('canvas'); a.cv.className = 'cfx0'; a.cv.width = a.cv.height = cw; a.cv.setAttribute('aria-hidden', 'true');
+        a.cv.style.width = a.img.style.width; a.cv.style.height = a.img.style.height;
+        a.img.parentNode.insertBefore(a.cv, a.img.nextSibling);
+      }
+      g = a.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, a.cv.width, a.cv.height);
+      g.setTransform(a.cv.width / n, 0, 0, a.cv.width / n, 0, 0);
+      window.CampFx0.draw(g, a.id, a.img, t / 1000, { low: low, wind: 1 });
+      a.el.classList.add('cfx0on');
+    }catch(e){ a.el.classList.remove('cfx0on'); L.splice(i, 1); i--; }
+  }
+}
 function islDecoPaint(){
   var layer = $('isl-camp-deco'), h = '', i, d, dl;
   if(!layer || !ISL) return;
@@ -39478,6 +39528,7 @@ function islDecoPaint(){
   for(i = 0; i < dl.length; i++){ if(dl[i].pend) continue; d = islDecoDef(dl[i].id); h += '<div class="isl-deco' + islDecoFlipCls(dl[i], d) + (islNightGlowIs('deco', dl[i].id) ? ' nglow' : '') + (dl[i].id === 'cabin' ? ' cabin' : '') + '" data-d="' + i + '" style="left:' + dl[i].x + '%;top:' + dl[i].y + '%;z-index:' + islDecoZ(dl[i]) + ';transform:scale(' + (dl[i].scale || 1) + ')">' + islIcoHtml(islDecoImgKey(dl[i], d), d.e, Math.round(ISL_CAMP_DECO * (d.sz || 1))) + '<span class="dn">' + islEsc(d.n) + '</span></div>'; }   /* ★ v1.342.0 f=2 正面圖 */   /* ★ v1.333.0 z-index=圖層 1~9(islDecoZ);圖示基礎大小 56px × 資料表 sz(小木屋/水池這類大物件) */   /* ★ v1.120.0 裝飾有圖用圖;★ v1.152.0 f=左右鏡像;★ v1.199.0 scale=自訂縮放(0.5~2.0),寫進 style.transform,拖曳中的 .drag !important 規則會暫時蓋過去,放開後恢復 */
   layer.innerHTML = h;
   if(!layer._bound){ layer._bound = true; islDecoDragBind(layer); }
+  try{ islFx0Scan(); }catch(_fx0){}   /* ★ v1.672.0 九件布料/吊掛裝飾隨風動 */
   try{ islDecoActDecorate(false); }catch(_dad){}   /* ★ v1.454.0 重畫後補回燈的開關與互動中特效 */
   islCabinDoorPaint();   /* ★ v1.333.0 小木屋門口「🚪 進入小木屋」浮動標籤 */
 }
