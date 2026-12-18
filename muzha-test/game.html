@@ -7,11 +7,11 @@
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
 <script src="../adv_quiz_db.js?v=T1216h"></script>
-<script src="../muzha-test/tea_books.js?v=T1218ac"></script>
-<script src="../muzha-test/tea_library.js?v=T1218ac"></script>
-<script src="../muzha-test/tea.js?v=T1218ac"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ac"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218ac"></script><script src="../muzha-test/mz_prefs.js?v=T1218ac"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ac"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ac';
+<script src="../muzha-test/tea_books.js?v=T1218ad"></script>
+<script src="../muzha-test/tea_library.js?v=T1218ad"></script>
+<script src="../muzha-test/tea.js?v=T1218ad"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218ad"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ad';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -1142,7 +1142,7 @@ html body #bGY{right:202px;bottom:238px}
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ac"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ad"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1197,16 +1197,16 @@ html body #bGY{right:202px;bottom:238px}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ac"></script>
+<script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/realms.js?v=T1218ac"></script>
-<script src="../muzha-test/realm_audio.js?v=T1218ac"></script>
-<script src="../muzha-test/realm_weather.js?v=T1218ac"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218ac"></script>
-<script src="../muzha-test/maze_stars.js?v=T1218ac"></script>
-<script src="../muzha-test/realm_history.js?v=T1218ac"></script>
-<script src="../muzha-test/realm_mobs.js?v=T1218ac"></script>
+<script src="../muzha-test/realms.js?v=T1218ad"></script>
+<script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
+<script src="../muzha-test/realm_weather.js?v=T1218ad"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218ad"></script>
+<script src="../muzha-test/maze_stars.js?v=T1218ad"></script>
+<script src="../muzha-test/realm_history.js?v=T1218ad"></script>
+<script src="../muzha-test/realm_mobs.js?v=T1218ad"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1216h"></script>
 <script src="../muzha-test/exam-review-1216.js?v=T1216e"></script>
 <script src="../skill_fx.js" defer></script>
@@ -3152,7 +3152,7 @@ function addSt(ent,ty,rounds,isP,extra){
  const d=stDur(ent,ty,rounds,isP)*abRes(ent,ty);const o=Object.assign({t:d,max:d},extra||{});
  if(ty==='poison'||ty==='burn'){o.tick=2;o.per=extra&&extra.per||Math.max(1,ent.mh*.04/5)}
  if(currentCastFx&&!isP&&(ty==='burn'||ty==='poison'))o.per*=mzCastPower();if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
- if(ty==='regen'){o.tick=2;o.per=(extra&&extra.per||12*4/5)*(isP?mzCastPower():1)}
+ if(ty==='regen'){o.tick=2;o.per=(extra&&extra.per||12*4/5)*(isP?mzCastPower():1)*HADJ}
  if(CH_MUL>1&&o.per&&(ty==='poison'||ty==='burn'||ty==='regen'))o.per*=CH_MUL;   /* ★ 12-11 詠唱加成也算進燃燒／中毒／持續回血 */
  if(o.tick!==undefined)o.meritSource=S0.ai
  if(!isP&&d>0&&DEBUFF.includes(ty)&&!S0.team.includes(ent))mzMerit(3,1)
@@ -3166,7 +3166,7 @@ function tickSt(ent,dt,isP,isBench){for(const k in ent.st){const o=ent.st[k];if(
     o.forestBurn=Math.max(0,o.forestBurn-used)
    }}}}
   if(o.t<=0){delete ent.st[k];if(CTRL.includes(k))ent.st.ctrlImmune={t:R};if(k==='freeze'&&!isP&&ent.ty&&ent.hp>0)mobSay(ent,'thaw',.5)}}}
-function healE(ent,v,isP,source=hero(),scaled=false){if(ent.hp<=0)return;if(isP)castTarget(ent,true);if(!scaled)v*=CH_MUL*(isP?mzCastPower():1);const healed=Math.max(0,Math.min(ent.mh-ent.hp,v));ent.hp=Math.min(ent.mh,ent.hp+v);if(isP&&healed){mzMerit(1,healed,source);contribute(1,healed);const p=ent===hero()?S0:ent.ps;if(p)addTxt(p.x,p.y-70,'+'+hpN(healed),'#7fef9a')}}
+function healE(ent,v,isP,source=hero(),scaled=false){if(ent.hp<=0)return;if(isP)castTarget(ent,true);if(!scaled)v*=CH_MUL*HADJ*(isP?mzCastPower():1);const healed=Math.max(0,Math.min(ent.mh-ent.hp,v));ent.hp=Math.min(ent.mh,ent.hp+v);if(isP&&healed){mzMerit(1,healed,source);contribute(1,healed);const p=ent===hero()?S0:ent.ps;if(p)addTxt(p.x,p.y-70,'+'+hpN(healed),'#7fef9a')}}
 function critRoll(base){return Math.random()<base}
 /* ===== 背擊與格擋（老師 12-07）：攻擊者在目標面向的背後半邊＝背擊，傷害 ×1.2、目標格擋率 ×0.2；格擋成功＝傷害減半 ===== */
 /* ===== 速度值（老師 12-07）：速度 100 時移動、技能後搖、冷卻都快 30%，速度越低越少（直線換算）=====
@@ -3560,6 +3560,13 @@ function useSkill(n,mul){if(!mul&&!spellScope&&instantArea(hero(),n))return doCa
  if(!((mul||1)>1))addTxt(S0.x,S0.y-96,s.n,'#8fd6ff',2);   /* ★ v5.728.0 技能名字縮小；詠唱唸完放的招，光環中央已顯示技能名，不再重複跳字 */
  try{staSk(h,n)}catch(err){}
  if(h.k==='track'&&Math.random()<.6){S0.swCd=0;addTxt(S0.x,S0.y-118,'疾走：換人冷卻歸零','#ffd54a')}}
+/* ★ T1218ad 老師 12-18「平衡治療者的 HPS」：迷宮治療倍率(說明文字照主遊戲不改，只在迷宮乘這個倍率)。
+   目標：每格能量唸完後補 全隊最大血量 瞬發 3%／小法術 4.9%／中法術 6.3%／大法術 7%；一招最多 70%、單體最多 25%(一人補滿)、補自己最多 20%。主治療 HPS 約 1.2～1.4%/秒，一般 0.6%/秒。
+   實測工具與數字：_tmp_claude/給老師/迷宮治療HPS平衡建議_1218.md。持續回血(addSt regen)也乘。技能裡直接設滿血(t.hp=t.mh)的不受影響。 */
+const HEAL_ADJ={"餘音繞樑":1.1,"天籟之音":0.9,"雙小提琴協奏曲":0.7,"流浪者之歌":0.75,"BUG修復":0.95,"星手保護":0.75,"下課時光":0.95,"神籤":1.75,"神樂舞":1,"救贖神光":0.95,"治癒之風":0.7,"璀璨聖光":0.65,"隱身療傷":1.25,"七彩天使神光":1.4,"聖潔彩繪":1.75,"平浪":0.8,"永晝":1.4,"乾杯":1.45,"鬼王酒宴":1.7,"神樹恩澤":0.5,"Nico保護你":1.25,"霞蔚雲蒸":1.15,"即刻發明":1.05,"醫學界的發明奇蹟":1,"神農百寶囊":1.4,"生與死的洗禮":1.25,"聖光與暗影的調停":1.3,"最終殿堂":0.9,"日月同輝":0.8,"審判光束":1,"天堂樂章":0.95,"無盡長眠":0.65,"道具合成":0.65,"賢者之石":1,"真理之門":1.15,"負荷超載":0.95,"時間倒轉":0.9,"愛護校犬":1.05,"午睡時間":1.1,"科技能量":1.2,"炸彈四重奏":5.45,"冥佑":0.65,"亡靈怨念一擊":1.15,"布奶的保護":0.85,"救救昏倒夥":0.8,"水精靈合奏":1.5,"萬流歸宗·神龍降臨":1.05,"鈴音淨化":1.55,"夢幻的茶會":1,"保持正能量":1.15,"滿血菇":1.25,"天女散花菇":1.75,"風恆之星":0.55,"風之脈動":1.3,"新生的誕生":2,"龍神分身術":0.9,"四季輪轉":1.1,"巨蟹庇佑頌":0.9,"深海母巢":0.7,"豐收神光":0.95,"淨土之風":0.55,"處女豐穰頌":0.6,"暗影潛遁":0.9,"仁德之心":0.7,"桃園結義・三英同心":0.7,"慈悲普渡":0.55,"西天取經・萬佛朝宗":1.25,"天蓬吃飽飽":1,"長征之路":1.8,"銜火歸來":0.5,"聖火回家":1.05,"蛇王之盾":1.7,"鬼湖婚約":1.8,"黑翅飛魚群":3.55,"飛魚神之約":2.4,"星之願":0.95,"元氣應援歌":1.2,"巔峰演唱會":1.05,"現烤馬卡龍":0.75,"甜點融合":0.45,"夢幻甜點塔":0.65,"煥然一新":0.65,"色彩診斷":1,"閃耀改造秀":0.7,"三道式套餐":1.4,"滿漢全席":0.95,"太陽神的審判":1.85,"蛇與蜜":1.5,"異界之力":1.4,"復血燃射":1};
+let HADJ=1;
+function hadjOf(s){const h=hero(),sk=h&&h.d&&h.d[s];return sk&&HEAL_ADJ[sk.n]||1}
+function hadjWrap(slot,f){return function(...a){const m=hadjOf(slot||a[0]);if(m===1||HADJ===m)return f.apply(this,a);const prev=HADJ,n0=S0.sched.length;HADJ=m;try{return f.apply(this,a)}finally{HADJ=prev;for(let i=n0;i<S0.sched.length;i++){const j=S0.sched[i],g=j.f;j.f=function(){const p=HADJ;HADJ=m;try{return g.apply(this,arguments)}finally{HADJ=p}}}}}}
 function useBurst(mul){if(!mul&&!spellScope&&instantArea(hero(),'bu'))return doCast('bu',1);if(S0.mp&&!mpAct('b'))return;const h=hero();if((h.cd.bu||0)>0){if(folCtx())return;btnNo('bBu');return}if((h.en||0)<BU_EN-1e-6){if(folCtx())return;btnNo('bBu');toast('⚡ 能量滿 '+BU_EN+' 顆才能放爆發（現在 '+Math.floor(h.en||0)+' 顆）',1600);return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
  if(spellMiss(h,'bu',BU_EN))return;h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map(),p:buCapP(bc0)};const cast=newCastFx(h,'bu'),ok=inCastFx(cast,()=>SK[gemSource(h,'bu')].bu(h));if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */realmWarmCast(h,'bu');try{mzBurstFx(gemFxHero(h,'bu'),cast)}catch(err){console.warn(err)}h.cd.bu=BU_CD;h.en=0;h.enT=0;   /* ★ 12-14 老師：「爆發放完，能量當然要歸零」 */if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
 let hitStop=0;
@@ -6378,7 +6385,7 @@ function isRevSk(h,s){const sk=h.d[s];return !!sk&&/救回|復活/.test(sk.d)&&S
 /* 老師 12-07：速度提升詠唱速度，速度 100 時詠唱時間縮短 75%（最多 75%） */
 function spdVal(h){const st=h.st||{};return Math.min(100,Math.max(0,(h.d.spd||0)+(h.spdAdd||0)+(st.spdUp?st.spdUp.v||0:0)+(st.awaken?h.d.spd:0)))}
 function chantK(h){return 1-.75*spdVal(h)/100}
-function reviveT(h){let t=4*chantK(h)*(blessing.chantMul||1);if(h.st.haste||h.st.spdUp||h.st.awaken)t*=.7;return Math.max(.5,t)}
+function reviveT(h){let t=CH_TB[2]*chantK(h)*(blessing.chantMul||1);if(h.st.haste||h.st.spdUp||h.st.awaken)t*=.7;return Math.max(.5,t)}
 function canCast(h,s){if(!h.d[s]||!h.alive||ctrlLocked(h)||S0.roll>0)return false;if(h.st.rest){toast('調息中，暫時不能出手');return false}
  if(s==='bu'){if((h.cd.bu||0)>0){btnNo('bBu');return false}if((h.en||0)<BU_EN-1e-6){btnNo('bBu');toast('⚡ 能量滿 '+BU_EN+' 顆才能放爆發（現在 '+Math.floor(h.en||0)+' 顆）',1600);return false}return true}
  const sk=h.d[s];if(sk.p){toast(sk.n+' 是被動技能，會自動生效');return false}if(skLeft(h,s)>0){btnNo(skillBtn(s));return false}{const ec=skCost(h,sk);if(S0.en<ec){btnNo(skillBtn(s));return false}}return true}
@@ -6437,7 +6444,7 @@ function castRelease(s,mul){if(!hero().d[s])return;const n0=S0.sched.length,p0=S
 /* ===== ★ 老師 12-10 預覽定案：詠唱三級(小 2／中 5／終極 9 秒，速度可縮短)＋頭頂咒語光環＋填色頭亮光＋屬性漂流粒子＋完全詠唱演出(睜眼放招、光束、震動) ===== */
 const CH_T3=new Set(['天籟之音','萬物創生','流浪者之歌','同生共死','烈焰爆發','怒雷狂襲','毀滅禁咒','四聖降臨','永夜','禍世邪魅','神樂舞','璀璨聖光','神樹恩澤','聖母護世','天界彩繪．毀滅與重生','永晝']);
 const CH_T2=new Set(['餘音繞樑','色彩噴濺','雙小提琴協奏曲','流星降雨','地獄之火','連鎖閃電','黑暗封印','朱雀召喚','青龍召喚','命運塔羅牌','星空祝福','妖狐幻惑','滿月','治癒之風','平浪','聖潔彩繪','烈日','下課時光','BUG修復','動物大軍','絕殺灌籃','神魔滅殺','謝幕掌聲','壓力轉移']);
-const CH_TB={1:2,2:5,3:9},CH_TN={1:'小法術',2:'中法術',3:'終極法術'};
+const CH_TB={1:1.5,2:3,3:4.5},   /* ★ T1218ad 老師 12-18：唸咒基本時間 小 1.5／中 3／大 4.5 秒(唸完加成照舊 ×1.5／×2／×3) */CH_TN={1:'小法術',2:'中法術',3:'終極法術'};
 function chTier(n){return CH_T3.has(n)?3:CH_T2.has(n)?2:1}
 const CH_RUNE='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ',CH_RFONT='"Segoe UI Historic","Segoe UI Symbol","Noto Sans Runic",serif';
 const CHV_RELF={priest:1};   /* 放招停格：祭司第 3 格畫壞(兩把杖)，改停第 2 格 */
@@ -8089,9 +8096,9 @@ function openPause(){
 }
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['L','防禦（也可按住右鍵）'],['滑鼠右鍵拖曳','3D 旋轉與調整俯仰'],
-  ['E　R','技能（花幾點能量、放完冷卻幾秒）；魔法技能按住詠唱加強（3／6 秒）'],['Q','極限爆發（冷卻好＋能量滿 10 顆才能放；放完能量歸零、冷卻 2 分鐘）；終極法術一定要唸完 9 秒，按一下就開始唸'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（每 3 秒回血、回能量）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
+  ['E　R','技能（花幾點能量、放完冷卻幾秒）；魔法技能按住詠唱加強（小 1.5／中 3／大 4.5 秒）'],['Q','極限爆發（冷卻好＋能量滿 10 顆才能放；放完能量歸零、冷卻 2 分鐘）；終極法術一定要唸完 4.5 秒，按一下就開始唸'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（每 3 秒回血、回能量）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
  tp:[['左下搖桿','移動（推到最外圈＝跑，往回收＝走）'],['跳','跳（空中也能普攻）'],['翻滾','翻滾（翻滾中不會受傷）'],['攻擊','普攻；按住 2 秒放開＝重攻擊'],['防禦','防禦（剛按下＝完美防禦）'],
-  ['技能鍵','點一下放招（花幾點能量、放完冷卻幾秒）；魔法技能按住詠唱加強（3／6 秒）；按住看說明'],['爆發','極限爆發（冷卻好＋能量滿 10 顆才能放；放完能量歸零、冷卻 2 分鐘）；終極法術按一下開始唸，唸完 9 秒自動發動'],['互動','開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['左上頭像','換隊友'],['坐下','每 3 秒回血、回能量'],['右上小地圖','點一下看大地圖'],['兩指捏合','視野拉近拉遠']]};
+  ['技能鍵','點一下放招（花幾點能量、放完冷卻幾秒）；魔法技能按住詠唱加強（小 1.5／中 3／大 4.5 秒）；按住看說明'],['爆發','極限爆發（冷卻好＋能量滿 10 顆才能放；放完能量歸零、冷卻 2 分鐘）；終極法術按一下開始唸，唸完 4.5 秒自動發動'],['互動','開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['左上頭像','換隊友'],['坐下','每 3 秒回血、回能量'],['右上小地圖','點一下看大地圖'],['兩指捏合','視野拉近拉遠']]};
 function tutorial(after){let tab=(document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches)?'tp':'pc';
  const draw=()=>{showModal('<h2>操作教學</h2><div class="tutt"><button class="mb'+(tab==='pc'?' pri':'')+'" data-t="pc">⌨️ 鍵盤＋滑鼠</button><button class="mb'+(tab==='tp'?' pri':'')+'" data-t="tp">📱 平板／手機</button></div>'
   +'<div class="tutg">'+TUT[tab].map(r=>'<div><kbd>'+r[0]+'</kbd><span>'+r[1]+'</span></div>').join('')+'</div>'
@@ -8122,7 +8129,7 @@ function help(back){showModal(`<h2>操作說明</h2><table class="rw">
 <tr><td>移動</td><td>WASD／方向鍵；手機用左下的搖桿</td></tr><tr><td>跑</td><td>方向鍵連點兩下；搖桿推到最外圈</td></tr>
 <tr><td>跳</td><td>空白鍵／右下「跳」：跳過矮石頭、裂縫、地刺；跳在空中也能普攻</td></tr><tr><td>翻滾</td><td>Shift 或 K／「翻滾」：翻滾中不會受傷；敏捷越高滾得越遠</td></tr>
 <tr><td>普攻</td><td>滑鼠左鍵／J／「攻擊」：自動對準最近的敵人；<b>按住 2 秒蓄力，放開＝重攻擊</b>（普攻 2 倍，近戰擊退、中程範圍、遠程貫穿；蓄滿後移速減半）</td></tr><tr><td>防禦</td><td>L／「防禦」（也可按住右鍵，3D 右鍵拖曳轉視角）：受到傷害 -70%，剛舉起時擋下＝完美防禦（不受傷、能量 +1、不扣耐力）。按住防禦會慢慢耗耐力（跑步的一半），擋下攻擊耐力 -10%。近戰連跑 0.3 秒後按防禦可推開前方小型與中型怪。跳躍也能越過小型怪。</td></tr>
-<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住詠唱</b>：小法術 2 秒、中法術 5 秒、終極法術 9 秒（速度越快越短），唸完效果更強：小法術 +50%、中法術 +100%、終極法術 +200%，範圍也會變大；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：放完要等 2 分鐘才能再放（不能縮短）；準備好的人身上會發金光</td></tr>
+<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住詠唱</b>：小法術 1.5 秒、中法術 3 秒、終極法術 4.5 秒（速度越快越短），唸完效果更強：小法術 +50%、中法術 +100%、終極法術 +200%，範圍也會變大；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：放完要等 2 分鐘才能再放（不能縮短）；準備好的人身上會發金光</td></tr>
 <tr><td>英雄寶石</td><td>至寶最多鑲嵌兩顆英雄寶石，按 T、Y 或點紫色技能鈕使用。E、R 與 Q 保留原招，H 開啟表情。</td></tr>
 <tr><td>詠唱瞄準</td><td>按住技能鍵拖曳，或詠唱時點角色追蹤、點地面定點。細圈是提前放開的範圍，虛線圈是唸滿的範圍。發動時圈內沒有有效目標，僅消耗一半能量，冷卻照常。弦樂團員能在詠唱時半速行走。</td></tr>
 <tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
@@ -8710,7 +8717,7 @@ function xingFairy(e,n){e.state='rec';e.wt=.8;let k0=0;for(let i=0;i<n;i++){let 
   const s=spawnEnemy('fairy',x,y,0,e.room);s.flowerAdd=1;s.awake=1;btJoin(s);fx({k:'ring',x,y:y-10,r:30,c:'#ff9ad5'});k0++}if(k0)toast('杏花妖叫來 '+k0+' 隻頑皮妖精幫忙！',2200)}
 function treeAI(e,dt,d,slow){const hpP=e.hp/e.mh,r3=ringK()>=3;
  for(let k=0;k<2;k++){const th=[.7,.4][k];if(!((e.weak|0)&(1<<k))&&hpP<=th){e.weak=(e.weak|0)|(1<<k);weakStele(e)}}
- if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;if(bNew(e)){mobSay(e,'half',1,1);treeBurst(e)}else treeBind(e,1);return}
+ if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;if(bNew(e)){treeBurst(e)}else treeBind(e,1);return}
  if(!e.ult[1]&&hpP<=.2){e.ult[1]=1;treeBind(e,2);return}
  if(bNew(e)&&e.en>=BEN_MAX){treeBurst(e);return}
  if(e.cd[1]<=0&&hpP<.9){e.cd[1]=e.d.sk[1].c*R;sayE(e,1);treeSapl(e,r3?5:3);return}
@@ -8886,10 +8893,10 @@ function bRandTeam(){const a=[];S0.team.forEach((t,i)=>{if(bTeamPos(i))a.push(i)
 function bDashTo(e,x,y,stop){const a=Math.atan2(y-e.y,x-e.x),d=Math.max(0,dist(e.x,e.y,x,y)-stop),n=8;for(let i=0;i<n;i++)stepE(e,Math.cos(a)*d/n,Math.sin(a)*d/n);e.face=x>=e.x?1:-1}
 function bBurstPrep(e,name,dur){e.en=0;e.bursting=1;for(const k of ['stun','sleep','root','para','freeze'])delete e.st[k];e.down=0;if(e.napping)endBossNap(e);e.st.invinc={t:dur};e.state='rec';e.wt=dur;e.castN=name;e.castAt=time;bCut(e,name);S0.sched.push({t:dur,f:()=>{e.bursting=0}})}
 /* ===== 九尾空貓怪 ===== */
-function catAI2(e,dt,d,slow){const hpP=e.hp/e.mh;bEnTick(e,dt);
+function catAI2(e,dt,d,slow){const hpP=e.hp/e.mh;   /* ★ T1218ad 能量只在 eAI 回一次(原本這裡又回一次＝2.5 秒 1 格) */
  if(!e.stealAt)e.stealAt=time+30;if(time>=e.stealAt){e.stealAt=time+30;catSteal(e)}
  for(const th of [.7,.4,.1]){const b=Math.round(th*10);if(!((e.napM|0)&(1<<b))&&hpP<=th){e.napM=(e.napM|0)|(1<<b);catNap(e);return}}
- if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;mobSay(e,'half',1,1);catBurst(e);return}
+ if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;catBurst(e);return}   /* ★ T1218ad 半血台詞受傷時已講(第 3313 行)，這裡不重講 */
  if(e.en>=BEN_MAX){catBurst(e);return}
  if(e.cd[0]<=0&&d<420){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);pounce(e,2+(Math.random()<.5?1:0)+(ringK()>=3?1:0));return}
  if(d>80)moveTo(e,S0.x,S0.y,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=1.5*(assist?1.3:1);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,.5,tele({sh:'f',x:e.x,y:e.y,r:100,a,sp:.9,dur:.5,col:'r'}),o=>{hitAll(o,()=>{hurtHero(hero(),e.atk*1.4)});fx({k:'slash',x:e.x+Math.cos(a)*50,y:e.y+Math.sin(a)*50-30,a,c:'#ff9a7a'})})}}
@@ -12797,6 +12804,7 @@ window.__mzKc={ready(){try{return !!(MZF_ON&&BR&&typeof BR.kcGet==='function'&&t
  spend(n,why){n=Math.max(0,Math.round(+n||0));if(!n||!this.ready()||this.get()<n)return Promise.resolve(false);const id='mzs_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);return _to(_p(()=>BR.kcSpend(n,String(why||''),id)),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)},
  give(id,n,why){n=Math.max(0,Math.round(+n||0));if(!n||!id||!this.ready())return Promise.resolve(false);return _to(_p(()=>BR.kcGive(String(id),n,String(why||''))),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)}};
 window.__mzMode={MZT_ON,MZF_ON,WH_ON,PAY,GUEST,get own(){return OWN?OWN.slice():null}}}catch(e){}   /* 給測試看目前是哪一種模式(只有真假值) */
+useSkill=hadjWrap(null,useSkill);useBurst=hadjWrap('bu',useBurst);   /* ★ T1218ad 迷宮治療倍率：放技能／爆發期間(含延遲效果)治療乘 HEAL_ADJ */
 if(GUEST&&MZTEST&&!MZF_ON&&window===window.parent&&!window.__mzLabOn){
  window.__mzLabOn=1;
  setTimeout(()=>{const tag=document.createElement('script');tag.src='../muzha-test/lab_codex.js?v='+window.MZ_TEST_VER;document.body.appendChild(tag)},0)
