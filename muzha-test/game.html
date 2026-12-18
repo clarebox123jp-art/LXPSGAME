@@ -1688,8 +1688,8 @@ const HD={
  drama:{n:'小劇團員',cls:'m',hp:87,atk:12,sp:10,spd:11,melee:1,s1:{n:'變臉戲法',c:3,d:'自己隨機得 1 個有利 10 秒，再用（特技＋攻擊＋速度）打 1 名敵人'},s2:{n:'舞台聚光燈',c:4,d:'把 1 名敵人吸引過來只打自己，並失明 20 秒'},bu:{n:'謝幕掌聲',d:'最近 30 秒倒下的敵人數 ×3 回全隊能量（每人最多 9），再依能量提升全隊攻擊 20 秒'},tal:'吃苦：受傷時 25% 機率變成回血'},
  nerd:{n:'學霸（轉學生）',cls:'r',hp:71,atk:5,sp:23,spd:17,melee:0,s1:{n:'五科滿分考卷',c:3,d:'對 1 名敵人造成固定 100 傷害（必中、無視有利、不暴擊）'},s2:{n:'下課時光',c:4,d:'用特技 170% 幫全隊回血，全隊速度 +17（20 秒）'},bu:{n:'壓力轉移',d:'6 秒內全隊不受傷並累計，結束時把累計的傷害打回最近的敵人'},tal:'考神附體：每 10 秒 40% 機率對附近敵人造成固定 100 傷害'},
  zoo:{n:'動物學家',cls:'r',hp:85,atk:9,sp:12,spd:13,melee:0,s1:{n:'動物召喚',c:3,d:'用特技打血最少的敵人 1～2 次，並放 1 隻小動物夥伴直接上場 30 秒（最多 3 隻同時在場）'},s2:{n:'動物守護',c:4,d:'20 秒內自己受傷 -10%，每有 1 隻跟班再 -10%（最多 -40%）'},bu:{n:'動物大軍',d:'馬上放出強化跟班（傷害 ×2，40 秒），再多 1 隻小動物夥伴直接上場'},tal:'獸盟：跟班傷害 ×2'},
- mjj:{n:'魔劍姬‧伊莉雅',cls:'m',hp:94,atk:33,sp:7,spd:8,melee:1,s1:{n:'神魔滅殺',c:7,d:'攻擊 500% 打 1 名敵人（必中、無視有利），清掉他的有利、20 秒內不能拿有利、易傷 +25%'},s2:{n:'魔皇鬥氣',c:0,p:1,d:'（被動）每 10 秒第一次受傷 -15%、回 2 能量、攻擊 +10%（最多 +50%）；神魔滅殺打中後歸零'},bu:{n:'魔尊覺醒',d:'20 秒內傷害 ×2、速度加倍、免疫不利、技能耗能和後搖減半；前 6 秒不會倒下；結束後調息 4 秒'},tal:'魔尊血脈：60% 免疫不利；攻擊必定暴擊，暴擊傷害 +10%'},
- track:{n:'田徑隊員',cls:'m',hp:87,atk:11,sp:0,spd:22,melee:1,s1:{n:'起跑衝刺',c:2,p:1,d:'（被動）開場 5 回合速度 +50%，免疫停止和緩速'},s2:{n:'接力傳遞',c:4,d:'(攻擊+速度×1.5) 傷害 1 名敵人，下一位換上場的隊友傷害 +50%'},bu:{n:'極速閃燃',d:'速度 800% 範圍分攤傷害、全隊每人能量 +4、閃燃（下次傷害×2）、技能 2 立即可用'},tal:'疾走：放技能時 60% 機率換人冷卻歸零'}
+ mjj:{n:'魔劍姬‧伊莉雅',cls:'m',hp:94,atk:33,sp:7,spd:8,melee:1,s1:{n:'神魔滅殺',c:7,d:'攻擊 500% 打 1 名敵人（必中、無視有利），清掉他的有利、20 秒內不能拿有利、易傷 +25%'},s2:{n:'魔皇鬥氣',c:0,p:1,d:'（被動）每 10 秒第一次受傷 -15%、回 2 能量、攻擊 +10%（最多 +50%）；神魔滅殺打中後歸零'},bu:{n:'魔尊覺醒',d:'20 秒內傷害 ×2、速度加倍、免疫不利、技能不消耗能量、後搖減半；前 6 秒不會倒下；結束後調息 4 秒'},tal:'魔尊血脈：60% 免疫不利；攻擊必定暴擊，暴擊傷害 +10%'},
+ track:{n:'田徑隊員',cls:'m',hp:87,atk:11,sp:0,spd:22,melee:1,s1:{n:'起跑衝刺',c:2,p:1,d:'（被動）開場 5 回合速度 +50%，免疫停止和緩速'},s2:{n:'接力傳遞',c:4,d:'(攻擊+速度×1.5) 傷害 1 名敵人，下一位換上場的隊友傷害 +50%'},bu:{n:'極速閃燃',d:'速度 800% 範圍分攤傷害、自己獲得 7 能量、閃燃（下次傷害×2）、技能 2 立即可用'},tal:'疾走：放技能時 60% 機率換人冷卻歸零'}
 };
 const MD={
  goblin:{n:'偷竹筍的哥布林',cls:'m',hp:90,atk:10,sp:9,spd:8,mv:95,h:62,sk:[{n:'渾身一擊',c:2,u:'heavy'},{n:'土坑陷阱',c:2,u:'pit'}]},
@@ -3189,7 +3189,7 @@ function skCd(s){if(!s||s.p)return 0;return SK_CD_X[s.n]!=null?SK_CD_X[s.n]:SK_C
 function skLeft(h,n){const s=h&&h.d&&h.d[n];if(!s||s.p)return 0;const e=(h.skT&&h.skT[n])||0;return Math.max(0,Math.min(skCd(s),e-time))}
 function skCdSet(h,n){if(!h)return;(h.skT||(h.skT={}))[n]=time+skCd(h.d[n])}
 try{window.MZ_SKCD=skCd}catch(e){}
-function skCost(h,s){if(!s||s.p||!s.c)return 0;const c=s.c,raw=c*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(.5,Math.round(Math.max(raw,c*CD_FLOOR)*2)/2)}
+function skCost(h,s){if(!s||s.p||!s.c)return 0;if(h&&(h.st?.awaken||(S0&&S0.starBless&&time<S0.starBless&&S0.team?.includes(h))))return 0;   /* ★ T1218x 照主遊戲：魔尊覺醒、星空祝福期間技能不消耗能量 */const c=s.c,raw=c*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(.5,Math.round(Math.max(raw,c*CD_FLOOR)*2)/2)}
 const enTx=v=>String(Math.floor(Math.max(0,v)*10)/10);
 function cdOf(h,base){const raw=base*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1)*blessing.cdMul*(h.k!=='angel'&&S0.team&&S0.team.some(t=>t.k==='angel'&&t.alive)?.8:1);return Math.max(raw,Math.min(base,Math.max(base*CD_FLOOR,CD_MIN)))}
 function recOf(h,base){return Math.max(REC_MIN,base*(1-spdB(h))*((h.st.react||h.st.awaken)?.5:1))}
@@ -4670,7 +4670,7 @@ const SK={
    spellTeam().forEach(t=>{for(const k of ['poison','burn','slow','blind','stun','para','sleep','root','reverse'])delete t.st[k];if(!t.alive){reviveHero(t);t.hp=Math.round(t.mh*.25)}else healE(t,t.mh*.25,1);addSt(t,'regen',5,1)})}},
  track:{s1(){return false},
   s2(h){const t=needT(280);if(!t)return false;const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-40);dashTo(Math.cos(a)*d,Math.sin(a)*d);S0.sched.push({t:.12,f:()=>{if(t.hp>0)dmgEnemy(t,(h.d.atk+h.d.spd*1.5)*SKM,{skill:1})}});S0.relayNext=1;addTxt(S0.x,S0.y-118,'下一位上場隊友傷害 +50%','#ffd54a')},
-  bu(h){const es=enemiesNear(S0.x,S0.y,360);areaFx(S0.x,S0.y,360,'#ff7a3c');const tot=h.d.spd*8*SKM;es.forEach(e=>dmgEnemy(e,tot/Math.max(1,es.length),{skill:1}));S0.sched.push({t:.05,f:()=>{teamEn(4);addTxt(S0.x,S0.y-150,'全隊能量 +4','#4fd2ff')}});addSt(h,'flash',1,1)}},
+  bu(h){const es=enemiesNear(S0.x,S0.y,360);areaFx(S0.x,S0.y,360,'#ff7a3c');const tot=h.d.spd*8*SKM;es.forEach(e=>dmgEnemy(e,tot/Math.max(1,es.length),{skill:1}));S0.sched.push({t:.05,f:()=>{h.en=Math.min(10,(h.en||0)+7*blessing.enMul);addTxt(S0.x,S0.y-150,'能量 +7','#4fd2ff')}});addSt(h,'flash',1,1)   /* ★ T1218x 照主遊戲：自己獲得 7 能量(原本迷宮是全隊每人 +4) */}},
  /* ===== 第一批 8 位（老師 12-07「開始」：依 GM 使用率排名 4–12）===== */
  cg:{s1(h){const es=areaEs(360,'#c79bff');if(!es)return false;es.forEach(e=>{stripBuff(e);addSt(e,'nobuff',1);dmgEnemy(e,h.d.sp*SKM,{skill:1})})},
   s2(h){const B=['haste','atkup','regen'];spellTeam().forEach(t=>{if(!t.alive)return;const b=B[Math.floor(Math.random()*3)];addSt(t,b,2,1,b==='atkup'?{v:.45}:null);giveShield(t,20*SHM)});areaFx(S0.x,S0.y,160,'#ff9be0');addTxt(S0.x,S0.y-118,'全隊有利＋護盾','#ff9be0')},
@@ -4697,7 +4697,7 @@ const SK={
   bu(h){summonPet(40,2);addPet(30,1);areaFx(S0.x,S0.y,160,'#c8a060')}},
  mjj:{s1(h){const t=needT(320);if(!t)return false;const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-46);dashTo(Math.cos(a)*d,Math.sin(a)*d);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.12,f:()=>{if(t.hp<=0)return;stripBuff(t);dmgEnemy(t,h.d.atk*5*SKM,{skill:1,ignore:1});addSt(t,'vuln',2,0,{v:.25});addSt(t,'nobuff',2);h.mjStack=0;fx({k:'slash',x:t.x,y:t.y-30,a:a,c:'#c33'})}})},
   s2(){return false},
-  bu(h){addSt(h,'awaken',2,1);const aw=h.st.awaken;S0.sched.push({t:(aw?aw.t:2*R)+.01,f:()=>{if(h.alive){delete h.st.awaken;h.st.rest={t:4,max:4};if(h===hero())addTxt(S0.x,S0.y-110,'調息 4 秒','#aaa')}}});h.st.deathless={t:INV_R*2};S0.en=Math.min(10,S0.en+3);areaFx(S0.x,S0.y,140,'#c33');addTxt(S0.x,S0.y-130,'魔尊覺醒！','#ff5050',1)}}
+  bu(h){addSt(h,'awaken',2,1);const aw=h.st.awaken;S0.sched.push({t:(aw?aw.t:2*R)+.01,f:()=>{if(h.alive){delete h.st.awaken;h.st.rest={t:4,max:4};if(h===hero())addTxt(S0.x,S0.y-110,'調息 4 秒','#aaa')}}});h.st.deathless={t:INV_R*2};areaFx(S0.x,S0.y,140,'#c33')   /* ★ T1218x 照主遊戲：拿掉說明沒寫的能量 +3 */;addTxt(S0.x,S0.y-130,'魔尊覺醒！','#ff5050',1)}}
 };
 /* ===== 第二批 13 位（老師 12-07「巫女 大天狗 火法師 祭司 守衛 刺客 藝天使 究極神兵 奧汀 媽祖 鄭成功 天照 月讀 這幾隻先做出來」）=====
    數值、技能名稱與效果取自主遊戲 hero_db.js；換算照老師定案：1 回合＝10 秒、控制 1 回合＝1.5 秒、無敵 1 回合＝3 秒。
@@ -4824,7 +4824,7 @@ Object.assign(HD,{
  redp:{n:'紅色玩家',cls:'c',hp:78,atk:9,sp:19,spd:12,melee:0,s1:{n:'瞬殺',c:5,d:'瞬間閃到 1 名敵人身邊，特技 450% 必中一擊'},s2:{n:'反域',c:7,d:'展開「反域」10 秒：全隊受傷 -50% 並反彈 50%，這段時間不會倒下'},bu:{n:'超頻爆發',d:'20 秒內自己造成的傷害 ×2.2、受到的傷害 -60%、不中不利'},tal:'閃避：被普攻打到時 25% 機率完全閃開'},
  vamp:{n:'吸血鬼',cls:'c',hp:81,atk:13,sp:12,spd:12,melee:1,s1:{n:'靈魂收割',c:3,d:'血量不到 15% 的小怪直接收割；打不死的改用攻擊 250% 傷害，並吸回一半'},s2:{n:'召喚蝙蝠群',c:4,d:'放出 5 隻蝙蝠隨機咬敵人，每隻特技 50% 固定傷害，吸回全部傷害的 30%'},bu:{n:'鮮血契約',d:'全隊「嗜血」20 秒：造成傷害吸回 100%，血越少傷害越高（最多 +60%）'},tal:'噬血：普攻吸回造成傷害的 25%'},
  tmage:{n:'雷法師',cls:'r',hp:71,atk:10,sp:20,spd:15,melee:0,s1:{n:'連鎖閃電',c:4,d:'閃電在敵人之間彈跳 4～6 次，每次特技 90% 風傷害'},s2:{n:'麻痺落雷',c:4,d:'特技 200% 落雷打 1 名敵人並麻痺'},bu:{n:'怒雷狂襲',d:'特技 220% 閃電彈跳 4 次，每個被打到的敵人強力麻痺（無法免疫）'},tal:'雷鏈：普攻 25% 機率對附近全部敵人造成攻擊 100% 雷鏈傷害'},
- astro:{n:'占星師',cls:'r',hp:88,atk:6,sp:15,spd:11,melee:0,s1:{n:'命運塔羅牌',c:2,d:'抽 1 張塔羅牌：太陽（全隊回血）、星星（全隊護盾）、高塔（範圍特技 150% 傷害）、命運之輪（隨機隊友能量 +3）、魔術師（地上掉出 1 個道具）'},s2:{n:'轉禍為福',c:2,d:'用掉自己 30% 血（不夠不能用），10 秒內全隊每次受傷能量 +1'},bu:{n:'星空祝福',d:'全隊能量立刻全滿，接下來 20 秒每 2 秒全隊能量再 +0.4（共 +4）'},tal:'星語：每 10 秒 40% 機率自己能量 +3'},
+ astro:{n:'占星師',cls:'r',hp:88,atk:6,sp:15,spd:11,melee:0,s1:{n:'命運塔羅牌',c:2,d:'抽 1 張塔羅牌：太陽（全隊回血）、星星（全隊護盾）、高塔（範圍特技 150% 傷害）、命運之輪（隨機隊友能量 +3）、魔術師（地上掉出 1 個道具）'},s2:{n:'轉禍為福',c:2,d:'用掉自己 30% 血（不夠不能用），10 秒內全隊每次受傷能量 +1'},bu:{n:'星空祝福',d:'全隊技能不消耗能量 20 秒'},tal:'星語：每 10 秒 40% 機率自己能量 +3'},
  shuten:{n:'酒吞童子',cls:'m',hp:91,atk:16,sp:9,spd:5,melee:1,s1:{n:'鬼力橫掃',c:5,d:'掄起大棒橫掃身邊敵人，攻擊 150%，暴擊率 +50%'},s2:{n:'乾杯',c:6,d:'全隊回 40% 血，攻擊提升 25% 20 秒'},bu:{n:'鬼王酒宴',d:'自己回 40% 血，攻擊 600% 必中重擊（無視有利），打倒會轉移最多 3 次；20 秒吸血＋攻擊提升'},tal:'酒入鬼力：受傷時 30% 機率能量 +1'},
  dmage:{n:'暗法師',cls:'r',hp:80,atk:6,sp:20,spd:12,melee:0,s1:{n:'死亡宣告',c:4,d:'對 1 名敵人宣告，6 秒後小怪只剩 1 滴血；BOSS／菁英改受最大血量 15% 傷害（最多 1500）'},s2:{n:'黑暗封印',c:3,d:'範圍內敵人 70% 機率被封印 10 秒（不能放技能）'},bu:{n:'毀滅禁咒',d:'特技 720% 範圍分攤＋特技 280% 集中最近的敵人，全部強力封印 20 秒、有利失效'},tal:'封魔：普攻 30% 機率封印目標 10 秒'},
  qiongqi:{n:'窮奇',cls:'m',hp:83,atk:18,sp:5,spd:13,melee:1,s1:{n:'巨爪攻擊',c:4,d:'撲向 1 名敵人，攻擊 300% 巨爪並出血 20 秒'},s2:{n:'死亡之吼',c:5,d:'怒吼震傷附近敵人攻擊 120%，小怪 15% 機率直接瀕死，BOSS 改受 2 倍傷害'},bu:{n:'召喚上古四凶獸',d:'攻擊 800% 範圍分攤，每名敵人隨機中 1 種強力不利（暈眩、麻痺 3 秒，或失明、緩速 20 秒）'},tal:'凶獠：受傷時 40% 機率用攻擊 100% 反擊（暴擊率 +40%）'},
@@ -4878,7 +4878,7 @@ Object.assign(SK,{
    else dropGI(randQI(),(spellScope?.x??S0.x)+S0.face*40,(spellScope?.y??S0.y)+20);
    areaFx(S0.x,S0.y,110,'#c9a2ff');addTxt(S0.x,S0.y-124,'🔮 塔羅牌：'+nm,'#c9a2ff',1)},
   s2(h){if(h.hp<=h.mh*.3){toast('血量不夠，不能用轉禍為福');return false}h.hp-=Math.round(h.mh*.3);S0.fortune=time+R;areaFx(S0.x,S0.y,160,'#c9a2ff');addTxt(S0.x,S0.y-118,'轉禍為福：受傷時能量 +1','#c9a2ff')},
-  bu(h){spellTeam().forEach(t=>{if(t.alive)t.en=10});S0.starBless=time+2*R;for(let i=1;i<=10;i++)S0.sched.push({t:i*TAL_TICK,f:()=>{if(time<=S0.starBless+.5)spellTeam().forEach(t=>{if(t.alive)t.en=Math.min(10,t.en+.4)})}})   /* ★ T1218x 持續回能統一每 2 秒：原本每 5 秒 +1×4 次 → 每 2 秒 +0.4×10 次，總量 4 不變 */;areaFx(S0.x,S0.y,220,'#c9a2ff');addTxt(S0.x,S0.y-130,'星空祝福！全隊能量全滿','#c9a2ff',1)}},
+  bu(h){S0.starBless=time+2*R;areaFx(S0.x,S0.y,220,'#c9a2ff');addTxt(S0.x,S0.y-130,'星空祝福！全隊技能不耗能量','#c9a2ff',1)}   /* ★ T1218x 老師「照主遊戲改」：主遊戲＝全隊技能不消耗能量 2 回合(20 秒)；拿掉迷宮自加的能量全滿＋持續回能 */},
  shuten:{s1(h){const es=areaEs(200,'#ff5a3c');if(!es)return false;es.forEach(e=>dmgEnemy(e,h.d.atk*1.5*SKM,{skill:1,crit:Math.random()<.6}));fx({k:'slash',x:S0.x+S0.face*40,y:S0.y-30,a:0,c:'#ff5a3c'})},
   s2(h){S0.team.forEach(t=>{if(t.alive){healE(t,t.mh*.4,1);addSt(t,'atkup',2,1,{v:.25})}});areaFx(S0.x,S0.y,180,'#ffb050');addTxt(S0.x,S0.y-118,'乾杯！','#ffb050')},
   bu(h){healE(h,h.mh*.4,1);addSt(h,'atkup',2,1,{v:.3});h.bloodPact=time+2*R;let t=needT(320);if(!t)return;b3Dash(t);S0.iv=Math.max(S0.iv,1);let left=h.d.atk*6*SKM,n=0;const hit=()=>{if(!t||t.hp<=0)t=nearest(340);if(!t||n>3||left<=1)return;n++;const hp0=t.hp;dmgEnemy(t,left,{skill:1,ignore:1});fx({k:'slash',x:t.x,y:t.y-30,a:Math.random()*6,c:'#ff5a3c'});if(t.hp<=0){left=Math.max(0,left-hp0);S0.sched.push({t:.18,f:hit})}};S0.sched.push({t:.15,f:hit});addTxt(S0.x,S0.y-130,'鬼王酒宴！','#ff5a3c',1)}},
