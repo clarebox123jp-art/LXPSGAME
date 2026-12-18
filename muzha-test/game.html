@@ -7,11 +7,11 @@
 <base href="../muzha/">
 <script src="../muzha-test/mzt_data.js"></script>
 <script src="../adv_quiz_db.js?v=T1216h"></script>
-<script src="../muzha-test/tea_books.js?v=T1218ab"></script>
-<script src="../muzha-test/tea_library.js?v=T1218ab"></script>
-<script src="../muzha-test/tea.js?v=T1218ab"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ab"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218ab"></script><script src="../muzha-test/mz_prefs.js?v=T1218ab"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ab"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ab';
+<script src="../muzha-test/tea_books.js?v=T1218ac"></script>
+<script src="../muzha-test/tea_library.js?v=T1218ac"></script>
+<script src="../muzha-test/tea.js?v=T1218ac"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218ac"></script><script src="../muzha-test/emote.js?v=T1216h"></script><script src="../muzha-test/mz_name.js?v=T1218ac"></script><script src="../muzha-test/mz_prefs.js?v=T1218ac"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ac"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ac';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -258,6 +258,7 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #boss .nm{font-weight:700;color:#ffd0d0;text-shadow:0 1px 3px #000}
 #boss .nm::before{content:'BOSS';font-size:11px;background:#c3302a;color:#fff;border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
 #boss .bar{height:15px;border:2px solid #ffcc44}
+#boss .ben{display:none;gap:3px;justify-content:center;margin-top:3px}#boss .ben i{flex:1;max-width:30px;height:7px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid #7fd8ff}#boss .ben i.on{background:#4fc8ff;box-shadow:0 0 5px #4fc8ff}#boss .ben.full i{background:#ffd54a;border-color:#fff3b0;box-shadow:0 0 8px #ffd54a;animation:benP .5s ease-in-out infinite alternate}@keyframes benP{to{opacity:.55}}
 @media (max-width:1060px){#boss{top:84px;width:min(380px,44vw)}body #toast{top:172px}}
 @media (max-height:520px){#main{grid-template-columns:58px minmax(0,1fr);width:min(270px,40vw)}#mpw{width:58px;height:58px}#mpw canvas{left:3px;top:4px;width:48px;height:48px}body #team{top:86px;gap:3px}.slot{height:34px;width:132px}.slot canvas,.slot .cdv{width:30px;height:30px}.slot .tn{left:36px;top:1px;font-size:13px}.slot .hb{left:36px;bottom:4px;height:5px}body #mini{width:96px;height:96px}body #tmr{width:96px}body #pauseB{right:186px}body #quest{display:none}#boss{top:64px}body #toast{top:40%}body .btn{font-size:13px}body #bAtk{width:72px;height:72px;right:25px;bottom:25px;font-size:14px}body #bRoll{width:44px;height:44px;right:119px;bottom:9px}body #bS1{width:48px;height:48px;right:117px;bottom:66px}body #bS2{width:48px;height:48px;right:82px;bottom:109px}body #bJump{width:46px;height:46px;right:26px;bottom:123px}body #bBu{width:54px;height:54px;right:142px;bottom:125px}body #bItem{width:40px;height:40px;right:190px;bottom:55px}body #bAct{width:56px;height:56px;right:195px;bottom:156px}}#boss .bar i{background:linear-gradient(#ff7a6a,#c3302a)}#boss .tb{height:6px}#boss .tb i{background:#ffd54a}
 #toast{left:50%;top:172px;transform:translateX(-50%);font-weight:700;font-size:18px;text-align:center;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .25s;max-width:90vw}
@@ -1141,7 +1142,7 @@ html body #bGY{right:202px;bottom:238px}
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ab"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ac"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1176,7 +1177,7 @@ html body #bGY{right:202px;bottom:238px}
 <div id="topR" class="hud"><div id="tmrW"><span id="tmr"></span><button id="tmP" aria-label="暫停" title="暫停（倒數也會停）">⏸</button></div><div id="svR"><button id="svB" title="存檔後回到冒險關卡，之後可以繼續">💾 存檔離開</button><button id="endB" title="結束這場探索，帶著目前的獎勵離開">🏁 結束探索</button></div><canvas id="mini" width="248" height="248"></canvas><div id="mzb"><button hidden id="luckBuff" type="button"><img alt="" src="../avatar_parts/macc_clover.webp"><b></b><span></span></button><button id="mzO" aria-label="縮小">－</button><button id="mzI" aria-label="放大">＋</button></div><div id="quest"></div></div><div id="taskC" class="hud" title="點一下展開／收起"></div>
 <div id="banner" class="hud"></div><div id="hurtv"></div>
 <button id="pauseB" aria-label="暫停">⏸</button>
-<div id="boss" class="hud"><div class="nm" id="bnm"></div><div class="bar"><i id="bhp"></i></div><div class="bar tb"><i id="btg"></i></div></div>
+<div id="boss" class="hud"><div class="nm" id="bnm"></div><div class="bar"><i id="bhp"></i></div><div class="bar tb"><i id="btg"></i></div><div class="ben" id="ben"></div></div>
 <div id="toast" class="hud"></div>
 <div id="hint" class="hud"></div><button id="helpB" title="操作說明">⌨️ 操作說明</button><button id="ustB" title="卡住了按這裡">🆘<small>脫困</small></button><div id="btGain"></div><div id="btBig"></div><div id="lvBig"></div>
 <div id="joy"><i></i></div><div id="joyB"><i></i></div><div id="sktip"></div><div id="bi"></div><div id="encf"></div>
@@ -1196,16 +1197,16 @@ html body #bGY{right:202px;bottom:238px}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ab"></script>
+<script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ac"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/realms.js?v=T1218ab"></script>
-<script src="../muzha-test/realm_audio.js?v=T1218ab"></script>
-<script src="../muzha-test/realm_weather.js?v=T1218ab"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218ab"></script>
-<script src="../muzha-test/maze_stars.js?v=T1218ab"></script>
-<script src="../muzha-test/realm_history.js?v=T1218ab"></script>
-<script src="../muzha-test/realm_mobs.js?v=T1218ab"></script>
+<script src="../muzha-test/realms.js?v=T1218ac"></script>
+<script src="../muzha-test/realm_audio.js?v=T1218ac"></script>
+<script src="../muzha-test/realm_weather.js?v=T1218ac"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218ac"></script>
+<script src="../muzha-test/maze_stars.js?v=T1218ac"></script>
+<script src="../muzha-test/realm_history.js?v=T1218ac"></script>
+<script src="../muzha-test/realm_mobs.js?v=T1218ac"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1216h"></script>
 <script src="../muzha-test/exam-review-1216.js?v=T1216e"></script>
 <script src="../skill_fx.js" defer></script>
@@ -3129,7 +3130,7 @@ window.addEventListener('resize',()=>requestAnimationFrame(toastFix))
 function toast(s,ms){const e=$('toast');angelNote(e,s);try{toastFix()}catch(_){}clearTimeout(toast.t);ms=ms||1800;TOA={s,until:performance.now()+ms};if(toastIn()){toast.t=setTimeout(()=>{TOA=null;toastIn()},ms);return}e.style.opacity=1;toast.t=setTimeout(()=>{e.style.opacity=0;TOA=null},ms)}
 function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(isP)d=Math.min(d,CTRL_P_MAX);if(ent.boss)d*=.5;return d}if(ty==='invinc')return rounds*INV_R;return rounds*R}
 function addSt(ent,ty,rounds,isP,extra){
- if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(!isP&&skyUp(ent)&&!curE&&DEBUFF.includes(ty)&&hero().d.cls==='m')return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<(ent.mimT?.3:MIM_EV)){mimMiss(ent);return false}}
+ if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(ent.catNap2&&ent.napping&&DEBUFF.includes(ty)){addTxt(ent.x,ent.y-(ent.d?ent.d.h:60)-20,'睡覺中：免疫','#bde');return false}if(!isP&&skyUp(ent)&&!curE&&DEBUFF.includes(ty)&&hero().d.cls==='m')return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<(ent.mimT?.3:MIM_EV)){mimMiss(ent);return false}}
  if(S0.team&&S0.team.includes(ent)&&DEBUFF.includes(ty)){if(reviveSafe(ent))return false;const hx=ent===hero()?S0.x:null;
   if(ent.eqB?.gemDef){for(const k in ent.eqB.gemDef)if(GEM_AIL[k]===ty&&Math.random()<.1*Math.min(3,ent.eqB.gemDef[k]))return false}if(ent.st.pure||ent.st.awaken){if(hx!==null)addTxt(S0.x,S0.y-100,'免疫不利','#9fe8ff');return false}if(b4Pure(ent,ty))return false;
   if(ent.k==='mjj'&&Math.random()<.6){if(hx!==null)addTxt(S0.x,S0.y-100,'魔尊血脈：抵抗','#ff5050');return false}
@@ -3247,6 +3248,7 @@ function buCapP(bc0){if(!bc0||bc0.t<=time)return null;let c=bc0;for(let n=0;c&&n
 function n9StopMode(){return window._mzStopMode!=null?+window._mzStopMode:(typeof N9==='object'&&N9.STOP_MODE)||0}
 // 睡覺功結束時，同步解除回血和動作鎖。保留已切換的其他動作。
 function endBossNap(e){
+ e.catNap2=0
  delete e.st.sleep
  e.napping=0
  e.napT=0
@@ -3278,7 +3280,7 @@ function hVit(h){if(!h)return 0;return Math.round((+(HD[h.k]?.hp??h.d?.hp)||0)/A
 function hDr(h){return Math.min(DEF_TOTAL_MAX,vitDr(hVit(h))+armorDef(h)/100)}
 function mobPts(e,lv){const P=PT_LV*Math.max(0,(lv||1)-1),q=Math.min(AT_CAP,Math.floor(P/4)),ab={vit:Math.min(AT_CAP,q+Math.max(0,P-4*q)),str:q,wis:q,agi:q};e.ab=ab;e.vitT=null
  const am=1,sm=1;e.mh=Math.round((e.mh+ab.vit)*(1+AT.hpPct*ab.vit));e.hp=e.mh;e.atk+=ab.str*am;e.sp+=ab.wis*sm}
-function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=mzCastPower();if(!o.dot&&skyUp(e)&&hero().d.cls==='m')return 0;if(kbFollower()&&kbOrder()!==e)return 0;if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.bt?.kb?.tut&&S0.bt.kb.picked!==e)return 0;if(S0.tut?.aimMob===e)return 0;
+function dmgEnemy(e,amt,o){o=o||{};if(e.catNap2&&e.napping)amt*=.1;if(e.withT>time)amt*=1.3;if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=mzCastPower();if(!o.dot&&skyUp(e)&&hero().d.cls==='m')return 0;if(kbFollower()&&kbOrder()!==e)return 0;if(e.hp<=0)return 0;if(S0.mp===2)return 0;if(S0.bt?.kb?.tut&&S0.bt.kb.picked!==e)return 0;if(S0.tut?.aimMob===e)return 0;
  if(e.heavyTarget&&heavyLesson()){
   if(!o.heavy||hero().k!=='sword')return 0
  }
@@ -3298,7 +3300,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=m
   if(!e.boss&&!e.napping&&!e.d.fix){const kb=(o.fin?22:o.skill?14:7)*(o.crit?1.4:1)*(e.el?.6:1)*(1+AT.kb*atV(hero(),'str'));   /* ★ 力量：擊退對手最多 +50% */const ka=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<4;i++)stepE(e,Math.cos(ka)*kb/4,Math.sin(ka)*kb/4)}
   {if(S0.tree==='glacier'&&o.skill&&o.el==='fire')window.RealmWeather?.warm(S0);const el=o.el||elH(hero()),hy=e.y-(e.gh||0)*12-e.d.h*.5;if(o.shotEl&&window.FXE?.stamp&&!window._mzFxOff){if(a>0)shotImpact(e,o.shotEl,o.heavy)}else if(window._mzFxOff||!window.FXE||!FXE.hit(el,e.x,hy,{big:o.crit||o.fin,dir:e.x>=S0.x?1:-1,foot:e.d.h*.5}))fx({k:'spark',x:e.x,y:hy,c:o.crit?'#ffb020':'#fff',life:.22});elemOnHit(e,el,o,amt)}}
  addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,(o.crit?'暴擊 ':'')+a,o.crit?'#ffb020':mzDetails.colors===false?'#fff':elementTint[o.el||elH(hero())]||(o.dot?'#c9f':'#fff'),o.crit||a>80);
- if(e.st.sleep&&!o.dot&&(e.boss&&e.napping?(e.napHit=(e.napHit||0)+1)>=4:Math.random()<.5)){e.st.ctrlImmune={t:R};if(e.boss){endBossNap(e);toast('九尾空貓怪被打醒了！')}else delete e.st.sleep}
+ if(e.st.sleep&&!o.dot&&(e.boss&&e.napping?(e.catNap2?catNapHit(e,o):(e.napHit=(e.napHit||0)+1)>=4):Math.random()<.5)){e.st.ctrlImmune={t:R};if(e.boss){const cw=e.catNap2;endBossNap(e);toast(cw?'九尾空貓怪被吵醒，生氣了！':'九尾空貓怪被打醒了！');if(cw)catWake(e)}else delete e.st.sleep}
  if(e.boss&&!o.dot&&!e.down){e.tough=Math.max(0,e.tough-a*.12);if(e.tough<=0){e.down=3;e.state='idle';e.tg=null;toast('韌性打空！BOSS 倒地 3 秒，快打！',1600)}}
  if(e.heavyTarget&&heavyLesson()&&o.heavy&&a>0)S0.tut.heavyHit=true; if(!o.dot){e.awake=1;if(o.normal){S0.en=Math.min(10,S0.en+.1*blessing.enMul)}
   if(blessing.burn&&o.normal&&Math.random()<blessing.burn)addSt(e,'burn',1,0,{per:Math.max(2,hero().d.atk*.6)});
@@ -3306,7 +3308,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(!o.dot&&!o.fixed&&!o.normal&&!o.pet)amt*=m
  if(e.hp>0&&!o.dot){if(e.boss&&!e.sayHalf&&e.hp<e.mh*.5){e.sayHalf=1;mobSay(e,'half',1,1)}else if(!e.sayLow&&e.hp<e.mh*.25){e.sayLow=1;mobSay(e,'low',.8)}else if(o.crit||a>=e.mh*(e.boss?.06:.25))mobSay(e,'hit',.4)}
  if(e.hp<=0)killEnemy(e);return a}
 function talentOnDmg(o){const h=hero();if(h.k==='sword'&&(o.skill||o.fin)&&time>(h.tl||0)&&Math.random()<.3){h.tl=time+5;S0.en=Math.min(10,S0.en+1);addTxt(S0.x,S0.y-90,'連斬！能量 +1','#ffd54a')}}
-function killEnemy(e){if(e.mimV&&!e.mimDone){if((e.mimN||0)<3||e.beg){e.hp=Math.max(1,Math.floor(e.mh*(10-3*((e.mimN||0)+(e.beg?0:1)))/10));mimBeg(e);return}e.mimDone=1}if(e._killed)return;if(begTry(e))return;if(e.aiC)try{aiChestDrop(e)}catch(_){}e._killed=1;try{kbKill(e)}catch(_){}luckMob(e);try{mobSay(e,'die',e.boss?1:.5,1);if(S0.bt)for(const o of S0.bt.ens){if(o!==e&&o.hp>0&&!o.boss&&mobSay(o,'ally',.35))break}}catch(_){}/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;
+function killEnemy(e){if(e.mimV&&!e.mimDone){if((e.mimN||0)<3||e.beg){e.hp=Math.max(1,Math.floor(e.mh*(10-3*((e.mimN||0)+(e.beg?0:1)))/10));mimBeg(e);return}e.mimDone=1}if(e._killed)return;if(begTry(e))return;if(e.aiC)try{aiChestDrop(e)}catch(_){}e._killed=1;if(e.ty==='sapling'&&!e.absorbed)try{sapKilled(e)}catch(_){}try{kbKill(e)}catch(_){}luckMob(e);try{mobSay(e,'die',e.boss?1:.5,1);if(S0.bt)for(const o of S0.bt.ens){if(o!==e&&o.hp>0&&!o.boss&&mobSay(o,'ally',.35))break}}catch(_){}/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;
  // 補題怪在重戰時只負責出題，不重發擊破獎勵。
  if(e.kbAdd&&S0.bt?.kb?.replay){fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'});return}
  if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(mspOf(e.ty))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;if(!e.vault&&!e.boss&&!S0.tut&&e.ty!=='sapling'&&e.ty!=='mimic'){const F=S0.F;if(e.el){if((F.nE|0)<KC_EL_N){F.nE=(F.nE|0)+1;F.kc+=Math.round(KC_EL*lvRw(e))}}else if((F.nM|0)<KC_MOB_N){F.nM=(F.nM|0)+1;F.kc+=Math.round(KC_MOB*lvRw(e));genKc(e)}}   /* ★ 12-12 打怪也有知識幣(有上限，BOSS 叫出來的樹苗、寶物庫不算) */hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
@@ -8506,8 +8508,9 @@ function pHit(o){const h=hero();if(h.inTea)return;if(S0.fly>0&&o.src?.d?.cls==='
 function eAI(e,dt){
  if(e.hp<=0)return;skyClock(e,dt);tickSt(e,dt,0);if(e.hp<=0)return;if(afxTick(e,dt))return;e.hurt=Math.max(0,e.hurt-dt);if(e.kb){const k=Math.min(dt,e.kb.t);stepE(e,e.kb.x*k,e.kb.y*k);{const q=Math.pow(.86,dt*60);e.kb.x*=q;e.kb.y*=q}e.kb.t-=dt;if(e.kb.t<=0)e.kb=null;else return}
  const sl=e.st.slow?.75:1,sm=(e.st.magic?.5:1)*(e.agi||1)*sl;e.cd=e.cd.map(c=>Math.max(0,c-dt*sm));e.atkCd=Math.max(0,e.atkCd-dt*(e.agi||1)*sl);   /* ★ 冰緩：出手也變慢 ×0.75 */
+ if(e.boss&&S0.bt&&bNew(e))bEnTick(e,dt);
  if(e.boss&&S0.bt){if(BOSS_AID&&e.fightT>=15*((e.fitChk|0)+1)&&(e.fitChk|0)<12){e.fitChk=(e.fitChk|0)+1;const rt=Math.max(1,(e.mh-e.hp)/e.fightT/((e.fitD||1)*(1+.2*(e.tired||0)))),need=e.hp/rt,nf=Math.min(4,need/60);if(nf>(e.fitD||1)+.15){e.fitD=nf;toast('隊伍鼓起勇氣！對'+e.d.n+'的傷害 +'+Math.round((e.fitD-1)*100)+'%',2400);addTxt(e.x,e.y-e.d.h-60,'勇氣加成','#7fe0ff',1)}}if(!e.st.invinc&&!e.napping){e.fightT=(e.fightT||0)+dt;const tg=BOSS_AID?Math.min(5,Math.max(0,Math.floor((e.fightT-40)/10)+1)):0;if(tg>(e.tired||0)){e.tired=tg;addTxt(e.x,e.y-e.d.h-40,'累了！受到傷害 +'+tg*20+'%','#ffd54a',1);toast(e.d.n+'累了！受到的傷害 +'+tg*20+'%，攻擊變弱',2000)}}}
- if(e.napping){if(e.st.sleep){e.hp=Math.min(e.mh,e.hp+e.mh*.006*dt);return}   /* ★ 12-08 BOSS 睡覺回血 1.5%→0.6%/秒，勇氣加成最多 ×4、整場都會重算：弱隊也能在幾分鐘內打完 */endBossNap(e)}
+ if(e.napping){if(e.st.sleep){e.hp=Math.min(e.mh,e.hp+e.mh*(e.catNap2?.005:.006)*dt);return}   /* ★ 12-08 BOSS 睡覺回血 1.5%→0.6%/秒，勇氣加成最多 ×4、整場都會重算：弱隊也能在幾分鐘內打完 */endBossNap(e)}
  if(e.down>0){e.down-=dt;if(e.down<=0){e.tough=100}return}
  if(CTRL.some(k=>k!=='confuse'&&e.st[k]))return;
  if(time<(e.kbW||0))return;const pd=dist(e.x,e.y,S0.x,S0.y);const pr=roomOf(S0.x,S0.y);
@@ -8587,7 +8590,7 @@ Object.assign(AIK,{
  hornet(e,d){if(e.cd[0]<=0&&d<360&&d>70){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,.9,tele({sh:'r',x:e.x,y:e.y,a,len:330,w:48,dur:.9,col:'r'}),o=>{for(let i=0;i<8;i++)stepE(e,Math.cos(o.a)*o.len/8,Math.sin(o.a)*o.len/8);fx({k:'line',x:o.x,y:o.y,a:o.a,len:o.len,c:'#ffd23a'});hitAll(o,()=>{hurtHero(hero(),e.atk*1.5);addSt(hero(),'poison',.4,1,{per:hero().mh*.01})});e.wt=1.4;e.st.vuln={t:1.4,v:.3};addTxt(e.x,e.y-e.d.h-10,'喘口氣…快打！','#ffe27a')});return true}return false},
  crab(e,d){if(e.cd[0]<=0&&d<115){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,.7,tele({sh:'f',x:e.x,y:e.y,r:100,a,sp:.6,dur:.7,col:'o'}),o=>{hitAll(o,()=>{hurtHero(hero(),e.atk*1.6);addSt(hero(),'stun',.08,1)});fx({k:'slash',x:e.x+Math.cos(a)*40,y:e.y+Math.sin(a)*40-30,a,c:'#ff7a5a'})});return true}return false},
  stag(e,d){if(e.cd[0]<=0&&d<380&&d>60){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,1,tele({sh:'r',x:e.x,y:e.y,a,len:320,w:70,dur:1,col:'r'}),o=>{for(let i=0;i<8;i++)stepE(e,Math.cos(o.a)*o.len/8,Math.sin(o.a)*o.len/8);fx({k:'line',x:o.x,y:o.y,a:o.a,len:o.len,c:'#ff7a5a'});hitAll(o,()=>{hurtHero(hero(),e.atk*2);addSt(hero(),'stun',.1,1);for(let i=0;i<6;i++)tryMove(Math.cos(o.a)*20,Math.sin(o.a)*20)})});return true}return false},
- sapling(e){if(time>=(e.growAt||1e9)){e.hp=0;e.hidden=1;e._killed=1;const v=spawnEnemy('vine',e.x,e.y,0,e.room);v.awake=1;btJoin(v);fx({k:'ring',x:e.x,y:e.y-20,r:50,c:'#a05ad0'});toast('壞樹苗長成棘藤妖了！',1800)}return true},
+ sapling(e){if(e.glv&&time>=(e.growAt||1e9)){sapGrow(e);return true}if(time>=(e.growAt||1e9)){e.hp=0;e.hidden=1;e._killed=1;const v=spawnEnemy('vine',e.x,e.y,0,e.room);v.awake=1;btJoin(v);fx({k:'ring',x:e.x,y:e.y-20,r:50,c:'#a05ad0'});toast('壞樹苗長成棘藤妖了！',1800)}return true},
  tree(){return false}});
 /* 每隻怪每幀先跑：鼴鼠鑽地、詞綴(狂暴/再生) */
 function afxTick(e,dt){
@@ -8681,8 +8684,9 @@ function xingFairy(e,n){e.state='rec';e.wt=.8;let k0=0;for(let i=0;i<n;i++){let 
   const s=spawnEnemy('fairy',x,y,0,e.room);s.flowerAdd=1;s.awake=1;btJoin(s);fx({k:'ring',x,y:y-10,r:30,c:'#ff9ad5'});k0++}if(k0)toast('杏花妖叫來 '+k0+' 隻頑皮妖精幫忙！',2200)}
 function treeAI(e,dt,d,slow){const hpP=e.hp/e.mh,r3=ringK()>=3;
  for(let k=0;k<2;k++){const th=[.7,.4][k];if(!((e.weak|0)&(1<<k))&&hpP<=th){e.weak=(e.weak|0)|(1<<k);weakStele(e)}}
- if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;treeBind(e,1);return}
+ if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;if(bNew(e)){mobSay(e,'half',1,1);treeBurst(e)}else treeBind(e,1);return}
  if(!e.ult[1]&&hpP<=.2){e.ult[1]=1;treeBind(e,2);return}
+ if(bNew(e)&&e.en>=BEN_MAX){treeBurst(e);return}
  if(e.cd[1]<=0&&hpP<.9){e.cd[1]=e.d.sk[1].c*R;sayE(e,1);treeSapl(e,r3?5:3);return}
  if(e.cd[0]<=0&&d<560){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);treeRoots(e,r3?4:3);return}
  if(d>120)moveTo(e,S0.x,S0.y,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=1.6*(assist?1.3:1);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,.6,tele({sh:'f',x:e.x,y:e.y,r:140,a,sp:.8,dur:.6,col:'r'}),o=>{hitAll(o,()=>{hurtHero(hero(),e.atk*1.4)});fx({k:'slash',x:e.x+Math.cos(a)*60,y:e.y+Math.sin(a)*60-40,a,c:'#8fd16a'})})}}
@@ -8691,8 +8695,8 @@ function treeRoots(e,n){e.state='rec';e.wt=n*.55+.7;
   pts.forEach(([x,y])=>{const o=tele({sh:'c',x,y,r:56,dur:.9,col:'r',ground:1,src:e});S0.sched.push({t:.9,f:()=>{if(e.hp<=0)return;fx({k:'area',x,y,r:56,c:'#6b4a2a'});hitAll(o,()=>{hurtHero(hero(),e.sp*1.1);addSt(hero(),'root',.06,1)})}})})}})}
 function treeSapl(e,n){e.state='rec';e.wt=.8;let k0=0;
  for(let i=0;i<n;i++){let x,y,k=0;do{const a=Math.random()*6.28,r=130+Math.random()*200;x=e.x+Math.cos(a)*r;y=e.y+Math.sin(a)*r;k++}while(k<14&&(blockedE(x,y,0,14)||hAt(x,y-4)!==(e.gh||0)||(S0.bt&&!btIn(S0.bt,x,y,40))));if(k>=14)continue;
-  const s=spawnEnemy('sapling',x,y,0,e.room);s.awake=1;s.growAt=time+10;btJoin(s);fx({k:'ring',x,y:y-10,r:30,c:'#a05ad0'});k0++}
- if(k0)toast('巨木靈種下 '+k0+' 棵壞樹苗！10 秒內打掉，不然會長成棘藤妖',2600)}
+  const s=spawnEnemy('sapling',x,y,0,e.room);s.awake=1;s.growAt=time+10;if(bNew(e))s.glv=1;btJoin(s);fx({k:'ring',x,y:y-10,r:30,c:'#a05ad0'});k0++}
+ if(k0&&bNew(e)){bSay(e,'孩子們，長大吧！');toast('巨木靈種下 '+k0+' 棵壞樹苗！每 10 秒長大一級，長到 3 級會被吸收回血；打掉 3 棵讓牠枯萎',3000)}else if(k0)toast('巨木靈種下 '+k0+' 棵壞樹苗！10 秒內打掉，不然會長成棘藤妖',2600)}
 /* 血 50%、20%：藤蔓纏住你站的那半邊場地(要跑到另一邊)，之後巨木之心露出 6 秒(傷害 ×2) */
 function treeBind(e,lv){const B=L.boss,ox=(B.rx*CW+1)*T,oy=(B.ry*CH+1)*T,w=(CW-2)*T,h=(CH-2)*T;e.st.invinc={t:2.4};for(const k of ['stun','sleep','root','para','freeze'])delete e.st[k];e.down=0;
  advSfx('sfx-burst',.85);shake=Math.max(shake,12);hitStop=.25;toast(lv>1?'巨木之怒！兩邊輪流纏繞，看紅色區域跑！':'藤蔓纏繞！快跑到沒有變紅的那一半！',2400);
@@ -8838,7 +8842,65 @@ function twAI(e,dt,d,slow){
   })
  }
 }
-function bossAI(e,dt,d,slow){if(e.d.tw)return twAI(e,dt,d,slow);if(e.ty==='tree'){treeAI(e,dt,d,slow);return}if(e.ty==='xing'){xingAI(e,dt,d,slow);return}const B=L.boss,ox=B.rx*CW*T,oy=B.ry*CH*T;
+/* ★ 12-18 老師：BOSS 能量 10 格(每 5 秒回 1 格)；集滿、或 HP 第一次掉到 50%(必放一次)就施放爆發＋角落特寫＋技能名稱衝擊；依情境說話。
+   先做九尾空貓怪(九尾連環爪／偷吃補品／睡覺功)與絞殺巨木靈(萬根絞殺／壞樹苗長大被吸收／打掉 3 棵枯萎)。教學關不套用。 */
+const BEN_SEC=5,BEN_MAX=10;
+function bNew(e){return (e.ty==='cat'||e.ty==='tree')&&!S0.tut&&!TUTL}
+function bEnTick(e,dt){if(e.en==null)e.en=0;if(e.bursting)return;e.en=Math.min(BEN_MAX,e.en+dt/BEN_SEC)}
+function bSay(e,s,dur){if(!OP_SAY||window._mzSayOff||!e||e.hp<=0)return;SAY.l=SAY.l.filter(b=>b.e!==e&&time<b.t1);SAY.l.push({e,s,t0:time,t1:time+(dur||2.4),boss:1,fix:null});e.sayT=time+5}
+function bCut(e,name){advSfx('sfx-burst',.85);advSfx('sfx-wb-boss-skill',.7,200);shake=Math.max(shake,12);hitStop=.25;
+ try{document.querySelectorAll('.bt-cut').forEach(x=>x.remove());const box=document.createElement('div');box.className='bt-cut boss';
+  box.innerHTML='<div class="cf"></div><div class="ct"><canvas width="440" height="440"></canvas></div><i class="cl"></i><div class="cc"><small>BOSS ULTIMATE BURST</small><b></b></div>';box.querySelector('b').textContent=name;document.body.appendChild(box);
+  const g=box.querySelector('canvas').getContext('2d'),im=IMG['m_'+e.ty],c=e.ty==='tree'?[.5,.3,.62]:[.47,.36,.42];if(im&&im.naturalWidth){const s=150/(c[2]*im.naturalWidth);g.drawImage(im,136-c[0]*im.naturalWidth*s,136-c[1]*im.naturalHeight*s,im.naturalWidth*s,im.naturalHeight*s)}
+  setTimeout(()=>box.remove(),2000)}catch(err){}}
+/* 隊伍成員位置(出戰中的自己用 S0，其他人用 ps) */
+function bTeamPos(i){const t=S0.team[i];if(!t||!t.alive||t.port||t.inTea)return null;if(i===S0.ai)return {x:S0.x,y:S0.y};return t.ps?{x:t.ps.x,y:t.ps.y}:null}
+function bNearTeam(x,y,skip){let b=-1,bd=1e9;S0.team.forEach((t,i)=>{if(i===skip)return;const p=bTeamPos(i);if(!p)return;const d=dist(x,y,p.x,p.y);if(d<bd){bd=d;b=i}});return b}
+function bRandTeam(){const a=[];S0.team.forEach((t,i)=>{if(bTeamPos(i))a.push(i)});return a.length?a[Math.floor(Math.random()*a.length)]:-1}
+function bDashTo(e,x,y,stop){const a=Math.atan2(y-e.y,x-e.x),d=Math.max(0,dist(e.x,e.y,x,y)-stop),n=8;for(let i=0;i<n;i++)stepE(e,Math.cos(a)*d/n,Math.sin(a)*d/n);e.face=x>=e.x?1:-1}
+function bBurstPrep(e,name,dur){e.en=0;e.bursting=1;for(const k of ['stun','sleep','root','para','freeze'])delete e.st[k];e.down=0;if(e.napping)endBossNap(e);e.st.invinc={t:dur};e.state='rec';e.wt=dur;e.castN=name;e.castAt=time;bCut(e,name);S0.sched.push({t:dur,f:()=>{e.bursting=0}})}
+/* ===== 九尾空貓怪 ===== */
+function catAI2(e,dt,d,slow){const hpP=e.hp/e.mh;bEnTick(e,dt);
+ if(!e.stealAt)e.stealAt=time+30;if(time>=e.stealAt){e.stealAt=time+30;catSteal(e)}
+ for(const th of [.7,.4,.1]){const b=Math.round(th*10);if(!((e.napM|0)&(1<<b))&&hpP<=th){e.napM=(e.napM|0)|(1<<b);catNap(e);return}}
+ if(!e.ult[0]&&hpP<=.5){e.ult[0]=1;mobSay(e,'half',1,1);catBurst(e);return}
+ if(e.en>=BEN_MAX){catBurst(e);return}
+ if(e.cd[0]<=0&&d<420){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);pounce(e,2+(Math.random()<.5?1:0)+(ringK()>=3?1:0));return}
+ if(d>80)moveTo(e,S0.x,S0.y,e.d.mv*slow*dt);else if(e.atkCd<=0){e.atkCd=1.5*(assist?1.3:1);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,.5,tele({sh:'f',x:e.x,y:e.y,r:100,a,sp:.9,dur:.5,col:'r'}),o=>{hitAll(o,()=>{hurtHero(hero(),e.atk*1.4)});fx({k:'slash',x:e.x+Math.cos(a)*50,y:e.y+Math.sin(a)*50-30,a,c:'#ff9a7a'})})}}
+/* 爆發「九尾連環爪」：對最近的一人連打 9 下(每下有 0.3 秒紅圈，翻滾躲得掉)，打到就燃燒 10 秒；目標倒下就跳去打下一個最近的人 */
+function catBurst(e){const N=9,gap=.5,pre=1.1;bBurstPrep(e,'九尾連環爪',pre+N*gap+.5);bSay(e,'九條尾巴，一起上喵！');toast('九尾連環爪！牠盯上離最近的人了，翻滾躲紅圈！',2400);
+ let tg=bNearTeam(e.x,e.y,-1);
+ for(let k=0;k<N;k++)S0.sched.push({t:pre+k*gap-.3,f:()=>{if(e.hp<=0||!S0.bt)return;if(!bTeamPos(tg))tg=bNearTeam(e.x,e.y,-1);const p=bTeamPos(tg);if(!p)return;
+  bDashTo(e,p.x,p.y,46);const o=tele({sh:'c',x:p.x,y:p.y,r:58,dur:.3,col:'r',src:e});
+  S0.sched.push({t:.3,f:()=>{if(e.hp<=0||!S0.bt)return;const a=Math.atan2(o.y-e.y,o.x-e.x);fx({k:'slash',x:o.x,y:o.y-30,a:a+(k%2?.6:-.6),c:k===N-1?'#ffd166':'#ff7a3c'});if(k===N-1)shake=Math.max(shake,8);
+   hitAll(o,()=>{hurtHero(hero(),e.sp*.8*(k===N-1?1.6:1));addSt(hero(),'burn',1,1,{per:hero().mh*.012})})}})}})}
+/* 每 30 秒偷包包 1 個補品來吃(沒有就偷吃失敗) */
+const CAT_FOOD=[['big','大補血藥水',.12,0],['small','小補血藥水',.05,0],['energy','能量藥水',0,3],['stamina','活力果汁',.03,1]];
+function catSteal(e){if(S0.mp===2)return;const f=CAT_FOOD.find(q=>(S0.inv[q[0]]|0)>0);const p=bTeamPos(S0.ai);if(p)fx({k:'line',x:e.x,y:e.y-40,a:Math.atan2(p.y-e.y,p.x-e.x),len:dist(e.x,e.y,p.x,p.y),c:'#ffe08a'});
+ if(!f){bSay(e,'包包空空的…沒得吃喵');addTxt(e.x,e.y-e.d.h-30,'偷吃失敗！','#ccc',1);toast('九尾空貓怪想偷吃補品，但你的包包沒有補品！',2000);return}
+ S0.inv[f[0]]--;if(f[2])dmgHealE(e,e.mh*f[2]);if(f[3])e.en=Math.min(BEN_MAX,(e.en||0)+f[3]);
+ bSay(e,'這罐'+f[1]+'是我的了喵！');addTxt(e.x,e.y-e.d.h-30,'偷吃 '+f[1]+'！','#ffe08a',1);toast('😼 九尾空貓怪偷吃了你包包裡的「'+f[1]+'」！',2400)}
+/* 睡覺功：HP 每少 30%(70/40/10%)不花能量施展；受到傷害 -90%、免疫異常、每 2 秒回 1%；最多 20 秒；被普攻 10 下會醒來生氣，反擊最後打牠的人 */
+function catNap(e){for(const k of ['poison','burn','slow','blind','magic','stun','root','para','freeze','confuse','weak','brk'])delete e.st[k];
+ e.state='nap';e.napT=20;e.st.sleep={t:20,max:20};e.napping=1;e.catNap2=1;e.napHit=0;e.napLast=-1;e.castN='睡覺功';e.castAt=time;
+ bSay(e,'喵～好睏…睡一下…',3);fx({k:'ring',x:e.x,y:e.y-40,r:70,c:'#bde'});toast('九尾空貓怪施展睡覺功！傷害 -90% 還會回血，用普攻打 10 下吵醒牠！',2800)}
+function catWake(e){e.catNap2=0;const i=e.napLast,p=bTeamPos(i)?bTeamPos(i):null;bSay(e,'誰吵醒本喵！！');addTxt(e.x,e.y-e.d.h-40,'生氣了！','#ff5050',1);shake=Math.max(shake,6);
+ if(!p)return;bDashTo(e,p.x,p.y,50);e.state='rec';e.wt=.9;const a=Math.atan2(p.y-e.y,p.x-e.x),o=tele({sh:'c',x:p.x,y:p.y,r:52,dur:.35,col:'r',src:e});
+ S0.sched.push({t:.35,f:()=>{if(e.hp<=0||!S0.bt)return;fx({k:'slash',x:p.x,y:p.y-30,a,c:'#ff5050'});if(!bTeamPos(i))return;withActor(i,()=>{hurtHero(hero(),e.atk*1.4*1.5)})}})}
+/* ===== 絞殺巨木靈 ===== */
+/* 爆發「萬根絞殺」：每 0.5 秒追著一個人刺一根樹根，共 8 下，刺到定身 1 秒 */
+function treeBurst(e){const N=8,gap=.5,pre=1;bBurstPrep(e,'萬根絞殺',pre+N*gap+.6);bSay(e,'讓你看看千年的根！');toast('萬根絞殺！樹根會追著大家刺，看到紅圈就跑！',2400);
+ for(let k=0;k<N;k++)S0.sched.push({t:pre+k*gap-.7,f:()=>{if(e.hp<=0||!S0.bt)return;const i=bRandTeam(),p=bTeamPos(i);if(!p)return;const o=tele({sh:'c',x:p.x,y:p.y,r:56,dur:.7,col:'r',ground:1,src:e});
+  S0.sched.push({t:.7,f:()=>{if(e.hp<=0||!S0.bt)return;fx({k:'area',x:o.x,y:o.y,r:56,c:'#6b4a2a'});hitAll(o,()=>{hurtHero(hero(),e.sp*.9);addSt(hero(),'root',.1,1)})}})}})}
+/* 壞樹苗每 10 秒長大一級，長到第 3 級被巨木靈吸收(回 8% HP)；累積打掉 3 棵 → 巨木靈枯萎 5 秒(受到的傷害 +30%) */
+function sapGrow(s){s.glv=(s.glv||1)+1;const t=S0.ens.find(o=>o.ty==='tree'&&o.boss&&o.hp>0);
+ if(s.glv<3||!t){s.growAt=time+10;s.scl=1+(s.glv-1)*.25;fx({k:'ring',x:s.x,y:s.y-20,r:40,c:'#a05ad0'});addTxt(s.x,s.y-50,'長大了！Lv'+s.glv,'#e7c6ff');return}
+ s.hp=0;s.hidden=1;s._killed=1;s.absorbed=1;fx({k:'line',x:s.x,y:s.y-20,a:Math.atan2(t.y-s.y,t.x-s.x),len:dist(s.x,s.y,t.x,t.y),c:'#7fff9a'});dmgHealE(t,t.mh*.08);bSay(t,'孩子…回到我身上吧');toast('壞樹苗被巨木靈吸收了！巨木靈回復 8% HP',2200)}
+function sapKilled(s){const t=S0.ens.find(o=>o.ty==='tree'&&o.boss&&o.hp>0);if(!t||!bNew(t))return;t.sapK=(t.sapK||0)+1;
+ if(t.sapK<3){addTxt(s.x,s.y-50,'樹苗 '+t.sapK+'/3','#a8ffb0');return}t.sapK=0;t.withT=time+5;bSay(t,'我的樹苗…我的葉子…');addTxt(t.x,t.y-t.d.h-40,'枯萎了！','#d8c070',1);fx({k:'ring',x:t.x,y:t.y-60,r:90,c:'#d8c070'});toast('🍂 打掉 3 棵樹苗！巨木靈枯萎 5 秒，受到的傷害 +30%',2400)}
+function catNapHit(e,o){if(!o.normal)return false;e.napHit=(e.napHit||0)+1;e.napLast=S0.ai;addTxt(e.x+20,e.y-e.d.h-20,'吵醒 '+e.napHit+'/10','#ffe08a');return e.napHit>=10}
+function bEnHud(b){const el=document.getElementById('ben');if(!el)return;const on=!!(b&&bNew(b)),n=on?Math.floor(b.en||0):-1;if(el._n===n)return;el._n=n;el.style.display=on?'flex':'none';if(!on)return;if(!el.children.length)el.innerHTML='<i></i>'.repeat(BEN_MAX);[...el.children].forEach((c,k)=>c.className=k<n?'on':'');el.classList.toggle('full',n>=BEN_MAX)}
+function bossAI(e,dt,d,slow){if(e.d.tw)return twAI(e,dt,d,slow);if(e.ty==='tree'){treeAI(e,dt,d,slow);return}if(e.ty==='xing'){xingAI(e,dt,d,slow);return}if(e.ty==='cat'&&bNew(e)){catAI2(e,dt,d,slow);return}const B=L.boss,ox=B.rx*CW*T,oy=B.ry*CH*T;
  const hpP=e.hp/e.mh;
  for(let k=0;k<2;k++){const th=[.5,.2][k];if(!e.ult[k]&&hpP<=th){e.ult[k]=1;if(k===0)bossBurst(e);else bossUlt(e);return}}
  if(e.cd[1]<=0&&hpP<.75){e.cd[1]=e.d.sk[1].c*R;sayE(e,1);for(const k of ['poison','burn','slow','blind','magic'])delete e.st[k];e.state='nap';e.napT=5;e.st.sleep={t:5,max:5};e.napping=1;e.napHit=0;toast('九尾空貓怪睡著回血了！打牠 4 下就會醒！',2000);return}
@@ -10352,7 +10414,7 @@ function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx
  auraHalf(e.x,_ey,_er,_ec,1);if(window.FXE&&!window._mzFxOff)FXE.status(ctx,e.st,{x:e.x,y:e.y,h:Math.min(h,150)*.9,w:Math.min(110,h*.7),top:h*.98},time);ovl(()=>debIcons(e.x,e.y-h-(e0.state==='wind'&&e0.castN?50:16)-stTopUp(e.st),e.st));
  if(CTRL.some(k=>k!=='sleep'&&e.st[k])&&!e.st.stun)stars(e.x,e.y-h-4);
  ovl(()=>{if(e.ty==='mimic'){ctx.fillStyle=e.beg?'#ffe066':'#fff';ctx.font='bold '+(e.beg?16:12)+'px '+FNT;ctx.textAlign='center';ctx.fillText(e.mimV?(e.beg?'🙏 求饒中…':'HP '+Math.max(0,Math.ceil(e.hp))+'／'+e.mh+'・閃避 70%'):(Number.isFinite(e.flee)&&e.flee<1e8?Math.max(0,Math.ceil(e.flee))+' 秒':'寶箱怪'),e.x,e.y-h-10)}});
- if(e.ty==='sapling'&&e0.growAt){const s=Math.max(0,Math.ceil(e0.growAt-time));ctx.font='bold 14px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=s<=3?'#ff7a7a':'#e7c6ff';txSF(s+' 秒後長大',e.x,e.y-h-12)}
+ if(e.ty==='sapling'&&e0.growAt){const s=Math.max(0,Math.ceil(e0.growAt-time));ctx.font='bold 14px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=s<=3?'#ff7a7a':'#e7c6ff';txSF((e0.glv?'Lv'+e0.glv+' ':'')+s+(e0.glv>=2?' 秒後被吸收':' 秒後長大'),e.x,e.y-h-12)}
  if(e0.coreT&&time<e0.coreT){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(time*10);ctx.fillStyle='#7fff9a';ctx.beginPath();ctx.ellipse(e.x,e.y-h*.45,h*.18,h*.22,0,0,7);ctx.fill();ctx.restore();ctx.font='bold 15px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#bfffcf';txSF('💚 巨木之心 傷害×2',e.x,e.y-h-60)}}
 /* ===== ★ 12-07 老師：狀態特效 =====
    有利狀態：身體外圍一圈會轉的光環(後半圈畫在角色後面、前半圈畫在前面，看起來是包住身體)，每種狀態一種顏色，最多疊 3 圈。
@@ -10678,7 +10740,7 @@ function hud(){if(!S0)return;const hidePing=!S0.mp||!mzDetails.ping;if(teamTools
  [['bS1','s1'],['bS2','s2'],['bGT','gT'],['bGY','gY']].forEach(([id,s])=>{const b=$(id),sk=h.d[s];if(gemExtra(s)){if(b.hidden===!!sk)b.hidden=!sk;if(!sk)return}_tx(b.querySelector('b'),sk.n);{const q=skI(sk);skIcSet(b.querySelector('.ic'),gemSource(h,s),gemSlot(h,s),q[0]);b.dataset.ty=sk.p?'pas':q[1]}const sm=b.querySelector('small');const ec=skCost(h,sk),lack=!sk.p&&S0.en<ec;let ts=0;try{if(s==='s1'&&h.k==='timemage')ts=Math.max(0,(S0.tstopCd||0)-time)}catch(e){}const cl=ts>0?0:skLeft(h,s);_tx(sm,sk.p?'被動':'⚡'+ec+(ts>0?'　'+Math.ceil(ts)+'秒':cl>0?'　'+Math.ceil(cl)+'秒':''));b.querySelector('.cd').style.setProperty('--p',sk.p?'0%':ts>0?Math.min(100,Math.round(ts/((typeof N9==='object'&&N9.STOP_CD)||120)*100))+'%':cl>0?Math.min(100,Math.round(cl/Math.max(.1,skCd(sk))*100))+'%':!lack?'0%':Math.round((1-Math.max(0,S0.en)/ec)*100)+'%');b.classList.toggle('dis',!!sk.p);b.classList.toggle('lack',lack);{const rd=!sk.p&&!lack&&!(ts>0)&&!(cl>0)?1:0;if(rd&&b._rd===0&&b._rk===h.k+s){b.classList.remove('bfl');void b.offsetWidth;b.classList.add('bfl')}b._rd=rd;b._rk=h.k+s}});
  {const bb=$('bBu'),q=skI(h.d.bu);const bc=h.cd.bu||0,ne=!(bc>0)&&(h.en||0)<BU_EN-1e-6;bb.classList.toggle('rdy',!(bc>0)&&!ne);bb.classList.toggle('noen',ne);_tx(bb.querySelector('b'),h.d.bu.n);_tx(bb.querySelector('small'),bc>0?Math.ceil(bc)+'秒':ne?'⚡'+Math.floor(h.en||0)+'/'+BU_EN:'');skIcSet(bb.querySelector('.ic'),gemSource(h,'bu'),'bu',q[0]);bb.dataset.ty=q[1];bb.querySelector('.cd').style.setProperty('--p',(bc/BU_CD*100)+'%')}
  $('bSit').classList.toggle('dis',!!S0.bt);$('bSit').classList.toggle('rdy',!!S0.sit);try{mzFlyUi()}catch(e){}try{atBadge()}catch(e){}const ba=$('bAct');const ak=$('actK');if(near&&!paused){ba.style.display='flex';_tx(ba,actLabel(near));ak.style.display=chestGuide(near)?'flex':'none';_tx(ak.lastChild,actLabel(near))}else{ba.style.display='none';ak.style.display='none';const ap=$('actP');if(ap)ap.style.display='none'}
- if(S0.boss&&S0.boss.hp>0){$('bhp').style.width=(S0.boss.hp/S0.boss.mh*100)+'%';$('btg').style.width=(S0.boss.down>0?0:S0.boss.tough)+'%'}
+ bEnHud(S0.boss&&S0.boss.hp>0?S0.boss:null);if(S0.boss&&S0.boss.hp>0){$('bhp').style.width=(S0.boss.hp/S0.boss.mh*100)+'%';$('btg').style.width=(S0.boss.down>0?0:S0.boss.tough)+'%'}
  const touch=document.body.classList.contains('touch');_hx($('hint'),touch?'左邊搖桿輕推走、推到底跑，右下角按鍵攻擊、技能、跳、翻滾、防禦。<br>跑、跳、翻滾會用耐力（角色身旁黃色弧線），用完要停下來休息。':'WASD 移動(連點兩下跑)<br>空白 跳<br>左鍵 攻擊(按住 2 秒重攻擊)<br>L 防禦<br>右鍵 防禦／3D 拖曳轉視角<br>E R 技能<br>Q 極限爆發<br>Shift 翻滾<br>1-4 換人<br>F 互動<br>G 坐下<br>B 道具<br>Z X C 快捷欄<br>M 地圖<br>P 四人詳情<br>Esc 暫停<br>跑、跳、翻滾會用耐力（角色身旁黃色弧線）')}
 /* ===== 開始、結算 ===== */
 function growAnim(cb){let seen=0;try{seen=localStorage.getItem('mzrg_growSeen')==='1'}catch(e){}
