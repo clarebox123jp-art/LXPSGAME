@@ -7975,9 +7975,9 @@ function questTick(){if(!S0||S0.tut||!S0.quests)return;
  for(const k in sn){const d=sn[k]-(pv[k]||0);if(d>0){if(k===q.id&&!o.c&&o.p<q.n){o.p=Math.min(q.n,o.p+d);ch=1;if(o.p>=q.n)toast('📅 每日委託完成！按 P 打開四人詳情領取獎勵',3000)}pv[k]=sn[k]}}if(ch)dqSet(o)}
 function questHtml(){if(!S0.quests)return '';const o=dqGet(),q=DQ[o.i];
  return '<div class="tiq"><b>📜 這局任務</b>（完成各送幻境幣 90、正式知識幣 500）<ul>'+S0.quests.map(x=>{const Q=QPOOL[x.id];return '<li>'+(x.done?'✅ ':'⬜ ')+Q.t(x.n)+'　<small>'+Math.min(x.n,Q.g())+' / '+x.n+'</small></li>'}).join('')+'</ul>'
-  +'<b>📅 每日委託</b>（每天一次：正式知識幣 50＋技能升級書 1）<br>'+q.t+'　<small>'+o.p+' / '+q.n+'</small> '+(o.c?'<small>✅ 今天已領</small>':o.p>=q.n?(PAY?'<button class="mb pri" id="dqC">🎁 領取</button>':'<small>（'+(FREE?'試玩體驗版不發獎勵':'試玩版不會真的發獎')+'）</small>'):'')+'</div>'}
+  +'<b>📅 每日委託</b>（每天一次：正式知識幣 15000＋豪華典藏經驗書 3＋洗鍊劑、研磨劑各 1）<br>'+q.t+'　<small>'+o.p+' / '+q.n+'</small> '+(o.c?'<small>✅ 今天已領</small>':o.p>=q.n?(PAY?'<button class="mb pri" id="dqC">🎁 領取</button>':'<small>（'+(FREE?'試玩體驗版不發獎勵':'試玩版不會真的發獎')+'）</small>'):'')+'</div>'}
 function dqClaim(){const o=dqGet();if(o.c||o.p<DQ[o.i].n||!PAY)return;const b=$('dqC');if(b){b.disabled=true;b.textContent='領取中…'}
- _to(_p(()=>BR.dailyClaim()),15000).then(r=>{if(r&&(r.ok||r.already)){o.c=1;dqSet(o);toast(r.ok?'🎁 每日委託獎勵已放進帳號：知識幣 50、技能升級書 1':'今天的每日委託已經領過了',2600)}else toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)}).catch(()=>{toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)})}
+ _to(_p(()=>BR.dailyClaim()),15000).then(r=>{if(r&&(r.ok||r.already)){o.c=1;dqSet(o);toast(r.ok?'🎁 每日委託獎勵已放進帳號：知識幣 15000、豪華典藏經驗書 3、洗鍊劑 1、研磨劑 1':'今天的每日委託已經領過了',2600)}else toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)}).catch(()=>{toast('網路不穩，等一下再按一次領取',2200);if(TINFO)teamInfo(S0.ai)})}
 /* ===== ★ 12-08 老師：迷宮寶箱掉迷宮專用裝備 =====
    正式版由主遊戲抽(BR.gearRoll，同名稱、圖、稀有度、能力)；試玩版用下面幾件示範。迷宮裡 P 鍵穿上；裝備僅限迷宮使用。 */
 const LGEAR=[{n:'木盾',icon:'🛡️',slot:'off',slotN:'副手',r:'rare',rn:'稀有',color:'#66ddff',fx:[{k:'dr',v:3}]},{n:'竹編護腿',icon:'🦵',slot:'legs',slotN:'腿部',r:'rare',rn:'稀有',color:'#66ddff',fx:[{k:'spd',v:3}]},{n:'銅劍',icon:'⚔️',slot:'main',slotN:'主手',r:'epic',rn:'史詩',color:'#aa66ff',fx:[{k:'atk',v:6},{k:'crit',v:3}]},{n:'草帽',icon:'👒',slot:'head',slotN:'頭部',r:'rare',rn:'稀有',color:'#66ddff',img:'../%E8%8D%89%E5%B8%BD.png',fx:[{k:'dr',v:2}]},
