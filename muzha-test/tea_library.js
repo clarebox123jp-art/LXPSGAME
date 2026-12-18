@@ -3,7 +3,7 @@ window.openTeaLibrary=function(modal,close){
  const $=id=>document.getElementById(id)
  const books=[['台灣環島','TAIWAN'],['古埃及','EGYPT']]
  const css=`<style>
- #mbox.teaLibrary{padding:0!important;width:min(96vw,137vh,1360px)!important;max-width:97vw!important;max-height:96vh!important;overflow:hidden!important;background:#321606!important;border:2px solid #eab264;color:#ffedbb;border-radius:16px;box-sizing:border-box;font-size:clamp(16px,2.3vmin,30px)}
+ #mbox.teaLibrary{padding:0!important;width:min(96vw,137vh,1360px)!important;max-width:97vw!important;max-height:96vh!important;max-height:calc(100dvh - 16px)!important;margin:auto!important;overflow:hidden!important;background:#321606!important;border:2px solid #eab264;color:#ffedbb;border-radius:16px;box-sizing:border-box;font-size:clamp(16px,2.3vmin,30px)}
  .teaLibrary .shelf{position:relative;aspect-ratio:3/2;background:center/100% 100% url("../muzha-test/img/tea_library.webp")}
  .teaLibrary button,.teaLibrary select,.teaLibrary input{font:inherit;min-width:0;line-height:1.35;padding:.28em .55em;color:#fff1be;background:#44240f;border:1px solid #ffc865;border-radius:.5em;cursor:pointer;min-height:36px}
  .teaLibrary button:is(:focus-visible,:hover){outline:3px solid #fff2ab;filter:brightness(1.28)}
@@ -11,9 +11,10 @@ window.openTeaLibrary=function(modal,close){
  .teaLibrary .spine span{position:absolute;left:0;right:0;top:34%;transform:translateY(-50%)}
  .teaLibrary .libHead{display:flex;align-items:center;justify-content:space-between;padding:.35em .65em;gap:.4em}
  .teaLibrary .shelf .libHead{position:absolute;bottom:1%;left:4%;right:4%;padding:0;height:10%;text-shadow:0 2px 4px black}
- .teaLibrary .volume{display:flex;flex-direction:column;height:min(92vh,1050px)}
+ .teaLibrary .volume{display:flex;flex-direction:column;height:min(92vh,1050px);height:min(calc(100dvh - 20px),1050px);min-height:0}   /* ★ T1218o 老師 12-18：書頁上方被切掉→高度跟著實際可見畫面，內文自己捲 */
+ .teaLibrary .volume>.libHead{flex:none;padding:.4em 1.25em}
  .teaLibrary select{flex:1.5}.teaLibrary input{flex:1;background:#fff6de;color:#351d13;cursor:text}
- .teaLibrary article{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(90deg,#f2d69a,#fff4d7 4%,#fff8e8 96%,#ecd29a);padding:1em 6%;text-align:left;font-weight:500;line-height:1.75;color:#482916;text-shadow:none;flex:1}
+ .teaLibrary article{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(90deg,#f2d69a,#fff4d7 4%,#fff8e8 96%,#ecd29a);padding:1em 6%;text-align:left;font-weight:500;line-height:1.75;color:#482916;text-shadow:none;flex:1 1 0;min-height:0}
  .teaLibrary .travelNote{margin:0 0 .7em;padding:.65em 1em;background:#f4e2b9;border-left:4px solid #97632e;color:#583714;line-height:1.55}
  .teaLibrary article b{color:#006952}.teaLibrary article h2{color:#853e14;font-size:1.35em;margin:.2em 0}.teaLibrary figure{margin:1em auto;max-width:620px;text-align:center}.teaLibrary figure img{width:100%;border-radius:12px}.teaLibrary details{border-top:1px solid #b7894a;padding:.4em 0}.teaLibrary summary{cursor:pointer;font-weight:700}
  .teaLibrary .results button{display:block;width:100%;margin:.5em 0;text-align:left}

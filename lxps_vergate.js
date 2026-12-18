@@ -314,6 +314,7 @@
 
   // 同時保護主遊戲內嵌迷宮和獨立試玩入口。隱藏提示不等於放行版本檢查。
   function playing(){
+    if(mzPrep && now() - mzPrep < 45000) return false;   /* ★ v5.844.0 迷宮已按頂部「立即更新」存好檔 ⇒ 這 45 秒內照常更新換頁 */
     if(typeof window._lxpsPlayingForUpdate==='function' && window._lxpsPlayingForUpdate())return true;
     return kind()==='muzhaT' && !!(document.querySelector('#game.on') || window.__mzTea?.isOpen?.() || window.__mzT?.state?.()?.team);
   }
@@ -322,16 +323,54 @@
      只對代碼 D 自動做(代碼 E = 剛更新過還是舊版,不自動重來,免得一直重載) */
   var mzTryAt = 0, mzRun = false;
   function mazeOnly(){ try{ return typeof window._lxpsMazeOnlyPlaying === 'function' && !!window._lxpsMazeOnlyPlaying(); }catch(e){ return false; } }
+  /* ★ v5.844.0 老師 12-18「幻境中也要接收更新通知在頂部(同主遊戲)，除了在戰鬥中的玩家以外，非戰鬥、待在茶館都可以按了更新後立即儲存進度並重新整理遊戲，會維持玩家原地狀態」
+     迷宮開著(主遊戲內嵌 mz-frame，或獨立試玩頁)查到新版(代碼 D/E) ⇒ 不再背景自動存檔換頁，改在畫面頂部亮一條通知＋「立即更新」：
+     按了 ⇒ 迷宮先存檔(探險中＝存到原地、茶館＝回茶館) ⇒ 照常走更新換頁；回來時自動接回原地。戰鬥中、知識戰、BOSS、連線中存不了 ⇒ 通知條上說原因，打完再按。 */
+  var mzPrep = 0, mzBusy = false;
+  function mzHost(){
+    try{
+      if(document.getElementById('mz-frame') && typeof window._mzBeforeReload === 'function') return (typeof window._lxpsPlayingNotMaze === 'function' && window._lxpsPlayingNotMaze()) ? '' : 'emb';   /* 主遊戲那邊也在戰鬥 ⇒ 不亮 */
+      if(kind() === 'muzhaT' && typeof window.__mzPrepareUpdate === 'function' && playing()) return 'solo';
+    }catch(e){}
+    return '';
+  }
+  function mzBar(on, msg){
+    try{
+      var b = el('lxvg-mz');
+      if(!on){ if(b) b.style.display = 'none'; return; }
+      if(!document.body) return;
+      if(!b){
+        b = document.createElement('div'); b.id = 'lxvg-mz'; b.setAttribute('role', 'status');
+        b.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:min(640px,94vw);background:linear-gradient(135deg,#123c78f2,#0a2850f2);border:2px solid #7fc4ff;border-radius:14px;padding:8px 12px;color:#fff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:clamp(13px,2.2vmin,17px);font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px #0009';
+        b.innerHTML = '<div style="font-size:1.5em;line-height:1">🆕</div><div style="flex:1;text-align:left;line-height:1.35"><div>遊戲有新版本</div><div id="lxvg-mz-t" style="font-size:.82em;color:#cfe6ff;font-weight:600"></div></div><button id="lxvg-mz-go" type="button" style="flex:none;padding:8px 14px;font-size:1em;font-weight:900;background:#ffcc44;border:none;color:#1a1400;border-radius:10px;cursor:pointer;font-family:inherit">立即更新</button>';
+        document.body.appendChild(b);
+        el('lxvg-mz-go').addEventListener('click', function(e){ try{ e.stopPropagation(); }catch(_){} mzGo(); }, false);
+      }
+      el('lxvg-mz-t').textContent = msg || '按「立即更新」會先存好進度，更新後回到原來的地方（戰鬥中不能更新）';
+      if(!mzBusy){ el('lxvg-mz-go').disabled = false; el('lxvg-mz-go').textContent = '立即更新'; }
+      b.style.display = 'flex';
+    }catch(e){}
+  }
+  function mzGo(){
+    var h = mzHost(); if(!h || mzBusy) return;
+    mzBusy = true; var btn = el('lxvg-mz-go'); btn.disabled = true; btn.textContent = '存檔中…';
+    var fail = function(t){ mzBusy = false; mzBar(true, '⚠ ' + (t || '現在不能存檔') + '　（等一下再按一次）'); };
+    var frame = document.getElementById('mz-frame');
+    Promise.resolve(h === 'emb' ? window._mzBeforeReload(true) : window.__mzPrepareUpdate()).then(function(ok){
+      if(!ok){
+        var t = ''; try{ t = h === 'emb' ? (frame && frame.contentWindow && frame.contentWindow.__mzPrepareUpdateError) : window.__mzPrepareUpdateError; }catch(_){}
+        fail(t); return;
+      }
+      if(h === 'solo'){
+        try{ var u = new URL(location.href); if(window.__mzUpdateTeaAt) u.searchParams.set('resumeUpdate', window.__mzUpdateTeaAt); else u.searchParams['delete']('resumeUpdate'); history.replaceState(history.state, '', u.toString()); }catch(_){}
+      }
+      mzPrep = now(); mzBusy = false; mzBar(false); logRow(S.code, 'maze-bar-update');
+      show(); if(el('lxvg-main') && !S.updating) onMain(null, true);
+    }, function(err){ fail(err && err.message); });
+  }
   function mazeUpdate(){
-    if(!cfg || allowed() || S.code !== 'D' || !mazeOnly() || typeof window._mzBeforeReload !== 'function') return false;
-    if(mzRun || document.hidden || now() - mzTryAt < 10000) return true;
-    mzTryAt = now(); mzRun = true;
-    Promise.resolve(window._mzBeforeReload(true)).then(function(ok){
-      mzRun = false;
-      if(!ok || playing()){ startRetry(); return; }   /* 存不了 ⇒ 繼續延後 */
-      show();
-      if(el('lxvg-main') && !S.updating) onMain(null, true);
-    }, function(){ mzRun = false; startRetry(); });
+    if(!cfg || allowed() || (S.code !== 'D' && S.code !== 'E') || !mzHost()){ if(!mzBusy) mzBar(false); return false; }
+    if(!mzBusy) mzBar(true);
     return true;
   }
   var playWatch;
@@ -354,6 +393,7 @@
     if(allowed()){ hide(); return; }
     var c = S.code;
     if(c === 'OK' || c === 'G'){
+      mzBar(false);
       if(c === 'G' && prev !== 'G') logRow('G');
       if(S.killWant && call(cfg.loggedIn, false)) killStale();
       hide(); stopRetry();
@@ -763,5 +803,5 @@
 
   window.LXVG = { _v: 1, init: init, initPage: initPage, check: check, pass: pass, guard: guard, blocksSave: blocksSave, state: state, verCmp: verCmp, flush: flush,
     log: function(){ return jget('lxvg_log', []); }, devId: devId, devType: devType,
-    _test: { S: S, NAV: NAV, killStale: killStale, ST: ST, storageBanner: storageBanner, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; } } };
+    _test: { S: S, NAV: NAV, killStale: killStale, ST: ST, storageBanner: storageBanner, lsBad: function(){ return LS_BAD; }, urlMark: urlMark, directNav: directNav, show: show, hide: hide, setCode: setCode, logRow: logRow, fresh: function(ms){ S.okAt = now() - ms; }, mazeUpdate: mazeUpdate, mzGo: mzGo, mzHost: mzHost } };
 })();

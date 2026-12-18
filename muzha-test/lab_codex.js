@@ -107,7 +107,7 @@ var CSS=[
 '#lxdex .eqw .eqr{font-size:17px}#lxdex .eqw .eqr .mb{min-height:44px;font-size:17px;padding:4px 14px}#lxdex .eqw .eqr small{font-size:15px}#lxdex .eqw .eqh{font-size:15px}#lxdex .eqw .eqpt{font-size:17px}',
 '#lxdex .eqn0{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#fff7dc;border:2px solid #f0d27a;font-size:18px;font-weight:700;line-height:1.5;color:#5a3a00}',
 /* 迷宮原畫面上加的入口鈕 */
-'.dexB{white-space:nowrap}#form .dexB{position:absolute;top:10px;right:104px;z-index:3;padding:6px 16px;font-size:17px;font-weight:700;background:linear-gradient(#ffe98a,#ffc93c);border:2px solid #d99a12;color:#3a2600;border-radius:8px;cursor:pointer;min-height:40px;font-family:inherit}'
+'#form .dexB.dexIn{position:static;width:100%;margin:6px 0 0;padding:6px 10px;font-size:16px}.dexB{white-space:nowrap}#form .dexB{position:absolute;top:10px;right:104px;z-index:3;padding:6px 16px;font-size:17px;font-weight:700;background:linear-gradient(#ffe98a,#ffc93c);border:2px solid #d99a12;color:#3a2600;border-radius:8px;cursor:pointer;min-height:40px;font-family:inherit}'
 ].join('\n');
 
 function $(i){return D.getElementById(i)}
@@ -323,6 +323,8 @@ addEventListener('keydown',function(e){if(!isOpen())return;if($('lxArea')){e.sto
 function hook(){try{
   var a=$('tF'),h=$('tH');if(a&&h&&!$('dexB1')){var b=D.createElement('button');b.className='mb dexB';b.id='dexB1';b.textContent='🦸 英雄圖鑑';h.parentNode.insertBefore(b,h);b.onclick=function(){open(null,'title')}}
   var f=$('fmB');if(f&&!$('dexB2')){var c=D.createElement('button');c.className='dexB';c.id='dexB2';c.textContent='📖 圖鑑整備';f.parentNode.appendChild(c);c.onclick=function(){var k=null;try{k=A.fmFocus}catch(e){}open(k,'form')}}
+  /* ★ T1218o 老師 12-18：「圖鑑整備」放在角色圖片下方，下面才是 目前出戰／移出隊伍／換成這位 等按鈕 */
+  var d2=$('dexB2'),bt=D.querySelector('#form .fm-lc .fm-btns');if(d2&&bt&&d2.nextElementSibling!==bt){bt.parentNode.insertBefore(d2,bt);d2.classList.add('dexIn')}
   var x=$('tiX');if(x&&!$('dexB3')){var g=D.createElement('button');g.className='mb dexB';g.id='dexB3';g.textContent='🦸 英雄圖鑑';g.style.cssText='float:right;margin-right:6px';x.parentNode.insertBefore(g,x.nextSibling);g.onclick=function(){var k=null;try{k=A.S0.team[A.TINFO_I].k}catch(e){}open(k,'ti')}}
  }catch(e){}}
 (function(){var s=D.createElement('style');s.id='lxdex-css';s.textContent=CSS;D.head.appendChild(s)})();

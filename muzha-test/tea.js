@@ -219,7 +219,7 @@ var CFG={
      ★ 12-14 老師：「茶館教學圈的區域沒有對準文字和目標圖片」——以前光圈畫在互動點上(例如信箱的互動點在信箱左下方)，所以框到旁邊的花盆 */
   spots:[
     {id:'shop',x:26,y:37.5,lx:24,ly:36.3,o:[15,19,38,37],n:'茶老伯的櫃台',ic:'🍵'},{id:'forge',x:25.7,y:56.8,lx:20.8,ly:52.6,o:[16.8,52.5,25,60.6],n:'工作台',ic:'🛠️'},{id:'stove',x:49,y:37,lx:49,ly:33.8,o:[42.5,19.5,55.5,33.5],n:'爐灶',ic:'🔥'},{id:'meal',x:62.5,y:37,lx:62.5,ly:33.8,o:[56.5,18,69,32],n:'出菜窗台',ic:'🍱'},
-    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'library',x:72.3,y:36,lx:72.3,ly:25,o:[69.4,19,75.2,32],n:'百科全書',ic:'📚'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
+    {id:'dex',x:78.5,y:37.5,lx:81.5,ly:35.6,o:[75.5,18,90,31.5],n:'英雄照片牆',ic:'🖼️'},{id:'library',x:72.3,y:40.5,lx:72.3,ly:29.5,o:[69.4,23.5,75.2,36.5],n:'百科全書',ic:'📚'},{id:'log',x:83.5,y:46,lx:91.5,ly:52.8,o:[85,37,98.5,52],n:'冒險日誌',ic:'📖'},{id:'wh',x:18,y:47,lx:11,ly:33.5,o:[5.5,31,16.5,55.5],n:'個人倉庫',ic:'📦'},
     {id:'mail',x:63.5,y:84.5,lx:68.7,ly:72.3,o:[66.5,72,71,84.5],n:'信箱',ic:'📮'},{id:'exit',x:50,y:97.5,lx:50,ly:99.2,o:[44,86,56,99],n:'出發去迷宮',ic:'🌳'}],
   /* ★ 老師 12-14：「坐下圖留給椅子和石頭用。」十張椅子一張一張對底圖：[x,y,朝向(舊欄位),坐下圖第幾格,疊放順序]。
      x,y＝椅墊中心，顯示時依坐姿格的臀部定位；第幾格＝0 正面 1 右前 2 正右 3 右後 4 背面 5 左後 6 正左 7 左前；
@@ -277,6 +277,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
  '#tea{position:fixed;inset:0;z-index:19;background:#0d1a14;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}'
 +'#teaS{position:relative;background:linear-gradient(#9fd6ff 0,#cfeeff 18%,#7fae6a 19%,#caa46a 30%,#b98d55 70%,#7fb56a 78%,#6aa35a 100%);overflow:hidden}'
 +'#teaS.nt{background:linear-gradient(#0b1638 0,#1c2a5a 18%,#2a4a3a 19%,#6a5238 30%,#5a442e 70%,#2f5a3a 78%,#264a30 100%)}'
++'#teaVer{position:absolute;right:.6%;bottom:.6%;z-index:9;pointer-events:none;color:#fff5cf;font-weight:800;font-size:clamp(11px,1.5vmin,15px);background:#082820c8;border-radius:99px;padding:.2em .9em;white-space:nowrap}'   /* ★ T1218o 老師 12-18：茶館右下角顯示版本號(同幻境首頁) */
 +'#teaBg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;pointer-events:none}'
 +'.teaPh{position:absolute;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:rgba(40,25,10,.45);border:2px dashed rgba(255,255,255,.5);pointer-events:none}'
 +'.teaW{position:absolute;pointer-events:none;border-radius:40%;background:linear-gradient(110deg,rgba(255,255,255,0) 0,rgba(255,255,255,.28) 12%,rgba(255,255,255,0) 24%,rgba(255,255,255,0) 50%,rgba(255,255,255,.22) 62%,rgba(255,255,255,0) 74%);background-size:200% 100%;animation:teaWv 3.2s linear infinite;mix-blend-mode:screen}'
@@ -291,6 +292,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaSh{position:absolute;width:44px;height:14px;margin:-7px 0 0 -22px;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}'
 +'.teaN{position:absolute;width:96px;height:96px;margin:-90px 0 0 -48px;background:center/contain no-repeat;pointer-events:none;transform-origin:50% 94%}#teaS:not(.ph) .teaN{clip-path:inset(0 0 30% 0)}'
 +'.teaA{position:absolute;width:44px;height:44px;margin:-40px 0 0 -22px;background:center/contain no-repeat;pointer-events:none;transform-origin:50% 92%}   /* 老師 12-14：「小動物翻頁像紙片很怪，直接切換就好」——轉向不做翻面動畫 */'
++'#teaL .teaWk.teaDish,.nt #teaL .teaWk.teaDish{filter:none;height:auto}#teaL .teaWk.teaDish{position:absolute;width:5.2%;aspect-ratio:1;transform:translate(-50%,-100%);cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;animation:teaDishF 2.4s ease-in-out infinite}.teaDish>*{width:100%!important;height:100%!important;font-size:min(4.2vw,7vh)!important;line-height:1;text-align:center;animation:teaDishG 1.6s ease-in-out infinite alternate}.teaDish::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,#fff6b8cc,#ffd75a55 45%,transparent 70%);animation:teaDishG 1.6s ease-in-out infinite alternate;z-index:-1}@keyframes teaDishF{0%,100%{margin-top:0}50%{margin-top:-1.2%}}@keyframes teaDishG{from{filter:drop-shadow(0 0 4px #ffe680) brightness(1);opacity:.85}to{filter:drop-shadow(0 0 14px #ffd23a) brightness(1.18);opacity:1}}'
 +'.teaWk{position:absolute;width:8.2%;height:auto;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 3px #48220866);cursor:pointer}#teaS.nt .teaWk{filter:brightness(.8) saturate(.89) drop-shadow(0 4px 3px #26132a99)}@keyframes fgShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}'
 +'.teaT{position:absolute;transform:translate(-50%,-100%);padding:5px 12px;min-height:44px;min-width:44px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #0c0e1a;display:flex;align-items:center;gap:4px;font-family:inherit}'
 +'.teaT.far{opacity:.92;min-height:30px;min-width:32px;padding:2px 10px;justify-content:center;font-size:13px;border-color:rgba(242,182,50,.7)}.teaT.far::after{content:"";position:absolute;inset:-8px}'   /* ★ 老師 12-13「茶館要顯示各互動功能物件的名稱標籤」：遠的名牌也一直顯示名稱(只是小一號)，靠近的那一個放大跳動 */
@@ -427,8 +429,9 @@ function renderRoomCode(){
  if(copy.dataset.code!==(code||'')){copy.dataset.code=code||'';copy.textContent=code?'房號 '+code+'  ⧉ 複製':''}
 }
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤</button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
+ el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤</button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');roomControlsBar();
+ try{$('teaVer').textContent='免登入試玩版 · '+(window.MZ_TEST_VER||'')}catch(e){}
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
  $('teaStars').onclick=function(){if(!tutOn&&!modalOn())window.MazeStars.open(W(),()=>A.whStore(),modal,()=>{A.closeModal();hud()})};
  stage.addEventListener('pointerdown',function(e){if(tutOn||e.target.closest?.('.teaAB'))return;var t=e.target.closest&&e.target.closest('.teaT,.teaWk');var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;if(room)[x,y]=room.invert(x,y);
@@ -442,7 +445,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
   if(A.resting||!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
   keys={};tgt=pend=null;
   if(NET)A.pickTea(NET.hero,NET.pickHero);
-  else A.pickTea(chars[0]?.k||A.leader,null,function(){
+  else (A.teaForm?function(cb){A.teaForm(cb)}:function(cb){A.pickTea(chars[0]?.k||A.leader,null,cb)})(function(){
    teaPicked=true;var c=chars[0];if(c){c.k=A.leader;c.el.style.backgroundImage='url('+A.img(c.k,'walk')+')';sitOk(c.k)}
    teamDraw();hud()
   });
@@ -584,7 +587,7 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
  if(!bgOk){CFG.block.forEach(function(b,i){if(i<3)h+='<div class="teaPh" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%">茶桌</div>'});
    CFG.spots.forEach(function(s){h+='<div class="teaPh" style="left:'+(s.x-5)+'%;top:'+(s.y-9)+'%;width:10%;height:7%">'+s.ic+' '+s.n+'</div>'})}
  CFG.water.forEach(function(b){h+='<div class="teaW" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+(b[2]-b[0])+'%;height:'+(b[3]-b[1])+'%"></div>'});
- h+='<img class="teaWk" data-id="library" alt="百科全書" draggable="false" src="../muzha-test/img/tea_shelf.webp" style="left:72.3%;top:32.5%;width:7%;z-index:320">';   /* ★ T1218m 老師 12-18：百科全書書架改到英雄照片牆和出菜窗台之間靠牆 */
+ h+='<img class="teaWk" data-id="library" alt="百科全書" draggable="false" src="../muzha-test/img/tea_shelf.webp" style="left:72.3%;top:37%;width:7%;z-index:370">';   /* ★ T1218m 老師 12-18：百科全書書架改到英雄照片牆和出菜窗台之間靠牆 */
  h+='<img class="teaWk" data-id="forge" alt="工作桌" draggable="false" src="../muzha-test/img/tea_bench_T1215l.webp" style="left:20.9%;top:60.6%;z-index:606">';
  h+='<div class="teaN" id="teaNpc" style="left:'+CFG.npc.x+'%;top:'+CFG.npc.y+'%;background-image:url(img/o_farmer.webp);z-index:'+Math.round(CFG.npc.y*10)+'"></div>';
  allSpots(1).forEach(function(s){h+='<button class="teaT far" data-id="'+s.id+'" style="left:'+(s.lx||s.x)+'%;top:'+(s.ly||(s.y-3))+'%;z-index:8000'+(s.chair?';display:none':'')+'">'+s.ic+' <span>'+s.n+'</span></button>'});
@@ -592,7 +595,11 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
  tm.forEach(function(k,i){var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(k,'walk')+')';L.appendChild(sh);L.appendChild(c);sitOk(k);chars.push({k:k,el:c,sh:sh,x:P.x,y:P.y+i*.1,dir:0,face:1})});
  animals=[CFG.zoo[Math.floor(Math.random()*CFG.zoo.length)]].map(function(z){var a=document.createElement('div');a.className='teaA';a.style.backgroundImage='url('+(z[0].indexOf('/')>=0?z[0]:'../minigame/img/'+z[0]+'.webp')+')';var o=z[3]||{},U=function(n){return n.indexOf('/')>=0?n:'../minigame/img/'+n+'.webp'};if(o.sh)a.style.backgroundSize='400% 300%';if(o.wk){new Image().src=U(o.wk)}L.appendChild(a);return {el:a,x:z[1],y:z[2],hx:z[1],hy:z[2],tx:z[1],ty:z[2],w:Math.random()*3,f:1,o:o,u0:U(z[0]),u1:o.wk?U(o.wk):'',row:0,cur:0}});
  var np=$('teaNpc');if(np)np.style.transform='scale('+((stage._k||1)*(CFG.npc.s||1))+')';$('teaFx').className=weather==='rain'?'rain':weather==='fog'?'fog':'';hud()}
-function hud(){var w=W();$('teaKc').textContent='📘 知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
+/* ★ T1218o 老師 12-18「做完的菜要出現在出菜窗台上方發光懸浮等玩家去食用」：窗台上有料理(w.meal)就浮一盤發光的菜，點它會走去窗台開吃；吃掉就消失 */
+function mealFloat(){var L=$('teaL');if(!L)return;var d=$('teaDish'),w=W(),m=w&&w.meal;if(!m){if(d)d.remove();return}
+ var r=RCP.filter(function(x){return x.id===m.id})[0];if(!d){d=document.createElement('div');d.id='teaDish';d.className='teaDish teaWk';d.dataset.id='meal';d.style.left='62.6%';d.style.top='27.5%';d.style.zIndex='7900';L.appendChild(d)}
+ if(d.dataset.k!==m.id+m.q){d.dataset.k=m.id+m.q;d.innerHTML=dishArt(r,64);d.title=m.n+'（點我去吃）'}}
+function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').textContent='📘 知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板移動・點名稱互動':'WASD／方向鍵走路・F 互動・P 換角・空白鍵跳躍'}
@@ -1168,7 +1175,7 @@ function fieldBook(){
  #fieldBook h3{margin:0;font-size:24px;color:#245748;border-bottom:2px dashed #8d6a4355;padding-bottom:4px}
  #fieldBook p{margin:0;font-size:22px}#fieldBook small{font-size:17px;color:#74533b}
  #fieldBook .specimen{display:flex;align-items:center;height:267px;justify-content:space-around}
- #fieldBook .wild{height:202px;width:202px;filter:drop-shadow(1px 6px 3px #66351044);background:0 0/400% 400% no-repeat}
+ #fieldBook .wild{height:202px;width:202px;filter:drop-shadow(1px 6px 3px #66351044);image-rendering:pixelated}
  #fieldBook footer{margin-top:auto;padding-left:35px}
  #fieldBook .label{text-align:center;font-size:20px;color:#844429;font-weight:bold}
  #fieldBook .caption{font-size:22px;align-self:center;width:90%;padding:12px 14px;background:#fff6da88;transform:rotate(-1deg);border-left:3px solid #b5804b}
@@ -1207,8 +1214,31 @@ function fieldBook(){
   const grade=['hp','atk','sp','spd'].map(f=>Math.min(5,1+Math.floor(5*all.filter(id=>MD[id][f]<d[f]).length/all.length)))
   const poly=v=>[0,1,2,3].map(j=>[135+[0,1,0,-1][j]*15*v[j],123+[-1,0,1,0][j]*15*v[j]].join(',')).join(' ')
   const graph='<svg width="270" height="259" viewBox="0 0 270 259" role="img" aria-label="四維評級">'+[1,2,3,4,5].map(n=>'<polygon points="'+poly([n,n,n,n])+'" stroke="#a78857" stroke-width="1.3" fill="none"/>').join('')+'<path d="M60 123H210M135 48V198" stroke="#936946" stroke-dasharray="4 4"/><polygon points="'+poly(grade)+'" fill="#39947755" stroke="#215845" stroke-width="3"/>'+['體質','力量','智慧','敏捷'].map((n,j)=>'<text x="'+[135,235,135,35][j]+'" y="'+[36,129,222,129][j]+'" text-anchor="middle" font-size="18" fill="#49331e">'+n+' <tspan fill="#a34421" font-weight="bold">'+' DCBAS'[grade[j]]+'</tspan></text>').join('')+'</svg>'
-  const src=d.art||'img/m_'+k+'_sp.webp'
-  root.innerHTML='<style>'+css+'</style><article>'+bookmarks()+'<section><header>幻境觀察筆記　Nº '+String(all.indexOf(k)+1).padStart(2,'0')+'</header><h2>'+d.n+'</h2><div class="label">'+race(k)+'　·　'+(tier|| (canElite(k)?'小怪／菁英':rank(k)))+'　·　'+({m:'近戰',c:'中程',r:'遠程'})[d.cls]+('　'+(MEL[k]||d.label||''))+'</div><div class="specimen"><div class="wild" style="background-image:url('+src+');'+(d.art?'background-size:contain;background-position:center;':'')+'"></div>'+graph+'</div><div class="caption">'+note[0]+'</div><footer><button id="wildPrev" aria-label="上一頁">◀</button><select id="wildIndex" aria-label="選擇魔物">'+ids.map((id,j)=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+MD[id].n+'</option>').join('')+'</select><button id="wildNext" aria-label="下一頁">▶</button></footer></section><section><header><button id="swapDex">英雄圖鑑</button><button id="wildClose" class="stamp">收起筆記 ×</button></header><h3>招式與應對</h3>'+ (d.sk.length?d.sk:[{n:'生長'}]).map((s,j)=>'<p><strong>'+s.n+'</strong>　'+(note[j+1]||s.desc||'留意預警範圍。')+'</p>').join('')+'<h3>出沒區域</h3><p>'+where+'</p><h3>掉落與獎勵</h3><p class="loot">'+loot+(foodDrops?' 可取得食材：'+foodDrops+'。':'')+'</p>'+material+'</section></article>'
+  const {MSPF_D,MSPF,monsterPixels,mspOf}=A.fieldData
+  root.innerHTML='<style>'+css+'</style><article>'+bookmarks()+'<section><header>幻境觀察筆記　Nº '+String(all.indexOf(k)+1).padStart(2,'0')+'</header><h2>'+d.n+'</h2><div class="label">'+race(k)+'　·　'+(tier|| (canElite(k)?'小怪／菁英':rank(k)))+'　·　'+({m:'近戰',c:'中程',r:'遠程'})[d.cls]+('　'+(MEL[k]||d.label||''))+'</div><div class="specimen"><canvas class="wild" width="96" height="96" aria-label="'+d.n+'"></canvas>'+graph+'</div><div class="caption">'+note[0]+'</div><footer><button id="wildPrev" aria-label="上一頁">◀</button><select id="wildIndex" aria-label="選擇魔物">'+ids.map((id,j)=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+MD[id].n+'</option>').join('')+'</select><button id="wildNext" aria-label="下一頁">▶</button></footer></section><section><header><button id="swapDex">英雄圖鑑</button><button id="wildClose" class="stamp">收起筆記 ×</button></header><h3>招式與應對</h3>'+ (d.sk.length?d.sk:[{n:'生長'}]).map((s,j)=>'<p><strong>'+s.n+'</strong>　'+(note[j+1]||s.desc||'留意預警範圍。')+'</p>').join('')+'<h3>出沒區域</h3><p>'+where+'</p><h3>掉落與獎勵</h3><p class="loot">'+loot+(foodDrops?' 可取得食材：'+foodDrops+'。':'')+'</p>'+material+'</section></article>'
+  const canvas=root.querySelector('.wild'),g=canvas.getContext('2d')
+  const motion={...MSPF_D,...MSPF[k]},frames=[...motion.walk,...motion.walk,...motion.atk]
+  const sheet=!d.art,im=(sheet&&mspOf(k))||new Image()
+  function play(){
+   let tick=0
+   function draw(){
+    if(!canvas.isConnected||!root.open)return
+    const f=sheet?frames[tick%frames.length]:-1
+    const ratio=sheet||d.portrait?1:im.naturalWidth/im.naturalHeight
+    const w=92*Math.min(1,ratio),h=92/Math.max(1,ratio)
+    const y=(96-h)/2+(sheet?0:Math.round(2*Math.sin(tick*.625)))
+    g.clearRect(0,0,96,96)
+    g.save()
+    if(d.portrait){g.beginPath();g.arc(48,y+46,46,0,7);g.clip()}
+    g.drawImage(monsterPixels(im,f),(96-w)/2,y,w,h)
+    g.restore()
+    tick++
+    setTimeout(draw,125)
+   }
+   requestAnimationFrame(draw)
+  }
+  if(im.naturalWidth)play()
+  else {im.onload=play;im.src=d.art||'img/m_'+k+'_sp.webp'}
   $('wildRace').onchange=e=>filter(e.target.value,tier)
   root.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>filter(tribe,b.dataset.rank))
   $('wildIndex').onchange=e=>turn(+e.target.value)
@@ -1396,7 +1426,7 @@ function cookDone(r,hits){
  w.meal={id:r.id,n:QN[ql]+'的'+r.n,q:ql,bl:r.bl}
  w.st=w.st||{};w.st.cook=(w.st.cook|0)+1
  if(sweet)w.st.cookP=(w.st.cookP|0)+1
- save();A.sfx(sweet?'sfx-level-up':'sfx-reward-use',.6)
+ save();A.sfx(sweet?'sfx-level-up':'sfx-reward-use',.6);try{mealFloat()}catch(e){}
  modal('<h2>'+dishArt(r,36)+' '+w.meal.n+'！</h2><p>命中 '+hits+' / 3　'+(sweet?'✨ 祝福效果多 50%！':'下次再挑戰優質料理！')+'</p><p>祝福：<b>'+A.esc(blTxt(r,ql))+'</b></p><p>料理放到<b>出菜窗台</b>了，走過去讓全隊開動吧！</p><div class="row"><button class="mb pri" id="teaX">好</button></div>')
  closeBtn('teaX')
 }
@@ -1525,6 +1555,7 @@ var MAIL_SYS=[
  ['hello','茶老伯','🍵','歡迎來到冒險者茶館','小英雄，歡迎光臨！\n這裡可以整理倉庫、煮料理、看冒險日誌。信箱會收到給你的信，有附東西的記得按「領取」。\n這兩瓶藥水送你，出發前可以在倉庫勾選帶去探險。',{small:2},0,function(){return true}],
  ['run1','領角鴞商人','🦉','第一次探險辛苦了','咕咕～聽說你剛從秘林回來。\n不管有沒有打贏，願意再試一次的人最厲害。\n這張答題提示卡給你，下次遇到難題可以用。',{hint:1},0,function(s){return (s.runs|0)>=1}],
  ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些知識幣拿去買喜歡的東西吧。',null,30,function(s){return (s.clears|0)>=1}],
+ ['upd1218','小英雄GM老師','📮','幻境迷宮更新通知（12 月 18 日）','小英雄，幻境迷宮這幾天更新了這些：\n🎁 寶箱：每個寶箱都會帶出主遊戲資源。知識幣、英雄豪華典藏經驗之書一定有；技能升級書、研磨劑或洗鍊劑各一半機會；極限膠囊 10%。金寶箱抽到的再 +1、彩虹寶箱再 +1～2，每一場每一種最多多拿 3 個（試玩版不會發到主遊戲帳號）。\n👥 預設隊伍改成劍士、木靈使、火法師、神射手；換過的隊伍下次打開也會記住。技能經驗照這場用了幾次來算。\n🙋 從主遊戲進來，不會每次都問暱稱了。\n🍵 茶館：百科全書書架搬到英雄照片牆和出菜窗台中間，書架頁左上角有「返回」；茶館裡的視窗都能按 Esc 關閉；白天晚上都有會動的背景；右下角看得到版本號；做好的料理會在出菜窗台上方發光飄著，點它就能走過去開動；在茶館按 P 可以直接換四位隊員。\n🆕 有新版本時畫面上方會出現通知，按「立即更新」會先幫你存檔，更新完回到原來的地方（戰鬥中要先打完）。\n🌱 選種子時，下面直接看得到會遇到哪些魔物和等級。\n🧑‍🌾 茶農阿伯變得和大家一樣是像素小人，也長高了一點。\n📋 隊伍詳情（P）重新排好：隊友頭像在標題那一排，天賦在爆發下面，狀態在頭像旁邊，裝備說明按「？」看。\n🐉 陰陽師召喚的朱雀、青龍、玄武、白虎會出現在身邊幫忙。\n🐾 動物學家的小動物夥伴直接上場，最多 3 隻一起打。\n🔉 「知識就是力量」的音效變小聲一點。\n⚡ 隊伍詳情（P）有「一鍵自動裝備」，會幫全隊換上包包裡更好的裝備。\n📜 委託做完了卻忘記回去回報，結算時的安慰獎提高到全額報酬的一半。\n💥 蓄力攻擊放出去的聲音換新了：近戰是風壓斬、中程是重魔法彈、遠程是光束。\n⚔ 普攻預設會自動連續攻擊範圍內的敵人（近戰要走到旁邊才會打）；不想要可以到「設定→戰鬥→自動連續普攻」關掉。\n🗺 地圖的 3D 視角先暫停，大家都用 2D。\n防禦耗耐力、高低差攻擊、詠唱經驗、寶箱提示，新手教學關裡有教，可以回去複習喔！',null,0,function(){return true}],
  ['run5','貓空纜車站長','🚡','常客小禮物','你已經出發探險 5 次了，纜車站的大家都認得你囉。\n送你一瓶能量藥水，繼續加油！',{energy:1},0,function(s){return (s.runs|0)>=5}]];
 function mailName(k){var o={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'};return o[k]||k}
 /* 該寄的信寄出去(每封一次)。回傳這次新寄了幾封 */
@@ -1700,7 +1731,7 @@ function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style
 /* ---------- 對外 ---------- */
 window.__mzTeaCfgSpot=function(id){return spotById(id)};
 window.__mzTea={
- hide:teaHide,isLinked:()=>!!NET,tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
+ hide:teaHide,_W:function(){return W()},_meal:function(){mealFloat()},isLinked:()=>!!NET,tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
  emoteCenter:function(){var c=open&&chars[0];if(!c||!c.el)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.55}},
  headPos:function(who){if(!open)return null;var c=chars[0];if(who!=null&&who!=='me'){c=PEER[String(who).replace(/^s/,'')];if(!c||!c.el)return null}if(!c)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
