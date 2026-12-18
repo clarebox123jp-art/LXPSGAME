@@ -2235,9 +2235,10 @@ function hpD(v){return Math.max(0,Math.ceil((v||0)/HPK-1e-9))}function hpN(v){re
    存檔只存四個數字＋重置次數 r(LVX.pts[英雄名]={vit,str,wis,agi,r})，不存圖。迷宮還沒開放，舊的 hp/atk/sp/spd 點數直接不讀(老師：沒有舊存檔問題)。 */
 /* ★ T1218w 老師 12-18：單一素質上限 50→99；附加效果每點減半，所以 99 點的最大效果＝舊的 50 點(一律有上限)。主要數值不變：力量 1＝攻擊 1、智慧 1＝特技 1、敏捷 1＝速度 1；體魄 1＝HP +1 再 +1%(原 2%)。 */
 /* ★ T1218w 老師 12-18「調整投資屬性獲得上限：每10秒回血10%、暴擊格擋閃避各20%」：點滿 99 點時 體魄每 10 秒回血 10%、力量暴擊 +20%、力量格擋 +20%、敏捷閃避 +20%(閃避總上限 40%、格擋總上限 50% 不變) */
+/* ★ T1218w 老師 12-18「自然回血都改成5秒回一次總量不變」：體魄回血改每 5 秒跳一次、每次減半(點滿 99＝每 5 秒 5%＝每 10 秒 10%)。茶香回復本來就 5 秒；裝備回血是每幀連續回，總量不變。 */
 const AT_K=['vit','str','wis','agi'],AT_CAP=99,AT_N={vit:'🛡 體魄',str:'💪 力量',wis:'📘 智慧',agi:'🪶 敏捷'},
  AT_D={vit:'血量・回血・防禦（每點減傷 0.5%）<br>暴擊抵抗・抗擊退・抗身體異常',str:'攻擊・物理傷害・擊退<br>暴擊・格擋',wis:'特技・法術威力<br>回能量・抗精神異常<br>法術範圍・抗打斷',agi:'速度・攻速・詠唱・命中・迴避<br>跳更高・翻滾更遠・耐力回更快'},
- AT={hpPct:.01,regen:.1/AT_CAP,regenT:10,kbRes:.005,res:.005,dmg:.0025,kb:.005,en:.005,jump:.005,roll0:.3,sta:.005,crit:.2/AT_CAP,blk:.2/AT_CAP,dodge:.2/AT_CAP,chant:.005,area:.005,aiDg:.005},AT_BODY=['poison','stun','para','freeze','sleep'],AT_MIND=['blind','confuse','magic','reverse'];
+ AT={hpPct:.01,regen:.05/AT_CAP,regenT:5,kbRes:.005,res:.005,dmg:.0025,kb:.005,en:.005,jump:.005,roll0:.3,sta:.005,crit:.2/AT_CAP,blk:.2/AT_CAP,dodge:.2/AT_CAP,chant:.005,area:.005,aiDg:.005},AT_BODY=['poison','stun','para','freeze','sleep'],AT_MIND=['blind','confuse','magic','reverse'];
 function lvHp(L){return 1}
 /* ★ 老師 12-12：翻滾基礎距離縮成原本的 30%，敏捷 50 點回到 100%(線性)；翻滾時間/無敵時間/耐力消耗不變，只是滾得比較近。緊急關閉 window._mzRollOff=1 */
 function rollK(h){if(window._mzRollOff)return 1;return AT.roll0+(1-AT.roll0)*atV(h,'agi')/AT_CAP}
