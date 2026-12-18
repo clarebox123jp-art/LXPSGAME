@@ -3078,16 +3078,16 @@ function drawAllyLine(){
  ctx.globalAlpha=Math.min(1,t/.12,(2.25-t)/.25)
  ctx.font='bold 14px '+FNT;ctx.textBaseline='middle';ctx.textAlign='center'
  const w=ctx.measureText(b.text).width+18
- ctx.fillStyle='#f2fff9';ctx.strokeStyle='#195d56';ctx.lineWidth=2
+ ctx.fillStyle='#c9f2c4';ctx.strokeStyle='#2e7d3a';ctx.lineWidth=2   /* ★ T1218ah 老師 12-19：隊友台詞填滿淡綠底，跟知識戰答案卡(白底)區分 */
  ctx.beginPath();ctx.roundRect(x-w/2,y-12,w,24,10);ctx.fill();ctx.stroke()
  ctx.beginPath();ctx.moveTo(x-6,y+11);ctx.lineTo(x,y+19);ctx.lineTo(x+6,y+11);ctx.fill();ctx.stroke()
- ctx.fillStyle='#12433e';ctx.fillText(b.text,x,y+1);ctx.restore()
+ ctx.fillStyle='#143d1b';ctx.fillText(b.text,x,y+1);ctx.restore()
 }
 function sayDraw(){if(!SAY.l.length)return;SAY.l=SAY.l.filter(b=>time<b.t1&&(b.fix||(b.e.hp>0&&!b.e.hidden)));if(!SAY.l.length)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px '+FNT;
  for(const b of SAY.l){if(!b.fix&&b.e.kbT)continue;   /* 頭上有知識戰字卡的小怪不畫對話泡泡，免得蓋住字卡 */const x=b.fix?b.fix.x:b.e.x,y0=(b.fix?b.fix.y:b.e.y-(b.e.gh||0)*12-(b.e.jz||0)-(b.e.d.h||60)*(b.e.el?1.2:1)*(b.e.scl||1))-30,a=Math.min(1,(time-b.t0)/.12,(b.t1-time)/.25),k=.8+.2*Math.min(1,(time-b.t0)/.12);if(a<=0)continue;
-  const w=Math.ceil(ctx.measureText(b.s).width)+18,h=24,y=y0-(1-k)*8;ctx.globalAlpha=a;ctx.fillStyle=b.boss?'#fff4d6':'#ffffff';ctx.strokeStyle=b.boss?'#b0661a':'#3a3f55';ctx.lineWidth=2;
+  const w=Math.ceil(ctx.measureText(b.s).width)+18,h=24,y=y0-(1-k)*8;ctx.globalAlpha=a;ctx.fillStyle=b.boss?'#ffc4d4':'#ffd6e2';ctx.strokeStyle=b.boss?'#a3284f':'#c0446c';   /* ★ T1218ah 老師 12-19：魔物台詞填滿粉紅底(BOSS 深一點)，跟知識戰答案卡區分 */ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,10);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-5,y+h/2-1);ctx.lineTo(x,y+h/2+7);ctx.lineTo(x+5,y+h/2-1);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x-5,y+h/2);ctx.lineTo(x,y+h/2+7);ctx.lineTo(x+5,y+h/2);ctx.stroke();
-  ctx.fillStyle=b.boss?'#6a3a08':'#23263a';ctx.fillText(b.s,x,y+1)}
+  ctx.fillStyle='#5a1230';ctx.fillText(b.s,x,y+1)}
  ctx.restore()}
 /* ★ 12-14 老師：「迷宮中獲得免疫異常狀態時，只要顯示一次就好。現在是整排洗畫面。檢查有無其他會洗畫面的戰鬥文字訊息也這樣處理。
    迷宮設定新增戰鬥文字訊息開關、傷害值開關、治療值開關。預設關閉戰鬥文字訊息。」
@@ -4915,14 +4915,14 @@ Object.assign(HD,{
  samurai:{n:'武士',cls:'m',hp:84,atk:16,sp:11,spd:8,melee:1,s1:{n:'迴避反擊',c:0,p:1,d:'（被動）上場時被打到 25% 機率閃開並用攻擊 150% 反擊'},s2:{n:'崛起鬥志',c:0,p:1,d:'（被動）第一次快倒下時留 30% 血站起來，攻擊與特技 +5（每局 1 次）'},bu:{n:'神鬼盡滅',d:'攻擊 950% 必中一刀，打倒後多出的傷害轉移到最近的敵人'},tal:'追擊：在後排時，上場隊友普攻 30% 機率一起追砍攻擊 100%'}
 });
 /* 小工具：式神、雷鏈彈跳 */
-function b3Shiki(k,sec){S0[k]=time+sec;addTxt(S0.x,S0.y-124,{suzaku:'朱雀降臨',seiryu:'青龍降臨',genbu:'玄武降臨',byakko:'白虎降臨'}[k],'#ffcf6a')}
+function b3Shiki(k,sec){S0[k]=time+sec;S0[k+'O']=S0.ai;   /* ★ T1218ah 式神屬於施放的陰陽師，只跟著他 */addTxt(S0.x,S0.y-124,{suzaku:'朱雀降臨',seiryu:'青龍降臨',genbu:'玄武降臨',byakko:'白虎降臨'}[k],'#ffcf6a')}
 function b3ShikiOn(k){return S0[k]&&time<S0[k]}
 /* ★ T1218o 老師 12-18「陰陽師召喚要出現召喚物(跟史萊姆人一樣)」：朱雀／青龍／玄武／白虎在效果期間現身，飄在隊伍身邊跟著走，頭上有剩餘時間圈；
    觸發效果時(朱雀回血、式神替身)式神會閃一下。圖：Codex 交 img/summons/sum_<id>_field.webp 後自動換上，還沒交之前用色光＋符號頂著。只畫畫面，不存檔。 */
 const SHIKI={suzaku:['🐦','#ff7a3c',-1,-.6],seiryu:['🐉','#3fc4b0',1,-.6],genbu:['🐢','#5a8cff',-1,.5],byakko:['🐯','#f2f2f2',1,.5]},SHP={}
 function shikiFlash(k){const p=SHP[k];if(p){p.fl=time+.35;fx({k:'poof',x:p.x,y:p.y-26,c:SHIKI[k][1]})}}
 const SHI={};function shikiImg(k){if(!(k in SHI)){const im=SHI[k]=new Image();im.onerror=()=>{SHI[k]=null};im.src='../img/summons/sum_'+({suzaku:'zhuque',seiryu:'qinglong',genbu:'xuanwu',byakko:'baihu'}[k]||k)+'_field.webp?v=1218'}   /* ★ T1218ah 老師 12-19「召喚的寵物圖片沒有正確套用」：圖在網站根目錄 img/summons，檔名是 zhuque/qinglong/xuanwu/baihu/dog/lion；舊路徑與名字都對不上 ⇒ 一直顯示表情符號 */const im=SHI[k];return im&&im.complete&&im.naturalWidth?im:null}
-function shikiDraw(){if(!S0)return;for(const k in SHIKI){if(!b3ShikiOn(k)){delete SHP[k];continue}const [ic,c,ox,oy]=SHIKI[k],tx=S0.x+ox*52,ty=S0.y+oy*34;let p=SHP[k];if(!p){p=SHP[k]={x:tx,y:ty,born:time};fx({k:'poof',x:tx,y:ty-26,c})}
+function shikiDraw(){if(!S0)return;for(const k in SHIKI){if(!b3ShikiOn(k)){delete SHP[k];continue}const [ic,c,ox,oy]=SHIKI[k],ow=ownPos(S0[k+'O']!=null?S0[k+'O']:S0.ai),tx=ow.x+ox*52,ty=ow.y+oy*34;let p=SHP[k];if(!p){p=SHP[k]={x:tx,y:ty,born:time};fx({k:'poof',x:tx,y:ty-26,c})}
   p.x+=(tx-p.x)*.12;p.y+=(ty-p.y)*.12;const fl=Math.sin(time*3+ox*2)*4,left=Math.max(0,S0[k]-time),tot=Math.max(left,p.tot||left);p.tot=tot;
   anchor3(p.x,p.y,()=>{shadow(p.x,p.y,10);ctx.save();const y=p.y-30+fl,pop=Math.min(1,(time-p.born)*4),hot=p.fl&&time<p.fl;ctx.globalAlpha=pop*(left<2?.5+.5*Math.sin(time*16):1);
    const g=ctx.createRadialGradient(p.x,y,2,p.x,y,hot?30:22);g.addColorStop(0,c+'cc');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,y,hot?30:22,0,7);ctx.fill();
@@ -5112,7 +5112,7 @@ function b5In(h,a,o,src){if(o.dot)return a;
  if(S0.bloodRain&&time<S0.bloodRain)a*=.85;
  if(h.k==='steam')b5Gauge(h,10);
  if(h.k==='slimeman'&&src&&src.hp>0&&src.st&&Math.random()<.2){addSt(src,'slow',1);addTxt(S0.x,S0.y-100,'黏住了！','#7ee06a')}
- const sl=(S0.slimes||[]).find(s=>s.hp>0);if(sl&&a>0){sl.hp-=a;addTxt(sl.x,sl.y-40,'分身擋下','#7ee06a');fx({k:'poof',x:sl.x,y:sl.y-16,c:'#7ee06a'});return 0}
+ const sl=h.k==='slimeman'&&(S0.slimes||[]).find(s=>s.hp>0);if(sl&&a>0){   /* ★ T1218ah 分身只替史萊姆人本人擋 */sl.hp-=a;addTxt(sl.x,sl.y-40,'分身擋下','#7ee06a');fx({k:'poof',x:sl.x,y:sl.y-16,c:'#7ee06a'});return 0}
  return a}
 /* 每 10 秒：血雨回血 */
 function b5Tal(){}   /* ★ T1218ab 血雨回血搬到 talHealTick(每 2 秒) */
@@ -5120,7 +5120,7 @@ function b5Tal(){}   /* ★ T1218ab 血雨回血搬到 talHealTick(每 2 秒) */
 function b5Tick(dt){const L=S0.slimes;if(!L||!L.length)return;for(let i=L.length-1;i>=0;i--){const s=L[i];s.t-=dt;
   if(s.hp<=0){L.splice(i,1);fx({k:'poof',x:s.x,y:s.y-16,c:'#7ee06a'});if(!s.small&&!S0.slimeSplit){S0.slimeSplit=1;const x0=s.x,y0=s.y;b5Slime(2,.2,R,1);L.slice(-2).forEach((q,j)=>{q.x=x0+(j?20:-20);q.y=y0});addTxt(x0,y0-50,'啵！分裂成小史萊姆','#7ee06a')}continue}
   if(s.t<=0){L.splice(i,1);fx({k:'poof',x:s.x,y:s.y-16,c:'#7ee06a'});continue}
-  const k=L.indexOf(s),tx=S0.x-S0.face*(36+k*18),ty=S0.y+12+(k%2?14:-6),d=dist(s.x,s.y,tx,ty);if(d>16){const sp=Math.min(d,260*dt);s.x+=(tx-s.x)/d*sp;s.y+=(ty-s.y)/d*sp}if(d>500){s.x=tx;s.y=ty}
+  const k=L.indexOf(s),oi=S0.team.findIndex(t=>t.k==='slimeman'),ow=ownPos(oi<0?S0.ai:oi),tx=ow.x-ow.f*(36+k*18),ty=ow.y+12+(k%2?14:-6)   /* ★ T1218ah 分身跟著史萊姆人本人，不跟切換後的英雄 */,d=dist(s.x,s.y,tx,ty);if(d>16){const sp=Math.min(d,260*dt);s.x+=(tx-s.x)/d*sp;s.y+=(ty-s.y)/d*sp}if(d>500){s.x=tx;s.y=ty}
   s.cd-=dt;if(s.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(s.x,s.y,e.x,e.y)<300).sort((a,b)=>dist(s.x,s.y,a.x,a.y)-dist(s.x,s.y,b.x,b.y))[0];
    if(e){s.cd=1.2;fx({k:'poof',x:e.x,y:e.y-26,c:'#7ee06a'});dmgEnemy(e,s.atk*SKM*.5,{pet:1,any:1})}else s.cd=.3}}}
 /* 畫：分身、釘痕、血雨 */
@@ -6220,11 +6220,18 @@ function giveShield(t,v,scaled){if(!scaled)v*=mzCastPower();castTarget(t,true);c
 function randQI(){const ks=['hp','en','sh','sta','sta','stah'];return ks[Math.floor(Math.random()*ks.length)]}
 function reviveOrGuard(rv){if(rv){toast('救回 '+rv+' 位隊友！');return}if(S0.guardUsed)return;S0.guardUsed=1;hero().st.guard={t:10};addTxt(S0.x,S0.y-100,'沒人倒下：保命 10 秒','#ffd54a')}
 function twinDark(h){return h.hp/h.mh<.25}
-function summonPet(sec,mul){const z=S0.team.some(t=>t.k==='zoo'&&t.alive)?2:1;const P=S0.pets||(S0.pets=[]);if(P.length>=3)P.sort((a,b)=>a.t-b.t).shift();P.push({x:S0.x-30,y:S0.y+10,t:sec,max:sec,cd:.5,mul:(mul||1)*z});addTxt(S0.x,S0.y-110,'跟班出動！','#c8a060')}   /* T1218o：改成加一隻(最多 3 隻)，不再把場上的換掉 */
+/* ★ T1218ah 老師 12-19「召喚物屬於該英雄、只跟著他們」：ownPos(i)＝第 i 位隊友現在的位置(出戰中用 S0，其他用 ps) */
+function ownPos(i){const t=S0.team[i];if(t&&i!==S0.ai&&t.ps)return {x:t.ps.x,y:t.ps.y,f:t.ps.face||1};return {x:S0.x,y:S0.y,f:S0.face}}
+/* ★ T1218ah 老師 12-19「動物學家召喚寵物是召喚給隊友，優先給 HP 最少的隊友，場上最多一人一隻(4 隻)」：每隻小動物有主人 o，只跟著主人；都有了就換新給 HP 最少那位 */
+function petGive(sec,mul,txt){const z=S0.team.some(t=>t.k==='zoo'&&t.alive)?2:1,P=S0.pets||(S0.pets=[]);for(let i=P.length-1;i>=0;i--){const t=S0.team[P[i].o];if(!t||!t.alive)P.splice(i,1)}
+ const al=S0.team.map((t,i)=>i).filter(i=>S0.team[i].alive&&!S0.team[i].port&&!S0.team[i].inTea).sort((a,b)=>S0.team[a].hp/S0.team[a].mh-S0.team[b].hp/S0.team[b].mh);if(!al.length)return;
+ let o=al.find(i=>!P.some(p=>p.o===i));if(o==null){o=al[0];const j=P.findIndex(p=>p.o===o);if(j>=0)P.splice(j,1)}const q=ownPos(o),a=Math.random()*6.28;
+ P.push({o,x:q.x+Math.cos(a)*40,y:q.y+Math.sin(a)*24,t:sec,max:sec,cd:.5,mul:(mul||1)*z});fx({k:'poof',x:q.x,y:q.y-20,c:'#c8a060'});addTxt(q.x,q.y-110,txt+'→'+S0.team[o].d.n,'#c8a060')}
+function summonPet(sec,mul){petGive(sec,mul,'跟班出動！')}   /* T1218o：改成加一隻(最多 3 隻)，不再把場上的換掉 */
 /* ★ T1218o 老師 12-18「動物學家的小動物夥伴直接上場不要變成道具」：技能直接多放一隻上場(最多 3 隻同時在場，滿了換掉最舊的)；道具版小動物夥伴照舊可用 */
-function addPet(sec,mul){const z=S0.team.some(t=>t.k==='zoo'&&t.alive)?2:1,P=S0.pets||(S0.pets=[]);if(P.length>=3)P.sort((a,b)=>a.t-b.t).shift();const a=Math.random()*6.28;P.push({x:S0.x+Math.cos(a)*40,y:S0.y+Math.sin(a)*24,t:sec,max:sec,cd:.5,mul:(mul||1)*z,slot:P.length});fx({k:'poof',x:S0.x,y:S0.y-20,c:'#c8a060'});addTxt(S0.x,S0.y-110,'小動物夥伴上場！','#c8a060')}
-function tickPets(dt){for(let i=S0.pets.length-1;i>=0;i--){const p=S0.pets[i];p.t-=dt;if(p.t<=0){S0.pets.splice(i,1);continue}
-  const sl=S0.pets.indexOf(p),tx=S0.x-S0.face*(40+sl*26),ty=S0.y+14+(sl%2?-18:0)+(sl>1?18:0),d=dist(p.x,p.y,tx,ty);if(d>20){const sp=Math.min(d,300*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp}if(d>500){p.x=tx;p.y=ty}
+function addPet(sec,mul){petGive(sec,mul,'小動物夥伴上場！')}
+function tickPets(dt){for(let i=S0.pets.length-1;i>=0;i--){const p=S0.pets[i];p.t-=dt;const ow=p.o!=null?S0.team[p.o]:null;if(p.t<=0||(ow&&!ow.alive)){S0.pets.splice(i,1);continue}
+  const q=p.o!=null?ownPos(p.o):{x:S0.x,y:S0.y,f:S0.face},tx=q.x-q.f*34,ty=q.y+14,d=dist(p.x,p.y,tx,ty);if(d>20){const sp=Math.min(d,300*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp}if(d>500){p.x=tx;p.y=ty}
   p.cd-=dt;if(p.cd<=0){const e=S0.ens.filter(e=>e.hp>0&&!e.hidden&&dist(p.x,p.y,e.x,e.y)<320).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0];if(e){p.cd=1;fx({k:'slash',x:e.x,y:e.y-26,a:Math.atan2(e.y-p.y,e.x-p.x),c:'#c8a060'});dmgEnemy(e,12*p.mul*(p.dadj||1)*SKM*.4,{pet:1,any:1})}else p.cd=.3}}}
 function drawPets(){S0.pets.forEach(p=>anchor3(p.x,p.y,()=>{shadow(p.x,p.y,8);const pim=shikiImg(p.mul>=2?'lion':'dog'),bob=Math.sin(time*8)*2;if(pim){const h=30,w=pim.naturalWidth*h/pim.naturalHeight;ctx.drawImage(pim,p.x-w/2,p.y+4-h+bob,w,h)}else{ctx.font='16px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.mul>=2?'🦁':'🐕',p.x,p.y-9+bob);ctx.textBaseline='alphabetic'}   /* ★ T1218ah 小動物夥伴改用 Codex 召喚物圖(小狗/獅子)，圖沒載到才用表情符號 */ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-9,11,-Math.PI/2,-Math.PI/2+Math.PI*2*p.t/p.max);ctx.stroke()}))}
 /* ★ T1218ab 老師 12-18「持續回血/回能技能固定每2秒」＋「原本主遊戲的技能每1回合都換算成10秒的話，回血總量不變」：
@@ -8902,13 +8909,24 @@ function twFxSnd(j,end,ok){try{if(!window.TWFX||!sndOn||!OP_SFXV||!sndSlot())ret
 function twFxTag(o,e,k){const n=+String(e.ty||'').slice(2);if(o&&!o.hide&&n>=1&&n<=26){o.twj=(n-1)*2+k;o.bx=e.x;o.by=e.y;o.ba=Math.atan2(S0.y-e.y,S0.x-e.x);twFxSnd(o.twj,0,0)}return o}
 function twFxFin(o){const ok=!!(o.twj&1)&&!!(o.src&&o.src.twWeak>time);if(window.TWFX)TWFX.fin(o,ok,time);twFxSnd(o.twj,1,ok)}
 function twFxFins(){if(!window.TWFX)return;if(!twFxOn()){TWFX.clear();return}try{TWFX.fins(ctx,time,MZQ,floor3)}catch(err){TWFX.clear()}}
+/* ★ T1218ah 台灣王爆發：能量集滿、或 HP 第一次掉到 50%(必放)施放「極・破解招名」——無敵＋特寫，連續 6 波追人的招式範圍(第 6 波全場只留 2 個安全圈) */
+function twBurst(e){const N=6,gap=.85,pre=1,nm='極・'+e.d.sk[1].n,{shape,status}=e.d.tw,B=L.boss,arena={x:B.rx*CW*T,y:B.ry*CH*T,w:CW*T,h:CH*T};
+ bBurstPrep(e,nm,pre+N*gap+.8);bSay(e,'見識一下'+e.d.sk[1].n+'的真正力量！');toast('💥 '+e.d.n+' 施放爆發「'+nm+'」！看紅圈閃開，最後一波躲進安全圈！',2600);
+ for(let k=0;k<N;k++)S0.sched.push({t:pre+k*gap,f:()=>{if(e.hp<=0||!S0.bt)return;const last=k===N-1;let o;
+  if(last){const safe=[];for(let i=0;i<2;i++){const B2=S0.bt;const a=Math.random()*6.28,dd=Math.random()*Math.max(40,(B2?B2.r:300)-110);safe.push({x:(B2?B2.x:e.x)+Math.cos(a)*dd,y:(B2?B2.y:e.y)+Math.sin(a)*dd,r:80})}o={sh:'all',...arena,safe}}
+  else{const p=bTeamPos(bRandTeam());if(!p)return;const a=Math.atan2(p.y-e.y,p.x-e.x);o=shape==='線'?{sh:'r',x:e.x,y:e.y,a,len:560,w:120}:shape==='扇'?{sh:'f',x:e.x,y:e.y,r:380,a,sp:.9}:shape==='環'?{sh:'c',x:p.x,y:p.y,r:130}:{sh:'c',x:p.x,y:p.y,r:120}}
+  const dur=last?1.6:.8,t=twFxTag(tele({...o,dur,col:'r',ground:1,src:e}),e,last?1:0);
+  S0.sched.push({t:dur*(assist?1.4:1),f:()=>{if(e.hp<=0||!S0.bt)return;if(last)shake=Math.max(shake,10);
+   hitAll(t,()=>{const h=hero();hurtHero(h,e.sp*(last?1.7:1.05),{src:e});if(status!=='drain'&&status!=='heal')addSt(h,status,last?1:.6,1)});
+   if(status==='heal'||status==='drain')dmgHealE(e,e.mh*(last?.03:.008));fx({k:'ring',x:t.x||e.x,y:(t.y||e.y)-20,r:last?220:110,c:'#ff6a3c'})}})}})}
 function twAI(e,dt,d,slow){
  const arena={x:L.boss.rx*CW*T,y:L.boss.ry*CH*T,w:CW*T,h:CH*T}
  const {shape}=e.d.tw,a=Math.atan2(S0.y-e.y,S0.x-e.x)
  e.twTrial=false
+ if(bNew(e)){const u=e.ult||(e.ult=[0,0]);if(!u[0]&&e.hp<=e.mh*.5){u[0]=1;twBurst(e);return}if(e.en>=BEN_MAX){twBurst(e);return}}
  if(e.cd[1]<=0){
   sayE(e,1)
-  e.cd[1]=e.hp<e.mh*.35?10:14
+  e.cd[1]=e.hp<e.mh*.35?8:11   /* ★ T1218ah 破解招 14/10 秒 → 11/8 秒 */
   e.twTrial=true;e.twPressed=false;e.twFirst=false;e.twHits=0;e.twX=S0.x;e.twY=S0.y
   const t=assist?4:3.6
   const warning=e.d.tw.mode==='hourglass'?{sh:'c',x:e.twX,y:e.twY,r:150}:e.d.tw.mode==='flank'?{sh:'f',x:e.x,y:e.y,r:Math.hypot(arena.w,arena.h),a:S0.x>=e.x?0:Math.PI,sp:Math.PI/2}:{sh:'all',safe:[],...arena}
@@ -8924,7 +8942,7 @@ function twAI(e,dt,d,slow){
  }
  if(e.cd[0]<=0){
   sayE(e,0)
-  e.cd[0]=e.hp<e.mh*.5?4:5.5
+  e.cd[0]=e.hp<e.mh*.5?3:4   /* ★ T1218ah 範圍招 5.5/4 秒 → 4/3 秒 */
   const o=shape==='圈'?{sh:'c',x:S0.x,y:S0.y,r:108}:shape==='環'?{sh:'all',...arena,safe:[{x:e.x,y:e.y,r:115}]}:shape==='扇'?{sh:'f',x:e.x,y:e.y,r:360,a,sp:.82}:{sh:'r',x:e.x,y:e.y,a,len:530,w:108}
   windup(e,1.45,twFxTag(tele({...o,dur:1.45,col:'o',ground:1}),e,0),z=>twStrike(e,z,false))
   return
@@ -8941,7 +8959,7 @@ function twAI(e,dt,d,slow){
 /* ★ 12-18 老師：BOSS 能量 10 格(每 5 秒回 1 格)；集滿、或 HP 第一次掉到 50%(必放一次)就施放爆發＋角落特寫＋技能名稱衝擊；依情境說話。
    先做九尾空貓怪(九尾連環爪／偷吃補品／睡覺功)與絞殺巨木靈(萬根絞殺／壞樹苗長大被吸收／打掉 3 棵枯萎)。教學關不套用。 */
 const BEN_SEC=5,BEN_MAX=10;
-function bNew(e){return (e.ty==='cat'||e.ty==='tree')&&!S0.tut&&!TUTL}
+function bNew(e){return (e.ty==='cat'||e.ty==='tree'||!!(e.d&&e.d.tw))&&!S0.tut&&!TUTL}   /* ★ T1218ah 老師 12-19「燈塔王沒出甚麼招就被打死、沒看到爆發」：台灣 26 王也有 BOSS 能量與爆發 */
 function bEnTick(e,dt){if(e.en==null)e.en=0;if(e.bursting)return;e.en=Math.min(BEN_MAX,e.en+dt/BEN_SEC)}
 function bSay(e,s,dur){if(!OP_SAY||window._mzSayOff||!e||e.hp<=0)return;SAY.l=SAY.l.filter(b=>b.e!==e&&time<b.t1);SAY.l.push({e,s,t0:time,t1:time+(dur||2.4),boss:1,fix:null});e.sayT=time+5}
 function bCut(e,name){advSfx('sfx-burst',.85);advSfx('sfx-wb-boss-skill',.7,200);shake=Math.max(shake,12);hitStop=.25;
