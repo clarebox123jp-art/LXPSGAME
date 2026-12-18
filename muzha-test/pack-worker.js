@@ -1,5 +1,5 @@
 // Only serve trial media that passed the pack integrity check.
-importScripts('./pack-list.js?v=T1218o')
+importScripts('./pack-list.js?v=T1218p')
 const entries=new Map(self.MZ_PACK.map(([path,,hash])=>{
  const url=new URL('../'+path,self.location.href)
  return [decodeURIComponent(url.pathname),url.href+'?mzpack='+hash]
