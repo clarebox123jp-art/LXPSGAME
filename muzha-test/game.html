@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218bp"></script>
+<script src="../muzha-test/tea.js?v=T1218bq"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bh"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bh"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bp';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bq';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -10357,13 +10357,14 @@ function K_TOP(){
  return Math.max(34,boss?.height?boss.bottom+6:0,g?.height?g.bottom+4:0)
 }
 const KB_STACK=0;
+const KB_SZ=.7;
 function kbCard(e){e.kbR=null;const h=e.d.h*(e.el?1.2:1)*(e.scl||1),x=e.x,y0=e.y-(e.gh||0)*12-(e.jz||0)-h-skyHeight(e)-20;let top=y0,kz=1;
  /* ★ 12-13 老師(試玩版)：答案字卡再縮小、不蓋住場上角色、改成閃示(顯示 2 秒、隱藏 2 秒)；被鎖定的、已揭露(打叉/綠圈)的那一張不閃 */
  if(e.kbT&&!(e.kbX&&time-(e.kbXt||0)>KB_XT)){   /* ★ 12-14 老師：答案不再閃示；打錯的劃記 2 秒後消失不再出現 */const s=String(e.kbT),per=s.length<=5?5:s.length<=12?6:Math.max(7,Math.ceil(s.length/3)),ls=[];for(let i=0;i<s.length;i+=per)ls.push(s.slice(i,i+per));
   ctx.save();ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';let w=0;ls.forEach(l=>{w=Math.max(w,ctx.measureText(l).width)});w+=14;const hh=ls.length*15+7;let yy=y0-hh;
   /* ★ 12-14 老師：答案字卡永遠固定在頭頂正上方，不再為了怕被遮住上下移動(允許重疊) */
   /* ★ 老師 12-14 截圖：答案字卡互相疊在一起看不清楚 ⇒ 字卡還是在自己頭頂正上方，只有「會蓋到別張字卡(或別隻怪的技能名字)」時才往上疊一格(用虛線連回自己的頭)，其他情況不移動 */
-  {kz=KBFIT?Math.max(1,Math.min(1.85,SC0*ZM/SC)):1;if(kz<=1.01)kz=1;const Wk=w*kz,Hk=hh*kz;let Y=y0-Hk;   /* ★ 12-14 老師再裁定：「答案卡『允許重疊』」⇒ 不再往上疊，固定在頭頂正上方(KB_STACK 改 1 可恢復避開) */for(let n=0;n<(KB_STACK?8:0);n++){const o=KBL.find(r=>x-Wk/2<r.x+r.w+3&&r.x<x+Wk/2+3&&Y<r.y+r.h+3&&r.y<Y+Hk+3);if(!o)break;Y=o.y-Hk-5}yy=y0-(y0-Y)/kz;if(kz>1){ctx.translate(x,y0);ctx.scale(kz,kz);ctx.translate(-x,-y0)}e.kbR={x:x-Wk/2,y:Y,w:Wk,h:Hk};KBL.push(e.kbR)}   /* 倒數鏡頭拉遠時字卡放大回原本的螢幕大小，才看得清楚 */const far=y0-hh-yy>4,below=yy>y0;
+  {kz=KBFIT?Math.max(1,Math.min(1.85,SC0*ZM/SC)):1;if(kz<=1.01)kz=1;kz*=KB_SZ;   /* ★ 12-19 老師「知識戰怪頭上的答案卡再縮小些」：整張卡(字、框)再縮成 7 成 */const Wk=w*kz,Hk=hh*kz;let Y=y0-Hk;   /* ★ 12-14 老師再裁定：「答案卡『允許重疊』」⇒ 不再往上疊，固定在頭頂正上方(KB_STACK 改 1 可恢復避開) */for(let n=0;n<(KB_STACK?8:0);n++){const o=KBL.find(r=>x-Wk/2<r.x+r.w+3&&r.x<x+Wk/2+3&&Y<r.y+r.h+3&&r.y<Y+Hk+3);if(!o)break;Y=o.y-Hk-5}yy=y0-(y0-Y)/kz;if(kz!==1){ctx.translate(x,y0);ctx.scale(kz,kz);ctx.translate(-x,-y0)}e.kbR={x:x-Wk/2,y:Y,w:Wk,h:Hk};KBL.push(e.kbR)}   /* 倒數鏡頭拉遠時字卡放大回原本的螢幕大小，才看得清楚 */const far=y0-hh-yy>4,below=yy>y0;
   if(e.kbX){const q=Math.max(0,Math.min(1,(time-(e.kbXt||0)-.45)/.3)),sc=1-.4*q,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay);ctx.globalAlpha=1-.3*q}else if(e.kbG){const sc=1.2+Math.sin(time*6)*.03,ay=below?yy:yy+hh;ctx.translate(x,ay);ctx.scale(sc,sc);ctx.translate(-x,-ay)}   /* ★ 12-14 老師：錯的答案打紅色叉叉後縮小，留在原位 */
   const mat=ctx.getTransform()
   kbScreenCards.push({e,text:e.kbT,x:mat.a*x+mat.e,y:mat.d*(yy+hh/2)+mat.f,hw:Math.abs(mat.a)*(w/2+1),hh:Math.abs(mat.d)*(hh/2+1)})
