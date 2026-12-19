@@ -1200,7 +1200,7 @@ html body #bGY{right:202px;bottom:238px}
 <script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/realms.js?v=T1218aj"></script>
+<script src="../muzha-test/dz3d.js?v=T1218aj"></script><script src="../muzha-test/realms.js?v=T1218aj"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218aj"></script><script src="../muzha-test/scene9/waterline.js?v=T1218aj"></script><script src="../muzha-test/scene9/nature.js?v=T1218aj"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218aj"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218aj"></script>
@@ -2155,6 +2155,7 @@ function genLevel0(seed,SCNE=(!TUTL&&Realms.layouts[TREE])||baseScenes){
  rooms.forEach(m=>{if(m.kind==='start'||m.kind==='boss'||m.kind==='shop'||m.kind==='void')return;let n=2+(r()<.4?1:0);if(m.kind==='gate')n=3;{const rk=ringK();n+=rk>=3?1:(rk===2&&m.i%2===0?1:0)}   /* 12-07 四人同時戰鬥：每房多 1 隻 */
   for(let k=0;k<n;k++){let x,y,tries=0,i;do{x=(m.rx*CW+2+Math.floor(r()*9))*T+T/2;y=(m.ry*CH+2+Math.floor(r()*7))*T+T/2;i=Math.floor(y/T)*WW+Math.floor(x/T);tries++}while(tries<30&&(t[i]!==G||e[i]||!all[i]||dist(x,y,(m.rx*CW+6)*T,(m.ry*CH+5)*T)<60));
    if(SCNE!==baseScenes&&(!all[i]||Realms.bridgeBlocked(TREE,m,x,y,T))){const [a,b]=Realms.nearest(SCNE.find(s=>s.id===m.sc),6,5);x=(m.rx*CW+a+.5)*T;y=(m.ry*CH+b+.5)*T}
+   if(SCNE!==baseScenes){const q=Realms.maskSnap(TREE,m,x,y,T);if(q){x=q[0];y=q[1]}}
    let ty=types[Math.floor(r()*types.length)];const el=elites>0&&m.d>=3&&r()<.3;if(el){elites--;const tr=TREES[TREE];if(!TUTL&&tr&&tr.el&&(x*7+y*13)%100<tr.elP)ty=tr.el}ens.push({ty,x,y,el,room:m.i});}});
  // ★ 種樹關卡機關：符文封印門(死路小房，答對 2 題開門，裡面多 1 個寶箱)＋分岔路牌(答對在小地圖標出往 BOSS 的路)
  if(!TUTL){const dg=m=>m.o.reduce((a,b)=>a+b,0),rmOf=o=>Math.floor(o.y/T/CH)*RW+Math.floor(o.x/T/CW);
@@ -2439,7 +2440,7 @@ function newRun(){
  if(savedView==='3D'&&!v3On&&!TUTL)applyView(true)
  flow=null;vtimer=0;
  const seed=TUTL?4242:planted&&planted.map?planted.map:Math.floor(Math.random()*9e7)+1e7;
- TREE=TUTL?'bamboo':(planted&&planted.map&&treeOK(planted.tree))?planted.tree:treeOK(treeRes)?treeRes:treeOK(treeSel)?treeSel:'bamboo';EVT=!TUTL?EVT_K[seed%EVT_K.length]:'';   /* ★ 12-13 老師(試玩版)：三個星級每局都有一種天氣；新手教學關沒有 */L=genLevel(seed);mzLowGen(L);mzFgGen(L);mzNatGen(L);mzBrkGen(L);wqGen(L);
+ TREE=TUTL?'bamboo':(planted&&planted.map&&treeOK(planted.tree))?planted.tree:treeOK(treeRes)?treeRes:treeOK(treeSel)?treeSel:'bamboo';EVT=!TUTL?EVT_K[seed%EVT_K.length]:'';   /* ★ 12-13 老師(試玩版)：三個星級每局都有一種天氣；新手教學關沒有 */L=genLevel(seed);mzDzSnap(L);mzLowGen(L);mzFgGen(L);mzNatGen(L);mzBrkGen(L);wqGen(L);mzDzSnap(L);
  blessing={atkMul:1,rollCd:1,rollSta:1,rollSpike:0,regen:0,cdMul:1,enMul:1,burn:0,hpMul:1,crit:0,switchBlast:0,quizHeal:0,coinMul:1,chantMul:1,list:[]};
  const order=teamK.slice();order.sort((a,b)=>(a===leader?-1:b===leader?1:0));
  const st=L.start;
@@ -6935,7 +6936,10 @@ function tryMove(dx,dy){
  if(S0.fly>0){if(!flyBlock(S0.x+dx,S0.y))S0.x+=dx;if(!flyBlock(S0.x,S0.y+dy))S0.y+=dy;if(!blockedP(S0.x,S0.y,0)&&!cardAt(S0.x,S0.y,3))S0.flyOk={x:S0.x,y:S0.y};return}const air=S0.air>0;if(!cardBlocked(S0.x+dx,S0.y,air)&&!hBlock(S0.x+dx,S0.y)&&!bodyBlock('P',S0.x+dx,S0.y)&&!s9Wall(S0.x+dx,S0.y))S0.x+=dx;if(!cardBlocked(S0.x,S0.y+dy,air)&&!hBlock(S0.x,S0.y+dy)&&!bodyBlock('P',S0.x,S0.y+dy)&&!s9Wall(S0.x,S0.y+dy))S0.y+=dy;if(MZTEST&&S0.boss&&ACT===null)bossSqz(dx,dy)}
 function bossSqz(dx,dy){const b=S0.boss;if(!b||b.hp<=0||(!dx&&!dy)){S0.bqT=0;return}const k=Math.round(S0.x*4)+','+Math.round(S0.y*4);if(k!==S0.bqK||Math.hypot(S0.x-b.x,S0.y-b.y)>BRP+PR+10){S0.bqK=k;S0.bqT=time;return}if(time-(S0.bqT||time)>.5){S0.bpT=time+1.5;S0.bqT=time}}
 function hBlock(x,y){if(overCard(x,y))return false;const tx=Math.floor(x/T),ty=Math.floor((y-4)/T);if(tx<0||ty<0||tx>=WW||ty>=WH)return true;const i=ty*WW+tx,h=L.e[i];if(h<=S0.gh)return false;if(h>S0.gh+1)return true;if(L.t[i]===STR&&S0.air<=0)return false;return !(S0.air>0&&S0.z>9)}
-function blockedP(x,y,air){if(Realms.trees[TREE]&&Realms.bridgeBlocked(TREE,roomOf(x,y-4),x,y,T))return true;return [[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>solid(groundTile(x+a,y+b),air,0))}
+/* ★ T1218aj 隱形 3D：怪物/寶箱/商店/傳送門若落在沙漠遮罩不可走處，挪到最近可走點 */
+function mzDzSnap(Lv){try{if(!Realms.trees[TREE]||!Realms.maskSnap)return;[...(Lv.objs||[]),...(Lv.ens||[])].forEach(o=>{if(o.x==null)return;const m=roomOf(o.x,o.y-4);if(!m||!m.sc)return;const q=Realms.maskSnap(TREE,m,o.x,o.y,T);if(q){o.x=q[0];o.y=q[1];if(o.home){o.home.x=q[0];o.home.y=q[1]}}})}catch(e){}}
+function blockedP(x,y,air){if(Realms.trees[TREE]){const m=roomOf(x,y-4),mb=Realms.maskBlocked(TREE,m,x,y,T,air);if(mb!==null)return mb||[[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>{const lx=Math.floor((x+a)/T)-m.rx*CW,ly=Math.floor((y+b)/T)-m.ry*CH;const px=x+a-m.rx*CW*T,py=y+b-m.ry*CH*T,e=T*.3;return (px<e||py<e||px>CW*T-e||py>CH*T-e)&&(lx<=0||ly<=0||lx>=CW-1||ly>=CH-1)&&solid(groundTile(x+a,y+b),air,0)});   /* ★ T1218aj 隱形 3D：沙漠九區照可走遮罩逐點判定，只有房間最外圈 0.3 格照門的格子(關門擋住) */
+ if(Realms.bridgeBlocked(TREE,m,x,y,T))return true}return [[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>solid(groundTile(x+a,y+b),air,0))}
 function blockedE(x,y,fly,r){r=r||12;return [[-r,-8],[r,-8],[-r,0],[r,0]].some(([a,b])=>solid(tAt(x+a,y+b),0,fly))}
 /* ===== 輸入 ===== */
 function kbVec(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)y--;if(keys.KeyS||keys.ArrowDown)y++;return {x,y}}
@@ -8219,7 +8223,14 @@ function openPause(){
  $('pH').onclick=()=>guide(openPause,0)
  if($('pN'))$('pN').onclick=()=>{
   if(mp){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}location.reload();return}
-  mzxClean();S0=null;title()
+  /* ★ T1218aj 12-19 阻斷修正：離開教學不再回 title()(未完成教學會被 title 強制導回 tutIntro 小天使)。
+     先復原教學暫用隊伍，不發獎勵、不標完成；複習(茶館)回標題，新手教學回實際入口(主遊戲→BR.close／公開試玩→首頁 __mzSolo) */
+  const rev=!!(S0&&S0.tut&&S0.tut.rev);try{if(TUTL||S0?.tut)tutRestore()}catch(e){}
+  mzxClean();S0=null
+  if(rev||tutDone()){title();return}
+  if(BR&&typeof BR.close==='function'){try{BR.close();return}catch(e){}}
+  try{if(parent!==window&&typeof parent.__mzSolo==='function'){parent.__mzSolo();return}}catch(e){}
+  location.replace('../muzha-test/index.html')
  }
 }
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
@@ -11032,7 +11043,7 @@ function mzSave(quiet){const s=mzSnap();if(!s)return false;try{localStorage.setI
 function mzClearSave(){TSV=undefined;try{localStorage.removeItem(svKey())}catch(e){}}
 function mzLoadSave(){try{const s=JSON.parse(localStorage.getItem(svKey())||'null');if(s&&s.v===SV_VER&&s.seed)return s}catch(e){}return null}
 function mzRestore(sv){const g=sv.g;if(!realmOpen(sv.S?.tree||g.planted?.tree||'bamboo'))throw Error('此幻境尚未開放或尚未解鎖');planted=g.planted;subject=g.subject||subject;if(reviewBooks.includes(g.exam))reviewBook=g.exam;teamK=g.teamK;leader=g.leader;blessing=g.blessing;blInit();flow=null;vtimer=0;
- TREE=sv.S?.tree||planted?.tree||'bamboo';EVT=sv.S?.evt||'';treeRes=TREE;SCN_ON=sv.scv?1:0;try{L=genLevel(sv.seed,sv.dim||[7,5])}finally{SCN_ON=1}
+ TREE=sv.S?.tree||planted?.tree||'bamboo';EVT=sv.S?.evt||'';treeRes=TREE;SCN_ON=sv.scv?1:0;try{L=genLevel(sv.seed,sv.dim||[7,5]);mzDzSnap(L)}finally{SCN_ON=1}
  const savedScenes=Realms.layouts[TREE]||SCNE;
  if(sv.scs&&L.rooms.length===sv.scs.length)L.rooms.forEach((m,i)=>{
   const sc=savedScenes.find(x=>x.id===sv.scs[i]);
@@ -11457,10 +11468,11 @@ const TUT4=['sword','archer','fmage','wood'];   /* ★ 教學關第二版：近�
 const TUT_SC=['s01','s03','s02','s06','s04','s05'];   /* ★ v5.632.0 老師：新手教學關用 6 張場景圖（起點竹林→打怪溪谷→解謎茶園→機關土地公廟→霧瀑峽谷→BOSS 古林遺跡） */
 function tutDone(){if(PAY){try{const i=BR.info();if(!('dream' in i))return true;return i.dream>0}catch(e){return true}}try{return localStorage.getItem('mzrg_dream')==='1'}catch(e){return true}}
 function tutRestore(){document.body.classList.remove('angelChoosing');resetGuide();TUTL=0;if(tutPrev){teamK=tutPrev.teamK;leader=tutPrev.leader;tutPrev=null}const g=$('tutG');if(g)g.remove();document.body.classList.remove('tut');const s=$('svR');if(s)s.style.display=''}
+function tutHome(){try{return parent!==window&&typeof parent.__mzSolo==='function'}catch(e){return false}}   /* ★ T1218aj 12-19：公開試玩版教學入口也有回首頁鈕 */
 function tutIntro(){let seen=0;try{seen=localStorage.getItem('mzrg_story')==='1'}catch(e){}
  if(!seen)return story(STORY_IN,()=>{try{localStorage.setItem('mzrg_story','1')}catch(e){}tutStart()},1);
- showModal('<h2>🎓 新手教學關</h2><div class="npc"><img src="../muzha-test/img/angel_pout_m.webp" alt=""><div class="say">先完成新手教學，學會打怪、防禦、解謎、地板機關、知識戰和升級配點，打倒九尾空貓怪，就能拿到<b>幻境種子</b>，解鎖自由探索！</div></div><div class="row">'+(BR?'<button class="mb" id="tX">↩ 回到冒險</button>':'')+'<button class="mb" id="tR">再看一次劇情</button><button class="mb pri" id="tGo">▶ 開始新手教學</button></div>',false);
- if($('tX'))$('tX').onclick=()=>{try{(mzxClean(),BR.close())}catch(e){}};$('tR').onclick=()=>story(STORY_IN,tutStart,1);$('tGo').onclick=tutStart}
+ showModal('<h2>🎓 新手教學關</h2><div class="npc"><img src="../muzha-test/img/angel_pout_m.webp" alt=""><div class="say">先完成新手教學，學會打怪、防禦、解謎、地板機關、知識戰和升級配點，打倒九尾空貓怪，就能拿到<b>幻境種子</b>，解鎖自由探索！</div></div><div class="row">'+(BR?'<button class="mb" id="tX">↩ 回到冒險</button>':tutHome()?'<button class="mb" id="tX">↩ 回到首頁</button>':'')+'<button class="mb" id="tR">再看一次劇情</button><button class="mb pri" id="tGo">▶ 開始新手教學</button></div>',false);
+ if($('tX'))$('tX').onclick=()=>{try{mzxClean();if(BR)BR.close();else parent.__mzSolo()}catch(e){}};$('tR').onclick=()=>story(STORY_IN,tutStart,1);$('tGo').onclick=tutStart}
 function chooseMapView(start,back){
  const card=(type,img,title,plus,minus)=>`<button type="button" data-map="${type}" aria-pressed="${!start&&v3On===(type==='3D')}">
  <img src="../muzha-test/view3d/${img}-T1215j.webp" alt="土地公廟與石階的 ${type} 實景">

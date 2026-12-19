@@ -149,12 +149,64 @@ window.Realms=(()=>{
  const dzArt=(k,i,fg)=>k==='desert'&&window.__mzDesertArt?window.__mzDesertArt(i,fg):null
  const dzPoly=t=>{const [p,b]=t.split('|'),a=p.split(' ').map(Number);let l=100,r=0,u=100;for(let j=0;j<a.length;j+=2){l=Math.min(l,a[j]);r=Math.max(r,a[j]);u=Math.min(u,a[j+1])}return {a,b:+b,l,r,u}}
  const dzFP={}
+ // ★ T1218aj 老師 12-19 隱形 3D：沙漠九區用 Codex 的可走遮罩(256×216)做逐點碰撞、可跳矮障礙、前景遮擋。緊急退回 window._mzDz3dOff=1
+ const D3=()=>window._mzDz3dOff?null:window.MZ_DZ3D,DZW=256,DZH=216,dzDec={},dzRM=new WeakMap()
+ function dzBase(i){
+  if(dzDec[i])return dzDec[i]
+  const a=new Uint8Array(DZW*DZH);let p=0
+  for(const r of D3()[i].w.split(' ')){const v=+r[0],n=r.length>1?parseInt(r.slice(1),16):1;a.fill(v,p,p+n);p+=n}
+  return dzDec[i]=a
+ }
+ function dzRoom(k,m){
+  if(k!=='desert'||!m?.sc||!D3())return null
+  const i=+m.sc.slice(6),d=D3()[i];if(!d||window._mzDzOld)return null   /* 不等圖載完：產生關卡時就要用遮罩擺怪物和寶箱 */
+  let c=dzRM.get(m);if(c&&c.i===i&&c.o===(m.o||[]).join())return c.a
+  const a=dzBase(i).slice(),sc=layouts[k][i]
+  ;[0,1,2,3].forEach(e=>{
+   if(m.o?.[e])return
+   for(const [y,x0,x1] of d.c?.['NESW'[e]]||[])a.fill(0,y*DZW+x0,y*DZW+x1+1)
+   // 關著的門：那一段接橋(不在原路格上的部分)不能走
+   const [x,y]=ports[e],u0=Math.max(1,Math.min(11,x)),v0=Math.max(1,Math.min(9,y)),[u,v]=sc.fix?.[e]||nearest(sc,u0,v0),cut=[]
+   for(let py=0;py<DZH;py++)for(let px=0;px<DZW;px++){
+    const tx=(px+.5)*13/DZW-.5,ty=(py+.5)*11/DZH-.5,ch=sc.m[Math.round(ty)]?.[Math.round(tx)]
+    if(ch!=='#'||!a[py*DZW+px])continue
+    if(distance(tx,ty,x,y,u0,v0)<.5||distance(tx,ty,u0,v0,u,v)<.5)cut.push(py*DZW+px)
+   }
+   // 封掉後若讓開著的門彼此走不通(那段其實是圖上的路)，就不封
+   const keep=cut.map(p=>a[p]);cut.forEach(p=>a[p]=0)
+   if(!dzLinked(a,m)){cut.forEach((p,j)=>a[p]=keep[j])}
+  })
+  dzRM.set(m,{i,o:(m.o||[]).join(),a});return a
+ }
+ // 開著的門在遮罩上是否互通(腳底約 5×3 點)
+ function dzLinked(a,m){
+  const ok=p=>{const x=p%DZW,y=(p/DZW)|0;for(const [u,v] of [[-2,-2],[2,-2],[-2,0],[2,0]]){const q=Math.max(0,Math.min(DZW-1,x+u))+Math.max(0,Math.min(DZH-1,y+v))*DZW;if(a[q]===0||a[q]===3)return false}return true}
+  const G=[[128,3],[252,108],[128,212],[3,108]],near=([gx,gy])=>{for(let r=0;r<14;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=gx+dx,y=gy+dy;if(x<0||y<0||x>=DZW||y>=DZH)continue;const p=y*DZW+x;if(ok(p))return p}return -1}
+  const gs=[0,1,2,3].filter(d=>m.o?.[d]).map(d=>near(G[d]));if(gs.length<2)return true;if(gs.includes(-1))return false
+  const seen=new Uint8Array(DZW*DZH),q=[gs[0]];seen[gs[0]]=1
+  while(q.length){const p=q.pop(),x=p%DZW;for(const n of [x>0?p-1:-1,x<DZW-1?p+1:-1,p-DZW,p+DZW]){if(n<0||n>=DZW*DZH||seen[n]||!ok(n))continue;seen[n]=1;q.push(n)}}
+  return gs.every(p=>seen[p])
+ }
+ const dzV=(a,m,x,y,T)=>{const px=Math.max(0,Math.min(DZW-1,Math.floor((x-m.rx*13*T)*DZW/(13*T)))),py=Math.max(0,Math.min(DZH-1,Math.floor((y-m.ry*11*T)*DZH/(11*T))));return a[py*DZW+px]}
+ // 回傳 null＝這間沒有 3D 資料(照舊格子判定)；true/false＝腳底方框有沒有踩到不可走
+ function maskBlocked(k,m,x,y,T,air){
+  const a=dzRoom(k,m);if(!a)return null
+  for(const [u,v] of [[-6,-6],[6,-6],[-6,0],[6,0],[0,-3]])   /* 遮罩接橋最窄約 10 點(畫面 24px)，腳底方框用 ±6 */{const q=dzV(a,m,x+u,y+v,T);if(q===0||(q===3&&!air))return true}
+  return false
+ }
+ // 出生點/掉落點踩在不可走處時，挪到最近可走的點
+ function maskSnap(k,m,x,y,T){
+  const a=dzRoom(k,m);if(!a||!maskBlocked(k,m,x,y,T,0))return null
+  const s=13*T/DZW
+  for(let r=1;r<60;r++)for(let j=0;j<r*8;j++){const t=j/(r*8)*6.2832,nx=x+Math.cos(t)*r*s*2,ny=y+Math.sin(t)*r*s*2;if(nx<m.rx*13*T+T||nx>(m.rx+1)*13*T-T||ny<m.ry*11*T+T||ny>(m.ry+1)*11*T-T*.6)continue;if(!maskBlocked(k,m,nx,ny,T,0))return [nx,ny]}
+  return null
+ }
  // 新沙漠圖：去背前景片照多邊形切出，角色腳底在基準線上方(站在景物後面)才蓋上去
  function dzFront(c,m,T,actor){
   const i=+m.sc.slice(6),fg=dzArt('desert',i,1);if(!fg)return false
   if(actor.fly>0||actor.z>14)return true
   const w=13*T,h=11*T,ox=m.rx*w,oy=m.ry*h,x=(actor.x-ox)*100/w,y=(actor.y-oy)*100/h
-  const L=dzFP[i]||(dzFP[i]=(DZF[i]||[]).map(dzPoly))
+  const d3=D3()?.[i],L=dzFP[(d3?'3':'')+i]||(dzFP[(d3?'3':'')+i]=((d3&&d3.f)||DZF[i]||[]).map(dzPoly))
   for(const f of L){
    if(x<f.l-4||x>f.r+4||y<f.u||y>=f.b)continue
    if(!f.path){const p=new Path2D();for(let j=0;j<f.a.length;j+=2)p.lineTo(f.a[j]*w/100,f.a[j+1]*h/100);p.closePath();f.path=p;f.T=T}
@@ -217,6 +269,7 @@ window.Realms=(()=>{
  }
  // 進出格子仍須通過原有門鎖檢查，額外限制腳底不可踏出棧橋兩側。
  function bridgeBlocked(k,m,x,y,T){
+  {const a=dzRoom(k,m);if(a){const q=dzV(a,m,x,y-4,T);return q===0||q===3}}
   if(!m?.links?.length||!m.sc)return false
   const a=x/T-m.rx*13-.5,b=(y-4)/T-m.ry*11-.5
   const sc=layouts[k][+m.sc.slice(k.length)]
@@ -484,5 +537,5 @@ const atlas=new Image(),props=new Image()
    }
   }
  }
- return {trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ return {trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()
