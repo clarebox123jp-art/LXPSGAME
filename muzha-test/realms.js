@@ -382,18 +382,22 @@ const atlas=new Image(),props=new Image()
  // 沙漠棧橋用半透明接觸陰影、風化木紋與編繩護欄。材質只烘焙一次。
  const timbers=new Map()
  // ★ T1218at Codex desert_v2 像素卡通橋(start/boards/post/end 四片)；新沙漠圖只在區域邊緣門口畫一段接橋，區內不再畫舊木棧道
- const dzBP=[];let dzBPL=0
- function dzBridgeParts(){if(!dzBPL){dzBPL=1;['start','boards','post','end'].forEach((n,i)=>{const im=new Image();im.onload=()=>{dzBP[i]=im};im.src='../muzha-test/img/desert_fx/'+n+'.webp?v=1219b'})}return dzBP[0]&&dzBP[1]&&dzBP[2]&&dzBP[3]?dzBP:null}
- function dzBridge(c,T,[x,y,u,v],parts){
-  const length=Math.hypot(u-x,v-y)*T;if(!length)return
-  const total=length+T,cap=.38*T,h=T*1.4,piece=(n,a,w)=>c.drawImage(parts[n],a,-h/2,w,h)
-  c.save();c.translate((x+.5)*T,(y+.5)*T);c.rotate(Math.atan2(v-y,u-x));c.translate(-T*.5,0)
-  c.fillStyle='#29182770';c.fillRect(0,-T*.4,total,T*.94)
-  const span=total-2*cap,n=Math.max(1,Math.round(span/(T*1.35))),post=.43*T,boards=(span-post*(n-1))/n
-  let pos=cap;piece(0,-T*.035,cap+T*.035)
-  for(let i=0;i<n;i++){piece(1,pos-.55,boards+1.1);pos+=boards;if(i<n-1){piece(2,pos-.55,post+1.1);pos+=post}}
-  piece(3,pos,total-pos+T*.035);c.restore()
+ // ★ T1218at Codex 1219c 日輪石橋與棕櫚門(desert_bridge_v3)：照地圖 3/4 透視整張畫，ns＝上下通行、ew＝左右通行，不旋轉；原畫一大格 96px，畫時乘 T/96
+ const dzB3={}
+ function dzB3Img(n){let im=dzB3[n];if(!im){im=dzB3[n]=new Image();im.src='../muzha-test/img/desert_fx/'+n+'.webp?v=1219c'}return im.complete&&im.naturalWidth?im:null}
+ // ns：(X,Y)＝北端邊界中心；ew：(X,Y)＝西端邊界中心；N＝大格數
+ function dzBridge3(c,T,ns,X,Y,N){
+  const s=T/96,d=ns?'ns':'ew',x=ns?X-112*s:X-8*s,y=ns?Y-28*s:Y-90*s,w=ns?224*s:(96*N+16)*s,h=ns?(96*N+92)*s:224*s
+  const whole=N>=1&&N<=4?dzB3Img('bridge_'+d+'_'+N):null
+  if(whole){c.drawImage(whole,x,y,w,h);return true}
+  const hd=dzB3Img('bridge_'+d+'_head'),md=dzB3Img('bridge_'+d+'_mid'),tl=dzB3Img('bridge_'+d+'_tail');if(!hd||!md||!tl)return false
+  const a=ns?[76,96,112]:[56,96,56];let p=0
+  const put=(im,len)=>{if(ns)c.drawImage(im,x,y+p*s,w,len*s+.6);else c.drawImage(im,x+p*s,y,len*s+.6,h);p+=len}
+  put(hd,a[0]);for(let k=0;k<N-1;k++)put(md,a[1]);put(tl,a[2]);return true
  }
+ // 鎖住的出口(柵門格)：vert＝門直放(左右通行 ew)，否則橫放(上下通行 ns)；一格一張，可並排
+ function dzGate(c,T,vert,x,y){const im=dzB3Img(vert?'gate_ew_closed':'gate_ns_closed');if(!im)return false;const s=T/96
+  if(vert)c.drawImage(im,(x+.5)*T-10*s,y*T,20*s,96*s);else c.drawImage(im,x*T,(y+.5)*T+12*s-31*s,96*s,31*s);return true}
  function desertDeck(c,T,link){
   const [x,y,u,v]=link,len=Math.hypot(u-x,v-y)*T,key=T+':'+len.toFixed(2)
   let image=timbers.get(key)
@@ -467,9 +471,23 @@ const atlas=new Image(),props=new Image()
     for(const a of [0,.075,.925,1])grad.addColorStop(a,a===0||a===1?'#0b0a1aca':'#0b0a1a00')
     c.fillStyle=grad;c.fillRect(0,0,w,h)
    }
-   if(k==='desert'&&art){const bp=dzBridgeParts(),edge=([x,y,u,v])=>x===0||y===0||x===12||y===10||u===0||v===0||u===12||v===10;for(const link of m.links||[])if(edge(link))bp?dzBridge(c,T,link,bp):desertDeck(c,T,link)}
+   if(k==='desert'&&art){}   /* ★ T1218at 沙漠新圖：出口橋在全部房間畫完後統一畫(跨房一整座) */
    else for(const link of m.links||[])(k==='desert'?desertDeck:deck)(c,T,link)
    c.restore()
+  }
+  if(k==='desert'){const RW=WW/CW,done=new Set()
+   for(let j=Math.floor(y0/CH)-1;j<=Math.floor(y1/CH)+1;j++)for(let i=Math.floor(x0/CW)-1;i<=Math.floor(x1/CW)+1;i++){
+    const m=l.rooms[j*RW+i];if(!m||m.rx!==i||!m.sc||!dzArt(k,Number(m.sc.slice(k.length))))continue
+    for(const link of m.links||[]){const [px,py]=link,d=py===0?0:px===12?1:py===10?2:px===0?3:-1;if(d<0)continue
+     const ni=i+(d===1?1:d===3?-1:0),nj=j+(d===2?1:d===0?-1:0),nm=l.rooms[nj*RW+ni],op=ports[(d+2)%4]
+     const pair=!!(nm&&nm.sc&&nm.rx===ni&&(nm.links||[]).some(q=>q[0]===op[0]&&q[1]===op[1]))
+     const ns=d===0||d===2,lo=pair?(d<2?[ni,nj]:[i,j]):[i,j],key=lo.join()+':'+(ns?'v':'h')+(pair?'':':'+d);if(done.has(key))continue;done.add(key)
+     let gx,gy,N
+     if(ns){gx=i*CW+6;N=pair?4:2;gy=pair?lo[1]*CH+9:(d===0?j*CH:j*CH+9)}else{gy=j*CH+5;N=pair?4:2;gx=pair?lo[0]*CW+11:(d===3?i*CW:i*CW+11)}
+     c.save();const ok=ns?dzBridge3(c,T,1,(gx+.5)*T,gy*T,N):dzBridge3(c,T,0,gx*T,(gy+.5)*T,N);c.restore()
+     if(!ok){c.save();c.translate(i*w,j*h);desertDeck(c,T,link);c.restore()}
+    }
+   }
   }
  }
  function push(list,c,k,l,{T,WW,WH,W},x0,y0,x1,y1,hero){
@@ -551,5 +569,5 @@ const atlas=new Image(),props=new Image()
    }
   }
  }
- return {trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ return {dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()
