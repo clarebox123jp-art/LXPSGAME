@@ -327,7 +327,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#tea.side #teaSide #teaHud{position:static!important;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap!important;gap:5px!important;margin:0!important}#tea.side #teaSide #teaHud>*{white-space:normal!important;justify-content:flex-start;text-align:left;margin:0!important}#tea.side #teaSide #teaFriends{flex-direction:column;align-items:stretch}#tea.side #teaSide #teaFriends button{text-align:left}#tea.side #teaSide .tlab{display:inline!important;font-weight:800}#tea.side #teaSide .tlab::after{content:"\\A";white-space:pre}#tea.side #teaSide #teaTt{display:block!important;line-height:1.5}#tea.side #teaSide #teaHud>*,#tea.side #teaSide #teaFriends button{font-size:12px!important;padding:4px 5px!important;border-radius:12px!important;letter-spacing:-.02em;border-width:2px!important;min-height:0!important}#tea.side #teaSide #teaStars small{display:none}#tea.side #teaSide .tui{width:18px!important;height:18px!important;margin:0 3px 0 0!important}#tea.side #teaSide #teaTeam .tr{font-size:12px}'
 +'#tea.side #teaSide #teaTW{position:static!important;top:auto!important;left:auto!important;align-items:stretch}#tea.side #teaSide #teaTeam{position:static!important}'
 +'#tea.side #teaSide [hidden]{display:none!important}'
-+'#tea.side #teaSide #teaTeam.solo .tr s{display:none!important}#tea.side #teaSide #teaTeam .tr{white-space:normal!important;flex-wrap:wrap;max-width:100%;box-sizing:border-box}#tea.side #teaSide #teaTeam .tr u{font-size:.9em!important;margin-left:4px}'   /* ★ 12-19 電腦版選單放大後，自己一個人玩時隊伍名單不重複顯示自己的暱稱(免得被切掉) */
++'#tea.side #teaSide{overflow:visible!important}#tea.side #teaSide #teaTeam .tr{white-space:nowrap!important;overflow:visible!important;max-width:none!important;width:max-content;text-shadow:0 1px 2px #000,0 0 4px #000}#tea.side #teaSide #teaTeam,#tea.side #teaSide #teaTW{overflow:visible!important}#tea.side #teaSide #teaTeam .tr u{margin-left:4px}'   /* ★ 12-19 老師「茶館中隊伍的名稱文字可以覆蓋到背景圖上」：電腦版側欄放大後，隊伍名單整行顯示、可以超出側欄蓋到茶館場景上(加黑邊好讀) */
 +'.tuiE{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:1.05em;line-height:1}#tea.side #teaSide .tuiE{font-size:17px;margin:0 3px 0 0}'
 +'#tea.side1 #teaSide #teaHud{grid-template-columns:1fr!important}#tea.side1 #teaSide #teaConnect,#tea.side1 #teaSide #teaStars,#tea.side1 #teaSide #teaAcc,#tea.side1 #teaSide #teaGm{aspect-ratio:auto!important;min-height:64px!important;font-size:12px!important}#tea.side1 #teaSide #teaConnect .tui,#tea.side1 #teaSide #teaStars .tui,#tea.side1 #teaSide #teaAcc .tui,#tea.side1 #teaSide #teaGm .tui{width:36px!important}'
 +'#teaHud #teaStars,#teaHud #teaAcc,#teaHud #teaGm,#teaHud #teaConnect,#teaHud #teaCopy{background:linear-gradient(180deg,#3d8fbf,#1f5a7d)!important;border:2px solid #8fd3f4!important;color:#fff!important;box-shadow:0 3px 0 #0e3348,0 4px 10px rgba(0,0,0,.4)!important;text-shadow:0 1px 2px rgba(0,0,0,.6);font-weight:900!important;cursor:pointer}'
@@ -1163,7 +1163,25 @@ function fgBag(w){w.fg=w.fg||{g:0,r:0,gift:0,wk:'',bg:0,br:0};return w.fg}
 function fgWk(w){var f=fgBag(w),d=new Date(Date.now()+8*3600e3),mon=Math.floor(d.getTime()/864e5)-(d.getUTCDay()+6)%7,k='w'+mon;if(f.wk!==k){f.wk=k;f.bg=0;f.br=0}return f}
 /* 研磨算式(主遊戲 _lxpsGrindCalc) */
 function fgGrind(e){var d=fgDef(e.k),v=+e.v||0;if(!d)return {ok:false,why:'none'};if(v>=d.max)return {ok:false,why:'max',v:v,max:d.max};return {ok:true,v:v,max:d.max,s:Math.min(d.max,v+Math.max(1,Math.round(v*.5))),b:Math.min(d.max,Math.max(v+1,v*2))}}
-function fgCan(g,m){return (g.fx||[]).some(function(e){return m==='r'||fgGrind(e).ok})}
+/* ★ 12-19 老師「統一說法：現在的精練改名強化。用來提升裝備 +1～+5 用。工作臺新增強化」：
+   強化＝用魔物材料(可強化的那些，普通算 1 點、優質算 2 點)把裝備從 +0 升到 +5；每 +1 讓這件裝備所有詞條數值 +10%(+5 共 +50%，在 eqSum 套用，不改原本詞條)。
+   需要點數 +1:2／+2:3／+3:4／+4:5／+5:6；成功率 100／90／80／70／60%；失敗只用掉材料、不會掉級。
+   鐵匠專屬玩法(老師原話「強化裝備時使用的材料有 30% 機率不消耗」)：隊伍裡有鐵匠，每次強化 30% 不消耗材料。 */
+var EN_MAX=5,EN_COST=[2,3,4,5,6],EN_RATE=[1,.9,.8,.7,.6];
+function enMats(w){var L=[];try{L=A.matList(w.mats||{}).filter(function(q){return q.refine})}catch(e){}return L.sort(function(a,b){return (a.quality?1:0)-(b.quality?1:0)})}
+function enPts(w){return enMats(w).reduce(function(t,q){return t+q.qty*(q.quality?2:1)},0)}
+function smithIn(){try{return (A.team||[]).indexOf('smith')>=0}catch(e){return false}}
+function enPay(w,need){var got=0,used=[];enMats(w).forEach(function(q){while(got<need&&w.mats[q.k]>0){A.matTake(w.mats,q.k);got+=q.quality?2:1;used.push(q.n)}});return used}
+function fgEnGear(g){var w=W(),e=A.esc,lv=g.en|0,h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,-1,g.on?A.name(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',dis='',pts=enPts(w),sm=smithIn();
+ if(lv>=EN_MAX){h+='<p class="tgQ">這件裝備已經是 <b>+5</b>（最高），所有詞條數值 +50%</p>';dis='已經 +5'}
+ else{var c=EN_COST[lv],r=EN_RATE[lv];h+='<p class="tgQ">⚒️ 強化 <b>+'+lv+' → +'+(lv+1)+'</b>：所有詞條數值 +'+(lv*10)+'% → <b>+'+((lv+1)*10)+'%</b></p><p style="margin:2px 0;font-size:14px">需要強化材料 <b>'+c+' 點</b>（普通 1 點、優質 2 點；你有 '+pts+' 點）　成功率 <b>'+Math.round(r*100)+'%</b>（失敗只用掉材料，不會掉級）'+(sm?'<br><b style="color:#9b4700">🔨 鐵匠在隊伍裡：30% 機率不消耗材料！</b>':'')+'</p>';if(pts<c)dis='材料不夠（還差 '+(c-pts)+' 點）'}
+ h+='</div><div class="row"><button class="mb pri" id="fgGo" style="min-height:44px"'+(dis?' disabled style="opacity:.5"':'')+'>'+(dis||'⚒️ 強化')+'</button><button class="mb" id="fgBk" style="min-height:44px">🔄 換一件裝備</button><button class="mb" id="teaX" style="min-height:44px">離開工作桌</button></div><p style="font-size:12px;color:#777;margin:4px 0 0">強化材料：在迷宮打倒魔物掉落的材料（魔物圖鑑寫著「可用於裝備強化」的那些）。</p>';
+ modal(h);fgBindHead();var go=$('fgGo');if(go&&!dis)go.onclick=function(){fgEnGo(g.gid)};$('fgBk').onclick=function(){if(FG.busy)return;FG.gid='';fgList()};$('teaX').onclick=function(){A.closeModal();hud()}}
+function fgEnGo(gid){var w=W(),g=fgFind(w,gid);if(FG.busy||!g)return;var lv=g.en|0;if(lv>=EN_MAX)return;var c=EN_COST[lv];if(enPts(w)<c)return;
+ var free=smithIn()&&Math.random()<.3;if(!free)enPay(w,c);var ok=Math.random()<EN_RATE[lv];if(ok)g.en=lv+1;
+ A.whLog(ok?'強化（成功）':'強化（失敗）',g,'+'+lv+(ok?' → +'+(lv+1):' 維持')+(free?'；鐵匠：材料沒有消耗':'；用掉材料 '+c+' 點'));save();
+ FG.busy=1;A.sfx('sfx-recharge',.5);fgFx(ok?'⚒️ 強化成功！':'強化失敗…',ok?('+'+lv+' → +'+(lv+1)+'，詞條數值 +'+((lv+1)*10)+'%'):'這次沒成功，裝備維持 +'+lv+(free?'（鐵匠幫你省下材料了）':''),ok&&lv+1>=EN_MAX,function(){FG.busy=0;if(free)FG.msg='🔨 鐵匠的手藝：這次材料沒有消耗！';A.sfx(ok?'sfx-level-up':'sfx-quiz-wrong',.6);fgEnGear(g)})}
+function fgCan(g,m){if(m==='e')return (g.en|0)<EN_MAX;return (g.fx||[]).some(function(e){return m==='r'||fgGrind(e).ok})}
 /* 洗鍊可以抽到的詞條(主遊戲 _lxpsRerollPool：部位限制一樣、可以和別條重複) */
 function fgPool(g){return FG_POOL.filter(function(d){return !d.slot||d.slot===g.slot})}
 function fgRoll(g){var p=fgPool(g),t=0,i,r;for(i=0;i<p.length;i++)t+=p[i].w;r=Math.random()*t;for(i=0;i<p.length;i++){r-=p[i].w;if(r<0)break}var d=p[Math.min(i,p.length-1)];return {k:d.k,v:d.min+Math.floor(Math.random()*(d.max-d.min+1))}}
@@ -1265,7 +1283,7 @@ function fieldBook(){
   const k=ids[index],d=MD[k],note=fieldNotes[k]||[d.hint||'留意地上的預警，趁牠出招後反擊。']
   const where=d.realm?TREES[d.realm].zone+(d.boss?' · 隨機首領':''):({xing:'杏花林 · 祭壇',mimic:'秘林各區 · 開啟寶箱時可能遇見',sapling:'古榕樹 · 絞殺巨木靈的戰場'})[k]||(d.boss?'秘林各區 · 隨機最終 BOSS':Object.values(TREES).filter(t=>t.mob?.includes(k)||t.el===k).map(t=>t.n).join('、')+(k==='fairy'?'、杏花林':''))
   const mat=A.fieldMaterial(k),fine=A.fieldMaterial(k,true)
-  const material=mat&&fine?'<div class="material"><img src="'+mat.img+'" alt=""><div>'+mat.n.slice(3)+'（普通／優質）<span>售價 '+mat.price+' ／ '+fine.price+' 幻境幣'+(mat.refine||fine.refine?'　·　精練用（未開放）':'')+'</span></div></div>':''
+  const material=mat&&fine?'<div class="material"><img src="'+mat.img+'" alt=""><div>'+mat.n.slice(3)+'（普通／優質）<span>售價 '+mat.price+' ／ '+fine.price+' 幻境幣'+(mat.refine||fine.refine?'　·　可用於裝備強化':'')+'</span></div></div>':''
   const foodDrops=(mat?.food||[]).filter(id=>FOOD[id]).map(id=>FOOD[id][1]).join('、')
   const loot=k==='xing'?'知識幣、首領經驗，機率獲得裝備或至寶。':d.boss?'單人通關可開三個寶箱，另有機會獲得裝備、至寶。':k==='mimic'?'幻境幣、種子、知識幣與隨機獎勵。答對求饒題可追加獎勵。':k==='sapling'?'召喚物，優先阻止它長大。':'幻境幣，機率獲得種子、補給品。菁英另掉銀箱。'
   const grade=['hp','atk','sp','spd'].map(f=>Math.min(5,1+Math.floor(5*all.filter(id=>MD[id][f]<d[f]).length/all.length)))
@@ -1275,19 +1293,26 @@ function fieldBook(){
   root.innerHTML='<style>'+css+'</style><article>'+bookmarks()+'<section><header>幻境觀察筆記　Nº '+String(all.indexOf(k)+1).padStart(2,'0')+'</header><h2>'+d.n+'</h2><div class="label">'+race(k)+'　·　'+(tier|| (canElite(k)?'小怪／菁英':rank(k)))+'　·　'+({m:'近戰',c:'中程',r:'遠程'})[d.cls]+('　'+(MEL[k]||d.label||''))+'</div><div class="specimen"><canvas class="wild" width="96" height="96" aria-label="'+d.n+'"></canvas>'+graph+'</div><div class="caption">'+note[0]+'</div><footer><button id="wildPrev" aria-label="上一頁">◀</button><select id="wildIndex" aria-label="選擇魔物">'+ids.map((id,j)=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+MD[id].n+'</option>').join('')+'</select><button id="wildNext" aria-label="下一頁">▶</button></footer></section><section><header><button id="swapDex">英雄圖鑑</button><button id="wildClose" class="stamp">收起筆記 ×</button></header><h3>招式與應對</h3>'+ (d.sk.length?d.sk:[{n:'生長'}]).map((s,j)=>'<p><strong>'+s.n+'</strong>　'+(note[j+1]||s.desc||'留意預警範圍。')+'</p>').join('')+'<h3>出沒區域</h3><p>'+where+'</p><h3>掉落與獎勵</h3><p class="loot">'+loot+(foodDrops?' 可取得食材：'+foodDrops+'。':'')+'</p>'+material+'</section></article>'
   const canvas=root.querySelector('.wild'),g=canvas.getContext('2d')
   const motion={...MSPF_D,...MSPF[k]},frames=[...motion.walk,...motion.walk,...motion.atk]
-  const sheet=!d.art,im=(sheet&&mspOf(k))||new Image()
+  const BM=window.__mzBmInfo&&window.__mzBmInfo(k)   /* ★ 12-19 老師「魔物圖鑑的 BOSS 圖片也要換成新畫的戰鬥用高解析度像素圖，不用原本的立繪去背圖」：有戰鬥動作表的王，播待機那一列 6 格 */
+  const sheet=!d.art&&!BM,im=(sheet&&mspOf(k))||new Image()
   function play(){
    let tick=0
    function draw(){
     if(!canvas.isConnected||!root.open)return
+    if(BM){const C=BM.cell,Z=Math.min(C,Math.round((BM.body||C*.6)*1.45));if(canvas.width!==Z){canvas.width=canvas.height=Z;canvas.style.imageRendering='pixelated';g.imageSmoothingEnabled=false}
+     /* 只裁王身體附近(身高×1.45 的方框，腳底對齊原點)，圖才會放大到填滿圖鑑框 */
+     const f=tick%6,sx=Math.max(0,Math.min(C-Z,BM.ox-Z/2)),sy=Math.max(0,Math.min(C-Z,BM.oy+4-Z));g.clearRect(0,0,Z,Z);g.drawImage(im,f*C+sx,sy,Z,Z,0,0,Z,Z);tick++;setTimeout(draw,140);return}
     const f=sheet?frames[tick%frames.length]:-1
+    /* ★ 12-19 老師「魔物圖鑑的怪物圖片都要換成高解析度版」：畫布改用原圖解析度(動作表每格原尺寸，最多 192；單張圖最多 384)，不再先縮成 96 格再放大 */
+    const S=sheet?Math.max(96,Math.min(192,Math.round(im.naturalWidth/4))):Math.max(96,Math.min(384,Math.max(im.naturalWidth,im.naturalHeight)||96)),k=S/96
+    if(canvas.width!==S){canvas.width=canvas.height=S;canvas.style.imageRendering=sheet?'pixelated':'auto';g.imageSmoothingEnabled=!sheet}
     const ratio=sheet||d.portrait?1:im.naturalWidth/im.naturalHeight
-    const w=92*Math.min(1,ratio),h=92/Math.max(1,ratio)
-    const y=(96-h)/2+(sheet?0:Math.round(2*Math.sin(tick*.625)))
-    g.clearRect(0,0,96,96)
+    const w=92*k*Math.min(1,ratio),h=92*k/Math.max(1,ratio)
+    const y=(S-h)/2+(sheet?0:Math.round(2*k*Math.sin(tick*.625)))
+    g.clearRect(0,0,S,S)
     g.save()
-    if(d.portrait){g.beginPath();g.arc(48,y+46,46,0,7);g.clip()}
-    g.drawImage(monsterPixels(im,f),(96-w)/2,y,w,h)
+    if(d.portrait){g.beginPath();g.arc(S/2,y+46*k,46*k,0,7);g.clip()}
+    g.drawImage(sheet?monsterPixels(im,f,S):im,(S-w)/2,y,w,h)
     g.restore()
     tick++
     setTimeout(draw,125)
@@ -1295,7 +1320,7 @@ function fieldBook(){
    requestAnimationFrame(draw)
   }
   if(im.naturalWidth)play()
-  else {im.onload=play;im.src=d.art||'img/m_'+k+'_sp.webp'}
+  else {im.onload=play;im.src=BM?BM.src:(d.art||'img/m_'+k+'_sp.webp')}
   $('wildRace').onchange=e=>filter(e.target.value,tier)
   root.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>filter(tribe,b.dataset.rank))
   $('wildIndex').onchange=e=>turn(+e.target.value)
@@ -1340,15 +1365,15 @@ function gemWelcome(){
 function openForge(){var w=W(),f=fgBag(w);if(!f.gift){f.gift=1;f.g+=1;f.r+=1;save();FG.msg='🎁 第一次來工作桌：送你 研磨劑 ×1、洗鍊劑 ×1！'}
  FG.gid='';FG.sel=-1;FG.pend=null;FG.busy=0;fgList()}
 function fgHead(w){var f=fgBag(w),h='<h2>🛠️ 工作台 · 裝備整備</h2>'+(FG.msg?'<p id="fgMsg" style="color:#2e7d32;font-weight:700;margin:2px 0">'+FG.msg+'</p>':'');FG.msg='';
- return h+'<div class="row" style="margin:4px 0"><button class="mb" id="fgGems">💎 鑲嵌寶石</button><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button></div>'}
+ return h+'<div class="row" style="margin:4px 0"><button class="mb" id="fgGems">💎 鑲嵌寶石</button><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button><button class="mb'+(FG.m==='e'?' pri':'')+' fgM" data-m="e">⚒️ 強化（材料 '+enPts(w)+' 點）</button></div>'}
 function fgBindHead(){$('fgGems').onclick=()=>{if(FG.busy)return;if(FG.pend)fgKeep();forgeGems()};[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;FG.gid?fgGear():fgList()}})}
 function fgList(){var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
- var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
+ var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='e'?'<b>強化</b>：用魔物材料把裝備從 +0 升到 +5，每 +1 這件裝備所有詞條數值 +10%。':m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
  if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
- gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.name(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='g'?'🧪 研磨':'🎲 洗鍊'):'已經最強')+'</button></div>'});
+ gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.name(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='e'?'⚒️ +'+(g.en|0)+' 強化':m==='g'?'🧪 研磨':'🎲 洗鍊'):(m==='e'?'已經 +5':'已經最強'))+'</button></div>'});
  h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
  [].forEach.call($('mbox').querySelectorAll('.fgG'),function(b){b.onclick=function(){FG.gid=b.dataset.g;FG.sel=-1;fgGear()}});closeBtn('teaX')}
-function fgGear(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}
+function fgGear(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}if(m==='e')return fgEnGear(g);
  var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.name(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
  if(FG.pend){h+=A.gfChoices([FG.pend.old,FG.pend.nw],'🎲 洗鍊出新的詞條了！選 1 個留下：')+'<p style="font-size:12px;color:#777;margin:4px 0 0">沒有選就離開，會保留原有的詞條。</p>'}
  else if(!ef){h+='<p class="tgQ">👆 先點上面一條發亮的詞條</p>';dis='先選詞條'}
