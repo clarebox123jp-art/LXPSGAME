@@ -3,7 +3,7 @@
  const defaults={knowledge:true,kbN:3,difficulty:1,sAuto:1,sFollow:true,sSkill:true,sIntro:true,sTalk:true,sAssist:false,sAmb:true,sTele:true,
   snd:true,sMsg:false,sDmg:true,sHeal:true,voiceOff:false,fxOff:false,autoFs:true,bgmVol:100,sfxVol:100,
   lite:'auto',view:'',phrases:Array(12).fill(0),keymap:{},padmap:{}}
- const details='blur fade loot grass wind particles water preview danger colors impact slow ping rescue status report steps allyTalk autoAtk'.split(' ')
+ const details='blur fade loot grass wind particles water preview danger colors impact slow ping rescue status report steps allyTalk autoAtk autoAim'.split(' ')
  for(const k of details)defaults[k]=true
  function clean(o){
   const data={}

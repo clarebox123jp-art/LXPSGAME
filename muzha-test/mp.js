@@ -210,6 +210,8 @@ function join(nick,c){if(!/^\d{6}$/.test(c))throw fail('房號是 6 個數字，
       /* 我是不是已經在這間房裡(同一個瀏覽器重新整理，或開了第二個分頁)：讀得到座位表就代表我在裡面，直接回到原本的座位 */
       return N.get('mzRooms/'+s+'/seats').then(function(ss){for(var q=1;q<=4;q++)if(ss&&ss[q]===uid)return q;return 0},function(){return 0}).then(function(mine){
       if(mine){enter(s,c,mine);return}
+      /* ★ 12-19 老師「連線中到一半斷線出去要可以再用相同房號回來接手自己的角色」：同一台(同帳號)上面已經直接回座位；換裝置或座位已經清掉的，輸入房號就自動送出「回來接手」申請，隊長按同意後接手空出來的座位(通常就是自己原本的角色) */
+      if(m.st==='play'){var cd=apCd();if(cd>0)throw fail('剛剛才申請過，再等 '+Math.ceil(cd/1000)+' 秒才能再送出');return applyTo(s,m,nick)}
       if(m.st!=='wait')throw fail('這間房已經出發了，不能中途加入');
       if(cfg.needLogin&&N.user().anon)throw fail('這間房只開放登入的人加入');var n=1;
       function trySeat(){n++;if(n>cfg.perRoom)throw fail('這間房已經滿了（最多 '+cfg.perRoom+' 人）');var up={};up['mzRooms/'+s+'/seats/'+n]=uid;up['mzRooms/'+s+'/nick/'+n]=nick;up['mzRooms/'+s+'/card/'+n]=JSON.stringify(Object.assign(cardOf(firstHero([])),{r:0,a:1}));
@@ -995,7 +997,7 @@ function quizStep(){
  const ks=box.querySelector('#kstar small')?.textContent||'',rw=[...box.querySelectorAll('.rwc>*')].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,14).map(t=>t.slice(0,90))   /* ★ 12-19 知識之星進度(例 1／3)也給隊友看 */
  const bp=box.classList.contains('blPicking')?(box.querySelector('.blc.blGo .blN')?.textContent||'').slice(0,30):''   /* ★ 12-19 隊長選好的祝福名稱，隊友那台播放大特效 */
  return {v:quizRev,s:answerSeat,q:quiz?1:0,ks,rw,bp,h:text('h2'),p:text('p:not(#mToast)')||text('.say'),t:text('.q,.qt'),f:text('#qres,.qans,#pzt,#pzn'),w:+(/repeat\((\d+)/.exec(grid?.style.gridTemplateColumns||'')?.[1]||0),pic,
- a:items.map(b=>[(b.innerText.trim().replace(/\n?[✔✘][^\n]*$/,'').trim()||b.innerText.trim()).slice(0,175)||((b.style.backgroundColor==='rgb(93, 107, 78)')?'■':'·'),b.disabled?1:b.classList.contains('sel')||b.style.borderColor?'s':0,b.parentNode===grid?1:0,b.classList.contains('qa-ok')?(b.dataset.tg==='✔ 答對'?'O':'o'):b.classList.contains('qa-ng')?'x':0])}   /* ★ 12-19 老師「連線時作答，隊友看不到選了甚麼也不知道正確答案」：第 4 欄 O＝選了而且對、o＝正確答案、x＝選錯的 */
+ a:items.map(b=>[(b.innerText.trim().replace(/\n?[✔✘][^\n]*$/,'').trim()||b.innerText.trim()).slice(0,175)||((b.style.backgroundColor==='rgb(93, 107, 78)')?'■':'·'),b.disabled?1:b.classList.contains('sel')||b.style.borderColor?'s':0,b.parentNode===grid?1:0,b.classList.contains('qa-ok')?(b.dataset.tg==='✔ 答對'?'O':'o'):b.classList.contains('qa-ng')?'x':0,b.classList.contains('blc')?(b.querySelector('.blArt img')?.getAttribute('src')||'')+'|'+((b.className.match(/\bt([agby])\b/)||[])[1]||'a'):0])}   /* ★ 12-19 老師「連線時隊友也要能看見選擇祝福的圖片」：第 5 欄＝祝福卡圖片|類型 */   /* ★ 12-19 老師「連線時作答，隊友看不到選了甚麼也不知道正確答案」：第 4 欄 O＝選了而且對、o＝正確答案、x＝選錯的 */
 }
 function receiveAnswer(s,v,i){
  if(!isHost||!canAnswer(s)||s!==answerSeat||s===mySeat||v!==quizRev||!shareInfo()?.quiz)return
@@ -1058,8 +1060,13 @@ function viewShared(d){
  line('h3',d.t)
  const grid=document.createElement('div');grid.style.cssText='display:grid;gap:4px;grid-template-columns:repeat('+Math.min(12,Math.max(1,d.w||1))+',minmax(0,1fr))'
  const who=d.s?(d.s===mySeat?'你':d.s+'P '+seatName(room,d.s)):'隊長'
- d.a.forEach(([txt,dis,cell,mk],i)=>{
+ const bls=d.a.some(x=>x[4]);let blRow=null
+ if(bls){blRow=document.createElement('div');blRow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0'}
+ d.a.forEach(([txt,dis,cell,mk,bl],i)=>{
   const b=document.createElement('button');b.type='button';b.disabled=!active||dis===1
+  if(bl){const [src,ty]=String(bl).split('|'),col={a:'#e2583e',g:'#3c9a5c',b:'#5a63d8',y:'#d49a12'}[ty]||'#e2583e';b.style.cssText='width:min(150px,27vw);border:3px solid '+col+';border-radius:14px;background:linear-gradient(#fff,#fff6e0);color:#19334a;padding:6px;font:inherit;font-size:.82em;white-space:pre-line;opacity:1';
+   if(/^\.\.\/muzha-test\/img\/bless_\w+\.webp(\?v=\w+)?$/.test(src)){const im=new Image();im.src=src;im.alt='';im.style.cssText='display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;margin-bottom:4px';im.onerror=()=>im.remove();b.appendChild(im)}
+   const t=document.createElement('div');t.textContent=txt;b.appendChild(t);b.onclick=()=>{if(!active||lastPanel!==signature)return;pushAct(myChar,'Y'+d.v+'~'+i);flushActs()};blRow.appendChild(b);if(!blRow.parentNode)card.appendChild(blRow);return}
   b.textContent=mk==='O'?'✔ '+txt+'\n（'+who+'選的・答對）':mk==='o'?'✔ '+txt+'\n（正確答案）':mk==='x'?'✘ '+txt+'\n（'+who+'選的・答錯）':txt
   b.style.cssText='margin:3px 0;display:block;width:100%;min-height:42px;font:inherit;white-space:pre-line;border:'+(mk?'3px':'2px')+' solid '+(mk==='x'?'#d9453a':mk?'#2e9e5a':active?'#339972':'#c8d5db')+';border-radius:10px;background:'+(mk==='x'?'#ffd6d1':mk?'#c4f0cf':dis===1?'#eef1f3':'white')+';color:'+(mk==='x'?'#8a1c12':mk?'#0d5a2a':'#19334a')+';font-weight:'+(mk?'900':'inherit')+';padding:6px;opacity:'+(dis===1&&!mk?'.75':'1')
   b.onclick=()=>{if(!active||lastPanel!==signature)return;pushAct(myChar,'Y'+d.v+'~'+i);flushActs()}
