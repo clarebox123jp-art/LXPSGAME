@@ -177,3 +177,12 @@ html #mzSetW button:focus-visible{outline:3px solid #348de2}
  html #plQ.elBook .elGrid{display:grid;grid-template-columns:1fr 1fr;align-items:start}
  html #plQ.elBook .elGrid section{overflow:visible}
 }
+
+/* ★ T1218at 老師 12-19：讀題 5 秒時題目移到畫面正中央、字放大、倒數在中間，可按跳過 */
+body.kbrd #kbq{top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;max-width:min(78vw,900px)!important;padding:16px 26px 14px!important;font-size:clamp(24px,min(3.2vw,5.4vh),46px)!important;background:rgba(12,22,39,.86)!important;border:2px solid #f7d67b!important;box-shadow:0 8px 30px #000a;pointer-events:auto;z-index:30}
+body.kbrd #kbq .quizMeta{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+body.kbrd #kbq .quizMeta>div:not(#kbrd){font-size:.6em}
+body.kbrd #kbq #kbrd strong{font-size:clamp(54px,min(7vw,11vh),130px)!important;color:#ffe27a}
+#kbSkip{display:none}
+body.kbrd #kbSkip{display:inline-block;margin-left:.6em;padding:6px 16px;border-radius:999px;border:2px solid #ffe27a;background:#ffcc33;color:#3b2500;font:900 clamp(16px,1.8vw,24px)/1.1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 3px 0 #a86b00}
+body.kbrd #kbSkip:active{transform:translateY(2px);box-shadow:none}
