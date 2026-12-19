@@ -4538,7 +4538,7 @@ function drawWake2(){
 // 水面在角色的投影座標內繪製。剪裁和反光共用同一條波線，岸邊振幅收小。
 /* ★ T1218ah 當格每一列身體左右邊界(透明度>40)，給涉水光澤線量寬度用；每張圖每格只算一次 */
 const BSPAN=new WeakMap();
-function bodySpan(im,fr,row){if(!im||!im.naturalWidth)return null;let m=BSPAN.get(im);if(!m){m=new Map();BSPAN.set(im,m)}const key=fr+'|'+row;if(m.has(key))return m.get(key);let out=null;try{const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,fr*CELL,row*CELL,CELL,CELL,0,0,CELL,CELL);const d=g.getImageData(0,0,CELL,CELL).data;out=[];for(let y=0;y<CELL;y++){let l=CELL,r=-1;for(let x=0;x<CELL;x++)if(d[(y*CELL+x)*4+3]>40){if(x<l)l=x;r=x}out.push([l,r])}}catch(e){out=null}m.set(key,out);return out}
+function bodySpan(im,fr,row){if(!im||!im.naturalWidth)return null;let m=BSPAN.get(im);if(!m){m=new Map();BSPAN.set(im,m)}const key=fr+'|'+row;if(m.has(key))return m.get(key);let out=null;try{const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,CELL,CELL);const d=g.getImageData(0,0,CELL,CELL).data;out=[];for(let y=0;y<CELL;y++){let l=CELL,r=-1;for(let x=0;x<CELL;x++)if(d[(y*CELL+x)*4+3]>40){if(x<l)l=x;r=x}out.push([l,r])}}catch(e){out=null}m.set(key,out);return out}
 function waterLine(x,y,r,phase,amp){
  const n=MZQ===0?14:8
  ctx.beginPath()
@@ -8291,7 +8291,7 @@ function bigMapDraw(c,noMe){if(!L||!S0)return;const g=c.getContext('2d'),W_=c.wi
  S0.team.forEach((t,i)=>{if(i===S0.ai||!t.alive||!t.ps)return;g.fillStyle='#fff';g.strokeStyle='#2f7fd0';g.lineWidth=2;g.beginPath();g.arc(PX(t.ps.x),PY(t.ps.y),k*.4,0,7);g.fill();g.stroke()});
  c._me={x:PX(S0.x),y:PY(S0.y),k};if(!noMe)bigMapMe(g,c._me,0);  g.textBaseline='alphabetic'}
 /* ★ 12-13 老師「你在這 改成主角小人走路」：地圖上自己的位置＝現在操作的英雄原地踏步(正面走路圖 4 格輪播)，腳下一圈黃光方便找；走路圖沒載到才退回紅圈 */
-function bigMapMe(g,me,fr){const x=me.x,y=me.y,k=me.k,hk=hero().k,im=oImg('h_'+hk+'_walk'),pu=.5+.5*Math.sin(performance.now()/260);  g.save();g.strokeStyle='rgba(255,224,102,'+(.55+.4*pu)+')';g.lineWidth=Math.max(2,k*.18);g.beginPath();g.ellipse(x,y,k*(1.05+.25*pu),k*(.5+.12*pu),0,0,7);g.stroke();g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,y,k*.7,k*.3,0,0,7);g.fill();  if(im){const DW=Math.max(40,k*4.2)*hScale(hk);g.imageSmoothingEnabled=true;g.drawImage(im,(fr%4)*CELL,0,CELL,CELL,x-DW/2,y-DW*hFoot(hk),DW,DW)}else{g.fillStyle='#fff';g.strokeStyle='#e0443a';g.lineWidth=3;g.beginPath();g.arc(x,y,Math.max(6,k*.55),0,7);g.fill();g.stroke()}g.restore()}
+function bigMapMe(g,me,fr){const x=me.x,y=me.y,k=me.k,hk=hero().k,im=oImg('h_'+hk+'_walk'),pu=.5+.5*Math.sin(performance.now()/260);  g.save();g.strokeStyle='rgba(255,224,102,'+(.55+.4*pu)+')';g.lineWidth=Math.max(2,k*.18);g.beginPath();g.ellipse(x,y,k*(1.05+.25*pu),k*(.5+.12*pu),0,0,7);g.stroke();g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,y,k*.7,k*.3,0,0,7);g.fill();  if(im){const DW=Math.max(40,k*4.2)*hScale(hk);g.imageSmoothingEnabled=true;g.drawImage(im,(fr%4)*hc(im),0,hc(im),hc(im),x-DW/2,y-DW*hFoot(hk),DW,DW)}else{g.fillStyle='#fff';g.strokeStyle='#e0443a';g.lineWidth=3;g.beginPath();g.arc(x,y,Math.max(6,k*.55),0,7);g.fill();g.stroke()}g.restore()}
 /* ★ 12-14 老師：「地圖可以用滑鼠滾輪拉近拉遠，視野中心要對準主角，玩家也可以拖曳視野中心去看每個角落。」
    整張地圖先畫在一張比較大的底圖(bg)上，畫面(c)只是從底圖裁一塊出來放大：V.z＝倍率(1＝整張)、V.cx／V.cy＝視野中心(0～1)。
    滾輪／雙指＝縮放，按住拖曳＝移動，都不會拖出地圖外；🎯＝回到主角。 */
@@ -10551,7 +10551,8 @@ function mspOf(ty){const im=IMG['m_'+ty+'_sp'];return im&&im.complete&&im.natura
    以前怪物不管畫多大都先縮成 96×96 ⇒ 大隻的王格子粗、小怪格子細。改成照「畫在地圖上的大小」換算成和英雄同樣的格子密度(每 39 點＝96 格)，
    原圖不夠細(王的動作表)就用原圖的格子，不會硬放大成糊的。緊急退回舊算法：window._mzPx96=1 */
 const monsterCells=new WeakMap()
-function mzPxN(world,src){if(window._mzPx96)return 96;return Math.max(16,Math.min(src,Math.round(world*96/DRAW/4)*4))}
+let _hpxT=-1,_hpx=96;function mzHeroPx(){if(_hpxT!==time){_hpxT=time;try{const h=S0&&hero(),im=h&&oImg('h_'+h.k+'_walk');_hpx=im?hc(im):96}catch(e){_hpx=96}}return _hpx}   /* 跟著英雄圖的實際格子密度走：英雄換高解析度圖，怪物物件也一起變細 */
+function mzPxN(world,src){if(window._mzPx96)return 96;return Math.max(16,Math.min(src,Math.round(world*mzHeroPx()/DRAW/4)*4))}
 function monsterPixels(im,f=-1,nw=96,nh=nw){
  let cells=monsterCells.get(im)
  if(!cells)monsterCells.set(im,cells=new Map())
@@ -10631,6 +10632,8 @@ function debIcons(x,y,st){if(!st)return;const ks=Object.keys(st).filter(k=>DEBI[
 /* ★ v5.760.0(暫定) 優化文字：暈眩的三顆星原本每格設字型＋畫 3 次字，改成先畫成一張小圖再貼 3 次(外觀相同) */
 function stars(x,y){const k=ctx.getTransform().a;let c=stars._c;if(!c||stars._k!==k||stars._g!==TXC_G){c=stars._c=document.createElement('canvas');stars._k=k;stars._g=TXC_G;c.width=c.height=Math.max(1,Math.ceil(20*k));const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.fillStyle='#ffe066';g.font='14px '+FNT;g.textAlign='center';g.fillText('★',10,15)}
  for(let i=0;i<3;i++){const a=time*5+i*2.1;ctx.drawImage(c,x+Math.cos(a)*16-10,y+Math.sin(a)*5-15,20,20)}}
+/* ★ T1218aj 老師 12-19「荒島和幻境迷宮的英雄解析度提高…以後解析度都統一」：英雄圖不再寫死 96 點一格，改成照圖寬自動切(一律 4 欄)，Codex 交高解析度圖直接換檔即可 */
+function hc(im){return im&&im.naturalWidth?im.naturalWidth/4:CELL}
 const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色在地圖上的比例不對，英雄縮小 50%（78→39；失明視野仍用原本的 78） */
 /* 老師 12-07：每位英雄圖裡的頭高(格子 96px 裡，量頭頂到下巴，不含帽子、皇冠、光環)與腳底位置。
    畫的時候以頭高 32 為準縮放(0.9～1.3 倍)，並以腳底對齊站立點，所以大家頭差不多大、腳都踩在同一條線上。 */
@@ -10667,7 +10670,7 @@ function sweatFx(x,cy,dw){const top=cy-dw*.42;ctx.save();for(let i=0;i<5;i++){co
 const GLW={m:new Map(),pad:18,max:72};
 function glowImg(im,id,fr,row){const key=id+'|'+fr+'|'+row;let c=GLW.m.get(key);if(c){GLW.m.delete(key);GLW.m.set(key,c);return c}
  const P=GLW.pad,W=CELL+P*2;if(!GLW.sil){GLW.sil=document.createElement('canvas');GLW.sil.width=GLW.sil.height=CELL}
- const sg=GLW.sil.getContext('2d');sg.globalCompositeOperation='source-over';sg.clearRect(0,0,CELL,CELL);sg.drawImage(im,fr*CELL,row*CELL,CELL,CELL,0,0,CELL,CELL);sg.globalCompositeOperation='source-in';sg.fillStyle='#ffb400';sg.fillRect(0,0,CELL,CELL);
+ const sg=GLW.sil.getContext('2d');sg.globalCompositeOperation='source-over';sg.clearRect(0,0,CELL,CELL);sg.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,CELL,CELL);sg.globalCompositeOperation='source-in';sg.fillStyle='#ffb400';sg.fillRect(0,0,CELL,CELL);
  if(GLW.m.size>=GLW.max){const k0=GLW.m.keys().next().value;c=GLW.m.get(k0);GLW.m.delete(k0)}else{c=document.createElement('canvas');c.width=c.height=W}
  const g=c.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);
  g.globalAlpha=.13;for(let i=0;i<16;i++){const a=i/16*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*15,P+Math.sin(a)*15)}
@@ -10814,7 +10817,7 @@ function drawPlayer0(depth=0){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.
  let {facing,sheet,row,fr,flip,sw,rolling,turn,leftRoll,rlI,flipJump}=playerPose(h,k)
  if(k==='sword'&&sheet==='walk'&&S0.moving===1&&!S0.guard&&!v3active&&swordWalkRows.has(h)){
   const eight=oImg('h_sword_walk8')
-  if(eight&&eight.naturalWidth===384&&eight.naturalHeight===768){
+  if(eight&&eight.naturalWidth&&eight.naturalHeight===eight.naturalWidth*2){
    sheet='walk8';row=swordWalkRows.get(h);flip=false
   }
  }
@@ -10833,14 +10836,14 @@ function drawPlayer0(depth=0){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.
  if(hp_>0){const dx=h.hurtDx||-S0.face,e=Math.sin(hp_*Math.PI*.5);ctx.translate(dx*12*e,0);ctx.rotate(dx*(sw?.12:.3)*e);const q=hp_>.75?(hp_-.75)*4:0;ctx.scale(1+.14*q,1-.16*q)}
  if(flip)ctx.scale(-1,1);
  if(S0.iv>0&&S0.roll<=0&&Math.floor(time*20)%2)ctx.globalAlpha*=.55;
- if(!submerged&&burstGlow(h)){try{const gi=glowImg(im,'h_'+k+'_'+(im===IMG['h_'+k+'_'+sheet]?sheet:'walk'),fr,row),q=DW/CELL,ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.72+.28*Math.sin(time*5));ctx.drawImage(gi,-DW/2-GLW.pad*q,-DW*FT-GLW.pad*q,gi.width*q,gi.height*q);ctx.globalAlpha=ga}catch(err){}}ctx.drawImage(im,fr*CELL,row*CELL,CELL,CELL,-DW/2,-DW*FT,DW,DW);
+ if(!submerged&&burstGlow(h)){try{const gi=glowImg(im,'h_'+k+'_'+(im===IMG['h_'+k+'_'+sheet]?sheet:'walk'),fr,row),q=DW/CELL,ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.72+.28*Math.sin(time*5));ctx.drawImage(gi,-DW/2-GLW.pad*q,-DW*FT-GLW.pad*q,gi.width*q,gi.height*q);ctx.globalAlpha=ga}catch(err){}}ctx.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),-DW/2,-DW*FT,DW,DW);
  if(submerged){ctx.restore();return}
- if(hp_>0){const g=HURTC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,CELL,CELL);g.drawImage(im,fr*CELL,row*CELL,CELL,CELL,0,0,CELL,CELL);g.globalCompositeOperation='source-atop';
+ if(hp_>0){const g=HURTC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,CELL,CELL);g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,CELL,CELL);g.globalCompositeOperation='source-atop';
   g.fillStyle=hp_>.7?'rgba(255,255,255,.85)':'rgba(255,40,40,'+(.55*hp_/.7)+')';g.fillRect(0,0,CELL,CELL);ctx.drawImage(HURTC,-DW/2,-DW*FT,DW,DW)}
  if(S0.tree==='glacier'&&S0.climate?.meter>0){
   const cold=Math.min(1,S0.climate.meter/100),g=HURTC.getContext('2d')
   g.save();g.globalCompositeOperation='source-over';g.clearRect(0,0,CELL,CELL)
-  g.drawImage(im,fr*CELL,row*CELL,CELL,CELL,0,0,CELL,CELL)
+  g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,CELL,CELL)
   g.globalCompositeOperation='source-in'
   const edge=CELL*(FT-cold*.95),ice=g.createLinearGradient(0,edge-CELL*.12,0,edge+CELL*.35)
   ice.addColorStop(0,'rgba(165,233,255,0)');ice.addColorStop(.38,'rgba(221,251,255,.68)');ice.addColorStop(1,'rgba(96,195,255,.56)')
@@ -12454,8 +12457,8 @@ function victory(){if(S0&&S0.tut)return tutEnd();if(S0&&S0.mp){S0.won=1;S0.bossD
  showModal(`<h2 style="text-align:center">🏆 勝利！</h2><div class="winfx"><img src="../fx/ui/%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.webp" alt=""><canvas id="winc" width="360" height="360"></canvas></div><p class="cheer">${h.d.n}打倒了${BN()}！你們好厲害！</p><div class="row"><button class="mb pri" id="mOk">去營地休息</button></div>`,false);
  const c=$('winc'),g=c.getContext('2d');let t0=performance.now();const sw=HWIN.has(h.k),wid='h_'+h.k+'_win';if(sw&&!IMG[wid])heroLoad([h.k]);
  cancelAnimationFrame(winAnim);(function an(){if(!c.isConnected)return;winAnim=requestAnimationFrame(an);const t=(performance.now()-t0)/1000;g.clearRect(0,0,360,360);g.fillStyle='rgba(255,213,74,.25)';g.beginPath();g.arc(180,200,140+Math.sin(t*2)*6,0,7);g.fill();
-  if(sw&&oImg(wid)){const im=IMG[wid];let row=0,fr=Math.floor(t*6);if(fr>=4){row=1;fr=Math.floor((t-4/6)*4)%4}g.drawImage(im,fr*CELL,row*CELL,CELL,CELL,40,30,300,300)}
-  else{const im=IMG['h_'+h.k+'_jump'];const fr=Math.floor(t*5)%4;if(im&&im.complete&&im.naturalWidth)g.drawImage(im,fr*CELL,0,CELL,CELL,40,30-Math.abs(Math.sin(t*4))*16,300,300)}})();
+  if(sw&&oImg(wid)){const im=IMG[wid];let row=0,fr=Math.floor(t*6);if(fr>=4){row=1;fr=Math.floor((t-4/6)*4)%4}g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),40,30,300,300)}
+  else{const im=IMG['h_'+h.k+'_jump'];const fr=Math.floor(t*5)%4;if(im&&im.complete&&im.naturalWidth)g.drawImage(im,fr*hc(im),0,hc(im),hc(im),40,30-Math.abs(Math.sin(t*4))*16,300,300)}})();
  $('mOk').onclick=camp}
 function camp(){S0.team.forEach(t=>{if(!t.alive){reviveHero(t);t.hp=Math.round(t.mh*.5)}else t.hp=Math.min(t.mh,t.hp+t.mh*.5)});
  showModal(`<h2>🔥 營地休息</h2><div class="npc"><img src="../fx/ui/%E6%B3%A1%E5%A5%BD%E4%B8%80%E6%9D%AF%E8%8C%B6.webp" alt=""><div class="say">喝杯熱茶，好好休息！<br>全隊回復一半血量，倒下的隊友也醒過來了。</div></div><div class="ch"><button id="cB">✨ 選一個稀有祝福</button><button id="cS">🍵 逛${farmerStall()}（🍃 ${S0.coins}）</button></div><div class="row"><button class="mb pri" id="cE">看看這一層的成果！</button></div>`,false);
