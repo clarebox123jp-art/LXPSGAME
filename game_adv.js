@@ -15841,11 +15841,13 @@ function advFinishCutscene() {
 
   const _continueToBattle = () => {
     try{ if(bg) bg.classList.remove('visible'); }catch(_){}
-    setTimeout(() => {
+    /* ★ v轉場 老師 12-19 換頁黑色淡入淡出:劇情 → 戰鬥:場景淡掉後再整片漸黑、黑幕下開戰、漸亮(總時間和原本 900ms 差不多) */
+    const _goBattle = () => {
       try{ if(ov) ov.style.display = 'none'; }catch(_){}
       try{ advPrepareSessionQuestions(); }catch(e){ console.error('[advFinishCutscene prepareQ]', e); }
       try{ advStartBattle(); }catch(e){ console.error('[advFinishCutscene startBattle]', e); }
-    }, 900);
+    };
+    setTimeout(() => { if(window.lxFade) window.lxFade(_goBattle); else _goBattle(); }, window.lxFade ? 680 : 900);
   };
 
   if(_needJpDiff){
@@ -28115,6 +28117,11 @@ function advShowUnlockHero() {
 }
 
 function advCloseUnlock() {
+  /* ★ v轉場 老師 12-19 換頁黑色淡入淡出:解鎖英雄視窗 → 回關卡選單:先漸黑,黑幕下收視窗/退冒險,400ms 後開關卡頁再漸亮 */
+  if(window.lxFade && !(window.lxFade.busy && window.lxFade.busy())){ window.lxFade(function(){ return new Promise(function(res){ try{ _advCloseUnlockRun(); }catch(e){ console.error('[advCloseUnlock]', e); } setTimeout(res, 450); }); }); return; }
+  _advCloseUnlockRun();
+}
+function _advCloseUnlockRun() {
   document.getElementById('adv-unlock-overlay').classList.remove('show');
   // ★ 清除冒險寵物
   if(typeof G !== 'undefined' && G) { G.pets = []; G.inv2 && (G.inv2 = G.inv2.fill(null)); }
@@ -29265,7 +29272,7 @@ async function advStartWinSequence() {
     try{ _setNavDot('英雄', true); }catch(_){}
     const _bossLUsShortcut = (typeof window !== 'undefined' && window._lastBossLevelUps) || [];
     window._lastBossLevelUps = [];
-    const _goAdvShortcut = () => { try{ openAdventureOverlay(); }catch(e){ exitAdventureMode(); } };
+    const _goAdvShortcut = () => { const _f = () => { try{ openAdventureOverlay(); }catch(e){ exitAdventureMode(); } }; if(window.lxFade) window.lxFade(_f); else _f(); };   /* ★ v轉場 老師 12-19 換頁黑色淡入淡出 */
     if(_bossLUsShortcut.length){
       setTimeout(() => _showLevelUpSequence(_bossLUsShortcut, _goAdvShortcut), 150); // ★ v3.14.23 縮短結算→升級間隔(原400ms)
     } else {
@@ -29420,7 +29427,7 @@ async function advHeroMeetDone() {
   // ★ 若有角色升級，先演出升級畫面
   const _bossLUs = (typeof window !== 'undefined' && window._lastBossLevelUps) || [];
   window._lastBossLevelUps = [];
-  const _goAdv = () => { try{ openAdventureOverlay(); }catch(e){ exitAdventureMode(); } };
+  const _goAdv = () => { const _f = () => { try{ openAdventureOverlay(); }catch(e){ exitAdventureMode(); } }; if(window.lxFade) window.lxFade(_f); else _f(); };   /* ★ v轉場 老師 12-19 換頁黑色淡入淡出 */
   if(_bossLUs.length){
     setTimeout(() => _showLevelUpSequence(_bossLUs, _goAdv), 150); // ★ v3.14.23 縮短結算→升級間隔(原400ms)
   } else {
@@ -29792,6 +29799,11 @@ function advPlayAgainEasier(){
 // ★ v1.0.20260422.0104 — 敗北後「先放過他，回學校休整」：保留進度回關卡選擇頁
 //   參考 advMiniResultGoHome 的清理流程，但此處不需清小怪戰特有旗標
 async function advGoRestAtSchool(){
+  /* ★ v轉場 老師 12-19 換頁黑色淡入淡出:結算「回學校休息」→ 關卡選單:先漸黑再收戰鬥畫面 */
+  if(window.lxFade && !(window.lxFade.busy && window.lxFade.busy())){ window.lxFade(function(){ return new Promise(function(res){ try{ _advGoRestAtSchoolRun(); }catch(e){ console.error('[advGoRestAtSchool]', e); } setTimeout(res, 450); }); }); return; }
+  return _advGoRestAtSchoolRun();
+}
+async function _advGoRestAtSchoolRun(){
   try{
     // 關閉結算視窗
     const _resOv = document.getElementById('adv-result-overlay');
@@ -29837,6 +29849,11 @@ async function advGoRestAtSchool(){
 }
 
 function advBackToTitle() {
+  /* ★ v轉場 老師 12-19 換頁黑色淡入淡出:結算 → 回關卡選單:同 advCloseUnlock */
+  if(window.lxFade && !(window.lxFade.busy && window.lxFade.busy())){ window.lxFade(function(){ return new Promise(function(res){ try{ _advBackToTitleRun(); }catch(e){ console.error('[advBackToTitle]', e); } setTimeout(res, 450); }); }); return; }
+  _advBackToTitleRun();
+}
+function _advBackToTitleRun() {
   document.getElementById('adv-result-overlay').classList.remove('show');
   exitAdventureMode();
   bgmStop();
@@ -75358,7 +75375,7 @@ async function showLoginGate() {
       _sgWaited += 200;
     }
   }
-  if(window._gUserId && window._lxpsLoggedInThisSession){ openAdventureOverlay(); return; }
+  if(window._gUserId && window._lxpsLoggedInThisSession){ if(window.lxFade){ window.lxFade(function(){ openAdventureOverlay(); }); return; } openAdventureOverlay(); return; }   /* ★ v轉場 老師 12-19 換頁黑色淡入淡出:首頁 → 關卡選單 */
   // ★ v3.11.14 — Firebase 尚未載入 → 不准訪客進入,顯示閘門 + 重試提示
   //   (舊版這裡會 openAdventureOverlay() 放訪客進去,正是污染雲端的破口之一)
   // ★ v5.176.0(2026-09-11・老師回報「登入以開始遊戲的小視窗還是沒有出現關閉的按鈕」)—

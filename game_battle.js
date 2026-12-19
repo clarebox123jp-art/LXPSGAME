@@ -75068,6 +75068,12 @@ try{
 }catch(_){}
 
 function fadeTransition(cb, duration){
+  /* ★ v轉場 老師 12-19 換頁黑色淡入淡出 — 舊的戰場內黑幕(#fade-overlay 在 #gc 裡,會被關卡頁等蓋住)改走共用 window.lxFade:
+     全螢幕黑幕、漸黑→換頁→等畫好→漸亮;已在轉場中就直接換頁。共用版不在(舊快取)才走下面原本的寫法。 */
+  if(typeof window !== 'undefined' && typeof window.lxFade === 'function'){
+    window.lxFade(function(){ try{ cb(); }catch(e){ console.error('[fadeTransition]',e); } });
+    return;
+  }
   duration = duration||400;
   const ov=document.getElementById('fade-overlay');
   if(!ov){ try{cb();}catch(e){console.error('[fadeTransition]',e);} return; }

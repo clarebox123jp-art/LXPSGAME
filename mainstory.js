@@ -4827,6 +4827,8 @@
     try{ if(typeof G !== "undefined" && G) G._resultShown = true; }catch(_){}
     try{ localStorage.removeItem("adv_battle_snap"); localStorage.removeItem("adv_crash_snapshot"); }catch(_){}
     try{ if(typeof bgmStop === "function") bgmStop(); }catch(_){}
+    /* ★ v轉場 老師 12-19 換頁黑色淡入淡出 */ /* 主線實戰結束 → 回劇情畫面:結算旗標照舊立刻處理;換畫面這段改在黑幕下做 */
+    var _msSwapBack = function(){
     try{
       var gc = document.getElementById("gc");
       if(gc) gc.classList.remove("adv-battle");
@@ -4843,6 +4845,8 @@
       if(win) _msShowRealWin(ctx);
       else _msShowRetry(ctx);
     }, 480);
+    };
+    if(window.lxFade) window.lxFade(_msSwapBack); else _msSwapBack();
   };
   // ── 勝利卡 + 獎勵(冪等)+ 首次技能書 → 強化教學指路 ──
   function _msShowRealWin(ctx){
@@ -6574,11 +6578,15 @@
 
   // 從章節選單播一章:移除選單→播章(review=回顧)→播完回選單(讓玩家挑下一章/回顧其他章)
   function _msPlayFromSelect(cid, review){
+    /* ★ v轉場 老師 12-19 換頁黑色淡入淡出 */ /* 章節選單 → 進入該章劇情:先漸黑,黑幕下收選單、開始播章 */
+    var _go = function(){
     try{ var sel = document.getElementById("mainstory-select-overlay"); if(sel) sel.remove(); }catch(_){}
     window._msRunChapter(cid, function(){
       try{ if(typeof playSfx==="function") playSfx("sfx-confirm",0.5); }catch(_){}
       window._msOpenChapterSelect();                   // 回章節選單
     }, { review: !!review });
+    };
+    if(window.lxFade) window.lxFade(_go); else _go();
   }
 
   // ════════ ★ v5.386.0 主線章節列表 → 關卡選擇頁右側(#adv-info-window)════════
