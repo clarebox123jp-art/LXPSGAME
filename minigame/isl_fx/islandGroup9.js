@@ -9,12 +9,13 @@ const regions={
  seamap_storm:[[[192,101,14,8],[277,97,18,8],[181,136,18,11],[220,186,20,10],[270,171,14,9],[300,206,19,8]],[[50,100,12,9],[49,209,14,8],[89,239,21,8],[151,287,17,9],[235,303,18,6],[337,279,11,7],[371,245,19,7],[403,222,12,7]]]
 };
 function mount(canvas,img,key,opt={}){
- const W=canvas.width=img.naturalWidth||img.width,H=canvas.height=img.naturalHeight||img.height,g=canvas.getContext('2d');
+ // Claude 12-19 效能：大地圖 2048 寬時每次逐點重算約 10ms；水光/樹冠是柔和動態，畫布降到最多 1024 寬(畫面用 CSS 撐滿)，運算量剩 1/4
+ const NW=img.naturalWidth||img.width,NH=img.naturalHeight||img.height,K=Math.min(1,1024/NW),W=canvas.width=Math.round(NW*K),H=canvas.height=Math.round(NH*K),g=canvas.getContext('2d',{willReadFrequently:true});
  if(canvas.style)canvas.style.pointerEvents='none';
  const s=W/450,tiles=[];
  if(!opt.still)(regions[key]||[]).forEach((list,sea)=>list.forEach(([X,Y,rx,ry],index)=>{
   const x=Math.floor((X-rx)*s),y=Math.floor((Y-ry)*s),w=Math.floor(rx*s*2),h=Math.floor(ry*s*2);
-  g.drawImage(img,x,y,w,h,x,y,w,h);
+  g.drawImage(img,x/K,y/K,w/K,h/K,x,y,w,h);
   const a=g.getImageData(x,y,w,h).data,b=g.createImageData(w,h),points=[];
   g.clearRect(x,y,w,h);
   for(let i=0;i<w*h;i++){
