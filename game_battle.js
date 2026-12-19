@@ -10916,6 +10916,8 @@ const ELEMENT_DB = {
 //   讀取(原 const ELEMENT_DB 未掛 window → window.ELEMENT_DB undefined → _elemTag2 查不到 →
 //   世界BOSS頁龍王護盾文案 fallback 顯示英文 element key「earth/fire/dark/grass」)。
 window.ELEMENT_DB = ELEMENT_DB;
+// ★ 12-19 老師定稿「九元素代表符號」(Codex 1219h)：元素圖示從 emoji 換成共用 el9.js 的符號(三個遊戲同一套)；原 emoji 留在 .emoji 給純文字場合用
+try{ if(window.EL9){ for(const _k in ELEMENT_DB){ const _d=ELEMENT_DB[_k]; if(EL9.key(_k)){ _d.emoji=_d.icon; _d.icon=EL9.html(_k); } } } }catch(_eEl9){}
 // element pick state
 let _elemPickHeroIdx = 0;
 let _elemPickSelected = [null,null,null,null]; // indexed by hero pos
@@ -12172,7 +12174,7 @@ function _renderAdvBossPreview(){
   const _mainBossMap = {cat9tail:'九尾空貓怪', apricot:'杏花妖', darkorb:'黑暗球‧希望型態'};
   const variants = (typeof ADV_BOSS_VARIANTS !== 'undefined' && ADV_BOSS_VARIANTS[_adventureStage]) || [];
   const curIdx = (window._advSelectedVariantIdx||0) % Math.max(1, variants.length);
-  const elemIcon = e => e==='fire'?'🔥':e==='earth'?'🪨':e==='grass'?'🌿':e==='water'?'💧':e==='wind'?'🌪️':e==='thunder'?'⚡':e==='light'?'☀️':e==='dark'?'🌑':e==='ice'?'❄️':'⚔️';
+  const elemIcon = e => (window.EL9&&EL9.key(e)) ? EL9.html(e,{size:'1em'}) : (e==='fire'?'🔥':e==='earth'?'🪨':e==='grass'?'🌿':e==='water'?'💧':e==='wind'?'🌪️':e==='thunder'?'⚡':e==='light'?'☀️':e==='dark'?'🌑':e==='ice'?'❄️':'⚔️');   /* ★ 12-19 九元素符號 */
   const _mainNames = Object.values(_mainBossMap);
   // 換路線按鈕（靠左）
   const _switchBtnHtml = variants.length > 1
@@ -17985,7 +17987,7 @@ function updateUI(){
       const _atkElemEl = document.getElementById('b-atk-elem');
       if(_atkElemEl){
         const _atkElemData = (typeof ELEMENT_DB !== 'undefined' && a && a.element) ? ELEMENT_DB[a.element] : null;
-        _atkElemEl.textContent = (_atkElemData && _atkElemData.icon) ? _atkElemData.icon : '👊';
+        _atkElemEl.innerHTML = (_atkElemData && _atkElemData.icon) ? _atkElemData.icon : '👊';   /* ★ 12-19 符號是圖片 ⇒ innerHTML(內容只來自 ELEMENT_DB) */
       }
     }catch(_){}
     // ★ v3.6.0 — 同步刷新技能格 3「知識化為力量」按鈕狀態
@@ -44948,6 +44950,8 @@ function showPopup(h, val, type, _revQ){
   w.className='popup-w';
   const p=document.createElement('div');
   p.className='popup '+_cls;
+  /* ★ 12-19 老師「造成的傷害數字的色彩也跟元素符號對應」：出手的人有屬性 ⇒ 傷害數字用該元素的亮色(描邊沿用原本深色) */
+  try{ if((type==='dmg'||type==='dmg-crit') && window.EL9 && typeof G!=='undefined' && G && G.activeChar && G.activeChar.side!==h.side){ const _k9=EL9.key(G.activeChar.element); if(_k9){ p.style.color=EL9.C[_k9].light; p.classList.add('el9n'); } } }catch(_e9){}
   p.textContent=_txt;
   p.style.cssText='left:0;top:0;';
   w.appendChild(p);
@@ -85485,7 +85489,7 @@ window._diagnoseTreasure = function(heroName){
           sp:  (h._elemAmt&&h._elemAmt.sp)  || 0,
           spd: (h._elemAmt&&h._elemAmt.spd) || 0,
         } : { hp:0, atk:0, sp:0, spd:0 };
-        const _elemStr = _elemData ? (_elemData.icon+_elemData.name) : '(無元素)';
+        const _elemStr = _elemData ? ((_elemData.emoji||'')+_elemData.name) : '(無元素)';
         console.group(h.name+'('+h.side+'-'+h.pos+') 元素:'+_elemStr);
         console.log('當前: hp='+h.curHp+'/'+h.hp+', atk='+h.atk+', sp='+h.sp+', spd='+h.spd, _baseStr);
         console.log(_eqStr);

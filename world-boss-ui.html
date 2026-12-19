@@ -1514,7 +1514,7 @@ window._wbApplyNextBossPreview = function(){
     // 屬性
     const _ed = _ED[_nb.element] || null;
     const _elemEl = _q('.wb-nextboss-elem');
-    if(_elemEl){ _elemEl.textContent = (_ed ? (_ed.icon + ' ' + _ed.name) : '') + '屬性'; }
+    if(_elemEl){ _elemEl.innerHTML = (_ed ? (_ed.icon + ' ' + _ed.name) : '') + '屬性'; }   /* ★ 12-19 九元素符號是圖片 */
     // 素質(HP 統一 10,000,000 故不動;攻擊/特技/速度讀 HERO_DB)(★ v4.8.0)
     const _hd = (window.HERO_DB && window.HERO_DB[_nm]) || null;
     if(_hd){
