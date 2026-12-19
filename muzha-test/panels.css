@@ -201,7 +201,10 @@ body.kbrd #kbSkip:active{transform:translateY(2px);box-shadow:none}
 #mbox .blTy{margin-top:-12px;z-index:1;padding:2px 10px;border-radius:999px;background:var(--c);color:#fff;font-size:12px;font-weight:900}
 #mbox .blN{margin-top:6px;font-size:clamp(16px,2vw,21px)}#mbox .blLv{font-size:13px;font-weight:800;color:var(--c)}.blLv em,.blNow em{font-style:normal;background:#c0392b;color:#fff;border-radius:6px;padding:0 5px;font-size:12px}
 #mbox .blD{margin:6px 8px 0;font-size:clamp(12px,1.5vw,15px);line-height:1.35}#mbox .blc small{margin-top:4px;font-size:12px;opacity:.8}
-#mbox.blPicking{overflow:visible!important}.blPicking .row,.blPicking>h2,.blPicking>p{opacity:0;transition:opacity .3s}
+#mbox.blPicking{overflow:visible!important}
+/* ★ 12-19 老師「三選一被選中的祝福要消除背後視窗框後移到正中間放大後消失」：選中後整個視窗框(底色、邊框、陰影、裝飾角、標題緞帶)淡掉，只剩那張卡飛到正中間 */
+#mbox.blPicking{background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:0!important;backdrop-filter:none!important;transition:background .3s,border-color .3s,box-shadow .3s}
+#mbox.blPicking::before,#mbox.blPicking::after,#mbox.blPicking>*:not(.blc):not(.blGrid):not(.bls):not(:has(.blc)){opacity:0!important;transition:opacity .3s}.blPicking .row,.blPicking>h2,.blPicking>p{opacity:0;transition:opacity .3s}
 #mbox .blc.blGone{opacity:0!important;transform:scale(.7)!important;animation:none;transition:opacity .35s,transform .35s;pointer-events:none}
 #mbox .blc.blGo{z-index:50;transition:transform .5s cubic-bezier(.3,1.2,.4,1);transform:translate(var(--dx),var(--dy)) scale(1.35)!important}
 #mbox .blc.blGlow{box-shadow:0 0 0 4px #fff,0 0 40px 12px var(--c),0 0 90px 30px var(--c2)!important;animation:blPulse .5s ease-in-out infinite alternate}
@@ -273,7 +276,8 @@ body.kbrd #kbSkip:active{transform:translateY(2px);box-shadow:none}
 .aidGot b{color:#c2185b}
 #mbox .aidGot .gemI.big,.aidGot .gemI.big{width:64px!important;height:64px!important;min-width:64px;flex:none;font-size:0}
 /* ★ 12-19 教學按鈕旁的獎勵物品 */
-.lsGift{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:8px;padding:2px 8px;border-radius:12px;background:#fff3c4;border:2px solid #f0b93a;color:#8a4b00;font-size:14px;font-weight:800;vertical-align:middle;animation:lsG 1.6s ease-in-out infinite}
+.lsGift{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:8px;padding:3px 10px;border-radius:14px;background:linear-gradient(#fffdf2,#fff1c9);border:2px solid #fff;box-shadow:0 0 0 2px #d99a12,inset 0 -2px 0 #f3d58a;color:#6b3a00;-webkit-text-stroke:0!important;text-shadow:none!important;letter-spacing:1px;font-size:14px;font-weight:800;vertical-align:middle;animation:lsG 1.6s ease-in-out infinite}
+.lsGift *{-webkit-text-stroke:0!important;text-shadow:none!important}
 .lsGift span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .lsGift img,.lsGift .gemI{width:26px!important;height:26px!important;margin:0!important;object-fit:contain;border-width:2px}
 @keyframes lsG{50%{box-shadow:0 0 10px #ffd34d}}

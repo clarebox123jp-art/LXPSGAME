@@ -188,6 +188,7 @@ self.MZ_PACK=[
 ["fx/tpl/T31.webp", 86280, "36720ba4157899fdc2aec3e9"],
 ["fx/tpl/T32.webp", 274732, "86e7ee776267293bf7d45d7e"],
 ["fx/tpl/T33.webp", 244720, "d31676d5fad6ecb59f3ee2e1"],
+["fx/tpl/T33_ground.webp", 245224, "186b65f28dbad070302ed129"],
 ["fx/tpl/T34.webp", 129492, "9cfa1a72172e9ec417c490a2"],
 ["fx/ui/光暈亮星.webp", 606160, "174f934daf9b9cbba2937c44"],
 ["fx/ui/十連抽.webp", 155600, "e32f3ed90951cbe412c91a38"],

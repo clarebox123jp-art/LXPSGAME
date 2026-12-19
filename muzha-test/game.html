@@ -528,7 +528,7 @@ html body:not(.touch) #bSit::after{content:'G';position:absolute;right:-4px;top:
 #mbox .bagR b{display:block;color:#3a2a10}#mbox .bagR em{font-style:normal;font-size:12px;color:#2e7d32;font-weight:700}#mbox .bagR em.nw{color:#a06a00}#mbox .bagR small{display:block;font-size:12px;color:#6b5a3a}
 #mbox .bagR .bi{font-size:26px;width:34px;text-align:center;flex:none}
 /* ★ T1218ao 老師 12-19：物品最愛愛心(圖片右上角)；最愛的物品回茶館不自動存進倉庫，留在背包 */
-.ch button[data-k]{position:relative}.favH{position:absolute;top:1px;left:30px;width:22px;height:22px;line-height:22px;border-radius:50%;background:rgba(255,255,255,.9);border:1.5px solid #e7a3c3;color:#d4a5b8;font-size:14px;text-align:center;cursor:pointer;z-index:2;font-style:normal;padding:0}.favH.on{color:#ff4f9a;border-color:#ff4f9a;background:#ffe3ef}.bagR .bi{position:relative}.bagR .bi .favH{left:auto;right:-12px;top:-8px}
+.ch button[data-k]{position:relative}.favH{position:absolute;top:1px;left:30px;width:22px;height:22px;line-height:22px;border-radius:50%;background:rgba(255,255,255,.9);border:1.5px solid #e7a3c3;color:#d4a5b8;font-size:14px;text-align:center;cursor:pointer;z-index:2;font-style:normal;padding:0}.favH.on{color:#ff4f9a;border-color:#ff4f9a;background:#ffe3ef}.gLk{position:absolute;top:3px;right:3px;width:24px;height:24px;line-height:23px;border-radius:50%;background:rgba(255,255,255,.95);border:1.5px solid #e7a3c3;color:#d4a5b8;font-size:15px;text-align:center;cursor:pointer;z-index:3;font-style:normal}.gLk.on{color:#ff4f9a;border-color:#ff4f9a;background:#ffe3ef}.bagR .bi{position:relative}.bagR .bi .favH{left:auto;right:-12px;top:-8px}
 @media (max-height:520px){body.touch #btGain{bottom:auto;top:86px;left:150px;font-size:12px;line-height:1.45}#btBig{top:24%}}@keyframes encF{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
 #load{position:fixed;inset:0;z-index:30;background:#0d2216;display:flex;align-items:center;justify-content:center;font-size:18px}
 /* 老師 12-07：編組頁（冒險模式編組頁風格） */
@@ -697,21 +697,21 @@ body.angelChoosing #tutG,body.angelChoosing #view3{display:none!important}
 .cheer{text-align:center;font-weight:900;color:#c25a00;font-size:18px;margin:4px 0 8px}
 .rwc div i img{width:32px;height:32px;object-fit:contain;display:block;margin:auto}
 button,input,select,textarea{font-family:inherit}
-#modal h2{font-family:'Huninn','M PLUS Rounded 1c',system-ui;font-weight:400;font-size:23px;letter-spacing:2px;color:#fff6c8;text-shadow:2.2px 0 .6px #5a3a08,2.033px 0.843px .6px #5a3a08,1.555px 1.555px .6px #5a3a08,0.843px 2.033px .6px #5a3a08,0 2.2px .6px #5a3a08,-0.843px 2.033px .6px #5a3a08,-1.555px 1.555px .6px #5a3a08,-2.033px 0.843px .6px #5a3a08,-2.2px 0 .6px #5a3a08,-2.033px -0.843px .6px #5a3a08,-1.555px -1.555px .6px #5a3a08,-0.843px -2.033px .6px #5a3a08,0 -2.2px .6px #5a3a08,0.843px -2.033px .6px #5a3a08,1.555px -1.555px .6px #5a3a08,2.033px -0.843px .6px #5a3a08,0 4px 0 rgba(0,0,0,.28)}
+#modal h2{font-family:'Huninn','M PLUS Rounded 1c',system-ui;font-weight:400;font-size:23px;letter-spacing:2px;color:#fff6c8;-webkit-text-stroke:4.4px #5a3a08;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 #modal h3{font-family:'Huninn';font-weight:400;color:#7a4a00}
 #modal .mb,.ch button{font-family:'Huninn','M PLUS Rounded 1c',system-ui}
-.mb.pri{color:#fff!important;text-shadow:2.2px 0 .6px #1d6a3a,2.033px 0.843px .6px #1d6a3a,1.555px 1.555px .6px #1d6a3a,0.843px 2.033px .6px #1d6a3a,0 2.2px .6px #1d6a3a,-0.843px 2.033px .6px #1d6a3a,-1.555px 1.555px .6px #1d6a3a,-2.033px 0.843px .6px #1d6a3a,-2.2px 0 .6px #1d6a3a,-2.033px -0.843px .6px #1d6a3a,-1.555px -1.555px .6px #1d6a3a,-0.843px -2.033px .6px #1d6a3a,0 -2.2px .6px #1d6a3a,0.843px -2.033px .6px #1d6a3a,1.555px -1.555px .6px #1d6a3a,2.033px -0.843px .6px #1d6a3a,0 4px 0 rgba(0,0,0,.28)}
-#banner b{font-family:'Huninn';font-weight:400;font-size:24px;color:#fff6c8;text-shadow:2.2px 0 .6px #6a4300,2.033px 0.843px .6px #6a4300,1.555px 1.555px .6px #6a4300,0.843px 2.033px .6px #6a4300,0 2.2px .6px #6a4300,-0.843px 2.033px .6px #6a4300,-1.555px 1.555px .6px #6a4300,-2.033px 0.843px .6px #6a4300,-2.2px 0 .6px #6a4300,-2.033px -0.843px .6px #6a4300,-1.555px -1.555px .6px #6a4300,-0.843px -2.033px .6px #6a4300,0 -2.2px .6px #6a4300,0.843px -2.033px .6px #6a4300,1.555px -1.555px .6px #6a4300,2.033px -0.843px .6px #6a4300,0 4px 0 rgba(0,0,0,.28)}
+.mb.pri{color:#fff!important;-webkit-text-stroke:4.4px #1d6a3a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+#banner b{font-family:'Huninn';font-weight:400;font-size:24px;color:#fff6c8;-webkit-text-stroke:4.4px #6a4300;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 #toast,#actK{font-family:'Huninn';font-weight:400;letter-spacing:1px}
-.cheer,#modal p.cheer{font-family:'Huninn';font-weight:400;font-size:18px;color:#ffd83d;text-shadow:2.2px 0 .6px #1a1a1a,2.033px 0.843px .6px #1a1a1a,1.555px 1.555px .6px #1a1a1a,0.843px 2.033px .6px #1a1a1a,0 2.2px .6px #1a1a1a,-0.843px 2.033px .6px #1a1a1a,-1.555px 1.555px .6px #1a1a1a,-2.033px 0.843px .6px #1a1a1a,-2.2px 0 .6px #1a1a1a,-2.033px -0.843px .6px #1a1a1a,-1.555px -1.555px .6px #1a1a1a,-0.843px -2.033px .6px #1a1a1a,0 -2.2px .6px #1a1a1a,0.843px -2.033px .6px #1a1a1a,1.555px -1.555px .6px #1a1a1a,2.033px -0.843px .6px #1a1a1a}   /* ★ 12-13 老師：原本白字橘框＋陰影很糊，改黃字黑框 */
-.fm-top h2,.fm-nm{font-family:'Huninn';font-weight:400;color:#fff6c8;text-shadow:2.2px 0 .6px #7a4a00,2.033px 0.843px .6px #7a4a00,1.555px 1.555px .6px #7a4a00,0.843px 2.033px .6px #7a4a00,0 2.2px .6px #7a4a00,-0.843px 2.033px .6px #7a4a00,-1.555px 1.555px .6px #7a4a00,-2.033px 0.843px .6px #7a4a00,-2.2px 0 .6px #7a4a00,-2.033px -0.843px .6px #7a4a00,-1.555px -1.555px .6px #7a4a00,-0.843px -2.033px .6px #7a4a00,0 -2.2px .6px #7a4a00,0.843px -2.033px .6px #7a4a00,1.555px -1.555px .6px #7a4a00,2.033px -0.843px .6px #7a4a00,0 4px 0 rgba(0,0,0,.28)}
+.cheer,#modal p.cheer{font-family:'Huninn';font-weight:400;font-size:18px;color:#ffd83d;-webkit-text-stroke:4.4px #1a1a1a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}   /* ★ 12-13 老師：原本白字橘框＋陰影很糊，改黃字黑框 */
+.fm-top h2,.fm-nm{font-family:'Huninn';font-weight:400;color:#fff6c8;-webkit-text-stroke:4.4px #7a4a00;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 .fm-fate{font-family:'Huninn';font-weight:400}
 .fm-card .fn,.fm-vn,.fs b,.fm-skh{font-family:'Huninn';font-weight:400}
 /* ★ 老師 12-14：「迷宮中所有這種邊緣殘破的字 優化」——描邊字原本用 8 個方向硬位移的 text-shadow 疊出來(斜角會缺口、毛邊)，或很粗的 -webkit-text-stroke(尖角會刺出來；不支援 paint-order 的舊瀏覽器還會吃掉筆畫)。
    統一改成「繞一圈 16～24 個方向、帶一點柔邊」的 text-shadow：邊緣圓滑、每種瀏覽器(含舊 iPad)畫出來都一樣。之後新的描邊字直接加 class：.mzOL(一般字，--oc 描邊色、--or 粗細，預設 2.2px 深色)；.mzOLb(大標題用，更粗更密)。 */
 .mzOL{--oc:#1a1a1a;--or:2.2px;text-shadow:calc(var(--or)*1.0) 0 .6px var(--oc),calc(var(--or)*0.924) calc(var(--or)*0.383) .6px var(--oc),calc(var(--or)*0.707) calc(var(--or)*0.707) .6px var(--oc),calc(var(--or)*0.383) calc(var(--or)*0.924) .6px var(--oc),0 calc(var(--or)*1.0) .6px var(--oc),calc(var(--or)*-0.383) calc(var(--or)*0.924) .6px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*0.707) .6px var(--oc),calc(var(--or)*-0.924) calc(var(--or)*0.383) .6px var(--oc),calc(var(--or)*-1.0) 0 .6px var(--oc),calc(var(--or)*-0.924) calc(var(--or)*-0.383) .6px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*-0.707) .6px var(--oc),calc(var(--or)*-0.383) calc(var(--or)*-0.924) .6px var(--oc),0 calc(var(--or)*-1.0) .6px var(--oc),calc(var(--or)*0.383) calc(var(--or)*-0.924) .6px var(--oc),calc(var(--or)*0.707) calc(var(--or)*-0.707) .6px var(--oc),calc(var(--or)*0.924) calc(var(--or)*-0.383) .6px var(--oc)}
 .mzOLb{--oc:#1a1a1a;--or:4px;text-shadow:calc(var(--or)*1.0) 0 .8px var(--oc),calc(var(--or)*0.966) calc(var(--or)*0.259) .8px var(--oc),calc(var(--or)*0.866) calc(var(--or)*0.5) .8px var(--oc),calc(var(--or)*0.707) calc(var(--or)*0.707) .8px var(--oc),calc(var(--or)*0.5) calc(var(--or)*0.866) .8px var(--oc),calc(var(--or)*0.259) calc(var(--or)*0.966) .8px var(--oc),0 calc(var(--or)*1.0) .8px var(--oc),calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px var(--oc),calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px var(--oc),calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px var(--oc),calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px var(--oc),calc(var(--or)*-1.0) 0 .8px var(--oc),calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px var(--oc),calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px var(--oc),calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px var(--oc),calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px var(--oc),0 calc(var(--or)*-1.0) .8px var(--oc),calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px var(--oc),calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px var(--oc),calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px var(--oc),calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px var(--oc),calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px var(--oc),calc(calc(var(--or)*.55)*1.0) 0 .8px var(--oc),calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px var(--oc),calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px var(--oc),0 calc(calc(var(--or)*.55)*1.0) .8px var(--oc),calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px var(--oc),calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px var(--oc),calc(calc(var(--or)*.55)*-1.0) 0 .8px var(--oc),calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px var(--oc),calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px var(--oc),0 calc(calc(var(--or)*.55)*-1.0) .8px var(--oc),calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px var(--oc),calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px var(--oc)}
-#fmGo{font-family:'Huninn';font-weight:400;text-shadow:2.2px 0 .6px #14602f,2.033px 0.843px .6px #14602f,1.555px 1.555px .6px #14602f,0.843px 2.033px .6px #14602f,0 2.2px .6px #14602f,-0.843px 2.033px .6px #14602f,-1.555px 1.555px .6px #14602f,-2.033px 0.843px .6px #14602f,-2.2px 0 .6px #14602f,-2.033px -0.843px .6px #14602f,-1.555px -1.555px .6px #14602f,-0.843px -2.033px .6px #14602f,0 -2.2px .6px #14602f,0.843px -2.033px .6px #14602f,1.555px -1.555px .6px #14602f,2.033px -0.843px .6px #14602f,0 4px 0 rgba(0,0,0,.28)}
+#fmGo{font-family:'Huninn';font-weight:400;-webkit-text-stroke:4.4px #14602f;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 .nm,#mnm{font-family:'Huninn';font-weight:400}
 
 /* ★ 12-08 種種子畫面／教學提示／劇情 */
@@ -1033,7 +1033,7 @@ html body #bGY{right:202px;bottom:238px}
 #sigIn .sgCt{font-weight:700;color:#1d5f8f}#sigIn .sgShot{display:block;width:100%;border-radius:10px;border:2px solid #8cc6f0;margin-top:6px}
 #sigIn .sgOk{display:block;margin:12px auto 0;padding:8px 34px;font-size:17px;font-weight:900;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#f2b930);color:#5a3a00;cursor:pointer}
 </style>
-<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218au6">
+<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218ba">
 <style>
 #modal #mbox.groveBox{position:fixed;inset:0;zoom:1!important;border-radius:0;animation:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;overflow:hidden!important;box-sizing:border-box;padding:0!important;border:0;outline:none;background:#123e34;max-width:none!important}
 .grove{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3vh;padding:1.6vh 2vw 2vh;box-sizing:border-box;font: bold clamp(15px,min(1.61vw,2.8vh),38px)/1.35 LxAdvS2,system-ui,sans-serif;color:#294638;background:linear-gradient(#092739bf,transparent 40%,#122c21c9),url(img/plant_bg.webp) center/cover;text-align:center}
@@ -1654,9 +1654,14 @@ function mzqTick(ms){if(MZQ_FIX||MZQ>=2||paused||document.hidden)return;if(ms>20
 let SNDV=[];function sndSlot(){const t=performance.now();SNDV=SNDV.filter(x=>t-x<300);if(SNDV.length>=MZQ_SND[MZQ])return false;SNDV.push(t);return true}
 const MZ_START_ZOOM=1.12
 let DPR=1,VW=0,VH=0,SC=1,SC0=1,ZM=MZ_START_ZOOM;
-function resize(){panelFrame=null;DPR=Math.min(MZQ_DPR[MZQ],window.devicePixelRatio||1);if(navigator.maxTouchPoints>0&&!MZQ_FIX)DPR=Math.min(DPR,Math.sqrt((MZQ===2?850000:1550000)/Math.max(1,innerWidth*innerHeight)));VW=innerWidth;VH=innerHeight;const pw=Math.round(VW*DPR),ph=Math.round(VH*DPR);if(cv.width!==pw)cv.width=pw;if(cv.height!==ph)cv.height=ph;cv.style.width=VW+'px';cv.style.height=VH+'px';SC0=Math.max(.6,Math.min(3,Math.min(VW/560,VH/354)));SC=SC0*ZM;}   /* ★ 12-08 老師：預設角色和場景照老師截圖的大小(角色約畫面高 15%)；可放大 1 倍、縮小一半 */
+function resize(){panelFrame=null;DPR=Math.min(MZQ_DPR[MZQ],window.devicePixelRatio||1);if(navigator.maxTouchPoints>0&&!MZQ_FIX)DPR=Math.min(DPR,Math.sqrt((MZQ===2?850000:1550000)/Math.max(1,innerWidth*innerHeight)));VW=innerWidth;VH=innerHeight;const pw=Math.round(VW*DPR),ph=Math.round(VH*DPR);if(cv.width!==pw)cv.width=pw;if(cv.height!==ph)cv.height=ph;cv.style.width=VW+'px';cv.style.height=VH+'px';SC0=Math.max(.6,Math.min(3,Math.min(VW/560,VH/354)));ZM=mzZClamp(ZM);SC=SC0*ZM;}   /* ★ 12-08 老師：預設角色和場景照老師截圖的大小(角色約畫面高 15%)；可放大 1 倍、縮小一半 */
 /* 老師 12-07：滑鼠滾輪、觸控板、兩指捏合 → 視野拉近拉遠(0.6～1.8 倍) */
-function setZoom(z){ZM=Math.max(.5,Math.min(2,z));SC=SC0*ZM}
+/* ★ 12-19 老師「圖1 是迷宮中最遠的視角限制、圖2 是最近視野但希望再近一點，套用到所有裝置」：
+   改成以「角色佔畫面高度」為準，所有裝置一樣：最遠＝角色約畫面高 10%(SC＝畫面高×0.00339)、最近＝約 21%(SC＝畫面高×0.0070，比圖2 的 17% 再近一點)。
+   (角色在世界中約 30 點高；SC＝每 1 點世界畫幾個螢幕點) */
+const MZ_ZFAR=.00339,MZ_ZNEAR=.0070;
+function mzZClamp(z){const lo=MZ_ZFAR*VH/SC0,hi=MZ_ZNEAR*VH/SC0;return Math.max(lo,Math.min(hi,z))}
+function setZoom(z){ZM=mzZClamp(z);SC=SC0*ZM}
 addEventListener('resize',resize);resize();
 function rngF(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
@@ -4492,6 +4497,15 @@ function castExtra(c,ally,enemy){
 }
 // 橫排素材已將數個效果烘在同一張圖，改用對應的單體動畫，逐一跟隨當下目標。
 const singleBurst={B01:'T23',B02:'T24',B03:'T24',B04:'T01',B05:'T17',B10:'T11',B12:'T26',B15:'T31',B16:'T26',B23:'T21',B29:'T26',B30:'T23',B31:'T31',B32:'T13',B35:'T03',B36:'T15'}
+/* ★ 12-19 老師「占星師這招(命運塔羅牌的星光傳送陣 T33)特效要改成放在角色圖層下方」：
+   原本技能動畫是蓋在整個畫面上方的圖層，一定壓住角色。地面型的改成先轉成靜態影格表(fx/tpl/T33_ground.webp，7 欄×4 列、每格 256)，
+   在地面層(角色之前)一格一格畫，傳送陣中心對準施法者腳下。以後其他招也要放腳下，在 GFXG 補一筆：[影格表, 欄數, 格數, 每格大小, 圓心高度比例] */
+const GFXG={'tpl/T33':['tpl/T33_ground',7,28,256,.83]},GFXI={};
+function gfxAdd(path,t,ally,c,ms,w){const G=GFXG[path];let im=GFXI[G[0]];if(!im){im=GFXI[G[0]]=new Image();im.src='../fx/'+G[0]+'.webp?v=T1218ba'}(S0.gfx=S0.gfx||[]).push({G,im,t,ally,c,t0:time,ms:ms||1200,w})}
+window.__mzGfxTest=(ms)=>gfxAdd('tpl/T33',hero(),true,{game:S0,room:L,battle:S0.bt||null},ms||4000,240);   /* 測試用：在自己腳下放一次傳送陣 */
+function gfxDrawG(){const L0=S0&&S0.gfx;if(!L0||!L0.length)return;for(let i=L0.length-1;i>=0;i--){const o=L0[i],e=(time-o.t0)*1000;if(e>=o.ms||!castHere(o.c)){L0.splice(i,1);continue}
+  const {G,im,t,ally}=o;if(!im.naturalWidth)continue;const p=ally?(t===hero()?S0:t.ps):t;if(!p)continue;const f=Math.min(G[2]-1,Math.floor(e/o.ms*G[2])),S=G[3],w=o.w,gy=p.y-(p.gh||0)*12
+  ctx.save();if(e>o.ms-200)ctx.globalAlpha=(o.ms-e)/200;ctx.drawImage(im,(f%G[1])*S,Math.floor(f/G[1])*S,S,S,p.x-w/2,gy-w*G[4],w,w);ctx.restore()}}
 function castPart(c,path,ms,side,w){
  const tpl=path.startsWith('tpl/')?path.slice(4):(/_all(?:_|$)/.test(path)&&!path.includes('B03_enemy')?singleBurst[path.slice(6,9)]:null)
  if(tpl){
@@ -4506,6 +4520,7 @@ function castPart(c,path,ms,side,w){
   if(seen.has(t))return;seen.add(t);
   if(!group||performance.now()-group.start>180)group={start:performance.now(),count:0};
   const ally=S0.team.includes(t);
+  if(GFXG[path]){gfxAdd(path,t,ally,c,ms,w);return}   /* ★ 12-19 地面型特效畫在角色底下 */
   wfxAt(path,0,0,ally?w:Math.max(w,Math.min(360,t.d.h*2.5)),ms,0,{t,ally,c,group});
  }
  // 全隊技能顯示在各自的位置，單體技能只跟著實際目標。
@@ -5965,7 +5980,7 @@ function matRest(s){
 }
 function whCount(){const W=whLoad();return matList(W.mats).length+W.g.length+W.t.length+WH_IT.filter(q=>W.i[q[0]]>0).length}
 function whLog(w,q,x){const W=whLoad();W.log.push({t:Date.now(),w,gid:q&&(q.gid||q.id)||'',n:q&&q.n||'',run:(S0&&S0.rid)||'',x:x||''});if(W.log.length>120)W.log.splice(0,W.log.length-120)}
-function whPack(q,on){return {gid:q.gid,n:q.n,icon:q.icon||'',slot:q.slot,slotN:q.slotN||'',r:q.r,rn:q.rn||'',color:q.color||'',fx:(q.fx||[]).map(e=>({k:e.k,v:e.v})),en:Math.max(0,Math.min(5,q.en|0))||undefined,img:q.img||undefined,src:q.src||'',t:q.t||Date.now(),on:on||'',hold:q.hold?1:undefined}}
+function whPack(q,on){return {gid:q.gid,n:q.n,icon:q.icon||'',slot:q.slot,slotN:q.slotN||'',r:q.r,rn:q.rn||'',color:q.color||'',fx:(q.fx||[]).map(e=>({k:e.k,v:e.v})),en:Math.max(0,Math.min(5,q.en|0))||undefined,fav:q.fav?1:undefined,img:q.img||undefined,src:q.src||'',t:q.t||Date.now(),on:on||'',hold:q.hold?1:undefined}}
 function whSid(q){const s=String(q.gid||q.id||'');return '#'+(s.indexOf('-')>0?s.split('-').slice(1).join('-'):s.slice(-6))}
 /* 回到種種子畫面、沒有進行中的探險時：把上次帶出門沒結算到的東西(例如中途關掉又放棄續玩)放回倉庫 */
 function whSettle(){if(!S0&&teaSv())return;   /* ★ 12-14 存檔回茶館：那場探險還沒結束，帶出門的裝備和道具還在探險裡，不能在這裡放回倉庫(不然會變兩份) */const W=whLoad();let ch=0;W.g.forEach(q=>{if(q.out){delete q.out;ch=1}});if(W.outI){for(const k in W.outI.it)W.i[k]=(W.i[k]|0)+(W.outI.it[k]|0);W.outI=null;ch=1}if(W.outB){W.bk=W.bk||{};for(const k in W.outB.it)W.bk[k]=(W.bk[k]|0)+(W.outB.it[k]|0);W.outB=null;ch=1}if(ch)whStore()}
@@ -5982,11 +5997,13 @@ function whRunEnd(kind,half){if(!WH_ON||!S0||S0.tut||(S0.mp&&!MZF_ON))return '';
  const kcRun=Math.round((S0.F.kc|0)*(half?.5:1)*ringRw()*logFactor(1)),leaf=Math.max(0,S0.coins|0),kcLeaf=leaf*10,L=[],MPF=!!S0.mp,mySeat=MPF&&S0.team[S0.ai]?S0.team[S0.ai].seat:null,mine=t=>!MPF||t.seat===mySeat,sent=W.sent||[],hs=MPF?String((S0.mpRw&&S0.mpRw.hs)||S0.mpHs||mySeat||''):'',afk=MPF&&(S0.t0||0)>MP_AFK_SEC&&window.__mzMP.acts&&window.__mzMP.acts()<MP_AFK_MIN,hi=afk?-1:hs.indexOf(String(mySeat)),hn=hs.length||1;   /* 掛機的人不分包包(自己英雄身上穿的仍然帶回) */   /* ★ 12-15 老師：連線共用包包——裝備由撿到(登記)的人帶走，沒登記是誰的就照編號輪流分；藥水道具平均分(除不盡的照座位順序多 1 個)；至寶在隊長那台(寶箱由隊長那台開) */if(!MZF_ON)W.kc+=kcRun+kcLeaf;
  if(!MZF_ON)L.push('📘 這趟獲得迷宮專用知識幣 <b>'+kcRun+'</b>'+(half?'（沒過關保留一半）':''));if(leaf&&!MZF_ON)L.push('<img class="angIc" src="../muzha-test/img/angel_joy_m.webp" alt="">小天使把沒用完的 '+leaf+' 幻境幣換成知識幣 <b>+'+kcLeaf+'</b>（幻境幣 ×10）');
  if(tcfg().keep){const all=[];S0.team.forEach(t=>{if(mine(t))(t.eq||[]).forEach(q=>{if(!sent.includes(q.gid))all.push([q,MZ_NAME[t.k]])})});if(!MPF)(S0.gearBag||[]).forEach(q=>{if(!sent.includes(q.gid))all.push([q,''])});else if(hi>=0)(S0.gearBag||[]).slice().sort((a,b)=>String(a.gid)<String(b.gid)?-1:1).forEach((q,j)=>{const ow=q.own>0&&hs.includes(String(q.own))?String(q.own):hs[j%hn];if(ow===String(mySeat)&&!sent.includes(q.gid))all.push([q,''])});const here={};all.forEach(a=>{here[a[0].gid]=1});
-  W.g=W.g.filter(q=>{if(q.out&&!here[q.gid]){whLog('探險中賣掉或丟掉',q);return false}return true});let add=0,lost=[];
-  all.forEach(a=>{const q=a[0],o=W.g.find(z=>z.gid===q.gid);if(o){o.on=a[1];delete o.out;return}if(q.hold)return;if(whCount()>=WH_MAX){lost.push(q.n);return}const c=whPack(q,a[1]);if(!c.src)c.src='探險掉落';W.g.push(c);add++;whLog('帶回倉庫',c,c.src)});
+  W.g=W.g.filter(q=>{if(q.out&&!here[q.gid]){whLog('探險中賣掉或丟掉',q);return false}return true});let add=0,lost=[],over=0;
+  all.forEach(a=>{const q=a[0],o=W.g.find(z=>z.gid===q.gid);if(o){o.on=a[1];delete o.out;return}if(q.hold)return;if(whCount()>=WH_MAX)over++;const c=whPack(q,a[1]);   /* ★ 12-19 老師「迷宮中得到的裝備都可以帶回茶館，沒裝備的都存倉庫；倉庫滿時提醒清理賣出」：裝備不再因倉庫滿被丟掉，照樣放進倉庫(可暫時超過上限)，再提醒去清理 */
+  if(!c.src)c.src='探險掉落';W.g.push(c);add++;whLog('帶回倉庫',c,c.src)});
   const gift={small:1,stamina:1};let itn=0,favN=0;if(!MPF||hi>=0)WH_IT.forEach(z=>{const k=z[0];let c=MPF?Math.floor((S0.inv[k]|0)/hn)+(hi<(S0.inv[k]|0)%hn?1:0):(S0.inv[k]|0)-(gift[k]|0);if(c<=0)return;if(W.fav&&W.fav[k]){W.bk=W.bk||{};const kp=Math.min(c,Math.max(0,STK_MAX-(W.bk[k]|0)));if(kp>0){W.bk[k]=(W.bk[k]|0)+kp;c-=kp;favN+=kp}if(c<=0)return}if(!(W.i[k]>0)&&whCount()>=WH_MAX){lost.push(z[1]+'×'+c);return}const ov=Math.max(0,(W.i[k]|0)+c-WH_IMAX);if(ov>0){c-=ov;try{const T=window.__mzTea;if(T&&T.kcGain)T.kcGain(W,ov*whSellP(k),'mzover_'+Date.now()+'_'+k,'倉庫滿 99 自動賣出 '+z[1],()=>{try{whStore()}catch(e){}});else W.kc=(W.kc|0)+ov*whSellP(k)}catch(e){}lost.push(z[1]+' 超過 '+WH_IMAX+' 個的 '+ov+' 個已自動賣出(知識幣 +'+ov*whSellP(k)+')')}if(c<=0)return;W.i[k]=(W.i[k]|0)+c;itn+=c});W.outI=null;
   if(favN)L.push('💗 最愛物品 <b>'+favN+'</b> 個留在背包，下次出發自動帶著');W.outB=null;L.push('🎒 帶回個人倉庫：新裝備 <b>'+add+'</b> 件、道具 <b>'+itn+'</b> 個（倉庫 '+whCount()+'/'+WH_MAX+' 格）'+(itn||add?'':'<small>　出發時送的 1 瓶小補血藥水和 1 瓶活力果汁不算</small>'));
-  if(lost.length)L.push('<span style="color:#b3261e">⚠ 倉庫滿了，這些帶不回來：'+lost.map(esc).join('、')+'</span>')}
+  if(lost.length)L.push('<span style="color:#b3261e">⚠ 倉庫滿了，這些帶不回來：'+lost.map(esc).join('、')+'</span>')
+  if(over||whCount()>WH_MAX){L.push('<span style="color:#b3261e">⚠ 個人倉庫滿了（'+whCount()+'/'+WH_MAX+' 格）：裝備都先幫你收進去了，回茶館請到「個人倉庫」按「🧹 一鍵賣出」清理一下</span>');W.full=1}}
  else{W.g.forEach(q=>{delete q.out});L.push('🎒 老師目前沒有開放把裝備和道具帶回個人倉庫')}
  S0.team.forEach(t=>{if(!t.tre||!mine(t))return;const q=W.t.find(z=>z.gid===t.tre.gid);if(q&&(t.tre.exp>q.exp||t.tre.lv>q.lv)){if(t.tre.lv>q.lv)L.push('💎 至寶「'+esc(q.n)+'」升到 <b>Lv.'+t.tre.lv+'</b>');q.exp=t.tre.exp;q.lv=t.tre.lv}});
  if(!MPF||S0.mp===1)(S0.treBag||[]).forEach(q=>{if(W.t.some(z=>z.gid===q.gid))return;if(whCount()>=WH_MAX){L.push('<span style="color:#b3261e">⚠ 倉庫滿了，至寶「'+esc(q.n)+'」帶不回來</span>');return}W.t.push(q);whLog('至寶帶回倉庫',q,q.src);L.push('💎 得到至寶「<b>'+esc(q.n)+'</b>」，已放進個人倉庫（到倉庫指定一位英雄帶著它）')});
@@ -6037,6 +6054,29 @@ function whItemCtl(k,n,c){const sv=Math.min(WH_SELL[k]|0,n),bt=(cl,d,t)=>'<butto
   +'<div style="'+G+'">'+lab('🎒 放入背包')+bt('whC',-1,'－')+num(c)+bt('whC',1,'＋')+'<span style="font-size:12px;color:#667">下次探險帶 '+c+' 個</span></div>'
   +(sel?'<div style="'+G+'">'+lab('💰 賣出')+bt('whS',-1,'－')+num(sv)+bt('whS',1,'＋')+'<button class="mb whSo" data-k="'+k+'" style="min-height:38px;margin:0;padding:0 6px;font-size:14px"'+(sv?'':' disabled')+'>'+(sv?'賣 '+sv*whSellP(k)+' 知識幣':'選數量')+'</button></div>':'')
   +'<small style="text-align:right;color:#667">倉庫最多 '+WH_IMAX+' 個；每次探險最多帶 '+STK_MAX+' 個</small></div>'}
+/* ★ 12-19 老師「裝備右上角也有個愛心可以有上鎖功能防止誤賣」：gLk 愛心＝q.fav；上鎖的裝備不能丟掉、不會被一鍵賣出、迷宮裡也不能賣 */
+function gLkTag(q){return '<i class="gLk'+(q.fav?' on':'')+'" data-g="'+esc(q.gid)+'" title="'+(q.fav?'上鎖中(點一下解鎖)':'點一下上鎖，防止誤賣')+'">'+(q.fav?'♥':'♡')+'</i>'}
+/* ★ 12-19 老師「倉庫滿的時候會提醒玩家清理賣出，可一鍵賣出重複的低品強化材料或裝備(可勾選稀有度)」 */
+const WB_OPT={r:{rare:1,epic:1,legend:0,mythic:0},dup:1,mat:1,keep:10};
+function whBulkPick(W){const RO={mythic:4,legend:3,epic:2,rare:1},sc=q=>(q.en|0)*1000+(RO[q.r]|0)*100+(q.fx||[]).reduce((t,e)=>t+(+e.v||0),0);const best={},gear=[];
+ W.g.forEach(q=>{if(q.fav||q.on||q.hold||q.out)return;const k=q.n+'|'+q.slot;if(!best[k]||sc(q)>sc(best[k]))best[k]=q});
+ W.g.forEach(q=>{if(q.fav||q.on||q.hold||q.out||(q.en|0)>0||!WB_OPT.r[q.r])return;if(WB_OPT.dup&&best[q.n+'|'+q.slot]===q)return;gear.push(q)});
+ const mats=[];if(WB_OPT.mat)matList(W.mats).forEach(q=>{if(q.quality)return;const n=q.qty-WB_OPT.keep;if(n>0)mats.push([q,n])});
+ const kc=gear.reduce((t,q)=>t+gearSellP(q)*10,0)+mats.reduce((t,a)=>t+a[0].price*10*a[1],0);return {gear,mats,kc}}
+function whBulk(back){const W=whLoad(),P=whBulkPick(W),RN=[['rare','稀有'],['epic','史詩'],['legend','傳說'],['mythic','神話']];
+ showModal('<h2>🧹 一鍵賣出</h2><p style="margin:2px 0 6px">倉庫 <b>'+whCount()+' / '+WH_MAX+'</b> 格。<b>穿著的、💗上鎖的、強化過的</b>裝備不會賣。</p>'
+  +'<div style="text-align:left;line-height:2"><b>要賣的裝備稀有度：</b>'+RN.map(r=>'<label style="margin-right:10px"><input type="checkbox" class="wbR" data-r="'+r[0]+'"'+(WB_OPT.r[r[0]]?' checked':'')+'> '+r[1]+'</label>').join('')
+  +'<br><label><input type="checkbox" id="wbDup"'+(WB_OPT.dup?' checked':'')+'> 只賣重複的（同名裝備留最好的 1 件）</label>'
+  +'<br><label><input type="checkbox" id="wbMat"'+(WB_OPT.mat?' checked':'')+'> 普通品質材料，每種保留 '+WB_OPT.keep+' 個，多的賣掉</label></div>'
+  +'<p class="tgQ" style="margin:8px 0">會賣出：裝備 <b>'+P.gear.length+'</b> 件、材料 <b>'+P.mats.reduce((t,a)=>t+a[1],0)+'</b> 個　→　📘 知識幣 <b>+'+P.kc+'</b></p>'
+  +(P.gear.length?'<small style="display:block;max-height:80px;overflow:auto;text-align:left;color:#665">'+P.gear.map(q=>esc(q.rn+'・'+q.n)).join('、')+'</small>':'')
+  +'<div class="row"><button class="mb pri" id="wbGo"'+(P.gear.length||P.mats.length?'':' disabled style="opacity:.5"')+'>確定賣出</button><button class="mb" id="wbBk">回倉庫</button></div>');
+ $('mbox').querySelectorAll('.wbR').forEach(c=>c.onchange=()=>{WB_OPT.r[c.dataset.r]=c.checked?1:0;whBulk(back)});
+ $('wbDup').onchange=e=>{WB_OPT.dup=e.target.checked?1:0;whBulk(back)};$('wbMat').onchange=e=>{WB_OPT.mat=e.target.checked?1:0;whBulk(back)};
+ $('wbBk').onclick=()=>whOpen(back);
+ const go=$('wbGo');go.onclick=()=>{if(go._busy)return;if(!go._ask){go._ask=1;go.textContent='真的要賣掉嗎？再按一次';return}go._busy=1;const P2=whBulkPick(W),T=window.__mzTea,ids=new Set(P2.gear.map(q=>q.gid));
+  const done=()=>{W.g=W.g.filter(q=>!ids.has(q.gid));P2.mats.forEach(a=>{W.mats[a[0].k]-=a[1];if(W.mats[a[0].k]<=0)delete W.mats[a[0].k]});W.full=0;whLog('一鍵賣出',{n:'裝備 '+P2.gear.length+' 件、材料 '+P2.mats.reduce((t,a)=>t+a[1],0)+' 個'},'知識幣 +'+P2.kc);whStore();try{advSfx('sfx-sell-item',.7)}catch(e){}whOpen(back,'🧹 賣出裝備 '+P2.gear.length+' 件、材料 '+P2.mats.reduce((t,a)=>t+a[1],0)+' 個，知識幣 +'+P2.kc)};
+  if(T&&T.kcGain)T.kcGain(W,P2.kc,'mzbulk_'+Date.now(),'倉庫一鍵賣出',done);else{W.kc=(W.kc|0)+P2.kc;done()}}}
 function whOpen(back,msg){
  if(matList(whLoad().matHold).length&&whCount()<WH_MAX){matDeposit(whLoad(),{});whStore()}
  const old=$('whL'),same=old&&$('modal').style.display==='flex'&&old._tab===WHT;
@@ -6055,8 +6095,8 @@ function whOpen(back,msg){
  const summary=WHT==='gems'?whJewels(W,add):''
  if(WHT==='all'||WHT==='gear')W.g.slice().sort((a,b)=>(RO[b.r]|0)-(RO[a.r]|0)||String(a.slot).localeCompare(b.slot)).forEach(q=>{const names=team.slice();if(q.on&&!names.includes(q.on))names.push(q.on);
    const details=gearTxtM(q)
-   add(['裝備',EQ_SL.find(s=>s[0]===q.slot)?.[1],q.on?'已指定':'未指定',q.on?'已安排':'未安排',q.hold?'待確認':''],[q.rn,q.n,q.slotN,whSid(q),q.on,...details],'<div class="bagR" style="border-color:'+esc(q.color||'#ecd9a8')+'">'+gearIco(q,36)+'<div style="flex:1;min-width:0"><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b> <small style="opacity:.6">'+esc(q.slotN||'')+'　'+esc(whSid(q))+'</small>'+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+'<small style="display:block">'+details.map(esc).join('、')+'</small></div>'
-    +'<select class="whOn" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"'+(q.hold?' disabled':'')+'><option value="">放在倉庫</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+'>'+esc(n)+' 穿</option>').join('')+'</select><button class="mb whD" data-g="'+esc(q.gid)+'" style="min-width:64px">丟掉</button></div>')});
+   add(['裝備',EQ_SL.find(s=>s[0]===q.slot)?.[1],q.on?'已指定':'未指定',q.on?'已安排':'未安排',q.hold?'待確認':''],[q.rn,q.n,q.slotN,whSid(q),q.on,...details],'<div class="bagR" style="position:relative;border-color:'+esc(q.color||'#ecd9a8')+'">'+gLkTag(q)+gearIco(q,36)+'<div style="flex:1;min-width:0"><b>'+esc((q.rn?q.rn+'・':'')+q.n+((q.en|0)>0?' +'+(q.en|0):''))+'</b> <small style="opacity:.6">'+esc(q.slotN||'')+'　'+esc(whSid(q))+'</small>'+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+'<small style="display:block">'+details.map(esc).join('、')+'</small></div>'
+    +'<select class="whOn" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"'+(q.hold?' disabled':'')+'><option value="">放在倉庫</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+'>'+esc(n)+' 穿</option>').join('')+'</select><button class="mb whD" data-g="'+esc(q.gid)+'" style="min-width:64px"'+(q.fav?' disabled title="上鎖中，先點右上角愛心解鎖"':'')+'>'+(q.fav?'🔒':'丟掉')+'</button></div>')});
  if(WHT==='all'||WHT==='item')WH_IT.forEach(z=>{const k=z[0],n=W.i[k]|0,bkn=W.bk&&W.bk[k]|0;if(n<=0&&!bkn)return;const c=Math.min(W.carry[k]|0,n);
    add(['道具',k==='feather'?'復活':k==='hint'?'輔助':'回復',c?'已選攜帶':'未選攜帶',c?'已安排':'未安排'],[z[1],MZ_ITEM_INFO[k]?.d],'<div class="bagR"><span class="bi">'+mzItIc(k)+favTag(k)+'</span><div style="flex:1"><b>'+z[1]+' ×'+n+'</b>'+(bkn?'<small style="display:block;color:#d0377a;font-weight:800">💗 背包裡還留著 '+bkn+' 個（最愛，下次出發自動帶）</small>':'')+'<small style="display:block;color:#3d6b4a">'+((MZ_ITEM_INFO[k]||{}).d||'')+'</small></div>'+whItemCtl(k,n,c)+'</div>')});
  if(WHT==='all'||WHT==='mat')for(const held of [false,true])for(const q of matList(held?W.matHold:W.mats)){
@@ -6080,7 +6120,7 @@ function whOpen(back,msg){
   +'<div class="bagT">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(WHT===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'
   +'<div id="whFilters" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:6px"><input type="search" aria-label="搜尋本頁" placeholder="'+placeholders[WHT]+'" style="flex:1 1 135px;min-width:96px">'+select('type',WHT==='gear'?'全部部位':'全部類別',types[WHT])+select('state','全部狀態',states[WHT])+'<button type="button">清除</button><small role="status"></small></div>'
   +'<div id="whL" style="max-height:46vh;overflow:auto;text-align:left"></div>'
-  +'<p style="font-size:13px;color:#668;margin:6px 0 0">裝備選「○○ 穿」，下次那位英雄去探險就會穿著它出發；同一個部位只能穿一件。'+(tcfg().keep?'':'<b style="color:#b3261e">　老師目前沒有開放帶裝備和道具進出倉庫。</b>')+'</p><div class="row"><button class="mb" id="whDex">📖 圖鑑整備</button><button class="mb pri" id="whX">關上</button></div>',false);
+  +'<p style="font-size:13px;color:#668;margin:6px 0 0">裝備選「○○ 穿」，下次那位英雄去探險就會穿著它出發；同一個部位只能穿一件。'+(tcfg().keep?'':'<b style="color:#b3261e">　老師目前沒有開放帶裝備和道具進出倉庫。</b>')+'</p><div class="row"><button class="mb" id="whBulk" style="background:#fff3d6">🧹 一鍵賣出</button><button class="mb" id="whDex">📖 圖鑑整備</button><button class="mb pri" id="whX">關上</button></div>',false);
  $('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>{WHT=b.dataset.t;whOpen(back)});
  const list=$('whL'),bar=$('whFilters'),input=bar.querySelector('input')
  list._tab=WHT
@@ -6100,6 +6140,7 @@ function whOpen(back,msg){
  root.querySelectorAll('.whTr').forEach(s=>s.onchange=()=>{const q=W.t.find(z=>z.gid===s.dataset.g);if(!q)return;const v=s.value;if(v)W.t.forEach(z=>{if(z!==q&&z.on===v)z.on=''});q.on=v;whStore();whOpen(back,v?'至寶「'+esc(q.n)+'」下次會由 '+esc(v)+' 帶著':'')});
  root.querySelectorAll('.whD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定？';b.classList.add('pri');return}const k=W.g.findIndex(z=>z.gid===b.dataset.g);if(k<0)return;const q=W.g.splice(k,1)[0];whLog('從倉庫丟掉',q);whStore();whOpen(back,'丟掉了「'+esc(q.n)+'」')});
 root.querySelectorAll('.bagR .favH').forEach(f=>f.onclick=ev=>{ev.stopPropagation();favTog(f.dataset.f);whOpen(back)});
+ root.querySelectorAll('.gLk').forEach(f=>f.onclick=ev=>{ev.stopPropagation();const q=W.g.find(z=>z.gid===f.dataset.g);if(!q)return;q.fav=q.fav?undefined:1;whLog(q.fav?'裝備上鎖(愛心)':'裝備解鎖',q);whStore();whOpen(back,q.fav?'💗 「'+esc(q.n)+'」上鎖了，不會被賣掉或丟掉':'「'+esc(q.n)+'」解除上鎖')});
  root.querySelectorAll('.whC').forEach(b=>b.onclick=()=>{const k=b.dataset.k;W.carry[k]=whStep(Math.min(W.carry[k]|0,W.i[k]|0),+b.dataset.d,Math.min(W.i[k]|0,STK_MAX));whStore();whOpen(back)});
  root.querySelectorAll('.whS').forEach(b=>b.onclick=()=>{const k=b.dataset.k;WH_SELL[k]=whStep(Math.min(WH_SELL[k]|0,W.i[k]|0),+b.dataset.d,W.i[k]|0);whOpen(back)});
  root.querySelectorAll('.whSo').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=Math.min(WH_SELL[k]|0,W.i[k]|0);if(!n||b._busy)return;if(!b._ask){b._ask=1;b.textContent='確定賣 '+n+' 個？';b.classList.add('pri');return}b._busy=1;const nm=(WH_IT.find(z=>z[0]===k)||[k,k])[1],p=n*whSellP(k),T=window.__mzTea;
@@ -6126,6 +6167,7 @@ root.querySelectorAll('.bagR .favH').forEach(f=>f.onclick=ev=>{ev.stopPropagatio
  }
  list.addEventListener('scroll',extend,{passive:true})
  render(true)
+ $('whBulk').onclick=()=>whBulk(back);
  $('whDex').onclick=()=>{
   if(!window.__mzDexOpen){toast('英雄圖鑑還在準備中');return}
   window.__mzDexOpen(null,'warehouse',()=>{whOpen(back);$('whDex').focus({preventScroll:true})})
@@ -6447,7 +6489,7 @@ function fieldSound(close){
  const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(t)
 }
 window.RealmSandAt=(x,y)=>{try{return !!Realms.sandAt?.(TREE,L,x,y,T,WW)}catch(e){return false}};   /* ★ T1218ai 腳印只踩在沙丘上 */
-window.__mzTeaApi={tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{aid=!!gemBook().earned[AID_ID]}catch(e){}if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},teaForm,fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>k==="sword",teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
+window.__mzTeaApi={tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},teaForm,fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>k==="sword",teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
  matList,matIcon,matNote,matTake,hScale:k=>hScale(k),wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{if(window.__mzDexOpen)window.__mzDexOpen();else toast('英雄圖鑑還在準備中')}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
 function teaRunStart(){try{if(!WH_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,(p.q|0)+1);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
@@ -7494,8 +7536,8 @@ const RW_IMG=[['豪華典藏','hero_exp_book_premium'],['膠囊','capsule_atk'],
 function rwRow(s,i){const ic=[['活力果汁',icI('staj')],['竹筒元氣水',icI('staw')],['疾風蜂蜜糖',icI('stah')],['幻境幣',icI('leaf')],['大補血',icI('big')],['補血',icI('hp')],['能量',icI('en')],['卷軸',icI('scroll')],['羽毛',icI('feather')],['知識幣',icI('kc')],['答題寶物',icI('gem')],['經驗之書','📘'],['經驗值','📘'],['膠囊','💊'],['技能升級書','📖'],['研磨','🧴'],['洗鍊','🎲'],['果實','🍑'],['種子',icI('seed')],['減半',icI('half')]];let em='🎁';for(const [k,v] of ic)if(s.includes(k)){em=v;break}for(const [k,v] of RW_IMG)if(s.includes(k)){em='<img src="../items/item_'+v+'.webp" alt="">';break}
  const ticket=/^迷宮(SSR|UR)英雄招募卷/.exec(s)
  if(ticket)em='<img style="width:1.6em;height:1.6em" src="'+recruitArt(ticket[1])+'" alt="">'
- const f=s.includes('【正式】'),sd=s.includes('【種子加成】'),hv=s.includes('減半'),go=f||/知識幣|經驗之書|經驗值|技能升級書|研磨|洗鍊|膠囊|果實/.test(s)&&!s.includes('幻境幣');const t=s.replace('【正式】','').replace('【種子加成】','');   /* ★ T1218o 老師 12-18：帶得出迷宮的(主遊戲資源、加碼)標「可帶走」用另一色；試玩版另有一行說明不會發放 */
- return `<div class="${go?'go':sd?'s':''}" style="animation-delay:${i*.08}s"><i>${em}</i>${t}${ticket?'<em>迷宮專用</em>':hv?'':go?'<em>可帶走</em>':sd?'<em>種子加成</em>':'<em>這局用</em>'}</div>`}
+ const geq=s.startsWith('【裝備】')&&WH_ON&&tcfg().keep,f=s.includes('【正式】'),sd=s.includes('【種子加成】'),hv=s.includes('減半'),go=geq||f||/知識幣|經驗之書|經驗值|技能升級書|研磨|洗鍊|膠囊|果實/.test(s)&&!s.includes('幻境幣');const t=s.replace('【正式】','').replace('【種子加成】','').replace('（按 P 穿上・可帶回茶館）','（按 P 穿上）');   /* ★ T1218o 老師 12-18：帶得出迷宮的(主遊戲資源、加碼)標「可帶走」用另一色；試玩版另有一行說明不會發放 */
+ return `<div class="${go?'go':sd?'s':''}" style="animation-delay:${i*.08}s"><i>${em}</i>${t}${ticket?'<em>迷宮專用</em>':hv?'':geq?'<em>帶回茶館</em>':go?'<em>可帶走</em>':sd?'<em>種子加成</em>':'<em>這局用</em>'}</div>`}
 /* ★ v5.617.0 寶箱知識幣 1000~30000：依稀有度分區間，區間內偏向低值亂數（越高越難抽到） */
 const KC_RNG=[[100,300],[300,800],[800,1600],[1600,3000]];   /* ★ 12-08 老師選 A：寶箱知識幣全部 ÷10 */
 function kcRoll(r){const [lo,hi]=KC_RNG[r];return Math.round((lo+(hi-lo)*Math.pow(Math.random(),1.7))/10)*10}
@@ -7561,7 +7603,7 @@ function openChest(o,opener=partySeat()){const icons=[];let r=o.rar;if(S0.upNext
  rwGive('book',.5,'技能升級書');
  rwGive('forge',.5,'研磨劑或洗鍊劑');
  rwGive('cap',.1,'極限膠囊');
- {const gp=[.08,.2,.45,.8][r]+.10*(ringK()-1);/* ★ 12-13 老師(試玩版)：寶箱出裝備機率 ★ +0、★★ +10%、★★★ +20%(金／彩虹箱 80%+20%＝100%) */if(Math.random()<Math.min(1,gp)){const g=gearDrop(['wood','silver','gold','gold'][r],opener);if(g)icons.push(gearArt(g));if(g)lines.push('【裝備】'+g.rn+'・'+g.slotN+'・'+g.n+'（按 P 穿上）')}}
+ {const gp=[.08,.2,.45,.8][r]+.10*(ringK()-1);/* ★ 12-13 老師(試玩版)：寶箱出裝備機率 ★ +0、★★ +10%、★★★ +20%(金／彩虹箱 80%+20%＝100%) */if(Math.random()<Math.min(1,gp)){const g=gearDrop(['wood','silver','gold','gold'][r],opener);if(g)icons.push(gearArt(g));if(g)lines.push('【裝備】'+g.rn+'・'+g.slotN+'・'+g.n+'（按 P 穿上・可帶回茶館）')}}
  if(o.vault){for(const k in F){const d=F[k]-F0[k];if(d<=0)continue;if(k==='kc')F[k]=F0[k]+Math.round(d/2);else{let keep=0;for(let i=0;i<d;i++)if(Math.random()<.5)keep++;F[k]=F0[k]+keep}}lines.push('寶物庫寶箱：正式獎勵減半（局內照常）')}
  if(o.bossC&&S0.bossCh===1)for(const rank of bossTickets()){icons.push(recruitArt(rank));lines.push('迷宮'+rank+'英雄招募卷 ×1（過關領取）')}
  if(o.bossC)try{const i=S0.treBag?.length||0;treChest(lines);if(S0.treBag?.[i])icons.push(treImg(S0.treBag[i].id))}catch(e){}
@@ -8516,7 +8558,7 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
  QB.forEach((k,i)=>{if(k&&QI[k])rows.push(R(icI(QI[k].im,'big2'),esc(QI[k].n)+'（'+'ZXC'[i]+' 鍵那一格）',esc(QI[k].d),B('q'+i,sellP('q_'+k))))});
  (I.scroll||[]).forEach((s,i)=>rows.push(R(icI('scroll','big2'),'法寶卷軸',esc(SCN[s]||''),B('sc'+i,sellP('scroll'),1))));
  if(I.feather>0)rows.push(R(icI('feather','big2'),'奇蹟復活羽毛 ×'+I.feather,'很珍貴，賣之前想清楚',B('feather',sellP('feather'),1)));
- const gears=(S0.gearBag||[]).map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n+((g.en|0)>0?' +'+(g.en|0):''))+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+B('g:'+g.gid,gearSellP(g),g.r==='legend'||g.r==='mythic')+'</div>');
+ const gears=(S0.gearBag||[]).map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n+((g.en|0)>0?' +'+(g.en|0):''))+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(g.fav?'<button class="mb" disabled title="💗上鎖中，到倉庫點愛心解鎖">🔒上鎖</button>':B('g:'+g.gid,gearSellP(g),g.r==='legend'||g.r==='mythic'))+'</div>');
  S0.team.forEach(t=>(t.eq||[]).forEach(g=>lock.push('<div class="bagR lk" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+(g.slotN?g.slotN+'・':'')+(g.n||'裝備'))+'</b><small>穿在 '+esc(t.d.n)+' 身上</small></div>'+LK('先卸下才可賣')+'</div>')));
  const mats=matList(I.mats).map(q=>R(matIcon(q),q.n+' ×'+q.qty,matNote(q),B('m:'+q.k,q.price,q.refine||q.quality)))
  const qs=[];if(S0.key)qs.push(R('🗝️','竹葉鑰匙','開 BOSS 門用',LK('任務物品不可賣')));const sd=S0.gotSeeds||[];if(sd.length)qs.push(R('🌱','秘林種子 ×'+sd.length,'結算後帶回背包',LK('任務物品不可賣')));
@@ -8528,14 +8570,14 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
   const k=x.dataset.k,I=S0.inv;let nm='',p=0;
   if(S0.mp){if(!(SELL_BUY[k]||k==='feather'||k.slice(0,2)==='g:'||k.startsWith('m:'))){toast('連線版：這一格先不能賣（快捷欄物品、卷軸之後開放）',2400);return}x.disabled=true;mpReq('s~'+k,ok=>{if(ok){advSfx('sfx-sell-item',.6);shopSell(back,'💰 賣掉了，得到 '+icI('leaf')+' <b>'+x.dataset.p+'</b> 幻境幣（加進全隊共用的錢）')}else shopSell(back)});return}
   if(k.startsWith('m:')){const q=matTake(I.mats,k.slice(2));if(!q)return;nm=q.n;p=q.price}
-  else if(k.slice(0,2)==='g:'){const g0=(S0.gearBag||[]).find(g=>g.gid===k.slice(2));if(!g0)return;p=gearSellP(g0);if(!gearTake(g0.gid))return;nm=g0.n||'裝備'}
+  else if(k.slice(0,2)==='g:'){const g0=(S0.gearBag||[]).find(g=>g.gid===k.slice(2));if(!g0||g0.fav)return;p=gearSellP(g0);if(!gearTake(g0.gid))return;nm=g0.n||'裝備'}
   else if(/^q[0-2]$/.test(k)){const i=+k[1],q=QB[i];if(!q||!QI[q])return;p=sellP('q_'+q);nm=QI[q].n;QB[i]=null;try{qbRender()}catch(e){}}
   else if(/^sc[0-9]+$/.test(k)){const i=+k.slice(2);if(!(I.scroll&&i<I.scroll.length))return;I.scroll.splice(i,1);p=sellP('scroll');nm='法寶卷軸'}
   else if(SELL_BUY[k]||k==='feather'){if(!(I[k]>0))return;I[k]--;p=sellP(k);nm={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'}[k]}
   else return;
   S0.coins+=p;S0.soldN=(S0.soldN|0)+1;advSfx('sfx-sell-item',.6);advSfx('sfx-coin',.45,120);try{mzSave(1)}catch(e){}const sy=$('slB')?$('slB').scrollTop:0;shopSell(back,'💰 賣掉「'+esc(nm)+'」，得到 '+icI('leaf')+' <b>'+p+'</b> 幻境幣');if($('slB'))$('slB').scrollTop=sy})}
 /* 茶農阿伯收購：包包裡沒穿的裝備，稀有 5／史詩 10／傳說 20／神話 40 幻境幣(賣掉後無法取回) */
-function gearSell(back){const bag=S0.gearBag||[];showModal('<h2>💰 賣裝備給茶農阿伯</h2><p class="bagN">'+icI('leaf')+' 你有 <b>'+S0.coins+'</b> 幻境幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格<br>只能賣包包裡沒穿的；賣掉後無法取回喔！</p><div class="bagB">'+(bag.length?bag.map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n+((g.en|0)>0?' +'+(g.en|0):''))+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div><button class="mb gsl" data-g="'+esc(g.gid)+'">賣 '+icI('leaf')+gearSellP(g)+'</button></div>').join(''):'<p>包包裡沒有可以賣的裝備。</p>')+'</div><div class="row"><button class="mb pri" id="mOk">回小攤</button></div>',true);
+function gearSell(back){const bag=S0.gearBag||[];showModal('<h2>💰 賣裝備給茶農阿伯</h2><p class="bagN">'+icI('leaf')+' 你有 <b>'+S0.coins+'</b> 幻境幣　🎒 '+bagCount()+'/'+BAG_MAX+' 格<br>只能賣包包裡沒穿的；賣掉後無法取回喔！</p><div class="bagB">'+(bag.length?bag.map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n+((g.en|0)>0?' +'+(g.en|0):''))+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(g.fav?'<button class="mb" disabled>🔒上鎖</button>':'<button class="mb gsl" data-g="'+esc(g.gid)+'">賣 '+icI('leaf')+gearSellP(g)+'</button>')+'</div>').join(''):'<p>包包裡沒有可以賣的裝備。</p>')+'</div><div class="row"><button class="mb pri" id="mOk">回小攤</button></div>',true);
  $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{if(S0.mp){mpReq('s~g:'+b.dataset.g,ok=>{if(ok)advSfx('sfx-sell-item',.6);gearSell(back)});return}const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
 function gearAll(){return (S0.gearBag||[]).concat(...S0.team.map(t=>t.eq||[]))}
 /* ===== ★ 12-08 老師：P 鍵（或長按左上隊友頭像）開「四人詳情」：狀態剩幾秒、能力、技能、裝備；開著時遊戲暫停，Esc／✕／再按 P 關閉 ===== */
@@ -8601,7 +8643,7 @@ function openPause(){
   choices.push('<button id="pEnd">🏁 結束探索，結算獎勵回茶館<small>幻境消失，無法再回來</small></button>')
  }
  choices.push('<button id="pH">📖 冒險小教室／操作說明</button>')
- if(mp||S0?.tut)choices.push('<button id="pN">'+(mp?'離開這場連線（角色交給電腦）':'離開教學，回到標題')+'</button>')
+ if(mp||S0?.tut)choices.push('<button id="pN">'+(mp?'離開這場連線（角色交給電腦）':WH_ON&&window.__mzTea?'離開教學，回到茶館':'離開教學，回到標題')+'</button>')
  showModal('<h2>'+(mp?'選單':'暫停')+'</h2>'+hint+'<div class="ch optr runChoices">'+choices.join('')+'</div>',true)
  $('pR').onclick=closeModal
  if($('pRest'))$('pRest').onclick=()=>{
@@ -8618,6 +8660,7 @@ function openPause(){
      先復原教學暫用隊伍，不發獎勵、不標完成；複習(茶館)回標題，新手教學回實際入口(主遊戲→BR.close／公開試玩→首頁 __mzSolo) */
   const rev=!!(S0&&S0.tut&&S0.tut.rev);try{if(TUTL||S0?.tut)tutRestore()}catch(e){}
   mzxClean();S0=null
+  if(WH_ON&&window.__mzTea){returnTea();return}   /* ★ 12-19 老師「進教學關後暫停選回到茶館，要直接回到茶館(現在是跑到種子選擇頁)」 */
   if(rev||tutDone()){title();return}
   if(BR&&typeof BR.close==='function'){try{BR.close();return}catch(e){}}
   try{if(parent!==window&&typeof parent.__mzSolo==='function'){parent.__mzSolo();return}}catch(e){}
@@ -9779,7 +9822,7 @@ function grassG(id){if(GG[id]!==undefined)return GG[id];const im=sceneArt(id);if
  return GG[id]}
 function footGrassG(x,y,mv,air){if(air||!L?.rooms)return;const rx=Math.floor(x/(CW*T)),ry=Math.floor(y/(CH*T));if(rx<0||ry<0||rx>=RW||ry>=RH)return;const m=L.rooms[ry*RW+rx];if(!m?.sc)return
  const g=grassG(m.sc);if(!g)return;const u=Math.floor((x-rx*CW*T)/(CW*T)*52),v=Math.floor((y-ry*CH*T)/(CH*T)*44);const col=u>=0&&v>=0&&u<52&&v<44&&g[v*52+u];if(!col)return
- let gh=0;try{gh=hAt(x,y)||0}catch(e){}/* ★ 12-19 效能：原本每位角色 15 根草各畫一次(戰鬥中每幀 270 次)；改成同色同粗細的草葉併成一筆畫(每位 6 次)，顏色字串也記住不重算，外觀相同 */
+ let gh=0;try{gh=hAt(x,y)||0}catch(e){}if(!window._mzOldGrass){footPatch(m.sc,x,y-gh*12,mv,rx*CW*T,ry*CH*T);return}/* ★ 12-19 效能：原本每位角色 15 根草各畫一次(戰鬥中每幀 270 次)；改成同色同粗細的草葉併成一筆畫(每位 6 次)，顏色字串也記住不重算，外觀相同 */
  const [r,gg,b]=col,cc=col._c||(col._c=['rgb('+Math.min(255,r*1.12+12|0)+','+Math.min(255,gg*1.15+14|0)+','+Math.min(255,b*1.05+6|0)+')','rgb('+(r*.9|0)+','+(gg*.95|0)+','+(b*.85|0)+')','rgb('+(r*.62|0)+','+(gg*.7|0)+','+(b*.6|0)+')'])
  const by=y-gh*12+2,S=T/96*1.25,N=15;ctx.save();ctx.lineCap='round'
  for(let k=0;k<3;k++)for(let o=0;o<2;o++){ctx.strokeStyle=cc[k];ctx.lineWidth=(o?1.55:2.15)*S*1.2;ctx.beginPath()
@@ -9787,6 +9830,16 @@ function footGrassG(x,y,mv,air){if(air||!L?.rooms)return;const rx=Math.floor(x/(
    ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+push*.4+sw*.5,by-hh*.55,bx+push+sw,by-hh)}
   ctx.stroke()}
  ctx.restore()}
+/* ★ 12-19 老師「植被互動的特效解析度和畫風要改，長度也不符合該區塊的草地長度」：不再用線條畫草葉；
+   改成從「腳下這一塊場景圖」直接剪一小片(寬 46、高 FPH 點)，上緣羽化成透明，再貼回腳前蓋住腳——畫風、解析度、草的長短都和那一區的地面一模一樣。
+   走動時這片草微微左右擺。退回舊線條草葉：window._mzOldGrass=1 */
+const FPH=11,FPW=46,FtPatC=document.createElement('canvas'),FtPatG=FtPatC.getContext('2d');FtPatC.width=FPW*2;FtPatC.height=(FPH+3)*2;let FtPatM=null
+function footPatch(sc,x,y,mv,X0,Y0){const im=sceneArt(sc);if(!im||!im.naturalWidth)return;const k=im.naturalWidth/(CW*T),cw=FtPatC.width,ch=FtPatC.height
+ if(!FtPatM){FtPatM=document.createElement('canvas');FtPatM.width=cw;FtPatM.height=ch;const g=FtPatM.getContext('2d'),gr=g.createLinearGradient(0,0,0,ch);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='destination-in';const rg=g.createRadialGradient(cw/2,ch*.75,cw*.18,cw/2,ch*.75,cw*.5);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,cw,ch)}
+ FtPatG.globalCompositeOperation='source-over';FtPatG.clearRect(0,0,cw,ch);FtPatG.imageSmoothingEnabled=false
+ FtPatG.drawImage(im,(x-FPW/2-X0)*k,(y-FPH-X0*0+0-Y0)*k,FPW*k,(FPH+3)*k,0,0,cw,ch)
+ FtPatG.globalCompositeOperation='destination-in';FtPatG.drawImage(FtPatM,0,0)
+ const sw=mv?Math.sin(time*14)*.1:Math.sin(time*2.2+x*.01)*.03;ctx.save();ctx.translate(x,y+3);ctx.transform(1,0,sw,1,0,0);ctx.drawImage(FtPatC,-FPW/2,-(FPH+3),FPW,FPH+3);ctx.restore()}
 function plantFront(list,y0,y1){if(!L)return;const acts=list.filter(o=>o.actor);if(!acts.length)return
  const near=(q,w,h)=>{let hit=0;for(const a of acts){const dx=Math.abs(a.x-q.x),dy=q.y-a.y;if(dx<w*.62&&dy>-3&&dy<h*.9+14){hit=Math.max(hit,1-dx/(w*.62))}}return hit}
  const add=(q,im,w,h)=>{const k=near(q,w,h);if(!k)return;list.push({x:q.x,y:q.y+.5,f:()=>{ctx.save();ctx.translate(q.x,q.y);ctx.transform(1,0,Math.sin(time*9+q.x)*.12*k,1,0,0);if(q.f)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}})}
@@ -10710,7 +10763,7 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x];if(bounds3&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const hh=L.e[y*WW+x],sm=scOf(x,y);if(!sm&&t===W&&y<MH)continue;if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;if(sm&&t===GT&&TREE==='desert'&&window.__mzDesertArt(1)&&Realms.dzGate(ctx,T,getT(x,y-1)===GT||getT(x,y+1)===GT||(getT(x-1,y)!==GT&&getT(x+1,y)!==GT&&(x%CW===0||x%CW===CW-1)),x,y))continue;   /* ★ T1218at 沙漠鎖住的出口改畫 Codex 棕櫚門(不疊共用灰柵) */const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()&&Math.floor(time*10)%2){ctx.fillStyle='rgba(255,200,0,.35)';ctx.fillRect(x*T,y*T,T,T)}}
  if(!bounds3){drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1)}brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);if(!bounds3)drawWake2();if(!bounds3&&(!Realms.trees[TREE]||TREE==='desert'&&window.__mzDesertArt(1)))mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
  // 預警
- if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();try{sigDrawG()}catch(_){}   /* ★ v5.728.0 設定可關警戒區域 */
+ if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();try{gfxDrawG()}catch(_){}try{sigDrawG()}catch(_){}   /* ★ v5.728.0 設定可關警戒區域 */
  S0.fx.forEach(f=>{if(f.k==='goo'){ctx.fillStyle='rgba(150,110,60,.45)';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill()}if(f.k==='spore'){const q=Math.max(0,1-f.t/f.life);ctx.fillStyle='rgba(150,80,200,'+(.38*Math.min(1,q*3))+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill();ctx.fillStyle='rgba(210,160,255,'+(.5*q)+')';for(let i=0;i<5;i++){const a=i*1.26+time*.8;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.r*.55,f.y+Math.sin(a)*f.r*.35-6-((time*20+i*9)%18),4,0,7);ctx.fill()}}});
  try{if(!bounds3&&Realms.trees[TREE]&&window.RealmWeatherFX?.ground)RealmWeatherFX.ground(ctx,S0)}catch(err){}   /* ★ T1218ai 老師 12-19：沙地腳印畫在地面層，不蓋住角色 */
  // 物件與角色依 y 排序
@@ -11383,7 +11436,7 @@ function drawMini(){drawLuck();const c=$('mini');if(!L||!S0)return;if(hero().st.
  g.font='bold 22px '+FNT;g.textAlign='center';g.fillStyle='#ffe066';g.strokeStyle='#000';g.lineWidth=4;g.strokeText('北',W/2,26);g.fillText('北',W/2,26)}
 /* ===== HUD ===== */
 const portC={};
-function portrait(k,c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const im=oImg('h_'+k+'_walk');if(!im)return;g.drawImage(im,10,0,76,64,0,0,c.width,c.width*64/76)}
+function portrait(k,c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const im=oImg('h_'+k+'_walk');if(!im)return;const draw=()=>{const q=(im.naturalWidth/4||96)/96;g.clearRect(0,0,c.width,c.height);g.drawImage(im,10*q,0,76*q,64*q,0,0,c.width,c.width*64/76)};if(im.naturalWidth)draw();else im.addEventListener('load',draw,{once:true})}   /* ★ 12-19 老師「左上角的頭像尺寸不正確」：走路圖換成 192 高解析後，原本寫死 96 格的裁切只剩頭的左上角；改成依圖的實際格子大小等比例裁 */
 function buildTeamHud(){const el=$('team');el.innerHTML='';S0.team.forEach((t,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<canvas width="88" height="88"></canvas><b class="tn${t.d.n.length>=5?' lg':''}"><span>${t.d.n}</span><small class="tlv"></small></b><span class="k">P${(S0.mp&&t.seat)?t.seat:i+1}</span><div class="hb"><i></i></div><div class="eb" role="meter" aria-label="能量" aria-valuemin="0" aria-valuemax="10">${'<i></i>'.repeat(10)}</div><div class="cdv"></div>`;portrait(t.k,d.firstChild);let lp=null;const lpX=()=>{if(lp){clearTimeout(lp);lp=null}};d.addEventListener('pointerdown',e=>{e.stopPropagation();if(paused)return;lpX();lp=setTimeout(()=>{lp=null;d._lp=1;teamInfo(i)},550)});d.addEventListener('pointerup',e=>{e.stopPropagation();const w=!!lp;lpX();if(d._lp){d._lp=0;return}if(w&&!paused)switchTo(i)});d.addEventListener('pointerleave',lpX);d.addEventListener('pointercancel',lpX);d.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(d)});
  const en=$('en');en._cells=-1;en.innerHTML='';for(let i=0;i<10;i++)en.appendChild(document.createElement('b'))}
 /* 技能圖示:[圖示, 類型] 類型決定按鍵顏色(傷害紅、控制紫、治療綠、增益金、防護藍、被動灰) */
@@ -12501,7 +12554,7 @@ function drawOrbs(){const life=S0.tut?ORB_LIFE_TUT:ORB_LIFE;for(const o of orbSt
  if(ORB_IM.complete&&ORB_IM.naturalWidth){const w=60*k;ctx.translate(o.x,y);ctx.rotate(time*.8);ctx.drawImage(ORB_IM,-w/2,-w/2,w,w)}ctx.restore();
  ctx.save();ctx.globalAlpha=.35*f;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(o.x,o.y,16,6,0,0,7);ctx.fill();ctx.restore()})}
 function tutFail(){S0.dead=1;setTimeout(()=>{showModal('<h2>大家都累倒了…</h2><p class="cheer">沒關係！教學關可以一直重來。多翻滾躲紅圈、記得吃光球！</p><div class="row"><button class="mb pri" id="mOk">再挑戰一次！</button></div>',false);$('mOk').onclick=()=>tutStart(S0.tut.segment,S0.tut.fromTea)},700)}
-function tutEnd(){if(S0.tut.finished)return;S0.tut.finished=1;if(!S0.tut.rev){try{const b=gemBook();if(!b.earned[AID_ID]){b.earned[AID_ID]=1;whStore()}setTimeout(()=>{try{advSfx('sfx-summon-reveal',.7)}catch(_){}},1200)}catch(e){}}
+function tutEnd(){if(S0.tut.finished)return;S0.tut.finished=1;{try{const b=gemBook();if(!b.earned[AID_ID]){b.earned[AID_ID]=1;whStore()}setTimeout(()=>{try{advSfx('sfx-summon-reveal',.7)}catch(_){}},1200)}catch(e){}}
  lessonRecord('boss')
  S0.won=1;const g=$('tutG');if(g)g.remove();
  if(S0.tut&&S0.tut.rev){tutRestore();showModal('<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div><h2 style="text-align:center">🎓 教學關複習完成！</h2><p class="cheer">這次練習完成的單元，已記在小天使的教學裡。</p><p style="text-align:center">複習不會用掉種子，也沒有獎勵，想再練隨時回來。</p><div class="row"><button class="mb pri" id="mOk">'+(S0.tut.fromTea?'🍵 回茶館':'🌳 回去種種子')+'</button></div>',false);$('mOk').onclick=()=>{if(S0.tut.fromTea)return returnTea();S0=null;title()};return}
@@ -13330,7 +13383,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,
       if(it.gear){gShopSold(it);const ng=Object.assign({},it.gear,{gid:mpGid(),src:'shop'+it.m+'@'+(planted&&planted.ring||1),own:seat,lk:0});bag.push(ng);mpGLog('商人買進',ng,seat,0);toast('🛍️ '+x.name+' 買了 '+ng.n+'（放進全隊包包）',2400);return 'ok'}
       if(arg==='map'){S0.mapRev=1;L.rooms.forEach(m=>{if(m)m.seen=1});toast('🗺️ '+x.name+' 買了地圖：整張小地圖都亮起來了！',2200)}else if(arg==='rev'){I.rev=(I.rev|0)+1;toast('💖 '+x.name+' 買了全隊復活（放進全隊包包）',2400)}else if(arg==='bless'){x.owedR[seat]=String(x.owedR[seat]||'')+'1';owed[seat]=x.owedR[seat].length}   /* 小攤買的祝福＝普通；其他事件用 __mzMP.blOwe(座位,稀有度) */else I[arg]=(I[arg]||0)+1;return 'ok'}
     if(op==='s'){if(String(arg).startsWith('m:')){const q=matTake(I.mats,arg.slice(2));if(!q)return 'x';S0.coins+=q.price;S0.soldN=(S0.soldN|0)+1;return 'ok'}
-      if(String(arg).slice(0,2)==='g:'){const k=bag.findIndex(q=>q.gid===arg.slice(2));if(k<0)return 'x'+(TK[arg.slice(2)]||'');if(bag[k].lk||bag[k].hold)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;S0.coins+=gearSellP(q);mpGLog('賣出',q,seat,0);return 'ok'}
+      if(String(arg).slice(0,2)==='g:'){const k=bag.findIndex(q=>q.gid===arg.slice(2));if(k<0)return 'x'+(TK[arg.slice(2)]||'');if(bag[k].lk||bag[k].hold||bag[k].fav)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;S0.coins+=gearSellP(q);mpGLog('賣出',q,seat,0);return 'ok'}
       if(!(SELL_BUY[arg]||arg==='feather'))return 'n';if(!(I[arg]>0))return 'x';I[arg]--;S0.coins+=sellP(arg);S0.soldN=(S0.soldN|0)+1;return 'ok'}
     if(op==='u'){const t=by(x.b||seat);if(!t||!x.can(t.seat))return 'n';if(!(I[arg]>0))return 'x';
       if(arg==='feather')return t.alive&&useReviveFeather()?'ok':'x'
@@ -13346,7 +13399,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,
     if(op==='o'){const t=by(x.b);if(!t||!x.can(t.seat))return 'n';const j=(t.eq||[]).findIndex(z=>z.gid===arg);if(j<0)return 'x'+(TK[arg]||'');if(t.eq[j].lk)return 'l';if(bagFull())return fullMsg;const q=t.eq.splice(j,1)[0];bag.push(q);eqRecalc(t);mpGLog('卸下進包包',q,seat,0);return 'ok'}
     if(op==='w'){const a=by(x.b),b=by(x.c);if(!a||!b||a===b)return 'n';if(!x.can(a.seat)||!x.can(b.seat))return 'n';a.eq=a.eq||[];b.eq=b.eq||[];const ia=a.eq.findIndex(z=>z.slot===arg),ib=b.eq.findIndex(z=>z.slot===arg);if(ia<0&&ib<0)return 'x';
       if((ia>=0&&a.eq[ia].lk)||(ib>=0&&b.eq[ib].lk))return 'l';const ga=ia>=0?a.eq.splice(ia,1)[0]:null,ib2=b.eq.findIndex(z=>z.slot===arg),gb=ib2>=0?b.eq.splice(ib2,1)[0]:null;if(gb)a.eq.push(gb);if(ga)b.eq.push(ga);eqRecalc(a);eqRecalc(b);if(ga)mpGLog('交換',ga,seat,b.seat);if(gb)mpGLog('交換',gb,seat,a.seat);return 'ok'}
-    if(op==='d'){const k=bag.findIndex(q=>q.gid===arg);if(k<0)return 'x'+(TK[arg]||'');if(bag[k].lk||bag[k].hold)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;mpGLog('丟掉',q,seat,0);return 'ok'}
+    if(op==='d'){const k=bag.findIndex(q=>q.gid===arg);if(k<0)return 'x'+(TK[arg]||'');if(bag[k].lk||bag[k].hold||bag[k].fav)return 'l';const q=bag.splice(k,1)[0];TK[q.gid]=seat;mpGLog('丟掉',q,seat,0);return 'ok'}
     return 'n'}catch(err){console.error(err);return 'n'}},
   /* 全隊共用背包(消耗品、包包裡的裝備、每個座位身上穿的)：隊長那台整理成一段文字給大家 */
   bagGet(){const e={};S0.team.forEach(t=>{e[t.seat]=(t.eq||[]).map(mpGEnc)});const I=S0.inv;return JSON.stringify({i:[I.small|0,I.big|0,I.energy|0,I.stamina|0,I.hint|0,I.feather|0,I.scroll||[],I.rev|0],m:I.mats,rf:I.realmFood,g:(S0.gearBag||[]).map(mpGEnc),e})},
