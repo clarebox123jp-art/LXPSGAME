@@ -3262,6 +3262,7 @@ function addSt(ent,ty,rounds,isP,extra){
  if(currentCastFx&&!isP&&(ty==='burn'||ty==='poison'))o.per*=mzCastPower();if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
  if(ty==='regen'){o.tick=2;o.per=(extra&&extra.per||12*4/5)*(isP?mzCastPower():1)*HADJ}
  if(CH_MUL>1&&o.per&&(ty==='poison'||ty==='burn'||ty==='regen'))o.per*=CH_MUL;   /* ★ 12-11 詠唱加成也算進燃燒／中毒／持續回血 */
+ if(ty==='poison'){const ob=ent.st.poison;if(ob&&ob.t>0&&ob.per){o.tick=ob.tick;if(ob.per>o.per){o.per=ob.per;o.t=o.max=Math.max(d,ob.t)}}}   /* ★ 12-20 審查：再中一次毒不重設計時、不把強力出血洗成普通中毒(原本刺客天賦一直重上毒，毒幾乎不會跳) */
  if(o.tick!==undefined)o.meritSource=S0.ai
  if(!isP&&d>0&&DEBUFF.includes(ty)&&!S0.team.includes(ent))mzMerit(3,1)
  ent.st[ty]=o;if(currentCastFx&&(isP||S0.ens.includes(ent)))castTarget(ent,!!isP);if(ty==='burn'&&!isP&&ent.ty&&!(extra&&extra.quiet))mobSay(ent,'burn',.5);if(CTRL.includes(ty)){ent.wt=0;if(ent.state==='wind'){ent.state='idle';ent.tg=null;ent.castN=null}}
