@@ -53,7 +53,7 @@ var CSS=[
 /* 右半：名字、標籤、分頁 */
 '#lxdex .R{position:absolute;left:520px;right:90px;top:68px;bottom:10px;display:flex;flex-direction:column;gap:6px;min-height:0}',
 '#lxdex .nmr{display:flex;align-items:flex-end;gap:14px;white-space:nowrap}',
-'#lxdex .nm{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:3px;background:linear-gradient(180deg,var(--b) 0%,var(--t) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 0 6px #fff)}',
+'#lxdex .nm{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:3px;color:var(--t);-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 3px 8px rgba(0,0,0,.18);text-rendering:geometricPrecision}',
 '#lxdex .nm.lg{font-size:44px}#lxdex .nm.xl{font-size:34px}',
 '#lxdex .lv{font-size:22px;font-weight:900;color:var(--t);margin-bottom:8px;text-shadow:0 0 4px #fff,0 0 8px #fff}',
 '#lxdex .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
