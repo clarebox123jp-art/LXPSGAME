@@ -416,7 +416,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
  document.head.appendChild(s)}
 /* ★ T1218ar 老師 12-19「茶館的上方選單重新排版集中在上方列，並且生圖片產生圖示(比照荒島)」：
    登入/GM/稱呼併進上方列；每顆前面加圖示。正式圖 tea_ui_<k>.webp 由 Codex 生(96×96 去背，荒島 island_ui_ 同畫風)，交件前先借荒島同畫風圖示。 */
-const TUI_TMP={house:'camp',day:'day',night:'sleep',login:'char',friends:'friends',kc:'codex',stars:'talent',gm:'build'},TUI_OK={}
+const TUI_TMP={house:'camp',day:'day',night:'sleep',login:'char',friends:'friends',kc:'codex',stars:'talent',gm:'build'},TUI_OK={house:1,day:1,night:1,rain:1,fog:1,login:1,friends:1,kc:1,stars:1,gm:1}   /* ★ T1218at Codex 茶館圖示 10 張已交件驗收 */
 const TUI_EMO={day:'☀️',night:'🌙',rain:'🌧️',fog:'🌫️'}   /* ★ T1218at 天氣三張還沒有圖，先用表情符號同尺寸暫代(Codex 生 tea_ui_sunny/rain/fog) */
 function tui(k){if(!TUI_OK[k]&&TUI_EMO[k])return '<i class="tui tuiE">'+TUI_EMO[k]+'</i>';return '<img class="tui" alt="" draggable="false" src="'+(TUI_OK[k]?'../muzha-test/img/tea_ui_'+k+'.webp':'../minigame/img/island_ui_'+TUI_TMP[k]+'.webp')+'">'}
 // 單人茶館只顯示入口。隊長真的開房後，房號才來自連線大廳。
