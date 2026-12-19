@@ -1064,6 +1064,55 @@
    "tier": "Q 小型",
    "body": 64.7,
    "coef": 0.96
+  },
+  "mona": {
+   "name": "蒙眼魔女",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 84.5,
+   "coef": 1.02
+  },
+  "mooncap": {
+   "name": "火焰精靈",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 85.5,
+   "coef": 1.01
+  },
+  "striker": {
+   "name": "足球少年",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "voidgod": {
+   "name": "虛空神",
+   "pct": 100,
+   "tier": "一般成人",
+   "body": 86.0,
+   "coef": 1.0
+  },
+  "hexdoll": {
+   "name": "巫毒娃娃",
+   "pct": 72,
+   "tier": "Q 小型",
+   "body": 83.0,
+   "coef": 0.75
+  },
+  "locklord": {
+   "name": "鎖鏈貓",
+   "pct": 75,
+   "tier": "Q 小型",
+   "body": 77.5,
+   "coef": 0.83
+  },
+  "solfall": {
+   "name": "太陽",
+   "pct": 106,
+   "tier": "成人偏高",
+   "body": 86.0,
+   "coef": 1.06
   }
  }
 }
