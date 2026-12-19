@@ -499,7 +499,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  [['teaSitB',sitTog],['teaJmpB',jump]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
  window.addEventListener('resize',function(){fit();setTimeout(function(){try{layLabels()}catch(e){}tutPos()},380);layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
-function modalOn(){if($('fieldBook')?.open)return true;if(window.__mzGear?.isOpen())return true;var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||$('lxdex')?.style.display==='block'}
+function modalOn(){if($('fieldBook')?.open)return true;if($('mzSetW'))return true;   /* ★ 12-19 設定視窗開著時茶館不搶按鍵(改快捷鍵時按 F、空白不會順便觸發茶館) */if(window.__mzGear?.isOpen())return true;var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||$('lxdex')?.style.display==='block'}
 function sideSet(){var sd=$('teaSide');if(!sd)return;var m=stage.offsetLeft||(innerWidth-stage.offsetWidth)/2,on=m>=96,z=on&&stage._sz>1?stage._sz:1;sd.style.zoom=z;sd.style.width=Math.max(0,m/z)+'px';el.classList.toggle('side',on);el.classList.toggle('side1',on&&m<120);var hd=$('teaHud'),tw=$('teaTW');if(on){if(hd.parentNode!==sd){sd.appendChild(hd);sd.appendChild(tw)}}else if(hd.parentNode!==stage){stage.insertBefore(hd,$('teaHelp'));stage.insertBefore(tw,$('teaHelp'))}layT=0}
 /* ★ 12-19 老師「PC 版左上方選單太小了，放大到跟那些設施名稱一樣大」：電腦大螢幕(寬≥1100、橫向)時左側選單整欄放大(設施名稱是 14px×tz，選單原本 12px ⇒ 放大 tz×1.17)，左邊留不夠寬就把茶館場景往右推、不蓋住場景 */
 function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh,ml=0;stage._sz=1;if(w>=1100&&w>h){var z=Math.round(Math.max(1,Math.min(2.4,sw/1080))*1.17*100)/100,P=Math.round(150*z);if(w-sw<2*P){sw=Math.min(sw,w-P-6);ml=2*P-(w-sw)}stage._sz=z}stage.style.marginLeft=ml>0?ml+'px':'';sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760);var tz=Math.max(1,Math.min(2.4,sw/1080));tz=Math.round(tz*100)/100;document.documentElement.style.setProperty('--tz',tz);try{sideSet()}catch(e){}}
@@ -647,7 +647,10 @@ function mealFloat(){var L=$('teaL');if(!L)return;var d=$('teaDish'),w=W(),m=w&&
 function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+'知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  var _wx=weather==='rain'?'rain':weather==='fog'?'fog':'sunny';$('teaTt').innerHTML=tui('house')+'<b class="tlab">冒險者茶館</b>'+tui(night?'night':'day')+(_wx==='sunny'?'':tui(_wx));$('teaTt').title=(night?'夜晚':'白天')+'・'+(_wx==='rain'?'下雨':_wx==='fog'?'起霧':'晴天');   /* ★ T1218at 老師：白天/夜晚、天氣改成圖示，省空間不擠兩行 */
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
- $('teaHelp').textContent=('ontouchstart' in window)?'點地板移動・點名稱互動':'WASD／方向鍵走路・F 互動・P 換角・空白鍵跳躍'}
+ $('teaHelp').textContent=helpTxt()}
+/* ★ 12-19 老師「茶館中修改操作設定…操作說明也要同步更新」：底部提示照設定裡的自訂按鍵 */
+function helpTxt(){if('ontouchstart' in window)return '點地板移動・點名稱互動';var K=function(id,d){try{return typeof kmLabel==='function'?kmLabel(kmCur(id)):d}catch(e){return d}};
+ return K('up','W')+K('left','A')+K('down','S')+K('right','D')+'／方向鍵走路・'+K('act','F')+' 互動・'+K('team','P')+' 換角・'+K('jump','空白鍵')+' 跳躍'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
 /* ★ 老師 12-14：「小人坐下(坐在椅子、石頭上)要有八個角度(每45度一張)」。坐下圖 muzha/img/h_<代號>_sit.webp：384×192、4 欄×2 列，
    八格＝0 正面、1 右前、2 正右、3 右後、4 背面、5 左後、6 正左、7 左前。有圖的英雄才用(一批一批上)，沒有的照舊(椅子＝走路圖遮腿、地上＝蹲下格)。
@@ -1837,6 +1840,7 @@ function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style
 /* ---------- 對外 ---------- */
 window.__mzTeaCfgSpot=function(id){return spotById(id)};
 window.__mzTea={
+ helpRefresh:function(){var h=$('teaHelp');if(h&&open&&!(NET&&NET.note&&NET.note()))h.textContent=helpTxt()},
  kcGain:function(w,n,id,why,done){kcGain(w,n,id,why,done)},   /* ★ T1218an 倉庫賣出用 */
  hide:teaHide,_W:function(){return W()},_meal:function(){mealFloat()},isLinked:()=>!!NET,tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
