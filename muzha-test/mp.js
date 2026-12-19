@@ -152,6 +152,9 @@ function go(fn){if(busy)return;var nick=myNick(),codeIn=$('mpCode')?$('mpCode').
       if(!c.cloud)throw fail(c.why==='denied'?'連線功能還沒開放：老師還沒在雲端貼上連線規則':c.why==='net'?NONET:'連線房間還沒開放（GM 還沒寫入連線設定）');cfg=c.cfg;return fn(nick,codeIn,c.slots)})
    .then(function(){busy=false},function(e){busy=false;home(e&&e.mpMsg?e.mpMsg:'沒有成功：'+(e&&e.message||e))})}
 function fail(m){var e=new Error(m);e.mpMsg=m;return e}
+/* ★ 12-19 老師「玩家斷線再回遊戲茶館，要記住上次操作的角色」：記下這台最後操作的角色，開房／加入／回來接手時優先用它 */
+function lastHeroSet(k){try{if(k)localStorage.setItem('mz_mpLastHero',k)}catch(e){}}
+function prefHero(used){var k='';try{k=localStorage.getItem('mz_mpLastHero')||''}catch(e){}if(k&&G.owned().indexOf(k)>=0&&used.indexOf(k)<0)return k;return firstHero(used)}
 function firstHero(used){var own=G.owned();for(var i=0;i<own.length;i++)if(used.indexOf(own[i])<0)return own[i];return own[0]}
 function cardOf(k){var c=G.card(k);return {realm:G.realmProgress(),k:c.k,lv:c.lv,xp:c.xp,hp:Math.round(c.hp),atk:Math.round(c.atk),sp:Math.round(c.sp),spd:Math.round(c.spd),p:c.p}}
 
@@ -161,7 +164,7 @@ async function create(nick,unused,slots){
  if(cfg.pause||!cfg.maxRooms)throw fail('目前暫停開新房，請稍後再試')
  if(cfg.needLogin&&N.user().anon)throw fail('現在只開放登入的人開房')
  const uid=N.user().uid,limit=cfg.maxRooms
- const card=JSON.stringify(Object.assign(cardOf(firstHero([])),{r:0,a:1}))
+ const card=JSON.stringify(Object.assign(cardOf(prefHero([])),{r:0,a:1}))
  let occupied=0,unavailable=0,problem=''
  for(let i=0;i<limit;i++){
   const s=String(i),p='mzRooms/'+s+'/',meta=p+'meta'
@@ -214,7 +217,7 @@ function join(nick,c){if(!/^\d{6}$/.test(c))throw fail('房號是 6 個數字，
       if(m.st==='play'){var cd=apCd();if(cd>0)throw fail('剛剛才申請過，再等 '+Math.ceil(cd/1000)+' 秒才能再送出');return applyTo(s,m,nick)}
       if(m.st!=='wait')throw fail('這間房已經出發了，不能中途加入');
       if(cfg.needLogin&&N.user().anon)throw fail('這間房只開放登入的人加入');var n=1;
-      function trySeat(){n++;if(n>cfg.perRoom)throw fail('這間房已經滿了（最多 '+cfg.perRoom+' 人）');var up={};up['mzRooms/'+s+'/seats/'+n]=uid;up['mzRooms/'+s+'/nick/'+n]=nick;up['mzRooms/'+s+'/card/'+n]=JSON.stringify(Object.assign(cardOf(firstHero([])),{r:0,a:1}));
+      function trySeat(){n++;if(n>cfg.perRoom)throw fail('這間房已經滿了（最多 '+cfg.perRoom+' 人）');var up={};up['mzRooms/'+s+'/seats/'+n]=uid;up['mzRooms/'+s+'/nick/'+n]=nick;up['mzRooms/'+s+'/card/'+n]=JSON.stringify(Object.assign(cardOf(prefHero([])),{r:0,a:1}));
         return N.update(up).then(function(){enter(s,c,n)},function(){return trySeat()})}
       return trySeat()})})})}
 
@@ -244,7 +247,7 @@ function whyNot(r){var m=dupMap(r),k,i;for(i=1;i<=4;i++){var c=seatCard(r,i);if(
    6 秒沒消息＝斷線(列表標示)；20 秒沒消息＝不列入「大家都準備好了沒」的計算，不會卡住其他人。 */
 var TEA=window.__mzTea,inTea=false,inForm=false,lobT=null,seenL={},pT={},lobSent='',lobSentAt=0,lobPend=false,lobLast='500,910,1,1,0,0',prevG={},rdySig='',roomSig='',cntSig='',capPrev=0,takeAt=0,myK='';
 function lobReset(){cardWant=null;choosing=false;inTea=false;inForm=false;seenL={};pT={};lobSent='';lobSentAt=0;lobPend=false;prevG={};rdySig='';roomSig='';cntSig='';capPrev=0;takeAt=0;myK='';if(lobT)clearInterval(lobT);lobT=setInterval(lobTick,125)}
-function lobStop(){choosing=false;G.roomFormation(null);if(lobT){clearInterval(lobT);lobT=null}teaHide();ASK={};askDraw()}
+function lobStop(){choosing=false;try{G.groveMpClose?.()}catch(e){}G.roomFormation(null);if(lobT){clearInterval(lobT);lobT=null}teaHide();ASK={};askDraw()}
 function online(s){return s===mySeat||performance.now()-(seenL[s]||0)<6000}
 function counted(s){return s===mySeat||performance.now()-(seenL[s]||0)<20000}
 function cHum(r){return humans(r).filter(counted)}
@@ -260,7 +263,7 @@ function teaHide(){if(!inTea)return;inTea=false;try{G.hideTitle();TEA.net(null);
 function pickTeaHero(k){
  if(!room||!inTea||started||inForm||G.owned().indexOf(k)<0)return
  var old=parse(room.card[mySeat]);if(old.r||old.g)return
- var c=cardOf(k);if(old.ai)c.ai=old.ai
+ var c=cardOf(k);if(old.ai)c.ai=old.ai;lastHeroSet(k)
  c.r=0;c.g=0;rdySig='';writeMyCard(c)
 }
 function onDoor(o){if(!room||started)return;var c=parse(room.card[mySeat]);if(!c.k)return;c.g=o?1:0;c.r=0;room.card[mySeat]=JSON.stringify(c);writeMyCard(c);
@@ -350,7 +353,7 @@ function leaveQuiet(){return exitLobby(true)}
 /* 申請人這一邊 */
 function applyTo(s,m,nick){if(m.st==='play'&&!G.routes().trees.some(t=>t[0]===(parse(m.cfg).route?.tree||'bamboo')))throw fail('請先解鎖這個幻境');var uid=N.user().uid,n=1,q=Math.floor(1000+Math.random()*9000);
   if(cfg.needLogin&&N.user().anon)throw fail('這間茶館只開放登入的人加入');
-  function trySeat(){n++;if(n>cfg.perRoom)throw fail(m.st==='play'?'這間茶館正在迷宮探索中，目前還不能中途加入':'這間茶館剛剛滿了，換一間試試');var up={},p='mzRooms/'+s+'/';up[p+'seats/'+n]=uid;up[p+'nick/'+n]=nick;up[p+'card/'+n]=JSON.stringify(Object.assign(cardOf(firstHero([])),{r:0,a:1,q:q}));
+  function trySeat(){n++;if(n>cfg.perRoom)throw fail(m.st==='play'?'這間茶館正在迷宮探索中，目前還不能中途加入':'這間茶館剛剛滿了，換一間試試');var up={},p='mzRooms/'+s+'/';up[p+'seats/'+n]=uid;up[p+'nick/'+n]=nick;up[p+'card/'+n]=JSON.stringify(Object.assign(cardOf(prefHero([])),{r:0,a:1,q:q}));
     return N.update(up).then(function(){applyWait(s,m.code,n,q,m.who)},function(){return trySeat()})}
   return trySeat()}
 function applyWait(s,c,n,q,who){slot=s;code=c;mySeat=n;view='apply';apQ=q;apAt=Date.now();apWho=whoNames(who).join('、');room=null;
@@ -504,7 +507,7 @@ function renderPick(){renderLobby(true)}
 function renderLobby(reset){
  if(!room||started||!inForm)return
  if(choosing&&capSeat(room)===mySeat&&!whyNot(room))return
- choosing=false
+ choosing=false;try{G.groveMpClose?.()}catch(e){}
  var r=room,cap=capSeat(r),me=parse(r.card[mySeat]),dm=dupMap(r),why=whyNot(r),host=cap===mySeat
  function mine(s){return s===mySeat||chooser(room,s)===mySeat}
  if(!pick||!mine(pick.seat)){pick={seat:mySeat};reset=true}
@@ -564,6 +567,8 @@ function sharedRoutes(r,ring=2){
 function depart(){
  if(!room||busy||started||whyNot(room)||capSeat(room)!==mySeat)return
  choosing=true;G.roomFormation(null)
+ /* ★ 12-19 老師「連線模式也要有選種子和題庫的頁面同單人模式」：改用單人的三步驟種子頁(科目與難度→探索設定→選擇種子)；舊的下拉表單留著當備援 */
+ if(G.groveMp){hideUi();G.groveMp({trees:ring=>sharedRoutes(room,ring).trees,onBack:()=>{if(!busy){choosing=false;renderLobby()}},onStart:route=>{window.MZPrefs?.set('difficulty',route.ring);window.MZPrefs?.set('knowledge',route.knowledge);chooseStart(route)}});return}
  const opt=(v,t)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>',r=sharedRoutes(room)
  setHtml('<h2>🌱 選擇種子與關卡</h2><div style="display:grid;gap:12px;text-align:left;max-width:520px;margin:auto">'+
  '<label>地圖種子　<input id="routeSeed" style="width:60%" placeholder="8 位數或 MZ 種子碼" value="'+(+room.meta.seed||'')+'"></label>'+
@@ -710,7 +715,7 @@ function pump(){if(idleCheck())return;var now=performance.now();try{G.eng.bg()}c
 /* 誰操控誰：ctl[座位]＝正在操控這個角色的玩家座位，0＝電腦(隊長那台代打) */
 function applyCtl(first){var S=G.S,s,mine=0;if(!S)return;for(s=1;s<=4;s++)if(ctl[s]===mySeat)mine=s;
   if(!mine){if(!ghost){ghost=true;buf[myChar]=[];lastSent=''}}
-  else{var was=ghost;ghost=false;if(mine!==myChar||first||was){var ix=idxOf[mine];if(S.ai!==ix){G.eng.sw(ix);if(!first)G.toast('換成操控 '+mine+'P '+G.name(team[mine-1]),1800)}else if(was)G.toast('角色接回來了，可以繼續玩',2000);buf[mine]=[];if(mine!==myChar)buf[myChar]=[];myChar=mine;downPos=null;downSaid=false;lastSent=''}}
+  else{var was=ghost;ghost=false;try{lastHeroSet(team[mine-1])}catch(e){}if(mine!==myChar||first||was){var ix=idxOf[mine];if(S.ai!==ix){G.eng.sw(ix);if(!first)G.toast('換成操控 '+mine+'P '+G.name(team[mine-1]),1800)}else if(was)G.toast('角色接回來了，可以繼續玩',2000);buf[mine]=[];if(mine!==myChar)buf[myChar]=[];myChar=mine;downPos=null;downSaid=false;lastSent=''}}
   for(s=1;s<=4;s++){var t=S.team[idxOf[s]];if(!t)continue;if(t.inTea){t.net=1;continue}if(s===myChar){t.net=0;continue}var n=isHost?(ctl[s]!==0?1:0):1;if(t.net!==n){t.net=n;buf[s]=[]}}}
 function wantSwitch(i){var s=seatAt[i],S=G.S;if(!s||s===myChar||ghost)return;var t=S.team[i];
   if(hum[s-1]&&s!==mySeat)return G.toast('這是 '+seatName(room,s)+' 的角色，不能換過去',2200);
