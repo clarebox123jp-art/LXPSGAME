@@ -321,6 +321,8 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'.teaT i.teaBd{position:absolute;right:-7px;top:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#e0342c;border:2px solid #fff;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:20px;box-shadow:0 0 0 3px rgba(224,52,44,.35);text-align:center;box-sizing:border-box;animation:teaBob .9s ease-in-out infinite}'
 +'.teaT.on{border-color:#fff3a8;box-shadow:0 3px 0 #0c0e1a,0 0 0 3px rgba(255,243,168,.55)}'
 +'@keyframes teaBob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-112%)}}'
++'#teaHud .tui,#teaFriends .tui{width:1.55em;height:1.55em;object-fit:contain;vertical-align:middle;margin:-.35em .25em -.3em -.2em;filter:drop-shadow(0 1px 1px #0008)}#teaHud>span,#teaHud>button{display:inline-flex;align-items:center;pointer-events:auto}'
++'#teaS.sm #teaHud{flex-wrap:nowrap;gap:3px}#teaS.sm #teaHud .tui,#teaS.sm #teaFriends .tui{width:1.35em;height:1.35em;margin:-.3em .15em -.3em -.15em}#teaS.sm #teaHud .tlab{display:none}#teaS.sm #teaHud>*{white-space:nowrap}#teaS.sm #teaStars{font-size:12px!important;padding:2px 7px!important;border-width:1px!important}#teaS.sm #teaFriends button{padding:2px 6px!important;min-height:24px!important;font-size:12px!important}#teaS.sm #teaAcc,#teaS.sm #teaGm,#teaS.sm #teaNmB{font-size:12px!important;padding:2px 7px!important}'
 +'#teaHud{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:9500;flex-wrap:wrap}'
 +'#teaHud span{padding:5px 12px;border-radius:999px;background:rgba(20,16,50,.82);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:14px}'
 +'#teaS.sm #teaHud{left:4px;top:3px;gap:4px}#teaS.sm #teaHud span{font-size:11px;padding:2px 8px;border-width:1px}#teaS.sm #teaHelp{font-size:10px;padding:2px 8px;bottom:2px}#teaS.sm .teaT{font-size:12px;padding:3px 9px}#teaS.sm .teaT.far{min-width:26px;min-height:24px;font-size:12px;padding:1px 7px}'
@@ -398,12 +400,18 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 }
 `
  document.head.appendChild(s)}
+/* ★ T1218ar 老師 12-19「茶館的上方選單重新排版集中在上方列，並且生圖片產生圖示(比照荒島)」：
+   登入/GM/稱呼併進上方列；每顆前面加圖示。正式圖 tea_ui_<k>.webp 由 Codex 生(96×96 去背，荒島 island_ui_ 同畫風)，交件前先借荒島同畫風圖示。 */
+const TUI_TMP={house:'camp',day:'day',night:'sleep',login:'char',friends:'friends',kc:'codex',stars:'talent',gm:'build'},TUI_OK={}
+function tui(k){return '<img class="tui" alt="" draggable="false" src="'+(TUI_OK[k]?'../muzha-test/img/tea_ui_'+k+'.webp':'../minigame/img/island_ui_'+TUI_TMP[k]+'.webp')+'">'}
 // 單人茶館只顯示入口。隊長真的開房後，房號才來自連線大廳。
 function roomControlsBar(){
  const title=$('teaTt'),op=$('teaOp'),bar=document.createElement('div')
  bar.id='teaFriends'
- bar.innerHTML='<button id="teaConnect">跟朋友連線</button><button id="teaCopy" hidden title="複製六位數房號"></button>'
+ bar.innerHTML='<button id="teaConnect">'+tui('friends')+'跟朋友連線</button><button id="teaCopy" hidden title="複製六位數房號"></button>'
  title.after(bar);bar.appendChild(op)
+ ;['teaNmB','teaAcc','teaGm'].forEach(id=>{const e=$(id);if(e)$('teaHud').appendChild(e)})   /* 登入／GM／稱呼搬到上方列 */
+ ;(()=>{const w=$('teaStars')?.querySelector('.tuiW');if(w)w.outerHTML=tui('stars');const g=$('teaGm');if(g)g.innerHTML=tui('gm')+'GM 選單'})()
  bar.onpointerdown=e=>e.stopPropagation()
  $('teaConnect').onclick=()=>{
   if(NET||tutOn)return
@@ -441,7 +449,7 @@ function renderRoomCode(){
 }
 function openStars(){if(tutOn||modalOn()||!window.MazeStars)return;keys={};tgt=pend=null;window.MazeStars.open(W(),()=>A.whStore(),modal,()=>{A.closeModal();hud()},function(n,s){try{A.sfx(n,s)}catch(e){}})}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">✧ 天賦星盤 <small style="opacity:.75">J</small></button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
+ el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">'+'<span class="tuiW"></span>天賦星盤 <small style="opacity:.75">J</small></button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');roomControlsBar();
  try{$('teaVer').textContent='免登入試玩版 · '+(window.MZ_TEST_VER||'')}catch(e){}
  var bg=$('teaBg');bg.onload=function(){bgOk=true;bg.style.display='block';stage.classList.remove('ph');stage.style.background='#0d1a14';[].forEach.call(stage.querySelectorAll('.teaPh'),function(e){e.remove()})};bg.onerror=function(){bgOk=false;bg.style.display='none'};
@@ -555,7 +563,7 @@ function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector(
 function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
  if(NET){parent.__mzSolo();return}
  try{bgmStop()}catch(e){}try{wsOff()}catch(e){}try{vidStop()}catch(e){}try{parent.__mzSolo()}catch(e){}}
-function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzName?.linked()||window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.textContent=u?'👤 已登入・登出':'🔑 登入';g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
+function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzName?.linked()||window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.innerHTML=tui('login')+(u?'已登入・登出':'登入');g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
   g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;openGmSettings()}}
 function accInAsk(){A.showModal('<h2>🔑 登入帳號</h2><p>用 Google 帳號登入。試玩版的登入跟主遊戲是分開的，<b>不會動到主遊戲的存檔</b>，試玩版也不發任何獎勵。</p><p id="teaAcMsg" style="min-height:1.4em;color:#ffd27a"></p><div class="row"><button class="mb pri" id="teaAcGo" disabled>準備中…</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
@@ -612,8 +620,8 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
 function mealFloat(){var L=$('teaL');if(!L)return;var d=$('teaDish'),w=W(),m=w&&w.meal;if(!m){if(d)d.remove();return}
  var r=RCP.filter(function(x){return x.id===m.id})[0];if(!d){d=document.createElement('div');d.id='teaDish';d.className='teaDish teaWk';d.dataset.id='meal';d.style.left='62.6%';d.style.top='27.5%';d.style.zIndex='7900';L.appendChild(d)}
  if(d.dataset.k!==m.id+m.q){d.dataset.k=m.id+m.q;d.innerHTML=dishArt(r,64);d.title=m.n+'（點我去吃）'}}
-function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').textContent='📘 知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
- $('teaTt').textContent='🍵 冒險者茶館　'+(night?'🌙 夜晚':'☀️ 白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
+function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+'知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
+ $('teaTt').innerHTML=tui('house')+'<b class="tlab">冒險者茶館　</b>'+tui(night?'night':'day')+(night?'夜晚':'白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板移動・點名稱互動':'WASD／方向鍵走路・F 互動・P 換角・空白鍵跳躍'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
