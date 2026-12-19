@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218bs"></script>
+<script src="../muzha-test/tea.js?v=T1218bt"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bh"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bh"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bs';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bt';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -3198,7 +3198,11 @@ const TXT_GAP=1.5,TXT_GAP2=4,TXT_LAST=new Map();
 const TXT_KEEP=/剋|導電|蒸發|澆熄|融化|風助火勢|凍結|冰凍！|寒氣 \d|吹飛|三分線|空心|上籃|弓拉滿|短弓|第 4 斬|噹！|金鐘震波|長出小樹|宣告轉移|宣告成真|採到藥草|毒藥丸|汪汪|舉盾推進|低重力|答對|答錯|打倒了錯|下一題|考考你|先看題目|無敵！先打倒|倒下|救回|救起|救援|保命|不倒下|留 1 滴血|撐住了|幻境 Lv|素質點數|知識幣|幻境幣|獎勵|裝備！|🎁|得到|撿到|掉出|拿回|被偷|種子|按 V|跳不上去|太高了|耐力不夠|沒力了|不能降落|掉進|沒跳過去|蟹殼擋住|高低差|打錯了|逃走了|成功 \d|研究進度|作品完成|護盾破了|露出來了|蓄力完成|取消詠唱|詠唱被打斷|傷害上限|小船|火把|抓到了|古陶片|發亮的碎片|可以捕捉|現在！|連對|隊友一起上/;
 const TXT_SPAM=/免疫|抵抗|格擋|閃避|閃過|無敵|無效|擋掉|擋下|防禦|護盾|淨化|失效|霸體|反彈|替身|撲空|打偏/;
 function txtKind(q){return /^(暴擊 )?-?\d+$|^固定 \d|[-−]\d+$/.test(q)?'d':/^(🍵 )?\+\d+$/.test(q)?'h':'m'}
-function addTxt(x,y,s,c,big){{const q=String(s),kd=txtKind(q);if(kd==='d'){if(!OP_DMG)return}else if(kd==='h'){if(!OP_HEAL)return}else{if(!OP_MSG&&!TXT_KEEP.test(q))return;
+/* ★ 12-19 老師「檢查所有隊長看得到的訊息都要讓隊友玩家都看到」：隊長那台的提示(上方訊息)和頭上文字(傷害/治療數字以外)記下來，由 mp.js 送給隊友 */
+const NOUT=[];let NOUT_ID=0;
+function netMsg(a){if(S0?.mp!==1)return;NOUT.push([++NOUT_ID,performance.now(),...a]);if(NOUT.length>24)NOUT.splice(0,NOUT.length-24)}
+function netMsgList(){const n=performance.now();while(NOUT.length&&n-NOUT[0][1]>3500)NOUT.shift();return NOUT.map(a=>[a[0],...a.slice(2)])}
+function addTxt(x,y,s,c,big){{const q=String(s),kd=txtKind(q);if(kd==='m'&&S0?.mp===1&&!/^鎖定|^選這個/.test(q))netMsg(['t',Math.round(x),Math.round(y),q.slice(0,60),String(c||'#fff').slice(0,24),big?1:0]);if(kd==='d'){if(!OP_DMG)return}else if(kd==='h'){if(!OP_HEAL)return}else{if(!OP_MSG&&!TXT_KEEP.test(q))return;
   const n=performance.now()/1000,l=TXT_LAST.get(q),gap=TXT_SPAM.test(q)?TXT_GAP2:TXT_GAP;if(l&&n-l.t<gap&&Math.abs(l.x-x)<150&&Math.abs(l.y-y)<150)return;if(TXT_LAST.size>80)TXT_LAST.clear();TXT_LAST.set(q,{t:n,x,y})}}   /* ★ v5.728.0 設定可關傷害／治療數字 */const num=/^(暴擊 )?-?\+?\d+$/.test(String(s));if(num&&!/^暴擊 /.test(s)){const m=String(s).match(/^([-+]?)(\d+)$/),o=m&&S0.txt.find(o=>o.num&&!o.crit&&o.c===c&&o.t<.22&&Math.abs(o.x-x)<46&&Math.abs(o.y0-y)<40&&String(o.s)[0]===String(s)[0]&&/^[-+]?\d+$/.test(o.s));if(o){o.s=m[1]+(+String(o.s).replace(/^[-+]/,'')+(+m[2]));o.t=Math.min(o.t,.06);return}}   /* ★ 12-11 效能：同一隻怪 0.22 秒內的一般傷害合併成一個數字 */
  if(num){let k=0;S0.txt.forEach(o=>{if(o.num&&o.t<.35&&Math.abs(o.x-x)<46&&Math.abs(o.y0-y)<30)k++});y-=k*22;if(/^暴擊 /.test(s))s=String(s).slice(3)+'!'}
  S0.txt.push({x,y,y0:y,s,c,t:0,big,num,crit:num&&/!$/.test(s)});if(S0.txt.length>[24,18,12][MZQ])S0.txt.shift()}   /* ★ v5.760.0(暫定) 老師 12-12「一定要非常順暢，嘗試減少一些特效粒子」：同時浮字上限 40/28/18→24/18/12(實測 4 倍降速時浮字是最吃效能的一項) */
@@ -3233,7 +3237,7 @@ function toastFix(){
  e.style.setProperty('--noteBottom',Math.ceil(bottom/zoom)+'px')
 }
 window.addEventListener('resize',()=>requestAnimationFrame(toastFix))
-function toast(s,ms){const e=$('toast');angelNote(e,s);try{toastFix()}catch(_){}clearTimeout(toast.t);ms=ms||1800;TOA={s,until:performance.now()+ms};if(toastIn()){toast.t=setTimeout(()=>{TOA=null;toastIn()},ms);return}e.style.opacity=1;toast.t=setTimeout(()=>{e.style.opacity=0;TOA=null},ms)}
+function toast(s,ms,noNet){if(!noNet&&S0?.mp===1)netMsg(['o',String(s).slice(0,200),ms|0]);const e=$('toast');angelNote(e,s);try{toastFix()}catch(_){}clearTimeout(toast.t);ms=ms||1800;TOA={s,until:performance.now()+ms};if(toastIn()){toast.t=setTimeout(()=>{TOA=null;toastIn()},ms);return}e.style.opacity=1;toast.t=setTimeout(()=>{e.style.opacity=0;TOA=null},ms)}
 function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(isP)d=Math.min(d,CTRL_P_MAX);if(ent.boss)d*=.5;return d}if(ty==='invinc')return rounds*INV_R;return rounds*R}
 function addSt(ent,ty,rounds,isP,extra){
  if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(ent.catNap2&&ent.napping&&DEBUFF.includes(ty)){addTxt(ent.x,ent.y-(ent.d?ent.d.h:60)-20,'睡覺中：免疫','#bde');return false}if(!isP&&skyUp(ent)&&!curE&&DEBUFF.includes(ty)&&hero().d.cls==='m')return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<(ent.mimT?.3:MIM_EV)){mimMiss(ent);return false}}
@@ -8110,7 +8114,11 @@ const BLT={atk:'a',rspike:'a',burn:'a',crit:'a',swb:'a',hp:'g',regen:'g',qh:'g',
 const blArt=id=>'<div class="blArt"><i>'+(BLI[id]||'✨')+'</i><img src="../muzha-test/img/bless_'+id+'.webp?v=T1218at" alt="" onload="this.closest(\'.blc\')?.classList.add(\'hasArt\')" onerror="this.remove()"></div>';
 function blCard(b,i,rar){const cur=blCur(b.id),lv=blLv(b),nl=Math.min(BL_MAX,lv+rar),nv=blV(b,nl);return '<button class="blc t'+(BLT[b.id]||'a')+' r'+rar+'" data-i="'+i+'" style="--d:'+(i*.12)+'s">'+blArt(b.id)+'<span class="blTy">'+BLTN[BLT[b.id]||'a']+'</span><b class="blN">'+b.n+'</b><span class="blLv">'+(lv?'Lv.'+lv+' → Lv.'+nl:'Lv.'+nl)+(nl>=BL_MAX?' <em>滿級</em>':'')+'</span><span class="blD">'+b.d(nv)+'</span>'+(lv?'<small>現在 '+blS(b,cur)+' → '+blS(b,nv)+'</small>':'')+'</button>'}
 /* 選好之後：卡片移到正中間放大發光 → 化成粒子 → 顯示得到的效果；每一段都有音效 */
-function blPickFx(el,txt,done){const box=$('mbox');box.classList.add('blPicking');box.querySelectorAll('.blc').forEach(c=>{if(c!==el)c.classList.add('blGone')});
+/* ★ 12-19 老師「連線模式的祝福選擇後沒有出現祝福卡放大的特效」：卡片不在畫面上(連線等回覆時視窗被換掉、隊友看隊長選)也要有發光＋粒子＋文字 */
+function blGotFx(txt,col,done){const ly=document.createElement('div');ly.className='blBurst';col=col||'#ffd84a';for(let k=0;k<46;k++){const p=document.createElement('i'),a=Math.random()*6.283,d=120+Math.random()*260;p.style.cssText='--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--s:'+(.5+Math.random()*1.2)+';background:'+(k%3?col:'#fff7c2')+';animation-delay:'+(Math.random()*.12)+'s';ly.appendChild(p)}
+ const t=document.createElement('div');t.className='blGot';t.innerHTML=txt;ly.appendChild(t);document.body.appendChild(ly);try{advSfx('sfx-summon-reveal',.75)}catch(_){}setTimeout(()=>{try{advSfx('sfx-level-up',.6)}catch(_){}},260);
+ setTimeout(()=>{ly.classList.add('out');setTimeout(()=>ly.remove(),400);if(done)done()},1900)}
+function blPickFx(el,txt,done){if(!el||!el.isConnected||!$('mbox')?.contains(el)){blGotFx(txt,null,done);return}const box=$('mbox');box.classList.add('blPicking');box.querySelectorAll('.blc').forEach(c=>{if(c!==el)c.classList.add('blGone')});
  const r=el.getBoundingClientRect(),dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight/2-(r.top+r.height/2);el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');el.classList.add('blGo');try{advSfx('sfx-powerup',.7)}catch(_){}
  setTimeout(()=>{el.classList.add('blGlow');try{advSfx('sfx-windchime',.8)}catch(_){}},520);
  setTimeout(()=>{const col=getComputedStyle(el).getPropertyValue('--c')||'#ffd84a',ly=document.createElement('div');ly.className='blBurst';for(let k=0;k<46;k++){const p=document.createElement('i'),a=Math.random()*6.283,d=120+Math.random()*260;p.style.cssText='--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--s:'+(.5+Math.random()*1.2)+';background:'+(k%3?col:'#fff7c2')+';animation-delay:'+(Math.random()*.12)+'s';ly.appendChild(p)}
@@ -13440,7 +13448,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,
  realmProgress,routes:(n=realmProgress(),ring=2)=>({trees:TREE_K.filter(k=>realmOpen(k,Math.min(n,realmProgress()))).map(k=>[k,realmLabel(k,ring),TREES[k].d]),subs:Object.keys(QDB),reviewSelect,puzzles:PUZ,parse:parseCode}),on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
  forestNet,forestRead,owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,spr:k=>imU('h_'+k+'_walk'),rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {k,lv:s.L,xp:mzHXp(k),hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
- hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms),hideTitle:()=>{try{closeModal()}catch(e){}try{$('modal').style.display='none'}catch(e){}},gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get detail(){return mzDetails},get paused(){return paused},get time(){return time},
+ hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms,1),hideTitle:()=>{try{closeModal()}catch(e){}try{$('modal').style.display='none'}catch(e){}},gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get detail(){return mzDetails},get paused(){return paused},get time(){return time},
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
  start(o,done){if(!realmOpen(o.route?.tree||'bamboo'))return realmLocked(o.route.tree);teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];const route=o.route||{};if(Object.hasOwn(QDB,route.sub))subject=route.sub;planted={idx:-2,map:o.seed,knowledge:route.knowledge!==false,sub:subject,exam:reviewBooks.includes(route.exam)?route.exam:undefined,puz:PK.includes(route.puz)?route.puz:PK[o.seed%PK.length],rew:RK.includes(route.rew)?route.rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:treeOK(route.tree)?route.tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
   try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
@@ -13542,6 +13550,9 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,
   moveTo(x,y){S0.x=x;S0.y=y;S0.gh=hAt(x,y-4);S0.iv=.8;S0.lastSafe={x,y,gh:S0.gh}},
   lootFlight,
   clearLock(){LOCK=null},
+  blGot(txt){blGotFx(txt)},
+  msgNet:()=>netMsgList(),
+  msgShow(a){if(a[0]==='o')toast(a[1],a[2]||1800,1);else if(a[0]==='t')addTxt(a[1],a[2],a[3],a[4],a[5])},
   starNet(){const s=S0?.bt?.star;return s?[Math.round(s.x),Math.round(s.y),Math.round(s.t*10)/10,s.fall]:null},   /* ★ 12-19 知識之星連線 */
   starSet(a){NSTAR=a?{x:a[0],y:a[1],t:a[2],fall:a[3],at:performance.now()}:null},
   kpEv(){return S0?.kpEv||null},

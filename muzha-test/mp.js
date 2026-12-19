@@ -953,9 +953,9 @@ function canAnswer(s){
 function shareInfo(){
  const box=$('mbox')
  if(!isHost||!started||!G.S||G.S.mpOver||G.S.orbS?.pick||!box||$('modal').style.display!=='flex')return null
- const node=box.querySelector('#qres,.pz,.bl,#bkY,#mq,#wqYes,#wqOk,#angGo,#cB')
+ const node=box.querySelector('#qres,.pz,.bl,#bkY,#mq,#wqYes,#wqOk,#angGo,#cB,.rwc')   /* ★ 12-19 老師「開啟寶箱的收穫視窗，隊友也要看得到」：.rwc＝寶箱/獎勵清單 */
  if(!node)return null
- return {box,node,quiz:!node.matches('.bl,#bkY,#wqYes,#wqOk,#angGo,#cB')}
+ return {box,node,quiz:!node.matches('.bl,#bkY,#wqYes,#wqOk,#angGo,#cB,.rwc')}
 }
 // 只凍結模擬。位置心跳、作答與隊長交接仍由 pump 處理。
 G.quizPaused=()=>!!(started&&G.S&&!G.S.mpOver&&(isHost?shareInfo():lastPanel||(!restPoint&&panelRx?.parts.includes(null))||remoteBattle?.reading))
@@ -992,8 +992,9 @@ function quizStep(){
  const grid=box.querySelector('#pzg')
  const pic=box.querySelector('img.pic')?.getAttribute('src')
  const text=q=>box.querySelector(q)?.textContent.trim().slice(0,300)||''
- const ks=box.querySelector('#kstar small')?.textContent||''   /* ★ 12-19 知識之星進度(例 1／3)也給隊友看 */
- return {v:quizRev,s:answerSeat,q:quiz?1:0,ks,h:text('h2'),p:text('p:not(#mToast)')||text('.say'),t:text('.q,.qt'),f:text('#qres,.qans,#pzt,#pzn'),w:+(/repeat\((\d+)/.exec(grid?.style.gridTemplateColumns||'')?.[1]||0),pic,
+ const ks=box.querySelector('#kstar small')?.textContent||'',rw=[...box.querySelectorAll('.rwc>*')].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,14).map(t=>t.slice(0,90))   /* ★ 12-19 知識之星進度(例 1／3)也給隊友看 */
+ const bp=box.classList.contains('blPicking')?(box.querySelector('.blc.blGo .blN')?.textContent||'').slice(0,30):''   /* ★ 12-19 隊長選好的祝福名稱，隊友那台播放大特效 */
+ return {v:quizRev,s:answerSeat,q:quiz?1:0,ks,rw,bp,h:text('h2'),p:text('p:not(#mToast)')||text('.say'),t:text('.q,.qt'),f:text('#qres,.qans,#pzt,#pzn'),w:+(/repeat\((\d+)/.exec(grid?.style.gridTemplateColumns||'')?.[1]||0),pic,
  a:items.map(b=>[(b.innerText.trim().replace(/\n?[✔✘][^\n]*$/,'').trim()||b.innerText.trim()).slice(0,175)||((b.style.backgroundColor==='rgb(93, 107, 78)')?'■':'·'),b.disabled?1:b.classList.contains('sel')||b.style.borderColor?'s':0,b.parentNode===grid?1:0,b.classList.contains('qa-ok')?(b.dataset.tg==='✔ 答對'?'O':'o'):b.classList.contains('qa-ng')?'x':0])}   /* ★ 12-19 老師「連線時作答，隊友看不到選了甚麼也不知道正確答案」：第 4 欄 O＝選了而且對、o＝正確答案、x＝選錯的 */
 }
 function receiveAnswer(s,v,i){
@@ -1030,8 +1031,11 @@ function readPanel(d){
  panelRx.parts[j]=part
  if(!panelRx.parts.includes(null))viewShared(JSON.parse(panelRx.parts.join('')))
 }
+let bpShown=''
 function viewShared(d){
  sharedSeat=d?.q?d.s:0
+ if(!d?.bp)bpShown=''
+ else{if(d.bp!==bpShown){bpShown=d.bp;$('mpShared')?.remove();lastPanel='';const t=document.createElement('span');t.textContent=d.bp;try{G.eng.blGot?.('隊長選了祝福<b>'+t.innerHTML+'</b><span>全隊一起變強</span>')}catch(e){}}return}
  if(restPoint||!d||!d.v){$('mpShared')?.remove();lastPanel='';return}
  const signature=JSON.stringify(d)
  if(signature===lastPanel&&$('mpShared'))return
@@ -1046,7 +1050,7 @@ function viewShared(d){
  const card=document.createElement('div')
  card.style.cssText='background:#fff9eb;color:#152b42;border:3px solid #f4bf46;border-radius:22px;padding:16px;max-height:86vh;overflow:auto;width:min(570px,88vw);font:600 clamp(15px,2.2vh,21px)/1.45 system-ui;text-align:center;box-shadow:0 12px 44px #0006'
  const line=(tag,t)=>{if(t){let n=document.createElement(tag);n.style.margin='5px 0';n.textContent=t;card.appendChild(n)}}
- line('small',active?'✨ 隊長指定你回答':d.q?d.s+'P 作答中':'隊長選擇中')
+ line('small',active?'✨ 隊長指定你回答':d.q?d.s+'P 作答中':d.rw?.length?'🎁 隊伍的收穫（隊長按確定後關閉）':'隊長選擇中')
  line('h3',d.h)
  if(d.ks&&/^\d+／\d+$/.test(d.ks)){const [a,b]=d.ks.split('／').map(Number);const n=document.createElement('div');n.style.cssText='margin:4px 0;font-size:1.5em;letter-spacing:4px;color:#f2b632;text-shadow:0 0 8px #ffe27a';n.textContent='★'.repeat(Math.min(a,b))+'☆'.repeat(Math.max(0,b-a));const t=document.createElement('small');t.style.cssText='display:block;font-size:.6em;color:#8a6a10;letter-spacing:0';t.textContent='知識之星 '+a+'／'+b+'（連續答對 '+b+' 題施展「知識就是力量」）';n.appendChild(t);card.appendChild(n)}
  line('div',d.p)
@@ -1061,6 +1065,7 @@ function viewShared(d){
   b.onclick=()=>{if(!active||lastPanel!==signature)return;pushAct(myChar,'Y'+d.v+'~'+i);flushActs()}
   if(cell){if(!grid.parentNode)card.appendChild(grid);grid.appendChild(b)}else card.appendChild(b)
  })
+ if(Array.isArray(d.rw)&&d.rw.length){const L=document.createElement('div');L.style.cssText='margin:6px 0;text-align:left;display:grid;gap:4px';d.rw.forEach(t=>{const r=document.createElement('div');r.style.cssText='background:#fff;border:1px solid #e3c77a;border-radius:8px;padding:4px 8px;font-size:.92em';r.textContent=String(t);L.appendChild(r)});card.appendChild(L)}
  line('div',d.f);pane.replaceChildren(card)
 }
 
@@ -1112,7 +1117,7 @@ function readField(v){
  const move=moves[mySeat]
  if(move&&move[0]!==lastMove&&N.now()-move[0]<6000){lastMove=move[0];G.eng.moveTo(move[1],move[2])}
 }
-let kpSeen=-1;G.remoteReading=()=>!!remoteBattle?.reading
+let kpSeen=-1,msgSeen=-1;G.remoteReading=()=>!!remoteBattle?.reading
 let lockSerial=0,remoteBattle=null
 G.sendLock=e=>{
  if(isHost||remoteBattle?.reading||remoteBattle?.responder!==mySeat||!remoteBattle.lockRound)return
@@ -1209,6 +1214,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(currentLoot&&N.now()-currentLoot[0]<3600)sec('D','D'+JSON.stringify(currentLoot),1100)
   const shared=quizStep()
   sendPanel(shared,sec)
+  {const ml=G.eng.msgNet?.();if(ml)sec('T','T'+JSON.stringify(ml),2500)}   /* ★ 12-19 隊長看得到的提示、頭上文字也給隊友 */
   {const st=G.eng.starNet?.();sec('s','s'+(st?st.join(','):''),1500);const kp=G.eng.kpEv?.();if(kp)sec('P','P'+kp.join(','),4000)}   /* ★ 12-19 老師「連線時隊友看不到知識之星」 */
   const battle=battleData(S)
   sec('K','K'+JSON.stringify(battle),1700)
@@ -1259,6 +1265,7 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     if(k==='Y'||k==='K'||k==='F'){
      try{if(k==='Y')readPanel(JSON.parse(v));else if(k==='K')readBattle(JSON.parse(v));else readField(v)}catch(e){console.warn('同步內容無法讀取',k,e)}return
     }
+    if(k==='T'){try{const L=JSON.parse(v);if(Array.isArray(L)){const mx=L.reduce((m,a)=>Math.max(m,+a[0]||0),0);if(msgSeen<0)msgSeen=mx;else{L.forEach(a=>{if(+a[0]>msgSeen&&Array.isArray(a))try{G.eng.msgShow?.(a.slice(1))}catch(e){}});msgSeen=Math.max(msgSeen,mx)}}}catch(e){}return}
     if(k==='s'){const a=v?v.split(',').map(Number):null;G.eng.starSet?.(a&&a.every(Number.isFinite)?a:null);return}
     if(k==='P'){const [n,i]=v.split(',').map(Number);if(n>kpSeen){const first=kpSeen<0;kpSeen=n;if(!first||n===1)G.eng.kpowNet?.(i)}return}
     if(k==='m'){mApply(v);return}
