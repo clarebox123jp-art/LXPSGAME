@@ -981,7 +981,7 @@ function leave(){open=false;roomOff();cancelAnimationFrame(raf);el.style.display
 function modal(html){A.showModal(html,false);var b=$('mbox');if(b&&b.querySelector(':scope>.teaScr'))b.classList.add('teaFixM')}
 function closeBtn(id,fn){var b=$(id);if(b)b.onclick=function(){A.closeModal();hud();if(fn)fn()}}
 /* --- 茶老伯的櫃台：用知識幣買迷宮用的東西和食材 --- */
-var SHOP=[['small','小補血藥水',150],['big','大補血藥水',300],['energy','能量藥水',250],['stamina','活力果汁',200],['hint','答題提示卡',250],['feather','奇蹟復活羽毛',1500]];
+var SHOP=[['small','小補血藥水',150],['big','大補血藥水',300],['energy','能量藥水',250],['stamina','活力果汁',200],['hint','答題提示卡',250],['feather','奇蹟復活羽毛',1500],['shp','護盾藥水',100]];   /* ★ T1218al 12-19 老師：新增護盾藥水 100 知識幣(幻境小攤 20 幻境幣) */
 function teaArt(id,size){return '<img src="../muzha-test/img/inventory_T1215m/'+id+'.webp" alt="" width="'+size+'" height="'+size+'" style="object-fit:contain;vertical-align:middle">'}
 function ingredient(k,size){if(FOOD[k]?.[3])return '<span style="font-size:'+size+'px;vertical-align:middle">'+FOOD[k][0]+'</span>';return teaArt(32+Object.keys(FOOD).indexOf(k),size)}
 function dishArt(r,size){if(!r)return '🍱';if(r.zone)return '<span style="font-size:'+size+'px;vertical-align:middle">'+r.e+'</span>';return teaArt(39+RCP.indexOf(r),size)}
