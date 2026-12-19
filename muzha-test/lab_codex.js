@@ -63,7 +63,7 @@ var CSS=[
 '#lxdex .tabs{display:flex;gap:8px}',
 '#lxdex .tabs button{flex:1;height:52px;border-radius:14px 14px 0 0;border:3px solid var(--a);border-bottom:0;background:rgba(255,255,255,.7);color:var(--t);font-size:22px;font-weight:900;white-space:nowrap;padding:0 4px}',
 '#lxdex .tabs button.on{background:var(--a);color:#fff}',
-'#lxdex .tabs button em{font-style:normal;font-size:15px;background:#e2542b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}',
+'#lxdex .tabs button{position:relative}#lxdex .tabs button em{position:absolute;top:-15px;right:6px;z-index:3;font-style:normal;font-size:15px;line-height:1.35;background:#e2542b;color:#fff;border:2px solid #fff;border-radius:99px;padding:1px 9px;box-shadow:0 2px 5px rgba(0,0,0,.25);pointer-events:none}   /* ★ 12-19 老師「能力配點旁的 +4 點移到上面不要被遮擋」：改成分頁右上角的小徽章 */',
 '#lxdex .pane{flex:1;min-height:0;margin-top:-8px;border:3px solid var(--a);border-radius:0 0 16px 16px;background:rgba(255,255,255,.88);padding:8px 10px 6px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}',
 '#lxdex .act{display:flex;gap:10px;align-items:center;margin-left:auto}',
 '#lxdex .act small{flex:1;font-size:17px;font-weight:700;color:#2a2050;text-shadow:0 0 4px #fff}',
