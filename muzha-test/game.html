@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218ai"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ad"></script><script src="../muzha-test/emote.js?v=T1218ai"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ai';
+<script src="../muzha-test/tea.js?v=T1218aj"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218ad"></script><script src="../muzha-test/emote.js?v=T1218aj"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218aj';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -1142,7 +1142,7 @@ html body #bGY{right:202px;bottom:238px}
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ai"></script>
+<script src="../muzha-test/pack-list.js?v=T1218aj"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1200,12 +1200,12 @@ html body #bGY{right:202px;bottom:238px}
 <script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/realms.js?v=T1218ai"></script>
-<script src="../muzha-test/scene9/surface.js?v=T1218ai"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ai"></script><script src="../muzha-test/scene9/nature.js?v=T1218ai"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ai"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
+<script src="../muzha-test/realms.js?v=T1218aj"></script>
+<script src="../muzha-test/scene9/surface.js?v=T1218aj"></script><script src="../muzha-test/scene9/waterline.js?v=T1218aj"></script><script src="../muzha-test/scene9/nature.js?v=T1218aj"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218aj"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
-<script src="../muzha-test/realm_weather.js?v=T1218ai"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218ai"></script>
-<script src="../muzha-test/maze_stars.js?v=T1218ai"></script>
+<script src="../muzha-test/realm_weather.js?v=T1218aj"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218aj"></script>
+<script src="../muzha-test/maze_stars.js?v=T1218aj"></script>
 <script src="../muzha-test/realm_history.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_mobs.js?v=T1218ad"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1216h"></script>
@@ -1671,9 +1671,13 @@ const HROLL=new Set(['ama','angel','archer','assn','astro','bball','cg','coder',
 const HHIT=new Set(['mazu','sword','flute','cg','violin','track','bball','coder','twin','drama','nerd','zoo','ama','angel','archer','assn','astro','dmage','fmage','guard','hellg','miko','mjj','odin','onmyo','priest','qiongqi','redp','samurai','shuten','tamamo','tengu','tmage','tsuk','ugod','vamp','wood','xue','zcg']),HWIN=HHIT;   /* ★ v5.675.0 再補 26 位受傷/勝利動作圖(共 38 位)；12-11 補媽祖(共 39 位) */   /* ★ 有自己受傷 h_<key>_hit／勝利 h_<key>_win 圖的英雄；沒有的退回原本畫法 */
 /* ★ 12-08 maze-02：圖片網址版本號——同名圖改過就在這裡登記日期，學生平板才會換新圖(沒改過的圖不加，避免整批重新下載) */
 const IMVM={h_mazu_win:'1211t',h_mazu_hit:'1211t',h_priest_roll:'1211t',h_shuten_roll:'1211t',h_bball_atk:'1211t',h_zcg_run:'1211t',h_odin_hit:'1211t',h_mjj_atk:'1211t',h_twin_atk:'1211t',m_shroom:'1211p',m_shroom_sp:'1211p',m_mole:'1211p',m_mole_sp:'1211p',m_bat:'1211p',m_bat_sp:'1211p',m_vine:'1211p',m_vine_sp:'1211p',m_hornet:'1211p',m_hornet_sp:'1211p',m_crab:'1211p',m_crab_sp:'1211p',m_stag:'1211p',m_stag_sp:'1211p',m_sapling:'1211p',m_sapling_sp:'1211p',m_tree:'1211p',m_tree_sp:'1211p',h_zoo_hit:'1211s',h_zoo_atk:'1211s',h_xue_atk:'1211s',h_twin_win:'1211s',h_twin_hit:'1211s',h_tengu_atk:'1211s',h_redp_atk:'1211s',h_qiongqi_atk:'1211s',h_priest_atk:'1211s',h_odin_atk:'1211s',h_miko_atk:'1211s',h_hellg_atk:'1211s',h_fmage_atk:'1211s',h_coder_atk:'1211s',h_astro_atk:'1211s',h_assn_atk:'1211s',h_mazu_walk:'1211',h_mazu_run:'1211',h_mazu_jump:'1211',h_mazu_atk:'1211',h_mazu_chant:'1211',h_tsuk_walk:'1209q',h_tsuk_run:'1209q',h_tsuk_jump:'1209q',h_tsuk_atk:'1209q',h_tsuk_chant:'1209q',h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1211s',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
-const forestSprite=/^h_angel_(walk|run|jump)|^h_(mona|solfall|voidgod|striker|hexdoll|locklord|mooncap)_/
+const forestSprite=/^h_angel_(walk|run|jump)|^h_(mona|solfall|voidgod|striker|hexdoll|locklord|mooncap)_|^sc_desert\d/
 function imU(k){return (k==='wq_props'||forestSprite.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
 const HLEFT=new Set(['angel']);   /* ★ T1218aj Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
+/* ★ T1218aj Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
+for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1219a';
+function dzLoad(){for(let i=0;i<9;i++)for(const s of ['','_fg']){const k='sc_desert'+i+s;if(IMG[k])continue;const im=new Image();im.decoding='async';im.src=imU(k);IMG[k]=im}}
+window.__mzDesertArt=(i,fg)=>window._mzDzOld?null:oImg('sc_desert'+i+(fg?'_fg':''))   /* 緊急退回舊沙漠圖：window._mzDzOld=1 */
 function heroLoad(ks){const ps=[];ks.forEach(k=>['walk','run','jump'].concat(k==='sword'?['walk8']:[],HROLL.has(k)?['roll']:[],HHIT.has(k)?['hit','win']:[],HATK.has(k)?['atk']:[],HCHANT.has(k)?['chant']:[],HLEFT.has(k)?['walk_left','run_left','jump_left']:[]).forEach(s=>{const id='h_'+k+'_'+s;const o=IMG[id];if(o&&(o.complete||o._p)){if(o._p)ps.push(o._p);return}const im=new Image();im._p=new Promise(r=>{im.onload=()=>{im._p=null;r()};im.onerror=()=>{if(!im._r){im._r=1;im.src=imU(id)+(IMVM[id]?'&':'?')+'r='+Date.now();return}im._p=null;r()}});im.src=imU(id);IMG[id]=im;ps.push(im._p)}));
  return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,12000))])}
 function loadImgs(cb){window.mzPrepare($('load')).then(()=>loadCoreImages(cb))}
@@ -4454,7 +4458,7 @@ function darkDraw(k){if(!L||!L.dark||window._mzDarkOff)return;const W=cv.width,H
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(DKC,0,0,W,H);ctx.restore()}
 /* ★ T1218ah Codex 場景第 9 批(scene9/*.js)：場景圖來源、腳底水界、橋石側壁。3D 模式全部照舊不套用。 */
 function s9Src(key){
- if(key.startsWith('desert'))return ()=>{const i=+key.slice(6),im=i?Realms.load('desert'):Realms.altar('desert');if(!im||!im.complete||!im.naturalWidth)return null;const a=im.naturalWidth/4,b=im.naturalHeight/2,c=i?i-1:0;return {img:im,sx:c%4*a+6,sy:(c>>2)*b+6,sw:a-12,sh:b-12}}
+ if(key.startsWith('desert'))return ()=>{{const n=window.__mzDesertArt(+key.slice(6));if(n)return {img:n,sx:0,sy:0,sw:n.naturalWidth,sh:n.naturalHeight}}const i=+key.slice(6),im=i?Realms.load('desert'):Realms.altar('desert');if(!im||!im.complete||!im.naturalWidth)return null;const a=im.naturalWidth/4,b=im.naturalHeight/2,c=i?i-1:0;return {img:im,sx:c%4*a+6,sy:(c>>2)*b+6,sw:a-12,sh:b-12}}
  return ()=>{const im=oImg('sc_'+key);return im?{img:im,sx:0,sy:0,sw:im.naturalWidth,sh:im.naturalHeight}:null}
 }
 function s9Foot(x,y){   /* y＝腳底點；回傳 true／false，null＝沒有判定(照舊) */
@@ -9947,7 +9951,7 @@ function scCano(id){if(SCCA[id]!==undefined)return SCCA[id];const im=oImg('sc_'+
 /* 開局後利用空檔把這局會用到的場景前景圖先做好(一次做一小件，離起點近的先做)；圖還沒載完就等一下再試 */
 let SCWQ=null;const SCWU=[];   /* SCWU：等著「先在畫面角落畫一小點」的場景圖——讓顯示卡先把整張圖收進去，之後走進那一區第一次畫整張時不會頓一下(draw 每格最多處理一張) */
 function scWarmDraw(){if(!SCWU.length)return;const im=SCWU.shift();try{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.004;ctx.drawImage(im,0,0,4,4);ctx.restore()}catch(e){}}
-function scWarm(){if(Realms.trees[TREE]){Realms.load(TREE);return}if(!L||!L.rooms)return;const st=L.start,ids=[];L.rooms.filter(m=>m&&m.sc).sort((a,b)=>(Math.abs(a.rx-st.rx)+Math.abs(a.ry-st.ry))-(Math.abs(b.rx-st.rx)+Math.abs(b.ry-st.ry))).forEach(m=>{if(!ids.includes(m.sc))ids.push(m.sc)});
+function scWarm(){if(Realms.trees[TREE]){Realms.load(TREE);if(TREE==='desert')dzLoad();return}if(!L||!L.rooms)return;const st=L.start,ids=[];L.rooms.filter(m=>m&&m.sc).sort((a,b)=>(Math.abs(a.rx-st.rx)+Math.abs(a.ry-st.ry))-(Math.abs(b.rx-st.rx)+Math.abs(b.ry-st.ry))).forEach(m=>{if(!ids.includes(m.sc))ids.push(m.sc)});
  const q=SCWQ=[];ids.forEach(id=>{q.push(['d',id]);if(SCNE.find(s=>s.id===id)?.m.some(row=>/[~s]/.test(row)))q.push(['w',id]);q.push(['f',id],['c',id],['s',id])});let tries=0;
  const later=()=>setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(go,{timeout:500});else go()},100);
  const go=()=>{if(SCWQ!==q||!q.length)return;if(paused||S0?.bt){setTimeout(go,500);return}const [k,id]=q[0],im=oImg('sc_'+id);if(!im||!im.complete||!im.naturalWidth){if(++tries>200){q.shift();tries=0}setTimeout(go,150);return}tries=0;q.shift();
@@ -10152,6 +10156,7 @@ const bambooGround=new Image()
 bambooGround.onload=()=>{delete SCSE.s01;valley?.clear()}
 
 function sceneArt(id){
+ if(id&&id.startsWith('desert'))return window.__mzDesertArt(+id.slice(6))
  if(v3active&&id==='s01'&&bambooGround.complete&&bambooGround.naturalWidth)return bambooGround
  return oImg('sc_'+id)
 }
@@ -10243,9 +10248,9 @@ function draw(){twHud();TXC_MISS=0;if(paused&&!INB())shake=0;const c=camPos();co
  const bounds3=draw3(sx,sy);if(!bounds3){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);   /* ★ v5.754.0 老師 12-12「迷宮外面不要貼滿拼湊感的東西，改成外圍全黑，羽化柔邊」 */
  }const k=DPR*SC;if(!bounds3)ctx.setTransform(k,0,0,k,(-cam.x+sx)*k,(-cam.y+sy)*k);
  let x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(WW-1,Math.ceil((cam.x+c.vw)/T)),y1=Math.min(WH-1,Math.ceil((cam.y+c.vh)/T));if(bounds3){x0=Math.max(0,Math.floor(bounds3[0]/T));y0=Math.max(0,Math.floor(bounds3[1]/T));x1=Math.min(WW-1,Math.ceil(bounds3[2]/T));y1=Math.min(WH-1,Math.ceil(bounds3[3]/T))}
-if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE])Realms.render(ctx,TREE,L,{T,CW,CH,WW,WH,W,S,D},x0,y0,x1,y1);else{drawScenes(x0,y0,x1,y1);drawSeams(x0,y0,x1,y1)}}finally{S9LIVE=0}}
+if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,CH,WW,WH,W,S,D},x0,y0,x1,y1);if(TREE==='desert'&&window.__mzDesertArt(1))drawSeams(x0,y0,x1,y1)}else{drawScenes(x0,y0,x1,y1);drawSeams(x0,y0,x1,y1)}}finally{S9LIVE=0}}
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x];if(bounds3&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const hh=L.e[y*WW+x],sm=scOf(x,y);if(!sm&&t===W&&y<MH)continue;if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()&&Math.floor(time*10)%2){ctx.fillStyle='rgba(255,200,0,.35)';ctx.fillRect(x*T,y*T,T,T)}}
- if(!bounds3){drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1)}brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);if(!bounds3)drawWake2();if(!bounds3&&!Realms.trees[TREE])mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
+ if(!bounds3){drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1)}brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);if(!bounds3)drawWake2();if(!bounds3&&(!Realms.trees[TREE]||TREE==='desert'&&window.__mzDesertArt(1)))mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
  // 預警
  if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();   /* ★ v5.728.0 設定可關警戒區域 */
  S0.fx.forEach(f=>{if(f.k==='goo'){ctx.fillStyle='rgba(150,110,60,.45)';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill()}if(f.k==='spore'){const q=Math.max(0,1-f.t/f.life);ctx.fillStyle='rgba(150,80,200,'+(.38*Math.min(1,q*3))+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill();ctx.fillStyle='rgba(210,160,255,'+(.5*q)+')';for(let i=0;i<5;i++){const a=i*1.26+time*.8;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.r*.55,f.y+Math.sin(a)*f.r*.35-6-((time*20+i*9)%18),4,0,7);ctx.fill()}}});
@@ -10540,20 +10545,25 @@ function bmRow(e0,e){const sk=e.d.sk||[],tS=time*(e.st.slow?.5:1),cyc=(r,fps)=>[
  if(e0._bmv>0)return cyc(1,8);return cyc(0,6)}
 function bmDraw(im,ty,rf,dh){const M=BMOT[ty],s=dh/M.body;ctx.drawImage(im,rf[1]*M.cell,rf[0]*M.cell,M.cell,M.cell,-M.ox*s,-M.oy*s,M.cell*s,M.cell*s)}
 function mspOf(ty){const im=IMG['m_'+ty+'_sp'];return im&&im.complete&&im.naturalWidth?im:null}
-// Match the hero walk cell. Cache only frames actually used, without changing world sizes.
+/* ★ T1218aj 老師 12-19「迷宮所有小怪的解析度要和英雄小人一樣統一」：英雄小人是 96 點的格子畫成 DRAW(39) 大，
+   以前怪物不管畫多大都先縮成 96×96 ⇒ 大隻的王格子粗、小怪格子細。改成照「畫在地圖上的大小」換算成和英雄同樣的格子密度(每 39 點＝96 格)，
+   原圖不夠細(王的動作表)就用原圖的格子，不會硬放大成糊的。緊急退回舊算法：window._mzPx96=1 */
 const monsterCells=new WeakMap()
-function monsterPixels(im,f=-1){
+function mzPxN(world,src){if(window._mzPx96)return 96;return Math.max(16,Math.min(src,Math.round(world*96/DRAW/4)*4))}
+function monsterPixels(im,f=-1,nw=96,nh=nw){
  let cells=monsterCells.get(im)
- if(!cells)monsterCells.set(im,cells=[])
- if(cells[f+1])return cells[f+1]
+ if(!cells)monsterCells.set(im,cells=new Map())
+ const key=f+'|'+nw+'|'+nh
+ if(cells.has(key))return cells.get(key)
  const c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight
- c.width=c.height=96
+ c.width=nw;c.height=nh
  const g=c.getContext('2d')
- if(f<0)g.drawImage(im,0,0,96,96)
- else g.drawImage(im,f%4*w/4,Math.floor(f/4)*h/4,w/4,h/4,0,0,96,96)
- return cells[f+1]=c
+ if(f<0)g.drawImage(im,0,0,nw,nh)
+ else g.drawImage(im,f%4*w/4,Math.floor(f/4)*h/4,w/4,h/4,0,0,nw,nh)
+ if(cells.size>24)cells.delete(cells.keys().next().value)
+ cells.set(key,c);return c
 }
-function mspDraw(im,f,dh){const s=dh/112;ctx.drawImage(monsterPixels(im,f),-64*s,-124*s,128*s,128*s)}
+function mspDraw(im,f,dh){const s=dh/112,n=mzPxN(128*s,im.naturalWidth/4);ctx.drawImage(monsterPixels(im,f,n),-64*s,-124*s,128*s,128*s)}
 function mspFrame(e0,e){const M=Object.assign({},MSPF_D,MSPF[e.ty]||{});
  if(e0.state!==e0._ls){e0._ls=e0.state;if(e0.state==='rec')e0._recT=time}
  const px=e0._px===undefined?e0.x:e0._px,py=e0._py===undefined?e0.y:e0._py;e0._mv=Math.hypot(e0.x-px,e0.y-py)>.15?.12:Math.max(0,(e0._mv||0)-1/60);e0._px=e0.x;e0._py=e0.y;
@@ -10582,10 +10592,10 @@ function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx
  ctx.save();ctx.translate(e.x,e.y);if(e.face*(MSP_NAT[e.ty]||1)<0)ctx.scale(-1,1);
  const msp=mspOf(e.ty),bm=bmOf(e.ty);
  if(bm){const rf=bmRow(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;bmDraw(bm,e.ty,rf,h);ctx.globalAlpha=1}
- else if((e.secretX||e.d.art&&!e.d.portrait)&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im),-w/2,-h+bob,w,h)}
+ else if((e.secretX||e.d.art&&!e.d.portrait)&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im,-1,mzPxN(w,im.naturalWidth),mzPxN(h,im.naturalHeight)),-w/2,-h+bob,w,h)}
  else if(msp){const fr=mspFrame(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;mspDraw(msp,fr,h*1.12);ctx.globalAlpha=1;if(e.el){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18+.1*Math.sin(time*6);mspDraw(msp,fr,h*1.12);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
  else{ if(e.down>0||e.st.sleep)ctx.rotate(e.boss?0:.25);
- {const rr=h*.5,cy=-rr-4+bob;ctx.fillStyle=e.boss?'#7a1f1f':e.el?'#a87a10':'#2d4a33';ctx.beginPath();ctx.arc(0,cy,rr+4,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,cy,rr,0,7);ctx.clip();if(im&&im.complete&&im.naturalWidth)ctx.drawImage(monsterPixels(im),-rr,cy-rr,rr*2,rr*2);ctx.restore();ctx.lineWidth=e.boss?5:3;ctx.strokeStyle=e.boss?'#ff5a4a':e.el?'#ffd54a':'#fff';if(e.el){ctx.shadowColor='#ffd54a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(0,cy,rr+2,0,7);ctx.stroke();ctx.shadowBlur=0}}
+ {const rr=h*.5,cy=-rr-4+bob;ctx.fillStyle=e.boss?'#7a1f1f':e.el?'#a87a10':'#2d4a33';ctx.beginPath();ctx.arc(0,cy,rr+4,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,cy,rr,0,7);ctx.clip();if(im&&im.complete&&im.naturalWidth)ctx.drawImage(monsterPixels(im,-1,mzPxN(rr*2,Math.min(im.naturalWidth,im.naturalHeight))),-rr,cy-rr,rr*2,rr*2);ctx.restore();ctx.lineWidth=e.boss?5:3;ctx.strokeStyle=e.boss?'#ff5a4a':e.el?'#ffd54a':'#fff';if(e.el){ctx.shadowColor='#ffd54a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(0,cy,rr+2,0,7);ctx.stroke();ctx.shadowBlur=0}}
  if(e.hurt>0){ctx.globalCompositeOperation='source-atop';}
  ctx.restore();
  if(e.hurt>0&&!msp&&!bm){ctx.fillStyle='rgba(255,255,255,'+(.75*e.hurt/.18)+')';ctx.beginPath();ctx.arc(e.x,e.y-h*.5-4,h*.52,0,7);ctx.fill()}
