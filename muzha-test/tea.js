@@ -1108,7 +1108,7 @@ function openShop(msg){
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
  [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(kcHave(w)<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
-   var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')})}});
+   if((w.i[k]|0)>=99){A.toast('倉庫裡這樣東西已經有 99 個，放不下了',2200);return}var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')})}});
  [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(kcHave(w)<logPrice(w,f[2]))return;kcPay(w,logPrice(w,f[2]),'茶館買 '+f[1],function(){var w=W();w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')})}});
  closeBtn('teaX')}
 /* --- 工作桌：裝備洗鍊、研磨（老師 12-13「洗鍊和研磨 只能在茶館進行。茶館新增一個工作桌」「直接搬主遊戲的系統即可」） ---
@@ -1698,7 +1698,7 @@ function mailRead(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===
 /* 領附件：道具放進個人倉庫、知識幣直接加；每封只能領一次 */
 function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!x||x.got)return '';var at=mailAtt(x);
   if(kcF()&&x.kc){/* 正式模式：信裡有知識幣就先請主遊戲入帳(每封信一個領取記號)，成功才標成已領 */kcGain(w,x.kc|0,'mzmail_'+id,'茶館信箱 '+x.title,function(){var w=W(),y=(w.mail||[]).filter(function(q){return q.id===id})[0];if(!y||y.got)return;y.got=1;y.read=1;if(y.it)for(var k in y.it)w.i[k]=(w.i[k]|0)+(y.it[k]|0);A.whLog('信箱領取',{n:y.title},at.join('、'));save();hud();A.sfx('sfx-reward-use',.6);openMail('🎁 已領取：'+at.join('、'))});return ''}
-  x.got=1;x.read=1;if(x.it)for(var k in x.it)w.i[k]=(w.i[k]|0)+(x.it[k]|0);if(x.kc)w.kc=(w.kc|0)+(x.kc|0);
+  x.got=1;x.read=1;if(x.it)for(var k in x.it)w.i[k]=Math.min(99,(w.i[k]|0)+(x.it[k]|0));if(x.kc)w.kc=(w.kc|0)+(x.kc|0);
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
@@ -1754,6 +1754,7 @@ function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style
 /* ---------- 對外 ---------- */
 window.__mzTeaCfgSpot=function(id){return spotById(id)};
 window.__mzTea={
+ kcGain:function(w,n,id,why,done){kcGain(w,n,id,why,done)},   /* ★ T1218an 倉庫賣出用 */
  hide:teaHide,_W:function(){return W()},_meal:function(){mealFloat()},isLinked:()=>!!NET,tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
  emoteCenter:function(){var c=open&&chars[0];if(!c||!c.el)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.55}},
