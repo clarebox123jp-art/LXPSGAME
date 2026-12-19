@@ -9,7 +9,7 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218ay"></script>
+<script src="../muzha-test/tea.js?v=T1218ba"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
 <script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ba';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
@@ -5760,7 +5760,7 @@ const MZ_NAME={};for(const n in MZ_READY)MZ_NAME[MZ_READY[n]]=n;
 const ALLH=["喚龍使‧蜜鶴林", "熔岩巨人", "炎火超少女", "幽魂暗狐", "麻吉喵‧Nico", "貓人族長", "拘留者", "御雲使‧沐雲雪", "科學發明家", "電腦老師", "鐵匠", "偵探", "煉丹小藥童", "魔術師", "聖冥法師", "大刀勇士", "劍士", "祭司", "聖騎士", "火法師", "冰法師", "雷法師", "光法師", "暗法師", "神射手", "神偷", "刺客", "守衛", "吟遊詩人", "舞者", "警長", "煉金術師", "武鬥家", "軍師", "占星師", "大力士", "凡人", "木靈使", "機械師", "動物學家", "武士", "陰陽師", "吸血鬼", "學者", "時空法師", "小力", "籃球隊員", "直笛團員", "田徑隊員", "幼兒園小孩", "電腦繪圖師", "程式設計師", "弦樂團員", "小劇團員", "巫女", "窮奇", "科技生化人", "鋁合金暴龍", "超鬼神王", "雙星姊妹", "暗魔將·血", "死靈法師", "布奶鳥獸", "炸彈客", "紅色玩家", "地府酋長", "救醫馬", "水狐", "米鈴", "學霸(轉學生)", "維京海盜船長", "天神宙斯", "武器精靈", "神槍手", "火柴人", "青炎龍王", "鳳凰", "操偶師", "菇女", "小丑", "美人魚‧角角", "火爆女", "幽幽", "網路駭客", "風術士", "我的豚豚", "機關王雙人組", "雅典娜", "阿蘇火山龍王", "藝天使．克雷爾", "死神", "魔劍姬‧伊莉雅", "主神奧汀", "究極神兵", "天照大神", "月讀大神", "地獄將軍", "魔界花使‧朱玥", "小鬼貓與兔", "寶箱怪", "小惡魔", "行走的二宮尊德像", "座敷童子", "聖甲蟲", "貔貅", "哪吒", "孫悟空", "關羽", "姜子牙", "諸葛亮", "牡羊星神", "金牛星神", "雙子星神", "巨蟹星神", "獅子星神", "處女星神", "天秤星神", "天蠍星神", "射手星神", "摩羯星神", "水瓶星神", "雙魚星神", "楊戩", "劉備", "張飛", "趙雲", "唐三藏", "豬八戒", "沙悟淨", "射日勇士・瓦旦", "玉山取火獵人・比勇", "海岸守護勇士・馬耀", "五年祭刺球手・拉瓦斯", "鬼湖百合公主・巴冷", "拼板舟飛魚勇士・希瑪拉歐", "魔法少女", "偶像歌手", "點心師傅", "漫畫家", "美容師", "主廚", "太空人", "媽祖", "鄭成功"];
 for(const [name] of Object.values(forestSSR))if(!ALLH.includes(name))ALLH.push(name)
 let OWN=null; /* 玩家擁有的英雄（主遊戲名）；null＝試玩模式，全部當作擁有 */
-function loadOwn(){if(!loadOwn._f){loadOwn._f=1;try{tcfgFetch()}catch(e){}}OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(MZT_ON){OWN=mztOwn();if(!loadOwn._g){loadOwn._g=1;try{mztUrGift()}catch(e){}}try{mztStrip()}catch(e){}}}   /* 舊資料銜接：以前就把 SSR 全解鎖、但還沒換過 UR 的人，進來時補送那 1 張 迷宮UR英雄招募卷(只送一次) */
+function loadOwn(){if(!loadOwn._f){loadOwn._f=1;try{tcfgFetch()}catch(e){}}OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(mzRL()){OWN=mztOwn();if(!loadOwn._g){loadOwn._g=1;try{mztUrGift()}catch(e){}}try{mztStrip()}catch(e){}}}   /* 舊資料銜接：以前就把 SSR 全解鎖、但還沒換過 UR 的人，進來時補送那 1 張 迷宮UR英雄招募卷(只送一次) */
 /* ===== ★ 12-13 老師(試玩版)英雄解鎖：一開始開放全部 R、SR(主角不開放)；每打贏一場 BOSS 送 4 張「迷宮SSR英雄招募卷」，自己挑 SSR 解鎖；全部 SSR 都解鎖後，自選卷才可以換 UR。
    記錄只存在玩家這台裝置(localStorage「mzt_save」，實際鍵有 mzT_ 前綴)：{v:1,own:[解鎖的英雄名],tk:自選卷張數,boss:打贏 BOSS 次數}。存英雄「名字」不存圖；以後正式版要繼承就讀這一筆。 */
 const MZT_ON=MZTEST&&!!window.MZT_RAR&&!(()=>{try{return parent!==window&&!!parent._mzBridge}catch(e){return false}})();
@@ -5775,11 +5775,13 @@ function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.ge
 /* ★ T1218au 老師 12-19「當前存檔中已經有 UR、SSR 記錄的玩家，等級和投資點數都保留，裝備和技能寶石都卸除放回倉庫；編組時灰色不可選；解鎖時重新恢復使用權」：
    每次載入英雄名單後檢查(重複執行也安全)：穿在「目前上鎖的 SSR／UR 英雄」身上的裝備與至寶取消穿戴(留在倉庫)，鑲在這些裝備上的技能寶石取下(寶石仍在寶石冊)。
    正在探險中帶出門的(q.out)先不動，等回到茶館結算後下次載入再處理。英雄等級、技能經驗、星盤/投資點數一律不碰。 */
-function mztStrip(){try{if(!MZT_ON||!WH_ON||!Array.isArray(OWN)||teaSv())return;const W=whLoad(),lk=n=>{const r=mztRar(n);return (r==='SSR'||r==='UR')&&!OWN.includes(n)},gids=new Set(),names=new Set();
+/* ★ 12-19 老師「把鎖 SSR UR 也同步套用到主遊戲登入的玩家(跟開放測試版一樣有 GM 的信)」：主遊戲登入進來(MZF_ON)也用同一套——R、SR 全開放；SSR／UR 要用打 BOSS 拿的迷宮招募卷解鎖；上鎖英雄身上的裝備寶石放回倉庫；茶館收到同一封 GM 信。券與解鎖名單存在這個帳號在這台裝置的存檔(mzF_帳號_ 前綴)。 */
+function mzRL(){return !!(MZT_ON||MZF_ON)}
+function mztStrip(){try{if(!mzRL()||!WH_ON||!Array.isArray(OWN)||teaSv())return;const W=whLoad(),lk=n=>{const r=mztRar(n);return (r==='SSR'||r==='UR')&&!OWN.includes(n)},gids=new Set(),names=new Set();
   [...(W.g||[]),...(W.t||[])].forEach(q=>{if(q&&q.on&&!q.out&&lk(q.on)){names.add(q.on);gids.add(q.gid);delete q.on}});if(!gids.size)return;
   let gm=0;try{const book=gemBook();for(const [id,p] of Object.entries(book.bound||{}))if(p&&gids.has(p[0])){delete book.bound[id];gm++}}catch(e){}
   whLog('英雄重新上鎖：卸下裝備',null,[...names].join('、')+'｜'+gids.size+' 件'+(gm?'，取下寶石 '+gm+' 顆':''));whStore();
-  setTimeout(()=>toast('🔒 試玩版 SSR／UR 英雄重新上鎖：'+names.size+' 位英雄身上的 '+gids.size+' 件裝備'+(gm?'和 '+gm+' 顆技能寶石':'')+'已放回個人倉庫；英雄等級與投資點數都保留，用招募卷解鎖後就能再使用。',6400),1800)}catch(e){}}
+  setTimeout(()=>toast('🔒 幻境 SSR／UR 英雄重新上鎖：'+names.size+' 位英雄身上的 '+gids.size+' 件裝備'+(gm?'和 '+gm+' 顆技能寶石':'')+'已放回個人倉庫；英雄等級與投資點數都保留，用招募卷解鎖後就能再使用。',6400),1800)}catch(e){}}
 function mztStore(){try{localStorage.setItem('mzt_save',JSON.stringify(MZT))}catch(e){}}
 function mztRar(n){return (window.MZT_RAR||{})[n]||'SR'}
 /* ===== ★ 12-13 老師：GM 試玩設定(GM 視窗「🧪 試玩設定」分頁，存在雲端設定區 mzCfg/trial，公開可讀、只有 GM 能寫)。
@@ -5799,7 +5801,7 @@ const MZT_INIT4=MZ_DEF_TEAM;   /* ★ T1218o 初始 4 隻＝劍士、木靈使�
 /* 老師(GM)有沒有開放這位英雄 */
 /* ★ T1218au 老師 12-19「開放試玩版先重新上鎖 UR、SSR 英雄，只開放 R 和 SR 所有英雄；SSR 用打倒 BOSS 獲得的召喚卷解鎖；SSR 全解鎖後才能解高難度任務後獲得 UR(之後再設計)」：
    公開版的 SSR／UR 不再吃 GM 試玩設定的「全部開放／全部 SSR／全部 UR／初始 4 隻／逐個勾選」，只看玩家自己用招募卷解鎖的名單；R、SR 一律開放。 */
-const MZT_RELOCK=1;window.__mzPubTrial=!!(MZT_ON&&MZT_RELOCK);   /* ★ 12-19 茶館 GM 公告(英雄使用權調整)只給公開試玩版 */
+const MZT_RELOCK=1;window.__mzPubTrial=!!((MZT_ON||MZF_ON)&&MZT_RELOCK);   /* ★ 12-19 茶館 GM 公告(英雄使用權調整)只給公開試玩版 */
 function mztOpen(n){const r=mztRar(n),c=tcfg();if(r==='X')return false;if(MZT_RELOCK){if(r==='SSR'||r==='UR')return false;return true}if(c.all)return true;if(c.sr&&(r==='R'||r==='SR'))return true;if(c.ssr&&r==='SSR')return true;if(c.ur&&r==='UR')return true;
  if(c.init4&&MZT_INIT4.some(k=>MZ_NAME[k]===n))return true;if(!TCFG_PICK)TCFG_PICK=new Set(c.pick.split(',').filter(Boolean));return TCFG_PICK.has(n)}
 function mztOwn(){const s=mztLoad(),c=tcfg(),o=[];for(const n in MZ_READY){if(mztOpen(n)||((c.tk||MZT_RELOCK)&&mztRar(n)!=='X'&&s.own.includes(n)))o.push(n)}if(!o.length)MZT_INIT4.forEach(k=>{if(MZ_NAME[k])o.push(MZ_NAME[k])});return o}
@@ -5808,12 +5810,12 @@ function mztUnlock(k){const n=MZ_NAME[k],r=mztRar(n),s=mztLoad();if(!(tcfg().tk|
 const MZT_UR_P=.05;function mztUrGift(){const s=mztLoad(),c=tcfg();if(MZT_RELOCK)return false;if(s.urG||c.all||c.ssr||mztLeft('SSR')>0)return false;   /* 老師用 GM 設定直接開放全部 SSR 時不算「自己全解鎖」，不送 */s.urG=1;s.utk++;mztStore();setTimeout(()=>toast('🌟 全部 SSR 英雄都解鎖了！送你 1 張「迷宮UR英雄招募卷」！',5200),2800);return true}
 const recruitArt=r=>'../items/item_summon_ticket_'+r.toLowerCase()+'_pick.webp'
 function bossTickets(){
- if(!MZT_ON||!(tcfg().tk||MZT_RELOCK)||S0.mp||S0.tut)return []
+ if(!mzRL()||!(tcfg().tk||MZT_RELOCK)||S0.mp||S0.tut)return []
  if(!S0.bossTickets)S0.bossTickets=!MZT_RELOCK&&mztLoad().urG&&Math.random()<(window.__mzUrP!=null?+window.__mzUrP:MZT_UR_P)?['SSR','UR']:['SSR']
  return S0.bossTickets
 }
-function mztBossWin(){if(!MZT_ON||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
-function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;box.classList.remove('lk');let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar2')||el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
+function mztBossWin(){if(!mzRL()||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
+function mztFocus(){if(!mzRL())return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;box.classList.remove('lk');let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar2')||el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
  const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.innerHTML=TK?'<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('SSR')+'"> 迷宮SSR英雄招募卷 '+s.tk+' 張'+'<small style="opacity:.75;font-size:.8em">（保留到正式版開放）</small>'+(s.utk?'　<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('UR')+'"> 迷宮UR英雄招募卷 '+s.utk+' 張':'')+'　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
  const k=fmFocus;if(!k||canUse(k))return;const n=MZ_NAME[k],r=mztRar(n);let h='';
  if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，會送 1 張「迷宮UR英雄招募卷」（還差 '+L+' 位 SSR）';else if(r==='UR'&&s.utk<1)h='<b>🔒 UR 英雄</b>　要用「迷宮UR英雄招募卷」解鎖；打贏 BOSS 有小機率拿到';else if(r!=='UR'&&s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 1 張「迷宮SSR英雄招募卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張迷宮'+(r==='UR'?'UR':'SSR')+'英雄招募卷解鎖這位 '+r+' 英雄（你有 '+(r==='UR'?s.utk:s.tk)+' 張）</button>';
@@ -12801,7 +12803,7 @@ function fmRarOf(k){try{const r=(window.MZT_RAR||{})[MZ_NAME[k]];return FM_RO[r]
 function fmMatch(k){if(fmRar!=='all'&&fmRarOf(k)!==fmRar)return false;if(fmLv!=='all'){const f=FM_LV.find(x=>x[0]===fmLv),L=mzHLv(k)||1;if(f&&(L<f[2]||L>f[3]))return false}return true}
 function fmOrd(a){if(fmSort==='def')return a;const v=k=>fmSort==='lv'?(mzHLv(k)||1):(FM_RO[fmRarOf(k)]|0);return a.map((k,i)=>[k,i]).sort((x,y)=>v(y[0])-v(x[0])||x[1]-y[1]).map(x=>x[0])}
 function fmCard(k,no){if(!hMatch(k)||!fmMatch(k))return '';const n=MZ_NAME[k]||HD[k].n,lv=mzHLv(k),i=fmRoom?fmRoom.seats.findIndex(s=>s.k===k):teamK.indexOf(k);
- return '<div class="fm-card'+(no?' no':'')+(i>=0?' pk':'')+(k===fmFocus?' fc':'')+'" data-k="'+k+'" style="'+(i>=0?'':heroCardSt(n))+'"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'>'+(i>=0?'<i class="fm-num">'+(fmRoom?(i+1)+'P':k===leader?'★':i+1)+'</i>':'')+'<div class="fn">'+HD[k].n+(lv?' <small title="幻境等級(只在迷宮裡)">幻境Lv.'+lv+'</small>':'')+'</div>'+hTags(k)+(no?'<div class="ft">'+(MZT_ON?'🔒 尚未解鎖':'還沒擁有')+'</div>':'')+'</div>'}
+ return '<div class="fm-card'+(no?' no':'')+(i>=0?' pk':'')+(k===fmFocus?' fc':'')+'" data-k="'+k+'" style="'+(i>=0?'':heroCardSt(n))+'"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'>'+(i>=0?'<i class="fm-num">'+(fmRoom?(i+1)+'P':k===leader?'★':i+1)+'</i>':'')+'<div class="fn">'+HD[k].n+(lv?' <small title="幻境等級(只在迷宮裡)">幻境Lv.'+lv+'</small>':'')+'</div>'+hTags(k)+(no?'<div class="ft">'+(mzRL()?'🔒 尚未解鎖':'還沒擁有')+'</div>':'')+'</div>'}
 function fmDraw(){const restore=mzScroll($("form"));const el=$('form');if(!el)return;const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));
  el.innerHTML='<button class="fm-back" id="fmB">← 返回</button><div class="fm-top"><h2>▸ 英雄召集中'+(fmRoom?'':'<button id="fmSlots">預設陣容</button>')+'</h2><p>選 4 位英雄一起出發吧！（已選 '+teamK.length+' / 4）</p></div>'
  +'<div class="fm-body"><div class="fm-left"><div class="fm-bar"><span>篩選：</span>'+HFILT.map(f=>'<button class="hps'+(f[0]===hFilt?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>'
@@ -12886,7 +12888,7 @@ function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;
  const sk=[['s1'],['s2'],['bu']].filter(([s])=>d[s]).map(([s])=>{const q=skI(d[s]),ty=d[s].p?TYN.pas:TYN[q[1]]||TYN.atk;return '<div class="fs '+s+'"><span class="fi">'+skIcH(k,s,q[0])+'</span><div>'+(s==='bu'?'<u>爆發</u>':'')+'<b>'+d[s].n+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+(skillChants(d,s)?'<em style="background:#6a4fc0">'+CH_TN[chTier(d[s].n)]+(chTier(d[s].n)===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[chTier(d[s].n)]+' 秒</em>':'')+'<small>'+(s==='bu'?'能量滿 10 顆・放完歸零・冷卻 2 分鐘':d[s].p?'自動生效':'花 '+d[s].c+' 點能量・冷卻 '+skCd(d[s])+' 秒')+'</small><p>'+vagueD(mzSec(d[s].d),k,s)+'</p></div></div>'}).join('')
   +(d.tal?'<div class="fs tal"><span class="fi">✨</span><div><u>天賦</u><p>'+vagueD(mzSec(d.tal))+'</p></div></div>':'');
  const lv=mzHLv(k);box.style.setProperty('--fz',1);/* ★ 老師 12-14：「迷宮編組頁的右方隊長/離開隊伍 移到圖片下方靠左」——兩顆按鈕搬到英雄大圖正下方(和大圖同一欄、上下排)，右邊招式說明可以用到面板底 */
- box.innerHTML='<div class="fm-lc"><div class="fm-illus"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'></div><div class="fm-btns">'+(!own?'<button disabled>'+(MZT_ON?'🔒 尚未解鎖':'還沒擁有這位英雄')+'</button>':inT?(k!==leader?'<button class="ld" id="fmL">★ 設成隊長（先上場）</button>':'<button disabled>★ 隊長（第一個上場）</button>')+'<button class="out" id="fmO">✖ 離開隊伍</button>':'<button class="in" id="fmI">＋ 加入隊伍</button>')+'</div></div><div class="fm-inf"><div class="fm-nm"><img class="fm-av" src="'+heroPic(k)+'" alt="">'+d.n+(lv?'<small>⭐ 幻境 Lv.'+lv+'</small>':'')+'</div><div class="fm-tags">'+roles.map(r=>ROLE_TAG[r]?'<span style="background:'+ROLE_TAG[r][1]+'">'+ROLE_TAG[r][0]+'</span>':'').join('')+'</div>'
+ box.innerHTML='<div class="fm-lc"><div class="fm-illus"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'></div><div class="fm-btns">'+(!own?'<button disabled>'+(mzRL()?'🔒 尚未解鎖':'還沒擁有這位英雄')+'</button>':inT?(k!==leader?'<button class="ld" id="fmL">★ 設成隊長（先上場）</button>':'<button disabled>★ 隊長（第一個上場）</button>')+'<button class="out" id="fmO">✖ 離開隊伍</button>':'<button class="in" id="fmI">＋ 加入隊伍</button>')+'</div></div><div class="fm-inf"><div class="fm-nm"><img class="fm-av" src="'+heroPic(k)+'" alt="">'+d.n+(lv?'<small>⭐ 幻境 Lv.'+lv+'</small>':'')+'</div><div class="fm-tags">'+roles.map(r=>ROLE_TAG[r]?'<span style="background:'+ROLE_TAG[r][1]+'">'+ROLE_TAG[r][0]+'</span>':'').join('')+'</div>'
  +fmAtHtml(k,false)+(own?'<div class="fm-dexT">🌱 配點請按角色圖片下方的「圖鑑整備」</div>':'')   /* ★ 12-13 老師：選角頁右邊的英雄介紹不放配點，配點去圖鑑整備 */
  +'<div class="fm-sk"><div class="fm-skh">🌲 迷宮裡的招式</div><div class="fm-skg">'+sk+'</div></div>'
  +'</div>';fmFit(box);
