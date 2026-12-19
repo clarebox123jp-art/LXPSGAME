@@ -11,7 +11,7 @@
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218bf"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bh"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bh"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bl';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bm';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -12880,7 +12880,7 @@ function roomFocus(){
   b.textContent=current?'目前出戰':!canUse(k)?'尚未擁有':'換成這位'
   $('fmGo').disabled=b.disabled
  }
- b.onclick=()=>m.assign(k)
+ b.onclick=()=>{if(fmPickCD())return;m.assign(k)}
  const note=box.querySelector('.fm-dexT')
  if(note)note.textContent=m.quick?'選好後直接回到茶館':m.seats.some((s,i)=>s.k===k&&i+1!==m.target)?'隊友已選用，出發前請避免重複':'點下方自己或負責的電腦隊友換角'
  fmFit(box)
@@ -13036,6 +13036,8 @@ function fmMatch(k){if(fmRar!=='all'&&fmRarOf(k)!==fmRar)return false;if(fmLv!==
 function fmOrd(a){if(fmSort==='def')return a;const v=k=>fmSort==='lv'?(mzHLv(k)||1):(FM_RO[fmRarOf(k)]|0);return a.map((k,i)=>[k,i]).sort((x,y)=>v(y[0])-v(x[0])||x[1]-y[1]).map(x=>x[0])}
 function fmCard(k,no){if(!hMatch(k)||!fmMatch(k))return '';const n=MZ_NAME[k]||HD[k].n,lv=mzHLv(k),i=fmRoom?fmRoom.seats.findIndex(s=>s.k===k):teamK.indexOf(k);
  return '<div class="fm-card'+(no?' no':'')+(i>=0?' pk':'')+(k===fmFocus?' fc':'')+'" data-k="'+k+'" style="'+(i>=0?'':heroCardSt(n))+'"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'>'+(i>=0?'<i class="fm-num">'+(fmRoom?(i+1)+'P':k===leader?'★':i+1)+'</i>':'')+'<div class="fn">'+HD[k].n+(lv?' <small title="幻境等級(只在迷宮裡)">幻境Lv.'+lv+'</small>':'')+'</div>'+hTags(k)+(no?'<div class="ft">'+(mzRL()?'🔒 尚未解鎖':'還沒擁有')+'</div>':'')+'</div>'}
+/* ★ 12-19 老師「編組中快速點選角色時會導致走路小人破圖變型，將編組選人增加冷卻 1 秒」：單人編組、連線編組的選人(加入／換角)都要隔 1 秒 */
+let FM_PICK_T=0;function fmPickCD(){const t=performance.now();if(t-FM_PICK_T<1000){try{toast('選太快了，等一下再點',900)}catch(e){}return true}FM_PICK_T=t;return false}
 function fmDraw(){const restore=mzScroll($("form"));const el=$('form');if(!el)return;const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));
  el.innerHTML='<button class="fm-back" id="fmB">← 返回</button><div class="fm-top"><h2>▸ 英雄召集中'+(fmRoom?'':'<button id="fmSlots">預設陣容</button>')+'</h2><p>選 4 位英雄一起出發吧！（已選 '+teamK.length+' / 4）</p></div>'
  +'<div class="fm-body"><div class="fm-left"><div class="fm-bar"><span>篩選：</span>'+HFILT.map(f=>'<button class="hps'+(f[0]===hFilt?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>'
@@ -13048,7 +13050,7 @@ function fmDraw(){const restore=mzScroll($("form"));const el=$('form');if(!el)re
  +'<div class="fm-right"><div id="fmFocus" class="fm-focus"></div><div class="fm-bot"><div class="fm-team">'+[0,1,2,3].map(i=>{const k=teamK[i];return k?'<div class="fm-slot on'+(k===leader?' ld':'')+'" data-k="'+k+'"><span class="fm-halo"></span><canvas width="120" height="120"></canvas><b class="fm-vn">'+HD[k].n+'<small>Lv.'+mzHLv(k)+'</small></b>'+(k===leader?'<em class="fm-ld">★ 隊長</em>':'')+'</div>':'<div class="fm-slot"><span class="fm-plus">＋</span></div>'}).join('')+'</div>'
  +'<div class="fm-go"><span>'+(teamK.length?'準備好了嗎？出發去冒險！':'先點左邊的英雄加入隊伍喔！')+'</span><button id="fmGo"'+(teamK.length?'':' disabled')+'>✔ 決定隊伍</button></div></div></div></div>';
  el.querySelectorAll('.fm-bar button').forEach(b=>b.onclick=()=>{if(b.id==='fmSort')fmSort=FM_SORT[(FM_SORT.findIndex(x=>x[0]===fmSort)+1)%FM_SORT.length][0];else if(b.dataset.r)fmRar=b.dataset.r;else if(b.dataset.l)fmLv=b.dataset.l;else hFilt=b.dataset.f;fmDraw()});fmBarFit(el);
- el.querySelectorAll('.fm-card[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;fmFocus=k;try{mzSigIntro(k)}catch(e){}   /* ★ T1218au 第一次點這隻英雄先看說明頁 */if(fmRoom){
+ el.querySelectorAll('.fm-card[data-k]').forEach(c=>c.onclick=()=>{if(fmPickCD())return;const k=c.dataset.k;fmFocus=k;try{mzSigIntro(k)}catch(e){}   /* ★ T1218au 第一次點這隻英雄先看說明頁 */if(fmRoom){
    el.querySelector('.fm-card.fc')?.classList.remove('fc');c.classList.add('fc');fmFocusDraw();return
   }if(teamK.includes(k)){if(FM_RD.has(k))fmDraw();else fmOut(k);return}   /* ★ 12-14 老師：「編組頁左邊點一下英雄就直接加入/離開，這裡有個音效換輕音。也可以按右邊的『加入隊伍』『離開隊伍』按鈕。」 */
   if(canUse(k)){fmIn(k);return}fmDraw()});
