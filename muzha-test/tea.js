@@ -327,6 +327,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#tea.side #teaSide #teaHud{position:static!important;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap!important;gap:5px!important;margin:0!important}#tea.side #teaSide #teaHud>*{white-space:normal!important;justify-content:flex-start;text-align:left;margin:0!important}#tea.side #teaSide #teaFriends{flex-direction:column;align-items:stretch}#tea.side #teaSide #teaFriends button{text-align:left}#tea.side #teaSide .tlab{display:inline!important;font-weight:800}#tea.side #teaSide .tlab::after{content:"\\A";white-space:pre}#tea.side #teaSide #teaTt{display:block!important;line-height:1.5}#tea.side #teaSide #teaHud>*,#tea.side #teaSide #teaFriends button{font-size:12px!important;padding:4px 5px!important;border-radius:12px!important;letter-spacing:-.02em;border-width:2px!important;min-height:0!important}#tea.side #teaSide #teaStars small{display:none}#tea.side #teaSide .tui{width:18px!important;height:18px!important;margin:0 3px 0 0!important}#tea.side #teaSide #teaTeam .tr{font-size:12px}'
 +'#tea.side #teaSide #teaTW{position:static!important;top:auto!important;left:auto!important;align-items:stretch}#tea.side #teaSide #teaTeam{position:static!important}'
 +'#tea.side #teaSide [hidden]{display:none!important}'
++'.tuiE{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:1.05em;line-height:1}#tea.side #teaSide .tuiE{font-size:17px;margin:0 3px 0 0}'
 +'#tea.side1 #teaSide #teaHud{grid-template-columns:1fr!important}#tea.side1 #teaSide #teaConnect,#tea.side1 #teaSide #teaStars,#tea.side1 #teaSide #teaAcc,#tea.side1 #teaSide #teaGm{aspect-ratio:auto!important;min-height:64px!important;font-size:12px!important}#tea.side1 #teaSide #teaConnect .tui,#tea.side1 #teaSide #teaStars .tui,#tea.side1 #teaSide #teaAcc .tui,#tea.side1 #teaSide #teaGm .tui{width:36px!important}'
 +'#teaHud #teaStars,#teaHud #teaAcc,#teaHud #teaGm,#teaHud #teaConnect,#teaHud #teaCopy{background:linear-gradient(180deg,#3d8fbf,#1f5a7d)!important;border:2px solid #8fd3f4!important;color:#fff!important;box-shadow:0 3px 0 #0e3348,0 4px 10px rgba(0,0,0,.4)!important;text-shadow:0 1px 2px rgba(0,0,0,.6);font-weight:900!important;cursor:pointer}'
 +'#teaHud #teaStars{background:linear-gradient(180deg,#b8902c,#7d5e12)!important;border-color:#ffd166!important;color:#fff6d0!important}#teaHud #teaGm{background:linear-gradient(180deg,#a04a24,#6b2f16)!important;border-color:#ff9f43!important}'
@@ -416,7 +417,8 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 /* ★ T1218ar 老師 12-19「茶館的上方選單重新排版集中在上方列，並且生圖片產生圖示(比照荒島)」：
    登入/GM/稱呼併進上方列；每顆前面加圖示。正式圖 tea_ui_<k>.webp 由 Codex 生(96×96 去背，荒島 island_ui_ 同畫風)，交件前先借荒島同畫風圖示。 */
 const TUI_TMP={house:'camp',day:'day',night:'sleep',login:'char',friends:'friends',kc:'codex',stars:'talent',gm:'build'},TUI_OK={}
-function tui(k){return '<img class="tui" alt="" draggable="false" src="'+(TUI_OK[k]?'../muzha-test/img/tea_ui_'+k+'.webp':'../minigame/img/island_ui_'+TUI_TMP[k]+'.webp')+'">'}
+const TUI_EMO={day:'☀️',night:'🌙',rain:'🌧️',fog:'🌫️'}   /* ★ T1218at 天氣三張還沒有圖，先用表情符號同尺寸暫代(Codex 生 tea_ui_sunny/rain/fog) */
+function tui(k){if(!TUI_OK[k]&&TUI_EMO[k])return '<i class="tui tuiE">'+TUI_EMO[k]+'</i>';return '<img class="tui" alt="" draggable="false" src="'+(TUI_OK[k]?'../muzha-test/img/tea_ui_'+k+'.webp':'../minigame/img/island_ui_'+TUI_TMP[k]+'.webp')+'">'}
 // 單人茶館只顯示入口。隊長真的開房後，房號才來自連線大廳。
 function roomControlsBar(){
  const title=$('teaTt'),op=$('teaOp'),bar=document.createElement('div')
@@ -637,7 +639,7 @@ function mealFloat(){var L=$('teaL');if(!L)return;var d=$('teaDish'),w=W(),m=w&&
  var r=RCP.filter(function(x){return x.id===m.id})[0];if(!d){d=document.createElement('div');d.id='teaDish';d.className='teaDish teaWk';d.dataset.id='meal';d.style.left='62.6%';d.style.top='27.5%';d.style.zIndex='7900';L.appendChild(d)}
  if(d.dataset.k!==m.id+m.q){d.dataset.k=m.id+m.q;d.innerHTML=dishArt(r,64);d.title=m.n+'（點我去吃）'}}
 function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+'知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
- $('teaTt').innerHTML=tui('house')+'<b class="tlab">冒險者茶館　</b>'+tui(night?'night':'day')+(night?'夜晚':'白天')+'・'+(weather==='rain'?'🌧 下雨':weather==='fog'?'🌫 起霧':'晴天');
+ var _wx=weather==='rain'?'rain':weather==='fog'?'fog':'sunny';$('teaTt').innerHTML=tui('house')+'<b class="tlab">冒險者茶館</b>'+tui(night?'night':'day')+(_wx==='sunny'?'':tui(_wx));$('teaTt').title=(night?'夜晚':'白天')+'・'+(_wx==='rain'?'下雨':_wx==='fog'?'起霧':'晴天');   /* ★ T1218at 老師：白天/夜晚、天氣改成圖示，省空間不擠兩行 */
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=('ontouchstart' in window)?'點地板移動・點名稱互動':'WASD／方向鍵走路・F 互動・P 換角・空白鍵跳躍'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
