@@ -1624,7 +1624,7 @@ function lessonList(){
   const s=lessonState(c)
   return '<button class="mb" style="text-align:left;width:100%;margin:3px 0" data-lesson="'+c[0]+'">'+(s.done?'✅ 已完成':s.read?'📖 已讀簡介':'🟠 未讀')+'　'+c[2]+'</button>'
  })
- modal('<h2>👼 小天使的教學</h2><div class="teaScr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:3px 8px">'+items.join('')+'</div><div class="row"><button class="mb" id="teaX">回信箱</button><button class="mb pri" id="teaLearn">完整新手教學</button></div>')
+ modal('<h2>'+ANG_H+' 小天使的教學</h2><div class="teaScr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:3px 8px">'+items.join('')+'</div><div class="row"><button class="mb" id="teaX">回信箱</button><button class="mb pri" id="teaLearn">完整新手教學</button></div>')
  $('teaX').onclick=()=>openMail()
  $('teaLearn').onclick=()=>lessonEnter('full')
  for(const b of $('mbox').querySelectorAll('[data-lesson]'))b.onclick=()=>lessonPage(courses.find(c=>c[0]===b.dataset.lesson))
@@ -1647,13 +1647,13 @@ function starLesson(c){
   mailBadge()
   return true
  }
- modal('<h2>👼 天賦星盤</h2><div class="teaScr" style="line-height:1.65;text-align:left">'+
+ modal('<h2>'+ANG_H+' 天賦星盤</h2><div class="teaScr" style="line-height:1.65;text-align:left">'+
   '<p>✧ <b>先點中央</b>　選「初始之星」，再按「點亮」。每顆升到 1 級，就能沿線點下一顆。</p>'+
   '<p>⚔️ <b>戰鬥</b>　增加暴擊機會、強化攻擊。<br>🛡️ <b>生存</b>　減少傷害、提高閃避機會。<br>💎 <b>尋寶</b>　增加寶箱幻境幣、提升優質材料機率。<br>📖 <b>解謎</b>　限時問答多一點時間，答對單選題可額外回能。</p>'+
   '<p>單人探索時，星盤加成會跟著你切換到目前操作的英雄，AI 隊友不會得到加成。每次升級用 1 星點，每顆最高 5 級。「免費重置」可取回全部星點。</p>'+
   '<p>隨時可從茶館上方開啟星盤。實作會儲存配點，選星星查看說明不會扣點。</p>'+
   '<div class="row"><button class="mb" id="teaPractice">'+(s.done?'再練一次':'練習兩題')+'</button><button class="mb pri" id="teaStarsTry">✧ 開啟天賦星盤</button></div></div>'+
-  '<div class="row"><button class="mb" id="teaX">'+(s.done||s.read?'學習紀錄':'稍後再看')+'</button>'+(!s.read&&!s.done?'<button class="mb pri" id="teaStarRead">我讀完了</button>':'')+'</div>')
+  '<div class="row"><button class="mb" id="teaX">'+(s.done||s.read?'返回上一頁':'稍後再看')+'</button>'+(!s.read&&!s.done?'<button class="mb pri" id="teaStarRead">我讀完了</button>':'')+'</div>')
  $('teaX').onclick=lessonList
  if($('teaStarRead'))$('teaStarRead').onclick=()=>{if(read())lessonList()}
  $('teaPractice').onclick=()=>{if(read())lessonPage(c,1)}
@@ -1662,6 +1662,8 @@ function starLesson(c){
   if(read())window.MazeStars.open(W(),()=>A.whStore(),modal,()=>starLesson(c))
  }
 }
+/* ★ T1218aq 老師 12-19：小天使教學頁標題的天使臉改用定稿頭像圖(不用 👼)；練習頁「學習紀錄」改「返回上一頁」 */
+const ANG_H='<img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使" style="width:1.6em;height:1.6em;object-fit:contain;vertical-align:-.4em;margin-right:.1em">'
 function lessonPage(c,step=0){
  if(c[0]==='stars'&&!step)return starLesson(c)
  const book=lessonBook(),prior=book[c[0]],s=book[c[0]]=lessonState(c)
@@ -1670,7 +1672,7 @@ function lessonPage(c,step=0){
  const practice=c.length>4,i=5+(step-1)*3
  const text=step?c[i]:practice?c[4]:c[3]
  const actions=step?c[i+1].map((label,j)=>'<button class="mb" data-answer="'+j+'">'+label+'</button>').join(''):(practice?'<button class="mb pri" id="teaPractice">'+(s.done?'再練一次':'練習兩題')+'</button>':'')
- modal('<h2>👼 '+c[2]+(step?'　'+step+'/2':'')+'</h2><div class="teaScr"><p style="line-height:1.6">'+text+'</p><div class="row">'+actions+'</div><p id="teaHint" role="status"></p></div><div class="row"><button class="mb" id="teaX">學習紀錄</button><button class="mb pri" id="teaLearn">'+(c[0]==='stars'?'回星盤簡介':'到教學關練習')+'</button></div>')
+ modal('<h2>'+ANG_H+' '+c[2]+(step?'　'+step+'/2':'')+'</h2><div class="teaScr"><p style="line-height:1.6">'+text+'</p><div class="row">'+actions+'</div><p id="teaHint" role="status"></p></div><div class="row"><button class="mb" id="teaX">返回上一頁</button><button class="mb pri" id="teaLearn">'+(c[0]==='stars'?'回星盤簡介':'到教學關練習')+'</button></div>')
  $('teaX').onclick=lessonList
  $('teaLearn').onclick=()=>c[0]==='stars'?starLesson(c):lessonEnter(practice?c[3]:c[0])
  if($('teaPractice'))$('teaPractice').onclick=()=>lessonPage(c,1)
@@ -1686,7 +1688,7 @@ function mailBadge(){var n=0;try{n=mailNew()}catch(e){}var b=stage&&stage.queryS
 function mailAtt(x){var a=[];if(x.it)for(var k in x.it)a.push(mailName(k)+' ×'+x.it[k]);if(x.kc)a.push('知識幣 +'+x.kc);return a}
 function openMail(msg){mailSync();var w=W(),L=(w.mail||[]).slice().reverse()
  const pending=unreadLessons(),count=pending.length,newStars=pending.some(c=>c[0]==='stars')
- var h='<button class="mb" style="width:100%;text-align:left;margin:4px 0" id="teaLessons">👼 小天使的教學　'+(newStars?'<b style="display:inline-block;background:#a72313;color:white;border-radius:10px;padding:3px 8px">✧ 天賦星盤未讀</b>　':'')+(count?'🟠 '+count+' 個新單元':'查看與複習')+'</button>'
+ var h='<button class="mb" style="width:100%;text-align:left;margin:4px 0" id="teaLessons">'+ANG_H+' 小天使的教學　'+(newStars?'<b style="display:inline-block;background:#a72313;color:white;border-radius:10px;padding:3px 8px">✧ 天賦星盤未讀</b>　':'')+(count?'🟠 '+count+' 個新單元':'查看與複習')+'</button>'
   L.forEach(function(x){var at=mailAtt(x),nw=!x.read;h+='<div class="bagR teaMl" data-id="'+x.id+'" style="cursor:pointer;'+(nw?'border-color:#d99a12;background:#fff3c4':x.got?'opacity:.75':'')+'"><span class="bi" style="font-size:26px">'+A.esc(x.ic||'✉️')+'</span><div style="flex:1;min-width:0"><b>'+(nw?'<span style="color:#d0342c">●</span> ':'')+A.esc(x.title)+'</b><small style="display:block">'+A.esc(x.from)+(at.length?'　🎁 '+A.esc(at.join('、'))+(x.got?'（已領）':''):'')+'</small></div><span style="font-weight:800;color:#8a6a2a">'+(nw?'新':'')+'</span></div>'});
   modal('<h2>📮 信箱</h2><p style="margin:2px 0 6px">點一封信打開來看。有 🎁 的信記得領取。</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div class="teaScr" style="text-align:left">'+(h||'<p style="text-align:center;color:#668">信箱是空的</p>')+'</div><p style="color:#668;font-size:13px;margin:6px 0 0">👫 好友寄信：試玩版還沒開放（要先能認得好友是誰）。</p><div class="row"><button class="mb pri" id="teaX">關上信箱</button></div>');
   [].forEach.call($('mbox').querySelectorAll('.teaMl'),function(b){b.onclick=function(){mailRead(b.dataset.id)}});closeBtn('teaX',mailBadge);$('teaLessons').onclick=lessonList;mailBadge()}
