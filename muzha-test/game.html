@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218bw"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bw"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bw"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bw';
+<script src="../muzha-test/tea.js?v=T1218bx"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bx"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bx"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bx';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -3258,10 +3258,11 @@ function addSt(ent,ty,rounds,isP,extra){
  if(CTRL.includes(ty)&&ent.d&&ent.d.sa&&ent.state==='wind'){if(!isP)addTxt(ent.x,ent.y-70,'霸體！打不斷','#ffb020');return false}
  if(CTRL.includes(ty)){if(ent.st.ctrlImmune){if(!isP)addTxt(ent.x,ent.y-70,'控制免疫','#9cf');return false}if(ent.boss){ent.tough=Math.max(0,ent.tough-35);}}
  const d=stDur(ent,ty,rounds,isP)*abRes(ent,ty)*skDurM();const o=Object.assign({t:d,max:d},extra||{});
- if(ty==='poison'||ty==='burn'){o.tick=2;o.per=extra&&extra.per||Math.max(1,ent.mh*.04/5)}
+ if(ty==='poison'||ty==='burn'){o.tick=2;o.per=extra&&extra.per||Math.max(1,ent.mh*.04/5);if(!isP&&!ent.boss){const hh=hero();o.per=Math.max(o.per,Math.max(hh?.d?.atk||0,hh?.d?.sp||0)*.5)}}   /* ★ 12-20 老師「燃燒中毒出血依建議改」：小怪、菁英每跳至少有施放者攻擊/特技的一半(原本只扣 0.8% 血，幾乎沒用) */
  if(currentCastFx&&!isP&&(ty==='burn'||ty==='poison'))o.per*=mzCastPower();if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
  if(ty==='regen'){o.tick=2;o.per=(extra&&extra.per||12*4/5)*(isP?mzCastPower():1)*HADJ}
  if(CH_MUL>1&&o.per&&(ty==='poison'||ty==='burn'||ty==='regen'))o.per*=CH_MUL;   /* ★ 12-11 詠唱加成也算進燃燒／中毒／持續回血 */
+ if(!isP&&ent.boss&&o.per&&(ty==='poison'||ty==='burn'))o.per*=.25;   /* ★ 12-20 同上：對 BOSS 的燃燒、中毒、出血只算 1/4(原本照 BOSS 最大血量扣、又不受 BOSS 上限，一招可扣 16～32%) */
  if(ty==='poison'){const ob=ent.st.poison;if(ob&&ob.t>0&&ob.per){o.tick=ob.tick;if(ob.per>o.per){o.per=ob.per;o.t=o.max=Math.max(d,ob.t)}}}   /* ★ 12-20 審查：再中一次毒不重設計時、不把強力出血洗成普通中毒(原本刺客天賦一直重上毒，毒幾乎不會跳) */
  if(o.tick!==undefined)o.meritSource=S0.ai
  if(!isP&&d>0&&DEBUFF.includes(ty)&&!S0.team.includes(ent))mzMerit(3,1)
@@ -4753,7 +4754,7 @@ function elemOnHit(e,el,o,amt){if(el==='fire'&&e.hp>0&&e.st.freeze&&e.st.freeze.
  if(L&&L.dark){if(el==='water')torchNear(e.x,e.y,0);else if(el==='fire')torchNear(e.x,e.y,1)}
  if(el==='water'&&e.hp>0)addSt(e,'wet',.6,0);   /* ★ 第二批：水系命中＝濕身 6 秒(雷 ×1.3、遇冰凍結、澆熄燃燒) */
  if(el==='wind'&&e.hp>0){if(!e.boss&&!e.d.fix&&!e.napping&&Math.random()<(o.normal?.25:o.skill?.5:0)){const d=e.x>=S0.x?1:-1;e.kb={x:d*460,y:0,t:.28};addTxt(e.x,e.y-e.d.h-20,'吹飛！','#d8ffe8')}
-  if(e.st.burn&&S0.bt&&(!e.spT||time>e.spT)){e.spT=time+1.5;let b=null,bd=130;for(const x of S0.bt.ens){if(x===e||x.hp<=0||x.hidden||x.st.burn)continue;const dd=dist(e.x,e.y,x.x,x.y);if(dd<bd){bd=dd;b=x}}if(b){addSt(b,'burn',1,0,{per:e.st.burn.base||e.st.burn.per});addTxt(b.x,b.y-b.d.h-30,'風助火勢！','#ffb040',1);elReact(b.x,b.y-b.d.h*.5,'fire','wind');if(window.FXE)FXE.chain([{x:e.x,y:e.y-e.d.h*.5},{x:b.x,y:b.y-b.d.h*.5}],{gap:0,w:3,col:'fire'})}}}   /* ★ 元素連鎖：燃燒中被風吹→火勢擴散到 130px 內 1 隻 */
+  if(e.st.burn&&S0.bt&&(!e.spT||time>e.spT)){e.spT=time+1.5;let b=null,bd=130;for(const x of S0.bt.ens){if(x===e||x.hp<=0||x.hidden||x.st.burn)continue;const dd=dist(e.x,e.y,x.x,x.y);if(dd<bd){bd=dd;b=x}}if(b){addSt(b,'burn',1,0,{per:Math.min(e.st.burn.base||e.st.burn.per,b.mh*.04/5)});   /* ★ 12-20 火傳過去照新目標的血量算，BOSS 身上的火不會兩下燒死小怪 */addTxt(b.x,b.y-b.d.h-30,'風助火勢！','#ffb040',1);elReact(b.x,b.y-b.d.h*.5,'fire','wind');if(window.FXE)FXE.chain([{x:e.x,y:e.y-e.d.h*.5},{x:b.x,y:b.y-b.d.h*.5}],{gap:0,w:3,col:'fire'})}}}   /* ★ 元素連鎖：燃燒中被風吹→火勢擴散到 130px 內 1 隻 */
  if(el==='thunder'&&Math.random()<(o.normal?.2:o.skill?.35:0)&&S0.bt){let b=null,bd=170;for(const x of S0.bt.ens){if(x===e||x.hp<=0||x.hidden)continue;const d=dist(e.x,e.y,x.x,x.y);if(d<bd){bd=d;b=x}}
   if(b){const a={x:e.x,y:e.y-(e.gh||0)*12-e.d.h*.5},c={x:b.x,y:b.y-(b.gh||0)*12-b.d.h*.5};if(window.FXE)FXE.chain([a,c],{w:4});S0.sched.push({t:.08,f:()=>{if(b.hp>0)dmgEnemy(b,amt*.7,{chain:1,any:1,skill:o.skill})}})}}
  if((el==='ice'||el==='water')&&e.hp>0&&!e.st.freeze){e.chill=(time-(e.chillT||-99)>4?0:(e.chill|0))+1;e.chillT=time;
@@ -5018,7 +5019,7 @@ Object.assign(SK,{
   bu(h){enemiesNear(S0.x,S0.y,480).forEach(e=>tauntE(e,2*R));addSt(h,'dr',2,1,{v:.5});giveShield(h,h.d.sp*4*SHM);areaFx(S0.x,S0.y,480,'#ffe680');addTxt(S0.x,S0.y-130,'最後之盾！','#ffe680',1)}},
  assn:{s1(h){const t=needT(320);if(!t)return false;const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-40);dashTo(Math.cos(a)*d,Math.sin(a)*d);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.1,f:()=>{if(t.hp<=0)return;dmgEnemy(t,(h.d.sp+h.d.atk)*2*SKM,{skill:1});addSt(t,'poison',2,0,{per:t.mh*.1/5});fx({k:'slash',x:t.x,y:t.y-30,a,c:'#b070ff'})}})},
   s2(h){addSt(h,'invinc',1,1);healE(h,h.mh*.3,1);h.stealth=1;addTxt(S0.x,S0.y-118,'隱身！下一擊威力 ×2','#b070ff');fx({k:'poof',x:S0.x,y:S0.y-20,c:'#b070ff'})},
-  bu(h){const t=needT(340);if(!t)return false;const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-40);dashTo(Math.cos(a)*d,Math.sin(a)*d);S0.iv=Math.max(S0.iv,1);S0.sched.push({t:.15,f:()=>{if(t.hp<=0)return;dmgEnemy(t,(h.d.atk+h.d.sp)*4*SKM,{skill:1,ignore:1});t.st.poison={t:2*R,max:2*R,tick:2,per:t.mh*.15/5};addTxt(t.x,t.y-100,'強力出血','#b070ff');fx({k:'slash',x:t.x,y:t.y-30,a,c:'#b070ff'})}});addSt(h,'invinc',1,1)}},
+  bu(h){const t=needT(340);if(!t)return false;const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-40);dashTo(Math.cos(a)*d,Math.sin(a)*d);S0.iv=Math.max(S0.iv,1);S0.sched.push({t:.15,f:()=>{if(t.hp<=0)return;dmgEnemy(t,(h.d.atk+h.d.sp)*4*SKM,{skill:1,ignore:1});addSt(t,'poison',2,0,{per:t.mh*.15/5});addTxt(t.x,t.y-100,'強力出血','#b070ff');fx({k:'slash',x:t.x,y:t.y-30,a,c:'#b070ff'})}});addSt(h,'invinc',1,1)}},
  angel:{s1(h){const t=lowestT(1);if(!t)return false;const rv=healOv(t,h.d.sp*2*HEALM);addSt(t,'regen',2,1,{per:h.d.sp*.5*HEALM/5});addSt(t,'dr',2,1,{v:.5});if(rv)toast('救回 '+t.d.n+'！');areaFx(S0.x,S0.y,130,'#ffd6f6');addTxt(S0.x,S0.y-118,'七彩天使神光：'+t.d.n,'#ffd6f6')},
   s2(h){let rv=0;spellTeam().forEach(t=>{if(t.alive){healOv(t,h.d.sp*HEALM);clearDebuff(t);addSt(t,'pure',2,1)}});areaFx(S0.x,S0.y,200,'#ffd6f6')},
   bu(h){const t=nearest(420);if(t)dmgEnemy(t,Math.min(t.mh*.2,2000),{fixed:1});let rv=0;spellTeam().forEach(x=>{if(!x.alive){reviveHero(x);x.port=0;rv++}x.hp=x.mh;clearDebuff(x);addSt(x,'regen',2,1,{per:h.d.sp*.8*HEALM/5});addSt(x,'dr',2,1,{v:.5});addSt(x,'pure',2,1)});reviveOrGuard(rv);areaFx(S0.x,S0.y,260,'#ffd6f6');addTxt(S0.x,S0.y-130,'毀滅與重生！全隊滿血','#ffd6f6',1)}},
@@ -5167,7 +5168,7 @@ Object.assign(SK,{
   bu(h){let t=needT(480);if(!t)return false;for(let i=0;i<4;i++)S0.sched.push({t:.1+i*.18,f:()=>{if(!t||t.hp<=0)t=nearest(480);if(!t)return;dmgEnemy(t,h.d.sp*2*SKM,{skill:1});strongCtrl(t,'confuse',.3);fx({k:'spark',x:t.x,y:t.y-30,c:'#ff8ad8'})}});areaFx(S0.x,S0.y,200,'#ff8ad8');addTxt(S0.x,S0.y-130,'禍世邪魅！','#ff8ad8',1)}},
  hellg:{s1(h){const t=needT(320);if(!t)return false;h.hp=Math.max(1,h.hp-Math.round(h.mh*.15));b3Dash(t);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.12,f:()=>{if(t.hp<=0)return;dmgEnemy(t,h.d.atk*2.5*SKM,{skill:1});addSt(t,'para',1);dmgEnemy(t,h.hp*.2*SKM*.2,{fixed:1});fx({k:'slash',x:t.x,y:t.y-30,a:Math.random()*6,c:'#ff5030'})}})},
   s2(h){h.hp=Math.max(1,h.hp-Math.round(h.mh*.15));spellTeam().forEach(t=>{if(t.alive)giveShield(t,h.mh*.2)});let rv=0;if(Math.random()<skP(.5)){const d=spellTeam().find(t=>!t.alive&&!t.port);if(d){reviveHero(d);d.hp=Math.round(d.mh*.3);rv=1;toast('將軍的守護：救回 '+d.d.n+'！')}}reviveOrGuard(rv);areaFx(S0.x,S0.y,180,'#ff9a3c');addTxt(S0.x,S0.y-118,'將軍的守護','#ff9a3c')},
-  bu(h){const lost=Math.max(1,h.hp-1);h.hp=1;const per=lost*1.2;for(let i=0;i<3;i++)S0.sched.push({t:.15+i*.2,f:()=>{const ls=enemiesNear(S0.x,S0.y,480);if(!ls.length)return;const t=ls[Math.floor(Math.random()*ls.length)];dmgEnemy(t,per,{skill:1,ignore:1,fixed:1});mzMerit(3,1);t.st.burn={t:2*R,max:2*R,tick:2,per:t.mh*.1/5,meritSource:S0.ai};fx({k:'spark',x:t.x,y:t.y-30,c:'#ff5030'});addTxt(t.x,t.y-100,'強力燃燒','#ff5030')}});areaFx(S0.x,S0.y,300,'#ff5030');addTxt(S0.x,S0.y-130,'死亡怒火！','#ff5030',1)}},
+  bu(h){const lost=Math.max(1,h.hp-1);h.hp=1;const per=lost*1.2;for(let i=0;i<3;i++)S0.sched.push({t:.15+i*.2,f:()=>{const ls=enemiesNear(S0.x,S0.y,480);if(!ls.length)return;const t=ls[Math.floor(Math.random()*ls.length)];dmgEnemy(t,per,{skill:1,ignore:1,fixed:1});mzMerit(3,1);addSt(t,'burn',2,0,{per:t.mh*.1/5});fx({k:'spark',x:t.x,y:t.y-30,c:'#ff5030'});addTxt(t.x,t.y-100,'強力燃燒','#ff5030')}});areaFx(S0.x,S0.y,300,'#ff5030');addTxt(S0.x,S0.y-130,'死亡怒火！','#ff5030',1)}},
  redp:{s1(h){const t=needT(420);if(!t)return false;b3Dash(t,40);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.08,f:()=>{if(t.hp>0){dmgEnemy(t,h.d.sp*4.5*SKM,{skill:1,ignore:1});fx({k:'slash',x:t.x,y:t.y-30,a:Math.random()*6,c:'#ff3a3a'})}}})},
   s2(h){S0.team.forEach(t=>{if(t.alive){addSt(t,'dr',1,1,{v:.5});t.st.rfield={t:R,max:R};t.st.deathless={t:R}}});areaFx(S0.x,S0.y,200,'#ff3a3a');addTxt(S0.x,S0.y-118,'反域展開','#ff3a3a')},
   bu(h){h.overclock=time+2*R;addSt(h,'dr',2,1,{v:.6});addSt(h,'pure',2,1);clearDebuff(h);areaFx(S0.x,S0.y,160,'#ff3a3a');addTxt(S0.x,S0.y-130,'超頻爆發！傷害 ×2.2','#ff3a3a',1)}},
@@ -5268,7 +5269,7 @@ function b5Gauge(h,v){if(h.k!=='steam')return;h.steam=Math.min(100,(h.steam||0)+
  const es=enemiesNear(S0.x,S0.y,280);areaFx(S0.x,S0.y,280,'#ffb060');es.forEach(e=>{dmgEnemy(e,h.d.atk*.7*SKM,{fixed:1});addSt(e,'burn',1)});
  for(const k of DEBUFF){if(h.st[k]){delete h.st[k];break}}
  for(let i=0;i<8;i++)fx({k:'poof',x:S0.x+Math.cos(i*.8)*40,y:S0.y-30+Math.sin(i*.8)*20,c:'#e8e8e8'});addTxt(S0.x,S0.y-130,'♨️ 過熱排氣！','#ffb060',1)}
-function b5Bleed(e,rounds){if(!e||e.hp<=0)return;addSt(e,'poison',rounds,0,{per:Math.max(1,e.mh*(e.boss||e.el?.015:.03)/5)});e.bleedT=time+rounds*R;addTxt(e.x,e.y-100,'出血','#c33')}
+function b5Bleed(e,rounds){if(!e||e.hp<=0)return;addSt(e,'poison',rounds,0,{per:Math.max(1,e.mh*(e.boss?.06:e.el?.015:.03)/5)});e.bleedT=time+rounds*R;addTxt(e.x,e.y-100,'出血','#c33')}
 function b5Nail(e,n){if(!e||e.hp<=0)return;e.nails=Math.min(6,(e.nails||0)+n)}
 function b5Slime(n,pct,sec,small,atkPct){if(!S0.slimes)S0.slimes=[];const h=mzHas('slimeman',1)||hero();for(let i=0;i<n;i++){const a=Math.random()*6.28;
  S0.slimes.push({x:S0.x+Math.cos(a)*50,y:S0.y+Math.sin(a)*30,t:sec,max:sec,hp:Math.round(h.mh*pct),mh:Math.round(h.mh*pct),atk:h.d.atk*(atkPct||pct),cd:.4+i*.3,small:small?1:0,ph:Math.random()*6})}
