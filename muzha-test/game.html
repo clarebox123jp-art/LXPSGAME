@@ -7295,7 +7295,8 @@ function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{co
 function gpUp(){for(const c in GPD.sent)if(GPD.sent[c])gpKey(c,false);if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}}
 /* ★ 12-19 老師「類比搖桿沒作用，PS 搖桿只有 X 按了有反應(暫停)」：原本用「畫面中央最大的一層有按鈕」判斷選單，探險中會把遊戲畫面本身(上面有虛擬按鈕)當成選單
    ⇒ 類比只會移動框框、✕ 被當成「返回」送出 Esc＝暫停。改成：探險中只認真正的視窗；茶館裡沒開視窗時當成走路模式。 */
-function gpLayer(){const m=$('modal');if(m&&m.style.display==='flex')return m;
+function gpLayer(){{const sw=document.getElementById('mzSetW');if(sw)return sw.querySelector('.mzs-p')||sw}   /* ★ 12-19 老師「搖桿按三條線暫停後要能上下左右選選單」：設定視窗(⚙／茶館按選單鍵)最優先，十字鍵／左類比選、A/○確定、B/✕返回、LB/RB 換分頁 */
+ const m=$('modal');if(m&&m.style.display==='flex')return m;
  if(document.querySelector('dialog[open]'))return document.querySelector('dialog[open]');
  if(window.__mzTea?.isOpen?.())return 'TEA';
  if(S0&&!paused&&!S0.dead&&!S0.won){const ds=[...document.querySelectorAll('.ov,[role=dialog]')].filter(d=>d.offsetParent&&getComputedStyle(d).visibility!=='hidden'&&gpBtns(d).length);return ds.length?ds[ds.length-1]:null}
@@ -7310,17 +7311,17 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
  if(L==='TEA'){if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
   const dz=.35;gpKey('ArrowLeft',!!B[14]||ax<-dz);gpKey('ArrowRight',!!B[15]||ax>dz);gpKey('ArrowUp',!!B[12]||ay<-dz);gpKey('ArrowDown',!!B[13]||ay>dz);
   gpKey('KeyF',!!B[1]);gpKey('Space',!!B[3]);gpKey('KeyG',!!B[2]);gpKey('KeyP',!!B[8]);
-  if(B[9]&&!P[9]){try{window.MZSET?.open?.()}catch(e){}}
+  if(B[9]&&!P[9]){try{(window.__mzSet?.open||window.MZSET?.open)?.()}catch(e){}}   /* ★ 12-19 原本呼叫 MZSET.open() 沒給 host，什麼都不會開；改開遊戲自己的設定視窗 */
   GPD.prev=B;return}
  for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);
  if(L){gpUp();if(B.some(Boolean)||mag>.3){AIM.on=0}
   const nx=(B[15]?1:B[14]?-1:0)||(Math.abs(ax)>.6?Math.sign(ax):0),ny=(B[13]?1:B[12]?-1:0)||(Math.abs(ay)>.6?Math.sign(ay):0),now=performance.now();
-  if(nx||ny){if(!GPD.nav||now-GPD.navT>(GPD.nav===1?380:160)){const k=nx?(nx>0?'ArrowRight':'ArrowLeft'):(ny>0?'ArrowDown':'ArrowUp');GPD.sent[k]=0;gpKey(k,true);gpKey(k,false);gpMoveFocus(L,nx,nx?0:ny);GPD.nav++;GPD.navT=now}}else GPD.nav=0
+  if(nx||ny){if(!GPD.nav||now-GPD.navT>(GPD.nav===1?380:160)){const k=nx?(nx>0?'ArrowRight':'ArrowLeft'):(ny>0?'ArrowDown':'ArrowUp');GPD.sent[k]=0;gpKey(k,true);gpKey(k,false);{const fa=document.activeElement;if(nx&&fa&&fa.type==='range'&&L.contains(fa)){fa.value=Math.max(+fa.min||0,Math.min(+fa.max||100,(+fa.value||0)+nx*(+fa.step||5)));fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}else gpMoveFocus(L,nx,nx?0:ny)}GPD.nav++;GPD.navT=now}}else GPD.nav=0
   const CF=GPD.kind==='xb'?0:1,BK=1-CF;   /* ★ 12-19 老師「搖桿也要適用 XBOX」：Xbox 習慣下面 A＝確定、右邊 B＝返回；PS(○確定✕返回)、Switch(A確定B返回)都是右確定下返回 */
   if(B[CF]&&!P[CF]){const a=document.activeElement,bs=gpBtns(L);if(a&&a!==document.body&&L.contains(a))a.click();else{const t=L.querySelector('.pri:not([disabled])')||bs[0];t?.click()}}
   if((B[BK]&&!P[BK])||(B[9]&&!P[9])){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
   if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
-  if((B[4]&&!P[4])||(B[5]&&!P[5])){const ts=[...L.querySelectorAll('.hlpT button')];if(ts.length){const c=ts.findIndex(b=>b.classList.contains('pri'));ts[(c+(B[5]?1:ts.length-1))%ts.length].click();setTimeout(()=>document.querySelector('#modal .hlpT .pri')?.focus(),0)}}   /* L1/R1 切換說明分頁 */
+  if((B[4]&&!P[4])||(B[5]&&!P[5])){const pg=[...L.querySelectorAll('.mzs-nav [data-page]')];if(pg.length){const c=pg.findIndex(b=>b.getAttribute('aria-pressed')==='true');const nb=pg[(c+(B[5]?1:pg.length-1))%pg.length];nb.click();nb.focus()}const ts=[...L.querySelectorAll('.hlpT button')];if(ts.length){const c=ts.findIndex(b=>b.classList.contains('pri'));ts[(c+(B[5]?1:ts.length-1))%ts.length].click();setTimeout(()=>document.querySelector('#modal .hlpT .pri')?.focus(),0)}}   /* L1/R1 切換說明分頁 */
  }else{
   for(const i in GPM)gpKey(GPM[i],!!B[i]);
   if(B.some(Boolean))AIM.on=0;
