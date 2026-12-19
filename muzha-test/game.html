@@ -6044,7 +6044,7 @@ root.querySelectorAll('.bagR .favH').forEach(f=>f.onclick=ev=>{ev.stopPropagatio
 const TRE={pearl_grail:{n:'珍珠奶茶聖杯',r:'legend',ic:'🥤',b:[15,0,0,0]},sun_moon_mirror:{n:'日月潭靈鏡',r:'legend',ic:'🪞',b:[5,0,5,5]},pineapple_charm:{n:'鳳梨酥幸運符',r:'rare',ic:'🍍',b:[0,0,0,15]},stinky_tofu_sword:{n:'深坑臭豆腐神劍',r:'epic',ic:'⚔️',b:[0,10,5,0]},alishan_tea_staff:{n:'阿里山神木茶杖',r:'legend',ic:'🪄',b:[0,0,15,0]},taipei_101_spear:{n:'台北 101 擎天神槍',r:'legend',ic:'🔱',b:[0,15,0,0]},lanyu_bow:{n:'蘭嶼拼板舟神弓',r:'rare',ic:'🏹',b:[0,5,10,0]},yushan_shield:{n:'玉山巔峰之盾',r:'mythic',ic:'🛡️',b:[15,0,0,0]},braised_pork_cauldron:{n:'滷肉飯萬用鼎',r:'rare',ic:'🍚',b:[5,5,5,0]},sanxia_indigo_robe:{n:'三峽藍染雲袖',r:'legend',ic:'🎽',b:[0,0,0,15]},dashen_whip:{n:'打神鞭',r:'mythic',ic:'⚡',b:[0,5,10,0]},jingu_bang:{n:'金箍棒',r:'mythic',ic:'🥢',b:[0,10,0,0]},qinglong_blade:{n:'青龍偃月刀',r:'legend',ic:'🗡️',b:[0,15,0,0]}},TRE_P=.1,TRE_MAX=10,TRE_RN={rare:'稀有',epic:'史詩',legend:'傳說',mythic:'神話'},TRE_RC={rare:'#66ddff',epic:'#aa66ff',legend:'#ffaa44',mythic:'#ff5577'};
 function treCum(L){return 27*L*(L-1)}
 function treLv(x){let L=1;while(L<TRE_MAX&&x>=treCum(L+1))L++;return L}
-function itemArt(index){return '../muzha-test/img/inventory_T1215m/'+index+'.webp'}
+function itemArt(index){return '../muzha-test/img/inventory_T1215m/'+index+'.webp'+(index==80||index==81?'?v=T1218at':'')}   /* ★ T1218at 護盾藥水/捕捉陷阱換 Codex 正式圖，同檔名加 ?v= 清快取 */
 const relicArt=Object.fromEntries(Object.keys(TRE).map((id,i)=>[id,16+i]));
 function treImg(id){return TRE[id]?itemArt(relicArt[id]):''}
 function treStat(q){const d=TRE[q.id];if(!d)return [0,0,0,0];const m=1+.1*((q.lv||1)-1);return d.b.map(v=>Math.round(v*m))}
