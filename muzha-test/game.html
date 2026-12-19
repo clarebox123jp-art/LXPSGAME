@@ -11,7 +11,7 @@
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218ba"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bd';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218be';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -194,6 +194,9 @@ body.touch #mzSub{bottom:26vh;max-width:52vw}#mzSub.on{opacity:1}#mzSub.out{opac
 .slot .k{position:absolute;right:6px;top:3px;font-size:12px;color:#1a1d2e;background:#ffe066;border-radius:6px;padding:0 4px;line-height:15px;font-weight:700}
 .slot .hb{position:absolute;left:44px;right:8px;bottom:6px;height:6px;background:#400;border-radius:4px;overflow:hidden}
 .slot .hb i{display:block;height:100%;background:#5be36b}
+.hlpT .mb.pri{-webkit-text-stroke:0!important;color:#4a2a00!important;text-shadow:none!important}
+.psG{font-style:normal;font-weight:900;font-size:1.35em;line-height:1;display:inline-block;min-width:1.1em;text-align:center;font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols 2',sans-serif}
+table.rw.hlpRw td:last-child{white-space:normal;text-align:left}table.rw.hlpRw td:first-child{white-space:normal;vertical-align:top;font-weight:700;color:#5a3a12;width:6.5em}table.rw.hlpRw b{color:#1d5fa8}
 .bar.hpTwo{position:relative}.hpTwo>i{position:relative;z-index:1}.hpDk{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;pointer-events:none}
 .slot .cdv{position:absolute;left:2px;top:1px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;font-weight:700}
 .slot.dead{filter:grayscale(1) brightness(.6)}
@@ -698,21 +701,21 @@ body.angelChoosing #tutG,body.angelChoosing #view3{display:none!important}
 .cheer{text-align:center;font-weight:900;color:#c25a00;font-size:18px;margin:4px 0 8px}
 .rwc div i img{width:32px;height:32px;object-fit:contain;display:block;margin:auto}
 button,input,select,textarea{font-family:inherit}
-#modal h2{font-family:'Huninn','M PLUS Rounded 1c',system-ui;font-weight:400;font-size:23px;letter-spacing:2px;color:#fff6c8;-webkit-text-stroke:4.4px #5a3a08;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+#modal h2{font-family:'Huninn','M PLUS Rounded 1c',system-ui;font-weight:400;font-size:23px;letter-spacing:2px;color:#fff6c8;-webkit-text-stroke:.2em #5a3a08;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 #modal h3{font-family:'Huninn';font-weight:400;color:#7a4a00}
 #modal .mb,.ch button{font-family:'Huninn','M PLUS Rounded 1c',system-ui}
-.mb.pri{color:#fff!important;-webkit-text-stroke:4.4px #1d6a3a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
-#banner b{font-family:'Huninn';font-weight:400;font-size:24px;color:#fff6c8;-webkit-text-stroke:4.4px #6a4300;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+.mb.pri{color:#fff!important;-webkit-text-stroke:.2em #1d6a3a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+#banner b{font-family:'Huninn';font-weight:400;font-size:24px;color:#fff6c8;-webkit-text-stroke:.2em #6a4300;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 #toast,#actK{font-family:'Huninn';font-weight:400;letter-spacing:1px}
-.cheer,#modal p.cheer{font-family:'Huninn';font-weight:400;font-size:18px;color:#ffd83d;-webkit-text-stroke:4.4px #1a1a1a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}   /* ★ 12-13 老師：原本白字橘框＋陰影很糊，改黃字黑框 */
-.fm-top h2,.fm-nm{font-family:'Huninn';font-weight:400;color:#fff6c8;-webkit-text-stroke:4.4px #7a4a00;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+.cheer,#modal p.cheer{font-family:'Huninn';font-weight:400;font-size:18px;color:#ffd83d;-webkit-text-stroke:.2em #1a1a1a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}   /* ★ 12-13 老師：原本白字橘框＋陰影很糊，改黃字黑框 */
+.fm-top h2,.fm-nm{font-family:'Huninn';font-weight:400;color:#fff6c8;-webkit-text-stroke:.2em #7a4a00;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 .fm-fate{font-family:'Huninn';font-weight:400}
 .fm-card .fn,.fm-vn,.fs b,.fm-skh{font-family:'Huninn';font-weight:400}
 /* ★ 老師 12-14：「迷宮中所有這種邊緣殘破的字 優化」——描邊字原本用 8 個方向硬位移的 text-shadow 疊出來(斜角會缺口、毛邊)，或很粗的 -webkit-text-stroke(尖角會刺出來；不支援 paint-order 的舊瀏覽器還會吃掉筆畫)。
    統一改成「繞一圈 16～24 個方向、帶一點柔邊」的 text-shadow：邊緣圓滑、每種瀏覽器(含舊 iPad)畫出來都一樣。之後新的描邊字直接加 class：.mzOL(一般字，--oc 描邊色、--or 粗細，預設 2.2px 深色)；.mzOLb(大標題用，更粗更密)。 */
 .mzOL{--oc:#1a1a1a;--or:2.2px;text-shadow:calc(var(--or)*1.0) 0 .6px var(--oc),calc(var(--or)*0.924) calc(var(--or)*0.383) .6px var(--oc),calc(var(--or)*0.707) calc(var(--or)*0.707) .6px var(--oc),calc(var(--or)*0.383) calc(var(--or)*0.924) .6px var(--oc),0 calc(var(--or)*1.0) .6px var(--oc),calc(var(--or)*-0.383) calc(var(--or)*0.924) .6px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*0.707) .6px var(--oc),calc(var(--or)*-0.924) calc(var(--or)*0.383) .6px var(--oc),calc(var(--or)*-1.0) 0 .6px var(--oc),calc(var(--or)*-0.924) calc(var(--or)*-0.383) .6px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*-0.707) .6px var(--oc),calc(var(--or)*-0.383) calc(var(--or)*-0.924) .6px var(--oc),0 calc(var(--or)*-1.0) .6px var(--oc),calc(var(--or)*0.383) calc(var(--or)*-0.924) .6px var(--oc),calc(var(--or)*0.707) calc(var(--or)*-0.707) .6px var(--oc),calc(var(--or)*0.924) calc(var(--or)*-0.383) .6px var(--oc)}
 .mzOLb{--oc:#1a1a1a;--or:4px;text-shadow:calc(var(--or)*1.0) 0 .8px var(--oc),calc(var(--or)*0.966) calc(var(--or)*0.259) .8px var(--oc),calc(var(--or)*0.866) calc(var(--or)*0.5) .8px var(--oc),calc(var(--or)*0.707) calc(var(--or)*0.707) .8px var(--oc),calc(var(--or)*0.5) calc(var(--or)*0.866) .8px var(--oc),calc(var(--or)*0.259) calc(var(--or)*0.966) .8px var(--oc),0 calc(var(--or)*1.0) .8px var(--oc),calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px var(--oc),calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px var(--oc),calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px var(--oc),calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px var(--oc),calc(var(--or)*-1.0) 0 .8px var(--oc),calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px var(--oc),calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px var(--oc),calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px var(--oc),calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px var(--oc),0 calc(var(--or)*-1.0) .8px var(--oc),calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px var(--oc),calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px var(--oc),calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px var(--oc),calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px var(--oc),calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px var(--oc),calc(calc(var(--or)*.55)*1.0) 0 .8px var(--oc),calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px var(--oc),calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px var(--oc),0 calc(calc(var(--or)*.55)*1.0) .8px var(--oc),calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px var(--oc),calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px var(--oc),calc(calc(var(--or)*.55)*-1.0) 0 .8px var(--oc),calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px var(--oc),calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px var(--oc),0 calc(calc(var(--or)*.55)*-1.0) .8px var(--oc),calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px var(--oc),calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px var(--oc)}
-#fmGo{font-family:'Huninn';font-weight:400;-webkit-text-stroke:4.4px #14602f;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+#fmGo{font-family:'Huninn';font-weight:400;-webkit-text-stroke:.2em #14602f;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
 .nm,#mnm{font-family:'Huninn';font-weight:400}
 
 /* ★ 12-08 種種子畫面／教學提示／劇情 */
@@ -7256,16 +7259,28 @@ addEventListener('keyup',e=>{keys[e.code]=0;const c=e.code;if(!S0)return;if(c===
 const GPM={2:'KeyJ',0:'KeyK',1:'KeyF',3:'Space',4:'KeyE',5:'KeyR',7:'KeyQ',6:'KeyL',12:'KeyZ',14:'KeyX',15:'KeyC',13:'KeyG',10:'Tab',11:'KeyM',9:'Escape',8:'KeyB'};
 const GPD={on:0,prev:[],sent:{},mv:0,nav:0,navT:0,kind:''};
 function gpKind(id){id=String(id||'');return /nintendo|pro controller|joy-?con|057e/i.test(id)?'sw':/dualsense|dualshock|wireless controller|054c|playstation/i.test(id)?'ps':'xb'}
-function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{(document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body).dispatchEvent(new KeyboardEvent(dn?'keydown':'keyup',{code,key:code==='Space'?' ':code,bubbles:true,cancelable:true}))}catch(e){}}
+function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{(document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body).dispatchEvent(new KeyboardEvent(dn?'keydown':'keyup',{code,key:code==='Space'?' ':/^Key[A-Z]$/.test(code)?code.slice(3).toLowerCase():/^Digit\d$/.test(code)?code.slice(5):code,bubbles:true,cancelable:true}))}catch(e){}}
 function gpUp(){for(const c in GPD.sent)if(GPD.sent[c])gpKey(c,false);if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}}
-function gpLayer(){const m=$('modal');if(m&&m.style.display==='flex')return m;{let n=document.elementFromPoint(innerWidth/2,innerHeight/2);const A=innerWidth*innerHeight*.45;while(n&&n!==document.body){const r=n.getBoundingClientRect();if(r.width*r.height>A&&/fixed|absolute/.test(getComputedStyle(n).position)&&gpBtns(n).length)return n;n=n.parentElement}}   /* 蓋住畫面中央的視窗(載入畫面、茶館、商店…) */const ds=[...document.querySelectorAll('.ov,[role=dialog],dialog[open]')].filter(d=>d.offsetParent&&getComputedStyle(d).visibility!=='hidden');return ds.length?ds[ds.length-1]:(S0&&!paused&&!S0.dead&&!S0.won?null:document.body)}
+/* ★ 12-19 老師「類比搖桿沒作用，PS 搖桿只有 X 按了有反應(暫停)」：原本用「畫面中央最大的一層有按鈕」判斷選單，探險中會把遊戲畫面本身(上面有虛擬按鈕)當成選單
+   ⇒ 類比只會移動框框、✕ 被當成「返回」送出 Esc＝暫停。改成：探險中只認真正的視窗；茶館裡沒開視窗時當成走路模式。 */
+function gpLayer(){const m=$('modal');if(m&&m.style.display==='flex')return m;
+ if(document.querySelector('dialog[open]'))return document.querySelector('dialog[open]');
+ if(window.__mzTea?.isOpen?.())return 'TEA';
+ if(S0&&!paused&&!S0.dead&&!S0.won){const ds=[...document.querySelectorAll('.ov,[role=dialog]')].filter(d=>d.offsetParent&&getComputedStyle(d).visibility!=='hidden'&&gpBtns(d).length);return ds.length?ds[ds.length-1]:null}
+ {let n=document.elementFromPoint(innerWidth/2,innerHeight/2);const A=innerWidth*innerHeight*.45;while(n&&n!==document.body){const r=n.getBoundingClientRect();if(r.width*r.height>A&&/fixed|absolute/.test(getComputedStyle(n).position)&&gpBtns(n).length)return n;n=n.parentElement}}   /* 蓋住畫面中央的視窗(載入畫面、茶館、商店…) */const ds=[...document.querySelectorAll('.ov,[role=dialog],dialog[open]')].filter(d=>d.offsetParent&&getComputedStyle(d).visibility!=='hidden');return ds.length?ds[ds.length-1]:(S0&&!paused&&!S0.dead&&!S0.won?null:document.body)}
 function gpBtns(L){return [...L.querySelectorAll('button:not([disabled]),[role=button],a[href],input,select,.mb')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0)}
 function gpMoveFocus(L,dx,dy){const bs=gpBtns(L);if(!bs.length)return;const cur=bs.includes(document.activeElement)?document.activeElement:null;if(!cur){(L.querySelector('.pri:not([disabled])')||bs[0]).focus();return}
  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
 function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hidden)return;let pad=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.mapping==='standard'){pad=g;break}if(!pad)for(const g of navigator.getGamepads())if(g&&g.connected){pad=g;break}}catch(e){}if(!pad)return
  GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev,L=gpLayer();
  let ax=A[0]||0,ay=A[1]||0;const mag=Math.hypot(ax,ay);
- if(L!==GPD.lay){GPD.lay=L;if(L){const bs=gpBtns(L),a=document.activeElement;if(!(a&&a!==document.body&&L.contains(a)))(L.querySelector('.pri:not([disabled])')||bs.find(b=>/先進入|繼續|確定|好|出發|開始/.test(b.textContent))||bs[0])?.focus({preventScroll:true})}}   /* 新視窗出現：先把框框放在主要按鈕上，按 ○/A 就是按它 */
+ if(L!==GPD.lay){GPD.lay=L;if(L&&L!=='TEA'){const bs=gpBtns(L),a=document.activeElement;if(!(a&&a!==document.body&&L.contains(a)))(L.querySelector('.pri:not([disabled])')||bs.find(b=>/先進入|繼續|確定|好|出發|開始/.test(b.textContent))||bs[0])?.focus({preventScroll:true})}}   /* 新視窗出現：先把框框放在主要按鈕上，按 ○/A 就是按它 */
+ if(L==='TEA'){if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
+  const dz=.35;gpKey('ArrowLeft',!!B[14]||ax<-dz);gpKey('ArrowRight',!!B[15]||ax>dz);gpKey('ArrowUp',!!B[12]||ay<-dz);gpKey('ArrowDown',!!B[13]||ay>dz);
+  gpKey('KeyF',!!B[1]);gpKey('Space',!!B[3]);gpKey('KeyG',!!B[2]);gpKey('KeyP',!!B[8]);
+  if(B[9]&&!P[9]){try{window.MZSET?.open?.()}catch(e){}}
+  GPD.prev=B;return}
+ for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);
  if(L){gpUp();if(B.some(Boolean)||mag>.3){AIM.on=0}
   const nx=(B[15]?1:B[14]?-1:0)||(Math.abs(ax)>.6?Math.sign(ax):0),ny=(B[13]?1:B[12]?-1:0)||(Math.abs(ay)>.6?Math.sign(ay):0),now=performance.now();
   if(nx||ny){if(!GPD.nav||now-GPD.navT>(GPD.nav===1?380:160)){const k=nx?(nx>0?'ArrowRight':'ArrowLeft'):(ny>0?'ArrowDown':'ArrowUp');GPD.sent[k]=0;gpKey(k,true);gpKey(k,false);gpMoveFocus(L,nx,nx?0:ny);GPD.nav++;GPD.navT=now}}else GPD.nav=0
@@ -8715,26 +8730,46 @@ function guide(back,pg){const n=GUIDE.length;pg=Math.max(0,Math.min(n-1,pg|0));c
  const go=p=>guide(back,p),done=()=>{removeEventListener('keydown',kd,true);back?back():closeModal()},kd=e=>{if(!$('gdL')){removeEventListener('keydown',kd,true);return}if(e.code==='ArrowLeft'&&pg>0){e.preventDefault();e.stopPropagation();removeEventListener('keydown',kd,true);go(pg-1)}else if(e.code==='ArrowRight'&&pg<n-1){e.preventDefault();e.stopPropagation();removeEventListener('keydown',kd,true);go(pg+1)}};
  addEventListener('keydown',kd,true);const rm=f=>()=>{removeEventListener('keydown',kd,true);f()};
  $('gdL').onclick=rm(()=>go(pg-1));$('gdR').onclick=rm(()=>pg<n-1?go(pg+1):(back?back():closeModal()));$('gdX').onclick=done;$('gdK').onclick=rm(()=>help(()=>guide(back,pg)));
- $('gdH').onclick=rm(()=>{document.body.classList.toggle('helpon');go(pg)});document.querySelectorAll('.gdd i').forEach(el=>el.onclick=rm(()=>go(+el.dataset.g)));document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=rm(()=>{const j=+b.dataset.ht;if(j===1)help(()=>guide(back,pg));else if(j===2)padHelp(()=>guide(back,pg))}))}
-function help(back){showModal(`<h2>操作說明</h2>${helpTabs(1)}<table class="rw">
-<tr><td>移動</td><td>WASD／方向鍵；手機用左下的搖桿</td></tr><tr><td>跑</td><td>方向鍵連點兩下；搖桿推到最外圈</td></tr>
-<tr><td>跳</td><td>空白鍵／右下「跳」：跳過矮石頭、裂縫、地刺；跳在空中也能普攻</td></tr><tr><td>翻滾</td><td>Shift 或 K／「翻滾」：翻滾中不會受傷；敏捷越高滾得越遠</td></tr>
-<tr><td>普攻</td><td>滑鼠左鍵／J／「攻擊」：自動對準最近的敵人；<b>按住 2 秒蓄力，放開＝重攻擊</b>（普攻 2 倍，近戰擊退、中程範圍、遠程貫穿；蓄滿後移速減半）</td></tr><tr><td>防禦</td><td>L／「防禦」（也可按住右鍵，3D 右鍵拖曳轉視角）：受到傷害 -70%，剛舉起時擋下＝完美防禦（不受傷、能量 +1、不扣耐力）。按住防禦會慢慢耗耐力（跑步的一半），擋下攻擊耐力 -10%。近戰連跑 0.3 秒後按防禦可推開前方小型與中型怪。跳躍也能越過小型怪。</td></tr>
-<tr><td>技能</td><td>E、R／技能鍵。魔法技能可以<b>按住詠唱</b>：小法術 1.5 秒、中法術 3 秒、終極法術 4.5 秒（速度越快越短），唸完效果更強：小法術 +50%、中法術 +100%、終極法術 +200%，範圍也會變大；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會</td></tr><tr><td>極限爆發</td><td>Q／「爆發」：放完要等 2 分鐘才能再放（不能縮短）；準備好的人身上會發金光</td></tr>
-<tr><td>英雄寶石</td><td>至寶最多鑲嵌兩顆英雄寶石，按 T、Y 或點紫色技能鈕使用。E、R 與 Q 保留原招，H 開啟表情。</td></tr>
-<tr><td>詠唱瞄準</td><td>按住技能鍵拖曳，或詠唱時點角色追蹤、點地面定點。細圈是提前放開的範圍，虛線圈是唸滿的範圍。發動時圈內沒有有效目標，僅消耗一半能量，冷卻照常。弦樂團員能在詠唱時半速行走。</td></tr>
-<tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
-<tr><td>換隊友</td><td>1～4 或 Tab；點左上的隊友（冷卻 5 秒）</td></tr><tr><td>互動</td><td>F／藍色「互動」鍵：開寶箱、讀石碑、拉拉桿、傳送、商店</td></tr>
-<tr><td>坐下</td><td>G／左下「坐下」：全隊每 3 秒回復 18% HP 和 1 點能量（戰鬥中不能坐）</td></tr><tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>物品包</td><td>B 鍵或左下「🎒 物品包」：消耗品、裝備、任務道具分頁查看</td></tr>
-<tr><td>道具、地圖、暫停</td><td>B、M、Esc</td></tr><tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使在空中再按一次跳可以飛。</td></tr><tr><td>四人詳情</td><td>P 鍵，或長按左上的隊友頭像：看狀態剩幾秒、能力、技能、裝備（看的時候遊戲暫停）</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每次全滅都會來)：全對就滿血復活！</td></tr><tr><td>鎖定目標</td><td>點（按）一下敵人，牠頭上會出現紅色倒三角，再點一次解除。知識戰中，電腦隊友只跟打作答者鎖定的目標。命中題目要求的選項才會亮綠圈，打錯不會揭曉其他答案</td></tr><tr><td>拉近拉遠</td><td>滑鼠滾輪、觸控板兩指滑動，或平板兩指捏合：視野放大縮小</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr><tr><td>卡住了</td><td>按左下角的 🆘「脫困」，馬上回到空地</td></tr></table>
+ $('gdH').onclick=rm(()=>{document.body.classList.toggle('helpon');go(pg)});document.querySelectorAll('.gdd i').forEach(el=>el.onclick=rm(()=>go(+el.dataset.g)));document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=rm(()=>{const j=+b.dataset.ht;if(j===1)help(()=>guide(back,pg),'pc');else if(j===2)help(()=>guide(back,pg),'tc');else if(j===3)padHelp(()=>guide(back,pg))}))}
+/* ★ 12-19 老師「操作說明的三個裝置版本都讓我預覽」：原本「鍵盤與手機」寫在同一格，改成 電腦／手機平板／搖桿 三個分頁，各自只寫自己的按法；共通說明照舊 */
+const HELP_ROWS=[
+ ['移動','WASD／方向鍵','左下虛擬搖桿（按住拖著走）'],
+ ['跑','方向鍵連點兩下','搖桿推到最外圈'],
+ ['跳','空白鍵','右下「跳」','跳過矮石頭、裂縫、地刺；跳在空中也能普攻'],
+ ['翻滾','Shift 或 K','「翻滾」鈕','翻滾中不會受傷；敏捷越高滾得越遠'],
+ ['普攻','滑鼠左鍵／J','「攻擊」鈕','自動對準最近的敵人；<b>按住 2 秒蓄力，放開＝重攻擊</b>（普攻 2 倍，近戰擊退、中程範圍、遠程貫穿；蓄滿後移速減半）'],
+ ['防禦','L，或按住滑鼠右鍵（3D 時右鍵拖曳轉視角）','按住「防禦」鈕','受到傷害 -70%，剛舉起時擋下＝完美防禦（不受傷、能量 +1、不扣耐力）。按住防禦會慢慢耗耐力（跑步的一半），擋下攻擊耐力 -10%。近戰連跑 0.3 秒後按防禦可推開前方小型與中型怪。跳躍也能越過小型怪。'],
+ ['技能','E、R','兩顆技能鈕','魔法技能可以<b>按住詠唱</b>：小法術 1.5 秒、中法術 3 秒、終極法術 4.5 秒（速度越快越短），唸完效果更強：小法術 +50%、中法術 +100%、終極法術 +200%，範圍也會變大；<b>終極法術一定要唸完</b>，按一下就開始唸、放開也會繼續，再按一次、跳或翻滾可以取消；被打會中斷，有護盾就不會'],
+ ['極限爆發','Q','「爆發」鈕','放完要等 2 分鐘才能再放（不能縮短）；準備好的人身上會發金光'],
+ ['英雄寶石','T、Y','紫色技能鈕','至寶最多鑲嵌兩顆英雄寶石；技能和爆發保留原招'],
+ ['表情','H','左下 😊 鈕'],
+ ['詠唱瞄準','按住技能鍵時移動滑鼠；詠唱時點角色＝追蹤、點地面＝定點','按住技能鈕拖曳；詠唱時點角色＝追蹤、點地面＝定點','細圈是提前放開的範圍，虛線圈是唸滿的範圍。發動時圈內沒有有效目標，僅消耗一半能量，冷卻照常。弦樂團員能在詠唱時半速行走。'],
+ ['換隊友','1～4 或 Tab；也可點左上的隊友','點左上的隊友','冷卻 5 秒'],
+ ['四人詳情','P','長按左上的隊友頭像','看狀態剩幾秒、能力、技能、裝備（看的時候遊戲暫停）'],
+ ['互動','F','藍色「互動」鈕','開寶箱、讀石碑、拉拉桿、傳送、商店'],
+ ['坐下','G','左下「坐下」','全隊每 3 秒回復 18% HP 和 1 點能量（戰鬥中不能坐）'],
+ ['道具 1／2／3','Z、X、C','下方三個道具格'],
+ ['物品包','B','左下「🎒 物品包」','消耗品、裝備、任務道具分頁查看'],
+ ['鎖定目標','滑鼠點敵人','點敵人','牠頭上出現紅色倒三角，再點一次解除。知識戰中，電腦隊友只跟打作答者鎖定的目標。'],
+ ['拉近拉遠','滑鼠滾輪、觸控板兩指滑動','兩指捏合'],
+ ['大地圖','M','點右上小地圖'],
+ ['暫停','Esc','右上 ⏸'],
+ ['卡住了','左下 🆘「脫困」','左下 🆘「脫困」','馬上回到空地'],
+];
+function helpDev(){try{if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&!matchMedia('(pointer:fine)').matches)return 'tc'}catch(e){}return 'pc'}
+function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。'}</p><table class="rw hlpRw">
+${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:r[1]}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
+<tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
+<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每次全滅都會來)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
 <p>目標：找到<b>知識石碑</b>答對題目拿<b>竹葉鑰匙</b>，打開<b>BOSS 門</b>打倒九尾空貓怪。地上變紅的地方快離開！</p><div class="row"><button class="mb" id="mTut">🎮 操作教學</button><button class="mb pri" id="mOk">好</button></div>`,true);$('mTut').onclick=()=>tutorial(()=>help(back));$('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
 /* ★ 12-19 操作說明三個分頁：冒險小教室／操作表／搖桿 */
-function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','⌨️ 鍵盤與手機','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
-function helpTabsOn(back){document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=()=>{const j=+b.dataset.ht;if(j===0)guide(back,0);else if(j===1)help(back);else padHelp(back)})}
+function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
+function helpTabsOn(back){document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=()=>{const j=+b.dataset.ht;if(j===0)guide(back,0);else if(j===1)help(back,'pc');else if(j===2)help(back,'tc');else padHelp(back)})}
+function psG(t){return String(t).replace(/[□✕○△]/g,c=>`<i class="psG" style="color:${{'□':'#d65aa8','✕':'#3f7fd6','○':'#e0413a','△':'#1f9e7a'}[c]}">${c}</i>`)}
 function padHelp(back){const k=GPD.kind||'ps',ps=k!=='sw'&&k!=='xb'||k==='ps',cur=k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation';
  const R=[['移動／奔跑','左類比（推到底＝跑）','左類比（推到底＝跑）'],['普攻（按住 2 秒蓄力重擊）','□','Y'],['翻滾閃避','✕','B'],['互動（寶箱、石碑、採集、商店）','○','A'],['跳','△','X'],['技能一','L1','L'],['技能二','R1','R'],['極限爆發','R2','ZR'],['防禦（按住）','L2','ZL'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓'],['換下一位隊友','按下左類比（L3）','按下左類比'],['大地圖','按下右類比（R3）','按下右類比'],['物品包','SHARE／建立','－'],['暫停選單','OPTIONS','＋']];
- showModal(`<h2>操作說明</h2>${helpTabs(2)}<p style="margin:.3em 0">支援 <b>PS4、PS5、Switch Pro 手把</b>（Xbox 手把也可以，按鍵位置相同）。用藍牙或 USB 接上電腦／平板後<b>按任一鍵</b>就會啟用${GPD.on?'，目前偵測到：<b>'+cur+'</b>':''}。</p>
-<table class="padT"><tr><th>動作</th><th>PS4／PS5</th><th>Switch</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td><b>${r[2]}</b></td></tr>`).join('')}
+ showModal(`<h2>操作說明</h2>${helpTabs(3)}<p style="margin:.3em 0">支援 <b>PS4、PS5、Switch Pro 手把</b>（Xbox 手把也可以，按鍵位置相同）。用藍牙或 USB 接上電腦／平板後<b>按任一鍵</b>就會啟用${GPD.on?'，目前偵測到：<b>'+cur+'</b>':''}。</p>
+<table class="padT"><tr><th>動作</th><th>PS4／PS5</th><th>Switch</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td><b>${psG(r[1])}</b></td><td><b>${r[2]}</b></td></tr>`).join('')}
 <tr><td>視窗、選單</td><td colspan="2">十字鍵或左類比選按鈕／翻頁，<b>○（Switch：A）確定</b>，<b>✕（Switch：B）返回</b>，<b>L1／R1（Switch：L／R）切換說明分頁</b></td></tr></table>
 <p style="font-size:.85em;opacity:.8">攻擊會自動對準最近的敵人。按鍵配置參考《奇幻生活 i》：攻擊在左、閃避在下、互動在右、技能在肩鍵。</p><div class="row"><button class="mb pri" id="mOk">好</button></div>`,true);
  $('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
