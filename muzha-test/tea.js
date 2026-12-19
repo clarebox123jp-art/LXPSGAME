@@ -1336,7 +1336,7 @@ function forgeGems(){
  if(!G||!gear||A.resting||A.sv()||NET)return A.toast('請在單人探索結束後回茶館整備')
  const items=[...W().g,...W().t].filter(q=>G.gemCap(q)&&q.on)
  const keys=[...new Set([A.leader,...A.team,...G.HKEYS.filter(k=>G.canUse(k)&&items.some(q=>q.on===G.name(k)))])].filter(k=>G.HD[k])
- modal('<h2>💎 工作台 · 技能寶石</h2><p>選擇英雄，再點防具或至寶的空槽。其他英雄可先在個人倉庫穿戴裝備。</p><div class="teaScr">'+keys.map(k=>'<button class="mb" data-jewel="'+k+'">'+A.esc(G.HD[k].n)+' · '+items.filter(q=>q.on===G.name(k)).reduce((n,q)=>n+G.gemCap(q),0)+' 槽</button>').join('')+'</div><div class="row"><button class="mb" id="fgLearn">小天使教學</button><button class="mb" id="fgBack">回工作台</button></div>')
+ modal('<h2>💎 工作台 · 技能寶石</h2><p>選擇英雄，再點防具或至寶的空槽。其他英雄可先在個人倉庫穿戴裝備。</p>'+((W().t||[]).length?'':'<p style="background:#fff3d6;border:2px solid #f0c24a;border-radius:10px;padding:6px 10px;margin:6px 0">🔒 <b>英雄技能寶石要鑲在至寶上才能用。</b>第一次打倒任何一隻 BOSS 必得一件至寶（台灣首領給牠的專屬至寶），拿到後就解鎖了！</p>')+'<div class="teaScr">'+keys.map(k=>'<button class="mb" data-jewel="'+k+'">'+A.esc(G.HD[k].n)+' · '+items.filter(q=>q.on===G.name(k)).reduce((n,q)=>n+G.gemCap(q),0)+' 槽</button>').join('')+'</div><div class="row"><button class="mb" id="fgLearn">小天使教學</button><button class="mb" id="fgBack">回工作台</button></div>')
  $('fgBack').onclick=fgList
  $('fgLearn').onclick=()=>{A.closeModal();gemLesson(0)}
  $('mbox').querySelectorAll('[data-jewel]').forEach(b=>b.onclick=()=>{A.closeModal();gear.open(b.dataset.jewel,forgeGems,true)})
