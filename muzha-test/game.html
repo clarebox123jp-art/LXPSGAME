@@ -11,7 +11,7 @@
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218ba"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ba';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bb';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -2575,7 +2575,7 @@ function folAI(h,rk,dt,Ld){shoveMove(h,dt);if(h.st.bloomCharm){S0.moving=0;S0.gu
  if(l>1&&S0.atkT<.12){mx/=l;my/=l;let sp=walkRate(h)*(mobileChant(h)?.5:1);if(run)sp*=RUN_FACTOR;if(h.st.haste||h.st.start)sp*=1.5;if(h.st.slow)sp*=.5;if(h.st.weak)sp*=.7;   /* ★ 12-13 緊急救援後的虛弱：速度 -30% */
   const ox=S0.x,oy=S0.y;tryMove(mx*sp*dt,my*sp*dt);const mv=Math.hypot(S0.x-ox,S0.y-oy);
   if(mv<sp*dt*.2){h.stuckT=(h.stuckT||0)+dt;if(h.stuckT>(B?2.5:1)){h.stuckT=0;folWarp(Ld)}}else h.stuckT=0;
-  if(Math.abs(mx)>.3)S0.face=mx>0?1:-1;if(h.k==="sword"&&(mx||my))swordWalkRows.set(h,swordWalkRow(mx,my));S0.dir=Math.abs(mx)>Math.abs(my)?(mx>0?1:3):(my>0?2:0);S0.moving=mv>0?(run?2:1):0;h.stride=((h.stride||0)+mv/(run?21:19))%4}
+  if(Math.abs(mx)>.3)S0.face=mx>0?1:-1;if(h.k==="sword"&&(mx||my))swordWalkRows.set(h,swordWalkRow(mx,my));S0.dir=Math.abs(mx)>Math.abs(my)?(mx>0?1:3):(my>0?2:0);S0.moving=mv>0?(run?2:1):0;h.stride=((h.stride||0)+mv/(run?MZ_STRIDE_R:MZ_STRIDE_W))%4}
  else S0.moving=0;
  {let px=0,py=0;S0.team.forEach((t,j)=>{if(j===S0.ai||!t.alive||t.port||!t.ps)return;const dx=S0.x-t.ps.x,dy=S0.y-t.ps.y,dd=Math.hypot(dx,dy);if(dd<38){const f=(38-dd)/38;if(dd<.5){px+=Math.cos(S0.ai*2.1);py+=Math.sin(S0.ai*2.1)}else{px+=dx/dd*f;py+=dy/dd*f}}});if(px||py)tryMove(px*110*dt,py*110*dt)}   /* 隊員之間互相讓開，不疊在一起 */
  if(Ld.mx!==undefined&&!S0.bt?.kb){const dx=S0.x-Ld.x,dy=S0.y-Ld.y,dd=Math.hypot(dx,dy),ah=dx*Ld.mx+dy*Ld.my;if(dd<58&&ah>-8&&Math.abs(S0.gh-(Ld.gh||0))<=1){let lat=-dx*Ld.my+dy*Ld.mx,sg=lat>=0?1:-1;if(Math.abs(lat)<4)sg=S0.ai%2?1:-1;const sp=Math.min(9,300*dt*(1.15-dd/58*.6)),x0=S0.x,y0=S0.y;tryMove(-Ld.my*sg*sp,Ld.mx*sg*sp);if(Math.hypot(S0.x-x0,S0.y-y0)<sp*.3){S0.x=x0;S0.y=y0;tryMove(Ld.my*sg*sp,-Ld.mx*sg*sp);if(Math.hypot(S0.x-x0,S0.y-y0)<sp*.3)tryMove(Ld.mx*sp,Ld.my*sp)}}}   /* ★ T1218au 老師 12-19「玩家路上被隊友擋住，隊友要自動往旁邊讓開」：擋在玩家前進方向的隊友往側邊閃(一邊被牆擋就換另一邊，兩邊都不行就往前走)；小怪照樣會擋 */
@@ -3253,6 +3253,11 @@ const SPD_MAX=.3,SK_REC=.3,BU_REC=.5,CD_FLOOR=.3,CD_MIN=2,REC_MIN=.1;
 function spdB(h){return SPD_MAX*spdVal(h)/100}
 const RUN_FACTOR=1.48
 function walkRate(h){return 146*(1+spdB(h))*(h.k==='striker'?1.15:1)}
+/* ★ 12-19 老師「要如何讓人物走路不會有飄移感」：
+   1) 腳步照實際走的距離換格(原本已是)，但一格要走 19／21 點、角色才 39 點高 ⇒ 身體跑太遠腳才換一步，像在滑。改成走路 13、跑步 15 點換一格。
+   2) 走路時身體每踩一步微微上下(passing 那兩格最高)，腳下影子跟著縮放；停下時起伏 0.12 秒慢慢收回，不會一下子卡住。
+   3) 怪物走路原本固定每秒 8 格，改成照實際移動距離換格(依怪物身高)，走多快腳就踩多快。 */
+const MZ_STRIDE_W=13,MZ_STRIDE_R=15;
 function walkGain(age,dt){
  const u=Math.min(.11-age,dt)
  return .35*dt+.65*(u*(age+u*.5)/.11+dt-u)
@@ -9631,7 +9636,7 @@ function update(dt){if(waitRoll())return;if(S0.angP){S0.angP=0;angelDo();return}
    }
    const walked=Math.hypot(S0.x-_ox,S0.y-_oy)
    if(walked&&h.k==='sword')swordWalkRows.set(h,swordWalkRow(S0.x-_ox,S0.y-_oy))
-   if(!(S0.air>0))h.stride=((h.stride||0)+walked/(run&&!S0.guard&&!S0.chg?21:19))%4
+   if(!(S0.air>0))h.stride=((h.stride||0)+walked/(run&&!S0.guard&&!S0.chg?MZ_STRIDE_R:MZ_STRIDE_W))%4
    S0.moving=walked>0?(run&&!S0.guard&&!S0.chg?2:1):0
    ledgeTry(ix,iy,_ox,_oy)}if(Math.abs(ix)>.3)S0.face=ix>0?1:-1;S0.dir=Math.abs(ix)>Math.abs(iy)?(ix>0?1:3):(iy>0?2:0)}else{S0.moving=0;S0.walkStart=0}
  shoveGuard(h,dt);shoveMove(h,dt);
@@ -11084,7 +11089,7 @@ function monsterPixels(im,f=-1,nw=96,nh=nw){
 function mspDraw(im,f,dh){const s=dh/112,n=mzPxN(128*s,im.naturalWidth/4);ctx.drawImage(monsterPixels(im,f,n),-64*s,-124*s,128*s,128*s)}
 function mspFrame(e0,e){const M=Object.assign({},MSPF_D,MSPF[e.ty]||{});
  if(e0.state!==e0._ls){e0._ls=e0.state;if(e0.state==='rec')e0._recT=time}
- const px=e0._px===undefined?e0.x:e0._px,py=e0._py===undefined?e0.y:e0._py;e0._mv=Math.hypot(e0.x-px,e0.y-py)>.15?.12:Math.max(0,(e0._mv||0)-1/60);e0._px=e0.x;e0._py=e0.y;
+ const px=e0._px===undefined?e0.x:e0._px,py=e0._py===undefined?e0.y:e0._py;const _md=Math.hypot(e0.x-px,e0.y-py);e0._mv=_md>.15?.12:Math.max(0,(e0._mv||0)-1/60);if(_md<40)e0._st=((e0._st||0)+_md/Math.max(5,((e.d&&e.d.h)||40)*(e.scl||1)*.3))%1e4;e0._px=e0.x;e0._py=e0.y;
  if(e.st.sleep||e.state==='nap')return M.down[M.down.length-1];
  if(e.down>0)return M.down[2];
  const tS=time*(e.st.slow?.5:1);   /* ★ 老師 12-12 緩速：動作也慢一半 */
@@ -11092,7 +11097,7 @@ function mspFrame(e0,e){const M=Object.assign({},MSPF_D,MSPF[e.ty]||{});
  if(e.hurt>0)return M.hit[e.hurt>.09?0:1];
  if(e.state==='wind')return M.atk[0];
  if(e.state==='rec'){const i=Math.min(M.atk.length-1,1+Math.floor((time-(e0._recT||time))/(e.st.slow?.2:.1)));return M.atk[i]}
- if(e0._mv>0)return M.walk[Math.floor(tS*8+e.bob)%M.walk.length];
+ if(e0._mv>0)return M.walk[Math.floor(window._mzOldWalk?tS*8+e.bob:(e0._st||0)+e.bob*4)%M.walk.length];
  return M.walk[0]}
 function drawMDie(f){const bm=bmOf(f.ty);if(bm){const p=f.t/f.life,i=Math.min(5,Math.floor(f.t/.12));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);bmDraw(bm,f.ty,[11,i],f.dh/1.12);ctx.restore();return}const im=mspOf(f.ty);if(!im)return;const M=Object.assign({},MSPF_D,MSPF[f.ty]||{});const p=f.t/f.life;
  const i=Math.min(M.down.length-1,Math.floor(f.t/.16));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);mspDraw(im,M.down[i],f.dh);ctx.restore()}
@@ -11208,10 +11213,22 @@ function floatHeight(z,fly,i){
 }
 function playerLift(k){
  let lift=floatHeight(S0.z,S0.fly,S0.ai)
+ try{lift+=walkBob()}catch(e){}
  if(k==='mona'||k==='locklord'||k==='solfall')lift+=(k==='solfall'?17:8)+Math.sin(time*3)*3
  if(k==='hexdoll'&&S0.moving)lift+=Math.abs(Math.sin(time*10))*9
  if(k==='voidgod'&&S0.moving===2)lift-=4
  return lift
+}
+function walkBob(){
+ if(window._mzOldWalk)return 0
+ const h=hero(),gnd=!(S0.air>0)&&!(S0.z>0)&&!(S0.fly>0)&&!(S0.roll>0)&&!S0.sit&&!S0.guard
+ const on=gnd&&S0.moving&&!(h.atkA>0)&&!(h.skA>0)&&!S0.chant?1:0
+ const dt=Math.max(0,Math.min(.1,time-(h._bobT??time)));h._bobT=time
+ h._bobE=on?Math.min(1,(h._bobE||0)+dt/.08):Math.max(0,(h._bobE||0)-dt/.12)
+ if(on)h._bobA=S0.moving===2?2.2:1.5
+ if(!(h._bobE>0))return 0
+ const s=h.stride||0,u=Math.sin(s*Math.PI/2)
+ return u*u*(h._bobA||1.5)*h._bobE*hScale(h.k)
 }
 // 媽祖、奧汀只有側跑四格方向一致。正背面維持跑步節奏，搭配同英雄走路圖。
 function heroRunSheet(k,row){return row!==2&&(k==='mazu'||k==='odin')?'walk':'run'}
