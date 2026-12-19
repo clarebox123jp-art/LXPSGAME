@@ -258,7 +258,7 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #mini{width:124px;height:124px;border-radius:50%;background:rgba(10,30,20,.6);border:3px solid #ffcc44;box-shadow:0 2px 8px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.35);cursor:pointer;display:block;margin-left:auto}
 #inv{font-size:13px;margin-top:4px;text-shadow:0 1px 2px #000}
 #pauseB{position:fixed;z-index:6;right:196px;top:10px;width:44px;height:44px;border-radius:10px;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px}
-#boss{left:50%;top:8px;transform:translateX(-50%);width:min(420px,40vw);display:none;text-align:center}
+#boss{pointer-events:auto;cursor:pointer;left:50%;top:8px;transform:translateX(-50%);width:min(420px,40vw);display:none;text-align:center}
 #boss .nm{font-weight:700;color:#ffd0d0;text-shadow:0 1px 3px #000}
 #boss .nm::before{content:'BOSS';font-size:12px;background:#c3302a;color:#fff;border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
 #boss .bar{height:15px;border:2px solid #ffcc44}
@@ -304,7 +304,7 @@ body:not(.touch) .btn{display:none!important}/* ★ 12-08 老師：右下角好�
 body.touch #qb{left:38%;gap:6px}body.touch #qb .qs{width:50px;height:50px;font-size:24px}body.touch #qb .qs::after{display:none}
 .ici{height:1.3em;width:auto;vertical-align:-.3em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}.npc .say img.ici{height:1.3em;filter:none}.ici.big2{height:1.9em;vertical-align:middle}#qb .qs .qbi{height:38px;max-width:44px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}#qdrag .qbi{height:46px}body.touch #qb .qs .qbi{height:32px}
 #qdrag{position:fixed;z-index:40;font-size:34px;pointer-events:none;display:none;transform:translate(-50%,-50%)}
-#modal{position:fixed;inset:0;z-index:20;background:rgba(5,15,10,.78);display:none;align-items:center;justify-content:center;padding:12px;touch-action:auto}
+body.bgOpen #kbq{visibility:hidden}#modal{position:fixed;inset:0;z-index:20;background:rgba(5,15,10,.78);display:none;align-items:center;justify-content:center;padding:12px;touch-action:auto}
 #modal .box{background:#f7fbf4;color:#16261b;border-radius:16px;padding:18px;width:min(560px,96vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #modal h2{margin:0 0 8px;font-size:22px}#modal p{margin:6px 0}
 .ch{display:grid;gap:8px;margin-top:10px}
@@ -8265,12 +8265,22 @@ const BOSS_GUIDE={
 function bossGuide(k){const g=BOSS_GUIDE[k];if(g)return g;const d=MD[k]||{};const mech=(d.sk||[]).map(s=>'⚔️ 招式「'+s.n+'」');const tip=(BOSS_TIP[k]||[]).slice();if(d.hint)tip.unshift(d.hint);if(!tip.length)tip.push('地上出現紅圈就快離開。','先把血補滿、能量存好再打。');return {mech,tip}}
 function bossDexGet(){try{const v=JSON.parse(localStorage.getItem('mzrg_bossDex')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
 function bossDexAdd(k){const v=bossDexGet();if(v[k])return false;v[k]=Date.now();try{localStorage.setItem('mzrg_bossDex',JSON.stringify(v))}catch(e){}return true}
-function bossGuideHtml(k){const g=bossGuide(k);return (g.mech.length?'<b class="bgH">特殊機制</b><ul class="owlTip">'+g.mech.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<b class="bgH">攻略要點</b><ul class="owlTip">'+g.tip.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+/* ★ 12-20 老師「小天使介紹攻略打法和核心機制處理、用什麼屬性剋」：照迷宮的元素相剋(剋 ×1.3、被剋 ×0.75)算出要帶什麼屬性 */
+function bossElHtml(k){const d=MD[k]||{},t=elNorm(d.el||GEM_MOB[k]);if(!t||!ELN[t])return '<b class="bgH">屬性</b><ul class="owlTip"><li>牠沒有屬性，什麼屬性打都一樣。</li></ul>';
+ const good=Object.keys(GEM_BEATS).filter(a=>GEM_BEATS[a]===t),bad=GEM_BEATS[t]&&!good.includes(GEM_BEATS[t])?[GEM_BEATS[t]]:[],nm=a=>ELN[a]+'屬性';
+ let team='';try{const ks=(S0&&S0.team?S0.team.map(h=>h.k):teamK)||[];const hit=ks.filter(x=>HD[x]&&good.includes(elNorm(HD[x].el||CHANT_EL[x])));if(hit.length)team='隊上的 '+hit.map(x=>HD[x].n).join('、')+' 剛好剋牠！';else if(good.length)team='隊上沒有剋牠的英雄，可以回茶館換人，或鑲嵌'+good.map(nm).join('、')+'寶石。'}catch(e){}
+ return '<b class="bgH">屬性：'+nm(t)+'</b><ul class="owlTip">'+(good.length?'<li>用 <b>'+good.map(nm).join('、')+'</b> 打牠，傷害 ×1.3。'+team+'</li>':'')+(bad.length?'<li>別用 '+bad.map(nm).join('、')+'，會被牠剋（傷害 ×0.75）。</li>':'')+'</ul>'}
+function bossGuideHtml(k){const g=bossGuide(k);return bossElHtml(k)+(g.mech.length?'<b class="bgH">特殊機制</b><ul class="owlTip">'+g.mech.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<b class="bgH">攻略要點</b><ul class="owlTip">'+g.tip.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
 function bossFirstMeet(e){if(!e||!S0||S0.tut||TUTL||e.secretX||!MD[e.ty]||!bossDexAdd(e.ty))return;
- if(S0.mp){toast('小天使：第一次遇到'+e.d.n+'！情報記在「👑 BOSS 圖鑑」了，下一局前可以複習。',3600);return}   /* 連線時不能暫停大家，只提醒 */
- advSfx('sfx-goddess',.6);
- showModal('<h2><img class="angIc" src="../muzha-test/img/angel_wow_m.webp" alt="">小天使的 BOSS 情報</h2><div class="angB"><div class="angI"><img src="../muzha-test/img/angel_wow_m.webp" alt="小天使"></div><div class="say">哼，第一次見到<b>'+esc(e.d.n)+'</b>吧？我、我才不是擔心你們，只是先告訴你們重點而已！'+bossGuideHtml(e.ty)+'<small>這些情報已經記在「👑 BOSS 圖鑑」，隨時可以複習。</small></div></div><div class="row"><button class="mb pri" id="bgGo">知道了，開打！</button></div>',false);
- $('bgGo').onclick=()=>closeModal()}
+ advSfx('sfx-goddess',.6);bossGuideShow(e,1)}
+/* ★ 12-20 老師「每隻 BOSS 首次登場時暫停一下，小天使介紹攻略打法、核心機制、用什麼屬性剋；說明可以跳過。之後也可以隨時在 BOSS 戰時點 BOSS 血條開啟攻略視窗」
+   連線時也會跳出來(隊長那台暫停＝BOSS 停住)；之後點血條打開時，連線模式不暫停(不要卡住隊友) */
+function bossGuideShow(e,first){if(!e||!MD[e.ty])return;const mpRun=S0.mp&&!first;
+ showModal('<h2><img class="angIc" src="../muzha-test/img/angel_wow_m.webp" alt="">小天使的 BOSS 攻略</h2><div class="angB"><div class="angI"><img src="../muzha-test/img/angel_wow_m.webp" alt="小天使"></div><div class="say">'+(first?'哼，第一次見到<b>'+esc(e.d.n)+'</b>吧？我、我才不是擔心你們，只是先告訴你們重點而已！':'又要我講一次<b>'+esc(e.d.n)+'</b>的打法？真拿你們沒辦法…')+bossGuideHtml(e.ty)+'<small>'+(first?'戰鬥中隨時點上面的 BOSS 血條，可以再打開這個攻略。':'這份攻略也記在「👑 BOSS 圖鑑」。')+(mpRun?'（連線中，戰鬥不會暫停喔！）':'')+'</small></div></div><div class="row">'+(first?'<button class="mb" id="bgSk">跳過</button>':'')+'<button class="mb pri" id="bgGo">'+(first?'知道了，開打！':'回到戰鬥')+'</button></div>',true);
+ if(mpRun){paused=false;last=performance.now()}
+ if(!mpRun){document.body.classList.add('bgOpen');const iv=setInterval(()=>{if($('modal').style.display!=='flex'){document.body.classList.remove('bgOpen');clearInterval(iv)}},200)}   /* 攻略開著時先藏起知識戰題目框(z 30 會蓋住攻略) */
+ $('bgGo').onclick=()=>closeModal();const sk=$('bgSk');if(sk)sk.onclick=()=>closeModal()}
+document.getElementById('boss')?.addEventListener('click',ev=>{ev.stopPropagation();const b=S0&&S0.boss;if(!b||b.hp<=0||document.getElementById('modal').style.display==='flex')return;bossGuideShow(b,0)});   /* 點 BOSS 血條打開攻略 */
 function bossDexKeys(){const ks=['cat','tree','xing'];for(const k in MD)if(MD[k]&&MD[k].boss&&!ks.includes(k))ks.push(k);return ks}
 function bossDexOpen(back){const seen=bossDexGet(),ks=bossDexKeys(),met=ks.filter(k=>seen[k]);
  const card=k=>{const d=MD[k],im=d.art||('img/m_'+k+'.webp');return '<details class="bdx"><summary><img class="bdxI" src="'+im+'" alt="" onerror="this.style.visibility=\'hidden\'"><b>'+esc(d.n)+'</b></summary>'+bossGuideHtml(k)+'</details>'};
@@ -9164,7 +9174,7 @@ function endBattle(kind,retreat=false){BUQ=[];if(twPanel)twPanel.hidden=true;con
  B.ens.forEach(e=>{if(e.aiC)try{aiChestDrop(e)}catch(_){}e.aiGo=null;if(e.hp>0){e.calm=time+6;e.state='idle';e.awake=0}});
  S0.oocT=time+3;if(kind==='win'){S0.btCd=time+1;{const up=S0.team.filter(t=>!t.alive&&!t.port);up.forEach(t=>{reviveHero(t);t.hp=Math.max(1,Math.round(t.mh*.3));t.st={}});if(up.length)toast('🌿 '+up.map(t=>t.d.n).join('、')+' 重新站起來了！',1800)}   /* ★ 12-08 打贏一場，倒下的隊友用 30% 血站起來 */if(!B.boss){try{begApply(B);kbReward(B)}catch(e){}if(!S0.tut)btGainShow(B)}return}
  S0.btCd=time+3;S0.iv=Math.max(S0.iv,1);
- if(B.boss){const b=L.boss;{const bb=S0.boss;if(bb&&bb.hp>0)b.hpKeep=Math.min(bb.mh,bb.hp+bb.mh*.2)}S0.boss=null;S0.ens=S0.ens.filter(e=>!e.boss);S0.doorsClosed=0;b.doors.forEach(([x,y])=>setT(x,y,G));$('boss').style.display='none';
+ if(B.boss){const b=L.boss;{const bb=S0.boss;if(bb&&bb.hp>0){b.hpKeep=Math.min(1,bb.hp/bb.mh+.2);S0.bossKeep=b.hpKeep;toast('🏃 逃出 BOSS 房！'+bb.d.n+'回復了 20% 血（剩 '+Math.round(b.hpKeep*100)+'%）。可以回茶館換角色、買補品，整備好再回來挑戰！',4200)}}   /* ★ 12-20 老師：逃出去可以回茶館整備再回來。改存「血量比例」(換隊伍後 BOSS 等級可能不同)，並存進 S0 讓回茶館存檔後還記得 */S0.boss=null;S0.ens=S0.ens.filter(e=>!e.boss);S0.doorsClosed=0;b.doors.forEach(([x,y])=>setT(x,y,G));$('boss').style.display='none';
   const cx=(b.rx*CW+CW/2)*T,cy=(b.ry*CH+CH/2)*T;let best=null,bd=1e9;b.doors.forEach(([x,y])=>{const dx=(x+.5)*T,dy=(y+.5)*T,dd=dist(dx,dy,S0.x,S0.y);if(dd<bd){bd=dd;best=[dx,dy]}});
   if(best){let ux=best[0]-cx,uy=best[1]-cy;if(Math.abs(ux)>Math.abs(uy)){ux=Math.sign(ux);uy=0}else{uy=Math.sign(uy);ux=0}S0.x=best[0]+ux*T*2;S0.y=best[1]+uy*T*2+6}
   S0.gh=hAt(S0.x,S0.y-4);S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};if(retreat)escapeRegroup();toast('逃出 BOSS 房了！'+BN()+'回復了一點體力（20%）…',2400);return}
@@ -9345,7 +9355,7 @@ function mpBossWait(){if(S0.mp!==1)return false;let nr=[];try{nr=window.__mzMP?.
  const msg='⏳ 還不能開戰：'+nr.join('、')+' 還沒準備好';toast(msg,2600);try{netMsg(['o',msg,2600])}catch(e){}S0.bossAskT=time+3;S0.bossOk=0;const p=S0.preBoss;if(p){S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh}}return true}
 function bossAsk(){showModal(`<div class="mhero" style="height:110px"><img class="m" src="${MD[BK()].art||'img/m_'+BK()+'.webp'}" alt="" style="filter:brightness(.25) drop-shadow(0 0 12px #f44)" onerror="this.remove()"></div><h2>⚠ 前方感受到強大的不友善氣息</h2><p class="cheer">要繼續前進嗎？（進去就要和 BOSS 戰鬥，記得先補血、整理裝備！）</p><div class="ch"><button id="bkY">⚔ 繼續前進</button><button id="bkN">↩ 先不要，回到門外</button></div>`,false);
  $('bkY').onclick=()=>{S0.bossOk=1;closeModal()};$('bkN').onclick=()=>{const p=S0.preBoss;if(p){S0.x=p.x;S0.y=p.y;S0.gh=p.gh||0;S0.lastSafe={x:p.x,y:p.y,gh:S0.gh}}S0.bossAskT=time+4;closeModal();toast('準備好了再進來吧！',1600)}}
-function enterBoss(){const b=L.boss;S0.doorsClosed=1;if(S0.mp===1)try{S0.team.forEach((t,i)=>{if(i===S0.ai||!t.ps||!t.alive)return;t.ps.x=S0.x+(i%2?-40:40);t.ps.y=S0.y+(i>1?40:-20);t.ps.gh=S0.gh});window.__mzMP?.regroup?.()}catch(e){}b.doors.forEach(([x,y])=>setT(x,y,W));const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+4)*T+T/2;const e=spawnEnemy(S0.tut?'cat':BK(),cx,cy,0,b.i);e.awake=1;S0.boss=e;bossFit(e);if(!S0.tut){e.mh=e.hp=Math.round(e.mh*ringK())}   /* ★ 12-20 老師「BOSS 血量依照星級去乘」：1 星 ×1、2 星 ×2、3 星 ×3(取代原本固定 ×3 與星級 +25%) */   /* ★ T1218ad 老師 12-18：所有 BOSS 血量 ×3(教學關除外) */S0.sched.push({t:.6,f:()=>mobSay(e,'in',1,1)});if(b.hpKeep&&!S0.tut)e.hp=Math.max(1,Math.min(e.mh,Math.round(b.hpKeep)));   /* ★ 12-08 逃跑再進來：BOSS 只回 20%，不會全滿 */if(S0.tut){e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6}
+function enterBoss(){const b=L.boss;S0.doorsClosed=1;if(S0.mp===1)try{S0.team.forEach((t,i)=>{if(i===S0.ai||!t.ps||!t.alive)return;t.ps.x=S0.x+(i%2?-40:40);t.ps.y=S0.y+(i>1?40:-20);t.ps.gh=S0.gh});window.__mzMP?.regroup?.()}catch(e){}b.doors.forEach(([x,y])=>setT(x,y,W));const cx=(b.rx*CW+6)*T+T/2,cy=(b.ry*CH+4)*T+T/2;const e=spawnEnemy(S0.tut?'cat':BK(),cx,cy,0,b.i);e.awake=1;S0.boss=e;bossFit(e);if(!S0.tut){e.mh=e.hp=Math.round(e.mh*ringK())}   /* ★ 12-20 老師「BOSS 血量依照星級去乘」：1 星 ×1、2 星 ×2、3 星 ×3(取代原本固定 ×3 與星級 +25%) */   /* ★ T1218ad 老師 12-18：所有 BOSS 血量 ×3(教學關除外) */S0.sched.push({t:.6,f:()=>mobSay(e,'in',1,1)});{const kp=b.hpKeep||S0.bossKeep;if(kp&&!S0.tut)e.hp=Math.max(1,Math.min(e.mh,Math.round(e.mh*Math.min(1,kp))))}   /* ★ 12-08 逃跑再進來：BOSS 只回 20%，不會全滿 */if(S0.tut){e.mh=e.hp=Math.round(e.mh*.5);e.atk*=.6}
  if(S0.bt&&!S0.bt.boss)endBattle('esc');   /* ★ 12-13 連線測試抓到：一般戰鬥還沒結束就走進王房，下一行會被「已經在戰鬥中」擋掉，BOSS 站著不開戰 ⇒ 先結束上一場(算脫離) */
  startBattle(e,1);bossIntro(e)}
 function bossDefeated(e){if(S0.bossDone)return;S0.bossDone=1;treBossRoll();if(S0.team.every(t=>t.alive))S0.perfectB=1;{const g=gearDrop('boss');if(g)setTimeout(()=>toast('🎁 '+e.d.n+'掉落裝備：'+g.rn+'・'+g.n+'（按 P 穿上）',3200),1800)}$('boss').style.display='none';try{const q=$('kbq');if(q)q.style.display='none';if(S0.bt&&S0.bt.kb)S0.bt.kb.done=1}catch(_){}L.boss.doors.forEach(([x,y])=>setT(x,y,G));{const kc=S0.tut?60:bossKc(e.lv,TREE);S0.F.kc+=kc;if(!S0.tut)try{addTxt(e.x,e.y-90,'知識幣 +'+Math.round(kc*ringRw()),'#ffe27a',1)}catch(_){}}S0.F.book++;if(!S0.tut&&Math.random()<SEED_P.boss)gainSeed(e.d.n);S0.ens.forEach(x=>{if(x!==e)x.hp=0});if(e.ty==='tree')setTimeout(()=>toast('🌳 被纏住的老榕樹恢復健康了！',2600),600);
@@ -9368,7 +9378,7 @@ function eAI(e,dt){
  const sl=e.st.slow?.75:1,sm=(e.st.magic?.5:1)*(e.agi||1)*sl;e.cd=e.cd.map(c=>Math.max(0,c-dt*sm));e.atkCd=Math.max(0,e.atkCd-dt*(e.agi||1)*sl);   /* ★ 冰緩：出手也變慢 ×0.75 */
  if(e.boss&&S0.bt&&bNew(e))bEnTick(e,dt);
  if(e.boss&&S0.bt){if(BOSS_AID&&e.fightT>=15*((e.fitChk|0)+1)&&(e.fitChk|0)<12){e.fitChk=(e.fitChk|0)+1;const rt=Math.max(1,(e.mh-e.hp)/e.fightT/((e.fitD||1)*(1+.2*(e.tired||0)))),need=e.hp/rt,nf=Math.min(4,need/60);if(nf>(e.fitD||1)+.15){e.fitD=nf;toast('隊伍鼓起勇氣！對'+e.d.n+'的傷害 +'+Math.round((e.fitD-1)*100)+'%',2400);addTxt(e.x,e.y-e.d.h-60,'勇氣加成','#7fe0ff',1)}}if(!e.st.invinc&&!e.napping){e.fightT=(e.fightT||0)+dt;const tg=BOSS_AID?Math.min(5,Math.max(0,Math.floor((e.fightT-40)/10)+1)):0;if(tg>(e.tired||0)){e.tired=tg;addTxt(e.x,e.y-e.d.h-40,'累了！受到傷害 +'+tg*20+'%','#ffd54a',1);toast(e.d.n+'累了！受到的傷害 +'+tg*20+'%，攻擊變弱',2000)}}}
- if(e.napping){if(e.st.sleep){e.hp=Math.min(e.mh,e.hp+e.mh*(e.catNap2?.005:.006)*dt);return}   /* ★ 12-08 BOSS 睡覺回血 1.5%→0.6%/秒，勇氣加成最多 ×4、整場都會重算：弱隊也能在幾分鐘內打完 */endBossNap(e)}
+ if(e.napping){if(e.st.sleep){e.hp=Math.min(e.mh,e.hp+e.mh*(e.catNap2?.005:.006)*dt*(e.st.nobuff?.5:1));return}   /* ★ 12-08 BOSS 睡覺回血 1.5%→0.6%/秒，勇氣加成最多 ×4、整場都會重算：弱隊也能在幾分鐘內打完 */endBossNap(e)}
  if(e.down>0){e.down-=dt;if(e.down<=0){e.tough=100}return}
  if(CTRL.some(k=>k!=='confuse'&&e.st[k]))return;
  if(time<(e.kbW||0))return;const pd=dist(e.x,e.y,S0.x,S0.y);const pr=roomOf(S0.x,S0.y);
@@ -9585,7 +9595,10 @@ function evtDraw(k){
  if(EVT==='night'){const R=DRAW0*2.4*k,px=(S0.x-cam.x)*k,py=(S0.y-S0.gh*12-S0.z-DRAW*.5-cam.y)*k;const g=ctx.createRadialGradient(px,py,R*.55,px,py,R*1.25);g.addColorStop(0,'rgba(5,10,35,0)');g.addColorStop(1,'rgba(5,10,35,.86)');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height)}
  else if(!realm||realm.key==='jungle'||realm.key==='castle'){ctx.fillStyle='rgba(40,70,120,.13)';ctx.fillRect(0,0,cv.width,cv.height);ctx.strokeStyle='rgba(200,225,255,.45)';ctx.lineWidth=1.5;ctx.beginPath();const W=cv.width,H=cv.height;for(let i=0;i<90;i++){const sx=(i*137.5)%W,sp=(i*53)%H,y=(sp+time*900)%(H+60)-30,x=(sx-time*120+W*4)%W;ctx.moveTo(x,y);ctx.lineTo(x-6,y+18)}ctx.stroke()}
  ctx.restore()}
-function dmgHealE(e,v){e.hp=Math.min(e.mh,e.hp+v);addTxt(e.x,e.y-e.d.h,'+'+Math.round(v),'#7f7')}
+/* ★ 12-20 老師「檢查會補自己血的 BOSS 技能或機制是否有辦法解，避免回血回不完、越打血越多」：
+   BOSS 每補一次血，下一次的回血量 ×0.85(治療疲乏，最低剩 30%，整場不恢復)；身上有「有利失效」時回血再減半 */
+function bossHealMul(e){if(!e||!e.boss)return 1;return (e.hlK==null?1:e.hlK)*(e.st&&e.st.nobuff?.5:1)}
+function dmgHealE(e,v){if(e.boss){v*=bossHealMul(e);e.hlK=Math.max(.3,(e.hlK==null?1:e.hlK)*.85);if(e.st&&e.st.nobuff)addTxt(e.x,e.y-e.d.h-24,'有利失效：回血減半','#c9a0ff')}v=Math.round(v);if(v<=0)return;e.hp=Math.min(e.mh,e.hp+v);addTxt(e.x,e.y-e.d.h,'+'+v,'#7f7')}
 function sayE(e,i){if(e.boss&&i>0)mobSay(e,'big',1,1);addTxt(e.x,e.y-e.d.h-18-(e.kbT&&e.kbR?e.kbR.h+30:0),e.d.sk[i].n,'#ffb37a');e.castN=e.d.sk[i].n;e.castAt=time}
 /* 台灣 BOSS：沿用戰鬥時鐘與預警，暫停時不走秒。連線由隊長判定指令。 */
 /* ★ 12-20 審查：台灣王的指令挑戰原本只有隊長看得到、只看隊長的位置；隊友那台也顯示指令，隊友做到也算全隊成功 */
@@ -9659,7 +9672,7 @@ function twStrike(e,o,big){
   drain+=hp-h.hp
   if(st!=='drain'&&st!=='heal')addSt(h,st,big?1:.5,1)
  })
- if(st==='heal')dmgHealE(e,e.mh*(big?.035:.01))
+ if(st==='heal'&&drain)dmgHealE(e,e.mh*(big?.035:.01))   /* ★ 12-20 回血型台灣王要打中人才回血：躲開就不會回 */
  if(st==='drain'&&drain)dmgHealE(e,Math.min(e.mh*.03,drain*.6))
  fx({k:'ring',x:e.x,y:e.y-25,r:140,c:'#ff925c'})
 }
@@ -9677,8 +9690,8 @@ function twBurst(e){const N=6,gap=.85,pre=1,nm='極・'+e.d.sk[1].n,{shape,statu
   else{const p=bTeamPos(bRandTeam());if(!p)return;const a=Math.atan2(p.y-e.y,p.x-e.x);o=shape==='線'?{sh:'r',x:e.x,y:e.y,a,len:560,w:120}:shape==='扇'?{sh:'f',x:e.x,y:e.y,r:380,a,sp:.9}:shape==='環'?{sh:'c',x:p.x,y:p.y,r:130}:{sh:'c',x:p.x,y:p.y,r:120}}
   const dur=last?1.6:.8,t=twFxTag(tele({...o,dur,col:'r',ground:1,src:e}),e,last?1:0);
   S0.sched.push({t:dur*(assist?1.4:1),f:()=>{if(e.hp<=0||!S0.bt)return;if(last)shake=Math.max(shake,10);
-   hitAll(t,()=>{const h=hero();hurtHero(h,e.sp*(last?1.7:1.05),{src:e});if(status!=='drain'&&status!=='heal')addSt(h,status,last?1:.6,1)});
-   if(status==='heal'||status==='drain')dmgHealE(e,e.mh*(last?.03:.008));fx({k:'ring',x:t.x||e.x,y:(t.y||e.y)-20,r:last?220:110,c:'#ff6a3c'})}})}})}
+   let hitN=0;hitAll(t,()=>{const h=hero();hitN++;hurtHero(h,e.sp*(last?1.7:1.05),{src:e});if(status!=='drain'&&status!=='heal')addSt(h,status,last?1:.6,1)});
+   if(hitN&&(status==='heal'||status==='drain'))dmgHealE(e,e.mh*(last?.03:.008));fx({k:'ring',x:t.x||e.x,y:(t.y||e.y)-20,r:last?220:110,c:'#ff6a3c'})}})}})}
 function twAI(e,dt,d,slow){
  const arena={x:L.boss.rx*CW*T,y:L.boss.ry*CH*T,w:CW*T,h:CH*T}
  const {shape}=e.d.tw,a=Math.atan2(S0.y-e.y,S0.x-e.x)
@@ -13272,7 +13285,7 @@ function summary(){mzClearSave();mzResult('clear')}
 /* ★ 老師 12-12「隊伍滅掉就全隊退回 BOSS 房前，可以再調整裝備、找 NPC 重點屬性。打不贏就提早結束也沒關係。」
    只管 BOSS 戰(教學關照舊)：全員站起來回滿血、退到 BOSS 房門外、BOSS 也回滿血(不會越打越少)；可以整理後再進去，或按「提早結束」帶走目前拿到的東西。 */
 function bossWipe(){if(!S0||S0.tut||!S0.bt||!S0.bt.boss||window._mzWipeOff)return false;S0.wipeP=1;return true}
-function bossWipeDo(){const bn=BN();try{endBattle('esc')}catch(e){}try{L.boss.hpKeep=0}catch(e){}S0.wipeN=(S0.wipeN||0)+1;S0.chant=null;S0.chg=null;S0.guard=0;S0.roll=0;S0.air=0;S0.z=0;S0.fly=0;
+function bossWipeDo(){const bn=BN();try{endBattle('esc')}catch(e){}try{L.boss.hpKeep=0;S0.bossKeep=0}catch(e){}S0.wipeN=(S0.wipeN||0)+1;S0.chant=null;S0.chg=null;S0.guard=0;S0.roll=0;S0.air=0;S0.z=0;S0.fly=0;
  S0.team.forEach((t,i)=>{reviveHero(t);t._down=0;t.st={};t.hp=t.mh;t.en=Math.min(t.en,3);t.cd.s1=0;t.cd.s2=0;if(t.ps&&i!==S0.ai){t.ps.x=S0.x;t.ps.y=S0.y;t.ps.gh=S0.gh;t.ps.air=0;t.ps.z=0;t.ps.roll=0;t.ps.chant=null;t.ps.chg=null;t.ps.guard=0;t.ps.lastSafe={x:S0.x,y:S0.y,gh:S0.gh}}});
  S0.iv=Math.max(S0.iv,2);S0.proj.length=0;try{buildTeamHud()}catch(e){}try{mzSave(1)}catch(e){}
  try{window.__mzMP?.regroup?.()}catch(e){}showModal('<h2>大家都累倒了…</h2><p class="cheer">已經退回 BOSS 房門口，全員站起來、血量回滿了！<br>'+esc(bn)+'也回滿血了。</p><p style="font-size:15px">可以按 P 換裝備、找茶農阿伯買「幻境能力重置藥水」重新加點，準備好再進去挑戰。<br>真的打不贏，也可以提早結束，這次拿到的東西照樣帶走。</p><div class="row"><button class="mb pri" id="bwGo" data-mps="1">整理一下再挑戰</button><button class="mb" id="bwEnd">提早結束這次冒險</button></div>',false);
