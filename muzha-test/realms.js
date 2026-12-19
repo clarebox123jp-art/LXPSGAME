@@ -381,6 +381,19 @@ const atlas=new Image(),props=new Image()
  }
  // 沙漠棧橋用半透明接觸陰影、風化木紋與編繩護欄。材質只烘焙一次。
  const timbers=new Map()
+ // ★ T1218at Codex desert_v2 像素卡通橋(start/boards/post/end 四片)；新沙漠圖只在區域邊緣門口畫一段接橋，區內不再畫舊木棧道
+ const dzBP=[];let dzBPL=0
+ function dzBridgeParts(){if(!dzBPL){dzBPL=1;['start','boards','post','end'].forEach((n,i)=>{const im=new Image();im.onload=()=>{dzBP[i]=im};im.src='../muzha-test/img/desert_fx/'+n+'.webp?v=1219b'})}return dzBP[0]&&dzBP[1]&&dzBP[2]&&dzBP[3]?dzBP:null}
+ function dzBridge(c,T,[x,y,u,v],parts){
+  const length=Math.hypot(u-x,v-y)*T;if(!length)return
+  const total=length+T,cap=.38*T,h=T*1.4,piece=(n,a,w)=>c.drawImage(parts[n],a,-h/2,w,h)
+  c.save();c.translate((x+.5)*T,(y+.5)*T);c.rotate(Math.atan2(v-y,u-x));c.translate(-T*.5,0)
+  c.fillStyle='#29182770';c.fillRect(0,-T*.4,total,T*.94)
+  const span=total-2*cap,n=Math.max(1,Math.round(span/(T*1.35))),post=.43*T,boards=(span-post*(n-1))/n
+  let pos=cap;piece(0,-T*.035,cap+T*.035)
+  for(let i=0;i<n;i++){piece(1,pos-.55,boards+1.1);pos+=boards;if(i<n-1){piece(2,pos-.55,post+1.1);pos+=post}}
+  piece(3,pos,total-pos+T*.035);c.restore()
+ }
  function desertDeck(c,T,link){
   const [x,y,u,v]=link,len=Math.hypot(u-x,v-y)*T,key=T+':'+len.toFixed(2)
   let image=timbers.get(key)
@@ -454,7 +467,8 @@ const atlas=new Image(),props=new Image()
     for(const a of [0,.075,.925,1])grad.addColorStop(a,a===0||a===1?'#0b0a1aca':'#0b0a1a00')
     c.fillStyle=grad;c.fillRect(0,0,w,h)
    }
-   for(const link of m.links||[])(k==='desert'?desertDeck:deck)(c,T,link)
+   if(k==='desert'&&art){const bp=dzBridgeParts(),edge=([x,y,u,v])=>x===0||y===0||x===12||y===10||u===0||v===0||u===12||v===10;for(const link of m.links||[])if(edge(link))bp?dzBridge(c,T,link,bp):desertDeck(c,T,link)}
+   else for(const link of m.links||[])(k==='desert'?desertDeck:deck)(c,T,link)
    c.restore()
   }
  }

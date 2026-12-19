@@ -68,6 +68,13 @@ window.RealmWeatherFX=(()=>{
    c.globalAlpha=.09;c.fillStyle='#b0edff';c.fillRect(0,0,w,h);c.globalAlpha=1
   }
  }
+ /* ★ T1218at 老師「沙塵暴要做成黃沙煙霧波浪狀一陣一陣」：換 Codex desertFX 黃沙波浪(三道波錯開 0.65 秒、6 秒一輪含平息空檔)；保留原致盲漸層 */
+ let sandFog=null
+ function sandPlume(){
+  const cv=document.createElement('canvas');cv.width=384;cv.height=160;const c=cv.getContext('2d');let seed=719;const r=()=>((seed=seed*16807%2147483647)/2147483647)
+  for(let i=0;i<220;i++){const x=57+r()*270,y=86+Math.sin(x*.039)*14+(r()-.5)*45,R=10+39*r(),m=c.createRadialGradient(x,y,0,x,y,R);m.addColorStop(0,i%3?'#ffe09643':'#b5752349');m.addColorStop(1,'#ecab4200');c.fillStyle=m;c.fillRect(x-R,y-R,R*2,R*2)}
+  return cv
+ }
  function sand(c,w,h,t,state,low,u,player){
   const blind=unit(state.blind*3)
   if(!blind&&!(state.active>0||state.warn>0))return
@@ -79,13 +86,18 @@ window.RealmWeatherFX=(()=>{
    mist.addColorStop(0,'#ffecae00');mist.addColorStop(.44,'#df944b66');mist.addColorStop(1,'#573621ed')
    c.globalAlpha=blind;c.fillStyle=mist;c.fillRect(0,0,w,h)
   }
-  const strength=blind?.85:state.active>0?.55:.25
-  for(let i=1;i<=(low?16:41);i++){
-   const v=frac(i*.631)
-   const x=(w+u*300)*frac(i*.34+t*(.37+v*.39))-u*240,y=h*frac(.3743*i)
-   c.globalAlpha=strength*(.24+.47*v)
-   c.strokeStyle=i%2?'#ffe3a6':'#df973e';c.lineWidth=(i%3===0?7:1.8)*u
-   c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+58*u,y-15*u,x+(110+v*98)*u,y-3*u);c.stroke()
+  sandFog=sandFog||sandPlume()
+  const power=blind?.85:state.active>0?.67:.3,still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),tt=still?2.55:t
+  for(let j=0;j<3;j++){
+   const p=((tt+12-j*.65)%6)/4.55;if(p>=1)continue
+   const gain=Math.sin(Math.PI*p)**1.5*power,front=(p*2.28-.37)*w,base=(.2+j*.3)*h,count=low?5:10
+   for(let i=0;i<count;i++){
+    const a=i/count,fx=front-w*.68*a,fy=base+h*(.077*Math.sin(11*fx/w-tt*1.9+j)+.034*Math.cos(21*fx/w+tt*2.6)+.032*Math.sin(19*a+j))
+    const ww=w*(.46+.12*Math.cos(a*5+tt)),hh=h*(.35+.10*Math.sin(a*5+j+tt))
+    c.globalAlpha=gain*(1-.7*a)*(low?.68:.41);c.drawImage(sandFog,fx-ww/2,fy-hh/2,ww,hh)
+   }
+   if(!still){c.fillStyle='#ffdd8a';c.globalAlpha=gain*.92
+    for(let i=0;i<(low?35:112);i++){const gx=front-w*((i*.618)%1)*.67+w*.05*Math.sin(tt*2+i),gy=base+h*(.077*Math.sin(11*gx/w-tt*1.9+j)+.11*Math.sin(i*13.7+tt*2));c.fillRect(gx,gy,(1+i%3)*u,1.2*u)}}
   }
   c.restore()
  }

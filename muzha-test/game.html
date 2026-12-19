@@ -1204,11 +1204,11 @@ html body #bGY{right:202px;bottom:238px}
 <script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/dz3d.js?v=T1218ao"></script><script src="../muzha-test/realms.js?v=T1218ao"></script>
+<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/realms.js?v=T1218at"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ao"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218ao"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218ao"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218at"></script>
 <script src="../muzha-test/maze_stars.js?v=T1218ao"></script>
 <script src="../muzha-test/realm_history.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_mobs.js?v=T1218ap"></script>
@@ -1681,7 +1681,7 @@ for(const k of 'alchem|ama|aquar|archer|aries|assn|astro|athena|bajie|bard|bombe
 function imU(k){return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
 const HLEFT=new Set(['angel','bball','catbunny','chiyou','dmage','hacker','itteach','kinder','lavas','match','miko','mortal','necro','paladin','pastry','robo2','solfall','steam','strat','tengu','timemage','vamp','violin','virgo','windmage','yangjian','zcg','zeus','zhaoyun','zhuge','zoo']);   /* ★ T1218al Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
 /* ★ T1218al Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
-for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1219a';
+for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1219b';   /* ★ T1218at Codex desert_v2 新底圖 */
 for(const k of ['sword','angel','mortal','bball'])for(const m of ['walk','run','jump'])for(const l of ['','_left'])IMVM['h_'+k+'_'+m+l]='1219h';   /* ★ 12-19 四位 192 格原圖版 */
 function dzLoad(){for(let i=0;i<9;i++)for(const s of ['','_fg']){const k='sc_desert'+i+s;if(IMG[k])continue;const im=new Image();im.decoding='async';im.src=imU(k);IMG[k]=im}}
 window.__mzDesertArt=(i,fg)=>window._mzDzOld?null:oImg('sc_desert'+i+(fg?'_fg':''))   /* 緊急退回舊沙漠圖：window._mzDzOld=1 */
