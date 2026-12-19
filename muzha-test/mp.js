@@ -992,7 +992,8 @@ function quizStep(){
  const grid=box.querySelector('#pzg')
  const pic=box.querySelector('img.pic')?.getAttribute('src')
  const text=q=>box.querySelector(q)?.textContent.trim().slice(0,300)||''
- return {v:quizRev,s:answerSeat,q:quiz?1:0,h:text('h2'),p:text('p:not(#mToast)')||text('.say'),t:text('.q,.qt'),f:text('#qres,.qans,#pzt,#pzn'),w:+(/repeat\((\d+)/.exec(grid?.style.gridTemplateColumns||'')?.[1]||0),pic,
+ const ks=box.querySelector('#kstar small')?.textContent||''   /* ★ 12-19 知識之星進度(例 1／3)也給隊友看 */
+ return {v:quizRev,s:answerSeat,q:quiz?1:0,ks,h:text('h2'),p:text('p:not(#mToast)')||text('.say'),t:text('.q,.qt'),f:text('#qres,.qans,#pzt,#pzn'),w:+(/repeat\((\d+)/.exec(grid?.style.gridTemplateColumns||'')?.[1]||0),pic,
  a:items.map(b=>[(b.innerText.trim().replace(/\n?[✔✘][^\n]*$/,'').trim()||b.innerText.trim()).slice(0,175)||((b.style.backgroundColor==='rgb(93, 107, 78)')?'■':'·'),b.disabled?1:b.classList.contains('sel')||b.style.borderColor?'s':0,b.parentNode===grid?1:0,b.classList.contains('qa-ok')?(b.dataset.tg==='✔ 答對'?'O':'o'):b.classList.contains('qa-ng')?'x':0])}   /* ★ 12-19 老師「連線時作答，隊友看不到選了甚麼也不知道正確答案」：第 4 欄 O＝選了而且對、o＝正確答案、x＝選錯的 */
 }
 function receiveAnswer(s,v,i){
@@ -1046,7 +1047,9 @@ function viewShared(d){
  card.style.cssText='background:#fff9eb;color:#152b42;border:3px solid #f4bf46;border-radius:22px;padding:16px;max-height:86vh;overflow:auto;width:min(570px,88vw);font:600 clamp(15px,2.2vh,21px)/1.45 system-ui;text-align:center;box-shadow:0 12px 44px #0006'
  const line=(tag,t)=>{if(t){let n=document.createElement(tag);n.style.margin='5px 0';n.textContent=t;card.appendChild(n)}}
  line('small',active?'✨ 隊長指定你回答':d.q?d.s+'P 作答中':'隊長選擇中')
- line('h3',d.h);line('div',d.p)
+ line('h3',d.h)
+ if(d.ks&&/^\d+／\d+$/.test(d.ks)){const [a,b]=d.ks.split('／').map(Number);const n=document.createElement('div');n.style.cssText='margin:4px 0;font-size:1.5em;letter-spacing:4px;color:#f2b632;text-shadow:0 0 8px #ffe27a';n.textContent='★'.repeat(Math.min(a,b))+'☆'.repeat(Math.max(0,b-a));const t=document.createElement('small');t.style.cssText='display:block;font-size:.6em;color:#8a6a10;letter-spacing:0';t.textContent='知識之星 '+a+'／'+b+'（連續答對 '+b+' 題施展「知識就是力量」）';n.appendChild(t);card.appendChild(n)}
+ line('div',d.p)
  if(d.pic&&/^\.\.\/minigame\/img\/[\w%.-]+\.(webp|jpg|png)$/i.test(d.pic)){let img=new Image();img.src=d.pic;img.style.maxHeight='18vh';card.appendChild(img)}
  line('h3',d.t)
  const grid=document.createElement('div');grid.style.cssText='display:grid;gap:4px;grid-template-columns:repeat('+Math.min(12,Math.max(1,d.w||1))+',minmax(0,1fr))'
@@ -1109,6 +1112,7 @@ function readField(v){
  const move=moves[mySeat]
  if(move&&move[0]!==lastMove&&N.now()-move[0]<6000){lastMove=move[0];G.eng.moveTo(move[1],move[2])}
 }
+let kpSeen=-1;G.remoteReading=()=>!!remoteBattle?.reading
 let lockSerial=0,remoteBattle=null
 G.sendLock=e=>{
  if(isHost||remoteBattle?.reading||remoteBattle?.responder!==mySeat||!remoteBattle.lockRound)return
@@ -1205,6 +1209,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(currentLoot&&N.now()-currentLoot[0]<3600)sec('D','D'+JSON.stringify(currentLoot),1100)
   const shared=quizStep()
   sendPanel(shared,sec)
+  {const st=G.eng.starNet?.();sec('s','s'+(st?st.join(','):''),1500);const kp=G.eng.kpEv?.();if(kp)sec('P','P'+kp.join(','),4000)}   /* ★ 12-19 老師「連線時隊友看不到知識之星」 */
   const battle=battleData(S)
   sec('K','K'+JSON.stringify(battle),1700)
   fieldSync(now,sec)
@@ -1254,6 +1259,8 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     if(k==='Y'||k==='K'||k==='F'){
      try{if(k==='Y')readPanel(JSON.parse(v));else if(k==='K')readBattle(JSON.parse(v));else readField(v)}catch(e){console.warn('同步內容無法讀取',k,e)}return
     }
+    if(k==='s'){const a=v?v.split(',').map(Number):null;G.eng.starSet?.(a&&a.every(Number.isFinite)?a:null);return}
+    if(k==='P'){const [n,i]=v.split(',').map(Number);if(n>kpSeen){const first=kpSeen<0;kpSeen=n;if(!first||n===1)G.eng.kpowNet?.(i)}return}
     if(k==='m'){mApply(v);return}
     if(k==='u'){try{rescApply(v)}catch(e){}return}
     if(k==='o'){try{orbApply(v)}catch(e){}return}

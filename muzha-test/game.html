@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218bq"></script>
+<script src="../muzha-test/tea.js?v=T1218br"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bh"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bh"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bq';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218br';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -7183,6 +7183,7 @@ function autoAtkTick(h){if(!S0||paused||S0.tut||!h||!h.alive||S0.atkT>0||S0.chg|
  const r=h.d.melee?(assist?260:200):reachOf(h)*(assist?1.35:1);const t=nearest(r);const ok=S0.autoArm&&t&&t.hp>0&&!t.friendly&&!t.secretX&&roomOf(t.x,t.y)===roomOf(S0.x,S0.y);if(!ok){if(S0.autoArm&&time-S0.autoArmT>4)S0.autoArm=0;return}S0.autoArmT=time;doAttack()}   /* ★ T1218s 老師 12-18「一進迷宮就會自己自動普攻停不下來，即使甚麼都沒按」——改成：自己先按一下攻擊才開始自動連續普攻；只打同一區(不隔牆打隔壁區)的敵人；身邊 4 秒沒有可打的敵人就停，下次要再按一下攻擊才會開始 */
 function readingQuestion(){
  const k=S0?.bt?.kb
+ if(S0?.mp===2)return !!(window.__mzMP?.remoteReading?.()&&!INB())   /* ★ 12-19 老師「BOSS戰的光也要確認，都要能看到」：隊友那台沒有自己的知識戰，照隊長傳來的「讀題中」發金光 */
  return !!(k&&!k.done&&k.rd>0&&!INB())
 }
 function rollInput(e){
@@ -9149,7 +9150,7 @@ function starTick(B,dt){
  const s=B.star;
  if(!s){if(S0.tut)return;B.starT-=dt;if(B.starT<=0){B.starT=starRnd(STAR_NEXT);starDrop(B)}return}
  s.t+=dt;if(s.t>STAR_LIFE){B.star=null;fx({k:'poof',x:s.x,y:s.y-20,c:'#ffe27a'});return}
- if(s.t>s.fall&&!S0.dead&&S0.roll<=0&&dist(S0.x,S0.y,s.x,s.y)<40&&S0.z<30){B.star=null;starEat(B)}}
+ if(s.t>s.fall&&((!S0.dead&&S0.roll<=0&&dist(S0.x,S0.y,s.x,s.y)<40&&S0.z<30)||(S0.mp===1&&S0.team.some(t=>t!==hero()&&t.alive&&t.ps&&dist(t.ps.x,t.ps.y,s.x,s.y)<40)))){B.star=null;starEat(B)}}   /* ★ 12-19 連線時隊友走到星星上也算吃到(之後的題目照樣大家看得到) */
 function starDrop(B){for(let i=0;i<40;i++){const a=Math.random()*6.283,d=60+Math.random()*(B.r-120),x=B.x+Math.cos(a)*d,y=B.y+Math.sin(a)*d;
   if(solid(tAt(x,y),0,0)||solid(tAt(x+18,y),0,0)||solid(tAt(x-18,y),0,0)||solid(tAt(x,y-18),0,0)||inVault(y)!==inVault(S0.y))continue;
   placeKnowledgeStar(B,x,y);return}}
@@ -9187,8 +9188,9 @@ const KPOW=[
  {n:'溫故知新',d:'15 秒內每 1.5 秒回血 5%，解除並預防不利狀態',f:(es,tm)=>{tm.forEach(t=>{DEBUFF.forEach(k=>delete t.st[k]);t.st.pure={t:15,max:15}});S0.kReg={t:15,tk:1.5}}},
  {n:'學以致用',d:'全體友方攻擊、減傷上升 50%，持續 15 秒',f:(es,tm)=>tm.forEach(t=>{t.st.atkup={t:15,max:15,v:.5};t.st.dr={t:15,max:15,v:.5}})}];
 function kpIntro(){showModal('<h2>⭐ 知識就是力量：8 種效果</h2><p class="cheer">每次發動會<b>隨機出現一種</b>，對 BOSS 也有效！</p><table class="rw">'+KPOW.map(K=>'<tr><td style="white-space:nowrap">'+K.n+'</td><td style="white-space:normal;text-align:left">'+K.d+'</td></tr>').join('')+'</table><div class="row"><button class="mb pri" id="mOk">知道了！</button></div>',false);$('mOk').onclick=closeModal}
+function kpowShow(i){const K=KPOW[i];if(!K)return;const o=document.createElement('div');o.className='kpow';o.innerHTML='<i></i><b>知識就是力量！<small>'+K.n+'：'+K.d+'</small></b>';document.body.appendChild(o);setTimeout(()=>o.remove(),2600)}
 function knowPower2(force){const B=S0.bt,i=force!=null?force:Math.floor(Math.random()*KPOW.length),K=KPOW[i];
- const o=document.createElement('div');o.className='kpow';o.innerHTML='<i></i><b>知識就是力量！<small>'+K.n+'：'+K.d+'</small></b>';document.body.appendChild(o);setTimeout(()=>o.remove(),2600);
+ kpowShow(i);if(S0.mp===1)S0.kpEv=[(S0.kpEv?.[0]||0)+1,i];
  advSfx('sfx-burst',.68);advSfx('sfx-explode',.6,250);advSfx('sfx-goddess',.48,100);shake=Math.max(shake,14);hitStop=Math.max(hitStop,.3);
  const es=B?B.ens.filter(e=>e.hp>0&&!e.hidden):[],tm=S0.team.filter(t=>t.alive);K.f(es,tm);fx({k:'ring',x:S0.x,y:S0.y-30,r:120,c:'#ffe27a'});S0.kpLast=K.n;toast('⭐ '+K.n+'：'+K.d,3200);return K.n}
 function kpTick(dt){const r=S0.kReg;if(!r)return;r.t-=dt;r.tk-=dt;if(r.tk<=0){r.tk+=1.5;S0.team.forEach(t=>{if(t.alive&&t.hp>0){const v=Math.round(t.mh*.05);t.hp=Math.min(t.mh,t.hp+v);if(t===hero())addTxt(S0.x,S0.y-70,'+'+v,'#7f7')}})}if(r.t<=0)S0.kReg=null}
@@ -9227,9 +9229,10 @@ function knowPower(){const B=S0.bt;
  es.forEach((e,i)=>S0.sched.push({t:.35+i*.06,f:()=>{if(e.hp<=0)return;fx({k:'ring',x:e.x,y:e.y-30,r:90,c:'#ffe27a'});fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#ffd54a',life:.4});
   if(e.boss){const a=Math.round(e.mh*.25);e.hp-=a;e.hurt=.3;addTxt(e.x,e.y-e.d.h-20,'知識就是力量 -'+a,'#ffe27a',1);if(e.hp<=0)killEnemy(e)}
   else{addTxt(e.x,e.y-e.d.h-10,'全滅！','#ffe27a',1);killEnemy(e)}}}))}
-function drawStars(){const B=S0.bt;
+let NSTAR=null;   /* ★ 12-19 老師「連線時隊友看不到知識之星」：隊長傳來的星星 {x,y,t,fall,at} */
+function drawStars(){const B=S0.bt&&S0.mp===2?{star:NSTAR&&{...NSTAR,t:NSTAR.t+(performance.now()-NSTAR.at)/1000}}:S0.bt;
  S0.ens.forEach(e=>{if(e.hp>0&&e.boss&&e.st.invinc){const y=e.y-(e.gh||0)*12,r=e.d.h*.62;ctx.save();ctx.globalAlpha=.45+.2*Math.sin(time*8);ctx.strokeStyle='#ffe27a';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(e.x,y-e.d.h*.45,r,r*1.05,0,0,7);ctx.stroke();ctx.globalAlpha=.15;ctx.fillStyle='#fff6c0';ctx.fill();ctx.restore();
-  ctx.font='bold 16px '+FNT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';const s='無敵 '+Math.ceil(e.st.invinc.t)+'s';ctx.fillStyle='#ffe27a';txSF(s,e.x,y-e.d.h-64)}});
+  ctx.font='bold 16px '+FNT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';const s=S0.mp===2?'無敵':'無敵 '+Math.ceil(e.st.invinc.t)+'s';ctx.fillStyle='#ffe27a';txSF(s,e.x,y-e.d.h-64)}});
  if(!B||!B.star)return;const s=B.star;const fp=Math.min(1,s.t/s.fall);const y0=s.y-hAt(s.x,s.y-6)*12;
  const blink=s.t>STAR_LIFE-3&&Math.floor(s.t*8)%2;if(blink)return;
  const hy=fp<1?(1-fp*fp)*-520:Math.sin(s.t*3)*5-6;const y=y0-30+hy;
@@ -13536,6 +13539,10 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,
   moveTo(x,y){S0.x=x;S0.y=y;S0.gh=hAt(x,y-4);S0.iv=.8;S0.lastSafe={x,y,gh:S0.gh}},
   lootFlight,
   clearLock(){LOCK=null},
+  starNet(){const s=S0?.bt?.star;return s?[Math.round(s.x),Math.round(s.y),Math.round(s.t*10)/10,s.fall]:null},   /* ★ 12-19 知識之星連線 */
+  starSet(a){NSTAR=a?{x:a[0],y:a[1],t:a[2],fall:a[3],at:performance.now()}:null},
+  kpEv(){return S0?.kpEv||null},
+  kpowNet(i){kpowShow(i);advSfx('sfx-burst',.68);advSfx('sfx-goddess',.48,100);shake=Math.max(shake,14);toast('⭐ '+KPOW[i].n+'：'+KPOW[i].d,3200)},
   battleLabel(k){if(k?.cur?.q&&S0?.mp===2){
    const id=mazeId(curSub(),k.cur.q,k.cur.pic)
    if(S0.lastTeamQuestion!==id){S0.lastTeamQuestion=id;mazeMark(id)}
