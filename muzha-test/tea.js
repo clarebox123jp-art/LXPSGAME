@@ -1857,7 +1857,7 @@ window.__mzTea={
  net:function(o){NET=o||null;if(!NET){for(var s in PEER)peerDel(s);teamDraw()}},
  peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.a8=p.dir>=10?(p.dir-10)&7:null;if(p.dir>=10)p.dir=0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=si>=1&&si<=CFG.chairs.length?si:0;p.zz=si===99?1:0;if(si===98){if(!p.hopOn)p.hopT=HOP_T;p.hopOn=1}else p.hopOn=0},
  pkt:function(){var si=P.sit?(P.sit.floor?99:(+String(P.sit.id).slice(5)+1)):HOP>0?98:0;return Math.round(P.x*10)+','+Math.round(P.y*10)+','+(P.sit?(P.sit.floor?10+(P.sit.a8&7):0):P.dir)+','+(P.face>0?1:0)+','+(P.mv?1:0)+','+si},
- out:function(){return outSt},netOn:function(){return !!NET},
+ out:function(){return outSt},netOn:function(){return !!NET},exit:function(){if(open)leave()},
  /* 從編組畫面回茶館：站回門內 */
  comeIn:function(){P.x=50;P.y=89;P.dir=1;P.sit=null;tgt=null;pend=null;outSt=false;trail=[]},
  isOpen:function(){return open},leave:leave,
