@@ -399,7 +399,7 @@ function hook(){try{
 (function(){var s=D.createElement('style');s.id='lxdex-css';s.textContent=CSS;D.head.appendChild(s)})();
 new MutationObserver(hook).observe(D.body,{childList:true,subtree:true});hook();
 
-window.__mzDexOpen=open;
+window.__mzDexOpen=open;window.__mzDexSk=skHtml;   /* ★ T1218bz 解鎖展示用同一套幻境版技能說明 */
 window.__mzDexLesson=function(p){
   if(isOpen())return true;
   const prev=A.paused;
