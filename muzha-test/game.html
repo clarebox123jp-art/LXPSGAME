@@ -12042,28 +12042,28 @@ function typeBlip(k,vol){if(!sndOn)return;try{const a=acx(),t=a.currentTime,[f,t
 const STORY_IN=[['','四張英雄卡穿過綠色的門縫，輕輕落在一片竹林裡……','cards'],['','砰！','pop'],
  ['archer','落地。……嗯？我的腿變短了。'],
  ['fmage','我們都變成三頭身了！可愛度加倍——等等，我的瀏海還是焦的！'],
- ['guard','報告！盾牌卡在卡片框裡……誰來幫我拔一下，嘿咻！'],
+ ['sword','我的劍卡在卡片框裡了……嘿咻！好，拔出來了！'],   /* ★ T1218aj 老師 12-19：練習關劇情從舊版守衛換成劍士 */
  ['wood','（摸摸竹子）大家好。……竹子說，歡迎來到「幻境迷宮」，空氣裡有茶香呢。'],
  ['archer','腳印在這裡。九條尾巴拖過的痕跡，往深處去了。'],
  ['fmage','那我先放一顆小火球照路……啊！差點燒到竹子，對不起對不起！'],
  ['wood','烈心，在森林裡要用小小的火喔。'],
  ['','竹林深處傳來「喵～嗚！」的怪聲，九條尾巴的影子一閃而過。'],
- ['guard','是九尾空貓怪！牠就是偷走巨樹種子的傢伙！'],
+ ['sword','是九尾空貓怪！牠就是偷走巨樹種子的傢伙！'],
  ['wood','迷宮很大，我們先練習怎麼合作吧。外面那位朋友，就交給你指揮囉！'],
  ['archer','瞄準，屏息——出發。']];
 const STORY_END=[['cat','喵嗚……光球好刺眼……好啦好啦，種子還給你們！'],
  ['wood','是「幻境種子」！巨樹在笑呢。把它種下，就能長出新的「幻境迷宮之樹」。'],
  ['fmage','每次種下去迷宮都長得不一樣？好像在抽卡，好刺激！'],
- ['guard','不管迷宮變成什麼樣子，我都會擋在大家前面！'],
+ ['sword','不管迷宮變成什麼樣子，我的劍都會替大家開出一條路！'],
  ['archer','新手教學完成。接下來的路……你自己帶。']];
 /* 立繪：主線劇情同一批去背圖(腰以上)；三頭身：卡牌跳出來那一下 */
 /* ★ v5.635.0 老師 12-09：教學卡神射手、火法師改用走路小人正面站姿(img/tutc_*.webp，與木靈使/守衛同畫風) */ const SC_FIG={sword:'劍士LV20',priest:'祭司LV20',fmage:'火法師LV20',guard:'守衛LV20',archer:'神射手LV20',wood:'木靈使LV20',cat:'九尾空貓怪(精美版)'},SC_CHB={sword:'劍士',priest:'祭司',fmage:'火法師',guard:'守衛',archer:'神射手',wood:'木靈使'},SC_K={guard:1.1,cat:1.25,archer:.9},SC_SIT={wood:{h:.34,w:.74}},
- SC_NM={archer:'神射手‧青羽',wood:'木靈使‧森語',fmage:'火法師‧烈心',guard:'守衛‧守恆'};
+ SC_NM={sword:'劍士',archer:'神射手‧青羽',wood:'木靈使‧森語',fmage:'火法師‧烈心',guard:'守衛‧守恆'};
 const u8=s=>s.split('/').map(encodeURIComponent).join('/');
 function story(lines,done,cards){let i=0,tm=0,cast=[];closeModal();paused=true;
  let ov=$('sty');if(ov)ov.remove();ov=document.createElement('div');ov.id='sty';document.body.appendChild(ov);
  ov.innerHTML='<div class="sbg" style="background-image:url(../'+u8('主線_第三章_貓空異變.jpg')+')"></div><div class="scast" id="scast"></div>'
-  +(cards?'<div class="stg" id="stg">'+TUT4.map((k,j)=>'<div class="scard" style="--d:'+j+';--fs:'+(CARD_S[k]||1)+'"><img class="cf" src="'+heroPic(k)+'" alt=""><img class="cb" src="'+(k==='archer'||k==='fmage'?'img/tutc_'+k+'.webp':'../chibi/'+u8(SC_CHB[k]+'.webp'))+'?v=1209" alt=""><span>'+HD[k].n+'<small> Lv.10</small></span></div>').join('')+'</div>':'')
+  +(cards?'<div class="stg" id="stg">'+TUT4.map((k,j)=>'<div class="scard" style="--d:'+j+';--fs:'+(CARD_S[k]||1)+'"><img class="cf" src="'+heroPic(k)+'" alt=""><img class="cb" src="'+(k==='archer'||k==='fmage'?'img/tutc_'+k+'.webp':k==='sword'?'../muzha-test/img/tutc_sword.webp':'../chibi/'+u8(SC_CHB[k]+'.webp'))+'?v=1209" alt=""><span>'+HD[k].n+'<small> Lv.10</small></span></div>').join('')+'</div>':'')
   +'<div class="sbox" id="sbox"><button class="sskip" id="sSk">⏭ 跳過劇情</button><div class="snm" id="snm"></div><div class="stx" id="stx"></div><div class="snx">▼</div></div>';
  const end=()=>{clearInterval(tm);ov.remove();paused=false;last=performance.now();done()};
  /* 排立繪：我方靠左、九尾空貓怪靠右放大；說話的人亮、其他人變暗 */
