@@ -1671,9 +1671,9 @@ const HROLL=new Set(['ama','angel','archer','assn','astro','bball','cg','coder',
 const HHIT=new Set(['mazu','sword','flute','cg','violin','track','bball','coder','twin','drama','nerd','zoo','ama','angel','archer','assn','astro','dmage','fmage','guard','hellg','miko','mjj','odin','onmyo','priest','qiongqi','redp','samurai','shuten','tamamo','tengu','tmage','tsuk','ugod','vamp','wood','xue','zcg']),HWIN=HHIT;   /* ★ v5.675.0 再補 26 位受傷/勝利動作圖(共 38 位)；12-11 補媽祖(共 39 位) */   /* ★ 有自己受傷 h_<key>_hit／勝利 h_<key>_win 圖的英雄；沒有的退回原本畫法 */
 /* ★ 12-08 maze-02：圖片網址版本號——同名圖改過就在這裡登記日期，學生平板才會換新圖(沒改過的圖不加，避免整批重新下載) */
 const IMVM={h_mazu_win:'1211t',h_mazu_hit:'1211t',h_priest_roll:'1211t',h_shuten_roll:'1211t',h_bball_atk:'1211t',h_zcg_run:'1211t',h_odin_hit:'1211t',h_mjj_atk:'1211t',h_twin_atk:'1211t',m_shroom:'1211p',m_shroom_sp:'1211p',m_mole:'1211p',m_mole_sp:'1211p',m_bat:'1211p',m_bat_sp:'1211p',m_vine:'1211p',m_vine_sp:'1211p',m_hornet:'1211p',m_hornet_sp:'1211p',m_crab:'1211p',m_crab_sp:'1211p',m_stag:'1211p',m_stag_sp:'1211p',m_sapling:'1211p',m_sapling_sp:'1211p',m_tree:'1211p',m_tree_sp:'1211p',h_zoo_hit:'1211s',h_zoo_atk:'1211s',h_xue_atk:'1211s',h_twin_win:'1211s',h_twin_hit:'1211s',h_tengu_atk:'1211s',h_redp_atk:'1211s',h_qiongqi_atk:'1211s',h_priest_atk:'1211s',h_odin_atk:'1211s',h_miko_atk:'1211s',h_hellg_atk:'1211s',h_fmage_atk:'1211s',h_coder_atk:'1211s',h_astro_atk:'1211s',h_assn_atk:'1211s',h_mazu_walk:'1211',h_mazu_run:'1211',h_mazu_jump:'1211',h_mazu_atk:'1211',h_mazu_chant:'1211',h_tsuk_walk:'1209q',h_tsuk_run:'1209q',h_tsuk_jump:'1209q',h_tsuk_atk:'1209q',h_tsuk_chant:'1209q',h_bball_jump:'1208',h_bball_run:'1208',h_cg_jump:'1208',h_cg_run:'1208',h_coder_jump:'1208',h_coder_run:'1208',h_drama_jump:'1208',h_drama_run:'1208',h_flute_jump:'1208',h_flute_run:'1208',h_mjj_jump:'1208',h_mjj_run:'1208',h_nerd_jump:'1208',h_nerd_run:'1211s',h_sword_atk:'1208',h_sword_jump:'1208',h_sword_run:'1208',h_track_jump:'1208',h_track_run:'1208',h_twin_jump:'1208',h_twin_run:'1208',h_violin_jump:'1208',h_violin_run:'1208',h_zoo_jump:'1208',h_zoo_run:'1208'};
-const forestSprite=/^h_angel_(walk|run|jump)|^h_(mona|solfall|voidgod|striker|hexdoll|locklord|mooncap)_|^sc_desert\d/
+const forestSprite=/^h_angel_(walk|run|jump)|^h_(mona|solfall|voidgod|striker|hexdoll|locklord|mooncap)_|^sc_desert\d|^h_\w+_(walk|run|jump)_left$/
 function imU(k){return (k==='wq_props'||forestSprite.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:'')}
-const HLEFT=new Set(['angel']);   /* ★ T1218aj Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
+const HLEFT=new Set(['angel','bball','catbunny','chiyou','dmage','hacker','itteach','kinder','lavas','match','miko','mortal','necro','paladin','pastry','robo2','solfall','steam','strat','tengu','timemage','vamp','violin','virgo','windmage','yangjian','zcg','zeus','zhaoyun','zhuge','zoo']);   /* ★ T1218aj Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
 /* ★ T1218aj Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
 for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1219a';
 function dzLoad(){for(let i=0;i<9;i++)for(const s of ['','_fg']){const k='sc_desert'+i+s;if(IMG[k])continue;const im=new Image();im.decoding='async';im.src=imU(k);IMG[k]=im}}
@@ -9230,7 +9230,7 @@ function plateTick(){if(!L||!L.objs)return;const grp={};
   S0.team.forEach(t=>{if(t.hold&&g.ps.includes(t.hold.o))t.hold=null});advSfx('sfx-level-up',.5,200);fx({k:'ring',x:g.ps[0].x,y:g.ps[0].y,r:90,c:'#ffe066'});toast('喀啦！'+g.need+' 人一起踩住，遠方的木柵門打開了（地圖上的金箱房）',2800)}}}
 function drawPlate(o){const im=oImg('o_plate');const x=o.x,y=o.y-8;ctx.save();
  if(o.on||o.done){ctx.globalAlpha=o.done?.45:.55+.25*Math.sin(time*6);ctx.fillStyle=o.done?'#7dff7a':'#ffe066';ctx.beginPath();ctx.ellipse(x,y,34,20,0,0,7);ctx.fill();ctx.globalAlpha=1}
- if(im){ctx.drawImage(im,x-27,y-17,54,34)}
+ if(im){ctx.drawImage(mzPix(im,54,34),x-27,y-17,54,34)}
  ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';const s=o.done?'✔ 已打開':'機關 '+(o.cnt||0)+'/'+(o.nd||o.need);ctx.fillStyle=o.done?'#9dff8a':o.on?'#ffe066':'#fff';txSF(s,x,y+30);ctx.restore()}
 function spikeUp(){const m=time%2.8;return m>1.6}
 function spikeWarn(){const m=time%2.8;return m>1.15&&m<=1.6}
@@ -9352,7 +9352,7 @@ function brkPush(list,x0,y0,x1,y1){if(!L.brk)return;for(const q of L.brk)if(!q.g
 function brkDraw(q){brkDraw0(q);if(S0&&brkHv(q)&&!S0.bt&&Math.abs(q.x-S0.x)<170&&Math.abs(q.y-S0.y)<170){const a=.5+.5*Math.sin(time*5+q.id),size=harvestWidth(q),r=Math.min(3.6,size*.17)*(.75+a*.5),x=q.x+size*.28,y=q.y-size*.66;ctx.save();ctx.globalAlpha=.55+.45*a;ctx.fillStyle='#d8ffb0';ctx.strokeStyle='#3f8f2a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-r*1.6);ctx.lineTo(x+r*.45,y-r*.45);ctx.lineTo(x+r*1.6,y);ctx.lineTo(x+r*.45,y+r*.45);ctx.lineTo(x,y+r*1.6);ctx.lineTo(x-r*.45,y+r*.45);ctx.lineTo(x-r*1.6,y);ctx.lineTo(x-r*.45,y-r*.45);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function brkDraw0(q){const im=(q.food&&brkHv(q)&&oImg('n_food_'+q.food))||oImg(q.k);if(!im)return;const w=harvestWidth(q),h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(NAT_SH,q.x-w*.45,q.y-w*.12,w*.9,w*.24);
  if(q.tut){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(time*5);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(q.x,q.y-w*.05,w*.62,w*.26,0,0,7);ctx.fill();ctx.restore()}   /* ★ v5.722.0 教學草叢發光 */
- ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+ ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
 // 一秒採集一份食材，保留原本的委託、杏花瓣及額外道具機會。教學的發光草叢仍可打破。
 const HARV={n_bush:1,n_bam:1,n_poppy:1,n_seed:1,n_flow:1,n_lich:1,n_mush:1,n_herb:1,n_berry:1,n_leaf:1,n_fiber:1},HV_T=1,HV_R=58;
 function brkHv(q){return !!HARV[q.k]&&!q.tut&&!window._mzHvOff}
@@ -9797,12 +9797,12 @@ function drawNatGround(x0,y0,x1,y1){if(!L.nat)return;const t=L.t,isW=(x,y)=>x>=0
 /* 植物叢：照 y 排序，角色走到後面會被擋住；有影子、會隨風輕輕擺動 */
 function natPush(list,y0,y1,vx0,vx1){if(!L.nat)return;for(let y=Math.max(0,y0-2);y<=Math.min(WH-1,y1+2);y++){const row=L.nat[y];if(!row)continue;for(const q of row){if(q.x<vx0-80||q.x>vx1+80)continue;list.push({x:q.x,y:q.y,f:()=>drawNat(q)})}}}
 function drawNat(q){const im=oImg(q.k);if(!im)return;const w=q.s,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(NAT_SH,q.x-w*.5,q.y-w*.14,w,w*.28);
- ctx.save();ctx.translate(q.x,q.y);const sw=Math.sin(time*1.3+q.ph)*.035;ctx.transform(1,0,sw,1,0,0);if(q.f)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+ ctx.save();ctx.translate(q.x,q.y);const sw=Math.sin(time*1.3+q.ph)*.035;ctx.transform(1,0,sw,1,0,0);if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
 function drawWallBody(x,y){const X=x*T,Y=y*T;ctx.drawImage(tileC['w'+((x+y)%2)],X,Y-MZ_RAISE,T+.5,T+.5);
  const s=y+1<WH?L.t[(y+1)*WW+x]:W;const wf=oImg('t_wallf');if(s!==W&&wf){const sw=wf.naturalWidth/4;ctx.drawImage(wf,(x%4)*sw,0,sw,wf.naturalHeight,X,Y+T-MZ_RAISE,T+.5,MZ_RAISE);ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(X,Y+T,T,5)}else if(s!==W){const g=ctx.createLinearGradient(0,Y+T-MZ_RAISE,0,Y+T);g.addColorStop(0,'#3f7a32');g.addColorStop(1,'#1d451d');ctx.fillStyle=g;ctx.fillRect(X,Y+T-MZ_RAISE,T+.5,MZ_RAISE);
   ctx.fillStyle='rgba(0,0,0,.2)';for(let i=4;i<T;i+=11)ctx.fillRect(X+i,Y+T-MZ_RAISE,2,MZ_RAISE);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(X,Y+T-MZ_RAISE,T,2);ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(X,Y+T,T,5)}}
 function drawLowBody(x,y){const X=x*T,Y=y*T,v=(x*7+y*3)%3;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X+T/2,Y+T-6,T*.46,9,0,0,7);ctx.fill();
- const lim=oImg(['t_log','t_rock0','t_rock1'][v]);if(lim){const w=T*(v?.92:1.05),h=w*lim.naturalHeight/lim.naturalWidth;ctx.drawImage(lim,X+T/2-w/2,Y+T-4-h,w,h);return}
+ const lim=oImg(['t_log','t_rock0','t_rock1'][v]);if(lim){const w=T*(v?.92:1.05),h=w*lim.naturalHeight/lim.naturalWidth;ctx.drawImage(mzPix(lim,w,h),X+T/2-w/2,Y+T-4-h,w,h);return}
  if(v===0){ // 倒木
   ctx.fillStyle='#6b4423';ctx.fillRect(X+2,Y+T-30,T-4,20);ctx.fillStyle='#8a5a30';ctx.fillRect(X+2,Y+T-30,T-4,7);ctx.fillStyle='#4e3018';for(let i=8;i<T-4;i+=10)ctx.fillRect(X+i,Y+T-22,6,2);
   ctx.fillStyle='#c79a62';ctx.beginPath();ctx.ellipse(X+3,Y+T-20,4,10,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a30';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(X+3,Y+T-20,2,5,0,0,7);ctx.stroke();
@@ -10398,7 +10398,9 @@ function drawChest(x,y,rar,open,lock){const c=RAR[rar].c;shadow(x,y+2,22);ctx.sa
  if(lock>0&&playerStar('compass')){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-22,-46,44,16);ctx.fillStyle='#fff';ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.fillText('🔒'+Math.ceil(lock),0,-34)}ctx.restore()}
 /* ★ 荒島現成圖：知識石碑、石燈、傳送門(藍色漩渦泉)、藏寶標記(往下石階)/出口(往上石階) */
 function oImg(k){const im=IMG[k];return im&&im.complete&&im.naturalWidth?im:null}
-function oDraw(im,x,y,h,ay){const w=im.naturalWidth*h/im.naturalHeight;ctx.drawImage(im,x-w/2,y-h*(ay==null?1:ay),w,h)}
+/* ★ T1218aj 老師 12-19「迷宮中所有的物件解析度也要和角色一樣統一」：物件(寶箱、NPC、採集物、草叢石頭木頭等)也照畫面大小換成英雄小人的格子密度 */
+function mzPix(im,w,h){return im&&im.naturalWidth?monsterPixels(im,-1,mzPxN(Math.abs(w),im.naturalWidth),mzPxN(Math.abs(h),im.naturalHeight)):im}
+function oDraw(im,x,y,h,ay){const w=im.naturalWidth*h/im.naturalHeight;ctx.drawImage(mzPix(im,w,h),x-w/2,y-h*(ay==null?1:ay),w,h)}
 /* ★ 12-09 老師：角色縮小後寶箱比人還高→地圖上的擺設(寶箱、機關、石碑、石台、石燈、傳送門)一起縮一半，寶箱不可比人高。互動距離不變 */
 function drawObjImg(o,x,y){if(o.k==='altar'){if(!S0.bt&&!S0.bloomWon){ctx.save();ctx.textAlign='center';ctx.font='bold 16px '+FNT;ctx.fillStyle='#522439';ctx.fillText('杏花祭壇 · '+actLabel(o),x,y-36);ctx.restore()}return true}let im;if(o.k&&o.k.slice(0,2)==='wq')return wqDraw(o,x,y);
  if((o.k==='weak'||o.k==='rune'||o.k==='sign')&&(im=(o.k==='sign'&&oImg('o_sign'))||oImg('o_stele'))){const c=o.k==='weak'?'#7fff9a':o.k==='rune'?'#c07cff':'#ffd36a';shadow(x,y,13);
@@ -10530,7 +10532,7 @@ const MSPF={goblin:{atk:[4,5,6]},slime:{atk:[4,5,6]}};
    目標幾乎在正上/正下方(左右差不到 14 點)時維持原本面向；攻擊前搖、出招、收招中不轉身。血條、狀態特效、頭上圖示、對話泡泡都以身體中心為準，不受翻面影響。 */
 const MSP_NAT={cat:-1};
 /* ★ T1218aj Codex 1219 王動作表(bossmotion)：224 方格 6 欄×12 列，原點(112,202)；列＝待機/移動/普攻/一招蓄力/施放/收勢/二招蓄力/施放/收勢/受擊/破防/倒下。目前 tw16 */
-const BMOT={tw16:{cell:224,cols:6,ox:112,oy:202,body:153}};
+const BMOT={tw01:{cell:224,cols:6,ox:112,oy:202,body:97},tw02:{cell:224,cols:6,ox:112,oy:202,body:147},tw03:{cell:224,cols:6,ox:112,oy:202,body:147},tw04:{cell:224,cols:6,ox:112,oy:202,body:147},tw05:{cell:224,cols:6,ox:112,oy:202,body:112},tw06:{cell:224,cols:6,ox:112,oy:202,body:165},tw07:{cell:224,cols:6,ox:112,oy:202,body:154},tw08:{cell:224,cols:6,ox:112,oy:202,body:129},tw09:{cell:224,cols:6,ox:112,oy:202,body:119},tw10:{cell:224,cols:6,ox:112,oy:202,body:122},tw11:{cell:224,cols:6,ox:112,oy:202,body:150},tw12:{cell:224,cols:6,ox:112,oy:202,body:109},tw13:{cell:224,cols:6,ox:112,oy:202,body:98},tw14:{cell:224,cols:6,ox:112,oy:202,body:132},tw15:{cell:224,cols:6,ox:112,oy:202,body:118},tw16:{cell:224,cols:6,ox:112,oy:202,body:153},tw17:{cell:224,cols:6,ox:112,oy:202,body:148},tw18:{cell:224,cols:6,ox:112,oy:202,body:148},tw19:{cell:224,cols:6,ox:112,oy:202,body:128},tw20:{cell:224,cols:6,ox:112,oy:202,body:120},tw21:{cell:224,cols:6,ox:112,oy:202,body:124},tw22:{cell:224,cols:6,ox:112,oy:202,body:132},tw23:{cell:224,cols:6,ox:112,oy:202,body:136},tw24:{cell:224,cols:6,ox:112,oy:202,body:124},tw25:{cell:224,cols:6,ox:112,oy:202,body:128},tw26:{cell:224,cols:6,ox:112,oy:202,body:126}};
 function bmOf(ty){const M=BMOT[ty];if(!M)return null;let im=IMG['bm_'+ty];if(!im){im=new Image();im.src='../muzha-test/img/bm_'+ty+'.webp?v=1219a';IMG['bm_'+ty]=im}return im.complete&&im.naturalWidth?im:null}
 function bmRow(e0,e){const sk=e.d.sk||[],tS=time*(e.st.slow?.5:1),cyc=(r,fps)=>[r,Math.floor(tS*fps+(e.bob||0))%6];
  if(e.state==='wind'&&e.castN)e0._bmc=e.castN===sk[0]?.n?3:e.castN===sk[1]?.n?6:2;else if(e.state==='wind')e0._bmc=2;
