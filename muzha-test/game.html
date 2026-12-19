@@ -7373,7 +7373,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
   if((B[4]&&!P[4])||(B[5]&&!P[5])){const pg=[...L.querySelectorAll('.mzs-nav [data-page]')];if(pg.length){const c=pg.findIndex(b=>b.getAttribute('aria-pressed')==='true');const nb=pg[(c+(B[5]?1:pg.length-1))%pg.length];nb.click();nb.focus()}const ts=[...L.querySelectorAll('.hlpT button')];if(ts.length){const c=ts.findIndex(b=>b.classList.contains('pri'));ts[(c+(B[5]?1:ts.length-1))%ts.length].click();setTimeout(()=>document.querySelector('#modal .hlpT .pri')?.focus(),0)}}   /* L1/R1 切換說明分頁 */
  }else{
-  {const rx=A[2]||0,rd=Math.abs(rx)>.6?Math.sign(rx):0;if(rd&&rd!==GPD.rsx)gpLockCycle(rd);GPD.rsx=rd}   /* 右類比左右＝切換鎖定(知識戰選答案) */
+  {const rx=A[2]||0,ry=A[3]||0,m=Math.hypot(rx,ry),on=m>.6;if(on&&!GPD.rsOn)gpLockDir(rx/m,ry/m);GPD.rsOn=on}   /* 右類比左右＝切換鎖定(知識戰選答案) */
   if(padEdge('atk',B,P)&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
   padRun(B,P);
   if(B.some(Boolean))AIM.on=0;
@@ -8852,7 +8852,7 @@ ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:r[1]}</b>${r[3]?'：'+r
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
 function helpTabsOn(back){document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=()=>{const j=+b.dataset.ht;if(j===0)guide(back,0);else if(j===1)help(back,'pc');else if(j===2)help(back,'tc');else padHelp(back)})}
 function psG(t){return String(t).replace(/[□✕○△]/g,c=>`<i class="psG" style="color:${{'□':'#d65aa8','✕':'#3f7fd6','○':'#e0413a','△':'#1f9e7a'}[c]}">${c}</i>`)}
-const PAD_ROWS=[['移動（推到底＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['切換鎖定目標（知識戰選答案）','右類比 左／右','右類比 左／右','右類比 左／右'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
+const PAD_ROWS=[['移動（推到底＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['選怪物目標（知識戰選答案）','右類比 往怪的方向推','右類比 往怪的方向推','右類比 往怪的方向推'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
 const xbG=t=>String(t).replace(/^([ABXY])$/,(m,c)=>`<i class="psG" style="color:${{A:'#3aa53a',B:'#e0413a',X:'#3f7fd6',Y:'#d8a51c'}[c]}">${c}</i>`);
 function padHelp(back){const k=GPD.kind||'ps',ps=k!=='sw'&&k!=='xb'||k==='ps',cur=k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation';
  const R=PAD_ROWS;
@@ -8875,7 +8875,7 @@ function ctlTeaRows(){
  return ['⌨️ 鍵盤滑鼠（茶館）',[['走路',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['互動（櫃台、設施）',K('act')+'／滑鼠點設施'],['跳',K('jump')],['坐下',K('sit')],['換角色（編組）',K('team')+'／點左邊頭像'],['表情',K('emo')]]]}
 function ctlRows(){
  if(ctlTea())return ctlTeaRows();
- if(GPD.on){const k=GPD.kind||'ps',G=n=>k==='ps'?psG(n):k==='xb'?xbG(n):esc(n),PL=id=>{const c=padCur(id);return c?c.split('+').map(i=>G(padName(i,k))).join(' + '):'—'};return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（可在設定「操控」改）',[['移動（推到底＝跑）','左類比']].concat(PAD_ACT.filter(a=>padCur(a[0])).map(a=>[a[1].replace(/（.*）/,''),PL(a[0])])).concat([['切換鎖定目標','右類比 左／右'],['暫停選單',G(padName(9,k))],['選單、題目','十字鍵選・'+(k==='xb'?xbG('A'):k==='sw'?'A':psG('○'))+' 確定']])]}
+ if(GPD.on){const k=GPD.kind||'ps',G=n=>k==='ps'?psG(n):k==='xb'?xbG(n):esc(n),PL=id=>{const c=padCur(id);return c?c.split('+').map(i=>G(padName(i,k))).join(' + '):'—'};return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（可在設定「操控」改）',[['移動（推到底＝跑）','左類比']].concat(PAD_ACT.filter(a=>padCur(a[0])).map(a=>[a[1].replace(/（.*）/,''),PL(a[0])])).concat([['選怪物目標','右類比 往怪的方向推'],['暫停選單',G(padName(9,k))],['選單、題目','十字鍵選・'+(k==='xb'?xbG('A'):k==='sw'?'A':psG('○'))+' 確定']])]}
  if(helpDev()==='tc')return ['📱 畫面按鈕',HELP_ROWS.filter(r=>!/詠唱瞄準|拉近拉遠/.test(r[0])).map(r=>[r[0],esc(r[2])])]
  const K=id=>esc(kmLabel(kmCur(id)));
  return ['⌨️ 鍵盤（可在設定「操控」改）',[['移動',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['跑','方向鍵連點兩下'],['普攻','滑鼠左鍵／'+K('atk')+'（按住蓄力）'],['跳',K('jump')],['翻滾',K('roll')],['防禦',K('guard')+'／右鍵'],['技能一、二',K('s1')+'、'+K('s2')],['極限爆發',K('bu')],['英雄寶石',K('gT')+'、'+K('gY')],['互動',K('act')],['道具 1／2／3',K('i1')+'、'+K('i2')+'、'+K('i3')],['換隊友','1～4／'+K('next')],['坐下',K('sit')],['物品包',K('bag')],['大地圖',K('map')],['四人詳情',K('team')],['表情',K('emo')],['鎖定目標','滑鼠點敵人'],['暫停','Esc']]]}
@@ -9785,7 +9785,8 @@ function update(dt){if(waitRoll())return;if(S0.angP){S0.angP=0;angelDo();return}
  if(S0.sweat>0){S0.sweat=Math.max(0,S0.sweat-dt);S0.sweatStop=Math.max(0,(S0.sweatStop||0)-dt)}
  const locked=ctrlLocked(h)||S0.sweatStop>0;chantTick(dt,locked);try{chvStep(dt)}catch(err){}
  if(S0.chant)run=false;if(run&&(ix||iy)&&!S0.guard&&!S0.chg&&!locked){if(!staRun(h,dt))run=false}
- if(OP_AUTOATK&&!folCtx())autoAtkTick(h);   /* ★ T1218o 老師 12-18「幻境中的普攻預設自動連續普攻(可以去設定開關)」 */
+ /* ★ 12-19 老師「先把自動普攻的功能移除」：不再自動連續普攻(要恢復把下一行的 false&& 拿掉，並把 mz_set.js 戰鬥分頁的 autoAtk 加回) */
+ if(false&&OP_AUTOATK&&!folCtx())autoAtkTick(h);   /* ★ T1218o 老師 12-18「幻境中的普攻預設自動連續普攻(可以去設定開關)」 */
  if(S0.guard&&!folCtx()){const c=staCost(h,5)*dt;if(c>0){h.sta=Math.max(0,(h.sta??STA_MX)-c);h.staT=time;if(h.sta<=0){h.staEx=1;staOut()}}}   /* ★ T1218o 老師 12-18：按住防禦每秒耗耐力(跑步的一半)，耗光會喘氣放下盾 */
  if(locked||S0.roll>0||S0.chant&&!mobileChant(h)||!(ix||iy))S0.walkStart=0
  if(S0.roll>0){S0.roll-=dt;{const rv=620*rollK(h);tryMove(S0.rdx*rv*dt,S0.rdy*rv*dt)}}
@@ -10151,6 +10152,14 @@ const KB_TAUNT=['略略略～打不到！','不是我啦～再想想！','嘿嘿
 function gpLockCycle(d){if(!S0||paused||S0.dead||S0.won)return;const K=S0.bt&&S0.bt.kb,kbOn=K&&!K.done;
  let es=S0.ens.filter(e=>e.hp>0&&!e.hidden&&!e.hidden2&&Math.hypot(e.x-S0.x,e.y-S0.y)<VW/SC*.9);if(kbOn&&es.some(e=>e.kbT))es=es.filter(e=>e.kbT);if(!es.length)return;
  es.sort((a,b)=>a.x-b.x||a.y-b.y);const i=es.indexOf(lockE()),b=es[i<0?(d>0?0:es.length-1):(i+d+es.length)%es.length];
+ LOCK=b;LOCK_T=performance.now();addTxt(b.x,b.y-b.d.h-30,kbOn&&K.tut&&b.kbT?'選這個？按普攻確定':'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}if(S0.mp===2)window.__mzMP.sendLock(LOCK)}
+/* ★ 12-19 老師「搖桿操控時無法選擇怪物目標」：原本右類比只能左右照橫向順序切換，往上下推沒反應。
+   改成往哪推就選那個方向最近的怪(從目前鎖定的怪、沒有就從自己算起)；那個方向沒有怪才照舊左右輪流。 */
+function gpLockDir(dx,dy){if(!S0||paused||S0.dead||S0.won)return;const K=S0.bt&&S0.bt.kb,kbOn=K&&!K.done;
+ let es=S0.ens.filter(e=>e.hp>0&&!e.hidden&&!e.hidden2&&!e.friendly&&Math.hypot(e.x-S0.x,e.y-S0.y)<VW/SC*.9);if(kbOn&&es.some(e=>e.kbT))es=es.filter(e=>e.kbT);if(!es.length)return;
+ const cur=lockE(),o=cur||{x:S0.x,y:S0.y};let b=null,bs=1e9;
+ for(const e of es){if(e===cur)continue;const vx=e.x-o.x,vy=e.y-o.y,d=Math.hypot(vx,vy)||1,c=(vx*dx+vy*dy)/d;if(c<.35)continue;const sc=d*(3-2*c);if(sc<bs){bs=sc;b=e}}
+ if(!b){if(Math.abs(dx)>.3)gpLockCycle(Math.sign(dx));else if(!cur)gpLockCycle(1);return}
  LOCK=b;LOCK_T=performance.now();addTxt(b.x,b.y-b.d.h-30,kbOn&&K.tut&&b.kbT?'選這個？按普攻確定':'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}if(S0.mp===2)window.__mzMP.sendLock(LOCK)}
 function lockE(){if(LOCK&&(LOCK.hp<=0||LOCK.hidden||!S0||!S0.ens.includes(LOCK)))LOCK=null;return LOCK}
 // 記錄當幀實際繪製的畫布範圍，含 3D 頭頂投影、高度和字卡縮放。地面反投影只用於點怪。

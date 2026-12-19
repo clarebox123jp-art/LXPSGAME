@@ -54,7 +54,7 @@ CSS+=`
 const groups={
  畫面:{mapView:'',lite:'',fs:'',autoFs:'',blur:'遠景柔焦',fade:'遮擋淡化',loot:'寶箱動畫',fxOff:''},
  環境:{grass:'草地互動',wind:'植被擺動',particles:'花瓣、落葉與螢火蟲',water:'水波反光'},
- 戰鬥:{autoAtk:'自動連續普攻',preview:'技能範圍',danger:'首領預警倒數',sTele:'地面預警',colors:'屬性傷害顏色',impact:'命中停頓（單人）',slow:'完美閃避慢動作（單人）',sMsg:'',sDmg:'',sHeal:''},
+ 戰鬥:{preview:'技能範圍',danger:'首領預警倒數',sTele:'地面預警',colors:'屬性傷害顏色',impact:'命中停頓（單人）',slow:'完美閃避慢動作（單人）',sMsg:'',sDmg:'',sHeal:''},
  冒險:{sSkill:'技能名稱常駐',sIntro:'遇敵開場演出',sTalk:'怪物說話',allyTalk:'AI 隊友說話',sAssist:'輔助模式'},
  隊伍:{sFollow:'隊友自動戰鬥',sAuto:'',ping:'隊訊與標記',rescue:'救援指引',status:'隊友狀態',report:'貢獻表'},
  音效:{snd:'',voiceOff:'',sAmb:'環境音',steps:'腳步聲'}
