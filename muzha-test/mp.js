@@ -241,13 +241,13 @@ function whyNot(r){var m=dupMap(r),k,i;for(i=1;i<=4;i++){var c=seatCard(r,i);if(
    內容是「9:x,y,方向,左右,走動,坐哪張椅子」(9 不是座位號，進迷宮後的程式會自動略過)，2 秒報一次平安＝也是「我還在線上」。
    6 秒沒消息＝斷線(列表標示)；20 秒沒消息＝不列入「大家都準備好了沒」的計算，不會卡住其他人。 */
 var TEA=window.__mzTea,inTea=false,inForm=false,lobT=null,seenL={},pT={},lobSent='',lobSentAt=0,lobPend=false,lobLast='500,910,1,1,0,0',prevG={},rdySig='',roomSig='',cntSig='',capPrev=0,takeAt=0,myK='';
-function lobReset(){choosing=false;inTea=false;inForm=false;seenL={};pT={};lobSent='';lobSentAt=0;lobPend=false;prevG={};rdySig='';roomSig='';cntSig='';capPrev=0;takeAt=0;myK='';if(lobT)clearInterval(lobT);lobT=setInterval(lobTick,125)}
+function lobReset(){cardWant=null;choosing=false;inTea=false;inForm=false;seenL={};pT={};lobSent='';lobSentAt=0;lobPend=false;prevG={};rdySig='';roomSig='';cntSig='';capPrev=0;takeAt=0;myK='';if(lobT)clearInterval(lobT);lobT=setInterval(lobTick,125)}
 function lobStop(){choosing=false;G.roomFormation(null);if(lobT){clearInterval(lobT);lobT=null}teaHide();ASK={};askDraw()}
 function online(s){return s===mySeat||performance.now()-(seenL[s]||0)<6000}
 function counted(s){return s===mySeat||performance.now()-(seenL[s]||0)<20000}
 function cHum(r){return humans(r).filter(counted)}
 function allGo(r){var hs=cHum(r);return hs.length>0&&hs.every(function(s){var c=parse(r.card&&r.card[s]);return !!(c.g||c.r)})}
-function stOf(r,s){var c=parse(r.card&&r.card[s]);if(!online(s))return ['斷線','off'];if(c.r)return ['準備完成','ok'];if(c.g)return allGo(r)?['選英雄中','pick']:['準備出發','go'];return ['在茶館','tea']}
+function stOf(r,s){var c=parse(r.card&&r.card[s]);if(!online(s))return ['斷線','off'];if(s===capSeat(r)&&(c.g||c.r))return [whyNot(r)?'隊長・等大家':'隊長・選關卡中','ok'];if(c.r)return ['準備完成','ok'];if(c.g)return allGo(r)?['選英雄中','pick']:['準備出發','go'];return ['在茶館','tea']}
 function roster(){var r=room;if(!r||!r.meta)return [];var cap=capSeat(r);return humans(r).map(function(s){var st=stOf(r,s),c=parse(r.card&&r.card[s]);return {seat:s,name:seatName(r,s),k:c.k||'sword',st:st[0],c:st[1],me:s===mySeat,cap:s===cap}})}
 function teaNote(){var r=room;if(!r)return '';var me=parse(r.card&&r.card[mySeat]),w=cHum(r).filter(function(s){var c=parse(r.card[s]);return s!==mySeat&&!(c.g||c.r)}).map(function(s){return seatName(r,s)});
   if(me.g)return w.length?'🚩 你準備出發了！還在等 '+w.join('、')+' 走出門口（走回茶館可以取消）':'🚩 大家都準備出發了！';
@@ -410,7 +410,7 @@ function roomMenu(){if(!room||started||inForm)return;var n=humans(room).length;
   $('mpBack').onclick=hideUi;$('mpLeave').onclick=leaveRoom}
 function backToTea(){var c=parse(room.card[mySeat]);c.g=0;c.r=0;room.card[mySeat]=JSON.stringify(c);writeMyCard(c);pick=null;cmp=null;lobEval()}
 /* 每 1/8 秒：送我的位置(或報平安)、看誰斷線了、隊長不見了就由座位最前面的人接手 */
-function lobTick(){if(leaving||started||!slot||!room||!room.meta||idleCheck())return;var now=performance.now();
+function lobTick(){if(leaving||started||!slot||!room||!room.meta||idleCheck())return;var now=performance.now();try{cardHeal(now)}catch(e){}
   if(inTea&&TEA.isOpen())lobLast=TEA.pkt();
   if(!lobPend){var d='9:'+lobLast;if(emoOut){if(now-emoOut.at>1500)emoOut=null;else d+='|E'+emoOut.i+'.'+emoOut.q}
     if((d!==lobSent&&now-lobSentAt>=110)||now-lobSentAt>2000){lobSent=d;lobSentAt=now;lobPend=true;var up={};up['mzRooms/'+slot+'/p/'+mySeat]={d:d,t:N.ts()};N.update(up).then(function(){lobPend=false},function(){lobPend=false;lobSent=''})}}
@@ -440,7 +440,13 @@ function lobEval(){var r=room;if(!r||!r.meta||started||!slot)return;var me=parse
 
   if(inForm){teaHide();if(cmp)renderCmp();else if(pick&&pick.settings)renderSettings();else renderLobby()}}
 var prevN={};
-function writeMyCard(c){c.realm=G.realmProgress();var up={};up['mzRooms/'+slot+'/card/'+mySeat]=JSON.stringify(c);return N.update(up).catch(function(){})}
+/* ★ 12-19 老師「有人按準備好但是判定沒有準備好導致無法出發」：網路不穩時「準備完成」可能沒真的寫到雲端，自己畫面卻顯示已準備，隊長那台按出發時讀雲端判定沒準備。
+   ⇒ 寫入失敗自動重試 3 次；已按準備完成的人每 4 秒到雲端核對一次，雲端沒有就再寫一次。 */
+var cardWant=null,cardChkAt=0;
+function writeMyCard(c,tries){c.realm=G.realmProgress();cardWant=JSON.stringify(c);var up={};up['mzRooms/'+slot+'/card/'+mySeat]=cardWant;tries=tries|0;
+ return N.update(up).catch(function(){if(tries<3&&slot&&!started)setTimeout(function(){if(cardWant===up['mzRooms/'+slot+'/card/'+mySeat])writeMyCard(parse(cardWant),tries+1)},1500);else{msgT='網路不穩：你的「準備」狀態沒送出去，請再按一次';try{G.toast(msgT,3500)}catch(e){}}})}
+function cardHeal(now){if(!inForm||started||!slot||!cardWant||now-cardChkAt<4000)return;cardChkAt=now;var want=parse(cardWant);if(!want.r)return;
+ N.get('mzRooms/'+slot+'/card/'+mySeat).then(function(v){if(started||!cardWant)return;var cur=parse(v);if(!cur.r&&parse(cardWant).r){var up={};up['mzRooms/'+slot+'/card/'+mySeat]=cardWant;N.update(up).catch(function(){})}}).catch(function(){})}
 /* 我負責的電腦隊友：沒選的自動補一位沒人用的；不歸我的清掉 */
 function fixMyAi(r){var c=parse(r.card&&r.card[mySeat]);if(!c.k)return false;var ai=c.ai||{},ch=false,used=[],i,s;
   /* 我的英雄如果還是系統預設的(a:1)，又跟座位比我前面的人撞到：自動換一位沒人用的(大家一進茶館就不會全部同一位)。親手選過的不動 */
@@ -511,7 +517,7 @@ function renderLobby(reset){
  G.roomFormation({seats:seats,target:s,code:code,reset:reset===true,
   action:host?'選擇種子與關卡':me.r?'取消準備':'準備完成',
   disabled:host?!!why:!me.r&&!allGo(r),
-  message:msgT||why||(host?'全員到齊，可以出發！':'等隊長帶隊出發'),
+  message:msgT||(host?why||'全員到齊，可以出發！':me.r?(why||'大家都準備好了，等隊長 '+seatName(r,cap)+'（'+cap+'P）按「選擇種子與關卡」出發'):why||'按「準備完成」'),
   back:backToTea,
   settings:function(){pick.settings=true;renderSettings()},
   select:function(i){
@@ -596,7 +602,7 @@ function depart(){
  }
 }
 function chooseStart(route){if(busy||!choosing)return;busy=true;
-  N.get('mzRooms/'+slot).then(function(r){if(!choosing||!r||r.meta.code!==code||r.meta.st!=='wait'||r.meta.host!==N.user().uid)throw fail('房間或隊長已變動，請重新確認');var why=whyNot(r);if(why){busy=choosing=false;room=r;msgT='剛剛有人換了角色：'+why;return renderLobby()}
+  N.get('mzRooms/'+slot).then(function(r){if(!choosing||!r||r.meta.code!==code||r.meta.st!=='wait'||r.meta.host!==N.user().uid)throw fail('房間或隊長已變動，請重新確認');var why=whyNot(r);if(why){busy=choosing=false;room=r;msgT='還不能出發（以雲端最新資料為準）：'+why;return renderLobby()}
     if(!sharedRoutes(r).trees.some(t=>t[0]===route.tree))throw fail('隊伍中還有人尚未解鎖這個幻境');
     var team=[],hum=[];for(var i=1;i<=4;i++){team.push(seatCard(r,i).k);hum.push(humans(r).indexOf(i)>=0?1:0)}
     var m=Object.assign({},r.meta,{st:'play',seed:route.seed,ring:route.ring,cfg:JSON.stringify({t:team,h:hum,hz:cfg.hz,route:route})}),up={};up['mzRooms/'+slot+'/meta']=m;
