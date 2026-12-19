@@ -993,7 +993,7 @@ function quizStep(){
  const pic=box.querySelector('img.pic')?.getAttribute('src')
  const text=q=>box.querySelector(q)?.textContent.trim().slice(0,300)||''
  return {v:quizRev,s:answerSeat,q:quiz?1:0,h:text('h2'),p:text('p:not(#mToast)')||text('.say'),t:text('.q,.qt'),f:text('#qres,.qans,#pzt,#pzn'),w:+(/repeat\((\d+)/.exec(grid?.style.gridTemplateColumns||'')?.[1]||0),pic,
- a:items.map(b=>[b.innerText.trim().slice(0,175)||((b.style.backgroundColor==='rgb(93, 107, 78)')?'■':'·'),b.disabled?1:b.classList.contains('sel')||b.style.borderColor?'s':0,b.parentNode===grid?1:0])}
+ a:items.map(b=>[(b.innerText.trim().replace(/\n?[✔✘][^\n]*$/,'').trim()||b.innerText.trim()).slice(0,175)||((b.style.backgroundColor==='rgb(93, 107, 78)')?'■':'·'),b.disabled?1:b.classList.contains('sel')||b.style.borderColor?'s':0,b.parentNode===grid?1:0,b.classList.contains('qa-ok')?(b.dataset.tg==='✔ 答對'?'O':'o'):b.classList.contains('qa-ng')?'x':0])}   /* ★ 12-19 老師「連線時作答，隊友看不到選了甚麼也不知道正確答案」：第 4 欄 O＝選了而且對、o＝正確答案、x＝選錯的 */
 }
 function receiveAnswer(s,v,i){
  if(!isHost||!canAnswer(s)||s!==answerSeat||s===mySeat||v!==quizRev||!shareInfo()?.quiz)return
@@ -1050,9 +1050,11 @@ function viewShared(d){
  if(d.pic&&/^\.\.\/minigame\/img\/[\w%.-]+\.(webp|jpg|png)$/i.test(d.pic)){let img=new Image();img.src=d.pic;img.style.maxHeight='18vh';card.appendChild(img)}
  line('h3',d.t)
  const grid=document.createElement('div');grid.style.cssText='display:grid;gap:4px;grid-template-columns:repeat('+Math.min(12,Math.max(1,d.w||1))+',minmax(0,1fr))'
- d.a.forEach(([txt,dis,cell],i)=>{
-  const b=document.createElement('button');b.type='button';b.textContent=txt;b.disabled=!active||dis===1
-  b.style.cssText='margin:3px 0;display:block;width:100%;min-height:42px;font:inherit;white-space:pre-line;border:2px solid '+(active?'#339972':'#c8d5db')+';border-radius:10px;background:'+(dis?'#c9eeda':'white')+';color:#19334a;padding:6px;opacity:1'
+ const who=d.s?(d.s===mySeat?'你':d.s+'P '+seatName(room,d.s)):'隊長'
+ d.a.forEach(([txt,dis,cell,mk],i)=>{
+  const b=document.createElement('button');b.type='button';b.disabled=!active||dis===1
+  b.textContent=mk==='O'?'✔ '+txt+'\n（'+who+'選的・答對）':mk==='o'?'✔ '+txt+'\n（正確答案）':mk==='x'?'✘ '+txt+'\n（'+who+'選的・答錯）':txt
+  b.style.cssText='margin:3px 0;display:block;width:100%;min-height:42px;font:inherit;white-space:pre-line;border:'+(mk?'3px':'2px')+' solid '+(mk==='x'?'#d9453a':mk?'#2e9e5a':active?'#339972':'#c8d5db')+';border-radius:10px;background:'+(mk==='x'?'#ffd6d1':mk?'#c4f0cf':dis===1?'#eef1f3':'white')+';color:'+(mk==='x'?'#8a1c12':mk?'#0d5a2a':'#19334a')+';font-weight:'+(mk?'900':'inherit')+';padding:6px;opacity:'+(dis===1&&!mk?'.75':'1')
   b.onclick=()=>{if(!active||lastPanel!==signature)return;pushAct(myChar,'Y'+d.v+'~'+i);flushActs()}
   if(cell){if(!grid.parentNode)card.appendChild(grid);grid.appendChild(b)}else card.appendChild(b)
  })
