@@ -3037,7 +3037,7 @@ function spellPoint(c,e,drag){
  c.mark=best?{target:best}:{x:p.x,y:p.y+(v3active?0:(hAt(p.x,p.y)||0)*12)}
 }
 function canAimSpell(){const c=S0?.chant;return !paused&&c?.s&&['magic','rev'].includes(c.kind)&&!spellSpec(hero(),c,1).fixed}
-function mobileChant(h){return h.k==='violin'&&['magic','rev'].includes(S0.chant?.kind)}
+function mobileChant(h){return (h.k==='violin'||h.k==='bard')&&['magic','rev'].includes(S0.chant?.kind)}
 
 function rangePreview(){
  const pulse=spellFlashes.get(S0)
@@ -6827,7 +6827,7 @@ function guardOff(){if(S0)S0.guard=0}
 const CHANT_SK=new Set(['不熟練習曲','餘音繞樑','天籟之音','圖層隱藏','色彩噴濺','萬物創生','小星星變奏曲','雙小提琴協奏曲','流浪者之歌','星手保護','流星降雨','同生共死','下課時光','神魔滅殺',
  /* ★ v5.706.0 老師 12-10「法師系、輔助型全部照建議改」：再開放 49 招(轉禍為福/修改代碼/運球不開放) */
  '火焰球','地獄之火','烈焰爆發','連鎖閃電','麻痺落雷','怒雷狂襲','死亡宣告','黑暗封印','毀滅禁咒','朱雀召喚','青龍召喚','四聖降臨','命運塔羅牌','星空祝福','九尾狐火','妖狐幻惑','禍世邪魅','弦月','滿月','永夜','神籤','破魔矢','神樂舞','救贖神光','治癒之風','璀璨聖光','神之賜福','神樹恩澤','平浪','順風令','聖母護世','七彩天使神光','聖潔彩繪','天界彩繪．毀滅與重生','日暮','烈日','永晝','邏輯優化','BUG修復','五科滿分考卷','壓力轉移','變臉戲法','舞台聚光燈','謝幕掌聲','動物召喚','動物守護','動物大軍','三分投射','絕殺灌籃']);
-for(const k of ['mona','solfall','locklord','mooncap'])for(const slot of ['s1','s2','bu'])CHANT_SK.add(HD[k][slot].n)
+for(const k of ['mona','solfall','locklord','mooncap','bard'])for(const slot of ['s1','s2','bu'])CHANT_SK.add(HD[k][slot].n)   /* ★ 12-20 老師：吟遊詩人全部技能改詠唱(一技二技中法術、爆發大法術)，唸的時候可以走、邊唱邊生效 */
 let CH_MUL=1;const CH_EM={1:1.5,2:2,3:3};function chRM(m){return m>=3?2.5:m>=2?1.75:m}   /* 效果倍率；範圍另算(小 1.5／中 1.75／終極 2.5 倍，避免超出畫面) */
 function skillChants(d,s){const sk=d[s];return !!sk&&!sk.p&&!(d.cls==='m'&&(s==='s1'||s==='s2'))&&CHANT_SK.has(sk.n)}
 function isChant(h,s){return skillChants(gemExtra(s)?HD[gemSource(h,s)]:h.d,gemSlot(h,s))}
@@ -6858,7 +6858,12 @@ function useReviveFeather(){
 function startChant(o){o.t=0;o.snd=0;S0.chant=o;S0.chg=null;S0.guard=0;S0.sit=0}
 const CH_BRK=.5;
 function chantBreak(){if(!S0.chant)return;{const h=hero(),g=h&&h.st.chG,sh=h&&h.st.shield;if(h&&h.alive&&g&&g.t>0&&sh&&sh.t>0&&sh.v>0){addTxt(S0.x,S0.y-124,'護盾擋住了！繼續詠唱','#9fd0ff');return}}S0.chant=null;chvBreak();addTxt(S0.x,S0.y-124,'詠唱被打斷！','#ff7a7a',1)}
-function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;c.snd-=dt;if(c.snd<=0)chvBeat(c);   /* ★ sfx2 (2026-12-10) 詠唱聲一下一下往上爬(第 0,1,2,3… 下)，每次新詠唱從頭數 */
+/* ★ 12-20 老師「詩人持續詠唱中就會發動效果」：每唱 1 秒一小段效果，唱完再整招發動 */
+function bardPulse(c,h){if(h.k!=='bard'||c.kind!=='magic'||S0.mp===2)return;c.pt=(c.pt||0)+1;const sk=c.s==='s1'?1:c.s==='s2'?2:3,col=sk===2?'#9fffc8':'#c8b8ff';
+ fx({k:'ring',x:S0.x,y:S0.y-30,r:sk===3?260:180,c:col});addTxt(S0.x,S0.y-150,'🎵','#ffe9a8');
+ if(sk!==2)sgFoes(sk===3?520:360).forEach(e=>{if(Math.random()<(e.boss?.1:sk===3?.3:.25)&&addSt(e,'sleep',(sk===3?3:2)/CTRL_R))addTxt(e.x,e.y-(e.d.h||60)-24,'💤','#c8b8ff')});
+ if(sk!==1)S0.team.forEach(t=>{if(t.alive&&!t.port&&!t.inTea)healE(t,t.mh*(sk===2?.03:.02),1)})}
+function chantTick(dt,locked){const c=S0.chant;if(!c)return;const h=hero();if(locked||!h.alive){chantBreak();return}c.t+=dt;if(h.k==='bard'){c.pa=(c.pa||0)+dt;if(c.pa>=1){c.pa-=1;try{bardPulse(c,h)}catch(e){}}}c.snd-=dt;if(c.snd<=0)chvBeat(c);   /* ★ sfx2 (2026-12-10) 詠唱聲一下一下往上爬(第 0,1,2,3… 下)，每次新詠唱從頭數 */
  if(c.t>=c.need){S0.chant=null;if(!c.s||spellSpec(h,c,1).type==='s')chvDone(c);else if(!folCtx())chvDroneOff(0);if(S0.tut&&c.kind==='magic'&&!folCtx())S0.tut.chd=hero().k;if(!c.s)fx({k:'ring',x:S0.x,y:S0.y-10,r:72,c:c.kind==='magic'?'#c9a8ff':'#ffe680'});
   if(c.kind==='item'){useReviveFeather();return}
   doCast(c.s,c.kind==='magic'?CH_EM[c.T||1]:1,c)}}   /* ★ 12-11 老師：小 +50%、中 +100%、終極 +200% */
@@ -6892,8 +6897,8 @@ function castRelease(s,mul){if(!hero().d[s])return;const n0=S0.sched.length,p0=S
  if(spellScope){const scope=spellScope;for(let i=n0;i<S0.sched.length;i++){const job=S0.sched[i],f=job.f;job.act??=S0.ai;job.f=()=>{const prev=spellScope;spellScope=scope;try{f()}finally{spellScope=prev}}}for(let i=p0;i<S0.proj.length;i++)if(S0.proj[i].tg)S0.proj[i].spellTarget=S0.proj[i].tg}
  if(mul!==1){for(let i=n0;i<S0.sched.length;i++)S0.sched[i].mul=mul;for(let i=p0;i<S0.proj.length;i++){S0.proj[i].dmg*=mul;S0.proj[i].r*=1.2}}}   /* ★ 12-11 老師：唸完不再跳「詠唱完成」字 */
 /* ===== ★ 老師 12-10 預覽定案：詠唱三級(小 2／中 5／終極 9 秒，速度可縮短)＋頭頂咒語光環＋填色頭亮光＋屬性漂流粒子＋完全詠唱演出(睜眼放招、光束、震動) ===== */
-const CH_T3=new Set(['天籟之音','萬物創生','流浪者之歌','同生共死','烈焰爆發','怒雷狂襲','毀滅禁咒','四聖降臨','永夜','禍世邪魅','神樂舞','璀璨聖光','神樹恩澤','聖母護世','天界彩繪．毀滅與重生','永晝']);
-const CH_T2=new Set(['神之賜福',/* ★ 12-19 老師：木靈使一技改中法術、耗能 6 */'餘音繞樑','色彩噴濺','雙小提琴協奏曲','流星降雨','地獄之火','連鎖閃電','黑暗封印','朱雀召喚','青龍召喚','命運塔羅牌','星空祝福','妖狐幻惑','滿月','治癒之風','平浪','聖潔彩繪','烈日','下課時光','BUG修復','動物大軍','絕殺灌籃','神魔滅殺','謝幕掌聲','壓力轉移']);
+const CH_T3=new Set(['天籟之音','無盡長眠','萬物創生','流浪者之歌','同生共死','烈焰爆發','怒雷狂襲','毀滅禁咒','四聖降臨','永夜','禍世邪魅','神樂舞','璀璨聖光','神樹恩澤','聖母護世','天界彩繪．毀滅與重生','永晝']);
+const CH_T2=new Set(['神之賜福','搖籃曲','天堂樂章',/* ★ 12-19 老師：木靈使一技改中法術、耗能 6 */'餘音繞樑','色彩噴濺','雙小提琴協奏曲','流星降雨','地獄之火','連鎖閃電','黑暗封印','朱雀召喚','青龍召喚','命運塔羅牌','星空祝福','妖狐幻惑','滿月','治癒之風','平浪','聖潔彩繪','烈日','下課時光','BUG修復','動物大軍','絕殺灌籃','神魔滅殺','謝幕掌聲','壓力轉移']);
 const CH_TB={1:1.5,2:3,3:4.5},   /* ★ T1218ad 老師 12-18：唸咒基本時間 小 1.5／中 3／大 4.5 秒(唸完加成照舊 ×1.5／×2／×3) */CH_TN={1:'小法術',2:'中法術',3:'終極法術'};
 function chTier(n){return CH_T3.has(n)?3:CH_T2.has(n)?2:1}
 const CH_RUNE='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ',CH_RFONT='"Segoe UI Historic","Segoe UI Symbol","Noto Sans Runic",serif';
