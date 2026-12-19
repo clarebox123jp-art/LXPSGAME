@@ -218,7 +218,7 @@ function eqPane(k){var i=teamIdx(k);
   return '<div class="eqw"><div class="eqg">'+EQ_SL.map(function(s){return '<button class="eqs em" disabled><small>'+s[2]+' '+s[1]+'</small><span class="eqe">空</span></button>'}).join('')+'</div>'
     +'<p class="eqn0">'+(inRun()?'🎒 這位英雄不在這一局的隊伍裡，所以不能穿裝備。':'🎒 裝備要進迷宮才拿得到：開寶箱、打倒 BOSS 都有機會。<br>進迷宮後回到這裡，就可以幫隊伍裡的英雄穿上、卸下、互相交換。')+'</p></div>'}
 
-function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()}if(L.indexOf(cur)<0)cur=L[0];if(!lesson)try{window.mzSigIntro&&window.mzSigIntro(cur)}catch(e){}   /* ★ T1218au 第一次看到這隻英雄先跳說明頁 */
+function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()}if(L.indexOf(cur)<0)cur=L[0];if(tab==='sg'&&!sgInfo(cur))tab='sk';if(!lesson)try{window.mzSigIntro&&window.mzSigIntro(cur)}catch(e){}   /* ★ T1218au 第一次看到這隻英雄先跳說明頁 */
   var k=cur,d=HD[k],th=TH[d.cls]||TH.m,st=el.firstChild,i=L.indexOf(k),lv=mzHLv(k),ti=teamIdx(k),run=inRun(),inT=run?ti>=0:A.teamK.indexOf(k)>=0,roles=[d.cls].concat(HROLE[k]||[]),fr=0;
   if(lesson){fr=lesson.left;lv=lesson.L}else try{fr=ptsFree(k)}catch(e){}
   ['c','a','t','b','b1','b2'].forEach(function(x){st.style.setProperty('--'+x,th[x])});
@@ -235,14 +235,23 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
    +'<div class="R'+cls+'"><div class="nmr"><div class="nm'+nc+'">'+nm+'</div><div class="lv">⭐ 幻境 Lv.'+lv+'</div></div>'
    +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run||from==='preset'?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
-   +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button></div>'
-   +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k))+'</div>'
+   +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button>'+(sgInfo(k)?'<button data-t="sg"'+(tab==='sg'?' class="on"':'')+'>🌟 專屬玩法</button>':'')+'</div>'
+   +'<div class="pane" id="dxPane">'+(tab==='sk'?skHtml(k):tab==='st'?stHtml(k):tab==='sg'&&sgInfo(k)?sgHtml(k):eqPane(k))+'</div>'
    +'</div>';
 restore();  bind(k,ti);
   fitSkills();
   /* 走路小人：正面→側面→背面輪流走 */
   clearInterval(rowT);var row=0;rowT=setInterval(function(){var w=el&&el.querySelector('.walk .wk');if(!w)return;row=(row+1)%3;w.style.backgroundPositionY=(-96*[0,2,1][row])+'px'},2600)}
 
+/* ★ 12-19 老師：所有英雄的專屬玩法都放進英雄圖鑑的分頁(資料同第一次點英雄跳出的說明頁 SIG_INFO) */
+function sgInfo(k){var M=window.MZ_SIG;return M&&M.info&&M.info[k]||null}
+function sgHtml(k){var M=window.MZ_SIG,I=sgInfo(k),d=A.HD[k]||{},h='';
+ h+='<div class="sgTab"><div class="sgTL"><p class="sgTr">🎯 戰鬥定位：<b>'+I.role+'</b></p><p class="sgTf">✨ 特色：'+I.feat+'</p>';
+ try{h+='<h4>⚔️ 核心玩法</h4><ul class="sgTs">'+M.line(d.s1)+M.line(d.s2)+(d.bu?'<li>'+M.ty(d.bu)+'<b>'+d.bu.n+'</b>（爆發）</li>':'')+'</ul>'}catch(e){}
+ h+=I.how?'<div class="sgTh"><h4>🌟 專屬玩法</h4><p>'+I.how+'</p><p class="sgTc">🎮 怎麼操作：'+I.ctl+'</p></div>':'<div class="sgTh sgTn"><h4>🌟 專屬玩法</h4><p>製作中，敬請期待！</p></div>';
+ h+='</div>';if(I.how&&M.img&&M.img.has(k))h+='<div class="sgTR"><img src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="專屬玩法遊戲畫面" onerror="this.parentNode.remove()"></div>';
+ return h+'</div>'}
+(function(){var st=document.createElement('style');st.textContent='#lxdex .sgTab{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}#lxdex .sgTL{flex:1 1 55%;min-width:0}#lxdex .sgTR{flex:1 1 45%}#lxdex .sgTR img{width:100%;border-radius:10px;border:2px solid #8cc6f0;display:block}#lxdex .sgTab p{margin:3px 0}#lxdex .sgTab h4{margin:8px 0 3px}#lxdex .sgTf{background:#fff1cf;border-radius:8px;padding:4px 8px}#lxdex .sgTs{list-style:none;margin:0;padding-left:2px}#lxdex .sgTs li{margin:2px 0}#lxdex .sgTs .sgTy{font-style:normal;font-size:.8em;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-right:.35em;white-space:nowrap}#lxdex .sgTh{margin-top:8px;background:#eaf6ff;border:2px solid #8cc6f0;border-radius:10px;padding:6px 10px}#lxdex .sgTn{background:#f3f3f3;border-color:#ccc}#lxdex .sgTc{font-weight:700;color:#1d5f8f}@media (max-height:560px){#lxdex .sgTab{font-size:13px;line-height:1.4}}';document.head.appendChild(st)})();
 const skillSizes=new Map();
 function fitSkills(){
  if(tab!=='sk')return;
@@ -282,7 +291,7 @@ function bind(k,ti){var st=el.firstChild;
     tab=t0;A.TI_SL=null;
     const pane=$('dxPane');
     st.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
-    pane.innerHTML=tab==='sk'?skHtml(k):tab==='st'?stHtml(k):eqPane(k);
+    pane.innerHTML=tab==='sk'?skHtml(k):tab==='st'?stHtml(k):tab==='sg'&&sgInfo(k)?sgHtml(k):eqPane(k);
     pane.scrollTop=0;bind(k,ti);fitSkills()}});
   if(tab==='sk'){try{if(window.__mzGear)window.__mzGear.skBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='st'){try{fmAtBind(k,st,function(){draw(0)})}catch(e){}}
