@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218an"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ad"></script><script src="../muzha-test/emote.js?v=T1218an"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218an';
+<script src="../muzha-test/tea.js?v=T1218ao"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218ad"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ao';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -525,6 +525,8 @@ html body:not(.touch) #bSit::after{content:'G';position:absolute;right:-4px;top:
 #mbox .bagR{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:#fff8e6;border:1px solid #ecd9a8;margin:5px 0}
 #mbox .bagR b{display:block;color:#3a2a10}#mbox .bagR em{font-style:normal;font-size:12px;color:#2e7d32;font-weight:700}#mbox .bagR em.nw{color:#a06a00}#mbox .bagR small{display:block;font-size:12px;color:#6b5a3a}
 #mbox .bagR .bi{font-size:26px;width:34px;text-align:center;flex:none}
+/* ★ T1218ao 老師 12-19：物品最愛愛心(圖片右上角)；最愛的物品回茶館不自動存進倉庫，留在背包 */
+.ch button[data-k]{position:relative}.favH{position:absolute;top:1px;left:30px;width:22px;height:22px;line-height:22px;border-radius:50%;background:rgba(255,255,255,.9);border:1.5px solid #e7a3c3;color:#d4a5b8;font-size:14px;text-align:center;cursor:pointer;z-index:2;font-style:normal;padding:0}.favH.on{color:#ff4f9a;border-color:#ff4f9a;background:#ffe3ef}.bagR .bi{position:relative}.bagR .bi .favH{left:auto;right:-12px;top:-8px}
 @media (max-height:520px){body.touch #btGain{bottom:auto;top:86px;left:150px;font-size:12px;line-height:1.45}#btBig{top:24%}}@keyframes encF{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
 #load{position:fixed;inset:0;z-index:30;background:#0d2216;display:flex;align-items:center;justify-content:center;font-size:18px}
 /* 老師 12-07：編組頁（冒險模式編組頁風格） */
@@ -1144,7 +1146,7 @@ html body #bGY{right:202px;bottom:238px}
 </style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218an"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ao"></script>
 <script src="../muzha-test/pack-start.js?v=T1217c"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1202,12 +1204,12 @@ html body #bGY{right:202px;bottom:238px}
 <script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/dz3d.js?v=T1218an"></script><script src="../muzha-test/realms.js?v=T1218an"></script>
-<script src="../muzha-test/scene9/surface.js?v=T1218an"></script><script src="../muzha-test/scene9/waterline.js?v=T1218an"></script><script src="../muzha-test/scene9/nature.js?v=T1218an"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218an"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
+<script src="../muzha-test/dz3d.js?v=T1218ao"></script><script src="../muzha-test/realms.js?v=T1218ao"></script>
+<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ao"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
-<script src="../muzha-test/realm_weather.js?v=T1218an"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218an"></script>
-<script src="../muzha-test/maze_stars.js?v=T1218an"></script>
+<script src="../muzha-test/realm_weather.js?v=T1218ao"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218ao"></script>
+<script src="../muzha-test/maze_stars.js?v=T1218ao"></script>
 <script src="../muzha-test/realm_history.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_mobs.js?v=T1218ad"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1216h"></script>
@@ -5734,6 +5736,9 @@ function mztFocus(){if(!MZT_ON)return;const el=$('form'),box=$('fmFocus');if(!el
    規則：探險結束(不管過關、全滅還是時間到)時，GM 有開「帶回個人倉庫」就把身上穿的＋包包裡的裝備和道具存進來；沒用完的幻境幣由小天使換成知識幣(×10)。 */
 /* ★ T1218an 12-19 老師：茶館倉庫同一件物品最多 99 個；道具列右邊有「放入背包」「賣出」兩組 ＋－(0 按－跳到最大、最大按＋跳回 0) */
 const WH_IMAX=99,WH_TEA_P={small:150,big:300,energy:250,stamina:200,hint:250,feather:1500,shp:300,trap:250},whSellP=k=>Math.floor((WH_TEA_P[k]||100)/2),WH_SELL={};
+function favOn(k){const W=whLoad();return !!(W.fav&&W.fav[k])}
+function favTog(k){const W=whLoad();W.fav=W.fav||{};if(W.fav[k]){delete W.fav[k];const b=W.bk&&W.bk[k]|0;if(b&&!S0){W.i[k]=Math.min(WH_IMAX,(W.i[k]|0)+b);delete W.bk[k]}toast('取消最愛',1200)}else{W.fav[k]=1;toast('💗 加入最愛：回茶館時留在背包，不存進倉庫',2200)}whStore();return !!W.fav[k]}
+const favTag=k=>'<i class="favH'+(favOn(k)?' on':'')+'" data-f="'+k+'" role="button" aria-label="最愛">'+(favOn(k)?'♥':'♡')+'</i>';
 function whStep(c,d,mx){if(d<0&&c<=0)return mx;if(d>0&&c>=mx)return 0;return Math.max(0,Math.min(mx,c+d))}
 const WH_MAX=100,WH_IT=[['small','小補血藥水'],['big','大補血藥水'],['energy','能量藥水'],['stamina','活力果汁'],['hint','答題提示卡'],['feather','奇蹟復活羽毛'],['shp','護盾藥水'],['trap','捕捉陷阱']];let WHD=null,WHT='all';
 function whLoad(){if(WHD)return WHD;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_wh')||'null')}catch(e){}if(!s||typeof s!=='object')s={};
@@ -5868,11 +5873,12 @@ function whLog(w,q,x){const W=whLoad();W.log.push({t:Date.now(),w,gid:q&&(q.gid|
 function whPack(q,on){return {gid:q.gid,n:q.n,icon:q.icon||'',slot:q.slot,slotN:q.slotN||'',r:q.r,rn:q.rn||'',color:q.color||'',fx:(q.fx||[]).map(e=>({k:e.k,v:e.v})),img:q.img||undefined,src:q.src||'',t:q.t||Date.now(),on:on||'',hold:q.hold?1:undefined}}
 function whSid(q){const s=String(q.gid||q.id||'');return '#'+(s.indexOf('-')>0?s.split('-').slice(1).join('-'):s.slice(-6))}
 /* 回到種種子畫面、沒有進行中的探險時：把上次帶出門沒結算到的東西(例如中途關掉又放棄續玩)放回倉庫 */
-function whSettle(){if(!S0&&teaSv())return;   /* ★ 12-14 存檔回茶館：那場探險還沒結束，帶出門的裝備和道具還在探險裡，不能在這裡放回倉庫(不然會變兩份) */const W=whLoad();let ch=0;W.g.forEach(q=>{if(q.out){delete q.out;ch=1}});if(W.outI){for(const k in W.outI.it)W.i[k]=(W.i[k]|0)+(W.outI.it[k]|0);W.outI=null;ch=1}if(ch)whStore()}
+function whSettle(){if(!S0&&teaSv())return;   /* ★ 12-14 存檔回茶館：那場探險還沒結束，帶出門的裝備和道具還在探險裡，不能在這裡放回倉庫(不然會變兩份) */const W=whLoad();let ch=0;W.g.forEach(q=>{if(q.out){delete q.out;ch=1}});if(W.outI){for(const k in W.outI.it)W.i[k]=(W.i[k]|0)+(W.outI.it[k]|0);W.outI=null;ch=1}if(W.outB){W.bk=W.bk||{};for(const k in W.outB.it)W.bk[k]=(W.bk[k]|0)+(W.outB.it[k]|0);W.outB=null;ch=1}if(ch)whStore()}
 /* 探險開始：倉庫裡「穿在這位英雄身上」的裝備帶進去；勾了要帶的道具放進物品包 */
 function whRunStart(){if(!WH_ON||!S0||S0.tut||S0.mp||!tcfg().keep)return;const W=whLoad();whSettle();let n=0;
  S0.team.forEach(t=>{const nm=MZ_NAME[t.k],a=W.g.filter(q=>q.on===nm&&!q.hold);if(!a.length)return;const used={};t.eq=[];a.forEach(q=>{if(used[q.slot])return;used[q.slot]=1;q.out=S0.rid;const c=whPack(q,'');c.local=1;c.wh=1;delete c.on;t.eq.push(c);n++});try{eqRecalc(t);t.hp=t.mh}catch(e){}});
  const tn=[];S0.team.forEach(t=>{const q=W.t.find(z=>z.on===MZ_NAME[t.k]);if(!q)return;t.tre={gid:q.gid,id:q.id,n:q.n,lv:q.lv||1,exp:+q.exp||0};tn.push(t.d.n+'：'+q.n+' Lv.'+t.tre.lv);try{eqRecalc(t);t.hp=t.mh}catch(e){}});if(tn.length)setTimeout(()=>toast('💎 帶著至寶出發：'+tn.join('、'),3600),2500);
+ if(W.bk){const ob={};for(const k in W.bk){const c=Math.min(W.bk[k]|0,Math.max(0,STK_MAX-(S0.inv[k]|0)));if(c>0){S0.inv[k]=(S0.inv[k]|0)+c;W.bk[k]-=c;ob[k]=c}if(!(W.bk[k]>0))delete W.bk[k]}if(Object.keys(ob).length){W.outB={rid:S0.rid,it:ob};n++}}
  const it={};WH_IT.forEach(q=>{const k=q[0],c=Math.min(W.carry[k]|0,W.i[k]|0,Math.max(0,STK_MAX-(S0.inv[k]|0)));if(c>0){S0.inv[k]=(S0.inv[k]|0)+c;W.i[k]-=c;it[k]=c}});if(Object.keys(it).length)W.outI={rid:S0.rid,it};
  if(n||W.outI){whLog('帶出門',null,n+' 件裝備'+(W.outI?'＋道具 '+JSON.stringify(it):''));whStore()}}
 /* 探險結束：回傳要顯示在結算畫面的一段文字 */
@@ -5883,8 +5889,8 @@ function whRunEnd(kind,half){if(!WH_ON||!S0||S0.tut||(S0.mp&&!MZF_ON))return '';
  if(tcfg().keep){const all=[];S0.team.forEach(t=>{if(mine(t))(t.eq||[]).forEach(q=>{if(!sent.includes(q.gid))all.push([q,MZ_NAME[t.k]])})});if(!MPF)(S0.gearBag||[]).forEach(q=>{if(!sent.includes(q.gid))all.push([q,''])});else if(hi>=0)(S0.gearBag||[]).slice().sort((a,b)=>String(a.gid)<String(b.gid)?-1:1).forEach((q,j)=>{const ow=q.own>0&&hs.includes(String(q.own))?String(q.own):hs[j%hn];if(ow===String(mySeat)&&!sent.includes(q.gid))all.push([q,''])});const here={};all.forEach(a=>{here[a[0].gid]=1});
   W.g=W.g.filter(q=>{if(q.out&&!here[q.gid]){whLog('探險中賣掉或丟掉',q);return false}return true});let add=0,lost=[];
   all.forEach(a=>{const q=a[0],o=W.g.find(z=>z.gid===q.gid);if(o){o.on=a[1];delete o.out;return}if(q.hold)return;if(whCount()>=WH_MAX){lost.push(q.n);return}const c=whPack(q,a[1]);if(!c.src)c.src='探險掉落';W.g.push(c);add++;whLog('帶回倉庫',c,c.src)});
-  const gift={small:1,stamina:1};let itn=0;if(!MPF||hi>=0)WH_IT.forEach(z=>{const k=z[0];let c=MPF?Math.floor((S0.inv[k]|0)/hn)+(hi<(S0.inv[k]|0)%hn?1:0):(S0.inv[k]|0)-(gift[k]|0);if(c<=0)return;if(!(W.i[k]>0)&&whCount()>=WH_MAX){lost.push(z[1]+'×'+c);return}const ov=Math.max(0,(W.i[k]|0)+c-WH_IMAX);if(ov>0){c-=ov;try{const T=window.__mzTea;if(T&&T.kcGain)T.kcGain(W,ov*whSellP(k),'mzover_'+Date.now()+'_'+k,'倉庫滿 99 自動賣出 '+z[1],()=>{try{whStore()}catch(e){}});else W.kc=(W.kc|0)+ov*whSellP(k)}catch(e){}lost.push(z[1]+' 超過 '+WH_IMAX+' 個的 '+ov+' 個已自動賣出(知識幣 +'+ov*whSellP(k)+')')}if(c<=0)return;W.i[k]=(W.i[k]|0)+c;itn+=c});W.outI=null;
-  L.push('🎒 帶回個人倉庫：新裝備 <b>'+add+'</b> 件、道具 <b>'+itn+'</b> 個（倉庫 '+whCount()+'/'+WH_MAX+' 格）'+(itn||add?'':'<small>　出發時送的 1 瓶小補血藥水和 1 瓶活力果汁不算</small>'));
+  const gift={small:1,stamina:1};let itn=0,favN=0;if(!MPF||hi>=0)WH_IT.forEach(z=>{const k=z[0];let c=MPF?Math.floor((S0.inv[k]|0)/hn)+(hi<(S0.inv[k]|0)%hn?1:0):(S0.inv[k]|0)-(gift[k]|0);if(c<=0)return;if(W.fav&&W.fav[k]){W.bk=W.bk||{};const kp=Math.min(c,Math.max(0,STK_MAX-(W.bk[k]|0)));if(kp>0){W.bk[k]=(W.bk[k]|0)+kp;c-=kp;favN+=kp}if(c<=0)return}if(!(W.i[k]>0)&&whCount()>=WH_MAX){lost.push(z[1]+'×'+c);return}const ov=Math.max(0,(W.i[k]|0)+c-WH_IMAX);if(ov>0){c-=ov;try{const T=window.__mzTea;if(T&&T.kcGain)T.kcGain(W,ov*whSellP(k),'mzover_'+Date.now()+'_'+k,'倉庫滿 99 自動賣出 '+z[1],()=>{try{whStore()}catch(e){}});else W.kc=(W.kc|0)+ov*whSellP(k)}catch(e){}lost.push(z[1]+' 超過 '+WH_IMAX+' 個的 '+ov+' 個已自動賣出(知識幣 +'+ov*whSellP(k)+')')}if(c<=0)return;W.i[k]=(W.i[k]|0)+c;itn+=c});W.outI=null;
+  if(favN)L.push('💗 最愛物品 <b>'+favN+'</b> 個留在背包，下次出發自動帶著');W.outB=null;L.push('🎒 帶回個人倉庫：新裝備 <b>'+add+'</b> 件、道具 <b>'+itn+'</b> 個（倉庫 '+whCount()+'/'+WH_MAX+' 格）'+(itn||add?'':'<small>　出發時送的 1 瓶小補血藥水和 1 瓶活力果汁不算</small>'));
   if(lost.length)L.push('<span style="color:#b3261e">⚠ 倉庫滿了，這些帶不回來：'+lost.map(esc).join('、')+'</span>')}
  else{W.g.forEach(q=>{delete q.out});L.push('🎒 老師目前沒有開放把裝備和道具帶回個人倉庫')}
  S0.team.forEach(t=>{if(!t.tre||!mine(t))return;const q=W.t.find(z=>z.gid===t.tre.gid);if(q&&(t.tre.exp>q.exp||t.tre.lv>q.lv)){if(t.tre.lv>q.lv)L.push('💎 至寶「'+esc(q.n)+'」升到 <b>Lv.'+t.tre.lv+'</b>');q.exp=t.tre.exp;q.lv=t.tre.lv}});
@@ -5955,8 +5961,8 @@ function whOpen(back,msg){
    const details=gearTxtM(q)
    add(['裝備',EQ_SL.find(s=>s[0]===q.slot)?.[1],q.on?'已指定':'未指定',q.on?'已安排':'未安排',q.hold?'待確認':''],[q.rn,q.n,q.slotN,whSid(q),q.on,...details],'<div class="bagR" style="border-color:'+esc(q.color||'#ecd9a8')+'">'+gearIco(q,36)+'<div style="flex:1;min-width:0"><b>'+esc((q.rn?q.rn+'・':'')+q.n)+'</b> <small style="opacity:.6">'+esc(q.slotN||'')+'　'+esc(whSid(q))+'</small>'+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+'<small style="display:block">'+details.map(esc).join('、')+'</small></div>'
     +'<select class="whOn" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"'+(q.hold?' disabled':'')+'><option value="">放在倉庫</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+'>'+esc(n)+' 穿</option>').join('')+'</select><button class="mb whD" data-g="'+esc(q.gid)+'" style="min-width:64px">丟掉</button></div>')});
- if(WHT==='all'||WHT==='item')WH_IT.forEach(z=>{const k=z[0],n=W.i[k]|0;if(n<=0)return;const c=Math.min(W.carry[k]|0,n);
-   add(['道具',k==='feather'?'復活':k==='hint'?'輔助':'回復',c?'已選攜帶':'未選攜帶',c?'已安排':'未安排'],[z[1],MZ_ITEM_INFO[k]?.d],'<div class="bagR"><span class="bi">'+mzItIc(k)+'</span><div style="flex:1"><b>'+z[1]+' ×'+n+'</b><small style="display:block;color:#3d6b4a">'+((MZ_ITEM_INFO[k]||{}).d||'')+'</small></div>'+whItemCtl(k,n,c)+'</div>')});
+ if(WHT==='all'||WHT==='item')WH_IT.forEach(z=>{const k=z[0],n=W.i[k]|0,bkn=W.bk&&W.bk[k]|0;if(n<=0&&!bkn)return;const c=Math.min(W.carry[k]|0,n);
+   add(['道具',k==='feather'?'復活':k==='hint'?'輔助':'回復',c?'已選攜帶':'未選攜帶',c?'已安排':'未安排'],[z[1],MZ_ITEM_INFO[k]?.d],'<div class="bagR"><span class="bi">'+mzItIc(k)+favTag(k)+'</span><div style="flex:1"><b>'+z[1]+' ×'+n+'</b>'+(bkn?'<small style="display:block;color:#d0377a;font-weight:800">💗 背包裡還留著 '+bkn+' 個（最愛，下次出發自動帶）</small>':'')+'<small style="display:block;color:#3d6b4a">'+((MZ_ITEM_INFO[k]||{}).d||'')+'</small></div>'+whItemCtl(k,n,c)+'</div>')});
  if(WHT==='all'||WHT==='mat')for(const held of [false,true])for(const q of matList(held?W.matHold:W.mats)){
   const source=MD[q.k.replace(/Q$/,'')]?.n||''
   add(['材料',q.quality?'優質':'普通',q.refine?'精練預備':'僅出售',held?'暫存':'已入庫','未安排'],[q.n,source],
@@ -5997,6 +6003,7 @@ function whOpen(back,msg){
  root.querySelectorAll('.whOn').forEach(s=>s.onchange=()=>{const q=W.g.find(z=>z.gid===s.dataset.g);if(!q)return;const v=s.value;if(v)W.g.forEach(z=>{if(z!==q&&z.on===v&&z.slot===q.slot)z.on=''});q.on=v;whStore();whOpen(back,v?'「'+esc(q.n)+'」下次會穿在 '+esc(v)+' 身上':'')});
  root.querySelectorAll('.whTr').forEach(s=>s.onchange=()=>{const q=W.t.find(z=>z.gid===s.dataset.g);if(!q)return;const v=s.value;if(v)W.t.forEach(z=>{if(z!==q&&z.on===v)z.on=''});q.on=v;whStore();whOpen(back,v?'至寶「'+esc(q.n)+'」下次會由 '+esc(v)+' 帶著':'')});
  root.querySelectorAll('.whD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定？';b.classList.add('pri');return}const k=W.g.findIndex(z=>z.gid===b.dataset.g);if(k<0)return;const q=W.g.splice(k,1)[0];whLog('從倉庫丟掉',q);whStore();whOpen(back,'丟掉了「'+esc(q.n)+'」')});
+root.querySelectorAll('.bagR .favH').forEach(f=>f.onclick=ev=>{ev.stopPropagation();favTog(f.dataset.f);whOpen(back)});
  root.querySelectorAll('.whC').forEach(b=>b.onclick=()=>{const k=b.dataset.k;W.carry[k]=whStep(Math.min(W.carry[k]|0,W.i[k]|0),+b.dataset.d,Math.min(W.i[k]|0,STK_MAX));whStore();whOpen(back)});
  root.querySelectorAll('.whS').forEach(b=>b.onclick=()=>{const k=b.dataset.k;WH_SELL[k]=whStep(Math.min(WH_SELL[k]|0,W.i[k]|0),+b.dataset.d,W.i[k]|0);whOpen(back)});
  root.querySelectorAll('.whSo').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=Math.min(WH_SELL[k]|0,W.i[k]|0);if(!n||b._busy)return;if(!b._ask){b._ask=1;b.textContent='確定賣 '+n+' 個？';b.classList.add('pri');return}b._busy=1;const nm=(WH_IT.find(z=>z[0]===k)||[k,k])[1],p=n*whSellP(k),T=window.__mzTea;
@@ -7879,7 +7886,7 @@ function openItems(){if(paused||!S0)return;mkey('KeyB');if(S0.mp){mpReq('L~1',ok
 function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="bagR"><span class="bi">'+ic+'</span><div><b>'+n+'</b><small>'+d+'</small></div></div>';let body='';
  if(BAGT==='c'){const list=[];if(I.small)list.push(['small',icI('hp','big2')+' 小補血藥水 ×'+I.small]);if(I.big)list.push(['big',icI('big','big2')+' 大補血藥水 ×'+I.big]);if(I.energy)list.push(['energy',icI('en','big2')+' 能量藥水 ×'+I.energy]);if(I.stamina)list.push(['stamina',icI('staj','big2')+' 活力果汁 ×'+I.stamina+'（耐力回滿、10 秒不耗耐力）']);if(I.trap)list.push(['trap',icI('trap','big2')+' 捕捉陷阱 ×'+I.trap+'（放在腳下；踩到的魔物或會逃跑的任務 NPC 被固定 3 秒（地上最多 3 個、放 90 秒））']);if(I.shp)list.push(['shp',icI('shp','big2')+' 護盾藥水 ×'+I.shp+'（10 秒內獲得血量 50% 的護盾；護盾還在時，詠唱不會被打斷）']);I.scroll.forEach((s,i)=>list.push(['sc'+i,icI('sc_'+s,'big2')+' 法寶卷軸：'+SCN[s]]));if(I.feather&&S0.team.some(t=>!t.alive&&!t.port))list.push(['feather',icI('feather','big2')+' 奇蹟復活羽毛 ×'+I.feather+'（立即救回一名隊友並補滿血）']);
   QB.forEach((k,i)=>{if(k)list.push(['q'+i,icI(QI[k].im,'big2')+' '+QI[k].n+'（'+QI[k].d+'）　'+'ZXC'[i]+' 鍵'])});
-  body=(list.length||I.rev?'<p class="bagN">'+(list.length?'點一下就使用':'')+'</p><div class="ch">'+list.map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join('')+'</div>':'<p>還沒有消耗品喔！開寶箱、逛小攤、打怪就能拿到。</p>')+(I.rev?`<p class="bagN">${icI('rev','big2')} 全隊復活 ×${I.rev}（全滅時小天使考驗沒過會自動使用，不用自己按）</p>`:'')+(I.feather?`<p class="bagN">${icI('feather','big2')} 奇蹟復活羽毛 ×${I.feather}（隊友倒下時可在這裡立即使用；全隊最後一人倒下時會自動使用）</p>`:'')}
+  body=(list.length||I.rev?'<p class="bagN">'+(list.length?'點一下就使用':'')+'</p><div class="ch">'+list.map(x=>`<button data-k="${x[0]}">${WH_IT.some(z=>z[0]===x[0])?favTag(x[0]):''}${x[1]}</button>`).join('')+'</div>':'<p>還沒有消耗品喔！開寶箱、逛小攤、打怪就能拿到。</p>')+(I.rev?`<p class="bagN">${icI('rev','big2')} 全隊復活 ×${I.rev}（全滅時小天使考驗沒過會自動使用，不用自己按）</p>`:'')+(I.feather?`<p class="bagN">${icI('feather','big2')} 奇蹟復活羽毛 ×${I.feather}（隊友倒下時可在這裡立即使用；全隊最後一人倒下時會自動使用）</p>`:'')}
  else if(BAGT==='mat'){
   const mats=matList(I.mats),harvest=realmFoodList(I.realmFood).map(([k,n])=>REALM_FOOD_NAMES[k]+' ×'+n).join('、')
   body=(S0.teaGift&&window.MazeGifts.state(whLoad(),S0.teaGift)!==2?'<p class="bagN">🎁 '+window.MazeGifts.goods[S0.teaGift][1]+'（回茶館可送禮）</p>':'')+(harvest?'<p class="bagN">🧺 地方食材（不佔格） '+harvest+'</p>':'')+'<p class="bagN">同種同品質共用一格，可在小攤出售。'+(S0.mp&&!MZF_ON||!tcfg().keep?'本次不帶回倉庫。':'回茶館自動入庫。')+'</p>'+(mats.map(q=>row(matIcon(q),q.n+' ×'+q.qty,matNote(q)+'・每件 '+q.price+' 幻境幣')).join('')||'<p>打倒魔物有機會取得材料。</p>')
@@ -7893,6 +7900,7 @@ function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="ba
   body=li.join('')}
  showModal(`<h2>🎒 物品包 <small style="font-size:14px;color:${bagFull()?'#c0392b':'#668'}">${bagCount()}/${BAG_MAX} 格${bagFull()?'（滿了！）':''}</small></h2><div class="bagT">${[['c','🧪 消耗品'],['g','🛡️ 裝備'],['mat','🧺 材料'],['q','📜 任務道具']].map(([k,n])=>`<button data-t="${k}" class="${k===BAGT?'on':''}">${n}</button>`).join('')}</div><div class="bagB">${body}</div><div class="row"><button class="mb pri" id="mOk">關閉</button></div>`,true);
  $('mOk').onclick=closeModal;$('mbox').querySelectorAll('.bagT button').forEach(b=>b.onclick=()=>bagDraw(b.dataset.t));if($('bagP'))$('bagP').onclick=()=>{closeModal();teamInfo(S0.ai)};$('mbox').querySelectorAll('.bagD').forEach(b=>b.onclick=()=>{if(!b._ask){b._ask=1;b.textContent='確定丟掉？';b.classList.add('pri');return}if(S0.mp){mpReq('d~'+b.dataset.g,ok=>{if(ok)toast('丟掉了',1200)});return}gearTake(b.dataset.g);toast('丟掉了',1200);bagDraw('g')});
+ $('mbox').querySelectorAll('.ch .favH').forEach(f=>f.onclick=ev=>{ev.stopPropagation();ev.preventDefault();favTog(f.dataset.f);bagDraw('c')});
  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,h=hero();
   if(/^q\d$/.test(k)){closeModal();useQ(+k[1]);return}
   if(k==='feather'){
