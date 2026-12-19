@@ -268,6 +268,13 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #toast{left:50%;top:172px;transform:translateX(-50%);font-weight:700;font-size:18px;text-align:center;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .25s;max-width:90vw}
 .padT{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}.padT th{text-align:left;padding:5px 8px;background:#0001;font-size:13px}.padT td{padding:5px 8px;border-bottom:1px solid #0001;vertical-align:middle}.padT td:first-child{width:44%}.padT td b{font-size:15px;color:#8a4b00}
 .hlpT{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-2px 0 8px}.hlpT .mb{padding:5px 12px;font-size:14px}#modal button:focus-visible,#modal .mb:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+#ctlW{position:fixed;z-index:8;left:12px;bottom:200px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none;zoom:var(--uk,1)}
+#ctlB{pointer-events:auto;padding:4px 10px;border-radius:14px;border:2px solid #ffcc44;background:rgba(20,30,50,.85);color:#fff;font:700 13px system-ui,"Noto Sans TC",sans-serif;cursor:pointer}
+#ctlP{pointer-events:none;background:rgba(12,20,36,.82);border:1px solid rgba(255,204,68,.55);border-radius:10px;padding:5px 8px;color:#fff;font-size:12px;line-height:1.25;max-height:min(62vh,430px);overflow:hidden;max-width:min(46vw,300px)}
+#ctlP b{display:block;color:#ffe066;font-size:12px;margin-bottom:2px}
+#ctlP table{border-collapse:collapse}#ctlP td{padding:1px 4px;white-space:nowrap;vertical-align:middle}#ctlP td:first-child{color:#cfe0ff;padding-left:0}#ctlP td:last-child{font-weight:800;color:#fff}
+#ctlP .psG{font-size:1.05em}
+@media(max-height:500px){#ctlP{font-size:10.5px;max-height:58vh}#ctlP td{padding:0 3px}}
 html.gpNav :is(button,[role=button],a,input,select,.mb):focus{outline:4px solid #ffd54a!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,213,74,.35)!important}
 #hint{left:50%;bottom:8px;transform:translateX(-50%);font-size:12px;color:#cfe;opacity:.85;text-align:center;white-space:nowrap}
 .btn{position:fixed;z-index:6;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,40,30,.55);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;line-height:1.05;touch-action:none;font-size:12px;padding:0}
@@ -7321,7 +7328,8 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(nx||ny){if(!GPD.nav||now-GPD.navT>(GPD.nav===1?380:160)){const k=nx?(nx>0?'ArrowRight':'ArrowLeft'):(ny>0?'ArrowDown':'ArrowUp');GPD.sent[k]=0;gpKey(k,true);gpKey(k,false);{const fa=document.activeElement;if(nx&&fa&&fa.type==='range'&&L.contains(fa)){fa.value=Math.max(+fa.min||0,Math.min(+fa.max||100,(+fa.value||0)+nx*(+fa.step||5)));fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}else gpMoveFocus(L,nx,nx?0:ny)}GPD.nav++;GPD.navT=now}}else GPD.nav=0
   const CF=GPD.kind==='xb'?0:1,BK=1-CF;   /* ★ 12-19 老師「搖桿也要適用 XBOX」：Xbox 習慣下面 A＝確定、右邊 B＝返回；PS(○確定✕返回)、Switch(A確定B返回)都是右確定下返回 */
   if(B[CF]&&!P[CF]){const a=document.activeElement,bs=gpBtns(L);if(a&&a!==document.body&&L.contains(a))a.click();else{const t=L.querySelector('.pri:not([disabled])')||bs[0];t?.click()}}
-  if((B[BK]&&!P[BK])||(B[9]&&!P[9])){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
+  const QZ=L.id==='kbq'||!!L.querySelector?.('.pz,.opts,#kbq,#pzc,#pzb');   /* ★ 12-19 老師「Xbox 按 B 時不能直接選錯誤或跳過」：題目(知識戰、石碑、連連看…)開著時返回鍵不作用，避免一按就放棄＝答錯 */
+  if((B[BK]&&!P[BK]&&!QZ)||(B[9]&&!P[9])){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
   if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
   if((B[4]&&!P[4])||(B[5]&&!P[5])){const pg=[...L.querySelectorAll('.mzs-nav [data-page]')];if(pg.length){const c=pg.findIndex(b=>b.getAttribute('aria-pressed')==='true');const nb=pg[(c+(B[5]?1:pg.length-1))%pg.length];nb.click();nb.focus()}const ts=[...L.querySelectorAll('.hlpT button')];if(ts.length){const c=ts.findIndex(b=>b.classList.contains('pri'));ts[(c+(B[5]?1:ts.length-1))%ts.length].click();setTimeout(()=>document.querySelector('#modal .hlpT .pri')?.focus(),0)}}   /* L1/R1 切換說明分頁 */
  }else{
@@ -7329,7 +7337,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(B[2]&&!P[2]&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
   for(const i in GPM)gpKey(GPM[i],!!B[i]);
   if(B.some(Boolean))AIM.on=0;
-  if(mag>.22&&joyId===null){const k=Math.min(1,(mag-.22)/.7)/mag;joy.x=ax*k;joy.y=ay*k;joy.on=1;joy.run=mag>(joy.run?.82:.93);GPD.mv=1}else if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
+  if(mag>.22&&joyId===null){const k=Math.min(1,(mag-.22)/.7)/mag;joy.x=ax*k;joy.y=ay*k;joy.on=1;joy.run=mag>(joy.run?.9:.985);GPD.mv=1}   /* ★ 12-19 老師「推到底才開始奔跑」：走路速度在 0.92 前就到滿，奔跑要推到 0.985 以上(放到 0.9 以下停跑) */else if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
  }
  GPD.prev=B}
 addEventListener('gamepadconnected',e=>{GPD.kind=gpKind(e.gamepad&&e.gamepad.id);if(!GPD.on){GPD.on=1;requestAnimationFrame(gpTick)}try{toast('🎮 已連接'+({ps:' PlayStation',sw:' Switch',xb:' Xbox'}[GPD.kind])+' 搖桿：左類比移動，操作說明有「🎮 搖桿」分頁',3500)}catch(e){}});
@@ -8804,14 +8812,35 @@ ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:r[1]}</b>${r[3]?'：'+r
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
 function helpTabsOn(back){document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=()=>{const j=+b.dataset.ht;if(j===0)guide(back,0);else if(j===1)help(back,'pc');else if(j===2)help(back,'tc');else padHelp(back)})}
 function psG(t){return String(t).replace(/[□✕○△]/g,c=>`<i class="psG" style="color:${{'□':'#d65aa8','✕':'#3f7fd6','○':'#e0413a','△':'#1f9e7a'}[c]}">${c}</i>`)}
+const PAD_ROWS=[['移動（推到底＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['切換鎖定目標（知識戰選答案）','右類比 左／右','右類比 左／右','右類比 左／右'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
+const xbG=t=>String(t).replace(/^([ABXY])$/,(m,c)=>`<i class="psG" style="color:${{A:'#3aa53a',B:'#e0413a',X:'#3f7fd6',Y:'#d8a51c'}[c]}">${c}</i>`);
 function padHelp(back){const k=GPD.kind||'ps',ps=k!=='sw'&&k!=='xb'||k==='ps',cur=k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation';
- const R=[['移動（推到底＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['切換鎖定目標（知識戰選答案）','右類比 左／右','右類比 左／右','右類比 左／右'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
- const xbG=t=>String(t).replace(/^([ABXY])$/,(m,c)=>`<i class="psG" style="color:${{A:'#3aa53a',B:'#e0413a',X:'#3f7fd6',Y:'#d8a51c'}[c]}">${c}</i>`);
+ const R=PAD_ROWS;
  showModal(`<h2>操作說明</h2>${helpTabs(3)}<p style="margin:.3em 0">支援 <b>PS4、PS5、Switch Pro、Xbox 手把</b>。用藍牙或 USB 接上電腦／平板後<b>按任一鍵</b>就會啟用${GPD.on?'，目前偵測到：<b>'+cur+'</b>':''}。</p>
 <table class="padT"><tr><th>動作</th><th>PS4／PS5</th><th>Switch</th><th>Xbox</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td><b>${psG(r[1])}</b></td><td><b>${r[2]}</b></td><td><b>${xbG(r[3])}</b></td></tr>`).join('')}
 <tr><td>視窗、選單</td><td colspan="3">十字鍵或左類比選按鈕／翻頁；<b>確定：○（Switch A、Xbox A）</b>，<b>返回：✕（Switch B、Xbox B）</b>；<b>L1／R1（Switch L／R、Xbox LB／RB）切換說明分頁</b></td></tr></table>
 <p style="font-size:.85em;opacity:.8">攻擊會自動對準最近的敵人。按鍵配置參考《奇幻生活 i》：攻擊在左、閃避在下、互動在右、技能在肩鍵。</p><div class="row"><button class="mb pri" id="mOk">好</button></div>`,true);
  $('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
+/* ★ 12-19 老師「左下新增一個收合的操作快捷視窗，尤其是讓搖桿玩家可以一眼看懂所有的操作按鍵」：
+   ? 鈕上方一顆「🎮 操作」，點一下展開／收合(記在這台裝置)。內容自動跟裝置：接了搖桿＝目前手把(PS／Switch／Xbox)的按鍵；
+   電腦＝目前鍵盤設定(含自訂快捷鍵)；手機平板＝畫面按鈕說明。第一次接上搖桿時自動展開。只在探險中顯示，不擋點擊(只有按鈕能點)。 */
+let CTL_OPEN=(()=>{try{return localStorage.getItem('mzT_ctlOpen')==='1'}catch(e){return false}})(),CTL_K='',CTL_PAD0=0;
+function ctlRows(){
+ if(GPD.on){const k=GPD.kind||'ps',i=k==='sw'?2:k==='xb'?3:1;return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把',PAD_ROWS.map(r=>[/推到底/.test(r[0])?'移動（推到底＝跑）':r[0].replace(/（.*）/,''),k==='ps'?psG(r[i]):k==='xb'?xbG(r[i]):esc(r[i])]).concat([['選單、題目','十字鍵選・'+(k==='xb'?xbG('A'):k==='sw'?'A':psG('○'))+' 確定']])]}
+ if(helpDev()==='tc')return ['📱 畫面按鈕',HELP_ROWS.filter(r=>!/詠唱瞄準|拉近拉遠/.test(r[0])).map(r=>[r[0],esc(r[2])])]
+ const K=id=>esc(kmLabel(kmCur(id)));
+ return ['⌨️ 鍵盤（可在設定「操控」改）',[['移動',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['跑','方向鍵連點兩下'],['普攻','滑鼠左鍵／'+K('atk')+'（按住蓄力）'],['跳',K('jump')],['翻滾',K('roll')],['防禦',K('guard')+'／右鍵'],['技能一、二',K('s1')+'、'+K('s2')],['極限爆發',K('bu')],['英雄寶石',K('gT')+'、'+K('gY')],['互動',K('act')],['道具 1／2／3',K('i1')+'、'+K('i2')+'、'+K('i3')],['換隊友','1～4／'+K('next')],['坐下',K('sit')],['物品包',K('bag')],['大地圖',K('map')],['四人詳情',K('team')],['表情',K('emo')],['鎖定目標','滑鼠點敵人'],['暫停','Esc']]]}
+function ctlDraw(force){let w=$('ctlW');
+ if(!w){w=document.createElement('div');w.id='ctlW';w.innerHTML='<button type="button" id="ctlB"></button><div id="ctlP"></div>';document.body.appendChild(w);
+  $('ctlB').onclick=e=>{e.stopPropagation();CTL_OPEN=!CTL_OPEN;try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0')}catch(_){}ctlDraw(1)};
+  ['pointerdown','touchstart','mousedown'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()))}
+ const show=!!(S0&&!S0.won&&!S0.dead&&!(window.__mzTea&&__mzTea.isOpen&&__mzTea.isOpen()));w.style.display=show?'':'none';if(!show)return;
+ const hb=$('helpB'),r=hb&&hb.getBoundingClientRect();if(r&&r.width){w.style.left=Math.round(r.left)+'px';w.style.bottom=Math.round(innerHeight-r.top+6)+'px'}
+ const [t,rows]=ctlRows(),key=t+'|'+CTL_OPEN+'|'+rows.length+'|'+JSON.stringify((window.MZPrefs&&MZPrefs.get('keymap'))||{});if(!force&&key===CTL_K)return;CTL_K=key;
+ $('ctlB').innerHTML=(GPD.on?'🎮':'⌨️')+' 操作 '+(CTL_OPEN?'▼':'▲');$('ctlB').setAttribute('aria-expanded',String(CTL_OPEN));
+ const P=$('ctlP');P.hidden=!CTL_OPEN;if(CTL_OPEN)P.innerHTML='<b>'+t+'</b><table>'+rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>'}
+setInterval(()=>{try{if(GPD.on&&!CTL_PAD0){CTL_PAD0=1;if(!CTL_OPEN){CTL_OPEN=true}}ctlDraw()}catch(e){}},500);
+addEventListener('mz-pref-refresh',()=>{try{ctlDraw(1)}catch(e){}});
 /* ★ 12-13 老師「pc 版按 M 可以展開放大的全地圖，看到每一個已經探索過的房間及機關、任務、寶箱位置」：
    M(或點右上小地圖)打開接近整個畫面的大地圖，再按一次 M／Esc／關閉鍵收起。走過的房間照實際地形畫(牆、水、高台、橋、石階)，
    上面用圖示標出寶箱(顏色＝箱子等級)、機關、解謎石台、石碑、傳送門、商店、委託人和委託目標、怪物、BOSS、自己和隊友；
