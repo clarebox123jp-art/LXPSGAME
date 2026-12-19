@@ -1007,7 +1007,7 @@ html body #bGY{right:202px;bottom:238px}
  html body #bGY{right:151px;bottom:151px}
 }
 </style>
-<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218at4">
+<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218at5">
 <style>
 #modal #mbox.groveBox{position:fixed;inset:0;zoom:1!important;border-radius:0;animation:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;overflow:hidden!important;box-sizing:border-box;padding:0!important;border:0;outline:none;background:#123e34;max-width:none!important}
 .grove{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3vh;padding:1.6vh 2vw 2vh;box-sizing:border-box;font: bold clamp(15px,min(1.61vw,2.8vh),38px)/1.35 LxAdvS2,system-ui,sans-serif;color:#294638;background:linear-gradient(#092739bf,transparent 40%,#122c21c9),url(img/plant_bg.webp) center/cover;text-align:center}
@@ -7731,7 +7731,7 @@ const BL=[
 const RN=['','普通','稀有','傳說'],RC=['','#6b9e78','#2f7fd0','#d08a10'];
 /* ★ T1218at 老師 12-19：祝福改直式三張卡＋每種專屬圖(Codex bless13，沒圖時先用色塊＋圖示)，依類型主色：攻擊紅橙／守護回復綠／技能能量藍紫／財富金 */
 const BLT={atk:'a',rspike:'a',burn:'a',crit:'a',swb:'a',hp:'g',regen:'g',qh:'g',roll:'b',chant:'b',cd:'b',en:'b',coin:'y'},BLTN={a:'攻擊',g:'守護',b:'技能',y:'財富'},BLI={atk:'⚔️',rspike:'🎋',burn:'🔥',crit:'🎯',swb:'💥',hp:'💚',regen:'🍵',qh:'📖',roll:'🌪️',chant:'🔮',cd:'⏳',en:'💧',coin:'💰'};
-const blArt=id=>'<div class="blArt"><i>'+(BLI[id]||'✨')+'</i><img src="../muzha-test/img/bless_'+id+'.webp?v=T1218at" alt="" onerror="this.remove()"></div>';
+const blArt=id=>'<div class="blArt"><i>'+(BLI[id]||'✨')+'</i><img src="../muzha-test/img/bless_'+id+'.webp?v=T1218at" alt="" onload="this.closest(\'.blc\')?.classList.add(\'hasArt\')" onerror="this.remove()"></div>';
 function blCard(b,i,rar){const cur=blCur(b.id),lv=blLv(b),nl=Math.min(BL_MAX,lv+rar),nv=blV(b,nl);return '<button class="blc t'+(BLT[b.id]||'a')+' r'+rar+'" data-i="'+i+'" style="--d:'+(i*.12)+'s">'+blArt(b.id)+'<span class="blTy">'+BLTN[BLT[b.id]||'a']+'</span><b class="blN">'+b.n+'</b><span class="blLv">'+(lv?'Lv.'+lv+' → Lv.'+nl:'Lv.'+nl)+(nl>=BL_MAX?' <em>滿級</em>':'')+'</span><span class="blD">'+b.d(nv)+'</span>'+(lv?'<small>現在 '+blS(b,cur)+' → '+blS(b,nv)+'</small>':'')+'</button>'}
 /* 選好之後：卡片移到正中間放大發光 → 化成粒子 → 顯示得到的效果；每一段都有音效 */
 function blPickFx(el,txt,done){const box=$('mbox');box.classList.add('blPicking');box.querySelectorAll('.blc').forEach(c=>{if(c!==el)c.classList.add('blGone')});
