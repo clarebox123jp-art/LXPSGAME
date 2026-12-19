@@ -122,7 +122,7 @@ function gemPane(k){
  if(!row||row.gid!==gemSel||gemIdx>=A.gemCap(row)){gemSel=row?.gid||'';gemIdx=0}
  const find=(q,i)=>list.find(g=>bound[g.id]?.[0]===q.gid&&bound[g.id][1]===i)
  const cats=['素質','元素攻擊','元素防禦','英雄'],color=['#24b7a8','#eb6c41','#458ddd','#9669e5']
- const icon=g=>'<i class="gc" style="background-position:'+['0 0','100% 0','0 100%','100% 100%'][cats.indexOf(g.cat)]+'"></i>'
+ const icon=g=>g.k&&A.gemIcoH?A.gemIcoH(g.tier,0,g.k,g.n):'<i class="gc" style="background-position:'+['0 0','100% 0','0 100%','100% 100%'][cats.indexOf(g.cat)]+'"></i>'
  const out=['<div class="gembox"><div class="gemhead"><b>技能寶石　·　英雄收藏 '+list.filter(g=>g.k).length+' 顆</b><small>稀有無槽　史詩 1 槽　傳說 2 槽　神話 3 槽<br>個人收藏不佔空間，不能出售或贈送。每顆可免費移動。</small></div>']
  if(!row)out.push('<p>請先穿戴史詩以上裝備，或在個人倉庫指定史詩以上至寶。</p>')
  if(run)out.push('<p>探險期間僅供查看，結束探險回茶館後可以鑲嵌。</p>')
@@ -139,7 +139,7 @@ function gemPane(k){
  out.push('<div class="gemtabs">'+cats.map(c=>'<button data-gcat="'+c+'" class="'+(c===gemCat?'active':'')+'">'+icon({cat:c})+c+'</button>').join('')+'<button data-gem="" '+(!curGem||run?'disabled':'')+'>拆下</button></div>')
  if(curGem)out.push('<p><b>'+A.esc(curGem.name)+'</b>　'+A.esc(curGem.desc)+'</p>')
  if(curGem?.k&&!run)out.push('<div class="gemtabs"><button data-hot="gT">設為 T</button><button data-hot="gY">設為 Y</button></div>')
- if(gemCat==='英雄')out.push('<p>技能一、二練滿 Lv.10 各得一顆。英雄寶石只能裝在至寶上，最多兩顆。點已鑲嵌的槽位可交換 T、Y，爆發專屬原英雄。</p>'+(row!==treOf(k)||!row?'<p>請選擇有鑲嵌槽的至寶。</p>':''))
+ if(gemCat==='英雄')out.push('<p>技能一、二練到 Lv.4 得寶石（初學），Lv.7 進化熟練、Lv.10 進化大師（同一顆）。只有原英雄能練經驗，別的英雄裝備只能用 4／7／10 級。英雄寶石只能裝在至寶上，最多兩顆。點已鑲嵌的槽位可交換 T、Y，爆發專屬原英雄。</p>'+(row!==treOf(k)||!row?'<p>請選擇有鑲嵌槽的至寶。</p>':''))
  else out.push('<p>'+(gemCat==='素質'?'六個裝備部位與至寶皆可鑲嵌。':(gemCat==='元素攻擊'?'限主手、副手或至寶。':'限頭部、身軀、腿部或飾品。')+'同屬性每顆提升一級，最多 Lv.3（30%）。')+' 選好上方槽位，再點寶石鑲嵌。</p>')
  if(gemCat==='英雄')out.push('<input id="gemQuery" type="search" aria-label="搜尋英雄或招式" placeholder="搜尋英雄或招式" style="box-sizing:border-box;width:100%;padding:10px 14px;font:inherit;border-radius:12px;border:2px solid #e1cca4;margin-bottom:8px" value="'+A.esc(gemSearch)+'">')
  out.push('<div class="catalog">')
@@ -225,7 +225,8 @@ function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.
 function levelBtn(n,l,max){
  return (l>=max?' Max':'')+'<button type="button" data-preview="'+n+'" style="height:1.65em;min-width:0;padding:0 .55em;margin:0;color:white;background:#51429c;border:1px solid #8070d0">等級預覽</button>'
 }
-/* ★ T1218q 總部複核 Codex fire1218：等級預覽照實際規則寫(game.html sklB／BUL_PCT 只加在「這招造成的傷害」)，
+/* ★ 12-19 老師：技能升級改成依定位加不同項目(傷害／狀態時間／成功率／補血／護盾／冷卻)，文字由 game.html sklFxTxt 提供。
+   ★ T1218q 總部複核 Codex fire1218：等級預覽照實際規則寫(game.html sklB／BUL_PCT 只加在「這招造成的傷害」)，
    不再用描述關鍵字猜傷害類型；治療、護盾、狀態與持續時間不隨等級變。技能滿級另得英雄寶石。 */
 function showLevels(k,n,btn){
  if(!api()||!A.HD[k]||!A.HD[k][n])return
@@ -239,11 +240,12 @@ function showLevels(k,n,btn){
  box.querySelector('b').textContent=s.n+' · 等級預覽'
  const panel=box.querySelector('section'),ps=panel.querySelectorAll('p')
  ps[0].textContent=s.d||''
- ps[1].textContent=(burst?'吃果實升級':'用這招就會累積經驗')+'；每升 1 級，只加「這招造成的傷害」'+step+'%。補血、護盾、有利不利狀態和持續秒數都不變，所以只補血或只加狀態的招式，升級後效果一樣。'+(burst?'':'升到滿級還會得到 1 顆英雄寶石。')
+ const kd=!burst&&A.sklKind?A.sklKind(k,n):'d',KI=A.SKF_INFO&&A.SKF_INFO[kd]
+ ps[1].textContent=burst?'吃果實升級；每升 1 級，爆發傷害 +'+step+'%。':'用這招就會累積經驗。這招是「'+(KI?KI[0]:'傷害型')+'」：每升 1 級，'+(KI?KI[1]+(KI[2]<0?' -'+(-KI[2]):' +'+KI[2])+(kd==='r'?' 個百分點':'%'):'這招傷害 +'+step+'%')+'（依這招的定位決定升級加哪一項）。升到滿級還會得到 1 顆英雄寶石。'
  for(let i=1;i<=max;i++){
    const row=D.createElement('div')
    row.style.cssText='padding:.32em .5em;margin-top:.2em;border-radius:.4em;background:'+(i===level?'#ffe6a6;font-weight:800':'#eeeafa')
-   row.textContent='Lv.'+i+(i===max?'（Max）':'')+(i===level?' ← 現在':'')+'　'+(i===1?'基礎效果':'這招傷害 +'+(i-1)*step+'%')+(i===max&&!burst?'・得英雄寶石':'')
+   row.textContent='Lv.'+i+(i===max?'（Max）':'')+(i===level?' ← 現在':'')+'　'+(i===1?'基礎效果':burst?'爆發傷害 +'+(i-1)*step+'%':A.sklFxTxt?A.sklFxTxt(k,n,i):'這招傷害 +'+(i-1)*step+'%')+(i===max&&!burst?'・得英雄寶石':'')
    panel.appendChild(row)
  }
  const close=e=>{if(e)e.stopPropagation();try{box.close()}catch(_){box.remove()}}

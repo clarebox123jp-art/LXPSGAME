@@ -1005,6 +1005,12 @@ function doorAsk(sv){if(A.resting){leave();return}if(sv&&sv.quick&&!sv.old){if(!
 function leave(){open=false;roomOff();cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();var d=done;done=null;if(d)d()}
 /* ★ 12-14 老師截圖：櫃台視窗右邊有兩條捲軸(清單一條、整個視窗一條)。改成視窗本身不捲，只有中間清單(.teaScr)捲；標題和最下面那排按鈕固定，不會被切到 */
 function modal(html){A.showModal(html,false);var b=$('mbox');if(b&&b.querySelector(':scope>.teaScr'))b.classList.add('teaFixM')}
+/* ★ 12-19 老師：開放測試版玩家進遊戲先看到 GM 公告(英雄使用權調整＋天賦星盤新規則)，每台裝置只自動跳一次，信箱裡也留一封 */
+function annPop(next){var w=W(),x=(w.mail||[]).filter(function(q){return q.id==='ann1219'})[0];if(!x||w.annPop1219)return false;w.annPop1219=1;x.read=1;save();
+  var q=0;try{q=window.__mzStarQuota?window.__mzStarQuota():0}catch(e){}
+  var mine=w.starRf?'<p style="margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff3c4;border:2px solid #e0b040;font-weight:700">✨ 你原本點亮的 '+w.starRf+' 顆星已經全部退回；照你現在英雄的等級，你有 '+q+' 個星點可以重新分配。</p>':'<p style="margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#eef6ff;border:2px solid #9cc0e8;font-weight:700">✨ 照你現在英雄的等級，你有 '+q+' 個星點可以用。</p>';
+  modal('<h2>📮 '+A.esc(x.title)+'</h2><div class="teaScr" style="text-align:left;line-height:1.7;white-space:normal">'+A.esc(x.body).replace(/\n/g,'<br>')+mine+'</div><div class="row"><button class="mb pri" id="annOk">我知道了，出發冒險！</button></div>');
+  closeBtn('annOk',function(){mailBadge();if(next)setTimeout(next,200)});return true}
 function closeBtn(id,fn){var b=$(id);if(b)b.onclick=function(){A.closeModal();hud();if(fn)fn()}}
 /* --- 茶老伯的櫃台：用知識幣買迷宮用的東西和食材 --- */
 var SHOP=[['small','小補血藥水',150],['big','大補血藥水',300],['energy','能量藥水',250],['stamina','活力果汁',200],['hint','答題提示卡',250],['feather','奇蹟復活羽毛',1500],['shp','護盾藥水',300],['trap','捕捉陷阱',250]];   /* ★ T1218al 12-19 老師：新增護盾藥水；同日調成 3 倍＝300 知識幣(幻境小攤 60 幻境幣) */
@@ -1605,6 +1611,7 @@ var MAIL_SYS=[
  ['run1','領角鴞商人','🦉','第一次探險辛苦了','咕咕～聽說你剛從秘林回來。\n不管有沒有打贏，願意再試一次的人最厲害。\n這張答題提示卡給你，下次遇到難題可以用。',{hint:1},0,function(s){return (s.runs|0)>=1}],
  ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些知識幣拿去買喜歡的東西吧。',null,3000,function(s){return (s.clears|0)>=1}],
  ['upd1218','小英雄GM老師','📮','幻境迷宮更新通知（12 月 18 日）','小英雄，幻境迷宮這幾天更新了這些：\n🎁 寶箱：每個寶箱都會帶出主遊戲資源。知識幣、英雄豪華典藏經驗之書一定有；技能升級書、研磨劑或洗鍊劑各一半機會；極限膠囊 10%。金寶箱抽到的再 +1、彩虹寶箱再 +1～2，每一場每一種最多多拿 3 個（試玩版不會發到主遊戲帳號）。\n👥 預設隊伍改成劍士、木靈使、火法師、神射手；換過的隊伍下次打開也會記住。技能經驗照這場用了幾次來算。\n🙋 從主遊戲進來，不會每次都問暱稱了。\n🍵 茶館：百科全書書架搬到英雄照片牆和出菜窗台中間，書架頁左上角有「返回」；茶館裡的視窗都能按 Esc 關閉；白天晚上都有會動的背景；右下角看得到版本號；做好的料理會在出菜窗台上方發光飄著，點它就能走過去開動；在茶館按 P 可以直接換四位隊員。\n🆕 有新版本時畫面上方會出現通知，按「立即更新」會先幫你存檔，更新完回到原來的地方（戰鬥中要先打完）。\n🌱 選種子時，下面直接看得到會遇到哪些魔物和等級。\n🧑‍🌾 茶農阿伯變得和大家一樣是像素小人，也長高了一點。\n📋 隊伍詳情（P）重新排好：隊友頭像在標題那一排，天賦在爆發下面，狀態在頭像旁邊，裝備說明按「？」看。\n🐉 陰陽師召喚的朱雀、青龍、玄武、白虎會出現在身邊幫忙。\n🐾 動物學家的小動物夥伴直接上場，最多 3 隻一起打。\n🔉 「知識就是力量」的音效變小聲一點。\n⚡ 隊伍詳情（P）有「一鍵自動裝備」，會幫全隊換上包包裡更好的裝備。\n📜 委託做完了卻忘記回去回報，結算時的安慰獎提高到全額報酬的一半。\n💥 蓄力攻擊放出去的聲音換新了：近戰是風壓斬、中程是重魔法彈、遠程是光束。\n⚔ 普攻預設會自動連續攻擊範圍內的敵人（近戰要走到旁邊才會打）；不想要可以到「設定→戰鬥→自動連續普攻」關掉。\n🗺 地圖的 3D 視角先暫停，大家都用 2D。\n防禦耗耐力、高低差攻擊、詠唱經驗、寶箱提示，新手教學關裡有教，可以回去複習喔！',null,0,function(){return true}],
+ ['ann1219','小英雄GM老師','📮','給每一位小英雄的一封信：英雄使用權調整＆天賦星盤新規則','親愛的小英雄：\n\n謝謝你這段時間在幻境迷宮裡的每一次冒險。看到大家帶著英雄闖過秘林、一起把 BOSS 打倒，GM 老師真的很開心。\n\n今天想跟你說一個重要的改變：開放測試剛開始時，所有英雄都能直接上場；從現在起，SSR 和 UR 英雄要靠你自己一步一步解鎖。打倒 BOSS 就能拿到「迷宮 SSR 英雄招募卷」，用它把你最想要的那位英雄請進隊伍。\n\n為什麼要這樣改呢？因為每一位英雄都有自己的個性和本領：有人衝在最前面保護大家，有人在後面補血、加護盾，有人專門讓敵人暈眩、睡著。英雄一下子全部擺在眼前時，我們很容易只挑最強的那幾位，反而錯過了其他英雄的有趣之處。\n\n所以 GM 老師想邀請你：多試試不同的 R、SR 英雄，找出最適合你的搭配，摸熟每一招的用法；再朝著心目中的那位 SSR 英雄前進，親手把他解鎖。那份「終於等到你了！」的感動，會是這趟冒險裡最棒的回憶之一。\n\n請放心，你努力的成果都還在：\n🌟 以前練過的英雄，等級、技能等級和天賦階段都完整保存著，重新解鎖後馬上就能用。\n🎟 你拿到的 SSR 招募卷，會一直保留到正式版開放。\n\n天賦星盤也有新規則：你的任何一位英雄每升到 5 級（5、10、15…），就多得到 1 個星點；練越多英雄、練得越高，星點就越多。之前已經點過星盤的小英雄，GM 老師已經幫你免費重置，星點會照你現在英雄的等級重新計算，記得回到星盤重新點亮喔！\n\n每一位英雄都在等你認識他。祝你冒險愉快，我們在秘林裡見！\n\n小英雄GM老師',null,0,function(s){return !!window.__mzPubTrial&&((s.runs|0)>=1||!!W().teaTut)}],
  ['run5','貓空纜車站長','🚡','常客小禮物','你已經出發探險 5 次了，纜車站的大家都認得你囉。\n送你一瓶能量藥水，繼續加油！',{energy:1},0,function(s){return (s.runs|0)>=5}]];
 function mailName(k){var o={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'};return o[k]||k}
 /* 該寄的信寄出去(每封一次)。回傳這次新寄了幾封 */
@@ -1644,13 +1651,15 @@ function lessonState(c){
  return s?.v===c[1]?s:{v:c[1]}
 }
 function unreadLessons(){return courses.filter(c=>{const s=lessonState(c);return !s.done&&!s.read})}
+/* ★ 12-19 老師：會拿到物品的教學，按鈕旁直接顯示物品圖示＋名稱，讓玩家好發現(目前只有完整新手教學送東西) */
+function giftTag(){var g=[];try{g=A.tutGifts?A.tutGifts():[]}catch(e){}return g.length?'<span class="lsGift">🎁 '+g.map(function(x){return '<span>'+x[0]+x[1]+'</span>'}).join('')+'</span>':''}
 function lessonList(){
  const pending=new Set(unreadLessons())
  const items=[...courses].sort((a,b)=>Number(pending.has(b))-Number(pending.has(a))).map(c=>{
   const s=lessonState(c)
   return '<button class="mb" style="text-align:left;width:100%;margin:3px 0" data-lesson="'+c[0]+'">'+(s.done?'✅ 已完成':s.read?'📖 已讀簡介':'🟠 未讀')+'　'+c[2]+'</button>'
  })
- modal('<h2>'+ANG_H+' 小天使的教學</h2><div class="teaScr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:3px 8px">'+items.join('')+'</div><div class="row"><button class="mb" id="teaX">回信箱</button><button class="mb pri" id="teaLearn">完整新手教學</button></div>')
+ modal('<h2>'+ANG_H+' 小天使的教學</h2><div class="teaScr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:3px 8px">'+items.join('')+'</div><div class="row"><button class="mb" id="teaX">回信箱</button><button class="mb pri" id="teaLearn">完整新手教學'+giftTag()+'</button></div>')
  $('teaX').onclick=()=>openMail()
  $('teaLearn').onclick=()=>lessonEnter('full')
  for(const b of $('mbox').querySelectorAll('[data-lesson]'))b.onclick=()=>lessonPage(courses.find(c=>c[0]===b.dataset.lesson))
@@ -1714,7 +1723,7 @@ function mailBadge(){var n=0;try{n=mailNew()}catch(e){}var b=stage&&stage.queryS
 function mailAtt(x){var a=[];if(x.it)for(var k in x.it)a.push(mailName(k)+' ×'+x.it[k]);if(x.kc)a.push('知識幣 +'+x.kc);return a}
 function openMail(msg){mailSync();var w=W(),L=(w.mail||[]).slice().reverse()
  const pending=unreadLessons(),count=pending.length,newStars=pending.some(c=>c[0]==='stars')
- var h='<button class="mb" style="width:100%;text-align:left;margin:4px 0" id="teaLessons">'+ANG_H+' 小天使的教學　'+(newStars?'<b style="display:inline-block;background:#a72313;color:white;border-radius:10px;padding:3px 8px">✧ 天賦星盤未讀</b>　':'')+(count?'🟠 '+count+' 個新單元':'查看與複習')+'</button>'
+ var h='<button class="mb" style="width:100%;text-align:left;margin:4px 0" id="teaLessons">'+ANG_H+' 小天使的教學　'+(newStars?'<b style="display:inline-block;background:#a72313;color:white;border-radius:10px;padding:3px 8px">✧ 天賦星盤未讀</b>　':'')+(count?'🟠 '+count+' 個新單元':'查看與複習')+giftTag()+'</button>'
   L.forEach(function(x){var at=mailAtt(x),nw=!x.read;h+='<div class="bagR teaMl" data-id="'+x.id+'" style="cursor:pointer;'+(nw?'border-color:#d99a12;background:#fff3c4':x.got?'opacity:.75':'')+'"><span class="bi" style="font-size:26px">'+A.esc(x.ic||'✉️')+'</span><div style="flex:1;min-width:0"><b>'+(nw?'<span style="color:#d0342c">●</span> ':'')+A.esc(x.title)+'</b><small style="display:block">'+A.esc(x.from)+(at.length?'　🎁 '+A.esc(at.join('、'))+(x.got?'（已領）':''):'')+'</small></div><span style="font-weight:800;color:#8a6a2a">'+(nw?'新':'')+'</span></div>'});
   modal('<h2>📮 信箱</h2><p style="margin:2px 0 6px">點一封信打開來看。有 🎁 的信記得領取。</p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')+'<div class="teaScr" style="text-align:left">'+(h||'<p style="text-align:center;color:#668">信箱是空的</p>')+'</div><p style="color:#668;font-size:13px;margin:6px 0 0">👫 好友寄信：試玩版還沒開放（要先能認得好友是誰）。</p><div class="row"><button class="mb pri" id="teaX">關上信箱</button></div>');
   [].forEach.call($('mbox').querySelectorAll('.teaMl'),function(b){b.onclick=function(){mailRead(b.dataset.id)}});closeBtn('teaX',mailBadge);$('teaLessons').onclick=lessonList;mailBadge()}
@@ -1790,7 +1799,7 @@ window.__mzTea={
  open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
    teaElapsed=teaNext=HOP=0;P={x:50,y:91,dir:1,face:1,mv:0,sit:null};outSt=false;teamT=0;teamH='';if($('teaTeam')){$('teaTeam').style.display='none';$('teaTeam').innerHTML=''}trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;roomOff();alignRoom();roomMode(true)
-   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(A.resting||!NET&&A.sv?.()?.quick)return;if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500);else angTry(700)};
+   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(A.resting||!NET&&A.sv?.()?.quick)return;if(!NET&&annPop(tour))return;if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500);else angTry(700)};
    /* ★ 12-14 老師：「首次進入茶館時老伯會問玩家怎麼稱呼，只能從兩組形容詞+名詞組合」——還沒取過稱呼就先問(取名視窗貼在畫面下方，不蓋住老伯的臉)，取完才接導覽 */
    var NM=window.__mzName;if(NM&&(!NM.get()||NM.welcome?.()))setTimeout(function(){if(!open)return;NM.ask(function(){nmPaint();teamDraw();if(open)A.toast('🍵 歡迎你，'+NM.get()+'！',2200);tour()})},450);else tour()},
  /* 連線大廳接口(mp.js 用)：net(o) 開關大廳模式，o={hero,go(走出門口?),roster(),note()}；peer(座位,英雄,暱稱,封包) 更新別人的位置，封包給 null＝這個人不在茶館了 */

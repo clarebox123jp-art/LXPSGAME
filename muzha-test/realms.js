@@ -490,13 +490,34 @@ const atlas=new Image(),props=new Image()
    }
   }
  }
+ /* ★ 12-19 老師：「主角走過去時應該要能被地上的花草遮擋，這樣才自然」。
+    幻境地面的草是畫在場景圖裡的：每張場景圖先縮成 52×44 色格，腳下那格是草地顏色(綠多於紅藍)時，
+    在腳前面長出同色系的一叢草葉(畫在角色之後＝蓋住腳)，會隨風擺、走動時往兩邊撥開。 */
+ const greenGrid={}
+ function grassGrid(k,index){const id=k+index;if(greenGrid[id]!==undefined)return greenGrid[id];const im=sheets[k];if(!im?.naturalWidth)return null
+  try{const cv=document.createElement('canvas');cv.width=52;cv.height=44;const g=cv.getContext('2d',{willReadFrequently:true});cell(g,im,index-1,0,0,52,44);const d=g.getImageData(0,0,52,44).data,out=new Array(52*44)
+   for(let i=0;i<52*44;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];out[i]=gg>55&&gg>=r*.93&&gg>b*1.45?[r,gg,b]:null}
+   greenGrid[id]=out}catch(e){greenGrid[id]=0}
+  return greenGrid[id]}
+ function footGrass(c,k,m,T,a,mv){if(!a||a.fly>0||a.air>0||!m?.sc)return
+  const index=+m.sc.slice(k.length);if(!index)return;const g=grassGrid(k,index);if(!g)return
+  const w=13*T,h=11*T,u=Math.floor((a.x-m.rx*w)/w*52),v=Math.floor((a.y-m.ry*h)/h*44);if(u<0||v<0||u>=52||v>=44)return
+  const col=g[v*52+u];if(!col)return
+  const [r,gg,b]=col,dk='rgb('+(r*.62|0)+','+(gg*.7|0)+','+(b*.6|0)+')',lt='rgb('+Math.min(255,r*1.12+12|0)+','+Math.min(255,gg*1.15+14|0)+','+Math.min(255,b*1.05+6|0)+')',mid='rgb('+(r*.9|0)+','+(gg*.95|0)+','+(b*.85|0)+')'
+  const t=performance.now()/1000,x=a.x,y=a.y+2,N=15,S=T/96*1.25
+  c.save();c.lineCap='round'
+  for(let i=0;i<N;i++){const f=i/(N-1)-.5,bx=x+f*30*S*1.25,hh=(9+((i*7)%5)*2.2)*S*1.15,side=f<0?-1:1,push=mv?side*(5+3*Math.sin(t*14+i))*S:0,sw=Math.sin(t*2.2+i*1.7+x*.01)*2.2*S
+   c.strokeStyle=i%3===0?lt:i%3===1?mid:dk;c.lineWidth=(2.4-Math.abs(f)*1.2)*S*1.2
+   c.beginPath();c.moveTo(bx,y);c.quadraticCurveTo(bx+push*.4+sw*.5,y-hh*.55,bx+push+sw,y-hh);c.stroke()}
+  c.restore()}
  function push(list,c,k,l,{T,WW,WH,W},x0,y0,x1,y1,hero){
   for(const obj of list){
    if(!obj.actor)continue
    const m=l.rooms[Math.floor(obj.y/(11*T))*(WW/13)+Math.floor(obj.x/(13*T))]
    if(!m?.sc||m===l.boss)continue
    const draw=obj.f
-   obj.f=()=>{draw();foreground(c,k,m,T,obj.main?hero:obj)}
+   const who=obj.main?hero:obj
+   obj.f=()=>{draw();try{footGrass(c,k,m,T,who,obj.main?!!hero.moving:!!obj.mv)}catch(e){}foreground(c,k,m,T,who)}
   }
   const m=l.boss
   if(!m||altar(k).naturalWidth)return
@@ -569,5 +590,5 @@ const atlas=new Image(),props=new Image()
    }
   }
  }
- return {dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ return {footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()

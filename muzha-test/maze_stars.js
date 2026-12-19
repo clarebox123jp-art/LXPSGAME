@@ -1,6 +1,8 @@
-// 幻境迷宮・玩家共用天賦。預覽固定配額，不跟英雄等級或付費道具綁定。
+// 幻境迷宮・玩家共用天賦。★ 12-19 老師：星點改成「任一英雄每達到 5 級得 1 點」(全部英雄加總，game.html 提供 __mzStarQuota)；舊的固定 12 點已投資的玩家免費重置(game.html whLoad starV=2)。
 window.MazeStars=(()=>{
- const maxLevel=5,quota=12, nodes=[], branches=[]
+ const maxLevel=5, nodes=[], branches=[]
+ let quota=0,qT=0
+ function refreshQ(force){const n=Date.now();if(!force&&n-qT<3000)return quota;qT=n;try{const f=window.__mzStarQuota;if(typeof f==='function')quota=Math.max(0,f()|0)}catch(e){}return quota}
  const colors=['#ff986c','#59ebca','#ffcf67','#be9aff','#fff3bb']
  // ★ T1218ai 老師 12-19「每個節點都要有不同的效果」：23 顆星 23 種效果，val＝每升 1 級的加成(存檔只存星的編號，順序不變)
  const stats={all:'攻防（傷害＋減傷）',hit:'直接傷害',normal:'普攻傷害',skill:'技能傷害',boss:'對首領傷害',crit:'暴擊率',power:'暴擊倍率',fresh:'對滿血敵人傷害',guard:'直接減傷',block:'防禦時額外減傷',heal:'受到的治療',regen:'每 2 秒回復生命',avoid:'閃避率',spd:'速度',roll:'翻滾耐力消耗',coin:'寶箱幻境幣',mobcoin:'打倒敵人幻境幣',quality:'優質材料機率',drop:'材料掉落機率',seconds:'限時問答秒數',quizHeal:'答對回復生命',energy:'答對單選回能',wise:'答對後 8 秒傷害'}
@@ -57,7 +59,7 @@ window.MazeStars=(()=>{
  function bonus(w,k){
    if(!w?.talentStars)return 0
    let c=cache.get(w)
-   if(c?.src!==w.talentStars){c={src:w.talentStars,t:sum(read(w.talentStars))};cache.set(w,c)}
+   refreshQ();if(c?.src!==w.talentStars||c.q!==quota){c={src:w.talentStars,q:quota,t:sum(read(w.talentStars))};cache.set(w,c)}
    return c.t[k]||0
  }
  // 靜態花窗與軌道只畫一次。調整星點時僅更新連線與琺瑯星石。
@@ -163,7 +165,7 @@ window.MazeStars=(()=>{
    }
    function draw(){
      const a=nodes[focus],lv=rank(set,focus),on=lv>=maxLevel,ready=i=>i===0||set.includes(nodes[i].parent)
-     $('stLeft').textContent='可用星點 '+(quota-set.length)+' / '+quota
+     refreshQ(1);$('stLeft').textContent='可用星點 '+Math.max(0,quota-set.length)+' / '+quota+'（英雄每練到 5 級 +1）'
      let lines='',dots=''
      nodes.forEach(({x,y,cat,parent,glyph,name},i)=>{
        const c=colors[cat],lit=set.includes(i),sel=focus===i,p=nodes[parent],r=i===0?33:i<5?27:23
@@ -179,10 +181,10 @@ window.MazeStars=(()=>{
        g.onclick=()=>{focus=+g.dataset.star;confirming=false;draw()}
        g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick();$('stTake').focus()}}
      })
-     const hint=on?'已滿級':!ready(focus)?'先點亮「'+nodes[a.parent].name+'」':set.length===quota?'星點已用完':lv?'升至 '+(lv+1)+' 級 · 1 星點':'點亮 · 1 星點'
+     const hint=on?'已滿級':!ready(focus)?'先點亮「'+nodes[a.parent].name+'」':set.length>=quota?'星點已用完：任何英雄升到 5、10、15…級，就多 1 點':lv?'升至 '+(lv+1)+' 級 · 1 星點':'點亮 · 1 星點'
      const totals=Object.entries(sum(set)).filter(([k])=>k!=='compass').map(([k,v])=>'<div class="stRow">'+stats[k]+'<b>'+amt(k,v)+'</b></div>').join('')
      $('stSide').innerHTML='<div class="stInfo"><strong style="color:'+colors[a.cat]+'">'+a.name+'</strong><div class="stRank"><b>'+ '✦'.repeat(lv)+'</b>'+'✧'.repeat(maxLevel-lv)+'　'+lv+'/5</div><div>'+desc(a.type,a.val*lv)+(on?'':' →'+amt(a.type,a.val*(lv+1)))+'</div>'+(notes[a.type]?'<div class="stNote">'+notes[a.type]+'</div>':'')+'<div class="stNote">'+(focus===0?'中央基本屬性':nodes[a.parent].name+' → '+a.name)+'</div><button class="stGold" id="stTake" '+(on||!ready(focus)||set.length===quota?'disabled':'')+'>'+hint+'</button></div><footer>共用加成<button id="stReset" '+(!set.length?'disabled':'')+'>免費重置</button></footer>'+(confirming?'<div class="stInfo">退還全部 '+set.length+' 點？<footer><button id="stNo">取消</button><button id="stYes">確認重置</button></footer></div>':'')+(focus===compass||set.includes(compass)?'<div class="stNote">黃金羅盤 Lv.1 起，另外顯示附近寶箱名牌，並在大小地圖標出已探索區的未開寶箱。</div>':'')+(totals||'<div class="stNote">從初始之星出發。每顆星升到 1 級，就能沿金線點亮下一顆。</div>')+'<div class="stNote">單人探索時，天賦隨你切換到目前操作的英雄。AI 隊友不套用。</div>'
-     $('stTake').onclick=()=>{if(!on&&ready(focus)&&set.length<quota){const f=focus,n=set.length;update([...set,f]);if(set.length>n){const top=rank(set,f)>=maxLevel;burst(f,top||f===0);snd(top?'sfx-level-up':'sfx-reward-energy',.6)}}}
+     $('stTake').onclick=()=>{if(!on&&ready(focus)&&set.length<refreshQ(1)){const f=focus,n=set.length;update([...set,f]);if(set.length>n){const top=rank(set,f)>=maxLevel;burst(f,top||f===0);snd(top?'sfx-level-up':'sfx-reward-energy',.6)}}}
      $('stReset').onclick=()=>{confirming=!confirming;draw();$('stYes')?.scrollIntoView({block:'nearest'})}
      if(confirming){$('stNo').onclick=()=>{confirming=false;draw()};$('stYes').onclick=()=>{focus=0;update([])}}
    }
