@@ -1412,7 +1412,7 @@ var RCP=[{id:'egg',n:'茶葉蛋',e:'🥚',need:{tea:1,egg:1},bl:'hp'},
  ['castle','gratin','法式焗烤蔬菜','🥘',{butter:1,cheese:1,veg:1},'en']
 ].forEach(function(x){RCP.push({zone:x[0],id:x[1],n:x[2],e:x[3],need:x[4],bl:x[5]})})
 
-var QN=['普通','普通','優質'];
+var QN=['普通','普通','優質','極品'];
 function blOf(id){for(var i=0;i<A.BL.length;i++)if(A.BL[i].id===id)return A.BL[i];return null}
 function blTxt(r,q){var b=blOf(r.bl);return b?b.n+'：'+b.d(b.cap*(q+1)/5):''}
 function has(need){var f=W().food||{};for(var k in need)if((f[k]|0)<need[k])return false;return true}
@@ -1460,6 +1460,7 @@ function cookTiming(r,step=0,hits=0){
   setTimeout(function(){
    if(!active())return
    if(step<2)cookTiming(r,step+1,hits)
+   else if(chefIn())cookOrder(r,hits)
    else cookDone(r,hits)
   },550)
  }
@@ -1473,16 +1474,29 @@ function cookTiming(r,step=0,hits=0){
  window.addEventListener('keydown',key,true)
  frame=requestAnimationFrame(tick)
 }
-function cookDone(r,hits){
- var sweet=hits>=2
- var w=W(),ql=sweet?2:1
+/* ★ 12-19 老師(主廚專屬)：隊伍裡有主廚 ⇒ 天賦：50% 不消耗食材、甜蜜點沒命中也保證優質；專屬玩法：三段火候後多一關「下鍋順序」，記住順序依序點對 ⇒ 極品料理(祝福再高一階) */
+function chefIn(){try{return (A.team||[]).indexOf('chef')>=0}catch(e){return false}}
+var SEAS=[['salt','🧂','鹽'],['soy','🫙','醬油'],['garlic','🧄','蒜頭'],['chili','🌶️','辣椒'],['scal','🌿','蔥花']];
+function cookOrder(r,hits){var keys=Object.keys(r.need).map(function(k){return {k:k,ic:ingredient(k,30),n:FOOD[k]?FOOD[k][1]:k}}),pool=SEAS.slice().sort(function(){return Math.random()-.5});
+ while(keys.length<4)keys.push((function(x){return {k:x[0],ic:'<span style="font-size:28px">'+x[1]+'</span>',n:x[2]}})(pool.shift()));
+ var seq=keys.slice().sort(function(){return Math.random()-.5}),pick=[],shown=true;
+ function card(x,i,btn){return '<'+(btn?'button class="mb cOrd" data-i="'+i+'"':'div')+' style="display:inline-flex;flex-direction:column;align-items:center;min-width:72px;margin:4px;padding:6px 4px;border:2px solid #c98a3a;border-radius:10px;background:#fff8ea">'+x.ic+'<small>'+x.n+'</small></'+(btn?'button':'div')+'>'}
+ modal('<h2>👨‍🍳 主廚的考驗：下鍋順序</h2><p>記住下鍋的順序！<b id="cOrdT">3</b> 秒後蓋起來，再依序點出來。全對就能做出<b style="color:#b5560a">極品料理</b>。</p><div id="cOrdA" style="text-align:center">'+seq.map(function(x,i){return '<span style="display:inline-block;text-align:center"><b style="display:block;color:#9b4700">'+(i+1)+'</b>'+card(x,i,0)+'</span>'}).join(' → ')+'</div><div id="cOrdB"></div>');
+ var n=3,iv=setInterval(function(){n--;var t=$('cOrdT');if(!t){clearInterval(iv);return}t.textContent=n;if(n<=0){clearInterval(iv);ask()}},1000);
+ function ask(){var opts=seq.slice().sort(function(){return Math.random()-.5});$('cOrdA').innerHTML='<p style="margin:4px 0">依序點：<b id="cOrdP">第 1 個</b></p>'+opts.map(function(x){return card(x,seq.indexOf(x),1)}).join('');
+  [].forEach.call(document.querySelectorAll('.cOrd'),function(b){b.onclick=function(){var i=+b.dataset.i;if(i!==pick.length){A.sfx('sfx-quiz-wrong',.5);finish(0);return}pick.push(i);b.disabled=true;b.style.opacity=.45;A.sfx('sfx-sel',.45);if(pick.length>=seq.length)finish(1);else $('cOrdP').textContent='第 '+(pick.length+1)+' 個'}})}
+ function finish(ok){[].forEach.call(document.querySelectorAll('.cOrd'),function(b){b.disabled=true});$('cOrdB').innerHTML='<p style="text-align:center;font-weight:700;color:'+(ok?'#2e7d32':'#b3261e')+'">'+(ok?'✨ 順序完全正確！極品料理！':'順序錯了…這次做成一般的料理')+'</p>';setTimeout(function(){cookDone(r,hits,ok)},900)}}
+function cookDone(r,hits,ex){
+ var sweet=hits>=2,chef=chefIn()
+ var w=W(),ql=ex?3:(sweet||chef)?2:1
  if(!r||!kitchenReleased(r.zone)||!has(r.need)){openCook();return}
- for(var k in r.need)w.food[k]-=r.need[k]
+ var free=chef&&Math.random()<.5
+ if(!free)for(var k in r.need)w.food[k]-=r.need[k]
  w.meal={id:r.id,n:QN[ql]+'的'+r.n,q:ql,bl:r.bl}
  w.st=w.st||{};w.st.cook=(w.st.cook|0)+1
  if(sweet)w.st.cookP=(w.st.cookP|0)+1
  save();A.sfx(sweet?'sfx-level-up':'sfx-reward-use',.6);try{mealFloat()}catch(e){}
- modal('<h2>'+dishArt(r,36)+' '+w.meal.n+'！</h2><p>命中 '+hits+' / 3　'+(sweet?'✨ 祝福效果多 50%！':'下次再挑戰優質料理！')+'</p><p>祝福：<b>'+A.esc(blTxt(r,ql))+'</b></p><p>料理放到<b>出菜窗台</b>了，走過去讓全隊開動吧！</p><div class="row"><button class="mb pri" id="teaX">好</button></div>')
+ modal('<h2>'+dishArt(r,36)+' '+w.meal.n+'！</h2><p>命中 '+hits+' / 3　'+(ql>=3?'🌟 極品料理！祝福再高一階！':sweet?'✨ 祝福效果多 50%！':chef?'👨‍🍳 主廚在，保證優質！':'下次再挑戰優質料理！')+'</p>'+(free?'<p style="color:#2e7d32">👨‍🍳 主廚省下了食材：這次沒有消耗！</p>':'')+'<p>祝福：<b>'+A.esc(blTxt(r,ql))+'</b></p><p>料理放到<b>出菜窗台</b>了，走過去讓全隊開動吧！</p><div class="row"><button class="mb pri" id="teaX">好</button></div>')
  closeBtn('teaX')
 }
 /* --- 出菜窗台：全隊吃料理 --- */
