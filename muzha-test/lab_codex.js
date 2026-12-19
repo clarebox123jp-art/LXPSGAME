@@ -340,6 +340,11 @@ window.__mzDexLesson=function(p){
   try{open(p.k,'lesson');return true}
   catch(e){console.warn('配點教學改用備援面板',e);if(el)close();lesson=null;A.paused=prev;return false}
 };
+/* ★ 12-19 老師手機實測：英雄圖鑑技能顯示不完，要有「往下捲」箭頭提醒。圖鑑開著時每 0.4 秒看一次各捲動區：下面還有內容就在該區底部中間顯示跳動的「▼ 往下捲」，捲到底就收起 */
+(function(){var st=document.createElement('style');st.textContent='.lxScrH{position:fixed;z-index:2147481000;transform:translateX(-50%);pointer-events:none;background:rgba(40,30,10,.82);color:#ffe27a;font:800 13px/1 system-ui,sans-serif;padding:5px 12px 6px;border-radius:999px;border:2px solid #ffe27a;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:lxScrB 1s ease-in-out infinite;white-space:nowrap}@keyframes lxScrB{50%{transform:translate(-50%,4px)}}';document.head.appendChild(st);
+ var pool=[];function tag(i){if(!pool[i]){var t=document.createElement('div');t.className='lxScrH';t.textContent='▼ 往下捲還有';document.body.appendChild(t);pool[i]=t}return pool[i]}
+ function tick(){var d=document.getElementById('lxdex'),n=0;if(d&&d.getClientRects().length&&getComputedStyle(d).display!=='none')d.querySelectorAll('.pane,.atp').forEach(function(el){if(!el.getClientRects().length)return;var more=el.scrollHeight-el.clientHeight-el.scrollTop;if(el.scrollHeight<=el.clientHeight+8||more<12)return;var r=el.getBoundingClientRect();if(r.height<60)return;var t=tag(n++);t.style.display='';t.style.left=(r.left+r.width/2)+'px';t.style.top=(r.bottom-30)+'px'});for(var i=n;i<pool.length;i++)pool[i].style.display='none'}
+ setInterval(tick,400);document.addEventListener('scroll',tick,true)})();
 /* 從試玩版首頁按「英雄圖鑑」進來：迷宮載入好就直接打開 */
 if(window.__mzDexAuto){var n=0,t=setInterval(function(){var l=$('load');if((!l||l.style.display==='none')||++n>80){clearInterval(t);open(null,$('tF')?'title':'')}},250)}
 })();

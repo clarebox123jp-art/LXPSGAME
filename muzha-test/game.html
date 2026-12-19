@@ -11,7 +11,7 @@
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218au"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218au';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218av';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -406,10 +406,10 @@ body.touch #qb{left:50%}
  #mzb{width:96px;margin-top:-20px}#mzb button{width:26px;height:26px;font-size:15px}.btn .ic{font-size:19px}body:not(.skn) .btn .ic{font-size:22px}.btn[data-ty] small{font-size:14px}
  .slot .hb{left:36px;bottom:8px}.slot .eb{left:36px;bottom:3px;height:3px}}
 /* 4. BOSS 登場演出＋血條震撼浮現 */
-#bi{position:fixed;inset:0;z-index:25;display:none;overflow:hidden;background:radial-gradient(ellipse at 62% 50%,rgba(140,25,20,.6),rgba(0,0,0,.82))}
+#bi{position:fixed;inset:0;z-index:2147482000;display:none;overflow:hidden;background:radial-gradient(ellipse at 62% 50%,rgba(150,28,22,.88),rgba(0,0,0,.96))}   /* ★ 12-19 老師手機實測「BOSS 登場大轉場不見了」：原本 z-index 25 被教學說明框、頂部血條、按鈕蓋住又半透明，看起來像沒播 ⇒ 拉到最上層、底色加深 */
 #bi .lb{position:absolute;left:0;right:0;height:13%;background:#000;animation:lbIn .35s ease-out both}#bi .lb.t{top:0;transform-origin:top}#bi .lb.b{bottom:0;transform-origin:bottom}
 @keyframes lbIn{from{transform:scaleY(0)}}
-#bi canvas{position:absolute;right:3%;top:50%;width:min(66vh,48vw);height:min(66vh,48vw);animation:biCat 2.8s ease-out both;filter:drop-shadow(0 0 26px rgba(255,90,60,.85))}
+#bi canvas{position:absolute;right:3%;top:50%;width:min(66vh,48vw);height:min(66vh,48vw);animation:biCat 4s ease-out both;filter:drop-shadow(0 0 26px rgba(255,90,60,.85))}
 @keyframes biCat{0%{transform:translate(60%,-50%) scale(.6);opacity:0}18%{transform:translate(0,-50%) scale(1.15);opacity:1}26%{transform:translate(0,-50%) scale(1)}100%{transform:translate(-5%,-50%) scale(1.07)}}
 #bi .bt{position:absolute;left:6%;top:50%;transform:translateY(-50%);animation:biTx .6s .45s cubic-bezier(.2,1.4,.4,1) both}
 #bi .bt small{display:block;color:#ffd0a0;font-size:clamp(14px,2.4vw,22px);letter-spacing:4px}
@@ -1023,6 +1023,8 @@ html body #bGY{right:202px;bottom:238px}
 #sigIn .sgWalk{width:96px;height:96px;flex:0 0 96px;background-size:384px 288px;background-position:0 0;background-repeat:no-repeat;border-radius:12px;border:3px solid #e8b94a;background-color:#fff;opacity:0}
 #sigIn .sgWalk.on{opacity:1;animation:sgWk .8s steps(4) infinite}@keyframes sgWk{to{background-position:var(--sgW,-384px) 0}}
 @media (max-width:640px){#sigIn .sgBox.sgHasArt{flex-direction:column}#sigIn .sgArt{flex:0 0 auto;height:34vh}}
+#sigIn .sgR{margin-top:8px}
+@media (max-height:560px),(max-width:900px) and (orientation:landscape){#sigIn .sgBox,#sigIn .sgBox.sgHasArt{width:96vw;max-height:94vh;padding:10px 12px;flex-direction:row}#sigIn .sgArt{display:none}#sigIn .sgCols{display:flex;gap:12px;align-items:flex-start}#sigIn .sgL{flex:1 1 50%;min-width:0;font-size:13.5px;line-height:1.45}#sigIn .sgR{flex:1 1 50%;margin:0;position:sticky;top:0}#sigIn .sgR .sgShot{margin:0;max-height:calc(94vh - 92px);object-fit:contain}#sigIn .sgHasR .sgOk{position:absolute;right:14px;bottom:10px;width:calc(50% - 20px);margin:0}#sigIn .sgWalk{width:64px;height:64px;flex-basis:64px}#sigIn .sgNm{font-size:19px}#sigIn h4{margin:6px 0 3px}#sigIn .sgSp{padding:6px 10px;margin-top:6px}#sigIn .sgOk{margin-top:6px;padding:6px 30px}}   /* ★ 12-19 手機橫向：立繪先收起、左文字右截圖 */
 #sigIn .sgNm{font-family:"jf-openhuninn",sans-serif;font-size:24px;font-weight:900}#sigIn .sgRole{font-weight:700;color:#7a5410}
 #sigIn h4{margin:10px 0 4px;font-size:16px}#sigIn .sgFt{margin:6px 0;background:#fff1cf;border-radius:10px;padding:6px 10px}
 #sigIn .sgSk{margin:0;padding-left:20px}#sigIn .sgSk li{margin:2px 0}#sigIn .sgP{font-size:12px;background:#ddd;border-radius:6px;padding:0 5px;margin-left:4px}
@@ -5167,7 +5169,7 @@ function b3Tal(){}   /* ★ T1218ab 回血/回能搬到 talHealTick(每 2 秒) *
 /* ===== 第四批 12-08（主線「森林迷宮探索」新夥伴）：神射手／木靈使 ===== */
 Object.assign(HD,{
  archer:{n:'神射手',cls:'r',hp:80,atk:10,sp:17,spd:11,melee:0,s1:{n:'瞄準射擊',c:4,d:'屏住呼吸射出必中之箭：特技 240% 打 1 名敵人，無視護盾、無敵、減傷'},s2:{n:'天羅地網',c:4,d:'拋出羅網：範圍內小怪受特技 100% 傷害並被陷住；BOSS／菁英改受特技 150% 傷害'},bu:{n:'流星箭雨',d:'箭雨落下：特技 680% 範圍分攤必中（無視有利），75% 機率強力陷住（無法免疫）'},tal:'伏擊：普攻 60% 機率在腳邊佈陷阱，擋掉下一次敵人的普通攻擊'},
- wood:{n:'木靈使',cls:'r',hp:91,atk:8,sp:15,spd:7,melee:0,s1:{n:'神之賜福',c:5,d:'世界樹的祝福：血量比例最低的隊友最大血量 +20%（不疊加）並完全回滿'},s2:{n:'獻祭的餘暉',c:0,p:1,d:'（被動）自己倒下時對附近敵人造成「最大血量 50%」的反擊，並把最大血量 50% 分給血最少的隊友（倒下的也能救回）'},bu:{n:'神樹恩澤',d:'全隊「不倒再生」20 秒：血量最低留 1，持續用特技回血'},tal:'淨化：隊友中了不利狀態時，60% 機率立刻解除並用特技 50% 回血'}
+ wood:{n:'木靈使',cls:'r',hp:91,atk:8,sp:15,spd:7,melee:0,s1:{n:'神之賜福',c:6,d:'世界樹的祝福：血量比例最低的隊友最大血量 +20%（不疊加）並完全回滿'},s2:{n:'獻祭的餘暉',c:0,p:1,d:'（被動）自己倒下時對附近敵人造成「最大血量 50%」的反擊，並把最大血量 50% 分給血最少的隊友（倒下的也能救回）'},bu:{n:'神樹恩澤',d:'全隊「不倒再生」20 秒：血量最低留 1，持續用特技回血'},tal:'淨化：隊友中了不利狀態時，60% 機率立刻解除並用特技 50% 回血'}
 });
 Object.assign(SK,{
  archer:{s1(h){const t=needT(560);if(!t)return false;bolt(t,h.d.sp*2.4*SKM,{skill:1,ignore:1},'#c8ffb0',null,1);addTxt(S0.x,S0.y-118,'瞄準射擊','#c8ffb0')},
@@ -6757,7 +6759,7 @@ function castRelease(s,mul){if(!hero().d[s])return;const n0=S0.sched.length,p0=S
  if(mul!==1){for(let i=n0;i<S0.sched.length;i++)S0.sched[i].mul=mul;for(let i=p0;i<S0.proj.length;i++){S0.proj[i].dmg*=mul;S0.proj[i].r*=1.2}}}   /* ★ 12-11 老師：唸完不再跳「詠唱完成」字 */
 /* ===== ★ 老師 12-10 預覽定案：詠唱三級(小 2／中 5／終極 9 秒，速度可縮短)＋頭頂咒語光環＋填色頭亮光＋屬性漂流粒子＋完全詠唱演出(睜眼放招、光束、震動) ===== */
 const CH_T3=new Set(['天籟之音','萬物創生','流浪者之歌','同生共死','烈焰爆發','怒雷狂襲','毀滅禁咒','四聖降臨','永夜','禍世邪魅','神樂舞','璀璨聖光','神樹恩澤','聖母護世','天界彩繪．毀滅與重生','永晝']);
-const CH_T2=new Set(['餘音繞樑','色彩噴濺','雙小提琴協奏曲','流星降雨','地獄之火','連鎖閃電','黑暗封印','朱雀召喚','青龍召喚','命運塔羅牌','星空祝福','妖狐幻惑','滿月','治癒之風','平浪','聖潔彩繪','烈日','下課時光','BUG修復','動物大軍','絕殺灌籃','神魔滅殺','謝幕掌聲','壓力轉移']);
+const CH_T2=new Set(['神之賜福',/* ★ 12-19 老師：木靈使一技改中法術、耗能 6 */'餘音繞樑','色彩噴濺','雙小提琴協奏曲','流星降雨','地獄之火','連鎖閃電','黑暗封印','朱雀召喚','青龍召喚','命運塔羅牌','星空祝福','妖狐幻惑','滿月','治癒之風','平浪','聖潔彩繪','烈日','下課時光','BUG修復','動物大軍','絕殺灌籃','神魔滅殺','謝幕掌聲','壓力轉移']);
 const CH_TB={1:1.5,2:3,3:4.5},   /* ★ T1218ad 老師 12-18：唸咒基本時間 小 1.5／中 3／大 4.5 秒(唸完加成照舊 ×1.5／×2／×3) */CH_TN={1:'小法術',2:'中法術',3:'終極法術'};
 function chTier(n){return CH_T3.has(n)?3:CH_T2.has(n)?2:1}
 const CH_RUNE='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ',CH_RFONT='"Segoe UI Historic","Segoe UI Symbol","Noto Sans Runic",serif';
@@ -9007,7 +9009,7 @@ function bossIntro(e){if(S0.mp){const sb=()=>{const b=$('boss');$('bnm').textCon
  }
  if(!realmAudio?.arrival(e.ty,chvNote))sfx('boss');let done=false;
  const end=()=>{if(done)return;done=true;o.style.display='none';o.onpointerdown=null;paused=false;last=performance.now();const B=S0.bt;if(B&&B.intro){B.intro.wait=0;B.intro.onEnd=()=>{const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';b.classList.remove('shock');void b.offsetWidth;b.classList.add('shock');toast(e.d.n+'出現了！注意地上的紅色預警！',2600);bossFirstMeet(e)};return}const b=$('boss');$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);b.style.display='block';b.classList.remove('shock');void b.offsetWidth;b.classList.add('shock');shake=12;hitStop=.3;sfx('boss');toast(e.d.n+'出現了！注意地上的紅色預警！',2600);bossFirstMeet(e)};   /* ★ v5.738.0 BOSS 登場畫面 → 玩家站位 → BOSS 跳出來震地 → 開戰 */
- o.onpointerdown=ev=>{ev.stopPropagation();end()};setTimeout(end,2800)}
+ o.onpointerdown=ev=>{ev.stopPropagation();end()};setTimeout(end,4000)}   /* ★ 12-19 開場白要看得完：2.8→4 秒(點一下仍可跳過) */
 /* ★ 12-08 數-1：BOSS 依隊伍調整——隊伍血少、沒有近戰時 BOSS 打人輕一點；每 15 秒估一次：照這速度還要 60 秒以上才打得完，給「勇氣加成」(傷害最多 ×3、BOSS 攻擊變弱)；打超過 40 秒 BOSS 會「累了」：每 10 秒受傷 +20%、攻擊 -6%(最多 5 段)，攻擊弱的隊伍也打得完 */
 /* ★ 老師 12-12「迷宮打太慢不再給全隊加傷害。打太慢就是要去提升實力。」⇒ 勇氣加成(傷害最多 ×4、BOSS 攻擊變弱)與「累了」(40 秒後每 10 秒受傷 +20%、攻擊 -6%)都關掉。
    保留：開戰時依隊伍血量/有沒有近戰把 BOSS 攻擊調輕一點(下面 tf，不是補傷害)。BOSS_AID 改 1 可整組開回來(只給測試對照用)。 */
@@ -12253,9 +12255,14 @@ function tutTick(dt){const tt=S0.tut,rm=roomOf(S0.x,S0.y),rx=rm?rm.rx:0,X=L.tutX
  if(s===T_ORB&&S0.boss&&S0.boss.hp>0&&!S0.bossDone)orbTick(dt)}
 /* ★ 12-13 教學第 19 步：BOSS 戰一開始木靈使強制倒下，玩家走過去救他(5 秒)。這段時間 BOSS 被小天使定住、玩家不會受傷，隊友也不會自己放招把人救起來 */
 function tutSay(title,hk,html,after){const pic=hk?heroPic(hk):'';showModal('<h2>'+title+'</h2><div class="npc"><div class="angI" style="font-size:54px;flex:0 0 auto"><img src="'+angelFace(title+html)+'" alt="小天使"></div>'+(pic?'<img src="'+pic+'" alt="" style="width:64px;height:76px;object-fit:cover;object-position:50% 12%;border-radius:12px" onerror="this.remove()">':'')+'<div class="say">'+html+'</div></div><p style="font-size:13.5px;color:#556;margin:6px 0 2px">⏸ 遊戲先暫停了，慢慢看沒關係。</p><div class="row"><button class="mb pri" id="mOk">▶ 知道了！</button></div>',false);tutConfirm(after)}
+function tutRescPull(w){const B=S0.bt,cx=Math.floor(S0.x/T),cy=Math.floor((S0.y-4)/T);let best=null,bd=1e9;const open=(x,y)=>!solid(getT(x,y))&&[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!solid(getT(x+a,y+b))).length>=3;
+ for(let r=1;r<=12&&!best;r++)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(Math.max(Math.abs(x-cx),Math.abs(y-cy))!==r||!open(x,y))continue;const px=(x+.5)*T,py=(y+.5)*T+12,d=dist(S0.x,S0.y,px,py);if(d<70)continue;if(!btIn(B,px,py,60))continue;if(d<bd){bd=d;best=[px,py]}}
+ if(!best){const R=B.rc;best=R?[(R.x0+R.x1)/2,(R.y0+R.y1)/2]:[B.x,B.y]}
+ w.ps.x=best[0];w.ps.y=best[1];w.ps.z=0;w.ps.air=0;try{w.ps.gh=hAt(best[0],best[1]-4)}catch(e){}}
 function tutRescTick(dt){const tt=S0.tut,b=S0.boss;if(tt.rescOk)return;const wi=S0.team.findIndex(t=>t.k==='wood');if(wi<0){tt.rescOk=1;return}const w=S0.team[wi];
  tt.solo=1;S0.iv=Math.max(S0.iv,.4);if(b&&b.hp>0){b.st.stun={t:.6,max:.6};b.atkCd=Math.max(b.atkCd||0,1);if(b.state==='wind'){b.state='idle';b.castN=null}}
  tt.rescT=(tt.rescT||0)+dt;
+ if(tt.rescDn&&!w.alive&&w.ps&&S0.bt&&!btIn(S0.bt,w.ps.x,w.ps.y,50))tutRescPull(w);   /* ★ 12-19 老師手機實測：木靈使倒在戰鬥邊界外救不到、教學卡死 ⇒ 倒下位置在戰鬥範圍外就搬到玩家附近、範圍內的空地 */
  if(!tt.rescDn){if(!w.ps)return;if(wi===S0.ai){const nx=S0.team.findIndex((t,i)=>i!==wi&&t.alive);if(nx<0){tt.rescOk=1;tt.solo=0;return}switchTo(nx,1)}if(!w.ps)return;
   w.hp=0;w.alive=0;w.st={};w._down=1;tt.rescDn=1;fx({k:'ring',x:w.ps.x,y:w.ps.y-30,r:80,c:'#ff8a8a'});addTxt(w.ps.x,w.ps.y-118,'「哇～我最怕貓了！」','#ffffff',1);addTxt(w.ps.x,w.ps.y-90,'木靈使倒下了！','#ffb0b0',1);try{buildTeamHud()}catch(e){}   /* ★ T1218s 老師 12-18「九尾貓跳出來、訊息出現木靈使倒下的時候，木靈使要立刻倒下 HP=0 並說一句『哇～我最怕貓了！』」——原本等 1.5 秒、又要等其他視窗關掉才倒下，跟上方訊息對不起來；改成 BOSS 一出現(這一步一開始)就倒下，說明視窗才等其他視窗關掉再跳 */
  }
@@ -12956,16 +12963,17 @@ function sigSkLine(s){if(!s)return '';const d=String(s.d||'').replace(/（被動
 function mzSigIntro(k,force){const I=SIG_INFO[k],d=HD[k];if(!I||!d)return false;const seen=sigSeen();if(seen.has(k)&&!force)return false;seen.add(k);try{localStorage.setItem('mzt_sigseen',JSON.stringify([...seen]))}catch(e){}
  document.getElementById('sigIn')?.remove();const o=document.createElement('div');o.id='sigIn';
  const pic=(()=>{try{return heroPic(k)}catch(e){return ''}})();
- const sp=I.how?'<div class="sgSp"><h4>🌟 專屬玩法</h4><p>'+I.how+'</p><p class="sgCt">🎮 怎麼操作：'+I.ctl+'</p>'+(SIG_IMG.has(k)?'<img class="sgShot" src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="'+d.n+' 專屬玩法遊戲畫面" onerror="this.remove()">':'')+'</div>':'<div class="sgSp sgSoon"><h4>🌟 專屬玩法</h4><p>製作中，敬請期待！</p></div>';
+ const sp=I.how?'<div class="sgSp"><h4>🌟 專屬玩法</h4><p>'+I.how+'</p><p class="sgCt">🎮 怎麼操作：'+I.ctl+'</p></div>':'<div class="sgSp sgSoon"><h4>🌟 專屬玩法</h4><p>製作中，敬請期待！</p></div>';
  const walk='../muzha-test/img/h_'+k+'_walk.webp?v=T1218au';   /* ★ 老師 12-19：說明頁角色圖用走路小人(正面四格動起來)，旁邊放大張全身立繪 */
- o.innerHTML='<div class="sgBox'+(pic?' sgHasArt':'')+'"><button class="sgX" aria-label="關閉">✕</button>'+(pic?'<div class="sgArt"><img src="'+pic+'" alt="'+d.n+' 全身立繪"></div>':'')+'<div class="sgMain"><div class="sgHd"><div class="sgWalk" style="background-image:url(\''+walk+'\')"></div><div><div class="sgNm">'+d.n+'</div><div class="sgRole">🎯 戰鬥定位：'+I.role+'</div></div></div>'
+ o.innerHTML='<div class="sgBox'+(pic?' sgHasArt':'')+(I.how&&SIG_IMG.has(k)?' sgHasR':'')+'"><button class="sgX" aria-label="關閉">✕</button>'+(pic?'<div class="sgArt"><img src="'+pic+'" alt="'+d.n+' 全身立繪"></div>':'')+'<div class="sgMain"><div class="sgCols"><div class="sgL"><div class="sgHd"><div class="sgWalk" style="background-image:url(\''+walk+'\')"></div><div><div class="sgNm">'+d.n+'</div><div class="sgRole">🎯 戰鬥定位：'+I.role+'</div></div></div>'
   +'<p class="sgFt">✨ 特色：'+I.feat+'</p><h4>⚔️ 核心玩法</h4><ul class="sgSk">'+sigSkLine(d.s1)+sigSkLine(d.s2)+(d.bu?'<li><b>'+d.bu.n+'</b>（爆發）</li>':'')+'</ul>'+sp
-  +'<button class="sgOk">知道了！</button></div></div>';
+  +'</div>'+(I.how&&SIG_IMG.has(k)?'<div class="sgR"><img class="sgShot" src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="'+d.n+' 專屬玩法遊戲畫面" onerror="this.parentNode.remove()"></div>':'')+'</div><button class="sgOk">知道了！</button></div></div>';   /* ★ 12-19 老師：手機上截圖改放右半邊，不用往下捲就看得到全部(.sgCols 左文右圖) */
  {const alt=[walk];try{for(const q of ['_walk','_run']){const u=imU('h_'+k+q);if(!alt.includes(u))alt.push(u)}}catch(e){}let ai=0;const im=new Image();im.onload=()=>{const w=o.querySelector('.sgWalk');if(w){w.style.backgroundImage='url(\''+alt[ai]+'\')';const cw=im.naturalWidth/4,sc=96/cw;w.style.backgroundSize=(im.naturalWidth*sc)+'px '+(im.naturalHeight*sc)+'px';w.style.setProperty('--sgW',(-im.naturalWidth*sc)+'px');w.classList.add('on')}};im.onerror=()=>{if(++ai<alt.length)im.src=alt[ai];else o.querySelector('.sgWalk')?.remove()};im.src=walk}   /* 沒有高解析走路圖：改用舊走路圖，再沒有就用跑步圖 */
  const shut=()=>{o.remove();removeEventListener('keydown',kh,true)},kh=e=>{if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.stopPropagation();e.preventDefault();shut()}};
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.sgX,.sgOk'))shut()});addEventListener('keydown',kh,true);document.body.appendChild(o);return true}
 window.mzSigIntro=mzSigIntro;
 window.__mz={get S0(){return S0},tutStart,atBase,rsStart,get resc(){return S0&&S0.resc},gfCard,gfChoices,tutGear,tutJump,get TSEG(){return TSEG},BU_START,BU_BOSS_CAP,kStarSnd,kStarUi,skDown,skUp,isChant,tutKbWait,get TUTS(){return TUTS},skCost,ptsFree,ptsOf,mzHLv,BU_CD,PT_LV,kbStart,kbDeal,kbTick,get LOCK(){return LOCK},set LOCK(v){LOCK=v},lockClick,mzxAlive,mzxTxt,genApply,aiTick,MAIK,eTarget,dmgEnemy,dropGI,knowPower2,KPOW,kpIntro,angelDo,hurtHero,get QDB(){return QDB},fgReset(){for(const k in SCFG)delete SCFG[k];for(const k in SCCA)delete SCCA[k]},title,bossKc,get cam(){return cam},eTarget,shopSell,gearDrop,gearEquip,sellP,get QB(){return QB},WQ,quiz,mzPuzzle,matchGame,PZ_IDS,ledgeFind,doJump,brkHv,torchNear,wadeAt,mzWaterDouse,get AMB(){return AMB},get AC(){return AC},BL,blGive,blCur,blFull,blList,pickBlessing,enterBoss,victory,roomOf,tutKb,kbSpot,btRc,CHV_KIND,chvAuto,chvKindOf:(k,sl)=>{const h={k,d:HD[k]},v=CHV_KIND[h.d[sl].n];return {tab:v||'',auto:chvAuto(h,sl)}},chvTest:(k,el,T,o)=>{if(k==='old'){chvBoom(T);advSfx('sfx-explode',[0,.45,.6,.7][T]);return}chvSnd(Object.assign({k,el:el||'light'},o||{}),T||1)},blockedP,tryMove,tAt,solid,bodyBlock,BRd,blLv,blV,blSnap,mzWalkTo,mzSnap,mzRestore,get BRP(){return BRP},get paused(){return paused},genLevel,get WW(){return WW},get T(){return T},get CW(){return CW},get CH(){return CH},get blessing(){return blessing},setEvt(v){EVT=v},setPlanted(v){planted=v},mzLoCalc,mzLo,lvRw,MZLV,lvMul,lvGain,killEnemy,formation,fmFocusSet:k=>{fmFocus=k},get HD(){return HD},BLK,openChest,bossDefeated,kcRoll,get hs(){return [hitStop,shake]},get S(){return S0},get L(){return L},get cam(){return cam},get SC(){return SC},camPos:()=>camPos(),newRun,genLevel,spawnEnemy,dmgEnemy,hurtHero,isBack,hero:()=>hero(),blkRate,blkRoll,reviveSkill,QB,dropGI,useQ,throwQ,spdB,cdOf,recOf,get gi(){return L.gi},SK,useSkill,useBurst,setTeam:a=>{teamK=a.slice()},get teamK(){return teamK},switchTo:(i)=>switchTo(i,1),addSt,get time(){return time},brkHit,brkBreak,killEnemy,openPause,mzSave,mzLoadSave,mzRestore,mzSnap,mkMimic,qStreak,pzAllCheck,openShop,pickBlessing,quiz,closeModal,buildTeamHud,doAttack,tutStart,startBattle,enterBoss,get QDB(){return QDB},get TCW(){return [T,CW,CH]},addTxt,startChant};
+window.__mzRotHold=function(on){if(on){if(!paused){paused=true;return 1}return 0}paused=false;last=performance.now();return 0};   /* ★ 12-19 直向鎖定用：只解除自己按下的暫停 */
 /* ★ 連線 B-1(2026-12-13)接點：只有網址帶 ?mp=1 才會載入連線程式(../muzha-test/mp_core.js、mp.js)；沒帶的話單人試玩完全不受影響、不載入任何連線或登入程式。
    start(o)：o={team:[四位英雄代號,照 1P～4P],me:我是第幾位(0～3),seed,ring}；同一個 seed 每台產生同一張地圖。newRun 會把「我」排到第 0 位，其他人照原順序。
    B-1 同步走動；B-2(12-13)怪物和戰鬥在隊長那台算、隊友那台顯示結果，出手用 mpAct 通知，電腦隊友可以照規則切換。連線局不寫單人存檔。 */
@@ -13510,5 +13518,15 @@ if((GUEST||MZF_ON)&&MZTEST)window.__mzLab={gx:window.__mzGearApi,atBase,HD,HKEYS
  get S0(){return S0},get teamK(){return teamK},set teamK(v){teamK=v},get leader(){return leader},set leader(v){leader=v},get TI_SL(){return TI_SL},set TI_SL(v){TI_SL=v},get fmAdd(){return fmAdd},set fmAdd(v){fmAdd=v},get paused(){return paused},set paused(v){paused=v},get fmFocus(){return fmFocus},get TINFO_I(){return TINFO_I}};
 }
 </script>
+<div id="rotLock" aria-live="assertive"><div><div class="ph">📱</div><b>請把手機／平板轉成橫的</b><p>幻境迷宮只能橫著玩。轉成橫向後會自動繼續，遊戲先幫你暫停了。</p><small>轉不過來？請先關掉手機的「螢幕方向鎖定」。</small></div></div>
+<style>#rotLock{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2c3e5c,#0c1220);color:#fff;text-align:center;font:600 18px/1.6 system-ui,sans-serif;padding:24px;touch-action:none}#rotLock.on{display:flex}#rotLock b{display:block;font-size:24px;margin:10px 0 6px}#rotLock p{margin:0 0 8px;font-weight:500}#rotLock small{opacity:.75;font-weight:400}#rotLock .ph{font-size:64px;display:inline-block;animation:rotPh 2s ease-in-out infinite}@keyframes rotPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}</style>
+<script>/* ★ 12-19 老師：手機和平板只能橫著玩(直的面板全部錯亂疊在一起，無法遊玩)。直向時整個蓋住＋暫停，轉回橫向自動繼續；Android 全螢幕時再試著鎖橫向 */
+(function(){const el=document.getElementById('rotLock');let held=0;
+ const touch=()=>(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||navigator.maxTouchPoints>0;
+ function chk(){const por=touch()&&innerHeight>innerWidth;el.classList.toggle('on',por);
+  try{const H=window.__mzRotHold;if(!H)return;if(por){if(!held&&H(1))held=1}else if(held){held=0;const m=document.getElementById('modal');if(!(m&&m.offsetParent))H(0)}}catch(e){}}
+ addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,250));document.addEventListener('visibilitychange',chk);setInterval(chk,1000);chk();
+ document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}});
+})();</script>
 </body>
 </html>
