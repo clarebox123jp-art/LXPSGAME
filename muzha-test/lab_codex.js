@@ -109,6 +109,28 @@ var CSS=[
 '#lxdex .eqn0{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#fff7dc;border:2px solid #f0d27a;font-size:18px;font-weight:700;line-height:1.5;color:#5a3a00}',
 /* 迷宮原畫面上加的入口鈕 */
 '#form .dexB.dexIn{position:static;width:100%;margin:6px 0 0;padding:6px 10px;font-size:16px}.dexB{white-space:nowrap}#form .dexB{position:absolute;top:10px;right:104px;z-index:3;padding:6px 16px;font-size:17px;font-weight:700;background:linear-gradient(#ffe98a,#ffc93c);border:2px solid #d99a12;color:#3a2600;border-radius:8px;cursor:pointer;min-height:40px;font-family:inherit}'
+,'#lxdex .cnt{cursor:pointer}',
+'#lxdex .gl{position:absolute;inset:0;z-index:40;background:linear-gradient(180deg,var(--b1),#fff 40%);display:flex;flex-direction:column}',
+'#lxdex .gl .gh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 18px 10px;border-bottom:3px solid var(--b2)}',
+'#lxdex .gl .gh .bk{position:static}',
+'#lxdex .gl .gh b{font-size:28px;font-weight:900;color:var(--t);margin:0 8px}',
+'#lxdex .gl .gh .gf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+'#lxdex .gl .gh .gf span{font-size:19px;font-weight:800;color:#777;margin-left:6px}',
+'#lxdex .gl .gh .gf button{height:42px;padding:0 13px;border-radius:99px;border:2px solid var(--a);background:#fff;color:var(--t);font-size:19px;font-weight:800}',
+'#lxdex .gl .gh .gf button.on{background:var(--a);color:#fff}',
+'#lxdex .gl .gh input{height:42px;width:200px;border-radius:99px;border:2px solid var(--a);padding:0 16px;font:inherit;font-size:19px}',
+'#lxdex .gl .gh .gn{margin-left:auto;font-size:20px;font-weight:900;color:var(--t)}',
+'#lxdex .gl .gg{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;touch-action:pan-y}',
+'#lxdex .gl .gc{position:relative;height:178px;border-radius:16px;border:3px solid #d8d8e8;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 8px;font:inherit;color:#1c1840;box-shadow:0 3px 0 #0002;overflow:hidden}',
+'#lxdex .gl .gc:hover,#lxdex .gl .gc:focus{border-color:var(--a);transform:translateY(-2px)}',
+'#lxdex .gl .gc.cur{border-color:var(--a);box-shadow:0 0 0 3px var(--b2)}',
+'#lxdex .gl .gc i{width:96px;height:96px;background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;margin-bottom:4px}',
+'#lxdex .gl .gc .gnm{font-size:18px;font-weight:900;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'#lxdex .gl .gc .glv{font-size:15px;font-weight:800;color:#666}',
+'#lxdex .gl .gc .grr{position:absolute;left:6px;top:6px;font-size:14px;font-weight:900;padding:2px 8px;border-radius:99px;color:#fff}',
+'#lxdex .gl .gc .gcl{position:absolute;right:6px;top:6px;font-size:13px;font-weight:900;padding:2px 7px;border-radius:99px}',
+'#lxdex .gl .gc .gtm{position:absolute;right:6px;top:30px;font-size:13px;font-weight:900;color:#fff;background:#e08a00;padding:1px 6px;border-radius:99px}',
+'#lxdex .gl .g0{grid-column:1/-1;text-align:center;font-size:22px;color:#888;padding:40px}'
 ].join('\n');
 
 function $(i){return D.getElementById(i)}
@@ -229,7 +251,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
   var restore=window.mzScroll(st);st.innerHTML='<div class="bg"></div>'
    +'<button class="bk" data-a="x">← 返回</button>'
    +'<div class="flt">'+HFILT.map(function(f){return '<button data-f="'+f[0]+'"'+(f[0]===filt?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
-   +'<div class="cnt">'+(i+1)+' / '+L.length+'</div>'
+   +'<button class="cnt" data-a="grid" title="全部英雄清單">☰ '+(i+1)+' / '+L.length+'　全部英雄</button>'
    +'<button class="nav pv" data-a="p" aria-label="上一位">◀</button><button class="nav nx" data-a="n" aria-label="下一位">▶</button>'
    +'<div class="L'+cls+'"><div class="moon"></div><div class="cw"><div class="cardf'+(pic?'':' np')+'">'+(pic?'<img src="'+pic+'" alt=""'+(pos?' style="object-position:'+pos+'"':'')+' onerror="this.parentNode.classList.add(\'np\')">':'')+'<i class="big" style="background-image:url('+imU('h_'+k+'_walk')+')"></i><div class="shine"></div></div>'
    +'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
@@ -283,7 +305,7 @@ function bind(k,ti){var st=el.firstChild;
   }
   st.querySelectorAll('[data-area]').forEach(b=>b.onclick=e=>{e.stopPropagation();showArea(k,b)})
   st.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-a');
-    if(a==='x')return close();if(a==='p')return go(-1);if(a==='n')return go(1);
+    if(a==='x')return close();if(a==='grid')return gridOpen();if(a==='p')return go(-1);if(a==='n')return go(1);
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
     if(a==='out'){A.teamK=A.teamK.filter(function(x){return x!==k});if(A.leader===k)A.leader=A.teamK[0]||null;saveOpt();draw(0)}}});
   st.querySelectorAll('.flt button').forEach(function(b){b.onclick=function(){filt=b.getAttribute('data-f');draw(0)}});
@@ -300,6 +322,42 @@ function bind(k,ti){var st=el.firstChild;
     st.querySelectorAll('.tie').forEach(function(b){b.onclick=function(){gearEquip(b.dataset.g,+b.dataset.i);draw(0)}});
     st.querySelectorAll('.tiu').forEach(function(b){b.onclick=function(){gearOff(+b.dataset.i,b.dataset.g);draw(0)}});
     st.querySelectorAll('.tisw').forEach(function(b){b.onclick=function(){gearSwap(ti,+b.dataset.j,A.TI_SL);draw(0)}})}}
+
+/* ★ 12-19 老師：英雄圖鑑新增「全角色清單＋篩選」，點一下直接進那位英雄(參考主遊戲英雄圖鑑的格子清單) */
+var RARS=[['all','全部'],['UR','UR'],['SSR','SSR'],['SR','SR'],['R','R']],RARC={UR:'linear-gradient(135deg,#ff6ad5,#ffb347,#6ad5ff)',SSR:'linear-gradient(135deg,#e040fb,#ff9800)',SR:'#e0a800',R:'#3f7fe0'};
+var gRar='all',gQ='',gSort='def';
+function rarOf(k){try{return ((window.MZT_RAR||{})[HD[k].n])||'SR'}catch(e){return 'SR'}}
+function gridList(){var q=gQ.trim().toLowerCase();var a=HKEYS.filter(function(k){try{return canUse(k)&&match(k)&&(gRar==='all'||rarOf(k)===gRar)&&(!q||HD[k].n.toLowerCase().indexOf(q)>=0)}catch(e){return false}});
+  var RO={UR:0,SSR:1,SR:2,R:3},L0=list();
+  if(gSort==='lv')a.sort(function(x,y){return (mzHLv(y)|0)-(mzHLv(x)|0)});
+  else if(gSort==='rar')a.sort(function(x,y){return RO[rarOf(x)]-RO[rarOf(y)]});
+  else if(gSort==='nm')a.sort(function(x,y){return HD[x].n.localeCompare(HD[y].n,'zh-Hant')});
+  else a.sort(function(x,y){return L0.indexOf(x)-L0.indexOf(y)});
+  return a}
+function gridOpen(){var st=el&&el.firstChild;if(!st)return;var g=st.querySelector('.gl');if(!g){g=D.createElement('div');g.className='gl';st.appendChild(g)}
+  var run=inRun(),tm=run?A.S0.team.map(function(t){return t.k}):A.teamK;
+  var L=gridList();
+  g.innerHTML='<div class="gh"><button class="bk" data-g="x">← 回圖鑑</button><b>📖 全部英雄</b>'
+   +'<div class="gf"><span>職業</span>'+HFILT.map(function(f){return '<button data-gf="'+f[0]+'"'+(f[0]===filt?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
+   +'<div class="gf"><span>稀有度</span>'+RARS.map(function(f){return '<button data-gr="'+f[0]+'"'+(f[0]===gRar?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
+   +'<div class="gf"><span>排列</span>'+[['def','預設'],['lv','等級高'],['rar','稀有度'],['nm','名字']].map(function(f){return '<button data-gs="'+f[0]+'"'+(f[0]===gSort?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
+   +'<input type="search" class="gq" placeholder="🔍 搜尋名字" value="'+esc(gQ)+'"><span class="gn">'+L.length+' 位</span></div>'
+   +'<div class="gg">'+(L.length?L.map(function(k){var d=HD[k],r=rarOf(k),th=TH[d.cls]||TH.m,lv=1,ti=tm.indexOf(k);try{lv=mzHLv(k)}catch(e){}
+      return '<button class="gc'+(k===cur?' cur':'')+'" data-k="'+k+'" style="background:linear-gradient(180deg,'+th.b1+','+'#fff 70%)"><span class="grr" style="background:'+RARC[r]+'">'+r+'</span>'
+       +'<span class="gcl" style="background:'+th.b2+';color:'+th.t+'">'+(CLS[d.cls]?CLS[d.cls].n:'')+'</span>'+(ti>=0?'<span class="gtm">'+(run?'隊伍':k===A.leader?'★隊長':'隊伍')+'</span>':'')
+       +'<i style="background-image:url('+imU('h_'+k+'_walk')+')"></i><span class="gnm">'+esc(d.n)+'</span><span class="glv">Lv.'+lv+'</span></button>'}).join(''):'<div class="g0">沒有符合的英雄</div>')+'</div>';
+  g.querySelector('[data-g=x]').onclick=gridClose;
+  g.querySelectorAll('[data-gf]').forEach(function(b){b.onclick=function(){filt=b.dataset.gf;gridOpen.kept=1;gridOpen()}});
+  g.querySelectorAll('[data-gr]').forEach(function(b){b.onclick=function(){gRar=b.dataset.gr;gridOpen.kept=1;gridOpen()}});
+  g.querySelectorAll('[data-gs]').forEach(function(b){b.onclick=function(){gSort=b.dataset.gs;gridOpen.kept=1;gridOpen()}});
+  var inp=g.querySelector('.gq');['keydown','keyup','keypress'].forEach(function(t){inp.addEventListener(t,function(e){e.stopPropagation();if(t==='keydown'&&e.key==='Escape'){inp.blur();gridClose()}})});
+  inp.oninput=function(){gQ=inp.value;var p=inp.selectionStart;gridOpen.kept=1;gridOpen();var n=el.firstChild.querySelector('.gq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}};
+  g.querySelectorAll('.gc').forEach(function(b){b.onclick=function(){var k=b.dataset.k;try{advSfx('sfx-sel',.4,0)}catch(e){}
+    /* 跳進那位英雄：清單篩選跟著圖鑑上方的職業篩選，翻頁也只翻符合的 */
+    cur=k;A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}gridClose();draw(0)}});
+  var c=g.querySelector('.gc.cur'),gg=g.querySelector('.gg');el.firstChild.scrollTop=0;if(c&&gg&&!gridOpen.kept)gg.scrollTop=Math.max(0,c.offsetTop-gg.clientHeight/2+c.offsetHeight/2);gridOpen.kept=0}
+function gridClose(){var g=el&&el.firstChild.querySelector('.gl');if(g)g.remove();if(el)draw(0)}
+function gridIsOpen(){return !!(el&&el.firstChild.querySelector('.gl'))}
 
 function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.length)%L.length];A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}try{advSfx('sfx-sel',.4,0)}catch(e){}draw(n)}
 
@@ -328,7 +386,7 @@ function isOpen(){return !!(el&&el.style.display!=='none')}
 
 addEventListener('resize',fit);
 addEventListener('keydown',function(e){if(!isOpen())return;var lv=$('lxgLvDlg');if(lv){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();try{lv.close()}catch(_){lv.remove()}}return}   /* ★ T1218q 技能等級預覽開著:Esc 只關預覽、方向鍵不翻頁 */
- if($('lxArea')){e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();if(e.key==='Escape')$('lxArea').querySelector('button').click()}return}if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
+ if($('lxArea')){e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();if(e.key==='Escape')$('lxArea').querySelector('button').click()}return}if(window.__mzGear&&window.__mzGear.isOpen()){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();window.__mzGear.close()}return}var k=e.key;if(gridIsOpen()){if(k==='Escape'){e.stopImmediatePropagation();e.preventDefault();gridClose()}else if(/^Arrow/.test(k))e.stopImmediatePropagation();return}if(k==='ArrowLeft'||k==='ArrowRight'||k==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(k==='Escape')close();else go(k==='ArrowLeft'?-1:1)}else if(!/^F\d+$/.test(k))e.stopImmediatePropagation()},true);
 
 /* 在迷宮原本的三個畫面加「📖 英雄圖鑑」入口：種種子畫面、選隊伍畫面、迷宮裡的隊伍詳情 */
 function hook(){try{
