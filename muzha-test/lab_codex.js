@@ -33,6 +33,7 @@ var CSS=[
 '#lxdex .nav:active{transform:translateY(3px)}#lxdex .nav.pv{left:12px}#lxdex .nav.nx{right:12px}',
 /* 左半：光環＋立繪卡＋走路小人 */
 '#lxdex .L{position:absolute;left:84px;top:74px;bottom:14px;width:400px}',
+'#lxdex .st.ph .L{left:72px;width:250px}#lxdex .st.ph .R{left:330px;right:80px}#lxdex .st.ph .moon{width:300px;height:300px;margin:-150px 0 0 -150px}#lxdex .st.ph .walk{right:-40px;transform:scale(.8);transform-origin:100% 100%}#lxdex .st.ph .skillFee{font-size:17px}#lxdex .st.ph .skb u,#lxdex .st.ph .skb em{font-size:17px}#lxdex .st.ph .atp .fm-ath small{font-size:16px}#lxdex .st.ph .atp .fa b{font-size:17px}#lxdex .st.ph .atp .fa cite{font-size:15px}#lxdex .st.ph .rad small{font-size:16px}',   /* ★ T1218ak 手機：左邊立繪區變窄，右邊說明區跟電腦一樣寬 */
 '#lxdex .moon{position:absolute;left:50%;top:46%;width:430px;height:430px;margin:-215px 0 0 -215px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,var(--c) 55%,var(--a) 120%);opacity:.75}',
 '#lxdex .moon:before{content:"";position:absolute;inset:-9%;border-radius:50%;border:4px dashed rgba(255,255,255,.9);animation:dxSpin 24s linear infinite}',
 '@keyframes dxSpin{to{transform:rotate(360deg)}}',
@@ -123,7 +124,7 @@ function list(){if(lesson)return [lesson.k];var a=HKEYS.filter(function(k){try{r
   return tm.filter(function(k){return a.indexOf(k)>=0}).concat(a.filter(function(k){return tm.indexOf(k)<0}))}
 function maxes(){if(MX)return MX;MX={hp:1,atk:1,sp:1,spd:1};HKEYS.forEach(function(k){var d=HD[k];['hp','atk','sp','spd'].forEach(function(f){MX[f]=Math.max(MX[f],+d[f]||0)})});return MX}
 
-function fit(){if(!el)return;var vw=innerWidth,vh=innerHeight,k=Math.min(vw/1280,vh/640),st=el.firstChild;st.style.width=vw/k+'px';st.style.height=vh/k+'px';st.style.transform='scale('+k+')';st.classList.toggle('w2',vw/vh>=1.9)}   /* ★ 12-14 手機橫放(很寬很扁)：招式改排兩欄，字才不用縮到看不清 */
+function fit(){if(!el)return;var vw=innerWidth,vh=innerHeight,ph=vh<=520||vw<900,k=ph?Math.min(vw/1040,vh/500):Math.min(vw/1280,vh/640),   /* ★ T1218ak 12-19 老師手機回報：圖鑑字太小 ⇒ 手機用較小的版面基準，整體放大約三成 */st=el.firstChild;st.style.width=vw/k+'px';st.style.height=vh/k+'px';st.style.transform='scale('+k+')';st.classList.toggle('w2',!ph&&vw/vh>=1.9);st.classList.toggle('ph',ph)}   /* ★ 12-14 手機橫放(很寬很扁)：招式改排兩欄，字才不用縮到看不清 */
 
 /* 四維圖：血量／攻擊／速度／特技，跟「全部英雄裡最高的」比；按 ＋ 預覽時多畫一圈虛線 */
 function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f){var a=(A.fmAdd&&A.fmAdd.k===k&&A.fmAdd[f])||0;has+=a;p2[f]=Q.p[f]+a});var N=atStats(HD[k],p2);
@@ -255,7 +256,7 @@ function fitSkills(){
  if(skillSizes.has(key)&&p.scrollHeight<=p.clientHeight+1)return;
  set(23);
  if(p.scrollHeight<=p.clientHeight+1){skillSizes.set(key,23);return}
- let lo=14,hi=22;
+ let lo=(innerHeight<=520||innerWidth<900)?20:14,hi=22;   /* ★ T1218ak 手機招式說明最小 20(實際約 15px)，放不下就在框裡捲動 */
  while(lo<hi){
   const mid=Math.ceil((lo+hi)/2);set(mid);
   if(p.scrollHeight<=p.clientHeight+1)lo=mid;else hi=mid-1

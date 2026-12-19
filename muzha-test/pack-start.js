@@ -18,11 +18,14 @@ window.mzScroll=function(root){
 window.mzPrepare=async function(host){
  host.innerHTML='<section style="width:min(84vw,440px);color:#fff4cb;text-align:center;line-height:1.6"><strong style="font-size:1.35em">幻境迷宮</strong><p role="status">正在檢查遊戲資源…</p><progress hidden style="width:100%;accent-color:#efbb51"></progress><p><button hidden style="padding:12px 24px;border-radius:24px;border:0;background:#ffd575;color:#38250e;font:inherit;font-weight:bold"></button></p></section>'
  const label=host.querySelector('p'),bar=host.querySelector('progress'),btn=host.querySelector('button')
- function ask(msg,action){
+ // ★ T1218ak 12-19 老師手機卡在「需要下載 0.0 MB／補齊遊戲資源」：下載畫面不能變死路 ⇒ 第二顆「先進入遊戲」(缺的檔案改線上讀)，失敗時列出檔名
+ const alt=btn.cloneNode(false);alt.hidden=true;alt.style.cssText=(btn.getAttribute('style')||'')+';margin-left:10px;opacity:.85';btn.after(alt);const failNames=[]
+ function ask(msg,action,skip){
   label.textContent=msg
   btn.textContent=action
   btn.hidden=false
-  return new Promise(resolve=>{btn.onclick=()=>{btn.hidden=true;resolve()}})
+  alt.hidden=!skip;if(skip)alt.textContent=skip
+  return new Promise(resolve=>{btn.onclick=()=>{btn.hidden=alt.hidden=true;resolve(false)};alt.onclick=()=>{btn.hidden=alt.hidden=true;resolve(true)}})
  }
  const mb=n=>(n/1e6).toFixed(1)+' MB'
  async function start(){
@@ -44,7 +47,7 @@ window.mzPrepare=async function(host){
   const sum=rows=>rows.reduce((s,r)=>s+r[1],0)
   const total=sum(all),left=sum(pending)
   if(left){
-   await ask('需要下載 '+mb(left)+'，建議使用 Wi-Fi。請保持畫面開啟，中斷後可接續下載。',stored.size?'補齊遊戲資源':'下載完整資源')
+   if(await ask('需要下載 '+mb(left)+'，建議使用 Wi-Fi。請保持畫面開啟，中斷後可接續下載。',stored.size?'補齊遊戲資源':'下載完整資源',stored.size&&left<20e6?'先進入遊戲':''))return
    bar.hidden=false;bar.max=total;bar.value=total-left
    // Group only complete, missing sets. Partial downloads resume file by file.
    const missing=new Set(pending),jobs=[]
@@ -133,7 +136,7 @@ window.mzPrepare=async function(host){
       const [bytes,type]=await read(row[0])
       await save(row,bytes,type)
      }catch(err){
-      failed++;if(err.name==='QuotaExceededError')quota=true
+      failed++;if(err.name==='QuotaExceededError')quota=true;if(failNames.length<3)failNames.push(decodeURIComponent(new URL(row[0]).pathname.split('/').pop())+'（'+(err.message||err.name)+'）')
       console.warn('迷宮資源下載失敗',row[0],err)
      }
     }
@@ -164,7 +167,9 @@ window.mzPrepare=async function(host){
   try{await start();break}
   catch(e){
    if(!window.MZ_PACK?.length){await ask('資源清單讀取失敗','重新載入');location.reload();return new Promise(()=>{})}
-   await ask(e.message||'下載未完成','重新檢查並接續下載')
+   window.__mzPackFail=(e.message||'')+' '+failNames.join('、')
+   if(await ask((e.message||'下載未完成')+(failNames.length?'：'+failNames.join('、'):''),'重新檢查並接續下載','先進入遊戲'))break
+   failNames.length=0
   }
  }
  host.textContent='載入中…'
