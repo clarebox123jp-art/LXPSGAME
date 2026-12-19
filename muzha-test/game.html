@@ -1007,7 +1007,7 @@ html body #bGY{right:202px;bottom:238px}
  html body #bGY{right:151px;bottom:151px}
 }
 </style>
-<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218at">
+<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218at4">
 <style>
 #modal #mbox.groveBox{position:fixed;inset:0;zoom:1!important;border-radius:0;animation:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;overflow:hidden!important;box-sizing:border-box;padding:0!important;border:0;outline:none;background:#123e34;max-width:none!important}
 .grove{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3vh;padding:1.6vh 2vw 2vh;box-sizing:border-box;font: bold clamp(15px,min(1.61vw,2.8vh),38px)/1.35 LxAdvS2,system-ui,sans-serif;color:#294638;background:linear-gradient(#092739bf,transparent 40%,#122c21c9),url(img/plant_bg.webp) center/cover;text-align:center}
@@ -6947,6 +6947,7 @@ function rollInput(e){
  if(roll)doRoll()
 }
 addEventListener('pointerdown',rollInput,true)
+document.addEventListener('click',e=>{if(e.target.closest?.('#invBl')&&S0&&$('modal').style.display!=='flex'){e.preventDefault();e.stopPropagation();blShow()}},true)   /* ★ T1218at 資源列「當前祝福」 */
 addEventListener('keydown',rollInput,true)
 function doRoll(){const h=hero(),guide=waitRoll()
  if(guide){h.sta=STA_MX;h.staEx=0;S0.air=0;S0.rollCd=0}
@@ -7714,7 +7715,7 @@ const BLP=v=>+(v*100).toFixed(1);
    茶香回復：每 BL_REGEN_SEC 秒跳一次，一次回「最大血量 × 等級的百分比」(Lv.1＝1.6%、Lv.5＝8%，老師確認總量是原本的兩倍)。要調間隔改 BL_REGEN_SEC，要調每跳的量改 BL_REGEN_K */
 const BL_MAX=5,BL_REGEN_SEC=5,BL_REGEN_K=1;
 const BL=[
- {id:'atk',n:'竹刃普攻',d:v=>`全隊傷害 +${BLP(v)}%`,v:[.075,.125,.2],cap:.4},
+ {id:'atk',n:'竹刃普攻',d:v=>`全隊傷害 +${BLP(v)}%`,v:[.05,.075,.125],cap:.25}   /* ★ T1218at 老師 12-19：提升傷害類祝福最高 25% */,
  {id:'roll',n:'疾風翻滾',d:v=>`翻滾耐力 -${BLP(v)}%`,v:[.125,.2,.275],cap:.55},
  {id:'rspike',n:'翻滾竹刺',d:v=>`翻滾結束時在原地刺出竹刺（攻擊 ${Math.round(120*v)}%）`,v:[.5,.8,1.2],cap:2.4},
  {id:'regen',n:'茶香回復',d:v=>`上場英雄每 ${BL_REGEN_SEC} 秒回 ${BLP(v)}% 血`,v:[.015,.025,.04],cap:.08},
@@ -7728,12 +7729,28 @@ const BL=[
  {id:'qh',n:'知識之光',d:v=>`每答對 1 題全隊回 ${BLP(v)}% 血`,v:[.03,.05,.075],cap:.15},
  {id:'coin',n:'寶箱獵人',d:v=>`幻境幣 +${BLP(v)}%`,v:[.15,.25,.4],cap:.8}];
 const RN=['','普通','稀有','傳說'],RC=['','#6b9e78','#2f7fd0','#d08a10'];
+/* ★ T1218at 老師 12-19：祝福改直式三張卡＋每種專屬圖(Codex bless13，沒圖時先用色塊＋圖示)，依類型主色：攻擊紅橙／守護回復綠／技能能量藍紫／財富金 */
+const BLT={atk:'a',rspike:'a',burn:'a',crit:'a',swb:'a',hp:'g',regen:'g',qh:'g',roll:'b',chant:'b',cd:'b',en:'b',coin:'y'},BLTN={a:'攻擊',g:'守護',b:'技能',y:'財富'},BLI={atk:'⚔️',rspike:'🎋',burn:'🔥',crit:'🎯',swb:'💥',hp:'💚',regen:'🍵',qh:'📖',roll:'🌪️',chant:'🔮',cd:'⏳',en:'💧',coin:'💰'};
+const blArt=id=>'<div class="blArt"><i>'+(BLI[id]||'✨')+'</i><img src="../muzha-test/img/bless_'+id+'.webp?v=T1218at" alt="" onerror="this.remove()"></div>';
+function blCard(b,i,rar){const cur=blCur(b.id),lv=blLv(b),nl=Math.min(BL_MAX,lv+rar),nv=blV(b,nl);return '<button class="blc t'+(BLT[b.id]||'a')+' r'+rar+'" data-i="'+i+'" style="--d:'+(i*.12)+'s">'+blArt(b.id)+'<span class="blTy">'+BLTN[BLT[b.id]||'a']+'</span><b class="blN">'+b.n+'</b><span class="blLv">'+(lv?'Lv.'+lv+' → Lv.'+nl:'Lv.'+nl)+(nl>=BL_MAX?' <em>滿級</em>':'')+'</span><span class="blD">'+b.d(nv)+'</span>'+(lv?'<small>現在 '+blS(b,cur)+' → '+blS(b,nv)+'</small>':'')+'</button>'}
+/* 選好之後：卡片移到正中間放大發光 → 化成粒子 → 顯示得到的效果；每一段都有音效 */
+function blPickFx(el,txt,done){const box=$('mbox');box.classList.add('blPicking');box.querySelectorAll('.blc').forEach(c=>{if(c!==el)c.classList.add('blGone')});
+ const r=el.getBoundingClientRect(),dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight/2-(r.top+r.height/2);el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');el.classList.add('blGo');try{advSfx('sfx-powerup',.7)}catch(_){}
+ setTimeout(()=>{el.classList.add('blGlow');try{advSfx('sfx-windchime',.8)}catch(_){}},520);
+ setTimeout(()=>{const col=getComputedStyle(el).getPropertyValue('--c')||'#ffd84a',ly=document.createElement('div');ly.className='blBurst';for(let k=0;k<46;k++){const p=document.createElement('i'),a=Math.random()*6.283,d=120+Math.random()*260;p.style.cssText='--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--s:'+(.5+Math.random()*1.2)+';background:'+(k%3?col:'#fff7c2')+';animation-delay:'+(Math.random()*.12)+'s';ly.appendChild(p)}
+  const t=document.createElement('div');t.className='blGot';t.innerHTML=txt;ly.appendChild(t);document.body.appendChild(ly);el.classList.add('blPop');try{advSfx('sfx-summon-reveal',.75)}catch(_){}
+  setTimeout(()=>{try{advSfx('sfx-level-up',.6)}catch(_){}},260);
+  setTimeout(()=>{ly.classList.add('out');setTimeout(()=>ly.remove(),400);done()},1900)},1150)}
+/* 資源列「當前祝福」小視窗 */
+function blShow(){blInit();const own=BL.filter(x=>blCur(x.id)>0);try{advSfx('sfx-sel',.6)}catch(_){}
+ showModal('<h2>🌟 當前祝福</h2>'+(own.length?'<div class="blNow">'+own.map(x=>'<div class="blRow t'+(BLT[x.id]||'a')+'">'+blArt(x.id)+'<div><b>'+x.n+' <span>Lv.'+blLv(x)+'</span>'+(blFull(x)?' <em>滿級</em>':'')+'</b><small>'+x.d(blCur(x.id))+'</small></div></div>').join('')+'</div>':'<p>這一局還沒有祝福，打開寶箱或出發前都能選。</p>')+'<div class="row"><button class="mb pri" id="mOk">關閉</button></div>',true);$('mbox').classList.add('blNowBox');$('mOk').onclick=()=>{try{advSfx('sfx-sel',.5)}catch(_){}closeModal()}}
+function blCount(){const st=blessing&&blessing.st||{};let n=0;for(const k in st)if(st[k]>0)n++;return n}
 const blS=(x,v)=>{const m=x.d(v).match(/[+\-]?[\d.]+%/);return m?m[0]:''};   /* 只取數字那一段，例「+15%」 */
 const blR=v=>Math.round(v*10000)/10000;
 /* 舊的續玩存檔沒有 st：從原本的倍率換算回累積量(超過上限的照上限算)，之後就走新的一套 */
 function blInit(){const b=blessing;if(!b.list)b.list=[];if(b.st){if(!b.lvv)blSnap();return}const o={atk:(b.atkMul||1)-1,roll:1-(b.rollSta==null?1:b.rollSta),rspike:b.rollSpike||0,regen:b.regen||0,cd:1-(b.cdMul==null?1:b.cdMul),chant:1-(b.chantMul==null?1:b.chantMul),en:(b.enMul||1)-1,burn:b.burn||0,hp:(b.hpMul||1)-1,crit:b.crit||0,swb:b.switchBlast||0,qh:b.quizHeal||0,coin:(b.coinMul||1)-1};
  b.st={};b.ct={};BL.forEach(x=>{const v=blR(Math.max(0,Math.min(x.cap,o[x.id]||0)));if(v>0){b.st[x.id]=v;b.ct[x.id]=1}});if(b.list.length&&!b.old)b.old=b.list.length;blApply();blSnap()}
-function blApply(){const b=blessing,s=b.st||{},g=k=>s[k]||0;b.atkMul=1+g('atk');b.rollSta=1-g('roll');b.rollSpike=g('rspike');b.regen=g('regen');b.cdMul=1-g('cd');b.chantMul=1-g('chant');b.enMul=1+g('en');b.burn=g('burn');b.hpMul=1+g('hp');b.crit=g('crit');b.switchBlast=g('swb');b.quizHeal=g('qh');b.coinMul=1+g('coin')}
+function blApply(){const b=blessing,s=b.st||{};BL.forEach(x=>{if((s[x.id]||0)>x.cap)s[x.id]=x.cap});const g=k=>s[k]||0;   /* 舊存檔超過新上限的照新上限算 */b.atkMul=1+g('atk');b.rollSta=1-g('roll');b.rollSpike=g('rspike');b.regen=g('regen');b.cdMul=1-g('cd');b.chantMul=1-g('chant');b.enMul=1+g('en');b.burn=g('burn');b.hpMul=1+g('hp');b.crit=g('crit');b.switchBlast=g('swb');b.quizHeal=g('qh');b.coinMul=1+g('coin')}
 function blCur(id){blInit();return blessing.st[id]||0}
 const blV=(x,lv)=>blR(x.cap*lv/BL_MAX);
 function blLv(x){return Math.max(0,Math.min(BL_MAX,Math.round(blCur(x.id)/x.cap*BL_MAX)))}
@@ -7755,9 +7772,10 @@ function pickBlessing(rar,after,title){blInit();if(S0.mp){rar=1;try{rar=Math.max
  if(!pool.length&&S0.mp){toast('🌟 所有祝福都已經滿級了',2600);if(after)after();return}
  if(!pool.length){const c=60*rar;S0.coins+=c;toast('🌟 所有祝福都已經滿級了！改送你 '+c+' 幻境幣',3000);if(after)after();return}
  const more=BL.filter(x=>!blFull(x)).length>pool.length;
- advSfx('sfx-goddess',.55);showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E6%98%9F%E7%A9%BA%E7%A5%9D%E7%A6%8F.webp)"></div><h2>${title||'選一個祝福'}</h2><p>選一個喜歡的，這一局全隊都會變更強！選到一樣的會升級，最高 Lv.${BL_MAX}。<span class="tagc" style="background:${RC[rar]}">${RN[rar]}</span></p><div class="bl">${pool.map((b,i)=>{const cur=blCur(b.id),lv=blLv(b),nl=Math.min(BL_MAX,lv+rar),nv=blV(b,nl);return `<button class="mb r${rar}" data-i="${i}"><b>${b.n} ${lv?'Lv.'+lv+' → Lv.'+nl:'Lv.'+nl}</b>${nl>=BL_MAX?' <span class="tagc" style="background:#c0392b">滿級</span>':''}<br><span style="font-size:14px">${b.d(nv)}</span>${lv?`<br><span style="font-size:12px;opacity:.85">現在 ${blS(b,cur)} → 升級後 ${blS(b,nv)}</span>`:''}</button>`}).join('')}</div><div class="row"><button class="mb" id="blRe" ${S0.coins<BLR||!more?'disabled style="opacity:.5"':''}>🔄 重抽三個祝福（${icI('leaf')}${BLR}，你有 ${S0.coins}）</button></div>`,false);
+ advSfx('sfx-goddess',.55);showModal(`<div class="mdeco" style="background-image:url(../fx/ui/%E6%98%9F%E7%A9%BA%E7%A5%9D%E7%A6%8F.webp)"></div><h2>${title||'選一個祝福'}</h2><p>選一個喜歡的，這一局全隊都會變更強！選到一樣的會升級，最高 Lv.${BL_MAX}。<span class="tagc" style="background:${RC[rar]}">${RN[rar]}</span></p><div class="bl blCards">${pool.map((b,i)=>blCard(b,i,rar)).join('')}</div><div class="row"><button class="mb" id="blRe" ${S0.coins<BLR||!more?'disabled style="opacity:.5"':''}>🔄 重抽三個祝福（${icI('leaf')}${BLR}，你有 ${S0.coins}）</button></div>`,false);
  $('blRe').onclick=()=>{if(S0.coins<BLR||!more)return;if(S0.mp){mpReq('r',ok=>{if(ok)pickBlessing(rar,after,title)});return}S0.coins-=BLR;advSfx('sfx-sell-item',.6);pickBlessing(rar,after,title)};
- $('mbox').querySelectorAll('.bl button').forEach(x=>x.onclick=()=>{const b=pool[+x.dataset.i];if(S0.mp){mpReq('g~'+b.id,ok=>{closeModal();if(ok)toast('得到祝福：'+b.n+'（全隊一起變強）',2600);if(after)after()});return}const lv0=blLv(b);blGive(b,rar);blessing.list.push(b.n+'（'+RN[rar]+'）');advSfx('sfx-reward-use',.75);closeModal();toast('得到祝福：'+b.n+(lv0?' Lv.'+lv0+' → Lv.'+blLv(b):' Lv.'+blLv(b))+'（'+b.d(blCur(b.id))+(blFull(b)?'・滿級':'')+'）',3200);if(after)after()})}
+ $('mbox').classList.add('blBox');$('mbox').querySelectorAll('.blc').forEach((c,i)=>setTimeout(()=>{try{advSfx('sfx-sel',.45)}catch(_){}},120+i*120));let picked=0;
+ $('mbox').querySelectorAll('.blc').forEach(x=>x.onclick=()=>{if(picked)return;picked=1;const b=pool[+x.dataset.i];$('blRe').disabled=true;if(S0.mp){mpReq('g~'+b.id,ok=>{if(!ok){closeModal();if(after)after();return}blPickFx(x,'得到祝福<b>'+b.n+'</b><span>全隊一起變強</span>',()=>{closeModal();if(after)after()})});return}const lv0=blLv(b);blGive(b,rar);blessing.list.push(b.n+'（'+RN[rar]+'）');blPickFx(x,'得到祝福<b>'+b.n+' '+(lv0?'Lv.'+lv0+' → Lv.'+blLv(b):'Lv.'+blLv(b))+(blFull(b)?'・滿級':'')+'</b><span>'+b.d(blCur(b.id))+'</span>',()=>{closeModal();if(after)after()})})}
 /* ===== 商店、道具 ===== */
 const POT_P=50,POT_RUN=4;
 // 木柵與練習關保留原服裝。地圖、買賣及重置藥水共用當地商人。
@@ -11173,7 +11191,7 @@ function hud(){if(!S0)return;const hidePing=!S0.mp||!mzDetails.ping;if(teamTools
   li.push(`<div class="${S0.key?'d':''}">① 解開知識石碑拿鑰匙</div>`);li.push(`<div class="${S0.bossOpen||S0.bossDone?'d':''}">② 打開 BOSS 門</div>`);li.push(`<div class="${S0.bossDone?'d':''}">③ 打倒${BN()}</div>`);
   if(V){li.push('<div class="t" style="margin-top:3px">寶物庫線索</div>');if(V.done)li.push('<div class="d">寶物庫已關閉</div>');else if(V.entered)li.push(`<div class="v">⏳ 剩 ${mm(V.t)}　快開寶箱！</div>`);else if(V.open)li.push(`<div class="v">✦ 藏寶標記在〔${L.vroom.bn}〕</div>`);else li.push(`<div>${VCN[V.cond]}（${Math.min(V.prog,V.need)}/${V.need}）</div>`)}
   _hx($('quest'),li.join(''));taskRender()}
- const I=S0.inv;{const s=`${planted?icI('seed')+PUZ[planted.puz]+' ':''}${icI('leaf')} ${S0.coins}　${S0.key?'🗝️ 鑰匙':'🗝️ 無'}<br>${icI('hp')}${I.small+I.big} ${icI('en')}${I.energy} ${icI('scroll')}${I.scroll.length}${I.feather?' '+icI('feather')+I.feather:''}`,ie=$('inv');if(ie._s!==s){ie._s=s;ie.innerHTML=s}}
+ const I=S0.inv;{const s=`${planted?icI('seed')+PUZ[planted.puz]+' ':''}${icI('leaf')} ${S0.coins}　${S0.key?'🗝️ 鑰匙':'🗝️ 無'}<br>${icI('hp')}${I.small+I.big} ${icI('en')}${I.energy} ${icI('scroll')}${I.scroll.length}${I.feather?' '+icI('feather')+I.feather:''} <button id="invBl" type="button">🌟 當前祝福 ${blCount()}</button>`,ie=$('inv');if(ie._s!==s){ie._s=s;ie.innerHTML=s}}
  [['bS1','s1'],['bS2','s2'],['bGT','gT'],['bGY','gY']].forEach(([id,s])=>{const b=$(id),sk=h.d[s];if(gemExtra(s)){if(b.hidden===!!sk)b.hidden=!sk;if(!sk)return}_tx(b.querySelector('b'),sk.n);{const q=skI(sk);skIcSet(b.querySelector('.ic'),gemSource(h,s),gemSlot(h,s),q[0]);b.dataset.ty=sk.p?'pas':q[1]}const sm=b.querySelector('small');const ec=skCost(h,sk),lack=!sk.p&&S0.en<ec;let ts=0;try{if(s==='s1'&&h.k==='timemage')ts=Math.max(0,(S0.tstopCd||0)-time)}catch(e){}const cl=ts>0?0:skLeft(h,s);_tx(sm,sk.p?'被動':'⚡'+ec+(ts>0?'　'+Math.ceil(ts)+'秒':cl>0?'　'+Math.ceil(cl)+'秒':''));b.querySelector('.cd').style.setProperty('--p',sk.p?'0%':ts>0?Math.min(100,Math.round(ts/((typeof N9==='object'&&N9.STOP_CD)||120)*100))+'%':cl>0?Math.min(100,Math.round(cl/Math.max(.1,skCd(sk))*100))+'%':!lack?'0%':Math.round((1-Math.max(0,S0.en)/ec)*100)+'%');b.classList.toggle('dis',!!sk.p);b.classList.toggle('lack',lack);{const rd=!sk.p&&!lack&&!(ts>0)&&!(cl>0)?1:0;if(rd&&b._rd===0&&b._rk===h.k+s){b.classList.remove('bfl');void b.offsetWidth;b.classList.add('bfl')}b._rd=rd;b._rk=h.k+s}});
  {const bb=$('bBu'),q=skI(h.d.bu);const bc=h.cd.bu||0,ne=!(bc>0)&&(h.en||0)<BU_EN-1e-6;bb.classList.toggle('rdy',!(bc>0)&&!ne);bb.classList.toggle('noen',ne);_tx(bb.querySelector('b'),h.d.bu.n);_tx(bb.querySelector('small'),bc>0?Math.ceil(bc)+'秒':ne?'⚡'+Math.floor(h.en||0)+'/'+BU_EN:'');skIcSet(bb.querySelector('.ic'),gemSource(h,'bu'),'bu',q[0]);bb.dataset.ty=q[1];bb.querySelector('.cd').style.setProperty('--p',(bc/BU_CD*100)+'%')}
  $('bSit').classList.toggle('dis',!!S0.bt);$('bSit').classList.toggle('rdy',!!S0.sit);try{mzFlyUi()}catch(e){}try{atBadge()}catch(e){}const ba=$('bAct');const ak=$('actK');if(near&&!paused){ba.style.display='flex';_tx(ba,actLabel(near));ak.style.display=chestGuide(near)?'flex':'none';_tx(ak.lastChild,actLabel(near))}else{ba.style.display='none';ak.style.display='none';const ap=$('actP');if(ap)ap.style.display='none'}
