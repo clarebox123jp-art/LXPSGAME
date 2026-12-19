@@ -44,7 +44,8 @@ CSS+=`
 @keyframes mzsBl{50%{opacity:.6}}
 #mzSetW .mzs-kmh{grid-column:1/-1;font-size:13px;color:#6b4a20!important;-webkit-text-stroke:0!important;text-shadow:none!important;line-height:1.5;margin:0 0 2px}
 #mzSetW .mzs-kmm{grid-column:1/-1;font-size:14px;font-weight:800;color:#b34a00!important;-webkit-text-stroke:0!important;text-shadow:none!important;min-height:1.3em;text-align:center}
-#mzSetW .mzs-kmr{grid-column:1/-1;min-height:42px;border-radius:10px;border:1px solid #c98a5a;background:#3a2414;color:#ffd9b8;font:800 15px system-ui;cursor:pointer}
+#mzSetW .mzs-pmh{grid-column:1/-1;font-size:17px;font-weight:900;color:#4a2a00!important;-webkit-text-stroke:0!important;text-shadow:none!important;margin:10px 0 0;border-top:2px dashed rgba(120,80,20,.3);padding-top:8px}
+#mzSetW .mzs-kmr,#mzSetW .mzs-pmr{grid-column:1/-1;min-height:42px;border-radius:10px;border:1px solid #c98a5a;background:#3a2414;color:#ffd9b8;font:800 15px system-ui;cursor:pointer}
 @media(max-width:450px){#mzSetW .mzs-km{grid-template-columns:1fr}}
 #mzSetW button:focus-visible{outline:2px solid #fff1a5;outline-offset:-3px}
 @media(max-height:450px){#mzSetW .mzs-p{padding:6px 10px}#mzSetW .mzs-nav{padding:0 0 5px}#mzSetW .mzs-g{gap:5px}#mzSetW .mzs-g button{min-height:43px}#mzSetW .mzs-x{margin-top:5px}}
@@ -116,13 +117,23 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   b=btn('autoFs');if(b){var au=autoGet();b.innerHTML=f.ok?('🚪 進入時自動全螢幕：'+(au?'開':'關')+'<small>按「進入大廳」「開始冒險」時放大</small>'):'🚪 進入時自動全螢幕<small>這台裝置不能用</small>';b.classList.toggle('on',au&&f.ok);b.classList.toggle('no',!f.ok)}}
  function set(k,v){try{host.set(k,v)}catch(e){}draw()}
  var previousFocus=D.activeElement;
- function close(){if(!w.isConnected)return;window.removeEventListener('mz-pref-refresh',draw);D.removeEventListener('keydown',key,true);D.removeEventListener('keyup',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});try{host.onClose&&host.onClose()}catch(e){}}
+ function close(){if(!w.isConnected)return;try{if(pmWait&&host.padmap)host.padmap.cancel()}catch(e){}window.removeEventListener('mz-pref-refresh',draw);D.removeEventListener('keydown',key,true);D.removeEventListener('keyup',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});try{host.onClose&&host.onClose()}catch(e){}}
  /* ★ 12-19 操控分頁：點動作右邊的按鍵 → 按新的鍵就換(重複的會兩個互換)，Esc 取消；存在 MZPrefs.keymap */
  let kmWait=null,kmMsg=''
  function kmDraw(){const km=w.querySelector('.mzs-km');if(!km||!host.keymap)return;const K=host.keymap,L=K.list()
   km.innerHTML='<p class="mzs-kmh">點右邊的按鍵，再按想用的新按鍵就會換好並存檔（和別的動作重複會自動互換）。Esc 取消。方向鍵、滑鼠左鍵普攻不受影響。</p>'+
    L.map(a=>'<div class="r"><span>'+a.n+'</span><button type="button" data-km="'+a.id+'" class="'+(kmWait===a.id?'wait':a.cur!==a.def?'ch':'')+'">'+(kmWait===a.id?'請按新鍵…':K.label(a.cur))+'</button></div>').join('')+
-   '<div class="mzs-kmm">'+kmMsg+'</div><button type="button" class="mzs-kmr">↺ 全部恢復預設按鍵</button>'}
+   '<div class="mzs-kmm">'+kmMsg+'</div><button type="button" class="mzs-kmr">↺ 全部恢復預設按鍵</button>'+pmHtml()}
+ /* ★ 12-19 老師「讓搖桿修改自訂快捷鍵時可以是組合鍵」：搖桿區，點動作 → 在手把上按一個鈕，或先按住一個鈕再按另一個(組合鍵)，全部放開就存 */
+ let pmWait=null,pmMsg=''
+ function pmHtml(){const P=host.padmap;if(!P)return '';const L=P.list();
+  return '<div class="mzs-pmh">🎮 搖桿按鍵（可設組合鍵）</div><p class="mzs-kmh">點右邊的按鈕，再到手把上：<b>按一個鈕</b>＝單鍵；<b>先按住一個鈕、再按另一個鈕</b>＝組合鍵（例如 LB＋A），全部放開就存好。和別的動作重複會自動互換。手把的「選單」鍵取消。被當成組合鍵第一個鈕的按鈕，自己的動作改成「放開時」才作用。'+(P.on()?'':'<br><b>目前沒偵測到搖桿：接上後按任一鍵。</b>')+'</p>'+
+   L.map(a=>'<div class="r"><span>'+a.n+'</span><button type="button" data-pm="'+a.id+'" class="'+(pmWait===a.id?'wait':a.cur!==a.def?'ch':'')+'">'+(pmWait===a.id?'請在手把上按…':P.label(a.cur))+'</button></div>').join('')+
+   '<div class="mzs-kmm">'+pmMsg+'</div><button type="button" class="mzs-pmr">↺ 搖桿全部恢復預設</button>'}
+ function pmClick(id){const P=host.padmap;if(pmWait===id){P.cancel();pmWait=null;pmMsg='已取消';kmDraw();return}
+  if(!P.on()){pmMsg='請先接上搖桿，並按手把上任一鍵';kmDraw();return}
+  pmWait=id;pmMsg='請在手把上按新的按鈕或組合鍵（放開就存；按「選單」鍵取消）';kmDraw();
+  P.capture(id,r=>{if(!w.isConnected)return;pmWait=null;pmMsg=r;kmDraw()})}
  function key(e){
   e.stopPropagation()
   if(kmWait){e.preventDefault();if(e.type!=='keydown'||e.repeat)return;const id=kmWait;kmWait=null;if(e.key==='Escape'){kmMsg='已取消';kmDraw();return}
@@ -147,7 +158,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  D.addEventListener('keydown',key,true);D.addEventListener('keyup',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
-  if(b.dataset.page){page(b.dataset.page);return}if(b.dataset.km){kmWait=kmWait===b.dataset.km?null:b.dataset.km;kmMsg=kmWait?'請按鍵盤上的新按鍵（Esc 取消）':'';kmDraw();return}if(b.classList.contains('mzs-kmr')){if(b.dataset.ok){host.keymap.reset();kmMsg='已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
+  if(b.dataset.page){page(b.dataset.page);return}if(b.dataset.pm){pmClick(b.dataset.pm);return}if(b.classList.contains('mzs-pmr')){if(b.dataset.ok){host.padmap.reset();pmMsg='搖桿已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.dataset.km){kmWait=kmWait===b.dataset.km?null:b.dataset.km;kmMsg=kmWait?'請按鍵盤上的新按鍵（Esc 取消）':'';kmDraw();return}if(b.classList.contains('mzs-kmr')){if(b.dataset.ok){host.keymap.reset();kmMsg='已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
   if(k==='mapView'){close();host.mapView();return}
   if(k==='sAuto'){set(k);return}
   if(k==='snd')set('snd',g('snd')===false);else if(labels[k]||k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));

@@ -2,7 +2,7 @@
 ;(function(){
  const defaults={knowledge:true,kbN:3,difficulty:1,sAuto:1,sFollow:true,sSkill:true,sIntro:true,sTalk:true,sAssist:false,sAmb:true,sTele:true,
   snd:true,sMsg:false,sDmg:true,sHeal:true,voiceOff:false,fxOff:false,autoFs:true,bgmVol:100,sfxVol:100,
-  lite:'auto',view:'',phrases:Array(12).fill(0),keymap:{}}
+  lite:'auto',view:'',phrases:Array(12).fill(0),keymap:{},padmap:{}}
  const details='blur fade loot grass wind particles water preview danger colors impact slow ping rescue status report steps allyTalk autoAtk'.split(' ')
  for(const k of details)defaults[k]=true
  function clean(o){
@@ -17,6 +17,8 @@
      k==='view'&&['2D','3D'].includes(v))data[k]=v
    /* ★ 12-19 老師「讓玩家可以自訂操控快捷鍵並儲存」：keymap＝{動作代號:按鍵代碼}，只存跟預設不同的；只收英數代號和合法按鍵名 */
    if(k==='keymap'&&v&&typeof v==='object'&&!Array.isArray(v)){const m={};for(const [a,c] of Object.entries(v))if(/^[a-zA-Z0-9]{1,12}$/.test(a)&&typeof c==='string'&&/^(Key[A-Z]|Digit\d|Numpad\d|Arrow(Up|Down|Left|Right)|Space|Tab|Enter|Backspace|CapsLock|(Shift|Control|Alt)(Left|Right)|Comma|Period|Slash|Semicolon|Quote|Bracket(Left|Right)|Backslash|Minus|Equal|Backquote|F([1-9]|1[0-2]))$/.test(c))m[a]=c;data[k]=m}
+   /* ★ 12-19 老師「讓搖桿修改自訂快捷鍵時可以是組合鍵」：padmap＝{動作代號:'按鈕號' 或 '先按住的鈕+再按的鈕'}，'' ＝不指定 */
+   if(k==='padmap'&&v&&typeof v==='object'&&!Array.isArray(v)){const m={};for(const [a,c] of Object.entries(v))if(/^[a-zA-Z0-9]{1,12}$/.test(a)&&typeof c==='string'&&/^(|\d{1,2}(\+\d{1,2})?)$/.test(c))m[a]=c;data[k]=m}
    if(k==='phrases'&&Array.isArray(v)&&v.length===12&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=3))data[k]=v.slice()
   }
   return data
