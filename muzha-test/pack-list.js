@@ -2964,7 +2964,7 @@ self.MZ_PACK=[
 ["muzha-test/realm_weather.js", 4278, "0341e17605f3c0e6096e9db4"],
 ["muzha-test/realm_weather_fx.js", 10211, "db98424d7f6c1345f708ce0a"],
 ["muzha-test/realm_audio.js", 3738, "9d827bc7105118b0e88fe712"],
-["muzha-test/realm_mobs.js", 6984, "2627b686aed1b361f6a4ede5"],
+["muzha-test/realm_mobs.js", 7100, "8b533fe176f1ad2eb95cb97f"],
 ["cast/沙漠毒蠍.webp", 18850, "2c5ea280e6941845e3eeeaf4"],
 ["cast/聖甲蟲.webp", 10924, "3031dd999ab6088589b076b3"],
 ["cast/流沙眼鏡蛇.webp", 10596, "ffe24f1e59ba564f4ca75a8e"],

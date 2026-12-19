@@ -77,7 +77,7 @@ window.RealmMobs=(()=>{
   return Math.max(0,Math.min(10,Math.round(10*((start-boss+total)/2-1)/(total-2))))
  }
  // 種子編號與歷史進度保持原順序。下一批只調整已開放的關數。
- const releasedCount=2
+ const releasedCount=1   // ★ T1218ap 老師 12-19：沙漠關可走範圍與地圖解析度未改好，暫不開放(改回 2 即重開)
  function released(k){const i=stage(k);return i>=0&&i<releasedCount}
  function unlocked(k,cleared){return released(k)&&stage(k)<=cleared}
  function advance(cleared,k){return released(k)&&stage(k)===cleared?cleared+1:cleared}
