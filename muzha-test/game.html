@@ -10,8 +10,8 @@
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218bf"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218ad"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218ad"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bg';
+<script src="../muzha-test/lab_gear.js?v=T1218au2"></script><script src="../muzha-test/emote.js?v=T1218ao"></script><script src="../muzha-test/mz_name.js?v=T1218ad"></script><script src="../muzha-test/mz_prefs.js?v=T1218bh"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218bh"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218bh';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -3802,7 +3802,7 @@ function mzSetOther(k,v){
  const cv=x=>Math.max(0,Math.min(1,(+x||0)/100));if(k==='lite'){v=v==='on'||v==='off'?v:'auto';MZPrefs.set('lite',v);mzLiteApply(v);return}
  if(k==='snd')sndOn=!!v;else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else if(k==='sMsg')OP_MSG=v?1:0;else if(k==='sDmg')OP_DMG=v?1:0;else if(k==='sHeal')OP_HEAL=v?1:0;else return;if(!sndOn||!OP_SFXV)ambMute();mzVolApply();saveOpt()}
 function mzSetOpen(){if(!window.MZSET||$('mzSetW'))return;const mp=!!(S0&&S0.mp),wasP=paused;releaseTouch();teamMenu(false);if(!mp)paused=true;for(const k in keys)keys[k]=0;   /* 單人：開著選單時暫停；連線：不暫停 */
- MZSET.open({game:true,aiNames:AUTO_N,
+ MZSET.open({game:true,aiNames:AUTO_N,keymap:{list:()=>KEYACT.map(a=>({id:a[0],n:a[1],def:a[2],cur:kmCur(a[0])})),label:kmLabel,set:kmSet,reset:kmReset},
   mapView:!MZ_NO3D&&S0&&(!wasP||$('modal').style.display!=='none'&&$('pR'))?()=>chooseMapView(null,()=>{if(wasP)openPause();else closeModal();mzSetOpen()}):null,
   get:mzSetGet,set:mzSetSet,fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:MZTEST,note:()=> (mp?'🌐 連線中不暫停　':'⏸ 暫停中　')+MZPrefs.note(),test:k=>{if(k==='sfxVol')mzBeep(1)},onClose(){if(!mp)paused=wasP}})}
 window.__mzSet={get:mzSetGet,set:mzSetSet,open:mzSetOpen};
@@ -7261,10 +7261,36 @@ addEventListener('keyup',e=>{keys[e.code]=0;const c=e.code;if(!S0)return;if(c===
    遊戲中：左類比移動(推到底＝跑)、左鍵(□/Y)普攻(按住蓄力)、下鍵(✕/B)翻滾閃避、右鍵(○/A)互動、上鍵(△/X)跳、L1/L 技能一、R1/R 技能二、R2/ZR 極限爆發、L2/ZL 防禦(按住)、
    十字鍵 上/左/右＝道具 1/2/3、十字鍵下＝坐下、L3＝換下一位隊友、R3＝大地圖、OPTIONS/＋＝暫停、SHARE/－(建立)＝物品包。按鍵轉成同一套鍵盤指令，規則跟鍵盤完全一樣。
    視窗／選單開著時：十字鍵或左類比＝選按鈕(也能左右翻頁)、○/A＝確定、✕/B＝返回。 */
+/* ★ 12-19 老師「讓玩家可以自訂操控快捷鍵並儲存；操控設定放入設定的分頁」：
+   KEYACT＝可以改的動作(代號、名稱、預設鍵)。玩家改的鍵存在 MZPrefs.keymap(只存改過的)，隨迷宮帳號同步。
+   做法：最外層攔截鍵盤(capture)，把「玩家設定的鍵」翻譯成「原本的預設鍵」再送出，所以遊戲、茶館裡原本的按鍵處理都不用改。
+   被換走、沒有動作用的預設鍵會停用；方向鍵、K/U/I/O、1～4 這些備用鍵沒被佔用時照常可用。搖桿送出的按鍵不翻譯。設定視窗開著時不翻譯(才能錄新鍵)。 */
+const KEYACT=[['up','往上走','KeyW'],['down','往下走','KeyS'],['left','往左走','KeyA'],['right','往右走','KeyD'],['jump','跳','Space'],['roll','翻滾','ShiftLeft'],['atk','普攻（按住蓄力）','KeyJ'],['guard','防禦（按住）','KeyL'],
+ ['s1','技能一','KeyE'],['s2','技能二','KeyR'],['bu','極限爆發','KeyQ'],['gT','英雄寶石一','KeyT'],['gY','英雄寶石二','KeyY'],['act','互動','KeyF'],['sit','坐下','KeyG'],
+ ['i1','道具 1','KeyZ'],['i2','道具 2','KeyX'],['i3','道具 3','KeyC'],['bag','物品包','KeyB'],['map','大地圖','KeyM'],['team','四人詳情／茶館換角','KeyP'],['emo','表情','KeyH'],['cmd','委託指令','KeyV'],['next','換下一位隊友','Tab']];
+const KM_BAD=new Set(['Escape','F5','F11','F12','MetaLeft','MetaRight','ContextMenu']);
+let KMT=null;
+function kmUser(){const m=(window.MZPrefs&&MZPrefs.get('keymap'))||{};return m&&typeof m==='object'?m:{}}
+function kmCur(id){const a=KEYACT.find(x=>x[0]===id);return a?(kmUser()[id]||a[2]):''}
+function kmBuild(){const u=kmUser(),eff=new Set(KEYACT.map(a=>u[a[0]]||a[2])),T={};let any=0;
+ for(const a of KEYACT){const c=u[a[0]];if(c&&c!==a[2]){any=1;if(!eff.has(a[2]))T[a[2]]=''}}
+ for(const a of KEYACT){const c=u[a[0]];if(c&&c!==a[2])T[c]=a[2]}
+ KMT=any?T:null}
+function kmKey(c){return /^Key[A-Z]$/.test(c)?c.slice(3).toLowerCase():/^Digit\d$/.test(c)?c.slice(5):c==='Space'?' ':/^Shift/.test(c)?'Shift':/^Control/.test(c)?'Control':/^Alt/.test(c)?'Alt':c}
+function kmLabel(c){if(!c)return '—';const L={Space:'空白鍵',Tab:'Tab',Enter:'Enter',Backspace:'Backspace',CapsLock:'Caps Lock',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ControlLeft:'左 Ctrl',ControlRight:'右 Ctrl',AltLeft:'左 Alt',AltRight:'右 Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`'};return L[c]||(/^Key[A-Z]$/.test(c)?c.slice(3):/^Digit\d$/.test(c)?c.slice(5):/^Numpad\d$/.test(c)?'數字鍵盤 '+c.slice(6):c)}
+function kmSet(id,code){const a=KEYACT.find(x=>x[0]===id);if(!a)return '';if(KM_BAD.has(code))return '「'+code+'」保留給遊戲(暫停、重新整理)，不能設定';
+ const u={...kmUser()},cur=u[id]||a[2],other=KEYACT.find(x=>x[0]!==id&&(u[x[0]]||x[2])===code);let msg='';
+ if(other){if(cur===other[2])delete u[other[0]];else u[other[0]]=cur;msg='「'+other[1]+'」改成 '+kmLabel(cur)+'（兩個鍵互換）'}
+ if(code===a[2])delete u[id];else u[id]=code;
+ if(!MZPrefs.set('keymap',u))return '存檔失敗';kmBuild();return msg||'已存檔'}
+function kmReset(){MZPrefs.set('keymap',{});kmBuild()}
+function kmTr(e){if(e.__mzKm||!KMT||document.getElementById('mzSetW'))return;const t=KMT[e.code];if(t===undefined)return;const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select,[contenteditable]'))return;
+ e.stopImmediatePropagation();e.preventDefault();if(!t)return;const ev=new KeyboardEvent(e.type,{code:t,key:kmKey(t),bubbles:true,cancelable:true,repeat:e.repeat,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey});Object.defineProperty(ev,'__mzKm',{value:1});(tg||document).dispatchEvent(ev)}
+addEventListener('keydown',kmTr,true);addEventListener('keyup',kmTr,true);addEventListener('mz-pref-refresh',kmBuild);try{kmBuild()}catch(e){}
 const GPM={2:'KeyJ',0:'KeyK',1:'KeyF',3:'Space',4:'KeyE',5:'KeyR',7:'KeyQ',6:'KeyL',12:'KeyZ',14:'KeyX',15:'KeyC',13:'KeyG',10:'Tab',11:'KeyM',9:'Escape',8:'KeyB'};
 const GPD={on:0,prev:[],sent:{},mv:0,nav:0,navT:0,kind:''};
 function gpKind(id){id=String(id||'');return /nintendo|pro controller|joy-?con|057e/i.test(id)?'sw':/dualsense|dualshock|wireless controller|054c|playstation/i.test(id)?'ps':'xb'}
-function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{(document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body).dispatchEvent(new KeyboardEvent(dn?'keydown':'keyup',{code,key:code==='Space'?' ':/^Key[A-Z]$/.test(code)?code.slice(3).toLowerCase():/^Digit\d$/.test(code)?code.slice(5):code,bubbles:true,cancelable:true}))}catch(e){}}
+function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{const ev=new KeyboardEvent(dn?'keydown':'keyup',{code,key:code==='Space'?' ':/^Key[A-Z]$/.test(code)?code.slice(3).toLowerCase():/^Digit\d$/.test(code)?code.slice(5):code,bubbles:true,cancelable:true});Object.defineProperty(ev,'__mzKm',{value:1});(document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body).dispatchEvent(ev)}catch(e){}}
 function gpUp(){for(const c in GPD.sent)if(GPD.sent[c])gpKey(c,false);if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}}
 /* ★ 12-19 老師「類比搖桿沒作用，PS 搖桿只有 X 按了有反應(暫停)」：原本用「畫面中央最大的一層有按鈕」判斷選單，探險中會把遊戲畫面本身(上面有虛擬按鈕)當成選單
    ⇒ 類比只會移動框框、✕ 被當成「返回」送出 Esc＝暫停。改成：探險中只認真正的視窗；茶館裡沒開視窗時當成走路模式。 */
@@ -8762,7 +8788,7 @@ const HELP_ROWS=[
  ['卡住了','左下 🆘「脫困」','左下 🆘「脫困」','馬上回到空地'],
 ];
 function helpDev(){try{if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&!matchMedia('(pointer:fine)').matches)return 'tc'}catch(e){}return 'pc'}
-function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。'}</p><table class="rw hlpRw">
+function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。下面是預設按鍵，可以到右上角 ⚙ 設定 →「操控」改成自己習慣的按鍵'+(window.MZPrefs&&Object.keys(MZPrefs.get('keymap')||{}).length?'（你已經改過部分按鍵）':'')+'。'}</p><table class="rw hlpRw">
 ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:r[1]}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
 <tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
 <tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每次全滅都會來)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>

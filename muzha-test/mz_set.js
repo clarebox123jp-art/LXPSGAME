@@ -35,6 +35,17 @@ CSS+=`
 #mzSetW .mzs-p{max-height:100%;box-sizing:border-box}
 @media(pointer:coarse){#mzSetW .mzs-s input,#mzSetW .mzs-nav button,#mzSetW .mzs-x,#mzSetW .mzs-g button[data-k]{min-height:44px}}
 #mzSetW [hidden]{display:none!important}
+#mzSetW .mzs-km{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#mzSetW .mzs-km .r{display:flex;align-items:center;gap:6px;background:rgba(120,80,20,.08);border:1px solid rgba(120,80,20,.18);border-radius:10px;padding:4px 6px 4px 10px;min-height:44px}
+#mzSetW .mzs-km .r span{flex:1;font-size:15px;font-weight:800;color:#4a2a00!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+#mzSetW .mzs-km .r button{min-width:84px;min-height:36px;border-radius:8px;border:1px solid #6d86a6;background:#0f1e33;color:#ffe9a8;font:800 15px system-ui;cursor:pointer}
+#mzSetW .mzs-km .r button.ch{border-color:#2e9e8f;background:#14524a;color:#bff9ef}
+#mzSetW .mzs-km .r button.wait{background:#5a4410;border-color:#ffe066;color:#fff;animation:mzsBl 1s infinite}
+@keyframes mzsBl{50%{opacity:.6}}
+#mzSetW .mzs-kmh{grid-column:1/-1;font-size:13px;color:#6b4a20!important;-webkit-text-stroke:0!important;text-shadow:none!important;line-height:1.5;margin:0 0 2px}
+#mzSetW .mzs-kmm{grid-column:1/-1;font-size:14px;font-weight:800;color:#b34a00!important;-webkit-text-stroke:0!important;text-shadow:none!important;min-height:1.3em;text-align:center}
+#mzSetW .mzs-kmr{grid-column:1/-1;min-height:42px;border-radius:10px;border:1px solid #c98a5a;background:#3a2414;color:#ffd9b8;font:800 15px system-ui;cursor:pointer}
+@media(max-width:450px){#mzSetW .mzs-km{grid-template-columns:1fr}}
 #mzSetW button:focus-visible{outline:2px solid #fff1a5;outline-offset:-3px}
 @media(max-height:450px){#mzSetW .mzs-p{padding:6px 10px}#mzSetW .mzs-nav{padding:0 0 5px}#mzSetW .mzs-g{gap:5px}#mzSetW .mzs-g button{min-height:43px}#mzSetW .mzs-x{margin-top:5px}}
 @media(max-width:450px){#mzSetW .mzs-p{padding:10px}#mzSetW .mzs-g{grid-template-columns:1fr}#mzSetW .mzs-nav button{font-size:14px}}
@@ -52,13 +63,13 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
- const pages=Object.keys(groups).filter(p=>host.game||p!=='冒險')
+ const pages=Object.keys(groups).filter(p=>host.game||p!=='冒險').concat(host.keymap?['操控']:[])
  const keys=Object.keys(labels).filter(k=>k==='mapView'?!!host.mapView:
   k in groups.冒險||k==='sFollow'||k==='sAuto'?host.game:k==='autoFs'?host.autoFs:!['sMsg','sDmg','sHeal'].includes(k)||g(k)!=null)
  w.innerHTML='<div class="mzs-p" role="dialog" aria-modal="true" aria-label="遊戲設定"><h3>遊戲設定</h3><div class="mzs-n"></div>'+
  '<div class="mzs-nav">'+pages.map(p=>'<button type="button" data-page="'+p+'">'+p+'</button>').join('')+'</div>'+
  '<div class="mzs-list">'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
- '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div></div><button type="button" class="mzs-x">完成</button></div>'
+ '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div>'+(host.keymap?'<div class="mzs-km" hidden></div>':'')+'</div><button type="button" class="mzs-x">完成</button></div>'
  const positions=new Map(),list=w.querySelector('.mzs-list')
  let activePage
  function page(p){
@@ -66,7 +77,8 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   if(activePage)positions.set(activePage,list.scrollTop)
   activePage=p
   w.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===p)))
-  keys.forEach(k=>btn(k).hidden=!(k in groups[p]))
+  keys.forEach(k=>btn(k).hidden=!(k in (groups[p]||{})))
+  {const km=w.querySelector('.mzs-km');if(km){km.hidden=p!=='操控';if(p==='操控')kmDraw()}}
   w.querySelectorAll('.mzs-s').forEach(r=>r.hidden=p!=='音效')
   list.scrollTop=positions.get(p)||0
  }
@@ -105,8 +117,16 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  function set(k,v){try{host.set(k,v)}catch(e){}draw()}
  var previousFocus=D.activeElement;
  function close(){if(!w.isConnected)return;window.removeEventListener('mz-pref-refresh',draw);D.removeEventListener('keydown',key,true);D.removeEventListener('keyup',key,true);D.removeEventListener('fullscreenchange',draw);D.removeEventListener('webkitfullscreenchange',draw);w.remove();if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});try{host.onClose&&host.onClose()}catch(e){}}
+ /* ★ 12-19 操控分頁：點動作右邊的按鍵 → 按新的鍵就換(重複的會兩個互換)，Esc 取消；存在 MZPrefs.keymap */
+ let kmWait=null,kmMsg=''
+ function kmDraw(){const km=w.querySelector('.mzs-km');if(!km||!host.keymap)return;const K=host.keymap,L=K.list()
+  km.innerHTML='<p class="mzs-kmh">點右邊的按鍵，再按想用的新按鍵就會換好並存檔（和別的動作重複會自動互換）。Esc 取消。方向鍵、滑鼠左鍵普攻不受影響。</p>'+
+   L.map(a=>'<div class="r"><span>'+a.n+'</span><button type="button" data-km="'+a.id+'" class="'+(kmWait===a.id?'wait':a.cur!==a.def?'ch':'')+'">'+(kmWait===a.id?'請按新鍵…':K.label(a.cur))+'</button></div>').join('')+
+   '<div class="mzs-kmm">'+kmMsg+'</div><button type="button" class="mzs-kmr">↺ 全部恢復預設按鍵</button>'}
  function key(e){
   e.stopPropagation()
+  if(kmWait){e.preventDefault();if(e.type!=='keydown'||e.repeat)return;const id=kmWait;kmWait=null;if(e.key==='Escape'){kmMsg='已取消';kmDraw();return}
+   const a=host.keymap.list().find(x=>x.id===id);let r='';try{r=host.keymap.set(id,e.code)}catch(_){r='存檔失敗'}kmMsg=(a?a.n+' → '+host.keymap.label(e.code)+'：':'')+r;kmDraw();return}
   if(e.type!=='keydown')return
   if(e.key==='Escape'){e.preventDefault();close();return}
   if(e.key==='Tab'){
@@ -127,7 +147,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  D.addEventListener('keydown',key,true);D.addEventListener('keyup',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
-  if(b.dataset.page){page(b.dataset.page);return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
+  if(b.dataset.page){page(b.dataset.page);return}if(b.dataset.km){kmWait=kmWait===b.dataset.km?null:b.dataset.km;kmMsg=kmWait?'請按鍵盤上的新按鍵（Esc 取消）':'';kmDraw();return}if(b.classList.contains('mzs-kmr')){if(b.dataset.ok){host.keymap.reset();kmMsg='已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
   if(k==='mapView'){close();host.mapView();return}
   if(k==='sAuto'){set(k);return}
   if(k==='snd')set('snd',g('snd')===false);else if(labels[k]||k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));
