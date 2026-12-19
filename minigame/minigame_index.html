@@ -5638,7 +5638,7 @@ canvas.isl-w19{position:absolute;pointer-events:none;}
 #island-root.ipad #isl-modal .box.wide.isl-prepbox > .bd > h3{font-size:34px !important;padding:0 60px;margin:0 0 4px;white-space:nowrap;} #island-root.ipad #isl-modal .box.isl-prepbox > .row{gap:8px !important;margin-top:8px !important;} #island-root.ipad #isl-modal .box.isl-prepbox > .row .isl-btn{font-size:21px !important;padding:7px 14px !important;min-height:0 !important;min-width:0 !important;}
 #island-root.ipad #isl-modal .box.wide.isl-dexbox{max-height:96%;} #island-root.ipad #isl-modal .box.isl-dexbox .isl-dex-hd h3{font-size:40px;padding:0;} #island-root.ipad #isl-modal .box.isl-dexbox .isl-dex-hd p{font-size:26px;line-height:1.3;}
 #island-root.ipad #isl-modal .box.isl-dexbox .isl-cx-gain h4{font-size:28px;margin:4px 0;} #island-root.ipad #isl-modal .box.isl-dexbox .isl-cx-gain .isl-src-row{font-size:25px;padding-top:6px;padding-bottom:6px;}
-.isl-spc-tip{display:none;} #island-root.kbd .isl-spc-tip{display:block;width:-webkit-max-content;width:max-content;margin:0 auto 6px;padding:2px 16px;border-radius:999px;background:rgba(0,0,0,.55);border:2px solid #ffe28a;color:#fff;font-size:17px;font-weight:900;line-height:1.4;white-space:nowrap;pointer-events:none;letter-spacing:1px;} #island-root.kbd .isl-spc-tip b{color:#ffe28a;}
+#island-root.kbd [data-kk]{position:relative;} #island-root.kbd [data-kk]::after{content:attr(data-kk);position:absolute;top:-6px;right:-6px;min-width:16px;padding:0 4px;border-radius:6px;background:rgba(0,0,0,.72);border:1px solid #ffe28a;color:#ffe28a;font-size:11px;font-weight:900;line-height:16px;text-align:center;pointer-events:none;white-space:nowrap;z-index:3;} .isl-spc-tip{display:none;} #island-root.kbd .isl-spc-tip{display:block;width:-webkit-max-content;width:max-content;margin:0 auto 6px;padding:2px 16px;border-radius:999px;background:rgba(0,0,0,.55);border:2px solid #ffe28a;color:#fff;font-size:17px;font-weight:900;line-height:1.4;white-space:nowrap;pointer-events:none;letter-spacing:1px;} #island-root.kbd .isl-spc-tip b{color:#ffe28a;}
 /* ★ v1.653.0 海底場景:主角/借用好友頭上的透明泡泡(夥伴的泡泡由 islTankMake 疊在圖上) */
 /* ★ v1.653.0 主角/好友的海底泡泡 = 動作圖多疊一層(.fu),每一格的圓心半徑由 islFullHeads 依該格的頭髮+臉算出來,跟著頭動 */
 #isl-battle .bt-fig .fig .pic-full .fl.fu{filter:none;}
@@ -28630,6 +28630,7 @@ function islZoneBind(){
   jumpBtn.addEventListener('touchstart', function(ev){ islJump(); ev.preventDefault(); }, { passive: false });
   jumpBtn.addEventListener('mousedown', function(ev){ islJump(); ev.preventDefault(); });
   islSitBtnBind($('isl-sit-btn'));   /* ★ v1.494.0 🪑 坐下鈕(跳躍鈕下方) */
+  try{ islHotkeyBind(); }catch(_hkb){}
 }
 var _islJumpAt = 0;
 /* ★ v1.188.0 老師需求①「野外新增跳躍動作」— 純視覺+音效回饋(不影響碰撞/採集判定,不會讓學生誤以為能跳過水域或牆),
@@ -33327,7 +33328,7 @@ function islCampTick(t){
    ③點 🪽 鈕/空白鍵 = islJump('isl-camp-char')(純視覺跳躍,見 islJump 說明,營地是自由座標沒有地形遮罩,
      不做「跨越障礙」判定,只有 zone 那邊會做)。
    只綁一次(window._islCampMoveBound 擋重複),每次進營地由 islCampPaint() 呼叫,元素一定已經在 DOM 裡。 */
-function islCampMoveBind(){
+function islCampMoveBind(){ try{ islHotkeyBind(); }catch(_hkc){}
   if(window._islCampMoveBound) return; window._islCampMoveBound = true;
   islKeysReleaseBind();   /* ★ v1.268.0 營地也要綁「放開鍵盤」。舊碼只有 islZoneBind 綁,沒去過野外的人在營地按方向鍵會永遠停不下來(完整根因見 islKeysReleaseBind 上方說明)。 */
   window.addEventListener('keydown', function(ev){
@@ -40241,6 +40242,28 @@ function islSitBtnTap(){
   if(_IS.zoneSit){ islZoneSitStop(); try{ islCharPaint('idle', 'isl-char', true); }catch(_a){} return; }
   if(_IS.campAct && _IS.campAct.rest){ islDecoActStop(); return; }
   islDecoRestAuto();
+}
+/* ══ ★ v1.677.0(老師 12-19「迷宮的快捷鍵,相同功能的部分也同樣套用在荒島(例如 坐下、表情、隊伍)」)══
+   同幻境迷宮:G 坐下/起身、P 隊伍編組、B 物品包、M 大地圖、F 互動(同空白/Enter 的確認);H 表情 isl_emote.js 本來就有、Esc 關視窗本來就有。
+   野外與營地都收;打字中、視窗開著、組合鍵都不搶。按鈕上用 data-kk 顯示鍵位小標(接實體鍵盤按過鍵才顯示,同 .isl-spc-tip)。 */
+function islHotkeyBind(){
+  if(window._islHotBound) return; window._islHotBound = true;
+  window.addEventListener('keydown', function(ev){
+    var c = ev.code, scr;
+    try{
+      if(!_IS || !_IS.on || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      scr = _IS.screen; if(scr !== 'zone' && scr !== 'camp') return;
+      if(islIsTypingEv(ev) || islModalShown()) return;
+      if(c === 'KeyG'){ islSitBtnTap(); ev.preventDefault(); }
+      else if(c === 'KeyP'){ if(typeof window.islFormOpen === 'function'){ window.islFormOpen(); ev.preventDefault(); } }
+      else if(c === 'KeyB'){ if(typeof window.islBagOpen === 'function'){ window.islBagOpen(); ev.preventDefault(); } }
+      else if(c === 'KeyM'){ if(typeof window.islGoMap === 'function' && !_IS.coop){ window.islGoMap(); ev.preventDefault(); } }
+      else if(c === 'KeyF'){ if(scr === 'zone' && $('isl-act-btn') && !$('isl-act-btn').classList.contains('hidden')){ window.islActBtnTap(); ev.preventDefault(); } }
+    }catch(_hk){}
+  });
+  try{
+    [['isl-sit-btn','G'],['isl-camp-sit-btn','G'],['isl-form-btn','P'],['isl-bag-fab','B'],['isl-hud-map','M'],['isl-act-btn','F'],['isl-jump-btn','空白'],['isl-camp-jump-btn','空白']].forEach(function(a){ var b = $(a[0]); if(b) b.setAttribute('data-kk', a[1]); });
+  }catch(_kk){}
 }
 function islSitBtnBind(b){
   if(!b || b._sitBound) return; b._sitBound = true;
