@@ -480,7 +480,10 @@ function build(){css();el=document.createElement('div');el.id='tea';
  document.addEventListener('keydown',function(e){if(!open)return;if(e.code==='Space'||e.key===' ')e.stopPropagation();if(e.code==='KeyJ'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){var mb=document.getElementById('mbox');if(mb&&mb.classList.contains('mzStars')&&modalOn()){e.preventDefault();var ex=document.getElementById('stExit');if(ex)ex.click();return}if(!modalOn()&&!tutOn){e.preventDefault();openStars();return}}   /* ★ T1218ai 老師 12-19：J 開關天賦星盤 */
  if(modalOn()||tutOn)return;var k=e.key.toLowerCase();keys[k]=1;if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
  if((k==='p'||e.code==='KeyP')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();e.stopPropagation();teaSwap();return}
+ });
+ /* ★ 12-19 老師「茶館中點選左邊的角色頭像就可以開啟 P 的編組換角色」：P 鍵和點頭像共用 */
+ function teaSwap(){if(!open||modalOn()||tutOn)return;
   if(A.resting||!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
   keys={};tgt=pend=null;
   if(NET)A.pickTea(NET.hero,NET.pickHero);
@@ -488,8 +491,9 @@ function build(){css();el=document.createElement('div');el.id='tea';
    teaPicked=true;var c=chars[0];if(c){c.k=A.leader;c.el.style.backgroundImage='url('+A.img(c.k,'walk')+')';sitOk(c.k)}
    teamDraw();hud()
   });
-  return
  }
+ window.__mzTeaSwap=teaSwap;
+ document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;if(k==='p'||e.code==='KeyP')return;
  if(k==='f'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(near)act(near)}
  else if(k===' '){jump();e.preventDefault()}else if(k==='g')sitTog()});
  [['teaSitB',sitTog],['teaJmpB',jump]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
@@ -923,7 +927,8 @@ function netStep(dt){
 function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;renderRoomCode();if(!NET){rm.style.display='none';$('teaOp').style.display='none';
   /* ★ 老師 12-14：「茶館中左上角也顯示當前的隊伍成員英雄名稱(後面括弧內寫玩家暱稱)。」單人：自己編好的隊伍，每位一行「英雄名稱（自己的暱稱）」 */
   var nk='',hs='';try{nk=(window.__mzName&&window.__mzName.get())||''}catch(x){}try{(A.team||[]).forEach(function(k,i){hs+='<div class="tr solo'+(k===A.leader?' me':'')+'"><i style="background-image:url('+A.img(k,'walk')+')"></i><b>'+A.esc(A.name(k)||'')+'</b>'+(nk?'<s>（'+A.esc(nk)+'）</s>':'')+(k===A.leader?'<u>隊長</u>':'')+'</div>'})}catch(x){}
-  e.classList.add('solo');if(hs!==teamH){teamH=hs;e.innerHTML=hs;e.style.display=hs?'flex':'none';layT=0}
+  e.classList.add('solo');if(hs!==teamH){teamH=hs;e.innerHTML=hs;e.style.display=hs?'flex':'none';layT=0;
+   e.querySelectorAll('.tr').forEach(function(r){r.style.pointerEvents='auto';r.style.cursor='pointer';r.title='點一下換角色（P）';r.onclick=function(ev){ev.stopPropagation();window.__mzTeaSwap&&window.__mzTeaSwap()}})}
   /* 小畫面(手機橫向)：左上角放四行會蓋到茶老伯的臉和設施名牌，所以名單改放在左邊靠下(瀑布那一塊、「坐下／跳」按鈕的正上方)，那裡沒有人臉、名牌和按鈕 */
   try{var sm=hs&&stage.classList.contains('sm')&&!el.classList.contains('side'),tp='';if(sm){var tw=$('teaTW').getBoundingClientRect(),sb=$('teaSitB'),br=sb&&sb.offsetParent?sb.getBoundingClientRect():null,bot=br?br.top-6:stage.getBoundingClientRect().bottom-60;tp=Math.round(bot-e.offsetHeight-tw.top)+'px'}
    if(e.style.top!==tp){e.style.position=sm?'absolute':'';e.style.left=sm?'0':'';e.style.top=tp;layT=0}}catch(x){}return}
@@ -931,7 +936,7 @@ function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;renderRoomCo
  var op=NET.open?NET.open():null,ob=$('teaOp'),oc=$('teaOpC');ob.style.display=op?'flex':'none';if(op){if(oc.checked!==!!op.on)oc.checked=!!op.on;if(oc.disabled!==!op.can){oc.disabled=!op.can;$('teaOpL').classList.toggle('off',!op.can);$('teaOpL').title=op.can?'':'只有隊長可以改';layT=0}}
  var rt=NET.roomTx?NET.roomTx():'';if(rm.textContent!==rt){rm.textContent=rt;rm.style.display=rt?'':'none';layT=0}
  var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(A.name(r.k)||'')+'</b><s>（'+A.esc(r.name)+'）</s>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
- if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點一下改稱呼';me.onclick=function(ev){ev.stopPropagation();nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
+ if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點頭像換角色（P）；點名字改稱呼';me.onclick=function(ev){ev.stopPropagation();if(ev.target&&ev.target.tagName==='I'){window.__mzTeaSwap&&window.__mzTeaSwap()}else nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
 /* 單人(沒開房)：走出門口直接開編組畫面，編組好再去種種子 */
 function leaveForm(){if(!A.form)return leave();teaHide();A.form()}
 var teaNext=0,teaElapsed=0;
