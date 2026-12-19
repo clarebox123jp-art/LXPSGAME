@@ -107,7 +107,7 @@ body.portrait #rot{display:flex}
 #rot button{margin-top:6px;font-size:17px;font-weight:800;color:#dfe4ff;background:rgba(40,40,60,.85);border:2px solid #9aa3c8;border-radius:99px;padding:10px 22px;min-height:48px}
 
 /* ============ 遊戲內嵌框＋回首頁小鈕 ============ */
-#game{position:fixed;inset:0;display:none;background:#0d2216;z-index:20}
+#game{position:fixed;inset:0;display:none;background:#0d2216;z-index:20;overflow:hidden}
 #game.on{display:block}
 #game iframe{border:0;width:100%;height:100%;display:block}
 </style>
@@ -370,6 +370,23 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
   };
   /* 手機直拿又不想轉：直接開始玩（首頁在直的畫面會縮得太小） */
   document.getElementById('rotOk').onclick=function(){rotOff=1;start(false)};
+})();
+</script>
+<script>
+/* ★ 12-19 老師「網頁模式切成非全螢幕分頁進行縮放時，讓整個遊戲的介面尺寸也等比例調整」：
+   電腦(非觸控)視窗比 1280×720 小時，遊戲照 1280×720 的大小排版，再整個等比例縮小貼滿視窗(畫面、按鈕、字、茶館、圖鑑一起縮)；
+   視窗比 1280×720 大時維持原本作法(遊戲內 --uk 放大)。手機平板觸控不套用，維持原本的手機版面。 */
+(function(){
+ var BW=1280,BH=720,last='';
+ function touch(){try{return navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches}catch(e){return false}}
+ function fit(){var W=innerWidth,H=innerHeight,k=Math.min(W/BW,H/BH),on=!touch()&&k<1&&k>0,sig=on?W+'x'+H:'off';
+  document.querySelectorAll('#game iframe').forEach(function(f){
+   if(on){var w=Math.round(W/k),h=Math.round(H/k),z='scale('+k.toFixed(4)+')';
+    if(f.style.transform!==z||f.style.width!==w+'px'||f.style.height!==h+'px'){f.style.transformOrigin='0 0';f.style.width=w+'px';f.style.height=h+'px';f.style.transform=z}}
+   else if(f.style.transform){f.style.transform='';f.style.width='';f.style.height='';f.style.transformOrigin=''}
+  });last=sig}
+ addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);setInterval(fit,1000);fit();
+ window.__mzFrameFit=fit;
 })();
 </script>
 </body>
