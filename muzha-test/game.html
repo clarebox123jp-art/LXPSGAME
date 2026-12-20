@@ -2326,10 +2326,11 @@ function remoteCard(k){
 }
 function ptsOf(k){const n=mzHName(k),p=remoteCard(k)?.p||(LVX.pts&&LVX.pts[n])||{},L=mzHLv(k);let left=Math.max(0,L-1)*PT_LV;const o={};AT_K.forEach(f=>{const v=Math.max(0,Math.min(AT_CAP,Math.floor(+p[f]||0),left));o[f]=v;left-=v});return o}
 function ptsFree(k){const L=mzHLv(k),p=ptsOf(k);return Math.max(0,(L-1)*PT_LV-(p.vit+p.str+p.wis+p.agi))}
-function atStats(d,p){return {hp:Math.round((d.hp+p.vit)*(1+AT.hpPct*p.vit)),atk:d.atk+p.str,def:Math.round((+d.hp||0)/6)+p.vit,sp:d.sp+p.wis,spd:(d.spd||0)+p.agi}}   /* ★ T1218ab 加「防禦」＝體魄總值(基本體魄＋配點) */
+const HP_LV=.02;   /* ★ 12-20 老師「加回英雄基礎血量每級 +2%」：只加在英雄原本血量上(不乘體質點數、不影響防禦)，Lv99＝原本血量 ×2.96 */
+function atStats(d,p,L){return {hp:Math.round(((+d.hp||0)*(1+HP_LV*(Math.max(1,L||1)-1))+p.vit)*(1+AT.hpPct*p.vit)),atk:d.atk+p.str,def:Math.round((+d.hp||0)/6)+p.vit,sp:d.sp+p.wis,spd:(d.spd||0)+p.agi}}   /* ★ T1218ab 加「防禦」＝體魄總值(基本體魄＋配點) */
 /* ★ 12-13 老師：四維要「以包含基本素質為起始」，不是從 0。基本四維只是顯示用(戰鬥數值完全不變)，照現行換算反推：力量 1 點＝攻擊 1、智慧 1 點＝特技 1、敏捷 1 點＝速度 1，所以基本力量／智慧／敏捷＝英雄原本的攻擊／特技／速度；血量數字比較大(58～130)，基本體魄＝血量 ÷ AT_BASE_HP 四捨五入。配點上限 AT_CAP 不變，基本另計 */
 const AT_BASE_HP=6;function atBase(k){const d=HD[k]||{};return {vit:Math.round((+d.hp||0)/AT_BASE_HP),str:Math.round(+d.atk||0),wis:Math.round(+d.sp||0),agi:Math.round(+d.spd||0)}}
-function hStats(k){const d=HD[k],p=ptsOf(k),L=mzHLv(k);return Object.assign(atStats(d,p),{L,p,free:ptsFree(k)})}
+function hStats(k){const d=HD[k],p=ptsOf(k),L=mzHLv(k);return Object.assign(atStats(d,p,L),{L,p,free:ptsFree(k)})}
 let ptsT=0;function ptsPush(){clearTimeout(ptsT);ptsT=setTimeout(()=>{try{if(BR&&BR.ptsSet)BR.ptsSet(LVX.pts||{},LVX.pAt||Date.now())}catch(e){}},2500)}
 /* 編組畫面按「確認加點」：add={vit:n,…}(只能加不能減)。進迷宮後(S0 存在且沒結束)不能改。 */
 function mzInRun(){return !!(S0&&!S0.dead&&!S0.won&&$('form')&&$('form').style.display==='none')}
@@ -2364,7 +2365,7 @@ function atBadge(){
  for(const [i,row] of Array.from($('team').children).entries())attach(row.querySelector('.tlv'),i)
 }
 /* 迷宮內喝了重置藥水(阿伯買的當場生效／背包裡超商買的)：那位英雄開放重新加點一次，按確認後再鎖住。改完立刻套到場上的英雄(血量照比例)。 */
-function atLive(k,p0){if(!S0||!S0.team)return;const t=S0.team.find(x=>x.k===k);if(!t)return;const p1=ptsOf(k),a=atStats(HD[k],p0),b=atStats(HD[k],p1),hm=healTeamMul();t.ab=p1;t.d.atk+=Math.round((b.atk-a.atk)*hm);t.d.sp+=Math.round((b.sp-a.sp)*hm);t.d.spd=(t.d.spd||0)+b.spd-a.spd;const f=b.hp/a.hp;t.d.hp*=f;const mh=Math.max(1,Math.round(t.mh*f));if(t.alive)t.hp=Math.max(1,Math.round(t.hp*mh/t.mh));t.mh=mh;try{buildTeamHud()}catch(e){}}
+function atLive(k,p0){if(!S0||!S0.team)return;const t=S0.team.find(x=>x.k===k);if(!t)return;const p1=ptsOf(k),a=atStats(HD[k],p0,mzHLv(k)),b=atStats(HD[k],p1,mzHLv(k)),hm=healTeamMul();t.ab=p1;t.d.atk+=Math.round((b.atk-a.atk)*hm);t.d.sp+=Math.round((b.sp-a.sp)*hm);t.d.spd=(t.d.spd||0)+b.spd-a.spd;const f=b.hp/a.hp;t.d.hp*=f;const mh=Math.max(1,Math.round(t.mh*f));if(t.alive)t.hp=Math.max(1,Math.round(t.hp*mh/t.mh));t.mh=mh;try{buildTeamHud()}catch(e){}}
 function atPend(){if(!S0||!S0.team)return null;for(const t of S0.team){if(atOpen(t.k)){if(ptsFree(t.k)>0)return t;if(S0.atOpen)delete S0.atOpen[mzHName(t.k)]}}return null}
 function ptsCommit(k,add){if(remoteCard(k))return false;const inR=mzInRun();if(inR&&!atOpen(k))return false;const n=mzHName(k),p=ptsOf(k);let fr=ptsFree(k),ch=0;const o=Object.assign({},p);AT_K.forEach(f=>{const a=Math.max(0,Math.min(Math.floor(+add[f]||0),AT_CAP-o[f],fr));o[f]+=a;fr-=a;ch+=a});if(!ch)return false;
  LVX.pts=LVX.pts||{};o.r=((LVX.pts[n]&&LVX.pts[n].r)|0);LVX.pts[n]=o;LVX.pAt=Date.now();lvStore();ptsPush();if(inR){atLive(k,p);if(S0.mp)window.__mzMP.publishStats(k);if(S0.atOpen)delete S0.atOpen[n];try{taskRender()}catch(e){}try{atBadge()}catch(e){}}return true}
@@ -13274,7 +13275,7 @@ addEventListener('resize',()=>{const b=$('fmFocus');if(b&&$('form')&&$('form').s
    已經確認的點數不能退，要用「幻境能力重置藥水」(一瓶把這位英雄四項全部退回未分配)。 */
 let fmAdd={k:null,vit:0,str:0,wis:0,agi:0},potN=0;
 function fmAddN(){return fmAdd.vit+fmAdd.str+fmAdd.wis+fmAdd.agi}
-function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small>由隊友本人管理屬性</small>';const lock=mz===1;if(!lesson&&fmAdd.k!==k)fmAdd={k,vit:0,str:0,wis:0,agi:0};const add=lesson?lesson.draft:fmAdd,Q=lesson?{p:{vit:0,str:0,wis:0,agi:0},free:PT_LV,L:lesson.L}:hStats(k),n=lesson?PT_LV-lesson.left:fmAddN(),p2={};AT_K.forEach(f=>p2[f]=Q.p[f]+add[f]);const N=atStats(HD[k],p2),left=Q.free-n,used=Q.p.vit+Q.p.str+Q.p.wis+Q.p.agi,B0=atBase(k);
+function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small>由隊友本人管理屬性</small>';const lock=mz===1;if(!lesson&&fmAdd.k!==k)fmAdd={k,vit:0,str:0,wis:0,agi:0};const add=lesson?lesson.draft:fmAdd,Q=lesson?{p:{vit:0,str:0,wis:0,agi:0},free:PT_LV,L:lesson.L}:hStats(k),n=lesson?PT_LV-lesson.left:fmAddN(),p2={};AT_K.forEach(f=>p2[f]=Q.p[f]+add[f]);const N=atStats(HD[k],p2,Q.L),left=Q.free-n,used=Q.p.vit+Q.p.str+Q.p.wis+Q.p.agi,B0=atBase(k);
  const st=(c,ic,f)=>'<span class="'+c+'">'+ic+' <b>'+Q[f]+(N[f]!==Q[f]?'<u>→'+N[f]+'</u>':'')+'</b>'+(f==='def'?'<i class="drp">減傷 '+Math.round(vitDr(N.def)*1000)/10+'%</i>':'')+'</span>';   /* ★ T1218ab 防禦旁顯示體質減傷% */
  let h=mz?'':'<div class="fm-st fm-st2">'+st('h','❤ HP','hp')+st('a','⚔ 攻擊','atk')+st('d','🛡 防禦','def')+st('p','✦ 特技','sp')+st('s','💨 速度','spd')+'</div>';   /* ★ T1218ab 老師 12-18：HP 在最上排，下面四格：攻擊 防禦 特技 速度 */
  if(!own)return h;
