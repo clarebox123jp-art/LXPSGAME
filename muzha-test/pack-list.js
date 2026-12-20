@@ -3037,7 +3037,7 @@ self.MZ_PACK=[
 ["muzha-test/img/o_farmer_ocean.webp", 25672, "1e57dbe59129e751435d3ab3"],
 ["muzha-test/img/o_farmer_volcano.webp", 26710, "2fbbaad78687364cc0fbfbc6"],
 ["muzha-test/lab_codex.js", 51842, "a96ea9081196bd4eaed65864"],
-["muzha-test/realms.js", 47228, "2cc44e4afdd28f76f359f518"],
+["muzha-test/realms.js", 48373, "78f8288fb8a82c96ff1c6c3d"],
 ["muzha-test/tea_books.js", 20632, "c4ea95dd0c58cbdc83d12f49"],
 ["muzha-test/tea_library.js", 7667, "218c9805a3f5a2f83178ff64"],
 ["muzha-test/maze_stars.js", 20238, "85fabad5a9782bfc9fb290b2"],
