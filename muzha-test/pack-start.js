@@ -15,8 +15,10 @@ window.mzScroll=function(root){
  }
 }
 
+/* ★ 12-20 老師：下載畫面標題補完整遊戲名稱＋主遊戲那隻轉圈圈的貓咪(根目錄 貓咪讀取中.gif，透明底) */
+const MZ_LOAD_CAT=new URL('../%E8%B2%93%E5%92%AA%E8%AE%80%E5%8F%96%E4%B8%AD.gif',(document.currentScript&&document.currentScript.src)||location.href).href
 window.mzPrepare=async function(host){
- host.innerHTML='<section style="width:min(84vw,440px);color:#fff4cb;text-align:center;line-height:1.6"><strong style="font-size:1.35em">幻境迷宮</strong><p role="status">正在檢查遊戲資源…</p><progress hidden style="width:100%;accent-color:#efbb51"></progress><p><button hidden style="padding:12px 24px;border-radius:24px;border:0;background:#ffd575;color:#38250e;font:inherit;font-weight:bold"></button></p></section>'
+ host.innerHTML='<section style="width:min(84vw,520px);color:#fff4cb;text-align:center;line-height:1.6"><img src="'+MZ_LOAD_CAT+'" alt="" width="120" height="120" style="display:block;margin:0 auto 6px;width:120px;height:120px" onerror="this.remove()"><strong style="display:block;font-size:1.35em">小英雄大對抗ARPG版<br>幻境迷宮・動作冒險</strong><p role="status">正在檢查遊戲資源…</p><progress hidden style="width:100%;accent-color:#efbb51"></progress><p><button hidden style="padding:12px 24px;border-radius:24px;border:0;background:#ffd575;color:#38250e;font:inherit;font-weight:bold"></button></p></section>'
  const label=host.querySelector('p'),bar=host.querySelector('progress'),btn=host.querySelector('button')
  // ★ T1218ak 12-19 老師手機卡在「需要下載 0.0 MB／補齊遊戲資源」：下載畫面不能變死路 ⇒ 第二顆「先進入遊戲」(缺的檔案改線上讀)，失敗時列出檔名
  const alt=btn.cloneNode(false);alt.hidden=true;alt.style.cssText=(btn.getAttribute('style')||'')+';margin-left:10px;opacity:.85';btn.after(alt);const failNames=[]

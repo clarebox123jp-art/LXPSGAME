@@ -1204,7 +1204,7 @@ body:not(.touch) #qb #qbtip{order:30}
 </head>
 <body>
 <script src="../muzha-test/pack-list.js?v=T1218cr"></script>
-<script src="../muzha-test/pack-start.js?v=T1217c"></script>
+<script src="../muzha-test/pack-start.js?v=T1218cs"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -5979,7 +5979,7 @@ const MZT_ON=MZTEST&&!!window.MZT_RAR&&!(()=>{try{return parent!==window&&!!pare
    MZT_ON＝公開版(免登入)的英雄解鎖規則；MZF_ON＝新的正式模式(主遊戲橋接回報 mzf 而且不是試玩)；WH_ON＝茶館／個人倉庫／技能等級／存檔回茶館，兩種模式都開。
    正式模式目前倉庫只存在這台裝置(mzF_ 前綴)，還沒有接雲端。 */
 const MZF_ON=MZTEST&&!!window.MZT_RAR&&(()=>{try{const b=parent!==window&&parent._mzBridge,i=b&&b.info&&b.info();return !!(i&&i.mzf&&!i.trial)}catch(e){return false}})(),WH_ON=MZT_ON||MZF_ON;   /* 試玩版＋免登入才啟用 */let MZT=null;
-function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_save')||'null')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:2,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0),utk:Math.max(0,s.utk|0),urG:s.urG?1:0};
+function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_save')||'null')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:2,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0),utk:Math.max(0,s.utk|0),urG:s.urG?1:0,cst:(s.cst&&typeof s.cst==='object'&&!Array.isArray(s.cst))?s.cst:{}}   /* ★ 12-20 cst＝命星 {英雄名:顆數 0～6} */;
  /* ★ 12-14 深夜 老師(公開版解鎖規則)：打倒 BOSS 得 迷宮SSR英雄招募卷 1 張(原本 4 張)；全部 SSR 解鎖時送 迷宮UR英雄招募卷 1 張(只送一次，urG 記號)；之後 迷宮UR英雄招募卷只靠打 BOSS 5% 機率。UR 只能用 迷宮UR英雄招募卷(utk)換。
     舊資料銜接：已解鎖的英雄、手上的 迷宮SSR英雄招募卷全部保留；舊規則下已經用卷換過 UR 的人，當作已領過那一張(不再補送)。 */
  if((s.v|0)<2&&MZT.own.some(n=>mztRar(n)==='UR'))MZT.urG=1;return MZT}
@@ -6028,7 +6028,7 @@ function bossTickets(){
 function mztBossWin(){if(!mzRL()||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
 function mztFocus(){if(!mzRL())return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;box.classList.remove('lk');let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar2')||el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
  const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.innerHTML=TK?'<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('SSR')+'"> 迷宮SSR英雄招募卷 '+s.tk+' 張'+'<small style="opacity:.75;font-size:.8em">（保留到正式版開放）</small>'+(s.utk?'　<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('UR')+'"> 迷宮UR英雄招募卷 '+s.utk+' 張':'')+'　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
- const k=fmFocus;if(!k||canUse(k))return;const n=MZ_NAME[k],r=mztRar(n);let h='';
+ const k=fmFocus;if(!k)return;if(canUse(k)){try{window.__mzCstFocus&&window.__mzCstFocus(box,k)}catch(e){}return}   /* ★ 12-20 已解鎖的 SSR／UR：顯示命星＋重複招募 */const n=MZ_NAME[k],r=mztRar(n);let h='';
  if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，會送 1 張「迷宮UR英雄招募卷」（還差 '+L+' 位 SSR）';else if(r==='UR'&&s.utk<1)h='<b>🔒 UR 英雄</b>　要用「迷宮UR英雄招募卷」解鎖；打贏 BOSS 有小機率拿到';else if(r!=='UR'&&s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 1 張「迷宮SSR英雄招募卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張迷宮'+(r==='UR'?'UR':'SSR')+'英雄招募卷解鎖這位 '+r+' 英雄（你有 '+(r==='UR'?s.utk:s.tk)+' 張）</button>';
  const d=document.createElement('div');d.className='mztLk';d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5';d.innerHTML=h;box.style.position='relative';box.appendChild(d);box.classList.add('lk');try{fmFit(box)}catch(e){};const b=$('mztU');if(b)b.onclick=()=>{if(mztUnlock(k))fmDraw()}}
 /* ===== ★ 12-13 老師：個人倉庫（試玩版，100 格）=====
@@ -14337,19 +14337,26 @@ window.MZ_SGU={TL,pos,team,alive,inTeam,foes,eH,say,ring,stun,sleep,slow,enAdd,h
 /* ★ 12-20 掛勾改成「每位隊員有幾組」：專屬玩法 SG[英雄]、命星 MZ_CSTH[英雄](有點亮才生效，自己判斷)、武器特效 WPH[種類](值在 t.wsp.v) */
 const CSTH=window.MZ_CSTH=window.MZ_CSTH||{};let WPH={};
 const HKS=t=>{const a=[];if(!t)return a;const g=SG[t.k];if(g)a.push([g,t]);const c=CSTH[t.k];if(c)a.push([c,t]);if(t.wsp&&WPH[t.wsp.k])a.push([WPH[t.wsp.k],t]);return a};
-const each=(name,fn)=>{for(const t of alive())for(const [g] of HKS(t))if(g[name])try{fn(g,t)}catch(e){console.warn('[SG '+name+']',e)}};
-const own=(t,name,...a)=>{for(const [g] of HKS(t))if(g[name])try{g[name](t,...a)}catch(e){console.warn('[SG '+name+']',e)}};
+let SGCUR=null;   /* 正在跑哪位英雄的掛勾(命星全亮的專屬玩法 +30% 要用) */
+const cur=(t,fn)=>{const p=SGCUR;SGCUR=t;try{return fn()}finally{SGCUR=p}};
+const schedW=()=>{const q=S0&&S0.sched;if(!q||q._sgw)return;q._sgw=1;q.push=function(...items){for(const o of items)if(SGCUR&&o&&typeof o.f==='function'){const f=o.f,c=SGCUR;o.f=function(){return cur(c,()=>f.apply(this,arguments))}}return Array.prototype.push.apply(this,items)}};
+const each=(name,fn)=>{schedW();for(const t of alive())for(const [g] of HKS(t))if(g[name])try{cur(t,()=>fn(g,t))}catch(e){console.warn('[SG '+name+']',e)}};
+const own=(t,name,...a)=>{schedW();for(const [g] of HKS(t))if(g[name])try{cur(t,()=>g[name](t,...a))}catch(e){console.warn('[SG '+name+']',e)}};
 const mulOf=(name,...a)=>{let m=1;for(const t of alive())for(const [g] of HKS(t))if(g[name]){try{m*=g[name](t,...a)??1}catch(_){}}return m};
 {const _h=heavyAtk;heavyAtk=function(){const h=H(),a0=S0&&S0.atkT;const r=_h.apply(this,arguments);try{if(h&&ok()&&!folCtx()&&S0.atkT!==a0)own(h,'heavy')}catch(e){console.warn('[SG heavy]',e)}return r}}
 {const _r=doRoll;doRoll=function(){const h=H(),e0=S0&&S0.rollEnd;const r=_r.apply(this,arguments);try{if(h&&ok()&&S0.rollEnd!==e0)own(h,'roll')}catch(e){console.warn('[SG roll]',e)}return r}}
 {const _a=doAttack;doAttack=function(){const h=H();try{if(h&&ok()&&!folCtx())for(const [g] of HKS(h))if(g.atk&&g.atk(h))return}catch(e){console.warn('[SG atk]',e)}return _a.apply(this,arguments)}}
 {const _f=tryFly;tryFly=function(h){const f0=S0&&S0.fly;const r=_f.apply(this,arguments);try{if(h&&S0.fly>0&&!(f0>0))own(h,'fly')}catch(e){}return r}}
-{const _u=useBurst;useBurst=function(){const h=H(),c0=h&&h.cd&&h.cd.bu;const r=_u.apply(this,arguments);try{if(h&&ok()&&h.cd&&h.cd.bu!==c0&&(h.cd.bu||0)>0){S0.sgCast={h,n:'bu',t:time+2.5};own(h,'burst')}}catch(e){console.warn('[SG burst]',e)}return r}}
-{const _s=useSkill;useSkill=function(n){const h=H(),l0=h?skLeft(h,n):1;const r=_s.apply(this,arguments);try{if(h&&ok()&&(n==='s1'||n==='s2')&&l0<=0&&skLeft(h,n)>0){S0.sgCast={h,n,t:time+2};own(h,'skill',n)}}catch(e){console.warn('[SG skill]',e)}return r}}
+{const _u=useBurst;useBurst=function(){const h=H(),c0=h&&h.cd&&h.cd.bu,p0=S0&&S0.sgCast;if(h&&S0)S0.sgCast={h,n:'bu',t:time+2.5};let r;try{r=_u.apply(this,arguments)}finally{}try{if(h&&ok()&&h.cd&&h.cd.bu!==c0&&(h.cd.bu||0)>0){S0.sgCast={h,n:'bu',t:time+2.5};own(h,'burst')}else if(S0)S0.sgCast=p0}catch(e){console.warn('[SG burst]',e)}return r}}
+{const _s=useSkill;useSkill=function(n){const h=H(),l0=h?skLeft(h,n):1,p0=S0&&S0.sgCast;if(h&&S0&&l0<=0)S0.sgCast={h,n,t:time+2};const r=_s.apply(this,arguments);try{if(h&&ok()&&(n==='s1'||n==='s2')&&l0<=0&&skLeft(h,n)>0){S0.sgCast={h,n,t:time+2};own(h,'skill',n)}else if(S0&&l0<=0)S0.sgCast=p0}catch(e){console.warn('[SG skill]',e)}return r}}
+/* ★ 12-20 命星用：施放中判斷 casting(t,'s1'|'s2'|'bu')；加狀態 stOut(施放者)／stIn(承受者) 可改持續；護盾 shOut 可改量 */
+const casting=(t,n)=>!!(S0&&S0.sgCast&&S0.sgCast.h===t&&time<S0.sgCast.t&&(!n||S0.sgCast.n===n));
+{const _as=addSt;addSt=function(ent,ty,rounds,isP,extra){try{if(ok()&&ent&&rounds>0){const src=SGCUR||H();if(src)for(const [g] of HKS(src))if(g.stOut)rounds*=g.stOut(src,ent,ty,rounds,extra)??1;if(S0.team.includes(ent))for(const [g] of HKS(ent))if(g.stIn)rounds*=g.stIn(ent,ty,rounds,extra)??1}}catch(_){}return _as.call(this,ent,ty,rounds,isP,extra)}}
+{const _gs=giveShield;giveShield=function(t,v,sc){try{if(ok()&&v>0){const src=SGCUR||H();if(src)for(const [g] of HKS(src))if(g.shOut)v*=g.shOut(src,t,v)??1}}catch(_){}return _gs.call(this,t,v,sc)}}
 {const _c=cdOf;cdOf=function(h,base){let b=base;try{if(h&&h.wsp&&h.wsp.k==='brush')b*=1-h.wsp.v/100;for(const [g] of HKS(h))if(g.cd)b*=g.cd(h,base)??1}catch(_){}return _c.call(this,h,b)}}
 {const _rc=recOf;recOf=function(h,base){let b=base;try{if(h&&h.wsp&&h.wsp.k==='gun')b*=1-h.wsp.v/100}catch(_){}return _rc.call(this,h,b)}}
 {const _ro=reachOf;reachOf=function(h){let r=_ro.apply(this,arguments);try{if(h&&h.wsp&&h.wsp.k==='bow')r+=h.wsp.v*T}catch(_){}return r}}
-{const _he=healE;healE=function(t,v,isP,source,scaled){try{{const sc=source||H();if(v>0&&ok()&&sc&&sc.k){let m=1;for(const [g] of HKS(sc))if(g.healOut)m*=g.healOut(sc,t,v)??1;if(t)for(const [g] of HKS(t))if(g.healIn)m*=g.healIn(t,v,sc)??1;v*=m}}}catch(_){}return _he.call(this,t,v,isP,source,scaled)}}
+{const _he=healE;healE=function(t,v,isP,source,scaled){try{{const sc=source||H();if(v>0&&ok()&&sc&&sc.k){let m=SGCUR&&cstFull(SGCUR)?1.3:1;for(const [g] of HKS(sc))if(g.healOut)m*=g.healOut(sc,t,v)??1;if(t)for(const [g] of HKS(t))if(g.healIn)m*=g.healIn(t,v,sc)??1;v*=m}}}catch(_){}return _he.call(this,t,v,isP,source,scaled)}}
 {const _hh=hurtHero;hurtHero=function(h,amt,o){o=o||{};if(!h||!ok())return _hh.apply(this,arguments);
   const src=o.src||(typeof hitSrc!=='undefined'?hitSrc:null);
   if(amt>0&&!o.self){if(S0.sgInv>time){return}
@@ -14358,13 +14365,13 @@ const mulOf=(name,...a)=>{let m=1;for(const t of alive())for(const [g] of HKS(t)
   const hp0=h.hp,r=_hh.call(this,h,amt,Object.assign(o,{src:src||o.src}));
   try{if(h.hp<hp0+1e-9)own(h,'hurt',hp0-h.hp,amt,src,o);for(const t of alive())if(t!==h)for(const [g] of HKS(t))if(g.anyHurt)g.anyHurt(t,h,hp0,amt,src,o)}catch(e){console.warn('[SG hurt]',e)}return r}}
 {const _d=dmgEnemy;dmgEnemy=function(e,amt,o){if(e&&ok()&&amt>0&&!(o&&o.sgRaw)){let m=1;if(e.sgMark>time)m*=e.boss?1.15:1.25;if(S0.sgDmg&&S0.sgDmg.t>time)m*=S0.sgDmg.v;if(S0.sgDmg2&&S0.sgDmg2.t>time)m*=S0.sgDmg2.v;
-  m*=mulOf('dmg',e,amt,o||{});amt*=m}return _d.call(this,e,amt,o)}}
+  m*=mulOf('dmg',e,amt,o||{});if(SGCUR&&cstFull(SGCUR))m*=1.3;amt*=m}return _d.call(this,e,amt,o)}}
 {const _k=killEnemy;killEnemy=function(e){const was=e&&e._killed;const r=_k.apply(this,arguments);try{if(e&&!was&&e._killed&&ok())each('kill',(g,t)=>g.kill(t,e))}catch(er){console.warn('[SG kill]',er)}return r}}
 {const _t=sigTick;sigTick=function(dt){const r=_t.apply(this,arguments);try{if(ok()){const bt=S0.bt||null;if(bt&&!bt._sg){bt._sg=1;each('fight',(g,t)=>g.fight(t,bt))}
-  for(const t of team())for(const [g] of HKS(t))if(g.tick)try{g.tick(t,dt,t===H())}catch(e){console.warn('[SG tick]',e)}
-  if(S0.sgZones&&S0.sgZones.length){S0.sgZones=S0.sgZones.filter(z=>time<z.end);for(const z of S0.sgZones)if(z.tick)z.tick(z,dt)}}}catch(e){console.warn('[SG tick]',e)}return r}}
+  schedW();for(const t of team())for(const [g] of HKS(t))if(g.tick)try{cur(t,()=>g.tick(t,dt,t===H()))}catch(e){console.warn('[SG tick]',e)}
+  if(S0.sgZones&&S0.sgZones.length){S0.sgZones=S0.sgZones.filter(z=>time<z.end);for(const z of S0.sgZones)if(z.tick)cur(z.own||null,()=>z.tick(z,dt))}}}catch(e){console.warn('[SG tick]',e)}return r}}
 {const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);each('draw',(g,t)=>g.draw(t))}}catch(e){}return r}}
-const zone=o=>{(S0.sgZones||(S0.sgZones=[])).push(o);return o};
+const zone=o=>{if(o.own===undefined)o.own=SGCUR;(S0.sgZones||(S0.sgZones=[])).push(o);return o};
 window.MZ_SGU.zone=zone;
 const c2=(s,a)=>{const c=ctx;c.save();c.globalAlpha=a;return c};
 /* ---------- ★ 12-20 老師「依武器種類、風格，稀有以上的每把武器附加一個特殊效果，全部不重複，稀有度越高效果值越高」 ----------
@@ -14479,7 +14486,7 @@ Object.assign(INFO,{
 });
 /* ---------- SSR 第 2 批：學校與現代、神話、中國(西遊／三國) ---------- */
 const near1=(r)=>foes(S0.x,S0.y,r).sort((a,b)=>dist(a.x,a.y,S0.x,S0.y)-dist(b.x,b.y,S0.x,S0.y));
-const cdOk=(h,key,sec)=>{h.sgCd=h.sgCd||{};if(time<(h.sgCd[key]||0))return false;h.sgCd[key]=time+sec;return true};
+const cdOk=(h,key,sec)=>{h.sgCd=h.sgCd||{};if(time<(h.sgCd[key]||0))return false;h.sgCd[key]=time+sec*(cstFull(h)?.6:1);return true};   /* 命星全亮：專屬玩法冷卻 -40% */
 const lowAlly=()=>alive().slice().sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0]||null;
 const inZ=(z,p)=>p&&dist(p.x,p.y,z.x,z.y)<=z.r;
 const dZone=(z,col,a)=>{const c=c2(0,a||.22);c.fillStyle=col;c.beginPath();c.ellipse(z.x,z.y,z.r,z.r*.6,0,0,7);c.fill();c.globalAlpha=.7;c.strokeStyle=col;c.lineWidth=2;c.stroke();c.restore()};
@@ -14899,6 +14906,49 @@ const INFO_B4={
  locklord:['近戰輸出','影子替身：瞬移回來','翻滾時留下影子，3 秒內再翻滾一次就瞬移回影子的位置。','連按兩次翻滾']
 };
 for(const k in INFO_B4){const v=INFO_B4[k];INFO[k]={role:v[0],feat:v[1],how:v[2],ctl:v[3]}}
+/* ---------- ★ 12-20 老師「主遊戲命座系統搬過來：已解鎖的 SSR／UR 再用招募卷會轉成命星；按鈕改成〔重複招募獲得一顆專屬命星〕；
+   所有命星效果轉成迷宮版(不可刪減有特色的效果)；點滿命星得到專屬玩法提升的最高獎勵」 ----------
+   ● 存檔：mzt 存檔的 cst {英雄名:顆數 0～6}(跟解鎖名單同一份，只存名字和數字)。
+   ● 點亮順序照主遊戲星圖：天賦之軌 t1→t2、技之軌 s1→s2、極限之軌 b1→b2(第 n 顆＝這個順序的第 n 個)。
+   ● 效果：各英雄寫在 MZ_CSTH[英雄代號](掛勾跟專屬玩法同一套)，用 MZ_CSTS.has(t,'s1') 判斷有沒有亮；說明文字在 MZ_CST_TXT[英雄代號]。
+   ● 全亮(6 顆)：專屬玩法冷卻 -40%，專屬玩法造成的傷害與治療 +30%。 */
+const CST_SL=['t1','t2','s1','s2','b1','b2'],CST_SLN={t1:'天賦之軌',t2:'天賦之軌',s1:'技之軌',s2:'技之軌',b1:'極限之軌',b2:'極限之軌'};
+const CSTT=window.MZ_CST_TXT=window.MZ_CST_TXT||{};
+const cstOf=k=>{try{if(window.__mzCstTest&&window.__mzCstTest[k]!=null)return Math.max(0,Math.min(6,window.__mzCstTest[k]|0));if(!mzRL())return 0;const n=MZ_NAME[k];return n?Math.max(0,Math.min(6,(mztLoad().cst||{})[n]|0)):0}catch(_){return 0}};
+const cstHas=(t,slot)=>!!t&&!(S0&&S0.mp&&remoteCard(t.k))&&CST_SL.indexOf(slot)>=0&&CST_SL.indexOf(slot)<cstOf(t.k);
+const cstFull=t=>!!t&&cstOf(t.k)>=6&&!(S0&&S0.mp&&remoteCard(t.k));
+window.MZ_CSTS={of:cstOf,has:cstHas,full:cstFull,SL:CST_SL};
+const cstRar=k=>{try{return mztRar(MZ_NAME[k])}catch(_){return ''}};
+const cstCan=k=>{const r=cstRar(k);return mzRL()&&(r==='SSR'||r==='UR')&&canUse(k)};
+const cstTk=k=>{const s=mztLoad();return cstRar(k)==='UR'?s.utk:s.tk};
+const cstTkN=k=>cstRar(k)==='UR'?'迷宮UR英雄招募卷':'迷宮SSR英雄招募卷';
+function cstRecruit(k){if(!cstCan(k))return false;const s=mztLoad(),n=MZ_NAME[k],c=cstOf(k);if(c>=6){toast('🌟 「'+n+'」的命星已經全部點亮了！',2600);return false}
+ if(cstTk(k)<1){toast('🎟 '+cstTkN(k)+'不夠：打贏 BOSS 可以拿到',2600);return false}
+ if(cstRar(k)==='UR')s.utk--;else s.tk--;s.cst=s.cst||{};s.cst[n]=c+1;mztStore();
+ const sl=CST_SL[c],T2=(CSTT[k]&&CSTT[k].s&&CSTT[k].s[sl])||{};
+ try{advSfx('sfx-level-up',.7)}catch(_){}
+ toast('🌟 重複招募！「'+n+'」點亮第 '+(c+1)+' 顆命星'+(T2.n?'「'+T2.n+'」':'')+(c+1>=6?'——命星全亮！專屬玩法提升到最高級！':''),4200);
+ try{for(const t of team())if(t.k===k&&t.alive){const p=pos(t);if(p){ring(p.x,p.y-30,120,'#ffe27a');say(p.x,p.y-150,'🌟 命星 '+(c+1)+'/6','#ffe27a')}}}catch(_){}
+ return true}
+window.__mzCstRecruit=cstRecruit;
+const cstEsc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cstHtml(k,small){const T2=CSTT[k],n=cstOf(k),r=cstRar(k);if(!T2||!(r==='SSR'||r==='UR'))return '';
+ let h='<div class="cstBox"><h4>🌟 命星・'+cstEsc(T2.c||'星圖')+'　<b>'+n+' / 6</b></h4>'+(T2.l?'<p class="cstL">'+cstEsc(T2.l)+'</p>':'');
+ if(!small){h+='<ol class="cstList">';CST_SL.forEach((sl,i)=>{const s=(T2.s||{})[sl]||{};h+='<li class="'+(i<n?'on':'')+'"><span class="cstI">'+(i<n?'★':'☆')+'</span><b>'+cstEsc(s.n||('第 '+(i+1)+' 顆'))+'</b><small>'+CST_SLN[sl]+'</small><br>'+cstEsc(s.d||'製作中')+'</li>'});h+='</ol>'}
+ h+='<p class="cstFull'+(n>=6?' on':'')+'">'+(n>=6?'👑':'🔒')+' 命星全亮獎勵：專屬玩法冷卻 -40%、專屬玩法造成的傷害與治療 +30%</p>';
+ if(cstCan(k)&&n<6)h+='<button class="cstBtn" data-cstk="'+k+'">🌟 重複招募獲得一顆專屬命星<small>（用 1 張'+cstTkN(k)+'，你有 '+cstTk(k)+' 張）</small></button>';
+ return h+'</div>'}
+window.MZ_CSTUI={html:cstHtml,recruit:cstRecruit};
+(function(){const st=document.createElement('style');st.textContent='.cstBox{margin-top:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(#2a2060,#3a2a78);color:#fff;border:2px solid #ffcc44}.cstBox h4{margin:2px 0 4px;color:#ffe27a}.cstBox .cstL{margin:0 0 6px;font-size:.9em;opacity:.85}.cstList{margin:0;padding-left:0;list-style:none}.cstList li{margin:4px 0;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.08);opacity:.62;font-size:.92em;line-height:1.45}.cstList li.on{opacity:1;background:rgba(255,220,100,.18)}.cstList small{margin-left:6px;opacity:.7;font-size:.8em}.cstI{color:#ffe27a;margin-right:4px}.cstFull{margin:6px 0 0;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.25);font-size:.92em}.cstFull.on{background:linear-gradient(90deg,#ffcf40,#ff8ad0);color:#3a1a00;font-weight:800}.cstBtn{display:block;width:100%;margin-top:8px;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#5a3200;font-weight:900;font-size:16px;cursor:pointer}.cstBtn small{display:block;font-weight:700;font-size:.78em}.mztCst{position:absolute;left:8px;right:8px;bottom:8px;z-index:4}.mztCst .cstBox{margin:0;padding:6px 8px;font-size:14px}';document.head.appendChild(st);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cstBtn');if(!b)return;e.preventDefault();e.stopPropagation();if(cstRecruit(b.dataset.cstk)){try{if(typeof fmDraw==='function'&&$('form')&&$('form').style.display!=='none')fmDraw()}catch(_){}try{window.__mzDexRedraw&&window.__mzDexRedraw()}catch(_){}}},true)})();
+window.__mzCstFocus=function(box,k){const r=cstRar(k);if(!(r==='SSR'||r==='UR')||!mzRL()||!CSTT[k])return;box.querySelectorAll('.mztCst').forEach(x=>x.remove());const d=document.createElement('div');d.className='mztCst';d.innerHTML=cstHtml(k,true);box.style.position='relative';box.appendChild(d)};
+/* 給命星效果檔(muzha-test/cst/*.js)用的工具：都是「呼叫當下」的版本(專屬玩法/武器/命星的掛勾都會套到) */
+window.MZ_API={get S0(){return S0},get time(){return time},get CTRL(){return CTRL},get DEBUFF(){return DEBUFF},R,CTRL_R,BU_EN,INV_R,T,
+ hero:()=>hero(),folCtx:()=>folCtx(),dmgEnemy:(e,a,o)=>dmgEnemy(e,a,o),hurtHero:(h,a,o)=>hurtHero(h,a,o),addSt:(e,ty,r,p,x)=>addSt(e,ty,r,p,x),healE:(t,v,p,s,sc)=>healE(t,v,p,s,sc),
+ giveShield:(t,v,sc)=>giveShield(t,v,sc),reviveHero:t=>reviveHero(t),naAtk:h=>naAtk(h),nearest:(r,a,n)=>nearest(r,a,n),fx:o=>fx(o),addTxt:(x,y,s,c,b)=>addTxt(x,y,s,c,b),toast:(s,ms)=>toast(s,ms),
+ dist:(a,b,c,d)=>dist(a,b,c,d),skLeft:(h,n)=>skLeft(h,n),cdOk:(h,k2,s)=>cdOk(h,k2,s),zone:o=>zone(o),c2:(s,a)=>c2(s,a),get ctx(){return ctx},dZone:(z,c,a)=>dZone(z,c,a),orb:(a,b,c,d,e)=>orb(a,b,c,d,e),
+ clrDeb:t=>clrDeb(t),clrCtl:t=>clrCtl(t),isRanged:s=>isRanged(s),lowAlly:()=>lowAlly(),near1:r=>near1(r),minion:(h,k2,s,c,m)=>minion(h,k2,s,c,m),
+ cst:window.MZ_CSTS,SG,CSTH,U:window.MZ_SGU,casting};
 function infoMerge(){try{for(const k in INFO){const o=SIG_INFO[k];if(!o)SIG_INFO[k]=INFO[k];else if(!o.sg2){o.sg2=1;o.how=(o.how?o.how+'　':'')+'★ '+INFO[k].feat+'：'+INFO[k].how}}}catch(e){}}
 window.MZ_SG_MERGE=infoMerge;infoMerge();
 }   /* ===== SG 結束 ===== */
