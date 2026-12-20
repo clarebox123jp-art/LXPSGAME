@@ -6727,7 +6727,7 @@
         var it = list[idx++], im = new Image();
         im.onload = function(){
           sp.setAttribute("data-k", it.k);
-          if(it.k === "s"){ sp.style.backgroundImage = "url(\"" + it.u + "\")"; sp.style.backgroundPosition = it.p; }
+          if(it.k === "s" || it.k === "c"){ try{ var _hk = window._heroSizeK ? window._heroSizeK(sp._msName) : 1; if(_hk !== 1){ sp.style.transformOrigin = "50% 100%"; sp.style.scale = String(_hk); } }catch(_){} }   /* ★ v5.857.0 老師英雄大小表 */ if(it.k === "s"){ sp.style.backgroundImage = "url(\"" + it.u + "\")"; sp.style.backgroundPosition = it.p; }
           else{ im.alt = ""; im.draggable = false; try{ if(it.k === "a" && typeof getHeroObjPos === "function") im.style.objectPosition = getHeroObjPos(sp._msName); }catch(_){} sp.appendChild(im); }
           sp.classList.add("on");
         };

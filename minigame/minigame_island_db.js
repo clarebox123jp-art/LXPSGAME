@@ -6933,6 +6933,7 @@ ISL_DB.ANGLE_ANCHOR = {
       actor.setAttribute('role','img');
       actor.setAttribute('aria-label',h.n+' 支援中');
       actor.style.cssText='position:absolute;pointer-events:none;left:-10%;bottom:1%;width:37%;aspect-ratio:1;background:transparent no-repeat;background-size:400% 300%;filter:drop-shadow(0 2px 2px #0008)';
+      try{const _hk=window._heroSizeKey?window._heroSizeKey(h.id):1;if(_hk!==1){actor.style.transformOrigin='50% 100%';actor.style.scale=String(_hk);}}catch(_){}   /* ★ v1.681.0 老師英雄大小表(腳底為準) */
       unit.appendChild(actor);
       let previous='',anim;
       function pose(){

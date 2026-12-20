@@ -73193,7 +73193,8 @@ window._bstatVicChibi = function(name, av){
     var url = function(k){ return window._STU7?.sprite(name,k) || './walk/' + encodeURIComponent(name + '_' + k) + '.webp?v=' + encodeURIComponent(ver); };
     var idle = ((window._CN_WALK_IDLE && window._CN_WALK_IDLE[name]) || '110').charAt(0);
     var ix = ({'0':'0%','1':'33.333%','2':'66.667%','3':'100%'})[idle] || '33.333%';
-    return head + '<div class="bstat-vic-body">'
+    var _hk = window._heroSizeK ? window._heroSizeK(name) : 1;   /* ★ v5.857.0 老師英雄大小表(腳底為準) */
+    return head + '<div class="bstat-vic-body"' + (_hk !== 1 ? ' style="scale:' + _hk + ';transform-origin:50% 100%"' : '') + '>'
       + '<div class="bstat-vic-stand" style="background-image:url(\'' + url('w') + '\');background-position:' + ix + ' 0%"></div>'
       + '<div class="bstat-vic-jump" style="background-image:url(\'' + url('j') + '\')"></div>'
       + '<img src="' + url('j') + '" alt="" style="display:none" onerror="' + fallback + '">'
@@ -74436,12 +74437,12 @@ window._logExpanded = false;
   var _TOB_W = '|光法師|冰法師|凡人|刺客|劉備|劍士|動物學家|占星師|史萊姆人|吟遊詩人|吸血鬼|呂布|哪吒|唐三藏|喚龍使‧蜜鶴林|地府酋長|地獄將軍|埃及豔后|大刀勇士|大力士|大天狗|天神宙斯|天秤星神|天蠍星神|姜子牙|孫悟空|學者|學霸(轉學生)|守衛|射手星神|小丑|小劇團員|小力|小鬼貓與兔|巨蟹星神|巫女|布奶鳥獸|幽幽|幽魂暗狐|弦樂團員|張飛|御雲使‧沐雲雪|我的豚豚|拘留者|摩羯星神|操偶師|救醫馬|時空法師|暗法師|暗魔將·血|木靈使|楊戩|機械師|武器精靈|武士|武鬥家|死神|死靈法師|水狐|水瓶星神|沙悟淨|法老王|火柴人|火法師|火爆女|炎火超少女|炸彈客|煉金術師|熔岩巨人|牛魔王|牡羊星神|獅子星神|玉藻前|田徑隊員|直笛團員|神偷|神射手|神槍手|祭司|科學發明家|科展小組|科技生化人|程式設計師|究極神兵|窮奇|籃球隊員|米鈴|紅色玩家|維京海盜船長|網路駭客|美人魚‧角角|聖冥法師|聖騎士|舞者|菇女|蒸氣龐克未來機械人|藝天使．克雷爾|處女星神|蚩尤|血紅戰甲|諸葛亮|警長|豬八戒|貓人族長|超鬼神王|趙雲|軍師|酒吞童子|金牛星神|釘子手|鋁合金暴龍|鐵匠|關羽|阿蘇火山龍王|陰陽師|雅典娜|雙子星神|雙星姊妹|雙魚星神|雷法師|電腦繪圖師|電腦老師|青炎龍王|風術士|魔劍姬‧伊莉雅|魔界花使‧朱玥|魔術師|鳳凰|麻吉喵‧Nico|';   // walk/ 資料夾裡有 <名>_w.webp 的角色(patch 時自動列出;以後補圖把名字加進來或加進 _CN_WALK_HEROES)
   W._lxTobWalk = function(h, active){
     try{
-      var n = h.name, WK = W._CN_WALK_HEROES || [], CH = W._LXPS_HWALK || [];
+      var n = h.name, WK = W._CN_WALK_HEROES || [], CH = W._LXPS_HWALK || [];   var _hk = W._heroSizeK ? W._heroSizeK(n) : 1, _hs = _hk !== 1 ? ';scale:' + _hk + ';transform-origin:50% 100%' : '';   /* ★ v5.857.0 老師英雄大小表 */
       if(_TOB_W.indexOf('|' + n + '|') >= 0 || WK.indexOf(n) >= 0){
         var idl = (W._CN_WALK_IDLE && W._CN_WALK_IDLE[n]) || '110', f = +idl.charAt(2) || 0;
-        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;' + (W._STU7?.sprite(n,'w') || './walk/' + encodeURIComponent(n + '_w') + '.webp') + '?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%"></div>';
+        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;' + (W._STU7?.sprite(n,'w') || './walk/' + encodeURIComponent(n + '_w') + '.webp') + '?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%' + _hs + '"></div>';
       }
-      if(CH.indexOf(n) >= 0) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;./chibiw/' + encodeURIComponent(n) + (W._lxpsWebpOK === false ? '.png' : '.webp') + '&quot;)"></div>';
+      if(CH.indexOf(n) >= 0) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;./chibiw/' + encodeURIComponent(n) + (W._lxpsWebpOK === false ? '.png' : '.webp') + '&quot;)' + _hs + '"></div>';
       var cd = D.getElementById('card-' + h.side + '-' + h.pos), im = cd && cd.querySelector('img');
       if(im && im.src) return '<div class="tob-wk tob-wk-p" style="background-image:url(&quot;' + im.src.replace(/"/g, '%22') + '&quot;)"></div>';
     }catch(_){}
