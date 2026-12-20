@@ -10232,6 +10232,8 @@ function brkPush(list,x0,y0,x1,y1){if(!L.brk)return;for(const q of L.brk)if(!q.g
 function brkDraw(q){brkDraw0(q);if(S0&&brkHv(q)&&!S0.bt&&Math.abs(q.x-S0.x)<170&&Math.abs(q.y-S0.y)<170){const a=.5+.5*Math.sin(time*5+q.id),size=harvestWidth(q),r=Math.min(3.6,size*.17)*(.75+a*.5),x=q.x+size*.28,y=q.y-size*.66;ctx.save();ctx.globalAlpha=.55+.45*a;ctx.fillStyle='#d8ffb0';ctx.strokeStyle='#3f8f2a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-r*1.6);ctx.lineTo(x+r*.45,y-r*.45);ctx.lineTo(x+r*1.6,y);ctx.lineTo(x+r*.45,y+r*.45);ctx.lineTo(x,y+r*1.6);ctx.lineTo(x-r*.45,y+r*.45);ctx.lineTo(x-r*1.6,y);ctx.lineTo(x-r*.45,y-r*.45);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function brkDraw0(q){const im=(q.food&&brkHv(q)&&oImg('n_food_'+q.food))||oImg(q.k);if(!im)return;const w=harvestWidth(q),h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(NAT_SH,q.x-w*.45,q.y-w*.12,w*.9,w*.24);
  if(q.tut){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(time*5);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(q.x,q.y-w*.05,w*.62,w*.26,0,0,7);ctx.fill();ctx.restore()}   /* ★ v5.722.0 教學草叢發光 */
+ if(q.k==='n_bush'&&!(q.food&&brkHv(q))&&window.Env1220&&MZQ<2&&!OP_FXOFF&&!window._mzFxOff){   /* ★ T1218cd Codex 1220 06B 草尖分層撥動：草叢切成 16 層(省電 5 層)隨風擺，主角走近會被撥開；減少動態時不擺 */
+  const pm=mzPix(im,w,h),near=S0?Math.max(0,1-Math.hypot(q.x-S0.x,q.y-S0.y)/38):0,vel=S0&&S0.moving?(S0.face||1):0;ctx.save();if(q.f){ctx.translate(q.x,0);ctx.scale(-1,1);ctx.translate(-q.x,0)}try{Env1220.bush(ctx,pm,q.x,q.y,w,h,time,near,q.f?-vel:vel,MZQ>0,!!MZ_RM)}catch(err){ctx.drawImage(pm,q.x-w/2,q.y-h,w,h)}ctx.restore();return}
  ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
 // 一秒採集一份食材，保留原本的委託、杏花瓣及額外道具機會。教學的發光草叢仍可打破。
 const HARV={n_bush:1,n_bam:1,n_poppy:1,n_seed:1,n_flow:1,n_lich:1,n_mush:1,n_herb:1,n_berry:1,n_leaf:1,n_fiber:1},HV_T=1,HV_R=58;
@@ -10837,7 +10839,13 @@ function mzFeather(x0,y0,x1,y1){if(!L||!L.rooms)return;const F=MZ_FW,R0=Math.max
   if(mzVoidR(rx,ry-1)){ctx.fillStyle=gr(0,Y,0,Y+F);ctx.fillRect(X,Y,w,F)}
   if(mzVoidR(rx,ry+1)){ctx.fillStyle=gr(0,Y+h,0,Y+h-F);ctx.fillRect(X,Y+h-F,w,F)}}}
 function drawScenes(x0,y0,x1,y1){for(let ry=Math.floor(y0/CH);ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.floor(x0/CW);rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;
- const im0=sceneArt(m.sc),im=im0&&s9Frame(m.sc,m)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ah 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im)ctx.drawImage(im,X,Y,CW*T,CH*T);else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
+ const im0=sceneArt(m.sc),im=im0&&s9Frame(m.sc,m)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ah 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im){ctx.drawImage(im,X,Y,CW*T,CH*T);shore20(m.sc,X,Y,CW*T,CH*T)}else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
+/* ★ T1218cd Codex 1220 06_env 06B 淺灘透色、岸邊泡沫和碎光(fx1220_env.js Env1220.water)：只在有 Codex 水界輪廓的場景(木柵 s03/s04/s07/s08 等)，沿用涉水同一張水界判定圖；
+   岸邊圖層第一次在閒置時建好，之後全特效每秒更新 15 次、省電 8 次，減少動態時固定不動；最省、關閉特效、3D 不畫。夜色遮罩、日夜斜光：遊戲沒有日夜系統，先不接。 */
+const SH20={};
+function shore20(key,X,Y,W,H){if(!window.Env1220||!window.MzScene9||v3active||MZQ>=2||OP_FXOFF||window._mzFxOff||!key)return;const wm=MzScene9.water(key,s9Src(key));if(!wm||!wm.mask)return;
+ let r=SH20[key];if(!r||r.m!==wm){if(r&&r.busy)return;r=SH20[key]={m:wm,busy:1,t:-1};setTimeout(()=>{try{Env1220.prep(key,wm)}catch(err){}r.busy=0},0);return}if(r.busy||!Env1220.ready(key,wm))return;
+ const t=MZ_RM?0:time,upd=r.t<0||!MZ_RM&&(t-r.t>=1/(MZQ?8:15)||t<r.t);if(upd)r.t=t;try{Env1220.water(ctx,key,wm,t,false,MZQ>0,X,Y,W,H,upd)}catch(err){}}
 /* ★ v5.658.0 老師 12-09「竹林和樹木背後的遮擋」：照荒島野外前景遮蔽做法——竹林/樹木邊緣標 f 的格子可以走進去，
    那格的竹葉樹葉另外切成前景(邊緣照顏色判斷葉子、不是方塊硬切)，照角色前後排序蓋上去：站在樹後面會被擋住(半透明看得到自己)，站在樹前面不會。 */
 const SCCA={};
