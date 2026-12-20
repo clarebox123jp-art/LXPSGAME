@@ -1046,7 +1046,7 @@ html body #bGY{right:202px;bottom:238px}
 #sigIn .sgOk{display:block;margin:12px auto 0;padding:8px 34px;font-size:17px;font-weight:900;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#f2b930);color:#5a3a00;cursor:pointer}
 /* ★ 12-20 老師「畫面下方的選單和統計數量全部集中到左下一排；操作說明的收合鍵放在 SOS 右邊」(電腦版；平板手機左下有搖桿，維持原排法)
    一排由左到右：? → 😊 → 🆘脫困 → ⌨️操作▲ → 🎒物品包 Z X C → V 特殊指令 → 坐下 → 統計(幻境幣/鑰匙/藥水/當前祝福) */
-body:not(.touch) #ctlW{left:calc(var(--toolsX) + 136px)!important;bottom:var(--toolsY)!important;top:auto!important}
+body:not(.touch) #ctlW:not(.tea){left:calc(var(--toolsX) + 136px)!important;bottom:var(--toolsY)!important;top:auto!important}   /* ★ 12-20 老師「茶館右下的操作擋住表情」：茶館不套左下一排，回到 12-19 定的畫面右側 */
 body:not(.touch) #ctlW #ctlB{height:36px}
 body:not(.touch) #qb{left:calc(var(--toolsX) + 236px)!important;right:auto!important;transform:none!important;bottom:var(--toolsY)!important;gap:6px!important;align-items:center!important}
 body:not(.touch) #qb #inv{position:static!important;transform:none!important;order:20;align-self:center;margin:0 0 0 4px!important;bottom:auto!important;left:auto!important}
