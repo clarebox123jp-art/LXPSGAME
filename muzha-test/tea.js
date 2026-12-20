@@ -296,7 +296,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'@keyframes teaWv{from{background-position:0 0}to{background-position:-200% 0}}'
 +'.teaC{position:absolute;width:96px;height:96px;margin:-84px 0 0 -48px;background-repeat:no-repeat;background-size:384px 288px;pointer-events:none;transform-origin:50% 88%;image-rendering:auto}'
 +'.teaC.sit{clip-path:inset(0 0 26% 0)}'
-+'.teaAB{position:absolute;left:10px;bottom:10px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,16,50,.72);color:#fff;font-size:14px;font-weight:800;z-index:9400;pointer-events:auto;cursor:pointer;padding:0}#teaJmpB{left:72px}.teaAB i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:5px;padding:0 4px;line-height:14px}.teaAB:active{transform:scale(.93)}#teaS.sm .teaAB{width:44px;height:44px;font-size:12px;left:6px;bottom:6px}#teaS.sm #teaJmpB{left:56px}@media (hover:none){.teaAB i{display:none}}'
++'.teaAB{position:absolute;left:10px;bottom:10px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,16,50,.72);color:#fff;font-size:14px;font-weight:800;z-index:9400;pointer-events:auto;cursor:pointer;padding:0}#teaJmpB{left:72px}#teaRollB{left:134px}.teaAB i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;color:#1a1d2e;background:#ffe066;border-radius:5px;padding:0 4px;line-height:14px}.teaAB:active{transform:scale(.93)}#teaS.sm .teaAB{width:44px;height:44px;font-size:12px;left:6px;bottom:6px}#teaS.sm #teaJmpB{left:56px}#teaS.sm #teaRollB{left:106px}@media (hover:none){.teaAB i{display:none}}'
 +'#teaZz{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);color:#bff5c4;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;display:none}'
 +'.teaOc{position:absolute;left:0;width:100%;overflow:hidden;pointer-events:none}.teaOc>i{position:absolute;left:0;width:100%;display:block;background-size:100% 100%;background-repeat:no-repeat}#teaS.ph .teaOc,#teaS.ph .teaWs{display:none}'
 +'.teaWs{position:absolute;width:0;height:0;pointer-events:none;z-index:1;opacity:0;animation:teaWsT var(--d,3s) linear var(--dl,0s) infinite}.teaWs:before,.teaWs:after{content:"";position:absolute;background:#fff;border-radius:2px;box-shadow:0 0 4px #fff}.teaWs:before{left:calc(var(--s)*var(--tz,1)*-1);top:-.8px;width:calc(var(--s)*var(--tz,1)*2);height:1.6px}.teaWs:after{top:calc(var(--s)*var(--tz,1)*-.7);left:-.8px;height:calc(var(--s)*var(--tz,1)*1.4);width:1.6px}@keyframes teaWsT{0%,58%{opacity:0;transform:translateX(0) scale(.5)}70%{opacity:.95;transform:translateX(3px) scale(1.15)}82%{opacity:.25;transform:translateX(5px) scale(.8)}100%{opacity:0;transform:translateX(7px) scale(.5)}}'
@@ -383,7 +383,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaMask.ang #teaAngF{display:block;position:absolute;margin:calc(-48px*var(--tz,1)) 0 0 calc(-33px*var(--tz,1));width:calc(66px*var(--tz,1));height:calc(83px*var(--tz,1));pointer-events:none;animation:teaAngFl 2.2s ease-in-out infinite alternate}#teaAngF b{display:block;width:100%;height:100%;background:url(../muzha-test/img/npc_angel_fly.webp) 0 0/400% 100% no-repeat;animation:teaAngFr .8s steps(1) infinite;filter:drop-shadow(0 0 8px #fff3a0) drop-shadow(0 2px 2px rgba(0,0,0,.4))}#teaAngF.pop{animation:teaAngPop .45s ease-out,teaAngFl 2.2s .45s ease-in-out infinite alternate}'
 +'@keyframes teaAngFr{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}@keyframes teaAngFl{from{transform:translateY(-6%)}to{transform:translateY(10%)}}@keyframes teaAngPop{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1)}}'
 +'#mbox.teaFixM{display:flex;flex-direction:column;overflow:hidden}#mbox.teaFixM>*{flex:none}#mbox.teaFixM>.teaScr{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}#mbox.teaFixM>.row{margin-top:8px}.teaScr .bagR small.teaD{display:block;color:#3d6b4a;font-weight:700;line-height:1.35;font-size:13px}.teaScr .bagR>div{min-width:0}.teaScr .bagR .mb{flex:none}'
-+'.teaAB{width:calc(54px*var(--tz,1));height:calc(54px*var(--tz,1));font-size:calc(16px*var(--tz,1));left:calc(10px*var(--tz,1));bottom:calc(10px*var(--tz,1))}.teaAB i{font-size:calc(11px*var(--tz,1));line-height:calc(15px*var(--tz,1));padding:0 calc(4px*var(--tz,1))}#teaS.sm .teaAB{width:46px;height:46px;font-size:13px;left:6px;bottom:6px}#teaJmpB{left:calc(72px*var(--tz,1))}#teaS.sm #teaJmpB{left:58px}'
++'.teaAB{width:calc(54px*var(--tz,1));height:calc(54px*var(--tz,1));font-size:calc(16px*var(--tz,1));left:calc(10px*var(--tz,1));bottom:calc(10px*var(--tz,1))}.teaAB i{font-size:calc(11px*var(--tz,1));line-height:calc(15px*var(--tz,1));padding:0 calc(4px*var(--tz,1))}#teaS.sm .teaAB{width:46px;height:46px;font-size:13px;left:6px;bottom:6px}#teaJmpB{left:calc(72px*var(--tz,1))}#teaRollB{left:calc(134px*var(--tz,1))}#teaS.sm #teaJmpB{left:58px}#teaS.sm #teaRollB{left:110px}'
 +'#teaNmB{font-size:calc(15px*var(--tz,1))}#teaS.sm #teaNmB{font-size:13px}#teaHelp{background:rgba(14,12,40,.9);color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.35)}';
  s.textContent+=`
  #teaS .teaT,#teaS .teaT.far,#teaS .teaT.on{border:0;box-shadow:none;outline:none;color:#fff;letter-spacing:.04em;text-shadow:0 1px 3px #15120c,0 0 4px #161414;background:linear-gradient(90deg,#10172070,#10172042 78%,transparent);border-radius:5px;gap:6px;font-weight:600;padding:3px 12px 3px 7px}
@@ -466,7 +466,7 @@ function renderRoomCode(){
 }
 function openStars(){if(tutOn||modalOn()||!window.MazeStars)return;keys={};tgt=pend=null;window.MazeStars.open(W(),()=>A.whStore(),modal,()=>{A.closeModal();hud()},function(n,s){try{A.sfx(n,s)}catch(e){}})}
 function build(){css();el=document.createElement('div');el.id='tea';
- el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">'+'<span class="tuiW"></span>天賦星盤 <small style="opacity:.75">J</small></button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
+ el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">'+'<span class="tuiW"></span>天賦星盤 <small style="opacity:.75">J</small></button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaRollB" class="teaAB">滾<i>Shift</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
  document.body.appendChild(el);stage=$('teaS');roomControlsBar();
  /* ★ T1218as 老師 12-19「茶館所有選單和隊伍列都放在左邊多出來的區域」：寬螢幕左側空白夠寬(≥96px)時，上方選單＋隊伍列搬進左側欄；iPad 等沒有左側空白的維持上方一列 */
  var sd=document.createElement('div');sd.id='teaSide';el.appendChild(sd);sd.onpointerdown=function(e){e.stopPropagation()};
@@ -495,9 +495,11 @@ function build(){css();el=document.createElement('div');el.id='tea';
  }
  window.__mzTeaSwap=teaSwap;
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;if(k==='p'||e.code==='KeyP')return;
+ if(TEA_MVK.indexOf(e.code)>=0){var n=performance.now();if(lastMK.c===e.code&&n-lastMK.t<300)RUNK=1;lastMK={c:e.code,t:n}}
+ {var rc='ShiftLeft';try{if(typeof kmCur==='function')rc=kmCur('roll')||rc}catch(x){}if(e.code===rc||rc==='ShiftLeft'&&e.code==='ShiftRight'){e.preventDefault();e.stopPropagation();teaRoll();return}}
  if(k==='f'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(near)act(near)}
  else if(k===' '){jump();e.preventDefault()}else if(k==='g')sitTog()});
- [['teaSitB',sitTog],['teaJmpB',jump]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
+ [['teaSitB',sitTog],['teaJmpB',jump],['teaRollB',teaRoll]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
  window.addEventListener('resize',function(){fit();setTimeout(function(){try{layLabels()}catch(e){}tutPos()},380);layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
 function modalOn(){if($('fieldBook')?.open)return true;if($('mzSetW'))return true;   /* ★ 12-19 設定視窗開著時茶館不搶按鍵(改快捷鍵時按 F、空白不會順便觸發茶館) */if(window.__mzGear?.isOpen())return true;var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||$('lxdex')?.style.display==='block'}
@@ -511,9 +513,13 @@ function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5)
    所以 CHAIR_ON 先維持關；對準後把 CHAIR_ON 改 true 即可。測試可用 window.__mzTea._chair(1) 暫時打開。 */
 function chOn(){try{return CHAIR_ON&&!!(chars&&chars[0])}catch(e){return false}}   /* ★ T1218ai 沒有椅子坐姿圖的英雄也能坐(用蹲坐格) */
 var CHAIR_ON=true,HOP=0,HOP_T=.42,HOP_H=30,zzEl=null;
+/* ★ 12-20 老師「茶館中也要能跑步和翻滾」：照迷宮操作——連按兩下方向鍵＝跑步(放開就停)、翻滾鍵(預設 Shift)＝往前翻滾；點地板走很遠時自動跑；手機多一顆「滾」鈕 */
+var RUNK=0,ROLL=0,ROLL_T=.33,ROLLCD=0,RDX=0,RDY=0,lastMK={c:'',t:0},TEA_MVK=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+function teaRoll(){if(!open||modalOn()||tutOn||ROLL>0||ROLLCD>0||HOP>0)return;stand();var dx=0,dy=0;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;
+ if(!dx&&!dy){if(P.dir===2)dx=P.face<0?-1:1;else dy=P.dir===1?-1:1}var l=Math.hypot(dx,dy)||1;RDX=dx/l;RDY=dy/l;ROLL=ROLL_T;ROLLCD=.5;tgt=null;pend=null;try{A.sfx('sfx-evade',.3)}catch(e){}}
 function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
 function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1,a8:P.a8==null?(P.dir===1?4:P.dir===2?(P.face<0?6:2):0):P.a8};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
-function jump(){if(modalOn()||tutOn||HOP>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
+function jump(){if(modalOn()||tutOn||HOP>0||ROLL>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
 function nmAsk(){var NM=window.__mzName;if(!NM||modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}
 function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=NM.get();b.style.display=n&&!NET?'':'none';   /* 連線時左上隊伍列已經有自己的稱呼(點自己那一列就能改)，這顆不顯示，免得擠到上方橫幅 */
  b.textContent='🪪 '+n+(NM.fixed()?'':' ✏');layT=0;accInit();b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}}
@@ -651,7 +657,7 @@ function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc'
  $('teaHelp').textContent=helpTxt()}
 /* ★ 12-19 老師「茶館中修改操作設定…操作說明也要同步更新」：底部提示照設定裡的自訂按鍵 */
 function helpTxt(){if('ontouchstart' in window)return '點地板移動・點名稱互動';var K=function(id,d){try{return typeof kmLabel==='function'?kmLabel(kmCur(id)):d}catch(e){return d}};
- return K('up','W')+K('left','A')+K('down','S')+K('right','D')+'／方向鍵走路・'+K('act','F')+' 互動・'+K('team','P')+' 換角・'+K('jump','空白鍵')+' 跳躍'}
+ return K('up','W')+K('left','A')+K('down','S')+K('right','D')+'／方向鍵走路(連按兩下跑步)・'+K('roll','Shift')+' 翻滾・'+K('act','F')+' 互動・'+K('team','P')+' 換角・'+K('jump','空白鍵')+' 跳躍'}
 /* ★ 12-14 老師：「茶館中坐下要顯示坐下的動作圖」——還沒有專用坐姿圖，先用跳躍圖第 1 格(蹲坐，迷宮野外坐下也是用這一格)；坐在地上(sit.floor)才換，椅子坐姿(CHAIR_ON)等專用圖 */
 /* ★ 老師 12-14：「小人坐下(坐在椅子、石頭上)要有八個角度(每45度一張)」。坐下圖 muzha/img/h_<代號>_sit.webp：384×192、4 欄×2 列，
    八格＝0 正面、1 右前、2 正右、3 右後、4 背面、5 左後、6 正左、7 左前。有圖的英雄才用(一批一批上)，沒有的照舊(椅子＝走路圖遮腿、地上＝蹲下格)。
@@ -663,10 +669,11 @@ function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)
 // 坐姿以椅墊為基準，身高倍率只作用於角色本身。
 function place(c,x,y,moving,dir,face,sit){if(sit&&sit.chair&&!sit.floor&&c.k&&!sitOk(c.k)){var ca=sitA8(sit,face);sit={floor:1,cz:sit.chair[4]||0,cd:ca>=3&&ca<=5?1:ca===0?0:2,cf:ca>=5?-1:1}}   /* ★ T1218ai 老師 12-19「茶館的椅子坐下功能遺失了」：約一半英雄沒有椅子坐姿圖，以前整個不給坐；改成用蹲坐格坐在椅子上(背對的椅子用背面) */
 var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
- air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':'walk';   /* ★ T1218af 老師 12-18：茶館走路小人改成跟迷宮一樣(走路圖表、每秒 8 格；劍士用八方向走路圖)，不再用跑步圖 */
+ air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':'walk',rl=!sit&&!air&&c.rollT>0;
+ if(rl)sh=c.motion&&c.motion.roll&&c.motion.roll.naturalWidth?'roll':'jump';else if(!sit&&!air&&moving&&c.run)sh='run';   /* ★ 12-20 跑步用跑步圖、翻滾用翻滾圖(沒有的英雄用跳躍蹲姿) */   /* ★ T1218af 老師 12-18：茶館走路小人改成跟迷宮一樣(走路圖表、每秒 8 格；劍士用八方向走路圖)，不再用跑步圖 */
  if(c.k&&c.motionKey!==c.k){
   c.motionKey=c.k;c._sh=null;c.motion={};c.drawHeading=null;c.prevDrawX=x;c.prevDrawY=y;c.stepStart=null;
-  for(const action of ['run','jump',...(A.hasEight?.(c.k)?['walk8','run8','jump8']:[])]){
+  for(const action of ['run','jump',...(A.hasRoll?.(c.k)?['roll']:[]),...(A.hasEight?.(c.k)?['walk8','run8','jump8']:[])]){
    const im=new Image();c.motion[action]=im;im.src=A.img(c.k,action)
   }
  }
@@ -675,7 +682,7 @@ var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=
  if(moving&&(dx||dy))c.drawHeading=A.spriteHeading?.(dx,dy/.67)
  if(!moving||sit)c.stepStart=null
  else if(c.stepStart==null)c.stepStart=T
- if(moving&&!sit&&!air&&A.hasEight?.(c.k)&&T-c.stepStart<.5)sh="walk"
+ if(moving&&!sit&&!air&&!rl&&!c.run&&A.hasEight?.(c.k)&&T-c.stepStart<.5)sh="walk"
  const oct=!sit&&c.motion?.[sh+'8']?.naturalWidth===384&&c.motion[sh+'8'].naturalHeight===768
  if(oct)sh+='8'
  const sprite=c.motion&&c.motion[sh];
@@ -696,7 +703,7 @@ var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=
   }
  }else if(c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=sit.cd!=null?sit.cd:0;if(sit.cf)face=sit.cf}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
- var fr=fl?0:air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=sit&&sit.cz?sit.cz:Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
+ var fr=fl?0:rl?(sh==='roll'?Math.min(3,Math.floor((1-c.rollT/ROLL_T)*4)):2):air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:c.run?11:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=sit&&sit.cz?sit.cz:Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
  if(!air&&inPond(x,y)&&s9Wet(x,y)!==false)wade(c,x,y,moving,k*fs)
  else dryFeet(c)
 }
@@ -891,6 +898,8 @@ function bridgeStep(sp){
  return {x:dx,y:dy/.67}
 }
 function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.arrowleft)vx-=1;if(keys.d||keys.arrowright)vx+=1;if(keys.w||keys.arrowup)vy-=1;if(keys.s||keys.arrowdown)vy+=1}
+ if(!vx&&!vy)RUNK=0;if(ROLLCD>0)ROLLCD=Math.max(0,ROLLCD-dt);if(ROLL>0&&(modalOn()||tutOn))ROLL=0;
+ P.run=0;if(ROLL>0)sp*=2.6;else if(!P.sit&&(RUNK&&(vx||vy)||!vx&&!vy&&tgt&&!tgt.bridge&&Math.hypot(tgt.x-P.x,(tgt.y-P.y)*1.5)>22)){sp*=1.48;P.run=1}
  var wasDry=!inPond(P.x,P.y),via=null
  if(!vx&&!vy&&tgt&&(tgt.bridge||bridgeZone(P)||bridgeZone(tgt))){
   if(modalOn()||tutOn){tgt=pend=null}
@@ -898,6 +907,7 @@ function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
  }else if(vx||vy){tgt=null;pend=null;stand()}else if(tgt){stand();var dx=tgt.x-P.x,dy=(tgt.y-P.y),d=Math.hypot(dx,dy*1.5);if(d<.8){tgt=null;if(pend){var s=pend;pend=null;if(Math.hypot(P.x-s.x,P.y-s.y)<7)act(s)}}else{vx=dx/d;vy=dy*1.5/d}}
  P.mv=0
  if(via){vx=via.x;vy=via.y}
+ if(ROLL>0){ROLL=Math.max(0,ROLL-dt);vx=RDX;vy=RDY;tgt=null;pend=null;P.run=0}
  if(vx||vy){
   var moved=!!via
   if(!via){var n=Math.hypot(vx,vy);vx=vx/n*sp;vy=vy/n*sp*.67;var nx=P.x+vx,ny=P.y+vy;
@@ -905,7 +915,7 @@ function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
    if(moved){P.mv=1;P.sit=null;P.a8=(Math.round(Math.atan2(vx,vy)/(Math.PI/4))+8)&7;if(Math.abs(vx)>Math.abs(vy)*1.2){P.dir=2;P.face=vx<0?-1:1}else P.dir=vy<0?1:0;trail.unshift({x:P.x,y:P.y,dir:P.dir,face:P.face});if(trail.length>80)trail.pop()}}
  if(wasDry&&inPond(P.x,P.y)&&HOP===0)jump()
  if(HOP>0)HOP=Math.max(0,HOP-dt);var fl=P.sit&&P.sit.floor;if(!zzEl||!zzEl.isConnected){zzEl=document.createElement('div');zzEl.id='teaZz';zzEl.textContent='休息中 💤';$('teaL').appendChild(zzEl)}zzEl.style.display=fl?'block':'none';if(fl){pin(zzEl,P.x,P.y);zzEl.style.zIndex=Math.round(P.y*10)+2}
- chars.forEach(function(c,i){if(i===0){c.hopT=HOP;c.hop=hopY(HOP);place(c,P.x,P.y,P.mv,P.sit&&!fl?0:P.dir,P.face,P.sit)}else{var t=trail[Math.min(trail.length-1,i*14)];if(t){var mv=P.mv&&(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.01);c.x=t.x;c.y=t.y;place(c,t.x,t.y,mv,t.dir,t.face,P.sit&&P.sit.floor?P.sit:null)}else place(c,P.x-i*2.4,P.y+.6,0,0,1,P.sit&&P.sit.floor?P.sit:null)}});
+ chars.forEach(function(c,i){c.run=P.run&&P.mv;c.rollT=i===0?ROLL:0;if(i===0){c.hopT=HOP;c.hop=hopY(HOP);place(c,P.x,P.y,P.mv,P.sit&&!fl?0:P.dir,P.face,P.sit)}else{var t=trail[Math.min(trail.length-1,i*14)];if(t){var mv=P.mv&&(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.01);c.x=t.x;c.y=t.y;place(c,t.x,t.y,mv,t.dir,t.face,P.sit&&P.sit.floor?P.sit:null)}else place(c,P.x-i*2.4,P.y+.6,0,0,1,P.sit&&P.sit.floor?P.sit:null)}});
  netStep(dt);pondTick(false);s9Tick();
  /* 靠近哪個互動點 */
  var best=null,bd=6.5;allSpots().forEach(function(s){var d=Math.hypot(P.x-s.x,(P.y-s.y)*1.3);if(d<bd){bd=d;best=s}});
@@ -1181,7 +1191,7 @@ function enMats(w){var L=[];try{L=A.matList(w.mats||{}).filter(function(q){retur
 function enPts(w){return enMats(w).reduce(function(t,q){return t+q.qty*(q.quality?2:1)},0)}
 function smithIn(){try{return (A.team||[]).indexOf('smith')>=0}catch(e){return false}}
 function enPay(w,need){var got=0,used=[];enMats(w).forEach(function(q){while(got<need&&w.mats[q.k]>0){A.matTake(w.mats,q.k);got+=q.quality?2:1;used.push(q.n)}});return used}
-function fgEnGear(g){var w=W(),e=A.esc,lv=g.en|0,h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,-1,g.on?A.name(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',dis='',pts=enPts(w),sm=smithIn();
+function fgEnGear(g){var w=W(),e=A.esc,lv=g.en|0,h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,-1,g.on?A.esc(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',dis='',pts=enPts(w),sm=smithIn();
  if(lv>=EN_MAX){h+='<p class="tgQ">這件裝備已經是 <b>+5</b>（最高），所有詞條數值 +50%</p>';dis='已經 +5'}
  else{var c=EN_COST[lv],r=EN_RATE[lv];h+='<p class="tgQ">⚒️ 強化 <b>+'+lv+' → +'+(lv+1)+'</b>：所有詞條數值 +'+(lv*10)+'% → <b>+'+((lv+1)*10)+'%</b></p><p style="margin:2px 0;font-size:14px">需要強化材料 <b>'+c+' 點</b>（普通 1 點、優質 2 點；你有 '+pts+' 點）　成功率 <b>'+Math.round(r*100)+'%</b>（失敗只用掉材料，不會掉級）'+(sm?'<br><b style="color:#9b4700">🔨 鐵匠在隊伍裡：30% 機率不消耗材料！</b>':'')+'</p>';if(pts<c)dis='材料不夠（還差 '+(c-pts)+' 點）'}
  h+='</div><div class="row"><button class="mb pri" id="fgGo" style="min-height:44px"'+(dis?' disabled style="opacity:.5"':'')+'>'+(dis||'⚒️ 強化')+'</button><button class="mb" id="fgBk" style="min-height:44px">🔄 換一件裝備</button><button class="mb" id="teaX" style="min-height:44px">離開工作桌</button></div><p style="font-size:12px;color:#777;margin:4px 0 0">強化材料：在迷宮打倒魔物掉落的材料（魔物圖鑑寫著「可用於裝備強化」的那些）。</p>';
@@ -1379,11 +1389,11 @@ function fgBindHead(){$('fgGems').onclick=()=>{if(FG.busy)return;if(FG.pend)fgKe
 function fgList(){var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
  var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='e'?'<b>強化</b>：用魔物材料把裝備從 +0 升到 +5，每 +1 這件裝備所有詞條數值 +10%。':m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
  if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
- gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.name(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='e'?'⚒️ +'+(g.en|0)+' 強化':m==='g'?'🧪 研磨':'🎲 洗鍊'):(m==='e'?'已經 +5':'已經最強'))+'</button></div>'});
+ gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.esc(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='e'?'⚒️ +'+(g.en|0)+' 強化':m==='g'?'🧪 研磨':'🎲 洗鍊'):(m==='e'?'已經 +5':'已經最強'))+'</button></div>'});
  h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
  [].forEach.call($('mbox').querySelectorAll('.fgG'),function(b){b.onclick=function(){FG.gid=b.dataset.g;FG.sel=-1;fgGear()}});closeBtn('teaX')}
 function fgGear(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}if(m==='e')return fgEnGear(g);
- var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.name(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
+ var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.esc(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
  if(FG.pend){h+=A.gfChoices([FG.pend.old,FG.pend.nw],'🎲 洗鍊出新的詞條了！選 1 個留下：')+'<p style="font-size:12px;color:#777;margin:4px 0 0">沒有選就離開，會保留原有的詞條。</p>'}
  else if(!ef){h+='<p class="tgQ">👆 先點上面一條發亮的詞條</p>';dis='先選詞條'}
  else if(m==='g'){var c=fgGrind(ef);if(!c.ok){h+='<p class="tgQ">「'+e(A.effTxt(ef))+'」'+(c.why==='max'?'已經是最高值了，不能再研磨':'沒有最高值，不能研磨（可以改用洗鍊換成別的詞條）')+'</p>';dis=c.why==='max'?'已經最高':'不能研磨'}
