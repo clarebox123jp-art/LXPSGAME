@@ -236,7 +236,8 @@ function recv(seat,teamIdx,i){i=+i;if(!Number.isInteger(i)||i<0||i>=48)return fa
 function tick(){raf=requestAnimationFrame(tick);if(!btn)return;var sc=scene(),u=!!sc&&!modalOn();if(btn._sc!==sc||(sc==='run'&&(tk=(tk+1)%30)===0)){btn._sc=sc;place()}var d=u?'flex':'none';if(btn.style.display!==d)btn.style.display=d;if(open&&(!u||ring.sc!==sc))close();if(open)followTea();
   for(var k in bub)pos(bub[k])}
 function init(){if(!api()){setTimeout(init,300);return}build()}
-window.__mzEmo={show:show,recv:recv,pick:function(i){return pick(i)},toggle:toggle,close:close,isOpen:function(){return open},list:EMO.map(function(e){return e[0]}),choices,get phrases(){return EMO.map((e,i)=>phrase(i))},
+window.__mzEmo={show:show,recv:recv,pick:function(i){return pick(i)},toggle:toggle,close:close,isOpen:function(){return open},sel:function(i){if(open&&Number.isInteger(i)){setSel(((i%12)+12)%12);ring.children[sel]?.focus({preventScroll:true})}return sel},send:function(){if(open&&usable())return pick(sel);return false},   /* ★ 12-20 搖桿：選表情、按確認鍵送出 */
+ list:EMO.map(function(e){return e[0]}),choices,get phrases(){return EMO.map((e,i)=>phrase(i))},
   _dbg:function(){var r=btn?btn.getBoundingClientRect():null;return {open:open,sel:sel,scene:scene(),usable:usable(),btn:r&&btn.style.display!=='none'?[r.left,r.top,r.right,r.bottom]:null,
     ring:open?[].map.call(ring.children,function(b){var q=b.getBoundingClientRect();return [Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)]}):[],
     bub:Object.keys(bub).map(function(k){var q=bub[k].el.getBoundingClientRect();return {who:k,i:bub[k].i,dk:bub[k].el.classList.contains('dk'),shown:bub[k].el.style.display!=='none',r:[Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)],txt:bub[k].el.textContent}}),img:IMG.filter(function(m){return m.ok}).length}},
