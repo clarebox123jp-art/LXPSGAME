@@ -533,7 +533,7 @@ const atlas=new Image(),props=new Image()
    if(!m?.sc||m===l.boss)continue
    const draw=obj.f
    const who=obj.main?hero:obj
-   obj.f=()=>{draw();try{footGrass(c,k,m,T,who,obj.main?!!hero.moving:!!obj.mv)}catch(e){}foreground(c,k,m,T,who)}
+   obj.f=()=>{draw();foreground(c,k,m,T,who)}
   }
   const m=l.boss
   if(!m||altar(k).naturalWidth)return
@@ -606,5 +606,12 @@ const atlas=new Image(),props=new Image()
    }
   }
  }
- return {footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ function stepDensity(k,i,w,h,c){
+ const art=dzArt(k,i)
+ let im=art||((i?sheets[k]:altars[k])?.naturalWidth?(i?sheets[k]:altars[k]):atlas)
+ if(!im?.naturalWidth)return
+ const sw=art?im.naturalWidth:im.naturalWidth/4-12,sh=art?im.naturalHeight:im.naturalHeight/2-12
+ if(sw>0&&sh>0)return GrassStep.density(im,w,h,{sw,sh,smooth:c.imageSmoothingEnabled,quality:c.imageSmoothingQuality})
+ }
+ return {stepDensity,dryStep:(k,m,x,y,T)=>{const a=dzRoom(k,m);return !!a&&dzV(a,m,x,y,T)===1},dzGrassGrid,footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()
