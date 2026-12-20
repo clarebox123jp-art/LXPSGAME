@@ -491,7 +491,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
   keys={};tgt=pend=null;
   if(NET)A.pickTea(NET.hero,NET.pickHero);
   else (A.teaForm?function(cb){A.teaForm(cb)}:function(cb){A.pickTea(chars[0]?.k||A.leader,null,cb)})(function(){
-   teaPicked=true;var c=chars[0];if(c){c.k=A.leader;c.el.style.backgroundImage='url('+A.img(c.k,'walk')+')';c.el.style.backgroundSize='';c._sh=null;sitOk(c.k)}
+   teaPicked=true;var c=chars[0];if(c){c.k=A.leader;c.el.style.backgroundImage='url('+A.img(c.k,'walk')+')';c.el.style.backgroundSize='';c._sh=null;c._bk=null;sitOk(c.k)}
    teamDraw();hud()
   });
  }
@@ -668,6 +668,7 @@ var SITOK={};
 function sitOk(k){if(!k)return 0;if(SITOK[k]==null){SITOK[k]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth>=384)SITOK[k]=1};im.src=A.img(k,'sit')}catch(e){}}return SITOK[k]}
 function chA8(ch){return ch&&ch[3]!=null?(ch[3]&7):(ch&&ch[2]<0?7:1)}
 /* ★ 12-20 老師「茶館坐下後開隊伍編組再切回來，人物破裂變形」：換回走路圖時沒清掉「目前用哪張圖」的記號，坐姿的圖框大小套在走路圖上 ⇒ 換圖時一併重設 */
+var LFOK={};function leftOk(k,sh){var key=k+'_'+sh;if(LFOK[key]==null){LFOK[key]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth)LFOK[key]=1};im.src=A.img(k,sh+'_left')}catch(e){}}return LFOK[key]}
 function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)return chA8(sit.chair);return face<0?7:1}
 // 坐姿以椅墊為基準，身高倍率只作用於角色本身。
 function place(c,x,y,moving,dir,face,sit){if(sit&&sit.chair&&!sit.floor&&c.k&&!sitOk(c.k)){var ca=sitA8(sit,face);sit={floor:1,cz:sit.chair[4]||0,cd:ca>=3&&ca<=5?1:ca===0?0:2,cf:ca>=5?-1:1}}   /* ★ T1218ai 老師 12-19「茶館的椅子坐下功能遺失了」：約一半英雄沒有椅子坐姿圖，以前整個不給坐；改成用蹲坐格坐在椅子上(背對的椅子用背面) */
@@ -690,7 +691,7 @@ var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=
  if(oct)sh+='8'
  const sprite=c.motion&&c.motion[sh];
  if(sprite&&!(sprite.complete&&sprite.naturalWidth))sh='walk';
- if(c._sh!==sh&&c.k){c._sh=sh;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':oct?'384px 768px':''}
+ if(c._sh!==sh&&c.k){c._sh=sh;c._bk=null;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':oct?'384px 768px':''}
  if(!so&&c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  if(so){dryFeet(c);var a8=sitA8(sit,face);pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='translateY('+(sit.chair&&sit.chair[4]?k*(12*fs-2):0)+'px) scale('+(k*fs)+')';c.el.style.zIndex=(sit.chair&&sit.chair[4])||Math.round(y*10)+5;c.el.classList.remove('sit');
  // 桌面可以擋住膝蓋，頭部使用相同的格子及投影、單獨在桌面上方顯示。
@@ -706,7 +707,9 @@ var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=
   }
  }else if(c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
  c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1;return}if(fl){moving=0;dir=sit.cd!=null?sit.cd:0;if(sit.cf)face=sit.cf}pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=sit&&!fl?'none':'';
- var fr=fl?0:rl?(sh==='roll'?Math.min(3,Math.floor((1-c.rollT/ROLL_T)*4)):2):air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:c.run?11:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;c.el.style.backgroundPosition=(-96*fr)+'px '+(-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=sit&&sit.cz?sit.cz:Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
+ var fr=fl?0:rl?(sh==='roll'?Math.min(3,Math.floor((1-c.rollT/ROLL_T)*4)):2):air&&(sh==='jump'||sh==='jump8')?Math.min(3,Math.floor((1-c.hopT/HOP_T)*4)):moving?Math.floor(T*(c.k==='mooncap'?13:c.run?11:8))%4:1,row=oct?(c.drawHeading??(dir===1?0:dir===2?(face<0?6:2):4)):dir===1?1:dir===2?2:0;var lf=!oct&&row===2&&face<0&&(sh==='walk'||sh==='run'||sh==='jump')&&A.hasLeft&&A.hasLeft(c.k)&&leftOk(c.k,sh);   /* ★ 12-20 有獨立左向圖的英雄(拿武器的手固定)往左用左向圖，不鏡射 */
+ var bk=lf?sh+'_left':sh;if(c._bk!==bk){c._bk=bk;if(lf||c._sh===sh){c.el.style.backgroundImage='url('+A.img(c.k,bk)+')';c.el.style.backgroundSize=lf?'384px 96px':''}}
+ c.el.style.backgroundPosition=(-96*fr)+'px '+(lf?0:-96*row)+'px';c.el.style.transform=(c.hop?'translateY('+(-c.hop*k)+'px) ':'')+'scale('+(k*fs*(!oct&&!lf&&row===2&&face<0?-1:1))+','+(k*fs)+')';c.el.style.zIndex=sit&&sit.cz?sit.cz:Math.round(y*10)+(sit?5:0);c.el.classList.toggle('sit',!!sit&&!fl);c.sh.style.transform='scale('+k+')';c.sh.style.zIndex=Math.round(y*10)-1
  if(!air&&inPond(x,y)&&s9Wet(x,y)!==false)wade(c,x,y,moving,k*fs)
  else dryFeet(c)
 }
@@ -1878,7 +1881,7 @@ window.__mzTea={
   if(!open||NET||A.resting||!chars[0])return;
   var c=chars[0],k=soloTeam()[0];
   if(k===c.k)return;
-  c.k=k;c.el.style.backgroundImage='url('+A.img(k,'walk')+')';c.el.style.backgroundSize='';c._sh=null;sitOk(k);teamDraw();hud()
+  c.k=k;c.el.style.backgroundImage='url('+A.img(k,'walk')+')';c.el.style.backgroundSize='';c._sh=null;c._bk=null;sitOk(k);teamDraw();hud()
  },refresh:function(){if(open){paint();alignRoom();hud()}},
  /* 探險開始：吃過料理的話，把祝福交給迷宮(回傳 {bl,q,n,dish} 或 null，並從存檔拿掉) */
  takePre:function(){var a=window.__mzTeaApi;if(!a)return null;var w=a.wh(),p=w.pre||null;if(p){w.pre=null;a.whStore()}return p},
