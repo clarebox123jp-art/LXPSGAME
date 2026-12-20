@@ -3318,7 +3318,7 @@ function toastIn(){const m=$('modal'),b=$('mbox');let o=$('mToast');if(!TOA||per
  if(!o){o=document.createElement('div');o.id='mToast';o.style.cssText='margin:6px auto 6px;padding:6px 14px;border-radius:14px;background:linear-gradient(#2b3358,#1a1d2e);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:15px;line-height:1.4;text-align:center;max-width:96%;box-sizing:border-box'}
  angelNote(o,TOA.s);if(o.previousElementSibling!==h||!o.isConnected)h.insertAdjacentElement('afterend',o);$('toast').style.opacity=0;return true}
 function toastFix(){
- const e=$('toast'),tea=$('tea')?.getClientRects().length,bar=$(tea?'teaHelp':'qb')
+ const e=$('toast'),tea=$('tea')?.getClientRects().length,bar=$(tea?(($('teaHelp')?.getBoundingClientRect().top||0)>innerHeight*.6&&!$('teaHelp').closest('#teaSide')?'teaHelp':'teaSitB'):'qb')   /* ★ 12-20 電腦版茶館操作說明搬到左側欄或上方後，通知改排在左下「坐下/跳/滾」那一排上面 */
  if(!e)return
  const rect=bar?.getBoundingClientRect()
  const bottom=rect?.height?Math.max(10,innerHeight-rect.top+6):12

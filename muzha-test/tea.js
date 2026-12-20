@@ -415,6 +415,37 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
  #teaTeam .tr.solo s{margin-left:0}
 }
 `
+ /* ★ 12-20 老師「這是PC版，請優化所有的選單和文字尺寸及位置，每個都要完整顯示且不會互相重疊覆蓋」：只改電腦版(body 沒有 .touch)。
+    左側欄整欄已經用 zoom 等比放大，欄內的字改用固定小字(不再乘 --tz，以前會放大兩次)；開放搜尋/搜尋茶館改上下兩顆、邀請鈕整顆放進欄內、
+    隊員狀態標籤縮小並可換行留在欄內；跟朋友連線／天賦星盤／登入 從大方塊改成一行的長鈕(省空間、不鬆散)；底部操作說明和版本字搬進左側欄最下面(不再壓到門口的角色名牌和右下表情鈕)。 */
+ s.textContent+=`
+#tea.pcside #teaSide{gap:5px}
+#tea.pcside #teaSide #teaTt{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 3px;line-height:1.25}
+#tea.pcside #teaSide #teaTt .tlab{margin-right:auto}
+#tea.pcside #teaSide #teaTt .tui{width:16px!important;height:16px!important;margin:0!important}
+#tea.pcside #teaSide #teaTt .tlab::after{content:none}
+#tea.pcside #teaSide #teaConnect,#tea.pcside #teaSide #teaStars,#tea.pcside #teaSide #teaAcc,#tea.pcside #teaSide #teaGm{grid-column:1 / -1;aspect-ratio:auto!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;min-height:30px!important;padding:3px 7px!important;border-width:2px!important;border-radius:12px!important;font-size:12px!important;white-space:nowrap!important}
+#tea.pcside #teaSide #teaConnect .tui,#tea.pcside #teaSide #teaStars .tui,#tea.pcside #teaSide #teaAcc .tui,#tea.pcside #teaSide #teaGm .tui{width:22px!important;height:22px!important;margin:0 5px 0 0!important}
+#tea.pcside #teaSide #teaStars small{display:inline!important;margin-left:4px;opacity:.75}
+#tea.pcside #teaSide #teaOp{flex-direction:column;align-items:stretch;gap:4px}
+#tea.pcside #teaSide #teaOpL,#tea.pcside #teaSide #teaFind{font:700 12px/1.2 system-ui,"Noto Sans TC",sans-serif!important;min-height:26px!important;padding:3px 6px!important;border-radius:13px!important;border-width:1px!important;justify-content:center!important;width:100%;box-sizing:border-box;white-space:nowrap;letter-spacing:0!important}
+#tea.pcside #teaSide #teaOpC{width:14px!important;height:14px!important}
+#tea.pcside #teaSide #teaRoom{display:block;box-sizing:border-box;width:100%;font-size:12px!important;padding:5px 4px!important;border-radius:13px;text-align:center;white-space:nowrap;letter-spacing:0}
+#tea.pcside #teaSide #teaRoom::after{inset:-3px 0}
+#tea.pcside #teaSide #teaTeam{gap:3px!important;width:100%}
+#tea.pcside #teaSide #teaTeam .tr{display:flex!important;flex-wrap:wrap;align-items:center;white-space:normal!important;width:auto!important;max-width:100%!important;box-sizing:border-box;gap:1px 3px!important;font-size:11px!important;line-height:1.3!important;padding:2px 4px 2px 2px!important;border-radius:9px!important;background-color:#0b1236b0!important}
+#tea.pcside #teaSide #teaTeam .tr b{white-space:nowrap}
+#tea.pcside #teaSide #teaTeam .tr s{margin-left:-2px;font-size:.88em}
+#tea.pcside #teaSide #teaTeam .tr u{font-size:9.5px!important;margin-left:0!important;padding:0 4px!important;line-height:14px!important}
+#tea.pcside #teaSide #teaTeam .tr em{margin-left:auto;font-size:10px!important;padding:0 6px!important;line-height:16px;border-radius:8px;white-space:nowrap}
+#tea.pcside #teaSide #teaHelp{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;margin-top:auto!important;white-space:normal!important;font-size:11px!important;line-height:1.45;padding:6px 7px!important;border-radius:10px!important;text-align:left;flex:none}
+#tea.pcside #teaSide #teaVer{position:static!important;align-self:flex-start;font-size:10px!important;padding:1px 7px!important;white-space:nowrap;flex:none}
+body:not(.touch) #tea:not(.side) #teaTW{top:auto!important;bottom:calc(74px*var(--tz,1))}
+body:not(.touch) #tea:not(.side) #teaHelp{bottom:auto;top:var(--hudB,calc(52px*var(--tz,1)))}
+body:not(.touch) #tea:not(.side) #teaTeam .tr{font-size:12px!important}
+body:not(.touch) #tea:not(.side) #teaTeam .tr i{width:24px!important;height:24px!important;background-size:192px 144px!important;background-position:-12px -3px!important}
+body:not(.touch) #tea:not(.side) #teaTeam .tr em{font-size:11px!important;padding:0 6px!important}
+`
  document.head.appendChild(s)}
 /* ★ T1218ar 老師 12-19「茶館的上方選單重新排版集中在上方列，並且生圖片產生圖示(比照荒島)」：
    登入/GM/稱呼併進上方列；每顆前面加圖示。正式圖 tea_ui_<k>.webp 由 Codex 生(96×96 去背，荒島 island_ui_ 同畫風)，交件前先借荒島同畫風圖示。 */
@@ -456,7 +487,7 @@ function roomControlsBar(){
  }
  function fitBar(){
   const hud=$('teaHud'),tw=$('teaTW')
-  tw.style.top=(hud.offsetTop+hud.offsetHeight+4)+'px';layT=0
+  tw.style.top=(hud.offsetTop+hud.offsetHeight+4)+'px';stage.style.setProperty('--hudB',(hud.offsetTop+hud.offsetHeight+6)+'px');layT=0
  }
  if(window.ResizeObserver)new ResizeObserver(fitBar).observe($('teaHud'))
  else window.addEventListener('resize',fitBar)
@@ -505,7 +536,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
  window.addEventListener('resize',function(){fit();setTimeout(function(){try{layLabels()}catch(e){}tutPos()},380);layT=0});document.addEventListener('visibilitychange',function(){if(!vid)return;try{if(document.hidden)vid.pause();else if(open){var p=vid.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}})}
 function modalOn(){if($('fieldBook')?.open)return true;if($('mzSetW'))return true;   /* ★ 12-19 設定視窗開著時茶館不搶按鍵(改快捷鍵時按 F、空白不會順便觸發茶館) */if(window.__mzGear?.isOpen())return true;var m=$('modal'),f=$('form'),mu=$('mpUI');return (mu&&mu.style.display==='flex')||(m&&m.style.display==='flex')||(f&&f.style.display&&f.style.display!=='none')||$('lxdex')?.style.display==='block'}
-function sideSet(){var sd=$('teaSide');if(!sd)return;var m=stage.offsetLeft||(innerWidth-stage.offsetWidth)/2,on=m>=96,z=on&&stage._sz>1?stage._sz:1;sd.style.zoom=z;sd.style.width=Math.max(0,m/z)+'px';el.classList.toggle('side',on);el.classList.toggle('side1',on&&m<120);var hd=$('teaHud'),tw=$('teaTW');if(on){if(hd.parentNode!==sd){sd.appendChild(hd);sd.appendChild(tw)}}else if(hd.parentNode!==stage){stage.insertBefore(hd,$('teaHelp'));stage.insertBefore(tw,$('teaHelp'))}layT=0}
+function sideSet(){var sd=$('teaSide');if(!sd)return;var m=stage.offsetLeft||(innerWidth-stage.offsetWidth)/2,on=m>=96,z=on&&stage._sz>1?stage._sz:1;sd.style.zoom=z;sd.style.width=Math.max(0,m/z)+'px';el.classList.toggle('side',on);el.classList.toggle('side1',on&&m<120);var hd=$('teaHud'),tw=$('teaTW');var hp=$('teaHelp'),vr=$('teaVer'),ps=on&&!document.body.classList.contains('touch');el.classList.toggle('pcside',ps);if(ps){if(hp.parentNode!==sd||hd.parentNode!==sd){sd.appendChild(hd);sd.appendChild(tw);sd.appendChild(hp);if(vr)sd.appendChild(vr)}}else{if(hp.parentNode!==stage)stage.appendChild(hp);if(vr&&vr.parentNode!==el)el.insertBefore(vr,el.firstChild);if(on){if(hd.parentNode!==sd){sd.appendChild(hd);sd.appendChild(tw)}}else if(hd.parentNode!==stage){stage.insertBefore(hd,hp);stage.insertBefore(tw,hp)}}layT=0}   /* ★ 12-20 電腦版有左側欄時，底部操作說明和版本字搬進左側欄最下面 */
 /* ★ 12-19 老師「PC 版左上方選單太小了，放大到跟那些設施名稱一樣大」：電腦大螢幕(寬≥1100、橫向)時左側選單整欄放大(設施名稱是 14px×tz，選單原本 12px ⇒ 放大 tz×1.17)，左邊留不夠寬就把茶館場景往右推、不蓋住場景 */
 function fit(){if(!el)return;var w=innerWidth,h=innerHeight,sw=Math.min(w,h*1.5),sh,ml=0;stage._sz=1;if(w>=1100&&w>h){var z=Math.round(Math.max(1,Math.min(2.4,sw/1080))*1.17*100)/100,P=Math.round(150*z);if(w-sw<2*P){sw=Math.min(sw,w-P-6);ml=2*P-(w-sw)}stage._sz=z}stage.style.marginLeft=ml>0?ml+'px':'';sh=sw/1.5;stage.style.width=sw+'px';stage.style.height=sh+'px';stage._k=sw/1536*1.5;stage.classList.toggle('sm',sw<760);var tz=Math.max(1,Math.min(2.4,sw/1080));tz=Math.round(tz*100)/100;document.documentElement.style.setProperty('--tz',tz);try{sideSet()}catch(e){}}
 /* ★ 12-14 老師：「現在坐下來很怪，要特別畫。先取消茶館中靠近椅子的坐下動作。改成可以用野外的坐下、跳躍功能。」
@@ -795,16 +826,16 @@ function layLabels(){var Wp=stage.clientWidth,Hp=stage.clientHeight,k=stage._k||
  var tmE=$('teaTW');if(tmE&&tmE.offsetWidth>0){var tr0=tmE.getBoundingClientRect(),sr0=stage.getBoundingClientRect();boxes.push([tr0.left-sr0.left-3,tr0.top-sr0.top-3,tr0.right-sr0.left+3,tr0.bottom-sr0.top+3])}
  var tq=$('teaTeam');if(tq&&tq.style.position==='absolute'&&tq.offsetWidth>0){var tr1=tq.getBoundingClientRect(),sr1=stage.getBoundingClientRect();boxes.push([tr1.left-sr1.left-3,tr1.top-sr1.top-3,tr1.right-sr1.left+3,tr1.bottom-sr1.top+3])}
  var nx=CFG.npc.x/100*Wp,ny=CFG.npc.y/100*Hp;var ns=(CFG.npc.s||1)/1.05;boxes.push([nx-30*k*ns,ny-96*k*ns,nx+30*k*ns,ny-26*k*ns]);
- var sr=stage.getBoundingClientRect();[].forEach.call($('teaHud').children,function(e){if(e.style.display==='none')return;var r=e.getBoundingClientRect();boxes.push([r.left-sr.left-3,r.top-sr.top-3,r.right-sr.left+3,r.bottom-sr.top+3])});var hp=$('teaHelp').getBoundingClientRect();boxes.push([hp.left-sr.left,hp.top-sr.top,hp.right-sr.left,hp.bottom-sr.top]);
+ var sr=stage.getBoundingClientRect();[].forEach.call($('teaHud').children,function(e){if(e.style.display==='none')return;var r=e.getBoundingClientRect();boxes.push([r.left-sr.left-3,r.top-sr.top-3,r.right-sr.left+3,r.bottom-sr.top+3])});var hp=$('teaHelp').getBoundingClientRect();boxes.push([hp.left-sr.left,hp.top-sr.top,hp.right-sr.left,hp.bottom-sr.top]);var PCL=!document.body.classList.contains('touch'),EX=PCL?Math.max(4,Wp*.035):4;if(PCL)['ctlB','emoB','teaSitB','teaJmpB','teaRollB'].forEach(function(id){var q=$(id);if(q&&q.offsetWidth){var r=q.getBoundingClientRect();boxes.push([r.left-sr.left-4,r.top-sr.top-4,r.right-sr.left+4,r.bottom-sr.top+4])}});if(PCL){var sp=point(50,90.5),spx=sp[0]/100*Wp,spy=sp[1]/100*Hp;boxes.push([spx-58*k,spy-100*k,spx+58*k,spy+36*k])}   /* ★ 12-20 電腦版：名牌離左右邊緣暗角遠一點(不被切到)、避開右側「操作」鈕和表情鈕，而且一律排在角色上面；門口(進茶館時角色站的位置)空出來給角色和角色名字，「出口」名牌改放旁邊 */
  var L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'});L.sort(function(a,b){return (b.classList.contains('on')?1:0)-(a.classList.contains('on')?1:0)});
  L.forEach(function(b){var s=spotById(b.dataset.id);if(!s)return;var w=b.offsetWidth,h=b.offsetHeight,pt=point(s.lx||s.x,s.ly||(s.y-3)),ax=pt[0]/100*Wp,ay=pt[1]/100*Hp,g=6;
   if(s.chair&&b.classList.contains('on'))ay-=32*k
   var DX=[0,-(w/2+38*k),(w/2+38*k),-(w+70*k),(w+70*k)],DY=[0,-(h+g),-98*k,h+g+4,-150*k,h+62*k,-(h+g)*2-98*k],C=[],best=null;
   DX.forEach(function(dx){DY.forEach(function(dy){C.push([dx,dy])})});C.sort(function(p,q){return (Math.abs(p[0])+Math.abs(p[1]))-(Math.abs(q[0])+Math.abs(q[1]))});
-  for(var i=0;i<C.length&&!best;i++){var cx=Math.max(w/2+4,Math.min(Wp-w/2-4,ax+C[i][0])),by=Math.max(h+4,Math.min(Hp-30,ay+C[i][1])),r=[cx-w/2-2,by-h-2,cx+w/2+2,by+2];
+  for(var i=0;i<C.length&&!best;i++){var cx=Math.max(w/2+EX,Math.min(Wp-w/2-EX,ax+C[i][0])),by=Math.max(h+4,Math.min(Hp-30,ay+C[i][1])),r=[cx-w/2-2,by-h-2,cx+w/2+2,by+2];
     if(!boxes.some(function(q){return hit(r,q)})&&!placed.some(function(q){return hit(r,q)}))best={cx:cx,by:by,r:r}}
-  if(!best){var cx0=Math.max(w/2+4,Math.min(Wp-w/2-4,ax)),by0=Math.max(h+4,Math.min(Hp-30,ay));best={cx:cx0,by:by0,r:[cx0-w/2,by0-h,cx0+w/2,by0]}}
-  placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.by+'px';var lz=Math.round(best.by/Hp*1000)-2;OCCB.forEach(function(q){if(hit(best.r,[q.b[0]/100*Wp,q.b[1]/100*Hp,q.b[2]/100*Wp,q.b[3]/100*Hp]))lz=Math.max(lz,Math.round(q.z*10)+1)});b.style.zIndex=Math.max(1,lz)})}   /* 名牌貼在會遮擋的景物上時，排在那個景物上面，不然會被景物蓋掉 */
+  if(!best){var cx0=Math.max(w/2+EX,Math.min(Wp-w/2-EX,ax)),by0=Math.max(h+4,Math.min(Hp-30,ay));best={cx:cx0,by:by0,r:[cx0-w/2,by0-h,cx0+w/2,by0]}}
+  placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.by+'px';var lz=Math.round(best.by/Hp*1000)-2;OCCB.forEach(function(q){if(hit(best.r,[q.b[0]/100*Wp,q.b[1]/100*Hp,q.b[2]/100*Wp,q.b[3]/100*Hp]))lz=Math.max(lz,Math.round(q.z*10)+1)});b.style.zIndex=Math.max(PCL?1100:1,lz)})}   /* 名牌貼在會遮擋的景物上時，排在那個景物上面，不然會被景物蓋掉 */
 /* ---------- 動態底圖(影片)：只有白天晴天、畫質沒有降、沒開省流量／減少動態時才播；沒載好或播不了就用靜態底圖；離開茶館就停掉釋放 ---------- */
 var vid=null;
 var vidBad={};   /* 這次開著頁面時播不出來的影片(day/night)：不再試，夜晚退回程式畫的動態層 */
