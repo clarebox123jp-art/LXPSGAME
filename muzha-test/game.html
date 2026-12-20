@@ -1250,7 +1250,7 @@ body:not(.touch) #qb #qbtip{order:30}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../el9.js?v=T1218au"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218cd"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
+<script src="../el9.js?v=T1218au"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218cd"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="../muzha-test/fx1220_hit.js?v=T1218cd"></script><script src="../muzha-test/fx1220_warn.js?v=T1218cd"></script><script src="../muzha-test/fx1220_sig.js?v=T1218cd"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/realms.js?v=T1218cd"></script>
@@ -3239,6 +3239,12 @@ function addTxt(x,y,s,c,big){{const q=String(s),kd=txtKind(q);if(kd==='m'&&S0?.m
  if(num){let k=0;S0.txt.forEach(o=>{if(o.num&&o.t<.35&&Math.abs(o.x-x)<46&&Math.abs(o.y0-y)<30)k++});y-=k*22;if(/^暴擊 /.test(s))s=String(s).slice(3)+'!'}
  S0.txt.push({x,y,y0:y,s,c,t:0,big,num,crit:num&&/!$/.test(s)});if(S0.txt.length>[24,18,12][MZQ])S0.txt.shift()}   /* ★ v5.760.0(暫定) 老師 12-12「一定要非常順暢，嘗試減少一些特效粒子」：同時浮字上限 40/28/18→24/18/12(實測 4 倍降速時浮字是最吃效能的一項) */
 function fx(o){S0.fx.push(Object.assign({t:0},o));if(S0.fx.length>MZQ_FX[MZQ])S0.fx.shift()}
+/* ★ T1218cd 老師 12-20「把 Codex 給的所有新版特效接進去」：Codex 1220 打擊提案(fx1220_hit.js 的 Hit1220.draw)。
+   近戰元素命中、刀光、遠程命中、蓄力扇形／全圈都改用新畫法；沒有元素或檔案沒載到時照舊。判定與時機完全不動，只換畫法。
+   畫質：MZQ 0 全效、1 省電(粒子 6)、2 或關閉特效＝只留亮芯與弧線。 */
+function hit20Opt(){const off=!!(OP_FXOFF||window._mzFxOff||MZQ>=2);return {low:off||MZQ>0,off}}
+function hit20(f,k){if(!window.Hit1220||!f.el||!window.EL9||!EL9.C[f.el])return false;try{return Hit1220.draw(ctx,{k,el:f.el,x:f.x,y:f.y,t:f.t,life:f.life||.5,a:f.a||0,r:f.r,lift:f.lift||0,fin:!!f.fin,heavy:!!(f.heavy||f.fin)},hit20Opt())!==false}catch(err){return false}}
+function hit20Add(el,x,y,big){if(!window.Hit1220||!window.EL9||!EL9.C[el])return false;fx({k:'hit20',x,y,el,heavy:!!big,life:.6});return true}
 /* 老師鐵則「圖文不可蓋字」：有視窗開著的時候，提示不再浮在上面(會蓋住視窗標題)，改成插在視窗標題下面的一條，時間到自己收掉；視窗重畫也會補回去 */
 function angelFace(line){
  const t=String(line).replace(/<[^>]+>/g,'');
@@ -3459,7 +3465,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(S0&&S0.mp)e.hitS=partySeat();if(!o.normal&
  const airLanded=airWeak&&a>0;a=Math.max(1,Math.round(a*(wrongCard?.5:1)));a=buCapA(e,a,o);if(e.twTrial&&e.state==='wind'&&!o.dot&&a>0)e.twHits++;mzMerit(0,Math.min(e.hp,a),S0.team[o.meritSource]);contribute(0,Math.min(e.hp,a));e.hp-=a;if(a>0){castTarget(e,false);if(airLanded)skyHit(e,false);if(weapon&&e.hp>0)gemProc(weapon,e);if(!o.dot&&!o.pet)kbConfirm(e)}e.hurt=.18;
  if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);hitSnd(e,o);
   if(!e.boss&&!e.napping&&!e.d.fix){const kb=(o.fin?22:o.skill?14:7)*(o.crit?1.4:1)*(e.el?.6:1)*(1+AT.kb*atV(hero(),'str'));   /* ★ 力量：擊退對手最多 +50% */const ka=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<4;i++)stepE(e,Math.cos(ka)*kb/4,Math.sin(ka)*kb/4)}
-  {if(S0.tree==='glacier'&&o.skill&&o.el==='fire')window.RealmWeather?.warm(S0);const el=o.el||elH(hero()),hy=e.y-(e.gh||0)*12-e.d.h*.5;if(o.shotEl&&window.FXE?.stamp&&!window._mzFxOff){if(a>0)shotImpact(e,o.shotEl,o.heavy)}else if(window._mzFxOff||!window.FXE||!FXE.hit(el,e.x,hy,{big:o.crit||o.fin,dir:e.x>=S0.x?1:-1,foot:e.d.h*.5}))fx({k:'spark',x:e.x,y:hy,c:o.crit?'#ffb020':'#fff',life:.22});elemOnHit(e,el,o,amt)}}
+  {if(S0.tree==='glacier'&&o.skill&&o.el==='fire')window.RealmWeather?.warm(S0);const el=o.el||elH(hero()),hy=e.y-(e.gh||0)*12-e.d.h*.5;if(o.shotEl&&window.FXE?.stamp&&!window._mzFxOff){if(a>0)shotImpact(e,o.shotEl,o.heavy)}else if(!hit20Add(el,e.x,hy,o.crit||o.fin)&&(window._mzFxOff||!window.FXE||!FXE.hit(el,e.x,hy,{big:o.crit||o.fin,dir:e.x>=S0.x?1:-1,foot:e.d.h*.5})))fx({k:'spark',x:e.x,y:hy,c:o.crit?'#ffb020':'#fff',life:.22});elemOnHit(e,el,o,amt)}}
  addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,(o.crit?'暴擊 ':'')+a,o.crit?'#ffb020':o.elAdv>0?ELC[o.advEl][1]:o.elAdv<0?'#b8c0cc':mzDetails.colors===false?'#fff':elementTint[o.el||elH(hero())]||(o.dot?'#c9f':'#fff'),o.crit||a>80||o.elAdv>0);if(a>0&&o.elAdv>0){addTxt(e.x,e.y-e.d.h-40,ELN[o.advEl]+'剋'+(ELN[o.advT]||'')+'！',ELC[o.advEl][0],1);fx({k:'elAdv',x:e.x,y:e.y-(e.gh||0)*12-e.d.h*.5,el:o.advEl,life:.45})}else if(a>0&&o.elAdv<0)addTxt(e.x,e.y-e.d.h-40,'被'+(ELN[o.advT]||'')+'剋','#9aa3b0');
  if(e.st.sleep&&!o.dot&&(e.boss&&e.napping?(e.catNap2?catNapHit(e,o):(e.napHit=(e.napHit||0)+1)>=4):Math.random()<.5)){e.st.ctrlImmune={t:R};if(e.boss){const cw=e.catNap2;endBossNap(e);toast(cw?'九尾空貓怪被吵醒，生氣了！':'九尾空貓怪被打醒了！');if(cw)catWake(e)}else delete e.st.sleep}
  if(e.boss&&!o.dot&&!e.down){e.tough=Math.max(0,e.tough-a*.12);if(e.tough<=0){e.down=3;e.state='idle';e.tg=null;toast('韌性打空！BOSS 倒地 3 秒，快打！',1600)}}
@@ -3662,6 +3668,7 @@ function shotImpact(e,el,heavy){
  fx({k:'shotImpact',x:e.x,y:e.y,lift,el,heavy,life:heavy?.51:.34})
 }
 function drawShotImpact(f){
+ if(hit20(f,'shotImpact'))return
  if(!window.FXE?.stamp||window._mzFxOff)return
  const u=f.t/f.life,v=1-u,r=(1-v*v)*34+4,n=MZQ?5:9
  ctx.save();ctx.translate(f.x,f.y-f.lift)
@@ -11168,6 +11175,10 @@ function drawTele(o,line){if(gpOn()&&(o.sh==='box'||o.sh==='all'))return drawTel
   if(FLOOR_SQ){ctx.translate(o.x,o.y);ctx.scale(1,1/GP);ctx.translate(-o.x,-o.y)}   /* 倒數字不要跟著壓扁 */
   ctx.strokeText(label,o.x,o.y-14);ctx.fillText(label,o.x,o.y-14);ctx.restore()
  }
+ if(window.Warning1220){   /* ★ T1218cd Codex 1220 預警 02_warn(fx1220_warn.js)：危險區只畫一次、雙安全圈交集不再誤填紅、大紅圈維持原底色；倒數字、判定、時間都照舊。時間到(t≥dur)當幀就撤掉預警，交給命中特效 */
+  if(o.t>=o.dur){ctx.restore();return}
+  let ok=false;try{const gp=gpOn()?GP:1;ok=Warning1220.draw(ctx,Object.assign({},o,{a:o.sh==='r'||o.sh==='f'?gpA(o.a):o.a,gp}),{MZQ,line,_mzFxOff:!!(OP_FXOFF||window._mzFxOff),still:!!MZ_RM})}catch(err){ok=false}
+  if(ok){if(o.rock&&!line&&o.sh==='c'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*p*.8,o.r*p*.5,0,0,7);ctx.fill()}ctx.restore();if(!line&&o.twj!=null&&twFxOn())try{TWFX.draw(ctx,o,MZQ,0,0)}catch(err){}return}}
  if(line){drawTeleLine(o,base,p);ctx.restore();return}   /* ★ 12-09 樹冠上那層:只畫外框＋進度線,不塗滿 */
  ctx.fillStyle=`rgba(${base},${.12+.12*p+(danger?.09:0)})`;ctx.strokeStyle=`rgba(${base},.9)`;ctx.lineWidth=danger?4+2*p:2.5;
  if(o.sh==='c'){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=`rgba(${base},.35)`;ctx.beginPath();ctx.arc(o.x,o.y,o.r*p,0,7);ctx.fill();if(o.rock){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*p*.8,o.r*p*.5,0,0,7);ctx.fill()}}
@@ -11228,7 +11239,7 @@ function drawForestSeal(f,p){
   FXE.stamp(ctx,i%2?el:'star',Math.cos(t)*d,Math.sin(t)*d*.8-(k==='mooncap'?p*26:0),w,w*(k==='mooncap'?1.6:1))
  }
 }
-function drawFx(f){if(f.k&&f.k.charCodeAt(0)===115&&f.k.startsWith('sig'))return sigDrawFx(f);if(f.k==='shotImpact')return drawShotImpact(f);if(f.k==='elReact'||f.k==='elAdv')return elDrawFx(f,Math.min(1,f.t/(f.life||.5)));if(f.k==='chargeArc'||f.k==='chargeWave')return chargeWave(f,Math.min(1,f.t/f.life));if(f.k==='mdie'){drawMDie(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
+function drawFx(f){if(f.k&&f.k.charCodeAt(0)===115&&f.k.startsWith('sig'))return sigDrawFx(f);if(f.k==='hit20'){if(f.t<f.life)hit20(f,'hit');return}if(f.k==='shotImpact')return drawShotImpact(f);if(f.k==='elReact'||f.k==='elAdv')return elDrawFx(f,Math.min(1,f.t/(f.life||.5)));if(f.k==='chargeArc'||f.k==='chargeWave'){if(f.el&&hit20(f,f.k))return;return chargeWave(f,Math.min(1,f.t/f.life))}if(f.k==='mdie'){drawMDie(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
  if(f.seal){drawForestSeal(f,p);ctx.restore();return}
  if(f.k==='spark'){const big=f.c!=='#fff';ctx.globalAlpha=1-p;
   ctx.strokeStyle=big?'#ffd54a':'#fff';ctx.lineWidth=(big?5:3)*(1-p)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,(10+p*(big?46:30)),(10+p*(big?46:30))*.7,0,0,7);ctx.stroke();
@@ -11236,7 +11247,7 @@ function drawFx(f){if(f.k&&f.k.charCodeAt(0)===115&&f.k.startsWith('sig'))return
   ctx.fillStyle=big?'#fff3a0':'#fff';star(f.x,f.y,(big?26:16)*(1-p*.6),p*2);
   ctx.fillStyle=f.c;for(let i=0;i<(big?7:5);i++){const a=i*(6.283/(big?7:5))+f.x*.37,d=10+p*(big?54:36);star(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8,(big?7:5)*(1-p),a)}
   ctx.restore();return}
- if(f.k==='slash'){slashDraw(f,p)}
+ if(f.k==='slash'){if(!(f.el&&(ctx.restore(),ctx.save(),hit20(f,'slash'))))slashDraw(f,p)}
  else if(f.k==='ring'){const R=f.r*(.4+p);ctx.strokeStyle=f.c;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*(gpOn()?GP:1),0,0,7);ctx.stroke()}
  else if(f.k==='area'){ctx.fillStyle=f.c;ctx.globalAlpha=.35*(1-p);ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*(gpOn()?GP:1),0,0,7);ctx.fill();ctx.globalAlpha=1-p;ctx.strokeStyle=f.c;ctx.lineWidth=3;ctx.stroke()}
  else if(f.k==='line'){ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.fillStyle=f.c;ctx.globalAlpha=.5*(1-p);ctx.fillRect(0,-14,f.len,28)}
@@ -11481,7 +11492,7 @@ function stBuffK(st){const r=[];if(!st)return r;for(const k in st)if(BUFC[k])r.p
 function stBuffs(st){const r=[];if(!st)return r;for(const k in st)if(BUFC[k]&&r.indexOf(BUFC[k])<0)r.push(BUFC[k]);return r.slice(0,3)}
 /* ★ 12-19 老師：「角色身上的環繞 buff 特效不要有圓圈的線條，只要有特效圖案環繞就好…要很精緻、小巧」——交 Codex 重做(請求 1219g)。
    接口 FXE.buffOrbit(ctx,o)：o={keys:增益代號陣列,x,foot(腳底 y),size(角色畫面高),front(0 背後半圈／1 前面半圈),depth(涉水深度),unsafe(翻滾受擊),time,q(畫質 MZQ),reduce(減少動態)}；回傳 false 才用舊的圈線。 */
-function buffOrbit(st,x,foot,size,front,depth,unsafe){if(OP_FXOFF||window._mzFxOff||!window.FXE||!FXE.buffOrbit)return false;try{const keys=stBuffK(st);if(!keys.length)return false;return FXE.buffOrbit(ctx,{keys,x,foot,size,front:!!front,depth:depth||0,unsafe:!!unsafe,time,q:MZQ,reduce:!!MZ_RM})!==false}catch(e){return false}}
+function buffOrbit(st,x,foot,size,front,depth,unsafe){if(OP_FXOFF||window._mzFxOff||!window.FXE||!FXE.buffOrbit)return false;try{const keys=stBuffK(st);if(!keys.length)return false;const bo={keys,x,foot,size,front:!!front,depth:depth||0,unsafe:!!unsafe,time,q:MZQ,reduce:!!MZ_RM};if(window.Sig04&&Sig04.buff)return Sig04.buff(ctx,bo)!==false;return FXE.buffOrbit(ctx,bo)!==false}   /* ★ T1218cd 增益環繞改 Codex 1220 Sig04.buff(立體圖示、無環線) */catch(e){return false}}
 function auraHalf(x,y,rx,cols,front){if(!cols.length)return;ctx.save();ctx.lineCap='round';
  cols.forEach((c,i)=>{const ry=rx*.34,yy=y+18-i*16,a0=front?0:Math.PI,a1=front?Math.PI:Math.PI*2,pul=.55+.25*Math.sin(time*4+i*1.7);
   ctx.globalAlpha=pul;ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,yy,rx,ry,0,a0,a1);ctx.stroke();
@@ -13431,7 +13442,8 @@ function sigDrawG(){if(!S0||!S0.team||folCtx())return;const h=hero();if(!h||!h.a
  if(h.k==='bball'){const t=nearest(470);if(t){const far=dist(S0.x,S0.y,t.x,t.y)>=SIG.B3;ctx.save();ctx.setLineDash([10,8]);ctx.lineWidth=3;ctx.strokeStyle=far?'rgba(255,170,70,.85)':'rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(t.x,t.y,SIG.B3,SIG.B3*.62,0,0,7);ctx.stroke();ctx.restore()}}
  if(h.k==='xiaoli'&&SIG.sniff){const a=Math.atan2(SIG.sniff.y-S0.y,SIG.sniff.x-S0.x),r=46,x=S0.x+Math.cos(a)*r,y=S0.y+Math.sin(a)*r*.7,p=.6+.4*Math.sin(time*6);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=p;ctx.fillStyle='#ffd54a';ctx.strokeStyle='#5a3a10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-11);ctx.lineTo(-3,0);ctx.lineTo(-8,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
  if(S0.sigDoom)for(const q of S0.sigDoom){const e=q.e;if(e.hp<=0)continue;const s=Math.max(0,Math.ceil(q.end-time));ctx.save();ctx.font='900 34px '+FNT;ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#1a0f2a';ctx.fillStyle='#c9a8ff';const yy=e.y-(e.d?.h||70)-46;ctx.strokeText('☠ '+s,e.x,yy);ctx.fillText('☠ '+s,e.x,yy);ctx.restore()}}
-function sigDrawFx(f){const q=Math.min(1,f.t/(f.life||.5));try{if(window.FXE&&FXE.sig&&FXE.sig(ctx,f,q)!==false)return}catch(e){}   /* ★ 12-19 Codex 精緻版接口：FXE.sig(ctx,f,q)，f.k＝sigOrb/sigFlash/sigBell/sigTree */
+function sigDrawFx(f){const q=Math.min(1,f.t/(f.life||.5));try{if(window.Sig04&&f.t<(f.life||.5)&&Sig04.sig(ctx,f,q,MZQ)!==false)return}catch(e){}   /* ★ T1218cd Codex 1220 專屬特效 04_sig(fx1220_sig.js)：光球、生命樹、再按提示、金鐘新畫法；回傳 false 才走 1219 版 */
+ try{if(window.FXE&&FXE.sig&&FXE.sig(ctx,f,q)!==false)return}catch(e){}   /* ★ 12-19 Codex 精緻版接口：FXE.sig(ctx,f,q)，f.k＝sigOrb/sigFlash/sigBell/sigTree */
  ctx.save();
  if(f.k==='sigOrb'){const x=f.x+(f.x2-f.x)*q,y=f.y+(f.y2-f.y)*q-Math.sin(Math.PI*q)*50;const g=ctx.createRadialGradient(x,y,0,x,y,16);g.addColorStop(0,'#fff');g.addColorStop(.5,f.c||'#fff6b0');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill()}
  else if(f.k==='sigFlash'){ctx.globalAlpha=1-q;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.shadowColor='#bfe8ff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(f.x-26,f.y+18);ctx.lineTo(f.x+26,f.y-18);ctx.stroke();ctx.font='900 20px '+FNT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('再按！',f.x,f.y-30)}
