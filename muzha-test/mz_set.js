@@ -54,12 +54,12 @@ CSS+=`
 #mzSetW .mzs-p{height:min(700px,100%)}
 #mzSetW .mzs-list{flex:1 1 auto}
 #mzSetW .mzs-p.mzs-wide{width:min(780px,96vw)}
-#mzSetW .mzs-nav button{white-space:nowrap;min-width:0}
+#mzSetW .mzs-nav button{white-space:nowrap;min-width:max-content}#mzSetW .mzs-nav{overflow-x:auto;scrollbar-width:none}#mzSetW .mzs-nav::-webkit-scrollbar{display:none}#mzSetW .mzs-pp button{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left}#mzSetW .mzs-pp button .mzs-wk{grid-row:1/3;width:64px;height:64px;background-repeat:no-repeat;background-size:256px 192px;animation:mzsWk .8s steps(4) infinite}@keyframes mzsWk{from{background-position-x:0}to{background-position-x:-256px}}
 #mzSetW .mzs-pz{grid-template-columns:1fr 1fr}
 html #mzSetW .mzs-pz button{text-align:left;padding:6px 12px}
 html #mzSetW .mzs-pz button.pri{border-color:#e0a530;background:#fff1c2}
-html #mzSetW .mzs-wide .mzs-nav button{font-size:.9em;padding:6px 3px;flex:1 1 0}
-html #mzSetW .mzs-wide .mzs-nav button:first-child{flex:1.35 1 0}
+html #mzSetW .mzs-wide .mzs-nav button{font-size:.86em;padding:6px 4px;flex:1 1 auto;letter-spacing:-.02em}
+html #mzSetW .mzs-wide .mzs-nav button:first-child{flex:1 1 auto}
 #mzSetW .mzs-pz button[disabled]{opacity:.45;cursor:default}
 html #mzSetW .mzs-pzh{grid-column:1/-1;margin:0;font-size:.85em;color:#6b4a20;text-align:center}
 @media(max-width:450px){#mzSetW .mzs-pz{grid-template-columns:1fr}}
@@ -107,7 +107,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  function pzDraw(pp){const H=pp?host.prep:host.pause,pz=w.querySelector(pp?'.mzs-pp':'.mzs-p0');if(!pz)return;const L=pzItems(pp),f=D.activeElement&&pz.contains(D.activeElement)?D.activeElement.dataset.pz:null;
   pz.innerHTML=(H.note?'<p class="mzs-pzh"></p>':'')+L.map((a,i)=>'<button type="button" data-pz="'+i+'"'+(pp?' data-pp="1"':'')+(a.dis?' disabled':'')+(a.pri?' class="pri"':'')+'></button>').join('');
   if(H.note){try{pz.querySelector('.mzs-pzh').textContent=H.note()}catch(e){}}
-  L.forEach((a,i)=>{const b=pz.querySelector('[data-pz="'+i+'"]');b.textContent=a.t;if(a.s){const m=D.createElement('small');m.textContent=a.s;b.appendChild(m)}});
+  L.forEach((a,i)=>{const b=pz.querySelector('[data-pz="'+i+'"]');b.textContent='';if(a.wk){const g=D.createElement('i');g.className='mzs-wk';g.style.backgroundImage='url("'+a.wk+'")';b.appendChild(g)}const tt=D.createElement('span');tt.textContent=a.t;b.appendChild(tt);if(a.s){const m=D.createElement('small');m.textContent=a.s;b.appendChild(m)}});
   if(f!=null){const b=pz.querySelector('[data-pz="'+f+'"]');if(b&&!b.disabled)b.focus({preventScroll:true})}}
  function pzRun(i,pp){const a=pzItems(pp)[i];if(!a||a.dis||typeof a.run!=='function')return;if(a.keep){try{a.run()}catch(e){console.warn(e)}pzDraw(pp);return}close();setTimeout(()=>{try{a.run()}catch(e){console.warn(e)}},0)}
  page(host.start&&pages.includes(host.start)?host.start:pages[(PP?1:0)+(PZ?1:0)]||pages[0])
