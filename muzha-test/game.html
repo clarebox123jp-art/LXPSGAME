@@ -3281,7 +3281,7 @@ function t20Draw(t,TM,b0){if(window._mzT20Off||!window.Text1220||!window.EL9||!t
  t._t20=e;t._b0=b0;const z=lite?1:1+(ty===3?.25:.09)*Math.max(0,1-t.t/.19)**2,cx=t.x,cy=t.y-b0*.35;
  if(!lite&&MZQ===0){if(T20ZT!==time){T20ZT=time;T20Z=[];for(const o of S0.txt)if(o._t20)T20Z.push({x:o.x,y:o.y-o._b0*.35,w:o._t20.bw,h:o._t20.bh})}try{Text1220.flecks(ctx,{type:ty,r:e.r,i:t.i20},Math.min(1,t.t),p,cx,cy,z,sc,T20Z)}catch(err){}}
  ctx.drawImage(e.c,cx-e.ox*z/k,cy-e.oy*z/k,e.c.width*z/k,e.c.height*z/k);return true}
-function addTxt(x,y,s,c,big){{const q=String(s),kd=txtKind(q);if(kd==='m'&&S0?.mp===1&&!/^鎖定|^選這個/.test(q))netMsg(['t',Math.round(x),Math.round(y),q.slice(0,60),String(c||'#fff').slice(0,24),big?1:0]);if(kd==='d'){if(!OP_DMG)return}else if(kd==='h'){if(!OP_HEAL)return}else{if(!OP_MSG&&!TXT_KEEP.test(q))return;
+function addTxt(x,y,s,c,big){try{if(typeof s==='string'&&KMT)s=kmTxt(s)}catch(_){}{const q=String(s),kd=txtKind(q);if(kd==='m'&&S0?.mp===1&&!/^鎖定|^選這個/.test(q))netMsg(['t',Math.round(x),Math.round(y),q.slice(0,60),String(c||'#fff').slice(0,24),big?1:0]);if(kd==='d'){if(!OP_DMG)return}else if(kd==='h'){if(!OP_HEAL)return}else{if(!OP_MSG&&!TXT_KEEP.test(q))return;
   const n=performance.now()/1000,l=TXT_LAST.get(q),gap=TXT_SPAM.test(q)?TXT_GAP2:TXT_GAP;if(l&&n-l.t<gap&&Math.abs(l.x-x)<150&&Math.abs(l.y-y)<150)return;if(TXT_LAST.size>80)TXT_LAST.clear();TXT_LAST.set(q,{t:n,x,y})}}   /* ★ v5.728.0 設定可關傷害／治療數字 */const num=/^(暴擊 )?-?\+?\d+$/.test(String(s));if(num&&!/^暴擊 /.test(s)){const m=String(s).match(/^([-+]?)(\d+)$/),o=m&&S0.txt.find(o=>o.num&&!o.crit&&o.c===c&&o.t<.22&&Math.abs(o.x-x)<46&&Math.abs(o.y0-y)<40&&String(o.s)[0]===String(s)[0]&&/^[-+]?\d+$/.test(o.s));if(o){o.s=m[1]+(+String(o.s).replace(/^[-+]/,'')+(+m[2]));o.t=Math.min(o.t,.06);return}}   /* ★ 12-11 效能：同一隻怪 0.22 秒內的一般傷害合併成一個數字 */
  if(num){let k=0;S0.txt.forEach(o=>{if(o.num&&o.t<.35&&Math.abs(o.x-x)<46&&Math.abs(o.y0-y)<30)k++});y-=k*(window.Text1220?30:22);if(/^暴擊 /.test(s))s=String(s).slice(3)+'!'}
  const k20=t20Kind(s,c,big,num);S0.txt.push({x,y,y0:y,s,c,t:0,big,num,crit:num&&/!$/.test(s),ty20:k20&&k20[0],el20:k20&&k20[1],i20:T20I++});if(S0.txt.length>[24,18,12][MZQ])S0.txt.shift()}   /* ★ v5.760.0(暫定) 老師 12-12「一定要非常順暢，嘗試減少一些特效粒子」：同時浮字上限 40/28/18→24/18/12(實測 4 倍降速時浮字是最吃效能的一項) */
@@ -3330,7 +3330,7 @@ function toastFix(){
  e.style.setProperty('--noteBottom',Math.ceil(bottom/zoom)+'px')
 }
 window.addEventListener('resize',()=>requestAnimationFrame(toastFix))
-function toast(s,ms,noNet){if(!noNet&&S0?.mp===1)netMsg(['o',String(s).slice(0,200),ms|0]);const e=$('toast');angelNote(e,s);try{toastFix()}catch(_){}clearTimeout(toast.t);ms=ms||1800;TOA={s,until:performance.now()+ms};if(toastIn()){toast.t=setTimeout(()=>{TOA=null;toastIn()},ms);return}e.style.opacity=1;toast.t=setTimeout(()=>{e.style.opacity=0;TOA=null},ms)}
+function toast(s,ms,noNet){try{s=kmTxt(s)}catch(_){}if(!noNet&&S0?.mp===1)netMsg(['o',String(s).slice(0,200),ms|0]);const e=$('toast');angelNote(e,s);try{toastFix()}catch(_){}clearTimeout(toast.t);ms=ms||1800;TOA={s,until:performance.now()+ms};if(toastIn()){toast.t=setTimeout(()=>{TOA=null;toastIn()},ms);return}e.style.opacity=1;toast.t=setTimeout(()=>{e.style.opacity=0;TOA=null},ms)}
 function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(isP)d=Math.min(d,CTRL_P_MAX);if(ent.boss)d*=.5;return d}if(ty==='invinc')return rounds*INV_R;return rounds*R}
 /* ★ 12-20 老師重新定義(魔物身上)：
    燃燒：持續 10 秒，每 1 秒扣固定傷害(施放者特技 30%)，會延燒到貼著的鄰近魔物。
@@ -3941,11 +3941,18 @@ function mzSetOther(k,v){
  if(k==='sAmb'||k==='sTele'){if(k==='sAmb'){OP_AMB=+!!v;if(!OP_AMB)ambMute()}else OP_TELE=+!!v;saveOpt();return}
  const cv=x=>Math.max(0,Math.min(1,(+x||0)/100));if(k==='lite'){v=v==='on'||v==='off'?v:'auto';MZPrefs.set('lite',v);mzLiteApply(v);return}
  if(k==='snd')sndOn=!!v;else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else if(k==='sMsg')OP_MSG=v?1:0;else if(k==='sDmg')OP_DMG=v?1:0;else if(k==='sHeal')OP_HEAL=v?1:0;else return;if(!sndOn||!OP_SFXV)ambMute();mzVolApply();saveOpt()}
-function mzSetOpen(){if(!window.MZSET||$('mzSetW'))return;const mp=!!(S0&&S0.mp),wasP=paused;releaseTouch();teamMenu(false);if(!mp)paused=true;for(const k in keys)keys[k]=0;   /* 單人：開著選單時暫停；連線：不暫停 */
+/* ★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單」：設定視窗第一個分頁放暫停選單(探險中)或茶館選單(茶館裡)，opt.start＝打開時停在哪一頁(搖桿選單鍵＝停在暫停／茶館頁) */
+function mzSetPause(){const tea=ctlTea();if(S0&&S0.team&&!tea)return {name:'⏸ 暫停',note:pauseHint,items:()=>pauseItems(1)};if(tea)return {name:'🍵 茶館',items:teaMenuItems};return null}
+function teaMenuItems(){const I=[],seen=new Set(),add=(b,t)=>{if(!b||seen.has(b)||!gpVisEl(b)||b.disabled)return;seen.add(b);const tx=(t||b.textContent||b.title||'').replace(/\s+/g,' ').trim();if(!tx)return;I.push({t:tx,run:()=>gpClick(b)})};
+ for(const r of [$('teaHud'),$('teaTW')])if(r)r.querySelectorAll('button,#teaAcc,#teaGm,#teaNmB,.tr').forEach(b=>add(b));
+ document.querySelectorAll('#teaAcc,#teaGm,#teaNmB,#teaTeam .tr').forEach(b=>add(b));
+ {const b=$('bugB');if(b)add(b,'🐞 錯誤回報')}
+ I.push(ctlPauseItem());return I}
+function mzSetOpen(opt){if(!window.MZSET||$('mzSetW'))return;const st=opt&&typeof opt.start==='string'?opt.start:'',mp=!!(S0&&S0.mp),wasP=paused;releaseTouch();teamMenu(false);if(!mp)paused=true;for(const k in keys)keys[k]=0;   /* 單人：開著選單時暫停；連線：不暫停 */
  MZSET.open({game:true,aiNames:AUTO_N,form:{note:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'打開「英雄召集」：換隊員、換隊長、看能力和裝備。':S0&&S0.team?(runFormWhy()||'打開「英雄召集」：換隊員、換隊長、看能力和裝備。換上來的英雄沿用那一格的血量比例和能量；被換下的英雄裝備放回包包。'):'',why:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'':S0&&S0.team?runFormWhy():'現在不能編組',go:()=>{if(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()){window.__mzTeaSwap&&window.__mzTeaSwap()}else runForm()}},keymap:{list:()=>KEYACT.map(a=>({id:a[0],n:a[1],def:a[2],cur:kmCur(a[0])})),label:kmLabel,set:kmSet,reset:kmReset},
  padmap:{list:()=>PAD_ACT.map(a=>({id:a[0],n:a[1],def:PAD_DEF[a[0]]||'',cur:padCur(a[0])})),label:c=>padLabel(c),set:padSet,reset:padReset,capture:padCapture,cancel:()=>{GPD.cap=null},on:()=>!!GPD.on},
   mapView:!MZ_NO3D&&S0&&(!wasP||$('modal').style.display!=='none'&&$('pR'))?()=>chooseMapView(null,()=>{if(wasP)openPause();else closeModal();mzSetOpen()}):null,
-  get:mzSetGet,set:mzSetSet,fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:MZTEST,note:()=> (mp?'🌐 連線中不暫停　':'⏸ 暫停中　')+MZPrefs.note(),test:k=>{if(k==='sfxVol')mzBeep(1)},onClose(){if(!mp)paused=wasP}})}
+  pause:mzSetPause(),start:st==='pause'?(mzSetPause()||{}).name:'',get:mzSetGet,set:mzSetSet,fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:MZTEST,note:()=> (mp?'🌐 連線中不暫停　':'⏸ 暫停中　')+MZPrefs.note(),test:k=>{if(k==='sfxVol')mzBeep(1)},onClose(){if(!mp)paused=wasP}})}
 window.__mzSet={get:mzSetGet,set:mzSetSet,open:mzSetOpen};
 function mzSetPos(){const b=$('bugB'),s=$('setB');if(!b||!s)return;const r=b.getBoundingClientRect();if(!r.width)return;const z=r.width/(b.offsetWidth||r.width)||1;s.style.right=Math.round((innerWidth-r.left)/z+6)+'px';s.style.top=Math.round(r.top/z)+'px';s.style.height=b.offsetHeight+'px'
  const sr=s.getBoundingClientRect(),root=document.documentElement.style
@@ -7441,6 +7448,36 @@ function kmBuild(){const u=kmUser(),eff=new Set(KEYACT.map(a=>u[a[0]]||a[2])),T=
  KMT=any?T:null}
 function kmKey(c){return /^Key[A-Z]$/.test(c)?c.slice(3).toLowerCase():/^Digit\d$/.test(c)?c.slice(5):c==='Space'?' ':/^Shift/.test(c)?'Shift':/^Control/.test(c)?'Control':/^Alt/.test(c)?'Alt':c}
 function kmLabel(c){if(!c)return '—';const L={Space:'空白鍵',Tab:'Tab',Enter:'Enter',Backspace:'Backspace',CapsLock:'Caps Lock',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ControlLeft:'左 Ctrl',ControlRight:'右 Ctrl',AltLeft:'左 Alt',AltRight:'右 Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`'};return L[c]||(/^Key[A-Z]$/.test(c)?c.slice(3):/^Digit\d$/.test(c)?c.slice(5):/^Numpad\d$/.test(c)?'數字鍵盤 '+c.slice(6):c)}
+/* ★ 12-20 老師「當玩家更改操控快捷鍵時，遊戲中所有相對應的快捷鍵也要同步修改」：
+   觸發本來就走 kmTr 翻譯層(新鍵→預設鍵碼)；這裡補「顯示」：右下按鈕角標(跳/翻滾/技能/爆發/坐下/防禦)、英雄寶石 T/Y、物品格 ZXC、物品包 B、互動提示 F、表情 H、
+   以及說明視窗/提示/飄字裡寫死的「按 F」「（P）」「<b>J</b>」「Z／X／C」…一律換成目前設定的鍵。接著手把時，按鈕角標改顯示手把按鍵(照設定「操控」的搖桿按鍵)。
+   設定一改(mz-pref-refresh)、接上/拔掉手把就立刻重畫。 */
+function kmShort(c){if(!c)return '';return {Space:'空白',ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',AltLeft:'Alt',AltRight:'Alt',CapsLock:'Caps',Backspace:'⌫'}[c]||kmLabel(c).replace(/^數字鍵盤 /,'Num')}
+function padShort(id){let c='';try{c=padCur(id)}catch(e){}return c?String(c).split('+').map(i=>gpShort(+i)).join('+'):''}
+function keyPad(){try{return !!(GPD.on&&GPD.has)}catch(e){return false}}
+function keyLbl(id,pad){return pad!==false&&keyPad()?(padShort(id)||'—'):kmShort(kmCur(id))}
+window.__mzKeyLbl=keyLbl;window.__mzKmLabel=id=>kmLabel(kmCur(id));
+const KM_DL={F:'act',J:'atk',G:'sit',B:'bag',M:'map',P:'team',H:'emo',V:'cmd',E:'s1',R:'s2',Q:'bu',T:'gT',Y:'gY',L:'guard',Tab:'next',Shift:'roll','空白鍵':'jump'};
+function kmTxt(s){if(!KMT||typeof s!=='string'||!s||/class="padT"/.test(s))return s;const K=id=>kmLabel(kmCur(id)),D=l=>KM_DL[l]?K(KM_DL[l]):l;
+ return s.replace(/W A S D|WASD/g,()=>[K('up'),K('left'),K('down'),K('right')].join(' '))
+  .replace(/Z／X／C/g,()=>K('i1')+'／'+K('i2')+'／'+K('i3')).replace(/(?<![A-Za-z0-9])ZXC(?![A-Za-z0-9])/g,()=>K('i1')+K('i2')+K('i3')).replace(/(?<![A-Za-z0-9])E、R(?![A-Za-z0-9])/g,()=>K('s1')+'、'+K('s2'))
+  .replace(/(按住?(?:一次)?\s?|<b>\s?|（|鍵盤\s)(F|J|G|B|M|P|H|V|E|R|Q|T|Y|L|Tab|Shift|空白鍵)(?![A-Za-z0-9])/g,(m,a,l)=>a+D(l))
+  .replace(/(?<![A-Za-z0-9])(F|J|G|B|M|P|H|V|E|R|Q|T|Y|L|Tab)(\s?鍵)/g,(m,l,b)=>D(l)+b)}
+window.__mzKmTxt=kmTxt;
+function kmHud(force){const pad=keyPad(),sig=JSON.stringify([kmUser(),pad?padUser():0,pad,pad?GPD.kind:'']);if(!force&&sig===kmHud.s)return;kmHud.s=sig;
+ const q=t=>"'"+String(t).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";let css='';const set=(sel,t)=>{css+=sel+'::after{content:'+q(t)+'!important}'};
+ for(const [b,id] of [['bRoll','roll'],['bJump','jump'],['bS1','s1'],['bS2','s2'],['bBu','bu']])set('html body #'+b,keyLbl(id));
+ if(pad){set('html body #bAtk',keyLbl('atk'));set('html body #bGuard',keyLbl('guard'))}
+ set('html body:has(#view3.spatial) #bGuard',keyLbl('guard'));set('html body:not(.touch) #bSit',keyLbl('sit'));
+ let st=document.getElementById('mzKmDyn');if(!st){st=document.createElement('style');st.id='mzKmDyn';document.head.appendChild(st)}st.textContent=css;
+ const tx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
+ tx(document.querySelector('#bGT kbd'),keyLbl('gT'));tx(document.querySelector('#bGY kbd'),keyLbl('gY'));
+ {const b=$('bagB');if(b){tx(b.querySelector('small'),keyLbl('bag'));b.title='物品包（'+keyLbl('bag')+'）'}}
+ document.querySelectorAll('#actK>b,#actP>b').forEach(e=>tx(e,keyLbl('act')));
+ {const e=document.querySelector('#emoB>small');if(e)tx(e,keyLbl('emo'))}
+ document.querySelectorAll('#qb .qs').forEach((el,i)=>{const t=keyLbl('i'+(i+1));if(el.dataset.k!==t)el.dataset.k=t});
+ try{window.__mzTea&&__mzTea.keyRefresh&&__mzTea.keyRefresh()}catch(e){}}
+addEventListener('mz-pref-refresh',()=>{try{kmHud(1)}catch(e){}});setInterval(()=>{try{kmHud()}catch(e){}},600);addEventListener('gamepadconnected',()=>setTimeout(()=>{try{kmHud(1)}catch(e){}},50));addEventListener('gamepaddisconnected',()=>setTimeout(()=>{try{kmHud(1)}catch(e){}},50));
 function kmSet(id,code){const a=KEYACT.find(x=>x[0]===id);if(!a)return '';if(KM_BAD.has(code))return '「'+code+'」保留給遊戲(暫停、重新整理)，不能設定';
  const u={...kmUser()},cur=u[id]||a[2],other=KEYACT.find(x=>x[0]!==id&&(u[x[0]]||x[2])===code);let msg='';
  if(other){if(cur===other[2])delete u[other[0]];else u[other[0]]=cur;msg='「'+other[1]+'」改成 '+kmLabel(cur)+'（兩個鍵互換）'}
@@ -7535,7 +7572,7 @@ function gpTabOn(b){return b.classList.contains('on')||b.classList.contains('act
 function gpTabBar(L){if(!L||L==='TEA'||!L.querySelectorAll)return null;const bars=[...L.querySelectorAll(GP_TABBAR)].filter(gpIsBar);return bars.find(b=>!b.classList.contains('titab'))||bars[0]||null}
 function gpTabStep(L,dir){const bar=gpTabBar(L);if(!bar)return false;const bs=gpTabBtns(bar);let c=bs.findIndex(gpTabOn);if(c<0)c=0;const i=(c+dir+bs.length)%bs.length,cls=[...bar.classList].join('.'),ix=i;bs[i].click();
  setTimeout(()=>{const nb=(cls&&L.querySelector('.'+cls))||bar,b2=nb&&gpTabBtns(nb)[ix];if(b2){document.documentElement.classList.contains('gpNav')&&b2.focus({preventScroll:true})}},30);try{sfx&&sfx('ui')}catch(e){}return true}
-function gpTabHints(){const k=GPD.kind,pad=!!GPD.on&&GPD.has,l=pad?(k==='ps'?'L1':k==='sw'?'L':'LB'):'Q',r=pad?(k==='ps'?'R1':k==='sw'?'R':'RB'):'E';
+function gpTabHints(){const k=GPD.kind,pad=!!GPD.on&&GPD.has,inSet=!!document.getElementById('mzSetW'),l=pad?(k==='ps'?'L1':k==='sw'?'L':'LB'):inSet?'Q':kmShort(kmCur('bu')),r=pad?(k==='ps'?'R1':k==='sw'?'R':'RB'):inSet?'E':kmShort(kmCur('s1'));   /* ★ 12-20 鍵盤換分頁鍵跟著自訂快捷鍵(Q／E 走 kmTr 翻譯；設定視窗裡不翻譯，固定 Q／E) */
  document.querySelectorAll(GP_TABBAR).forEach(b=>{if(!gpIsBar(b)){b.classList.remove('gpTabs');return}b.classList.add('gpTabs');if(b.dataset.gl!==l)b.dataset.gl=l;if(b.dataset.gr!==r)b.dataset.gr=r})}
 setInterval(gpTabHints,350);
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!(e.code==='KeyQ'||e.code==='KeyE'))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;const L=gpLayer();if(!L||L==='TEA')return;if(gpTabStep(L,e.code==='KeyE'?1:-1)){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -7579,6 +7616,33 @@ function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');co
  if(!best&&!L.gpNoWrap){let far=-1;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect();if(ov(q)<=4)continue;const x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,back=-(dx?x*dx:y*dy);if(back>far){far=back;best=b}}}
  if(!best)for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}
  if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
+/* ★ 12-20 老師「編組頁的按鈕也要顯示快捷鍵標籤。新增R3可以設成隊長，L3打開圖鑑整備，X可取消準備(而不是直接退回茶館)。依此類推補完整」：
+   英雄召集畫面(單人、茶館換隊員、連線房間)的手把鍵：
+   確定(PS ○／Xbox A)＝按框框那顆；返回(PS ✕／Xbox B)＝已經按「準備完成」時先取消準備，沒準備才返回；
+   □(Xbox X)＝加入／離開隊伍(連線＝派給這位；已準備時＝取消準備)；△(Xbox Y)＝預設陣容(連線＝房間設定)；
+   R3＝設成隊長；L3＝圖鑑整備；L1/R1＝換篩選分類；L2＝排序；R2＝這位英雄準備好了；選單鍵(OPTIONS／≡)＝完成編組／準備完成／選擇種子與關卡。
+   手把有接上時，每顆按鈕角落顯示對應的手把按鍵(PS／Xbox／Switch 照偵測到的手把)；沒接手把時不顯示。 */
+function gpShort(i,k){k=k||GPD.kind||'xb';if(k==='sw'&&(i==10||i==11))return i==10?'LS':'RS';if(k==='sw'&&(i==8||i==9))return i==8?'－':'＋';return padName(i,k).replace(/^十字/,'')}
+function fmCancelReady(){const go=$('fmGo');if(fmRoom&&go&&!go.disabled&&/取消準備/.test(go.textContent)){gpClick(go);return 1}
+ if(!fmRoom&&!FM_TEA&&FM_RD.size){const k=FM_RD.has(fmFocus)?fmFocus:[...FM_RD].pop();FM_RD.delete(k);fmFocus=k;fmDraw();try{toast('↩ 已取消 '+HD[k].n+' 的準備',1400)}catch(e){}return 1}return 0}
+function fmPad(B,P,BK){const e=i=>!!(B[i]&&!P[i]),cl=sel=>{const b=typeof sel==='string'?document.querySelector(sel):sel;if(b&&gpVisEl(b)&&!b.disabled){gpClick(b);return 1}return 0};
+ if(e(BK)){if(!fmCancelReady())cl('#fmB');return 1}
+ if(e(9)){cl('#fmGo')||cl('#fmRdy');return 1}
+ if(e(11)){cl('#fmL');return 1}
+ if(e(10)){cl('#dexB2');return 1}
+ if(e(2)){fmCancelReady()||cl('#fmO')||cl('#fmI')||cl('#fmFocus .fm-btns button.in');return 1}
+ if(e(3)){cl('#fmSlots')||cl('#fmRset');return 1}
+ if(e(6)){cl('#fmSort');return 1}
+ if(e(7)){cl('#fmRdy');return 1}
+ if(e(4)||e(5)){const i=HFILT.findIndex(f=>f[0]===hFilt),n=HFILT.length;hFilt=HFILT[((i<0?0:i)+(e(5)?1:-1)+n)%n][0];fmDraw();try{sfx&&sfx('ui')}catch(_){}return 1}
+ return 0}
+function fmPadHints(){const el=$('form');if(!el||el.style.display==='none'||!el.style.display)return;const on=!!(GPD.on&&GPD.has),k=GPD.kind,BK=k==='xb'?1:0,n=i=>gpShort(i,k);
+ const M=[['#fmB',n(BK)],['#fmGo',n(9)],['#fmRdy',n(7)],['#fmL',n(11)],['#dexB2',n(10)],['#fmO',n(2)],['#fmI',n(2)],['#fmFocus .fm-btns button.in',n(2)],['#fmSlots',n(3)],['#fmRset',n(3)],['#fmSort',n(6)],['.fm-bar:not(.fm-bar2)>span',n(4)+'／'+n(5)]];
+ const pos=b=>{if(!b.dataset.gpP){b.dataset.gpP=1;if(getComputedStyle(b).position==='static'){b.style.position='relative';for(const k of ['left','right','top','bottom'])b.style.setProperty(k,'auto','important')}}};   /* 角標用絕對定位：原本沒定位的按鈕才補 relative(不動本來就是 absolute/fixed 的返回鈕) */
+ for(const [q,t] of M)el.querySelectorAll(q).forEach(b=>{if(on){pos(b);if(b.dataset.gpk!==t)b.dataset.gpk=t}else if(b.dataset.gpk)delete b.dataset.gpk});
+ {const go=$('fmGo');if(on&&go&&fmRoom&&/取消準備/.test(go.textContent)&&go.dataset.gpk2!==n(BK)){pos(go);go.dataset.gpk2=n(BK)}else if((!on||!go||!/取消準備/.test(go.textContent))&&go&&go.dataset.gpk2)delete go.dataset.gpk2}}
+setInterval(()=>{try{fmPadHints()}catch(e){}},300);
+(()=>{const st=document.createElement('style');st.textContent='#form [data-gpk]::after{content:attr(data-gpk);position:absolute;right:-6px;top:-9px;z-index:6;min-width:1.6em;padding:1px 6px;border-radius:9px;background:#4a3320;color:#fff8e6;border:1.5px solid #ffd98a;font:900 12px/1.25 system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}#form .fm-bar>span[data-gpk]::after{position:static;display:inline-block;margin-left:4px;vertical-align:middle}#form [data-gpk2]::before{content:attr(data-gpk2) " 取消";position:absolute;left:-6px;top:-9px;z-index:6;padding:1px 6px;border-radius:9px;background:#5a2020;color:#ffe9e9;border:1.5px solid #ff9f9f;font:900 12px/1.25 system-ui,sans-serif;white-space:nowrap;pointer-events:none}#modal .box.pzW{height:calc(92vh / var(--uk,1));box-sizing:border-box}#modal .box.pzW .runChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}#modal .box.pzW .runChoices>button{margin:0}html.gpNav #fmAtOk:focus{outline:3px solid #fff1a5!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,214,74,.55)!important}#modal #dexB3,#modal .dexB{color:#3a2600!important;background:linear-gradient(#ffe98a,#ffc93c)!important;border:2px solid #d99a12!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:800}';document.head.appendChild(st)})();
 function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hidden)return;let pad=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.mapping==='standard'){pad=g;break}if(!pad)for(const g of navigator.getGamepads())if(g&&g.connected){pad=g;break}}catch(e){}if(!pad){GPD.has=0;return}
  GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(B.some(Boolean)||A.some(v=>Math.abs(v)>.3))window.__mzActT=Date.now();   /* ★ 12-20 搖桿也算「有在玩」(連線閒置 10 分鐘自動離隊用) */if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer(),now=performance.now();
  let ax=A[0]||0,ay=A[1]||0;const mag=Math.hypot(ax,ay);
@@ -7590,7 +7654,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   const dz=.35,cm=!!B[8];gpKey('ArrowLeft',!cm&&!!B[14]||ax<-dz);gpKey('ArrowRight',!cm&&!!B[15]||ax>dz);gpKey('ArrowUp',!cm&&!!B[12]||ay<-dz);gpKey('ArrowDown',!cm&&!!B[13]||ay>dz);   /* 按住「檢視」時十字鍵是組合鍵(表情、換角)，不走路 */
   /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8)；★ 12-20 組合鍵(檢視＋十字)也照設定 */
   const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH'});
-  if(B[9]&&!P[9]){gpUp();GPD.teaSide=1;try{sfx&&sfx('ui')}catch(e){}}   /* ★ 12-20 選單鍵＝進入茶館左側選單(⚙ 設定在第一顆，再按 A 開設定)；原本只能開設定，左側跟朋友連線／登入／改名／隊伍選不到 */
+  if(B[9]&&!P[9]){gpUp();try{sfx&&sfx('ui')}catch(e){}mzSetOpen({start:'pause'})}   /* ★ 12-20 老師「按暫停直接開設定選單」：茶館裡選單鍵直接開設定視窗，第一頁「🍵 茶館」放原本左側選單(跟朋友連線、天賦星盤、登入、改名、隊伍…)，LB/RB 換到設定各頁(含編組) */
   GPD.prev=B;return}
  for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);
  if(L){gpUp();if(B.some(Boolean)||mag>.3){AIM.on=0}
@@ -7601,6 +7665,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
    if(B[CF]&&!P[CF]){GPD.sent.Space=0;gpKey('Space',true);gpKey('Space',false)}
    if((B[3]&&!P[3])||(B[9]&&!P[9]))sk?.click();
    GPD.prev=B;return}
+  if(L.id==='form'&&fmPad(B,P,BK)){GPD.un=1;GPD.prev=B;return}   /* ★ 12-20 英雄召集(編組)畫面的手把快捷鍵 */
   if(B.some(Boolean)||Math.abs(ax)>.6||Math.abs(ay)>.6)GPD.un=1;
   {const a=document.activeElement;if(a&&a!==document.body&&L.contains(a)&&gpVis(a)){GPD.lf=gpKeyOf(a)||GPD.lf;if(!GPD.un&&now-GPD.layT<1500&&now-(GPD.fT||0)>150){GPD.fT=now;const d=gpDef(L);if(d&&d!==a)d.focus({preventScroll:true})}}   /* 視窗剛出現、內容還在長出來時，框框跟著換到主要按鈕(還沒動過搖桿才換) */
   else if(document.documentElement.classList.contains('gpNav')&&now-(GPD.fT||0)>150){GPD.fT=now;gpFocusDef(L)}}   /* ★ 12-20 視窗換內容後框框不見 ⇒ 自動放回 */
@@ -7612,13 +7677,14 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(B[CF]&&!P[CF]){const a=document.activeElement;if(a&&a!==document.body&&L.contains(a)&&gpVis(a)){gpClick(a);if(L===GP_TS)GPD.teaSide=0}else{document.documentElement.classList.add('gpNav');gpFocusDef(L)}}   /* ★ 12-20 沒有框框時按 A 只把框框叫出來，不會盲按第一顆 */
   const QZ=L.id==='kbq'||!!L.querySelector?.('.pz,.opts,#kbq,#pzc,#pzb');   /* ★ 12-19 老師「Xbox 按 B 時不能直接選錯誤或跳過」：題目(知識戰、石碑、連連看…)開著時返回鍵不作用，避免一按就放棄＝答錯 */
   if(L===GP_TS){if((B[BK]&&!P[BK])||(B[9]&&!P[9])||(B[16]&&!P[16])){GPD.teaSide=0;const a=document.activeElement;if(a&&L.contains(a))a.blur()}}
+  else if(B[9]&&!P[9]&&window.__mzTea?.isOpen?.()&&(L.id==='teaTalk'||L.id==='teaMask')&&window.MZSET&&!$('mzSetW')){gpUp();mzSetOpen({start:'pause'})}   /* ★ 12-20 茶館人物對話開著時按選單鍵也直接開設定(原本會被當成 Esc 跑出空的暫停視窗) */
   else{if((B[BK]&&!P[BK]&&!QZ)||(B[9]&&!P[9]))gpBack(L);
    if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}
   if((B[4]&&!P[4])||(B[5]&&!P[5]))gpTabStep(L,B[5]?1:-1);   /* L1/R1 切換說明分頁 */
  }else{
   {const rx=A[2]||0,ry=A[3]||0,m=Math.hypot(rx,ry),on=m>.6;if(on&&!GPD.rsOn)gpLockDir(rx/m,ry/m);GPD.rsOn=on}   /* 右類比左右＝切換鎖定(知識戰選答案) */
   if(padEdge('atk',B,P)&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
-  if((B[9]&&!P[9])||(B[16]&&!P[16])){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}   /* ★ 12-20 探險中按選單／Home 鍵＝Esc 暫停(原本選單鍵保留給暫停卻沒人處理) */
+  if((B[9]&&!P[9])||(B[16]&&!P[16])){if(S0&&S0.team&&!S0.dead&&!S0.won&&!S0.resting&&window.MZSET&&!$('mzSetW')){gpUp();mzSetOpen({start:'pause'})}else{GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}   /* ★ 12-20 探險中按選單／Home 鍵＝暫停；★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單，不要再去多按一下右上齒輪」⇒ 直接開設定視窗、停在「⏸ 暫停」分頁(LB/RB 換到各設定分頁) */
   padRun(B,P);
   if(B.some(Boolean))AIM.on=0;
   if(mag>.22&&joyId===null){const k=Math.min(1,(mag-.22)/.7)/mag;joy.x=ax*k;joy.y=ay*k;joy.on=1;joy.run=mag>(joy.run?.9:.985);GPD.mv=1}   /* ★ 12-19 老師「推到底才開始奔跑」：走路速度在 0.92 前就到滿，奔跑要推到 0.985 以上(放到 0.9 以下停跑) */else if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
@@ -7820,7 +7886,7 @@ function useQ(i){if(S0?.mp===2&&QB[i]&&!paused)return window.__mzMP.field('use',
 function throwQ(i,cx,cy){if(S0?.mp===2&&QB[i]&&!paused)return window.__mzMP.field('drop',i,0);const k=QB[i];if(!k)return;const wx=cam.x+cx/SC,wy=cam.y+cy/SC;let a=Math.atan2(wy-S0.y,wx-S0.x);if(!isFinite(a))a=S0.face>0?0:Math.PI;
  const d=Math.min(220,Math.max(90,dist(wx,wy,S0.x,S0.y)));dropGI(k,S0.x+Math.cos(a)*20,S0.y+Math.sin(a)*20,Math.cos(a)*d*2.4,Math.sin(a)*d*2.4);QB[i]=null;addTxt(S0.x,S0.y-80,'丟掉 '+QI[k].n,'#ccc');qbRender()}
 {const wv=document.getElementById('wqV');if(wv)wv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wqCmd()})}
-function qbRender(){document.querySelectorAll('#qb .qs').forEach((el,i)=>{const k=QB[i];el.dataset.k=['Z','X','C'][i];el.className='qs'+(k?' f':'');el.innerHTML=k?icI(QI[k].im,'qbi')+'<small>'+QI[k].n+'</small>':'';el.title=k?QI[k].n+'：'+QI[k].d:'空格'})}
+function qbRender(){document.querySelectorAll('#qb .qs').forEach((el,i)=>{const k=QB[i];el.dataset.k=keyLbl('i'+(i+1));el.className='qs'+(k?' f':'');el.innerHTML=k?icI(QI[k].im,'qbi')+'<small>'+QI[k].n+'</small>':'';el.title=k?QI[k].n+'：'+QI[k].d:'空格'})}
 {let dg=null;document.querySelectorAll('#qb .qs').forEach((el,i)=>{el.addEventListener('pointerdown',e=>{if(!QB[i])return;e.preventDefault();el.setPointerCapture(e.pointerId);const d0=dg={i,x0:e.clientX,y0:e.clientY,mv:0,tip:0};setTimeout(()=>{if(dg===d0&&!d0.mv&&QB[i]){d0.tip=1;itipSlot(i)}},450)});   /* ★ v5.769.0 長按 0.45 秒＝看說明(不會用掉) */
  el.addEventListener('pointermove',e=>{if(!dg||dg.i!==i)return;if(Math.hypot(e.clientX-dg.x0,e.clientY-dg.y0)>12){dg.mv=1;const q=$('qdrag');q.style.display='block';q.innerHTML=icI(QI[QB[i]].im,'qbi');q.style.left=e.clientX+'px';q.style.top=e.clientY+'px';if(dg.tip){dg.tip=0;itipHide('qs')}}});
  el.addEventListener('pointerup',e=>{if(!dg||dg.i!==i)return;$('qdrag').style.display='none';const r=$('qb').getBoundingClientRect();const out=e.clientX<r.left-4||e.clientX>r.right+4||e.clientY<r.top-30||e.clientY>r.bottom+4;
@@ -8631,7 +8697,7 @@ let BAGT='c';
 function openItems(){if(paused||!S0)return;mkey('KeyB');if(S0.mp){mpReq('L~1',ok=>{if(ok){window.__mzMP._bagOpen=1;bagDraw(BAGT)}});return}bagDraw(BAGT)}
 function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="bagR"><span class="bi">'+ic+'</span><div><b>'+n+'</b><small>'+d+'</small></div></div>';let body='';
  if(BAGT==='c'){const list=[];if(I.small)list.push(['small',icI('hp','big2')+' 小補血藥水 ×'+I.small]);if(I.big)list.push(['big',icI('big','big2')+' 大補血藥水 ×'+I.big]);if(I.energy)list.push(['energy',icI('en','big2')+' 能量藥水 ×'+I.energy]);if(I.stamina)list.push(['stamina',icI('staj','big2')+' 活力果汁 ×'+I.stamina+'（耐力回滿、10 秒不耗耐力）']);if(I.trap)list.push(['trap',icI('trap','big2')+' 捕捉陷阱 ×'+I.trap+'（放在腳下；踩到的魔物或會逃跑的任務 NPC 被固定 3 秒（地上最多 3 個、放 90 秒））']);if(I.shp)list.push(['shp',icI('shp','big2')+' 護盾藥水 ×'+I.shp+'（10 秒內獲得血量 50% 的護盾；護盾還在時，詠唱不會被打斷）']);I.scroll.forEach((s,i)=>list.push(['sc'+i,icI('sc_'+s,'big2')+' 法寶卷軸：'+SCN[s]]));if(I.feather&&S0.team.some(t=>!t.alive&&!t.port))list.push(['feather',icI('feather','big2')+' 奇蹟復活羽毛 ×'+I.feather+'（立即救回一名隊友並補滿血）']);
-  QB.forEach((k,i)=>{if(k)list.push(['q'+i,icI(QI[k].im,'big2')+' '+QI[k].n+'（'+QI[k].d+'）　'+'ZXC'[i]+' 鍵'])});
+  QB.forEach((k,i)=>{if(k)list.push(['q'+i,icI(QI[k].im,'big2')+' '+QI[k].n+'（'+QI[k].d+'）　'+kmLabel(kmCur('i'+(i+1)))+' 鍵'])});
   body=giftNote()+(list.length||I.rev?'<p class="bagN">'+(list.length?'點一下就使用':'')+'</p><div class="ch">'+list.map(x=>`<button data-k="${x[0]}">${WH_IT.some(z=>z[0]===x[0])?favTag(x[0]):''}${x[1]}</button>`).join('')+'</div>':'<p>還沒有消耗品喔！開寶箱、逛小攤、打怪就能拿到。</p>')+(I.rev?`<p class="bagN">${icI('rev','big2')} 全隊復活 ×${I.rev}（全滅時小天使考驗沒過會自動使用，不用自己按）</p>`:'')+(I.feather?`<p class="bagN">${icI('feather','big2')} 奇蹟復活羽毛 ×${I.feather}（隊友倒下時可在這裡立即使用；全隊最後一人倒下時會自動使用）</p>`:'')}
  else if(BAGT==='mat'){
   const mats=matList(I.mats),harvest=realmFoodList(I.realmFood).map(([k,n])=>REALM_FOOD_NAMES[k]+' ×'+n).join('、')
@@ -8665,7 +8731,7 @@ function bagDraw(tab){BAGT=tab||'c';const I=S0.inv,row=(ic,n,d)=>'<div class="ba
    每個用快捷鍵開的視窗(B 背包、M 地圖、P 隊伍資料、Esc 暫停選單)開的時候記下自己的鍵(MKEY_P)，視窗開著時再按同一個鍵就關掉；Esc 一律可以關最上層視窗。
    用按鈕點開的也一樣(例如點背包鈕開、按 B 關)。正在打字(輸入框)時不觸發。 */
 let MKEY=null,MKEY_P=null;function mkey(c){MKEY_P={c,t:performance.now()}}
-function showModal(html,canClose){try{if(window.EL9)html=EL9.text(html)}catch(e){}   /* ★ 12-19 文字裡的「X屬性」前面自動加元素符號 */
+function showModal(html,canClose){try{if(window.EL9)html=EL9.text(html)}catch(e){}try{html=kmTxt(html)}catch(e){}   /* ★ 12-19 文字裡的「X屬性」前面自動加元素符號 */
 const restore=$('modal').style.display==='flex'?mzScroll($('mbox')):null;if($('modal').style.display!=='flex'||MKEY_P){MKEY=MKEY_P&&performance.now()-MKEY_P.t<2500?MKEY_P.c:null}MKEY_P=null;$('mbox').style.background='';$('mbox').className='box';$('mbox').style.opacity='';$('modal').classList.remove('bmM');$('mbox').innerHTML=html;$('modal').style.display='flex';if(restore)restore();try{toastIn()}catch(e){}paused=true;modalCanClose=canClose;for(const k in keys)keys[k]=0;atkHold=0}
 function closeModal(){panelFrame=null;if(window.__mzMP&&window.__mzMP._bagOpen){window.__mzMP._bagOpen=0;try{window.__mzMP.req&&window.__mzMP.req('L~0',()=>{})}catch(e){}}$('modal').style.display='none';paused=false;last=performance.now();TINFO=0;MKEY=null}
 /* ===== ★ 12-08 老師：每局隨機任務（3 個）＋每日委託（每天 1 個，跨局累計，正式獎勵一天一次走雲端記號） ===== */
@@ -9108,7 +9174,7 @@ function shopSell(back,msg){back=back||closeModal;const I=S0.inv,owl=!!S0.shopOw
  const B=(k,p,c)=>'<button class="mb gsl" data-k="'+esc(k)+'" data-p="'+p+'"'+(c?' data-c="1"':'')+'>賣 '+icI('leaf')+p+'</button>',LK=t=>'<em class="slk">🔒 '+t+'</em>';
  [['small','hp','小補血藥水'],['big','big','大補血藥水'],['energy','en','能量藥水'],['stamina','staj','活力果汁']].forEach(([k,im,n])=>{if(I[k]>0)rows.push(R(icI(im,'big2'),n+' ×'+I[k],'買 '+SELL_BUY[k]+' → 賣一個 '+sellP(k),B(k,sellP(k))))});
  if(I.hint>0)rows.push(R('💡','答題提示卡 ×'+I.hint,'買 '+SELL_BUY.hint+' → 賣一張 '+sellP('hint'),B('hint',sellP('hint'))));
- QB.forEach((k,i)=>{if(k&&QI[k])rows.push(R(icI(QI[k].im,'big2'),esc(QI[k].n)+'（'+'ZXC'[i]+' 鍵那一格）',esc(QI[k].d),B('q'+i,sellP('q_'+k))))});
+ QB.forEach((k,i)=>{if(k&&QI[k])rows.push(R(icI(QI[k].im,'big2'),esc(QI[k].n)+'（'+kmLabel(kmCur('i'+(i+1)))+' 鍵那一格）',esc(QI[k].d),B('q'+i,sellP('q_'+k))))});
  (I.scroll||[]).forEach((s,i)=>rows.push(R(icI('scroll','big2'),'法寶卷軸',esc(SCN[s]||''),B('sc'+i,sellP('scroll'),1))));
  if(I.feather>0)rows.push(R(icI('feather','big2'),'奇蹟復活羽毛 ×'+I.feather,'很珍貴，賣之前想清楚',B('feather',sellP('feather'),1)));
  const gears=myBag().map(g=>'<div class="bagR" style="border-color:'+g.color+'">'+gearIco(g,34)+'<div><b>'+esc((g.rn?g.rn+'・':'')+g.slotN+'・'+g.n+((g.en|0)>0?' +'+(g.en|0):''))+'</b><small>'+gearTxtM(g).map(esc).join('、')+'</small></div>'+(g.fav?'<button class="mb" disabled title="💗上鎖中，到倉庫點愛心解鎖">🔒上鎖</button>':B('g:'+g.gid,gearSellP(g),g.r==='legend'||g.r==='mythic'))+'</div>');
@@ -9189,37 +9255,27 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
  if(atOpen(t.k)&&!inFm&&document.documentElement.classList.contains('gpNav')){const f=$('mbox').querySelector('.fm-at .ap:not([disabled])')||$('fmAtOk');if(f)setTimeout(()=>{try{f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}catch(e){}},80)}
  $('mbox').querySelectorAll('.tie').forEach(b=>b.onclick=()=>gearEquip(b.dataset.g,+b.dataset.i));$('mbox').querySelectorAll('.tiu').forEach(b=>b.onclick=()=>gearOff(+b.dataset.i,b.dataset.g));$('mbox').querySelectorAll('.eqs').forEach(b=>b.onclick=()=>{TI_SL=TI_SL===b.dataset.s?null:b.dataset.s;teamInfo(i)});$('mbox').querySelectorAll('.tisw').forEach(b=>b.onclick=()=>gearSwap(i,+b.dataset.j,TI_SL))}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&modalCanClose&&S0&&!S0.won&&!S0.dead)closeModal()});
-function openPause(){
- const mp=!!S0?.mp,run=S0&&!S0.tut&&!S0.won
- const hint=mp?'<p class="cheer pzClk">🌐 連線中，遊戲不會暫停</p>':run?'<p class="cheer pzClk">⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）</p>':''
+/* ★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單」：暫停選單的選項抽成一份清單(pauseItems)，鍵盤 Esc 的暫停視窗和設定視窗的「⏸ 暫停」分頁共用 */
+function pauseItems(inSet){
+ const mp=!!S0?.mp,run=S0&&!S0.tut&&!S0.won,I=[]
  const canRest=mp?!S0.bt&&!S0.boss&&!S0.timeUp&&hero().alive:mzCanSave()&&!S0.timeUp
- const choices=['<button id="pR">▶ 繼續</button>']
- if(run&&window.__mzTea&&(mp||WH_ON))choices.push('<button id="pRest"'+(canRest?'':' disabled')+'>🍵 先回茶館休息一趟<small>'+(canRest?(mp?'隊友會繼續探索，可再回來':'存檔，可以隨時回來繼續'):'現在無法回茶館')+'</small></button>')
- if(run&&!mp){
-  choices.push('<button id="pSv"'+(canRest?'':' disabled')+'>💾 先暫時存檔，離開遊戲<small>'+(canRest?'下次可以回到這裡繼續':'現在無法存檔')+'</small></button>')
-  choices.push('<button id="pEnd">🏁 結束探索，結算獎勵回茶館<small>幻境消失，無法再回來</small></button>')
- }
- if(S0&&!S0.dead&&!S0.won)choices.push('<button id="pUs">🆘 脫困<small>卡住了：回到附近的空地</small></button>')   /* ★ 12-20 搖桿修正：左下 🆘、右上 ⚙、資源列「當前祝福」、任務卡搖桿點不到 ⇒ 暫停選單也放一份 */
- if(S0&&!S0.won&&$('invBl'))choices.push('<button id="pBl">🌟 當前祝福</button>')
- if(S0&&!S0.won&&$('taskC'))choices.push('<button id="pTk">📋 看任務清單</button>')
- if(window.MZSET)choices.push('<button id="pSet">⚙ 設定</button>')
- choices.push('<button id="pH">📖 冒險小教室／操作說明</button>')
- if(mp||S0?.tut)choices.push('<button id="pN">'+(mp?'離開這場連線（角色交給電腦）':WH_ON&&window.__mzTea?'離開教學，回到茶館':'離開教學，回到標題')+'</button>')
- showModal('<h2 class="tiH2">'+(mp?'選單':'暫停')+(S0&&S0.team&&!S0.dead&&!S0.won?ptabHtml(-1):'')+'</h2>'+hint+'<div class="ch optr runChoices">'+choices.join('')+'</div>',true)
- $('pR').onclick=closeModal;try{ptabBind()}catch(e){}
- if($('pRest'))$('pRest').onclick=()=>{
+ I.push({id:'pR',t:'▶ 繼續',pri:1,run:()=>closeModal()})
+ if(run&&window.__mzTea&&(mp||WH_ON))I.push({id:'pRest',t:'🍵 先回茶館休息一趟',s:canRest?(mp?'隊友會繼續探索，可再回來':'存檔，可以隨時回來繼續'):'現在無法回茶館',dis:!canRest,run:()=>{
   if(S0.mp){if(window.__mzMP.takeRest()){closeModal();paused=true}return}
   if(!mzCanSave()||S0.timeUp)return
-  closeModal();mzSaveTea(true)
+  closeModal();mzSaveTea(true)}})
+ if(run&&!mp){
+  I.push({id:'pSv',t:'💾 先暫時存檔，離開遊戲',s:canRest?'下次可以回到這裡繼續':'現在無法存檔',dis:!canRest,run:()=>{closeModal();mzSaveExit()}})
+  I.push({id:'pEnd',t:'🏁 結束探索，結算獎勵回茶館',s:'幻境消失，無法再回來',run:()=>{closeModal();mzEndConfirm(0)}})
  }
- if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()}
- if($('pEnd'))$('pEnd').onclick=()=>{closeModal();mzEndConfirm(0)}
- $('pH').onclick=()=>guide(openPause,0)
- if($('pUs'))$('pUs').onclick=()=>{closeModal();unstuck()}
- if($('pBl'))$('pBl').onclick=()=>blShow()
- if($('pTk'))$('pTk').onclick=()=>{closeModal();TASK_OPEN=1;taskRender();clearTimeout(taskRender.t);taskRender.t=setTimeout(()=>{TASK_OPEN=0;taskRender()},10000)}
- if($('pSet'))$('pSet').onclick=()=>mzSetOpen()
- if($('pN'))$('pN').onclick=()=>{
+ if(inSet&&S0&&S0.team&&!S0.dead&&!S0.won)I.push({id:'pTi',t:'👥 隊伍詳情',s:'裝備、成長素質、四位英雄',run:()=>{closeModal();TINFO=0;teamInfo(S0.ai)}})
+ if(S0&&!S0.dead&&!S0.won)I.push({id:'pUs',t:'🆘 脫困',s:'卡住了：回到附近的空地',run:()=>{closeModal();unstuck()}})   /* ★ 12-20 搖桿修正：左下 🆘、右上 ⚙、資源列「當前祝福」、任務卡搖桿點不到 ⇒ 暫停選單也放一份 */
+ if(S0&&!S0.won&&$('invBl'))I.push({id:'pBl',t:'🌟 當前祝福',run:()=>blShow()})
+ if(S0&&!S0.won&&$('taskC'))I.push({id:'pTk',t:'📋 看任務清單',run:()=>{closeModal();TASK_OPEN=1;taskRender();clearTimeout(taskRender.t);taskRender.t=setTimeout(()=>{TASK_OPEN=0;taskRender()},10000)}})
+ I.push(ctlPauseItem())   /* ★ 12-20 老師「操作指引視窗的開關放到暫停選單中」 */
+ if(window.MZSET&&!inSet)I.push({id:'pSet',t:'⚙ 設定',run:()=>mzSetOpen()})
+ I.push({id:'pH',t:'📖 冒險小教室／操作說明',run:()=>guide(openPause,0)})
+ if(mp||S0?.tut)I.push({id:'pN',t:mp?'離開這場連線（角色交給電腦）':WH_ON&&window.__mzTea?'離開教學，回到茶館':'離開教學，回到標題',run:()=>{
   if(mp){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}location.reload();return}
   /* ★ T1218al 12-19 阻斷修正：離開教學不再回 title()(未完成教學會被 title 強制導回 tutIntro 小天使)。
      先復原教學暫用隊伍，不發獎勵、不標完成；複習(茶館)回標題，新手教學回實際入口(主遊戲→BR.close／公開試玩→首頁 __mzSolo) */
@@ -9229,17 +9285,27 @@ function openPause(){
   if(rev||tutDone()){title();return}
   if(BR&&typeof BR.close==='function'){try{BR.close();return}catch(e){}}
   try{if(parent!==window&&typeof parent.__mzSolo==='function'){parent.__mzSolo();return}}catch(e){}
-  location.replace('../muzha-test/index.html')
- }
+  location.replace('../muzha-test/index.html')}})
+ return I}
+function pauseHint(){const mp=!!S0?.mp,run=S0&&!S0.tut&&!S0.won;return mp?'🌐 連線中，遊戲不會暫停':run?'⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）':''}
+function openPause(){
+ const mp=!!S0?.mp,h=pauseHint(),I=pauseItems(0)
+ const hint=h?'<p class="cheer pzClk">'+h+'</p>':''
+ const tabs=S0&&S0.team&&!S0.dead&&!S0.won
+ showModal('<h2 class="tiH2">'+(mp?'選單':'暫停')+(tabs?ptabHtml(-1):'')+'</h2>'+hint+'<div class="ch optr runChoices">'+I.map(a=>'<button id="'+a.id+'"'+(a.dis?' disabled':'')+'>'+a.t+(a.s?'<small>'+a.s+'</small>':'')+'</button>').join('')+'</div>',true)
+ if(tabs)$('mbox').classList.add('wide','pzW');   /* ★ 12-20 老師「暫停分頁的視窗高度固定不要變動」：有分頁列(⏸＋四位英雄)時，暫停頁跟隊伍詳情一樣寬、一樣高，換分頁不跳 */
+ try{ptabBind()}catch(e){}
+ I.forEach(a=>{const b=$(a.id);if(b)b.onclick=()=>{if(a.keep){a.run();openPause();return}a.run()}})
 }
 /* ===== ★ 12-07 第一次進迷宮的操作教學(之後可在「說明」裡再打開) ===== */
 const TUT={pc:[['WASD','移動（連點兩下＝跑）'],['空白鍵','跳（空中也能普攻）'],['Shift','翻滾（翻滾中不會受傷）'],['滑鼠左鍵','普攻；按住 2 秒放開＝重攻擊'],['L','防禦（也可按住右鍵）'],['滑鼠右鍵拖曳','3D 旋轉與調整俯仰'],
   ['E　R','技能（花幾點能量、放完冷卻幾秒）；魔法技能按住詠唱加強（小 1.5／中 3／大 4.5 秒）'],['Q','極限爆發（冷卻好＋能量滿 10 顆才能放；放完能量歸零、冷卻 2 分鐘）；終極法術一定要唸完 4.5 秒，按一下就開始唸'],['F','互動：開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['1～4','換隊友'],['G','坐下（每 3 秒回血、回能量）'],['B　M　Esc','道具、地圖、暫停'],['滾輪','視野拉近拉遠']],
  tp:[['左下搖桿','移動（推到最外圈＝跑，往回收＝走）'],['跳','跳（空中也能普攻）'],['翻滾','翻滾（翻滾中不會受傷）'],['攻擊','普攻；按住 2 秒放開＝重攻擊'],['防禦','防禦（剛按下＝完美防禦）'],
   ['技能鍵','點一下放招（花幾點能量、放完冷卻幾秒）；魔法技能按住詠唱加強（小 1.5／中 3／大 4.5 秒）；按住看說明'],['爆發','極限爆發（冷卻好＋能量滿 10 顆才能放；放完能量歸零、冷卻 2 分鐘）；終極法術按一下開始唸，唸完 4.5 秒自動發動'],['互動','開寶箱、石碑、派隊友踩地板機關、傳送、商店'],['左上頭像','換隊友'],['坐下','每 3 秒回血、回能量'],['右上小地圖','點一下看大地圖'],['兩指捏合','視野拉近拉遠']]};
+function tutKb(t){const K=id=>kmLabel(kmCur(id)),M={'WASD':()=>K('up')+K('left')+K('down')+K('right'),'空白鍵':()=>K('jump'),'Shift':()=>K('roll'),'L':()=>K('guard'),'E　R':()=>K('s1')+'　'+K('s2'),'Q':()=>K('bu'),'F':()=>K('act'),'G':()=>K('sit'),'B　M　Esc':()=>K('bag')+'　'+K('map')+'　Esc'};try{return M[t]?M[t]():t}catch(e){return t}}
 function tutorial(after){let tab=(document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches)?'tp':'pc';
  const draw=()=>{showModal('<h2>操作教學</h2><div class="tutt"><button class="mb'+(tab==='pc'?' pri':'')+'" data-t="pc">⌨️ 鍵盤＋滑鼠</button><button class="mb'+(tab==='tp'?' pri':'')+'" data-t="tp">📱 平板／手機</button></div>'
-  +'<div class="tutg">'+TUT[tab].map(r=>'<div><kbd>'+r[0]+'</kbd><span>'+r[1]+'</span></div>').join('')+'</div>'
+  +'<div class="tutg">'+TUT[tab].map(r=>'<div><kbd>'+(tab==='pc'?tutKb(r[0]):r[0])+'</kbd><span>'+r[1]+'</span></div>').join('')+'</div>'
   +'<p style="font-size:14px">🎯 目標：找到<b>知識石碑</b>答對題目拿<b>竹葉鑰匙</b>，打開<b>BOSS 門</b>打倒九尾空貓怪。地上出現紅圈＝快離開！</p><div class="row"><button class="mb pri" id="mOk">我知道了，出發！</button></div>',false);
   $('mbox').querySelectorAll('.tutt button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
   $('mOk').onclick=()=>{try{localStorage.setItem('mzrg_tut','1')}catch(e){}closeModal();if(after)after()}};draw()}
@@ -9289,8 +9355,12 @@ const HELP_ROWS=[
  ['卡住了','左下 🆘「脫困」','左下 🆘「脫困」','馬上回到空地'],
 ];
 function helpDev(){try{if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&!matchMedia('(pointer:fine)').matches)return 'tc'}catch(e){}return 'pc'}
-function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。下面是預設按鍵，可以到右上角 ⚙ 設定 →「操控」改成自己習慣的按鍵'+(window.MZPrefs&&Object.keys(MZPrefs.get('keymap')||{}).length?'（你已經改過部分按鍵）':'')+'。'}</p><table class="rw hlpRw">
-${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:r[1]}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
+/* ★ 12-20 操作說明的鍵盤欄照目前設定(改過快捷鍵就顯示新的鍵) */
+function helpKb(r){const K=id=>kmLabel(kmCur(id)),M={'移動':()=>K('up')+K('left')+K('down')+K('right')+'／方向鍵','跳':()=>K('jump'),'翻滾':()=>K('roll')+(kmCur('roll')==='ShiftLeft'?' 或 K':''),'普攻':()=>'滑鼠左鍵／'+K('atk'),
+ '防禦':()=>K('guard')+'，或按住滑鼠右鍵（3D 時右鍵拖曳轉視角）','技能':()=>K('s1')+'、'+K('s2'),'極限爆發':()=>K('bu'),'英雄寶石':()=>K('gT')+'、'+K('gY'),'表情':()=>K('emo'),'換隊友':()=>'1～4 或 '+K('next')+'；也可點左上的隊友',
+ '四人詳情':()=>K('team'),'互動':()=>K('act'),'坐下':()=>K('sit'),'道具 1／2／3':()=>K('i1')+'、'+K('i2')+'、'+K('i3'),'物品包':()=>K('bag'),'大地圖':()=>K('map')};try{return M[r[0]]?M[r[0]]():r[1]}catch(e){return r[1]}}
+function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。下面是目前設定的按鍵，可以到右上角 ⚙ 設定 →「操控」改成自己習慣的按鍵'+(window.MZPrefs&&Object.keys(MZPrefs.get('keymap')||{}).length?'（你已經改過部分按鍵）':'')+'。'}</p><table class="rw hlpRw">
+${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:helpKb(r)}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
 <tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
 <tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每次全滅都會來)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
 <p>目標：找到<b>知識石碑</b>答對題目拿<b>竹葉鑰匙</b>，打開<b>BOSS 門</b>打倒九尾空貓怪。地上變紅的地方快離開！</p><div class="row"><button class="mb" id="mTut">🎮 操作教學</button><button class="mb pri" id="mOk">好</button></div>`,true);$('mTut').onclick=()=>tutorial(()=>help(back));$('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
@@ -9326,11 +9396,16 @@ function ctlRows(){
  if(helpDev()==='tc')return ['📱 畫面按鈕',HELP_ROWS.filter(r=>!/詠唱瞄準|拉近拉遠/.test(r[0])).map(r=>[r[0],esc(r[2])])]
  const K=id=>esc(kmLabel(kmCur(id)));
  return ['⌨️ 鍵盤（可在設定「操控」改）',[['移動',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['跑','方向鍵連點兩下'],['普攻','滑鼠左鍵／'+K('atk')+'（按住蓄力）'],['跳',K('jump')],['翻滾',K('roll')],['防禦',K('guard')+'／右鍵'],['技能一、二',K('s1')+'、'+K('s2')],['極限爆發',K('bu')],['英雄寶石',K('gT')+'、'+K('gY')],['互動',K('act')],['道具 1／2／3',K('i1')+'、'+K('i2')+'、'+K('i3')],['換隊友','1～4／'+K('next')],['坐下',K('sit')],['物品包',K('bag')],['大地圖',K('map')],['四人詳情',K('team')],['表情',K('emo')],['鎖定目標','滑鼠點敵人'],['暫停','Esc']]]}
+/* ★ 12-20 老師「幫操作指引視窗的開關放到暫停選單中」：暫停選單(鍵盤 Esc 那個、設定視窗的暫停／茶館分頁)一顆鈕切換 展開 → 收合 → 隱藏；隱藏也記在這台裝置 */
+let CTL_HIDE=(()=>{try{return localStorage.getItem('mzT_ctlHide')==='1'}catch(e){return false}})();
+function ctlPauseItem(){const st=CTL_HIDE?'隱藏':CTL_OPEN?'展開':'收合';return {id:'pCtl',keep:1,t:(GPD.on?'🎮':'⌨️')+' 操作指引視窗：'+st,s:'按一下切換：展開 → 收合 → 隱藏',run:()=>{
+ if(CTL_HIDE){CTL_HIDE=false;CTL_OPEN=true}else if(CTL_OPEN)CTL_OPEN=false;else CTL_HIDE=true;
+ try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0');localStorage.setItem('mzT_ctlHide',CTL_HIDE?'1':'0')}catch(e){}CTL_PAD0=1;try{ctlDraw(1)}catch(e){}}}}
 function ctlDraw(force){let w=$('ctlW');
  if(!w){w=document.createElement('div');w.id='ctlW';w.innerHTML='<button type="button" id="ctlB"></button><div id="ctlP"></div>';document.body.appendChild(w);
   $('ctlB').onclick=e=>{e.stopPropagation();CTL_OPEN=!CTL_OPEN;try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0')}catch(_){}ctlDraw(1)};
   ['pointerdown','touchstart','mousedown'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()))}
- const tea=ctlTea();let show;if(tea){let L=null;try{L=gpLayer()}catch(e){}show=(L==='TEA'||L===null&&!document.querySelector('#mzSetW'))&&!($('form')&&$('form').style.display==='flex')}else show=!!(S0&&!S0.won&&!S0.dead);w.style.display=show?'':'none';w.classList.toggle('tea',tea);if(!show)return;
+ const tea=ctlTea();let show;if(tea){let L=null;try{L=gpLayer()}catch(e){}show=(L==='TEA'||L===null&&!document.querySelector('#mzSetW'))&&!($('form')&&$('form').style.display==='flex')}else show=!!(S0&&!S0.won&&!S0.dead);if(CTL_HIDE)show=false;w.style.display=show?'':'none';w.classList.toggle('tea',tea);if(!show)return;
  if(tea){const jb=document.getElementById('teaJmpB'),r=jb&&jb.offsetParent?jb.getBoundingClientRect():null;w.style.left='auto';w.style.right='12px';w.style.bottom='';w.style.top=Math.round(innerHeight*.22)+'px'}   /* ★ 12-19 老師「茶館中展開操作說明要改到畫面右邊空間」 */
  else{w.style.right='';w.style.top='';const hb=$('helpB'),r=hb&&hb.getBoundingClientRect();if(r&&r.width){w.style.left=Math.round(r.left)+'px';w.style.bottom=Math.round(innerHeight-r.top+6)+'px'}}
  const [t,rows]=ctlRows(),key=t+'|'+CTL_OPEN+'|'+rows.length+'|'+JSON.stringify((window.MZPrefs&&MZPrefs.get('keymap'))||{})+JSON.stringify((window.MZPrefs&&MZPrefs.get('padmap'))||{})+GPD.kind+ctlTea();if(!force&&key===CTL_K)return;CTL_K=key;if(ctlTea())try{__mzTea.helpRefresh()}catch(e){}
@@ -10023,7 +10098,7 @@ function twHud(){
   document.body.appendChild(twPanel)
  }
  const {mode,cmd,action}=e.d.tw,first=e.wt>e.wtMax/2,wait=mode==='q'&&e.wt>1.5||mode==='chime'&&first&&e.twFirst,press=['v','q','reflect','chime'].includes(mode)
- const guide=mode==='chime'?(first?'第一響 · 按 V 或點這裡':e.twFirst?'第二響 · 按 V 或點這裡':'錯過第一響'):mode==='hourglass'?(twPass(e)?'已脫離，保持距離':'遠離起點 '+Math.floor(dist(S0.x,S0.y,e.twX,e.twY))+'／150'):mode==='flank'?(twPass(e)?'已繞背，保持位置':e.face>0?'移到獅爵左側':'移到獅爵右側'):mode==='q'?'現在按 V 或點這裡':action||MZTaiwan.action[mode]
+ const guide=kmTxt(mode==='chime'?(first?'第一響 · 按 V 或點這裡':e.twFirst?'第二響 · 按 V 或點這裡':'錯過第一響'):mode==='hourglass'?(twPass(e)?'已脫離，保持距離':'遠離起點 '+Math.floor(dist(S0.x,S0.y,e.twX,e.twY))+'／150'):mode==='flank'?(twPass(e)?'已繞背，保持位置':e.face>0?'移到獅爵左側':'移到獅爵右側'):mode==='q'?'現在按 V 或點這裡':action||MZTaiwan.action[mode])
  const hits=mode.startsWith('hit')?'（已命中 '+e.twHits+' 次）':''
  twPanel.hidden=false
  if(S0.mp===2&&!press&&twPass(e)&&performance.now()>(e.twOkSent||0)){e.twOkSent=performance.now()+300;window.__mzMP?.field?.('twok',0,0)}
@@ -13107,7 +13182,7 @@ function tutShow(){resetGuide();let g=$('tutG');document.body.classList.toggle('
  if(tt.levelHero)s[1]='小天使：點一下'+HD[tt.levelHero].n+'等級旁的發光箭頭，回到圖鑑繼續配點！'
  if(tt.st===4&&tt.evade)s[1]=waitRoll()?'小天使：時間暫停了！按右下角「翻滾」或 Shift／K 就能躲開。':tt.evade==='success'?'小天使：成功閃避！你避開了這次攻擊。':'小天使：看看神射手怎麼滾出紅圈。'
  if(D&&tt.ph===tt.st){if(D.h&&hero().k!==D.h)em='👉 先換成「'+HD[D.h].n+'」：點左上角的頭像（或按 '+(S0.team.findIndex(t=>t.k===D.h)+1)+'）';else if(tt.st===8)em='坐下休息 '+Math.min(3,Math.floor(tt.sitT||0))+' / 3 秒';else if(tt.st===T_ITEM)em=(tt.gi?'✅':'⬜')+' 撿起物品　'+(tt.usedQ?'✅':'⬜')+' 使用物品'}
- g.innerHTML='<b>'+s[0]+'</b><span>'+s[1]+'</span>'+(em?'<em>'+em+'</em>':'')+'<i>'+(LESSONS.indexOf(tt.st)+1)+' / '+LESSONS.length+'</i><s class="ang"><q class="fly"></q></s>';g.classList.remove('nw');void g.offsetWidth;g.classList.add('nw')}
+ g.innerHTML='<b>'+s[0]+'</b><span>'+kmTxt(s[1])+'</span>'+(em?'<em>'+em+'</em>':'')+'<i>'+(LESSONS.indexOf(tt.st)+1)+' / '+LESSONS.length+'</i><s class="ang"><q class="fly"></q></s>';g.classList.remove('nw');void g.offsetWidth;g.classList.add('nw')}
 function tutMob(ty,p,hpK,atkK){const e=spawnEnemy(ty,p.x,p.y,0,L.tutX.r1);e.mh=e.hp=Math.max(6,Math.round(e.mh*hpK));e.atk*=atkK;e.awake=1;e.tutL=1;if(S0.tut.st!==4)fx({k:'poof',x:p.x,y:p.y-20,c:'#fff'});return e}
 function tutLSpawn(s){const tt=S0.tut;tt.slot=0;if(s<=7)lessonStand(L.tutX.r1);
  if(s===1){
@@ -13541,7 +13616,7 @@ function roomControls(){
  go.textContent=m.action;go.disabled=m.disabled;go.onclick=m.go
  if(m.quick)return
  const settings=document.createElement('button')
- settings.className='hps';settings.textContent='房間設定';settings.onclick=m.settings
+ settings.className='hps';settings.id='fmRset';settings.textContent='房間設定';settings.onclick=m.settings
  bar.insertBefore(settings,go)
 }
 function roomFocus(){
@@ -13768,7 +13843,8 @@ function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small
   +AT_K.map(f=>'<div class="fa"><b>'+AT_N[f]+'</b><i title="基本 '+B0[f]+'＋配點 '+(Q.p[f]+add[f])+'"><var class="fb0">'+B0[f]+'</var><var class="fp0'+(add[f]?' fpN':'')+'">＋'+(Q.p[f]+add[f])+'</var></i><cite>配點 '+(Q.p[f]+add[f])+'/'+AT_CAP+'</cite><em>'+AT_D[f]+'</em><span><button class="am" data-f="'+f+'"'+(add[f]?'':' disabled')+'>−</button><button class="ap" data-f="'+f+'"'+(!lock&&left>0&&p2[f]<AT_CAP?'':' disabled')+'>＋</button></span></div>').join('')+'</div>'
   +'<div class="fm-atb">'+(n?'<button id="fmAtOk">✔ 確認加點（'+n+' 點）</button><button id="fmAtNo">取消</button>':'<button id="fmPot"'+(used?'':' disabled')+'>🧪 用重置藥水'+(potN?'（有 '+potN+' 瓶）':'（沒有）')+'</button>')+'<small>'+(n?'⚠ 按確認後就定了，進迷宮後也不能改！':lock?'進迷宮後不能改；喝「幻境能力重置藥水」才能重新分配（阿伯小攤有賣，買了馬上生效）':mz?'🔸 快把點數加好！按 ＋ 再按「確認加點」，確認後就鎖住':'確認過的點數要用「幻境能力重置藥水」才能重新分配')+'</small></div>';
  return h}
-function fmAtBind(k,box,redraw){if(remoteCard(k))return;box=box||$('fmFocus');redraw=redraw||fmFocusDraw;const mz=redraw!==fmFocusDraw;if(!box)return;box.querySelectorAll('.fm-at .ap').forEach(b=>b.onclick=()=>{const f=b.dataset.f,Q=hStats(k);if(Q.free-fmAddN()<=0||Q.p[f]+fmAdd[f]>=AT_CAP)return;fmAdd[f]++;try{advSfx('sfx-sel',.5,0)}catch(e){}redraw()});
+function fmAtOkFocus(){const f=()=>{const b=$('fmAtOk');if(b&&gpVis(b)){document.documentElement.classList.add('gpNav');b.focus({preventScroll:true});b.scrollIntoView?.({block:'nearest'});try{GPD.lf='#fmAtOk'}catch(e){}}};f();setTimeout(f,40);setTimeout(f,140)}
+function fmAtBind(k,box,redraw){if(remoteCard(k))return;box=box||$('fmFocus');redraw=redraw||fmFocusDraw;const mz=redraw!==fmFocusDraw;if(!box)return;box.querySelectorAll('.fm-at .ap').forEach(b=>b.onclick=()=>{const f=b.dataset.f,Q=hStats(k);if(Q.free-fmAddN()<=0||Q.p[f]+fmAdd[f]>=AT_CAP)return;fmAdd[f]++;try{advSfx('sfx-sel',.5,0)}catch(e){}redraw();if(Q.free-fmAddN()<=0)fmAtOkFocus()});   /* ★ 12-20 老師「加點時點完游標要自動移到確認加點」：點數用完就把框框移到「確認加點」 */
  box.querySelectorAll('.fm-at .am').forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(fmAdd[f]>0){fmAdd[f]--;redraw()}});
  if($('fmAtNo'))$('fmAtNo').onclick=()=>{fmAdd={k,vit:0,str:0,wis:0,agi:0};redraw()};
  if($('fmAtOk'))$('fmAtOk').onclick=()=>{const a=Object.assign({},fmAdd);fmAdd={k,vit:0,str:0,wis:0,agi:0};if(ptsCommit(k,a)){toast('加點完成！'+HD[k].n+' 變強了',1800);try{advSfx('sfx-level-up',.45,0)}catch(e){}}if(mz)redraw();else fmDraw()};
