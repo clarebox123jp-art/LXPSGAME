@@ -38,7 +38,7 @@ var CSS=[
 '#lxdex .moon:before{content:"";position:absolute;inset:-9%;border-radius:50%;border:4px dashed rgba(255,255,255,.9);animation:dxSpin 24s linear infinite}',
 '@keyframes dxSpin{to{transform:rotate(360deg)}}',
 '#lxdex .cw{position:absolute;left:0;right:0;top:50%;height:min(100%,660px);transform:translateY(-50%)}',
-'#lxdex .bvB{position:absolute;left:46px;bottom:96px;z-index:12;transform:rotate(-2.5deg);height:44px;padding:0 16px;border-radius:99px;border:3px solid #fff;background:linear-gradient(#ff7a59,#e2442b);color:#fff;font-size:19px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:pointer}',
+'#lxdex .bvB{position:absolute;left:18px;bottom:22px;z-index:12;transform:rotate(-2.5deg);height:44px;padding:0 16px;border-radius:99px;border:3px solid #fff;background:linear-gradient(#ff7a59,#e2442b);color:#fff;font-size:19px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:pointer}',
 '#lxBv{position:absolute;inset:0;z-index:20;background:#05060b;display:flex;align-items:center;justify-content:center}#lxBv video{width:100%;height:100%;object-fit:contain}#lxBv .bvX{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}#lxBv .bvT{position:absolute;color:#fff;font-size:18px;font-weight:800}',
 '#lxdex .cardf{position:absolute;left:30px;top:8px;bottom:86px;aspect-ratio:300/455;border-radius:20px;overflow:hidden;border:6px solid #fff;transform:rotate(-2.5deg);box-shadow:0 0 0 3px var(--a),0 14px 30px rgba(40,20,80,.35);background:#20243a}',
 '#lxdex .cardf img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}',
@@ -60,7 +60,7 @@ var CSS=[
 '#lxdex .lv{font-size:22px;font-weight:900;color:var(--t);margin-bottom:8px;text-shadow:0 0 4px #fff,0 0 8px #fff}',
 '#lxdex .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
 '#lxdex .chip{display:inline-flex;align-items:center;padding:3px 15px;border-radius:99px;font-size:20px;font-weight:900;background:#fff;border:2px solid var(--a);color:var(--t);white-space:nowrap}',
-'#lxdex .chip.tm{background:linear-gradient(180deg,#ffe98a,#ffc93c);border-color:#d99a12;color:#3a2600}',
+'#lxdex .chip.tm{background:linear-gradient(180deg,#ffe98a,#ffc93c);border-color:#d99a12;color:#3a2600}#lxdex .chip.lkp{background:#4a4a58;border-color:#2e2e3a;color:#fff}#lxdex .bvB.off{background:linear-gradient(135deg,#7a7a84,#55555e);border-color:#c8c8d2;color:#eee;cursor:not-allowed}',
 '#lxdex .role{font-size:20px;font-weight:800;color:#2a2050;border-left:5px solid var(--a);padding-left:.55em;text-shadow:0 0 3px #fff,0 0 6px #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '#lxdex .tabs{display:flex;gap:8px}',
 '#lxdex .tabs button{flex:1 1 auto;min-width:max-content;height:52px;border-radius:14px 14px 0 0;border:3px solid var(--a);border-bottom:0;background:rgba(255,255,255,.7);color:var(--t);font-size:19px;font-weight:900;white-space:nowrap;padding:0 8px;letter-spacing:-.02em}',
@@ -148,8 +148,9 @@ function picOf(k){if(!NM){NM={};var L=window.MZ_READY_LIST||{};for(var n in L)NM
 function inRun(){try{return !!(A.S0&&A.S0.team&&!A.S0.dead&&!A.S0.won)}catch(e){return false}}
 function teamIdx(k){try{if(inRun())return A.S0.team.findIndex(function(t){return t.k===k})}catch(e){}return -1}
 function match(k){if(filt==='all')return true;if(CLS[filt])return HD[k].cls===filt;return (HROLE[k]||[]).indexOf(filt)>=0}
-var lesson=null;
-function list(){if(lesson)return [lesson.k];var a=HKEYS.filter(function(k){try{return canUse(k)&&match(k)}catch(e){return false}});
+var lesson=null,pvK=null;   /* ★ 12-20 老師「英雄圖鑑清單中點未解鎖的英雄也要能到那一頁預覽」：pvK＝正在預覽的未解鎖英雄 */
+function lkOf(k){try{return !canUse(k)}catch(e){return true}}
+function list(){if(lesson)return [lesson.k];var a=HKEYS.filter(function(k){try{return (canUse(k)||k===pvK)&&match(k)}catch(e){return false}});
   /* 排序：隊伍裡的排最前面，其他照迷宮原本的順序 */
   var tm=inRun()?A.S0.team.map(function(t){return t.k}):A.teamK.slice();
   return tm.filter(function(k){return a.indexOf(k)>=0}).concat(a.filter(function(k){return tm.indexOf(k)<0}))}
@@ -256,7 +257,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
   var pos='',pic='';try{pos=heroPos(k)}catch(e){}try{pic=picOf(k)}catch(e){}   /* 免登入模式有些英雄沒有立繪檔 ⇒ 卡片改放大的走路小人 */
   var nm=esc(d.n),nc=d.n.length>9?' xl':d.n.length>6?' lg':'',bagN=0;
   try{if(ti>=0)bagN=(A.S0.gearBag||[]).length}catch(e){}
-  var cls=anim>0?' inR':anim<0?' inL':'';
+  var cls=anim>0?' inR':anim<0?' inL':'',LK=lkOf(k);if(LK&&(tab==='st'||tab==='eq'))tab='sk';
   bvStop();
   var restore=window.mzScroll(st);st.innerHTML='<div class="bg"></div>'
    +'<button class="bk" data-a="x">← 返回</button>'
@@ -264,10 +265,10 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<button class="cnt" data-a="grid" title="全部英雄清單">☰ '+(i+1)+' / '+L.length+'　全部英雄</button>'
    +'<button class="nav pv" data-a="p" aria-label="上一位">◀</button><button class="nav nx" data-a="n" aria-label="下一位">▶</button>'
    +'<div class="L'+cls+'"><div class="moon"></div><div class="cw"><div class="cardf'+(pic?'':' np')+'">'+(pic?'<img src="'+pic+'" alt=""'+(pos?' style="object-position:'+pos+'"':'')+' onerror="this.parentNode.classList.add(\'np\')">':'')+'<i class="big" style="background-image:url('+imU('h_'+k+'_walk')+')"></i><div class="shine"></div></div>'
-   +(bvOf(k)?'<button class="bvB" data-a="bv" title="播放爆發動畫">🎬 爆發動畫</button>':'')+'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
+   +(bvOf(k)?'<button class="bvB'+(LK?' off':'')+'" data-a="bv" title="'+(LK?'解鎖這位英雄後就能欣賞動畫':'欣賞這位英雄的爆發動畫')+'">🎬 欣賞動畫</button>':'<button class="bvB off" data-a="bv" title="這位英雄的動畫日後開放">⏳ 動畫日後開放</button>')+'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
    +'<div class="R'+cls+'"><div class="nmr"><div class="nm'+nc+'">'+nm+'</div><div class="lv">⭐ 幻境 Lv.'+lv+'</div></div>'
-   +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run||from==='preset'?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
-   +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button><button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button>'+(sgInfo(k)?'<button data-t="sg"'+(tab==='sg'?' class="on"':'')+'>🌟 專屬玩法</button>':'')+(cstOk(k)?'<button data-t="cs"'+(tab==='cs'?' class="on"':'')+'>✨ 命星'+cstBadge(k)+'</button>':'')+'</div>'
+   +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(LK?'<span class="chip lkp">🔒 未解鎖・預覽中</span>':'')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run||from==='preset'||LK?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
+   +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button>'+(LK?'':'<button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button>')+(sgInfo(k)?'<button data-t="sg"'+(tab==='sg'?' class="on"':'')+'>🌟 專屬玩法</button>':'')+(cstOk(k)?'<button data-t="cs"'+(tab==='cs'?' class="on"':'')+'>✨ 命星'+cstBadge(k)+'</button>':'')+'</div>'
    +'<div class="pane" id="dxPane">'+paneOf(k)+'</div>'
    +'</div>';
 restore();  bind(k,ti);
@@ -320,7 +321,7 @@ function bind(k,ti){var st=el.firstChild;
   }
   st.querySelectorAll('[data-area]').forEach(b=>b.onclick=e=>{e.stopPropagation();showArea(k,b)})
   st.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-a');
-    if(a==='bv')return bvPlay(k);
+    if(a==='bv'){if(!bvOf(k)){try{advSfx('sfx-cancel',.4,0)}catch(e){}toast('🎬 '+HD[k].n+' 的動畫日後開放，敬請期待！',2200);return}if(lkOf(k)){try{advSfx('sfx-cancel',.4,0)}catch(e){}toast('🔒 解鎖 '+HD[k].n+' 之後就能欣賞動畫囉！',2200);return}return bvPlay(k)}
     if(a==='x')return close();if(a==='grid')return gridOpen();if(a==='p')return go(-1);if(a==='n')return go(1);
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
     if(a==='out'){A.teamK=A.teamK.filter(function(x){return x!==k});if(A.leader===k)A.leader=A.teamK[0]||null;saveOpt();draw(0)}}});
@@ -372,7 +373,7 @@ function gridOpen(){var st=el&&el.firstChild;if(!st)return;var g=st.querySelecto
   g.querySelectorAll('[data-gs]').forEach(function(b){b.onclick=function(){gSort=b.dataset.gs;gridOpen.kept=1;gridOpen()}});
   var inp=g.querySelector('.gq');['keydown','keyup','keypress'].forEach(function(t){inp.addEventListener(t,function(e){e.stopPropagation();if(t==='keydown'&&e.key==='Escape'){inp.blur();gridBack()}})});
   inp.oninput=function(){gQ=inp.value;var p=inp.selectionStart;gridOpen.kept=1;gridOpen();var n=el.firstChild.querySelector('.gq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}};
-  g.querySelectorAll('.gc').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(b.classList.contains('lk')){try{toast('🔒 '+HD[k].n+' 還沒解鎖',1800)}catch(e){}return}try{advSfx('sfx-sel',.4,0)}catch(e){}
+  g.querySelectorAll('.gc').forEach(function(b){b.onclick=function(){var k=b.dataset.k;pvK=b.classList.contains('lk')?k:null;if(pvK&&tab!=='sk'&&tab!=='sg'&&tab!=='cs')tab='sk';try{advSfx('sfx-sel',.4,0)}catch(e){}
     /* 跳進那位英雄：清單篩選跟著圖鑑上方的職業篩選，翻頁也只翻符合的 */
     cur=k;A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}gridClose();draw(0)}});
   var c=g.querySelector('.gc.cur'),gg=g.querySelector('.gg');el.firstChild.scrollTop=0;if(c&&gg&&!gridOpen.kept)gg.scrollTop=Math.max(0,c.offsetTop-gg.clientHeight/2+c.offsetHeight/2);gridOpen.kept=0}
@@ -381,10 +382,11 @@ function gridClose(){var g=el&&el.firstChild.querySelector('.gl');if(g)g.remove(
 var gridHome=false;function gridBack(){if(gridHome)close();else gridClose()}
 function gridIsOpen(){return !!(el&&el.firstChild.querySelector('.gl'))}
 
-function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.length)%L.length];A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}try{advSfx('sfx-sel',.4,0)}catch(e){}draw(n)}
+function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.length)%L.length];if(cur!==pvK&&pvK){pvK=null}A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}try{advSfx('sfx-sel',.4,0)}catch(e){}draw(n)}
 
 var warehouseBack=null;
 function open(k,src,back,tab0){
+  pvK=null;
   if(lesson&&src!=='lesson')return;
   warehouseBack=(src==='warehouse'||src==='preset'||src==='gear')?back:null;
   from=src||'';filt='all';tab=lesson?'st':(tab0||'sk');try{A.TI_SL=null}catch(e){}

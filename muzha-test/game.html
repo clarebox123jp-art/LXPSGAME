@@ -9,9 +9,9 @@
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218cp"></script>
+<script src="../muzha-test/tea.js?v=T1218cu"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218co"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ct';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218cu';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -1203,8 +1203,8 @@ body:not(.touch) #qb #qbtip{order:30}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ct"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ct"></script>
+<script src="../muzha-test/pack-list.js?v=T1218cu"></script>
+<script src="../muzha-test/pack-start.js?v=T1218cu"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -6049,8 +6049,8 @@ function whLoad(){if(WHD)return WHD;let s=null;try{s=JSON.parse(localStorage.get
  WHD=Object.assign({},s,{v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null,tb10k:s.tb10k?1:0});if(!WHD.tb10k&&!MZF_ON){/* 老師 12-14：測試版一開始給所有玩家 10000 知識幣(只補一次)；★ 12-15 正式模式不送 */WHD.kc=Math.max(WHD.kc,10000);WHD.tb10k=1;try{localStorage.setItem('mzt_wh',JSON.stringify(WHD))}catch(e){}}
  /* ★ 12-19 老師：星盤星點改成「任一英雄每達到 5 級得 1 點」；以前(固定 12 點)已經點過星盤的玩家，幫他們免費重置一次(starRf 記退回幾點，給 GM 公告信顯示) */
  if(WHD.starV!==2){const n=Array.isArray(WHD.talentStars)?WHD.talentStars.length:0;if(n){WHD.talentStars=[];WHD.starRf=n}WHD.starV=2;try{localStorage.setItem('mzt_wh',JSON.stringify(WHD))}catch(e){}}
- return WHD}
-function whStore(){try{localStorage.setItem('mzt_wh',JSON.stringify(WHD));return true}catch(e){toast('倉庫存檔失敗（裝置空間不足）');return false}}
+ try{starLast=JSON.stringify(WHD.talentStars||[])}catch(e){}return WHD}
+function whStore(){try{localStorage.setItem('mzt_wh',JSON.stringify(WHD));starMark();return true}catch(e){toast('倉庫存檔失敗（裝置空間不足）');return false}}
 /* 魔物材料：只存魔物代號、品質與件數。普通及優質各佔一格，沿用主遊戲物品與荒島資源圖。 */
 const MZ_MATERIALS={
  // 7 個秘境，每區四種小怪與兩位首領。專屬代號也用於倉庫與多人分配。
@@ -6701,7 +6701,7 @@ function fieldSound(close){
 window.RealmSandAt=(x,y)=>{try{return !!Realms.sandAt?.(TREE,L,x,y,T,WW)}catch(e){return false}};
 window.RealmFeetList=()=>{try{if(!S0||!S0.team)return [];return S0.team.map((t,i)=>i===S0.ai||!t.alive||!t.ps?null:{id:t.k,x:t.ps.x,y:t.ps.y,mv:t.ps.moving,air:t.ps.air||t.ps.z>2,face:t.ps.face}).filter(Boolean)}catch(e){return []}};   /* ★ 12-20 隊友也留腳印 */   /* ★ T1218ai 腳印只踩在沙丘上 */
 window.__mzTeaApi={hasRoll:k=>HROLL.has(k),tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},quizFb:(el,ok)=>{try{qMark(el,ok);qStamp(ok);if(ok)advSfx('sfx-quiz-correct',.6)}catch(e){}},teaForm,fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>false,hasLeft:k=>HLEFT.has(k)||k==="sword",   /* ★ 12-20 老師「茶館劍士還沒更新成高解析度版」：劍士舊八方向圖是 96 格低解析，茶館改用 192 格走/跑/跳＋獨立左向圖(跟迷宮一樣) */
-teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf,mspUrl:k=>imU('m_'+k+'_sp'),mob192:k=>FM192.includes(k)||dzM(k)}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
+teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf,mspUrl:k=>SPX.includes(k)?'../muzha-test/img/m_'+k+'_spx.webp?v=1220a':imU('m_'+k+'_sp'),mspPad:k=>SPX.includes(k)?24:0,mob192:k=>FM192.includes(k)||XSP.includes(k)||dzM(k)}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
  matList,matIcon,matNote,matTake,hScale:k=>hScale(k),wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{if(window.__mzDexOpen)window.__mzDexOpen();else toast('英雄圖鑑還在準備中')}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
 function teaRunStart(){try{if(!WH_ON||!S0||S0.tut||S0.mp||!window.__mzTea)return;const p=window.__mzTea.takePre();if(!p)return;const b=BL.find(q=>q.id===p.bl);if(!b)return;blInit();const add=blGive(b,(p.q|0)+1);blessing.list.push(b.n+'（料理）');S0.meal=p.dish||'';setTimeout(()=>toast('🍱 吃了「'+(p.dish||'料理')+'」：'+b.n+'（'+blS(b,add)+'）',3800),4200)}catch(e){console.error(e)}}
@@ -9341,12 +9341,17 @@ function equipmentSummary(t){
  }
  return {stat,details}
 }
+/* ★ 12-20 老師「這裡的技能也要顯示詠唱時間和冷卻」：隊伍詳情每招加上 詠唱(照目前速度算的實際秒數)、冷卻 */
+function tskMeta(t,k,q){const C='display:inline-block;padding:1px 9px;border-radius:9px;font-size:13px;font-weight:800;color:#fff;background:';let h='';
+ try{if(!q.p&&isChant(t,k)){const T=chTier(q.n),sec=Math.max(.5,CH_TB[T]*chantK(t)*(blessing.chantMul||1));h+='<span style="'+C+'#6a4fc0">🔮 '+(T===3?'必須詠唱':'可詠唱')+' '+(Math.round(sec*10)/10)+' 秒</span>'}else if(!q.p)h+='<span style="'+C+'#5d8a6a">⚡ 不用詠唱</span>'}catch(e){}
+ try{const cd=k==='bu'?BU_CD:q.p?0:Math.round(skCd(q)*skCdM(t,k)*10)/10;if(cd)h+='<span style="'+C+'#3b6fb6">⏳ 冷卻 '+cd+' 秒</span>';else if(q.p)h+='<span style="'+C+'#888">自動生效</span>'}catch(e){}
+ return h}
 function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').style.display==='flex'&&!TINFO)return;mkey('KeyP');
  if(typeof sel==='number'&&sel>=0&&sel<S0.team.length)TINFO_I=sel;else if(!TINFO)TINFO_I=S0.ai;
  const i=Math.max(0,Math.min(S0.team.length-1,TINFO_I)),t=S0.team[i],d=t.d;
  const sk=['s1','s2','bu'].filter(k=>d[k]).map(k=>{const q=d[k],cl=k==='bu'?0:skLeft(t,k),cd=k==='bu'?(t.cd.bu||0):Math.max(cl,Math.max(0,skCost(t,q)-t.en));
    const ok=!(cd>0),st=k==='bu'?(ok?'可以用':'冷卻 '+Math.ceil(cd)+' 秒'):q.p?'自動生效':(ok?'可以用（花 '+skCost(t,q)+' 能量）':cl>0?'冷卻 '+Math.ceil(cl)+' 秒':'能量不夠（要 '+skCost(t,q)+'）');
-   return '<div class="tsk '+k+'"><div class="tskh"><span class="tskt">'+(k==='bu'?'💥 爆發':k==='s1'?'① 技能一':'② 技能二')+'</span><b>'+esc(q.n)+'</b><span class="tsks'+(ok?' ok':'')+'">'+st+'</span></div><div class="tskd">'+esc(vagueD(q.d||'',t.k,k))+'</div></div>'}).join('');
+   return '<div class="tsk '+k+'"><div class="tskh"><span class="tskt">'+(k==='bu'?'💥 爆發':k==='s1'?'① 技能一':'② 技能二')+'</span><b>'+esc(q.n)+'</b><span class="tsks'+(ok?' ok':'')+'">'+st+'</span></div><div class="tskm" style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0">'+tskMeta(t,k,q)+'</div><div class="tskd">'+esc(vagueD(q.d||'',t.k,k))+'</div></div>'}).join('');
  const sts=Object.keys(t.st||{}).filter(k=>STN[k]).map(k=>'<span class="tist">'+STN[k]+(stSec(t.st[k])?' '+stSec(t.st[k]):'')+'</span>').join('')||'<small>（沒有）</small>';
  const eq=eqHtml(i);
  const bonus=equipmentSummary(t);
@@ -12139,12 +12144,12 @@ function ovlFlush(){const q=OVQ;OVQ=null;kbScreenCards.length=0;KBL.length=0;for
 function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx.fillStyle='rgba(110,80,50,.85)';ctx.beginPath();ctx.ellipse(e0.x,y,22,9,0,0,7);ctx.fill();ctx.fillStyle='rgba(150,115,75,.9)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(e0.x-14+i*9,y-4-Math.abs(Math.sin(time*12+i))*5,4,0,7);ctx.fill()}ctx.restore();return}const e=Object.create(e0);if(e0.hop>0){e0.hop-=1/60;}e.y=e0.y-skyHeight(e0)-(e0.gh||0)*12-(e0.hop>0?Math.sin(e0.hop/.3*Math.PI)*18:0)-(e0.jz||0);const im=IMG['m_'+(e.ty==='cat'?'cat':e.ty)];const h=e.d.h*(e.el?1.2:1)*(e.scl||1);const bob=Math.sin(time*5+e.bob)*2;
  if(!e.hidden&&e.hp>0&&(e.void7||e.fire7||e.lock7||e.nails||e.st?.vuln?.aquarius))forestOrbit(e,e.x,e.y-h*.55,Math.max(26,h*.5));shadow(e.x,e.y+skyHeight(e0)+(e0.jz||0),(e.boss?40:10)*(skyUp(e)?.72:1)*(e0.jz>0?Math.max(.35,1-e0.jz/400):1));
  if(e.ty==='mimic'&&false){}
- if(skyUp(e))airWings(ctx,e.ty,e.x,e.y-h*.52,Math.min(108,h*.86),time+e.bob,e.face>0?1:3,MZ_RM);
+ /* ★ 12-20 老師「移除那個飛在天上的振動翅膀，非常不自然」：空中的怪不再另外畫拍動的翅膀(airWings 保留不呼叫) */
  const _ec=stBuffs(e.st),_er=Math.min(64,h*.42),_ey=e.y-h*.42;const _eo=_ec.length&&buffOrbit(e.st,e.x,e.y,h,0,0,0);if(!_eo)auraHalf(e.x,_ey,_er,_ec,0);
  ctx.save();ctx.translate(e.x,e.y);if(e.face*(MSP_NAT[e.ty]||1)<0)ctx.scale(-1,1);
  const msp=mspOf(e.ty),bm=bmOf(e.ty);
  if(bm){const rf=bmRow(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;bmDraw(bm,e.ty,rf,h);ctx.globalAlpha=1}
- else if((e.secretX||e.d.art&&!e.d.portrait&&!(msp&&dzM(e.ty)))&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im,-1,mzPxN(w,im.naturalWidth),mzPxN(h,im.naturalHeight)),-w/2,-h+bob,w,h)}
+ else if((e.secretX||e.d.art&&!e.d.portrait&&!(msp&&(dzM(e.ty)||XSP.includes(e.ty))))&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im,-1,mzPxN(w,im.naturalWidth),mzPxN(h,im.naturalHeight)),-w/2,-h+bob,w,h)}
  else if(msp){const fr=mspFrame(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;mspDraw(msp,fr,mspH(e.ty,h));ctx.globalAlpha=1;if(e.el){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18+.1*Math.sin(time*6);mspDraw(msp,fr,mspH(e.ty,h));ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
  else{ if(e.down>0||e.st.sleep)ctx.rotate(e.boss?0:.25);
  {const rr=h*.5,cy=-rr-4+bob;ctx.fillStyle=e.boss?'#7a1f1f':e.el?'#a87a10':'#2d4a33';ctx.beginPath();ctx.arc(0,cy,rr+4,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,cy,rr,0,7);ctx.clip();if(im&&im.complete&&im.naturalWidth)ctx.drawImage(monsterPixels(im,-1,mzPxN(rr*2,Math.min(im.naturalWidth,im.naturalHeight))),-rr,cy-rr,rr*2,rr*2);ctx.restore();ctx.lineWidth=e.boss?5:3;ctx.strokeStyle=e.boss?'#ff5a4a':e.el?'#ffd54a':'#fff';if(e.el){ctx.shadowColor='#ffd54a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(0,cy,rr+2,0,7);ctx.stroke();ctx.shadowBlur=0}}
@@ -13980,13 +13985,37 @@ addEventListener('resize',()=>{const b=$('fmFocus');if(b&&$('form')&&$('form').s
    已經確認的點數不能退，要用「幻境能力重置藥水」(一瓶把這位英雄四項全部退回未分配)。 */
 let fmAdd={k:null,vit:0,str:0,wis:0,agi:0},potN=0;
 function fmAddN(){return fmAdd.vit+fmAdd.str+fmAdd.wis+fmAdd.agi}
+/* ★ 12-20 老師「投資點數這裡要讓主要技能威力提升的屬性打星星推薦；現在技能說明看不出技能是依 HP、攻擊、特技、速度哪一個」：
+   直接看這位英雄技能一、技能二、爆發的程式用到哪個數值(攻擊 atk→力量、特技 sp→智慧、血量→體魄、速度→敏捷)，用最多的那項(差不多多的也算)打 ★ 推薦 */
+const AT_REC={};function atRec(k){if(AT_REC[k])return AT_REC[k];const c={vit:0,str:0,wis:0,agi:0};
+ ['s1','s2','bu'].forEach((n,i)=>{const w=i===2?1.5:1;let dd='';try{dd=String(HD[k][n]&&HD[k][n].d||'')}catch(e){}   /* 先看技能說明文字的「攻擊／特技 N%」「最大血量 N%」「速度」 */
+  for(const m of dd.matchAll(/(攻擊|特技)\s*(?:的\s*)?(\d+)\s*%/g))c[m[1]==='攻擊'?'str':'wis']+=w*(+m[2])/100*3;for(const m of dd.matchAll(/最大血量\s*(\d+)\s*%/g))c.vit+=w*(+m[1])/100*1.5;if(/依速度|速度越快|速度 ?×|速度的/.test(dd))c.agi+=w*3;
+  let t='';try{t=String(SK[k]&&SK[k][n]||'')}catch(e){}
+  c.str+=w*(t.match(/\.d\.atk\b/g)||[]).length;c.wis+=w*(t.match(/\.d\.sp\b/g)||[]).length;c.vit+=w*(t.match(/\.mh\b|\.d\.hp\b/g)||[]).length;c.agi+=w*(t.match(/\.d\.spd\b/g)||[]).length});
+ const mx=Math.max(c.vit,c.str,c.wis,c.agi);return AT_REC[k]=mx?AT_K.filter(f=>c[f]>=mx*.75):[]}
+/* ★ 12-20 老師「四個屬性分別提升什麼改成 ? 打開說明視窗，一個大視窗清楚說明四個屬性分別影響什麼，這隻角色的技能主要依存是哪一個」 */
+const AT_HELP={vit:['❤ 最大血量變多','🛡 防禦：每點減少受到的傷害 0.3%（最多 30%）','💗 自然回血變快','🧱 比較不會被暴擊、擊退','🧪 比較不會中毒、暈眩、麻痺、冰凍、睡著'],
+ str:['⚔ 攻擊變高 ⇒ 說明寫「攻擊 ○○%」的招式和普攻更痛','💥 物理傷害提高','🎯 暴擊率提高','🛡 格擋率提高','👊 打中敵人時擊退更遠'],
+ wis:['✦ 特技變高 ⇒ 說明寫「特技 ○○%」的法術、治療、護盾更強','🔋 能量回復變快','🌀 法術範圍變大','🧠 比較不會失明、混亂、被封印','📜 詠唱時比較不會被打斷'],
+ agi:['💨 速度變快、普攻變快','🔮 詠唱時間變短','🎯 命中提高、🍃 閃避提高','🦘 跳得更高、翻滾更遠','💪 耐力回得更快']};
+function atHelp(k){document.getElementById('mzAtHelp')?.remove();const rec=atRec(k),RN={vit:'血量（體魄）',str:'攻擊（力量）',wis:'特技（智慧）',agi:'速度（敏捷）'},d=HD[k]||{};
+ const o=document.createElement('div');o.id='mzAtHelp';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(6,10,20,.72);display:flex;align-items:center;justify-content:center';
+ o.innerHTML='<div style="width:min(92vw,980px);max-height:90vh;overflow:auto;background:#fffaf0;border:4px solid #e0b040;border-radius:22px;padding:18px 22px;color:#3a2a10;font-size:18px;line-height:1.5;box-shadow:0 10px 40px #000a">'
+  +'<div style="display:flex;align-items:center;gap:10px"><b style="font-size:26px;flex:1">🌱 四個成長素質分別提升什麼？</b><button data-x="1" style="width:48px;height:48px;border-radius:50%;border:3px solid #c49020;background:#fff;font-size:24px;font-weight:900;cursor:pointer">✕</button></div>'
+  +(rec.length?'<div style="margin:10px 0 12px;padding:10px 14px;border-radius:14px;background:#ffe9a8;border:3px solid #ffb020;font-size:20px">★ <b>'+esc(d.n||'')+'</b> 的技能威力主要看 <b style="color:#b04a00">'+rec.map(f=>RN[f]).join('、')+'</b>，點數優先加在 <b>'+rec.map(f=>AT_N[f]).join('、')+'</b> 最划算。</div>':'<div style="margin:10px 0 12px;padding:10px 14px;border-radius:14px;background:#eef3ff;border:2px solid #9ab0e0">這位英雄的招式主要是控場或輔助，可以照你想要的玩法分配。</div>')
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+AT_K.map(f=>'<div style="border-radius:16px;padding:10px 14px;background:'+(rec.includes(f)?'#fff3cf':'#fff')+';border:3px solid '+(rec.includes(f)?'#ffb020':'#e8d6ab')+'"><b style="font-size:22px">'+AT_N[f]+(rec.includes(f)?' <span style="padding:0 8px;border-radius:9px;background:#ffd23a;font-size:15px">★ 推薦</span>':'')+'</b><ul style="margin:6px 0 0;padding-left:20px">'+AT_HELP[f].map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</div>'
+  +'<p style="margin:12px 0 0;font-size:16px;color:#7a6a4a">每升 1 級得 '+PT_LV+' 點，每項最多配 '+AT_CAP+' 點。按「確認加點」後就定了，要重新分配得喝「幻境能力重置藥水」。</p></div>';
+ o.onclick=e=>{if(e.target===o||e.target.closest('[data-x]')){e.stopPropagation();o.remove()}};document.body.appendChild(o)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-athelp]');if(!b)return;e.preventDefault();e.stopPropagation();atHelp(b.dataset.athelp)},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('mzAtHelp')){e.stopPropagation();e.preventDefault();document.getElementById('mzAtHelp').remove()}},true);
 function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small>由隊友本人管理屬性</small>';const lock=mz===1;if(!lesson&&fmAdd.k!==k)fmAdd={k,vit:0,str:0,wis:0,agi:0};const add=lesson?lesson.draft:fmAdd,Q=lesson?{p:{vit:0,str:0,wis:0,agi:0},free:PT_LV,L:lesson.L}:hStats(k),n=lesson?PT_LV-lesson.left:fmAddN(),p2={};AT_K.forEach(f=>p2[f]=Q.p[f]+add[f]);const N=atStats(HD[k],p2,Q.L),left=Q.free-n,used=Q.p.vit+Q.p.str+Q.p.wis+Q.p.agi,B0=atBase(k);
  const st=(c,ic,f)=>'<span class="'+c+'">'+ic+' <b>'+Q[f]+(N[f]!==Q[f]?'<u>→'+N[f]+'</u>':'')+'</b>'+(f==='def'?'<i class="drp">減傷 '+Math.round(vitDr(N.def)*1000)/10+'%</i>':'')+'</span>';   /* ★ T1218ab 防禦旁顯示體質減傷% */
  let h=mz?'':'<div class="fm-st fm-st2">'+st('h','❤ HP','hp')+st('a','⚔ 攻擊','atk')+st('d','🛡 防禦','def')+st('p','✦ 特技','sp')+st('s','💨 速度','spd')+'</div>';   /* ★ T1218ab 老師 12-18：HP 在最上排，下面四格：攻擊 防禦 特技 速度 */
  if(!own)return h;
- h+='<div class="fm-ath">🌱 成長素質<small>'+(Q.L>=2?'可分配 <b>'+left+'</b> 點':'升到 Lv.2 開始有點數')+'（<var style="font-style:normal;color:#9fd0ff">藍色</var>＝基本、<var style="font-style:normal;color:#ffb066">橘色</var>＝配點；每升 1 級 '+PT_LV+' 點，每項最多配 '+AT_CAP+'）</small></div><div class="fm-at">'
-  +AT_K.map(f=>'<div class="fa"><b>'+AT_N[f]+'</b><i title="基本 '+B0[f]+'＋配點 '+(Q.p[f]+add[f])+'"><var class="fb0">'+B0[f]+'</var><var class="fp0'+(add[f]?' fpN':'')+'">＋'+(Q.p[f]+add[f])+'</var></i><cite>配點 '+(Q.p[f]+add[f])+'/'+AT_CAP+'</cite><em>'+AT_D[f]+'</em><span><button class="am" data-f="'+f+'"'+(add[f]?'':' disabled')+'>−</button><button class="ap" data-f="'+f+'"'+(!lock&&left>0&&p2[f]<AT_CAP?'':' disabled')+'>＋</button></span></div>').join('')+'</div>'
-  +'<div class="fm-atb">'+(n?'<button id="fmAtOk">✔ 確認加點（'+n+' 點）</button><button id="fmAtNo">取消</button>':'<button id="fmPot"'+(used?'':' disabled')+'>🧪 用重置藥水'+(potN?'（有 '+potN+' 瓶）':'（沒有）')+'</button>')+'<small>'+(n?'⚠ 按確認後就定了，進迷宮後也不能改！':lock?'進迷宮後不能改；喝「幻境能力重置藥水」才能重新分配（阿伯小攤有賣，買了馬上生效）':mz?'🔸 快把點數加好！按 ＋ 再按「確認加點」，確認後就鎖住':'確認過的點數要用「幻境能力重置藥水」才能重新分配')+'</small></div>';
+ const REC=lesson?[]:atRec(k);
+ h+='<div class="fm-ath">🌱 成長素質<button type="button" data-athelp="'+k+'" title="四個素質分別提升什麼" style="margin:0 6px;min-width:34px;height:30px;border-radius:50%;border:2px solid #ffd76a;background:#2b3d5a;color:#ffd76a;font:inherit;font-weight:900;cursor:pointer">？</button><small>'+(Q.L>=2?'可分配 <b>'+left+'</b> 點':'升到 Lv.2 開始有點數')+'（<var style="font-style:normal;color:#9fd0ff">藍色</var>＝基本、<var style="font-style:normal;color:#ffb066">橘色</var>＝配點；每升 1 級 '+PT_LV+' 點，每項最多配 '+AT_CAP+'）</small></div><div class="fm-at">'
+  +AT_K.map(f=>'<div class="fa"'+(REC.includes(f)?' style="box-shadow:0 0 0 2px #ffd76a inset"':'')+'><b>'+AT_N[f]+(REC.includes(f)?'<span style="display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:#ffd23a;color:#4a2a00;font-size:.72em;vertical-align:middle">★ 推薦</span>':'')+'</b><i title="基本 '+B0[f]+'＋配點 '+(Q.p[f]+add[f])+'"><var class="fb0">'+B0[f]+'</var><var class="fp0'+(add[f]?' fpN':'')+'">＋'+(Q.p[f]+add[f])+'</var></i><cite>配點 '+(Q.p[f]+add[f])+'/'+AT_CAP+'</cite><span><button class="am" data-f="'+f+'"'+(add[f]?'':' disabled')+'>−</button><button class="ap" data-f="'+f+'"'+(!lock&&left>0&&p2[f]<AT_CAP?'':' disabled')+'>＋</button></span></div>').join('')+'</div>'
+  +'<div class="fm-atb">'+(n?'<button id="fmAtOk">✔ 確認加點（'+n+' 點）</button><button id="fmAtNo">取消</button>':'<button id="fmPot"'+(used?'':' disabled')+'>🧪 用重置藥水'+(potN?'（有 '+potN+' 瓶）':'（沒有）')+'</button>')+'<small>'+(n?'⚠ 按確認後就定了，進迷宮後也不能改！':lock?'進迷宮後不能改；喝「幻境能力重置藥水」才能重新分配（阿伯小攤有賣，買了馬上生效）':mz?'':'確認過的點數要用「幻境能力重置藥水」才能重新分配')+'</small></div>';
  return h}
 function fmAtOkFocus(){const f=()=>{const b=$('fmAtOk');if(b&&gpVis(b)){document.documentElement.classList.add('gpNav');b.focus({preventScroll:true});b.scrollIntoView?.({block:'nearest'});try{GPD.lf='#fmAtOk'}catch(e){}}};f();setTimeout(f,40);setTimeout(f,140)}
 function fmAtBind(k,box,redraw){if(remoteCard(k))return;box=box||$('fmFocus');redraw=redraw||fmFocusDraw;const mz=redraw!==fmFocusDraw;if(!box)return;box.querySelectorAll('.fm-at .ap').forEach(b=>b.onclick=()=>{const f=b.dataset.f,Q=hStats(k);if(Q.free-fmAddN()<=0||Q.p[f]+fmAdd[f]>=AT_CAP)return;fmAdd[f]++;try{advSfx('sfx-sel',.5,0)}catch(e){}redraw();if(Q.free-fmAddN()<=0)fmAtOkFocus()});   /* ★ 12-20 老師「加點時點完游標要自動移到確認加點」：點數用完就把框框移到「確認加點」 */
@@ -14930,9 +14959,15 @@ const cstRar=k=>{try{return mztRar(MZ_NAME[k])}catch(_){return ''}};
 const cstCan=k=>{const r=cstRar(k);return mzRL()&&(r==='SSR'||r==='UR')&&canUse(k)};
 const cstTk=k=>{const s=mztLoad();return cstRar(k)==='UR'?s.utk:s.tk};
 const cstTkN=k=>cstRar(k)==='UR'?'迷宮UR英雄招募卷':'迷宮SSR英雄招募卷';
+/* ★ 12-20 老師「天賦命星點了以後要儲存在帳號資料」：主遊戲登入的玩家，命星同步存到帳號雲端(minigameScores.mzCst，只增不減)；進迷宮時雲端、這台取比較多的 */
+/* ★ 12-20 老師「天賦命星點了以後要儲存在帳號資料」「天賦星盤現在沒有儲存到帳號裡，要儲存」：
+   從主遊戲登入進來的玩家，倉庫(含天賦星盤 talentStars)和招募存檔(含命星 cst)本來就由 mz_account.js 存到帳號雲端，但最多等 60 秒才送；
+   關頁、換裝置太快就會沒存到。星盤、命星一有變動就立刻送雲端(acctNow)。公開版沒有帳號，只存在這台裝置。 */
+var starLast=null;function acctNow(){try{const a=parent!==window&&parent.MZTrialAccount;if(a&&a.flush)setTimeout(()=>{try{a.flush()}catch(e){}},300)}catch(e){}}
+function starMark(){if(!WHD)return;const j=JSON.stringify(WHD.talentStars||[]);if(starLast!==null&&j!==starLast)acctNow();starLast=j}
 function cstRecruit(k){if(!cstCan(k))return false;const s=mztLoad(),n=MZ_NAME[k],c=cstOf(k);if(c>=6){toast('🌟 「'+n+'」的命星已經全部點亮了！',2600);return false}
  if(cstTk(k)<1){toast('🎟 '+cstTkN(k)+'不夠：打贏 BOSS 可以拿到',2600);return false}
- if(cstRar(k)==='UR')s.utk--;else s.tk--;s.cst=s.cst||{};s.cst[n]=c+1;mztStore();
+ if(cstRar(k)==='UR')s.utk--;else s.tk--;s.cst=s.cst||{};s.cst[n]=c+1;mztStore();acctNow();
  const sl=CST_SL[c],T2=(CSTT[k]&&CSTT[k].s&&CSTT[k].s[sl])||{};
  try{advSfx('sfx-level-up',.7)}catch(_){}
  toast('🌟 重複招募！「'+n+'」點亮第 '+(c+1)+' 顆命星'+(T2.n?'「'+T2.n+'」':'')+(c+1>=6?'——命星全亮！專屬玩法提升到最高級！':''),4200);

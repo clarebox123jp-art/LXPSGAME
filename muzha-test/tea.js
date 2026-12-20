@@ -1370,7 +1370,7 @@ function fieldBook(){
     g.clearRect(0,0,S,S)
     g.save()
     if(d.portrait){g.beginPath();g.arc(S/2,y+46*k,46*k,0,7);g.clip()}
-    g.drawImage(sheet?monsterPixels(im,f,S):im,(S-w)/2,y,w,h)
+    g.drawImage(sheet?monsterPixels(im,f,S):im,(S-w)/2,y,w,h)   /* ★ 12-20 九尾空貓怪改讀修正版 _spx(每格四周多留空間)：整格畫進框裡，尾巴身體不會被切掉 */
     g.restore()
     tick++
     setTimeout(draw,125)
