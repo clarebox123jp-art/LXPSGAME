@@ -7576,7 +7576,7 @@ function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');co
  if(!best)for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}
  if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
 function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hidden)return;let pad=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.mapping==='standard'){pad=g;break}if(!pad)for(const g of navigator.getGamepads())if(g&&g.connected){pad=g;break}}catch(e){}if(!pad){GPD.has=0;return}
- GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer(),now=performance.now();
+ GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(B.some(Boolean)||A.some(v=>Math.abs(v)>.3))window.__mzActT=Date.now();   /* ★ 12-20 搖桿也算「有在玩」(連線閒置 10 分鐘自動離隊用) */if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer(),now=performance.now();
  let ax=A[0]||0,ay=A[1]||0;const mag=Math.hypot(ax,ay);
  /* ★ 12-20 老師「關視窗和互動同一顆鍵，關掉後同一下又打開」：換畫面(開／關視窗)那一刻按著的鍵，要放開後再按才算數 */
  if(L!==GPD.lay)GPD.lat=B.slice();

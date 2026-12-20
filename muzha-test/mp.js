@@ -252,8 +252,8 @@ function whyNot(r){var m=dupMap(r),k,i;for(i=1;i<=4;i++){var c=seatCard(r,i);if(
 var TEA=window.__mzTea,inTea=false,inForm=false,lobT=null,seenL={},pT={},lobSent='',lobSentAt=0,lobPend=false,lobLast='500,910,1,1,0,0',prevG={},rdySig='',roomSig='',cntSig='',capPrev=0,takeAt=0,myK='';
 function lobReset(){cardWant=null;choosing=false;inTea=false;inForm=false;seenL={};pT={};lobSent='';lobSentAt=0;lobPend=false;prevG={};rdySig='';roomSig='';cntSig='';capPrev=0;takeAt=0;myK='';if(lobT)clearInterval(lobT);lobT=setInterval(lobTick,125)}
 function lobStop(){choosing=false;try{G.groveMpClose?.()}catch(e){}G.roomFormation(null);if(lobT){clearInterval(lobT);lobT=null}teaHide();ASK={};askDraw()}
-function online(s){return s===mySeat||performance.now()-(seenL[s]||0)<6000}
-function counted(s){return s===mySeat||performance.now()-(seenL[s]||0)<20000}
+function online(s){return s===mySeat||performance.now()-(seenL[s]||0)<12000}   /* ★ 12-20 老師「朋友很容易斷線」：學校無線網路常卡幾秒，斷線判定 6→12 秒、移出座位 20→45 秒 */
+function counted(s){return s===mySeat||performance.now()-(seenL[s]||0)<45000}
 function cHum(r){return humans(r).filter(counted)}
 function allGo(r){var hs=cHum(r);return hs.length>0&&hs.every(function(s){var c=parse(r.card&&r.card[s]);return !!(c.g||c.r)})}
 function stOf(r,s){var c=parse(r.card&&r.card[s]);if(!online(s))return ['斷線','off'];if(s===capSeat(r)&&(c.g||c.r))return [whyNot(r)?'隊長・等大家':'隊長・選關卡中','ok'];if(c.r)return ['準備完成','ok'];if(c.g)return allGo(r)?['選英雄中','pick']:['準備出發','go'];return ['在茶館','tea']}
@@ -679,17 +679,22 @@ function startGame(r){if(!G.routes().trees.some(t=>t[0]===(parse(r.meta.cfg).rou
 function forget(){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}}
 let idleSince=Date.now(),idleLeaving=false,restPoint=null
 for(const ev of ['keydown','pointerdown','touchstart','wheel','pointermove'])window.addEventListener(ev,e=>{
- if(e.isTrusted&&(ev!=='pointermove'||e.buttons)&&!e.repeat)idleSince=Date.now()
+ if(e.isTrusted&&(ev!=='pointermove'||e.buttons)){idleSince=Date.now();idleWarned=false}
 },{capture:true,passive:true})
+/* ★ 12-20 老師「朋友很容易斷線」：原本 5 分鐘沒「真的按鍵／點螢幕」就自動離隊——用搖桿玩(搖桿送的是程式按鍵，不算)、按住方向鍵一直走(連續按鍵不算)、在茶館等朋友，都會被當成閒置踢出。
+   改成：搖桿、按住按鍵也算有在玩(game.html 寫 window.__mzActT)；閒置上限 5→10 分鐘，9 分鐘先跳提醒 */
+let idleWarned=false
 function idleCheck(){
- if(idleLeaving||!room?.seats?.[mySeat]||Date.now()-idleSince<=300000)return idleLeaving
+ {const a=+window.__mzActT||0;if(a>idleSince){idleSince=a;idleWarned=false}}
+ if(!idleLeaving&&room?.seats?.[mySeat]&&!idleWarned&&Date.now()-idleSince>540000){idleWarned=true;try{G.toast('⏰ 你已經 9 分鐘沒有操作，再 1 分鐘沒動就會自動離開隊伍',6000)}catch(e){}}
+ if(idleLeaving||!room?.seats?.[mySeat]||Date.now()-idleSince<=600000)return idleLeaving
  idleLeaving=true
  if(!started){exitLobby(false).finally(()=>{idleLeaving=false;idleSince=Date.now()});return true}
  const last=humans(room).every(i=>i===mySeat)
  N.update(exitUpdates(room,'mzRooms/'+slot+'/',mySeat,last)).then(()=>{
-  forget();G.toast('已閒置超過 5 分鐘，離開隊伍',1800)
+  forget();G.toast('已閒置超過 10 分鐘，離開隊伍',1800)
   setTimeout(quitToSolo,1800)
- },()=>{idleLeaving=false;idleSince=Date.now()-294000})
+ },()=>{idleLeaving=false;idleSince=Date.now()-594000})
  return true
 }
 function setAway(s,cs){
@@ -1237,12 +1242,12 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* 每一段「有變才送」，沒變的話隔一陣子補送一次(怕有人漏接) */
   function sec(k,str,keep){if(str!==secLast[k]||now-(secAt[k]||0)>keep){out.push(str);secLast[k]=str;secAt[k]=now}}
   /* 誰還在線上：6 秒沒收到平安訊號＝斷線，他操控的角色先交給電腦；回來了就還給他 */
-  if(now-stat.t0>8000)for(s=1;s<=4;s++)if(hum[s-1]&&s!==mySeat){var onl=room?.seats?.[s]&&now-(seen[s]||stat.t0)<6000?1:0;
+  if(now-stat.t0>8000)for(s=1;s<=4;s++)if(hum[s-1]&&s!==mySeat){var onl=room?.seats?.[s]&&now-(seen[s]||stat.t0)<12000?1:0;
     if(onl!==on[s]){on[s]=onl;if(!onl){for(i=1;i<=4;i++)if(ctl[i]===s)ctl[i]=0;G.toast(seatName(room,s)+' 斷線了，角色先交給電腦',3000)}else G.toast(seatName(room,s)+' 回來了',2400);applyCtl()}
     if(onl&&ctl[s]===0&&ctl.indexOf(s,1)<0){ctl[s]=s;applyCtl()}}
   /* ★ 12-19 老師「再輸入相同房號可以進得來自己的角色，不會遇到滿人」：真人斷線超過 20 秒(不是在茶館休息)，隊長把座位空出來(角色照樣電腦代打)、暫時開放申請；
      他輸入同一個房號就會送出申請，名字一樣隊長自動同意，接回同一個座位＝自己的角色。座位補回來後恢復原本的開放設定 */
-  if(isHost&&now-stat.t0>8000&&room?.seats){for(s=1;s<=4;s++)if(hum[s-1]&&s!==mySeat&&room.seats[s]&&!away[s]&&!freed[s]&&now-(seen[s]||stat.t0)>20000){freed[s]=1;goneNick[s]=seatName(room,s);var fu={},fp='mzRooms/'+slot+'/';fu[fp+'seats/'+s]=null;if(room.meta&&!room.meta.open){fu[fp+'meta/open']=1;fu[fp+'meta/who']=whoTx(room);room.meta.open=1;reopen=true}N.update(fu).catch(function(){})}
+  if(isHost&&now-stat.t0>8000&&room?.seats){for(s=1;s<=4;s++)if(hum[s-1]&&s!==mySeat&&room.seats[s]&&!away[s]&&!freed[s]&&now-(seen[s]||stat.t0)>45000){freed[s]=1;goneNick[s]=seatName(room,s);var fu={},fp='mzRooms/'+slot+'/';fu[fp+'seats/'+s]=null;if(room.meta&&!room.meta.open){fu[fp+'meta/open']=1;fu[fp+'meta/who']=whoTx(room);room.meta.open=1;reopen=true}N.update(fu).catch(function(){})}
    for(s=1;s<=4;s++)if(freed[s]===2&&room.seats[s]&&!isAsk(room,s)){delete freed[s];delete goneNick[s];seen[s]=now}   /* 座位補回來：重新起算 20 秒，不然剛同意的人還沒送出第一個封包就又被清掉 */
    if(reopen&&!Object.keys(freed).length){reopen=false;var ru={};ru['mzRooms/'+slot+'/meta/open']=null;ru['mzRooms/'+slot+'/meta/who']=null;if(room.meta)room.meta.open=null;N.update(ru).catch(function(){})}}
   /* 倒下的人如果有自己管的電腦隊友還站著，自動換過去(和單人「倒下換人」一樣) */
@@ -1352,8 +1357,8 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     G.eng.btSet(onWorld.bt,onWorld.boss,onWorld.gp)}}
 
 /* 隊長不見了(9 秒沒有任何世界訊號)：還在線上、座位號最小的人接手 */
-function checkHost(now){if(isHost||taking||now-stat.t0<10000||now-lastW<9000)return;
-  for(var s=1;s<=4;s++){if(!hum[s-1]||s===capS)continue;if(s===mySeat)break;if(now-(seen[s]||0)<6000)return}
+function checkHost(now){if(isHost||taking||now-stat.t0<10000||now-lastW<15000)return;
+  for(var s=1;s<=4;s++){if(!hum[s-1]||s===capS)continue;if(s===mySeat)break;if(now-(seen[s]||0)<12000)return}
   taking=true;var up={};up['mzRooms/'+slot+'/meta/host']=N.user().uid;N.update(up).then(function(){taking=false},function(){taking=false;lastW=now-5000})}
 function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg).h;if(lh)for(var ls=1;ls<=4;ls++)if(lh[ls-1]&&!hum[ls-1])lateApply(ls)}catch(e){}var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;
   // 換隊長後，預警與飛行特效的序號會從頭開始。
