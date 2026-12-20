@@ -1250,7 +1250,7 @@ body:not(.touch) #qb #qbtip{order:30}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../el9.js?v=T1218au"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218cd"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="../muzha-test/fx1220_hit.js?v=T1218cd"></script><script src="../muzha-test/fx1220_warn.js?v=T1218cd"></script><script src="../muzha-test/fx1220_sig.js?v=T1218cd"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
+<script src="../el9.js?v=T1218au"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218cd"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="../muzha-test/fx1220_hit.js?v=T1218cd"></script><script src="../muzha-test/fx1220_warn.js?v=T1218cd"></script><script src="../muzha-test/fx1220_sig.js?v=T1218cd"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script><script src="../muzha-test/fx1220_twrelief.js?v=T1218cd"></script><script src="../muzha-test/fx1220_tw.js?v=T1218cd"></script><script src="../muzha-test/fx1220_twmotif.js?v=T1218cd"></script><script src="../muzha-test/fx1220_twfx.js?v=T1218cd"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/realms.js?v=T1218cd"></script>
@@ -9712,7 +9712,7 @@ function twHud(){
  twPanel.style.pointerEvents=press?'auto':'none'
  twPanel.style.background=wait?'#172d49':e.twPressed?'#135940':'#ffd558'
  twPanel.style.color=wait||e.twPressed?'white':'#432100'
- twPanel.textContent=cmd+' · '+(e.twPressed?'已啟動':wait?'準備…':guide+hits)+'　'+e.wt.toFixed(1)+' 秒'
+ twPanel.textContent=cmd+(e.ty==='rm_gorgonqueen'&&mode==='guard'?'（或背對蛇后）':'')+' · '+(e.twPressed?'已啟動':wait?'準備…':guide+hits)+'　'+e.wt.toFixed(1)+' 秒'
 }
 function twPass(e){
  if(S0.mp===1&&e.twOkNet>time)return true
@@ -9729,10 +9729,14 @@ function twPass(e){
   default:return !!e.twPressed
  }
 }
+/* ★ T1218cd Codex 1220 石化蛇后「石化魔眼」：雙瞳射光那一刻(原本的判定時間)逐位隊員看「角色面向」和「指向蛇后」的夾角，背對蛇后(內積<0)＝這招完全不受傷、不石化、不吃負面；
+   正側面或站在同一點不算。只保護自己，不會觸發全隊「破綻增傷」；原本架盾的破解照舊。連線時 hitAll 會換成每位隊員自己的位置與面向各自判定。 */
+function gazeDodge(e){if(e.ty!=='rm_gorgonqueen')return false;const v=heroFaceV(),dx=e.x-S0.x,dy=e.y-S0.y;if(dx*dx+dy*dy<4)return false;return v[0]*dx+v[1]*dy<0}
 function twStrike(e,o,big){
  const st=e.d.tw.status
  let drain=0
  hitAll(o,()=>{
+  if(big&&e.d.tw.mode==='guard'&&gazeDodge(e)){addTxt(S0.x,S0.y-(S0.gh||0)*12-70,'背對閃過魔眼！','#c8f7ff',1);return}
   const h=hero(),hp=h.hp
   hurtHero(h,big?e.sp*1.38:e.atk*1.28,{src:e})
   if(hp<=h.hp)return
@@ -9747,16 +9751,25 @@ function twStrike(e,o,big){
 function twFxOn(){return !!window.TWFX&&!!OP_TELE&&!OP_FXOFF&&!MZ_RM}
 function twFxSnd(j,end,ok){try{if(!window.TWFX||!sndOn||!OP_SFXV||!sndSlot())return;const c=acx();TWFX.snd(c,c.destination,j,end,ok)}catch(err){}}
 function twFxTag(o,e,k){const n=+String(e.ty||'').slice(2);if(o&&!o.hide&&n>=1&&n<=26){o.twj=(n-1)*2+k;o.bx=e.x;o.by=e.y;o.ba=Math.atan2(S0.y-e.y,S0.x-e.x);twFxSnd(o.twj,0,0)}return o}
-function twFxFin(o){const ok=!!(o.twj&1)&&!!(o.src&&o.src.twWeak>time);if(window.TWFX)TWFX.fin(o,ok,time);twFxSnd(o.twj,1,ok)}
-function twFxFins(){if(!window.TWFX)return;if(!twFxOn()){TWFX.clear();return}try{TWFX.fins(ctx,time,MZQ,floor3)}catch(err){TWFX.clear()}}
+function twFxFin(o,t0){const ok=!!(o.twj&1)&&!!(o.src&&o.src.twWeak>time);if(window.Upgrade){TW20F.push({o,t0:t0==null?time:t0});while(TW20F.length>8)TW20F.shift()}else if(window.TWFX)TWFX.fin(o,ok,time);twFxSnd(o.twj,1,ok)}
+/* ★ T1218cd Codex 1220 台灣王特效 05_tw(fx1220_tw*.js：Relief/TW1220/Motif/Upgrade)：預警期只畫幾何預警(不畫招式物件)，
+   判定那一刻(t≥dur 當幀)才從進度 0 畫命中；破解成功只出薄荷色解鎖碎光。傷害、時間、音效都照舊。 */
+const TW20F=[];
+function tw20Release(g,o,e){const u=e/.9;g.save();g.translate(o.bx,o.by-32);g.globalAlpha=.85*(1-u)**2;g.lineCap='round';
+ for(let k=0;k<12;k++){g.rotate(Math.PI/6);const r=80+u*125;g.beginPath();g.moveTo(r,0);g.lineTo(r+14,5);g.lineTo(r+24,-2);g.strokeStyle=k%2?'#71ffd7':'#fff7ac';g.lineWidth=3;g.stroke()}g.restore()}
+function tw20Fins(){const q=OP_FXOFF||window._mzFxOff?2:MZQ;for(let i=TW20F.length-1;i>=0;i--){const f=TW20F[i],e=time-f.t0;if(e>=.9||e<0){TW20F.splice(i,1);continue}const o=f.o,ok=!!(o.twj&1)&&!!(o.src&&o.src.twWeak>f.t0-.01);
+  floor3(o.x,o.y,()=>{try{if(ok)tw20Release(ctx,o,Math.max(.000001,e));else{ctx.save();ctx.globalAlpha=.76*Math.min(1,(.9-e)*4);Upgrade.draw(ctx,o,q,Math.max(.000001,e),false);ctx.restore()}}catch(err){TW20F.splice(i,1)}})}}
+function twFxFins(){if(window.Upgrade){if(!twFxOn()){TW20F.length=0;return}return tw20Fins()}if(!window.TWFX)return;if(!twFxOn()){TWFX.clear();return}try{TWFX.fins(ctx,time,MZQ,floor3)}catch(err){TWFX.clear()}}
 /* ★ T1218ah 台灣王爆發：能量集滿、或 HP 第一次掉到 50%(必放)施放「極・破解招名」——無敵＋特寫，連續 6 波追人的招式範圍(第 6 波全場只留 2 個安全圈) */
-function twBurst(e){const N=6,gap=.85,pre=1,nm='極・'+e.d.sk[1].n,{shape,status}=e.d.tw,B=L.boss,arena={x:B.rx*CW*T,y:B.ry*CH*T,w:CW*T,h:CH*T};
+/* ★ T1218cd Codex 1220 首領大招震動音效：同一次施放只在第一波攻擊真的打出來時播一次 地震.mp3 開頭 1 秒(12ms 淡入、0.56 秒起淡出)，走原本音效音量與靜音；震動沿用原本的 shake */
+function quake20(c){if(c&&c.q20)return;if(c)c.q20=1;if(!sndOn||OP_SFXV<=0||document.hidden)return;try{advBuf('../地震.mp3').then(b=>{if(!b||!sndOn)return;const a=acx(),s=a.createBufferSource(),g=a.createGain(),t=a.currentTime,v=.9;s.buffer=b;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+.56);g.gain.linearRampToValueAtTime(0,t+1);s.connect(g);g.connect(a.destination);s.start(t,0,1.02)})}catch(err){}}
+function twBurst(e){const C20={},N=6,gap=.85,pre=1,nm='極・'+e.d.sk[1].n,{shape,status}=e.d.tw,B=L.boss,arena={x:B.rx*CW*T,y:B.ry*CH*T,w:CW*T,h:CH*T};
  bBurstPrep(e,nm,pre+N*gap+.8);bSay(e,'見識一下'+e.d.sk[1].n+'的真正力量！');toast('💥 '+e.d.n+' 施放爆發「'+nm+'」！看紅圈閃開，最後一波躲進安全圈！',2600);
  for(let k=0;k<N;k++)S0.sched.push({t:pre+k*gap,f:()=>{if(e.hp<=0||!S0.bt)return;const last=k===N-1;let o;
   if(last){const safe=[];for(let i=0;i<2;i++){const B2=S0.bt;const a=Math.random()*6.28,dd=Math.random()*Math.max(40,(B2?B2.r:300)-110);safe.push({x:(B2?B2.x:e.x)+Math.cos(a)*dd,y:(B2?B2.y:e.y)+Math.sin(a)*dd,r:80})}o={sh:'all',...arena,safe}}
   else{const p=bTeamPos(bRandTeam());if(!p)return;const a=Math.atan2(p.y-e.y,p.x-e.x);o=shape==='線'?{sh:'r',x:e.x,y:e.y,a,len:560,w:120}:shape==='扇'?{sh:'f',x:e.x,y:e.y,r:380,a,sp:.9}:shape==='環'?{sh:'c',x:p.x,y:p.y,r:130}:{sh:'c',x:p.x,y:p.y,r:120}}
   const dur=last?1.6:.8,t=twFxTag(tele({...o,dur,col:'r',ground:1,src:e}),e,last?1:0);
-  S0.sched.push({t:dur*(assist?1.4:1),f:()=>{if(e.hp<=0||!S0.bt)return;if(last)shake=Math.max(shake,10);
+  S0.sched.push({t:dur*(assist?1.4:1),f:()=>{if(e.hp<=0||!S0.bt)return;quake20(C20);if(last)shake=Math.max(shake,10);
    let hitN=0;hitAll(t,()=>{const h=hero();hitN++;hurtHero(h,e.sp*(last?1.7:1.05),{src:e});if(status!=='drain'&&status!=='heal')addSt(h,status,last?1:.6,1)});
    if(hitN&&(status==='heal'||status==='drain'))dmgHealE(e,e.mh*(last?.03:.008));fx({k:'ring',x:t.x||e.x,y:(t.y||e.y)-20,r:last?220:110,c:'#ff6a3c'})}})}})}
 function twAI(e,dt,d,slow){
@@ -9992,7 +10005,7 @@ function update(dt){if(waitRoll())return;if(S0.angP){S0.angP=0;angelDo();return}
   if(!hit&&!p.homing&&solid(tAt(p.x,p.y+20),1,1))hit=true;
   if(hit||p.life<=0)S0.proj.splice(i,1)}
  // 預警
- for(let i=S0.tele.length-1;i>=0;i--){const o=S0.tele[i];o.t+=dt;if(o.t>=o.dur+.05){if(o.twj!=null&&!o.hide)twFxFin(o);S0.tele.splice(i,1)}}
+ for(let i=S0.tele.length-1;i>=0;i--){const o=S0.tele[i];o.t+=dt;if(o.t>=o.dur&&!o.twF&&o.twj!=null&&!o.hide){o.twF=1;twFxFin(o,time-(o.t-o.dur))}if(o.t>=o.dur+.05){S0.tele.splice(i,1)}}
  // 黏液
  if(window.FXE)FXE.step(dt);S0.fx.forEach(f=>{f.t+=dt;if(EVT==='rain'&&f.k==='goo')f.t+=dt;if(f.k==='goo'&&dist(f.x,f.y,S0.x,S0.y)<f.r&&S0.air<=0&&!h.st.slow&&!h.st.start)addSt(h,'slow',.3,1);if(f.k==='spore'&&dist(f.x,f.y,S0.x,S0.y)<f.r&&S0.air<=0&&!h.st.poison)addSt(h,'poison',.3,1,{per:h.mh*.01})});S0.fx=S0.fx.filter(f=>f.t<(f.life||.5));
  S0.txt.forEach(t=>{t.t+=dt;if(t.num){const e=Math.min(1,t.t/.9);t.y=t.y0-46*(1-Math.pow(1-e,3))}else t.y-=28*dt});S0.txt=S0.txt.filter(t=>t.t<1);
@@ -11178,7 +11191,7 @@ function drawTele(o,line){if(gpOn()&&(o.sh==='box'||o.sh==='all'))return drawTel
  if(window.Warning1220){   /* ★ T1218cd Codex 1220 預警 02_warn(fx1220_warn.js)：危險區只畫一次、雙安全圈交集不再誤填紅、大紅圈維持原底色；倒數字、判定、時間都照舊。時間到(t≥dur)當幀就撤掉預警，交給命中特效 */
   if(o.t>=o.dur){ctx.restore();return}
   let ok=false;try{const gp=gpOn()?GP:1;ok=Warning1220.draw(ctx,Object.assign({},o,{a:o.sh==='r'||o.sh==='f'?gpA(o.a):o.a,gp}),{MZQ,line,_mzFxOff:!!(OP_FXOFF||window._mzFxOff),still:!!MZ_RM})}catch(err){ok=false}
-  if(ok){if(o.rock&&!line&&o.sh==='c'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*p*.8,o.r*p*.5,0,0,7);ctx.fill()}ctx.restore();if(!line&&o.twj!=null&&twFxOn())try{TWFX.draw(ctx,o,MZQ,0,0)}catch(err){}return}}
+  if(ok){if(o.rock&&!line&&o.sh==='c'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*p*.8,o.r*p*.5,0,0,7);ctx.fill()}ctx.restore();if(!line&&o.twj!=null&&twFxOn()&&!window.Upgrade)try{TWFX.draw(ctx,o,MZQ,0,0)}catch(err){}return}}
  if(line){drawTeleLine(o,base,p);ctx.restore();return}   /* ★ 12-09 樹冠上那層:只畫外框＋進度線,不塗滿 */
  ctx.fillStyle=`rgba(${base},${.12+.12*p+(danger?.09:0)})`;ctx.strokeStyle=`rgba(${base},.9)`;ctx.lineWidth=danger?4+2*p:2.5;
  if(o.sh==='c'){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=`rgba(${base},.35)`;ctx.beginPath();ctx.arc(o.x,o.y,o.r*p,0,7);ctx.fill();if(o.rock){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*p*.8,o.r*p*.5,0,0,7);ctx.fill()}}
@@ -11187,7 +11200,7 @@ function drawTele(o,line){if(gpOn()&&(o.sh==='box'||o.sh==='all'))return drawTel
  else if(o.sh==='box'){ctx.fillStyle=`rgba(${base},${.22+.3*p})`;ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeRect(o.x,o.y,o.w,o.h);ctx.fillStyle=`rgba(${base},.35)`;ctx.fillRect(o.x,o.y,o.w*p,o.h)}
  else if(o.sh==='all'){ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);o.safe.forEach(s=>{ctx.moveTo(s.x+s.r,s.y);ctx.ellipse(s.x,s.y,s.r,s.r*(gpOn()?GP:1),0,0,Math.PI*2,true)});ctx.fillStyle=`rgba(${base},${.3+.35*p})`;ctx.fill('evenodd');
   o.safe.forEach(s=>{ctx.strokeStyle='#7fff9a';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(s.x,s.y,s.r,s.r*(gpOn()?GP:1),0,0,7);ctx.stroke();ctx.fillStyle='#d6ffe0';ctx.font='bold 16px '+FNT;ctx.textAlign='center';ctx.fillText('安全',s.x,s.y+6)})}
- ctx.restore();if(o.twj!=null&&twFxOn())try{TWFX.draw(ctx,o,MZQ,0,0)}catch(err){}}
+ ctx.restore();if(o.twj!=null&&twFxOn()&&!window.Upgrade)try{TWFX.draw(ctx,o,MZQ,0,0)}catch(err){}}
 function drawTeleLine(o,base,p){ctx.strokeStyle=`rgba(${base},.95)`;ctx.lineWidth=3;ctx.setLineDash([10,6]);
  if(o.sh==='c'){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1,o.r*p),0,7);ctx.stroke()}
  else if(o.sh==='r'){ctx.translate(o.x,o.y);ctx.rotate(gpA(o.a));ctx.strokeRect(0,-o.w/2,o.len,o.w);ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(o.len*p,-o.w/2);ctx.lineTo(o.len*p,o.w/2);ctx.stroke()}else if(o.sh==='box'){ctx.strokeRect(o.x,o.y,o.w,o.h)}
