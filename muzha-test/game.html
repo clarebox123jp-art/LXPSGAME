@@ -3938,7 +3938,7 @@ function mzSetOther(k,v){
  const cv=x=>Math.max(0,Math.min(1,(+x||0)/100));if(k==='lite'){v=v==='on'||v==='off'?v:'auto';MZPrefs.set('lite',v);mzLiteApply(v);return}
  if(k==='snd')sndOn=!!v;else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else if(k==='sMsg')OP_MSG=v?1:0;else if(k==='sDmg')OP_DMG=v?1:0;else if(k==='sHeal')OP_HEAL=v?1:0;else return;if(!sndOn||!OP_SFXV)ambMute();mzVolApply();saveOpt()}
 function mzSetOpen(){if(!window.MZSET||$('mzSetW'))return;const mp=!!(S0&&S0.mp),wasP=paused;releaseTouch();teamMenu(false);if(!mp)paused=true;for(const k in keys)keys[k]=0;   /* 單人：開著選單時暫停；連線：不暫停 */
- MZSET.open({game:true,aiNames:AUTO_N,keymap:{list:()=>KEYACT.map(a=>({id:a[0],n:a[1],def:a[2],cur:kmCur(a[0])})),label:kmLabel,set:kmSet,reset:kmReset},
+ MZSET.open({game:true,aiNames:AUTO_N,form:{note:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'打開「英雄召集」：換隊員、換隊長、看能力和裝備。':S0&&S0.team?(runFormWhy()||'打開「英雄召集」：換隊員、換隊長、看能力和裝備。換上來的英雄沿用那一格的血量比例和能量；被換下的英雄裝備放回包包。'):'',why:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'':S0&&S0.team?runFormWhy():'現在不能編組',go:()=>{if(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()){window.__mzTeaSwap&&window.__mzTeaSwap()}else runForm()}},keymap:{list:()=>KEYACT.map(a=>({id:a[0],n:a[1],def:a[2],cur:kmCur(a[0])})),label:kmLabel,set:kmSet,reset:kmReset},
  padmap:{list:()=>PAD_ACT.map(a=>({id:a[0],n:a[1],def:PAD_DEF[a[0]]||'',cur:padCur(a[0])})),label:c=>padLabel(c),set:padSet,reset:padReset,capture:padCapture,cancel:()=>{GPD.cap=null},on:()=>!!GPD.on},
   mapView:!MZ_NO3D&&S0&&(!wasP||$('modal').style.display!=='none'&&$('pR'))?()=>chooseMapView(null,()=>{if(wasP)openPause();else closeModal();mzSetOpen()}):null,
   get:mzSetGet,set:mzSetSet,fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:MZTEST,note:()=> (mp?'🌐 連線中不暫停　':'⏸ 暫停中　')+MZPrefs.note(),test:k=>{if(k==='sfxVol')mzBeep(1)},onClose(){if(!mp)paused=wasP}})}
@@ -13468,6 +13468,21 @@ let fmRoom=null
 /* ★ T1218o 老師 12-18「茶館按 P 的英雄編組頁右下要能替換四個隊員(單人模式變成無法替換很怪)」：單人改開完整四人編組(茶館版：不用按準備、按「完成編組」回茶館)；連線房間仍用只換自己的頁面 */
 let FM_TEA=null;
 function teaForm(refresh){const pp=paused;FM_TEA={refresh,pp};formation(()=>{})}
+/* ★ 12-20 老師「暫停鍵打開的設定視窗新增編組頁，打開英雄召集畫面方便替換和整備角色；迷宮中也是」：
+   迷宮中(單人)也能開英雄召集換人：人數不變；換上來的英雄沿用被換下那格的血量比例、能量、爆發冷卻和位置(倒下的那格換上來也是倒下，不能用換人復活)；被換下的英雄身上的裝備放回包包。
+   連線、戰鬥中(知識戰/遭遇戰)、BOSS、教學關不能換。 */
+function runFormWhy(){if(!S0||!S0.team)return '';if(S0.mp)return '連線中不能在迷宮裡換隊員';if(S0.tut)return '教學關不能換隊員';if(S0.bt||S0.boss)return '戰鬥中不能換隊員';if(S0.dead||S0.won)return '探險結束了';return ''}
+function runForm(){const why=runFormWhy();if(why){toast(why,2200);return}const old=S0.team.slice();teamK=old.map(t=>t.k);leader=old[S0.ai||0].k;
+ teaForm(()=>{try{runFormApply(old)}catch(e){console.warn(e)}})}
+function runFormApply(old){const ks=teamK.slice();if(!S0||S0.team.length!==old.length)return;
+ if(ks.length!==old.length){toast('迷宮中要維持 '+old.length+' 位隊員，這次沒有換',2600);teamK=old.map(t=>t.k);return}
+ const out=old.filter(t=>!ks.includes(t.k)),sta={v:STA.v,ex:STA.ex,t:STA.t};let oi=0,chg=0;
+ const nt=ks.map(k=>{const o=old.find(t=>t.k===k);if(o)return o;const r=out[oi++],n=mkHero(k);chg++;
+  n.alive=r.alive?1:0;n.hp=r.alive?Math.max(1,Math.round(n.mh*r.hp/Math.max(1,r.mh))):0;n.en=r.en;n.cd.bu=Math.max(n.cd.bu||0,r.cd?.bu||0);if(r.ps)n.ps=r.ps;
+  if(r.eq&&r.eq.length){S0.gearBag=S0.gearBag||[];S0.gearBag.push(...r.eq);r.eq=[]}if(r.tre){n.tre=r.tre;r.tre=null}try{eqRecalc(n)}catch(e){}return n});
+ STA.v=sta.v;STA.ex=sta.ex;STA.t=sta.t;
+ const ai=Math.max(0,ks.indexOf(leader));S0.team=nt;S0.ai=ai;try{buildTeamHud()}catch(e){}try{switchTo(ai,1)}catch(e){}
+ toast(chg?'🔁 換好隊員了！被換下的英雄裝備已放回包包':'隊伍順序已更新',2200)}
 function teaFormEnd(){const t=FM_TEA;FM_TEA=null;if(!t)return;fmClose();fmDone=null;saveOpt();paused=t.pp;try{t.refresh&&t.refresh()}catch(e){}}
 function pickTea(current,online,refresh){
  const back=()=>roomFormation(null)
@@ -13766,7 +13781,7 @@ function fmReadyUi(){if(!MZTEST)return;const el=$('form'),go=$('fmGo');if(!el||!
  el.querySelectorAll('.fm-slot.on').forEach(c=>{const k=c.dataset.k;c.style.position='relative';let m=c.querySelector('.fm-rdy');if(FM_RD.has(k)){if(!m){m=document.createElement('i');m.className='fm-rdy';m.textContent='✔';m.style.cssText='position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#16c24a;border:2px solid #fff;color:#fff;font:900 17px/22px sans-serif;text-align:center;font-style:normal;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.5)';if(c.offsetWidth<80){m.style.width=m.style.height='15px';m.style.font='900 10px/12px sans-serif';m.style.right='1px';m.style.top='1px';m.style.borderWidth='1px'}/* 手機格子小：勾勾縮到角落，不蓋住小人的臉 */c.appendChild(m)}}else if(m)m.remove()});
  const n=teamK.filter(k=>FM_RD.has(k)).length,all=teamK.length>0&&n===teamK.length,box=go.parentNode,sp=box.querySelector('span');if(sp)sp.textContent=!teamK.length?'先點左邊的英雄加入隊伍喔！':all?'全隊都準備好了，出發吧！':'每位英雄都按「準備好了」才能出發（'+n+'／'+teamK.length+'）';
  go.textContent='▶ 選難度';go.disabled=!all;go.style.opacity=all?'':'.45';
- if(FM_TEA){go.textContent='✔ 完成編組';go.disabled=!teamK.length;go.style.opacity=teamK.length?'':'.45';if(sp)sp.textContent=teamK.length?'點左邊的英雄換進隊伍，★ 是隊長；換好按「完成編組」回茶館':'先點左邊的英雄加入隊伍喔！';const r0=$('fmRdy');if(r0)r0.style.display='none';el.querySelectorAll('.fm-rdy').forEach(x=>x.remove());return}
+ if(FM_TEA){go.textContent='✔ 完成編組';go.disabled=!teamK.length;go.style.opacity=teamK.length?'':'.45';if(sp)sp.textContent=teamK.length?'點左邊的英雄換進隊伍，★ 是隊長；換好按「完成編組」'+(S0&&S0.team&&!S0.won&&!S0.dead?'回到迷宮':'回茶館'):'先點左邊的英雄加入隊伍喔！';const r0=$('fmRdy');if(r0)r0.style.display='none';el.querySelectorAll('.fm-rdy').forEach(x=>x.remove());return}
  let rb=$('fmRdy');if(!rb){rb=document.createElement('button');rb.id='fmRdy';rb.style.cssText='min-height:44px;padding:6px 14px;margin-right:8px;border-radius:14px;border:2px solid #16c24a;background:#0f3d22;color:#d8ffe4;font:inherit;font-weight:800;white-space:nowrap';box.insertBefore(rb,go)}
  const k=fmFocus,inT=teamK.includes(k),nx=teamK.find(x=>!FM_RD.has(x));
  if(inT){rb.style.display='';const sm=innerWidth<900;rb.style.padding=sm?'4px 8px':'6px 14px';rb.style.fontSize=sm?'13px':'';rb.disabled=FM_RD.has(k);rb.textContent=FM_RD.has(k)?'✓ 已準備':(sm?'👍 準備好了':'👍 '+HD[k].n+' 準備好了');rb.onclick=()=>{if(!FM_RD.has(k)){FM_RD.add(k);try{advSfx('sfx-reward-use',.5)}catch(e){}const t=teamK.find(x=>!FM_RD.has(x));if(t)fmFocus=t}fmDraw()}}

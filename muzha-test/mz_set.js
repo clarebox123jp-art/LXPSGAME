@@ -64,13 +64,13 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
- const pages=Object.keys(groups).filter(p=>host.game||p!=='冒險').concat(host.keymap?['操控']:[])
+ const pages=Object.keys(groups).filter(p=>host.game||p!=='冒險').concat(host.keymap?['操控']:[]).concat(host.form?['編組']:[])   /* ★ 12-20 老師：設定視窗新增「編組」頁(打開英雄召集) */
  const keys=Object.keys(labels).filter(k=>k==='mapView'?!!host.mapView:
   k in groups.冒險||k==='sFollow'||k==='sAuto'?host.game:k==='autoFs'?host.autoFs:!['sMsg','sDmg','sHeal'].includes(k)||g(k)!=null)
  w.innerHTML='<div class="mzs-p" role="dialog" aria-modal="true" aria-label="遊戲設定"><h3>遊戲設定</h3><div class="mzs-n"></div>'+
  '<div class="mzs-nav">'+pages.map(p=>'<button type="button" data-page="'+p+'">'+p+'</button>').join('')+'</div>'+
  '<div class="mzs-list">'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
- '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div>'+(host.keymap?'<div class="mzs-km" hidden></div>':'')+'</div><button type="button" class="mzs-x">完成</button></div>'
+ '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div>'+(host.keymap?'<div class="mzs-km" hidden></div>':'')+(host.form?'<div class="mzs-fm" hidden><p class="mzs-kmh"></p><button type="button" class="mzs-fmgo">👥 打開英雄召集（編組）</button></div>':'')+'</div><button type="button" class="mzs-x">完成</button></div>'
  const positions=new Map(),list=w.querySelector('.mzs-list')
  let activePage
  function page(p){
@@ -80,6 +80,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   w.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===p)))
   keys.forEach(k=>btn(k).hidden=!(k in (groups[p]||{})))
   {const km=w.querySelector('.mzs-km');if(km){km.hidden=p!=='操控';if(p==='操控')kmDraw()}}
+  {const fm=w.querySelector('.mzs-fm');if(fm){fm.hidden=p!=='編組';if(p==='編組'){let why='';try{why=host.form.why()}catch(e){}fm.querySelector('p').textContent=(()=>{try{return host.form.note()}catch(e){return ''}})();const b=fm.querySelector('.mzs-fmgo');b.disabled=!!why;b.onclick=()=>{close();setTimeout(()=>{try{host.form.go()}catch(e){}},30)}}}}
   w.querySelectorAll('.mzs-s').forEach(r=>r.hidden=p!=='音效')
   list.scrollTop=positions.get(p)||0
  }
