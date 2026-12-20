@@ -189,6 +189,40 @@ function gemBind(st,k){
   A.sfx('sfx-sel',.5);rd()
  })
 }
+/* ★ 12-20 老師：圖鑑「💎 鑲嵌技能」不放說明文，右邊一次列出六件裝備＋至寶全部的鑲嵌槽(不用捲動)，點槽位後左邊列出能裝在這格的寶石 */
+function dxGemPane(k){
+ const W=A.wh(),list=A.gemLibrary(),bound=A.gemBook().bound,tr=treOf(k),eq=worn(k),items=[...eq,tr].filter(q=>A.gemCap(q))
+ const all=[...W.g,...W.t],run=inRun(),active=A.gemActive({eq:eq,tre:tr})
+ const row=items.find(q=>q.gid===gemSel)||items[0]
+ if(!row||row.gid!==gemSel||gemIdx>=A.gemCap(row)){gemSel=row?.gid||'';gemIdx=0}
+ const find=(q,i)=>list.find(g=>bound[g.id]?.[0]===q.gid&&bound[g.id][1]===i)
+ const cats=['素質','元素攻擊','元素防禦','英雄']
+ const icon=g=>g.k&&A.gemIcoH?A.gemIcoH(g.tier,0,g.k,g.n):'<i class="gc" style="background-position:'+['0 0','100% 0','0 100%','100% 100%'][cats.indexOf(g.cat)]+'"></i>'
+ const parts=A.EQ_SL.map(s=>[s[2]+' '+s[1],eq.filter(q=>q.slot===s[0])[0]||null]).concat([['💎 至寶',tr||null]])
+ const R=parts.map(([lab,q])=>{const cap=A.gemCap(q),j=items.indexOf(q);let b=''
+  if(!q)b='<span class="gsX">沒有裝備</span>'
+  else if(!cap)b='<span class="gsX">'+(q.r==='rare'||!q.r?'稀有無槽':'沒有槽')+'</span>'
+  else for(let i=0;i<cap;i++){const g=find(q,i),on=g&&active.some(v=>v.id===g.id)
+   b+='<button data-socket="'+j+','+i+'" class="gsB'+(q===row&&i===gemIdx?' active':'')+(g?'':' em')+(g&&!on?' off':'')+'" title="'+A.esc(g?g.name+'：'+g.desc:'空槽')+'">'+(g?icon(g)+'<span>'+(g.k?(bound[g.id][2]==='gY'?'Y·':'T·'):'')+A.esc(g.name)+(on&&g.el?' Lv.'+active.filter(x=>x.cat===g.cat&&x.el===g.el).length:'')+'</span>':'<span>◇ 空槽</span>')+'</button>'}
+  return '<div class="gsRow'+(q&&q===row?' on':'')+'"><div class="gsN"><b>'+lab+'</b><small>'+(q?A.esc(q.n):'')+'</small></div><div class="gsS">'+b+'</div></div>'}).join('')
+ const curGem=row&&find(row,gemIdx)
+ let L='<div id="gemMsg" role="status" class="gsMsg"></div>'
+ if(!row)L+='<p class="nt">穿上史詩以上的裝備或至寶才有鑲嵌槽。</p>'
+ else{
+  L+='<div class="gsCur"><b>'+A.esc(row.n)+' · 槽 '+(gemIdx+1)+'</b>'+(curGem?'<div>'+icon(curGem)+'<b>'+A.esc(curGem.name)+'</b><small>'+A.esc(curGem.desc)+'</small></div>':'<small>空槽：點下面的寶石鑲進去</small>')
+   +'<div class="gsAct">'+(curGem?'<button data-gem=""'+(run?' disabled':'')+'>拆下</button>':'')+(curGem?.k&&!run?'<button data-hot="gT">設為 T</button><button data-hot="gY">設為 Y</button>':'')+'</div></div>'
+  if(run)L+='<p class="nt">探險中只能查看，回茶館才能鑲嵌。</p>'
+  const ok=list.filter(g=>A.gemFits(g,row))
+  if(ok.some(g=>g.k))L+='<input id="gemQuery" type="search" aria-label="搜尋英雄或招式" placeholder="搜尋英雄或招式" class="gsQ" value="'+A.esc(gemSearch)+'">'
+  L+='<div class="catalog">'
+  cats.forEach(c=>{const gs=ok.filter(g=>g.cat===c);if(!gs.length)return
+   L+='<div class="gsH">'+icon({cat:c})+c+'</div>'
+   gs.forEach(g=>{const p=bound[g.id],q=p&&all.find(v=>v.gid===p[0]),here=g===curGem
+    L+='<button data-gem="'+A.esc(g.id)+'"'+(run||here?' disabled':'')+'><b>'+icon(g)+A.esc(g.name)+'</b><small>'+A.esc(g.desc)+'</small><em>'+(here?'目前鑲嵌':q?'移自 '+A.esc(q.n):curGem?'替換':'鑲嵌')+'</em></button>'})})
+  if(!ok.length)L+='<p class="nt">還沒有能裝在這格的寶石。</p>'
+  L+='</div>'}
+ return '<div class="gsW"><div class="gsL">'+L+'</div><div class="gsR">'+R+'</div></div>'
+}
 function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inRun(),i=ti(k),st=el.firstChild;
   var cnt=function(s){if(i>=0)return (A.S0.gearBag||[]).filter(function(q){return q.slot===s}).length;if(run)return 0;return A.wh().g.filter(function(q){return q.slot===s&&q.on!==A.name(k)&&!q.hold}).length};
   var slot=function(s){var g=eq.filter(function(q){return q.slot===s[0]})[0],c=cnt(s[0]);return '<button class="slot'+(sl===s[0]?' on':'')+'" data-sl="'+s[0]+'"'+(g?' style="border-color:'+A.esc(g.color||'#d8c08a')+'"':'')+'><small>'+s[2]+' '+s[1]+'</small>'+(g?A.gearIco(g,44)+'<b>'+A.esc(g.n)+'</b>':'<span class="em">空</span>')+(c?'<i>'+c+'</i>':'')+'</button>'};
@@ -304,16 +338,15 @@ function dexPane(k){if(!api())return '';if(dx.k!==k){dx.k=k;dx.sl=null;dx.pv=nul
   return '<button class="dxT'+(dx.sl===s[0]?' on':'')+'" data-dsl="'+s[0]+'"'+(g?' style="border-color:'+A.esc(g.color||'#d8c08a')+'"':'')+'><small>'+s[2]+' '+s[1]+'</small>'+(g?A.gearIco(g,40)+'<b>'+A.esc(g.n)+(g.en|0?' +'+(g.en|0):'')+'</b>':'<span class="em">空</span>')+'</button>'}).join('')
   +'<button class="dxT tre'+(dx.sl==='tre'?' on':'')+'" data-dsl="tre"><small>💎 至寶</small>'+(tr?A.treIco(tr,40)+'<b>'+A.esc(tr.n)+' Lv.'+tr.lv+'</b>':'<span class="em">空</span>')+'</button>';
  var note=run&&i<0?'這位英雄不在這一局的隊伍裡，探險中不能換裝。':run?'探險中：穿脫這一局包包裡的裝備（至寶回茶館才能換）':'不在探險：決定下次探險穿什麼（資料在個人倉庫）';
- var h='<div class="dxe"><div class="dxTop">'+tiles+'</div><div class="dxBar"><button class="dxB best" data-dxbest="1"'+(run&&i<0?' disabled':'')+'>⚡ 一鍵最強裝備</button><button class="dxB'+(dx.sub==='eq'?' on':'')+'" data-dxsub="eq">📊 裝備與能力</button><button class="dxB'+(dx.sub==='gem'?' on':'')+'" data-dxsub="gem">💎 鑲嵌技能</button><small>'+note+'</small></div>';
- if(dx.sub==='gem')return h+'<div class="dxGem">'+gemPane(k)+'</div></div>';
+ var h='<div class="dxe">'+(dx.sub==='gem'?'':'<div class="dxTop">'+tiles+'</div>')+'<div class="dxBar"><button class="dxB best" data-dxbest="1"'+(run&&i<0?' disabled':'')+'>⚡ 一鍵最強裝備</button><button class="dxB'+(dx.sub==='eq'?' on':'')+'" data-dxsub="eq">📊 裝備與能力</button><button class="dxB'+(dx.sub==='gem'?' on':'')+'" data-dxsub="gem">💎 鑲嵌技能</button><small>'+note+'</small></div>';
+ if(dx.sub==='gem')return h+'<div class="dxGem">'+dxGemPane(k)+'</div></div>';
  var L=dxCands(k),pv=null,list='';
- if(!dx.sl)list='<p class="nt">👆 點上面的部位或至寶，<br>這裡會列出可以換的裝備。<br>點一下先預覽，右邊能力會顯示<br><b style="color:#2e8b4a">綠色上升</b>、<b style="color:#c0392b">紅色下降</b>。</p>';
- else{var curG=dx.sl==='tre'?tr:eq.filter(function(q){return q.slot===dx.sl})[0];
+ if(dx.sl){var curG=dx.sl==='tre'?tr:eq.filter(function(q){return q.slot===dx.sl})[0];
   if(curG)list+='<div class="gr cur" style="border-color:'+A.esc(curG.color||'#ecd9a8')+'">'+(dx.sl==='tre'?A.treIco(curG,38):A.gearIco(curG,38))+'<div><b>'+A.esc((curG.rn?curG.rn+'・':'')+curG.n)+'</b> '+(A.wpnTag?A.wpnTag(curG):'')+'<em>現在穿著</em><small>'+A.esc(dx.sl==='tre'?A.treTxt(curG):A.gearTxtM(curG).join('、'))+'</small></div>'+((dx.sl==='tre'&&run)?'':'<button class="gb o" data-dxoff="1">卸下</button>')+'</div>';
   if(!L.length)list+='<p class="nt">'+(dx.sl==='tre'?(run?'探險中不能換至寶。':'倉庫裡沒有其他至寶。'):(run?'包包裡沒有這個部位的裝備。':'倉庫裡沒有這個部位的其他裝備。'))+'</p>';
   L.forEach(function(q){var sel=dx.pv===q.gid;if(sel)pv=q;var no=dx.sl!=='tre'&&A.wpnOk&&!A.wpnOk(k,q),who=q.on?q.on+' 穿著':'';
    list+='<div class="gr dxC'+(sel?' sel':'')+'" data-dxpv="'+A.esc(q.gid)+'" style="border-color:'+A.esc(sel?'#2e8b4a':(q.color||'#ecd9a8'))+'">'+(dx.sl==='tre'?A.treIco(q,38):A.gearIco(q,38))+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n+((q.en|0)>0?' +'+(q.en|0):''))+'</b> '+(A.wpnTag?A.wpnTag(q):'')+(who?'<em>'+A.esc(who)+'</em>':'')+'<small>'+A.esc(dx.sl==='tre'?A.treTxt(q):A.gearTxtM(q).join('、'))+'</small></div>'+(no?'<button class="gb o" disabled>不能拿</button>':'<button class="gb" data-dxon="'+A.esc(q.gid)+'">'+(curG?'換上':'穿上')+'</button>')+'</div>'})}
- return h+'<div class="dxBody"><div class="dxL">'+list+'</div><div class="dxR"><div class="dxRh">'+(pv?'👀 預覽：換上「'+A.esc(pv.n)+'」之後':'⚔ 戰鬥能力')+'</div>'+statList(k,pv?dxAlt(k,pv):null)+'</div></div></div>'}
+ return h+'<div class="dxBody'+(dx.sl?'':' wide')+'">'+(dx.sl?'<div class="dxL">'+list+'</div>':'')+'<div class="dxR"><div class="dxRh">'+(pv?'👀 預覽：換上「'+A.esc(pv.n)+'」之後':'⚔ 戰鬥能力')+'</div>'+statList(k,pv?dxAlt(k,pv):null)+'</div></div></div>'}
 function dexBind(k,root,redraw){if(!api())return;redrawFn=redraw;
  root.querySelectorAll('[data-dsl]').forEach(function(b){b.onclick=function(){var s=b.dataset.dsl;dx.sl=dx.sl===s?null:s;dx.pv=null;dx.sub='eq';A.sfx('sfx-sel',.4);redraw()}});
  root.querySelectorAll('[data-dxsub]').forEach(function(b){b.onclick=function(){dx.sub=b.dataset.dxsub;redraw()}});
@@ -332,10 +365,10 @@ function dexCss(){if(D.getElementById('lxdxCss'))return;var s=D.createElement('s
  +'#lxdex .dxBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#lxdex .dxBar small{flex:1 1 200px;font-size:13px;color:#7a6a4a}'
  +'#lxdex .dxB{min-height:42px;padding:2px 14px;border-radius:12px;border:2px solid #d8c08a;background:#fff;font:inherit;font-size:16px;font-weight:800;color:#5a3a10;cursor:pointer}#lxdex .dxB.on{background:#ffdf88;border-color:#c49020}'
  +'#lxdex .dxB.best{background:linear-gradient(#ffe066,#ffb627);border-color:#c47a00;color:#4a2600}#lxdex .dxB:disabled{opacity:.5}'
- +'#lxdex .dxBody{display:flex;gap:10px;min-height:0;flex:1}#lxdex .dxL{flex:1.1;min-width:0;overflow:auto;max-height:430px}#lxdex .dxR{flex:1;min-width:0}'
- +'#lxdex .dxRh{font-weight:900;color:#5a3a10;margin:0 0 6px;font-size:16px}#lxdex .dxS i{display:block;font-style:normal;font-size:13px;font-weight:900;line-height:1.1;white-space:nowrap}#lxdex .dxS div>span:last-child{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}#lxdex .dxS i.up{color:#1f9d45}#lxdex .dxS i.dn{color:#d0342c}'
- +'#lxdex .dxe .stt div{font-size:15px;padding:5px 9px}#lxdex .dxe .stt div b{font-size:17px}#lxdex .dxC{cursor:pointer}#lxdex .dxC.sel{background:#eaffe9}#lxdex .gr.cur{background:#fff8e0}'
- +'#lxdex .dxGem{overflow:auto;max-height:470px}';
+ +'#lxdex .dxBody{display:flex;gap:10px;min-height:0;flex:1}#lxdex .dxL{flex:1;min-width:0;overflow:auto}#lxdex .dxR{flex:1.25;min-width:0}#lxdex .dxS div{gap:4px}#lxdex .dxS div>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}'+'#lxdex .dxe .dxS{gap:4px 8px}#lxdex .dxBody.wide .dxS{grid-template-columns:repeat(4,1fr)}#lxdex .dxBody.wide .dxS div.w{grid-column:span 2}'
+ +'#lxdex .dxRh{font-weight:900;color:#5a3a10;margin:0 0 6px;font-size:16px}#lxdex .dxS i{font-style:normal;font-size:12px;font-weight:900;line-height:1.1;white-space:nowrap}#lxdex .dxS div>span:last-child{display:flex;align-items:baseline;gap:4px;white-space:nowrap}#lxdex .dxS i.up{color:#1f9d45}#lxdex .dxS i.dn{color:#d0342c}'
+ +'#lxdex .dxe .stt div{font-size:14px;padding:3px 8px}#lxdex .dxe .stt div b{font-size:16px}#lxdex .dxC{cursor:pointer}#lxdex .dxC.sel{background:#eaffe9}#lxdex .gr.cur{background:#fff8e0}'
+ +'#lxdex .dxGem{flex:1;min-height:0;display:flex}'+'#lxdex .gsW{display:flex;gap:10px;flex:1;min-height:0;font-size:14px}#lxdex .gsL{flex:1;min-width:0;overflow:auto}#lxdex .gsR{flex:1.25;min-width:0;display:flex;flex-direction:column;gap:4px}'+'#lxdex .gsRow{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;background:#fffaf0;border:2px solid #efe0bd}#lxdex .gsRow.on{border-color:#ffb020;background:#fff3cf}'+'#lxdex .gsN{width:96px;flex:none;display:flex;flex-direction:column;line-height:1.15}#lxdex .gsN b{font-size:13px;color:#7a5a20}#lxdex .gsN small{font-size:11.5px;color:#6a5a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+'#lxdex .gsS{flex:1;min-width:0;display:flex;gap:4px}#lxdex .gsX{color:#b8a888;font-size:13px}'+'#lxdex .gsB{flex:1;min-width:0;min-height:36px;display:flex;align-items:center;gap:3px;padding:2px 5px;border-radius:9px;border:2px solid #e1cca4;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:#373352;cursor:pointer}'+'#lxdex .gsB span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lxdex .gsB.em{color:#a898b8}#lxdex .gsB.off{opacity:.6}#lxdex .gsB.active{border-color:#a06c0f;background:#ffdf88;box-shadow:0 0 0 2px #ffb020}'+'#lxdex .gsB .gc,#lxdex .gsH .gc,#lxdex .gsCur .gc,#lxdex .gsL .catalog .gc{display:inline-block;flex:none;width:22px;height:22px;margin-right:4px;vertical-align:middle;background:url(../muzha-test/img/skill-gems.png) no-repeat;background-size:200% 200%}'+'#lxdex .gsCur{background:linear-gradient(120deg,#273054,#39416d);color:#fff5cf;border-radius:12px;padding:6px 10px;margin-bottom:6px}#lxdex .gsCur small{display:block;color:#e1e7ff;font-size:12.5px}#lxdex .gsCur div{margin-top:3px}'+'#lxdex .gsAct{display:flex;gap:6px;margin-top:4px}#lxdex .gsAct button{font:inherit;font-size:13px;padding:3px 10px;border-radius:9px;border:2px solid #e1cca4;background:#fffaf0;color:#373352;cursor:pointer}'+'#lxdex .gsQ{box-sizing:border-box;width:100%;padding:6px 10px;font:inherit;border-radius:10px;border:2px solid #e1cca4;margin-bottom:6px}#lxdex .gsMsg{color:#a23916;font-weight:bold}'+'#lxdex .gsH{font-weight:900;color:#5a3a10;margin:6px 0 3px}#lxdex .gsL .catalog{display:flex;flex-direction:column;gap:5px}'+'#lxdex .gsL .catalog button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;font:inherit;padding:5px 8px;border-radius:10px;border:2px solid #e1cca4;background:#fffaf0;color:#373352;cursor:pointer}#lxdex .gsL .catalog button:disabled{opacity:.6;cursor:default}#lxdex .gsL .catalog small{font-size:12.5px;color:#615574}#lxdex .gsL .catalog em{font-style:normal;color:#11675d;font-size:12.5px;font-weight:700}';
  D.head.appendChild(s)}
 
 window.__mzGear={atForge:()=>(forgeMode&&tab==='gem'&&el?.style.display==='block')||(dx.sub==='gem'&&!!window.__mzDexIsOpen?.()),open:dexOpen,oldOpen:open,dexPane:function(k){dexCss();return dexPane(k)},dexBind:dexBind,dexReset:function(sub){dx.k=null;dx.sub=sub||'eq'},close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skParts:skParts,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
