@@ -2377,7 +2377,7 @@ function atBadge(){
    level.after(b)
   }
   if(b.hidden===on)b.hidden=!on
-  {const pk=on&&S0?.tut?.levelHero===t.k&&GPD.on&&GPD.has?padLabel(padCur('map')):'';if((b.dataset.pad||'')!==pk){if(pk)b.dataset.pad=pk;else delete b.dataset.pad}}   /* ★ 12-20 教學配點：搖桿玩家在箭頭旁看到快捷鍵 */
+  {const pk=on&&S0?.tut?.levelHero===t.k&&GPD.on&&GPD.has?'長按'+padLabel(padCur('map')):'';if((b.dataset.pad||'')!==pk){if(pk)b.dataset.pad=pk;else delete b.dataset.pad}}   /* ★ 12-20 教學配點：搖桿玩家在箭頭旁看到快捷鍵 */
   if(on&&(b.dataset.hero!==t.k||+b.dataset.slot!==i)){b.dataset.slot=i;b.dataset.hero=t.k;b.title='分配'+t.d.n+'的屬性';b.setAttribute('aria-label',b.title)}
  }
  attach($('mlv'),S0?.ai)
@@ -7538,6 +7538,8 @@ function padRun(B,P,only){const {E,mods}=PADC||padBuild();GPD.cu=GPD.cu||{};cons
   if(mods.has(i)){if(!B[i]&&P[i]&&!GPD.cu[i]&&c){GPD.sent[c]=0;gpKey(c,true);gpKey(c,false)}if(!B[i])GPD.cu[i]=0;continue}
   const blocked=E.some(y=>y.m>=0&&y.b===i&&B[y.m]);if(c)want[c]=want[c]||(!!B[i]&&!used.has(i)&&!blocked)}
  for(const c in want)gpKey(c,want[c])}
+function padLong(){if(!S0||S0.bt||$('mzSetW'))return;if(S0.tut?.levelHero)return lessonLevel(true);if(S0.tut)return;
+ if(!S0.team||S0.dead||S0.won||$('modal').style.display==='flex')return;const h=hero();if(!h)return;if(window.__mzDexOpen)window.__mzDexOpen(h.k,'mate');else toast('英雄圖鑑還在準備中')}
 function padHeld(id,B){const c=padCur(id);if(!c)return false;return c.split('+').every(i=>!!B[+i])}
 function padEdge(id,B,P){const c=padCur(id);if(!c)return false;const p=c.split('+').map(Number),b=p[p.length-1];return !!(B[b]&&!P[b]&&(p.length<2||B[p[0]]))}
 addEventListener('mz-pref-refresh',()=>{PADC=null});
@@ -7677,7 +7679,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
  if(L==='TEA'){if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
   const dz=.35,cm=!!B[8];gpKey('ArrowLeft',!cm&&!!B[14]||ax<-dz);gpKey('ArrowRight',!cm&&!!B[15]||ax>dz);gpKey('ArrowUp',!cm&&!!B[12]||ay<-dz);gpKey('ArrowDown',!cm&&!!B[13]||ay>dz);   /* 按住「檢視」時十字鍵是組合鍵(表情、換角)，不走路 */
   /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8)；★ 12-20 組合鍵(檢視＋十字)也照設定 */
-  const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH'});
+  const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH',roll:(()=>{try{return kmCur('roll')||'ShiftLeft'}catch(e){return 'ShiftLeft'}})()});   /* ★ 12-20 老師「茶館中使用搖桿時按 X(PS ✕)沒有正確的執行翻滾」：原本茶館沒送翻滾鍵 */
   if(B[9]&&!P[9]){gpUp();try{sfx&&sfx('ui')}catch(e){}mzSetOpen({start:'pause'})}   /* ★ 12-20 老師「按暫停直接開設定選單」：茶館裡選單鍵直接開設定視窗，第一頁「🍵 茶館」放原本左側選單(跟朋友連線、天賦星盤、登入、改名、隊伍…)，LB/RB 換到設定各頁(含編組) */
   GPD.prev=B;return}
  for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);
@@ -7710,8 +7712,12 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(padEdge('atk',B,P)&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
   if((B[9]&&!P[9])||(B[16]&&!P[16])){if(S0&&S0.team&&!S0.dead&&!S0.won&&!S0.resting&&window.MZSET&&!$('mzSetW')){gpUp();mzSetOpen({start:'pause'})}else{GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}   /* ★ 12-20 探險中按選單／Home 鍵＝暫停；★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單，不要再去多按一下右上齒輪」⇒ 直接開設定視窗、停在「⏸ 暫停」分頁(LB/RB 換到各設定分頁) */
   /* ★ 12-20 老師「小天使教配點這裡，讓搖桿玩家可以有一個快捷鍵直接打開圖鑑整備完成教學」：配點教學那一步，按「大地圖」鍵(預設 R3／右類比按下)＝直接打開配點練習 */
-  if(S0?.tut?.levelHero&&!S0.bt&&!$('mzSetW')&&$('modal').style.display!=='flex'&&padEdge('map',B,P)){gpUp();lessonLevel(true);GPD.prev=B;return}
-  padRun(B,P);
+  /* ★ 12-20 老師「短按 R3 是地圖，長按 R3 會開啟圖鑑整備」(大地圖鍵是單顆鍵時)：按住 0.5 秒＝圖鑑整備(配點教學那一步＝直接打開配點練習)，沒到 0.5 秒放開＝大地圖 */
+  let BR3=B;{const mc=padCur('map');if(mc&&!mc.includes('+')){const mb=+mc;BR3=B.slice();BR3[mb]=false;
+   if(B[mb]&&!P[mb]){GPD.r3T=now;GPD.r3L=0}
+   else if(B[mb]&&GPD.r3T&&!GPD.r3L&&now-GPD.r3T>500){GPD.r3L=1;gpUp();padLong()}
+   else if(!B[mb]&&GPD.r3T){if(!GPD.r3L){const k=kmCur('map')||'KeyM';GPD.sent[k]=0;gpKey(k,true);gpKey(k,false)}GPD.r3T=0}}}
+  padRun(BR3,P);
   if(B.some(Boolean))AIM.on=0;
   if(mag>.22&&joyId===null){const k=Math.min(1,(mag-.22)/.7)/mag;joy.x=ax*k;joy.y=ay*k;joy.on=1;joy.run=mag>(joy.run?.9:.985);GPD.mv=1}   /* ★ 12-19 老師「推到底才開始奔跑」：走路速度在 0.92 前就到滿，奔跑要推到 0.985 以上(放到 0.9 以下停跑) */else if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
  }
@@ -9427,7 +9433,7 @@ ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:helpKb(r)}</b>${r[3]?'�
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
 function helpTabsOn(back){document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=()=>{const j=+b.dataset.ht;if(j===0)guide(back,0);else if(j===1)help(back,'pc');else if(j===2)help(back,'tc');else padHelp(back)})}
 function psG(t){return String(t).replace(/[□✕○△]/g,c=>`<i class="psG" style="color:${{'□':'#d65aa8','✕':'#3f7fd6','○':'#e0413a','△':'#1f9e7a'}[c]}">${c}</i>`)}
-const PAD_ROWS=[['移動（推到底＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['選怪物目標（知識戰選答案）','右類比 往怪的方向推','右類比 往怪的方向推','右類比 往怪的方向推'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
+const PAD_ROWS=[['移動（推到底＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['選怪物目標（知識戰選答案）','右類比 往怪的方向推','右類比 往怪的方向推','右類比 往怪的方向推'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['圖鑑整備（目前英雄）','長按右類比（R3）','長按右類比','長按右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
 const xbG=t=>String(t).replace(/^([ABXY])$/,(m,c)=>`<i class="psG" style="color:${{A:'#3aa53a',B:'#e0413a',X:'#3f7fd6',Y:'#d8a51c'}[c]}">${c}</i>`);
 function padHelp(back){const k=GPD.kind||'ps',ps=k!=='sw'&&k!=='xb'||k==='ps',cur=k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation';
  const R=PAD_ROWS;
@@ -13258,7 +13264,7 @@ function tutShow(){resetGuide();let g=$('tutG');document.body.classList.toggle('
   s[0]='⚡ 第 2 步：蓄力重擊'
   s[1]='小天使：靠近史萊姆，按住攻擊 2 秒，手上閃光再放開！'
  }
- if(tt.levelHero)s[1]='小天使：點一下'+HD[tt.levelHero].n+'等級旁的發光箭頭，回到圖鑑繼續配點！'+(GPD.on&&GPD.has?'（搖桿：按 '+padLabel(padCur('map'))+'）':'')
+ if(tt.levelHero)s[1]='小天使：點一下'+HD[tt.levelHero].n+'等級旁的發光箭頭，回到圖鑑繼續配點！'+(GPD.on&&GPD.has?'（搖桿：長按 '+padLabel(padCur('map'))+'）':'')
  if(tt.st===4&&tt.evade)s[1]=waitRoll()?'小天使：時間暫停了！按右下角「翻滾」或 Shift／K 就能躲開。':tt.evade==='success'?'小天使：成功閃避！你避開了這次攻擊。':'小天使：看看神射手怎麼滾出紅圈。'
  if(D&&tt.ph===tt.st){if(D.h&&hero().k!==D.h)em='👉 先換成「'+HD[D.h].n+'」：點左上角的頭像（或按 '+(S0.team.findIndex(t=>t.k===D.h)+1)+'）';else if(tt.st===8)em='坐下休息 '+Math.min(3,Math.floor(tt.sitT||0))+' / 3 秒';else if(tt.st===T_ITEM)em=(tt.gi?'✅':'⬜')+' 撿起物品　'+(tt.usedQ?'✅':'⬜')+' 使用物品'}
  g.innerHTML='<b>'+s[0]+'</b><span>'+kmTxt(s[1])+'</span>'+(em?'<em>'+em+'</em>':'')+'<i>'+(LESSONS.indexOf(tt.st)+1)+' / '+LESSONS.length+'</i><s class="ang"><q class="fly"></q></s>';g.classList.remove('nw');void g.offsetWidth;g.classList.add('nw')}
@@ -13439,7 +13445,7 @@ function tutPtrUpd(){const tt=S0&&S0.tut;let r=null,lab='';
  if(tt&&!paused&&!S0.dead&&!S0.won){const s=tt.st,D=TLS[s],el2=el=>{if(!el)return null;const b=guideBounds().byElement.get(el)||el.getBoundingClientRect();return b.width?{l:b.left,t:b.top,w:b.width,h:b.height,u:1}:null};
   if(s===T_GEAR&&tt.levelHero){
    const btn=Array.from(document.querySelectorAll('.atArrow:not([hidden])')).find(b=>b.dataset.hero===tt.levelHero&&b.offsetWidth)
-   r=el2(btn);lab=GPD.on&&GPD.has?'點箭頭或按 🎮'+padLabel(padCur('map'))+' 配點':'點箭頭配點'
+   r=el2(btn);lab=GPD.on&&GPD.has?'點箭頭或長按 🎮'+padLabel(padCur('map'))+' 配點':'點箭頭配點'
   }else if(s===0){const m=L.start;if(m){r=tutPtrW((m.rx*CW+CW)*T-T*.6,(m.ry*CH+5.5)*T,26);lab='往右邊走'}}
   else if(D&&tt.ph===s&&!tt.clr){
    if(D.h&&hero().k!==D.h){r=el2($('team').children[S0.team.findIndex(t=>t.k===D.h)]);lab='點這裡換成'+HD[D.h].n}
