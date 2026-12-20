@@ -38,15 +38,22 @@ body.lyA #lyA{display:block}
 /* 由 view3d/world.js 的 s06 取景。角色使用遊戲四格走路圖。 */
 #lyA{isolation:isolate;background:#244322}
 .scenery{position:absolute;inset:0;overflow:hidden;z-index:-1}
-.land{position:absolute;width:max(100%,177.778% / var(--ratio,1.778));height:max(100%,56.25% * var(--ratio,1.778));left:50%;top:50%;transform:translate(-50%,-50%);background:url(img/lobby-shrine-T1216h.webp) center/cover}
+.land{position:absolute;width:max(100%,177.778% / var(--ratio,1.778));height:max(100%,56.25% * var(--ratio,1.778));left:50%;top:50%;transform:translate(-50%,-50%) scale(1.04);background:#2c4a25 center/cover no-repeat;animation:landPan 38s ease-in-out infinite alternate}
+/* ★ 12-20 老師：封面背景改 2D＋動態、每次隨機一張(森林 8 區／沙漠 9 區原圖)；鏡頭慢慢平移＋畫布粒子(落葉/螢火/光束 或 風沙/沙塵/烈日) */
+@keyframes landPan{to{transform:translate(-51.6%,-49%) scale(1.1)}}
+.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.land{animation:none}}
 .scenery:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#031e1cce,transparent 28%,transparent 75%,#051d23a1),radial-gradient(ellipse 48% 40% at 21% 27%,#032a23b8,transparent)}
 .team{position:absolute;top:63%;left:53%;display:flex;align-items:flex-end;transform:translate(-50%,-50%);width:46%;height:26%;justify-content:center}
-.heroStep{position:relative;width:29%;flex:none;aspect-ratio:1;margin:0 -3%;filter:drop-shadow(0 3px 1px #41240e88)}
+.heroStep{position:relative;width:34%;flex:none;aspect-ratio:1;margin:0 -5%;filter:drop-shadow(0 3px 1px #41240e88)}
 .heroStep:nth-child(1){bottom:7%;transform:translateY(4%)}
 .heroStep:nth-child(3){bottom:12%}
 .heroStep:nth-child(4){bottom:19%}
 .heroStep:before{content:"";position:absolute;inset:85% 22% 3%;background:#3f210b70;border-radius:50%;filter:blur(3px)}
 .wk{transform-origin:50% 93.75%;position:absolute;inset:0;background:0 0/400% 300% no-repeat}
+/* ★ 12-20 標題右邊的白字簡介 */
+.intro{position:absolute;left:100%;top:50%;transform:translateY(-38%);margin:0 0 0 34px;width:400px;text-align:left;color:#fff;font:800 22px/1.65 'M PLUS Rounded 1c','Huninn',sans-serif;letter-spacing:.04em;text-shadow:0 2px 0 #0b2a20,0 0 10px #000c,0 0 3px #000}
+.intro b{color:#ffe68a}
 .top{position:absolute;top:16%;left:6%;text-align:center;filter:drop-shadow(0 5px 8px #001e1abb)}
 .brand{font-size:36px}
 h1{margin:5px 0;font:400 87px/1.2 LxAdvS2,'Huninn',sans-serif;letter-spacing:.035em}
@@ -67,7 +74,7 @@ h1{margin:5px 0;font:400 87px/1.2 LxAdvS2,'Huninn',sans-serif;letter-spacing:.03
 #lyA button:hover{translate:0 -3px;filter:brightness(1.1)}
 #lyA button:active{translate:0 3px}
 button:focus-visible{outline:4px solid white!important;outline-offset:5px}
-@media(max-aspect-ratio: 6/5){.top{top:19%;left:50%;transform:translateX(-50%)}.gem{bottom:18%}#goA{bottom:6%}.team{width:58%;top:58%}}
+@media(max-aspect-ratio: 6/5){.intro{position:static;transform:none;margin:4px auto 0;text-align:center;width:auto;font-size:19px}.top{top:12%;left:50%;transform:translateX(-50%)}.gem{bottom:18%}#goA{bottom:6%}.team{width:58%;top:58%}}
 @media(orientation:portrait){.team{width:72%;height:15%}.gem{font-size:42px;padding:22px 45px}#goA{font-size:60px}.tool{font-size:34px;min-height:88px}.brand{font-size:46px}h1{font-size:126px}}
 #trialVersion{position:absolute;right:2%;bottom:1%;color:#fff5cf;font-size:17px;min-height:36px;border:0;padding:0 14px}
 #game.mpHome{background:transparent}
@@ -116,11 +123,12 @@ body.portrait #rot{display:flex}
 <body class="lyA">
 <main id="home">
   <section class="ly" id="lyA">
-    <div class="scenery" aria-hidden="true"><div class="land"></div>
-    <div class="team"><span class="heroStep"><i class="wk" data-h="sword"></i></span><span class="heroStep"><i class="wk" data-h="archer"></i></span><span class="heroStep"><i class="wk" data-h="fmage"></i></span><span class="heroStep"><i class="wk" data-h="wood"></i></span></div>
+    <div class="scenery" aria-hidden="true"><div class="land"></div><canvas class="fx"></canvas>
+    <div class="team"><span class="heroStep"><i class="wk"></i></span><span class="heroStep"><i class="wk"></i></span><span class="heroStep"><i class="wk"></i></span><span class="heroStep"><i class="wk"></i></span></div>
   </div>
   <div class="top"><span class="brand">小英雄大對抗ARPG版</span>
     <h1><span class="L2"><span class="bk" aria-hidden="true">幻境迷宮</span><span class="fg">幻境迷宮</span></span></h1>
+    <p class="intro">答對題目就能放大招的動作冒險！<br>挑選<b>四位英雄</b>組隊，闖森林、穿沙漠，<br>打倒幻境 BOSS，帶回稀有寶物！</p>
   </div>
   <div id="backMainW"><button class="tool" type="button" id="backMain">← 回主遊戲</button></div>
   <div class="tools">
@@ -148,65 +156,114 @@ body.portrait #rot{display:flex}
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
-  /* 首頁共用一個時鐘。每段 12 拍，四人相隔三段，避免同時做相同動作。
-     圖表依序為檔名、列號、每拍格號。坐姿只有兩列，勝利後半切到第二列。 */
+  /* ★ 12-20 老師：封面小人改高解析(192 格走/跑/跳圖)，每次從 144 位英雄隨機挑四位；圖表依序為檔名、列號(0 正面 2 側面)、每拍格號 */
   (function(){
+    var HEROES='alchem ama angel aquar archer aries assn astro athena bajie bard bball bomber bullking bunai cancer capri catbunny catchief cg chef chiyou cleo cloud clown coder crimson cyborg dancer detainer detect dmage dolphin dragcall drama flamegirl flute fmage gemini ghostfox guanyu guard gunner hacker hadesch hellg hexdoll holynec hotgirl idol image inventor itteach jiang kinder lava lavas leo libra liubei lmage locklord lubu magician match mayaw mazu mech medhorse mermaid miko milin mjj mona monk mooncap mortal nail necro nerd nezha nico odin oniking onmyo paladin pharaoh phoenix pisces priest protag puppet qiongqi reaper redp robo2 sagit samurai scholar sci scorpio sheriff shroomgirl shuten slimeman smith solfall steam strat striker strong sword tamamo tangseng taurus tengu thief timemage tmage track trex tsuk twin ugod vamp viking violin virgo voidgod windmage wood wspirit wujing wukong xiaoli xue yangjian youyou zeus zhangfei zhaoyun zhuge zhuyue zoo'.split(' ');
+    var VER={sword:['1219ba','1219h','1219h'],angel:'1219h',mortal:'1219h',bball:'1219h',mazu:'1211',tsuk:'1209q'};
     var poses=[
-      ['walk',0,'001122330011'],
+      ['walk',0,'012301230123'],
       ['run',0,'012301230123'],
       ['jump',0,'000112223333'],
-      ['atk',0,'001122330123'],
-      ['hit',0,'001122333311'],
-      ['roll',0,'001122333333'],
-      ['chant',0,'001122330123'],
-      ['atk',1,'000112223333'],
-      ['hit',1,'001122330123'],
-      ['win',0,'001123001123'],
-      ['sit',0,'000000000000'],
-      ['atk',2,'000112223333']
+      ['walk',2,'012301230123'],
+      ['run',2,'012301230123'],
+      ['jump',2,'000112223333']
     ];
-    var team=Array.from(home.querySelectorAll('.wk')).map(function(el){
-      return {el:el,key:el.dataset.h,images:{}};
+    var pick=HEROES.slice();for(var j=pick.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),x=pick[j];pick[j]=pick[r];pick[r]=x}
+    var team=Array.from(home.querySelectorAll('.wk')).map(function(el,i){
+      el.dataset.h=pick[i];return {el:el,key:pick[i],images:{}};
     });
     var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),timer=0,tick=0;
     function load(h,sheet){
       if(!h.images[sheet]){
-        var im=new Image();
-        var path=h.key==='sword' && sheet==='walk'?'../walk/劍士_w':'../muzha/img/h_'+h.key+'_'+sheet;
-        im.onerror=function(){im.onerror=null;im.src=path+'.png'};
-        im.src=path+'.webp';
+        var im=new Image(),v=VER[h.key];
+        if(v&&typeof v!=='string')v=v[['walk','run','jump'].indexOf(sheet)];
+        im.src='img/h_'+h.key+'_'+sheet+'.webp'+(v?'?v='+v:'');
         h.images[sheet]=im;
       }
       return h.images[sheet];
     }
     function draw(h,i){
-      var still=reduced.matches, step=still?0:(Math.floor(tick/12)+i*3)%poses.length;
-      var t=still?2:tick%12, pose=poses[step], sheet=pose[0], row=pose[1], frame=Number(pose[2][t]);
+      var still=reduced.matches, step=still?0:(Math.floor(tick/12)+i*2)%poses.length;
+      var t=still?1:tick%12, pose=poses[step], sheet=pose[0], row=pose[1], frame=Number(pose[2][t]);
       var im=load(h,sheet);
       if(!still && t===6)load(h,poses[(step+1)%poses.length][0]);
       if(!im.naturalWidth){sheet='walk';row=0;frame=1;im=load(h,sheet)}
-      if(sheet==='win' && t>=6)row=1;
       var el=h.el, style=el.style;
-      if(h.src!==im.src){
-        h.src=im.src;el.dataset.pose=sheet;
-        style.backgroundImage='url("'+im.src+'")';
-        style.backgroundSize=sheet==='sit'?'400% 200%':'400% 300%';
-      }
+      if(h.src!==im.src){h.src=im.src;el.dataset.pose=sheet;style.backgroundImage='url("'+im.src+'")'}
       style.backgroundPosition=(frame*100/3)+'% '+(row*50)+'%';
       var lift=sheet==='jump'?[0,0,0,10,19,25,26,24,17,8,0,0][t]:0;
-      style.transform='translateY(-'+lift+'%) scale('+({sword:1.1304,archer:1,fmage:.9414,wood:.988}[h.key]||1)+')';
+      style.transform='translateY(-'+lift+'%)';
     }
     function sync(){
       clearInterval(timer);timer=0;
       if(document.hidden || home.style.display==='none')return;
       team.forEach(draw);
-      if(!reduced.matches)timer=setInterval(function(){tick=(tick+1)%(poses.length*12);team.forEach(draw)},110);
+      if(!reduced.matches)timer=setInterval(function(){tick=(tick+1)%(poses.length*12);team.forEach(draw)},120);
     }
     team.forEach(function(h){load(h,'walk')});
     document.addEventListener('visibilitychange',sync);
     if(reduced.addEventListener)reduced.addEventListener('change',sync);
     else if(reduced.addListener)reduced.addListener(sync);
     new MutationObserver(function(){if((home.style.display==='none')===!!timer)sync()}).observe(home,{attributes:true,attributeFilter:['style']});
+    sync();
+  })();
+  /* ★ 12-20 封面 2D 背景：每次隨機一張遊戲裡的區域原圖＋對應的動態粒子(只在首頁看得到時才跑，約 30 格/秒) */
+  (function(){
+    var land=home.querySelector('.land'),cv=home.querySelector('.fx'),g=cv.getContext('2d');
+    var BGS=[];
+    for(var i=1;i<=8;i++)BGS.push({src:'../muzha/img/sc_s0'+i+'.webp',y:i===6?'22%':'50%',k:'forest'});
+    for(i=0;i<9;i++)BGS.push({src:'img/sc_desert'+i+'.webp?v=1220a',y:'50%',k:'desert'});
+    var bg=BGS[Math.floor(Math.random()*BGS.length)];
+    land.style.backgroundImage='url("'+bg.src+'")';land.style.backgroundPosition='50% '+bg.y;
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),W=0,H=0,P=[],raf=0,last=0,t0=performance.now();
+    function R(a,b){return a+Math.random()*(b-a)}
+    function mk(kind,init){
+      var p={kind:kind};
+      if(kind==='leaf'){p.x=R(-50,W);p.y=init?R(0,H):R(-60,-10);p.vx=R(10,35);p.vy=R(22,48);p.r=R(5,9);p.a=R(0,6.3);p.va=R(-2,2);p.w=R(0,6.3);p.c=['#9bd04a','#e0a63a','#d8743a','#7fbf4d','#f2c75c'][Math.floor(R(0,5))]}
+      else if(kind==='fly'){p.x=R(0,W);p.y=R(H*.25,H);p.r=R(1.6,3.2);p.ph=R(0,6.3);p.sp=R(.6,1.6);p.dx=R(-12,12);p.dy=R(-10,6)}
+      else if(kind==='sand'){p.x=init?R(-W*.2,W):R(-W*.4,-20);p.y=R(H*.1,H);p.l=R(40,140);p.v=R(160,320);p.al=R(.08,.22);p.th=R(.8,2)}
+      else if(kind==='dust'){p.x=R(0,W);p.y=R(0,H);p.r=R(1,2.6);p.vx=R(18,45);p.vy=R(-6,6);p.ph=R(0,6.3)}
+      return p;
+    }
+    function size(){
+      var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+      if(w===W&&h===H)return;W=w;H=h;cv.width=Math.round(w);cv.height=Math.round(h);
+      P=[];var n=function(k,c){for(var j=0;j<c;j++)P.push(mk(k,1))};
+      if(bg.k==='forest'){n('leaf',16);n('fly',26)}else{n('sand',34);n('dust',30)}
+    }
+    function frame(now){
+      raf=requestAnimationFrame(frame);
+      if(now-last<32)return;var dt=Math.min(.05,(now-last)/1000);last=now;size();if(!W)return;
+      var t=(now-t0)/1000;g.clearRect(0,0,W,H);
+      if(bg.k==='forest'){
+        g.save();g.globalCompositeOperation='screen';
+        for(var r=0;r<3;r++){var x=W*(.32+r*.22)+Math.sin(t*.25+r*2)*40,al=.07+.05*Math.sin(t*.6+r*1.7);
+          var gr=g.createLinearGradient(x,0,x-W*.18,H);gr.addColorStop(0,'rgba(255,246,190,'+al+')');gr.addColorStop(1,'rgba(255,246,190,0)');
+          g.fillStyle=gr;g.beginPath();g.moveTo(x-30,0);g.lineTo(x+40,0);g.lineTo(x-W*.18+110,H);g.lineTo(x-W*.18-90,H);g.fill()}
+        g.restore();
+      }else{
+        var sx=W*.86,sy=H*.04,gl=g.createRadialGradient(sx,sy,0,sx,sy,H*.55);gl.addColorStop(0,'rgba(255,236,170,'+(.32+.06*Math.sin(t*.8))+')');gl.addColorStop(1,'rgba(255,220,140,0)');
+        g.fillStyle=gl;g.fillRect(0,0,W,H);
+      }
+      for(var i=0;i<P.length;i++){var p=P[i];
+        if(p.kind==='leaf'){p.w+=dt*2;p.x+=(p.vx+Math.sin(p.w)*25)*dt;p.y+=p.vy*dt;p.a+=p.va*dt;
+          if(p.y>H+20||p.x>W+40)P[i]=mk('leaf');
+          g.save();g.translate(p.x,p.y);g.rotate(p.a);g.scale(1,.45+.4*Math.abs(Math.sin(p.w*1.3)));g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,p.r,p.r*.55,0,0,6.3);g.fill();g.strokeStyle='rgba(60,40,10,.35)';g.lineWidth=1;g.beginPath();g.moveTo(-p.r,0);g.lineTo(p.r,0);g.stroke();g.restore()}
+        else if(p.kind==='fly'){p.ph+=dt*p.sp;var fx=p.x+Math.sin(p.ph)*p.dx*3,fy=p.y+Math.cos(p.ph*1.3)*p.dy*3,a=.35+.65*Math.max(0,Math.sin(p.ph*2.1));
+          var fg=g.createRadialGradient(fx,fy,0,fx,fy,p.r*5);fg.addColorStop(0,'rgba(240,255,170,'+a+')');fg.addColorStop(1,'rgba(200,255,120,0)');g.fillStyle=fg;g.beginPath();g.arc(fx,fy,p.r*5,0,6.3);g.fill()}
+        else if(p.kind==='sand'){p.x+=p.v*dt;p.y+=Math.sin(t+p.l)*.3;if(p.x>W+p.l)P[i]=mk('sand');
+          g.strokeStyle='rgba(255,232,180,'+p.al+')';g.lineWidth=p.th;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.l,p.y+p.l*.06);g.stroke()}
+        else{p.ph+=dt;p.x+=p.vx*dt;p.y+=(p.vy+Math.sin(p.ph*2)*8)*dt;if(p.x>W+10){p.x=-10;p.y=R(0,H)}
+          g.fillStyle='rgba(255,240,200,'+(.35+.3*Math.sin(p.ph*3))+')';g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill()}
+      }
+    }
+    function sync(){
+      cancelAnimationFrame(raf);raf=0;
+      if(document.hidden||home.style.display==='none'||reduced.matches){g.clearRect(0,0,cv.width,cv.height);return}
+      last=0;raf=requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange',sync);
+    new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:['style']});
     sync();
   })();
   /* 整塊等比縮放：設計稿 1280×(至少 640) */
@@ -350,7 +407,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1218cc',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1218cd',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
