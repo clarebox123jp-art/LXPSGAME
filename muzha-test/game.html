@@ -7496,18 +7496,23 @@ function kmTxt(s){if(!KMT||typeof s!=='string'||!s||/class="padT"/.test(s))retur
   .replace(/(按住?(?:一次)?\s?|<b>\s?|（|鍵盤\s)(F|J|G|B|M|P|H|V|E|R|Q|T|Y|L|Tab|Shift|空白鍵)(?![A-Za-z0-9])/g,(m,a,l)=>a+D(l))
   .replace(/(?<![A-Za-z0-9])(F|J|G|B|M|P|H|V|E|R|Q|T|Y|L|Tab)(\s?鍵)/g,(m,l,b)=>D(l)+b)}
 window.__mzKmTxt=kmTxt;
+function teaPadLbl(){const pad=keyPad(),tx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t},L=i=>gpShort(i,GPD.kind),tea=!!window.__mzTea?.isOpen?.();   /* ★ 12-20 茶館搖桿：天賦星盤 R1、操作說明 L1、表情 L2 的標籤 */
+ {const e=document.querySelector('#teaStars>small');if(e)tx(e,pad?L(5):'J')}{const e=document.querySelector('#emoB>small');if(e)tx(e,pad&&tea?L(6):keyLbl('emo'))}
+ {const c=$('ctlB');if(c){if(pad&&tea){if(c.dataset.gpk!==L(4))c.dataset.gpk=L(4)}else if(c.dataset.gpk)delete c.dataset.gpk}}}
+setInterval(()=>{try{teaPadLbl()}catch(e){}},500);
 function kmHud(force){const pad=keyPad(),sig=JSON.stringify([kmUser(),pad?padUser():0,pad,pad?GPD.kind:'']);if(!force&&sig===kmHud.s)return;kmHud.s=sig;
  const q=t=>"'"+String(t).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";let css='';const set=(sel,t)=>{css+=sel+'::after{content:'+q(t)+'!important}'};
  for(const [b,id] of [['bRoll','roll'],['bJump','jump'],['bS1','s1'],['bS2','s2'],['bBu','bu']])set('html body #'+b,keyLbl(id));
  if(pad){set('html body #bAtk',keyLbl('atk'));set('html body #bGuard',keyLbl('guard'))}
  set('html body #qb .wqv',keyLbl('cmd'));   /* ★ 12-20 委託特殊指令 V 也跟著換 */
  set('html body:has(#view3.spatial) #bGuard',keyLbl('guard'));set('html body:not(.touch) #bSit',keyLbl('sit'));
- let st=document.getElementById('mzKmDyn');if(!st){st=document.createElement('style');st.id='mzKmDyn';document.head.appendChild(st)}st.textContent=css;
+ css+='#ctlB[data-gpk]{position:relative}#ctlB[data-gpk]::after{content:attr(data-gpk);position:absolute;right:-8px;top:-9px;padding:0 5px;border-radius:7px;background:#ffe066;color:#1a1d2e;font:900 11px/15px system-ui,sans-serif}';let st=document.getElementById('mzKmDyn');if(!st){st=document.createElement('style');st.id='mzKmDyn';document.head.appendChild(st)}st.textContent=css;
  const tx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
  tx(document.querySelector('#bGT kbd'),keyLbl('gT'));tx(document.querySelector('#bGY kbd'),keyLbl('gY'));
  {const b=$('bagB');if(b){tx(b.querySelector('small'),keyLbl('bag'));b.title='物品包（'+keyLbl('bag')+'）'}}
  document.querySelectorAll('#actK>b,#actP>b').forEach(e=>tx(e,keyLbl('act')));
  {const e=document.querySelector('#emoB>small');if(e)tx(e,keyLbl('emo'))}
+ teaPadLbl();
  document.querySelectorAll('#qb .qs').forEach((el,i)=>{const t=keyLbl('i'+(i+1));if(el.dataset.k!==t)el.dataset.k=t});
  try{window.__mzTea&&__mzTea.keyRefresh&&__mzTea.keyRefresh()}catch(e){}}
 addEventListener('mz-pref-refresh',()=>{try{kmHud(1)}catch(e){}});setInterval(()=>{try{kmHud()}catch(e){}},600);addEventListener('gamepadconnected',()=>setTimeout(()=>{try{kmHud(1)}catch(e){}},50));addEventListener('gamepaddisconnected',()=>setTimeout(()=>{try{kmHud(1)}catch(e){}},50));
@@ -7697,11 +7702,14 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
    let bi=-1,bd=9;P2.forEach((p,j)=>{const a=Math.atan2(p[1]-cy,p[0]-cx),d=Math.abs(Math.atan2(Math.sin(a-Math.atan2(ay,ax)),Math.cos(a-Math.atan2(ay,ax))));if(d<bd){bd=d;bi=j}});
    const i=bi>=0?+kids[bi].dataset.i:-1;if(i>=0&&i!==GPD.emoI){GPD.emoI=i;EM.sel(i);try{sfx&&sfx('ui')}catch(e){}}}}else GPD.emoI=-1;
   if(ed(15)||ed(13)){EM.sel(EM.sel()+1)}else if(ed(14)||ed(12)){EM.sel(EM.sel()-1)}
-  if(ed(CF)){EM.send()}else if(ed(BKe)||padEdge('emo',B,P)||ed(9)){EM.close()}
+  if(ed(CF)){EM.send()}else if(ed(BKe)||padEdge('emo',B,P)||ed(9)||(window.__mzTea?.isOpen?.()&&(ed(6)||ed(7)))){EM.close()}
   GPD.prev=B;return}else GPD.emoT=0}
  if(L==='TEA'){if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
   const dz=.35,cm=!!B[8];gpKey('ArrowLeft',!cm&&!!B[14]||ax<-dz);gpKey('ArrowRight',!cm&&!!B[15]||ax>dz);gpKey('ArrowUp',!cm&&!!B[12]||ay<-dz);gpKey('ArrowDown',!cm&&!!B[13]||ay>dz);   /* 按住「檢視」時十字鍵是組合鍵(表情、換角)，不走路 */
   /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8)；★ 12-20 組合鍵(檢視＋十字)也照設定 */
+  /* ★ 12-20 老師「切成搖桿時，天賦星盤、操作說明、表情符號都可以用 R1、R2、L1、L2 等快捷鍵，並同時有標籤」：L1＝操作說明、R1＝天賦星盤、L2＝表情(R2 也開表情)；被自訂成茶館動作的鍵不搶 */
+  {const usedT=new Set(['act','jump','atk','sit','team','bag','emo','roll'].map(id=>padCur(id)).join('+').split('+')),ed=i=>B[i]&&!P[i]&&!usedT.has(String(i));
+   if(ed(4)){const b=$('ctlB');if(b&&gpVisEl(b))gpClick(b)}else if(ed(5)){const b=$('teaStars');if(b&&gpVisEl(b))gpClick(b)}else if(ed(6)||ed(7)){try{window.__mzEmo?.toggle?.()}catch(e){}}}
   const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH',roll:(()=>{try{return kmCur('roll')||'ShiftLeft'}catch(e){return 'ShiftLeft'}})()});   /* ★ 12-20 老師「茶館中使用搖桿時按 X(PS ✕)沒有正確的執行翻滾」：原本茶館沒送翻滾鍵 */
   if(B[9]&&!P[9]){gpUp();try{sfx&&sfx('ui')}catch(e){}mzSetOpen({start:'pause'})}   /* ★ 12-20 老師「按暫停直接開設定選單」：茶館裡選單鍵直接開設定視窗，第一頁「🍵 茶館」放原本左側選單(跟朋友連線、天賦星盤、登入、改名、隊伍…)，LB/RB 換到設定各頁(含編組) */
   GPD.prev=B;return}
