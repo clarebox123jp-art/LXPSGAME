@@ -3244,7 +3244,7 @@ function t20Kind(s,c,big,num){const h0=TXT20EL;TXT20EL=null;if(!window.Text1220|
  if(num){if(/!$/.test(s))return h0&&EL9.C[h0]?[3,h0]:null;const e=T20R[c];return e?[2,e]:null}
  if(big===2&&!/^固定 /.test(s))return [0,h0||elH(hero())];
  if(T20BUFF.test(s)&&!/[-−]\d/.test(s))return [1,elH(hero())];return null}
-function t20Draw(t,TM,b0){if(window._mzT20Off||!txcOk())return false;const k=TM.a;if(TM.b||TM.c||!(k>0))return false;
+function t20Draw(t,TM,b0){if(window._mzT20Off||!window.Text1220||!window.EL9||!txcOk())return false;const k=TM.a;if(TM.b||TM.c||!(k>0))return false;
  const ty=t.ty20,p=EL9.C[t.el20];if(!p)return false;const lite=!!(OP_FXOFF||window._mzFxOff||MZQ>=2||MZ_RM),sc=b0/Text1220.FS[ty];
  const key=ty+'|'+t.s+'|'+t.el20+'|'+b0+'|'+k.toFixed(3)+'|'+(lite?1:0);let e=T20C.get(key);
  if(!e){if(T20MT!==time){T20MT=time;T20MN=0}if(++T20MN>8)return false;const pic=EL9.img(t.el20);if(ty!==1&&!(pic&&pic.complete&&pic.naturalWidth))return false;
@@ -3263,7 +3263,8 @@ function fx(o){S0.fx.push(Object.assign({t:0},o));if(S0.fx.length>MZQ_FX[MZQ])S0
    近戰元素命中、刀光、遠程命中、蓄力扇形／全圈都改用新畫法；沒有元素或檔案沒載到時照舊。判定與時機完全不動，只換畫法。
    畫質：MZQ 0 全效、1 省電(粒子 6)、2 或關閉特效＝只留亮芯與弧線。 */
 function hit20Opt(){const off=!!(OP_FXOFF||window._mzFxOff||MZQ>=2);return {low:off||MZQ>0,off}}
-function hit20(f,k){if(!window.Hit1220||!f.el||!window.EL9||!EL9.C[f.el])return false;try{return Hit1220.draw(ctx,{k,el:f.el,x:f.x,y:f.y,t:f.t,life:f.life||.5,a:f.a||0,r:f.r,lift:f.lift||0,fin:!!f.fin,heavy:!!(f.heavy||f.fin)},hit20Opt())!==false}catch(err){return false}}
+let H20T=-1,H20N=0;   /* ★ 效能保護(實測同畫面 20 多個命中同時畫會從 31 掉到 14 fps)：每格前 6 個全效、再 6 個省電畫法(省電模式共 6 個都省電)，其餘退回原本的白色小火花 */
+function hit20(f,k){if(!window.Hit1220||!f.el||!window.EL9||!EL9.C[f.el])return false;if(H20T!==time){H20T=time;H20N=0}if(++H20N>(MZQ?6:12))return false;const op=hit20Opt();if(H20N>6)op.low=true;try{return Hit1220.draw(ctx,{k,el:f.el,x:f.x,y:f.y,t:f.t,life:f.life||.5,a:f.a||0,r:f.r,lift:f.lift||0,fin:!!f.fin,heavy:!!(f.heavy||f.fin)},op)!==false}catch(err){return false}}
 /* ★ T1218cd Codex 1220 木柵三王特效 05_muzha(fx1220_mzboss.js MZBoss1220＋fx1220_mzdetail.js MZDetail)：九尾空貓怪／杏花妖／巨木靈每招在原本出特效的回呼點改畫新主體，
    預警交給 Warning1220，傷害、時間、判定都不動。檔案沒載到或關閉特效時照舊畫原本的圈圈線條。 */
 const M20L={nine:.2,firefall:.48,pounce:.61,rain:.45,roots:.5,strangle:.3,bindOne:1.2,bind:1.2,fairy:1.14,seed:.95,nap:2,arrival:.9,burst:.69,claw:.52,wake:.56,steal:.76,charm:1.1,kiss:.55,blossom:.98,branch:.72,grow:1.42,absorb:1.03,wither:1.25,stele:1.52};
@@ -9783,14 +9784,14 @@ function twFxTag(o,e,k){const n=+String(e.ty||'').slice(2);if(o&&!o.hide&&n>=1&&
    在原本判定那一刻(twStrike／爆發每一波／破解成功)才開始畫，傷害、時間、判定都不動。預覽座標(王 124,202、目標 391,202)換成世界座標：
    圈形對準目標中心、線形與扇形從王出發轉到出招方向(往左時左右翻面，圖案不倒過來)、全場招以王為起點朝主角那側。
    石化魔眼的「雙瞳射光」那一拍對準原本的判定時間(所以閉眼→睜眼會在預警最後 0.78 秒先開始)。同一隻王新一波出來就收掉上一波。
-   畫質：MZQ 0 全效(離屏 2 倍解析度)、1 省電粒子減量、關閉特效只留定位圈。檔案沒載到照舊畫原本的圓圈。 */
+   畫質：MZQ 0 全效(離屏 1.5 倍解析度)、1 省電粒子減量、2 最省／關閉特效／減少動態只留定位圈。檔案沒載到照舊畫原本的圓圈。 */
 const RM20Z=['pharaoh','queen','boarking','thunderbird','batqueen','gorgonqueen','magmabeetle','lavacolossus','giantsquid','crabking','mammothking','yuki','abyssshadow','bull'],RM20F=[],RM20_LIFE=1.7,RM20_EYE=.46*1.7;
 function rm20Add(e,o,j,ok,t0){if(!window.Realm1220||!e||!o||typeof e.ty!=='string'||e.ty.slice(0,3)!=='rm_')return false;const z=RM20Z.indexOf(e.ty.slice(3));if(z<0)return false;
  const tw=e.d.tw||{},d={i:z,j:j?1:0,mode:tw.mode,shape:tw.shape},gp=gpOn()?GP:1;let ax=e.x,ay=e.y,px=124,py=202,rot=0,flip=S0.x<e.x;
  if(ok){}else if(o.sh==='c'){ax=o.x;ay=o.y;px=391;flip=o.x<e.x}else if(o.sh==='r'||o.sh==='f'){const a=Math.atan2(Math.sin(o.a||0)*gp,Math.cos(o.a||0));flip=Math.cos(a)<0;rot=flip?Math.PI-a:a}
  for(let i=RM20F.length-1;i>=0;i--)if(RM20F[i].e===e)RM20F.splice(i,1);
  RM20F.push({e,d,ok:!!ok,ax,ay,px,py,rot,flip,t0:t0==null?time:t0});while(RM20F.length>6)RM20F.shift();return true}
-function rm20Draw(front){if(!RM20F.length)return;if(!window.Realm1220||!S0.bt){RM20F.length=0;return}const off=!!(OP_FXOFF||window._mzFxOff||MZ_RM),K=MZQ===0?2:MZQ===1?1.5:1;
+function rm20Draw(front){if(!RM20F.length)return;if(!window.Realm1220||!S0.bt){RM20F.length=0;return}const off=!!(OP_FXOFF||window._mzFxOff||MZ_RM||MZQ>=2),K=MZQ===0?1.5:1;
  for(let i=RM20F.length-1;i>=0;i--){const f=RM20F[i],p=(time-f.t0)/RM20_LIFE;if(p>=1||f.e.hp<=0&&p<0){RM20F.splice(i,1);continue}if(p<0||(!f.ok&&Realm1220.front(f.d))!==front)continue;
   ctx.save();try{ctx.translate(f.ax,f.ay);if(f.flip)ctx.scale(-1,1);if(f.rot)ctx.rotate(f.rot);ctx.translate(-f.px,-f.py);Realm1220.draw(ctx,f.d,p,{low:MZQ>0,off,success:f.ok,k:K})}catch(err){RM20F.splice(i,1)}finally{ctx.restore()}}}
 function twFxFin(o,t0){const ok=!!(o.twj&1)&&!!(o.src&&o.src.twWeak>time);if(window.Upgrade){TW20F.push({o,t0:t0==null?time:t0});while(TW20F.length>8)TW20F.shift()}else if(window.TWFX)TWFX.fin(o,ok,time);twFxSnd(o.twj,1,ok)}
@@ -11304,15 +11305,15 @@ function drawForestSeal(f,p){
  }
 }
 /* ★ T1218cd Codex 1220 04_area(fx1220_area.js Area1220)：擴散環、消散煙、直線衝擊、落地範圍、爆發、倒下、元素反應、元素優勢、破碎九類改新畫法(環形碎光、方向光絲、飛屑漸尖尾跡、接觸陰影)。
-   位置、半徑、顏色、時間都用原本特效的資料，判定不動。效能保護：每格最多 8 個(省電 4 個)用新畫法，其餘與半徑 24 以下的小環照舊；最省／關閉特效時全部照舊。 */
+   位置、半徑、顏色、時間都用原本特效的資料，判定不動。效能保護：每格最多 4 個(省電 2 個)用新畫法，其餘與半徑 24 以下的小環照舊；最省／關閉特效時全部照舊。 */
 const A20K={ring:1,poof:1,line:1,area:1,burst:1,mdie:1,elReact:1,elAdv:1,brk:1};let A20N=0,A20T=-1;
 function a20Col(c){if(typeof c!=='string')return null;if(/^#[0-9a-f]{6}$/i.test(c))return c;if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return null}
-function area20(f){if(!window.Area1220||OP_FXOFF||window._mzFxOff||MZ_RM||MZQ>=2||f.seal)return false;if(A20T!==time){A20T=time;A20N=0}if(A20N>=(MZQ?4:8))return false;
+function area20(f){if(!window.Area1220||OP_FXOFF||window._mzFxOff||MZ_RM||MZQ>=2||f.seal)return false;if(A20T!==time){A20T=time;A20N=0}if(A20N>=(MZQ?2:4))return false;
  if((f.k==='ring'||f.k==='area')&&!(f.r>=24))return false;A20N++;
  const p=Math.min(1,f.t/(f.life||.5)),el=f.el||f.advEl,C=(f.k==='elReact'||f.k==='elAdv')?(ELC[el]||[])[0]:a20Col(f.c),
   R=f.k==='ring'||f.k==='area'?f.r:f.k==='mdie'?(f.boss?130:69):f.k==='burst'?f.r||151:f.k==='poof'?f.r||52:f.r||0;
  ctx.save();try{if(f.k==='line'){ctx.translate(f.x,f.y);ctx.rotate(f.a||0);ctx.scale(Math.max(.3,(f.len||431)/431),1);ctx.translate(-98,-202)}else ctx.translate(f.x-320,f.y-202);Area1220.draw(ctx,f.k,p,{R:R||0,C,low:MZQ>0})}catch(err){return false}finally{ctx.restore()}return true}
-function drawFx(f){if(f.k&&f.k.charCodeAt(0)===115&&f.k.startsWith('sig'))return sigDrawFx(f);if(f.k==='mzb20')return m20Draw(f);if(f.k==='hit20'){if(f.t<f.life)hit20(f,'hit');return}if(f.k==='shotImpact')return drawShotImpact(f);if(f.k!=='mdie'&&A20K[f.k]&&area20(f))return;if(f.k==='elReact'||f.k==='elAdv')return elDrawFx(f,Math.min(1,f.t/(f.life||.5)));if(f.k==='chargeArc'||f.k==='chargeWave'){if(f.el&&hit20(f,f.k))return;return chargeWave(f,Math.min(1,f.t/f.life))}if(f.k==='mdie'){drawMDie(f);area20(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
+function drawFx(f){if(f.k&&f.k.charCodeAt(0)===115&&f.k.startsWith('sig'))return sigDrawFx(f);if(f.k==='mzb20')return m20Draw(f);if(f.k==='hit20'){if(f.t<f.life&&!hit20(f,'hit')&&f.t<.22)drawFx({k:'spark',x:f.x,y:f.y,c:f.heavy?'#ffd54a':'#fff',t:f.t,life:.22});return}if(f.k==='shotImpact')return drawShotImpact(f);if(f.k!=='mdie'&&A20K[f.k]&&area20(f))return;if(f.k==='elReact'||f.k==='elAdv')return elDrawFx(f,Math.min(1,f.t/(f.life||.5)));if(f.k==='chargeArc'||f.k==='chargeWave'){if(f.el&&hit20(f,f.k))return;return chargeWave(f,Math.min(1,f.t/f.life))}if(f.k==='mdie'){drawMDie(f);area20(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
  if(f.seal){drawForestSeal(f,p);ctx.restore();return}
  if(f.k==='spark'){const big=f.c!=='#fff';ctx.globalAlpha=1-p;
   ctx.strokeStyle=big?'#ffd54a':'#fff';ctx.lineWidth=(big?5:3)*(1-p)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,(10+p*(big?46:30)),(10+p*(big?46:30))*.7,0,0,7);ctx.stroke();
