@@ -1185,7 +1185,7 @@ function fgWk(w){var f=fgBag(w),d=new Date(Date.now()+8*3600e3),mon=Math.floor(d
 /* 研磨算式(主遊戲 _lxpsGrindCalc) */
 function fgGrind(e){var d=fgDef(e.k),v=+e.v||0;if(!d)return {ok:false,why:'none'};if(v>=d.max)return {ok:false,why:'max',v:v,max:d.max};return {ok:true,v:v,max:d.max,s:Math.min(d.max,v+Math.max(1,Math.round(v*.5))),b:Math.min(d.max,Math.max(v+1,v*2))}}
 /* ★ 12-19 老師「統一說法：現在的精練改名強化。用來提升裝備 +1～+5 用。工作臺新增強化」：
-   強化＝用魔物材料(可強化的那些，普通算 1 點、優質算 2 點)把裝備從 +0 升到 +5；每 +1 讓這件裝備所有詞條數值 +10%(+5 共 +50%，在 eqSum 套用，不改原本詞條)。
+   強化＝用魔物材料(可強化的那些，普通算 1 點、優質算 2 點)把裝備從 +0 升到 +5；每 +1 讓這件裝備所有詞條數值 +20%(12-20 由 +10% 改；+5 共 +100%，在 eqSum 套用，不改原本詞條)。
    需要點數 +1:2／+2:3／+3:4／+4:5／+5:6；成功率 100／90／80／70／60%；失敗只用掉材料、不會掉級。
    鐵匠專屬玩法(老師原話「強化裝備時使用的材料有 30% 機率不消耗」)：隊伍裡有鐵匠，每次強化 30% 不消耗材料。 */
 var EN_MAX=5,EN_COST=[2,3,4,5,6],EN_RATE=[1,.9,.8,.7,.6];
@@ -1194,14 +1194,14 @@ function enPts(w){return enMats(w).reduce(function(t,q){return t+q.qty*(q.qualit
 function smithIn(){try{return (A.team||[]).indexOf('smith')>=0}catch(e){return false}}
 function enPay(w,need){var got=0,used=[];enMats(w).forEach(function(q){while(got<need&&w.mats[q.k]>0){A.matTake(w.mats,q.k);got+=q.quality?2:1;used.push(q.n)}});return used}
 function fgEnGear(g){var w=W(),e=A.esc,lv=g.en|0,h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,-1,g.on?A.esc(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',dis='',pts=enPts(w),sm=smithIn();
- if(lv>=EN_MAX){h+='<p class="tgQ">這件裝備已經是 <b>+5</b>（最高），所有詞條數值 +50%</p>';dis='已經 +5'}
- else{var c=EN_COST[lv],r=EN_RATE[lv];h+='<p class="tgQ">⚒️ 強化 <b>+'+lv+' → +'+(lv+1)+'</b>：所有詞條數值 +'+(lv*10)+'% → <b>+'+((lv+1)*10)+'%</b></p><p style="margin:2px 0;font-size:14px">需要強化材料 <b>'+c+' 點</b>（普通 1 點、優質 2 點；你有 '+pts+' 點）　成功率 <b>'+Math.round(r*100)+'%</b>（失敗只用掉材料，不會掉級）'+(sm?'<br><b style="color:#9b4700">🔨 鐵匠在隊伍裡：30% 機率不消耗材料！</b>':'')+'</p>';if(pts<c)dis='材料不夠（還差 '+(c-pts)+' 點）'}
+ if(lv>=EN_MAX){h+='<p class="tgQ">這件裝備已經是 <b>+5</b>（最高），所有詞條數值 +100%</p>';dis='已經 +5'}
+ else{var c=EN_COST[lv],r=EN_RATE[lv];h+='<p class="tgQ">⚒️ 強化 <b>+'+lv+' → +'+(lv+1)+'</b>：所有詞條數值 +'+(lv*20)+'% → <b>+'+((lv+1)*20)+'%</b></p><p style="margin:2px 0;font-size:14px">需要強化材料 <b>'+c+' 點</b>（普通 1 點、優質 2 點；你有 '+pts+' 點）　成功率 <b>'+Math.round(r*100)+'%</b>（失敗只用掉材料，不會掉級）'+(sm?'<br><b style="color:#9b4700">🔨 鐵匠在隊伍裡：30% 機率不消耗材料！</b>':'')+'</p>';if(pts<c)dis='材料不夠（還差 '+(c-pts)+' 點）'}
  h+='</div><div class="row"><button class="mb pri" id="fgGo" style="min-height:44px"'+(dis?' disabled style="opacity:.5"':'')+'>'+(dis||'⚒️ 強化')+'</button><button class="mb" id="fgBk" style="min-height:44px">🔄 換一件裝備</button><button class="mb" id="teaX" style="min-height:44px">離開工作桌</button></div><p style="font-size:12px;color:#777;margin:4px 0 0">強化材料：在迷宮打倒魔物掉落的材料（魔物圖鑑寫著「可用於裝備強化」的那些）。</p>';
  modal(h);fgBindHead();var go=$('fgGo');if(go&&!dis)go.onclick=function(){fgEnGo(g.gid)};$('fgBk').onclick=function(){if(FG.busy)return;FG.gid='';fgList()};$('teaX').onclick=function(){A.closeModal();hud()}}
 function fgEnGo(gid){var w=W(),g=fgFind(w,gid);if(FG.busy||!g)return;var lv=g.en|0;if(lv>=EN_MAX)return;var c=EN_COST[lv];if(enPts(w)<c)return;
  var free=smithIn()&&Math.random()<.3;if(!free)enPay(w,c);var ok=Math.random()<EN_RATE[lv];if(ok)g.en=lv+1;
  A.whLog(ok?'強化（成功）':'強化（失敗）',g,'+'+lv+(ok?' → +'+(lv+1):' 維持')+(free?'；鐵匠：材料沒有消耗':'；用掉材料 '+c+' 點'));save();
- FG.busy=1;A.sfx('sfx-recharge',.5);fgFx(ok?'⚒️ 強化成功！':'強化失敗…',ok?('+'+lv+' → +'+(lv+1)+'，詞條數值 +'+((lv+1)*10)+'%'):'這次沒成功，裝備維持 +'+lv+(free?'（鐵匠幫你省下材料了）':''),ok&&lv+1>=EN_MAX,function(){FG.busy=0;if(free)FG.msg='🔨 鐵匠的手藝：這次材料沒有消耗！';A.sfx(ok?'sfx-level-up':'sfx-quiz-wrong',.6);fgEnGear(g)})}
+ FG.busy=1;A.sfx('sfx-recharge',.5);fgFx(ok?'⚒️ 強化成功！':'強化失敗…',ok?('+'+lv+' → +'+(lv+1)+'，詞條數值 +'+((lv+1)*20)+'%'):'這次沒成功，裝備維持 +'+lv+(free?'（鐵匠幫你省下材料了）':''),ok&&lv+1>=EN_MAX,function(){FG.busy=0;if(free)FG.msg='🔨 鐵匠的手藝：這次材料沒有消耗！';A.sfx(ok?'sfx-level-up':'sfx-quiz-wrong',.6);fgEnGear(g)})}
 function fgCan(g,m){if(m==='e')return (g.en|0)<EN_MAX;return (g.fx||[]).some(function(e){return m==='r'||fgGrind(e).ok})}
 /* 洗鍊可以抽到的詞條(主遊戲 _lxpsRerollPool：部位限制一樣、可以和別條重複) */
 function fgPool(g){return FG_POOL.filter(function(d){return !d.slot||d.slot===g.slot})}
@@ -1389,7 +1389,7 @@ function fgHead(w){var f=fgBag(w),h='<h2>🛠️ 工作台 · 裝備整備</h2>'
  return h+'<div class="row" style="margin:4px 0"><button class="mb" id="fgGems">💎 鑲嵌寶石</button><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button><button class="mb'+(FG.m==='e'?' pri':'')+' fgM" data-m="e">⚒️ 強化（材料 '+enPts(w)+' 點）</button></div>'}
 function fgBindHead(){$('fgGems').onclick=()=>{if(FG.busy)return;if(FG.pend)fgKeep();forgeGems()};[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;FG.gid?fgGear():fgList()}})}
 function fgList(){var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
- var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='e'?'<b>強化</b>：用魔物材料把裝備從 +0 升到 +5，每 +1 這件裝備所有詞條數值 +10%。':m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
+ var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='e'?'<b>強化</b>：用魔物材料把裝備從 +0 升到 +5，每 +1 這件裝備所有詞條數值 +20%。':m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
  if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
  gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.esc(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='e'?'⚒️ +'+(g.en|0)+' 強化':m==='g'?'🧪 研磨':'🎲 洗鍊'):(m==='e'?'已經 +5':'已經最強'))+'</button></div>'});
  h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
