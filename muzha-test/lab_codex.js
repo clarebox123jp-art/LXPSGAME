@@ -27,7 +27,7 @@ var CSS=[
 '#lxdex .flt{position:absolute;left:150px;top:16px;z-index:9;display:flex;gap:6px}',
 '#lxdex .flt button{height:46px;padding:0 15px;border-radius:99px;border:2px solid var(--a);background:#fff;color:var(--t);font-size:20px;font-weight:800}',
 '#lxdex .flt button.on{background:var(--a);color:#fff}',
-'#lxdex .cnt{position:absolute;right:22px;top:18px;z-index:9;font-size:22px;font-weight:900;color:var(--t);background:#fff;border:2px solid var(--a);border-radius:99px;padding:5px 18px}',
+'#lxdex .cnt{position:absolute;right:22px;top:18px;z-index:9;font-size:22px;font-weight:900;color:#3a2410;text-shadow:none;-webkit-text-stroke:0;background:#fff;border:2px solid var(--a);border-radius:99px;padding:5px 18px}',
 /* 左右翻頁 */
 '#lxdex .nav{position:absolute;top:50%;z-index:9;width:62px;height:112px;margin-top:-40px;border:0;border-radius:18px;font-size:34px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ffe27a,#f0a020);-webkit-text-stroke:2px #6a3a00;paint-order:stroke fill;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #8a4a00,0 8px 16px rgba(0,0,0,.25)}',
 '#lxdex .nav:active{transform:translateY(3px)}#lxdex .nav.pv{left:12px}#lxdex .nav.nx{right:12px}',
@@ -61,7 +61,7 @@ var CSS=[
 '#lxdex .chip.tm{background:linear-gradient(180deg,#ffe98a,#ffc93c);border-color:#d99a12;color:#3a2600}',
 '#lxdex .role{font-size:20px;font-weight:800;color:#2a2050;border-left:5px solid var(--a);padding-left:.55em;text-shadow:0 0 3px #fff,0 0 6px #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '#lxdex .tabs{display:flex;gap:8px}',
-'#lxdex .tabs button{flex:1;height:52px;border-radius:14px 14px 0 0;border:3px solid var(--a);border-bottom:0;background:rgba(255,255,255,.7);color:var(--t);font-size:22px;font-weight:900;white-space:nowrap;padding:0 4px}',
+'#lxdex .tabs button{flex:1 1 auto;min-width:max-content;height:52px;border-radius:14px 14px 0 0;border:3px solid var(--a);border-bottom:0;background:rgba(255,255,255,.7);color:var(--t);font-size:19px;font-weight:900;white-space:nowrap;padding:0 8px;letter-spacing:-.02em}',
 '#lxdex .tabs button.on{background:var(--a);color:#fff}',
 '#lxdex .tabs button{position:relative}#lxdex .tabs button em{position:absolute;top:-15px;right:6px;z-index:3;font-style:normal;font-size:15px;line-height:1.35;background:#e2542b;color:#fff;border:2px solid #fff;border-radius:99px;padding:1px 9px;box-shadow:0 2px 5px rgba(0,0,0,.25);pointer-events:none}   /* ★ 12-19 老師「能力配點旁的 +4 點移到上面不要被遮擋」：改成分頁右上角的小徽章 */',
 '#lxdex .pane{flex:1;min-height:0;margin-top:-8px;border:3px solid var(--a);border-radius:0 0 16px 16px;background:rgba(255,255,255,.88);padding:8px 10px 6px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}',
@@ -235,7 +235,7 @@ function stHtml(k){
   var r4='',pre=null;try{if(A.fmAdd&&A.fmAdd.k===k)pre=A.fmAdd;if(window.__mzGear&&window.__mzGear.radarHtml)r4=window.__mzGear.radarHtml(k,pre)}catch(e){}
   return '<div class="stw"><div class="rad">'+(r4?r4+window.__mzGear.radarNote():radar(k)+'<small>跟全部英雄裡最高的比<br>越外面越強</small>')+'</div><div class="atp'+(inRun()?'':' g')+'">'+(xp?'<div class="xp">'+xp+'</div>':'')+fmAtHtml(k,true,inRun()?(atOpen(k)?2:1):0)+'</div></div>'}
 
-function eqPane(k){var i=teamIdx(k);
+function eqPane(k){if(window.__mzGear&&window.__mzGear.dexPane)return window.__mzGear.dexPane(k);var i=teamIdx(k);
   if(i>=0)return '<div class="eqw">'+eqHtml(i)+'</div>';
   return '<div class="eqw"><div class="eqg">'+EQ_SL.map(function(s){return '<button class="eqs em" disabled><small>'+s[2]+' '+s[1]+'</small><span class="eqe">空</span></button>'}).join('')+'</div>'
     +'<p class="eqn0">'+(inRun()?'🎒 這位英雄不在這一局的隊伍裡，所以不能穿裝備。':'🎒 裝備要進迷宮才拿得到：開寶箱、打倒 BOSS 都有機會。<br>進迷宮後回到這裡，就可以幫隊伍裡的英雄穿上、卸下、互相交換。')+'</p></div>'}
@@ -309,7 +309,7 @@ function bind(k,ti){var st=el.firstChild;
     if(a==='in'){if(A.teamK.length>=4){toast('隊伍滿 4 位了，先移出一位吧！',1800);return}A.teamK.push(k);if(!A.leader)A.leader=k;saveOpt();draw(0)}
     if(a==='out'){A.teamK=A.teamK.filter(function(x){return x!==k});if(A.leader===k)A.leader=A.teamK[0]||null;saveOpt();draw(0)}}});
   st.querySelectorAll('.flt button').forEach(function(b){b.onclick=function(){filt=b.getAttribute('data-f');draw(0)}});
-  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.open(k,function(){draw(0)}))return;if(tab===t0)return;
+  st.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t0=b.getAttribute('data-t');if(t0==='eq'&&window.__mzGear&&window.__mzGear.dexReset)window.__mzGear.dexReset();if(tab===t0)return;
     tab=t0;A.TI_SL=null;
     const pane=$('dxPane');
     st.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
@@ -317,6 +317,7 @@ function bind(k,ti){var st=el.firstChild;
     pane.scrollTop=0;bind(k,ti);fitSkills()}});
   if(tab==='sk'){try{if(window.__mzGear)window.__mzGear.skBind(k,st,function(){draw(0)})}catch(e){}}
   if(tab==='st'){try{fmAtBind(k,st,function(){draw(0)})}catch(e){}}
+  if(tab==='eq'&&window.__mzGear&&window.__mzGear.dexBind){window.__mzGear.dexBind(k,st,function(){var p=$('dxPane'),y=p?p.scrollTop:0;draw(0);var q=$('dxPane');if(q)q.scrollTop=y});return}
   if(tab==='eq'&&ti>=0){
     st.querySelectorAll('.eqs').forEach(function(b){b.onclick=function(){A.TI_SL=A.TI_SL===b.dataset.s?null:b.dataset.s;draw(0)}});
     st.querySelectorAll('.tie').forEach(function(b){b.onclick=function(){gearEquip(b.dataset.g,+b.dataset.i);draw(0)}});
@@ -367,10 +368,10 @@ function gridIsOpen(){return !!(el&&el.firstChild.querySelector('.gl'))}
 function go(n){var L=list(),i=L.indexOf(cur);if(L.length<2)return;cur=L[(i+n+L.length)%L.length];A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}try{advSfx('sfx-sel',.4,0)}catch(e){}draw(n)}
 
 var warehouseBack=null;
-function open(k,src,back){
+function open(k,src,back,tab0){
   if(lesson&&src!=='lesson')return;
-  warehouseBack=(src==='warehouse'||src==='preset')?back:null;
-  from=src||'';filt='all';tab=lesson?'st':'sk';try{A.TI_SL=null}catch(e){}
+  warehouseBack=(src==='warehouse'||src==='preset'||src==='gear')?back:null;
+  from=src||'';filt='all';tab=lesson?'st':(tab0||'sk');try{A.TI_SL=null}catch(e){}
   cur=(k&&HD[k])?k:(inRun()?A.S0.team[A.S0.ai||0].k:(A.leader||A.teamK[0]||HKEYS[0]));
   if(!el){el=D.createElement('div');el.id='lxdex';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);
     var sx=null;el.addEventListener('pointerdown',function(e){sx=(e.target.closest&&e.target.closest('button,.pane'))?null:e.clientX});
@@ -382,7 +383,7 @@ function close(){if(!el)return;$('lxArea')?.remove();el.style.display='none';cle
   if(lesson){lesson=null;from='';A.paused=wasPaused;el.firstChild.innerHTML='';return}
   try{A.TI_SL=null;A.fmAdd={k:null,vit:0,str:0,wis:0,agi:0}}catch(e){}
   try{ /* 回到原本的畫面，並讓它照最新的隊伍／配點／裝備重畫 */
-    if(from==='warehouse'||from==='preset'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
+    if(from==='warehouse'||from==='preset'||from==='gear'){var resume=warehouseBack;warehouseBack=null;A.paused=wasPaused;if(resume)resume()}
     else if(from==='ti'&&inRun()){teamInfo(A.TINFO_I)}
     else if($('form')&&$('form').style.display==='flex'){fmDraw()}
     else if(from==='title'&&!A.S0){title()}
@@ -405,7 +406,7 @@ function hook(){try{
 (function(){var s=D.createElement('style');s.id='lxdex-css';s.textContent=CSS;D.head.appendChild(s)})();
 new MutationObserver(hook).observe(D.body,{childList:true,subtree:true});hook();
 
-window.__mzDexOpen=open;window.__mzDexSk=skHtml;   /* ★ T1218bz 解鎖展示用同一套幻境版技能說明 */
+window.__mzDexOpen=open;window.__mzDexIsOpen=isOpen;window.__mzDexSk=skHtml;   /* ★ T1218bz 解鎖展示用同一套幻境版技能說明 */
 window.__mzDexLesson=function(p){
   if(isOpen())return true;
   const prev=A.paused;

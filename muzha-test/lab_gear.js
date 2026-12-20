@@ -163,7 +163,7 @@ function gemBind(st,k){
   query.oninput()
  }
  const items=[...worn(k),treOf(k)].filter(q=>A.gemCap(q))
- st.querySelectorAll('[data-socket]').forEach(b=>b.onclick=()=>{const [j,i]=b.dataset.socket.split(',').map(Number);gemSel=items[j].gid;gemIdx=i;draw()})
+ st.querySelectorAll('[data-socket]').forEach(b=>b.onclick=()=>{const [j,i]=b.dataset.socket.split(',').map(Number);gemSel=items[j].gid;gemIdx=i;rd()})
  st.querySelectorAll('[data-gcat]').forEach(b=>b.onclick=()=>{
   gemCat=b.dataset.gcat
   const tr=treOf(k)
@@ -172,21 +172,21 @@ function gemBind(st,k){
    const used=Object.values(A.gemBook().bound).filter(p=>p[0]===tr.gid).map(p=>p[1])
    gemIdx=[0,1,2].find(i=>i<A.gemCap(tr)&&!used.includes(i))||0
   }
-  draw()
+  rd()
  })
  st.querySelectorAll('[data-hot]').forEach(b=>b.onclick=()=>{
   const q=treOf(k),entry=Object.entries(A.gemBook().bound).find(([key,p])=>key.startsWith('hero/')&&p[0]===q?.gid&&p[1]===gemIdx)
   if(!q||!entry||inRun())return
   const msg=A.gemSet(k,q,gemIdx,entry[0],b.dataset.hot)
   if(msg)st.querySelector('#gemMsg').textContent=msg
-  else draw()
+  else rd()
  })
  st.querySelectorAll('[data-gem]').forEach(b=>b.onclick=()=>{
   const q=items.find(v=>v.gid===gemSel)
   if(!q||inRun())return
   const msg=A.gemSet(k,q,gemIdx,b.dataset.gem)
   if(msg){st.querySelector('#gemMsg').textContent=msg;return}
-  A.sfx('sfx-sel',.5);draw()
+  A.sfx('sfx-sel',.5);rd()
  })
 }
 function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inRun(),i=ti(k),st=el.firstChild;
@@ -215,6 +215,8 @@ function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inR
 function open(k,cb,forge=false){forgeMode=forge;if(!api())return false;if(!D.getElementById('lxgCss')){var s=D.createElement('style');s.id='lxgCss';s.textContent=CSS;D.head.appendChild(s)}
   cur=k;onClose=cb||null;sl=null;gemSearch='';gemSel='';tab=forge?'gem':'st';if(!el){el=D.createElement('div');el.id='lxgear';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);addEventListener('resize',fit)}
   el.style.display='block';try{wasP=A.paused;A.paused=true}catch(e){}fit();draw();return true}
+/* 舊的裝備大畫面不再打開：一律改開英雄圖鑑的「🛡 裝備」分頁(forge＝工作台來的⇒直接在鑲嵌技能) */
+function dexOpen(k,cb,forge){if(!api())return false;if(window.__mzDexOpen){dx.k=null;dx.sub=forge?'gem':'eq';window.__mzDexOpen(k,'gear',cb,'eq');return true}return open(k,cb,forge)}
 function close(){forgeMode=false;if(!el)return;el.style.display='none';try{A.paused=wasP}catch(e){}var c=onClose;onClose=null;if(c)c()}
 /* 招式頁上方的成長條 */
 function skExtra(k){if(!api())return '';if(!D.getElementById('lxgCss')){var s=D.createElement('style');s.id='lxgCss';s.textContent=CSS;D.head.appendChild(s)}
@@ -264,5 +266,77 @@ function skParts(k){if(!api())return null;var one=function(n){var L=A.sklLv(k,n)
     tal:'<span class="skx">✨ 第 '+T+' 階'+pips(T,4)+(T>=4?'已經封頂':'角色 Lv.'+(T+1)*10+' 進下一階')+'</span>',
     bu:'<span class="skx">🌟 爆發 Lv.'+B+levelBtn('bu',B,A.BUL_MAX)+pips(B,A.BUL_MAX)+'🍑 果實 '+W.fruit+' 顆<button id="lxgFeed"'+(B>=A.BUL_MAX||W.fruit<1?' disabled':'')+'>'+(B>=A.BUL_MAX?'已經滿級':W.fruit<1?'沒有果實':'吃 1 顆升級')+'</button></span>'}}
 function skBind(k,root,redraw){root.querySelectorAll('[data-preview]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();showLevels(k,btn.dataset.preview,btn)});var b=root.querySelector('#lxgFeed');if(!b)return;b.onclick=function(e){e.stopPropagation();if(!b._ask){b._ask=1;b.textContent='確定要吃嗎？';return}var r=A.bulFeed(k);if(r==='ok'){A.sfx('sfx-level-up',.6);A.toast('🌟 '+A.HD[k].n+' 的極限爆發升到 Lv.'+A.bulLv(k)+'！',2600)}redraw()}}
-window.__mzGear={atForge:()=>forgeMode&&tab==='gem'&&el?.style.display==='block',open:open,close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skParts:skParts,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
+/* ===== ★ 12-20 老師：舊的「裝備」大畫面拿掉，整合進英雄圖鑑的「🛡 裝備」分頁 =====
+   一頁裡有：六件裝備＋至寶(點一下看可以換的)、「⚡ 一鍵最強裝備」、戰鬥能力清單(不放四維圖)、「💎 鑲嵌技能」。
+   點清單裡的裝備＝先預覽：右邊能力清單直接顯示換上後的變化(綠色上升、紅色下降)，再按「穿上」才真的換。
+   探險中：穿脫這一局包包裡的；不在探險：決定下次穿倉庫裡哪一件(跟個人倉庫同一份資料)。 */
+var dx={sl:null,pv:null,sub:'eq',k:null},redrawFn=null;
+function rd(){if(redrawFn)redrawFn();else draw()}
+function statsW(k,eq,tre){var Q=A.hStats(k),b=A.eqSum({k:k,eq:eq,tre:tre});var hp0=Q.hp*4,hpA=b.hp*4+Math.round(hp0*b.hpPct/100);return {Q:Q,b:b,hp:hp0+hpA,atk:Q.atk+b.atk,sp:Q.sp+b.sp,spd:Q.spd+b.spd}}
+function statVals(S){var b=S.b,r=function(v){return Math.round((+v||0)*10)/10};return [
+ ['❤ HP',Math.round(S.hp/4),'',1],['⚔ 攻擊',S.atk,''],['🛡 防禦',(S.Q.def||0)+Math.min(30,b.dr||0),''],['✦ 特技',S.sp,''],['💨 速度',S.spd,''],
+ ['🛡 防具防禦',Math.min(30,b.dr||0),''],['💥 所有傷害',r(b.allDmg),'%'],['🗡 普攻傷害',r(b.naDmg),'%'],['📗 技能傷害',r(b.skDmg),'%'],['🎯 暴擊率',r(b.crit),'%'],
+ ['🍃 閃避率',r(b.dodge),'%'],['💗 10秒回血',r(b.regenPct),'%'],['🔰 開場護盾',Math.round((b.openShield||0)*4),''],['⚡ 開場能量',b.openEnergy||0,'']]}
+function statList(k,alt){var c=statVals(statsW(k,worn(k),treOf(k))),a=alt?statVals(statsW(k,alt.eq,alt.tre)):null;
+ return '<div class="stt dxS">'+c.map(function(x,i){var v=a?a[i][1]:x[1],d=a?Math.round((a[i][1]-x[1])*10)/10:0;
+  return '<div'+(x[3]?' class="w"':'')+'><span>'+x[0]+'</span><span><b>'+v+x[2]+'</b>'+(d?'<i class="'+(d>0?'up':'dn')+'">'+(d>0?'▲ +':'▼ ')+d+x[2]+'</i>':'')+'</span></div>'}).join('')+'</div>'}
+function dxCands(k){var s=dx.sl,i=ti(k),run=inRun(),n=A.name(k);if(!s)return null;
+ if(s==='tre'){if(run)return [];return A.wh().t.filter(function(q){return q.on!==n})}
+ if(run){if(i<0)return [];return (A.S0.gearBag||[]).filter(function(q){return q.slot===s})}
+ return A.wh().g.filter(function(q){return q.slot===s&&q.on!==n&&!q.hold})}
+function dxAlt(k,q){var eq=worn(k).slice(),tre=treOf(k);if(!q)return null;if(dx.sl==='tre')tre=q;else{eq=eq.filter(function(x){return x.slot!==q.slot});eq.push(q)}return {eq:eq,tre:tre}}
+function dxOn(k,q){var i=ti(k),n=A.name(k);if(!q)return;
+ if(dx.sl==='tre'){if(inRun())return;var W=A.wh();W.t.forEach(function(z){if(z!==q&&z.on===n)z.on=''});q.on=n;A.whStore();return}
+ if(A.wpnOk&&!A.wpnOk(k,q)){A.wpnNo(k,q);return}
+ if(inRun()){if(i>=0)A.gearEquip(q.gid,i);return}
+ if(q.hold)return;A.wh().g.forEach(function(z){if(z!==q&&z.on===n&&z.slot===q.slot)z.on=''});q.on=n;A.whStore()}
+function dxOff(k,s){var i=ti(k),n=A.name(k);
+ if(s==='tre'){if(inRun())return;var t=treOf(k);if(t){t.on='';A.whStore()}return}
+ if(inRun()){var g=worn(k).filter(function(x){return x.slot===s})[0];if(g&&i>=0)A.gearOff(i,g.gid);return}
+ A.wh().g.forEach(function(z){if(z.on===n&&z.slot===s)z.on=''});A.whStore()}
+function dxBest(k){var run=inRun(),i=ti(k),n=A.name(k),c=0,sc=A.gearScore||function(){return 0};if(run&&i<0)return 0;
+ A.EQ_SL.forEach(function(S){var s=S[0],cur=worn(k).filter(function(x){return x.slot===s})[0]||null,pool=run?(A.S0.gearBag||[]).filter(function(q){return q.slot===s}):A.wh().g.filter(function(q){return q.slot===s&&!q.hold&&(!q.on||q.on===n)}),best=null;
+  pool.forEach(function(q){if(A.wpnOk&&!A.wpnOk(k,q))return;if(sc(q)>sc(best))best=q});
+  if(best&&best!==cur&&sc(best)>sc(cur)){var s0=dx.sl;dx.sl=s;dxOn(k,best);dx.sl=s0;c++}});
+ return c}
+function dexPane(k){if(!api())return '';if(dx.k!==k){dx.k=k;dx.sl=null;dx.pv=null}
+ var run=inRun(),i=ti(k),eq=worn(k),tr=treOf(k),tiles=A.EQ_SL.map(function(s){var g=eq.filter(function(q){return q.slot===s[0]})[0];
+  return '<button class="dxT'+(dx.sl===s[0]?' on':'')+'" data-dsl="'+s[0]+'"'+(g?' style="border-color:'+A.esc(g.color||'#d8c08a')+'"':'')+'><small>'+s[2]+' '+s[1]+'</small>'+(g?A.gearIco(g,40)+'<b>'+A.esc(g.n)+(g.en|0?' +'+(g.en|0):'')+'</b>':'<span class="em">空</span>')+'</button>'}).join('')
+  +'<button class="dxT tre'+(dx.sl==='tre'?' on':'')+'" data-dsl="tre"><small>💎 至寶</small>'+(tr?A.treIco(tr,40)+'<b>'+A.esc(tr.n)+' Lv.'+tr.lv+'</b>':'<span class="em">空</span>')+'</button>';
+ var note=run&&i<0?'這位英雄不在這一局的隊伍裡，探險中不能換裝。':run?'探險中：穿脫這一局包包裡的裝備（至寶回茶館才能換）':'不在探險：決定下次探險穿什麼（資料在個人倉庫）';
+ var h='<div class="dxe"><div class="dxTop">'+tiles+'</div><div class="dxBar"><button class="dxB best" data-dxbest="1"'+(run&&i<0?' disabled':'')+'>⚡ 一鍵最強裝備</button><button class="dxB'+(dx.sub==='eq'?' on':'')+'" data-dxsub="eq">📊 裝備與能力</button><button class="dxB'+(dx.sub==='gem'?' on':'')+'" data-dxsub="gem">💎 鑲嵌技能</button><small>'+note+'</small></div>';
+ if(dx.sub==='gem')return h+'<div class="dxGem">'+gemPane(k)+'</div></div>';
+ var L=dxCands(k),pv=null,list='';
+ if(!dx.sl)list='<p class="nt">👆 點上面的部位或至寶，<br>這裡會列出可以換的裝備。<br>點一下先預覽，右邊能力會顯示<br><b style="color:#2e8b4a">綠色上升</b>、<b style="color:#c0392b">紅色下降</b>。</p>';
+ else{var curG=dx.sl==='tre'?tr:eq.filter(function(q){return q.slot===dx.sl})[0];
+  if(curG)list+='<div class="gr cur" style="border-color:'+A.esc(curG.color||'#ecd9a8')+'">'+(dx.sl==='tre'?A.treIco(curG,38):A.gearIco(curG,38))+'<div><b>'+A.esc((curG.rn?curG.rn+'・':'')+curG.n)+'</b> '+(A.wpnTag?A.wpnTag(curG):'')+'<em>現在穿著</em><small>'+A.esc(dx.sl==='tre'?A.treTxt(curG):A.gearTxtM(curG).join('、'))+'</small></div>'+((dx.sl==='tre'&&run)?'':'<button class="gb o" data-dxoff="1">卸下</button>')+'</div>';
+  if(!L.length)list+='<p class="nt">'+(dx.sl==='tre'?(run?'探險中不能換至寶。':'倉庫裡沒有其他至寶。'):(run?'包包裡沒有這個部位的裝備。':'倉庫裡沒有這個部位的其他裝備。'))+'</p>';
+  L.forEach(function(q){var sel=dx.pv===q.gid;if(sel)pv=q;var no=dx.sl!=='tre'&&A.wpnOk&&!A.wpnOk(k,q),who=q.on?q.on+' 穿著':'';
+   list+='<div class="gr dxC'+(sel?' sel':'')+'" data-dxpv="'+A.esc(q.gid)+'" style="border-color:'+A.esc(sel?'#2e8b4a':(q.color||'#ecd9a8'))+'">'+(dx.sl==='tre'?A.treIco(q,38):A.gearIco(q,38))+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n+((q.en|0)>0?' +'+(q.en|0):''))+'</b> '+(A.wpnTag?A.wpnTag(q):'')+(who?'<em>'+A.esc(who)+'</em>':'')+'<small>'+A.esc(dx.sl==='tre'?A.treTxt(q):A.gearTxtM(q).join('、'))+'</small></div>'+(no?'<button class="gb o" disabled>不能拿</button>':'<button class="gb" data-dxon="'+A.esc(q.gid)+'">'+(curG?'換上':'穿上')+'</button>')+'</div>'})}
+ return h+'<div class="dxBody"><div class="dxL">'+list+'</div><div class="dxR"><div class="dxRh">'+(pv?'👀 預覽：換上「'+A.esc(pv.n)+'」之後':'⚔ 戰鬥能力')+'</div>'+statList(k,pv?dxAlt(k,pv):null)+'</div></div></div>'}
+function dexBind(k,root,redraw){if(!api())return;redrawFn=redraw;
+ root.querySelectorAll('[data-dsl]').forEach(function(b){b.onclick=function(){var s=b.dataset.dsl;dx.sl=dx.sl===s?null:s;dx.pv=null;dx.sub='eq';A.sfx('sfx-sel',.4);redraw()}});
+ root.querySelectorAll('[data-dxsub]').forEach(function(b){b.onclick=function(){dx.sub=b.dataset.dxsub;redraw()}});
+ root.querySelectorAll('[data-dxbest]').forEach(function(b){b.onclick=function(){var n=dxBest(k);A.toast(n?'⚡ 換上了 '+n+' 件更強的裝備':'身上已經是最強的了（或沒有可以換的）',1800);if(n)A.sfx('sfx-sel',.6);dx.pv=null;redraw()}});
+ root.querySelectorAll('[data-dxpv]').forEach(function(b){b.onclick=function(e){if(e.target.closest('button'))return;dx.pv=dx.pv===b.dataset.dxpv?null:b.dataset.dxpv;redraw()}});
+ root.querySelectorAll('[data-dxon]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var L=dxCands(k)||[],q=L.filter(function(z){return z.gid===b.dataset.dxon})[0];dxOn(k,q);A.sfx('sfx-sel',.5);dx.pv=null;redraw()}});
+ root.querySelectorAll('[data-dxoff]').forEach(function(b){b.onclick=function(){dxOff(k,dx.sl);dx.pv=null;redraw()}});
+ if(dx.sub==='gem')gemBind(root,k)}
+function dexCss(){if(D.getElementById('lxdxCss'))return;var s=D.createElement('style');s.id='lxdxCss';
+ s.textContent=CSS.split('\n').join('').split('}').filter(function(r){return /#lxgear \.(stt|gr|gb|nt|gem|socket|catalog)/.test(r)}).map(function(r){return r.replace(/#lxgear /g,'#lxdex .dxe ')+'}'}).join('\n')
+ +'#lxdex .dxe{display:flex;flex-direction:column;gap:8px;height:100%}'
+ +'#lxdex .dxTop{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}'
+ +'#lxdex .dxT{min-height:96px;border-radius:14px;border:3px solid #d8c08a;background:#fffaf0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;color:#3a2a10}'
+ +'#lxdex .dxT small{font-size:13px;font-weight:800;color:#7a5a20;white-space:nowrap}#lxdex .dxT b{font-size:12.5px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lxdex .dxT .em{color:#b8a888;font-size:14px}'
+ +'#lxdex .dxT.on{background:#ffe9a8;box-shadow:0 0 0 3px #ffb020}#lxdex .dxT.tre{background:#f6efff;border-color:#b69be6}'
+ +'#lxdex .dxBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#lxdex .dxBar small{flex:1 1 200px;font-size:13px;color:#7a6a4a}'
+ +'#lxdex .dxB{min-height:42px;padding:2px 14px;border-radius:12px;border:2px solid #d8c08a;background:#fff;font:inherit;font-size:16px;font-weight:800;color:#5a3a10;cursor:pointer}#lxdex .dxB.on{background:#ffdf88;border-color:#c49020}'
+ +'#lxdex .dxB.best{background:linear-gradient(#ffe066,#ffb627);border-color:#c47a00;color:#4a2600}#lxdex .dxB:disabled{opacity:.5}'
+ +'#lxdex .dxBody{display:flex;gap:10px;min-height:0;flex:1}#lxdex .dxL{flex:1.1;min-width:0;overflow:auto;max-height:430px}#lxdex .dxR{flex:1;min-width:0}'
+ +'#lxdex .dxRh{font-weight:900;color:#5a3a10;margin:0 0 6px;font-size:16px}#lxdex .dxS i{display:block;font-style:normal;font-size:13px;font-weight:900;line-height:1.1;white-space:nowrap}#lxdex .dxS div>span:last-child{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}#lxdex .dxS i.up{color:#1f9d45}#lxdex .dxS i.dn{color:#d0342c}'
+ +'#lxdex .dxe .stt div{font-size:15px;padding:5px 9px}#lxdex .dxe .stt div b{font-size:17px}#lxdex .dxC{cursor:pointer}#lxdex .dxC.sel{background:#eaffe9}#lxdex .gr.cur{background:#fff8e0}'
+ +'#lxdex .dxGem{overflow:auto;max-height:470px}';
+ D.head.appendChild(s)}
+
+window.__mzGear={atForge:()=>(forgeMode&&tab==='gem'&&el?.style.display==='block')||(dx.sub==='gem'&&!!window.__mzDexIsOpen?.()),open:dexOpen,oldOpen:open,dexPane:function(k){dexCss();return dexPane(k)},dexBind:dexBind,dexReset:function(sub){dx.k=null;dx.sub=sub||'eq'},close:close,isOpen:function(){return !!(el&&el.style.display!=='none')},skExtra:skExtra,skParts:skParts,skBind:skBind,radarHtml:radarHtml,radarNote:function(){return R4NOTE},_set:function(t,s){tab=t;sl=s||null;draw()}};
 })();
