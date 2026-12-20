@@ -152,7 +152,7 @@ body.portrait #rot{display:flex}
 
 <div id="game"><div id="mpWaitBox"><span>正在開啟連線大廳…</span><button id="mpCancel" class="tool">返回首頁</button></div><iframe id="frame" title="小英雄大對抗・幻境迷宮試玩版" allow="autoplay; fullscreen"></iframe></div>
 
-<script src="mz_account.js?v=T1218co"></script><script src="mz_prefs.js?v=T1218co"></script><script src="mz_set.js?v=T1218cp"></script>
+<script src="mz_account.js?v=T1218cv"></script><script src="mz_prefs.js?v=T1218co"></script><script src="mz_set.js?v=T1218cp"></script>
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
@@ -160,6 +160,9 @@ body.portrait #rot{display:flex}
   (function(){
     var HEROES='alchem ama angel aquar archer aries assn astro athena bajie bard bball bomber bullking bunai cancer capri catbunny catchief cg chef chiyou cleo cloud clown coder crimson cyborg dancer detainer detect dmage dolphin dragcall drama flamegirl flute fmage gemini ghostfox guanyu guard gunner hacker hadesch hellg hexdoll holynec hotgirl idol image inventor itteach jiang kinder lava lavas leo libra liubei lmage locklord lubu magician match mayaw mazu mech medhorse mermaid miko milin mjj mona monk mooncap mortal nail necro nerd nezha nico odin oniking onmyo paladin pharaoh phoenix pisces priest protag puppet qiongqi reaper redp robo2 sagit samurai scholar sci scorpio sheriff shroomgirl shuten slimeman smith solfall steam strat striker strong sword tamamo tangseng taurus tengu thief timemage tmage track trex tsuk twin ugod vamp viking violin virgo voidgod windmage wood wspirit wujing wukong xiaoli xue yangjian youyou zeus zhangfei zhaoyun zhuge zhuyue zoo'.split(' ');
     var VER={sword:['1219ba','1219h','1219h'],angel:'1219h',mortal:'1219h',bball:'1219h',mazu:'1211',tsuk:'1209q'};
+    var SCALE={};'aries taurus gemini cancer leo virgo libra scorpio sagit capri aquar pisces'.split(' ').forEach(function(k){SCALE[k]=1.15});
+    /* ★ 12-20 老師「中國關卡的成年人小人圖也全部檢查是否需要調整」：帽子、長兵器、角把身體壓小的大人一樣放大 15%(孫悟空、豬八戒、沙悟淨本來就和小朋友一樣大，不動) */
+    'guanyu zhangfei liubei lubu zhaoyun zhuge yangjian tangseng bullking jiang chiyou'.split(' ').forEach(function(k){SCALE[k]=1.15});
     var poses=[
       ['walk',0,'012301230123'],
       ['run',0,'012301230123'],
@@ -192,7 +195,8 @@ body.portrait #rot{display:flex}
       if(h.src!==im.src){h.src=im.src;el.dataset.pose=sheet;style.backgroundImage='url("'+im.src+'")'}
       style.backgroundPosition=(frame*100/3)+'% '+(row*50)+'%';
       var lift=sheet==='jump'?[0,0,0,10,19,25,26,24,17,8,0,0][t]:0;
-      style.transform='translateY(-'+lift+'%)';
+      var sc=SCALE[h.key]||1;   /* ★ 12-20 老師「首頁隨機四個英雄站一起，十二星神系列明顯偏小，要再放大15%」 */
+      style.transformOrigin='50% 100%';style.transform='translateY(-'+lift+'%)'+(sc!==1?' scale('+sc+')':'');
     }
     function sync(){
       clearInterval(timer);timer=0;
@@ -411,7 +415,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1218cu',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1218cv',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}

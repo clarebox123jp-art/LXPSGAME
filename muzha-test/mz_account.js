@@ -2,7 +2,7 @@
 ;(function(){
  if(parent===window||new URLSearchParams(location.search).get('from')!=='main')return
  const host=parent,uid=host._gUserId,F=host._fbFns,db=host._fbDb
- const names=new Set(('mzrg mzQuestionOrder mzt_wh mzt_save mzlv_guest mzsave_guest mzlog_guest mzrg_week mzrg_daily mzrg_dream mzrg_story mzrg_gd mzrg_growSeen mzrg_tut mzrg_seeds2 mzrg_tree mz-review-book mzPrefs mp_nick mzt_name mzt_acc mzrg_bossDex mz_pid mz_pidk').split(' '))
+ const names=new Set(('mzrg mzQuestionOrder mzt_wh mzt_save mzlv_guest mzsave_guest mzlog_guest mzrg_week mzrg_daily mzrg_dream mzrg_story mzrg_gd mzrg_growSeen mzrg_tut mzrg_seeds2 mzrg_tree mz-review-book mzPrefs mp_nick mzt_name mzt_acc mzrg_bossDex mz_pid mz_pidk mzt_sigseen mz_mpLastHero mzDefTeam2').split(' '))   // ★ 12-20 存檔稽核：看過的核心玩法介紹、連線上次用的英雄、預設隊伍旗標也跟帳號走
  const prefix='mazeTrial.v1.'+encodeURIComponent(uid)+'.'
  const key=prefix+(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-'))
  let ref,active=false,rev=0,state={},dirty=false,timer,writing,blocked=false,issue='',lastRemote=null
