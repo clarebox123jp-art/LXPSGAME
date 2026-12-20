@@ -10,7 +10,9 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var cfg=N.netDefaults(),slot=null,code='',mySeat=0,room=null,offs=[],started=false,busy=false,view='home',pick=null,cmp=null,msgT='';
 var stat={up:{},dn:{},t0:0};
-var INV=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';   /* 從邀請連結進來：網址帶著房號 */
+var INV=(location.search.match(/[?&]room=(\d{6})(&|$)/)||[])[1]||'';
+/* ★ 12-20 茶館連線大視窗：mk=1 直接開新房(開好送出好友邀請)、aj=1 直接加入網址上的房號(加入好友房間／接受邀請)，只做一次 */
+var AUTO=(location.search.match(/[?&](mk|aj)=1(&|$)/)||[])[1]||'';   /* 從邀請連結進來：網址帶著房號 */
 var lat={n:0,avg:0,max:0,fail:0};   /* 延遲：我送出一筆資料到雲端回覆收到，花了幾毫秒 */
 function latAdd(ms){lat.n++;lat.avg=lat.n===1?ms:lat.avg*.9+ms*.1;if(lat.n%200===0)lat.max=0;lat.max=Math.max(lat.max,ms)}
 function cnt(dir,k,n){var o=stat[dir][k]||(stat[dir][k]=[0,0]);o[0]+=n;o[1]++}
@@ -121,7 +123,9 @@ function home(err){view='home';
    '<div class="actions"><div class="row join"><button class="b" id="mpNew">開新房間</button><span>或</span><input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b" id="mpJoin">加入</button></div>'+
    '<div class="row"><button class="b" id="mpFind">搜尋開放的茶館</button></div></div>'+
    '<div class="err" role="status" id="mpErr">'+esc(err||'')+'</div><div class="row"><button class="b w2" id="mpX">返回首頁</button></div>');
-  $('mpNew').onclick=function(){go(create)};$('mpJoin').onclick=function(){go(join)};$('mpX').onclick=quitToSolo;$('mpFind').onclick=function(){go(function(){return findOpen('')})};
+  $('mpNew').onclick=function(){go(create)};$('mpJoin').onclick=function(){go(join)};
+  if(AUTO&&!err){var au=AUTO;AUTO='';try{history.replaceState(null,'',location.href.replace(/([?&])(mk|aj)=1(&|$)/,function(m,a,b){return b?a:''}))}catch(e){}setTimeout(function(){if(au==='mk')go(create);else if(INV&&$('mpCode')){$('mpCode').value=INV;go(join)}},50)}
+  else if(AUTO)AUTO='';$('mpX').onclick=quitToSolo;$('mpFind').onclick=function(){go(function(){return findOpen('')})};
   var codeBox=$('mpCode');
   function digits(s){return s.replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-65248)}).replace(/[^0-9]/g,'')}
   codeBox.oninput=function(){this.value=digits(this.value).slice(0,6)};
@@ -222,10 +226,10 @@ function join(nick,c){if(!/^\d{6}$/.test(c))throw fail('房號是 6 個數字，
       return trySeat()})})})}
 
 /* ---------- 等候室 ---------- */
-function enter(s,c,n){idleSince=Date.now();slot=s;code=c;mySeat=n;view='lobby';pick=null;cmp=null;lobReset();try{sessionStorage.setItem('mp_room',JSON.stringify({s:s,c:c,n:n}))}catch(e){}
+function enter(s,c,n){idleSince=Date.now();slot=s;code=c;mySeat=n;try{window.MZSocial&&window.MZSocial.room(c)}catch(e){}view='lobby';pick=null;cmp=null;lobReset();try{sessionStorage.setItem('mp_room',JSON.stringify({s:s,c:c,n:n}))}catch(e){}
   offs.push(N.on('mzRooms/'+s,function(r){if(slot===s&&code===c&&!leaving)onRoom(r)},function(){if(slot===s&&code===c&&!leaving)leaveLocal('你已經不在這間房了')}))}
 function invUrl(){var u;try{u=new URL(parent!==window?parent.location.href:location.href)}catch(e){u=new URL(location.href)}if(/game\.html$/.test(u.pathname))u=new URL('index.html',u.href);u.search='?room='+code;u.hash='';return u.href}
-function leaveLocal(m,quiet){INV='';code='';try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}offs.forEach(function(f){try{f()}catch(e){}});offs=[];slot=null;room=null;mySeat=0;lobStop();if(!started&&!quiet)home(m)}
+function leaveLocal(m,quiet){INV='';code='';seatU={};try{window.MZSocial&&window.MZSocial.room('')}catch(e){}try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}offs.forEach(function(f){try{f()}catch(e){}});offs=[];slot=null;room=null;mySeat=0;lobStop();if(!started&&!quiet)home(m)}
 function parse(s){try{return JSON.parse(s)||{}}catch(e){return {}}}
 function isAsk(r,i){return !!(r.seats&&r.seats[i]&&r.card&&r.card[i]&&String(r.card[i]).indexOf('"q":')>0&&parse(r.card[i]).q)}   /* 還在等同意的申請人：先佔一個座位，但不算隊員 */
 function humans(r){var a=[];for(var i=1;i<=4;i++)if(r.seats&&r.seats[i]&&!isAsk(r,i))a.push(i);return a}
@@ -365,7 +369,7 @@ function onApply(r){if(view==='applyIn'){room=r;if(r&&r.meta&&r.meta.st==='play'
   if(view!=='apply')return;room=r;var uid=N.user().uid;
   if(!r||!r.meta||!r.seats||r.seats[mySeat]!==uid)return applyEnd('該茶館暫時無法加入',false,true);
   if(r.meta.st==='end')return applyEnd('該茶館暫時無法加入',true);
-  for(var o=1;o<=4;o++){if(o===mySeat||!r.seats[o])continue;var a=parse(r.card&&r.card[o]).ans;if(a&&a[mySeat]&&a[mySeat][0]===apQ){if(a[mySeat][1]==='y')return applyOk(r);return applyEnd('該茶館暫時無法加入')}}}
+  for(var o=1;o<=4;o++){if(o===mySeat||!r.seats[o]||r.seats[o]!==r.meta.host)continue;var a=parse(r.card&&r.card[o]).ans;   /* ★ 12-20 只認隊長的同意(隊員不能自己放人進來) */if(a&&a[mySeat]&&a[mySeat][0]===apQ){if(a[mySeat][1]==='y')return applyOk(r);return applyEnd('該茶館暫時無法加入')}}}
 function applyOk(r){if(apT){clearInterval(apT);apT=null}view='applyIn';var c=parse(r.card&&r.card[mySeat]);delete c.q;var play=r.meta.st==='play';
   if(play){setHtml('<h2>🎉 對方同意了！</h2><p style="font-size:17px;margin:10px 0">正在進入他們的迷宮…</p><p class="hint">你會接手隊伍裡的一位電腦隊友。</p>');apT=setTimeout(function(){apT=null;if(view==='applyIn'){view='apply';applyEnd('進入迷宮沒有成功，請再申請一次',true)}},20000)}
   writeMyCard(c).then(function(){if(!play)applyIn(false)})}
@@ -408,10 +412,11 @@ function askTick(){var now=performance.now(),s,any=false;for(s=1;s<=4;s++){var a
   if(any||(askEl&&askEl.style.display!=='none'))askDraw()}
 /* 在茶館裡點上方「房號」：看房號、複製邀請連結、離開房間 */
 function roomMenu(){if(!room||started||inForm)return;var n=humans(room).length;
-  setHtml('<h2>👥 連線房間</h2><div class="row">房號 <span class="code">'+esc(code)+'</span><button class="b" id="mpInv">📋 複製邀請連結</button></div><div class="row" id="mpInvRow" style="display:none"><input id="mpInvTx" readonly style="flex:1;min-width:0;font-size:14px;text-align:left"></div>'+
+  setHtml('<h2>👥 連線房間</h2><div class="row">房號 <span class="code">'+esc(code)+'</span><button class="b" id="mpInv">📋 複製邀請連結</button>'+(window.MZSocial?'<button class="b go" id="mpFr">📨 邀請好友</button>':'')+'</div><div class="row" id="mpInvRow" style="display:none"><input id="mpInvTx" readonly style="flex:1;min-width:0;font-size:14px;text-align:left"></div>'+
     '<p class="hint">把房號或連結傳給朋友（最多 '+cfg.perRoom+' 人，不用登入）。現在房裡有 '+n+' 個人。<br>大家都逛完、走出茶館門口，就會一起選英雄出發。</p><div class="err" id="mpErr"></div>'+
     '<div class="row"><button class="b go" id="mpBack">回茶館</button><button class="b w2" id="mpLeave">'+(capSeat(room)===mySeat&&n<2?'關閉房間':'離開房間')+'</button></div>');
   $('mpInv').onclick=function(){copyInv($('mpInvRow'),$('mpInvTx'),$('mpErr'))};$('mpInvTx').onkeydown=function(e){e.stopPropagation()};
+  if($('mpFr'))$('mpFr').onclick=function(){hideUi();window.MZSocial.open('inv')};
   $('mpBack').onclick=hideUi;$('mpLeave').onclick=leaveRoom}
 function backToTea(){var c=parse(room.card[mySeat]);c.g=0;c.r=0;room.card[mySeat]=JSON.stringify(c);writeMyCard(c);pick=null;cmp=null;lobEval()}
 /* 每 1/8 秒：送我的位置(或報平安)、看誰斷線了、隊長不見了就由座位最前面的人接手 */
@@ -463,7 +468,9 @@ function fixMyAi(r){var c=parse(r.card&&r.card[mySeat]);if(!c.k)return false;var
   for(i=1;i<=4;i++)if(chooser(r,i)===mySeat&&ai[i]&&ai[i].a&&used.filter(function(x){return x===ai[i].k}).length>1){used.splice(used.indexOf(ai[i].k),1);delete ai[i]}
   for(i=1;i<=4;i++)if(chooser(r,i)===mySeat&&!ai[i]){var k=firstHero(used);ai[i]=cardOf(k);ai[i].a=1;used.push(k);ch=true}
   if(ch){c.ai=ai;if(!Object.keys(ai).length)delete c.ai;writeMyCard(c)}return ch}
-function onRoom(r){room=r;if(started)return;
+var seatU={};   /* ★ 12-20 老師「東西歸誰」：開局後每個座位是誰(雲端身分)。同一個人斷線回來＝接回自己的東西；換成別人坐＝前一個人撿的裝備、口袋、沒選的祝福不給新來的人 */
+function seatWatch(r){if(!started||!isHost||!r||!r.seats)return;for(var z=1;z<=4;z++){var u=r.seats[z]||'';if(u&&seatU[z]&&u!==seatU[z]){try{G.eng.seatNew(z)}catch(e){}try{pockets[z]=[null,null,null]}catch(e){}owedR[z]='';owed[z]=0;try{G.toast('🔄 '+z+'P 換人了：前一位玩家撿到的東西歸還全隊',2600)}catch(e){}}if(u)seatU[z]=u}}
+function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started)return;
   if(!r||!r.meta||!r.seats||r.seats[mySeat]!==N.user().uid){return leaveLocal(r&&r.meta&&r.meta.st==='end'?'房間已經關閉':'你已經不在這間房了')}
   if(r.meta.st==='end')return leaveLocal('隊長關閉了房間');
   if(isAsk(r,mySeat)){var gp='mzRooms/'+slot+'/',gu={};gu[gp+'seats/'+mySeat]=null;gu[gp+'nick/'+mySeat]=null;gu[gp+'card/'+mySeat]=null;N.update(gu).catch(function(){});return leaveLocal('加入申請已經取消，請再申請一次')}
@@ -858,8 +865,10 @@ function shopTick(now){var r=shopReq;
 /* ★ 12-15 主遊戲正式版連線獎勵：隊長那台把全隊獎勵數量寫在房間的 rw 這一格(有變才寫、最快 4 秒一次；結束時一定寫到成功為止)，隊員照這份結算。公開試玩版不會用到 */
 var rwStr='',rwAt=0,rwPend=false,actN=0;
 function rwPut(s,force,n){if(!MPF||!isHost||!slot||s===rwStr)return;var now=performance.now();if(rwPend||(!force&&now-rwAt<4000)){if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},400);return}rwAt=now;rwPend=true;var up={};up['mzRooms/'+slot+'/rw']={d:s,t:N.ts()};
+  /* ★ 12-20 防複製：結算那一筆跟「包包最後的內容」同一次寫上去，隊員分裝備時看到的一定是最後的包包 */
+  if(force&&bagReady){try{var bs=teamBag();if(bs.length<=7900&&bs!==bagStr){up['mzRooms/'+slot+'/bag']={d:bs,t:N.ts()};bagStr=bs}}catch(e){}}
   N.update(up).then(function(){rwPend=false;rwStr=s},function(){rwPend=false;if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},600)})}
-function onRw(b){if(!b||!G.S||b.t<gT0||isHost)return;try{G.eng.rwSet(String(b.d))}catch(e){}}
+function onRw(b){if(!b||!G.S||b.t<gT0||isHost)return;var d=String(b.d);setTimeout(function(){try{G.eng.rwSet(d)}catch(e){}},400)}   /* 等同一次寫上來的包包先套用，再分裝備 */
 function onBag(b){if(!b||!G.S||b.t<gT0)return;if(isHost)return;cnt('dn','背包',String(b.d).length+24);restoreTeamBag(String(b.d))}
 function hostShop(s,cs,k){if(k==='QX'){if(bagLk.s===s){bagLk.s=0;secLast.m=''}return}var q=k.slice(1).split('~'),id=+q[0];if(!id||!hum[s-1]||(ackOf[s]&&id<=ackOf[s].id))return;
   ackOf[s]={id:id,c:hostOp(s,q.slice(1))};secLast.m=''}

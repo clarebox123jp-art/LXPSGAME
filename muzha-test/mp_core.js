@@ -50,6 +50,7 @@ function devBackend(){
     update:function(u){return call({op:'write',updates:u}).then(function(r){if(!r.ok)throw new Error(r.err)})},
     /* 一個分頁只開一條監聽連線，所有訂閱共用(瀏覽器對同一個網站最多只給 6 條連線) */
     now:function(){return Date.now()},
+    onDisc:function(){},   /* 本機假資料庫沒有「斷線時自動清掉」；上線狀態靠時間判斷 */
     on:function(p,cb,onErr){if(!es){cid=Math.random().toString(36).slice(2);es=new EventSource('/__db/stream?cid='+cid);
         esReady=new Promise(function(r){es.onopen=r});es.onmessage=function(e){var m=JSON.parse(e.data),s=subs[m.sid];if(!s)return;if(m.denied){if(s.onErr)s.onErr(new Error('PERMISSION_DENIED'))}else s.cb(m.val)}}
       var sid='s'+(++sidN);subs[sid]={cb:cb,onErr:onErr};esReady.then(function(){if(subs[sid])call({op:'sub',cid:cid,sid:sid,path:p})});
@@ -83,6 +84,8 @@ function liveBackend(){
     on:function(p,cb,onErr){var un=null,dead=false;ready.then(function(){if(dead)return;un=M.db.onValue(M.db.ref(db,p),function(s){cb(s.val())},function(e){if(onErr)onErr(e)})});
       return function(){dead=true;if(un)un()}},
     now:function(){return Date.now()+off},
+    /* 斷線時雲端自動做的事(好友上線狀態用)：v 給 null＝刪掉 */
+    onDisc:function(p,v){return ready.then(function(){var d=M.db.onDisconnect(M.db.ref(db,p));return v==null?d.remove():d.set(v)})},
     get TS(){return M.db?M.db.serverTimestamp():null}
   };
 }
@@ -100,6 +103,7 @@ window.MZNet={
   update:function(u){need();return be.update(u)},
   on:function(p,cb,onErr){need();return be.on(p,cb,onErr)},
   ts:function(){need();return be.TS},
+  onDisc:function(p,v){need();return Promise.resolve(be.onDisc(p,v)).catch(function(){})},
   now:function(){return be&&be.now?be.now():Date.now()},   /* 雲端的現在時間(毫秒) */
   /* 我是不是 GM：只讀自己那一筆；真正的權限由雲端規則擋，這裡只決定要不要顯示 GM 畫面 */
   isGM:function(){if(!be||!user||user.anon)return Promise.resolve(false);return be.get('mzAdmins/'+user.uid).then(function(v){return v===true},function(){return false})},

@@ -433,6 +433,8 @@ function roomControlsBar(){
  $('teaConnect').onclick=()=>{
   if(NET||tutOn)return
   if(A.tutDone===false){A.toast('先完成小天使的新手教學，再跟朋友連線',2200);return}
+  /* ★ 12-20 老師：不跳出茶館，在茶館裡開連線大視窗(邀請好友過來／加入好友房間／好友列表) */
+  if(window.MZSocial){window.MZSocial.open();return}
   const url=new URL(location.href)
   url.searchParams.delete('room');url.searchParams.set('mp','1')
   url.searchParams.set('v',window.MZ_TEST_VER)
@@ -1023,7 +1025,7 @@ function doorAsk(sv){if(A.resting){leave();return}if(sv&&sv.quick&&!sv.old){if(!
  var f=$('teaExGo');if(f)f.onclick=function(){A.closeModal();leaveForm()};
  var c=$('teaExSch');if(c)c.onclick=goSchool;/* 留在茶館：停下腳步、退回門內一步(再往下走就會再問一次，不會關掉後馬上又跳出來) */
  $('teaSvNo').onclick=function(){tgt=null;pend=null;keys={};if(P.y>=IN_Y-.6){P.y=IN_Y-.6}outSt=false;A.closeModal()}}
-function leave(){open=false;roomOff();cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();var d=done;done=null;if(d)d()}
+function leave(){open=false;try{window.MZSocial&&(window.MZSocial.close(),window.MZSocial.saveSoon(800))}catch(e){}roomOff();cancelAnimationFrame(raf);el.style.display='none';bgmStop();wsOff();vidStop();dynOff();var d=done;done=null;if(d)d()}
 /* ★ 12-14 老師截圖：櫃台視窗右邊有兩條捲軸(清單一條、整個視窗一條)。改成視窗本身不捲，只有中間清單(.teaScr)捲；標題和最下面那排按鈕固定，不會被切到 */
 function modal(html){A.showModal(html,false);var b=$('mbox');if(b&&b.querySelector(':scope>.teaScr'))b.classList.add('teaFixM')}
 /* ★ 12-19 老師：開放測試版玩家進遊戲先看到 GM 公告(英雄使用權調整＋天賦星盤新規則)，每台裝置只自動跳一次，信箱裡也留一封 */
@@ -1857,7 +1859,7 @@ window.__mzTea={
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
  emoteCenter:function(){var c=open&&chars[0];if(!c||!c.el)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.55}},
  headPos:function(who){if(!open)return null;var c=chars[0];if(who!=null&&who!=='me'){c=PEER[String(who).replace(/^s/,'')];if(!c||!c.el)return null}if(!c)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
- open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
+ open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();try{window.MZSocial&&window.MZSocial.boot()}catch(e){}done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
    teaElapsed=teaNext=HOP=0;P={x:50,y:91,dir:1,face:1,mv:0,sit:null};outSt=false;teamT=0;teamH='';if($('teaTeam')){$('teaTeam').style.display='none';$('teaTeam').innerHTML=''}trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;roomOff();alignRoom();roomMode(true)
    last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(A.resting||!NET&&A.sv?.()?.quick)return;if(!NET&&annPop(tour))return;if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500);else angTry(700)};
