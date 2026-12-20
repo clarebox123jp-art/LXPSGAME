@@ -52,6 +52,8 @@ window.MZTaiwan=(()=>{
     tw:{shape,cmd,mode,status},hint:second+'時'+action[mode]+'，成功後 4 秒增傷 35%。',
     sk:[{n:first,c:1.6,u:'twArea',desc:shape+'形攻擊，附加'+effect[status]},{n:second,c:3,u:'twBreak',desc:cmd+'，失敗會受到全場攻擊並附加'+effect[status]}]}
   })
+  /* ★ 12-20 老師「貨櫃BOSS的登場圖和戰鬥圖要統一機械龍」：港都鋼魔・貨櫃機甲獸(高雄 tw15)登場圖/圖鑑原本是貨櫃機器人，戰鬥像素圖是機械龍 ⇒ 登場圖改用戰鬥動作表的待機格(放大 3 倍、左右翻成頭朝右；登場畫面會再翻一次＝頭朝畫面中間) */
+  MD.tw15.art='../muzha-test/img/boss_tw15_mecha.webp'
  }
  return {install,keys,action}
 })()
