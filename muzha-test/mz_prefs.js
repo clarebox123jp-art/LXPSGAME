@@ -1,12 +1,14 @@
 // 只保存控制選單的值。隊伍、倉庫、貨幣和副本進度走各自原有的流程。
 ;(function(){
- const defaults={knowledge:true,kbN:3,difficulty:1,sAuto:1,sFollow:true,sSkill:true,sIntro:true,sTalk:true,sAssist:false,sAmb:true,sTele:true,
+ const defaults={knowledge:true,kbN:3,difficulty:1,sAuto:2,autoV:2,sFollow:true,sSkill:true,sIntro:true,sTalk:true,sAssist:false,sAmb:true,sTele:true,
   snd:true,sMsg:false,sDmg:true,sHeal:true,voiceOff:false,fxOff:false,autoFs:true,bgmVol:100,sfxVol:100,
   lite:'auto',view:'',phrases:Array(12).fill(0),keymap:{},padmap:{}}
  const details='blur fade loot grass wind particles water preview danger colors impact slow ping rescue status report steps allyTalk autoAtk autoAim'.split(' ')
  for(const k of details)defaults[k]=true
  function clean(o){
-  const data={}
+  /* ★ 12-20 老師「確認 AI 代理隊友的預設是自動放技能和爆發」：預設改成 2(自動放技能＋爆發)；舊紀錄還是舊預設 1 的，一次性改成 2(autoV 標記，之後玩家自己改的照存) */
+  if(o&&o.autoV!==2){o={...o};if(o.sAuto===1||o.sAuto==null)o.sAuto=2}
+  const data={autoV:2}
   for(const k of Object.keys(defaults)){
    const v=o?.[k]
    if(typeof defaults[k]==='boolean'&&typeof v==='boolean'||

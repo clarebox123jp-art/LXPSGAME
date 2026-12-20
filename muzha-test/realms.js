@@ -198,6 +198,16 @@ window.Realms=(()=>{
   for(const [u,v] of [[-6,-6],[6,-6],[-6,0],[6,0],[0,-3]])   /* 遮罩接橋最窄約 10 點(畫面 24px)，腳底方框用 ±6 */{const q=dzV(a,m,x+u,y+v,T);if(q===0||(q===3&&!air))return true}
   return false
  }
+ /* ★ 12-20 老師「所有的中程和遠程攻擊都要無視高低差和水域阻擋，但可以被柱子或牆壁阻擋」：遮罩不分牆、懸崖、水(都是 0)，
+    所以只有「不可走(0)而且落在前景遮擋多邊形(柱子、牆、大石、樹幹這種會蓋住人的東西)裡」才擋子彈；高低差、水、矮障礙都飛得過去。null＝這間沒有 3D 資料 */
+ function shotBlocked(k,m,x,y,T){
+  const a=dzRoom(k,m);if(!a)return null
+  if(dzV(a,m,x,y,T)!==0)return false
+  const i=+m.sc.slice(k.length),w=13*T,h=11*T,px=(x-m.rx*w)*100/w,py=(y-m.ry*h)*100/h
+  const d3=D3k(k)?.[i],fk=(k==='desert'?'':k)+(d3?'3':'')+i,L=dzFP[fk]||(dzFP[fk]=((d3&&d3.f)||(k==='desert'&&DZF[i])||[]).map(dzPoly))
+  for(const f of L){if(px<f.l||px>f.r||py<f.u||py>f.b+1.5)continue;const A=f.a;let inside=false;for(let j=0,q=A.length-2;j<A.length;q=j,j+=2){const xi=A[j],yi=A[j+1],xj=A[q],yj=A[q+1];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)inside=!inside}if(inside)return true}
+  return false
+ }
  // 出生點/掉落點踩在不可走處時，挪到最近可走的點
  function maskSnap(k,m,x,y,T){
   const a=dzRoom(k,m);if(!a||!maskBlocked(k,m,x,y,T,0))return null
@@ -617,5 +627,5 @@ const atlas=new Image(),props=new Image()
  const sw=art?im.naturalWidth:im.naturalWidth/4-12,sh=art?im.naturalHeight:im.naturalHeight/2-12
  if(sw>0&&sh>0)return GrassStep.density(im,w,h,{sw,sh,smooth:c.imageSmoothingEnabled,quality:c.imageSmoothingQuality})
  }
- return {stepDensity,dryStep:(k,m,x,y,T)=>{const a=dzRoom(k,m);return !!a&&dzV(a,m,x,y,T)===1},dzGrassGrid,footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ return {stepDensity,dryStep:(k,m,x,y,T)=>{const a=dzRoom(k,m);return !!a&&dzV(a,m,x,y,T)===1},dzGrassGrid,footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,shotBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()
