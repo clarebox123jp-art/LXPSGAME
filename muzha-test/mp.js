@@ -469,7 +469,7 @@ function fixMyAi(r){var c=parse(r.card&&r.card[mySeat]);if(!c.k)return false;var
   for(i=1;i<=4;i++)if(chooser(r,i)===mySeat&&!ai[i]){var k=firstHero(used);ai[i]=cardOf(k);ai[i].a=1;used.push(k);ch=true}
   if(ch){c.ai=ai;if(!Object.keys(ai).length)delete c.ai;writeMyCard(c)}return ch}
 var seatU={};   /* ★ 12-20 老師「東西歸誰」：開局後每個座位是誰(雲端身分)。同一個人斷線回來＝接回自己的東西；換成別人坐＝前一個人撿的裝備、口袋、沒選的祝福不給新來的人 */
-function seatWatch(r){if(!started||!isHost||!r||!r.seats)return;for(var z=1;z<=4;z++){var u=r.seats[z]||'';if(u&&seatU[z]&&u!==seatU[z]){try{G.eng.seatNew(z)}catch(e){}try{pockets[z]=[null,null,null]}catch(e){}owedR[z]='';owed[z]=0;try{G.toast('🔄 '+z+'P 換人了：前一位玩家撿到的東西歸還全隊',2600)}catch(e){}}if(u)seatU[z]=u}}
+function seatWatch(r){if(!started||!isHost||!r||!r.seats)return;for(var z=1;z<=4;z++){var u=r.seats[z]||'';if(u&&seatU[z]&&u!==seatU[z]){try{G.eng.seatNew(z)}catch(e){}try{pockets[z]=[null,null,null]}catch(e){}owedR[z]='';owed[z]=0;try{G.toast('🔄 '+z+'P 換人了：前一位玩家的東西保留給他本人，新的人用不了',2600)}catch(e){}}if(u)seatU[z]=u}}
 function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started)return;
   if(!r||!r.meta||!r.seats||r.seats[mySeat]!==N.user().uid){return leaveLocal(r&&r.meta&&r.meta.st==='end'?'房間已經關閉':'你已經不在這間房了')}
   if(r.meta.st==='end')return leaveLocal('隊長關閉了房間');
@@ -780,7 +780,7 @@ var bagLk={s:0,at:0},lkSeen=0,bagWant=false,bagStr='',bagPend=false,bagAt=0,bagR
 const treasureSources=['','杏花妖','幸運草・菁英','幸運草・小怪','BOSS 寶箱@1星','BOSS 寶箱@2星','BOSS 寶箱@3星']
 function teamBag(){
  const raw=G.eng.bagGet(),S=G.S
- const drops=(S.treBag||[]).map(q=>[q.gid,q.id,Math.max(0,treasureSources.indexOf(q.src)),q.t])
+ const drops=(S.treBag||[]).map(q=>[q.gid,q.id,Math.max(0,treasureSources.indexOf(q.src)),q.t,q.own|0,q.ou||''])   // ★ 12-20 至寶帶主人(座位＋帳號)，換隊長不影響持有權
  const luck=[S.luckStacks|0,S.luckStreak|0,S.treGot?1:0,S.treOk?1:0,S.treQ||'',drops]
  return raw.slice(0,-1)+',"luck":'+JSON.stringify(luck)+'}'
 }
@@ -800,12 +800,12 @@ function restoreTeamBag(raw){
  const defs=window.__mzTeaApi?.tre?.(),seenIds=new Set(),loot=[]
  for(const row of drops){
   if(!Array.isArray(row))return
-  const [gid,id,src,t]=row
+  const [gid,id,src,t,own,ou]=row
   if(typeof gid!=='string'||!/^T[a-z0-9]+-[a-z0-9]{0,6}$/.test(gid)||!defs||
      typeof id!=='string'||!Object.hasOwn(defs,id)||!uint(src,treasureSources.length-1)||!uint(t,Number.MAX_SAFE_INTEGER))return
   if(seenIds.has(gid))continue
   seenIds.add(gid)
-  loot.push({gid,id,n:defs[id].n,src:treasureSources[src],t,lv:1,exp:0,on:''})
+  loot.push({gid,id,n:defs[id].n,src:treasureSources[src],t,lv:1,exp:0,on:'',own:uint(own,4)?own:0,ou:typeof ou==='string'&&/^[A-Za-z0-9_-]{0,64}$/.test(ou)?ou:''})
  }
  Object.assign(S,{luckStacks:stacks,luckStreak:streak,treGot:got,treOk:ok,treQ:q,treBag:loot})
 }
@@ -851,6 +851,7 @@ G.req=function(body,cb0){var now=performance.now(),cb=function(c){if(body==='L~1
   if(ghost){cb('n');return}
   shopReq={id:Math.round(N.now()),body:body,cb:cb,at:now,done:0,n:1};pushAct(myChar,'Q'+shopReq.id+'~'+body)};
 G.nameOf=function(s){return seatName(room,s)};
+G.uidOf=function(s){return room&&room.seats&&room.seats[s]||''};G.myUid=function(){try{return N.user().uid||''}catch(e){return ''}};G.mySeat=function(){return mySeat};
 function shopTick(now){var r=shopReq;
   if(r&&!r.done){var age=now-r.at;if(age>8000){r.done=2;r.cb('t')}else if(age>2500*r.n){r.n++;pushAct(myChar,'Q'+r.id+'~'+r.body)}}   /* 沒收到回覆就再送一次(同一個編號，隊長那台不會算兩次) */
   var sec=(cfg&&cfg.bagLockSec||30)*1000;
