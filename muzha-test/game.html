@@ -268,7 +268,7 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #toast{left:50%;top:172px;transform:translateX(-50%);font-weight:700;font-size:18px;text-align:center;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .25s;max-width:90vw}
 .padT{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}.padT th{text-align:left;padding:5px 8px;background:#0001;font-size:13px}.padT td{padding:5px 8px;border-bottom:1px solid #0001;vertical-align:middle}.padT td:first-child{width:44%}.padT td b{font-size:15px;color:#8a4b00}
 .hlpT{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-2px 0 8px}.hlpT .mb{padding:5px 12px;font-size:14px}#modal button:focus-visible,#modal .mb:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
-#ctlW.tea{z-index:21;flex-direction:column;align-items:flex-end}#ctlW{position:fixed;z-index:8;left:12px;bottom:200px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none;zoom:var(--uk,1)}
+#ctlW.tea{z-index:21;flex-direction:column-reverse;align-items:flex-start}body:has(#ctlW.tea:not([style*="display: none"])) #teaSide{padding-bottom:52px}#ctlW{position:fixed;z-index:8;left:12px;bottom:200px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none;zoom:var(--uk,1)}
 #ctlB{pointer-events:auto;padding:4px 10px;border-radius:14px;border:2px solid #ffcc44;background:rgba(20,30,50,.85);color:#fff;font:700 13px system-ui,"Noto Sans TC",sans-serif;cursor:pointer}
 #ctlP{pointer-events:none;background:rgba(12,20,36,.82);border:1px solid rgba(255,204,68,.55);border-radius:10px;padding:5px 8px;color:#fff;font-size:12px;line-height:1.25;max-height:min(62vh,430px);overflow:hidden;max-width:min(46vw,300px)}
 #ctlP b{display:block;color:#ffe066;font-size:12px;margin-bottom:2px}
@@ -9433,7 +9433,7 @@ function ctlDraw(force){let w=$('ctlW');
   $('ctlB').onclick=e=>{e.stopPropagation();CTL_OPEN=!CTL_OPEN;try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0')}catch(_){}ctlDraw(1)};
   ['pointerdown','touchstart','mousedown'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()))}
  const tea=ctlTea();let show;if(tea){let L=null;try{L=gpLayer()}catch(e){}show=(L==='TEA'||L===null&&!document.querySelector('#mzSetW'))&&!($('form')&&$('form').style.display==='flex')}else show=!!(S0&&!S0.won&&!S0.dead);if(CTL_HIDE)show=false;w.style.display=show?'':'none';w.classList.toggle('tea',tea);if(!show)return;
- if(tea){const jb=document.getElementById('teaJmpB'),r=jb&&jb.offsetParent?jb.getBoundingClientRect():null;w.style.left='auto';w.style.right='12px';w.style.bottom='';w.style.top=Math.round(innerHeight*.22)+'px'}   /* ★ 12-19 老師「茶館中展開操作說明要改到畫面右邊空間」 */
+ if(tea){w.style.right='auto';w.style.top='auto';w.style.left='12px';w.style.bottom='12px'}   /* ★ 12-20 老師「茶館中的操作說明收合鍵移到左下角」：收合鍵在左下角，展開往上長(原 12-19 放右側中間) */
  else{w.style.right='';w.style.top='';const hb=$('helpB'),r=hb&&hb.getBoundingClientRect();if(r&&r.width){w.style.left=Math.round(r.left)+'px';w.style.bottom=Math.round(innerHeight-r.top+6)+'px'}}
  const [t,rows]=ctlRows(),key=t+'|'+CTL_OPEN+'|'+rows.length+'|'+JSON.stringify((window.MZPrefs&&MZPrefs.get('keymap'))||{})+JSON.stringify((window.MZPrefs&&MZPrefs.get('padmap'))||{})+GPD.kind+ctlTea();if(!force&&key===CTL_K)return;CTL_K=key;if(ctlTea())try{__mzTea.helpRefresh()}catch(e){}
  $('ctlB').innerHTML=(GPD.on?'🎮':'⌨️')+' 操作 '+(CTL_OPEN?'▼':'▲');$('ctlB').setAttribute('aria-expanded',String(CTL_OPEN));
