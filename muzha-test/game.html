@@ -11519,7 +11519,7 @@ function playerWading(){return !!(L&&!(S0.air>0)&&!(S0.z>0)&&!(S0.fly>0)&&wadeAt
 function drawPlayer(){
  const depth=L&&!(S0.air>0)&&!(S0.z>0)&&!(S0.fly>0)?waterDepth(S0.x,S0.y):0
  drawPlayer0(depth)
- if(LOCKA&&folCtx()&&hero()===LOCKA&&LOCKA.alive!==undefined){const x=S0.x,ty=S0.y-S0.gh*12-(S0.z||0)-100+Math.sin(time*6)*2;ctx.save();ctx.shadowColor='#2bff6a';ctx.shadowBlur=10+Math.sin(time*8)*4;ctx.fillStyle='#22d65a';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-11,ty-17);ctx.lineTo(x+11,ty-17);ctx.lineTo(x,ty);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}   /* ★ 12-20 綠標 */
+ if(LOCKA&&folCtx()&&hero()===LOCKA&&LOCKA.alive!==undefined){const x=S0.x,ty=S0.y-S0.gh*12-(S0.z||0)-(window._mzLkAY||34)+Math.sin(time*6)*1.5;ctx.save();ctx.shadowColor='#2bff6a';ctx.shadowBlur=7+Math.sin(time*8)*3;ctx.fillStyle='#22d65a';ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-7,ty-11);ctx.lineTo(x+7,ty-11);ctx.lineTo(x,ty);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}   /* ★ 12-20 綠標；老師 12-20 再調：低到頭頂上方、縮小約 35% */
 }
 function floatHeight(z,fly,i){
  return fly>0?z+Math.sin(time*3.1+i*1.7)*4.5*Math.min(1,z/48,fly*5):z
