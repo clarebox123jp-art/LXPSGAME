@@ -13313,10 +13313,17 @@ function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;
  if($('fmI'))$('fmI').onclick=()=>fmIn(k);
  if($('fmO')){$('fmO').disabled=FM_RD.has(k);$('fmO').onclick=()=>fmOut(k)}
  if($('fmL')){$('fmL').disabled=teamK.every(k=>FM_RD.has(k));$('fmL').onclick=()=>{leader=k;saveOpt();fmDraw()}}fmAtBind(k)}
-/* 老師 12-07：卡住時的自救鍵（右上小地圖旁）：移到附近的空地；戰鬥中只會移到戰鬥圈裡；8 秒冷卻 */
+/* 老師 12-07：卡住時的自救鍵：12-20 改成移到區域中心附近可通行的位置(找不到才用舊法：附近空地)；戰鬥中只會移到戰鬥圈裡；8 秒冷卻 */
 function unstuck(){if(!S0||paused||S0.dead||S0.won)return;if(time<(S0.ustT||0)){toast('脫困鍵休息中，'+Math.ceil(S0.ustT-time)+' 秒後再按',1400);return}
  const B=S0.bt,cx=Math.floor(S0.x/T),cy=Math.floor((S0.y-4)/T);let best=null,bd=1e9;
  const open=(x,y)=>!solid(getT(x,y))&&[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!solid(getT(x+a,y+b))).length>=3;
+ /* ★ 12-20 老師「SOS 脫困移到距離區域中心最近、而且可以走到中心的位置，避免又跳進另一個死路」：
+    從區域中心(戰鬥中＝戰鬥圈中心)往外一圈一圈找：可站、四周夠空、跟一大片空地相連(往外走得到 40 格以上，高低差一次只差一層) 的第一個位置 */
+ try{const m=roomOf(S0.x,S0.y),ccx=B?Math.floor(B.x/T):m?m.rx*CW+(CW>>1):cx,ccy=B?Math.floor((B.y-4)/T):m?m.ry*CH+(CH>>1):cy,K=x=>Math.round(x*10);
+  const pass=(x,y)=>x>=0&&y>=0&&x<WW&&y<MH&&!solid(getT(x,y))&&!blockedP((x+.5)*T,(y+.5)*T+12,0);
+  const hh=(x,y)=>{try{return hAt((x+.5)*T,(y+.5)*T+8)|0}catch(e){return 0}};
+  const big=(x,y)=>{const seen=new Set([x+','+y]),q=[[x,y]];let n=0;while(q.length&&n<40){const [a,b]=q.shift();n++;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=a+dx,v=b+dy,k=u+','+v;if(seen.has(k)||!pass(u,v)||Math.abs(hh(u,v)-hh(a,b))>1)continue;seen.add(k);q.push([u,v])}}return n>=40};
+  for(let r=0;r<=Math.max(CW,CH)&&!best;r++)for(let y=ccy-r;y<=ccy+r&&!best;y++)for(let x=ccx-r;x<=ccx+r;x++){if(Math.max(Math.abs(x-ccx),Math.abs(y-ccy))!==r||!pass(x,y)||!open(x,y))continue;const px=(x+.5)*T,py=(y+.5)*T+12;if(dist(S0.x,S0.y,px,py)<20)continue;if(B&&!btIn(B,px,py,50))continue;if(m&&!B&&roomOf(px,py)!==m)continue;if(!big(x,y))continue;best=[px,py];break}}catch(e){console.warn(e)}
  for(let r=0;r<=14&&!best;r++)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(Math.max(Math.abs(x-cx),Math.abs(y-cy))!==r||!open(x,y))continue;const px=(x+.5)*T,py=(y+.5)*T+12,d=dist(S0.x,S0.y,px,py);if(d<34)continue;if(B&&!btIn(B,px,py,50))continue;if(d<bd){bd=d;best=[px,py]}}
  if(!best&&S0.lastSafe)best=[S0.lastSafe.x,S0.lastSafe.y];if(!best){toast('附近找不到空地，試試跳躍或翻滾！',1600);return}
  S0.x=best[0];S0.y=best[1];S0.air=0;S0.z=0;S0.roll=0;S0.gh=hAt(S0.x,S0.y-4);S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};S0.ustT=time+8;
