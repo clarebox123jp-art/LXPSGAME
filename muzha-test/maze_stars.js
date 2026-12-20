@@ -10,9 +10,10 @@ window.MazeStars=(()=>{
  function add(name,type,val,parent,cat,x,y,glyph){
    nodes.push({name,type,val,parent,cat,x,y,glyph})
  }
- add('初始之星','all',1,-1,4,0,0,'star')
- add('戰鬥','hit',1,0,0,0,-93,'sword')
- add('生存','guard',1,0,1,0,93,'shield')
+ /* ★ 12-20 老師「天賦星盤效果提升，常駐節點每級改成 2%」：初始之星／戰鬥／生存 每級 1%→2%(點滿各 +10%) */
+ add('初始之星','all',2,-1,4,0,0,'star')
+ add('戰鬥','hit',2,0,0,0,-93,'sword')
+ add('生存','guard',2,0,1,0,93,'shield')
  add('尋寶','coin',2.5,0,2,-93,0,'gem')
  add('解謎','seconds',1,0,3,93,0,'book')
  function branch(parent,name,angle,rows){

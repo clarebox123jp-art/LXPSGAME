@@ -3040,7 +3040,7 @@ self.MZ_PACK=[
 ["muzha-test/realms.js", 48373, "78f8288fb8a82c96ff1c6c3d"],
 ["muzha-test/tea_books.js", 20632, "c4ea95dd0c58cbdc83d12f49"],
 ["muzha-test/tea_library.js", 7667, "218c9805a3f5a2f83178ff64"],
-["muzha-test/maze_stars.js", 20238, "85fabad5a9782bfc9fb290b2"],
+["muzha-test/maze_stars.js", 20386, "170f8c8411540e01d8fedda7"],
 ["muzha-test/realm_history.js", 12169, "113ca31e406408c83b4b0900"],
 ["muzha-test/realm_weather.js", 4712, "fd486907fcbd7b3e8b79fd7f"],
 ["muzha-test/realm_weather_fx.js", 11560, "541c08c90ae926565a2b5354"],
