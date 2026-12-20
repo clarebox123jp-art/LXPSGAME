@@ -3,6 +3,17 @@
    遊戲端負責把預覽中心(320,202)／直線起點(98,202)換成世界座標。 */
 (()=>{
 const realm=false;
+/* ★ 效能(外觀不變)：柔光改用預先畫好的 256px 漸層貼圖(依顏色快取、所有特效檔共用)，以最近點取樣貼上(柔光沒有細節，與即時漸層看不出差)，
+   並依整體透明度把看不到(<1.5/255)的外圈裁掉不畫。 */
+const GQ=window.__fx20g||(window.__fx20g={m:new Map()});
+function gspr(key,stops){let s=GQ.m.get(key);if(s){if(GQ.m.size>48){GQ.m.delete(key);GQ.m.set(key,s)}return s}
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d'),g=q.createRadialGradient(128,128,0,128,128,128),st=[];
+ for(const [z,col] of stops){g.addColorStop(z,col);st.push([z,col==='transparent'?0:col.length===9?parseInt(col.slice(7),16)/255:1])}
+ q.fillStyle=g;q.fillRect(0,0,256,256);s={cv,st};if(GQ.m.size>=80)GQ.m.delete(GQ.m.keys().next().value);GQ.m.set(key,s);return s}
+function gdraw(c,s,x,y,rx,ry,a){if(!(a>0)||!(rx>0)||!(ry>0))return;const st=s.st,th=.0059/a;let t=1,i=st.length-1;
+ if(st[0][1]<th)return;for(;i>0;i--){const a0=st[i-1][1],a1=st[i][1];if(a0>=th){if(a1<th)t=st[i-1][0]+(st[i][0]-st[i-1][0])*(a0-th)/(a0-a1);else t=st[i][0];break}}
+ if(t>1)t=1;if(!(t>0))return;const sm=c.imageSmoothingEnabled,ga=c.globalAlpha,o=128-128*t,w=256*t;c.globalAlpha=a;c.imageSmoothingEnabled=false;
+ c.drawImage(s.cv,o,o,w,w,x-rx*t,y-ry*t,2*rx*t,2*ry*t);c.imageSmoothingEnabled=sm;c.globalAlpha=ga}
 const tau=Math.PI*2,{sin,cos,PI}=Math,cl=t=>Math.min(1,Math.max(0,t)),rand=i=>{let u=sin(i*131.73+51.1)*41768.4;return u-Math.floor(u)},palette=['#ffc351','#6cffe6','#ff974b','#b587ff','#ffbb61','#9deaff','#ff7740','#91eaff','#ffba45','#ff651d','#61ff96','#ff3454','#ffd968'];
 function warn(d,p){let a={x:124,y:202},all={sh:'all',safe:[],x:0,y:0,w:640,h:360},circle={sh:'c',x:391,y:202,r:108},o=d.j?(d.mode==='hourglass'?{...circle,r:150}:d.mode==='flank'?{...a,sh:'f',a:0,r:735,sp:PI/2}:all):d.shape==='圈'?circle:d.shape==='環'?{...all,safe:[{...a,r:115}]}:d.shape==='扇'?{...a,sh:'f',a:0,sp:.82,r:360}:{...a,sh:'r',len:530,w:108,a:0};return {...o,dur:1,t:p,col:d.j?'r':'o',danger:true}}
 function modern(c,d,p,opt){
@@ -13,7 +24,7 @@ function stroke(C,w,a){c.strokeStyle=C;c.globalAlpha=cl(a)*fade;c.lineWidth=w;c.
 function path(A){c.beginPath();for(let j=0;j<A.length;j+=2)c.lineTo(A[j],A[j+1])}
 function beam(A,C,w,a=1){path(A);stroke(C,w,a)}
 function ellipse(X,Y,R,H,C,a,w=0,s=0,e=tau){c.beginPath();c.ellipse(X,Y,Math.abs(R),Math.abs(H),0,s,e);w?stroke(C,w,a):fill(C,a)}
-function glow(X,Y,R,C,a=1,H=R,smoke=false){if(R<.4||a<=0)return;c.save();c.translate(X,Y);c.scale(1,H/R);if(!smoke)c.globalCompositeOperation='lighter';let g=c.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,C+'bf');g.addColorStop(.3,C+'63');g.addColorStop(.7,C+'16');g.addColorStop(1,C+'00');ellipse(0,0,R,R,g,a*(smoke?.88:.64));c.restore()}
+function glow(X,Y,R,C,a=1,H=R,smoke=false){if(R<.4||a<=0)return;const A=cl(a*(smoke?.88:.64))*fade;if(!(A>0))return;const s=gspr(C+'|g',[[0,C+'bf'],[.3,C+'63'],[.7,C+'16'],[1,C+'00']]),o=c.globalCompositeOperation;if(!smoke)c.globalCompositeOperation='lighter';gdraw(c,s,X,Y,R,Math.abs(H),A);c.globalCompositeOperation=o}
 function star(X,Y,S,C,a){glow(X,Y,S*2,C,a*.6);path([X,Y-S*1.6,X+S*.22,Y-S*.19,X+S,Y,X+S*.2,Y+S*.17,X,Y+S*1.6,X-S*.2,Y+S*.2,X-S,Y,X-S*.22,Y-S*.18]);fill(white,a*.81)}
 function rock(X,Y,S,a,v){c.save();c.translate(X,Y);c.rotate(v);path([-S,0,-S*.6,-S*.7,S*.55,-S,S,S*.25,S*.4,S,-S*.6,S*.7]);fill('#583331',a);path([-S,0,-S*.6,-S*.7,S*.55,-S,S*.14,0]);fill('#ffe19a',a);path([S*.14,0,S*.55,-S,S,S*.25,S*.4,S]);fill('#b56739',a);c.restore()}
 function debris(X,Y,R,C,t,n=46,stone=false){for(let j=0;j<Math.ceil(q*n);j++){let a=r(j+29)*tau,u=cl((t-r(j+13)*.19)/(.49+.47*r(j+5))),l=R*(.3+r(j+3))*(1-(1-u)**2),dx=cos(a)*l,dy=sin(a)*l*.42,h=(26+108*r(j+18))*4*u*(1-u),s=.8+r(j+9)*3.4,b=Math.min(1,u*15)*(1-u**3),xx=X+dx,yy=Y+dy-h;if(!b)continue;if(stone&&j%3===0){ellipse(xx,Y+dy,s*2,s*.6,ink,b*.46);rock(xx,yy,s*2.4,b,j+u*7)}else if(j%4===1)star(xx,yy,s,C,b);else{taper([xx-dx*.09,yy+7-15*u,xx,yy],C,s,b*.7);ellipse(xx,yy,s*.53,s*.53,white,b)}}}

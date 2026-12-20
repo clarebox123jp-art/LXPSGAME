@@ -1,14 +1,25 @@
 (()=>{
+/* ★ 效能(外觀不變)：柔光改用預先畫好的 256px 漸層貼圖(依顏色快取、所有特效檔共用)，以最近點取樣貼上(柔光沒有細節，與即時漸層看不出差)，
+   並依整體透明度把看不到(<1.5/255)的外圈裁掉不畫。 */
+const GQ=window.__fx20g||(window.__fx20g={m:new Map()});
+function gspr(key,stops){let s=GQ.m.get(key);if(s){if(GQ.m.size>48){GQ.m.delete(key);GQ.m.set(key,s)}return s}
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d'),g=q.createRadialGradient(128,128,0,128,128,128),st=[];
+ for(const [z,col] of stops){g.addColorStop(z,col);st.push([z,col==='transparent'?0:col.length===9?parseInt(col.slice(7),16)/255:1])}
+ q.fillStyle=g;q.fillRect(0,0,256,256);s={cv,st};if(GQ.m.size>=80)GQ.m.delete(GQ.m.keys().next().value);GQ.m.set(key,s);return s}
+function gdraw(c,s,x,y,rx,ry,a){if(!(a>0)||!(rx>0)||!(ry>0))return;const st=s.st,th=.0059/a;let t=1,i=st.length-1;
+ if(st[0][1]<th)return;for(;i>0;i--){const a0=st[i-1][1],a1=st[i][1];if(a0>=th){if(a1<th)t=st[i-1][0]+(st[i][0]-st[i-1][0])*(a0-th)/(a0-a1);else t=st[i][0];break}}
+ if(t>1)t=1;if(!(t>0))return;const sm=c.imageSmoothingEnabled,ga=c.globalAlpha,o=128-128*t,w=256*t;c.globalAlpha=a;c.imageSmoothingEnabled=false;
+ c.drawImage(s.cv,o,o,w,w,x-rx*t,y-ry*t,2*rx*t,2*ry*t);c.imageSmoothingEnabled=sm;c.globalAlpha=ga}
 const clamp=x=>Math.min(1,Math.max(0,x)),sin=Math.sin,cos=Math.cos,R=i=>(sin(i*92.77+7)*4219.3%1+1)%1,cache=new Map
 function at(c,x,y,a,fn){c.save();try{c.translate(x,y);c.globalAlpha*=clamp(a);fn()}finally{c.restore()}}
-function haze(c,x,y,r,k,a){if(!(r>0))return;let b=cache.get(k);if(!b){b=document.createElement('canvas');b.width=b.height=64;let g=b.getContext('2d'),s=g.createRadialGradient(32,32,0,32,32,32);s.addColorStop(0,k);s.addColorStop(.44,k+'65');s.addColorStop(1,k+'00');g.fillStyle=s;g.fillRect(0,0,64,64);if(cache.size>=24)cache.clear();cache.set(k,b)}at(c,x,y,a,()=>{c.globalCompositeOperation='lighter';c.drawImage(b,-r,-r,r*2,r*2)})}
+function haze(c,x,y,r,k,a){if(!(r>0))return;const b=gspr(k+'|z',[[0,k],[.44,k+'65'],[1,k+'00']]),o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';gdraw(c,b,x,y,r,r,c.globalAlpha*clamp(a));c.globalCompositeOperation=o}
 function facet(c,x,y,w,h,rot,k,a=1){at(c,x,y,a,()=>{c.rotate(rot);c.fillStyle=k;c.beginPath();c.moveTo(0,-h);c.lineTo(w,0);c.lineTo(0,h);c.lineTo(-w,0);c.fill();c.fillStyle='#ffffefaf';c.beginPath();c.moveTo(0,-h);c.lineTo(w,0);c.lineTo(-w,0);c.fill()})}
 function dust(c,x,y,p,k,n,reach,up=false){for(let i=0;i<n;i++){let z=(p*(.65+R(i+1)*.8)+R(i))%1,t=R(i+55)*6.283,r=reach*(.15+.85*z),s=1+R(i+27)*2,X=x+cos(t)*r,Y=y+(up?-z*reach:sin(t)*r*.62),a=sin(z*3.14);if(i%3)facet(c,X,Y,s*.5,s*(1+R(i)*2),up?.3*sin(i+p):t+1.57,k,a);else{haze(c,X,Y,s*4,k,a*.45);facet(c,X,Y,s*.65,s,0,'#fffbe4',a)}}}
 function path(c,d,k,w){let b=new Path2D(d);if(w){c.strokeStyle=k;c.lineWidth=w;c.stroke(b)}else{c.fillStyle=k;c.fill(b)}}
 
 
 function shade(c,x,y,w,h,a){
- at(c,x,y,a,()=>{c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#09172be8');g.addColorStop(1,'#09172b00');c.fillStyle=g;c.fillRect(-1,-1,2,2)})}
+ gdraw(c,gspr('#09172b|d',[[0,'#09172be8'],[1,'#09172b00']]),x,y,Math.abs(w),Math.abs(h),c.globalAlpha*clamp(a))}
 function wake(c,xy,p,k,n){
  if(!n||p<=0)return
  let len=Math.min(.33,p),start=xy(p-len),head=xy(p)

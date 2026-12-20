@@ -2,19 +2,25 @@
 (function(){
 const pi=Math.PI,tau=2*pi,{cos,sin}=Math,clamp=x=>Math.min(1,Math.max(0,x)),col={cat:'#ff8539',xing:'#ff70c1',tree:'#a7eb53',fire:'#ff8036',water:'#49cbff',lightning:'#a893ff',ice:'#a6fbff',light:'#ffd35f',dark:'#b787ff',grass:'#86e563',earth:'#e8a251',wind:'#8bffe4'}
 const cache=new Map()
+/* ★ 效能(外觀不變)：柔光改用預先畫好的 256px 漸層貼圖(依顏色快取、所有特效檔共用)，以最近點取樣貼上(柔光沒有細節，與即時漸層看不出差)，
+   並依整體透明度把看不到(<1.5/255)的外圈裁掉不畫。 */
+const GQ=window.__fx20g||(window.__fx20g={m:new Map()});
+function gspr(key,stops){let s=GQ.m.get(key);if(s){if(GQ.m.size>48){GQ.m.delete(key);GQ.m.set(key,s)}return s}
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d'),g=q.createRadialGradient(128,128,0,128,128,128),st=[];
+ for(const [z,col] of stops){g.addColorStop(z,col);st.push([z,col==='transparent'?0:col.length===9?parseInt(col.slice(7),16)/255:1])}
+ q.fillStyle=g;q.fillRect(0,0,256,256);s={cv,st};if(GQ.m.size>=80)GQ.m.delete(GQ.m.keys().next().value);GQ.m.set(key,s);return s}
+function gdraw(c,s,x,y,rx,ry,a){if(!(a>0)||!(rx>0)||!(ry>0))return;const st=s.st,th=.0059/a;let t=1,i=st.length-1;
+ if(st[0][1]<th)return;for(;i>0;i--){const a0=st[i-1][1],a1=st[i][1];if(a0>=th){if(a1<th)t=st[i-1][0]+(st[i][0]-st[i-1][0])*(a0-th)/(a0-a1);else t=st[i][0];break}}
+ if(t>1)t=1;if(!(t>0))return;const sm=c.imageSmoothingEnabled,ga=c.globalAlpha,o=128-128*t,w=256*t;c.globalAlpha=a;c.imageSmoothingEnabled=false;
+ c.drawImage(s.cv,o,o,w,w,x-rx*t,y-ry*t,2*rx*t,2*ry*t);c.imageSmoothingEnabled=sm;c.globalAlpha=ga}
 function glow(g,x,y,r,c,a=1){
  if(!(r>0&&a>0))return
- if(!cache.has(c)){let cv=document.createElement('canvas');cv.width=cv.height=80;let b=cv.getContext('2d'),f=b.createRadialGradient(40,40,0,40,40,40)
- f.addColorStop(0,'#fffce9');f.addColorStop(.14,c);f.addColorStop(.44,c+'62');f.addColorStop(1,c+'00');b.fillStyle=f;b.fillRect(0,0,80,80);if(cache.size>=32)cache.clear();cache.set(c,cv)}
- let a0=g.globalAlpha,op=g.globalCompositeOperation;g.globalCompositeOperation='source-over';g.globalAlpha*=.72*clamp(a);g.drawImage(cache.get(c),x-r,y-r,r*2,r*2);g.globalAlpha=a0;g.globalCompositeOperation=op
+ const op=g.globalCompositeOperation;g.globalCompositeOperation='source-over';gdraw(g,gspr(c+'|m',[[0,'#fffce9'],[.14,c],[.44,c+'62'],[1,c+'00']]),x,y,r,r,g.globalAlpha*.72*clamp(a));g.globalCompositeOperation=op
 }
 function line(g,c,w,...v){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(v[0],v[1]);if(v.length===4)g.lineTo(...v.slice(2));else g.bezierCurveTo(...v.slice(2));g.stroke()}
 
 function ground(g,x,y,r){
- g.save();g.translate(x,y);g.scale(1,.3)
- let f=g.createRadialGradient(0,0,0,0,0,r)
- f.addColorStop(0,'#1d102ab0');f.addColorStop(.54,'#29152266');f.addColorStop(1,'#27132800')
- g.fillStyle=f;g.fillRect(-r,-r,r*2,r*2);g.restore()
+ if(!(r>0))return;gdraw(g,gspr('#1d102a|n',[[0,'#1d102ab0'],[.54,'#29152266'],[1,'#27132800']]),x,y,r,r*.3,g.globalAlpha)
 }
 function gem(g,x,y,r,base,shine,shade){
  let f=g.createRadialGradient(x-r*.34,y-r*.43,r*.05,x,y,r)

@@ -1,12 +1,19 @@
 (()=>{
+/* ★ 效能(外觀不變)：柔光改用預先畫好的 256px 漸層貼圖(依顏色快取、所有特效檔共用)，以最近點取樣貼上(柔光沒有細節，與即時漸層看不出差)，
+   並依整體透明度把看不到(<1.5/255)的外圈裁掉不畫。 */
+const GQ=window.__fx20g||(window.__fx20g={m:new Map()});
+function gspr(key,stops){let s=GQ.m.get(key);if(s){if(GQ.m.size>48){GQ.m.delete(key);GQ.m.set(key,s)}return s}
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d'),g=q.createRadialGradient(128,128,0,128,128,128),st=[];
+ for(const [z,col] of stops){g.addColorStop(z,col);st.push([z,col==='transparent'?0:col.length===9?parseInt(col.slice(7),16)/255:1])}
+ q.fillStyle=g;q.fillRect(0,0,256,256);s={cv,st};if(GQ.m.size>=80)GQ.m.delete(GQ.m.keys().next().value);GQ.m.set(key,s);return s}
+function gdraw(c,s,x,y,rx,ry,a){if(!(a>0)||!(rx>0)||!(ry>0))return;const st=s.st,th=.0059/a;let t=1,i=st.length-1;
+ if(st[0][1]<th)return;for(;i>0;i--){const a0=st[i-1][1],a1=st[i][1];if(a0>=th){if(a1<th)t=st[i-1][0]+(st[i][0]-st[i-1][0])*(a0-th)/(a0-a1);else t=st[i][0];break}}
+ if(t>1)t=1;if(!(t>0))return;const sm=c.imageSmoothingEnabled,ga=c.globalAlpha,o=128-128*t,w=256*t;c.globalAlpha=a;c.imageSmoothingEnabled=false;
+ c.drawImage(s.cv,o,o,w,w,x-rx*t,y-ry*t,2*rx*t,2*ry*t);c.imageSmoothingEnabled=sm;c.globalAlpha=ga}
 const {sin,cos,PI}=Math, tau=2*PI, sat=x=>Math.min(1,Math.max(0,x)),rnd=i=>(Math.sin(i*76.43+12)*9361.53%1+1)%1, cache=new Map()
 function glow(c,x,y,w,h,col,a){
  if(a<=0)return
- let im=cache.get(col)
- if(!im){im=document.createElement('canvas');im.width=im.height=96;let q=im.getContext('2d'),g=q.createRadialGradient(48,48,0,48,48,48)
- for(let [z,o] of [[0,'ff'],[.22,'9a'],[.6,'2b'],[1,'00']])g.addColorStop(z,col+o)
- q.fillStyle=g;q.fillRect(0,0,96,96);cache.set(col,im)}
- c.globalAlpha=sat(a);c.drawImage(im,x-w,y-h,w*2,h*2)
+ gdraw(c,gspr(col+'|h',[[0,col+'ff'],[.22,col+'9a'],[.6,col+'2b'],[1,col+'00']]),x,y,Math.abs(w),Math.abs(h),sat(a));c.globalAlpha=sat(a)
 }
 function ribbon(c,L,w,col,hot,alpha,zig=false){
  if(L<.05||w<.01)return
