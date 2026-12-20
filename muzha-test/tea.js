@@ -1817,10 +1817,18 @@ function lessonPage(c,step=0){
  $('teaX').onclick=lessonList
  $('teaLearn').onclick=()=>c[0]==='stars'?starLesson(c):lessonEnter(practice?c[3]:c[0])
  if($('teaPractice'))$('teaPractice').onclick=()=>lessonPage(c,1)
+ /* ★ 12-20 老師「小天使教學信的練習兩題，答對時也要有打圈正確的反饋」：答對＝按鈕打圈＋⭕ 答對了！＋答對音效，停一下再到下一題；答錯＝打叉＋提示 */
  for(const b of $('mbox').querySelectorAll('[data-answer]'))b.onclick=()=>{
-  if(+b.dataset.answer!==c[i+2]){$('teaHint').textContent='再想想看。'+c[4];return}
-  if(step===1)return lessonPage(c,2)
-  s.done=1;s.at=Date.now();save();lessonList();A.toast('小天使：完成「'+c[2]+'」！',2200)
+  if(b.dataset.busy)return
+  const ok=+b.dataset.answer===c[i+2]
+  if(A.quizFb)A.quizFb(b,ok)
+  if(!ok){$('teaHint').textContent='再想想看。'+c[4];return}
+  for(const x of $('mbox').querySelectorAll('[data-answer]')){x.dataset.busy=1;if(x!==b)x.disabled=true}
+  $('teaHint').textContent=''
+  setTimeout(()=>{
+   if(step===1)return lessonPage(c,2)
+   s.done=1;s.at=Date.now();save();lessonList();A.toast('小天使：完成「'+c[2]+'」！',2200)
+  },900)
  }
 }
 function mailNew(){var w=W();return (unreadLessons().length?1:0)+(w.mail||[]).filter(function(x){return !x.read||!x.got}).length}
