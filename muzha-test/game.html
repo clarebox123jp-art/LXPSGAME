@@ -1254,7 +1254,8 @@ body:not(.touch) #qb #qbtip{order:30}
 <script src="../muzha-test/el9.js?v=T1218ch"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218ch"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="../muzha-test/fx1220_hit.js?v=T1218ch"></script><script src="../muzha-test/fx1220_warn.js?v=T1218ch"></script><script src="../muzha-test/fx1220_sig.js?v=T1218ch"></script><script src="../muzha-test/fx1220_mzboss.js?v=T1218ch"></script><script src="../muzha-test/fx1220_mzdetail.js?v=T1218ch"></script><script src="../muzha-test/fx1220_env.js?v=T1218ch"></script><script src="../muzha-test/fx1220_realm.js?v=T1218ch"></script><script src="../muzha-test/fx1220_area.js?v=T1218ch"></script><script src="../muzha-test/fx1220_text.js?v=T1218ch"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script><script src="../muzha-test/fx1220_twrelief.js?v=T1218ch"></script><script src="../muzha-test/fx1220_tw.js?v=T1218ch"></script><script src="../muzha-test/fx1220_twmotif.js?v=T1218ch"></script><script src="../muzha-test/fx1220_twfx.js?v=T1218ch"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/realms.js?v=T1218ch"></script>
+<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/grassStep.js?v=T1218ch"></script><!-- ★ T1218ch Codex 草葉互動 1.7 -->
+<script src="../muzha-test/realms.js?v=T1218ch"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ao"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218ch"></script>
@@ -10462,6 +10463,110 @@ function grassG(id){if(GG[id]!==undefined)return GG[id];const im=sceneArt(id);if
  try{const cv=document.createElement('canvas');cv.width=52;cv.height=44;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,52,44);const d=g.getImageData(0,0,52,44).data,out=new Array(52*44)
   for(let i=0;i<52*44;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];out[i]=gg>55&&gg>=r*.93&&gg>b*1.45?[r,gg,b]:null}GG[id]=out}catch(e){GG[id]=0}
  return GG[id]}
+// Visual only. Keep sigOnGrass / collision independent.
+const StepSites=(()=>{
+const fields={s01:[[234,232,13,4,1],[171,277,16,5,1]],desert2:[[66,401,9,4,2],[133,448,11,4,2]],desert5:[[390,81,16,5,2],[425,122,9,4,2],[537,192,17,5,2],[474,56,7,3,1]],desert7:[[121,466,14,5,1],[402,150,9,4,1],[401,187,10,4,1]]}
+const leaves={s04:[[214,308,13],[220,369,12],[339,403,12],[504,302,10],[438,175,11]],s08:[[269,202,15],[342,362,16],[205,408,16],[269,276,8],[247,127,8]],desert5:[[304,168,11],[172,460,11]],desert2:[[76,177,9],[505,127,10]]}
+const tea=[[172,78,266,65],[129,86,214,95,278,78],[87,104,186,113],[216,112,245,104],[66,118,175,133],[215,134,237,131],[51,137,144,153],[42,157,113,169],[47,178,80,184],[355,56,432,56],[371,74,463,74],[382,93,493,82],[398,111,532,98],[415,132,556,118],[422,155,448,155],[492,154,567,136],[111,262,151,255,204,261],[54,289,155,277,226,286],[52,309,160,299,247,306],[60,328,165,319,226,327],[42,377,161,368,210,374],[55,401,184,396],[69,426,183,421],[99,456,196,450],[407,295,486,274,567,289],[417,314,486,294,563,309],[421,333,490,316,561,329],[412,354,484,340,548,348],[399,380,507,366],[363,402,471,397],[334,424,455,435]]
+const zones={}
+for(const [k,items] of Object.entries(leaves))zones[k]=items.map(([x,y,rx])=>({x,y,rx,ry:7,h:rx*1.25,kind:'leaf',rgb:[76,121,42]}))
+zones.s02=[]
+for(let a of tea)for(let i=2;i<a.length;i+=2){
+ const n=Math.ceil((a[i]-a[i-2])/19)
+ for(let j=0;j<n;j++){
+ const f=(j+.5)/n
+ zones.s02.push({x:a[i-2]*(1-f)+a[i]*f,y:a[i-1]*(1-f)+a[i+1]*f,rx:11,ry:8,h:17,kind:'bush',rgb:[105,139,47]})
+ }}
+function level(k,x,y){return fields[k]?.find(([u,v,w,h])=>((x-u)/w)**2+((y-v)/h)**2<=1)?.[4]||0}
+return {fields,zones,level}
+})();
+let stepWorld,stepField,stepShrubs
+function stepPlanted(k){return k==='n_bush'||k==='n_berry'?'bush':k==='n_fiber'||k==='n_leaf'||k==='n_herb'?'leaf':null}
+function stepZones(all){
+ const result=[],seen=new Set()
+ for(const a of all){
+ const m=roomOf(a.x,a.y);if(!m?.sc||seen.has(m))continue;seen.add(m)
+ for(const z of StepSites.zones[m.sc]||[]){
+ const x=z.x+m.rx*CW*T,y=z.y+m.ry*CH*T
+ if(all.some(b=>Math.abs(b.x-x)<z.rx+39&&Math.abs(b.y-y)<z.ry+30))result.push({...z,x,y,dy:hAt(x,y-4)*12})
+ }}
+ function place(o){
+ const kind=stepPlanted(o.k);if(!kind||o.gone||o.food||o.lift||!o.s)return
+ const rx=o.s*.36
+ if(!all.some(b=>Math.abs(b.x-o.x)<rx+42&&Math.abs(b.y-o.y)<38))return
+ const im=typeof oImg==="function"&&oImg(o.k);const density=im?.naturalWidth?GrassStep.density(im,o.s,o.s*im.naturalHeight/im.naturalWidth,{smooth:ctx.imageSmoothingEnabled}):undefined;result.push({density,x:o.x,y:o.y,kind,rx,ry:9,h:Math.min(20,o.s*.48),rgb:kind==='leaf'?[81,127,47]:[85,119,44]})
+ }
+ for(const q of L.brk||[])place(q)
+ const rows=new Set()
+ for(const a of all)for(let j=-2;j<=2;j++){let y=Math.floor(a.y/T)+j;if(!rows.has(y)){rows.add(y);for(const q of L.nat?.[y]||[])place(q)}}
+ return result
+}
+function stepColor(x,y){
+ if(stepShrubs.contains(x,y))return null
+ const m=roomOf(x,y), realm=Realms.trees[TREE]
+ if(!m?.sc||tAt(x,y-4)!==G||waterDepth(x,y)>0||v3active&&(valley.deckRise(x,y-4)<-2||valley.deckRise(x,y-4)>0&&m.sc==="s08"))return null
+ const u=Math.floor((x/T-m.rx*CW)*4),v=Math.floor((y/T-m.ry*CH)*4)
+ if(u<0||u>=52||v<0||v>=44)return null
+ const idx=v*52+u,level=StepSites.level(m.sc,x-m.rx*CW*T,y-m.ry*CH*T)
+ if(level){
+ if(TREE==='desert'&&(!window.__mzDesertArt?.(+m.sc.slice(6),false)||!Realms.dryStep?.(TREE,m,x,y,T)))return null
+ return Object.assign(TREE==='desert'?[142,151,46]:[135,163,50],{dy:hAt(x,y-4)*12,tall:level})
+ }
+ let c
+ if(realm){
+  if(m===L.boss||Realms.bridgeBlocked(TREE,m,x,y,T))return null
+  const i=+m.sc.slice(TREE.length)
+  if(!i)return null
+  if(TREE==='desert'&&window.__mzDesertArt?.(i,false))c=Realms.dzGrassGrid(i)?.[idx]?[135,157,69]:null
+  else c=Realms.grassGrid(TREE,i)?.[idx]
+ }else c=grassG(m.sc)?.[idx]
+ if(!c)return null
+ // ★ T1218ch 效能：底圖每格顏色都不同，草葉圖集(每頁 64 格)會被上百種顏色擠爆、每幀重畫(實測走路時草葉每幀 30～150 毫秒)；顏色每色版取 16 階，看起來一樣、圖集不再重畫
+ const rgb=[Math.round(c[0]/16)*16,Math.round(c[1]/16)*16,Math.round(c[2]/16)*16];rgb.dy=hAt(x,y-4)*12;return rgb
+}
+function stepQueue(list,inV){
+ if(!window.GrassStep)return
+ if(stepWorld!==L||!stepField){stepWorld=L;stepShrubs=GrassStep.plants();stepField=GrassStep.create(stepColor)}
+ const all=[]
+ function add(p,k,size){
+  if(["mona","locklord","solfall"].includes(k)||k==="hexdoll"&&p?.moving&&Math.abs(Math.sin(time*10))*9>1)return
+  if(!p||p.hidden||p.hidden2||p.gone||p.hideN||p.hop>0||p.jz>0||p.z>0||p.air>0||p.jump>0||p.fly>0||skyUp(p)||!inV(p.x,p.y,100,100,100))return
+  const h=p.height||size||p.d?.h*(p.el?1.2:1)*(p.scl||1)||(['wqA','wqn','npc'].includes(p.k)?34:p.k==='resc'?22:35)
+  all.push({x:p.x,y:p.y,height:h,waist:p.waist??(k?13:h*(p.d?.h ? .27 : .32)),halfWidth:p.halfWidth??h*.56,dy:hAt(p.x,p.y-4)*12})
+ }
+ for(const o of list)if(o.stepSource)add(o.stepSource,o.stepHero)
+ for(const p of S0.pets||[])add(p,null,p.mul>=2?36:32)
+ for(const s of S0.slimes||[])add(s,null,s.small?25:38)
+ // SHIKI is always airborne. Extra grounded renderers can register their actual feet.
+ for(const p of window.mzGrassExtraFeet?.()||[])add(p)
+ const densityByRoom=new Map()
+ function sourceAt(p){
+ const m=roomOf(p.x,p.y)
+ if(!m?.sc)return
+ if(densityByRoom.has(m))return densityByRoom.get(m)
+ const realm=!!Realms.trees[TREE],w=CW*T+(realm?1:0),h=CH*T+(realm?1:0)
+ let D
+ if(realm)D=Realms.stepDensity?.(TREE,+m.sc.slice(TREE.length),w,h,ctx)
+ else if(typeof sceneArt==='function'){
+ const im=sceneArt(m.sc)
+ if(im?.naturalWidth)D=GrassStep.density(im,w,h,{smooth:ctx.imageSmoothingEnabled,quality:ctx.imageSmoothingQuality})
+ }
+ densityByRoom.set(m,D);return D
+ }
+ const rows=new Map(),opts={low:all.length>10,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+ for(const p of stepShrubs.update(time,all,stepZones(all),opts)){
+ p.density=p.density||sourceAt(p);list.push({x:p.x,y:p.y+.02,f:()=>stepShrubs.draw(ctx,[p])})
+ }
+ for(const p of stepField.update(time,all,{low:all.length>10,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches})){
+  if(stepShrubs.contains(p.x,p.y))continue
+  p.density=sourceAt(p);const k=Math.floor(p.x/12)+','+Math.floor(p.y)+','+p.dy
+  let a=rows.get(k);if(!a)rows.set(k,a=[]);a.push(p)
+ }
+ for(const a of rows.values()){
+  const p=a[0]
+  list.push({x:p.x,y:p.y+.01,f:()=>stepField.draw(ctx,a)})
+ }
+}
 function footGrassG(x,y,mv,air){if(air||!L?.rooms)return;const rx=Math.floor(x/(CW*T)),ry=Math.floor(y/(CH*T));if(rx<0||ry<0||rx>=RW||ry>=RH)return;const m=L.rooms[ry*RW+rx];if(!m?.sc)return
  const g=grassG(m.sc);if(!g)return;const u=Math.floor((x-rx*CW*T)/(CW*T)*52),v=Math.floor((y-ry*CH*T)/(CH*T)*44);const col=u>=0&&v>=0&&u<52&&v<44&&g[v*52+u];if(!col)return
  let gh=0;try{gh=hAt(x,y)||0}catch(e){}if(!window._mzOldGrass){footPatch(m.sc,x,y-gh*12,mv,rx*CW*T,ry*CH*T);return}/* ★ 12-19 效能：原本每位角色 15 根草各畫一次(戰鬥中每幀 270 次)；改成同色同粗細的草葉併成一筆畫(每位 6 次)，顏色字串也記住不重算，外觀相同 */
@@ -10494,9 +10599,9 @@ function brkPush(list,x0,y0,x1,y1){if(!L.brk)return;for(const q of L.brk)if(!q.g
 function brkDraw(q){brkDraw0(q);if(S0&&brkHv(q)&&!S0.bt&&Math.abs(q.x-S0.x)<170&&Math.abs(q.y-S0.y)<170){const a=.5+.5*Math.sin(time*5+q.id),size=harvestWidth(q),r=Math.min(3.6,size*.17)*(.75+a*.5),x=q.x+size*.28,y=q.y-size*.66;ctx.save();ctx.globalAlpha=.55+.45*a;ctx.fillStyle='#d8ffb0';ctx.strokeStyle='#3f8f2a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-r*1.6);ctx.lineTo(x+r*.45,y-r*.45);ctx.lineTo(x+r*1.6,y);ctx.lineTo(x+r*.45,y+r*.45);ctx.lineTo(x,y+r*1.6);ctx.lineTo(x-r*.45,y+r*.45);ctx.lineTo(x-r*1.6,y);ctx.lineTo(x-r*.45,y-r*.45);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function brkDraw0(q){const im=(q.food&&brkHv(q)&&oImg('n_food_'+q.food))||oImg(q.k);if(!im)return;const w=harvestWidth(q),h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(NAT_SH,q.x-w*.45,q.y-w*.12,w*.9,w*.24);
  if(q.tut){ctx.save();ctx.globalAlpha=.35+.25*Math.sin(time*5);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(q.x,q.y-w*.05,w*.62,w*.26,0,0,7);ctx.fill();ctx.restore()}   /* ★ v5.722.0 教學草叢發光 */
- if(q.k==='n_bush'&&!(q.food&&brkHv(q))&&window.Env1220&&MZQ<2&&!OP_FXOFF&&!window._mzFxOff){   /* ★ T1218cd Codex 1220 06B 草尖分層撥動：草叢切成 16 層(省電 5 層)隨風擺，主角走近會被撥開；減少動態時不擺 */
-  const pm=mzPix(im,w,h),near=S0?Math.max(0,1-Math.hypot(q.x-S0.x,q.y-S0.y)/38):0,vel=S0&&S0.moving?(S0.face||1):0;ctx.save();if(q.f){ctx.translate(q.x,0);ctx.scale(-1,1);ctx.translate(-q.x,0)}try{Env1220.bush(ctx,pm,q.x,q.y,w,h,time,near,q.f?-vel:vel,MZQ>0,!!MZ_RM)}catch(err){ctx.drawImage(pm,q.x-w/2,q.y-h,w,h)}ctx.restore();return}
- ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
+ if(q.k==='n_bush'&&!(q.food&&brkHv(q))&&window.Env1220&&MZQ<2&&!OP_FXOFF&&!window._mzFxOff){   /* ★ T1218cd Codex 1220 06B 草尖分層撥動：草叢切成 16 層(省電 5 層)隨風擺，主角走近會被撥開；減少動態時不擺 */   /* ★ T1218ch 草葉互動 1.7 接管後只留風擺，撥開交給 GrassStep，避免兩套同時撥 */
+  const pm=mzPix(im,w,h),near=S0&&!(window.GrassStep&&stepField)?Math.max(0,1-Math.hypot(q.x-S0.x,q.y-S0.y)/38):0,vel=S0&&S0.moving?(S0.face||1):0;ctx.save();if(q.f){ctx.translate(q.x,0);ctx.scale(-1,1);ctx.translate(-q.x,0)}try{Env1220.bush(ctx,pm,q.x,q.y,w,h,time,near,q.f?-vel:vel,MZQ>0,!!MZ_RM)}catch(err){ctx.drawImage(pm,q.x-w/2,q.y-h,w,h)}ctx.restore();return}
+ ctx.save();ctx.translate(q.x,q.y);if(q.z==='b'&&!stepPlanted(q.k)){ctx.transform(1,0,Math.sin(time*1.3+q.ph)*.035,1,0,0)}if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
 // 一秒採集一份食材，保留原本的委託、杏花瓣及額外道具機會。教學的發光草叢仍可打破。
 const HARV={n_bush:1,n_bam:1,n_poppy:1,n_seed:1,n_flow:1,n_lich:1,n_mush:1,n_herb:1,n_berry:1,n_leaf:1,n_fiber:1},HV_T=1,HV_R=58;
 function brkHv(q){return !!HARV[q.k]&&!q.tut&&!window._mzHvOff}
@@ -10966,7 +11071,7 @@ function drawNatGround(x0,y0,x1,y1){if(!L.nat)return;const t=L.t,isW=(x,y)=>x>=0
 /* 植物叢：照 y 排序，角色走到後面會被擋住；有影子、會隨風輕輕擺動 */
 function natPush(list,y0,y1,vx0,vx1){if(!L.nat)return;for(let y=Math.max(0,y0-2);y<=Math.min(WH-1,y1+2);y++){const row=L.nat[y];if(!row)continue;for(const q of row){if(q.x<vx0-80||q.x>vx1+80)continue;list.push({x:q.x,y:q.y,f:()=>drawNat(q)})}}}
 function drawNat(q){const im=oImg(q.k);if(!im)return;const w=q.s,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(NAT_SH,q.x-w*.5,q.y-w*.14,w,w*.28);
- ctx.save();ctx.translate(q.x,q.y);const sw=Math.sin(time*1.3+q.ph)*.035;ctx.transform(1,0,sw,1,0,0);if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
+ ctx.save();ctx.translate(q.x,q.y);const sw=stepPlanted(q.k)?0:Math.sin(time*1.3+q.ph)*.035;ctx.transform(1,0,sw,1,0,0);if(q.f)ctx.scale(-1,1);ctx.drawImage(mzPix(im,w,h),-w/2,-h,w,h);ctx.restore()}
 function drawWallBody(x,y){const X=x*T,Y=y*T;ctx.drawImage(tileC['w'+((x+y)%2)],X,Y-MZ_RAISE,T+.5,T+.5);
  const s=y+1<WH?L.t[(y+1)*WW+x]:W;const wf=oImg('t_wallf');if(s!==W&&wf){const sw=wf.naturalWidth/4;ctx.drawImage(wf,(x%4)*sw,0,sw,wf.naturalHeight,X,Y+T-MZ_RAISE,T+.5,MZ_RAISE);ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(X,Y+T,T,5)}else if(s!==W){const g=ctx.createLinearGradient(0,Y+T-MZ_RAISE,0,Y+T);g.addColorStop(0,'#3f7a32');g.addColorStop(1,'#1d451d');ctx.fillStyle=g;ctx.fillRect(X,Y+T-MZ_RAISE,T+.5,MZ_RAISE);
   ctx.fillStyle='rgba(0,0,0,.2)';for(let i=4;i<T;i+=11)ctx.fillRect(X+i,Y+T-MZ_RAISE,2,MZ_RAISE);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(X,Y+T-MZ_RAISE,T,2);ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(X,Y+T,T,5)}}
@@ -11443,7 +11548,7 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  /* ★ 12-09 效能：整張地圖的物件、怪物以前每一格全部都畫(畫面外也畫)；改成只畫畫面附近的(邊界留很寬，畫面上看起來完全一樣)。
     畫面外的怪物仍照常更新跳躍/動作計時(offTickE)。BOSS 一律照畫。緊急關閉：window._mzCullOff=1 */
  const CUL=!window._mzCullOff,vx0=bounds3?x0*T:cam.x,vy0=bounds3?y0*T:cam.y,vx1=bounds3?(x1+1)*T:cam.x+c.vw,vy1=bounds3?(y1+1)*T:cam.y+c.vh,inV=(x,y,mx,up,dn)=>!CUL||(x>vx0-mx&&x<vx1+mx&&y>vy0-dn&&y<vy1+up);
- allyChatTick();OVQ=[];const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({x:o.x,y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({actor:true,x:e.x,y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({main:true,actor:true,x:S0.x,y:S0.y,f:()=>{drawPlayer();ovl(()=>folBar());hvDraw();try{actPUi()}catch(err){}}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({actor:true,x:t.ps.x,y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();drawAllyLine();ovl(()=>withActor(i,()=>folBar()))})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(!Realms.trees[TREE]&&!bounds3&&y>0&&L.t[(y-1)*WW+x]!==W)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else if(y>=MH)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}if(bounds3&&TREE==='desert')Realms.sand3(list,ctx,L,{T,WW,W},x0,y0,x1,y1,S0,valley,mzDetails);else if(Realms.trees[TREE])Realms.push(list,ctx,TREE,L,{T,WW,WH,W},x0,y0,x1,y1,S0);else{natPush(list,y0,y1,vx0,vx1);canoPush(list,x0,y0,x1,y1)}brkPush(list,x0,y0,x1,y1);plantFront(list,y0,y1);if(!bounds3&&!Realms.trees[TREE])for(const o of list)if(o.actor){const f=o.f,mv=o.main?!!S0.moving:false;o.f=()=>{f();try{footGrassG(o.x,o.y,mv,o.main&&(S0.air>0||S0.fly>0))}catch(e){}}}drawGI();drawPets();b5Draw();shikiDraw();
+ allyChatTick();OVQ=[];const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({stepSource:['shop','npc','resc','wqn','wqA','wqm'].includes(o.k)?o:null,x:o.x,y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({actor:true,stepSource:e,x:e.x,y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({main:true,actor:true,stepSource:S0,stepHero:hero()?.k,x:S0.x,y:S0.y,f:()=>{drawPlayer();ovl(()=>folBar());hvDraw();try{actPUi()}catch(err){}}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({actor:true,stepSource:t.ps,stepHero:t.k,x:t.ps.x,y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();drawAllyLine();ovl(()=>withActor(i,()=>folBar()))})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(!Realms.trees[TREE]&&!bounds3&&y>0&&L.t[(y-1)*WW+x]!==W)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}else if(y>=MH)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawWallBody(xx,yy)})}else if(q===LO){const xx=x,yy=y;list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}if(bounds3&&TREE==='desert')Realms.sand3(list,ctx,L,{T,WW,W},x0,y0,x1,y1,S0,valley,mzDetails);else if(Realms.trees[TREE])Realms.push(list,ctx,TREE,L,{T,WW,WH,W},x0,y0,x1,y1,S0);else{natPush(list,y0,y1,vx0,vx1);canoPush(list,x0,y0,x1,y1)}brkPush(list,x0,y0,x1,y1);plantFront(list,y0,y1);drawGI();drawPets();b5Draw();shikiDraw();stepQueue(list,inV);
  if(!bounds3)list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());else{
   flameQ(list);sgObjDraw(list);sgZoneDraw(list);springDraw(list);cakeDraw(list);mangaDraw(list);
   for(const q of list)q.depth=q.x!=null?valley.project(q.x,q.y)[1]:q.y-cam.y

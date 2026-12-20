@@ -30,7 +30,7 @@ function mount(canvas,img,key,opt={}){
  let m=el.getContext('2d');m.translate(rx,ry);m.scale(rx,ry);
  let gr=m.createRadialGradient(0,0,0,0,0,1);
  gr.addColorStop(0,light?'#fff3a2':'#fff');gr.addColorStop(light?.26:.69,light?'#ff901689':'#fffffff0');gr.addColorStop(1,light?'#ff450000':'#ffffff00');m.fillStyle=gr;m.fillRect(-1,-1,2,2);
- let item={cx,cy,rx,ry,x:cx-rx,y:cy-ry,w:2*rx,h:2*ry,phase:x*.041+b*.018,mask:el,v:0,bend:0,canopy:!key.startsWith('grass')&&[...crowns,...fire].some(q=>q[0]===x&&q[1]===b)};
+ let item={shortGrass:[...grass,...floor].some(q=>q[0]===x&&q[1]===b),cx,cy,rx,ry,x:cx-rx,y:cy-ry,w:2*rx,h:2*ry,phase:x*.041+b*.018,mask:el,v:0,bend:0,canopy:!key.startsWith('grass')&&[...crowns,...fire].some(q=>q[0]===x&&q[1]===b)};
  (water?ponds:light?flares:patches).push(item);
  }
  if(!still){scene.plants.forEach(p=>add(p,0));scene.water.forEach(p=>add(p,1));if(scene.burn)glow.forEach(([x,y])=>add([x,y,4,6],2))}
@@ -59,7 +59,8 @@ function mount(canvas,img,key,opt={}){
  const a=(actors||[]).filter(o=>o&&!o.jump&&!o.fly&&Number.isFinite(o.x)&&Number.isFinite(o.y));
  for(let p of patches){
  let target=0;
- if(!p.canopy)for(let o of a){
+ if(!p.canopy&&window.IslandGrassDOM?.covered(p.cx/W,(p.cy+p.ry)/H))continue;
+ if(!p.canopy&&!(p.shortGrass&&window.IslandGrassDOM?.stats("zone")))for(let o of a){
  let dx=p.cx-o.x,dy=p.cy+p.ry*.55-o.y,r=Math.hypot(dx/(p.rx+12*S),dy/(p.ry+12*T));
  if(r<1){let f=(dx<0?-1:1)*(1-r*r)*Math.min(4.8*S,p.rx*.52);if(Math.abs(f)>Math.abs(target))target=f}
  }
