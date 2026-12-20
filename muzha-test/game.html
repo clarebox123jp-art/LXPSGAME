@@ -1043,6 +1043,17 @@ html body #bGY{right:202px;bottom:238px}
 /* ★ 12-19 老師：電腦大螢幕上專屬玩法說明窗太小 ⇒ 依螢幕大小整窗放大(高度也要夠才放大，免得超出) */@media (min-width:1300px) and (min-height:760px){#sigIn .sgBox{zoom:1.25;max-height:calc(92vh / 1.25)}}@media (min-width:1700px) and (min-height:950px){#sigIn .sgBox{zoom:1.5;max-height:calc(92vh / 1.5)}}@media (min-width:2200px) and (min-height:1200px){#sigIn .sgBox{zoom:1.8;max-height:calc(92vh / 1.8)}}.fm-sig{margin-top:8px;padding:8px 12px;border:2px dashed #6fd3ff88;border-radius:12px;background:#0d2a4a66;color:#e8f4ff}.fm-sig .fm-skh em{font-style:normal;font-size:.8em;margin-left:8px;padding:1px 8px;border-radius:8px;background:#2f7dd1;color:#fff}.fm-sig p{margin:4px 0;line-height:1.5}.fm-sig p b{display:inline-block;margin-right:8px;padding:0 6px;border-radius:6px;background:#ffd34d;color:#4a2a00;font-size:.85em}
 #sigIn .sgCt{font-weight:700;color:#1d5f8f}#sigIn .sgShot{display:block;width:100%;border-radius:10px;border:2px solid #8cc6f0;margin-top:6px}
 #sigIn .sgOk{display:block;margin:12px auto 0;padding:8px 34px;font-size:17px;font-weight:900;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#f2b930);color:#5a3a00;cursor:pointer}
+/* ★ 12-20 老師「畫面下方的選單和統計數量全部集中到左下一排；操作說明的收合鍵放在 SOS 右邊」(電腦版；平板手機左下有搖桿，維持原排法)
+   一排由左到右：? → 😊 → 🆘脫困 → ⌨️操作▲ → 🎒物品包 Z X C → V 特殊指令 → 坐下 → 統計(幻境幣/鑰匙/藥水/當前祝福) */
+body:not(.touch) #ctlW{left:calc(var(--toolsX) + 136px)!important;bottom:var(--toolsY)!important;top:auto!important}
+body:not(.touch) #ctlW #ctlB{height:36px}
+body:not(.touch) #qb{left:calc(var(--toolsX) + 236px)!important;right:auto!important;transform:none!important;bottom:var(--toolsY)!important;gap:6px!important;align-items:center!important}
+body:not(.touch) #qb #inv{position:static!important;transform:none!important;order:20;align-self:center;margin:0 0 0 4px!important;bottom:auto!important;left:auto!important}
+body:not(.touch) #qb #bSit{position:relative!important;order:15;margin-left:4px;width:50px!important;height:50px!important;left:auto!important;bottom:auto!important;transform:none!important}
+body:not(.touch) #qb #wqV{order:14}
+body:not(.touch) #qb #qbtip{order:30}
+@media(max-width:1180px){body:not(.touch) #qb{zoom:.86;left:calc((var(--toolsX) + 236px)/.86)!important;bottom:calc(var(--toolsY)/.86)!important}body:not(.touch) #qb #inv{font-size:11px!important}}
+@media(max-width:1000px){body:not(.touch) #qb{zoom:.74;left:calc((var(--toolsX) + 236px)/.74)!important;bottom:calc(var(--toolsY)/.74)!important}}
 </style>
 <link rel="stylesheet" href="../muzha-test/panels.css?v=T1218ba">
 <style>
@@ -14155,5 +14166,8 @@ if((GUEST||MZF_ON)&&MZTEST)window.__mzLab={gx:window.__mzGearApi,atBase,HD,HKEYS
  addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,250));document.addEventListener('visibilitychange',chk);setInterval(chk,1000);chk();
  document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}});
 })();</script>
+<script>/* ★ 12-20 電腦版：坐下鈕搬進左下那一排；換成觸控版面時放回原位 */
+(function(){var home=null,nx=null;function fit(){var b=document.getElementById('bSit'),q=document.getElementById('qb');if(!b||!q)return;if(!home){home=b.parentNode;nx=b.nextSibling}var t=document.body.classList.contains('touch');if(!t&&b.parentNode!==q)q.appendChild(b);else if(t&&b.parentNode!==home)home.insertBefore(b,nx)}
+function go(){fit();try{new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();</script>
 </body>
 </html>
