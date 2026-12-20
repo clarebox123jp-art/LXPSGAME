@@ -446,5 +446,55 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
  window.__mzFrameFit=fit;
 })();
 </script>
+<script>
+/* ★ 12-20 老師「搖桿問題全部修好」：封面也能用搖桿(跟迷宮裡的選單同一套)。十字鍵／左類比移動框框、A(PS ○)確定、B(PS ✕)返回／關閉、LB/RB 換設定分頁、右類比捲動。
+   進入遊戲後(#game.on)交給遊戲自己的搖桿程式，這裡不動作。 */
+(function(){
+ var G={on:0,prev:[],lay:null,nav:0,navT:0,kind:'xb',lat:null};
+ var st=document.createElement('style');st.textContent='html.gpNav :is(button,[role=button],a,input,select,textarea):focus{outline:4px solid #ffd54a!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,213,74,.35)!important}';document.head.appendChild(st);
+ function $(i){return document.getElementById(i)}
+ function kind(id){id=String(id||'');if(/xbox|xinput|045e/i.test(id))return 'xb';return /nintendo|pro controller|joy-?con|057e/i.test(id)?'sw':/dualsense|dualshock|wireless controller|054c|playstation/i.test(id)?'ps':'xb'}
+ function vis(b){var r=b.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(b).visibility!=='hidden'}
+ function shown(e){if(!e)return false;var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.getClientRects().length>0}
+ function layer(){var g=$('game');if(g&&g.classList.contains('on'))return null;
+  var sw=$('mzSetW');if(sw)return sw.querySelector('.mzs-p')||sw;
+  var b=$('bugW');if(b&&b.classList.contains('on'))return b.querySelector('.bx')||b;
+  var t=$('tvN');if(t&&t.classList.contains('on'))return t.querySelector('.bx')||t;
+  var r=$('rot');if(shown(r))return r;
+  return $('home')}
+ function btns(L){return [].slice.call(L.querySelectorAll('button:not([disabled]),[role=button],a[href],input,select,textarea,summary')).filter(vis)}
+ function def(L,bs){bs=bs||btns(L);return bs.find(function(b){return b.id==='goA'})||bs.find(function(b){return b.id==='tvNok'||b.id==='bugS'||b.id==='rotOk'})||bs[0]}
+ function focusDef(L){var d=def(L);if(d)d.focus({preventScroll:true})}
+ function move(L,dx,dy){document.documentElement.classList.add('gpNav');var bs=btns(L);if(!bs.length)return;var cur=bs.indexOf(document.activeElement)>=0?document.activeElement:null;if(!cur){focusDef(L);return}
+  var r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bd=1e9;bs.forEach(function(b){if(b===cur)return;var q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,al=dx?x*dx:y*dy;if(al<=4)return;var d=al+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}});if(best){best.focus();if(best.scrollIntoView)best.scrollIntoView({block:'nearest'})}}
+ function back(L){var w=L.closest&&L.closest('#mzSetW,#bugW,#tvN');if(!w)return;
+  if(w.id==='mzSetW'){document.activeElement&&document.activeElement.dispatchEvent?document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true})):0;return}
+  var c=w.id==='bugW'?$('bugC'):$('tvNok');if(c)c.click()}
+ function tab(L,d){var bar=L.querySelector('.mzs-nav');if(!bar)return;var bs=[].slice.call(bar.querySelectorAll('button')).filter(vis);if(bs.length<2)return;var c=bs.findIndex(function(b){return b.getAttribute('aria-pressed')==='true'||b.classList.contains('on')});if(c<0)c=0;var i=(c+d+bs.length)%bs.length;bs[i].click();setTimeout(function(){var nb=L.querySelector('.mzs-nav'),b2=nb&&[].slice.call(nb.querySelectorAll('button')).filter(vis)[i];if(b2)b2.focus({preventScroll:true})},30)}
+ function scroller(L){var a=document.activeElement,can=function(e){return e&&e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)};if(a&&L.contains(a))for(var n=a;n&&n!==document.body;n=n.parentElement)if(can(n))return n;var all=[L].concat([].slice.call(L.querySelectorAll('*')));for(var i=0;i<all.length;i++)if(can(all[i]))return all[i];return null}
+ function tick(){if(!G.on)return;requestAnimationFrame(tick);if(document.hidden)return;var pad=null;try{var ps=navigator.getGamepads();for(var i=0;i<ps.length;i++){var g=ps[i];if(g&&g.connected&&(!pad||g.mapping==='standard'&&pad.mapping!=='standard'))pad=g}}catch(e){}if(!pad)return;
+  G.kind=kind(pad.id);var B=pad.buttons.map(function(b){return b&&(b.pressed||b.value>.5)}),A=pad.axes,P=G.prev,L=layer();
+  if(L!==G.lay)G.lat=B.slice();
+  if(G.lat){var any=0;for(var k=0;k<B.length;k++)if(G.lat[k]){if(B[k]){B[k]=false;any=1}else G.lat[k]=false}if(!any)G.lat=null}   /* 換畫面那一刻按著的鍵要放開再按才算 */
+  if(L!==G.lay){G.lay=L;if(L){document.documentElement.classList.add('gpNav');var a0=document.activeElement;if(!(a0&&a0!==document.body&&L.contains(a0)&&vis(a0)))focusDef(L)}}
+  if(!L){G.prev=B;return}
+  var now=performance.now(),ax=A[0]||0,ay=A[1]||0,CF=G.kind==='xb'?0:1,BK=1-CF,a=document.activeElement,inL=a&&a!==document.body&&L.contains(a)&&vis(a);
+  if(!inL&&document.documentElement.classList.contains('gpNav')&&now-(G.fT||0)>150){G.fT=now;focusDef(L);a=document.activeElement;inL=a&&L.contains(a)}
+  var nx=(B[15]?1:B[14]?-1:0)||(Math.abs(ax)>.6?Math.sign(ax):0),ny=(B[13]?1:B[12]?-1:0)||(Math.abs(ay)>.6?Math.sign(ay):0);
+  if(nx||ny){if(!G.nav||now-G.navT>(G.nav===1?380:160)){var fa=document.activeElement;
+    if(nx&&fa&&fa.type==='range'&&L.contains(fa)){fa.value=Math.max(+fa.min||0,Math.min(+fa.max||100,(+fa.value||0)+nx*(+fa.step||5)));fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}
+    else if(nx&&fa&&fa.tagName==='SELECT'&&L.contains(fa)){var j=fa.selectedIndex;do{j+=nx}while(j>=0&&j<fa.options.length&&fa.options[j].disabled);if(j>=0&&j<fa.options.length&&j!==fa.selectedIndex){fa.selectedIndex=j;fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}}
+    else move(L,nx,nx?0:ny);G.nav++;G.navT=now}}else G.nav=0;
+  var rx=A[2]||0,ry=A[3]||0;if(Math.abs(ry)>.25||Math.abs(rx)>.25){var sc=scroller(L);if(sc){sc.scrollTop+=Math.sign(ry)*Math.max(0,Math.abs(ry)-.2)*28;sc.scrollLeft+=Math.sign(rx)*Math.max(0,Math.abs(rx)-.2)*28}}
+  if(B[CF]&&!P[CF]){if(inL){if(a.tagName!=='SELECT')a.click()}else{document.documentElement.classList.add('gpNav');focusDef(L)}}   /* 沒有框框時 A 只叫出框框 */
+  if((B[BK]&&!P[BK])||(B[9]&&!P[9])&&L.id!=='home')back(L);
+  if((B[4]&&!P[4])||(B[5]&&!P[5]))tab(L,B[5]?1:-1);
+  G.prev=B}
+ addEventListener('pointerdown',function(){document.documentElement.classList.remove('gpNav')},true);
+ addEventListener('gamepadconnected',function(e){G.kind=kind(e.gamepad&&e.gamepad.id);if(!G.on){G.on=1;G.lay=null;requestAnimationFrame(tick)}});
+ addEventListener('gamepaddisconnected',function(){try{if(![].slice.call(navigator.getGamepads()).some(function(g){return g&&g.connected}))G.on=0}catch(e){}});
+ try{if([].slice.call(navigator.getGamepads()).some(function(g){return g&&g.connected})){G.on=1;requestAnimationFrame(tick)}}catch(e){}
+})();
+</script>
 </body>
 </html>
