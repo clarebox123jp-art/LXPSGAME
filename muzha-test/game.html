@@ -14550,6 +14550,111 @@ const INFO_B2=window.MZ_SG_INFO2={};Object.assign(INFO_B2,{
  lubu:['近戰輸出','方天畫戟・無雙','重擊橫掃 2.5 格；打中 3 個以上敵人時自己回 10% 血。','衝進敵人堆按重擊']
 });
 for(const k in INFO_B2){const v=INFO_B2[k];INFO[k]={role:v[0],feat:v[1],how:v[2],ctl:v[3]}}
+/* ---------- SSR 第 3 批：日本妖怪、十二星座、台灣原住民勇士 ---------- */
+const clrDeb=t=>{let n=0;for(const k of DEBUFF)if(t.st&&t.st[k]){delete t.st[k];n++}return n};
+const clrCtl=t=>{let n=0;for(const k of CTRL)if(t.st&&t.st[k]){delete t.st[k];n++}return n};
+const isRanged=src=>!!src&&!(src.d&&(src.d.melee||src.d.cls==='m'));
+const zAt=(k,p)=>(S0.sgZones||[]).find(z=>z.k===k&&inZ(z,p));
+/* 巫女：重擊貼結界符，6 秒結界，裡面的隊友被遠程攻擊受傷 -50% */
+SG.miko={heavy(h){if(!cdOk(h,'ofuda',10))return;zone({k:'kekkai',end:time+6,x:S0.x,y:S0.y,r:2.5*TL,draw(z){dZone(z,'#ffd0e0',.22);const c=c2(0,.6);c.strokeStyle='#ff5a8a';c.lineWidth=2;c.setLineDash([6,6]);c.lineDashOffset=-time*30;c.beginPath();c.ellipse(z.x,z.y,z.r,z.r*.6,0,0,7);c.stroke();c.restore()}});say(S0.x,S0.y-140,'⛩ 結界符！','#ff8ab0')},
+ dr(h,t,amt,o,src){return isRanged(src)&&zAt('kekkai',pos(t))?.5:1}};
+/* 大天狗：重擊捲起天狗風，前方 3 格小怪被吹上天 2 秒(浮空時受傷 +30%) */
+SG.tengu={heavy(h){if(!cdOk(h,'tornado',8))return;const f=S0.face||1,x=S0.x+f*1.5*TL;for(const e of foes(x,S0.y,2*TL)){dmgEnemy(e,naAtk(h)*1.2,{normal:1,heavy:1});if(!e.boss){stun(e,2);e.sgAir=time+2}}ring(x,S0.y-30,2*TL,'#bff0ff');say(S0.x,S0.y-140,'🌪 天狗風！','#bff0ff')},
+ dmg(h,e){return e.sgAir>time?1.3:1},
+ draw(){for(const e of S0.ens||[]){if(!(e.sgAir>time)||e.hp<=0)continue;const c=c2(0,.5);c.strokeStyle='#bff0ff';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.ellipse(e.x,e.y-8-i*10,16-i*3,5,time*6+i,0,5);c.stroke()}c.restore()}}};
+/* 玉藻前：每 2 秒多 1 顆狐火(最多 9)，重擊一次射出追蹤敵人；被射中的敵人 5 秒不能有利 */
+SG.tamamo={tick(h){if(!S0.bt||!h.alive)return;if(time>=(h.sgFxT||0)){h.sgFxT=time+2;h.sgFx=Math.min(9,(h.sgFx||0)+1)}},
+ heavy(h){const n=h.sgFx||0;if(n<3)return;h.sgFx=0;const L2=near1(8*TL);if(!L2.length)return;for(let i=0;i<n;i++){const e=L2[i%L2.length];orb(S0.x,S0.y,e.x,e.y,'#8fd0ff');S0.sched.push({t:.25+i*.05,f:()=>{if(e.hp<=0)return;dmgEnemy(e,h.d.sp*.45,{normal:1});for(const b of ['atkup','shield','haste','regen','spdUp'])delete e.st[b];addSt(e,'nobuff',.5)}})}say(S0.x,S0.y-140,'🦊 九尾狐火 ×'+n+'！','#8fd0ff')},
+ draw(h){const n=h.sgFx||0;if(!n||!S0.bt)return;const p=pos(h);if(!p)return;const c=c2(0,.9);for(let i=0;i<n;i++){const a=time*2+i*Math.PI*2/9;c.fillStyle=i%2?'#8fd0ff':'#c8a8ff';c.beginPath();c.arc(p.x+Math.cos(a)*40,p.y-40+Math.sin(a)*18,4.5,0,7);c.fill()}c.restore()}};
+/* 酒吞童子：重擊喝鬼酒(15 秒一次)，回 15% 血、8 秒傷害 +30%，但走路會晃 */
+SG.shuten={heavy(h){if(!cdOk(h,'sake',15))return;heal(h,h.mh*.15,h);h.sgDrunk=time+8;say(S0.x,S0.y-140,'🍶 鬼酒葫蘆！力氣變大但走路晃','#ff9a7a')},
+ dmg(h,e){return H()===h&&h.sgDrunk>time?1.3:1},
+ tick(h,dt,act){if(!act||!(h.sgDrunk>time)||!S0.moving)return;try{tryMove(Math.sin(time*5)*1.2,Math.cos(time*3.3)*.8)}catch(_){}}};
+/* 窮奇：重擊撲向最遠的敵人，落地震暈周圍 1 秒 */
+SG.qiongqi={heavy(h){if(!cdOk(h,'pounce',7))return;const e=near1(7*TL).pop();if(!e)return;const f=e.x>=S0.x?1:-1;S0.x=e.x-f*36;S0.y=e.y;S0.face=f;shake=Math.max(shake,10);for(const o of foes(S0.x,S0.y,1.6*TL)){dmgEnemy(o,naAtk(h)*1.5,{normal:1,heavy:1});stun(o,1)}ring(S0.x,S0.y-20,1.6*TL,'#c9a07a');say(S0.x,S0.y-140,'🐯 凶獸撲擊！','#e0b080')}};
+/* 超鬼神王：打倒敵人時吞下牠，10 秒獲得一種能力(力量／硬皮／回血) */
+const ONI=[['力量','#ff7a5a'],['硬皮','#c8c8c8'],['回血','#7aff9a']];
+SG.oniking={kill(h,e){const i=e.boss?0:Math.floor(Math.random()*3);h.sgOni={i,t:time+10};const p=pos(h)||S0;say(p.x,p.y-140,'👹 吞噬：獲得「'+ONI[i][0]+'」10 秒',ONI[i][1])},
+ dmg(h){return H()===h&&h.sgOni&&h.sgOni.t>time&&h.sgOni.i===0?1.25:1},
+ dr(h,t){return t===h&&h.sgOni&&h.sgOni.t>time&&h.sgOni.i===1?.75:1},
+ tick(h,dt){const o=h.sgOni;if(!o||o.t<=time||o.i!==2||!h.alive)return;h.sgOniR=(h.sgOniR||0)-dt;if(h.sgOniR<=0){h.sgOniR=1;heal(h,h.mh*.02,h)}}};
+/* 牡羊星神：翻滾變羊角衝鋒，撞到的敵人擊退 2 格 */
+SG.aries={roll(h){S0.sched.push({t:.18,f:()=>{for(const e of foes(S0.x,S0.y,1.4*TL)){dmgEnemy(e,naAtk(h)*.8,{normal:1});kb(e,S0.x,S0.y,640)}}})}};
+/* 金牛星神：按住防禦前 3 秒變成岩石，完全不受傷(12 秒一次)，周圍敵人改打他 */
+SG.taurus={tick(h,dt,act){if(!act)return;if(S0.guard){if(!h.sgRock0&&time>=(h.sgRockCd||0)){h.sgRock0=time;h.sgRockCd=time+12;say(S0.x,S0.y-140,'🪨 盤石！3 秒不受傷','#d8c8a0')}}else h.sgRock0=0},
+ dr(h,t){return t===h&&h===H()&&S0.guard&&h.sgRock0&&time-h.sgRock0<3?0:1},
+ draw(h){if(h!==H()||!S0.guard||!h.sgRock0||time-h.sgRock0>=3)return;const c=c2(0,.45);c.fillStyle='#a8957a';c.beginPath();c.ellipse(S0.x,S0.y-30,34,44,0,0,7);c.fill();c.restore()}};
+/* 雙子星神：每場出現半透明分身，每 1.2 秒模仿普攻打最近的敵人(40% 傷害) */
+SG.gemini={tick(h,dt,act){if(!act||!S0.bt||!h.alive)return;h.sgGT=(h.sgGT||0)-dt;if(h.sgGT>0)return;h.sgGT=1.2;const e=near1(4*TL)[0];if(!e)return;dmgEnemy(e,naAtk(h)*.4,{normal:1});orb(S0.x-(S0.face||1)*40,S0.y,e.x,e.y,'#cfe0ff')},
+ draw(h){if(h!==H()||!S0.bt)return;const c=c2(0,.3+Math.sin(time*3)*.08);c.fillStyle='#cfe0ff';c.beginPath();c.ellipse(S0.x-(S0.face||1)*40,S0.y-34,15,30,0,0,7);c.fill();c.restore()}};
+/* 巨蟹星神：隊友血低於 30% 時給 15% 護盾，並把他拉到巨蟹身邊(15 秒一次) */
+SG.cancer={anyHurt(h,t){if(!t.alive||t.hp/t.mh>=.3||!cdOk(h,'pull',15))return;giveShield(t,t.mh*.15,true);const me=pos(h),p=pos(t);if(t.ps&&me){t.ps.x=me.x+30;t.ps.y=me.y}if(p)say(p.x,p.y-130,'🦀 蟹殼守護！','#ffb07a')}};
+/* 獅子星神：重擊咆哮，6 秒全隊傷害 +20%，小怪 30% 嚇得暈 2 秒 */
+SG.leo={heavy(h){if(!cdOk(h,'roar',12))return;h.sgRoar=time+6;for(const e of foes(S0.x,S0.y,4*TL))if(!e.boss&&Math.random()<.3){stun(e,2);say(e.x,e.y-eH(e)-20,'嚇到了！','#ffd36a')}ring(S0.x,S0.y-30,4*TL,'#ffd36a');say(S0.x,S0.y-150,'🦁 王者咆哮！全隊傷害 +20%','#ffd36a')},
+ dmg(h){return h.sgRoar>time?1.2:1}};
+/* 處女星神：重擊放淨化花圈 5 秒，站進去的隊友不利全解，之後 5 秒免疫不利 */
+SG.virgo={heavy(h){if(!cdOk(h,'wreath',14))return;zone({k:'wreath',end:time+5,x:S0.x,y:S0.y,r:2*TL,tick(z){for(const t of alive()){const p=pos(t);if(inZ(z,p)){if(!(t.sgImm>time)&&clrDeb(t))say(p.x,p.y-120,'🌸 淨化！','#ffc8e8');t.sgImm=time+5}}},draw:z=>dZone(z,'#ffc8e8',.3)});say(S0.x,S0.y-140,'🌸 淨化花圈！','#ffc8e8')},
+ tick(h){for(const t of alive())if(t.sgImm>time)clrDeb(t)}};
+/* 天秤星神：重擊比較雙方剩餘血量，敵人比較高時全部敵人扣差距的一半(BOSS 最多 10%) */
+SG.libra={heavy(h){if(!cdOk(h,'judge',15))return;const A=alive(),E=foes(S0.x,S0.y,1200);if(!E.length)return;const my=A.reduce((s,t)=>s+t.hp/t.mh,0)/A.length,en=E.reduce((s,e)=>s+e.hp/e.mh,0)/E.length;
+  if(en<=my){say(S0.x,S0.y-140,'⚖ 天秤平衡：我方較有利','#e8e0ff');return}const d=(en-my)/2;for(const e of E)dmgEnemy(e,e.mh*Math.min(d,e.boss?.1:1),{fixed:1,sgRaw:1});say(S0.x,S0.y-140,'⚖ 天秤審判！敵人扣 '+Math.round(d*100)+'%','#e8e0ff')}};
+/* 天蠍星神：普攻疊毒，同一隻疊滿 5 層引爆(普攻 2 倍傷害) */
+SG.scorpio={dmg(h,e,amt,o){if(h!==H()||!o.normal||o.dot||o.heavy)return 1;e.sgSting=(e.sgSting||0)+1;if(e.sgSting>=5){e.sgSting=0;S0.sched.push({t:.05,f:()=>{if(e.hp>0){dmgEnemy(e,naAtk(h)*2,{fixed:1,sgRaw:1});ring(e.x,e.y-30,50,'#b05aff');say(e.x,e.y-eH(e)-20,'🦂 毒針引爆！','#c07aff')}}})}return 1},
+ draw(){for(const e of S0.ens||[]){const n=e.sgSting||0;if(!n||e.hp<=0)continue;const c=c2(0,.9);c.fillStyle='#c07aff';for(let i=0;i<n;i++){c.beginPath();c.arc(e.x-12+i*6,e.y-eH(e)-8,2.5,0,7);c.fill()}c.restore()}}};
+/* 射手星神：重擊朝天射，2 秒後星箭雨落在最近敵人那裡(3 格) */
+SG.sagit={heavy(h){if(!cdOk(h,'rain',8))return;const e=near1(9*TL)[0];if(!e)return;const x=e.x,y=e.y;const z=zone({end:time+2,x,y,r:3*TL,draw:z=>dZone(z,'#fff3a0',.15+.1*Math.sin(time*12))});S0.sched.push({t:2,f:()=>{for(const o of foes(x,y,3*TL))dmgEnemy(o,naAtk(h)*2,{normal:1,heavy:1});ring(x,y-10,3*TL,'#fff3a0');shake=Math.max(shake,6)}});say(S0.x,S0.y-140,'🏹 星箭雨！','#fff3a0')}};
+/* 摩羯星神：翻滾變成登山羊大跳，落地震暈 1.2 格內敵人 1 秒 */
+SG.capri={roll(h){S0.sched.push({t:.3,f:()=>{for(const e of foes(S0.x,S0.y,1.2*TL)){dmgEnemy(e,naAtk(h)*.8,{normal:1});stun(e,1)}ring(S0.x,S0.y-10,1.2*TL,'#c8b08a')}})}};
+/* 水瓶星神：重擊倒聖水，8 秒水漥：隊友站著回血，敵人站著變潮濕 */
+SG.aquar={heavy(h){if(!cdOk(h,'water',12))return;zone({end:time+8,x:S0.x,y:S0.y,r:2*TL,tick(z,dt){z.t2=(z.t2||0)-dt;if(z.t2>0)return;z.t2=1;for(const t of alive())if(inZ(z,pos(t)))heal(t,t.mh*.02,h);for(const e of foes(z.x,z.y,z.r))addSt(e,'wet',.2)},draw:z=>dZone(z,'#7fd4ff',.3)});say(S0.x,S0.y-140,'🏺 聖水瓶！','#7fd4ff')}};
+/* 雙魚星神：兩條光魚繞著隊伍游，碰到隊友給小護盾、碰到敵人緩速 */
+SG.pisces={tick(h,dt){if(!S0.bt||!h.alive)return;h.sgFT=(h.sgFT||0)-dt;if(h.sgFT>0)return;h.sgFT=.4;const ps=[0,Math.PI].map(o=>{const a=time*1.3+o;return{x:S0.x+Math.cos(a)*3*TL,y:S0.y+Math.sin(a)*1.8*TL}});
+  for(const q of ps){for(const t of alive()){const p=pos(t);if(p&&dist(p.x,p.y,q.x,q.y)<TL&&!(t.sgFish>time)){t.sgFish=time+6;giveShield(t,t.mh*.05,true)}}for(const e of foes(q.x,q.y,TL))slow(e,1)}},
+ draw(h){if(!S0.bt||!h.alive)return;const c=c2(0,.85);for(const o of [0,Math.PI]){const a=time*1.3+o,x=S0.x+Math.cos(a)*3*TL,y=S0.y+Math.sin(a)*1.8*TL;c.fillStyle=o?'#ff9ad0':'#9ad8ff';c.beginPath();c.ellipse(x,y-20,11,6,a+Math.PI/2,0,7);c.fill()}c.restore()}};
+/* 射日勇士・瓦旦：重擊朝天射箭，10 秒天色變暗，敵人命中 -20% */
+SG.watan={heavy(h){if(!cdOk(h,'sun',20))return;h.sgDusk=time+10;for(const e of foes(S0.x,S0.y,1200)){e.sgBlind=time+10;e.sgBlindP=Math.max(e.sgBlindP||0,.2)}say(S0.x,S0.y-140,'🏹 射日長征！天色暗下來','#ffb070')},
+ draw(h){if(!(h.sgDusk>time)||!S0.bt)return;const c=ctx;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=.16;c.fillStyle='#5a2a40';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()}};
+/* 玉山取火獵人・比勇：戰鬥中每 20 秒紅嘴黑鵯取火，10 秒全隊傷害 +20% */
+SG.biyung={fight(h){h.sgBird=time+5},tick(h){if(!S0.bt||!h.alive||!h.sgBird||time<h.sgBird)return;h.sgBird=time+20;h.sgFire=time+10;const p=pos(h)||S0;say(p.x,p.y-150,'🐦 紅嘴黑鵯取火！全隊傷害 +20%','#ff7a4a');ring(p.x,p.y-30,150,'#ff7a4a')},
+ dmg(h){return h.sgFire>time?1.2:1}};
+/* 海岸守護勇士・馬耀：按防禦時插下竹排 8 秒(10 秒一次)，竹排旁的隊友遠程受傷 -40%，敵人碰到變慢 */
+SG.mayaw={tick(h,dt,act){if(!act)return;if(S0.guard&&!h.sgG0&&cdOk(h,'bamboo',10)){const f=S0.face||1;zone({k:'bamboo',end:time+8,x:S0.x+f*TL,y:S0.y,r:2*TL,tick(z){for(const e of foes(z.x,z.y,TL))slow(e,.6)},
+  draw(z){const c=c2(0,.9);c.fillStyle='#b89a5a';for(let i=-3;i<=3;i++)c.fillRect(z.x-4,z.y+i*TL*.35-30,8,34);c.restore()}});say(S0.x,S0.y-140,'🎋 海岸防線！','#d8c08a')}h.sgG0=!!S0.guard},
+ dr(h,t,amt,o,src){return isRanged(src)&&zAt('bamboo',pos(t))?.6:1}};
+/* 五年祭刺球手・拉瓦斯：重擊把藤球拋上天，1 秒後長竿刺中，傷害 2 倍＋全隊能量 +1 */
+SG.lavas={heavy(h){if(!cdOk(h,'ball',10))return;say(S0.x,S0.y-140,'🎾 藤球拋上天！','#e8d08a');S0.sched.push({t:1,f:()=>{const e=near1(3*TL)[0];if(e){dmgEnemy(e,naAtk(h)*2,{normal:1,heavy:1});ring(e.x,e.y-30,40,'#e8d08a')}for(const t of alive())enAdd(t,1);say(S0.x,S0.y-140,'🎯 刺中了！全隊能量 +1','#ffe08a')}})}};
+/* 鬼湖百合公主・巴冷：戰鬥中每 20 秒把百合花環戴給一位隊友，15 秒不會被控制 */
+SG.baleng={fight(h){h.sgLily=time+2},tick(h){if(S0.bt&&h.alive&&h.sgLily&&time>=h.sgLily){h.sgLily=time+20;const t=alive().filter(x=>x!==h).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0]||h;t.sgLilyT=time+15;const p=pos(t);if(p)say(p.x,p.y-130,'🌺 百合花環：'+t.d.n+' 15 秒不會被控制','#ffe0f0')}
+  for(const t of alive())if(t.sgLilyT>time)clrCtl(t)}};
+/* 拼板舟飛魚勇士・希瑪拉歐：重擊召喚飛魚群掠過前方一整排 */
+SG.simalao={heavy(h){if(!cdOk(h,'fish',8))return;const f=S0.face||1;for(const e of foes(S0.x,S0.y,8*TL))if((e.x-S0.x)*f>0&&Math.abs(e.y-S0.y)<1.3*TL)dmgEnemy(e,naAtk(h)*1.5,{normal:1,heavy:1});for(let i=1;i<=6;i++)S0.sched.push({t:i*.05,f:()=>fx({k:'poof',x:S0.x+f*i*TL*1.3,y:S0.y-20,c:'#9ad8ff'})});say(S0.x,S0.y-140,'🐟 飛魚群！','#9ad8ff')}};
+const INFO_B3={
+ miko:['輔助','結界符：擋下遠程攻擊','重擊在地上貼符，形成 6 秒結界，結界裡的隊友被遠程攻擊受傷 -50%。','按重擊'],
+ tengu:['遠程輸出','天狗風：把小怪吹上天','重擊在前方捲起龍捲風，小怪被吹上天 2 秒(浮空時受傷 +30%)。','按重擊'],
+ tamamo:['遠程輸出','九尾狐火：一次射出追蹤敵人','戰鬥中每 2 秒多一顆狐火(最多 9 顆)，重擊一次射出、追蹤敵人；被射中的敵人有利全部消失，5 秒不能獲得有利。','3 顆以上按重擊'],
+ shuten:['近戰輸出','鬼酒葫蘆：強但有代價','重擊喝一口鬼酒(15 秒一次)：回 15% 血、8 秒傷害 +30%，但走路會左右晃。','按重擊'],
+ qiongqi:['近戰輸出','凶獸撲擊：撲向最遠的敵人','重擊撲向 7 格內最遠的敵人，落地震暈周圍 1 秒。','按重擊'],
+ oniking:['輔助','吞噬：吃掉敵人獲得能力','打倒敵人時把牠吞下，10 秒獲得一種能力：力量(傷害 +25%)／硬皮(受傷 -25%)／回血(每秒 2%)。','不用按'],
+ aries:['近戰輸出','羊角突進：翻滾撞飛敵人','翻滾變成羊角衝鋒，撞到的敵人受傷並被擊退 2 格。','按翻滾'],
+ taurus:['坦克','盤石：防禦時變成岩石','按住防禦的前 3 秒變成岩石，完全不受傷(12 秒一次)。','按住防禦'],
+ gemini:['輔助','雙子分身：分身一起打','戰鬥中身旁出現半透明分身，每 1.2 秒模仿普攻打最近的敵人(40% 傷害)。','不用按'],
+ cancer:['輔助','蟹殼：把危險的隊友拉回來','隊友血量低於 30% 時，給他 15% 護盾並把他拉到巨蟹身邊(15 秒一次)。','不用按'],
+ leo:['輔助','王者咆哮：全隊更強','重擊咆哮，6 秒全隊傷害 +20%，小怪有 30% 嚇得暈 2 秒。','按重擊'],
+ virgo:['輔助治療','淨化花圈：解除不利','重擊放下 5 秒花圈，站進去的隊友不利全解，之後 5 秒不會被上不利。','按重擊'],
+ libra:['輔助','天秤審判：血量比一比','重擊比較我方和敵方剩餘血量，敵方比較高時，全部敵人扣差距的一半(BOSS 最多 10%)。','落後時按重擊'],
+ scorpio:['近戰輸出','毒針：疊 5 層引爆','普攻在同一個敵人身上疊毒針(頭上紫點)，疊滿 5 層引爆，造成普攻 2 倍傷害。','一直打同一隻'],
+ sagit:['遠程輸出','星箭雨：範圍轟炸','重擊朝天射，最近的敵人腳下出現光圈，2 秒後星箭雨落下(範圍 3 格)。','按重擊'],
+ capri:['坦克','登山羊：翻滾大跳震地','翻滾變成登山羊大跳，落地震暈旁邊的敵人 1 秒。','按翻滾'],
+ aquar:['輔助治療','聖水瓶：回血水漥','重擊倒水，地上 8 秒水漥：隊友站著每秒回 2% 血，敵人站著變潮濕。','按重擊'],
+ pisces:['輔助','雙魚游動：繞場守護','戰鬥中兩條光魚繞著隊伍游，碰到隊友給小護盾(每人 6 秒一次)，碰到敵人讓牠變慢。','不用按'],
+ watan:['遠程輸出','射日長征：讓天色變暗','重擊朝天射出一箭，10 秒天色變暗，敵人命中 -20%(20 秒一次)。','按重擊'],
+ biyung:['輔助','紅嘴黑鵯取火：全隊加攻','戰鬥中每 20 秒，紅嘴黑鵯取火回來，10 秒全隊傷害 +20%。','不用按'],
+ mayaw:['坦克','海岸防線：插下竹排','按防禦時在前方插下竹排 8 秒(10 秒一次)：竹排旁的隊友遠程受傷 -40%，敵人碰到變慢。','按防禦'],
+ lavas:['近戰輸出','刺球：拋球再刺中','重擊把藤球拋上天，1 秒後長竿刺中，對附近敵人造成 2 倍傷害，全隊能量 +1(10 秒一次)。','按重擊'],
+ baleng:['輔助','百合花環：不會被控制','戰鬥中每 20 秒，把百合花環戴給血最少的隊友，他 15 秒不會被暈眩、睡眠等控制。','不用按'],
+ simalao:['輔助治療','飛魚群：掠過一整排','重擊召喚飛魚群，掠過前方一整排敵人。','面向敵人按重擊']
+};
+for(const k in INFO_B3){const v=INFO_B3[k];INFO[k]={role:v[0],feat:v[1],how:v[2],ctl:v[3]}}
 function infoMerge(){try{for(const k in INFO){const o=SIG_INFO[k];if(!o)SIG_INFO[k]=INFO[k];else if(!o.sg2){o.sg2=1;o.how=(o.how?o.how+'　':'')+'★ '+INFO[k].feat+'：'+INFO[k].how}}}catch(e){}}
 window.MZ_SG_MERGE=infoMerge;infoMerge();
 }   /* ===== SG 結束 ===== */
