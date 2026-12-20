@@ -2316,7 +2316,7 @@ function hpD(v){return Math.max(0,Math.ceil((v||0)/HPK-1e-9))}function hpN(v){re
 /* ★ T1218ab 老師 12-18「調整投資屬性獲得上限：每10秒回血10%、暴擊格擋閃避各20%」：點滿 99 點時 體魄每 10 秒回血 10%、力量暴擊 +20%、力量格擋 +20%、敏捷閃避 +20%(閃避總上限 40%、格擋總上限 50% 不變) */
 /* ★ T1218ab 老師 12-18「自然回血都改成5秒回一次總量不變」：體魄回血改每 5 秒跳一次、每次減半(點滿 99＝每 5 秒 5%＝每 10 秒 10%)。茶香回復本來就 5 秒；裝備回血是每幀連續回，總量不變。 */
 const AT_K=['vit','str','wis','agi'],AT_CAP=99,AT_N={vit:'🛡 體魄',str:'💪 力量',wis:'📘 智慧',agi:'🪶 敏捷'},
- AT_D={vit:'血量・回血・防禦（每點減傷 0.5%）<br>暴擊抵抗・抗擊退・抗身體異常',str:'攻擊・物理傷害・擊退<br>暴擊・格擋',wis:'特技・法術威力<br>回能量・抗精神異常<br>法術範圍・抗打斷',agi:'速度・攻速・詠唱・命中・迴避<br>跳更高・翻滾更遠・耐力回更快'},
+ AT_D={vit:'血量・回血・防禦（每點減傷 0.3%，最多 30%）<br>暴擊抵抗・抗擊退・抗身體異常',str:'攻擊・物理傷害・擊退<br>暴擊・格擋',wis:'特技・法術威力<br>回能量・抗精神異常<br>法術範圍・抗打斷',agi:'速度・攻速・詠唱・命中・迴避<br>跳更高・翻滾更遠・耐力回更快'},
  AT={hpPct:.01,regen:.05/AT_CAP,regenT:5,kbRes:.005,res:.005,dmg:.0025,kb:.005,en:.005,jump:.005,roll0:.3,sta:.005,crit:.2/AT_CAP,blk:.2/AT_CAP,dodge:.2/AT_CAP,chant:.005,area:.005,aiDg:.005},AT_BODY=['poison','stun','para','freeze','sleep'],AT_MIND=['blind','confuse','magic','reverse'];
 function lvHp(L){return 1}
 /* ★ 老師 12-12：翻滾基礎距離縮成原本的 30%，敏捷 50 點回到 100%(線性)；翻滾時間/無敵時間/耐力消耗不變，只是滾得比較近。緊急關閉 window._mzRollOff=1 */
@@ -2329,10 +2329,11 @@ function remoteCard(k){
 }
 function ptsOf(k){const n=mzHName(k),p=remoteCard(k)?.p||(LVX.pts&&LVX.pts[n])||{},L=mzHLv(k);let left=Math.max(0,L-1)*PT_LV;const o={};AT_K.forEach(f=>{const v=Math.max(0,Math.min(AT_CAP,Math.floor(+p[f]||0),left));o[f]=v;left-=v});return o}
 function ptsFree(k){const L=mzHLv(k),p=ptsOf(k);return Math.max(0,(L-1)*PT_LV-(p.vit+p.str+p.wis+p.agi))}
-function atStats(d,p){return {hp:Math.round((d.hp+p.vit)*(1+AT.hpPct*p.vit)),atk:d.atk+p.str,def:Math.round((+d.hp||0)/6)+p.vit,sp:d.sp+p.wis,spd:(d.spd||0)+p.agi}}   /* ★ T1218ab 加「防禦」＝體魄總值(基本體魄＋配點) */
+const HP_LV=.02;   /* ★ 12-20 老師「加回英雄基礎血量每級 +2%」：只加在英雄原本血量上(不乘體質點數、不影響防禦)，Lv99＝原本血量 ×2.96 */
+function atStats(d,p,L){return {hp:Math.round(((+d.hp||0)*(1+HP_LV*(Math.max(1,L||1)-1))+p.vit)*(1+AT.hpPct*p.vit)),atk:d.atk+p.str,def:Math.round((+d.hp||0)/6)+p.vit,sp:d.sp+p.wis,spd:(d.spd||0)+p.agi}}   /* ★ T1218ab 加「防禦」＝體魄總值(基本體魄＋配點) */
 /* ★ 12-13 老師：四維要「以包含基本素質為起始」，不是從 0。基本四維只是顯示用(戰鬥數值完全不變)，照現行換算反推：力量 1 點＝攻擊 1、智慧 1 點＝特技 1、敏捷 1 點＝速度 1，所以基本力量／智慧／敏捷＝英雄原本的攻擊／特技／速度；血量數字比較大(58～130)，基本體魄＝血量 ÷ AT_BASE_HP 四捨五入。配點上限 AT_CAP 不變，基本另計 */
 const AT_BASE_HP=6;function atBase(k){const d=HD[k]||{};return {vit:Math.round((+d.hp||0)/AT_BASE_HP),str:Math.round(+d.atk||0),wis:Math.round(+d.sp||0),agi:Math.round(+d.spd||0)}}
-function hStats(k){const d=HD[k],p=ptsOf(k),L=mzHLv(k);return Object.assign(atStats(d,p),{L,p,free:ptsFree(k)})}
+function hStats(k){const d=HD[k],p=ptsOf(k),L=mzHLv(k);return Object.assign(atStats(d,p,L),{L,p,free:ptsFree(k)})}
 let ptsT=0;function ptsPush(){clearTimeout(ptsT);ptsT=setTimeout(()=>{try{if(BR&&BR.ptsSet)BR.ptsSet(LVX.pts||{},LVX.pAt||Date.now())}catch(e){}},2500)}
 /* 編組畫面按「確認加點」：add={vit:n,…}(只能加不能減)。進迷宮後(S0 存在且沒結束)不能改。 */
 function mzInRun(){return !!(S0&&!S0.dead&&!S0.won&&$('form')&&$('form').style.display==='none')}
@@ -2367,7 +2368,7 @@ function atBadge(){
  for(const [i,row] of Array.from($('team').children).entries())attach(row.querySelector('.tlv'),i)
 }
 /* 迷宮內喝了重置藥水(阿伯買的當場生效／背包裡超商買的)：那位英雄開放重新加點一次，按確認後再鎖住。改完立刻套到場上的英雄(血量照比例)。 */
-function atLive(k,p0){if(!S0||!S0.team)return;const t=S0.team.find(x=>x.k===k);if(!t)return;const p1=ptsOf(k),a=atStats(HD[k],p0),b=atStats(HD[k],p1),hm=healTeamMul();t.ab=p1;t.d.atk+=Math.round((b.atk-a.atk)*hm);t.d.sp+=Math.round((b.sp-a.sp)*hm);t.d.spd=(t.d.spd||0)+b.spd-a.spd;const f=b.hp/a.hp;t.d.hp*=f;const mh=Math.max(1,Math.round(t.mh*f));if(t.alive)t.hp=Math.max(1,Math.round(t.hp*mh/t.mh));t.mh=mh;try{buildTeamHud()}catch(e){}}
+function atLive(k,p0){if(!S0||!S0.team)return;const t=S0.team.find(x=>x.k===k);if(!t)return;const p1=ptsOf(k),a=atStats(HD[k],p0,mzHLv(k)),b=atStats(HD[k],p1,mzHLv(k)),hm=healTeamMul();t.ab=p1;t.d.atk+=Math.round((b.atk-a.atk)*hm);t.d.sp+=Math.round((b.sp-a.sp)*hm);t.d.spd=(t.d.spd||0)+b.spd-a.spd;const f=b.hp/a.hp;t.d.hp*=f;const mh=Math.max(1,Math.round(t.mh*f));if(t.alive)t.hp=Math.max(1,Math.round(t.hp*mh/t.mh));t.mh=mh;try{buildTeamHud()}catch(e){}}
 function atPend(){if(!S0||!S0.team)return null;for(const t of S0.team){if(atOpen(t.k)){if(ptsFree(t.k)>0)return t;if(S0.atOpen)delete S0.atOpen[mzHName(t.k)]}}return null}
 function ptsCommit(k,add){if(remoteCard(k))return false;const inR=mzInRun();if(inR&&!atOpen(k))return false;const n=mzHName(k),p=ptsOf(k);let fr=ptsFree(k),ch=0;const o=Object.assign({},p);AT_K.forEach(f=>{const a=Math.max(0,Math.min(Math.floor(+add[f]||0),AT_CAP-o[f],fr));o[f]+=a;fr-=a;ch+=a});if(!ch)return false;
  LVX.pts=LVX.pts||{};o.r=((LVX.pts[n]&&LVX.pts[n].r)|0);LVX.pts[n]=o;LVX.pAt=Date.now();lvStore();ptsPush();if(inR){atLive(k,p);if(S0.mp)window.__mzMP.publishStats(k);if(S0.atOpen)delete S0.atOpen[n];try{taskRender()}catch(e){}try{atBadge()}catch(e){}}return true}
@@ -3099,13 +3100,19 @@ TW_STARS.forEach((st,i)=>{const d=MD['tw'+String(i+1).padStart(2,'0')];if(!d)ret
 const BOSS_LV_ADD=[0,2,5,8];
 function bossLvOn(){return MZTEST&&S0&&!S0.tut&&!TUTL}
 function bossLvNow(){return Math.max(1,mzEnemyLv()+BOSS_LV_ADD[ringK()])}
-function bossRelevel(e){if(!e||!e.boss||e.secretX||!e.b0||!bossLvOn()||S0.mp===2)return;const lv=bossLvNow();if(lv===e.lv)return;const r=e.hp/e.mh;e.mh=e.b0.mh;e.atk=e.b0.atk;e.sp=e.b0.sp;e.lv=lv;mobPts(e,lv);e.hp=Math.max(1,Math.round(e.mh*r))}
+function bossRelevel(e){if(!e||!e.boss||e.secretX||!e.b0||!bossLvOn()||S0.mp===2)return;const lv=bossLvNow();if(lv===e.lv)return;const r=e.hp/e.mh;e.mh=e.b0.mh;e.atk=e.b0.atk;e.sp=e.b0.sp;e.lv=lv;mobPts(e,lv);bossFloor(e,lv,S0.tut?1:ringK());e.hp=Math.max(1,Math.round(e.mh*r))}
 const REALM_MOB_HP=3;
-const BOSS_SK_UP=1.35,BOSS_HP_BASE=3.4,BOSS_HP_LV=.05;   /* ★ 12-20 老師「BOSS 血量 Lv.1 1500～2000，等級提升也會提高，每多 1 星多 1 倍」：基礎血量×3.4(500～560 ⇒ 1700～1904)，每升 1 級 +5%，再乘星級 */
+const MOB_GROW={hp:.08,atk:.04},STAGE_ATK=.10,REALM_MOB_HP_ST=.5;   /* ★ 12-20 老師「小怪升級長太慢，玩家有裝備有投資的很容易輾壓。越後面關卡小怪要越強」：小怪與菁英每升 1 級血量 +8%、攻擊特技 +4%(另外照舊每級 2 點素質)；關卡越後面攻擊特技每關 +10%(木柵 0、沙漠 +10%…)、幻境關血量 ×3 之後每多一關再 +0.5 倍；BOSS 不變 */
+const MOB_EL_ATK=1.5,BOSS_ATK_X=2,MOB_EL_HP=10,BOSS_HP_X=100;   /* ★ 12-20 老師「血量調整：原本小怪 1 倍，菁英是小怪的 10 倍，BOSS 是小怪的 100 倍」：菁英血量＝同種小怪 ×10(原本 ×2.2)；BOSS 血量＝這張地圖小怪平均血量(同等級、1 星)×100，再乘星級(1/2/3 倍) */   /* ★ 12-20 老師「BOSS 戰要有較大威脅性，所有基礎攻擊力比小怪高至少 2 倍，菁英則是 1.5 倍」：菁英攻擊、特技 ×1.3→×1.5(血量 ×2.2 不變)；BOSS 攻擊、特技至少是這張地圖最強小怪(同等級、同星級)的 2 倍 */
+function mobRef(lv){const pool=(TREES[S0&&S0.tree||TREE]||TREES.bamboo).mob||[],k=Math.max(0,(lv||1)-1),q=Math.min(AT_CAP,Math.floor(PT_LV*k/4));let a=0,p=0,hs=0,hn=0;const vit=Math.min(AT_CAP,q+Math.max(0,PT_LV*k-4*q));for(const ty of pool){const d=MD[ty];if(!d||d.boss)continue;{let h=Math.round(d.hp*(ty==='mimic'?1:.8));if(d.realm)h=Math.round(h*(REALM_MOB_HP+REALM_MOB_HP_ST*Math.max(0,mobStage(d)-1)));h=Math.round(h*(ty==='mimic'?1.5:1.3));h=Math.round((h+vit)*(1+AT.hpPct*vit));if(MZTEST)h=Math.round(h*(1+MOB_GROW.hp*k));hs+=h;hn++}const m=MZTEST?(1+MOB_GROW.atk*k)*(1+STAGE_ATK*mobStage(d)):1;a=Math.max(a,(d.atk*1.6*rgv('atk')+q)*m);p=Math.max(p,(d.sp*1.7*rgv('atk')+q)*m)}return {a,p,h:hn?hs/hn:0}}
+function bossFloor(e,lv,star){if(!MZTEST||!e.boss||e.secretX||e.ty==='xing'||!bossLvOn())return;const r=mobRef(lv);if(r.h>0){e.mh=e.hp=Math.round(BOSS_HP_X*r.h*(star||1))}e.atk=Math.max(e.atk,BOSS_ATK_X*r.a);e.sp=Math.max(e.sp,BOSS_ATK_X*r.p*BOSS_SK_UP)}
+function mobStage(d){try{return d&&d.realm&&window.RealmMobs?Math.max(0,RealmMobs.stage(d.realm)):0}catch(_){return 0}}
+function mobGrow(e,lv){if(!MZTEST||e.boss||e.ty==='mimic'||e.ty==='sapling')return;const k=Math.max(0,(lv||1)-1),m=(1+MOB_GROW.atk*k)*(1+STAGE_ATK*mobStage(e.d));e.mh=e.hp=Math.round(e.mh*(1+MOB_GROW.hp*k));e.atk*=m;e.sp*=m}
+const BOSS_SK_UP=1.35,BOSS_HP_BASE=3.4,BOSS_HP_LV=.08;   /* ★ 12-20 老師選丁：BOSS 每升 1 級血量 +5%→+8%(跟小怪一樣) */   /* ★ 12-20 老師「BOSS 血量 Lv.1 1500～2000，等級提升也會提高，每多 1 星多 1 倍」：基礎血量×3.4(500～560 ⇒ 1700～1904)，每升 1 級 +5%，再乘星級 */
    /* ★ 12-20 老師「BOSS 對玩家造成的技能傷害要有點治療壓力」：BOSS 特技(技能傷害)×1.35，普攻不變 */
-function spawnEnemy(ty,x,y,el,room){twImage(ty);const d=MD[ty];const hm=d.boss?(MZTEST?2.4*BOSS_HP_UP:2.4):(ty==='mimic'?1:.8);   /* ★ 12-14 老師：多了光之一擊，BOSS 血量加 10%(BOSS_HP_UP) */let mh=Math.round(d.hp*hm*(el?2.2:1));if(d.realm&&!d.boss)mh=Math.round(mh*REALM_MOB_HP);   /* ★ T1218ai 老師 12-19「沙漠小怪一出來就被秒殺，沒有遊戲體驗」：幻境關(沙漠等)小怪與菁英血量 ×3；木柵不變 */
- mh=Math.round(mh*(d.boss?1:rgv('hp'))*(d.boss?3:ty==='mimic'?1.5:1.3));if(d.boss&&bossLvOn()&&ty!=='xing')mh=Math.round(d.hp*BOSS_HP_BASE*(el?2.2:1));   /* ★ 12-08 一般怪血量 2.9→1.3，幾下就打倒 */   /* 12-07 四人同時戰鬥：血量提高 */const e={gh:L&&L.e?hAt(x,y-4):0,ty,d,x,y,hp:mh,mh,atk:d.atk*(el?1.3:1)*(d.boss?1.6*rgv('boss'):1.6*rgv('atk'))   /* ★ 12-08 一般怪攻擊 ×2.09→×1.6(楓之谷/RO 式好上手) */,sp:d.sp*(el?1.3:1)*1.7*(d.boss?rgv('boss')*BOSS_SK_UP:rgv('atk')),agi:rgv('agi'),el,room,st:{},cd:d.sk.map((s,i)=>s.c*R*(.4+Math.random()*.6)),atkCd:1+Math.random(),state:'idle',wt:0,face:1,awake:0,wx:x,wy:y,wanderT:0,hurt:0,bob:Math.random()*6,boss:!!d.boss,tough:100,down:0,ult:[0,0]};
- {e.b0={mh:e.mh,atk:e.atk,sp:e.sp};const lo=d.boss?(S0&&!S0.tut&&!TUTL?MZLV.bossLv:0):mzLo(room,x,y),lv=ty==='xing'?(hero().d.lv||1)+5:d.boss&&bossLvOn()?bossLvNow():S0?roomLevel(lo):1+lo;e.lv=lv;e.lo=lo;if(d.boss&&bossLvOn()&&ty!=='xing'){e.mh=e.hp=Math.round(e.mh*(1+BOSS_HP_LV*Math.max(0,lv-1)))}mobPts(e,lv)}   /* ★ T1218ab 魔物升級改成跟英雄一樣：每級 2 點素質(原本每級 +3% 血量攻擊特技) */   /* ★ 12-13 老師：每間房等級不同(mzLo)，BOSS 固定基礎+10、血量攻擊照這個等級算 */   /* ★ v5.700.0 幻境等級：怪物等級(BOSS 經驗另算 +3 級) */
+function spawnEnemy(ty,x,y,el,room){twImage(ty);const d=MD[ty];const hm=d.boss?(MZTEST?2.4*BOSS_HP_UP:2.4):(ty==='mimic'?1:.8);   /* ★ 12-14 老師：多了光之一擊，BOSS 血量加 10%(BOSS_HP_UP) */let mh=Math.round(d.hp*hm*(el?(MZTEST?MOB_EL_HP:2.2):1));if(d.realm&&!d.boss)mh=Math.round(mh*(REALM_MOB_HP+REALM_MOB_HP_ST*Math.max(0,mobStage(d)-1)));   /* ★ T1218ai 老師 12-19「沙漠小怪一出來就被秒殺，沒有遊戲體驗」：幻境關(沙漠等)小怪與菁英血量 ×3；木柵不變 */
+ mh=Math.round(mh*(d.boss?1:rgv('hp'))*(d.boss?3:ty==='mimic'?1.5:1.3));if(d.boss&&bossLvOn()&&ty!=='xing')mh=Math.round(d.hp*BOSS_HP_BASE*(el?2.2:1));   /* ★ 12-08 一般怪血量 2.9→1.3，幾下就打倒 */   /* 12-07 四人同時戰鬥：血量提高 */const e={gh:L&&L.e?hAt(x,y-4):0,ty,d,x,y,hp:mh,mh,atk:d.atk*(el?MOB_EL_ATK:1)*(d.boss?1.6*rgv('boss'):1.6*rgv('atk'))   /* ★ 12-08 一般怪攻擊 ×2.09→×1.6(楓之谷/RO 式好上手) */,sp:d.sp*(el?MOB_EL_ATK:1)*1.7*(d.boss?rgv('boss')*BOSS_SK_UP:rgv('atk')),agi:rgv('agi'),el,room,st:{},cd:d.sk.map((s,i)=>s.c*R*(.4+Math.random()*.6)),atkCd:1+Math.random(),state:'idle',wt:0,face:1,awake:0,wx:x,wy:y,wanderT:0,hurt:0,bob:Math.random()*6,boss:!!d.boss,tough:100,down:0,ult:[0,0]};
+ {e.b0={mh:e.mh,atk:e.atk,sp:e.sp};const lo=d.boss?(S0&&!S0.tut&&!TUTL?MZLV.bossLv:0):mzLo(room,x,y),lv=ty==='xing'?(hero().d.lv||1)+5:d.boss&&bossLvOn()?bossLvNow():S0?roomLevel(lo):1+lo;e.lv=lv;e.lo=lo;if(d.boss&&bossLvOn()&&ty!=='xing'){e.mh=e.hp=Math.round(e.mh*(1+BOSS_HP_LV*Math.max(0,lv-1)))}mobPts(e,lv);mobGrow(e,lv);bossFloor(e,lv)}   /* ★ T1218ab 魔物升級改成跟英雄一樣：每級 2 點素質(原本每級 +3% 血量攻擊特技) */   /* ★ 12-13 老師：每間房等級不同(mzLo)，BOSS 固定基礎+10、血量攻擊照這個等級算 */   /* ★ v5.700.0 幻境等級：怪物等級(BOSS 經驗另算 +3 級) */
  mzAffix(e);S0.ens.push(e);return e}
 function mzAffix(e){if(!e.el||e.boss||TUTL)return;   /* ★ 12-13 老師(試玩版)：★、★★、★★★ 的精英都有特殊能力；只有新手教學關沒有 */const ks=Object.keys(AFX),k=ks[Math.floor(Math.random()*ks.length)];e.afx=k;
  if(k==='shield')e.st.shield={t:9999,v:Math.round(e.mh*.3)};if(k==='swift'){e.spdM=1.3;e.agi=(e.agi||1)*1.3}}
@@ -3434,12 +3441,12 @@ function gemProc(g,e){for(const k in g)if(GEM_AIL[k]&&Math.random()<.1*Math.min(
    ● 暴擊抵抗：每 1 點防禦讓對方暴擊率 −0.2%(最多 −15%)。魔物也會暴擊(一般 5%、BOSS 8%，傷害 ×1.5)。
    主遊戲進迷宮和直接開試玩版是同一份檔案、同一套規則。數字只改這一行。 */
 /* ★ T1218ab 老師 12-18「傷害公式簡單化」：體質(體魄)＝基礎防禦，每 1 點減傷 0.5%(最多 50%)；防具防禦力最高 +30，每 1 點減傷 1%；兩者合計最多 80%。英雄、魔物同一套。 */
-const EQ_RG_TICK=3;const DEF_VIT_PCT=.005,DEF_VIT_MAX=.5,DEF_ARMOR_MAX=30,DEF_TOTAL_MAX=.8,DEF_MOB_VIT_HP=120,CRIT_RES=.0015,CRIT_RES_MAX=.15,MOB_CRIT=.05,BOSS_CRIT=.08
+const EQ_RG_TICK=3;const DEF_VIT_PCT=.003,DEF_VIT_MAX=.3,DEF_ARMOR_MAX=30,DEF_TOTAL_MAX=.6,MOB_VIT_PCT=.005,MOB_VIT_MAX=.5,MOB_DR_MAX=.8,DEF_MOB_VIT_HP=120,CRIT_RES=.0015,CRIT_RES_MAX=.15,MOB_CRIT=.05,BOSS_CRIT=.08
 function vitDr(v){return Math.min(DEF_VIT_MAX,Math.max(0,v||0)*DEF_VIT_PCT)}
 function armorDef(h){return Math.min(DEF_ARMOR_MAX,Math.max(0,+h?.eqB?.dr||0))}
 function critRes(v){return Math.min(CRIT_RES_MAX,Math.max(0,v||0)*CRIT_RES)}
 function eVit(e){if(e.vitT==null)e.vitT=Math.round(Math.min(DEF_MOB_VIT_HP,+e.d?.hp||0)/AT_BASE_HP)+(e.ab?.vit||0);return e.vitT}
-function eDr(e){return Math.min(DEF_TOTAL_MAX,vitDr(eVit(e)))}
+function eDr(e){return Math.min(MOB_DR_MAX,Math.min(MOB_VIT_MAX,Math.max(0,eVit(e)||0)*MOB_VIT_PCT))}   /* ★ 12-20 老師「讓防禦、迴避、治療、裝備強化有意義」甲：英雄體質減傷每點 0.5%→0.3%(最多 50%→30%)、合計上限 80%→60%；魔物防禦維持原本(每點 0.5%、最多 50%)，不讓魔物變脆 */
 function hVit(h){if(!h)return 0;return Math.round((+(HD[h.k]?.hp??h.d?.hp)||0)/AT_BASE_HP)+atV(h,'vit')}
 function hDr(h){return Math.min(DEF_TOTAL_MAX,vitDr(hVit(h))+armorDef(h)/100)}
 function mobPts(e,lv){const P=PT_LV*Math.max(0,(lv||1)-1),q=Math.min(AT_CAP,Math.floor(P/4)),ab={vit:Math.min(AT_CAP,q+Math.max(0,P-4*q)),str:q,wis:q,agi:q};e.ab=ab;e.vitT=null
@@ -6614,7 +6621,7 @@ window.__mzT={bgmKey:()=>bgmKey,snd:v=>{sndOn=!!v},sklLv:k=>sklLv(k),bulLv:k=>bu
 function owns(n){return OWN===null||OWN.includes(n)}
 function canUse(k){return HKEYS.includes(k)&&owns(MZ_NAME[k])}
 function fixTeam(){teamK=teamK.filter(canUse).slice(0,4);if(!teamK.length){const f=HKEYS.find(canUse);if(f)teamK=[f]}if(!teamK.includes(leader))leader=teamK[0]||'sword'}
-const HEALM=4,SHM=2.5,DEBUFF=['bloomCharm','poison','burn','bleed','slow','freeze','wet','blind','stun','para','sleep','root','reverse','magic','confuse','vuln','nobuff','noheal','healcut'],POSBUF=['shield','invinc','atkup','haste','regen'];
+const HEALM=2,SHM=2.5,DEBUFF=['bloomCharm','poison','burn','bleed','slow','freeze','wet','blind','stun','para','sleep','root','reverse','magic','confuse','vuln','nobuff','noheal','healcut'],POSBUF=['shield','invinc','atkup','haste','regen'];
 function areaEs(r,c){const es=enemiesNear(S0.x,S0.y,r);areaFx(S0.x,S0.y,r,c);if(!es.length){toast('範圍內沒有敵人');return null}return es}
 function stripBuff(e){let n=0;POSBUF.forEach(k=>{if(e.st[k]){delete e.st[k];n++}});if(n)addTxt(e.x,e.y-100,'有利失效','#c79bff');return n}
 function clearDebuff(t){let n=0;DEBUFF.forEach(k=>{if(t.st[k]){delete t.st[k];n++}});return n}
@@ -8904,8 +8911,10 @@ function gearDrop(tier,owner=partySeat()){if(!S0||S0.tut)return null;let g=null;
  else{const pool=LGEAR.filter(x=>tier==='boss'||tier==='gold'?x.r!=='rare':tier==='wood'?x.r==='rare':true);g=Object.assign({gid:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),local:1},pool[Math.floor(Math.random()*pool.length)])}
  if(!g)return null;if(S0.mp){g.gid=mpGid();g.src=(tier||'drop')+'@'+(planted&&planted.ring||1);g.own=owner;g.ou=mpUid(owner);g.lk=0}   /* 連線：編號由隊長那台發(含時間、房號、流水號，跨裝置不會重複)，並記來源 */
  S0.gearBag=S0.gearBag||[];S0.gearBag.push(g);return g}
+/* ★ 12-20 老師「如果治療還是太輕鬆，降低所有的基礎治療量 50%(會全回滿的技能不變)」：重算後祭司救贖神光一次仍補滿劍士/法師/祭司 ⇒ HEALM 4→2(用特技算的補血、持續回血、救回時的血量都減半；回滿、照最大血量百分比回的不變) */
+const EN_STEP=.2;   /* ★ 12-20 老師選丙：裝備強化每 +1 所有詞條 +10%→+20%(+5＝詞條 ×2) */
 function eqSum(t){const b={hp:0,hpPct:0,atk:0,sp:0,spd:0,dr:0,allDmg:0,naDmg:0,skDmg:0,crit:0,dodge:0,regenPct:0,openShield:0,openEnergy:0};
- (t.eq||[]).forEach(g=>{const en=1+Math.max(0,Math.min(5,g.en|0))*.1;(g.fx||[]).forEach(e=>{const k=e.k==='hpMax'?'hp':e.k==='burstDmg'?'skDmg':e.k;if(k in b)b[k]+=Math.round((+e.v||0)*en*10)/10})})   /* ★ 12-19 裝備強化 +1～+5：每級所有詞條 +10% */;if(t.tre){try{const s=treStat(t.tre);b.hp+=s[0];b.atk+=s[1];b.sp+=s[2];b.spd+=s[3]}catch(e){}}return gemStats(b,t)}   /* 技能等級的傷害加成改在算傷害時依「放的是哪一招」加(sklB) */
+ (t.eq||[]).forEach(g=>{const en=1+Math.max(0,Math.min(5,g.en|0))*EN_STEP;(g.fx||[]).forEach(e=>{const k=e.k==='hpMax'?'hp':e.k==='burstDmg'?'skDmg':e.k;if(k in b)b[k]+=Math.round((+e.v||0)*en*10)/10})})   /* ★ 12-19 裝備強化 +1～+5：每級所有詞條 +10% */;if(t.tre){try{const s=treStat(t.tre);b.hp+=s[0];b.atk+=s[1];b.sp+=s[2];b.spd+=s[3]}catch(e){}}return gemStats(b,t)}   /* 技能等級的傷害加成改在算傷害時依「放的是哪一招」加(sklB) */
 function eqRecalc(t,restored){const o=restored?{atk:0,sp:0,spd:0,hpAdd:(t.eqA&&t.eqA.hpAdd)||0}:(t.eqA||{atk:0,sp:0,spd:0,hpAdd:0});const b=eqSum(t);
  if(b.gemAttr){const g=b.gemAttr,v=g.vit||0;b.atk+=g.str||0;b.sp+=g.wis||0;b.spd+=g.agi||0;b.hp+=v;b.hpPct+=v*AT.hpPct*100}
  t.d.atk+=b.atk-o.atk;t.d.sp+=b.sp-o.sp;t.d.spd=(t.d.spd||0)+b.spd-o.spd;
@@ -9703,7 +9712,7 @@ function sporeAt(x,y,r,life){S0.fx.push({k:'spore',x,y,r,t:0,life:life*(EVT==='r
 function plantOnKill(e){
  if(e.ty==='shroom')sporeAt(e.x,e.y,70,3.5);
  if(e.stole){S0.coins+=e.stole;addTxt(e.x,e.y-70,'拿回 '+e.stole+' 幻境幣','#ffe27a');e.stole=0}
- if(e.afx==='split'&&!e.small){for(let i=0;i<2;i++){const p=freeAt(e.x+(i?26:-26),e.y+8,e);const s=spawnEnemy(e.ty,p.x,p.y,0,e.room);s.small=1;s.scl=.7;s.mh=s.hp=Math.max(1,Math.round(e.mh*.4/2.2));s.awake=1;btJoin(s)}toast('分裂！變成 2 隻小的',1400)}}
+ if(e.afx==='split'&&!e.small){for(let i=0;i<2;i++){const p=freeAt(e.x+(i?26:-26),e.y+8,e);const s=spawnEnemy(e.ty,p.x,p.y,0,e.room);s.small=1;s.scl=.7;s.mh=s.hp=Math.max(1,Math.round(e.mh*.4/(MZTEST?MOB_EL_HP:2.2)));s.awake=1;btJoin(s)}toast('分裂！變成 2 隻小的',1400)}}
 /* ===== 絞殺巨木靈 ===== */
 /* ★ 老師 12-12「杏花妖會魅惑」：杏花妖(遠程)。魅惑花香＝一位隊友倒戈，可淨化；花瓣雨＝連續幾波落點紅圈；
    血量 50% 叫 2 隻頑皮妖精來幫忙。平常會和玩家保持距離，用花瓣打人。領角鴞提示 BOSS_TIP.xing、台詞 SAY_L.xing 都要跟著這裡。 */
@@ -12667,7 +12676,7 @@ function lessonLevel(show=false){
  if(tt.gear||paused||S0.bt)return
  if(!tt.statsLearned){
   tutSay('升級了！先認識四種素質',null,
-   '<b>🛡 體魄（體質）</b>　血量更多，防禦變高(每 1 點受傷少 0.5%，最多少一半)、比較不會被暴擊，也更能抵抗擊退。魔物也一樣有體魄喔！<br>'+
+   '<b>🛡 體魄（體質）</b>　血量更多，防禦變高(英雄每 1 點受傷少 0.3%，最多少 30%；加上防具最多少 60%)、比較不會被暴擊，也更能抵抗擊退。魔物也一樣有體魄喔！<br>'+
    '<b>💪 力量</b>　物理攻擊更強，更容易暴擊和格擋。<br>'+
    '<b>📘 智慧</b>　提升法術威力與範圍，詠唱較難被打斷。<br>'+
    '<b>🪶 敏捷（速度）</b>　移動與攻擊更快，更容易命中和閃避。',
@@ -13437,7 +13446,7 @@ addEventListener('resize',()=>{const b=$('fmFocus');if(b&&$('form')&&$('form').s
    已經確認的點數不能退，要用「幻境能力重置藥水」(一瓶把這位英雄四項全部退回未分配)。 */
 let fmAdd={k:null,vit:0,str:0,wis:0,agi:0},potN=0;
 function fmAddN(){return fmAdd.vit+fmAdd.str+fmAdd.wis+fmAdd.agi}
-function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small>由隊友本人管理屬性</small>';const lock=mz===1;if(!lesson&&fmAdd.k!==k)fmAdd={k,vit:0,str:0,wis:0,agi:0};const add=lesson?lesson.draft:fmAdd,Q=lesson?{p:{vit:0,str:0,wis:0,agi:0},free:PT_LV,L:lesson.L}:hStats(k),n=lesson?PT_LV-lesson.left:fmAddN(),p2={};AT_K.forEach(f=>p2[f]=Q.p[f]+add[f]);const N=atStats(HD[k],p2),left=Q.free-n,used=Q.p.vit+Q.p.str+Q.p.wis+Q.p.agi,B0=atBase(k);
+function fmAtHtml(k,own,mz,lesson=null){if(!lesson&&remoteCard(k))return '<small>由隊友本人管理屬性</small>';const lock=mz===1;if(!lesson&&fmAdd.k!==k)fmAdd={k,vit:0,str:0,wis:0,agi:0};const add=lesson?lesson.draft:fmAdd,Q=lesson?{p:{vit:0,str:0,wis:0,agi:0},free:PT_LV,L:lesson.L}:hStats(k),n=lesson?PT_LV-lesson.left:fmAddN(),p2={};AT_K.forEach(f=>p2[f]=Q.p[f]+add[f]);const N=atStats(HD[k],p2,Q.L),left=Q.free-n,used=Q.p.vit+Q.p.str+Q.p.wis+Q.p.agi,B0=atBase(k);
  const st=(c,ic,f)=>'<span class="'+c+'">'+ic+' <b>'+Q[f]+(N[f]!==Q[f]?'<u>→'+N[f]+'</u>':'')+'</b>'+(f==='def'?'<i class="drp">減傷 '+Math.round(vitDr(N.def)*1000)/10+'%</i>':'')+'</span>';   /* ★ T1218ab 防禦旁顯示體質減傷% */
  let h=mz?'':'<div class="fm-st fm-st2">'+st('h','❤ HP','hp')+st('a','⚔ 攻擊','atk')+st('d','🛡 防禦','def')+st('p','✦ 特技','sp')+st('s','💨 速度','spd')+'</div>';   /* ★ T1218ab 老師 12-18：HP 在最上排，下面四格：攻擊 防禦 特技 速度 */
  if(!own)return h;

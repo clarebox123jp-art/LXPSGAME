@@ -149,7 +149,7 @@ function maxes(){if(MX)return MX;MX={hp:1,atk:1,sp:1,spd:1};HKEYS.forEach(functi
 function fit(){if(!el)return;var vw=innerWidth,vh=innerHeight,ph=vh<=520||vw<900,k=ph?Math.min(vw/1040,vh/500):Math.min(vw/1280,vh/640),   /* ★ T1218ak 12-19 老師手機回報：圖鑑字太小 ⇒ 手機用較小的版面基準，整體放大約三成 */st=el.firstChild;st.style.width=vw/k+'px';st.style.height=vh/k+'px';st.style.transform='scale('+k+')';st.classList.toggle('w2',!ph&&vw/vh>=1.9);st.classList.toggle('ph',ph)}   /* ★ 12-14 手機橫放(很寬很扁)：招式改排兩欄，字才不用縮到看不清 */
 
 /* 四維圖：血量／攻擊／速度／特技，跟「全部英雄裡最高的」比；按 ＋ 預覽時多畫一圈虛線 */
-function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f){var a=(A.fmAdd&&A.fmAdd.k===k&&A.fmAdd[f])||0;has+=a;p2[f]=Q.p[f]+a});var N=atStats(HD[k],p2);
+function radar(k){var Q=hStats(k),M=maxes(),p2={},has=0;AT_K.forEach(function(f){var a=(A.fmAdd&&A.fmAdd.k===k&&A.fmAdd[f])||0;has+=a;p2[f]=Q.p[f]+a});var N=atStats(HD[k],p2,Q.L);
   var F=[['hp','❤ 血量'],['atk','⚔ 攻擊'],['spd','💨 速度'],['sp','✦ 特技']],cx=118,cy=118,r=74;
   var pt=function(i,v){var a=-Math.PI/2+i*Math.PI/2;return (cx+Math.cos(a)*r*v).toFixed(1)+','+(cy+Math.sin(a)*r*v).toFixed(1)};
   var nv=function(S,f){return Math.max(.12,Math.min(1,(+S[f]||0)/(M[f]*1.2)))};
