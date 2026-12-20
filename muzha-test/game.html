@@ -8077,7 +8077,7 @@ function parseCode(c){const m=/^MZ(\d{6,9})-(\d)(\d)(\d)(\d)(\d{1,2})?(?:-E(\d{1
 function ringHp(){return planted?1+.25*(planted.ring-1):1}
 /* ★ 12-08 老師：星數越高＝敵人 AI(出手快、看得遠)、數量、血量、各項數值都提高，獎勵也提高 */
 function ringK(){return planted&&planted.ring?Math.max(1,Math.min(3,planted.ring|0)):1}
-const RGM={hp:[1,1.3,1.6],atk:[1,1.15,1.3],agi:[1,1.1,1.2],boss:[1,1.15,1.3]};   /* ★ 12-09 老師「改的跟說明一樣」:★★ 血 +30% 攻 +15%、★★★ 血 +60% 攻 +30%(BOSS 攻擊同步),與獎勵預覽文字一致 */ void 0;   /* ★ 12-08 老師：小學生容易玩(楓之谷/RO)，星數加成放緩 */
+const RGM=MZTEST?{hp:[1,1.5,2],atk:[1,1.5,2],agi:[1,1.1,1.2],boss:[1,1.5,2]}:{hp:[1,1.3,1.6],atk:[1,1.15,1.3],agi:[1,1.1,1.2],boss:[1,1.15,1.3]};   /* ★ 12-20 老師「小怪菁英也一起改」：試玩版小怪、菁英的血量與攻擊(含特技)依星數 ×1／×1.5／×2，跟 BOSS(BOSS_STAR)、獎勵 ringRw 一致；速度不變 */   /* ★ 12-09 老師「改的跟說明一樣」:★★ 血 +30% 攻 +15%、★★★ 血 +60% 攻 +30%(BOSS 攻擊同步),與獎勵預覽文字一致 */ void 0;   /* ★ 12-08 老師：小學生容易玩(楓之谷/RO)，星數加成放緩 */
 function rgv(k){return RGM[k][ringK()-1]}
 function ringRw(){return planted?(1+.5*(planted.ring-1))*(S0&&S0.treeRand?1.1:1):1}
 function curSub(){return planted?planted.sub:subject}
@@ -12468,7 +12468,7 @@ function plFit(){const m=$('mbox'),pl=m&&m.querySelector('.pl');if(!pl||!m.class
 addEventListener('resize',()=>{try{plFit()}catch(e){}});
 function prevShort(){const st=planted?planted.ring:0,tk=prevTree(),rnd=tk==='rand',m0=st?1+.5*(st-1):1,m=st&&rnd?Math.round(m0*1.1*100)/100:m0,lv=prevELv(ringK());return '🎁 獎勵 <b>×'+m+'</b>　🪙 BOSS <b>'+Math.round(bossKc(prevELv(ringK(),MZLV.bossLv),rnd?'':tk)*m/10)*10+'</b>'+(rnd?' 起':'')}
 function plHelp(k,sub){const o=$('plQ');if(o)o.remove();const d=document.createElement('div');d.id='plQ';let h='';
- if(k==='seed'){d.className='seedHelp';h='<h3>🌱 知識戰與難度</h3><ul><li><b>知識戰</b>開啟時，打倒正確答案的小怪可拿寶箱，首領要先答題破盾。關閉後仍有石碑和解謎。</li><li><b>簡單</b>起始 −3 級，首領能力 ×1，獎勵 ×1。</li><li><b>普通</b>起始 ±0 級，首領血量／攻擊 ×1.5，獎勵 ×1.5，寶箱出裝備 +10%。</li><li><b>困難</b>起始 +3 級，首領血量／攻擊 ×2，獎勵 ×2，寶箱出裝備 +20%。</li></ul><p>越靠近首領，魔物等級越高，門前加 10 級，最低 1 級。難度越高，經驗越多，敵人越聰明，題目也越難。</p>'}
+ if(k==='seed'){d.className='seedHelp';h='<h3>🌱 知識戰與難度</h3><ul><li><b>知識戰</b>開啟時，打倒正確答案的小怪可拿寶箱，首領要先答題破盾。關閉後仍有石碑和解謎。</li><li><b>簡單</b>起始 −3 級，魔物與首領能力 ×1，獎勵 ×1。</li><li><b>普通</b>起始 ±0 級，魔物與首領血量／攻擊 ×1.5，獎勵 ×1.5，寶箱出裝備 +10%。</li><li><b>困難</b>起始 +3 級，魔物與首領血量／攻擊 ×2，獎勵 ×2，寶箱出裝備 +20%。</li></ul><p>越靠近首領，魔物等級越高，門前加 10 級，最低 1 級。難度越高，經驗越多，敵人越聰明，題目也越難。</p>'}
  else if(k==='assist')h='<h3>🛡 輔助模式是什麼？</h3><p>覺得迷宮太難、常常被打倒，就可以打開它，讓戰鬥輕鬆一點：</p><ul><li>敵人走路和出招都<b>變慢</b>，比較好躲。</li><li>我方受到的傷害<b>少 40%</b>。</li><li>攻擊會<b>自動瞄準更遠</b>的敵人，比較不會打空。</li></ul><p>適合第一次玩、還不熟悉操作，或想輕鬆逛迷宮的小英雄。熟練以後可以隨時關掉，挑戰原本的難度。（進迷宮後按暫停也能切換。）</p>';
  else if(k==='elem'){d.className='elBook';h=elementGuide()}
  else if(k==='rew')h=prevHtml(sub).replace('<b>④ 獎勵預覽</b>','<h3>🎁 獎勵預覽</h3>');
