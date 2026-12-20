@@ -275,7 +275,8 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #ctlP table{border-collapse:collapse}#ctlP td{padding:1px 4px;white-space:nowrap;vertical-align:middle}#ctlP td:first-child{color:#cfe0ff;padding-left:0}#ctlP td:last-child{font-weight:800;color:#fff}
 #ctlP .psG{font-size:1.05em}
 @media(max-height:500px){#ctlP{font-size:10.5px;max-height:58vh}#ctlP td{padding:0 3px}}
-html.gpNav :is(button,[role=button],a,input,select,.mb):focus{outline:4px solid #ffd54a!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,213,74,.35)!important}
+html.gpNav :is(button,[role=button],a,input,select,textarea,summary,.mb,.fm-card,.fm-slot,.teaMl,#teaTeam .tr,#teaAcc,#teaGm,#teaNmB):focus{outline:4px solid #ffd54a!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,213,74,.35)!important}
+html.gpNav svg [role=button]:focus{outline:none!important;filter:drop-shadow(0 0 4px #ffd54a) drop-shadow(0 0 3px #fff)}
 #hint{left:50%;bottom:8px;transform:translateX(-50%);font-size:12px;color:#cfe;opacity:.85;text-align:center;white-space:nowrap}
 .btn{position:fixed;z-index:6;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,40,30,.55);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;line-height:1.05;touch-action:none;font-size:12px;padding:0}
 .btn small{font-size:11px;opacity:.9}
@@ -7369,7 +7370,7 @@ const GPD={on:0,prev:[],sent:{},mv:0,nav:0,navT:0,kind:'',cap:null};
    被當成組合鍵「先按住」那顆的按鈕：自己的單鍵動作改成放開時才作用(按住期間有用到組合鍵就不作用)，避免按組合鍵時誤放技能。
    選單鍵(9)、首頁鍵(16)保留給暫停，不能設定。 */
 const PAD_ACT=KEYACT.filter(a=>!['up','down','left','right'].includes(a[0]));
-const PAD_DEF={atk:'2',roll:'0',act:'1',jump:'3',s1:'4',s2:'5',bu:'7',guard:'6',i1:'12',i2:'14',i3:'15',sit:'13',next:'10',map:'11',bag:'8'};
+const PAD_DEF={atk:'2',roll:'0',act:'1',jump:'3',s1:'4',s2:'5',bu:'7',guard:'6',i1:'12',i2:'14',i3:'15',sit:'13',next:'10',map:'11',bag:'8',emo:'8+12',team:'8+13',gT:'8+14',gY:'8+15',cmd:'8+2'};   /* ★ 12-20 搖桿修正：表情、四人詳情、英雄寶石、委託指令原本沒有搖桿鍵 ⇒ 預設「檢視(PS SHARE／Switch －)＋十字鍵／X」組合鍵(物品包改放開檢視時才開) */
 const PAD_NO=new Set([9,16]);
 const PAD_N={ps:['✕','○','□','△','L1','R1','L2','R2','SHARE','OPTIONS','L3','R3','↑','↓','←','→'],sw:['B','A','Y','X','L','R','ZL','ZR','－','＋','左類比按下','右類比按下','↑','↓','←','→'],xb:['A','B','X','Y','LB','RB','LT','RT','檢視','選單','LS','RS','↑','↓','←','→']};
 function padUser(){const m=(window.MZPrefs&&MZPrefs.get('padmap'))||{};return m&&typeof m==='object'?m:{}}
@@ -7393,11 +7394,12 @@ function padCapTick(B){const c=GPD.cap,now=performance.now();if(now-c.t>10000){G
  if(c.ph===0){if(!B.some(Boolean)){c.ph=1;c.t=now}return}
  B.forEach((x,i)=>{if(x&&!PAD_NO.has(i)&&!c.seq.includes(i)&&c.seq.length<2)c.seq.push(i)});
  if(c.seq.length&&!any){GPD.cap=null;let r='';try{r=padSet(c.id,c.seq.join('+'))}catch(e){r='存檔失敗'}c.cb(r)}}
-function padRun(B,P){const {E,mods}=PADC||padBuild();GPD.cu=GPD.cu||{};const used=new Set();
- for(const x of E){if(x.m<0)continue;const on=!!(B[x.m]&&B[x.b]);if(on){used.add(x.m);used.add(x.b);GPD.cu[x.m]=1}gpKey(x.code,on)}
- for(const x of E){if(x.m>=0)continue;const i=x.b;
-  if(mods.has(i)){if(!B[i]&&P[i]&&!GPD.cu[i]){GPD.sent[x.code]=0;gpKey(x.code,true);gpKey(x.code,false)}if(!B[i])GPD.cu[i]=0;continue}
-  const blocked=E.some(y=>y.m>=0&&y.b===i&&B[y.m]);gpKey(x.code,!!B[i]&&!used.has(i)&&!blocked)}}
+function padRun(B,P,only){const {E,mods}=PADC||padBuild();GPD.cu=GPD.cu||{};const used=new Set(),want={},code=x=>only?only[x.id]:x.code;   /* only＝{動作:要送的鍵}(茶館只送走路以外幾個動作，沒列的不送)；同一個鍵碼有好幾個動作時合併(任一個按著就算按著) */
+ for(const x of E){if(x.m<0)continue;const on=!!(B[x.m]&&B[x.b]);if(on){used.add(x.m);used.add(x.b);GPD.cu[x.m]=1}const c=code(x);if(c)want[c]=want[c]||on}
+ for(const x of E){if(x.m>=0)continue;const i=x.b,c=code(x);
+  if(mods.has(i)){if(!B[i]&&P[i]&&!GPD.cu[i]&&c){GPD.sent[c]=0;gpKey(c,true);gpKey(c,false)}if(!B[i])GPD.cu[i]=0;continue}
+  const blocked=E.some(y=>y.m>=0&&y.b===i&&B[y.m]);if(c)want[c]=want[c]||(!!B[i]&&!used.has(i)&&!blocked)}
+ for(const c in want)gpKey(c,want[c])}
 function padHeld(id,B){const c=padCur(id);if(!c)return false;return c.split('+').every(i=>!!B[+i])}
 function padEdge(id,B,P){const c=padCur(id);if(!c)return false;const p=c.split('+').map(Number),b=p[p.length-1];return !!(B[b]&&!P[b]&&(p.length<2||B[p[0]]))}
 addEventListener('mz-pref-refresh',()=>{PADC=null});
@@ -7408,10 +7410,34 @@ function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{co
 function gpUp(){for(const c in GPD.sent)if(GPD.sent[c])gpKey(c,false);if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}}
 /* ★ 12-19 老師「類比搖桿沒作用，PS 搖桿只有 X 按了有反應(暫停)」：原本用「畫面中央最大的一層有按鈕」判斷選單，探險中會把遊戲畫面本身(上面有虛擬按鈕)當成選單
    ⇒ 類比只會移動框框、✕ 被當成「返回」送出 Esc＝暫停。改成：探險中只認真正的視窗；茶館裡沒開視窗時當成走路模式。 */
-function gpLayer(){{const sw=document.getElementById('mzSetW');if(sw)return sw.querySelector('.mzs-p')||sw}{const so=document.getElementById('mzSoc');if(so&&so.classList.contains('on'))return so.querySelector('.box')||so}   /* ★ 12-20 茶館連線大視窗也能用搖桿選 */   /* ★ 12-19 老師「搖桿按三條線暫停後要能上下左右選選單」：設定視窗(⚙／茶館按選單鍵)最優先，十字鍵／左類比選、A/○確定、B/✕返回、LB/RB 換分頁 */
- const m=$('modal');if(m&&m.style.display==='flex')return m;
- if(document.querySelector('dialog[open]'))return document.querySelector('dialog[open]');
- if(window.__mzTea?.isOpen?.())return 'TEA';
+/* ★ 12-20 搖桿全面修正(老師「搖桿問題全部修好」)：
+   ① 上層視窗一律當選單層(取名、英雄圖鑑、茶館教學對話、裝備、編組、好友、錯誤回報、劇情…)，茶館人物不會在下面走；好幾個疊在一起時選畫面最上面那個(圖鑑蓋在選難度上時框框在圖鑑)。
+   ② 下載畫面、茶館左側選單(選單鍵進入)用「好幾塊拼起來」的選單層(gpMulti)，右上角 ⚙ 🐞 也選得到(原本 position:fixed 的按鈕被當成看不見)。 */
+function gpVisEl(e){if(!e||!e.isConnected)return false;const cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getClientRects().length>0}
+function gpZ(e){let t=e;while(t.parentElement&&t.parentElement!==document.body)t=t.parentElement;return parseInt(getComputedStyle(t).zIndex)||0}
+function gpTopWin(){const C=[],add=(w,l)=>{if(gpVisEl(w))C.push([w,l||w])},g=id=>document.getElementById(id);
+ {const e=g('mzSoc');if(e&&e.classList.contains('on'))add(e,e.querySelector('.box')||e)}
+ {const e=g('bugW');if(e)add(e,e.querySelector('.bx')||e)}
+ {const e=g('mzNm');if(e)add(e,e.querySelector('.bx')||e)}
+ {const e=g('lxdex');if(e&&e.style.display==='block')add(e)}
+ {const e=g('lxgear');if(e&&e.style.display!=='none')add(e)}
+ {const e=g('modal');if(e&&e.style.display==='flex')add(e)}
+ {const e=document.querySelector('dialog[open]');if(e)add(e)}
+ {const e=g('form');if(e&&e.style.display&&e.style.display!=='none')add(e)}
+ {const e=g('mpUI');if(e&&e.style.display==='flex')add(e)}
+ {const e=g('teaMask');if(e&&window.__mzTea?.isOpen?.()&&getComputedStyle(e).display!=='none')add(e,g('teaTalk')||e)}
+ {const e=g('sty');if(e)add(e)}
+ for(const id of ['sigIn','mzUS','mzSocInv','emoEdit']){const e=g(id);if(e)add(e,e.querySelector('.sgBox')||e)}   /* 專屬玩法說明、解鎖英雄展示、連線邀請、表情編輯 */
+ if(C.length<2)return C[0]?C[0][1]:null;
+ const hit=C.filter(([w,l])=>{const r=l.getBoundingClientRect(),n=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return n&&w.contains(n)}),Q=hit.length?hit:C;
+ Q.sort((a,b)=>(gpZ(a[0])-gpZ(b[0]))||(a[0].compareDocumentPosition(b[0])&4?-1:1));return Q[Q.length-1][1]}
+function gpMulti(f,def,extra){const o={gpM:1,id:'',innerHTML:'',_f:f,gpDef:def,querySelectorAll(q){const r=[];for(const e of f()){if(!e)continue;if(e.matches(q))r.push(e);r.push(...e.querySelectorAll(q))}return r},querySelector(q){return o.querySelectorAll(q)[0]||null},contains(n){return f().some(e=>e&&e.contains(n))}};if(extra)o.gpList=()=>o.querySelectorAll(GP_SEL+','+extra);return o}
+const GP_LD=gpMulti(()=>[$('load'),$('setB'),$('bugB')]);   /* 下載／載入畫面＋右上角 ⚙ 🐞 */
+const GP_TS=gpMulti(()=>[$('setB'),$('teaHud'),$('teaTW'),$('bugB')],()=>$('setB'),'#teaAcc,#teaGm,#teaNmB,#teaTeam .tr');   /* 茶館左側選單(跟朋友連線、天賦星盤、登入、改名、隊伍)＋右上角 ⚙ 🐞：茶館裡按選單鍵進入，B 或選單鍵離開 */
+function gpLayer(){{const sw=document.getElementById('mzSetW');if(sw)return sw.querySelector('.mzs-p')||sw}   /* ★ 12-19 老師「搖桿按三條線暫停後要能上下左右選選單」：設定視窗(⚙／茶館按選單鍵)最優先，十字鍵／左類比選、A/○確定、B/✕返回、LB/RB 換分頁 */
+ {const w=gpTopWin();if(w)return w}
+ if(window.__mzTea?.isOpen?.())return GPD.teaSide?GP_TS:'TEA';
+ GPD.teaSide=0;{const ld=$('load');if(ld&&gpVisEl(ld)&&!(S0&&!paused))return GP_LD}
  if(S0&&!paused&&!S0.dead&&!S0.won){const ds=[...document.querySelectorAll('.ov,[role=dialog],#kbq')].filter(d=>(d.offsetParent||d.getClientRects().length&&getComputedStyle(d).display!=='none')&&getComputedStyle(d).visibility!=='hidden'&&gpBtns(d).length);return ds.length?ds[ds.length-1]:null}
  {let n=document.elementFromPoint(innerWidth/2,innerHeight/2);const A=innerWidth*innerHeight*.45;while(n&&n!==document.body){const r=n.getBoundingClientRect();if(r.width*r.height>A&&/fixed|absolute/.test(getComputedStyle(n).position)&&gpBtns(n).length)return n;n=n.parentElement}}   /* 蓋住畫面中央的視窗(載入畫面、茶館、商店…) */const ds=[...document.querySelectorAll('.ov,[role=dialog],dialog[open]')].filter(d=>d.offsetParent&&getComputedStyle(d).visibility!=='hidden');return ds.length?ds[ds.length-1]:(S0&&!paused&&!S0.dead&&!S0.won?null:document.body)}
 /* ★ 12-20 老師(參考奇幻生活 i)：所有分頁書籤兩側加快捷鍵提示，搖桿 LB／RB(PS L1／R1、Switch L／R)、鍵盤 Q／E 換分頁 */
@@ -7427,33 +7453,75 @@ function gpTabHints(){const k=GPD.kind,pad=!!GPD.on&&GPD.has,l=pad?(k==='ps'?'L1
 setInterval(gpTabHints,350);
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!(e.code==='KeyQ'||e.code==='KeyE'))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;const L=gpLayer();if(!L||L==='TEA')return;if(gpTabStep(L,e.code==='KeyE'?1:-1)){e.preventDefault();e.stopImmediatePropagation()}},true);
 (()=>{const st=document.createElement('style');st.textContent='.gpTabs{align-items:center}.gpTabs::before,.gpTabs::after{content:attr(data-gl);flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:2.3em;height:1.55em;padding:0 .45em;margin:0 .4em;border-radius:.78em;background:#4a3320;color:#fff8e6;font:900 .78em/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.35);pointer-events:none;order:-999}.gpTabs::after{content:attr(data-gr);order:999}.mzs-nav.gpTabs{flex-wrap:nowrap}';document.head.appendChild(st)})();
-function gpBtns(L){return [...L.querySelectorAll('button:not([disabled]),[role=button],a[href],input,select,.mb')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0)}
+/* ★ 12-20 可選的東西：多收 summary(可展開的說明)、出發編組的英雄卡／隊伍格、信箱信件、文字框；畫面固定位置(position:fixed)的按鈕也算看得見；原本不能聚焦的(div、SVG 星星)自動補 tabindex */
+const GP_SEL='button:not([disabled]),[role=button],a[href],input,select,textarea,.mb,summary,.fm-card[data-k],.fm-slot,.teaMl';
+function gpVis(b){const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(b).visibility!=='hidden'}
+function gpBtns(L){const a=(L.gpList?L.gpList():[...L.querySelectorAll(GP_SEL)]).filter(gpVis);for(const b of a)if(b.tabIndex<0&&!b.hasAttribute('tabindex'))b.setAttribute('tabindex','-1');return a}
 addEventListener('pointerdown',()=>document.documentElement.classList.remove('gpNav'),true);
-function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');const bs=gpBtns(L);if(!bs.length)return;const cur=bs.includes(document.activeElement)?document.activeElement:null;if(!cur){(L.querySelector('.pri:not([disabled])')||bs[0]).focus();return}
+const GP_NO=/^\s*(↩\s*)?(不要|取消|再想想|先不要|否|不了|算了)/,GP_YES=/確定|確認|結算|購買|賣出|丟掉|丟棄|重置|放棄|離開|刪除|是的/;
+function gpTx(b){return (b.textContent||b.getAttribute('aria-label')||'').trim()}
+/* 預設框框位置：確認類小視窗(有「確定…」也有「不要／取消／再想想」)先放在不要那顆，避免一按 A 就確定；其他放主要按鈕 */
+function gpDef(L,bs){bs=bs||gpBtns(L);if(L.gpDef){const d=L.gpDef();if(d&&bs.includes(d))return d}
+ const no=bs.filter(b=>GP_NO.test(gpTx(b)));if(no.length&&bs.length<=4&&bs.some(b=>!no.includes(b)&&GP_YES.test(gpTx(b))))return no[0];
+ return bs.find(b=>b.matches('.pri:not([disabled])'))||bs.find(b=>/先進入|繼續|確定|好|出發|開始|選難度|下一步|^\s*▶|›\s*$/.test(b.textContent.trim()))||bs[0]}
+function gpKeyOf(b){return b.id?'#'+b.id:b.dataset?(b.dataset.star!=null?'s'+b.dataset.star:b.dataset.k!=null?'k'+b.dataset.k+(b.className&&b.className.baseVal==null?'.'+String(b.className).split(' ')[0]:''):b.dataset.id!=null?'i'+b.dataset.id:''):''}
+/* 視窗內容換掉(同一個 #modal 換畫面、星盤重畫…)或框框掉回 body：回到同一顆(同 id／同一顆星／同一張卡)，找不到就放主要按鈕 */
+function gpFocusDef(L){const bs=gpBtns(L),k=GPD.lf;let t=k&&bs.find(b=>gpKeyOf(b)===k)||null;if(!t)t=gpDef(L,bs);if(t){t.focus({preventScroll:true});t.scrollIntoView?.({block:'nearest'})}return t}
+function gpClick(a){if(!a||a.tagName==='SELECT')return;if(typeof a.click==='function'){a.click();return}   /* SVG(天賦星盤的星星)沒有 click()：先送 Enter(星盤會選這顆並把框框移到「點亮」)，沒人處理再送 click */
+ const k=new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true});a.dispatchEvent(k);if(!k.defaultPrevented)a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}))}
+/* B 關不掉的視窗(不能用 Esc 關的：BOSS 圖鑑、新手教學關、結束探索確認…)：送出 Esc 後視窗還在、內容也沒變，就按它的返回／關閉／取消鈕 */
+const GP_CLOSE_ID=['bdxB','enN','rsC','tX','teaX','libBack','libShelfBack','libClose','wildClose','fgBack','whX','mX','tiX','tgX','gdX','gBack','viewBack','levelBack','bugC','stExit','mzNmX'];
+function gpCloseBtn(L){const bs=gpBtns(L);for(const id of GP_CLOSE_ID){const b=bs.find(x=>x.id===id);if(b)return b}return bs.find(x=>/^\s*(✖|×|✕|‹|←|↩|返回|關閉|收起|取消|離開|不要|再想想|回到|知道了)/.test(gpTx(x)))||null}
+function gpWSig(L){return L.gpM?'':(L.innerHTML.length+'|'+(L.textContent||'').slice(0,60))}
+function gpBack(L){const sig=gpWSig(L);GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false);if(L.gpM)return;setTimeout(()=>{try{if(gpLayer()===L&&L.isConnected&&gpWSig(L)===sig){const c=gpCloseBtn(L);if(c)gpClick(c)}}catch(e){}},160)}
+/* 右類比：選單裡捲動可以捲的區域(百科書頁、長說明…) */
+function gpScroller(L){const now=performance.now(),C=GPD.scC;if(C&&C.L===L&&now-C.t<600&&C.el&&C.el.isConnected)return C.el;let el=null;
+ const can=e=>e&&e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY);
+ if(document.activeElement&&L.contains(document.activeElement))for(let n=document.activeElement;n&&n!==document.body;n=n.parentElement)if(can(n)){el=n;break}
+ if(!el&&!L.gpM){let best=0;for(const e of [L,...L.querySelectorAll('*')])if(can(e)){const a=e.clientWidth*e.clientHeight;if(a>best){best=a;el=e}}if(!el)for(let n=L.parentElement;n&&n!==document.body;n=n.parentElement)if(can(n)){el=n;break}}
+ GPD.scC={L,t:now,el};return el}
+function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');const bs=gpBtns(L);if(!bs.length)return;const cur=bs.includes(document.activeElement)?document.activeElement:null;if(!cur){gpFocusDef(L);return}
  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
 function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hidden)return;let pad=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.mapping==='standard'){pad=g;break}if(!pad)for(const g of navigator.getGamepads())if(g&&g.connected){pad=g;break}}catch(e){}if(!pad){GPD.has=0;return}
- GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer();
+ GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer(),now=performance.now();
  let ax=A[0]||0,ay=A[1]||0;const mag=Math.hypot(ax,ay);
- if(L!==GPD.lay){GPD.lay=L;if(L&&L!=='TEA'){document.documentElement.classList.add('gpNav');const bs=gpBtns(L),a=document.activeElement;if(!(a&&a!==document.body&&L.contains(a)))(L.querySelector('.pri:not([disabled])')||bs.find(b=>/先進入|繼續|確定|好|出發|開始/.test(b.textContent))||bs[0])?.focus({preventScroll:true})}}   /* 新視窗出現：先把框框放在主要按鈕上，按 ○/A 就是按它 */
+ /* ★ 12-20 老師「關視窗和互動同一顆鍵，關掉後同一下又打開」：換畫面(開／關視窗)那一刻按著的鍵，要放開後再按才算數 */
+ if(L!==GPD.lay)GPD.lat=B.slice();
+ if(GPD.lat){let any=0;for(let i=0;i<B.length;i++)if(GPD.lat[i]){if(B[i]){B[i]=false;any=1}else GPD.lat[i]=false}if(!any)GPD.lat=null}
+ if(L!==GPD.lay){GPD.lay=L;GPD.lf=null;GPD.scC=null;GPD.layT=now;GPD.un=0;if(L&&L!=='TEA'&&L.id!=='sty'){document.documentElement.classList.add('gpNav');const a=document.activeElement;if(!(a&&a!==document.body&&L.contains(a)&&gpVis(a)))gpFocusDef(L)}}   /* 新視窗出現：先把框框放在主要按鈕上，按 ○/A 就是按它 */
  if(L==='TEA'){if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
-  const dz=.35;gpKey('ArrowLeft',!!B[14]||ax<-dz);gpKey('ArrowRight',!!B[15]||ax>dz);gpKey('ArrowUp',!!B[12]||ay<-dz);gpKey('ArrowDown',!!B[13]||ay>dz);
-  /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8) */
-  const sitPad=padCur('sit'),sitD=/^1[2-5]$/.test(sitPad);gpKey('KeyF',padHeld('act',B));gpKey('Space',padHeld('jump',B));gpKey('KeyG',padHeld('atk',B)||(!sitD&&padHeld('sit',B)));gpKey('KeyP',padHeld('team',B)||padHeld('bag',B));gpKey('KeyH',padHeld('emo',B));
-  if(B[9]&&!P[9]){try{(window.__mzSet?.open||window.MZSET?.open)?.()}catch(e){}}   /* ★ 12-19 原本呼叫 MZSET.open() 沒給 host，什麼都不會開；改開遊戲自己的設定視窗 */
+  const dz=.35,cm=!!B[8];gpKey('ArrowLeft',!cm&&!!B[14]||ax<-dz);gpKey('ArrowRight',!cm&&!!B[15]||ax>dz);gpKey('ArrowUp',!cm&&!!B[12]||ay<-dz);gpKey('ArrowDown',!cm&&!!B[13]||ay>dz);   /* 按住「檢視」時十字鍵是組合鍵(表情、換角)，不走路 */
+  /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8)；★ 12-20 組合鍵(檢視＋十字)也照設定 */
+  const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH'});
+  if(B[9]&&!P[9]){gpUp();GPD.teaSide=1;try{sfx&&sfx('ui')}catch(e){}}   /* ★ 12-20 選單鍵＝進入茶館左側選單(⚙ 設定在第一顆，再按 A 開設定)；原本只能開設定，左側跟朋友連線／登入／改名／隊伍選不到 */
   GPD.prev=B;return}
  for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);
  if(L){gpUp();if(B.some(Boolean)||mag>.3){AIM.on=0}
-  const nx=(B[15]?1:B[14]?-1:0)||(Math.abs(ax)>.6?Math.sign(ax):0),ny=(B[13]?1:B[12]?-1:0)||(Math.abs(ay)>.6?Math.sign(ay):0),now=performance.now();
-  if(nx||ny){if(!GPD.nav||now-GPD.navT>(GPD.nav===1?380:160)){const k=nx?(nx>0?'ArrowRight':'ArrowLeft'):(ny>0?'ArrowDown':'ArrowUp');GPD.sent[k]=0;gpKey(k,true);gpKey(k,false);{const fa=document.activeElement;if(nx&&fa&&fa.type==='range'&&L.contains(fa)){fa.value=Math.max(+fa.min||0,Math.min(+fa.max||100,(+fa.value||0)+nx*(+fa.step||5)));fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}else gpMoveFocus(L,nx,nx?0:ny)}GPD.nav++;GPD.navT=now}}else GPD.nav=0
   const CF=GPD.kind==='xb'?0:1,BK=1-CF;   /* ★ 12-19 老師「搖桿也要適用 XBOX」：Xbox 習慣下面 A＝確定、右邊 B＝返回；PS(○確定✕返回)、Switch(A確定B返回)都是右確定下返回 */
-  if(B[CF]&&!P[CF]){const a=document.activeElement,bs=gpBtns(L);if(a&&a!==document.body&&L.contains(a))a.click();else{const t=L.querySelector('.pri:not([disabled])')||bs[0];t?.click()}}
+  /* ★ 12-20 劇情畫面：A＝下一句(原本只能按到「跳過劇情」)，Y(PS △)或選單鍵＝跳過 */
+  if(L.id==='sty'){const sk=$('sSk'),nx=L.querySelector('.snx');if(document.activeElement&&L.contains(document.activeElement))document.activeElement.blur();
+   if(sk&&sk.dataset.gp!==GPD.kind){sk.dataset.gp=GPD.kind;sk.textContent='⏭ 跳過劇情（'+padName(3)+'）';if(nx)nx.textContent='▼ '+padName(CF)+' 下一句'}
+   if(B[CF]&&!P[CF]){GPD.sent.Space=0;gpKey('Space',true);gpKey('Space',false)}
+   if((B[3]&&!P[3])||(B[9]&&!P[9]))sk?.click();
+   GPD.prev=B;return}
+  if(B.some(Boolean)||Math.abs(ax)>.6||Math.abs(ay)>.6)GPD.un=1;
+  {const a=document.activeElement;if(a&&a!==document.body&&L.contains(a)&&gpVis(a)){GPD.lf=gpKeyOf(a)||GPD.lf;if(!GPD.un&&now-GPD.layT<1500&&now-(GPD.fT||0)>150){GPD.fT=now;const d=gpDef(L);if(d&&d!==a)d.focus({preventScroll:true})}}   /* 視窗剛出現、內容還在長出來時，框框跟著換到主要按鈕(還沒動過搖桿才換) */
+  else if(document.documentElement.classList.contains('gpNav')&&now-(GPD.fT||0)>150){GPD.fT=now;gpFocusDef(L)}}   /* ★ 12-20 視窗換內容後框框不見 ⇒ 自動放回 */
+  const nx=(B[15]?1:B[14]?-1:0)||(Math.abs(ax)>.6?Math.sign(ax):0),ny=(B[13]?1:B[12]?-1:0)||(Math.abs(ay)>.6?Math.sign(ay):0);
+  if(nx||ny){if(!GPD.nav||now-GPD.navT>(GPD.nav===1?380:160)){const k=nx?(nx>0?'ArrowRight':'ArrowLeft'):(ny>0?'ArrowDown':'ArrowUp');if(!L.gpM){GPD.sent[k]=0;gpKey(k,true);gpKey(k,false)}{const fa=document.activeElement;if(nx&&fa&&fa.type==='range'&&L.contains(fa)){fa.value=Math.max(+fa.min||0,Math.min(+fa.max||100,(+fa.value||0)+nx*(+fa.step||5)));fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}
+    else if(nx&&fa&&fa.tagName==='SELECT'&&L.contains(fa)){let j=fa.selectedIndex;do{j+=nx}while(j>=0&&j<fa.options.length&&fa.options[j].disabled);if(j>=0&&j<fa.options.length&&j!==fa.selectedIndex){fa.selectedIndex=j;fa.dispatchEvent(new Event('input',{bubbles:true}));fa.dispatchEvent(new Event('change',{bubbles:true}))}}   /* ★ 12-20 下拉選單：左右換選項 */
+    else gpMoveFocus(L,nx,nx?0:ny)}GPD.nav++;GPD.navT=now}}else GPD.nav=0
+  {const rx=A[2]||0,ry=A[3]||0;if(Math.abs(ry)>.25||Math.abs(rx)>.25){const sc=gpScroller(L);if(sc){sc.scrollTop+=Math.sign(ry)*Math.max(0,Math.abs(ry)-.2)*28;sc.scrollLeft+=Math.sign(rx)*Math.max(0,Math.abs(rx)-.2)*28}}}   /* ★ 12-20 右類比捲動長內容 */
+  if(B[CF]&&!P[CF]){const a=document.activeElement;if(a&&a!==document.body&&L.contains(a)&&gpVis(a)){gpClick(a);if(L===GP_TS)GPD.teaSide=0}else{document.documentElement.classList.add('gpNav');gpFocusDef(L)}}   /* ★ 12-20 沒有框框時按 A 只把框框叫出來，不會盲按第一顆 */
   const QZ=L.id==='kbq'||!!L.querySelector?.('.pz,.opts,#kbq,#pzc,#pzb');   /* ★ 12-19 老師「Xbox 按 B 時不能直接選錯誤或跳過」：題目(知識戰、石碑、連連看…)開著時返回鍵不作用，避免一按就放棄＝答錯 */
-  if((B[BK]&&!P[BK]&&!QZ)||(B[9]&&!P[9])){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
-  if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}
+  if(L===GP_TS){if((B[BK]&&!P[BK])||(B[9]&&!P[9])||(B[16]&&!P[16])){GPD.teaSide=0;const a=document.activeElement;if(a&&L.contains(a))a.blur()}}
+  else{if((B[BK]&&!P[BK]&&!QZ)||(B[9]&&!P[9]))gpBack(L);
+   if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}
   if((B[4]&&!P[4])||(B[5]&&!P[5]))gpTabStep(L,B[5]?1:-1);   /* L1/R1 切換說明分頁 */
  }else{
   {const rx=A[2]||0,ry=A[3]||0,m=Math.hypot(rx,ry),on=m>.6;if(on&&!GPD.rsOn)gpLockDir(rx/m,ry/m);GPD.rsOn=on}   /* 右類比左右＝切換鎖定(知識戰選答案) */
   if(padEdge('atk',B,P)&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
+  if((B[9]&&!P[9])||(B[16]&&!P[16])){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}   /* ★ 12-20 探險中按選單／Home 鍵＝Esc 暫停(原本選單鍵保留給暫停卻沒人處理) */
   padRun(B,P);
   if(B.some(Boolean))AIM.on=0;
   if(mag>.22&&joyId===null){const k=Math.min(1,(mag-.22)/.7)/mag;joy.x=ax*k;joy.y=ay*k;joy.on=1;joy.run=mag>(joy.run?.9:.985);GPD.mv=1}   /* ★ 12-19 老師「推到底才開始奔跑」：走路速度在 0.92 前就到滿，奔跑要推到 0.985 以上(放到 0.9 以下停跑) */else if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
@@ -8857,6 +8925,10 @@ function openPause(){
   choices.push('<button id="pSv"'+(canRest?'':' disabled')+'>💾 先暫時存檔，離開遊戲<small>'+(canRest?'下次可以回到這裡繼續':'現在無法存檔')+'</small></button>')
   choices.push('<button id="pEnd">🏁 結束探索，結算獎勵回茶館<small>幻境消失，無法再回來</small></button>')
  }
+ if(S0&&!S0.dead&&!S0.won)choices.push('<button id="pUs">🆘 脫困<small>卡住了：回到附近的空地</small></button>')   /* ★ 12-20 搖桿修正：左下 🆘、右上 ⚙、資源列「當前祝福」、任務卡搖桿點不到 ⇒ 暫停選單也放一份 */
+ if(S0&&!S0.won&&$('invBl'))choices.push('<button id="pBl">🌟 當前祝福</button>')
+ if(S0&&!S0.won&&$('taskC'))choices.push('<button id="pTk">📋 看任務清單</button>')
+ if(window.MZSET)choices.push('<button id="pSet">⚙ 設定</button>')
  choices.push('<button id="pH">📖 冒險小教室／操作說明</button>')
  if(mp||S0?.tut)choices.push('<button id="pN">'+(mp?'離開這場連線（角色交給電腦）':WH_ON&&window.__mzTea?'離開教學，回到茶館':'離開教學，回到標題')+'</button>')
  showModal('<h2>'+(mp?'選單':'暫停')+'</h2>'+hint+'<div class="ch optr runChoices">'+choices.join('')+'</div>',true)
@@ -8869,6 +8941,10 @@ function openPause(){
  if($('pSv'))$('pSv').onclick=()=>{closeModal();mzSaveExit()}
  if($('pEnd'))$('pEnd').onclick=()=>{closeModal();mzEndConfirm(0)}
  $('pH').onclick=()=>guide(openPause,0)
+ if($('pUs'))$('pUs').onclick=()=>{closeModal();unstuck()}
+ if($('pBl'))$('pBl').onclick=()=>blShow()
+ if($('pTk'))$('pTk').onclick=()=>{closeModal();TASK_OPEN=1;taskRender();clearTimeout(taskRender.t);taskRender.t=setTimeout(()=>{TASK_OPEN=0;taskRender()},10000)}
+ if($('pSet'))$('pSet').onclick=()=>mzSetOpen()
  if($('pN'))$('pN').onclick=()=>{
   if(mp){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}location.reload();return}
   /* ★ T1218al 12-19 阻斷修正：離開教學不再回 title()(未完成教學會被 title 強制導回 tutIntro 小天使)。
@@ -8966,7 +9042,7 @@ function ctlTea(){try{return !!(window.__mzTea&&__mzTea.isOpen&&__mzTea.isOpen()
 function ctlTeaRows(){
  if(GPD.on){const k=GPD.kind||'ps',G=n=>k==='ps'?psG(n):k==='xb'?xbG(n):esc(n),N=i=>G(padName(i,k));
   const PL=id=>{const c=padCur(id);return c?c.split('+').map(i=>G(padName(i,k))).join(' + '):''},sitD=/^1[2-5]$/.test(padCur('sit'));
-  return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（茶館，可在設定「操控」改）',[['走路','左類比／十字鍵'],['互動（櫃台、設施）',PL('act')||'—'],['跳',PL('jump')||'—'],['坐下',[PL('atk'),sitD?'':PL('sit')].filter(Boolean).join('／')||'—'],['換角色（編組）',[PL('team'),PL('bag')].filter(Boolean).join('／')+'／點左邊頭像'],['表情',PL('emo')||'—'],['設定',N(9)]]]}
+  return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（茶館，可在設定「操控」改）',[['走路','左類比／十字鍵'],['互動（櫃台、設施）',PL('act')||'—'],['跳',PL('jump')||'—'],['坐下',[PL('atk'),sitD?'':PL('sit')].filter(Boolean).join('／')||'—'],['換角色（編組）',[PL('team'),PL('bag')].filter(Boolean).join('／')+'／點左邊頭像'],['表情',PL('emo')||'—'],['左側選單、設定',N(9)+'（選單裡 '+N(GPD.kind==='xb'?1:0)+' 返回）']]]}
  if(helpDev()==='tc')return ['📱 茶館操作',[['走路','點地面走過去'],['互動','走近設施點名牌'],['跳','左下「跳」'],['坐下','左下「坐下」'],['換角色（編組）','點左邊角色頭像']]];
  const K=id=>esc(kmLabel(kmCur(id)));
  return ['⌨️ 鍵盤滑鼠（茶館）',[['走路',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['互動（櫃台、設施）',K('act')+'／滑鼠點設施'],['跳',K('jump')],['坐下',K('sit')],['換角色（編組）',K('team')+'／點左邊頭像'],['表情',K('emo')]]]}
@@ -12315,8 +12391,8 @@ function tutRestore(){document.body.classList.remove('angelChoosing');resetGuide
 function tutHome(){try{return parent!==window&&typeof parent.__mzSolo==='function'}catch(e){return false}}   /* ★ T1218al 12-19：公開試玩版教學入口也有回首頁鈕 */
 function tutIntro(){let seen=0;try{seen=localStorage.getItem('mzrg_story')==='1'}catch(e){}
  if(!seen)return story(STORY_IN,()=>{try{localStorage.setItem('mzrg_story','1')}catch(e){}tutStart()},1);
- showModal('<h2>🎓 新手教學關</h2><div class="npc"><img src="../muzha-test/img/angel_pout_m.webp" alt=""><div class="say">先完成新手教學，學會打怪、防禦、解謎、地板機關、知識戰和升級配點，打倒九尾空貓怪，就能拿到<b>幻境種子</b>，解鎖自由探索！</div></div><div class="row">'+(BR?'<button class="mb" id="tX">↩ 回到冒險</button>':tutHome()?'<button class="mb" id="tX">↩ 回到首頁</button>':'')+'<button class="mb" id="tR">再看一次劇情</button><button class="mb pri" id="tGo">▶ 開始新手教學</button></div>',false);
- if($('tX'))$('tX').onclick=()=>{try{mzxClean();if(BR)BR.close();else parent.__mzSolo()}catch(e){}};$('tR').onclick=()=>story(STORY_IN,tutStart,1);$('tGo').onclick=tutStart}
+ showModal('<h2>🎓 新手教學關</h2><div class="npc"><img src="../muzha-test/img/angel_pout_m.webp" alt=""><div class="say">先完成新手教學，學會打怪、防禦、解謎、地板機關、知識戰和升級配點，打倒九尾空貓怪，就能拿到<b>幻境種子</b>，解鎖自由探索！</div></div><div class="row">'+(BR?'<button class="mb" id="tX">↩ 回到冒險</button>':tutHome()?'<button class="mb" id="tX">↩ 回到首頁</button>':WH_ON&&window.__mzTea?'<button class="mb" id="tX">↩ 回到茶館</button>':'')+'<button class="mb" id="tR">再看一次劇情</button><button class="mb pri" id="tGo">▶ 開始新手教學</button></div>',false);
+ if($('tX'))$('tX').onclick=()=>{try{mzxClean();if(BR)BR.close();else if(tutHome())parent.__mzSolo();else{closeModal();returnTea()}}catch(e){}};$('tR').onclick=()=>story(STORY_IN,tutStart,1);$('tGo').onclick=tutStart}
 function chooseMapView(start,back){
  const card=(type,img,title,plus,minus)=>`<button type="button" data-map="${type}" aria-pressed="${!start&&v3On===(type==='3D')}">
  <img src="../muzha-test/view3d/${img}-T1215j.webp" alt="土地公廟與石階的 ${type} 實景">
