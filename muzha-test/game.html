@@ -7555,7 +7555,16 @@ function gpScroller(L){const now=performance.now(),C=GPD.scC;if(C&&C.L===L&&now-
  if(!el&&!L.gpM){let best=0;for(const e of [L,...L.querySelectorAll('*')])if(can(e)){const a=e.clientWidth*e.clientHeight;if(a>best){best=a;el=e}}if(!el)for(let n=L.parentElement;n&&n!==document.body;n=n.parentElement)if(can(n)){el=n;break}}
  GPD.scC={L,t:now,el};return el}
 function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');const bs=gpBtns(L);if(!bs.length)return;const cur=bs.includes(document.activeElement)?document.activeElement:null;if(!cur){gpFocusDef(L);return}
- const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
+ /* ★ 12-20 老師「方向鍵要能直接從右邊跳到左邊，現在要先往下才能去左邊」：原本只比中心點，下面一顆很寬的按鈕中心反而比較近 ⇒ 改照按鈕邊緣判斷：
+    1) 先找整顆都在那個方向、而且跟目前按鈕同一排(左右)或同一欄(上下)有重疊的，挑最近的；2) 同排/欄到底了就繞回另一頭(最遠那顆)；3) 同排/欄只有自己時才找斜方向最近的 */
+ const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,T=6;let best=null,bd=1e9;
+ const ov=q=>dx?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q.right)-Math.max(r.left,q.left);
+ const gap=q=>dx>0?q.left-r.right:dx<0?r.left-q.right:dy>0?q.top-r.bottom:r.top-q.bottom;
+ for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),g=gap(q);if(g<-T)continue;const o=ov(q),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;
+  if(o<=4)continue;const d=Math.max(0,g)+Math.abs(dx?y:x)*.3;if(d<bd){bd=d;best=b}}
+ if(!best&&!L.gpNoWrap){let far=-1;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect();if(ov(q)<=4)continue;const x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,back=-(dx?x*dx:y*dy);if(back>far){far=back;best=b}}}
+ if(!best)for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}
+ if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
 function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hidden)return;let pad=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.mapping==='standard'){pad=g;break}if(!pad)for(const g of navigator.getGamepads())if(g&&g.connected){pad=g;break}}catch(e){}if(!pad){GPD.has=0;return}
  GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer(),now=performance.now();
  let ax=A[0]||0,ay=A[1]||0;const mag=Math.hypot(ax,ay);
