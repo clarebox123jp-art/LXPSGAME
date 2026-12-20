@@ -6659,7 +6659,9 @@ function heroTalTick(dt){talHealTick(dt);S0.talT+=dt;if(S0.talT<R)return;S0.talT
 function dashTo(dx,dy){const n=8;for(let i=0;i<n;i++)tryMove(dx/n,dy/n)}
 function switchTo(i,forced){if(S0.team[i]?.st.bloomCharm){if(!forced)return toast('隊友受魅惑中，請先淨化');delete S0.team[i].st.bloomCharm}if(!forced&&S0.tut?.aimMob)return;const t=S0.team[i];if(!t||!t.alive||i===S0.ai)return;if(S0.mp&&!forced){if(window.__mzMP.sw)window.__mzMP.sw(i);return}   /* ★ 連線 B-2：能不能換、換給誰由連線模組照規則決定(隊長那台裁決) */   /* ★ 連線 B-1 */if(t.port){toast(t.d.n+' 回港休息中');return}if(!forced&&S0.swCd>0){try{btnNo($('team').children[S0.team.indexOf(t)])}catch(e){}return}
  if(ACT!==null)return;const o_=S0.team[S0.ai];S0.chant=null;S0.chg=null;S0.guard=0;psSave(o_);if(!t.ps)psSave(t);const tp={x:t.ps.x,y:t.ps.y,gh:t.ps.gh};psLoad(t);S0.chant=null;S0.chg=null;S0.guard=0;
- if(!forced&&o_.alive){fx({k:'ring',x:tp.x,y:tp.y-30,r:40,c:'#9ef'});S0.x=o_.ps.x;S0.y=o_.ps.y;S0.gh=o_.ps.gh;S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};Object.assign(o_.ps,{x:tp.x,y:tp.y,gh:tp.gh,air:0,z:0,roll:0,chant:null,chg:null,guard:0,lastSafe:{x:tp.x,y:tp.y,gh:tp.gh}})}
+ if(!forced&&o_.alive&&window._mzSwapOld){fx({k:'ring',x:tp.x,y:tp.y-30,r:40,c:'#9ef'});S0.x=o_.ps.x;S0.y=o_.ps.y;S0.gh=o_.ps.gh;S0.lastSafe={x:S0.x,y:S0.y,gh:S0.gh};Object.assign(o_.ps,{x:tp.x,y:tp.y,gh:tp.gh,air:0,z:0,roll:0,chant:null,chg:null,guard:0,lastSafe:{x:tp.x,y:tp.y,gh:tp.gh}})}
+ /* ★ 12-20 老師「切換角色時不換角色位置，鏡頭移到替換的角色為中心(轉移操作角色)」：兩人都留在原地，鏡頭滑過去；隊友改跟著新的操作角色走 */
+ else if(!forced&&o_.alive){S0.trail=[{x:S0.x,y:S0.y,gh:S0.gh}];S0.camSlide=performance.now()}
  S0.air=0;S0.z=0;S0.fly=0;flyFix();if(S0.sweatPend){S0.sweatPend=0;S0.sweat=0}S0.roll=0;S0.ai=i;S0.swCd=SW_CD;cbS('swap',S0.x,1);   /* ★ sfx2 (2026-12-10) 換人的聲音 */S0.iv=Math.max(S0.iv,forced?1:.3);fx({k:'ring',x:S0.x,y:S0.y-30,r:50,c:'#ffd54a'});
  if(S0.relayNext){addSt(t,'relay',1,1);S0.relayNext=0}
  if(blessing.switchBlast)enemiesNear(S0.x,S0.y,140).forEach(e=>dmgEnemy(e,t.d.atk*2*blessing.switchBlast,{skill:1}));
@@ -11092,7 +11094,7 @@ function queuePaper(list){
  }
 }
 
-function draw(){twHud();TXC_MISS=0;if(paused&&!INB())shake=0;const c=camPos();const follow=1-Math.pow(.68,clamp(DTL,0,.05)*60);cam.x+=(c.x-cam.x)*follow;cam.y+=(c.y-cam.y)*follow;if(c.snap||Math.abs(c.x-cam.x)>600||Math.abs(c.y-cam.y)>600){cam.x=c.x;cam.y=c.y}
+function draw(){twHud();TXC_MISS=0;if(paused&&!INB())shake=0;const c=camPos();const csl=S0&&S0.camSlide&&performance.now()-S0.camSlide<600;const follow=1-Math.pow(csl?.86:.68,clamp(DTL,0,.05)*60);cam.x+=(c.x-cam.x)*follow;cam.y+=(c.y-cam.y)*follow;if(!csl&&(c.snap||Math.abs(c.x-cam.x)>600||Math.abs(c.y-cam.y)>600)){cam.x=c.x;cam.y=c.y}   /* ★ 12-20 換角色：鏡頭 0.6 秒內平滑滑到新角色 */
  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
  const bounds3=draw3(sx,sy);if(!bounds3){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);   /* ★ v5.754.0 老師 12-12「迷宮外面不要貼滿拼湊感的東西，改成外圍全黑，羽化柔邊」 */
  }const k=DPR*SC;if(!bounds3)ctx.setTransform(k,0,0,k,(-cam.x+sx)*k,(-cam.y+sy)*k);
