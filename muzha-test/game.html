@@ -10416,7 +10416,7 @@ function brkSnd(mt,x,z){if(!sndOn)return;const now=performance.now();if(now-BRK_
    6. 怪物 AI 依「怪比玩家高幾級」變強(MAIK 表，高 0～5 級六階；12-15 老師改，原本是看迷宮星級)：會吃地上的補品、翻滾迴避、防禦格擋、優先打正在詠唱的人、把寶箱搬到同一間房別的空地藏起來。
       新手教學關、BOSS、寶箱怪不套用。緊急關閉 window._mzAiOff=1 */
 const GEN_MAX=5,GEN_STAT=.10,GEN_COIN=.2,GEN_KC=.2,KC_GEN_CAP=600;
-function genApply(e,gen){gen=Math.max(0,Math.min(GEN_MAX,gen|0));e.gen=gen;if(!gen)return;const m=(1+GEN_STAT*gen)/(1+MZLV.grow*gen)*lvMul((e.lv||1)+gen)/lvMul(e.lv||1);e.lv=Math.min((e.lv||1)+gen,Math.max(e.lv||1,S0?roomLevel(MZLV.mobMax):1+MZLV.mobMax));   /* ★ 12-13 重生升級後顯示等級最高 基礎+9(不可以追上王)；血量攻擊加成照舊 */e.mh=Math.round(e.mh*m);e.hp=e.mh;e.atk*=m;e.sp*=m}
+function genApply(e,gen){gen=Math.max(0,Math.min(GEN_MAX,gen|0));e.gen=gen;if(!gen)return;e.lv0=e.lv||1;const m=(1+GEN_STAT*gen)/(1+MZLV.grow*gen)*lvMul((e.lv||1)+gen)/lvMul(e.lv||1);e.lv=Math.min((e.lv||1)+gen,Math.max(e.lv||1,S0?roomLevel(MZLV.mobMax):1+MZLV.mobMax));   /* ★ 12-13 重生升級後顯示等級最高 基礎+9(不可以追上王)；血量攻擊加成照舊 */if(MZTEST&&e.b0&&!e.boss){const L0=e.lv0||1,L1=e.lv,at=L=>{const t={mh:e.b0.mh,hp:e.b0.mh,atk:e.b0.atk,sp:e.b0.sp,d:e.d,ty:e.ty,boss:e.boss};mobPts(t,L);mobGrow(t,L);return t},a=at(L0),b=at(L1);e.mh=Math.round(e.mh*b.mh/a.mh);e.hp=e.mh;e.atk*=b.atk/a.atk;e.sp*=b.sp/a.sp;e.ab=b.ab;e.vitT=null;return}   /* ★ 12-20 總部發現「重生升級」的怪沒吃到新的每級成長：試玩版改成同等級＝同能力(素質點＋每級血 +8%／攻 +4%，照升級前後等級的比例補，詞綴加成保留) */e.mh=Math.round(e.mh*m);e.hp=e.mh;e.atk*=m;e.sp*=m}
 function genKc(e){const g=e.gen|0;if(!g)return 0;const F=S0.F,v=Math.min(Math.round(KC_MOB*GEN_KC*g),KC_GEN_CAP-(F.kcG|0));if(v<=0)return 0;F.kcG=(F.kcG|0)+v;F.kc+=v;return v}
 /* ★ 12-15 老師：小怪 AI 同時看難度與等級差。簡單 0～2 階、普通 1～4 階、困難 2～5 階。
    玩家等級＝隊伍四人的平均幻境等級(四捨五入)。表格六格依序是 高 0／1／2／3／4／5 級。
