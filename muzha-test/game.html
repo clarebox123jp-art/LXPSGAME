@@ -2716,6 +2716,8 @@ function aidIntercept(h,a){
 }
 function folSkill(h,tg,d){if(kbFollower())tg=null; /* 保留自動治療，避免範圍技和爆發波及其他選項。 */if(!AUTO||!OP_FOL||tutSolo()||S0.chant||S0.atkT>0||time<(h.skN||0)||h.st.rest)return;h.skN=time+.6;
  const low=S0.team.some(t=>t.alive&&t.hp<t.mh*.6);
+ /* ★ 12-20 老師「治療職業的技能和爆發，只在任意隊友 HP 50% 以下才使用」：治療職業(有補血技能或標成治療)的電腦隊友，全隊都在 50% 以上就不放技能也不放爆發(只普攻) */
+ if(healMute(h))return;
  for(const n of ['s1','s2']){const s=h.d[n];if(!s||s.p||S0.en<skCost(h,s)||skLeft(h,n)>0)continue;const ty=(SKIC[s.n]||[])[1]||'atk';let go=false;if(AUTO>=2&&ty!=='heal'&&buSave(h,skCost(h,s)))continue;   /* ★ 12-14 爆發要滿能量：會自動放爆發的電腦隊友，爆發快好時先存能量(補血招照放) */
   if(ty==='heal')go=low;else if(ty==='pas')go=false;else if(!S0.bt)go=false;else if(ty==='atk'||ty==='ctrl')go=!!tg&&d<(h.d.melee?170:reachOf(h));else go=!!tg;
   if(go){try{useSkill(n)}catch(err){console.error(err)}return}}
@@ -3647,6 +3649,7 @@ function tryFly(h){if(!FLOATK.has(h.k)||S0.fly>0||S0.roll>0||ctrlLocked(h))retur
  S0.fly=5;S0.flyOk={x:S0.x,y:S0.y};h.flyCd=20;S0.air=Math.max(S0.air,.3);S0.airMax=.56;fx({k:'ring',x:S0.x,y:S0.y-40,r:50,c:h.k==='tsuk'?'#d9d2ff':'#fff2a8'});addTxt(S0.x,S0.y-120,h.k==='tsuk'?'召喚月球，飛起來！':'展開翅膀，飛起來！','#d9f',1);advSfx('sfx-powerup',.5)}
 /* ★ 12-08 老師定案遠程最遠射程(1 格＝48 點)：弓箭 14 格；槍砲、法師系、元素魔法 10 格；丟擲 6 格；其他遠程沿用(遠 380、中程 240) */
 const RNGT={archer:14,zcg:10,ugod:10,odin:6,fmage:10,tmage:10,dmage:10,mazu:10,ama:10,onmyo:10,tamamo:10,tengu:10,tsuk:10};
+function healMute(h){return (isHealer(h.d)||!!HROLE[h.k]?.includes('heal'))&&!S0.team.some(t=>t.alive&&t.hp<=t.mh*.5)}
 function isHealer(d){if(d._heal!==undefined)return d._heal;return d._heal=['s1','s2'].some(n=>d[n]&&(SKIC[d[n].n]||[])[1]==='heal')}
 /* ★ T1218ad 老師 12-18 重新定義普攻：近戰＝攻擊 100%；法術型中遠程＝特技 50%；弓箭槍砲等物理中遠程＝攻擊 70%＋速度 30%(保底 9 照舊；補師特技 90% 保底取消) */
 const NA_PHYS=new Set(['archer','gunner','zcg','sagit','watan','ugod','nail','sheriff','mech','bomber','bball','protag','odin','mayaw','hotgirl','clown','bunai']);   /* 依技能名稱與普攻特效判斷：弓箭／槍砲／投擲／兵器 */
@@ -8020,6 +8023,7 @@ function autoFolVec(dt){const a=S0.autoF,t=S0.team[a.i];if(!t||!t.alive||!t.ps||
  if(a.fight&&S0.bt){const e=folTarget();if(e&&e.hp>0){const d=dist(S0.x,S0.y,e.x,e.y),R=h.d.melee?60:Math.min(230,reachOf(h)*.75);autoFight(h,e,d);if(d>R&&dist(t.ps.x,t.ps.y,e.x,e.y)<520){tx=e.x;ty=e.y;stop=R}}}
  const dx=tx-S0.x,dy=ty-S0.y,d=Math.hypot(dx,dy);if(d<=stop)return {x:0,y:0,run:false};return {x:dx/d,y:dy/d,run:d>220}}
 function autoFight(h,e,d){const a=S0.autoF;if(time<(a.n||0)||S0.chant||S0.chg||S0.roll>0||ctrlLocked(h)||h.st.rest)return;a.n=time+.35;if(!lockE())LOCK=e;S0.face=e.x<S0.x?-1:1;
+ if(healMute(h)){if(d<(h.d.melee?90:reachOf(h))){try{doAttack()}catch(err){console.error(err)}}return}   /* ★ 12-20 自動跟隨代理同規則 */
  if(buOk(h)&&d<420){try{useBurst()}catch(err){console.error(err)}return}
  const low=S0.team.some(t=>t.alive&&t.hp<t.mh*.6);
  for(const n of ['s1','s2']){const s=h.d[n];if(!s||s.p||S0.en<skCost(h,s)||skLeft(h,n)>0)continue;const ty=(SKIC[s.n]||[])[1]||'atk';if(ty==='pas'||ty==='heal'&&!low)continue;if((ty==='atk'||ty==='ctrl')&&d>(h.d.melee?170:reachOf(h)))continue;try{useSkill(n)}catch(err){console.error(err)}return}
