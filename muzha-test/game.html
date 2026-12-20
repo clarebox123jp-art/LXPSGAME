@@ -3525,16 +3525,16 @@ function dmgEnemy(e,amt,o){o=o||{};if(S0&&S0.mp)e.hitS=partySeat();if(!o.normal&
  if(e.heavyTarget&&heavyLesson()){
   if(!o.heavy||hero().k!=='sword')return 0
  }
- if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);if(kbHit(e,o))return 0;const wrongCard=e.kbC===0&&S0.bt?.kb&&!S0.bt.kb.done;if(!wrongCard&&aiDef(e,o))return 0;const weapon=o.normal&&!o.dot&&!o.fixed&&hero().eqB?.gemAtk;if(weapon){const w=gemWeapon(weapon,e);o={...o,el:w.el||o.el};amt*=1+w.lv*.1}if(!o.dot&&!o.fixed&&!o.pet&&!o.chain){const ae=elNorm(o.el||heroElR(hero())),adv=elAdvOf(ae,e);if(adv){amt*=adv>0?1.3:.75;o={...o,elAdv:adv,advEl:ae,advT:elNorm(gemAffinity(e))}}}const airWeak=skyUp(e)&&skyWeak(hero(),o,null);if(airWeak)amt*=1.5;
+ if(!o.dot&&!o.fixed){mzOut(e,o);b3Out(e,o);b5Out(e,o)}if(S0.bt&&!S0.bt.ens.includes(e))return 0;if(!S0.bt&&!o.dot)startBattle(e,1);if(!S0.bt)return 0;   /* 圈外的怪打不到;先打到怪也會進入戰鬥 */if(e.mimV)return mimHit(e,o);if(kbHit(e,o))return 0;const wrongCard=e.kbC===0&&S0.bt?.kb&&!S0.bt.kb.done;if(!wrongCard&&aiDef(e,o))return 0;const weapon=o.normal&&!o.dot&&!o.fixed&&hero().eqB?.gemAtk;if(weapon){const w=gemWeapon(weapon,e);o={...o,el:w.el||o.el};amt*=1+w.lv*.1}if(!o.dot&&!o.fixed&&!o.pet&&!o.chain){const ae=elNorm(o.el||heroElR(hero())),adv=elAdvOf(ae,e);if(adv){amt*=adv>0?1.3:Math.min(1,.75+(hero().wsp&&hero().wsp.k==='book'?hero().wsp.v/100:0));o={...o,elAdv:adv,advEl:ae,advT:elNorm(gemAffinity(e))}}}const airWeak=skyUp(e)&&skyWeak(hero(),o,null);if(airWeak)amt*=1.5;
  if(o.fixed){const a=buCapA(e,Math.round(amt*(wrongCard?.5:1)),o);mzMerit(0,Math.min(e.hp,a),S0.team[o.meritSource]);contribute(0,Math.min(e.hp,a));e.hp-=a;if(a>0){if(o.shotEl)shotImpact(e,o.shotEl,o.heavy);castTarget(e,false);kbConfirm(e);if(airWeak)skyHit(e,false)}e.hurt=.18;e.awake=1;fx({k:'spark',x:e.x,y:e.y-e.d.h*.5,c:'#fff',life:.22});addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,'固定 '+a,'#fff',2);if(e.hp<=0)killEnemy(e);return a}
  if(!o.dot&&!o.any){const hc=hero().d.cls;if(!skyReach(hc,e)){if(!e.hgT||time>e.hgT){e.hgT=time+1;addTxt(e.x,e.y-e.d.h-(e.gh||0)*12,'高低差打不到','#ccc')}return 0}amt*=highBonus(S0.gh,skyUp(e)?S0.gh:(e.gh||0));o.back=isBack(S0.x,S0.y,e.x,e.y,[e.face||1,0]);if(o.back)amt*=BACK_MUL;o.blk=blkRoll(e,0,o.back,o);if(e.d.shieldF&&!o.back&&!e.down&&e.state!=='rec'&&!CTRL.some(k=>e.st[k])){o.mul=(o.mul||1)*(o.skill||o.fin?.7:.4);if(!e.shT||time>e.shT){e.shT=time+.8;addTxt(e.x,e.y-e.d.h-30,'蟹殼擋住！繞到背後打','#9fd0ff')}}}
  if(e.st.invinc&&!o.dot&&!o.ignore){addTxt(e.x,e.y-e.d.h,'無敵','#ccc');return 0}
  if(!o.dot&&!o.fixed&&!o.ignore&&e.ab?.agi&&Math.random()<Math.min(.2,.002*e.ab.agi)){addTxt(e.x,e.y-e.d.h-6,'閃避','#9ef');return 0}   /* ★ T1218ab 魔物敏捷＝閃避(跟英雄一樣每點 0.2%，最多 20%) */
  let a=amt*(o.dot?1:CH_MUL);if(!o.dot){a*=blessing.atkMul*(o.mul||1);const h=hero();a*=abDmg(h,o);if(!o.pet)a*=1+(playerStar("hit")+playerStar("all")+(e.boss?playerStar("boss"):0)+(e.hp>=e.mh*.999?playerStar("fresh"):0)+(time<(S0.wiseT||0)?playerStar("wise"):0)+(o.normal?playerStar("normal"):o.skill?playerStar("skill"):0))/100;if(h.st.relay)a*=1.5;if(h.st.flash){a*=2;delete h.st.flash}if(h.st.atkup)a*=1+(h.st.atkup.v||.3);if(h.st.awaken)a*=2;if(h.k==='twin'&&twinDark(h))a*=1.3;if(h.k==='mjj')a*=1+(h.mjStack||0);if(o.skill&&S0.buT>time&&S0.buK===h.k&&sklOn())a*=1+(bulLv(gemSource(h,'bu'))-1)*BUL_PCT/100;const eb=h.eqB||null,skb=o.skill?sklB(h):0;if(eb||skb)a*=1+(((eb&&eb.allDmg)||0)+(o.normal?(eb&&eb.naDmg)||0:0)+(o.skill?((eb&&eb.skDmg)||0)+skb:0))/100;
-  let cc=.1+(o.pet?0:playerStar('crit')/100)+AT.crit*atV(h,'str')+blessing.crit+(eb&&eb.crit?eb.crit/100:0)+(h.k==='zcg'?(h.tide||0)*.1:0)+(o.critAdd||0);let cm=1.5+(o.pet?0:playerStar("power")/100);if(o.normal&&S0.team.some(t=>t.k==='bball'&&t.alive)){cc+=.5;cm=1.5}
+  let cc=.1+(o.pet?0:playerStar('crit')/100)+AT.crit*atV(h,'str')+blessing.crit+(eb&&eb.crit?eb.crit/100:0)+(h.k==='zcg'?(h.tide||0)*.1:0)+(o.critAdd||0);let cm=1.5+(o.pet?0:playerStar("power")/100);if(!o.pet&&h.wsp&&h.wsp.k==='sword')cm+=h.wsp.v/100;   /* ★ 12-20 武器特效：劍＝暴擊傷害提高 */if(o.normal&&S0.team.some(t=>t.k==='bball'&&t.alive)){cc+=.5;cm=1.5}
   if(h.k==='mjj'&&!o.pet){o.crit=true;cm+=.1}if(o.crit===undefined)o.crit=Math.random()<cc-critRes(eVit(e));   /* ★ T1218ab 魔物體魄＝暴擊抵抗 */if(o.crit)a*=cm;a*=.9+Math.random()*.2}
  if(e.twWeak>time&&!o.dot)a*=1.35;if(e.down)a*=1.5;if(e.coreT&&time<e.coreT)a*=2;if(e.st.vuln&&!o.dot)a*=1+(e.st.vuln.v||.25);if(!o.dot&&e.st.wet&&(o.el||elH(hero()))==='thunder'){a*=1.3;o.wz=1}   /* ★ 元素連鎖：濕身被雷打 ×1.3 */if(e.st.sleep&&e.boss)a*=1.5;if(e.boss&&e.tired)a*=1+.2*e.tired;if(e.boss&&e.fitD)a*=e.fitD;if(o.blk&&!e.down){a*=.5;addTxt(e.x,e.y-e.d.h-26,'格擋','#9fd0ff');advSfx('sfx-guard',.6)}if(o.pierced)addTxt(e.x,e.y-e.d.h-26,'貫穿格擋','#ffb020');if(o.back)addTxt(e.x,e.y-e.d.h-44,'背擊！','#ff9a3c');
- if(!o.dot)a*=1-eDr(e);   /* ★ T1218ab 魔物防禦：體魄每點減傷 0.5% */
+ if(!o.dot)a*=1-eDr(e)*(1-(hero().wsp&&hero().wsp.k==='book'?hero().wsp.v/100:0));   /* ★ 12-20 武器特效：書＝無視屬性抗性與魔物防禦 */   /* ★ T1218ab 魔物防禦：體魄每點減傷 0.5% */
  if(e.st.shield&&!o.dot&&!o.ignore){const ab=Math.min(e.st.shield.v,a);e.st.shield.v-=ab;a-=ab;if(e.st.shield.v<=0)delete e.st.shield}
  const airLanded=airWeak&&a>0;a=Math.max(1,Math.round(a*(wrongCard?.5:1)));a=buCapA(e,a,o);if(e.twTrial&&e.state==='wind'&&!o.dot&&a>0)e.twHits++;mzMerit(0,Math.min(e.hp,a),S0.team[o.meritSource]);contribute(0,Math.min(e.hp,a));e.hp-=a;if(a>0){castTarget(e,false);if(airLanded)skyHit(e,false);if(weapon&&e.hp>0)gemProc(weapon,e);if(!o.dot&&!o.pet)kbConfirm(e)}e.hurt=.18;
  if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);hitSnd(e,o);
@@ -10533,7 +10533,7 @@ function update(dt){if(waitRoll())return;if(S0.angP){S0.angP=0;angelDo();return}
  hitSrc=null;
  /* 能量自然回復（老師 12-07）：每 5 秒 +1，上限 10 */
  S0.team.forEach(t=>{if((t.cd.bu||0)>0)t.cd.bu=Math.max(0,t.cd.bu-dt)});   /* 爆發冷卻：上場、後排、倒下都照樣倒數；暫停時不走 */
- S0.team.forEach(t=>{if(!t.alive)return;if(!S0.sit&&t.en<10){t.enClk=(t.enClk||0)+dt;if(t.enClk>=EN_TICK){t.enClk-=EN_TICK;t.enT+=EN_TICK*(1+AT.en*atV(t,'wis'));while(t.enT>=EN_REGEN&&t.en<10){t.enT-=EN_REGEN;t.en=Math.min(10,t.en+1)}}}else if(t.en>=10){t.enT=0;t.enClk=0}   /* ★ T1218ab 老師 12-18「自然回血和回能量固定每5秒」：每 5 秒結算一次(智慧讓每次累積比較多)，總量不變 */{const v=atV(t,'vit');if(v){t.rgT=(t.rgT||0)+dt;if(t.rgT>=AT.regenT){t.rgT-=AT.regenT;if(t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+Math.max(1,Math.round(t.mh*AT.regen*v)))}}}});   /* 每位角色各自回能量；★ 體魄自然回血 */
+ S0.team.forEach(t=>{if(!t.alive)return;if(!S0.sit&&t.en<10){t.enClk=(t.enClk||0)+dt;if(t.enClk>=EN_TICK){t.enClk-=EN_TICK;t.enT+=EN_TICK*(1+AT.en*atV(t,'wis')+(t.wsp&&t.wsp.k==='ball'?t.wsp.v/100:0));while(t.enT>=EN_REGEN&&t.en<10){t.enT-=EN_REGEN;t.en=Math.min(10,t.en+1)}}}else if(t.en>=10){t.enT=0;t.enClk=0}   /* ★ T1218ab 老師 12-18「自然回血和回能量固定每5秒」：每 5 秒結算一次(智慧讓每次累積比較多)，總量不變 */{const v=atV(t,'vit');if(v){t.rgT=(t.rgT||0)+dt;if(t.rgT>=AT.regenT){t.rgT-=AT.regenT;if(t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+Math.max(1,Math.round(t.mh*AT.regen*v)))}}}});   /* 每位角色各自回能量；★ 體魄自然回血 */
  S0.ens.forEach(e=>{if(S0.mp===2)return;if(e.hp>0&&(e.awake||(S0.mp?mpNearI(e,900)>=0:dist(e.x,e.y,S0.x,S0.y)<900))){if(S0.bt&&S0.bt.ens&&!S0.bt.ens.includes(e))return;curE=e;{const ti=S0.bt?eTarget(e):(S0.mp?Math.max(0,mpNearI(e,1e9)):S0.ai);if(ti===S0.ai)eAI(e,dt);else withActor(ti,()=>eAI(e,dt))}curE=null;const B=S0.bt;if(B)btKeepE(B,e);}});
  btTick(dt,ix,iy);
  S0.ens=S0.ens.filter(e=>e.hp>0||e===S0.boss);
@@ -14334,28 +14334,87 @@ const lead=()=>{const h=H();return h&&!folCtx()?h:null};
 window.MZ_SGU={TL,pos,team,alive,inTeam,foes,eH,say,ring,stun,sleep,slow,enAdd,heal,kb,ok};
 
 /* ---------- 掛勾 ---------- */
-{const _h=heavyAtk;heavyAtk=function(){const h=H(),a0=S0&&S0.atkT;const r=_h.apply(this,arguments);try{if(h&&ok()&&!folCtx()&&S0.atkT!==a0&&SG[h.k]&&SG[h.k].heavy)SG[h.k].heavy(h)}catch(e){console.warn('[SG heavy]',e)}return r}}
-{const _r=doRoll;doRoll=function(){const h=H(),e0=S0&&S0.rollEnd;const r=_r.apply(this,arguments);try{if(h&&ok()&&S0.rollEnd!==e0&&SG[h.k]&&SG[h.k].roll)SG[h.k].roll(h)}catch(e){console.warn('[SG roll]',e)}return r}}
-{const _a=doAttack;doAttack=function(){const h=H();try{if(h&&ok()&&!folCtx()&&SG[h.k]&&SG[h.k].atk&&SG[h.k].atk(h))return}catch(e){console.warn('[SG atk]',e)}return _a.apply(this,arguments)}}
-{const _f=tryFly;tryFly=function(h){const f0=S0&&S0.fly;const r=_f.apply(this,arguments);try{if(h&&S0.fly>0&&!(f0>0)&&SG[h.k]&&SG[h.k].fly)SG[h.k].fly(h)}catch(e){}return r}}
-{const _u=useBurst;useBurst=function(){const h=H(),c0=h&&h.cd&&h.cd.bu;const r=_u.apply(this,arguments);try{if(h&&ok()&&h.cd&&h.cd.bu!==c0&&(h.cd.bu||0)>0&&SG[h.k]&&SG[h.k].burst)SG[h.k].burst(h)}catch(e){console.warn('[SG burst]',e)}return r}}
+/* ★ 12-20 掛勾改成「每位隊員有幾組」：專屬玩法 SG[英雄]、命星 MZ_CSTH[英雄](有點亮才生效，自己判斷)、武器特效 WPH[種類](值在 t.wsp.v) */
+const CSTH=window.MZ_CSTH=window.MZ_CSTH||{};let WPH={};
+const HKS=t=>{const a=[];if(!t)return a;const g=SG[t.k];if(g)a.push([g,t]);const c=CSTH[t.k];if(c)a.push([c,t]);if(t.wsp&&WPH[t.wsp.k])a.push([WPH[t.wsp.k],t]);return a};
+const each=(name,fn)=>{for(const t of alive())for(const [g] of HKS(t))if(g[name])try{fn(g,t)}catch(e){console.warn('[SG '+name+']',e)}};
+const own=(t,name,...a)=>{for(const [g] of HKS(t))if(g[name])try{g[name](t,...a)}catch(e){console.warn('[SG '+name+']',e)}};
+const mulOf=(name,...a)=>{let m=1;for(const t of alive())for(const [g] of HKS(t))if(g[name]){try{m*=g[name](t,...a)??1}catch(_){}}return m};
+{const _h=heavyAtk;heavyAtk=function(){const h=H(),a0=S0&&S0.atkT;const r=_h.apply(this,arguments);try{if(h&&ok()&&!folCtx()&&S0.atkT!==a0)own(h,'heavy')}catch(e){console.warn('[SG heavy]',e)}return r}}
+{const _r=doRoll;doRoll=function(){const h=H(),e0=S0&&S0.rollEnd;const r=_r.apply(this,arguments);try{if(h&&ok()&&S0.rollEnd!==e0)own(h,'roll')}catch(e){console.warn('[SG roll]',e)}return r}}
+{const _a=doAttack;doAttack=function(){const h=H();try{if(h&&ok()&&!folCtx())for(const [g] of HKS(h))if(g.atk&&g.atk(h))return}catch(e){console.warn('[SG atk]',e)}return _a.apply(this,arguments)}}
+{const _f=tryFly;tryFly=function(h){const f0=S0&&S0.fly;const r=_f.apply(this,arguments);try{if(h&&S0.fly>0&&!(f0>0))own(h,'fly')}catch(e){}return r}}
+{const _u=useBurst;useBurst=function(){const h=H(),c0=h&&h.cd&&h.cd.bu;const r=_u.apply(this,arguments);try{if(h&&ok()&&h.cd&&h.cd.bu!==c0&&(h.cd.bu||0)>0){S0.sgCast={h,n:'bu',t:time+2.5};own(h,'burst')}}catch(e){console.warn('[SG burst]',e)}return r}}
+{const _s=useSkill;useSkill=function(n){const h=H(),l0=h?skLeft(h,n):1;const r=_s.apply(this,arguments);try{if(h&&ok()&&(n==='s1'||n==='s2')&&l0<=0&&skLeft(h,n)>0){S0.sgCast={h,n,t:time+2};own(h,'skill',n)}}catch(e){console.warn('[SG skill]',e)}return r}}
+{const _c=cdOf;cdOf=function(h,base){let b=base;try{if(h&&h.wsp&&h.wsp.k==='brush')b*=1-h.wsp.v/100;for(const [g] of HKS(h))if(g.cd)b*=g.cd(h,base)??1}catch(_){}return _c.call(this,h,b)}}
+{const _rc=recOf;recOf=function(h,base){let b=base;try{if(h&&h.wsp&&h.wsp.k==='gun')b*=1-h.wsp.v/100}catch(_){}return _rc.call(this,h,b)}}
+{const _ro=reachOf;reachOf=function(h){let r=_ro.apply(this,arguments);try{if(h&&h.wsp&&h.wsp.k==='bow')r+=h.wsp.v*T}catch(_){}return r}}
+{const _he=healE;healE=function(t,v,isP,source,scaled){try{{const sc=source||H();if(v>0&&ok()&&sc&&sc.k){let m=1;for(const [g] of HKS(sc))if(g.healOut)m*=g.healOut(sc,t,v)??1;if(t)for(const [g] of HKS(t))if(g.healIn)m*=g.healIn(t,v,sc)??1;v*=m}}}catch(_){}return _he.call(this,t,v,isP,source,scaled)}}
 {const _hh=hurtHero;hurtHero=function(h,amt,o){o=o||{};if(!h||!ok())return _hh.apply(this,arguments);
   const src=o.src||(typeof hitSrc!=='undefined'?hitSrc:null);
   if(amt>0&&!o.self){if(S0.sgInv>time){return}
    if(src&&src.sgBlind>time&&!o.dot&&Math.random()<(src.sgBlindP||.5)){const p=pos(h);if(p)say(p.x,p.y-100,'沒打中！','#cfd8ff');return}
-   let m=1;for(const t of alive()){const g=SG[t.k];if(g&&g.dr){try{m*=g.dr(t,h,amt,o,src)??1}catch(_){}}}amt*=m}
+   amt*=mulOf('dr',h,amt,o,src)}
   const hp0=h.hp,r=_hh.call(this,h,amt,Object.assign(o,{src:src||o.src}));
-  try{const g=SG[h.k];if(g&&g.hurt&&h.hp<hp0+1e-9)g.hurt(h,hp0-h.hp,amt,src,o);for(const t of alive()){const q=SG[t.k];if(q&&q.anyHurt&&t!==h)q.anyHurt(t,h,hp0,amt,src,o)}}catch(e){console.warn('[SG hurt]',e)}return r}}
+  try{if(h.hp<hp0+1e-9)own(h,'hurt',hp0-h.hp,amt,src,o);for(const t of alive())if(t!==h)for(const [g] of HKS(t))if(g.anyHurt)g.anyHurt(t,h,hp0,amt,src,o)}catch(e){console.warn('[SG hurt]',e)}return r}}
 {const _d=dmgEnemy;dmgEnemy=function(e,amt,o){if(e&&ok()&&amt>0&&!(o&&o.sgRaw)){let m=1;if(e.sgMark>time)m*=e.boss?1.15:1.25;if(S0.sgDmg&&S0.sgDmg.t>time)m*=S0.sgDmg.v;if(S0.sgDmg2&&S0.sgDmg2.t>time)m*=S0.sgDmg2.v;
-  for(const t of alive()){const g=SG[t.k];if(g&&g.dmg){try{m*=g.dmg(t,e,amt,o||{})??1}catch(_){}}}amt*=m}return _d.call(this,e,amt,o)}}
-{const _k=killEnemy;killEnemy=function(e){const was=e&&e._killed;const r=_k.apply(this,arguments);try{if(e&&!was&&e._killed&&ok())for(const t of alive()){const g=SG[t.k];if(g&&g.kill)g.kill(t,e)}}catch(er){console.warn('[SG kill]',er)}return r}}
-{const _t=sigTick;sigTick=function(dt){const r=_t.apply(this,arguments);try{if(ok()){const bt=S0.bt||null;if(bt&&!bt._sg){bt._sg=1;for(const t of alive()){const g=SG[t.k];if(g&&g.fight)g.fight(t,bt)}}
-  for(const t of team()){const g=SG[t.k];if(g&&g.tick)g.tick(t,dt,t===H())}
+  m*=mulOf('dmg',e,amt,o||{});amt*=m}return _d.call(this,e,amt,o)}}
+{const _k=killEnemy;killEnemy=function(e){const was=e&&e._killed;const r=_k.apply(this,arguments);try{if(e&&!was&&e._killed&&ok())each('kill',(g,t)=>g.kill(t,e))}catch(er){console.warn('[SG kill]',er)}return r}}
+{const _t=sigTick;sigTick=function(dt){const r=_t.apply(this,arguments);try{if(ok()){const bt=S0.bt||null;if(bt&&!bt._sg){bt._sg=1;each('fight',(g,t)=>g.fight(t,bt))}
+  for(const t of team())for(const [g] of HKS(t))if(g.tick)try{g.tick(t,dt,t===H())}catch(e){console.warn('[SG tick]',e)}
   if(S0.sgZones&&S0.sgZones.length){S0.sgZones=S0.sgZones.filter(z=>time<z.end);for(const z of S0.sgZones)if(z.tick)z.tick(z,dt)}}}catch(e){console.warn('[SG tick]',e)}return r}}
-{const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);for(const t of alive()){const g=SG[t.k];if(g&&g.draw)g.draw(t)}}}catch(e){}return r}}
+{const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);each('draw',(g,t)=>g.draw(t))}}catch(e){}return r}}
 const zone=o=>{(S0.sgZones||(S0.sgZones=[])).push(o);return o};
 window.MZ_SGU.zone=zone;
 const c2=(s,a)=>{const c=ctx;c.save();c.globalAlpha=a;return c};
+/* ---------- ★ 12-20 老師「依武器種類、風格，稀有以上的每把武器附加一個特殊效果，全部不重複，稀有度越高效果值越高」 ----------
+   19 種武器各一種專屬特效(種類之間不重複)；數值依稀有度：稀有(第 1～3 把)／史詩(4～6)／傳說(7～9)／神話(第 10 把)。裝備強化 +1～+5 也會一起放大(跟其他詞條一樣每級 +20%)。
+   主手拿武器才生效；t.wsp={k:種類, v:數值}，在換裝備時(eqRecalc)算好。 */
+const WSP={
+ staff:['法術威力','技能傷害 +{v}%',[5,8,11,15]],
+ bow:['鷹眼遠射','普攻射程 +{v} 格',[1,1.5,2,3]],
+ hammer:['重鎚震擊','造成傷害時 {v}% 機率暈眩目標 1 秒',[5,7,9,12]],
+ book:['識破屬性','無視目標屬性抗性 {v}%（被剋屬性時少扣傷害、魔物防禦少算）',[5,8,11,15]],
+ ball:['元氣傳球','能量回復速度 +{v}%',[5,8,11,15]],
+ blade:['利刃割裂','命中時 {v}% 機率讓目標出血',[6,9,12,16]],
+ sword:['劍氣破綻','暴擊傷害 +{v}%',[10,15,20,30]],
+ axe:['開山破甲','對 BOSS 傷害 +{v}%',[5,8,11,15]],
+ spear:['長槍貫穿','普攻 {v}% 機率貫穿，後方 1 名敵人受 50% 傷害',[15,20,25,35]],
+ gun:['快速上膛','攻擊後的硬直縮短 {v}%（出手更快）',[5,8,11,15]],
+ cannon:['砲彈爆裂','普攻 {v}% 機率爆炸，周圍 1.5 格敵人受 60% 傷害',[8,11,14,20]],
+ whip:['纏繞鞭擊','命中時 {v}% 機率讓目標緩速 2 秒',[10,14,18,25]],
+ scythe:['靈魂收割','造成傷害的 {v}% 轉成自己的血量',[3,5,7,10]],
+ boomer:['迴旋再擊','普攻 {v}% 機率迴旋回來再打一次（40% 傷害）',[10,14,18,25]],
+ sling:['遠距狙擊','對 4 格外的敵人傷害 +{v}%',[6,9,12,18]],
+ fist:['連打氣勢','連續打同一個敵人，每下傷害 +{v}%（最多 5 層）',[2,3,4,5]],
+ dart:['淬毒飛鏢','命中時 {v}% 機率讓目標中毒',[8,11,14,20]],
+ brush:['靈感揮灑','技能冷卻 -{v}%',[4,6,8,12]],
+ rod:['棍法反擊','被攻擊時 {v}% 機率反擊攻擊者（80% 普攻傷害）',[6,9,12,16]]
+};
+const wspTier=g=>{const i=+(String(g.itemId||'').split('_').pop());return i>=9?3:i>=6?2:i>=3?1:0};
+const wspVal=g=>{const d=WSP[g&&g.wt];if(!d)return 0;const en=1+Math.max(0,Math.min(5,g.en|0))*EN_STEP;return Math.round(d[2][wspTier(g)]*en*10)/10};
+const wspTxt=g=>{const d=WSP[g&&g.wt];return d?'✦ '+d[0]+'：'+d[1].replace('{v}',wspVal(g)):''};
+window.MZ_WSP={T:WSP,val:wspVal,txt:wspTxt};
+{const _e=eqRecalc;eqRecalc=function(t){const r=_e.apply(this,arguments);try{const g=(t.eq||[]).find(q=>q&&q.wt&&WSP[q.wt]);t.wsp=g?{k:g.wt,v:wspVal(g)}:null}catch(_){}return r}}
+{const _gt=gearTxtM;gearTxtM=function(g){const a=_gt.apply(this,arguments);try{if(g&&g.wt&&WSP[g.wt])a.push(wspTxt(g))}catch(_){}return a}}
+const wA=(t,o)=>t===H()&&!o.dot&&!o.sgAoe&&!o.fixed;
+const wN=(t,o)=>wA(t,o)&&o.normal&&!o.skill;
+const P=t=>t.wsp.v/100;
+WPH={
+ staff:{dmg:(t,e,a,o)=>wA(t,o)&&o.skill?1+P(t):1},
+ hammer:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t)){stun(e,1);say(e.x,e.y-eH(e)-20,'震暈！','#ffd36a')}return 1}},
+ blade:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t))addSt(e,'bleed',1);return 1}},
+ axe:{dmg:(t,e,a,o)=>wA(t,o)&&e.boss?1+P(t):1},
+ spear:{dmg(t,e,a,o){if(wN(t,o)&&Math.random()<P(t)){const ang=Math.atan2(e.y-S0.y,e.x-S0.x);const b=foes(e.x+Math.cos(ang)*TL,e.y+Math.sin(ang)*TL,1.2*TL).find(x=>x!==e);if(b)S0.sched.push({t:.03,f:()=>{if(b.hp>0){dmgEnemy(b,a*.5,{normal:1,sgAoe:1});say(b.x,b.y-eH(b)-20,'貫穿！','#e0e8ff')}}})}return 1}},
+ cannon:{dmg(t,e,a,o){if(wN(t,o)&&Math.random()<P(t))S0.sched.push({t:.03,f:()=>{for(const x of foes(e.x,e.y,1.5*TL))if(x!==e)dmgEnemy(x,a*.6,{normal:1,sgAoe:1});ring(e.x,e.y-20,1.5*TL,'#ff9a4a')}});return 1}},
+ whip:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t))slow(e,2);return 1}},
+ scythe:{dmg(t,e,a,o){if(wA(t,o)&&t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+a*P(t));return 1}},
+ boomer:{dmg(t,e,a,o){if(wN(t,o)&&Math.random()<P(t))S0.sched.push({t:.35,f:()=>{if(e.hp>0){dmgEnemy(e,a*.4,{normal:1,sgAoe:1});say(e.x,e.y-eH(e)-20,'迴旋！','#ffd36a')}}});return 1}},
+ sling:{dmg:(t,e,a,o)=>wA(t,o)&&dist(S0.x,S0.y,e.x,e.y)>4*TL?1+P(t):1},
+ fist:{dmg(t,e,a,o){if(!wA(t,o))return 1;if(t.wFist&&t.wFist.e===e&&time-t.wFist.t<2)t.wFist.n=Math.min(5,t.wFist.n+1);else t.wFist={e,n:0};t.wFist.t=time;return 1+P(t)*t.wFist.n}},
+ dart:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t))addSt(e,'poison',1);return 1}},
+ rod:{hurt(t,lost,amt,src){if(src&&src.hp>0&&!src.hidden&&src.d&&Math.random()<P(t)){dmgEnemy(src,naAtk(t)*.8,{normal:1,sgAoe:1});say(src.x,src.y-eH(src)-20,'棍法反擊！','#e8d08a')}}}
+};
 
 /* ---------- UR ---------- */
 /* 魔劍姬：飛行 7 秒、冷卻 15 秒；飛行中按普攻＝魔翼俯衝斬(落點 3 格魔焰十字，暴擊傷害 ×1.5) */
@@ -14737,8 +14796,8 @@ SG.milin={tick(h,dt,act){if(!S0.bt||!h.alive)return;h.sgBT=(h.sgBT||0)-dt;if(h.s
 SG.viking={heavy(h){if(!cdOk(h,'anchor',8))return;const e=near1(6*TL).filter(x=>!x.boss).pop()||near1(6*TL)[0];if(!e)return;dmgEnemy(e,naAtk(h)*1.3,{normal:1,heavy:1});if(!e.boss){e.x=S0.x+(S0.face||1)*50;e.y=S0.y;stun(e,.8)}say(e.x,e.y-eH(e)-20,'⚓ 船錨！','#c8d8ff')},
  kill(h,e){if(e.boss)return;S0.coins+=2;say(e.x,e.y-70,'🏴‍☠️ 掠奪 +2','#ffe27a')}};
 /* 武器精靈：重擊在劍、弓、杖之間切換：劍＝傷害 +20%、弓＝普攻多打一個敵人、杖＝普攻 30% 燃燒 */
-const WSP=['🗡 劍','🏹 弓','🪄 杖'];
-SG.wspirit={heavy(h){h.sgW=((h.sgW||0)+1)%3;say(S0.x,S0.y-140,'武器變換：'+WSP[h.sgW],'#e0e8ff')},
+const WSPI=['🗡 劍','🏹 弓','🪄 杖'];
+SG.wspirit={heavy(h){h.sgW=((h.sgW||0)+1)%3;say(S0.x,S0.y-140,'武器變換：'+WSPI[h.sgW],'#e0e8ff')},
  dmg(h,e,amt,o){if(H()!==h||!o.normal||o.dot||o.sgAoe)return 1;const w2=h.sgW||0;if(w2===0)return 1.2;if(w2===1){const x=foes(e.x,e.y,3*TL).find(x=>x!==e);if(x)S0.sched.push({t:.05,f:()=>dmgEnemy(x,amt*.6,{normal:1,sgAoe:1})})}else if(Math.random()<.3)addSt(e,'burn',1);return 1}};
 /* 神槍手：每 5 秒自動射擊正在打隊友的敵人(沒有的話打最近的) */
 SG.gunner={tick(h,dt){if(!S0.bt||!h.alive)return;h.sgGT=(h.sgGT||0)-dt;if(h.sgGT>0)return;h.sgGT=5;const L2=foes(S0.x,S0.y,8*TL);const e=L2.find(x=>x.state==='wind')||L2.sort((a,b)=>dist(a.x,a.y,S0.x,S0.y)-dist(b.x,b.y,S0.x,S0.y))[0];if(!e)return;const p=pos(h)||S0;orb(p.x,p.y,e.x,e.y,'#ffe08a');dmgEnemy(e,naAtk(h)*1.2,{normal:1,sgAoe:1});say(e.x,e.y-eH(e)-20,'🔫 掩護射擊！','#ffe08a')}};
