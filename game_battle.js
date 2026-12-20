@@ -4416,6 +4416,9 @@ const JAPAN_ALL_CHARACTERS = new Set([
   '河童','二口女','雪女','獨眼小僧',
   '行走的二宮尊德像','座敷童子'
 ]);
+/* ★ 12-20 老師：巫女「對日本妖怪」的特效改成「對妖怪以及暗屬性敵人」(破魔矢 +100%、破魔天弓星、神域結界星共用) */
+function _mikoFoeOK(t){ try{ return !!t && ((typeof JAPAN_ALL_CHARACTERS !== 'undefined' && JAPAN_ALL_CHARACTERS.has(t.name)) || t.element === 'dark'); }catch(_){ return false; } }
+try{ window._mikoFoeOK = _mikoFoeOK; }catch(_){}
 const JAPAN_ARENA_EXCLUDE = new Set(
   [...JAPAN_ALL_CHARACTERS].filter(n => !JAPAN_BOSS_HEROES.has(n))
 );
@@ -11046,7 +11049,7 @@ const SKILL_FORCE_ELEMENT = {
   // ── 光 ──
   '日月同輝':     'light',  // 光法師 S1(特技50%傷害+50%治療)
   '審判光束':     'light',  // ★ v1.0.20260424.1310 — 光法師爆發(特技150%全體+治癒)
-  '破魔矢':       'light',  // 巫女 S2(特技200%單體+日妖+100%)
+  '破魔矢':       'light',  // 巫女 S2(特技200%單體+妖怪/暗屬性+100%)
   // ★ v3.13.9(2026-06-01)— 5 年 5 班 23 號 王冠雅設計(小鬼貓與兔,75 號英雄)
   '烈日貓抓':     'light',  // 小鬼貓與兔 S1(攻 200% 單體 + 失明 2T)
   // 註:爆發「貓兔齊抓咬」4 段(2 光+2 暗)屬性不一致 → 不註冊此表,execSkill / aiUseSkill 內每段傳 opts.elem
@@ -23537,7 +23540,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
 
     // ★ v1.1.0 — 神樂舞額外橫幅與閃光放大 150%(配合 playSkillFX 內主特效)
     bannerFX(h,'✨ 神樂舞 ✨','#ffccff',1800);
-    try{ if(window._cstHasN(h,'b2','巫女')){ window._cstFcD.add('miko', h, '神域結界', '每回合開始:友方各解除 1 個不利狀態;敵方日本妖怪受特技 50% 光屬性傷害', 2, true); log('✨ [' + h.name + '] 命星:神域結界!神社結界展開 2 回合!'); } }catch(_eCstMiB2){}   // ✨ v5.264.0 命星 巫女 b2「神域結界星」
+    try{ if(window._cstHasN(h,'b2','巫女')){ window._cstFcD.add('miko', h, '神域結界', '每回合開始:友方各解除 1 個不利狀態;敵方妖怪與暗屬性敵人受特技 50% 光屬性傷害', 2, true); log('✨ [' + h.name + '] 命星:神域結界!神社結界展開 2 回合!'); } }catch(_eCstMiB2){}   // ✨ v5.264.0 命星 巫女 b2「神域結界星」
     flashScreen('rgba(255,220,120,1.0)',600);
     try{ playSkillFX('神樂舞', h, _allTeam.filter(t => t && t.curHp > 0)); }catch(_){}
     updateUI();
@@ -29827,7 +29830,7 @@ window._cstMiT2Give = function(miko, tgt){   // t2「御守護身星」:祝禱�
 window._cstMiS2Arrow = function(a, t){   // s2「破魔天弓星」:命中日本妖怪 ⇒ 封印天賦 1 回合;強力易傷期間倒下 ⇒ 巫女 +2 能量(倒下事件結算)
   try{
     if(!a || !t || !window._cstHasN(a,'s2','巫女')) return;
-    var jp = (typeof JAPAN_ALL_CHARACTERS !== 'undefined' && JAPAN_ALL_CHARACTERS.has(t.name));
+    var jp = window._mikoFoeOK(t);   // ★ 12-20 妖怪或暗屬性敵人
     if(jp && t.curHp > 0){
       addStatus(t, '_traitSeal', 1);
       if(hasStatus(t, '_traitSeal')){ log('✨ [' + a.name + '] 命星:破魔天弓!妖怪 [' + t.name + '] 的天賦被封印 1 回合!'); try{ bannerFX(t, '🏹 天賦封印', '#ffccff', 800); }catch(_){} }
@@ -30436,7 +30439,7 @@ window._cstFcFire2 = function(e, F){
     var own = F && F.owner ? F.owner(e) : null, foe = _cstS1Opp(e.side);
     if(e.k === 'miko'){
       _cstS1Alive(e.side).forEach(function(x){ var ty = _clearOneBadStatus(x); if(ty) log('✨ [' + e.own + '] 命星:神域結界淨化 [' + x.name + '] 的「' + ((typeof statusName === 'function') ? statusName(ty) : ty) + '」'); });
-      var jp = _cstS1Alive(foe).filter(function(t){ return typeof JAPAN_ALL_CHARACTERS !== 'undefined' && JAPAN_ALL_CHARACTERS.has(t.name); });
+      var jp = _cstS1Alive(foe).filter(function(t){ return window._mikoFoeOK(t); });   // ★ 12-20 妖怪或暗屬性敵人
       jp.forEach(function(t){ var d = Math.max(1, Math.floor((e.sp || 0) * 0.5)); log('✨ [' + e.own + '] 命星:神域結界灼燒妖怪 [' + t.name + '](特技 50% 光屬性)'); doDmg(t, d, { actor:(own || undefined), isSkill:true, elem:'light', element:'light', _cstReact:1 }); try{ renderCard(t); }catch(_){} });
     }
     else if(e.k === 'rad'){
@@ -51848,8 +51851,8 @@ function execSkill(a, sk, cost, stype){
       playSkillFX('破魔矢',a,[t]);
       // 基礎傷害：特技 × 200% × 升級倍率
       let _dmgMult = 2.0 * _activeSkLvMult;
-      // 日本妖怪 → +100%
-      const _isJapanFoe = (typeof JAPAN_ALL_CHARACTERS !== 'undefined' && JAPAN_ALL_CHARACTERS.has(t.name));
+      // 妖怪或暗屬性敵人 → +100%(★ 12-20 原本只有日本妖怪)
+      const _isJapanFoe = _mikoFoeOK(t);
       if(_isJapanFoe){
         _dmgMult *= 2; // +100%
         bannerFX(t,'🌸 破魔・妖怪特效！','#ffccff',900);
