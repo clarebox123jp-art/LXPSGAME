@@ -500,7 +500,7 @@ function renderRoomCode(){
 function openStars(){if(tutOn||modalOn()||!window.MazeStars)return;keys={};tgt=pend=null;window.MazeStars.open(W(),()=>A.whStore(),modal,()=>{A.closeModal();hud()},function(n,s){try{A.sfx(n,s)}catch(e){}})}
 function build(){css();el=document.createElement('div');el.id='tea';
  el.innerHTML='<div id="teaVer" title="版本"></div><div id="teaS"><img id="teaBg" alt=""><canvas id="teaS9" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><div id="teaL"></div><canvas id="teaFx"></canvas><div id="teaHud"><span id="teaTt">🍵 冒險者茶館</span><span id="teaKc"></span><button id="teaStars" class="teaAB" style="position:static;width:auto;height:auto;pointer-events:auto;border:2px solid #f8d17d;border-radius:24px;background:#191938;color:#ffdf90;font:inherit;font-weight:bold;padding:4px 10px;white-space:nowrap;cursor:pointer">'+'<span class="tuiW"></span>天賦星盤 <small style="opacity:.75">J</small></button><span id="teaPre" style="display:none"></span><span id="teaSvH" style="display:none"></span></div><div id="teaTW"><div id="teaNmR" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="teaNmB"></span><span id="teaAcc" style="display:none"></span><span id="teaGm" style="display:none">🛠 GM 選單</span></div><span id="teaRoom" style="display:none"></span><div id="teaOp" style="display:none"><label id="teaOpL"><input type="checkbox" id="teaOpC"><span>開放搜尋</span></label><button id="teaFind">🔍 搜尋茶館</button></div><div id="teaTeam"></div></div><div id="teaHelp"></div><button id="teaSitB" class="teaAB">坐下<i>G</i></button><button id="teaRollB" class="teaAB">滾<i>Shift</i></button><button id="teaJmpB" class="teaAB">跳<i>空白</i></button><div id="teaMask"><div id="teaHole"></div><div id="teaHand">👇</div><div id="teaAngF"><b></b></div><div id="teaTalk"><img alt=""><span id="teaAngI"><img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使"></span><div style="flex:1" id="teaTx"></div><button id="teaNx">下一步</button><button id="teaSk">先等一下</button></div></div></div>';
- document.body.appendChild(el);stage=$('teaS');roomControlsBar();
+ document.body.appendChild(el);stage=$('teaS');roomControlsBar();setTimeout(function(){try{keyRefresh()}catch(e){}},0);
  /* ★ T1218as 老師 12-19「茶館所有選單和隊伍列都放在左邊多出來的區域」：寬螢幕左側空白夠寬(≥96px)時，上方選單＋隊伍列搬進左側欄；iPad 等沒有左側空白的維持上方一列 */
  var sd=document.createElement('div');sd.id='teaSide';el.appendChild(sd);sd.onpointerdown=function(e){e.stopPropagation()};
  try{$('teaVer').textContent='免登入試玩版 · '+(window.MZ_TEST_VER||'')}catch(e){}
@@ -979,7 +979,7 @@ function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;renderRoomCo
   /* ★ 老師 12-14：「茶館中左上角也顯示當前的隊伍成員英雄名稱(後面括弧內寫玩家暱稱)。」單人：自己編好的隊伍，每位一行「英雄名稱（自己的暱稱）」 */
   var nk='',hs='';try{nk=(window.__mzName&&window.__mzName.get())||''}catch(x){}try{(A.team||[]).forEach(function(k,i){hs+='<div class="tr solo'+(k===A.leader?' me':'')+'"><i style="background-image:url('+A.img(k,'walk')+')"></i><b>'+A.esc(A.name(k)||'')+'</b>'+(nk?'<s>（'+A.esc(nk)+'）</s>':'')+(k===A.leader?'<u>隊長</u>':'')+'</div>'})}catch(x){}
   e.classList.add('solo');if(hs!==teamH){teamH=hs;e.innerHTML=hs;e.style.display=hs?'flex':'none';layT=0;
-   e.querySelectorAll('.tr').forEach(function(r){r.style.pointerEvents='auto';r.style.cursor='pointer';r.title='點一下換角色（P）';r.onclick=function(ev){ev.stopPropagation();window.__mzTeaSwap&&window.__mzTeaSwap()}})}
+   e.querySelectorAll('.tr').forEach(function(r){r.style.pointerEvents='auto';r.style.cursor='pointer';r.title='點一下換角色（'+KL('team')+'）';r.onclick=function(ev){ev.stopPropagation();window.__mzTeaSwap&&window.__mzTeaSwap()}})}
   /* 小畫面(手機橫向)：左上角放四行會蓋到茶老伯的臉和設施名牌，所以名單改放在左邊靠下(瀑布那一塊、「坐下／跳」按鈕的正上方)，那裡沒有人臉、名牌和按鈕 */
   try{var sm=hs&&stage.classList.contains('sm')&&!el.classList.contains('side'),tp='';if(sm){var tw=$('teaTW').getBoundingClientRect(),sb=$('teaSitB'),br=sb&&sb.offsetParent?sb.getBoundingClientRect():null,bot=br?br.top-6:stage.getBoundingClientRect().bottom-60;tp=Math.round(bot-e.offsetHeight-tw.top)+'px'}
    if(e.style.top!==tp){e.style.position=sm?'absolute':'';e.style.left=sm?'0':'';e.style.top=tp;layT=0}}catch(x){}return}
@@ -987,7 +987,7 @@ function teamDraw(){var e=$('teaTeam'),rm=$('teaRoom');if(!e)return;renderRoomCo
  var op=NET.open?NET.open():null,ob=$('teaOp'),oc=$('teaOpC');ob.style.display=op?'flex':'none';if(op){if(oc.checked!==!!op.on)oc.checked=!!op.on;if(oc.disabled!==!op.can){oc.disabled=!op.can;$('teaOpL').classList.toggle('off',!op.can);$('teaOpL').title=op.can?'':'只有隊長可以改';layT=0}}
  var rt=NET.roomTx?NET.roomTx():'';if(rm.textContent!==rt){rm.textContent=rt;rm.style.display=rt?'':'none';layT=0}
  var h='';NET.roster().forEach(function(r){h+='<div class="tr'+(r.me?' me':'')+'" data-seat="'+r.seat+'"><i style="background-image:url('+A.img(r.k,'walk')+')"></i><b>'+A.esc(A.name(r.k)||'')+'</b><s>（'+A.esc(r.name)+'）</s>'+(r.cap?'<u>隊長</u>':'')+'<em class="'+r.c+'">'+r.st+'</em></div>'});
- if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點頭像換角色（P）；點名字改稱呼';me.onclick=function(ev){ev.stopPropagation();if(ev.target&&ev.target.tagName==='I'){window.__mzTeaSwap&&window.__mzTeaSwap()}else nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
+ if(h!==teamH){teamH=h;e.innerHTML=h;var me=e.querySelector('.tr.me');if(me){me.style.pointerEvents='auto';me.style.cursor='pointer';me.title='點頭像換角色（'+KL('team')+'）；點名字改稱呼';me.onclick=function(ev){ev.stopPropagation();if(ev.target&&ev.target.tagName==='I'){window.__mzTeaSwap&&window.__mzTeaSwap()}else nmAsk()}}nmPaint();e.style.display='flex';layT=0;hud()}}
 /* 單人(沒開房)：走出門口直接開編組畫面，編組好再去種種子 */
 function leaveForm(){if(!A.form)return leave();teaHide();A.form()}
 var teaNext=0,teaElapsed=0;
@@ -1514,7 +1514,7 @@ function cookTiming(r,step=0,hits=0){
   '<div id="cookTrack" style="position:relative;height:32px;margin:25px 18px;border:3px solid #503220;border-radius:18px;background:linear-gradient(#201e2d,#514259);box-shadow:inset 0 3px 6px #0007">'+
   '<div style="position:absolute;inset:0 auto 0 '+(center-half)+'%;width:'+2*half+'%;background:linear-gradient(#fff2a3,#ffc334,#ec8517);box-shadow:0 0 14px #ffbd3a;text-align:center;line-height:32px;color:#744012">★</div>'+
   '<i id="cookNeedle" style="position:absolute;top:-7px;bottom:-7px;width:5px;left:0;transform:translateX(-50%);background:white;box-shadow:0 0 0 2px #402818,0 0 9px white;border-radius:5px"></i></div>'+
-  '<div class="row"><button class="mb" id="cookCancel">返回</button><button class="mb pri" id="cookStop" style="min-width:150px;min-height:52px;touch-action:manipulation">🍳 '+stage+'（空白鍵）</button></div>')
+  '<div class="row"><button class="mb" id="cookCancel">返回</button><button class="mb pri" id="cookStop" style="min-width:150px;min-height:52px;touch-action:manipulation">🍳 '+stage+'（'+KL('jump')+'）</button></div>')
  var btn=$('cookStop'),needle=$('cookNeedle'),track=$('cookTrack')
  function active(){return btn.isConnected&&$('modal').style.display==='flex'}
  function stop(){
@@ -1887,7 +1887,11 @@ function tutStep(i){var m=$('teaMask'),tk=$('teaTalk');if(i>=TUT.length){m.style
  try{layLabels()}catch(e){}tutPos();setTimeout(tutPos,420)}
 /* ---------- 對外 ---------- */
 window.__mzTeaCfgSpot=function(id){return spotById(id)};
-window.__mzTea={
+/* ★ 12-20 老師「更改操控快捷鍵時遊戲中所有相對應的快捷鍵也要同步修改」：茶館按鈕角標(天賦星盤、坐下、翻滾、跳)照目前設定；接手把時坐下/跳顯示手把鍵 */
+function KL(id){try{return typeof kmLabel==='function'?kmLabel(kmCur(id)):''}catch(e){return ''}}
+function keyRefresh(){var L=function(id,pad){try{return window.__mzKeyLbl?window.__mzKeyLbl(id,pad):''}catch(e){return ''}},t=function(sel,v){var e=document.querySelector(sel);if(e&&v&&e.textContent!==v)e.textContent=v};
+ t('#teaStars small',L('atk',false));t('#teaSitB i',L('sit'));t('#teaRollB i',L('roll',false));t('#teaJmpB i',L('jump'));try{if(open)hud()}catch(e){}}
+window.__mzTea={keyRefresh:keyRefresh,
  helpRefresh:function(){var h=$('teaHelp');if(h&&open&&!(NET&&NET.note&&NET.note()))h.textContent=helpTxt()},
  kcGain:function(w,n,id,why,done){kcGain(w,n,id,why,done)},   /* ★ T1218an 倉庫賣出用 */
  hide:teaHide,_W:function(){return W()},_meal:function(){mealFloat()},isLinked:()=>!!NET,tutOn:function(){return !!tutOn},mailNew:function(){return mailNew()},_mailSync:function(){var n=mailSync();mailBadge();return n},

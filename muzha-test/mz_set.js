@@ -50,6 +50,19 @@ CSS+=`
 #mzSetW button:focus-visible{outline:2px solid #fff1a5;outline-offset:-3px}
 @media(max-height:450px){#mzSetW .mzs-p{padding:6px 10px}#mzSetW .mzs-nav{padding:0 0 5px}#mzSetW .mzs-g{gap:5px}#mzSetW .mzs-g button{min-height:43px}#mzSetW .mzs-x{margin-top:5px}}
 @media(max-width:450px){#mzSetW .mzs-p{padding:10px}#mzSetW .mzs-g{grid-template-columns:1fr}#mzSetW .mzs-nav button{font-size:14px}}
+/* ★ 12-20 老師「暫停分頁的各類型設定的視窗高度固定不要變動」：視窗高度固定(換分頁不跳)，內容多的分頁在裡面捲動 */
+#mzSetW .mzs-p{height:min(700px,100%)}
+#mzSetW .mzs-list{flex:1 1 auto}
+#mzSetW .mzs-p.mzs-wide{width:min(780px,96vw)}
+#mzSetW .mzs-nav button{white-space:nowrap;min-width:0}
+#mzSetW .mzs-pz{grid-template-columns:1fr 1fr}
+html #mzSetW .mzs-pz button{text-align:left;padding:6px 12px}
+html #mzSetW .mzs-pz button.pri{border-color:#e0a530;background:#fff1c2}
+html #mzSetW .mzs-wide .mzs-nav button{font-size:.9em;padding:6px 3px;flex:1 1 0}
+html #mzSetW .mzs-wide .mzs-nav button:first-child{flex:1.35 1 0}
+#mzSetW .mzs-pz button[disabled]{opacity:.45;cursor:default}
+html #mzSetW .mzs-pzh{grid-column:1/-1;margin:0;font-size:.85em;color:#6b4a20;text-align:center}
+@media(max-width:450px){#mzSetW .mzs-pz{grid-template-columns:1fr}}
 `
 const groups={
  畫面:{mapView:'',lite:'',fs:'',autoFs:'',blur:'遠景柔焦',fade:'遮擋淡化',loot:'寶箱動畫',fxOff:''},
@@ -64,12 +77,14 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  if(!D.getElementById('mzSetCss')){var st=D.createElement('style');st.id='mzSetCss';st.textContent=CSS;D.head.appendChild(st)}
  function sl(k,t){return '<label class="mzs-s" data-s="'+k+'"><b>'+t+'</b><input type="range" min="0" max="100" step="5" aria-label="'+t.replace(/^\S+\s/,'')+'"><i></i></label>'}
  var w=D.createElement('div');w.id='mzSetW';
- const pages=Object.keys(groups).filter(p=>host.game||p!=='冒險').concat(host.keymap?['操控']:[]).concat(host.form?['編組']:[])   /* ★ 12-20 老師：設定視窗新增「編組」頁(打開英雄召集) */
+ /* ★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單，不要再去多按一下右上齒輪」：host.pause＝{name:分頁名,items()→[{t,s,dis,pri,keep,run}]}，放在第一個分頁(暫停選單／茶館選單)；host.start＝一打開就停在哪一頁 */
+ const PZ=host.pause&&host.pause.name?host.pause.name:''
+ const pages=(PZ?[PZ]:[]).concat(Object.keys(groups).filter(p=>host.game||p!=='冒險')).concat(host.keymap?['操控']:[]).concat(host.form?['編組']:[])   /* ★ 12-20 老師：設定視窗新增「編組」頁(打開英雄召集) */
  const keys=Object.keys(labels).filter(k=>k==='mapView'?!!host.mapView:
   k in groups.冒險||k==='sFollow'||k==='sAuto'?host.game:k==='autoFs'?host.autoFs:!['sMsg','sDmg','sHeal'].includes(k)||g(k)!=null)
- w.innerHTML='<div class="mzs-p" role="dialog" aria-modal="true" aria-label="遊戲設定"><h3>遊戲設定</h3><div class="mzs-n"></div>'+
+ w.innerHTML='<div class="mzs-p'+(PZ?' mzs-wide':'')+'" role="dialog" aria-modal="true" aria-label="遊戲設定"><h3>遊戲設定</h3><div class="mzs-n"></div>'+
  '<div class="mzs-nav">'+pages.map(p=>'<button type="button" data-page="'+p+'">'+p+'</button>').join('')+'</div>'+
- '<div class="mzs-list">'+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
+ '<div class="mzs-list">'+(PZ?'<div class="mzs-g mzs-pz" hidden></div>':'')+sl('bgmVol','🎵 音樂音量')+sl('sfxVol','🔊 音效音量')+
  '<div class="mzs-g">'+keys.map(k=>'<button type="button" data-k="'+k+'"></button>').join('')+'</div>'+(host.keymap?'<div class="mzs-km" hidden></div>':'')+(host.form?'<div class="mzs-fm" hidden><p class="mzs-kmh"></p><button type="button" class="mzs-fmgo">👥 打開英雄召集（編組）</button></div>':'')+'</div><button type="button" class="mzs-x">完成</button></div>'
  const positions=new Map(),list=w.querySelector('.mzs-list')
  let activePage
@@ -81,10 +96,18 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   keys.forEach(k=>btn(k).hidden=!(k in (groups[p]||{})))
   {const km=w.querySelector('.mzs-km');if(km){km.hidden=p!=='操控';if(p==='操控')kmDraw()}}
   {const fm=w.querySelector('.mzs-fm');if(fm){fm.hidden=p!=='編組';if(p==='編組'){let why='';try{why=host.form.why()}catch(e){}fm.querySelector('p').textContent=(()=>{try{return host.form.note()}catch(e){return ''}})();const b=fm.querySelector('.mzs-fmgo');b.disabled=!!why;b.onclick=()=>{close();setTimeout(()=>{try{host.form.go()}catch(e){}},30)}}}}
+  {const pz=w.querySelector('.mzs-pz');if(pz){pz.hidden=p!==PZ;if(p===PZ)pzDraw()}}
   w.querySelectorAll('.mzs-s').forEach(r=>r.hidden=p!=='音效')
   list.scrollTop=positions.get(p)||0
  }
- page(pages[0])
+ function pzItems(){try{return host.pause.items()||[]}catch(e){return []}}
+ function pzDraw(){const pz=w.querySelector('.mzs-pz');if(!pz)return;const L=pzItems(),f=D.activeElement&&pz.contains(D.activeElement)?D.activeElement.dataset.pz:null;
+  pz.innerHTML=(host.pause.note?'<p class="mzs-pzh"></p>':'')+L.map((a,i)=>'<button type="button" data-pz="'+i+'"'+(a.dis?' disabled':'')+(a.pri?' class="pri"':'')+'></button>').join('');
+  if(host.pause.note){try{pz.querySelector('.mzs-pzh').textContent=host.pause.note()}catch(e){}}
+  L.forEach((a,i)=>{const b=pz.querySelector('[data-pz="'+i+'"]');b.textContent=a.t;if(a.s){const m=D.createElement('small');m.textContent=a.s;b.appendChild(m)}});
+  if(f!=null){const b=pz.querySelector('[data-pz="'+f+'"]');if(b&&!b.disabled)b.focus({preventScroll:true})}}
+ function pzRun(i){const a=pzItems()[i];if(!a||a.dis||typeof a.run!=='function')return;if(a.keep){try{a.run()}catch(e){console.warn(e)}pzDraw();return}close();setTimeout(()=>{try{a.run()}catch(e){console.warn(e)}},0)}
+ page(host.start&&pages.includes(host.start)?host.start:pages[PZ&&pages.length>1?1:0])
  D.body.appendChild(w);
  var LT={auto:'自動',on:'開',off:'關'};
  function g(k){try{return host.get(k)}catch(e){return null}}
@@ -160,7 +183,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
  D.addEventListener('keydown',key,true);D.addEventListener('keyup',key,true);D.addEventListener('fullscreenchange',draw);D.addEventListener('webkitfullscreenchange',draw);
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','wheel'].forEach(function(n){w.addEventListener(n,function(e){e.stopPropagation()})});
  w.addEventListener('click',function(e){if(e.target===w){close();return}var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
-  if(b.dataset.page){page(b.dataset.page);return}if(b.dataset.pm){pmClick(b.dataset.pm);return}if(b.classList.contains('mzs-pmr')){if(b.dataset.ok){host.padmap.reset();pmMsg='搖桿已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.dataset.km){kmWait=kmWait===b.dataset.km?null:b.dataset.km;kmMsg=kmWait?'請按鍵盤上的新按鍵（Esc 取消）':'';kmDraw();return}if(b.classList.contains('mzs-kmr')){if(b.dataset.ok){host.keymap.reset();kmMsg='已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
+  if(b.dataset.page){page(b.dataset.page);return}if(b.dataset.pz!=null){pzRun(+b.dataset.pz);return}if(b.dataset.pm){pmClick(b.dataset.pm);return}if(b.classList.contains('mzs-pmr')){if(b.dataset.ok){host.padmap.reset();pmMsg='搖桿已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.dataset.km){kmWait=kmWait===b.dataset.km?null:b.dataset.km;kmMsg=kmWait?'請按鍵盤上的新按鍵（Esc 取消）':'';kmDraw();return}if(b.classList.contains('mzs-kmr')){if(b.dataset.ok){host.keymap.reset();kmMsg='已全部恢復預設';kmDraw()}else{b.dataset.ok=1;b.textContent='再按一次確定恢復預設'}return}if(b.classList.contains('mzs-x')){close();return}var k=b.getAttribute('data-k');
   if(k==='mapView'){close();host.mapView();return}
   if(k==='sAuto'){set(k);return}
   if(k==='snd')set('snd',g('snd')===false);else if(labels[k]||k==='voiceOff'||k==='fxOff'||k==='sMsg'||k==='sDmg'||k==='sHeal')set(k,!g(k));
@@ -169,7 +192,7 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
   else if(k==='autoFs'){if(fs().ok){autoSet(!autoGet());draw()}}});
  [].forEach.call(w.querySelectorAll('.mzs-s input'),function(inp){var k=inp.parentNode.getAttribute('data-s');
   inp.addEventListener('input',function(){var v=+inp.value;inp.parentNode.querySelector('i').textContent=v?v+'%':'靜音';try{host.set(k,v)}catch(e){}});inp.addEventListener('change',function(){set(k,+inp.value);try{host.test&&host.test(k)}catch(e){}})});
- window.addEventListener('mz-pref-refresh',draw);draw();w.querySelector('.mzs-nav [aria-pressed=true]')?.focus({preventScroll:true});return {close:close,draw:draw}}
+ window.addEventListener('mz-pref-refresh',draw);draw();(activePage===PZ&&w.querySelector('.mzs-pz button:not([disabled])')||w.querySelector('.mzs-nav [aria-pressed=true]'))?.focus({preventScroll:true});return {close:close,draw:draw,page:page}}
 /* 全螢幕：放大最外層那一頁(迷宮是被首頁或主遊戲用 iframe 包著的) */
 function topDoc(){try{if(parent!==window&&parent.document)return parent.document}catch(e){}return document}
 function fs(){var D=topDoc(),el=D.documentElement;return {ok:!!(el.requestFullscreen||el.webkitRequestFullscreen),on:!!(D.fullscreenElement||D.webkitFullscreenElement)}}
