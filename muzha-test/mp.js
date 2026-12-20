@@ -951,7 +951,7 @@ function flushActs(){if(actPending||!actQ.length||actQ[actQ.length-1]===actLastS
   var up={};up['mzRooms/'+slot+'/act/'+mySeat]={d:d,t:N.ts()};cnt('up','出手',d.length+24);N.update(up).then(function(){actPending=false},function(){actPending=false;lat.fail++;actLastSent=''})}
 function onActs(a){if(!a||!G.S)return;for(var s=1;s<=4;s++){var o=a[s];if(!o||s===mySeat||o.t===actSeen['t'+s]||o.t<gT0)continue;actSeen['t'+s]=o.t;cnt('dn','出手',String(o.d).length+24);
   var first=actSeen[s]===undefined&&resumed;
-  String(o.d).split(';').forEach(function(en){var q=en.split(':'),sq=+q[0],cs=+q[1],k=q[2]||'';if(!(sq>(actSeen[s]||0)))return;actSeen[s]=sq;if(first||away[s]||!room?.seats?.[s])return;
+  String(o.d).split(';').forEach(function(en){var q=en.split(':'),sq=+q[0],cs=+q[1],k=q[2]||'';if(k.charAt(0)==='Q')k=q.slice(2).join(':');   /* ★ 12-20 隊友要求(Q)本身可能含「:」(賣裝備 s~g:編號、賣素材 s~m:代號)，不可被切掉，否則隊友賣裝備/素材一律失敗 */if(!(sq>(actSeen[s]||0)))return;actSeen[s]=sq;if(first||away[s]||!room?.seats?.[s])return;
     if(/^P[0-4]$/.test(k)){if(N.now()-o.t<8000)pingReceive(s,+k[1],+(q[3]||0),+(q[4]||0));return}
     if(k[0]==='L'){
      const K=G.S.bt?.kb
