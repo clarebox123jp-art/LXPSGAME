@@ -70,8 +70,8 @@ var ALLOW={"sword":["sword"],"bball":["ball"],"flute":["staff","rod","dart"],"cg
 var URI={};
 function uri(k){if(!SVG[k])return '';return URI[k]||(URI[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SVG[k]))}
 /* 已經有 GPT 正式圖的武器(itemId)：到貨後加進來就會改用 img/wpn/<itemId>.webp */
-var HAS={};
-function art(g){if(!g||!g.wt)return '';if(HAS[g.itemId])return 'img/wpn/'+g.itemId+'.webp';return uri(g.wt)}
+var HAS={};list.forEach(function(g){HAS[g.itemId]=1});   /* ★ 12-20 GPT 正式圖 190 張全部到貨(19 類×10，img/wpn/<itemId>.webp，512 透明) */
+function art(g){if(!g||!g.wt)return '';if(HAS[g.itemId])return '../muzha-test/img/wpn/'+g.itemId+'.webp';return uri(g.wt)}
 function html(k,o){o=o||{};if(!SVG[k])return '';var s=o.size||'1.1em';
  return '<img class="wpI'+(o.cls?' '+o.cls:'')+'" src="'+uri(k)+'" alt="'+C[k].n+'" title="'+C[k].n+'" style="width:'+s+';height:'+s+';vertical-align:-.18em;object-fit:contain">'}
 window.MZ_WPN={T:T.map(function(t){return t[0]}),C:C,SVG:SVG,list:list,uri:uri,art:art,html:html,HAS:HAS,allow:ALLOW};
