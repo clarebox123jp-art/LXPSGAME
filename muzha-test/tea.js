@@ -233,7 +233,7 @@ var CFG={
      小人下半身被裁掉的那條線要剛好落在櫃台桌面後緣(底圖 y≈300/1024)：y = (300 + 23.04×s×1.5)/1024；改 s 要一起改 y。日夜兩張底圖櫃台位置相同 */
   zooR:[38.5,84,64.5,99],/* ★ 老師 12-14：「小動物只用台灣會在山中出現的寵物，隨機出現1隻。」每次進茶館從這份名單隨機挑 1 隻(圖是荒島現成的 minigame/img/animal_*.webp)。
      名單：台灣獼猴、石虎、五色鳥、白頭翁、黑冠麻鷺、梅花鹿、校犬小力、台灣藍鵲。沒放的：其他狗、月輪熊/綠雉/大山椒魚(圖是日本篇的動物)。 */
-  zoo:[['../muzha-test/img/zoo_macaque_walk.webp',56,87,{sh:1,s:1.35}],['../muzha-test/img/zoo_leopardcat_walk.webp',56,87,{sh:1,s:1.35}],['../muzha-test/img/zoo_barbet_walk.webp',60,92,{sh:1,s:1.35}],['../muzha-test/img/zoo_bulbul_walk.webp',44,88,{sh:1,s:1.35}],['../muzha-test/img/zoo_nightheron_walk.webp',44,89,{sh:1,s:1.35}],['../muzha-test/img/zoo_sikadeer_walk.webp',57,88,{sh:1,s:1.35}],['../muzha/img/h_xiaoli_walk.webp',56,87,{sh:1,s:1.15}],['island_bt_pet_bluemagpie_idle',60,91,{s:1.5,wk:'island_bt_pet_bluemagpie_walk'}]]
+  zoo:[['../muzha-test/img/zoo_macaque_walk.webp',56,87,{sh:1,s:1.35}],['../muzha-test/img/zoo_leopardcat_walk.webp',56,87,{sh:1,s:1.35}],['../muzha-test/img/zoo_barbet_walk.webp',60,92,{sh:1,s:1.35}],['../muzha-test/img/zoo_bulbul_walk.webp',44,88,{sh:1,s:1.35}],['../muzha-test/img/zoo_nightheron_walk.webp',44,89,{sh:1,s:1.35}],['../muzha-test/img/zoo_sikadeer_walk.webp',57,88,{sh:1,s:1.35}],['../muzha-test/img/h_xiaoli_walk.webp',56,87,{sh:1,s:1.15}],['island_bt_pet_bluemagpie_idle',60,91,{s:1.5,wk:'island_bt_pet_bluemagpie_walk'}]]
   /* 第 4 格(可省略)：sh=迷宮走路圖表(4 格×3 列：正面/背面/側面，會照方向換列、走路換格)；wk=走路時交替的第二張圖；s=放大倍率(圖四周留白多的用) */   /* 老師 12-14：「可以，狗? 小力可以。」——狗只放校犬小力(迷宮的走路圖表 h_xiaoli_walk)，其他狗不放；「台灣動物還有 台灣藍鵲 石虎」——台灣藍鵲用荒島夥伴的站姿圖 */
 };
 /* ★ 老師 12-14：「單人版茶館中預設用自己的代表英雄小人走路(或上一次的隊長)。後面不要跟著其他角色。」

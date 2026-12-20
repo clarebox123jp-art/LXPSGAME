@@ -108,7 +108,7 @@ ui.addEventListener('keydown',function(e){
 function hideUi(){frontLayer(false);ui.style.display='none';ui.innerHTML=''}
 function nickGet(){try{return localStorage.getItem('mp_nick')||''}catch(e){return ''}}
 function nickSet(v){try{localStorage.setItem('mp_nick',v)}catch(e){}}
-function sprite(k){return '<div class="sp" style="background-image:url(img/h_'+esc(k)+'_walk.webp)"></div>'}
+function sprite(k){return '<div class="sp" style="background-image:url('+(typeof imU==='function'?imU('h_'+k+'_walk'):'../muzha-test/img/h_'+esc(k)+'_walk.webp')+')"></div>'}
 
 /* ---------- 首頁：開房／加入 ---------- */
 function home(err){view='home';
