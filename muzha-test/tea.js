@@ -1310,12 +1310,12 @@ function fieldBook(){
   const grade=['hp','atk','sp','spd'].map(f=>Math.min(5,1+Math.floor(5*all.filter(id=>MD[id][f]<d[f]).length/all.length)))
   const poly=v=>[0,1,2,3].map(j=>[135+[0,1,0,-1][j]*15*v[j],123+[-1,0,1,0][j]*15*v[j]].join(',')).join(' ')
   const graph='<svg width="270" height="259" viewBox="0 0 270 259" role="img" aria-label="四維評級">'+[1,2,3,4,5].map(n=>'<polygon points="'+poly([n,n,n,n])+'" stroke="#a78857" stroke-width="1.3" fill="none"/>').join('')+'<path d="M60 123H210M135 48V198" stroke="#936946" stroke-dasharray="4 4"/><polygon points="'+poly(grade)+'" fill="#39947755" stroke="#215845" stroke-width="3"/>'+['體質','力量','智慧','敏捷'].map((n,j)=>'<text x="'+[135,235,135,35][j]+'" y="'+[36,129,222,129][j]+'" text-anchor="middle" font-size="18" fill="#49331e">'+n+' <tspan fill="#a34421" font-weight="bold">'+' DCBAS'[grade[j]]+'</tspan></text>').join('')+'</svg>'
-  const {MSPF_D,MSPF,monsterPixels,mspOf}=A.fieldData
+  const {MSPF_D,MSPF,monsterPixels,mspOf,mspUrl}=A.fieldData
   root.innerHTML='<style>'+css+'</style><article>'+bookmarks()+'<section><header>幻境觀察筆記　Nº '+String(all.indexOf(k)+1).padStart(2,'0')+'</header><h2>'+d.n+'</h2><div class="label">'+race(k)+'　·　'+(tier|| (canElite(k)?'小怪／菁英':rank(k)))+'　·　'+({m:'近戰',c:'中程',r:'遠程'})[d.cls]+('　'+(MEL[k]||d.label||''))+'</div><div class="specimen"><canvas class="wild" width="96" height="96" aria-label="'+d.n+'"></canvas>'+graph+'</div><div class="caption">'+note[0]+'</div><footer><button id="wildPrev" aria-label="上一頁">◀</button><select id="wildIndex" aria-label="選擇魔物">'+ids.map((id,j)=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+MD[id].n+'</option>').join('')+'</select><button id="wildNext" aria-label="下一頁">▶</button></footer></section><section><header><button id="swapDex">英雄圖鑑</button><button id="wildClose" class="stamp">收起筆記 ×</button></header><h3>招式與應對</h3>'+ (d.sk.length?d.sk:[{n:'生長'}]).map((s,j)=>'<p><strong>'+s.n+'</strong>　'+(note[j+1]||s.desc||'留意預警範圍。')+'</p>').join('')+'<h3>出沒區域</h3><p>'+where+'</p><h3>掉落與獎勵</h3><p class="loot">'+loot+(foodDrops?' 可取得食材：'+foodDrops+'。':'')+'</p>'+material+'</section></article>'
   const canvas=root.querySelector('.wild'),g=canvas.getContext('2d')
   const motion={...MSPF_D,...MSPF[k]},frames=[...motion.walk,...motion.walk,...motion.atk]
   const BM=window.__mzBmInfo&&window.__mzBmInfo(k)   /* ★ 12-19 老師「魔物圖鑑的 BOSS 圖片也要換成新畫的戰鬥用高解析度像素圖，不用原本的立繪去背圖」：有戰鬥動作表的王，播待機那一列 6 格 */
-  const sheet=!d.art&&!BM,im=(sheet&&mspOf(k))||new Image()
+  const sheet=(!d.art||!!(A.fieldData.mob192&&A.fieldData.mob192(k)))&&!BM,im=(sheet&&mspOf(k))||new Image()   /* ★ 12-20 mob192：沙漠 6 隻也播 192 格動作表(不再用立繪) */
   function play(){
    let tick=0
    function draw(){
@@ -1341,7 +1341,7 @@ function fieldBook(){
    requestAnimationFrame(draw)
   }
   if(im.naturalWidth)play()
-  else {im.onload=play;im.src=BM?BM.src:(d.art||'img/m_'+k+'_sp.webp')}
+  else {im.onload=play;im.src=BM?BM.src:(sheet&&mspUrl?mspUrl(k):d.art||'img/m_'+k+'_sp.webp')}   /* ★ 12-20 Codex mob192：森林/沙漠小怪動作表改讀試玩版 192 格新圖 */
   $('wildRace').onchange=e=>filter(e.target.value,tier)
   root.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>filter(tribe,b.dataset.rank))
   $('wildIndex').onchange=e=>turn(+e.target.value)
