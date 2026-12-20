@@ -124,7 +124,7 @@ var CSS=[
 '#lxdex .gl .gc{position:relative;height:178px;border-radius:16px;border:3px solid #d8d8e8;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 8px;font:inherit;color:#1c1840;box-shadow:0 3px 0 #0002;overflow:hidden}',
 '#lxdex .gl .gc:hover,#lxdex .gl .gc:focus{border-color:var(--a);transform:translateY(-2px)}',
 '#lxdex .gl .gc.cur{border-color:var(--a);box-shadow:0 0 0 3px var(--b2)}',
-'#lxdex .gl .gc i{width:96px;height:96px;background-repeat:no-repeat;background-position:0 0;background-size:400% auto;image-rendering:auto;margin-bottom:4px}',
+'#lxdex .gl .gc.lk i,#lxdex .gl .gc.lk .grr,#lxdex .gl .gc.lk .gcl{filter:grayscale(1);opacity:.55}#lxdex .gl .gc.lk{background:#eee!important;border-color:#c9c9d2}#lxdex .gl .gc.lk .gnm,#lxdex .gl .gc.lk .glv{color:#8a8a98}#lxdex .gl .glk{position:absolute;top:50%;left:50%;transform:translate(-50%,-90%);z-index:2;background:#3a3a48e6;color:#fff;font-weight:900;font-size:13px;border-radius:10px;padding:2px 8px;white-space:nowrap}#lxdex .gl .gc i{width:96px;height:96px;background-repeat:no-repeat;background-position:0 0;background-size:400% auto;image-rendering:auto;margin-bottom:4px}',
 '#lxdex .gl .gc .gnm{font-size:18px;font-weight:900;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
 '#lxdex .gl .gc .glv{font-size:15px;font-weight:800;color:#666}',
 '#lxdex .gl .gc .grr{position:absolute;left:6px;top:6px;font-size:14px;font-weight:900;padding:2px 8px;border-radius:99px;color:#fff}',
@@ -327,12 +327,14 @@ function bind(k,ti){var st=el.firstChild;
 var RARS=[['all','全部'],['UR','UR'],['SSR','SSR'],['SR','SR'],['R','R']],RARC={UR:'linear-gradient(135deg,#ff6ad5,#ffb347,#6ad5ff)',SSR:'linear-gradient(135deg,#e040fb,#ff9800)',SR:'#e0a800',R:'#3f7fe0'};
 var gRar='all',gQ='',gSort='def';
 function rarOf(k){try{return ((window.MZT_RAR||{})[HD[k].n])||'SR'}catch(e){return 'SR'}}
-function gridList(){var q=gQ.trim().toLowerCase();var a=HKEYS.filter(function(k){try{return canUse(k)&&match(k)&&(gRar==='all'||rarOf(k)===gRar)&&(!q||HD[k].n.toLowerCase().indexOf(q)>=0)}catch(e){return false}});
+function gridList(){var q=gQ.trim().toLowerCase();var a=HKEYS.filter(function(k){try{return match(k)&&(gRar==='all'||rarOf(k)===gRar)&&(!q||HD[k].n.toLowerCase().indexOf(q)>=0)}catch(e){return false}});
   var RO={UR:0,SSR:1,SR:2,R:3},L0=list();
   if(gSort==='lv')a.sort(function(x,y){return (mzHLv(y)|0)-(mzHLv(x)|0)});
   else if(gSort==='rar')a.sort(function(x,y){return RO[rarOf(x)]-RO[rarOf(y)]});
   else if(gSort==='nm')a.sort(function(x,y){return HD[x].n.localeCompare(HD[y].n,'zh-Hant')});
   else a.sort(function(x,y){return L0.indexOf(x)-L0.indexOf(y)});
+  /* ★ 12-20 老師「未解鎖的也要顯示，貼上鎖標籤並轉成灰階」：總表列出全部英雄，已解鎖排前面、未解鎖排後面 */
+  var U=function(k){try{return canUse(k)?0:1}catch(e){return 1}};a=a.map(function(k,i){return [k,i]}).sort(function(x,y){return U(x[0])-U(y[0])||x[1]-y[1]}).map(function(x){return x[0]});
   return a}
 function gridOpen(){var st=el&&el.firstChild;if(!st)return;var g=st.querySelector('.gl');if(!g){g=D.createElement('div');g.className='gl';st.appendChild(g)}
   var run=inRun(),tm=run?A.S0.team.map(function(t){return t.k}):A.teamK;
@@ -343,16 +345,17 @@ function gridOpen(){var st=el&&el.firstChild;if(!st)return;var g=st.querySelecto
    +'<div class="gf"><span>排列</span>'+[['def','預設'],['lv','等級高'],['rar','稀有度'],['nm','名字']].map(function(f){return '<button data-gs="'+f[0]+'"'+(f[0]===gSort?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'
    +'<input type="search" class="gq" placeholder="🔍 搜尋名字" value="'+esc(gQ)+'"><span class="gn">'+L.length+' 位</span></div>'
    +'<div class="gg">'+(L.length?L.map(function(k){var d=HD[k],r=rarOf(k),th=TH[d.cls]||TH.m,lv=1,ti=tm.indexOf(k);try{lv=mzHLv(k)}catch(e){}
-      return '<button class="gc'+(k===cur?' cur':'')+'" data-k="'+k+'" style="background:linear-gradient(180deg,'+th.b1+','+'#fff 70%)"><span class="grr" style="background:'+RARC[r]+'">'+r+'</span>'
+      var lk=false;try{lk=!canUse(k)}catch(e){lk=true}
+      return '<button class="gc'+(k===cur?' cur':'')+(lk?' lk':'')+'" data-k="'+k+'" style="background:linear-gradient(180deg,'+th.b1+','+'#fff 70%)"><span class="grr" style="background:'+RARC[r]+'">'+r+'</span>'
        +'<span class="gcl" style="background:'+th.b2+';color:'+th.t+'">'+(CLS[d.cls]?CLS[d.cls].n:'')+'</span>'+(ti>=0?'<span class="gtm">'+(run?'隊伍':k===A.leader?'★隊長':'隊伍')+'</span>':'')
-       +'<i style="background-image:url('+imU('h_'+k+'_walk')+')"></i><span class="gnm">'+esc(d.n)+'</span><span class="glv">Lv.'+lv+'</span></button>'}).join(''):'<div class="g0">沒有符合的英雄</div>')+'</div>';
+       +(lk?'<span class="glk">🔒 未解鎖</span>':'')+'<i style="background-image:url('+imU('h_'+k+'_walk')+')"></i><span class="gnm">'+esc(d.n)+'</span><span class="glv">'+(lk?'尚未解鎖':'Lv.'+lv)+'</span></button>'}).join(''):'<div class="g0">沒有符合的英雄</div>')+'</div>';
   g.querySelector('[data-g=x]').onclick=gridBack;
   g.querySelectorAll('[data-gf]').forEach(function(b){b.onclick=function(){filt=b.dataset.gf;gridOpen.kept=1;gridOpen()}});
   g.querySelectorAll('[data-gr]').forEach(function(b){b.onclick=function(){gRar=b.dataset.gr;gridOpen.kept=1;gridOpen()}});
   g.querySelectorAll('[data-gs]').forEach(function(b){b.onclick=function(){gSort=b.dataset.gs;gridOpen.kept=1;gridOpen()}});
   var inp=g.querySelector('.gq');['keydown','keyup','keypress'].forEach(function(t){inp.addEventListener(t,function(e){e.stopPropagation();if(t==='keydown'&&e.key==='Escape'){inp.blur();gridBack()}})});
   inp.oninput=function(){gQ=inp.value;var p=inp.selectionStart;gridOpen.kept=1;gridOpen();var n=el.firstChild.querySelector('.gq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}};
-  g.querySelectorAll('.gc').forEach(function(b){b.onclick=function(){var k=b.dataset.k;try{advSfx('sfx-sel',.4,0)}catch(e){}
+  g.querySelectorAll('.gc').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(b.classList.contains('lk')){try{toast('🔒 '+HD[k].n+' 還沒解鎖',1800)}catch(e){}return}try{advSfx('sfx-sel',.4,0)}catch(e){}
     /* 跳進那位英雄：清單篩選跟著圖鑑上方的職業篩選，翻頁也只翻符合的 */
     cur=k;A.TI_SL=null;try{A.fmAdd={k:cur,vit:0,str:0,wis:0,agi:0}}catch(e){}gridClose();draw(0)}});
   var c=g.querySelector('.gc.cur'),gg=g.querySelector('.gg');el.firstChild.scrollTop=0;if(c&&gg&&!gridOpen.kept)gg.scrollTop=Math.max(0,c.offsetTop-gg.clientHeight/2+c.offsetHeight/2);gridOpen.kept=0}
