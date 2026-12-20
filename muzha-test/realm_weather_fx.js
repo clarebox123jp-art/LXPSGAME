@@ -20,16 +20,17 @@ window.RealmWeatherFX=(()=>{
  }
  const feet=new WeakMap()
  function steps(c,tracks,project){
-  let prev
+  const prevOf={}   // ★ 12-20 每個角色自己的左右腳交替、方向
   for(const f of tracks||[]){
    const [x,y]=project(f.x,f.y)
    const scale=.27*Math.abs(project(f.x+1,f.y)[0]-x)   // ★ T1218ai 老師 12-19：腳印縮小到原本 20%
    if(!(scale>0&&f.t>0))continue
-   if(!feet.has(f))feet.set(f,{turn:prev&&Math.hypot(x-prev.x,y-prev.y)>1?Math.atan2(y-prev.y,x-prev.x)+Math.PI/2:(f.face<0?-1:1)*Math.PI/2,side:prev?-prev.side:1})
+   const pv=prevOf[f.id||'me']
+   if(!feet.has(f))feet.set(f,{turn:pv&&Math.hypot(x-pv.x,y-pv.y)>1&&Math.hypot(x-pv.x,y-pv.y)<60?Math.atan2(y-pv.y,x-pv.x)+Math.PI/2:(f.face<0?-1:1)*Math.PI/2,side:pv?-pv.side:1})
    const {turn,side}=feet.get(f)
-   prev={x,y,side}
+   prevOf[f.id||'me']={x,y,side}
    c.save();c.translate(x,y);c.rotate(turn);c.scale(scale,scale);c.translate(4*side,0)
-   c.globalAlpha=.94*unit(f.t/2.7)
+   c.globalAlpha=.94*unit(f.t/5)
    for(let layer=1;layer>=0;layer--){
     c.fillStyle=layer?'#ffde94':'#542d16'
     oval(c,0,-2+layer,3.6,4.4,.15*side);c.fill()

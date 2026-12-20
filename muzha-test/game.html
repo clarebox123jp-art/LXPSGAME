@@ -1239,14 +1239,14 @@ html body #bGY{right:202px;bottom:238px}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../el9.js?v=T1218au"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1216e"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
+<script src="../el9.js?v=T1218au"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218cd"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/realms.js?v=T1218au"></script>
+<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/realms.js?v=T1218cd"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ao"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ad"></script>
-<script src="../muzha-test/realm_weather.js?v=T1218ao"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218at"></script>
+<script src="../muzha-test/realm_weather.js?v=T1218cd"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218cd"></script>
 <script src="../muzha-test/maze_stars.js?v=T1218au"></script>
 <script src="../muzha-test/realm_history.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_mobs.js?v=T1218cd"></script>
@@ -6578,7 +6578,8 @@ function fieldSound(close){
  }
  const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(t)
 }
-window.RealmSandAt=(x,y)=>{try{return !!Realms.sandAt?.(TREE,L,x,y,T,WW)}catch(e){return false}};   /* ★ T1218ai 腳印只踩在沙丘上 */
+window.RealmSandAt=(x,y)=>{try{return !!Realms.sandAt?.(TREE,L,x,y,T,WW)}catch(e){return false}};
+window.RealmFeetList=()=>{try{if(!S0||!S0.team)return [];return S0.team.map((t,i)=>i===S0.ai||!t.alive||!t.ps?null:{id:t.k,x:t.ps.x,y:t.ps.y,mv:t.ps.moving,air:t.ps.air||t.ps.z>2,face:t.ps.face}).filter(Boolean)}catch(e){return []}};   /* ★ 12-20 隊友也留腳印 */   /* ★ T1218ai 腳印只踩在沙丘上 */
 window.__mzTeaApi={hasRoll:k=>HROLL.has(k),tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},teaForm,fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>k==="sword",teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
  matList,matIcon,matNote,matTake,hScale:k=>hScale(k),wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{if(window.__mzDexOpen)window.__mzDexOpen();else toast('英雄圖鑑還在準備中')}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
@@ -10023,8 +10024,12 @@ function kbCamFit(){const B=S0&&S0.bt,K=B&&B.kb,on=!!(K&&!K.done&&K.rd>0&&!INB()
  let x0=S0.x-30,x1=S0.x+30,y0=S0.y-70,y1=S0.y+16;B.ens.forEach(e=>{if(e.hp<=0||e.hidden)return;const h=e.d.h*(e.el?1.2:1)*(e.scl||1);x0=Math.min(x0,e.x-46);x1=Math.max(x1,e.x+46);y0=Math.min(y0,e.y-(e.gh||0)*12-h-96);y1=Math.max(y1,e.y+18)});
  if(KB_RING){const hx=Math.max(S0.x-x0,x1-S0.x);x0=S0.x-hx;x1=S0.x+hx}   /* ★ 12-14 老師：讀題時視野以玩家為中心 */const top=K_TOP()+40,bot=KB_RING?kbView().bot:KB_BOT(),aw=KB_RING?kbView().aw:VW*.94,ah=Math.max(60,VH-top-bot),need=Math.min(1,aw/(x1-x0)/S1,ah/(y1-y0)/S1);if(need<.55&&!K.pull){K.pull=1;kbPull(B,aw/S1/.55,ah/S1/.55)}const st=[1,.85,.7,.55].find(v=>v<=need+.001)||.55;   /* 分四段拉遠(場景圖是照縮放比例快取的，連續變化會整片重畫變黑)；最多拉遠到平常的 55% */if(!KBFIT||st*S1<SC-.001){KBFIT=1;SC=st*S1}
  return {x:(x0+x1)/2-VW/SC/2,y:(y0+y1)/2-(top+ah/2)/SC,vw:VW/SC,vh:VH/SC}}
+/* ★ 12-20 老師「進入戰鬥時，畫面視野改成以玩家和怪群的中間當中心點」：戰鬥中鏡頭中心＝主角與活著的怪群中心的中點；
+   主角離畫面邊緣至少留 18%(怪跑很遠時不會把主角推出畫面)。退回只跟主角：window._mzBtCamOld=1 */
+function btMid(vw,vh){const B=S0&&S0.bt;if(!B||window._mzBtCamOld)return null;let n=0,ex=0,ey=0;(B.ens||[]).forEach(e=>{if(e.hp<=0||e.hidden)return;n++;ex+=e.x;ey+=e.y-(e.gh||0)*12-(e.d&&e.d.h?e.d.h*.4:20)});if(!n)return null
+ const px=S0.x,py=S0.y-30;let mx=(px+ex/n)/2,my=(py+ey/n)/2;const hx=vw*.32,hy=vh*.3;mx=clamp(mx,px-hx,px+hx);my=clamp(my,py-hy,py+hy);return {x:mx,y:my}}
 function btCamGlide(){const B=S0&&S0.bt,g=B&&B.cg;if(!g)return null;const el=(performance.now()-g.t)/1000;if(!INB()&&el>=BT_CAM_T){B.cg=null;return null}
- const vw=VW/SC,vh=VH/SC,p=Math.min(1,el/BT_CAM_T),q=p*p*(3-2*p),tx=B.x-vw/2,ty=B.y-vh/2;return {x:g.x+(tx-g.x)*q,y:g.y+(ty-g.y)*q,vw,vh,snap:1}}   /* 開場演出期間鏡頭停在戰區中心；演出結束(或沒有演出時滿 1 秒)才回到跟著主角 */
+ const vw=VW/SC,vh=VH/SC,p=Math.min(1,el/BT_CAM_T),q=p*p*(3-2*p),bm=btMid(vw,vh),tx=(bm?bm.x:B.x)-vw/2,ty=(bm?bm.y:B.y)-vh/2;return {x:g.x+(tx-g.x)*q,y:g.y+(ty-g.y)*q,vw,vh,snap:1}}   /* 開場演出期間鏡頭停在戰區中心；演出結束(或沒有演出時滿 1 秒)才回到跟著主角 */
 function camPos(){
  const kz=kbCamFit(),gz=kz?null:btCamGlide()
  if(!INB()&&ZM<=.5){
@@ -10033,7 +10038,7 @@ function camPos(){
  }
  if(kz)return kz
  if(gz)return gz
- const vw=VW/SC,vh=VH/SC;let cx=S0.x-vw/2,cy=S0.y-30-vh/2;if(INB()&&S0.bt.intro.cx!=null){cx=S0.bt.intro.cx-vw/2;cy=S0.bt.intro.cy-30-vh/2}   /* ★ v5.738.0 開場演出：鏡頭移到怪群和主角群的中間 */if(inVault(S0.y)){const x0=VRX*CW*T,y0=MH*T;cx=clamp(cx,x0-vw/2+CW*T/2-Math.max(0,(vw-CW*T)/2)*0-40,x0+CW*T-vw+40);if(vw>CW*T)cx=x0+CW*T/2-vw/2;cy=vh>CH*T?y0+CH*T/2-vh/2:clamp(cy,y0-40,y0+CH*T-vh+40)}else{cx=clamp(cx,-40,WW*T-vw+40);cy=clamp(cy,-40,MH*T-vh+40);
+ const vw=VW/SC,vh=VH/SC;let cx=S0.x-vw/2,cy=S0.y-30-vh/2;if(INB()&&S0.bt.intro.cx!=null){cx=S0.bt.intro.cx-vw/2;cy=S0.bt.intro.cy-30-vh/2}else if(S0.bt&&!INB()){const bm=btMid(vw,vh);if(bm){cx=bm.x-vw/2;cy=bm.y-vh/2}}   /* ★ v5.738.0 開場演出：鏡頭移到怪群和主角群的中間 */if(inVault(S0.y)){const x0=VRX*CW*T,y0=MH*T;cx=clamp(cx,x0-vw/2+CW*T/2-Math.max(0,(vw-CW*T)/2)*0-40,x0+CW*T-vw+40);if(vw>CW*T)cx=x0+CW*T/2-vw/2;cy=vh>CH*T?y0+CH*T/2-vh/2:clamp(cy,y0-40,y0+CH*T-vh+40)}else{cx=clamp(cx,-40,WW*T-vw+40);cy=clamp(cy,-40,MH*T-vh+40);
   /* ★ v5.754.0 鏡頭少露出圖外：目前這間旁邊是空區域/地圖外的那一邊，鏡頭最多只超出 24px；兩邊都空且畫面比房間大就置中 */
   if(L&&L.rooms&&!INB()){const rx=Math.floor(S0.x/T/CW),ry=Math.floor((S0.y-4)/T/CH),rm=(rx>=0&&ry>=0&&rx<RW&&ry<RH)?L.rooms[ry*RW+rx]:null;
    if(rm&&rm.sc){const X0=rx*CW*T,Y0=ry*CH*T,M=24,lv=mzVoidR(rx-1,ry),rv=mzVoidR(rx+1,ry),tv=mzVoidR(rx,ry-1),bv=mzVoidR(rx,ry+1);
@@ -10119,8 +10124,9 @@ function footGrassG(x,y,mv,air){if(air||!L?.rooms)return;const rx=Math.floor(x/(
 /* ★ 12-19 老師「植被互動的特效解析度和畫風要改，長度也不符合該區塊的草地長度」：不再用線條畫草葉；
    改成從「腳下這一塊場景圖」直接剪一小片(寬 46、高 FPH 點)，上緣羽化成透明，再貼回腳前蓋住腳——畫風、解析度、草的長短都和那一區的地面一模一樣。
    走動時這片草微微左右擺。退回舊線條草葉：window._mzOldGrass=1 */
+window.__mzFootPatch=(...a)=>{try{footPatch(...a)}catch(e){}};   /* ★ 12-20 沙漠新圖也用「從場景圖剪一小片」的新版植被互動 */
 const FPH=11,FPW=46,FtPatC=document.createElement('canvas'),FtPatG=FtPatC.getContext('2d');FtPatC.width=FPW*2;FtPatC.height=(FPH+3)*2;let FtPatM=null
-function footPatch(sc,x,y,mv,X0,Y0){const im=sceneArt(sc);if(!im||!im.naturalWidth)return;const k=im.naturalWidth/(CW*T),cw=FtPatC.width,ch=FtPatC.height
+function footPatch(sc,x,y,mv,X0,Y0,imO){const im=imO||sceneArt(sc);if(!im||!im.naturalWidth)return;const k=im.naturalWidth/(CW*T),cw=FtPatC.width,ch=FtPatC.height
  if(!FtPatM){FtPatM=document.createElement('canvas');FtPatM.width=cw;FtPatM.height=ch;const g=FtPatM.getContext('2d'),gr=g.createLinearGradient(0,0,0,ch);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='destination-in';const rg=g.createRadialGradient(cw/2,ch*.75,cw*.18,cw/2,ch*.75,cw*.5);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,cw,ch)}
  FtPatG.globalCompositeOperation='source-over';FtPatG.clearRect(0,0,cw,ch);FtPatG.imageSmoothingEnabled=false
  FtPatG.drawImage(im,(x-FPW/2-X0)*k,(y-FPH-X0*0+0-Y0)*k,FPW*k,(FPH+3)*k,0,0,cw,ch)
@@ -10733,7 +10739,7 @@ function scWaterMask(id){if(Realms.trees[TREE])return null;if(SCWM[id]!==undefin
 function mzWaterPx(x,y){const m=scOf(Math.floor(x/T),Math.floor(y/T));if(!m)return true;const k=scWaterMask(m.sc);if(!k)return true;const u=Math.min(k.w-1,Math.max(0,Math.floor((x-m.rx*CW*T)/(CW*T)*k.w))),v=Math.min(k.h-1,Math.max(0,Math.floor((y-m.ry*CH*T)/(CH*T)*k.h)));return !!k.m[v*k.w+u]}
 function mzWind(c){if(!mzAmbOn()){if(window.FXE&&FXE.ambClear)FXE.ambClear();return}
  const n=Math.round([22,12,0][MZQ]*(S0.bt?.4:1)*Math.max(.6,Math.min(1.4,c.vw*c.vh/921600)));
- FXE.wind(ctx,Math.min(.05,DTL||.016),time,{x:cam.x,y:cam.y,w:c.vw,h:c.vh},{n,wind:1,ok:(x,y)=>!!scOf(Math.floor(x/T),Math.floor(y/T))&&mzEdgeA(x,y)>.3})}
+ FXE.wind(ctx,Math.min(.05,DTL||.016),time,{x:cam.x,y:cam.y,w:c.vw,h:c.vh},{n:TREE==='desert'?Math.round(n*1.6):n,wind:TREE==='desert'?1.35:1,sand:TREE==='desert',ok:(x,y)=>!!scOf(Math.floor(x/T),Math.floor(y/T))&&mzEdgeA(x,y)>.3})}
 function mzFeather(x0,y0,x1,y1){if(!L||!L.rooms)return;const F=MZ_FW,R0=Math.max(0,Math.floor(y0/CH)),R1=Math.min(RH-1,Math.floor(y1/CH)),C0=Math.max(0,Math.floor(x0/CW)),C1=Math.min(RW-1,Math.floor(x1/CW));
  const gr=(ax,ay,bx,by)=>{const g=ctx.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');return g};
  for(let ry=R0;ry<=R1;ry++)for(let rx=C0;rx<=C1;rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;const X=rx*CW*T,Y=ry*CH*T,w=CW*T,h=CH*T;

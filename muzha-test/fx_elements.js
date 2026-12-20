@@ -185,16 +185,19 @@
     ctx.globalAlpha=a*.7;ctx.beginPath();ctx.arc(cx,cy,1.3,0,6.2832);ctx.fill()}}
   ctx.restore()}
  const A=[];
- function ambNew(w,h,first,wind){const r=Math.random(),t=r<.34?'wind':r<.6?'grass':'leaf';
-  return {t,x:first?rnd(0,w):rnd(-90,-20),y:rnd(-20,h),vx:rnd(46,96)*wind*(t==='wind'?1.9:1),vy:rnd(6,22)*wind,ph:rnd(0,6.283),rot:rnd(0,6.283),sz:t==='wind'?rnd(34,64):t==='grass'?rnd(7,12):rnd(6,10),life:0,ttl:t==='wind'?rnd(1.1,2):rnd(5,9)}}
+ /* ★ 12-20 老師「沙漠空中飛舞的草葉移除，只飛舞風沙」：opt.sand 時只出 黃沙風紋(wind) 和 沙粒(dust) */
+ function ambNew(w,h,first,wind,sand){const r=Math.random(),t=sand?(r<.4?'wind':'dust'):r<.34?'wind':r<.6?'grass':'leaf';
+  return {t,x:first?rnd(0,w):rnd(-90,-20),y:rnd(-20,h),vx:rnd(46,96)*wind*(t==='wind'?1.9:1),vy:rnd(6,22)*wind,ph:rnd(0,6.283),rot:rnd(0,6.283),sz:t==='wind'?rnd(34,64)*(sand?1.5:1):t==='dust'?rnd(1.2,2.8):t==='grass'?rnd(7,12):rnd(6,10),sand:!!sand,life:0,ttl:t==='wind'?rnd(1.1,2):rnd(5,9)}}
  function wind(ctx,dt,t,view,opt){opt=opt||{};const n=Math.max(0,opt.n|0),wd=opt.wind||1,w=view.w,h=view.h;
-  while(A.length>n)A.pop();while(A.length<n)A.push(ambNew(w,h,true,wd));if(!n)return;
+  const sd=!!opt.sand;for(let i=0;i<A.length;i++)if(A[i].sand!==sd)A[i]=ambNew(w,h,true,wd,sd);
+  while(A.length>n)A.pop();while(A.length<n)A.push(ambNew(w,h,true,wd,sd));if(!n)return;
   ctx.save();ctx.lineCap='round';
   for(let i=0;i<A.length;i++){let p=A[i];p.life+=dt;p.x+=(p.vx+Math.sin(t*1.7+p.ph)*18)*dt;p.y+=(p.vy+Math.cos(t*1.3+p.ph)*14)*dt;p.rot+=dt*(1.5+wd);
-   if(p.x>w+80||p.y>h+40||p.life>p.ttl){A[i]=ambNew(w,h,false,wd);continue}
+   if(p.x>w+80||p.y>h+40||p.life>p.ttl){A[i]=ambNew(w,h,false,wd,sd);continue}
    const X=view.x+p.x,Y=view.y+p.y;if(opt.ok&&!opt.ok(X,Y))continue;
-   const a=Math.min(1,p.life*2,(p.ttl-p.life)*2);ctx.globalAlpha=a*(p.t==='wind'?.32:.8);
-   if(p.t==='wind'){const r=p.sz*.62;ctx.fillStyle='#edfffb';ctx.beginPath();ctx.moveTo(X-r,Y-r*.15);ctx.bezierCurveTo(X,Y-9*wd,X,Y+7*wd,X+r,Y+r*.15);ctx.bezierCurveTo(X,Y+13*wd,X,Y-8*wd,X-r,Y-r*.15);ctx.fill()}
+   const a=Math.min(1,p.life*2,(p.ttl-p.life)*2);ctx.globalAlpha=a*(p.t==='wind'?(sd?.26:.32):p.t==='dust'?.75:.8);
+   if(p.t==='dust'){ctx.fillStyle=(i&1)?'#f1d49a':'#d9b06a';ctx.beginPath();ctx.arc(X,Y,p.sz,0,6.2832);ctx.fill()}
+   else if(p.t==='wind'){const r=p.sz*.62;ctx.fillStyle=sd?'#f6e2b4':'#edfffb';ctx.beginPath();ctx.moveTo(X-r,Y-r*.15);ctx.bezierCurveTo(X,Y-9*wd,X,Y+7*wd,X+r,Y+r*.15);ctx.bezierCurveTo(X,Y+13*wd,X,Y-8*wd,X-r,Y-r*.15);ctx.fill()}
    else if(p.t==='grass'){const c=Math.cos(p.rot)*p.sz/2,s=Math.sin(p.rot)*p.sz/2;ctx.strokeStyle='#a9d86e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X-c,Y-s);ctx.lineTo(X+c,Y+s);ctx.stroke()}
    else{ctx.save();ctx.translate(X,Y);ctx.rotate(p.rot);stamp(ctx,'grass',0,0,p.sz*1.4,p.sz);ctx.restore()}}
   ctx.restore()}

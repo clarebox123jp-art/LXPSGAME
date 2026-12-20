@@ -244,8 +244,15 @@ window.Realms=(()=>{
  }
  // ★ T1218ai 老師 12-19「腳印只出現在沙丘地形」：各場景的沙丘範圍(圖面百分比多邊形)。目前只有沉船斷崖右側沙丘；新沙漠圖完成後依新圖重標
  const sandAreas={desert:{4:'70 100 70 55 75 40 66 30 70 0 100 0 100 100'}}
+ /* ★ 12-20 老師「判定所有的沙子、沙漠、沙地都要有腳印」：不再只靠人工圈的範圍，改看沙漠圖的顏色(偏黃的沙色＝沙地；紅岩、植物、水、建築的顏色不算)。縮成 104×88 小格記住 */
+ const SM={}
+ function sandMask(i){if(SM[i]!==undefined)return SM[i];const im=dzArt('desert',i);if(!im||!im.naturalWidth)return null
+  try{const c=document.createElement('canvas');c.width=104;c.height=88;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,104,88);const d=g.getImageData(0,0,104,88).data,m=new Uint8Array(104*88)
+   for(let j=0;j<104*88;j++){const r=d[j*4],gg=d[j*4+1],b=d[j*4+2];m[j]=r>150&&gg>r*.64&&gg<r*.95&&b<gg*.8&&r-b>45?1:0}
+   SM[i]=m}catch(e){SM[i]=0}
+  return SM[i]}
  function sandAt(k,l,x,y,T,WW){
-  if(k==='desert'&&l?.rooms){const m=l.rooms[Math.floor(y/(11*T))*(WW/13)+Math.floor(x/(13*T))],i=m?.sc?+m.sc.slice(6):-1;if(i>=0&&dzArt(k,i)){const u=(x-m.rx*13*T)*100/(13*T),v=(y-m.ry*11*T)*100/(11*T);const inP=p=>{const a=p.split(' ').map(Number);let inside=false;for(let j=0,q=a.length-2;j<a.length;q=j,j+=2){const xi=a[j],yi=a[j+1],xj=a[q],yj=a[q+1];if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)inside=!inside}return inside};return (DZS[i]||[]).some(inP)&&!(DZX[i]||[]).some(inP)}}
+  if(k==='desert'&&l?.rooms){const m=l.rooms[Math.floor(y/(11*T))*(WW/13)+Math.floor(x/(13*T))],i=m?.sc?+m.sc.slice(6):-1;if(i>=0&&dzArt(k,i)){const sm=sandMask(i);if(sm){const u=Math.floor((x-m.rx*13*T)/(13*T)*104),v=Math.floor((y-m.ry*11*T)/(11*T)*88);return u>=0&&v>=0&&u<104&&v<88&&!!sm[v*104+u]}const u=(x-m.rx*13*T)*100/(13*T),v=(y-m.ry*11*T)*100/(11*T);const inP=p=>{const a=p.split(' ').map(Number);let inside=false;for(let j=0,q=a.length-2;j<a.length;q=j,j+=2){const xi=a[j],yi=a[j+1],xj=a[q],yj=a[q+1];if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)inside=!inside}return inside};return (DZS[i]||[]).some(inP)&&!(DZX[i]||[]).some(inP)}}
   const z=sandAreas[k];if(!z||!l?.rooms)return false
   const m=l.rooms[Math.floor(y/(11*T))*(WW/13)+Math.floor(x/(13*T))],i=m?.sc?+m.sc.slice(k.length):0,p=z[i]
   if(!p)return false
@@ -499,7 +506,16 @@ const atlas=new Image(),props=new Image()
    for(let i=0;i<52*44;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];out[i]=gg>55&&gg>=r*.93&&gg>b*1.45?[r,gg,b]:null}
    greenGrid[id]=out}catch(e){greenGrid[id]=0}
   return greenGrid[id]}
+ /* ★ 12-20 老師「沙漠植被互動改新版，不要冒出長長的綠色線條草」：沙漠新圖改看新圖的顏色(原本看舊素材，位置對不上)，踩在植物上才從新圖剪一小片蓋住腳(同木柵 footPatch) */
+ const dzGreen={}
+ function dzGrassGrid(i){if(dzGreen[i]!==undefined)return dzGreen[i];const im=dzArt('desert',i);if(!im?.naturalWidth)return null
+  try{const cv=document.createElement('canvas');cv.width=52;cv.height=44;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,52,44);const d=g.getImageData(0,0,52,44).data,out=new Uint8Array(52*44)
+   for(let j=0;j<52*44;j++){const r=d[j*4],gg=d[j*4+1],b=d[j*4+2];out[j]=gg>60&&gg>=r*.9&&gg>b*1.35?1:0}
+   dzGreen[i]=out}catch(e){dzGreen[i]=0}
+  return dzGreen[i]}
  function footGrass(c,k,m,T,a,mv){if(!a||a.fly>0||a.air>0||!m?.sc)return
+  if(k==='desert'){const i=+m.sc.slice(6),im=dzArt(k,i);if(im){const g=dzGrassGrid(i);if(!g)return;const w=13*T,h=11*T,u=Math.floor((a.x-m.rx*w)/w*52),v=Math.floor((a.y-m.ry*h)/h*44);if(u<0||v<0||u>=52||v>=44||!g[v*52+u])return
+   if(window.__mzFootPatch)window.__mzFootPatch(m.sc,a.x,a.y,mv,m.rx*w,m.ry*h,im);return}}
   const index=+m.sc.slice(k.length);if(!index)return;const g=grassGrid(k,index);if(!g)return
   const w=13*T,h=11*T,u=Math.floor((a.x-m.rx*w)/w*52),v=Math.floor((a.y-m.ry*h)/h*44);if(u<0||v<0||u>=52||v>=44)return
   const col=g[v*52+u];if(!col)return

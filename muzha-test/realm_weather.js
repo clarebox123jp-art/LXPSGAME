@@ -62,11 +62,17 @@ window.RealmWeather=(()=>{
     const a=view.tracks
     for(const p of a)p.t-=dt
     while(a.length&&a[0].t<=0)a.shift()
-    const last=a[a.length-1]
-    if(!s.air&&!s.fly&&s.moving&&(!last||Math.hypot(s.x-last.x,s.y-last.y)>26)&&(!window.RealmSandAt||window.RealmSandAt(s.x,s.y))){   // ★ T1218ai 老師 12-19：腳印只出現在沙丘地形
-     a.push({x:s.x,y:s.y,t:4,face:s.face||1})
-     if(a.length>48)a.shift()
+    /* ★ 12-20 老師「所有沙地都要有小人走路的小腳印，隨時間依序慢慢淡去」：全隊每個角色各自留腳印(自己操作的＋隊友)，留 7 秒、後 5 秒慢慢變淡 */
+    const who=[{id:'me',x:s.x,y:s.y,mv:s.moving,air:s.air||s.fly,face:s.face}].concat(window.RealmFeetList?window.RealmFeetList():[])
+    const LAST=view.lastFoot||(view.lastFoot={})
+    for(const q of who){
+     if(q.air||!q.mv)continue
+     const l=LAST[q.id]
+     if(l&&Math.hypot(q.x-l.x,q.y-l.y)<=26)continue
+     if(window.RealmSandAt&&!window.RealmSandAt(q.x,q.y)){LAST[q.id]={x:q.x,y:q.y};continue}
+     const f={x:q.x,y:q.y,t:7,face:q.face||1,id:q.id};a.push(f);LAST[q.id]=f
     }
+    if(a.length>160)a.splice(0,a.length-160)
    }
    if(w.warn>0){
     w.warn=Math.max(0,w.warn-dt)
