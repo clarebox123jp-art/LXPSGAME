@@ -82,7 +82,8 @@ function stPane(k){var S=stats(k),b=S.b,row=function(n,v,add,w){return '<div'+(w
    +row('⚡ 開場能量','+'+(b.openEnergy||0))+row('🌟 爆發傷害','+'+(A.bulLv(k)-1)*A.BUL_PCT+'%','爆發 Lv.'+A.bulLv(k))
    +'</div></div>'}   /* ★ 12-14 老師：幻境等級不用顯示 */
 function fltHtml(){return '<div class="flt"><button data-s=""'+(sl?'':' class="on"')+'>全部部位</button>'+A.EQ_SL.map(function(s){return '<button data-s="'+s[0]+'"'+(sl===s[0]?' class="on"':'')+'>'+s[2]+' '+s[1]+'</button>'}).join('')+'</div>'}
-function gRow(q,who,btn){return '<div class="gr" style="border-color:'+A.esc(q.color||'#ecd9a8')+'">'+A.gearIco(q,40)+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n)+'</b><em>'+A.esc(q.slotN||'')+(who?'　'+A.esc(who):'')+'</em><small>'+A.gearTxtM(q).map(A.esc).join('、')+'</small></div>'+btn+'</div>'}
+/* ★ 12-20 武器：名字後面標種類小圖示；這位英雄不能拿的種類，按鈕換成灰色「不能拿」 */
+function gRow(q,who,btn){if(q.wt&&A.wpnOk&&!A.wpnOk(cur,q)&&/data-(on|won)=/.test(btn))btn='<button class="gb o" disabled>不能拿</button>';return '<div class="gr" style="border-color:'+A.esc(q.color||'#ecd9a8')+'">'+A.gearIco(q,40)+'<div><b>'+A.esc((q.rn?q.rn+'・':'')+q.n)+'</b>'+(A.wpnTag?' '+A.wpnTag(q):'')+'<em>'+A.esc(q.slotN||'')+(who?'　'+A.esc(who):'')+'</em><small>'+A.gearTxtM(q).map(A.esc).join('、')+'</small></div>'+btn+'</div>'}
 function bagPane(k){var i=ti(k);if(!inRun())return '<p class="nt">🎒 背包是「這一局探險」撿到的裝備。<br>現在不在探險中，請切到「🏠 倉庫」換裝；探險中再回來這裡，就能穿上剛撿到的裝備。</p>';
   if(i<0)return '<p class="nt">🎒 這位英雄不在這一局的隊伍裡，探險中不能幫他換裝。</p>';
   var bag=(A.S0.gearBag||[]).filter(function(q){return !sl||q.slot===sl}),eq=worn(k),h=fltHtml();
@@ -209,7 +210,7 @@ function draw(){if(!el)return;var k=cur,d=A.HD[k],eq=worn(k),tr=treOf(k),run=inR
   [].forEach.call(st.querySelectorAll('.flt button'),function(b){b.onclick=function(){sl=b.dataset.s||null;draw()}});
   [].forEach.call(st.querySelectorAll('[data-on]'),function(b){b.onclick=function(){A.gearEquip(b.dataset.on,i);A.sfx('sfx-sel',.5);draw()}});
   [].forEach.call(st.querySelectorAll('[data-off]'),function(b){b.onclick=function(){A.gearOff(i,b.dataset.off);draw()}});
-  [].forEach.call(st.querySelectorAll('[data-won]'),function(b){b.onclick=function(){var W=A.wh(),n=A.name(k),q=W.g.filter(function(z){return z.gid===b.dataset.won})[0];if(!q||q.hold)return;W.g.forEach(function(z){if(z!==q&&z.on===n&&z.slot===q.slot)z.on=''});q.on=n;A.whStore();A.sfx('sfx-sel',.5);draw()}});
+  [].forEach.call(st.querySelectorAll('[data-won]'),function(b){b.onclick=function(){var W=A.wh(),n=A.name(k),q=W.g.filter(function(z){return z.gid===b.dataset.won})[0];if(!q||q.hold)return;if(A.wpnOk&&!A.wpnOk(k,q)){A.wpnNo(k,q);return}W.g.forEach(function(z){if(z!==q&&z.on===n&&z.slot===q.slot)z.on=''});q.on=n;A.whStore();A.sfx('sfx-sel',.5);draw()}});
   [].forEach.call(st.querySelectorAll('[data-woff]'),function(b){b.onclick=function(){var q=A.wh().g.filter(function(z){return z.gid===b.dataset.woff})[0];if(!q)return;q.on='';A.whStore();draw()}})}
 function open(k,cb,forge=false){forgeMode=forge;if(!api())return false;if(!D.getElementById('lxgCss')){var s=D.createElement('style');s.id='lxgCss';s.textContent=CSS;D.head.appendChild(s)}
   cur=k;onClose=cb||null;sl=null;gemSearch='';gemSel='';tab=forge?'gem':'st';if(!el){el=D.createElement('div');el.id='lxgear';el.appendChild(D.createElement('div')).className='st';D.body.appendChild(el);addEventListener('resize',fit)}
