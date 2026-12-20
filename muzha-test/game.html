@@ -8684,11 +8684,86 @@ Object.assign(WQ,{
  thief:{hm:1,sz:62,nn:'',t:'抓住那個小偷！',ic:'🦹',cn:'抓小偷',need:1,c:'#ff9a9a',
   d:q=>'「'+PNPC[q.pn].say+'」<br><b>怪盜阿飛</b>偷了東西，在迷宮裡繞著<b>固定路線</b>逃跑，跑得比你<b>快一點點</b>。追不上就<b>在他的路線上埋伏</b>，或放<b>捕捉陷阱</b>讓他定住 3 秒，碰到他就抓住了！'}});
 const WQ_H=['esc','hide','race','thief'];
-const PNI={};function pnKey(i){return PNPC[i]?'pn_'+String(i+1).padStart(2,'0')+'_walk':''}   /* ★ T1218at 20 位 NPC 換 Codex 正式走路圖(npc20 四批，Claude 驗收)；小孩圖本身已畫矮兩成 */
+/* ★ 老師 12-20「所有任務 NPC 根據國家風格放在對應的迷宮，進行屬於該區域的特色任務；木柵關保留原本的老伯任務和小動物 NPC；新增適合台灣的 NPC 也放進木柵；不該出現在木柵的 NPC 都要改掉」
+   rg：tw 木柵(台灣)／desert 埃及／jungle 巴西(中南美)／cave 越南／volcano 日本／ocean 印尼／glacier 挪威／castle 法國(歐洲)；空字串＝目前沒有對應的迷宮(韓國、中國、印度)先不出場。
+   20 號以後是新增 NPC：正式走路圖請 Codex 生(pn_21_walk…)，交件前先借英雄走路圖(ph)當替身。怪盜阿飛不分國家，每關都可能出現。 */
+PNPC.push(
+ {n:'小芸',a:'小',g:'女',c:'台灣國小夏季制服、綁雙馬尾',ph:'flute',say:'我躲在最好的地方喔！'},
+ {n:'黃美玲阿姨',a:'中',g:'女',c:'台灣夜市攤販圍裙、袖套',ph:'drama',say:'我的雞排被搶走了啦！'},
+ {n:'阿凱',a:'少',g:'男',c:'台灣少棒隊球衣、棒球帽',ph:'bball',say:'來比誰先跑到本壘！'},
+ {n:'山田爺爺',a:'老',g:'男',c:'日本作務衣、草鞋、拐杖',ph:'smith',say:'老夫想去山上的神社看看。'},
+ {n:'小雪',a:'小',g:'女',c:'日本夏日浴衣、團扇',ph:'twin',say:'嘻嘻，鬼在哪裡呀？'},
+ {n:'小翔',a:'小',g:'男',c:'日本小學黃色安全帽、書包',ph:'mortal',say:'我才不會被找到！'},
+ {n:'法蒂瑪奶奶',a:'老',g:'女',c:'埃及頭巾與深色長袍',ph:'priest',say:'孩子，扶奶奶走到綠洲好嗎？'},
+ {n:'哈山',a:'小',g:'男',c:'埃及白色長袍(加拉比亞)',ph:'mortal',say:'沙丘後面最好躲了！'},
+ {n:'努兒',a:'小',g:'女',c:'埃及彩色頭巾與長裙',ph:'flute',say:'你找得到我嗎？'},
+ {n:'卡洛斯叔叔',a:'中',g:'男',c:'巴西雨林嚮導背心、寬邊帽',ph:'zoo',say:'我的背包被搶走了！'},
+ {n:'佩德羅',a:'小',g:'男',c:'巴西黃綠色足球衣、小鼓',ph:'bball',say:'我躲在大葉子後面！'},
+ {n:'阮奶奶',a:'老',g:'女',c:'越南奧黛與斗笠',ph:'priest',say:'洞裡好暗，陪奶奶走一段。'},
+ {n:'阿松',a:'青',g:'男',c:'越南船夫短衣、斗笠',ph:'archer',say:'在洞裡比賽跑，我不會輸！'},
+ {n:'蘭阿姨',a:'中',g:'女',c:'越南河粉攤圍裙',ph:'alchboy',say:'我的錢包被偷了！'},
+ {n:'小俊',a:'小',g:'男',c:'越南小學白衫、紅領巾',ph:'mortal',say:'鐘乳石後面誰都看不到！'},
+ {n:'小梅',a:'小',g:'女',c:'越南白色奧黛小學生',ph:'flute',say:'找不到我吧～'},
+ {n:'阿安',a:'小',g:'男',c:'越南小斗笠、短褲',ph:'twin',say:'我躲好了喔！'},
+ {n:'佐藤阿姨',a:'中',g:'女',c:'日本割烹著(白色圍裙)',ph:'drama',say:'哎呀，我的便當被偷了！'},
+ {n:'布迪',a:'青',g:'男',c:'印尼漁夫衫、頭巾',ph:'archer',say:'在海邊我跑最快！'},
+ {n:'西蒂奶奶',a:'老',g:'女',c:'印尼蠟染巴迪克長裙',ph:'wood',say:'帶奶奶回高腳屋好嗎？'},
+ {n:'德維阿姨',a:'中',g:'女',c:'印尼市場頭巾、竹籃',ph:'alchboy',say:'我的魚被搶走了！'},
+ {n:'阿里',a:'小',g:'男',c:'印尼格子紗籠、小帽',ph:'mortal',say:'我躲在珊瑚後面！'},
+ {n:'普圖',a:'小',g:'女',c:'峇里島小舞者服',ph:'twin',say:'嘻嘻，看不到我～'},
+ {n:'英格麗奶奶',a:'老',g:'女',c:'挪威傳統刺繡服(布納德)',ph:'priest',say:'雪好深，牽奶奶一把吧。'},
+ {n:'卡琳阿姨',a:'中',g:'女',c:'挪威花紋毛衣、毛帽',ph:'drama',say:'我的燻鮭魚被搶走了！'},
+ {n:'艾瑞克',a:'小',g:'男',c:'挪威小雪衣、雪靴',ph:'bball',say:'雪堆後面最好躲！'},
+ {n:'莉芙',a:'小',g:'女',c:'挪威毛線帽、圍巾',ph:'flute',say:'我在雪人旁邊喔～'},
+ {n:'諾亞',a:'小',g:'男',c:'挪威連身雪衣、小雪橇',ph:'mortal',say:'找到我就請你喝熱可可！'},
+ {n:'皮耶',a:'少',g:'男',c:'法國條紋衫、貝雷帽',ph:'track',say:'繞城堡一圈，比比看！'},
+ {n:'蘇菲',a:'小',g:'女',c:'法國蓬蓬裙、蝴蝶結',ph:'twin',say:'我躲在花園裡！'},
+ {n:'路易',a:'小',g:'男',c:'法國小披風、短褲',ph:'mortal',say:'城堡好大，找不到我吧！'});
+const PN_RG=['tw','tw','tw','tw','volcano','volcano','','','','desert','desert','jungle','jungle','castle','castle','castle','glacier','desert','jungle','',
+ 'tw','tw','tw','volcano','volcano','volcano','desert','desert','desert','jungle','jungle','cave','cave','cave','cave','cave','cave','volcano','ocean','ocean','ocean','ocean','ocean','glacier','glacier','glacier','glacier','glacier','castle','castle','castle'];
+/* 每關的角色：hg 躲貓貓委託人(大人)、esc 護送、hide 躲貓貓小孩(至少 3 位)、race 賽跑、thief 被偷東西的人、giv 其他委託(原本動物委託)的委託人 */
+const PN_RGS={
+ tw:{hg:[21,0],esc:[0,1],hide:[2,3,20],race:[3,22],thief:[21,1]},
+ volcano:{hg:[37,23],esc:[23,4],hide:[24,25,4],race:[5,4],thief:[37,23],giv:[23,4,5,37]},
+ desert:{hg:[9,26],esc:[26,9],hide:[27,28,17],race:[10,17],thief:[9,26],giv:[9,10,26]},
+ jungle:{hg:[29,18],esc:[18,29],hide:[11,30],race:[12,29],thief:[29,18],giv:[29,18,12]},
+ cave:{hg:[33,31],esc:[31,33],hide:[34,35,36],race:[32],thief:[33,31],giv:[31,32,33]},
+ ocean:{hg:[40,39],esc:[39,40],hide:[41,42],race:[38],thief:[40,39],giv:[38,39,40]},
+ glacier:{hg:[44,43],esc:[43,16],hide:[45,46,47],race:[16],thief:[44,43],giv:[16,43,44]},
+ castle:{hg:[15,14],esc:[14,13],hide:[49,50],race:[48,13],thief:[15,14],giv:[15,14,13,48]}};
+/* 各關特色委託(原本的動物委託，在台灣以外的迷宮改由當地人委託、改成當地故事；玩法不變) */
+const WQ_RGT={
+ desert:{cap:['我的椰棗被偷了！','我在香料水市晒的椰棗，一個晚上就被偷光了！'],herb:['駱駝吃錯草肚子痛','我的駱駝在綠洲邊吃了怪怪的草，一直趴著不肯走。'],pur:['綠洲的水變髒了','黑貓綠洲的泉水被魔物弄髒了，商隊都沒水喝。'],talk:['沙丘上有魔物在喊救命','沙丘那邊有隻魔物一直叫，好像不是要打架。'],fix:['石拱橋斷了','赤岩石拱橋被風沙吹壞了，商隊過不去。'],mea:['幫我畫沙漠地圖','風沙一吹，地形就變了，我要重新量沙漠的地圖。'],idn:['找回王陵的古陶片','王陵附近的古陶罐碎了，我想把真的碎片找回來。'],mail:['驛站的信送不完','驛站的信堆成小山了，快來幫我送！'],calm:['魔物被熱昏頭了','太陽太大，魔物都熱得氣呼呼的。'],photo:['幫我拍魔物出招','我在寫沙漠探險日記，想要魔物出招的照片。']},
+ jungle:{cap:['營地的香蕉被偷了！','我們營地掛的香蕉一串一串不見了！'],herb:['鸚鵡吃錯果子了','我養的金剛鸚鵡吃錯果子，羽毛都垂下來了。'],pur:['瀑布潭水變混了','雙神瀑布下的水潭變成紫色，魚都不見了。'],talk:['樹上有魔物在叫','樹冠上有隻魔物一直叫，聽起來好像在求救。'],fix:['吊橋斷了','探險隊吊橋的木板掉了好幾片，回不了營地。'],mea:['雨林太大了','雨林的樹長得好快，我的地圖都不準了。'],idn:['古石像的碎片','古石像碎了一地，真的碎片上有古代刻的花紋。'],mail:['雨林郵差忙不過來','營地之間的信要靠我一個人送，來不及啦！'],calm:['魔物被雷聲吵醒了','雨季打雷，把魔物都吵醒了，氣得睡不著。'],photo:['幫雨林圖鑑拍照','我在做雨林圖鑑，還缺魔物出招的照片。']},
+ cave:{cap:['我的糯米糕被偷了！','我帶進洞裡當點心的糯米糕被偷吃了！'],herb:['水牛吃錯草了','我家水牛在洞口吃錯了草，肚子脹得好大。'],pur:['暗河的水變髒了','洞裡的暗河變成紫色，下游的村子都不敢用水。'],talk:['洞裡有回音在求救','鐘乳石洞深處傳來回音，好像有魔物想說話。'],fix:['竹橋斷了','暗河上的竹橋斷了，船夫過不去。'],mea:['幫我量鐘乳洞','洞裡又暗又彎，我想畫一張準確的洞穴地圖。'],idn:['古銅鼓的碎片','地宮裡的古銅鼓碎掉了，我想找回真的碎片。'],mail:['洞裡收不到信','住在洞口的人家好多信，請幫我送進去！'],calm:['魔物怕黑在發脾氣','燈籠熄了以後，魔物怕黑，氣得亂撞。'],photo:['拍下洞穴魔物','洞裡太暗，我一直拍不到魔物出招的樣子。']},
+ volcano:{cap:['我的飯糰被偷了！','泡溫泉時放在石頭上的飯糰被偷走了！'],herb:['小狐狸吃錯草','神社後面的小狐狸吃錯草，一直打噴嚏。'],pur:['溫泉變髒了','山腳的溫泉被弄髒了，大家都不能泡了。'],talk:['紅楓下有魔物想聊天','紅楓樹下有隻魔物頭上冒問號，一直跟著我。'],fix:['朱紅木橋斷了','溪上的朱紅木橋被火山灰壓壞了。'],mea:['火山又長高了？','火山口的地形一直在變，我要重新量。'],idn:['找回古窯的陶器碎片','山上的古窯塌了，我想找回真的陶器碎片。'],mail:['賀年卡送不完','大家寄的賀年卡好多，我一個人送不完！'],calm:['魔物被地震嚇壞了','剛才地底搖了一下，魔物都嚇得亂發脾氣。'],photo:['想拍火山魔物','我想把火山魔物出招的樣子拍下來，做成明信片。']},
+ ocean:{cap:['我的魚乾被偷了！','漁船上晒的魚乾被偷走了一大半！'],herb:['小海龜吃錯海草','我救回來的小海龜吃錯海草，游不動了。'],pur:['珊瑚礁的水變髒了','珊瑚礁旁邊的海水變成紫色，珊瑚都白了。'],talk:['海底有魔物在吐泡泡','有隻魔物一直對我吐泡泡，好像想說什麼。'],fix:['高腳屋的棧橋斷了','海上高腳屋之間的木棧橋斷了，我回不了家。'],mea:['幫我量海底','海床的沙一直被浪推來推去，我想重新畫海底地圖。'],idn:['沉船古瓷的碎片','沉船裡的古瓷器碎了，我想找回真的碎片。'],mail:['島跟島之間的信','這裡有好多小島，信都要靠船送，忙不過來！'],calm:['魔物被大浪打醒了','大浪把魔物都打醒了，氣得在海底亂游。'],photo:['海底攝影','我想拍海底魔物出招的瞬間。']},
+ glacier:{cap:['我的燻鮭魚被偷了！','掛在小木屋外的燻鮭魚被偷走了！'],herb:['馴鹿吃錯苔蘚','我的馴鹿在雪地裡吃錯了苔蘚，一直發抖。'],pur:['冰泉變髒了','冰河融出來的泉水被弄髒了，村子沒乾淨的水。'],talk:['雪地裡有魔物在發抖','雪地上有隻魔物一直發抖，好像想找人說話。'],fix:['冰河上的木橋裂了','冰河上的木橋被冰擠裂了，過不去。'],mea:['冰河一直在動','冰河每天都在移動，我得重新量地圖。'],idn:['維京古陶罐碎片','雪裡挖到維京人的古陶罐碎片，我想找真的。'],mail:['雪太厚送不了信','雪下太厚，郵差走不動，請你幫忙！'],calm:['魔物冷到發脾氣','暴風雪來了，魔物冷得氣呼呼的。'],photo:['拍極光下的魔物','我想拍魔物出招的照片，配上極光一定很美。']},
+ castle:{cap:['我的可頌被偷了！','剛出爐的可頌放在窗邊，一轉身就被偷了！'],herb:['小馬吃錯草','城堡馬廄的小馬吃錯草，肚子痛得躺下了。'],pur:['噴水池變髒了','花園的噴水池被弄成紫色，玫瑰都要枯了。'],talk:['塔樓裡有魔物在嘆氣','塔樓窗口有隻魔物一直嘆氣，好像想找人聊天。'],fix:['城門木橋壞了','護城河上的木橋壞了，送貨的馬車進不來。'],mea:['幫城堡畫平面圖','城堡太大了，連僕人都會迷路，幫我量一量。'],idn:['古瓷盤的碎片','宴會廳的古瓷盤碎了，我要找回真的碎片。'],mail:['舞會邀請函','城堡舞會的邀請函好多，要送到每一區！'],calm:['魔物被鐘聲吵醒了','鐘樓的鐘聲把魔物吵醒了，氣得睡不著。'],photo:['幫城堡畫冊拍照','我在做城堡畫冊，想要魔物出招的照片。']}};
+/* 原本動物委託的說明前半段是木柵的故事，換成各地故事時只留玩法說明 */
+const WQ_RGM={
+ cap:q=>'偷東西的是「'+wqTyN(q.ty)+'」！把牠打到剩不到 1/4 血，靠近按 <b>V 捕捉</b>，答對一題就抓到了。抓 '+q.need+' 隻回來給我。',
+ herb:q=>'迷宮裡長出 7 叢發光的草，靠近按 <b>V 採集</b>。答對題目才認得出是藥草；答錯會摘到毒草被刺一下。幫我採 '+q.need+' 株藥草。',
+ talk:q=>'有一隻頭上冒「？」的「'+wqTyN(q.ty)+'」不想打架，只是想找人聊天。靠近按 <b>V 交談</b>，<b>連續答對 3 題</b>牠就會把藏起來的寶箱交給你。',
+ fix:q=>'迷宮裡有 2 座斷掉的小橋，靠近按 <b>V 修理</b>。先算對要用幾塊木板(答對題目)才修得好，修好橋邊會出現寶箱。'};
+const WQ0={};for(const k of Object.keys(WQ))WQ0[k]=Object.assign({},WQ[k]);
+function wqRg(){const k=(typeof S0!=='undefined'&&S0&&S0.tree)||TREE;return (window.Realms&&Realms.trees&&Realms.trees[k])?k:'tw'}
+function pnKids(){const R=PN_RGS[wqRg()]||PN_RGS.tw;return R.hide}
+/* 每局開始依迷宮換委託人與故事；木柵維持原本的動物委託 */
+function wqRgApply(){const rg=wqRg(),R=PN_RGS[rg]||PN_RGS.tw,T=WQ_RGT[rg];
+ for(const k of Object.keys(WQ0)){if(WQ_H.includes(k))continue;
+  if(!T||!T[k]){WQ[k]=Object.assign({},WQ0[k]);continue}
+  const o=WQ0[k],tt=T[k],mech=WQ_RGM[k]||o.d;
+  WQ[k]=Object.assign({},o,{hm:1,sz:62,t:tt[0],d:q=>'「'+tt[1]+'」<br>'+mech(q)})}
+ return R}
+function wqPnSet(R){if(!S0||!S0.wq)return;const used=new Set();S0.wq.list.forEach((w,i)=>{const D=WQ[w.q];if(!D||!D.hm)return;
+ if(w.pn==null||!PNPC[w.pn]){const ro=(w.q==='hide'?R.hg:WQ_H.includes(w.q)?R[w.q]:R.giv)||[0];let j=((L.wqPn|0)+i)%ro.length;for(let t=0;t<ro.length&&used.has(ro[j]);t++)j=(j+1)%ro.length;w.pn=ro[j]}
+ used.add(w.pn);D.nn=PNPC[w.pn].n})}
+const PNI={};function pnKey(i){const p=PNPC[i];return !p?'':i<20?'pn_'+String(i+1).padStart(2,'0')+'_walk':'h_'+p.ph+'_walk'}   /* ★ T1218at 20 位 NPC 換 Codex 正式走路圖(npc20 四批，Claude 驗收)；小孩圖本身已畫矮兩成 */
 function pnImg(i){const k=pnKey(i);if(!k)return null;let im=PNI[k];if(!im){im=PNI[k]=new Image();im.src=imU(k)}return im.complete&&im.naturalWidth?im:null}
 /* ★ 12-20 老師「NPC 很多都太小」：NPC 頭比英雄小、身體細，看起來小一號 ⇒ 大人畫到英雄的 1.1 倍高，小孩跟小孩英雄一樣高(每位照圖量的身高算) */
 const PN_SC=[1.09,1.06,1.19,1.18,1.14,1.21,1.11,1.11,1.11,1.11,1.16,1.23,1.19,1.16,1.12,1.09,1.09,1.2,1.09,1.09];
-function pnDraw(i,x,y,dir,mv,sc){const im=pnImg(i);if(!im){ctx.font='34px '+FNT;ctx.textAlign='center';ctx.fillText('🧑',x,y);return}const c=hc(im),S=DRAW*(sc||1)*(PN_SC[i]||1.1);let row=dir===1?1:dir===0?0:2,fr=mv?Math.floor(time*8)%4:0;
+function pnDraw(i,x,y,dir,mv,sc){const im=pnImg(i);if(!im){ctx.font='34px '+FNT;ctx.textAlign='center';ctx.fillText('🧑',x,y);return}const c=hc(im),S=DRAW*(sc||1)*(PN_SC[i]||(PNPC[i]&&PNPC[i].a==='小'?.9:1.05));let row=dir===1?1:dir===0?0:2,fr=mv?Math.floor(time*8)%4:0;
  shadow(x,y,S*.16);ctx.save();ctx.translate(x,y);if(dir===3)ctx.scale(-1,1);ctx.drawImage(im,fr*c,row*c,c,c,-S/2,-S*.92,S,S);ctx.restore()}
 function pnFace(i){const k=pnKey(i);return k?'<i style="float:left;margin:0 10px 4px 0;width:86px;height:86px;background:url('+imU(k)+') 0 0/400% 300% no-repeat;image-rendering:auto"></i>':''}
 /* 全圖格子路徑(BFS，只走玩家走得過去的格子) */
@@ -8707,7 +8782,7 @@ function pnWin(w,qi,x,y){w.p=w.need;const n=L.objs.find(o=>o.k==='wqn'&&o.qi===q
 function pnStart(w,qi){const n=L.objs.find(o=>o.k==='wqn'&&o.qi===qi);if(!n)return;
  if(w.q==='esc'){const z=pnFar(n,700);if(!z){w.p=w.need;return}L.objs.push({k:'wqz',qi,x:z.x,y:z.y});const mh=Math.round(Math.max(200,hero().mh*1.3));L.objs.push({k:'wqA',qi,pn:w.pn,x:n.x,y:n.y,dir:0,mv:0,hp:mh,mh});w.a={hp:mh,mh};n.hideN=1;
   const pth=pnPath(n,z)||[];for(let i=1;i<=3;i++){const p=pth[Math.floor(pth.length*i/4)];if(p)try{const ty=((S0.ens.find(e=>!e.boss&&!e.el&&e.ty!=='mimic')||{}).ty)||'goblin';const e=spawnEnemy(ty,p[0]+T,p[1],0,roomOf(p[0],p[1]));if(e)e.wqEsc=1}catch(err){}}}
- else if(w.q==='hide'){let c=0;const kids=PN_KID.slice().sort(()=>Math.random()-.5);for(const m of L.rooms.filter(wqRoomOk).sort(()=>Math.random()-.5)){if(c>=3)break;if(m===roomOf(n.x,n.y))continue;const p=pnHideSpot(m);if(!p)continue;L.objs.push({k:'wqk',qi,pn:kids[c%kids.length],x:p.x,y:p.y,dir:p.dir});c++}w.need=Math.max(1,c)}
+ else if(w.q==='hide'){let c=0;const kids=pnKids().slice().sort(()=>Math.random()-.5);for(const m of L.rooms.filter(wqRoomOk).sort(()=>Math.random()-.5)){if(c>=3)break;if(m===roomOf(n.x,n.y))continue;const p=pnHideSpot(m);if(!p)continue;L.objs.push({k:'wqk',qi,pn:kids[c%kids.length],x:p.x,y:p.y,dir:p.dir});c++}w.need=Math.max(1,c)}
  else if(w.q==='race')pnRace(w,qi,n);
  else if(w.q==='thief'){const way=[];let from=n;for(let i=0;i<4;i++){const p=pnFar(from,400);if(!p)break;way.push(p);from=p}if(way.length<2){w.p=w.need;return}let path=[];for(let i=0;i<way.length;i++){const seg=pnPath(way[i],way[(i+1)%way.length]);if(seg)path=path.concat(seg)}
   L.objs.push({k:'wqA',qi,pn:PN_THIEF,x:way[0].x,y:way[0].y,dir:0,mv:0,path,pi:0,loop:1,thief:1});toast('🦹 怪盜阿飛出現在遠方！看小地圖上的紅點',2600)}}
@@ -8752,10 +8827,10 @@ function wqGen(L){if(TUTL||!L||!L.rooms)return;const r=rngF(Math.imul((L.seed|0)
  {const h=ks.findIndex(k=>WQ_H.includes(k)),an=ks.findIndex(k=>!WQ_H.includes(k));if(h>=0&&an>=0){const a=ks[h],b=ks[an];const rest=ks.filter(k=>k!==a&&k!==b&&!WQ_H.includes(k));ks.length=0;ks.push(a,b,...rest)}L.wqPn=Math.floor(r()*1e9)}
  const rs=L.rooms.filter(m=>wqRoomOk(m)&&m.d>=1&&m.d<=4);for(let i=rs.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[rs[i],rs[j]]=[rs[j],rs[i]]}
  const mr=Math.random;Math.random=r;try{let n=0;L.wqQ=[];for(const m of rs){if(n>=2)break;const p=wqTile(m,null,L);if(!p)continue;L.objs.push({k:'wqn',qi:n,x:p.x,y:p.y});L.wqQ.push(ks[n]);n++}}finally{Math.random=mr}}
-function wqInit(){S0.wq=null;if(!L.wqQ||!L.wqQ.length)return;
+function wqInit(){S0.wq=null;wqRgApply();if(!L.wqQ||!L.wqQ.length)return;
  const mobs=(S0.ens||[]).filter(e=>!e.el&&!e.boss&&e.ty!=='mimic'),cnt={};mobs.forEach(e=>cnt[e.ty]=(cnt[e.ty]||0)+1);const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
  S0.wq={list:L.wqQ.map((q,i)=>({q,st:0,p:0,need:WQ[q].need,ty:q==='cap'?(top[0]||'goblin'):q==='talk'?(top[1]||top[0]||'goblin'):''})),set:0};
- S0.wq.list.forEach(w=>{if(!WQ[w.q].hm)return;const ro=PN_ROLE[w.q]||[0];w.pn=ro[(L.wqPn|0)%ro.length];WQ[w.q].nn=PNPC[w.pn].n})}
+ wqPnSet(wqRgApply())}
 function wqOf(o){return S0.wq&&S0.wq.list[o.qi]}
 function wqDone(w){return w.p>=w.need}
 /* 接受委託 → 把任務目標放進迷宮(離委託人遠一點的房間) */
@@ -12103,7 +12178,7 @@ function mzRestore(sv){const g=sv.g;if(!realmOpen(sv.S?.tree||g.planted?.tree||'
  L.rooms.forEach((m,i)=>{m.seen=sv.seen[i]?1:0});L.gi=sv.gi||[];
  // 舊存檔仍使用獨立商店；只有已搬到入口的新存檔恢復巡邏區標示。
  if(L.objs.some(o=>o.startShop))for(const m of L.rooms)if(m.kind==='shop')m.kind='patrol'
- S0=Object.assign({},sv.S);delete S0.rsq;
+ S0=Object.assign({},sv.S);delete S0.rsq;try{wqPnSet(wqRgApply())}catch(e){console.warn('[wqRg]',e)}
  const receipt=WH_ON&&whLoad().matReceipt
  if(sv.tea&&receipt&&receipt[0]===S0.rid&&receipt[1]===sv.tea)S0.inv={...S0.inv,mats:{},realmFood:{}};
  delete L.spawnMask;S0.hv=null;S0.hvRun=S0.hvRun||('old-'+sv.seed+'-'+sv.ts);
