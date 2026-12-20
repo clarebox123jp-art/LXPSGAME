@@ -1826,7 +1826,11 @@ function realmProgress(){
 }
 /* ★ 12-19 老師「連線模式也要有選種子和題庫的頁面同單人模式」：連線隊長出發時借用單人的種子頁(title)。GMP＝{trees(ring)→全隊已解鎖清單, onStart(route), onBack()} */
 let GMP=null;
-function realmOpen(k,progress=realmProgress()){if(GMP){try{return GMP.trees(planted?.ring||2).some(t=>t[0]===k)}catch(e){return false}}return treeOK(k)&&RealmMobs.unlocked(k,progress)}
+/* ★ 12-20 老師「連線時隊員都準備好，隊長一按出發選擇種子就會斷線跳出」：GMP.trees→mp.js sharedRoutes→__mzMP.routes 原本又呼叫 realmOpen(GMP 模式)＝自己呼叫自己，
+   錯誤被 catch 吞掉後每一層都再試一遍，變成越滾越大的無窮計算，隊長畫面當住、隊友收不到訊號＝斷線。routes 改用不經 GMP 的 realmOpenRaw */
+function realmOpenRaw(k,progress=realmProgress()){return treeOK(k)&&RealmMobs.unlocked(k,progress)}
+let GMP_IN=0;
+function realmOpen(k,progress=realmProgress()){if(GMP&&!GMP_IN){GMP_IN=1;try{return GMP.trees(planted?.ring||2).some(t=>t[0]===k)}catch(e){return false}finally{GMP_IN=0}}return realmOpenRaw(k,progress)}
 function groveMp(o){GMP=o;grovePage=1;planted=null;title()}
 function groveMpEnd(){GMP=null;try{closeModal()}catch(e){}}
 function realmName(k){return TREES[k]?.zone||'木柵森林'}
@@ -14095,7 +14099,7 @@ window.__mzRotHold=function(on){if(on){if(!paused){paused=true;return 1}return 0
    start(o)：o={team:[四位英雄代號,照 1P～4P],me:我是第幾位(0～3),seed,ring}；同一個 seed 每台產生同一張地圖。newRun 會把「我」排到第 0 位，其他人照原順序。
    B-1 同步走動；B-2(12-13)怪物和戰鬥在隊長那台算、隊友那台顯示結果，出手用 mpAct 通知，電腦隊友可以照規則切換。連線局不寫單人存檔。 */
 window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClose:()=>{if(GMP)groveMpEnd()},
- realmProgress,routes:(n=realmProgress(),ring=2)=>({trees:TREE_K.filter(k=>realmOpen(k,Math.min(n,realmProgress()))).map(k=>[k,realmLabel(k,ring),TREES[k].d]),subs:Object.keys(QDB),reviewSelect,puzzles:PUZ,parse:parseCode}),on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
+ realmProgress,routes:(n=realmProgress(),ring=2)=>({trees:TREE_K.filter(k=>realmOpenRaw(k,Math.min(n,realmProgress()))).map(k=>[k,realmLabel(k,ring),TREES[k].d]),subs:Object.keys(QDB),reviewSelect,puzzles:PUZ,parse:parseCode}),on:/[?&]mp=1(&|$)/.test(location.search),tick:null,sw:null,act:null,onTele:null,cards:null,_r:0,
  forestNet,forestRead,owned:()=>HKEYS.filter(canUse),name:k=>HD[k]?HD[k].n:k,spr:k=>imU('h_'+k+'_walk'),rar:k=>(window.MZT_RAR||{})[MZ_NAME[k]]||'',
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {g:gemNetOf(k)||undefined,k,lv:s.L,xp:mzHXp(k),hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
  hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms,1),hideTitle:()=>{try{closeModal()}catch(e){}try{$('modal').style.display='none'}catch(e){}},gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get detail(){return mzDetails},get paused(){return paused},get time(){return time},
