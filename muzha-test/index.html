@@ -152,7 +152,7 @@ body.portrait #rot{display:flex}
 
 <div id="game"><div id="mpWaitBox"><span>正在開啟連線大廳…</span><button id="mpCancel" class="tool">返回首頁</button></div><iframe id="frame" title="小英雄大對抗・幻境迷宮試玩版" allow="autoplay; fullscreen"></iframe></div>
 
-<script src="mz_account.js?v=T1218ck"></script><script src="mz_prefs.js?v=T1218bh"></script><script src="mz_set.js?v=T1218bh"></script>
+<script src="mz_account.js?v=T1218cl"></script><script src="mz_prefs.js?v=T1218bh"></script><script src="mz_set.js?v=T1218bh"></script>
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
@@ -385,7 +385,11 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
     return afterLobby(()=>window.MZTrialAccount?MZTrialAccount.finish(begin):begin())
   };   /* ★ 12-14 老師：教學關沒過不能連線——連線畫面的「去茶館找小天使」：回單人，進茶館由小天使帶去教學關 */
   document.getElementById('mpB').addEventListener('click',startMp);
-  if(mpRoom){if(entryReady())setTimeout(startMp,0);else window.addEventListener('mz-account-ready',startMp,{once:true})}
+  /* ★ 12-20 老師「有的玩家連線時遊玩紀錄沒有被保存」：直接開公開試玩版的舊邀請連結＝訪客，等級只存在這台裝置、不進帳號 ⇒ 先提醒，建議回主遊戲登入再加入 */
+  function mpGuestAsk(go){if(window.MZTrialAccount||parent!==window)return go();var w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center';
+   w.innerHTML='<div style="background:#fff8e6;color:#3a2a10;max-width:min(92vw,480px);padding:20px 22px;border-radius:16px;border:3px solid #c9a24a;font:600 17px/1.6 system-ui;text-align:center"><div style="font-size:21px;font-weight:900;margin-bottom:8px">🤝 朋友邀請你加入（房號 '+mpRoom+'）</div>你現在是用「訪客」身分開啟，角色等級只會存在這台裝置，<b>不會存進你的帳號</b>。<br>建議先回主遊戲登入，系統會自動帶你進這個房間。<div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button id="mpgMain" style="font:800 17px system-ui;padding:10px 16px;border-radius:12px;border:0;background:#e8b84a;color:#2a1a00;cursor:pointer">回主遊戲登入加入</button><button id="mpgGuest" style="font:700 16px system-ui;padding:10px 16px;border-radius:12px;border:2px solid #b08a3a;background:#fff;color:#5a3a10;cursor:pointer">用訪客加入</button></div></div>';
+   document.body.appendChild(w);w.querySelector('#mpgMain').onclick=function(){location.href=new URL('../index.html?mzroom='+mpRoom,location.href).href};w.querySelector('#mpgGuest').onclick=function(){w.remove();go()};try{w.querySelector('#mpgMain').focus()}catch(e){}}
+  if(mpRoom){mpGuestAsk(function(){if(entryReady())setTimeout(startMp,0);else window.addEventListener('mz-account-ready',startMp,{once:true})})}
   function full(){if(window.MZSET&&MZSET.fsToggle)return MZSET.fsToggle();try{document.documentElement.requestFullscreen()}catch(e){}}
   document.getElementById('backMain').onclick=function(){
     try{if(parent!==window&&typeof parent._mzClose==='function'){afterLobby(function(){if(window.MZTrialAccount)MZTrialAccount.finish(()=>parent._mzClose());else parent._mzClose()});return}}catch(e){}
@@ -407,7 +411,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1218ck',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1218cl',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}

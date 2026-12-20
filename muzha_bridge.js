@@ -77,6 +77,20 @@
   };
   // ★ 12-14 老師：「主遊戲也連接試玩版的gm選單。」只有 GM 能開；那一頁自己還會用雲端 mzAdmins 再檢查一次
   W._mzTestGm = function(){ try{ if(!W._mzIsGM()) return false; W.open('muzha-test/gm.html', '_blank'); return true; }catch(_){ return false; } };
+  // ★ 12-20 老師「有的玩家連線時遊玩紀錄沒有被保存」：迷宮邀請連結改成 主遊戲網址?mzroom=房號，登入、讀完存檔後自動開迷宮並帶房號
+  // (以前連結直接開公開試玩版＝訪客存檔，等級只存在那台裝置、不進帳號)
+  (function(){
+    var m=/[?&]mzroom=(\d{6})(&|$)/.exec(location.search); if(!m) return; var code=m[1];
+    try{ var u=new URL(location.href); u.searchParams.delete('mzroom'); history.replaceState(null,'',u.pathname+u.search+u.hash); }catch(_){}
+    var t0=Date.now(), said=0, timer=setInterval(function(){
+      if(Date.now()-t0>600000){ clearInterval(timer); return; }
+      if(document.getElementById('mz-overlay')) return;
+      var u=W._gUserId;
+      if(!u){ if(!said&&Date.now()-t0>4000){ said=1; try{ _showInGameToast('登入後會自動帶你進入朋友的幻境迷宮房間（房號 '+code+'）','#ffaa44',6000); }catch(_){} } return; }
+      if(!W._mzTestOn||!W._mzTestOn()||W._fbAuth?.currentUser?.uid!==u||W._dataReadyForUid!==u||!W._progressLoaded) return;
+      clearInterval(timer); W._mzTestOpen(0, code);
+    },500);
+  })();
   // ★ 12-14 開體驗版(muzha-test 首頁，同一份檔案)。進去前先說明「完全不發獎勵」
   // 同一分頁、同一帳號、同一次回茶館才接續，實際存檔另由迷宮核對。
   (function(){
@@ -95,7 +109,7 @@
       W._mzTestOpen(rec.stamp);
     },500);
   })();
-  W._mzTestOpen = function(resumeStamp){
+  W._mzTestOpen = function(resumeStamp, joinRoom){
     try{
       if(!W._mzTestOn()) return;
       if(!W._gUserId && !W._mzIsGM()){ _showInGameToast('請先登入再進入幻境迷宮', '#ffaa44', 3000); return; }
@@ -108,13 +122,14 @@
         ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:#0d1a12;';
         var fr = document.createElement('iframe'); fr.id = 'mz-frame'; fr.setAttribute('allow', 'autoplay; fullscreen');
         fr.style.cssText = 'border:0;width:100%;height:100%;display:block;';
-        fr.src = 'muzha-test/index.html?from=main&v='+Date.now()+   /* ★ v5.849.0 老師 12-18「檢查主遊戲和開放測試版是否完全同步」：原本固定 v=T1217f，迷宮首頁可能吃到瀏覽器裡的舊檔(首頁再決定 game.html 版本)；改成每次開都拿最新首頁，和直接開試玩版一樣新 */ (Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'');
+        fr.src = 'muzha-test/index.html?from=main&v='+Date.now()+   /* ★ v5.849.0 老師 12-18「檢查主遊戲和開放測試版是否完全同步」：原本固定 v=T1217f，迷宮首頁可能吃到瀏覽器裡的舊檔(首頁再決定 game.html 版本)；改成每次開都拿最新首頁，和直接開試玩版一樣新 */ (Number.isSafeInteger(resumeStamp)&&resumeStamp>0?'&resumeUpdate='+resumeStamp:'')+(/^\d{6}$/.test(joinRoom||'')?'&room='+joinRoom:'');
         ov.appendChild(fr); document.body.appendChild(ov);
         try{ fr.focus(); }catch(_){}
       };
       // ★ 12-14 總部：從主遊戲進來只跳這一則(試玩版自己的「測試版說明」這時不再跳)。老師原話補充的那句和試玩版說明文字一致
       var msg = '🧪 幻境迷宮【體驗版・不發獎勵】\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。\n在體驗版裡拿到的任何東西（知識幣、裝備、道具、英雄…）都「不會」發放到你的帳號，也不會動到你原本的存檔；體驗版的進度只存在這台裝置上。\n\n🦸 目前開放所有英雄進行試玩，未來正式版將讓玩家使用迷宮專用召喚卷選擇解鎖喜歡的角色。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
       if(Number.isSafeInteger(resumeStamp)&&resumeStamp>0){go(true);return}
+      if(/^\d{6}$/.test(joinRoom||'')) msg = '🤝 朋友邀請你一起玩幻境迷宮（房號 '+joinRoom+'）\n\n'+msg;
       try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
       go(W.confirm(msg));
     }catch(e){ console.warn('[幻境迷宮] 體驗版開啟失敗', e); }

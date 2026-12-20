@@ -117,7 +117,7 @@ function home(err){view='home';
   if(N.mode!=='off'&&!NM.get()){setHtml('<h2>🤝 跟朋友連線</h2><p>先讓茶老伯知道怎麼稱呼你。</p>');NM.ask(function(){home(err)});return}
   if(N.mode==='off'){setHtml('<h2>🤝 跟朋友連線</h2><p>連線功能還沒開放，老師開放後就能用。</p><div class="row"><button class="b w2" id="mpX">回單人試玩</button></div>');$('mpX').onclick=quitToSolo;return}
   setHtml('<h2>跟朋友連線</h2>'+
-   '<p class="hint">最多 4 人 · 免登入 · 不存檔、不發獎勵</p>'+
+   '<p class="hint">最多 4 人 · 角色等級會保存'+((function(){try{return !!(window.MZTrialAccount||parent.MZTrialAccount)}catch(e){return false}})()?'到你的帳號':'在這台裝置(訪客)')+' · 連線場不發獎勵</p>'+
    (INV?'<p class="inv">受邀房號 <b>'+esc(INV)+'</b></p>':'')+
    '<div class="row">稱呼 <b id="mpNickT" style="color:#1f6a3a">'+esc(NM.get())+'</b>'+(NM.fixed()?'':'<button class="b" id="mpNickE">改稱呼</button>')+'</div>'+
    '<div class="actions"><div class="row join"><button class="b" id="mpNew">開新房間</button><span>或</span><input id="mpCode" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="六位數房號" placeholder="六位數房號" value="'+esc(INV)+'"><button class="b" id="mpJoin">加入</button></div>'+
@@ -228,7 +228,7 @@ function join(nick,c){if(!/^\d{6}$/.test(c))throw fail('房號是 6 個數字，
 /* ---------- 等候室 ---------- */
 function enter(s,c,n){idleSince=Date.now();slot=s;code=c;mySeat=n;try{window.MZSocial&&window.MZSocial.room(c)}catch(e){}view='lobby';pick=null;cmp=null;lobReset();try{sessionStorage.setItem('mp_room',JSON.stringify({s:s,c:c,n:n}))}catch(e){}
   offs.push(N.on('mzRooms/'+s,function(r){if(slot===s&&code===c&&!leaving)onRoom(r)},function(){if(slot===s&&code===c&&!leaving)leaveLocal('你已經不在這間房了')}))}
-function invUrl(){var u;try{u=new URL(parent!==window?parent.location.href:location.href)}catch(e){u=new URL(location.href)}if(/game\.html$/.test(u.pathname))u=new URL('index.html',u.href);u.search='?room='+code;u.hash='';return u.href}
+function invUrl(){var u=new URL('../index.html',location.href);u.search='?mzroom='+code;u.hash='';return u.href}   /* ★ 12-20 邀請連結改走主遊戲(登入後自動進房，等級存進帳號)；location 是 muzha-test/game.html，../index.html＝主遊戲 */
 function leaveLocal(m,quiet){INV='';code='';seatU={};try{window.MZSocial&&window.MZSocial.room('')}catch(e){}try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play')}catch(e){}offs.forEach(function(f){try{f()}catch(e){}});offs=[];slot=null;room=null;mySeat=0;lobStop();if(!started&&!quiet)home(m)}
 function parse(s){try{return JSON.parse(s)||{}}catch(e){return {}}}
 function isAsk(r,i){return !!(r.seats&&r.seats[i]&&r.card&&r.card[i]&&String(r.card[i]).indexOf('"q":')>0&&parse(r.card[i]).q)}   /* 還在等同意的申請人：先佔一個座位，但不算隊員 */
@@ -1290,12 +1290,15 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(sendWorld.g&&(sendWorld.g!=='g/'||secLast.g))sec('g',sendWorld.g,3000);
   sec('m','m'+mStr(),2500);if(MPF)rwPut(G.eng.rwGet(),false);
   if(S.dead||S.won||S.timeUp||now-(S.reportAt||0)>1000){S.reportAt=now;sec('J','J'+partyReport(S),4000)}
+  /* ★ 12-20 老師「有的玩家連線時遊玩紀錄沒有被保存」：隊友的經驗原本夾在場地大包(F，切段、優先度低)裡，打完 BOSS 那一大筆常常還沒湊齊就結束了。
+     改成獨立的小封包 L(四人經驗總數)，最優先、有變就送、1.5 秒補送；結束那一包一定附上最後的經驗 */
+  {const lx='L'+JSON.stringify(G.eng.partyXp());if(S.dead||S.won||S.timeUp){if(out.every(function(z){return z.charAt(0)!=='L'}))out.push(lx);secLast.L=lx;secAt.L=now}else sec('L',lx,1500)}
   if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));forget()}
   if(!out.length)return;
   /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
      飛行道具(j)、掉落物(i)、地形(g)剛好排在後面，就被切掉了，而且還被記成「已經送過」，要等下一次變化或 3 秒後才補。
      現在改成整段取捨：照重要順序挑(結束＞飛行道具＞預警＞掉落物＞怪物動態＞怪物名單＞地形＞幻境幣)，裝不下的整段留到下一包，並記成「還沒送」。 */
-  var PR={x:0,J:.1,Y:.2,K:.4,F:4.5,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
+  var PR={L:-1,x:0,J:.1,Y:.2,K:.4,F:4.5,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
   ord.forEach(function(s,i){if(i===0||len+s.length+1<=2900){ok[s.charAt(0)]=1;len+=s.length+1}else{var k=s.charAt(0);delete secLast[k];delete secAt[k];if(k==='e')eLast={};wInfo.cut=(wInfo.cut||0)+1}});
   out=out.filter(function(s){return ok[s.charAt(0)]});if(ok.j)projQ.forEach(function(z){z.n=(z.n|0)+1});
   var d=out.join('\n');if(d.length>2900)d=d.slice(0,2900);
@@ -1308,6 +1311,7 @@ function onEv(e){if(!e||e.t<gT0||isHost&&evLast)return;var p=String(e.d||'').spl
 /* 隊友那台：照隊長傳來的樣子更新畫面 */
 function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t<gT0)return;wSeenT=w.t;var now=performance.now();lastW=now;if(isHost)return;var d=String(w.d);cnt('dn','世界',d.length+24);wInfo.bytes+=d.length+24;wInfo.n++;
   d.split('\n').forEach(function(sec){var k=sec.charAt(0),v=sec.slice(1),i;
+    if(k==='L'){try{G.eng.applyXp(JSON.parse(v))}catch(e){}return}
     if(k==='J'){readReport(S,v);return}
     if(k==='D'){
      try{
