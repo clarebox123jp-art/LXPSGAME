@@ -732,6 +732,8 @@ button,input,select,textarea{font-family:inherit}
 /* ★ T1218o 老師 12-18：隊友書籤放進「隊伍詳情」標題列、天賦放到爆發下面、狀態放到角色圖右邊(等級上方)、裝備說明收成「?」 */
 .tiH2 .titab{display:inline-flex;vertical-align:middle;margin:0 .5em;gap:4px}
 .tiH2 .tit .tchs{width:34px;height:34px}
+/* ★ 12-20 老師「搖桿打開隊伍詳情的快捷鍵很難按，統整到暫停鍵，L1 R1 切分頁」：暫停和隊伍詳情標題列共用一排分頁(⏸ 選單＋四位隊友) */
+.tit.tip{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.tit.tip span{position:static!important;background:none!important;color:#5a3a00!important;font:900 20px system-ui!important;padding:0!important;line-height:1!important}
 .tisth{margin:2px 0 3px;font-size:13px;line-height:1.3}
 .tiH2 .tihint{display:none!important}
 .tic1 .tih>div:last-child{flex:1;min-width:0}
@@ -7398,7 +7400,7 @@ addEventListener('keydown',e=>{if(S0?.resting||S0?.mp&&window.__mzMP.quizPaused?
  if(MVK.includes(e.code)&&(window.__mzTea?.isOpen()||(e.repeat&&!keys[e.code])))return;
  if(e.repeat){keys[e.code]=1;return}keys[e.code]=1;
  if(MVK.includes(e.code)&&S0){const n=performance.now();if(lastMK.c===e.code&&n-lastMK.t<300)S0.runK=1;lastMK={c:e.code,t:n}}   /* 連點兩下方向鍵 ⇒ 奔跑 */
- if($('modal').style.display==='flex'){if((e.code==='Escape'&&S0&&!S0.dead&&!S0.won&&modalCanClose)||(e.code==='KeyP'&&TINFO)||(e.code==='KeyM'&&$('bigmap'))||(MKEY&&e.code===MKEY&&modalCanClose&&S0&&!S0.dead&&!S0.won))closeModal();else if(TINFO&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD')&&S0){const n=S0.team.length;teamInfo((TINFO_I+(e.code==='ArrowLeft'||e.code==='KeyA'?n-1:1))%n)}return}
+ if($('modal').style.display==='flex'){if((e.code==='Escape'&&S0&&!S0.dead&&!S0.won&&modalCanClose)||(e.code==='KeyP'&&TINFO)||(e.code==='KeyM'&&$('bigmap'))||(MKEY&&e.code===MKEY&&modalCanClose&&S0&&!S0.dead&&!S0.won))closeModal();else if(TINFO&&!e.__mzGp&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD')&&S0){const n=S0.team.length;teamInfo((TINFO_I+(e.code==='ArrowLeft'||e.code==='KeyA'?n-1:1))%n)}return}
  if(paused)return;const c=e.code;if(INB()&&c!=='Escape'){if(c==='Space'||c==='Tab')e.preventDefault();return}   /* ★ v5.738.0 開場演出 3 秒不能操作 */
  {const kb={Space:'bJump',KeyK:'bRoll',ShiftLeft:'bRoll',ShiftRight:'bRoll',KeyT:'bGT',KeyY:'bGY',KeyE:'bS1',KeyU:'bS1',KeyR:'bS2',KeyI:'bS2',KeyQ:'bBu',KeyO:'bBu',KeyJ:'bAtk',KeyL:'bGuard'}[c];if(kb){const bb=$(kb);bb.classList.add('kp');setTimeout(()=>bb.classList.remove('kp'),140)}}
  if(c==='Space'){doJump();e.preventDefault()}else if(c==='KeyK'||c==='ShiftLeft'||c==='ShiftRight')doRoll();else if(c==='KeyT'||c==='KeyY'){if(!e.ctrlKey&&!e.metaKey&&!e.altKey)skDown(c==='KeyT'?'gT':'gY')}else if(c==='KeyE'||c==='KeyU')skDown('s1');else if(c==='KeyR'||c==='KeyI')skDown('s2');else if(c==='KeyQ'||c==='KeyO')skDown('bu');else if(c==='KeyJ')atkDown();else if(c==='KeyL')guardOn();
@@ -7480,7 +7482,7 @@ addEventListener('mz-pref-refresh',()=>{PADC=null});
 
 function gpKind(id){id=String(id||'');if(/xbox|xinput|045e/i.test(id))return 'xb';   /* ★ 12-19 Xbox 無線手把的名稱也含「Wireless Controller」，要先判斷 Xbox，否則被當成 PS */
  return /nintendo|pro controller|joy-?con|057e/i.test(id)?'sw':/dualsense|dualshock|wireless controller|054c|playstation/i.test(id)?'ps':'xb'}
-function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{const ev=new KeyboardEvent(dn?'keydown':'keyup',{code,key:code==='Space'?' ':/^Key[A-Z]$/.test(code)?code.slice(3).toLowerCase():/^Digit\d$/.test(code)?code.slice(5):code,bubbles:true,cancelable:true});Object.defineProperty(ev,'__mzKm',{value:1});(document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body).dispatchEvent(ev)}catch(e){}}
+function gpKey(code,dn){if(!!GPD.sent[code]===dn)return;GPD.sent[code]=dn;try{const ev=new KeyboardEvent(dn?'keydown':'keyup',{code,key:code==='Space'?' ':/^Key[A-Z]$/.test(code)?code.slice(3).toLowerCase():/^Digit\d$/.test(code)?code.slice(5):code,bubbles:true,cancelable:true});ev.__mzGp=1;Object.defineProperty(ev,'__mzKm',{value:1});(document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body).dispatchEvent(ev)}catch(e){}}
 function gpUp(){for(const c in GPD.sent)if(GPD.sent[c])gpKey(c,false);if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}}
 /* ★ 12-19 老師「類比搖桿沒作用，PS 搖桿只有 X 按了有反應(暫停)」：原本用「畫面中央最大的一層有按鈕」判斷選單，探險中會把遊戲畫面本身(上面有虛擬按鈕)當成選單
    ⇒ 類比只會移動框框、✕ 被當成「返回」送出 Esc＝暫停。改成：探險中只認真正的視窗；茶館裡沒開視窗時當成走路模式。 */
@@ -7538,7 +7540,7 @@ function gpTx(b){return (b.textContent||b.getAttribute('aria-label')||'').trim()
 function gpDef(L,bs){bs=bs||gpBtns(L);if(L.gpDef){const d=L.gpDef();if(d&&bs.includes(d))return d}
  const no=bs.filter(b=>GP_NO.test(gpTx(b)));if(no.length&&bs.length<=4&&bs.some(b=>!no.includes(b)&&GP_YES.test(gpTx(b))))return no[0];
  return bs.find(b=>b.matches('.pri:not([disabled])'))||bs.find(b=>/先進入|繼續|確定|好|出發|開始|選難度|下一步|^\s*▶|›\s*$/.test(b.textContent.trim()))||bs[0]}
-function gpKeyOf(b){return b.id?'#'+b.id:b.dataset?(b.dataset.star!=null?'s'+b.dataset.star:b.dataset.k!=null?'k'+b.dataset.k+(b.className&&b.className.baseVal==null?'.'+String(b.className).split(' ')[0]:''):b.dataset.id!=null?'i'+b.dataset.id:''):''}
+function gpKeyOf(b){return b.id?'#'+b.id:b.dataset?(b.dataset.f!=null?'f'+b.dataset.f+'.'+String(b.className).split(' ')[0]:b.dataset.j!=null&&b.classList.contains('tit')?(b.classList.contains('on')?'tit':''):b.dataset.star!=null?'s'+b.dataset.star:b.dataset.k!=null?'k'+b.dataset.k+(b.className&&b.className.baseVal==null?'.'+String(b.className).split(' ')[0]:''):b.dataset.id!=null?'i'+b.dataset.id:''):''}
 /* 視窗內容換掉(同一個 #modal 換畫面、星盤重畫…)或框框掉回 body：回到同一顆(同 id／同一顆星／同一張卡)，找不到就放主要按鈕 */
 function gpFocusDef(L){const bs=gpBtns(L),k=GPD.lf;let t=k&&bs.find(b=>gpKeyOf(b)===k)||null;if(!t)t=gpDef(L,bs);if(t){t.focus({preventScroll:true});t.scrollIntoView?.({block:'nearest'})}return t}
 function gpClick(a){if(!a||a.tagName==='SELECT')return;if(typeof a.click==='function'){a.click();return}   /* SVG(天賦星盤的星星)沒有 click()：先送 Enter(星盤會選這顆並把框框移到「點亮」)，沒人處理再送 click */
@@ -7558,7 +7560,8 @@ function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');co
  /* ★ 12-20 老師「方向鍵要能直接從右邊跳到左邊，現在要先往下才能去左邊」：原本只比中心點，下面一顆很寬的按鈕中心反而比較近 ⇒ 改照按鈕邊緣判斷：
     1) 先找整顆都在那個方向、而且跟目前按鈕同一排(左右)或同一欄(上下)有重疊的，挑最近的；2) 同排/欄到底了就繞回另一頭(最遠那顆)；3) 同排/欄只有自己時才找斜方向最近的 */
  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,T=6;let best=null,bd=1e9;
- const ov=q=>dx?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q.right)-Math.max(r.left,q.left);
+ const ex=dx?Math.min(40,r.height*.8):Math.min(24,r.width*.25);   /* 同排容許上下錯開一點(例如素質加點四欄 + 鈕高低不齊) */
+ const ov=q=>dx?Math.min(r.bottom+ex,q.bottom)-Math.max(r.top-ex,q.top):Math.min(r.right+ex,q.right)-Math.max(r.left-ex,q.left);
  const gap=q=>dx>0?q.left-r.right:dx<0?r.left-q.right:dy>0?q.top-r.bottom:r.top-q.bottom;
  for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),g=gap(q);if(g<-T)continue;const o=ov(q),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;
   if(o<=4)continue;const d=Math.max(0,g)+Math.abs(dx?y:x)*.3;if(d<bd){bd=d;best=b}}
@@ -9120,6 +9123,8 @@ function gearSell(back){const bag=myBag();showModal('<h2>💰 賣裝備給茶農
  $('mOk').onclick=()=>openShop(back);$('mbox').querySelectorAll('.gsl').forEach(b=>b.onclick=()=>{if(S0.mp){mpReq('s~g:'+b.dataset.g,ok=>{if(ok)advSfx('sfx-sell-item',.6);gearSell(back)});return}const g=gearTake(b.dataset.g);if(!g)return;S0.coins+=gearSellP(g);advSfx('sfx-sell-item',.6);gearSell(back)})}
 function gearAll(){return (S0.gearBag||[]).concat(...S0.team.map(t=>t.eq||[]))}
 /* ===== ★ 12-08 老師：P 鍵（或長按左上隊友頭像）開「四人詳情」：狀態剩幾秒、能力、技能、裝備；開著時遊戲暫停，Esc／✕／再按 P 關閉 ===== */
+function ptabHtml(cur){const T=S0&&S0.team&&!S0.dead&&!S0.won?S0.team:[];return '<div class="titab"><button class="tit tip'+(cur<0?' on':'')+'" data-j="-1" title="暫停選單"><span>⏸</span></button>'+T.map((m,j)=>'<button class="tit'+(j===cur?' on':'')+(m.alive?'':' dead')+'" data-j="'+j+'" title="'+esc(m.d.n)+'">'+chibiH(m.k,'tchs')+'<span>'+(j+1)+'</span></button>').join('')+'</div>'}
+function ptabBind(){const bx=$('mbox');bx.querySelectorAll('.tit').forEach(b=>{const j=+b.dataset.j;if(b.classList.contains('on'))return;b.onclick=j<0?()=>{TINFO=0;bx.classList.remove('wide');openPause()}:()=>{TINFO=1;teamInfo(j)}})}
 let TINFO=0;const CLSN={m:'近戰',r:'遠程',c:'中程'};
 function stSec(v){const t=v&&typeof v==='object'?v.t:v;return t>0&&t<900?Math.ceil(t)+' 秒':''}
 /* ★ 12-10 老師：四人詳情改成一次只看 1 人、可以翻頁(◀ ▶、上方頭像、左右方向鍵、手指左右滑)；能力／狀態／技能／天賦／裝備用不同色塊分開。
@@ -9153,7 +9158,7 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
  const bonus=equipmentSummary(t);
  const atk=Math.round(d.atk*(blessing.atkMul||1)*10)/10,hpP=Math.max(0,Math.min(100,Math.round(100*t.hp/t.mh)));
  const ATM='<div class="tblk atm" style="background:#1c2430;color:#fff;border-radius:10px;padding:6px 10px;font-size:15px">'+fmAtHtml(t.k,true,atOpen(t.k)?2:1)+'</div>';   /* ★ 12-12 成長素質：喝了藥水還沒加完點時放最上面 */
- const tabs='<div class="titab">'+S0.team.map((m,j)=>'<button class="tit'+(j===i?' on':'')+(m.alive?'':' dead')+'" data-j="'+j+'" title="'+esc(m.d.n)+'">'+chibiH(m.k,'tchs')+'<span>'+(j+1)+'</span></button>').join('')+'</div>';
+ const tabs=ptabHtml(i);
  const card='<div class="tic1'+(t.alive?'':' dead')+'"><div class="tiL"><div class="tih">'+chibiH(t.k)+'<div><b style="font-size:19px">'+(i+1)+'. '+esc(d.n)+'</b>'+(i===S0.ai?' <span class="titag ld">隊長</span>':'')+(t.alive?'':' <span class="titag dd">倒下</span>')+'<br><small>'+(CLSN[d.cls]||'')+(d.melee?'・近身':'・遠距')+'</small><div class="tisth"><span class="tisl">狀態</span>'+sts+'</div>'+mzXpHtml(t)+'</div></div>'
   +(atOpen(t.k)?ATM:'')+'<div class="tblk ab"><div class="tbt">能力'+''+'</div><div class="tabg"><div class="tab hp"><small>❤ 血量'+bonus.stat('hp')+'</small>'+'<b>'+hpD(t.hp)+' / '+hpD(t.mh)+'</b><i style="width:'+hpP+'%"></i></div><div class="tab"><small>⚔ 攻擊'+bonus.stat('atk')+'</small>'+'<b>'+atk+'</b></div><div class="tab"><small>✨ 特技'+bonus.stat('sp')+'</small>'+'<b>'+d.sp+'</b></div><div class="tab"><small>💨 速度'+bonus.stat('spd')+'</small>'+'<b>'+(d.spd||0)+'</b></div></div>'+bonus.details+'</div>'
   +(atOpen(t.k)?'':ATM)
@@ -9161,14 +9166,16 @@ function teamInfo(sel){if(!S0||!S0.team||S0.dead||S0.won)return;if($('modal').st
   +'<div class="tblk sk"><div class="tbt">技能</div>'+sk+(d.tal?'<div class="tsk tal"><div class="tskh"><span class="tskt">🌟 天賦</span></div><div class="tskd">'+esc(vagueD(d.tal))+'</div></div>':'')+'</div>'
   +'<div class="tblk eqb"><div class="tbt">裝備 <button type="button" class="eqQ" aria-label="裝備說明">?</button>'+((S0.gearBag||[]).length&&!S0.mp?'<button type="button" class="mb eqAuto" id="eqAuto">⚡ 一鍵自動裝備</button>':'')+'</div><div>'+eq+'</div></div></div></div>';
  const bag=myBag();const bagH='<h3 style="margin:10px 0 4px">🎒 這局撿到、還沒穿的裝備（'+bag.length+'）</h3>'+(bag.length?'<div class="tibag">'+bag.map(g=>'<div class="tib" style="border-color:'+g.color+'">'+gearIco(g,40)+'<div><b style="color:'+g.color+'">'+esc(g.rn)+'</b>・'+esc(g.slotN)+'・<b>'+esc(g.n)+'</b><br><small>'+gearTxtM(g).join('、')+'</small><br>'+S0.team.map((m,j)=>'<button class="mb tie" data-g="'+esc(g.gid)+'" data-i="'+j+'">給 '+(j+1)+'.'+esc(m.d.n)+'</button>').join('')+'</div></div>').join('')+'</div>':'<p style="font-size:13px;color:#668">開寶箱、打倒 BOSS 有機會拿到迷宮專用裝備。每人六個部位各穿 1 件，換上新的會把舊的放回包包。物品包最多 50 格，滿了要賣給茶農阿伯或丟掉。裝備和至寶限迷宮使用，無法帶到主遊戲。</p>');
- const n=S0.team.length;
+ const n=S0.team.length,inFm=!!document.activeElement?.closest?.('.fm-at');
  showModal('<h2 class="tiH2" title="遊戲暫停中・P／Esc 關閉・◀ ▶ 或左右滑換人" style="margin:0 0 6px">👥 隊伍詳情 '+tabs+'<small class="tihint" style="font-size:13px;color:#668">（遊戲暫停中・P／Esc 關閉・◀ ▶ 或左右滑換人）</small><button class="mb" id="tiX" style="float:right">✕</button></h2>'+'<div class="tipg"><button class="mb tinv" id="tiP" aria-label="上一位">◀</button><div class="tiw" id="tiW">'+card+'</div><button class="mb tinv" id="tiN" aria-label="下一位">▶</button></div><details class="tibx"'+(TIBX?' open':'')+'><summary>🎒 包包裡的裝備（'+bag.length+'）・物品包 '+bagCount()+'/'+BAG_MAX+' 格・📜 任務</summary>'+bagH+questHtml()+'</details>',true);   /* ★ 12-11 裝備袋／任務收合，一頁看完一位 */
  const tbx=$('mbox').querySelector('.tibx');if(tbx)tbx.ontoggle=()=>{TIBX=tbx.open};
  $('mbox').classList.add('wide');TINFO=1;$('tiX').onclick=closeModal;if($('eqAuto'))$('eqAuto').onclick=e=>{e.stopPropagation();gearAuto()};{const q=$('mbox').querySelector('.eqQ');if(q)q.onclick=e=>{e.stopPropagation();toast('點一個部位：換裝備、和隊友交換、卸下（紅色數字＝包包裡有幾件可以換）。🛠️ 鑲嵌、洗鍊、研磨請到冒險者茶館的工作台',4200)}}if($('dqC'))$('dqC').onclick=dqClaim;
  const go=j=>{TINFO_I=(j+n)%n;teamInfo(TINFO_I)};
 
- $('tiP').onclick=()=>go(i-1);$('tiN').onclick=()=>go(i+1);$('mbox').querySelectorAll('.tit').forEach(b=>b.onclick=()=>go(+b.dataset.j));fmAtBind(t.k,$('mbox'),()=>teamInfo(i));potRefresh();
+ $('tiP').onclick=()=>go(i-1);$('tiN').onclick=()=>go(i+1);ptabBind();fmAtBind(t.k,$('mbox'),()=>teamInfo(i));potRefresh();
  pageCard($('tiW'),n,()=>TINFO_I,go);
+ /* ★ 12-20 老師「投資成長素質要能直接上下左右進去加點和確認」：用搖桿時，還有點數沒加就把框框直接放在第一個 ＋ 上(加點後重畫會留在原本那顆) */
+ if(atOpen(t.k)&&!inFm&&document.documentElement.classList.contains('gpNav')){const f=$('mbox').querySelector('.fm-at .ap:not([disabled])')||$('fmAtOk');if(f)setTimeout(()=>{try{f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}catch(e){}},80)}
  $('mbox').querySelectorAll('.tie').forEach(b=>b.onclick=()=>gearEquip(b.dataset.g,+b.dataset.i));$('mbox').querySelectorAll('.tiu').forEach(b=>b.onclick=()=>gearOff(+b.dataset.i,b.dataset.g));$('mbox').querySelectorAll('.eqs').forEach(b=>b.onclick=()=>{TI_SL=TI_SL===b.dataset.s?null:b.dataset.s;teamInfo(i)});$('mbox').querySelectorAll('.tisw').forEach(b=>b.onclick=()=>gearSwap(i,+b.dataset.j,TI_SL))}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&modalCanClose&&S0&&!S0.won&&!S0.dead)closeModal()});
 function openPause(){
@@ -9187,8 +9194,8 @@ function openPause(){
  if(window.MZSET)choices.push('<button id="pSet">⚙ 設定</button>')
  choices.push('<button id="pH">📖 冒險小教室／操作說明</button>')
  if(mp||S0?.tut)choices.push('<button id="pN">'+(mp?'離開這場連線（角色交給電腦）':WH_ON&&window.__mzTea?'離開教學，回到茶館':'離開教學，回到標題')+'</button>')
- showModal('<h2>'+(mp?'選單':'暫停')+'</h2>'+hint+'<div class="ch optr runChoices">'+choices.join('')+'</div>',true)
- $('pR').onclick=closeModal
+ showModal('<h2 class="tiH2">'+(mp?'選單':'暫停')+(S0&&S0.team&&!S0.dead&&!S0.won?ptabHtml(-1):'')+'</h2>'+hint+'<div class="ch optr runChoices">'+choices.join('')+'</div>',true)
+ $('pR').onclick=closeModal;try{ptabBind()}catch(e){}
  if($('pRest'))$('pRest').onclick=()=>{
   if(S0.mp){if(window.__mzMP.takeRest()){closeModal();paused=true}return}
   if(!mzCanSave()||S0.timeUp)return
