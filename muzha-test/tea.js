@@ -1750,16 +1750,24 @@ function lessonState(c){
 function unreadLessons(){return courses.filter(c=>{const s=lessonState(c);return !s.done&&!s.read})}
 /* ★ 12-19 老師：會拿到物品的教學，按鈕旁直接顯示物品圖示＋名稱，讓玩家好發現(目前只有完整新手教學送東西) */
 function giftTag(){var g=[];try{g=A.tutGifts?A.tutGifts():[]}catch(e){}return g.length?'<span class="lsGift">🎁 '+g.map(function(x){return '<span>'+x[0]+x[1]+'</span>'}).join('')+'</span>':''}
+/* ★ 12-20 老師「小天使教學信，新手教學關卡系列要強制玩家按照順序讀」：新手教學六封(第一趟冒險→詠唱→石碑→知識戰→升級→首領)固定照順序排，
+   前一封還沒讀(或還沒完成)的，後面那封鎖住；其他延伸教學要先讀它掛的那一封(courses 第 4 欄)。天賦星盤不受限 */
+const LS_SERIES=['basic','skill','key','answers','level','boss']
+function lessonSeen(id){const c=courses.find(x=>x[0]===id);if(!c)return true;const s=lessonState(c);return !!(s.read||s.done)}
+function lessonLock(c){const i=LS_SERIES.indexOf(c[0]);if(i>0){for(let j=0;j<i;j++)if(!lessonSeen(LS_SERIES[j]))return LS_SERIES[j];return ''}
+ if(i<0&&c.length>4&&typeof c[3]==='string'&&c[3]!==c[0]){if(LS_SERIES.includes(c[3])){const k=LS_SERIES.indexOf(c[3]);for(let j=0;j<=k;j++)if(!lessonSeen(LS_SERIES[j]))return LS_SERIES[j]}else if(!lessonSeen(c[3]))return c[3]}
+ return ''}
+function lessonName(id){const c=courses.find(x=>x[0]===id);return c?c[2]:id}
 function lessonList(){
- const pending=new Set(unreadLessons())
- const items=[...courses].sort((a,b)=>Number(pending.has(b))-Number(pending.has(a))).map(c=>{
-  const s=lessonState(c)
-  return '<button class="mb" style="text-align:left;width:100%;margin:3px 0" data-lesson="'+c[0]+'">'+(s.done?'✅ 已完成':s.read?'📖 已讀簡介':'🟠 未讀')+'　'+c[2]+'</button>'
+ const ord=[...courses.filter(c=>c[0]==='stars'),...LS_SERIES.map(id=>courses.find(c=>c[0]===id)).filter(Boolean),...courses.filter(c=>c[0]!=='stars'&&!LS_SERIES.includes(c[0]))]
+ const items=ord.map(c=>{
+  const s=lessonState(c),lk=lessonLock(c),n=LS_SERIES.indexOf(c[0])
+  return '<button class="mb" style="text-align:left;width:100%;margin:3px 0'+(lk?';opacity:.55':'')+'" data-lesson="'+c[0]+'"'+(lk?' data-lock="'+lk+'"':'')+'>'+(lk?'🔒 先讀「'+lessonName(lk)+'」':s.done?'✅ 已完成':s.read?'📖 已讀簡介':'🟠 未讀')+'　'+(n>=0?(n+1)+'. ':'')+c[2]+'</button>'
  })
  modal('<h2>'+ANG_H+' 小天使的教學</h2><div class="teaScr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:3px 8px">'+items.join('')+'</div><div class="row"><button class="mb" id="teaX">回信箱</button><button class="mb pri" id="teaLearn">完整新手教學'+giftTag()+'</button></div>')
  $('teaX').onclick=()=>openMail()
  $('teaLearn').onclick=()=>lessonEnter('full')
- for(const b of $('mbox').querySelectorAll('[data-lesson]'))b.onclick=()=>lessonPage(courses.find(c=>c[0]===b.dataset.lesson))
+ for(const b of $('mbox').querySelectorAll('[data-lesson]'))b.onclick=()=>{if(b.dataset.lock)return A.toast('小天使：要照順序讀喔！先讀「'+lessonName(b.dataset.lock)+'」',2600);lessonPage(courses.find(c=>c[0]===b.dataset.lesson))}
 }
 function lessonEnter(id){
  if(NET||A.resting||!A.lessonGo)return A.toast('請先結束連線或這趟探索，再開始教學。',2800)
@@ -1797,6 +1805,7 @@ function starLesson(c){
 /* ★ T1218aq 老師 12-19：小天使教學頁標題的天使臉改用定稿頭像圖(不用 👼)；練習頁「學習紀錄」改「返回上一頁」 */
 const ANG_H='<img src="../muzha-test/img/npc_angel_bust.webp" alt="小天使" style="width:1.6em;height:1.6em;object-fit:contain;vertical-align:-.4em;margin-right:.1em">'
 function lessonPage(c,step=0){
+ {const lk=lessonLock(c);if(lk){A.toast('小天使：要照順序讀喔！先讀「'+lessonName(lk)+'」',2600);return lessonList()}}
  if(c[0]==='stars'&&!step)return starLesson(c)
  const book=lessonBook(),prior=book[c[0]],s=book[c[0]]=lessonState(c)
  if(prior?.done&&prior.v!==c[1])s.lastCompleted=prior.at||prior.lastCompleted||1
