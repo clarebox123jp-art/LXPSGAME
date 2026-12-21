@@ -10,8 +10,8 @@
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218cy"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218co"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218da';
+<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218db"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218db';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=parent!==window&&parent.MZTrialAccount
@@ -1203,8 +1203,8 @@ body:not(.touch) #qb #qbtip{order:30}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218da"></script>
-<script src="../muzha-test/pack-start.js?v=T1218da"></script>
+<script src="../muzha-test/pack-list.js?v=T1218db"></script>
+<script src="../muzha-test/pack-start.js?v=T1218db"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -9328,7 +9328,7 @@ function stSec(v){const t=v&&typeof v==='object'?v.t:v;return t>0&&t<900?Math.ce
    翻頁卡 pageCard(el,n,idx,paint) 是通用的(之後別的面板要「一次一張可翻頁」也用這個) */
 let TINFO_I=0;
 function pageCard(root,n,get,set){let x0=null;root.addEventListener('pointerdown',e=>{x0=e.clientX},{passive:true});root.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>60)set((get()+(dx<0?1:n-1))%n)},{passive:true})}
-let TIBX=0;function chibiH(k,cls){return '<i class="'+(cls||'tch')+'" style="background-image:url('+imU('h_'+k+'_walk')+')"></i>'}   /* ★ 12-11 老師：隊伍詳情改三頭身小人(走路圖正面站姿) */
+let TIBX=0;function chibiH(k,cls){return '<i class="'+(cls||'tch')+'" style="background-image:url('+imU('h_'+k+'_walk')+')'+hsSty(k)+'"></i>'}   /* ★ 12-11 老師：隊伍詳情改三頭身小人(走路圖正面站姿) */
 // 總值已由 eqRecalc 計入裝備和寶物，這裡只標出其中的加成。
 function equipmentSummary(t){
  const a=t.eqA||{},b=t.eqB||{},gear=t.eq||[];
@@ -12215,6 +12215,8 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
 const BODY_H={alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
 const SIZE_T={mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
+/* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
+function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;
 function hFoot(k){return (FOOTY[k]||90)/CELL}
 const HURTC=document.createElement('canvas');HURTC.width=HURTC.height=96;
 function staArc(x,cy,dw){const now=performance.now()/1000,dt=Math.min(.1,now-(STA.lt||now));STA.lt=now;const full=STA.v>=STA_MX-.01;STA.hold=full?(STA.hold||0)+dt:0;
@@ -12821,7 +12823,7 @@ function groveEntrance(sc,heroes){
   runner.style.cssText='--start:'+[-2.35,2.35,-1.05,1.05][i]+';--jump:'+(3.84+i*.29)+'s'
   runner.append(sprite);crew.append(runner)
   const walk=imU('h_'+k+'_walk'),jump=imU('h_'+k+'_jump')
-  sprite.style.backgroundImage='url("'+walk+'")'
+  sprite.style.backgroundImage='url("'+walk+'")';sprite.style.cssText+=hsSty(k)
   const im=new Image()
   im.onload=()=>{sprite.style.setProperty('--air','url("'+jump+'")')}
   im.src=jump
@@ -13977,7 +13979,7 @@ function chibi(k,c){if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.wi
  function paint(){
   if(!im.naturalWidth)return
   const w=im.naturalWidth/4,h=im.naturalHeight/3
-  g.drawImage(im,w,0,w,h,0,0,c.width,c.height)
+  const z=Math.min(1.15,hScale(k)),dw=c.width*z,dh=c.height*z;g.drawImage(im,w,0,w,h,(c.width-dw)/2,c.height-dh,dw,dh)
  }
  if(im.complete)paint();else im.addEventListener('load',paint,{once:true})}
 /* ★ 12-10 老師「特寫介紹不用捲動就看到完整訊息」：大螢幕字放大到 1.4 倍，放不下就一步步縮字(最小約 0.55 倍)，不出捲軸 */
@@ -14059,7 +14061,7 @@ function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;
  const sk=[['s1'],['s2'],['bu']].filter(([s])=>d[s]).map(([s])=>{const q=skI(d[s]),ty=d[s].p?TYN.pas:TYN[q[1]]||TYN.atk;return '<div class="fs '+s+'"><span class="fi">'+skIcH(k,s,q[0])+'</span><div>'+(s==='bu'?'<u>爆發</u>':'')+'<b>'+d[s].n+'</b><em style="background:'+ty[1]+'">'+ty[0]+'</em>'+(skillChants(d,s)?'<em style="background:#6a4fc0">'+CH_TN[chTier(d[s].n)]+(chTier(d[s].n)===3?' 必須詠唱 ':' 詠唱 ')+CH_TB[chTier(d[s].n)]+' 秒</em>':'')+'<small>'+(s==='bu'?'能量滿 10 顆・放完歸零・冷卻 2 分鐘':d[s].p?'自動生效':'花 '+d[s].c+' 點能量・冷卻 '+skCd(d[s])+' 秒')+'</small><p>'+vagueD(mzSec(d[s].d),k,s)+'</p></div></div>'}).join('')
   +(d.tal?'<div class="fs tal"><span class="fi">✨</span><div><u>天賦</u><p>'+vagueD(mzSec(d.tal))+'</p></div></div>':'');
  const lv=mzHLv(k);box.style.setProperty('--fz',1);/* ★ 老師 12-14：「迷宮編組頁的右方隊長/離開隊伍 移到圖片下方靠左」——兩顆按鈕搬到英雄大圖正下方(和大圖同一欄、上下排)，右邊招式說明可以用到面板底 */
- box.innerHTML='<div class="fm-lc"><div class="fm-illus"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'></div><div class="fm-btns">'+(!own?'<button disabled>'+(mzRL()?'🔒 尚未解鎖':'還沒擁有這位英雄')+'</button>':inT?(k!==leader?'<button class="ld" id="fmL">★ 設成隊長（先上場）</button>':'<button disabled>★ 隊長（第一個上場）</button>')+'<button class="out" id="fmO">✖ 離開隊伍</button>':'<button class="in" id="fmI">＋ 加入隊伍</button>')+'</div><div class="fm-wk'+(own?'':' lk')+'"><i style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div><div class="fm-inf"><div class="fm-nm"><img class="fm-av" src="'+heroPic(k)+'" alt="">'+d.n+(lv?'<small>⭐ 幻境 Lv.'+lv+'</small>':'')+'</div><div class="fm-tags">'+roles.map(r=>ROLE_TAG[r]?'<span style="background:'+ROLE_TAG[r][1]+'">'+ROLE_TAG[r][0]+'</span>':'').join('')+'</div>'
+ box.innerHTML='<div class="fm-lc"><div class="fm-illus"><img src="'+heroPic(k)+'" alt=""'+(heroPos(k)?' style="object-position:'+heroPos(k)+'"':'')+'></div><div class="fm-btns">'+(!own?'<button disabled>'+(mzRL()?'🔒 尚未解鎖':'還沒擁有這位英雄')+'</button>':inT?(k!==leader?'<button class="ld" id="fmL">★ 設成隊長（先上場）</button>':'<button disabled>★ 隊長（第一個上場）</button>')+'<button class="out" id="fmO">✖ 離開隊伍</button>':'<button class="in" id="fmI">＋ 加入隊伍</button>')+'</div><div class="fm-wk'+(own?'':' lk')+'"><i style="background-image:url('+imU('h_'+k+'_walk')+')'+hsSty(k)+'"></i></div></div><div class="fm-inf"><div class="fm-nm"><img class="fm-av" src="'+heroPic(k)+'" alt="">'+d.n+(lv?'<small>⭐ 幻境 Lv.'+lv+'</small>':'')+'</div><div class="fm-tags">'+roles.map(r=>ROLE_TAG[r]?'<span style="background:'+ROLE_TAG[r][1]+'">'+ROLE_TAG[r][0]+'</span>':'').join('')+'</div>'
  +fmAtHtml(k,false)+(own?'<div class="fm-dexT">🌱 配點請按角色圖片下方的「圖鑑整備」</div>':'')   /* ★ 12-13 老師：選角頁右邊的英雄介紹不放配點，配點去圖鑑整備 */
  +'<div class="fm-sk"><div class="fm-skh">🌲 迷宮裡的招式</div><div class="fm-skg">'+sk+'</div></div>'
  +fmSigHtml(k)   /* ★ 12-19 老師「編組隊伍中右方英雄介紹欄位下方空間補上特殊玩法和操作方式」 */
@@ -14108,8 +14110,8 @@ function victory(){if(S0&&S0.tut)return tutEnd();if(S0&&S0.mp){S0.won=1;S0.bossD
  showModal(`<h2 style="text-align:center">🏆 勝利！</h2><div class="winfx"><img src="../fx/ui/%E9%87%91%E8%89%B2%E5%85%89%E5%9C%88.webp" alt=""><canvas id="winc" width="360" height="360"></canvas></div><p class="cheer">${h.d.n}打倒了${BN()}！你們好厲害！</p><div class="row"><button class="mb pri" id="mOk">去營地休息</button></div>`,false);mzFitOn();
  const c=$('winc'),g=c.getContext('2d');let t0=performance.now();const sw=HWIN.has(h.k),wid='h_'+h.k+'_win';if(sw&&!IMG[wid])heroLoad([h.k]);
  cancelAnimationFrame(winAnim);(function an(){if(!c.isConnected)return;winAnim=requestAnimationFrame(an);const t=(performance.now()-t0)/1000;g.clearRect(0,0,360,360);g.fillStyle='rgba(255,213,74,.25)';g.beginPath();g.arc(180,200,140+Math.sin(t*2)*6,0,7);g.fill();
-  if(sw&&oImg(wid)){const im=IMG[wid];let row=0,fr=Math.floor(t*6);if(fr>=4){row=1;fr=Math.floor((t-4/6)*4)%4}g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),40,30,300,300)}
-  else{const im=IMG['h_'+h.k+'_jump'];const fr=Math.floor(t*5)%4;if(im&&im.complete&&im.naturalWidth)g.drawImage(im,fr*hc(im),0,hc(im),hc(im),40,30-Math.abs(Math.sin(t*4))*16,300,300)}})();
+  if(sw&&oImg(wid)){const im=IMG[wid];let row=0,fr=Math.floor(t*6);if(fr>=4){row=1;fr=Math.floor((t-4/6)*4)%4}{const z=Math.min(1.1,hScale(h.k)),W=300*z;g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),190-W/2,330-W,W,W)}}
+  else{const im=IMG['h_'+h.k+'_jump'];const fr=Math.floor(t*5)%4;if(im&&im.complete&&im.naturalWidth){const z=Math.min(1.1,hScale(h.k)),W=300*z;g.drawImage(im,fr*hc(im),0,hc(im),hc(im),190-W/2,330-W-Math.abs(Math.sin(t*4))*16,W,W)}}})();
  $('mOk').onclick=camp}
 function camp(){S0.team.forEach(t=>{if(!t.alive){reviveHero(t);t.hp=Math.round(t.mh*.5)}else t.hp=Math.min(t.mh,t.hp+t.mh*.5)});
  showModal(`<h2>🔥 營地休息</h2><div class="npc"><img src="../fx/ui/%E6%B3%A1%E5%A5%BD%E4%B8%80%E6%9D%AF%E8%8C%B6.webp" alt=""><div class="say">喝杯熱茶，好好休息！<br>全隊回復一半血量，倒下的隊友也醒過來了。</div></div><div class="ch"><button id="cB">✨ 選一個稀有祝福</button><button id="cS">🍵 逛${farmerStall()}（🍃 ${S0.coins}）</button></div><div class="row"><button class="mb pri" id="cE">看看這一層的成果！</button></div>`,false);mzFitOn();

@@ -285,7 +285,7 @@ function show(k,rar,done){
   if(shown){var iv=setInterval(function(){if(!document.getElementById('sigIn')){clearInterval(iv);back()}},250)}else back()}
  function stage(html){ov.innerHTML='<div class="usRays"></div><div class="usStage">'+html+'</div>';return ov.querySelector('.usStage')}
  function reveal(){css();ov=document.createElement('div');ov.id='mzUS';if(rar==='UR')ov.classList.add('ur');document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add('on')});
-  stage((pic?'<img class="usArt" src="'+pic+'" alt="'+esc(nm)+'">':'<div class="usArt" style="width:240px;height:240px;background:url('+walk+') 0 0/960px 720px no-repeat"></div>')+'<div class="usTag"><span class="r">'+esc(rar||'')+'</span><b>'+esc(d.n)+'</b><small>🎉 解鎖成功！加入你的英雄隊伍</small></div><button class="usSkip" type="button">下一步 ▶</button>');
+  stage((pic?'<img class="usArt" src="'+pic+'" alt="'+esc(nm)+'">':'<div class="usArt" style="width:240px;height:240px;background:url('+walk+') 0 0/960px 720px no-repeat'+(window.hsSty?window.hsSty(k):'')+'"></div>')+'<div class="usTag"><span class="r">'+esc(rar||'')+'</span><b>'+esc(d.n)+'</b><small>🎉 解鎖成功！加入你的英雄隊伍</small></div><button class="usSkip" type="button">下一步 ▶</button>');
   try{playSfx('sfx-level-up',.7)}catch(e){}
   var t=setTimeout(burst,3200);ov.querySelector('.usSkip').onclick=function(e){e.stopPropagation();clearTimeout(t);burst()}}
  var bDone=false;function burst(){if(bDone)return;bDone=true;var f=BV[nm]||BV[d.n],bn=(d.bu&&d.bu.n)||'爆發';
@@ -294,7 +294,7 @@ function show(k,rar,done){
   else burstPic()}
  var bpDone=false;function burstPic(){if(bpDone)return;bpDone=true;var u='';try{u=A.burstSrc?A.burstSrc(k):''}catch(e){}if(!u)u=pic;var st=stage('<div class="usBn">💥 爆發「'+esc((d.bu&&d.bu.n)||'')+'」</div>'+(u?'<img class="usBi" src="'+u+'" alt="">':'')+'<button class="usSkip" type="button">跳過 ⏭</button>'),t=setTimeout(panel,2600);st.querySelector('.usSkip').onclick=function(e){e.stopPropagation();clearTimeout(t);panel()}}
  var pDone=false;function panel(){if(pDone)return;pDone=true;var sk='';try{sk=window.__mzDexSk?window.__mzDexSk(k):''}catch(e){}
-  var st=stage('<div class="usP"><div class="usL">'+(pic?'<img src="'+pic+'" alt="">':'')+'<div class="walk"><i class="sh"></i><i class="wk" style="background-image:url('+walk+')"></i></div><div class="nm">'+esc(d.n)+'</div></div><div class="usR"><h3>📜 技能說明（幻境迷宮）</h3>'+(sk||'')+'</div><button class="usNext" type="button">下一步：特色玩法 ▶</button></div>');
+  var st=stage('<div class="usP"><div class="usL">'+(pic?'<img src="'+pic+'" alt="">':'')+'<div class="walk" style="'+(window.hsSty?window.hsSty(k):'')+'"><i class="sh"></i><i class="wk" style="background-image:url('+walk+')"></i></div><div class="nm">'+esc(d.n)+'</div></div><div class="usR"><h3>📜 技能說明（幻境迷宮）</h3>'+(sk||'')+'</div><button class="usNext" type="button">下一步：特色玩法 ▶</button></div>');
   st.querySelector('.usNext').onclick=function(e){e.stopPropagation();finish()}}
  var hasRare=rar==='SSR'||rar==='UR';
  try{_lxpsStarOpen(1,hasRare?[0]:[],reveal,hasRare?[]:[0])}catch(e){reveal()}

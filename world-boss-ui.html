@@ -1714,7 +1714,7 @@ try{
       if(!u || k === 't'){ _txt(); return; }
       const im = new Image();
       im.onload = function(){
-        if(k === 'j'){ el.style.backgroundImage = 'url("' + u + '")'; }
+        if(k === 'j'){ el.style.backgroundImage = 'url("' + u + '")'; try{ var _hk = window._heroSizeK ? window._heroSizeK(el.getAttribute('title') || '') : 1; if(_hk !== 1){ el.style.transformOrigin = '50% 100%'; el.style.scale = String(_hk); } }catch(_){} /* ★ 12-21 英雄大小表 */ }
         else{ el.innerHTML = ''; im.alt = ''; im.draggable = false; el.appendChild(im); }
         el.classList.add('on');
       };
