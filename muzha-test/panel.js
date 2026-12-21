@@ -9,6 +9,11 @@ function promptFor(s,touch){
  const verb=(touch?tap:key)[s.action]
  return (verb?verb+'，':'')+s.hint
 }
+function skillHint(id,s,tp){
+ let d='';try{if(['s1','s2','bu'].includes(s.action)&&s.skill===s.action)d=(HD[id]&&HD[id][s.skill]&&HD[id][s.skill].d)||''}catch(e){}
+ if(!d)return tp&&s.touch||s.hint
+ return (tp?{s1:'點「技能一」鈕，',s2:'點「技能二」鈕，',bu:'點「爆發」鈕，'}:{s1:'按 E，',s2:'按 R，',bu:'按 Q，'})[s.action]+String(d).replace(/[。.]$/,'')+'。'
+}
 function button(id){
  return plan(id).length?'<button type="button" data-practice="'+id+'" style="display:block;margin:1em auto;width:min(95%,22em);padding:.65em;border:3px solid #ae6817;border-radius:1em;background:linear-gradient(#fff5b6,#ffbf37);box-shadow:0 4px #98510d;color:#492803;font-size:clamp(21px,2vw,36px);font-weight:900">▶ 試玩訓練</button>':''
 }
@@ -25,7 +30,7 @@ function mount(parent,id,{prepare,leave}){
  const s=steps[i]
  panel.querySelector('summary').textContent=courses[id].name+' 訓練 '+i+' / '+steps.length
  panel.querySelector('div').innerHTML=steps.map((x,j)=>'<div class="'+(j<i?'ok':j===i?'now':'')+'">'+(j<i?'✓ ':j===i?'▶ ':'○ ')+x.title+'</div>').join('')
- const hint=s?promptFor(s,document.body.classList.contains("touch")):""
+ const tp=document.body.classList.contains("touch"),hint=s?(courses[id].practice?skillHint(id,s,tp):promptFor(s,tp)):""   /* R/SR 課程自己寫好鍵盤／觸控兩種說法；放技能的步驟改用迷宮圖鑑的技能說明(已換成秒) */
  panel.querySelector('p').textContent='小天使　'+(s?s.title+'　'+hint:'全數完成！可以繼續自由練習。')
   if(s){
  const guide=panel.querySelector('p')
