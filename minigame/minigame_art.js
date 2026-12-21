@@ -1350,14 +1350,14 @@ function gmBakErr(c){ return /unauthorized|permission/i.test(c) ? '雲端拒絕�
 /* ★ v1.4.18(2026-12-09・老師「讓老師台直接輸入學生姓名或學號(lsps11xxxx)查雲端作品」)
    輸入框可打:uid / 學號(lsps110064)/ 姓名(陳廷羽)/ 班級座號(605 16)。學號、姓名先查名冊找到帳號,再到雲端 players 找 uid(GM 權限才讀得到)。
    找到多位同名 ⇒ 列出讓老師點選;找到後把 uid 填回輸入框再執行原本的查詢。 */
-function gmWhoFind(q, cb){ q = String(q || '').replace(/^s+|s+$/g, ''); if(!q) return cb('請輸入學生姓名、學號或 uid。');
-  if(/^[A-Za-z0-9_-]{20,64}$/.test(q) && !/^lspsd+$/i.test(q)) return cb(null, [{ uid: q, lb: q }]);
-  function go(){ var R = window._STUDENT_ROSTER, k, r, hit = [], ql = q.toLowerCase(), cs = q.replace(/s+/g, ' ').match(/^(d)s*(?:年)?s*(d{1,2})s*(?:班)?s+(d{1,2})s*號?$|^(d)(d{2})s*(d{1,2})號?$/);
+function gmWhoFind(q, cb){ q = String(q || '').replace(/^\s+|\s+$/g, ''); if(!q) return cb('請輸入學生姓名、學號或 uid。');
+  if(/^[A-Za-z0-9_-]{20,64}$/.test(q) && !/^lsps\d+$/i.test(q)) return cb(null, [{ uid: q, lb: q }]);
+  function go(){ var R = window._STUDENT_ROSTER, k, r, hit = [], ql = q.toLowerCase(), cs = q.replace(/\s+/g, ' ').match(/^(\d)\s*(?:年)?\s*(\d{1,2})\s*(?:班)?\s+(\d{1,2})\s*號?$|^(\d)(\d{2})\s*(\d{1,2})號?$/);   /* ★ 12-21 修:原本反斜線遺失(\s、\d 變成 s、d),班級座號/學號都查不到;60222 = 6年02班22號 */
     if(!R) return cb('讀不到學生名冊,請重新整理再試。');
     for(k in R){ if(!R.hasOwnProperty(k) || !R[k]) continue; r = R[k];
       var acc = String(k).split('@')[0], ok = false;
-      if(/^lspsd+$/i.test(q)) ok = acc === ql;
-      else if(cs){ var gy = cs[1] || cs[4], cl = +(cs[2] || cs[5]), sn = +(cs[3] || cs[6]), m2 = String(r['class'] || '').match(/(d)D*(d+)/); ok = !!(m2 && m2[1] === gy && +m2[2] === cl && +r.seatNo === sn); }
+      if(/^lsps\d+$/i.test(q)) ok = acc === ql;
+      else if(cs){ var gy = cs[1] || cs[4], cl = +(cs[2] || cs[5]), sn = +(cs[3] || cs[6]), m2 = String(r['class'] || '').match(/(\d)\D*(\d+)/); ok = !!(m2 && m2[1] === gy && +m2[2] === cl && +r.seatNo === sn); }
       else ok = String(r.fullName || '').indexOf(q) >= 0;
       if(ok) hit.push({ em: String(k).toLowerCase(), lb: (r['class'] || '') + ' ' + (r.seatNo || '') + '號 ' + (r.fullName || '') + ' (' + acc + ')' }); }
     if(!hit.length) return cb('名冊裡找不到「' + q + '」。');
@@ -1366,7 +1366,7 @@ function gmWhoFind(q, cb){ q = String(q || '').replace(/^s+|s+$/g, ''); if(!q) r
     hit.forEach(function(h){ fb.db.collection('players').where('email', '==', h.em).limit(1).get().then(function(qs){ qs.forEach(function(d){ out.push({ uid: d.id, lb: h.lb }); }); })['catch'](function(){})['then'](function(){ if(--left === 0) cb(out.length ? null : '找到 ' + hit.length + ' 位,但雲端查不到他們的帳號(可能還沒登入過遊戲,或沒有 GM 權限)。', out); }); }); }
   if(window._STUDENT_ROSTER) go(); else { A.rosterTried = true; loadJs('../student_roster.js?v=' + dayKey(), function(){ go(); }); } }
 function gmWhoThen(m, fn){ var inp = m.querySelector('#gm-bu'), el = m.querySelector('#gm-bl'); if(!inp) return; var q = inp.value;
-  if(/^[A-Za-z0-9_-]{20,64}$/.test(String(q).trim()) && !/^lspsd+$/i.test(String(q).trim())) return fn(m);
+  if(/^[A-Za-z0-9_-]{20,64}$/.test(String(q).trim()) && !/^lsps\d+$/i.test(String(q).trim())) return fn(m);
   if(el) el.innerHTML = '<p>🔎 找學生中…</p>';
   gmWhoFind(q, function(err, list){ if(err){ if(el) el.innerHTML = '<p>' + esc(err) + '</p>'; return; }
     if(list.length === 1){ inp.value = list[0].uid; if(el) el.innerHTML = ''; var who = m.querySelector('#gm-bw'); if(who) who.textContent = '👤 ' + list[0].lb; return fn(m); }
