@@ -3323,6 +3323,8 @@ try{
     /* 點按反饋:防 iPad tap highlight */
     user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
   }
+  .wb-tc-slot.wb-tc-dup{ border-color:#ff4a3d !important; box-shadow:0 0 0 3px rgba(255,74,61,.75), 0 0 18px rgba(255,74,61,.5) !important; }   /* ★ v5.860.0 角色重複 */
+  .wb-tc-dup-tag{ display:inline-block; margin-left:6px; padding:2px 8px; border-radius:8px; background:#d3261e; color:#fff; font-weight:900; font-size:.85em; }
   .wb-tc-start-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 40px rgba(255,200,80,0.95),0 6px 18px rgba(0,0,0,0.6);}
   .wb-tc-start-btn:active:not(:disabled){ transform:translateY(1px); }
   /* ★ v5.361.0 房主選本場出題範圍(一般題庫 / 📝 考試複習) */
@@ -7551,6 +7553,22 @@ try{
   }
 
   // 渲染整個隊伍確認頁
+  /* ★ v5.860.0(老師 12-21「龍王戰用代表英雄組隊會跳過不能重複的限制,可以四隻重複英雄組隊」)— 比照幻境迷宮「角色重複」:
+     真人隊員(snap.players)＋房主代打槽(_wbHostAssignedSlots)合起來算,同一隻英雄出現 2 次以上 ⇒ 標紅「角色重複」、開戰鈕不能按、開戰守門再擋一次。
+     代表英雄預設帶入、預設陣容、雲端舊 loadout 都可能繞過換角清單的灰色限制,所以改在「開戰前」統一檢查。 */
+  function _wbTcDupHeroes(snap){
+    const cnt = {}, who = {};
+    const add = function(hn, label){ if(!hn) return; cnt[hn] = (cnt[hn] || 0) + 1; (who[hn] = who[hn] || []).push(label); };
+    try{
+      const ps = (snap && Array.isArray(snap.players)) ? snap.players : [];
+      const asg = window._wbHostAssignedSlots || {};
+      ps.forEach(function(p, i){ if(asg[i] && asg[i].heroName) return; if(p && p.uid && p.heroName) add(p.heroName, (p.name || ('槽位 ' + (i + 1)))); });
+      Object.keys(asg).forEach(function(k){ const hn = asg[k] && asg[k].heroName; if(hn) add(hn, '代打槽 ' + (parseInt(k, 10) + 1)); });
+    }catch(_){}
+    const names = Object.keys(cnt).filter(function(n){ return cnt[n] > 1; });
+    return { names: names, set: new Set(names), who: who };
+  }
+  window._wbTcDupHeroes = _wbTcDupHeroes;
   function _wbTcRenderTeamConfirm(){
     const ov = document.getElementById('wb-team-confirm-overlay');
     if(!ov || !ov.classList.contains('show')) return;
@@ -7888,9 +7906,13 @@ try{
       //   原本只擋 allHumanReady(全員按準備),沒擋元素覆蓋,造成沒選元素也能開戰。
       //   元素閘門:cov.missing.length === 0(已扣掉房主代打/未指派 NPC 補位)
       const elemOk = (cov.missing.length === 0);
-      const canStart = allHumanReady && elemOk;
+      const _dupInfo = _wbTcDupHeroes(snap);   // ★ v5.860.0 角色重複不能開戰
+      const dupOk = _dupInfo.names.length === 0;
+      const canStart = allHumanReady && elemOk && dupOk;
       startBtn.disabled = !canStart;
-      if(!allHumanReady){
+      if(!dupOk){
+        startBtn.textContent = '⛔ 角色重複:' + _dupInfo.names.join('、') + ',請換成不同英雄';
+      }else if(!allHumanReady){
         const _readyCnt = filledPlayers.filter(p => p.ready).length;
         startBtn.textContent = humanCount === 0
           ? '⌛ 等候有人選角'
@@ -8217,6 +8239,8 @@ try{
     if(isAssigned) slotCls += ' wb-tc-slot-assigned';
     else if(isMe) slotCls += ' me';
     if(!isAssigned && p.ready) slotCls += ' ready';
+    let _dupTag = '';   /* ★ v5.860.0 角色重複標紅 */
+    try{ const _dI = _wbTcDupHeroes(window._wbNet && window._wbNet.getSnapshot && window._wbNet.getSnapshot()); if(heroName && _dI.set.has(heroName)){ slotCls += ' wb-tc-dup'; _dupTag = '<span class="wb-tc-dup-tag">⛔ 角色重複</span>'; } }catch(_){}
     // 單人模式:標示正在編輯的槽
     if(!isAssigned && window._wbSoloPracticeMode && idx === (window._wbSoloEditingSlot ?? 0)) slotCls += ' editing';
 
@@ -8225,7 +8249,7 @@ try{
       <div class="wb-tc-slot-head">
         <span class="wb-tc-slot-num-lbl">槽位 ${idx+1}</span>
         ${playerNameHtml}
-        ${tagHtml}
+        ${tagHtml}${_dupTag}
         ${swapHeroBtn}
       </div>
       <!-- 戰鬥卡片(可點預覽技能) -->
@@ -9163,6 +9187,16 @@ try{
     }catch(eBanGate){
       console.warn('[WB-Ban] 開戰禁用角守門例外(保守放行)', eBanGate);
     }
+
+    // ★ v5.860.0 角色重複守門(比照幻境迷宮):同一隻英雄不能兩格以上一起出戰
+    try{
+      const _dg = _wbTcDupHeroes(snap);
+      if(_dg.names.length > 0){
+        _wbGameAlert('⛔ 角色重複,不能出戰!\n\n' + _dg.names.map(function(n){ return '・' + n + ':' + _dg.who[n].join('、'); }).join('\n') + '\n\n同一隻英雄只能上場一位,請換成不同英雄再開戰。');
+        console.warn('[WB-Dup] 開戰被擋:角色重複', _dg.names);
+        return;
+      }
+    }catch(eDupGate){ console.warn('[WB-Dup] 守門例外', eDupGate); }
 
     // ★ FIX 20260517(bb) — 守門:重新計算元素覆蓋,沒齊不放行
     try{
