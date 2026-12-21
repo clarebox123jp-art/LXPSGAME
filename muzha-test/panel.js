@@ -1,10 +1,13 @@
 (() => {
 const courses=window.MZPracticeCourses;
-const special={sword:'quickFourthHit',priest:'holyOrbHealed',fmage:'fireTrailCreated',archer:'lockedArrowOverObstacle'};
-const enemies={sword:'goblin',priest:'shroom',fmage:'vine',archer:'stag'};
 function plan(id){
- if(!Object.hasOwn(courses,id))return [];
- return courses[id].steps.map((s,i)=>({...s,event:['ack','normalHit','heavyHit',special[id],'s1Resolved','s2Resolved','burstResolved'][i],enemy:enemies[id]}))
+ return Object.hasOwn(courses,id)?courses[id].steps:[]
+}
+function promptFor(s,touch){
+ const key={atk:'點攻擊或按 J',heavy:'按住攻擊或 J',s1:'按 E',s2:'按 R',bu:'按 Q'}
+ const tap={atk:'點攻擊',heavy:'按住攻擊',s1:'點「技能一」鈕',s2:'點「技能二」鈕',bu:'點「爆發」鈕'}
+ const verb=(touch?tap:key)[s.action]
+ return (verb?verb+'，':'')+s.hint
 }
 function button(id){
  return plan(id).length?'<button type="button" data-practice="'+id+'" style="display:block;margin:1em auto;width:min(95%,22em);padding:.65em;border:3px solid #ae6817;border-radius:1em;background:linear-gradient(#fff5b6,#ffbf37);box-shadow:0 4px #98510d;color:#492803;font-size:clamp(21px,2vw,36px);font-weight:900">▶ 試玩訓練</button>':''
@@ -22,19 +25,19 @@ function mount(parent,id,{prepare,leave}){
  const s=steps[i]
  panel.querySelector('summary').textContent=courses[id].name+' 訓練 '+i+' / '+steps.length
  panel.querySelector('div').innerHTML=steps.map((x,j)=>'<div class="'+(j<i?'ok':j===i?'now':'')+'">'+(j<i?'✓ ':j===i?'▶ ':'○ ')+x.title+'</div>').join('')
- const tp=document.body.classList.contains('touch'),hint=s?(tp?s.hint.replace(/或按 ?J ?/g,'').replace(/或 ?J ?/g,'').replace(/按 ([ERQ])，/g,(m,k)=>'點「'+({E:'技能一',R:'技能二',Q:'爆發'})[k]+'」鈕，'):s.hint):''   /* 平板不寫鍵盤按鍵 */
+ const hint=s?promptFor(s,document.body.classList.contains("touch")):""
  panel.querySelector('p').textContent='小天使　'+(s?s.title+'　'+hint:'全數完成！可以繼續自由練習。')
   if(s){
  const guide=panel.querySelector('p')
  const sprite=document.createElement('span')
  sprite.style.cssText='float:left;width:3em;aspect-ratio:119/150;background:url(../muzha-test/img/npc_angel_fly.webp) 0 0/400% auto no-repeat;margin-right:.4em'
  guide.prepend(sprite)
- if(i===6)guide.append(' 請等詠唱完成。')
+ if(s.chant)guide.append(' 請等詠唱完成。')
  }
  ack.hidden=i!==0
- if(s)prepare({...s,index:i})
+ if(s)prepare(s)
  }
- function notify(event){if(closed||!steps[i]||steps[i].event!==event)return false;i++;draw();return true}
+ function notify(event){if(closed||!steps[i]||steps[i].event!==event)return false;i++;draw();if(!steps[i])prepare(null);return true}
  function dispose(){closed=true;panel.remove()}
  ack.onclick=()=>notify('ack')
  exit.onclick=()=>{dispose();leave()}
