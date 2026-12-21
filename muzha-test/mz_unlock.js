@@ -299,5 +299,30 @@ function show(k,rar,done){
  var hasRare=rar==='SSR'||rar==='UR';
  try{_lxpsStarOpen(1,hasRare?[0]:[],reveal,hasRare?[]:[0])}catch(e){reveal()}
  setTimeout(function(){if(!ov&&!ended)reveal()},12000)}
+window.__mzStarOpen=_lxpsStarOpen;window.__mzUSCss=css;   /* ★ 12-21 至寶展示(mzTreShow)共用星空開場與樣式 */
 window.mzUnlockShow=function(k,rar,done){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}}catch(e){}try{_sfxMuted=!!(window.__mzLab&&window.__mzLab.sndOn===false)}catch(e){}show(k,rar,done)};
+})();
+
+/* ★ 老師 12-21「看成果有得到至寶要出現全畫面召喚過場展現至寶圖片和能力介紹，比照主遊戲召喚星空獲得 SSR 角色的格式」
+   流程：星空開場(神話/傳說＝彩色、其他＝金色) → 全畫面至寶登場(圖＋稀有度＋名字＋能力說明) → 右下「下一個／收下！」。多件就一件一件來。 */
+(function(){'use strict';
+var TS_CSS=false;function tsCss(){if(TS_CSS)return;TS_CSS=true;var s=document.createElement('style');s.id='mzTS-css';
+ s.textContent='#mzUS .usTre{height:min(46vh,440px);max-width:80vw;margin-bottom:24vh}#mzUS .usEm{display:flex;align-items:center;justify-content:center;font-size:min(34vh,300px);line-height:1;width:auto}'+
+ '#mzUS .usTag .usTx{max-width:min(920px,92vw);margin:8px auto 0;font-size:clamp(16px,2vw,23px);line-height:1.55;color:#fff6d8;background:rgba(10,6,40,.62);padding:8px 16px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,214,120,.45)}';
+ document.head.appendChild(s)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+window.mzTreShow=function(list,done){list=(list||[]).filter(Boolean);if(!list.length){if(done)done();return}
+ var A=window.__mzLab||{},wasP=false;try{wasP=A.paused;A.paused=true}catch(e){}var i=0,ov=null,ended=false;
+ function sfx(id,v){try{if(A&&A.sndOn!==false&&A.advSfx)A.advSfx(id,v)}catch(e){}}
+ function drop(){try{if(ov){ov.classList.remove('on');var o2=ov;setTimeout(function(){o2.remove()},380)}}catch(e){}ov=null}
+ function end(){if(ended)return;ended=true;drop();try{A.paused=wasP}catch(e){}if(done)try{done()}catch(e){}}
+ function one(){var q=list[i];try{window.__mzUSCss&&window.__mzUSCss()}catch(e){}tsCss();
+  ov=document.createElement('div');ov.id='mzUS';if(q.r==='mythic')ov.classList.add('ur');document.body.appendChild(ov);requestAnimationFrame(function(){ov&&ov.classList.add('on')});
+  ov.innerHTML='<div class="usRays"></div><div class="usStage">'+(q.img?'<img class="usArt usTre" src="'+q.img+'" alt="" onerror="this.outerHTML=\'<div class=&quot;usArt usTre usEm&quot;>'+esc(q.ic||'💎')+'</div>\'">':'<div class="usArt usTre usEm">'+esc(q.ic||'💎')+'</div>')+
+   '<div class="usTag"><span class="r">'+esc(q.rn?q.rn+'・至寶':'至寶')+'</span><b>'+esc(q.n)+(q.lv>1?' Lv.'+q.lv:'')+'</b><small class="usTx">'+esc(q.txt||'')+'</small></div><button class="usSkip" type="button">'+(i<list.length-1?'下一個 ▶':'收下！ ✔')+'</button></div>';
+  sfx('sfx-level-up',.7);
+  ov.querySelector('.usSkip').onclick=function(e){e.stopPropagation();i++;drop();if(i<list.length)go();else end()}}
+ function go(){var q=list[i],top=q.r==='mythic'||q.r==='legend',shown=false,nx=function(){if(shown||ended)return;shown=true;one()};
+  try{if(typeof window.__mzStarOpen==='function')window.__mzStarOpen(1,top?[0]:[],nx,top?[]:[0]);else nx()}catch(e){nx()}setTimeout(nx,12000)}
+ go()};
 })();
