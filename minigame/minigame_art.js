@@ -1396,7 +1396,33 @@ function gmOrphJ(ref){ return ref.getDownloadURL().then(function(u){ return fetc
    「找回不在清單上的作品」一次查兩種:美術設計師作品、創藝工坊作品各一區,各自勾選、各自找回。 */
 function gmOrphBoth(m){ var el = m.querySelector('#gm-bl'); if(!el) return; if(!gmBakBase(m, 'dsg')){ el.innerHTML = '<p>請輸入學生姓名、學號或 uid。</p>'; return; }
   el.innerHTML = '<h4 style="margin:1vmin 0 .4vmin">🧑‍🎨 美術設計師作品</h4><div id="gm-bl-dsg"></div><h4 style="margin:1.6vmin 0 .4vmin">🎨 創藝工坊作品</h4><div id="gm-bl-art"></div>';
-  gmOrphList(m, 'dsg', m.querySelector('#gm-bl-dsg')); gmOrphList(m, 'art', m.querySelector('#gm-bl-art')); }
+  gmOrphList(m, 'dsg', m.querySelector('#gm-bl-dsg')); gmOrphList(m, 'art', m.querySelector('#gm-bl-art'));
+  el.insertAdjacentHTML('beforeend', '<h4 style="margin:1.6vmin 0 .4vmin">🛟 被進度少的版本蓋掉前另存的舊版</h4><div id="gm-bl-bak"></div>');
+  gmBakOld(m, m.querySelector('#gm-bl-bak')); }
+/* ★ v1.687.0(2026-12-21・老師「確認同一個檔案不會被進度少的蓋過」)作品被比較小(進度少)的版本蓋掉前,同步引擎會把雲端那份另存 _bak_<id>_<時間>.json。
+   這裡列出美術設計師＋創藝工坊兩種的 _bak_,按「↩ 換回這版」= 先把現在那份也另存 _bak_ → 舊版寫回作品本體(時間改成現在)→ 清單 idx 改成現在、拿掉刪除記號 → 再讀一次確認。 */
+function gmBakOld(m, el){ var bd = gmBakBase(m, 'dsg'), ba = gmBakBase(m, 'art'); if(!el || !bd || !ba) return; el.innerHTML = '<p>讀取中…</p>';
+  sto(function(s){ if(!s){ el.innerHTML = '<p>雲端連不上。</p>'; return; } var rows = [];
+    Promise.all([bd, ba].map(function(b){ return s.ref(b.base).listAll().then(function(r){ return Promise.all(r.items.filter(function(it){ return /^_bak_.+_\d+\.json$/.test(it.name); }).map(function(it){
+      var mm = it.name.match(/^_bak_(.+)_(\d+)\.json$/); return gmOrphJ(it).then(function(rec){ rows.push({ b: b, it: it, id: mm[1], t: +mm[2], rec: rec }); }, function(){}); })); }, function(){}); })).then(function(){
+      if(!rows.length){ el.innerHTML = '<p>✅ 沒有被蓋掉的舊版。</p>'; return; }
+      rows.sort(function(a, b){ return b.t - a.t; });
+      var h = '', i, w, ttl, ops;
+      for(i = 0; i < rows.length; i++){ w = rows[i]; ttl = w.rec.title || w.rec.nm || w.rec.name || w.id; ops = w.rec.d ? (w.rec.d.ops | 0) : 0;
+        h += '<div class="lvcard"><span class="nm">' + (w.b.kind === 'dsg' ? '🧑‍🎨 ' : '🎨 ') + esc(String(ttl)) + ' <span class="asub">舊版時間 ' + new Date(w.t).toLocaleString() + (ops ? '・' + ops + ' 步' : '') + '・' + Math.round(JSON.stringify(w.rec).length / 1024) + ' KB</span></span><button class="abtn go" data-bo="' + i + '">↩ 換回這版</button></div>'; }
+      el.innerHTML = h;
+      el.onclick = function(e){ var t = upFind(e.target, 'data-bo'); if(!t) return; e.stopPropagation(); var w = rows[+t.getAttribute('data-bo')];
+        if(!window.confirm('要把這件作品換回 ' + new Date(w.t).toLocaleString() + ' 的舊版嗎?\n(現在那份會先另存,不會不見)')) return;
+        t.disabled = true; t.textContent = '換回中…';
+        var now = Date.now(), ref = s.ref(w.b.base + '/' + w.id + '.json');
+        gmOrphJ(ref).then(function(cur){ return s.ref(w.b.base + '/_bak_' + w.id + '_' + ((+cur[w.b.tf]) || now - 1) + '.json').putString(JSON.stringify(cur), 'raw', { contentType: 'application/json' }); }, function(){ return null; }).then(function(){
+          var rec = JSON.parse(JSON.stringify(w.rec)); rec[w.b.tf] = now; return ref.putString(JSON.stringify(rec), 'raw', { contentType: 'application/json', customMetadata: { t: String(now) } }); }).then(function(){
+          return gmOrphJ(s.ref(w.b.base + '/_sync.json')).then(function(c){ return c; }, function(){ return null; }); }).then(function(c){
+          c = c || { v: 1, uid: w.b.uid, idx: {}, del: {} }; if(!c.idx) c.idx = {}; if(!c.del) c.del = {}; c.idx[w.id] = now; delete c.del[w.id];
+          return s.ref(w.b.base + '/_prerestore_' + now + '.json').putString(JSON.stringify(c), 'raw', { contentType: 'application/json' }).then(function(){ return s.ref(w.b.base + '/_sync.json').putString(JSON.stringify(c), 'raw', { contentType: 'application/json' }); }); }).then(function(){
+          return gmOrphJ(s.ref(w.b.base + '/_sync.json')); }).then(function(chk){ if(!(chk && chk.idx && +chk.idx[w.id] === now)) throw { code: 'not-saved' };
+          t.textContent = '✅ 已換回'; toast('✅ 已換回舊版,學生下次打開/同步就會看到'); })['catch'](function(e2){ t.disabled = false; t.textContent = '↩ 換回這版'; toast(gmBakErr(String((e2 && (e2.code || e2.message)) || e2)).replace(/<[^>]*>/g, '')); }); };
+    }); }); }
 function gmOrphList(m, kf, el){ var b = gmBakBase(m, kf); el = el || m.querySelector('#gm-bl'); if(!el) return; if(!b){ el.innerHTML = '<p>請貼上正確的學生 uid。</p>'; return; }
   el.innerHTML = '<p>讀取中…</p>';
   sto(function(s){ if(!s){ el.innerHTML = '<p>雲端連不上。</p>'; return; }
