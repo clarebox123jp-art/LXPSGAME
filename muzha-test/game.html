@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="courses.js?v=T1218df"></script>
+<script src="courses.js?v=T1218dg"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -10,7 +10,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="panel.js?v=T1218df"></script>
+</script><script src="panel.js?v=T1218dg"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <!--MZTEST-BEGIN 試玩版專用區塊(只有 muzha-test/game.html 有;套回正式版時 tools/mz_test_sync.py promote 會拿掉)。base-blob:0a2f637ee3999bc85aa4d7a74fe920ae3c7ed0e2 -->
@@ -21,7 +21,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218cy"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218db"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218df';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dg';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1213,8 +1213,8 @@ body:not(.touch) #qb #qbtip{order:30}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218df"></script>
-<script src="../muzha-test/pack-start.js?v=T1218df"></script>
+<script src="../muzha-test/pack-list.js?v=T1218dg"></script>
+<script src="../muzha-test/pack-start.js?v=T1218dg"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -12118,18 +12118,18 @@ const MSPF={goblin:{atk:[4,5,6]},slime:{atk:[4,5,6]}};
    MSP_NAT＝原圖朝向表(1 朝右／-1 朝左，沒寫的當朝右)；以後新怪的圖如果畫成朝左，在這裡補一筆就好。面向本身(e.face)的規則不變：
    面向「這隻怪現在要打的人」(eTarget：被嘲諷就是嘲諷的坦克，不然是最近/仇恨最高的隊員)；要轉身得連續 0.3 秒(BOSS 0.45 秒)都在另一邊才轉，不會左右狂閃；
    目標幾乎在正上/正下方(左右差不到 14 點)時維持原本面向；攻擊前搖、出招、收招中不轉身。血條、狀態特效、頭上圖示、對話泡泡都以身體中心為準，不受翻面影響。 */
-const MSP_NAT={cat:-1,tw15:-1};   /* ★ 12-20 老師「貨櫃BOSS戰鬥中要會鏡像面向玩家」：tw15 機械龍動作表原圖頭朝左 */
+const MSP_NAT={cat:-1,tw01:-1,tw02:-1,tw03:-1,tw04:-1,tw05:-1,tw06:-1,tw07:-1,tw08:-1,tw09:-1,tw10:-1,tw11:-1,tw12:-1,tw13:-1,tw14:-1,tw15:-1,tw16:-1,tw17:-1,tw18:-1,tw19:-1,tw20:-1,tw21:-1,tw22:-1,tw23:-1,tw24:-1,tw25:-1,tw26:-1};   /* ★ 12-20 老師「貨櫃BOSS戰鬥中要會鏡像面向玩家」：tw15 機械龍動作表原圖頭朝左 */
 /* ★ T1218al Codex 1219 王動作表(bossmotion)：224 方格 6 欄×12 列，原點(112,202)；列＝待機/移動/普攻/一招蓄力/施放/收勢/二招蓄力/施放/收勢/受擊/破防/倒下。目前 tw16 */
 const BMOT={tw01:{cell:224,cols:6,ox:112,oy:202,body:97},tw02:{cell:224,cols:6,ox:112,oy:202,body:147},tw03:{cell:224,cols:6,ox:112,oy:202,body:147},tw04:{cell:224,cols:6,ox:112,oy:202,body:147},tw05:{cell:224,cols:6,ox:112,oy:202,body:112},tw06:{cell:224,cols:6,ox:112,oy:202,body:165},tw07:{cell:224,cols:6,ox:112,oy:202,body:154},tw08:{cell:224,cols:6,ox:112,oy:202,body:129},tw09:{cell:224,cols:6,ox:112,oy:202,body:119},tw10:{cell:224,cols:6,ox:112,oy:202,body:122},tw11:{cell:224,cols:6,ox:112,oy:202,body:150},tw12:{cell:224,cols:6,ox:112,oy:202,body:109},tw13:{cell:224,cols:6,ox:112,oy:202,body:98},tw14:{cell:224,cols:6,ox:112,oy:202,body:132},tw15:{cell:224,cols:6,ox:112,oy:202,body:118},tw16:{cell:224,cols:6,ox:112,oy:202,body:153},tw17:{cell:224,cols:6,ox:112,oy:202,body:148},tw18:{cell:224,cols:6,ox:112,oy:202,body:148},tw19:{cell:224,cols:6,ox:112,oy:202,body:128},tw20:{cell:224,cols:6,ox:112,oy:202,body:120},tw21:{cell:224,cols:6,ox:112,oy:202,body:124},tw22:{cell:224,cols:6,ox:112,oy:202,body:132},tw23:{cell:224,cols:6,ox:112,oy:202,body:136},tw24:{cell:224,cols:6,ox:112,oy:202,body:124},tw25:{cell:224,cols:6,ox:112,oy:202,body:128},tw26:{cell:224,cols:6,ox:112,oy:202,body:126}};
-window.__mzBmInfo=ty=>{const M=BMOT[ty];return M?Object.assign({src:'../muzha-test/img/bm_'+ty+'.webp?v=1219a'},M):null}   /* ★ 12-19 魔物圖鑑 BOSS 改用戰鬥像素動作表 */
-function bmOf(ty){const M=BMOT[ty];if(!M)return null;let im=IMG['bm_'+ty];if(!im){im=new Image();im.src='../muzha-test/img/bm_'+ty+'.webp?v=1219a';IMG['bm_'+ty]=im}return im.complete&&im.naturalWidth?im:null}
+window.__mzBmInfo=ty=>{const M=BMOT[ty];return M?Object.assign({src:'../muzha-test/img/bm_'+ty+'.webp?v=tw26r2'},M):null}   /* ★ 12-19 魔物圖鑑 BOSS 改用戰鬥像素動作表 */
+function bmOf(ty){const M=BMOT[ty];if(!M)return null;let im=IMG['bm_'+ty];if(!im){im=new Image();im.src='../muzha-test/img/bm_'+ty+'.webp?v=tw26r2';IMG['bm_'+ty]=im}return im.complete&&im.naturalWidth?im:null}
 function bmRow(e0,e){const sk=e.d.sk||[],tS=time*(e.st.slow?.5:1),cyc=(r,fps)=>[r,Math.floor(tS*fps+(e.bob||0))%6];
  if(e.state==='wind'&&e.castN)e0._bmc=e.castN===sk[0]?.n?3:e.castN===sk[1]?.n?6:2;else if(e.state==='wind')e0._bmc=2;
  if(e.state!==e0._bls){e0._bls=e.state;e0._bt=time}
  const px=e0._bpx===undefined?e0.x:e0._bpx,py=e0._bpy===undefined?e0.y:e0._bpy;e0._bmv=Math.hypot(e0.x-px,e0.y-py)>.15?.12:Math.max(0,(e0._bmv||0)-1/60);e0._bpx=e0.x;e0._bpy=e0.y;
  if(e.st.sleep||e.state==='nap'||e.down>0)return [11,5];
  if(CTRL.some(k=>k!=='sleep'&&e.st[k]))return [10,Math.min(5,Math.floor((time-(e0._bt||time))*8))];
- if(e.hurt>0)return [9,Math.min(5,Math.floor((.18-e.hurt)/.03))];
+ if(e.hurt>0)return [9,Math.max(0,Math.min(5,Math.floor((.18-e.hurt)/.03)))];   /* ★ T1218dg 受擊時間超過 0.18 秒時不會算出負的格子(Codex tw26 二審) */
  const b=e0._bmc||2,el=time-(e0._bt||time);
  if(e.state==='wind'){const p=e.wtMax?1-e.wt/e.wtMax:0;return b===2?[2,Math.min(2,Math.floor(p*3))]:[b,Math.min(5,Math.floor(p*6))]}
  if(e.state==='rec'){if(b===2)return [2,Math.min(5,3+Math.floor(el/.08))];const f=Math.floor(el/.07);return f<6?[b+1,f]:[b+2,Math.min(5,f-6)]}
