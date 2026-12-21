@@ -1,3 +1,5 @@
+/* ★ v5.862.0 Codex 至寶圖示 relic16(老師授權)：台灣二期＋原住民勇士 16 件至寶的「小圖示」改用 items/relic/<id>.webp；卡面/圖鑑大圖仍用原本 file(cardUrl) */
+var _TW2_RELIC_ICON = ['keelung_water_lantern','tamsui_sunset_cloak','jiufen_taro_hammer','anping_sword_lion','pier2_crane_arm','eluanbi_light','taroko_marble_armor','sanxing_turtle_staff','qimei_twin_heart','kinmen_windlion_seal','twi_sun_bow','twi_yushan_ember','twi_silvergrass_knot','twi_ritual_pole','twi_glass_beads','twi_tatala_paddle'];
 // ★ v5.232.0(2026-09-21・老師需求)— 新增第四～六隻 UR「究極神兵／天照大神／月讀大神」(陳祈宏老師設計·只送不抽·鬥技場禁用):
 //   HERO_DB/AVATARS/HERO_IMGS(webp)/肖像庫/IMG_POS/THUMB_POS/HERO_BIO/BURST_DB/HERO_LORE/HERO_TRAIT/BURST_GIF_DB(重用既有 GIF)/
 //   CATEGORIES/HEX/_TRAIT_LV_INFO/PRIMARY/SKILL_EFFECTS(全既有標籤·零孤兒)/_LXPS_HERO_SD(簡單風)/_v384HpFix(101/86/83)全表同步。
@@ -8672,7 +8674,7 @@ var _LXPS_HERO_SD = {
     (b.side === 'L' ? TW2.leftIds : TW2.rightIds).push(b.id);
     var t = b.treasure;
     TW2.treasures[t.id] = { id:t.id, name:t.name, rarity:t.rarity, slot:'accessory', icon:t.icon,
-      iconUrl:'./' + encodeURIComponent(t.file), desc:t.desc, baseStats:t.baseStats,
+      iconUrl:(_TW2_RELIC_ICON.indexOf(t.id) >= 0 ? './items/relic/' + t.id + '.webp' : './' + encodeURIComponent(t.file)), cardUrl:'./' + encodeURIComponent(t.file), desc:t.desc, baseStats:t.baseStats,
       specialEffects:t.specialEffects, abilityText:t.abilityText, bossId:b.id, isTw2Treasure:true };
   });
   window._TW2_BOSS_NAMES = TW2.bossNames.slice();
@@ -9086,7 +9088,7 @@ var _LXPS_HERO_SD = {
     if(TW2.bossNames.indexOf(b.name) < 0) TW2.bossNames.push(b.name);
     var t = b.treasure;
     TW2.treasures[t.id] = { id:t.id, name:t.name, rarity:t.rarity, slot:'accessory', icon:t.icon,
-      iconUrl:'./' + encodeURIComponent(t.file), desc:t.desc, baseStats:t.baseStats,
+      iconUrl:(_TW2_RELIC_ICON.indexOf(t.id) >= 0 ? './items/relic/' + t.id + '.webp' : './' + encodeURIComponent(t.file)), cardUrl:'./' + encodeURIComponent(t.file), desc:t.desc, baseStats:t.baseStats,
       specialEffects:t.specialEffects, abilityText:t.abilityText, excl:t.excl || null, bossId:b.id, isTw2Treasure:true, isTwiTreasure:true, heroName:b.hero };
     TWI.byBossId[b.id] = b; TWI.byHero[b.hero] = b; TWI.bossIds.push(b.id);
     (b.side === 'L' ? TWI.leftIds : TWI.rightIds).push(b.id);

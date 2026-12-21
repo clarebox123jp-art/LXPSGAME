@@ -80030,7 +80030,7 @@ const TAIWAN_TREASURES = {
     rarity: 'legend',          // mythic / legend / epic / rare
     slot: 'accessory',
     icon: '🥤',
-    iconUrl: './' + encodeURIComponent('珍珠奶茶聖杯.png'),
+    iconUrl: './items/relic/pearl_grail.webp',
     desc: '透明琉璃杯中裝著流動的金色液體與黑曜石般的珍珠。',
     baseStats: { hp: 15, atk: 0, sp: 0, spd: 0 },
     specialEffects: { hpRegenPercent: 10 }, // 每回合自動恢復 10% HP
@@ -80043,7 +80043,7 @@ const TAIWAN_TREASURES = {
     rarity: 'legend',
     slot: 'accessory',
     icon: '🪞',
-    iconUrl: './' + encodeURIComponent('日月潭靈鏡.png'),
+    iconUrl: './items/relic/sun_moon_mirror.webp',
     desc: '鑲嵌著半日半月的古銅鏡,倒映著波光粼粼的湖面。',
     baseStats: { hp: 5, atk: 0, sp: 5, spd: 5 },
     specialEffects: { reflectChance: 40 }, // 受到傷害時 40% 機率反彈
@@ -80056,7 +80056,7 @@ const TAIWAN_TREASURES = {
     rarity: 'rare',
     slot: 'accessory',
     icon: '🍍',
-    iconUrl: './' + encodeURIComponent('鳳梨酥幸運符.png'),
+    iconUrl: './items/relic/pineapple_charm.webp',
     desc: '金黃誘人的方塊狀掛飾,繫著大紅色的流蘇結。',
     baseStats: { hp: 0, atk: 0, sp: 0, spd: 15 },
     specialEffects: { dropRateBonus: 30 }, // 掉寶率 +30%
@@ -80070,7 +80070,7 @@ const TAIWAN_TREASURES = {
     rarity: 'epic',
     slot: 'weapon',
     icon: '⚔️',
-    iconUrl: './' + encodeURIComponent('深坑臭豆腐神劍.png'),
+    iconUrl: './items/relic/stinky_tofu_sword.webp',
     desc: '方正且帶有發酵紋路的重劍,劍身散發著淡黃色的瘴氣。',
     baseStats: { hp: 0, atk: 10, sp: 5, spd: 0 },
     specialEffects: { critRate: 30 }, // 爆擊率 +30%
@@ -80083,7 +80083,7 @@ const TAIWAN_TREASURES = {
     rarity: 'legend', // ★ v5.590.0 稀有度重審(史詩→傳說)
     slot: 'weapon',
     icon: '🪄',
-    iconUrl: './' + encodeURIComponent('阿里山神木茶杖.png'),
+    iconUrl: './items/relic/alishan_tea_staff.webp',
     desc: '由千年紅檜木雕琢而成,杖尖縈繞著濃郁茶香的雲霧。',
     baseStats: { hp: 0, atk: 0, sp: 15, spd: 0 },
     specialEffects: { skillDmgBonus: 30 }, // 特技傷害 +30%
@@ -80096,7 +80096,7 @@ const TAIWAN_TREASURES = {
     rarity: 'legend',
     slot: 'weapon',
     icon: '🔱',
-    iconUrl: './' + encodeURIComponent('台北 101 擎天神槍.png'),
+    iconUrl: './items/relic/taipei_101_spear.webp',
     desc: '節節攀升的青藍色長槍,造型參考竹子,槍尖帶有避雷針般的雷光。',
     baseStats: { hp: 0, atk: 15, sp: 0, spd: 0 },
     specialEffects: { normalAtkDmgBonus: 30 }, // 普攻傷害 +30%
@@ -80109,7 +80109,7 @@ const TAIWAN_TREASURES = {
     rarity: 'rare', // ★ v5.590.0 稀有度重審(史詩→稀有)
     slot: 'weapon',
     icon: '🏹',
-    iconUrl: './' + encodeURIComponent('蘭嶼拼板舟神弓.png'),
+    iconUrl: './items/relic/lanyu_bow.webp',
     desc: '紅白黑三色繪紋的流線型長弓,箭矢射出時帶有飛魚的幻影。',
     baseStats: { hp: 0, atk: 5, sp: 10, spd: 0 },
     specialEffects: { hitRate: 30 }, // 命中率 +30%
@@ -80123,7 +80123,7 @@ const TAIWAN_TREASURES = {
     rarity: 'mythic',
     slot: 'armor',
     icon: '🛡️',
-    iconUrl: './' + encodeURIComponent('玉山巔峰之盾.png'),
+    iconUrl: './items/relic/yushan_shield.webp',
     desc: '由灰白色岩層與終年不化的積雪構成的巨盾,極其沈穩。',
     baseStats: { hp: 15, atk: 0, sp: 0, spd: 0 },
     specialEffects: { dmgReduce: 30 }, // 受到傷害 -30%
@@ -80136,7 +80136,7 @@ const TAIWAN_TREASURES = {
     rarity: 'rare',
     slot: 'armor',
     icon: '🍚',
-    iconUrl: './' + encodeURIComponent('滷肉飯萬用鼎.png'),
+    iconUrl: './items/relic/braised_pork_cauldron.webp',
     desc: '厚重的黑色陶罐,底部帶有永不熄滅的溫潤火光。',
     // ★ v1.0.20260501.5080 — 屬性改為 HP/攻擊/特技各 +5(均衡型),受治療 +20% + 消除 1 個不利狀態
     baseStats: { hp: 5, atk: 5, sp: 5, spd: 0 },
@@ -80150,7 +80150,7 @@ const TAIWAN_TREASURES = {
     rarity: 'legend', // ★ v5.590.0 稀有度重審(史詩→傳說)
     slot: 'armor',
     icon: '🎽',
-    iconUrl: './' + encodeURIComponent('三峽藍染雲袖.png'),
+    iconUrl: './items/relic/sanxia_indigo_robe.webp',
     desc: '深邃如夜空的藍染綢緞,隨風飄動時會隱約顯現雲霧圖騰。',
     baseStats: { hp: 0, atk: 0, sp: 0, spd: 15 },
     specialEffects: { dodgeRate: 30 }, // 閃避率 +30%
@@ -80170,7 +80170,7 @@ const TAIWAN_TREASURES = {
     rarity: 'mythic',          // 神話級
     slot: 'weapon',            // 武器槽(跟同槽位台灣武器至寶互斥)
     icon: '🦷',
-    iconUrl: './' + encodeURIComponent('火龍王之牙.png'),
+    iconUrl: './items/relic/dragon_fang_fire.webp',
     desc: '上古地心熔岩鍛造的火龍獠牙,觸碰時仍能感受到龐貝古城烈焰餘溫。',
     baseStats: { hp: 0, atk: 15, sp: 0, spd: 0 },
     specialEffects: {
@@ -80198,7 +80198,7 @@ const TAIWAN_TREASURES = {
     rarity: 'mythic',          // 神話級
     slot: 'weapon',            // 至寶已不分槽位(沿用標記)
     icon: '🌿',
-    iconUrl: './' + encodeURIComponent('草龍王之鬚.png'),
+    iconUrl: './items/relic/dragon_whisker_grass.webp',
     desc: '亞馬遜翠玉龍的龍鬚,蘊含千年雨林的生命之力,纏繞時藤蔓會隨持有者的意志生長。',
     baseStats: { hp: 0, atk: 0, sp: 15, spd: 0 },
     specialEffects: {
@@ -80223,7 +80223,7 @@ const TAIWAN_TREASURES = {
     id: 'dragon_scale_earth',
     name: '地龍王之麟',
     rarity: 'mythic', slot: 'weapon', icon: '🪨',
-    iconUrl: './' + encodeURIComponent('土龍王之麟.png'),
+    iconUrl: './items/relic/dragon_scale_earth.webp',
     desc: '山岳地龍王身上的一片龍麟,堅硬如大地之核,蘊藏撼動山岳的太古之力。',
     // ★ v3.15.17 — 老師指定能力(移除 comingSoon 正式開放)
     baseStats: { hp: 15, atk: 0, sp: 0, spd: 0 },
@@ -80241,7 +80241,7 @@ const TAIWAN_TREASURES = {
     id: 'dragon_wing_thunder',
     name: '雷龍王之翼',
     rarity: 'mythic', slot: 'weapon', icon: '⚡',
-    iconUrl: './' + encodeURIComponent('風龍王之翼.png'),
+    iconUrl: './items/relic/dragon_wing_thunder.webp',
     desc: '風暴雷龍王的羽翼殘片,展開時仍會迸發颱風眼中央的萬鈞雷光。',
     // ★ v3.15.51 — 老師指定能力(移除 comingSoon 正式開放)
     baseStats: { hp: 0, atk: 0, sp: 0, spd: 15 },
@@ -80259,7 +80259,7 @@ const TAIWAN_TREASURES = {
     id: 'dragon_claw_sea',
     name: '海龍王之爪',
     rarity: 'mythic', slot: 'weapon', icon: '🌊',
-    iconUrl: './' + encodeURIComponent('冰龍王之爪.png'),
+    iconUrl: './items/relic/dragon_claw_sea.webp',
     desc: '深淵海龍王的利爪,自馬里亞納海溝最深處而來,觸之透出絕對零度的寒意。',
     // ★ v3.15.51 — 老師指定能力(移除 comingSoon 正式開放)
     baseStats: { hp: 15, atk: 0, sp: 0, spd: 0 },
@@ -80277,7 +80277,7 @@ const TAIWAN_TREASURES = {
     id: 'dragon_bone_dark',
     name: '暗龍王之骸',
     rarity: 'mythic', slot: 'weapon', icon: '💀',
-    iconUrl: './' + encodeURIComponent('骨龍王之骸.png'),
+    iconUrl: './items/relic/dragon_bone_dark.webp',
     desc: '邪骨暗龍王的一截骨骸,自黃泉之門爬出,纏繞著不滅的怨念與死靈之氣。',
     // ★ v3.15.51 — 老師指定能力(移除 comingSoon 正式開放)
     baseStats: { hp: 0, atk: 0, sp: 15, spd: 0 },
@@ -80295,7 +80295,7 @@ const TAIWAN_TREASURES = {
     id: 'dragon_feather_light',
     name: '光龍王之羽',
     rarity: 'mythic', slot: 'weapon', icon: '🌟',
-    iconUrl: './' + encodeURIComponent('光龍王之羽.png'),
+    iconUrl: './items/relic/dragon_feather_light.webp',
     desc: '神聖光龍王的一根聖羽,自高天原灑落,散發出能洗滌一切黑暗的審判之光。',
     // ★ v3.15.51 — 老師指定能力(移除 comingSoon 正式開放)
     baseStats: { hp: 0, atk: 0, sp: 15, spd: 0 },
@@ -80313,7 +80313,7 @@ const TAIWAN_TREASURES = {
     id: 'dragon_horn_omni',
     name: '幻龍王之角',
     rarity: 'mythic', slot: 'weapon', icon: '🌌',
-    iconUrl: './' + encodeURIComponent('幻龍王之角.png'),
+    iconUrl: './items/relic/dragon_horn_omni.webp',
     desc: '星辰幻龍王的獨角,凝聚八大元素之力,角尖流轉著整條銀河的星光。',
     // ★ v3.15.51 — 老師指定能力(移除 comingSoon 正式開放)
     baseStats: { hp: 5, atk: 5, sp: 5, spd: 0 },
@@ -80335,7 +80335,7 @@ const TAIWAN_TREASURES = {
     id: 'dashen_whip',
     name: '打神鞭',
     rarity: 'mythic', slot: 'weapon', icon: '⚡',
-    iconUrl: './' + encodeURIComponent('打神鞭.webp'),
+    iconUrl: './items/relic/dashen_whip.webp',
     desc: '姜太公的封神法器,鞭上三十六節暗合天罡,專打神魔妖王,凡人不受其力。',
     baseStats: { hp: 0, atk: 5, sp: 10, spd: 0 },
     specialEffects: { bossDmgBonus: 30 }, // 對 BOSS(冒險妖王/世界龍王)傷害 +30%(每級+2%)
@@ -80346,7 +80346,7 @@ const TAIWAN_TREASURES = {
     id: 'jingu_bang',
     name: '金箍棒',
     rarity: 'mythic', slot: 'weapon', icon: '🥢',
-    iconUrl: './' + encodeURIComponent('金箍棒.webp'),
+    iconUrl: './items/relic/jingu_bang.webp',
     desc: '東海龍宮的定海神針,重一萬三千五百斤,能隨心意變大變小,一棒橫掃,天旋地轉。',
     baseStats: { hp: 0, atk: 10, sp: 0, spd: 0 },
     // ★ v5.155.0(老師裁定,推翻 v5.154.0)— 「如意神力」再改版:造成傷害時機率暈眩目標 1 回合,
@@ -80366,7 +80366,7 @@ const TAIWAN_TREASURES = {
     id: 'qinglong_blade',
     name: '青龍偃月刀',
     rarity: 'legend', slot: 'weapon', icon: '🗡️', // ★ v5.590.0 稀有度重審(神話→傳說)
-    iconUrl: './' + encodeURIComponent('青龍偃月刀.webp'),
+    iconUrl: './items/relic/qinglong_blade.webp',
     desc: '重八十二斤的冷豔鋸,刀身蟠著青龍紋,武聖關羽憑它溫酒斬華雄、過五關斬六將。',
     baseStats: { hp: 0, atk: 15, sp: 0, spd: 0 },
     specialEffects: { critRate: 20, critDmgBonus: 30 }, // 爆擊率 +20%、爆擊傷害 +30%(各每級+2%)
