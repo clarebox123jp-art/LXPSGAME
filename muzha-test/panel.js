@@ -13,7 +13,7 @@ function mount(parent,id,{prepare,leave}){
  const steps=plan(id);if(!steps.length)throw Error('Unlisted hero')
  const panel=document.createElement('aside')
  panel.id='mzTrainTasks'
- panel.innerHTML='<style>.altar-training :is(#topR,#pauseB,#svB,#endB,#evtTag){display:none!important}#mzTrainTasks{position:absolute;right:1%;top:7%;width:min(31%,24em);max-height:62%;overflow:auto;z-index:45;padding:.65em;color:white;background:#171633eb;border:2px solid #ffda88;border-radius:16px;font:bold clamp(18px,1.38vw,28px)/1.4 sans-serif;box-sizing:border-box}#mzTrainTasks summary{color:#ffdc82;cursor:pointer}#mzTrainTasks p{background:#ffedb5;color:#412139;padding:.5em;border-radius:10px;margin:.4em 0}#mzTrainTasks button{border:0;border-radius:9px;padding:.45em;background:#ffd778;color:#432315;font:inherit}#mzTrainTasks .ok{color:#8df4c9}#mzTrainTasks .now{color:#ffde77}@media(max-height:520px),(max-width:750px){#mzTrainTasks{width:min(49%,320px);top:2%;max-height:55%;font-size:16px}}</style><details><summary></summary><div></div></details><p role="status"></p><button>知道了</button> <button>離開訓練</button>'
+ panel.innerHTML='<style>.altar-training :is(#topR,#pauseB,#svB,#endB,#evtTag,#helpB,#ustB,#bagB,#inv,.qs,#wqV,#qbtip,#invBl,#bSit,#emoB,#setB,#bugB,#ctlB,#mini,#bGT,#bGY,#bAct){display:none!important}html body.altar-training #bSit,html body.altar-training.touch #bSit{display:none!important}#mzTrainTasks{position:absolute;right:1%;top:7%;width:min(31%,24em);max-height:62%;overflow:auto;z-index:45;padding:.65em;color:white;background:#171633eb;border:2px solid #ffda88;border-radius:16px;font:bold clamp(18px,1.38vw,28px)/1.4 sans-serif;box-sizing:border-box}#mzTrainTasks summary{color:#ffdc82;cursor:pointer}#mzTrainTasks p{background:#ffedb5;color:#412139;padding:.5em;border-radius:10px;margin:.4em 0}#mzTrainTasks button{border:0;border-radius:9px;padding:.45em;background:#ffd778;color:#432315;font:inherit}#mzTrainTasks .ok{color:#8df4c9}#mzTrainTasks .now{color:#ffde77}@media(max-height:520px),(max-width:750px){#mzTrainTasks{width:min(49%,320px);top:2%;max-height:55%;font-size:16px}}</style><details><summary></summary><div></div></details><p role="status"></p><button>知道了</button> <button>離開訓練</button>'
  parent.append(panel)
  const [ack,exit]=panel.querySelectorAll('button')
  panel.querySelector('details').open=innerWidth>750&&innerHeight>520
@@ -22,7 +22,8 @@ function mount(parent,id,{prepare,leave}){
  const s=steps[i]
  panel.querySelector('summary').textContent=courses[id].name+' 訓練 '+i+' / '+steps.length
  panel.querySelector('div').innerHTML=steps.map((x,j)=>'<div class="'+(j<i?'ok':j===i?'now':'')+'">'+(j<i?'✓ ':j===i?'▶ ':'○ ')+x.title+'</div>').join('')
- panel.querySelector('p').textContent='小天使　'+(s?s.title+'　'+s.hint:'全數完成！可以繼續自由練習。')
+ const tp=document.body.classList.contains('touch'),hint=s?(tp?s.hint.replace(/或按 ?J ?/g,'').replace(/或 ?J ?/g,'').replace(/按 ([ERQ])，/g,(m,k)=>'點「'+({E:'技能一',R:'技能二',Q:'爆發'})[k]+'」鈕，'):s.hint):''   /* 平板不寫鍵盤按鍵 */
+ panel.querySelector('p').textContent='小天使　'+(s?s.title+'　'+hint:'全數完成！可以繼續自由練習。')
   if(s){
  const guide=panel.querySelector('p')
  const sprite=document.createElement('span')

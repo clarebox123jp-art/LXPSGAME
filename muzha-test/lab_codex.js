@@ -250,7 +250,7 @@ function eqPane(k){if(window.__mzGear&&window.__mzGear.dexPane)return window.__m
   return '<div class="eqw"><div class="eqg">'+EQ_SL.map(function(s){return '<button class="eqs em" disabled><small>'+s[2]+' '+s[1]+'</small><span class="eqe">空</span></button>'}).join('')+'</div>'
     +'<p class="eqn0">'+(inRun()?'🎒 這位英雄不在這一局的隊伍裡，所以不能穿裝備。':'🎒 裝備要進迷宮才拿得到：開寶箱、打倒 BOSS 都有機會。<br>進迷宮後回到這裡，就可以幫隊伍裡的英雄穿上、卸下、互相交換。')+'</p></div>'}
 
-function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()}if(L.indexOf(cur)<0)cur=L[0];if(tab==='sg'&&!sgInfo(cur))tab='sk';if(tab==='cs'&&!cstOk(cur))tab='sk';if(!lesson)try{window.mzSigIntro&&window.mzSigIntro(cur)}catch(e){}   /* ★ T1218au 第一次看到這隻英雄先跳說明頁 */
+function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()}if(L.indexOf(cur)<0)cur=L[0];if(tab==='sg'&&!sgInfo(cur))tab='sk';if(tab==='cs'&&!cstOk(cur))tab='sk';if(!lesson)try{if(!(window.mzSigIntro&&window.mzSigIntro(cur))&&window.mzPracticeAsk)setTimeout(function(){try{window.mzPracticeAsk(cur)}catch(e){}},300)}catch(e){}   /* ★ T1218au 第一次看到這隻英雄先跳說明頁 */
   var k=cur,d=HD[k],th=TH[d.cls]||TH.m,st=el.firstChild,i=L.indexOf(k),lv=mzHLv(k),ti=teamIdx(k),run=inRun(),inT=run?ti>=0:A.teamK.indexOf(k)>=0,roles=[d.cls].concat(HROLE[k]||[]),fr=0;
   if(lesson){fr=lesson.left;lv=lesson.L}else try{fr=ptsFree(k)}catch(e){}
   ['c','a','t','b','b1','b2'].forEach(function(x){st.style.setProperty('--'+x,th[x])});

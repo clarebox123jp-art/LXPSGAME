@@ -8,7 +8,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="courses.js?v=T1218dc"></script><script src="panel.js?v=T1218dc"></script>
+</script><script src="courses.js?v=T1218dc"></script><script src="panel.js?v=T1218dd"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <!--MZTEST-BEGIN 試玩版專用區塊(只有 muzha-test/game.html 有;套回正式版時 tools/mz_test_sync.py promote 會拿掉)。base-blob:0a2f637ee3999bc85aa4d7a74fe920ae3c7ed0e2 -->
@@ -19,7 +19,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218cy"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218db"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dc';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dd';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1058,6 +1058,7 @@ html body #bGY{right:202px;bottom:238px}
 #sigIn .sgSp{margin-top:10px;background:#eaf6ff;border:2px solid #8cc6f0;border-radius:12px;padding:8px 12px}#sigIn .sgSp h4{margin-top:0}#sigIn .sgSoon{background:#f3f3f3;border-color:#ccc}
 /* ★ 12-19 老師：電腦大螢幕上專屬玩法說明窗太小 ⇒ 依螢幕大小整窗放大(高度也要夠才放大，免得超出) */@media (min-width:1300px) and (min-height:760px){#sigIn .sgBox{zoom:1.25;max-height:calc(92vh / 1.25)}}@media (min-width:1700px) and (min-height:950px){#sigIn .sgBox{zoom:1.5;max-height:calc(92vh / 1.5)}}@media (min-width:2200px) and (min-height:1200px){#sigIn .sgBox{zoom:1.8;max-height:calc(92vh / 1.8)}}.fm-sig{margin-top:8px;padding:8px 12px;border:2px dashed #6fd3ff88;border-radius:12px;background:#0d2a4a66;color:#e8f4ff}.fm-sig .fm-skh em{font-style:normal;font-size:.8em;margin-left:8px;padding:1px 8px;border-radius:8px;background:#2f7dd1;color:#fff}.fm-sig p{margin:4px 0;line-height:1.5}.fm-sig p b{display:inline-block;margin-right:8px;padding:0 6px;border-radius:6px;background:#ffd34d;color:#4a2a00;font-size:.85em}
 #sigIn .sgCt{font-weight:700;color:#1d5f8f}#sigIn .sgShot{display:block;width:100%;border-radius:10px;border:2px solid #8cc6f0;margin-top:6px}
+#mzPrAsk{position:fixed;inset:0;z-index:100001;background:rgba(10,8,4,.62);display:flex;align-items:center;justify-content:center;padding:12px}#mzPrAsk .sgBox{position:relative;width:min(520px,94vw);background:#fffaf0;border:4px solid #e8b94a;border-radius:18px;padding:16px 18px;color:#3a2a14;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:17px;line-height:1.55}#mzPrAsk .sgX{position:absolute;top:8px;right:10px;border:0;background:#f1e2c0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}#mzPrAsk .sgHd{display:flex;gap:12px;align-items:center;margin-bottom:6px}#mzPrAsk .sgAng{width:72px;height:91px;flex:0 0 72px;background:url(../muzha-test/img/npc_angel_fly.webp) 0 0/400% auto no-repeat}#mzPrAsk .sgNm{font-size:21px;font-weight:900}#mzPrAsk .sgRole{color:#8a5a12;font-weight:700}#mzPrAsk p{margin:5px 0}#mzPrAsk .sgCt{font-weight:700;color:#1d5f8f}#mzPrAsk .sgBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}#mzPrAsk .sgOk{display:block;margin:12px 0 0;padding:9px 26px;font-size:18px;font-weight:900;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#f2b930);color:#5a3a00;cursor:pointer}#mzPrAsk .sgLater{background:#eadfc8;color:#5a4a30}
 #sigIn .sgOk{display:block;margin:12px auto 0;padding:8px 34px;font-size:17px;font-weight:900;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#f2b930);color:#5a3a00;cursor:pointer}
 /* ★ 12-20 老師「畫面下方的選單和統計數量全部集中到左下一排；操作說明的收合鍵放在 SOS 右邊」(電腦版；平板手機左下有搖桿，維持原排法)
    一排由左到右：? → 😊 → 🆘脫困 → ⌨️操作▲ → 🎒物品包 Z X C → V 特殊指令 → 坐下 → 統計(幻境幣/鑰匙/藥水/當前祝福) */
@@ -1211,8 +1212,8 @@ body:not(.touch) #qb #qbtip{order:30}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218dc"></script>
-<script src="../muzha-test/pack-start.js?v=T1218dc"></script>
+<script src="../muzha-test/pack-list.js?v=T1218dd"></script>
+<script src="../muzha-test/pack-start.js?v=T1218dd"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -3595,6 +3596,7 @@ function hurtHero(h,amt,o){if(h.inTea)return;o=o||{};const src=o.src||hitSrc;hit
  const airLanded=airWeak&&a>0;a=Math.max(1,Math.round(a));mzMerit(2,1,h);h.hp-=a;if(airLanded)skyHit(h,true);if(o.dot&&o.st&&!folCtx())addTxt(S0.x,S0.y-84,(STN[o.st]||'')+' −'+a,o.st==='burn'?'#ff9a3c':'#c58cff');try{mzHurtLog(h,a,o,src)}catch(err){}if(!o.dot&&src&&src.x!==undefined&&a>=h.mh*.1&&!S0.guard&&!(S0.air>0)){const kd=24*(1-AT.kbRes*atV(h,'vit')),ka=Math.atan2(S0.y-src.y,S0.x-src.x);for(let i=0;i<4;i++)tryMove(Math.cos(ka)*kd/4,Math.sin(ka)*kd/4)}   /* ★ 12-12 擊退：一下被打掉 10% 以上血量會被推開一小段，體魄最多抗 50% */if(!o.dot&&S0.chant&&!shOn){if(Math.random()<CH_BRK*(1-AT.chant*atV(h,'wis')))chantBreak();else addTxt(S0.x,S0.y-124,'穩住！詠唱繼續','#bfe8ff')}   /* ★ 12-13 老師：詠唱被打到改成 50% 機率中斷 */   /* 有護盾就不會被打斷 */addTxt(S0.x+(Math.random()*16-8),S0.y-74,'-'+hpN(a),o.dot?'#c9f':'#ff6b6b');
  if(!o.dot){h.hurtT=.35;h.hurtDx=src&&src.x!==undefined?(S0.x>=src.x?1:-1):-S0.face;S0.iv=.45;S0.en=Math.min(10,S0.en+.3*blessing.enMul);if(!folCtx()){shake=7;hitStop=Math.max(hitStop,.06);sfx('hurt');$('hurtv').style.opacity=1;clearTimeout(hurtFx.t);hurtFx.t=setTimeout(hurtFx,180)}}
  if(h.st.sleep&&!o.dot&&Math.random()<.5)delete h.st.sleep;
+ if(drillKey&&h===S0.team[0]&&h.hp<h.mh*.35){h.hp=h.mh;for(const k in h.st)if(['burn','poison','bleed'].includes(k))delete h.st[k];addTxt(S0.x,S0.y-100,'小天使：訓練中不會倒下，血補滿了','#bff3ff');return}   /* ★ T1218dd 試玩訓練：操作的英雄血不夠就補滿，不會倒下(以前站著不動會被持續傷害打倒，跳出小天使答題把訓練卡住) */
  if(h.hp<=0&&(mzRescue(h)||b3Rescue(h)))return;
  if(h.hp<=0&&h.st.deathless){h.hp=1;addTxt(S0.x,S0.y-100,'不倒下！','#ff5050');return}
  if(h.hp<=0&&h.st.guard){h.hp=1;delete h.st.guard;S0.iv=1;toast('保命！留下 1 點血');addTxt(S0.x,S0.y-100,'保命！','#ffd54a',1);return}
@@ -7434,7 +7436,7 @@ function bodyBlock(self,x,y){const ox=self==='P'?S0.x:self.x,oy=self==='P'?S0.y:
    不能飛過的：每個房間最外圈的牆(不然會飛出地圖、繞過上鎖的門)、門/柵欄(GT)、寶物庫。落地那一刻如果腳下是障礙物，自動回到最後一個可以站的地方。 */
 function flyBlock(x,y){return [[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,c])=>{const tx=Math.floor((x+a)/T),ty=Math.floor((y+c)/T);if(tx<0||ty<0||tx>=WW||ty>=WH)return true;const t=L.t[ty*WW+tx];if(t===GT)return true;if(t!==W&&t!==BG)return false;if(ty>=MH)return true;const lx=tx%CW,ly=ty%CH;return lx===0||ly===0||lx===CW-1||ly===CH-1})}
 function flyFix(){const top=overCard(S0.x,S0.y);if(top&&!flyBlock(S0.x,S0.y)){S0.gh=top.h;S0.flyOk=null;addTxt(S0.x,S0.y-90,top.d.name,'#ffebac',1);return}const p=S0.flyOk;S0.flyOk=null;if(!p||!blockedP(S0.x,S0.y,0))return;S0.x=p.x;S0.y=p.y;fx({k:'ring',x:p.x,y:p.y,r:34,c:'#cfe'});addTxt(p.x,p.y-100,'這裡不能降落，回到空地','#cfe',1)}
-function tryMove(dx,dy){if(drillKey&&altarBounds){const b=altarBounds;if(S0.x+dx<b.x0||S0.x+dx>b.x1)dx=0;if(S0.y+dy<b.y0||S0.y+dy>b.y1)dy=0;}
+function tryMove(dx,dy){if(drillKey&&altarBounds){const q=altarClamp(S0.x+dx,S0.y+dy,0);if(q.out){dx=q.x-S0.x;dy=q.y-S0.y;altarEdge(q.x,q.y)}}   /* ★ T1218dd 訓練範圍改成祭壇為中心的大圓圈：碰到圈邊沿著圈邊滑，不會卡住 */
  // Clip before querying collision, terrain or adjacent room events.
  const r=ACT===null&&S0.bt?.rc
  if(r){
@@ -7604,7 +7606,7 @@ function gpTopWin(){const C=[],add=(w,l)=>{if(gpVisEl(w))C.push([w,l||w])},g=id=
  {const e=g('mpUI');if(e&&e.style.display==='flex')add(e)}
  {const e=g('teaMask');if(e&&window.__mzTea?.isOpen?.()&&getComputedStyle(e).display!=='none')add(e,g('teaTalk')||e)}
  {const e=g('sty');if(e)add(e)}
- for(const id of ['sigIn','mzUS','mzSocInv','emoEdit']){const e=g(id);if(e)add(e,e.querySelector('.sgBox')||e)}   /* 專屬玩法說明、解鎖英雄展示、連線邀請、表情編輯 */
+ for(const id of ['sigIn','mzPrAsk','mzUS','mzSocInv','emoEdit']){const e=g(id);if(e)add(e,e.querySelector('.sgBox')||e)}   /* 專屬玩法說明、解鎖英雄展示、連線邀請、表情編輯 */
  if(C.length<2)return C[0]?C[0][1]:null;
  const hit=C.filter(([w,l])=>{const r=l.getBoundingClientRect(),n=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return n&&w.contains(n)}),Q=hit.length?hit:C;
  Q.sort((a,b)=>(gpZ(a[0])-gpZ(b[0]))||(a[0].compareDocumentPosition(b[0])&4?-1:1));return Q[Q.length-1][1]}
@@ -9421,7 +9423,7 @@ function pauseItems(inSet){
   location.replace('../muzha-test/index.html')}})
  return I}
 function pauseHint(){const mp=!!S0?.mp,run=S0&&!S0.tut&&!S0.won;return mp?'🌐 連線中，遊戲不會暫停':run?'⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）':''}
-function openPause(){
+function openPause(){if(drillKey)return;   /* ★ T1218dd 試玩訓練中不開暫停選單(裡面的回茶館/放棄這局會讓訓練框卡住)；離開用任務面板的「離開訓練」 */
  const mp=!!S0?.mp,h=pauseHint(),I=pauseItems(0)
  const hint=h?'<p class="cheer pzClk">'+h+'</p>':''
  const tabs=S0&&S0.team&&!S0.dead&&!S0.won
@@ -11798,7 +11800,7 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x];if(bounds3&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const hh=L.e[y*WW+x],sm=scOf(x,y);if(!sm&&t===W)continue;   /* ★ 12-20 老師「迷宮地圖最底部的重複草叢貼圖都要換成地圖邊緣羽化變暗」：地圖最下面那條(舊寶物庫列 y>=MH，全是牆)不再鋪草叢牆貼圖，留黑＋上面房間的羽化邊 */if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;if(sm&&t===GT&&TREE==='desert'&&window.__mzDesertArt(1)&&Realms.dzGate(ctx,T,getT(x,y-1)===GT||getT(x,y+1)===GT||(getT(x-1,y)!==GT&&getT(x+1,y)!==GT&&(x%CW===0||x%CW===CW-1)),x,y))continue;   /* ★ T1218at 沙漠鎖住的出口改畫 Codex 棕櫚門(不疊共用灰柵) */const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()&&Math.floor(time*10)%2){ctx.fillStyle='rgba(255,200,0,.35)';ctx.fillRect(x*T,y*T,T,T)}}
  if(!bounds3){drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1)}brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);if(!bounds3)drawWake2();if(!bounds3&&(!Realms.trees[TREE]||rlNewArt()))mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
  // 預警
- if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();try{gfxDrawG()}catch(_){}try{sigDrawG()}catch(_){}   /* ★ v5.728.0 設定可關警戒區域 */
+ if(drillKey)altarZoneG();if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();try{gfxDrawG()}catch(_){}try{sigDrawG()}catch(_){}   /* ★ v5.728.0 設定可關警戒區域 */
  S0.fx.forEach(f=>{if(f.k==='goo'){ctx.fillStyle='rgba(150,110,60,.45)';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill()}if(f.k==='spore'){const q=Math.max(0,1-f.t/f.life);ctx.fillStyle='rgba(150,80,200,'+(.38*Math.min(1,q*3))+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill();ctx.fillStyle='rgba(210,160,255,'+(.5*q)+')';for(let i=0;i<5;i++){const a=i*1.26+time*.8;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.r*.55,f.y+Math.sin(a)*f.r*.35-6-((time*20+i*9)%18),4,0,7);ctx.fill()}}});
  try{if(!bounds3&&Realms.trees[TREE]&&window.RealmWeatherFX?.ground)RealmWeatherFX.ground(ctx,S0)}catch(err){}   /* ★ T1218ai 老師 12-19：沙地腳印畫在地面層，不蓋住角色 */
  // 物件與角色依 y 排序
@@ -12845,7 +12847,8 @@ function groveEntrance(sc,heroes){
   })
  })
 }
-function title(){try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(e){}try{if(S0&&!S0.tut&&!S0.dead&&!S0.won&&!S0.ended&&!title._ok){mzxNote('ttl',String(new Error().stack||'').split('\n').slice(2,6).map(s=>s.trim().replace(/https?:\/\/[^ )]*\//,'')).join(' < ').slice(0,300));const s=localStorage.getItem('mzAlive');if(s){const o=JSON.parse(s);o.why='迷宮自己回到標題';o.found=Date.now();mzxPush(o)}}title._ok=0;mzxClean()}catch(e){}if(!S0&&!svSkip){const sv=mzLoadSave();if(sv&&!(sv.tea&&WH_ON&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search))){svSkip=1;mzResumeAsk(sv);return}}   /* ★ 12-14 「存檔回茶館」的存檔：不在這裡問，直接進茶館，走到門口再選要不要繼續 */svSkip=1;if(TUTL)tutRestore();if(WH_ON&&TEA_NEXT&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search)){returnTea();return}if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
+function title(){if(drillKey){try{parent.postMessage('altar:exit','*')}catch(e){}return}   /* ★ T1218dd 保險：訓練框不會跑回標題畫面卡住，直接回圖鑑 */
+try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(e){}try{if(S0&&!S0.tut&&!S0.dead&&!S0.won&&!S0.ended&&!title._ok){mzxNote('ttl',String(new Error().stack||'').split('\n').slice(2,6).map(s=>s.trim().replace(/https?:\/\/[^ )]*\//,'')).join(' < ').slice(0,300));const s=localStorage.getItem('mzAlive');if(s){const o=JSON.parse(s);o.why='迷宮自己回到標題';o.found=Date.now();mzxPush(o)}}title._ok=0;mzxClean()}catch(e){}if(!S0&&!svSkip){const sv=mzLoadSave();if(sv&&!(sv.tea&&WH_ON&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search))){svSkip=1;mzResumeAsk(sv);return}}   /* ★ 12-14 「存檔回茶館」的存檔：不在這裡問，直接進茶館，走到門口再選要不要繼續 */svSkip=1;if(TUTL)tutRestore();if(WH_ON&&TEA_NEXT&&window.__mzTea&&!TUTL&&!/[?&]mp=1/.test(location.search)){returnTea();return}if(S0){planted=null;grown=null}S0=null;$('boss').style.display='none';
  if(!tutDone()&&!/[?&]mp=1(&|$)/.test(location.search))return tutIntro();   /* ★ 連線 B-1：帶 ?mp=1 進來不自動播開場劇情和新手教學(連線首頁會蓋在上面) */
  loadOwn();fixTeam();const subs=Object.keys(QDB);const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));
  if(!planted)planted=planDifficulty(Math.max(1,Math.min(3,window.MZPrefs?.get('difficulty')|0)),window.MZPrefs?.get('knowledge')!==false)
@@ -14146,22 +14149,51 @@ function staSk(h,n){try{b5Cast(h,n)}catch(err){console.warn(err)}const f=STA_SK[
   astro:{s2:'；全隊耐力回復加快 10 秒'},mjj:{tal:'；魔翼飛行：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},tsuk:{tal:'；漂浮：在空中再按一次跳，召喚月球飛 5 秒（冷卻 20 秒），近戰怪打不到'}};
  for(const k in T2){const d=HD[k];if(!d)continue;for(const sl in T2[k]){if(sl==='tal')d.tal=(d.tal||'')+T2[k][sl];else if(d[sl])d[sl].d=(d[sl].d||'')+T2[k][sl]}}}
 (function mzSecAll(){for(const k in HD){const d=HD[k];if(!d)continue;['s1','s2','bu'].forEach(s=>{if(d[s]&&d[s].d)d[s].d=mzSec(d[s].d)});if(d.tal)d.tal=mzSec(d.tal)}})();
-let altarReady=0,altarUI,altarBounds,altarStage=-1,altarTarget;
-if(!drillKey)document.addEventListener('click',e=>{
- const btn=e.target.closest?.('#lxdex [data-practice]');if(!btn)return;
- if(!ctlTea()){toast('請先回茶館才能試玩訓練',2500);btn.textContent='請先回茶館才能試玩訓練';setTimeout(()=>btn.textContent='▶ 試玩訓練',2500);return}
+/* ★ T1218dd 老師 12-21「訓練中是否可能因玩家開啟非必要視窗介面導致卡住」：訓練框只放行移動/跳/翻滾/攻擊/防禦/三個技能的按鍵(搖桿也是送這些鍵)，其他(物品包B、地圖M、隊伍P、表情H、委託V、換人Tab/1～4、互動F、坐下G、道具ZXC、寶石TY、Esc 暫停…)一律不作用；任務面板裡的按鈕照常 */
+const ALTAR_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyK','KeyJ','KeyL','KeyE','KeyU','KeyR','KeyQ']);
+if(drillKey)for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{if(ALTAR_KEYS.has(e.code)||e.target?.closest?.('#mzTrainTasks'))return;if(e.ctrlKey||e.metaKey)return;e.stopImmediatePropagation();e.preventDefault()},true)
+let altarReady=0,altarUI,altarBounds,altarStage=-1,altarTarget,altarEdgeT=-9,altarEdgeSay=-9;
+/* ★ T1218dd 老師 12-21「限制玩家可移動範圍，例如一個大圓圈區域內」：橢圓(地面透視下看起來是圓)，中心＝祭壇，盡量撐滿房間 */
+function altarClamp(x,y,pad){const Z=altarBounds;if(!Z)return {x,y,out:0};const rx=Z.rx-pad,ry=Z.ry-pad,u=(x-Z.cx)/rx,v=(y-Z.cy)/ry,d=Math.hypot(u,v);if(d<=1)return {x,y,out:0};return {x:Z.cx+u/d*rx,y:Z.cy+v/d*ry,out:1}}
+function altarEdge(x,y){altarEdgeT=time;if(time-altarEdgeSay>2.5){altarEdgeSay=time;addTxt(x,y-110,'訓練範圍在光圈裡喔','#ffd0e6')}}
+function altarZoneG(){const Z=altarBounds;if(!Z)return;{{const hot=Math.max(0,1-(time-altarEdgeT)/.8),pu=.5+.5*Math.sin(time*2.4);ctx.save();ctx.globalAlpha=.10+.06*pu;ctx.fillStyle='#ffc4de';ctx.beginPath();ctx.ellipse(Z.cx,Z.cy,Z.rx,Z.ry,0,0,6.283);ctx.fill();ctx.globalAlpha=.55+.25*pu+.2*hot;ctx.strokeStyle=hot?'#ff6fae':'#ffb3d6';ctx.lineWidth=5+3*hot;ctx.setLineDash([18,10]);ctx.lineDashOffset=-time*24;ctx.beginPath();ctx.ellipse(Z.cx,Z.cy,Z.rx,Z.ry,0,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.35+.2*hot;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(Z.cx,Z.cy,Z.rx-7,Z.ry-7,0,0,6.283);ctx.stroke();ctx.restore()}}}
+/* 鏡頭：整個光圈放得進「任務面板左邊」就固定看整圈(開訓練時自動拉遠到剛好放得下)；學生自己放大到放不下時改回跟著人，並讓出面板的位置 */
+function altarFit(){const Z=altarBounds,P=document.getElementById('mzTrainTasks'),pw=P&&P.offsetWidth?Math.min(.5,P.offsetWidth/innerWidth):0;return {pw,sc:Math.min(VW*(1-pw)/(2*Z.rx+70),VH/(2*Z.ry+125))}}
+/* 光圈大小依畫面決定：拉到最遠的視野下，剛好填滿任務面板左邊那一片(整圈看得到、不被面板擋)；房間放不下就以房間為限 */
+let altarRoom=null;function altarZoomFit(){try{if(!altarRoom)return;const R=altarRoom;setZoom(mzZClamp(0));const P=document.getElementById('mzTrainTasks'),pw=P&&P.offsetWidth?Math.min(.5,P.offsetWidth/innerWidth):0,vw=VW/SC,vh=VH/SC;
+ const rx=Math.max(120,Math.min(R.rx,(vw*(1-pw)-70)/2)),ry=Math.max(72,Math.min(R.ry,(vh-125)/2));altarBounds={cx:R.cx,cy:R.cy,rx,ry}}catch(e){}}
+{const _cp=camPos;camPos=function(){const c=_cp.apply(this,arguments);try{if(drillKey&&altarBounds&&c&&!c.snap){const Z=altarBounds,f=altarFit();if(SC<=f.sc*1.04){c.x=Z.cx-c.vw*(1-f.pw)/2;c.y=Z.cy-35-c.vh/2}else c.x+=f.pw*c.vw/2}}catch(e){}return c}}
+/* ★ T1218dd 開試玩訓練抽成函式：圖鑑「▶ 試玩訓練」按鈕和第一次看英雄的詢問視窗共用；只有茶館能開 */
+function altarOpen(k,btn){
+ if(!ctlTea()){toast('請先回茶館才能試玩訓練',2500);if(btn){btn.textContent='請先回茶館才能試玩訓練';setTimeout(()=>btn.textContent='▶ 試玩訓練',2500)}return}
  if(document.getElementById('altarPractice'))return
  const frame=document.createElement('iframe'),quit=document.createElement('button')
  frame.id='altarPractice';frame.title='杏花妖祭壇訓練';frame.setAttribute('sandbox','allow-scripts')
  frame.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;z-index:2147483645;background:#182131'
  quit.style.cssText='position:fixed;left:45%;top:1%;z-index:2147483646;font-size:18px;padding:6px 14px;border-radius:18px;background:#fff2d7;color:#62331f'
  quit.textContent='離開訓練'
- const back=()=>{window.removeEventListener('message',receive);frame.remove();quit.remove();btn.focus()}
+ const back=()=>{window.removeEventListener('message',receive);frame.remove();quit.remove();try{btn&&btn.isConnected&&btn.focus()}catch(e){}}
  function receive(m){if(m.source!==frame.contentWindow)return;if(m.data==='altar:exit')back();if(m.data==='altar:ready')quit.remove()}
  addEventListener('message',receive);quit.onclick=back
- frame.src=location.pathname+'#altar-'+btn.dataset.practice
+ frame.src=location.pathname+'#altar-'+k
  document.body.append(frame,quit);frame.focus()
+}
+if(!drillKey)document.addEventListener('click',e=>{
+ const btn=e.target.closest?.('#lxdex [data-practice]');if(!btn)return;altarOpen(btn.dataset.practice,btn)
 },true)
+/* ★ T1218dd 老師 12-21「玩家第一次開某位英雄的圖鑑、看完特色介紹後，主動彈視窗問要不要開始角色練習關卡；之後也能在專屬玩法分頁再複習」
+   有練習關卡的英雄才問；每位只問一次(記在這台裝置 mzt_practask，只存英雄代號)。不在茶館時先不問也不記，等下次在茶館開圖鑑再問。 */
+function practAsked(){try{return new Set(JSON.parse(localStorage.getItem('mzt_practask')||'[]'))}catch(e){return new Set()}}
+window.mzPracticeAsk=function(k){try{
+ if(drillKey||!window.MZPracticeUI||!MZPracticeUI.plan(k).length||!ctlTea()||!document.getElementById('lxdex'))return false
+ if(document.getElementById('sigIn')||document.getElementById('mzPrAsk')||document.getElementById('altarPractice'))return false
+ const A=practAsked();if(A.has(k))return false;A.add(k);try{localStorage.setItem('mzt_practask',JSON.stringify([...A]))}catch(e){}
+ const d=HD[k]||{},n=MZPracticeUI.plan(k).length,o=document.createElement('div');o.id='mzPrAsk'
+ o.innerHTML='<div class="sgBox" role="dialog" aria-label="試玩訓練"><button class="sgX" aria-label="關閉">✕</button><div class="sgMain"><div class="sgHd"><div class="sgAng"></div><div><div class="sgNm">要試玩「'+(d.n||k)+'」嗎？</div><div class="sgRole">小天使準備了 '+n+' 個小任務</div></div></div><p>在杏花妖祭壇一步一步練：普攻、重擊、專屬玩法、兩個技能和爆發。</p><p>練習不會影響存檔和獎勵，隨時可以按「離開訓練」回來。</p><p class="sgCt">之後也能在圖鑑的「🌟 專屬玩法」分頁按「▶ 試玩訓練」再練。</p><div class="sgBtns"><button class="sgOk sgGo">▶ 開始練習</button><button class="sgOk sgLater">之後再說</button></div></div></div>'
+ const shut=()=>{o.remove();removeEventListener('keydown',kh,true)},go=()=>{shut();altarOpen(k,document.querySelector('#lxdex [data-practice]'))}
+ const kh=e=>{if(e.code==='Escape'){e.stopPropagation();e.preventDefault();shut()}else if(e.code==='Enter'){e.stopPropagation();e.preventDefault();go()}}
+ o.addEventListener('click',e=>{if(e.target.closest('.sgGo'))go();else if(e.target===o||e.target.closest('.sgX,.sgLater'))shut()});addEventListener('keydown',kh,true);document.body.appendChild(o);return true
+}catch(e){console.warn(e);return false}}
 function altarEvent(type){if(altarUI&&!folCtx()&&S0.ai===0){if(altarUI.notify(type)&&type==="burstResolved")altarStage=7}}
 function altarHit(e,o){
  if(o.quick4)return altarEvent('quickFourthHit')
@@ -14173,8 +14205,9 @@ function altarHit(e,o){
 }
 function altarTick(){
  if(!altarBounds)return
- const b=altarBounds
- S0.x=Math.max(b.x0,Math.min(b.x1,S0.x));S0.y=Math.max(b.y0,Math.min(b.y1,S0.y))
+ {const q=altarClamp(S0.x,S0.y,0);S0.x=q.x;S0.y=q.y}
+ for(const e of S0.ens){const q=altarClamp(e.x,e.y,14);if(q.out){e.x=q.x;e.y=q.y;if(e.kb)e.kb=null}}   /* 敵人被打飛也留在圈裡，學生追得到 */
+ S0.team.forEach((t,i)=>{if(i===S0.ai||!t.ps)return;const q=altarClamp(t.ps.x,t.ps.y,10);if(q.out){t.ps.x=q.x;t.ps.y=q.y}})
  S0.t0=time;S0.tl=MZ_TL;S0.team[0].iv=2;if(altarStage>=4&&altarStage<=6)S0.team[0].en=10
  if(S0.bt)S0.bt.esc=0
  for(const e of S0.ens)if(e.hp<e.mh*.4)e.hp=e.mh
@@ -14189,7 +14222,7 @@ async function altarInit(){
  const x=a.x,y=a.y;L.objs=[];S0.ens=[];S0.x=x-30;S0.y=y+35;S0.vault.done=1;S0.quests=null;S0.wq=null
  S0.lastSafe={x:S0.x,y:S0.y,gh:0}
  S0.team.forEach((h,i)=>{psSave(h);h.ps.y+=i*32;h.ps.lastSafe={...S0.lastSafe};faceImg(h.k);burstImg(h.k);facePic(h.k)})
- const rc=btRc(x,y);altarBounds={x0:rc.x0+42,x1:rc.x1-42,y0:rc.y0+42,y1:rc.y1-42}
+ const rc=btRc(x,y),M=46;altarRoom={cx:x,cy:y,rx:Math.max(150,Math.min(x-rc.x0,rc.x1-x)-M),ry:Math.max(120,Math.min(y-rc.y0,rc.y1-y)-M)};altarBounds={...altarRoom}
  const ty=MZPracticeUI.plan(leader)[0].enemy
  for(let j=0;j<(leader==='fmage'?3:1);j++){
  const m=spawnEnemy(ty,x+40+j*36,y+35-j*40,0,a.room);m.mh=m.hp=50000;m.atk=1;m.home=1
@@ -14204,6 +14237,7 @@ async function altarInit(){
  if(!t.alive)reviveHero(t);t.alive=1;t.hp=Math.ceil(t.mh*(.2+j*.15));if(s.index===5){delete t.st.pure;addSt(t,"poison",1,0)}if((s.index===4||s.index===6)&&j===0){t.hp=0;t.alive=0}
  })
  }})
+ altarZoomFit();setTimeout(altarZoomFit,400);addEventListener('resize',()=>setTimeout(altarZoomFit,200))
  parent.postMessage('altar:ready','*')
  requestAnimationFrame(step)
 }
@@ -14211,7 +14245,7 @@ async function altarInit(){
 /* ===== 啟動 ===== */
 function uiK(){const k=Math.max(1,Math.min(2.2,Math.min(innerWidth/1280,innerHeight/720)));document.documentElement.style.setProperty('--uk',k.toFixed(3))}uiK();addEventListener('resize',uiK);
 addEventListener('pagehide',()=>{try{mzSave(1)}catch(e){}try{sklSave()}catch(e){}});
-document.addEventListener('visibilitychange',()=>{try{if(document.hidden){try{stepSync('')}catch(e){}for(const k in bgmEls)try{bgmEls[k].pause()}catch(e){}if(AC&&AC.state==='running')AC.suspend();if(S0&&!S0.mp&&!paused&&!S0.dead&&!S0.won)openPause()}else{if(AC)AC.resume();last=performance.now()}}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.hidden)try{mzSave(1)}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){try{stepSync('')}catch(e){}for(const k in bgmEls)try{bgmEls[k].pause()}catch(e){}if(AC&&AC.state==='running')AC.suspend();if(S0&&!drillKey&&!S0.mp&&!paused&&!S0.dead&&!S0.won)openPause()}else{if(AC)AC.resume();last=performance.now()}}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.hidden)try{mzSave(1)}catch(e){}});
 buildTiles();
 $('svB').addEventListener('click',e=>{e.stopPropagation();mzSaveExit()});$('endB').addEventListener('click',e=>{e.stopPropagation();mzEndConfirm(0)});
 loadImgs(()=>{useAiTiles();if(drillKey){if(matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");altarInit().catch(e=>{console.error(e);$("load").textContent="訓練準備失敗，請返回圖鑑"});return}$('load').style.display='none';mzxBoot();if(MZX_LAST)setTimeout(()=>{try{toast('⚠ 上次迷宮被中斷了（'+MZX_LAST.why+'）。進度有自動存檔，可以接著玩。',5200)}catch(e){}},900);if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');title();requestAnimationFrame(step)});
@@ -14279,7 +14313,7 @@ function mzSigIntro(k,force){const I=SIG_INFO[k],d=HD[k];if(!I||!d)return false;
   +'<p class="sgFt">✨ 特色：'+I.feat+'</p><h4>⚔️ 核心玩法</h4><ul class="sgSk">'+sigSkLine(d.s1)+sigSkLine(d.s2)+(d.bu?'<li>'+sigTy(d.bu)+'<b>'+d.bu.n+'</b>（爆發）</li>':'')+'</ul>'+sp
   +'</div>'+(I.how&&SIG_IMG.has(k)?'<div class="sgR"><img class="sgShot" src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="'+d.n+' 專屬玩法遊戲畫面" onerror="this.parentNode.remove()"></div>':'')+'</div><button class="sgOk">知道了！</button></div></div>';   /* ★ 12-19 老師：手機上截圖改放右半邊，不用往下捲就看得到全部(.sgCols 左文右圖) */
  {const alt=[walk];try{for(const q of ['_walk','_run']){const u=imU('h_'+k+q);if(!alt.includes(u))alt.push(u)}}catch(e){}let ai=0;const im=new Image();im.onload=()=>{const w=o.querySelector('.sgWalk');if(w){w.style.backgroundImage='url(\''+alt[ai]+'\')';const cw=im.naturalWidth/4,sc=96/cw;w.style.backgroundSize=(im.naturalWidth*sc)+'px '+(im.naturalHeight*sc)+'px';w.style.setProperty('--sgW',(-im.naturalWidth*sc)+'px');w.classList.add('on')}};im.onerror=()=>{if(++ai<alt.length)im.src=alt[ai];else o.querySelector('.sgWalk')?.remove()};im.src=walk}   /* 沒有高解析走路圖：改用舊走路圖，再沒有就用跑步圖 */
- const shut=()=>{o.remove();removeEventListener('keydown',kh,true)},kh=e=>{if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.stopPropagation();e.preventDefault();shut()}};
+ const shut=()=>{o.remove();removeEventListener('keydown',kh,true);setTimeout(()=>{try{window.mzPracticeAsk&&mzPracticeAsk(k)}catch(e){}},250)},kh=e=>{if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.stopPropagation();e.preventDefault();shut()}};   /* ★ T1218dd 看完特色介紹接著問要不要試玩訓練 */
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.sgX,.sgOk'))shut()});addEventListener('keydown',kh,true);document.body.appendChild(o);return true}
 /* ===== ★ 12-19 老師第三批專屬玩法(16 位，鐵匠待確認)：陰陽師／吸血鬼／雷法師／占星師／武士／偵探／冰法師／光法師／神偷／吟遊詩人／舞者／警長／煉金術師／軍師／大力士 =====
    都用「包一層」接到原本的函式上；狀態只放在 S0.bt(戰鬥結束就清)或怪物身上的暫時記號，不進存檔。 */
