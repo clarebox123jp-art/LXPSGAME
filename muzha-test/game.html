@@ -261,6 +261,17 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 .mzrG{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mzrB{background:linear-gradient(#fffdf5,#fff3d6);border:3px solid #f2b632;border-radius:14px;padding:6px 10px 8px;color:#2b2418;min-width:0}
 .mzrB h3{margin:2px 0 6px;font-size:17px}.mzrB h3 small{font-size:12px;font-weight:400;color:#776}
 .mzrCs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.mzrC{background:#fff;border:1px solid #ecd9a8;border-radius:10px;padding:3px 2px;text-align:center;line-height:1.15}.mzrC span{display:block;font-size:20px}.mzrC small{display:block;font-size:12px;color:#776}.mzrC b{font-size:16px}
+.mzrRec .mzrCs{grid-template-columns:repeat(8,1fr)}.mzrRec .mzrC span{font-size:24px}.mzrRec .mzrC small{font-size:14px}.mzrRec .mzrC b{font-size:20px}
+.mzLoot{margin-top:8px}.lootG{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:4px 2px}
+.lootC{position:relative;background:linear-gradient(#fff,#fff6df);border:3px solid #e8c56a;border-radius:14px;padding:8px 6px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;transform-style:preserve-3d;animation:lootFlip .55s cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
+.lootC::after{content:'？';position:absolute;inset:-3px;border-radius:14px;background:repeating-linear-gradient(45deg,#4a3590 0 10px,#5b44a8 10px 20px);border:3px solid #ffd86a;color:#ffe38a;font:900 34px/1 system-ui;display:flex;align-items:center;justify-content:center;animation:lootBack .55s linear var(--d,0s) both;pointer-events:none}
+@keyframes lootFlip{0%{transform:perspective(700px) rotateY(180deg) scale(.9)}100%{transform:perspective(700px) rotateY(0) scale(1)}}@keyframes lootBack{0%,48%{opacity:1}52%,100%{opacity:0}}
+.lootI{width:64px;height:64px;display:flex;align-items:center;justify-content:center}.lootI img{max-width:64px;max-height:64px;object-fit:contain}.lootI span{font-size:46px;line-height:1}
+.lootC b{font-size:16px;line-height:1.25;color:#3a2a10;word-break:break-all}.lootC em{font-style:normal;font-weight:900;font-size:22px;color:#b4580a}.lootC small{font-size:11px;color:#998}
+.lootC.tre{border-color:#ff9be0;background:linear-gradient(#fff,#ffeefa);box-shadow:0 0 14px #ffb6ec}.lootC.mg{border-color:#9cc8f0;background:linear-gradient(#fff,#eef6ff)}
+@media(max-width:900px){.mzrRec .mzrCs{grid-template-columns:repeat(4,1fr)}.lootG{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.lootI,.lootI img{width:48px;height:48px}}
+.mzrMore{margin-top:6px;font-size:13px;color:#665}.mzrMore summary{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.lootC,.lootC::after{animation:none}.lootC::after{display:none}}
 .mzrX{margin-top:6px;font-size:12px;color:#665;line-height:1.5}#modal .mzr p.mzrN{font-size:12px;color:#557;margin:6px 0 0}
 @media (max-width:640px){.mzrG{grid-template-columns:1fr}.mzrc{width:56px;height:56px}.mzrSt{font-size:28px}.mzr .mzrT{font-size:32px}}@media (max-height:520px){#modal .box.mzrBox{max-height:88vh;margin-top:7vh;padding:3px 10px 8px}.mzr .mzrT{font-size:26px;letter-spacing:3px}.mzrSt{font-size:20px;margin:0}#modal .mzr p.mzrSub{font-size:13px;margin:1px 0 3px}.mzrTm{gap:10px;margin-bottom:4px}.mzrH{flex-direction:row;gap:3px;font-size:12px}.mzrH small{display:none}.mzrc{width:40px;height:40px}.mzrB{padding:3px 8px 5px}.mzrB h3{font-size:14px;margin:0 0 3px}.mzrCs{gap:3px}.mzrC{padding:1px}.mzrC span{display:inline;font-size:13px}.mzrC small{display:inline;margin-left:2px}.mzrC b{display:block;font-size:13px}.mzrX{font-size:12px;margin-top:2px;line-height:1.3}.mzrBox table.rw{font-size:12px}.mzrBox table.rw td{padding:2px 4px}.mzrBox .row{margin-top:5px}.mzrBox .row .mb{padding:6px 14px;font-size:14px}}
 #tmrW{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-bottom:4px}#tmrW #tmr{display:inline-block;width:auto;min-width:76px;margin:0;font-size:18px;background:rgba(0,0,0,.5);border-radius:10px;padding:3px 9px;border:2px solid rgba(255,204,68,.7)}#tmP{width:38px;height:34px;border:2px solid rgba(255,204,68,.7);border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:17px;cursor:pointer;padding:0}#tmr.low{color:#ff6a5a;border-color:#ff6a5a;animation:tmrB .8s infinite}@keyframes tmrB{50%{transform:scale(1.1)}}#pauseB{display:none!important}
@@ -6199,7 +6210,7 @@ function matRest(s){
 function whCount(){const W=whLoad();return matList(W.mats).length+W.g.length+W.t.length+WH_IT.filter(q=>W.i[q[0]]>0).length}
 function whLog(w,q,x){const W=whLoad();W.log.push({t:Date.now(),w,gid:q&&(q.gid||q.id)||'',n:q&&q.n||'',run:(S0&&S0.rid)||'',x:x||''});if(W.log.length>120)W.log.splice(0,W.log.length-120)}
 function whPack(q,on){return {gid:q.gid,n:q.n,icon:q.icon||'',slot:q.slot,slotN:q.slotN||'',r:q.r,rn:q.rn||'',color:q.color||'',fx:(q.fx||[]).map(e=>({k:e.k,v:e.v})),en:Math.max(0,Math.min(5,q.en|0))||undefined,fav:q.fav?1:undefined,img:q.img||undefined,src:q.src||'',t:q.t||Date.now(),on:on||'',hold:q.hold?1:undefined}}
-function whSid(q){const s=String(q.gid||q.id||'');return '#'+(s.indexOf('-')>0?s.split('-').slice(1).join('-'):s.slice(-6))}
+/* ★ 老師 12-21「倉庫的裝備說明出現奇怪的編碼」：#編號 只留給搜尋用，不再顯示 */function whSid(q){const s=String(q.gid||q.id||'');return '#'+(s.indexOf('-')>0?s.split('-').slice(1).join('-'):s.slice(-6))}
 /* 回到種種子畫面、沒有進行中的探險時：把上次帶出門沒結算到的東西(例如中途關掉又放棄續玩)放回倉庫 */
 function whSettle(){if(!S0&&teaSv())return;   /* ★ 12-14 存檔回茶館：那場探險還沒結束，帶出門的裝備和道具還在探險裡，不能在這裡放回倉庫(不然會變兩份) */const W=whLoad();let ch=0;W.g.forEach(q=>{if(q.out){delete q.out;ch=1}});if(W.outI){for(const k in W.outI.it)W.i[k]=(W.i[k]|0)+(W.outI.it[k]|0);W.outI=null;ch=1}if(W.outB){W.bk=W.bk||{};for(const k in W.outB.it)W.bk[k]=(W.bk[k]|0)+(W.outB.it[k]|0);W.outB=null;ch=1}if(ch)whStore()}
 /* 探險開始：倉庫裡「穿在這位英雄身上」的裝備帶進去；勾了要帶的道具放進物品包 */
@@ -6315,7 +6326,7 @@ function whOpen(back,msg){
  const summary=WHT==='gems'?whJewels(W,add):''
  if(WHT==='all'||WHT==='gear')W.g.slice().sort((a,b)=>(RO[b.r]|0)-(RO[a.r]|0)||String(a.slot).localeCompare(b.slot)).forEach(q=>{const names=team.slice();if(q.on&&!names.includes(q.on))names.push(q.on);
    const details=gearTxtM(q)
-   add(['裝備',EQ_SL.find(s=>s[0]===q.slot)?.[1],q.on?'已指定':'未指定',q.on?'已安排':'未安排',q.hold?'待確認':'',q.wt?'wt:'+q.wt:''],[q.rn,q.n,q.slotN,q.wtN||'',whSid(q),q.on,...details],'<div class="bagR" style="position:relative;border-color:'+esc(q.color||'#ecd9a8')+'">'+gLkTag(q)+gearIco(q,36)+'<div style="flex:1;min-width:0"><b>'+esc((q.rn?q.rn+'・':'')+q.n+((q.en|0)>0?' +'+(q.en|0):''))+'</b> '+wpnTag(q)+' <small style="opacity:.6">'+esc(q.slotN||'')+'　'+esc(whSid(q))+'</small>'+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+'<small style="display:block">'+details.map(esc).join('、')+'</small></div>'
+   add(['裝備',EQ_SL.find(s=>s[0]===q.slot)?.[1],q.on?'已指定':'未指定',q.on?'已安排':'未安排',q.hold?'待確認':'',q.wt?'wt:'+q.wt:''],[q.rn,q.n,q.slotN,q.wtN||'',whSid(q),q.on,...details],'<div class="bagR" style="position:relative;border-color:'+esc(q.color||'#ecd9a8')+'">'+gLkTag(q)+gearIco(q,36)+'<div style="flex:1;min-width:0"><b>'+esc((q.rn?q.rn+'・':'')+q.n+((q.en|0)>0?' +'+(q.en|0):''))+'</b> '+wpnTag(q)+' <small style="opacity:.6">'+esc(q.slotN||'')+'</small>'+(q.hold?' <em style="color:#c0392b;font-style:normal">⚠待確認</em>':'')+'<small style="display:block">'+details.map(esc).join('、')+'</small></div>'
     +'<select class="whOn" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"'+(q.hold?' disabled':'')+'><option value="">放在倉庫</option>'+names.map(n=>{const ok=wpnOkN(n,q);return '<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+(ok?'':' disabled')+'>'+esc(n)+(ok?' 穿':'（不能拿）')+'</option>'}).join('')+'</select><button class="mb whD" data-g="'+esc(q.gid)+'" style="min-width:64px"'+(q.fav?' disabled title="上鎖中，先點右上角愛心解鎖"':'')+'>'+(q.fav?'🔒':'丟掉')+'</button></div>')});
  if(WHT==='all'||WHT==='item')WH_IT.forEach(z=>{const k=z[0],n=W.i[k]|0,bkn=W.bk&&W.bk[k]|0;if(n<=0&&!bkn)return;const c=Math.min(W.carry[k]|0,n);
    add(['道具',k==='feather'?'復活':k==='hint'?'輔助':'回復',c?'已選攜帶':'未選攜帶',c?'已安排':'未安排'],[z[1],MZ_ITEM_INFO[k]?.d],'<div class="bagR"><span class="bi">'+mzItIc(k)+favTag(k)+'</span><div style="flex:1"><b>'+z[1]+' ×'+n+'</b>'+(bkn?'<small style="display:block;color:#d0377a;font-weight:800">💗 背包裡還留著 '+bkn+' 個（最愛，下次出發自動帶）</small>':'')+'<small style="display:block;color:#3d6b4a">'+((MZ_ITEM_INFO[k]||{}).d||'')+'</small></div>'+whItemCtl(k,n,c)+'</div>')});
@@ -6410,7 +6421,7 @@ function itemArt(index){return '../muzha-test/img/inventory_T1215m/'+index+'.web
 const relicArt=Object.fromEntries(Object.keys(TRE).map((id,i)=>[id,16+i]));
 function treImg(id){return TRE[id]?itemArt(relicArt[id]):''}
 function treStat(q){const d=TRE[q.id];if(!d)return [0,0,0,0];const m=1+.1*((q.lv||1)-1);return d.b.map(v=>Math.round(v*m))}
-function treTxt(q){const s=treStat(q),a=[];if(s[0])a.push('HP 上限 +'+s[0]*4);if(s[1])a.push('攻擊 +'+s[1]);if(s[2])a.push('特技 +'+s[2]);if(s[3])a.push('速度 +'+s[3]);return a.join('、')}
+function treTxt(q){const s=treStat(q),a=[];if(s[0])a.push('HP 上限 +'+s[0]);   /* ★ 老師 12-21「至寶說明要符合實際」：畫面血量是內部÷4(HPK)，內部加 ×4 ⇒ 畫面上剛好 +s[0] */if(s[1])a.push('攻擊 +'+s[1]);if(s[2])a.push('特技 +'+s[2]);if(s[3])a.push('速度 +'+s[3]);return a.join('、')}
 function treIco(q,px){const d=TRE[q.id]||{};return rarBox(treIco0(q,px,d),d.r,px)}
 function treIco0(q,px,d){return '<img src="'+treImg(q.id)+'" alt="" style="width:'+px+'px;height:'+px+'px;object-fit:contain;vertical-align:middle" onerror="this.replaceWith(\''+(d.ic||'💎')+'\')">'}
 function treNew(src,pick){const ids=Object.keys(TRE),id=TRE[pick]?pick:ids[Math.floor(Math.random()*ids.length)];return {gid:'T'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),id,n:TRE[id].n,lv:1,exp:0,on:'',src:src||'',t:Date.now(),own:S0&&S0.mp?partySeat():0,ou:S0&&S0.mp?mpUid(partySeat()):''}}
@@ -6457,7 +6468,7 @@ function treFirstDue(){try{const w=growW();if(w.tre1)return false;if((w.t||[]).l
 function treBossRoll(){try{if(!WH_ON||S0.tut||S0.mp===2)return;const K=S0.bt&&S0.bt.kb;const ok=!!(K&&K.boss&&(K.ok|0)>=1&&!(K.bad|0));const chance=luckChance(ok?TRE_P:0);S0.treFirst=treFirstDue()?1:0;S0.treOk=S0.treForce||S0.treFirst?1:(chance&&Math.random()<chance?1:0);S0.treQ=K?(K.ok|0)+'/'+((K.ok|0)+(K.bad|0)):''}catch(e){}}
 function treChest(lines){if(S0.mp===2||!S0.treOk||S0.treGot)return;S0.treGot=1;const fst=!!S0.treFirst,q=treNew(fst?'首次打倒 BOSS@'+(S0.bossK||''):'BOSS 寶箱@'+ringK()+'星',fst?BOSS_TRE[S0.bossK]:'');(S0.treBag=S0.treBag||[]).push(q);if(fst){try{growW().tre1=1;whStore()}catch(e){}}lines.push('💎【至寶】'+TRE_RN[TRE[q.id].r]+'・'+q.n+(fst?'（第一次打倒 BOSS 必得'+(BOSS_TRE[S0.bossK]?'的專屬至寶':'的至寶')+'！探險結束後帶回倉庫，到茶館工作台就能鑲嵌英雄技能寶石了）':'（首領寶箱獎勵，探險結束後帶回倉庫）'));try{advSfx('sfx-level-up',.8)}catch(e){}}
 function whTreRow(q,team){const d=TRE[q.id]||{r:'rare'},nx=q.lv>=TRE_MAX?0:treCum(q.lv+1),lo=treCum(q.lv),pc=nx?Math.max(0,Math.min(100,Math.round((q.exp-lo)/(nx-lo)*100))):100,names=team.slice();if(q.on&&!names.includes(q.on))names.push(q.on);
- return '<div class="bagR" style="border-color:'+TRE_RC[d.r]+'">'+treIco(q,40)+'<div style="flex:1;min-width:0"><b>💎 '+esc(TRE_RN[d.r]+'・'+q.n)+'　Lv.'+q.lv+'</b> <small style="opacity:.6">'+esc(whSid(q))+'</small><small style="display:block">'+esc(treTxt(q))+'</small>'
+ return '<div class="bagR" style="border-color:'+TRE_RC[d.r]+'">'+treIco(q,40)+'<div style="flex:1;min-width:0"><b>💎 '+esc(TRE_RN[d.r]+'・'+q.n)+'　Lv.'+q.lv+'</b><small style="display:block">'+esc(treTxt(q))+'</small>'
   +'<div style="height:7px;border-radius:9px;background:#e8dcb8;overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#ffd54a,#ff9f1a)"></i></div><small>'+(nx?'經驗 '+Math.floor(q.exp-lo)+' / '+(nx-lo)+'（主人拿到的經驗值會分 10% 給它）':'已經滿級')+'</small></div>'
   +'<select class="whTr" data-g="'+esc(q.gid)+'" style="font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:2px solid #c9b37a;background:#fff;max-width:130px"><option value="">放在倉庫</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(q.on===n?' selected':'')+'>'+esc(n)+' 帶</option>').join('')+'</select></div>'}
 /* ===== ★ 12-13 老師：技能等級(最高 10，跟至寶一樣拿主人 10% 經驗)、極限爆發等級(最高 5，要吃極限爆發果實)、天賦階段(角色 10／20／30／40 級) =====
@@ -9274,7 +9285,7 @@ const WPN_P=.35;function lgearSub(pool){const w=pool.filter(x=>x.wt),o=pool.filt
 const MZ_GEAR_W={wood:{rare:90,epic:10},silver:{rare:55,epic:40,legend:5},gold:{epic:60,legend:35,mythic:5},boss:{legend:80,mythic:20}};
 function lgearPick(tier){const w=MZ_GEAR_W[tier]||MZ_GEAR_W.silver,rs=Object.keys(w).filter(r=>LGEAR.some(x=>x.r===r));let t=rs.reduce((a,r)=>a+w[r],0)*Math.random(),r=rs[rs.length-1];for(const q of rs){if((t-=w[q])<0){r=q;break}}return lgearSub(LGEAR.filter(x=>x.r===r))}
 const EQ_OK={hp:1,hpMax:1,hpPct:1,atk:1,sp:1,spd:1,dr:1,allDmg:1,naDmg:1,skDmg:1,burstDmg:1,crit:1,dodge:1,regenPct:1,openShield:1,openEnergy:1};
-function mzEffTxt(e){const v=+e.v||0;switch(e.k){case 'hp':case 'hpMax':return 'HP 上限 +'+v*4;case 'hpPct':return 'HP 上限 +'+v+'%';case 'atk':return '攻擊 +'+v;case 'sp':return '特技 +'+v;case 'spd':return '速度 +'+v;
+function mzEffTxt(e){const v=+e.v||0;switch(e.k){case 'hp':case 'hpMax':return 'HP 上限 +'+v;case 'hpPct':return 'HP 上限 +'+v+'%';case 'atk':return '攻擊 +'+v;case 'sp':return '特技 +'+v;case 'spd':return '速度 +'+v;
  case 'dr':return '防禦力 +'+v+'(每點減傷 1%，最多 30)';case 'allDmg':return '所有傷害 +'+v+'%';case 'naDmg':return '普攻傷害 +'+v+'%';case 'skDmg':return '技能傷害 +'+v+'%';case 'burstDmg':return '技能、爆發傷害 +'+v+'%';case 'crit':return '暴擊率 +'+v+'%';
  case 'dodge':return '閃避率 +'+v+'%';case 'regenPct':return '每 10 秒回 '+v+'% 血';case 'openShield':return '每場戰鬥開始護盾 '+hpN(v);case 'openEnergy':return '每場戰鬥開始能量 +'+v;default:return '（迷宮中沒有效果）'}}
 function gearTxtM(g){const a=(g.fx||[]).map(mzEffTxt);const n=a.filter(x=>x[0]==='（').length;return a.filter(x=>x[0]!=='（').concat(n?['另有 '+n+' 項在迷宮無效']:[])}
@@ -11377,11 +11388,15 @@ function mzResult(kind){const unlockText=kind==='clear'?realmUnlock():'';mzxClea
  const account=PAY?'<div id="payBox"></div>':rewardTable(half)
  const picked=!PAY&&S0.gearBag?.length?'<div class="mzrX">探索中撿到的裝備（以入庫結果為準） · '+S0.gearBag.map(g=>esc((g.rn||'')+'・'+g.n)).join('、')+'</div>':''
  const rewards=`<section class="mzrB mzMain"><h3>🎁 主遊戲獎勵</h3><strong>${!PAY?'試玩版不發放，不會進入主遊戲帳號':half?'本局獎勵減半':'結算後發至主遊戲帳號'}</strong>${account}</section><section class="mzrB mzKeep" id="mzKeep" ${whTxt||picked?'':'hidden'}><h3>🍵 迷宮存檔 · 帶回茶館</h3><div id="mzKept">${whTxt}</div>${picked}</section>`
+ const LW=lootFromWh(whTxt),cards=LW.out.slice();
+ if(!PAY&&S0.gearBag?.length)S0.gearBag.forEach(g=>cards.push([gearIco(g,64),(g.rn?g.rn+'・':'')+g.n,1,'',null]));
+ if(!PAY)mzRwRows(half).forEach(r=>{const n=String(r[0]).split('（')[0];cards.push([LOOT_IC[n]||'🎁',n,r[1],'mg','主遊戲'+(FREE?'':'（試玩不發）')])});
+ const loot=`<section class="mzrB mzLoot" id="mzKeep"><h3>🎁 這趟的收穫</h3><div class="lootG" id="lootG">${cards.map(lootCard).join('')}</div>${cards.length?'':'<p class="mzrX" id="lootN">這趟沒有帶回東西，下次多開寶箱吧！</p>'}${PAY?'<div class="mzrX" style="font-weight:700;color:#7a4a00">主遊戲獎勵：每天前 3 局全部、之後一半，結算後發到主遊戲帳號</div><div id="payBox"></div>':''}<div class="mzrX" id="lootX">${LW.txt.map(x=>'<div>'+x+'</div>').join('')}</div><div id="mzKept" hidden></div></section>`;
  const note=kind==='clear'?`<p class="mzrN">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。':''}${unlockText||'可從種子選單再次探索已解鎖的幻境。'}</p>`:'';
  showModal(`<div class="mzr k${C[1]}"><div class="mzrT">${C[0]}</div><div class="mzrSt">${[0,1,2].map(i=>`<i class="${i<st?'on':''}" style="animation-delay:${.3+i*.35}s">★</i>`).join('')}</div><p class="mzrSub">${C[2]}</p><div class="mzrTm">${team}</div>${contributionPanel()}`+
-  `<div class="mzrG"><div class="mzrB"><h3>📜 這趟的紀錄</h3><div class="mzrCs">${grid}</div><div class="mzrX">${ex}</div></div><div>${rewards}${note}</div></div>`+
+  `<div class="mzrB mzrRec"><h3>📜 這趟的紀錄</h3><div class="mzrCs">${grid}</div></div>${loot}${note}<details class="mzrMore"><summary>更多紀錄（種子碼、祝福、委託）</summary><div class="mzrX">${ex}</div></details>`+
   `<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">${WH_ON&&!S0.mp?"🍵 回到茶館":C[3]}</button></div></div>`,false);$('mbox').classList.add('mzrBox');mzFitOn();
- for(let i=0;i<st;i++)setTimeout(()=>mzStarSnd(i,i===st-1&&st===3),300+i*350);
+ for(let i=0;i<st;i++)setTimeout(()=>mzStarSnd(i,i===st-1&&st===3),300+i*350);lootSnd(cards.length,600);
  $('mOk').onclick=()=>{if(S0&&S0.mp){location.reload();return}returnTea()};if($('mX'))$('mX').onclick=()=>{try{(mzxClean(),BR.close())}catch(e){}};payout(half,'payBox')}
 const NAT_SH=(()=>{const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d'),gd=g.createRadialGradient(32,16,2,32,16,31);gd.addColorStop(0,'rgba(10,25,10,.55)');gd.addColorStop(1,'rgba(10,25,10,0)');g.fillStyle=gd;g.fillRect(0,0,64,32);return c})();
 const AO_N=(()=>{const c=document.createElement('canvas');c.width=48;c.height=22;const g=c.getContext('2d'),gd=g.createLinearGradient(0,0,0,22);gd.addColorStop(0,'rgba(8,30,8,.42)');gd.addColorStop(1,'rgba(8,30,8,0)');g.fillStyle=gd;g.fillRect(0,0,48,22);return c})();
@@ -14177,7 +14192,7 @@ const MP_AFK_MIN=10,MP_AFK_SEC=120;   /* ★ 12-15 防掛機：連線場打超�
 function payout(half,box){if(!PAY)return;const el=$(box);if(!el)return;const r=RUN;
  if(MZF_ON&&S0.mp){const M=window.__mzMP;
   if(S0.mp===2&&!(S0.mpRw&&S0.mpRw.end)){payout.w=(payout.w|0)+1;if(payout.w<=16){el.innerHTML='<p>正在等隊長那台的結算資料…</p>';setTimeout(()=>payout(half,box),700);return}payout.w=0;el.innerHTML='<p>⚠ 還沒收到隊長那台的結算資料（網路不穩）。</p><button class="mb" id="payRe">🔄 再試一次</button>';$('payRe').onclick=()=>payout(half,box);return}
-  if(S0.mp===2&&!S0._whLate){S0._whLate=1;let wt='';try{wt=whRunEnd(S0.mpEnd==='w'?'clear':S0.mpEnd==='t'?'time':'dead',half)}catch(err){console.error(err)}if(wt&&$('mzKept')){$('mzKept').innerHTML=wt;$('mzKeep').hidden=false}}
+  if(S0.mp===2&&!S0._whLate){S0._whLate=1;let wt='';try{wt=whRunEnd(S0.mpEnd==='w'?'clear':S0.mpEnd==='t'?'time':'dead',half)}catch(err){console.error(err)}if(wt&&$('lootG'))lootLate(wt)}
   if((S0.t0||0)>MP_AFK_SEC&&M.acts&&M.acts()<MP_AFK_MIN){el.innerHTML='<p>這一場你幾乎沒有動作（出手不到 '+MP_AFK_MIN+' 次），所以沒有正式獎勵。下次一起加油！</p>';return}}
  if(!r||!r.id){el.innerHTML='<p>⚠ 這局沒有拿到開局號碼（網路不穩），獎勵沒有入帳。</p>';return}
  el.innerHTML='<p>獎勵入帳中…</p>';
@@ -14185,6 +14200,25 @@ function payout(half,box){if(!PAY)return;const el=$(box);if(!el)return;const r=R
   $(box).innerHTML=`<p style="margin:4px 0">✅ 已放進你的帳號${o.full?'':'（今天第 4 局以後，減半）'}${half?'（倒下保留一半）':''}：</p><div class="rwc">${o.items.length?o.items.map((x,i)=>rwRow('【正式】'+x.name+' ×'+x.n,i)).join(''):'<p>（這局沒有正式獎勵）</p>'}</div>`;sfx('coin')}).catch(()=>{if($(box))$(box).innerHTML='<p>⚠ 獎勵入帳失敗，請截圖給老師。</p>'})}
 /* ★ 12-08 獎-3：有拿到的道具打折後至少 1 個(四捨五入)，和 muzha_bridge.js finish 同一算法 */
 function rwQ(v,m){v=Number(v)||0;return v>0?Math.max(1,Math.round(v*m)):0}
+/* ★ 老師 12-21「成果頁字太多太小：全部用一大格搭配 圖片＋名稱 × 數量，每格依序翻卡出現」 */
+function mzRwRows(half){const F=S0.F;const m=(half?.5:1)*ringRw();const tq=rwQ(F.treasure,m);const rows=[['知識幣',Math.round(F.kc*m*logFactor(1))],['答題寶物（每個＝知識幣 20）',tq],['英雄豪華典藏經驗之書',rwQ(F.exp,m)],['技能升級書',rwQ(F.book,m)],['研磨劑或洗鍊劑',rwQ(F.forge,m)],['極限膠囊',rwQ(F.cap,m)],['超越極限果實',Math.min(1,rwQ(F.fruit,m))],['寶箱怪金幣（每枚＝知識幣 30）',F.mimic||'—']].filter(r=>r[1]&&r[1]!=='—');return rows}
+const LOOT_IC={'知識幣':'../muzha-test/img/tea_ui_kc.webp','答題寶物':'../muzha-test/img/bless_coin.webp','英雄豪華典藏經驗之書':'../items/item_hero_exp_book_deluxe.webp','技能升級書':'../items/item_skill_upgrade_book.webp','研磨劑或洗鍊劑':'../items/item_gear_grind_agent.webp','極限膠囊':'../items/item_capsule_atk.webp','超越極限果實':'../items/item_burst_upgrade_fruit.webp','寶箱怪金幣':'../寶箱怪.webp'};
+function lootFromWh(html){const d=document.createElement('div');d.innerHTML=html||'';const out=[],txt=[];
+ d.querySelectorAll('.mzrX>div').forEach(x=>{const t=x.textContent.replace(/\s+/g,' ').trim();let m;
+  if(/⚠/.test(t))txt.push(x.innerHTML);
+  else if(m=t.match(/這趟獲得迷宮專用知識幣 (\d+)/))out.push(['../muzha-test/img/tea_ui_kc.webp','迷宮知識幣',m[1]]);
+  else if(m=t.match(/換成知識幣 \+(\d+)/))out.push(['../muzha-test/img/angel_joy_m.webp','幻境幣換知識幣',m[1]]);
+  else if(m=t.match(/最愛物品 (\d+)/))out.push(['💗','最愛物品留背包',m[1]]);
+  else if(m=t.match(/新裝備 (\d+) 件、道具 (\d+) 個/)){if(+m[1])out.push(['🛡️','新裝備入倉庫',m[1]]);if(+m[2])out.push(['🧪','道具入倉庫',m[2]])}
+  else if(m=t.match(/至寶「(.+?)」/)||t.match(/【至寶】.*?・(.+?)（/)){const id=Object.keys(TRE).find(k=>TRE[k].n===m[1]);const lv=t.match(/升到 ?Lv\.(\d+)/);out.push([id?treImg(id):'💎',m[1],lv?'Lv.'+lv[1]:1,'tre'])}
+  else if(m=t.match(/魔物材料 (\d+)/))out.push(['🧺','魔物材料',m[1]]);
+  else if(m=t.match(/紀念品：(.+?)（/))out.push(['🎁',m[1],1]);
+  else if(/極限爆發果實/.test(t))out.push(['../items/item_burst_upgrade_fruit.webp','極限爆發果實',1,'tre']);
+  else txt.push(x.innerHTML)});return {out,txt}}
+function lootCard(c,i){const [ic,n,q,cl]=c,img=/^\s*</.test(ic)?ic:/\.(webp|png|jpg)/.test(ic)?'<img src="'+ic+'" alt="">':'<span>'+ic+'</span>';
+ return '<div class="lootC'+(cl?' '+cl:'')+'" style="--d:'+(.25+i*.16).toFixed(2)+'s"><div class="lootI">'+img+'</div><b>'+esc(String(n))+'</b>'+(q!==''&&q!=null?'<em>'+(/^Lv/.test(String(q))?esc(String(q)):'× '+esc(String(q)))+'</em>':'')+(c[4]?'<small>'+c[4]+'</small>':'')+'</div>'}
+function lootSnd(n,base){for(let i=0;i<Math.min(n,24);i++)setTimeout(()=>{try{advSfx('sfx-popup',.3,0)}catch(e){}},(base||250)+i*160+250)}
+function lootLate(wt){const G=$('lootG');if(!G)return;const L=lootFromWh(wt),n0=G.children.length;G.insertAdjacentHTML('afterbegin',L.out.map((c,i)=>lootCard(c,i)).join(''));if(L.txt.length&&$('lootX'))$('lootX').insertAdjacentHTML('afterbegin',L.txt.map(x=>'<div>'+x+'</div>').join(''));lootSnd(L.out.length,0);if(!n0&&$('lootN'))$('lootN').remove()}
 function rewardTable(half){const F=S0.F;const m=(half?.5:1)*ringRw();const tq=rwQ(F.treasure,m);const rows=[['知識幣',Math.round(F.kc*m*logFactor(1))],['答題寶物（每個＝知識幣 20）',tq],['英雄豪華典藏經驗之書',rwQ(F.exp,m)],['技能升級書',rwQ(F.book,m)],['研磨劑或洗鍊劑',rwQ(F.forge,m)],['極限膠囊',rwQ(F.cap,m)],['超越極限果實',Math.min(1,rwQ(F.fruit,m))],['寶箱怪金幣（每枚＝知識幣 30）',F.mimic||'—']].filter(r=>r[1]&&r[1]!=='—');
  return `<table class="rw">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')||'<tr><td>（這局沒有拿到正式獎勵）</td></tr>'}</table>`}
 function stats(){const m=Math.floor(S0.t0/60),s=Math.floor(S0.t0%60);return `<table class="rw">${planted?`<tr><td>種下的種子</td><td>${seedTxt(planted)}</td></tr>`:''}<tr><td>這張地圖的種子碼</td><td>${planted?S0.code:seedCode({sub:subject,puz:S0.puz,rew:'kc',ring:1},S0.mapSeed)}</td></tr>${S0.gotSeeds.length?`<tr><td>得到新種子</td><td>${S0.gotSeeds.map(st=>'秘林種子 '+'★'.repeat(st)).join('、')}</td></tr>`:''}<tr><td>用時</td><td>${m} 分 ${s} 秒</td></tr><tr><td>打倒敵人</td><td>${S0.kills}</td></tr><tr><td>開了寶箱</td><td>${S0.opened}</td></tr><tr><td>答題</td><td>${S0.qOk} / ${S0.qAll} 題答對</td></tr><tr><td>剩下幻境幣</td><td>${S0.coins}</td></tr><tr><td>祝福</td><td>${blList().join('、')||'—'}</td></tr></table>`}
