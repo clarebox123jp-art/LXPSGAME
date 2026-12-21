@@ -2671,7 +2671,7 @@ function canvasOpen(opt){
     + (vLay ? '<div class="mgpk-vdock" id="art-cv-vdock">' + PK.vsHtml({ id: 'art-cv-size', vid: 'art-cv-sizev', label: '📏<br><span id="art-cv-sizel">粗細</span>', min: 1, max: 100, value: 10, title: '筆刷粗細(往上拉變粗;油漆桶/換色時是臨界值)' }) + PK.vsHtml({ id: 'art-cv-op', vid: 'art-cv-opv', label: '🔅<br><span id="art-cv-opl">透明</span>', min: 5, max: 100, value: 100, val: '100%', cls: 'op', title: '筆刷透明度(往上拉越不透明)' }) + '</div>' : '')
     + '<div class="stage" id="art-cv-stage"><canvas id="art-cv-c"></canvas>'
     /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」)— 畫布轉歪時左上角顯示目前角度;點字 = 打開旋轉面板,點 ⟲ = 回到原本角度 */
-    + '<div class="zb" id="art-cv-zb">🔍 <span class="zl">顯示比例</span><input type="range" min="25" max="400" step="5" value="100" style="touch-action:none"><b>100%</b><button data-zb="1" title="回到剛好放滿畫面">↺</button></div>'   /* ★ v1.627.0 */
+    + '<div class="zb" id="art-cv-zb">🔍 <span class="zl">顯示比例</span><input type="range" min="0" max="1000" step="1" value="376" style="touch-action:none"><b>100%</b><button data-zb="1" title="回到剛好放滿畫面">↺</button></div>'   /* ★ v1.627.0 */
     + '<div class="rotb" id="art-cv-rotb"><span data-rb="open" id="art-cv-rotbt"></span><button data-rb="0" title="復原原本角度">⟲ 復原</button></div>'
     + '<div class="mgpk-wur" id="art-cv-wur"><button type="button" data-wur="undo" title="復原">↶</button><button type="button" data-wur="redo" title="重做">↷</button></div></div>'   /* ★ v1.3.8 iPad 多視窗才出現(html.mg-ipwin,樣式在 paintkit K.winCtl):上方工具列被系統視窗按鈕蓋到時,畫布左下角一樣能復原/重做 */
     /* ★ v1.2.2(2026-11-13・老師「圖層改成單獨視窗內捲動,讓選色器永遠固定在右上區域」)— 右欄分三段,右欄本身不再整欄捲動:
@@ -2736,7 +2736,7 @@ function canvasOpen(opt){
   function anchor(wp, lx, ly){ var m = vm(); S.view.x = lx - (m.a * wp.x + m.c * wp.y); S.view.y = ly - (m.b * wp.x + m.d * wp.y); }
   function fit(){ var r = stage.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H) * 0.94; S.view.s = s; S.view.r = 0; anchor({ x: W / 2, y: H / 2 }, r.width / 2, r.height / 2); req(); }
   function zbBind(){ var z = $('art-cv-zb'); if(!z || z._b) return; z._b = 1; var ip = z.querySelector('input');
-    ip.addEventListener('input', function(){ S.zbDrag = 1; zbSet(+ip.value); z.querySelector('b').textContent = ip.value + '%'; z._p = +ip.value; });
+    ip.addEventListener('input', function(){ S.zbDrag = 1; var p = zbPct(+ip.value); zbSet(p); z.querySelector('b').textContent = p + '%'; z._p = p; });
     ip.addEventListener('change', function(){ S.zbDrag = 0; }); ip.addEventListener('pointerup', function(){ S.zbDrag = 0; });
     z.querySelector('[data-zb]').addEventListener('click', function(ev){ ev.stopPropagation(); S.zbDrag = 0; fit(); });
     z.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
@@ -3514,7 +3514,7 @@ function canvasOpen(opt){
         /* ★ v1.3.0 兩指:捏合縮放+平移+旋轉(老師選乙第 7 項「雙指旋轉畫布」);轉到接近 0°/90°/180°/270° 會自動吸正;手指下面那一點不跑掉 */
         var t0 = ts[0], t1 = ts[1], G = S.gest, ia, ib;
         if(G.ids){ ia = S.ptr[G.ids[0]]; ib = S.ptr[G.ids[1]]; if(ia && ib){ t0 = ia; t1 = ib; } }
-        var d = dist(t0, t1), c = mid(t0, t1), s = clamp(G.v0.s * d / Math.max(1, G.d0), 0.15, 8), ang = Math.atan2(t1.y - t0.y, t1.x - t0.x) - G.a0, rr, sn, lc;
+        var d = dist(t0, t1), c = mid(t0, t1), s = clamp(G.v0.s * d / Math.max(1, G.d0), fitS() * ZB_MIN / 100, fitS() * ZB_MAX / 100), ang = Math.atan2(t1.y - t0.y, t1.x - t0.x) - G.a0, rr, sn, lc;
         if(Math.abs(d - G.d0) > 10 || Math.abs(c.x - G.c0.x) + Math.abs(c.y - G.c0.y) > 10 || Math.abs(ang) > 0.12) G.moved = true;
         if(!G.rot && Math.abs(ang) > 0.16) G.rot = true;   /* 轉超過約 9° 才開始旋轉(單純捏合不會不小心轉歪) */
         rr = G.v0.r + (G.rot ? ang : 0); sn = Math.round(rr / (Math.PI / 2)) * (Math.PI / 2); if(Math.abs(rr - sn) < 0.07) rr = sn;
@@ -3558,7 +3558,7 @@ function canvasOpen(opt){
   stage.addEventListener('pointerleave', function(){ S.hover = null; req(); });
   stage.addEventListener('wheel', function(e){ e.preventDefault(); var f = e.deltaY < 0 ? 1.12 : 1 / 1.12, wp = toWorld(e.clientX, e.clientY), lc = toLocal(e.clientX, e.clientY);
     if(e.shiftKey){ S.view.r = (S.view.r || 0) + (e.deltaY < 0 ? -1 : 1) * Math.PI / 24; var sn = Math.round(S.view.r / (Math.PI / 2)) * (Math.PI / 2); if(Math.abs(S.view.r - sn) < 0.05) S.view.r = sn; }   /* ★ v1.3.0 Shift+滾輪 = 旋轉畫布 */
-    else S.view.s = clamp(S.view.s * f, 0.15, 8);
+    else S.view.s = clamp(S.view.s * f, fitS() * ZB_MIN / 100, fitS() * ZB_MAX / 100);
     anchor(wp, lc.x, lc.y); req(); }, { passive: false });
   function dist(a, b){ return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
   function mid(a, b){ return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
@@ -3882,9 +3882,13 @@ function canvasOpen(opt){
     setTimeout(function(){ if(S.closed) return; resize(); requestAnimationFrame(function(){ if(S.closed) return; resize(); fit(); }); }, 30); }   /* 面板收合/打開後畫布重新放滿置中 */
   function lblToggle(){ S.lblOff = !S.lblOff; try{ lsSet('art_cv_lbl', S.lblOff ? '1' : '0'); }catch(e){} wrap.classList.toggle('nolbl', !!S.lblOff); popClose(); }
   /* ★ v1.627.0 🔍 顯示比例條(比照美術設計師):畫布上方中間;100% = 剛好放滿畫面,25%~400%;↺ 回到 100%;捏合/滾輪縮放時數字跟著變 */
+  /* ★ 12-21 老師「創藝工坊創作時的放大提高至 1000%」:上限 400% → 1000%(拉條、兩指捏合、滑鼠滾輪同一上限,都以剛好放滿畫面=100% 計);拉條改對數刻度,100% 附近一樣好調 */
+  var ZB_MIN = 25, ZB_MAX = 1000;
+  function zbPct(v){ var p = ZB_MIN * Math.pow(ZB_MAX / ZB_MIN, clamp(+v || 0, 0, 1000) / 1000); p = p < 100 ? Math.round(p) : Math.round(p / 5) * 5; return Math.abs(p - 100) <= 4 ? 100 : p; }
+  function zbVal(p){ return Math.round(1000 * Math.log(clamp(p, ZB_MIN, ZB_MAX) / ZB_MIN) / Math.log(ZB_MAX / ZB_MIN)); }
   function fitS(){ var r = stage.getBoundingClientRect(); return Math.min(r.width / W, r.height / H) * 0.94 || 1; }
-  function zbSet(pct){ var r = stage.getBoundingClientRect(), wp = toWorld(r.left + r.width / 2, r.top + r.height / 2); S.view.s = fitS() * clamp(pct, 25, 400) / 100; anchor(wp, r.width / 2, r.height / 2); req(); }
-  function zbSync(){ var z = $('art-cv-zb'); if(!z || S.zbDrag) return; var p = Math.round(S.view.s / fitS() * 100), ip = z.querySelector('input'), b = z.querySelector('b'); if(z._p === p) return; z._p = p; if(ip) ip.value = clamp(p, 25, 400); if(b) b.textContent = p + '%'; }
+  function zbSet(pct){ var r = stage.getBoundingClientRect(), wp = toWorld(r.left + r.width / 2, r.top + r.height / 2); S.view.s = fitS() * clamp(pct, ZB_MIN, ZB_MAX) / 100; anchor(wp, r.width / 2, r.height / 2); req(); }
+  function zbSync(){ var z = $('art-cv-zb'); if(!z || S.zbDrag) return; var p = Math.round(S.view.s / fitS() * 100), ip = z.querySelector('input'), b = z.querySelector('b'); if(z._p === p) return; z._p = p; if(ip) ip.value = zbVal(p); if(b) b.textContent = p + '%'; }
   /* 🖼 參考小視窗:可以拖曳,隨時看到整張畫 */
   function refToggle(){ S.refw = !S.refw; var w0 = $('art-cv-refw');
     if(!S.refw){ if(w0 && w0.parentNode) w0.parentNode.removeChild(w0); return; }
