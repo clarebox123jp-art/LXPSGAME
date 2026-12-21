@@ -4117,7 +4117,7 @@
         var el = document.createElement("div");
         try{
           var ed = (typeof ELEMENT_DB !== "undefined") ? ELEMENT_DB[elemKey] : null;
-          el.textContent = ed ? (ed.icon + " " + ed.name + _msT("屬性", "屬性")) : "";
+          el.textContent = ed ? ((ed.emoji || ed.icon) + " " + ed.name + _msT("屬性", "屬性")) : "";
         }catch(_){}
         el.style.cssText = "margin-top:6px;font-size:22px;font-weight:700;color:#aee0ff;";
         cell.appendChild(el);

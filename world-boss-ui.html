@@ -1435,7 +1435,7 @@ window._wbApplyCurrentBossSkin = function(){
       const _ED2 = window.ELEMENT_DB || {};
       const _shEls = _b.shieldElements || [];
       const _shLy = _b.shieldLayers || null;
-      const _elemTag2 = function(e){ const d = _ED2[e]; return d ? (d.icon + d.name) : e; };
+      const _elemTag2 = function(e){ const d = _ED2[e]; return d ? ((d.emoji || d.icon) + d.name) : e; }; /* ★ 12-21 九元素符號改成圖片後 icon 是 <img>，這裡是純文字(textContent)要用 emoji，否則整串圖片碼印出來 */
       const _shDisp2 = _shEls.map(function(e){ const _ly = (_shLy && _shLy[e]) || 1; return _elemTag2(e) + (_ly > 1 ? ('×' + _ly) : ''); }).join('/');
       const _brkSeen2 = {};
       const _brkDisp2 = _shEls.map(function(e){ return (_ED2[e] && _ED2[e].vs_dis && _ED2[e].vs_dis[0]) || e; })
@@ -1450,7 +1450,7 @@ window._wbApplyCurrentBossSkin = function(){
       const _elemEl = document.querySelector('.wb-curboss-elem');
       if(_elemEl){
         const _ed2 = _ED2[_b.element];
-        _elemEl.textContent = (_ed2 ? (_ed2.icon + ' ' + _ed2.name) : '') + '屬性';
+        _elemEl.textContent = (_ed2 ? ((_ed2.emoji || _ed2.icon) + ' ' + _ed2.name) : '') + '屬性';
       }
       // ★ v3.15.61 — 當前龍王大廳卡的「攻擊/特技/速度」也依當前龍王動態(原本寫死火龍王 49/50/15;
       //   各龍王素質不同,如森龍王 45/58/12,寫死會顯示錯誤數值)。HP 統一 10,000,000 故不動(★ v4.8.0)。
@@ -1475,7 +1475,7 @@ window._wbApplyCurrentBossSkin = function(){
         const _edLine22 = _ED2[_b.element];
         if(_edLine22){
           document.querySelectorAll('.wb-curboss-elemline').forEach(function(el){
-            el.textContent = _edLine22.icon + ' ' + _edLine22.name + '屬性';
+            el.textContent = (_edLine22.emoji || _edLine22.icon) + ' ' + _edLine22.name + '屬性';
           });
         }
       }catch(_eSk22){ console.warn('[WB skin v5.22.0] 房間頭三招/屬性套用失敗', _eSk22); }
@@ -1523,7 +1523,7 @@ window._wbApplyNextBossPreview = function(){
       const _ssp= _q('.wb-nextboss-spd'); if(_ssp)_ssp.textContent= '💨 速度 ' + (_hd.spd != null ? _hd.spd : '');
     }
     // 簡介:背景故事 + 自動產生的護盾說明(與當前龍王卡同風格;詳細天賦走彈窗)
-    const _elemTag = function(e){ const d = _ED[e]; return d ? (d.icon + d.name) : e; };
+    const _elemTag = function(e){ const d = _ED[e]; return d ? ((d.emoji || d.icon) + d.name) : e; }; /* ★ 12-21 九元素符號改成圖片後 icon 是 <img>，這裡是純文字(textContent)要用 emoji，否則整串圖片碼印出來 */
     const _shEls = _nb.shieldElements || [];
     const _shLy  = _nb.shieldLayers || null;
     const _shDisp = _shEls.map(function(e){ const ly=(_shLy&&_shLy[e])||1; return _elemTag(e)+(ly>1?('×'+ly):''); }).join('/');
