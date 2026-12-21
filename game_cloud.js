@@ -1062,6 +1062,7 @@
   };
   const _LXPS_LOGIN_FAIL_RE = /^(no-return|back-norec|back-state|back-timeout|back-nonce|cred-fail|g-err|no-cid)/;
   // 登入成功後把「還沒報過的失敗足跡」補報一次(寫既有 bugReports,page='login_trail';不含信箱)
+  const _lxpsLoginTrailSent = {}; let _lxpsLoginTrailSentN = 0;   // ★ v5.861.0 本頁已送過的足跡(防本機寫不進去時無限重送)
   function _lxpsLoginTrailReport(){
     try{
       if(!window._gUserId || window._lxpsLoggedInThisSession !== true) return;
@@ -1071,8 +1072,19 @@
       const bad = a.filter(function(e){ return !e.r && _LXPS_LOGIN_FAIL_RE.test(String(e.s || '')); });
       if(!bad.length) return;
       const txt = window._lxpsLoginTrailText();
+      // ★ v5.861.0(12-21 錯誤回報主管)— 一台 iPad 主畫面版 2 小時重送同一份足跡 189 次:
+      //   「已報過(r=1)」寫回本機失敗(空間滿,setItem 例外被吞)⇒ 每 20 秒又當成沒報過。
+      //   ①同一頁同一份內容只送一次 ②同一頁最多送 3 次 ③寫回失敗或寫了沒生效 ⇒ 直接刪掉這份足跡(順便釋放空間,下次開也不會再送)
+      const sig = txt.length + ':' + txt.slice(-160);
+      if(_lxpsLoginTrailSent[sig] || _lxpsLoginTrailSentN >= 3) return;
+      _lxpsLoginTrailSent[sig] = 1; _lxpsLoginTrailSentN++;
       a.forEach(function(e){ e.r = 1; });
-      try{ localStorage.setItem(_LXPS_LOGIN_TRAIL_KEY, JSON.stringify(a)); }catch(_){}
+      let _kept = false;
+      try{
+        localStorage.setItem(_LXPS_LOGIN_TRAIL_KEY, JSON.stringify(a));
+        _kept = _lxpsLoginTrailGet().every(function(e){ return e.r === 1; });
+      }catch(_){}
+      if(!_kept){ try{ localStorage.removeItem(_LXPS_LOGIN_TRAIL_KEY); }catch(_){} }
       const cnt = {}; bad.forEach(function(e){ cnt[e.s] = (cnt[e.s] | 0) + 1; });
       const sum = Object.keys(cnt).sort().map(function(k){ return k + '×' + cnt[k]; }).join(' ');
       const sa = bad.some(function(e){ return e.sa; });
