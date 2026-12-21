@@ -1,0 +1,44 @@
+(() => {
+const courses=window.MZPracticeCourses;
+const special={sword:'quickFourthHit',priest:'holyOrbHealed',fmage:'fireTrailCreated',archer:'lockedArrowOverObstacle'};
+const enemies={sword:'goblin',priest:'shroom',fmage:'vine',archer:'stag'};
+function plan(id){
+ if(!Object.hasOwn(courses,id))return [];
+ return courses[id].steps.map((s,i)=>({...s,event:['ack','normalHit','heavyHit',special[id],'s1Resolved','s2Resolved','burstResolved'][i],enemy:enemies[id]}))
+}
+function button(id){
+ return plan(id).length?'<button type="button" data-practice="'+id+'" style="display:block;margin:1em auto;width:min(95%,22em);padding:.65em;border:3px solid #ae6817;border-radius:1em;background:linear-gradient(#fff5b6,#ffbf37);box-shadow:0 4px #98510d;color:#492803;font-size:clamp(21px,2vw,36px);font-weight:900">▶ 試玩訓練</button>':''
+}
+function mount(parent,id,{prepare,leave}){
+ const steps=plan(id);if(!steps.length)throw Error('Unlisted hero')
+ const panel=document.createElement('aside')
+ panel.id='mzTrainTasks'
+ panel.innerHTML='<style>.altar-training :is(#topR,#pauseB,#svB,#endB,#evtTag){display:none!important}#mzTrainTasks{position:absolute;right:1%;top:7%;width:min(31%,24em);max-height:62%;overflow:auto;z-index:45;padding:.65em;color:white;background:#171633eb;border:2px solid #ffda88;border-radius:16px;font:bold clamp(18px,1.38vw,28px)/1.4 sans-serif;box-sizing:border-box}#mzTrainTasks summary{color:#ffdc82;cursor:pointer}#mzTrainTasks p{background:#ffedb5;color:#412139;padding:.5em;border-radius:10px;margin:.4em 0}#mzTrainTasks button{border:0;border-radius:9px;padding:.45em;background:#ffd778;color:#432315;font:inherit}#mzTrainTasks .ok{color:#8df4c9}#mzTrainTasks .now{color:#ffde77}@media(max-height:520px),(max-width:750px){#mzTrainTasks{width:min(49%,320px);top:2%;max-height:55%;font-size:16px}}</style><details><summary></summary><div></div></details><p role="status"></p><button>知道了</button> <button>離開訓練</button>'
+ parent.append(panel)
+ const [ack,exit]=panel.querySelectorAll('button')
+ panel.querySelector('details').open=innerWidth>750&&innerHeight>520
+ let i=0,closed=false
+ function draw(){
+ const s=steps[i]
+ panel.querySelector('summary').textContent=courses[id].name+' 訓練 '+i+' / '+steps.length
+ panel.querySelector('div').innerHTML=steps.map((x,j)=>'<div class="'+(j<i?'ok':j===i?'now':'')+'">'+(j<i?'✓ ':j===i?'▶ ':'○ ')+x.title+'</div>').join('')
+ panel.querySelector('p').textContent='小天使　'+(s?s.title+'　'+s.hint:'全數完成！可以繼續自由練習。')
+  if(s){
+ const guide=panel.querySelector('p')
+ const sprite=document.createElement('span')
+ sprite.style.cssText='float:left;width:3em;aspect-ratio:119/150;background:url(../muzha-test/img/npc_angel_fly.webp) 0 0/400% auto no-repeat;margin-right:.4em'
+ guide.prepend(sprite)
+ if(i===6)guide.append(' 請等詠唱完成。')
+ }
+ ack.hidden=i!==0
+ if(s)prepare({...s,index:i})
+ }
+ function notify(event){if(closed||!steps[i]||steps[i].event!==event)return false;i++;draw();return true}
+ function dispose(){closed=true;panel.remove()}
+ ack.onclick=()=>notify('ack')
+ exit.onclick=()=>{dispose();leave()}
+ for(const type of ['pointerdown','pointerup','click','touchstart','touchend'])panel.addEventListener(type,e=>e.stopPropagation())
+ draw();return {notify,dispose}
+}
+window.MZPracticeUI={plan,button,mount}
+})();
