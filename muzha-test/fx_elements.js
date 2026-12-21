@@ -188,6 +188,7 @@
  /* ★ 12-20 老師「沙漠空中飛舞的草葉移除，只飛舞風沙」：opt.sand 時只出 黃沙風紋(wind) 和 沙粒(dust) */
  function ambNew(w,h,first,wind,sand){const r=Math.random(),t=sand?(r<.4?'wind':'dust'):r<.34?'wind':r<.6?'grass':'leaf';
   return {t,x:first?rnd(0,w):rnd(-90,-20),y:rnd(-20,h),vx:rnd(46,96)*wind*(t==='wind'?1.9:1),vy:rnd(6,22)*wind,ph:rnd(0,6.283),rot:rnd(0,6.283),sz:t==='wind'?rnd(34,64)*(sand?1.5:1):t==='dust'?rnd(1.2,2.8):t==='grass'?rnd(7,12):rnd(6,10),sand:!!sand,life:0,ttl:t==='wind'?rnd(1.1,2):rnd(5,9)}}
+ function fxBlade(c,L,W,bend,ph){const h=L/2,b=bend;c.beginPath();c.moveTo(-h,0);c.bezierCurveTo(-h*.4,-W*1.1-b*.4,h*.35,-W*.7-b,h,-b*1.15);c.bezierCurveTo(h*.4,-W*.15-b*.8,-h*.35,W*.55-b*.2,-h,0);c.closePath();const g=c.createLinearGradient(-h,0,h,0);g.addColorStop(0,'#4f8f2e');g.addColorStop(.55,'#86c44e');g.addColorStop(1,'#d6f2a0');c.fillStyle=g;c.fill();c.globalAlpha*=.55;c.strokeStyle='#eaffc8';c.lineWidth=Math.max(.5,W*.18);c.beginPath();c.moveTo(-h*.75,-W*.12);c.quadraticCurveTo(0,-W*.42-b*.55,h*.78,-b*1.05);c.stroke()}
  function wind(ctx,dt,t,view,opt){opt=opt||{};const n=Math.max(0,opt.n|0),wd=opt.wind||1,w=view.w,h=view.h;
   const sd=!!opt.sand;for(let i=0;i<A.length;i++)if(A[i].sand!==sd)A[i]=ambNew(w,h,true,wd,sd);
   while(A.length>n)A.pop();while(A.length<n)A.push(ambNew(w,h,true,wd,sd));if(!n)return;
@@ -198,9 +199,9 @@
    const a=Math.min(1,p.life*2,(p.ttl-p.life)*2);ctx.globalAlpha=a*(p.t==='wind'?(sd?.26:.32):p.t==='dust'?.75:.8);
    if(p.t==='dust'){ctx.fillStyle=(i&1)?'#f1d49a':'#d9b06a';ctx.beginPath();ctx.arc(X,Y,p.sz,0,6.2832);ctx.fill()}
    else if(p.t==='wind'){const r=p.sz*.62;ctx.fillStyle=sd?'#f6e2b4':'#edfffb';ctx.beginPath();ctx.moveTo(X-r,Y-r*.15);ctx.bezierCurveTo(X,Y-9*wd,X,Y+7*wd,X+r,Y+r*.15);ctx.bezierCurveTo(X,Y+13*wd,X,Y-8*wd,X-r,Y-r*.15);ctx.fill()}
-   else if(p.t==='grass'){const c=Math.cos(p.rot)*p.sz/2,s=Math.sin(p.rot)*p.sz/2;ctx.strokeStyle='#a9d86e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X-c,Y-s);ctx.lineTo(X+c,Y+s);ctx.stroke()}
+   else if(p.t==='grass'){ctx.save();ctx.translate(X,Y);ctx.rotate(p.rot);fxBlade(ctx,p.sz*1.7,p.sz*.17,p.sz*.22*Math.sin(t*2.3+p.ph),p.ph);ctx.restore()}   /* ★ 老師 12-21「空中飄的草葉不可以是粗線條」：改畫兩端尖、有彎度和漸層的細草葉 */
    else{ctx.save();ctx.translate(X,Y);ctx.rotate(p.rot);stamp(ctx,'grass',0,0,p.sz*1.4,p.sz);ctx.restore()}}
   ctx.restore()}
  function ambClear(){A.length=0}
- window.FXE={stamp,setQ,hit,chain,status,step,draw,clear,glints,wind,ambClear,get n(){return P.length+C.length}};
+ window.FXE={stamp,setQ,hit,chain,status,step,draw,clear,glints,wind,ambClear,blade:fxBlade,get n(){return P.length+C.length}};
 })();

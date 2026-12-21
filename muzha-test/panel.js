@@ -15,7 +15,7 @@ function skillHint(id,s,tp){
  return (tp?{s1:'點「技能一」鈕，',s2:'點「技能二」鈕，',bu:'點「爆發」鈕，'}:{s1:'按 E，',s2:'按 R，',bu:'按 Q，'})[s.action]+String(d).replace(/[。.]$/,'')+'。'
 }
 function button(id){
- return plan(id).length?'<button type="button" data-practice="'+id+'" style="display:block;margin:1em auto;width:min(95%,22em);padding:.65em;border:3px solid #ae6817;border-radius:1em;background:linear-gradient(#fff5b6,#ffbf37);box-shadow:0 4px #98510d;color:#492803;font-size:clamp(21px,2vw,36px);font-weight:900">▶ 試玩訓練</button>':''
+ return plan(id).length?'<button type="button" data-practice="'+id+'" style="display:block;margin:.5em auto;width:min(95%,16em);padding:.35em .6em;border:3px solid #ae6817;border-radius:1em;background:linear-gradient(#fff5b6,#ffbf37);box-shadow:0 4px #98510d;color:#492803;font-size:clamp(17px,1.45vw,26px);font-weight:900">▶ 試玩訓練</button>':''
 }
 function mount(parent,id,{prepare,leave}){
  const steps=plan(id);if(!steps.length)throw Error('Unlisted hero')

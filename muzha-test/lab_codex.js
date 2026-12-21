@@ -265,7 +265,7 @@ function draw(anim){if(!el)return;var L=list();if(!L.length){filt='all';L=list()
    +'<button class="cnt" data-a="grid" title="全部英雄清單">☰ '+(i+1)+' / '+L.length+'　全部英雄</button>'
    +'<button class="nav pv" data-a="p" aria-label="上一位">◀</button><button class="nav nx" data-a="n" aria-label="下一位">▶</button>'
    +'<div class="L'+cls+'"><div class="moon"></div><div class="cw"><div class="cardf'+(pic?'':' np')+'">'+(pic?'<img src="'+pic+'" alt=""'+(pos?' style="object-position:'+pos+'"':'')+' onerror="this.parentNode.classList.add(\'np\')">':'')+'<i class="big" style="background-image:url('+imU('h_'+k+'_walk')+')"></i><div class="shine"></div></div>'
-   +(bvOf(k)?'<button class="bvB'+(LK?' off':'')+'" data-a="bv" title="'+(LK?'解鎖這位英雄後就能欣賞動畫':'欣賞這位英雄的爆發動畫')+'">🎬 欣賞動畫</button>':'<button class="bvB off" data-a="bv" title="這位英雄的動畫日後開放">⏳ 動畫日後開放</button>')+'<div class="walk" style="'+(window.hsSty?window.hsSty(k):'')+'"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
+   +(bvOf(k)?'<button class="bvB'+(LK?' off':'')+'" data-a="bv" title="'+(LK?'解鎖這位英雄後就能欣賞動畫':'欣賞這位英雄的爆發動畫')+'">🎬 欣賞動畫</button>':'')   /* ★ 老師 12-21 動畫直接開放：沒有影片的不再顯示「動畫日後開放」灰鈕 */+'<div class="walk" style="'+(window.hsSty?window.hsSty(k):'')+'"><i class="sh"></i><i class="wk" style="background-image:url('+imU('h_'+k+'_walk')+')"></i></div></div></div>'
    +'<div class="R'+cls+'"><div class="nmr"><div class="nm'+nc+'">'+nm+'</div><div class="lv">⭐ 幻境 Lv.'+lv+'</div></div>'
    +'<div class="tags">'+roles.map(function(r){return '<span class="chip">'+(CLS[r]?CLS[r].n:ROLEN[r]||r)+'</span>'}).join('')+(LK?'<span class="chip lkp">🔒 未解鎖・預覽中</span>':'')+(inT?'<span class="chip tm">'+(run?'隊伍第 '+(ti+1)+' 位':(k===A.leader?'★ 隊長':'✔ 在隊伍裡'))+'</span>':'')+(run||from==='preset'||LK?'':'<span class="act">'+(inT?'<button class="out" data-a="out">移出隊伍</button>':'<button data-a="in">＋ 加入隊伍（'+A.teamK.length+'/4）</button>')+'</span>')+'</div>'
    +'<div class="tabs"><button data-t="sk"'+(tab==='sk'?' class="on"':'')+'>🌲 招式</button>'+(LK?'':'<button data-t="st"'+(tab==='st'?' class="on"':'')+'>📊 能力・配點'+(fr>0?'<em>+'+fr+' 點</em>':'')+'</button><button data-t="eq"'+(tab==='eq'?' class="on"':'')+'>🛡 裝備'+(bagN?'<em>'+bagN+'</em>':'')+'</button>')+(sgInfo(k)?'<button data-t="sg"'+(tab==='sg'?' class="on"':'')+'>🌟 專屬玩法</button>':'')+(cstOk(k)?'<button data-t="cs"'+(tab==='cs'?' class="on"':'')+'>✨ 命星'+cstBadge(k)+'</button>':'')+'</div>'
@@ -287,11 +287,22 @@ function sgHtml(k){var M=window.MZ_SIG,I=sgInfo(k),d=A.HD[k]||{},h='';
  h+='<div class="sgTab"><div class="sgTL"><p class="sgTr">🎯 戰鬥定位：<b>'+I.role+'</b></p><p class="sgTf">✨ 特色：'+I.feat+'</p>';
  try{h+='<h4>⚔️ 核心玩法</h4><ul class="sgTs">'+M.line(d.s1)+M.line(d.s2)+(d.bu?'<li>'+M.ty(d.bu)+'<b>'+d.bu.n+'</b>（爆發）</li>':'')+'</ul>'}catch(e){}
  h+=I.how?'<div class="sgTh"><h4>🌟 專屬玩法</h4><p>'+I.how+'</p><p class="sgTc">🎮 怎麼操作：'+I.ctl+'</p></div>':'<div class="sgTh sgTn"><h4>🌟 專屬玩法</h4><p>製作中，敬請期待！</p></div>';
- h+=(window.MZPracticeUI?.button(k)||'')+'</div>';if(I.how&&M.img&&M.img.has(k))h+='<div class="sgTR"><img src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="專屬玩法遊戲畫面" onerror="this.parentNode.remove()"></div>';
+ var pb=(window.MZPracticeUI?.button(k)||''),hasImg=!!(I.how&&M.img&&M.img.has(k));   /* ★ 老師 12-21「有專屬玩法圖片的，試玩訓練放在圖片下方」 */
+ h+=(hasImg?'':pb)+'</div>';if(hasImg)h+='<div class="sgTR"><img src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="專屬玩法遊戲畫面" onerror="this.remove()">'+pb+'</div>';
  return h+'</div>'}
-(function(){var st=document.createElement('style');st.textContent='#lxdex .sgTab{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}#lxdex .sgTL{flex:1 1 55%;min-width:0}#lxdex .sgTR{flex:1 1 45%}#lxdex .sgTR img{width:100%;border-radius:10px;border:2px solid #8cc6f0;display:block}#lxdex .sgTab p{margin:3px 0}#lxdex .sgTab h4{margin:8px 0 3px}#lxdex .sgTf{background:#fff1cf;border-radius:8px;padding:4px 8px}#lxdex .sgTs{list-style:none;margin:0;padding-left:2px}#lxdex .sgTs li{margin:2px 0}#lxdex .sgTs .sgTy{font-style:normal;font-size:.8em;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-right:.35em;white-space:nowrap}#lxdex .sgTh{margin-top:8px;background:#eaf6ff;border:2px solid #8cc6f0;border-radius:10px;padding:6px 10px}#lxdex .sgTn{background:#f3f3f3;border-color:#ccc}#lxdex .sgTc{font-weight:700;color:#1d5f8f}@media (max-height:560px){#lxdex .sgTab{font-size:13px;line-height:1.4}}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='#lxdex .sgTab{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}#lxdex .sgTL{flex:1 1 55%;min-width:0}#lxdex .sgTR{flex:1 1 45%}#lxdex .sgTR img{width:100%;border-radius:10px;border:2px solid #8cc6f0;display:block}#lxdex .sgTR [data-practice]{margin:.6em auto 0!important}#lxdex #dxPane>*{zoom:var(--pz,1)}#lxdex .sgTab p{margin:3px 0}#lxdex .sgTab h4{margin:8px 0 3px}#lxdex .sgTf{background:#fff1cf;border-radius:8px;padding:4px 8px}#lxdex .sgTs{list-style:none;margin:0;padding-left:2px}#lxdex .sgTs li{margin:2px 0}#lxdex .sgTs .sgTy{font-style:normal;font-size:.8em;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-right:.35em;white-space:nowrap}#lxdex .sgTh{margin-top:8px;background:#eaf6ff;border:2px solid #8cc6f0;border-radius:10px;padding:6px 10px}#lxdex .sgTn{background:#f3f3f3;border-color:#ccc}#lxdex .sgTc{font-weight:700;color:#1d5f8f}@media (max-height:560px){#lxdex .sgTab{font-size:13px;line-height:1.4}}';document.head.appendChild(st)})();
 const skillSizes=new Map();
-function fitSkills(){
+/* ★ 老師 12-21「圖鑑任何分頁都不要捲動且能看到所有內容」：每個分頁內容放不下時整頁等比例縮小(最小 0.55)，內容變動(圖片載入、配點重畫)會自動重算 */
+var pzObs=null,pzT=0;
+function fitPane(){var p=$('dxPane');if(!p)return;
+ if(!pzObs||pzObs.__p!==p){try{pzObs&&pzObs.disconnect()}catch(e){}try{pzObs=new MutationObserver(function(){clearTimeout(pzT);pzT=setTimeout(fitPane,60)});pzObs.__p=p;pzObs.observe(p,{childList:true,subtree:true})}catch(e){}
+  p.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG'){clearTimeout(pzT);pzT=setTimeout(fitPane,30)}},true)}
+ requestAnimationFrame(function(){requestAnimationFrame(function(){if(!p.isConnected)return;
+  var ok=function(){return p.scrollHeight<=p.clientHeight+1};
+  p.style.setProperty('--pz','1');if(ok())return;
+  var lo=55,hi=100;while(lo<hi){var mid=Math.ceil((lo+hi)/2);p.style.setProperty('--pz',String(mid/100));if(ok())lo=mid;else hi=mid-1}
+  p.style.setProperty('--pz',String(lo/100))})})}
+function fitSkills(){fitPane();
  if(tab!=='sk')return;
  const p=$('dxPane'),s=p.querySelector('.sk');
  if(!s)return;
@@ -339,7 +350,7 @@ function bind(k,ti){var st=el.firstChild;
     st.querySelectorAll('.eqs').forEach(function(b){b.onclick=function(){A.TI_SL=A.TI_SL===b.dataset.s?null:b.dataset.s;draw(0)}});
     st.querySelectorAll('.tie').forEach(function(b){b.onclick=function(){gearEquip(b.dataset.g,+b.dataset.i);draw(0)}});
     st.querySelectorAll('.tiu').forEach(function(b){b.onclick=function(){gearOff(+b.dataset.i,b.dataset.g);draw(0)}});
-    st.querySelectorAll('.tisw').forEach(function(b){b.onclick=function(){gearSwap(ti,+b.dataset.j,A.TI_SL);draw(0)}})}}
+    st.querySelectorAll('.tisw').forEach(function(b){b.onclick=function(){gearSwap(ti,+b.dataset.j,A.TI_SL);draw(0)}});try{window.mzEqPop&&mzEqPop(st)}catch(e){}}}
 
 /* ★ 12-19 老師：英雄圖鑑新增「全角色清單＋篩選」，點一下直接進那位英雄(參考主遊戲英雄圖鑑的格子清單) */
 var RARS=[['all','全部'],['UR','UR'],['SSR','SSR'],['SR','SR'],['R','R']],RARC={UR:'linear-gradient(135deg,#ff6ad5,#ffb347,#6ad5ff)',SSR:'linear-gradient(135deg,#e040fb,#ff9800)',SR:'#e0a800',R:'#3f7fe0'};
