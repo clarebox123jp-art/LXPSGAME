@@ -3188,7 +3188,7 @@
 "龍的普攻.mp3",
 "龜山島.webp"
 ],
-"minigameCount": 2515,
+"minigameCount": 2516,
 "minigame": [
 "audio/island_act.m4a",
 "audio/island_beach.m4a",
@@ -3827,6 +3827,7 @@
 "img/island_bt_m_rockslide_hit.webp",
 "img/island_bt_m_rockslide_idle.webp",
 "img/island_bt_m_rockslide_stun.webp",
+"img/island_bt_m_rootpart_idle.webp",
 "img/island_bt_m_salamander_atk.webp",
 "img/island_bt_m_salamander_down.webp",
 "img/island_bt_m_salamander_hit.webp",
