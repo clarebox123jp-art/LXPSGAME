@@ -148,18 +148,29 @@
    gate('無法確認帳號或讀取迷宮雲端存檔。為保護進度，沒有改用訪客存檔。',[['重新讀取',open],[QL,quit]].concat(pub?[['登出、改用這台裝置的紀錄',pubOut]]:[]))
   }
  }
- const api={valid,has:k=>names.has(k),get:k=>valid()&&names.has(k)?state[k]??null:null,set:change,flush,finish}
+ // ★ 12-23 存檔防護：進度讀好之後帳號一瞬間對不上時，以前「讀取」會回空的(null)，遊戲可能把空倉庫當真、等帳號恢復後寫回雲端。
+ //   改成：一發現帳號對不上就整個鎖住(之後不讀也不寫，要重新整理)，讀取直接丟出錯誤、絕不回空的。
+ //   只是「另一台有更新」被擋住時(帳號沒變)，讀取照樣回這次已經讀進來的內容，不回空的。
+ function lose(){
+  if(blocked)return
+  blocked=true
+  document.getElementById('frame')?.remove()
+  gate(fromMain?'登入帳號已變更，請回主遊戲重新進入。':'登入帳號已變更，請重新整理。',[[QL,quit]])
+ }
+ function read(k){
+  if(!names.has(k))return null
+  if(!active)return null   /* 還沒讀好：遊戲還沒開始(首頁會等)，寫入一律被擋 */
+  if(!same()){lose();throw Error('owner')}
+  return state[k]??null
+ }
+ const api={valid,has:k=>names.has(k),get:read,set:change,flush,finish}
  if(fromMain)window.MZTrialAccount=api
  badge.onclick=()=>flush()
  addEventListener('online',flush)
  addEventListener('pagehide',flush)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('beforeunload',()=>{if(dirty)flush()})   /* 本機已有副本，關頁不再跳確認框 */
- setInterval(()=>{if(active&&!blocked&&!same()){
-  blocked=true
-  document.getElementById('frame')?.remove()
-  gate(fromMain?'登入帳號已變更，請回主遊戲重新進入。':'登入帳號已變更，請重新整理。',[[QL,quit]])
- }},500)
+ setInterval(()=>{if(active&&!blocked&&!same())lose()},500)
  /* 公開版：登入／登出後整頁重新載入切換紀錄(茶館呼叫) */
  async function pubOut(){try{mask.close()}catch(_){}try{await net.signOut()}catch(_){}location.reload()}
  if(pub){
