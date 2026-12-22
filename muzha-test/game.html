@@ -12217,9 +12217,9 @@ const MSPF={goblin:{atk:[4,5,6]},slime:{atk:[4,5,6]}};
    目標幾乎在正上/正下方(左右差不到 14 點)時維持原本面向；攻擊前搖、出招、收招中不轉身。血條、狀態特效、頭上圖示、對話泡泡都以身體中心為準，不受翻面影響。 */
 const MSP_NAT={cat:-1,tw01:-1,tw02:-1,tw03:-1,tw04:-1,tw05:-1,tw06:-1,tw07:-1,tw08:-1,tw09:-1,tw10:-1,tw11:-1,tw12:-1,tw13:-1,tw14:-1,tw15:-1,tw16:-1,tw17:-1,tw18:-1,tw19:-1,tw20:-1,tw21:-1,tw22:-1,tw23:-1,tw24:-1,tw25:-1,tw26:-1};   /* ★ 12-20 老師「貨櫃BOSS戰鬥中要會鏡像面向玩家」：tw15 機械龍動作表原圖頭朝左 */
 /* ★ T1218al Codex 1219 王動作表(bossmotion)：224 方格 6 欄×12 列，原點(112,202)；列＝待機/移動/普攻/一招蓄力/施放/收勢/二招蓄力/施放/收勢/受擊/破防/倒下。目前 tw16 */
-const BMOT={tw01:{cell:224,cols:6,ox:112,oy:202,body:97},tw02:{cell:224,cols:6,ox:112,oy:202,body:147},tw03:{cell:224,cols:6,ox:112,oy:202,body:147},tw04:{cell:224,cols:6,ox:112,oy:202,body:147},tw05:{cell:224,cols:6,ox:112,oy:202,body:112},tw06:{cell:224,cols:6,ox:112,oy:202,body:165},tw07:{cell:224,cols:6,ox:112,oy:202,body:154},tw08:{cell:224,cols:6,ox:112,oy:202,body:129},tw09:{cell:224,cols:6,ox:112,oy:202,body:119},tw10:{cell:224,cols:6,ox:112,oy:202,body:122},tw11:{cell:224,cols:6,ox:112,oy:202,body:150},tw12:{cell:224,cols:6,ox:112,oy:202,body:109},tw13:{cell:224,cols:6,ox:112,oy:202,body:98},tw14:{cell:224,cols:6,ox:112,oy:202,body:132},tw15:{cell:224,cols:6,ox:112,oy:202,body:118},tw16:{cell:224,cols:6,ox:112,oy:202,body:153},tw17:{cell:224,cols:6,ox:112,oy:202,body:148},tw18:{cell:224,cols:6,ox:112,oy:202,body:148},tw19:{cell:224,cols:6,ox:112,oy:202,body:128},tw20:{cell:224,cols:6,ox:112,oy:202,body:120},tw21:{cell:224,cols:6,ox:112,oy:202,body:124},tw22:{cell:224,cols:6,ox:112,oy:202,body:132},tw23:{cell:224,cols:6,ox:112,oy:202,body:136},tw24:{cell:224,cols:6,ox:112,oy:202,body:124},tw25:{cell:224,cols:6,ox:112,oy:202,body:128},tw26:{cell:224,cols:6,ox:112,oy:202,body:126}};
-window.__mzBmInfo=ty=>{const M=BMOT[ty];return M?Object.assign({src:'../muzha-test/img/bm_'+ty+'.webp?v=tw26r2'},M):null}   /* ★ 12-19 魔物圖鑑 BOSS 改用戰鬥像素動作表 */
-function bmOf(ty){const M=BMOT[ty];if(!M)return null;let im=IMG['bm_'+ty];if(!im){im=new Image();im.src='../muzha-test/img/bm_'+ty+'.webp?v=tw26r2';IMG['bm_'+ty]=im}return im.complete&&im.naturalWidth?im:null}
+const BMOT={xing:{cell:224,cols:6,ox:112,oy:202,body:175},tw01:{cell:224,cols:6,ox:112,oy:202,body:97},tw02:{cell:224,cols:6,ox:112,oy:202,body:147},tw03:{cell:224,cols:6,ox:112,oy:202,body:147},tw04:{cell:224,cols:6,ox:112,oy:202,body:147},tw05:{cell:224,cols:6,ox:112,oy:202,body:112},tw06:{cell:224,cols:6,ox:112,oy:202,body:165},tw07:{cell:224,cols:6,ox:112,oy:202,body:154},tw08:{cell:224,cols:6,ox:112,oy:202,body:129},tw09:{cell:224,cols:6,ox:112,oy:202,body:119},tw10:{cell:224,cols:6,ox:112,oy:202,body:122},tw11:{cell:224,cols:6,ox:112,oy:202,body:150},tw12:{cell:224,cols:6,ox:112,oy:202,body:109},tw13:{cell:224,cols:6,ox:112,oy:202,body:98},tw14:{cell:224,cols:6,ox:112,oy:202,body:132},tw15:{cell:224,cols:6,ox:112,oy:202,body:118},tw16:{cell:224,cols:6,ox:112,oy:202,body:153},tw17:{cell:224,cols:6,ox:112,oy:202,body:148},tw18:{cell:224,cols:6,ox:112,oy:202,body:148},tw19:{cell:224,cols:6,ox:112,oy:202,body:128},tw20:{cell:224,cols:6,ox:112,oy:202,body:120},tw21:{cell:224,cols:6,ox:112,oy:202,body:124},tw22:{cell:224,cols:6,ox:112,oy:202,body:132},tw23:{cell:224,cols:6,ox:112,oy:202,body:136},tw24:{cell:224,cols:6,ox:112,oy:202,body:124},tw25:{cell:224,cols:6,ox:112,oy:202,body:128},tw26:{cell:224,cols:6,ox:112,oy:202,body:126}};
+window.__mzBmInfo=ty=>{const M=BMOT[ty];return M?Object.assign({src:'../muzha-test/img/bm_'+ty+'.webp?v=bv1222'},M):null}   /* ★ 12-19 魔物圖鑑 BOSS 改用戰鬥像素動作表 */
+function bmOf(ty){const M=BMOT[ty];if(!M)return null;let im=IMG['bm_'+ty];if(!im){im=new Image();im.src='../muzha-test/img/bm_'+ty+'.webp?v=bv1222';IMG['bm_'+ty]=im}return im.complete&&im.naturalWidth?im:null}
 function bmRow(e0,e){const sk=e.d.sk||[],tS=time*(e.st.slow?.5:1),cyc=(r,fps)=>[r,Math.floor(tS*fps+(e.bob||0))%6];
  if(e.state==='wind'&&e.castN)e0._bmc=e.castN===sk[0]?.n?3:e.castN===sk[1]?.n?6:2;else if(e.state==='wind')e0._bmc=2;
  if(e.state!==e0._bls){e0._bls=e.state;e0._bt=time}
@@ -12232,6 +12232,24 @@ function bmRow(e0,e){const sk=e.d.sk||[],tS=time*(e.st.slow?.5:1),cyc=(r,fps)=>[
  if(e.state==='rec'){if(b===2)return [2,Math.min(5,3+Math.floor(el/.08))];const f=Math.floor(el/.07);return f<6?[b+1,f]:[b+2,Math.min(5,f-6)]}
  if(e0._bmv>0)return cyc(1,8);return cyc(0,6)}
 function bmDraw(im,ty,rf,dh){const M=BMOT[ty],s=dh/M.body;ctx.drawImage(im,rf[1]*M.cell,rf[0]*M.cell,M.cell,M.cell,-M.ox*s,-M.oy*s,M.cell*s,M.cell*s)}
+/* ★ 12-22 老師「迷宮 BOSS 左右、正面、背面都要用，面向來自各角度的玩家英雄」：接 Codex BOSS 正面/背面動作(Boss40＋首批 tw01/tw10/螃蟹王＝43 王)。
+   台灣 26 王：bm_tw 同一張表多 6 列(第 13～15 列面向下：走/普攻/受擊，16～18 列面向上)；其他 17 王：另一張 m_<k>_sp4(5 欄×4 列：0～3 走、4～7 攻、8～9 受擊＝正面，10～19＝背面)，用到才下載。
+   方向：在走就看走的方向，站著就看要打的人；上下差比左右差大 1.3 倍以上才換正/背面，要連續 0.3 秒才換(不會閃)，出招前搖/收招中不換；
+   技能施放、暈眩、倒地仍用側面。正/背面不左右翻。緊急關閉：window._mzBvOff=1 */
+const BV4={rm_abyssshadow:1,rm_batqueen:1,rm_boarking:1,rm_bull:1,rm_giantsquid:1,rm_gorgonqueen:1,rm_lavacolossus:1,rm_magmabeetle:1,rm_mammothking:1,rm_pharaoh:1,rm_queen:1,rm_thunderbird:1,rm_yuki:1,rm_crabking:1,tree:1,cat:1,xing:1};
+function bvSp4(ty){if(!BV4[ty])return null;let im=IMG['bv4_'+ty];if(!im){im=IMG['bv4_'+ty]=new Image();im.decoding='async';im.src='../muzha-test/img/m_'+ty+'_sp4.webp?v=bv1222'}return im.complete&&im.naturalWidth?im:null}
+function bossView(e0){if(!e0.boss||window._mzBvOff)return 0;
+ const px=e0._vpx===undefined?e0.x:e0._vpx,py=e0._vpy===undefined?e0.y:e0._vpy;e0._vpx=e0.x;e0._vpy=e0.y;
+ const ddx=e0.x-px,ddy=e0.y-py;if(Math.abs(ddx)+Math.abs(ddy)<60){e0._vvx=(e0._vvx||0)*.8+ddx*.2;e0._vvy=(e0._vvy||0)*.8+ddy*.2}
+ let ax,ay,mn=14;if(Math.hypot(e0._vvx||0,e0._vvy||0)>.25){ax=e0._vvx;ay=e0._vvy;mn=0}else{const i=e0.tgI!==undefined?e0.tgI:S0.ai,t=S0.team&&S0.team[i],p=i===S0.ai?S0:t&&t.ps;if(!p)return e0._bv||0;ax=p.x-e0.x;ay=p.y-e0.y}
+ if(e0.state==='wind'||e0.state==='rec'){e0._bvT=0;return e0._bv||0}
+ const want=Math.abs(ay)>Math.abs(ax)*1.3&&Math.abs(ay)>mn?(ay>0?1:2):0;
+ if(want===(e0._bv||0)){e0._bvT=0;return want}
+ e0._bvT=(e0._bvT||0)+1/60;if(e0._bvT>=.3){e0._bv=want;e0._bvT=0}return e0._bv||0}
+/* 正/背面 sp4 格子：側面是 bm 表(杏花妖)就照 bm 的原點與身高；側面是 4×4 小表就放進和側面同一個框(格子像素一樣大) */
+function sp4Draw(im4,i,dh,side,ty){const c=im4.naturalWidth/5,sx=i%5*c,sy=Math.floor(i/5)*c,M=BMOT[ty];
+ if(M){const s=dh/M.body,k=c/M.cell;ctx.drawImage(im4,sx,sy,c,c,-M.ox*k*s,-M.oy*k*s,c*s,c*s);return}
+ const s=dh/112,p=side&&side._pad||0,W=128+2*p,u=W/((side?side.naturalWidth:c*4)/4);ctx.drawImage(im4,sx,sy,c,c,(-64-p)*s,(-124-p)*s,c*u*s,c*u*s)}
 const XSP=['harpy','teaSpirit'];for(const m of XSP)IMVM['m_'+m+'_sp']='1220h';   /* ★ 12-20 換 Codex 手繪 192 格動作表(同檔名換 ?v= 清舊快取) */   /* ★ 12-20 老師「鳥人哈維和茶葉精靈有動作圖嗎?補上」：先用原圖程式產生 4×4 動作表(192 格)，Codex 手繪版來了直接換檔 */
 const SPX=['cat'];   /* ★ 12-20 Codex mob192 森林 13 隻已換 192 格新表(格子乾淨不切裂)，只剩九尾空貓怪(王)用 _spx */    /* ★ 12-20 老師「很多 BOSS 的動作圖會讓圖片切裂，用程式修復」：這些舊動作表的身體/尾巴/披風超出格子線，照格子切會被切斷又沾到隔壁格；改用程式重新歸位的 _spx 版(每格四周各多留 24px，畫的時候照比例放大範圍) */
 function mspOf(ty){if(SPX.includes(ty)){let x=IMG['m_'+ty+'_spx'];if(!x){x=IMG['m_'+ty+'_spx']=new Image();x._pad=24;x.decoding='async';x.src='../muzha-test/img/m_'+ty+'_spx.webp?v='+(/^(bat|hornet|stag)$/.test(ty)?'1222a':'1220a')}return x.complete&&x.naturalWidth?x:null}   /* ★ 12-21 老師規則：舊圖封存，新動作表還沒載好也不退回舊 m_<k>_sp */
@@ -12281,11 +12299,17 @@ function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx
  if(e.ty==='mimic'&&false){}
  /* ★ 12-20 老師「移除那個飛在天上的振動翅膀，非常不自然」：空中的怪不再另外畫拍動的翅膀(airWings 保留不呼叫) */
  const _ec=stBuffs(e.st),_er=Math.min(64,h*.42),_ey=e.y-h*.42;const _eo=_ec.length&&buffOrbit(e.st,e.x,e.y,h,0,0,0);if(!_eo)auraHalf(e.x,_ey,_er,_ec,0);
- ctx.save();ctx.translate(e.x,e.y);if(e.face*(MSP_NAT[e.ty]||1)<0)ctx.scale(-1,1);
+ ctx.save();ctx.translate(e.x,e.y);
  const msp=mspOf(e.ty),bm=bmOf(e.ty);
- if(bm){const rf=bmRow(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;bmDraw(bm,e.ty,rf,h);ctx.globalAlpha=1}
+ let _bvv=(bm||msp)?bossView(e0):0,_brf=null,_bfr=-1,_b4=null,_b4i=-1;   /* ★ 12-22 BOSS 正/背面 */
+ if(bm){_brf=bmRow(e0,e);if(_bvv){const r=_brf[0],R=r<2?0:r===2?1:r===9?2:-1,M=BMOT[e.ty];
+   if(R<0)_bvv=0;else if(BV4[e.ty]){_b4=bvSp4(e.ty);if(_b4)_b4i=(_bvv===2?10:0)+(R===0?_brf[1]%4:R===1?4+Math.min(3,Math.floor(_brf[1]*4/6)):8+(_brf[1]>2?1:0));else _bvv=0}
+   else if(bm.naturalHeight>=18*M.cell)_brf=[(_bvv===1?12:15)+R,_brf[1]];else _bvv=0}}
+ else if(_bvv&&msp){_bfr=mspFrame(e0,e);_b4=_bfr<=9?bvSp4(e.ty):null;if(_b4)_b4i=(_bvv===2?10:0)+_bfr;else _bvv=0}
+ if(!_bvv&&e.face*(MSP_NAT[e.ty]||1)<0)ctx.scale(-1,1);
+ if(bm){const rf=_brf;if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;if(_bvv&&_b4)sp4Draw(_b4,_b4i,h,null,e.ty);else bmDraw(bm,e.ty,rf,h);ctx.globalAlpha=1}
  else if((e.secretX||e.d.art&&!e.d.portrait&&!(msp&&(dzM(e.ty)||XSP.includes(e.ty))))&&im?.naturalWidth){const w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(monsterPixels(im,-1,mzPxN(w,im.naturalWidth),mzPxN(h,im.naturalHeight)),-w/2,-h+bob,w,h)}
- else if(msp){const fr=mspFrame(e0,e);if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;mspDraw(msp,fr,mspH(e.ty,h));ctx.globalAlpha=1;if(e.el){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18+.1*Math.sin(time*6);mspDraw(msp,fr,mspH(e.ty,h));ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
+ else if(msp){const fr=_bfr>=0?_bfr:mspFrame(e0,e),_md=()=>_bvv&&_b4?sp4Draw(_b4,_b4i,mspH(e.ty,h),msp,e.ty):mspDraw(msp,fr,mspH(e.ty,h));if(e.hurt>0&&Math.floor(time*30)%2)ctx.globalAlpha=.55;_md();ctx.globalAlpha=1;if(e.el){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18+.1*Math.sin(time*6);_md();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
  else{ if(e.down>0||e.st.sleep)ctx.rotate(e.boss?0:.25);
  {const rr=h*.5,cy=-rr-4+bob;ctx.fillStyle=e.boss?'#7a1f1f':e.el?'#a87a10':'#2d4a33';ctx.beginPath();ctx.arc(0,cy,rr+4,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(0,cy,rr,0,7);ctx.clip();if(im&&im.complete&&im.naturalWidth)ctx.drawImage(monsterPixels(im,-1,mzPxN(rr*2,Math.min(im.naturalWidth,im.naturalHeight))),-rr,cy-rr,rr*2,rr*2);ctx.restore();ctx.lineWidth=e.boss?5:3;ctx.strokeStyle=e.boss?'#ff5a4a':e.el?'#ffd54a':'#fff';if(e.el){ctx.shadowColor='#ffd54a';ctx.shadowBlur=14}ctx.beginPath();ctx.arc(0,cy,rr+2,0,7);ctx.stroke();ctx.shadowBlur=0}}
  if(e.hurt>0){ctx.globalCompositeOperation='source-atop';}
