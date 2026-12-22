@@ -274,13 +274,37 @@ FX.webpFor = function(url, bn){
   return (n && D.RM.hasOwnProperty(n)) ? fileUrl('rm/' + n) : null;
 };
 FX.isNewBurst = function(bn){ return !off() && !!(bn && D.BN[bn]); };
+/* ★ fxMerge 12-22(Codex 主遊戲特效整併,Claude 接線):原本沒有爆發動畫層的兩招補一層通用模板(模板從 fx/tpl 讀)。
+   只播在「實際對象」身上:巔峰演唱會＝真的被魅惑的敵人、閃耀改造秀＝被換屬性的受益隊友;沒有對象就不播
+   (不像候選預覽那樣預設敵方首位)。不加音效、不擋原本流程;壓力轉移、奇蹟・閃耀星光砲維持原版。 */
+var BMK = { '巔峰演唱會':'T23', '閃耀改造秀':'T24' };
 FX.burstRun = function(h, bd, side){
   if(!h) return;
   var st = [], o = team(oppOf(side || h.side)), i;
   for(i = 0; i < o.length; i++){ if(stunned(o[i])) st.push(o[i]); }
-  S.run = { h:h, bn:bd && bd.n, side:side || h.side, hits:[], t:Date.now(), form:h._dualStarForm, st0:st };
+  S.run = { h:h, bn:bd && bd.n, side:side || h.side, hits:[], t:Date.now(), form:h._dualStarForm, st0:st, mk:[], mkDone:false };
   S.extra = [];
 };
+/* 爆發邏輯裡「真的生效」的那一刻呼叫(game_battle.js SR7 爆發):記下要播模板的對象 */
+FX.noteBurstMark = function(bn, h){
+  var r = S.run; if(!r || !h || !bn || !BMK[bn] || r.bn !== bn) return;
+  if(r.mk.indexOf(h) < 0) r.mk.push(h);
+};
+function playMarks(bn, r){
+  if(!r || r.mkDone) return;   /* 同一次施放只播一套 */
+  r.mkDone = true;
+  var tp = BMK[bn], ms = (D.TPL[tp] || [1, 1200])[1], list = r.mk.filter(alive), j;
+  for(j = 0; j < list.length; j++){ (function(x, dj){ setTimeout(function(){ if(alive(x)) onCard('tpl/' + tp, x, ms); }, dj); })(list[j], j * 90); }
+}
+function burstMarks(bn){
+  load('tpl/' + BMK[bn], function(){});
+  var t0 = Date.now();
+  (function wait(){
+    var r = S.run;
+    if(!(r && r.bn === bn && r.t >= t0 - 3000) && Date.now() - t0 < 1500){ setTimeout(wait, 50); return; }
+    if(r && r.bn === bn) setTimeout(function(){ if(!off()) playMarks(bn, r); }, 160);
+  })();
+}
 FX.noteHit = function(t, opts){
   var r = S.run; if(!r || !t) return;
   if(Date.now() - r.t > 8000){ S.run = null; return; }
@@ -292,6 +316,7 @@ FX.noteExtra = function(h){ if(h) S.extra.push(h); };
 function stunned(h){ var b = (h && h.buffs) || [], i; for(i = 0; i < b.length; i++){ if(b[i] && /stun|dizz|faint/i.test(String(b[i].type))) return true; } return false; }
 /* _showBurstGif 開頭呼叫：新畫的爆發 → 自己播（回 true，原本全螢幕 GIF 不播） */
 FX.burstGif = function(bn, data){
+  if(bn && BMK[bn] && !off()){ try{ burstMarks(bn); }catch(_eMk){} return false; }   /* ★ fxMerge 12-22:只補模板層,原本流程照走 */
   if(!FX.isNewBurst(bn)) return false;
   var segs = D.BN[bn], i;
   for(i = 0; i < segs.length; i++) load('burst/' + segs[i][0], function(){});
@@ -363,7 +388,8 @@ FX.preloadHero = function(h){
   for(k in D.SK){ if(D.SK.hasOwnProperty(k) && k.indexOf(h.name + '|') === 0){ s = D.SK[k];
     for(j = 0; j < s.length; j++){ if(s[j] === 1) continue; if(s[j].charAt(0) === 'F'){ var el = ELT[elemOf(h)]; enqueue('tpl/' + (s[j].charAt(1) === 'A' ? el[1] : el[0])); } else enqueue('tpl/' + s[j].slice(0, 3)); } } }
   try{ var bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null, bn = bd && bd.n;
-    if(bn && D.BN[bn]){ for(j = 0; j < D.BN[bn].length; j++) enqueue('burst/' + D.BN[bn][j][0]); }
+    if(bn && BMK[bn]) enqueue('tpl/' + BMK[bn]);
+    else if(bn && D.BN[bn]){ for(j = 0; j < D.BN[bn].length; j++) enqueue('burst/' + D.BN[bn][j][0]); }
     else if(bn && typeof BURST_GIF_DB !== 'undefined' && BURST_GIF_DB[bn] && !(FX.fsHas && FX.fsHas(BURST_GIF_DB[bn].url, bn))){ var u = FX.webpFor(BURST_GIF_DB[bn].url, bn); if(u){ var m = u.match(/fx\/(rm\/[^?]+)\.webp$/); if(m) enqueue(decodeURIComponent(m[1])); } }
   }catch(e){}
 };
