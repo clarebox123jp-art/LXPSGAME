@@ -63,6 +63,8 @@ window.MZRealmAudio=(()=>{
  }
  music.rm_pharaoh='神聖光龍王BGM.m4a'
  music.rm_abyssshadow='星辰幻龍王BGM.m4a'
+ /* ★ 12-22 老師「龍王戰 bgm 從主遊戲接過來」：八龍王用主遊戲龍王戰同一首 */
+ Object.assign(music,{bushi_dark_dragon:'邪骨暗龍王BGM.m4a',cuiyu_grass_dragon:'草龍王BGM.m4a',shanyue_earth_dragon:'地龍王戰BGM.m4a',shenhai_water_dragon:'海龍王BGM.m4a',shensheng_light_dragon:'神聖光龍王BGM.m4a',taifeng_wind_dragon:'雷龍王BGM.mp3',vesuvius_fire_dragon:'維蘇威火山龍王bgm.m4a',xingchen_omni_dragon:'星辰幻龍王BGM.m4a'})
  function bossTheme(id,realm){
   return music[id]?id:profiles[realm]?.battle
  }
