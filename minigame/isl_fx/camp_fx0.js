@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const ids='chime copperbell koinobori curtain cocohammock hammock swing rocker r_banner'.split(' ');
+const ids='lamp lights hangplant chime copperbell koinobori curtain cocohammock hammock swing rocker r_banner'.split(' ');
 const cache=new WeakMap(),sin=Math.sin,pi=Math.PI;
 // Coordinates in a 256 square. Each mask is a separate moving layer.
 function plan(id,front){
@@ -8,6 +8,10 @@ function plan(id,front){
  const add=(mode,path,x,y,amp,phase=0)=>parts.push({mode,path,x,y,amp,phase});
  const box=(x,y,r,b)=>[x,y,r,y,r,b,x,b];
  switch(id){
+ case 'lamp':add('pend',[140,56,202,54,221,215,142,222,115,141,116,94,134,79,151,77],154,56,.069);break;
+ case 'lights':
+  [[51,84],[88,99],[129,107],[169,103],[205,87]].forEach(([a,b],i)=>{if(front){a-=1;b-=i>1?4:1}add('pend',box(a-17,b,a+17,b+41),a,b,.089,.45*i)});break;
+ case 'hangplant':add('pend',box(4,32,252,255),128,32,.049);break;
  case 'chime':
   [[44,87,89,74],[89,111,97,100],[111,146,102,128],[146,172,104,158],[172,211,100,184]].forEach(([l,r,y,x],i)=>add('pend',box(l,y,r,255),x,y,.064,i*.49));break;
  case 'copperbell':
@@ -35,7 +39,7 @@ function canvas(w,h){
 }
 function prepare(img,id,front,w,h){
  const fixed=canvas(w,h),g=fixed.getContext('2d'),parts=plan(id,front);
- g.drawImage(img,0,0,w,h);
+ g.drawImage(img,0,0,w,h);if(id==='r_banner')g.clearRect(0,0,w*.09,h);
  const s=w/256;
  for(const p of parts){
   const mask=new Path2D();
@@ -133,5 +137,7 @@ function draw(ctx,id,img,t,opt={}){
 }
 window.CampFx0={ids,draw};
 })();
+
+
 
 
