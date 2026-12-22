@@ -19,7 +19,7 @@ window._BURST_VOICE_DB = {
   "關羽": { burst:{ file:'voice/burst/guanyu.mp3', ja:"", zh:"斬！青龍偃月，武聖降臨！" } },
   "天照大神": { burst:{ file:'voice/burst/amaterasu.mp3', ja:"もう闇は怖くない――エイチュウ！", zh:"不用再怕黑暗了——永晝！" } },
   "藝天使．克雷爾": { burst:{ file:'voice/burst/ur1.mp3', ja:"描くよ！アマノイロドリ、ハカイとサイセイ！", zh:"我來畫！天界彩繪，毀滅與重生！" } },
-  "魔劍姬‧伊莉雅": { burst:{ file:'voice/burst/ur2.mp3', ja:"跪きなさい――マソンカクセイ！", zh:"跪下吧——魔尊覺醒！" }, skill:{ file:'voice/burst/iliya2.mp3', ja:"シンマメツザン！", zh:"神魔滅斬！" } },
+  "魔劍姬‧伊莉雅": { burst:{ file:'voice/burst/ur2_v2.mp3', ja:"跪きなさい――マソンカクセイ！", zh:"跪下吧——魔尊覺醒！" }, skill:{ file:'voice/burst/iliya2_v2.mp3', ja:"シンマメツザン！", zh:"神魔滅斬！" } },   /* ★ 12-22 魔劍姬正式配音(Codex ILYA1222)：換新語音改檔名 _v2，避免同檔名吃到舊快取 */
   "主神奧汀": { burst:{ file:'voice/burst/ur3.mp3', ja:"我が後ろに立て――ラグナロク！", zh:"站到我身後——諸神的黃昏！" } },
   "究極神兵": { burst:{ file:'voice/burst/ur4.mp3', ja:"護りの決意――テンキュウレッコウ！", zh:"守護的決心——天穹裂光！" } },
   "月讀大神": { burst:{ file:'voice/burst/ur5.mp3', ja:"我が刃は外れぬ――トコヨ！", zh:"我的刀鋒從不落空——永夜！" } },
@@ -55,7 +55,7 @@ window._BURST_VOICE_DB = {
   "海岸守護勇士・馬耀": { burst:{ file:'voice/burst/tw03.mp3', ja:"", zh:"一群人跑得遠！全部落出擊！" } },
   "五年祭刺球手・拉瓦斯": { burst:{ file:'voice/burst/tw04.mp3', ja:"", zh:"看準了！福球高飛！" } },
   "鬼湖百合公主・巴冷": { burst:{ file:'voice/burst/tw05.mp3', ja:"", zh:"我會守護大家！鬼湖婚約！" } },
-  "拼板舟飛魚勇士・希瑪拉歐": { burst:{ file:'voice/burst/tw06.mp3', ja:"", zh:"敬畏大海！飛魚神之約！" } },
+  "拼板舟飛魚勇士・希瑪拉歐": { burst:{ file:'voice/burst/tw06.mp3', ja:"", zh:"敬畏大海！飛魚神之約！" } },
   // ★ 第 5 組希臘/埃及/北歐 5 位(老師 12-13 試聽頁定案;說日文)
   "天神宙斯": { burst:{ file:'voice/burst/we01.mp3', ja:"天神の怒りを知れ――アマクダル・ライバツ！", zh:"感受天神之怒——天降雷罰！" } },
   "雅典娜": { burst:{ file:'voice/burst/we02.mp3', ja:"全軍、進め――センソウメガミノケンイ！", zh:"全軍，進攻——戰爭女神的權威！" } },
