@@ -166,19 +166,12 @@ window.Realms=(()=>{
   const i=+m.sc.slice(k.length),d=D3k(k)[i];if(!d||(k==='desert'&&window._mzDzOld))return null   /* 不等圖載完：產生關卡時就要用遮罩擺怪物和寶箱 */
   let c=dzRM.get(m);if(c&&c.i===i&&c.o===(m.o||[]).join())return c.a
   const a=dzBase(i,k).slice(),sc=layouts[k][i]
-  ;[0,1,2,3].forEach(e=>{
-   if(m.o?.[e]||k!=='desert')return   /* 六關新圖：四門的路直通到房間邊緣，關著的門由房間外圈門格擋住，不另外封路 */
-   for(const [y,x0,x1] of d.c?.['NESW'[e]]||[])a.fill(0,y*DZW+x0,y*DZW+x1+1)
-   // 關著的門：那一段接橋(不在原路格上的部分)不能走
-   const [x,y]=ports[e],u0=Math.max(1,Math.min(11,x)),v0=Math.max(1,Math.min(9,y)),[u,v]=sc.fix?.[e]||nearest(sc,u0,v0),cut=[]
-   for(let py=0;py<DZH;py++)for(let px=0;px<DZW;px++){
-    const tx=(px+.5)*13/DZW-.5,ty=(py+.5)*11/DZH-.5,ch=sc.m[Math.round(ty)]?.[Math.round(tx)]
-    if(ch!=='#'||!a[py*DZW+px])continue
-    if(distance(tx,ty,x,y,u0,v0)<.5||distance(tx,ty,u0,v0,u,v)<.5)cut.push(py*DZW+px)
-   }
-   // 封掉後若讓開著的門彼此走不通(那段其實是圖上的路)，就不封
-   const keep=cut.map(p=>a[p]);cut.forEach(p=>a[p]=0)
-   if(!dzLinked(a,m)){cut.forEach((p,j)=>a[p]=keep[j])}
+  /* ★ 老師 12-23「沙漠關有看起來能過但卻不能過的」：舊版在關著的門前另外封一段沙地(圖上是空地、走不過去)＝隱形牆，拿掉；
+     房間邊界改畫沙岩石牆(dzWalls)。開著的門畫著日輪石橋：橋面蓋住的地方一律可走(原本橋面下的岩石、水仍照遮罩擋，站在橋上卻過不去) */
+  if(k==='desert')[0,1,2,3].forEach(e=>{
+   if(!m.o?.[e])return
+   const [x0,x1,y0,y1]=e===0?[111,145,0,40]:e===2?[111,145,177,DZH-1]:e===1?[217,DZW-1,100,119]:[0,39,100,119]
+   for(let y=y0;y<=y1;y++)a.fill(1,y*DZW+x0,y*DZW+x1+1)
   })
   dzRM.set(m,{i,o:(m.o||[]).join(),a});return a
  }
@@ -190,6 +183,18 @@ window.Realms=(()=>{
   const seen=new Uint8Array(DZW*DZH),q=[gs[0]];seen[gs[0]]=1
   while(q.length){const p=q.pop(),x=p%DZW;for(const n of [x>0?p-1:-1,x<DZW-1?p+1:-1,p-DZW,p+DZW]){if(n<0||n>=DZW*DZH||seen[n]||!ok(n))continue;seen[n]=1;q.push(n)}}
   return gs.every(p=>seen[p])
+ }
+ /* ★ 老師 12-23「沙漠關的綠洲、水池也要像貓空關一樣能走進去」：遮罩 2＝淺水(可走)。離岸幾個遮罩點一次算好(兩趟距離)，給水深、漣漪用 */
+ const dzWD={}
+ function dzWater(k,m,x,y,T){
+  const a=dzRoom(k,m);if(!a)return null;if(dzV(a,m,x,y,T)!==2)return 0   /* null＝這間沒有遮罩 */
+  const i=+m.sc.slice(k.length),ck=k==='desert'?i:k+i,b=dzBase(i,k)
+  let d=dzWD[ck]
+  if(!d){d=dzWD[ck]=new Uint8Array(DZW*DZH)
+   for(let p=0;p<d.length;p++)d[p]=b[p]===2?Math.min(12,1+Math.min(p%DZW?d[p-1]:0,p>=DZW?d[p-DZW]:0)):0
+   for(let p=d.length-1;p>=0;p--)if(d[p])d[p]=Math.min(d[p],1+Math.min(p%DZW<DZW-1?d[p+1]:0,p<d.length-DZW?d[p+DZW]:0))}
+  const px=Math.max(0,Math.min(DZW-1,Math.floor((x-m.rx*13*T)*DZW/(13*T)))),py=Math.max(0,Math.min(DZH-1,Math.floor((y-m.ry*11*T)*DZH/(11*T))))
+  return d[py*DZW+px]||1
  }
  const dzV=(a,m,x,y,T)=>{const px=Math.max(0,Math.min(DZW-1,Math.floor((x-m.rx*13*T)*DZW/(13*T)))),py=Math.max(0,Math.min(DZH-1,Math.floor((y-m.ry*11*T)*DZH/(11*T))));return a[py*DZW+px]}
  // 回傳 null＝這間沒有 3D 資料(照舊格子判定)；true/false＝腳底方框有沒有踩到不可走
@@ -209,10 +214,12 @@ window.Realms=(()=>{
   return false
  }
  // 出生點/掉落點踩在不可走處時，挪到最近可走的點
- function maskSnap(k,m,x,y,T){
-  const a=dzRoom(k,m);if(!a||!maskBlocked(k,m,x,y,T,0))return null
+ function maskSnap(k,m,x,y,T,dry){
+  const a=dzRoom(k,m);if(!a)return null
+  const bad=(u,v)=>maskBlocked(k,m,u,v,T,0)||(dry&&[[0,0],[-9,-3],[9,-3],[0,-8]].some(([p,q])=>dzV(a,m,u+p,v+q,T)===2))
+  if(!bad(x,y))return null
   const s=13*T/DZW
-  for(let r=1;r<60;r++)for(let j=0;j<r*8;j++){const t=j/(r*8)*6.2832,nx=x+Math.cos(t)*r*s*2,ny=y+Math.sin(t)*r*s*2;if(nx<m.rx*13*T+T||nx>(m.rx+1)*13*T-T||ny<m.ry*11*T+T||ny>(m.ry+1)*11*T-T*.6)continue;if(!maskBlocked(k,m,nx,ny,T,0))return [nx,ny]}
+  for(let r=1;r<60;r++)for(let j=0;j<r*8;j++){const t=j/(r*8)*6.2832,nx=x+Math.cos(t)*r*s*2,ny=y+Math.sin(t)*r*s*2;if(nx<m.rx*13*T+T||nx>(m.rx+1)*13*T-T||ny<m.ry*11*T+T||ny>(m.ry+1)*11*T-T*.6)continue;if(!bad(nx,ny))return [nx,ny]}
   return null
  }
  // 新沙漠圖：去背前景片照多邊形切出，角色腳底在基準線上方(站在景物後面)才蓋上去
@@ -290,7 +297,7 @@ window.Realms=(()=>{
  }
  // 進出格子仍須通過原有門鎖檢查，額外限制腳底不可踏出棧橋兩側。
  function bridgeBlocked(k,m,x,y,T){
-  {const a=dzRoom(k,m);if(a){const q=dzV(a,m,x,y-4,T);return q===0||q===3}}
+  {const a=dzRoom(k,m);if(a){const q=dzV(a,m,x,y-4,T);return q===0||q===3||q===2}}
   if(!m?.links?.length||!m.sc)return false
   const a=x/T-m.rx*13-.5,b=(y-4)/T-m.ry*11-.5
   const sc=layouts[k][+m.sc.slice(k.length)]
@@ -502,7 +509,7 @@ const atlas=new Image(),props=new Image()
     for(const link of m.links||[]){const [px,py]=link,d=py===0?0:px===12?1:py===10?2:px===0?3:-1;if(d<0)continue
      const ni=i+(d===1?1:d===3?-1:0),nj=j+(d===2?1:d===0?-1:0),nm=l.rooms[nj*RW+ni],op=ports[(d+2)%4]
      const pair=!!(nm&&nm.sc&&nm.rx===ni&&(nm.links||[]).some(q=>q[0]===op[0]&&q[1]===op[1]))
-     const ns=d===0||d===2,lo=pair?(d<2?[ni,nj]:[i,j]):[i,j],key=lo.join()+':'+(ns?'v':'h')+(pair?'':':'+d);if(done.has(key))continue;done.add(key)
+     const ns=d===0||d===2,lo=pair?(d===0||d===3?[ni,nj]:[i,j]):[i,j]   /* ★ 12-23 修正：左右向的整座橋原本畫到東邊隔壁那條邊界上(真正的門口沒橋、沒門的地方反而有橋) */,key=lo.join()+':'+(ns?'v':'h')+(pair?'':':'+d);if(done.has(key))continue;done.add(key)
      let gx,gy,N
      if(ns){gx=i*CW+6;N=pair?4:2;gy=pair?lo[1]*CH+9:(d===0?j*CH:j*CH+9)}else{gy=j*CH+5;N=pair?4:2;gx=pair?lo[0]*CW+11:(d===3?i*CW:i*CW+11)}
      c.save();const ok=ns?dzBridge3(c,T,1,(gx+.5)*T,gy*T,N):dzBridge3(c,T,0,gx*T,(gy+.5)*T,N);c.restore()
@@ -540,7 +547,63 @@ const atlas=new Image(),props=new Image()
    c.strokeStyle=i%3===0?lt:i%3===1?mid:dk;c.lineWidth=(2.4-Math.abs(f)*1.2)*S*1.2
    c.beginPath();c.moveTo(bx,y);c.quadraticCurveTo(bx+push*.4+sw*.5,y-hh*.55,bx+push+sw,y-hh);c.stroke()}
   c.restore()}
+ /* ★ 老師 12-23「沙漠關有看起來能過但卻不能過的，應該要畫個阻擋物圖案，例如雕像、牆壁、建築」：
+    九區圖的沙地畫到房間邊緣，房間和房間之間(還有地圖最外圈)其實只有門口能過，其他整條邊界是看不見的牆。
+    改成沿著擋住的邊界畫沙岩矮牆＋立柱(從 Codex 日輪石橋 desert_bridge_v3 的欄杆、橋基、橋柱取出，同一套畫風、同一個比例 96px/格)，門口(石橋)留缺口。
+    邊界兩側本來就是畫出來的岩壁/建築(遮罩不可走)的那幾段不畫牆。牆和立柱跟角色一起照腳底深度排序(站在牆後會被牆擋住腳)。 */
+ const dzWallC=new WeakMap()
+ function dzWalls(l,T,RW,RH){
+  let W=dzWallC.get(l);if(W)return W
+  W={h:[],v:[],p:[]};dzWallC.set(l,W)
+  const rm=(i,j)=>{if(i<0||j<0||i>=RW||j>=RH)return null;const m=l.rooms[j*RW+i];return m&&m.sc&&m.rx===i&&m.ry===j&&dzRoom('desert',m)?m:null}
+  // 這一小段邊界內側(往房間裡 0.8 格)是不是整片畫出來的阻擋物
+  const solidSide=(m,side,c)=>{if(!m)return true;const a=dzBase(+m.sc.slice(6));let n=0,z=0
+   const u0=Math.floor(c*DZW/26),u1=Math.floor((c+1)*DZW/26),v0=Math.floor(c*DZH/22),v1=Math.floor((c+1)*DZH/22)
+   const [x0,x1,y0,y1]=side===0?[u0,u1,0,16]:side===2?[u0,u1,DZH-16,DZH]:side===3?[0,16,v0,v1]:[DZW-16,DZW,v0,v1]
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){n++;const q=a[y*DZW+x];if(q===0||q===3)z++}
+   return z>=n*.82}
+  const posts=new Map(),post=(x,y)=>{const key=Math.round(x)+','+Math.round(y);if(!posts.has(key))posts.set(key,[x,y])}
+  const runs=(N,free)=>{const out=[];let s=-1;for(let c=0;c<=N;c++){if(c<N&&free[c]){if(s<0)s=c}else if(s>=0){out.push([s,c]);s=-1}}return out}
+  const h=T/2
+  // 橫向邊界(上下兩間之間)：y＝j*11*T
+  for(let j=0;j<=RH;j++)for(let i=0;i<RW;i++){
+   const A=rm(i,j-1),B=rm(i,j);if(!A&&!B)continue
+   const door=!!(A?.o?.[2]||B?.o?.[0]),X=i*13*T,Y=j*11*T,free=[]
+   for(let c=0;c<26;c++)free[c]=!(solidSide(A,2,c)&&solidSide(B,0,c))
+   for(const [s,e] of runs(26,free)){
+    let a=X+s*h-(s>0?T*.3:0),b=X+e*h+(e<26?T*.3:0)
+    const segs=door?[[a,Math.min(b,X+6.5*T-T*1.2)],[Math.max(a,X+6.5*T+T*1.2),b]]:[[a,b]]
+    for(const [p,q] of segs){if(q-p<T*.2)continue;W.h.push([p,q,Y]);post(p,Y+T*.46);post(q,Y+T*.46)
+     const n=Math.floor((q-p)/(T*3.2));for(let r=1;r<=n;r++)post(p+(q-p)*r/(n+1),Y+T*.46)}
+   }
+  }
+  // 直向邊界(左右兩間之間)：x＝i*13*T
+  for(let j=0;j<RH;j++)for(let i=0;i<=RW;i++){
+   const A=rm(i-1,j),B=rm(i,j);if(!A&&!B)continue
+   const door=!!(A?.o?.[1]||B?.o?.[3]),X=i*13*T,Y=j*11*T,free=[]
+   for(let c=0;c<22;c++)free[c]=!(solidSide(A,1,c)&&solidSide(B,3,c))
+   for(const [s,e] of runs(22,free)){
+    let a=Y+s*h-(s>0?T*.3:0),b=Y+e*h+(e<22?T*.3:0)
+    const segs=door?[[a,Math.min(b,Y+5.5*T-T*.92)],[Math.max(a,Y+5.5*T+T*1.2),b]]   /* 左右向的橋：北段收在上欄杆、南段從橋基下緣開始 */:[[a,b]]
+    for(const [p,q] of segs){if(q-p<T*.2)continue;W.v.push([X,p,q]);post(X,p+T*.46);post(X,q+T*.46)
+     const n=Math.floor((q-p)/(T*3.2));for(let r=1;r<=n;r++)post(X,p+(q-p)*r/(n+1)+T*.46)}
+   }
+  }
+  W.p=[...posts.values()];return W
+ }
+ function dzWallPush(list,c,l,T,WW,x0,y0,x1,y1){
+  const ph=dzB3Img('dz_wall_h'),pv=dzB3Img('dz_wall_v'),pp=dzB3Img('dz_wall_post');if(!ph||!pv||!pp)return
+  const RW=WW/13,RH=Math.ceil(l.rooms.length/RW),W=dzWalls(l,T,RW,RH),s=T/96
+  const L=(x0-2)*T,R=(x1+3)*T,U=(y0-2)*T,D=(y1+3)*T
+  for(const [p,q,Y] of W.h){if(q<L||p>R||Y<U||Y>D)continue
+   list.push({x:(p+q)/2,y:Y+T*.46,f:()=>{for(let x=p;x<q;x+=96*s){const w=Math.min(96*s,q-x);c.drawImage(ph,0,0,w/s,76,x,Y+T*.46-76*s,w+.5,76*s)}}})}
+  for(const [X,p,q] of W.v){if(X<L||X>R||q<U||p>D)continue
+   list.push({x:X,y:p+T*.2,f:()=>{for(let y=p;y<q;y+=96*s){const hh=Math.min(96*s,q-y);c.drawImage(pv,0,0,62,hh/s,X-27.5*s,y,62*s,hh+.5)}}})}
+  for(const [x,y] of W.p){if(x<L||x>R||y<U||y>D)continue
+   list.push({x,y:y+.5,f:()=>c.drawImage(pp,x-24.5*s,y-102*s,49*s,102*s)})}
+ }
  function push(list,c,k,l,{T,WW,WH,W},x0,y0,x1,y1,hero){
+  if(k==='desert'&&D3()&&dzArt(k,1))try{dzWallPush(list,c,l,T,WW,x0,y0,x1,y1)}catch(e){}
   for(const obj of list){
    if(!obj.actor)continue
    const m=l.rooms[Math.floor(obj.y/(11*T))*(WW/13)+Math.floor(obj.x/(13*T))]
@@ -627,5 +690,5 @@ const atlas=new Image(),props=new Image()
  const sw=art?im.naturalWidth:im.naturalWidth/4-12,sh=art?im.naturalHeight:im.naturalHeight/2-12
  if(sw>0&&sh>0)return GrassStep.density(im,w,h,{sw,sh,smooth:c.imageSmoothingEnabled,quality:c.imageSmoothingQuality})
  }
- return {stepDensity,dryStep:(k,m,x,y,T)=>{const a=dzRoom(k,m);return !!a&&dzV(a,m,x,y,T)===1},dzGrassGrid,footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,shotBlocked,maskSnap,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
+ return {stepDensity,dryStep:(k,m,x,y,T)=>{const a=dzRoom(k,m);return !!a&&dzV(a,m,x,y,T)===1},dzGrassGrid,footGrass,grassGrid,dzGate,trees,layouts,load,altar,sand3,sandAt,foreground,bridgeBlocked,maskBlocked,shotBlocked,maskSnap,dzWater,dzWalls,nearest,join,preview,render,push,ready,pick:a=>a[Math.floor(Math.random()*a.length)]}
 })()

@@ -4192,13 +4192,15 @@ if(realmAudio){
  for(const p of Object.values(realmAudio.profiles))BGM_KEEP.push(p.explore)
 }
 Object.assign(BGMF,twThemes,{twA:'台灣BOSS.m4a',twB:'台灣BOSS戰鬥BGM2.m4a'})
+/* ★ 老師 12-23「沙漠關的小怪戰鬥音樂要用埃及小怪戰的那些」：主遊戲埃及關小怪戰同兩首(埃及小怪戰BGM01/02，每場輪流，同主遊戲 EGYPT_BATTLE_BGM_LIST)；精英怪、寶箱怪、BOSS 的曲子照舊 */
+Object.assign(BGMF,{egm1:'埃及小怪戰BGM01.m4a',egm2:'埃及小怪戰BGM02.m4a'})
 function twMusic(es){
  const boss=es.find(e=>e.hp>0&&!e.hidden&&MD[e.ty]?.tw)
  if(boss&&MD[boss.ty].realm)return realmAudio?.bossTheme(boss.ty,MD[boss.ty].realm)||'boss'
  if(boss)return twThemes[boss.ty]?boss.ty:(+boss.ty.slice(2)%2?'twA':'twB')
 }
 function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)return 'win';const B=S0.bt;
- if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k='arena';else k='b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
+ if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k='arena';else k=TREE==='desert'?'egm'+(1+bgmBtN%2):'b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
   const live=B.ens||[],realm=realmProfile()
   {const dk=live.find(e=>e.hp>0&&/_dragon$/.test(e.ty||'')&&BGMF[e.ty]);if(dk)return dk.ty}   /* ★ 12-22 八龍王戰：用主遊戲龍王戰同一首 */
   if(realm&&B.boss)return realmAudio.bossTheme(live.find(e=>e.boss)?.ty||S0.boss?.ty||S0.bossK,realm.key)
@@ -4238,7 +4240,7 @@ function fsMk(kind){const a=acx(),sr=a.sampleRate;const out=[];
   else{const x=bq(nz(n),'lp',520*r,.8);for(let i=0;i<n;i++){const t=i/sr;o[i]=x[i]*env(i,.015,.07)*1.4+Math.sin(2*Math.PI*(140-t*300)*t)*.5*Math.exp(-t/.06)}}
   let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(o[i]));if(m)for(let i=0;i<n;i++)o[i]/=m;const fd=Math.min(n,Math.floor(sr*.008));for(let i=0;i<fd;i++)o[n-1-i]*=i/fd;out.push(b)}
  return out}
-function fsKind(){const ti=tAt(S0.x,S0.y-4);if(v3active){const rise=valley.deckRise(S0.x,S0.y-4);if(rise<-2)return 'water';if(rise>0&&roomOf(S0.x,S0.y)?.sc==='s08')return 'wood'}return ti===B?'wood':ti===S||ti===D?'water':ti===ST||ti===STR||ti===LO?'stone':ti===M?'mud':ti===P_?'dirt':'grass'}
+function fsKind(){const ti=tAt(S0.x,S0.y-4);if(!v3active&&dzWet(S0.x,S0.y-4))return 'water';if(v3active){const rise=valley.deckRise(S0.x,S0.y-4);if(rise<-2)return 'water';if(rise>0&&roomOf(S0.x,S0.y)?.sc==='s08')return 'wood'}return ti===B?'wood':ti===S||ti===D?'water':ti===ST||ti===STR||ti===LO?'stone':ti===M?'mud':ti===P_?'dirt':'grass'}
 function fsPlay(kind,vol){if(!sndOn)return;try{const a=acx(),bs=FSB[kind]||(FSB[kind]=fsMk(kind)),s=a.createBufferSource(),g=a.createGain();s.buffer=bs[(Math.random()*bs.length)|0];fsFoot^=1;s.playbackRate.value=(fsFoot?1.05:.95)*(.97+Math.random()*.06);g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
 function stepSync(){}
 function stepTick(){if(!S0||paused||S0.dead){fsPh=-1;return}const mv=Math.hypot(S0.x-stepPX,S0.y-stepPY);stepPX=S0.x;stepPY=S0.y;
@@ -4855,7 +4857,11 @@ function s9Player(m){if(!S0)return undefined;const u=(S0.x-m.rx*CW*T)/(CW*T),v=(
 let S9LIVE=0
 function s9Frame(key,m,gb){if(!S9LIVE||v3active||!window.MzScene9)return null;MzScene9.config({q:MZQ,rm:MZ_RM});return MzScene9.frame(key,gb?()=>({img:gb,sx:0,sy:0,sw:gb.naturalWidth,sh:gb.naturalHeight}):s9Src(key),time,s9Player(m),gb?{nw:1}:undefined)}   /* ★ T1222 gb＝風動分層補好的底圖：草木改由 grove 畫，nature.js 只留水流(不再整片像素平移) */
 window.__mzRealmCell=(k,i,m)=>k==='desert'&&m?s9Frame('desert'+i,m):null
+/* ★ 老師 12-23「沙漠關的綠洲、水池等區域也要像貓空關一樣能走進去」：沙漠九區圖的水池在可走遮罩裡標成 2(淺水)。
+   dzWet＝腳底那一點離岸幾個遮罩點(0＝不在水裡、null＝這間沒有遮罩)；水深、水花、腳步聲、減速、澆熄燃燒都看它 */
+function dzWet(x,y){if(TREE!=='desert'||!L||!Realms.dzWater)return null;try{const m=roomOf(x,y);if(!m||!m.sc)return null;return Realms.dzWater(TREE,m,x,y,T)}catch(e){return null}}
 function waterDepth(x,y){
+ if(!v3active){const dw=dzWet(x,y-4);if(dw!==null)return dw?Math.min(.24,.04+dw*.027):0}   /* 沙漠新圖：只認遮罩上的水(舊圖的水界輪廓對不上新圖) */
  const u=x/T,v=(y-4)/T,i=Math.floor(u),j=Math.floor(v)
  /* ★ T1218ah Codex 水界：有靜態水界判定的場景，最後用「腳底那一點」決定泡不泡水(不是整格)；判定還沒建好或沒有判定的場景照舊用格子 */
  const px=s9Foot(x,y-4)
@@ -4937,7 +4943,7 @@ function wadeFx(x,y,r=13,phase=MZ_RM?0:time*3+x,amp=1,thin=0){
  }
  ctx.restore()
 }
-function mzWaterDouse(){if(!S0||!L||time<WTT)return;WTT=time+.2;const inW=(x,y)=>{const t=getT(Math.floor(x/T),Math.floor((y-4)/T));return t===S||t===D};
+function mzWaterDouse(){if(!S0||!L||time<WTT)return;WTT=time+.2;const inW=(x,y)=>{const t=getT(Math.floor(x/T),Math.floor((y-4)/T));return t===S||t===D||!!dzWet(x,y-4)};
  const go=(st,x,y,h)=>{if(st&&st.burn&&inW(x,y)){delete st.burn;addTxt(x,y-h-24,'澆熄！','#9fd8ff',1);elReact(x,y-h*.5,'water','fire');if(window.FXE&&!window._mzFxOff)FXE.hit('water',x,y-10)}};
  const wt=(st,x,y)=>{if(L.wade&&st&&getT(Math.floor(x/T),Math.floor((y-4)/T))===S)st.wet={t:6,max:6}};
  S0.team.forEach((t,i)=>{if(!t.alive)return;if(i===S0.ai){if(!(S0.air>0)){go(t.st,S0.x,S0.y,60);wt(t.st,S0.x,S0.y)}}else if(t.ps&&!(t.ps.air>0)){go(t.st,t.ps.x,t.ps.y,60);wt(t.st,t.ps.x,t.ps.y)}});
@@ -7027,7 +7033,7 @@ function trkVault(dx,dy){const h=hero();if(!h||h.k!=='track'||S0.moving!==2||S0.
  if(!low){const tx=Math.floor(nx/T),ty=Math.floor((ny-4)/T);if(tx>=0&&ty>=0&&tx<WW&&ty<WH){const hh=L.e[ty*WW+tx];if(hh===S0.gh+1)low=1}if(!low&&cardBlocked(nx,ny,0)&&!cardBlocked(nx,ny,1))low=1;if(!low&&blockedP(nx,ny,0)&&!blockedP(nx,ny,1))low=1}
  if(!low||(h.sta??STA_MX)<staCost(h,10)||ctrlLocked(h))return;const st=h.sta;doJump();if(S0.air>0){if(st!=null)h.sta=st;if(!(S0.trkTx>time)){S0.trkTx=time+1.5;addTxt(S0.x,S0.y-104,'🏃 跨欄！','#ffe27a')}}}
 function coderTick(dt){const B=S0.bt;if(B&&B.coderT>time&&!B.cdSaid){B.cdSaid=1;addTxt(S0.x,S0.y-150,'💻 防火牆啟動：前 5 秒全隊無敵','#7fe0ff');fx({k:'ring',x:S0.x,y:S0.y-30,r:90,c:'#7fe0ff'})}}
-function isWetT(x,y){const t=tAt(x,y);return t===S||t===M}
+function isWetT(x,y){const t=tAt(x,y);return t===S||t===M||!!dzWet(x,y)}
 function flameDrop(p){const gx=p.x,gy=p.y+30;if(isWetT(gx,gy-4)){p.fireTrail=0;fx({k:'poof',x:gx,y:gy,c:'#dfe8f0'});addTxt(gx,gy-40,'嘶～被水澆熄','#cfe8ff');return}if(projWall(gx,gy-4))return;
  if(p.lfx!=null&&dist(gx,gy,p.lfx,p.lfy)<20)return;p.lfx=gx;p.lfy=gy;(S0.flames||(S0.flames=[])).push({x:gx,y:gy,t:3,T:3,dmg:p.fireDmg||8,act:p.act,s:Math.random()*9});if(drillKey&&p.act===0&&p.practiceFire)altarEvent("fireTrailCreated");if(S0.flames.length>90)S0.flames.shift()}
 function flameDouse(x,y,r){const F=S0.flames;if(!F||!F.length)return;let n=0;for(let i=F.length-1;i>=0;i--)if(dist(F[i].x,F[i].y,x,y)<r){F.splice(i,1);n++}if(n){fx({k:'poof',x,y,c:'#dfe8f0'});addTxt(x,y-40,'火被澆熄了','#9fd4ff')}}
@@ -7546,8 +7552,8 @@ function tryMove(dx,dy){
 function bossSqz(dx,dy){const b=S0.boss;if(!b||b.hp<=0||(!dx&&!dy)){S0.bqT=0;return}const k=Math.round(S0.x*4)+','+Math.round(S0.y*4);if(k!==S0.bqK||Math.hypot(S0.x-b.x,S0.y-b.y)>BRP+PR+10){S0.bqK=k;S0.bqT=time;return}if(time-(S0.bqT||time)>.5){S0.bpT=time+1.5;S0.bqT=time}}
 function hBlock(x,y){if(overCard(x,y))return false;const tx=Math.floor(x/T),ty=Math.floor((y-4)/T);if(tx<0||ty<0||tx>=WW||ty>=WH)return true;const i=ty*WW+tx,h=L.e[i];if(h<=S0.gh)return false;if(h>S0.gh+1)return true;if(L.t[i]===STR&&S0.air<=0)return false;return !(S0.air>0&&S0.z>9)}
 /* ★ T1218al 隱形 3D：怪物/寶箱/商店/傳送門若落在沙漠遮罩不可走處，挪到最近可走點 */
-function mzDzSnap(Lv){try{if(!Realms.trees[TREE]||!Realms.maskSnap)return;[...(Lv.objs||[]),...(Lv.ens||[])].forEach(o=>{if(o.x==null)return;const m=roomOf(o.x,o.y-4);if(!m||!m.sc)return;const q=Realms.maskSnap(TREE,m,o.x,o.y,T);if(q){o.x=q[0];o.y=q[1];if(o.home){o.home.x=q[0];o.home.y=q[1]}}})}catch(e){}}
-function blockedP(x,y,air){if(Realms.trees[TREE]){const m=roomOf(x,y-4),mb=Realms.maskBlocked(TREE,m,x,y,T,air);if(mb!==null)return mb||[[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>{const lx=Math.floor((x+a)/T)-m.rx*CW,ly=Math.floor((y+b)/T)-m.ry*CH;const px=x+a-m.rx*CW*T,py=y+b-m.ry*CH*T,e=T*.3;return (px<e||py<e||px>CW*T-e||py>CH*T-e)&&(lx<=0||ly<=0||lx>=CW-1||ly>=CH-1)&&solid(groundTile(x+a,y+b),air,0)});   /* ★ T1218al 隱形 3D：沙漠九區照可走遮罩逐點判定，只有房間最外圈 0.3 格照門的格子(關門擋住) */
+function mzDzSnap(Lv){try{if(!Realms.trees[TREE]||!Realms.maskSnap)return;const ob=new Set(Lv.objs||[]);[...(Lv.objs||[]),...(Lv.ens||[])].forEach(o=>{if(o.x==null)return;const m=roomOf(o.x,o.y-4);if(!m||!m.sc)return;const q=Realms.maskSnap(TREE,m,o.x,o.y,T,ob.has(o)?1:0);   /* ★ 12-23 寶箱、石碑、傳送陣這些東西不擺在水池裡(怪可以站水裡) */if(q){o.x=q[0];o.y=q[1];if(o.home){o.home.x=q[0];o.home.y=q[1]}}})}catch(e){}}
+function blockedP(x,y,air){if(Realms.trees[TREE]){const m=roomOf(x,y-4),mb=Realms.maskBlocked(TREE,m,x,y,T,air);if(mb!==null)return mb||[[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>{const lx=Math.floor((x+a)/T)-m.rx*CW,ly=Math.floor((y+b)/T)-m.ry*CH;const px=x+a-m.rx*CW*T,py=y+b-m.ry*CH*T,e=T*.3;if(TREE==='desert'&&(ly<=0||ly>=CH-1)&&Math.abs(px-6.5*T)<T*.86&&!solid(getT(m.rx*CW+6,m.ry*CH+(ly<=0?0:CH-1)),air,0))return false;   /* ★ 12-23 沙漠上下向的門口放寬到石橋橋面寬(原本只有中間半格多能過，站在橋面兩側會被看不見的牆擋住) */const ex=TREE==='desert'?T*.14:e;   /* 沙漠左右邊界的擋住範圍收到跟畫出來的石牆一樣寬 */return (px<ex||py<e||px>CW*T-ex||py>CH*T-e)&&(lx<=0||ly<=0||lx>=CW-1||ly>=CH-1)&&solid(groundTile(x+a,y+b),air,0)});   /* ★ T1218al 隱形 3D：沙漠九區照可走遮罩逐點判定，只有房間最外圈 0.3 格照門的格子(關門擋住) */
  if(Realms.bridgeBlocked(TREE,m,x,y,T))return true}return [[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>solid(groundTile(x+a,y+b),air,0))}
 function blockedE(x,y,fly,r){r=r||12;return [[-r,-8],[r,-8],[-r,0],[r,0]].some(([a,b])=>solid(tAt(x+a,y+b),0,fly))}
 /* ===== 輸入 ===== */
@@ -10668,7 +10674,7 @@ function update(dt){if(drillKey)altarTick();if(waitRoll())return;if(S0.angP){S0.
  if(S0.guard&&!folCtx()){const c=staCost(h,5)*dt;if(c>0){h.sta=Math.max(0,(h.sta??STA_MX)-c);h.staT=time;if(h.sta<=0){h.staEx=1;staOut()}}}   /* ★ T1218o 老師 12-18：按住防禦每秒耗耐力(跑步的一半)，耗光會喘氣放下盾 */
  if(locked||S0.roll>0||S0.chant&&!mobileChant(h)||!(ix||iy))S0.walkStart=0
  if(S0.roll>0){S0.roll-=dt;{const rv=620*rollK(h);tryMove(S0.rdx*rv*dt,S0.rdy*rv*dt)}}
- else if(!locked&&(!S0.chant||mobileChant(h))&&(ix||iy)&&(S0.chg||S0.atkT<.12||!h.d.melee)){let sp=walkRate(h)*(mobileChant(h)?.5:1);sp*=window.RealmWeather?.speed(S0)??1;if(!S0.chg&&S0.atkT>=.12)sp*=.85;   /* ★ 12-08 遠程英雄可以邊走邊射(風箏怪) */if(run&&!S0.guard&&!S0.chg)sp*=RUN_FACTOR;if(S0.guard)sp*=.4;else if(S0.chg?.full)sp*=.5;if(h.st.haste||h.st.start)sp*=1.5;if(h.st.slow)sp*=.5;if(h.st.weak)sp*=.7;   /* ★ 12-13 緊急救援後的虛弱：速度 -30% */if(S0.sweat>0)sp*=.5;const tt=tAt(S0.x,S0.y-4);if(S0.air<=0&&(tt===M||tt===S))sp*=.55;
+ else if(!locked&&(!S0.chant||mobileChant(h))&&(ix||iy)&&(S0.chg||S0.atkT<.12||!h.d.melee)){let sp=walkRate(h)*(mobileChant(h)?.5:1);sp*=window.RealmWeather?.speed(S0)??1;if(!S0.chg&&S0.atkT>=.12)sp*=.85;   /* ★ 12-08 遠程英雄可以邊走邊射(風箏怪) */if(run&&!S0.guard&&!S0.chg)sp*=RUN_FACTOR;if(S0.guard)sp*=.4;else if(S0.chg?.full)sp*=.5;if(h.st.haste||h.st.start)sp*=1.5;if(h.st.slow)sp*=.5;if(h.st.weak)sp*=.7;   /* ★ 12-13 緊急救援後的虛弱：速度 -30% */if(S0.sweat>0)sp*=.5;const tt=tAt(S0.x,S0.y-4);if(S0.air<=0&&(tt===M||tt===S||dzWet(S0.x,S0.y-4)))sp*=.55;
   {const _ox=S0.x,_oy=S0.y
    const age=S0.walkStart||0
    S0.walkStart=Math.min(.11,age+dt)
@@ -10856,6 +10862,7 @@ function mzBrkGen(L){const r=rngF((L.seed|0)+3131),t=L.t,b=[];(L.natG||[]).forEa
   const n=Math.min(cand.length,3+Math.floor(r()*2));   /* ★ v5.719.0 老師 12-11：每房 6~9 → 3~4，10 分鐘玩得完 */for(let k=0;k<n*4&&used.length<n;k++){const c=cand[Math.floor(r()*cand.length)];if(used.some(u=>Math.abs(u[0]-c[0])+Math.abs(u[1]-c[1])<3))continue;used.push(c);
    const kk=natPick(r,BRK_SC),z=BRK_K[kk][0];b.push({k:kk,x:(ox+c[0]+.3+r()*.4)*T,y:(oy+c[1]+.55+r()*.35)*T,s:T*(z==='b'?1+r()*.3:z==='m'?.62+r()*.2:.42+r()*.18),f:r()<.5,ph:r()*6})}});
  b.forEach((q,i)=>{const z=BRK_K[q.k]||['s','p'];q.id=i;q.z=z[0];q.mt=z[1]});L.brk=b.filter(q=>!!HARV[q.k]||!b.some(h=>HARV[h.k]&&Math.hypot(h.x-q.x,h.y-q.y)<64))
+ if(TREE==='desert'&&Realms.maskSnap)L.brk.forEach(q=>{try{const m=roomOf(q.x,q.y-4);if(!m||!m.sc)return;const p=Realms.maskSnap(TREE,m,q.x,q.y,T,1);if(p){q.x=p[0];q.y=p[1]}}catch(e){}})   /* ★ 12-23 沙漠採集點/小花石照可走遮罩挪位：不放在水池裡，也不放在岩石裡(原本照舊格子擺，會擺進走不到的地方) */
  assignFoods(L.brk,L.seed)
 }
 // 每七個採集點各有一種食材。獨立亂數流不改舊地圖位置或物件編號。
@@ -12367,7 +12374,7 @@ function mspFrame(e0,e){const M=Object.assign({},MSPF_D,MSPF[e.ty]||{});
 function drawMDie(f){const bm=bmOf(f.ty);if(bm){const p=f.t/f.life,i=Math.min(5,Math.floor(f.t/.12));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);bmDraw(bm,f.ty,[11,i],f.dh/1.12);ctx.restore();return}const im=mspOf(f.ty);if(!im)return;const M=Object.assign({},MSPF_D,MSPF[f.ty]||{});const p=f.t/f.life;
  const i=Math.min(M.down.length-1,Math.floor(f.t/.16));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);mspDraw(im,M.down[i],mspH(f.ty,f.dh/1.12));ctx.restore()}
 function offTickE(e0){if(e0.hop>0)e0.hop-=1/60;if(mspOf(e0.ty))mspFrame(e0,e0)}   /* 畫面外怪物：只做 drawEnemy 裡會改到的計時，不畫 */
-function drawEnemy(e0){drawEnemy0(e0);if((e0.kbT||LOCK===e0)&&e0.hp>0&&!e0.hidden&&!e0.hidden2)ovl(()=>kbCard(e0));if(L&&L.wade&&e0.hp>0&&!e0.hidden&&!e0.hidden2&&!e0.boss&&!skyUp(e0)&&!(e0.jz>0)&&wadeAt(e0.x,e0.y))wadeFx(e0.x,e0.y-(e0.gh||0)*12)}
+function drawEnemy(e0){drawEnemy0(e0);if((e0.kbT||LOCK===e0)&&e0.hp>0&&!e0.hidden&&!e0.hidden2)ovl(()=>kbCard(e0));if(L&&(L.wade||TREE==='desert')&&e0.hp>0&&!e0.hidden&&!e0.hidden2&&!e0.boss&&!skyUp(e0)&&!(e0.jz>0)&&wadeAt(e0.x,e0.y))wadeFx(e0.x,e0.y-(e0.gh||0)*12)}
 /* ★ 老師 12-12「迷宮中的場景遮蔽不可遮蔽HP條」：血條、精英字、寶箱怪倒數、頭上狀態小圖示不再跟著角色一起被樹葉/牆上緣/樹冠蓋住——
    畫角色時先把這些「記下來」(ovl)，等前景(牆上緣樹葉、竹林樹葉、樹冠)全部畫完再一次畫上去。角色本體照樣會被前景遮住，立體感不變。傷害數字、對話泡泡本來就畫在最上層。 */
 let OVQ=null;function ovl(f){if(OVQ)OVQ.push(f);else f()}
