@@ -38,6 +38,7 @@ function mount(parent,id,{prepare,leave}){
  sprite.style.cssText='float:left;width:3em;aspect-ratio:119/150;background:url(../muzha-test/img/npc_angel_fly.webp) 0 0/400% auto no-repeat;margin-right:.4em'
  guide.prepend(sprite)
  if(s.chant)guide.append(' 請等詠唱完成。')
+ if(s.note)guide.append(' '+s.note)
  }
  ack.hidden=i!==0
  if(s)prepare(s)

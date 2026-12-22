@@ -3619,7 +3619,7 @@ function hurtHero(h,amt,o){if(h.inTea)return;o=o||{};S0.tFightT=time;const src=o
  const airLanded=airWeak&&a>0;a=Math.max(1,Math.round(a));mzMerit(2,1,h);h.hp-=a;if(airLanded)skyHit(h,true);if(o.dot&&o.st&&!folCtx())addTxt(S0.x,S0.y-84,(STN[o.st]||'')+' −'+a,o.st==='burn'?'#ff9a3c':'#c58cff');try{mzHurtLog(h,a,o,src)}catch(err){}if(!o.dot&&src&&src.x!==undefined&&a>=h.mh*.1&&!S0.guard&&!(S0.air>0)){const kd=24*(1-AT.kbRes*atV(h,'vit')),ka=Math.atan2(S0.y-src.y,S0.x-src.x);for(let i=0;i<4;i++)tryMove(Math.cos(ka)*kd/4,Math.sin(ka)*kd/4)}   /* ★ 12-12 擊退：一下被打掉 10% 以上血量會被推開一小段，體魄最多抗 50% */if(!o.dot&&S0.chant&&!shOn){if(Math.random()<CH_BRK*(1-AT.chant*atV(h,'wis')))chantBreak();else addTxt(S0.x,S0.y-124,'穩住！詠唱繼續','#bfe8ff')}   /* ★ 12-13 老師：詠唱被打到改成 50% 機率中斷 */   /* 有護盾就不會被打斷 */addTxt(S0.x+(Math.random()*16-8),S0.y-74,'-'+hpN(a),o.dot?'#c9f':'#ff6b6b');
  if(!o.dot){h.hurtT=.35;h.hurtDx=src&&src.x!==undefined?(S0.x>=src.x?1:-1):-S0.face;S0.iv=.45;S0.en=Math.min(10,S0.en+.3*blessing.enMul);if(!folCtx()){shake=7;hitStop=Math.max(hitStop,.06);sfx('hurt');$('hurtv').style.opacity=1;clearTimeout(hurtFx.t);hurtFx.t=setTimeout(hurtFx,180)}}
  if(h.st.sleep&&!o.dot&&Math.random()<.5)delete h.st.sleep;
- if(drillKey&&h===S0.team[0]&&h.hp<h.mh*.35){h.hp=h.mh;for(const k in h.st)if(['burn','poison','bleed'].includes(k))delete h.st[k];addTxt(S0.x,S0.y-100,'小天使：訓練中不會倒下，血補滿了','#bff3ff');return}   /* ★ T1218dd 試玩訓練：操作的英雄血不夠就補滿，不會倒下(以前站著不動會被持續傷害打倒，跳出小天使答題把訓練卡住) */
+ if(drillKey&&h===S0.team[0]&&h.hp<h.mh*.35&&!(h.hp>0&&drillCourse&&typeof LX!=='undefined'&&LX[labStep?.check?.[0]]?.lowHp)){h.hp=h.mh;for(const k in h.st)if(['burn','poison','bleed'].includes(k))delete h.st[k];addTxt(S0.x,S0.y-100,'小天使：訓練中不會倒下，血補滿了','#bff3ff');return}   /* ★ T1218dd 試玩訓練：操作的英雄血不夠就補滿，不會倒下(以前站著不動會被持續傷害打倒，跳出小天使答題把訓練卡住) */
  if(h.hp<=0&&(mzRescue(h)||b3Rescue(h)))return;
  if(h.hp<=0&&h.st.deathless){h.hp=1;addTxt(S0.x,S0.y-100,'不倒下！','#ff5050');return}
  if(h.hp<=0&&h.st.guard){h.hp=1;delete h.st.guard;S0.iv=1;toast('保命！留下 1 點血');addTxt(S0.x,S0.y-100,'保命！','#ffd54a',1);return}
@@ -14362,10 +14362,10 @@ window.mzPracticeAsk=function(k){try{
 // Isolated practice helpers. Legacy courses keep their own event path.
 let labStep=null,labStart=0,labBefore,labPending,labCharged,labChest,labSeq=0
 function labState(){
- const unit=t=>({t,alive:t.alive,hp:t.hp,mh:t.mh,en:t.en,st:{...t.st},shield:t.st.shield?.v||0})
+ const unit=t=>({t,alive:t.alive,hp:t.hp,mh:t.mh,en:t.en,st:{...t.st},shield:t.st.shield?.v||0,x:t.ps?t.ps.x:t.x,y:t.ps?t.ps.y:t.y,o7:t.orbs7||0,v7:t.void7||0,l7:t.lock7||0,f7:t.fire7||0})
  return {step:labStep,seq:labSeq,hits:[],team:S0.team.map(unit),foes:S0.ens.map(unit),
   pets:[...S0.pets],items:(L.gi||[]).slice(),slots:QB.filter(Boolean).length,
-  far:dist(S0.x,S0.y,S0.ens[0].x,S0.ens[0].y)>=SIG.B3}
+  far:dist(S0.x,S0.y,S0.ens[0].x,S0.ens[0].y)>=SIG.B3,zones:(S0.sgZones||[]).slice(),sx:S0.x,sy:S0.y}
 }
 function labApply(t,k){
  for(let n=0;n<2;n++){
@@ -14378,7 +14378,7 @@ function labApply(t,k){
  return false
 }
 function labPrepare(s){
- labStep=s;labSeq++;labStart=time;labCharged=false;labPending=null
+ labStep=s;labSeq++;labStart=time;labCharged=false;labPending=null;labPuddle=null
  if(labChest){L.objs=L.objs.filter(x=>x!==labChest);labChest=null;SIG.sniff=null}
  if(!s)return
  const z=altarBounds,h=hero(),set=(s.setup||'').split(' '),far=set.includes('far')
@@ -14426,6 +14426,30 @@ function labPrepare(s){
   labChest={k:'chest',x:z.cx+z.rx*.7,y:z.cy,room:S0.ens[0].room};L.objs.push(labChest);SIG.sniffT=0
  }
  if(set.includes('grass')){SIG.herbD=0;h.herb=0;h.pillCd=0}
+ /* ★ 1222 SSR/UR 前 44 位專屬玩法布置(取自 Codex 隔離測試環境 training-high) */
+ if(set.includes('merge')){h.sgArm=5;h.sgArmV=60}
+ if(set.includes('tide'))h.tide=3
+ if(set.includes('raven'))h.sgRavT=0
+ if(set.includes('sun'))h.sgSun={n:0,t:time}
+ if(set.includes('airheal'))S0.team[1].hp=Math.ceil(S0.team[1].mh*.25)
+ if(set.includes('passiverage')){h.mjStack=h.mjT=0;S0.en=3}
+ h.sgCd={}
+ if(set.includes('swap'))h.sgDark=false
+ if(set.includes('vent'))h.sgP=100
+ if(set.includes('fox'))h.sgFx=6
+ if(set.includes('splash'))h.hp=Math.ceil(h.mh*.4)
+ if(set.includes('split'))h.sgLost=h.mh*.29
+ if(set.includes('flag'))h.sgFlag=null
+ if(set.includes('pounce'))S0.x=z.cx-80
+ if(set.includes('spin'))h.sgB0=time-31
+ if(set.includes('hook')){S0.x=z.cx-130;e.x=z.cx+124}
+ if(set.includes('bite')){e.x=S0.x+24;if(S0.ens[1])S0.ens[1].x=z.cx+80}
+ if(set.includes('tea')){h.hp=h.mh*.5;h.en=2;for(const p of S0.sgZones||[])if(p.k==='tea'){p.x=z.cx+60;p.y=z.cy;p.end=time+40}}
+ if(set.some(x=>['ride','car','passiveinvention'].includes(x)))S0.team[1].hp=50
+ if(set.includes('passiveburn'))labApply(e,'burn')
+ if(set.includes('passiverage')){h.iv=0;S0.iv=0}
+ if(set.includes('secondAlly')&&S0.team[2]){const t=S0.team[2];if(!t.alive)reviveHero(t);t.hp=Math.ceil(t.mh*(set.includes('cleanseLow')?.15:.3))}
+ labSetup(s,set,h,e,z)   /* ★ 1222 第 45～109 位：判定資料表 LX */
  if(s.check?.includes('pet'))S0.pets.length=0
  if(s.check?.includes('mark')||s.check?.includes('doom'))S0.sigDoom=[]
  if(s.check?.includes('pose')||s.check?.includes('song'))h.winT=0
@@ -14435,8 +14459,10 @@ function labPrepare(s){
  let ok=true
  if(set.includes('enemyBuff'))ok=labApply(S0.ens[0],'atkup')&&ok
  if(set.includes('enemyShield'))ok=labApply(S0.ens[0],'shield')&&ok
+ if(set.includes('allyDown')&&set.includes('enemyShield')&&S0.team[1]?.ps&&e){S0.team[1].ps.x=e.x-24;S0.team[1].ps.y=e.y+18}   /* 救人範圍以倒下的隊友為中心：把他放在小怪旁邊，救人的同時才打得到有盾的小怪 */
  if(set.includes('selfPoison'))ok=labApply(h,'poison')&&ok
- if(set.includes('allyPoison'))ok=labApply(S0.team[1],'poison')&&ok
+ if(set.includes('allyPoison'))ok=labApply(S0.team[(set.includes('secondAlly')||set.includes('allyDown'))&&S0.team[2]?2:1],'poison')&&ok   /* 同時要救人又要解毒：倒下的是 2 號、中毒的是 3 號 */
+ if(s.check?.includes('strip2')){ok=labApply(e,'atkup')&&ok;ok=labApply(e,'haste')&&ok}
  if(!ok){toast('重新布置訓練場…');const n=labSeq;setTimeout(()=>{if(labSeq===n)labPrepare(s)},800)}
  labBefore=labState()
 }
@@ -14446,7 +14472,8 @@ function labDone(){
 }
 function labWatch(h,slot){
  if(!labStep||h!==S0.team[0]||folCtx()||slot!==(labStep.skill||labStep.action))return
- const w=labState();w.start=time;labPending=w
+ const cs=labChantSnap;labChantSnap=null
+ const w=cs&&cs.step===labStep&&cs.seq===labSeq?cs:labState();w.start=time;labPending=w
  return w
 }
 function labCheck(w){
@@ -14458,8 +14485,23 @@ function labCheck(w){
  function effect(c){
   if(c[0]==='+')return team.some(x=>gains(x,c.slice(1)))
   if(c[0]==='-')return foes.some(x=>gains(x,c.slice(1)))
+  if(LX[c]?.cast)return LX[c].cast(w,h,a,e,foes,hits)
   switch(c){
-   case 'hit':return hits.length>0
+   case 'route':return S0.sgZones?.some(z=>!w.zones.includes(z))
+   case 'charm':return e.charmT>time||e.st.charm
+   case 'energyUp':return a.some(x=>x.t.en>x.en)
+   case 'life':return h.t.hp===1
+   case 'fixed':return e.hp<foes[0].hp
+   case 'stress':return h.t.stress?.t>0
+   case 'clones':return S0.slimes?.length>=2
+   case 'hit':return hits.length>0||foes.some(x=>x.t.hp<x.hp)
+   case 'six':return hits.length>=6
+   case 'n9clone':return h.t.cloneT>time
+   case 'ten':return hits.length>=10
+   case 'cost':case 'costHP':return h.t.hp<h.hp
+   case 'shield':return team.some(x=>gains(x,'shield'))
+   case 'strip2':return foes.some(x=>['atkup','haste','shield','invinc','regen','dr'].filter(k=>x.st[k]&&!x.t.st[k]).length>=2)
+   case 'burnSteam':return foes.some(x=>gains(x,'burn'))||!!w.steam   /* 鄭成功：燃燒碰到濕身會蒸發，也算 */
    case 'two':return hits.length>=2
    case 'three':return hits.length>=3
    case 'four':return hits.length>=4
@@ -14501,6 +14543,35 @@ function labCheck(w){
 function labHit(e,o){
  if(!labStep||folCtx()||o.pet||o.dot)return
  const c=labStep.check?.[0]
+ if(!o.heavy&&LX[c]?.hit){LX[c].hit(labBefore,hero(),e);return}   /* 訓練用：普攻後安排一次不會倒下的反擊 */
+ if(!o.heavy&&labStep.action==='atk'){
+  const h=hero()
+  if(c==='passiverage'){hurtHero(h,2,{src:e});if(h.mjStack>0)labDone();return}
+  if(c==='raven'&&e.sgMark>time||c==='sun'&&e.sgBlind>time||c==='moon'&&h.sgMoon?.i>=0)labDone()
+ }
+ if(c==='split'&&!o.heavy)hurtHero(hero(),12,{src:e})
+ if(!o.heavy&&labStep.action==='atk'){
+  const h=hero(),SG=window.MZ_SG
+  if(['coin','ghost','devour'].includes(c)){
+   const coins=S0.coins||0
+   SG[h.k].kill(h,{...e,hp:0})
+   if(c==='coin'&&S0.coins>coins||c==='devour'&&h.sgOni?.t>time||c==='ghost'&&S0.sgZones?.some(z=>z.k==='ghost'))labDone()
+   else toast('再攻擊一次試試！',900)
+   return
+  }
+  if(c?.startsWith('passive')&&c!=='passiverage'){
+   const hp=e.hp,obj={normal:1},t=S0.team[1]
+   let ok=false
+   if(c==='passiveburn'){b6Out(e,obj);ok=e.st.burn&&obj.mul>1}
+   if(c==='passiveinvention'){const n=t.hp;b6Cast(h,'s1');ok=t.hp>n&&h.chT>time}
+   if(['passiveref','passivedr','passivethorn','passiveevade'].includes(c)){
+    const d=b6In(h,10,obj,e)
+    ok=c==='passiveref'?e.hp<hp:c==='passivedr'?d<10:c==='passivethorn'?e.st.burn:d===0
+   }
+   if(ok)labDone();else toast('再次攻擊，直到被動生效。',900)
+   return
+  }
+ }
  if(c==='order'){
   const i=labBefore.order||0
   if(!o.heavy&&i%2)return // 按住攻擊時，重擊前會先自動普攻。
@@ -14551,14 +14622,14 @@ function labHit(e,o){
 }
 function labCharge(){
  if(labStep?.action!=='heavy')return
- labCharged=true;labBefore=labState()
+ labCharged=true;try{LX[labStep?.check?.[0]]?.charge?.(hero())}catch(err){}labBefore=labState();labBefore.start=time   /* ★ 1222 補上開始時間，大刀勇士、炸彈客的「放開後幾秒」判定才算得出來 */
 }
 function labTick(){
  if(!labStep)return
  const h=hero(),e=S0.ens[0],c=labStep.check?.[0],w=labBefore
  if(c==="startDash"&&!h.st.start)labPrepare(labStep)
  if(!w)return
- if(labStep.skill||labStep.action==='s1')h.en=10
+ if(labStep.skill||['s1','s2','bu'].includes(labStep.action))h.en=10
  if(labPending){
   labCheck(labPending)
   if(time-labPending.start> (c==='doom'||c==='impact'?9:2.4)){
@@ -14604,6 +14675,40 @@ function labTick(){
   case 'lullaby':ok=S0.ens.some(x=>x.st.sleep);if(!ok)S0.bt.bardU=0;break
   case 'dance':ok=S0.ens.some(x=>x.charmT>time);break
   case 'energy':ok=S0.team[1].en>w.team[1].en;break
+  case 'merge':ok=S0.sgInv>time&&h.sgArm===0;break
+  case 'tide':ok=!h.tide&&e.st.slow;break
+  case 'dive':if(S0.fly>0)w.air=true;ok=w.air&&!S0.fly&&e.hp<w.foes[0].hp;break
+  case 'airheal':ok=S0.fly>0&&S0.team[1].hp>w.team[1].hp;break
+  case 'swap':ok=h.sgDark;break
+  case 'kekkai':case 'nail':ok=S0.sgZones?.some(z=>z.k===c&&z.end>time);break
+  case 'gust':ok=e.sgAir||e.st.stun;break
+  case 'pact':ok=h.sgBlood>0&&h.hp<w.team[0].hp;break
+  case 'fox':ok=h.sgFx<3&&e.hp<w.foes[0].hp;break
+  case 'army':ok=S0.sgZones?.some(z=>z.k==='skel');break
+  case 'flag':ok=h.sgFlag;break
+  case 'sake':ok=h.sgDrunk>time;break
+  case 'pounce':ok=S0.x>altarBounds.cx-40&&e.hp<w.foes[0].hp;break
+  case 'vent':ok=h.sgP<30&&e.hp<w.foes[0].hp;break
+  case 'split':ok=S0.sgZones?.some(z=>z.k==='slime');break
+  case 'art':ok=h.sgArt!=null;break
+  case 'splash':ok=S0.ens.filter(t=>t.hp<t.mh).length>=2;break
+  case 'dragon':ok=h.sgDrag>time;break
+  case 'lavaS':case 'fw':ok=S0.sgZones?.some(z=>z.k===c&&z.end>time);break
+  case 'fireRoll':ok=e.st.burn;break
+  case 'decoy':ok=h.sgDecoy;break
+  case 'stomp':ok=e.st.stun||h.sgCd?.stomp&&e.hp<w.foes[0].hp;break
+  case 'stop':ok=e.sgStop;break
+  case 'cloud':ok=h.sgCloud>time;break
+  case 'car':case 'ride':ok=S0.team[1].hp>w.team[1].hp;break
+  case 'bunny':ok=e.sgBunny>time;break
+  case 'alternate':ok=e.sgVul>time;break
+  case 'spin':ok=h.sgCd?.spin&&e.hp<w.foes[0].hp&&time-w.start>.45;break
+  case 'bite':ok=h.sgCd?.bite&&S0.ens[1].hp<w.foes[1].hp;break
+  case 'tea':ok=h.hp>w.team[0].hp&&h.en>w.team[0].en;break
+  case 'bomb':ok=time-w.start>=3&&e.hp<w.foes[0].hp;break
+  case 'hook':ok=dist(e.x,e.y,S0.x,S0.y)<75;break
+  default:{const X=LX[c];if(X?.tick&&!labPending){try{ok=X.tick(w,h,e)}catch(err){console.warn('[試玩訓練判定 '+c+']',err)}
+   if(!ok&&h.sgCd){if(!w.rt&&Object.values(h.sgCd).some(v=>v>time))w.rt=time;if(w.rt&&time-w.rt>4){h.sgCd={};w.rt=0;toast('這次沒成功，專屬玩法可以再試一次！',1400)}}}}
  }
  if(ok)labDone()
 }
@@ -14611,6 +14716,7 @@ function labField(){
  if(!altarBounds||!labStep)return
  const z=altarBounds
  ctx.save()
+ if(labPuddle){ctx.fillStyle='#5fc8ffaa';ctx.beginPath();ctx.ellipse(labPuddle.x,labPuddle.y,labPuddle.r,labPuddle.r*.55,0,0,7);ctx.fill();ctx.strokeStyle='#d8f4ff';ctx.lineWidth=2;ctx.stroke()}
  if(labStep.setup==='grass'){
   ctx.fillStyle='#436f40aa';ctx.fillRect(z.cx-z.rx+10,z.cy-35,2*z.rx-20,70)
   ctx.fillStyle='#b5db77'
@@ -14618,6 +14724,118 @@ function labField(){
  }
  ctx.restore()
 }
+
+/* ★ 1222 SSR/UR 109 位試玩訓練：專屬玩法與特殊技能的判定資料表(只在試玩訓練場用，正式戰鬥規則完全不動)。
+   每一項的鍵＝課程步驟 check 的第一個字(也是 setup 名稱)；prep 布置場地、tick 每格檢查(回傳 true 過關)、hit 普攻命中時的「訓練用反擊」、cast 技能結算驗收、
+   keepHp 這一步不自動把小怪補滿血。專屬玩法若進冷卻 4 秒還沒過關，訓練場會清掉專屬冷卻讓學生再試(跟技能步驟不計冷卻同一套做法)。 */
+let labPuddle=null,labChantSnap=null
+/* 救人技能要先詠唱：訓練場的救人步驟，被小怪打到不會打斷詠唱(只在試玩訓練場) */
+{const _cb=chantBreak;chantBreak=function(){try{if(drillCourse&&/allyDown/.test(labStep?.setup||'')&&hero()?.alive)return}catch(err){}return _cb.apply(this,arguments)}}
+/* 米鈴天賦「每 10 秒幫全隊解除 1 個不利狀態」會先把訓練用的毒解掉，練「解毒」的那一步先暫停這個天賦 */
+{const _t=b6Tals;b6Tals=function(){const L=_t.apply(this,arguments);try{if(drillCourse&&/allyPoison/.test(labStep?.setup||''))return L.filter(([t,x])=>x[0]!=='teamCleanse')}catch(err){}return L}}
+/* 詠唱型技能：開始唸的那一刻記下狀態(唸完才結算，中間隊友的毒、敵人的盾可能已經變了) */
+{const _sc=startChant;startChant=function(o){try{if(drillCourse&&labStep&&!folCtx()&&o?.s&&o.s===(labStep.skill||labStep.action))labChantSnap=labState()}catch(err){}return _sc.apply(this,arguments)}}
+const LX_TL=42
+const lxNear=(t,dx,dy)=>{if(t?.ps){t.ps.x=S0.x+dx;t.ps.y=S0.y+(dy||0)}}
+const lxNew=(w,k)=>(S0.sgZones||[]).find(z=>(!k||z.k===k)&&!w.zones.includes(z))
+const lxSt=(x,k)=>x?.st?.[k]?.t>0
+const lxNewSt=(w,k)=>S0.ens.some(x=>lxSt(x,k)&&!w.foes.find(y=>y.t===x)?.st[k])
+const lxHurt=(h,e,to)=>{if(h.hp>h.mh*to)hurtHero(h,Math.max(1,h.hp-Math.ceil(h.mh*to)),{src:e});else hurtHero(h,Math.max(1,h.mh*.01),{src:e})}
+const lxFrame=(w,v,big)=>{const was=w.fv;w.fv=v;const eh=w.feh;w.feh=S0.ens.map(x=>x.hp);return was!=null&&v>was+big&&eh&&S0.ens.some((x,i)=>x.hp<eh[i])}
+const LX={
+ b45:{prep(h){const t=S0.team[1];t.hp=Math.ceil(t.mh*.4);lxNear(t,70,0)},tick:(w,h)=>h.sgDive>0&&S0.team[1].hp>=w.team[1].hp+S0.team[1].mh*.05},
+ b46:{prep(h,e){e.x=S0.x-34;e.y=S0.y;e.sgBell=0},tick:(w)=>S0.x>w.sx+8&&S0.ens.some(x=>x.sgBell>time)},
+ b47:{prep(h,e,z){e.x=z.cx+130;e.y=S0.y},tick:(w,h,e)=>lxSt(e,'stun')&&dist(e.x,e.y,S0.x,S0.y)<95&&e.hp<w.foes[0].hp},
+ b48:{tick(w,h){if(h.sgCd?.bolt>time&&!w.bt)w.bt=time;return !!w.bt&&time-w.bt>.75&&S0.ens.filter((x,i)=>x.hp<w.foes[i]?.hp).length>=Math.min(3,S0.ens.length)}},
+ b49:{prep(h){h.sgW=0},tick:(w,h)=>h.sgW===1},
+ b50:{prep(h,e,z){h.sgGT=1.2;const f=S0.ens[1];if(f){f.x=z.cx+110;f.y=S0.y}},tick:(w,h)=>lxFrame(w,h.sgGT,3)},
+ b51:{prep(h,e){S0.sgZones=(S0.sgZones||[]).filter(z=>z.k!=='fire');for(const x of S0.ens)delete x.st.burn},tick:(w)=>!!lxNew(w,'fire')&&S0.ens.some(x=>lxSt(x,'burn'))},
+ b52:{prep(h,e){delete e.st.burn;e.sgBlue=0},tick:(w,h,e)=>e.sgBlue>time&&lxSt(e,'burn')},
+ b53:{lowHp:1,prep(h){h.hp=Math.ceil(h.mh*.16)},hit(w,h,e){if(!(h.sgCd?.rebirth>time))lxHurt(h,e,.12)},tick:(w,h,e)=>h.sgCd?.rebirth>time&&S0.ens.some(x=>lxSt(x,'burn'))},
+ b54:{tick:(w)=>lxNewSt(w,'confuse')},
+ b55:{lowHp:1,prep(h){h.hp=Math.ceil(h.mh*.21)},hit(w,h,e){for(const x of S0.ens)delete x.st.ctrlImmune;if(!(h.sgCd?.spore>time))lxHurt(h,e,.18)},tick:(w)=>S0.ens.some(x=>lxSt(x,'sleep'))},
+ b56:{tick:(w,h,e)=>h.sgCd?.box>time&&(lxNewSt(w,'stun')||!!e.kb&&e.hp<w.foes[0].hp||S0.team.some(t=>lxSt(t,'invinc')))},
+ b57:{prep(h,e,z){const t=S0.team[1];t.hp=Math.ceil(t.mh*.4);labPuddle={x:z.cx+70,y:z.cy,r:46}},tick:(w)=>!!labPuddle&&wadeAt(S0.x,S0.y)&&S0.team[1].hp>w.team[1].hp},
+ b58:{prep(h){h.sgRage=9;h.sgRage0=0},hit(w,h,e){if(!(h.sgRage0>time))hurtHero(h,Math.max(1,h.mh*.02),{src:e})},tick:(w,h)=>h.sgRage0>time},
+ b59:{tick(w,h,e){if(h.sgGh>time&&!(S0.roll>0)&&!(S0.iv>0)&&!h.st.invinc&&!w.yy){w.yy=1;const hp=h.hp;hurtHero(h,Math.max(1,h.mh*.05),{src:e});w.yok=h.hp===hp&&window.MZ_SG.youyou.dr(h,h)===0}return !!w.yok}},
+ b60:{tick:(w)=>lxNewSt(w,'confuse')},
+ b61:{tick:(w,h)=>h.sgTail>time&&window.MZ_SG.windmage.dr(h,S0.team[1],10,{},{d:{cls:'r'}})===.6},
+ b62:{tick:(w)=>lxNewSt(w,'stun')},
+ b63:{prep(h){lxNear(S0.team[1],-30,0)},tick:(w,h)=>!!S0.guard&&window.MZ_SG.athena.dr(h,S0.team[1])===.4},
+ b64:{lowHp:1,prep(h){h.hp=Math.ceil(h.mh*.11)},hit(w,h,e){if(!(h.sgCd?.erupt>time))lxHurt(h,e,.08)},tick(w,h,e){if(h.sgCd?.erupt>time&&!w.et){w.et=time;w.eh=S0.ens.map(x=>x.hp)}return !!w.et&&time-w.et>1.3&&S0.ens.some((x,i)=>x.hp<w.eh[i])}},
+ b65:{keepHp:1,prep(h,e){e.hp=Math.ceil(e.mh*.18)},tick:(w)=>w.foes.some(x=>x.hp>0&&x.t.hp<=0)},
+ flower:{prep(h){const t=S0.team[1];t.hp=Math.ceil(t.mh*.4);lxNear(t,-24,0)},tick(w,h,e){const z=lxNew(w);if(z&&!w.fz){w.fz=time;w.fe=e.hp}return !!w.fz&&S0.team[1].hp>w.team[1].hp&&time-w.fz>2.05&&e.hp<w.fe}},
+ banana:{prep(h,e){delete e.st.stun},tick(w,h){const z=lxNew(w,'banana');if(z&&!w.bz){w.bz=z;w.bzE=z.end}return !!w.bz&&w.bz.end<w.bzE-1&&w.bz.end<=time}},   /* 香蕉皮被踩到會提早消失(滑倒) */
+ fireTrail:{prep(h,e){e.x=S0.x+18;e.y=S0.y;delete e.st.burn},tick:(w)=>!!lxNew(w)&&S0.ens.some(x=>lxSt(x,'burn'))},
+ hairClone:{prep(h,e){e.sgBlind=0},tick:(w,h,e)=>h.sgClone>time&&e.sgBlind>time&&e.sgBlindP===.4},
+ fiveKO:{prep(h,e,z){h.sgKo=5;S0.ens.forEach((x,i)=>{x.x=S0.x+(i%2?-1:1)*90;x.y=S0.y})},tick:(w,h)=>h.sgKo===0&&S0.ens.every((x,i)=>x.hp<w.foes[i].hp)},
+ fishing:{prep(h,e,z){e.x=z.cx+140;e.y=S0.y;delete e.st.stun},tick:(w,h,e)=>dist(e.x,e.y,S0.x,S0.y)<75&&lxSt(e,'stun')},
+ eastWind:{prep(h,e){const f=S0.ens[1];e.x=S0.x+40;e.y=S0.y;labApply(e,'burn');if(f){f.x=e.x+38;f.y=e.y;delete f.st.burn}},tick:(w,h)=>h.sgCd?.wind>time&&lxSt(S0.ens[1],'burn')},
+ ramPush:{prep(h,e){e.x=S0.x+70;e.y=S0.y},tick:(w,h,e)=>!!e.kb&&e.hp<w.foes[0].hp},
+ stoneGuard:{tick(w,h,e){if(h.sgRock0&&time-h.sgRock0<3&&S0.guard&&time-(S0.guardT0||0)>.3&&!w.sg){w.sg=1;const hp=h.hp;hurtHero(h,Math.max(1,h.mh*.1),{src:e});w.sok=h.hp===hp&&window.MZ_SG.taurus.dr(h,h)===0}return !!w.sok}},
+ cloneShot:{tick:(w,h)=>lxFrame(w,h.sgGT,.5)},
+ crabPull:{prep(h,e,z){const t=S0.team[1];t.hp=Math.ceil(t.mh*.31);if(t.ps){t.ps.x=z.cx+125;t.ps.y=z.cy+30}},tick(w,h,e){const t=S0.team[1];if(!w.cp&&time-labStart>.8){w.cp=1;hurtHero(t,t.mh*.07,{dot:1,src:e})}return (t.st.shield?.v||0)>w.team[1].shield&&!!t.ps&&dist(t.ps.x,t.ps.y,S0.x,S0.y)<70}},
+ lionRoar:{tick:(w,h)=>h.sgRoar>time&&window.MZ_SG.leo.dmg(h)>1},
+ flowerRing:{prep(h){const t=S0.team[1];labApply(t,'poison');lxNear(t,-30,0)},tick:(w)=>!S0.team[1].st.poison&&S0.team[1].sgImm>time},
+ judgeHP:{prep(h){for(const t of S0.team)t.hp=Math.ceil(t.mh*.4)},tick:(w,h,e)=>h.sgCd?.judge>time&&e.hp<=w.foes[0].hp-e.mh*.15},
+ sting5:{prep(h,e){e.sgSting=0},tick(w,h,e){if((e.sgSting||0)>=4)w.s4=1;return !!w.s4&&!e.sgSting}},
+ starRain:{tick(w,h){if(h.sgCd?.rain>time&&!w.sr){w.sr=time;w.sh=S0.ens.map(x=>x.hp)}return !!w.sr&&time-w.sr>2.1&&S0.ens.some((x,i)=>x.hp<w.sh[i])}},
+ goatJump:{prep(h,e){e.x=S0.x+70;e.y=S0.y;delete e.st.stun},tick:(w)=>lxNewSt(w,'stun')},
+ waterPool:{prep(h,e){const t=S0.team[1];t.hp=Math.ceil(t.mh*.4);lxNear(t,-28,0);delete e.st.wet},tick:(w,h,e)=>lxSt(e,'wet')&&S0.team[1].hp>w.team[1].hp},
+ fishOrbit:{prep(h){const t=S0.team[1];t.sgFish=0;lxNear(t,3*LX_TL,0)},tick:(w,h)=>S0.team.some((t,i)=>i&&t.sgFish>time&&(t.st.shield?.v||0)>w.team[i].shield)},
+ dogBite:{prep(h,e){delete e.st.root},tick:(w,h,e)=>lxSt(e,'root')},
+ charity:{prep(h){h.hp=h.mh;h.sgRen=0;const t=S0.team[1];t.hp=Math.ceil(t.mh*.25)},tick:(w,h)=>h.sgRen===1&&S0.team[1].hp>w.team[1].hp},
+ bridgeRoar:{prep(h,e){delete e.st.stun},tick:(w,h,e)=>h.sgCd?.roar>time&&lxSt(e,'stun')},
+ dSave:{prep(h,e){const t=S0.team[1];if(t.ps){e.x=t.ps.x+30;e.y=t.ps.y}},tick:(w)=>(S0.team[1].st.shield?.v||0)>w.team[1].shield},
+ dBand:{prep(h,e){delete e.st.stun;delete e.st.ctrlImmune},tick:(w,h,e)=>h.sgCd?.jgz>time&&lxSt(e,'stun')},
+ dBelly:{prep(h,e){e.x=S0.x+40;e.y=S0.y},tick:(w,h,e)=>h.sgCd?.belly>time&&h.hp>w.team[0].hp&&e.hp<w.foes[0].hp},
+ dCarry:{prep(h){h.sgCarry=0},tick:(w,h)=>h.sgCarry===1&&S0.team[1].alive},
+ dSunset:{prep(h,e){h.sgDusk=0;e.sgBlind=0},tick:(w,h,e)=>h.sgDusk>time&&e.sgBlind>time&&e.sgBlindP>=.2},
+ dBird:{prep(h){h.sgBird=time+1.5;h.sgFire=0},tick:(w,h)=>h.sgFire>time},
+ dFence:{prep(h,e){h.sgG0=false;S0.sgZones=(S0.sgZones||[]).filter(z=>z.k!=='bamboo');e.x=S0.x+44;e.y=S0.y;delete e.st.slow},tick:(w,h,e)=>!!lxNew(w,'bamboo')&&lxSt(e,'slow')},
+ dBall:{prep(h){S0.team.slice(1).forEach(t=>t.en=1)},tick(w,h){if(h.sgCd?.ball>time&&!w.bl){w.bl=time;w.en=S0.team.map(t=>t.en)}return !!w.bl&&time-w.bl>1.05&&S0.team.slice(1).filter(t=>t.alive).every(t=>t.en>=w.en[S0.team.indexOf(t)]+1-1e-6)}},
+ dLily:{prep(h){h.sgLily=time+1.5;S0.team.forEach(t=>t.sgLilyT=0)},tick:(w,h)=>S0.team.some(t=>t!==h&&t.sgLilyT>time)},
+ dFish:{prep(h){S0.ens.forEach((x,i)=>{x.x=S0.x+42*(i+1);x.y=S0.y})},tick:(w,h)=>h.sgCd?.fish>time&&S0.ens.every((x,i)=>x.hp<w.foes[i].hp)},
+ dPyramid:{prep(h){h.sgPyr=time+2;S0.sgZones=(S0.sgZones||[]).filter(z=>z.k!=='pyr');for(const x of S0.ens)delete x.st.slow},tick:(w)=>(S0.sgZones||[]).some(z=>z.k==='pyr')&&S0.ens.some(x=>lxSt(x,'slow'))},
+ dCobra:{tick:(w)=>S0.ens.filter(x=>lxSt(x,'poison')&&lxSt(x,'charm')).length>=Math.min(2,S0.ens.length)},
+ dRam:{prep(h,e,z){S0.x=z.cx-z.rx*.55;e.x=S0.x+84;e.y=S0.y},tick:(w,h,e)=>S0.x>w.sx+40&&e.hp<w.foes[0].hp},
+ dSweep:{tick:(w,h)=>h.hp>w.team[0].hp&&S0.ens.every((x,i)=>x.hp<w.foes[i].hp)},
+ dFog:{prep(h,e){S0.sgZones=(S0.sgZones||[]).filter(z=>z.k!=='fog');e.sgBlind=0},tick:(w,h,e)=>!!lxNew(w,'fog')&&e.sgBlind>time&&e.sgBlindP===.5},
+ dProphecy:{keepHp:1,prep(h,e){S0.ens.forEach((x,i)=>x.sgProph=i?0:1);e.hp=Math.min(e.hp,Math.max(1,Math.round(naAtk(h)*.6)));S0.team.slice(1).forEach(t=>t.en=1)},tick:(w)=>w.foes[0].hp>0&&w.foes[0].t.hp<=0&&S0.team[1].en>=w.team[1].en+2-1e-6},
+ dOrbit:{prep(h){h.sgPl=5;h.sgPlT=time+99},charge(h){h.sgPl=5;h.sgPlT=time+99},tick(w,h){return h.sgPl===0&&h.sgPlT>w.start+5.5&&S0.ens.some((x,i)=>x.hp<w.foes[i].hp)}},   /* 蓄力放開前補滿 5 顆；齊射後行星歸零＝成功 */
+ dRift:{prep(h,e){e.sgVoid=0;e.sgHole=0;delete e.st.stun},tick:(w,h,e)=>e.sgHole>time&&lxSt(e,'stun')},
+ dPass:{prep(h){h.sgPassN=0;S0.team.forEach(t=>t.sgPass=0)},tick:(w,h)=>h.sgPassN===1&&S0.team.some(t=>t!==h&&t.sgPass>time)},
+ dDoll:{prep(h){h.sgHex=0;S0.ens.forEach(x=>x.sgBound=0)},tick:(w)=>S0.ens.some(x=>x.sgBound>time)},
+ dShadow:{prep(h){h.sgShadow=null},tick(w,h){const s=h.sgShadow;if(s&&s.t>time){w.sh=s;w.st=0}if(w.sh&&!h.sgShadow&&!w.st)w.st=time;return !!w.st&&time-w.st>=.08&&dist(S0.x,S0.y,w.sh.x,w.sh.y)<=3}},
+ dLantern:{prep(h){h.sgLT=0;lxNear(S0.team[1],-30,0)},tick:(w)=>S0.team[1].hp>w.team[1].hp},
+ /* 技能步驟的特殊驗收(在技能結算時檢查) */
+ dEight:{cast:(w,h,a,e,foes,hits)=>hits.length>=8},
+ dOrbUp:{prep(h){h.orbs7=0},cast:(w,h,a,e,foes,hits)=>(h.t.orbs7||0)>h.o7||h.o7>=5&&hits.length>0},   /* 行星每 6 秒也會自己多一顆，所以看「放招後有沒有變多」 */
+ dOrbSpend:{prep(h){h.orbs7=3},cast:(w,h)=>h.o7===3&&h.t.orbs7===1},
+ dGather:{cast:(w,h,a,e,foes)=>foes.some(x=>Math.hypot(x.t.x-x.x,x.t.y-x.y)>3)},
+ dOrbsClear:{prep(h){h.orbs7=3},cast:(w,h,a,e,foes,hits)=>h.o7===3&&!h.t.orbs7&&hits.length>0},
+ dBlink:{prep(h,e){e.x=S0.x+100;e.y=S0.y},cast:(w,h,a,e,foes)=>dist(S0.x,S0.y,e.x,e.y)<=80&&dist(S0.x,S0.y,e.x,e.y)<dist(w.sx,w.sy,foes[0].x,foes[0].y)},
+ dMark:{prep(h,e){e.void7=0},cast:(w,h,a,e)=>e.void7===1},
+ dPay:{prep(h){h.hp=h.mh},cast:(w,h)=>h.t.hp<h.hp&&h.t.hp>=Math.max(1,h.hp-Math.floor(h.hp*.1))-1},
+ dMarkedHit:{prep(h,e){e.void7=1},cast:(w,h,a,e,foes,hits)=>foes[0].v7===1&&!e.void7&&hits.length>0},
+ dInterception:{cast:(w,h)=>h.t.def7>time},
+ dRelay:{prep(h){h.pass7=0},cast:(w,h)=>h.t.pass7===1},
+ dShot:{prep(h){h.pass7=1},cast:(w,h,a,e,foes,hits)=>!h.t.pass7&&hits.length>0},
+ dBackCrit:{cast:(w,h,a,e,foes,hits)=>hits.length>0},
+ dGrudge:{prep(h,e){h.orbs7=3;e.hp=Math.ceil(e.mh*.45)},cast:(w,h,a,e,foes,hits)=>h.o7===3&&!h.t.orbs7&&hits.length>0},
+ dChain:{prep(h,e){e.lock7=0},cast:(w,h,a,e)=>e.lock7===1},
+ dFire:{prep(){S0.ens.forEach(x=>x.fire7=0)},cast:(w,h,a,e,foes)=>foes.some(x=>x.t.fire7===1)},
+ dDetonate:{prep(h,e){e.lock7=e.fire7=1},cast:(w,h,a,e,foes)=>foes[0].l7&&foes[0].f7&&!e.lock7&&!e.fire7},
+ dDrain:{cast:(w,h,a)=>a.some(x=>x.alive&&x.t.hp>x.hp)},
+ dTeamHeal:{cast:(w,h,a)=>a.filter(x=>x.alive&&x.hp<x.mh).every(x=>x.t.hp>x.hp)}
+}
+function labSetup(s,set,h,e,z){
+ for(const k of set)if(LX[k]?.prep)try{LX[k].prep(h,e,z)}catch(err){console.warn('[試玩訓練布置 '+k+']',err)}
+}
+/* 美人魚練習用淺水：只在這一步存在，讓原本的水深判定認得 */
+{const _w=wadeAt;wadeAt=function(x,y){if(drillCourse&&labPuddle&&dist(x,y,labPuddle.x,labPuddle.y)<=labPuddle.r)return true;return _w.apply(this,arguments)}}
+/* 鄭成功：燃燒碰到濕身會「蒸發」(真實元素反應)，訓練驗收記下這次技能有沒有發生蒸發 */
+{const _a=addSt;addSt=function(ent,ty){const wet=ty==='burn'&&ent?.st?.wet;const r=_a.apply(this,arguments);try{if(wet&&drillCourse&&labPending&&!ent.st.wet&&S0.ens.includes(ent))labPending.steam=1}catch(_){}return r}}
 
 function altarEvent(type){
  if(drillCourse)return
@@ -14715,7 +14933,7 @@ function altarTick(){
  S0.t0=time;S0.tl=MZ_TL;S0.team[0].iv=2;if(lesson?.skill){S0.team[0].en=10;S0.team[0].cd[lesson.skill]=0}   /* ★ T1218de 技能步驟不計冷卻：沒過關(機率沒中、連擊沒打滿)可以馬上再放，不會卡 120 秒 */
  if(drillCourse)labTick()
  if(S0.bt)S0.bt.esc=0
- for(const e of S0.ens)if(e.hp<e.mh*.4&&!(drillCourse&&labPending?.step.check.includes("doom")))e.hp=e.mh
+ for(const e of S0.ens)if(e.hp<e.mh*.4&&!(drillCourse&&(labPending?.step.check.includes("doom")||LX[labStep?.check?.[0]]?.keepHp)))e.hp=e.mh
 }
 async function altarInit(){
  window._mzKbOff=1;const course=MZPracticeCourses[drillKey],cp=course.practice||course;teamK=[drillKey,...(cp.allies||[])]
