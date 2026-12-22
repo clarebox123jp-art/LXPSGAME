@@ -20,6 +20,9 @@ const MZ_LOAD_CAT=new URL('../%E8%B2%93%E5%92%AA%E8%AE%80%E5%8F%96%E4%B8%AD.gif'
 window.mzPrepare=async function(host){
  host.innerHTML='<section style="width:min(84vw,520px);color:#fff4cb;text-align:center;line-height:1.6"><img src="'+MZ_LOAD_CAT+'" alt="" width="120" height="120" style="display:block;margin:0 auto 6px;width:120px;height:120px" onerror="this.remove()"><strong style="display:block;font-size:1.35em">小英雄大對抗ARPG版<br>幻境迷宮・動作冒險</strong><p role="status">正在檢查遊戲資源…</p><progress hidden style="width:100%;accent-color:#efbb51"></progress><p><button hidden style="padding:12px 24px;border-radius:24px;border:0;background:#ffd575;color:#38250e;font:inherit;font-weight:bold"></button></p></section>'
  const label=host.querySelector('p'),bar=host.querySelector('progress'),btn=host.querySelector('button')
+ /* ★ T1218dr 老師 12-22：下載畫面小貓換代表英雄走路小人(各種動作，同幻境首頁)；小人圖載不到就照舊小貓 */
+ try{const cat=host.querySelector('img'),go=()=>{try{window.LXPSWaitHero&&cat&&cat.parentNode&&window.LXPSWaitHero.replaceImg(cat,{size:150})}catch(_){}}
+  if(window.LXPSWaitHero)go();else{const s=document.createElement('script');s.src=new URL('lxps_wait_hero.js?v=T1218dr',MZ_LOAD_CAT).href;s.onload=go;document.head.appendChild(s)}}catch(_){}
  // ★ T1218ak 12-19 老師手機卡在「需要下載 0.0 MB／補齊遊戲資源」：下載畫面不能變死路 ⇒ 第二顆「先進入遊戲」(缺的檔案改線上讀)，失敗時列出檔名
  const alt=btn.cloneNode(false);alt.hidden=true;alt.style.cssText=(btn.getAttribute('style')||'')+';margin-left:10px;opacity:.85';btn.after(alt);const failNames=[]
  function ask(msg,action,skip){

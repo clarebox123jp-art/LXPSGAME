@@ -565,6 +565,22 @@ function _isPlayerHero(target){
 //     window._lxpsPreloadResources(urls, opts) — 批次預載圖片,回傳 Promise(永不 reject,逾時/失敗都 resolve)
 //   防卡死設計(三重):① 頁面一律先顯示在遮罩下方(非阻塞)② 遮罩可「點一下關閉」③ 12 秒自動關閉安全網。
 // ══════════════════════════════════════════════════════
+/* ★ v5.865.0 共用等待小人載入器：第一次用到才載 lxps_wait_hero.js；img 還沒進畫面也可以先排隊 */
+window._lxpsWaitHeroInto = window._lxpsWaitHeroInto || function(img, size){
+  try{
+    if(!img) return;
+    var go = function(){ setTimeout(function(){ try{ if(img.parentNode && window.LXPSWaitHero) window.LXPSWaitHero.replaceImg(img, { size:size || 160 }); }catch(_){} }, 0); };
+    if(window.LXPSWaitHero){ go(); return; }
+    var q = window._lxpsWaitHeroQ = window._lxpsWaitHeroQ || [];
+    q.push(go);
+    if(q.length > 1) return;
+    var s = document.createElement('script');
+    var v = (window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['lxps_wait_hero.js']) || '';
+    s.src = './lxps_wait_hero.js' + (v ? '?v=' + v : '');
+    s.onload = function(){ var a = window._lxpsWaitHeroQ || []; window._lxpsWaitHeroQ = []; a.forEach(function(f){ try{ f(); }catch(_){} }); };
+    (document.head || document.documentElement).appendChild(s);
+  }catch(_){}
+};
 (function(){
   var _CAT_GIF = window._lxpsUiFx ? window._lxpsUiFx('貓咪讀取中') : ('./' + encodeURIComponent('貓咪讀取中.gif')); /* ★ v5.562.0 新版 webp(fx/ui,失敗自動退回 gif) */
   var _loadedUrlSet = {};                 // 本 session 已載過的 URL(避免重複顯示遮罩)
@@ -583,6 +599,8 @@ function _isPlayerHero(target){
     img.style.cssText = 'width:160px;height:160px;object-fit:contain;';
     img.onerror = function(){ try{ this.style.display = 'none'; }catch(_){} };  // 貓咪 gif 載失敗不破圖
     img.src = _CAT_GIF;
+    /* ★ v5.865.0 老師 12-22：小貓換成代表英雄走路小人(各種動作，同幻境迷宮首頁)；小人載不到就照舊小貓 */
+    try{ window._lxpsWaitHeroInto && window._lxpsWaitHeroInto(img, 170); }catch(_){}
     var label = document.createElement('div');
     label.id = 'lxps-loading-label';
     label.style.cssText = 'margin-top:18px;font-size:26px;font-weight:800;color:#ffe8a0;font-family:-apple-system,BlinkMacSystemFont,"Microsoft JhengHei",sans-serif;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,0.85);';

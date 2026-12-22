@@ -43751,7 +43751,9 @@ function _gmxRowHtml(r, asc){
   h += '</div>';
   if(r.pending){
     h += '<div class="gmx-act">';
-    if(window._LXPS_ASC_BLOCK){
+    if(window._gmcrDoneIds && window._gmcrDoneIds[r.id]){   /* ★ v5.865.0 老師 12-22「GM獎勵信箱已領取的就改成灰色且不能再按」：這次已領過(雲端清單還沒更新)⇒ 灰色不能按 */
+      h += '<button class="gmcr-claim-btn gmcr-done" data-rid="' + E(r.id) + '" disabled style="background:#3b3d46;border:2px solid #5b5e6b;color:#9a9eac;cursor:not-allowed;filter:grayscale(1);">✅ 已領取</button>';
+    } else if(window._LXPS_ASC_BLOCK){
       h += '<button class="gmcr-claim-btn" data-rid="' + E(r.id) + '" disabled style="background:#3a3030;border:2px solid #6a5a4a;color:#9a8f85;cursor:not-allowed;">🔒 先填最上面的確認單</button>';
     } else {
       h += '<button class="gmcr-claim-btn" data-rid="' + E(r.id) + '" style="background:linear-gradient(135deg,#2a8a3a,#1d7a2a);border:2px solid #66dd88;color:#fff;">✅ 領取這份獎勵</button>';
@@ -43919,8 +43921,15 @@ async function _gmcrRefreshInbox(btn){
 }
 try{ window._gmcrRefreshInbox = _gmcrRefreshInbox; }catch(_e){}
 
+/* ★ v5.865.0 老師 12-22「GM獎勵信箱已領取的就改成灰色且不能再按」 */
+function _gmcrMarkDone(rid, btn, txt){
+  try{ (window._gmcrDoneIds = window._gmcrDoneIds || {})[rid] = 1; }catch(_){}
+  if(!btn) return;
+  btn.disabled = true; btn.classList.add('gmcr-done'); btn.textContent = txt || '✅ 已領取';
+  btn.style.cssText += ';background:#3b3d46;border:2px solid #5b5e6b;color:#9a9eac;cursor:not-allowed;filter:grayscale(1);opacity:1;pointer-events:none;';
+}
 async function _claimGmClassRewardFromInbox(rid, btn){
-  if(!rid || btn?.disabled) return;
+  if(!rid || btn?.disabled || (window._gmcrDoneIds && window._gmcrDoneIds[rid])) return;
   /* ★ v5.204.0 第二道守門：鈕本身已經 disabled，這裡再擋一次（DOM 被改、或重繪前殘留的舊鈕） */
   if(window._LXPS_ASC_BLOCK){
     try{ _showInGameToast('請先完成最上面那張「🎫 召喚卷確認」再領取獎勵', '#ffcc66', 3200); }
@@ -43938,7 +43947,7 @@ async function _claimGmClassRewardFromInbox(rid, btn){
       window._gUserId!==r.claimUid || window._memoryOwnerUid!==r.claimUid ||
       window._dataReadyForUid!==r.claimUid || !window._lxpsNvSafe(r.claimUid))){
     if(resEl)resEl.textContent='獎勵已存入原帳號，請用原帳號重新登入查看。';
-    if(btn)btn.textContent='已領取';
+    _gmcrMarkDone(rid, btn, '✅ 已領取');
     return;
   }
   if(r && r.ok){
@@ -43949,7 +43958,7 @@ async function _claimGmClassRewardFromInbox(rid, btn){
         + (items.length ? ('<div style="color:#ffe066;font-weight:800;font-size:36px;margin-top:8px;line-height:1.7;">' + items.map(_redeemEsc).join('<br>') + '</div>') : '')
         + '<div style="color:#bbcce0;font-size:28px;margin-top:10px;">正在重新整理讓獎勵生效…</div>';
     }
-    if(btn){ btn.textContent = '✅ 已領取'; }
+    _gmcrMarkDone(rid, btn, '✅ 已領取');
     // ★ v3.16.97 — 甲:reload 前「即時把獎勵套進記憶體背包」→ 票券成為當前真相,
     //   1.8s 內任何 autosave 都帶著它寫進槽(免疫 _lxpsMergeSlots 消耗型「最新槽」把雲端授予丟掉);
     //   backpackAdd 與 _fbCompensatePlayer 同目標(記憶體 0→qty·對齊雲端),reload 後再以雲端權威覆蓋,不重複加。
@@ -43966,6 +43975,7 @@ async function _claimGmClassRewardFromInbox(rid, btn){
   }
   try{ if(typeof playSfx==='function') playSfx('sfx-cancel',0.5); }catch(_e){}
   if(r && r.already){
+    _gmcrMarkDone(rid, btn, '✅ 已領取');
     if(resEl) resEl.innerHTML = '<span style="color:#ffcc44;font-size:34px;font-weight:800;">這筆獎勵已經領過了</span>';
     setTimeout(function(){ try{ _renderGmClassRewardInbox(); }catch(_e){} }, 900);
     return;
