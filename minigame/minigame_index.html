@@ -4001,6 +4001,10 @@ body:has(#bt-cine.hasbv) .lxps-scrhint{visibility:hidden;}   /* ★ v1.596.0 影
 </style>
 </head>
 <body>
+<!-- ★ v1.690.0(2026-12-22 老師：啟動時不要出現空白畫面讓人以為當機)：主程式還在下載時先顯示載入卡，整頁載入完淡出；最多 25 秒自動移除 -->
+<div id="mg-boot" style="position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:#08090d;transition:opacity .35s"><div style="text-align:center;color:#fff;font:700 22px system-ui,'Microsoft JhengHei',sans-serif;padding:26px 40px;border:2px solid #8a6fc0;border-radius:16px;background:#2a2140">🎮 小英雄大對抗・小遊戲<div style="font-size:15px;font-weight:400;color:#cfc3ea;margin:10px 0 14px">載入中，請稍候…（第一次會久一點）</div><div style="height:10px;width:240px;border-radius:6px;background:#463a66;overflow:hidden;margin:auto"><div id="mg-boot-bar" style="height:100%;width:30%;border-radius:6px;background:#f0a040;animation:mgbootmv 1.2s ease-in-out infinite alternate"></div></div></div></div>
+<style>@keyframes mgbootmv{from{margin-left:0}to{margin-left:70%}}</style>
+<script>(function(){function off(){var e=document.getElementById('mg-boot');if(!e)return;e.style.opacity='0';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')setTimeout(off,800);else document.addEventListener('DOMContentLoaded',function(){setTimeout(off,1200)});window.addEventListener('load',off);setTimeout(off,25000)})();</script>
 
 <!-- ══ ★ v1.169.0(2026-09-15・老師「本遊戲目前只支援橫式遊玩(同大對抗冒險模式),轉直的會有提醒玩家轉橫」)══
      與主程式 index.html 的 #rotate-device-overlay 同一套做法與同一種文案。
