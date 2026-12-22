@@ -21,8 +21,8 @@ if(drillKey){
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218dw"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218dw"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1218dw"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dw';
+<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218dw"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dw"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dx';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1234,8 +1234,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218dw"></script>
-<script src="../muzha-test/pack-start.js?v=T1218dw"></script>
+<script src="../muzha-test/pack-list.js?v=T1218dx"></script>
+<script src="../muzha-test/pack-start.js?v=T1218dx"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -8371,9 +8371,9 @@ let seedInv=seedsGet();
 let planted=null; // 這一局種下的種子，知識戰選擇跟著 planted 存入續玩資料，不受之後偏好更動影響
 const DIFFICULTY=['','簡單','普通','困難']
 function planDifficulty(ring,knowledge,prev){
- return {ring,knowledge,sub:subject,exam:subject===REVIEW?reviewBook:undefined,puz:prev?.puz||PK[0],rew:prev?.rew||RK[0]}
+ return {ring,knowledge,sub:subject,exam:subject===REVIEW?reviewBook:undefined,puz:prev?.puz||PK[0],rew:prev?.rew||RK[0],star:prev?prev.star!==false:window.MZPrefs?.get('kStar')!==false,orb:prev?prev.orb!==false:window.MZPrefs?.get('kOrb')!==false}   /* ★ T1218dx 知識之星／機會之光開關 */
 }
-function seedTxt(s){return `${s.sub}題庫${s.sub===REVIEW?'・'+(s.exam||examBook()):''}・${PUZ[s.puz]}・${DIFFICULTY[s.ring]}・知識戰${s.knowledge===false?'關':'開'}${s.tree&&TREES[s.tree]?'・'+TREES[s.tree].e+TREES[s.tree].n:''}`}
+function seedTxt(s){return `${s.sub}題庫${s.sub===REVIEW?'・'+(s.exam||examBook()):''}・${PUZ[s.puz]}・${DIFFICULTY[s.ring]}・知識戰${s.knowledge===false?'關':'開'}${s.star===false?'・知識之星關':''}${s.orb===false?'・機會之光關':''}${s.tree&&TREES[s.tree]?'・'+TREES[s.tree].e+TREES[s.tree].n:''}`}
 function seedCode(s,map){return 'MZ'+map+'-'+Object.keys(QDB).indexOf(s.sub)+PK.indexOf(s.puz)+RK.indexOf(s.rew)+s.ring+Math.max(0,TREE_K.indexOf(s.tree||TREE))+(s.sub===REVIEW?'-E'+Math.max(0,reviewBooks.indexOf(s.exam||examBook())):'')}
 function parseCode(c){const m=/^MZ(\d{6,9})-(\d)(\d)(\d)(\d)(\d{1,2})?(?:-E(\d{1,2}))?$/.exec(String(c).trim().toUpperCase());if(!m)return null;const subs=Object.keys(QDB);const s={map:+m[1],sub:subs[+m[2]],puz:PK[+m[3]],rew:RK[+m[4]],ring:+m[5],tree:TREE_K[+(m[6]||0)]};if(m[7]!==undefined){if(s.sub!==REVIEW||!reviewBooks[+m[7]])return null;s.exam=reviewBooks[+m[7]]}if(!treeOK(s.tree)||!s.map)return null;if(!s.sub||!s.puz||!s.rew||s.ring<1||s.ring>3)return null;return s}
 function ringHp(){return planted?1+.25*(planted.ring-1):1}
@@ -9933,7 +9933,7 @@ function tutorialCatStar(B,dt){
  }
  if(B.star)starTick(B,dt)
 }
-function starTick(B,dt){if(drillKey)return;   /* ★ T1218df 所有試玩訓練都不出知識之星(原本四英雄閒置 96 秒會跳題目卡住) */
+function starTick(B,dt){if(drillKey)return;if(planted?.star===false&&!S0.tut){B.star=null;return}   /* ★ T1218dx 知識之星關 */   /* ★ T1218df 所有試玩訓練都不出知識之星(原本四英雄閒置 96 秒會跳題目卡住) */
  if(B.starT===undefined&&!S0.tut)B.starT=starRnd(STAR_FIRST)
  const s=B.star;
  if(!s){if(S0.tut)return;B.starT-=dt;if(B.starT<=0){B.starT=starRnd(STAR_NEXT);starDrop(B)}return}
@@ -13069,7 +13069,7 @@ try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(
  <div id="seedl">${[1,2,3].map(s=>`<button data-n="${s}" aria-pressed="${planted.ring===s}"${dis}>${['','★','★★','★★★'][s]} ${DIFFICULTY[s]}<small>${['','−3 級','±0 級','+3 級'][s]}・BOSS 隊伍平均 ${['','+2','+5','+8'][s]} 級　獎勵 ×${1+.5*(s-1)}</small></button>`).join('')}</div>
  </section>
  <section ${page===2?'':'hidden'}>
- <div class="switches">${toggle('kbSwitch',knowledge,'📚','知識戰',knowledge?'答對問題，贏得寶箱':'會減少大量學習機會和獎勵')}${knowledge?`<div id="kbNl" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0"><b>每場出題</b>${[1,2,3].map(q=>`<button data-q="${q}" aria-pressed="${kbNum()===q}"${dis}>${q} 題<small>　幸運最多 ${q*10} 層</small></button>`).join('')}</div>`:''}${toggle('tA',assist,'🛡️','輔助模式','敵人減速、減傷 40%、瞄準更遠')}</div>
+ <div class="switches">${toggle('kbSwitch',knowledge,'📚','知識戰',knowledge?'答對問題，贏得寶箱':'會減少大量學習機會和獎勵')}${knowledge?`<div id="kbNl" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0"><b>每場出題</b>${[1,2,3].map(q=>`<button data-q="${q}" aria-pressed="${kbNum()===q}"${dis}>${q} 題<small>　幸運最多 ${q*10} 層</small></button>`).join('')}</div>`:''}${toggle('kStarSw',planted.star!==false,'⭐','知識之星',planted.star!==false?'戰鬥中掉星星，連續答對 3 題發動強力效果':'不會出現知識之星')}${toggle('kOrbSw',planted.orb!==false,'✨','機會之光',planted.orb!==false?'BOSS 戰的白光，答對 1 題發動光之一擊':'不會出現機會之光')}${toggle('tA',assist,'🛡️','輔助模式','敵人減速、減傷 40%、瞄準更遠')}</div>${(!knowledge||planted.star===false||planted.orb===false)?'<p class="kOffWarn" style="margin:4px 0 0;padding:6px 10px;border-radius:10px;background:#fff1e6;border:2px solid #f0a060;color:#8a3a00;font-weight:700;font-size:clamp(14px,1.6vw,17px);line-height:1.45">⚠️ '+(!knowledge&&planted.star===false&&planted.orb===false?'知識戰、知識之星、機會之光都關掉了：所有戰鬥只剩純動作反應，沒有任何知識考題帶來的強大獎勵效果。':'關掉的項目會讓戰鬥少了知識考題帶來的強大獎勵效果；全部關掉，所有戰鬥就只剩純動作反應。')+'</p>':''}
  <div class="groveHelp"><button class="groveQ" data-q="seed">知識戰說明</button><button class="groveQ" data-q="assist">輔助說明</button></div>
  ${planted.map?'':`<h3>解謎類型</h3><div id="pPuz">${PK.map(x=>`<button aria-pressed="${x===planted.puz}" data-v="${x}"${dis}>${PUZ[x]}</button>`).join('')}</div>
  <h3>寶箱獎勵</h3><p class="groveRw">每個寶箱都會各自抽主遊戲資源（每一種分開算，互不影響）：<br>📘 知識幣、📚 英雄豪華典藏經驗之書　<b>一定拿到</b><br>📗 技能升級書、🛠️ 研磨劑／洗鍊劑　各 <b>50%</b>　💊 極限膠囊　<b>10%</b><br>金寶箱抽到的再 <b>+1</b>、彩虹寶箱再 <b>+1～2</b>（每一場每一種最多額外 +3）<br><b style="color:#b3261e">🧪 試玩版不會發放到主遊戲帳號。</b></p>`}
@@ -13115,6 +13115,8 @@ try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(
   window.MZPrefs?.set('knowledge',!knowledge)
   title();$('kbSwitch')?.focus({preventScroll:true})
  }
+ /* ★ T1218dx 老師 12-22「知識戰關閉那裡再新增 知識之星關閉、機會之光關閉(白光有一次答題那個)，也提示關閉會讓所有戰鬥都只剩下純動作反應沒有任何知識考題的強大獎勵效果」 */
+ ;[['kStarSw','star','kStar','知識之星'],['kOrbSw','orb','kOrb','機會之光']].forEach(([id,f,pk,nm])=>{const b=$(id);if(b)b.onclick=()=>{if(lockd)return;const on=planted[f]===false;planted[f]=on;window.MZPrefs?.set(pk,on);if(!on)toast('已關閉'+nm+'：戰鬥會少了知識考題的強大獎勵效果',2600);title();$(id)?.focus({preventScroll:true})}})
  $('seedl').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   const n=+b.dataset.n
   if(lockd||![1,2,3].includes(n))return
@@ -13132,7 +13134,7 @@ try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(
   const choice=grown?treeRes:planted?.map?planted.tree:treeSel
   if(choice!=='rand'&&!realmOpen(choice))return realmLocked(choice)
   if(GMP){const M=GMP,ok=M.trees(planted.ring||2).map(t=>t[0]),tree=choice==='rand'?ok[Math.floor(Math.random()*ok.length)]:choice;if(!tree)return toast('全隊還沒有共同解鎖的幻境',2400);
-   const sub=planted.sub||subject,route={seed:planted.map||Math.floor(Math.random()*9e7)+1e7,tree,knowledge:planted.knowledge!==false,ring:planted.ring||1,sub,exam:sub===REVIEW?(planted.exam||reviewBook):undefined,puz:planted.puz,rew:planted.rew,kbN:planted.kbN};
+   const sub=planted.sub||subject,route={seed:planted.map||Math.floor(Math.random()*9e7)+1e7,tree,knowledge:planted.knowledge!==false,star:planted.star!==false,orb:planted.orb!==false,ring:planted.ring||1,sub,exam:sub===REVIEW?(planted.exam||reviewBook):undefined,puz:planted.puz,rew:planted.rew,kbN:planted.kbN};
    groveMpEnd();M.onStart(route);return}
   if(!partyReady())return formation(()=>{
    departure={members:teamK.slice(),leader}
@@ -13813,7 +13815,7 @@ function orbNetSet(ob,pk,ls){const tt=S0.orbS||(S0.orbS={orbs:[],ot:ORB_FIRST});
  if(ls){if(tt.lastN===undefined)tt.lastN=ls.n;else if(ls.n!==tt.lastN){tt.lastN=ls.n;tt.last=ls;orbToast(ls)}else tt.last=ls}orbWatchUpd()}
 function orbSt(){return S0.tut||(S0.orbS||(S0.orbS={orbs:[],ot:ORB_FIRST}))}
 /* 一般迷宮：BOSS 戰進行中才跑；不在 BOSS 戰(還沒開打、打完、滅團退回)就把場上的光球收掉、重新倒數 */
-function orbRun(dt){if(S0.tut||S0.mp===2)return;const on=S0.boss&&S0.boss.hp>0&&!S0.bossDone&&S0.bt&&S0.bt.boss&&!S0.dead;if(!on){if(S0.orbS&&(S0.orbS.orbs.length||S0.orbS.ot!==ORB_FIRST)){S0.orbS.orbs.length=0;S0.orbS.ot=ORB_FIRST;S0.orbS.orbQ=0}return}orbTick(dt)}
+function orbRun(dt){if(S0.tut||S0.mp===2)return;if(planted?.orb===false){if(S0.orbS)S0.orbS.orbs.length=0;return}   /* ★ T1218dx 機會之光關 */const on=S0.boss&&S0.boss.hp>0&&!S0.bossDone&&S0.bt&&S0.bt.boss&&!S0.dead;if(!on){if(S0.orbS&&(S0.orbS.orbs.length||S0.orbS.ot!==ORB_FIRST)){S0.orbS.orbs.length=0;S0.orbS.ot=ORB_FIRST;S0.orbS.orbQ=0}return}orbTick(dt)}
 const ORB_IM=new Image();ORB_IM.src='../fx/ui/%E5%85%89%E6%9A%88%E4%BA%AE%E6%98%9F.webp';
 function orbTick(dt){const tt=orbSt(),b=L.boss,e=S0.boss,tu=!!S0.tut,B=S0.bt;if(tt.orbs.length<ORB_MAX&&!tt.orbQ)tt.ot-=dt;
  if(tt.ot<=0&&tt.orbs.length<ORB_MAX){tt.ot=tu?ORB_GAP_TUT:ORB_GAP;const big=!tu&&B&&B.r>0,cx=big?B.x:(b.rx*CW+6)*T+T/2,cy=big?B.y:(b.ry*CH+5)*T+T/2,sw=big?Math.min(B.r*1.5,10*T):8*T,sh=big?Math.min(B.r*1.2,8*T):6*T;let x=cx,y=cy,got=0;for(let k=0;k<40;k++){const xx=cx+(Math.random()-.5)*sw,yy=cy+(Math.random()-.5)*sh,ti=L.t[Math.floor(yy/T)*WW+Math.floor(xx/T)];if((ti===G||ti===P_)&&dist(xx,yy,e.x,e.y)>90&&orbClear(xx,yy)&&(!MZTEST||(!blockedP(xx,yy,0)&&mzWalkTo(S0.x,S0.y,xx,yy)))){x=xx;y=yy;got=1;break}}if(MZTEST&&!got&&(blockedP(x,y,0)||!mzWalkTo(S0.x,S0.y,x,y)||dist(x,y,e.x,e.y)<=90)){x=S0.x+(S0.face>0?70:-70);y=S0.y;if(blockedP(x,y,0)){x=S0.x;y=S0.y+50}}
@@ -18355,7 +18357,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClo
  card:k=>{const s=hStats(k),d=HD[k]||{},p=s.p||{};return {g:gemNetOf(k)||undefined,k,lv:s.L,xp:mzHXp(k),hp:s.hp,atk:s.atk,sp:s.sp,spd:s.spd,p:[p.vit|0,p.str|0,p.wis|0,p.agi|0],s1:d.s1&&d.s1.n,s2:d.s2&&d.s2.n,bu:d.bu&&d.bu.n}},
  hAt:(x,y)=>hAt(x,y),toast:(s,ms)=>toast(s,ms,1),hideTitle:()=>{try{closeModal()}catch(e){}try{$('modal').style.display='none'}catch(e){}},gotLate:k=>mpGot(k),bagMax:()=>BAG_MAX,get S(){return S0},get detail(){return mzDetails},get paused(){return paused},get time(){return time},
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
- start(o,done){if(!realmOpen(o.route?.tree||'bamboo'))return realmLocked(o.route.tree);teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];const route=o.route||{};if(Object.hasOwn(QDB,route.sub))subject=route.sub;planted={idx:-2,map:o.seed,knowledge:route.knowledge!==false,sub:subject,exam:reviewBooks.includes(route.exam)?route.exam:undefined,puz:PK.includes(route.puz)?route.puz:PK[o.seed%PK.length],rew:RK.includes(route.rew)?route.rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:treeOK(route.tree)?route.tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
+ start(o,done){if(!realmOpen(o.route?.tree||'bamboo'))return realmLocked(o.route.tree);teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];const route=o.route||{};if(Object.hasOwn(QDB,route.sub))subject=route.sub;planted={idx:-2,map:o.seed,knowledge:route.knowledge!==false,star:route.star!==false,orb:route.orb!==false,sub:subject,exam:reviewBooks.includes(route.exam)?route.exam:undefined,puz:PK.includes(route.puz)?route.puz:PK[o.seed%PK.length],rew:RK.includes(route.rew)?route.rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:treeOK(route.tree)?route.tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
   try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
   heroLoad(teamK).then(()=>{$('load').style.display='none';if(newRun()===false)return title();S0.mp=o.host?1:2;invSplit(S0);S0.ens.forEach((e,i)=>{e.oi=i});window.__mzMP.stash=S0.ens.slice();if(S0.mp===2){S0.ens.length=0}S0.team.forEach(t=>{t.seat=(o.seat&&o.seat[t.k])||0;try{const g=gemNetOk(window.__mzMP.mine?.(t.k)?gemNetOf(t.k):o.cards?.[t.k]?.g);if(g&&(Object.keys(g.sources).length||Object.keys(g.gemAttr).length||Object.keys(g.gemAtk).length||Object.keys(g.gemDef).length)){t.gemNet=g;eqRecalc(t);t.hp=t.mh}}catch(e){}});
    /* 開局卡牆：newRun 裡的 mzSpawnFix 已經處理(只看地圖，每台算出來一樣) */
