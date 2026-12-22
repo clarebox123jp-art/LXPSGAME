@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218dw"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218dw"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dz';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ea';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1234,8 +1234,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218dz"></script>
-<script src="../muzha-test/pack-start.js?v=T1218dz"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ea"></script>
+<script src="../muzha-test/pack-start.js?v=T1218ea"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -8240,7 +8240,7 @@ function interact(){if(S0?.mp&&window.__mzMP.quizPaused?.())return;if(paused||(C
  if(o.k==='lamp'){if(o.on)return;o.on=1;S0.vault.prog++;sfx('coin');fx({k:'ring',x:o.x,y:o.y-40,r:50,c:'#ffb347'});advSfx('sfx-powerup',.55);toast('石燈亮了！（'+S0.vault.prog+'/3）');return}
  if(o.k==='vportal'){enterVault();return}
  if(o.k==='vexit'){leaveVault();return}
- if(o.k==='bossdoor'){if(!S0.key){toast('需要竹葉鑰匙：找到「知識石碑」答對題目',2400);return}L.boss.doors.forEach(([x,y])=>setT(x,y,G));S0.bossOpen=1;toast('BOSS 門打開了…小心！',2000);return}}
+ if(o.k==='bossdoor'){if(!S0.key){toast('需要竹葉鑰匙：找到「知識石碑」答對題目',2400);return}L.boss.doors.forEach(([x,y])=>setT(x,y,G));S0.bossOpen=1;toast('BOSS 門打開了…小心！',2000);try{shake=Math.max(shake||0,14);try{sfx('heavy')}catch(_){}advSfx('sfx-wb-boss-skill',.8);setTimeout(()=>{try{shake=Math.max(shake||0,8);advSfx('sfx-explode',.45)}catch(_){}},420);L.boss.doors.forEach(([x,y])=>{fx({k:'ring',x:x*T+T/2,y:y*T+T/2,r:90,c:'#c9a27a'});fx({k:'poof',x:x*T+T/2,y:y*T+T/2,c:'#b89a74'})});if(navigator.vibrate&&window.MZPrefs?.get('sVib')!==false)navigator.vibrate([90,60,160])}catch(_){}   /* ★ T1218ea 老師 12-22「打開BOSS門要震動+音效」 */return}}
 const RW_IMG=[['豪華典藏','hero_exp_book_premium'],['膠囊','capsule_atk'],['經驗值','hero_exp_book'],['技能升級書','skill_upgrade_book'],['研磨','gear_grind_agent'],['洗鍊','gear_reroll_agent'],['果實','burst_upgrade_fruit']];
 function rwRow(s,i){const ic=[['活力果汁',icI('staj')],['竹筒元氣水',icI('staw')],['疾風蜂蜜糖',icI('stah')],['幻境幣',icI('leaf')],['大補血',icI('big')],['補血',icI('hp')],['能量',icI('en')],['卷軸',icI('scroll')],['羽毛',icI('feather')],['知識幣',icI('kc')],['答題寶物',icI('gem')],['經驗之書','📘'],['經驗值','📘'],['膠囊','💊'],['技能升級書','📖'],['研磨','🧴'],['洗鍊','🎲'],['果實','🍑'],['種子',icI('seed')],['減半',icI('half')]];let em='🎁';for(const [k,v] of ic)if(s.includes(k)){em=v;break}for(const [k,v] of RW_IMG)if(s.includes(k)){em='<img src="../items/item_'+v+'.webp" alt="">';break}
  const ticket=/^迷宮(SSR|UR)英雄招募卷/.exec(s)
@@ -8801,7 +8801,7 @@ function potShop(back){const price=S0.shopOwl?POT_P:window.MazeGifts.price(POT_P
 /* ★ 老師 12-12「領角鴞 NPC 會順便提示這隻的攻略要點」：每隻 BOSS 一組要點(要和實際招式一致，改 BOSS 招式時這裡一起改；新 BOSS 在這裡加一筆) */
 const BOSS_TIP={
  cat:['牠的<b>連續貓爪功</b>會撲過來連抓，地上出現紅圈就快離開。','牠會<b>偷吃包包裡的補品</b>，補品早點用掉；牠睡著時用<b>普攻打 10 下</b>吵醒牠。','能量集滿或血剩一半會放<b>九尾連環爪</b>，看到紅圈就翻滾。'],
- xing:['牠會魅惑一名隊友，讓你們互相傷害。用祭司淨化或淨化光芒卷軸解除。','<b>花瓣雨</b>會連續落下好幾波，不要停在原地。','血剩一半時牠會叫<b>頑皮妖精</b>來幫忙，先打妖精；牠喜歡躲遠遠的，遠程英雄比較好打。'],
+ xing:['牠會魅惑隊友(血少時一次兩位)，倒戈的隊友會狠狠打同伴、還幫牠回血；也可能魅惑你，方向會顛倒。用祭司淨化或淨化光芒卷軸快點解除！','<b>花瓣雨</b>會連續落下好幾波，不要停在原地。','血剩一半時牠會叫<b>頑皮妖精</b>來幫忙，先打妖精；牠喜歡躲遠遠的，遠程英雄比較好打。'],
  tree:['牠的<b>根鬚突刺</b>會從地下冒出來，看到紅圈就離開。','<b>壞樹苗</b>長到 3 級會被牠吸收回血；打掉 3 棵讓牠<b>枯萎</b>，受傷 +30%。','能量集滿或血剩一半會放<b>萬根絞殺</b>，一直移動不要停。']};
 /* ★ 12-18 老師：第一次遇到 BOSS，小天使先出來暫停、簡單說明這隻 BOSS 的特殊機制和攻略要點；之後記在「👑 BOSS 圖鑑」(跟著試玩帳號存 mzrg_bossDex) */
 const BOSS_GUIDE={
@@ -10259,15 +10259,20 @@ function bloomFinish(e){
 }
 function xingCharm(e){
  e.state='rec';e.wt=1.3;
- const a=S0.team.filter(t=>t!==hero()&&t.alive&&t.ps&&!t.port&&!t.net);
- if(!a.length||S0.team.some(t=>t.st.bloomCharm))return;
+ /* ★ T1218ea 老師 12-22「杏花妖的魅惑看不出明顯效果和威脅性，增強她」：
+    血量 50% 以下(或困難)可同時魅惑 2 位隊友；魅惑 7 秒；倒戈的隊友出手更快更痛(最大血量 5% 起跳)且每下幫杏花妖回血；
+    沒有隊友可魅惑時(或 35% 機率)改魅惑主角：方向顛倒 3 秒。全畫面粉色閃光＋音效＋大字提示。 */
+ const nowN=S0.team.filter(t=>t.alive&&t.st.bloomCharm).length,maxN=(e.hp/e.mh<=.5||ringK()>=3)?2:1;
+ const a=S0.team.filter(t=>t!==hero()&&t.alive&&t.ps&&!t.port&&!t.net&&!t.st.bloomCharm);
+ if((!a.length||Math.random()<.35)&&!hero().st.charm){const H=hero();addSt(H,'charm',3,1);if(H.st.charm){M20('charm',{ty:'xing',x:e.x,y:e.y-e.d.h*.5,a:Math.atan2(S0.y-30-(e.y-e.d.h*.5),S0.x-e.x),len:dist(e.x,e.y-e.d.h*.5,S0.x,S0.y-30),r:30})||fx({k:'ring',x:S0.x,y:S0.y-24,r:60,c:'#ff8abf'});xingFlash();toast('💗 你被杏花妖魅惑了！3 秒內方向顛倒',2600)}return}
+ if(!a.length||nowN>=maxN)return;
  const t=a[Math.floor(Math.random()*a.length)];
  const cA=()=>({ty:'xing',x:e.x,y:e.y-e.d.h*.5,a:Math.atan2(t.ps.y-30-(e.y-e.d.h*.5),t.ps.x-e.x),len:dist(e.x,e.y-e.d.h*.5,t.ps.x,t.ps.y-30),r:30});
  M20('charm',Object.assign(cA(),{cast:true}),1)||fx({k:'ring',x:t.ps.x,y:t.ps.y-24,r:42,c:'#ff8abf'});
  S0.sched.push({t:1,f:()=>{
   if(e.hp<=0||!S0.bt?.ens.includes(e)||!t.alive||t===hero())return;
-  addSt(t,'bloomCharm',5/R,1);if(t.st.bloomCharm)M20('charm',cA());
-  if(t.st.bloomCharm)toast(t.d.n+' 受魅惑！暫停攻擊，快用淨化技能或淨化光芒卷軸',3000);
+  addSt(t,'bloomCharm',7/R,1);if(t.st.bloomCharm)M20('charm',cA());
+  if(t.st.bloomCharm){xingFlash();banner('💗 '+t.d.n+' 被杏花妖魅惑了！','倒戈攻擊同伴、每下幫杏花妖回血——快用淨化技能或淨化光芒卷軸')}
  }});
 }
 function bloomStrike(t,p,amt){
@@ -10275,15 +10280,17 @@ function bloomStrike(t,p,amt){
  M20('kiss',{ty:'xing',x:p.x,y:p.y-26,r:22})||fx({k:'ring',x:p.x,y:p.y-26,r:22,c:'#ff72bd'});
  heroAt(i,()=>hurtHero(t,Math.max(1,amt),{tag:'杏花魅惑'}));
 }
-function bloomTurn(dt){
- const t=S0.team.find(t=>t.alive&&t.st.bloomCharm);if(!t)return;
+function xingFlash(){try{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99990;pointer-events:none;background:radial-gradient(circle,rgba(255,150,210,.05),rgba(255,90,170,.45));animation:xgFl .9s ease-out forwards';if(!document.getElementById('xgFlS')){const st=document.createElement('style');st.id='xgFlS';st.textContent='@keyframes xgFl{0%{opacity:0}20%{opacity:1}100%{opacity:0}}';document.head.appendChild(st)}document.body.appendChild(d);setTimeout(()=>d.remove(),950);advSfx('sfx-fantasy',.7);try{sgTone([880,740,622,523],'triangle',.09,.16)}catch(_){}shake=Math.max(shake||0,5)}catch(_){}}
+function bloomTurn(dt){for(const t of S0.team)if(t.alive&&t.st.bloomCharm)bloomTurn1(t,dt)}
+function bloomTurn1(t,dt){
  const c=t.st.bloomCharm;c.next=(c.next??.25)-dt;if(c.next>0||ctrlLocked(t))return;
- c.next=1.15;
+ c.next=.85;
  const team=S0.team.filter(x=>x!==t&&x.alive&&!x.port&&(x===hero()||x.ps));
  if(!team.length)return;
  const victim=team[Math.floor(Math.random()*team.length)],p=rsPos(S0.team.indexOf(victim));
- t.atkA=.35;addTxt(t.ps.x,t.ps.y-100,'魅惑','#ff7abb',1);
- bloomStrike(victim,p,t.d.atk*.55);
+ t.atkA=.35;addTxt(t.ps.x,t.ps.y-100,'💗 魅惑','#ff7abb',1);
+ const amt=Math.max(t.d.atk*1.1,victim.mh*.05);bloomStrike(victim,p,amt);
+ const X=S0.bossX;if(X&&X.hp>0){const hv=Math.round(amt*.4);X.hp=Math.min(X.mh,X.hp+hv);addTxt(X.x,X.y-(X.d.h||80)-20,'+'+hv,'#ff9ad0')}
 }
 function bloomFriendly(h,ap,tg,reach){
  const t=S0.team.find(x=>x.alive&&x.st.bloomCharm);if(!t||t===h)return;
