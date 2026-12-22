@@ -2,7 +2,9 @@
 (()=>{
 // Static stamps packed into bounded, shared offscreen atlas pages.
 const StepAtlas=(()=>{
- const pages=[],stats={hits:0,misses:0},side=96,count=64
+ /* ★ 12-22 效能：圖集原本設「常讀取」放在 CPU 記憶體、每頁只有 64 格，四人戰鬥時每秒上千次沒命中→重畫＋整頁重傳顯示卡(卡頓主因)。
+    改成一般畫布(顯示卡)、每頁 1536×1536＝256 格；草色也分級(見 ink)，種類變少、幾乎都命中。 */
+ const pages=[],stats={hits:0,misses:0},side=96,count=256,PG=1536
  const large=new Map()
  function stamp(group,key,paint,w,h){
  if(w>96||h>96){
@@ -10,20 +12,20 @@ const StepAtlas=(()=>{
  if(large.has(id)){stats.hits++;return large.get(id)}
  stats.misses++
  const c=typeof document==='undefined'?new OffscreenCanvas(w,h):document.createElement('canvas')
- c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.translate(w/2,h-2);paint(g)
+ c.width=w;c.height=h;const g=c.getContext('2d');g.translate(w/2,h-2);paint(g)
  const item={c,x:0,y:0}
  if(large.size>=48)large.delete(large.keys().next().value)
  large.set(id,item);return item
  }
  let page=pages[group]
  if(!page){
- const c=typeof document==='undefined'?new OffscreenCanvas(768,768):document.createElement('canvas')
- c.width=c.height=768;page=pages[group]={c,g:c.getContext('2d',{willReadFrequently:true}),slots:[],keys:new Map(),pos:0}
+ const c=typeof document==='undefined'?new OffscreenCanvas(PG,PG):document.createElement('canvas')
+ c.width=c.height=PG;page=pages[group]={c,g:c.getContext('2d'),slots:[],keys:new Map(),pos:0}
  }
  let entry=page.keys.get(key)
  if(entry){stats.hits++;return entry}
  stats.misses++
- const k=page.pos++%count,x=k%8*side,y=(k>>3)*side,g=page.g
+ const k=page.pos++%count,x=k%16*side,y=(k>>4)*side,g=page.g
  if(page.slots[k])page.keys.delete(page.slots[k])
  page.slots[k]=key
  g.save();g.clearRect(x,y,side,side);g.beginPath();g.rect(x+1,y+1,w-2,h-2);g.clip();g.translate(x+w/2,y+h-2);paint(g);g.restore()
@@ -40,6 +42,10 @@ function density(img,width,height,opt={}){
 }
 const unit={sx:1,sy:1}
 function filtering(ctx,d){if(d.smooth!=null)ctx.imageSmoothingEnabled=d.smooth;if(d.quality)ctx.imageSmoothingQuality=d.quality}
+/* ★ 12-22 效能(外觀不變)：每根草原本各做一次 save→translate→transform→drawImage→restore(戰鬥中每格 200 多次)。
+   改成先記住畫布目前的座標矩陣，每根草直接算好「同一個」矩陣 setTransform 後貼圖，最後一次還原；透明度與平滑設定也只設一次。 */
+function bTf(ctx){const m=ctx.getTransform();return [m.a,m.b,m.c,m.d,m.e,m.f]}
+function sTf(ctx,B,tx,ty,k,s){ctx.setTransform(B[0],B[1],B[0]*k+B[2]*s,B[1]*k+B[3]*s,B[0]*tx+B[2]*ty+B[4],B[1]*tx+B[3]*ty+B[5])}
 window.GrassStep={density,atlasStats:StepAtlas.stats,create(sample,seed=21){
  const roots=new Map(), clamp=x=>Math.min(1,Math.max(0,x)), rnd=n=>{let x=Math.sin(n*78.233+seed)*43758.54;return x-Math.floor(x)};
  let last;
@@ -54,7 +60,7 @@ window.GrassStep={density,atlasStats:StepAtlas.stats,create(sample,seed=21){
  let key=i+','+j,n=i*113+j*971;if(roots.has(key)||low&&rnd(n)>.58)continue;
  let x=i*4+rnd(n+1)*3,y=j*3+rnd(n+2)*2,c=sample(x,y);
  if(!c||rnd(n+4)<.07||Math.abs(x-f.x)>21||Math.abs(y-f.y)>7)continue;
- let [r,g,b]=c,ink=(k,h)=>'rgb('+[r*k+h,g*k+h,b*k+h*.41].map(Math.round).join(',')+')';
+ let [r,g,b]=c;r=Math.round(r/10)*10;g=Math.round(g/10)*10;b=Math.round(b/10)*10;let ink=(k,h)=>'rgb('+[r*k+h,g*k+h,b*k+h*.41].map(Math.round).join(',')+')';
  roots.set(key,{x,y,n,density:c.density,tall:c.tall===2?2:c.tall===1?1:0,dy:c.dy||0,d:0,v:0,opacity:0,shade:ink(.49,0),mid:ink(.84,3),sun:ink(1.04,34),side:rnd(n+3)<.5?-1:1});
  }
  let active=[];
@@ -114,7 +120,7 @@ window.GrassStep={density,atlasStats:StepAtlas.stats,create(sample,seed=21){
  }ctx.restore()}
  ctx.restore()}
  function draw(ctx,items,source){
- const alpha=ctx.globalAlpha
+ const alpha=ctx.globalAlpha,B=bTf(ctx),sm0=ctx.imageSmoothingEnabled,sq0=ctx.imageSmoothingQuality;let lastD=null
  for(const p of items){
  const tier=p.tall||0,H=tier===2?17.5:tier?11:6.2,fit=tier?Math.min(1,p.cap/H):1
  if(fit<=.04)continue
@@ -122,11 +128,12 @@ window.GrassStep={density,atlasStats:StepAtlas.stats,create(sample,seed=21){
  const img=StepAtlas.stamp(tier,p.shade+'/'+p.mid+'/'+n+'/'+sx+'/'+sy,g=>{
  g.scale(sx,sy);drawVector(g,[{...p,n,x:0,y:0,dy:0,d:0,wind:0,cap:H,opacity:1}])
  },w,h)
- ctx.save();filtering(ctx,D);ctx.globalAlpha=alpha*p.opacity;ctx.translate(p.x,p.y-p.dy)
+ if(D!==lastD){filtering(ctx,D);lastD=D}ctx.globalAlpha=alpha*p.opacity
  const squeeze=fit*(1-(tier?.22:.19)*Math.abs(p.d))
- ctx.transform(1,0,-(p.wind+(3.65+tier*.85)*p.d)/H,squeeze,0,0)
- ctx.drawImage(img.c,img.x,img.y,w,h,-w/(2*sx),-(h-2)/sy,w/sx,h/sy);ctx.restore()
+ sTf(ctx,B,p.x,p.y-p.dy,-(p.wind+(3.65+tier*.85)*p.d)/H,squeeze)
+ ctx.drawImage(img.c,img.x,img.y,w,h,-w/(2*sx),-(h-2)/sy,w/sx,h/sy)
  }
+ ctx.setTransform(B[0],B[1],B[2],B[3],B[4],B[5]);ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=sm0;ctx.imageSmoothingQuality=sq0
  }
  return {update,draw,clear(){roots.clear();last=undefined}}
 }};
@@ -191,6 +198,7 @@ window.GrassStep.plants=function(){
  c.restore()
  }
  function draw(c,items,source){
+ const B=bTf(c),ga0=c.globalAlpha,sm0=c.imageSmoothingEnabled,sq0=c.imageSmoothingQuality;let lastD=null
  for(let p of items){
  if(p.h<2)continue
  const D=p.density||source||unit,{sx,sy}=D,H=p.baseHeight,w=2*Math.ceil((p.rx+5)*sx)+4,bh=Math.ceil((H+2)*sy)+4;const wide=p.kind==='leaf',key=sx+'/'+sy+'/'+H+'/'+p.colors[2]+'/'+p.rx+'/'+(p.low?1:0)
@@ -200,11 +208,12 @@ window.GrassStep.plants=function(){
  const im=StepAtlas.stamp(wide?4:3,key+'/'+i,g=>{
  g.scale(sx,sy);drawVector(g,[{...p,x:0,y:0,h:H,dy:0,s:Array(9).fill({wind:0,d:0}),only:i}])
  },w,bh)
- c.save();filtering(c,D);c.globalAlpha*=p.opacity;c.translate(p.x+root,p.y-(p.dy||0))
- c.transform(1,0,-(r.wind+r.d*p.rx*.42)/(H*.7),h/H,0,0)
- c.drawImage(im.c,im.x,im.y,w,bh,-w/(2*sx)-root,-(bh-2)/sy,w/sx,bh/sy);c.restore()
+ if(D!==lastD){filtering(c,D);lastD=D}c.globalAlpha=ga0*p.opacity
+ sTf(c,B,p.x+root,p.y-(p.dy||0),-(r.wind+r.d*p.rx*.42)/(H*.7),h/H)
+ c.drawImage(im.c,im.x,im.y,w,bh,-w/(2*sx)-root,-(bh-2)/sy,w/sx,bh/sy)
  }
  }
+ c.setTransform(B[0],B[1],B[2],B[3],B[4],B[5]);c.globalAlpha=ga0;c.imageSmoothingEnabled=sm0;c.imageSmoothingQuality=sq0
  }
  return {update,draw,contains,clear(){patches=[];state.clear();last=undefined}}
 };

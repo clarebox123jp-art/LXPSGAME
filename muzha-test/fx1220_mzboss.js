@@ -31,11 +31,15 @@ function face(g,c,x,y,...xy){
  g.beginPath();g.moveTo(x,y);for(let i=0;i<xy.length;i+=2)g.lineTo(xy[i],xy[i+1]);g.closePath();g.fillStyle=c;g.fill()
 }
 function disk(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+/* ★ 12-22 效能(外觀不變)：火焰/狀態用的兩條漸層原本每格每根都新建(BOSS 狀態特效每格 100 個)；
+   漸層是畫在自己的區域座標(0～長度)，同顏色、同長度(取到 0.5 像素)可以重複用，存起來不再重建。 */
+const TPC=new WeakMap();function tpg(g,k,l,mk){let m=TPC.get(g);if(!m){m=new Map();TPC.set(g,m)}let f=m.get(k);if(!f){if(m.size>400)m.clear();f=mk();m.set(k,f)}return f}
 function taper(g,x,y,a,l,w,c,tip,bend){
- g.save();g.translate(x,y);g.rotate(a);let f=g.createLinearGradient(0,0,l,0)
- f.addColorStop(0,c+'00');f.addColorStop(.55,c+'bb');f.addColorStop(.88,tip);f.addColorStop(1,c+'00')
+ l=Math.round(l*2)/2;if(!(l>0))return
+ g.save();g.translate(x,y);g.rotate(a);let f=tpg(g,'a'+c+tip+l,l,()=>{const f=g.createLinearGradient(0,0,l,0)
+ f.addColorStop(0,c+'00');f.addColorStop(.55,c+'bb');f.addColorStop(.88,tip);f.addColorStop(1,c+'00');return f})
  g.fillStyle=f;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(l*.26,bend-w,l*.83,bend-w,l,0);g.bezierCurveTo(l*.74,bend+w*.55,l*.34,bend+w,0,0);g.fill()
- let core=g.createLinearGradient(0,0,l,0);core.addColorStop(0,tip+'00');core.addColorStop(.62,tip+'db');core.addColorStop(1,tip+'00')
+ let core=tpg(g,'b'+tip+l,l,()=>{const f=g.createLinearGradient(0,0,l,0);f.addColorStop(0,tip+'00');f.addColorStop(.62,tip+'db');f.addColorStop(1,tip+'00');return f})
  g.fillStyle=core;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(l*.25,bend-1.2,l*.8,bend-1.1,l,0);g.bezierCurveTo(l*.8,bend+1.1,l*.25,bend+.7,0,0);g.fill();g.restore()
 }
 function status(g,x,y,h,st,t,q=0){

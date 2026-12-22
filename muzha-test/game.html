@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="courses.js?v=T1218dk"></script>
+<script src="courses.js?v=T1218dl"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -10,7 +10,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="panel.js?v=T1218dk"></script>
+</script><script src="panel.js?v=T1218dl"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <!--MZTEST-BEGIN 試玩版專用區塊(只有 muzha-test/game.html 有;套回正式版時 tools/mz_test_sync.py promote 會拿掉)。base-blob:0a2f637ee3999bc85aa4d7a74fe920ae3c7ed0e2 -->
@@ -21,7 +21,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218cy"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dk';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dl';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1233,8 +1233,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218dk"></script>
-<script src="../muzha-test/pack-start.js?v=T1218dk"></script>
+<script src="../muzha-test/pack-list.js?v=T1218dl"></script>
+<script src="../muzha-test/pack-start.js?v=T1218dl"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1288,10 +1288,10 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <button class="btn" id="bAct">互動</button>
 <div id="qb" class="hud"><button id="bagB" title="物品包（B）"><b>🎒</b><span>物品包</span><small>B</small></button><div id="inv"></div><div class="qs" data-i="0"></div><div class="qs" data-i="1"></div><div class="qs" data-i="2"></div><div id="wqV" class="wqv" style="display:none"></div><div id="qbtip">撿到的道具（按住拖出去可丟掉）</div></div>
 <div id="qdrag"></div><div id="modal"><div class="box" id="mbox"></div></div>
-<script src="../muzha-test/el9.js?v=T1218co"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218dh"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="../muzha-test/fx1220_hit.js?v=T1218co"></script><script src="../muzha-test/fx1220_warn.js?v=T1218co"></script><script src="../muzha-test/fx1220_sig.js?v=T1218co"></script><script src="../muzha-test/fx1220_mzboss.js?v=T1218co"></script><script src="../muzha-test/fx1220_mzdetail.js?v=T1218co"></script><script src="../muzha-test/fx1220_env.js?v=T1218co"></script><script src="../muzha-test/fx1220_realm.js?v=T1218co"></script><script src="../muzha-test/fx1220_area.js?v=T1218co"></script><script src="../muzha-test/fx1220_text.js?v=T1218co"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script><script src="../muzha-test/fx1220_twrelief.js?v=T1218co"></script><script src="../muzha-test/fx1220_tw.js?v=T1218co"></script><script src="../muzha-test/fx1220_twmotif.js?v=T1218co"></script><script src="../muzha-test/fx1220_twfx.js?v=T1218co"></script>
+<script src="../muzha-test/el9.js?v=T1218co"></script><script>(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script><script src="../muzha-test/fx_elements.js?v=T1218dh"></script><script src="../muzha-test/fx1219f.js?v=T1218au"></script><script src="../muzha-test/buff1219g.js?v=T1218au"></script><script src="../muzha-test/fx1220_hit.js?v=T1218co"></script><script src="../muzha-test/fx1220_warn.js?v=T1218co"></script><script src="../muzha-test/fx1220_sig.js?v=T1218co"></script><script src="../muzha-test/fx1220_mzboss.js?v=T1218dl"></script><script src="../muzha-test/fx1220_mzdetail.js?v=T1218co"></script><script src="../muzha-test/fx1220_env.js?v=T1218co"></script><script src="../muzha-test/fx1220_realm.js?v=T1218co"></script><script src="../muzha-test/fx1220_area.js?v=T1218co"></script><script src="../muzha-test/fx1220_text.js?v=T1218co"></script><script src="mz_fxdata.js"></script><script src="../muzha-test/tw_fx.js?v=T1218ad"></script><script src="../muzha-test/fx1220_twrelief.js?v=T1218co"></script><script src="../muzha-test/fx1220_tw.js?v=T1218co"></script><script src="../muzha-test/fx1220_twmotif.js?v=T1218co"></script><script src="../muzha-test/fx1220_twfx.js?v=T1218co"></script>
 <script src="../lxsfx2.js?v=20261210b"></script><!-- ★ sfx2 (2026-12-10) 第二代合成音效引擎(LXSFX2.fire) -->
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
-<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/grassStep.js?v=T1218co"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
+<script src="../muzha-test/dz3d.js?v=T1218at"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218cp"></script>
 <script src="../muzha-test/mz_wpn.js?v=T1218cq"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218dh"></script>
@@ -10924,7 +10924,7 @@ function stepQueue(list,inV){
  for(const p of stepShrubs.update(time,all,stepZones(all),opts)){
  p.density=p.density||sourceAt(p);list.push({x:p.x,y:p.y+.02,f:()=>stepShrubs.draw(ctx,[p])})
  }
- for(const p of stepField.update(time,all,{low:all.length>10,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches})){
+ for(const p of stepField.update(time,all,{low:all.length>8||(S0&&S0.fx&&S0.fx.length>16),still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches})){
   if(stepShrubs.contains(p.x,p.y))continue
   p.density=sourceAt(p);const k=Math.floor(p.x/12)+','+Math.floor(p.y)+','+p.dy
   let a=rows.get(k);if(!a)rows.set(k,a=[]);a.push(p)
@@ -12144,9 +12144,10 @@ function drawChestOpen(o,x,y){const r=o.rar|0,a=(o.ot!=null&&time>=o.ot)?time-o.
 /* BOSS 門(地圖格 BG)：每一段相連的門格畫一張大門圖，關著時有封印光，頭上提示要不要鑰匙 */
 function drawRuneDoors(){if(!L||!L.objs)return;const im=oImg('o_bossdoor');if(!im)return;L.objs.forEach(o=>{if(o.k!=='rune'||o.done||!o.doors)return;const ds=o.doors.filter(([x,y])=>getT(x,y)===BG);if(!ds.length)return;
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ds.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});const cx=(x0+x1+1)/2*T,by=(y1+1)*T,ar=im.width/im.height||1,gw=(x1-x0+1)*T,gh=(y1-y0+1)*T;let h=Math.max(gh+30,gw/ar*1.05),w=h*ar;if(w<gw*1.1){w=gw*1.1;h=w/ar}
- ctx.save();ctx.filter='hue-rotate(220deg) saturate(1.3)';ctx.drawImage(im,cx-w/2,by-h+8,w,h);ctx.restore();ctx.save();ctx.globalAlpha=.25+.2*Math.sin(time*3);ctx.fillStyle='#c07cff';ctx.beginPath();ctx.ellipse(cx,by-h*.45,w*.3,h*.3,0,0,7);ctx.fill();ctx.restore();ctx.font='bold 26px '+FNT;ctx.textAlign='center';ctx.fillText('🔮',cx,by-h*.4)})}
+ {let rc=im._mzRune;if(!rc){rc=document.createElement('canvas');rc.width=im.width;rc.height=im.height;const g=rc.getContext('2d');g.filter='hue-rotate(220deg) saturate(1.3)';g.drawImage(im,0,0);if(im.width)im._mzRune=rc}ctx.drawImage(rc,cx-w/2,by-h+8,w,h)}ctx.save();ctx.globalAlpha=.25+.2*Math.sin(time*3);ctx.fillStyle='#c07cff';ctx.beginPath();ctx.ellipse(cx,by-h*.45,w*.3,h*.3,0,0,7);ctx.fill();ctx.restore();ctx.font='bold 26px '+FNT;ctx.textAlign='center';ctx.fillText('🔮',cx,by-h*.4)})}
 function drawBossDoors(){drawRuneDoors();if(!L||!L.boss||S0.bossOpen)return;const im=oImg('o_bossdoor');if(!im)return;const ds=L.boss.doors.filter(([x,y])=>getT(x,y)===BG);if(!ds.length)return;
- const seen=new Set(),groups=[];ds.forEach(d=>{const k=d+'';if(seen.has(k))return;const g=[d];seen.add(k);for(let i=0;i<g.length;i++){const [a,b]=g[i];ds.forEach(e=>{const k2=e+'';if(!seen.has(k2)&&Math.abs(e[0]-a)+Math.abs(e[1]-b)===1){seen.add(k2);g.push(e)}})}groups.push(g)});
+ /* ★ 12-22 效能：BOSS 門的相連格子分組原本每格重算(格子多時是平方次)，改成門格子沒變就沿用上次結果 */
+ const gk=ds.join('|');let groups=L.boss._gk===gk?L.boss._gr:null;if(!groups){groups=[];const seen=new Set();ds.forEach(d=>{const k=d+'';if(seen.has(k))return;const g=[d];seen.add(k);for(let i=0;i<g.length;i++){const [a,b]=g[i];ds.forEach(e=>{const k2=e+'';if(!seen.has(k2)&&Math.abs(e[0]-a)+Math.abs(e[1]-b)===1){seen.add(k2);g.push(e)}})}groups.push(g)});L.boss._gk=gk;L.boss._gr=groups}
  groups.forEach(g=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
   const cx=(x0+x1+1)/2*T,by=(y1+1)*T,ar=im.width/im.height||1,gw=(x1-x0+1)*T,gh=(y1-y0+1)*T;let h=Math.max(gh+30,gw/ar*1.05),w=h*ar;if(w<gw*1.1){w=gw*1.1;h=w/ar}ctx.drawImage(im,cx-w/2,by-h+8,w,h);
   ctx.save();ctx.globalAlpha=.2+.15*Math.sin(time*3);ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.ellipse(cx,by-h*.45,w*.3,h*.3,0,0,7);ctx.fill();ctx.restore();
@@ -12702,7 +12703,7 @@ function hud(){if(!S0)return;const hidePing=!S0.mp||!mzDetails.ping;if(teamTools
  {const V=S0.vault,mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');const li=[];li.push('<div class="t">目標</div>');
   li.push(`<div class="${S0.key?'d':''}">① 解開知識石碑拿鑰匙</div>`);li.push(`<div class="${S0.bossOpen||S0.bossDone?'d':''}">② 打開 BOSS 門</div>`);li.push(`<div class="${S0.bossDone?'d':''}">③ 打倒${BN()}</div>`);
   if(V){li.push('<div class="t" style="margin-top:3px">寶物庫線索</div>');if(V.done)li.push('<div class="d">寶物庫已關閉</div>');else if(V.entered)li.push(`<div class="v">⏳ 剩 ${mm(V.t)}　快開寶箱！</div>`);else if(V.open)li.push(`<div class="v">✦ 藏寶標記在〔${L.vroom.bn}〕</div>`);else li.push(`<div>${VCN[V.cond]}（${Math.min(V.prog,V.need)}/${V.need}）</div>`)}
-  _hx($('quest'),li.join(''));taskRender()}
+  _hx($('quest'),li.join(''));{const _n=performance.now();if(_n-(hud._tk||0)>=200||TASK_OPEN!==hud._to){hud._tk=_n;hud._to=TASK_OPEN;taskRender()}}}   /* ★ 12-22 效能：任務框每格都量畫面位置(強迫瀏覽器重排)，改每 0.2 秒更新一次；打開/收起照樣立即更新 */
  const I=S0.inv;{const s=`${planted?icI('seed')+PUZ[planted.puz]+' ':''}${icI('leaf')} ${S0.coins}　${S0.key?'🗝️ 鑰匙':'🗝️ 無'}<br>${icI('hp')}${I.small+I.big} ${icI('en')}${I.energy} ${icI('scroll')}${I.scroll.length}${I.feather?' '+icI('feather')+I.feather:''} <button id="invBl" type="button">🌟 當前祝福 ${blCount()}</button>`,ie=$('inv');if(ie._s!==s){ie._s=s;ie.innerHTML=s}}
  [['bS1','s1'],['bS2','s2'],['bGT','gT'],['bGY','gY']].forEach(([id,s])=>{const b=$(id),sk=h.d[s];if(gemExtra(s)){if(b.hidden===!!sk)b.hidden=!sk;if(!sk)return}_tx(b.querySelector('b'),sk.n);{const q=skI(sk);skIcSet(b.querySelector('.ic'),gemSource(h,s),gemSlot(h,s),q[0]);b.dataset.ty=sk.p?'pas':q[1]}const sm=b.querySelector('small');const ec=skCost(h,sk),lack=!sk.p&&S0.en<ec;let ts=0;try{if(s==='s1'&&h.k==='timemage')ts=Math.max(0,(S0.tstopCd||0)-time)}catch(e){}const cl=ts>0?0:skLeft(h,s);_tx(sm,sk.p?'被動':'⚡'+ec+(ts>0?'　'+Math.ceil(ts)+'秒':cl>0?'　'+Math.ceil(cl)+'秒':''));b.querySelector('.cd').style.setProperty('--p',sk.p?'0%':ts>0?Math.min(100,Math.round(ts/((typeof N9==='object'&&N9.STOP_CD)||120)*100))+'%':cl>0?Math.min(100,Math.round(cl/Math.max(.1,skCd(sk))*100))+'%':!lack?'0%':Math.round((1-Math.max(0,S0.en)/ec)*100)+'%');b.classList.toggle('dis',!!sk.p);b.classList.toggle('lack',lack);{const rd=!sk.p&&!lack&&!(ts>0)&&!(cl>0)?1:0;if(rd&&b._rd===0&&b._rk===h.k+s){b.classList.remove('bfl');void b.offsetWidth;b.classList.add('bfl')}b._rd=rd;b._rk=h.k+s}});
  {const bb=$('bBu'),q=skI(h.d.bu);const bc=h.cd.bu||0,ne=!(bc>0)&&(h.en||0)<BU_EN-1e-6;bb.classList.toggle('rdy',!(bc>0)&&!ne);bb.classList.toggle('noen',ne);_tx(bb.querySelector('b'),h.d.bu.n);_tx(bb.querySelector('small'),bc>0?Math.ceil(bc)+'秒':ne?'⚡'+Math.floor(h.en||0)+'/'+BU_EN:'');skIcSet(bb.querySelector('.ic'),gemSource(h,'bu'),'bu',q[0]);bb.dataset.ty=q[1];bb.querySelector('.cd').style.setProperty('--p',(bc/BU_CD*100)+'%')}
