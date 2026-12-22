@@ -15045,6 +15045,9 @@ function _preloadAllGameImages() {
       <!-- ★ v4.88.0 — 傷害排行鈕管理員限定(inline 先 display:none,openArenaLobby 依 _isAdminUser 才顯示) -->
       <button class="alB-gem sm" id="_arenaDmgRankBtn" type="button" aria-label="傷害排行" style="display:none;"
         onclick="try{if(typeof playSfx==='function')playSfx('sfx-sel',0.5);}catch(_){} try{if(window._arenaShowDmgRank)window._arenaShowDmgRank();}catch(_){}">📊 傷害排行</button>
+      <!-- ★ v5.867.0(老師 12-22)「主遊戲鬥技場的頂端也新增鬥技場商店(跟超商的一樣)」⇒ 直接開超商裡同一個「鬥技場兌換商店」視窗；關掉後鬥技之證數字跟著更新 -->
+      <button class="alB-gem sm shop" id="alShopBtn" type="button" aria-label="鬥技場商店"
+        onclick="try{if(typeof playSfx==='function')playSfx('sfx-sel',0.5);}catch(_){} try{if(window._arenaOpenShopFromLobby)window._arenaOpenShopFromLobby();}catch(_){}">🛒 鬥技場商店</button>
       <span class="alB-rl">我的戰績</span>
       <span class="alB-wdl w">勝 <b id="alStatWins">-</b></span>
       <span class="alB-wdl d">平 <b id="alStatDraws">-</b></span>
@@ -15147,6 +15150,7 @@ function _preloadAllGameImages() {
 #alBStage .alB-gem:active{transform:translateY(3px)}
 #alBStage .alB-gem.off{background:linear-gradient(180deg,#5a5f80,#3a3e5a);-webkit-text-stroke:2px #1e2136;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 5px 0 #1e2136,0 8px 14px rgba(0,0,0,.35)}
 #alBStage .alB-gem.sm{font-size:19px;padding:7px 16px;border-radius:12px}
+#alBStage .alB-gem.shop{background:linear-gradient(180deg,#ff9bd2,#c2408f);-webkit-text-stroke:2px #6d1c4f;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #6d1c4f,0 9px 18px rgba(0,0,0,.35);margin-right:6px}   /* ★ v5.867.0 鬥技場商店鈕(粉紫，同超商入口色系) */
 #alBStage .alB-back{position:absolute;left:28px;top:22px;font-size:26px;padding:12px 28px;letter-spacing:1px;min-height:56px}
 /* 標題 */
 #alBStage .alB-head{position:absolute;left:30px;top:94px}
@@ -15225,6 +15229,11 @@ function _preloadAllGameImages() {
 @keyframes alBatk {0%,7.4%{background-position:0 0}7.5%,14.9%{background-position:-168px 0}15%,22.4%{background-position:-336px 0}22.5%,29.9%{background-position:-504px 0}30%,100%{background-position:0 0}}
 @keyframes alBatk2{0%,7.4%{background-position:0 -192px}7.5%,14.9%{background-position:-192px -192px}15%,22.4%{background-position:-384px -192px}22.5%,29.9%{background-position:-576px -192px}30%,100%{background-position:0 -192px}}
 @keyframes alBatk4{0%,7.4%{background-position:0 0}7.5%,14.9%{background-position:-168px 0}15%,22.4%{background-position:-336px 0}22.5%,29.9%{background-position:-504px 0}30%,100%{background-position:0 0}}
+#alBStage .alB-fig.hd,#alBStage .alB-tf.hd{animation:alBhd .56s steps(4) infinite!important;animation-delay:0s!important;image-rendering:auto}   /* ★ v5.867.0 高畫質走跑圖(4 欄×3 列) */
+#alBStage .alB-tf.hd{animation-duration:.72s!important}
+#alBStage .alB-tf.hd[data-alb="t1"]{animation-delay:-.18s!important}#alBStage .alB-tf.hd[data-alb="t2"]{animation-delay:-.36s!important}#alBStage .alB-tf.hd[data-alb="t3"]{animation-delay:-.54s!important}
+#alBStage .alB-fig.hd{transform:scaleX(-1)}#alBStage .alB-mode.duel .alB-fig.flip.hd{transform:none}   /* 高畫質側面跑圖原本朝左 ⇒ 左邊的轉朝右、對手維持朝左(面對面) */
+@keyframes alBhd{from{background-position-x:0%}to{background-position-x:133.333%}}
 @keyframes alBhop{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(-14px)}}
 @keyframes alBhopf{0%,60%,100%{transform:scaleX(-1) translateY(0)}75%{transform:scaleX(-1) translateY(-14px)}}
 /* 右:排行榜/獎勵 */
@@ -15342,8 +15351,17 @@ function _preloadAllGameImages() {
     if(!el) return;
     var key = NK[norm(name)];
     el.classList.remove('st');
-    if(key){ el.style.backgroundImage = heroFrame(key,'atk',ext()); }
-    else { el.style.backgroundImage = 'url(chibiw/' + encodeURIComponent(name) + ext() + ')'; el.classList.add('st'); }
+    el.classList.remove('hd'); el.style.backgroundPositionY = '';
+    if(key){
+      el.style.backgroundImage = heroFrame(key,'atk',ext());
+      /* ★ v5.867.0 老師 12-22「鬥技場的小人動畫也要換成高畫質版」：改用幻境試玩版的高畫質走路／跑步圖(192 格，原本 96 格的出招圖放大兩倍會糊)；
+         隊伍四人正面走、單人／雙人卡側面跑；高畫質圖讀不到就留原本出招圖 */
+      var _side = el.classList.contains('alB-fig'), _hs = 'muzha-test/img/h_' + key + (_side ? '_run' : '_walk') + '.webp', _im = new Image();
+      el._hdSrc = _hs;
+      _im.onload = function(){ if(el._hdSrc !== _hs) return; el.style.backgroundImage = 'url(' + _hs + ')'; el.style.backgroundPositionY = _side ? '100%' : '0%'; el.classList.add('hd'); };
+      _im.src = _hs;
+    }
+    else { el._hdSrc = ''; el.style.backgroundImage = 'url(chibiw/' + encodeURIComponent(name) + ext() + ')'; el.classList.add('st'); }
     el.title = name;
     try{ var _hk = window._heroSizeK ? window._heroSizeK(name) : 1; el.style.transformOrigin = _hk !== 1 ? '50% 100%' : ''; el.style.scale = _hk !== 1 ? String(_hk) : ''; }catch(_){}   /* ★ v5.857.0 老師英雄大小表 */
   }
@@ -15528,6 +15546,11 @@ function _preloadAllGameImages() {
     }
   }
   window._closeArenaLobby = closeArenaLobby;
+  /* ★ v5.867.0 鬥技場頂端「🛒 鬥技場商店」：開超商同一個兌換視窗，視窗關掉後重刷鬥技之證/入場券 */
+  window._arenaOpenShopFromLobby = function(){
+    try{ if(typeof window._arenaShowExchangePlaceholder !== 'function') return; window._arenaShowExchangePlaceholder(); }catch(_){ return; }
+    var t = setInterval(function(){ try{ if(!document.getElementById('arenaExchangeOverlay')){ clearInterval(t); _refreshLobbyStats(); } }catch(_){ clearInterval(t); } }, 500);
+  };
 
   // ── 更新個人戰績 stats bar ───────────────────────────────────────
   function _refreshLobbyStats(){
