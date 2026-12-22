@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="courses.js?v=T1218dm"></script>
+<script src="courses.js?v=T1218dz"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -14677,6 +14677,7 @@ function labTick(){
  if(c==="startDash"&&!h.st.start)labPrepare(labStep)
  if(!w)return
  if(labStep.skill||['s1','s2','bu'].includes(labStep.action))h.en=10
+ if(!labPending&&e&&e.hp>0&&String(labStep.setup||'').split(' ').includes('enemyShield')&&!e.st.shield)labApply(e,'shield')   /* ★ T1218dg 機關王天賦每 10 秒會拆掉敵人有利狀態，訓練用的護盾被拆掉就補回去，才看得出技能「無視護盾」 */
  if(labPending){
   labCheck(labPending)
   if(time-labPending.start> (c==='doom'||c==='impact'?9:2.4)){

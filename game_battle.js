@@ -35949,6 +35949,7 @@ function _wbContribUid(opts){
     fN: 0.29, fS: 0.35, fB: 0.41,   // 不論減傷多高,至少保留原始的比例(讓坦克也有感)
     H10: 7200,    // ★10 王戰全場「無防禦換算」總血量:高端隊每回合約 600 × 12 回合(每回合約 25 秒 ⇒ 5 分鐘)
     rElite: 0.5, rMob: 0.25,
+    dispHp: true, kMain: 1.3, kSub: 1.15,   // ★ 血量倒掛修正:畫面上的血量 主王至少是同場最大菁英/小怪的 1.3 倍、副王至少 1.15 倍;dispHp:false = 退回舊算法
     skRef: 1.7,   // 技能/爆發原始傷害 ≈ 特技 × 1.7(全關卡中位數)
     // ★ 三段星級 BOSS 強化(老師 12-13「8星以上BOSS HP、攻擊力要顯著提升,到10星BOSS的攻擊/特技/速度最高值可以高達90以上。重新計算1-4、5-7、8-10三種不同星級的BOSS階段性強化」)
     //   依「目前難度下的星級」查表:[王血量倍率, 王普攻/技能傷害倍率, 王爆發傷害倍率, 王三圍(攻擊/特技/速度)最高那一項至少拉到多少(0=不動)]
@@ -36004,6 +36005,20 @@ function _wbContribUid(opts){
         if(SB.tier && SB.tier.on && !(typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory')) T = SB.tier.tab[Math.floor(s + 1e-9)] || null;
       }catch(_eT){ T = null; }
       var eKE = (SB.tier && SB.tier.eliteK) || {}, eKM = (SB.tier && SB.tier.mobK) || {};
+      // ★ 血量倒掛修正(老師 12-12「所有關卡 BOSS 和菁英血量都調整…都等比例調」;學生回報烈日雙子 1440 比同場菁英 1800 少)
+      //   舊算法:先照份量(王1/菁英.5/小怪.25)分「實際要打的量」,王再依自帶減傷(攻擊值%,最高 60%)把畫面血量打折 ⇒ 減傷高的王,畫面血量反而比菁英少。
+      //   新算法:王的畫面血量若不到「同場最大的菁英/小怪 ×1.3(副王 ×1.15)」就補到那個量,再整場等比例縮放,
+      //   讓「全場實際要打的量」和舊算法一樣(= budget)⇒ 王變多、菁英等比例變少,打完一場的總工作量不變。
+      //   本來就沒倒掛的關卡(單王、全小怪、王已明顯比菁英多)算出來和舊算法完全相同。
+      var defs = G.p2.map(function(h){ return (h && typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(h)) ? Math.min(0.6, ((h._sbAtk0 != null ? h._sbAtk0 : h.atk) || 0) * 0.01) : 0; });   // ★ 合併 BOSS 三段強化：用放大前的攻擊值
+      var maxNon = 0; G.p2.forEach(function(h, i){ if(rs[i] && !(typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(h)) && rs[i] > maxNon) maxNon = rs[i]; });
+      var rH = G.p2.map(function(h, i){
+        if(!rs[i]) return 0;
+        if(!(typeof _gearIsAdvBoss === 'function' && _gearIsAdvBoss(h))) return rs[i];
+        return Math.max(rs[i] * (1 - defs[i]), maxNon * (rs[i] >= 1 ? (SB.kMain || 1.3) : (SB.kSub || 1.15)));
+      });
+      var sumE = rH.reduce(function(a, x, i){ return a + x / (1 - defs[i]); }, 0) || 1;
+      var cH = budget / sumE;
       G.p2.forEach(function(h, i){
         if(!h || !(h.hp > 0)) return;
         var r = rs[i];
@@ -36020,8 +36035,8 @@ function _wbContribUid(opts){
           }
           h._sbTierStat = 1;
         }
-        var def = isB ? Math.min(0.6, ((h._sbAtk0 != null ? h._sbAtk0 : h.atk) || 0) * 0.01) : 0;
-        var hp = Math.max(1, Math.round(budget * r / sumR * (1 - def)));
+        var def = defs[i];
+        var hp = (SB.dispHp !== false) ? Math.max(1, Math.round(cH * rH[i])) : Math.max(1, Math.round(budget * r / sumR * (1 - def)));   // ★ 血量倒掛修正(王畫面血量≥同場菁英×1.3，整場實際量不變)
         var tH = T ? 1 + (T[0] - 1) * (eK.hp || 0) : 1, tN = T ? 1 + (T[1] - 1) * (eK.dmg || 0) : 1, tB = T ? 1 + (T[2] - 1) * (eK.dmg || 0) : 1;
         if(tH !== 1) hp = Math.max(1, Math.round(hp * tH));
         if(h._sbHpMul > 0) hp = Math.max(1, Math.round(hp * h._sbHpMul));   // ★ v5.714.0 主線個別敵人血量微調(第十二章劇情版龍王)   // 王自帶的攻擊值減傷越高,血量越少,讓實際要打的量一樣

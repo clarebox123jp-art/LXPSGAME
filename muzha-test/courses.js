@@ -379,7 +379,7 @@ Object.assign(window.MZPracticeCourses,{
     {"title":"重擊","action":"heavy","hint":"按住攻擊或 J，蓄滿後放開，擊中小怪。","event":"robo2-2","check":["heavy"]},
     {"title":"專屬・機關彈簧","action":"heavy","hint":"按住攻擊或 J，在前方做出彈簧","event":"robo2-3","touch":"按住攻擊，在前方做出彈簧","hold":false,"check":["spring"]},
     {"title":"S1・機關連結","action":"s1","hint":"按 E，全隊受到傷害 -10% 2 回合","event":"robo2-4","skill":"s1","chant":false,"check":["+dr"]},
-    {"title":"S2・重力加速攻擊","action":"s2","hint":"按 R，攻擊 300% 傷害 1 名敵人（無視護盾）","event":"robo2-5","skill":"s2","chant":false,"check":["hit"]},
+    {"title":"S2・重力加速攻擊","action":"s2","hint":"按 R，攻擊 300% 傷害 1 名敵人（無視護盾）","event":"robo2-5","skill":"s2","chant":false,"check":["hit","pierce"],"setup":"enemyShield"},
     {"title":"爆發・霸王投石機","action":"bu","hint":"按 Q，用最大HP×100%對隨機目標造成4次傷害,必中且無視有利狀態;同時全體友方獲得「強力連結」2回合(不會被消除、奪取或交換)","event":"robo2-6","skill":"bu","chant":true,"check":["four","pierce","+dr"],"setup":"enemyShield"}
   ]},
   image: {name:"冰法師",practice:{"count": 3, "allies": []},steps:[
