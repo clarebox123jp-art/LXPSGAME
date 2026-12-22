@@ -1715,8 +1715,13 @@ function txSF0(s,x,y){if(!window._mzSFOff&&!ctx.shadowBlur&&typeof ctx.fillStyle
 let MZQ=(()=>{try{const v=localStorage.getItem('mz_q');if(v!=null&&v!=='')return Math.max(0,Math.min(2,+v|0))}catch(e){}return (navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?1:0})(),MZQ_FIX=(()=>{try{return localStorage.getItem('mz_q')!=null}catch(e){return false}})(),MZQ_A=0,MZQ_N=0;
 const MZQ_DPR=[1.5,1,.85],MZQ_WFX=[6,4,3],MZQ_FX=[56,40,26],MZQ_SND=[14,9,6];   /* ★ v5.760.0(暫定) 老師 12-12 減粒子：同時播的技能動畫 10/5/3→6/4/3、特效粒子上限 90/55/35→56/40/26；元素粒子改用下一級的量(見 FXE.setQ) */
 {const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(d&&d.set)Object.defineProperty(ctx,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,MZQ>=2?0:MZQ?v*.5:v)}})}
-function mzqTick(ms){if(MZQ_FIX||MZQ>=2||paused||document.hidden)return;if(ms>200||ms<=0)return;MZQ_A+=ms;MZQ_N++;if(MZQ_N<120)return;const avg=MZQ_A/MZQ_N;MZQ_A=0;MZQ_N=0;
- if(avg>20){MZQ++;try{resize()}catch(e){}console.info('[迷宮] 畫面較慢(平均 '+avg.toFixed(1)+'ms)，自動改成省電特效 '+MZQ)}}
+/* ★ 12-23 畫質可以升回來：戰鬥中連續 10 秒都順(平均每格 <17.4ms)就升回一級(最高升到這台裝置的預設級)；升上去 45 秒內又變慢算失敗，
+   第一次失敗後要順 40 秒才再試，失敗兩次這一局就不再升(避免忽快忽慢)。 */
+let MZQ_OK=0,MZQ_UPT=-1e9,MZQ_BAD=0;
+function mzqTick(ms){if(MZQ_FIX||paused||document.hidden)return;if(ms>200||ms<=0)return;MZQ_A+=ms;MZQ_N++;if(MZQ_N<120)return;const avg=MZQ_A/MZQ_N,now=performance.now();MZQ_A=0;MZQ_N=0;
+ if(avg>20){MZQ_OK=0;if(MZQ<2){if(now-MZQ_UPT<45000)MZQ_BAD++;MZQ++;try{resize()}catch(e){}console.info('[迷宮] 畫面較慢(平均 '+avg.toFixed(1)+'ms)，自動改成省電特效 '+MZQ)}}
+ else if(avg>=17.4)MZQ_OK=0;
+ else if(S0&&S0.bt&&MZQ_BAD<2&&MZQ>Math.max(MZQ_DEF,mzLiteGet()==='on'?1:0)&&++MZQ_OK>=(MZQ_BAD?20:5)){MZQ_OK=0;MZQ--;MZQ_UPT=now;try{resize()}catch(e){}console.info('[迷宮] 畫面順暢(平均 '+avg.toFixed(1)+'ms)，特效升回 '+MZQ)}}
 let SNDV=[];function sndSlot(){const t=performance.now();SNDV=SNDV.filter(x=>t-x<300);if(SNDV.length>=MZQ_SND[MZQ])return false;SNDV.push(t);return true}
 const MZ_START_ZOOM=1.12
 let DPR=1,VW=0,VH=0,SC=1,SC0=1,ZM=MZ_START_ZOOM;
@@ -3327,7 +3332,7 @@ function t20Kind(s,c,big,num){const h0=TXT20EL;TXT20EL=null;if(!window.Text1220|
 function t20Draw(t,TM,b0){if(window._mzT20Off||!window.Text1220||!window.EL9||!txcOk())return false;const k=TM.a;if(TM.b||TM.c||!(k>0))return false;
  const ty=t.ty20,p=EL9.C[t.el20];if(!p)return false;const lite=!!(OP_FXOFF||window._mzFxOff||MZQ>=2||MZ_RM),sc=b0/Text1220.FS[ty];
  const key=ty+'|'+t.s+'|'+t.el20+'|'+b0+'|'+k.toFixed(3)+'|'+(lite?1:0);let e=T20C.get(key);
- if(!e){if(T20MT!==time){T20MT=time;T20MN=0}if(++T20MN>8)return false;const pic=EL9.img(t.el20);if(ty!==1&&!(pic&&pic.complete&&pic.naturalWidth))return false;
+ if(!e){if(T20MT!==MZFR){T20MT=MZFR;T20MN=0}if(++T20MN>8)return false;const pic=EL9.img(t.el20);if(ty!==1&&!(pic&&pic.complete&&pic.naturalWidth))return false;
   const f0=ctx.font,m=Text1220.size(ctx,ty,t.s);ctx.font=f0;const S=sc*k,W=m.x1-m.x0,H=m.y1-m.y0,cv=document.createElement('canvas');cv.width=Math.ceil(W*S)+2;cv.height=Math.ceil(H*S)+2;
   const q=cv.getContext('2d');q.setTransform(S,0,0,S,-m.x0*S+1,-m.y0*S+1);Text1220.paint(q,ty,String(t.s),p,pic,lite);
   e={c:cv,ox:-m.x0*S+1,oy:-m.y0*S+1,r:m.r,bw:((m.l+(ty===3?40:ty>=2?30:44))*(ty===3?1.25:1.09)+6)*sc,bh:[40,36,40,58][ty]*sc};T20C.set(key,e);if(T20C.size>300)T20C.delete(T20C.keys().next().value)}
@@ -3344,7 +3349,7 @@ function fx(o){S0.fx.push(Object.assign({t:0},o));if(S0.fx.length>MZQ_FX[MZQ])S0
    畫質：MZQ 0 全效、1 省電(粒子 6)、2 或關閉特效＝只留亮芯與弧線。 */
 function hit20Opt(){const off=!!(OP_FXOFF||window._mzFxOff||MZQ>=2);return {low:off||MZQ>0,off}}
 let H20T=-1,H20N=0;   /* ★ 效能保護(實測同畫面 20 多個命中同時畫會從 31 掉到 14 fps)：每格前 6 個全效、再 6 個省電畫法(省電模式共 6 個都省電)，其餘退回原本的白色小火花 */
-function hit20(f,k){if(!window.Hit1220||!f.el||!window.EL9||!EL9.C[f.el])return false;if(H20T!==time){H20T=time;H20N=0}if(++H20N>(MZQ?6:12))return false;const op=hit20Opt();if(H20N>6)op.low=true;try{return Hit1220.draw(ctx,{k,el:f.el,x:f.x,y:f.y,t:f.t,life:f.life||.5,a:f.a||0,r:f.r,lift:f.lift||0,fin:!!f.fin,heavy:!!(f.heavy||f.fin)},op)!==false}catch(err){return false}}
+function hit20(f,k){if(!window.Hit1220||!f.el||!window.EL9||!EL9.C[f.el])return false;if(H20T!==MZFR){H20T=MZFR;H20N=0}if(++H20N>(MZQ?6:12))return false;const op=hit20Opt();if(H20N>6)op.low=true;try{return Hit1220.draw(ctx,{k,el:f.el,x:f.x,y:f.y,t:f.t,life:f.life||.5,a:f.a||0,r:f.r,lift:f.lift||0,fin:!!f.fin,heavy:!!(f.heavy||f.fin)},op)!==false}catch(err){return false}}
 /* ★ T1218cd Codex 1220 木柵三王特效 05_muzha(fx1220_mzboss.js MZBoss1220＋fx1220_mzdetail.js MZDetail)：九尾空貓怪／杏花妖／巨木靈每招在原本出特效的回呼點改畫新主體，
    預警交給 Warning1220，傷害、時間、判定都不動。檔案沒載到或關閉特效時照舊畫原本的圈圈線條。 */
 const M20L={nine:.2,firefall:.48,pounce:.61,rain:.45,roots:.5,strangle:.3,bindOne:1.2,bind:1.2,fairy:1.14,seed:.95,nap:2,arrival:.9,burst:.69,claw:.52,wake:.56,steal:.76,charm:1.1,kiss:.55,blossom:.98,branch:.72,grow:1.42,absorb:1.03,wither:1.25,stele:1.52};
@@ -3940,7 +3945,7 @@ function buQTick(){if(!S0||S0.mp||!BUQ.length||performance.now()<(S0.buLk||0))re
   buLockNow();buGate.go=1;try{heroAt(q.i,()=>useBurst(q.mul))}finally{buGate.go=0}return}}
 function useBurst(mul){if(!mul&&!spellScope&&lockFar('bu'))return;if(!mul&&!spellScope&&instantArea(hero(),'bu'))return doCast('bu',1);if(S0.mp&&!mpAct('b'))return;const h=hero();if((h.cd.bu||0)>0){if(folCtx())return;btnNo('bBu');return}if((h.en||0)<BU_EN-1e-6){if(folCtx())return;btnNo('bBu');toast('⚡ 能量滿 '+BU_EN+' 顆才能放爆發（現在 '+Math.floor(h.en||0)+' 顆）',1600);return}if(!h.alive||ctrlLocked(h))return;if(h.st.rest){toast('調息中');return}
  if(!buGate(S0.ai,mul))return;if(spellMiss(h,'bu',BU_EN))return;h.dt=skDT(h.d.bu);const bu0=S0.buT;S0.buT=time+3;S0.buK=h.k;h.kbA=Math.max(h.kbA||0,time+3);const bc0=h.buCap;h.buCap={t:time+BU_CAP_T,m:new Map(),p:buCapP(bc0)};const cast=newCastFx(h,'bu'),ok=inCastFx(cast,()=>SK[gemSource(h,'bu')].bu(h));if(ok===false){S0.buT=bu0;h.buCap=bc0;return}   /* ★ 12-13 老師：怪物翻滾躲不掉爆發(爆發放出後 3 秒內怪物不會翻滾迴避) */realmWarmCast(h,'bu');try{mzBurstFx(gemFxHero(h,'bu'),cast)}catch(err){console.warn(err)}h.cd.bu=BU_CD;h.en=0;h.enT=0;   /* ★ 12-14 老師：「爆發放完，能量當然要歸零」 */if(S0.tut&&!folCtx())S0.tut.bu=1;   /* 詠唱過的爆發多耗 50% 能量(要回到 10 才能再用) */try{staSk(h,'bu')}catch(err){}S0.atkT=Math.max(S0.atkT,recOf(h,BU_REC));h.skA=.6;hitStop=.5;fx({k:'burst',x:S0.x,y:S0.y-40,c:'#ffd54a'});addTxt(S0.x,S0.y-110,'爆發！'+h.d.bu.n,'#ffd54a',1)}
-let hitStop=0;
+let hitStop=0,MZFR=0;   /* ★ 12-23 MZFR＝已畫的畫面格數：特效「每格上限」改用它歸零(原本用遊戲時間，爆發全場暫停／暫停時時間不走＝永不歸零，全部退回陽春圓圈) */
 let AC=null,sndOn=true;try{sndOn=JSON.parse(localStorage.getItem('mzrg')||'{}').snd!==false}catch(e){}
 /* ★ 12-13 老師：迷宮右上角控制選單(畫面在 muzha-test/mz_set.js)。音樂音量／音效音量／爆發語音／爆發特寫動畫 存在這台裝置的 mzrg(欄位名和格式跟主遊戲 settings 一樣：bgmVol、sfxVol 0～100，voiceOff、fxOff true＝關)，
    不寫進玩家的雲端存檔；流暢模式跟主遊戲共用同一個裝置鍵 lxps_lite_pref(auto/on/off)。
@@ -4129,6 +4134,7 @@ window.__mzAmbF=ambF;window.__mzAmbFSt=()=>({cur:AMBF.cur,on:ambFOn(),vol:AMBF.c
 function acx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 const ADVP={},ADVLAST={};
 function advBuf(src){if(!ADVP[src])ADVP[src]=fetch(src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>acx().decodeAudioData(b,ok,no))).catch(()=>null);return ADVP[src]}
+if(!FXD.SF['sfx-popup'])FXD.SF['sfx-popup']='sfx2/x_popup.mp3';if(!FXD.SF['sfx-fail'])FXD.SF['sfx-fail']='sfx2/x_error.mp3';   /* ★ 12-23 這兩個音效代號原本沒有對到檔案＝沒聲音(知識戰出題、撿寶叮咚、委託失敗)；沿用主遊戲的彈出音／錯誤音 */
 const SFX_ALIAS={'sfx-fire':'sfx-explode','sfx-burn':'sfx-explode','sfx-shield':'sfx-guard','sfx-magic':'sfx-fantasy','sfx-bell':'sfx-windchime','sfx-water':'sfx-cleopatra-burst','sfx-darkness':'sfx-darkorb-burst','sfx-attack':'sfx-normalatk','sfx-sword-slash':'sfx-sword'};
 /* 冒險模式音效：id、音量、延遲 ms、幾 ms 後淡出 */
 // 短提示只在動作切換時合成，重用遊戲音量和同時播放上限。
@@ -9790,10 +9796,13 @@ function btExits(B){const R=B.rc,ex=[];const sides=[[0,R.y0+T/2,R.y0-T/2],[2,R.y
    if(ok&&st===null)st=i;if(!ok&&st!==null){ex.push({d,a:o0+st*T,b:o0+i*T});st=null}}}B.ex=ex}
 function drawBtRoom(c,B){const R=B.rc,w=R.x1-R.x0,h=R.y1-R.y0;ctx.save();ctx.globalAlpha=INB()?Math.min(1,B.intro.t*2):Math.min(1,.3+B.t*3);
  ctx.fillStyle='rgba(15,0,25,.34)';ctx.beginPath();ctx.rect(cam.x-60,cam.y-60,c.vw+120,c.vh+120);ctx.rect(R.x0,R.y0,w,h);ctx.fill('evenodd');
+ const A20=window.Area1220&&Area1220.edge?Area1220:null;   /* ★ 12-23 戰鬥區外框：粗紅虛線→柔光能量邊界(有光點沿邊流動)；出口：一條直線→往場內照的藍色光門 */
+ if(A20){const bc=B.boss?'#ff5a4a':'#ffb347',pa=.84+.16*Math.sin(time*3),ph=(time*.22)%1,g0=ctx.globalAlpha;[[R.x0,R.y0+5,R.x1,R.y0+5],[R.x1-5,R.y0,R.x1-5,R.y1],[R.x1,R.y1-5,R.x0,R.y1-5],[R.x0+5,R.y1,R.x0+5,R.y0]].forEach(s=>A20.edge(ctx,s[0],s[1],s[2],s[3],bc,30,pa,ph));ctx.globalAlpha=g0}else{
  ctx.lineWidth=9;ctx.strokeStyle=B.boss?'rgba(255,70,50,.3)':'rgba(255,160,60,.3)';ctx.strokeRect(R.x0+5,R.y0+5,w-10,h-10);
- ctx.setLineDash([20,12]);ctx.lineDashOffset=-time*40;ctx.lineWidth=3;ctx.strokeStyle=B.boss?'#ff5a4a':'#ffb347';ctx.strokeRect(R.x0+5,R.y0+5,w-10,h-10);ctx.setLineDash([]);
+ ctx.setLineDash([20,12]);ctx.lineDashOffset=-time*40;ctx.lineWidth=3;ctx.strokeStyle=B.boss?'#ff5a4a':'#ffb347';ctx.strokeRect(R.x0+5,R.y0+5,w-10,h-10);ctx.setLineDash([])}
  (B.ex||[]).forEach(o=>{const hz=o.d===0||o.d===2,ed=B.ed,act=B.esc>0&&ed&&((o.d===0&&ed[1]<0)||(o.d===2&&ed[1]>0)||(o.d===3&&ed[0]<0)||(o.d===1&&ed[0]>0)),L0=hz?(o.d===0?R.y0+5:R.y1-5):(o.d===3?R.x0+5:R.x1-5);
-  ctx.lineWidth=act?11:7;ctx.strokeStyle='rgba(127,211,255,'+(act?1:.55+.45*Math.sin(time*5))+')';ctx.shadowBlur=0;ctx.beginPath();if(hz){ctx.moveTo(o.a+6,L0);ctx.lineTo(o.b-6,L0)}else{ctx.moveTo(L0,o.a+6);ctx.lineTo(L0,o.b-6)}ctx.save();ctx.globalAlpha*=.22;ctx.lineWidth+=8;ctx.stroke();ctx.restore();ctx.stroke();
+  if(A20){const s=o.d===0?[o.a+6,L0,o.b-6,L0]:o.d===2?[o.b-6,L0,o.a+6,L0]:o.d===3?[L0,o.b-6,L0,o.a+6]:[L0,o.a+6,L0,o.b-6];A20.gate(ctx,s[0],s[1],s[2],s[3],'#7fd3ff',act?58:44,act?1:.72+.28*Math.sin(time*5),(time*.5)%1)}else{
+  ctx.lineWidth=act?11:7;ctx.strokeStyle='rgba(127,211,255,'+(act?1:.55+.45*Math.sin(time*5))+')';ctx.shadowBlur=0;ctx.beginPath();if(hz){ctx.moveTo(o.a+6,L0);ctx.lineTo(o.b-6,L0)}else{ctx.moveTo(L0,o.a+6);ctx.lineTo(L0,o.b-6)}ctx.save();ctx.globalAlpha*=.22;ctx.lineWidth+=8;ctx.stroke();ctx.restore();ctx.stroke()}
   const dx=o.d===1?1:o.d===3?-1:0,dy=o.d===2?1:o.d===0?-1:0,tx=(hz?(o.a+o.b)/2:L0)-dx*30,ty=(hz?L0:(o.a+o.b)/2)-dy*24+4;
   ctx.font='bold 12px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#bfeaff';txSF('出口',tx,ty)});
  ctx.restore()}
@@ -10045,7 +10054,7 @@ function knowPower(){const B=S0.bt;
   else{addTxt(e.x,e.y-e.d.h-10,'全滅！','#ffe27a',1);killEnemy(e)}}}))}
 let NSTAR=null;   /* ★ 12-19 老師「連線時隊友看不到知識之星」：隊長傳來的星星 {x,y,t,fall,at} */
 function drawStars(){const B=S0.bt&&S0.mp===2?{star:NSTAR&&{...NSTAR,t:NSTAR.t+(performance.now()-NSTAR.at)/1000}}:S0.bt;
- S0.ens.forEach(e=>{if(e.hp>0&&e.boss&&e.st.invinc){const y=e.y-(e.gh||0)*12,r=e.d.h*.62;ctx.save();ctx.globalAlpha=.45+.2*Math.sin(time*8);ctx.strokeStyle='#ffe27a';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(e.x,y-e.d.h*.45,r,r*1.05,0,0,7);ctx.stroke();ctx.globalAlpha=.15;ctx.fillStyle='#fff6c0';ctx.fill();ctx.restore();
+ S0.ens.forEach(e=>{if(e.hp>0&&e.boss&&e.st.invinc){const y=e.y-(e.gh||0)*12,r=e.d.h*.62;ctx.save();ctx.globalAlpha=.45+.2*Math.sin(time*8);if(window.Area1220&&Area1220.shield){ctx.globalAlpha=1;Area1220.shield(ctx,e.x,y-e.d.h*.45,r,r*1.05,'#ffe27a',.8+.2*Math.sin(time*8),time)}else{ctx.strokeStyle='#ffe27a';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(e.x,y-e.d.h*.45,r,r*1.05,0,0,7);ctx.stroke();ctx.globalAlpha=.15;ctx.fillStyle='#fff6c0';ctx.fill()}ctx.restore();   /* ★ 12-23 BOSS 無敵：粗黃圈→護盾泡泡 */
   ctx.font='bold 16px '+FNT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';const s=S0.mp===2?'無敵':'無敵 '+Math.ceil(e.st.invinc.t)+'s';ctx.fillStyle='#ffe27a';txSF(s,e.x,y-e.d.h-64)}});
  if(!B||!B.star)return;const s=B.star;const fp=Math.min(1,s.t/s.fall);const y0=s.y-hAt(s.x,s.y-6)*12;
  const blink=s.t>STAR_LIFE-3&&Math.floor(s.t*8)%2;if(blink)return;
@@ -10201,7 +10210,7 @@ const AIK={
  bamboo(e,d){if(e.cd[0]<=0){const al=S0.ens.filter(o=>o.hp>0&&!o.boss&&dist(o.x,o.y,e.x,e.y)<360).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(al&&al.hp<al.mh){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);al.st.shield={t:R,v:25};fx({k:'ring',x:al.x,y:al.y-30,r:36,c:'#9be38a'});return false}}
   if(e.cd[1]<=0&&d<320){e.cd[1]=e.d.sk[1].c*R;const a=Math.atan2(S0.y-e.y,S0.x-e.x);sayE(e,1);windup(e,1,tele({sh:'r',x:e.x,y:e.y,a,len:330,w:52,dur:1,col:'o',ground:1}),o=>{hitAll(o,()=>{hurtHero(hero(),e.sp*2.5);if(Math.random()<.5)addSt(hero(),'para',1,1)});fx({k:'line',x:o.x,y:o.y,a:o.a,len:o.len,c:'#9be38a'})});return true}return false},
  slime(e,d){if(e.cd[0]<=0){const al=S0.ens.filter(o=>o.hp>0&&o!==e&&!o.boss&&o.hp<o.mh&&dist(o.x,o.y,e.x,e.y)<300)[0];if(al){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);dmgHealE(al,e.sp*1.2);return false}}
-  if(e.cd[1]<=0&&d<300){e.cd[1]=e.d.sk[1].c*R;sayE(e,1);windup(e,.6,tele({sh:'c',x:S0.x,y:S0.y,r:80,dur:.9,col:'o',ground:1}),o=>{hitAll(o,()=>{addSt(hero(),'slow',1,1)});S0.fx.push({k:'goo',x:o.x,y:o.y,r:80,t:0,life:4})});return true}return false},
+  if(e.cd[1]<=0&&d<300){e.cd[1]=e.d.sk[1].c*R;sayE(e,1);windup(e,.6,tele({sh:'c',x:S0.x,y:S0.y,r:80,dur:.9,col:'o',ground:1}),o=>{hitAll(o,()=>{addSt(hero(),'slow',1,1)});S0.fx.push({k:'goo',x:o.x,y:o.y,r:80,t:0,life:4,tea:e.ty==='teaSpirit'})});return true}return false},
  fairy(e,d){if(e.cd[0]<=0&&d<360){e.cd[0]=e.d.sk[0].c*R;sayE(e,0);const a=Math.atan2(S0.y-e.y,S0.x-e.x);windup(e,.7,tele({sh:'f',x:e.x,y:e.y,r:300,a,sp:.5,dur:.7,col:'o'}),o=>{for(let i=-2;i<=2;i++){const b=o.a+i*.22;S0.proj.push({x:e.x,y:e.y-30,vx:Math.cos(b)*330,vy:Math.sin(b)*330,r:10,own:'e',dmg:e.sp,c:'#ff8fd0',life:1.3,petal:1})}});return true}
   if(e.cd[1]<=0&&d<300){e.cd[1]=e.d.sk[1].c*R;sayE(e,1);windup(e,.8,tele({sh:'c',x:S0.x,y:S0.y,r:70,dur:.8,col:'o'}),o=>{hitAll(o,()=>{addSt(hero(),'blind',1,1)});fx(fxaTag({k:'area',x:o.x,y:o.y,r:70,c:'#ffe98a'},'fairy.s2'))});return true}return false},
  mimic(){return false}};
@@ -10447,7 +10456,7 @@ function twStrike(e,o,big){
  })
  if(st==='heal'&&drain)dmgHealE(e,e.mh*(big?.035:.01))   /* ★ 12-20 回血型台灣王要打中人才回血：躲開就不會回 */
  if(st==='drain'&&drain)dmgHealE(e,Math.min(e.mh*.03,drain*.6))
- if(!((big&&e.ty==='rm_gorgonqueen'&&RM20F.some(f=>f.e===e&&!f.ok))||rm20Add(e,o,big)))fx({k:'ring',x:e.x,y:e.y-25,r:140,c:'#ff925c'})
+ if(!((big&&e.ty==='rm_gorgonqueen'&&RM20F.some(f=>f.e===e&&!f.ok))||rm20Add(e,o,big)))fx({k:'ring',x:e.x,y:e.y-25,r:140,c:bElC(e)})
 }
 /* ★ T1218ab 台灣 BOSS 52 招技能特效(tw_fx.js)：一般招 j=序號×2、破解招 j=序號×2+1 */
 function twFxOn(){return !!window.TWFX&&!!OP_TELE&&!OP_FXOFF&&!MZ_RM}
@@ -10487,7 +10496,7 @@ function twBurst(e){const C20={},N=6,gap=.85,pre=1,nm='極・'+e.d.sk[1].n,{shap
   const dur=last?1.6:.8,t=twFxTag(tele({...o,dur,col:'r',ground:1,src:e}),e,last?1:0);
   S0.sched.push({t:dur*(assist?1.4:1),f:()=>{if(e.hp<=0||!S0.bt)return;quake20(C20);if(last)shake=Math.max(shake,10);
    let hitN=0;hitAll(t,()=>{const h=hero();hitN++;hurtHero(h,e.sp*(last?1.7:1.05),{src:e});if(status!=='drain'&&status!=='heal')addSt(h,status,last?1:.6,1)});
-   if(hitN&&(status==='heal'||status==='drain'))dmgHealE(e,e.mh*(last?.03:.008));rm20Add(e,t,last)||fx({k:'ring',x:t.x||e.x,y:(t.y||e.y)-20,r:last?220:110,c:'#ff6a3c'})}})}})}
+   if(hitN&&(status==='heal'||status==='drain'))dmgHealE(e,e.mh*(last?.03:.008));rm20Add(e,t,last)||fx({k:'ring',x:t.x||e.x,y:(t.y||e.y)-20,r:last?220:110,c:bElC(e)})}})}})}
 function twAI(e,dt,d,slow){
  const arena={x:L.boss.rx*CW*T,y:L.boss.ry*CH*T,w:CW*T,h:CH*T}
  const {shape}=e.d.tw,a=Math.atan2(S0.y-e.y,S0.x-e.x)
@@ -10542,7 +10551,8 @@ function bTeamPos(i){const t=S0.team[i];if(!t||!t.alive||t.port||t.inTea)return 
 function bNearTeam(x,y,skip){let b=-1,bd=1e9;S0.team.forEach((t,i)=>{if(i===skip)return;const p=bTeamPos(i);if(!p)return;const d=dist(x,y,p.x,p.y);if(d<bd){bd=d;b=i}});return b}
 function bRandTeam(){const a=[];S0.team.forEach((t,i)=>{if(bTeamPos(i))a.push(i)});return a.length?a[Math.floor(Math.random()*a.length)]:-1}
 function bDashTo(e,x,y,stop){const a=Math.atan2(y-e.y,x-e.x),d=Math.max(0,dist(e.x,e.y,x,y)-stop),n=8;for(let i=0;i<n;i++)stepE(e,Math.cos(a)*d/n,Math.sin(a)*d/n);e.face=x>=e.x?1:-1}
-function bBurstPrep(e,name,dur){e.en=0;e.bursting=1;M20('burst',{ty:e.ty==='xing'||e.ty==='tree'?e.ty:'cat',x:e.x,y:e.y-e.d.h*.4,r:102});for(const k of ['stun','sleep','root','para','freeze'])delete e.st[k];e.down=0;if(e.napping)endBossNap(e);e.st.invinc={t:dur};e.state='rec';e.wt=dur;e.castN=name;e.castAt=time;bCut(e,name);S0.sched.push({t:dur,f:()=>{e.bursting=0}})}
+function bElC(e){return (ELC[elNorm(gemAffinity(e))]||[])[0]||'#ff925c'}
+function bBurstPrep(e,name,dur){e.en=0;e.bursting=1;if(e.ty==='cat'||e.ty==='xing'||e.ty==='tree'||!(window.Area1220&&Area1220.pool)||OP_FXOFF||window._mzFxOff)M20('burst',{ty:e.ty==='xing'||e.ty==='tree'?e.ty:'cat',x:e.x,y:e.y-e.d.h*.4,r:102});else fx({k:'bchg',e,x:e.x,y:e.y,r:Math.max(64,Math.min(104,(e.d.h||80)*.85)),c:bElC(e),life:1.25});   /* ★ 12-23 台灣／沙漠 BOSS 蓄力改用自己的元素色、畫在身後 */for(const k of ['stun','sleep','root','para','freeze'])delete e.st[k];e.down=0;if(e.napping)endBossNap(e);e.st.invinc={t:dur};e.state='rec';e.wt=dur;e.castN=name;e.castAt=time;bCut(e,name);S0.sched.push({t:dur,f:()=>{e.bursting=0}})}
 /* ===== 九尾空貓怪 ===== */
 function catAI2(e,dt,d,slow){const hpP=e.hp/e.mh;   /* ★ T1218ad 能量只在 eAI 回一次(原本這裡又回一次＝2.5 秒 1 格) */
  if(!e.stealAt)e.stealAt=time+30;if(time>=e.stealAt){e.stealAt=time+30;catSteal(e)}
@@ -10638,10 +10648,10 @@ function step0(now){requestAnimationFrame(step);
  }
  DTL=dt;if(S0.resting&&S0.mp&&window.__mzTea&&!window.__mzTea.isOpen()){try{window.__mzMP?.backFromRest?.()}catch(_){}if(S0.resting){S0.resting=null;paused=false}}   /* ★ 12-20 老師「隊友回茶館再回迷宮整片綠色」保護：茶館已經關了卻還停在休息狀態＝畫面不再畫，自動接回迷宮 */
  if(S0.resting){paused=true;mpRun()}try{if(orbFz()){mpRun();try{window.__mzMP.tick&&window.__mzMP.tick(dt)}catch(e){console.error(e)}orbFzTick()}else if(!paused||mpRun()){   /* ★ 連線 B-3：連線局開視窗(背包、暫停、答題)時世界照常進行，只是自己的角色不動；不然隊長一開視窗大家的怪都停 */if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else if(readingQuestion()){kbTick(S0.bt,dt)}
- else if(!S0.mp&&performance.now()<(S0.buFz||0)){/* 爆發全場暫停 1 秒 */}else{try{buQTick()}catch(e){_mzErr('buq',e)}if(hitStop>0){hitStop-=dt;if(mzDetails.impact&&!S0.mp)dt*=.15}else if(mzDetails.slow&&!S0.mp&&now<S0.slowUntil)dt*=.42;update(dt)}}}catch(e){_mzErr('update',e)}
+ else if(!S0.mp&&performance.now()<(S0.buFz||0)){/* 爆發全場暫停 1 秒 */for(const f of S0.fx)if(f.k==='burst')f.t+=dt   /* ★ 12-23 暫停時爆發光環自己照常播完(原本停在第一格 1 秒) */}else{try{buQTick()}catch(e){_mzErr('buq',e)}if(hitStop>0){hitStop-=dt;if(mzDetails.impact&&!S0.mp)dt*=.15}else if(mzDetails.slow&&!S0.mp&&now<S0.slowUntil)dt*=.42;update(dt)}}}catch(e){_mzErr('update',e)}
     /* 教學游標每一格畫面都跟著鏡頭更新(開場演出鏡頭在移動時也要跟上) */
  if(S0.resting||document.hidden||skipPanelFrame(now))return;
- try{draw();teamPointers()}catch(e){OVQ=null;_mzErr('draw',e);try{ctx.reset?ctx.reset():ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}catch(_){}}
+ try{MZFR++;draw();teamPointers()}catch(e){OVQ=null;_mzErr('draw',e);try{ctx.reset?ctx.reset():ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}catch(_){}}
  if(S0&&S0.tut)try{tutPtrUpd()}catch(_){}
  try{WFX.forEach(wfxPos);stepTick();   /* 只在探索時輕聲播放腳步 */hudT-=dt;if(hudT<=0){hudT=MZQ===2?.135:.1;hud()}miniT-=dt;if(miniT<=0){miniT=MZQ===2?.36:.25;drawMini()}}catch(e){_mzErr('hud',e)}}
 /* ★ 12-07 主管檢查：畫面出錯時自動略過，不會整個凍住 */
@@ -11992,7 +12002,7 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  if(!bounds3){drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1)}brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);if(!bounds3)drawWake2();if(!bounds3&&(!Realms.trees[TREE]||rlNewArt()))mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors();L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
  // 預警
  if(drillKey){altarZoneG();altarWall()}if(drillCourse)labField();if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();try{gfxDrawG()}catch(_){}try{sigDrawG()}catch(_){}   /* ★ v5.728.0 設定可關警戒區域 */
- S0.fx.forEach(f=>{if(f.k==='goo'){ctx.fillStyle='rgba(150,110,60,.45)';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill()}if(f.k==='spore'){const q=Math.max(0,1-f.t/f.life);ctx.fillStyle='rgba(150,80,200,'+(.38*Math.min(1,q*3))+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill();ctx.fillStyle='rgba(210,160,255,'+(.5*q)+')';for(let i=0;i<5;i++){const a=i*1.26+time*.8;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.r*.55,f.y+Math.sin(a)*f.r*.35-6-((time*20+i*9)%18),4,0,7);ctx.fill()}}});
+ S0.fx.forEach(f=>{if(mzGfx(f))return;if(f.k==='goo'){ctx.fillStyle='rgba(150,110,60,.45)';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill()}if(f.k==='spore'){const q=Math.max(0,1-f.t/f.life);ctx.fillStyle='rgba(150,80,200,'+(.38*Math.min(1,q*3))+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.7,0,0,7);ctx.fill();ctx.fillStyle='rgba(210,160,255,'+(.5*q)+')';for(let i=0;i<5;i++){const a=i*1.26+time*.8;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*f.r*.55,f.y+Math.sin(a)*f.r*.35-6-((time*20+i*9)%18),4,0,7);ctx.fill()}}});
  try{if(!bounds3&&Realms.trees[TREE]&&window.RealmWeatherFX?.ground)RealmWeatherFX.ground(ctx,S0)}catch(err){}   /* ★ T1218ai 老師 12-19：沙地腳印畫在地面層，不蓋住角色 */
  // 物件與角色依 y 排序
  /* ★ 12-09 效能：整張地圖的物件、怪物以前每一格全部都畫(畫面外也畫)；改成只畫畫面附近的(邊界留很寬，畫面上看起來完全一樣)。
@@ -12125,21 +12135,36 @@ function drawForestSeal(f,p){
    位置、半徑、顏色、時間都用原本特效的資料，判定不動。效能保護：每格最多 4 個(省電 2 個)用新畫法，其餘與半徑 24 以下的小環照舊；最省／關閉特效時全部照舊。 */
 const A20K={ring:1,poof:1,line:1,area:1,burst:1,mdie:1,elReact:1,elAdv:1,brk:1};let A20N=0,A20T=-1;
 function a20Col(c){if(typeof c!=='string')return null;if(/^#[0-9a-f]{6}$/i.test(c))return c;if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return null}
-function area20(f){if(!window.Area1220||OP_FXOFF||window._mzFxOff||MZ_RM||MZQ>=2||f.seal)return false;if(A20T!==time){A20T=time;A20N=0}if(A20N>=(MZQ?2:4))return false;
- if((f.k==='ring'||f.k==='area')&&!(f.r>=24))return false;A20N++;
+/* ★ 12-23 老師「還是有醜醜的特效」：最省電／關特效／超過每格上限時，改貼預先畫好的精緻貼圖(Area1220.lite)，不再退回光禿禿的圓圈、方塊、圓點 */
+/* 地面層特效(畫在角色腳下)：黏液／孢子毒沼改成水窪貼圖；bchg＝台灣、沙漠 BOSS 爆發蓄力(用 BOSS 自己的元素色，畫在 BOSS 身後，不再借九尾貓的橘色風車蓋住整隻 BOSS) */
+function mzGfx(f){const k=f.k;if(k!=='goo'&&k!=='spore'&&k!=='bchg')return false;const A=window.Area1220;if(!A||!A.pool)return false;const g=ctx.globalAlpha;
+ if(k==='bchg'){const e=f.e,p=f.t/f.life;if(!e||e.hp<=0||!(p>=0&&p<1))return true;const C=A.hex(f.c),R=f.r,en=Math.min(1,p*5)*Math.min(1,(1-p)*4),W=R/.925,fl=A.spr.flare(C),n=MZQ?5:9;
+  ctx.save();ctx.translate(e.x,e.y);ctx.scale(1,.5);ctx.rotate(time*1.3);ctx.globalAlpha=g*.85*en;ctx.drawImage(A.spr.disc(C),-W,-W,2*W,2*W);ctx.restore();
+  for(let i=0;i<3;i++){const u=(p*2.4+i/3)%1;ctx.globalAlpha=g;A.ringAt(ctx,e.x,e.y,R*(1.75-1.3*u),.5,C,en*u*.9)}
+  for(let i=0;i<n;i++){const u=(p*2+i*.137)%1,a=i*2.4,d=R*(1.05-.55*u),z=5+6*Math.sin(u*Math.PI);ctx.globalAlpha=g*en*Math.sin(u*Math.PI);ctx.drawImage(fl,e.x+Math.cos(a)*d-z,e.y+Math.sin(a)*d*.5-(e.d.h||60)*.9*u-z,2*z,2*z)}
+  ctx.globalAlpha=g;return true}
+ const q=Math.max(0,1-f.t/f.life),a=Math.min(1,q*4,f.t*5+.25);
+ if(k==='goo')return A.pool(ctx,f.x,f.y,f.r,f.r*.7,f.tea?'#a9742e':'#9fe06c',f.tea?'#4a2c12':'#2f7a3c',.86*a,time+f.x*.01);
+ if(!A.pool(ctx,f.x,f.y,f.r,f.r*.7,'#a866dc','#4f2580',.66*Math.min(1,q*3),time+f.x*.01))return false;
+ const s=A.spr.puff('#dcb4ff');for(let i=0;i<5;i++){const a2=i*1.26+time*.8,u=(time*.9+i*.23)%1,z=10+8*u;ctx.globalAlpha=g*.8*q*Math.sin(u*Math.PI);ctx.drawImage(s,f.x+Math.cos(a2)*f.r*.55-z/2,f.y+Math.sin(a2)*f.r*.35-6-18*u-z/2,z,z)}ctx.globalAlpha=g;return true}
+let L20T=-1,L20N=0;
+function a20Lite(f){const A=window.Area1220;if(!A||!A.lite||f.k==='mdie'||f.k==='brk')return false;const el=f.el||f.advEl,ek=f.k==='elReact'||f.k==='elAdv',p=Math.min(1,f.t/(f.life||.5));if(MZQ>=2){if(L20T!==MZFR){L20T=MZFR;L20N=0}if(++L20N>6&&p>.4)return true}   /* 最省電：同一格第 7 個以後、已經淡掉一半的直接不畫 */
+ return A.lite(ctx,f.k,p,{x:f.x,y:f.y,r:f.r,len:f.len,a:f.a,el,gp:gpOn()?GP:1,low:MZQ>0,fast:MZQ>=2,sc:SC*DPR,C:ek?(ELC[el]||ELC.light)[0]:f.c})}
+function area20(f){if(!window.Area1220||f.seal)return false;if(OP_FXOFF||window._mzFxOff||MZ_RM||MZQ>=2)return a20Lite(f);if(A20T!==MZFR){A20T=MZFR;A20N=0}if(A20N>=(MZQ?2:4))return a20Lite(f);
+ if((f.k==='ring'||f.k==='area')&&!(f.r>=24))return a20Lite(f);A20N++;
  const p=Math.min(1,f.t/(f.life||.5)),el=f.el||f.advEl,C=(f.k==='elReact'||f.k==='elAdv')?(ELC[el]||[])[0]:a20Col(f.c),
   R=f.k==='ring'||f.k==='area'?f.r:f.k==='mdie'?(f.boss?130:69):f.k==='burst'?f.r||151:f.k==='poof'?f.r||52:f.r||0;
- ctx.save();try{if(f.k==='line'){ctx.translate(f.x,f.y);ctx.rotate(f.a||0);ctx.scale(Math.max(.3,(f.len||431)/431),1);ctx.translate(-98,-202)}else ctx.translate(f.x-320,f.y-202);Area1220.draw(ctx,f.k,p,{R:R||0,C,low:MZQ>0})}catch(err){return false}finally{ctx.restore()}return true}
+ ctx.save();try{if(f.k==='line'){ctx.translate(f.x,f.y);ctx.rotate(f.a||0);ctx.scale(Math.max(.3,(f.len||431)/431),1);ctx.translate(-98,-202)}else ctx.translate(f.x-320,f.y-202);Area1220.draw(ctx,f.k,p,{R:R||0,C,low:MZQ>0,el})}catch(err){return false}finally{ctx.restore()}return true}
 /* ★ Codex 12-22 fxArea 範圍演出層：有 fxa 的 area 改畫專屬演出(原點＝範圍中心、半徑＝原本範圍)。關閉特效／減少動態／最省(MZQ≥2)／半徑 24 以下 ⇒ 照舊；
    省電時用低效能版；每格最多 3 個(省電 2 個)，超過的照舊畫法。合併掉的重複底光(fxaDup)不畫。 */
 let FXA_N=0,FXA_TT=-1;
 function fxaDraw(f){if(f.fxaDup)return true;const L0=window.FXA1222;if(!L0||OP_FXOFF||window._mzFxOff||MZ_RM||MZQ>=2||f.seal||!(f.r>=24))return false;
- if(FXA_TT!==time){FXA_TT=time;FXA_N=0}if(FXA_N>=(MZQ?2:3))return false;const p=f.t/(f.life||.95);if(!(p>0&&p<1))return true;FXA_N++;
+ if(FXA_TT!==MZFR){FXA_TT=MZFR;FXA_N=0}if(FXA_N>=(MZQ?2:3))return false;const p=f.t/(f.life||.95);if(!(p>0&&p<1))return true;FXA_N++;
  ctx.save();try{ctx.translate(f.x,f.y);return L0.draw(ctx,f.fxa,p,f.r,MZQ>0||!!window.mzLite)}catch(err){return false}finally{ctx.restore()}}
 function drawFx(f){if(f.k&&f.k.charCodeAt(0)===115&&f.k.startsWith('sig'))return sigDrawFx(f);if(f.k==='mzb20')return m20Draw(f);if(f.k==='hit20'){if(f.t<f.life&&!hit20(f,'hit')&&f.t<.22)drawFx({k:'spark',x:f.x,y:f.y,c:f.heavy?'#ffd54a':'#fff',t:f.t,life:.22});return}if(f.k==='shotImpact')return drawShotImpact(f);if(f.k==='area'&&f.fxa&&fxaDraw(f))return;if(f.k!=='mdie'&&A20K[f.k]&&area20(f))return;if(f.k==='elReact'||f.k==='elAdv')return elDrawFx(f,Math.min(1,f.t/(f.life||.5)));if(f.k==='chargeArc'||f.k==='chargeWave'){if(f.el&&hit20(f,f.k))return;return chargeWave(f,Math.min(1,f.t/f.life))}if(f.k==='mdie'){drawMDie(f);area20(f);return}const p=f.t/(f.life||.5);ctx.save();ctx.globalAlpha=Math.max(0,1-p);
  if(f.seal){drawForestSeal(f,p);ctx.restore();return}
  if(f.k==='spark'){const big=f.c!=='#fff';ctx.globalAlpha=1-p;
-  ctx.strokeStyle=big?'#ffd54a':'#fff';ctx.lineWidth=(big?5:3)*(1-p)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,(10+p*(big?46:30)),(10+p*(big?46:30))*.7,0,0,7);ctx.stroke();
+  if(!(window.Area1220&&Area1220.lite&&Area1220.lite(ctx,'ring',p,{x:f.x,y:f.y,r:big?40:28,gp:.7,C:big?'#ffd54a':'#ffffff'}))){ctx.strokeStyle=big?'#ffd54a':'#fff';ctx.lineWidth=(big?5:3)*(1-p)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,(10+p*(big?46:30)),(10+p*(big?46:30))*.7,0,0,7);ctx.stroke()}ctx.globalAlpha=1-p;
   const star=(x,y,r,rot)=>{ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.38:r,a=rot+i*Math.PI/4;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};
   ctx.fillStyle=big?'#fff3a0':'#fff';star(f.x,f.y,(big?26:16)*(1-p*.6),p*2);
   ctx.fillStyle=f.c;for(let i=0;i<(big?7:5);i++){const a=i*(6.283/(big?7:5))+f.x*.37,d=10+p*(big?54:36);star(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8,(big?7:5)*(1-p),a)}
