@@ -147,7 +147,7 @@ function trigTick(){if(time<chkT)return;chkT=time+1;const D=S0.dk;if(!D||D.test|
 function enterDragon(o){const D=S0.dk;if(S0.bt)return toast('戰鬥中不能進去');if(D.st!==1)return;
  D.ret={x:S0.x,y:S0.y};const R=rmBy('dragon');teleTeam(W2(R,RD[D.k].entry));D.in=1;
  if(!L.objs.some(q=>q.k==='dk8x'&&q.rm==='dragon')){const p=W2(R,RD[D.k].exit);L.objs.push({k:'dk8x',rm:'dragon',x:p.x,y:p.y-10})}
- setTimeout(()=>{if(S0&&S0.dk===D)quiz5()},350)}
+ D.qk=0;D.qOn=0;D.qT=0;D.qp=0;setTimeout(()=>{if(S0&&S0.dk===D&&D.in&&D.st===1&&!S0.bt&&$('modal').style.display!=='flex')quiz5()},350)}
 function backTo(ret){if(!ret)return;let p=null;try{p=safeLand(ret.x,ret.y,{x:ret.x,y:ret.y+50})}catch(e){}teleTeam(p||ret)}
 function leaveRoom(kind){if(S0.bt)return toast('戰鬥中不能離開');releaseAll();if(kind==='vault'){backTo(S0.dkv.ret);S0.dkv.in=0;return}const D=S0.dk;D.in=0;if(D.test){testExit();return}backTo(D.ret)}
 function testExit(){try{releaseAll()}catch(e){}try{$('boss').style.display='none'}catch(e){}try{closeModal()}catch(e){}
@@ -167,20 +167,29 @@ function vaultTick(){const V=S0.dkv;if(!V||V.st!==2)return;
  if(show){if(!el){el=document.createElement('div');el.id='dk8Tm';el.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(0,0,0,.6);color:#ffe27a;border-radius:10px;padding:4px 14px;font:800 18px system-ui,sans-serif';document.body.appendChild(el)}el.style.display='block';el.textContent='⏳ 寶箱怪逃走倒數 '+Math.max(0,Math.ceil(V.end-time))+' 秒'}else if(el)el.style.display='none'}
 
 /* ---- 五題關卡 ---- */
-function quiz5(){{const m=document.getElementById('dk8Msg');if(m)m.style.opacity=0}const D=S0.dk,dl=RD[D.k].dlg,K=KINGS[D.k];let k=0;const used=new Set();
+function quiz5(){{const m=document.getElementById('dk8Msg');if(m)m.style.opacity=0}const D=S0.dk,dl=RD[D.k].dlg,K=KINGS[D.k];let k=D.qk||0;const used=new Set();D.qOn=1;D.qT=0;
  const pick=()=>{for(let n=0;n<25;n++){const q=nextQ();if(q&&!used.has(q[0])){used.add(q[0]);return q}}return nextQ()};
  const ask=()=>{const q=pick();if(!q){closeModal();toast('題庫還沒載入，先回上一區');failQuiz(1);return}const opts=q[1].map((s,i)=>({s,i})).sort(()=>Math.random()-.5);
-  advSfx('sfx-gentle',.45);
+  advSfx('sfx-gentle',.45);D.qk=k;
   showModal('<h2>🐉 '+esc(K.n)+'的五題試煉</h2><div style="display:flex;gap:10px;align-items:center;margin:2px 0 6px"><img src="'+IMGB+'icon_'+D.k+'.webp?v='+DKV+'" alt="" style="width:64px;height:64px;image-rendering:pixelated;transform:scaleX(-1)"><p style="margin:0;font-weight:700">'+(k===0?esc(dl.intro)+'<br>':'')+'「'+esc(dl.prompts[k])+'」</p></div><p>第 '+(k+1)+'／5 題（要全部答對，答錯就會被趕出去）　<span style="color:#668;font-size:13px">科目：'+curSub()+'</span></p><div class="q">'+examPic(q[4])+esc(q[0])+'</div><div class="ch">'+opts.map(o=>'<button data-i="'+o.i+'">'+esc(o.s)+'</button>').join('')+'</div><p id="qres"></p>',false);
-  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];S0.qAll=(S0.qAll||0)+1;try{mzRec(q,ok)}catch(e){}
+  $('mbox').dataset.dk8q='1';$('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];S0.qAll=(S0.qAll||0)+1;try{mzRec(q,ok)}catch(e){}
    $('mbox').querySelectorAll('.ch button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])qMark(x,1,ok?'✔ 答對':'✔ 正確答案')});try{qStamp(ok)}catch(e){}
-   if(ok){S0.qOk=(S0.qOk||0)+1;advSfx('sfx-quiz-correct',.7);k++;if(k>=5){$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 五題全對！</span><p style="font-weight:700">「'+esc(dl.pass)+'」</p>';setTimeout(()=>{closeModal();passQuiz()},1500)}else{$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 答對了！下一題…</span>';setTimeout(ask,900)}}
-   else{advSfx('sfx-quiz-wrong',.7);qMark(b,0);$('qres').innerHTML=qAns(q[1][q[2]])+'<span class="ng">答錯了！</span><p style="font-weight:700;color:#b3261e">「'+esc(dl.fail)+'」</p>';setTimeout(()=>{closeModal();failQuiz()},1500)}})};
+   if(ok){S0.qOk=(S0.qOk||0)+1;advSfx('sfx-quiz-correct',.7);k++;if(k>=5){$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 五題全對！</span><p style="font-weight:700">「'+esc(dl.pass)+'」</p>';setTimeout(()=>{if($('mbox').dataset.dk8q)closeModal();D.qOn=0;D.qk=0;passQuiz()},1500)}else{D.qk=k;$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 答對了！下一題…</span>';setTimeout(()=>{if($('mbox').dataset.dk8q&&$('modal').style.display==='flex')ask();else D.qOn=0},900)}}
+   else{advSfx('sfx-quiz-wrong',.7);qMark(b,0);$('qres').innerHTML=qAns(q[1][q[2]])+'<span class="ng">答錯了！</span><p style="font-weight:700;color:#b3261e">「'+esc(dl.fail)+'」</p>';setTimeout(()=>{if($('mbox').dataset.dk8q)closeModal();D.qOn=0;D.qk=0;failQuiz()},1500)}})};
  ask()}
+/* ★ T1218dq 12-22 老師「測試龍王戰：樹長出來、小人跳進迷宮後就卡死，重開遊戲才出現龍王戰」：
+   五題只在進巢穴後 0.35 秒彈一次；那一刻若剛好有別的視窗(祝福、專屬玩法說明、提示…)，題目被蓋掉就再也不出來 ⇒ 卡在巢穴裡。
+   守門：人在龍王巢穴、還沒答完五題、沒在戰鬥、畫面上沒有任何視窗 0.6 秒 ⇒ 從答到的那一題接著出題。 */
+{const f=showModal;showModal=function(){try{delete $('mbox').dataset.dk8q}catch(e){}return f.apply(this,arguments)}}
+{const f=closeModal;closeModal=function(){try{delete $('mbox').dataset.dk8q}catch(e){}return f.apply(this,arguments)}}
+function quizGuard(dt){const D=S0.dk;if(!D||!D.in||D.st!==1||D.qp||S0.bt||S0.dead||S0.won||S0.ens.some(e=>e.dk8&&e.hp>0))return;
+ const m=$('modal'),open=m&&m.style.display==='flex',ours=open&&$('mbox').dataset.dk8q;
+ if(ours){D.qT=0;return}if(open){D.qT=0;return}
+ D.qT=(D.qT||0)+dt;if(D.qT>=.6){D.qT=0;D.qOn=0;try{quiz5()}catch(e){console.error('[dk8] quiz',e)}}}
 function failQuiz(noSeal){const D=S0.dk;shake=Math.max(shake,18);hitStop=.25;roarSnd(1);advSfx('sfx-earthquake',.6);
  if(D.test){D.in=0;testExit();return}
  if(!noSeal){D.st=3;L.objs.forEach(o=>{if(o.k==='dk8g')o.gone=1});}D.in=0;backTo(D.ret);toast(noSeal?'先回上一區':'吼——！被龍王趕回上一區，巢穴的入口封起來了。這次沒有獎勵。',3200)}
-function passQuiz(){const D=S0.dk;const e=spawnDragon();startBattle(e,1);S0.bossX=e;try{$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);$('boss').style.display='block'}catch(_){}
+function passQuiz(){const D=S0.dk;D.qp=1;const e=spawnDragon();startBattle(e,1);S0.bossX=e;try{$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);$('boss').style.display='block'}catch(_){}
  try{bossIntro(e)}catch(_){toast(e.d.n+'出現了！',2600)}
  setTimeout(()=>{try{if(S0&&e.hp>0&&bossDexAdd(e.ty)){advSfx('sfx-goddess',.6);bossGuideShow(e,1)}}catch(err){}},4300)}
 
@@ -385,7 +394,7 @@ function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if
 {const f=update;update=function(dt){f(dt);if(!S0||!S0.dk)return;try{
   if(S0.dkWipe){S0.dkWipe=0;wipeDo()}
   const D=S0.dk;if(D.go&&!paused&&!S0.bt){const m=$('modal');if(!m||m.style.display!=='flex'){D.go=0;D.st=1;enterDragon()}}
-  if(S0.bt)actTick(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();
+  if(S0.bt)actTick(dt);quizGuard(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();
  }catch(e){console.error('[dk8]',e)}}}
 {const f=title;title=function(){const r=f.apply(this,arguments);try{addTestBtn()}catch(e){}return r}}
 function addTestBtn(){if(OFF)return;const tS=$('tS');if(!tS||tS.hidden||$('dk8T'))return;const b=document.createElement('button');b.id='dk8T';b.textContent='🐉 測試龍王戰';tS.parentNode.insertBefore(b,tS);

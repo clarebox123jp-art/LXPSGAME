@@ -4132,7 +4132,7 @@ self.MZ_PACK=[
 ["muzha-test/img/dk8/sc_xingchen_omni_dragon.webp", 590638, "b8e47a843296c21577c0956f"],
 ["muzha-test/img/dk8/sc_xingchen_omni_dragon_fg.webp", 189382, "067437a772205cecf9d9fed7"],
 ["muzha-test/img/dk8/vault_gate.webp", 124394, "eae4e3825b5b67a494d6e6d4"],
-["muzha-test/dragon8.js", 60342, "45a384bd17d0ba84a34a92be"],
+["muzha-test/dragon8.js", 61743, "67f586fe6c434b93b22bfaf9"],
 ["邪骨暗龍王BGM.m4a", 1500524, "94f323a302729b5938d72d48"],
 ["草龍王BGM.m4a", 984349, "5d3bd31834e149b98169095f"],
 ["地龍王戰BGM.m4a", 2046353, "97f57482c5ec1dc4af946476"],
