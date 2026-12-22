@@ -348,10 +348,21 @@ function dfx(e,layer){const A=e.dkA,K=KINGS[e.ty];if(!window.dragonFX)return;con
  if(e.dkSh&&e.st.shield&&(!A||A.anim!=='shield'))run('shield',.5);
  if(layer===1){const P=S0.dkPortal;if(P){try{window.dragonFX(ctx,{x:P.x,y:P.y,scale:.62,face:1,p:.5,t:time,action:'portal',color:P.c,tx:0,ty:0,layer:1,low})}catch(err){}}
   const O=S0.dkOrbs;if(O&&O.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const b of O){ctx.drawImage(orbSpr(b.c),b.x-18,b.y-18,36,36)}ctx.restore()}
-  if(A&&A.rings){ctx.save();ctx.strokeStyle=K.c;ctx.lineWidth=5;for(const R of A.rings){if(!R.r||R.r>360)continue;ctx.globalAlpha=Math.max(0,1-R.r/380);ctx.beginPath();ctx.ellipse(R.x,R.y,R.r,R.r,0,0,7);ctx.stroke()}ctx.restore()}}}
-function drawParts(e){if(!e.dkP||e.dkHide||!S0.bt)return;ovl(()=>{ctx.save();for(const P of e.dkP){const p=partPos(e,P);ctx.globalAlpha=P.br?.75:(time-(P.hitT||-9)<.4?1:.55);ctx.lineWidth=3;
-  if(P.br){ctx.strokeStyle='#888';ctx.beginPath();ctx.moveTo(p.x-6,p.y-6);ctx.lineTo(p.x+6,p.y+6);ctx.moveTo(p.x+6,p.y-6);ctx.lineTo(p.x-6,p.y+6);ctx.stroke();continue}
-  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.stroke();ctx.strokeStyle=KINGS[e.ty].c;ctx.beginPath();ctx.arc(p.x,p.y,8,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,P.hp/P.mh));ctx.stroke()}
+  if(A&&A.rings){ctx.save();ctx.strokeStyle=K.c;ctx.lineWidth=5;for(const R of A.rings){if(!R.r||R.r>360)continue;ctx.globalAlpha=Math.max(0,1-R.r/380);if(window.Area1220&&Area1220.ringAt&&Area1220.ringAt(ctx,R.x,R.y,R.r,1,K.c,1))continue;ctx.beginPath();ctx.ellipse(R.x,R.y,R.r,R.r,0,0,7);ctx.stroke()}ctx.restore()}   /* ★ 12-23 擴散環改柔光環貼圖 */}}
+/* ★ 12-23 老師「醜醜的特效」：部位標記原本是灰色叉叉＋光禿禿的圓弧→水晶準星徽章(深色底、柔光寶石、圓頭血量環)，打壞的部位改畫碎裂水晶。底圖每種顏色只畫一次。 */
+const PSPR={};function partSpr(c,br){const k=c+(br?'x':'');let s=PSPR[k];if(s)return s;s=PSPR[k]=document.createElement('canvas');s.width=s.height=108;const q=s.getContext('2d');q.scale(3,3);q.translate(18,18);q.lineCap=q.lineJoin='round';
+ let g=q.createRadialGradient(0,0,0,0,0,17);g.addColorStop(0,'rgba(8,12,28,.84)');g.addColorStop(.6,'rgba(8,12,28,.62)');g.addColorStop(1,'rgba(8,12,28,0)');q.fillStyle=g;q.fillRect(-18,-18,36,36);
+ if(!br){q.strokeStyle='rgba(255,255,255,.17)';q.lineWidth=3.4;q.beginPath();q.arc(0,0,9.5,0,7);q.stroke();
+  g=q.createRadialGradient(-1,-1.6,0,0,0,5.6);g.addColorStop(0,'#ffffff');g.addColorStop(.42,c);g.addColorStop(1,'rgba(0,0,0,.5)');q.shadowColor=c;q.shadowBlur=14;q.fillStyle=g;q.beginPath();q.moveTo(0,-5.4);q.quadraticCurveTo(1.3,-1.3,4.4,0);q.quadraticCurveTo(1.3,1.3,0,5.4);q.quadraticCurveTo(-1.3,1.3,-4.4,0);q.quadraticCurveTo(-1.3,-1.3,0,-5.4);q.fill()}
+ else{q.strokeStyle='rgba(176,190,216,.5)';q.lineWidth=2;for(let i=0;i<4;i++){q.beginPath();q.arc(0,0,9.5,i*1.571+.35,i*1.571+1.15);q.stroke()}
+  for(let i=0;i<3;i++){const a=-.6+i*2.09,dx=Math.cos(a)*2.9,dy=Math.sin(a)*2.9;g=q.createLinearGradient(-3,-4,3,4);g.addColorStop(0,'#f1f5ff');g.addColorStop(1,'#5f6c86');q.fillStyle=g;q.save();q.translate(dx,dy);q.rotate(a+.5);q.beginPath();q.moveTo(0,-3.8);q.quadraticCurveTo(2.8,-.6,1.7,3);q.quadraticCurveTo(-.4,1.7,-2.6,2.3);q.quadraticCurveTo(-1.7,-1.5,0,-3.8);q.fill();q.restore()}
+  q.fillStyle='#ffffff';q.globalAlpha=.8;for(let i=0;i<5;i++){const a=i*1.257+.3;q.beginPath();q.arc(Math.cos(a)*7.2,Math.sin(a)*7.2,.8,0,7);q.fill()}}
+ return s}
+function drawParts(e){if(!e.dkP||e.dkHide||!S0.bt)return;ovl(()=>{ctx.save();ctx.lineCap='round';for(const P of e.dkP){const p=partPos(e,P),c=KINGS[e.ty].c,hit=time-(P.hitT||-9)<.4;ctx.globalAlpha=P.br?.85:(hit?1:.78);
+  if(P.br){ctx.drawImage(partSpr(c,1),p.x-18,p.y-18,36,36);continue}
+  const z=hit?1.2:1,a0=-Math.PI/2,a1=a0+6.283*Math.max(0,Math.min(1,P.hp/P.mh));ctx.drawImage(partSpr(c,0),p.x-18*z,p.y-18*z,36*z,36*z);
+  if(a1>a0+.03){ctx.lineWidth=3.4;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,9.5,a0,a1);ctx.stroke();ctx.lineWidth=1.1;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(p.x,p.y,10.3,a0,a1);ctx.stroke()}}
+  ctx.lineCap='butt';ctx.lineWidth=3;
   const A=e.dkA;if(A&&A.grab&&A.ph==='hold'){const p=partPos(e,{k:'rarm'});ctx.globalAlpha=1;ctx.font='bold 14px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#ffe27a';txSF('打右腕救人 '+(A.hits|0)+'/20',p.x,p.y-26)}
   if(A&&A.bar){const p=Math.min(1,A.t/5),bw=120,by=e.y-e.d.h-34;ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-2,by-2,bw+4,8);ctx.fillStyle='#ffec87';ctx.fillRect(e.x-bw/2,by,bw*p,4);ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';txSF(KINGS[e.ty].title,e.x,by-5)}
   ctx.restore()})}
