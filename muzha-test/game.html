@@ -289,7 +289,7 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #toast{left:50%;top:172px;transform:translateX(-50%);font-weight:700;font-size:18px;text-align:center;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .25s;max-width:90vw}
 .padT{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}.padT th{text-align:left;padding:5px 8px;background:#0001;font-size:13px}.padT td{padding:5px 8px;border-bottom:1px solid #0001;vertical-align:middle}.padT td:first-child{width:44%}.padT td b{font-size:15px;color:#8a4b00}
 .hlpT{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-2px 0 8px}.hlpT .mb{padding:5px 12px;font-size:14px}#modal button:focus-visible,#modal .mb:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
-#ctlW.tea{z-index:21;flex-direction:column-reverse;align-items:flex-start}body:has(#ctlW.tea:not([style*="display: none"])) #teaSide{padding-bottom:52px}#ctlW{position:fixed;z-index:8;left:12px;bottom:200px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none;zoom:var(--uk,1)}
+#ctlW.tea{z-index:21;flex-direction:column-reverse;align-items:flex-start}body.mzCtlTea.mzCtlTea:not(#_) #teaSide{padding-bottom:52px}#ctlW{position:fixed;z-index:8;left:12px;bottom:200px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none;zoom:var(--uk,1)}
 #ctlB{pointer-events:auto;padding:4px 10px;border-radius:14px;border:2px solid #ffcc44;background:rgba(20,30,50,.85);color:#fff;font:700 13px system-ui,"Noto Sans TC",sans-serif;cursor:pointer}
 #ctlP{pointer-events:none;background:rgba(12,20,36,.82);border:1px solid rgba(255,204,68,.55);border-radius:10px;padding:5px 8px;color:#fff;font-size:12px;line-height:1.25;max-height:min(62vh,430px);overflow:hidden;max-width:min(46vw,300px)}
 #ctlP b{display:block;color:#ffe066;font-size:12px;margin-bottom:2px}
@@ -1665,7 +1665,7 @@ const cv=$('cv');let ctx=cv.getContext('2d');
 /* ★ 12-09 效能（iPad 卡頓）：主畫布的文字快取。描邊字、漸層傷害數字每一格重畫很吃 CPU（實測關掉文字，iPad 4 倍降速從 28fps→54fps），
    改成第一次把「同一串字＋同字型＋同顏色＋同縮放」畫進一張小畫布，之後每格直接貼上(對齊螢幕像素一比一貼，外觀相同)。
    字型載入完成會自動清空重畫；有旋轉/翻轉、maxWidth、濾鏡、陰影位移時照舊直接畫。緊急關閉：window._mzTxcOff=1 或 localStorage mzrg_notxc=1 */
-const TXC=new Map();let TXC_SKIP=0,TXC_ON=true,TXC_G=0;try{if(localStorage.getItem('mzrg_notxc')==='1')TXC_ON=false}catch(e){}
+const TXC=new Map(),TXN=new Map();let TXC_SKIP=0,TXC_ON=true,TXC_G=0;try{if(localStorage.getItem('mzrg_notxc')==='1')TXC_ON=false}catch(e){}
 try{document.fonts&&document.fonts.addEventListener('loadingdone',()=>{TXC.clear();TXC_G++})}catch(e){}
 function txcOk(){return TXC_ON&&!TXC_SKIP&&!window._mzTxcOff}
 /* 取得(必要時建立)目前畫筆狀態下這串字的快取圖；op 0＝填色、1＝描邊、2＝先描邊(含陰影)再填色合成一張、3＝只有描邊的陰影(光暈)；不能快取時回傳 null */
@@ -1673,9 +1673,10 @@ function txcGet(op,s,fsKey,mkFs,m){if(!txcOk())return null;
  if(ctx.filter&&ctx.filter!=='none')return null;if(ctx.shadowOffsetX||ctx.shadowOffsetY)return null;
  const k=m.a;if(m.b||m.c||!(k>0)||Math.abs(m.d-k)>1e-6)return null;
  const sb=ctx.shadowBlur||0;s=String(s);
+ {const nn=TXN.get(s+'\u0001'+ctx.font);if(nn&&nn[2]>performance.now())return null}   /* ★ 12-23 效能：同一串字 1 秒內用 6 種以上不同縮放各做一張卡(每格大小都在變，例如詠唱符文)＝存了也用不到，3 秒內直接畫，不再佔名額、不把別的字卡擠掉 */
  const key=op+'\u0001'+s+'\u0001'+ctx.font+'\u0001'+fsKey+'\u0001'+(op?ctx.lineWidth+ctx.lineJoin+ctx.miterLimit+(op===2?ctx.strokeStyle:''):'')+'\u0001'+ctx.textAlign+ctx.textBaseline+'\u0001'+(sb?sb+ctx.shadowColor:'')+'\u0001'+k.toFixed(4);
  let e=TXC.get(key);
- if(!e&&(++TXC_MISS>4||ctx.globalCompositeOperation==='lighter'))return null;   /* ★ 12-11 效能：每幀最多新建 4 張字卡，其餘直接畫(脈動字/漸變透明度每幀都不同，快取反而一直建新畫布) */
+ if(!e&&((TXC_NG?0:++TXC_MISS)>4||ctx.globalCompositeOperation==='lighter'))return null;   /* ★ 12-11 效能：每幀最多新建 4 張字卡，其餘直接畫(脈動字/漸變透明度每幀都不同，快取反而一直建新畫布) */
  if(!e){const mt=ctx.measureText(s),pad=(op?ctx.lineWidth/2:0)+2+(sb?sb*1.6/k:0);
   const l=(mt.actualBoundingBoxLeft||0)+pad,r=(mt.actualBoundingBoxRight||0)+pad,a=(mt.actualBoundingBoxAscent||0)+pad,d=(mt.actualBoundingBoxDescent||0)+pad;
   const ox=Math.ceil(l*k),oy=Math.ceil(a*k),W=Math.max(1,ox+Math.ceil(r*k)),H=Math.max(1,oy+Math.ceil(d*k));if(W*H>4e6)return null;
@@ -1684,20 +1685,22 @@ function txcGet(op,s,fsKey,mkFs,m){if(!txcOk())return null;
   if(op===3){const off=W+H+600;g.shadowOffsetX=off;g.lineWidth=ctx.lineWidth;g.lineJoin=ctx.lineJoin;g.miterLimit=ctx.miterLimit;g.strokeStyle=ctx.strokeStyle;g.strokeText(s,-off/k,0)}   /* 字畫在畫布外、只留下位移回來的陰影 */
   else if(op===2){g.lineWidth=ctx.lineWidth;g.lineJoin=ctx.lineJoin;g.miterLimit=ctx.miterLimit;g.strokeStyle=ctx.strokeStyle;g.strokeText(s,0,0);g.shadowBlur=0;g.shadowColor='rgba(0,0,0,0)';g.fillStyle=mkFs?mkFs(g):ctx.fillStyle;g.fillText(s,0,0)}
   else if(op){g.lineWidth=ctx.lineWidth;g.lineJoin=ctx.lineJoin;g.miterLimit=ctx.miterLimit;g.strokeStyle=mkFs?mkFs(g):ctx.strokeStyle;g.strokeText(s,0,0)}else{g.fillStyle=mkFs?mkFs(g):ctx.fillStyle;g.fillText(s,0,0)}
+  {const nk=s+'\u0001'+ctx.font,nw=performance.now();let nn=TXN.get(nk);if(!nn){if(TXN.size>500)TXN.clear();TXN.set(nk,nn=[nw,0,0,k])}if(nw-nn[0]>1000){nn[0]=nw;nn[1]=0}if(nn[3]!==k){nn[3]=k;if(++nn[1]>6){nn[2]=nw+3000;nn[1]=0}}}
   e={c,ox,oy,dw:W/k,dh:H/k};if(TXC.size>=700){let n=0;for(const kk of TXC.keys()){TXC.delete(kk);if(++n>=250)break}}TXC.set(key,e)}
  return e}
 /* 把快取好的字貼到畫面：r 省略＝位置取整到螢幕像素、一比一貼上(不縮放、不模糊)；r＝以文字基準點放大倍率(只用在彈跳最後一點點) */
 function txcBlit(e,x,y,m,r){const k=m.a;if(r&&r!==1){ctx.drawImage(e.c,x-e.ox*r/k,y-e.oy*r/k,e.dw*r,e.dh*r);return}ctx.drawImage(e.c,(Math.round(k*x+m.e)-e.ox-m.e)/k,(Math.round(k*y+m.f)-e.oy-m.f)/k,e.dw,e.dh)}
 /* 非暴擊的傷害數字(0~9、-、+、!)：每個字形只畫一次，之後拼字貼上(先貼全部描邊、再貼全部填色，跟原本整串描邊再填色同順序)；
    新數字不用再重畫整串字，爆發一次打很多隻怪時不會卡。字距用整串的實際量測。緊急關閉：window._mzNumGlyphOff=1 */
-let TXC_MISS=0;const TXL=new Map(),NUMRE=/^[-+]?[0-9]+!?$/;
+let TXC_MISS=0,TXC_NG=0;   /* ★ 12-23 效能：傷害數字的單一字形卡(0～9、-、+、!)很小又會一直重複用，不算進「每格最多新做 4 張」的名額；做不出來的那一格也不再記成「永遠做不出來」(原本一忙就整串改回直接描字，越忙越卡) */
+const TXL=new Map(),NUMRE=/^[-+]?[0-9]+!?$/;
 function numGlyphs(s,size,lw,c,m){const key=s+'|'+size+'|'+lw+'|'+c+'|'+m.a+'|'+TXC_G;if(TXL.has(key))return TXL.get(key);
  const sv=[ctx.font,ctx.textAlign,ctx.lineWidth,ctx.lineJoin,ctx.strokeStyle,ctx.shadowBlur];let gs=[];
  ctx.font=`900 ${size}px system-ui,sans-serif`;ctx.lineJoin='round';ctx.lineWidth=lw;ctx.strokeStyle='rgba(20,10,30,.9)';ctx.shadowBlur=0;
- const W=ctx.measureText(s).width;ctx.textAlign='left';
+ const W=ctx.measureText(s).width;ctx.textAlign='left';TXC_NG=1;
  for(let i=0;i<s.length&&gs;i++){const ch=s[i],x0=i?ctx.measureText(s.slice(0,i)).width:0,es=txcGet(1,ch,ctx.strokeStyle,null,m),ef=es&&txcGet(0,ch,'N0'+c+'|'+size,G=>{const g=G.createLinearGradient(0,-size,0,0);g.addColorStop(0,'#fff');g.addColorStop(1,c==='#fff'?'#dfe6ff':c);return g},m);if(es&&ef)gs.push([x0-W/2,es,ef]);else gs=null}
- ctx.font=sv[0];ctx.textAlign=sv[1];ctx.lineWidth=sv[2];ctx.lineJoin=sv[3];ctx.strokeStyle=sv[4];ctx.shadowBlur=sv[5];
- if(TXL.size>=600)TXL.clear();TXL.set(key,gs);return gs}
+ TXC_NG=0;ctx.font=sv[0];ctx.textAlign=sv[1];ctx.lineWidth=sv[2];ctx.lineJoin=sv[3];ctx.strokeStyle=sv[4];ctx.shadowBlur=sv[5];
+ if(TXL.size>=600)TXL.clear();if(gs)TXL.set(key,gs);return gs}
 function txcDraw(op,s,x,y,fsKey){if(!txcOk())return false;const m=ctx.getTransform(),e=txcGet(op,s,fsKey,null,m);if(!e)return false;
  const sb=ctx.shadowBlur;if(sb){ctx.shadowBlur=0;txcBlit(e,x,y,m);ctx.shadowBlur=sb}else txcBlit(e,x,y,m);return true}
 /* ★ v5.760.0(暫定) 老師 12-12「一定要非常順暢」→ 優化文字：「先描邊再填色」的字(名牌、狀態字、出口、機關說明…)原本每格查兩次快取、貼兩張圖，
@@ -1793,7 +1796,7 @@ function rlLoad(k){if(!RL6.includes(k)||!window.MZ_RL3D?.[k])return;for(let i=0;
 window.__mzRealmArt=(k,i,fg)=>{if(window._mzRlOld||!RL6.includes(k)||!window.MZ_RL3D?.[k])return null;if(!IMG['sc_'+k+'0'])rlLoad(k);return oImg('sc_'+k+i+(fg?'_fg':''))}
 function rlNewArt(){return TREE==='desert'?!!window.__mzDesertArt(1):RL6.includes(TREE)&&!!window.__mzRealmArt(TREE,1)}
 window.__mzDesertArt=(i,fg)=>{if(window._mzDzOld)return null;if(!IMG.sc_desert0)dzLoad();return oImg('sc_desert'+i+(fg?'_fg':''))}   /* ★ 12-20 讀存檔接續、連線隊友那台沒經過 scWarm：第一次要畫沙漠時自己載新圖(以前會退回舊的模糊沙漠圖) */   /* 緊急退回舊沙漠圖：window._mzDzOld=1 */
-function heroLoad(ks){const ps=[];ks.forEach(k=>['walk','run','jump'].concat(HROLL.has(k)?['roll']:[],HHIT.has(k)?['hit','win']:[],HATK.has(k)?['atk']:[],HCHANT.has(k)?['chant']:[],HLEFT.has(k)?['walk_left','run_left','jump_left']:[]).forEach(s=>{const id='h_'+k+'_'+s;const o=IMG[id];if(o&&(o.complete||o._p)){if(o._p)ps.push(o._p);return}const im=new Image();im._p=new Promise(r=>{im.onload=()=>{im._p=null;r()};im.onerror=()=>{if(!im._r){im._r=1;im.src=imU(id)+(IMVM[id]?'&':'?')+'r='+Date.now();return}im._p=null;r()}});im.src=imU(id);IMG[id]=im;ps.push(im._p)}));
+function heroLoad(ks){const ps=[];ks.forEach(k=>['walk','run','jump'].concat(HROLL.has(k)?['roll']:[],HHIT.has(k)?['hit','win']:[],HATK.has(k)?['atk']:[],HCHANT.has(k)?['chant']:[],HLEFT.has(k)?['walk_left','run_left','jump_left']:[]).forEach(s=>{const id='h_'+k+'_'+s;const o=IMG[id];if(o&&(o.complete||o._p)){if(o._p)ps.push(o._p);return}const im=new Image();im._p=new Promise(r=>{im.onload=()=>{im._p=null;r();try{if(im.decode)im.decode().catch(()=>{})}catch(e){}};   /* ★ 12-23 效能：英雄動作表載完就先在背景解碼(原本戰鬥中第一次換動作才當場解) */im.onerror=()=>{if(!im._r){im._r=1;im.src=imU(id)+(IMVM[id]?'&':'?')+'r='+Date.now();return}im._p=null;r()}});im.src=imU(id);IMG[id]=im;ps.push(im._p)}));
  return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,12000))])}
 function loadImgs(cb){if(drillKey)return loadCoreImages(cb);window.mzPrepare($('load')).then(()=>loadCoreImages(cb))}
 function loadCoreImages(cb){let n=0;const L0=IMGL.filter(k=>!LAZY.test(k));L0.forEach(k=>{const im=new Image();im.onerror=()=>{if(!im._r){im._r=1;im.src=imU(k)+(IMVM[k]?'&':'?')+'r='+Date.now();return}fin()};const fin=()=>{n++;$('load').textContent='載入中… '+Math.round(n/L0.length*100)+'%';if(n===L0.length)cb()};im.onload=()=>{fin();try{if(im.decode&&im.naturalWidth*im.naturalHeight<=1100000)im.decode().catch(()=>{})}catch(e){}};   /* ★ 12-12 卡頓：圖載完順便先解碼，第一次畫到(例如剛進戰鬥)不用當場解 */im.src=imU(k);IMG[k]=im})}
@@ -4978,7 +4981,8 @@ const FACE={sword:['劍士Q.webp',.46,.28,.22],bball:['籃球隊員Q.webp',.47,.
  twin:['雙星姊妹.webp',.55,.49,.12],drama:['Q小劇團員(縮圖).webp',.46,.31,.2],nerd:['轉學生學霸.webp',.47,.275,.18],zoo:['動物學家(縮圖).webp',.45,.28,.17],mjj:['魔劍姬_伊莉雅.webp',.51,.225,.06],track:['田徑隊員.webp',.46,.36,.18]};
 const FACEI={};function faceImg(k){const f=FACE[k];if(!f)return null;if(!FACEI[k]){const im=new Image();im.src='../'+encodeURIComponent(f[0]);FACEI[k]=im}return FACEI[k]}
 /* ★ 12-08 爆發特寫用的非 Q 版圖：主遊戲給的皮膚圖 → 根目錄 LV20 → LV10，第一張載得到的就用 */
-const BIMG={};function burstImg(k){let o=BIMG[k];if(!o){const n=MZ_NAME[k]||HD[k].n;let u='';try{if(BR&&BR.burstPic)u=BR.burstPic(n)||''}catch(e){}
+const BIMG={};function mzBurstPre(k){try{const d=HD[k];if(!d||!FXT||!sndFx())return;const bu=FXD.BU[d.n]||[d.bu.n,null];(FXT.D.BN[bu[0]]||[]).forEach(sg=>fxBlob('burst/'+sg[0]))}catch(e){}}   /* ★ 12-23 效能：出發／換隊時先把四位的爆發特效檔抓好，不要等按下爆發才下載 */
+function burstImg(k){let o=BIMG[k];if(!o){mzBurstPre(k);const n=MZ_NAME[k]||HD[k].n;let u='';try{if(BR&&BR.burstPic)u=BR.burstPic(n)||''}catch(e){}
  let f0='';try{f0=(FACE[k]&&FACE[k][0])||PIC2[k]||''}catch(e){}if(/Q|縮圖/.test(f0))f0='';
  const list=[u,'../'+encodeURIComponent(n+'LV20.webp'),'../'+encodeURIComponent(n+'LV10.webp'),f0?'../'+encodeURIComponent(f0):''].filter(Boolean);o=BIMG[k]={im:null};
  const tryN=i=>{if(i>=list.length)return;const im=new Image();im.onload=()=>{o.im=im};im.onerror=()=>tryN(i+1);im.src=list[i]};tryN(0)}return o.im}
@@ -4988,7 +4992,7 @@ const BIMG={};function burstImg(k){let o=BIMG[k];if(!o){const n=MZ_NAME[k]||HD[k
  * MZ_EYE[k]=[圖檔, 兩眼中心 x/寬, 兩眼中心 y/高, 兩眼距離/高]；畫面上兩眼一律放在同一點、同樣間距（D=105），不露完整頭部 */
 const MZ_EYE={"ama":["天照大神.webp",0.4714,0.1259,0.0313],"steam":["蒸氣龐克未來機械人.webp",0.5039,0.3003,0.0399],"slimeman":["史萊姆人.webp",0.444,0.388,0.052],"sci":["科展小組.webp",0.5,0.2483,0.0347],"crimson":["血紅戰甲.webp",0.6276,0.349,0.035],"nail":["釘子手.webp",0.5703,0.2717,0.0365],"sword":["劍士LV20.webp",0.4849,0.2368,0.0498],"bball":["籃球隊員3.webp",0.5016,0.3063,0.0388],"flute":["直笛團員LV10.webp",0.4749,0.1962,0.0644],"track":["田徑隊員LV10.webp",0.445,0.3352,0.0456],"cg":["電腦繪圖師LV10.webp",0.5156,0.2399,0.0524],"violin":["弦樂團員LV10.webp",0.4907,0.2714,0.0565],"coder":["程式設計師LV10.webp",0.5088,0.191,0.0525],"twin":["雙星姊妹.webp",0.3183,0.4829,0.0413],"drama":["小劇團員LV10.webp",0.5289,0.2357,0.0624],"nerd":["轉學生學霸.webp",0.4759,0.2654,0.0529],"zoo":["動物學家LV10.webp",0.4788,0.2286,0.0367],"mjj":["魔劍姬_伊莉雅_白銀聖劍姬.webp",0.4988,0.186,0.0304],"miko":["巫女LV20.webp",0.454,0.2243,0.0392],"tengu":["大天狗3.webp",0.495,0.1878,0.0351],"fmage":["火法師LV20.webp",0.5129,0.2378,0.0336],"priest":["祭司LV20.webp",0.483,0.2449,0.0303],"guard":["守衛3.webp",0.418,0.1715,0.0419],"assn":["刺客LV20.webp",0.4974,0.265,0.0507],"ugod":["究極神兵.webp",0.3209,0.2035,0.0467],"angel":["藝天使_星夜畫境.webp",0.521,0.1711,0.0277],"odin":["主神奧汀.webp",0.5025,0.2127,0.0197],"mazu":["媽祖.webp",0.5011,0.1812,0.0349],"zcg":["鄭成功.webp",0.4701,0.1684,0.0275],"tsuk":["月讀大神.webp",0.4904,0.1674,0.0274],"onmyo":["陰陽師LV20.webp",0.4784,0.1742,0.0318],"xue":["暗魔將_血.webp",0.4531,0.1412,0.0248],"tamamo":["玉藻前3.webp",0.441,0.2534,0.035],"hellg":["地獄將軍.webp",0.5264,0.2953,0.0246],"redp":["紅色玩家.webp",0.4968,0.2934,0.0318],"vamp":["吸血鬼3.webp",0.4422,0.2524,0.0467],"tmage":["雷法師LV20.webp",0.4905,0.2649,0.0321],"astro":["占星師LV20.webp",0.4715,0.1957,0.0488],"shuten":["酒吞童子LV20.webp",0.5102,0.1467,0.0487],"dmage":["暗法師LV20.webp",0.5213,0.2394,0.0259],"qiongqi":["窮奇.webp",0.135,0.571,0.0455],"samurai":["武士LV20.webp",0.4582,0.1955,0.0415],"archer":["神射手LV20.webp",0.4444,0.2704,0.0422],"wood":["木靈使LV20.webp",0.5117,0.4203,0.0809]};
 const FPC={};
-function facePic(k){let o=FPC[k];if(o)return o.ready?o:null;const e=MZ_EYE[k];if(!e)return null;o=FPC[k]={ex:e[1],ey:e[2],dr:e[3]};const im=new Image();im.onload=()=>{o.im=im;o.ready=1;if(!window._mzCutPreOff)try{o.pre=cutFaceCv(o)}catch(err){o.pre=null}};im.src='../'+encodeURIComponent(e[0]);return null}
+function facePic(k){let o=FPC[k];if(o)return o.ready?o:null;const e=MZ_EYE[k];if(!e)return null;o=FPC[k]={ex:e[1],ey:e[2],dr:e[3]};const im=new Image();im.onload=()=>{const fin=()=>{o.im=im;o.ready=1;if(!window._mzCutPreOff)try{o.pre=cutFaceCv(o);o.pre.getContext('2d').getImageData(0,0,1,1)}catch(err){o.pre=null}};try{if(im.decode){im.decode().then(fin,fin);return}}catch(err){}fin()};   /* ★ 12-23 效能：大張原圖先在背景解碼，再做 440 小圖並馬上畫好(原本要等第一次爆發才真的畫 ⇒ 連鎖爆發卡一下) */im.src='../'+encodeURIComponent(e[0]);return null}
 /* ★ 12-09 效能：爆發左上眼睛特寫是一張很大的原圖，以前每次爆發才縮小畫進 440 小畫布(iPad 每次卡約 0.1 秒解碼)。
    改成圖片載好時就先畫好一張 440 小畫布，爆發時直接整張複製(畫面完全一樣)。緊急關閉：window._mzCutPreOff=1 */
 function cutFaceCv(fp){const c=document.createElement('canvas');c.width=440;c.height=440;const g=c.getContext('2d'),W=fp.im.naturalWidth,H=fp.im.naturalHeight,s=105/(fp.dr*H);g.drawImage(fp.im,147-fp.ex*W*s,145-fp.ey*H*s,W*s,H*s);return c}
@@ -4998,7 +5002,7 @@ function cutIn(h,name){try{document.querySelectorAll('.bt-cut').forEach(x=>x.rem
  /* ★ v5.748.0 老師 12-12「左上特寫要用原圖不要用像素小人圖」：只用非 Q 版原圖(眼睛特寫 facePic → 主遊戲皮膚/LV20/LV10 burstImg)；
     原圖還沒載好就每 0.1 秒再試、載好立刻畫上(最多 1.8 秒)，不再拿走路小人放大頂替。補上天照/蒸氣龐克/史萊姆人/科展小組/血紅戰甲/釘子手 6 位眼睛位置 */
  const drawCut=()=>{const fp=facePic(h.k),bi2=burstImg(h.k);
-  if(fp&&fp.pre&&!window._mzCutPreOff){g.drawImage(fp.pre,0,0);return 1}
+  if(fp&&fp.pre&&!window._mzCutPreOff){if(cv.isConnected)cv.replaceWith(fp.pre);return 1}   /* ★ 12-23 效能：直接把預先畫好的那張小畫布放上去，不再每次爆發新開一張再複製 */
   if(fp){const W=fp.im.naturalWidth,H=fp.im.naturalHeight,s=105/(fp.dr*H);g.drawImage(fp.im,147-fp.ex*W*s,145-fp.ey*H*s,W*s,H*s);return 1}
   if(bi2){const s=440*1.3/bi2.naturalWidth,w=bi2.naturalWidth*s,hh=bi2.naturalHeight*s;g.drawImage(bi2,220-w*.5,150-hh*.2,w,hh);return 1}
   return 0};
@@ -9683,7 +9687,8 @@ function ctlDraw(force){let w=$('ctlW');
  if(!w){w=document.createElement('div');w.id='ctlW';w.innerHTML='<button type="button" id="ctlB"></button><div id="ctlP"></div>';document.body.appendChild(w);
   $('ctlB').onclick=e=>{e.stopPropagation();CTL_OPEN=!CTL_OPEN;try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0')}catch(_){}ctlDraw(1)};
   ['pointerdown','touchstart','mousedown'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()))}
- const tea=ctlTea();let show;if(tea){let L=null;try{L=gpLayer()}catch(e){}show=(L==='TEA'||L===null&&!document.querySelector('#mzSetW'))&&!($('form')&&$('form').style.display==='flex')}else show=!!(S0&&!S0.won&&!S0.dead);if(CTL_HIDE)show=false;w.style.display=show?'':'none';w.classList.toggle('tea',tea);if(!show)return;
+ const tea=ctlTea();let show;if(tea){let L=null;try{L=gpLayer()}catch(e){}show=(L==='TEA'||L===null&&!document.querySelector('#mzSetW'))&&!($('form')&&$('form').style.display==='flex')}else show=!!(S0&&!S0.won&&!S0.dead);if(CTL_HIDE)show=false;w.style.display=show?'':'none';w.classList.toggle('tea',tea);document.body.classList.toggle('mzCtlTea',!!(show&&tea));   /* ★ 12-23 效能：原本用 body:has(#ctlW…[style]) 判斷，任何元素改 style 都會讓整頁重算樣式；改成這裡直接在 body 掛記號 */
+ if(!show)return;
  if(tea){w.style.right='auto';w.style.top='auto';w.style.left='12px';w.style.bottom='12px'}   /* ★ 12-20 老師「茶館中的操作說明收合鍵移到左下角」：收合鍵在左下角，展開往上長(原 12-19 放右側中間) */
  else{w.style.right='';w.style.top='';const hb=$('helpB'),r=hb&&hb.getBoundingClientRect();if(r&&r.width){w.style.left=Math.round(r.left)+'px';w.style.bottom=Math.round(innerHeight-r.top+6)+'px'}}
  const [t,rows]=ctlRows(),key=t+'|'+CTL_OPEN+'|'+rows.length+'|'+JSON.stringify((window.MZPrefs&&MZPrefs.get('keymap'))||{})+JSON.stringify((window.MZPrefs&&MZPrefs.get('padmap'))||{})+GPD.kind+ctlTea();if(!force&&key===CTL_K)return;CTL_K=key;if(ctlTea())try{__mzTea.helpRefresh()}catch(e){}
@@ -9881,12 +9886,13 @@ function taskRender(){const el=$('taskC');if(!el||!S0)return;const V=S0.vault,wq
  let h='<div class="h">📜 任務 '+(TASK_OPEN?'▴ 收起':'▾')+'</div><div class="n">'+(nx?nx[1]:'✅ 目標都完成了！')+'</div>'+(sub&&!TASK_OPEN?'<div class="s">'+sub+'（點開看全部）</div>':'');
  if(TASK_OPEN)h+='<div class="x">'+($('quest')?$('quest').innerHTML:'')+(wq.length?'<div class="t">委託任務</div>'+wq.map(w=>{const D=WQ[w.q];return D?'<div'+(w.st===2?' class="d"':'')+'>'+D.ic+' '+D.t+'　<em>'+(w.st===0?'去找'+D.nn:w.st===2?'完成':wqDone(w)?'回去找'+D.nn+'回報':wqProg(w))+'</em></div>':''}).join(''):'')+'</div>';
  hudMode();const col=!!S0.bt&&!TASK_OPEN;if(col){h='<div class="h">📜 <b>'+((nx?1:0)+wqN+(vs?1:0))+'</b></div>'}if(col!==!!el.dataset.mzc){if(col)el.dataset.mzc='1';else delete el.dataset.mzc}   /* ★ v5.752.0 戰鬥中任務卡收成小圖示(點一下照樣展開) */
- if(el._h!==h){el._h=h;el.innerHTML=h}
+ if(el._h!==h){el._h=h;el._hn=(el._hn|0)+1;el.innerHTML=h}
 /* ★ 老師 12-12「任務表的位置要移到地圖下方，現在靠快捷鍵太近了展開會重疊很不好」：三種螢幕都固定在右上小地圖正下方；
    展開時量一下正下方最近的按鈕(攻擊/跳/翻滾/防禦/技能/爆發/互動…)在哪，高度只長到按鈕上方 8 點為止，太長就在卡片裡面捲(不顯示捲軸，底下有「▾ 往下滑」提示)。
    手機橫向小地圖下面只剩一行的空間：收合時縮成一行；展開時改放小地圖左邊那一塊(同樣不超過下面的按鈕)。
    量版面會強迫瀏覽器重排(卡頓來源之一)，所以半秒量一次；視窗大小、展開/收合狀態一變就馬上重量。 */
- const ph=innerHeight<=520,sk=innerWidth+'x'+innerHeight+(ph?'p':'d')+(TASK_OPEN?'o':'c')+(col?'b':'')+h.length,_n=performance.now();if(el._kw===sk&&_n<(el._kt||0))return;el._kt=_n+500;el._kw=sk;
+ /* ★ 12-23 效能：不再每半秒量一次(慢裝置每次 40～96 毫秒)。只有視窗大小／展開收合／內容／戰鬥切換／旁邊按鈕出現消失或變大小(taskObs 監看)時才重量 */
+ const ph=innerHeight<=520,sk=innerWidth+'x'+innerHeight+(ph?'p':'d')+(TASK_OPEN?'o':'c')+(col?'b':'')+h.length+'|'+(el._hn|0)+'|'+document.body.className+'|'+(dock.hidden?1:0)+'|'+(window.devicePixelRatio||1);taskObs();if(el._kw===sk&&!taskRender.dirty)return;taskRender.dirty=0;if(el._kw!==sk){el._kw=sk;clearTimeout(taskRender.t2);taskRender.t2=setTimeout(()=>{taskRender.dirty=1},450)}   /* 版面變動後 0.45 秒再補量一次(按鈕有移動動畫時取最後位置) */
  const mb=$('mzb'),mn=$('mini').getBoundingClientRect(),mr=(mb&&mb.offsetParent?mb:$('mini')).getBoundingClientRect();
  let top=Math.round(Math.max(mr.bottom,mn.bottom,dock.hidden?0:dock.getBoundingClientRect().bottom)+8),right=8,w='';const cmp=ph&&!TASK_OPEN&&!col;
  if(ph&&TASK_OPEN){right=Math.round(innerWidth-mn.left+8);top=Math.round(mn.top);w=Math.max(180,Math.min(300,innerWidth-right-230))+'px'}
@@ -9898,6 +9904,7 @@ function taskRender(){const el=$('taskC');if(!el||!S0)return;const V=S0.vault,wq
  TASK_OBS.forEach(id=>{const o=$(id);if(!o)return;const q=o.getBoundingClientRect();if(q.width<8||q.right<L0-4||q.left>R0+4||q.bottom<=top+10)return;lim=Math.min(lim,q.top-8)});
  el.style.maxHeight=Math.max(22,Math.round((lim-top)/zz))+'px';el.classList.toggle('ovf',el.scrollHeight>el.clientHeight+3);if(!TASK_OPEN)el.scrollTop=0}
 const TASK_OBS=['bAtk','bJump','bGuard','bRoll','bS1','bS2','bGT','bGY','bBu','bAct','bSit','bagB','qb','btGain','ustB'];
+function taskObs(){if(!window.ResizeObserver){taskRender.dirty=1;return}const R=taskObs.r||(taskObs.r=new ResizeObserver(()=>{taskRender.dirty=1}));for(const id of taskObs.ids||(taskObs.ids=TASK_OBS.concat(['mini','mzb','view3']))){const o=$(id);if(o&&!o._tkO){o._tkO=1;R.observe(o)}}}
 /* ★ 12-14 老師：「有時戰鬥結束會出現奇怪的像是隱形怪不斷地對主角造成傷害又不知道怪在哪」
    戰鬥一結束就清掉所有敵方傷害來源：隊伍身上的中毒／燃燒、鑽在地下的怪(原本逃脫後會一直停在隱形又無敵)、還沒落下的預警。落石改成只有戰鬥中才會掉。 */
 function btClean(){try{S0.team.forEach(t=>{if(!t.st)return;for(const k in t.st){const o=t.st[k];if(o&&o.tick!==undefined&&k!=='regen')delete t.st[k]}});
@@ -10949,9 +10956,12 @@ function stepQueue(list,inV){
   const h=p.height||size||p.d?.h*(p.el?1.2:1)*(p.scl||1)||(['wqA','wqn','npc'].includes(p.k)?34:p.k==='resc'?22:35)
   all.push({o:p,x:p.x,y:p.y,height:h,waist:p.waist??(k?13:h*(p.d?.h ? .27 : .32)),halfWidth:p.halfWidth??h*.56,dy:hAt(p.x,p.y-4)*12})
  }
- for(const o of list)if(o.stepSource)add(o.stepSource,o.stepHero)
- for(const p of S0.pets||[])add(p,null,p.mul>=2?36:32)
- for(const s of S0.slimes||[])add(s,null,s.small?25:38)
+ /* ★ 12-23 效能：省電等級也要省草葉互動(慢裝置最省模式每格還花 21～26 毫秒在這)。全特效＝照舊；省電＝戰鬥中只撥英雄腳邊的草；最省／關特效＝只撥英雄腳邊、戰鬥中整段不做 */
+ const gq=OP_FXOFF||window._mzFxOff?2:MZQ,gbt=!!S0.bt,gHero=gq>=2||gq>=1&&gbt
+ for(const o of list)if(o.stepSource&&(!gHero||o.stepHero))add(o.stepSource,o.stepHero)
+ if(!gHero){for(const p of S0.pets||[])add(p,null,p.mul>=2?36:32)
+ for(const s of S0.slimes||[])add(s,null,s.small?25:38)}
+ if(gq>=2&&gbt){groveFeet=all;return}
  // SHIKI is always airborne. Extra grounded renderers can register their actual feet.
  for(const p of window.mzGrassExtraFeet?.()||[])add(p)
  const densityByRoom=new Map()
@@ -10968,11 +10978,11 @@ function stepQueue(list,inV){
  }
  densityByRoom.set(m,D);return D
  }
- const rows=new Map(),opts={low:all.length>10,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+ const rows=new Map(),opts={low:gq>=1||all.length>10,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
  groveFeet=all;for(const p of stepShrubs.update(time,all,stepZones(all).filter(z=>z.density||!groveCovers(z.x,z.y)),opts)){
  p.density=p.density||sourceAt(p);list.push({x:p.x,y:p.y+.02,f:()=>stepShrubs.draw(ctx,[p])})
  }
- for(const p of stepField.update(time,all,{low:all.length>8||(S0&&S0.fx&&S0.fx.length>16),still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches})){
+ for(const p of stepField.update(time,all,{low:gq>=1||all.length>8||(S0&&S0.fx&&S0.fx.length>16),still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches})){
   if(stepShrubs.contains(p.x,p.y)||groveCovers(p.x,p.y))continue   /* ★ T1222 風動分層的草木自己會被撥動，那裡不再疊草葉貼片 */
   p.density=sourceAt(p);const k=Math.floor(p.x/12)+','+Math.floor(p.y)+','+p.dy
   let a=rows.get(k);if(!a)rows.set(k,a=[]);a.push(p)
@@ -11655,7 +11665,15 @@ function scCano(id){if(SCCA[id]!==undefined)return SCCA[id];const im=oImg('sc_'+
  return SCCA[id]={cells,c,kx,ky}}
 /* 開局後利用空檔把這局會用到的場景前景圖先做好(一次做一小件，離起點近的先做)；圖還沒載完就等一下再試 */
 let SCWQ=null;const SCWU=[];   /* SCWU：等著「先在畫面角落畫一小點」的場景圖——讓顯示卡先把整張圖收進去，之後走進那一區第一次畫整張時不會頓一下(draw 每格最多處理一張) */
-function scWarmDraw(){if(!SCWU.length)return;const im=SCWU.shift();try{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.004;ctx.drawImage(im,0,0,4,4);ctx.restore()}catch(e){}}
+function scWarmDraw(){nearWarm();if(!SCWU.length)return;const im=SCWU.shift();try{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.004;ctx.drawImage(im,0,0,4,4,0,0,4,4);ctx.restore()}catch(e){}}   /* ★ 12-23 改成原尺寸取一小角(原本整張縮成 4 點，顯示卡只收到縮小版，走進去還是要重解一次) */
+/* ★ 12-23 效能：進新房間當場解圖會頓(慢裝置約 0.2 秒)。瀏覽器會自己把久沒用的圖丟掉，所以開局解過一次不夠——每走進一間房，就趁空檔把「這間＋上下左右隔壁」的場景圖、前景片、
+   那幾間裡怪物的動作表在背景重新解碼(img.decode() 不佔畫面時間；已經解好的幾乎不花時間)。一次一張；記憶體由瀏覽器管，遠的房間自動釋放，不另外存一份。緊急關閉：window._mzNearOff=1 */
+let NWR=null,NWB=0;const NWQ=[];
+function nearWarm(){if(!L||!S0||!L.rooms||window._mzNearOff)return;const m=roomOf(S0.x,S0.y);if(!m||m===NWR)return;NWR=m;const set=new Set(),near=new Set();
+ for(const r of L.rooms)if(r&&Math.abs(r.rx-m.rx)+Math.abs(r.ry-m.ry)<=1){near.add(r);if(r.sc&&!Realms.trees[TREE]){set.add('sc_'+r.sc);set.add('sc_'+r.sc+'_fg')}}
+ for(const e of S0.ens||[])if(e.hp>0&&e.ty&&near.has(roomOf(e.x,e.y))){set.add('m_'+e.ty+'_sp');set.add('m_'+e.ty)}
+ NWQ.length=0;set.forEach(k=>{const im=IMG[k];if(im&&im.complete&&im.naturalWidth&&im.decode)NWQ.push([im,k[0]==='s'])});nearWarmGo()}
+function nearWarmGo(){if(NWB||!NWQ.length)return;const [im,gpu]=NWQ.shift(),nx=()=>{NWB=0;if(gpu&&!SCWU.includes(im))SCWU.push(im);setTimeout(nearWarmGo,40)};NWB=1;try{im.decode().then(nx,nx)}catch(e){nx()}}
 function scWarm(){if(Realms.trees[TREE]){if(TREE==='desert'){Realms.load(TREE);dzLoad()}else if(RL6.includes(TREE)&&window.MZ_RL3D?.[TREE])rlLoad(TREE);else Realms.load(TREE);return}if(!L||!L.rooms)return;const st=L.start,ids=[];L.rooms.filter(m=>m&&m.sc).sort((a,b)=>(Math.abs(a.rx-st.rx)+Math.abs(a.ry-st.ry))-(Math.abs(b.rx-st.rx)+Math.abs(b.ry-st.ry))).forEach(m=>{if(!ids.includes(m.sc))ids.push(m.sc)});
  const q=SCWQ=[];ids.forEach(id=>{q.push(['d',id]);if(SCNE.find(s=>s.id===id)?.m.some(row=>/[~s]/.test(row)))q.push(['w',id]);q.push(['f',id],['c',id],['s',id])});let tries=0;
  const later=()=>setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(go,{timeout:500});else go()},100);
@@ -12163,11 +12181,23 @@ function oImg(k){const im=IMG[k];return im&&im.complete&&im.naturalWidth?im:null
 /* ★ T1218al 老師 12-19「迷宮中所有的物件解析度也要和角色一樣統一」：物件(寶箱、NPC、採集物、草叢石頭木頭等)也照畫面大小換成英雄小人的格子密度 */
 function mzPix(im,w,h){return im&&im.naturalWidth?monsterPixels(im,-1,mzPxN(Math.abs(w),im.naturalWidth),mzPxN(Math.abs(h),im.naturalHeight)):im}
 function oDraw(im,x,y,h,ay){const w=im.naturalWidth*h/im.naturalHeight;ctx.drawImage(mzPix(im,w,h),x-w/2,y-h*(ay==null?1:ay),w,h)}
+/* ★ 12-23 效能＋顏色一致：石碑／符文／指路牌／石燈／解謎台原本每一格都用畫布即時濾鏡(ctx.filter)換色——Chrome 很吃效能、Safari(iPad) 不支援所以顏色不一樣。
+   改成第一次用到時把「這張圖＋這種色調」直接算好存成一張小圖(照 CSS 濾鏡公式逐點算，不靠瀏覽器濾鏡，所有裝置顏色相同)，之後每格只是貼圖。緊急關閉：window._mzTintOff=1 */
+function oTint(im,f){if(!im||!f||f==='none'||window._mzTintOff||!im.naturalWidth)return im;const M=im._mzT||(im._mzT={});if(M[f])return M[f];
+ try{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h),p=d.data,ms=[];
+  f.replace(/([a-z-]+)\(([-\d.]+)(deg)?\)/g,(_,n,v)=>{v=+v;const t=1-v;
+   if(n==='grayscale')ms.push([.2126+.7874*t,.7152-.7152*t,.0722-.0722*t,.2126-.2126*t,.7152+.2848*t,.0722-.0722*t,.2126-.2126*t,.7152-.7152*t,.0722+.9278*t]);
+   else if(n==='sepia')ms.push([.393+.607*t,.769-.769*t,.189-.189*t,.349-.349*t,.686+.314*t,.168-.168*t,.272-.272*t,.534-.534*t,.131+.869*t]);
+   else if(n==='saturate')ms.push([.213+.787*v,.715-.715*v,.072-.072*v,.213-.213*v,.715+.285*v,.072-.072*v,.213-.213*v,.715-.715*v,.072+.928*v]);
+   else if(n==='brightness')ms.push([v,0,0,0,v,0,0,0,v]);
+   else if(n==='hue-rotate'){const a=v*Math.PI/180,C=Math.cos(a),S=Math.sin(a);ms.push([.213+C*.787-S*.213,.715-C*.715-S*.715,.072-C*.072+S*.928,.213-C*.213+S*.143,.715+C*.285+S*.14,.072-C*.072-S*.283,.213-C*.213-S*.787,.715-C*.715+S*.715,.072+C*.928+S*.072])}});
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2];for(const m of ms){const r2=m[0]*r+m[1]*gg+m[2]*b,g2=m[3]*r+m[4]*gg+m[5]*b,b2=m[6]*r+m[7]*gg+m[8]*b;r=r2<0?0:r2>255?255:r2;gg=g2<0?0:g2>255?255:g2;b=b2<0?0:b2>255?255:b2}p[i]=r+.5|0;p[i+1]=gg+.5|0;p[i+2]=b+.5|0}
+  g.putImageData(d,0,0);c.naturalWidth=w;c.naturalHeight=h;return M[f]=c}catch(e){return im}}
 /* ★ 12-09 老師：角色縮小後寶箱比人還高→地圖上的擺設(寶箱、機關、石碑、石台、石燈、傳送門)一起縮一半，寶箱不可比人高。互動距離不變 */
 function drawObjImg(o,x,y){if(o.k==='altar'){if(!S0.bt&&!S0.bloomWon){ctx.save();ctx.textAlign='center';ctx.font='bold 16px '+FNT;ctx.fillStyle='#522439';ctx.fillText('杏花祭壇 · '+actLabel(o),x,y-36);ctx.restore()}return true}let im;if(o.k&&o.k.slice(0,2)==='wq')return wqDraw(o,x,y);
  if((o.k==='weak'||o.k==='rune'||o.k==='sign')&&(im=(o.k==='sign'&&oImg('o_sign'))||oImg('o_stele'))){const c=o.k==='weak'?'#7fff9a':o.k==='rune'?'#c07cff':'#ffd36a';shadow(x,y,13);
   if(!o.done){ctx.save();ctx.globalAlpha=.3+.2*Math.sin(time*4);ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y-22,26,30,0,0,7);ctx.fill();ctx.restore()}
-  ctx.save();ctx.filter=o.done?'grayscale(.8) brightness(.85)':o.k==='rune'?'hue-rotate(200deg) saturate(1.4)':o.k==='weak'?'hue-rotate(70deg) saturate(1.3)':(im===IMG.o_sign?'none':'sepia(.7) saturate(1.5)');oDraw(im,x,y+2,o.k==='weak'?54:o.k==='sign'?52:46);ctx.restore();
+  ctx.save();oDraw(oTint(im,o.done?'grayscale(.8) brightness(.85)':o.k==='rune'?'hue-rotate(200deg) saturate(1.4)':o.k==='weak'?'hue-rotate(70deg) saturate(1.3)':(im===IMG.o_sign?'none':'sepia(.7) saturate(1.5)')),x,y+2,o.k==='weak'?54:o.k==='sign'?52:46);ctx.restore();
   ctx.font='bold 20px '+FNT;ctx.textAlign='center';ctx.fillText(o.k==='weak'?'💚':o.k==='rune'?'🔮':'🪧',x,y-52);return true}
  if(o.k==='chest'&&o.open)return drawChestOpen(o,x,y);
  if(o.k==='chest'&&(im=oImg(o.lock>0?'o_chest_lock':'o_chest_c'+Math.min(2,o.rar)))){shadow(x,y+1,12);
@@ -12181,15 +12211,15 @@ function drawObjImg(o,x,y){if(o.k==='altar'){if(!S0.bt&&!S0.bloomWon){ctx.save()
  if(o.k==='shop'&&!o.owl&&(im=farmerImage())){shadow(x,y,9);const bob=Math.sin(time*2);{const pm=farmerPix(im),sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;oDraw(pm,x,y+1+bob,pm===im?FARMER_H:FARMER_H*(FARMER_PX+4)/FARMER_PX);ctx.imageSmoothingEnabled=sm}
   ctx.font='bold 14px '+FNT;ctx.textAlign='center';const s=farmerStall(),w=ctx.measureText(s).width+16;KBX.push({x:x-w/2,y:y-62,w,h:22});ctx.fillStyle='rgba(26,29,46,.85)';ctx.beginPath();ctx.roundRect(x-w/2,y-62,w,22,11);ctx.fill();ctx.strokeStyle='#f2b632';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffe066';ctx.fillText(s,x,y-46);return 1}
 
- if(o.k==='pz'&&(im=oImg('o_pz'))){shadow(x,y,15);ctx.save();if(o.done)ctx.filter='grayscale(.8) brightness(.85)';oDraw(im,x,y+5,35);ctx.restore();
+ if(o.k==='pz'&&(im=oImg('o_pz'))){shadow(x,y,15);ctx.save();oDraw(o.done?oTint(im,'grayscale(.8) brightness(.85)'):im,x,y+5,35);ctx.restore();
   if(!o.done){ctx.globalAlpha=.3+.3*Math.sin(time*3);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(x,y-2,20,7,0,0,7);ctx.fill();ctx.globalAlpha=1}
   ctx.font='18px '+FNT;ctx.textAlign='center';ctx.fillText(o.done?'✓':PZ_IC[o.g]||'❓',x,y-40+Math.sin(time*3)*3);
   if(o.lock>0){ctx.fillStyle='#fff';ctx.font='bold 12px '+FNT;ctx.fillText('🔒'+Math.ceil(o.lock),x,y-60)}return 1}
- if(o.k==='stele'&&(im=oImg('o_stele'))){shadow(x,y,13);ctx.save();if(o.done){ctx.filter='grayscale(.8) brightness(.85)'}oDraw(im,x,y+2,46);ctx.restore();
+ if(o.k==='stele'&&(im=oImg('o_stele'))){shadow(x,y,13);ctx.save();oDraw(o.done?oTint(im,'grayscale(.8) brightness(.85)'):im,x,y+2,46);ctx.restore();
   if(!o.done){ctx.globalAlpha=.35+.3*Math.sin(time*3);ctx.fillStyle='#8fd6ff';ctx.beginPath();ctx.ellipse(x,y,17,6,0,0,7);ctx.fill();ctx.globalAlpha=1}
   ctx.font='bold 20px '+FNT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#123';const s=o.done?'✓':'?';ctx.fillStyle=o.done?'#bfe':'#ffe066';txSF(s,x,y-52);
   if(o.lock>0){ctx.fillStyle='#fff';ctx.font='bold 12px '+FNT;ctx.fillText('🔒'+Math.ceil(o.lock),x,y-70)}return 1}
- if(o.k==='lamp'&&(im=oImg('o_lamp'))){shadow(x,y,8);ctx.save();if(!o.on)ctx.filter='brightness(.55) saturate(.6)';oDraw(im,x,y+2,29);ctx.restore();
+ if(o.k==='lamp'&&(im=oImg('o_lamp'))){shadow(x,y,8);ctx.save();oDraw(o.on?im:oTint(im,'brightness(.55) saturate(.6)'),x,y+2,29);ctx.restore();
   if(o.on){ctx.globalAlpha=.35+.2*Math.sin(time*5);ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(x,y-13,13,0,7);ctx.fill();ctx.globalAlpha=1}return 1}
  if(o.k==='portal'&&(im=oImg('o_portal'))){oDraw(im,x,y+11,32,1);ctx.save();ctx.translate(x,y-3);ctx.scale(1,.45);ctx.strokeStyle='rgba(150,220,255,'+(.5+.3*Math.sin(time*4))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,15+Math.sin(time*3)*2,0,7);ctx.stroke();ctx.restore();return 1}
  if((o.k==='vportal'||o.k==='vexit')&&(im=oImg(o.k==='vexit'?'o_vout':'o_vin'))){oDraw(im,x,y+10,o.k==='vexit'?39:32,1);
@@ -12259,9 +12289,8 @@ function chestCover(o,x,y){
  if(!im)return
  ctx.save()
  ctx.globalAlpha*=Math.min(.94,(range-64)/74)
- if(sand)ctx.filter='sepia(.76) saturate(1.6) brightness(1.18)'
  const h=sand?18:21
- oDraw(im,x+flip*8,y+5,Math.min(h,37*im.naturalHeight/im.naturalWidth))
+ oDraw(sand?oTint(im,'sepia(.76) saturate(1.6) brightness(1.18)'):im,x+flip*8,y+5,Math.min(h,37*im.naturalHeight/im.naturalWidth))
  ctx.restore()
 }
 function drawObj(o){
@@ -12465,17 +12494,18 @@ function sweatFx(x,cy,dw){const top=cy-dw*.42;ctx.save();for(let i=0;i<5;i++){co
  ctx.globalAlpha=1;ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#bfe8ff';txSF('喘…',x,top-8);ctx.restore()}
 /* ★ 老師 12-12：能量全滿(爆發可以放)時，走路小人身體輪廓持續發金光，放掉就消失(自己和隊友都有，一眼看出誰可以放)。
    作法：把目前這一格小人圖做成「金色剪影往外擴兩圈」的小圖存起來(最多留 72 張，超過丟最舊的)，每格只多貼 1 張圖，不用即時濾鏡/陰影。緊急關閉 window._mzGlowOff=1 */
-const GLW={m:new Map(),pad:18,max:72};
-function glowImg(im,id,fr,row){const key=id+'|'+fr+'|'+row;let c=GLW.m.get(key);if(c){GLW.m.delete(key);GLW.m.set(key,c);return c}
- const P=GLW.pad,W=CELL+P*2;if(!GLW.sil){GLW.sil=document.createElement('canvas');GLW.sil.width=GLW.sil.height=CELL}
- const sg=GLW.sil.getContext('2d');sg.globalCompositeOperation='source-over';sg.clearRect(0,0,CELL,CELL);sg.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,CELL,CELL);sg.globalCompositeOperation='source-in';sg.fillStyle='#ffb400';sg.fillRect(0,0,CELL,CELL);
- if(GLW.m.size>=GLW.max){const k0=GLW.m.keys().next().value;c=GLW.m.get(k0);GLW.m.delete(k0)}else{c=document.createElement('canvas');c.width=c.height=W}
+const GLW={m:new Map(),pad:18,max:320,s:.5,l:{},n:0,ft:-1};   /* ★ 12-23 效能：四人同時滿能量時 72 張不夠用、一直丟掉重做(慢裝置每格 16～23 毫秒)。改留 320 張、光暈圖改半解析度(本來就是柔光，記憶體反而更省)，每格最多新做 2 張，其餘先借同一位上一張 */
+function glowImg(im,id,fr,row){const key=id+'|'+fr+'|'+row;let c=GLW.m.get(key);if(c){GLW.m.delete(key);GLW.m.set(key,c);GLW.l[id]=c;return c}
+ if(GLW.ft!==time){GLW.ft=time;GLW.n=0}if(++GLW.n>2&&GLW.l[id])return GLW.l[id];
+ const S=GLW.s,P=GLW.pad*S,C=Math.round(CELL*S),W=Math.round((CELL+GLW.pad*2)*S);if(!GLW.sil){GLW.sil=document.createElement('canvas');GLW.sil.width=GLW.sil.height=C}
+ const sg=GLW.sil.getContext('2d');sg.globalCompositeOperation='source-over';sg.clearRect(0,0,C,C);sg.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,C,C);sg.globalCompositeOperation='source-in';sg.fillStyle='#ffb400';sg.fillRect(0,0,C,C);
+ if(GLW.m.size>=GLW.max){const k0=GLW.m.keys().next().value;c=GLW.m.get(k0);GLW.m.delete(k0);for(const i in GLW.l)if(GLW.l[i]===c)delete GLW.l[i]}else{c=document.createElement('canvas');c.width=c.height=W}
  const g=c.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);
- g.globalAlpha=.13;for(let i=0;i<16;i++){const a=i/16*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*15,P+Math.sin(a)*15)}
- g.globalAlpha=.26;for(let i=0;i<16;i++){const a=i/16*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*10,P+Math.sin(a)*10)}
- sg.globalCompositeOperation='source-in';sg.fillStyle='#fff3a0';sg.fillRect(0,0,CELL,CELL);
- g.globalAlpha=.9;for(let i=0;i<12;i++){const a=i/12*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*5,P+Math.sin(a)*5)}
- g.globalAlpha=1;GLW.m.set(key,c);return c}
+ g.globalAlpha=.13;for(let i=0;i<16;i++){const a=i/16*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*15*S,P+Math.sin(a)*15*S)}
+ g.globalAlpha=.26;for(let i=0;i<16;i++){const a=i/16*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*10*S,P+Math.sin(a)*10*S)}
+ sg.globalCompositeOperation='source-in';sg.fillStyle='#fff3a0';sg.fillRect(0,0,C,C);
+ g.globalAlpha=.9;for(let i=0;i<12;i++){const a=i/12*6.2832;g.drawImage(GLW.sil,P+Math.cos(a)*5*S,P+Math.sin(a)*5*S)}
+ g.globalAlpha=1;GLW.m.set(key,c);GLW.l[id]=c;return c}
 function burstGlow(h){return !!(h&&h.alive&&h.en>=10&&!window._mzGlowOff)}
 function playerWading(){return !!(L&&!(S0.air>0)&&!(S0.z>0)&&!(S0.fly>0)&&wadeAt(S0.x,S0.y))}
 function drawPlayer(){
@@ -12648,7 +12678,7 @@ function drawPlayer0(depth=0){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.
  if(hp_>0){const dx=h.hurtDx||-S0.face,e=Math.sin(hp_*Math.PI*.5);ctx.translate(dx*12*e,0);ctx.rotate(dx*(sw?.12:.3)*e);const q=hp_>.75?(hp_-.75)*4:0;ctx.scale(1+.14*q,1-.16*q)}
  if(flip)ctx.scale(-1,1);
  if(S0.iv>0&&S0.roll<=0&&Math.floor(time*20)%2)ctx.globalAlpha*=.55;
- if(!submerged&&burstGlow(h)){try{const gi=glowImg(im,'h_'+k+'_'+(im===IMG['h_'+k+'_'+sheet]?sheet:'walk'),fr,row),q=DW/CELL,ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.72+.28*Math.sin(time*5));ctx.drawImage(gi,-DW/2-GLW.pad*q,-DW*FT-GLW.pad*q,gi.width*q,gi.height*q);ctx.globalAlpha=ga}catch(err){}}ctx.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),-DW/2,-DW*FT,DW,DW);
+ if(!submerged&&burstGlow(h)){try{const gi=glowImg(im,'h_'+k+'_'+(im===IMG['h_'+k+'_'+sheet]?sheet:'walk'),fr,row),q=DW/CELL,ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.72+.28*Math.sin(time*5));ctx.drawImage(gi,-DW/2-GLW.pad*q,-DW*FT-GLW.pad*q,gi.width*q/GLW.s,gi.height*q/GLW.s);ctx.globalAlpha=ga}catch(err){}}ctx.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),-DW/2,-DW*FT,DW,DW);
  if(submerged){ctx.restore();return}
  if(hp_>0){const g=HURTC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,CELL,CELL);g.drawImage(im,fr*hc(im),row*hc(im),hc(im),hc(im),0,0,CELL,CELL);g.globalCompositeOperation='source-atop';
   g.fillStyle=hp_>.7?'rgba(255,255,255,.85)':'rgba(255,40,40,'+(.55*hp_/.7)+')';g.fillRect(0,0,CELL,CELL);ctx.drawImage(HURTC,-DW/2,-DW*FT,DW,DW)}
