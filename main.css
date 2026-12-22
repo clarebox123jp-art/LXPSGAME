@@ -912,7 +912,7 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
 .ibox:hover{background:#1a1d28}
 .ibox b{color:var(--gold);font-size:24px;font-weight:700;margin-bottom:3px;font-family:'M PLUS Rounded 1c','Nunito',sans-serif}
 .ibox i{font-style:normal;font-size:22px;font-weight:500;color:#ffffff;line-height:1.5}
-.ibox.sel{border-color:var(--blue);background:#001833;animation:syncGlow 1.4s ease-in-out infinite;}
+.ibox.sel{border-color:var(--blue);background:#001833;animation:lxSyncGlowFull 1.4s ease-in-out infinite;}   /* ★ v5.863.0 syncGlow 已改固定底光，這裡改用完整呼吸版(外觀同原本) */
 /* 攻擊型 / 不利狀態型 → 紅 */
 .ibox.itype-atk,.ibox.itype-debuff{border-color:#c0253399;background:rgba(160,20,30,0.13);box-shadow:0 0 7px rgba(192,40,50,0.18)}
 .ibox.itype-atk:hover,.ibox.itype-debuff:hover{border-color:#e84040;background:rgba(200,30,40,0.22)}
@@ -6178,3 +6178,27 @@ body.wb-in-worldboss-battle #adv-reward-subtitle {
   #overlay #island-btn:active{transform:translateX(-50%) translateY(3px);}
   #overlay #game-info-btn{top:calc(64% + 232px);}
 }
+/* ★ v5.863.0(2026-12-22 老師「慢的平板閃光動畫改省力、外觀不變」)：
+   原本三種呼吸光是「每格重算 box-shadow」(大範圍模糊每格重畫，平板很吃力)。
+   改成：底光固定不動，最亮那層光放在另一層，只改透明度(由顯示卡處理，不重畫)。亮暗節奏、顏色、最亮程度與原本相同。 */
+/* 卡片原本的 syncGlow 改成固定底光(關鍵影格同名覆寫，不動 animation 屬性，受擊/登場/可選目標等動畫照舊優先) */
+@keyframes syncGlow{0%,100%{box-shadow:0 0 10px rgba(212,168,67,0.3)}}
+.card.active:not(.reap-eligible):not(.card-hit):not(.entering):not(.dead-anim):not(.targetable):not(.ally-targetable)::after{content:'';position:absolute;inset:-2px;border-radius:14px;pointer-events:none;z-index:-1;
+  box-shadow:0 0 42px rgba(212,168,67,0.95),0 0 72px rgba(212,168,67,0.5),0 0 100px rgba(212,168,67,0.2);
+  opacity:0;will-change:opacity;animation:lxSyncGlowOp 1.4s ease-in-out infinite}
+.card.active.reap-eligible:not(.card-hit):not(.entering):not(.dead-anim):not(.targetable):not(.ally-targetable){animation:lxSyncGlowFull 1.4s ease-in-out infinite}
+@keyframes lxSyncGlowFull{0%{box-shadow:0 0 10px rgba(212,168,67,0.3)}50%{box-shadow:0 0 42px rgba(212,168,67,0.95),0 0 72px rgba(212,168,67,0.5),0 0 100px rgba(212,168,67,0.2)}100%{box-shadow:0 0 10px rgba(212,168,67,0.3)}}
+@keyframes lxSyncGlowOp{0%,100%{opacity:0}50%{opacity:1}}
+.ebar-v{position:relative}
+.ebar-v.energy-full{animation:lxEbarBorder 0.6s ease-in-out infinite;box-shadow:0 0 8px rgba(74,158,255,0.6)}
+.ebar-v.energy-full::after{content:'';position:absolute;inset:-1px;border-radius:16px;pointer-events:none;
+  box-shadow:0 0 35px rgba(150,220,255,1),0 0 70px rgba(100,180,255,0.8),0 0 110px rgba(60,140,255,0.5),inset 0 0 25px rgba(120,200,255,0.25);
+  opacity:0;will-change:opacity;animation:lxEbarGlowOp 0.6s ease-in-out infinite}
+@keyframes lxEbarBorder{0%,100%{border-color:#4a9eff}40%{border-color:#aaddff}60%{border-color:#cceeff}}
+@keyframes lxEbarGlowOp{0%,100%{opacity:0}40%{opacity:.88}60%{opacity:1}}
+.ebar-v.energy-full .eslot.on::before{animation:none}
+.ebar-v.energy-full .eslot.on::after{content:'';position:absolute;left:50%;top:50%;width:11px;height:11px;box-sizing:content-box;border:1.5px solid transparent;margin:-7px 0 0 -7px;
+  transform:rotate(45deg);pointer-events:none;
+  box-shadow:0 0 14px #88ddff,0 0 28px rgba(100,200,255,0.9),0 0 40px rgba(74,158,255,0.4);
+  opacity:0;will-change:opacity;animation:lxSlotGlowOp 0.6s ease-in-out infinite}
+@keyframes lxSlotGlowOp{0%,100%{opacity:0}50%{opacity:1}}
