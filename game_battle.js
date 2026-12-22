@@ -6599,6 +6599,7 @@ const BURST_UPGRADE_DEF = {
     [3,'依攻擊910%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)'],
     [4,'依攻擊980%對1名對手造成土屬性傷害,再把釘痕全敲進去(每根攻擊30%,最多6根)(MAX)'],
   ] },
+  ...(window._LEONA ? {[window._LEONA.name]:{rows:[0,1,2,3,4].map(lv=>[lv,window._LEONA.levelText(window._LEONA.hero.bu.n,window._LEONA.hero.bu.d,lv)+(lv===4?' (MAX)':'')])}} : {}),   // ★ 12-22 蕾歐娜:爆發每級花費 500×等級
   ...Object.fromEntries((window._STU7?.heroes||[]).map(h=>[h.name,{rows:[0,1,2,3,4].map(lv=>[
     lv,window._STU7.levelText(h.bu.n,h.bu.d,lv)+(lv===4?' (MAX)':'')
   ])}])),
@@ -18635,6 +18636,7 @@ window._cstPgS1Live = function(a){
   // ── v5.541.0:台灣部族傳說勇士 6 位 36 顆(資料驅動:hero_db window._TWI.heroes[].cst.s[].m)──
   try{ (window._TWI && window._TWI.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eTwiMk){}
   // ── 學生設計 SSR 五位 30 顆(資料驅動:hero_db window._STU5.heroes[].cst.s[].m ⇒ _cn2FxCst/_cn2TraitsOf 套用)──
+  try{ if(window._LEONA) mark(window._LEONA.name, ['t1','t2','s1','s2','b1','b2']); }catch(_eLeonaMk){}   // ── 12-22 蕾歐娜 6 顆(效果在檔尾蕾歐娜區塊＋CN2 命座 m)──
   try{ (window._STU5?.heroNames || []).concat(window._STU7?.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eStuMk){}
   // ── v5.314.0:R 卡 11 位 66 顆一次接齊(老師 2026-10-30 裁定 3乙;效果本體在 window._cstR 與各招式內 ✨ v5.314.0 標記處)──
   ['電腦繪圖師','程式設計師','弦樂團員','小劇團員','田徑隊員','直笛團員','籃球隊員','動物學家','小力','幼兒園小孩','機關王雙人組'].forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); });
@@ -20676,7 +20678,8 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '菇火明月': { url: _BV_RAW('菇火明月動畫.mp4') },
   '太陽系・殞': { url: _BV_RAW('太陽系・殞動畫.mp4') },
   '墮落戰神・虛空型態': { url: _BV_RAW('墮落戰神・虛空型態動畫.mp4') },
-  '墨娜': { url: _BV_RAW('墨娜動畫.mp4') }
+  '墨娜': { url: _BV_RAW('墨娜動畫.mp4') },
+  '大小姐·蕾歐娜': { url: _BV_RAW('大小姐·蕾歐娜動畫.mp4') }   /* ★ 12-22 Codex Google Vids 直式 540×960 3 秒無聲(SHA256 CA71331E…)；語音獨立先行見 burst_voice_db lead */
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
    影片上傳到 repo 根目錄後,把星座加進下面兩個清單即可(原版、異性版分開列;只有一版時另一版自動用同一支)。
@@ -21091,6 +21094,16 @@ window._lxpsBvVoice = (function(){
     try{
       if(window._LXPS_BV_VOICE_OFF) return NO;
       var it = _find(url); if(!it) return NO;
+      /* ★ 12-22 蕾歐娜:it.at = [[音效檔, 影片開始後毫秒]] 片內音效(跟音效音量/靜音走，關語音照播，影片開始才排程、每次只播一次) */
+      try{
+        if(Array.isArray(it.at) && it.at.length && video && video.addEventListener){
+          var _atDone = false, _atRun = function(){
+            if(_atDone) return; _atDone = true;
+            it.at.forEach(function(e){ setTimeout(function(){ try{ if(window._lxpsSfx2) window._lxpsSfx2.play(e[0], 1); window._leonaBurstSfxAt = Date.now(); }catch(_){} }, +e[1] || 0); });
+          };
+          video.addEventListener('playing', _atRun);
+        }
+      }catch(_eAt){}
       var off = !!window._lxpsVoiceOff;
       var showSub = !!(it.ja || it.zh) && (!off || window._LXPS_VOICE_SUB_WHEN_OFF === true);
       var a = null;
@@ -21170,15 +21183,25 @@ window._lxpsBvVoice = (function(){
           }catch(_eP){ holdUntil(2800); }
         }
       };
+      /* ★ 12-22 蕾歐娜:it.lead = 語音先行毫秒 ⇒ 現在就出聲，回傳 lead 讓 _playBurstVideo 晚 lead 毫秒才起播影片。
+         聽不到語音(關語音/音效靜音/音量 0)⇒ 不先行、影片照常立刻播。影片結束不停語音(3.864 秒台詞放完)。 */
+      var _lead = 0;
       try{
-        if(video && video.addEventListener){
+        var _mu = false; try{ _mu = !!_sfxMuted; }catch(_eM2){ _mu = false; }
+        var _uv = (typeof window._sfxUserVol === 'number') ? window._sfxUserVol : 1;
+        if(a && +it.lead > 0 && !_mu && _uv > 0) _lead = Math.min(1000, +it.lead);
+      }catch(_eL){ _lead = 0; }
+      try{
+        if(_lead > 0) start();
+        else if(video && video.addEventListener){
           if(!video.paused && video.currentTime > 0) start();
           else video.addEventListener('playing', start);
         } else start();
       }catch(_eV){}
       return {
         stop: function(){ try{ if(a){ a.pause(); a.src = ''; } }catch(_){} end(true); },
-        start: start
+        start: start,
+        lead: _lead
       };
     }catch(_){ return NO; }
   }
@@ -21436,6 +21459,7 @@ function _playBurstVideo(url, onEnd){
     try{ window._lxpsBvWhiteOut(v, ov); }catch(_eWo){}   /* ★ v5.496.0 最後 0.3 秒飛白 */
     var _bvVc = { stop: function(){} };   /* ★ v5.745.0 爆發語音＋台詞字幕(window._lxpsBvVoice;跳過鈕才 stop,影片自然結束讓字幕停完) */
     try{ if(window._lxpsBvVoice) _bvVc = window._lxpsBvVoice.attach(_rawUrl, v, ov); }catch(_eVc){}
+    try{ if(_bvVc && +_bvVc.lead > 0){ v.autoplay = false; v.removeAttribute('autoplay'); } }catch(_eLd0){}   /* ★ 12-22 語音先行:先別自動播，下方延後起播 */
     // ★ v4.33.0(任務2)— 跳過鈕:點擊即收影片並直接進入 GIF 特效+傷害數字(=走同一 _cleanup)。
     try{
       var _skip = document.createElement('div');
@@ -21567,8 +21591,13 @@ function _playBurstVideo(url, onEnd){
     }catch(_){}
     // ★ v5.66.0 — 第一幀輪詢(200ms):就緒即淡入;收斂由下方載入兜底統一負責。
     try{ _pollId = setInterval(function(){ if(_done || _revealed){ try{ clearInterval(_pollId); }catch(_){} _pollId = null; return; } _reveal(); }, 200); }catch(_){}
-    var _p = v.play();
-    if(_p && _p.catch) _p.catch(function(){ /* 靜音起播仍被擋(極少見)→ 直接收尾放 GIF+傷害,不卡 */ _cleanup(); });
+    var _bvLead = 0; try{ _bvLead = (_bvVc && +_bvVc.lead > 0) ? +_bvVc.lead : 0; }catch(_eLd){ _bvLead = 0; }   /* ★ 12-22 語音先行(蕾歐娜 367ms):影片晚一點起播 */
+    var _bvGo = function(){
+      if(_done) return;
+      var _p = v.play();
+      if(_p && _p.catch) _p.catch(function(){ /* 靜音起播仍被擋(極少見)→ 直接收尾放 GIF+傷害,不卡 */ _cleanup(); });
+    };
+    if(_bvLead > 0){ try{ v.autoplay = false; }catch(_){} setTimeout(_bvGo, _bvLead); } else _bvGo();
     // ★ v5.66.0 — 載入兜底:5s 內沒出第一幀(stall 黑屏)→ 當場退 raw 重試一次;已重試過才收尾。
     setTimeout(function(){ if(!_played && !_done){ if(!_retryRaw()) _cleanup(); } }, 5000);
     // ★ v5.66.0 — 絕對硬兜底 10s → 20s(playing 後會被上面改成 playing+15s)。
@@ -49654,12 +49683,12 @@ function execSkill(a, sk, cost, stype){
     const _h2M = window._CN2.skillMap[n];
     const _h2Fx = (typeof window._cn2FxCst === 'function') ? window._cn2FxCst(a, _h2M.slot, _h2M.fx) : _h2M.fx;
     const _h2Opp = a.side==='p1' ? 'p2' : 'p1';
-    const _h2Need = _h2Fx.dmg ? (_h2Fx.dmg.t === 'one') : !!(_h2Fx.foe && _h2Fx.foe.length);
+    const _h2Need = _h2Fx.dmg ? (_h2Fx.dmg.t === 'one') : (!!(_h2Fx.foe && _h2Fx.foe.length) || !!_h2Fx.pick);   // ★ 12-22 蕾歐娜 S1 fx.pick:選 1 名對手
     const _h2Run = function(t){
       let refund=0;
-      try{ const lv=_h2Fx.seven && typeof _activeSkLv==='number'?_activeSkLv:0;
+      try{ const lv=(_h2Fx.seven||_h2Fx.leona) && typeof _activeSkLv==='number'?_activeSkLv:0;   // ★ 12-22 蕾歐娜也帶技能等級(花費×等級)
         const apply=()=>window._cn2RunFx(a, _h2Fx, a.side, { mult:1+lv*0.05, sevenLv:lv, label:n, pref:t || null });
-        if(_h2Fx.seven) _cstUrNoLv(apply); else apply(); refund=_h2Fx.refundEnergy||0; }catch(_eH2p){ console.warn('[v5.293.0 新SSR ' + n + ']', _eH2p); }
+        if(_h2Fx.seven||_h2Fx.leona) _cstUrNoLv(apply); else apply(); refund=_h2Fx.refundEnergy||0; }catch(_eH2p){ console.warn('[v5.293.0 新SSR ' + n + ']', _eH2p); }
       updateUI(); endAction(a, cost, false, refund);
     };
     if(_h2Fx.dmg && !G[_h2Opp].some(h=>h && h.curHp>0)){ endAction(a, cost); return; }
@@ -65263,6 +65292,7 @@ function _realAiAct(a){
       // 趙雲 長坂龍吟:重置「單騎救主」觸發次數
       if(fx.rescueReset && typeof W._cn2RescueReset === 'function') W._cn2RescueReset(a);
     }catch(_eCn2New){ console.warn('[v5.295.0 新SSR fx]', _eCn2New); }
+    try{ if(fx.leona && typeof W._leonaRunFx === 'function') W._leonaRunFx(a, fx, side, opts); }catch(_eLeona){ console.warn('[蕾歐娜 技能]', _eLeona); }   // ★ 12-22 蕾歐娜花知識幣的技能/爆發
     try{ if(typeof W._twiRunFx === 'function') W._twiRunFx(a, fx, side, opts); }catch(_eTwi){ console.warn('[v5.541.0 TWI]', _eTwi); }   // ★ v5.541.0 台灣部族勇士獨特機制
     try{ setTimeout(function(){ try{ endBatchTotals(); }catch(_){} }, 50); }catch(_){}
   };
@@ -85670,6 +85700,7 @@ window._onTaiwanBossDefeated = function(){
       // ★ v5.30.0 — 裝備「掉寶率 +%」(幸運鈴鐺/尋寶直覺詞條):隊伍取單一英雄合計最大值,與至寶加成合計
       const _gearDropBonus = (typeof _gearTeamPct === 'function') ? _gearTeamPct('drop') : 0;
       _maxDropBonus += _gearDropBonus;
+      try{ if(window._LEONA && typeof window._LEONA.bonusPct === 'function') _maxDropBonus += window._LEONA.bonusPct() || 0; }catch(_eLeoD){}   // ★ 12-22 蕾歐娜天賦:掉寶率 +%
       // ★ v5.43.0 — 金蟾(中國寵物·R)招財:掉寶率 +15%(隊伍任一主人攜帶即生效,取最大值併入)
       try{
         let _toadDrop = 0;
@@ -100115,3 +100146,242 @@ window._FM_DEFS = {
   };
 })();
 // ★★★ v5.566.0 部族勇士「本關剋星」END ★★★
+
+// ★★★ 12-22 SSR 大小姐·蕾歐娜 戰鬥區塊 START ★★★
+//   資料在 hero_db.js window._LEONA。這裡只做:①花知識幣(只扣「玩家自己的蕾歐娜」)②技能/爆發效果 ③天賦(戰後加成、花錢免疫)④ Codex 特效 LeonaFX＋五個音效。
+//   【花錢規則(保守)】
+//     ・我方(p1)而且是本人的英雄 ⇒ 扣本人的 _knowledgeCoins(整數、不會變負數)，寫知識幣帳本「消費:蕾歐娜…」；不夠就花掉剩下的全部，0 元 ⇒ 不發動。
+//     ・存檔還沒載入(_progressLoaded 不是 true)⇒ 一律當 0 元(不發動)，絕不在讀檔前改知識幣。
+//     ・對手/電腦(p2)、龍王戰別人的蕾歐娜 ⇒ 不動任何人的知識幣，效果照花費金額算。
+//     ・同一次施放只扣一次(250ms 內同一位同一招重複呼叫不再扣)。命星只放大效果，花費不變。
+(function(){
+  var W = window;
+  if(!W._LEONA) return;
+  var L = W._LEONA, N = L.name;
+  function isL(h){ return !!(h && h.name === N); }
+  function hasG(){ try{ return typeof G !== 'undefined' && !!G; }catch(_){ return false; } }
+  function cst(h, k){ try{ return !!(W._cstHas && W._cstHas(h, k) && isL(h)); }catch(_){ return false; } }
+  function say(t){ try{ log(t); }catch(_){} }
+  function ban(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffd36a', ms || 1000); }catch(_){} }
+  function rc(h){ try{ renderCard(h); }catch(_){} }
+  function snd(k){ try{ if(W._lxpsSfx2) W._lxpsSfx2.play('sfx2/leona_' + k + '.mp3', 1); }catch(_){} }
+  function payer(a){
+    if(!a || a.side !== 'p1') return 'npc';
+    try{ if(a._wbOwnerUid && W._gUserId && a._wbOwnerUid !== W._gUserId) return 'npc'; }catch(_){}
+    return W._progressLoaded === true ? 'me' : 'none';
+  }
+  function bal(){ try{ return Math.max(0, Math.floor(Number(_knowledgeCoins) || 0)); }catch(_){ return 0; } }
+  /* 回傳實際花掉的金額;full=true ⇒ 不夠就整筆不花(天賦用) */
+  function pay(a, want, why, full){
+    want = Math.max(0, Math.floor(want || 0)); if(!want) return 0;
+    var who = payer(a);
+    if(who === 'npc') return want;
+    if(who !== 'me') return 0;
+    var b = bal(), n = full ? (b >= want ? want : 0) : Math.min(b, want);
+    if(n <= 0) return 0;
+    _knowledgeCoins = b - n;
+    try{ _logCoinTx(-n, '消費:蕾歐娜' + why); }catch(_){}
+    try{ if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay(); }catch(_){}
+    try{ G._leonaSpent = (G._leonaSpent || 0) + n; }catch(_){}
+    return n;
+  }
+  L.pay = pay; L.payer = payer;
+  function lvOf(a, slot, opts){
+    var lv = null;
+    if(slot === 'bu') return Math.max(0, Math.min(4, (opts && +opts.sevenLv) || 0));
+    try{ if(opts && typeof opts.sevenLv === 'number' && opts.sevenLv > 0) lv = opts.sevenLv; }catch(_){}
+    try{ if(lv == null && a._skLv && typeof a._skLv[slot] === 'number') lv = a._skLv[slot]; }catch(_){}
+    try{ if(lv == null && a.side === 'p1' && typeof _adventureMode !== 'undefined' && _adventureMode && typeof _heroSkillLevels !== 'undefined' && _heroSkillLevels && _heroSkillLevels[a.name]) lv = _heroSkillLevels[a.name][slot] || 0; }catch(_){}
+    return Math.max(0, Math.min(9, lv | 0));
+  }
+  function noLv(fn){ try{ if(typeof _cstUrNoLv === 'function') return _cstUrNoLv(fn); }catch(_){} return fn(); }
+  function team(side){ try{ return (G[side] || []).filter(function(h){ return h && !h._inuRetired && !h._isSummon && (h.hp || 0) > 0; }); }catch(_){ return []; } }
+  function alive(side){ try{ return (G[side] || []).filter(function(h){ return h && h.curHp > 0; }); }catch(_){ return []; } }
+  /* 等額平分治療全隊(倒下的救回來,回復量=分到的份) */
+  function healSplit(a, side, total){
+    var T = team(side); if(!T.length || total <= 0) return;
+    var each = Math.max(1, Math.floor(total / T.length)), rev = [];
+    noLv(function(){
+      T.forEach(function(h){
+        try{
+          if(h.curHp > 0) doHeal(h, each, { actor:a, isHeal:true, noDice:true, noWarhorn:true });
+          else if(typeof doRevive === 'function'){ doRevive(h, Math.min(1, each / Math.max(1, h.hp)), false, {}); if(h.curHp > 0) rev.push(h.name); }
+        }catch(_eH){ console.warn('[蕾歐娜 治療]', _eH); }
+        rc(h);
+      });
+    });
+    say('💚 [' + a.name + '] 撒出金幣!我方 ' + T.length + ' 人各分到 ' + each + ' 點治療' + (rev.length ? ',救回了 ' + rev.join('、') + '!' : '!'));
+  }
+  function hit(a, t, amt, label, burst, aoe){
+    try{ doDmg(t, Math.max(1, amt), { actor:a, isSkill:!burst, isBurst:!!burst, isAoe:!!aoe, fixedDmg:true, mustHit:true, ignoreEvasion:true, noCrit:true, noCounter:true, skillLabel:label }); }catch(_e){ console.warn('[蕾歐娜 傷害]', _e); }
+    rc(t);
+  }
+  W._leonaRunFx = function(a, fx, side, opts){
+    if(!hasG() || !a || !fx || !fx.leona) return;
+    opts = opts || {};
+    var slot = fx.leona, opp = side === 'p1' ? 'p2' : 'p1';
+    var sk = slot === 's1' ? L.hero.s1 : slot === 's2' ? L.hero.s2 : L.hero.bu;
+    var key = side + ':' + a.pos + ':' + slot, now = Date.now();
+    if(a._leonaLast && a._leonaLast.k === key && now - a._leonaLast.t < 250) return;   // 同一次施放去重
+    a._leonaLast = { k:key, t:now };
+    var lv = lvOf(a, slot, opts), cost = (fx.base || sk.fx.base) * (lv + 1);
+    if(slot === 's1' || slot === 'bu'){ if(!alive(opp).length) return; }
+    var paid = pay(a, cost, '「' + sk.n + '」', false);
+    if(paid <= 0){
+      say('💸 [' + a.name + '] 「' + sk.n + '」需要 ' + cost + ' 知識幣,可是錢包空空……沒有發動!');
+      ban(a, '💸 錢不夠!', '#cccccc', 1000); return;
+    }
+    var mine = payer(a) === 'me';
+    say('💰 [' + a.name + '] 「' + sk.n + '」花了 ' + paid + ' 知識幣!' + (mine ? '(剩 ' + bal() + ')' : ''));
+    ban(a, '💰 -' + paid, '#ffd36a', 1100);
+    var dmg = Math.floor(paid * (100 + (fx.dmgPct || 0)) / 100), heal = Math.floor(paid * (100 + (fx.healPct || 0)) / 100);
+    var tg = [];
+    if(slot === 's1'){
+      var foes = alive(opp), t = (opts.pref && opts.pref.side === opp && opts.pref.curHp > 0) ? opts.pref : foes[Math.floor(Math.random() * foes.length)];
+      if(t){ hit(a, t, dmg, sk.n, false, false); tg = [t]; }
+    } else if(slot === 's2'){
+      healSplit(a, side, heal); tg = team(side);
+    } else {
+      var fs = alive(opp), each = Math.max(1, Math.floor(dmg / Math.max(1, fs.length)));
+      say('💥 [' + a.name + '] 金幣噴泉!敵方 ' + fs.length + ' 名各受 ' + each + ' 點固定傷害!');
+      fs.forEach(function(f){ hit(a, f, each, sk.n, true, true); });
+      healSplit(a, side, heal);
+      alive(side).forEach(function(h){ try{ addBuff(h, 'immune', 1); rc(h); }catch(_){} });
+      say('✨ [' + a.name + '] 我方全體無敵 1 回合!');
+      tg = fs.concat(alive(side));
+    }
+    fxRun(slot === 'bu' ? 'burst' : slot, a, tg);
+  };
+  /* AI 估值:錢不夠就不放;S2 只有在有人受傷/倒下時才放 */
+  var _est0 = W._cn2EstSkill;
+  if(typeof _est0 === 'function'){
+    W._cn2EstSkill = function(a, n, nFoes){
+      try{
+        var sk = L.bySkill[n];
+        if(sk && a){
+          var lv = lvOf(a, sk.fx.leona, null), cost = sk.fx.base * (lv + 1), who = payer(a);
+          if(who === 'none' || (who === 'me' && bal() <= 0)) return 0;
+          var can = who === 'me' ? Math.min(bal(), cost) : cost;
+          if(sk.fx.leona === 's2'){
+            var need = team(a.side).some(function(h){ return h.curHp <= 0 || h.curHp < h.hp * 0.7; });
+            return need ? Math.max(40, can) : 5;
+          }
+          return Math.max(10, can);
+        }
+      }catch(_){}
+      return _est0.apply(this, arguments);
+    };
+  }
+  /* 天賦:戰後知識幣/掉寶加成(只在蕾歐娜有出戰的那一場) */
+  var SRC = /^收入:(BOSS 結算|冒險戰鬥結算|戰敗部分獎勵)$/;
+  function pct(){
+    try{
+      if(!hasG() || !Array.isArray(G.p1)) return 0;
+      var h = G.p1.find(isL); if(!h) return 0;
+      var lv = 0; try{ lv = Math.max(0, Math.min(4, (typeof _getTraitLv === 'function' ? _getTraitLv(N) : 0) | 0)); }catch(_){}
+      return L.COIN_PER_LV * (lv + 1) + (cst(h, 't1') ? 10 : 0);
+    }catch(_){ return 0; }
+  }
+  L.bonusPct = pct;
+  W._leonaCoinBonus = function(n, reason){
+    n = Math.round(n || 0);
+    if(n <= 0 || !SRC.test(String(reason || ''))) return 0;
+    var p = pct(); if(!p) return 0;
+    var b = Math.floor(n * p / 100); if(b <= 0) return 0;
+    try{ addKnowledgeCoins(b, '收入:蕾歐娜天賦(+' + p + '%)'); }catch(_){ return 0; }
+    try{ if(typeof _showInGameToast === 'function') setTimeout(function(){ _showInGameToast('👛 大小姐的錢包:知識幣 +' + b.toLocaleString() + ' 💰', '#ffd75e', 2200); }, 1300); }catch(_){}
+    return b;
+  };
+  W._leonaDropMult = function(){ var p = pct(); return p > 0 ? 1 + p / 100 : 1; };
+  /* doDmg 最外層:天賦花錢免疫＋普攻特效 */
+  if(typeof doDmg === 'function'){
+    var _dd = doDmg;
+    doDmg = function(target, rawDmg, opts){
+      try{
+        var o = opts || {}, act = o.actor;
+        var dot = !!(o._isDot || o._isDotTick || o._fromBurn);
+        if(isL(target) && hasG() && target.curHp > 0 && typeof rawDmg === 'number' && rawDmg > 0 && !o.isHeal && !dot &&
+           act && act.side && act.side !== target.side && !(target.buffs || []).some(function(b){ return b && b.type === 'immune'; })){
+          var r = G.round || 0;
+          if(target._leonaImmR !== r && Math.random() * 100 < L.IMMUNE_CH + (cst(target, 't2') ? 10 : 0)){
+            if(pay(target, L.IMMUNE_COST, '天賦「大小姐的錢包」', true) > 0){
+              target._leonaImmR = r;
+              say('👛 [' + target.name + '] 「哼,這點小傷用錢就能解決!」花了 ' + L.IMMUNE_COST + ' 知識幣,這一次傷害無效!');
+              ban(target, '👛 用錢擋下!', '#ffd36a', 1000); rc(target);
+              fxRun('guard', target, [target]);
+              return 0;
+            }
+          }
+        }
+        if(isL(act) && act !== target && !o.isSkill && !o.isBurst && !o.fixedDmg && !dot && !o.isRebound && !o.isReflect && !o.isHeal){
+          var t0 = Date.now();
+          if(!act._leonaAtkFx || t0 - act._leonaAtkFx > 400){ act._leonaAtkFx = t0; fxRun('attack', act, [target]); }
+        }
+      }catch(_eL){ console.warn('[蕾歐娜 doDmg]', _eL); }
+      return _dd.apply(this, arguments);
+    };
+  }
+  /* ── Codex LeonaFX(leona-fx.js 原樣內嵌):LeonaFX.draw(ctx,key,秒,施術者,目標[],低效能) 座標 {x,y,ally} ── */
+  W.LeonaFX = W.LeonaFX || (function(){
+    var gold='#ffbf36',mint='#65ffd4',rose='#ff7097',cache=new Map();
+    function halo(c,col,x,y,r,a){
+      if(!cache.has(col)){var b=document.createElement('canvas');b.width=b.height=96;var g=b.getContext('2d'),s=g.createRadialGradient(48,48,0,48,48,48);s.addColorStop(0,'white');s.addColorStop(.25,col+'99');s.addColorStop(1,col+'00');g.fillStyle=s;g.fillRect(0,0,96,96);cache.set(col,b)}
+      c.save();c.globalAlpha*=a;c.globalCompositeOperation='lighter';c.drawImage(cache.get(col),x-r,y-r,2*r,2*r);c.restore()}
+    function draw(c,key,t,origin,targets,low){
+      var life={attack:.48,guard:.85,s1:.88,s2:1.2,burst:1.65}[key],u=t/life;
+      if(!(u>=0&&u<1))return false;
+      c.save();c.globalAlpha*=Math.min(1,u*18,(1-u)*6);
+      targets.forEach(function(tg,j){
+        var x=tg.x,y=tg.y,ally=tg.ally;
+        var heal=key==='s2'||key==='burst'&&ally,shield=key==='guard',col=heal?mint:shield?rose:gold;
+        halo(c,col,x,y,heal?64:48,.5);
+        var n=low?6:key==='burst'?26:key==='attack'?4:15;
+        for(var i=0;i<n;i++){
+          var p=Math.min(1,Math.max(0,(u-i/n*.28)/.72)),a=i*2.4+j+p*3,b=Math.sin(Math.PI*p),r=36*b;
+          var X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;
+          if(heal)Y=y+30-90*p+8*Math.sin(a);
+          else if(shield){X=x+40*Math.cos(a);Y=y+19*Math.sin(a)-15*p}
+          else if(key==='burst'){X=x+43*Math.sin(i*52);Y=y-170*(1-p*p)}
+          else {X=origin.x+(x-origin.x)*p+Math.cos(a)*r*.5;Y=origin.y+(y-origin.y)*p-55*b+r*Math.sin(a)}
+          if(!b)continue;
+          c.save();c.translate(X,Y);c.globalAlpha*=Math.pow(b,.45);halo(c,col,0,0,19,.78);
+          if(i%3===0||heal&&i%2){c.rotate(a*.35);c.fillStyle='white';c.beginPath();for(var k=0;k<8;k++){var s=k%2?1.4:8*b;c.lineTo(Math.cos(k*.7854)*s,Math.sin(k*.7854)*s)}c.fill()}
+          else{c.rotate(a);c.scale(.14+.86*Math.abs(Math.cos(10*p+i)),1);[[8,'#ad5512'],[7,'#fff4a5'],[5,gold],[2,'#fffadb']].forEach(function(sf){c.fillStyle=sf[1];c.beginPath();c.arc(0,0,sf[0],0,7);c.fill()})}
+          c.restore()}
+        if(!heal&&!shield&&u>.65)halo(c,gold,x,y,95*(u-.65)*3,Math.sin((u-.65)*8));
+      });c.restore();return true}
+    return {draw:draw};
+  })();
+  var _live = 0;
+  function fxRun(key, a, targets){
+    /* 音效:每個特效一次;爆發若片內已播過金幣聲(4 秒內)就不重播 */
+    if(!(key === 'burst' && W._leonaBurstSfxAt && Date.now() - W._leonaBurstSfxAt < 4000)) snd(key);
+    try{
+      if(W._lxpsFsOff || W._lxpsAnimOff || W._lxpsFxOff || document.hidden || _live > 2) return;
+      if(typeof ensureFxLayer === 'function') ensureFxLayer();
+      var Ly = document.getElementById('fx-layer'), gc = document.getElementById('gc'); if(!Ly || !gc) return;
+      var src = cardRect(a); if(!src) return;
+      var pts = (targets || []).map(function(t){ var r = cardRect(t); return r ? { x:r.x, y:r.y, ally:t.side === a.side } : null; }).filter(Boolean).slice(0, 8);
+      if(!pts.length) pts = [{ x:src.x, y:src.y, ally:true }];
+      var gr = gc.getBoundingClientRect(), H = gr.width > 0 ? Math.round(1920 * gr.height / gr.width) : 1080;
+      var low = false; try{ low = !!((W._lxpsLiteOn && W._lxpsLiteOn()) || navigator.hardwareConcurrency <= 4); }catch(_){}
+      var sc = low ? 0.5 : 1, cv = document.createElement('canvas'); cv.width = Math.ceil(1920 * sc); cv.height = Math.ceil(H * sc);
+      cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;';
+      var g = cv.getContext('2d'); if(!g) return; g.scale(sc, sc);
+      Ly.appendChild(cv); _live++;
+      var t0 = 0, done = false, o = { x:src.x, y:src.y, ally:true };
+      var end = function(){ if(done) return; done = true; _live--; try{ cv.remove(); }catch(_){} };
+      var fr = function(ts){
+        if(done) return; if(!t0) t0 = ts;
+        g.clearRect(0, 0, 1920, H);
+        var alive2 = false; try{ alive2 = W.LeonaFX.draw(g, key, (ts - t0) / 1000, o, pts, low); }catch(_){ alive2 = false; }
+        if(!alive2 && ts - t0 > 50){ end(); return; }
+        requestAnimationFrame(fr);
+      };
+      requestAnimationFrame(fr);
+      setTimeout(end, 2500);
+    }catch(_e){}
+  }
+  L.fxRun = fxRun;
+})();
+// ★★★ 12-22 SSR 大小姐·蕾歐娜 戰鬥區塊 END ★★★

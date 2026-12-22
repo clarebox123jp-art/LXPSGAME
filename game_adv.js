@@ -7986,6 +7986,7 @@ window._CN_WALK_IDLE = {"_主角":"110","光法師":"110","冰法師":"112","凡
 window._CN_WALK_IDLE['麻吉喵‧Nico'] = '222';
 /* ★ 2026-12-14 老師「先把小人圖全部做齊全」:五位 UR 補上走/跑/跳圖(walk/<名>_w/_r/_j = 迷宮版 muzha/img/h_<key>_walk/run/jump 同一張,格式相同);天照、月讀原本就在 _CN_WALK_FLY。停止格用預設 110 */
 ['主神奧汀','天照大神','月讀大神','媽祖','鄭成功'].forEach(function(n){ if(window._CN_WALK_HEROES.indexOf(n) < 0) window._CN_WALK_HEROES.push(n); });
+if(window._LEONA && window._CN_WALK_HEROES.indexOf(window._LEONA.name) < 0) window._CN_WALK_HEROES.push(window._LEONA.name);   // ★ 12-22 蕾歐娜 walk/<名>_w/_r/_j(192 格原圖縮成 96 格，列序 正/背/右 與既有相同)，一般走路
 for(const H of window._STU7?.heroes || []){
   // 圖組還沒到齊時，行動列沿用卡片頭像，地圖沿用主角。
   if(typeof Image!=='undefined'){
@@ -14339,7 +14340,9 @@ function _advDropRateMult(){
   // ★ v5.697.0 冒險手帳彩獎章:冒險戰鬥掉寶機率 ×1.2(各掉落點原本就有 min(1)/min(.95) 上限;只在冒險模式讀這個,龍王/鬥技場/小遊戲/荒島不受影響)
   let _pm = 1;
   try{ if(typeof window._mdlPerkState === 'function') _pm = window._mdlPerkState().drop || 1; }catch(_){}
-  return _dm * _pm;
+  let _lm = 1;   // ★ 12-22 蕾歐娜天賦:隊伍有蕾歐娜 ⇒ 冒險掉寶機率 ×(1+加成%)
+  try{ if(typeof window._leonaDropMult === 'function') _lm = window._leonaDropMult() || 1; }catch(_){}
+  return _dm * _pm * _lm;
 }
 // helper:取當前 BOSS HP 倍率
 function _advBossHpMult(){
@@ -37331,7 +37334,8 @@ function addKnowledgeCoins(n, reason){   // ★ v5.247.0 第二參數 reason = �
     if(_medalStats.totalCoinsEarned >= 50000) _unlockMedal('coins_50000');
     if((_knowledgeCoins||0) >= 10000) _unlockMedal('coins_10000'); }catch(_){}
   try{ _logCoinTx(Math.round(n), reason ? String(reason) : '收入(獎勵/系統)'); }catch(_){}
-  try{ if(typeof window._mdlCoinBonus === 'function') window._mdlCoinBonus(n, reason); }catch(_){}   // ★ v5.697.0 冒險手帳銀獎章:遊戲中賺到的知識幣 +5%/+10%(另記一筆)
+  try{ if(typeof window._mdlCoinBonus === 'function') window._mdlCoinBonus(n, reason); }catch(_){}
+  try{ if(typeof window._leonaCoinBonus === 'function') window._leonaCoinBonus(n, reason); }catch(_){}   // ★ 12-22 蕾歐娜天賦:戰後知識幣 +%(另記一筆)   // ★ v5.697.0 冒險手帳銀獎章:遊戲中賺到的知識幣 +5%/+10%(另記一筆)
   gameCloudSave();
   _syncCoinsDisplay();
 }
@@ -45079,6 +45083,7 @@ try{ if(window._CN2 && window._CN2.hero && SUMMON_RARE_HEROES.indexOf(window._CN
 try{ if(window._CN2 && window._CN2.heroes2) window._CN2.heroes2.forEach(function(H){ if(SUMMON_RARE_HEROES.indexOf(H.name) < 0) SUMMON_RARE_HEROES.push(H.name); }); }catch(_){}   // ★ v5.293.0 三國/西遊新 SSR 六位(取 SSR 稀有度;CHINA_SUMMON_EXCLUDE 已排除召喚水晶池 ⇒ 只走 BOSS 招募/保底/召喚卷)   // ★ v5.293.0 新 SSR 楊戩(取 SSR 稀有度;星空只走 1% 專屬槽,一般池由 _summonStageLocked 排除)
 try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ v5.541.0 台灣部族傳說勇士 6 位(取 SSR 稀有度;召喚池由 _SUMMON_PERMA_LOCK_GROUPS tw_tribe_heroes 排除,只靠傳說試煉解鎖)
 try{ if(window._STU5 && window._STU5.heroNames) window._STU5.heroNames.concat(window._STU7?.heroNames || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 學生設計 SSR 五位(5年4班 蒸氣龐克未來機械人/史萊姆人/科展小組/血紅戰甲/釘子手):SSR 召喚池(同幽魂暗狐/麻吉喵口徑)
+try{ if(window._LEONA && SUMMON_RARE_HEROES.indexOf(window._LEONA.name) < 0) SUMMON_RARE_HEROES.push(window._LEONA.name); }catch(_){}   // ★ 12-22 SSR 大小姐·蕾歐娜(取 SSR 稀有度；自動補進 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES)
 try{ window.SUMMON_RARE_HEROES = SUMMON_RARE_HEROES; }catch(_){}  // ★ v3.13.39 — 暴露給 <script type="module"> 的汙染掃描 _fbAdminScanInflatedRosters 使用
 
 // ★ v3.15.43 — 防新英雄漏列(血淚:蜜鶴林 v3.15.41 加進 SUMMON_RARE_HEROES 卻漏列 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES
@@ -57200,6 +57205,7 @@ const SKILL_UPGRADE_DEF = {
   '釘子大炮':     { cat:'dmg', label:'技能傷害', first:1 },
   ...Object.fromEntries((window._STU7?.heroes || []).flatMap(h=>[h.s1,h.s2].map(sk=>[sk.n,
     {cat:'studentSeven',label:sk.fx.dmg?'技能傷害':sk.n==='防守'?'分擔傷害':'接力增傷'}]))),
+  ...Object.fromEntries((window._LEONA ? [window._LEONA.hero.s1, window._LEONA.hero.s2] : []).map(sk=>[sk.n,{cat:'leona',label:'花費知識幣'}])),   // ★ 12-22 蕾歐娜:每級花費(=效果)×等級
   '釘子手':       { cat:'dmg', label:'技能傷害', first:1 },
   '風火輪‧連環踏': { cat:'special_nezha_s1',  label:'技能傷害' },   // 110%×4段 升;每段 30% 貫穿固定(v5.53.0 3段→4段)
   '乾坤圈':        { cat:'special_nezha_s2',  label:'技能傷害' },   // 95% 升;50% 暈眩固定(v5.53.0 30→50%)
@@ -57671,6 +57677,7 @@ function _renderSkillFdWithLv(skillName, originalFd, skLv){
   // 等級標籤
   const _lvTag = ' <span style="color:#ffcc44;font-weight:900;background:rgba(255,200,0,0.15);padding:1px 8px;border-radius:6px;margin-left:4px;">Lv.' + (skLv+1) + (skLv>=9?' MAX':'') + '</span>';
   if(def?.cat==='studentSeven') return window._STU7.levelText(skillName,originalFd,skLv,HL)+_lvTag;
+  if(def?.cat==='leona') return window._LEONA.levelText(skillName,originalFd,skLv,HL)+_lvTag;
   // 沒有 def 或被動 → 直接加 Lv 標籤
   if(!def || def.cat === 'no_upgrade'){
     return originalFd + _lvTag;
@@ -59541,6 +59548,7 @@ function _renderBurstFdWithLv(burstName, originalFd, burstLv){
     : '<span style="color:#fff;font-weight:700;">' + txt + '</span>';
   const _lvTag = ' <span style="color:#ff9955;font-weight:900;background:rgba(255,150,80,0.15);padding:1px 8px;border-radius:6px;margin-left:4px;">Lv.' + (burstLv+1) + (burstLv>=4?' MAX':'') + '</span>';
   if(window._STU7?.bySkill?.[burstName]?.fx.slot==='bu') return window._STU7.levelText(burstName,originalFd,burstLv,HL)+_lvTag;
+  if(window._LEONA?.bySkill?.[burstName]?.fx.leona==='bu') return window._LEONA.levelText(burstName,originalFd,burstLv,HL)+_lvTag;
   let fd = originalFd;
   const _mult = 1.0 + burstLv * 0.10;  // 通用爆發倍率
   // 通用百分比升級:把 fd 中的 N% 數值用 (N * (1 + burstLv*0.10)) 替換
@@ -60778,7 +60786,9 @@ function buildSkillLvTable(skillName, currentLv) {
     const isNow = lv === currentLv;
     const isNext = lv === currentLv+1;
     let effectText = '';
-    if(cat==='studentSeven'){
+    if(cat==='leona'){
+      effectText=window._LEONA.levelText(skillName,'花費'+window._LEONA.bySkill[skillName].fx.base+'知識幣',lv);
+    } else if(cat==='studentSeven'){
       effectText=window._STU7.levelText(skillName,window._STU7.bySkill[skillName].d,lv);
     } else if(cat==='dmg'||cat==='heal'||cat==='mixed'){
       effectText = lv===0 ? def.label+'（基礎）' : def.label+'+'+lv*5+'%';  // ★ 每級+5%
@@ -97116,6 +97126,7 @@ window._LXPS_CHIBI = window._LXPS_CHIBI || ["劍士","祭司","火法師","大�
 window._LXPS_HWALK = ["主廚","主神奧汀","五年祭刺球手・拉瓦斯","偵探","偶像歌手","光法師","冰法師","凡人","刺客","劉備","劍士","動物學家","占星師","吟遊詩人","吸血鬼","呂布","哪吒","唐三藏","喚龍使‧蜜鶴林","地府酋長","地獄將軍","埃及豔后","大刀勇士","大力士","大天狗","天照大神","天神宙斯","天秤星神","天蠍星神","太空人","姜子牙","媽祖","孫悟空","學者","學霸(轉學生)","守衛","射手星神","射日勇士・瓦旦","小丑","小劇團員","小力","小鬼貓與兔","巨蟹星神","巫女","布奶鳥獸","幼兒園小孩","幽幽","幽魂暗狐","弦樂團員","張飛","御雲使‧沐雲雪","我的豚豚","拘留者","拼板舟飛魚勇士・希瑪拉歐","摩羯星神","操偶師","救醫馬","時空法師","暗法師","暗魔將·血","月讀大神","木靈使","楊戩","機械師","機關王雙人組","武器精靈","武士","武鬥家","死神","死靈法師","水狐","水瓶星神","沙悟淨","法老王","海岸守護勇士・馬耀","漫畫家","火柴人","火法師","火爆女","炎火超少女","炸彈客","煉丹小藥童","煉金術師","熔岩巨人","牛魔王","牡羊星神","獅子星神","玉山取火獵人・比勇","玉藻前","田徑隊員","直笛團員","神偷","神射手","神槍手","祭司","科學發明家","科技生化人","程式設計師","究極神兵","窮奇","籃球隊員","米鈴","紅色玩家","維京海盜船長","網路駭客","美人魚‧角角","美容師","聖冥法師","聖騎士","舞者","菇女","藝天使．克雷爾","處女星神","蚩尤","諸葛亮","警長","豬八戒","貓人族長","超鬼神王","趙雲","軍師","鄭成功","酒吞童子","金牛星神","鋁合金暴龍","鐵匠","關羽","阿蘇火山龍王","陰陽師","雅典娜","雙子星神","雙星姊妹","雙魚星神","雷法師","電腦繪圖師","電腦老師","青炎龍王","風術士","鬼湖百合公主・巴冷","魔劍姬‧伊莉雅","魔法少女","魔界花使‧朱玥","魔術師","鳳凰","麻吉喵‧Nico","點心師傅","蒸氣龐克未來機械人","史萊姆人","科展小組","血紅戰甲","釘子手"];
 // 七位英雄的圖鑑站姿和劇情全身圖。臉中心、頭高均以去背圖高度為單位。
 window._forestCastArt = {"墨娜":[560,840,0,0.113,0.168,0,1],"太陽系・殞":[560,840,0,0.131,0.21,0,1],"墮落戰神・虛空型態":[560,840,0,0.17,0.128,0,1],"足球隊員":[560,840,0,0.131,0.21,0,1],"殺人娃娃":[560,840,0,0.305,0.296,0,1],"暗影將軍":[560,840,0,0.308,0.322,0,1],"菇火明月":[560,840,0,0.112,0.184,0,1]};
+window._forestCastArt['大小姐·蕾歐娜'] = [600,840,0,0.115,0.14,0,1];   // ★ 12-22 蕾歐娜 cast/ 去背全身(臉中心/頭高為圖高比例)
 for (const name of Object.keys(window._forestCastArt)) {
   if (!window._LXPS_HWALK.includes(name)) window._LXPS_HWALK.push(name);
   if (!window._LXPS_CHIBI.includes(name)) window._LXPS_CHIBI.push(name);

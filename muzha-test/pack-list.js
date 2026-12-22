@@ -2295,6 +2295,7 @@ self.MZ_PACK=[
 ["voice/burst/jp06.mp3", 24236, "16edce50c0c5ac0745201267"],
 ["voice/burst/jp07.mp3", 24620, "fdd76eb26cd5065243796794"],
 ["voice/burst/jp08.mp3", 24620, "09e9a5a638dadd2350fdb391"],
+["voice/burst/leona.mp3", 31532, "172f42e59f78030866011aa3"],
 ["voice/burst/sc01.mp3", 24236, "15be015784ebecfeb415ad99"],
 ["voice/burst/sc02.mp3", 24236, "72552fa774c54400de99a36a"],
 ["voice/burst/sc02x.mp3", 24044, "064f9b9ab44ec551a18ee3f5"],

@@ -9980,3 +9980,88 @@ var _LXPS_HERO_SD = {
   }catch(_eStuG){ console.warn('[學生設計五位 爆發 GIF 表]', _eStuG); }
 })();
 // ★★★ 學生設計 SSR 五位 登錄表 END ★★★
+
+// ★★★ 12-22 SSR 大小姐·蕾歐娜(Codex 交件 Leona，老師授權整合)登錄表 START ★★★
+//   配點 HP58 攻9 特18 速15(HP 照七位 SSR 口徑建表時 ×1.3)。技能、天賦、爆發都「花知識幣」：
+//   數值只在這裡(花費基數 200/100/500、天賦 +5%/級、免疫 250 幣 50%)；戰鬥行為在 game_battle.js 檔尾「蕾歐娜」區塊。
+//   命星 6 顆只放大「效果」(傷害/治療/天賦機率)，花費一律不變 ⇒ 不會多花或少花知識幣。
+(function(){
+  var N = '大小姐·蕾歐娜';
+  var _put = function(tbl, k, v){ try{ if(tbl && !Object.prototype.hasOwnProperty.call(tbl, k)) tbl[k] = v; }catch(_){} };
+  var CN2 = window._CN2 || (window._CN2 = {});
+  CN2.skillMap = CN2.skillMap || {}; CN2.heroTraitMap = CN2.heroTraitMap || {}; CN2.heroByName = CN2.heroByName || {};
+  var H = { id:'leona', name:N, emoji:'💰', role:'heal', move:'walk',
+    st:{ hp:Math.round(58*1.3), atk:9, sp:18, spd:15 },
+    cats:['heal','dmg'], hex:{ heal:8, ctrl:2 },
+    tags:['單體傷害','全體傷害','固定傷害(無視屬性)','全體回復HP','復活','無敵'],
+    lore:'不可思議超商店長的女兒。高貴的血統配上驕縱的個性，最愛蒐集世界各國的錢幣。她總說「錢能解決的事都不是問題」——可是真的有人跌倒時，她撒出去的金幣比誰都快。',
+    bio:{ role:'不可思議超商的大小姐', trait:'高貴驕縱、嘴硬心軟', hobby:'蒐集各國錢幣', quote:'「全部都買下來！哦～呵呵呵呵！」' },
+    tr:{ name:'大小姐的錢包', icon:'👛',
+      desc:'戰鬥結束後知識幣及掉寶率+5%。受到傷害時有50%機率花費250知識幣，讓這一次傷害無效(每回合最多一次)。',
+      sd:'打完仗多拿知識幣、更容易掉寶；被打時可能花錢把傷害擋掉！',
+      fd:'戰鬥結束後知識幣及掉寶率+5%(天賦每升一級再+5%，Lv5 最高+25%)。受到對手傷害時有50%機率花費250知識幣，讓這一次傷害無效，每回合最多觸發一次；知識幣不足250時不會觸發。' },
+    trLv:{ base:'+5%', bonus:'+5%/級', max:'+25%（Lv5）', effect:'戰鬥結束後知識幣及掉寶率加成' },
+    s1:{ n:'千金一擲', c:3,
+      d:'花費200知識幣，對1名對手造成等同花費金額的固定傷害(必中、無視屬性)。知識幣不足時花掉剩下的全部。',
+      sd:'把金幣砸向一個敵人！花多少錢就打多少傷害。',
+      fx:{ leona:'s1', base:200, pick:1, banner:'💰 千金一擲!' } },
+    s2:{ n:'大小姐的施捨', c:5,
+      d:'花費100知識幣，等額平分治療我方全體(倒下的夥伴也會被救回來)。知識幣不足時花掉剩下的全部。',
+      sd:'撒錢幫全隊補血，連倒下的隊友都能救回來！',
+      fx:{ leona:'s2', base:100, banner:'💰 大小姐的施捨!' } },
+    bu:{ n:'全部買下來！',
+      d:'花費500知識幣，等額平分給敵方全體固定傷害，同時等額平分治療我方全體(可復活)，並讓我方全體無敵1回合。知識幣不足時花掉剩下的全部。',
+      sd:'金幣大噴泉！打全部敵人、補全隊血，還讓大家無敵一回合！',
+      fx:{ leona:'bu', base:500, banner:'💰 全部買下來!' } },
+    cst:{ c:'金幣王冠座', l:'六枚金幣排成一頂小王冠，在夜空裡叮噹作響。', s:{} }
+  };
+  ['s1','s2','bu'].forEach(function(k){ H[k].fd = H[k].d; });
+  // 命星:只加效果倍率(fx.dmgPct/healPct 由戰鬥區塊讀取)，不改花費
+  var star = function(k, n, fd, sd, m, sk){ H.cst.s[k] = { n:n, fd:fd, sd:sd, ty:'+', m:m || [] }; if(sk) H.cst.s[k].k = sk; };
+  star('t1','招財進寶星','「大小姐的錢包」戰後知識幣及掉寶率加成額外+10%。','打完仗拿到更多知識幣！');
+  star('t2','金庫守衛星','「大小姐的錢包」花錢擋傷害的機率由50%提升至60%(花費仍是250)。','更常把傷害擋掉！');
+  star('s1','金幣暴雨星','「千金一擲」造成的傷害提升為花費金額的110%(花費不變)。','千金一擲更痛！',[{to:'s1',k:'add',f:'dmgPct',v:10}],'千金一擲');
+  star('s2','慈善晚宴星','「大小姐的施捨」治療量提升為花費金額的110%(花費不變)。','補血更多！',[{to:'s2',k:'add',f:'healPct',v:10}],'大小姐的施捨');
+  star('b1','黃金噴泉星','「全部買下來！」造成的傷害提升為花費金額的115%(花費不變)。','爆發傷害更高！',[{to:'bu',k:'add',f:'dmgPct',v:15}]);
+  star('b2','皇家金庫星','「全部買下來！」治療量提升為花費金額的115%(花費不變)。','爆發補血更多！',[{to:'bu',k:'add',f:'healPct',v:15}]);
+  // 技能/爆發說明依等級換算花費(技能 Lv1～10 ⇒ ×1～×10；爆發 Lv1～5 ⇒ ×1～×5)
+  var bySkill = {}; [H.s1, H.s2, H.bu].forEach(function(k){ bySkill[k.n] = k; });
+  function levelText(name, text, lv, hl){
+    hl = hl || function(x){ return x; };
+    var sk = bySkill[name]; if(!sk) return text;
+    var cost = sk.fx.base * (Math.max(0, lv | 0) + 1);
+    return String(text).replace(/(\d+)知識幣/, function(){ return hl(cost + '知識幣'); });
+  }
+  window._LEONA = { name:N, hero:H, bySkill:bySkill, levelText:levelText,
+    COIN_PER_LV:5, IMMUNE_COST:250, IMMUNE_CH:50 };
+  try{
+    if(typeof HERO_DB !== 'undefined' && !HERO_DB[N]){
+      HERO_DB[N] = { hp:H.st.hp, atk:H.st.atk, sp:H.st.sp, spd:H.st.spd,
+        s1:{ n:H.s1.n, c:H.s1.c, d:H.s1.d, fd:H.s1.fd, sd:H.s1.sd },
+        s2:{ n:H.s2.n, c:H.s2.c, d:H.s2.d, fd:H.s2.fd, sd:H.s2.sd } };
+    }
+  }catch(_eH){ console.warn('[蕾歐娜 HERO_DB]', _eH); }
+  try{ _put(HERO_TRAIT, N, { name:H.tr.name, icon:H.tr.icon, desc:H.tr.desc, fd:H.tr.fd, sd:H.tr.sd }); }catch(_){}
+  try{ _put(BURST_DB, N, { n:H.bu.n, d:H.bu.d, fd:H.bu.fd, sd:H.bu.sd }); }catch(_){}
+  try{ _put(AVATARS, N, H.emoji); }catch(_){}
+  try{ _put(HERO_LORE, N, H.lore); }catch(_){}
+  try{ _put(HERO_BIO, N, H.bio); }catch(_){}
+  try{ _put(HERO_CATEGORIES_OVERRIDE, N, H.cats); }catch(_){}
+  try{ _put(HERO_HEX_OVERRIDE, N, H.hex); }catch(_){}
+  try{ _put(HERO_PRIMARY_CLASS, N, H.role); }catch(_){}
+  try{ _put(HERO_SKILL_EFFECTS, N, H.tags); }catch(_){}
+  try{ _put(_TRAIT_LV_INFO, N, H.trLv); }catch(_){}
+  try{ _put(HERO_IMG_POS, N, ['176% auto','center 12%']); }catch(_){}
+  try{ _put(HERO_IMGS, N, './' + encodeURIComponent(N + '.webp')); }catch(_){}
+  try{ if(typeof _LXPS_HERO_SD !== 'undefined') _put(_LXPS_HERO_SD, N, { trait:H.tr.sd, s1:H.s1.sd, s2:H.s2.sd, burst:H.bu.sd }); }catch(_){}
+  CN2.skillMap[H.s1.n] = { who:N, slot:'s1', fx:H.s1.fx, hero:1 };
+  CN2.skillMap[H.s2.n] = { who:N, slot:'s2', fx:H.s2.fx, hero:1 };
+  CN2.skillMap[H.bu.n] = { who:N, slot:'burst', fx:H.bu.fx, hero:1 };
+  CN2.heroTraitMap[N] = [];
+  CN2.heroByName[N] = H;
+  try{
+    if(typeof BURST_GIF_DB !== 'undefined' && !BURST_GIF_DB[H.bu.n])
+      BURST_GIF_DB[H.bu.n] = { url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('金色閃光炸開.gif'), sfx:[['sfx-fantasy',0.8]], tint:'rgba(255,200,80,0.20)', dur:2600 };
+  }catch(_){}
+})();
+// ★★★ 12-22 SSR 大小姐·蕾歐娜 登錄表 END ★★★
