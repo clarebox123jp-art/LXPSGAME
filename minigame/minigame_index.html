@@ -40087,10 +40087,11 @@ function islDecoTurnBtn(o, def, repaint, saveTag){
    做法:只在該裝飾的圖示位置放一張同尺寸畫布、原圖藏起來;位置/縮放/圖層/點擊/拖曳/翻轉照舊由外層 .isl-deco 負責。
    互動中(坐/躺/撥弄)、拖曳中、長按選取、亮燈 ⇒ 換回原圖,讓原本的 CSS 互動動畫照常播、不疊播。
    系統減少動態 ⇒ 完全不掛;載入失敗 ⇒ 保留原圖。 */
-var ISL_FX0 = { list: [], ok: 0, last: 0 };
-var ISL_FX0_IDS = { chime:1, copperbell:1, koinobori:1, koi:1, curtain:1, cocohammock:1, hammock:1, swing:1, rocker:1, r_banner:1, lamp:1, lights:1, hangplant:1 };   /* ★ Codex grove 1222 camp_new：加路燈、貝殼串燈、吊掛盆栽 */
+var ISL_FX0 = { list: [], ok: 0, okW: 0, last: 0 };
+var ISL_FX0_IDS = { chime:1, copperbell:1, koinobori:1, koi:1, curtain:1, cocohammock:1, hammock:1, swing:1, rocker:1, r_banner:1, lamp:1, lights:1, hangplant:1, windmill:1, palm:1, pot:1, r_sapling:1, cacaopot:1, flower:1, bamboo:1, r_wetland:1 };   /* ★ Codex grove 1222 camp_new：加路燈、貝殼串燈、吊掛盆栽；★ 1222 補充 wind.js：風車、椰子樹、盆栽、小樹苗、可可盆、花、竹子、濕地草(isl_fx/camp_wind.js) */
+var ISL_FX0_WIND = { windmill:1, windmill_front:1, palm:1, palm_front:1, pot:1, r_sapling:1, cacaopot:1, flower:1, bamboo:1, bamboo_front:1, r_wetland:1 };   /* 有拆層圖的名稱(含正面圖 _front)；沒有對應正面拆層的就維持原圖 */
 function islFx0Scan(){
-  var layer = $('isl-camp-deco'), els, i, el, idx, o, img, cv;
+  var layer = $('isl-camp-deco'), els, i, el, idx, o, img, cv, wn, nw = 0;
   ISL_FX0.list = [];
   if(!layer || !ISL || !ISL.camp || islSfxReduced()) return;
   els = layer.querySelectorAll('.isl-deco[data-d]');
@@ -40098,21 +40099,25 @@ function islFx0Scan(){
     el = els[i]; idx = parseInt(el.getAttribute('data-d'), 10); o = (ISL.camp.deco || [])[idx];
     if(!o || !ISL_FX0_IDS[o.id]) continue;
     img = el.querySelector('img.isl-ico'); if(!img) continue;
+    wn = /_front\./.test(img.getAttribute('src') || '') ? o.id + '_front' : o.id;
+    if(ISL_FX0_WIND[o.id]){ if(!ISL_FX0_WIND[wn] || islFx0WindOff()) continue; ISL_FX0.list.push({ el: el, img: img, id: o.id, wn: wn, cv: null }); nw++; continue; }   /* ★ 1222 風車/植栽：緊急關閉 localStorage.islGroveOff='1' 時維持原圖 */
     ISL_FX0.list.push({ el: el, img: img, id: (o.id === 'koi' ? 'koinobori' : o.id), cv: null });   /* ★ v1.673.0 營地鯉魚旗的物品 ID 是 koi，動態模組叫 koinobori：只在畫面層對應，不改物品與存檔 */
   }
   if(ISL_FX0.list.length && !ISL_FX0.ok) islSfxJs('camp_fx0', function(ok){ ISL_FX0.ok = ok && window.CampFx0 ? 1 : 0; });
+  if(nw && !ISL_FX0.okW) islSfxJs('camp_wind', function(ok){ ISL_FX0.okW = ok && window.CampCoast ? 1 : 0; });
 }
+function islFx0WindOff(){ try{ return !!window._islGroveOff || localStorage.getItem('islGroveOff') === '1'; }catch(e){ return !!window._islGroveOff; } }
 function islFx0Tick(t){
   var L = ISL_FX0.list, i, a, n, px, cw, g, low, fall;
-  if(!L.length || !ISL_FX0.ok || !window.CampFx0 || document.hidden) return;
+  if(!L.length || !(ISL_FX0.ok || ISL_FX0.okW) || document.hidden) return;
   low = islSfxLow();
-  if(ISL_FX0.last && t - ISL_FX0.last < (low ? 125 : 41)) return;   /* 一般 24 格/秒、省電 8 格/秒(模組本身也照這個節拍) */
+  if(ISL_FX0.last && t - ISL_FX0.last < (low ? 125 : 66)) return;   /* 一般 15 格/秒、省電 8 格/秒(跟營地風動分層同一個上限) */
   ISL_FX0.last = t;
   for(i = 0; i < L.length; i++){
     a = L[i];
     if(!a.el.isConnected) continue;
     fall = /(^|\s)(act-on|drag|isl-hold|lit|fx-[a-z]+)(\s|$)/.test(a.el.className);
-    if(fall || !a.img.complete || !(n = a.img.naturalWidth)){ a.el.classList.remove('cfx0on'); continue; }
+    if(fall || !a.img.complete || !(n = a.img.naturalWidth) || (a.wn ? !(ISL_FX0.okW && window.CampCoast.ready(a.wn)) : !(ISL_FX0.ok && window.CampFx0))){ a.el.classList.remove('cfx0on'); continue; }   /* 拆層圖沒載完 ⇒ 原圖 */
     try{
       if(!a.cv){
         px = a.img.offsetWidth || parseInt(a.img.style.width, 10) || 80;
@@ -40123,7 +40128,7 @@ function islFx0Tick(t){
       }
       g = a.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, a.cv.width, a.cv.height);
       g.setTransform(a.cv.width / n, 0, 0, a.cv.width / n, 0, 0);
-      window.CampFx0.draw(g, a.id, a.img, t / 1000, { low: low, wind: 1 });
+      if(a.wn) window.CampCoast.draw(g, a.wn, a.img, t / 1000, { wind: 1 }); else window.CampFx0.draw(g, a.id, a.img, t / 1000, { low: low, wind: 1 });
       a.el.classList.add('cfx0on');
     }catch(e){ a.el.classList.remove('cfx0on'); L.splice(i, 1); i--; }
   }
