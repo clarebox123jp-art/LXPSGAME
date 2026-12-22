@@ -28,8 +28,40 @@ if(drillKey){
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
 const accountKey=(store,k)=>store===L&&account&&account.has(k)
 S.getItem=function(k){return accountKey(this,k)?account.get(k):g.call(this,this===L?P+k:k)}
-S.setItem=function(k,v){if(accountKey(this,k))return account.set(k,String(v));return s.call(this,this===L?P+k:k,v)}
-S.removeItem=function(k){if(accountKey(this,k))return account.set(k,null);return r.call(this,this===L?P+k:k)}
+/* ★ 12-23 存檔防護(老師「玩家存檔穩固不會遺失或被汙染」)
+   1) 同一台裝置開兩個分頁(訪客紀錄)：兩邊各自把倉庫、招募卷讀進記憶體，後存的會把先存的整份蓋掉(知識幣、招募卷不見)。
+      ⇒ 每個分頁進遊戲時在 mz_tabLock 寫下自己的編號；發現編號變成別人(另一個分頁比較晚開)，這個分頁就鎖住、不再寫任何存檔，
+        整個畫面顯示「已在另一個分頁開啟」。每次寫入前都會再看一次編號，所以就算通知慢到也不會蓋掉別人的資料。
+      只管「這台裝置的訪客紀錄」：帳號紀錄(mz_account.js 自己有版本比對)、正式模式、訓練小視窗都不啟用。
+      測試要同時開兩個分頁：網址加 ?tablock=0(只有本機或自動化瀏覽器有效)。
+   2) __mzStoreFreeze()：搬家／還原備份完成到重新載入之間，不讓遊戲把記憶體裡的舊進度又寫回去。 */
+var frozen=false,tabOn=false,tabLost=false,TABK=P+'mz_tabLock',TABID='';
+function tabOther(){try{var v=g.call(L,TABK);return !!(v&&v.split('|')[0]!==TABID)}catch(e){return false}}
+function tabShow(){if(tabLost)return;tabLost=true;window.__mzTabLost=true;
+  var put=function(){try{if(document.getElementById('mzTabLock'))return;var d=document.createElement('div');d.id='mzTabLock';d.setAttribute('role','alertdialog');
+    d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(8,14,30,.94);color:#fff6d8;text-align:center;font:800 clamp(20px,3.2vw,34px)/1.6 system-ui,"Microsoft JhengHei",sans-serif';
+    var p=document.createElement('div');p.textContent='已在另一個分頁開啟，請關閉這個分頁。';var q=document.createElement('div');q.style.cssText='font-size:.62em;font-weight:600;opacity:.85;max-width:30em';q.textContent='為了保護冒險進度，同一台裝置一次只能在一個分頁玩。這個分頁不會再存檔。';
+    var b=document.createElement('button');b.textContent='改用這個分頁（重新載入）';b.style.cssText='font:inherit;font-size:.7em;padding:.5em 1.2em;border-radius:14px;border:3px solid #ffdb7a;background:#ffdc75;color:#392400;cursor:pointer';
+    b.onclick=function(){try{top.location.reload()}catch(e){location.reload()}};d.appendChild(p);d.appendChild(q);d.appendChild(b);(document.body||document.documentElement).appendChild(d)}catch(e){}};
+  if(document.body)put();else addEventListener('DOMContentLoaded',put)}
+function tabCheck(){if(tabOn&&!tabLost&&tabOther())tabShow()}
+function noWrite(){if(frozen)return true;if(!tabOn)return false;if(tabLost)return true;if(tabOther()){tabShow();return true}return false}
+window.__mzStoreFreeze=function(){frozen=true};
+try{var tl0=false;try{tl0=/[?&]tablock=0(&|$)/.test(location.search)||/[?&]tablock=0(&|$)/.test(top.location.search)}catch(e1){}
+  if(tl0&&!(navigator.webdriver||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))tl0=false;
+  if(!drillKey&&!account&&P==='mzT_'&&!tl0){TABID=Date.now().toString(36)+Math.random().toString(36).slice(2,10);s.call(L,TABK,TABID+'|'+Date.now());tabOn=true;
+    addEventListener('storage',function(e){if(e.key===TABK)tabCheck()});addEventListener('focus',tabCheck);addEventListener('pageshow',tabCheck);document.addEventListener('visibilitychange',tabCheck);
+    ['keydown','keyup','keypress'].forEach(function(n){addEventListener(n,function(e){if(tabLost)e.stopImmediatePropagation()},true)})}}catch(e2){}
+S.setItem=function(k,v){if(accountKey(this,k))return account.set(k,String(v));if(this===L&&noWrite())return;return s.call(this,this===L?P+k:k,v)}
+S.removeItem=function(k){if(accountKey(this,k))return account.set(k,null);if(this===L&&noWrite())return;return r.call(this,this===L?P+k:k)}
+/* 3) 存檔字串壞掉(讀不成 JSON)：以前直接當成空的、重設後馬上寫回去，原文就沒了。
+      ⇒ 重設前把壞掉的原文留在 mzbad_鍵名(附時間，留最近兩份)，並立下 mz_cloudHold：訪客的雲端備份先不自動上傳，免得重設後的內容蓋掉雲端那份好的。 */
+window.__mzParse=function(k){var raw=null;try{raw=localStorage.getItem(k)}catch(e){return null}if(raw==null||raw==='')return null;
+  try{var o=JSON.parse(raw);if(o===null)return null;if(typeof o==='object'&&!Array.isArray(o))return o}catch(e){}
+  try{var bk='mzbad_'+k,a=[];try{a=JSON.parse(localStorage.getItem(bk)||'[]')}catch(e){}if(!Array.isArray(a))a=[];
+    if(!(a.length&&a[a.length-1]&&a[a.length-1].raw===raw)){a.push({t:Date.now(),raw:raw});localStorage.setItem(bk,JSON.stringify(a.slice(-2)))}
+    localStorage.setItem('mz_cloudHold',String(Date.now()))}catch(e){}
+  return null};
 window.__mzRaw=function(k){try{return g.call(L,String(k))}catch(e){return null}}/* ★ 12-15 搬移說明視窗用：只讀不寫，照原本的鑰匙名字讀(不加前綴) */}catch(e){}})();</script>
 <script>/* 電腦網頁版放大(老師 12-13)：樣式全在 mzt_pc.css、拖曳與鍵盤捲動在 mzt_pc.js；等原本的樣式都載完再接在最後面 */
 addEventListener('DOMContentLoaded',function(){var l=document.createElement('link');l.rel='stylesheet';l.href='../muzha-test/mzt_pc.css?'+window.MZ_TEST_VER;document.head.appendChild(l);var s=document.createElement('script');s.src='../muzha-test/mzt_pc.js?'+window.MZ_TEST_VER;document.head.appendChild(s)});</script>
@@ -2440,7 +2472,7 @@ let LV_TUT=0;
 function lvKey(){let u='guest';try{u=(BR&&BR.info().uid)||'guest'}catch(e){}return (LV_TUT?'mzlvTut_':'mzlv_')+u}
 function lvTutOn(){if(LV_TUT)return;try{lvCommit()}catch(e){}lvStore();LV_TUT=1;LVX={xp:{},pend:[],pts:{},pAt:0};lvStore()}
 function lvTutOff(){if(!LV_TUT)return;LV_TUT=0;try{if(S0)S0.lvG={}}catch(e){}lvLoad()}
-function lvLoad(){try{const o=JSON.parse(localStorage.getItem(lvKey())||'{}');LVX={xp:(o&&o.xp)||{},pend:Array.isArray(o&&o.pend)?o.pend:[],pts:(o&&o.pts&&typeof o.pts==='object')?o.pts:{},pAt:(o&&o.pAt)||0}}catch(e){LVX={xp:{},pend:[],pts:{},pAt:0}}}
+function lvLoad(){try{const o=(drillKey?JSON.parse(localStorage.getItem(lvKey())||'{}'):window.__mzParse(lvKey()))||{};   /* ★ 12-23 壞檔先留底再重設 */LVX={xp:(o&&o.xp)||{},pend:Array.isArray(o&&o.pend)?o.pend:[],pts:(o&&o.pts&&typeof o.pts==='object')?o.pts:{},pAt:(o&&o.pAt)||0}}catch(e){LVX={xp:{},pend:[],pts:{},pAt:0}}}
 function lvStore(){try{localStorage.setItem(lvKey(),JSON.stringify(LVX))}catch(e){}}
 function mzHName(k){return MZ_NAME[k]||(HD[k]&&HD[k].n)||k}
 function mzHXp(k){const c=remoteCard(k);return c?Math.max(lvCum(c.L),c.xp|0):LVX.xp[mzHName(k)]|0}
@@ -6042,7 +6074,7 @@ const MZT_ON=MZTEST&&!!window.MZT_RAR&&!(()=>{try{return parent!==window&&!!pare
    MZT_ON＝公開版(免登入)的英雄解鎖規則；MZF_ON＝新的正式模式(主遊戲橋接回報 mzf 而且不是試玩)；WH_ON＝茶館／個人倉庫／技能等級／存檔回茶館，兩種模式都開。
    正式模式目前倉庫只存在這台裝置(mzF_ 前綴)，還沒有接雲端。 */
 const MZF_ON=MZTEST&&!!window.MZT_RAR&&(()=>{try{const b=parent!==window&&parent._mzBridge,i=b&&b.info&&b.info();return !!(i&&i.mzf&&!i.trial)}catch(e){return false}})(),WH_ON=MZT_ON||MZF_ON;   /* 試玩版＋免登入才啟用 */let MZT=null;
-function mztLoad(){if(MZT)return MZT;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_save')||'null')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:2,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0),utk:Math.max(0,s.utk|0),urG:s.urG?1:0,cst:(s.cst&&typeof s.cst==='object'&&!Array.isArray(s.cst))?s.cst:{},pre:{SSR:(s.pre&&Array.isArray(s.pre.SSR))?s.pre.SSR.filter(n=>typeof n==='string').slice(0,4):[],UR:(s.pre&&Array.isArray(s.pre.UR))?s.pre.UR.filter(n=>typeof n==='string').slice(0,1):[]}}   /* ★ 12-20 cst＝命星 {英雄名:顆數 0～6} */;
+function mztLoad(){if(MZT)return MZT;let s=null;try{s=drillKey?JSON.parse(localStorage.getItem('mzt_save')||'null'):window.__mzParse('mzt_save')}catch(e){}if(!s||typeof s!=='object')s={};MZT={v:2,own:Array.isArray(s.own)?s.own.filter(n=>typeof n==='string'):[],tk:Math.max(0,s.tk|0),boss:Math.max(0,s.boss|0),utk:Math.max(0,s.utk|0),urG:s.urG?1:0,cst:(s.cst&&typeof s.cst==='object'&&!Array.isArray(s.cst))?s.cst:{},pre:{SSR:(s.pre&&Array.isArray(s.pre.SSR))?s.pre.SSR.filter(n=>typeof n==='string').slice(0,4):[],UR:(s.pre&&Array.isArray(s.pre.UR))?s.pre.UR.filter(n=>typeof n==='string').slice(0,1):[]},tkR:Array.isArray(s.tkR)?s.tkR.filter(x=>typeof x==='string').slice(-40):[]}   /* ★ 12-20 cst＝命星 {英雄名:顆數 0～6}；★ 12-23 tkR＝已經發過 BOSS 招募卷的那幾局(局號)，同一局不會發第二次 */;
  /* ★ 12-14 深夜 老師(公開版解鎖規則)：打倒 BOSS 得 迷宮SSR英雄招募卷 1 張(原本 4 張)；全部 SSR 解鎖時送 迷宮UR英雄招募卷 1 張(只送一次，urG 記號)；之後 迷宮UR英雄招募卷只靠打 BOSS 5% 機率。UR 只能用 迷宮UR英雄招募卷(utk)換。
     舊資料銜接：已解鎖的英雄、手上的 迷宮SSR英雄招募卷全部保留；舊規則下已經用卷換過 UR 的人，當作已領過那一張(不再補送)。 */
  if((s.v|0)<2&&MZT.own.some(n=>mztRar(n)==='UR'))MZT.urG=1;return MZT}
@@ -6097,7 +6129,9 @@ function bossTickets(){
  if(!S0.bossTickets)S0.bossTickets=!MZT_RELOCK&&mztLoad().urG&&Math.random()<(window.__mzUrP!=null?+window.__mzUrP:MZT_UR_P)?['SSR','UR']:['SSR']
  return S0.bossTickets
 }
-function mztBossWin(){if(!mzRL()||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
+/* ★ 12-23 存檔防護：勝利畫面重新整理→續玩檔還停在「剩 1 個 BOSS 寶箱」→再開一次又拿一張招募卷(可以一直刷)。
+   改成把「這一局已經發過」跟招募卷寫在同一筆存檔裡(tkR 記局號)，同一局不管重開幾次都只發一次。 */
+function mztBossWin(){if(!mzRL()||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();{const rid=String((S0&&S0.rid)||((L&&L.seed)+'_'+(S0&&S0.t0)));if(!Array.isArray(s.tkR))s.tkR=[];if(s.tkR.includes(rid))return;s.tkR.push(rid);if(s.tkR.length>40)s.tkR.splice(0,s.tkR.length-40)}s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
 function mztFocus(){if(!mzRL())return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;box.classList.remove('lk');let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar2')||el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
  const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.innerHTML=TK?'<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('SSR')+'"> 迷宮SSR英雄招募卷 '+s.tk+' 張'+'<small style="opacity:.75;font-size:.8em">（保留到正式版開放）</small>'+(s.utk?'　<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('UR')+'"> 迷宮UR英雄招募卷 '+s.utk+' 張':'')+'　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
  try{if(mztMainOwn())bar.innerHTML+='<br><small style="color:#a8ffe0">⭐ 主遊戲提前解鎖：SSR 還能選 '+mztPreLeft('SSR')+'／'+MZT_PRE.SSR+' 位、UR 還能選 '+mztPreLeft('UR')+'／'+MZT_PRE.UR+' 位（點上鎖的英雄挑選）</small>'}catch(e){}
@@ -6116,7 +6150,7 @@ function favTog(k){const W=whLoad();W.fav=W.fav||{};if(W.fav[k]){delete W.fav[k]
 const favTag=k=>'<i class="favH'+(favOn(k)?' on':'')+'" data-f="'+k+'" role="button" aria-label="最愛">'+(favOn(k)?'♥':'♡')+'</i>';
 function whStep(c,d,mx){if(d<0&&c<=0)return mx;if(d>0&&c>=mx)return 0;return Math.max(0,Math.min(mx,c+d))}
 const WH_MAX=100,WH_IT=[['small','小補血藥水'],['big','大補血藥水'],['energy','能量藥水'],['stamina','活力果汁'],['hint','答題提示卡'],['feather','奇蹟復活羽毛'],['shp','護盾藥水'],['trap','捕捉陷阱']];let WHD=null,WHT='all';
-function whLoad(){if(WHD)return WHD;let s=null;try{s=JSON.parse(localStorage.getItem('mzt_wh')||'null')}catch(e){}if(!s||typeof s!=='object')s={};
+function whLoad(){if(WHD)return WHD;let s=null;try{s=drillKey?JSON.parse(localStorage.getItem('mzt_wh')||'null'):window.__mzParse('mzt_wh')}catch(e){}   /* ★ 12-23 壞檔先留底(mzbad_mzt_wh)再重設 */if(!s||typeof s!=='object')s={};
  /* ★ 12-14 老師「茶館的小天使新手教學不要重複出現」根因：以前這裡只留下面列出的幾個欄位，其他存在同一筆倉庫存檔裡的東西(茶館導覽看過了 teaTut、小天使看過了 teaAng、食材 food、料理 meal/pre、成就 st/ach、技能經驗 skx、子彈 bul、果實 fruit…)
     重新整理後讀進來就被丟掉，下一次存檔又把它們從存檔裡蓋掉 ⇒ 每次重新整理導覽和小天使都重來一次。改成：存檔裡原本有的欄位全部保留，下面這幾個照舊檢查格式 */
  WHD=Object.assign({},s,{v:1,kc:Math.max(0,Math.round(+s.kc||0)),g:Array.isArray(s.g)?s.g.filter(q=>q&&q.gid):[],i:Object.assign({},s.i),carry:Object.assign({},s.carry),t:Array.isArray(s.t)?s.t.filter(q=>q&&q.id):[],runs:Array.isArray(s.runs)?s.runs:[],log:Array.isArray(s.log)?s.log:[],outI:s.outI||null,tb10k:s.tb10k?1:0});if(!WHD.tb10k&&!MZF_ON){/* 老師 12-14：測試版一開始給所有玩家 10000 知識幣(只補一次)；★ 12-15 正式模式不送 */WHD.kc=Math.max(WHD.kc,10000);WHD.tb10k=1;try{localStorage.setItem('mzt_wh',JSON.stringify(WHD))}catch(e){}}
