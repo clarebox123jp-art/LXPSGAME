@@ -100187,7 +100187,7 @@ window._FM_DEFS = {
 //   【花錢規則(保守)】
 //     ・我方(p1)而且是本人的英雄 ⇒ 扣本人的 _knowledgeCoins(整數、不會變負數)，寫知識幣帳本「消費:蕾歐娜…」；不夠就花掉剩下的全部，0 元 ⇒ 不發動。
 //     ・存檔還沒載入(_progressLoaded 不是 true)⇒ 一律當 0 元(不發動)，絕不在讀檔前改知識幣。
-//     ・對手/電腦(p2)、龍王戰別人的蕾歐娜 ⇒ 不動任何人的知識幣，效果照花費金額算。
+//     ・龍王戰別人的蕾歐娜(在我方)⇒ v5.870.0 起扣正在玩的這位玩家；對手/電腦(p2)⇒ 不動任何人的知識幣，效果照花費金額算。
 //     ・同一次施放只扣一次(250ms 內同一位同一招重複呼叫不再扣)。命星只放大效果，花費不變。
 (function(){
   var W = window;
@@ -100202,7 +100202,7 @@ window._FM_DEFS = {
   function snd(k){ try{ if(W._lxpsSfx2) W._lxpsSfx2.play('sfx2/leona_' + k + '.mp3', 1); }catch(_){} }
   function payer(a){
     if(!a || a.side !== 'p1') return 'npc';
-    try{ if(a._wbOwnerUid && W._gUserId && a._wbOwnerUid !== W._gUserId) return 'npc'; }catch(_){}
+    /* ★ v5.870.0 老師 12-22「蕾歐娜要真的扣使用者的知識幣」：龍王戰隊友的蕾歐娜站在我方 ⇒ 扣正在玩的這位玩家(不再免費)；敵方蕾歐娜不扣任何人、效果照算。 */
     return W._progressLoaded === true ? 'me' : 'none';
   }
   function bal(){ try{ return Math.max(0, Math.floor(Number(_knowledgeCoins) || 0)); }catch(_){ return 0; } }
