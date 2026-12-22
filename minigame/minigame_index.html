@@ -9554,7 +9554,7 @@ window.mgLoadIslDb = function(done){
 </script><!-- ★ v1.368.0 ⛵ 出海探險資料表(新檔,擴充 window.ISL_DB;?v= 跟著本檔有改動時 bump)。上傳順序:minigame_island_db.js → minigame_sea_db.js → minigame_sw.js → minigame_index.html --><!-- ★ v1.303.0 順手修正:這行 ?v= 停在 v1.299.0 已經三輪(v1.300.0 天賦星盤 129 節點、v1.301.0、v1.302.0)沒跟著 MG_VER 一起 bump,補回同步到 v1.303.0——island_db.js 走 network-first(逾時才退回快取),沒有跑步圖那種 cache-first 的嚴重性,但放著不管遲早會在網路較慢的裝置上讓學生吃到舊版天賦資料,順手一併修掉。 --><!-- ★ v1.297.0 — D.SK_CMDS.CMD_CALL 與 SK_CMD_6 節點文字更新(效果20%→100%+野外標示修正),有實質內容改動 --><!-- ★ v1.296.0 — 隨 index 同步(營地點設施走位改回長按走過去再開視窗,D.VER 同步升版,本檔零改動) --><!-- ★ v1.295.0 — 隨 index 同步(探險編組寵物休息中改睡覺姿態,D.VER 同步升版,本檔零改動) --><!-- ★ v1.294.0 — D.MONO 新增 13 種活動×2(star3/crit)共 26 把專屬反應台詞,有實質內容改動 --><!-- ★ v1.293.0 — 隨 index 同步(天賦特殊指令彈窗補上效果說明,D.VER 同步升版,本檔零改動) --><!-- ★ v1.292.0 — D.LAYER_ADJ 造型工房匯出值全表更新,有實質內容改動 --><!-- ★ v1.291.0 — 隨 index 同步(跑步 dy 置中誤判根治,D.VER 同步升版,本檔零改動) --><!-- ★ v1.290.0 — D.SK_NODES 9 個效果鍵正式接上節點資料,有實質內容改動 --><!-- ★ v1.289.0 — 隨 index 同步(跑步 8 張循環/天賦新效果鍵掛點,D.VER 同步升版) --><!-- ★ v1.257.0 — 寵物走路/睡覺圖檔名對齊老師實際上傳的 island_pet_*,快取版號同步 --><!-- ★ v1.253.0 — 沙灘新增專屬每日貝殼堆(spawn.shell),快取版號同步 --><!-- ★ v1.242.0 — 隨 index v1.242.0 bump,sandwind 重定義+MON_LV_ATK/寵物成長/懸崖魔物表異動 --><!-- ★ v1.220.0 — 隨 index v1.220.0 bump,本檔零改動(字體/星盤/戰鬥介面全在 index 端) --><!-- ★ v1.219.0 — 隨 index v1.219.0 bump,ui_bld 圖鍵改正確檔名 island_ui_bld2.png --><!-- ★ v1.217.0 — 隨 index v1.217.0 bump,寵物詳情卡改用大對抗同色票(型別徽章/等級綠框/好感粉框) --><!-- ★ v1.215.0 — 隨 index v1.215.0 bump,D.SFX_MAP 新增 bond 鍵+menuOpen/menuClose 音量微調,快取版號同步 --><!-- ★ v1.214.0 — 隨 index v1.214.0 bump,僅上一步 v1.213.0 異動的延續(sweepbill 說明文字微調),快取版號同步 -->   <!-- ★ v1.213.0 老師「技能清單稽核,缺失就補到天賦星盤或寵物技能/天賦中」— 補6種真的缺失的戰鬥機制(復活/解除全體不利狀態/隨機目標多段攻擊/持續恢復HP/睡眠/免疫不利狀態),雷精(spark)新增 stunOnHitP,梅花鹿/莫氏樹蛙換技能,有實質內容改動,bump 版號讓所有裝置重抓 --><!-- ★ v1.205.0 補齊 19 個 D.IMG[ui_*] 選單圖示鍵,有實質內容改動,bump 版號讓所有裝置重抓 -->   <!-- ★ v1.197.0 順手修正:這行 ?v= 停在 v1.195.0 已經兩輪沒跟著 MG_VER 一起 bump(v1.196.0 那輪漏了),補回同步;island_db.js 本輪內容零改動,只是同步快取版號字串,避免舊瀏覽器快取繼續吃到 v1.195.0 那份。 --><!-- ★ v1.90.0 — 🏝 像素荒島求生記資料表(區域/遮罩/題庫/建築/起步風格/劇情);只掛 window.ISL_DB,邏輯在下方 isl* 區塊 -->
 <!-- ★ v1.550.0 GM 版面調整(與主遊戲共用;載入失敗不影響遊戲) -->
 <script src="../muzha/mz_ready.js?v=v5.700.0" onerror="console.warn('[mz_ready.js] 載入失敗,答題對戰小人改用走路圖')"></script>
-<script src="../el9.js?v=v1.677.0" onerror="console.warn('[el9.js] 載入失敗')"></script><script>/* ★ 12-19 九元素代表符號(主遊戲/荒島/幻境共用)：文字裡的「X屬性」自動加符號 */(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script>
+<script src="../lxfs_refine.js?v=v1.694.0" onerror="console.warn('[lxfs_refine.js] 載入失敗,爆發圖層維持原畫法')"></script><script src="../el9.js?v=v1.677.0" onerror="console.warn('[el9.js] 載入失敗')"></script><script>/* ★ 12-19 九元素代表符號(主遊戲/荒島/幻境共用)：文字裡的「X屬性」自動加符號 */(function(){function go(){try{EL9.watch(document.body)}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script>
 <script src="../ui_layout.js?v=v5.576.0" onerror="console.warn('[ui_layout.js] 載入失敗,版面調整暫停')"></script>
 <script src="../fx_elements.js?v=v1.688.0" onerror="console.warn('[fx_elements.js] 載入失敗,元素粒子略過')"></script><!-- ★ v1.649.0 元素特效共用模組(與迷宮同一份;只做視覺) -->
 <script src="../lxsfx2.js?v=20261210b" onerror="console.warn('[lxsfx2.js] 載入失敗,新合成音效改用舊聲音')"></script><!-- ★ sfx2 (2026-12-10)第二代合成音效引擎(與主遊戲共用;答題對戰閃避/擋下 mg_block、荒島走路腳步聲 step)。缺檔時 mgSynth2 回 false,一律退回原本的聲音 -->
@@ -48939,7 +48939,7 @@ var ISL_FS_MGFX = { focus: '集中效果線', spark: '金色閃光炸開' };   /
 var _islFs = null;
 function islFsRoot(){
   if(_islFs !== null) return _islFs;
-  try{ var root = {}, R = {}, i; islFsBoot(root); for(i = 0; i < (root.LXFS_RECIPES || []).length; i++) R[root.LXFS_RECIPES[i].id] = root.LXFS_RECIPES[i]; _islFs = (root.LXFS && R) ? { E: root.LXFS, R: R } : false; }catch(e){ _islFs = false; }
+  try{ var root = {}, R = {}, i; islFsBoot(root); try{ if(window.LXFS_REFINE && root.LXFS) window.LXFS_REFINE(root.LXFS); }catch(_rf){}   /* ★ fxMerge 九種圖層改畫(共用 ../lxfs_refine.js) */ for(i = 0; i < (root.LXFS_RECIPES || []).length; i++) R[root.LXFS_RECIPES[i].id] = root.LXFS_RECIPES[i]; _islFs = (root.LXFS && R) ? { E: root.LXFS, R: R } : false; }catch(e){ _islFs = false; }
   return _islFs;
 }
 function islFsName(file){ return String(file || '').split('/').pop().replace(/\.(gif|webp|png)$/i, ''); }
@@ -48955,7 +48955,7 @@ function islFsPlayAt(nm, cx, cy, w, ms){
     cv = document.createElement('canvas'); if(!cv.getContext) return false; g = cv.getContext('2d'); if(!g) return false;
     dpr = Math.min(2, window.devicePixelRatio || 1); pw = Math.max(240, Math.min(1100, Math.round(w * dpr)));
     cv.width = pw; cv.height = Math.round(pw * 9 / 16);
-    cv.className = 'fxgif isl-fscv';
+    cv.className = 'fxgif isl-fscv'; cv.style.opacity = '.84';   /* ★ fxMerge 荒島即時重繪 84% 不透明(老師 12-22 核准) */
     cv.style.left = cx + 'px'; cv.style.top = cy + 'px'; cv.style.width = Math.round(w) + 'px'; cv.style.height = Math.round(w * 9 / 16) + 'px';
     document.body.appendChild(cv);
     D = Math.max(900, Math.min(rec.dur * 1000, (ms || 1000) * 1.5));   /* 原長度 → 壓到這麼長播完 */

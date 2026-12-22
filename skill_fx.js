@@ -956,6 +956,7 @@ function draw(ctx, B, t, scale){
   for(var i = 0; i < B.layers.length; i++) B.layers[i](g, t);
 }
 root.LXFS = { W:W, H:H, build:build, draw:draw, L:L, glow:glow, rgba:rgba, env:env, ease:ease, bell:bell, lerp:lerp };
+try{ if(root.LXFS_REFINE) root.LXFS_REFINE(root.LXFS); }catch(e){}   /* ★ fxMerge 九種圖層改畫(共用 lxfs_refine.js;沒載入就維持原畫法) */
 })(typeof window !== 'undefined' ? window : this);
 /* 爆發特效配方(第 1 組):id = fx/fs 檔名(沿用原本 GIF/WebP 的名字) */
 (function(root){
@@ -1859,7 +1860,7 @@ FX.fsPlay = function(id, host){
     var cap = _isIOS ? 1152 : 1600, w = Math.max(640, Math.min(cap, Math.round(rw)));
     function size(px){ cv.width = px; cv.height = Math.round(px * 9 / 16); }
     size(w);
-    cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;';
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:.84;';   /* ★ fxMerge 全螢幕重繪 84% 不透明(老師 12-22 核准) */
     host.appendChild(cv);
     var t0 = 0, stopped = false, n = 0, cost = 0, dropped = false;
     function frame(ts){
