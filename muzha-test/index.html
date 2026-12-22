@@ -153,7 +153,7 @@ body.portrait #rot{display:flex}
 
 <div id="game"><div id="mpWaitBox"><span>正在開啟連線大廳…</span><button id="mpCancel" class="tool">返回首頁</button></div><iframe id="frame" title="小英雄大對抗・幻境迷宮試玩版" allow="autoplay; fullscreen"></iframe></div>
 
-<script src="mz_account.js?v=T1218dv"></script><script src="mz_prefs.js?v=T1218co"></script><script src="mz_set.js?v=T1218cp"></script>
+<script src="mz_account.js?v=T1218dw"></script><script src="mz_prefs.js?v=T1218co"></script><script src="mz_set.js?v=T1218cp"></script>
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
@@ -295,6 +295,7 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
   /* 首頁沒有任何按鈕會把教學關記成已過。自動測試要跳過開場和教學時，網址加 ?mztskip=1，而且只有自動化瀏覽器(navigator.webdriver)才有效，一般玩家加了也沒用 */
   if(!window.MZTrialAccount&&navigator.webdriver&&/[?&]mztskip=1(&|$)/.test(location.search)){try{localStorage.setItem('mzT_mzrg_dream','1');localStorage.setItem('mzT_mzrg_story','1')}catch(e){}}
   function start(dex){
+    if(window.__mzAcctPending){window.addEventListener('mz-account-ready',()=>start(dex),{once:true});return}   /* ★ T1218dw 帳號紀錄讀好就自動進 */
     if(!entryReady())return;
     autoFs();
     if(!frame.getAttribute('src')){dexAuto=dex?1:0;frame.src='game.html?v='+TV}
@@ -307,7 +308,9 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
     document.getElementById('goA').textContent='無法載入帳號存檔，請重新整理'
   }
   function entryReady(){
-    return !(parent!==window&&new URLSearchParams(location.search).get('from')==='main')||!!window.MZTrialAccount?.valid()
+    if(window.__mzAcctPending)return false   /* ★ T1218dw 公開版登入過：帳號紀錄讀好之前先不進遊戲 */
+    if(window.MZTrialAccount)return !!window.MZTrialAccount.valid()
+    return !(parent!==window&&new URLSearchParams(location.search).get('from')==='main')
   }
   // 兩個入口共用首頁音樂。切到子頁後，由遊戲自己的混音器接手。
   const groveMusic=new Audio('../冒險小隊出發.m4a')
@@ -386,7 +389,7 @@ document.body.classList.toggle('portrait',!rotOff&&vh>vw*1.15&&vw<700&&!game.cla
     return mp.exitLobby().then(function(){afterLobby.pending=false;done()},function(){afterLobby.pending=false})
   }
   window.__mzSolo=function(){return afterLobby(()=>{if(window.MZTrialAccount)return MZTrialAccount.finish(resetHome);resetHome()})};
-  function resetHome(){MZPrefs.refresh();mpRoom='';try{history.replaceState(null,'',location.pathname+(window.MZTrialAccount?'?from=main&v='+TV:''))}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on','mpWait','mpHome');home.inert=false;home.style.display='';fit();document.getElementById('mpB').focus()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
+  function resetHome(){MZPrefs.refresh();mpRoom='';try{history.replaceState(null,'',location.pathname+(window.MZTrialAccount&&parent!==window?'?from=main&v='+TV:''))}catch(e){}frame.removeAttribute('src');try{frame.src='about:blank'}catch(e){}frame.removeAttribute('src');game.classList.remove('on','mpWait','mpHome');home.inert=false;home.style.display='';fit();document.getElementById('mpB').focus()};   /* 連線畫面按「回單人試玩」：回到這個首頁 */
   window.__mzTutFirst=function(){
     const begin=()=>{resetHome();start()}
     return afterLobby(()=>window.MZTrialAccount?MZTrialAccount.finish(begin):begin())
@@ -418,7 +421,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1218dv',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1218dw',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}

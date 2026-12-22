@@ -568,6 +568,8 @@ function accNet(cb){var done=function(){var N=window.MZNet||null;if(N&&!ACC.hook
   if(window.MZNet){done();return}if(ACC.ld){ACC.ld.push(done);return}ACC.ld=[done];var fin=function(){var q=ACC.ld||[];ACC.ld=null;q.forEach(function(f){f()})};
   if(window.__mzMP&&window.__mzMP.on){var n=0,t=setInterval(function(){if(window.MZNet||++n>60){clearInterval(t);fin()}},250);return}   /* 連線版自己會載入，等它 */
   var e=document.createElement('script');e.src='../muzha-test/mp_core.js';e.onload=fin;e.onerror=fin;document.head.appendChild(e)}
+/* ★ T1218dw 公開試玩版：登入／登出後要整頁重新載入，切換帳號紀錄／裝置紀錄(mz_account.js 提供) */
+function accPub(){try{return parent!==window&&parent.__mzPubAcct||null}catch(e){return null}}
 function accUser(){var N=window.MZNet,u=null;try{u=N&&N.user()}catch(e){}return u&&!u.anon?u:null}
 var gmEpoch=0,gmUid=null;
 function accGm(){
@@ -632,17 +634,17 @@ function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!o
 function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzName?.linked()||window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.innerHTML=tui('login')+(u?'已登入・登出':'登入');g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
   g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;openGmSettings()}}
-function accInAsk(){A.showModal('<h2>🔑 登入帳號</h2><p>用 Google 帳號登入。試玩版的登入跟主遊戲是分開的，<b>不會動到主遊戲的存檔</b>，試玩版也不發任何獎勵。</p><p id="teaAcMsg" style="min-height:1.4em;color:#ffd27a"></p><div class="row"><button class="mb pri" id="teaAcGo" disabled>準備中…</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
+function accInAsk(){A.showModal('<h2>🔑 登入帳號</h2><p>用 Google 帳號登入。登入後迷宮紀錄改用<b>帳號的紀錄</b>(跟從主遊戲進迷宮是同一份)；這台裝置原本的紀錄會保留，登出後就回來。不會動到主遊戲的英雄和道具。</p><p id="teaAcMsg" style="min-height:1.4em;color:#ffd27a"></p><div class="row"><button class="mb pri" id="teaAcGo" disabled>準備中…</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
   closeBtn('teaAcNo');var go=$('teaAcGo'),msg=$('teaAcMsg');
   accNet(function(N){if(!go.isConnected)return;if(!N||N.mode==='off'){msg.textContent='登入功能現在沒有開放。';go.textContent='不能登入';return}
     N.ready().then(function(){if(!go.isConnected)return;go.disabled=false;go.textContent='用 Google 登入';
       go.onclick=function(){if(ACC.busy)return;ACC.busy=true;go.disabled=true;msg.textContent='請在跳出來的視窗選帳號…';
-        N.signIn('google',window.__mzTeaDevUid||undefined).then(function(){ACC.busy=false;accFlag(1);A.closeModal();hud();accGm();A.toast('✅ 登入成功',1800)},
+        N.signIn('google',window.__mzTeaDevUid||undefined).then(function(){ACC.busy=false;accFlag(1);A.closeModal();hud();accGm();A.toast('✅ 登入成功',1800);var P=accPub();if(P){A.toast('✅ 登入成功，切換到帳號的迷宮紀錄…',2400);setTimeout(function(){try{P.loggedIn()}catch(e){}},900)}},
           function(e){ACC.busy=false;if(!go.isConnected)return;go.disabled=false;msg.textContent='登入沒有完成：'+String((e&&(e.code||e.message))||e).slice(0,60)})}},
       function(){if(go.isConnected){msg.textContent='連不上登入服務，請檢查網路後再試。';go.textContent='不能登入'}})})}
 /* 登出：照主遊戲 v5.690.0 的做法，可以選要不要連這台裝置的 Google 帳號一起登出 */
-function accOutAsk(){A.showModal('<h2>👤 登出帳號</h2><p>要登出嗎？試玩版的進度存在這台裝置上，登出不會不見。</p><p style="font-size:.9em;opacity:.85">如果這台是<b>大家共用的平板或電腦</b>，請選「連 Google 一起登出」，下一位同學才不會用到你的帳號。</p><div class="row"><button class="mb pri" id="teaAcO1">只登出遊戲</button><button class="mb" id="teaAcO2">連 Google 一起登出</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
-  closeBtn('teaAcNo');var out=function(goo){var N=window.MZNet;if(!N)return;N.signOut().then(function(){accFlag(0);ACC.gm=false;A.closeModal();hud();accPaint();
+function accOutAsk(){A.showModal('<h2>👤 登出帳號</h2><p>要登出嗎？帳號的迷宮進度會先存到雲端；登出後換回這台裝置原本的紀錄。</p><p style="font-size:.9em;opacity:.85">如果這台是<b>大家共用的平板或電腦</b>，請選「連 Google 一起登出」，下一位同學才不會用到你的帳號。</p><div class="row"><button class="mb pri" id="teaAcO1">只登出遊戲</button><button class="mb" id="teaAcO2">連 Google 一起登出</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
+  closeBtn('teaAcNo');var out=function(goo){var N=window.MZNet;if(!N)return;var P=accPub();Promise.resolve(P&&P.beforeOut()).then(function(){return N.signOut()}).then(function(){accFlag(0);ACC.gm=false;A.closeModal();hud();accPaint();if(P&&!(goo&&N.mode==='live')){A.toast('已登出，切換回這台裝置的紀錄…',2000);setTimeout(function(){try{P.loggedOut()}catch(e){}},700);return}
       if(goo&&N.mode==='live'){try{var T=window.top||window,back=T.location.origin+T.location.pathname;T.location.assign('https://accounts.google.com/Logout?continue='+encodeURIComponent('https://appengine.google.com/_ah/logout?continue='+encodeURIComponent(back)))}catch(e){A.toast('已登出遊戲；Google 帳號請到瀏覽器右上角手動登出',3200)}}
       else A.toast(goo?'已登出（本機測試不會真的登出 Google）':'已登出',1800)},function(){A.toast('登出沒有完成，請再試一次',2000)})};
   $('teaAcO1').onclick=function(){out(false)};$('teaAcO2').onclick=function(){out(true)}}

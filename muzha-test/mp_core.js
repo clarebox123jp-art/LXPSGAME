@@ -86,7 +86,9 @@ function liveBackend(){
     now:function(){return Date.now()+off},
     /* 斷線時雲端自動做的事(好友上線狀態用)：v 給 null＝刪掉 */
     onDisc:function(p,v){return ready.then(function(){var d=M.db.onDisconnect(M.db.ref(db,p));return v==null?d.remove():d.set(v)})},
-    get TS(){return M.db?M.db.serverTimestamp():null}
+    get TS(){return M.db?M.db.serverTimestamp():null},
+    /* ★ T1218dw 老師 12-22「公開試玩版登入後改用帳號紀錄」：只給 mz_account.js 讀寫自己那一份 players/{uid}/saves/muzhaTrial(雲端規則只准本人) */
+    firestore:function(){return ready.then(function(){return import(base+'firebase-firestore.js')}).then(function(f){var app=M.app.getApp(APP);return {F:f,db:f.getFirestore(app)}})}
   };
 }
 if(mode==='dev')be=devBackend();else if(mode==='live')be=liveBackend();
@@ -104,7 +106,8 @@ window.MZNet={
   on:function(p,cb,onErr){need();return be.on(p,cb,onErr)},
   ts:function(){need();return be.TS},
   onDisc:function(p,v){need();return Promise.resolve(be.onDisc(p,v)).catch(function(){})},
-  now:function(){return be&&be.now?be.now():Date.now()},   /* 雲端的現在時間(毫秒) */
+  now:function(){return be&&be.now?be.now():Date.now()},
+  firestore:function(){return be&&be.firestore?be.firestore():Promise.reject(new Error('nofs'))},   /* ★ T1218dw 帳號迷宮存檔 */   /* 雲端的現在時間(毫秒) */
   /* 我是不是 GM：只讀自己那一筆；真正的權限由雲端規則擋，這裡只決定要不要顯示 GM 畫面 */
   isGM:function(){if(!be||!user||user.anon)return Promise.resolve(false);return be.get('mzAdmins/'+user.uid).then(function(v){return v===true},function(){return false})},
   /* 讀連線設定：讀不到就用內建預設值 */

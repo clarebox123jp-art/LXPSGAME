@@ -1,10 +1,20 @@
-// 主遊戲內的試玩進度獨立存放。公開入口不建立雲端連線，也不匯入裝置共用進度。
+// 主遊戲內的試玩進度獨立存放(帳號雲端 players/{uid}/saves/muzhaTrial)。
+// ★ T1218dw 老師 12-22「主遊戲登入A帳號玩了迷宮的記錄，到開放測試版登入A帳號卻沒有變成這個紀錄(還是裝置端的B紀錄)」→ 老師選「改用帳號紀錄」：
+//   公開試玩版在茶館按「登入」後，同一份帳號雲端紀錄(和從主遊戲進來的同一份)；沒登入照舊用這台裝置的紀錄。
+//   ・裝置紀錄(mzT_ 開頭)完全不動、不上傳：登入時改讀帳號那份，登出後回到裝置那份(共用平板不會混到別人)。
+//   ・登入／登出都會整頁重新載入來切換(切換前先把帳號進度同步完)。
 ;(function(){
- if(parent===window||new URLSearchParams(location.search).get('from')!=='main')return
- const host=parent,uid=host._gUserId,F=host._fbFns,db=host._fbDb
+ const fromMain=parent!==window&&new URLSearchParams(location.search).get('from')==='main'
+ const pub=!fromMain&&parent===window
+ if(!fromMain&&!pub)return
+ const host=fromMain?parent:null
+ let uid=fromMain?host._gUserId:'',F=fromMain?host._fbFns:null,db=fromMain?host._fbDb:null,net=null
+ const QL=fromMain?'回主遊戲':'重新整理'
  const names=new Set(('mzrg mzQuestionOrder mzt_wh mzt_save mzlv_guest mzsave_guest mzlog_guest mzrg_week mzrg_daily mzrg_dream mzrg_story mzrg_gd mzrg_growSeen mzrg_tut mzrg_seeds2 mzrg_tree mz-review-book mzPrefs mp_nick mzt_name mzt_acc mzrg_bossDex mz_pid mz_pidk mzt_sigseen mz_mpLastHero mzDefTeam2').split(' '))   // ★ 12-20 存檔稽核：看過的核心玩法介紹、連線上次用的英雄、預設隊伍旗標也跟帳號走
- const prefix='mazeTrial.v1.'+encodeURIComponent(uid)+'.'
- const key=prefix+(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-'))
+ if(pub)names.delete('mzt_acc')   /* 公開版「登入過」記號留在裝置，下次開才知道要不要載入登入程式 */
+ let prefix='',key=''
+ function setUid(u){uid=u;prefix='mazeTrial.v1.'+encodeURIComponent(uid)+'.';key=prefix+(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-'))}
+ if(fromMain)setUid(uid)
  let ref,active=false,rev=0,state={},dirty=false,timer,writing,blocked=false,issue='',lastRemote=null
  const mask=document.createElement('dialog'),msg=document.createElement('p'),tools=document.createElement('div')
  mask.id='mzAccountGate'
@@ -19,12 +29,13 @@
   if(!mask.open)mask.showModal()
  }
  function same(){
+  if(pub){const u=net&&net.user();return !!uid&&!!u&&!u.anon&&u.uid===uid}
   return !!uid&&host._gUserId===uid&&host._fbAuth?.currentUser?.uid===uid&&host._memoryOwnerUid===uid&&host._dataReadyForUid===uid&&host._progressLoaded===true&&
    !host._lxpsAcctSwitchBlock&&!host._kickedFromSession&&!host._authoritativeReloadTriggered&&!host._lxpsStaleBlocked&&!host._lxpsTabYielded
  }
  function valid(){return active&&!blocked&&same()}
  function requireOwner(){if(!same())throw Error('owner')}
- function quit(){host._mzClose?.()}
+ function quit(){if(fromMain)host._mzClose?.();else location.reload()}
  // ★ T1218r 老師 12-18「Firebase 每天讀寫 2 萬筆內」：進度改成最多每 60 秒同步一次（原本約 1 秒），
  //   離開迷宮、切到別的畫面、關頁、恢復連線時立刻同步；未同步的部分一直留在本機，下次進來自動補上。
  //   四人連線走即時資料庫(mp_core.js)，不受影響。
@@ -59,7 +70,7 @@
  }
  function conflict(){
   blocked=true
-  gate('另一台裝置有更新的迷宮進度。這份進度已另留在本機，沒有覆寫雲端。請回主遊戲後重新進入。',[['回主遊戲',quit]])
+  gate('另一台裝置有更新的迷宮進度。這份進度已另留在本機，沒有覆寫雲端。請'+QL+'後重新進入。',[[QL,quit]])
  }
  async function flush(){
   clearTimeout(timer);timer=null
@@ -106,7 +117,7 @@
   if(dirty)flush()
  }
  async function open(){
-  gate('正在讀取帳號的迷宮進度…',[['回主遊戲',quit]])
+  gate('正在讀取帳號的迷宮進度…',[[QL,quit]])
   try{
    requireOwner()
    // 若瀏覽器停用本機暫存，不能退回原本的公開試玩存檔。
@@ -129,15 +140,16 @@
     if(!remember())throw Error('local')
     if(k!==key)localStorage.removeItem(k)
    }else if(waiting.length){
-    gate('這台裝置有未同步的不同版本。已保留本機副本，不會自動覆寫雲端。',[['使用雲端版本',enter],['回主遊戲',quit]])
+    gate('這台裝置有未同步的不同版本。已保留本機副本，不會自動覆寫雲端。',[['使用雲端版本',enter],[QL,quit]])
     return
    }
    enter()
   }catch{
-   gate('無法確認帳號或讀取迷宮雲端存檔。為保護進度，沒有改用訪客存檔。',[['重新讀取',open],['回主遊戲',quit]])
+   gate('無法確認帳號或讀取迷宮雲端存檔。為保護進度，沒有改用訪客存檔。',[['重新讀取',open],[QL,quit]].concat(pub?[['登出、改用這台裝置的紀錄',pubOut]]:[]))
   }
  }
- window.MZTrialAccount={valid,has:k=>names.has(k),get:k=>valid()&&names.has(k)?state[k]??null:null,set:change,flush,finish}
+ const api={valid,has:k=>names.has(k),get:k=>valid()&&names.has(k)?state[k]??null:null,set:change,flush,finish}
+ if(fromMain)window.MZTrialAccount=api
  badge.onclick=()=>flush()
  addEventListener('online',flush)
  addEventListener('pagehide',flush)
@@ -146,7 +158,43 @@
  setInterval(()=>{if(active&&!blocked&&!same()){
   blocked=true
   document.getElementById('frame')?.remove()
-  gate('登入帳號已變更，請回主遊戲重新進入。',[['回主遊戲',quit]])
+  gate(fromMain?'登入帳號已變更，請回主遊戲重新進入。':'登入帳號已變更，請重新整理。',[[QL,quit]])
  }},500)
+ /* 公開版：登入／登出後整頁重新載入切換紀錄(茶館呼叫) */
+ async function pubOut(){try{mask.close()}catch(_){}try{await net.signOut()}catch(_){}location.reload()}
+ if(pub){
+  window.__mzPubAcct={
+   /* 登入成功：重新載入，改用帳號紀錄 */
+   loggedIn(){location.reload()},
+   /* 登出前：帳號進度先同步完(同步不了也沒關係，本機副本下次登入會補上) */
+   async beforeOut(){if(active&&dirty){try{await Promise.race([flush(),new Promise(r=>setTimeout(r,8000))])}catch(_){}}},
+   loggedOut(){location.reload()}
+  }
+  let flag=false;try{flag=localStorage.getItem('mzT_mzt_acc')==='1'}catch(_){}
+  if(!flag)return   /* 沒登入過：裝置紀錄(跟以前一樣) */
+  window.__mzAcctPending=true
+  const device=()=>{window.__mzAcctPending=false;window.dispatchEvent(new Event('mz-account-ready'))}
+  const s=document.createElement('script');s.src='mp_core.js?v=T1218dw';
+  s.onerror=device
+  s.onload=async()=>{
+   try{
+    net=window.MZNet
+    if(!net||net.mode!=='live'&&!window.__mzAcctDevOK)return device()
+    await Promise.race([net.ready(),new Promise((_,j)=>setTimeout(()=>j(Error('timeout')),12000))])
+    const u=net.user()
+    if(!u||u.anon)return device()
+    const fs=await net.firestore()
+    F=fs.F;db=fs.db;setUid(u.uid)
+    window.MZTrialAccount=api
+    window.__mzAcctPending=false
+    open()
+   }catch(e){
+    /* 登入過但現在讀不到登入狀態(沒網路等)：不能偷偷改用裝置紀錄(怕寫錯份)，請玩家選 */
+    gate('目前無法確認登入狀態，帳號的迷宮紀錄讀不到。',[['重新整理',()=>location.reload()],['登出、改用這台裝置的紀錄',async()=>{try{localStorage.removeItem('mzT_mzt_acc')}catch(_){}if(net)return pubOut();location.reload()}]])
+   }
+  }
+  document.head.appendChild(s)
+  return
+ }
  open()
 })()
