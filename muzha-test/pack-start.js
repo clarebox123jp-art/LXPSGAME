@@ -53,11 +53,16 @@ window.mzPrepare=async function(host){
    bar.hidden=false;bar.max=total;bar.value=total-left
    // Group only complete, missing sets. Partial downloads resume file by file.
    const missing=new Set(pending),jobs=[]
-   for(const [id,indices] of window.MZ_PARTS||[]){
-    const rows=indices.map(i=>all[i])
-    if(!rows.every(row=>missing.has(row)))continue
-    for(const row of rows)missing.delete(row)
-    jobs.push([new URL('packs/'+id+'.bin',location.href).href,rows])
+   // ★ T1218dp 12-22 老師「下載變慢」：合併包自己記住打包時的長度/雜湊(tools/mz_packs.js 產生)。
+   //   依包內記錄切開，只存和目前清單一樣、而且還沒下載的檔；包裡少數檔案改版不再整包作廢、也不白下載。
+   //   還沒下載又可用的部分不到包大小的 6 成就不下載這包，改單檔下載。
+   const byFile=new Map(window.MZ_PACK.map((r,i)=>[r[0],all[i]]))
+   for(const [id,list] of window.MZ_PARTS||[]){
+    if(!Array.isArray(list)||typeof list[0]!=='object')continue
+    let size=0,use=0;const segs=list.map(([file,n,h])=>{size+=n;const row=byFile.get(file);const ok=row&&row[2]===h&&row[1]===n&&missing.has(row);if(ok)use+=n;return [ok?row:null,n]})
+    if(!use||use<size*.6)continue
+    for(const [row] of segs)if(row)missing.delete(row)
+    jobs.push([new URL('packs/'+id+'.bin',location.href).href,segs,size])
    }
    const singles=Array.from(missing).sort((a,b)=>a[1]-b[1])
    let count=all.length-pending.length,failed=0,quota=false,done=total-left
@@ -112,22 +117,25 @@ window.mzPrepare=async function(host){
    }
    async function group(){
     {
-     const [url,rows]=jobs.pop()
+     const [url,segs,size]=jobs.pop()
+     const rows=segs.map(s=>s[0]).filter(Boolean)
      let i=0,offset=0
      try{
       if(!packed){singles.push(...rows);return}
       const [buffer]=await read(url)
-      if(buffer.byteLength!==sum(rows))throw Error('分包長度不符')
-      for(;i<rows.length&&!quota;i++){
-       const row=rows[i],ext=new URL(row[0]).pathname.split('.').pop()
-       const type={webp:'image/webp',png:'image/png',mp3:'audio/mpeg',m4a:'audio/mp4'}[ext]
-       if(!type)throw Error('未知格式')
-       await save(row,new Uint8Array(buffer,offset,row[1]),type)
-       offset+=row[1]
+      if(buffer.byteLength!==size)throw Error('分包長度不符')
+      for(;i<segs.length&&!quota;i++){
+       const [row,n]=segs[i]
+       if(row){
+        const ext=new URL(row[0]).pathname.split('.').pop()
+        const type={webp:'image/webp',png:'image/png',mp3:'audio/mpeg',m4a:'audio/mp4',gif:'image/gif',jpg:'image/jpeg',json:'application/json',js:'application/javascript'}[ext]
+        try{await save(row,new Uint8Array(buffer,offset,n),type)}catch(e){if(e.name==='QuotaExceededError')throw e;singles.push(row)}
+       }
+       offset+=n
       }
      }catch(err){
       if(err.name==='QuotaExceededError')quota=true
-      else singles.push(...rows.slice(i))
+      else singles.push(...segs.slice(i).map(s=>s[0]).filter(Boolean))
      }
     }
    }
