@@ -72,6 +72,7 @@ function create(o){
  let key=JSON.stringify(o.plants||[]);if(key!==sig){sig=key;rebuild();clock.clear();shrubs.clear();engine.clear()}
  let bodies=actors.filter(landed).map(a=>({x:a.x/scale,y:a.y/scale,height:(a.height||42)/scale,waist:(a.waist??12)/scale,halfWidth:(a.halfWidth||22)/scale}))
  let leaves=shrubs.update(t,bodies,patches,opt).filter(p=>{
+ if(root.islGroveCovered?.(o.key,p.x*scale,p.y*scale))return false // 風動分層(grove.js)已覆蓋的草木不再疊畫
  if(bodies.some(a=>Math.abs(a.x-p.x)<p.rx+9&&Math.abs(a.y-p.y)<p.ry+3))clock.set(p.id,t)
  let dt=t-(clock.get(p.id)??-Infinity);p.alpha=Math.min(1,(1.25-dt)*3);return p.alpha>0
  })

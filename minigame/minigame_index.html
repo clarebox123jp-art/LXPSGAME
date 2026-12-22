@@ -28891,6 +28891,8 @@ function islFgTick(){
     if(on!==p.on){ p.on=on; p.el.style.display=on?'block':'none'; }
     if(on) order.push({el:p.el,base:base-0.5});
   });
+  /* ★ 荒島風動分層(Codex grove 1222)：可動草木背景畫布＋每個角色的前景畫布(依腳底排序)，前景片扣掉可動草木；見 isl_fx/grove.js */
+  try{ if(window.IslGrove){ var _gI=map.querySelector('img.zbg'), _gK=_gI?islSfxKeyOf(_gI):'', _gF=(islDB().FG||{})[_IS.zone]; IslGrove.zone({map:map,img:_gI,key:_gK,w:((_IS.scene&&_IS.scene.cols)||32)*64,h:((_IS.scene&&_IS.scene.rows)||24)*64,actors:actors,order:order,low:islSfxLow(),still:islSfxReduced(),js:islSfxJs,fg:(_gF&&_IS.fgEls&&_IS.fgEls.length)?{b:_gF.b,els:_IS.fgEls,url:islImgUrl('fg_'+islFgKey(_gF,_IS.zone,_gK))}:null}); } else if(!ISL_SFX.js.grove) islSfxJs('grove',function(){}); }catch(_grv){}
   order.sort(function(a,b){return a.base-b.base;});
   // 保留節點和動畫時間軸。天氣、雷擊與暗幕固定排在整組前景之上。
   var ceiling=String(order.length+5);
@@ -33343,6 +33345,7 @@ function islCampTick(t){
   try{ if(_IS.on && _IS.screen === 'camp') islCampFxTick(t); else if(ISL_CFX.src || ISL_CFX.busy) islCampFxStop(); }catch(_cfx){}
   try{ if(_IS.on && _IS.screen === 'camp' && !_IS.cabin) islFx0Tick(t); }catch(_fx0t){}   /* ★ v1.672.0 營地日夜動態(海浪＋植被),離開營地就收掉 */
   try{ if(_IS.on && _IS.screen === 'camp') islCamp19Tick(t); else if(ISL_C19.src) islCamp19Stop(); }catch(_c19){}   /* ★ v1.674.0 營地植被碰觸回彈/夜光＋海岸流光＋涉水層 */
+  try{ if(_IS.on && _IS.screen === 'camp'){ if(window.IslGrove) IslGrove.camp({img:$('isl-camp-wbg'),js:islSfxJs,low:islSfxLow(),still:islSfxReduced(),cabin:!!_IS.cabin,hero:_IS.campAct?null:$('isl-camp-char'),heroAir:!!(_IS.campWalk&&_IS.campWalk.hop),pets:_IS.campPets,layers:[ISL_CFX.cv,ISL_C19.cv8]}); else if(!ISL_SFX.js.grove) islSfxJs('grove',function(){}); } }catch(_grc){}   /* ★ 營地風動分層(Codex grove 1222) */
   try{if(_IS.on&&_IS.screen==='camp')islNewGrass(true,$('isl-camp-grid'));else if(window.IslandGrassDOM)IslandGrassDOM.clear('camp')}catch(err){if(window.IslandGrassDOM)IslandGrassDOM.clear('camp')}
   if(!_IS.on || _IS.screen !== 'camp'){ if(_IS.campAct) islDecoActStop(true); islActBubHide(); _IS.campRaf = 0; islRunSfxSync(false);   /* ★ v1.454.0 離開營地 ⇒ 互動結束、泡泡收起 */ islCabinStepSync(false); mgWalkStepOff(); return; }   /* ★ v1.344.0 屋內腳步聲一併停 */   /* ★ v1.274.0 離開營地畫面一律順手停跑步音效 */
   var dt = _IS.campLastT ? Math.min(0.05, (t - _IS.campLastT) / 1000) : 0, p = islCampCharPos(), w = _IS.campWalk, k = _IS.keys || {}, dx, dy, dist, vx = 0, vy = 0, spd, cb, manual, running, runActive = false, stepOn = false;   /* ★ v1.274.0 runActive:這一幀「持續奔跑中」的最終結論,manual/w 分支各自算,else 分支(站著不動)維持預設 false */
@@ -40085,7 +40088,7 @@ function islDecoTurnBtn(o, def, repaint, saveTag){
    互動中(坐/躺/撥弄)、拖曳中、長按選取、亮燈 ⇒ 換回原圖,讓原本的 CSS 互動動畫照常播、不疊播。
    系統減少動態 ⇒ 完全不掛;載入失敗 ⇒ 保留原圖。 */
 var ISL_FX0 = { list: [], ok: 0, last: 0 };
-var ISL_FX0_IDS = { chime:1, copperbell:1, koinobori:1, koi:1, curtain:1, cocohammock:1, hammock:1, swing:1, rocker:1, r_banner:1 };
+var ISL_FX0_IDS = { chime:1, copperbell:1, koinobori:1, koi:1, curtain:1, cocohammock:1, hammock:1, swing:1, rocker:1, r_banner:1, lamp:1, lights:1, hangplant:1 };   /* ★ Codex grove 1222 camp_new：加路燈、貝殼串燈、吊掛盆栽 */
 function islFx0Scan(){
   var layer = $('isl-camp-deco'), els, i, el, idx, o, img, cv;
   ISL_FX0.list = [];
