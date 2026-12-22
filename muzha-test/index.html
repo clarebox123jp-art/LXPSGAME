@@ -152,7 +152,7 @@ body.portrait #rot{display:flex}
 
 <div id="game"><div id="mpWaitBox"><span>正在開啟連線大廳…</span><button id="mpCancel" class="tool">返回首頁</button></div><iframe id="frame" title="小英雄大對抗・幻境迷宮試玩版" allow="autoplay; fullscreen"></iframe></div>
 
-<script src="mz_account.js?v=T1218dl"></script><script src="mz_prefs.js?v=T1218co"></script><script src="mz_set.js?v=T1218cp"></script>
+<script src="mz_account.js?v=T1218dm"></script><script src="mz_prefs.js?v=T1218co"></script><script src="mz_set.js?v=T1218cp"></script>
 <script>
 (function(){
   var home=document.getElementById('home'),game=document.getElementById('game'),frame=document.getElementById('frame'),rotOff=0;
@@ -417,7 +417,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1218dl',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1218dm',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}
