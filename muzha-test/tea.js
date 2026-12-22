@@ -446,7 +446,9 @@ body:not(.touch) #tea:not(.side) #teaTeam .tr{font-size:12px!important}
 body:not(.touch) #tea:not(.side) #teaTeam .tr i{width:24px!important;height:24px!important;background-size:192px 144px!important;background-position:-12px -3px!important}
 body:not(.touch) #tea:not(.side) #teaTeam .tr em{font-size:11px!important;padding:0 6px!important}
 `
- document.head.appendChild(s)}
+ document.head.appendChild(s)
+ /* ★ 12-22 Codex 茶館面板美術(星夜鳶尾側欄＋按鈕底紋)：只套 #tea 左側欄，一定要排在茶館樣式最後載入；圖 img/astral_iris.webp 相對於 muzha-test/ */
+ try{var lk=document.createElement('link');lk.id='teaArtCss';lk.rel='stylesheet';lk.href='../muzha-test/tea-art.css?v='+(window.MZ_TEST_VER||'');document.head.appendChild(lk)}catch(e){}}
 /* ★ T1218ar 老師 12-19「茶館的上方選單重新排版集中在上方列，並且生圖片產生圖示(比照荒島)」：
    登入/GM/稱呼併進上方列；每顆前面加圖示。正式圖 tea_ui_<k>.webp 由 Codex 生(96×96 去背，荒島 island_ui_ 同畫風)，交件前先借荒島同畫風圖示。 */
 const TUI_TMP={house:'camp',day:'day',night:'sleep',login:'char',friends:'friends',kc:'codex',stars:'talent',gm:'build'},TUI_OK={house:1,day:1,night:1,rain:1,fog:1,login:1,friends:1,kc:1,stars:1,gm:1}   /* ★ T1218at Codex 茶館圖示 10 張已交件驗收 */
