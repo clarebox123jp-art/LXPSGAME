@@ -9,7 +9,7 @@
    關閉：localStorage lxps_wait_hero_off=1 或 window._LXPS_WAIT_HERO_OFF=true ⇒ 不換(照舊小貓)。 */
 (function(){
   'use strict';
-  var W = window;
+  var W = window;   /* ★ v5.867.0 荒島等待畫面改放荒島寵物(見 PETS) */
   if(W.LXPSWaitHero) return;
   var ROOT = (function(){
     try{
@@ -28,6 +28,25 @@
   var VER = {sword:['1219ba','1219h','1219h'],angel:'1219h',mortal:'1219h',bball:'1219h',tsuk:'1209q',manga:'1221a',beauty:'1221a',pastry:'1221a',astron:'1221a',zcg:'1221a',wfox:'1221a',bluedragon:'1221a',aso:'1221a',odin:'1221a',mazu:'1221a',alchboy:'1221a',baleng:'1221a',biyung:'1221a',blade:'1221a',mgirl:'1221a',simalao:'1221a',watan:'1221a'};
   /* 隨機備用名單(迷宮首頁抽選名單，不含還沒有高解析新圖的奧汀、媽祖) */
   var POOL = 'alchboy alchem ama angel aquar archer aries aso assn astro astron athena bajie baleng bard bball beauty biyung blade bluedragon bomber bullking bunai cancer capri catbunny catchief cg chef chiyou cleo cloud clown coder crimson cyborg dancer detainer detect dmage dolphin dragcall drama flamegirl flute fmage gemini ghostfox guanyu guard gunner hacker hadesch hellg holynec hotgirl idol image inventor itteach jiang kinder lava lavas leo libra liubei lmage lubu magician manga match mayaw mech medhorse mermaid mgirl miko milin mjj monk mortal nail necro nerd nezha nico oniking onmyo paladin pastry pharaoh phoenix pisces priest protag puppet qiongqi reaper redp robo2 sagit samurai scholar sci scorpio sheriff shroomgirl shuten simalao slimeman smith steam strat striker strong sword tamamo tangseng taurus tengu thief timemage tmage track trex tsuk twin ugod vamp viking violin virgo watan wfox windmage wood wspirit wujing wukong xiaoli xue yangjian youyou zeus zhangfei zhaoyun zhuge zhuyue zoo'.split(' ');
+  /* ★ v5.867.0(老師 12-22)「荒島所有的下載、讀取的畫面，都不用代表英雄，改用各種寵物的走路動畫」「只用荒島的寵物圖」
+     ⇒ 荒島的等待畫面改放荒島寵物四向走路圖 minigame/img/island_pet4_<寵物>.webp(4×4：列 0 正面、1 背面、2 朝左、3 朝右；每列 4 格走路)
+     動作：正面走→朝左走→背面走→朝右走，走完一圈換下一隻寵物(隨機、不重複上一隻) */
+  var PETS = 'albatross arcticfox barbet bear bluemagpie bluering capybara cloudleopard coconutcrab deer eagle empenguin firefly gull isopod jaguar leopardcat macaque macaw owl pangolin puffin sailfish salmon seaotter snowyowl spoonbill swallowtail tortoise treefrog turtle'.split(' ');
+  var PET_ROWS = [0,2,1,3];
+  function petSrc(k){ return ROOT + 'minigame/img/island_pet4_' + k + '.webp'; }
+  function petPick(not){ var a = []; PETS.forEach(function(p){ a.push(p); a.push(p + '_cub'); }); var k; do{ k = a[Math.floor(Math.random() * a.length)]; }while(k === not && a.length > 1); return k; }
+  /* 這個畫面算不算荒島：小遊戲 ?mode=island 直入、小遊戲裡荒島畫面開著，或主遊戲安裝畫面正在下載荒島資源 */
+  function islandCtx(o){
+    try{
+      if(o && /荒島/.test(o.textContent || '')) return true;
+      var L = W.location;
+      if(/\/minigame\//.test(L.pathname)){
+        if(/[?&]mode=island(?:&|$)/.test(L.search)) return true;
+        var r = document.getElementById('island-root'); if(r && !r.classList.contains('hidden')) return true;
+      }
+    }catch(_){}
+    return false;
+  }
   var POSES = [['walk',0,'012301230123'],['run',0,'012301230123'],['jump',0,'000112223333'],['walk',2,'012301230123'],['run',2,'012301230123'],['jump',2,'000112223333']];
   var LIFT = [0,0,0,10,19,25,26,24,17,8,0,0];
 
@@ -81,6 +100,31 @@
     el.style.cssText = 'position:absolute;inset:0;background:0 0/400% 300% no-repeat;transform-origin:50% 93.75%;image-rendering:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));';
     wrap.appendChild(sh); wrap.appendChild(el);
     box.appendChild(wrap);
+    if(opt.pet){
+      el.style.backgroundSize = '400% 400%'; el.style.transformOrigin = '50% 90%';
+      var pk = '', pim = null, pt = 0, ptm = 0, pstop = false, pfail = 0;
+      var pred = false; try{ pred = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+      var pNext = function(){
+        pk = petPick(pk); var im = new Image();
+        im.onload = function(){ if(pim !== im) return; el.style.backgroundImage = 'url("' + im.src + '")'; pDraw(); };
+        im.onerror = function(){ if(pim !== im) return; if(++pfail < 4) pNext(); else if(opt.onFail){ try{ opt.onFail(); }catch(_){} } };
+        pim = im; im.src = petSrc(pk);
+      };
+      var pDraw = function(){
+        if(pstop || !pim || !pim.naturalWidth) return;
+        var row = pred ? 0 : PET_ROWS[Math.floor(pt / 12) % 4], fr = pred ? 0 : pt % 4;
+        el.style.backgroundPosition = (fr * 100 / 3) + '% ' + (row * 100 / 3) + '%';
+        el.style.transform = 'translateY(-' + (fr % 2 ? 2 : 0) + '%)';
+      };
+      pNext();
+      if(!pred) ptm = setInterval(function(){
+        if(!wrap.isConnected){ clearInterval(ptm); ptm = 0; pstop = true; return; }
+        if(document.hidden || !wrap.getClientRects().length) return;
+        pt++; if(pt >= 48){ pt = 0; pNext(); return; }   // 走完一圈(四個方向)換下一隻
+        pDraw();
+      }, 120);
+      return { el:wrap, pet:true, stop:function(){ pstop = true; if(ptm) clearInterval(ptm); ptm = 0; try{ wrap.remove(); }catch(_){} } };
+    }
     var h = { key:'', images:{} }, tick = 0, timer = 0, stopped = false, failN = 0;
     var reduced = false; try{ reduced = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
     function load(sheet){
@@ -128,7 +172,7 @@
       img.parentNode.insertBefore(holder, img);
       var oldDisp = img.style.display;
       img.style.display = 'none';
-      var w = mount(holder, { size:size, onFail:function(){ img.style.display = oldDisp; try{ holder.remove(); }catch(_){} } });
+      var w = mount(holder, { size:size, pet:opt.pet !== undefined ? opt.pet : islandCtx(null), onFail:function(){ img.style.display = oldDisp; try{ holder.remove(); }catch(_){} } });
       img._lxpsWaitHero = w;
       return w;
     }catch(_){ return null; }
@@ -154,8 +198,8 @@
     { id:'isl-direct-veil', icon:function(o){ return o.querySelector('.dot'); }, size:function(){ return vh(160, .26); } },
     { id:'mg-boot-upd', icon:function(o){ return emo(o, '🔄'); }, size:function(){ return vh(170, .26); } },
     { id:'loading', img:'img', size:function(){ return vh(170, .26); } },
-    { id:'isl-preload', into:'.box', size:function(){ return vh(130, .2); } },
-    { id:'isl-install', into:':scope > div', size:function(){ return vh(110, .16); } },
+    { id:'isl-preload', pet:true, into:'.box', size:function(){ return vh(130, .2); } },
+    { id:'isl-install', pet:true, into:':scope > div', size:function(){ return vh(110, .16); } },
     /* 幻境迷宮(試玩版) */
     { id:'load', img:'section > img', float:true, size:function(){ return vh(170, .24); } },
     { id:'mpWaitBox', into:'', size:function(){ return vh(140, .22); } }
@@ -164,10 +208,14 @@
     var o = document.getElementById(R.id); if(!o) return;
     var st = o._lxpsWH;
     var on = vis(o);
+    var pet = !!R.pet || islandCtx(o);
+    /* 同一個畫面從「下載主遊戲」換到「下載荒島資源」(或反過來)⇒ 小人／寵物收掉重放 */
+    if(on && st && st.w && !!st.w.pet !== pet){ st.w.stop(); if(st.icon) st.icon.style.display = st.disp; try{ st.box && st.box.remove(); }catch(_){} o._lxpsWH = st = null; }
+    if(R.img && on){ var im0 = o.querySelector(R.img); if(im0 && im0._lxpsWaitHero && !!im0._lxpsWaitHero.pet !== pet){ im0._lxpsWaitHero.stop(); im0._lxpsWaitHero = null; im0.style.display = ''; } }
     if(R.img){
       var im = o.querySelector(R.img);
       if(im && st && st.box){ st.w.stop(); try{ st.box.remove(); }catch(_){} o._lxpsWH = st = null; }   // 迷宮下載畫面出現 ⇒ 浮動小人收掉、改換小貓
-      if(im && on){ if(!im._lxpsWaitHero) replaceImg(im, { size:R.size() }); return; }
+      if(im && on){ if(!im._lxpsWaitHero) replaceImg(im, { size:R.size(), pet:pet }); return; }
       if(im) return;
     }
     if(R.float){
@@ -177,7 +225,7 @@
           var z = 0; try{ z = parseInt(getComputedStyle(o).zIndex, 10) || 0; }catch(_){}
           box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,calc(-100% - 34px));z-index:' + (z + 1) + ';pointer-events:none;';
           document.body.appendChild(box);
-          o._lxpsWH = st = { w:mount(box, { size:R.size() }), box:box };
+          o._lxpsWH = st = { w:mount(box, { size:R.size(), pet:pet }), box:box };
         }
         st.box.style.display = '';
       } else if(st){ st.w.stop(); try{ st.box.remove(); }catch(_){} o._lxpsWH = null; }
@@ -190,7 +238,7 @@
       hb.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;';
       fr.style.position = 'relative'; fr.style.zIndex = '1';
       o.insertBefore(hb, o.firstChild);
-      var w = mount(hb, { size:R.size() });
+      var w = mount(hb, { size:R.size(), pet:pet });
       o._lxpsWH = { w:w };
       var done = function(){ setTimeout(function(){ try{ w.stop(); hb.remove(); }catch(_){} }, 1500); };
       try{ fr.addEventListener('load', done); }catch(_){}
@@ -207,7 +255,7 @@
         holder.style.cssText = 'display:flex;justify-content:center;';
         ic.parentNode.insertBefore(holder, ic);
         var disp = ic.style.display; ic.style.display = 'none';
-        o._lxpsWH = { icon:ic, disp:disp, w:mount(holder, { size:R.size(), onFail:function(){ ic.style.display = disp; } }) };
+        o._lxpsWH = { icon:ic, disp:disp, w:mount(holder, { size:R.size(), pet:pet, onFail:function(){ ic.style.display = disp; } }) };
       }
       return;
     }
@@ -218,11 +266,11 @@
       var hd = document.createElement('div');
       hd.style.cssText = 'display:flex;justify-content:center;margin-bottom:6px;';
       host.insertBefore(hd, host.firstChild);
-      o._lxpsWH = { w:mount(hd, { size:R.size() }) };
+      o._lxpsWH = { w:mount(hd, { size:R.size(), pet:pet }) };
     }
   }
   function scan(){ if(off()) return; for(var i = 0; i < RULES.length; i++){ try{ applyRule(RULES[i]); }catch(_){} } }
   try{ setInterval(scan, 300); if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); scan(); }catch(_){}
 
-  W.LXPSWaitHero = { mount:mount, replaceImg:replaceImg, off:off, repName:repName, keyOf:keyOf, root:ROOT, scan:scan };
+  W.LXPSWaitHero = { islandCtx:islandCtx, mount:mount, replaceImg:replaceImg, off:off, repName:repName, keyOf:keyOf, root:ROOT, scan:scan };
 })();
