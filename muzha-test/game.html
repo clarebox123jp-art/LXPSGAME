@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218cy"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218co"></script><script src="../muzha-test/mz_social.js?v=T1218co"></script><script src="../muzha-test/mz_prefs.js?v=T1218co"></script><script src="../burst_voice_db.js?v=T1216h"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218dt';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218du';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1234,8 +1234,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218dt"></script>
-<script src="../muzha-test/pack-start.js?v=T1218dt"></script>
+<script src="../muzha-test/pack-list.js?v=T1218du"></script>
+<script src="../muzha-test/pack-start.js?v=T1218du"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1296,8 +1296,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="../muzha-test/mz_gear_db.js?v=T1218cp"></script>
 <script src="../muzha-test/mz_wpn.js?v=T1218cq"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218dh"></script>
-<script src="../muzha-test/realms.js?v=T1218co"></script>
-<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218ao"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
+<script src="../muzha-test/realms.js?v=T1218du"></script>
+<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218du"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218do"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218co"></script>
 <script src="../muzha-test/realm_weather_fx.js?v=T1218co"></script>
@@ -4833,11 +4833,12 @@ function s9Src(key){
  return ()=>{const im=oImg('sc_'+key);return im?{img:im,sx:0,sy:0,sw:im.naturalWidth,sh:im.naturalHeight}:null}
 }
 function s9Foot(x,y){   /* y＝腳底點；回傳 true／false，null＝沒有判定(照舊) */
- if(v3active||!window.MzScene9||!L)return null
+ if(!window.MzScene9||!L)return null   /* ★ T1218du 老師 12-22「空地走一走會出現水花漣漪」：3D 也用場景畫的水界(原本 3D 直接退回整格判定，整格水的邊緣多半是陸地) */
  const tx=Math.floor(x/T),ty=Math.floor(y/T),m=scOf(tx,ty);if(!m)return null
  const t=getT(tx,ty),bridge=t===B||MzScene9.deck(x/T-m.rx*CW-.5,y/T-m.ry*CH-.5,m.links),src=s9Src(m.sc),X=m.rx*CW*T,Y=m.ry*CH*T,W=CW*T,H=CH*T
  const f=(a,b)=>MzScene9.footWet(m.sc,src,(x+a-X)/W,(y+b-Y)/H,{bridge})
- const w=f(0,0);if(w!==false||bridge||MzScene9.surface(m.sc,(x-X)/W,(y-Y)/H))return w
+ const w=f(0,0);if(w===null&&window.MzWaterline?.outlines?.[m.sc])return false   /* ★ T1218du 有畫水界但還沒建好(或建失敗)⇒ 當作沒泡水，不退回對不準的整格水 */
+ if(w!==false||bridge||MzScene9.surface(m.sc,(x-X)/W,(y-Y)/H))return w
  return !!(f(-7,0)&&f(7,0)||f(0,-4)&&f(0,4))   /* 荷葉、小水草這種一兩步寬的縫不算上岸，免得一次下水濺兩次水花 */
 }
 function s9Wall(nx,ny){   /* 從水裡走向橋側／石頭側壁、高度不夠就擋；橋頭照走；跳得夠高可以跨上去 */
@@ -8869,10 +8870,12 @@ function openShop(back,_only,owlBuy=false){back=back||closeModal;const it=[{k:'s
  function shopAsk(b){const P=+b.dataset.p||0,Q0=Math.max(1,+b.dataset.q||1),nm=b.dataset.nm||'商品',idx=b.dataset.i;
   const max=Math.max(1,Math.min(Q0,P>0?Math.floor(S0.coins/P):Q0));let n=1;
   const o=document.createElement('div');o.id='mzBuyAsk';o.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(10,8,4,.55);display:flex;align-items:center;justify-content:center';
-  const paint=()=>{o.innerHTML='<div style="width:min(26em,88vw);background:#fffaf0;border:4px solid #e8b94a;border-radius:16px;padding:14px 18px;color:#3a2a14;font:bold 17px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px #0008;text-align:center"><div style="font-size:20px;margin-bottom:6px">🛒 確認購買</div><div style="margin:4px 0 10px">'+esc(nm)+'</div><div style="display:flex;justify-content:space-between;background:#fff1cf;border-radius:10px;padding:6px 12px">持有幻境幣<span>'+icI('leaf')+' '+S0.coins+'</span></div>'
-   +'<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0">購買數量<button data-d="-1" class="mb"'+(n<=1?' disabled style="opacity:.4"':'')+'>−</button><b style="font-size:24px;min-width:2em">'+n+'</b><button data-d="1" class="mb"'+(n>=max?' disabled style="opacity:.4"':'')+'>＋</button></div>'
-   +'<div style="display:flex;justify-content:space-between;padding:0 12px">合計<span>'+icI('leaf')+' '+(P*n)+'　剩 '+(S0.coins-P*n)+'</span></div>'
-   +'<div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="mb" data-x="0">取消</button><button class="mb pri" data-x="1">確認購買</button></div></div>';
+  /* ★ T1218du 老師 12-22「確認視窗要放大」：整個視窗依畫面高度放大(字約 1.7 倍)，按鈕也加大好按 */
+  const BB='font:inherit;font-size:1em;min-height:2.3em;min-width:2.6em;padding:.2em 1em;border-radius:.5em';
+  const paint=()=>{o.innerHTML='<div style="width:min(30em,92vw);max-height:92vh;overflow:auto;background:#fffaf0;border:5px solid #e8b94a;border-radius:20px;padding:.7em 1.1em;color:#3a2a14;font:bold clamp(18px,3.6vh,32px)/1.5 system-ui,sans-serif;box-shadow:0 8px 30px #0008;text-align:center"><div style="font-size:1.25em;margin-bottom:.2em">🛒 確認購買</div><div style="margin:.15em 0 .5em">'+esc(nm)+'</div><div style="display:flex;justify-content:space-between;background:#fff1cf;border-radius:12px;padding:.3em .7em">持有幻境幣<span>'+icI('leaf')+' '+S0.coins+'</span></div>'
+   +'<div style="display:flex;align-items:center;justify-content:center;gap:.7em;margin:.55em 0">購買數量<button data-d="-1" class="mb" style="'+BB+(n<=1?';opacity:.4" disabled':'"')+'>−</button><b style="font-size:1.4em;min-width:2em">'+n+'</b><button data-d="1" class="mb" style="'+BB+(n>=max?';opacity:.4" disabled':'"')+'>＋</button></div>'
+   +'<div style="display:flex;justify-content:space-between;padding:0 .7em">合計<span>'+icI('leaf')+' '+(P*n)+'　剩 '+(S0.coins-P*n)+'</span></div>'
+   +'<div style="display:flex;gap:.7em;justify-content:center;margin-top:.7em"><button class="mb" data-x="0" style="'+BB+'">取消</button><button class="mb pri" data-x="1" style="'+BB+'">確認購買</button></div></div>';
    o.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{n=Math.max(1,Math.min(max,n+ +x.dataset.d));paint()});
    o.querySelector('[data-x="0"]').onclick=close;o.querySelector('[data-x="1"]').onclick=()=>{close();buy(idx,nm,n)}};
   const close=()=>{o.remove();removeEventListener('keydown',kh,true)},kh=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();o.querySelector('[data-x="1"]').click()}};

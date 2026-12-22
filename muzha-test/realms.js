@@ -340,7 +340,7 @@ window.Realms=(()=>{
    }
    return '#'
   }).join(''))
-  for(const [x,y,row] of (RL6.has(k)&&window.MZ_RL3D?.[k]?null:pools[k+i])||[]){   /* ★ T1218ci 六關新圖的水在可走遮罩裡，不再放舊格子水池(否則會在新圖的陸地上出現涉水) */
+  for(const [x,y,row] of ((RL6.has(k)&&window.MZ_RL3D?.[k])||(k==='desert'&&window.MZ_DZ3D&&!window._mzDz3dOff)?null:pools[k+i])   /* ★ T1218du 新沙漠圖也不放舊格子水池 */||[]){   /* ★ T1218ci 六關新圖的水在可走遮罩裡，不再放舊格子水池(否則會在新圖的陸地上出現涉水) */
    for(let j=0;j<row.length;j++){
     const u=x+j
     if(m[y][u]==='#')m[y]=m[y].slice(0,u)+row[j]+m[y].slice(u+1)

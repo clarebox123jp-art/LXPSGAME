@@ -146,7 +146,7 @@ function water(key,getSrc){
   if(wms.get(key)!==rec)return false
   const src=getSrc()
   if(!src||!src.img||!src.sw){wms.delete(key);return false}
-  rec.m=buildWater(key,src);rec.state='ok';return false
+  try{rec.m=buildWater(key,src);rec.state='ok'}catch(e){wms.delete(key);throw e}return false   /* ★ T1218du 建水界出錯不再永遠卡在 busy(會退回整格水)，下次重建 */
  })
  return undefined
 }
