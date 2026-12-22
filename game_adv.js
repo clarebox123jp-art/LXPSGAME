@@ -53966,118 +53966,21 @@ function useBackpackItem(id){
     setTimeout(() => { highlightUpgradableHeroes(); }, 200);
 
   } else if(id==='stat_reset_book'){
-    _backpackOpenHeroSelect('📕 能力素質重置藥水', '選擇要重置素質的英雄', async name=>{
-      const invested = _heroStatInvested[name];
-      if(!invested || Object.values(invested).every(v=>v===0)){
-        _showInGameToast(`[${name}] 沒有投資任何素質點數。`, '#ff8844', 2000); return;
-      }
-      const total = Object.values(invested).reduce((a,b)=>a+b,0);
-      backpackRemove('stat_reset_book');
-      _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
-      _heroStatPoints[name] = (_heroStatPoints[name]||0) + total;
-      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
-      // ★ v1.0.20260501.5060 — 重置時也清空該英雄的 pending(避免錯位)
-      try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
-      try{ await gameCloudSave(); }catch(_){}
-      _setNavDot('英雄', true);
-      _showInGameToast(`📕 [${name}] 素質點數重置！退還 ${total} 點`, '#ffaa88', 2500);
-      _renderBackpackMain();
-    }, true);
+    _backpackOpenHeroSelect('📕 能力素質重置藥水', '選擇要重置素質的英雄', window._lxpsHeroResetRun['stat_reset_book'], true);   // ★ 圖鑑「重置」鈕共用(本體搬到 _lxpsHeroResetRun,邏輯一字未改)
 
   } else if(id==='capsule_reset_potion'){
     // ★ v3.13.84 — 極限膠囊重置藥水:還原 1 名英雄所有極限膠囊投資,並退回所有膠囊
-    _backpackOpenHeroSelect('♻️ 極限膠囊重置藥水', '選擇要還原極限膠囊投資的英雄', async name=>{
-      const _capInv = (typeof _heroCapsuleInvested !== 'undefined' && _heroCapsuleInvested) ? _heroCapsuleInvested[name] : null;
-      if(!_capInv || ['hp','atk','sp','spd'].every(s => !(_capInv[s] > 0))){
-        _showInGameToast(`[${name}] 沒有任何極限膠囊投資。`, '#ff8844', 2500); return;
-      }
-      backpackRemove('capsule_reset_potion');
-      // 退回各膠囊(原數退回背包;backpackAdd 上限 99,膠囊最多 20 幾乎不觸頂)
-      const _capName = { hp:'體力', atk:'攻擊', sp:'特技', spd:'速度' };
-      const _refundTxt = [];
-      let _refundTotal = 0;
-      ['hp','atk','sp','spd'].forEach(stat => {
-        const _n = _capInv[stat] || 0;
-        if(_n > 0){
-          backpackAdd('capsule_' + stat, _n);
-          _refundTxt.push(_capName[stat] + '×' + _n);
-          _refundTotal += _n;
-        }
-      });
-      // 歸零該英雄膠囊投資
-      _heroCapsuleInvested[name] = { hp:0, atk:0, sp:0, spd:0 };
-      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
-      try{ await gameCloudSave(); }catch(_){}
-      try{ if(typeof window._refreshMyRepHeroCloud === 'function') window._refreshMyRepHeroCloud(); }catch(_){}
-      _setNavDot('英雄', true);
-      _showInGameToast(`♻️ [${name}] 極限膠囊投資已全部還原!共退回 ${_refundTotal} 顆膠囊(${_refundTxt.join('、')})`, '#c9a0ff', 4000);
-      _renderBackpackMain();
-    }, true);
+    _backpackOpenHeroSelect('♻️ 極限膠囊重置藥水', '選擇要還原極限膠囊投資的英雄', window._lxpsHeroResetRun['capsule_reset_potion'], true);   // ★ 圖鑑「重置」鈕共用(本體搬到 _lxpsHeroResetRun,邏輯一字未改)
 
   } else if(id==='skill_reset_book'){
-    _backpackOpenHeroSelect('📘 技能等級重置藥水', '選擇要重置技能等級的英雄', async name=>{
-      const levels = _heroSkillLevels[name];
-      if(!levels||(levels.s1||0)+(levels.s2||0)===0){
-        _showInGameToast(`[${name}] 沒有升級任何技能。`, '#ff8844', 2000); return;
-      }
-      const refund = (levels.s1||0)+(levels.s2||0);
-      backpackRemove('skill_reset_book');
-      _heroSkillLevels[name] = {s1:0, s2:0};
-      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
-      backpackAdd('skill_upgrade_book', refund); // 退還技能升級書（最多99）
-      try{ await gameCloudSave(); }catch(_){}
-      _setNavDot('英雄', true);
-      _showInGameToast(`📘 [${name}] 技能等級重置！退還 ${refund} 本技能升級書`, '#88aaff', 2500);
-      _renderBackpackMain();
-    }, true);
+    _backpackOpenHeroSelect('📘 技能等級重置藥水', '選擇要重置技能等級的英雄', window._lxpsHeroResetRun['skill_reset_book'], true);   // ★ 圖鑑「重置」鈕共用(本體搬到 _lxpsHeroResetRun,邏輯一字未改)
 
   } else if(id==='hero_level_reset_potion'){
     // ★ v5.507.0(2026-12-01・老師「商店新增 英雄等級重置藥水,退回所有的經驗書」)
     //   英雄退回 Lv.1、經驗歸零;累積經驗(= 已升等級所耗經驗 + 目前經驗條)全部換成經驗書退回背包,大本的先退:
     //   豪華典藏版 5000 → 精裝版 500 → 普通版 50(不足 50 的零頭捨去)。素質點數依鐵律 1.205(free+invested==lv-1)一併歸零,天賦等級依 _expectedTraitLv 回到 0。
     //   ⚠ 退回的書放不下背包(每種上限 _bpMaxFor)就整個擋下、不扣藥水;極限膠囊有投資時要先用「極限膠囊重置藥水」(膠囊的解鎖條件跟等級綁在一起)。
-    _backpackOpenHeroSelect('🧴 英雄等級重置藥水', '選擇要退回 Lv.1 的英雄(經驗會換成經驗書退回)', async name=>{
-      try{ if(window._friendHeroEditBlocked && window._friendHeroEditBlocked(name)){ _showInGameToast('好友英雄無法使用重置藥水。', '#ff8844', 2000); return; } }catch(_){}
-      try{ if(window._isAuditPending && window._isAuditPending(name)){ _showInGameToast(`[${name}] 還在審查中,現在不能重置等級。`, '#ff8844', 2400); return; } }catch(_){}
-      const _lvNow = (_heroLevels && _heroLevels[name]) || 1;
-      const _expNow = (_heroExp && _heroExp[name]) || 0;
-      if(_lvNow <= 1 && _expNow <= 0){
-        _showInGameToast(`[${name}] 已經是 Lv.1、沒有經驗,不需要重置。`, '#ff8844', 2200); return;
-      }
-      try{
-        const _cp = _heroCapsuleInvested && _heroCapsuleInvested[name];
-        if(_cp && ((_cp.hp||0) + (_cp.atk||0) + (_cp.sp||0) + (_cp.spd||0)) > 0){
-          _showInGameToast(`[${name}] 還有吃下的極限膠囊,請先用「極限膠囊重置藥水」還原,再重置等級。`, '#ff8844', 3200); return;
-        }
-      }catch(_){}
-      let _totalExp = _expNow;
-      for(let _l = 1; _l < _lvNow; _l++) _totalExp += _expForLevel(_l);
-      const _nP = Math.floor(_totalExp / 5000); let _rem = _totalExp - _nP * 5000;
-      const _nD = Math.floor(_rem / 500);       _rem -= _nD * 500;
-      const _nB = Math.floor(_rem / 50);        _rem -= _nB * 50;
-      const _rf = [['hero_exp_book_premium', _nP, '豪華典藏版'], ['hero_exp_book_deluxe', _nD, '精裝版'], ['hero_exp_book', _nB, '普通版']];
-      for(let _i = 0; _i < _rf.length; _i++){
-        const _room = _bpMaxFor(_rf[_i][0]) - backpackGet(_rf[_i][0]);
-        if(_rf[_i][1] > _room){
-          _showInGameToast(`🎒 背包放不下:要退回 ${_rf[_i][1]} 本${_rf[_i][2]}經驗書,但背包只剩 ${Math.max(0, _room)} 本空位(每種上限 ${_bpMaxFor(_rf[_i][0])})。請先用掉或賣掉一些,藥水沒有被扣掉。`, '#ff8844', 4200); return;
-        }
-      }
-      backpackRemove('hero_level_reset_potion');
-      _heroLevels[name] = 1;
-      _heroExp[name] = 0;
-      _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
-      _heroStatPoints[name] = 0;
-      _heroTraitLevel[name] = 0;
-      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
-      try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
-      _rf.forEach(r => { if(r[1] > 0) backpackAdd(r[0], r[1], '英雄等級重置藥水'); });
-      try{ await gameCloudSave(); }catch(_){}
-      try{ if(typeof window._refreshMyRepHeroCloud === 'function') window._refreshMyRepHeroCloud(); }catch(_){}
-      _setNavDot('英雄', true);
-      const _txt = _rf.filter(r => r[1] > 0).map(r => `${r[2]}×${r[1]}`).join('、') || '(經驗不足 50,沒有可退的書)';
-      _showInGameToast(`🧴 [${name}] 已退回 Lv.1!退回經驗書:${_txt}`, '#88ddff', 4200);
-      _renderBackpackMain();
-    }, true);
+    _backpackOpenHeroSelect('🧴 英雄等級重置藥水', '選擇要退回 Lv.1 的英雄(經驗會換成經驗書退回)', window._lxpsHeroResetRun['hero_level_reset_potion'], true);   // ★ 圖鑑「重置」鈕共用(本體搬到 _lxpsHeroResetRun,邏輯一字未改)
 
   } else if(id==='hero_exp_book_deluxe'){
     closeBackpackOverlay();
@@ -54182,29 +54085,7 @@ function useBackpackItem(id){
 
   } else if(id==='burst_reset_potion'){
     // ★ v1.0.20260424.0740 — 極限爆發重置藥水:重置選定英雄的極限爆發等級並退還果實
-    _backpackOpenHeroSelect('⚗️ 極限爆發重置藥水', '選擇要重置極限爆發的英雄', async name=>{
-      const lv = (_heroBurstLevels && _heroBurstLevels[name]) || 0;
-      if(lv <= 0){
-        _showInGameToast(`[${name}] 的極限爆發等級為 0，無需重置。`, '#ff8844', 2000); return;
-      }
-      backpackRemove('burst_reset_potion');
-      _heroBurstLevels[name] = 0;
-      try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
-      // 退還對應數量的超越極限果實
-      backpackAdd('burst_upgrade_fruit', lv);
-      // 更新場上英雄的 _burstLvAdv
-      try{
-        if(typeof heroes!=='undefined' && Array.isArray(heroes)){
-          heroes.forEach(h=>{
-            if(h && h.name===name) h._burstLvAdv = 0;
-          });
-        }
-      }catch(_){}
-      try{ await gameCloudSave(); }catch(_){}
-      _setNavDot('英雄', true);
-      _showInGameToast(`⚗️ [${name}] 極限爆發已重置！退還 ${lv} 顆超越極限果實 🍑`, '#ffaa66', 3000);
-      _renderBackpackMain();
-    }, true);
+    _backpackOpenHeroSelect('⚗️ 極限爆發重置藥水', '選擇要重置極限爆發的英雄', window._lxpsHeroResetRun['burst_reset_potion'], true);   // ★ 圖鑑「重置」鈕共用(本體搬到 _lxpsHeroResetRun,邏輯一字未改)
 
   } else if(id==='treasure_reset_potion'){
     // ★ v1.1.0 — 至寶重置藥水:重置選定的台灣至寶等級並退回卷軸
@@ -54311,6 +54192,242 @@ function useBackpackItem(id){
    *     _showInGameToast('🔮 召喚水晶：超極稀有英雄召喚功能尚未開放，水晶已為你保留！', '#cc88ff', 4000);
    *   } */
 }
+
+// ════════════════════════════════════════════════════════════════════
+// ★ 英雄重置藥水共用本體(老師 12-22「英雄圖鑑的 LV、素質、技能、爆發標題處新增「重置」按鈕」)
+//   原本寫在 useBackpackItem 各分支的 _backpackOpenHeroSelect 回呼,原封不動搬到這裡,
+//   背包流程(選英雄→回呼)與圖鑑「重置」鈕(_lxpsCodexReset 確認後直接呼叫)共用同一份,扣藥水/退還/存檔/戳記完全一致。
+//   成功重置回傳 true;沒東西可重置、背包放不下等提早 return 都不扣藥水、回傳 undefined。
+window._lxpsHeroResetRun = window._lxpsHeroResetRun || {};
+window._lxpsHeroResetRun['stat_reset_book'] = async function(name){
+    const invested = _heroStatInvested[name];
+    if(!invested || Object.values(invested).every(v=>v===0)){
+      _showInGameToast(`[${name}] 沒有投資任何素質點數。`, '#ff8844', 2000); return;
+    }
+    const total = Object.values(invested).reduce((a,b)=>a+b,0);
+    backpackRemove('stat_reset_book');
+    _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
+    _heroStatPoints[name] = (_heroStatPoints[name]||0) + total;
+    try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
+    // ★ v1.0.20260501.5060 — 重置時也清空該英雄的 pending(避免錯位)
+    try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
+    try{ await gameCloudSave(); }catch(_){}
+    _setNavDot('英雄', true);
+    _showInGameToast(`📕 [${name}] 素質點數重置！退還 ${total} 點`, '#ffaa88', 2500);
+    _renderBackpackMain();
+    return true;   // ★ 圖鑑重置鈕:回傳 true 代表真的有重置(提早 return 的情況都是沒扣藥水)
+};
+window._lxpsHeroResetRun['capsule_reset_potion'] = async function(name){
+    const _capInv = (typeof _heroCapsuleInvested !== 'undefined' && _heroCapsuleInvested) ? _heroCapsuleInvested[name] : null;
+    if(!_capInv || ['hp','atk','sp','spd'].every(s => !(_capInv[s] > 0))){
+      _showInGameToast(`[${name}] 沒有任何極限膠囊投資。`, '#ff8844', 2500); return;
+    }
+    backpackRemove('capsule_reset_potion');
+    // 退回各膠囊(原數退回背包;backpackAdd 上限 99,膠囊最多 20 幾乎不觸頂)
+    const _capName = { hp:'體力', atk:'攻擊', sp:'特技', spd:'速度' };
+    const _refundTxt = [];
+    let _refundTotal = 0;
+    ['hp','atk','sp','spd'].forEach(stat => {
+      const _n = _capInv[stat] || 0;
+      if(_n > 0){
+        backpackAdd('capsule_' + stat, _n);
+        _refundTxt.push(_capName[stat] + '×' + _n);
+        _refundTotal += _n;
+      }
+    });
+    // 歸零該英雄膠囊投資
+    _heroCapsuleInvested[name] = { hp:0, atk:0, sp:0, spd:0 };
+    try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
+    try{ await gameCloudSave(); }catch(_){}
+    try{ if(typeof window._refreshMyRepHeroCloud === 'function') window._refreshMyRepHeroCloud(); }catch(_){}
+    _setNavDot('英雄', true);
+    _showInGameToast(`♻️ [${name}] 極限膠囊投資已全部還原!共退回 ${_refundTotal} 顆膠囊(${_refundTxt.join('、')})`, '#c9a0ff', 4000);
+    _renderBackpackMain();
+    return true;   // ★ 圖鑑重置鈕:回傳 true 代表真的有重置(提早 return 的情況都是沒扣藥水)
+};
+window._lxpsHeroResetRun['skill_reset_book'] = async function(name){
+    const levels = _heroSkillLevels[name];
+    if(!levels||(levels.s1||0)+(levels.s2||0)===0){
+      _showInGameToast(`[${name}] 沒有升級任何技能。`, '#ff8844', 2000); return;
+    }
+    const refund = (levels.s1||0)+(levels.s2||0);
+    backpackRemove('skill_reset_book');
+    _heroSkillLevels[name] = {s1:0, s2:0};
+    try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
+    backpackAdd('skill_upgrade_book', refund); // 退還技能升級書（最多99）
+    try{ await gameCloudSave(); }catch(_){}
+    _setNavDot('英雄', true);
+    _showInGameToast(`📘 [${name}] 技能等級重置！退還 ${refund} 本技能升級書`, '#88aaff', 2500);
+    _renderBackpackMain();
+    return true;   // ★ 圖鑑重置鈕:回傳 true 代表真的有重置(提早 return 的情況都是沒扣藥水)
+};
+window._lxpsHeroResetRun['hero_level_reset_potion'] = async function(name){
+    try{ if(window._friendHeroEditBlocked && window._friendHeroEditBlocked(name)){ _showInGameToast('好友英雄無法使用重置藥水。', '#ff8844', 2000); return; } }catch(_){}
+    try{ if(window._isAuditPending && window._isAuditPending(name)){ _showInGameToast(`[${name}] 還在審查中,現在不能重置等級。`, '#ff8844', 2400); return; } }catch(_){}
+    const _lvNow = (_heroLevels && _heroLevels[name]) || 1;
+    const _expNow = (_heroExp && _heroExp[name]) || 0;
+    if(_lvNow <= 1 && _expNow <= 0){
+      _showInGameToast(`[${name}] 已經是 Lv.1、沒有經驗,不需要重置。`, '#ff8844', 2200); return;
+    }
+    try{
+      const _cp = _heroCapsuleInvested && _heroCapsuleInvested[name];
+      if(_cp && ((_cp.hp||0) + (_cp.atk||0) + (_cp.sp||0) + (_cp.spd||0)) > 0){
+        _showInGameToast(`[${name}] 還有吃下的極限膠囊,請先用「極限膠囊重置藥水」還原,再重置等級。`, '#ff8844', 3200); return;
+      }
+    }catch(_){}
+    let _totalExp = _expNow;
+    for(let _l = 1; _l < _lvNow; _l++) _totalExp += _expForLevel(_l);
+    const _nP = Math.floor(_totalExp / 5000); let _rem = _totalExp - _nP * 5000;
+    const _nD = Math.floor(_rem / 500);       _rem -= _nD * 500;
+    const _nB = Math.floor(_rem / 50);        _rem -= _nB * 50;
+    const _rf = [['hero_exp_book_premium', _nP, '豪華典藏版'], ['hero_exp_book_deluxe', _nD, '精裝版'], ['hero_exp_book', _nB, '普通版']];
+    for(let _i = 0; _i < _rf.length; _i++){
+      const _room = _bpMaxFor(_rf[_i][0]) - backpackGet(_rf[_i][0]);
+      if(_rf[_i][1] > _room){
+        _showInGameToast(`🎒 背包放不下:要退回 ${_rf[_i][1]} 本${_rf[_i][2]}經驗書,但背包只剩 ${Math.max(0, _room)} 本空位(每種上限 ${_bpMaxFor(_rf[_i][0])})。請先用掉或賣掉一些,藥水沒有被扣掉。`, '#ff8844', 4200); return;
+      }
+    }
+    backpackRemove('hero_level_reset_potion');
+    _heroLevels[name] = 1;
+    _heroExp[name] = 0;
+    _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
+    _heroStatPoints[name] = 0;
+    _heroTraitLevel[name] = 0;
+    try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
+    try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
+    _rf.forEach(r => { if(r[1] > 0) backpackAdd(r[0], r[1], '英雄等級重置藥水'); });
+    try{ await gameCloudSave(); }catch(_){}
+    try{ if(typeof window._refreshMyRepHeroCloud === 'function') window._refreshMyRepHeroCloud(); }catch(_){}
+    _setNavDot('英雄', true);
+    const _txt = _rf.filter(r => r[1] > 0).map(r => `${r[2]}×${r[1]}`).join('、') || '(經驗不足 50,沒有可退的書)';
+    _showInGameToast(`🧴 [${name}] 已退回 Lv.1!退回經驗書:${_txt}`, '#88ddff', 4200);
+    _renderBackpackMain();
+    return true;   // ★ 圖鑑重置鈕:回傳 true 代表真的有重置(提早 return 的情況都是沒扣藥水)
+};
+window._lxpsHeroResetRun['burst_reset_potion'] = async function(name){
+    const lv = (_heroBurstLevels && _heroBurstLevels[name]) || 0;
+    if(lv <= 0){
+      _showInGameToast(`[${name}] 的極限爆發等級為 0，無需重置。`, '#ff8844', 2000); return;
+    }
+    backpackRemove('burst_reset_potion');
+    _heroBurstLevels[name] = 0;
+    try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
+    // 退還對應數量的超越極限果實
+    backpackAdd('burst_upgrade_fruit', lv);
+    // 更新場上英雄的 _burstLvAdv
+    try{
+      if(typeof heroes!=='undefined' && Array.isArray(heroes)){
+        heroes.forEach(h=>{
+          if(h && h.name===name) h._burstLvAdv = 0;
+        });
+      }
+    }catch(_){}
+    try{ await gameCloudSave(); }catch(_){}
+    _setNavDot('英雄', true);
+    _showInGameToast(`⚗️ [${name}] 極限爆發已重置！退還 ${lv} 顆超越極限果實 🍑`, '#ffaa66', 3000);
+    _renderBackpackMain();
+    return true;   // ★ 圖鑑重置鈕:回傳 true 代表真的有重置(提早 return 的情況都是沒扣藥水)
+};
+
+// ★ 圖鑑「重置」鈕(老師 12-22):LV/素質/極限膠囊/技能/爆發 標題旁的小按鈕。
+//   點了 → 自訂確認框(說明消耗哪瓶、持有幾瓶、會重置/退回什麼)→ 確認後呼叫上面同一份 _lxpsHeroResetRun → 原地重畫詳情頁。
+//   背包沒有藥水時按鈕維持原位但變灰(版面不跳動),點了只提示去商店買。
+window._LXPS_CODEX_RESET_MAP = {
+  lv:      'hero_level_reset_potion',
+  stat:    'stat_reset_book',
+  capsule: 'capsule_reset_potion',
+  skill:   'skill_reset_book',
+  burst:   'burst_reset_potion'
+};
+window._lxpsCodexResetBtn = function(kind, name, unlocked, compact){   // compact:窄欄(素質點數效果框 340px)用,不推到最右、字更省
+  try{
+    const id = window._LXPS_CODEX_RESET_MAP[kind];
+    if(!id || !unlocked || !name) return '';
+    if(window._friendHeroEditBlocked && window._friendHeroEditBlocked(name)) return '';
+    const def = (typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[id]) || null;
+    const iname = (def && def.name) || id;
+    const have = (typeof backpackGet === 'function') ? (backpackGet(id) || 0) : 0;
+    const on = have > 0;
+    const esc = String(name).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    return '<button type="button" class="_lxps-codex-reset" data-kind="' + kind + '" data-hero="' + esc + '"'
+      + ' onclick="event.stopPropagation();window._lxpsCodexReset(this.getAttribute(\'data-kind\'),this.getAttribute(\'data-hero\'))"'
+      + ' title="' + (on ? ('使用「' + iname + '」重置(持有 ' + have + ')') : ('背包沒有「' + iname + '」')) + '"'
+      + ' style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0;vertical-align:middle;' + (compact ? 'padding:1px 7px;font-size:13px;letter-spacing:0;' : 'margin-left:auto;padding:2px 10px;font-size:15px;letter-spacing:1px;') + 'font-weight:800;line-height:1.3;'
+      + 'border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;'
+      + (on ? 'background:rgba(255,120,120,0.16);border:1.5px solid rgba(255,140,140,0.75);color:#ffb3b3;'
+            : 'background:rgba(90,90,90,0.25);border:1.5px solid #666;color:#888;opacity:0.75;')
+      + '">' + (compact ? '重置' : '🔄 重置') + ((on && !compact) ? '<span style="font-size:12px;opacity:0.85;">×' + have + '</span>' : '') + '</button>';
+  }catch(_e){ return ''; }
+};
+// 確認前的「有沒有東西可以重置」檢查:只看狀態、提示文字與背包使用時相同;真正的扣藥水/退還仍由 _lxpsHeroResetRun 再檢查一次。
+window._lxpsCodexResetPreview = function(id, name){
+  const _sum = o => o ? ((o.hp||0) + (o.atk||0) + (o.sp||0) + (o.spd||0)) : 0;
+  if(id === 'stat_reset_book'){
+    const inv = _heroStatInvested[name];
+    const t = inv ? Object.values(inv).reduce((a,b)=>a+(b||0),0) : 0;
+    if(t <= 0) return { ok:false, msg:`[${name}] 沒有投資任何素質點數。` };
+    return { ok:true, desc:`已投資的素質點數全部歸零,退還 <b>${t}</b> 點可重新分配。` };
+  }
+  if(id === 'capsule_reset_potion'){
+    const c = (typeof _heroCapsuleInvested !== 'undefined' && _heroCapsuleInvested) ? _heroCapsuleInvested[name] : null;
+    if(_sum(c) <= 0) return { ok:false, msg:`[${name}] 沒有任何極限膠囊投資。` };
+    const nm = { hp:'體力', atk:'攻擊', sp:'特技', spd:'速度' };
+    const parts = ['hp','atk','sp','spd'].filter(s => (c[s]||0) > 0).map(s => nm[s] + '×' + c[s]);
+    return { ok:true, desc:`極限膠囊投資全部還原,退回 <b>${_sum(c)}</b> 顆膠囊(${parts.join('、')})。` };
+  }
+  if(id === 'skill_reset_book'){
+    const lv = _heroSkillLevels[name];
+    const r = lv ? ((lv.s1||0) + (lv.s2||0)) : 0;
+    if(r <= 0) return { ok:false, msg:`[${name}] 沒有升級任何技能。` };
+    return { ok:true, desc:`兩個技能等級都回到初始,退還 <b>${r}</b> 本技能升級書。` };
+  }
+  if(id === 'burst_reset_potion'){
+    const b = (_heroBurstLevels && _heroBurstLevels[name]) || 0;
+    if(b <= 0) return { ok:false, msg:`[${name}] 的極限爆發等級為 0，無需重置。` };
+    return { ok:true, desc:`極限爆發等級歸零,退還 <b>${b}</b> 顆超越極限果實 🍑。` };
+  }
+  if(id === 'hero_level_reset_potion'){
+    try{ if(window._isAuditPending && window._isAuditPending(name)) return { ok:false, msg:`[${name}] 還在審查中,現在不能重置等級。` }; }catch(_){}
+    const lv = (_heroLevels && _heroLevels[name]) || 1;
+    const ex = (_heroExp && _heroExp[name]) || 0;
+    if(lv <= 1 && ex <= 0) return { ok:false, msg:`[${name}] 已經是 Lv.1、沒有經驗,不需要重置。` };
+    try{
+      const cp = _heroCapsuleInvested && _heroCapsuleInvested[name];
+      if(_sum(cp) > 0) return { ok:false, msg:`[${name}] 還有吃下的極限膠囊,請先用「極限膠囊重置藥水」還原,再重置等級。` };
+    }catch(_){}
+    return { ok:true, desc:`等級 Lv.${lv} 退回 <b>Lv.1</b>、經驗歸零;累積的經驗換成經驗書退回背包(大本的先退),投資的素質點數也一起歸零。` };
+  }
+  return { ok:false, msg:'這個項目不能在這裡重置。' };
+};
+window._lxpsCodexReset = function(kind, name){
+  try{
+    const id = window._LXPS_CODEX_RESET_MAP[kind];
+    const run = id && window._lxpsHeroResetRun && window._lxpsHeroResetRun[id];
+    if(!run || !name) return;
+    try{ playSfx('sfx-sel', 0.5); }catch(_){}
+    const def = (typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[id]) || {};
+    const iname = def.name || id, icon = def.icon || '🔄';
+    const have = backpackGet(id) || 0;
+    if(have <= 0){ _showInGameToast(`${icon} 背包沒有「${iname}」,可以到商店購買喔!`, '#ff8844', 2600); return; }
+    try{ if(window._friendHeroEditBlocked && window._friendHeroEditBlocked(name)){ _showInGameToast('好友英雄無法使用重置藥水。', '#ff8844', 2000); return; } }catch(_){}
+    const pv = window._lxpsCodexResetPreview(id, name);
+    if(!pv || !pv.ok){ _showInGameToast((pv && pv.msg) || '沒有可以重置的項目。', '#ff8844', 2600); return; }
+    const msg = `${icon} 要使用 1 瓶「${iname}」重置 [${name}] 嗎?\n(目前持有 ${have} 瓶,用後剩 ${have - 1} 瓶)\n\n${pv.desc}`;
+    const go = async function(){
+      try{
+        if((backpackGet(id) || 0) <= 0){ _showInGameToast(`${icon} 背包沒有「${iname}」了。`, '#ff8844', 2200); return; }   // 確認框開著時別處用掉了
+        const ok = await run(name);
+        if(ok){ try{ playSfx('sfx-confirm', 0.6); }catch(_){} }
+      }catch(e){ console.error('[圖鑑重置]', id, e); }
+      try{
+        const box = document.getElementById('hero-detail-content'), ov = document.getElementById('hero-detail-overlay');
+        if(box && ov && ov.style.display !== 'none' && typeof _renderHeroDetail === 'function') _renderHeroDetail(name, box);
+      }catch(_eR){}
+    };
+    if(typeof _customConfirm === 'function') _customConfirm(msg, go);
+    else Promise.resolve(window._lxpsConfirm ? window._lxpsConfirm(msg) : confirm(msg)).then(function(y){ if(y) go(); });
+  }catch(e){ console.error('[圖鑑重置]', e); }
+};
 
 // 英雄選擇彈窗 (背包用)
 function _backpackOpenHeroSelect(title, subtitle, callback, onlyUnlocked){
@@ -63410,7 +63527,7 @@ function _renderHeroDetail(name, box) {
           const _ebTot = (backpackGet('hero_exp_book')||0) + (backpackGet('hero_exp_book_deluxe')||0) + (backpackGet('hero_exp_book_premium')||0);
           if(!_heroIsUnlocked || lv >= 50 || _ebTot <= 0) return '';
           return `<button class="_lxps-expbook-entry" onclick="playSfx('sfx-sel',0.6);_lxpsExpBookModalOpen(this.getAttribute('data-hero'))" data-hero="${String(name).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="padding:6px 18px;font-size:24px;font-weight:800;background:linear-gradient(135deg,rgba(60,180,80,0.28),rgba(255,200,60,0.28));border:2px solid #ffd700;color:#fff0a0;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 10px rgba(255,215,0,0.35);line-height:1.2;">📚 使用經驗書 <span style="background:rgba(0,0,0,0.35);color:#ffe090;font-size:20px;border-radius:999px;padding:1px 10px;">×${_ebTot}</span></button>`;
-        })()}</div>
+        })()}${(typeof window._lxpsCodexResetBtn === 'function') ? window._lxpsCodexResetBtn('lv', name, _heroIsUnlocked) : ''}</div>
         ${lv < 50 ? `<div style="font-size:22px;color:#778;margin-bottom:4px;">EXP: ${exp} / ${expNeed}
           <div style="height:6px;background:rgba(100,100,150,0.3);border-radius:4px;margin-top:3px;">
             <div style="height:100%;width:${Math.min(100,Math.round(exp/expNeed*100))}%;background:linear-gradient(90deg,#4a9eff,#cc88ff);border-radius:4px;"></div>
@@ -63570,10 +63687,18 @@ function _renderHeroDetail(name, box) {
             const _cap = st==='hp' ? 50 : 30;
             return (inv[st]||0) >= _cap || _isLv50Cap;   // ★ v5.199.0 自由投資達上限「或」Lv50
           });
-          if(!_capStats.length) return '';
+          // ★ 圖鑑「重置」鈕(老師 12-22):有吃膠囊才放「重置」(極限膠囊重置藥水)
+          const _capEatenAny = !!(_heroCapsuleInvested[name] && ['hp','atk','sp','spd'].some(st => (_heroCapsuleInvested[name][st]||0) > 0));
+          const _capRstBtn = (_capEatenAny && typeof window._lxpsCodexResetBtn === 'function') ? window._lxpsCodexResetBtn('capsule', name, _heroIsUnlocked) : '';
+          if(!_capStats.length){
+            // 素質重置後投資沒滿、但身上還有膠囊 ⇒ 原本整區不顯示,留一行標題＋重置鈕,才找得到地方還原膠囊
+            if(!_capRstBtn) return '';
+            return '<div style="grid-column:1/-1;background:rgba(110,70,180,0.10);border:2px solid rgba(160,110,240,0.42);border-radius:10px;padding:8px 14px;margin-top:4px;display:flex;align-items:center;gap:8px;">'
+              + '<span style="font-size:18px;color:#d6c4ff;font-weight:900;letter-spacing:1px;">🧪 極限膠囊強化</span>' + _capRstBtn + '</div>';
+          }
           const _capName = { hp:'極限體力膠囊', atk:'極限攻擊膠囊', sp:'極限特技膠囊', spd:'極限速度膠囊' };
           let _h2 = '<div style="grid-column:1/-1;background:rgba(110,70,180,0.10);border:2px solid rgba(160,110,240,0.42);border-radius:10px;padding:10px 14px;margin-top:4px;">';
-          _h2 += '<div style="font-size:18px;color:#d6c4ff;font-weight:900;letter-spacing:1px;margin-bottom:8px;">🧪 極限膠囊強化 <span style="font-size:13px;color:#b9a3e0;font-weight:600;">(投資已點滿的能力、或 Lv50 的英雄,每項可再 +20)</span></div>';
+          _h2 += '<div style="font-size:18px;color:#d6c4ff;font-weight:900;letter-spacing:1px;margin-bottom:8px;' + (_capRstBtn ? 'display:flex;align-items:center;gap:8px;' : '') + '">' + (_capRstBtn ? '<span>' : '') + '🧪 極限膠囊強化 <span style="font-size:13px;color:#b9a3e0;font-weight:600;">(投資已點滿的能力、或 Lv50 的英雄,每項可再 +20)</span>' + (_capRstBtn ? '</span>' + _capRstBtn : '') + '</div>';
           _capStats.forEach(st => {
             const _eaten = (_heroCapsuleInvested[name] && _heroCapsuleInvested[name][st]) || 0;
             const _roomLeft = Math.max(0, 20 - _eaten);
@@ -63909,7 +64034,7 @@ function _renderHeroDetail(name, box) {
             : '';
           return `
             <div style="width:100%;max-width:340px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:10px 14px;margin-top:6px;">
-              <div style="font-size:18px;color:#aab;font-weight:700;margin-bottom:6px;text-align:center;letter-spacing:1px;">📊 素質點數效果</div>
+              <div style="font-size:18px;color:#aab;font-weight:700;margin-bottom:6px;text-align:center;letter-spacing:1px;${_heroIsUnlocked ? 'display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:0;' : ''}"><span style="white-space:nowrap;">📊 素質點數效果</span>${(typeof window._lxpsCodexResetBtn === 'function') ? window._lxpsCodexResetBtn('stat', name, _heroIsUnlocked, true) : ''}</div>
               <div style="display:flex;flex-direction:column;gap:5px;font-size:16px;color:#ffffff;line-height:1.5;font-family:inherit;">
                 ${_rowCell('✨ 技能傷害/治療', _fmt(_skillPow, _trAdd.skillDmgBonus, '#cc88ff'))}
                 ${_normalAtkRow}
@@ -63930,7 +64055,7 @@ function _renderHeroDetail(name, box) {
     ${(typeof window._cstCodexEntryHtml === 'function') ? window._cstCodexEntryHtml(name, _heroIsUnlocked) : ''}
     <!-- 技能區 -->
     <div id="_hut-anchor-skills" style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;margin-bottom:14px;">
-      <div style="font-size:30px;font-weight:700;color:#ffe8a0;margin-bottom:10px;">🎯 技能</div>
+      <div style="font-size:30px;font-weight:700;color:#ffe8a0;margin-bottom:10px;display:flex;align-items:center;gap:12px;"><span>🎯 技能</span>${(typeof window._lxpsCodexResetBtn === 'function') ? window._lxpsCodexResetBtn('skill', name, _heroIsUnlocked) : ''}</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
       ${['s1','s2'].map((slot,si) => {
         const sk = hd[slot]; if(!sk) return '';
@@ -63999,7 +64124,7 @@ function _renderHeroDetail(name, box) {
           '<span style="font-size:22px;background:rgba(255,100,50,0.25);color:#ff8844;border-radius:6px;padding:3px 12px;font-weight:700;">⚡ 極限爆發</span>'+
           ((typeof window._pgiCodexBtn === 'function') ? window._pgiCodexBtn('burst', name) : '')+
           '<span style="font-size:28px;font-weight:800;color:#ff9966;">'+burst.n+'</span>'+
-          _lvB+_maxB+_upgB+'</div>'+
+          _lvB+_maxB+_upgB+((typeof window._lxpsCodexResetBtn === 'function') ? window._lxpsCodexResetBtn('burst', name, _heroIsUnlocked) : '')+'</div>'+
           '<div style="font-size:24px;color:#ffffff;line-height:1.5;margin-bottom:10px;">'+(_isSimple ? (typeof _renderBurstFdWithLv === 'function' ? _renderBurstFdWithLv(burst.n, burst.sd||burst.d||burst.fd||'', _bLv) : (typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(burst.sd||burst.d||burst.fd||'') : (burst.sd||burst.d||burst.fd||''))) : (typeof _renderBurstFdWithLv === 'function' ? _renderBurstFdWithLv(burst.n, burst.fd||burst.d||'', _bLv) : (typeof colorizeSkillDesc === 'function' ? colorizeSkillDesc(burst.fd||burst.d||'') : (burst.fd||burst.d||''))))+((typeof window._lxpsCstAddHtml === 'function') ? window._lxpsCstAddHtml(name, 'burst', { simple:_isSimple }) : '')+'</div>'+
           /* ★ v4.20.0(任務6·老師裁決) — 簡單風爆發說明也隨爆發等級動態顯示數值:sd 餵進
              _renderBurstFdWithLv 同一顆引擎(custom case regex 對 sd miss 時該數字維持 Lv1 基準·保守可接受;
