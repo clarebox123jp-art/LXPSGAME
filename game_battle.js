@@ -2078,6 +2078,25 @@ window._LXPS_SFX2_ID = {
 };
 /* 火爆女「一擊必殺」即死:原本呼叫 sndDie 但這個函式從來不存在(一直沒聲音) */
 function sndDie(){ _snd2('x_kill'); }
+/* ★ 12-22 全英雄爆發開場音效定稿(老師匯出母帶 burst-start-master.wav SHA256 43f0fc8e…,原樣轉 mp3,不另調音量)
+   取代爆發開場的舊 sfx-burst(其他招式命中/特效裡的 sfx-burst 不動)。每次施放只響一次:
+   execBurst/插隊爆發入口播 ⇒ 記下這位施放者;_runBurst 入口看到記號就跳過(消耗記號),沒記號(其他直接施放路徑)才補播。
+   走 playSfx ⇒ 照舊遵守靜音、音效音量、龍王戰同步重播。 */
+window._LXPS_SFX2_ID['sfx-burst-start'] = 'sfx2/burst_start_43f0.mp3';
+window._lxpsBurstOpenSfx = (function(){
+  var SRC = 'sfx2/burst_start_43f0.mp3', MARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+  function pre(){ try{ if(window._lxpsSfx2.has(SRC)) return detach(); window._lxpsSfx2.load(SRC); }catch(_){} }
+  function detach(){ ['pointerdown','keydown','touchstart'].forEach(function(e){ try{ document.removeEventListener(e, pre, true); }catch(_){} }); }
+  try{ ['pointerdown','keydown','touchstart'].forEach(function(e){ document.addEventListener(e, pre, { capture:true, passive:true }); }); }catch(_){}   // 第一下點擊後先解碼好,第一次爆發不漏聲
+  return function(h, fromRun){
+    try{
+      var now = Date.now();
+      if(fromRun){ var t = (MARK && h) ? MARK.get(h) : 0; if(t && now - t < 60000){ MARK.delete(h); return; } }
+      else if(MARK && h) MARK.set(h, now);
+      playSfx('sfx-burst-start', 1.0);
+    }catch(_){}
+  };
+})();
 
 function playSfx(id, vol, fadeStartMs){
   window._lxpsSfxStamp = Date.now();   // ★ v5.578.0 點擊保底音:這下點擊已經有音效
@@ -20305,7 +20324,7 @@ function execBurst(side, pos, expectedName){
   G.interruptTarget=null;
   G.pendingTarget=null; pendingCb=null;
   G.activeChar=h;
-  playSfx('sfx-burst',1.0);
+  window._lxpsBurstOpenSfx(h);   // ★ 12-22 爆發開場音效定稿(取代舊 sfx-burst)
   // ★ v4.39.0 — 爆發播放順序重排(老師需求):
   //   第一步(先出現)= 爆發音效(上面 sfx-burst)+ 招式名文字(下面 bannerFX)+ 右側特寫大圖 + 集中線(_showBurstCinematic);
   //   全螢幕色彩遮罩(flashScreen)由「開頭」延到「動畫完畢後」,與 GIF 技能特效+傷害/治療同時出現。
@@ -21580,6 +21599,7 @@ function _playBurstVideo(url, onEnd){
 window._playBurstVideo = _playBurstVideo;
 
 function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
+  try{ window._lxpsBurstOpenSfx(h, true); }catch(_eBsO){}   /* ★ 12-22 爆發開場音效:入口已播過就跳過,直接施放路徑在這裡補播 */
   try{ if(window.LXPS_FX && LXPS_FX.burstRun) LXPS_FX.burstRun(h, bd, side); }catch(_eFxR){}   /* ★ v5.492.0 爆發 WebP 記下施放者,接著記錄被打中的人(播放位置用) */
   // ════════════════════════════════════════════════════════════════
   // ★ v4.52.0 — 幽魂暗狐「換魂」期間:自動改為施展對手的極限爆發(整場限 1 次)
@@ -22363,7 +22383,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       try{ bannerFX(t, '⚡' + _tbd.n, '#ffcc00', 1400); }catch(_){}
       try{
         G.activeChar = t;
-        try{ playSfx('sfx-burst', 1.0); }catch(_){}
+        try{ window._lxpsBurstOpenSfx(t); }catch(_){}
         try{ _showBurstCinematic(t, _tbd); }catch(_eCine){ console.warn('[霞蔚雲蒸 cinematic] 失敗', _eCine); }
         _pSetTimeout(function(){
           try{
@@ -34475,7 +34495,7 @@ window._cstMyB2Next = function(t, intr){   // _burstFinish 開頭呼叫(被霞�
       window._cstMyB2Begin(x);
       x._muyunHoldTurnUntil = _lxpsMuyunTakeHold(t) ? 1 : 0;
       G.activeChar = x;
-      try{ bannerFX(x, '🌈 ' + bd.n, '#cfe9ff', 1200); playSfx('sfx-burst', 1.0); updateUI(); }catch(_){}
+      try{ bannerFX(x, '🌈 ' + bd.n, '#cfe9ff', 1200); window._lxpsBurstOpenSfx(x); updateUI(); }catch(_){}
       _pSetTimeout(function(){
         try{
           _runBurst(x, bd, x.side, intr);
@@ -56065,7 +56085,7 @@ if(a.name==='吸血鬼' && !hasStatus(a,'confused') && a.curHp>0){
         const _savedActive = G.activeChar;
         G.interruptTarget = a;          // 爆發完成後回到原本行動角色(沐雲雪)
         G.activeChar = t;
-        try{ playSfx('sfx-burst', 1.0); }catch(_){}
+        try{ window._lxpsBurstOpenSfx(t); }catch(_){}
         try{ bannerFX(t, '⚡' + _bd.n, '#ffcc00', 1500); }catch(_){}
         try{ _showBurstCinematic(t, _bd); }catch(_eCine){ console.warn('[浮雲入夢] cinematic 失敗', _eCine); }
         _pSetTimeout(() => {
@@ -56139,7 +56159,7 @@ if(a.name==='吸血鬼' && !hasStatus(a,'confused') && a.curHp>0){
         G.activeChar = t;
         // ★ 重要:_burstUsed 不在這裡 +1,_runBurst 內部自己處理
         // 2) 視覺效果 — 跟正常爆發完全一致
-        try{ playSfx('sfx-burst', 1.0); }catch(_){}
+        try{ window._lxpsBurstOpenSfx(t); }catch(_){}
         try{ flashScreen('rgba(255,200,80,1)', 600); }catch(_){}
         try{ setTimeout(() => flashScreen('rgba(255,255,255,1)', 300), 200); }catch(_){}
         try{ bannerFX(t, '⚡' + _bd.n, '#ffcc00', 1500); }catch(_){}
@@ -66354,7 +66374,7 @@ function aiUseSkill(a,sk,cost,pref){
       var _savedActAi = G.activeChar;
       G.interruptTarget = a;
       G.activeChar = _tAi;
-      try{ playSfx('sfx-burst',1.0); }catch(_){}
+      try{ window._lxpsBurstOpenSfx(_tAi); }catch(_){}
       try{ bannerFX(_tAi,'⚡'+_bdAi.n,'#ffcc00',1400); }catch(_){}
       try{ _showBurstCinematic(_tAi, _bdAi); }catch(_eCine){}
       _pSetTimeout(function(){
@@ -71447,7 +71467,7 @@ function aiUseSkill(a,sk,cost,pref){
             const _savedActive = G.activeChar;
             G.interruptTarget = a;
             G.activeChar = _gn2T;
-            try{ playSfx('sfx-burst', 1.0); }catch(_){}
+            try{ window._lxpsBurstOpenSfx(_gn2T); }catch(_){}
             try{ if(typeof flashScreen === 'function') flashScreen('rgba(255,200,80,1)', 600); }catch(_){}
             try{ bannerFX(_gn2T, '⚡' + _bd.n, '#ffcc00', 1500); }catch(_){}
             try{ if(typeof _showBurstCinematic === 'function') _showBurstCinematic(_gn2T, _bd); }catch(_){}
@@ -99083,7 +99103,7 @@ window._FM_DEFS = {
             _pSetTimeout(function(){
               try{
                 G.activeChar = nx;
-                try{ playSfx('sfx-burst', 0.8); }catch(_){}
+                try{ window._lxpsBurstOpenSfx(nx); }catch(_){}
                 _runBurst(nx, bd, nx.side, intr);
                 try{ var s1 = W._cstCap && W._cstCap._state && W._cstCap._state(); var sd = (nx.side === 'p2') ? 'p2' : 'p1'; if(s1 && s1.bT && s1.bT[sd] > 0) s1.bT[sd]--; }catch(_){}   // 同一次爆發的延伸 ⇒ 不佔全隊每回合爆發數
               }catch(_eR){ console.warn('[CN2X 連鎖 _runBurst]', _eR); C.cur = null; C.q = []; _burstFinish(C.by, intr); }

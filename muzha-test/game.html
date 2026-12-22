@@ -5052,8 +5052,10 @@ async function mzVoice(h){
   s.start();VDUCK=performance.now()+b.duration*1000;mzSubShow(v,b.duration*1000+800)
  }catch(_){if(seq===voiceEpoch)VDUCK=0}
 }
-function mzBurstFx(h,cast){mzVoice(h);if(!OP_FXOFF)cutIn(h,h.d.bu.n);const bu=FXD.BU[h.d.n]||[h.d.bu.n,null];if(!FXT){advSfx('sfx-burst',.8,0,0,'burst');castExtra(cast,false,false);return}const bn=bu[0],gd=bu[1];
- if(gd&&gd.sfx&&gd.sfx.length)gd.sfx.forEach((s,i)=>advSfx(s[0],s[1],i*180,s[2],i?null:'burst'));else advSfx('sfx-burst',.8,0,0,'burst');
+/* ★ 12-22 全英雄爆發開場音效定稿(老師母帶 burst-start-master.wav SHA256 43f0fc8e…，主遊戲同一檔)：取代開場舊 sfx-burst，每次爆發只響一次；專屬音效清單照播(開頭那聲若是舊 sfx-burst 就不疊) */
+FXD.SF['sfx-burst-start']='sfx2/burst_start_43f0.mp3';
+function mzBurstFx(h,cast){mzVoice(h);if(!OP_FXOFF)cutIn(h,h.d.bu.n);advSfx('sfx-burst-start',1,0,0,'burst');const bu=FXD.BU[h.d.n]||[h.d.bu.n,null];if(!FXT){castExtra(cast,false,false);return}const bn=bu[0],gd=bu[1];
+ if(gd&&gd.sfx&&gd.sfx.length)gd.sfx.forEach((s,i)=>{if(!i&&s[0]==='sfx-burst')return;advSfx(s[0],s[1],i*180,s[2])});
  const segs=FXT.D.BN[bn];
  if(segs){castExtra(cast,segs.some(s=>['aa','ah','s'].includes(s[1])),segs.some(s=>s[1].startsWith('t')));let t=0;segs.forEach((sg,i)=>{const P='burst/'+sg[0],who=sg[1],ms=sg[2];
    const side=who==='aa'||who==='ah'?'all':who==='s'?'s':'e';

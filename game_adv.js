@@ -22795,8 +22795,8 @@ function _advTriggerBurstFor(h) {
     G.interruptTarget = G.activeChar || null;
     G.activeChar = h;
     h._burstUsed = (h._burstUsed || 0); // 保持計數不提前 +1（_runBurst 內處理）
-    // 播放爆發音效 + 特效
-    playSfx('sfx-burst', 1.0);
+    // 播放爆發音效 + 特效(★ 12-22 爆發開場音效定稿,取代舊 sfx-burst)
+    try{ window._lxpsBurstOpenSfx(h); }catch(_){}
     bannerFX(h, '⚡' + _bd.n, '#ffcc00', 1500);
     // ★ v5.527.0(老師 2026-12-03「故事冒險所有 BOSS 戰也要正確播放爆發動畫」)— 答題獎勵的插隊爆發原本只放大字+特效,
     //   爆發影片由 _runBurst 內跟傷害同時播(順序錯亂)。改走 _lxpsBurstPresent:有影片 ⇒ 先播影片,結束/跳過才放特效+傷害;
