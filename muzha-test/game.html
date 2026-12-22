@@ -21,8 +21,8 @@ if(drillKey){
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218eb"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218dw"></script><script src="../muzha-test/mz_social.js?v=T1218ed"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ed';
+<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218dw"></script><script src="../muzha-test/mz_social.js?v=T1218ee"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ee';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1266,8 +1266,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ed"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ed"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ee"></script>
+<script src="../muzha-test/pack-start.js?v=T1218ee"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1330,7 +1330,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="../muzha-test/mz_bvdb.js?v=T1218dh"></script>
 <script src="../muzha-test/realms.js?v=T1218ed"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218dv"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
-<script src="../muzha-test/realm_audio.js?v=T1218do"></script>
+<script src="../muzha-test/realm_audio.js?v=T1218ee"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218co"></script>
 <script src="../muzha-test/realm_weather_fx.js?v=T1218co"></script>
 <script src="../muzha-test/maze_stars.js?v=T1218co"></script>
@@ -1750,13 +1750,13 @@ function txSF0(s,x,y){if(!window._mzSFOff&&!ctx.shadowBlur&&typeof ctx.fillStyle
 let MZQ=(()=>{try{const v=localStorage.getItem('mz_q');if(v!=null&&v!=='')return Math.max(0,Math.min(2,+v|0))}catch(e){}return (navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?1:0})(),MZQ_FIX=(()=>{try{return localStorage.getItem('mz_q')!=null}catch(e){return false}})(),MZQ_A=0,MZQ_N=0;
 const MZQ_DPR=[1.5,1,.85],MZQ_WFX=[6,4,3],MZQ_FX=[56,40,26],MZQ_SND=[14,9,6];   /* ★ v5.760.0(暫定) 老師 12-12 減粒子：同時播的技能動畫 10/5/3→6/4/3、特效粒子上限 90/55/35→56/40/26；元素粒子改用下一級的量(見 FXE.setQ) */
 {const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(d&&d.set)Object.defineProperty(ctx,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,MZQ>=2?0:MZQ?v*.5:v)}})}
-/* ★ 12-23 畫質可以升回來：戰鬥中連續 10 秒都順(平均每格 <17.4ms)就升回一級(最高升到這台裝置的預設級)；升上去 45 秒內又變慢算失敗，
+/* ★ 12-23 畫質可以升回來：戰鬥中連續 10 秒都順(平均每格 <17.4ms)就升回一級(★ 老師 12-23 放寬：平板/手機也可以一路升回全特效，只有設定裡手動開「省電」的停在省電一級)；升上去 45 秒內又變慢算失敗，
    第一次失敗後要順 40 秒才再試，失敗兩次這一局就不再升(避免忽快忽慢)。 */
 let MZQ_OK=0,MZQ_UPT=-1e9,MZQ_BAD=0;
 function mzqTick(ms){if(MZQ_FIX||paused||document.hidden)return;if(ms>200||ms<=0)return;MZQ_A+=ms;MZQ_N++;if(MZQ_N<120)return;const avg=MZQ_A/MZQ_N,now=performance.now();MZQ_A=0;MZQ_N=0;
  if(avg>20){MZQ_OK=0;if(MZQ<2){if(now-MZQ_UPT<45000)MZQ_BAD++;MZQ++;try{resize()}catch(e){}console.info('[迷宮] 畫面較慢(平均 '+avg.toFixed(1)+'ms)，自動改成省電特效 '+MZQ)}}
  else if(avg>=17.4)MZQ_OK=0;
- else if(S0&&S0.bt&&MZQ_BAD<2&&MZQ>Math.max(MZQ_DEF,mzLiteGet()==='on'?1:0)&&++MZQ_OK>=(MZQ_BAD?20:5)){MZQ_OK=0;MZQ--;MZQ_UPT=now;try{resize()}catch(e){}console.info('[迷宮] 畫面順暢(平均 '+avg.toFixed(1)+'ms)，特效升回 '+MZQ)}}
+ else if(S0&&S0.bt&&MZQ_BAD<2&&MZQ>(mzLiteGet()==='on'?1:0)&&++MZQ_OK>=(MZQ_BAD?20:5)){MZQ_OK=0;MZQ--;MZQ_UPT=now;try{resize()}catch(e){}console.info('[迷宮] 畫面順暢(平均 '+avg.toFixed(1)+'ms)，特效升回 '+MZQ)}}
 let SNDV=[];function sndSlot(){const t=performance.now();SNDV=SNDV.filter(x=>t-x<300);if(SNDV.length>=MZQ_SND[MZQ])return false;SNDV.push(t);return true}
 const MZ_START_ZOOM=1.12
 let DPR=1,VW=0,VH=0,SC=1,SC0=1,ZM=MZ_START_ZOOM;
@@ -3614,7 +3614,7 @@ function dmgEnemy(e,amt,o){o=o||{};if(!o.refl)S0.tFightT=time;if(S0&&S0.mp)e.hit
  if(!o.dot){hitStop=Math.max(hitStop,o.crit?.085:o.fin?.07:o.skill?.055:.04);shake=Math.max(shake,o.crit?5:o.fin?4:o.skill?3:1.5);hitSnd(e,o);
   if(!e.boss&&!e.napping&&!e.d.fix){const kb=(o.fin?22:o.skill?14:7)*(o.crit?1.4:1)*(e.el?.6:1)*(1+AT.kb*atV(hero(),'str'));   /* ★ 力量：擊退對手最多 +50% */const ka=Math.atan2(e.y-S0.y,e.x-S0.x);for(let i=0;i<4;i++)stepE(e,Math.cos(ka)*kb/4,Math.sin(ka)*kb/4)}
   {if(S0.tree==='glacier'&&o.skill&&o.el==='fire')window.RealmWeather?.warm(S0);const el=o.el||elH(hero()),hy=e.y-(e.gh||0)*12-e.d.h*.5;if(o.shotEl&&window.FXE?.stamp&&!window._mzFxOff){if(a>0)shotImpact(e,o.shotEl,o.heavy)}else if(!hit20Add(el,e.x,hy,o.crit||o.fin)&&(window._mzFxOff||!window.FXE||!FXE.hit(el,e.x,hy,{big:o.crit||o.fin,dir:e.x>=S0.x?1:-1,foot:e.d.h*.5})))fx({k:'spark',x:e.x,y:hy,c:o.crit?'#ffb020':'#fff',life:.22});elemOnHit(e,el,o,amt)}}
- TXT20EL=mzDetails.colors===false?null:o.elAdv>0?o.advEl:(o.el||elH(hero()));addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,(o.crit?'暴擊 ':'')+a,o.crit?'#ffb020':o.elAdv>0?ELC[o.advEl][1]:o.elAdv<0?'#b8c0cc':mzDetails.colors===false?'#fff':elementTint[o.el||elH(hero())]||(o.dot?'#c9f':'#fff'),o.crit||a>80||o.elAdv>0);if(a>0&&o.elAdv>0){addTxt(e.x,e.y-e.d.h-40,ELN[o.advEl]+'剋'+(ELN[o.advT]||'')+'！',ELC[o.advEl][0],1);fx({k:'elAdv',x:e.x,y:e.y-(e.gh||0)*12-e.d.h*.5,el:o.advEl,life:.45})}else if(a>0&&o.elAdv<0)addTxt(e.x,e.y-e.d.h-40,'被'+(ELN[o.advT]||'')+'剋','#9aa3b0');
+ TXT20EL=mzDetails.colors===false?null:o.elAdv>0?o.advEl:(o.el||elH(hero()));addTxt(e.x+(Math.random()*20-10),e.y-e.d.h-6,(o.crit?'暴擊 ':'')+a,o.crit?'#ffb020':o.elAdv>0?ELC[o.advEl][1]:o.elAdv<0?'#b8c0cc':mzDetails.colors===false?'#fff':elementTint[o.el||elH(hero())]||(o.dot?'#c9f':'#fff'),o.crit||a>80||o.elAdv>0);if(a>0&&o.elAdv>0){addTxt(e.x,e.y-e.d.h-40,ELN[o.advEl]+'剋'+(ELN[o.advT]||'')+'！',ELC[o.advEl][0],1)   /* ★ 老師 12-23「移除這個特效」：剋制命中不再放旋光＋元素符號(四人齊打太頻繁)，只留「X剋Y！」字和元素色數字 */}else if(a>0&&o.elAdv<0)addTxt(e.x,e.y-e.d.h-40,'被'+(ELN[o.advT]||'')+'剋','#9aa3b0');
  if(e.st.sleep&&!o.dot&&(e.boss&&e.napping?(e.catNap2?catNapHit(e,o):(e.napHit=(e.napHit||0)+1)>=4):Math.random()<.5)){e.st.ctrlImmune={t:R};if(e.boss){const cw=e.catNap2;endBossNap(e);toast(cw?'九尾空貓怪被吵醒，生氣了！':'九尾空貓怪被打醒了！');if(cw)catWake(e)}else delete e.st.sleep}
  if(e.boss&&!o.dot&&!e.down){e.tough=Math.max(0,e.tough-a*.12);if(e.tough<=0){e.down=3;e.state='idle';e.tg=null;toast('韌性打空！BOSS 倒地 3 秒，快打！',1600)}}
  if(e.heavyTarget&&heavyLesson()&&o.heavy&&a>0)S0.tut.heavyHit=true; if(!o.dot){e.awake=1;if(o.normal){S0.en=Math.min(10,S0.en+.1*blessing.enMul)}
@@ -4233,7 +4233,7 @@ if(realmAudio){
  for(const p of Object.values(realmAudio.profiles))BGM_KEEP.push(p.explore)
 }
 Object.assign(BGMF,twThemes,{twA:'台灣BOSS.m4a',twB:'台灣BOSS戰鬥BGM2.m4a'})
-/* ★ 老師 12-23「沙漠關的小怪戰鬥音樂要用埃及小怪戰的那些」：主遊戲埃及關小怪戰同兩首(埃及小怪戰BGM01/02，每場輪流，同主遊戲 EGYPT_BATTLE_BGM_LIST)；精英怪、寶箱怪、BOSS 的曲子照舊 */
+/* ★ 老師 12-23「沙漠關的小怪戰鬥音樂要用埃及小怪戰的那些」：主遊戲埃及關小怪戰同兩首(埃及小怪戰BGM01/02，每場輪流，同主遊戲 EGYPT_BATTLE_BGM_LIST)；寶箱怪的曲子照舊。★ 老師 12-23「都要」：沙漠精英怪戰也用這兩首；沙漠 BOSS 戰改用主遊戲的法老王 BOSS 戰曲(realm_audio.js) */
 Object.assign(BGMF,{egm1:'埃及小怪戰BGM01.m4a',egm2:'埃及小怪戰BGM02.m4a'})
 function twMusic(es){
  const boss=es.find(e=>e.hp>0&&!e.hidden&&MD[e.ty]?.tw)
@@ -4241,7 +4241,7 @@ function twMusic(es){
  if(boss)return twThemes[boss.ty]?boss.ty:(+boss.ty.slice(2)%2?'twA':'twB')
 }
 function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)return 'win';const B=S0.bt;
- if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k='arena';else k=TREE==='desert'?'egm'+(1+bgmBtN%2):'b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
+ if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k=TREE==='desert'?'egm'+(1+bgmBtN%2):'arena';else k=TREE==='desert'?'egm'+(1+bgmBtN%2):'b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
   const live=B.ens||[],realm=realmProfile()
   {const dk=live.find(e=>e.hp>0&&/_dragon$/.test(e.ty||'')&&BGMF[e.ty]);if(dk)return dk.ty}   /* ★ 12-22 八龍王戰：用主遊戲龍王戰同一首 */
   if(realm&&B.boss)return realmAudio.bossTheme(live.find(e=>e.boss)?.ty||S0.boss?.ty||S0.bossK,realm.key)

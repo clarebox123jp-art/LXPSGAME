@@ -732,7 +732,11 @@ function netSet(up){
     var now=performance.now(),s;for(s=1;s<=4;s++){if(seen[s])seen[s]=now;if(seenL[s]!=null)seenL[s]=now}lastW=now;   /* 剛連回來：別人「多久沒出現」重新起算，不要一回來就把大家當成斷線 */
     try{G.toast('📶 網路恢復了',2200)}catch(e){}if(started)seatChk(true);return}
   if(netDown||netTm)return;netTm=setTimeout(function(){netTm=null;if(!slot||dead)return;netDown=true;
-    if(!netEl){netEl=document.createElement('div');netEl.id='mpNet';netEl.textContent='📡 你的網路斷了，重新連線中…';document.body.appendChild(netEl)}netEl.style.display='block'},2500)}
+    if(!netEl){netEl=document.createElement('div');netEl.id='mpNet';document.body.appendChild(netEl)}netTxt();netEl.style.display='block'},2500)}
+/* ★ 老師 12-23：連不上是因為伺服器人數滿了，就改顯示「伺服器擁擠」(mp_core.js 判斷) */
+function netCrowd(){try{return !!(N.crowded&&N.crowded())}catch(e){return false}}
+function netTxt(){if(netEl)netEl.textContent=netCrowd()?'🚦 伺服器擁擠，請稍後再試':'📡 你的網路斷了，重新連線中…'}
+try{if(N.onCrowd)N.onCrowd(netTxt)}catch(e){}
 try{if(N.onConn)N.onConn(netSet)}catch(e){}
 addEventListener('offline',function(){netSet(false)});
 addEventListener('online',function(){if(N.connected&&N.connected()===false)return;netSet(true)});
@@ -1456,7 +1460,7 @@ function tick(dt){var S=G.S,now=performance.now(),nd=now-160,s;shopTick(now);if(
       if(e.tx!==undefined){if(Math.abs(e.tx-e.x)>300||Math.abs(e.ty2-e.y)>300){e.x=e.tx;e.y=e.ty2}else{e.x+=(e.tx-e.x)*kk;e.y+=(e.ty2-e.y)*kk}try{e.gh=G.hAt(e.x,e.y-4)}catch(er){}}if(e.hurt>0)e.hurt=Math.max(0,e.hurt-dt)}
     if(S.bt&&onWorld.bt)S.bt.ens=S.ens.filter(function(q){return q.hp>0})}}
 function drawHud(){var now=performance.now(),sec=(now-stat.t0)/1000,u=0,d=0,k;for(k in stat.up)u+=stat.up[k][0];for(k in stat.dn)d+=stat.dn[k][0];
-  var warn=netDown?'\n📡 你的網路斷了，重新連線中…':!isHost&&now-lastW>4000?'\n⚠ 收不到隊長的訊號（'+Math.round((now-lastW)/1000)+' 秒），怪物暫時不會動；超過 9 秒會自動換隊長':(hostHidden&&!isHost?'\n隊長的畫面在背景':'')+(ghost?'\n你的角色暫時由電腦操作，接回來中…':'');
+  var warn=netDown?(netCrowd()?'\n🚦 伺服器擁擠，請稍後再試':'\n📡 你的網路斷了，重新連線中…'):!isHost&&now-lastW>4000?'\n⚠ 收不到隊長的訊號（'+Math.round((now-lastW)/1000)+' 秒），怪物暫時不會動；超過 9 秒會自動換隊長':(hostHidden&&!isHost?'\n隊長的畫面在背景':'')+(ghost?'\n你的角色暫時由電腦操作，接回來中…':'');
   if(room&&room.meta&&room.meta.exp&&N.now()>room.meta.exp&&!expSaid){expSaid=true;forget();G.eng.over(false,false,'這間房的時間到了（每間房最長 '+cfg.maxMin+' 分鐘）。想繼續玩，請重新開一間房。')}
   var mo=document.getElementById('modal');hud.style.display=(mo&&mo.style.display==='flex'||document.getElementById('bugW'))?'none':'';   /* 開著視窗(選單、錯誤回報、過關)時先收起來，不蓋到視窗裡的字 */
   /* 手機、平板(觸控)：左下角是搖桿和按鈕，連線資訊縮成一行放在左邊「?」鈕旁邊，不擋操作 */

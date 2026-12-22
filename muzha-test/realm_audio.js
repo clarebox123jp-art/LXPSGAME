@@ -4,7 +4,7 @@ window.MZRealmAudio=(()=>{
  const island=k=>'minigame/audio/island_'+k+'.m4a'
  // 探索、首領、環境音、音量、風噪、粒子色
  const themes={
-  desert:['埃及關卡冒險BGM.m4a','埃及小怪戰BGM02.m4a',null,0,.085,'#ffdf88'],
+  desert:['埃及關卡冒險BGM.m4a','法老王BOSS戰BGM.mp3',null,0,.085,'#ffdf88'],
   jungle:[island('sea_jungle'),island('sea_boss_jungle'),'森林鳥叫.mp3',.39,.027,'#c4df70'],
   cave:[island('cave'),'地龍王戰BGM.m4a','minigame/audio/洞穴滴水.mp3',.35,.009,'#9bdcff'],
   volcano:[island('volcano'),'維蘇威火山龍王bgm.m4a',null,0,.066,'#ffa042'],

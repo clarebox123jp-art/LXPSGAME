@@ -296,7 +296,7 @@ function msg(t){if(win)win.querySelector('.msg').textContent=t||''}
 function paint(){
   if(!win||!win.open)return;
   var me_=win.querySelector('.me');
-  if(st!=='on'){me_.innerHTML=st==='err'?'<span style="color:#a33">⚠️ '+esc(errMsg)+'</span> <button class="sb w" data-a="retry">再試一次</button>':st==='re'&&errMsg?'☁️ '+esc(errMsg):'☁️ 正在連上雲端…';}
+  if(st!=='on'){me_.innerHTML=st==='err'?'<span style="color:#a33">⚠️ '+esc(N&&N.crowded&&N.crowded()?'伺服器擁擠，請稍後再試':errMsg)+'</span> <button class="sb w" data-a="retry">再試一次</button>':st==='re'&&errMsg?'☁️ '+esc(errMsg):'☁️ 正在連上雲端…';}
   else me_.innerHTML='我是 <b>'+esc(nameOf(myCode()))+'</b>　好友碼 <span class="code">'+fmt(pid)+'</span><button class="sb w" data-a="copy">複製</button>'+(inRoom()?'　<span>🏠 房號 <b>'+esc(room)+'</b></span>':'');
   win.querySelectorAll('.big .sb').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode);b.disabled=st!=='on'});
   var nReq=Object.keys(reqs).length,tabs=[['list','好友 '+Object.keys(friends).length],['req','好友申請'+(nReq?'<i>'+nReq+'</i>':'')],['add','加好友'],['more',GUEST?'房號・搬家':'房號']];
@@ -331,6 +331,10 @@ function moreHtml(){
     h+='<div class="sec">📦 換裝置</div><p class="tip">要換到別台裝置玩：在新裝置輸入這台的<b>好友碼</b>和<b>搬家密碼</b>。搬過去以後，這台裝置會從新的冒險者開始。<br>搬家密碼不要給別人看。</p>'+
       '<div class="in"><button class="sb w" data-a="showkey">'+(showKey?'搬家密碼 <b style="font-family:ui-monospace,Consolas,monospace;letter-spacing:2px">'+fmt(lg('mz_pidk')||'')+'</b>':'👁 顯示搬家密碼')+'</button><button class="sb w" data-a="rekey">換一組密碼</button></div>'+
       '<div class="sec">從舊裝置搬過來</div><div class="in"><input id="mzSocMvC" maxlength="9" autocomplete="off" placeholder="舊的好友碼" aria-label="舊裝置的好友碼"><input id="mzSocMvK" maxlength="9" autocomplete="off" placeholder="搬家密碼" aria-label="搬家密碼"><button class="sb r" data-a="movein">搬過來</button></div>'}
+  /* ★ 老師 12-23「安全備份還原：只有 GM 能用的入口」：這台有安全備份才出現；按了要 GM 老師當場用 Google 登入確認(MZNet.gmCheck，不動這台原本的身分) */
+  if(GUEST){var bk=bakInfo();if(bk.length){try{N&&N.gmPrep&&N.gmPrep()}catch(e){}
+    h+='<div class="sec">🛟 安全備份（GM 老師專用）</div><p class="tip">這台裝置留著清除前的冒險進度備份（保留 30 天）。還原要請 <b>GM 老師</b>當場登入確認；還原後，現在這台的進度會換成備份那一份（現在的也會再留一份備份）。</p><div class="in">'+
+      bk.map(function(o,i){var d=new Date(+o.t||0),z=function(n){return (n<10?'0':'')+n};return '<button class="sb w" data-a="bakgm" data-i="'+i+'">'+(i?'前一份':'最新一份')+'　'+(d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())+'　GM 登入後還原</button>'}).join('')+'</div>'}}
   return h}
 var showKey=false;
 function onClick(e){
@@ -351,6 +355,10 @@ function onClick(e){
   if(a==='add'){var c=win.querySelector('#mzSocCode').value;run(addByCode(c),'已送出好友申請，等對方同意');return}
   if(a==='mphome'){goMp({});return}
   if(a==='savenow'){run(saveNow(true),function(ok){return ok?'已存到雲端':'沒有存成功'});return}
+  if(a==='bakgm'){var bi=+t.getAttribute('data-i')||0;if(!N||!N.gmCheck){msg('這個版本還不能還原');return}msg('請 GM 老師在跳出的視窗登入…');
+    N.gmCheck().then(function(ok){if(!ok){msg('這個帳號不是 GM 老師，不能還原。');return}
+      if(!confirm('GM 老師確認：把這台裝置還原成這一份備份？\n現在這台的進度會被換掉（會先再留一份備份）。')){msg('');return}
+      if(bakRestore(bi)){msg('已還原，重新進入遊戲…')}else msg('還原沒有成功（找不到這份備份）')},function(){msg('沒有完成 GM 登入，沒有還原。')});return}
   if(a==='showkey'){showKey=!showKey;paint();return}
   if(a==='rekey'){if(confirm('換一組新的搬家密碼？舊的密碼就不能用了。'))run(rekey().then(function(){showKey=true}),'已換新密碼');return}
   if(a==='movein'){var c2=win.querySelector('#mzSocMvC').value,k2=win.querySelector('#mzSocMvK').value;

@@ -36,6 +36,20 @@ var user=null,authCbs=[],be=null;
 /* ★ 連線修正：這台裝置跟雲端的連線通不通(Firebase 內建的 .info/connected)。mp.js 用它顯示「你的網路斷了」，不要誤說成隊友斷線 */
 var connCbs=[],connV=null;
 function connSet(v){v=!!v;if(v===connV)return;connV=v;connCbs.slice().forEach(function(f){try{f(v)}catch(e){}})}
+/* ★ 老師 12-23「達到上限就顯示 伺服器擁擠，請稍後再試」：即時資料庫同時連線數滿了，新的連線會一直連不上。
+   判斷方式：這台裝置有網路、資料庫的網址也碰得到，可是「正在等雲端資料」的狀態下連續 12 秒連不上 ⇒ 當成伺服器擁擠，畫面上方顯示提示；連上就自動收掉。
+   (沒在等任何雲端資料時不算：那時候本來就可能沒有連線。) */
+var crowdV=false,crowdCbs=[],crowdEl=null;
+function crowdSet(v){v=!!v;if(v===crowdV)return;crowdV=v;
+  try{if(v){if(!crowdEl){crowdEl=document.createElement('div');crowdEl.id='mzCrowd';crowdEl.setAttribute('role','status');crowdEl.textContent='🚦 伺服器擁擠，請稍後再試';
+        crowdEl.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483000;padding:8px 18px;border-radius:14px;border:2px solid #ffd27a;background:rgba(60,24,8,.94);color:#fff3d0;font:800 17px/1.4 system-ui,"Microsoft JhengHei",sans-serif;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)'}
+      (document.body||document.documentElement).appendChild(crowdEl);crowdEl.style.display='block'}else if(crowdEl)crowdEl.style.display='none'}catch(e){}
+  crowdCbs.slice().forEach(function(f){try{f(v)}catch(e){}});try{dispatchEvent(new Event('mzcrowd'))}catch(e){}}
+function crowdWatch(needFn,probe){var downAt=0,probeAt=0,busy=false;
+  setInterval(function(){var now=Date.now();
+    if(connV===true||(typeof navigator!=='undefined'&&navigator.onLine===false)||document.hidden||!needFn()){downAt=0;if(connV===true||navigator.onLine===false)crowdSet(false);return}
+    if(!downAt)downAt=now;if(now-downAt<12000||busy||now-probeAt<15000)return;
+    busy=true;probeAt=now;probe().then(function(ok){busy=false;if(connV===true)return;crowdSet(!!ok)},function(){busy=false;crowdSet(false)})},3000)}
 function fire(){authCbs.slice().forEach(function(f){try{f(user)}catch(e){}})}
 
 /* ---------- 本機假資料庫（開發用） ---------- */
@@ -66,7 +80,8 @@ function devBackend(){
    ● 用另一個名字(mzTest)開連線：登入狀態存在瀏覽器的另一格，跟主遊戲的登入互不影響(這裡登入/登出都不會動到主遊戲)。
    ● 讀寫的路徑全部是 mz 開頭(mzCfg、mzCodes、mzRooms…)，其他路徑雲端規則一律擋。 */
 function liveBackend(){
-  var M={},auth,db,off=0;
+  var M={},auth,db,off=0,subs=0,pend=0;
+  function track(p){pend++;var d=function(){pend=Math.max(0,pend-1)};p.then(d,d);return p}
   var base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
   var ready=Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]).then(function(m){
     M.app=m[0];M.auth=m[1];M.db=m[2];
@@ -74,7 +89,8 @@ function liveBackend(){
     auth=M.auth.getAuth(app);db=M.db.getDatabase(app,DB_URL);
     /* 這台裝置的時鐘跟雲端差多少（.info 是資料庫內建的，不受規則限制）：開房寫到期時間要用雲端的時間，不然裝置時鐘不準會被規則擋 */
     try{M.db.onValue(M.db.ref(db,'.info/serverTimeOffset'),function(s){off=+s.val()||0})}catch(e){}
-    try{M.db.onValue(M.db.ref(db,'.info/connected'),function(s){connSet(s.val()===true)})}catch(e){}
+    try{M.db.onValue(M.db.ref(db,'.info/connected'),function(s){connSet(s.val()===true);if(s.val()===true)crowdSet(false)})}catch(e){}
+    try{crowdWatch(function(){return subs>0||pend>0},function(){return fetch(DB_URL+'/.json?shallow=true',{mode:'no-cors',cache:'no-store'}).then(function(){return true})})}catch(e){}
     return new Promise(function(res){var first=true;M.auth.onAuthStateChanged(auth,function(u){user=u?{uid:u.uid,anon:!!u.isAnonymous}:null;fire();if(first){first=false;res()}})});
   });
   return {
@@ -83,10 +99,18 @@ function liveBackend(){
       if(kind==='anon')return M.auth.signInAnonymously(auth);
       var p=new M.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return M.auth.signInWithPopup(auth,p)}).then(function(){return user})},
     signOut:function(){return ready.then(function(){return M.auth.signOut(auth)})},   /* 只登出 mzTest 這個連線，不影響主遊戲 */
-    get:function(p){return ready.then(function(){return M.db.get(M.db.ref(db,p))}).then(function(s){return s.val()})},
-    update:function(u){return ready.then(function(){return M.db.update(M.db.ref(db),u)})},
-    on:function(p,cb,onErr){var un=null,dead=false;ready.then(function(){if(dead)return;un=M.db.onValue(M.db.ref(db,p),function(s){cb(s.val())},function(e){if(onErr)onErr(e)})});
-      return function(){dead=true;if(un)un()}},
+    get:function(p){return track(ready.then(function(){return M.db.get(M.db.ref(db,p))}).then(function(s){return s.val()}))},
+    update:function(u){return track(ready.then(function(){return M.db.update(M.db.ref(db),u)}))},
+    on:function(p,cb,onErr){var un=null,dead=false;subs++;ready.then(function(){if(dead)return;un=M.db.onValue(M.db.ref(db,p),function(s){cb(s.val())},function(e){if(onErr)onErr(e)})});
+      return function(){if(!dead){dead=true;subs=Math.max(0,subs-1)}if(un)un()}},
+    /* ★ 老師 12-23「安全備份還原做成只有 GM 能用的入口」：另外開一條暫時的登入(mzGmChk，只放在記憶體、不留在這台裝置)，
+       跳 Google 視窗讓 GM 老師登入→查 mzAdmins 裡有沒有這個帳號→馬上登出並關掉。玩家原本在這台的訪客身分(mzTest)完全不動。 */
+    gmPrep:function(){return ready},
+    gmCheck:function(){return ready.then(function(){
+      var a2=M.app.initializeApp(FB_CFG,'mzGmChk'+Date.now().toString(36)),au=M.auth.initializeAuth(a2,{persistence:M.auth.inMemoryPersistence,popupRedirectResolver:M.auth.browserPopupRedirectResolver});
+      var p=new M.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+      var end=function(){try{M.auth.signOut(au).catch(function(){})}catch(e){}setTimeout(function(){try{M.app.deleteApp(a2).catch(function(){})}catch(e){}},1500)};
+      return M.auth.signInWithPopup(au,p).then(function(c){return M.db.get(M.db.ref(M.db.getDatabase(a2,DB_URL),'mzAdmins/'+c.user.uid))}).then(function(s){end();return s.val()===true},function(e){end();throw e})})},
     now:function(){return Date.now()+off},
     /* 斷線時雲端自動做的事(好友上線狀態用)：v 給 null＝刪掉 */
     onDisc:function(p,v){return ready.then(function(){var d=M.db.onDisconnect(M.db.ref(db,p));return v==null?d.remove():d.set(v)})},
@@ -113,6 +137,10 @@ window.MZNet={
   now:function(){return be&&be.now?be.now():Date.now()},
   onConn:function(f){connCbs.push(f);if(connV!==null){try{f(connV)}catch(e){}}return function(){connCbs=connCbs.filter(function(x){return x!==f})}},
   connected:function(){return connV},
+  crowded:function(){return crowdV},onCrowd:function(f){crowdCbs.push(f);return function(){crowdCbs=crowdCbs.filter(function(x){return x!==f})}},
+  /* GM 老師當場登入確認(不動這台原本的身分)。本機測試：sessionStorage mzdev_gmchk=1 當成 GM */
+  gmPrep:function(){return be&&be.gmPrep?be.gmPrep():Promise.resolve()},
+  gmCheck:function(){if(!be)return Promise.resolve(false);if(be.gmCheck)return be.gmCheck();var ok=false;try{ok=sessionStorage.getItem('mzdev_gmchk')==='1'}catch(e){}return Promise.resolve(ok)},
   firestore:function(){return be&&be.firestore?be.firestore():Promise.reject(new Error('nofs'))},   /* ★ T1218dw 帳號迷宮存檔 */   /* 雲端的現在時間(毫秒) */
   /* 我是不是 GM：只讀自己那一筆；真正的權限由雲端規則擋，這裡只決定要不要顯示 GM 畫面 */
   isGM:function(){if(!be||!user||user.anon)return Promise.resolve(false);return be.get('mzAdmins/'+user.uid).then(function(v){return v===true},function(){return false})},
