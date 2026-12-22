@@ -261,3 +261,15 @@ Object.assign(window.CONSTELLATION_DB, {
     });
   }catch(_eStuCst){ try{ console.warn('[學生設計五位 命星表]', _eStuCst); }catch(_){} }
 })();
+
+/* ★ 12-22 SSR 大小姐·蕾歐娜 命星 × 6(資料唯一來源 hero_db.js window._LEONA.hero.cst;效果:技能/爆發走 CN2 命座 m,天賦 t1/t2 在 game_battle.js 檔尾蕾歐娜區塊)。
+   命星只放大效果,知識幣花費一律不變。 */
+(function(){
+  try{
+    var H = window._LEONA && window._LEONA.hero;
+    if(!H || !H.cst || !window.CONSTELLATION_DB || window.CONSTELLATION_DB[H.name]) return;
+    var s = {};
+    ['t1','t2','s1','s2','b1','b2'].forEach(function(k){ var st = H.cst.s[k]; if(!st) return; var o = { n:st.n, fd:st.fd, sd:st.sd, ty:st.ty }; if(st.k) o.k = st.k; s[k] = o; });
+    window.CONSTELLATION_DB[H.name] = { r:'SSR', role:'補師', c:H.cst.c, l:H.cst.l, s:s };
+  }catch(_eLeonaCst){ try{ console.warn('[蕾歐娜 命星表]', _eLeonaCst); }catch(_){} }
+})();

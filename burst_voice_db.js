@@ -15,6 +15,9 @@
  * 本檔只放資料,新增英雄語音 = 加一筆＋放 mp3,不用改程式。
  */
 window._BURST_VOICE_DB = {
+  /* ★ 12-22 蕾歐娜(Codex 交件)：lead = 語音比影片先開始幾毫秒(影片延後起播，靜音/關語音時不延後)；
+       at = 影片開始後第幾毫秒補播的音效(片內金幣聲，跟音效音量走，關語音也照播) */
+  "大小姐·蕾歐娜": { burst:{ file:'voice/burst/leona.mp3', ja:"全部、買い占めますわ！　おーっほっほっほっほっ！", zh:"全部都買下來！哦～呵呵呵呵！", lead:367, at:[['sfx2/leona_burst.mp3',930]] } },
   "孫悟空": { burst:{ file:'voice/burst/wukong.mp3', ja:"", zh:"俺老孫來也！大鬧天宮！" } },
   "關羽": { burst:{ file:'voice/burst/guanyu.mp3', ja:"", zh:"斬！青龍偃月，武聖降臨！" } },
   "天照大神": { burst:{ file:'voice/burst/amaterasu.mp3', ja:"もう闇は怖くない――エイチュウ！", zh:"不用再怕黑暗了——永晝！" } },
