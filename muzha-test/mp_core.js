@@ -33,6 +33,9 @@ function netClean(src){var o=netDefaults();src=src||{};NET.forEach(function(f){v
 var host=location.hostname,isLocal=(host==='127.0.0.1'||host==='localhost'||host==='[::1]');
 var mode=isLocal?'dev':(LIVE?'live':'off');
 var user=null,authCbs=[],be=null;
+/* ★ 連線修正：這台裝置跟雲端的連線通不通(Firebase 內建的 .info/connected)。mp.js 用它顯示「你的網路斷了」，不要誤說成隊友斷線 */
+var connCbs=[],connV=null;
+function connSet(v){v=!!v;if(v===connV)return;connV=v;connCbs.slice().forEach(function(f){try{f(v)}catch(e){}})}
 function fire(){authCbs.slice().forEach(function(f){try{f(user)}catch(e){}})}
 
 /* ---------- 本機假資料庫（開發用） ---------- */
@@ -52,7 +55,7 @@ function devBackend(){
     now:function(){return Date.now()},
     onDisc:function(){},   /* 本機假資料庫沒有「斷線時自動清掉」；上線狀態靠時間判斷 */
     on:function(p,cb,onErr){if(!es){cid=Math.random().toString(36).slice(2);es=new EventSource('/__db/stream?cid='+cid);
-        esReady=new Promise(function(r){es.onopen=r});es.onmessage=function(e){var m=JSON.parse(e.data),s=subs[m.sid];if(!s)return;if(m.denied){if(s.onErr)s.onErr(new Error('PERMISSION_DENIED'))}else s.cb(m.val)}}
+        esReady=new Promise(function(r){es.onopen=function(){connSet(true);r()}});es.onerror=function(){connSet(false)};es.onmessage=function(e){var m=JSON.parse(e.data),s=subs[m.sid];if(!s)return;if(m.denied){if(s.onErr)s.onErr(new Error('PERMISSION_DENIED'))}else s.cb(m.val)}}
       var sid='s'+(++sidN);subs[sid]={cb:cb,onErr:onErr};esReady.then(function(){if(subs[sid])call({op:'sub',cid:cid,sid:sid,path:p})});
       return function(){delete subs[sid];call({op:'unsub',cid:cid,sid:sid})}},
     TS:{'.sv':'timestamp'}
@@ -71,6 +74,7 @@ function liveBackend(){
     auth=M.auth.getAuth(app);db=M.db.getDatabase(app,DB_URL);
     /* 這台裝置的時鐘跟雲端差多少（.info 是資料庫內建的，不受規則限制）：開房寫到期時間要用雲端的時間，不然裝置時鐘不準會被規則擋 */
     try{M.db.onValue(M.db.ref(db,'.info/serverTimeOffset'),function(s){off=+s.val()||0})}catch(e){}
+    try{M.db.onValue(M.db.ref(db,'.info/connected'),function(s){connSet(s.val()===true)})}catch(e){}
     return new Promise(function(res){var first=true;M.auth.onAuthStateChanged(auth,function(u){user=u?{uid:u.uid,anon:!!u.isAnonymous}:null;fire();if(first){first=false;res()}})});
   });
   return {
@@ -107,6 +111,8 @@ window.MZNet={
   ts:function(){need();return be.TS},
   onDisc:function(p,v){need();return Promise.resolve(be.onDisc(p,v)).catch(function(){})},
   now:function(){return be&&be.now?be.now():Date.now()},
+  onConn:function(f){connCbs.push(f);if(connV!==null){try{f(connV)}catch(e){}}return function(){connCbs=connCbs.filter(function(x){return x!==f})}},
+  connected:function(){return connV},
   firestore:function(){return be&&be.firestore?be.firestore():Promise.reject(new Error('nofs'))},   /* ★ T1218dw 帳號迷宮存檔 */   /* 雲端的現在時間(毫秒) */
   /* 我是不是 GM：只讀自己那一筆；真正的權限由雲端規則擋，這裡只決定要不要顯示 GM 畫面 */
   isGM:function(){if(!be||!user||user.anon)return Promise.resolve(false);return be.get('mzAdmins/'+user.uid).then(function(v){return v===true},function(){return false})},
