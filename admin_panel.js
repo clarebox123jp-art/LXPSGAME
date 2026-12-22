@@ -2975,6 +2975,27 @@ async function _showAdminStatsPanelImpl(){
           <div id="_admin-wb-comp-result" style="margin-top:10px;padding:8px 12px;font-size:12px;
             background:rgba(0,0,0,0.35);border-radius:6px;color:#ffe0a0;min-height:18px;line-height:1.6;white-space:pre-wrap;"></div>
         </div>
+
+        <!-- ★ v5.864.0(老師 12-22)— 清除角色重複隊伍＋每位玩家補 1 張入場券 -->
+        <div style="margin-top:16px;padding-top:13px;border-top:1.5px dashed rgba(255,120,120,0.4);">
+          <div style="font-size:15px;font-weight:800;color:#ff9a9a;margin-bottom:6px;">⛔ 清除「角色重複」隊伍＋補償 1 張入場券</div>
+          <div style="font-size:12px;color:#bbb;line-height:1.6;margin-bottom:9px;">
+            掃描<b>所有龍王</b>的排行榜,找出隊伍裡同一隻英雄出現 2 次以上的紀錄,整筆刪除;被刪到的每位玩家各補<b style="color:#ffd88a;">1 張世界 BOSS 入場券</b>(同一人被刪好幾筆也只補 1 張)。<br>
+            <span style="color:#e0a0a0;font-size:11px;">建議先按「預覽」看名單,確定後再按「清除並補償」。新版已不再收角色重複隊伍,畫面上也不會顯示。</span>
+          </div>
+          <button id="_admin-wb-dup-preview" style="padding:8px 16px;font-size:13px;font-weight:700;
+            background:rgba(100,180,220,0.18);border:1.5px solid #66aaff;color:#aaccff;
+            border-radius:6px;cursor:pointer;font-family:inherit;margin-right:8px;">
+            🔍 預覽角色重複隊伍
+          </button>
+          <button id="_admin-wb-dup-purge" style="padding:8px 18px;font-size:13px;font-weight:800;
+            background:linear-gradient(135deg,#cc4444,#992222);border:2px solid #ff8888;color:#fff;
+            border-radius:7px;cursor:pointer;font-family:inherit;">
+            ⛔ 清除並補償
+          </button>
+          <div id="_admin-wb-dup-result" style="margin-top:10px;padding:8px 12px;font-size:12px;
+            background:rgba(0,0,0,0.35);border-radius:6px;color:#ffe0a0;min-height:18px;line-height:1.6;white-space:pre-wrap;"></div>
+        </div>
       </div>
 
       <!-- ★ v3.13.20(2026-06-02) — 鬥技場戰鬥記錄審核(GM 異常傷害偵測) -->
@@ -16673,6 +16694,62 @@ async function _showAdminStatsPanelImpl(){
     //   發券走 window._wbDailyLimit.grantTicketByUid(uid, n)(一次 n 張,回 {ok,granted,total};
     //   入場券有持有上限,超出部分不入帳→結果顯示實際入帳張數)。
     // ════════════════════════════════════════════════════════════════
+    // ★ v5.864.0(老師 12-22)— 清除角色重複隊伍＋每位玩家補 1 張入場券
+    (function _initWbDupPurge(){
+      const _pv = document.getElementById('_admin-wb-dup-preview');
+      const _go = document.getElementById('_admin-wb-dup-purge');
+      const _out = document.getElementById('_admin-wb-dup-result');
+      if(!_pv || !_go || !_out) return;
+      const _bossNm = function(id){ try{ const b = (window.WORLD_BOSS_LINEUP || []).filter(function(x){ return x && x.id === id; })[0]; return (b && b.name) || id; }catch(_){ return id; } };
+      const _fmt = function(rm){
+        return rm.map(function(e){ return '· ' + _bossNm(e.bossId) + '：' + (e.names || []).join('、') + '｜' + (e.heroes || []).join('、') + '｜' + e.battles + ' 場'; });
+      };
+      const _api = function(){ return window._wbHpSync && typeof window._wbHpSync.purgeDupHeroTeams === 'function'; };
+      _pv.onclick = async function(){
+        if(!_api()){ _out.textContent = '❌ 功能未就緒,請重新整理頁面'; return; }
+        _out.style.color = '#cceeff'; _out.textContent = '🔍 讀取中…';
+        try{
+          const r = await window._wbHpSync.purgeDupHeroTeams(true);
+          const rm = (r && r.removed) || [];
+          const us = new Set(); rm.forEach(function(e){ e.uids.forEach(function(u){ if(!/^host_npc_/i.test(u)) us.add(u); }); });
+          _out.textContent = rm.length ? ('🔍 找到 ' + rm.length + ' 筆角色重複隊伍,涉及 ' + us.size + ' 位玩家(各補 1 張入場券)\n' + _fmt(rm).join('\n')) : '✅ 排行榜上沒有角色重複隊伍';
+        }catch(e){ _out.style.color = '#ff8888'; _out.textContent = '❌ 讀取失敗:' + ((e && e.message) || e); }
+      };
+      _go.onclick = async function(){
+        if(!_api()){ _out.textContent = '❌ 功能未就緒,請重新整理頁面'; return; }
+        let _pre;
+        try{ _pre = await window._wbHpSync.purgeDupHeroTeams(true); }catch(e){ _out.textContent = '❌ 讀取失敗:' + ((e && e.message) || e); return; }
+        const _n = ((_pre && _pre.removed) || []).length;
+        if(!_n){ _out.style.color = '#aaffaa'; _out.textContent = '✅ 排行榜上沒有角色重複隊伍,不用清除'; return; }
+        const _run = async function(){
+          _go.disabled = true; _pv.disabled = true;
+          try{
+            const r = await window._wbHpSync.purgeDupHeroTeams(false);
+            const rm = (r && r.removed) || [];
+            const us = []; const seen = {};
+            rm.forEach(function(e){ e.uids.forEach(function(u){ if(!seen[u] && !/^host_npc_/i.test(u)){ seen[u] = 1; us.push(u); } }); });
+            let ok = 0, fail = 0, got = 0; const fails = [];
+            for(let i = 0; i < us.length; i++){
+              _go.textContent = '⏳ 補償中… (' + (i + 1) + '/' + us.length + ')';
+              try{
+                const g = (window._wbDailyLimit && typeof window._wbDailyLimit.grantTicketByUid === 'function') ? await window._wbDailyLimit.grantTicketByUid(us[i], 1) : null;
+                if(g && g.ok){ ok++; got += (typeof g.granted === 'number') ? g.granted : 1; } else { fail++; fails.push(String(us[i]).slice(0, 8) + '…(' + ((g && g.reason) || '未就緒') + ')'); }
+              }catch(eG){ fail++; fails.push(String(us[i]).slice(0, 8) + '…(' + ((eG && eG.message) || eG) + ')'); }
+            }
+            let msg = '✅ 已清除 ' + rm.length + ' 筆角色重複隊伍;補償 ' + ok + ' 位玩家,實際入帳 ' + got + ' 張入場券';
+            if(got < ok) msg += '\n· ⓘ 有人已達入場券持有上限,沒有全額入帳';
+            if(fail) msg += '\n· ⚠ 補償失敗 ' + fail + ' 位:' + fails.slice(0, 8).join('; ');
+            msg += '\n' + _fmt(rm).join('\n');
+            _out.style.color = fail ? '#ffcc66' : '#aaffaa'; _out.textContent = msg;
+          }catch(e){ _out.style.color = '#ff8888'; _out.textContent = '❌ 清除失敗:' + ((e && e.message) || e); }
+          _go.disabled = false; _pv.disabled = false; _go.textContent = '⛔ 清除並補償';
+        };
+        const _msg = '確定要清除 ' + _n + ' 筆角色重複隊伍,並給被清掉的每位玩家補 1 張世界 BOSS 入場券嗎?\n\n刪除後無法復原。';
+        if(typeof _customConfirm === 'function') _customConfirm(_msg.replace(/\n/g, '<br>'), function(){ _run(); });
+        else { if(!(await window._lxpsConfirm(_msg))) return; _run(); }
+      };
+    })();
+
     (function _initWbCompensateAll(){
       const _compBossNameEl = document.getElementById('_admin-wb-comp-bossname');
       const _compResultEl   = document.getElementById('_admin-wb-comp-result');

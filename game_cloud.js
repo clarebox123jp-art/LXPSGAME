@@ -33593,10 +33593,29 @@
         }
       }
       try{ window._wbLbDedupe = _wbLbDedupe; }catch(_){}
+      /* ★ v5.864.0(老師 12-22「龍王戰排行榜上出現很多相同英雄重複進場」)：
+         隊伍裡同一隻英雄出現 2 次以上＝角色重複隊伍。v5.860.0 已在開戰前擋；這裡再補三道：
+         ① 寫排行榜時直接不收 ② 畫面上的排行榜不顯示 ③ 結算名次獎勵不算。舊紀錄由 GM「清除重複英雄隊伍＋補償 1 張入場券」清掉。 */
+      function _wbHeroDup(e){
+        try{
+          const hs = Array.isArray(e) ? e : (e && Array.isArray(e.teamHeroes) ? e.teamHeroes : []);
+          const seen = {};
+          for(let i = 0; i < hs.length; i++){
+            const n = hs[i] && typeof hs[i].name === 'string' ? hs[i].name.trim() : '';
+            if(!n || n === '?') continue;
+            if(seen[n]) return true;
+            seen[n] = 1;
+          }
+        }catch(_){}
+        return false;
+      }
+      window._wbHeroDup = _wbHeroDup;
+      function _wbLbNoDup(list){ return Array.isArray(list) ? list.filter(function(e){ return !_wbHeroDup(e); }) : list; }
+      window._wbLbNoDup = _wbLbNoDup;
       function _wbLbDedupeMap(m){
         if(!m || typeof m !== 'object') return {};
         const o = {};
-        Object.keys(m).forEach(function(k){ o[k] = Array.isArray(m[k]) ? _wbLbDedupe(m[k]) : m[k]; });
+        Object.keys(m).forEach(function(k){ o[k] = Array.isArray(m[k]) ? _wbLbNoDup(_wbLbDedupe(m[k])) : m[k]; });   // ★ v5.864.0 畫面上不顯示角色重複隊伍
         return o;
       }
 
@@ -33818,6 +33837,11 @@
       async function updateLeaderboard(bossId, teamKey, teamNames, addDmg, tiebreaker, teamHeroes, championStats, dmgSources, teamEmails, isBonus, bonusSource, battleKey){
         try{ await _lxpsStatsEnsure('wb'); }catch(_){}   // ★ v5.338.0
         if(!bossId || !teamKey || typeof addDmg !== 'number' || addDmg <= 0) return null;
+        if(_wbHeroDup(Array.isArray(teamHeroes) ? teamHeroes.slice(0, 4) : [])){   // ★ v5.864.0 角色重複隊伍不上排行榜
+          console.warn('[WB-Dup v5.864.0] 角色重複隊伍,不寫排行榜', teamHeroes.map(function(h){ return h && h.name; }));
+          try{ if(typeof _showInGameToast === 'function') _showInGameToast('⛔ 隊伍裡有重複的英雄,這一場不列入龍王排行榜'); }catch(_){}
+          return null;
+        }
         try{
           const result = await runTransaction(_fbDb, async (tx) => {
             const _ref = STATS_DOC();
@@ -34272,6 +34296,56 @@
       //     - clearLeaderboard:整個 bossId 全清(或全 BOSS 全清)
       //     - clearLeaderboardEntries:只刪指定的 teamKey 列(可一次刪多筆),其他紀錄保留
       //   用 transaction 確保「讀-改-寫」一致(避免和玩家剛打完的 updateLeaderboard 衝突)
+      // ★ v5.864.0(老師 12-22)角色重複隊伍清除：所有龍王的排行榜一起掃；回傳被清掉的隊伍(給 GM 補償用)
+      async function purgeDupHeroTeams(dryRun){
+        try{ await _lxpsStatsEnsure('wb'); }catch(_){}
+        const result = await runTransaction(_fbDb, async (tx) => {
+          const _ref = STATS_DOC();
+          const _snap = await tx.get(_ref);
+          const _data = _snap.exists() ? (_snap.data() || {}) : {};
+          const _lbMap = _data.worldBossLeaderboard || {};
+          const _removed = [];
+          const _newLbMap = Object.assign({}, _lbMap);
+          let _changed = false;
+          Object.keys(_lbMap).forEach(function(bid){
+            if(!Array.isArray(_lbMap[bid])) return;
+            const _list = _wbLbDedupe(_lbMap[bid].slice());
+            const _keep = [];
+            _list.forEach(function(e){
+              if(e && _wbHeroDup(e)){
+                _removed.push({
+                  bossId: bid,
+                  teamKey: e.teamKey || '',
+                  uids: Array.from(new Set(String(e.teamKey || '').split('|').filter(Boolean))),
+                  names: Array.isArray(e.teamNames) ? e.teamNames.slice(0, 4) : [],
+                  heroes: (Array.isArray(e.teamHeroes) ? e.teamHeroes : []).map(function(h){ return (h && h.name) || '?'; }),
+                  totalDmg: e.totalDmg || 0,
+                  battles: e.battles || 0,
+                });
+              }else{
+                _keep.push(e);
+              }
+            });
+            if(_keep.length !== _list.length){ _newLbMap[bid] = _keep; _changed = true; }
+          });
+          if(!dryRun && _changed) tx.set(_ref, { worldBossLeaderboard: _newLbMap }, { merge: true });
+          return { removed: _removed, written: !dryRun && _changed };
+        });
+        if(result && result.written){
+          try{
+            const _gs = window._cachedGlobalStats;
+            if(_gs && _gs.worldBossLeaderboard){
+              Object.keys(_gs.worldBossLeaderboard).forEach(function(bid){
+                if(Array.isArray(_gs.worldBossLeaderboard[bid])) _gs.worldBossLeaderboard[bid] = _wbLbNoDup(_gs.worldBossLeaderboard[bid]);
+              });
+            }
+            document.dispatchEvent(new CustomEvent('wbLeaderboardSynced'));
+          }catch(_){}
+        }
+        console.log('[WB-Dup v5.864.0] purgeDupHeroTeams', dryRun ? '(預覽)' : '', result && result.removed.length);
+        return result;
+      }
+
       async function clearLeaderboardEntries(bossId, teamKeys){
         try{ await _lxpsStatsEnsure('wb'); }catch(_){}   // ★ v5.338.0
         if(!bossId || !Array.isArray(teamKeys) || teamKeys.length === 0){
@@ -34593,6 +34667,8 @@
         clearLeaderboard: clearLeaderboard,
         // ★ v3.5.22 — 管理員指定刪除特定紀錄(處理異常/BUG 戰績)
         clearLeaderboardEntries: clearLeaderboardEntries,
+        // ★ v5.864.0 — 找出／清除全部龍王排行榜上的角色重複隊伍(dryRun=true 只列出不刪)
+        purgeDupHeroTeams: purgeDupHeroTeams,
         // ★ v3.10.18 — 刪單筆 battleHistory(精準砍異常傷害)
         removeBattleFromHistory: removeBattleFromHistory,
         // ★ v3.13.3 — 墓碑模式刪除(留紀錄、紅字標記)
@@ -37026,7 +37102,7 @@
             }
             // 讀當下排行榜(GM 修正後的最終版本)
             const _lbMap = _data.worldBossLeaderboard || {};
-            const _list = ((typeof window._wbLbDedupe === "function") ? window._wbLbDedupe : function(x){ return x; })(Array.isArray(_lbMap[bossId]) ? _lbMap[bossId].slice() : []).slice();   // ★ v5.383.0 同一場重複寫入先合併
+            const _list = ((typeof window._wbLbNoDup === "function") ? window._wbLbNoDup : function(x){ return x; })(((typeof window._wbLbDedupe === "function") ? window._wbLbDedupe : function(x){ return x; })(Array.isArray(_lbMap[bossId]) ? _lbMap[bossId].slice() : []).slice());   // ★ v5.383.0 同一場重複寫入先合併；★ v5.864.0 角色重複隊伍不算名次
             // 排序與正式排行榜一致:總傷由高到低 + tiebreaker
             _list.sort(function(a, b){
               const _da = (b.totalDmg||0) - (a.totalDmg||0);
