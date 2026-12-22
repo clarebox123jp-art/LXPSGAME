@@ -48936,7 +48936,7 @@ function islFsName(file){ return String(file || '').split('/').pop().replace(/\.
 function islFsHas(nm){ var F; if(!ISL_FS_REDRAW[nm]) return false; F = islFsRoot(); return !!(F && F.R[nm]); }
 function islFsPlayAt(nm, cx, cy, w, ms){
   try{
-    var F = islFsRoot(), rec, r2, B, cv, g, dpr, pw, D, t0 = 0, done = false, i, L;
+    var F = islFsRoot(), rec, r2, B, cv, g, dpr, pw, D, t0 = 0, done = false, i, L, bt0 = _islBt;
     if(!F || !(rec = F.R[nm])) return false;
     if(document.getElementsByClassName('fxgif').length >= 6) return true;   /* 與 GIF 共用「同時最多 6 個」 */
     L = []; for(i = 0; i < rec.layers.length; i++){ if(rec.layers[i][0] === 'vignette' || (rec.layers[i][0] === 'flash' && rec.layers[i][1] && rec.layers[i][1].dark)) continue; L.push(rec.layers[i]); }
@@ -48952,6 +48952,7 @@ function islFsPlayAt(nm, cx, cy, w, ms){
     function stop(){ if(done) return; done = true; try{ cv.width = 1; cv.height = 1; }catch(e){} if(cv.parentNode) cv.parentNode.removeChild(cv); }
     function frame(ts){
       if(done || !cv.parentNode) return;
+      if(bt0 !== _islBt){ stop(); return; }   /* ★ fxMerge 12-22 撤退/換場 ⇒ 立刻停播 */
       if(!t0) t0 = ts;
       var u = (ts - t0) / D; if(u >= 1){ stop(); return; }
       try{ F.E.draw(g, B, u * rec.dur, cv.width / 1920); }catch(e){ stop(); return; }
@@ -50343,12 +50344,13 @@ root.LXFS_RECIPES = (root.LXFS_RECIPES || []).concat([
 
 }
 /* ══ ★ v1.554.0 即時繪製特效(複製自 skill_fx.js)到此結束 ══ */
-function islBtGif(side, file, z, ms){
+function islBtGif(side, file, z, ms, noShared){
   try{
     if(!file || !_islBt) return;
     var el = islBtEl(side), r, im, sz;
     if(!el || document.getElementsByClassName('fxgif').length >= 6) return;
     r = el.getBoundingClientRect(); sz = Math.max(r.width, r.height) * 0.95 * (z || 1);
+    if(!noShared && islSharedAt(file, side, z, ms, function(){ islBtGif(side, file, z, ms, true); })) return;   /* ★ fxMerge 12-22 十招改播共用畫法;讀不到才退回原圖 */
     if(islFsHas(islFsName(file)) && islFsPlayAt(islFsName(file), r.left + r.width / 2, r.top + r.height / 2, sz * 2.3, ms)) return;   /* ★ v1.554.0 黑底方塊特效改即時繪製 */
     im = document.createElement('img'); im.className = 'fxgif';
     var gifSrc = MG_IMG_BASE + encodeURIComponent(file) + '?v=' + MG_VER + '&t=' + Date.now(), wk = islBtFxWebpKey(file), bu = null;
@@ -50373,6 +50375,78 @@ function islBtGif(side, file, z, ms){
    黑面琵鷺 sweepbill 的 無盡長眠.gif 是照片,老師 16:23 裁定甲 ⇒ 換通用模板「暗屬性單體」tpl/T17(施放者身上的 漣漪 照舊,也換成 rm WebP)。
    WebP 不支援(mgFxOn 為假)⇒ 全部照舊播原 GIF。資料表 island_db 不動,只在播放出口換檔。 */
 var ISL_FX_SUB = { '無盡長眠': 'tpl/T17' };
+/* ══ ★ fxMerge 12-22(Codex 主遊戲＋荒島特效整併審查,Claude 接線)══
+   荒島十招改播與主遊戲共用的畫法:九招用 islFsBoot 裡現成的即時繪製配方(同名),無盡長眠改讀 fx/burst/B03_enemy_all.webp。
+   ・魔尊覺醒/烈焰爆發/真理之門/元素智慧 維持 ISL_FS_REDRAW 原版,不走這裡(元素智慧 = 1.8 秒原配方,不是候選「元素智慧1」)。
+   ・同一招同一次施放只播一套:施放段取代第一段模板、命中段取代第一下模板;繪製/讀圖失敗才退回原本模板或原圖。
+   ・換場/撤退:canvas 停播(islFsPlayAt)、延遲回呼核對同一場戰鬥才播。
+   ・不改不透明度(維持 100%)、不改音效與技能判定。 */
+var ISL_SHARED_FX = { '劍神連斬': '劍神連斬', '動物大軍': '動物大軍', '神威風獵': '神威風獵', '最後之盾': '最後之盾', '禍世邪魅': '禍世邪魅',
+  '怒雷狂襲': '怒雷狂襲', '毀滅禁咒': '毀滅禁咒', '流星箭雨': '流星箭雨', '神樹恩澤': '神樹恩澤', '無盡長眠': 'burst/B03_enemy_all' };
+function islSharedName(file){
+  var n = islFsName(file);
+  if(!n || ISL_FS_REDRAW[n] || !ISL_SHARED_FX.hasOwnProperty(n)) return null;
+  return ISL_SHARED_FX[n];
+}
+/* 播在 side 立繪中心。回 true = 已接手(圖檔非同步讀不到時呼叫 fb 退回);回 false = 呼叫端照原路播 */
+function islSharedAt(file, side, z, ms, fb){
+  try{
+    var nm = islSharedName(file), B = _islBt, el, r, sz, cx, cy, F;
+    if(!nm || !B || !side) return false;
+    el = islBtEl(side); if(!el) return false;
+    r = el.getBoundingClientRect(); sz = Math.max(r.width, r.height) * (z || 1); if(!(sz > 0)) return false;
+    cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+    if(nm.indexOf('/') < 0){ F = islFsRoot(); if(!F || !F.R[nm]) return false; return islFsPlayAt(nm, cx, cy, sz * 2.18, ms || 1000); }
+    if(!mgFxOn() || _mgFx.bad[nm]) return false;
+    mgFxLoad(nm, function(b){
+      if(_islBt !== B) return;
+      if(!b){ if(fb){ try{ fb(); }catch(e){} } return; }
+      islLxShow(nm, cx, cy, sz * 1.85, 1900);
+    });
+    return true;
+  }catch(e){ return false; }
+}
+/* 冒險模板規格(寵物指令/魔物技能)掛上共用畫法:shC = 取代施放段、shT = 取代多段命中的第一下 */
+function islSharedSpec(sp, fx){
+  if(!sp || !fx) return sp;
+  var c = islSharedName(fx.c) ? fx.c : null, t = (!c && islSharedName(fx.t)) ? fx.t : null, o, k;
+  if(!c && !t) return sp;
+  o = {}; for(k in sp){ if(sp.hasOwnProperty(k)) o[k] = sp[k]; }
+  if(c) o.shC = { file: c, z: fx.cz || 1.15, ms: fx.cms || 1000, seg: (sp.c && sp.c.length) ? sp.c[0] : null };
+  else if(sp.t) o.shT = { file: t, z: fx.tz || 1, ms: fx.tms || 900 };
+  else {
+    var i, seg = null; for(i = 0; sp.c && i < sp.c.length; i++){ if(sp.c[i].charAt(3) === 'e'){ seg = sp.c[i]; break; } }
+    if(!seg) return sp;
+    o.shC = { file: t, z: fx.tz || 1, ms: fx.tms || 900, seg: seg };
+  }
+  return o;
+}
+/* 施放:回 true = 這次施放已由共用畫法接手(施放段已排好) */
+function islSharedCast(sp, side, opt){
+  var sh = sp && sp.shC, o = {}, k;
+  if(!sh) return false;
+  if(!sh.seg) return islSharedAt(sh.file, side, sh.z, sh.ms);   /* 原本沒有施放段 ⇒ 播在施放者身上 */
+  for(k in (opt || {})){ if(opt.hasOwnProperty(k)) o[k] = opt[k]; }
+  o.sh = { file: sh.file, z: sh.z, ms: sh.ms, seg: sh.seg, used: 0 };
+  islLxSegs(sp.c, side, o);
+  return true;
+}
+/* islLxSeg 內:輪到要被取代的那一段 ⇒ 共用畫法播在該段的對象上;第一個對象就失敗 ⇒ 回 false 照原段播 */
+function islSharedSeg(code, cs, opt){
+  var sh = opt && opt.sh, B = _islBt, tp, ps, rel, kind, wide, tg, tp2, i;
+  if(!sh || sh.used || sh.seg !== code || !B) return false;
+  sh.used = 1;
+  tp = code.slice(0, 3); ps = code.slice(3); rel = ps.charAt(0); kind = ps.charAt(1); wide = ((ISL_LX_TPL[tp] || [1])[0] === 2);
+  tp2 = wide ? (ISL_LX_W2S[tp] || tp) : tp;
+  if(ps === 's') tg = [cs];
+  else {
+    tg = islLxTeam(rel, cs, opt.only); if(!tg.length) return false;
+    if(kind === '1') tg = [(rel === 'e' && cs.charAt(0) !== 'm' && B.m && B.m.hp > 0) ? B.m.side : tg[0]];
+  }
+  if(!islSharedAt(sh.file, tg[0], sh.z, sh.ms, function(){ islLxCard(tp2, tg[0]); })) return false;
+  for(i = 1; i < tg.length; i++){ (function(sd, dj){ setTimeout(function(){ if(_islBt !== B) return; if(!islSharedAt(sh.file, sd, sh.z, sh.ms, function(){ islLxCard(tp2, sd); })) islLxCard(tp2, sd); }, dj); })(tg[i], i * (kind === 'h' ? 150 : 90)); }
+  return true;
+}
 function islBtFxWebpKey(file){
   try{
     if(!mgFxOn() || !file) return null;
@@ -50385,7 +50459,7 @@ function islBtFxPlay(spec, cs, ts, noSnd){
   if(!spec) return;
   try{
     if(spec.c && cs) islBtGif(cs, spec.c, spec.cz || 1.15, spec.cms || 1000);
-    if(spec.t && ts) setTimeout(function(){ islBtGif(ts, spec.t, spec.tz || 1, spec.tms || 900); }, spec.c ? 160 : 0);
+    var B0 = _islBt; if(spec.t && ts) setTimeout(function(){ if(_islBt === B0) islBtGif(ts, spec.t, spec.tz || 1, spec.tms || 900); }, spec.c ? 160 : 0);   /* ★ fxMerge 12-22 換場不補播 */
     if(spec.s && !noSnd) playSfx(spec.s, spec.v || 0.4);
   }catch(e){}
 }
@@ -50478,7 +50552,8 @@ function islLxPetSpec(key){
     return (_islLxCache[key] = islLxDerive(cmd.fx, ISL_LX_EL[pf] || 'wind'));
   }catch(e){ return null; }
 }
-function islLxMonSpec(m, S){
+function islLxMonSpec(m, S){ var sp = islLxMonSpec0(m, S); return sp ? islSharedSpec(sp, islBtFxSkill(m, S)) : sp; }   /* ★ fxMerge 12-22 掛上共用畫法 */
+function islLxMonSpec0(m, S){
   try{
     if(!islLxOn() || !m || !S) return null;
     if(S.t === 'ult' || S.grd) return ISL_LX_BOSS[m.k] || ISL_LX_MON.ult;
@@ -50489,6 +50564,7 @@ function islLxMonSpec(m, S){
 function islLxPreloadSpec(sp){
   var a = (sp.c || []).slice(), i; if(sp.t) a.push(sp.t); if(sp.h) a.push(sp.h); if(sp.rv) a.push(sp.rv); if(sp.d) a.push(sp.d);
   for(i = 0; i < a.length; i++){ mgFxLoad('tpl/' + a[i].slice(0, 3), function(){}); var w = ISL_LX_W2S[a[i].slice(0, 3)]; if(w && a[i].length > 3 && a[i].slice(3) !== 'ez' && a[i].slice(3) !== 'az') mgFxLoad('tpl/' + w, function(){}); }
+  var sh = sp.shC || sp.shT, sn = sh && islSharedName(sh.file); if(sn && sn.indexOf('/') > 0) mgFxLoad(sn, function(){});   /* ★ fxMerge 12-22 */
 }
 function islLxTeam(rel, cs, only){
   var B = _islBt, fr = (cs === 'p' || cs.charAt(0) === 'a'), out = [], i;
@@ -50498,7 +50574,7 @@ function islLxTeam(rel, cs, only){
   return out;
 }
 function islLxShow(tp, cx, cy, w, ms){
-  mgFxLoad('tpl/' + tp, function(b){
+  mgFxLoad(tp.indexOf('/') >= 0 ? tp : 'tpl/' + tp, function(b){   /* ★ fxMerge 12-22 可傳完整打包路徑(burst/…) */
     if(!b || !_islBt || _mgFx.live >= 10) return;
     var u = null; try{ u = URL.createObjectURL(b); }catch(e){ return; }
     var im = document.createElement('img'); _mgFx.live++;
@@ -50534,30 +50610,33 @@ function islLxSeg(code, cs, opt){
   var B = _islBt, tp = code.slice(0, 3), ps = code.slice(3), wide = ((ISL_LX_TPL[tp] || [1])[0] === 2), rel = ps.charAt(0), kind = ps.charAt(1), team, i, t1;
   if(!B) return;
   islLxSnd(tp, opt && opt.hs);
+  if(opt && opt.sh && islSharedSeg(code, cs, opt)) return;   /* ★ fxMerge 12-22 這段改播共用畫法(音效照舊) */
   if(ps === 's'){ islLxCard(wide ? (ISL_LX_W2S[tp] || tp) : tp, cs); return; }
   team = islLxTeam(rel, cs, opt && opt.only); if(!team.length) return;
   if(kind === '1'){ t1 = (rel === 'e' && cs.charAt(0) !== 'm' && B.m && B.m.hp > 0) ? B.m.side : team[0]; islLxCard(wide ? (ISL_LX_W2S[tp] || tp) : tp, t1); return; }
   if(wide && !(opt && opt.only && rel === 'e') && kind === 'z' && !islBtGridOn()){ islLxWide(tp, team); return; }   /* ★ v1.570.0 老師「受到技能特效的位置要在目標身上(目前還是舊的一橫排)」— 戰棋格子版面的全體招改成每個目標身上各播一次(單體版模板),不再整排一條 */
   var tp2 = wide ? (ISL_LX_W2S[tp] || tp) : tp;
-  for(i = 0; i < team.length; i++){ (function(sd, dj){ setTimeout(function(){ if(_islBt) islLxCard(tp2, sd); }, dj); })(team[i], i * (kind === 'h' ? 150 : 90)); }
+  for(i = 0; i < team.length; i++){ (function(sd, dj){ setTimeout(function(){ if(_islBt === B) islLxCard(tp2, sd); }, dj); })(team[i], i * (kind === 'h' ? 150 : 90)); }
 }
 function islLxSegs(segs, cs, opt){
-  var i, t = 0;
+  var i, t = 0, B0 = _islBt;
   for(i = 0; i < segs.length; i++){
-    (function(code, d){ if(d <= 0) islLxSeg(code, cs, opt); else setTimeout(function(){ if(_islBt) islLxSeg(code, cs, opt); }, d); })(segs[i], t);
+    (function(code, d){ if(d <= 0) islLxSeg(code, cs, opt); else setTimeout(function(){ if(_islBt && _islBt === B0) islLxSeg(code, cs, opt); }, d); })(segs[i], t);   /* ★ fxMerge 12-22 換場後不再播上一場排好的段 */
     t += Math.max(450, ((ISL_LX_TPL[segs[i].slice(0, 3)] || [1, 1000])[1]) * 0.55);
   }
 }
-function islLxPetCast(u, sp){ var B = _islBt; if(!B || !sp) return; B._lxSnd = 0; if(sp.c && sp.c.length) islLxSegs(sp.c, u.side, { hs: sp.hs, only: (B._rgOnly && B._rgOnly.length) ? B._rgOnly : null }); }
+function islLxPetCast(u, sp){ var B = _islBt; if(!B || !sp) return; B._lxSnd = 0; if(islSharedCast(sp, u.side, { hs: sp.hs, only: (B._rgOnly && B._rgOnly.length) ? B._rgOnly : null })) return; if(sp.c && sp.c.length) islLxSegs(sp.c, u.side, { hs: sp.hs, only: (B._rgOnly && B._rgOnly.length) ? B._rgOnly : null }); }
 function islLxHit(sp, side, j){
   var B = _islBt, tp = sp && sp.t; if(!B || !tp) return;
   if(j > 0 && !sp.th) return;
-  if(j > 0) setTimeout(function(){ if(_islBt) islLxCard(tp, side); }, j * 300); else islLxCard(tp, side);
+  if(j > 0) setTimeout(function(){ if(_islBt === B) islLxCard(tp, side); }, j * 300);
+  else if(!(sp.shT && islSharedAt(sp.shT.file, side, sp.shT.z, sp.shT.ms, function(){ islLxCard(tp, side); }))) islLxCard(tp, side);   /* ★ fxMerge 12-22 第一下改播共用畫法 */
   if(!B._lxSnd){ B._lxSnd = 1; islLxSnd(tp, false); }
 }
 function islLxMonCast(m, S, opt){
   var sp = islLxMonSpec(m, S), B = _islBt; if(!sp || !B) return false;
   B._lxSnd = 0; islLxPreloadSpec(sp);
+  if(islSharedCast(sp, m.side, opt || {})) return true;   /* ★ fxMerge 12-22 */
   if(sp.c && sp.c.length) islLxSegs(sp.c, m.side, opt || {});
   return true;
 }
@@ -52825,7 +52904,7 @@ function islBtPetCmd(u, cmd, next){
   var B = _islBt, db = islDB(), f = islBtPetCmdFx(u, cmd.fx), targets, i, j, dmg, total, tgt, heals, lines = [], hitTgt, alive;   /* ★ v1.331.0 💎 水晶風鈴 skillPowP:fx 效果量等比放大(沒戴=原物件) */
   if(B && !(cmd.fx && cmd.fx.mul)) B._hopSd = u.side;   /* ★ v1.554.0 沒有傷害倍率的招(治療/上盾/增益)= 輔助 ⇒ 原地跳一下 */
   islBtCutIn(u.side, cmd.n, null, islRgPetShow(cmd));   /* ★ v1.554.0 左上臉部特寫+技能字卡 */
-  islBtSetState(u.side, 'skill', 900); playSfx('sfx-burst-use', 0.45); islBtFx(u.side, 'focus', 180); B._rgOnly = islBtPetRgOnly(u, cmd); try{ B._cmdFx = (islBtFxDB().petCmd || {})[islBtFxCmdKey(cmd)] || null; B._lxSp = islLxPetSpec(islBtFxCmdKey(cmd)); if(B._lxSp){ islLxPreloadSpec(B._lxSp); islLxPetCast(u, B._lxSp); } else islBtFxPlay(B._cmdFx ? { c: B._cmdFx.c, s: B._cmdFx.s, v: B._cmdFx.v } : null, u.side, null); }catch(_cfx){}   /* ★ v1.490.0 改播冒險 WebP 模板 */   /* ★ v1.240.0 寵物專屬指令特效 */ islBtPetBig(u.side); islBtSkillPopup(u.side, cmd.e + ' ' + cmd.n);   /* ★ v1.193.0 老師需求①「寵物使用技能的小發光柱特效改成集中效果線,並暫時放大寵物圖片2秒」— 'glow'(金色光圈)→'focus'(集中效果線),另外掛 .biggon 放大 2 秒;★ v1.194.0 老師追加「頭上顯示技能名稱演示」— 補上 islBtSkillPopup */
+  islBtSetState(u.side, 'skill', 900); playSfx('sfx-burst-use', 0.45); islBtFx(u.side, 'focus', 180); B._rgOnly = islBtPetRgOnly(u, cmd); try{ B._cmdFx = (islBtFxDB().petCmd || {})[islBtFxCmdKey(cmd)] || null; B._lxSp = islSharedSpec(islLxPetSpec(islBtFxCmdKey(cmd)), B._cmdFx); if(B._lxSp){ islLxPreloadSpec(B._lxSp); islLxPetCast(u, B._lxSp); } else islBtFxPlay(B._cmdFx ? { c: B._cmdFx.c, s: B._cmdFx.s, v: B._cmdFx.v } : null, u.side, null); }catch(_cfx){}   /* ★ v1.490.0 改播冒險 WebP 模板 */   /* ★ v1.240.0 寵物專屬指令特效 */ islBtPetBig(u.side); islBtSkillPopup(u.side, cmd.e + ' ' + cmd.n);   /* ★ v1.193.0 老師需求①「寵物使用技能的小發光柱特效改成集中效果線,並暫時放大寵物圖片2秒」— 'glow'(金色光圈)→'focus'(集中效果線),另外掛 .biggon 放大 2 秒;★ v1.194.0 老師追加「頭上顯示技能名稱演示」— 補上 islBtSkillPopup */
   islBtLog(cmd.e + ' ' + islEsc(u.n) + ' 使出「' + islEsc(cmd.n) + '」——' + islEsc(cmd.d));
   if(B && !(cmd.fx && cmd.fx.mimic)) B.lastCmd = cmd;   /* ★ v1.384.0 🦜 金剛鸚鵡學舌:記住本場最後一招寵物技能 */
   setTimeout(function(){
@@ -53944,6 +54023,7 @@ function islBattleClose(toCamp, keepStopped){   /* ★ v1.122.0 keepStopped=地�
   if(B){ var _tk; for(_tk in B){ if(B.hasOwnProperty(_tk) && _tk.indexOf('_st_') === 0 && B[_tk]) clearTimeout(B[_tk]); }   /* ★ v1.164.0 立繪回 idle 的 timer 現在每個單位各一支(_st_p/_st_a0/_st_m0…),漏清會在戰鬥收掉之後才觸發、對著已經被清空的 DOM 動作 */
     if(B.pop && B.pop.parentNode) B.pop.parentNode.removeChild(B.pop); }
   _islBt = null;
+  try{ var _fxq = document.querySelectorAll('.isl-fscv, #mg-lxfx .mg-lxfx-img'), _fxi; for(_fxi = 0; _fxi < _fxq.length; _fxi++){ if(_fxq[_fxi].parentNode) _fxq[_fxi].parentNode.removeChild(_fxq[_fxi]); } }catch(_fxc){}   /* ★ fxMerge 12-22 撤退/換場:戰鬥特效立刻收掉(計時器照常善後) */
   try{ islAmbSfxUpdate(); }catch(_aub){}   /* ★ v1.351.0 戰鬥結束 ⇒ 環境音接回(畫面若接著換到營地/地圖,islShowScreen 會再依新畫面切換一次) */
   $('isl-battle').innerHTML = ''; try{ $('isl-battle').classList.remove('grdwarn'); $('isl-battle').classList.remove('grdshake'); }catch(_gcl){} hide('isl-battle'); $('island-root').classList.remove('inbattle');
   try{ $('isl-battle').classList.remove('zbg'); $('isl-battle').style.backgroundImage = ''; }catch(_bgc){}   /* ★ v1.261.0 收掉戰鬥背景圖 */

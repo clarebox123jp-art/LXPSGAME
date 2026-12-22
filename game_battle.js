@@ -95324,7 +95324,7 @@ window._FM_DEFS = {
           var hd = 3 + (star(h, 'b2') ? 1 : 0) + X;
           L('🎤 [' + h.name + '] 巔峰演唱會!全隊回復 ' + amt + ' HP,加速與攻擊強化 ' + hd + ' 回合!');
           mates.forEach(function(x){ heal(x, amt, h); addHaste(x, hd, 1.25); try{ addBuff(x, 'dmgup', hd); }catch(_){} RC(x); });   // ★ v5.384.0 追加攻擊強化
-          foes.forEach(function(f){ if(chanceStatus(f, 'charm', 1 + X, 1)) BN(f, '💕 魅惑', '#ff99dd', 800); });
+          foes.forEach(function(f){ if(chanceStatus(f, 'charm', 1 + X, 1)){ BN(f, '💕 魅惑', '#ff99dd', 800); try{ if(window.LXPS_FX && LXPS_FX.noteBurstMark) LXPS_FX.noteBurstMark('巔峰演唱會', f); }catch(_eMk){} } });   // ★ fxMerge 12-22 模板 T23 只播在真的被魅惑的敵人身上
         }
         else if(name === '點心師傅'){
           var amt2 = Math.floor(SPV(h) * 1.5 * bm), reg = Math.max(1, Math.floor(SPV(h) * 0.3 * bm));
@@ -95377,6 +95377,7 @@ window._FM_DEFS = {
                 var ed2 = elemInfo(be2.k);
                 elemSwap(tg2, be2.k, 3 + X);
                 BN(tg2, '🎨 ' + ed2.icon + ed2.name + '屬性', '#ffb3e6', 900);
+                try{ if(window.LXPS_FX && LXPS_FX.noteBurstMark) LXPS_FX.noteBurstMark('閃耀改造秀', tg2); }catch(_eMk2){}   // ★ fxMerge 12-22 模板 T24 只播在受益(換屬性)的隊友身上
                 L('💄 改造完成![' + tg2.name + '] 換成「' + ed2.icon + ed2.name + '」屬性 ' + (3 + X) + ' 回合,剋制 ' + be2.c + ' 名敵人!');
               }
             }
