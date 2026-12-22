@@ -1,0 +1,400 @@
+/* ★ T1218dm 八龍王隱藏首領＋八王隱藏房（五題關卡）＋沙漠寶物庫（試玩版 muzha-test）
+   美術：Codex dragon8（bm_<id>.webp 動作表 224 格 6 欄 16 列，腳底 112,202，朝左）＋ dragonRooms（房間圖／前景／可走多邊形／台詞）。
+   特效 dragonFX 只負責畫；判定、時機、音效、震動都在這裡。
+   本檔在 game.html 主程式區塊裡執行(__mzDK8Eval)，直接沿用試玩版既有 BOSS 系統(MD、BMOT、bmDraw、BOSS 能量、BOSS 圖鑑、小天使情報、至寶 TRE)。
+   緊急關閉：網址加 ?dk8=0 或 localStorage mz_dk8_off=1 */
+(function(){
+/* ===== Codex dragon8/fx.js（原樣） ===== */
+if(!window.dragonFX){
+// normalized local space: foot (0,0), facing left. p = release progress, t = seconds
+window.dragonFX=function(g,{x=0,y=0,scale=1,face=1,p,t,action:a,color:c,tx=-220,ty=-30,low=false,layer=1,count=7}){
+g.save();g.translate(x,y);g.scale(scale*face,scale)
+const T=2*Math.PI,C=Math.cos,S=Math.sin,m=Math.min,u=S(Math.PI*p),q=low?2:1
+function fill(style){g.fillStyle=style;g.fill()}
+function orb(x,y,r,b=c,h=r,k=1){if(r<=0||h<=0)return;g.save();g.globalAlpha*=k;g.translate(x,y);g.scale(r,h);let z=g.createRadialGradient(0,0,0,0,0,1);z.addColorStop(0,'white');z.addColorStop(.19,b);z.addColorStop(1,b+'00');g.fillStyle=z;g.fillRect(-1,-1,2,2);g.restore()}
+function arc(x,y,r,h,s,d,w,b=c){g.beginPath();for(let j=0;j<=32;j++){let v=j/32,l=s+d*v;g.lineTo(x+C(l)*r,y+S(l)*h)}for(let j=32;j>=0;j--){let v=j/32,l=s+d*v,o=w*S(v*Math.PI);g.lineTo(x+C(l)*(r-o),y+S(l)*(h-o))}fill(b)}
+function ray(x,y,X,Y,w,b=c){let l=Math.atan2(Y-y,X-x);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+X)/2+w*S(l),(y+Y)/2-w*C(l),X,Y);g.quadraticCurveTo((x+X)/2-w*S(l),(y+Y)/2+w*C(l),x,y);fill(b)}
+g.globalAlpha*=m(1,p*14,(1-p)*9)
+g.globalCompositeOperation='lighter'
+if(!layer){
+if(['flight','stomp','dash','death'].includes(a)){
+for(let i=0;i<(a==='stomp'?4:1);i++){let v=(p-i*.16)*1.8;if(v<=0||v>=1)continue;g.save();g.globalAlpha*=1-v;let r=340*v;orb(0,0,r,c,r*.32,.28);for(let j=0;j<7;j++)arc(0,0,r,r*.32,j*.9+t,.99,8,c);g.restore()}}
+if(a==='shield'||a==='cast')orb(0,-24,150,c,47,.6)
+g.restore();return}
+if(a==='breath'){for(let i=0;i<80;i+=q){let v=(t*1.7+i*.618)%1,X=-60+(tx+60)*v,Y=-103+(ty+103)*v+S(i*73+t*8)*v*32
+orb(X,Y,12+28*v,i%3?c:'#f0ffff',8+v*20,.45*(1-v*.7));ray(X,Y,X+42,Y-12*C(i),4)}}
+if(a==='claw'||a==='tail'){for(let j=0;j<3;j++){let r=(a==='claw'?113:194)+j*11,l=1+p*3+j*.06;arc(-22,-63,r,r*(a==='claw'?.68:.28),l-1.7,1.85,10);arc(-22,-63,r-2,r*(a==='claw'?.68:.28)-2,l-1.6,1.7,3,'white');orb(-22+C(l)*r,-63+S(l)*r*(a==='claw'?.68:.28),17)}}
+if(a==='roar')for(let i=0;i<4;i++){let r=35+((p+i*.25)%1)*210;g.save();g.globalAlpha*=1-r/245;arc(-43,-132,r,r*.72,1.95,2.35,7);g.restore()}
+if(a==='dash'){for(let n=0;n<48;n++){let v=(n*.618+t*2)%1;orb(37+v*168,-20-100*(n%7)/7-v*26,14*(1-v),'#ff5919',8*(1-v))}}if(a==='dash')for(let i=0;i<29;i+=q){let Y=-15-i*5;ray(5,Y,80+165*((t*3+i*.73)%1),Y+S(i)*10,3+i%5)}
+if(a==='homing')for(let j=0;j<count;j++){let v=p*2-j/count;if(v<0||v>1)continue;let pt=f=>[-50+(tx+50)*f,-110+(ty+110)*f+S(f*Math.PI)*(j%2?1:-1)*(46+7*j)];for(let i=0;i<11;i+=q){let h=m(1,Math.max(0,v-i*.018));orb(...pt(h),18-i*1.55,c,16-i*1.4,1-i*.089)}}
+if(a==='cast'){g.globalAlpha*=.56;let r=78*u;orb(0,-164,r);for(let i=0;i<16;i++)ray(0,-164,C(i*T/16+t)*r*2,-164+S(i*T/16+t)*r*2,8);if(p>.55){let v=(p-.55)/.45;for(let j=-4;j<=4;j++){let X=j*78;orb(X,-110,58*v,c,310,.85);ray(X,-410,X,95,23*v,'#fffeda')}orb(0,-80,480,c,320,.35)}}
+if(a==='shield'){g.globalAlpha*=.69;orb(0,-89,132,c,119,.23);for(let i=0;i<17;i++){let l=i*T/17+t;arc(0,-89,122,111,l,.26,4);g.save();g.translate(115*C(l),-89+105*S(l));g.rotate(l+S(t*3)*.3);ray(0,-19,0,16,9);ray(0,-15,0,8,3,'white');g.restore()}}
+if(a==='flight'){
+for(let j=0;j<8;j++){let l=t*6+j*2.4,h=(j/8+t*.8)%1;arc(0,-h*133,60+h*85,18+h*17,l,2.7,5*(1-h),'#96ecff')}
+for(let j=-1;j<=1;j+=2){let X=j*120,Y=-285;for(let k=1;k<=9;k++){let A=j*(118+24*S(k*38+Math.floor(t*27))),B=Y+31;ray(X,Y,A,B,6-k*.45,'#cceaff');orb(A,B,13,c,18,.7);if(k%3===1)ray(A,B,A+j*43,B+27,3);X=A;Y=B}}}
+if(a==='grab'){for(let i=0;i<3;i++){let l=-.6+i*.52;arc(-82,-70,52+i*5,44,l,1.54,7,'#e5b0ff')}}
+
+if(a==='portal'){g.save();g.translate(tx,ty-22);g.rotate(-.34);g.globalCompositeOperation='source-over';orb(0,0,110,c,128);g.beginPath();g.ellipse(0,0,50,68,0,0,T);fill('#120829');g.globalCompositeOperation='lighter';for(let i=0;i<24;i++){let v=(i/24+t*.7)%1,r=49+96*(1-v)**2,l=i*2.4-t*4;arc(0,0,r,r*1.32,l,1.6,v*7,i%2?c:'#72adff');orb(C(l)*r,S(l)*r*1.32,7*v)}g.restore()}
+if(a==='grab'){let X=-90+(tx+90)*Math.max(0,p*4-3),Y=-84-70*S(Math.max(0,p*4-3)*Math.PI);for(let i=0;i<5;i++)arc(X,Y,33+i*2,21,i*1.26+t*5,1.2,6);orb(X,Y,42,c,38,.4)}
+if(['flight','stomp','death'].includes(a))for(let i=0;i<30;i+=q){let X=(i%2?1:-1)*(24+i*8*p),Y=-u*(32+i%7*14)+S(i*71)*42;g.save();g.translate(X,Y);g.rotate(i+t*4);let r=3+i%9;g.globalCompositeOperation='source-over';g.beginPath();g.moveTo(-r,0);g.lineTo(0,-r);g.lineTo(r,-r*.3);g.lineTo(r*.45,r);fill('#624035');g.beginPath();g.moveTo(-r,0);g.lineTo(0,-r);g.lineTo(r,-r*.3);fill(c);g.restore();orb(X,Y,17,c,14,.3)}
+if(a==='hit')orb(-35,-86,72)
+if(!['idle','move'].includes(a))for(let i=0;i<36;i+=q){let v=(i*.618+t)%1,l=i*2.4;orb(C(l)*(50+v*94),-60+S(l)*65-v*72,2+i%5,c,3+i%6,S(v*Math.PI))}
+g.restore()
+}
+}
+/* ===== 主程式 ===== */
+var SRC=function(){
+const DKV='T1218dm',IMGB='../muzha-test/img/dk8/';
+const OFF=(()=>{try{return /[?&]dk8=0/.test(location.search)||localStorage.getItem('mz_dk8_off')==='1'}catch(e){return false}})();
+const RD={"bushi_dark_dragon":{"poly":[[532,1056],[536,820],[420,796],[228,620],[228,376],[436,216],[812,216],[1012,380],[1012,600],[828,784],[712,820],[712,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"喀啦。別怕，是我的下巴鬆了。五題全對，才輪得到你把它打掉。","prompts":["先來一題暖暖骨頭。","第二題。別聽旁邊那顆骷髏亂猜。","第三題。我可沒把答案刻在肋骨上。","第四題。你盯著我看，我也不會臉紅。","最後一題。等我把下巴扶好。"],"pass":"喀！五題全對。來吧，把你的本事亮出來……別真的開燈！","fail":"答錯了！吼——回上一區，替我找找下巴！"}},"cuiyu_grass_dragon":{"poly":[[544,1056],[544,900],[392,848],[292,756],[152,636],[104,372],[264,280],[468,220],[772,220],[976,276],[1144,372],[1104,636],[956,756],[844,852],[708,900],[708,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"噓，小芽在睡覺。答對五題，我就請藤蔓給我們騰一塊比試的地方。","prompts":["第一顆種子，埋得淺些。","發芽了。第二題，慢慢讀。","長出兩片葉子啦。接著看第三題。","第四題藏在葉背，你瞧。","花苞快開了，還差這一題。"],"pass":"五朵花都開了。藤蔓，鬆開吧！讓我看看你的身手。","fail":"哎呀，答錯了。吼——風兒，送客人回上一區！"}},"shanyue_earth_dragon":{"poly":[[516,1056],[540,860],[368,772],[292,784],[200,644],[156,596],[180,460],[116,376],[236,268],[436,176],[800,176],[1000,264],[1132,384],[1068,476],[1100,612],[988,700],[952,784],[880,768],[716,864],[748,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"等我……坐穩。上回打個呵欠，山就矮了半截。五題都對，咱們再動手。","prompts":["第一題。不急。","第二題。嗯……這塊岩石還年輕。","第三題。我只瞇了一下，怎麼又下雪了？","第四題。讓我把腳放穩。","第五題。這回我醒著。"],"pass":"五題全對。站穩了……我要起身了。","fail":"答錯了。吼——回上一區，慢慢想。"}},"shenhai_water_dragon":{"poly":[[548,1056],[544,888],[412,812],[304,736],[176,684],[116,576],[92,428],[212,320],[388,220],[508,200],[740,200],[864,220],[1040,320],[1152,428],[1132,576],[1072,684],[944,736],[836,812],[704,888],[700,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"我聽見你的心跳了。深呼吸。五題全對，冰封才會解除。","prompts":["第一題，聽潮。","第二題。別跟著氣泡跑。","第三題。水面靜下來了。","第四題。你的心跳快了。","最後一題。冰層只剩一線。"],"pass":"五題全對。冰裂了。游快些。","fail":"答錯。吼——退潮，送回上一區！"}},"shensheng_light_dragon":{"poly":[[512,1056],[524,868],[484,820],[340,760],[220,624],[188,476],[232,344],[376,240],[544,184],[708,184],[888,256],[1008,344],[1060,480],[1000,632],[908,756],[764,816],[724,864],[744,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"應試者，請上前。此庭有五問，須全數答對，方可向我挑戰。","prompts":["第一問，請審題。","第二問，請自行判斷。","第三問，不必畏懼我的目光。","第四問，請看清每個選項。","第五問。你的答案將解除最後一道封印。"],"pass":"五問皆正確。以天界之名，准予挑戰！","fail":"此答有誤。吼——退回上一區！"}},"taifeng_wind_dragon":{"poly":[[536,1056],[540,848],[396,772],[260,724],[156,604],[120,436],[168,336],[344,240],[532,212],[716,212],[912,244],[1096,344],[1124,468],[1068,612],[952,740],[708,848],[716,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"追上來啦？來場五題全對的資格賽！放心，這回我不跟你搶答。","prompts":["第一題，起跑！","第二題，過彎囉！","第三題！我差點把答案喊出來！","第四題！雷聲是我在鼓掌！","最後衝刺！別漏看一個字！"],"pass":"五連中！換我追你了，看招！","fail":"答錯啦！吼——逆風一吹，回上一區！"}},"vesuvius_fire_dragon":{"poly":[[508,1056],[544,920],[464,868],[384,788],[296,804],[212,740],[132,632],[140,344],[260,248],[448,176],[636,200],[860,176],[1040,296],[1104,388],[1108,624],[1028,756],[928,804],[860,784],[716,912],[756,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"誰敲我的火山口？膽子不小！連答對五題，我炎之翼就陪你打一場！","prompts":["第一題！熱身！","第二題！別被火星燙著！","第三題！好，總算有點熱了！","第四題！我可沒在替你加油！","最後一題！拿出你的膽量！"],"pass":"五題全對！痛快！這回我可不收著火了！","fail":"答錯了！吼——回上一區冷靜一下！"}},"xingchen_omni_dragon":{"poly":[[572,1056],[564,904],[444,824],[332,788],[248,668],[172,696],[140,512],[96,396],[268,260],[524,200],[716,200],[988,260],[1148,392],[1108,588],[1076,696],[1004,672],[924,780],[828,824],[684,904],[684,1056]],"entry":[624,776],"exit":[624,1032],"boss":[624,476],"reinforcements":[[400,524],[848,524]],"dlg":{"intro":"在另一條時間線，你已經向我挑戰了。這一條呢？先讓五個答案都正確吧。","prompts":["第一題，點亮第一顆星。","第二題。別偷問明天的你。","第三題。看，星星連成線了。","第四題。另一個你也在思考。","第五題。再往後，連我也沒看過。"],"pass":"五星連成了你的星座。來吧，讓我看看未知的結局！","fail":"星軌偏了！吼——回到上一區的此刻！"}},"vault":{"poly":[[552,1056],[548,860],[472,804],[316,736],[176,648],[136,520],[188,348],[384,220],[620,184],[872,220],[1060,348],[1112,520],[1072,648],[928,736],[780,812],[696,860],[700,1056]],"entry":[624,776],"exit":[624,1032],"mimics":[[400,448],[836,440],[632,604]],"chests":[[624,368],[344,644],[892,644]]}};
+const KINGS={
+ cuiyu_grass_dragon:{n:'翠綠森龍王',c:'#8aff62',el:'grass',sig:'shield',title:'古森結界',world:'木柵',region:'bamboo',tre:'dragon_whisker_grass',deb:'poison'},
+ shensheng_light_dragon:{n:'神聖光龍王',c:'#ffec87',el:'light',sig:'cast',title:'日輪神罰',world:'沙漠',region:'desert',tre:'dragon_feather_light',deb:'blind'},
+ taifeng_wind_dragon:{n:'風暴雷龍王',c:'#888eff',el:'thunder',sig:'flight',title:'風眼天墜',world:'叢林',region:'jungle',tre:'dragon_wing_thunder',deb:'para'},
+ bushi_dark_dragon:{n:'邪骨暗龍王',c:'#cc79ff',el:'dark',sig:'grab',title:'冥骨擒摔',world:'洞穴',region:'cave',tre:'dragon_bone_dark',deb:'blind'},
+ vesuvius_fire_dragon:{n:'火山炎龍王',c:'#ff6826',el:'fire',sig:'dash',title:'熔脈突襲',world:'火山',region:'volcano',tre:'dragon_fang_fire',deb:'burn'},
+ shenhai_water_dragon:{n:'深淵海龍王',c:'#45edff',el:'water',sig:'homing',title:'深海逐流',world:'海底',region:'ocean',tre:'dragon_claw_sea',deb:'wet'},
+ shanyue_earth_dragon:{n:'山岳地龍王',c:'#ffc16c',el:'earth',sig:'stomp',title:'裂嶺震波',world:'冰山',region:'glacier',tre:'dragon_scale_earth',deb:'slow'},
+ xingchen_omni_dragon:{n:'星辰幻龍王',c:'#fa8dde',el:null,sig:'portal',title:'星界隧道',world:'古堡',region:'castle',tre:'dragon_horn_omni',deb:'confuse'}};
+const KIDS=Object.keys(KINGS);
+const TREE2K={bamboo:'cuiyu_grass_dragon',banyan:'cuiyu_grass_dragon',desert:'shensheng_light_dragon',jungle:'taifeng_wind_dragon',cave:'bushi_dark_dragon',volcano:'vesuvius_fire_dragon',ocean:'shenhai_water_dragon',glacier:'shanyue_earth_dragon',castle:'xingchen_omni_dragon'};
+const REINF={
+ bamboo:['保護森龍大人！別踩到我的芽！','誰敢修剪陛下？先過我這片葉！'],desert:['光龍大人，我帶了遮陽傘！','護駕！墨鏡先借我一下！'],
+ jungle:['風龍大人等我！我被吹回去了！','全隊抓緊！這次一定站得穩！'],cave:['骨龍大人，您的骨頭一根都不能少！','護駕！誰拿走我的膝蓋了？'],
+ volcano:['保護炎龍大人！鞋底又融了！','陛下息怒！我只帶了一桶水！'],ocean:['海龍大人，我來救您了！咕嚕！','列隊護駕！別又游成一圈！'],
+ glacier:['地龍大人，我滑過來救您啦！','保護陛下！先教我怎麼煞車！'],castle:['幻龍大人，我從明天趕來了！','護駕！這次沒走錯傳送門吧？']};
+const ROWS={idle:0,move:1,roar:2,breath:3,claw:4,tail:5,flight:6,dash:7,cast:8,homing:9,shield:10,stomp:11,grab:12,portal:13,hit:14,death:15};
+const FXA={roar:'roar',breath:'breath',claw:'claw',tail:'tail',homing:'homing',grab:'grab',flight:'flight',ripple:'stomp',stomp:'stomp',dash:'dash',cast:'cast',shield:'shield',portal:'portal'};
+const BODY=187,DH=170,PWR=1.6*1.1;   /* 10 星 BOSS 強度(台灣王星級公式 1+(10-5)×0.12＝1.6)再 +10%，只乘這一次 */
+/* 七個部位：idle 姿勢的位置(動作表像素，腳底為 0,0，朝左)；左右以龍自己的身體為準 */
+const PARTS=[{k:'head',n:'頭',x:-55,y:-133,seal:'homing',sn:'連續追蹤彈'},{k:'larm',n:'左腕',x:-6,y:-67,seal:'claw',sn:'爪擊'},{k:'rarm',n:'右腕',x:-80,y:-68,seal:'grab',sn:'抓人'},
+ {k:'tail',n:'尾巴',x:78,y:-43,seal:'tail',sn:'甩尾'},{k:'wing',n:'翅膀',x:51,y:-136,seal:'flight',sn:'飛天'},{k:'lleg',n:'左腳',x:27,y:-18,seal:'ripple',sn:'地震漣漪'},{k:'rleg',n:'右腳',x:-39,y:-15,seal:'dash',sn:'衝刺'}];
+const POSE={claw:{larm:[-28,4],rarm:[-26,4],head:[-8,6]},grab:{rarm:[-34,-6],larm:[-14,0]},tail:{tail:[34,6]},dash:{head:[-22,22],larm:[-16,12],rarm:[-16,12],wing:[-6,14]},breath:{head:[-14,8]},roar:{head:[-6,-6]},cast:{larm:[6,-30],rarm:[-6,-30]},stomp:{lleg:[0,-6],rleg:[0,-6]},flight:{wing:[0,-24],head:[0,-14]}};
+const CDS={roar:17,breath:7,claw:2.6,tail:5,homing:11,grab:18,flight:34,ripple:10,dash:10};
+const IM={};function dimg(n){let im=IM[n];if(!im){im=IM[n]=new Image();im.decoding='async';im.src=IMGB+n+'.webp?v='+DKV}return im.complete&&im.naturalWidth?im:null}
+
+/* ---- 資料：MD／動作表／圖鑑情報 ---- */
+for(const id of KIDS){const K=KINGS[id],D=RD[id].dlg;
+ MD[id]={n:K.n,cls:'m',race:'龍族',hp:560,atk:13,sp:21,spd:15,mv:78,h:DH,boss:1,dk8:1,el:K.el||undefined,art:IMGB+'icon_'+id+'.webp?v='+DKV,
+  hint:K.world+'的隱藏首領。',sk:[{n:'爪擊',c:2.6,u:'dkClaw'},{n:K.title,c:5,u:'dkSig'}]};
+ BMOT[id]={cell:224,cols:6,ox:112,oy:202,body:BODY};MSP_NAT[id]=-1;BOSS_IN[id]=[D.pass];
+ const sigTx={shield:'「古森結界」：張開強力護盾並慢慢回血，打破護盾牠會倒地。',cast:'「日輪神罰」：固定 5 秒詠唱，之後全場一定命中重傷，先把血補好、開護盾。',flight:'「風眼天墜」：飛上天後連續三次從天而降，紅圈出現就離開。',grab:'「冥骨擒摔」：抓住一人 10 秒後狠狠摔出去，隊友集中打牠 20 下就能救人。',dash:'「熔脈突襲」：連續三次直線衝撞到場邊，還會燒傷。',homing:'「深海逐流」：10 顆追蹤水彈，翻滾閃開。',stomp:'「裂嶺震波」：一圈接一圈的大震波，跳起來躲。',portal:'「星界隧道」：打開會吸人的異空間，被吸進去 20 秒不能行動。'}[K.sig];
+ BOSS_GUIDE[id]={mech:['⚡ 能量 10 格集滿或血剩一半，放出招牌技'+sigTx,'🦴 頭、左右腕、尾巴、翅膀、左右腳 7 個部位都能破壞：破壞後那個部位的招式被封印，龍王之寶掉落率也會提高。','📣 血剩 75% 會叫來護駕的小怪和菁英。','🛫 飛天會消失 10 秒，2 秒紅圈後重重落下；衝刺會直線撞到場邊；抓人 10 秒後摔出去。'],
+  tip:['站在龍的不同方向打，可以打到不同部位(站上方打頭和翅膀、站下方打腳)。','地震漣漪的波紋貼著地面，跳起來就能躲。','隊友被抓住時，大家一起打龍(20 下)就能救人。']};
+}
+window.__dk8In=()=>{try{return !!(S0&&S0.dk&&inVault(S0.y))}catch(e){return false}};
+
+/* ---- 房間幾何(地圖最下面那一列空白區，龍王房第 0 欄、寶物庫第 1 欄) ---- */
+function rmCol(kind){return kind==='vault'?Math.min(1,RW-1):0}
+function rms(){return S0&&S0.dk&&S0.dk.rm||[]}
+function rmAt(x,y){if(y<MH*T||y>=WH*T)return null;const c=Math.floor(x/T/CW);for(const R of rms())if(R.col===c)return R;return null}
+function rmBy(kind){return rms().find(R=>R.kind===kind)||null}
+function W2(R,p){return {x:R.col*CW*T+p[0]/2,y:MH*T+p[1]/2}}
+function polyIn(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function rmWalk(R,x,y){const lx=(x-R.col*CW*T)*2,ly=(y-MH*T)*2;return polyIn(RD[R.id].poly,lx,ly)}
+function rmBlk(x,y,offs){const R=rmAt(x,y-4);if(!R)return null;return offs.some(([a,b])=>!rmWalk(R,x+a,y+b))}
+function carve(R){const P=RD[R.id].poly;for(let ty=0;ty<CH;ty++)for(let tx=0;tx<CW;tx++){const gx=R.col*CW+tx,gy=RH*CH+ty,i=gy*WW+gx;if(i<0||i>=L.t.length)continue;L.t[i]=polyIn(P,(tx+.5)*T*2,(ty+.5)*T*2)?G:W;L.e[i]=0}}
+function rmRect(R){const P=RD[R.id].poly;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of P){if(y>900)continue;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const o=W2(R,[x0+70,y0+60]),q=W2(R,[x1-70,y1-50]);return {x0:o.x,y0:o.y,x1:q.x,y1:q.y}}
+function dirName(x,y){const a=Math.atan2(-(y-S0.y),x-S0.x),N=['東','東北','北','西北','西','西南','南','東南'];return N[((Math.round(a/(Math.PI/4))%8)+8)%8]+'方'}
+
+/* ---- 小工具 ---- */
+function eachHero(fn){S0.team.forEach((t,i)=>{if(!t.alive||t.port||(!t.ps&&i!==S0.ai))return;withActor(i,()=>fn(t,i))})}
+function heroPos(i){const t=S0.team[i];if(!t||!t.alive||t.port)return null;if(i===S0.ai)return {x:S0.x,y:S0.y};return t.ps?{x:t.ps.x,y:t.ps.y}:null}
+function aliveIdx(){const a=[];S0.team.forEach((t,i)=>{if(heroPos(i)&&!t.dkGrab)a.push(i)});return a}
+function nearIdx(x,y){let b=-1,bd=1e9;aliveIdx().forEach(i=>{const p=heroPos(i),d=dist(x,y,p.x,p.y);if(d<bd){bd=d;b=i}});return b}
+function randIdx(){const a=aliveIdx();return a.length?a[Math.floor(Math.random()*a.length)]:-1}
+function pushHero(dx,dy){const n=Math.ceil(Math.hypot(dx,dy)/8)||1;for(let k=0;k<n;k++){const sx=dx/n,sy=dy/n;if(!blockedP(S0.x+sx,S0.y,0))S0.x+=sx;if(!blockedP(S0.x,S0.y+sy,0))S0.y+=sy}}
+function setPos(x,y){S0.x=x;S0.y=y;S0.gh=hAt(x,y-4);S0.air=0;S0.z=0;S0.roll=0;S0.lastSafe={x,y,gh:S0.gh}}
+function teleTeam(p){landHero(p);S0.trail=[];S0.team.forEach((t,i)=>{if(i===S0.ai||!t.ps)return;const a=i*1.9;Object.assign(t.ps,{x:p.x+Math.cos(a)*26,y:p.y+Math.sin(a)*12,gh:S0.gh,air:0,z:0,roll:0,chant:null,chg:null,guard:0,lastSafe:{x:p.x,y:p.y,gh:S0.gh}})});try{cam.x=S0.x-VW/SC/2;cam.y=S0.y-VH/SC/2}catch(e){}S0.iv=Math.max(S0.iv||0,1)}
+function lostHide(e){/* 消失時不能被選中 */e.hidden=1;e.dkHide=1;e.st.invinc={t:99}}
+function lostShow(e){e.hidden=0;e.dkHide=0;delete e.st.invinc}
+function sayD(e,s,d){try{bSay(e,s,d||2.2)}catch(_){}}
+function roarSnd(v){advSfx('sfx-wb-boss-skill',v||.8)}
+
+/* ---- 訊息排隊(兩件事同時發生不重疊、不擋操作) ---- */
+const MQ=[];let mqT=0;
+function msgQ(a,b,f){MQ.push({a,b,f})}
+function msgTick(){if(!MQ.length||performance.now()<mqT)return;{const md=$('modal');if(md&&md.style.display==='flex')return}const m=MQ.shift();mqT=performance.now()+3800;try{m.f&&m.f()}catch(e){}
+ let el=document.getElementById('dk8Msg');if(!el){el=document.createElement('div');el.id='dk8Msg';el.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:40;pointer-events:none;background:rgba(20,10,30,.86);color:#fff;border:2px solid #ffcf6b;border-radius:14px;padding:12px 22px;font:700 20px/1.5 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:opacity .4s;max-width:80vw';document.body.appendChild(el)}
+ el.innerHTML='<div style="font-size:15px;color:#ffcf6b">'+esc(m.a)+'</div>'+esc(m.b);el.style.opacity=1;clearTimeout(msgTick.t);msgTick.t=setTimeout(()=>{el.style.opacity=0},3400)}
+
+/* ---- 開局：掛上隱藏房 ---- */
+function onNewRun(){if(OFF||!S0||S0.tut||TUTL||S0.mp||drillKey)return;const pend=window.__dk8Pend;window.__dk8Pend=null;
+ const k=pend&&KINGS[pend.k]?pend.k:TREE2K[S0.tree||TREE]||'cuiyu_grass_dragon';
+ S0.dk={k,st:0,rm:[{kind:'dragon',id:k,col:rmCol('dragon')}],test:pend?1:0,go:pend?1:0,ret:null,br:0,tries:0};
+ if((S0.tree||TREE)==='desert'&&!pend&&RW>1){S0.dk.rm.push({kind:'vault',id:'vault',col:rmCol('vault')});S0.dkv={st:0};desertMimic()}
+ for(const R of S0.dk.rm)carve(R);
+ if(pend){try{toast('🧪 測試龍王戰：'+KINGS[k].n+'（Lv＝隊伍平均＋10；測試不發任何正式獎勵）',3600)}catch(e){}}}
+function desertMimic(){const cs=L.objs.filter(o=>o.k==='chest'&&!o.top&&!o.bossC);if(cs.some(o=>o.mimic))return;
+ const c=cs.find(o=>o.rar<2)||cs[0];if(c){c.mimic=1;return}
+ const ms=L.rooms.filter(m=>m.kind!=='start'&&m.kind!=='boss'&&m.kind!=='void');for(const m of ms){const p=vaultSpots(m)[0];if(p){L.objs.push({k:'chest',rar:0,x:p.x,y:p.y,lock:0,mimic:1});return}}}
+
+/* ---- 觸發條件 ---- */
+function liveMobs(){return S0.ens.some(e=>e.hp>0&&!e.hidden&&!e.boss&&!e.dkAdd&&!e.dkV&&!e.vault&&e.ty!=='mimic'&&e.ty!=='sapling'&&!e.flowerAdd&&!inVault(e.y))}
+function chestsLeft(){return L.objs.some(o=>o.k==='chest'&&!o.gone&&!o.open&&!o.dkV&&!o.vault&&!inVault(o.y))}
+function wqDone(){const w=S0.wq;return !w||!w.list||w.list.every(q=>q.st===2)}
+function gateSpot(){const used=L.objs.filter(o=>o.k==='dk8g'||o.k==='dk8v').map(o=>roomOf(o.x,o.y-4));const rs=L.rooms.filter(m=>m.kind!=='void'&&m.kind!=='boss'&&m.kind!=='start'&&!used.includes(m)).sort((a,b)=>dist(S0.x,S0.y,(b.rx+.5)*CW*T,(b.ry+.5)*CH*T)-dist(S0.x,S0.y,(a.rx+.5)*CW*T,(a.ry+.5)*CH*T));
+ for(const m of rs){const ps=vaultSpots(m);if(ps.length)return ps[Math.min(ps.length-1,1)]}return {x:S0.x+60,y:S0.y}}
+let chkT=0;
+function trigTick(){if(time<chkT)return;chkT=time+1;const D=S0.dk;if(!D||D.test||S0.bt||inVault(S0.y))return;
+ const clear=!liveMobs()&&!chestsLeft();
+ if(D.st===0&&clear&&wqDone()){D.st=1;const p=gateSpot();const o={k:'dk8g',x:p.x,y:p.y};L.objs.push(o);D.gx=p.x;D.gy=p.y;try{bmOf(D.k);dimg('sc_'+D.k);dimg('icon_'+D.k)}catch(e){}
+  const dn=dirName(p.x,p.y);msgQ('⚠ 大地震動','從〔'+dn+'〕傳來驚人的魔物咆嘯聲……',()=>{shake=Math.max(shake,16);hitStop=Math.max(hitStop,.2);advSfx('sfx-earthquake',.9);roarSnd(.9)})}
+ const V=S0.dkv;if(V&&V.st===0&&!chestsLeft()&&(S0.F&&S0.F.mimic>=1)){V.st=1;const p=gateSpot();L.objs.push({k:'dk8v',x:p.x,y:p.y});V.gx=p.x;V.gy=p.y;dimg('vault_gate');dimg('sc_vault');
+  const dn=dirName(p.x,p.y);msgQ('⚙ 機關轉動','〔'+dn+'〕似乎有了變化……',()=>{shake=Math.max(shake,12);advSfx('sfx-earthquake',.8);advSfx('sfx-wb-burst-grass',.8,300)})}}
+
+/* ---- 進房／離房 ---- */
+function enterDragon(o){const D=S0.dk;if(S0.bt)return toast('戰鬥中不能進去');if(D.st!==1)return;
+ D.ret={x:S0.x,y:S0.y};const R=rmBy('dragon');teleTeam(W2(R,RD[D.k].entry));D.in=1;
+ if(!L.objs.some(q=>q.k==='dk8x'&&q.rm==='dragon')){const p=W2(R,RD[D.k].exit);L.objs.push({k:'dk8x',rm:'dragon',x:p.x,y:p.y-10})}
+ setTimeout(()=>{if(S0&&S0.dk===D)quiz5()},350)}
+function backTo(ret){if(!ret)return;let p=null;try{p=safeLand(ret.x,ret.y,{x:ret.x,y:ret.y+50})}catch(e){}teleTeam(p||ret)}
+function leaveRoom(kind){if(S0.bt)return toast('戰鬥中不能離開');releaseAll();if(kind==='vault'){backTo(S0.dkv.ret);S0.dkv.in=0;return}const D=S0.dk;D.in=0;if(D.test){testExit();return}backTo(D.ret)}
+function testExit(){try{releaseAll()}catch(e){}try{$('boss').style.display='none'}catch(e){}try{closeModal()}catch(e){}
+ showModal('<h2>🧪 測試龍王戰結束</h2><p class="cheer">這是測試入口，不會發放任何正式獎勵。</p><div class="row"><button class="mb pri" id="dk8Back">回到種子選單</button></div>',false);
+ $('dk8Back').onclick=()=>{closeModal();try{mzxClean()}catch(e){}try{mzClearSave()}catch(e){}S0=null;try{whSettle()}catch(e){}TEA_NEXT=0;grovePage=3;title()}}
+function enterVault(){const V=S0.dkv;if(!V||V.st<1)return;if(S0.bt)return toast('戰鬥中不能進去');if(V.st>=3&&!L.objs.some(o=>o.dkV&&o.k==='chest'&&!o.gone&&(rmAt(o.x,o.y)||{}).kind==='vault'))return toast('寶物庫已經空了');
+ V.ret={x:S0.x,y:S0.y};const R=rmBy('vault'),rd=RD.vault;teleTeam(W2(R,rd.entry));V.in=1;
+ if(!L.objs.some(q=>q.k==='dk8x'&&q.rm==='vault')){const p=W2(R,rd.exit);L.objs.push({k:'dk8x',rm:'vault',x:p.x,y:p.y-10})}
+ if(V.st===1){V.st=2;V.end=time+60;const rc=rmRect(R);
+  rd.chests.forEach(c=>{const p=W2(R,c);L.objs.push({k:'chest',rar:3,x:p.x,y:p.y,lock:0,dkV:1})});
+  rd.mimics.forEach(c=>{const p=W2(R,c),e=mkMimic(p.x,p.y,'');e.dkV=1;e.dkR=rc;e.room=-9});
+  sfx('portal');banner('沙漠寶物庫','3 隻寶箱怪會一直逃！60 秒後還沒打倒的會逃走，彩虹寶箱會留著。')}
+ else if(V.end>time)toast('寶箱怪還剩 '+Math.ceil(V.end-time)+' 秒就要逃走了！',2000)}
+function vaultTick(){const V=S0.dkv;if(!V||V.st!==2)return;
+ if(time>=V.end){V.st=3;let n=0;S0.ens.forEach(e=>{if(e.dkV&&e.hp>0){e.hp=0;e.hidden=1;n++;fx({k:'poof',x:e.x,y:e.y-20,c:'#ffd54a'})}});if(n)toast('時間到！'+n+' 隻寶箱怪逃走了…彩虹寶箱還在',2600)}
+ let el=document.getElementById('dk8Tm');const show=V.st===2&&rmAt(S0.x,S0.y)&&rmAt(S0.x,S0.y).kind==='vault';
+ if(show){if(!el){el=document.createElement('div');el.id='dk8Tm';el.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(0,0,0,.6);color:#ffe27a;border-radius:10px;padding:4px 14px;font:800 18px system-ui,sans-serif';document.body.appendChild(el)}el.style.display='block';el.textContent='⏳ 寶箱怪逃走倒數 '+Math.max(0,Math.ceil(V.end-time))+' 秒'}else if(el)el.style.display='none'}
+
+/* ---- 五題關卡 ---- */
+function quiz5(){{const m=document.getElementById('dk8Msg');if(m)m.style.opacity=0}const D=S0.dk,dl=RD[D.k].dlg,K=KINGS[D.k];let k=0;const used=new Set();
+ const pick=()=>{for(let n=0;n<25;n++){const q=nextQ();if(q&&!used.has(q[0])){used.add(q[0]);return q}}return nextQ()};
+ const ask=()=>{const q=pick();if(!q){closeModal();toast('題庫還沒載入，先回上一區');failQuiz(1);return}const opts=q[1].map((s,i)=>({s,i})).sort(()=>Math.random()-.5);
+  advSfx('sfx-gentle',.45);
+  showModal('<h2>🐉 '+esc(K.n)+'的五題試煉</h2><div style="display:flex;gap:10px;align-items:center;margin:2px 0 6px"><img src="'+IMGB+'icon_'+D.k+'.webp?v='+DKV+'" alt="" style="width:64px;height:64px;image-rendering:pixelated;transform:scaleX(-1)"><p style="margin:0;font-weight:700">'+(k===0?esc(dl.intro)+'<br>':'')+'「'+esc(dl.prompts[k])+'」</p></div><p>第 '+(k+1)+'／5 題（要全部答對，答錯就會被趕出去）　<span style="color:#668;font-size:13px">科目：'+curSub()+'</span></p><div class="q">'+examPic(q[4])+esc(q[0])+'</div><div class="ch">'+opts.map(o=>'<button data-i="'+o.i+'">'+esc(o.s)+'</button>').join('')+'</div><p id="qres"></p>',false);
+  $('mbox').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q[2];S0.qAll=(S0.qAll||0)+1;try{mzRec(q,ok)}catch(e){}
+   $('mbox').querySelectorAll('.ch button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])qMark(x,1,ok?'✔ 答對':'✔ 正確答案')});try{qStamp(ok)}catch(e){}
+   if(ok){S0.qOk=(S0.qOk||0)+1;advSfx('sfx-quiz-correct',.7);k++;if(k>=5){$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 五題全對！</span><p style="font-weight:700">「'+esc(dl.pass)+'」</p>';setTimeout(()=>{closeModal();passQuiz()},1500)}else{$('qres').innerHTML='<span class="ok" style="font-size:18px">⭕ 答對了！下一題…</span>';setTimeout(ask,900)}}
+   else{advSfx('sfx-quiz-wrong',.7);qMark(b,0);$('qres').innerHTML=qAns(q[1][q[2]])+'<span class="ng">答錯了！</span><p style="font-weight:700;color:#b3261e">「'+esc(dl.fail)+'」</p>';setTimeout(()=>{closeModal();failQuiz()},1500)}})};
+ ask()}
+function failQuiz(noSeal){const D=S0.dk;shake=Math.max(shake,18);hitStop=.25;roarSnd(1);advSfx('sfx-earthquake',.6);
+ if(D.test){D.in=0;testExit();return}
+ if(!noSeal){D.st=3;L.objs.forEach(o=>{if(o.k==='dk8g')o.gone=1});}D.in=0;backTo(D.ret);toast(noSeal?'先回上一區':'吼——！被龍王趕回上一區，巢穴的入口封起來了。這次沒有獎勵。',3200)}
+function passQuiz(){const D=S0.dk;const e=spawnDragon();startBattle(e,1);S0.bossX=e;try{$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);$('boss').style.display='block'}catch(_){}
+ try{bossIntro(e)}catch(_){toast(e.d.n+'出現了！',2600)}
+ setTimeout(()=>{try{if(S0&&e.hp>0&&bossDexAdd(e.ty)){advSfx('sfx-goddess',.6);bossGuideShow(e,1)}}catch(err){}},4300)}
+
+/* ---- 生成龍王 ---- */
+function spawnDragon(){const D=S0.dk,R=rmBy('dragon'),p=W2(R,RD[D.k].boss);D.tries=(D.tries|0)+1;D.br=0;
+ const e=spawnEnemy(D.k,p.x,p.y,0,-9),lv=Math.max(1,mzEnemyLv()+10);
+ if(e.b0){e.mh=e.b0.mh;e.atk=e.b0.atk;e.sp=e.b0.sp}e.lv=lv;try{mobPts(e,lv)}catch(err){}try{bossFloor(e,lv)}catch(err){}
+ e.mh=e.hp=Math.round(e.mh*PWR);e.atk*=PWR;e.sp*=PWR;e.b0=null;
+ e.secretX=1;e.dk8=1;e.awake=1;e.face=-1;e.en=0;e.ult=[0,0];e.dkC={roar:time+4,grab:time+9,flight:time+22,homing:time+6,dash:time+5,ripple:time+7};e.dkCd=1.2;
+ e.dkP=PARTS.map(q=>({k:q.k,n:q.n,seal:q.seal,sn:q.sn,mh:e.mh*.12,hp:e.mh*.12,br:0}));   /* 每個部位耐久＝龍王血量 12%(七個加起來 84%，一場通常能破壞 3～5 個) */
+ return e}
+
+/* ---- 部位 ---- */
+function fxFace(e){return e.face>0?-1:1}
+function sc(e){return (e.d.h*(e.scl||1))/BODY}
+function partPos(e,P){const s=sc(e),f=fxFace(e),A=e.dkA,base=PARTS.find(q=>q.k===P.k);let x=base.x,y=base.y;const o=A&&POSE[A.anim]&&POSE[A.anim][P.k];if(o){x+=o[0];y+=o[1]}return {x:e.x+x*s*f,y:e.y+y*s}}
+function partHit(e,a){if(!e.dkP)return;const A=e.dkA;
+ if(A&&A.grab&&A.ph==='hold'){A.hits=(A.hits|0)+1;const P=e.dkP.find(q=>q.k==='rarm');if(P&&!P.br)hurtPart(e,P,a);addTxt(e.x,e.y-e.d.h-40,'救人 '+A.hits+'/20','#ffe27a');if(A.hits>=20)grabRelease(e,1);return}
+ const live=e.dkP.filter(q=>!q.br);if(!live.length)return;const cx=e.x,cy=e.y-e.d.h*.45,aa=Math.atan2(S0.y-cy,S0.x-cx);let b=null,bd=1e9;
+ for(const P of live){const pp=partPos(e,P),pa=Math.atan2(pp.y-cy,pp.x-cx),d=Math.abs(((aa-pa)+Math.PI*3)%(Math.PI*2)-Math.PI);if(d<bd){bd=d;b=P}}if(b)hurtPart(e,b,a)}
+function hurtPart(e,P,a){P.hp-=a;P.hitT=time;if(P.hp>0)return;P.hp=0;P.br=1;S0.dk.br=(S0.dk.br|0)+1;const pp=partPos(e,P);
+ fx({k:'ring',x:pp.x,y:pp.y,r:60,c:KINGS[e.ty].c});addTxt(pp.x,pp.y-20,P.n+'破壞！','#ffb020',1);shake=Math.max(shake,10);advSfx('sfx-explode',.7);
+ toast('💥 '+e.d.n+'的「'+P.n+'」被破壞了！「'+P.sn+'」被封印，龍王之寶掉落率提高！',2800);
+ if(!e.dkA||!e.dkA.sig){endAct(e);e.down=Math.max(e.down||0,1.4)}}
+
+/* ---- 招式 ---- */
+function act(e,n,dur,o){e.dkA=Object.assign({n,anim:n,t:0,dur},o||{});e.dkMv=0}
+function endAct(e){const A=e.dkA;if(!A)return;if(A.grab&&A.ph==='hold')grabRelease(e,0,1);if(A.hidden)lostShow(e);e.dkA=null}
+function teleF(e,x,y,o){return tele(Object.assign({x,y,src:e,col:'r'},o))}
+function hitTele(o,fn){eachHero((t,i)=>{if(t.dkLost||t.dkGrab)return;if(pHit(o))fn(t,i)})}
+function deb(e,h){const k=KINGS[e.ty].deb;if(k==='burn')addSt(h,'burn',.6,1,{per:h.mh*.01});else if(k==='poison')addSt(h,'poison',.6,1,{per:h.mh*.008});else if(k==='para'||k==='confuse')addSt(h,k,.1,1);else addSt(h,k,.5,1)}
+function unbal(){addSt(hero(),'stun',.1,1);addTxt(S0.x,S0.y-84,'失衡！','#ffb347')}
+function aimTo(e,i){const p=heroPos(i)||{x:S0.x,y:S0.y};if(Math.abs(p.x-e.x)>8)e.face=p.x>=e.x?1:-1;return p}
+
+function doRoar(e){act(e,'roar',1.4,{up(e,A){if(!A.h&&A.t>=.45){A.h=1;shake=Math.max(shake,12);roarSnd(.9);sayD(e,'吼——！',1.4);eachHero(()=>{if(hero().dkLost||hero().dkGrab)return;if(Math.random()<.5){addSt(hero(),'stun',.2,1);addTxt(S0.x,S0.y-84,'嚇得腿軟！','#ffd54a')}})}}})}
+function doBreath(e,i){const p=aimTo(e,i),a=Math.atan2(p.y-e.y,p.x-e.x),o=teleF(e,e.x,e.y,{sh:'f',r:290,a,sp:.6,dur:.8});
+ act(e,'breath',1.9,{aim:p,fxP:[.8,1.9],up(e,A){if(!A.h&&A.t>=.8){A.h=1;advSfx('sfx-explode',.5);hitTele(o,()=>{hurtHero(hero(),e.sp*1.0,{src:e});deb(e,hero())})}}})}
+function doClaw(e,i){const p=aimTo(e,i),a=Math.atan2(p.y-e.y,p.x-e.x),o=teleF(e,e.x,e.y,{sh:'f',r:135,a,sp:1,dur:.5});
+ act(e,'claw',1.05,{fxP:[.5,1.05],up(e,A){if(!A.h&&A.t>=.5){A.h=1;shake=Math.max(shake,6);hitTele(o,()=>hurtHero(hero(),e.atk*2.0,{src:e}))}}})}
+function doTail(e){const o=teleF(e,e.x,e.y,{sh:'c',r:175,dur:.65});
+ act(e,'tail',1.25,{fxP:[.6,1.25],up(e,A){if(!A.h&&A.t>=.65){A.h=1;shake=Math.max(shake,8);hitTele(o,()=>{hurtHero(hero(),e.atk*1.7,{src:e});const a=Math.atan2(S0.y-e.y,S0.x-e.x);pushHero(Math.cos(a)*90,Math.sin(a)*90);addTxt(S0.x,S0.y-84,'被甩飛！','#ffb347')})}}})}
+function doHoming(e,sig){const n=sig?10:5+Math.floor(Math.random()*6);
+ act(e,'homing',sig?3.4:2.6,{sig,cnt:n,fxP:[.4,sig?3.4:2.6],up(e,A){const k=Math.floor((A.t-.6)/.16);while((A.k|0)<n&&(A.k|0)<=k&&A.t>=.6){A.k=(A.k|0)+1;const s=sc(e),f=fxFace(e),tg=randIdx();if(tg<0)break;(S0.dkOrbs||(S0.dkOrbs=[])).push({x:e.x-50*s*f,y:e.y-110*s,tg,vx:(Math.random()-.5)*160,vy:-120-Math.random()*80,life:5,dmg:e.sp*(sig?.4:.36),c:KINGS[e.ty].c,sig});advSfx('sfx-gunshot',.25)}}})}
+function orbTick(dt){const O=S0.dkOrbs;if(!O||!O.length)return;for(let j=O.length-1;j>=0;j--){const b=O[j];b.life-=dt;let p=heroPos(b.tg);if(!p||S0.team[b.tg].dkLost){b.tg=nearIdx(b.x,b.y);p=heroPos(b.tg)}
+  if(p){const a=Math.atan2(p.y-30-b.y,p.x-b.x),sp=250;b.vx+=(Math.cos(a)*sp-b.vx)*Math.min(1,dt*2.4);b.vy+=(Math.sin(a)*sp-b.vy)*Math.min(1,dt*2.4)}
+  b.x+=b.vx*dt;b.y+=b.vy*dt;let hit=false;
+  if(p&&dist(b.x,b.y,p.x,p.y-30)<24){hit=true;withActor(b.tg,()=>{if(S0.roll>0||S0.iv>0){addTxt(S0.x,S0.y-84,'閃過！','#9ef');return}hurtHero(hero(),b.dmg,{src:S0.bossX||null});if(b.sig)addSt(hero(),'wet',.5,1)})}
+  if(hit||b.life<=0||(rmAt(b.x,b.y+30)&&!rmWalk(rmAt(b.x,b.y+30),b.x,b.y+30)&&b.life<4.3)){fx({k:'ring',x:b.x,y:b.y,r:22,c:b.c});O.splice(j,1)}}}
+function doGrab(e,sig){const i=nearIdx(e.x,e.y);if(i<0)return false;const p=aimTo(e,i);bDashTo(e,p.x,p.y,70);const o=teleF(e,p.x,p.y,{sh:'c',r:62,dur:.7});
+ act(e,'grab',.7+(sig?10:10)+.6,{sig,grab:1,ph:'reach',ti:i,o,up(e,A,dt){
+   if(A.ph==='reach'){A.fr=Math.min(2,Math.floor(A.t/.7*3));if(A.t>=.7){let got=false;withActor(i,()=>{if(!hero().dkLost&&!hero().dkGrab&&pHit(A.o))got=true});
+     if(!got){A.ph='miss';A.t0=A.t;return}A.ph='hold';A.t0=A.t;A.hits=0;S0.team[i].dkGrab=1;sayD(e,sig?'抓到了！骨頭別亂動！':'抓到你了！',2);toast('😱 '+S0.team[i].d.n+'被抓住了！大家一起打龍 20 下救人！',2600);roarSnd(.6)}}
+   else if(A.ph==='hold'){A.fr=3;if(!S0.team[A.ti]||!S0.team[A.ti].alive){grabRelease(e,0,1);return}const rp=partPos(e,{k:'rarm'});withActor(A.ti,()=>{setPos(rp.x,e.y+6);addSt(hero(),'stun',.1,1);if(Math.random()<dt*1.2)addTxt(S0.x,S0.y-70,'好痛！','#ff9a9a')});if(A.t-A.t0>=10)grabThrow(e)}
+   else{A.fr=Math.min(5,4+Math.floor((A.t-A.t0)/.3));if(A.t-A.t0>.6)A.t=A.dur}}});return true}
+function grabRelease(e,saved,silent){const A=e.dkA;if(!A||!A.grab)return;const t=S0.team[A.ti];if(t)t.dkGrab=0;if(A.ph==='hold'&&!silent&&saved){toast('👏 救出來了！'+e.d.n+'痛得鬆手了！',2200);e.down=Math.max(e.down||0,1.5);fx({k:'ring',x:e.x,y:e.y-60,r:70,c:'#ffe27a'})}A.ph='done';A.t0=A.t;A.fr=5;A.t=A.dur}
+function grabThrow(e){const A=e.dkA,i=A.ti,t=S0.team[i];A.ph='throw';A.t0=A.t;
+ withActor(i,()=>{const a=Math.atan2(S0.y-e.y,S0.x-e.x)+(Math.random()-.5),px=S0.x,py=S0.y;let d=0;for(;d<300;d+=10){if(blockedP(px+Math.cos(a)*d,py+Math.sin(a)*d,0))break}setPos(px+Math.cos(a)*Math.max(0,d-12),py+Math.sin(a)*Math.max(0,d-12));
+  hurtHero(hero(),e.sp*(A.sig?3.4:2.4),{src:e});unbal();if(A.sig)addSt(hero(),'blind',.5,1)});
+ if(t)t.dkGrab=0;shake=Math.max(shake,16);advSfx('sfx-explode',.8);sayD(e,A.sig?'喀啦！飛遠一點！':'飛出去吧！',1.8);A.t=A.dur-.5}
+function doFlight(e,sig){const tgs=[];
+ act(e,'flight',.8+(sig?3:10)+(sig?3*1.9:2.5),{sig,hidden:0,ph:'up',up(e,A,dt){
+   if(A.ph==='up'){A.fr=Math.min(3,Math.floor(A.t/.8*4));if(A.t>=.8){A.ph='gone';A.t0=A.t;A.hidden=1;lostHide(e);advSfx('sfx-windchime',.6);toast('🛫 '+e.d.n+'飛上天消失了！注意地上的紅圈！',2400)}}
+   else if(A.ph==='gone'){if(A.t-A.t0>=(sig?3:10)){A.ph='warn';A.t0=A.t;A.n=0;A.next()}}
+   else if(A.ph==='warn'){if(A.t-A.t0>=A.wd){A.ph='land';A.t0=A.t;e.x=A.lx;e.y=A.ly;lostShow(e);A.hidden=0;A.fr=4;shake=Math.max(shake,18);hitStop=Math.max(hitStop,.12);advSfx('sfx-earthquake',.8);
+      hitTele(A.o,()=>{hurtHero(hero(),e.sp*(sig?1.6:2.0),{src:e});unbal();if(sig)addSt(hero(),'para',.1,1)})}}
+   else if(A.ph==='land'){A.fr=A.t-A.t0<.2?4:5;if(A.t-A.t0>=.45){A.n++;if(sig&&A.n<3){A.ph='warn';A.t0=A.t;A.hidden=1;lostHide(e);A.next()}else A.t=A.dur}}},
+  next(){const A=e.dkA;const i=randIdx(),p=heroPos(i)||{x:e.x,y:e.y};A.lx=p.x;A.ly=p.y;A.wd=sig?1.4:2;A.o=teleF(e,p.x,p.y,{sh:'c',r:118,dur:A.wd});A.anim='flight'}})}
+function stepPath(e,a,max){let x=e.x,y=e.y,d=0;for(;d<max;d+=8){const nx=x+Math.cos(a)*8,ny=y+Math.sin(a)*8;if(blockedE(nx,ny,0,24))break;x=nx;y=ny}return {x,y,d}}
+function doDash(e,sig,i){i=i==null?nearIdx(e.x,e.y):i;const p=aimTo(e,i),a=Math.atan2(p.y-e.y,p.x-e.x),end=stepPath(e,a,700);
+ const o=teleF(e,e.x,e.y,{sh:'r',a,len:Math.max(60,end.d),w:96,dur:sig?.6:.85});
+ act(e,'dash',(sig?.6:.85)+.4+.5,{sig,o,sx:e.x,sy:e.y,end,fxP:[sig?.6:.85,(sig?.6:.85)+.4],up(e,A){const w=sig?.6:.85;
+   if(A.t<w){A.fr=Math.min(1,Math.floor(A.t/w*2));return}
+   if(!A.h){A.h=1;shake=Math.max(shake,14);advSfx('sfx-explode',.7);hitTele(A.o,()=>{hurtHero(hero(),e.sp*1.3,{src:e});unbal();if(sig)addSt(hero(),'burn',.5,1,{per:hero().mh*.012})})}
+   const q=Math.min(1,(A.t-w)/.35);e.x=A.sx+(A.end.x-A.sx)*q;e.y=A.sy+(A.end.y-A.sy)*q;A.fr=2+Math.min(3,Math.floor(q*3));if(q>=1&&!A.h2){A.h2=1;shake=Math.max(shake,10);fx({k:'ring',x:e.x,y:e.y,r:70,c:KINGS[e.ty].c})}
+   if(sig&&q>=1&&A.t>=A.dur-.05&&(A.rep|0)<2){const r=(A.rep|0)+1;e.dkA=null;doDash(e,1);e.dkA.rep=r}}})}
+function doRipple(e,sig){const n=sig?5:3,gap=sig?.38:.42,sp=sig?320:260,o=teleF(e,e.x,e.y,{sh:'c',r:70,dur:.55,ground:1});
+ act(e,'stomp',.55+n*gap+1.3,{sig,anim:'stomp',fxP:[.55,.55+n*gap+1.3],rings:[],up(e,A,dt){
+   while(A.rings.length<n&&A.t>=.55+A.rings.length*gap){A.rings.push({t0:A.t,x:e.x,y:e.y,hit:{}});shake=Math.max(shake,8);advSfx('sfx-earthquake',.4)}
+   for(const R of A.rings){const r=(A.t-R.t0)*sp;R.r=r;if(r>360)continue;eachHero((t,i)=>{if(R.hit[i]||t.dkLost||t.dkGrab)return;const d=dist(S0.x,S0.y,R.x,R.y);if(Math.abs(d-r)<18){R.hit[i]=1;if(S0.air>0){addTxt(S0.x,S0.y-84,'跳過！','#9ef');return}hurtHero(hero(),e.sp*(sig?.8:.6),{src:e})}})}}})}
+function doCast(e){act(e,'cast',5.7,{sig:1,bar:1,fxP:[0,5.7],up(e,A){A.fr=A.t<5?Math.min(3,Math.floor(A.t/5*4)):Math.min(5,4+Math.floor((A.t-5)/.3));
+   if(!A.h&&A.t>=5){A.h=1;shake=Math.max(shake,22);hitStop=Math.max(hitStop,.2);advSfx('sfx-explode',.9);advSfx('sfx-goddess',.5);eachHero(t=>{if(t.dkLost)return;hurtHero(hero(),e.sp*2.2,{src:e});addSt(hero(),'blind',.3,1)})}}});toast('☀ 日輪神罰詠唱中！5 秒後全場一定命中，快補血、開護盾！',3000)}
+function doShield(e){act(e,'shield',1.3,{sig:1,up(e,A){if(!A.h&&A.t>=.6){A.h=1;e.st.shield={t:12,v:Math.round(e.mh*.12)};e.dkSh=time+12;advSfx('sfx-guard',.8);toast('🛡 古森結界！打破護盾讓牠倒地！',2600)}}})}
+function doPortal(e){act(e,'portal',1.6,{sig:1,up(e,A){if(!A.h&&A.t>=.8){A.h=1;const ix=aliveIdx();let x=0,y=0;ix.forEach(i=>{const p=heroPos(i);x+=p.x;y+=p.y});if(ix.length){x/=ix.length;y/=ix.length}else{x=e.x;y=e.y+80}
+   const R=rmAt(e.x,e.y),a=Math.random()*6.28;let px=x+Math.cos(a)*60,py=y+Math.sin(a)*40;if(R&&!rmWalk(R,px,py)){px=x;py=y}
+   S0.dkPortal={x:px,y:py,end:time+7,c:KINGS[e.ty].c};advSfx('sfx-summon-reveal',.7);toast('🌌 星界隧道打開了！離漩渦遠一點，被吸進去 20 秒不能行動！',2800)}}})}
+function portalTick(dt){const P=S0.dkPortal;if(!P)return;if(time>=P.end){S0.dkPortal=null;return}
+ eachHero((t,i)=>{if(t.dkLost||t.dkGrab)return;const d=dist(S0.x,S0.y,P.x,P.y);if(d<34){lose(i);return}if(d<250){const a=Math.atan2(P.y-S0.y,P.x-S0.x),v=95*dt*(1.3-d/250);pushHero(Math.cos(a)*v,Math.sin(a)*v)}})}
+function realAI(){return ACT!==null?ACT:S0.ai}
+function lose(i){const t=S0.team[i];if(!t||t.dkLost)return;t.dkLost=time+20;addTxt(S0.x,S0.y-80,'被吸進異空間！','#e9a0ff',1);fx({k:'ring',x:S0.x,y:S0.y-30,r:40,c:'#fa8dde'});toast('🌀 '+t.d.n+'被吸進異空間，20 秒後回來',2400);
+ if(i===realAI()){const nx=S0.team.findIndex((q,j)=>j!==i&&q.alive&&!q.port&&!q.dkLost);if(nx>=0){setTimeout(()=>{try{switchTo(nx,1);t.port=1e9}catch(e){}},0);return}S0.dkHideMe=1;return}
+ t.port=1e9}
+function lostTick(){S0.team.forEach((t,i)=>{if(!t.dkLost)return;if(time>=t.dkLost||(!t.port&&i!==S0.ai)){t.dkLost=0;if(t.port===1e9)t.port=0;if(i===S0.ai)S0.dkHideMe=0;toast('✨ '+t.d.n+'從異空間回來了！',1600);return}
+  if(i===S0.ai){addSt(t,'stun',.1,1);t.st.invinc={t:.3}}})}
+function releaseAll(){if(!S0)return;S0.team.forEach(t=>{t.dkGrab=0;if(t.dkLost){t.dkLost=0;if(t.port===1e9)t.port=0}});S0.dkHideMe=0;S0.dkPortal=null;S0.dkOrbs=[];for(const e of S0.ens)if(e.dk8&&e.dkA){if(e.dkA.hidden)lostShow(e);e.dkA=null}}
+
+/* ---- AI ---- */
+function sealed(e,m){return e.dkP&&e.dkP.some(p=>p.br&&p.seal===m)}
+function sig(e){const K=KINGS[e.ty];e.en=0;e.dkHalf=1;try{bCut(e,K.title)}catch(_){}sayD(e,K.title+'！',2.4);
+ switch(K.sig){case 'shield':doShield(e);break;case 'cast':doCast(e);break;case 'flight':doFlight(e,1);break;case 'grab':if(!doGrab(e,1))doRoar(e);break;case 'dash':doDash(e,1);break;case 'homing':doHoming(e,1);break;case 'stomp':doRipple(e,1);break;case 'portal':doPortal(e);break}e.dkA&&(e.dkA.sig=1)}
+function actTick(dt){for(const e of S0.ens){if(!e.dk8||e.hp<=0||!e.dkA)continue;const A=e.dkA;
+  if(A.grab&&A.ph==='hold'&&(e.down>0||CTRL.some(k=>e.st[k]))){grabRelease(e,1);continue}   /* 被打斷(暈、倒地)就放人 */
+  if(!A.sig&&e.down>0){endAct(e);continue}
+  if(A.sig)for(const k of CTRL)delete e.st[k];   /* 招牌技不會被控場打斷 */
+  A.t+=dt;try{A.up&&A.up(e,A,dt)}catch(err){console.error('[dk8]',err)}if(e.dkA===A&&A.t>=A.dur){if(A.hidden)lostShow(e);e.dkA=null;e.dkCd=A.sig?1.4:.7}}}
+function ai(e,dt,d,slow){if(e.dkHalf===undefined)e.dkHalf=0;
+ if(e.dkA)return;
+ e.dkCd=(e.dkCd||0)-dt;
+ if(e.dkSh&&time>=e.dkSh){e.dkSh=0;delete e.st.shield}else if(e.dkSh&&!e.st.shield){e.dkSh=0;e.down=Math.max(e.down||0,2.2);toast('🍃 古森結界被打破了！'+e.d.n+'倒地 2 秒！',2200)}else if(e.dkSh)e.hp=Math.min(e.mh,e.hp+e.mh*.004*dt);
+ const ti=nearIdx(e.x,e.y);if(ti<0)return;const p=heroPos(ti),dd=dist(e.x,e.y,p.x,p.y);
+ if(e.dkCd<=0&&!buBusy()&&((e.en||0)>=BEN_MAX||(!e.dkHalf&&e.hp<=e.mh*.5))){buLockNow();sig(e);return}
+ if(e.dkCd<=0){const c=[],ok=m=>!sealed(e,m)&&(e.dkC[m]||0)<=time;
+  if(ok('claw')&&dd<140)c.push(['claw',5]);if(ok('tail')&&dd<185)c.push(['tail',3]);if(ok('breath')&&dd<320)c.push(['breath',3]);if(ok('roar'))c.push(['roar',1]);
+  if(ok('homing'))c.push(['homing',2]);if(ok('grab')&&dd<220&&aliveIdx().length)c.push(['grab',2]);if(ok('flight')&&e.hp<e.mh*.92)c.push(['flight',1.6]);if(ok('ripple')&&dd<280)c.push(['ripple',2]);if(ok('dash')&&dd>130)c.push(['dash',2]);
+  if(c.length){let s=c.reduce((a,b)=>a+b[1],0)*Math.random(),m=c[0][0];for(const q of c){s-=q[1];if(s<=0){m=q[0];break}}e.dkC[m]=time+CDS[m]*(.85+Math.random()*.3);
+   switch(m){case 'claw':doClaw(e,ti);break;case 'tail':doTail(e);break;case 'breath':doBreath(e,ti);break;case 'roar':doRoar(e);break;case 'homing':doHoming(e,0);break;case 'grab':doGrab(e,0)||doRoar(e);break;case 'flight':doFlight(e,0);break;case 'ripple':doRipple(e,0);break;case 'dash':doDash(e,0,ti);break}return}}
+ if(dd>110){const ox=e.x,oy=e.y;moveTo(e,p.x,p.y,e.d.mv*slow*dt);e.dkMv=Math.hypot(e.x-ox,e.y-oy)>.1?.15:Math.max(0,(e.dkMv||0)-dt)}else e.dkMv=Math.max(0,(e.dkMv||0)-dt);
+ if(Math.abs(p.x-e.x)>14)e.face=p.x>=e.x?1:-1}
+function rowOf(e0,e){const A=e0.dkA;
+ if(A){const r=ROWS[A.anim]!=null?ROWS[A.anim]:0;const f=A.fr!=null?A.fr:Math.min(5,Math.floor(A.t/A.dur*6));return [r,f]}
+ if(e.hurt>0)return [14,Math.max(0,Math.min(5,Math.floor((.18-e.hurt)/.03)))];
+ if(e.down>0||CTRL.some(k=>e.st[k]))return [14,2];
+ if(e0.dkMv>0)return [1,Math.floor(time*8+(e.bob||0))%6];
+ return [0,Math.floor(time*6+(e.bob||0))%6]}
+
+/* ---- 75% 援軍、勝利 ---- */
+function reinfTick(){const e=S0.bossX;if(!e||!e.dk8||e.hp<=0||e.dkReinf||e.hp>e.mh*.75||!S0.bt)return;e.dkReinf=1;
+ const D=S0.dk,R=rmBy('dragon'),rg=TREE2K[S0.tree]===D.k?S0.tree:KINGS[D.k].region,tr=(TREES[rg]&&TREES[rg].mob)?TREES[rg]:(TREES[S0.tree]||TREES.bamboo);
+ const pool=[...new Set(tr.mob)].filter(k=>MD[k]&&!MD[k].boss&&k!=='mimic').sort((a,b)=>MD[b].hp*MD[b].atk-MD[a].hp*MD[a].atk);const ty0=pool[0]||'goblin',ty1=(tr.el&&MD[tr.el])?tr.el:(pool[1]||ty0);
+ const lines=REINF[rg==='banyan'?'bamboo':rg]||REINF.bamboo;let mx=0;try{if(!L._lo)mzLoCalc();mx=Math.max(0,...L.rooms.map(m=>m.lo|0))}catch(_){}const v0=S0.vLo;S0.vLo=mx;
+ try{RD[D.k].reinforcements.forEach((c,j)=>{const p=W2(R,c),m=spawnEnemy(j?ty1:ty0,p.x,p.y,j?1:0,-9);m.dkAdd=1;m.awake=1;m.room=-9;btJoin(m);fx({k:'ring',x:p.x,y:p.y-20,r:46,c:j?'#ffd54a':'#fff'});setTimeout(()=>sayD(m,lines[j],3.2),j*700)})}finally{S0.vLo=v0}
+ roarSnd(.7);toast('📣 '+e.d.n+'叫來了護駕的手下！',2400)}
+function finish(e){const D=S0.dk,K=KINGS[e.ty];releaseAll();S0.bossX=null;try{$('boss').style.display='none'}catch(_){}
+ for(const x of S0.ens)if(x.dkAdd&&x.hp>0){x.hp=0;x.hidden=1;fx({k:'poof',x:x.x,y:x.y-20,c:'#fff'})}
+ advSfx('sfx-wb-boss-down',.9);shake=Math.max(shake,16);D.st=4;L.objs.forEach(o=>{if(o.k==='dk8g')o.gone=1});
+ if(D.test){banner('🧪 測試：'+K.n+'倒下了','測試入口不發放任何獎勵');setTimeout(()=>{if(S0&&S0.dk===D)testExit()},2600);return}
+ const drops=[];const kc=Math.round(bossKc(e.lv,TREE)*1.5);S0.F.kc+=kc;drops.push('知識幣 +'+Math.round(kc*ringRw()));
+ const g=Math.random()<.6?gearDrop('boss'):null;if(g)drops.push(g.rn+'・'+g.n);
+ const base=.08+.04*(D.br|0);   /* 杏花妖：10%×11 種隨機一種(單一至寶約 0.9%)；龍王：自己的至寶 8%，每破壞一個部位 +4%(最多 36%) */
+ if(WH_ON&&TRE[K.tre]&&!treOwned(K.tre)&&Math.random()<luckChance(base)){const t=treNew(K.n,K.tre);(S0.treBag||=[]).push(t);drops.push('至寶・'+t.n);advSfx('sfx-medal-unlock',.8)}
+ {const rl=()=>{const p=Math.random();return p<.5?1:p<.85?2:3},rs=[3,rl(),rl()];rs.forEach((rr,i)=>{L.objs.push({k:'chest',rar:rr,x:e.x+(i-1)*T*1.4,y:e.y+(i===1?T*.6:0),lock:0,dkV:1});fx({k:'ring',x:e.x+(i-1)*T*1.4,y:e.y,r:50,c:RAR[rr].c})});drops.push('寶箱 ×3')}
+ banner(K.n+'倒下了！',drops.join('　'));}
+function retreat(){const D=S0.dk;if(!D)return;releaseAll();for(const x of S0.ens)if(x.dkAdd&&x.hp>0){x.hp=0;x.hidden=1}S0.bossX=null;try{$('boss').style.display='none'}catch(_){}
+ if(D.test){setTimeout(()=>{if(S0&&S0.dk===D)testExit()},900);return}
+ if(D.st===1&&D.in){D.in=0;S0.sched.push({t:.7,f:()=>{backTo(D.ret);toast('退出了龍王巢穴。龍王回到沉睡，下次進去要重新答五題。',3200)}})}}
+function wipeDo(){try{endBattle('esc')}catch(e){}S0.team.forEach((t,i)=>{reviveHero(t);t._down=0;t.st={};t.hp=t.mh;t.dkGrab=0;t.dkLost=0;if(t.port===1e9)t.port=0});try{const nx=S0.team.findIndex(t=>t.alive);if(nx>=0&&nx!==S0.ai)switchTo(nx,1)}catch(e){}
+ try{buildTeamHud()}catch(e){}banner('大家都累倒了…','已退回龍王巢穴外，全員回滿血。想再挑戰要重新答五題。')}
+
+/* ---- 畫面 ---- */
+const ORB={};function orbSpr(c){let s=ORB[c];if(s)return s;s=ORB[c]=document.createElement('canvas');s.width=s.height=48;const g=s.getContext('2d'),z=g.createRadialGradient(24,24,0,24,24,24);z.addColorStop(0,'#fff');z.addColorStop(.3,c);z.addColorStop(1,c+'00');g.fillStyle=z;g.fillRect(0,0,48,48);return s}
+function fxP(A){if(!A)return 0;const r=A.fxP;if(r)return Math.max(0,Math.min(1,(A.t-r[0])/(r[1]-r[0])));return Math.max(0,Math.min(1,A.t/A.dur))}
+function lowQ(){try{return (typeof MZQ==='number'&&MZQ<1)||S0.team.length>=3}catch(e){return false}}
+function dfx(e,layer){const A=e.dkA,K=KINGS[e.ty];if(!window.dragonFX)return;const s=sc(e),f=fxFace(e),low=lowQ();
+ const run=(a,p,o)=>{try{window.dragonFX(ctx,Object.assign({x:e.x,y:e.y,scale:s,face:f,p,t:time,action:a,color:K.c,layer,low},o||{}))}catch(err){}};
+ if(A&&!A.hidden&&FXA[A.anim]&&!(A.anim==='flight'&&A.ph!=='up'&&A.ph!=='land')){let o={};if(A.aim)o={tx:(A.aim.x-e.x)/(s*f),ty:(A.aim.y-e.y)/s};if(A.anim==='homing')o.count=Math.min(10,A.cnt||7);if(A.grab&&A.ph==='hold'){const p=heroPos(A.ti);if(p)o={tx:(p.x-e.x)/(s*f),ty:(p.y-e.y)/s}}
+  if(A.anim!=='portal')run(FXA[A.anim],A.grab&&A.ph==='hold'?.75:fxP(A),o)}
+ if(e.dkSh&&e.st.shield&&(!A||A.anim!=='shield'))run('shield',.5);
+ if(layer===1){const P=S0.dkPortal;if(P){try{window.dragonFX(ctx,{x:P.x,y:P.y,scale:.62,face:1,p:.5,t:time,action:'portal',color:P.c,tx:0,ty:0,layer:1,low})}catch(err){}}
+  const O=S0.dkOrbs;if(O&&O.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const b of O){ctx.drawImage(orbSpr(b.c),b.x-18,b.y-18,36,36)}ctx.restore()}
+  if(A&&A.rings){ctx.save();ctx.strokeStyle=K.c;ctx.lineWidth=5;for(const R of A.rings){if(!R.r||R.r>360)continue;ctx.globalAlpha=Math.max(0,1-R.r/380);ctx.beginPath();ctx.ellipse(R.x,R.y,R.r,R.r,0,0,7);ctx.stroke()}ctx.restore()}}}
+function drawParts(e){if(!e.dkP||e.dkHide||!S0.bt)return;ovl(()=>{ctx.save();for(const P of e.dkP){const p=partPos(e,P);ctx.globalAlpha=P.br?.75:(time-(P.hitT||-9)<.4?1:.55);ctx.lineWidth=3;
+  if(P.br){ctx.strokeStyle='#888';ctx.beginPath();ctx.moveTo(p.x-6,p.y-6);ctx.lineTo(p.x+6,p.y+6);ctx.moveTo(p.x+6,p.y-6);ctx.lineTo(p.x-6,p.y+6);ctx.stroke();continue}
+  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.stroke();ctx.strokeStyle=KINGS[e.ty].c;ctx.beginPath();ctx.arc(p.x,p.y,8,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,P.hp/P.mh));ctx.stroke()}
+  const A=e.dkA;if(A&&A.grab&&A.ph==='hold'){const p=partPos(e,{k:'rarm'});ctx.globalAlpha=1;ctx.font='bold 14px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#ffe27a';txSF('打右腕救人 '+(A.hits|0)+'/20',p.x,p.y-26)}
+  if(A&&A.bar){const p=Math.min(1,A.t/5),bw=120,by=e.y-e.d.h-34;ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-2,by-2,bw+4,8);ctx.fillStyle='#ffec87';ctx.fillRect(e.x-bw/2,by,bw*p,4);ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';txSF(KINGS[e.ty].title,e.x,by-5)}
+  ctx.restore()})}
+function drawRooms(fg){if(!S0||!S0.dk||!inVault(S0.y))return;const vw=VW/SC,vh=VH/SC;for(const R of rms()){const x0=R.col*CW*T,y0=MH*T;if(x0>cam.x+vw+20||x0+CW*T<cam.x-20)continue;
+  const nm=(R.kind==='vault'?'sc_vault':'sc_'+R.id)+(fg?'_fg':''),im=dimg(nm);if(im)ctx.drawImage(im,x0,y0,CW*T,CH*T)}}
+function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if(im){const w=150,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,o.x-w/2,o.y+10-h,w,h)}return}
+ if(o.k==='dk8g'){const D=S0.dk,K=KINGS[D.k];shadow(o.x,o.y,30);try{window.dragonFX(ctx,{x:o.x,y:o.y,scale:.42,face:1,p:.5,t:time,action:'portal',color:K.c,tx:0,ty:-10,layer:1,low:true})}catch(e){}
+  g.save();g.font='bold 13px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle=K.c;txSF('🐉 龍王的巢穴',o.x,o.y-78);g.restore();return}
+ if(o.k==='dk8x'){g.save();g.globalAlpha=.85;g.fillStyle='rgba(255,240,180,.25)';g.beginPath();g.ellipse(o.x,o.y,26,10,0,0,7);g.fill();g.font='bold 13px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#ffe9a8';txSF('⬇ 出口',o.x,o.y-14);g.restore()}}
+
+/* ---- 掛勾(沿用既有函式，包一層) ---- */
+{const f=newRun;newRun=function(){const r=f.apply(this,arguments);if(r!==false)try{onNewRun()}catch(e){console.error('[dk8]',e)}return r}}
+{const f=blockedP;blockedP=function(x,y,air){if(S0&&S0.dk){const q=rmBlk(x,y,[[-11,-9],[11,-9],[-11,0],[11,0]]);if(q!==null)return q}return f(x,y,air)}}
+{const f=blockedE;blockedE=function(x,y,fly,r){if(S0&&S0.dk){r=r||12;const q=rmBlk(x,y,[[-r,-8],[r,-8],[-r,0],[r,0]]);if(q!==null)return q}return f(x,y,fly,r)}}
+{const f=bossAI;bossAI=function(e,dt,d,slow){if(e&&e.dk8)return ai(e,dt,d,slow);return f(e,dt,d,slow)}}
+{const f=bNew;bNew=function(e){return !!(e&&e.dk8)||f(e)}}
+{const f=bmRow;bmRow=function(e0,e){if(e0.dk8)return rowOf(e0,e);return f(e0,e)}}
+{const f=bossView;bossView=function(e0){if(e0&&e0.dk8)return 0;return f(e0)}}
+{const f=drawMDie;drawMDie=function(o){if(!KINGS[o.ty])return f(o);const bm=bmOf(o.ty);if(!bm)return;const p=o.t/o.life,i=Math.min(5,Math.floor(o.t/.16));ctx.save();ctx.globalAlpha=p<.8?1:Math.max(0,1-(p-.8)/.2);shadow(o.x,o.y,62);ctx.translate(o.x,o.y);if(o.face*(-1)<0)ctx.scale(-1,1);bmDraw(bm,o.ty,[15,i],o.dh/1.12);ctx.restore()}}
+{const f=drawEnemy;drawEnemy=function(e0){if(!e0||!e0.dk8)return f(e0);try{dfx(e0,0)}catch(err){}if(!e0.dkHide)f(e0);try{dfx(e0,1);drawParts(e0)}catch(err){}}}
+{const f=bloomFinish;bloomFinish=function(e){if(e&&e.dk8){try{finish(e)}catch(err){console.error('[dk8]',err)}return}return f(e)}}
+{const f=dmgEnemy;dmgEnemy=function(e,amt,o){if(e&&e.dk8&&e.dkHide)return 0;const a=f(e,amt,o);if(e&&e.dk8&&a>0&&!(o&&o.dot))try{partHit(e,a)}catch(err){}return a}}
+{const f=endBattle;endBattle=function(kind,rt){const B=S0&&S0.bt,dk=B&&B.ens.find(x=>x.dk8),alive=!!(dk&&dk.hp>0);const r=f.apply(this,arguments);if(dk){try{if(alive)retreat();else releaseAll()}catch(err){console.error('[dk8]',err)}}return r}}
+{const f=bossWipe;bossWipe=function(){if(S0&&S0.bt&&S0.bt.ens.some(x=>x.dk8&&x.hp>0)){S0.dkWipe=1;return true}return f()}}
+{const f=angelBack;angelBack=function(boss){if(S0&&S0.bt&&S0.bt.ens.some(x=>x.dk8&&x.hp>0)){wipeDo();try{toast('小天使：'+angSay('ng'),3600)}catch(e){}return}return f(boss)}}
+{const f=mimRect;mimRect=function(e){if(e&&e.dkR)return e.dkR;return f(e)}}
+{const f=mzWind;mzWind=function(c){try{drawRooms(0)}catch(e){}return f(c)}}
+{const f=drawCanopies;drawCanopies=function(a,b,c,d){const r=f(a,b,c,d);try{drawRooms(1)}catch(e){}return r}}
+{const f=drawPlayer;drawPlayer=function(){if(S0&&S0.dkHideMe)return;return f.apply(this,arguments)}}
+{const f=drawObj;drawObj=function(o){if(o&&/^dk8/.test(o.k||''))return drawObj8(o);return f(o)}}
+{const f=actLabel;actLabel=function(o){if(o&&o.k==='dk8g')return '進入龍王的巢穴';if(o&&o.k==='dk8v')return S0.dkv&&S0.dkv.st>=3&&!L.objs.some(q=>q.dkV&&q.k==='chest'&&!q.gone&&(rmAt(q.x,q.y)||{}).kind==='vault')?'寶物庫已空':'進入沙漠寶物庫';if(o&&o.k==='dk8x')return S0.bt?'戰鬥中':'離開';return f(o)}}
+{const f=interact;interact=function(){const o=near;if(o&&/^dk8/.test(o.k||'')){if(paused)return;if(o.k==='dk8g')return enterDragon(o);if(o.k==='dk8v')return enterVault();if(o.k==='dk8x')return leaveRoom(o.rm);return}return f()}}
+{const f=folAI;folAI=function(h){if(h&&(h.dkGrab||h.dkLost))return;return f.apply(this,arguments)}}
+{const f=gainSeed;gainSeed=function(){if(S0&&S0.dk&&S0.dk.test)return;return f.apply(this,arguments)}}
+{const f=lvGain;lvGain=function(e){if(S0&&S0.dk&&S0.dk.test)return;return f(e)}}
+{const f=recoverVault;recoverVault=function(){const keep=[];if(S0&&S0.dk){for(const o of [...L.objs,...S0.ens])if(o.dkV||o.dkAdd||/^dk8/.test(o.k||''))keep.push([o,o.x,o.y])}
+ const inR=S0&&S0.dk&&rmAt(S0.x,S0.y);f();keep.forEach(([o,x,y])=>{o.x=x;o.y=y});
+ if(S0&&S0.dk){for(const e of S0.ens)if(e.dkAdd)e.hp=0;S0.dkOrbs=[];S0.dkPortal=null;S0.team.forEach(t=>{t.dkGrab=0;if(t.dkLost){t.dkLost=0;if(t.port===1e9)t.port=0}});
+  if(inR){const ret=inR.kind==='vault'?S0.dkv&&S0.dkv.ret:S0.dk.ret;if(inR.kind==='dragon'){S0.dk.in=0}else if(S0.dkv)S0.dkv.in=0;if(ret)backTo(ret)}}}}
+{const f=update;update=function(dt){f(dt);if(!S0||!S0.dk)return;try{
+  if(S0.dkWipe){S0.dkWipe=0;wipeDo()}
+  const D=S0.dk;if(D.go&&!paused&&!S0.bt){const m=$('modal');if(!m||m.style.display!=='flex'){D.go=0;D.st=1;enterDragon()}}
+  if(S0.bt)actTick(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();
+ }catch(e){console.error('[dk8]',e)}}}
+{const f=title;title=function(){const r=f.apply(this,arguments);try{addTestBtn()}catch(e){}return r}}
+function addTestBtn(){if(OFF)return;const tS=$('tS');if(!tS||tS.hidden||$('dk8T'))return;const b=document.createElement('button');b.id='dk8T';b.textContent='🐉 測試龍王戰';tS.parentNode.insertBefore(b,tS);
+ b.onclick=()=>{let box=$('dk8Pick');if(box){box.remove();return}box=document.createElement('div');box.id='dk8Pick';box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2000;background:#fffaf0;border:3px solid #7a4a1a;border-radius:14px;padding:14px;max-width:92vw;box-shadow:0 10px 40px rgba(0,0,0,.5);font:600 15px system-ui,sans-serif;color:#3a2a10';
+  box.innerHTML='<b style="font-size:18px">🐉 測試龍王戰</b><p style="margin:4px 0 8px;font-size:13px">選一隻龍王直接進巢穴(仍要答五題)。龍王 Lv＝隊伍平均＋10。<b style="color:#b3261e">測試入口不發放任何正式獎勵</b>，結束後回到種子選單。</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+KIDS.map(k=>'<button data-k="'+k+'" style="padding:6px 4px;border-radius:10px;border:2px solid '+KINGS[k].c+';background:#fff;cursor:pointer"><img src="'+IMGB+'icon_'+k+'.webp?v='+DKV+'" style="width:56px;height:56px;image-rendering:pixelated;transform:scaleX(-1);display:block;margin:0 auto" alt=""><small>'+KINGS[k].world+'</small><br>'+KINGS[k].n+'</button>').join('')+'</div><div style="text-align:right;margin-top:8px"><button id="dk8PickX">取消</button></div>';
+  document.body.appendChild(box);$('dk8PickX').onclick=()=>box.remove();
+  box.querySelectorAll('button[data-k]').forEach(x=>x.onclick=()=>{window.__dk8Pend={k:x.dataset.k};box.remove();tS.click()})}}
+window.__dk8={KINGS,RD,enterDragon,enterVault,spawnDragon,act:{doRoar,doBreath,doClaw,doTail,doHoming,doGrab,doFlight,doDash,doRipple,doCast,doShield,doPortal,sig},trigTick,mapClear:()=>!liveMobs()&&!chestsLeft()&&wqDone(),releaseAll,rmBy,W2,rmAt};
+};
+function boot(){if(typeof window.__mzDK8Eval!=='function'){if((boot.n=(boot.n||0)+1)<200)setTimeout(boot,50);return}try{window.__mzDK8Eval('('+SRC.toString()+')()')}catch(e){console.error('[dk8] 載入失敗',e)}}
+boot();
+})();
