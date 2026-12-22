@@ -94,6 +94,7 @@ function makeFx(key,getSrc,low,rec,ov){
   const wm=root.MzWaterline.outlines[key]&&wms.get(key)?.m
   P.water=wm?resample(wm,P.w,P.h):{key,w:P.w,h:P.h,mask:new Uint8Array(P.w*P.h)}
   const m=root.MzNature.prepare(key,P.w,P.h,P.px,P.water),w=P.w
+  if(rec.nw)m.parts=[]   // ★ T1222 風動分層(grove.js)接管草木：這裡只留水流，不再整片像素平移(否則同一叢草會動兩次)
   let x0=w,y0=P.h,x1=-1,y1=-1
   const add=q=>{const x=q%w,y=q/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   for(const a of m.parts)for(let j=0;j<a.id.length;j++)add(a.id[j])
@@ -116,9 +117,10 @@ function frame(key,getSrc,t,player,o){
  gc()
  if(!allowed())return null
  const low=cfg.q>=1
+ const nw=!!(o&&o.nw)
  let r=fxs.get(key)
- if(r&&r.fx&&r.fx.low!==low){destroy(key);r=null}
- if(!r){r={state:'busy',used:now(),fx:null};fxs.set(key,r);queue(makeFx(key,getSrc,low,r,o&&o.ov))}
+ if(r&&(r.fx&&r.fx.low!==low||!!r.nw!==nw)){destroy(key);r=null}   // ★ T1222 換成／退回風動分層底圖要重建
+ if(!r){r={state:'busy',used:now(),fx:null,nw};fxs.set(key,r);queue(makeFx(key,getSrc,low,r,o&&o.ov))}
  r.used=now()
  if(r.state!=='ok')return null
  const f=r.fx,moved=player&&(!f.p||Math.abs(f.p.u-player.u)+Math.abs(f.p.v-player.v)>.002)

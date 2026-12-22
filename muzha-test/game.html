@@ -1297,7 +1297,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="../muzha-test/mz_wpn.js?v=T1218cq"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218dh"></script>
 <script src="../muzha-test/realms.js?v=T1218du"></script>
-<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218du"></script><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
+<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ao"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218du"></script><script src="../muzha-test/scene9/grove.js?v=T1218du"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218do"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218co"></script>
 <script src="../muzha-test/realm_weather_fx.js?v=T1218co"></script>
@@ -4853,7 +4853,7 @@ function s9Wall(nx,ny){   /* 從水裡走向橋側／石頭側壁、高度不夠
 }
 function s9Player(m){if(!S0)return undefined;const u=(S0.x-m.rx*CW*T)/(CW*T),v=(S0.y-4-m.ry*CH*T)/(CH*T);if(u<0||v<0||u>=1||v>=1)return undefined;return {u,v,air:S0.air>0,fly:S0.fly>0,z:S0.z||0}}
 let S9LIVE=0
-function s9Frame(key,m){if(!S9LIVE||v3active||!window.MzScene9)return null;MzScene9.config({q:MZQ,rm:MZ_RM});return MzScene9.frame(key,s9Src(key),time,s9Player(m))}
+function s9Frame(key,m,gb){if(!S9LIVE||v3active||!window.MzScene9)return null;MzScene9.config({q:MZQ,rm:MZ_RM});return MzScene9.frame(key,gb?()=>({img:gb,sx:0,sy:0,sw:gb.naturalWidth,sh:gb.naturalHeight}):s9Src(key),time,s9Player(m),gb?{nw:1}:undefined)}   /* ★ T1222 gb＝風動分層補好的底圖：草木改由 grove 畫，nature.js 只留水流(不再整片像素平移) */
 window.__mzRealmCell=(k,i,m)=>k==='desert'&&m?s9Frame('desert'+i,m):null
 function waterDepth(x,y){
  const u=x/T,v=(y-4)/T,i=Math.floor(u),j=Math.floor(v)
@@ -10914,7 +10914,7 @@ function stepQueue(list,inV){
   if(["mona","locklord","solfall"].includes(k)||k==="hexdoll"&&p?.moving&&Math.abs(Math.sin(time*10))*9>1)return
   if(!p||p.hidden||p.hidden2||p.gone||p.hideN||p.hop>0||p.jz>0||p.z>0||p.air>0||p.jump>0||p.fly>0||skyUp(p)||!inV(p.x,p.y,100,100,100))return
   const h=p.height||size||p.d?.h*(p.el?1.2:1)*(p.scl||1)||(['wqA','wqn','npc'].includes(p.k)?34:p.k==='resc'?22:35)
-  all.push({x:p.x,y:p.y,height:h,waist:p.waist??(k?13:h*(p.d?.h ? .27 : .32)),halfWidth:p.halfWidth??h*.56,dy:hAt(p.x,p.y-4)*12})
+  all.push({o:p,x:p.x,y:p.y,height:h,waist:p.waist??(k?13:h*(p.d?.h ? .27 : .32)),halfWidth:p.halfWidth??h*.56,dy:hAt(p.x,p.y-4)*12})
  }
  for(const o of list)if(o.stepSource)add(o.stepSource,o.stepHero)
  for(const p of S0.pets||[])add(p,null,p.mul>=2?36:32)
@@ -10936,11 +10936,11 @@ function stepQueue(list,inV){
  densityByRoom.set(m,D);return D
  }
  const rows=new Map(),opts={low:all.length>10,still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
- for(const p of stepShrubs.update(time,all,stepZones(all),opts)){
+ groveFeet=all;for(const p of stepShrubs.update(time,all,stepZones(all).filter(z=>z.density||!groveCovers(z.x,z.y)),opts)){
  p.density=p.density||sourceAt(p);list.push({x:p.x,y:p.y+.02,f:()=>stepShrubs.draw(ctx,[p])})
  }
  for(const p of stepField.update(time,all,{low:all.length>8||(S0&&S0.fx&&S0.fx.length>16),still:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches})){
-  if(stepShrubs.contains(p.x,p.y))continue
+  if(stepShrubs.contains(p.x,p.y)||groveCovers(p.x,p.y))continue   /* ★ T1222 風動分層的草木自己會被撥動，那裡不再疊草葉貼片 */
   p.density=sourceAt(p);const k=Math.floor(p.x/12)+','+Math.floor(p.y)+','+p.dy
   let a=rows.get(k);if(!a)rows.set(k,a=[]);a.push(p)
  }
@@ -11598,7 +11598,7 @@ function mzFeather(x0,y0,x1,y1){if(!L||!L.rooms)return;const F=MZ_FW,R0=Math.max
   /* ★ 12-20 幻境場景圖多畫 1px(w+1)會在黑邊外露出一條亮線：空的那一邊外側再補 3px 全黑 */
   ctx.fillStyle='#000';if(mzVoidR(rx-1,ry))ctx.fillRect(X-3,Y,3,h);if(mzVoidR(rx+1,ry))ctx.fillRect(X+w,Y,3,h+1);if(mzVoidR(rx,ry-1))ctx.fillRect(X,Y-3,w,3);if(mzVoidR(rx,ry+1))ctx.fillRect(X,Y+h,w+1,3)}}
 function drawScenes(x0,y0,x1,y1){for(let ry=Math.floor(y0/CH);ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.floor(x0/CW);rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;
- const im0=sceneArt(m.sc),im=im0&&s9Frame(m.sc,m)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ah 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im){ctx.drawImage(im,X,Y,CW*T,CH*T);shore20(m.sc,X,Y,CW*T,CH*T)}else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
+ const gb=groveBase(m.sc),im0=gb||sceneArt(m.sc),im=im0&&s9Frame(m.sc,m,gb)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ah 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im){ctx.drawImage(im,X,Y,CW*T,CH*T);shore20(m.sc,X,Y,CW*T,CH*T)}else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
 /* ★ T1218cd Codex 1220 06_env 06B 淺灘透色、岸邊泡沫和碎光(fx1220_env.js Env1220.water)：只在有 Codex 水界輪廓的場景(木柵 s03/s04/s07/s08 等)，沿用涉水同一張水界判定圖；
    岸邊圖層第一次在閒置時建好，之後全特效每秒更新 15 次、省電 8 次，減少動態時固定不動；最省、關閉特效、3D 不畫。夜色遮罩、日夜斜光：遊戲沒有日夜系統，先不接。 */
 const SH20={};
@@ -11629,14 +11629,38 @@ function scWarm(){if(Realms.trees[TREE]){if(TREE==='desert'){Realms.load(TREE);d
  const go=()=>{if(SCWQ!==q||!q.length)return;if(paused||S0?.bt){setTimeout(go,500);return}const [k,id]=q[0],im=oImg('sc_'+id);if(!im||!im.complete||!im.naturalWidth){if(++tries>200){q.shift();tries=0}setTimeout(go,150);return}tries=0;q.shift();
   try{if(k==='d'){SCWU.push(im);{const fi=oImg('sc_'+id+'_fg');if(fi)SCWU.push(fi)}if(im.decode){im.decode().then(later,later);return}}else if(k==='f')scFg(id);else if(k==='c')scCano(id);else if(k==='w'){scWaterMask(id);if(window.MzScene9)MzScene9.water(id,s9Src(id))}else scSeam(id)}catch(e){}later()};setTimeout(go,300)}
 function heroInCano(){if(!S0||!L)return false;const tx=Math.floor(S0.x/T),ty=Math.floor((S0.y-4)/T);for(const yy of [ty,ty-1]){const m=scOf(tx,yy);if(!m)continue;const sc=SCNE.find(x=>x.id===m.sc);if(sc&&sc.m[yy-m.ry*CH]&&sc.m[yy-m.ry*CH][tx-m.rx*CW]==='f')return true}return false}
+/* ★ T1222 Codex grove 木柵九區風動分層(scene9/grove.js)：底圖換成「會動的草木挖掉後補好」的 b 圖，草木一組一組照支點深度放進排序清單(角色在支點後面就被擋)，
+   固定前景改用扣掉可動區域的 f 圖(原本 sc_*_fg 不再畫，避免同一片葉子出現兩次)。所有角色／敵人／寵物／召喚物腳底都會撥動，跳躍、飛行、橋上不算(沿用草葉互動的篩選)。
+   只在 2D；3D、系統減少動態、畫質最省、圖集還沒載完 ⇒ 一律照舊用原圖(含原本 nature.js 風吹)。換地圖釋放不用的圖集。緊急關閉：window._mzGroveOff=1 */
+let groveL=null,groveFeet=[];const GVX=new WeakMap()
+function groveOk(){return !!window.MzGrove&&!v3active&&!MZ_RM&&MZQ<2&&!window._mzGroveOff&&!Realms.trees[TREE]&&!!L&&!!L.rooms}
+function groveRec(sc){if(!sc||!groveOk()||!MzGrove.has(sc))return null;if(groveL!==L){groveL=L;MzGrove.release(new Set(L.rooms.filter(m=>m&&m.sc).map(m=>m.sc)))}return MzGrove.get(sc)}
+function groveBase(sc){const r=groveRec(sc);return r?r.b:null}
+function groveFg(sc){const r=groveRec(sc);if(!r||!r.f)return null;const f=r.f;if(!f._kx){f._kx=f.naturalWidth/CW;f._ky=f.naturalHeight/CH}return f}
+function groveCovers(x,y){const m=roomOf(x,y);if(!m?.sc)return false;const r=groveRec(m.sc);return !!r&&MzGrove.covered(r,(x-m.rx*CW*T)*r.A.w/(CW*T),(y-m.ry*CH*T)*r.A.h/(CH*T))}
+function groveQueue(list,x0,y0,x1,y1){
+ if(!window.MzGrove)return
+ MzGrove.gc();if(!groveOk()){if(Realms.trees[TREE])MzGrove.release(null);return}
+ const feet=[];for(const a of groveFeet){const p=a.o,ox=GVX.get(p);GVX.set(p,a.x);if(getT(Math.floor(a.x/T),Math.floor((a.y-4)/T))===B)continue;feet.push({x:a.x,y:a.y,vx:ox===undefined?0:Math.sign(a.x-ox)})}
+ const vx0=x0*T,vy0=y0*T,vx1=(x1+1)*T,vy1=(y1+1)*T
+ for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){
+  const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;const r=groveRec(m.sc);if(!r)continue
+  const A=r.A,X0=rx*CW*T,Y0=ry*CH*T,kx=A.w/(CW*T),ky=A.h/(CH*T),acts=[]
+  for(const a of feet){const u=(a.x-X0)*kx,v=(a.y-Y0)*ky;if(u>-160&&v>-160&&u<A.w+160&&v<A.h+160)acts.push({x:u,y:v,vx:a.vx})}
+  MzGrove.step(r,time,acts)
+  A.items.forEach((p,j)=>{const l=X0+p[4]/kx,t=Y0+p[5]/ky,w=p[2]/kx,h=p[3]/ky,pd=Math.max(w,h)*.35;if(l+w+pd<vx0||l-pd>vx1||t+h+pd<vy0||t-pd>vy1)return
+   const px=X0+p[6]/kx,py=Y0+p[7]/ky
+   list.push({tile:true,x:px,y:p[10]==='lamp'?1e9:Y0+(p[7]-6)/ky,f:()=>{const ea=mzEdgeA(px,py);if(ea<=0)return;ctx.save();if(ea<1)ctx.globalAlpha=ea;ctx.translate(X0,Y0);ctx.scale(1/kx,1/ky);try{MzGrove.draw(ctx,r,j)}finally{ctx.restore()}}})})
+ }
+}
 function canoPush(list,x0,y0,x1,y1){for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc||(v3active&&m.sc==="s01"))continue;
  const C=scCano(m.sc);if(!C||!C.c)continue;const ox=m.rx*CW,oy=m.ry*CH;
- for(const q of C.cells){const X=ox+q.x,Y=oy+q.y;if(X<x0-1||X>x1+1||Y<y0-2||Y>y1+2)continue;list.push({tile:true,x:(X+.5)*T,y:(oy+q.by+1)*T-2,f:()=>{ctx.save();ctx.globalAlpha=.86*mzEdgeA(X*T+T/2,Y*T+T/2);const u=q.up||0;ctx.drawImage(C.c,q.x*C.kx,(q.y-u)*C.ky,C.kx,C.ky*(1+u),X*T,(Y-u)*T,T+.5,T*(1+u)+.5);ctx.restore()}})}}}
+ for(const q of C.cells){const X=ox+q.x,Y=oy+q.y;if(X<x0-1||X>x1+1||Y<y0-2||Y>y1+2)continue;list.push({tile:true,x:(X+.5)*T,y:(oy+q.by+1)*T-2,f:()=>{ctx.save();ctx.globalAlpha=.86*mzEdgeA(X*T+T/2,Y*T+T/2);const u=q.up||0;ctx.drawImage(groveFg(m.sc)||C.c,q.x*C.kx,(q.y-u)*C.ky,C.kx,C.ky*(1+u),X*T,(Y-u)*T,T+.5,T*(1+u)+.5);ctx.restore()}})}}}
 /* ★ v5.658.0 老師 12-09「地圖間的銜接不自然、有明顯邊線」：兩張場景圖交界，各自把邊緣那一條鏡像翻過去、半透明漸層疊在對方身上，交界線上兩邊顏色一樣，看起來是慢慢過渡 */
 const SC_SEAM=64,SCSE={};
-function scSeam(id){if(SCSE[id])return SCSE[id];const im=sceneArt(id);if(!im)return null;const w=im.naturalWidth,h=im.naturalHeight,fx=Math.max(4,Math.round(SC_SEAM*w/(CW*T))),fy=Math.max(4,Math.round(SC_SEAM*h/(CH*T)));
+function scSeam(id){const im=groveBase(id)||sceneArt(id);if(SCSE[id]&&SCSE[id].src===im)return SCSE[id];if(!im)return null;const w=im.naturalWidth,h=im.naturalHeight,fx=Math.max(4,Math.round(SC_SEAM*w/(CW*T))),fy=Math.max(4,Math.round(SC_SEAM*h/(CH*T)));
  const mk=(cw,ch,dr,gx0,gy0,gx1,gy1)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.save();dr(g);g.restore();g.globalCompositeOperation='destination-in';const gd=g.createLinearGradient(gx0,gy0,gx1,gy1);gd.addColorStop(0,'rgba(0,0,0,.5)');gd.addColorStop(.55,'rgba(0,0,0,.2)');gd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gd;g.fillRect(0,0,cw,ch);return c};
- return SCSE[id]={R:mk(fx,h,g=>{g.translate(fx,0);g.scale(-1,1);g.drawImage(im,w-fx,0,fx,h,0,0,fx,h)},0,0,fx,0),
+ return SCSE[id]={src:im,R:mk(fx,h,g=>{g.translate(fx,0);g.scale(-1,1);g.drawImage(im,w-fx,0,fx,h,0,0,fx,h)},0,0,fx,0),
   L:mk(fx,h,g=>{g.translate(fx,0);g.scale(-1,1);g.drawImage(im,0,0,fx,h,0,0,fx,h)},fx,0,0,0),
   B:mk(w,fy,g=>{g.translate(0,fy);g.scale(1,-1);g.drawImage(im,0,h-fy,w,fy,0,0,w,fy)},0,0,0,fy),
   T:mk(w,fy,g=>{g.translate(0,fy);g.scale(1,-1);g.drawImage(im,0,0,w,fy,0,0,w,fy)},0,fy,0,0)}}
@@ -11644,7 +11668,7 @@ function drawSeams(x0,y0,x1,y1){for(let ry=Math.max(0,Math.floor(y0/CH)-1);ry<=M
  const X=rx*CW*T,Y=ry*CH*T;
  if(rx+1<RW&&X+CW*T+SC_SEAM>=x0*T&&X+CW*T-SC_SEAM<=(x1+1)*T&&Y+CH*T>=y0*T){const n=L.rooms[ry*RW+rx+1];const B2=n&&n.sc&&scSeam(n.sc);if(B2){const sx=X+CW*T;ctx.drawImage(A.R,sx,Y,SC_SEAM,CH*T);ctx.drawImage(B2.L,sx-SC_SEAM,Y,SC_SEAM,CH*T)}}
  if(ry+1<RH&&Y+CH*T+SC_SEAM>=y0*T&&Y+CH*T-SC_SEAM<=(y1+1)*T&&X+CW*T>=x0*T){const n=L.rooms[(ry+1)*RW+rx];const B2=n&&n.sc&&scSeam(n.sc);if(B2){const sy=Y+CH*T;ctx.drawImage(A.B,X,sy,CW*T,SC_SEAM);ctx.drawImage(B2.T,X,sy-SC_SEAM,CW*T,SC_SEAM)}}}}
-function drawScFg(x,y,m){const c=scFg(m.sc);if(!c)return;const ea=mzEdgeA(x*T+T/2,y*T+T/2);if(ea<=0)return;if(ea<1){ctx.save();ctx.globalAlpha=ea;drawScFg0(x,y,m,c);ctx.restore();return}drawScFg0(x,y,m,c)}
+function drawScFg(x,y,m){const c=groveFg(m.sc)||scFg(m.sc);if(!c)return;const ea=mzEdgeA(x*T+T/2,y*T+T/2);if(ea<=0)return;if(ea<1){ctx.save();ctx.globalAlpha=ea;drawScFg0(x,y,m,c);ctx.restore();return}drawScFg0(x,y,m,c)}
 function drawScFg0(x,y,m,c){const lx=x-m.rx*CW,ly=y-m.ry*CH,top=Math.max(0,ly*c._ky-SC_BAND*c._ky/T),bh=ly*c._ky-top;
  if(bh>.5)ctx.drawImage(c,lx*c._kx,top,c._kx,bh,x*T,y*T-bh*T/c._ky,T+.5,bh*T/c._ky)}   /* ★ v5.658.0 只畫牆上緣那條樹葉(不再把整格牆重畫一次，才不會蓋掉房間交界的漸層) */
 // The original simulation and HTML HUD stay in charge. Ground and sprites use the same projection.
@@ -11941,7 +11965,7 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  /* ★ 12-09 效能：整張地圖的物件、怪物以前每一格全部都畫(畫面外也畫)；改成只畫畫面附近的(邊界留很寬，畫面上看起來完全一樣)。
     畫面外的怪物仍照常更新跳躍/動作計時(offTickE)。BOSS 一律照畫。緊急關閉：window._mzCullOff=1 */
  const CUL=!window._mzCullOff,vx0=bounds3?x0*T:cam.x,vy0=bounds3?y0*T:cam.y,vx1=bounds3?(x1+1)*T:cam.x+c.vw,vy1=bounds3?(y1+1)*T:cam.y+c.vh,inV=(x,y,mx,up,dn)=>!CUL||(x>vx0-mx&&x<vx1+mx&&y>vy0-dn&&y<vy1+up);
- allyChatTick();OVQ=[];const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({stepSource:['shop','npc','resc','wqn','wqA','wqm'].includes(o.k)?o:null,x:o.x,y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({actor:true,stepSource:e,x:e.x,y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({main:true,actor:true,stepSource:S0,stepHero:hero()?.k,x:S0.x,y:S0.y,f:()=>{drawPlayer();ovl(()=>folBar());hvDraw();try{actPUi()}catch(err){}}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({actor:true,stepSource:t.ps,stepHero:t.k,x:t.ps.x,y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();drawAllyLine();ovl(()=>withActor(i,()=>folBar()))})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(!Realms.trees[TREE]&&!bounds3&&y>0&&L.t[(y-1)*WW+x]!==W)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}}else if(q===LO){const xx=x,yy=y;list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}if(bounds3&&TREE==='desert')Realms.sand3(list,ctx,L,{T,WW,W},x0,y0,x1,y1,S0,valley,mzDetails);else if(Realms.trees[TREE])Realms.push(list,ctx,TREE,L,{T,WW,WH,W},x0,y0,x1,y1,S0);else{natPush(list,y0,y1,vx0,vx1);canoPush(list,x0,y0,x1,y1)}brkPush(list,x0,y0,x1,y1);plantFront(list,y0,y1);drawGI();drawPets();b5Draw();shikiDraw();stepQueue(list,inV);
+ allyChatTick();OVQ=[];const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({stepSource:['shop','npc','resc','wqn','wqA','wqm'].includes(o.k)?o:null,x:o.x,y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({actor:true,stepSource:e,x:e.x,y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({main:true,actor:true,stepSource:S0,stepHero:hero()?.k,x:S0.x,y:S0.y,f:()=>{drawPlayer();ovl(()=>folBar());hvDraw();try{actPUi()}catch(err){}}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({actor:true,stepSource:t.ps,stepHero:t.k,x:t.ps.x,y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();drawAllyLine();ovl(()=>withActor(i,()=>folBar()))})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(!Realms.trees[TREE]&&!bounds3&&y>0&&L.t[(y-1)*WW+x]!==W)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}}else if(q===LO){const xx=x,yy=y;list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}if(bounds3&&TREE==='desert')Realms.sand3(list,ctx,L,{T,WW,W},x0,y0,x1,y1,S0,valley,mzDetails);else if(Realms.trees[TREE])Realms.push(list,ctx,TREE,L,{T,WW,WH,W},x0,y0,x1,y1,S0);else{natPush(list,y0,y1,vx0,vx1);canoPush(list,x0,y0,x1,y1)}brkPush(list,x0,y0,x1,y1);plantFront(list,y0,y1);drawGI();drawPets();b5Draw();shikiDraw();stepQueue(list,inV);groveQueue(list,x0,y0,x1,y1);
  /* ★ 老師 12-21「火法師重擊沒有出現燃燒地面」：火焰地板/專屬玩法地面物件原本只在 3D 模式放進排序清單，2D 畫面完全沒畫 ⇒ 兩種畫面都先放進清單 */
  flameQ(list);sgObjDraw(list);sgZoneDraw(list);springDraw(list);cakeDraw(list);mangaDraw(list);
  if(!bounds3)list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());else{
