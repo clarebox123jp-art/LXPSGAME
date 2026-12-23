@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218eg"></script><script src="courses.js?v=T1218eg"></script>
+<script src="mz_wip.js?v=T1218et"></script><script src="courses.js?v=T1218eg"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -21,8 +21,8 @@ if(drillKey){
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218es"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218eg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218es';
+<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218et';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1270,8 +1270,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218es"></script>
-<script src="../muzha-test/pack-start.js?v=T1218es"></script>
+<script src="../muzha-test/pack-list.js?v=T1218et"></script>
+<script src="../muzha-test/pack-start.js?v=T1218et"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1918,6 +1918,16 @@ function realmOpenRaw(k,progress=realmProgress()){return treeOK(k)&&RealmMobs.un
 let GMP_IN=0;
 function realmOpen(k,progress=realmProgress()){if(GMP&&!GMP_IN){GMP_IN=1;try{return GMP.trees(planted?.ring||2).some(t=>t[0]===k)}catch(e){return false}finally{GMP_IN=0}}return realmOpenRaw(k,progress)}
 function groveMp(o){GMP=o;grovePage=1;planted=null;title()}
+/* ★ T1218et 老師 12-23「連線模式進入關卡也要全員一起看種樹長出來、開門、小人跳進去的過場畫面」：
+   每一台收到出發訊號、英雄圖載好後，先借單人的種樹頁(第 3 頁)播同一段過場(種子發芽→長成大樹→門打開→四位小人跳進去)，播完才真的開局。
+   重新連線接回去(o.resumed)不播；title() 會依「自己擁有的英雄」整理隊伍，所以先記下全隊名單、播之前放回去；最久 9.5 秒一定放行，出錯直接開局。關掉：window._mzMpCutOff=1 */
+function mpGroveCut(o){return new Promise(res=>{let d=0;const tk=teamK.slice(),ld=leader,pl=planted;
+ const fin=()=>{if(d)return;d=1;try{grown=null;teamK=tk.slice();leader=ld;planted=pl;closeModal()}catch(e){}res()};
+ try{if(window._mzMpCutOff||(o&&o.resumed)||drillKey||!planted)return fin();$('load').style.display='none';
+  grown=null;grovePage=3;treeRes=planted.tree;title._ok=1;try{title()}finally{title._ok=0}   /* grown 要先是空的：有值的話種樹頁會直接畫成「已經長好」，就看不到發芽長大 */
+  teamK=tk.slice();leader=ld;planted=pl;const sc=$('scn');if(!sc)return fin();
+  try{sc.querySelector('strong').textContent='🤝 連線出發！'}catch(e){}
+  groveScene(treeRes);plantAnim(fin);setTimeout(fin,9500)}catch(e){console.warn('[連線過場]',e);fin()}})}
 function groveMpEnd(){GMP=null;try{closeModal()}catch(e){}}
 function realmName(k){return TREES[k]?.zone||'木柵森林'}
 function realmLabel(k,ring=ringK()){
@@ -3519,7 +3529,7 @@ function critRoll(base){return Math.random()<base}
 const SPD_MAX=.3,SK_REC=.3,BU_REC=.5,CD_FLOOR=.3,CD_MIN=2,REC_MIN=.1;
 function spdB(h){return SPD_MAX*spdVal(h)/100*(h&&h.eqB&&h.eqB.tsp&&h.eqB.tsp.ramp==='spd'?1+treRampV(h):1)}
 const RUN_FACTOR=1.48
-function walkRate(h){return 146*(1+spdB(h))*(h.k==='striker'?1.15:1)}
+function walkRate(h){return 146*(1+spdB(h))*(h.k==='striker'?1.15:1)*(h.st&&h.st.sgWind?1.2:1)}   /* ★ T1218et 風術士順風：移動速度 +20% */
 /* ★ 12-19 老師「要如何讓人物走路不會有飄移感」：
    1) 腳步照實際走的距離換格(原本已是)，但一格要走 19／21 點、角色才 39 點高 ⇒ 身體跑太遠腳才換一步，像在滑。改成走路 13、跑步 15 點換一格。
    2) 走路時身體每踩一步微微上下(passing 那兩格最高)，腳下影子跟著縮放；停下時起伏 0.12 秒慢慢收回，不會一下子卡住。
@@ -6262,6 +6272,7 @@ if(LEO_ON){
   bu:{n:'全部買下來！',d:'花 '+LEO.CB+' 知識幣的金幣大噴泉：特技 600% 固定傷害平分給範圍內全部敵人，特技 400% 治療平分給全隊（倒下的也救回來），全隊無敵 1 回合；放完返還 '+LEO.BU_BACK+' 點爆發能量。錢不夠時傷害和治療只剩三分之一，不能救人也沒有無敵。'}};
  SK.leona={s1:h=>leoCast('s1',h),s2:h=>leoCast('s2',h),bu:h=>leoCast('bu',h)};
  for(const set of [HATK,HCHANT,HHIT])set.add('leona');if(!LEO_TMP){HROLL.add('leona');HLEFT.add('leona')}
+ MZ_EYE.leona=['大小姐·蕾歐娜.webp',.498,.1112,.0452];   /* ★ T1218et 開放：立繪雙眼位置(量綠色虹膜) */
  HROLE.leona=['heal','sup'];CHANT_EL.leona='light';HPJ.leona=LEO_TMP?'holy':'coin';areaCodes.leona='e460 f m360';
  if(window.MZT_RAR)window.MZT_RAR[LEO.N]='SSR';
  if(window.__mzLabPics)window.__mzLabPics[LEO.N]=LEO.N+'.webp';
@@ -12933,7 +12944,7 @@ function drawEnemy0(e0){if(e0.hidden2){const y=e0.y-(e0.gh||0)*12;ctx.save();ctx
    有利狀態：身體外圍一圈會轉的光環(後半圈畫在角色後面、前半圈畫在前面，看起來是包住身體)，每種狀態一種顏色，最多疊 3 圈。
    不利狀態：頭上一排異常符號(最多 4 個)，會輕輕上下飄。 */
 const DEBI={charm:'💗',wet:'💧',magic:'🎵',freeze:'🧊',stun:'💫',para:'⚡',sleep:'💤',root:'🌿',bloomCharm:'🌸',confuse:'❓',slow:'🐌',blind:'🙈',poison:'☠️',burn:'🔥',bleed:'🩸',reverse:'🔄',nobuff:'🚫',noheal:'🩹',healcut:'💉',vuln:'💔',breakBlock:'💦',rest:'😮‍💨'};
-const BUFC={regen:'#7dff9a',shield:'#8fd8ff',invinc:'#fff3a0',haste:'#9ef0ff',spdUp:'#9ef0ff',start:'#9ef0ff',dr:'#b9c4ff',atkup:'#ff9a5a',awaken:'#ff4a6a',pure:'#ffffff',deathless:'#ff6a5a',guard:'#ffd54a',relay:'#ffd54a',flash:'#ffb347',dribble:'#ffb347',blkUp:'#b9c4ff',sureBlock:'#b9c4ff',reflect:'#e0a0ff',react:'#9ef0ff',chG:'#b79bff',staFree:'#57e88a',staUp:'#b4ec3c',ctrlImmune:'#ffd98a'};
+const BUFC={regen:'#7dff9a',shield:'#8fd8ff',invinc:'#fff3a0',haste:'#9ef0ff',spdUp:'#9ef0ff',start:'#9ef0ff',dr:'#b9c4ff',atkup:'#ff9a5a',awaken:'#ff4a6a',pure:'#ffffff',deathless:'#ff6a5a',guard:'#ffd54a',relay:'#ffd54a',flash:'#ffb347',dribble:'#ffb347',blkUp:'#b9c4ff',sureBlock:'#b9c4ff',reflect:'#e0a0ff',react:'#9ef0ff',chG:'#b79bff',staFree:'#57e88a',staUp:'#b4ec3c',ctrlImmune:'#ffd98a',sgWind:'#bff0c0'};
 function stBuffK(st){const r=[];if(!st)return r;for(const k in st)if(BUFC[k])r.push(k);return r}   /* ★ 12-19 給 Codex 環繞增益用：目前身上的增益代號 */
 function stBuffs(st){const r=[];if(!st)return r;for(const k in st)if(BUFC[k]&&r.indexOf(BUFC[k])<0)r.push(BUFC[k]);return r.slice(0,3)}
 /* ★ 12-19 老師：「角色身上的環繞 buff 特效不要有圓圈的線條，只要有特效圖案環繞就好…要很精緻、小巧」——交 Codex 重做(請求 1219g)。
@@ -12970,7 +12981,7 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
    巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88(木靈使、菇女、雙星姊妹是幼兒體型)；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
    這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
 const BODY_H={alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
-const SIZE_T={mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
+const SIZE_T={leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
 /* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
 function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;
@@ -13280,8 +13291,8 @@ function _hx(el,v){v=String(v);if(window._mzHudOld||el._h!==v){el._h=v;el.innerH
    ST_UI：[圖示, 效果說明]；沒列在這裡但 STN 有名字的狀態用預設圖示。緊急關閉 window._mzStsOld=1(回到舊的文字版) */
 const STS_MAX=6,ST_BAD=new Set(['charm','breakBlock','weak']);
 const ST_UI={bloomCharm:['🌸','會攻擊同伴，也會被玩家普攻打傷。用淨化技能或淨化光芒解除。'],poison:['☠️','每秒扣一點血'],burn:['🔥','著火了，每秒扣血；碰到水會熄掉'],slow:['🐌','走路變慢'],freeze:['🧊','被冰住不能動；碰到火會融化'],wet:['💧','身體濕濕的：碰到冰會結凍'],blind:['🙈','看不清楚，攻擊容易打不中'],stun:['💫','頭暈暈的，暫時不能行動'],para:['⚡','麻掉了，暫時不能行動'],sleep:['💤','睡著了，暫時不能行動'],root:['🌿','被纏住，不能移動'],reverse:['🔄','方向顛倒：往左會變往右'],magic:['🎵','被魔音干擾'],confuse:['❓','狂亂：分不清方向'],vuln:['💔','受到的傷害變多'],nobuff:['🚫','暫時得不到有利狀態'],charm:['💗','被魅惑了'],breakBlock:['💦','盾被打破，暫時不能格擋'],weak:['😵','虛弱：攻擊和能力變弱'],
- regen:['💚','每秒慢慢回血'],shield:['🛡️','護盾先幫你擋傷害'],invinc:['✨','無敵：完全不會受傷'],haste:['💨','動作變快'],spdUp:['💨','動作變快'],start:['💨','起跑衝刺：動作變快'],n9haste:['💨','動作變快'],dr:['🪨','受到的傷害變少'],atkup:['⚔️','攻擊力提高'],pure:['🤍','不會中不利狀態'],ctrlImmune:['🦾','不會被暈眩、冰凍這類控制'],deathless:['❤️‍🔥','血量不會掉到 0'],guard:['🧿','保命：擋下一次會倒下的傷害'],blkUp:['🔰','格擋更容易成功'],sureBlock:['🧱','一定格擋成功'],reflect:['🪞','把受到的傷害彈回去'],thorn:['🪞','把受到的傷害彈回去'],n9ref:['🪞','把受到的傷害彈回去'],evade:['🌀','比較容易閃過攻擊'],staFree:['🪶','做動作不花耐力'],staUp:['🍃','耐力回得比較快'],rest:['😮‍💨','調息中，正在恢復'],n9float:['🎈','漂浮在空中'],mzBless:['🌊','媽祖庇佑'],awaken:['😈','魔尊覺醒：能力大幅提升'],relay:['🏃','接力'],flash:['🔆','閃燃'],dribble:['🏀','運球中'],react:['⚡','反應變快']};
-const STS_NM={n9haste:'加速',n9float:'漂浮',n9ref:'反彈',react:'快速反應'};
+ regen:['💚','每秒慢慢回血'],shield:['🛡️','護盾先幫你擋傷害'],invinc:['✨','無敵：完全不會受傷'],haste:['💨','動作變快'],spdUp:['💨','動作變快'],start:['💨','起跑衝刺：動作變快'],n9haste:['💨','動作變快'],sgWind:['🍃','順風：移動速度 +20%'],dr:['🪨','受到的傷害變少'],atkup:['⚔️','攻擊力提高'],pure:['🤍','不會中不利狀態'],ctrlImmune:['🦾','不會被暈眩、冰凍這類控制'],deathless:['❤️‍🔥','血量不會掉到 0'],guard:['🧿','保命：擋下一次會倒下的傷害'],blkUp:['🔰','格擋更容易成功'],sureBlock:['🧱','一定格擋成功'],reflect:['🪞','把受到的傷害彈回去'],thorn:['🪞','把受到的傷害彈回去'],n9ref:['🪞','把受到的傷害彈回去'],evade:['🌀','比較容易閃過攻擊'],staFree:['🪶','做動作不花耐力'],staUp:['🍃','耐力回得比較快'],rest:['😮‍💨','調息中，正在恢復'],n9float:['🎈','漂浮在空中'],mzBless:['🌊','媽祖庇佑'],awaken:['😈','魔尊覺醒：能力大幅提升'],relay:['🏃','接力'],flash:['🔆','閃燃'],dribble:['🏀','運球中'],react:['⚡','反應變快']};
+const STS_NM={sgWind:'順風',n9haste:'加速',n9float:'漂浮',n9ref:'反彈',react:'快速反應'};
 function stsList(h){const r=[];if(!h||!h.st)return r;for(const k in h.st){const o=h.st[k];if(!o||!(STN[k]||STS_NM[k])||!(o.t>0))continue;const bad=DEBUFF.includes(k)||ST_BAD.has(k),u=ST_UI[k]||[bad?'⚠️':'⭐',bad?'不利狀態':'有利狀態'];r.push({k,bad,ic:u[0],fx:u[1]+(k==='shield'&&o.v>0?'（還能擋 '+Math.round(o.v)+'）':''),n:STN[k]||STS_NM[k],t:o.t})}
  r.sort((a,b)=>(a.bad-b.bad)||(a.k<b.k?-1:1));return r}
 let STS_OPEN=null;
@@ -15640,7 +15651,8 @@ function mzSigIntro(k,force){const I=SIG_INFO[k],d=HD[k];if(!I||!d)return false;
  const sp=I.how?'<div class="sgSp"><h4>🌟 專屬玩法</h4><p>'+I.how+'</p><p class="sgCt">🎮 怎麼操作：'+I.ctl+'</p></div>':'<div class="sgSp sgSoon"><h4>🌟 專屬玩法</h4><p>製作中，敬請期待！</p></div>';
  const walk='../muzha-test/img/h_'+k+'_walk.webp?v=T1218au';   /* ★ 老師 12-19：說明頁角色圖用走路小人(正面四格動起來)，旁邊放大張全身立繪 */
  o.innerHTML='<div class="sgBox'+(pic?' sgHasArt':'')+(I.how&&SIG_IMG.has(k)?' sgHasR':'')+'"><button class="sgX" aria-label="關閉">✕</button>'+(pic?'<div class="sgArt"><img src="'+pic+'" alt="'+d.n+' 全身立繪"></div>':'')+'<div class="sgMain"><div class="sgCols"><div class="sgL"><div class="sgHd"><div class="sgWalk" style="background-image:url(\''+walk+'\')"></div><div><div class="sgNm">'+d.n+'</div><div class="sgRole">🎯 戰鬥定位：'+I.role+'</div></div></div>'
-  +'<p class="sgFt">✨ 特色：'+I.feat+'</p><h4>⚔️ 核心玩法</h4><ul class="sgSk">'+sigSkLine(d.s1)+sigSkLine(d.s2)+(d.bu?'<li>'+sigTy(d.bu)+'<b>'+d.bu.n+'</b>（爆發）</li>':'')+'</ul>'+sp
+  +'<p class="sgFt">✨ 特色：'+I.feat+'</p><h4>⚔️ 核心玩法</h4><ul class="sgSk">'+sigSkLine(d.s1)+sigSkLine(d.s2)+(d.bu?'<li>'+sigTy(d.bu)+'<b>'+d.bu.n+'</b>（爆發）'+(d.bu.d?'：'+String(d.bu.d).replace(/[；。]\s*$/,''):'')+'</li>':'')   /* ★ T1218et 老師 12-23「首次開啟新英雄的介紹頁，要寫出爆發的效果」：爆發整段效果都寫出來(技能一、二維持只寫第一句) */
+  +'</ul>'+sp
   +'</div>'+(I.how&&SIG_IMG.has(k)?'<div class="sgR"><img class="sgShot" src="../muzha-test/img/sig/'+k+'.webp?v=T1218au" alt="'+d.n+' 專屬玩法遊戲畫面" onerror="this.parentNode.remove()"></div>':'')+'</div><button class="sgOk">知道了！</button></div></div>';   /* ★ 12-19 老師：手機上截圖改放右半邊，不用往下捲就看得到全部(.sgCols 左文右圖) */
  {const alt=[walk];try{for(const q of ['_walk','_run']){const u=imU('h_'+k+q);if(!alt.includes(u))alt.push(u)}}catch(e){}let ai=0;const im=new Image();im.onload=()=>{const w=o.querySelector('.sgWalk');if(w){w.style.backgroundImage='url(\''+alt[ai]+'\')';const cw=im.naturalWidth/4,sc=96/cw;w.style.backgroundSize=(im.naturalWidth*sc)+'px '+(im.naturalHeight*sc)+'px';w.style.setProperty('--sgW',(-im.naturalWidth*sc)+'px');w.classList.add('on')}};im.onerror=()=>{if(++ai<alt.length)im.src=alt[ai];else o.querySelector('.sgWalk')?.remove()};im.src=walk}   /* 沒有高解析走路圖：改用舊走路圖，再沒有就用跑步圖 */
  const shut=()=>{o.remove();removeEventListener('keydown',kh,true);setTimeout(()=>{try{window.mzPracticeAsk&&mzPracticeAsk(k)}catch(e){}},250)},kh=e=>{if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.stopPropagation();e.preventDefault();shut()}};   /* ★ T1218dd 看完特色介紹接著問要不要試玩訓練 */
@@ -16440,9 +16452,10 @@ SG.hotgirl={hurt(h){if(h.sgRage0>time)return;h.sgRage=(h.sgRage||0)+1;if(h.sgRag
 /* 幽幽：翻滾變成幽靈 3 秒，不會受傷(20 秒一次) */
 SG.youyou={roll(h){if(!cdOk(h,'ghost',20))return;h.sgGh=time+3;say(S0.x,S0.y-130,'👻 幽靈化！','#d8e0ff')},dr(h,t){return t===h&&h.sgGh>time?0:1},
  draw(h){if(!(h.sgGh>time)||h!==H())return;if(SGF.bubble(S0.x,S0.y-32,22,38,'#d8e0ff',.7)){if(MZQ<2)SGF.stamp('mist',S0.x,S0.y-6,40,18,.7);return}const c=c2(0,.3);c.fillStyle='#d8e0ff';c.beginPath();c.ellipse(S0.x,S0.y-34,22,38,0,0,7);c.fill();c.restore()}};
-/* 風術士：重擊吹出順風 6 秒，隊友傷害 +10%、敵人遠程攻擊被吹偏(受傷 -40%) */
-SG.windmage={heavy(h){if(!cdOk(h,'tail',12))return;h.sgTail=time+6;say(S0.x,S0.y-140,'🍃 順風！','#bff0c0')},
- dmg(h){return h.sgTail>time?1.1:1},dr(h,t,amt,o,src){return h.sgTail>time&&isRanged(src)?.6:1}};
+/* 風術士：重擊吹出順風 6 秒，全隊移動速度 +20%、敵人遠程攻擊被吹偏(受傷 -40%)
+   ★ T1218et 老師 12-23「風術士的隊友傷害+10%改成移動速度+20%」：改掛「順風」狀態(st.sgWind，跟著狀態同步給連線隊友)，walkRate 乘 1.2；傷害加成拿掉 */
+SG.windmage={heavy(h){if(!cdOk(h,'tail',12))return;h.sgTail=time+6;try{for(const t of alive())addSt(t,'sgWind',.6,1)}catch(e){}say(S0.x,S0.y-140,'🍃 順風！移動速度 +20%','#bff0c0')},
+ dmg(h){return 1},dr(h,t,amt,o,src){return h.sgTail>time&&isRanged(src)?.6:1}};
 /* 我的豚豚：重擊翻肚子賣萌，附近小怪 40% 停手 3 秒看牠 */
 SG.dolphin={heavy(h){if(!cdOk(h,'cute',10))return;let n=0;for(const e of foes(S0.x,S0.y,3*TL))if(!e.boss&&Math.random()<.4){stun(e,3);n++;say(e.x,e.y-eH(e)-20,'💕','#ffb0d0')}say(S0.x,S0.y-140,'🐬 賣萌！'+(n?n+' 隻看呆了':''),'#ffb0d0')}};
 /* 阿蘇火山龍王：血量降到 10% 以下時火山噴發(60 秒一次)，落下 5 顆火山彈 */
@@ -16501,7 +16514,7 @@ const INFO_B4={
  mermaid:['輔助治療','人魚之歌：在水邊更會治療','美人魚在水邊或水裡時，每 2 秒多幫全隊回 2% 血。','帶隊伍到水邊打'],
  hotgirl:['近戰輸出','暴走：怒氣滿了變強','被打越多怒氣越高(腳下的條)，滿 10 次自動暴走 6 秒，傷害 ×1.5。','不用按'],
  youyou:['坦克','幽靈化：短暫不受傷','翻滾時變成幽靈 3 秒不會受傷(20 秒一次)。','按翻滾'],
- windmage:['輔助','順風：子彈被吹偏','重擊吹出順風 6 秒：隊友傷害 +10%，敵人的遠程攻擊被吹偏(受傷 -40%)。','按重擊'],
+ windmage:['輔助','順風：子彈被吹偏','重擊吹出順風 6 秒：全隊移動速度 +20%，敵人的遠程攻擊被吹偏(受傷 -40%)。','按重擊'],
  dolphin:['輔助','賣萌：小怪看呆了','重擊翻肚子賣萌，附近小怪有 40% 停手 3 秒看牠(BOSS 不受影響)。','按重擊'],
  aso:['近戰輸出','火山噴發：危急時爆發','血量降到 10% 以下時火山噴發(60 秒一次)，落下 5 顆火山彈砸敵人。','不用按'],
  zhuyue:['輔助治療','魔界花園：治療花、食人花','重擊種花 8 秒，治療花(隊友回血)和食人花(咬敵人)每 2 秒輪流開。','按重擊'],
@@ -19111,7 +19124,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClo
  /* o={team,me,seed,ring,host:是不是隊長那台,seat:{英雄代號:座位號},cards:{英雄代號:{L,hp,atk,sp,spd,p}}} */
  start(o,done){if(!realmOpen(o.route?.tree||'bamboo'))return realmLocked(o.route.tree);teamK=o.team.slice(0,4);leader=teamK[o.me]||teamK[0];const route=o.route||{};if(Object.hasOwn(QDB,route.sub))subject=route.sub;planted={idx:-2,map:o.seed,knowledge:route.knowledge!==false,star:route.star!==false,orb:route.orb!==false,sub:subject,exam:reviewBooks.includes(route.exam)?route.exam:undefined,puz:PK.includes(route.puz)?route.puz:PK[o.seed%PK.length],rew:RK.includes(route.rew)?route.rew:RK[0],ring:Math.max(1,Math.min(3,o.ring|0)),tree:treeOK(route.tree)?route.tree:'bamboo',used:1};grown=null;svSkip=1;if(TUTL)tutRestore();S0=null;
   try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
-  heroLoad(teamK).then(()=>{$('load').style.display='none';if(newRun()===false)return title();S0.mp=o.host?1:2;invSplit(S0);S0.ens.forEach((e,i)=>{e.oi=i});window.__mzMP.stash=S0.ens.slice();if(S0.mp===2){S0.ens.length=0}S0.team.forEach(t=>{t.seat=(o.seat&&o.seat[t.k])||0;try{const g=gemNetOk(window.__mzMP.mine?.(t.k)?gemNetOf(t.k):o.cards?.[t.k]?.g);if(g&&(Object.keys(g.sources).length||Object.keys(g.gemAttr).length||Object.keys(g.gemAtk).length||Object.keys(g.gemDef).length)){t.gemNet=g;eqRecalc(t);t.hp=t.mh}}catch(e){}});
+  heroLoad(teamK).then(()=>mpGroveCut(o)).then(()=>{$('load').style.display='none';if(newRun()===false)return title();S0.mp=o.host?1:2;invSplit(S0);S0.ens.forEach((e,i)=>{e.oi=i});window.__mzMP.stash=S0.ens.slice();if(S0.mp===2){S0.ens.length=0}S0.team.forEach(t=>{t.seat=(o.seat&&o.seat[t.k])||0;try{const g=gemNetOk(window.__mzMP.mine?.(t.k)?gemNetOf(t.k):o.cards?.[t.k]?.g);if(g&&(Object.keys(g.sources).length||Object.keys(g.gemAttr).length||Object.keys(g.gemAtk).length||Object.keys(g.gemDef).length)){t.gemNet=g;eqRecalc(t);t.hp=t.mh}}catch(e){}});
    /* 開局卡牆：newRun 裡的 mzSpawnFix 已經處理(只看地圖，每台算出來一樣) */
    if(MZF_ON){S0.rid='MP'+o.seed;let sv=null;try{sv=JSON.parse(sessionStorage.getItem('mp_run')||'null')}catch(err){}if(sv&&sv.seed===o.seed&&sv.id)RUN={id:sv.id,full:!!sv.full,pending:false};   /* 斷線重連：沿用同一個開局號碼，不重複算一局 */else{runBegin();const r0=RUN,iv=setInterval(()=>{if(r0.pending)return;clearInterval(iv);if(r0.id)try{sessionStorage.setItem('mp_run',JSON.stringify({seed:o.seed,id:r0.id,full:r0.full}))}catch(err){}},400)}}else{RUN={id:null,full:false,pending:false};if(MPK_ON)S0.rid='MP'+o.seed}   /* ★ 12-15 正式模式連線場：每個人各自向主遊戲要開局號碼、各自結算 */buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};try{closeModal()}catch(e){}paused=false;if(done)done()})},
  /* 連線模組要動到引擎內部的地方，都集中在這裡 */

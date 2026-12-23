@@ -671,7 +671,7 @@ function startGame(r){if(!G.routes().trees.some(t=>t[0]===(parse(r.meta.cfg).rou
    if(!target||target.k!==k)return
    Object.assign(target,cardOf(k));room.card[mySeat]=JSON.stringify(c);writeMyCard(c)
   }
-  G.start({team:team,me:me,route:c.route,seed:r.meta.seed,ring:r.meta.ring||1,host:isHost,seat:seat,cards:cards},function(){var S=G.S;
+  G.start({team:team,me:me,route:c.route,seed:r.meta.seed,ring:r.meta.ring||1,host:isHost,seat:seat,cards:cards,resumed:resumed},function(){var S=G.S;
     tiles0=Array.prototype.slice.call(G.eng.tiles());objN0=G.eng.objs().length;
     applyCtl(true);G.tick=tick;G.sw=wantSwitch;G.act=onLocalAct;if(isHost)G.onTele=onTele;
     stat.t0=performance.now();lastW=stat.t0;

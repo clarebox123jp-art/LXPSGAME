@@ -6,7 +6,7 @@
    【測試】只有在自己電腦(127.0.0.1／localhost)而且測試程式先設 window.__mzWipDev=1 才會暫時打開，並改用暫代圖；正式網站上這個旗標沒有作用。 */
 (function(){
  var OPEN={
-  leona:0   /* 大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)：等 Codex「迷宮新英雄_動作圖與特效請求_1223」全部交件 */
+  leona:1   /* 大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)：Codex 動作圖 12 張(mazeArt1223/22)＋特效 9 張(27/leonaFX)到齊，老師 12-23「已全部生好，做進迷宮中」⇒ T1218et 開放 */
  };
  var dev=false;
  try{dev=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.__mzWipDev===1}catch(e){dev=false}
