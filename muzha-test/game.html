@@ -6141,13 +6141,20 @@ function mztStrip(){try{if(!mzRL()||!WH_ON||!Array.isArray(OWN)||teaSv())return;
 function mztStore(){try{localStorage.setItem('mzt_save',JSON.stringify(MZT))}catch(e){}try{acctNow()}catch(e){}}   /* ★ 12-20 存檔稽核：招募卷、解鎖、命星一變就立刻送帳號雲端(不等 60 秒) */
 /* ★ T1218ds 老師 12-22「登入個人帳號從主遊戲進入的玩家，可以提前解鎖 4 隻已有的 SSR 和 1 隻 UR」：
    只限主遊戲登入進來(這一頁的上一層是幻境首頁、首頁的帳號存檔有效，再上一層是主遊戲 _mzBridge)；名單＝主遊戲已擁有的英雄。
-   在「換隊伍」點上鎖的 SSR／UR，主遊戲有這位就出現「免費提前解鎖」(按兩次確定，選了不能換)；選過的記在 mzt_save.pre，跟著帳號存檔。 */
+   在「英雄召集中」(編組)點上鎖的 SSR／UR，主遊戲有這位就可以免費解鎖(按兩次確定，選了不能換)；選過的記在 mzt_save.pre，跟著帳號存檔。
+   ★ 12-23 老師「沒有辦法解鎖…是我沒找到？」→「最簡單的解鎖方式，就是…消耗招募券解鎖的那顆按鈕，改成還有幾分之幾張免費招募券可以使用。用完四張就改成正常的招募券解鎖」：
+     免費和用卷是同一顆按鈕、同一個位置(mztFocus)：還有免費券而且這位英雄符合資格 ⇒「🎟 免費招募券解鎖（還有 x／4 張）」；用完就回到原本的招募卷按鈕。
+   ★ 12-23 老師「公開試玩版也給，因為沒有主遊戲的解鎖記錄所以公開試玩版是任選」：mztPreMode()＝
+     main(從主遊戲登入進來：只能用在主遊戲已經擁有的英雄)／any(公開試玩版，訪客或登入都算：全部 SSR／UR 任選)／none(不適用，或主遊戲登入但帳號存檔還沒接上)。
+     名額一律記在同一筆 mzt_save.pre(SSR 4、UR 1，讀檔時也只認前 4／前 1)；公開版登入帳號和主遊戲登入是同一份帳號紀錄(mz_account.js)，所以合計還是 4＋1，任選解鎖的英雄在主遊戲登入版照樣認(own 名單不看主遊戲有沒有)。 */
 const MZT_PRE={SSR:4,UR:1};
+function mztPreMode(){try{if(!MZT_ON||drillKey)return 'none';let b=null;try{const m=parent!==window?parent.parent:null;b=m&&m!==parent&&m._mzBridge}catch(e){}const i=b&&b.info&&b.info();if(i&&i.login)return mztMainOwn()?'main':'none';return 'any'}catch(e){return 'none'}}
+function fmLockT(){if(!(FM_TEA&&FM_TEA.lock))return false;const t=performance.now();if(t-(fmLockT._t||0)>3500){fmLockT._t=t;toast('⏸ 有暫停中的探險：現在只能解鎖英雄，不能換隊伍',2600)}return true}
 function mztMainOwn(){try{const a=parent!==window&&parent.MZTrialAccount;if(!a||!a.valid()||!a.has('mzt_save'))return null;   /* 只認帳號雲端存檔(每個帳號一份、舊裝置蓋不過新雲端)；絕不寫在這台裝置的共用存檔 */const m=parent.parent,b=m&&m!==parent&&m._mzBridge;if(!b||!b.heroes)return null;const i=b.info&&b.info();if(!i||!i.login)return null;const l=b.heroes();return Array.isArray(l)?l:null}catch(e){return null}}
 function mztPreLeft(r){const p=mztLoad().pre||{};return Math.max(0,(MZT_PRE[r]||0)-((p[r]||[]).length))}
-function mztPreCan(n){const r=mztRar(n);if((r!=='SSR'&&r!=='UR')||!MZT_ON)return false;if(mztLoad().own.includes(n)||mztPreLeft(r)<1)return false;const o=mztMainOwn();return !!(o&&o.includes(n))}
-function mztPreUnlock(k){const n=MZ_NAME[k],r=mztRar(n);if(!n||!mztPreCan(n))return false;const s=mztLoad();(s.pre[r]=s.pre[r]||[]).push(n);s.own.push(n);mztStore();try{parent.MZTrialAccount.flush&&parent.MZTrialAccount.flush()}catch(e){}loadOwn();   /* 用掉一次立刻送雲端(不等 60 秒)，另一台裝置同時再選會被雲端版本擋下 */
- if(window.mzUnlockShow){try{window.mzUnlockShow(k,r,()=>{try{fmDraw()}catch(e){}})}catch(e){toast('🎉 提前解鎖了 '+r+' 英雄「'+n+'」！',2600)}}else toast('🎉 提前解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
+function mztPreCan(n){const r=mztRar(n);if((r!=='SSR'&&r!=='UR')||!MZT_ON)return false;if(mztLoad().own.includes(n)||mztPreLeft(r)<1)return false;const md=mztPreMode();if(md==='any')return true;if(md!=='main')return false;const o=mztMainOwn();return !!(o&&o.includes(n))}
+function mztPreUnlock(k){const n=MZ_NAME[k],r=mztRar(n);if(!n||!mztPreCan(n))return false;const s=mztLoad();(s.pre[r]=s.pre[r]||[]).push(n);s.own.push(n);mztStore();try{parent.MZTrialAccount.valid()&&parent.MZTrialAccount.flush&&parent.MZTrialAccount.flush()}catch(e){}loadOwn();   /* 用掉一次立刻送雲端(不等 60 秒)，另一台裝置同時再選會被雲端版本擋下 */
+ if(window.mzUnlockShow){try{window.mzUnlockShow(k,r,()=>{try{fmDraw()}catch(e){}})}catch(e){toast('🎉 用免費招募券解鎖了 '+r+' 英雄「'+n+'」！',2600)}}else toast('🎉 用免費招募券解鎖了 '+r+' 英雄「'+n+'」！',2600);return true}
 function mztRar(n){return (window.MZT_RAR||{})[n]||'SR'}
 /* ===== ★ 12-13 老師：GM 試玩設定(GM 視窗「🧪 試玩設定」分頁，存在雲端設定區 mzCfg/trial，公開可讀、只有 GM 能寫)。
    all 全部開放／sr 全部 R＋SR／ssr 全部 SSR／ur 全部 UR／init4 初始 4 隻／pick 逐個勾選(英雄名用逗號隔開)：有打開的合起來就是開放名單。
@@ -6181,13 +6188,16 @@ function bossTickets(){
 }
 /* ★ 12-23 存檔防護：勝利畫面重新整理→續玩檔還停在「剩 1 個 BOSS 寶箱」→再開一次又拿一張招募卷(可以一直刷)。
    改成把「這一局已經發過」跟招募卷寫在同一筆存檔裡(tkR 記局號)，同一局不管重開幾次都只發一次。 */
-function mztBossWin(){if(!mzRL()||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();{const rid=String((S0&&S0.rid)||((L&&L.seed)+'_'+(S0&&S0.t0)));if(!Array.isArray(s.tkR))s.tkR=[];if(s.tkR.includes(rid))return;s.tkR.push(rid);if(s.tkR.length>40)s.tkR.splice(0,s.tkR.length-40)}s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，到「換隊伍」點上鎖的英雄就能解鎖！',5200),1500)}
+function mztBossWin(){if(!mzRL()||!(tcfg().tk||MZT_RELOCK))return;const s=mztLoad();{const rid=String((S0&&S0.rid)||((L&&L.seed)+'_'+(S0&&S0.t0)));if(!Array.isArray(s.tkR))s.tkR=[];if(s.tkR.includes(rid))return;s.tkR.push(rid);if(s.tkR.length>40)s.tkR.splice(0,s.tkR.length-40)}s.tk+=1;s.boss++;let ur=0;if(bossTickets().includes('UR')){s.utk++;ur=1}mztStore();mztUrGift();setTimeout(()=>toast('🎟 打贏 BOSS！拿到 1 張「迷宮SSR英雄招募卷」（現在有 '+s.tk+' 張）'+(ur?'，還幸運拿到 1 張「迷宮UR英雄招募卷」！':'')+'，回茶館點左邊的角色頭像（或出發前按「調整隊伍」），再點上鎖的英雄就能解鎖！',6200),1500)}
 function mztFocus(){if(!mzRL())return;const el=$('form'),box=$('fmFocus');if(!el||!box)return;box.classList.remove('lk');let bar=$('mztBar');if(!bar){bar=document.createElement('div');bar.id='mztBar';bar.style.cssText='margin:2px 0 6px;padding:3px 12px;border-radius:99px;background:rgba(20,16,50,.9);border:2px solid #ffcc44;color:#ffe9a8;font-weight:800;font-size:14px;text-align:center';const fb=el.querySelector('.fm-bar2')||el.querySelector('.fm-bar');if(fb)fb.insertAdjacentElement('afterend',bar);else el.appendChild(bar)}
- const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.innerHTML=TK?'<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('SSR')+'"> 迷宮SSR英雄招募卷 '+s.tk+' 張'+'<small style="opacity:.75;font-size:.8em">（保留到正式版開放）</small>'+(s.utk?'　<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('UR')+'"> 迷宮UR英雄招募卷 '+s.utk+' 張':'')+'　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
- try{if(mztMainOwn())bar.innerHTML+='<br><small style="color:#a8ffe0">⭐ 主遊戲提前解鎖：SSR 還能選 '+mztPreLeft('SSR')+'／'+MZT_PRE.SSR+' 位、UR 還能選 '+mztPreLeft('UR')+'／'+MZT_PRE.UR+' 位（點上鎖的英雄挑選）</small>'}catch(e){}
+ const PM=mztPreMode(),PL={SSR:mztPreLeft('SSR'),UR:mztPreLeft('UR')},PF=PM!=='none'&&(PL.SSR||PL.UR);   /* PF＝還有免費招募券(手機橫向高度不夠：有這一行時先省掉「保留到正式版開放」小字，名單才不會被擠掉) */
+ const s=mztLoad(),L=mztLeft('SSR'),TK=tcfg().tk;bar.innerHTML=TK?'<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('SSR')+'"> 迷宮SSR英雄招募卷 '+s.tk+' 張'+(PF&&innerHeight<=520?'':'<small style="opacity:.75;font-size:.8em">（保留到正式版開放）</small>')+(s.utk?'　<img style="height:1.6em;vertical-align:middle" src="'+recruitArt('UR')+'"> 迷宮UR英雄招募卷 '+s.utk+' 張':'')+'　SSR 還有 '+L+' 位沒解鎖':'🔒 上鎖的英雄：老師目前沒有開放';
+ try{if(PF)bar.innerHTML+='<br><small style="color:#a8ffe0">🎟 免費招募券：SSR 還有 '+PL.SSR+'／'+MZT_PRE.SSR+' 張、UR 還有 '+PL.UR+'／'+MZT_PRE.UR+' 張</small>'}catch(e){}
  const k=fmFocus;if(!k)return;if(canUse(k)){try{window.__mzCstFocus&&window.__mzCstFocus(box,k)}catch(e){}return}   /* ★ 12-20 已解鎖的 SSR／UR：顯示命星＋重複招募 */const n=MZ_NAME[k],r=mztRar(n);let h='';
- if(mztPreCan(n))h='<div style="margin-bottom:4px">⭐ 你在主遊戲已經擁有這位英雄！主遊戲登入的玩家可以免費提前解鎖 <b>SSR '+MZT_PRE.SSR+' 位＋UR '+MZT_PRE.UR+' 位</b>（'+r+' 還可以選 '+mztPreLeft(r)+' 位，選了就不能換）</div><button id="mztP" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #4fc3a1;background:linear-gradient(#a8ffe0,#4fd8a8);color:#053a2a;font:inherit;font-weight:800;font-size:16px">🔓 免費提前解鎖</button>';else if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，會送 1 張「迷宮UR英雄招募卷」（還差 '+L+' 位 SSR）';else if(r==='UR'&&s.utk<1)h='<b>🔒 UR 英雄</b>　要用「迷宮UR英雄招募卷」解鎖；打贏 BOSS 有小機率拿到';else if(r!=='UR'&&s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 1 張「迷宮SSR英雄招募卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張迷宮'+(r==='UR'?'UR':'SSR')+'英雄招募卷解鎖這位 '+r+' 英雄（你有 '+(r==='UR'?s.utk:s.tk)+' 張）</button>';
- const d=document.createElement('div');d.className='mztLk';d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5';d.innerHTML=h;box.style.position='relative';box.appendChild(d);box.classList.add('lk');try{fmFit(box)}catch(e){};const b=$('mztU');if(b)b.onclick=()=>{if(mztUnlock(k))fmDraw()};const bp=$('mztP');if(bp)bp.onclick=()=>{if(!bp.dataset.ok){bp.dataset.ok='1';bp.textContent='✅ 再按一次確定（選了不能換）';return}if(mztPreUnlock(k))fmDraw()}}
+ /* 免費券只能用在主遊戲已經擁有的英雄(main)：還有免費券、但這位主遊戲沒有 ⇒ 照常顯示招募卷那顆，下面加一行說明 */
+ const PN=(r==='SSR'||r==='UR')&&PM==='main'&&PL[r]>0&&!mztPreCan(n)?'<div style="margin-top:4px;font-size:.92em;color:#a8ffe0">🎟 免費招募券（'+r+' 還有 '+PL[r]+'／'+MZT_PRE[r]+' 張）只能用在你主遊戲已經擁有的英雄</div>':'';
+ if(mztPreCan(n))h='<button id="mztP" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 免費招募券解鎖這位 '+r+' 英雄（還有 '+PL[r]+'／'+MZT_PRE[r]+' 張）</button>';else if(!TK)h='<b>🔒 老師目前沒有開放這位英雄</b>';else if(r==='X')h='<b>🔒 這位英雄試玩版還沒有開放</b>';else if(r==='UR'&&MZT_RELOCK)h='<b>🔒 UR 英雄</b>　「迷宮UR英雄招募卷」即將開放（全部 SSR 解鎖後，完成高難度任務才能取得）'+(PM!=='none'&&PL.UR<1?'<br><small style="color:#cfe9ff">你的 1 張 UR 免費招募券已經用過了</small>':'');else if(r==='UR'&&L>0)h='<b>🔒 UR 英雄</b>　把全部 SSR 英雄都解鎖之後，會送 1 張「迷宮UR英雄招募卷」（還差 '+L+' 位 SSR）';else if(r==='UR'&&s.utk<1)h='<b>🔒 UR 英雄</b>　要用「迷宮UR英雄招募卷」解鎖；打贏 BOSS 有小機率拿到';else if(r!=='UR'&&s.tk<1)h='<b>🔒 '+r+' 英雄</b>　打贏一場 BOSS 可以拿 1 張「迷宮SSR英雄招募卷」來解鎖';else h='<button id="mztU" style="min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #d99a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font:inherit;font-weight:800;font-size:16px">🎟 用 1 張迷宮'+(r==='UR'?'UR':'SSR')+'英雄招募卷解鎖這位 '+r+' 英雄（你有 '+(r==='UR'?s.utk:s.tk)+' 張）</button>';
+ h+=PN;const d=document.createElement('div');d.className='mztLk';d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5';d.innerHTML=h;box.style.position='relative';box.appendChild(d);box.classList.add('lk');try{fmFit(box)}catch(e){};const b=$('mztU');if(b)b.onclick=()=>{if(mztUnlock(k))fmDraw()};const bp=$('mztP');if(bp)bp.onclick=()=>{if(!bp.dataset.ok){bp.dataset.ok='1';bp.textContent='✅ 再按一次確定（免費招募券用了不能換人）';return}if(mztPreUnlock(k))fmDraw()}}
 /* ===== ★ 12-13 老師：個人倉庫（試玩版，100 格）=====
    存在玩家這台裝置(localStorage「mzt_wh」，實際鍵有 mzT_ 前綴)，只存名稱、數字、編號和圖片網址，不存圖。
    kc 知識幣(不佔格子)／g 裝備(每件一格；on＝穿在哪位英雄身上，下次探險會帶進去；out＝這一局帶出門了)／i 道具數量(每種一格)／carry 下次要帶去探險的道具數量／
@@ -6890,7 +6900,7 @@ function fieldSound(close){
 }
 window.RealmSandAt=(x,y)=>{try{return !!Realms.sandAt?.(TREE,L,x,y,T,WW)}catch(e){return false}};
 window.RealmFeetList=()=>{try{if(!S0||!S0.team)return [];return S0.team.map((t,i)=>i===S0.ai||!t.alive||!t.ps?null:{id:t.k,x:t.ps.x,y:t.ps.y,mv:t.ps.moving,air:t.ps.air||t.ps.z>2,face:t.ps.face}).filter(Boolean)}catch(e){return []}};   /* ★ 12-20 隊友也留腳印 */   /* ★ T1218ai 腳印只踩在沙丘上 */
-window.__mzTeaApi={hasRoll:k=>HROLL.has(k),tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},quizFb:(el,ok)=>{try{qMark(el,ok);qStamp(ok);if(ok)advSfx('sfx-quiz-correct',.6)}catch(e){}},teaForm,fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>false,hasLeft:k=>HLEFT.has(k),   /* ★ 12-21 劍士已併入 HLEFT(茶館/戰鬥/圖鑑同一套 192 獨立左向，不再二次鏡射) */   /* ★ 12-20 老師「茶館劍士還沒更新成高解析度版」：劍士舊八方向圖是 96 格低解析，茶館改用 192 格走/跑/跳＋獨立左向圖(跟迷宮一樣) */
+window.__mzTeaApi={hasRoll:k=>HROLL.has(k),tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},quizFb:(el,ok)=>{try{qMark(el,ok);qStamp(ok);if(ok)advSfx('sfx-quiz-correct',.6)}catch(e){}},teaForm,lockForm:cb=>teaLockForm(cb),fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>false,hasLeft:k=>HLEFT.has(k),   /* ★ 12-21 劍士已併入 HLEFT(茶館/戰鬥/圖鑑同一套 192 獨立左向，不再二次鏡射) */   /* ★ 12-20 老師「茶館劍士還沒更新成高解析度版」：劍士舊八方向圖是 96 格低解析，茶館改用 192 格走/跑/跳＋獨立左向圖(跟迷宮一樣) */
 teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf,mspUrl:k=>SPX.includes(k)?'../muzha-test/img/m_'+k+'_spx.webp?v='+(/^(bat|hornet|stag)$/.test(k)?'1222a':'1220a'):imU('m_'+k+'_sp'),mspPad:k=>SPX.includes(k)?24:0,mob192:k=>FM192.includes(k)||XSP.includes(k)||dzM(k)}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
  matList,matIcon,matNote,matTake,hScale:k=>hScale(k),wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{if(window.__mzDexOpen)window.__mzDexOpen();else toast('英雄圖鑑還在準備中')}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */
@@ -14171,6 +14181,8 @@ let fmRoom=null
 /* ★ T1218o 老師 12-18「茶館按 P 的英雄編組頁右下要能替換四個隊員(單人模式變成無法替換很怪)」：單人改開完整四人編組(茶館版：不用按準備、按「完成編組」回茶館)；連線房間仍用只換自己的頁面 */
 let FM_TEA=null;
 function teaForm(refresh){const pp=paused;FM_TEA={refresh,pp};formation(()=>{})}
+/* ★ 12-23 茶館有暫停中的探險時點頭像：原本整個擋掉(連解鎖英雄都不行) ⇒ 改成可以打開英雄召集看英雄、解鎖英雄，但隊伍和隊長不准動(關掉時再還原一次保險) */
+function teaLockForm(refresh){const pp=paused;FM_TEA={refresh,pp,lock:{tk:teamK.slice(),ld:leader}};formation(()=>{})}
 /* ★ 12-20 老師「暫停鍵打開的設定視窗新增編組頁，打開英雄召集畫面方便替換和整備角色；迷宮中也是」：
    迷宮中(單人)也能開英雄召集換人：人數不變；換上來的英雄沿用被換下那格的血量比例、能量、爆發冷卻和位置(倒下的那格換上來也是倒下，不能用換人復活)；被換下的英雄身上的裝備放回包包。
    連線、戰鬥中(知識戰/遭遇戰)、BOSS、教學關不能換。 */
@@ -14186,7 +14198,7 @@ function runFormApply(old){const ks=teamK.slice();if(!S0||S0.team.length!==old.l
  STA.v=sta.v;STA.ex=sta.ex;STA.t=sta.t;
  const ai=Math.max(0,ks.indexOf(leader));S0.team=nt;S0.ai=ai;try{buildTeamHud()}catch(e){}try{switchTo(ai,1)}catch(e){}
  toast(chg?'🔁 換好隊員了！被換下的英雄裝備已放回包包':'隊伍順序已更新',2200)}
-function teaFormEnd(){const t=FM_TEA;FM_TEA=null;if(!t)return;fmClose();fmDone=null;saveOpt();paused=t.pp;try{t.refresh&&t.refresh()}catch(e){}}
+function teaFormEnd(){const t=FM_TEA;FM_TEA=null;if(!t)return;fmClose();fmDone=null;if(t.lock){teamK=t.lock.tk.slice();leader=t.lock.ld}saveOpt();paused=t.pp;try{t.refresh&&t.refresh()}catch(e){}}
 function pickTea(current,online,refresh){
  const back=()=>roomFormation(null)
  const assign=k=>{
@@ -14259,6 +14271,10 @@ function roomFocus(){
  b.onclick=()=>{if(fmPickCD())return;m.assign(k)}
  const note=box.querySelector('.fm-dexT')
  if(note)note.textContent=m.quick?'選好後直接回到茶館':m.seats.some((s,i)=>s.k===k&&i+1!==m.target)?'隊友已選用，出發前請避免重複':'點下方自己或負責的電腦隊友換角'
+ /* ★ 12-23 連線換角畫面沒有解鎖鈕：上鎖的英雄說清楚要回單人茶館解鎖 */
+ try{box.classList.remove('lk');if(mzRL()&&!canUse(k)&&HD[k]){const d=document.createElement('div');d.className='mztLk';d.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(20,16,50,.94);border:2px solid #ffcc44;color:#fff;font-size:14px;text-align:center;line-height:1.5'
+  d.innerHTML='🔒 這位英雄還沒解鎖。連線中不能解鎖，請先回<b>單人茶館</b>（離開連線房間）→ 點左邊的角色頭像打開「英雄召集」→ 點這位英雄解鎖'+(mztPreCan(MZ_NAME[k])?'<br><small style="color:#a8ffe0">🎟 這位可以用免費招募券解鎖</small>':'')
+  box.style.position='relative';box.appendChild(d);box.classList.add('lk')}}catch(e){}
  fmFit(box)
 }
 // 預設只引用英雄與至寶編號。圖鑑中的配點、裝備、經驗以英雄本人為準。
@@ -14415,7 +14431,7 @@ function fmCard(k,no){if(!hMatch(k)||!fmMatch(k))return '';const n=MZ_NAME[k]||H
 /* ★ 12-19 老師「編組中快速點選角色時會導致走路小人破圖變型，將編組選人增加冷卻 1 秒」：單人編組、連線編組的選人(加入／換角)都要隔 1 秒 */
 let FM_PICK_T=0;function fmPickCD(){const t=performance.now();if(t-FM_PICK_T<1000){try{toast('選太快了，等一下再點',900)}catch(e){}return true}FM_PICK_T=t;return false}
 function fmDraw(){const restore=mzScroll($("form"));const el=$('form');if(!el)return;const tk=HKEYS.filter(canUse),tkNo=HKEYS.filter(k=>!canUse(k)),lockN=ALLH.filter(n=>!MZ_READY[n]&&owns(n));
- el.innerHTML='<button class="fm-back" id="fmB">← 返回</button><div class="fm-top"><h2>▸ 英雄召集中'+(fmRoom?'':'<button id="fmSlots">預設陣容</button>')+'</h2><p>選 4 位英雄一起出發吧！（已選 '+teamK.length+' / 4）</p></div>'
+ el.innerHTML='<button class="fm-back" id="fmB">← 返回</button><div class="fm-top"><h2>▸ 英雄召集中'+(fmRoom?'':'<button id="fmSlots">預設陣容</button>')+'</h2><p>'+(FM_TEA&&FM_TEA.lock?'⏸ 有暫停中的探險：現在只能看英雄、解鎖英雄，隊伍不會變':'選 4 位英雄一起出發吧！（已選 '+teamK.length+' / 4）')+'</p></div>'
  +'<div class="fm-body"><div class="fm-left"><div class="fm-bar"><span>篩選：</span>'+HFILT.map(f=>'<button class="hps'+(f[0]===hFilt?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>'
  +'<div class="fm-bar fm-bar2">'+(window.MZT_RAR?'<i class="fm-g"><span>稀有度：</span>'+[['all','全部']].concat(FM_RAR.filter(r=>HKEYS.some(k=>fmRarOf(k)===r)).map(r=>[r,r])).map(f=>'<button class="hps'+(f[0]===fmRar?' on':'')+'" data-r="'+f[0]+'">'+f[1]+'</button>').join('')+'</i>':'')
   +'<i class="fm-g"><span>LV：</span>'+FM_LV.map(f=>'<button class="hps'+(f[0]===fmLv?' on':'')+'" data-l="'+f[0]+'">'+f[1]+'</button>').join('')+'</i><button class="hps fm-sort'+(fmSort!=='def'?' on':'')+'" id="fmSort">↕ '+FM_SORT.find(x=>x[0]===fmSort)[1]+'</button></div>'
@@ -14431,7 +14447,7 @@ function fmDraw(){const restore=mzScroll($("form"));const el=$('form');if(!el)re
   }if(teamK.includes(k)){if(FM_RD.has(k))fmDraw();else fmOut(k);return}   /* ★ 12-14 老師：「編組頁左邊點一下英雄就直接加入/離開，這裡有個音效換輕音。也可以按右邊的『加入隊伍』『離開隊伍』按鈕。」 */
   if(canUse(k)){fmIn(k);return}fmDraw()});
  if(!fmRoom)el.querySelectorAll('.fm-slot.on').forEach(c=>{c.onclick=()=>{fmFocus=c.dataset.k;fmDraw()};chibi(c.dataset.k,c.querySelector('canvas'))});
- if(!fmRoom)$('fmSlots').onclick=fmPresets
+ if(!fmRoom)$('fmSlots').onclick=()=>{if(fmLockT())return;fmPresets()}
  $('fmB').onclick=()=>{if(FM_TEA){teaFormEnd();return}fmClose();fmDone=null;departure=null;TEA_NEXT=1;title()};
  $('fmGo').onclick=()=>{if(FM_TEA){if(teamK.length)teaFormEnd();return}if(!teamK.length||!teamK.every(k=>FM_RD.has(k)&&canUse(k)))return;saveOpt();fmClose();const d=fmDone;fmDone=null;if(d)d()};
  $('fmNone').textContent=el.querySelector('.fm-card[data-k]')?'':'這一類還沒有可以用的英雄，換個篩選看看吧！';
@@ -14515,8 +14531,8 @@ function fmReadyUi(){if(!MZTEST)return;const el=$('form'),go=$('fmGo');if(!el||!
  if(inT){rb.style.display='';const sm=innerWidth<900;rb.style.padding=sm?'4px 8px':'6px 14px';rb.style.fontSize=sm?'13px':'';rb.disabled=FM_RD.has(k);rb.textContent=FM_RD.has(k)?'✓ 已準備':(sm?'👍 準備好了':'👍 '+HD[k].n+' 準備好了');rb.onclick=()=>{if(!FM_RD.has(k)){FM_RD.add(k);try{advSfx('sfx-reward-use',.5)}catch(e){}const t=teamK.find(x=>!FM_RD.has(x));if(t)fmFocus=t}fmDraw()}}
  else if(nx){rb.style.display='';rb.textContent='👉 看 '+HD[nx].n;rb.onclick=()=>{fmFocus=nx;fmDraw()}}else rb.style.display='none'}
 /* ★ 12-14 老師：移出隊伍的共用入口(左邊點隊伍裡的英雄、右邊預覽的「離開隊伍」鈕)。隊伍至少留 1 位 */
-function fmOut(k){if(FM_RD.has(k)||!teamK.includes(k))return;if(teamK.length<=1){toast('隊伍至少要留 1 位英雄喔！',1800);fmDraw();return}teamK=teamK.filter(x=>x!==k);if(leader===k)leader=teamK[0]||null;try{advSfx('sfx-sel',.45,0)}catch(e){}saveOpt();fmDraw()}
-function fmIn(k){if((teamK.length&&teamK.every(x=>FM_RD.has(x)))||teamK.includes(k)||!canUse(k))return;if(teamK.length>=4){toast('隊伍滿 4 位了，先點一位隊友讓他離開吧！',1800);fmDraw();return}teamK.push(k);if(!leader)leader=k;try{advSfx('sfx-sel',.5,0)}catch(e){}saveOpt();fmDraw()}
+function fmOut(k){if(fmLockT()){fmDraw();return}if(FM_RD.has(k)||!teamK.includes(k))return;if(teamK.length<=1){toast('隊伍至少要留 1 位英雄喔！',1800);fmDraw();return}teamK=teamK.filter(x=>x!==k);if(leader===k)leader=teamK[0]||null;try{advSfx('sfx-sel',.45,0)}catch(e){}saveOpt();fmDraw()}
+function fmIn(k){if(fmLockT()){fmDraw();return}if((teamK.length&&teamK.every(x=>FM_RD.has(x)))||teamK.includes(k)||!canUse(k))return;if(teamK.length>=4){toast('隊伍滿 4 位了，先點一位隊友讓他離開吧！',1800);fmDraw();return}teamK.push(k);if(!leader)leader=k;try{advSfx('sfx-sel',.5,0)}catch(e){}saveOpt();fmDraw()}
 function fmFocusDraw(){fmFocusDraw0();if(fmRoom){roomFocus();return}mztFocus();fmReadyUi()}
 function fmSigHtml(k){let I=null;try{I=SIG_INFO[k]}catch(e){}if(!I||!(I.feat||I.how))return '';const E=x=>esc(String(x||''));
  return '<div class="fm-sig"><div class="fm-skh">🌟 專屬玩法'+(I.role?'<em>'+E(I.role)+'</em>':'')+'</div>'+(I.feat?'<p><b>特色</b>'+E(I.feat)+'</p>':'')+(I.how?'<p><b>玩法</b>'+E(I.how)+'</p>':'')+(I.ctl?'<p><b>操作</b>'+E(I.ctl)+'</p>':'')+'</div>'}
@@ -14532,7 +14548,7 @@ function fmFocusDraw0(){const k=fmFocus,d=HD[k],box=$('fmFocus');if(!box)return;
  +'</div>';fmFit(box);
  if($('fmI'))$('fmI').onclick=()=>fmIn(k);
  if($('fmO')){$('fmO').disabled=FM_RD.has(k);$('fmO').onclick=()=>fmOut(k)}
- if($('fmL')){$('fmL').disabled=teamK.every(k=>FM_RD.has(k));$('fmL').onclick=()=>{leader=k;saveOpt();fmDraw()}}fmAtBind(k)}
+ if($('fmL')){$('fmL').disabled=teamK.every(k=>FM_RD.has(k));$('fmL').onclick=()=>{if(fmLockT())return;leader=k;saveOpt();fmDraw()}}fmAtBind(k)}
 /* 老師 12-07：卡住時的自救鍵：12-20 改成移到區域中心附近可通行的位置(找不到才用舊法：附近空地)；戰鬥中只會移到戰鬥圈裡；8 秒冷卻 */
 function unstuck(){if(!S0||paused||S0.dead||S0.won)return;if(time<(S0.ustT||0)){toast('脫困鍵休息中，'+Math.ceil(S0.ustT-time)+' 秒後再按',1400);return}
  const B=S0.bt,cx=Math.floor(S0.x/T),cy=Math.floor((S0.y-4)/T);let best=null,bd=1e9;
