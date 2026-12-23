@@ -89,6 +89,10 @@ window.RealmWeatherFX=(()=>{
   }
   sandFog=sandFog||sandPlume()
   const power=blind?.85:state.active>0?.67:.3,still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),tt=still?2.55:t
+  if(state.warn>0&&!blind){   /* ★ 12-23 沙暴預告不再只有上方小字：畫面左緣先飄進一陣黃沙，越接近越濃 */
+   const k=1-Math.min(1,state.warn/2.6),n=low?3:6
+   for(let i=0;i<n;i++){const yy=h*(.08+.84*frac(i*.618+.13)),ww=w*(.5+.25*k),hh=h*.32;c.globalAlpha=(.22+.5*k)*(low?.85:.62);c.drawImage(sandFog,-ww*.6+k*w*.14+Math.sin(tt*1.4+i*2)*w*.025,yy-hh/2+Math.sin(tt*.9+i)*h*.02,ww,hh)}
+  }
   for(let j=0;j<3;j++){
    const p=((tt+12-j*.65)%6)/4.55;if(p>=1)continue
    const gain=Math.sin(Math.PI*p)**1.5*power,front=(p*2.28-.37)*w,base=(.2+j*.3)*h,count=low?5:10
@@ -111,17 +115,37 @@ window.RealmWeatherFX=(()=>{
   const wait=s.warn>0,phase=unit(wait?1-s.warn/2.6:s.active/3)
   c.save();c.translate(x,y);c.scale(1,b/r);c.lineCap='round'
   const fade=s.once&&!wait?phase:.99;c.globalAlpha=fade
-  const wash=c.createRadialGradient(0,0,0,0,0,r)
+  /* ★ 12-23 場景特效總檢查：平塗色圓盤＋基本圖形改成柔光圈／柔邊光環(SC23 預先畫好的貼圖，不再每格新建漸層)，
+     圈內改用現成素材：咒印＝魔法陣圖(t_magic 取線染色)、落石＝石頭圖(t_rock0)、毒霧／火泉／渦流＝柔光球與柔邊光環。警戒圈的線與倒數弧照舊(判定不變) */
+  const S=window.SC23,pulse=.5+.5*Math.sin(t*5)
+  if(S){S.glow(c,0,0,r*1.05,r*1.05,p[2],(wait?.26:.36)*fade,false);S.ring(c,0,0,r*1.1,r*1.1,p[2],(wait?.22+.16*pulse:.42)*fade,false);oval(c,0,0,r,r)}
+  else{const wash=c.createRadialGradient(0,0,0,0,0,r)
   wash.addColorStop(0,p[2]+'18');wash.addColorStop(.8,p[2]+'35');wash.addColorStop(1,p[2]+'a8')
   c.fillStyle=wash;oval(c,0,0,r,r);c.fill()
-  c.strokeStyle='#24131bc4';c.lineWidth=6*u;c.stroke()
-  c.strokeStyle=wait?'#ffce49':p[1];c.lineWidth=3.2*u
+  c.strokeStyle='#24131bc4';c.lineWidth=6*u;c.stroke()}
+  c.strokeStyle=wait?'#ffce49':p[1];c.lineWidth=(S?2.2:3.2)*u
   if(wait)c.setLineDash([9*u,5*u]);c.stroke();c.setLineDash([])
   c.beginPath();c.arc(0,0,r*.92,-Math.PI*.5,TAU*phase-Math.PI*.5);c.stroke()
   c.globalAlpha=wait?.62:.94*fade
   c.fillStyle=p[2];c.strokeStyle=p[1];c.lineWidth=1.6*u
   const count=low?8:15
-  if(s.key==='ocean'){
+  if(S){
+   const A=wait?.55:.95*fade,rock=typeof oImg==='function'?oImg('t_rock0'):null,magic=typeof oImg==='function'?oImg('t_magic'):null
+   if(s.key==='castle'){
+    const sg=S.sigil(magic,p[2]);c.save();c.rotate(t*.42);if(sg){c.globalAlpha=A;c.globalCompositeOperation='lighter';c.drawImage(sg,-r*.92,-r*.92,r*1.84,r*1.84)}c.restore()
+    S.core(c,0,0,r*.3,r*.3,p[2],A*(.4+.3*pulse),true)
+   }else if(s.key==='ocean'){
+    for(let i=0;i<3;i++){const v=frac(t*.55+i/3),d=r*(1-.85*v);S.ring(c,0,0,d,d,i%2?p[1]:p[2],A*.5*Math.sin(v*Math.PI),false)}
+    for(let i=0;i<(low?5:9);i++){const v=frac(i*.618+t*.5),a=t*2.2+i*2.4+v*5,d=r*.88*(1-v);S.core(c,d*Math.cos(a),d*Math.sin(a),(3+4*v)*u,(3+4*v)*u,'#e8ffff',A*Math.sin(v*Math.PI),true)}
+   }else for(let i=0;i<count;i++){
+    const a=i*2.4,v=frac(i*.618+t*(s.key==='jungle'?.56:1.3)),dx=r*.72*Math.cos(a),dy=r*.72*Math.sin(a),al=A*Math.sin(v*Math.PI)
+    if(s.key==='jungle'){const z=(7+v*13)*u;S.glow(c,dx,dy-v*r*.3,z*1.6,z*1.6,p[2],al*.7,false);S.core(c,dx-z*.2,dy-v*r*.3-z*.2,z*.45,z*.45,p[1],al,true)}
+    else if(s.key==='volcano'){const py=dy-v*r*.6;S.glow(c,dx,dy,13*u,6*u,p[2],al*.8,true);S.core(c,dx,py-9*u,6*u,17*u,p[2],al,true);S.core(c,dx,py-6*u,3*u,9*u,p[1],al,true)}
+    else{const py=dy-(1-v)*(1-v)*r*.9,z=(9+5*((i*7)%3))*u;c.globalAlpha=al*.5;c.fillStyle='#1b1016';oval(c,dx,dy,z*.8*(.4+.6*v),z*.3*(.4+.6*v));c.fill();c.globalAlpha=al
+     if(rock){c.save();c.translate(dx,py-z*.5);c.rotate(i+v*2.5);c.drawImage(rock,-z,-z,z*2,z*2);c.restore()}else S.core(c,dx,py-z*.5,z*.7,z*.7,p[2],al,false)
+     if(v>.9)S.glow(c,dx,dy,z*1.8,z*.7,p[1],(v-.9)*8*al,true)}
+   }
+  }else if(s.key==='ocean'){
    for(let i=0;i<4;i++){
     c.beginPath()
     for(let j=0;j<=24;j++){

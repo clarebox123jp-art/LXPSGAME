@@ -378,7 +378,9 @@ function drawRooms(fg){if(!S0||!S0.dk||!inVault(S0.y))return;const vw=VW/SC,vh=V
 function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if(im){const w=150,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,o.x-w/2,o.y+10-h,w,h)}return}
  if(o.k==='dk8g'){const D=S0.dk,K=KINGS[D.k];shadow(o.x,o.y,30);try{window.dragonFX(ctx,{x:o.x,y:o.y,scale:.42,face:1,p:.5,t:time,action:'portal',color:K.c,tx:0,ty:-10,layer:1,low:true})}catch(e){}
   g.save();g.font='bold 13px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle=K.c;txSF('🐉 龍王的巢穴',o.x,o.y-78);g.restore();return}
- if(o.k==='dk8x'){g.save();g.globalAlpha=.85;g.fillStyle='rgba(255,240,180,.25)';g.beginPath();g.ellipse(o.x,o.y,26,10,0,0,7);g.fill();g.font='bold 13px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#ffe9a8';txSF('⬇ 出口',o.x,o.y-14);g.restore()}}
+ if(o.k==='dk8x'){g.save();const S=window.SC23,pu=.5+.5*Math.sin(time*3);   /* ★ 12-23 平塗橢圓改成柔光圈＋光環＋短光柱 */
+   if(S){S.glow(g,o.x,o.y,34,14,'#ffe9a8',.5+.2*pu,true);S.ring(g,o.x,o.y,28+2*pu,(28+2*pu)*.4,'#ffe9a8',.6+.3*pu,true);S.beam(g,o.x,o.y+2,30,84,'#ffe9a8',.4+.2*pu)}else{g.globalAlpha=.85;g.fillStyle='rgba(255,240,180,.25)';g.beginPath();g.ellipse(o.x,o.y,26,10,0,0,7);g.fill()}
+   g.globalAlpha=.95;g.font='bold 12px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#ffe9a8';txSF('出口',o.x,o.y-20);g.restore()}}
 
 /* ---- 掛勾(沿用既有函式，包一層) ---- */
 {const f=newRun;newRun=function(){const r=f.apply(this,arguments);if(r!==false)try{onNewRun()}catch(e){console.error('[dk8]',e)}return r}}
