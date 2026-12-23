@@ -371,7 +371,7 @@ function emit(){clearTimeout(emitT);emitT=setTimeout(function(){paint();var b=do
 window.MZSocial={
   boot:function(){return boot().catch(function(){})},open:open,close:close,isOpen:function(){return !!(win&&win.open)},
   room:setRoom,saveSoon:saveSoon,saveNow:saveNow,
-  pid:function(){return pid},me:function(){return me},state:function(){return st},guest:GUEST,
+  pid:function(){return pid},me:function(){return me},add:function(c){return addByCode(c)},isFriend:function(c){return friends[norm(c)]!=null},state:function(){return st},guest:GUEST,
   bakInfo:bakInfo,bakRestore:bakRestore,   /* ★ 12-23 安全備份：查看／還原(給老師或 GM 用，畫面上沒有按鈕) */
   _dbg:function(){return {pid:pid,me:me,st:st,friends:friends,reqs:reqs,invs:invs,pres:pres,room:room,err:errMsg,cur:curUid(),reN:reN,hold:!!lg(HOLD)}}
 };

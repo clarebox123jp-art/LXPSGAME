@@ -263,7 +263,7 @@ function roster(){var r=room;if(!r||!r.meta)return [];var cap=capSeat(r);return 
 function teaNote(){var r=room;if(!r)return '';var me=parse(r.card&&r.card[mySeat]),w=cHum(r).filter(function(s){var c=parse(r.card[s]);return s!==mySeat&&!(c.g||c.r)}).map(function(s){return seatName(r,s)});
   if(me.g)return w.length?'🚩 你準備出發了！還在等 '+w.join('、')+' 走出門口（走回茶館可以取消）':'🚩 大家都準備出發了！';
   return humans(r).length>1&&!w.length?'🚩 隊友都準備出發了，就等你！往下走出門口':'🚩 往下走出門口，進入英雄召集'}
-function teaShow(back){if(!TEA||!TEA.net||!room)return false;var me=parse(room.card[mySeat]);myK=me.k;TEA.net({code:code,hero:me.k,pickHero:pickTeaHero,go:onDoor,roster:roster,note:teaNote,roomTx:function(){return '👥 邀請／離開房間'},menu:roomMenu,open:function(){return room&&room.meta?{on:!!room.meta.open,can:capSeat(room)===mySeat}:null},setOpen:setOpen,find:function(){findOpen('')}});
+function teaShow(back){if(!TEA||!TEA.net||!room)return false;var me=parse(room.card[mySeat]);myK=me.k;TEA.net({code:code,hero:me.k,pickHero:pickTeaHero,go:onDoor,roster:roster,note:teaNote,roomTx:function(){return '👥 邀請／離開房間'},menu:roomMenu,open:function(){return room&&room.meta?{on:!!room.meta.open,can:capSeat(room)===mySeat}:null},setOpen:setOpen,find:function(){findOpen('')},actSet:lobActSet,actOn:function(f){lobActCb=f;lobActSent=''},act:function(){return room&&room.act||{}},mySeat:function(){return mySeat},nameOf:function(s){return seatName(room,s)},cardOf:function(s){return parse(room&&room.card&&room.card[s])}});
   if(!inTea){G.roomFormation(null);inTea=true;hideUi();try{G.hideTitle()}catch(e){}TEA.open(function(){});if(back)TEA.comeIn();for(var s=1;s<=4;s++)if(s!==mySeat)pT[s]=0}return true}
 function teaHide(){if(!inTea)return;inTea=false;try{G.hideTitle();TEA.net(null);if(TEA.isOpen())TEA.leave()}catch(e){}}
 function pickTeaHero(k){
@@ -425,6 +425,10 @@ function roomMenu(){if(!room||started||inForm)return;var n=humans(room).length;
   $('mpBack').onclick=hideUi;$('mpLeave').onclick=leaveRoom}
 function backToTea(){var c=parse(room.card[mySeat]);c.g=0;c.r=0;room.card[mySeat]=JSON.stringify(c);writeMyCard(c);pick=null;cmp=null;lobEval()}
 /* 每 1/8 秒：送我的位置(或報平安)、看誰斷線了、隊長不見了就由座位最前面的人接手 */
+/* ★ T1218ep 老師 12-23「茶館中的玩家之間也要能有互動選單，可以加好友和交易」：大廳裡每個人把自己的好友碼和交易狀態寫在自己的 act/<座位>(每人只能寫自己的；開局後這欄才給出手用，開局前的舊資料遊戲端會略過) */
+var lobActQ=null,lobActSent='',lobActAt=0,lobActBusy=false,lobActCb=null;
+function lobActSet(d){lobActQ='L'+String(d).slice(0,298);lobActPump()}
+function lobActPump(){if(lobActBusy||lobActQ==null||started||!slot||dead||leaving)return;var now=performance.now();if(now-lobActAt<140){setTimeout(lobActPump,150);return}var d=lobActQ;lobActQ=null;if(d===lobActSent)return;lobActBusy=true;lobActAt=now;var up={};up['mzRooms/'+slot+'/act/'+mySeat]={d:d,t:N.ts()};N.update(up).then(function(){lobActBusy=false;lobActSent=d;if(lobActQ!=null)lobActPump()},function(){lobActBusy=false;if(lobActQ==null)lobActQ=d;setTimeout(lobActPump,500)})}
 function lobTick(){if(dead||leaving||started||!slot||!room||!room.meta||idleCheck())return;var now=performance.now();try{cardHeal(now)}catch(e){}
   if(inTea&&TEA.isOpen())lobLast=TEA.pkt();
   if(!lobPend){var d='9:'+lobLast;if(emoOut){if(now-emoOut.at>1500)emoOut=null;else d+='|E'+emoOut.i+'.'+emoOut.q}
@@ -478,6 +482,7 @@ function seatWatch(r){if(!started||!isHost||!r||!r.seats)return;for(var z=1;z<=4
 function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started){try{if(r&&r.meta&&r.meta.st==='wait'&&!isHost&&!backDone&&G.S&&!G.S.mpOver){backDone=true;overKeep();G.eng.over(false,false,null,1)}}catch(e){}return}
   if(!r||!r.meta||!r.seats||r.seats[mySeat]!==N.user().uid){return leaveLocal(r&&r.meta&&r.meta.st==='end'?'房間已經關閉':'你已經不在這間房了')}
   if(r.meta.st==='end')return leaveLocal('隊長關閉了房間');
+  try{if(lobActCb)lobActCb(r.act||{},humans(r))}catch(e){}
   if(isAsk(r,mySeat)){var gp='mzRooms/'+slot+'/',gu={};gu[gp+'seats/'+mySeat]=null;gu[gp+'nick/'+mySeat]=null;gu[gp+'card/'+mySeat]=null;N.update(gu).catch(function(){});return leaveLocal('加入申請已經取消，請再申請一次')}
   if(r.meta.st==='play'&&r.meta.cfg)return startGame(r);
   askScan(r);

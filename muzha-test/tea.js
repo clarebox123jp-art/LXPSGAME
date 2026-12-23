@@ -365,7 +365,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaHud{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:9500;flex-wrap:wrap}'
 +'#teaHud span{padding:5px 12px;border-radius:999px;background:rgba(20,16,50,.82);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:14px}'
 +'#teaS.sm #teaHud{left:4px;top:3px;gap:4px}#teaS.sm #teaHud span{font-size:11px;padding:2px 8px;border-width:1px}#teaS.sm #teaHelp{font-size:10px;padding:2px 8px;bottom:2px}#teaS.sm .teaT{font-size:12px;padding:3px 9px}#teaS.sm .teaT.far{min-width:26px;min-height:24px;font-size:12px;padding:1px 7px}'
-+'.teaNm{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}#teaS.sm .teaNm{font-size:11px;padding:0 6px;margin-top:2px}'
++'.teaNm.pOn{background:#ffd23a;color:#3a2400;border-color:#fff}.teaNm{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}#teaS.sm .teaNm{font-size:11px;padding:0 6px;margin-top:2px}'
 +'#teaTW{position:absolute;left:10px;top:50px;z-index:9500;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}'
 +'#teaOp{pointer-events:auto;display:flex;gap:5px;align-items:center}#teaOpL,#teaFind{display:flex;align-items:center;gap:4px;min-height:30px;padding:2px 10px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}#teaOpL.off{opacity:.75;cursor:default}#teaOpC{width:17px;height:17px;margin:0;accent-color:#f2b632}#teaS.sm #teaOpL,#teaS.sm #teaFind{font-size:12px;min-height:26px;padding:1px 8px;border-width:1px}'
 +'#teaRoom{pointer-events:auto;cursor:pointer;position:relative;padding:5px 12px;border-radius:999px;border:2px solid #8a5a12;background:linear-gradient(#ffe98a,#ffc93c);color:#3a2600;font-weight:800;font-size:14px;white-space:nowrap}#teaRoom::after{content:"";position:absolute;inset:-7px -4px}'
@@ -561,7 +561,7 @@ function build(){css();el=document.createElement('div');el.id='tea';
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;if(k==='p'||e.code==='KeyP')return;
  if(TEA_MVK.indexOf(e.code)>=0){var n=performance.now();if(lastMK.c===e.code&&n-lastMK.t<300)RUNK=1;lastMK={c:e.code,t:n}}
  {var rc='ShiftLeft';try{if(typeof kmCur==='function')rc=kmCur('roll')||rc}catch(x){}if(e.code===rc||rc==='ShiftLeft'&&e.code==='ShiftRight'){e.preventDefault();e.stopPropagation();teaRoll();return}}
- if(k==='f'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(near)act(near)}
+ if(k==='f'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(near)act(near);else if(nearP)peerMenu(nearP)}
  else if(k===' '){jump();e.preventDefault()}else if(k==='g')sitTog()});
  [['teaSitB',sitTog],['teaJmpB',jump],['teaRollB',teaRoll]].forEach(function(a){var b=$(a[0]);if(b)b.onclick=function(e){e.stopPropagation();a[1]()}});
  document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=0});
@@ -991,6 +991,7 @@ function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
  netStep(dt);pondTick(false);s9Tick();
  /* 靠近哪個互動點 */
  var best=null,bd=6.5;allSpots().forEach(function(s){var d=Math.hypot(P.x-s.x,(P.y-s.y)*1.3);if(d<bd){bd=d;best=s}});
+ {var bp=null,bpd=7;if(!best&&NET&&NET.actSet)for(var ps in PEER){var pp=PEER[ps];if(!pp.el)continue;var dp=Math.hypot(P.x-pp.x,(P.y-pp.y)*1.3);if(dp<bpd){bpd=dp;bp=ps}}if(bp!==nearP){nearP=bp;for(var ps2 in PEER){var nn=PEER[ps2].nm;if(nn){var onp=ps2===nearP;nn.classList.toggle('pOn',onp);nn.textContent=PEER[ps2].name+(onp?'　F 互動':'')}}}}
  if(best!==near){near=best;[].forEach.call(stage.querySelectorAll('.teaT'),function(b){var on=near&&b.dataset.id===near.id;b.classList.toggle('on',!!on);b.classList.toggle('far',!on);if(b.dataset.id.indexOf('chair')===0)b.style.display=on&&!P.sit&&chOn()?'flex':'none'})}
  layT-=dt;if(layT<=0||best!==layN){layT=modalOn()?.8:.28;layN=best;layLabels()}
  /* 小動物：在家附近晃，人靠近就跳開一點，不進水、不上地板 */
@@ -999,7 +1000,7 @@ function step(dt){var vx=0,vy=0,sp=20*dt;if(!modalOn()&&!tutOn){if(keys.a||keys.
    var mvA=d>.4,o=a.o;if(o.sh){var fr=mvA?Math.floor(T*8)%4:0,rw=mvA?a.row:(a.row===1?0:a.row);a.el.style.backgroundPosition=(fr*100/3)+'% '+(rw*50)+'%'}else if(a.u1){var w1=mvA&&Math.floor(T*6)%2?1:0;if(w1!==a.cur){a.cur=w1;a.el.style.backgroundImage='url('+(w1?a.u1:a.u0)+')'}}
    var k=(stage._k||1)*.9*(a.o.s||1),fx=(a.o.sh&&a.row!==2)?1:a.f;pin(a.el,a.x,a.y);a.el.style.zIndex=Math.round(a.y*10);a.el.style.transform='scale('+(k*fx)+','+k+') translateY('+(d>.4&&!a.o.sh?-Math.abs(Math.sin(T*10))*4:0)+'px)'})}
 /* ---------- 連線大廳：別人的小人、門口判定、左上隊伍列表 ---------- */
-function peerMk(p){var L=$('teaL');if(!L)return;var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(p.k,'walk')+')';var n=document.createElement('div');n.className='teaNm';n.textContent=p.name;L.appendChild(sh);L.appendChild(c);L.appendChild(n);p.el=c;p.sh=sh;p.nm=n;p.k0=p.k}
+function peerMk(p){var L=$('teaL');if(!L)return;var sh=document.createElement('div');sh.className='teaSh';var c=document.createElement('div');c.className='teaC';c.style.backgroundImage='url('+A.img(p.k,'walk')+')';var n=document.createElement('div');n.className='teaNm';n.textContent=p.name;L.appendChild(sh);L.appendChild(c);L.appendChild(n);p.el=c;p.sh=sh;p.nm=n;p.k0=p.k;n.style.pointerEvents='auto';n.style.cursor='pointer';['pointerdown','touchstart','mousedown'].forEach(function(ev){n.addEventListener(ev,function(e){e.stopPropagation()})});n.addEventListener('click',function(e){e.stopPropagation();if(p.seat&&!modalOn())peerMenu(p.seat)})}
 function peerDel(s){var p=PEER[s];if(!p)return;[p.el,p.sh,p.nm,p.faceLayer].forEach(function(e){if(e&&e.remove)e.remove()});delete PEER[s]}
 function chairBusy(i){for(var s in PEER)if(PEER[s].sit===i+1)return PEER[s];return null}
 function netStep(dt){
@@ -1239,6 +1240,71 @@ function openShop(msg){
    if((w.i[k]|0)>=99){A.toast('倉庫裡這樣東西已經有 99 個，放不下了',2200);return}var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},kcNm()+' -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')},{t:'i',k:k},nm)}});
  [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(kcHave(w)<logPrice(w,f[2]))return;kcPay(w,logPrice(w,f[2]),'茶館買 '+f[1],function(){var w=W();w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')},{t:'f',k:k},f[1])}});
  closeBtn('teaX')}
+/* ===== ★ T1218ep 老師 12-23「茶館中的玩家之間也要能有互動選單，可以加好友和交易」「至寶、上鎖裝備、SSR 券一律不能交易」 =====
+   連線茶館裡走到別的玩家旁邊按 F(或點他的名字)：看資料、加好友、交易。交易的是「個人倉庫」裡的道具和裝備，一次最多 4 樣。
+   不能交易：至寶、上鎖(愛心)的裝備、已經指定給英雄穿的裝備、招募券(SSR／UR 券本來就不在可選清單裡)。
+   傳輸：每個人只寫自己的大廳欄位(好友碼＋交易狀態)，兩邊互相看對方的狀態一步一步往下走；雙方都按「確認交易」後才交換資料，兩邊都收齊才各自入庫。
+   緊急關閉：window._mzTeaTradeOff=1 */
+var nearP=null,LT=null,LT_ACT={},LT_HUM=[],LT_SIG='',LT_NO={},LT_TOLD='';
+function ltPid(){try{return (window.MZSocial&&window.MZSocial.pid&&window.MZSocial.pid())||''}catch(e){return ''}}
+function ltParse(o){var d=String(o&&o.d||'');if(d.slice(0,3)!=='L1|')return null;var a=d.split('|');return {pid:a[1]||'',peer:+a[2]||0,nonce:a[3]||'',ph:a[4]||'',offer:a[5]||'',seq:+a[6]||0,total:+a[7]||0,ack:+a[8]||0,chunk:a[9]||''}}
+function ltClean(s){return String(s==null?'':s).replace(/[|,.\u0001]/g,' ')}
+function ltSum(L){return (L||[]).map(function(q){return q.c==='g'?'g.'+ltClean(q.q.gid)+'.'+ltClean((q.q.rn?q.q.rn+'・':'')+q.q.n).slice(0,16):'i.'+q.k+'.'+q.n}).join(',')}
+function ltSumList(s){return String(s||'').split(',').filter(Boolean).map(function(x){var a=x.split('.');return a[0]==='g'?{c:'g',t:a[2]||'裝備'}:{c:'i',t:ltItemN(a[1])+' ×'+(+a[2]||1)}})}
+function ltItemN(k){for(var i=0;i<SHOP.length;i++)if(SHOP[i][0]===k)return SHOP[i][1];return k}
+function ltPub(){if(!NET||!NET.actSet)return;var T=LT,s='1|'+ltPid()+'|';if(T&&T.ph!=='q'){var tx=T.ph==='s'||T.ph==='d';s+=T.peer+'|'+T.nonce+'|'+T.ph+'|'+(tx?'':ltSum(T.mine))+'|'+(T.seq|0)+'|'+(T.pay?T.pay.length:0)+'|'+(T.recv?T.recv.length:0)+'|'+(T.ph==='s'&&T.pay&&T.seq<T.pay.length?T.pay[T.seq]:'')}else s+='0||||0|0|0|';NET.actSet(s)}
+function ltName(s){try{return NET.nameOf(s)||(s+'P')}catch(e){return s+'P'}}
+function ltCan(){var w=W(),out=[];SHOP.forEach(function(x){var n=w.i[x[0]]|0;if(n>0)out.push({c:'i',k:x[0],max:n})});(w.g||[]).forEach(function(q){if(q.on||q.fav||q.hold||q.out||q.lk||q.tre)return;out.push({c:'g',q:q,max:1})});return out}
+function ltStart(seat){if(window._mzTeaTradeOff){A.toast('交易功能暫時關閉',2000);return}if(LT){A.toast('你已經有一筆交易在進行',2000);return}var pa=ltParse(LT_ACT[seat]);if(!pa){A.toast(ltName(seat)+' 那邊還沒準備好（可能是舊版本），等一下再試',2800);return}if(pa.ph&&pa.ph!=='x'&&pa.ph!=='d'&&pa.peer){A.toast(ltName(seat)+' 正在和別人交易，等一下再試',2400);return}
+ LT={peer:seat,nonce:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:'a',mine:[],t0:Date.now()};ltPub();ltDraw(1)}
+function ltEnd(msg,rej){if(LT&&rej)LT_NO[LT.nonce]=1;var was=LT;LT=null;LT_SIG='';if(was&&was.ph!=='q'&&NET&&NET.actSet){NET.actSet('1|'+ltPid()+'|'+was.peer+'|'+was.nonce+'|x||0|0|0|');setTimeout(function(){if(!LT)ltPub()},1500)}else ltPub();if($('ltBox')){A.closeModal();hud()}if(msg)A.toast(msg,2600)}
+function ltPay(L){var s=JSON.stringify((L||[]).map(function(q){return q.c==='g'?{c:'g',q:q.q}:{c:'i',k:q.k,n:q.n}})).replace(/\|/g,'\u0001'),out=[];for(var i=0;i<s.length;i+=180)out.push(s.slice(i,i+180));return out.length?out:['[]']}
+function ltHave(L){var w=W();return (L||[]).every(function(q){if(q.c==='g'){var g=(w.g||[]).filter(function(z){return z.gid===q.q.gid})[0];return !!g&&!g.on&&!g.fav&&!g.hold&&!g.out}return (w.i[q.k]|0)>=q.n})}
+function ltCommit(){var T=LT,w=W(),theirs=[];try{theirs=JSON.parse(T.recv.join('').replace(/\u0001/g,'|'))}catch(e){theirs=[]}if(!Array.isArray(theirs))theirs=[];theirs=theirs.slice(0,4);var nm=ltName(T.peer),got=[];
+ T.mine.forEach(function(q){if(q.c==='g'){var i=-1;(w.g||[]).forEach(function(z,j){if(z.gid===q.q.gid)i=j});if(i>=0){var g=w.g.splice(i,1)[0];A.whLog('玩家交易 給出',g,'給 '+nm)}}else{w.i[q.k]=Math.max(0,(w.i[q.k]|0)-q.n);A.whLog('玩家交易 給出',{n:ltItemN(q.k)+' ×'+q.n},'給 '+nm)}});
+ theirs.forEach(function(q){if(!q)return;if(q.c==='g'&&q.q&&q.q.gid&&q.q.n&&q.q.slot&&!(w.g||[]).some(function(z){return z.gid===q.q.gid})){var g=q.q;g.on='';delete g.fav;delete g.hold;delete g.out;g.src='玩家交易（'+nm+'）';g.t=Date.now();w.g.push(g);A.whLog('玩家交易 收到',g,'來自 '+nm);got.push((g.rn?g.rn+'・':'')+g.n)}
+  else if(q.c==='i'&&SHOP.some(function(x){return x[0]===q.k})){var n=Math.max(1,Math.min(99,Math.floor(+q.n||0))),add=Math.min(n,Math.max(0,99-(w.i[q.k]|0)));w.i[q.k]=(w.i[q.k]|0)+add;A.whLog('玩家交易 收到',{n:ltItemN(q.k)+' ×'+add},'來自 '+nm);got.push(ltItemN(q.k)+' ×'+add+(add<n?'（倉庫滿 99，多的放不下）':''))}});
+ save();T.got=got;T.ph='d';T.td=Date.now();try{A.sfx('sfx-sell-item',.6)}catch(e){}}
+function ltOnAct(act,hum){LT_ACT=act||{};LT_HUM=hum||[];var me=NET&&NET.mySeat?NET.mySeat():0,now=Date.now();if(!me)return;
+ if(!LT){for(var s=1;s<=4;s++){if(s===me)continue;var pa=ltParse(LT_ACT[s]);if(pa&&pa.peer===me&&pa.ph==='a'&&!LT_NO[pa.nonce]&&!window._mzTeaTradeOff){LT={peer:s,nonce:pa.nonce,ph:'q',mine:[],t0:now};break}}
+  var mine=ltParse(LT_ACT[me]);if(!LT&&(!mine||mine.pid!==ltPid()||mine.ph))ltPub();if(LT)ltDraw();return}
+ var T=LT,pa=ltParse(LT_ACT[T.peer]),same=pa&&pa.nonce===T.nonce,gone=LT_HUM.indexOf(T.peer)<0;
+ if(T.ph==='q'){if(gone||!same||pa.ph!=='a'){LT=null;LT_SIG='';if($('ltBox')){A.closeModal();hud()}}else ltDraw();return}
+ if(T.ph==='a'){if(gone||now-T.t0>40000)return ltEnd(gone?'對方離開了':'對方沒有回應，交易取消');if(same&&pa.ph==='x')return ltEnd(ltName(T.peer)+' 現在不方便交易');if(same&&(pa.ph==='o'||pa.ph==='k')){T.ph='o';ltPub()}ltDraw();return}
+ if(T.ph==='o'||T.ph==='k'||T.ph==='g'){if(gone)return ltEnd('對方離開了，交易取消');if(pa&&pa.peer===me&&pa.nonce===T.nonce&&pa.ph==='a'){ltDraw();return}   /* 對方還沒看到我接受 */
+  if(!same||pa.ph==='x'||!pa.ph)return ltEnd('對方取消了交易');T.their=pa.offer;T.pph=pa.ph;
+  if(T.ph==='g'&&pa.ph==='o'){T.ph='k';ltPub()}
+  if(T.ph==='g'&&(pa.ph==='g'||pa.ph==='s')){if(pa.ph==='g'&&pa.offer!==T.goSum){T.ph='k';ltPub();A.toast('對方改了要給的東西，請再確認一次',2600)}else if(!ltHave(T.mine)){return ltEnd('你要給的東西已經不在倉庫裡了，交易取消')}else{T.pay=ltPay(T.mine);T.seq=0;T.recv=[];T.ph='s';T.ts=now;ltPub()}}
+  ltDraw();return}
+ if(T.ph==='s'){if(same&&(pa.ph==='s'||pa.ph==='d')){var ch=0;if(pa.ph==='s'&&pa.total>T.recv.length&&pa.seq===T.recv.length&&pa.chunk){T.recv.push(pa.chunk);ch=1}if(pa.ack>T.seq){T.seq=Math.min(pa.ack,T.pay.length);ch=1}T.pTot=pa.total;
+   if(T.seq>=T.pay.length&&pa.total>0&&T.recv.length>=pa.total){ltCommit();ch=1}if(ch){T.ts=now;ltPub()}}
+  else if(same&&pa.ph==='x'||gone){LT=null;LT_SIG='';ltPub();if($('ltBox')){A.closeModal();hud()}A.toast('對方中途離開，交易沒有完成，東西都還在',3200);return}
+  if(T.ph==='s'&&now-T.ts>25000){LT=null;LT_SIG='';ltPub();if($('ltBox')){A.closeModal();hud()}A.toast('連線太慢，交易沒有完成，東西都還在',3200);return}
+  ltDraw();return}
+ if(T.ph==='d'){ltDraw()}}
+function ltRow(q){return '<div class="bagR" style="font-size:18px"><span class="bi">'+(q.c==='g'?'🛡️':'🧪')+'</span><div style="flex:1"><b>'+A.esc(q.t)+'</b></div></div>'}
+function ltDraw(force){var T=LT;if(!T||!open)return;var mine=$('ltBox'),m=$('modal'),shown=m&&m.style.display==='flex';if(shown&&!mine&&!force){if(T.ph==='q'&&LT_TOLD!==T.nonce){LT_TOLD=T.nonce;A.toast('🤝 '+ltName(T.peer)+' 想跟你交易（關掉目前的視窗就會看到）',3200)}return}
+ var sig=[T.ph,T.pph||'',T.their||'',ltSum(T.mine),T.pick?1:0,T.seq|0,T.recv?T.recv.length:0].join('~');if(shown&&mine&&sig===LT_SIG)return;LT_SIG=sig;
+ var e=A.esc,nm=e(ltName(T.peer)),h='<div id="ltBox"><h2>🤝 '+(T.ph==='d'?'交易完成':'和 '+nm+' 交易')+'</h2>';
+ if(T.ph==='q')h+='<p style="font-size:20px"><b>'+nm+'</b> 想跟你交易倉庫裡的東西</p><div class="row"><button class="mb pri" id="ltAcc">接受</button><button class="mb" id="ltRej">拒絕</button></div>';
+ else if(T.ph==='a')h+='<p style="font-size:20px">等待 <b>'+nm+'</b> 回應…</p><div class="row"><button class="mb" id="ltNo">取消</button></div>';
+ else if(T.ph==='s')h+='<p style="font-size:20px">正在交換東西，請不要離開…（'+((T.seq|0)+(T.recv?T.recv.length:0))+'/'+((T.pay?T.pay.length:0)+(T.pTot|0))+'）</p>';
+ else if(T.ph==='d')h+='<p style="font-size:20px">'+(T.got&&T.got.length?'收到的東西已經放進個人倉庫：':'這次沒有收到東西。')+'</p>'+(T.got||[]).map(function(t){return ltRow({c:'i',t:t})}).join('')+'<div class="row"><button class="mb pri" id="ltDone">好</button></div>';
+ else if(T.pick){var C=T.pick;h+='<p class="plh" style="font-size:18px">勾選要給 '+nm+' 的東西（最多 4 樣）</p><div class="teaScr" style="text-align:left;max-height:46vh">'+(C.length?C.map(function(q,j){var cur=T.mine.filter(function(z){return z.c===q.c&&(q.c==='g'?z.q.gid===q.q.gid:z.k===q.k)})[0];return '<label class="bagR" style="font-size:18px;cursor:pointer"><input type="checkbox" data-j="'+j+'"'+(cur?' checked':'')+' style="width:26px;height:26px"><span class="bi">'+(q.c==='g'?A.gearIco(q.q,36):(A.itemIc?A.itemIc(q.k):A.icI(q.k)))+'</span><div style="flex:1"><b>'+e(q.c==='g'?(q.q.rn?q.q.rn+'・':'')+q.q.n:ltItemN(q.k))+'</b>'+(q.c==='g'?'<small style="display:block">'+e(q.q.slotN||'')+'</small>':'')+'</div>'+(q.max>1?'<input type="number" min="1" max="'+q.max+'" value="'+(cur?Math.min(cur.n,q.max):1)+'" data-n="'+j+'" style="width:80px;font-size:18px"> / '+q.max:'')+'</label>'}).join(''):'<p>倉庫裡沒有可以交易的東西</p>')+'</div><div class="row"><button class="mb pri" id="ltPut">放入交易</button><button class="mb" id="ltPx">取消</button></div>'}
+ else{var ok=T.ph==='k'||T.ph==='g',pok=T.pph==='k'||T.pph==='g',col=function(t,L,k,g){return '<div style="flex:1;min-width:0;border:3px solid '+(k?'#3fc070':'#e2cf9e')+';border-radius:14px;padding:8px;background:'+(k?'#f0fff2':'#fff')+'"><b style="font-size:19px">'+t+(k?' ✔':'')+(g?' 🟢':'')+'</b>'+(L.length?L.map(ltRow).join(''):'<p style="color:#888">還沒放東西</p>')+'</div>'};
+  h+='<div style="display:flex;gap:12px;text-align:left">'+col('我',ltSumList(ltSum(T.mine)),ok,T.ph==='g')+col(nm,ltSumList(T.their),pok,T.pph==='g')+'</div><p style="font-size:15px;color:#6a5a40;margin:8px 0">至寶、上鎖（愛心）的裝備、已經給英雄穿的裝備、招募券都不能交易。雙方都按「確認物品」後才能按「確認交易」。</p><div class="row"><button class="mb" id="ltPick"'+(ok?' disabled style="opacity:.5"':'')+'>🎒 從倉庫選</button><button class="mb" id="ltOk">'+(ok?'↩ 取消確認':'✔ 確認物品')+'</button><button class="mb pri" id="ltGo"'+(T.ph==='k'&&pok?'':' disabled style="opacity:.5"')+'>'+(T.ph==='g'?'等待對方…':'確認交易')+'</button><button class="mb" id="ltNo">✖ 取消交易</button></div>'}
+ h+='</div>';modal(h);
+ var on=function(id,f){var b=$(id);if(b)b.onclick=f};
+ on('ltAcc',function(){T.ph='o';ltPub();LT_SIG='';ltDraw(1)});on('ltRej',function(){var s=T.peer,n=T.nonce;LT_NO[n]=1;LT=null;LT_SIG='';NET.actSet('1|'+ltPid()+'|'+s+'|'+n+'|x||0|0|0|');setTimeout(function(){if(!LT)ltPub()},1500);A.closeModal();hud()});
+ on('ltNo',function(){ltEnd('已取消交易')});on('ltDone',function(){LT=null;LT_SIG='';ltPub();A.closeModal();hud()});
+ on('ltPick',function(){T.pick=ltCan();LT_SIG='';ltDraw(1)});on('ltPx',function(){T.pick=null;LT_SIG='';ltDraw(1)});
+ on('ltPut',function(){var L=[],C=T.pick||[];[].forEach.call($('mbox').querySelectorAll('input[type=checkbox]'),function(c){if(!c.checked||L.length>=4)return;var q=C[+c.dataset.j];if(!q)return;if(q.c==='g')L.push({c:'g',q:q.q});else{var ni=$('mbox').querySelector('input[data-n="'+c.dataset.j+'"]');L.push({c:'i',k:q.k,n:Math.max(1,Math.min(q.max,Math.floor(+(ni?ni.value:1)||1)))})}});T.mine=L;T.pick=null;ltPub();LT_SIG='';ltDraw(1)});
+ on('ltOk',function(){if(T.ph==='o'){if(!ltHave(T.mine)){A.toast('有東西已經不在倉庫裡了，請重新選',2400);T.mine=[];ltPub();LT_SIG='';ltDraw(1);return}T.ph='k'}else T.ph='o';ltPub();LT_SIG='';ltDraw(1)});
+ on('ltGo',function(){if(T.ph!=='k')return;T.goSum=T.their||'';T.ph='g';ltPub();LT_SIG='';ltDraw(1);ltOnAct(LT_ACT,LT_HUM)})}
+function peerMenu(seat){if(!NET||!NET.nameOf||tutOn)return;seat=+seat;var e=A.esc,nm=ltName(seat),c={};try{c=NET.cardOf(seat)||{}}catch(x){}var pa=ltParse(LT_ACT[seat]),fr=false;try{fr=!!(pa&&pa.pid&&window.MZSocial.isFriend(pa.pid))}catch(x){}
+ var h='<div id="pmBox"><h2>'+e(nm)+'</h2><p style="font-size:20px">'+(c.k?'代表英雄：<b>'+e(A.name(c.k)||'')+'</b>　幻境 Lv.'+(c.lv||1):'')+(fr?'<br>💛 你們是好友':'')+'</p><div class="row" style="flex-wrap:wrap;gap:10px"><button class="mb" id="pmFr"'+(fr?' disabled style="opacity:.5"':'')+' style="font-size:20px;min-height:52px">👋 加好友</button><button class="mb pri" id="pmTr" style="font-size:20px;min-height:52px">🤝 交易</button><button class="mb" id="pmX" style="font-size:20px;min-height:52px">關閉</button></div></div>';modal(h);
+ $('pmX').onclick=function(){A.closeModal();hud()};$('pmTr').onclick=function(){A.closeModal();hud();ltStart(seat)};
+ $('pmFr').onclick=function(){if(!pa||!pa.pid){A.toast(nm+' 那邊還沒準備好好友碼，等一下再試',2600);return}var S=window.MZSocial;if(!S||!S.add){A.toast('好友功能還沒準備好',2200);return}$('pmFr').disabled=true;Promise.resolve().then(function(){return S.add(pa.pid)}).then(function(){A.toast('👋 已送出好友申請，等 '+nm+' 同意',2800)},function(er){A.toast((er&&er.message)||'沒有送出成功，請再試一次',2800)})}}
 var POT_KC=500;
 function potPick(p){var L=A.potList(),e=A.esc;if(!L.length){A.toast('目前沒有英雄加過素質點數，不需要重置',2600);return}
  var h='<h2>🧪 幻境能力重置藥水</h2><p>「這瓶<b>買了會馬上生效</b>喔！選一位英雄，他的四項素質會全部退回來，記得到編組隊伍重新加點。」<br>📘 '+p+' '+kcNm()+'</p><div class="teaScr" style="text-align:left">';
@@ -1969,8 +2035,8 @@ window.__mzTea={keyRefresh:keyRefresh,hudRe:function(){if(open){hud();var b=$('t
    /* ★ 12-14 老師：「首次進入茶館時老伯會問玩家怎麼稱呼，只能從兩組形容詞+名詞組合」——還沒取過稱呼就先問(取名視窗貼在畫面下方，不蓋住老伯的臉)，取完才接導覽 */
    var NM=window.__mzName;if(NM&&(!NM.get()||NM.welcome?.()))setTimeout(function(){if(!open)return;NM.ask(function(){nmPaint();teamDraw();if(open)A.toast('🍵 歡迎你，'+NM.get()+'！',2200);tour()})},450);else tour()},
  /* 連線大廳接口(mp.js 用)：net(o) 開關大廳模式，o={hero,go(走出門口?),roster(),note()}；peer(座位,英雄,暱稱,封包) 更新別人的位置，封包給 null＝這個人不在茶館了 */
- net:function(o){NET=o||null;if(!NET){for(var s in PEER)peerDel(s);teamDraw()}},
- peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.a8=p.dir>=10?(p.dir-10)&7:null;if(p.dir>=10)p.dir=0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=si>=1&&si<=CFG.chairs.length?si:0;p.zz=si===99?1:0;if(si===98){if(!p.hopOn)p.hopT=HOP_T;p.hopOn=1}else p.hopOn=0},
+ net:function(o){NET=o||null;if(!NET){for(var s in PEER)peerDel(s);teamDraw();LT=null;nearP=null}else if(NET.actOn){try{NET.actOn(ltOnAct);ltOnAct(NET.act(),[])}catch(e){}}},
+ peer:function(seat,k,name,d){seat=String(seat);if(d==null){peerDel(seat);return}var a=String(d).split(','),x=+a[0]/10,y=+a[1]/10;if(!(x>=0&&x<=100&&y>=0&&y<=100))return;var p=PEER[seat];if(!p)p=PEER[seat]={x:x,y:y,el:null,seat:seat};p.k=k;p.name=name;p.tx=x;p.ty=y;p.dir=+a[2]|0;p.a8=p.dir>=10?(p.dir-10)&7:null;if(p.dir>=10)p.dir=0;p.face=+a[3]?1:-1;p.mv=+a[4]?1:0;var si=+a[5]|0;p.sit=si>=1&&si<=CFG.chairs.length?si:0;p.zz=si===99?1:0;if(si===98){if(!p.hopOn)p.hopT=HOP_T;p.hopOn=1}else p.hopOn=0},
  pkt:function(){var si=P.sit?(P.sit.floor?99:(+String(P.sit.id).slice(5)+1)):HOP>0?98:0;return Math.round(P.x*10)+','+Math.round(P.y*10)+','+(P.sit?(P.sit.floor?10+(P.sit.a8&7):0):P.dir)+','+(P.face>0?1:0)+','+(P.mv?1:0)+','+si},
  out:function(){return outSt},netOn:function(){return !!NET},exit:function(){if(open)leave()},
  /* 從編組畫面回茶館：站回門內 */
