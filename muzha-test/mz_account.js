@@ -217,7 +217,7 @@
   if(!flag)return   /* 沒登入過：裝置紀錄(跟以前一樣) */
   window.__mzAcctPending=true
   const device=()=>{window.__mzAcctPending=false;window.dispatchEvent(new Event('mz-account-ready'))}
-  const s=document.createElement('script');s.src='mp_core.js?v=T1218ee';
+  const s=document.createElement('script');s.src='mp_core.js?v=T1218ef';
   s.onerror=device
   s.onload=async()=>{
    try{
