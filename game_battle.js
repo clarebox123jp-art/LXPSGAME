@@ -36056,46 +36056,85 @@ function _wbContribUid(opts){
       8: [3.00, 1.25, 1.05, 75], 9: [7.00, 1.40, 1.10, 84], 10: [10.50, 1.50, 1.15, 92] } },
     comp: 0.5     // 各王技能強弱差距壓縮(開根號),保留個性又不會一招秒殺
   };
-  // ★ 木柵 BOSS 血量重新平衡(老師 12-23「主遊戲木柵關卡的boss血量太少了，重新平衡調整」)
-  //   根因:星級平衡把木柵定在 ★2～3,整場血量預算只有約 280～680,而且不看隊伍等級(等級越高王的畫面血量反而略降)⇒ 有練的隊三四回合就打完(半血鎖血、1HP 鎖血各佔一回合,等於血條本身沒擋到);
-  //         舊的「木柵浮動加成」(每級 +2%)算出的血量又在星級平衡這一步被整個蓋掉。
-  //   作法:只在「木柵關、有王、不是小怪戰」時,把整場血量預算乘上 k ×(1 + max(0, 隊伍平均等級 − lv0)× per)。
-  //         等級取出戰隊伍每位英雄的冒險等級(沒有資料＝Lv1,單隻封頂 lvCap),倍率再封頂 max。
-  //   只動血量,王的傷害、星數、獎勵都不變;日本/台灣/埃及/中國/主線/龍王/鬥技場完全不受影響。
-  //   def = 九尾空貓怪:平均 Lv10 以下完全不變(新手拿 S 開日本關的路不動),之後每級 +6% ⇒ Lv20 ×1.6、Lv30 ×2.2、Lv50 ×3.4。
-  //   by.apricot = 杏花妖(有兩名被魅惑的英雄,沒裝備的隊容易拖成僵局,所以加得比九尾少):Lv10 以下不變,之後每級 +4% ⇒ Lv20 ×1.4、Lv30 ×1.8、Lv50 ×2.6。
-  //   by.darkorb = 黑暗球‧希望型態(受擊必反擊、半血還會分出 3 個各半血的分身,沒裝備的隊本來就很吃力,所以加得少):
-  //         平均 Lv20 以下不變,之後每級 +1% ⇒ Lv30 ×1.1、Lv50 ×1.3。
-  //   係數來源:無頭瀏覽器自動戰鬥沙盤(12-23)。原提案 k1.5/每級 9%(Lv50 ×8.1)會讓 Lv1 新手隊勝率大跌(試跑 5 場 80%→0%)、
-  //         沒裝備的 Lv50 隊打杏花妖拖到 26 回合以上,所以改成現在這組(每格 20 場:沒裝備的隊約 5～8 回合、勝率大致持平;杏花妖 6%、黑暗球 2% 時勝率會掉,所以各降為 4%、1%)。
-  //   緊急關閉:window._LXPS_SB.mk.on = false ⇒ 回到修改前的血量。
-  if(!SB.mk) SB.mk = { on: true, lvCap: 50, max: 6,
-    def: { k: 1, lv0: 10, per: 0.06 },
-    by: { apricot: { k: 1, lv0: 10, per: 0.04 }, darkorb: { k: 1, lv0: 20, per: 0.01 } } };
-  // 回傳木柵 BOSS 戰的血量預算倍率(不適用時回 1)
-  function mkHpMul(hasBoss){
+  // ★ 木柵/日本 BOSS 血量:依出戰隊伍「實際戰力」放大(老師 12-23「木柵和日本關都要再加碼照隊伍戰力」)
+  //   根因:星級平衡把木柵定在 ★2～3、日本 ★4,整場血量預算固定(木柵約 280～680、日本約 700～1100),完全不看隊伍 ⇒ 有練、有裝備的隊三四回合就打完。
+  //   上一輪只看平均等級(每級 +4～6%):沒裝備的隊剛好,但有裝備的 SSR 強隊 Lv50 仍只要 3～5 回合;日本關完全沒動。
+  //   這一輪:改看「戰力」＝出戰英雄的面板數值(等級投資點＋裝備＋至寶＋膠囊都已算進面板),再乘稀有度、技能/爆發等級、裝備:
+  //       單隻戰力 = max(攻擊, 特技) × 稀有度係數 rar ×(1 + skK×兩招平均技能等級 + buK×爆發等級)×(1 + 裝備「所有傷害」%)×(1 + gearK×穿了幾件裝備÷6)
+  //       隊伍戰力 P = 出戰英雄加總
+  //       血量倍率 = (P ÷ p0) ^ e      (小於 1 當 1;封頂 max)
+  //     再乘「新手保護」:隊伍平均冒險等級 ≤ lvFree(10)⇒ 倍率一律 1(完全不變);lvFree～lvFull(15)之間線性放開;之後全額。
+  //     ⇒ 上一輪的「依等級」已整合在這裡(等級只當保護門檻,加多少由戰力決定),沒有兩套相乘。
+  //   p0 = 「打起來剛好」的戰力門檻(每個王不同);e = 戰力每多一倍血量乘幾次方(實測要 1.4～2.4 次方:強隊的招式是全體、多段,輸出漲得比面板快)。
+  //   只動血量(整場預算,同場菁英/分身等比例);王的傷害、星數、獎勵、解鎖條件都不變 ⇒ 越強的隊還是越安全,只是不會三回合打完。
+  //   只作用在:木柵、日本的 BOSS 戰。小怪戰、台灣/埃及/中國/主線/龍王/鬥技場一律 ×1。訪客/沒有等級資料 ⇒ 當 Lv1 ⇒ ×1。
+  //   係數來源:無頭瀏覽器自動戰鬥沙盤(12-23)。先關掉本功能、直接把血量放大 1～60 倍,量出每種隊伍「打 6 回合(黑暗球、八岐大蛇 9 回合)要幾倍血」,再反推 p0/e:
+  //     戰力參考(沙盤隊伍):Lv1 新手 60、Lv20 無裝備 117、Lv50 無裝備 201、Lv50 無裝備 SSR 289、Lv30 有裝備 SSR 475、Lv50 有裝備 SSR 749、Lv50 頂配(滿詞條)1212。
+  //     對應倍率(九尾空貓怪 / 大天狗):Lv20 無裝備 ×1.8 / ×1、Lv50 無裝備 ×3.8 / ×1、Lv30 有裝備 SSR ×12.8 / ×6.5、Lv50 有裝備 SSR ×24 / ×19、頂配 ×47 / ×58。
+  //     日本關沒裝備的 R/SR 隊本來就要打 7～11 回合 ⇒ p0 訂得比他們高,維持 ×1(不加)。黑暗球、八岐大蛇同理。
+  //   緊急關閉:window._LXPS_SB.pw.on = false(全部關);或 _LXPS_SB.pw.st.maokong.on / st.japan.on = false(單一關卡關)⇒ 回到修改前的血量。
+  if(!SB.pw) SB.pw = { on: true, max: 60, lvFree: 10, lvFull: 15, lvCap: 50, skK: 0.01, buK: 0.01, gearK: 0.35,
+    rar: { R: 1, SR: 1, SSR: 1.2, UR: 1.2 },
+    st: {
+      maokong: { on: true, def: { p0: 77, e: 1.4 },
+        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2 } } },
+      japan: { on: true, def: { p0: 213, e: 2.34 },
+        by: { shutendoji: { p0: 302, e: 2.42 }, tamamo: { p0: 120, e: 1.53 }, yamata: { p0: 220, e: 2.2 } } }
+    } };
+  // 出戰隊伍戰力(只讀面板,不改任何東西)
+  function pwTeam(){
+    var M = SB.pw || {}, P = 0;
+    ((typeof G !== 'undefined' && G && G.p1) || []).forEach(function(h){
+      if(!h || !h.name) return;
+      var base = Math.max(+h.atk || 0, +h.sp || 0);
+      if(!(base > 0) || !isFinite(base)) return;
+      var sk = 0, bu = 0, ge = 0, rk = 1;
+      try{ var rr = (typeof W._getHeroRarity === 'function') ? W._getHeroRarity(h.name) : null; if(M.rar && rr && M.rar[rr] > 0) rk = +M.rar[rr]; }catch(_){ rk = 1; }
+      try{ if(h._skLv) sk = ((+h._skLv.s1 || 0) + (+h._skLv.s2 || 0)) / 2; }catch(_){}
+      try{ bu = +h._burstLvAdv || 0; }catch(_){}
+      try{ if(h._gearEff) ge = +h._gearEff.allDmg || 0; }catch(_){}
+      var gc = 0; try{ gc = Math.max(0, Math.min(6, +h._gearCount || 0)); }catch(_){ gc = 0; }
+      sk = Math.max(0, Math.min(9, sk)); bu = Math.max(0, Math.min(4, bu)); ge = Math.max(0, Math.min(100, ge));
+      P += base * rk * (1 + (M.skK || 0) * sk + (M.buK || 0) * bu) * (1 + ge / 100) * (1 + (M.gearK || 0) * gc / 6);
+    });
+    return P;
+  }
+  // 出戰隊伍平均冒險等級(訪客、沒有等級資料、壞資料 ⇒ 當 Lv1)
+  function pwAvgLv(){
+    var M = SB.pw || {}, cap = M.lvCap > 0 ? M.lvCap : 50, sum = 0, n = 0;
+    var L = (typeof _heroLevels !== 'undefined' && _heroLevels) ? _heroLevels : null;
+    ((typeof G !== 'undefined' && G && G.p1) || []).forEach(function(h){
+      if(!h || !h.name) return;
+      var lv = L ? +L[h.name] : 1;
+      if(!(lv >= 1)) lv = 1;
+      sum += Math.min(cap, lv); n++;
+    });
+    return n ? sum / n : 1;
+  }
+  // 回傳木柵/日本 BOSS 戰的血量預算倍率(不適用時回 1)
+  function pwHpMul(hasBoss){
     try{
-      var M = SB.mk;
+      var M = SB.pw;
       if(!M || !M.on || !hasBoss) return 1;
-      if(typeof _adventureStage === 'undefined' || _adventureStage !== 'maokong') return 1;
+      if(typeof _adventureMode === 'undefined' || !_adventureMode) return 1;
+      if(W._wbInWorldBossMode) return 1;
+      var stg = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
+      var S = (stg === 'maokong' || stg === 'japan') ? (M.st && M.st[stg]) : null;   // 只認這兩關,表裡多寫別的關卡也不會生效
+      if(!S || !S.on) return 1;
       if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return 1;
-      var v = W._currentBossVariantInfo, c = (v && v.id && M.by && M.by[v.id]) || M.def;
-      if(!c) return 1;
-      var cap = M.lvCap > 0 ? M.lvCap : 50, sum = 0, n = 0;
-      var L = (typeof _heroLevels !== 'undefined' && _heroLevels) ? _heroLevels : null;
-      ((typeof G !== 'undefined' && G && G.p1) || []).forEach(function(h){
-        if(!h || !h.name) return;
-        var lv = L ? +L[h.name] : 1;
-        if(!(lv >= 1)) lv = 1;          // 訪客、沒有等級資料、壞資料 ⇒ 當 Lv1
-        sum += Math.min(cap, lv); n++;
-      });
-      var avg = n ? sum / n : 1;
-      var m = (c.k > 0 ? c.k : 1) * (1 + Math.max(0, avg - (c.lv0 || 1)) * (c.per || 0));
-      if(!(m > 0) || !isFinite(m)) return 1;
-      return Math.max(1, Math.min(M.max > 0 ? M.max : 6, m));
+      var v = W._currentBossVariantInfo, c = (v && v.id && S.by && S.by[v.id]) || S.def;
+      if(!c || !(c.p0 > 0)) return 1;
+      var lv0 = M.lvFree >= 1 ? M.lvFree : 10, lv1 = M.lvFull > lv0 ? M.lvFull : lv0 + 5;
+      var ramp = Math.max(0, Math.min(1, (pwAvgLv() - lv0) / (lv1 - lv0)));
+      if(!(ramp > 0)) return 1;          // 新手保護:平均 Lv10 以下完全不變
+      var raw = Math.pow(pwTeam() / c.p0, c.e > 0 ? c.e : 1);
+      if(!(raw > 1) || !isFinite(raw)) return 1;
+      var m = 1 + (raw - 1) * ramp;
+      return Math.max(1, Math.min(M.max > 0 ? M.max : 12, m));
     }catch(_){ return 1; }
   }
-  W._lxpsMkHpMul = function(){ return mkHpMul(true); };   // 給檢查/沙盤用
+  W._lxpsPwHpMul = function(){ return pwHpMul(true); };   // 給檢查/沙盤用
+  W._lxpsPwTeam = function(){ try{ return pwTeam(); }catch(_){ return 0; } };
   function stageScore(){
     try{
       if(typeof _adventureMode === 'undefined' || !_adventureMode) return null;
@@ -36132,7 +36171,7 @@ function _wbContribUid(opts){
       var sumR = rs.reduce(function(a, b){ return a + b; }, 0) || 1;
       var hasBoss = rs.some(function(r){ return r >= 1; });
       var budget = SB.H10 * fH * (hasBoss ? 1 : SB.mini);
-      var mkM = mkHpMul(hasBoss);   // ★ 木柵 BOSS 血量重新平衡(其他關卡、小怪戰一律 1)
+      var mkM = pwHpMul(hasBoss);   // ★ 木柵/日本 BOSS 血量依隊伍戰力放大(其他關卡、小怪戰一律 1)
       if(mkM !== 1) budget *= mkM;
       // 多 BOSS 關:王與菁英(份量 ≥0.5)加總超過一隻王時,全隊傷害等比例壓回一隻王的份量
       var heavy = hasBoss ? rs.reduce(function(a, r){ return a + (r >= SB.rElite ? r : 0); }, 0) : 0;
