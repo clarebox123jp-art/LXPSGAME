@@ -300,6 +300,65 @@
       return a[0];
     }catch(_){ return null; }
   }
+  // ★★ v5.872.0 老師 12-23「主遊戲補迷宮可扣知識幣」(迷宮蕾歐娜「要花真的幣」) ★★
+  //   迷宮(同網域的 iframe)經 _mzBridge.kcGet／kcSpend 花主遊戲真正的知識幣；kcGive(迷宮把東西換成知識幣)先不開放，一律拒絕。
+  //   kcSpend(數量, 原因, 操作編號) 規則：
+  //   ・數量必須是 1～KC_SPEND_MAX 的整數；操作編號 8～40 個英數字或底線；要登入、存檔已載入、帳號沒有換人／被踢／分頁讓出、迷宮畫面開著、不是試玩體驗版。
+  //   ・同一個操作編號只算一次：先在雲端登記編號(共用領獎關卡 _fbClaimEvent('mzKcSpend')，保留 14 天自動清掉，換裝置、重新整理都認得)，登記成功才扣。
+  //   ・照主遊戲原本的做法扣(改 _knowledgeCoins＋記知識幣帳目 _logCoinTx)，馬上存檔並等雲端確認(_lxpsSaveNow)才回 {ok:true}；
+  //     沒存好 ⇒ 把錢退回、回 {ok:false}，並把「已登記但還沒扣」記在這台裝置(lxps_mzkc_unpaid，最多 20 筆)，同一編號再送來時直接補扣，不會變成免費。
+  //   ・餘額不夠 ⇒ 拒絕(不會扣成負數)。一次只處理一筆。
+  var KC_SPEND_MAX = 3000, _kcBusy = false, _kcPaid = {};
+  function _kcOk(){
+    try{
+      var u = W._gUserId;
+      if(!u || W._mzTrialOnly() || W._progressLoaded !== true) return false;
+      if(!document.getElementById('mz-overlay')) return false;
+      if(W._fbAuth && W._fbAuth.currentUser && W._fbAuth.currentUser.uid !== u) return false;
+      if(W._memoryOwnerUid !== undefined && W._memoryOwnerUid !== u) return false;
+      if(W._dataReadyForUid !== undefined && W._dataReadyForUid !== u) return false;
+      if(W._lxpsAcctSwitchBlock || W._kickedFromSession || W._authoritativeReloadTriggered || W._lxpsStaleBlocked || W._lxpsTabYielded) return false;
+      return true;
+    }catch(_){ return false; }
+  }
+  function _kcUnpaidLoad(){ try{ var o = JSON.parse(localStorage.getItem('lxps_mzkc_unpaid') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(_){ return {}; } }
+  function _kcUnpaidStore(o){ try{ var ks = Object.keys(o); while(ks.length > 20){ delete o[ks.shift()]; } localStorage.setItem('lxps_mzkc_unpaid', JSON.stringify(o)); }catch(_){} }
+  async function _kcSpend(n, why, id){
+    try{
+      if(typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > KC_SPEND_MAX) return { ok:false, reason:'amount' };
+      if(typeof id !== 'string' || !/^[A-Za-z0-9_]{8,40}$/.test(id)) return { ok:false, reason:'id' };
+      if(!_kcOk() || typeof W._fbClaimEvent !== 'function' || typeof W._lxpsSaveNow !== 'function') return { ok:false, reason:'state' };
+      if(_kcBusy) return { ok:false, reason:'busy' };
+      var uid = W._gUserId, pk = uid.slice(0, 12) + '|' + id;
+      if(_kcPaid[pk]) return { ok:true, dup:true };
+      _kcBusy = true;
+      try{
+        var un = _kcUnpaidLoad(), redo = un[pk] === n;
+        if(!redo){
+          if((Number(_knowledgeCoins) || 0) < n) return { ok:false, reason:'short' };
+          var c = await W._fbClaimEvent('mzKcSpend', id, 14);
+          if(c && c.already){ _kcPaid[pk] = 1; return { ok:true, dup:true }; }
+          if(!(c && c.ok)) return { ok:false, reason:'claim' };
+          if(W._gUserId !== uid || !_kcOk()){ un[pk] = n; _kcUnpaidStore(un); return { ok:false, reason:'switched' }; }
+        }
+        if((Number(_knowledgeCoins) || 0) < n){ un[pk] = n; _kcUnpaidStore(un); return { ok:false, reason:'short' }; }
+        _knowledgeCoins = Math.max(0, (Number(_knowledgeCoins) || 0) - n);
+        try{ _logCoinTx(-n, '消費:幻境迷宮-' + String(why || '').slice(0, 30)); }catch(_){}
+        var saved = false;
+        try{ saved = await W._lxpsSaveNow(12000); }catch(_s){ saved = false; }
+        if(!saved){
+          if(W._gUserId === uid){ _knowledgeCoins = (Number(_knowledgeCoins) || 0) + n; try{ _logCoinTx(n, '退回:幻境迷宮扣款沒存好'); }catch(_){} }
+          un[pk] = n; _kcUnpaidStore(un);
+          return { ok:false, reason:'save' };
+        }
+        if(un[pk] != null){ delete un[pk]; _kcUnpaidStore(un); }
+        _kcPaid[pk] = 1;
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { kcSpend: n, op: id, why: String(why || '').slice(0, 40) }); }catch(_){}
+        try{ _syncCoinsDisplay(); }catch(_){}
+        return { ok:true };
+      }finally{ _kcBusy = false; }
+    }catch(e){ console.warn('[幻境迷宮] 知識幣扣款失敗', e); return { ok:false, reason:'error' }; }
+  }
   W._mzBridge = {
     ver: MZ_VER,
     // ★ v5.665.0 這題(題目文字＋科目)玩家答對過了嗎?(找不到主題庫題目或沒登入 ⇒ false)
@@ -525,6 +584,11 @@
       }catch(e){ console.warn('[幻境迷宮] 入帳失敗', e); }
       return { ok:true, full: R.full, items: out, gearNote: (typeof gearNote !== 'undefined' ? gearNote : '') };
     },
+    // ★ v5.872.0 迷宮花主遊戲知識幣(說明在上面 _kcSpend)。kcGet：現在有多少(還不能用時回 null)；kcGive：先不開放。
+    kcGet: function(){ try{ if(!_kcOk()) return null; return Math.max(0, Math.floor(Number(_knowledgeCoins) || 0)); }catch(_){ return null; } },
+    kcSpend: function(n, why, id){ return _kcSpend(n, why, id); },
+    kcGiveOpen: false,
+    kcGive: function(){ return Promise.resolve({ ok:false, reason:'closed' }); },
     // ★ 12-09 老師：迷宮右上角「🐞 錯誤回報」→ 走主程式的錯誤回報(GM 後台錯誤回報區看得到)。回傳 Promise<bool>
     bugReport: function(text, ctx){
       if(typeof W._fbSubmitBugReport !== 'function') return Promise.resolve(false);
