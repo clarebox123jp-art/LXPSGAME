@@ -12,6 +12,26 @@ var D = {"SK":{"幼兒園小孩|大聲啼哭":["FAez"],"幼兒園小孩|午睡�
 (function(){ var A = {"射日勇士・瓦旦|雙日之箭": ["T01eh", "T22e1"], "射日勇士・瓦旦|長征之路": ["T24s", "T28s"], "玉山取火獵人・比勇|銜火歸來": ["T25az", "T30az"], "玉山取火獵人・比勇|螃蟹斷蛇": ["T03e1", "T23e1"], "海岸守護勇士・馬耀|浪潮圍網": ["T04ez", "T23ez"], "海岸守護勇士・馬耀|芒草結": ["T27az"], "五年祭刺球手・拉瓦斯|連刺藤球": ["T07eh", "T23e1", "T29az"], "五年祭刺球手・拉瓦斯|竹竿高舉": ["T28s", "T26s"], "鬼湖百合公主・巴冷|鬼湖之霧": ["T27az", "T23ez"], "鬼湖百合公主・巴冷|蛇王之盾": ["T24a1", "T26a1"], "拼板舟飛魚勇士・希瑪拉歐|拼板舟衝浪": ["T03e1", "T26s"], "拼板舟飛魚勇士・希瑪拉歐|黑翅飛魚群": ["T03eh"]}; for(var k in A){ if(A.hasOwnProperty(k)) D.SK[k] = A[k]; } })();
 /* ★ 學生設計 SSR 五位(5年4班)S1/S2 → 模板對照(與 game_battle.js CN2X 專屬畫布特效疊加) */
 (function(){ var A = {"蒸氣龐克未來機械人|機械熱能劍（斬）": ["T01eh"], "蒸氣龐克未來機械人|機械熱能劍（刺）": ["T02e1"], "史萊姆人|黏住他": ["T13e1"], "史萊姆人|分身": ["T14s"], "科展小組|彩虹花計": ["T15ez"], "科展小組|獎狀太亮了！": ["T16e1"], "血紅戰甲|赤焰鐵拳": ["T01e1"], "血紅戰甲|血祭波動": ["T02eh"], "釘子手|釘子大炮": ["T11e1"], "釘子手|釘子手": ["T12e1"]}; for(var k in A){ if(A.hasOwnProperty(k)) D.SK[k] = A[k]; } })();
+/* ★ hq/mainfx(老師 12-23 特效總檢查第 4 筆)對照表漏登的技能 → 補上最貼近內容的現成模板(不用新圖)。
+   被動技能平常走「·觸發」鍵;這裡補的是「主動施放/直接呼叫」時用的鍵,兩邊都有才不會出現「沒有任何特效」。結尾的 1 = 這招沒有手寫音效,播模板預設音效。 */
+(function(){ var A = {"御雲使‧沐雲雪|軟軟的雲": ["T26s"], "偵探|察覺蛛絲馬跡": ["T21e1", 1], "小力|愛護校犬": ["T24s"], "田徑隊員|起跑衝刺": ["T28s"],
+  "我的豚豚|回聲定位": ["T26s"], "藝天使．克雷爾|七彩天使神光": ["T31a1", "T26a1"], "魔劍姬‧伊莉雅|神魔滅殺": ["T17e1", "T23e1"], "魔劍姬‧伊莉雅|魔皇鬥氣": ["T28s"],
+  "寶箱怪|箱底抹油": ["T34s"], "行走的二宮尊德像|書卷疾走": ["T34s", 1], "仙人掌怪|針狀葉": ["T26s", 1], "仙人掌怪|針狀葉·觸發": ["T13e1"],
+  "大小姐·蕾歐娜|千金一擲": ["T15e1"], "大小姐·蕾歐娜|大小姐的施捨": ["T25az"]};
+  for(var k in A){ if(A.hasOwnProperty(k) && !D.SK[k]) D.SK[k] = A[k]; } })();
+/* ★ hq/mainfx(第 5、16 筆)沒有爆發動畫層的七隻龍王、還在放大舊 GIF 的蕾歐娜 → 用現成模板組一套爆發動畫(疊在戰場卡上):
+   先播該屬性的「全體」模板鋪滿敵方,再在每個被打到的人身上播對應狀態(燃燒/中毒/暈眩/冰凍/詛咒/封印)的模板。
+   路徑以 tpl/ 開頭 = 從 fx/tpl 讀(不是 fx/burst);'th' = 每個被打到的人各播一次。 */
+(function(){ var A = {
+  "天崩之炎": [["tpl/T02", "ta", 1350], ["tpl/T23", "th", 1200]],
+  "翠龍·萬藤絞殺": [["tpl/T14", "ta", 1350], ["tpl/T23", "th", 1200]],
+  "天動地裂": [["tpl/T12", "ta", 1350], ["tpl/T19", "th", 1200]],
+  "絕對零度·冰封終焉": [["tpl/T06", "ta", 1350], ["tpl/T20", "th", 1200]],
+  "黃泉之門·萬魂歸冥": [["tpl/T18", "ta", 1350], ["tpl/T23", "th", 1200]],
+  "高天原·神罰降世": [["tpl/T16", "ta", 1350], ["tpl/T21", "th", 1200]],
+  "銀河崩壞·創世終焉": [["tpl/T18", "ta", 1350], ["tpl/T16", "ta", 1350], ["tpl/T19", "th", 1200]],
+  "全部買下來！": [["tpl/T16", "ta", 1350], ["tpl/T25", "aa", 1400], ["tpl/T27", "aa", 1300]]};
+  for(var k in A){ if(A.hasOwnProperty(k) && !D.BN[k]) D.BN[k] = A[k]; } })();
 // 依英雄與技能配對，避免同名技能互相覆蓋。
 for(const H of window._STU7?.heroes || []){
   const pair = {mona:['T13e1','T02e1'],solfall:['T11e1','T15ez'],voidgod:['T01eh','T02eh'],
@@ -156,22 +176,66 @@ function sideRect(side){
 }
 var _live = 0;
 /* x,y = 中心；w = 寬；ms = 顯示時間 */
-function show(p, x, y, w, ms, noCap){
+function show(p, x, y, w, ms, noCap, css, cap){
   if(off() || !p) return;
-  if(!noCap){ try{ if(typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()) _wbFxCapture({ type:'lxpsFx', p:p, x:x, y:y, w:w, ms:ms }); }catch(e){} }
+  if(!noCap){ try{ if(typeof _wbFxCapture === 'function' && typeof _wbFxShouldCapture === 'function' && _wbFxShouldCapture()) _wbFxCapture({ type:'lxpsFx', p:p, x:x, y:y, w:w, ms:ms, c:css || '' }); }catch(e){} }
   load(p, function(b){
-    if(!b || _live >= 10) return;
+    if(!b || _live >= (cap || 10)) return;
     var L = layer(); if(!L) return;
     var u = null; try{ u = URL.createObjectURL(b); }catch(e){ return; }
     var im = document.createElement('img'); _live++;
     im.className = 'lxps-wfx'; im.alt = '';
-    im.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:5;';
+    im.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:5;' + (css || '');
     im.src = u; L.appendChild(im);
     setTimeout(function(){ _live--; try{ im.src = ''; }catch(e){} if(im.parentNode) im.parentNode.removeChild(im); try{ URL.revokeObjectURL(u); }catch(e){} }, (ms || 1200) + 120);
   });
 }
-FX.replay = function(ev){ if(ev && ev.p) show(ev.p, ev.x, ev.y, ev.w, ev.ms, true); };
-function onCard(p, h, ms, k){ var r = rectOf(h); if(r) show(p, r.x, r.y, r.w * (k || 1.75), ms); }
+FX.replay = function(ev){ if(ev && ev.p) show(ev.p, ev.x, ev.y, ev.w, ev.ms, true, (typeof ev.c === 'string' && /^[a-z0-9\-:;().,% ]*$/i.test(ev.c)) ? ev.c : ''); };
+var _cardBig = {};   /* 哪張卡剛播過大模板(技能/爆發):這段時間內不再疊小的命中火花 */
+function onCard(p, h, ms, k){ var r = rectOf(h); if(r){ try{ _cardBig[h.side + '-' + h.pos] = Date.now(); }catch(e){} show(p, r.x, r.y, r.w * (k || 1.75), ms); } }
+/* ★ hq/mainfx(老師 12-23「簡陋的都改」)技能以外的場合(護盾/普攻/命中/復活/天賦觸發…)共用:
+   在一張卡(或畫面某一點)播一支「現成手繪圖」,取代以前手寫的圓點、細線、方框、文字符號。
+   ・p = fx/ 底下的路徑(tpl/T26、hit/H_fire、ui/治療特效…);o.k 寬度=卡寬×k(預設 1.1,不超出卡片太多);o.ms 顯示時間
+   ・o.hue 色相旋轉(度):同一支圖換顏色用(單一張小圖的 hue-rotate,不是模糊,成本低)
+   ・o.light 輕量特效:畫面上已有 6 支(慢裝置 4 支)動畫、或這張卡剛播過大模板,就直接略過(不排隊)
+   ・同一張卡同一支圖 o.gap(預設 260ms)內只播一次 ⇒ 連續多段命中不會疊一堆圖
+   回傳 true = 這裡處理了(含「太忙所以略過」);false = 播不了(WebP 被關、圖讀不到),呼叫端自己退回舊畫法 */
+var _cfLast = {}, _cfN = 0;
+function _slow(){ try{ return !!((window._lxpsLiteOn && window._lxpsLiteOn()) || window._lxpsIsTablet); }catch(e){ return false; } }
+function hueCss(o){ var c = ''; if(o && o.hue) c += 'filter:hue-rotate(' + Math.round(o.hue) + 'deg);'; if(o && o.z) c += 'z-index:' + (+o.z || 5) + ';'; return c; }
+FX.pointFx = function(p, x, y, w, o){
+  o = o || {};
+  if(off() || !p || _bad[p]) return false;
+  var key = 'pt' + Math.round(x / 40) + '_' + Math.round(y / 40) + '|' + p, now = Date.now();
+  if(_cfLast[key] && now - _cfLast[key] < (o.gap || 260)) return true;
+  if(o.light && _live >= (_slow() ? 4 : 6)) return true;
+  if(++_cfN > 400){ _cfLast = {}; _cfN = 0; }
+  _cfLast[key] = now;
+  show(p, x, y, w, o.ms || 700, false, hueCss(o), o.light ? 8 : 10);
+  return true;
+};
+FX.cardFx = function(p, h, o){
+  o = o || {};
+  if(off() || !p || !h || _bad[p]) return false;
+  var ck = h.side + '-' + h.pos, key = ck + '|' + p, now = Date.now();
+  if(_cfLast[key] && now - _cfLast[key] < (o.gap || 260)) return true;
+  if(o.light){
+    if(_live >= (_slow() ? 4 : 6)) return true;
+    if(_cardBig[ck] && now - _cardBig[ck] < 600) return true;
+  }
+  var r = rectOf(h); if(!r) return false;
+  if(++_cfN > 400){ _cfLast = {}; _cfN = 0; }
+  _cfLast[key] = now;
+  if(o.big) _cardBig[ck] = now;
+  show(p, r.x + (o.dx || 0) * r.w, r.y + (o.dy || 0) * r.h, r.w * (o.k || 1.1), o.ms || 1100, false, hueCss(o), o.light ? 8 : 10);
+  return true;
+};
+FX.sideFx = function(p, side, ms){ if(off() || !p || _bad[p]) return false; onSide(p, side, ms || 1300); return true; };
+/* 屬性 → 短版命中圖(從 T01～T17 單體模板剪出命中那 0.5 秒,fx/hit/H_*.webp) */
+FX.hitFor = function(a){ return 'hit/H_' + elemOf(a); };
+FX.hitEl = function(el){ return ELT[el] ? 'hit/H_' + el : 'hit/H_spark'; };
+/* 開戰後先把最常用的幾支抓好(一次一支,不搶頻寬) */
+FX.preloadCommon = function(){ if(off()) return; var L = ['hit/H_spark', 'tpl/T26', 'hit/P_burst', 'hit/R_ring'], i; for(i = 0; i < L.length; i++) enqueue(L[i]); };
 function onSide(p, side, ms){
   var r = sideRect(side); if(!r) return;
   var w = Math.max(r.w, 900), hh = w / 2;
@@ -319,7 +383,7 @@ FX.burstGif = function(bn, data){
   if(bn && BMK[bn] && !off()){ try{ burstMarks(bn); }catch(_eMk){} return false; }   /* ★ fxMerge 12-22:只補模板層,原本流程照走 */
   if(!FX.isNewBurst(bn)) return false;
   var segs = D.BN[bn], i;
-  for(i = 0; i < segs.length; i++) load('burst/' + segs[i][0], function(){});
+  for(i = 0; i < segs.length; i++) load(bnPath(segs[i][0]), function(){});
   var t0 = Date.now();
   (function wait(){
     var r = S.run;
@@ -331,6 +395,7 @@ FX.burstGif = function(bn, data){
 /* 單體段：播在被打最多次的那位（指定目標通常被打兩次以上），同次數取先被打的 */
 function mostHit(a){ var c = [], n = [], i, k, best = null, bn = 0; for(i = 0; i < a.length; i++){ k = c.indexOf(a[i]); if(k < 0){ c.push(a[i]); n.push(1); } else n[k]++; } for(i = 0; i < c.length; i++){ if(n[i] > bn){ bn = n[i]; best = c[i]; } } return best; }
 function uniq(a){ var o = [], i; for(i = 0; i < a.length; i++){ if(a[i] && o.indexOf(a[i]) < 0) o.push(a[i]); } return o; }
+function bnPath(f){ return f.indexOf('tpl/') === 0 ? f : 'burst/' + f; }
 function playBurst(bn, data, r){
   var segs = D.BN[bn], h = r && r.h, side = (r && r.side) || (h && h.side) || 'p1', opp = oppOf(side);
   var hits = r ? r.hits.filter(alive) : [], hitsAll = r ? r.hits : [], t = 0, i;
@@ -341,8 +406,10 @@ function playBurst(bn, data, r){
   for(i = 0; i < segs.length; i++){
     (function(sg, delay, idx){
       setTimeout(function(){
-        var p = 'burst/' + sg[0], who = sg[1], ms = sg[2], j, list;
-        if(who === 'ta'){ onSide(p, opp, ms); }
+        var p = bnPath(sg[0]), who = sg[1], ms = sg[2], j, list;
+        if(p.indexOf('tpl/') === 0 && !(data && data.sfx)) sfx(TSFX[p.slice(4)]);   /* ★ hq/mainfx 借模板組的爆發:原表沒有音效的才播模板音效 */
+        if(who === 'th'){ list = uniq(hits); if(!list.length) list = team(opp); for(j = 0; j < list.length; j++){ (function(x, dj){ setTimeout(function(){ if(alive(x)) onCard(p, x, ms); }, dj); })(list[j], j * 90); } }
+        else if(who === 'ta'){ onSide(p, opp, ms); }
         else if(who === 'aa'){ onSide(p, side, ms); }
         else if(who === 's'){ if(h) onCard(p, h, ms); }
         else if(who === 't1'){ var tg = mostHit(hitsAll) || team(opp)[0]; if(tg) onCard(p, tg, ms); }
@@ -385,11 +452,12 @@ function pump(){
 FX.preloadHero = function(h){
   if(off() || !h || !h.name) return;
   var k, s, j;
+  try{ FX.preloadCommon(); enqueue('hit/H_' + elemOf(h)); }catch(e){}
   for(k in D.SK){ if(D.SK.hasOwnProperty(k) && k.indexOf(h.name + '|') === 0){ s = D.SK[k];
     for(j = 0; j < s.length; j++){ if(s[j] === 1) continue; if(s[j].charAt(0) === 'F'){ var el = ELT[elemOf(h)]; enqueue('tpl/' + (s[j].charAt(1) === 'A' ? el[1] : el[0])); } else enqueue('tpl/' + s[j].slice(0, 3)); } } }
   try{ var bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null, bn = bd && bd.n;
     if(bn && BMK[bn]) enqueue('tpl/' + BMK[bn]);
-    else if(bn && D.BN[bn]){ for(j = 0; j < D.BN[bn].length; j++) enqueue('burst/' + D.BN[bn][j][0]); }
+    else if(bn && D.BN[bn]){ for(j = 0; j < D.BN[bn].length; j++) enqueue(bnPath(D.BN[bn][j][0])); }
     else if(bn && typeof BURST_GIF_DB !== 'undefined' && BURST_GIF_DB[bn] && !(FX.fsHas && FX.fsHas(BURST_GIF_DB[bn].url, bn))){ var u = FX.webpFor(BURST_GIF_DB[bn].url, bn); if(u){ var m = u.match(/fx\/(rm\/[^?]+)\.webp$/); if(m) enqueue(decodeURIComponent(m[1])); } }
   }catch(e){}
 };

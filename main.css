@@ -670,6 +670,14 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
   font-size:26px;font-weight:700;letter-spacing:4px;opacity:0.95;
   text-shadow:0 0 10px rgba(0,0,0,0.9),2px 2px 0 #000;
 }
+/* ★ hq/mainfx(老師 12-23 第 22 筆)合計大字原本只有字 → 背後加一次放射閃光(跟暴擊數字同一套畫法與動畫,只閃 0.5 秒) */
+.popup.total-dmg::before,.popup.total-heal::before{content:'';position:absolute;left:50%;top:58%;width:2.5em;height:2.5em;margin:-1.25em 0 0 -1.25em;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,250,210,0.9) 0%,rgba(255,200,60,0.55) 22%,rgba(255,140,0,0.2) 46%,rgba(255,120,0,0) 66%),
+             repeating-conic-gradient(from 0deg,rgba(255,225,110,0.38) 0deg 6deg,rgba(255,225,110,0) 6deg 30deg);
+  animation:lxCritFlash 0.5s ease-out both;}
+.popup.total-heal::before{
+  background:radial-gradient(circle,rgba(230,255,235,0.9) 0%,rgba(110,240,150,0.5) 22%,rgba(40,200,110,0.18) 46%,rgba(40,200,110,0) 66%),
+             repeating-conic-gradient(from 0deg,rgba(170,255,200,0.36) 0deg 6deg,rgba(170,255,200,0) 6deg 30deg);}
 .popup.total-dmg .total-label{color:#ffdd66;}
 .popup.total-heal .total-label{color:#88ff99;}
 @keyframes totalBurst{   /* ★ v5.569.0 拿掉 filter:blur(iPad 吃效能),改成 0.1 秒內 1.5→1 的撞擊彈跳,最後快速淡出 */
@@ -3233,7 +3241,7 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
 }
 .shield-vfx{
   position:absolute;top:50%;left:50%;
-  width:150%;height:150%;
+  width:100%;height:100%;   /* ★ hq/mainfx 原 150%(蓋到鄰卡與行動條) → 收在卡片內;平常改播手繪護盾圖,這個方框只剩圖讀不到時的退路 */
   border-radius:14px;
   pointer-events:none;z-index:40;
   animation:shieldPop 1s ease-out forwards;
@@ -3255,7 +3263,7 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
 }
 @keyframes bossKillSlowmo{
   0%   { filter: brightness(1) saturate(1); }
-  15%  { filter: brightness(1.8) saturate(1.6) hue-rotate(-10deg); }
+  15%  { filter: brightness(1.3) saturate(1.4) hue-rotate(-10deg); }
   50%  { filter: brightness(0.7) saturate(0.8) hue-rotate(-20deg); }
   100% { filter: brightness(1) saturate(1); }
 }
@@ -3276,14 +3284,17 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
 }
 .boss-kill-flash{
   position: fixed; top:0; left:0; right:0; bottom:0;
-  background: #ffe066; opacity: 0;
+  /* ★ hq/mainfx(老師 12-23)原本整個畫面平塗亮黃(不透明度 0.85,角色和字全被蓋住)
+     → 中心放射的半透明金光:中間最亮也只有四成,往外淡出,角色、數字、行動條都看得到 */
+  background: radial-gradient(ellipse at 50% 42%, rgba(255,244,190,0.9) 0%, rgba(255,214,90,0.55) 28%, rgba(255,170,40,0.18) 58%, rgba(255,150,0,0) 82%);
+  opacity: 0;
   z-index: 9999; pointer-events: none;
-  animation: bossKillFlash 600ms ease-out forwards;
+  animation: bossKillFlash 650ms ease-out forwards;
 }
 @keyframes bossKillFlash{
-  0%   { opacity: 0; }
-  10%  { opacity: 0.85; }
-  100% { opacity: 0; }
+  0%   { opacity: 0; transform: scale(0.6); }
+  14%  { opacity: 0.42; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25); }
 }
 .boss-kill-banner{
   position: fixed; top: 40%; left: 50%;
@@ -3333,10 +3344,10 @@ body.wb-in-worldboss-battle .popup-w{z-index:9100;}
   will-change:transform;
 }
 .atk-beam-inner{
-  height:10px;border-radius:5px;
+  height:16px;border-radius:8px;
+  clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);   /* ★ hq/mainfx 等粗細線 → 頭粗尾細的光束;拿掉 filter(省力) */
   transform-origin:0% 50%;
   animation:atkBeamFly 0.34s ease-out forwards;
-  filter:brightness(1.4);
 }
 .atk-beam-head{
   position:absolute;right:-6px;top:50%;width:22px;height:22px;
