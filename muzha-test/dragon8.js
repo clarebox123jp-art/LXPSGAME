@@ -319,7 +319,7 @@ function reinfTick(){const e=S0.bossX;if(!e||!e.dk8||e.hp<=0||e.dkReinf||e.hp>e.
  const D=S0.dk,R=rmBy('dragon'),rg=TREE2K[S0.tree]===D.k?S0.tree:KINGS[D.k].region,tr=(TREES[rg]&&TREES[rg].mob)?TREES[rg]:(TREES[S0.tree]||TREES.bamboo);
  const pool=[...new Set(tr.mob)].filter(k=>MD[k]&&!MD[k].boss&&k!=='mimic').sort((a,b)=>MD[b].hp*MD[b].atk-MD[a].hp*MD[a].atk);const ty0=pool[0]||'goblin',ty1=(tr.el&&MD[tr.el])?tr.el:(pool[1]||ty0);
  const lines=REINF[rg==='banyan'?'bamboo':rg]||REINF.bamboo;let mx=0;try{if(!L._lo)mzLoCalc();mx=Math.max(0,...L.rooms.map(m=>m.lo|0))}catch(_){}const v0=S0.vLo;S0.vLo=mx;
- try{RD[D.k].reinforcements.forEach((c,j)=>{const p=W2(R,c),m=spawnEnemy(j?ty1:ty0,p.x,p.y,j?1:0,-9);m.dkAdd=1;m.awake=1;m.room=-9;btJoin(m);fx({k:'ring',x:p.x,y:p.y-20,r:46,c:j?'#ffd54a':'#fff'});setTimeout(()=>sayD(m,lines[j],3.2),j*700)})}finally{S0.vLo=v0}
+ try{RD[D.k].reinforcements.forEach((c,j)=>{const p=W2(R,c),m=spawnEnemy(j?ty1:ty0,p.x,p.y,j?1:0,-9);m.dkAdd=1;m.awake=1;m.room=-9;btJoin(m);fx({k:'ring',x:p.x,y:p.y-20,r:46,c:j?'#ffd54a':'#fff'});try{ui20('smoke',p.x,p.y-24,1.15)}catch(_){}setTimeout(()=>sayD(m,lines[j],3.2),j*700)})}finally{S0.vLo=v0}
  roarSnd(.7);toast('📣 '+e.d.n+'叫來了護駕的手下！',2400)}
 function finish(e){const D=S0.dk,K=KINGS[e.ty];releaseAll();S0.bossX=null;try{$('boss').style.display='none'}catch(_){}
  for(const x of S0.ens)if(x.dkAdd&&x.hp>0){x.hp=0;x.hidden=1;fx({k:'poof',x:x.x,y:x.y-20,c:'#fff'})}
