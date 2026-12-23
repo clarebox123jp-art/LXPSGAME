@@ -288,7 +288,7 @@ function kcG(){try{return !kcF()&&window.__mzTeaKc.canGive()?window.__mzTeaKc:nu
 /* 今天賣東西／成就／信箱還能入帳多少(主遊戲設每日上限)；不夠就先不賣、不領，東西不會不見 */
 function kcFull(T,n){var o=T.room();if(!o||n<=Math.max(0,o.etc-T.pend('etc')))return false;var l=Math.max(0,o.etc-T.pend('etc'));A.toast(l>0?'今天賣東西和領獎還能入帳 '+l+' 知識幣，這次超過了。少賣一點，或明天再來':'今天賣東西和領獎的知識幣已經達到上限，明天再來',3600);return true}
 function kcUndo(w,n){var T=kcG();if(T)T.undo(n);else w.kc-=n}
-function payGive(w,g){if(!g)return;if(g.t==='i')w.i[g.k]=(w.i[g.k]|0)+1;else if(g.t==='f'){w.food=w.food||{};w.food[g.k]=(w.food[g.k]|0)+1}else if(g.t==='g'){var f=fgWk(w);if(g.k==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}}}
+function payGive(w,g){if(!g)return;if(g.t==='i')w.i[g.k]=(w.i[g.k]|0)+1;else if(g.t==='f'){w.food=w.food||{};w.food[g.k]=(w.food[g.k]|0)+1}else if(g.t==='g'){var f=fgWk(w);if(g.k==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}}else if(g.t==='p'){try{A.potReset(g.k)}catch(e){}}}
 var payT=0,payT2=0;
 function payResume(){try{if(kcF()||kcBusy||kcR()!=='real')return;var w=W(),o=w.teaPay,T=window.__mzTeaKc;if(!o||typeof o!=='object')return;
   if(!(o.n>0)||!o.id||Date.now()-(+o.at||0)>13*864e5){delete w.teaPay;save();return}   /* 主遊戲的操作編號只保留 14 天，過期不可再送(會變成重扣) */
@@ -1222,6 +1222,8 @@ function openShop(msg){
  }
  var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　📘 你有'+kcNm()+' <b id="teaShopBalance">'+kcTxt(w)+'</b></p>'+(!kcF()&&kcR()!=='maze'?'<p class="teaRealN" style="margin:2px 0 6px;color:#b3261e;font-weight:800">💰 這裡和主遊戲用同一個錢包：買東西花的是主遊戲「真正的知識幣」，賣東西和探險賺到的也會直接存進去。</p>':'')+'<div id="teaShopStatus" role="status" style="color:#2e7d32;font-weight:700;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div><div id="teaShopList" class="teaScr" style="text-align:left">'+giftPanel(w)+'<p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
  SHOP.forEach(function(x){x=x.slice();x[2]=logPrice(w,x[2]);var inf=(A.itemInfo&&A.itemInfo(x[0]))||{};h+='<div class="bagR"><span class="bi">'+(A.itemIc?A.itemIc(x[0]):A.icI(x[0]))+'</span><div style="flex:1"><b>'+x[1]+'</b>'+(inf.d?'<small class="teaD">'+inf.d+'</small>':'')+'<small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(kcHave(w)<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
+ /* ★ T1218em 老師 12-23「茶館老伯也要賣能力重置藥水 500 知識幣」：買了馬上生效(選一位加過點的英雄，四項素質全部退回)，不放倉庫 */
+ if(A.potList){var pp=logPrice(w,POT_KC);h+='<div class="bagR"><span class="bi">'+A.icI('pot')+'</span><div style="flex:1"><b>幻境能力重置藥水</b><small class="teaD">買了馬上生效：選一位英雄，四項素質點數全部退回，可以重新加點</small></div><button class="mb" id="teaPot" data-p="'+pp+'"'+(kcHave(w)<pp?' disabled style="opacity:.5"':'')+'>📘 '+pp+'</button></div>'}
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
  h+=kitchenTabs(false)
  Object.keys(FOOD).forEach(function(k){var f=FOOD[k];if(!kitchenReleased(f[3]))return;h+='<div class="bagR" data-kitchen="'+(f[3]||'bamboo')+'"><span class="bi" style="font-size:26px">'+ingredient(k,32)+'</span><div style="flex:1"><b>'+f[1]+'</b><small class="teaD">'+foodUse(k)+'</small><small style="display:block">食材籃裡有 '+((w.food||{})[k]|0)+' 個</small></div><button class="mb teaF" data-k="'+k+'"'+(kcHave(w)<logPrice(w,f[2])?' disabled style="opacity:.5"':'')+'>📘 '+logPrice(w,f[2])+'</button></div>'});
@@ -1229,6 +1231,7 @@ function openShop(msg){
  var MG=kcF()&&window.__mzMig&&window.__mzMig.CFG.MIG_ON;   /* ★ 12-15 老師：搬移說明按了「之後再說」，到茶老伯這裡再打開(開關關著時不顯示) */
  h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&!A.resting&&A.tutGo?'<button class="mb" id="teaReAng"><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);bindGifts(w);fgShopBind();kitchenBind(false);
  $('teaMaterials').onclick=teaMaterialClick;
+ {var pb=$('teaPot');if(pb)pb.onclick=function(){var p=+pb.dataset.p;if(kcHave(W())<p){A.toast('知識幣不夠',2000);return}potPick(p)}}
  var mg=$('teaMig');if(mg)mg.onclick=function(){A.closeModal();hud();window.__mzMig.open()};
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
@@ -1236,6 +1239,14 @@ function openShop(msg){
    if((w.i[k]|0)>=99){A.toast('倉庫裡這樣東西已經有 99 個，放不下了',2200);return}var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},kcNm()+' -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')},{t:'i',k:k},nm)}});
  [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(kcHave(w)<logPrice(w,f[2]))return;kcPay(w,logPrice(w,f[2]),'茶館買 '+f[1],function(){var w=W();w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')},{t:'f',k:k},f[1])}});
  closeBtn('teaX')}
+var POT_KC=500;
+function potPick(p){var L=A.potList(),e=A.esc;if(!L.length){A.toast('目前沒有英雄加過素質點數，不需要重置',2600);return}
+ var h='<h2>🧪 幻境能力重置藥水</h2><p>「這瓶<b>買了會馬上生效</b>喔！選一位英雄，他的四項素質會全部退回來，記得到編組隊伍重新加點。」<br>📘 '+p+' '+kcNm()+'</p><div class="teaScr" style="text-align:left">';
+ L.forEach(function(x,i){h+='<div class="bagR"><div style="flex:1"><b>'+e(x.n)+'</b><small style="display:block">Lv.'+x.lv+'・已分配 '+x.u+' 點 → 全部退回</small></div><button class="mb teaPotH" data-i="'+i+'">重置這位</button></div>'});
+ h+='</div><div class="row"><button class="mb pri" id="teaPotX">先不要</button></div>';modal(h);
+ $('teaPotX').onclick=function(){openShop()};
+ [].forEach.call($('mbox').querySelectorAll('.teaPotH'),function(b){b.onclick=function(){var x=L[+b.dataset.i],w=W();if(!x||kcHave(w)<p)return;b.disabled=true;
+  kcPay(w,p,'茶館買 幻境能力重置藥水',function(){A.potReset(x.k);A.whLog('向茶老伯買',{n:'幻境能力重置藥水（'+x.n+'）'},kcNm()+' -'+p);save();A.sfx('sfx-sell-item',.6);openShop();var st=$('teaShopStatus');if(st)st.textContent='🧪 '+x.n+' 的素質全部退回來了，到編組隊伍重新加點';A.toast('🧪 '+x.n+' 的素質全部退回來了！記得到編組隊伍重新加點',3200)},{t:'p',k:x.k},'幻境能力重置藥水')}})}
 /* --- 工作桌：裝備洗鍊、研磨（老師 12-13「洗鍊和研磨 只能在茶館進行。茶館新增一個工作桌」「直接搬主遊戲的系統即可」） ---
    規則、數值照搬主遊戲 game_adv.js 51747～52208（_lxpsGrindCalc／_lxpsRerollPool／_lxpsRerollAffix／_lxpsForgeGo／_lxpsForgeChoose）：
    ・一次選 1 條詞條、用掉 1 個研磨劑或洗鍊劑，不另外收錢。
