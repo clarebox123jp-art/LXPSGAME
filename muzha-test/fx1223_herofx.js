@@ -91,6 +91,15 @@ function fsPrep(){const E=window.LXFS;if(!E||!E.L)return false;if(E.__mzSoft)ret
   cap('wave',p=>{if(p.alpha!=null)p.alpha=Math.min(.5,p.alpha*.7)});
   L.ring=function(o){return function(g,t){const lt=t-(o.t0||0),d=o.dur||.8;if(lt<0||lt>d)return;const u=lt/d,r=lerp(o.r0||20,o.r1||900,ease(u))*1.04,a=(o.alpha||1)*(1-u)*(u<.08?u/.08:1),fy=o.flat||1,col=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#ffffff';
     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,a);const x=o.x!=null?o.x:W/2,y=o.y!=null?o.y:H/2;g.drawImage(ringS(col),x-r,y-r*fy,r*2,r*2*fy);g.globalAlpha=Math.min(1,a*.35);g.drawImage(glowS(col),x-r*.9,y-r*.9*fy,r*1.8,r*1.8*fy);g.restore()}};
+  /* 魔法陣：原本是三圈細線＋多邊形細線。圈改成柔光震波圈＋一層底光，多邊形與符文保留但變淡變細 */
+  const env=E.env||((u,a,b)=>u<0||u>1?0:Math.min(1,u/a,(1-u)/b));
+  L.circle=function(o){const col=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#ffffff';return function(g,t){const lt=t-(o.t0||0),d=o.dur||1.8;if(lt<0||lt>d)return;const u=lt/d,a=Math.min(1,(o.alpha||.9)*env(u,.15,.3))*((o.r||420)>600?.6:1),R0=(o.r||420)*ease(Math.min(1,u/.25)),fy=o.flat||.4,x=o.x!=null?o.x:W/2,y=o.y!=null?o.y:H/2;if(R0<2||a<=0)return;
+    g.save();g.globalCompositeOperation='lighter';const rs=ringS(col);g.globalAlpha=a*.22;g.drawImage(glowS(col),x-R0,y-R0*fy,R0*2,R0*2*fy);
+    g.globalAlpha=a*.9;g.drawImage(rs,x-R0*1.05,y-R0*1.05*fy,R0*2.1,R0*2.1*fy);g.globalAlpha=a*.6;g.drawImage(rs,x-R0*.55,y-R0*.55*fy,R0*1.1,R0*1.1*fy);
+    g.translate(x,y);g.scale(1,fy);g.rotate(lt*(o.spin||.8));const sides=o.sides||6;
+    if(sides<=12){g.globalAlpha=a*.38;g.strokeStyle=col;g.lineWidth=3;g.lineJoin='round';g.beginPath();for(let i=0;i<=sides;i++){const an=i/sides*TAU*2,px=Math.cos(an)*R0*.86,py=Math.sin(an)*R0*.86;if(i)g.lineTo(px,py);else g.moveTo(px,py)}g.stroke()}
+    if(o.runes){g.globalAlpha=a*.8;g.font='bold '+(R0*.09)+'px serif';g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';for(let k=0;k<16;k++){const aa=k/16*TAU;g.save();g.translate(Math.cos(aa)*R0*.93,Math.sin(aa)*R0*.93);g.rotate(aa+PI/2);g.fillText(o.runes[k%o.runes.length],0,0);g.restore()}}
+    g.restore()}};
   /* 光柱：原本是幾根純色直條。改成中心亮、兩側柔邊、由天上往下漸亮的光柱貼圖，柱身有往下流動的光點；橫向光束(砲)則是砲口有光球、束身有流光 */
   const easeIn=x=>x<=0?0:x>=1?1:x*x;
   L.beam=function(o){const col=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#ffffff',side=!!o.ang;return function(g,t){const lt=t-(o.t0||0),d=o.dur||1;if(lt<0||lt>d)return;

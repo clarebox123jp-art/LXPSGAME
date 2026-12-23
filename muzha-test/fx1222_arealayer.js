@@ -363,7 +363,7 @@ window.recipes=rows.map(([id,name,line,op,element],k)=>{
  curve(path,motif==='serpent'?12:6,h,.68*S(v*P));curve(path,1.8,W,.8*S(v*P));
  if(motif==='serpent'){let [x,y]=path(.8);z(c,x,y,5,W,.85)}
  }
- if(pull)oval(0,-14,29,14,'#190d34',.8);
+ if(pull){g(c,0,-14,46,'#190d34',.95,23);g(c,0,-14,22,'#190d34',.9,11)}   /* ★ 12-23 漩渦中心不再是一塊平塗深色橢圓，改成邊緣柔化的暗影 */
  if(motif==='pool'||motif==='wave')g(c,0,0,133,'#5bc4ff',.62,68);
  }
  const N=motif==='snow'?low?17:35:count;
