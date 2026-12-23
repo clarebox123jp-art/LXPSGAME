@@ -15370,7 +15370,7 @@ function tmFar(){if(drillCourse)return {x:altarBounds.cx-altarBounds.rx*.8,y:alt
 function sgSpring(){const S=S0.springs||(S0.springs=[]);if(S.length>=3)S.shift();const f=S0.face||1;let x=S0.x+f*46,y=S0.y+6;if(blockedP(x,y,0)){x=S0.x;y=S0.y+6}S.push({x,y,t:10});fx({k:'poof',x,y,c:'#ffd27a'});addTxt(x,y-60,'🔧 機關彈簧！踩上去會彈飛','#ffd27a',1);try{sfx('heavy')}catch(e){}}
 function springTick(dt){const S=S0.springs;if(!S||!S.length)return;for(let i=S.length-1;i>=0;i--){const s=S[i];s.t-=dt;if(s.t<=0){S.splice(i,1);continue}
   if(S0.air<=0&&!(S0.roll>0)&&!S0.leap&&time>(S0.sprCd||0)&&dist(S0.x,S0.y,s.x,s.y)<22){S0.sprCd=time+.8;s.bounce=time;S0.jm=1.8;S0.air=S0.airMax=1.3;S0.j2=S0.j2z=0;addTxt(S0.x,S0.y-120,'彈飛！用方向鍵控制落點','#ffd27a',1);try{fileSfx('../跳.mp3',.6)}catch(e){}}}}
-function springDraw(list){(S0.springs||[]).forEach(s=>list.push({tile:false,x:s.x,y:s.y-2,f:()=>{const k=s.bounce&&time-s.bounce<.3?1-(time-s.bounce)/.3:0,a=s.t<2?.4+.6*Math.abs(Math.sin(time*8)):1;ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#6b4a1e';ctx.fillRect(s.x-15,s.y-4,30,6);ctx.strokeStyle='#ffd27a';ctx.lineWidth=3;ctx.beginPath();const H=14+k*14;for(let i=0;i<=6;i++){const y=s.y-4-H*i/6,x=s.x+(i%2?-9:9);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.fillStyle='#c0c8d8';ctx.fillRect(s.x-13,s.y-8-H,26,5);ctx.restore()}}))}
+function springDraw(list){(S0.springs||[]).forEach(s=>list.push({tile:false,x:s.x,y:s.y-2,f:()=>{const k=s.bounce&&time-s.bounce<.3?1-(time-s.bounce)/.3:0,a=s.t<2?.4+.6*Math.abs(Math.sin(time*8)):1;try{window.MZ_SGF&&MZ_SGF.ringG(s.x,s.y,20+4*k,.45,'#ffd27a',a*.85)}catch(err){}ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#6b4a1e';ctx.fillRect(s.x-15,s.y-4,30,6);ctx.strokeStyle='#ffd27a';ctx.lineWidth=3;ctx.beginPath();const H=14+k*14;for(let i=0;i<=6;i++){const y=s.y-4-H*i/6,x=s.x+(i%2?-9:9);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.fillStyle='#c0c8d8';ctx.fillRect(s.x-13,s.y-8-H,26,5);ctx.restore()}}))}
 /* 偶像歌手：重擊＝勝利姿勢唱歌，全場敵人各 40% 停止攻擊 3 秒、跟著唱 */
 function idolSing(h){h.winT=time+1.2;sgTone([523,659,784,1047,784,880],'square',.07,.18);fx({k:'ring',x:S0.x,y:S0.y-40,r:120,c:'#ff9ad8'});fx({k:'ring',x:S0.x,y:S0.y-40,r:520,c:'#ffd0f0'});addTxt(S0.x,S0.y-134,'🎤 大家一起唱！','#ff9ad8',1);
  sgFoes(620).forEach(e=>{if(Math.random()<.4){e.idolT=time+3;e.state==='wind'&&(e.state='idle',e.castN=null);addTxt(e.x,e.y-(e.d.h||60)-24,'🎵','#ff9ad8')}})}
@@ -15469,7 +15469,11 @@ const casting=(t,n)=>!!(S0&&S0.sgCast&&S0.sgCast.h===t&&time<S0.sgCast.t&&(!n||S
 {const _t=sigTick;sigTick=function(dt){const r=_t.apply(this,arguments);try{if(ok()){const bt=S0.bt||null;if(bt&&!bt._sg){bt._sg=1;each('fight',(g,t)=>g.fight(t,bt))}
   schedW();for(const t of team())for(const [g] of HKS(t))if(g.tick)try{cur(t,()=>g.tick(t,dt,t===H()))}catch(e){console.warn('[SG tick]',e)}
   if(S0.sgZones&&S0.sgZones.length){S0.sgZones=S0.sgZones.filter(z=>time<z.end);for(const z of S0.sgZones)if(z.tick)cur(z.own||null,()=>z.tick(z,dt))}}}catch(e){console.warn('[SG tick]',e)}return r}}
-{const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);each('draw',(g,t)=>g.draw(t))}}catch(e){}return r}}
+{const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);each('draw',(g,t)=>g.draw(t))}}catch(e){}try{sgBball()}catch(e){}return r}}
+/* ★ 12-23 籃球隊員三分線：線的半徑 300，比整個畫面還大，平常站位看不到 ⇒ 腳邊加提示：還沒到三分線＝往後退的方向有一串金色光點；站到三分線外＝腳下金色光環＋頭上星星 */
+const sgBball=()=>{const h=H();if(!h||h.k!=='bball'||!h.alive||folCtx()||!SGF.ok())return;const t=nearest(470);if(!t)return;const d=dist(S0.x,S0.y,t.x,t.y)||1;
+ if(d>=SIG.B3){SGF.ringG(S0.x,S0.y,22+2*Math.sin(time*6),.5,'#ffcd53',.95);if(MZQ<2)SGF.stamp('star',S0.x,S0.y-66+Math.sin(time*5)*2,13)}
+ else{const ux=(S0.x-t.x)/d,uy=(S0.y-t.y)/d,need=SIG.B3-d,n=MZQ>=2?1:3;SGF.ringG(S0.x,S0.y,20,.5,'#ffffff',.5);for(let i=0;i<n;i++){const u=(time*1.2+i/n)%1,r=24+u*Math.min(60,need);SGF.glow(S0.x+ux*r,S0.y+uy*r*.8,5+3*Math.sin(u*3.14),'#ffcd53',Math.sin(u*3.14))}}};
 const zone=o=>{if(o.own===undefined)o.own=SGCUR;(S0.sgZones||(S0.sgZones=[])).push(o);return o};
 window.MZ_SGU.zone=zone;
 const c2=(s,a)=>{const c=ctx;c.save();c.globalAlpha=a;return c};
@@ -15526,7 +15530,7 @@ const SGF=(()=>{
  /* 分身／影子／殘影：該英雄自己的走路圖(正面第一格)染色後半透明貼上；每位英雄每種顏色只做一次 */
  const GH=new Map();
  function ghost(k,x,y,col,a,flip){if(window._mzSgOld)return false;const im=oImg('h_'+k+'_walk');if(!im)return false;const key=k+'|'+col;let cv=GH.get(key);
-  if(!cv){const s=hc(im);cv=document.createElement('canvas');cv.width=cv.height=s;const q=cv.getContext('2d');q.drawImage(im,0,0,s,s,0,0,s,s);q.globalCompositeOperation='source-atop';q.globalAlpha=.55;q.fillStyle=col;q.fillRect(0,0,s,s);if(GH.size>24)GH.clear();GH.set(key,cv)}
+  if(!cv){const s=hc(im);cv=document.createElement('canvas');cv.width=cv.height=s;const q=cv.getContext('2d');q.drawImage(im,0,0,s,s,0,0,s,s);q.globalCompositeOperation='source-atop';q.globalAlpha=.42;q.fillStyle=col;q.fillRect(0,0,s,s);if(GH.size>24)GH.clear();GH.set(key,cv)}
   const DW=DRAW*hScale(k),FT=hFoot(k),c=ctx,g=c.globalAlpha;if(MZQ<2)glow(x,y-DW*.4,DW*.62,col,a*.55);c.globalAlpha=g*a;
   if(flip){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(cv,-DW/2,-DW*FT,DW,DW);c.restore()}else c.drawImage(cv,x-DW/2,y-DW*FT,DW,DW);c.globalAlpha=g;return true}
  /* 月相：新月(暗)→上弦→滿月(亮圓)→下弦(左右翻面) */
@@ -15537,7 +15541,7 @@ const SGF=(()=>{
  const VEIL=new Map();
  function veil(col,a,glow2){const A=AR();if(!A||!(a>.01))return !!A;const key=col+(glow2?'g':'v');let cv=VEIL.get(key);
   if(!cv){cv=document.createElement('canvas');cv.width=cv.height=128;const q=cv.getContext('2d'),C=A.hex(col),gr=q.createRadialGradient(64,64,0,64,64,92);
-   if(glow2){gr.addColorStop(0,C+'48');gr.addColorStop(.4,C+'24');gr.addColorStop(1,C+'00')}else{gr.addColorStop(0,C+'12');gr.addColorStop(.42,C+'38');gr.addColorStop(1,C+'74')}
+   if(glow2){gr.addColorStop(0,C+'48');gr.addColorStop(.4,C+'24');gr.addColorStop(1,C+'00')}else{gr.addColorStop(0,C+'22');gr.addColorStop(.42,C+'4c');gr.addColorStop(1,C+'90')}
    q.fillStyle=gr;q.fillRect(0,0,128,128);VEIL.set(key,cv)}
   const c=ctx;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=cl(a);c.drawImage(cv,0,0,c.canvas.width,c.canvas.height);c.restore();return true}
  /* 閃電連線：九元素的閃電鏈(雷屬性定稿色) */
@@ -15608,21 +15612,25 @@ window.MZ_WSP={T:WSP,val:wspVal,txt:wspTxt};
 const wA=(t,o)=>t===H()&&!o.dot&&!o.sgAoe&&!o.fixed;
 const wN=(t,o)=>wA(t,o)&&o.normal&&!o.skill;
 const P=t=>t.wsp.v/100;
+/* ★ 12-23 武器特效原本 14 種完全沒有畫面：發動的當下在目標身上加一個小光效(每種武器 0.6 秒最多一次)；沒有「發動瞬間」的常駐型(射程、能量、冷卻…)在開戰時顯示一次武器特效名稱 */
+const wT={};const wgo=(k,gap)=>{const u=wT[k]||0;if(time<u&&u-time<6)return false;wT[k]=time+gap;return true};
+const wfx=(k,e,col,ty)=>{if(!e||OP_FXOFF||window._mzFxOff||!wgo(k,.6))return;try{fx({k:'sigPop',x:e.x,y:e.y,h:eH(e),c:col,ty:ty||'hit',life:.5})}catch(_){}};
 WPH={
- staff:{dmg:(t,e,a,o)=>wA(t,o)&&o.skill?1+P(t):1},
+ staff:{dmg:(t,e,a,o)=>wA(t,o)&&o.skill?(wfx('staff',e,'#c9a8ff'),1+P(t)):1},
  hammer:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t)){stun(e,1);say(e.x,e.y-eH(e)-20,'震暈！','#ffd36a')}return 1}},
- blade:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t))addSt(e,'bleed',1);return 1}},
- axe:{dmg:(t,e,a,o)=>wA(t,o)&&e.boss?1+P(t):1},
+ blade:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t)){addSt(e,'bleed',1);wfx('blade',e,'#ff5a6a','curse')}return 1}},
+ axe:{dmg:(t,e,a,o)=>wA(t,o)&&e.boss?(wfx('axe',e,'#ffb060'),1+P(t)):1},
  spear:{dmg(t,e,a,o){if(wN(t,o)&&Math.random()<P(t)){const ang=Math.atan2(e.y-S0.y,e.x-S0.x);const b=foes(e.x+Math.cos(ang)*TL,e.y+Math.sin(ang)*TL,1.2*TL).find(x=>x!==e);if(b)S0.sched.push({t:.03,f:()=>{if(b.hp>0){dmgEnemy(b,a*.5,{normal:1,sgAoe:1});say(b.x,b.y-eH(b)-20,'貫穿！','#e0e8ff')}}})}return 1}},
  cannon:{dmg(t,e,a,o){if(wN(t,o)&&Math.random()<P(t))S0.sched.push({t:.03,f:()=>{for(const x of foes(e.x,e.y,1.5*TL))if(x!==e)dmgEnemy(x,a*.6,{normal:1,sgAoe:1});ring(e.x,e.y-20,1.5*TL,'#ff9a4a')}});return 1}},
- whip:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t))slow(e,2);return 1}},
- scythe:{dmg(t,e,a,o){if(wA(t,o)&&t.hp<t.mh)t.hp=Math.min(t.mh,t.hp+a*P(t));return 1}},
+ whip:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t)){slow(e,2);wfx('whip',e,'#8fd0ff','curse')}return 1}},
+ scythe:{dmg(t,e,a,o){if(wA(t,o)&&t.hp<t.mh){t.hp=Math.min(t.mh,t.hp+a*P(t));if(!OP_FXOFF&&wgo('scythe',.9))orb(e.x,e.y,S0.x,S0.y,'#7cffb0')}return 1}},
  boomer:{dmg(t,e,a,o){if(wN(t,o)&&Math.random()<P(t))S0.sched.push({t:.35,f:()=>{if(e.hp>0){dmgEnemy(e,a*.4,{normal:1,sgAoe:1});say(e.x,e.y-eH(e)-20,'迴旋！','#ffd36a')}}});return 1}},
- sling:{dmg:(t,e,a,o)=>wA(t,o)&&dist(S0.x,S0.y,e.x,e.y)>4*TL?1+P(t):1},
- fist:{dmg(t,e,a,o){if(!wA(t,o))return 1;if(t.wFist&&t.wFist.e===e&&time-t.wFist.t<2)t.wFist.n=Math.min(5,t.wFist.n+1);else t.wFist={e,n:0};t.wFist.t=time;return 1+P(t)*t.wFist.n}},
- dart:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t))addSt(e,'poison',1);return 1}},
+ sling:{dmg:(t,e,a,o)=>wA(t,o)&&dist(S0.x,S0.y,e.x,e.y)>4*TL?(wfx('sling',e,'#ffe08a'),1+P(t)):1},
+ fist:{dmg(t,e,a,o){if(!wA(t,o))return 1;if(t.wFist&&t.wFist.e===e&&time-t.wFist.t<2)t.wFist.n=Math.min(5,t.wFist.n+1);else t.wFist={e,n:0};t.wFist.t=time;if(t.wFist.n>0)wfx('fist',e,'#ffd36a');return 1+P(t)*t.wFist.n}},
+ dart:{dmg(t,e,a,o){if(wA(t,o)&&Math.random()<P(t)){addSt(e,'poison',1);wfx('dart',e,'#9be07a','curse')}return 1}},
  rod:{hurt(t,lost,amt,src){if(src&&src.hp>0&&!src.hidden&&src.d&&Math.random()<P(t)){dmgEnemy(src,naAtk(t)*.8,{normal:1,sgAoe:1});say(src.x,src.y-eH(src)-20,'棍法反擊！','#e8d08a')}}}
 };
+for(const k in WSP){const g=WPH[k]||(WPH[k]={});if(!g.fight)g.fight=function(t){if(t!==H()||folCtx())return;S0.sched.push({t:.9,f:()=>{if(!t.alive||!t.wsp||t.wsp.k!==k||t!==H())return;const p=pos(t);if(p)say(p.x,p.y-172,'✦ '+WSP[k][0],'#e8e0ff')}})}}
 
 /* ---------- UR ---------- */
 /* 魔劍姬：飛行 7 秒、冷卻 15 秒；飛行中按普攻＝魔翼俯衝斬(落點 3 格魔焰十字，暴擊傷害 ×1.5) */
@@ -15749,7 +15757,7 @@ SG.reaper={heavy(h){let n=0;for(const e of foes(S0.x,S0.y,2.5*TL)){if(e.boss){dm
 /* 孫悟空：重擊吹毫毛變出分身 6 秒，附近敵人分心(40% 打不中) */
 SG.wukong={heavy(h){if(!cdOk(h,'clone',12))return;h.sgClone=time+6;for(const e of foes(S0.x,S0.y,5*TL)){e.sgBlind=time+6;e.sgBlindP=.4}say(S0.x,S0.y-140,'🐒 毫毛分身！敵人看花了眼','#ffcf5a')},
  dmg(h,e){const a=H();if(a===h&&h.sgNext){h.sgNext=0;say(S0.x,S0.y-150,'緊箍咒加持 ×2！','#ffd36a');return 2}return 1},
- draw(h){if(!(h.sgClone>time)||h!==H())return;if(SGF.ghost(h.k,S0.x-46,S0.y,'#ffcf5a',.6)&&SGF.ghost(h.k,S0.x+46,S0.y,'#ffcf5a',.6,1))return;const c=c2(0,.45);c.fillStyle='#ffcf5a';for(const s of [-1,1]){c.beginPath();c.ellipse(S0.x+s*46,S0.y-30,14,26,0,0,7);c.fill()}c.restore()}};
+ draw(h){if(!(h.sgClone>time)||h!==H())return;if(SGF.ghost(h.k,S0.x-46,S0.y,'#ffcf5a',.85)&&SGF.ghost(h.k,S0.x+46,S0.y,'#ffcf5a',.85,1))return;const c=c2(0,.45);c.fillStyle='#ffcf5a';for(const s of [-1,1]){c.beginPath();c.ellipse(S0.x+s*46,S0.y-30,14,26,0,0,7);c.fill()}c.restore()}};
 /* 豬八戒：重擊用肚皮彈開周圍 2 格的敵人，並回 5% 血 */
 SG.bajie={heavy(h){if(!cdOk(h,'belly',5))return;for(const e of foes(S0.x,S0.y,2*TL)){dmgEnemy(e,naAtk(h),{normal:1,heavy:1});kb(e,S0.x,S0.y,720)}heal(h,h.mh*.05,h);ring(S0.x,S0.y-30,2*TL,'#ffb3c8');say(S0.x,S0.y-140,'🐷 肚皮彈！','#ffb3c8')}};
 /* 沙悟淨：重擊把 3 格內倒下的隊友扛起來救回(30% 血，每場 1 次) */
@@ -15828,7 +15836,7 @@ SG.miko={heavy(h){if(!cdOk(h,'ofuda',10))return;zone({k:'kekkai',end:time+6,x:S0
 /* 大天狗：重擊捲起天狗風，前方 3 格小怪被吹上天 2 秒(浮空時受傷 +30%) */
 SG.tengu={heavy(h){if(!cdOk(h,'tornado',8))return;const f=S0.face||1,x=S0.x+f*1.5*TL;for(const e of foes(x,S0.y,2*TL)){dmgEnemy(e,naAtk(h)*1.2,{normal:1,heavy:1});if(!e.boss){stun(e,2);e.sgAir=time+2}}ring(x,S0.y-30,2*TL,'#bff0ff');say(S0.x,S0.y-140,'🌪 天狗風！','#bff0ff')},
  dmg(h,e){return e.sgAir>time?1.3:1},
- draw(){for(const e of S0.ens||[]){if(!(e.sgAir>time)||e.hp<=0)continue;if(SGF.pj('wind',e.x,e.y-12+Math.sin(time*6)*2,34,.85,0,Math.floor(time*6)&1))continue;const c=c2(0,.5);c.strokeStyle='#bff0ff';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.ellipse(e.x,e.y-8-i*10,16-i*3,5,time*6+i,0,5);c.stroke()}c.restore()}}};
+ draw(){for(const e of S0.ens||[]){if(!(e.sgAir>time)||e.hp<=0)continue;if(SGF.pj('wind',e.x,e.y-18+Math.sin(time*6)*2,46,.9,0,Math.floor(time*6)&1))continue;const c=c2(0,.5);c.strokeStyle='#bff0ff';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.ellipse(e.x,e.y-8-i*10,16-i*3,5,time*6+i,0,5);c.stroke()}c.restore()}}};
 /* 玉藻前：每 2 秒多 1 顆狐火(最多 9)，重擊一次射出追蹤敵人；被射中的敵人 5 秒不能有利 */
 SG.tamamo={tick(h){if(!S0.bt||!h.alive)return;if(time>=(h.sgFxT||0)){h.sgFxT=time+2;h.sgFx=Math.min(9,(h.sgFx||0)+1)}},
  heavy(h){const n=h.sgFx||0;if(n<3)return;h.sgFx=0;const L2=near1(8*TL);if(!L2.length)return;for(let i=0;i<n;i++){const e=L2[i%L2.length];orb(S0.x,S0.y,e.x,e.y,'#8fd0ff');S0.sched.push({t:.25+i*.05,f:()=>{if(e.hp<=0)return;dmgEnemy(e,h.d.sp*.45,{normal:1});for(const b of ['atkup','shield','haste','regen','spdUp'])delete e.st[b];addSt(e,'nobuff',.5)}})}say(S0.x,S0.y-140,'🦊 九尾狐火 ×'+n+'！','#8fd0ff')},
@@ -15853,7 +15861,7 @@ SG.taurus={tick(h,dt,act){if(!act)return;if(S0.guard){if(!h.sgRock0&&time>=(h.sg
  draw(h){if(h!==H()||!S0.guard||!h.sgRock0||time-h.sgRock0>=3)return;if(SGF.bubble(S0.x,S0.y-30,34,44,'#d8b880',.85)){if(MZQ<2)for(let i=0;i<2;i++){const a=time*1.5+i*3.14;SGF.stamp('earth',S0.x+Math.cos(a)*34,S0.y-30+Math.sin(a)*16,12)}return}const c=c2(0,.45);c.fillStyle='#a8957a';c.beginPath();c.ellipse(S0.x,S0.y-30,34,44,0,0,7);c.fill();c.restore()}};
 /* 雙子星神：每場出現半透明分身，每 1.2 秒模仿普攻打最近的敵人(40% 傷害) */
 SG.gemini={tick(h,dt,act){if(!act||!S0.bt||!h.alive)return;h.sgGT=(h.sgGT||0)-dt;if(h.sgGT>0)return;h.sgGT=1.2;const e=near1(4*TL)[0];if(!e)return;dmgEnemy(e,naAtk(h)*.4,{normal:1});orb(S0.x-(S0.face||1)*40,S0.y,e.x,e.y,'#cfe0ff')},
- draw(h){if(h!==H()||!S0.bt)return;if(SGF.ghost(h.k,S0.x-(S0.face||1)*40,S0.y,'#cfe0ff',.5+Math.sin(time*3)*.08))return;const c=c2(0,.3+Math.sin(time*3)*.08);c.fillStyle='#cfe0ff';c.beginPath();c.ellipse(S0.x-(S0.face||1)*40,S0.y-34,15,30,0,0,7);c.fill();c.restore()}};
+ draw(h){if(h!==H()||!S0.bt)return;if(SGF.ghost(h.k,S0.x-(S0.face||1)*40,S0.y,'#cfe0ff',.72+Math.sin(time*3)*.08))return;const c=c2(0,.3+Math.sin(time*3)*.08);c.fillStyle='#cfe0ff';c.beginPath();c.ellipse(S0.x-(S0.face||1)*40,S0.y-34,15,30,0,0,7);c.fill();c.restore()}};
 /* 巨蟹星神：隊友血低於 30% 時給 15% 護盾，並把他拉到巨蟹身邊(15 秒一次) */
 SG.cancer={anyHurt(h,t){if(!t.alive||t.hp/t.mh>=.3||!cdOk(h,'pull',15))return;giveShield(t,t.mh*.15,true);const me=pos(h),p=pos(t);if(t.ps&&me){t.ps.x=me.x+30;t.ps.y=me.y}if(p)say(p.x,p.y-130,'🦀 蟹殼守護！','#ffb07a')}};
 /* 獅子星神：重擊咆哮，6 秒全隊傷害 +20%，小怪 30% 嚇得暈 2 秒 */
@@ -15926,7 +15934,7 @@ for(const k in INFO_B3){const v=INFO_B3[k];INFO[k]={role:v[0],feat:v[1],how:v[2]
 const capZ=(k,n)=>{const L2=(S0.sgZones||[]).filter(z=>z.k===k);if(L2.length>=n)L2[0].end=time};
 const SG_PET={slime:'slime_clone',skel:'wraith',ghost:'wraith',cs_qq1:'taotie',cs_qq2:'taowu',cs_qq3:'hundun',cs_iceSp:'ice_fairy',cs_spr:'thunder_fairy',cs_imp:'bats',cs_wr:'wraith',cs_yy:'wraith'};   /* ★ 12-23 召喚小兵改用主遊戲召喚物圖(骷髏兵、小鬼還沒有專用圖，先用最接近的) */
 const minion=(h,k,sec,col,mul,lab)=>{capZ(k,4);const p=pos(h)||S0;return zone({k,end:time+sec,x:p.x+(Math.random()-.5)*60,y:p.y+(Math.random()-.5)*40,r:0,tick(z,dt){z.t2=(z.t2||0)-dt;const me=pos(h)||S0;z.x+=(me.x-30-z.x)*Math.min(1,dt*2);z.y+=(me.y+18-z.y)*Math.min(1,dt*2);if(z.t2>0)return;z.t2=1;const e=foes(z.x,z.y,4*TL).sort((a,b)=>dist(a.x,a.y,z.x,z.y)-dist(b.x,b.y,z.x,z.y))[0];if(e){dmgEnemy(e,naAtk(h)*mul,{normal:1,sgAoe:1});orb(z.x,z.y+30,e.x,e.y,col)}},
- draw(z){if(k==='cs_wk'?SGF.ghost(h.k,z.x,z.y,col,.78):SGF.pet(SG_PET[k]||'wraith',z.x,z.y,/^cs_qq/.test(k)?42:32,col,z.end))return;const c=c2(0,.8);c.fillStyle=col;c.beginPath();c.ellipse(z.x,z.y-14,9,13,0,0,7);c.fill();c.fillStyle='#000';c.fillRect(z.x-4,z.y-18,2,2);c.fillRect(z.x+2,z.y-18,2,2);c.restore()}})};
+ draw(z){if(k==='cs_wk'?SGF.ghost(h.k,z.x,z.y,col,.85):SGF.pet(SG_PET[k]||'wraith',z.x,z.y,/^cs_qq/.test(k)?42:32,col,z.end))return;const c=c2(0,.8);c.fillStyle=col;c.beginPath();c.ellipse(z.x,z.y-14,9,13,0,0,7);c.fill();c.fillStyle='#000';c.fillRect(z.x-4,z.y-18,2,2);c.fillRect(z.x+2,z.y-18,2,2);c.restore()}})};
 window.MZ_SGU.minion=minion;
 const bar=(p,v,col,lab)=>{v=Math.max(0,Math.min(1,v));if(!window._mzSgOld){try{castBar(p.x,p.y+9,v,col);if(v>=1&&MZQ<2)SGF.glow(p.x+15,p.y+11,7+2*Math.sin(time*8),col,.9);return}catch(_){}}const c=c2(0,.9);c.fillStyle='rgba(0,0,0,.55)';c.fillRect(p.x-24,p.y+8,48,6);c.fillStyle=col;c.fillRect(p.x-23,p.y+9,46*Math.max(0,Math.min(1,v)),4);c.restore()};
 /* 雙星姊妹：重擊交換光星／暗星；光星在原地留 5 秒治療光環，暗星留下暗影爆炸 */
@@ -15959,7 +15967,7 @@ SG.lava={tick(h,dt,act){if(!act||!S0.bt||!S0.moving)return;h.sgLT=(h.sgLT||0)-dt
 SG.flamegirl={roll(h){const x0=S0.x,y0=S0.y;S0.sched.push({t:.25,f:()=>{for(const e of foes((x0+S0.x)/2,(y0+S0.y)/2,1.6*TL)){addSt(e,'burn',1);dmgEnemy(e,naAtk(h)*.6,{normal:1})}fx({k:'line',x:x0,y:y0-20,a:Math.atan2(S0.y-y0,S0.x-x0),len:dist(x0,y0,S0.x,S0.y),c:'#ff7a2a'})}})}};
 /* 幽魂暗狐：翻滾時靈魂出竅，身體留原地當誘餌 3 秒，這段時間受傷 -50% */
 SG.ghostfox={roll(h){h.sgDecoy={x:S0.x,y:S0.y,t:time+3}},dr(h,t){return t===h&&h.sgDecoy&&h.sgDecoy.t>time?.5:1},
- draw(h){const d=h.sgDecoy;if(!d||d.t<=time)return;if(SGF.ghost(h.k,d.x,d.y,'#b8a8ff',.6))return;const c=c2(0,.35);c.fillStyle='#b8a8ff';c.beginPath();c.ellipse(d.x,d.y-30,16,30,0,0,7);c.fill();c.restore()}};
+ draw(h){const d=h.sgDecoy;if(!d||d.t<=time)return;if(SGF.ghost(h.k,d.x,d.y,'#b8a8ff',.8))return;const c=c2(0,.35);c.fillStyle='#b8a8ff';c.beginPath();c.ellipse(d.x,d.y-30,16,30,0,0,7);c.fill();c.restore()}};
 /* 麻吉喵‧Nico：重擊跳到最近敵人頭上踩一下(小怪扁掉 1 秒)再彈回來 */
 SG.nico={heavy(h){if(!cdOk(h,'stomp',6))return;const e=near1(4*TL)[0];if(!e)return;const x0=S0.x,y0=S0.y;S0.x=e.x;S0.y=e.y+2;dmgEnemy(e,naAtk(h)*1.4,{normal:1,heavy:1});if(!e.boss)stun(e,1);ring(e.x,e.y-eH(e),30,'#ffd0e0');say(e.x,e.y-eH(e)-30,'🐱 Q 彈踩扁！','#ffb0d0');S0.sched.push({t:.2,f:()=>{S0.x=x0;S0.y=y0}})}};
 /* 貓人族長：小精靈幫忙尋寶，打倒敵人時 30% 多撿到幻境幣 */
@@ -15971,7 +15979,7 @@ SG.detainer={heavy(h){if(!cdOk(h,'stop',10))return;const e=near1(5*TL)[0];if(!e)
  draw(){for(const e of S0.ens||[]){if(!e.sgStop||e.hp<=0)continue;if(SGF.bubble(e.x,e.y-eH(e)/2,eH(e)/2+6,eH(e)/2+8,'#cfe0ff',.8))continue;const c=c2(0,.5);c.strokeStyle='#cfe0ff';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y-eH(e)/2,eH(e)/2+6,0,7);c.stroke();c.restore()}}};
 /* 御雲使‧沐雲雪：翻滾時踏上雲朵 3 秒，受傷 -40%(躲開地面攻擊) */
 SG.cloud={roll(h){h.sgCloud=time+3},dr(h,t){return t===h&&h.sgCloud>time?.6:1},
- draw(h){if(!(h.sgCloud>time)||h!==H())return;if(SGF.cloud(S0.x,S0.y+4,30))return;const c=c2(0,.8);c.fillStyle='#ffffff';for(const o of [-14,0,14]){c.beginPath();c.arc(S0.x+o,S0.y+4,11,0,7);c.fill()}c.restore()}};
+ draw(h){if(!(h.sgCloud>time)||h!==H())return;if(SGF.cloud(S0.x,S0.y+4,40))return;const c=c2(0,.8);c.fillStyle='#ffffff';for(const o of [-14,0,14]){c.beginPath();c.arc(S0.x+o,S0.y+4,11,0,7);c.fill()}c.restore()}};
 /* 魔術師：重擊把一隻小怪變成兔子 5 秒(不能攻擊)，BOSS 改成暈眩 1 秒 */
 SG.magician={heavy(h){if(!cdOk(h,'bunny',10))return;const e=near1(5*TL)[0];if(!e)return;if(e.boss){stun(e,2);return}addSt(e,'stun',5/CTRL_R);e.sgBunny=time+5;fx({k:'poof',x:e.x,y:e.y-20,c:'#ffffff'});say(e.x,e.y-eH(e)-30,'🐰 大變活人！','#ffffff')},
  draw(){for(const e of S0.ens||[]){if(!(e.sgBunny>time)||e.hp<=0)continue;const c=c2(0,.95);c.fillStyle='#fff';c.beginPath();c.ellipse(e.x-7,e.y-eH(e)-12,4,12,-.2,0,7);c.ellipse(e.x+7,e.y-eH(e)-12,4,12,.2,0,7);c.fill();c.restore()}}};
@@ -16057,7 +16065,7 @@ SG.hexdoll={dmg(h,e,amt,o){if(!o.sgAoe&&!o.dot){const b=(S0.ens||[]).find(x=>x.s
  draw(){for(const e of S0.ens||[]){if(!(e.sgBound>time)||e.hp<=0)continue;if(SGF.bubble(e.x,e.y-eH(e)/2,eH(e)/2+4,eH(e)/2+6,'#c03a6a',.8)){if(MZQ<2)SGF.stamp('dark',e.x,e.y-eH(e)-12+Math.sin(time*4)*2,13);continue}const c=c2(0,.8);c.strokeStyle='#c03a6a';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(e.x,e.y-eH(e)/2,eH(e)/2+4,0,7);c.stroke();c.restore()}}};
 /* 暗影將軍：翻滾時留下影子，3 秒內再翻滾一次瞬移回影子位置 */
 SG.locklord={roll(h){const s=h.sgShadow;if(s&&s.t>time){h.sgShadow=null;S0.sched.push({t:.05,f:()=>{S0.x=s.x;S0.y=s.y;fx({k:'poof',x:s.x,y:s.y-20,c:'#5a4a8a'});say(s.x,s.y-130,'🌑 影子替身！','#b0a0ff')}});return}h.sgShadow={x:S0.x,y:S0.y,t:time+3}},
- draw(h){const s=h.sgShadow;if(!s||s.t<=time)return;if(SGF.ghost(h.k,s.x,s.y,'#2a1a4a',.62))return;const c=c2(0,.45);c.fillStyle='#2a1a4a';c.beginPath();c.ellipse(s.x,s.y-30,15,30,0,0,7);c.fill();c.restore()}};
+ draw(h){const s=h.sgShadow;if(!s||s.t<=time)return;if(SGF.ghost(h.k,s.x,s.y,'#2a1a4a',.85))return;const c=c2(0,.45);c.fillStyle='#2a1a4a';c.beginPath();c.ellipse(s.x,s.y-30,15,30,0,0,7);c.fill();c.restore()}};
 const INFO_B4={
  twin:['輔助','雙星合璧：光暗交換','重擊兩姊妹交換光星／暗星(8 秒一次)：換成光星時在原地留 5 秒治療光環，換成暗星時留下暗影爆炸。','按重擊'],
  xue:['近戰輸出','血焰契約：花血換必中狀態','重擊花自己 10% 血(血太少不能用)，接下來 3 下攻擊必定燃燒＋出血。','按重擊'],
