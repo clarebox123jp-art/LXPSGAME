@@ -82,7 +82,7 @@ function floral(g,id,p,q,r,x){
   glow(g,0,-26,38,'#ffb9db',.97);flower(g,0,2,26*s,p,c)
  }else{
   const rr=id==='kiss'?25:r
-  g.save();g.scale(1,.79);let R=rr*(.62+.59*s)
+  g.save();g.scale(1,.79);let R=rr*(.62+.59*s)*(id==='blossom'?.7:1);if(id==='blossom')g.globalAlpha*=.72   /* ★ 12-23 落花原本一大朵蓋住英雄→縮三成、略透明 */
   flower(g,0,0,R,p*.8,c)
   for(let i=0;i<5;i++){let a=p*.8+i*tau/5;gem(g,sin(a)*R*.25,-cos(a)*R*.25,R*.045,'#ffc35f','#fffdda','#ac702d')}
   g.restore()

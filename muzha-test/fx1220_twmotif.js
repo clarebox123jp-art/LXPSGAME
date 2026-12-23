@@ -76,10 +76,10 @@ function drawProp(ctx,j,H,t,outline){
  }
  if(PC.size>40)PC.delete(PC.keys().next().value)
  x.save();x.globalCompositeOperation='source-atop';let light=x.createLinearGradient(-22,-26,17,30);light.addColorStop(0,'#fff7d344');light.addColorStop(.39,'#ffdb7f00');light.addColorStop(.86,'#100d285f');light.addColorStop(1,'#ffd6b342');x.fillStyle=light;x.fillRect(-44,-44,88,88);x.restore();
- let side=document.createElement('canvas');side.width=side.height=176;let z=side.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='source-in';z.fillStyle='#291833';z.fillRect(0,0,176,176);c.side=side;
+ let side=document.createElement('canvas');side.width=side.height=176;let z=side.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='source-atop';z.globalAlpha=.42;z.fillStyle='#3a2233';z.fillRect(0,0,176,176);c.side=side;   /* ★ 12-23 側面原本是整片深紫黑(像黑色板子)→改成物件本身顏色壓暗四成，保留各王主題色 */
  PC.set(key,c)
  }
- for(let k=4;k>=1;k--)ctx.drawImage(c.side,-44+k*.44,-44+k,88,88);ctx.drawImage(c,-44,-44,88,88)
+ for(let k=3;k>=1;k--)ctx.drawImage(c.side,-44+k*.44,-44+k,88,88);ctx.drawImage(c,-44,-44,88,88)
 }
 /* 原稿畫面的形狀名稱：一般招依預警形狀；破解招(奇數)一律當「全場」 */
 function shName(o){if(o.twj&1)return '全';return o.sh==='c'?'圈':o.sh==='f'?'扇':o.sh==='r'?'線':'環'}
