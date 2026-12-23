@@ -14487,6 +14487,8 @@ function _advBossHpMult(){
     /* 打贏結算時呼叫：固定獎勵，每一趟只發一次 */
     reward: function(){
       var r = P.run;
+      /* 保險：有任何入口(中斷續打等)沒經過扣次數 ⇒ 結算前在這裡補扣；真的沒次數才不發獎 */
+      if(!r || (!r.used && !r.none && !r.paid)){ try{ P.consume(); }catch(_){ } r = P.run; }
       if(!r || r.none || !r.used){ try{ _showInGameToast('🕳️ 這一場沒有扣到挑戰次數，所以沒有獎勵', '#ffaa44', 3200); }catch(_){ } return false; }
       if(r.paid) return false;
       r.paid = true;
@@ -56912,6 +56914,7 @@ function _applyPresetTeam(slotIdx, overridePt, _prepAsked){
         : (typeof _buildApricotTeam === 'function' ? _buildApricotTeam() : ADV_BOSS_TEAMS[_adventureStage]);
     } else if(_variant2 && _variant2.id === 'puer'){
       bossTeam = [{ name:'普爾非力雅', element:'dark' }];   /* ★ v5.876.0 木柵第四隻 BOSS(單獨陣容) */
+      try{ if(window._PUER && typeof window._PUER.consume === 'function') window._PUER.consume(); }catch(_ePuC2){}   /* 預設陣容一鍵出戰也在這裡扣本週次數(同一趟只扣一次) */
     } else if(_variant2 && _variant2.id === 'darkorb'){
       // ★ v3.8.7(2026-05-26) — 木柵第三隻 BOSS:黑暗球‧希望型態(單獨陣容,無小怪)
       //   ★ ROOT CAUSE:之前漏掉這個分支 → _applyPresetTeam 走 fallback 到 ADV_BOSS_TEAMS.maokong
