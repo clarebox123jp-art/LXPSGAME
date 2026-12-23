@@ -28308,7 +28308,8 @@ function islEnterZone(zoneId, cb){
       }, 900);
     }
   }catch(_eFw){}
-  try{ islLegendZoneEnter(zoneId); }catch(_lgz){}   /* ★ v1.331.0 🌈 三區相機都拍到後,雨天進懸崖遇到台灣雲豹 */
+  try{ islLegendZoneEnter(zoneId); }catch(_lgz){}
+  try{ islSnakeZoneEnter(zoneId); }catch(_snz){}   /* ★ 毒蛇王:三個線索找齊後進洞窟遇到小蛇 */   /* ★ v1.331.0 🌈 三區相機都拍到後,雨天進懸崖遇到台灣雲豹 */
   _IS.zone = zoneId; _IS.scene = sc; ISL.curZone = zoneId;
   try{ if(typeof islSeaSceneSize === 'function') islSeaSceneSize(sc); }catch(_ss){}   /* ★ v1.368.0 場景大小改讀各區 cols/rows(海底洞穴 64×48 = 4096×3072;本島 11 區維持 32×24 = 2048×1536) */
   /* ★ v1.275.0 夜間模式:islZoneBgKey 讀的是 window._islNightBg,這裡必須在算背景圖之前先同步一次,
@@ -33779,7 +33780,7 @@ function islSubItems(cat){
     if(islPetCount()) L.push({ e:'🐾', t:'夥伴裝備', f:'islPetGearOpen()', img:'ui_petgear' });
     L.push({ e:'🧭', t:'探險編組' + '（' + islPartyCount() + '/' + db.PARTY.MAX_ALLY + '）', f:'islPartyOpen()', cls: (islPartyCount() < db.PARTY.MAX_ALLY && islPetCount() > islPartyCount()) ? 'gold' : '', img:'ui_party' });
     L.push({ sec:'🌈 探索與交流' });
-    if(islDB().LEGEND) L.push({ e:'🌈', t:'傳說夥伴調查', f:'islLegendOpen()', cls: (islLegendOn() && islLegendNeedsYou()) ? 'gold' : '', img:'ui_legend' });
+    if(islDB().LEGEND) L.push({ e:'🌈', t:'傳說夥伴調查', f:'islLegendOpen()', cls: ((islLegendOn() && islLegendNeedsYou()) || islSnakeNeedsYou()) ? 'gold' : '', img:'ui_legend' });
     if(!islLocalOnly()) L.push({ e:'👥', t:'好友', f:'islFriendsOpen()', n: ISL.friends && ISL.friends.length, img:'ui_friends' });
     L.push({ e:'🆕', t:'近期更新內容', f:'islPetNews2Open(true)', img:'ui_petnews' });   /* ★ v1.557.0 沒有夥伴也看得到(戰鬥/裝飾介紹人人適用) */   /* ★ v1.501.0 */
     if(islPetCount()) L.push({ e:'📢', t:'夥伴大更新', f:'islPetNewsOpen()', img:'ui_petnews' });   /* ★ v1.469.0 */
@@ -34845,7 +34846,8 @@ function islPetEncounterCheck(){
   var A = _IS.act;
   if(A.id === 'tame'){ if(!A.tamed) return; }
   else if(A.id !== 'gather' && A.id !== 'chop' && A.id !== 'fish' && A.id !== 'quarry' && A.id !== 'trash') return;
-  if(A.id === 'gather'){ try{ if(islLegendTideRoll()) return; }catch(_lgt){} }   /* ★ v1.331.0 🌈 岩岸潮池:每天第一次採集擲一次;觸發就不再跑一般遭遇(避免兩個視窗疊在一起) */
+  if(A.id === 'gather'){ try{ if(islLegendTideRoll()) return; }catch(_lgt){} }
+  try{ if(islSnakeRoll()) return; }catch(_snk){}   /* ★ 毒蛇王隱藏任務「蛇王的足跡」:採集類活動時找線索;觸發就不再跑一般遭遇 */   /* ★ v1.331.0 🌈 岩岸潮池:每天第一次採集擲一次;觸發就不再跑一般遭遇(避免兩個視窗疊在一起) */
   islPetEncounterRoll(_IS.zone);
 }
 /* 這一區還有沒收服的夥伴嗎?有就一定遇到(裁定乙:不再擲機率),同一天同一隻只彈一次。
@@ -34922,6 +34924,7 @@ function islPetDupZones(k){
     if(L.camera && L.camera.pet === k) return (L.camera.zones || []).slice();
     if(L.tidepool && L.tidepool.pet === k) return [L.tidepool.zone];
     if(L.butterfly && L.butterfly.pet === k) return [L.butterfly.treeBoss];
+    if(L.snake && L.snake.pet === k) return [L.snake.meetZone];
   }
   return [];
 }
@@ -35291,7 +35294,7 @@ window.islPetDexOpen = function(pickIdx){
   ft = (!pick && F.t === 'friend') ? 'all' : F.t;   /* ★ v1.323.0 老師「隊友的篩選新增類別 好友」— 「好友」只在選隊友模式出現;一般圖鑑沒有好友卡,殘留的 friend 篩選一律視為全部 */
   playSfx('sfx-tap', 0.3);
   if(pick) h += '<div class="isl-bagbox wide full"><h3>🧭 隊友 ' + (pickIdx + 1) + ' 要選誰? <span style="font-size:16px;opacity:.85">點一張卡片就選牠</span><span class="grow"></span><button data-act="close">✕</button></h3><div class="bd">';
-  else h += '<div class="isl-bagbox wide full"><h3>📖 夥伴圖鑑 <span style="font-size:16px;opacity:.85">' + islPetCount() + '/' + db.PET_ORDER.length + '</span><span class="grow"></span><button data-act="close">✕</button></h3><div class="bd">';
+  else h += '<div class="isl-bagbox wide full"><h3>📖 夥伴圖鑑 <span style="font-size:16px;opacity:.85">' + islPetCount() + '/' + islPetDexN() + '</span><span class="grow"></span><button data-act="close">✕</button></h3><div class="bd">';
   /* 篩選/排序列 */
   h += '<div class="isl-dexbar"><div class="row"><span class="lb">類型</span>';
   h += '<span class="chip' + (ft === 'all' ? ' on' : '') + '" data-act="dexT" data-v="all">全部</span>';
@@ -35307,6 +35310,7 @@ window.islPetDexOpen = function(pickIdx){
   h += '<span class="chip dir" data-act="dexD">' + (F.d < 0 ? '⬇ 遞減(大→小)' : '⬆ 遞增(小→大)') + '</span></div></div>';
   for(i = 0; i < db.PET_ORDER.length; i++){
     k = db.PET_ORDER[i]; p = db.PETS[k]; rec = islPetSave(k); got = !!rec;
+    if(!got && islPetHid(k)) continue;   /* ★ 毒蛇王:隱藏夥伴還沒發現線索前,圖鑑不列出來 */
     if(pick && !got) continue;
     if(ft === 'fav'){ if(!got || !islPetFavOf(k)) continue; rec = islPetFavOf(k); }   /* ★ v1.498.0 ⭐ 最愛:有任何一隻是最愛的種類(卡片點開那一隻最愛) */
     else if(ft !== 'all' && p.type !== ft) continue;   /* ft==='friend' 時所有夥伴都不符合 ⇒ 只剩好友卡 */
@@ -35412,7 +35416,7 @@ function islPetGetHint(p){
   var db = islDB();
   if(p.get.how === 'npc') return '完成牠的課題後邀請入營';
   if(p.get.how === 'shop') return '🦦 阿獺換購 🐚' + p.get.price;
-  if(p.get.how === 'legend'){ var _LQ = db.LEGEND && db.LEGEND[p.get.quest]; return '🌈 傳說夥伴:完成「' + (_LQ ? _LQ.e + _LQ.n : '科學調查') + '」任務(已招募 ' + ((db.LEGEND && db.LEGEND.minPets) || 15) + ' 位夥伴後,到 🏕 營地 → 🌈 傳說夥伴調查)'; }   /* ★ v1.331.0 */
+  if(p.get.how === 'legend'){ var _LQ = db.LEGEND && db.LEGEND[p.get.quest]; if(_LQ && _LQ.hidden) return '🌈 隱藏的傳說夥伴:完成「' + _LQ.e + _LQ.n + '」任務(到 🏕 營地 → 🌈 傳說夥伴調查 看已經找到的線索)'; return '🌈 傳說夥伴:完成「' + (_LQ ? _LQ.e + _LQ.n : '科學調查') + '」任務(已招募 ' + ((db.LEGEND && db.LEGEND.minPets) || 15) + ' 位夥伴後,到 🏕 營地 → 🌈 傳說夥伴調查)'; }   /* ★ v1.331.0 */
   return '在' + (db.zone(p.get.zone) ? db.zone(p.get.zone).n : p.get.zone) + '活動時可能遇到牠——先送牠喜歡的食物,再答對問題就能成為朋友';   /* ★ v1.181.0 老師需求:遇到→送禮→答題,舊「有機會遇到」機率語意改成新流程說明 */
 }
 function islPetCardOpen(k, back){
@@ -36124,7 +36128,7 @@ window.islPetHouseOpen = function(){
     else v = a.o - b.o;
     return v || (a.o - b.o) || (a.n - b.n);
   });
-  h += '<div class="isl-bagbox wide full isl-phouse"><h3>🏡 夥伴小屋 <span style="font-size:16px;opacity:.85">' + islPetIndN() + ' 位夥伴(' + islPetCount() + '/' + db.PET_ORDER.length + ' 種)</span><span class="grow"></span><button class="isl-btn ghost ph-news" data-act="news">❓ 說明</button><button data-act="close">✕</button></h3><div class="bd">';
+  h += '<div class="isl-bagbox wide full isl-phouse"><h3>🏡 夥伴小屋 <span style="font-size:16px;opacity:.85">' + islPetIndN() + ' 位夥伴(' + islPetCount() + '/' + islPetDexN() + ' 種)</span><span class="grow"></span><button class="isl-btn ghost ph-news" data-act="news">❓ 說明</button><button data-act="close">✕</button></h3><div class="bd">';
   h += '<div class="ph-out"><span class="lb">其他夥伴(不在編組):</span>' +
     '<button class="isl-btn ' + (on ? 'ghost' : 'gold') + '" data-act="outoff">○ 全部隱藏</button>' +
     '<button class="isl-btn ' + (on ? 'gold' : 'ghost') + '" data-act="outon">● 讓勾選的出來逛(最多 ' + ISL_PI.OUT_MAX + ' 隻)</button>' +
@@ -36137,7 +36141,7 @@ window.islPetHouseOpen = function(){
   h += '<div class="isl-dexbar"><div class="row"><span class="lb">種類型</span><span class="chip' + (F.t === 'all' ? ' on' : '') + '" data-act="phT" data-v="all">全部</span>';
   for(tk in db.PET_TYPES){ if(db.PET_TYPES.hasOwnProperty(tk)) h += '<span class="chip ty-' + tk + (F.t === tk ? ' on' : '') + '" data-act="phT" data-v="' + tk + '">' + db.PET_TYPES[tk].e + ' ' + islEsc(db.PET_TYPES[tk].n) + '</span>'; }
   h += '<span class="chip ty-fav' + (F.t === 'fav' ? ' on' : '') + '" data-act="phT" data-v="fav">⭐ 最愛</span>';   /* ★ v1.498.0 */
-  h += '<span class="chip' + (F.t === 'miss' ? ' on' : '') + '" data-act="phT" data-v="miss">❔ 未取得(' + (db.PET_ORDER.length - islPetCount()) + ')</span>';   /* ★ v1.528.0 原夥伴圖鑑的「還沒拿到的種類+取得方式」 */
+  h += '<span class="chip' + (F.t === 'miss' ? ' on' : '') + '" data-act="phT" data-v="miss">❔ 未取得(' + (islPetDexN() - islPetCount()) + ')</span>';   /* ★ v1.528.0 原夥伴圖鑑的「還沒拿到的種類+取得方式」 */
   h += '</div><div class="row"><span class="lb">職能</span><span class="chip' + (F.r === 'all' ? ' on' : '') + '" data-act="phR" data-v="all">全部</span>';   /* ★ v1.480.0 職能篩選(主或副職能符合就列出) */
   for(i = 0; i < ISL_ROLE.ORDER.length; i++) h += '<span class="chip' + (F.r === ISL_ROLE.ORDER[i] ? ' on' : '') + '" data-act="phR" data-v="' + ISL_ROLE.ORDER[i] + '">' + ISL_ROLE.DIM[ISL_ROLE.ORDER[i]].e + ' ' + ISL_ROLE.DIM[ISL_ROLE.ORDER[i]].n + '</span>';
   h += '<span class="chip' + (F.r === 'allr' ? ' on' : '') + '" data-act="phR" data-v="allr">' + ISL_ROLE.ALL.e + ' ' + ISL_ROLE.ALL.n + '</span>';
@@ -36148,7 +36152,7 @@ window.islPetHouseOpen = function(){
   if(F.t === 'miss'){   /* ★ v1.528.0 未取得:一種一張鎖卡,寫取得方式;點開看詳情(阿獺換購的可以直接買) */
     (function(){ var q, kk, pp, td, rel, n = 0;
       h += '<div class="isl-petgrid">';
-      for(q = 0; q < db.PET_ORDER.length; q++){ kk = db.PET_ORDER[q]; pp = db.PETS[kk]; if(!pp || islPetSave(kk)) continue; n++; td = db.PET_TYPES[pp.type]; rel = ISL.petDex && ISL.petDex[kk] != null;
+      for(q = 0; q < db.PET_ORDER.length; q++){ kk = db.PET_ORDER[q]; pp = db.PETS[kk]; if(!pp || islPetSave(kk) || islPetHid(kk)) continue; n++; td = db.PET_TYPES[pp.type]; rel = ISL.petDex && ISL.petDex[kk] != null;
         h += '<button class="isl-petcard lock t-' + pp.type + '" data-act="phLock" data-k="' + kk + '"><div class="pic">' + (rel ? islPetPicHtml(kk, 'fill', null, 'idle') : '❔') + '<span class="pk">' + (rel ? '🍃' : '🔒') + '</span></div>' +
           '<div class="nm">' + (rel ? islEsc(pp.n) : '???') + '</div><div class="tp">' + (td ? td.e + ' ' + td.n : '') + '</div>' +
           '<div class="lv hint">' + islEsc(rel ? (pp.get.how === 'shop' ? '🦦 送給阿獺照顧了——可以再跟阿獺換一隻' : '🦦 送給阿獺照顧了——再遇到同一種時,送牠喜歡的食物就能再交朋友') : islPetGetHint(pp)) + '</div></button>'; }
@@ -45323,7 +45327,7 @@ var ISL_PI = {
           ORDER: ['mammal', 'bird', 'reptile', 'amphib', 'insect', 'fish', 'crust', 'mollusc'],
           OF: { bear: 'mammal', deer: 'mammal', leopardcat: 'mammal', pangolin: 'mammal', macaque: 'mammal', cloudleopard: 'mammal', arcticfox: 'mammal', capybara: 'mammal', jaguar: 'mammal', seaotter: 'mammal',
                 owl: 'bird', gull: 'bird', bluemagpie: 'bird', eagle: 'bird', spoonbill: 'bird', barbet: 'bird', empenguin: 'bird', snowyowl: 'bird', macaw: 'bird', puffin: 'bird', albatross: 'bird',
-                turtle: 'reptile', tortoise: 'reptile', treefrog: 'amphib', firefly: 'insect', swallowtail: 'insect', salmon: 'fish', sailfish: 'fish',
+                turtle: 'reptile', tortoise: 'reptile', snakeking: 'reptile', treefrog: 'amphib', firefly: 'insect', swallowtail: 'insect', salmon: 'fish', sailfish: 'fish',
                 coconutcrab: 'crust', isopod: 'crust', bluering: 'mollusc' } },
   /* ★ v1.484.0 老師「改變動物性格的道具(永久,可無限改變)。商店每日限購 1 個(200 元)」— 🍵 性格花草茶:喝了自己選一種新個性(永久),每杯換一次、換幾次都可以。尋寶稀有寶藏 rP% 掉落 */
   PTEA: { e: '🍵', n: '性格花草茶', price: 200, rP: 10 },
@@ -45446,6 +45450,11 @@ var ISL_PX = {
     sw_t1: { n: '鱗粉閃耀', d: '造成傷害時 {blindOnHitP}% 機率讓目標失明 1 回合', tal: { blindOnHitP: 10 } },
     sw_t2: { n: '蜜源滋養', d: '自己的治療效果 +{healOutP}%', tal: { healOutP: 10 } },
     sw_t3: { n: '輕盈飛舞', d: '被攻擊時 {selfDodgeP}% 機率閃開', tal: { selfDodgeP: 10 } },
+    /* 🐍 毒蛇王(★ 2026-12-24 隱藏傳說夥伴;數值與藍環章魚的池子同級) */
+    vk_t1: { n: '蜿蜒閃身', d: '被攻擊時 {selfDodgeP}% 機率閃開', tal: { selfDodgeP: 10 } },
+    vk_t2: { n: '麻痺毒腺', d: '自己技能的麻痺機率 +{stunAddP}%', tal: { stunAddP: 15 } },
+    vk_t3: { n: '劇毒強化', d: '普通攻擊讓目標中毒時,每回合再多扣 {poisonOnHitDmgP}% 最大體力', tal: { poisonOnHitDmgP: 3 } },
+    vk_t4: { n: '冷血耐心', d: '目標體力低於一半時,自己造成的傷害 +{lowHpAtkP}%', tal: { lowHpAtkP: 15 } },
     sw_t4: { n: '檫樹之靈', d: '每回合開始全隊恢復 {tickHealAllP}% 最大體力', tal: { tickHealAllP: 3 } },
     /* ══ ★ v1.473.0 外島 12 種(第 3 輪之二;池子表 claude/荒島寵物個體化_第3輪之二_外島專屬池.md)══ */
     /* 🐧 皇帝企鵝(外島・v1.473.0) */
@@ -45585,6 +45594,10 @@ var ISL_PX = {
     x_sw_s1: { n: '迷蝶翩翩', e: '🦋', cd: 5, fx: { all: 1, mul: 0.4, sleepP: 35, sleepDur: 2 }, d: '敵方全體各受 40% 傷害,各有 35% 機率睡著(最多 2 回合)' },
     x_sw_s2: { n: '花粉治癒', e: '🌼', cd: 4, fx: { healAll: 18 }, d: '全隊恢復 18% 最大體力' },
     x_sw_s3: { n: '蝶影幻象', e: '✨', cd: 4, fx: { hitDownP: 20, dur: 2 }, d: '敵方全體命中 −20%,持續 2 回合' },
+    x_vk_s1: { n: '毒液', e: '🐍', cd: 4, fx: { mul: 0.9, stunP: 50, stun: 1, stunN: '麻痺' }, d: '噴出毒液造成 90% 傷害,50% 機率讓目標麻痺 1 回合(不能行動)' },
+    x_vk_s2: { n: '蛇身纏繞', e: '🌀', cd: 4, fx: { all: 1, spdDownP: 25, dur: 2 }, d: '敵方全體速度 −25%,持續 2 回合' },
+    x_vk_s3: { n: '毒霧擴散', e: '☠', cd: 5, fx: { all: 1, poisonP: 60, poisonDmgP: 5, poisonDur: 2 }, d: '敵方全體各有 60% 機率中毒 2 回合(每回合 −5% 最大體力)' },
+    x_vk_s4: { n: '閃電毒牙', e: '⚡', cd: 3, fx: { mul: 1.6 }, d: '160% 傷害' },
     x_sw_s4: { n: '羽化之光', e: '🌟', cd: 5, fx: { cureAll: 1, shield: 6 }, d: '解除全部不良狀態,並給全隊 6% 護盾' },
     /* ══ ★ v1.473.0 外島 12 種(冰凍 freezeP/破甲 armBrkP/處決 execP 走既有 islSeaCmdOnHit;招牌機制不進池)══ */
     /* 🐧 皇帝企鵝(外島・v1.473.0) */
@@ -45665,11 +45678,12 @@ var ISL_PX = {
     x_ip_s5: { n: '鏡面甲殼', e: '🪞', cd: 5, fx: { reflect1: 1 }, d: '【稀有】1 位友方(優先坦克)反射 1 次傷害:下一次被攻擊時不受傷,傷害全部反彈給攻擊者' },
     x_tt_s5: { n: '百年龜殼陣', e: '🐢', cd: 6, fx: { halfDmg: 1, dur: 2 }, d: '【稀有】全體受傷減半 2 回合' },
     x_cl_s5: { n: '雲豹之魂', e: '⚔', cd: 6, fx: { dmgX2: 3 }, d: '【稀有】1 位友方(攻擊最高)造成的傷害加倍 3 次(多段攻擊每段算 1 次)' },
-    x_br_s5: { n: '八腕同步', e: '⏩', cd: 7, fx: { twice: 2 }, d: '【稀有】1 位夥伴(攻擊最高)可以連續行動 2 次,持續 2 回合' }
+    x_br_s5: { n: '八腕同步', e: '⏩', cd: 7, fx: { twice: 2 }, d: '【稀有】1 位夥伴(攻擊最高)可以連續行動 2 次,持續 2 回合' },
+    x_vk_s5: { n: '蛇王威嚇', e: '👁', cd: 6, fx: { all: 1, stunP: 35, stun: 1, stunN: '麻痺' }, d: '【稀有】瞪住敵方全體,各有 35% 機率麻痺 1 回合(不能行動)' }
   },
   /* 種類 → 池子(縮寫前綴) */
   POOL: { gull: 'gu', bear: 'be', deer: 'de', owl: 'ow', leopardcat: 'lc', bluemagpie: 'bm', eagle: 'ea', pangolin: 'pa', turtle: 'tu', coconutcrab: 'cc',
-          treefrog: 'tf', firefly: 'ff', salmon: 'sa', macaque: 'mq', spoonbill: 'sb', barbet: 'bb', cloudleopard: 'cl', bluering: 'br', swallowtail: 'sw',
+          treefrog: 'tf', firefly: 'ff', salmon: 'sa', macaque: 'mq', spoonbill: 'sb', barbet: 'bb', cloudleopard: 'cl', bluering: 'br', swallowtail: 'sw', snakeking: 'vk',
           /* ★ v1.473.0 外島 12 種 */
           empenguin: 'ep', snowyowl: 'so', arcticfox: 'af', capybara: 'cp', macaw: 'mc', jaguar: 'jg', puffin: 'pf', tortoise: 'tt', albatross: 'al', sailfish: 'sf', seaotter: 'ot', isopod: 'ip' }
 };
@@ -52900,7 +52914,8 @@ function islBtAllyBasic(u, next){
       if(islPetTal(u, 'poisonOnHitP') && m.hp > 0 && Math.random() * 100 < islPetTal(u, 'poisonOnHitP')){
         islBtMonPoison(m, islPetTal(u, 'poisonOnHitDmgP') || 8, islPetTal(u, 'poisonOnHitDur') || 2, u);
         if(islPetTal(u, 'blindWithPoison')){ m.blindT = Math.max(m.blindT || 0, islPetTal(u, 'blindWithPoison')); m.blindHitDownP = Math.max((m.blindT > 0 && m.blindHitDownP) || 0, 50); islBtFloat(m.side, '😵‍💫失明', 'block'); }
-        islBtLog('💙 ' + islEsc(u.n) + ' 的藍環一閃!' + islEsc(m.n) + ' 中毒又睜不開眼' + (islPetTal(u, 'blindWithPoison') ? '(' + islPetTal(u, 'blindWithPoison') + ' 回合)' : '') + '。');
+        if(islPetTal(u, 'blindWithPoison')) islBtLog('💙 ' + islEsc(u.n) + ' 的藍環一閃!' + islEsc(m.n) + ' 中毒又睜不開眼(' + islPetTal(u, 'blindWithPoison') + ' 回合)。');
+        else islBtLog('☠ ' + islEsc(u.n) + ' 的毒滲進去了!' + islEsc(m.n) + ' 中毒了。');   /* ★ 毒蛇王「毒之身軀」等只中毒、不失明的天賦,不再顯示藍環章魚的句子 */
       }
       /* ★ v1.331.0 🦋 寬尾鳳蝶「蜜粉療癒」:普攻後全隊回 N%(走既有 islBtHealAll,吃 healOutP/等級/戰術;多段只觸發一次,與 atkHealLowP 共用 healed 旗標以外另計) */
       if(!healedAll && islPetTal(u, 'atkHealAllP')){ healedAll = true; islBtLog('🦋 ' + islEsc(u.n) + ' 灑下蜜粉:' + islBtHealAll(u, islPetTal(u, 'atkHealAllP'))); }
@@ -52940,10 +52955,10 @@ function islBtPetCmd(u, cmd, next){
           (function(_t, _dmg, _j){ setTimeout(function(){ if(!_islBt) return; islBtSetState(_t.side, 'hit', 450); islBtFloat(_t.side, '−' + _dmg, 'combo'); }, _j * 300); })(hitTgt, dmg, j);   /* ★ v1.324.0 老師「荒島戰鬥中多段攻擊(例如石虎二段攻擊)每段傷害要間隔0.3秒跳出數字」— 傷害同步立即算完(暈眩/睡眠/失明等判定不受影響),只把受擊動畫與浮動數字延後 j×300ms,連續好幾段才看得清楚是哪一段的數字 */
           lines.push(islEsc(hitTgt.n) + ' −' + dmg);
           total += dmg;
-          if(f.stunP && hitTgt.hp > 0 && Math.random() * 100 < (f.stunP + islPetTal(u, 'stunAddP'))){   /* ★ v1.167.0 天賦 stunAddP(台灣獼猴 手巧) */ hitTgt.stun = Math.max(hitTgt.stun, f.stun || 1); islBtFx(hitTgt.side, 'dizzy', 140); lines.push(islEsc(hitTgt.n) + ' 暈了'); }
+          if(f.stunP && hitTgt.hp > 0 && Math.random() * 100 < (f.stunP + islPetTal(u, 'stunAddP'))){   /* ★ v1.167.0 天賦 stunAddP(台灣獼猴 手巧) */ hitTgt.stun = Math.max(hitTgt.stun, f.stun || 1); islBtFx(hitTgt.side, 'dizzy', 140); lines.push(islEsc(hitTgt.n) + (f.stunN ? ' ' + f.stunN + '了' : ' 暈了')); }
           if(f.sleepP && hitTgt.hp > 0 && Math.random() * 100 < f.sleepP){ hitTgt.sleep = Math.max(hitTgt.sleep || 0, f.sleepDur || 2); hitTgt._sleepHp = hitTgt.hp; islBtFx(hitTgt.side, 'dizzy', 140); lines.push(islEsc(hitTgt.n) + ' 睡著了'); }   /* ★ v1.213.0 老師「技能清單稽核:補齊睡眠」— 跟 stunP 共用同一顆骰,但寫進 .sleep 不是 .stun;_sleepHp 記下入睡當下的血量,魔物輪到自己回合時(islBtMonAct)比對 hp 是否變了,變了就代表挨了打,睡眠提前解除 */
           if(islPetTal(u, 'blindOnHitP') && hitTgt.hp > 0 && Math.random() * 100 < islPetTal(u, 'blindOnHitP')){ hitTgt.blindT = Math.max(hitTgt.blindT || 0, 1); hitTgt.blindHitDownP = 50; islBtFx(hitTgt.side, 'dizzy', 140); lines.push(islEsc(hitTgt.n) + ' 失明了'); }
-          if(j === 0 && f.poisonP && hitTgt.hp > 0 && Math.random() * 100 < f.poisonP){ islBtMonPoison(hitTgt, f.poisonDmgP || 8, f.poisonDur || 3, u); lines.push(islEsc(hitTgt.n) + ' 中毒了' + (hitTgt.boss ? '(頭目減半)' : '')); }   /* ★ v1.331.0 🐙 藍環毒咬:每個目標只擲一次 */
+          if((j === 0 || f.poisonEach) && f.poisonP && hitTgt.hp > 0 && Math.random() * 100 < f.poisonP){ islBtMonPoison(hitTgt, f.poisonDmgP || 8, f.poisonDur || 3, u); lines.push(islEsc(hitTgt.n) + ' 中毒了' + (hitTgt.boss ? '(頭目減半)' : '')); }   /* ★ v1.331.0 🐙 藍環毒咬:每個目標只擲一次 */
           if(islSeaOn()) islSeaCmdOnHit(u, f, hitTgt, dmg, lines);   /* ★ v1.384.0 雪鴞處決/北極狐冰凍/美洲豹破甲 */   /* ★ v1.321.0 天賦 blindOnHitP(領角鴞 夜盲突襲):技能造成傷害時也比照普通攻擊觸發 */
         }
       }
@@ -52959,7 +52974,7 @@ function islBtPetCmd(u, cmd, next){
         if(f.confuseP){ if(tgt.boss || Math.random() * 100 < f.confuseP){ lines.push(islBtMonConfuse(tgt, f.confuseDur || 2)); _cn2++; } else lines.push(islEsc(tgt.n) + ' 沒被迷住'); }
         if(f.poisonP && Math.random() * 100 < f.poisonP){ islBtMonPoison(tgt, f.poisonDmgP || 8, f.poisonDur || 3, u); lines.push(islEsc(tgt.n) + ' 中毒了'); }
         if(f.sleepP && tgt.hp > 0 && Math.random() * 100 < f.sleepP){ tgt.sleep = Math.max(tgt.sleep || 0, f.sleepDur || 2); tgt._sleepHp = tgt.hp; islBtFx(tgt.side, 'dizzy', 140); lines.push(islEsc(tgt.n) + ' 睡著了'); }
-        if(f.stunP && tgt.hp > 0 && Math.random() * 100 < (f.stunP + islPetTal(u, 'stunAddP'))){ tgt.stun = Math.max(tgt.stun || 0, f.stun || 1); islBtFx(tgt.side, 'dizzy', 140); lines.push(islEsc(tgt.n) + ' 暈了'); }
+        if(f.stunP && tgt.hp > 0 && Math.random() * 100 < (f.stunP + islPetTal(u, 'stunAddP'))){ tgt.stun = Math.max(tgt.stun || 0, f.stun || 1); islBtFx(tgt.side, 'dizzy', 140); lines.push(islEsc(tgt.n) + (f.stunN ? ' ' + f.stunN + '了' : ' 暈了')); }
       }
       if(f.confuseP) playSfx(_cn2 ? 'sfx-imprison-burst' : 'sfx-evade', 0.4);
     }
@@ -54342,10 +54357,94 @@ function islLegendNeedsYou(){
   if(G.sapling && !G.tree) return true;
   return islLegendCanMeet(L.camera.pet) || islLegendCanMeet(L.tidepool.pet) || islLegendCanMeet(L.butterfly.pet);
 }
+/* ══ ★ 毒蛇王(2026-12-24・老師「毒蛇王是荒島初始島的隱藏新SSR寵物,為他設計新任務」)══
+   隱藏任務「蛇王的足跡」:資料在 island_db 的 D.LEGEND.snake(開關 D.SNAKE_ON;關著時 D.LEGEND.snake 不存在,下面全部直接跳出)。
+   進度 ISL.legend.snake = { st:0 還沒發現 / 1 找線索中 / 2 線索齊了, clue:{區:找到日}, rollDay:{區:今天擲過的日序}, meetDay }(跟著 ISL.legend 一起存雲端)。
+   呼叫點:islPetEncounterCheck → islSnakeRoll、islEnterZone → islSnakeZoneEnter、islLegendOpen → islSnakeCardHtml/islSnakeBind。
+   遇到之後的送禮、10 題答 9 題、加入演出全部沿用傳說夥伴既有的 islLegendMeet → islPetGift → islPetQuizStart → islPetGet。 */
+function islSnakeDef(){ var L = islDB().LEGEND; return (L && L.snake) || null; }
+function islSnakeG(){ var G = ISL && ISL.legend; if(!G) return null; if(!G.snake || typeof G.snake !== 'object') G.snake = { st: 0, clue: {}, rollDay: {}, meetDay: 0 }; if(!G.snake.clue) G.snake.clue = {}; if(!G.snake.rollDay) G.snake.rollDay = {}; return G.snake; }
+function islSnakeSeen(){ var S = islSnakeDef(), G = ISL && ISL.legend && ISL.legend.snake; return !!(S && ((G && G.st >= 1) || islPetEver(S.pet))); }
+function islPetHid(k){ var p = islDB().PETS[k]; return !!(p && p.hidden && !islSnakeSeen()); }
+function islPetDexN(){ var o = islDB().PET_ORDER, n = 0, i; for(i = 0; i < o.length; i++){ if(!islPetHid(o[i])) n++; } return n; }
+function islSnakeNeedsYou(){ var S = islSnakeDef(); return !!(S && islSnakeSeen() && !islPetEver(S.pet) && (islLegendCanMeet(S.pet) || (islSnakeG().st >= 2 && ISL.legend.gone[S.pet] !== ISL.day && !(ISL.legend.meet[S.pet] > 0)))); }
+function islSnakeNote(tt, c, tail){
+  playSfx('sfx-summon-smoke', 0.4);
+  islModal('<h3>' + c.e + ' ' + islEsc(tt) + '</h3><p>' + islEsc(c.t) + '</p><p style="font-size:15px;opacity:.85">🔬 ' + islEsc(c.sci) + '</p>' + (tail ? '<p style="color:#ffd166">' + islEsc(tail) + '</p>' : ''), [{ t: '記下來', cls: 'gold', cb: function(){ islZoneResume(); } }]);
+}
+/* 採集類活動成功時:st0 在森林擲「蛇蛻」、st1 在三個線索區各擲一次;每區每天只擲一次。回傳 true = 已開視窗 */
+function islSnakeRoll(){
+  var S = islSnakeDef(), G, z = _IS.zone, i, c = null, n = 0, left;
+  if(!S || !ISL || !ISL.legend || _IS.coop || islPetEver(S.pet)) return false;
+  G = islSnakeG();
+  if(G.st === 0){
+    if(z !== S.firstZone || G.rollDay[z] === ISL.day) return false;
+    G.rollDay[z] = ISL.day;
+    if(Math.random() * 100 >= S.firstP) return false;
+    G.st = 1; G.day = ISL.day; islSave('legend'); try{ islLog('🐍 在' + islLegendZn(z) + '撿到巨大的蛇蛻', null); }catch(_l){}
+    setTimeout(function(){ try{ islSnakeNote('發現了' + S.first.n + '!', S.first, '新的調查任務「' + S.e + S.n + '」出現了!到 🏕 營地 → 🌈 傳說夥伴調查 看線索。'); }catch(_e){} }, 1400);
+    return true;
+  }
+  if(G.st !== 1) return false;
+  for(i = 0; i < S.clues.length; i++){ if(G.clue[S.clues[i].z]) n++; else if(S.clues[i].z === z) c = S.clues[i]; }
+  if(!c || G.rollDay[z] === ISL.day) return false;
+  G.rollDay[z] = ISL.day;
+  if(Math.random() * 100 >= S.clueP) return false;
+  G.clue[z] = ISL.day; n++; left = S.clues.length - n; if(left <= 0) G.st = 2;
+  islSave('legend'); try{ islLog('🐍 在' + islLegendZn(z) + '找到線索:' + c.n, null); }catch(_l2){}
+  setTimeout(function(){ try{ islSnakeNote('找到線索:' + c.n, c, left > 0 ? '還差 ' + left + ' 個線索。' : '三個線索都找到了!到' + islLegendZn(S.meetZone) + '深處找牠。'); }catch(_e2){} }, 1400);
+  return true;
+}
+/* 線索找齊後進洞窟:一天一次;遇過(選對過)之後就直接回到送禮/問答 */
+function islSnakeZoneEnter(z){
+  var S = islSnakeDef(), G;
+  if(!S || !ISL || !ISL.legend || _IS.coop || islPetEver(S.pet) || z !== S.meetZone) return;
+  G = islSnakeG();
+  if(G.st < 2 || G.meetDay === ISL.day || ISL.legend.gone[S.pet] === ISL.day) return;
+  G.meetDay = ISL.day;
+  setTimeout(function(){ try{ islSnakeMeetOpen(); }catch(_m){} }, 1600);
+}
+function islSnakeMeetOpen(){
+  var db = islDB(), S = islSnakeDef(), h, bt = [], i;
+  if(!S || islPetEver(S.pet)) return;
+  if(ISL.legend.meet[S.pet] > 0){ islLegendMeet(S.pet, '小蛇從石縫裡探出頭,吐了吐舌頭——牠還記得你。'); return; }
+  playSfx('sfx-summon-smoke', 0.4);
+  h = '<div style="text-align:center">' + islPetPicHtml(S.pet, 96) + '</div><h3>👀 石縫裡有一條小蛇!</h3><p>牠身上的鱗片閃著紫色的光,頭上還有小小的角——是毒蛇王的孩子!牠抬起頭看著你……你要怎麼做?</p>';
+  for(i = 0; i < S.choices.length; i++){
+    (function(c){ bt.push({ t: c.t, cls: 'gold', cb: function(){   /* 三個選項同一種顏色,不用顏色洩漏答案 */
+      if(!c.ok){ ISL.legend.gone[S.pet] = ISL.day; islSave('legend'); playSfx('sfx-ng', 0.4); islModal('<h3>💨 小蛇躲起來了!</h3><p>' + islEsc(c.r) + '</p><p style="font-size:15px;opacity:.85">🔬 ' + islEsc(S.sci) + '</p>', [{ t: '記住了', cls: 'gold', cb: function(){ islZoneResume(); } }]); return; }
+      ISL.legend.meet[S.pet] = ISL.day; islSave('legend'); playSfx('sfx-ok', 0.4);
+      islLegendMeet(S.pet, c.r);
+    } }); })(S.choices[i]);
+  }
+  islModal(h, bt);
+}
+function islSnakeCardHtml(){
+  var S = islSnakeDef(), G, done, h, i, c;
+  if(!S || !islSnakeSeen()) return '';
+  G = islSnakeG(); done = islPetEver(S.pet);
+  h = '<div class="isl-card' + (done ? ' on' : '') + '"><div class="ci">' + islPetPicHtml(S.pet, 96) + '</div><div class="cn">' + S.e + ' ' + islEsc(S.n) + (done ? ' ✅' : '') + '</div><div class="cd">' + islEsc(S.d) + '<br><i style="opacity:.75">' + islEsc(S.sci) + '</i></div>';
+  if(!done){
+    h += '<div class="cc">';
+    for(i = 0; i < S.clues.length; i++){ c = S.clues[i]; h += '<div style="margin:2px 0">' + (G.clue[c.z] ? '✅ ' : '⬜ ') + islEsc(islLegendZn(c.z)) + ':' + (G.clue[c.z] ? c.e + ' ' + islEsc(c.n) : '還沒找到(在這裡採集、砍樹、釣魚時留意四周' + (G.rollDay[c.z] === ISL.day ? ';今天已經找過了' : '') + ')') + '</div>'; }
+    h += '</div>';
+    if(G.st >= 2){
+      if(ISL.legend.gone[S.pet] === ISL.day) h += '<div class="cc" style="color:#ff7b7b">今天小蛇躲起來了,明天再去' + islEsc(islLegendZn(S.meetZone)) + '找牠。</div>';
+      else if(islLegendCanMeet(S.pet)) h += '<div class="cb"><button class="isl-btn gold" data-smt="1">🐍 回洞窟找小蛇</button></div>';
+      else h += '<div class="cc" style="color:#ffd166">三個線索都找到了!走進 ' + islEsc(islLegendZn(S.meetZone)) + ' 就會遇到牠。</div>';
+    }
+  }
+  return h + '</div>';
+}
+function islSnakeBind(){ var md = $('isl-modal'), b = md && md.querySelector('button[data-smt]'); if(b) b.onclick = function(ev){ ev.stopPropagation(); islModalClose(); islSnakeMeetOpen(); }; }
 window.islLegendOpen = function(){
   var db = islDB(), L = db.LEGEND, G = ISL.legend, h = '', C, T, B, i, z, zs, st, cost, can, done;
   playSfx('sfx-tap', 0.3);
   h += '<h3>🌈 傳說夥伴調查</h3>';
+  if(!islLegendOn() && islSnakeSeen()){   /* ★ 毒蛇王:還沒滿 15 位夥伴也看得到已經發現的隱藏任務 */
+    islModal(h + '<p>島上流傳著「傳說夥伴」的故事。再招募到 <b>' + L.minPets + ' 位夥伴</b>(目前 ' + islPetCount() + ' 位),阿獺會把另外三條調查筆記交給你。</p><div class="isl-cards sm">' + islSnakeCardHtml() + '</div>', [{ t: '關閉', cls: 'ghost' }], { wide: true });
+    islSnakeBind(); return;
+  }
   if(!islLegendOn()){
     islModal(h + '<p>島上流傳著三位「傳說夥伴」的故事——要真的像科學家一樣調查,才找得到牠們。</p><p>先招募 <b>' + L.minPets + ' 位夥伴</b>(目前 ' + islPetCount() + ' 位),證明你懂得和動物相處,阿獺才會把調查筆記交給你。</p>', [{ t: '知道了', cls: 'gold' }]);
     return;
@@ -54399,8 +54498,9 @@ window.islLegendOpen = function(){
       if(G.fly.st === 3) h += '<div class="cb"><button class="isl-btn gold" data-lmt="' + B.pet + '">🦋 去看剛羽化的蝴蝶</button></div>';
     }
   }
-  h += '</div></div>';
+  h += '</div>' + islSnakeCardHtml() + '</div>';
   islModal(h, [{ t: '關閉', cls: 'ghost' }], { wide: true });
+  islSnakeBind();
   var md = $('isl-modal'), bs = md.querySelectorAll('button[data-lcz],button[data-lcm],button[data-lmt],button[data-ltr],button[data-lch]');
   for(i = 0; i < bs.length; i++){ bs[i].onclick = function(ev){
     ev.stopPropagation();
