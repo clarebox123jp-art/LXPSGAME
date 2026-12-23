@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218em"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ef"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218eg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218en';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218eo';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -273,6 +273,7 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 #mzTU .tu3{margin-top:8px;font-size:clamp(20px,3.6vw,30px);font-weight:900;color:#ffc9c2;text-shadow:0 0 14px #ff3b2b;opacity:0;animation:tuIn .9s 1.5s forwards}
 #mzTU small{margin-top:26px;font-size:15px;opacity:0;animation:tuIn .6s 2.6s forwards;color:#ddd}
 /* ★ T1218en 連線結算：加寬、貢獻表和裝備歸屬並排，字才不會被縮得太小 */#modal .box.mzrBox.mzrMP{width:min(96vw,1240px)}.mzrDuo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;margin:0 0 6px;align-items:stretch}.mzrDuo>*{min-width:0;margin:0!important}.mzrDuo .mpGS ul{max-height:7.2em;overflow:auto}.mzrDuo table{font-size:15px!important}
+/* ★ T1218eo 老師 12-23「這趟的收穫太長時只在收穫欄位內捲動，不影響上面的排版」：最多露出兩排多一點，其餘在欄內捲 */.mzr .mzLoot .lootG{max-height:min(270px,40vh);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding-right:2px}
 #modal .box.mzrBox{width:min(96vw,900px);max-width:none;max-height:96vh;background:radial-gradient(ellipse at 50% 0,#33466a 0%,#16202f 62%,#0e1520 100%);border-color:#f2b632;outline-color:rgba(255,230,150,.4);padding:6px 14px 14px}
 #modal .box.mzrBox::before,#modal .box.mzrBox::after{color:#ffd54a;text-shadow:none}
 .mzr .mzrT{font-size:clamp(34px,6vw,56px);font-weight:900;letter-spacing:5px;text-align:center;line-height:1.15;margin:2px 0 0;animation:tuIn .7s both}
@@ -1269,8 +1270,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218en"></script>
-<script src="../muzha-test/pack-start.js?v=T1218en"></script>
+<script src="../muzha-test/pack-list.js?v=T1218eo"></script>
+<script src="../muzha-test/pack-start.js?v=T1218eo"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
