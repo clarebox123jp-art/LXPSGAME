@@ -25418,6 +25418,26 @@ async function _showAdminStatsPanelImpl(){
                    : '<span style="color:#99a;">UR 卷未發</span>')
           + '</div>';
       });
+      // ★ UR 靈魂碎片(老師 12-24「清楚知道玩家有幾張、用來召喚了什麼。避免造成新的混淆」)— 唯讀
+      try{
+        var us = d.urShard;
+        if(us){
+          var _g2 = Math.max(us.got, us.statGot), _o2 = Math.max(us.out, us.statOut);
+          h += '<div style="font-size:14px;font-weight:900;color:#ffe6a0;margin:10px 0 4px;">💠 UR 靈魂碎片(30 片合成 1 張 UR 自選卷)</div>'
+            + '<div style="font-size:12px;color:#f0e0c0;">現有 <b style="color:#fff;">' + us.held + '</b> 片　累計獲得 <b style="color:#fff;">' + _g2 + '</b> 片　累計用掉 <b style="color:#fff;">' + _o2 + '</b> 片　已合成 UR 自選卷 <b style="color:#ffd27a;">' + us.syn + '</b> 張'
+            + '(還在背包 ' + us.tickets.filter(function(t){ return t.state === 'held'; }).length + ' 張、已使用 ' + us.tickets.filter(function(t){ return t.state === 'used'; }).length + ' 張)　<span style="color:#bba;">※ 這 ' + us.syn + ' 張已算進「應有幾隻 UR」</span></div>';
+          us.tickets.forEach(function(t, i){
+            h += '<div style="padding:2px 0;font-size:12px;color:#f0e0c0;">　第 ' + (i + 1) + ' 張 <span style="font-family:monospace;font-size:10px;color:#bfe4ff;">🎫 ' + _esc(t.tid) + '</span> 合成 ' + _fmt(t.at) + '　→ '
+              + (t.hero ? '<b style="color:#9effb0;">換了「' + _esc(t.hero) + '」</b> ' + _fmt(t.heroAt) : (t.state === 'held' ? '<span style="color:#ffd27a;">還沒用(在背包)</span>' : (t.state === 'used' ? '<span style="color:#ffcf7a;">已使用(解鎖紀錄查不到是誰,可能換成命星或紀錄被擠掉)</span>' : '<span style="color:#ff9a8a;">存檔裡查不到這張</span>'))) + '</div>';
+          });
+          if(us.gets.length || us.outs.length){
+            var _rows = us.gets.map(function(e){ return { at: e.at, t: '＋' + e.n + '　' + e.src }; }).concat(us.outs.map(function(e){ return { at: e.at, t: '－' + e.n + '　' + e.src }; })).sort(function(a, b){ return b.at - a.at; });
+            h += '<details style="margin-top:3px;"><summary style="cursor:pointer;font-size:12px;color:#cdb;">碎片明細 ' + _rows.length + ' 筆(新→舊)</summary><div style="max-height:180px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:6px;padding:4px 8px;font-size:11px;color:#e8e0d0;">'
+              + _rows.map(function(r){ return '<div>' + _fmt(r.at) + '　' + _esc(r.t) + '</div>'; }).join('') + '</div></details>';
+          }
+          (us.warn || []).forEach(function(w){ h += '<div style="font-size:11px;color:#ffb38a;">⚠ ' + _esc(w) + '</div>'; });
+        }
+      }catch(_eUs){}
       // ② 一次性系統獎勵領取記號
       var once = d.once || {};
       var _oc = function(key, label, legacy){
