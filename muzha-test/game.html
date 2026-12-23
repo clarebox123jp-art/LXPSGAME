@@ -15379,7 +15379,7 @@ function idolSing(h){h.winT=time+1.2;sgTone([523,659,784,1047,784,880],'square',
 {const _h=hurtHero;hurtHero=function(h,amt,o){o=o||{};const src=o.src||hitSrc;if(h&&h===hero()&&h.k==='mech'&&S0.guard&&!o.dot&&amt>0&&src&&src.hp>0&&src.d&&dist(src.x,src.y,S0.x,S0.y)>=100){hitSrc=null;fx({k:'line',x:S0.x,y:S0.y-30,a:Math.atan2(src.y-S0.y,src.x-S0.x),len:dist(S0.x,S0.y,src.x,src.y),c:'#9fe8ff'});fx({k:'ring',x:S0.x,y:S0.y-30,r:44,c:'#9fe8ff'});try{sfx('parry')}catch(_){}dmgEnemy(src,amt,{any:1,fixed:1});addTxt(S0.x,S0.y-110,'🛡️ 反彈！','#9fe8ff');return}return _h(h,amt,o)}}
 /* ===== ★ 12-19 老師第五批專屬玩法：點心師傅(蛋糕誘餌)／漫畫家(吹飛草稿紙)／主廚(茶館烹飪，見 tea.js) =====
    蛋糕、草稿紙先用程式畫的暫用圖，正式圖請 Codex 生(sg_cake、sg_manga)，放進 img/ 後自動換上。 */
-const SG_IMG={};function sgImg(k){let im=SG_IMG[k];if(!im){im=SG_IMG[k]=new Image();im.src='img/'+k+'.webp?v=T1218ay';im.onerror=()=>{im._bad=1}}return im.complete&&im.naturalWidth&&!im._bad?im:null}
+const SG_IMG={};function sgImg(k){let im=SG_IMG[k];if(!im){im=SG_IMG[k]=new Image();im.src='../muzha-test/img/'+k+'.webp?v=T1218ay';im.onerror=()=>{im._bad=1}}return im.complete&&im.naturalWidth&&!im._bad?im:null}
 try{if(B6S.chef)B6S.chef.tal=[]}catch(e){}
 HD.chef.tal='主廚的手藝：在茶館爐灶烹飪時，50% 機率不消耗食材，而且甜蜜點沒命中也保證做出優質料理';
 /* 美容師：每場戰鬥結束，幫 HP 比例最少的隊友補妝：回 50% 血＋3 格能量 */
@@ -15469,7 +15469,11 @@ const casting=(t,n)=>!!(S0&&S0.sgCast&&S0.sgCast.h===t&&time<S0.sgCast.t&&(!n||S
 {const _t=sigTick;sigTick=function(dt){const r=_t.apply(this,arguments);try{if(ok()){const bt=S0.bt||null;if(bt&&!bt._sg){bt._sg=1;each('fight',(g,t)=>g.fight(t,bt))}
   schedW();for(const t of team())for(const [g] of HKS(t))if(g.tick)try{cur(t,()=>g.tick(t,dt,t===H()))}catch(e){console.warn('[SG tick]',e)}
   if(S0.sgZones&&S0.sgZones.length){S0.sgZones=S0.sgZones.filter(z=>time<z.end);for(const z of S0.sgZones)if(z.tick)cur(z.own||null,()=>z.tick(z,dt))}}}catch(e){console.warn('[SG tick]',e)}return r}}
-{const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);each('draw',(g,t)=>g.draw(t))}}catch(e){}try{sgBball()}catch(e){}return r}}
+{const _g=sigDrawG;sigDrawG=function(){const r=_g.apply(this,arguments);try{if(ok()){for(const z of S0.sgZones||[])if(z.draw)z.draw(z);each('draw',(g,t)=>g.draw(t))}}catch(e){}try{sgBball();sgExtraG()}catch(e){}return r}}
+/* ★ 12-23 R／SR 原本只有字的：程式設計師開場防火牆 5 秒無敵＝全隊身上一層藍色防護罩；魔法少女詠唱時的緩速範圍(5 格)＝一圈粉紅光環 */
+const sgExtraG=()=>{if(!SGF.ok())return;const B=S0.bt,h=H();
+ if(B&&B.coderT>time)for(const t of alive()){const p=pos(t);if(p)SGF.bubble(p.x,p.y-30,28,38,'#7fe0ff',.5+.3*Math.min(1,B.coderT-time))}
+ if(h&&h.k==='mgirl'&&h.alive&&!folCtx()&&S0.chant&&S0.chant.kind==='magic'){const r=5*T;if(MZQ>=2){const c=ctx;c.save();c.globalAlpha=.6;c.strokeStyle='#ffb0e8';c.lineWidth=3;c.beginPath();c.ellipse(S0.x,S0.y,r,r*.72,0,0,6.283);c.stroke();c.restore()}else SGF.ringG(S0.x,S0.y,r,.72,'#ffb0e8',.7+.15*Math.sin(time*5))}};
 /* ★ 12-23 籃球隊員三分線：線的半徑 300，比整個畫面還大，平常站位看不到 ⇒ 腳邊加提示：還沒到三分線＝往後退的方向有一串金色光點；站到三分線外＝腳下金色光環＋頭上星星 */
 const sgBball=()=>{const h=H();if(!h||h.k!=='bball'||!h.alive||folCtx()||!SGF.ok())return;const t=nearest(470);if(!t)return;const d=dist(S0.x,S0.y,t.x,t.y)||1;
  if(d>=SIG.B3){SGF.ringG(S0.x,S0.y,22+2*Math.sin(time*6),.5,'#ffcd53',.95);if(MZQ<2)SGF.stamp('star',S0.x,S0.y-66+Math.sin(time*5)*2,13)}
@@ -15572,7 +15576,7 @@ const SGF=(()=>{
  return {zone,fire,fog,pool,band,wall,bubble,ringG,glow,stamp,pj,mark,img,prop,pet,ghost,moon,cloud,veil,bolt,reticle,pop,popDraw,ok:()=>!!AR()}})();
 window.MZ_SGF=SGF;
 /* 專屬玩法的發動字：設定「訊息文字」預設是關的，學生完全看不到專屬玩法發動 ⇒ say() 的字與下面這些 R／SR 專屬玩法的字，預設也顯示(有節流，同時間最多幾則)，並配一個小特效 */
-const SG_KEEP=/星之指引|聖光：|搖籃曲|偷到了|舉起來了|丟出去！|軍師佈陣|閃！|偵探：|式神代擋|完美閃避|溫故知新|不會被打斷|時空跳躍|回到原地|機關彈簧|彈飛！|大家一起唱|反彈！|補妝完成|蛋糕出爐|被蛋糕吸引|漫畫草稿|撿回草稿|閃避！\(草稿\)/;
+const SG_KEEP=/謝幕！|畫出了 |跨欄！|防火牆啟動|防火牆擋下了|弓拉滿|短弓|舉盾推進|吃掉.+能量 \+1|星之指引|聖光：|搖籃曲|偷到了|舉起來了|丟出去！|軍師佈陣|閃！|偵探：|式神代擋|完美閃避|溫故知新|不會被打斷|時空跳躍|回到原地|機關彈簧|彈飛！|大家一起唱|反彈！|補妝完成|蛋糕出爐|被蛋糕吸引|漫畫草稿|撿回草稿|閃避！\(草稿\)/;
 let SGSAY=0;const SAYQ=[];
 const sayOk=()=>{const n=performance.now();while(SAYQ.length&&(n-SAYQ[0]>1200||n<SAYQ[0]))SAYQ.shift();if(SAYQ.length>=[4,3,2][MZQ])return false;SAYQ.push(n);return true};
 {const _a=addTxt;addTxt=function(x,y,s,c,big){const sg=SGSAY,kp=!sg&&typeof s==='string'&&SG_KEEP.test(s);SGSAY=0;
@@ -15888,7 +15892,7 @@ SG.pisces={tick(h,dt){if(!S0.bt||!h.alive)return;h.sgFT=(h.sgFT||0)-dt;if(h.sgFT
  draw(h){if(!S0.bt||!h.alive)return;if(SGF.ok()&&pjImg('water')){for(const o of [0,Math.PI]){const a=time*1.3+o,x=S0.x+Math.cos(a)*3*TL,y=S0.y+Math.sin(a)*1.8*TL;if(MZQ<2)SGF.glow(x,y-20,17,o?'#ff9ad0':'#9ad8ff',.8);SGF.pj('water',x,y-20,22,1,0,Math.cos(a)>0)}return}const c=c2(0,.85);for(const o of [0,Math.PI]){const a=time*1.3+o,x=S0.x+Math.cos(a)*3*TL,y=S0.y+Math.sin(a)*1.8*TL;c.fillStyle=o?'#ff9ad0':'#9ad8ff';c.beginPath();c.ellipse(x,y-20,11,6,a+Math.PI/2,0,7);c.fill()}c.restore()}};
 /* 射日勇士・瓦旦：重擊朝天射箭，10 秒天色變暗，敵人命中 -20% */
 SG.watan={heavy(h){if(!cdOk(h,'sun',20))return;h.sgDusk=time+10;for(const e of foes(S0.x,S0.y,1200)){e.sgBlind=time+10;e.sgBlindP=Math.max(e.sgBlindP||0,.2)}say(S0.x,S0.y-140,'🏹 射日長征！天色暗下來','#ffb070')},
- draw(h){if(!(h.sgDusk>time)||!S0.bt)return;if(SGF.veil('#5a2a40',.75*Math.min(1,(h.sgDusk-time)*2)))return;const c=ctx;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=.16;c.fillStyle='#5a2a40';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()}};
+ draw(h){if(!(h.sgDusk>time)||!S0.bt)return;if(SGF.veil('#5a2a40',.45*Math.min(1,(h.sgDusk-time)*2)))return;const c=ctx;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=.16;c.fillStyle='#5a2a40';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()}};
 /* 玉山取火獵人・比勇：戰鬥中每 20 秒紅嘴黑鵯取火，10 秒全隊傷害 +20% */
 SG.biyung={fight(h){h.sgBird=time+5},tick(h){if(!S0.bt||!h.alive||!h.sgBird||time<h.sgBird)return;h.sgBird=time+20;h.sgFire=time+10;const p=pos(h)||S0;say(p.x,p.y-150,'🐦 紅嘴黑鵯取火！全隊傷害 +20%','#ff7a4a');ring(p.x,p.y-30,150,'#ff7a4a')},
  dmg(h){return h.sgFire>time?1.2:1}};
