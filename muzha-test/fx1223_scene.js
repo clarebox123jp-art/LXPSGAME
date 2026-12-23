@@ -29,15 +29,15 @@ function motes(g,x,y,w,h,c,t,n,seed){const s=coreS(c);for(let i=0;i<n;i++){const
 /* 統一進度條：和戰鬥中怪物血條同一個畫法(深色外框＋色條＋上緣一條亮線)。x 是中心、y 是上緣 */
 function bar(g,x,y,w,h,p,c){p=cl(p);g.fillStyle='rgba(0,0,0,.7)';g.fillRect(x-w/2-1.5,y-1.5,w+3,h+3);if(p>0){g.fillStyle=c;g.fillRect(x-w/2,y,w*p,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-w/2,y,w*p,1)}}
 /* 把地磚圖(t_magic：石板上的魔法陣)的魔法陣線條取出來、染成指定顏色，快取成貼圖；之後當地面光陣用 */
-function sigil(im,c){if(!im||!im.naturalWidth)return null;return spr('s'+c+im.src.length,128,128,(q,w,h)=>{try{q.drawImage(im,0,0,w,h);const d=q.getImageData(0,0,w,h),p=d.data,R=parseInt(c.slice(1,3),16),G=parseInt(c.slice(3,5),16),B=parseInt(c.slice(5,7),16);
-  for(let i=0;i<p.length;i+=4){const x=(i/4)%w,y=Math.floor(i/4/w),dd=Math.hypot(x-w/2,y-h/2)/(w/2),k=Math.max(0,(Math.max(p[i],p[i+2])-p[i+1])-14)*5.5,e=dd>.93?0:dd>.8?(.93-dd)/.13:1;p[i]=Math.min(255,R+70);p[i+1]=Math.min(255,G+70);p[i+2]=Math.min(255,B+70);p[i+3]=Math.min(255,k)*e}
+function sigil(im,c){if(!im||!im.naturalWidth)return null;return spr('s'+c+im.src.length,192,192,(q,w,h)=>{try{q.drawImage(im,0,0,w,h);const d=q.getImageData(0,0,w,h),p=d.data,R=parseInt(c.slice(1,3),16),G=parseInt(c.slice(3,5),16),B=parseInt(c.slice(5,7),16);
+  for(let i=0;i<p.length;i+=4){const x=(i/4)%w,y=Math.floor(i/4/w),dd=Math.hypot(x-w/2,y-h/2)/(w/2),k=Math.max(0,(p[i]*.3+p[i+1]*.59+p[i+2]*.11)-146)*7,e=dd>.97?0:dd>.87?(.97-dd)/.1:1;   /* 魔法陣線條比石板亮：用亮度取線 */p[i]=Math.min(255,R+70);p[i+1]=Math.min(255,G+70);p[i+2]=Math.min(255,B+70);p[i+3]=Math.min(255,k)*e}
   q.putImageData(d,0,0)}catch(e){q.clearRect(0,0,w,h)}})}
 /* 地面光陣：轉動的魔法陣＋柔光。rx 是水平半徑，垂直壓扁 .42 */
 function circle(g,im,x,y,rx,c,a,t){const s=sigil(im,c),ry=rx*.42;glow(g,x,y,rx*1.15,ry*1.15,c,.55*a,false);if(s){g.save();g.translate(x,y);g.scale(1,.42);g.rotate(t*.35);blit(g,s,-rx,-rx,rx*2,rx*2,a,true);g.restore()}ring(g,x,y,rx*1.02,ry*1.02,c,.75*a,true)}
 
 /* ===== 下雨(畫布像素座標)：斜雨絲兩層＋地面小水花。任何時間長度都正確循環；q 越大越省 ===== */
 function rain(g,W,H,t,q){
- const u=H/740,n1=[150,90,48][q],n2=[70,40,0][q],sp=[30,14,0][q]
+ const u=H/740,n1=[180,105,50][q],n2=[70,40,0][q],sp=[30,14,0][q]
  g.fillStyle='rgba(40,70,120,.13)';g.fillRect(0,0,W,H)
  g.lineCap='round'
  /* 遠景：細、淡、慢 */
@@ -45,7 +45,7 @@ function rain(g,W,H,t,q){
  /* 近景：亮、快 */
  g.strokeStyle='rgba(215,232,255,.55)';g.lineWidth=1.7*u;g.beginPath();for(let i=0;i<n1;i++){const y=((rnd(i)*(H+80)+t*(860+rnd(i+77)*200)*u)%(H+80))-40,x0=rnd(i+300)*W-t*130*u-y*.2,x=((x0%W)+W)%W;g.moveTo(x,y);g.lineTo(x-6.5*u,y+24*u)}g.stroke()
  /* 地面水花：小橢圓圈一圈圈散開 */
- if(sp){g.lineWidth=1.2*u;for(let i=0;i<sp;i++){const ph=t*1.9+rnd(i+40)*7,k=ph-Math.floor(ph),cyc=Math.floor(ph),x=rnd(i*5.3+cyc*1.7)*W,y=rnd(i*2.9+cyc*3.1)*H,r=(2+9*k)*u;g.strokeStyle='rgba(220,238,255,'+(.5*(1-k)).toFixed(3)+')';g.beginPath();g.ellipse(x,y,r,r*.4,0,0,TAU);g.stroke()}}
+ if(sp){g.lineWidth=1.2*u;for(let i=0;i<sp;i++){const ph=t*1.9+rnd(i+40)*7,k=ph-Math.floor(ph),cyc=Math.floor(ph),x=rnd(i*5.3+cyc*1.7)*W,y=rnd(i*2.9+cyc*3.1)*H,r=(2+9*k)*u;g.strokeStyle='rgba(220,238,255,'+(.65*(1-k)).toFixed(3)+')';g.beginPath();g.ellipse(x,y,r,r*.4,0,0,TAU);g.stroke()}}
 }
 
 /* ===== 九尾貓「焰尾九連擊」狐火落下(世界座標)：九顆火球(現成 pj_fire 圖)依序從斜上方砸下，落地燒出火堆(現成 fx_firefloor 三格圖)＋柔光＋火星 =====
@@ -95,7 +95,7 @@ const KP=[
 /* 畫在單一目標腳下(x,y＝腳底、hh＝身高)。p＝0～1 進度 */
 function kpOn(g,i,x,y,hh,p,q,t){
  const K=KP[i]||KP[0],c=K.c,a=p<.15?p/.15:1-(p-.15)/.85,n=[6,3,0][q]
- if(K.who==='w'){ring(g,x,y,40+300*p,(40+300*p)*.42,c,(1-p)*.95,true);ring(g,x,y,20+200*p,(20+200*p)*.42,'#fff3b0',(1-p)*.7,true);glow(g,x,y-hh*.5,70*(1-p)+20,70*(1-p)+20,c,.6*(1-p),true);return}
+ if(K.who==='w'){ring(g,x,y,40+300*p,(40+300*p)*.42,c,(1-p)*.95,true);ring(g,x,y,20+200*p,(20+200*p)*.42,'#fff3b0',(1-p)*.7,true);glow(g,x,y-hh*.5,50*(1-p)+20,50*(1-p)+20,c,.3*(1-p),true);return}
  if(K.who==='a'){
   ring(g,x,y,30+10*p,(30+10*p)*.42,c,a,true)
   if(i===2){/* 護罩：半球形柔光罩住全身 */core(g,x,y-hh*.5,hh*.62,hh*.72,c,.5*a,true);ring(g,x,y-hh*.5,hh*.6,hh*.7,c,.8*a,true)}
