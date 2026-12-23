@@ -144,8 +144,8 @@ L.smoke=(o,R)=>{
  const bank=Array.from({length:32},(_,i)=>[R()*W,R()*H,R()*1.28,160+R()*290,o.colors[i%3]]);
  return(g,t)=>{g.save();for(const [x,y,start,size,color] of bank){let u=(t-start)/1.32;if(u<=0||u>=1)continue;
  const r=size*(.44+u),a=env(u,.25,.55),p=3.9*u+x*.03;
- glow(g,x+u*195,y-u*93+Math.cos(p)*50,r,color,a*.29);
- glow(g,x+u*195+Math.sin(p)*r*.47,y-u*126+Math.cos(p)*r*.41,r*.61,color,a*.34)
+ glow(g,x+u*195,y-u*93+Math.cos(p)*50,r,color,a*.17);   /* ★ hq/mainfx 霧團不透明度降四成:32 團疊起來不再把戰場蓋成一片白 */
+ glow(g,x+u*195+Math.sin(p)*r*.47,y-u*126+Math.cos(p)*r*.41,r*.61,color,a*.2)
  }g.restore()}
 }
 L.streaks = function(o, R){

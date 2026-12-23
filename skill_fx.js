@@ -369,6 +369,30 @@ function burstMarks(bn){
     if(r && r.bn === bn) setTimeout(function(){ if(!off()) playMarks(bn, r); }, 160);
   })();
 }
+/* ★ hq/mainfx(老師 12-23 第 8 筆「太空、只有細線或小圓點」)這幾支全螢幕畫布爆發主體太單薄
+   → 畫布照播,另外在戰場卡上疊一支現成手繪模板當主體(傷害播敵方、增益播我方);不加音效、不改時序。 */
+var FSX = { '巨人夜襲':[['T17', 'th']], '毀滅禁咒':[['T18', 'ta']], '四聖降臨':[['T04', 'ta'], ['T12', 'ta']], '黑暗爆破':[['T18', 'ta']],
+  '禁錮牢籠':[['T21', 't1']], '極速閃燃':[['T02', 'ta']], '流星箭雨':[['T16', 'ta']], '神樂舞':[['T25', 'aa']], '星空祝福':[['T29', 'aa']],
+  '滔天大洪水':[['T04', 'ta']], '動物大軍':[['T27', 'aa']], '閃耀改造秀':[['T25', 'aa']] };
+function fsExtra(bn){
+  var segs = FSX[bn], i; if(!segs) return;
+  for(i = 0; i < segs.length; i++) load('tpl/' + segs[i][0], function(){});
+  var t0 = Date.now();
+  (function wait(){
+    var r = S.run;
+    if(!(r && r.bn === bn && r.t >= t0 - 3000) && Date.now() - t0 < 1500){ setTimeout(wait, 50); return; }
+    if(!(r && r.bn === bn) || r.fxDone) return; r.fxDone = true;
+    var side = r.side || (r.h && r.h.side) || 'p1', opp = oppOf(side);
+    for(var k = 0; k < segs.length; k++){ (function(sg, delay){ setTimeout(function(){
+      if(off()) return;
+      var p = 'tpl/' + sg[0], ms = (D.TPL[sg[0]] || [1, 1200])[1], who = sg[1], list, j;
+      if(who === 'ta') onSide(p, opp, ms);
+      else if(who === 'aa') onSide(p, side, ms);
+      else { list = who === 't1' ? [mostHit(r.hits) || team(opp)[0]] : uniq(r.hits.filter(alive)); if(who === 'th' && !list.length) list = team(opp);
+        for(j = 0; j < list.length; j++){ (function(x, dj){ setTimeout(function(){ if(alive(x)) onCard(p, x, ms); }, dj); })(list[j], j * 110); } }
+    }, delay); })(segs[k], 260 + k * 650); }
+  })();
+}
 FX.noteHit = function(t, opts){
   var r = S.run; if(!r || !t) return;
   if(Date.now() - r.t > 8000){ S.run = null; return; }
@@ -380,7 +404,14 @@ FX.noteExtra = function(h){ if(h) S.extra.push(h); };
 function stunned(h){ var b = (h && h.buffs) || [], i; for(i = 0; i < b.length; i++){ if(b[i] && /stun|dizz|faint/i.test(String(b[i].type))) return true; } return false; }
 /* _showBurstGif 開頭呼叫：新畫的爆發 → 自己播（回 true，原本全螢幕 GIF 不播） */
 FX.burstGif = function(bn, data){
-  if(bn && BMK[bn] && !off()){ try{ burstMarks(bn); }catch(_eMk){} return false; }   /* ★ fxMerge 12-22:只補模板層,原本流程照走 */
+  if(bn && FSX[bn] && !off() && !D.BN[bn]){ try{ fsExtra(bn); }catch(_eFx2){} }   /* ★ hq/mainfx 主體單薄的畫布爆發:疊一支手繪模板 */
+  if(bn && BMK[bn] && !off()){
+    try{ burstMarks(bn); }catch(_eMk){}
+    /* ★ hq/mainfx(第 17 筆)閃耀改造秀原本把一張小圖放大 1.6 倍鋪滿全場(糊、蓋住大半戰場) → 不再播那張全螢幕圖,
+       改成我方全體治療模板＋受益隊友身上的模板;音效照原表。 */
+    if(bn === '閃耀改造秀'){ if(data && data.sfx){ for(var _i = 0; _i < data.sfx.length; _i++) sfx(data.sfx[_i], _i * 180); } return true; }
+    return false;   /* ★ fxMerge 12-22:只補模板層,原本流程照走 */
+  }
   if(!FX.isNewBurst(bn)) return false;
   var segs = D.BN[bn], i;
   for(i = 0; i < segs.length; i++) load(bnPath(segs[i][0]), function(){});
@@ -456,6 +487,7 @@ FX.preloadHero = function(h){
   for(k in D.SK){ if(D.SK.hasOwnProperty(k) && k.indexOf(h.name + '|') === 0){ s = D.SK[k];
     for(j = 0; j < s.length; j++){ if(s[j] === 1) continue; if(s[j].charAt(0) === 'F'){ var el = ELT[elemOf(h)]; enqueue('tpl/' + (s[j].charAt(1) === 'A' ? el[1] : el[0])); } else enqueue('tpl/' + s[j].slice(0, 3)); } } }
   try{ var bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null, bn = bd && bd.n;
+    if(bn && FSX[bn]){ for(j = 0; j < FSX[bn].length; j++) enqueue('tpl/' + FSX[bn][j][0]); }
     if(bn && BMK[bn]) enqueue('tpl/' + BMK[bn]);
     else if(bn && D.BN[bn]){ for(j = 0; j < D.BN[bn].length; j++) enqueue(bnPath(D.BN[bn][j][0])); }
     else if(bn && typeof BURST_GIF_DB !== 'undefined' && BURST_GIF_DB[bn] && !(FX.fsHas && FX.fsHas(BURST_GIF_DB[bn].url, bn))){ var u = FX.webpFor(BURST_GIF_DB[bn].url, bn); if(u){ var m = u.match(/fx\/(rm\/[^?]+)\.webp$/); if(m) enqueue(decodeURIComponent(m[1])); } }
@@ -563,6 +595,7 @@ L.flash = function(o){
   return function(g, t){
     var lt = t - (o.t0 || 0), d = o.dur || 0.4; if(lt < 0 || lt > d) return;
     var a = (o.alpha || 0.6) * (1 - lt / d);
+    if(!o.dark) a = Math.min(a, o.radial ? 0.5 : 0.32);   /* ★ hq/mainfx(老師 12-23 第 7 筆)整片閃光加上限:平塗最多三成、放射最多五成,閃的時候仍看得到角色與數字 */
     g.save(); g.globalCompositeOperation = o.dark ? 'source-over' : 'lighter';
     if(o.radial){ var gr = g.createRadialGradient(o.x || W / 2, o.y || H / 2, 0, o.x || W / 2, o.y || H / 2, W * 0.75); gr.addColorStop(0, rgba(o.color, a)); gr.addColorStop(1, rgba(o.color, 0)); g.fillStyle = gr; }
     else g.fillStyle = rgba(o.color, a);
@@ -571,7 +604,7 @@ L.flash = function(o){
 };
 L.vignette = function(o){
   return function(g, t){
-    var a = (o.alpha || 0.55) * env((t - (o.t0 || 0)) / (o.dur || 2), 0.1, 0.25); if(a <= 0) return;
+    var a = Math.min(o.alpha || 0.55, 0.42) * env((t - (o.t0 || 0)) / (o.dur || 2), 0.1, 0.25); if(a <= 0) return;   /* ★ hq/mainfx 暗角上限四成(原 0.55～0.6 會把兩側的卡壓到看不清) */
     var gr = g.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.7); gr.addColorStop(0, rgba(o.color || '#000000', 0)); gr.addColorStop(1, rgba(o.color || '#000000', a));
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
   };
@@ -821,10 +854,12 @@ L.smoke = function(o, R){
   var n = o.n || 30, P = [], i;
   for(i = 0; i < n; i++){ var ang = (o.dir != null ? o.dir : 0) + (R() - 0.5) * (o.spread != null ? o.spread : 6.28), sp = lerp(o.speed ? o.speed[0] : 80, o.speed ? o.speed[1] : 500, R());
     P.push({ x0:o.area ? lerp(o.area[0], o.area[2], R()) : (o.x != null ? o.x : W / 2), y0:o.area ? lerp(o.area[1], o.area[3], R()) : (o.y != null ? o.y : H * 0.75), vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp * (o.flat || 0.5), r:lerp(o.size ? o.size[0] : 80, o.size ? o.size[1] : 220, R()), t0:(o.t0 || 0) + R() * (o.stagger || 0.3), life:lerp(1, 1.8, R()), c:pick(R, o.colors) }); }
+  /* ★ hq/mainfx 淺色霧(白/粉/淡藍)團數一多就會把戰場蓋成一片白 → 依團數把每一團調淡(16 團以內不變);深色爆炸煙不動 */
+  var _thin = 1; try{ var _c0 = hex(o.colors[0]); if((_c0[0] * 0.3 + _c0[1] * 0.59 + _c0[2] * 0.11) > 130) _thin = Math.min(1, 16 / n); }catch(_eTh){}
   return function(g, t){
     for(var i = 0; i < P.length; i++){
       var p = P[i], lt = t - p.t0; if(lt < 0 || lt > p.life) continue;
-      var u = lt / p.life, k = 1 - Math.exp(-2.5 * lt), x = p.x0 + p.vx * k / 2.5 * 2.5, y = p.y0 + p.vy * k + (o.rise || -60) * lt, r = p.r * lerp(0.5, 1.6, ease(u)), a = (o.alpha || 0.55) * env(u, 0.1, 0.6);
+      var u = lt / p.life, k = 1 - Math.exp(-2.5 * lt), x = p.x0 + p.vx * k / 2.5 * 2.5, y = p.y0 + p.vy * k + (o.rise || -60) * lt, r = p.r * lerp(0.5, 1.6, ease(u)), a = Math.min(o.alpha || 0.55, o.add ? 0.5 : 0.4) * env(u, 0.1, 0.6) * _thin;   /* ★ hq/mainfx 霧/煙加上限(疊很多團時再降),不再把整個戰場蓋成一片白 */
       g.globalCompositeOperation = o.add ? 'lighter' : 'source-over'; g.globalAlpha = clamp(a, 0, 1); g.drawImage(softSprite(p.c), x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
     }
     g.globalCompositeOperation = 'source-over';
@@ -838,10 +873,19 @@ L.circle = function(o){
     var u = lt / d, a = (o.alpha || 0.9) * env(u, 0.15, 0.3), R0 = (o.r || 420) * ease(u / 0.25);
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(o.x != null ? o.x : W / 2, o.y != null ? o.y : H / 2); g.scale(1, o.flat || 0.4); g.lineCap = 'round';
     var c = o.color;
-    function ring(r, w, al){ g.strokeStyle = rgba(c, al * a * 0.4); g.lineWidth = w * 3; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke(); g.strokeStyle = rgba('#ffffff', al * a); g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke(); }
-    ring(R0, 6, 1); ring(R0 * 0.86, 3, 0.8); ring(R0 * 0.5, 4, 0.9);
+    /* ★ hq/mainfx(老師 12-23 第 9 筆「細橢圓線圈」)法陣原本是 3～6px 的細線橢圓 → 改成有厚度的發光環:
+       外層寬而淡的光暈＋中層色帶＋內層亮芯,中間再鋪一層淡淡的光,看起來是一圈發光的陣而不是線稿。只多幾筆描邊,不用模糊。 */
+    function ring(r, w, al){
+      if(r <= 1) return;
+      g.strokeStyle = rgba(c, al * a * 0.13); g.lineWidth = w * 9; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+      g.strokeStyle = rgba(c, al * a * 0.3); g.lineWidth = w * 5; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+      g.strokeStyle = rgba(c, al * a * 0.6); g.lineWidth = w * 2.6; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+      g.strokeStyle = rgba('#ffffff', al * a * 0.9); g.lineWidth = w * 1.1; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+    }
+    try{ glow(g, 0, 0, R0 * 1.05, c, a * 0.22); }catch(_eCg){}
+    ring(R0, 8, 1); ring(R0 * 0.86, 4, 0.8); ring(R0 * 0.5, 5, 0.9);
     g.save(); g.rotate(lt * (o.spin || 0.8));
-    var sides = o.sides || 6; g.strokeStyle = rgba(c, a); g.lineWidth = 5; g.beginPath();
+    var sides = o.sides || 6; g.strokeStyle = rgba(c, a); g.lineWidth = 9; g.lineJoin = 'round'; g.beginPath();
     for(var i = 0; i <= sides; i++){ var an = (i * 2 % sides) / sides * 6.283 * (sides % 2 ? 1 : 1); var p = [Math.cos(i / sides * 6.283 * 2) * R0 * 0.86, Math.sin(i / sides * 6.283 * 2) * R0 * 0.86]; if(i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }
     g.stroke();
     if(o.runes){ g.font = 'bold ' + (R0 * 0.09) + 'px serif'; g.fillStyle = rgba('#ffffff', a); g.textAlign = 'center'; g.textBaseline = 'middle'; for(var k = 0; k < 16; k++){ var aa = k / 16 * 6.283; g.save(); g.translate(Math.cos(aa) * R0 * 0.93, Math.sin(aa) * R0 * 0.93); g.rotate(aa + 1.5708); g.fillText(o.runes[k % o.runes.length], 0, 0); g.restore(); } }
