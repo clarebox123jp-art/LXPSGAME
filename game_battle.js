@@ -100412,6 +100412,16 @@ window._FM_DEFS = {
       alive(side).forEach(function(h){ try{ addBuff(h, 'immune', 1); rc(h); }catch(_){} });
       say('✨ [' + a.name + '] 我方全體無敵 1 回合!');
       tg = fs.concat(alive(side));
+      /* ★ 12-23 老師「爆發回5能優惠」:蕾歐娜自己放完爆發(能量已歸零)後返還 5 點 ⇒ 還要再累積 5 點才能再放,不會連放。
+         能量規則雙方一致:我方、龍王戰隊友、對手的蕾歐娜都返還到「自己那一邊」的能量條;別的英雄模仿/借用她的爆發不返還;錢包空空沒發動也不返還。 */
+      try{
+        var back = Math.max(0, Math.floor(L.BURST_ENERGY_BACK || 0));
+        if(back > 0 && isL(a) && G.energy){
+          var e0 = G.energy[side] || 0;
+          G.energy[side] = Math.min(10, e0 + back);
+          if(G.energy[side] > e0){ say('🔋 [' + a.name + '] 大小姐的優惠!返還 ' + (G.energy[side] - e0) + ' 點能量(現在 ' + G.energy[side] + ')'); try{ if(typeof updateUI === 'function') updateUI(); }catch(_eU){} }
+        }
+      }catch(_eBk){ console.warn('[蕾歐娜 爆發返還能量]', _eBk); }
     }
     fxRun(slot === 'bu' ? 'burst' : slot, a, tg);
   };
@@ -100456,8 +100466,21 @@ window._FM_DEFS = {
     return b;
   };
   W._leonaDropMult = function(){ var p = pct(); return p > 0 ? 1 + p / 100 : 1; };
-  /* ★ 12-23 天賦追加傷害(持有知識幣 × KC_DMG_RATE,上限 LEONA_KC_DMG_CAP 點;老師沒說上限 ⇒ 先不設) */
-  L.KC_DMG_RATE = 0.001; L.LEONA_KC_DMG_CAP = Infinity;
+  /* ★ 12-23 天賦追加傷害(持有知識幣 × KC_DMG_RATE)。
+     老師 12-23 裁定「傷害上限每回合最多五千」⇒ KC_DMG_ROUND_CAP:同一回合內,她對所有目標的追加傷害「加總」最多 5,000 點,超過的部分不追加,下一回合重新計算。
+     單次不另設上限(LEONA_KC_DMG_CAP 維持不設)。回合 = G.round(與天賦「花錢擋傷害每回合一次」同一個回合數;冒險、龍王戰、鬥技場都用它)。 */
+  L.KC_DMG_RATE = 0.001; L.LEONA_KC_DMG_CAP = Infinity; L.KC_DMG_ROUND_CAP = 5000;
+  L.BURST_ENERGY_BACK = 5;   /* ★ 12-23 老師「爆發回5能優惠」:她自己放完爆發後返還的能量點數(0 = 關閉) */
+  /* 這一回合還能追加多少(沒設每回合上限 ⇒ Infinity) */
+  function kcRoom(a){
+    var cap = L.KC_DMG_ROUND_CAP;
+    if(!(typeof cap === 'number' && cap >= 0 && isFinite(cap))) return Infinity;
+    var r = (hasG() && G.round) || 0, m = a._leonaKcRound;
+    if(!m || m.r !== r) m = a._leonaKcRound = { r:r, sum:0 };
+    return Math.max(0, Math.floor(cap) - m.sum);
+  }
+  function kcUse(a, n){ try{ var r = (hasG() && G.round) || 0, m = a._leonaKcRound; if(!m || m.r !== r) m = a._leonaKcRound = { r:r, sum:0 }; m.sum += n; }catch(_){} }
+  L.kcRoom = kcRoom;
   function kcAmt(a){
     try{
       if(!isL(a) || payer(a) !== 'me') return 0;
@@ -100510,15 +100533,18 @@ window._FM_DEFS = {
       }catch(_eL){ console.warn('[蕾歐娜 doDmg]', _eL); }
       /* ★ 12-23 老師:天賦新增「每次攻擊另外追加一筆固定傷害 = 持有知識幣 × 0.1%」(原本那筆傷害完全不變)。
          規則:①只有我方、正在玩的玩家的蕾歐娜(與花錢同一個來源 payer/bal);對手、存檔沒載好 ⇒ 0 ②原本那一下真的打中(目標血或護盾有少)才追加
-         ③同一招對同一個目標只追加一次(多段不重複);全體招每個目標各一次 ④持續傷害、反彈、治療不追加 ⑤追加傷害照她技能的固定傷害處理(必中、不暴擊、不吃屬性、不引發還手)。 */
+         ③同一招對同一個目標只追加一次(多段不重複);全體招每個目標各一次;同一回合所有追加加總最多 KC_DMG_ROUND_CAP(5,000) ④持續傷害、反彈、治療不追加 ⑤追加傷害照她技能的固定傷害處理(必中、不暴擊、不吃屬性、不引發還手)。 */
       var kc = 0, hp0 = 0;
       try{ if(!(opts && opts._leonaKc)){ kc = kcWant(target, rawDmg, opts || {}); if(kc > 0) hp0 = hpSum(target); } }catch(_eK0){ kc = 0; }
       var ret = _dd.apply(this, arguments);
       if(kc > 0){
         try{
           var o2 = opts || {}, a2 = o2.actor;
-          if(target.curHp > 0 && hpSum(target) < hp0 && kcMark(a2, target, o2)){
-            say('👛 [' + a2.name + '] 「大小姐的錢包」追加 ' + kc + ' 點傷害!(持有知識幣的 0.1%)');
+          var room = kcRoom(a2);   /* ★ 每回合合計上限:只追加還沒用完的額度 */
+          if(kc > room) kc = room;
+          if(kc > 0 && target.curHp > 0 && hpSum(target) < hp0 && kcMark(a2, target, o2)){
+            kcUse(a2, kc);
+            say('👛 [' + a2.name + '] 「大小姐的錢包」追加 ' + kc + ' 點傷害!(持有知識幣的 0.1%' + (kc >= room && isFinite(room) ? ',本回合已達上限 ' + L.KC_DMG_ROUND_CAP : '') + ')');
             ban(target, '👛 追加 ' + kc, '#ffd36a', 900);
             doDmg(target, kc, { actor:a2, isSkill:!!o2.isSkill, isBurst:!!o2.isBurst, isAoe:!!o2.isAoe, fixedDmg:true, mustHit:true, ignoreEvasion:true, noCrit:true, noCounter:true, skillLabel:'大小姐的錢包', _leonaKc:true });
             rc(target);
