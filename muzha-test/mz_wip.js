@@ -1,0 +1,18 @@
+/* ★ 12-23 新英雄「圖到齊才開放」總開關(老師 12-23：「圖到齊才開放，以後都記得讓 Codex 做完這些包含技能特效」)。
+   新英雄的程式、技能、天賦、專屬玩法、圖鑑文字可以先做好並測試，但在這裡標 0 的英雄：
+   編組名單、圖鑑全部英雄清單、解鎖／免費招募券、訓練名單、電腦隊友、連線選角一律不出現，舊存檔和網址也選不到(英雄資料根本不登記)。
+   【開放步驟】①Codex 的動作圖、特效圖全部放進請求單寫的位置 ②把下面該英雄改成 1
+     ③game.html 補身高倍率(BODY_H／SIZE_T)與眼睛位置(MZ_EYE)、index.html 首頁走路小人名單 ④總部把新圖與改過的 js 加進 pack-list、升版號。
+   【測試】只有在自己電腦(127.0.0.1／localhost)而且測試程式先設 window.__mzWipDev=1 才會暫時打開，並改用暫代圖；正式網站上這個旗標沒有作用。 */
+(function(){
+ var OPEN={
+  leona:0   /* 大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)：等 Codex「迷宮新英雄_動作圖與特效請求_1223」全部交件 */
+ };
+ var dev=false;
+ try{dev=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.__mzWipDev===1}catch(e){dev=false}
+ window.MZ_WIP={
+  list:OPEN,
+  open:function(k){return !!(OPEN[k]===1||(dev&&Object.prototype.hasOwnProperty.call(OPEN,k)))},
+  tmpArt:function(k){return OPEN[k]!==1&&dev}   /* 測試時用暫代圖(玩家看不到) */
+ };
+})();

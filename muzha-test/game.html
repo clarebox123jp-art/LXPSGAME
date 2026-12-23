@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="courses.js?v=T1218dz"></script>
+<script src="mz_wip.js?v=T1223nh"></script><script src="courses.js?v=T1218dz"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -1817,7 +1817,9 @@ const forestSprite=/^m_rm_\w+_sp$|^m_(bamboo|bat|crab|fairy|goblin|hornet|mimic|
 const HI192=/^h_(alchboy|alchem|ama|aquar|archer|aries|aso|assn|astro|astron|athena|bajie|baleng|bard|beauty|biyung|blade|bluedragon|bomber|bullking|bunai|cancer|capri|catbunny|catchief|cg|chef|chiyou|cleo|cloud|clown|coder|crimson|cyborg|dancer|detainer|detect|dmage|dolphin|dragcall|drama|flamegirl|flute|fmage|gemini|ghostfox|guanyu|guard|gunner|hacker|hadesch|hellg|hexdoll|holynec|hotgirl|idol|image|inventor|itteach|jiang|kinder|lava|lavas|leo|libra|liubei|lmage|locklord|lubu|magician|manga|match|mayaw|mazu|mech|medhorse|mermaid|mgirl|miko|milin|mjj|mona|monk|mooncap|nail|necro|nerd|nezha|nico|odin|oniking|onmyo|paladin|pastry|pharaoh|phoenix|pisces|priest|protag|puppet|qiongqi|reaper|redp|robo2|sagit|samurai|scholar|sci|scorpio|sheriff|shroomgirl|shuten|simalao|slimeman|smith|solfall|steam|strat|striker|strong|tamamo|tangseng|taurus|tengu|thief|timemage|tmage|track|trex|tsuk|twin|ugod|vamp|viking|violin|virgo|voidgod|watan|wfox|windmage|wood|wspirit|wujing|wukong|xiaoli|xue|yangjian|youyou|zcg|zeus|zhangfei|zhaoyun|zhuge|zhuyue|zoo)_(walk|run|jump)(_left)?$/   /* ★ T1218at 老師「九位修好再一起換」：140 位 192 格高解析走跑跳(Codex 1219 C/D 批＋修正，Claude 驗收)；劍士維持 1219h 版 */
 for(const k of 'alchem|ama|aquar|archer|aries|assn|astro|athena|bajie|bard|bomber|bullking|bunai|cancer|capri|catbunny|catchief|cg|chef|chiyou|cleo|cloud|clown|coder|crimson|cyborg|dancer|detainer|detect|dmage|dolphin|dragcall|drama|flamegirl|flute|fmage|gemini|ghostfox|guanyu|guard|gunner|hacker|hadesch|hellg|hexdoll|holynec|hotgirl|idol|image|inventor|itteach|jiang|kinder|lava|lavas|leo|libra|liubei|lmage|locklord|lubu|magician|match|mayaw|mazu|mech|medhorse|mermaid|miko|milin|mjj|mona|monk|mooncap|nail|necro|nerd|nezha|nico|odin|oniking|onmyo|paladin|pharaoh|phoenix|pisces|priest|protag|puppet|qiongqi|reaper|redp|robo2|sagit|samurai|scholar|sci|scorpio|sheriff|shroomgirl|shuten|slimeman|smith|solfall|steam|strat|striker|strong|tamamo|tangseng|taurus|tengu|thief|timemage|tmage|track|trex|tsuk|twin|ugod|vamp|viking|violin|virgo|voidgod|windmage|wood|wspirit|wujing|wukong|xiaoli|xue|yangjian|youyou|zeus|zhangfei|zhaoyun|zhuge|zhuyue|zoo'.split('|'))for(const m of ['walk','run','jump'])for(const l of ['','_left'])IMVM['h_'+k+'_'+m+l]='1219i'
 const WIN_T=new Set(['h_hexdoll_win','h_locklord_win','h_mona_win','h_mooncap_win','h_solfall_win','h_striker_win','h_voidgod_win']);   /* ★ 12-19 試玩資料夾只有這幾張勝利圖，其他英雄的勝利圖借正式版 ../muzha/img(原本試玩版線上 404，小劇團員謝幕、偶像唱歌看不到勝利姿勢) */
-function imU(k){if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?'?v=1220s':'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
+/* ★ 12-23 新英雄蕾歐娜的圖：正式圖放 muzha-test/img/h_leona_*.webp；測試(未開放)時暫用主遊戲走路小人(玩家看不到，開關在 mz_wip.js) */
+function leoImU(k){const s=k.slice(8);if(window.MZ_WIP&&window.MZ_WIP.tmpArt('leona')){const m={walk:'w',run:'r',jump:'j',roll:'j',atk:'atk',chant:'chant',hit:'hit',win:'win',sit:'w'}[s];if(m)return '../walk/'+encodeURIComponent('大小姐·蕾歐娜_'+m)+'.webp'}return '../muzha-test/img/'+k+'.webp?v=1223nh'}
+function imU(k){if(k.slice(0,8)==='h_leona_')return leoImU(k);if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?'?v=1220s':'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
 const HLEFT=new Set(['angel','bball','catbunny','chiyou','dmage','hacker','itteach','kinder','lavas','match','mazu','miko','mortal','necro','odin','paladin','pastry','robo2','solfall','steam','strat','sword','tengu','timemage','vamp','violin','virgo','windmage','yangjian','zcg','zeus','zhaoyun','zhuge','zoo']);   /* ★ T1218al Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
 /* ★ T1218al Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
 for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1220a';   /* ★ T1218at Codex desert_v2 新底圖；12-20 老師「壓小再推送」：重新壓縮(約 630→220KB)，換 ?v= 清舊快取 */
@@ -3822,7 +3824,7 @@ function slashDraw(f,p){const R=46,w=(15*(1-p)+3),N=18,a0=f.a-1.1,sp=2.2;ctx.sav
  ctx.restore();if(f.el)elSlashTrail(f,p)}
 /* ★ 12-08 中遠程飛行物：每位英雄一種圖(火球、籃球、音符…)，朝飛的方向轉 */
 const HPJ={fmage:'fire',bball:'ball',flute:'note',cg:'paint',violin:'vnote',coder:'code',twin:'star',nerd:'plane',zoo:'leaf',miko:'ofuda',tengu:'wind',priest:'holy',ugod:'plasma',odin:'bolt',mazu:'water',zcg:'cannon',ama:'sun',tsuk:'moon'};
-const PJI={};function pjImg(n){let im=PJI[n];if(!im){im=PJI[n]=new Image();im.src='img/pj_'+n+'.webp'}return im.complete&&im.naturalWidth?im:null}
+const PJI={};function pjImg(n){let im=PJI[n];if(!im){im=PJI[n]=new Image();im.src=(n==='coin'?'../muzha-test/img/pj_coin.webp?v=1223nh':'img/pj_'+n+'.webp')}return im.complete&&im.naturalWidth?im:null}
 /* ★ 12-08 老師：戰鬥中的子彈特效縮小 50%，蓄力重擊的子彈才是原本大小；中程蓄力範圍、遠程蓄力貫穿、近戰蓄力擊退 */
 // 以臉寬作為圖像長邊，蓄力等比放大；傷害、碰撞與技能彈不跟著縮放。
 function pjFace(p){return p.own==='p'&&(p.charged||p.o?.heavy?32:p.basicShot||p.o?.normal?16:0)||0}
@@ -6099,8 +6101,84 @@ function forestRead(t,a){
   if(Math.abs(skLeft(t,n)-delta)>.95)t.skT[n]=time+delta
  }
 }
+/* ===== ★ 12-23 新英雄：大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)迷宮版 =====
+   老師鐵則「新增角色都要放入迷宮中，生成迷宮版調整技能和特色玩法」＋「圖到齊才開放」：開關在 muzha-test/mz_wip.js(leona:0＝未開放)。
+   未開放時這一段完全不登記英雄(HD／SK／名單都沒有她)，編組、圖鑑、招募券、訓練、連線、舊存檔都選不到；測試只在 127.0.0.1 用 window.__mzWipDev=1 打開(用暫代圖)。
+   特色「花知識幣換效果」照主遊戲文本改成即時版；所有數字集中在 LEO(方便老師調)：
+   ・錢從哪裡扣(保守)：先扣「這趟探險賺到、還沒帶回茶館的知識幣」(S0.F.kc)；不夠時，公開試玩版再扣茶館錢包(只存在這台裝置，每趟最多 WALLET_CAP)；
+     主遊戲登入版的茶館錢包＝主遊戲真正的知識幣 ⇒ 一律不動(等老師裁定)；每趟探險合計最多花 RUN_CAP；不會扣成負數。
+   ・錢不夠／超過上限 ⇒ 改放不花錢的「零錢版」(效果約三分之一、不能救人、沒有無敵)並跳字提示。
+   ・連線局：別人放的招在隊長那台重播，沒辦法只扣施放者自己的錢 ⇒ 連線一律不扣任何人的錢，效果固定為付費版的 MPK(六成)。
+   ・電腦隊友操作的大小姐：只花這趟探險賺到的，不會自己動茶館錢包。
+   ・訓練場／新手教學：不花錢、直接用付費版效果。
+   ・對 BOSS：千金一擲用「原本 3 能量技能」的上限(最大血量 4.5%)；零錢版照 1 能量(1.5%)；爆發照爆發上限(15%)；天賦追加傷害照普攻上限(每下 0.5%)。 */
+const LEO_ON=!!(window.MZ_WIP&&window.MZ_WIP.open('leona')),LEO_TMP=!!(window.MZ_WIP&&window.MZ_WIP.tmpArt('leona'));
+const LEO={N:'大小姐·蕾歐娜',
+ C1:30,C2:50,CB:150,CG:40,          /* 花費：千金一擲／大小姐的施捨／全部買下來！／天賦擋傷害 */
+ RUN_CAP:1500,WALLET_CAP:600,       /* 每趟探險最多花多少；其中茶館錢包(公開試玩版)最多多少 */
+ D1:3,D1W:1,CAP1:.045,              /* 千金一擲：付費 特技×3／零錢 特技×1；對 BOSS 上限(最大血量比例) */
+ H2:4.8,H2W:1.6,REV:.2,             /* 大小姐的施捨：治療池(特技倍數，平分全隊；治療照迷宮慣例再乘 HEALM)；救起倒下隊友時先給 20% 血 */
+ DB:6,HB:4,WB:1/3,BR:360,INV:INV_R, /* 爆發：傷害池／治療池(特技倍數，平分；合計 1000%)、零錢版比例、範圍、全隊無敵秒數(迷宮慣例：無敵 1 回合＝3 秒) */
+ BU_BACK:5,MPK:.6,                  /* 爆發放完返還的爆發能量；連線局效果比例 */
+ KC_RATE:.001,KC_LV:50,             /* 天賦追加傷害＝持有知識幣×0.1%；每回合(10 秒)合計上限＝英雄等級×50(99 級≈主遊戲的 5,000) */
+ GUARD_P:.5,BONUS:.05,              /* 天賦：擋傷害機率；探險中拿到的知識幣加成 */
+ COIN_CD:10,COIN_N:5,COIN_T:8,COIN_B:.6,PICK:10,PICK_CAP:600,   /* 專屬玩法「撒幣」：冷卻、幾枚、留幾秒、砸 BOSS 特技倍數、撿一枚幾幣、每趟最多撿多少幣 */
+ cst:null};
+let leoWDirty=0,leoCoinI=null;
+function leoCoinImg(){if(!leoCoinI){leoCoinI=new Image();leoCoinI.src=LEO_TMP?'../muzha-test/img/tea_ui_kc.webp':'../muzha-test/img/fx_leona_coin.webp?v=1223nh'}return leoCoinI.complete&&leoCoinI.naturalWidth?leoCoinI:null}
+function leoSnd(k,v){try{fileSfx('../sfx2/leona_'+k+'.mp3',v||.8)}catch(e){}}
+/* 持有的知識幣(只讀)：茶館錢包(主遊戲登入版＝主遊戲真正的知識幣，只看不動)＋這趟探險賺到的 */
+function leoBal(){let w=0;try{w=MZF_ON?((window.__mzKc&&window.__mzKc.ready())?window.__mzKc.get():0):(WH_ON?whLoad().kc:0)}catch(e){}return Math.max(0,Math.floor(+w||0))+Math.max(0,Math.floor((S0&&S0.F&&+S0.F.kc)||0))}
+function leoFree(){return !!(drillKey||(S0&&S0.tut))}
+/* 付錢：回傳 1＝付了(或訓練場免費)、0＝沒付(改放零錢版)。絕不扣成負數；連線局不扣。 */
+function leoPay(want,quiet){
+ if(!S0||S0.mp)return 0;if(leoFree())return 1;
+ const F=S0.F;if(!F)return 0;const sp=F.leoSp|0;
+ if(sp+want>LEO.RUN_CAP){if(!quiet&&!(F.leoCapT>time)){F.leoCapT=time+30;toast('👛 大小姐這趟探險的零用錢花完了（每趟最多 '+LEO.RUN_CAP+' 知識幣），接下來只能用不花錢的零錢版',3600)}return 0}
+ const run=Math.min(want,Math.max(0,Math.floor(+F.kc||0))),rest=want-run;
+ if(rest>0){if(MZF_ON||!WH_ON||(ACT!==null&&ACT!==S0.ai))return 0;   /* 主遊戲登入版：茶館錢包＝真正的知識幣，不動；電腦隊友操作的大小姐也不動茶館錢包(只花這趟賺到的) */
+  const W=whLoad();if((F.leoW|0)+rest>LEO.WALLET_CAP||!(W.kc>=rest))return 0;W.kc-=rest;F.leoW=(F.leoW|0)+rest;leoWDirty=1}
+ F.kc=Math.max(0,(+F.kc||0)-run);if(S0.leoKcB!=null)S0.leoKcB-=run;F.leoSp=sp+want;return 1}
+function leoNote(paid,cost){try{if(S0.mp)return;if(leoFree())addTxt(S0.x,S0.y-132,'💰 訓練場不花錢','#ffd36a',1);else if(paid)addTxt(S0.x,S0.y-132,'💰 -'+cost+' 知識幣','#ffd36a',1);else addTxt(S0.x,S0.y-132,'💸 錢不夠：零錢版','#d0d0d0',1)}catch(e){}}
+function leoSpark(x,y,big){try{if(window._mzFxOff||!window.FXE||!FXE.hit('light',x,y,{big:!!big,dir:1,foot:20}))fx({k:'spark',x,y,c:'#ffd36a',life:.28})}catch(e){}}
+/* 治療池平分全隊；rev＝可以救起倒下的隊友(先給 REV 血再照分到的量補) */
+function leoHealAll(h,pool,rev){
+ const al=forestAllies(),dead=rev?S0.team.filter(t=>!t.alive&&!t.inTea&&!t.port):[],T=al.concat(dead);if(!T.length)return 0;
+ if(S0.mp===2)return T.length;const each=pool/T.length,back=[];
+ for(const t of T){if(!t.alive){reviveHero(t);t._down=0;t.hp=Math.max(1,Math.round(t.mh*LEO.REV));back.push(t.d.n)}healE(t,each,1,h)}
+ if(back.length)toast('💝 大小姐撒錢救回 '+back.join('、')+'！',2600);return T.length}
+function leoCast(n,h){
+ const sp=h.d.sp,act=S0.ai,cs=s=>!!(LEO.cst&&LEO.cst(h,s)),mp=!!S0.mp;
+ if(n==='s1'){const t=needT(460);if(!t)return false;
+  const paid=leoPay(LEO.C1),m=(paid?LEO.D1:mp?LEO.D1*LEO.MPK:LEO.D1W)*(cs('s1')?1.1:1);leoNote(paid,LEO.C1);leoSnd('s1');
+  const o={fixed:1,skill:1,el:'light',leoSk:1};if(paid||mp)o.forestCap={t:time+SK_CAP_T,m:new Map(),f:LEO.CAP1,sk:1,p:null};
+  bolt(t,sp*m,o,'#ffd36a',e=>leoSpark(e.x,e.y-((e.d&&e.d.h)||50)*.5,paid),1);return}
+ if(n==='s2'){const paid=leoPay(LEO.C2),k=(paid?LEO.H2:mp?LEO.H2*LEO.MPK:LEO.H2W)*(cs('s2')?1.1:1);
+  if(!leoHealAll(h,sp*k*HEALM,!!(paid||mp)))return false;leoNote(paid,LEO.C2);leoSnd('s2');return}
+ /* 爆發：全部買下來！ */
+ const es=enemiesNear(S0.x,S0.y,LEO.BR),paid=leoPay(LEO.CB),k=paid?1:mp?LEO.MPK:LEO.WB,full=!!(paid||mp);
+ leoNote(paid,LEO.CB);leoSnd('burst');areaFx(S0.x,S0.y,LEO.BR,'#ffd36a','leona.bu');
+ if(es.length){const each=sp*LEO.DB*k*(cs('b1')?1.15:1)/es.length;es.forEach((e,i)=>S0.sched.push({act,t:.25+Math.min(i,8)*.05,f:()=>{if(e.hp>0){dmgEnemy(e,each,{fixed:1,skill:1,el:'light',leoSk:1});leoSpark(e.x,e.y-((e.d&&e.d.h)||50)*.5,1)}}}))}
+ leoHealAll(h,sp*LEO.HB*HEALM*k*(cs('b2')?1.15:1),full);
+ if(full&&S0.mp!==2){const sec=LEO.INV*(paid?1:LEO.MPK);S0.sgInv=Math.max(S0.sgInv||0,time+sec);S0.leoInv=time+sec;addTxt(S0.x,S0.y-150,'✨ 全隊無敵 '+(Math.round(sec*10)/10)+' 秒','#ffe9a8',1);
+  S0.sched.push({act,t:.12,f:()=>{if(h.alive&&(h.en||0)<LEO.BU_BACK){h.en=LEO.BU_BACK;addTxt(S0.x,S0.y-170,'🔋 大小姐的優惠：返還 '+LEO.BU_BACK+' 點爆發能量','#ffd36a',1)}}})}
+ if(LEO_TMP){const c=currentCastFx;if(c){try{castPart(c,'tpl/T16',1350,'e',240)}catch(e){}S0.sched.push({act,t:.5,f:()=>{try{castPart(c,'tpl/T27',1300,'all',200)}catch(e){}}})}}   /* 測試暫代：主遊戲同一組三段模板(T16 金光→T25 治療→T27 護盾)；正式圖到了走 FXT.D.BN 的專屬三段 */
+}
+if(LEO_ON){
+ HD.leona={n:LEO.N,el:'light',cls:'r',hp:Math.round(58*1.3),atk:9,sp:18,spd:15,melee:0,motion:'走路',
+  tal:'大小姐的錢包：探險中拿到的知識幣 +5%。被打時 50% 機率花 '+LEO.CG+' 知識幣讓這一次傷害無效（每回合最多一次，錢不夠不會發動）。每次攻擊追加「持有知識幣 × 0.1%」的固定傷害（每 1,000 幣 +1 點；每回合合計最多 等級 × '+LEO.KC_LV+' 點）。',
+  s1:{n:'千金一擲',c:1,d:'花 '+LEO.C1+' 知識幣丟出一把金幣：特技 300% 固定傷害 1 名敵人（必中、無視屬性和防禦）。錢不夠時只丟零錢：特技 100%。'},
+  s2:{n:'大小姐的施捨',c:2,d:'花 '+LEO.C2+' 知識幣撒錢補血：特技 480% 的治療量平分給全隊，倒下的隊友也會被救回來。錢不夠時只有特技 160%，而且救不了倒下的隊友。'},
+  bu:{n:'全部買下來！',d:'花 '+LEO.CB+' 知識幣的金幣大噴泉：特技 600% 固定傷害平分給範圍內全部敵人，特技 400% 治療平分給全隊（倒下的也救回來），全隊無敵 1 回合；放完返還 '+LEO.BU_BACK+' 點爆發能量。錢不夠時傷害和治療只剩三分之一，不能救人也沒有無敵。'}};
+ SK.leona={s1:h=>leoCast('s1',h),s2:h=>leoCast('s2',h),bu:h=>leoCast('bu',h)};
+ for(const set of [HATK,HCHANT,HHIT])set.add('leona');if(!LEO_TMP){HROLL.add('leona');HLEFT.add('leona')}
+ HROLE.leona=['heal','sup'];CHANT_EL.leona='light';HPJ.leona=LEO_TMP?'holy':'coin';areaCodes.leona='e460 f m360';
+ if(window.MZT_RAR)window.MZT_RAR[LEO.N]='SSR';
+ if(window.__mzLabPics)window.__mzLabPics[LEO.N]=LEO.N+'.webp';
+}
 const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST_LIST:null)
 for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
+if(LEO_ON)MZ_READY[LEO.N]='leona'
    /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
 const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 /* ★ T1218o 存檔隊伍在英雄資料全部載入後才檢查;舊預設(劍士/籃球/直笛/田徑、劍士當隊長)一次性改成新預設,自己換過的隊伍不動 */
@@ -6115,6 +6193,7 @@ const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 const MZ_NAME={};for(const n in MZ_READY)MZ_NAME[MZ_READY[n]]=n;
 const ALLH=["喚龍使‧蜜鶴林", "熔岩巨人", "炎火超少女", "幽魂暗狐", "麻吉喵‧Nico", "貓人族長", "拘留者", "御雲使‧沐雲雪", "科學發明家", "電腦老師", "鐵匠", "偵探", "煉丹小藥童", "魔術師", "聖冥法師", "大刀勇士", "劍士", "祭司", "聖騎士", "火法師", "冰法師", "雷法師", "光法師", "暗法師", "神射手", "神偷", "刺客", "守衛", "吟遊詩人", "舞者", "警長", "煉金術師", "武鬥家", "軍師", "占星師", "大力士", "凡人", "木靈使", "機械師", "動物學家", "武士", "陰陽師", "吸血鬼", "學者", "時空法師", "小力", "籃球隊員", "直笛團員", "田徑隊員", "幼兒園小孩", "電腦繪圖師", "程式設計師", "弦樂團員", "小劇團員", "巫女", "窮奇", "科技生化人", "鋁合金暴龍", "超鬼神王", "雙星姊妹", "暗魔將·血", "死靈法師", "布奶鳥獸", "炸彈客", "紅色玩家", "地府酋長", "救醫馬", "水狐", "米鈴", "學霸(轉學生)", "維京海盜船長", "天神宙斯", "武器精靈", "神槍手", "火柴人", "青炎龍王", "鳳凰", "操偶師", "菇女", "小丑", "美人魚‧角角", "火爆女", "幽幽", "網路駭客", "風術士", "我的豚豚", "機關王雙人組", "雅典娜", "阿蘇火山龍王", "藝天使．克雷爾", "死神", "魔劍姬‧伊莉雅", "主神奧汀", "究極神兵", "天照大神", "月讀大神", "地獄將軍", "魔界花使‧朱玥", "小鬼貓與兔", "寶箱怪", "小惡魔", "行走的二宮尊德像", "座敷童子", "聖甲蟲", "貔貅", "哪吒", "孫悟空", "關羽", "姜子牙", "諸葛亮", "牡羊星神", "金牛星神", "雙子星神", "巨蟹星神", "獅子星神", "處女星神", "天秤星神", "天蠍星神", "射手星神", "摩羯星神", "水瓶星神", "雙魚星神", "楊戩", "劉備", "張飛", "趙雲", "唐三藏", "豬八戒", "沙悟淨", "射日勇士・瓦旦", "玉山取火獵人・比勇", "海岸守護勇士・馬耀", "五年祭刺球手・拉瓦斯", "鬼湖百合公主・巴冷", "拼板舟飛魚勇士・希瑪拉歐", "魔法少女", "偶像歌手", "點心師傅", "漫畫家", "美容師", "主廚", "太空人", "媽祖", "鄭成功"];
 for(const [name] of Object.values(forestSSR))if(!ALLH.includes(name))ALLH.push(name)
+if(LEO_ON&&!ALLH.includes(LEO.N))ALLH.push(LEO.N)
 let OWN=null; /* 玩家擁有的英雄（主遊戲名）；null＝試玩模式，全部當作擁有 */
 function loadOwn(){if(!loadOwn._f){loadOwn._f=1;try{tcfgFetch()}catch(e){}}OWN=BR?[]:null;try{if(BR&&BR.heroes){const a=BR.heroes();if(Array.isArray(a))OWN=a.slice()}}catch(e){}if(Array.isArray(window.__mzOwnTest))OWN=window.__mzOwnTest.slice();if(mzRL()){OWN=mztOwn();if(!loadOwn._g){loadOwn._g=1;try{mztUrGift()}catch(e){}}try{mztStrip()}catch(e){}}}   /* 舊資料銜接：以前就把 SSR 全解鎖、但還沒換過 UR 的人，進來時補送那 1 張 迷宮UR英雄招募卷(只送一次) */
 /* ===== ★ 12-13 老師(試玩版)英雄解鎖：一開始開放全部 R、SR(主角不開放)；每打贏一場 BOSS 送 4 張「迷宮SSR英雄招募卷」，自己挑 SSR 解鎖；全部 SSR 都解鎖後，自選卷才可以換 UR。
@@ -18719,6 +18798,68 @@ CSTH.nail={
  skill(t,n){if(n==='s1'&&cstHas(t,'s1'))S0.sched.push({t:.45,f:()=>{const ls=enemiesNear(S0.x,S0.y,420);if(!ls.length)return;const e=ls[Math.floor(Math.random()*ls.length)];bolt(e,t.d.atk*.7*SKM,{skill:1},'#d8d8e8',x=>{b5Nail(x,1);if(Math.random()<skP(.3))b5Bleed(x,2)})}})}};
 {const _n=b5Nail;b5Nail=function(e,n){const h=inTeam('nail');if(h&&cstHas(h,'t2')){if(!e||e.hp<=0)return;e.nails=Math.min(8,(e.nails||0)+n);return}return _n.apply(this,arguments)}}
 {const _g=b5Gauge;b5Gauge=function(h,v){const g0=(h&&h.steam)||0;const r=_g.apply(this,arguments);try{if(h&&h.k==='steam'&&g0+v>=100&&(h.steam||0)===0&&cstHas(h,'t2')){giveShield(h,h.mh*.15,true);say(S0.x,S0.y-150,'♨️ 排氣護甲','#ffb060')}}catch(_){}return r}}
+/* ===== ★ 12-23 大小姐·蕾歐娜：天賦「大小姐的錢包」＋專屬玩法「撒幣」＋命星(開關與數字在上面的 LEO／mz_wip.js) =====
+   天賦：①探險中拿到的知識幣 +5% ②被打時 50% 機率花錢讓這一次傷害無效(每回合 1 次) ③每次攻擊追加「持有知識幣×0.1%」固定傷害(每回合合計上限＝等級×50)。
+   專屬玩法「撒幣」：重擊時往最近的敵人腳邊撒 5 枚金幣(10 秒一次、不花錢、留 8 秒)——小怪和精英會忍不住停下來撿錢(暈 1.5 秒，一次撒幣每隻只中一次)；
+   BOSS 不撿錢，改成被金幣砸到(特技 60% 固定傷害)；操作中的英雄走過去可以撿起來：每枚 +10 知識幣(算進這趟探險的收入，每趟最多 600)＋全隊能量 +0.3。 */
+if(LEO_ON){
+ LEO.cst=(t,s)=>cstHas(t,s);
+ SKF.leona={s1:'d',s2:'h'};
+ Object.assign(SKIC,{'千金一擲':['💰','atk'],'大小姐的施捨':['💝','heal'],'全部買下來！':['👛','heal']});
+ try{if(FXT&&FXT.D){
+  if(LEO_TMP){FXT.D.SK[LEO.N+'|千金一擲']=['T15e1'];FXT.D.SK[LEO.N+'|大小姐的施捨']=['T25az'];if(!FXT.D.BN['全部買下來！'])FXT.D.BN['全部買下來！']=[]}   /* 測試暫代：主遊戲同一組現成模板 */
+  else{   /* 正式：Codex 專屬特效(muzha-test/img/fx_leona_*.webp，規格見請求單)；用 L 開頭的模板代號，不跟主遊戲 T 系列撞名 */
+   Object.assign(FXT.D.TPL,{L01:[1,1050],L02:[1,1400],L03:[1,1100]});   /* 都是「每個目標身上各播一次」的單體型(384×384) */
+   Object.assign(FXB_MZ,{'tpl/L01':'../muzha-test/img/fx_leona_s1.webp?v=1223nh','tpl/L02':'../muzha-test/img/fx_leona_s2.webp?v=1223nh','tpl/L03':'../muzha-test/img/fx_leona_guard.webp?v=1223nh',
+    'burst/leona_bu_rain':'../muzha-test/img/fx_leona_bu_rain.webp?v=1223nh','burst/leona_bu_heal':'../muzha-test/img/fx_leona_bu_heal.webp?v=1223nh','burst/leona_bu_guard':'../muzha-test/img/fx_leona_bu_guard.webp?v=1223nh'});
+   FXT.D.SK[LEO.N+'|千金一擲']=['L01e1'];FXT.D.SK[LEO.N+'|大小姐的施捨']=['L02az'];
+   FXT.D.BN['全部買下來！']=[['leona_bu_rain','ta',1350],['leona_bu_heal','aa',1400],['leona_bu_guard','aa',1300]]}}}catch(e){console.warn('[蕾歐娜特效表]',e)}
+ const leoGuardFx=t=>{t.leoGFx=time+.9;if(LEO_TMP)return;try{const p=pos(t);if(p)wfxAt('tpl/L03',p.x,p.y-30,150,1100,0)}catch(e){}};
+ SG.leona={
+  /* 天賦②：花錢擋下這一次傷害 */
+  dr(t,h,amt,o,src){if(t!==h||!(amt>0)||!o||o.dot||o.self||S0.mp||time<(t.leoGT||0))return 1;
+   if(Math.random()>=LEO.GUARD_P+(cstHas(t,'t2')?.1:0))return 1;if(!leoPay(LEO.CG,1))return 1;
+   t.leoGT=time+R;const p=pos(t)||S0;say(p.x,p.y-112,leoFree()?'👛 用錢擋下！':'👛 用錢擋下！-'+LEO.CG,'#ffd36a');leoGuardFx(t);leoSnd('guard');return 0},
+  /* 天賦③：每次攻擊追加固定傷害(同一招對同一隻只追加一次；持續傷害、寵物不算；連線局不追加) */
+  dmg(t,e,amt,o){if(H()!==t||!e||e.hp<=0||o.dot||o.pet||o.leoKc)return 1;
+   if(o.normal&&!o.chain&&time>=(t.leoAS||0)){t.leoAS=time+.4;leoSnd('attack',.55)}
+   if(S0.mp||time<(e.leoKcT||0))return 1;const v=Math.floor(leoBal()*LEO.KC_RATE);if(v<=0)return 1;
+   const w=(t.leoKW&&time<t.leoKW.e)?t.leoKW:(t.leoKW={e:time+R,s:0}),room=LEO.KC_LV*Math.max(1,t.d.lv|0)-w.s;if(room<=0)return 1;
+   const add=Math.min(v,room),act=S0.ai;e.leoKcT=time+.5;w.s+=add;
+   S0.sched.push({act,t:.08,f:()=>{if(e.hp>0)dmgEnemy(e,add,{fixed:1,normal:1,chain:1,sgRaw:1,leoKc:1})}});return 1},
+  /* 天賦①：探險中拿到的知識幣 +5%(她在隊上而且沒倒下；連線、教學不算)；順便把茶館錢包的變動存檔(最多 5 秒一次) */
+  tick(t,dt,act){const F=S0.F;if(!F)return;const kc=+F.kc||0;
+   if(S0.leoKcB==null||S0.leoKcB>kc)S0.leoKcB=kc;
+   if(kc>S0.leoKcB){if(t.alive&&!S0.mp&&!S0.tut&&!drillKey){const r=(S0.leoKcR||0)+(kc-S0.leoKcB)*(LEO.BONUS+(cstHas(t,'t1')?.05:0)),b=Math.floor(r);S0.leoKcR=r-b;if(b>0){F.kc=kc+b;F.leoB=(F.leoB|0)+b}}S0.leoKcB=+F.kc||0}
+   if(leoWDirty&&time>=(S0.leoWT||0)){S0.leoWT=time+5;leoWDirty=0;try{whStore()}catch(e){}}},
+  /* 專屬玩法：撒幣 */
+  heavy(h){if(S0.mp===2||!cdOk(h,'coin',LEO.COIN_CD))return;const p=pos(h)||S0,tg=foes(p.x,p.y,7*TL).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0];
+   const cx=tg?tg.x:p.x+(S0.face||1)*90,cy=tg?tg.y:p.y,coins=[];
+   for(let i=0;i<LEO.COIN_N;i++){const a=i/LEO.COIN_N*6.283+Math.random()*.6,r=28+Math.random()*30;coins.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*.7,ph:Math.random()*6,t0:time+i*.06})}
+   say(p.x,p.y-132,'💰 撒幣！','#ffd36a');leoSnd('s2',.5);
+   zone({k:'leocoin',end:time+LEO.COIN_T,coins,sp:h.d.sp,
+    tick(z){if(S0.mp===2)return;for(const c of z.coins){if(c.gone||time<c.t0+.35)continue;
+      for(const e of foes(c.x,c.y,40)){
+       if(e.boss){c.gone=1;dmgEnemy(e,z.sp*LEO.COIN_B,{fixed:1,normal:1,chain:1,sgRaw:1,leoKc:1});say(e.x,e.y-eH(e)-30,'💥 被金幣砸到！','#ffd36a')}
+       else if(!e.d.fix&&!(e.leoGrT>time)){c.gone=1;e.leoGrT=time+LEO.COIN_T;stun(e,1.5);say(e.x,e.y-eH(e)-30,'🤑 撿錢中…','#ffd36a')}
+       if(c.gone)break}
+      if(!c.gone&&dist(S0.x,S0.y,c.x,c.y)<32){c.gone=1;const F=S0.F;let got=0;
+       if(F&&!S0.mp&&!S0.tut&&!drillKey&&(F.leoPk|0)<LEO.PICK_CAP){got=LEO.PICK;F.leoPk=(F.leoPk|0)+got;F.kc=(+F.kc||0)+got}
+       S0.en=Math.min(10,S0.en+.3);sfx('coin');say(c.x,c.y-40,got?'撿到 +'+got+' 知識幣':'撿到金幣：能量 +0.3','#ffe27a')}}},
+    draw(z){const im=leoCoinImg(),c0=ctx;for(const c of z.coins){if(c.gone||time<c.t0)continue;const left=z.end-time,a=left<1?Math.max(0,left):1,dp=Math.max(0,1-(time-c.t0)/.35),y=c.y-8-Math.abs(Math.sin(time*3+c.ph))*5-dp*dp*70;
+      SGF.glow(c.x,c.y-2,16,'#ffd36a',.55*a);
+      if(im){const g=c0.globalAlpha,w=22*(.35+.65*Math.abs(Math.cos(time*4+c.ph)));c0.globalAlpha=g*a;c0.drawImage(im,c.x-w/2,y-11,w,22);c0.globalAlpha=g}else SGF.stamp('star',c.x,y,14,14,a)}}})},
+  draw(t){if(!SGF.ok())return;const p=pos(t);if(p&&t.leoGFx>time)SGF.bubble(p.x,p.y-30,30,40,'#ffd36a',.85*(t.leoGFx-time)/.9);
+   if(S0.leoInv>time)for(const a of alive()){const q=pos(a);if(q)SGF.bubble(q.x,q.y-30,28,38,'#ffe9a8',.4+.3*Math.min(1,S0.leoInv-time))}}};
+ INFO.leona={role:'輔助治療',feat:'撒幣：小怪會停下來撿錢',how:'重擊時往敵人腳邊撒 5 枚金幣(10 秒一次，不花知識幣)：小怪和精英會忍不住停下來撿錢 1.5 秒；BOSS 不撿錢，但會被金幣砸到受傷。自己走過去把金幣撿起來，每枚 +10 知識幣、全隊能量 +0.3。',ctl:'按重擊，再走過去撿'};
+ CSTT.leona={c:'金幣王冠座',l:'六枚金幣排成一頂小王冠，在夜空裡叮噹作響。',s:{
+  t1:{n:'招財進寶星',d:'「大小姐的錢包」探險中拿到的知識幣加成由 +5% 提高為 +10%。'},
+  t2:{n:'金庫守衛星',d:'「大小姐的錢包」花錢擋傷害的機率由 50% 提高為 60%（花費不變）。'},
+  s1:{n:'金幣暴雨星',d:'「千金一擲」的傷害提高 10%（花費不變）。'},
+  s2:{n:'慈善晚宴星',d:'「大小姐的施捨」的治療量提高 10%（花費不變）。'},
+  b1:{n:'黃金噴泉星',d:'「全部買下來！」的傷害提高 15%（花費不變）。'},
+  b2:{n:'皇家金庫星',d:'「全部買下來！」的治療量提高 15%（花費不變）。'}}};
+}
 function infoMerge(){try{for(const k in INFO){const o=SIG_INFO[k];if(!o)SIG_INFO[k]=INFO[k];else if(!o.sg2){o.sg2=1;o.how=(o.how?o.how+'　':'')+'★ '+INFO[k].feat+'：'+INFO[k].how}}}catch(e){}}
 window.MZ_SG_MERGE=infoMerge;infoMerge();
 }   /* ===== SG 結束 ===== */
