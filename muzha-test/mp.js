@@ -165,7 +165,7 @@ function firstHero(used){var own=G.owned();for(var i=0;i<own.length;i++)if(used.
 function cardOf(k){var c=G.card(k);return {realm:G.realmProgress(),k:c.k,lv:c.lv,xp:c.xp,hp:Math.round(c.hp),atk:Math.round(c.atk),sp:Math.round(c.sp),spd:Math.round(c.spd),p:c.p}}
 
 /* ★ 12-15 老師裁定：正式版連線和公開版分開房間。不改資料庫結構：正式模式的房號一律 9 開頭、公開版是 1～8 開頭；開房、輸入房號、找公開茶館都只認自己這一邊的房號。 */
-var MPF=!!(window.__mzMode&&window.__mzMode.MZF_ON);function codeMine(c){return (String(c||'').charAt(0)==='9')===MPF}
+var MPF=!!(window.__mzMode&&window.__mzMode.MZF_ON);var MPK=!!(window.__mzMode&&window.__mzMode.MPK_ON);   /* ★ T1218en 公開試玩版連線局也各自結算入庫：結算資料(rw)、出手次數照正式模式送 */function codeMine(c){return (String(c||'').charAt(0)==='9')===MPF}
 async function create(nick,unused,slots){
  if(cfg.pause||!cfg.maxRooms)throw fail('目前暫停開新房，請稍後再試')
  if(cfg.needLogin&&N.user().anon)throw fail('現在只開放登入的人開房')
@@ -475,7 +475,7 @@ function fixMyAi(r){var c=parse(r.card&&r.card[mySeat]);if(!c.k)return false;var
   if(ch){c.ai=ai;if(!Object.keys(ai).length)delete c.ai;writeMyCard(c)}return ch}
 var seatU={};   /* ★ 12-20 老師「東西歸誰」：開局後每個座位是誰(雲端身分)。同一個人斷線回來＝接回自己的東西；換成別人坐＝前一個人撿的裝備、口袋、沒選的祝福不給新來的人 */
 function seatWatch(r){if(!started||!isHost||!r||!r.seats)return;for(var z=1;z<=4;z++){var u=r.seats[z]||'';if(u&&seatU[z]&&u!==seatU[z]){try{G.eng.seatNew(z)}catch(e){}try{pockets[z]=[null,null,null]}catch(e){}owedR[z]='';owed[z]=0;try{G.toast('🔄 '+z+'P 換人了：前一位玩家的東西保留給他本人，新的人用不了',2600)}catch(e){}}if(u)seatU[z]=u}}
-function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started){try{if(r&&r.meta&&r.meta.st==='wait'&&!isHost&&!backDone&&G.S&&!G.S.mpOver){backDone=true;overKeep();G.eng.over(false,false)}}catch(e){}return}
+function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started){try{if(r&&r.meta&&r.meta.st==='wait'&&!isHost&&!backDone&&G.S&&!G.S.mpOver){backDone=true;overKeep();G.eng.over(false,false,null,1)}}catch(e){}return}
   if(!r||!r.meta||!r.seats||r.seats[mySeat]!==N.user().uid){return leaveLocal(r&&r.meta&&r.meta.st==='end'?'房間已經關閉':'你已經不在這間房了')}
   if(r.meta.st==='end')return leaveLocal('隊長關閉了房間');
   if(isAsk(r,mySeat)){var gp='mzRooms/'+slot+'/',gu={};gu[gp+'seats/'+mySeat]=null;gu[gp+'nick/'+mySeat]=null;gu[gp+'card/'+mySeat]=null;N.update(gu).catch(function(){});return leaveLocal('加入申請已經取消，請再申請一次')}
@@ -675,7 +675,7 @@ function startGame(r){if(!G.routes().trees.some(t=>t[0]===(parse(r.meta.cfg).rou
     offs.push(N.on('mzRooms/'+slot+'/w',onWorld,lsErr));
     offs.push(N.on('mzRooms/'+slot+'/ev',onEv,lsErr));
     offs.push(N.on('mzRooms/'+slot+'/bag',onBag,lsErr));G.code=code;
-    if(MPF){rwStr='';actN=0;try{if(resumed)actN=+sessionStorage.getItem('mp_acts')||0;else sessionStorage.removeItem('mp_acts')}catch(e){}offs.push(N.on('mzRooms/'+slot+'/rw',onRw,function(){}));G.rwPut=rwPut;G.acts=function(){return actN};G.hums=function(){return room?humans(room).join(''):''}}
+    if(MPK){rwStr='';actN=0;try{if(resumed)actN=+sessionStorage.getItem('mp_acts')||0;else sessionStorage.removeItem('mp_acts')}catch(e){}offs.push(N.on('mzRooms/'+slot+'/rw',onRw,function(){}));G.rwPut=rwPut;G.acts=function(){return actN};G.hums=function(){return room?humans(room).join(''):''}}
     offs.push(N.on('mzRooms/'+slot+'/seats',onSeats,lsErr));
     offs.push(N.on('mzRooms/'+slot+'/nick',function(nk){if(room)room.nick=nk||{}},function(){}));
     offs.push(N.on('mzRooms/'+slot+'/card',function(cd){if(room){room.card=cd||{};lateScan();for(let i=1;i<=4;i++){const c=seatCard(room,i);if(c?.k===team[i-1]&&!canOp(mySeat)(i))G.eng.applyPoints(c)}}},lsErr));
@@ -948,7 +948,7 @@ function shopTick(now){var r=shopReq;
     if(now-(shopTick.au||0)>5000){shopTick.au=now;try{if(G.eng.gearAudit())G.toast('⚠ 發現編號重複的裝備，先扣住標「待確認」，不能穿也不能帶走',4000)}catch(e){}}}}
 /* ★ 12-15 主遊戲正式版連線獎勵：隊長那台把全隊獎勵數量寫在房間的 rw 這一格(有變才寫、最快 4 秒一次；結束時一定寫到成功為止)，隊員照這份結算。公開試玩版不會用到 */
 var rwStr='',rwAt=0,rwPend=false,actN=0;
-function rwPut(s,force,n){if(!MPF||!isHost||!slot||s===rwStr)return;var now=performance.now();if(rwPend||(!force&&now-rwAt<4000)){if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},400);return}rwAt=now;rwPend=true;var up={};up['mzRooms/'+slot+'/rw']={d:s,t:N.ts()};
+function rwPut(s,force,n){if(!MPK||!isHost||!slot||s===rwStr)return;var now=performance.now();if(rwPend||(!force&&now-rwAt<4000)){if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},400);return}rwAt=now;rwPend=true;var up={};up['mzRooms/'+slot+'/rw']={d:s,t:N.ts()};
   /* ★ 12-20 防複製：結算那一筆跟「包包最後的內容」同一次寫上去，隊員分裝備時看到的一定是最後的包包 */
   if(force&&bagReady){try{var bs=teamBag();if(bs.length<=7900&&bs!==bagStr){up['mzRooms/'+slot+'/bag']={d:bs,t:N.ts()};bagStr=bs}}catch(e){}}
   N.update(up).then(function(){rwPend=false;rwStr=s},function(){rwPend=false;if(force&&(n|0)<20)setTimeout(function(){rwPut(s,true,(n|0)+1)},600)})}
@@ -1003,7 +1003,7 @@ function readReport(S,v){
  S.contrib={1:a[0],2:a[1],3:a[2],4:a[3]}
 }
 function pushAct(cs,k,dx,dy,packet){actQ.push((++actSeq)+':'+cs+':'+k+((dx||dy||packet)?':'+(dx||0)+':'+(dy||0):'')+(packet?':'+packet:''));if(actQ.length>4)actQ.shift()}
-function onLocalAct(k,ai,fol,dx,dy,packet){if(G.quizPaused())return false;if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy,packet);if(MPF){actN++;try{sessionStorage.setItem('mp_acts',String(actN))}catch(e){}}return true}
+function onLocalAct(k,ai,fol,dx,dy,packet){if(G.quizPaused())return false;if(!fol){if(downPos||ghost)return false;pushAct(myChar,k,dx,dy,packet);if(MPK){actN++;try{sessionStorage.setItem('mp_acts',String(actN))}catch(e){}}return true}
   if(isHost){var s=seatAt[ai];if(s&&ctl[s]===0)pushAct(s,k,dx,dy,packet)}return true}
 /* ===== 緊急救援(老師 12-13)：全部由隊長那台判定。隊友按救援→送「R座位」給隊長；隊長那台開始讀條(window.__mzRS.start)，
    再把「誰在救誰、讀了幾秒、誰還在虛弱」放進世界封包的 u 段，每台照著畫讀條和虛弱。 ===== */
@@ -1367,12 +1367,12 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(now-(sendWorld.gAt||0)>1000){sendWorld.gAt=now;var T=G.eng.tiles(),g=[];for(i=0;i<T.length;i++)if(T[i]!==tiles0[i])g.push(i+':'+T[i]);var ob=G.eng.objs(),og=[];for(i=0;i<objN0;i++)if(ob[i]&&ob[i].gone)og.push(i);sendWorld.g='g'+g.join(',')+'/'+og.join(',')
     var kd=(G.stash||[]).filter(function(e){return e.hp<=0||e._killed}).map(function(e){return e.oi});prog={killed:kd,key:S.key|0,bossDone:S.bossDone?1:0,m:mStr()}}
   if(sendWorld.g&&(sendWorld.g!=='g/'||secLast.g))sec('g',sendWorld.g,3000);
-  sec('m','m'+mStr(),2500);if(MPF)rwPut(G.eng.rwGet(),false);
+  sec('m','m'+mStr(),2500);if(MPK)rwPut(G.eng.rwGet(),false);
   if(S.dead||S.won||S.timeUp||now-(S.reportAt||0)>1000){S.reportAt=now;sec('J','J'+partyReport(S),4000)}
   /* ★ 12-20 老師「有的玩家連線時遊玩紀錄沒有被保存」：隊友的經驗原本夾在場地大包(F，切段、優先度低)裡，打完 BOSS 那一大筆常常還沒湊齊就結束了。
      改成獨立的小封包 L(四人經驗總數)，最優先、有變就送、1.5 秒補送；結束那一包一定附上最後的經驗 */
   {const lx='L'+JSON.stringify(G.eng.partyXp());if(S.dead||S.won||S.timeUp){if(out.every(function(z){return z.charAt(0)!=='L'}))out.push(lx);secLast.L=lx;secAt.L=now}else sec('L',lx,1500)}
-  if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));overKeep();if(!backDone)setTimeout(roomBack,1500)}
+  if(S.dead||S.won||S.timeUp){var xc=S.won&&!S.ended?'w':S.timeUp?'t':S.ended?'e':'d',xr='';if(MPK){try{if(!S.mpEnd)S.mpEnd=xc;if(!S.mpHs)S.mpHs=humans(room).join('')||String(mySeat);xr='|'+G.eng.rwGet()}catch(e){xr=''}}   /* ★ T1218en 結算資料夾在結束訊號裡送(不必另外開資料庫欄位) */out.push('x'+xc+xr);overKeep();if(!backDone)setTimeout(roomBack,1500)}
   if(!out.length)return;
   /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
      飛行道具(j)、掉落物(i)、地形(g)剛好排在後面，就被切掉了，而且還被記成「已經送過」，要等下一次變化或 3 秒後才補。
@@ -1433,7 +1433,7 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     else if(k==='j')v.split('\t').forEach(function(q){var o=parse(q);if(!o.i||projSeen[o.i])return;projSeen[o.i]=1;var age=Math.min(.6,((o.g|0)+120)/1000);delete o.i;delete o.g;G.eng.proj(o,age)})
     else if(k==='i'){G.eng.gi(v?v.split(';').map(function(q){var a=q.split(',');return {id:a[0],k:a[1],x:+a[2],y:+a[3]}}):[])}
     else if(k==='g'){var p=v.split('/'),T=G.eng.tiles(),ob=G.eng.objs(),cur={};if(p[0])p[0].split(',').forEach(function(q){var a=q.split(':');cur[a[0]]=1;T[+a[0]]=+a[1]});for(i in gApplied)if(!cur[i])T[+i]=tiles0[+i];gApplied=cur;if(p[1])p[1].split(',').forEach(function(q){if(ob[+q])ob[+q].gone=1})}
-    else if(k==='x'){if(restPoint)TEA.leave();viewShared(null);overKeep();G.eng.over(v==='w',v==='t')}
+    else if(k==='x'){if(restPoint)TEA.leave();viewShared(null);overKeep();var xc=String(v).charAt(0);if(String(v).length>2){try{G.eng.rwSet(String(v).slice(2))}catch(e){}}G.eng.over(xc==='w',xc==='t',null,xc==='e')}
     else if(k==='k'){S.tl=+v}});
   applyLabels()
   if(onWorld.bt&&!restPoint){if(S.bt&&!!S.bt.boss!==!!onWorld.boss)G.eng.btEnd();   /* 隊長那邊從一般戰鬥直接換成 BOSS 戰(或反過來)：這台的舊戰鬥先收掉，才會換成新的 */
