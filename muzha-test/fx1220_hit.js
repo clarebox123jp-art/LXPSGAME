@@ -56,16 +56,16 @@ function chip(c,el,s,rot,col,hot,shade,alpha,low){
 }
 
 function draw(c,f,opt={}){
- let {el,k}=f,u=f.t/f.life;if(!(f.life>0&&u>=0&&u<1)||!EL9.C[el])return false
+ let {el,k}=f,u=f.t/f.life;const PL=EL9.C[el]||f.pal;   /* ★ 12-23 無屬性也走同一套精緻畫法：f.pal={main,light,dark} */if(!(f.life>0&&u>=0&&u<1)||!PL)return false
  const off=opt.off||window.OP_FXOFF||window._mzFxOff,low=off||opt.low||window.mzLite,heavy=f.heavy||f.fin,slash=k==='slash',arc=k==='chargeArc',wave=k==='chargeWave',sweep=arc||wave||slash,shot=k==='shotImpact',v=1-u,e=1-v**3,b=heavy?1.34:1,
- col=EL9.C[el].main,hot=EL9.C[el].light,shade=EL9.C[el].dark,white='#fffefa',r=slash?46:sweep?f.r*(.34+.66*e):0,half=wave?PI:arc?1.35:1.1,center=0,wide=wave&&f.r>200
+ col=PL.main,hot=PL.light,shade=PL.dark,white='#fffefa',r=slash?46:sweep?f.r*(.34+.66*e):0,half=wave?PI:arc?1.35:1.1,center=0,wide=wave&&f.r>200
  c.save();c.globalCompositeOperation="source-over";c.translate(f.x,f.y-(f.lift||0));c.rotate(f.a||0);if(!sweep)c.translate(0,6);c.lineCap='round'
  function stroke(color,width,alpha){c.globalAlpha=sat(alpha);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
  function line(x,y,l,m){c.beginPath();c.moveTo(x,y);c.lineTo(l,m)}
  if(!sweep){c.save();c.translate(0,18);c.scale(1,.32);let w=(7+28*e)*b
  glow(c,0,0,w*1.4,w,shade,v*.67)
  if(!off){c.beginPath();c.arc(0,3,w,0,tau);stroke(shade,3*v,.41*v)}
- if(!off){for(let i=0;i<8;i++){let a=i*PI/4+.2;c.beginPath();c.arc(0,0,w,a,a+.53);stroke(col,2*v+.3,v*.65);if(heavy){line(cos(a)*9,sin(a)*9,cos(a)*w,sin(a)*w);stroke(shade,v*2,v)}}}
+ if(!off){for(let i=0;i<8;i++){let a=i*PI/4+.2;c.beginPath();c.arc(0,0,w,a,a+.53);stroke(col,2*v+.3,v*.65);if(heavy&&i%2){c.beginPath();c.arc(0,0,w*1.32,a+.1,a+.5);stroke(hot,1.4*v+.2,v*.5)}}}   /* ★ 12-23 重擊：拿掉像車輪的放射直線，改外圈短光弧 */
  c.restore()}
  c.globalCompositeOperation='lighter'
  if(sweep){if(!slash&&!off){c.save();c.globalCompositeOperation='source-over';c.beginPath();c.arc(sin(f.a||0)*(wide?8:3),cos(f.a||0)*(wide?8:3),r,-half,half);stroke(shade,(wide?11:5)*v,.46*v);c.restore()}
