@@ -8948,7 +8948,8 @@ function nextQ(){
  return drawMazeQuestion({},true)
 }
 /* ★ v5.665.0 正式版答題記進主遊戲答對率／不重複答對題數(2000 題 UR)；試玩體驗版不記 */
-function mzRec(q,ok){if(!PAY||!BR||!BR.qRecord||!q)return;try{BR.qRecord(q[0],q.history?'社會':curSub(),!!ok)}catch(e){}}
+/* ★ T1218ew 老師 12-24「2000/4000/6000 答題獎章也算進迷宮的題目」：試玩版(從主遊戲登入進來)原本沒有接主遊戲的答題紀錄(BR 是空的)，改成也經主遊戲橋接記錄；沒登入主遊戲的公開版不記 */
+function mzRec(q,ok){if(!q)return;try{let b=PAY&&BR&&BR.qRecord?BR:null;if(!b){const r=window.__mzTeaKc&&window.__mzTeaKc.bridge();if(r&&typeof r.qRecord==='function')b=r}if(b)b.qRecord(q[0],q.history?'社會':curSub(),!!ok)}catch(e){}}
 let modalCanClose=false;
 /* 答對：答對音效＋能量獎勵音效(有回血祝福再加治療音效) */
 /* 共用回饋：qMark 選項打勾/打叉、qStamp 中央大章、qAns 正確答案框、qLock「知道了」先鎖 2 秒(讓學生看清楚正確答案；視窗開著時遊戲本來就暫停，不會被怪打) */

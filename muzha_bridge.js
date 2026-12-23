@@ -463,7 +463,9 @@
     },
     // ★ v5.665.0 記錄迷宮作答(試玩體驗版不記;答錯也記答對率,答對才算不重複答對題數)
     qRecord: function(text, subj, ok){
-      if(W._mzTrialOnly()) return false;
+      // ★ v5.876.0 老師 12-24「2000/4000/6000 答題獎章也算進迷宮的題目」：幻境迷宮已開放入帳(kcGiveOpen)就照記，不再因為是試玩階段而不記
+      if(W._mzTrialOnly() && W._mzBridge.kcGiveOpen !== true) return false;
+      if(!W._gUserId) return false;
       try{ var q = _mzQFind(text, subj); if(!q || !W._quizAcc || typeof W._quizAcc.record !== 'function') return false; W._quizAcc.record(q, !!ok, 'muzha'); return true; }catch(_){ return false; }
     },
     info: function(){
