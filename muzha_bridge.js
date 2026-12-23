@@ -411,17 +411,21 @@
   //   ・一天一次也是雲端登記(_fbClaimEvent('mzFgDay')，跟著帳號)：換平板、兩台同時按都只有一次成功。
   //   ・累計總數記在獎章統計 _medalStats.mzFgG／mzFgR(只增不減，各存檔槽合併取最大)：迷宮那邊拿它對帳，舊的迷宮存檔(別台平板)會被扣回已經換走的數量。
   //   背包滿了放不下的不算換成功(回傳實際加了幾個，迷宮只扣這麼多)。
-  var FG_IDS = { g:'gear_grind_agent', r:'gear_reroll_agent' };
+  // ★ v5.875.0 老師 12-24「工作台的轉換新增【幻境】豪華經驗書轉換成主遊戲用的豪華經驗書，跟研磨、洗鍊劑一樣可以一起轉，也受限於每日 1 次」：
+  //   第三種 x＝豪華典藏版經驗之書(hero_exp_book_premium)，累計數記在 _medalStats.mzFgX；和研磨劑、洗鍊劑共用同一個每日一次與同一個操作編號。
+  var FG_IDS = { g:'gear_grind_agent', r:'gear_reroll_agent', x:'hero_exp_book_premium' };
   function _fgInfo(){
     if(!_kcOk() || typeof backpackGet !== 'function' || typeof _medalStats === 'undefined' || !_medalStats) return null;
     var mx = function(id){ try{ return Math.max(0, Math.floor(Number(W._bpMaxFor(id)) || 999)); }catch(_){ return 999; } };
     return { g: Math.max(0, Math.floor(Number(backpackGet(FG_IDS.g)) || 0)), r: Math.max(0, Math.floor(Number(backpackGet(FG_IDS.r)) || 0)), gMax: mx(FG_IDS.g), rMax: mx(FG_IDS.r),
+             x: Math.max(0, Math.floor(Number(backpackGet(FG_IDS.x)) || 0)), xMax: mx(FG_IDS.x), tx: Math.floor(Number(_medalStats.mzFgX) || 0),
              done: Math.floor(Number(_medalStats.mzFgDay) || 0) >= _kcToday(), tg: Math.floor(Number(_medalStats.mzFgG) || 0), tr: Math.floor(Number(_medalStats.mzFgR) || 0) };
   }
-  async function _fgGive(id, g, r){
+  async function _fgGive(id, g, r, x){
     try{
       var okN = function(n){ return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 999; };
-      if(!okN(g) || !okN(r) || g + r < 1) return { ok:false, reason:'amount' };
+      if(x === undefined || x === null) x = 0;
+      if(!okN(g) || !okN(r) || !okN(x) || g + r + x < 1) return { ok:false, reason:'amount' };
       if(typeof id !== 'string' || !/^[A-Za-z0-9_]{8,40}$/.test(id)) return { ok:false, reason:'id' };
       if(!_kcOk() || typeof W._fbClaimEvent !== 'function' || typeof W._lxpsSaveNow !== 'function' || typeof backpackAdd !== 'function' || typeof _medalStats === 'undefined' || !_medalStats) return { ok:false, reason:'state' };
       if(_kcBusy) return { ok:false, reason:'busy' };
@@ -429,23 +433,25 @@
       try{
         var uid = W._gUserId, day = _kcToday();
         var c = await W._fbClaimEvent('mzFgConv', id, 14);
-        if(c && c.already) return { ok:true, dup:true, g:0, r:0, info:_fgInfo() };
+        if(c && c.already) return { ok:true, dup:true, g:0, r:0, x:0, info:_fgInfo() };
         if(!(c && c.ok)) return { ok:false, reason:'claim' };
-        if(W._gUserId !== uid || !_kcOk()) return { ok:true, g:0, r:0, reason:'switched', info:_fgInfo() };
-        if(Math.floor(Number(_medalStats.mzFgDay) || 0) >= day) return { ok:true, g:0, r:0, reason:'day', info:_fgInfo() };
+        if(W._gUserId !== uid || !_kcOk()) return { ok:true, g:0, r:0, x:0, reason:'switched', info:_fgInfo() };
+        if(Math.floor(Number(_medalStats.mzFgDay) || 0) >= day) return { ok:true, g:0, r:0, x:0, reason:'day', info:_fgInfo() };
         var d = await W._fbClaimEvent('mzFgDay', 'd' + day, 3);
-        if(d && d.already){ _medalStats.mzFgDay = day; return { ok:true, g:0, r:0, reason:'day', info:_fgInfo() }; }
-        if(!(d && d.ok)) return { ok:true, g:0, r:0, reason:'net', info:_fgInfo() };
-        if(W._gUserId !== uid || !_kcOk()) return { ok:true, g:0, r:0, reason:'switched', info:_fgInfo() };
+        if(d && d.already){ _medalStats.mzFgDay = day; return { ok:true, g:0, r:0, x:0, reason:'day', info:_fgInfo() }; }
+        if(!(d && d.ok)) return { ok:true, g:0, r:0, x:0, reason:'net', info:_fgInfo() };
+        if(W._gUserId !== uid || !_kcOk()) return { ok:true, g:0, r:0, x:0, reason:'switched', info:_fgInfo() };
         var pg = g > 0 ? Math.max(0, Math.floor(Number(backpackAdd(FG_IDS.g, g, '幻境迷宮轉換')) || 0)) : 0;
         var pr = r > 0 ? Math.max(0, Math.floor(Number(backpackAdd(FG_IDS.r, r, '幻境迷宮轉換')) || 0)) : 0;
+        var px = x > 0 ? Math.max(0, Math.floor(Number(backpackAdd(FG_IDS.x, x, '幻境迷宮轉換')) || 0)) : 0;
+        _medalStats.mzFgX = Math.floor(Number(_medalStats.mzFgX) || 0) + px;
         _medalStats.mzFgG = Math.floor(Number(_medalStats.mzFgG) || 0) + pg;
         _medalStats.mzFgR = Math.floor(Number(_medalStats.mzFgR) || 0) + pr;
         _medalStats.mzFgDay = day;
         var saved = false;
         try{ saved = await W._lxpsSaveNow(12000); }catch(_s){ saved = false; }
-        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { fgConv: 1, grind: pg, reroll: pr, askG: g, askR: r, op: id }); }catch(_){}
-        return { ok:true, g:pg, r:pr, saved:!!saved, info:_fgInfo() };
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { fgConv: 1, grind: pg, reroll: pr, expBook: px, askG: g, askR: r, askX: x, op: id }); }catch(_){}
+        return { ok:true, g:pg, r:pr, x:px, saved:!!saved, info:_fgInfo() };
       }finally{ _kcBusy = false; }
     }catch(e){ console.warn('[幻境迷宮] 研磨劑/洗鍊劑轉換失敗', e); return { ok:false, reason:'error' }; }
   }
@@ -683,7 +689,7 @@
     // ★ v5.874.0 【幻境】研磨劑／洗鍊劑 轉成主遊戲用的(說明在上面 _fgGive)
     fgOpen: true,
     fgInfo: function(){ try{ return _fgInfo(); }catch(_){ return null; } },
-    fgGive: function(id, g, r){ return _fgGive(id, g, r); },
+    fgGive: function(id, g, r, x){ return _fgGive(id, g, r, x); },
     // ★ 12-09 老師：迷宮右上角「🐞 錯誤回報」→ 走主程式的錯誤回報(GM 後台錯誤回報區看得到)。回傳 Promise<bool>
     bugReport: function(text, ctx){
       if(typeof W._fbSubmitBugReport !== 'function') return Promise.resolve(false);

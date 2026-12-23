@@ -32257,7 +32257,7 @@ function _applySafeData(raw) {
                         // ★ v5.873.0 迷宮今天入帳多少知識幣(打包成一個只增不減的數字，見 muzha_bridge.js _kcDay)
                         'mzKcDay',
                         // ★ v5.874.0 幻境研磨劑/洗鍊劑轉換：累計換進主遊戲的數量、最後一次轉換是哪一天(都只增不減，見 muzha_bridge.js _fgGive)
-                        'mzFgG','mzFgR','mzFgDay'];
+                        'mzFgG','mzFgR','mzFgDay','mzFgX'];   /* ★ v5.875.0 mzFgX＝幻境豪華經驗書累計換進主遊戲的數量 */
       _numKeys.forEach(k => {
         const c = Number(_cloudStats[k] || 0);
         const l = Number(_medalStats[k] || 0);
