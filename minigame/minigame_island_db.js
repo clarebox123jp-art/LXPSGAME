@@ -6735,6 +6735,70 @@ window.ISL_DB = (function(){
           sk:{ n:'萬蝶迷陣', e:'🦋', cd:5, fx:{ all:1, confuseP:85, confuseDur:2, sleepP:30, sleepDur:1 }, d:'敵方全體各 85% 機率混亂 2 回合、30% 機率睡著' } } }
   };
   D.PET_EVO_PFX = { gull:'gu', bear:'be', deer:'de', owl:'ow', leopardcat:'lc', bluemagpie:'bm', eagle:'ea', pangolin:'pa', turtle:'tu', coconutcrab:'cc', treefrog:'tf', firefly:'ff', salmon:'sa', macaque:'mq', spoonbill:'sb', barbet:'bb', cloudleopard:'cl', bluering:'br', swallowtail:'sw' };
+  /* ══ ★ 毒蛇王(2026-12-24・老師「毒蛇王是荒島初始島的隱藏新SSR寵物,為他設計新任務。這隻定位是控制,有強力的中毒和麻痺技能效果,也有小蛇型態和成熟型態」)══
+     六年級同學原創設計的 🌈 傳說夥伴(第 4 位)。完全比照 v1.331.0 三位傳說夥伴＋v1.530.0 進化分支的做法:
+       ・D.PETS.snakeking(legend:true、hidden:true):定位控制;天賦「毒之身軀」;專屬指令「毒氣」。
+       ・D.LEGEND.snake:隱藏任務「蛇王的足跡」(不在 D.LEGEND_ORDER、不需要 15 位夥伴;沒撿到第一個線索前調查面板完全看不到)。
+       ・D.PET_EVO.snakeking:小蛇型態(幼年期)→ 成熟型態 A「劇毒蛇王」/ B「麻痺蛇王」,條件同其他夥伴(Lv40＋親密度 100%＋進化食物「月光蛇莓」)。
+       ・專屬天賦/技能池在 index 端 ISL_PX(前綴 vk)。
+     ★ 開關 D.SNAKE_ON:圖還沒到齊前是 false ⇒ 整隻不存在(不進名冊、圖鑑、任務、掉落),圖到齊把它改成 true 就開放。
+       要的圖列在 Codex 交接資料夾「分工/毒蛇王_荒島SSR寵物_美術請求_1224_給Codex.md」。
+     ⚠ 本區註解嚴禁出現「星號+斜線」字樣(v1.227.0 教訓)。 */
+  D.SNAKE_ON = false;
+  if(D.SNAKE_ON){ (function(){
+    var K = 'snakeking', st = ['idle','atk','hit','stun','down','skill'], j;
+    D.PET_CMDS.venomgas = { n:'毒氣', e:'☠', cd:4, fx:{ all:1, mul:0.4, poisonP:80, poisonDmgP:6, poisonDur:3 }, d:'噴出毒氣,敵方全體各受 40% 傷害,各有 80% 機率中毒 3 回合(每回合 −6% 最大體力;地圖頭目減半)' };
+    D.PETS[K] = { n:'毒蛇王', e:'🐍', type:'ctrl', sz:96, legend:true, hidden:true,
+                   b:{ hp:50, atk:8, def:3, spd:9 }, g:{ hp:5.0, atk:0.70, def:0.32, spd:0.36 },
+                   cmd:'venomgas', talent:'毒之身軀:普通攻擊時 50% 機率讓目標中毒 2 回合(每回合 −6% 最大體力;地圖頭目減半)', tal:{ poisonOnHitP:50, poisonOnHitDur:2, poisonOnHitDmgP:6 },
+                   get:{ how:'legend', quest:'snake' },
+                   sci:'毒蛇王是荒島傳說中的大蛇,由同學原創設計。真實世界裡,台灣常見的毒蛇有龜殼花、赤尾青竹絲、雨傘節、眼鏡蛇、百步蛇、鎖鏈蛇六種。蛇不會主動追人,在野外看到蛇:不要打、不要抓,保持距離慢慢後退就安全了。',
+                   food:'egg', quiz:[
+        { q:'在野外看到蛇,最安全的做法是?', o:['保持距離,慢慢後退','用手把牠抓起來','拿樹枝用力打牠','大叫著衝過去'], a:0, why:'蛇不會主動追人,只要保持距離、慢慢後退,牠就會自己離開。' },
+        { q:'蛇為什麼要蛻皮?', o:['身體長大了,舊皮太緊','因為牠覺得太熱了','為了把皮送給朋友','因為皮被雨淋濕了'], a:0, why:'蛇的皮不會跟著長大,所以身體長大時要把舊皮整件脫掉,換上新的。' },
+        { q:'蛇常常吐舌頭,是在做什麼?', o:['收集空氣中的氣味','向別的動物扮鬼臉','把身體的熱氣排掉','喝空氣裡的水氣'], a:0, why:'蛇用分岔的舌頭把氣味分子帶回嘴裡的「犁鼻器」,等於用舌頭聞味道。' },
+        { q:'蛇是哪一類動物?', o:['爬蟲類','兩生類','魚類','昆蟲'], a:0, why:'蛇身上有鱗片、用肺呼吸、大多在陸地生蛋,是爬蟲類。' },
+        { q:'蛇沒有腳,牠是怎麼前進的?', o:['用肚子的鱗片和肌肉推動','靠尾巴像螺旋槳一樣轉','吸一口氣讓身體飄起來','請別的動物背著牠走'], a:0, why:'蛇靠全身的肌肉收縮,加上腹部寬寬的鱗片抓住地面,就能向前滑行。' },
+        { q:'萬一被蛇咬到,應該怎麼做?', o:['保持冷靜,記住蛇的樣子,趕快就醫','用嘴巴把毒吸出來','用刀子把傷口割開','跑步回家睡一覺'], a:0, why:'被蛇咬不可以用嘴吸、也不要割傷口;記住蛇的顏色和花紋,盡快到醫院打血清。' },
+        { q:'蛇是「變溫動物」,這是什麼意思?', o:['體溫會跟著環境改變','身體永遠保持很燙','一年四季都在冬眠','身體會自己發光'], a:0, why:'蛇不能自己維持體溫,天氣冷就曬太陽取暖,太熱就躲到陰涼的地方。' },
+        { q:'蛇在大自然裡有什麼重要的功能?', o:['吃老鼠,控制老鼠的數量','幫忙把花粉傳到別朵花','把落葉變成肥料','幫小鳥孵蛋'], a:0, why:'很多蛇以老鼠為食,有蛇在,老鼠就不會多到把農作物吃光。' },
+        { q:'下面哪一種是台灣常見的毒蛇?', o:['雨傘節','綠蠵龜','莫氏樹蛙','石虎'], a:0, why:'雨傘節身上有一節黑、一節白的花紋,是台灣常見的六種毒蛇之一。' },
+        { q:'蛇怎麼吃東西?', o:['把獵物整隻吞下去','用牙齒慢慢嚼碎','只喝獵物的汁','用舌頭把食物捲碎'], a:0, why:'蛇的下顎可以張得非常開,把獵物整隻吞下去,再慢慢消化。' } ] };
+    if(D.PET_ORDER.indexOf(K) < 0) D.PET_ORDER.push(K);
+    for(j = 0; j < st.length; j++) D.IMG['bt_pet_' + K + '_' + st[j]] = 'island_bt_pet_' + K + '_' + st[j] + '.png';
+    D.IMG['bt_pet_' + K + '_walk'] = 'island_pet_' + K + '_walk.png'; D.IMG['bt_pet_' + K + '_sleep'] = 'island_pet_' + K + '_sleep.png';
+    D.CODEX.push({ id:K, cat:'animal', n:'毒蛇王', e:'🐍', img:'bt_pet_' + K + '_idle', where:'洞窟深處(隱藏傳說)', d:'荒島傳說中毒性最強的大蛇,由同學原創設計。牠教我們:看到蛇不打、不抓,保持距離慢慢後退。' });
+    if(D.PET_DIET) D.PET_DIET[K] = { d:'carn', f:'egg', real:'蛇會吃老鼠、青蛙和鳥蛋,而且是整隻吞下去' };
+    /* 隱藏任務「蛇王的足跡」:
+       ①森林採集/砍樹時,每天第一次有 firstP% 機率撿到「巨大的蛇蛻」(任務這時才出現在調查面板)
+       ②到草原、溪流、洞窟各找一個線索(每區每天第一次採集類活動有 clueP% 機率找到)
+       ③三個線索找齊後,進洞窟就會遇到小蛇(一天一次),要選對做法;選錯牠會躲起來,隔天再來
+       ④送牠愛吃的蛋 → 10 題答對 9 題(D.PET_RECRUIT_LEGEND)→ 以「小蛇型態」加入
+       進度存 ISL.legend.snake(雲端存檔)。 */
+    D.LEGEND.snake = { pet:K, hidden:true, n:'蛇王的足跡', e:'🐍', firstZone:'forest', firstP:25, clueP:40, meetZone:'cave',
+      clues:[ { z:'grass', n:'被壓平的草痕', e:'🌾', t:'草叢裡有一條彎彎曲曲、被壓平的痕跡,像是有什麼沒有腳的動物剛剛滑過去。', sci:'蛇沒有腳,靠腹部的鱗片和肌肉向前滑行,所以會在草地或沙地留下彎彎的痕跡。' },
+              { z:'river', n:'石頭上的鱗片', e:'💠', t:'溪邊溫暖的大石頭上,黏著幾片亮亮的鱗片。牠剛剛在這裡曬過太陽。', sci:'蛇是變溫動物,體溫跟著環境變,早上常常趴在石頭上曬太陽取暖。' },
+              { z:'cave', n:'空空的蛋殼', e:'🥚', t:'洞窟的角落有幾個軟軟的、已經破掉的蛋殼。有小蛇從這裡孵出來了!', sci:'大部分的蛇是卵生,蛇蛋的殼軟軟的像皮革,小蛇用嘴上的「卵齒」把殼劃破鑽出來。' } ],
+      first:{ n:'巨大的蛇蛻', e:'🐍', t:'樹根旁掛著一件半透明、比你的手臂還長的皮——是蛇蛻下來的皮!這麼大的蛇,島上的人都叫牠「毒蛇王」。', sci:'蛇的皮不會跟著長大,身體長大時要把舊皮整件脫掉,這叫「蛻皮」。' },
+      d:'森林裡撿到的蛇蛻,是傳說中「毒蛇王」留下的。到草原、溪流、洞窟各找一個線索,三個都找到之後,到洞窟深處找牠。遇到時要選對做法!',
+      sci:'在野外看到蛇:不要打、不要抓,保持距離慢慢後退。蛇不會主動追人。',
+      choices:[ { k:'grab',  t:'✋ 伸手把牠抓起來', ok:false, r:'小蛇嚇得抬起頭「嘶——」了一聲,鑽進石縫不見了。幸好沒被咬到!在野外看到蛇,絕對不可以用手抓。今天牠不會再出來了。' },
+                { k:'stick', t:'🪵 拿樹枝把牠趕走', ok:false, r:'小蛇被嚇到,一下子就鑽進石縫裡。蛇被打、被戳的時候才會咬人——看到蛇不要打牠。今天牠不會再出來了。' },
+                { k:'back',  t:'🚶 保持距離,慢慢後退再觀察', ok:true, r:'你退後幾步蹲下來,安安靜靜地看。小蛇吐了吐舌頭聞一聞,發現你沒有惡意,慢慢爬了出來。' } ] };
+    D.PET_EVO[K] = { food:'evo_snakeking', fn:'月光蛇莓', fe:'🍓', zone:'cave', boss:1, cubN:'小蛇',
+      cub:{ d:'carn', f:'egg', real:'小蛇一孵出來就要自己找小昆蟲和小青蛙吃' }, cubSci:'小蛇從蛋裡鑽出來就會自己生活,蛇媽媽不會照顧牠。小蛇長得很快,第一年就要蛻好幾次皮。',
+      A:{ n:'劇毒蛇王', main:['atk','spd'], tn:'腐蝕劇毒', td:'普通攻擊讓目標中毒時,每回合再多扣 4% 最大體力', tal:{ poisonOnHitDmgP:4 },
+          sk:{ n:'死亡凝視', e:'👁', cd:5, fx:{ hits:2, randHits:1, mul:1.0, sure:1, poisonP:100, poisonEach:1, poisonDmgP:12, poisonDur:3 }, d:'盯住 2 個敵人(隨機),必中,各受 100% 傷害並中劇毒 3 回合(每回合 −12% 最大體力;地圖頭目減半)' } },
+      B:{ n:'麻痺蛇王', main:['hp','def'], tn:'威嚇之眼', td:'自己技能的麻痺機率 +15%', tal:{ stunAddP:15 },
+          sk:{ n:'蛇王纏殺', e:'🌀', cd:5, fx:{ mul:1.4, stunP:70, stun:2, stunN:'麻痺' }, d:'纏住 1 個敵人造成 140% 傷害,70% 機率讓牠麻痺 2 回合(不能行動)' } } };
+    D.PET_EVO_PFX[K] = 'vk';
+    if(D.BT_FX){
+      D.BT_FX.petCmd = D.BT_FX.petCmd || {}; D.BT_FX.petAtk = D.BT_FX.petAtk || {};
+      D.BT_FX.petCmd.venomgas = { t:'紫光籠罩吸收.gif', s:'sfx-darkness', v:0.35 };   /* 暫時沿用藍環毒咬的既有特效;專屬毒氣特效到貨後換 */
+      D.BT_FX.petAtk[K] = { t:'斬擊.gif', tz:0.7 };
+    }
+  })(); }
+
   (function(){
     var k, E, i, st = ['idle','atk','hit','skill','down','stun','walk','sleep'], id, pf, b;
     for(k in D.PET_EVO){
@@ -6862,7 +6926,7 @@ window.ISL_DB = (function(){
 (function(){
   var D = window.ISL_DB; if(!D || !D.ITEMS || !D.IMG) return;
   var ks = ['boss_wake','bug','evo_bear','evo_owl','evo_gull','evo_deer','evo_leopardcat','evo_bluemagpie','evo_eagle','evo_pangolin','evo_turtle','evo_coconutcrab',
-            'evo_treefrog','evo_firefly','evo_salmon','evo_macaque','evo_spoonbill','evo_barbet','evo_cloudleopard','evo_bluering','evo_swallowtail'], i, it;
+            'evo_treefrog','evo_firefly','evo_salmon','evo_macaque','evo_spoonbill','evo_barbet','evo_cloudleopard','evo_bluering','evo_swallowtail','evo_snakeking'], i, it;
   for(i = 0; i < ks.length; i++){
     it = D.ITEMS[ks[i]]; if(!it) continue;
     if(!it.img) it.img = 'res_' + ks[i];
