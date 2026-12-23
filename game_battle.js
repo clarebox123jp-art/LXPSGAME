@@ -36056,6 +36056,45 @@ function _wbContribUid(opts){
       8: [3.00, 1.25, 1.05, 75], 9: [7.00, 1.40, 1.10, 84], 10: [10.50, 1.50, 1.15, 92] } },
     comp: 0.5     // 各王技能強弱差距壓縮(開根號),保留個性又不會一招秒殺
   };
+  // ★ 木柵 BOSS 血量重新平衡(老師 12-23「主遊戲木柵關卡的boss血量太少了，重新平衡調整」)
+  //   根因:星級平衡把木柵定在 ★2～3,整場血量預算只有約 280～680,而且不看隊伍等級 ⇒ 有練的隊一兩回合就打完;
+  //         舊的「木柵浮動加成」(每級 +2%)算出的血量又在星級平衡這一步被整個蓋掉。
+  //   作法:只在「木柵關、有王、不是小怪戰」時,把整場血量預算乘上 k ×(1 + max(0, 隊伍平均等級 − lv0)× per)。
+  //         等級取出戰隊伍每位英雄的冒險等級(沒有資料＝Lv1,單隻封頂 lvCap),倍率再封頂 max。
+  //   只動血量,王的傷害、星數、獎勵都不變;日本/台灣/埃及/中國/主線/龍王/鬥技場完全不受影響。
+  //   def = 九尾空貓怪、杏花妖:平均 Lv10 以下完全不變(新手拿 S 開日本關的路不動),之後每級 +6% ⇒ Lv20 ×1.6、Lv30 ×2.2、Lv50 ×3.4。
+  //   by.darkorb = 黑暗球‧希望型態(受擊必反擊、半血還會分出 3 個各半血的分身,沒裝備的隊本來就很吃力,所以加得少):
+  //         平均 Lv20 以下不變,之後每級 +2% ⇒ Lv30 ×1.2、Lv50 ×1.6。
+  //   係數來源:無頭瀏覽器自動戰鬥沙盤(12-23)。原提案 k1.5/每級 9%(Lv50 ×8.1)會讓 Lv1 新手隊勝率 80%→0%、
+  //         沒裝備的 Lv50 隊打杏花妖拖到 26 回合以上,所以改成現在這組(沒裝備的隊約 6～8 回合、勝率不掉)。
+  //   緊急關閉:window._LXPS_SB.mk.on = false ⇒ 回到修改前的血量。
+  if(!SB.mk) SB.mk = { on: true, lvCap: 50, max: 6,
+    def: { k: 1, lv0: 10, per: 0.06 },
+    by: { darkorb: { k: 1, lv0: 20, per: 0.02 } } };
+  // 回傳木柵 BOSS 戰的血量預算倍率(不適用時回 1)
+  function mkHpMul(hasBoss){
+    try{
+      var M = SB.mk;
+      if(!M || !M.on || !hasBoss) return 1;
+      if(typeof _adventureStage === 'undefined' || _adventureStage !== 'maokong') return 1;
+      if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return 1;
+      var v = W._currentBossVariantInfo, c = (v && v.id && M.by && M.by[v.id]) || M.def;
+      if(!c) return 1;
+      var cap = M.lvCap > 0 ? M.lvCap : 50, sum = 0, n = 0;
+      var L = (typeof _heroLevels !== 'undefined' && _heroLevels) ? _heroLevels : null;
+      ((typeof G !== 'undefined' && G && G.p1) || []).forEach(function(h){
+        if(!h || !h.name) return;
+        var lv = L ? +L[h.name] : 1;
+        if(!(lv >= 1)) lv = 1;          // 訪客、沒有等級資料、壞資料 ⇒ 當 Lv1
+        sum += Math.min(cap, lv); n++;
+      });
+      var avg = n ? sum / n : 1;
+      var m = (c.k > 0 ? c.k : 1) * (1 + Math.max(0, avg - (c.lv0 || 1)) * (c.per || 0));
+      if(!(m > 0) || !isFinite(m)) return 1;
+      return Math.max(1, Math.min(M.max > 0 ? M.max : 6, m));
+    }catch(_){ return 1; }
+  }
+  W._lxpsMkHpMul = function(){ return mkHpMul(true); };   // 給檢查/沙盤用
   function stageScore(){
     try{
       if(typeof _adventureMode === 'undefined' || !_adventureMode) return null;
@@ -36092,6 +36131,8 @@ function _wbContribUid(opts){
       var sumR = rs.reduce(function(a, b){ return a + b; }, 0) || 1;
       var hasBoss = rs.some(function(r){ return r >= 1; });
       var budget = SB.H10 * fH * (hasBoss ? 1 : SB.mini);
+      var mkM = mkHpMul(hasBoss);   // ★ 木柵 BOSS 血量重新平衡(其他關卡、小怪戰一律 1)
+      if(mkM !== 1) budget *= mkM;
       // 多 BOSS 關:王與菁英(份量 ≥0.5)加總超過一隻王時,全隊傷害等比例壓回一隻王的份量
       var heavy = hasBoss ? rs.reduce(function(a, r){ return a + (r >= SB.rElite ? r : 0); }, 0) : 0;
       var dm = heavy > 1 ? 1 / heavy : 1;
