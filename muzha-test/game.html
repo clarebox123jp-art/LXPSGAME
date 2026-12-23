@@ -1332,7 +1332,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218dv"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ee"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218co"></script>
-<script src="../muzha-test/realm_weather_fx.js?v=T1218co"></script>
+<script src="../muzha-test/realm_weather_fx.js?v=T1218co"></script><script src="../muzha-test/fx1223_scene.js?v=T1223sc"></script>
 <script src="../muzha-test/maze_stars.js?v=T1218co"></script>
 <script src="../muzha-test/realm_history.js?v=T1218ad"></script>
 <script src="../muzha-test/realm_mobs.js?v=T1218co"></script>
@@ -3391,7 +3391,12 @@ const M20L={nine:.2,firefall:.48,pounce:.61,rain:.45,roots:.5,strangle:.3,bindOn
 function M20(id,o,life){if(!window.MZBoss1220||OP_FXOFF||window._mzFxOff)return false;fx(Object.assign({k:'mzb20',id,life:life||M20L[id]||.8},o));return true}
 /* 燃燒／中毒／出血的身體效果改用 Codex 1220 MZBoss1220.status(短焰、毒泡、血滴)，其他狀態照舊 FXE.status；狀態圖示與數值不動 */
 function stFx20(st,o){if(st.burn&&window.FXE&&FXE.stamp&&!window._mzBurnOld){try{fmBurn(st.burn,o)}catch(err){}st=Object.assign({},st);delete st.burn}   /* ★ 12-23 燃燒：怪身上貼小火苗(共用元素圖集)，不再只有腳邊看不到的小光點 */if(window.MZBoss1220&&(st.burn||st.poison||st.bleed)){try{MZBoss1220.status(ctx,o.x,o.y,o.top,st,time,MZQ)}catch(err){}const s2=Object.assign({},st);delete s2.burn;delete s2.poison;delete s2.bleed;FXE.status(ctx,s2,o,time)}else FXE.status(ctx,st,o,time)}
-function m20Draw(f){let p=f.t/f.life;if(f.loop){if(!(f.loop.napping&&f.loop.hp>0)){f.life=0;return}p=(f.t%2)/2}if(!(p>=0&&p<1))return;const q=MZQ;try{if(window.MZDetail&&!f.cast)MZDetail.floor(ctx,f.id,f,p,q);MZBoss1220.draw(ctx,f.id,f,p,q);if(window.MZDetail&&!f.cast)MZDetail.bits(ctx,f.id,f.id==='bind'?f.x+f.w*.5:f.id==='pounce'||f.id==='steal'||f.id==='absorb'||f.id==='charm'?f.x+Math.cos(f.a||0)*(f.len||0):f.x,f.id==='bind'?f.y+f.h*.5:f.y-10,p,q)}catch(err){f.life=0}}
+function m20Draw(f){let p=f.t/f.life;if(f.loop){if(!(f.loop.napping&&f.loop.hp>0)){f.life=0;return}p=(f.t%2)/2}if(!(p>=0&&p<1))return;const q=MZQ;
+ /* ★ 12-23 場景特效總檢查：新特效檔(MZBoss1220)沒有做 firefall(九尾貓焰尾九連擊)與 bindOne(巨木靈半場纏繞)，舊畫法又被 M20 關掉，兩邊都沒畫。
+    firefall 改由 SC23.firefall 畫狐火落下；bindOne 用同一棵纏繞樹(bind)的畫法 */
+ if(f.id==='firefall'){try{if(window.SC23)SC23.firefall(ctx,f,q,SC23.img('img/pj_fire.webp'),typeof fmfImg==='function'?fmfImg():null,S0.bt)}catch(err){f.life=0}return}
+ const id=f.id==='bindOne'?'bind':f.id;
+ try{if(window.MZDetail&&!f.cast)MZDetail.floor(ctx,id,f,p,q);MZBoss1220.draw(ctx,id,f,p,q);if(window.MZDetail&&!f.cast)MZDetail.bits(ctx,id,id==='bind'?f.x+f.w*.5:id==='pounce'||id==='steal'||id==='absorb'||id==='charm'?f.x+Math.cos(f.a||0)*(f.len||0):f.x,id==='bind'?f.y+f.h*.5:f.y-10,p,q)}catch(err){f.life=0}}
 function hit20Add(el,x,y,big){if(!window.Hit1220||!window.EL9||!EL9.C[el])return false;fx({k:'hit20',x,y,el,heavy:!!big,life:.6});return true}
 /* 老師鐵則「圖文不可蓋字」：有視窗開著的時候，提示不再浮在上面(會蓋住視窗標題)，改成插在視窗標題下面的一條，時間到自己收掉；視窗重畫也會補回去 */
 function angelFace(line){
@@ -10713,7 +10718,7 @@ function bossBurst(e){e.st.invinc={t:5};for(const k of ['stun','sleep','root','p
  bossUlt(e)}
 function bossUlt(e){const B=L.boss,ox=(B.rx*CW+1)*T,oy=(B.ry*CH+1)*T,w=(CW-2)*T,h=(CH-2)*T;const safe=[];for(let i=0;i<2;i++){const B2=S0.bt;if(B2){const a=Math.random()*6.28,d=Math.random()*(B2.r-110);safe.push({x:B2.x+Math.cos(a)*d,y:B2.y+Math.sin(a)*d,r:72})}else safe.push({x:ox+60+Math.random()*(w-120),y:oy+60+Math.random()*(h-120),r:72})}
  e.state='wind';e.wt=2.2*(assist?1.3:1);e.wtMax=e.wt;e.castN='焰尾九連擊';e.castAt=time;toast('焰尾九連擊！快躲進安全圈！',2200);hitStop=.25;
- const o=tele({sh:'all',x:ox,y:oy,w,h,safe,dur:e.wt,col:'r'});e.act=()=>{const ff=M20('firefall',{ty:'cat',sh:'all',x:ox,y:oy,w,h,safe,gp:gpOn()?GP:1},1.3);for(let i=0;i<9;i++)S0.sched.push({t:i*.09,f:()=>{if(e.hp<=0||!S0.bt)return;if(!ff)fx(fxaTag({k:'area',x:ox+Math.random()*w,y:oy+Math.random()*h,r:50,c:'#ff7a3c'},'cat.firefall'));hitAll(o,()=>{hurtHero(hero(),e.sp*.4*2.5);});}});S0.sched.push({t:.9,f:()=>{if(e.hp<=0||!S0.bt)return;hitAll(o,()=>{addSt(hero(),'burn',2,1,{per:hero().mh*.012})})}})}}
+ const o=tele({sh:'all',x:ox,y:oy,w,h,safe,dur:e.wt,col:'r'});e.act=()=>{const ff=M20('firefall',{ty:'cat',sh:'all',x:ox,y:oy,w,h,safe,gp:gpOn()?GP:1},1.6);for(let i=0;i<9;i++)S0.sched.push({t:i*.09,f:()=>{if(e.hp<=0||!S0.bt)return;if(!ff)fx(fxaTag({k:'area',x:ox+Math.random()*w,y:oy+Math.random()*h,r:50,c:'#ff7a3c'},'cat.firefall'));hitAll(o,()=>{hurtHero(hero(),e.sp*.4*2.5);});}});S0.sched.push({t:.9,f:()=>{if(e.hp<=0||!S0.bt)return;hitAll(o,()=>{addSt(hero(),'burn',2,1,{per:hero().mh*.012})})}})}}
 /* ===== 主迴圈 ===== */
 let last=performance.now(),hudT=0,miniT=0;
 /* ★ 12-12 隱藏的效能記錄(老師要抓卡頓時才開)：網址加 ?perf=1 打開、?perf=0 關掉。只記「超過 80 毫秒的卡頓」當下在做什麼(最多留 40 筆最久的)，存在這台電腦的瀏覽器裡、不上傳；
