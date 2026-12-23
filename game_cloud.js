@@ -9971,6 +9971,8 @@
     }catch(_){}
     return {
       medals: medals, uc: uc, ucErr: ucErr, extraUR: extraUR,
+      // ★ UR 靈魂碎片(老師 12-24「清楚知道玩家有幾張、用來召喚了什麼」):主檔整理出的完整帳(game_adv.js _lxpsURShardReport,唯讀)
+      urShard: (function(){ try{ return (typeof window._lxpsURShardReport === 'function') ? window._lxpsURShardReport(_main, uid) : null; }catch(_){ return null; } })(),
       once: (_main._onceClaims && typeof _main._onceClaims === 'object') ? _main._onceClaims : {},
       legacy: { apology: !!_main._auditApologyCompensatedV1, member: !!_main.memberProfileRewarded }
     };
@@ -25175,7 +25177,9 @@
     }catch(_){}
     // ★ v5.389.0 獎章「兩千題智者/四千題博士/六千題傳奇」發的 UR 自選卷(_ticketExtraGrants via medal:quiz_uc_*,每枚最多 1 張)是合法額度
     var _medalUrTk = (function(_x){ try{ var _m = {}; (Array.isArray(_x) ? _x : []).forEach(function(e){ if(e && String(e.item || '') === 'summon_ticket_ur_pick' && /^medal:quiz_uc_(2000|4000|6000)$/.test(String(e.via || ''))) _m[e.via] = 1; }); return Object.keys(_m).length; }catch(_){ return 0; } })(_d._ticketExtraGrants);
-    var _urQuota = _grantedN.ur + _quotaAdj + _arenaTk + _medalUrTk;
+    // ★ UR 靈魂碎片(老師 12-24):30 片合成的 UR 自選卷是合法額度;張數＝雲端合成記號數(_onceClaims.urShardSyn_n*,交易寫入)
+    var _shardUrTk = 0; try{ if(typeof window._lxpsURShardCount === 'function') _shardUrTk = window._lxpsURShardCount(_d) || 0; }catch(_){ _shardUrTk = 0; }
+    var _urQuota = _grantedN.ur + _quotaAdj + _arenaTk + _medalUrTk + _shardUrTk;
     // ★ v5.546.0 永久擁有證明上「本人、老師發放」的英雄也算老師直接發的(歷程被擠掉時的後備)
     var _ledGm = {};
     try{ if(typeof window._lxpsLedgerGmGranted === 'function') _ledGm = window._lxpsLedgerGmGranted(_d.heroOwnLedger_s, _u12Own) || {}; }catch(_){ _ledGm = {}; }
@@ -25925,6 +25929,8 @@
         // ★ v5.389.0 獎章「兩千題智者/四千題博士/六千題傳奇」發的 UR 自選卷(_ticketExtraGrants via medal:quiz_uc_*,每枚最多 1 張)是合法額度
         var _medalUrTk = (function(_x){ try{ var _m = {}; (Array.isArray(_x) ? _x : []).forEach(function(e){ if(e && String(e.item || '') === 'summon_ticket_ur_pick' && /^medal:quiz_uc_(2000|4000|6000)$/.test(String(e.via || ''))) _m[e.via] = 1; }); return Object.keys(_m).length; }catch(_){ return 0; } })(d._ticketExtraGrants);
         _ticketQuota += _medalUrTk;
+        // ★ UR 靈魂碎片(老師 12-24):30 片合成的 UR 自選卷是合法額度(雲端合成記號數)
+        try{ if(typeof window._lxpsURShardCount === 'function') _ticketQuota += (window._lxpsURShardCount(d) || 0); }catch(_){}
 
         // ── (c2) ★ v5.93.0 型態 B 分辨：老師發的券「是不是還躺在收件箱沒領」──
         //   課堂獎勵是寄到 gmClassRewards 收件箱、學生自己按「確認領取」才入帳。

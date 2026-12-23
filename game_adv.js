@@ -24819,6 +24819,7 @@ const ADMIN_ALL_HEROES = [
     d = d || {};
     var a = W._lxpsURRewardCount(d._compensationHistory_s || d._compensationHistory || []);
     a += W._lxpsURMedalCount(d);   // ★ v5.704.0 S10 獎章發的 UR 卷也算收到
+    try{ if(typeof W._lxpsURShardCount === 'function') a += W._lxpsURShardCount(d); }catch(_){}   // ★ UR 靈魂碎片合成的 UR 自選卷也算收到(雲端合成記號數)
     // ★ v5.704.0(原 v5.694.0 資產補強)換成命星的 UR 卷沒有換到英雄,不能拿來「抵」手上的 UR
     try{ var _star = (typeof W._lxpsTicketStarCount === 'function') ? (W._lxpsTicketStarCount([d], uid, 'ticket_ur_pick') || 0) : 0; a = Math.max(0, a - _star); }catch(_){}
     return { n: a, u: W._lxpsURUnusedPick(d), g: W._lxpsURRewardGrants(d._compensationHistory_s || d._compensationHistory || []) };
@@ -32435,7 +32436,11 @@ function _applySafeData(raw) {
                         // ★ v5.873.0 迷宮今天入帳多少知識幣(打包成一個只增不減的數字，見 muzha_bridge.js _kcDay)
                         'mzKcDay',
                         // ★ v5.874.0 幻境研磨劑/洗鍊劑轉換：累計換進主遊戲的數量、最後一次轉換是哪一天(都只增不減，見 muzha_bridge.js _fgGive)
-                        'mzFgG','mzFgR','mzFgDay','mzFgX','puerWk','puerUsed','puerGrant','puerWin'];   /* ★ v5.876.0 puer*＝普爾非力雅每週次數(只增不減的累計數) */   /* ★ v5.875.0 mzFgX＝幻境豪華經驗書累計換進主遊戲的數量 */
+                        'mzFgG','mzFgR','mzFgDay','mzFgX',
+                        // ★ UR 靈魂碎片累計:獲得片數／離開片數／合成張數(只增不減，見 _urShardNote、_synthUrShard)
+                        'urShardGot','urShardOut','urShardSyn',
+                        // ★ v5.876.0 普爾非力雅每週次數(只增不減的累計數，見 window._PUER)
+                        'puerWk','puerUsed','puerGrant','puerWin'];   /* ★ v5.875.0 mzFgX＝幻境豪華經驗書累計換進主遊戲的數量 */
       _numKeys.forEach(k => {
         const c = Number(_cloudStats[k] || 0);
         const l = Number(_medalStats[k] || 0);
@@ -36470,6 +36475,8 @@ const BACKPACK_ITEM_DEF = {
   //   避免玩家不小心把正在累積的碎片整批賣掉。
   'soul_shard_ssr': { name:'SSR 靈魂碎片', icon:'🔮', desc:'蘊含強大英雄殘響的神祕碎片。打 BOSS 機率解鎖關「沒成功解鎖」時可能獲得。集滿 20 個可在「召喚星空」🔨 手動合成 🌟 SSR 自選召喚卷 ×1(可從未收錄 SSR 中自己挑一名)。也可在不可思議超商賣出,或贈送好友。', type:'sell_only', sellPrice:10000 },
   'soul_shard_sr':  { name:'SR 靈魂碎片',  icon:'💧', desc:'蘊含英雄殘響的閃亮碎片。打貓空 SR 解鎖關「沒成功解鎖」時可能獲得。集滿 10 個可在「召喚星空」🔨 手動合成 ✨ SR 自選召喚卷 ×1(可從未收錄 SR 中自己挑一名)。也可在不可思議超商賣出,或贈送好友。', type:'sell_only', sellPrice:2500 },
+  // ★ 老師 12-24 UR 靈魂碎片:只從木柵 BOSS 普爾非力雅掉落;30 個在召喚星空合成 UR 自選召喚卷;不能送好友、不能賣
+  'soul_shard_ur':  { name:'UR 靈魂碎片',  icon:'💠', desc:'蘊含傳說英雄殘響的璀璨碎片。打倒木柵 BOSS「普爾非力雅」可以獲得。集滿 30 個可在「召喚星空」🔨 手動合成 👑 UR 自選召喚卷 ×1(可從未收錄 UR 中自己挑一名)。不能送給好友，也不能賣出。' },
   // ★ v1.0.20260428.3740 — 台灣 10 BOSS 專屬賣錢物品(v1.1.0:價格 × 2)
   'tw_braised_jar':   { name:'神級滷汁瓶', icon:'🍶', desc:'油膩魔王的傳家秘製滷汁,香氣縈繞百年不散,饕客夢寐以求。', type:'sell_only', sellPrice:1600 },
   'tw_pineapple_glaze':{ name:'黃金糖霜',  icon:'🍯', desc:'酥脆狂魔以日月精華煉製的黃金糖霜,糖點達人爭相高價收購。',     type:'sell_only', sellPrice:1900 },
@@ -37100,7 +37107,9 @@ window._ticketNewTid = function(itemId){
   var _r = Math.random().toString(36).slice(2, 6).toUpperCase();
   // ★ v5.389.0 答對題數獎章發的 UR 卷用專屬券碼(例 M2000URP)⇒ 編號一眼分得出,不和老師發的 GURP 混淆
   var _code = window._ticketShortCode(itemId);
-  try{ if(window._ticketTidTag && /^[A-Z0-9]{2,10}$/.test(window._ticketTidTag)) _code = window._ticketTidTag; }catch(_){}
+  // ★ 專屬券碼改讀 _ticketTidCode(字串)。以前獎章發卷把字串塞進 window._ticketTidTag，發完又設成 null，
+  //   會把下面同名的函式 _ticketTidTag(用卷→解鎖帳本記 tid)整個蓋掉 ⇒ 那一頁之後用卷換的英雄都沒記到是哪一張。
+  try{ if(typeof window._ticketTidCode === 'string' && /^[A-Z0-9]{2,10}$/.test(window._ticketTidCode)) _code = window._ticketTidCode; }catch(_){}
   return _u + '-' + _code + '-' + Date.now().toString(36).toUpperCase() + '-' + _r;
 };
 window._ticketEnsure = function(){
@@ -37473,6 +37482,8 @@ function backpackAdd(id, n=1, src){   // ★ v5.247.0 第三參數 src = 來源�
   if(_added > 0){ try{ if(typeof window._recordTicketLedger === 'function') window._recordTicketLedger('grant', id, _added, (src || window._ticketGrantSrc || undefined), _grantTids); }catch(_){} }   // ★ v5.143.0 帶 tid ・ ★ v5.247.0 帶來源
   // ★ v5.247.0 — 召喚水晶:所有經過 backpackAdd 的獲得都寫水晶帳本(過去只有 5 個點有記,其餘要等存檔對帳才併成一筆「未分類變動」)
   if(_added > 0 && id === 'summon_crystal'){ try{ if(typeof _logCrystalTx === 'function') _logCrystalTx(_added, src ? ('獲得:' + src) : '獲得(獎勵/系統)'); }catch(_){} }
+  // ★ UR 靈魂碎片:每一筆獲得都記帳(累計數＋雲端明細，見 _urShardNote)
+  if(_added > 0 && id === 'soul_shard_ur'){ try{ if(typeof window._urShardNote === 'function') window._urShardNote('get', _added, src); }catch(_){} }
   return _added;
 }
 function backpackRemove(id, n=1, src){   // ★ v5.247.0 第三參數 src = 用途標籤(選用)
@@ -37496,6 +37507,8 @@ function backpackRemove(id, n=1, src){   // ★ v5.247.0 第三參數 src = 用�
   }
   _playerBackpack[id] = Math.max(0, (_playerBackpack[id]||0) - actual);
   if(_playerBackpack[id]===0) delete _playerBackpack[id];
+  // ★ UR 靈魂碎片:每一筆離開都記帳(合成扣 30、GM 修改…)
+  if(actual > 0 && id === 'soul_shard_ur'){ try{ if(typeof window._urShardNote === 'function') window._urShardNote('out', actual, src); }catch(_){} }
   try{ if(actual > 0 && window._lxpsAssetHint) window._lxpsAssetHint('b', id, -actual, src || '使用'); }catch(_eAH){}   // ★ v5.280.0 永久資產帳本:用途附註
   // ★★ v5.91.0（老師 2026-08-20 回報「一張 UR 券被用三次」根治的一環）— 消耗也要寫穿透 ★★
   //   【不對稱漏口】backpackAdd 自 v3.15.40 起「獲得即排程上雲」，
@@ -37535,14 +37548,16 @@ function addKnowledgeCoins(n, reason){   // ★ v5.247.0 第二參數 reason = �
 // ════════════════════════════════════════════════════════════════════
 const _SOUL_SHARD_DEF = {
   ssr: { id:'soul_shard_ssr', icon:'🔮', name:'SSR 靈魂碎片', need:20, ticket:'summon_ticket_ssr_pick', ticketName:'SSR 自選召喚卷', ticketIcon:'🌟', color:'#aa66ff' },  // ★ v3.15.54 老師調整:40→20 片
-  sr:  { id:'soul_shard_sr',  icon:'💧', name:'SR 靈魂碎片',  need:10, ticket:'summon_ticket_sr_pick',  ticketName:'SR 自選召喚卷',  ticketIcon:'✨', color:'#66bbff' }   // ★ v3.15.54 老師調整:20→10 片
+  sr:  { id:'soul_shard_sr',  icon:'💧', name:'SR 靈魂碎片',  need:10, ticket:'summon_ticket_sr_pick',  ticketName:'SR 自選召喚卷',  ticketIcon:'✨', color:'#66bbff' },  // ★ v3.15.54 老師調整:20→10 片
+  // ★ 老師 12-24「UR英雄碎片30片合成1張UR英雄自選卷，一樣在召喚星空進行合成，UR碎片目前無法送好友」— 合成走雲端登記(見下方 _synthUrShard)，不走本機直接換
+  ur:  { id:'soul_shard_ur',  icon:'💠', name:'UR 靈魂碎片',  need:30, ticket:'summon_ticket_ur_pick',  ticketName:'UR 自選召喚卷',  ticketIcon:'👑', color:'#ff5e9c', cloudSynth:true, noGift:true }
 };
 
 // 自動換券:可換則換(可一次換多張),回傳本次換到幾張券(rarity:'ssr'|'sr')
 function _checkSoulShardConvert(rarity){
   try{
     const d = _SOUL_SHARD_DEF[rarity];
-    if(!d) return 0;
+    if(!d || d.cloudSynth) return 0;   // UR 碎片一律走雲端登記的手動合成
     let _converted = 0;
     // 券已達 99 上限 → 不換(碎片保留),避免 backpackAdd silent cap 造成白損
     while( (backpackGet(d.id) >= d.need) && (backpackGet(d.ticket) < 99) ){
@@ -37575,6 +37590,7 @@ function _synthShardToPickTicket(rarity){
   try{
     const d = _SOUL_SHARD_DEF[rarity];
     if(!d) return false;
+    if(d.cloudSynth){ try{ window._synthUrShard(); }catch(_eUr){ console.warn('[UR 靈魂碎片合成]', _eUr); } return false; }
     const _cur = (typeof backpackGet === 'function') ? backpackGet(d.id) : 0;
     if(_cur < d.need){
       if(typeof _showInGameToast === 'function') _showInGameToast(d.icon + ' ' + d.name + '不足(需 ' + d.need + ' 個,目前 ' + _cur + ' 個)', '#ff8844', 2600);
@@ -37605,9 +37621,9 @@ function _gainSoulShard(rarity, source, n){
   try{
     const d = _SOUL_SHARD_DEF[rarity];
     if(!d) return 0;
-    const _added = backpackAdd(d.id, n || 1);
+    const _added = backpackAdd(d.id, n || 1, source || '');   // 帶來源(UR 碎片的帳本靠它記「從哪裡來」)
     try{
-      if(typeof window._logActivity === 'function'){
+      if(rarity !== 'ur' && typeof window._logActivity === 'function'){   // UR 碎片的活動紀錄由 backpackAdd → _urShardNote 統一記，這裡不重複
         window._logActivity('shard', { rarity: rarity, amount: (n || 1), source: source || '' });
       }
     }catch(_){}
@@ -37617,6 +37633,182 @@ function _gainSoulShard(rarity, source, n){
   }catch(e){ console.warn('[獲得靈魂碎片]', e); return 0; }
 }
 window._gainSoulShard = _gainSoulShard;
+
+// ════════════════════════════════════════════════════════════════════
+// ★ UR 靈魂碎片(soul_shard_ur)帳本＋合成 — 老師 12-24
+//   「UR英雄碎片30片合成1張UR英雄自選卷，一樣在召喚星空進行合成，UR碎片目前無法送好友。」
+//   「近期新增的資源尤其UR靈魂碎片的帳本和UID存檔要確實做好，清楚知道玩家有幾張、用來召喚了什麼。避免造成新的混淆。」
+//   ① 累計數(只增不減，跟著存檔 medalStats，三槽取大值合併也不會倒退)：
+//        urShardGot＝累計獲得片數、urShardOut＝累計離開片數(合成＋其他)、urShardSyn＝累計合成張數
+//      現有片數＝背包 soul_shard_ur(背包是「最新一槽」，用掉不會被舊槽補回)。正常時 Got − Out ＝ 現有。
+//   ② 明細帳本(雲端主檔 _urShardLedger，arrayUnion 只增不刪，每筆帶本人 uid 前 12 碼)：
+//        {k:'get', n, src, at}       每一筆獲得(來源、數量、時間)；所有經過 backpackAdd 的入口都會記
+//        {k:'out', n, src, at}       每一筆離開(合成扣 30、GM 修改…)
+//        {k:'syn', op, at}           合成登記(和「第幾張」的雲端記號同一個交易寫入)
+//        {k:'tk',  op, tid, at}      這次合成發出的 UR 自選卷編號
+//      寫不上雲的先放本機 lxps_urshard_pend_<uid>，下次登入／下一筆時補送(同一筆重送會被 arrayUnion 去重)。
+//   ③ 合成＝雲端「第 N 張」記號(_onceClaims.urShardSyn_n<N>，交易、永久)：換裝置／兩台同時／斷線重試，同一張只會成功一次。
+//      發出的卷編號用專屬券碼 SHDURP(例 abc123-SHDURP-…)⇒ 和老師發的(GURP)、獎章的(M2000URP)分得開；
+//      用卷換英雄時解鎖帳本 _heroUnlockHistory 本來就會記 tid ⇒ 查得到「這張換了誰」。
+//   ④ UR 對帳：合成張數＝雲端記號數，算進「收到的 UR 張數」(_lxpsURShardCount；學生端防線、GM 稽核同一支)。
+// ════════════════════════════════════════════════════════════════════
+window._UR_SHARD_TK_CODE = 'SHDURP';
+window._urShardBusy = false;
+window._urShardPageId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function _urShardStat(k, add){
+  try{
+    if(typeof _medalStats !== 'object' || !_medalStats) return 0;
+    if(add > 0) _medalStats[k] = Math.floor(Number(_medalStats[k]) || 0) + Math.floor(add);
+    return Math.floor(Number(_medalStats[k]) || 0);
+  }catch(_){ return 0; }
+}
+function _urShardPendKey(){ return 'lxps_urshard_pend_' + String(window._gUserId || ''); }
+function _urShardPendGet(){ try{ var a = JSON.parse(localStorage.getItem(_urShardPendKey()) || '[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; } }
+function _urShardPendSet(a){ try{ if(a && a.length) localStorage.setItem(_urShardPendKey(), JSON.stringify(a.slice(-200))); else localStorage.removeItem(_urShardPendKey()); }catch(_){} }
+// 明細寫雲端(先放本機待送，雲端確認寫入才移除)
+function _urShardLedgerPush(e){
+  try{
+    if(!window._gUserId || !e) return;
+    e.at = e.at || Date.now();
+    e.uid = String(window._gUserId).slice(0, 12);
+    e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);   // 每筆唯一(同一瞬間拿兩次同數量，arrayUnion 才不會當成同一筆)
+    var p = _urShardPendGet(); p.push(e); _urShardPendSet(p);
+    _urShardLedgerFlush();
+  }catch(_e){ try{ console.warn('[UR 靈魂碎片帳本]', _e); }catch(_){} }
+}
+function _urShardLedgerFlush(){
+  try{
+    var uid = window._gUserId; if(!uid || window._progressLoaded !== true) return;
+    var p = _urShardPendGet().filter(function(e){ return e && e.uid === String(uid).slice(0, 12); });
+    if(!p.length || typeof window._lxpsCloudInstantUnlock !== 'function' || !window._fbFns || typeof window._fbFns.arrayUnion !== 'function') return;
+    var sent = p.slice(0, 40), keys = sent.map(function(e){ return JSON.stringify(e); });
+    window._lxpsCloudInstantUnlock({ _urShardLedger: window._fbFns.arrayUnion.apply(null, sent) }, 'UR 靈魂碎片帳本 ' + sent.length + ' 筆', function(){
+      if(window._gUserId !== uid) return;
+      _urShardPendSet(_urShardPendGet().filter(function(e){ return keys.indexOf(JSON.stringify(e)) < 0; }));
+    });
+  }catch(_e){ try{ console.warn('[UR 靈魂碎片帳本補送]', _e); }catch(_){} }
+}
+window._urShardLedgerFlush = _urShardLedgerFlush;
+try{ setInterval(function(){ try{ if(window._gUserId && window._progressLoaded === true && localStorage.getItem(_urShardPendKey())) _urShardLedgerFlush(); }catch(_){} }, 90000); }catch(_){}   // 沒送出去的明細每 90 秒補送一次(沒有待送就什麼都不做)
+// backpackAdd／backpackRemove 的單一出口(所有獲得、離開都經過這裡)
+window._urShardNote = function(kind, n, src){
+  try{
+    n = Math.floor(Number(n) || 0); if(n <= 0) return;
+    if(kind === 'get') _urShardStat('urShardGot', n); else _urShardStat('urShardOut', n);
+    _urShardLedgerPush({ k: kind === 'get' ? 'get' : 'out', n: n, src: String(src || (kind === 'get' ? '獲得' : '使用')).slice(0, 40) });
+    try{ if(typeof window._logActivity === 'function') window._logActivity('shard', { rarity: 'ur', amount: kind === 'get' ? n : -n, source: String(src || '') }); }catch(_){}
+  }catch(_e){ try{ console.warn('[UR 靈魂碎片記帳]', _e); }catch(_){} }
+};
+// 合成 1 張(召喚星空「🔨 合成」)
+window._synthUrShard = async function(){
+  var d = _SOUL_SHARD_DEF.ur, T = function(m, c, ms){ try{ if(typeof _showInGameToast === 'function') _showInGameToast(m, c || '#ffaa44', ms || 3200); }catch(_){} };
+  if(window._urShardBusy) return false;
+  var uid = window._gUserId;
+  if(!uid){ T('請先登入再合成'); return false; }
+  if(window._progressLoaded !== true){ T('存檔還在載入，等一下再合成'); return false; }
+  var cur = backpackGet(d.id);
+  if(cur < d.need){ T(d.icon + ' ' + d.name + '不足(需 ' + d.need + ' 個,目前 ' + cur + ' 個)', '#ff8844', 2600); return false; }
+  if(backpackGet(d.ticket) >= _bpMaxFor(d.ticket)){ T(d.ticketIcon + ' ' + d.ticketName + '已達上限,請先使用後再合成'); return false; }
+  if(typeof window._lxpsClaimAndGrant !== 'function'){ T('現在連不到雲端，等一下再合成(碎片沒有減少)'); return false; }
+  window._urShardBusy = true;
+  try{
+    // 上一次被雲端擋下(這個號碼別台用過)：同一頁不准再試；重新整理(從雲端載回最新存檔)後才跳到下一號。
+    //   ⇒ 舊資料的那一台不能靠「多按一次」用舊的 30 片再合成一張。
+    var _mk = null; try{ _mk = JSON.parse(localStorage.getItem('lxps_urshard_skip_' + uid) || 'null'); }catch(_){ _mk = null; }
+    if(_mk && _mk.k > _urShardStat('urShardSyn')){
+      if(_mk.pg === window._urShardPageId || (Date.now() - (_mk.at || 0)) < 120000){   /* 同一頁、或才剛被擋(別台的存檔可能還在路上)⇒ 先不跳號 */ T('這台的資料不是最新的。請重新整理遊戲後再合成，碎片沒有減少。', '#ffaa44', 5200); return false; }
+      _urShardStat('urShardSyn', _mk.k - _urShardStat('urShardSyn'));
+      _urShardLedgerPush({ k: 'void', op: 'n' + _mk.k, n: 0, src: '這個號碼雲端已登記、本機沒有紀錄(重新整理後跳號)' });
+    }
+    try{ localStorage.removeItem('lxps_urshard_skip_' + uid); }catch(_){}
+    var k = _urShardStat('urShardSyn') + 1, op = 'n' + k, tid = '', done = false;
+    var extra = {};
+    try{ if(window._fbFns && typeof window._fbFns.arrayUnion === 'function') extra._urShardLedger = window._fbFns.arrayUnion({ k: 'syn', op: op, n: d.need, at: Date.now(), uid: String(uid).slice(0, 12) }); }catch(_){}
+    var r = await window._lxpsClaimAndGrant('urShardSyn', op, function(){
+      if(window._gUserId !== uid) throw new Error('switched');
+      if(backpackGet(d.id) < d.need) throw new Error('short');
+      var took = backpackRemove(d.id, d.need, '合成 UR 自選召喚卷(' + op + ')');
+      window._ticketTidCode = window._UR_SHARD_TK_CODE;
+      try{ backpackAdd(d.ticket, 1, 'UR靈魂碎片合成'); } finally { window._ticketTidCode = null; }
+      try{
+        var inst = (window._ticketData && window._ticketData.inst) || {};
+        tid = Object.keys(inst).filter(function(t){ return t.indexOf('-' + window._UR_SHARD_TK_CODE + '-') > 0; }).sort(function(a, b){ return (inst[b].at || 0) - (inst[a].at || 0); })[0] || '';
+      }catch(_){}
+      _urShardStat('urShardSyn', k - _urShardStat('urShardSyn'));
+      _urShardLedgerPush({ k: 'tk', op: op, tid: tid, n: 1 });
+      try{ if(typeof window._lxpsLogExtraTicketGrant === 'function') window._lxpsLogExtraTicketGrant(d.ticket, 'soul_shard_ur'); }catch(_){}
+      try{ if(typeof window._logActivity === 'function') window._logActivity('ticket', { ticket: d.ticket, qty: 1, source: 'shard_synth_ur', op: op, tid: tid }); }catch(_){}
+      done = true;
+    }, { kind: 'once', extra: extra, saveMs: 12000 });
+    if(r && r.already === true){
+      // 雲端已經有「第 k 張」＝別台合成過、這台資料比較舊 ⇒ 不發、不扣；這一頁鎖住，請玩家重新整理
+      try{ localStorage.setItem('lxps_urshard_skip_' + uid, JSON.stringify({ k: k, pg: window._urShardPageId, at: Date.now() })); }catch(_){}
+      T('這台的資料不是最新的(別台已經合成過)。請重新整理遊戲後再合成，碎片沒有減少。', '#ffaa44', 5200);
+      return false;
+    }
+    if(r && r.grantErr){ _urShardStat('urShardSyn', k - _urShardStat('urShardSyn')); _urShardLedgerPush({ k: 'void', op: op, n: 0, src: '登記後沒有發出(碎片未扣)' }); }   // 這個號碼作廢，下次直接用下一號
+    if(!r || r.error || !done){
+      T(r && r.reason === 'notloaded' ? '存檔還在載入，等一下再合成' : '現在沒辦法跟雲端確認，這次沒有合成，碎片沒有減少。等一下再試。', '#ffaa44', 4200);
+      return false;
+    }
+    try{ if(typeof playSfx === 'function') playSfx('sfx-confirm', 0.85); }catch(_){}
+    try{ if(typeof bannerFX === 'function') bannerFX(null, '🔨 ' + d.ticketIcon + ' 合成成功!獲得 ' + d.ticketName + ' ×1!', '#ffcc66', 3800); }catch(_){}
+    try{ if(typeof _openSummonTicketModal === 'function' && document.getElementById('_summon-ticket-modal')) _openSummonTicketModal(); }catch(_){}
+    return true;
+  }catch(e){ console.warn('[UR 靈魂碎片合成]', e); T('合成沒有完成，碎片沒有減少。等一下再試。'); return false; }
+  finally{ window._urShardBusy = false; }
+};
+// UR 對帳共用：這份主檔「用碎片合成過幾張 UR 自選卷」＝雲端「第 N 張」記號數(交易寫入、永久)
+window._lxpsURShardCount = function(d){
+  //   扣掉「作廢的號碼」(登記了但沒發出卷，帳本有 k:'void' 那幾號) ⇒ 應有張數不會虛高。
+  try{
+    var oc = (d && d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {}, vd = {};
+    (Array.isArray(d && d._urShardLedger) ? d._urShardLedger : []).forEach(function(e){ if(e && e.k === 'void' && e.op) vd['urShardSyn_' + e.op] = 1; });
+    return Object.keys(oc).filter(function(x){ return /^urShardSyn_n\d+$/.test(x) && oc[x] && !vd[x]; }).length;
+  }catch(_){ return 0; }
+};
+// GM 查單人：從主檔整理 UR 靈魂碎片的完整帳(純函式、唯讀)
+//   回傳 { held 現有片數, got/out 明細合計, statGot/statOut/statSyn 存檔累計數, syn 雲端合成張數, synAt:[時間], gets:[{n,src,at}], outs:[…],
+//          tickets:[{op, tid, at, state:'held'|'used'|'unknown', hero, heroAt}], warn:[說明] }
+window._lxpsURShardReport = function(d, uid){
+  var R = { held: 0, got: 0, out: 0, statGot: 0, statOut: 0, statSyn: 0, syn: 0, voids: 0, synAt: [], gets: [], outs: [], tickets: [], warn: [] };
+  try{
+    d = d || {};
+    var u12 = String(uid || '').slice(0, 12), mine = function(e){ return !e.uid || !u12 || String(e.uid).slice(0, 12) === u12; };
+    var bp = {}; try{ bp = (typeof d.playerBackpack_s === 'string' && d.playerBackpack_s) ? (JSON.parse(d.playerBackpack_s) || {}) : (d.playerBackpack || {}); }catch(_){ bp = d.playerBackpack || {}; }
+    R.held = Math.max(0, parseInt(bp.soul_shard_ur, 10) || 0);
+    var ms = {}; try{ ms = (typeof d.medalStats_s === 'string' && d.medalStats_s) ? (JSON.parse(d.medalStats_s) || {}) : (d.medalStats || {}); }catch(_){ ms = d.medalStats || {}; }
+    R.statGot = Math.floor(Number(ms.urShardGot) || 0); R.statOut = Math.floor(Number(ms.urShardOut) || 0); R.statSyn = Math.floor(Number(ms.urShardSyn) || 0);
+    var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
+    var _vd = {}; (Array.isArray(d._urShardLedger) ? d._urShardLedger : []).forEach(function(e){ if(e && e.k === 'void' && e.op) _vd[e.op] = 1; });
+    Object.keys(oc).forEach(function(x){ if(/^urShardSyn_n\d+$/.test(x) && oc[x]){ var _op = x.replace('urShardSyn_', ''); if(_vd[_op]){ R.voids++; return; } R.syn++; R.synAt.push({ op: _op, at: +oc[x] || 0 }); } });
+    if(R.voids) R.warn.push('有 ' + R.voids + ' 個合成號碼作廢(雲端登記了但沒發出卷、碎片沒扣；不算張數)');
+    R.synAt.sort(function(a, b){ return a.at - b.at; });
+    var led = Array.isArray(d._urShardLedger) ? d._urShardLedger : [], tkBy = {}, foreign = 0;
+    led.forEach(function(e){
+      if(!e) return; if(!mine(e)){ foreign++; return; }
+      if(e.k === 'get'){ R.got += (+e.n || 0); R.gets.push({ n: +e.n || 0, src: String(e.src || ''), at: +e.at || 0 }); }
+      else if(e.k === 'out'){ R.out += (+e.n || 0); R.outs.push({ n: +e.n || 0, src: String(e.src || ''), at: +e.at || 0 }); }
+      else if(e.k === 'tk'){ tkBy[String(e.op || '')] = { tid: String(e.tid || ''), at: +e.at || 0 }; }
+    });
+    var td = null; try{ td = (typeof d.ticketData_s === 'string' && d.ticketData_s) ? JSON.parse(d.ticketData_s) : d.ticketData; }catch(_){ td = d.ticketData; }
+    var inst = (td && td.inst) || {}, used = (td && Array.isArray(td.used)) ? td.used : [];
+    var hist = []; try{ hist = Array.isArray(d._heroUnlockHistory) ? d._heroUnlockHistory : JSON.parse(d._heroUnlockHistory_s || '[]'); }catch(_){ hist = []; }
+    var tids = {}; Object.keys(tkBy).forEach(function(op){ if(tkBy[op].tid) tids[tkBy[op].tid] = op; });
+    Object.keys(inst).concat(used).forEach(function(t){ if(String(t).indexOf('-SHDURP-') > 0 && !tids[t]) tids[t] = ''; });
+    Object.keys(tids).forEach(function(t){
+      var o = { op: tids[t], tid: t, at: (tkBy[tids[t]] && tkBy[tids[t]].at) || (inst[t] && inst[t].at) || 0, state: inst[t] ? 'held' : (used.indexOf(t) >= 0 ? 'used' : 'unknown'), hero: '', heroAt: 0 };
+      (Array.isArray(hist) ? hist : []).forEach(function(h){ if(h && h.name && String(h.tid || '').split(',').indexOf(t) >= 0){ o.hero = h.name; o.heroAt = +h.at || 0; o.state = 'used'; } });
+      R.tickets.push(o);
+    });
+    R.tickets.sort(function(a, b){ return a.at - b.at; });
+    if(foreign) R.warn.push('帳本裡有 ' + foreign + ' 筆不是這個帳號的紀錄(已排除，不計入)');
+    if(R.syn !== R.tickets.length) R.warn.push('雲端合成記號 ' + R.syn + ' 張，查得到編號的卷 ' + R.tickets.length + ' 張(差額可能是合成登記後沒發出，或帳本還沒補送)');
+    var _g = Math.max(R.got, R.statGot), _o = Math.max(R.out, R.statOut);
+    if(_g - _o !== R.held) R.warn.push('累計獲得 ' + _g + ' − 累計離開 ' + _o + ' ＝ ' + (_g - _o) + '，和現有 ' + R.held + ' 片不一樣(GM 直接改雲端背包、或帳本還沒補送時會這樣)');
+  }catch(e){ R.warn.push('整理失敗:' + String((e && e.message) || e)); }
+  return R;
+};
 
 // ★ v3.15.42 — SSR 靈魂碎片掉落數量(老師需求)。
 //   日本 BOSS:沒自信 1 / 普通 1~2(隨機) / 我很會 2。
@@ -47335,6 +47527,8 @@ function _openSummonTicketModal(){
     const _srShardCnt  = (typeof backpackGet === 'function') ? backpackGet('soul_shard_sr')  : 0;
     const _ssrShardNeed = (typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ssr) ? _SOUL_SHARD_DEF.ssr.need : 20;
     const _srShardNeed  = (typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.sr)  ? _SOUL_SHARD_DEF.sr.need  : 10;
+    const _urShardCnt   = (typeof backpackGet === 'function') ? backpackGet('soul_shard_ur') : 0;   // ★ UR 靈魂碎片
+    const _urShardNeed  = (typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ur)  ? _SOUL_SHARD_DEF.ur.need  : 30;
     const _synthCard = function(rarity, shardLabel, ticketLabel, accent, have, need){
       const _can = have >= need;
       const _btn = _can
@@ -47343,7 +47537,7 @@ function _openSummonTicketModal(){
       const _ic = shardLabel.split(' ')[0], _lb = shardLabel.slice(_ic.length + 1);
       return { have: have, html: _stkCell({ itemId: 'soul_shard_' + rarity, icon: _ic, label: _lb, accent: accent, qty: have + '<small>/' + need + '</small>',
         info: need + ' 個 → ' + ticketLabel + ' ×1',
-        tip: shardLabel + ':持有 ' + have + ' / ' + need + ' 個;' + need + ' 個可合成 ' + ticketLabel + ' ×1(打 BOSS 機率解鎖關「沒解鎖」時會掉落)',
+        tip: shardLabel + ':持有 ' + have + ' / ' + need + ' 個;' + need + ' 個可合成 ' + ticketLabel + ' ×1' + (rarity === 'ur' ? '(打倒木柵 BOSS 普爾非力雅會掉落;不能送好友)' : '(打 BOSS 機率解鎖關「沒解鎖」時會掉落)'),
         btn: _btn, off: false, kind: 's' }) };
     };
 
@@ -47425,7 +47619,8 @@ function _openSummonTicketModal(){
       .concat([
         _synthCard('ssr','🔮 SSR 靈魂碎片','SSR 自選卷','#aa66ff', _ssrShardCnt, _ssrShardNeed).html,
         _synthCard('sr', '💧 SR 靈魂碎片', 'SR 自選卷', '#66bbff', _srShardCnt,  _srShardNeed).html
-      ]).join('');
+      ]).concat((_urShardCnt > 0 || (typeof _medalStats === 'object' && _medalStats && (_medalStats.urShardGot || 0) > 0))   // ★ UR 靈魂碎片:拿到過才顯示這一格
+        ? [_synthCard('ur', '💠 UR 靈魂碎片', 'UR 自選卷', '#ff5e9c', _urShardCnt, _urShardNeed).html] : []).join('');
 
     if(!document.getElementById('lxps-stk-css')){
       const _st = document.createElement('style');
@@ -74930,6 +75125,7 @@ window._giftClaimPendingGifts = async function(){
         // 99 上限保護:滿了自動轉 3000 幣
         const _curHave = (typeof backpackGet === 'function') ? backpackGet(d.key) : 0;
         const _canAdd = Math.min(d.amount, Math.max(0, 99 - _curHave));
+        if(d.key === 'soul_shard_ur') _canAdd = 0;   // ★ 老師 12-24「UR碎片目前無法送好友」:就算有人硬塞禮物紀錄也不收
         if(_canAdd > 0){
           if(typeof backpackAdd === 'function') backpackAdd(d.key, _canAdd);
           try{ if(typeof window._giftRecvLedgerAdd === 'function') window._giftRecvLedgerAdd(d.key, _canAdd); }catch(_){}   // ★ v5.31.0 抵銷帳
@@ -87081,9 +87277,9 @@ window._quizUcCheck = async function(n){
           // ★ v5.389.0 老師 22:57「也都有各自的編號不和GM發的搞混」⇒ 券編號用專屬券碼 M<題數>URP(例 abc123-M2000URP-…)
           const _tag = 'M' + x.need + 'URP';
           let _tid = '';
-          window._ticketTidTag = _tag;
+          window._ticketTidCode = _tag;   // ★ 改用 _ticketTidCode(不再蓋掉 _ticketTidTag 函式)
           try{ if(typeof backpackAdd === 'function') backpackAdd(x.item, x.n, '獎章獎勵·' + (def ? def.name : mid)); }catch(_eB){ console.warn('[答對題數獎章] 發卷', _eB); }
-          finally{ window._ticketTidTag = null; }
+          finally{ window._ticketTidCode = null; }
           try{
             const _inst = (window._ticketData && window._ticketData.inst) || {};
             const _hit = Object.keys(_inst).filter(function(t){ return t.indexOf('-' + _tag + '-') > 0; }).sort(function(a, b){ return (_inst[b].at || 0) - (_inst[a].at || 0); });
