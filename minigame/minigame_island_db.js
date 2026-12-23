@@ -6749,6 +6749,7 @@ window.ISL_DB = (function(){
     var K = 'snakeking', st = ['idle','atk','hit','stun','down','skill'], j;
     D.PET_CMDS.venomgas = { n:'毒氣', e:'☠', cd:4, fx:{ all:1, mul:0.4, poisonP:80, poisonDmgP:6, poisonDur:3 }, d:'噴出毒氣,敵方全體各受 40% 傷害,各有 80% 機率中毒 3 回合(每回合 −6% 最大體力;地圖頭目減半)' };
     D.PETS[K] = { n:'毒蛇王', e:'🐍', type:'ctrl', sz:96, legend:true, hidden:true,
+                   dsg:{ cls:'6年4班', seat:6, name:'林同學', year:2026 },   /* ★ 老師 12-24：學生設計的夥伴，圖鑑要顯示設計者(只寫班級座號＋姓，顯示時用名冊補遮罩姓名)。以後學生設計的夥伴／魔物都加這個欄位 */
                    b:{ hp:50, atk:8, def:3, spd:9 }, g:{ hp:5.0, atk:0.70, def:0.32, spd:0.36 },
                    cmd:'venomgas', talent:'毒之身軀:普通攻擊時 50% 機率讓目標中毒 2 回合(每回合 −6% 最大體力;地圖頭目減半)', tal:{ poisonOnHitP:50, poisonOnHitDur:2, poisonOnHitDmgP:6 },
                    get:{ how:'legend', quest:'snake' },

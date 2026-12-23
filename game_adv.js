@@ -14532,6 +14532,40 @@ function _advBossHpMult(){
   W._PUER = P;
 })();
 
+/* ★ v5.876.0(老師 12-24「魔物或 BOSS 或寵物只要是學生設計，在圖鑑介紹中也要顯示設計者是誰，比照英雄的做法」)
+   _lxpsDesignerLabelOf(d)：d＝{class:'6年5班', seat:11, name:'翁同學', year}；名冊找得到同班同座號 ⇒「六年5班翁O晏同學」(與英雄圖鑑同格式)，找不到 ⇒「6年5班 翁同學」。
+   _lxpsMonsterDesignerHtml(name)：魔物詳情頁用；先查 MONSTER_DESIGNER，沒有再看這隻是不是學生設計的英雄(HERO_BIO.designer)。 */
+window._lxpsDesignerLabelOf = function(d){
+  try{
+    if(!d) return '';
+    var cls = String(d.class || ''), plain = (cls + ' ' + String(d.name || '')).trim();
+    var seat = parseInt(d.seat, 10), R = window._STUDENT_ROSTER, full = '';
+    if(seat > 0 && R && typeof R === 'object'){
+      for(var k in R){ var e = R[k]; if(e && e.class === cls && parseInt(e.seatNo, 10) === seat && typeof e.fullName === 'string'){ full = e.fullName.trim(); break; } }
+    }
+    var sur = String(d.name || '').replace(/同學$/, '');
+    if(!full || (sur && full.indexOf(sur) !== 0)) return plain;   /* 名冊對不上(換班、換座號)就用登記的寫法，不亂猜 */
+    var m = cls.match(/^(\d+)年(\d+)班$/), CN = ['零','一','二','三','四','五','六','七','八','九','十'];
+    var c2 = m ? ((CN[parseInt(m[1], 10)] || m[1]) + '年' + m[2] + '班') : cls;
+    return c2 + ((typeof window._maskFullName === 'function') ? window._maskFullName(full) : sur) + '同學';
+  }catch(_){ return ''; }
+};
+window._lxpsMonsterDesignerHtml = function(name){
+  try{
+    var d = (window.MONSTER_DESIGNER && window.MONSTER_DESIGNER[name]) || null, label = '';
+    if(d) label = window._lxpsDesignerLabelOf(d);
+    else {
+      var bio = (typeof HERO_BIO !== 'undefined' && HERO_BIO[name]) || null;
+      if(!bio || !bio.designer) return '';
+      d = bio.designer;
+      try{ if(typeof window._getDesignerLabel === 'function') label = window._getDesignerLabel(name) || ''; }catch(_){}
+      if(!label) label = window._lxpsDesignerLabelOf(d);
+    }
+    if(!label) return '';
+    return '<div style="font-size:17px;color:#aacbff;margin-top:8px;padding:5px 12px;background:rgba(80,140,220,0.12);border-left:3px solid #6699ee;border-radius:0 6px 6px 0;">✏️ 由 ' + label + ' 設計' + (d.year ? '(' + d.year + ' 年)' : '') + '</div>';
+  }catch(_){ return ''; }
+};
+
 function _advMaokongLvScale(){
   try{
     if(typeof _adventureStage === 'undefined' || _adventureStage !== 'maokong') return 1.00;
@@ -64339,6 +64373,7 @@ function _renderHeroDetail(name, box) {
               if(_withSeat) _designerLabel = _withSeat;
             }
           }catch(_){}
+          if(!_designerLabel){ try{ _designerLabel = window._lxpsDesignerLabelOf(bio.designer) || ''; }catch(_){} }   // ★ v5.876.0 有座號的設計者用名冊補遮罩姓名
           if(!_designerLabel){
             // fallback:用舊邏輯
             _designerLabel = (bio.designer.class || '') + ' ' + (bio.designer.name || '');
@@ -85614,6 +85649,7 @@ function openMonsterDetail(name) {
           </div>`;
         })()}
         <div style="font-size:22px;color:#ccaa88;line-height:1.6;">${lore}</div>
+        ${(typeof window._lxpsMonsterDesignerHtml === 'function') ? window._lxpsMonsterDesignerHtml(name) : ''}
       </div>
     </div>
     <div style="display:flex;gap:12px;margin-bottom:16px;align-items:flex-start;">

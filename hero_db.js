@@ -2476,6 +2476,14 @@ try{
 //   S2 孤獨歡欣(c:5)：所有對手各 2 個隨機不利狀態 2 回合；30% 機率回復自己已損失 HP 的 20%
 //   爆發 / 天賦在 BURST_DB / HERO_TRAIT；反傷「絕望鏡像」在 game_battle.js doDmg。
 try{ if(typeof window._LXPS_PUER_ON === 'undefined') window._LXPS_PUER_ON = false; }catch(_){}
+// ★ v5.876.0(老師 12-24「魔物或 BOSS 或寵物只要是學生設計，在圖鑑介紹中也要顯示設計者是誰，比照英雄的做法」)
+//   魔物／BOSS 的設計者登記表：圖鑑魔物詳情頁會顯示「✏️ 由 ○年○班○O○同學 設計(年)」。
+//   只寫 班級＋座號＋姓(不寫全名、不寫信箱)；顯示時用名冊(student_roster.js)依班級座號補成遮罩姓名，名冊讀不到就顯示「班級 姓同學」。
+//   本身就是英雄的 BOSS(HERO_BIO 有 designer)不用登記，魔物詳情頁會自動沿用英雄的設計者。
+//   以後新增學生設計的魔物／BOSS：在這裡加一行就好。
+window.MONSTER_DESIGNER = {
+  '普爾非力雅': { class:'6年5班', seat:11, name:'翁同學', year:2026 }
+};
 try{
   if(typeof HERO_DB !== 'undefined'){
     Object.assign(HERO_DB, {
@@ -10110,7 +10118,8 @@ try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:
   var _put = function(tbl, k, v){ try{ if(tbl && !Object.prototype.hasOwnProperty.call(tbl, k)) tbl[k] = v; }catch(_){} };
   var CN2 = W._CN2 || (W._CN2 = {});
   CN2.skillMap = CN2.skillMap || {}; CN2.heroTraitMap = CN2.heroTraitMap || {}; CN2.heroByName = CN2.heroByName || {};
-  var DSG = { class:'5年5班', name:'同學', year:2026 };
+  /* 設計者：班級用 115 學年名冊的現在班級(設計單上寫的是舊班級)；只寫姓＋座號，圖鑑顯示時再用名冊補成遮罩姓名 */
+  var DSG = function(seat, sur){ return { class:'6年5班', seat:seat, name:sur + '同學', year:2026 }; };
   var dev = false, gm = false;
   try{ dev = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]n4dev=1(&|$)/.test(location.search); }catch(_){ dev = false; }
   try{ gm = localStorage.getItem('lxps_n4_gm') === '1'; }catch(_){ gm = false; }
@@ -10122,7 +10131,7 @@ try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:
       st:{ hp:78, atk:14, sp:12, spd:14 },
       tags:['代替承傷','全體回復HP','無敵','單體傷害','光屬性傷害','解除不利狀態'],
       lore:'天使們的守護者，也是守護者當中地位最高的一位。背後六隻翅膀一張開，就能把夥伴受的傷接到自己身上；接下來的痛不會白費，會變成溫暖的聖光留在他手中的天使長劍裡。他有六塊腹肌，可是最自豪的不是肌肉，而是「我在的時候，沒有人倒下」。',
-      bio:{ role:'地位最高的天使守護者', trait:'沉穩可靠、把夥伴擋在身後', hobby:'擦亮天使長劍、整理六隻翅膀', quote:'「站到我的翅膀後面。」', designer:DSG },
+      bio:{ role:'地位最高的天使守護者', trait:'沉穩可靠、把夥伴擋在身後', hobby:'擦亮天使長劍、整理六隻翅膀', quote:'「站到我的翅膀後面。」', designer:DSG(16,'陳') },
       tr:{ name:'六翼守護', icon:'🪽',
         desc:'其他友方受到直接攻擊時，30%改由天使王代受(代受的部分只吃一半，不會因此倒下)；代受的量存成「聖光」(上限＝自己最大HP)。自己HP低於30%時暫停代受。',
         sd:'幫隊友擋掉一部分傷害，擋下的力量會存成聖光！',
@@ -10153,7 +10162,7 @@ try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:
       st:{ hp:62, atk:28, sp:4, spd:20 },
       tags:['單體傷害','全體傷害','追擊','迴避','麻痺','雷屬性傷害','必中'],
       lore:'頭上永遠飄著七顆星星的飛鏢高手。每一顆星都是一枚星鏢，丟出去就少一顆，所以他從不亂丟——先數好手上還有幾枚，再決定是一口氣閃射，還是全部丟上天等它們像流星一樣落下來。星鏢丟光了也不慌張，彎腰撿回來，下一輪又是滿天星。',
-      bio:{ role:'帶著七枚星鏢的飛鏢高手', trait:'冷靜愛計算、出手前先數鏢', hobby:'把星鏢磨得亮晶晶、練習丟到天上再接住', quote:'「七顆星，一顆都不會浪費。」', designer:DSG },
+      bio:{ role:'帶著七枚星鏢的飛鏢高手', trait:'冷靜愛計算、出手前先數鏢', hobby:'把星鏢磨得亮晶晶、練習丟到天上再接住', quote:'「七顆星，一顆都不會浪費。」', designer:DSG(1,'吳') },
       tr:{ name:'七星鏢匣', icon:'🌟',
         desc:'開場有7枚星鏢，每次輪到自己補2枚(上限7)。普攻丟1枚；0枚時普攻變成「撿鏢」(撿回4枚＋迴避1回合)。滿7枚時速度+20%。',
         sd:'有7枚星鏢，丟出去就變少！丟光了普攻會改成撿鏢。',
@@ -10184,7 +10193,7 @@ try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:
       st:{ hp:75, atk:24, sp:4, spd:14 },
       tags:['單體傷害','全體傷害','無敵','嘲諷','反擊','追擊','回復HP','召喚物','地屬性傷害'],
       lore:'穿上牛角頭盔和厚重戰甲的陸，一手長刀、一手大盾，總是站在隊伍最前面。他的戰甲藏著一個祕密：只要大喊「上吧！複製人！」，身邊就會多出三個一模一樣的自己——跟著他一起揮刀，也搶著替他擋刀。受了傷也沒關係，戰甲會自己把他修好。',
-      bio:{ role:'穿著戰甲、會叫出複製人的戰士', trait:'笑咪咪的、擋在最前面絕不後退', hobby:'保養戰甲、和複製人猜拳', quote:'「上吧！複製人！」', designer:DSG },
+      bio:{ role:'穿著戰甲、會叫出複製人的戰士', trait:'笑咪咪的、擋在最前面絕不後退', hobby:'保養戰甲、和複製人猜拳', quote:'「上吧！複製人！」', designer:DSG(12,'閻') },
       tr:{ name:'自我修復', icon:'🛡️',
         desc:'每次輪到自己時回復最大HP 8%；有複製人在場時改為12%。',
         sd:'每回合自己補血，有複製人時補更多！',
@@ -10215,7 +10224,7 @@ try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:
       st:{ hp:73, atk:4, sp:25, spd:15 },
       tags:['全體回復HP','回復HP','暈眩','緩速','解除不利狀態','中毒','燃燒','麻痺','失明','虛弱'],
       lore:'戰鬥四精靈裡第二小的弟弟。哥哥們衝在前面打架，他就蹲在小藥櫃旁邊調藥水。他不擅長戰鬥，可是他調的藥從不浪費：喝不完的就裝進小瓶子塞到隊友口袋裡，等真的需要的時候，瓶蓋會自己「啵」一聲打開。',
-      bio:{ role:'戰鬥四精靈中第二小的弟弟', trait:'害羞細心、不擅長打架但很會照顧人', hobby:'調藥水、把藥瓶排整齊', quote:'「這瓶先放你口袋，需要的時候它會自己打開。」', designer:DSG },
+      bio:{ role:'戰鬥四精靈中第二小的弟弟', trait:'害羞細心、不擅長打架但很會照顧人', hobby:'調藥水、把藥瓶排整齊', quote:'「這瓶先放你口袋，需要的時候它會自己打開。」', designer:DSG(2,'朱') },
       tr:{ name:'小藥櫃', icon:'🧪',
         desc:'自己被攻擊時回復20＋最大HP 5%的HP(每回合最多3次)；自己血是滿的時候，這份回復改送給HP比例最低的友方。',
         sd:'被打的時候會自己補血；血滿了就把藥送給最需要的隊友！',

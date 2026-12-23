@@ -20056,6 +20056,25 @@ function mgRosterLoad(cb){
   document.head.appendChild(s);
   setTimeout(function(){ done(mgRosterReady()); }, 15000);
 }
+/* ★ v1.698.0(老師 12-24「魔物或 BOSS 或寵物只要是學生設計，在圖鑑介紹中也要顯示設計者是誰，比照英雄的做法」)
+   dsg＝{cls:'6年4班', seat:6, name:'林同學', year}；名冊已載入且同班同座號同姓 ⇒「六年4班林O之同學」，否則「6年4班 林同學」。 */
+function islDsgHtml(d){
+  try{
+    if(!d) return '';
+    var cls = String(d.cls || ''), sur = String(d.name || '').replace(/同學$/, ''), label = (cls + ' ' + String(d.name || '')).replace(/^\s+|\s+$/g, ''), R, k, e, full = '', m, CN, ch;
+    if(mgRosterReady()){
+      R = window._STUDENT_ROSTER;
+      for(k in R){ e = R[k]; if(e && e.class === cls && parseInt(e.seatNo, 10) === parseInt(d.seat, 10) && typeof e.fullName === 'string'){ full = e.fullName.replace(/^\s+|\s+$/g, ''); break; } }
+      if(full && sur && full.indexOf(sur) === 0){
+        ch = Array.from ? Array.from(full) : full.split('');
+        full = ch.length <= 1 ? ch.join('') : (ch.length === 2 ? ch[0] + 'O' : ch[0] + 'O' + ch.slice(2).join(''));
+        m = cls.match(/^(\d+)年(\d+)班$/); CN = ['零','一','二','三','四','五','六','七','八','九','十'];
+        label = (m ? ((CN[parseInt(m[1], 10)] || m[1]) + '年' + m[2] + '班') : cls) + full + '同學';
+      }
+    } else { try{ mgRosterLoad(function(){}); }catch(e2){} }
+    return '<p style="font-size:16px;color:#2c5d8a;margin:6px 0;padding:4px 10px;background:rgba(80,140,220,0.14);border-left:3px solid #6699ee;border-radius:0 6px 6px 0;text-align:left">✏️ 由 ' + islEsc(label) + ' 設計' + (d.year ? '(' + d.year + ' 年)' : '') + '</p>';
+  }catch(e3){ return ''; }
+}
 function mgRosterEntry(em){
   try{ var R = window._STUDENT_ROSTER, k = String(em || '').toLowerCase().replace(/^\s+|\s+$/g, ''); if(!R || !k) return null; return (R[k] && typeof R[k] === 'object') ? R[k] : null; }catch(e){ return null; }
 }
@@ -35426,7 +35445,8 @@ function islPetCardOpen(k, back){
   /* ★ v1.476.0 從營地左側夥伴列表/點營地夥伴進來的(islCampPetQuick 記 _IS.pcBack):餵完、取消餵食這類「回夥伴卡」都改回那個小視窗;夥伴卡本身關閉也回小視窗 */
   if(back === undefined && rec && _IS.pcBack && _IS.pcBack.pid === rec.id && islNow() - _IS.pcBack.t < 600000 && (_IS.screen === 'camp' || _IS.screen === 'zone')){ islCampPetQuick(rec.id); return; }
   var _back = function(){ if(back === 'camp'){ if(rec && islPetSave(rec.id)) islCampPetQuick(rec.id); return; } if(back === 'house') islPetHouseOpen(); else islPetDexOpen(); };
-  h = (rec ? '<div style="text-align:center" class="isl-pcpic g-' + rec.gr + '">' + islPetDressPic(k, 96, rec) + '</div>' : '') + '<h3>' + (rec ? islPetGrHtml(rec) + ' ' : '❔ ') + (rec ? islEsc(islPetNm(rec)) + (rec.nm ? ' <span style="font-size:15px;opacity:.75">・' + islEsc(p.n) + '</span>' : '') : '???') + (p.legend ? ' <span style="font-size:16px;padding:1px 8px;border-radius:10px;background:linear-gradient(90deg,#ff8f8f,#ffd166,#7bed9f,#5fb3d9,#c58fff);color:#1a1a1a">🌈 傳說</span>' : '') + '</h3>';   /* ★ v1.331.0 傳說夥伴標記 */   /* ★ v1.194.0 老師「所有關於寵物的地方都要顯示寵物圖片」— 詳情卡加大圖портrait,已收服時圖已經有畫面了,標題不必再重複小 emoji */
+  h = (rec ? '<div style="text-align:center" class="isl-pcpic g-' + rec.gr + '">' + islPetDressPic(k, 96, rec) + '</div>' : '') + '<h3>' + (rec ? islPetGrHtml(rec) + ' ' : '❔ ') + (rec ? islEsc(islPetNm(rec)) + (rec.nm ? ' <span style="font-size:15px;opacity:.75">・' + islEsc(p.n) + '</span>' : '') : '???') + (p.legend ? ' <span style="font-size:16px;padding:1px 8px;border-radius:10px;background:linear-gradient(90deg,#ff8f8f,#ffd166,#7bed9f,#5fb3d9,#c58fff);color:#1a1a1a">🌈 傳說</span>' : '') + '</h3>';
+  if(p.dsg && (rec || !p.hidden)) h += islDsgHtml(p.dsg);   /* ★ v1.698.0 老師 12-24：學生設計的夥伴顯示設計者(比照主遊戲英雄圖鑑) */   /* ★ v1.331.0 傳說夥伴標記 */   /* ★ v1.194.0 老師「所有關於寵物的地方都要顯示寵物圖片」— 詳情卡加大圖портrait,已收服時圖已經有畫面了,標題不必再重複小 emoji */
   if(!rec){
     h += '<p>' + (db.PET_TYPES[p.type] ? db.PET_TYPES[p.type].e + db.PET_TYPES[p.type].n : '') + '</p>';
     h += '<p>取得方式:' + islEsc(islPetGetHint(p)) + '</p>';
