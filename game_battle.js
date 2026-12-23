@@ -100416,6 +100416,33 @@ window._FM_DEFS = {
     return b;
   };
   W._leonaDropMult = function(){ var p = pct(); return p > 0 ? 1 + p / 100 : 1; };
+  /* ★ 12-23 天賦追加傷害(持有知識幣 × KC_DMG_RATE,上限 LEONA_KC_DMG_CAP 點;老師沒說上限 ⇒ 先不設) */
+  L.KC_DMG_RATE = 0.001; L.LEONA_KC_DMG_CAP = Infinity;
+  function kcAmt(a){
+    try{
+      if(!isL(a) || payer(a) !== 'me') return 0;
+      var n = Math.floor(bal() * (L.KC_DMG_RATE > 0 ? L.KC_DMG_RATE : 0)), cap = L.LEONA_KC_DMG_CAP;
+      if(typeof cap === 'number' && cap >= 0 && n > cap) n = Math.floor(cap);
+      return (n > 0 && isFinite(n)) ? n : 0;
+    }catch(_){ return 0; }
+  }
+  L.kcDmg = kcAmt;
+  function hpSum(t){ var n = Math.max(0, +t.curHp || 0); try{ (t.buffs || []).forEach(function(b){ if(b && b.type === 'shield'){ var v = (typeof _lxpsShAmt === 'function') ? _lxpsShAmt(b) : (b._amt != null ? b._amt : b.amt != null ? b.amt : b.val); n += Math.max(0, +v || 0); } }); }catch(_){} return n; }
+  function kcWant(target, rawDmg, o){
+    var a = o.actor;
+    if(!hasG() || !isL(a) || !target || a === target || !a.side || a.side === target.side) return 0;
+    if(!(typeof rawDmg === 'number' && rawDmg > 0) || !(target.curHp > 0)) return 0;
+    if(o.isHeal || o._isDot || o._isDotTick || o._fromBurn || o.isRebound || o.isReflect || o._cstReact) return 0;
+    return kcAmt(a);
+  }
+  /* 同一招對同一個目標只追加一次:同回合、同一種出手(普攻/技能/爆發＋招名)、2.5 秒內算同一招 */
+  function kcMark(a, t, o){
+    var k = (G.round || 0) + '|' + (o.isBurst ? 'b' : o.isSkill ? 's' : 'n') + '|' + (o.skillLabel || o.skillName || ''), now = Date.now();
+    var m = t._leonaKcHit;
+    if(m && m.k === k && m.a === a && now - m.t < 2500) return false;
+    t._leonaKcHit = { k:k, a:a, t:now };
+    return true;
+  }
   /* doDmg 最外層:天賦花錢免疫＋普攻特效 */
   if(typeof doDmg === 'function'){
     var _dd = doDmg;
@@ -100441,7 +100468,24 @@ window._FM_DEFS = {
           if(!act._leonaAtkFx || t0 - act._leonaAtkFx > 400){ act._leonaAtkFx = t0; fxRun('attack', act, [target]); }
         }
       }catch(_eL){ console.warn('[蕾歐娜 doDmg]', _eL); }
-      return _dd.apply(this, arguments);
+      /* ★ 12-23 老師:天賦新增「每次攻擊另外追加一筆固定傷害 = 持有知識幣 × 0.1%」(原本那筆傷害完全不變)。
+         規則:①只有我方、正在玩的玩家的蕾歐娜(與花錢同一個來源 payer/bal);對手、存檔沒載好 ⇒ 0 ②原本那一下真的打中(目標血或護盾有少)才追加
+         ③同一招對同一個目標只追加一次(多段不重複);全體招每個目標各一次 ④持續傷害、反彈、治療不追加 ⑤追加傷害照她技能的固定傷害處理(必中、不暴擊、不吃屬性、不引發還手)。 */
+      var kc = 0, hp0 = 0;
+      try{ if(!(opts && opts._leonaKc)){ kc = kcWant(target, rawDmg, opts || {}); if(kc > 0) hp0 = hpSum(target); } }catch(_eK0){ kc = 0; }
+      var ret = _dd.apply(this, arguments);
+      if(kc > 0){
+        try{
+          var o2 = opts || {}, a2 = o2.actor;
+          if(target.curHp > 0 && hpSum(target) < hp0 && kcMark(a2, target, o2)){
+            say('👛 [' + a2.name + '] 「大小姐的錢包」追加 ' + kc + ' 點傷害!(持有知識幣的 0.1%)');
+            ban(target, '👛 追加 ' + kc, '#ffd36a', 900);
+            doDmg(target, kc, { actor:a2, isSkill:!!o2.isSkill, isBurst:!!o2.isBurst, isAoe:!!o2.isAoe, fixedDmg:true, mustHit:true, ignoreEvasion:true, noCrit:true, noCounter:true, skillLabel:'大小姐的錢包', _leonaKc:true });
+            rc(target);
+          }
+        }catch(_eK1){ console.warn('[蕾歐娜 追加傷害]', _eK1); }
+      }
+      return ret;
     };
   }
   /* ── Codex LeonaFX(leona-fx.js 原樣內嵌):LeonaFX.draw(ctx,key,秒,施術者,目標[],低效能) 座標 {x,y,ally} ── */
