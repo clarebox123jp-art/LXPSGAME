@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218eh"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ef"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218eg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ek';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218el';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1267,8 +1267,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ek"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ek"></script>
+<script src="../muzha-test/pack-list.js?v=T1218el"></script>
+<script src="../muzha-test/pack-start.js?v=T1218el"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -8529,6 +8529,25 @@ function trRe(){const me=mySeatMP(),T=S0&&S0.mp?S0.trade:null,D=S0&&S0.trDone;
   +(TRPICK?'<div class="trP"><h4>勾選要交易的東西</h4><div class="trPL">'+(TRPICK.length?TRPICK.map((q,j)=>{const cur=myL.find(z=>z.c===q.c&&z.k===q.k);return '<label><input type="checkbox" data-j="'+j+'"'+(cur?' checked':'')+'>'+trIco(q)+esc(trName(q))+(q.max>1?' <input type="number" min="1" max="'+q.max+'" value="'+(cur?Math.min(cur.n,q.max):1)+'" data-n="'+j+'"> / '+q.max:'')+'</label>'}).join(''):'<small>包包裡沒有可以交易的東西</small>')+'</div><div class="trK"><button data-p="put" class="y">放入交易視窗</button><button data-p="x">取消</button></div></div>':'')+'</div>'}
  w.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;if(k==='pick'){TRPICK=trMine();TRSIG='';trRe();return}if(k==='ok'){trReq('ok~'+(T.ok[mi]?0:1));return}trReq(k)});
  w.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='put'){const L=[];w.querySelectorAll('.trPL input[type=checkbox]').forEach(c=>{if(!c.checked)return;const q=TRPICK[+c.dataset.j];if(!q)return;const ni=w.querySelector('input[data-n="'+c.dataset.j+'"]');L.push({c:q.c,k:q.k,n:q.c==='g'?1:Math.max(1,Math.min(q.max,Math.floor(+(ni?ni.value:1)||1)))})});TRPICK=null;trReq('set~'+trFmt(L));return}TRPICK=null;TRSIG='';trRe()})}
+/* ===== ★ T1218el 老師 12-23「迷宮中左下角隨時顯示物品獲得 LOG，才知道物品掉到誰身上」 =====
+   做法：算東西的那台(單人＝自己、連線＝隊長)每 0.4 秒比對一次「每個人的包包＋裝備袋＋至寶」，變多的就記一行「誰 獲得 什麼 ×幾個」；
+   連線時用隊長訊息通道(g)送給隊友，每台左下角都看得到同一份。只記變多(用掉、賣掉、交易給出去不記)。最新 5 行常駐，超過 12 秒的變淡。
+   緊急關閉：window._mzGlogOff=1 */
+let GLOG=[],GLOG_S=null,GLOG_R=null;
+function glogEl(){let el=document.getElementById('glog');if(!el){const st=document.createElement('style');st.textContent='#glog{position:fixed;left:12px;bottom:112px;z-index:7;pointer-events:none;display:flex;flex-direction:column;gap:3px;max-width:min(46vw,430px);font:800 15px/1.25 system-ui,sans-serif;zoom:var(--uk,1)}#glog div{background:rgba(20,22,40,.72);color:#fff;border-left:4px solid #ffcf4a;border-radius:8px;padding:3px 10px 3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .6s}#glog div.old{opacity:.5}#glog b{color:#ffe27a}#glog i{font-style:normal;color:#9fe8ff}body.mzTouch #glog{bottom:auto;top:132px;max-width:38vw;font-size:13px}';document.head.appendChild(st);el=document.createElement('div');el.id='glog';document.body.appendChild(el);try{if('ontouchstart' in window&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('mzTouch')}catch(e){}}return el}
+function glogDraw(){const el=glogEl(),on=!!(S0&&!S0.tut&&!window._mzGlogOff&&!(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()));el.style.display=on&&GLOG.length?'flex':'none';if(!on)return;const n=performance.now();el.innerHTML=GLOG.slice(-5).map(q=>'<div'+(n-q.t>12000?' class="old"':'')+'>🎒 '+(q.w?'<i>'+esc(q.w)+'</i> ':'')+'獲得 <b>'+esc(q.s)+'</b></div>').join('')}
+function glogAdd(w,s,net){GLOG.push({w:String(w||'').slice(0,24),s:String(s||'').slice(0,60),t:performance.now()});if(GLOG.length>40)GLOG.shift();glogDraw();if(!net)try{netMsg(['g',w||'',s])}catch(e){}}
+function glogSnap(){const o={g:{},v:{},t:{}};(S0.gearBag||[]).forEach(g=>{o.g[g.gid]=1});(S0.treBag||[]).concat(S0.myTre||[]).forEach(q=>{o.t[q.gid||q.id]=1});
+ const one=(s,I)=>{if(!I)return;const m=o.v[s]={};WH_IT.forEach(z=>{m['i'+z[0]]=I[z[0]]|0});m.irev=I.rev|0;for(const k in I.mats||{})m['m'+k]=I.mats[k]|0;for(const k in I.realmFood||{})m['f'+k]=I.realmFood[k]|0};
+ if(S0.mp){for(const s in S0.invS||{})one(s,S0.invS[s])}else one(0,S0.inv);return o}
+function glogName(key){const c=key[0],k=key.slice(1);if(c==='i'&&k==='rev')return '全隊復活';return trName({c,k})}
+function glogWho(s){if(!S0.mp)return '';try{return String(window.__mzMP.nameOf?.(+s)||(s+'P'))}catch(e){return s+'P'}}
+function glogScan(){try{if(!S0||S0.tut||S0.mp===2||window._mzGlogOff){if(!S0){GLOG_S=null;GLOG_R=null;if(GLOG.length){GLOG=[];glogDraw()}}return}
+  const n=glogSnap();if(GLOG_R!==S0||!GLOG_S){GLOG_R=S0;GLOG_S=n;GLOG=[];glogDraw();return}const p=GLOG_S;GLOG_S=n;
+  (S0.gearBag||[]).forEach(g=>{if(!p.g[g.gid]&&!g.lk)glogAdd(glogWho(g.own),(g.rn?g.rn+'・':'')+(g.n||'裝備'))});
+  (S0.treBag||[]).concat(S0.myTre||[]).forEach(q=>{if(!p.t[q.gid||q.id])glogAdd(glogWho(q.own||q.seat||partySeat()),'至寶 '+((TRE[q.id]||{}).n||''))});
+  for(const s in n.v){const a=n.v[s];let b=p.v[s];if(!b){   /* 這個人的包包是第一次用到才建立的：跟開局的基本包包比，第一件撿到的才不會漏記 */try{const I=JSON.parse(S0.inv0||'{}');b={};WH_IT.forEach(z=>{b['i'+z[0]]=I[z[0]]|0});b.irev=I.rev|0;for(const k in I.mats||{})b['m'+k]=I.mats[k]|0;for(const k in I.realmFood||{})b['f'+k]=I.realmFood[k]|0}catch(e){continue}}for(const k in a){const d=a[k]-(b[k]|0);if(d>0)glogAdd(glogWho(s),glogName(k)+' ×'+d)}}}catch(e){if(!glogScan._e){glogScan._e=1;console.warn('[glog]',e)}}}
+setInterval(()=>{glogScan();if(GLOG.length)glogDraw()},400);
 function giftNote(){const g=S0&&S0.mp&&S0.giftN&&S0.giftN[mySeatMP()];if(!g)return '';const by={};for(const key in g){const v=g[key];if(!Array.isArray(v))continue;const q={c:key[0],k:key.slice(1)};(by[v[0]]=by[v[0]]||[]).push(esc(trName(q))+' '+(v[1]|0)+' 個')}return Object.keys(by).map(n=>'<p class="bagN" style="color:#c2185b">🎁 來自 '+esc(n)+' 的贈禮：'+by[n].join('、')+'</p>').join('')}
 addEventListener('keydown',e=>{
  if(MRING){e.stopImmediatePropagation();const k=e.key;if(k==='Escape'){e.preventDefault();mateRingClose()}else if(k==='ArrowLeft'||k==='ArrowUp'||k==='a'||k==='w'){e.preventDefault();mrSel(MRING.sel-1)}else if(k==='ArrowRight'||k==='ArrowDown'||k==='d'||k==='s'){e.preventDefault();mrSel(MRING.sel+1)}else if(k==='Enter'||k===' '||k==='f'||k==='F'||k==='e'||k==='E'){e.preventDefault();mrPick(MRING.sel)}return}
@@ -19114,7 +19133,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClo
   tones(sq){try{const seq=String(sq).split(',').map(Number).filter(f=>f>20&&f<5000).slice(0,16),a=acx();seq.forEach((f,k)=>{const o=a.createOscillator(),gg=a.createGain(),t0=a.currentTime+.05+k*.55;o.type='triangle';o.frequency.value=f;gg.gain.setValueAtTime(0,t0);gg.gain.linearRampToValueAtTime(.35,t0+.03);gg.gain.exponentialRampToValueAtTime(.001,t0+.48);o.connect(gg);gg.connect(a.destination);o.start(t0);o.stop(t0+.5)})}catch(_){}},   /* ★ 12-20 聽力謎題：隊友那台也聽得到 */
   busy(){return !!((paused&&!S0?.resting)||CPEND?.s===S0)},say(t,ms){netMsg(['o',t,ms||2200])},
   hurtNet(t,d){if(!S0||!(d>=Math.max(3,(t.mh||0)*.01)))return;addTxt(S0.x,S0.y-70,'-'+Math.round(d),'#ff5a4a',1);t.hurtT=.35;shake=Math.max(shake,5);sfx('hurt');$('hurtv').style.opacity=1;clearTimeout(hurtFx.t);hurtFx.t=setTimeout(hurtFx,180)},   /* ★ 12-20 審查：隊友自己的英雄被打，原本只有血條默默變少 */
-  msgShow(a){if(a[0]==='b')return banner(a[1],a[2]);if(a[0]==='s'){if(!OP_SAY||window._mzSayOff)return;const e=S0.ens.find(x=>x.nid===a[1]);if(!e||!e.d)return;SAY.l=SAY.l.filter(b=>time<b.t1);SAY.l.push({e,s:String(a[2]).slice(0,80),t0:time,t1:time+(a[3]?1:2),boss:!!e.boss,fix:a[3]?{x:e.x,y:e.y-(e.d.h||60)}:null});return}if(a[0]==='o')toast(a[1],a[2]||1800,1);else if(a[0]==='t')addTxt(a[1],a[2],a[3],a[4],a[5])},
+  msgShow(a){if(a[0]==='b')return banner(a[1],a[2]);if(a[0]==='s'){if(!OP_SAY||window._mzSayOff)return;const e=S0.ens.find(x=>x.nid===a[1]);if(!e||!e.d)return;SAY.l=SAY.l.filter(b=>time<b.t1);SAY.l.push({e,s:String(a[2]).slice(0,80),t0:time,t1:time+(a[3]?1:2),boss:!!e.boss,fix:a[3]?{x:e.x,y:e.y-(e.d.h||60)}:null});return}if(a[0]==='g'){try{glogAdd(a[1],a[2],1)}catch(e){}return}if(a[0]==='o')toast(a[1],a[2]||1800,1);else if(a[0]==='t')addTxt(a[1],a[2],a[3],a[4],a[5])},
   starNet(){const s=S0?.bt?.star;return s?[Math.round(s.x),Math.round(s.y),Math.round(s.t*10)/10,s.fall]:null},   /* ★ 12-19 知識之星連線 */
   starSet(a){NSTAR=a?{x:a[0],y:a[1],t:a[2],fall:a[3],at:performance.now()}:null},
   kpEv(){return S0?.kpEv||null},
