@@ -403,6 +403,52 @@
       }finally{ _kcBusy = false; }
     }catch(e){ console.warn('[幻境迷宮] 知識幣入帳失敗', e); return { ok:false, reason:'error' }; }
   }
+  // ★★ v5.874.0 老師 12-23「工作台新增【轉換】分頁，可以把【幻境】洗鍊劑和【幻境】研磨劑轉換成主遊戲用的。1 天只能轉換 1 次，每次不限數量，可以兩個同時轉換，
+  //    最多到幻境或是主遊戲的持有上限；確認兩邊數量增減正確，避免換裝置或共用平板複製」 ★★
+  //   fgInfo()：主遊戲現在各有幾個、上限、今天換過了沒、累計換進來的總數(tg/tr)。
+  //   fgGive(編號, 研磨劑數, 洗鍊劑數)：加進主遊戲背包。防複製三道：
+  //   ・同一個編號只算一次(_fbClaimEvent('mzFgConv')，雲端登記、保留 14 天)：斷線重送不會加兩次。
+  //   ・一天一次也是雲端登記(_fbClaimEvent('mzFgDay')，跟著帳號)：換平板、兩台同時按都只有一次成功。
+  //   ・累計總數記在獎章統計 _medalStats.mzFgG／mzFgR(只增不減，各存檔槽合併取最大)：迷宮那邊拿它對帳，舊的迷宮存檔(別台平板)會被扣回已經換走的數量。
+  //   背包滿了放不下的不算換成功(回傳實際加了幾個，迷宮只扣這麼多)。
+  var FG_IDS = { g:'gear_grind_agent', r:'gear_reroll_agent' };
+  function _fgInfo(){
+    if(!_kcOk() || typeof backpackGet !== 'function' || typeof _medalStats === 'undefined' || !_medalStats) return null;
+    var mx = function(id){ try{ return Math.max(0, Math.floor(Number(W._bpMaxFor(id)) || 999)); }catch(_){ return 999; } };
+    return { g: Math.max(0, Math.floor(Number(backpackGet(FG_IDS.g)) || 0)), r: Math.max(0, Math.floor(Number(backpackGet(FG_IDS.r)) || 0)), gMax: mx(FG_IDS.g), rMax: mx(FG_IDS.r),
+             done: Math.floor(Number(_medalStats.mzFgDay) || 0) >= _kcToday(), tg: Math.floor(Number(_medalStats.mzFgG) || 0), tr: Math.floor(Number(_medalStats.mzFgR) || 0) };
+  }
+  async function _fgGive(id, g, r){
+    try{
+      var okN = function(n){ return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 999; };
+      if(!okN(g) || !okN(r) || g + r < 1) return { ok:false, reason:'amount' };
+      if(typeof id !== 'string' || !/^[A-Za-z0-9_]{8,40}$/.test(id)) return { ok:false, reason:'id' };
+      if(!_kcOk() || typeof W._fbClaimEvent !== 'function' || typeof W._lxpsSaveNow !== 'function' || typeof backpackAdd !== 'function' || typeof _medalStats === 'undefined' || !_medalStats) return { ok:false, reason:'state' };
+      if(_kcBusy) return { ok:false, reason:'busy' };
+      _kcBusy = true;
+      try{
+        var uid = W._gUserId, day = _kcToday();
+        var c = await W._fbClaimEvent('mzFgConv', id, 14);
+        if(c && c.already) return { ok:true, dup:true, g:0, r:0, info:_fgInfo() };
+        if(!(c && c.ok)) return { ok:false, reason:'claim' };
+        if(W._gUserId !== uid || !_kcOk()) return { ok:true, g:0, r:0, reason:'switched', info:_fgInfo() };
+        if(Math.floor(Number(_medalStats.mzFgDay) || 0) >= day) return { ok:true, g:0, r:0, reason:'day', info:_fgInfo() };
+        var d = await W._fbClaimEvent('mzFgDay', 'd' + day, 3);
+        if(d && d.already){ _medalStats.mzFgDay = day; return { ok:true, g:0, r:0, reason:'day', info:_fgInfo() }; }
+        if(!(d && d.ok)) return { ok:true, g:0, r:0, reason:'net', info:_fgInfo() };
+        if(W._gUserId !== uid || !_kcOk()) return { ok:true, g:0, r:0, reason:'switched', info:_fgInfo() };
+        var pg = g > 0 ? Math.max(0, Math.floor(Number(backpackAdd(FG_IDS.g, g, '幻境迷宮轉換')) || 0)) : 0;
+        var pr = r > 0 ? Math.max(0, Math.floor(Number(backpackAdd(FG_IDS.r, r, '幻境迷宮轉換')) || 0)) : 0;
+        _medalStats.mzFgG = Math.floor(Number(_medalStats.mzFgG) || 0) + pg;
+        _medalStats.mzFgR = Math.floor(Number(_medalStats.mzFgR) || 0) + pr;
+        _medalStats.mzFgDay = day;
+        var saved = false;
+        try{ saved = await W._lxpsSaveNow(12000); }catch(_s){ saved = false; }
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { fgConv: 1, grind: pg, reroll: pr, askG: g, askR: r, op: id }); }catch(_){}
+        return { ok:true, g:pg, r:pr, saved:!!saved, info:_fgInfo() };
+      }finally{ _kcBusy = false; }
+    }catch(e){ console.warn('[幻境迷宮] 研磨劑/洗鍊劑轉換失敗', e); return { ok:false, reason:'error' }; }
+  }
   W._mzBridge = {
     ver: MZ_VER,
     // ★ v5.665.0 這題(題目文字＋科目)玩家答對過了嗎?(找不到主題庫題目或沒登入 ⇒ false)
@@ -634,6 +680,10 @@
     kcGiveOpen: true,   // ★ v5.873.0 開放入帳(說明在上面 _kcGive)
     kcRoom: function(){ try{ return _kcOk() ? _kcRoom() : null; }catch(_){ return null; } },
     kcGive: function(id, n, why, kind){ return _kcGive(id, n, why, kind); },
+    // ★ v5.874.0 【幻境】研磨劑／洗鍊劑 轉成主遊戲用的(說明在上面 _fgGive)
+    fgOpen: true,
+    fgInfo: function(){ try{ return _fgInfo(); }catch(_){ return null; } },
+    fgGive: function(id, g, r){ return _fgGive(id, g, r); },
     // ★ 12-09 老師：迷宮右上角「🐞 錯誤回報」→ 走主程式的錯誤回報(GM 後台錯誤回報區看得到)。回傳 Promise<bool>
     bugReport: function(text, ctx){
       if(typeof W._fbSubmitBugReport !== 'function') return Promise.resolve(false);
