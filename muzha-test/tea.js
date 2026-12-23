@@ -519,14 +519,19 @@ function build(){css();el=document.createElement('div');el.id='tea';
   e.preventDefault();e.stopPropagation();teaSwap();return}
  });
  /* ★ 12-19 老師「茶館中點選左邊的角色頭像就可以開啟 P 的編組換角色」：P 鍵和點頭像共用 */
+ /* ★ 12-23 有暫停中的探險(存檔回茶館)：原本點頭像整個擋掉，連解鎖英雄都不行 ⇒ 改成打開英雄召集「只能看、只能解鎖，不能換隊」(A.lockForm)；
+    探險還開著在茶館休息(A.resting)照舊擋，提示改成說清楚什麼時候可以 */
  function teaSwap(){if(!open||modalOn()||tutOn)return;
-  if(A.resting||!NET&&A.sv&&A.sv()){A.toast('有暫停中的探險，結算後才能換角',2200);return}
+  var held=!NET&&A.sv&&A.sv();
+  if(A.resting||held&&!A.lockForm){A.toast('有暫停中的探險，結算後才能換角；要解鎖英雄也請等結算後，再點左邊的角色頭像',3200);return}
   keys={};tgt=pend=null;
-  if(NET)A.pickTea(NET.hero,NET.pickHero);
-  else (A.teaForm?function(cb){A.teaForm(cb)}:function(cb){A.pickTea(chars[0]?.k||A.leader,null,cb)})(function(){
+  var after=function(){
    teaPicked=true;var c=chars[0];if(c){c.k=A.leader;c.el.style.backgroundImage='url('+A.img(c.k,'walk')+')';c.el.style.backgroundSize='';c._sh=null;c._bk=null;sitOk(c.k)}
    teamDraw();hud()
-  });
+  };
+  if(held){A.toast('⏸ 有暫停中的探險：現在只能看英雄、解鎖英雄，不能換隊伍',3200);A.lockForm(after);return}
+  if(NET)A.pickTea(NET.hero,NET.pickHero);
+  else (A.teaForm?function(cb){A.teaForm(cb)}:function(cb){A.pickTea(chars[0]?.k||A.leader,null,cb)})(after);
  }
  window.__mzTeaSwap=teaSwap;
  document.addEventListener('keydown',function(e){if(!open)return;if(modalOn()||tutOn)return;var k=e.key.toLowerCase();if(e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;if(k==='p'||e.code==='KeyP')return;
