@@ -2285,6 +2285,30 @@ function sndBattleCry(){
 
 // ====== VFX ENGINE ======
 var FX_LAYER=null;
+/* ★ hq/mainfx(老師 12-23「簡陋的都改、不要奇怪的幾何或粗糙的線條」)技能以外的舊式特效(圓點/細線/圓框/方框/文字符號)
+   一律改播現成手繪圖(skill_fx.js FX.cardFx / FX.pointFx);WebP 被關或圖讀不到時才退回原本畫法。只動畫面,不動任何數值與流程。 */
+function _lxFxOk(){ try{ return !!(window.LXPS_FX && LXPS_FX.cardFx && LXPS_FX.on && LXPS_FX.on()); }catch(_){ return false; } }
+/* 顏色字串 → 色相(度);抓不到回 null。金色圖(色相約 45 度)要染成這個顏色時轉 (色相-45) 度 */
+function _lxFxHue(color){
+  try{
+    var c=String(color||''), r, g, b, m;
+    if((m=/^#([0-9a-f]{3})$/i.exec(c))){ r=parseInt(m[1][0]+m[1][0],16); g=parseInt(m[1][1]+m[1][1],16); b=parseInt(m[1][2]+m[1][2],16); }
+    else if((m=/^#([0-9a-f]{6})/i.exec(c))){ r=parseInt(m[1].slice(0,2),16); g=parseInt(m[1].slice(2,4),16); b=parseInt(m[1].slice(4,6),16); }
+    else if((m=/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(c))){ r=+m[1]; g=+m[2]; b=+m[3]; }
+    else return null;
+    var mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, h;
+    if(d<24) return null;   /* 接近白/灰:不染色 */
+    if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+    h=Math.round(h*60); if(h<0) h+=360; return h;
+  }catch(_){ return null; }
+}
+function _lxFxTint(color){ var h=_lxFxHue(color); return h==null?0:(h-45); }
+/* 顏色 → 最接近的屬性命中圖 */
+function _lxFxElByColor(color){
+  var h=_lxFxHue(color); if(h==null) return 'light';
+  if(h<20||h>=335) return 'fire'; if(h<40) return 'fire'; if(h<70) return 'light'; if(h<165) return 'grass';
+  if(h<200) return 'ice'; if(h<250) return 'water'; if(h<300) return 'dark'; return 'dark';
+}
 function ensureFxLayer(){
   if(FX_LAYER)return;
   FX_LAYER=document.createElement('div');
@@ -2338,6 +2362,8 @@ function cardRect(h){
 }
 function spawnParticles(cx,cy,opts){
   if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 技能改播 WebP 模板時,這個技能 case 的手寫粒子不畫(音效照舊) */
+  /* ★ hq/mainfx 小圓點 → 手繪光點炸開圖(一次一張圖,不再每顆圓點各自一個元素、各自跑動畫) */
+  try{ if(_lxFxOk()){ var _spS=Math.max(150,Math.min(300,((opts&&opts.spread)||60)*3.4)); if(LXPS_FX.pointFx('hit/P_burst',cx,cy-((opts&&opts.rise)?_spS*0.12:0),_spS,{hue:_lxFxTint(opts&&opts.color),ms:640,light:true,gap:320})) return; } }catch(_eSp){}
   ensureFxLayer();
   var count=opts.count||12,color=opts.color||'#fff',size=opts.size||6,spread=opts.spread||60;
   var duration=opts.duration||700,gravity=opts.gravity!==undefined?opts.gravity:0.3,rise=opts.rise||false;
@@ -2440,7 +2466,8 @@ function flashCard(h,color,dur){
   dur=dur||300;
   var el=document.getElementById('card-'+h.side+'-'+h.pos);if(!el)return;
   var f=document.createElement('div');
-  f.style.cssText='position:absolute;inset:0;border-radius:8px;background:'+color+';opacity:0.7;pointer-events:none;z-index:30;transition:opacity '+dur+'ms';
+  /* ★ hq/mainfx 原本整張卡平塗純色(蓋住臉和字) → 改成只亮邊緣的光暈,中間透明 */
+  f.style.cssText='position:absolute;inset:0;border-radius:8px;background:radial-gradient(ellipse at center,rgba(255,255,255,0) 38%,'+color+' 100%);opacity:0.85;pointer-events:none;z-index:30;transition:opacity '+dur+'ms';
   el.appendChild(f);
   setTimeout(function(){f.style.opacity='0';setTimeout(function(){if(f.parentNode)f.remove()},dur)},30);
 }
@@ -2454,7 +2481,7 @@ function flashScreen(color,dur){
   }catch(_){}
   ensureFxLayer();dur=dur||200;
   var f=document.createElement('div');
-  f.style.cssText='position:absolute;inset:0;background:'+color+';opacity:0.18;pointer-events:none;z-index:49;transition:opacity '+dur+'ms';
+  f.style.cssText='position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,0) 45%,'+color+' 100%);opacity:0.3;pointer-events:none;z-index:49;transition:opacity '+dur+'ms';   /* ★ hq/mainfx 整片平塗 → 四周暈光,中間不遮 */
   FX_LAYER.appendChild(f);
   setTimeout(function(){f.style.opacity='0';setTimeout(function(){if(f.parentNode)f.remove()},dur)},30);
 }
@@ -2468,6 +2495,14 @@ function showShieldVFX(h, type){
     halfDmg:{border:'rgba(160,100,255,0.9)', bg:'rgba(100,50,200,0.18)', glow:'0 0 28px rgba(160,100,255,0.9),0 0 56px rgba(120,60,220,0.4)'},
   };
   var c=colors[type]||colors.block;
+  /* ★ hq/mainfx(老師 12-23)原本是比卡片大 1.5 倍的純色方框(蓋到鄰卡和行動條) → 改播手繪護盾泡泡 T26,
+     大小收在單張卡片內;擋下=原色藍、免疫=綠、迴避=青、減半=紫(同一支圖換色相)。讀不到圖才退回方框(也縮回卡片大小)。 */
+  try{
+    if(_lxFxOk() && LXPS_FX.cardFx('tpl/T26', h, {k:1.12, ms:1150, hue:({immune:-70, evade:-22, halfDmg:58})[type]||0, gap:500, z:6})){
+      playSfx('sfx-defense',0.65);
+      return;
+    }
+  }catch(_eShV){}
   var uid='hx'+Math.floor(Math.random()*999999);
   var vfx=document.createElement('div');
   vfx.className='shield-vfx';
@@ -2496,7 +2531,9 @@ function beamFX(from,to,color,dur){
   var len=Math.sqrt(dx*dx+dy*dy);
   var ang=Math.atan2(dy,dx)*180/Math.PI;
   var b=document.createElement('div');
-  b.style.cssText='position:absolute;left:'+fr.x+'px;top:'+fr.y+'px;width:'+len+'px;height:3px;background:linear-gradient(90deg,transparent,'+color+',transparent);transform-origin:0 50%;transform:rotate('+ang+'deg) translateY(-1px);opacity:1;pointer-events:none;box-shadow:0 0 8px '+color+';transition:opacity '+dur+'ms';
+  /* ★ hq/mainfx 3px 細線 → 頭粗尾細的光束(漸層,不用模糊) + 目標端播屬性命中圖 */
+  b.style.cssText='position:absolute;left:'+fr.x+'px;top:'+(fr.y-9)+'px;width:'+len+'px;height:18px;background:linear-gradient(90deg,transparent 0%,'+color+' 30%,#ffffff 80%,'+color+' 95%,transparent 100%);clip-path:polygon(0 40%,100% 0,100% 100%,0 60%);transform-origin:0 50%;transform:rotate('+ang+'deg);opacity:0.92;pointer-events:none;transition:opacity '+dur+'ms';
+  try{ if(_lxFxOk()) LXPS_FX.cardFx(LXPS_FX.hitEl(_lxFxElByColor(color)), to, {k:1.15, ms:520, light:true}); }catch(_eBm){}
   FX_LAYER.appendChild(b);
   setTimeout(function(){b.style.opacity='0';setTimeout(function(){if(b.parentNode)b.remove()},dur)},50);
 }
@@ -2509,6 +2546,8 @@ function ringFX(h,color,dur){
     }
   }catch(_){}
   ensureFxLayer();dur=dur||600;
+  /* ★ hq/mainfx 細線圓框 → 手繪光環(金色光環圖依呼叫端顏色換色相),收在卡片內 */
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('hit/R_ring', h, {k:1.0, ms:560, hue:_lxFxTint(color), light:true, gap:400})) return; }catch(_eRg){}
   var rc=cardRect(h);if(!rc)return;
   var ring=document.createElement('div');
   ring.style.cssText='position:absolute;left:'+rc.x+'px;top:'+rc.y+'px;width:20px;height:20px;border-radius:50%;border:3px solid '+color+';transform:translate(-50%,-50%) scale(0.5);opacity:1;pointer-events:none;box-shadow:0 0 10px '+color;
@@ -2552,7 +2591,7 @@ function bannerFX(h,text,color,dur){
     return;
   }
   var b=document.createElement('div');
-  b.style.cssText='position:absolute;left:'+rc.x+'px;top:'+(rc.y-30)+'px;transform:translateX(-50%);color:'+color+';font-size:22px;font-weight:500;font-family:Share Tech Mono,monospace;pointer-events:none;text-shadow:0 0 8px '+color+',2px 2px 0 #000;white-space:nowrap;letter-spacing:2px';
+  b.style.cssText='position:absolute;left:'+rc.x+'px;top:'+(rc.y-30)+'px;transform:translateX(-50%);color:'+color+';font-size:25px;font-weight:900;pointer-events:none;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 rgba(0,0,0,0.85),0 0 10px '+color+';white-space:nowrap;letter-spacing:1px';   /* ★ hq/mainfx 等寬細字 → 遊戲主字體粗體＋黑描邊(跟傷害數字同一套) */
   b.textContent=text;
   FX_LAYER.appendChild(b);
   var anim=b.animate([
@@ -2572,7 +2611,7 @@ function zoneFlash(side,color,dur){
   dur=dur||500;
   var zone=document.getElementById(side==='p1'?'z1':'z2');if(!zone)return;
   var f=document.createElement('div');
-  f.style.cssText='position:absolute;inset:0;background:'+color+';opacity:0.25;pointer-events:none;border-radius:4px;transition:opacity '+dur+'ms';
+  f.style.cssText='position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,0) 40%,'+color+' 100%);opacity:0.4;pointer-events:none;border-radius:4px;transition:opacity '+dur+'ms';   /* ★ hq/mainfx 半場平塗 → 四周暈光,卡片不被蓋 */
   zone.appendChild(f);
   setTimeout(function(){f.style.opacity='0';setTimeout(function(){if(f.parentNode)f.remove()},dur)},30);
 }
@@ -2588,6 +2627,8 @@ function lightningFX(from,to,color,dur){
     }
   }catch(_){}
   ensureFxLayer();dur=dur||400;color=color||'#aaff00';
+  /* ★ hq/mainfx 鋸齒折線 → 目標身上播手繪落雷(T09 的命中段) */
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('hit/H_thunder', to, {k:1.3, ms:520, light:true})) return; }catch(_eLt){}
   var fr=cardRect(from),tr=cardRect(to);if(!fr||!tr)return;
   var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
@@ -2613,6 +2654,7 @@ function iceParticles(h){
       _wbFxCapture({ type:'iceParticles', side:h.side, pos:h.pos });
     }
   }catch(_){}
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('hit/H_ice', h, {k:1.25, ms:520, light:true})) return; }catch(_eIp){}   /* ★ hq/mainfx 圓點 → 手繪冰晶命中圖 */
   var rc=cardRect(h);if(!rc)return;
   for(var i=0;i<16;i++){(function(ii){setTimeout(function(){spawnParticles(rc.x,rc.y,{count:1,color:'#a8eeff',size:5,spread:40,duration:800,rise:true,gravity:-0.1})},ii*30)})(i)}
 }
@@ -2620,6 +2662,7 @@ function fireParticles(cx,cy,count){
   if(window.LXPS_FX && LXPS_FX.sup && LXPS_FX.sup()) return;   /* ★ v5.492.0 同上 */
   count=count||20;
   playSfx('sfx-explode',0.6);
+  try{ if(_lxFxOk() && LXPS_FX.pointFx('hit/H_fire', cx, cy, 260, {ms:520, light:true})) return; }catch(_eFp){}   /* ★ hq/mainfx 圓點 → 手繪火焰命中圖 */
   spawnParticles(cx,cy,{count:count,color:'#ff6600',size:8,spread:50,duration:600,rise:true,gravity:-0.5});
   setTimeout(function(){spawnParticles(cx,cy,{count:Math.floor(count/2),color:'#ffcc00',size:5,spread:40,duration:500,rise:true,gravity:-0.4})},100);
 }
@@ -2631,6 +2674,7 @@ function darkParticles(h){
       _wbFxCapture({ type:'darkParticles', side:h.side, pos:h.pos });
     }
   }catch(_){}
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('hit/H_dark', h, {k:1.25, ms:520, light:true})) return; }catch(_eDp){}   /* ★ hq/mainfx 圓點 → 手繪暗屬性命中圖 */
   var rc=cardRect(h);if(!rc)return;
   spawnParticles(rc.x,rc.y,{count:16,color:'#9b6dff',size:6,spread:55,duration:700,gravity:0.1});
   spawnParticles(rc.x,rc.y,{count:8,color:'#330055',size:10,spread:35,duration:900,gravity:0.05});
@@ -2643,6 +2687,7 @@ function holyParticles(h){
       _wbFxCapture({ type:'holyParticles', side:h.side, pos:h.pos });
     }
   }catch(_){}
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('hit/H_light', h, {k:1.25, ms:520, light:true})) return; }catch(_eHp){}   /* ★ hq/mainfx 圓點 → 手繪光屬性命中圖 */
   var rc=cardRect(h);if(!rc)return;
   spawnParticles(rc.x,rc.y,{count:20,color:'#ffe066',size:5,spread:60,duration:800,rise:true,gravity:-0.2});
   spawnParticles(rc.x,rc.y,{count:8,color:'#ffffff',size:3,spread:40,duration:600,rise:true,gravity:-0.3});
@@ -2655,6 +2700,7 @@ function healParticles(h){
       _wbFxCapture({ type:'healParticles', side:h.side, pos:h.pos });
     }
   }catch(_){}
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('ui/治療特效', h, {k:1.0, ms:1000, light:true, gap:900})) return; }catch(_eHl){}   /* ★ hq/mainfx 圓點＋圓框 → 手繪治療光(跟治療數字用的是同一支圖) */
   var rc=cardRect(h);if(!rc)return;
   try{window.LXPS_FXE_PORT?.accent?.(document.getElementById('card-'+h.side+'-'+h.pos),'heal')}catch(_){}
   spawnParticles(rc.x,rc.y,{count:16,color:'#3ec87a',size:5,spread:45,duration:700,rise:true,gravity:-0.3});
@@ -2834,7 +2880,7 @@ function _showVictoryBurstGif(){
   if(!document.getElementById('_victory-burst-style')){
     const st = document.createElement('style');
     st.id = '_victory-burst-style';
-    st.textContent = '@keyframes _victoryBurstFade{0%{opacity:0;transform:translate(-50%,-50%) scale(0.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}';
+    st.textContent = '@keyframes _victoryBurstFade{0%{opacity:0;transform:translate(-50%,-50%) scale(0.7)}12%{opacity:0.15;transform:translate(-50%,-50%) scale(0.88)}30%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}';
     document.head.appendChild(st);
   }
   document.body.appendChild(fx);
@@ -20983,6 +21029,7 @@ window._bvPrewarmBattle = function(){
           var _g  = (_bd && typeof BURST_GIF_DB !== 'undefined') ? BURST_GIF_DB[_bd.n] : null;
           var _gu = _g && (_g.gif || _g.url || _g.img);
           try{ if(_gu && window.LXPS_FX && LXPS_FX.fsHas && LXPS_FX.fsHas(_gu, _bd.n)) _gu = null; }catch(_eFsPw){}   /* ★ v5.527.0 已改即時繪製的全螢幕特效不必預載舊 GIF */
+          try{ if(_gu && window.LXPS_FX && LXPS_FX.isNewBurst && LXPS_FX.isNewBurst(_bd.n)) _gu = null; }catch(_eNbPw){}   /* ★ hq/mainfx 已改疊卡模板的爆發(蕾歐娜等)不再預載舊 GIF */
           if(_gu && typeof Image === 'function'){ var _im = new Image(); _im.decoding = 'async'; _im.src = _gu; }
         }catch(_){}
         // ── 特定技能影片(_SKILL_VIDEO_DB,如魔劍姬「神魔滅殺」):我方才會播,一併預熱 ──
@@ -36009,6 +36056,46 @@ function _wbContribUid(opts){
       8: [3.00, 1.25, 1.05, 75], 9: [7.00, 1.40, 1.10, 84], 10: [10.50, 1.50, 1.15, 92] } },
     comp: 0.5     // 各王技能強弱差距壓縮(開根號),保留個性又不會一招秒殺
   };
+  // ★ 木柵 BOSS 血量重新平衡(老師 12-23「主遊戲木柵關卡的boss血量太少了，重新平衡調整」)
+  //   根因:星級平衡把木柵定在 ★2～3,整場血量預算只有約 280～680,而且不看隊伍等級(等級越高王的畫面血量反而略降)⇒ 有練的隊三四回合就打完(半血鎖血、1HP 鎖血各佔一回合,等於血條本身沒擋到);
+  //         舊的「木柵浮動加成」(每級 +2%)算出的血量又在星級平衡這一步被整個蓋掉。
+  //   作法:只在「木柵關、有王、不是小怪戰」時,把整場血量預算乘上 k ×(1 + max(0, 隊伍平均等級 − lv0)× per)。
+  //         等級取出戰隊伍每位英雄的冒險等級(沒有資料＝Lv1,單隻封頂 lvCap),倍率再封頂 max。
+  //   只動血量,王的傷害、星數、獎勵都不變;日本/台灣/埃及/中國/主線/龍王/鬥技場完全不受影響。
+  //   def = 九尾空貓怪:平均 Lv10 以下完全不變(新手拿 S 開日本關的路不動),之後每級 +6% ⇒ Lv20 ×1.6、Lv30 ×2.2、Lv50 ×3.4。
+  //   by.apricot = 杏花妖(有兩名被魅惑的英雄,沒裝備的隊容易拖成僵局,所以加得比九尾少):Lv10 以下不變,之後每級 +4% ⇒ Lv20 ×1.4、Lv30 ×1.8、Lv50 ×2.6。
+  //   by.darkorb = 黑暗球‧希望型態(受擊必反擊、半血還會分出 3 個各半血的分身,沒裝備的隊本來就很吃力,所以加得少):
+  //         平均 Lv20 以下不變,之後每級 +1% ⇒ Lv30 ×1.1、Lv50 ×1.3。
+  //   係數來源:無頭瀏覽器自動戰鬥沙盤(12-23)。原提案 k1.5/每級 9%(Lv50 ×8.1)會讓 Lv1 新手隊勝率大跌(試跑 5 場 80%→0%)、
+  //         沒裝備的 Lv50 隊打杏花妖拖到 26 回合以上,所以改成現在這組(每格 20 場:沒裝備的隊約 5～8 回合、勝率大致持平;杏花妖 6%、黑暗球 2% 時勝率會掉,所以各降為 4%、1%)。
+  //   緊急關閉:window._LXPS_SB.mk.on = false ⇒ 回到修改前的血量。
+  if(!SB.mk) SB.mk = { on: true, lvCap: 50, max: 6,
+    def: { k: 1, lv0: 10, per: 0.06 },
+    by: { apricot: { k: 1, lv0: 10, per: 0.04 }, darkorb: { k: 1, lv0: 20, per: 0.01 } } };
+  // 回傳木柵 BOSS 戰的血量預算倍率(不適用時回 1)
+  function mkHpMul(hasBoss){
+    try{
+      var M = SB.mk;
+      if(!M || !M.on || !hasBoss) return 1;
+      if(typeof _adventureStage === 'undefined' || _adventureStage !== 'maokong') return 1;
+      if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return 1;
+      var v = W._currentBossVariantInfo, c = (v && v.id && M.by && M.by[v.id]) || M.def;
+      if(!c) return 1;
+      var cap = M.lvCap > 0 ? M.lvCap : 50, sum = 0, n = 0;
+      var L = (typeof _heroLevels !== 'undefined' && _heroLevels) ? _heroLevels : null;
+      ((typeof G !== 'undefined' && G && G.p1) || []).forEach(function(h){
+        if(!h || !h.name) return;
+        var lv = L ? +L[h.name] : 1;
+        if(!(lv >= 1)) lv = 1;          // 訪客、沒有等級資料、壞資料 ⇒ 當 Lv1
+        sum += Math.min(cap, lv); n++;
+      });
+      var avg = n ? sum / n : 1;
+      var m = (c.k > 0 ? c.k : 1) * (1 + Math.max(0, avg - (c.lv0 || 1)) * (c.per || 0));
+      if(!(m > 0) || !isFinite(m)) return 1;
+      return Math.max(1, Math.min(M.max > 0 ? M.max : 6, m));
+    }catch(_){ return 1; }
+  }
+  W._lxpsMkHpMul = function(){ return mkHpMul(true); };   // 給檢查/沙盤用
   function stageScore(){
     try{
       if(typeof _adventureMode === 'undefined' || !_adventureMode) return null;
@@ -36045,6 +36132,8 @@ function _wbContribUid(opts){
       var sumR = rs.reduce(function(a, b){ return a + b; }, 0) || 1;
       var hasBoss = rs.some(function(r){ return r >= 1; });
       var budget = SB.H10 * fH * (hasBoss ? 1 : SB.mini);
+      var mkM = mkHpMul(hasBoss);   // ★ 木柵 BOSS 血量重新平衡(其他關卡、小怪戰一律 1)
+      if(mkM !== 1) budget *= mkM;
       // 多 BOSS 關:王與菁英(份量 ≥0.5)加總超過一隻王時,全隊傷害等比例壓回一隻王的份量
       var heavy = hasBoss ? rs.reduce(function(a, r){ return a + (r >= SB.rElite ? r : 0); }, 0) : 0;
       var dm = heavy > 1 ? 1 / heavy : 1;
@@ -44276,6 +44365,10 @@ function _reviveFX(h){
   const cw=eR.width/sc;
   const ch=eR.height/sc;
 
+  /* ★ hq/mainfx(老師 12-23)原本是白色漸層光柱(filter:blur)＋三個圓圈框＋🪶✦ 文字字元、整張卡泛白
+     → 改播手繪復活模板 T31(光柱＋羽翼＋光環)。讀不到圖才退回原本畫法。 */
+  try{ if(_lxFxOk() && LXPS_FX.cardFx('tpl/T31', h, {k:1.6, ms:1250, big:true, gap:700})) return; }catch(_eRv){}
+
   // 1. 光柱
   const pillar=document.createElement('div');
   pillar.style.cssText=`position:absolute;left:${cx}px;top:${cy-ch*0.8}px;width:${cw*0.55}px;height:${ch*2.2}px;transform:translateX(-50%);background:linear-gradient(to top,rgba(255,255,200,0) 0%,rgba(255,255,180,0.55) 30%,rgba(255,255,255,0.75) 55%,rgba(200,255,220,0.5) 75%,rgba(255,255,200,0) 100%);pointer-events:none;z-index:55;filter:blur(8px);animation:revivePillar 1.6s ease-out forwards;`;
@@ -45267,11 +45360,17 @@ function spawnAttackBeam(attacker, target){
     inner.style.background =
       'linear-gradient(90deg,transparent 0%,' + c.core + ' 15%,' +
       c.mid + ' 45%,' + c.edge + ' 60%,' + c.mid + ' 78%,' + c.core + ' 92%,transparent 100%)';
-    inner.style.boxShadow =
-      '0 0 8px ' + c.glow + ',' +
-      '0 0 18px ' + c.glow + ',' +
-      '0 0 32px ' + c.glow;
+    inner.style.boxShadow = '0 0 14px ' + c.glow;   /* ★ hq/mainfx 三層發光 → 一層(省力);份量改由下面的命中圖負責 */
     wrap.appendChild(inner);
+    /* ★ hq/mainfx(老師 12-23)普攻原本只有一條細線＋整卡閃色 → 光束抵達時在目標身上播「攻擊者屬性」的手繪命中動畫
+       (T01～T17 單體模板的命中段,約 0.5 秒)。同一目標 260ms 內只播一次,多段普攻不會疊圖。 */
+    try{
+      if(_lxFxOk()){
+        const _abP = LXPS_FX.hitFor(attacker), _abT = target;
+        try{ LXPS_FX.load(_abP, function(){}); }catch(_){}
+        setTimeout(function(){ try{ if(_abT && _abT.curHp !== undefined) LXPS_FX.cardFx(_abP, _abT, {k:1.4, ms:520, big:true}); }catch(_){} }, 150);
+      }
+    }catch(_eAbH){}
 
     // 光束頭部:圓形光點強化抵達感
     const head = document.createElement('div');
@@ -45287,35 +45386,15 @@ function spawnAttackBeam(attacker, target){
 }
 
 function _hitStarBurst(cardEl){
-  const gc=document.getElementById('gc');
-  if(!gc||!cardEl) return;
-  const gcR=window._lxpsRect(gc);       /* ★ v5.627.0 同一格畫面共用量測結果(原:getBoundingClientRect) */
-  const eR=window._lxpsRect(cardEl);
-  const scale=gcR.width/1920;
-  const cx=(eR.left-gcR.left)/scale + eR.width/scale/2;
-  const cy=(eR.top-gcR.top)/scale + eR.height/scale/2;
-  const stars=['★','✦','✸','✺','⭐','💥','✵'];
-  const colors=['#ffee44','#ff9922','#ff4488','#44ffcc','#ff6644','#88ddff','#ffffff'];
-  const count=10;
-  for(let i=0;i<count;i++){
-    const angle=(i/count)*Math.PI*2 + Math.random()*0.4;
-    const dist=80+Math.random()*100;
-    const star=document.createElement('div');
-    star.textContent=stars[Math.floor(Math.random()*stars.length)];
-    const sz=18+Math.random()*22;
-    const col=colors[Math.floor(Math.random()*colors.length)];
-    star.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;font-size:${sz}px;color:${col};pointer-events:none;z-index:80;transform:translate(-50%,-50%);text-shadow:0 0 8px ${col},0 0 16px rgba(255,255,255,0.6);transition:none;`;
-    gc.appendChild(star);
-    const tx=Math.cos(angle)*dist;
-    const ty=Math.sin(angle)*dist;
-    // 動畫：向外炸開再淡出
-    star.animate([
-      {transform:`translate(-50%,-50%) scale(0.3)`,opacity:1},
-      {transform:`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(1.2)`,opacity:0.9,offset:0.4},
-      {transform:`translate(calc(-50% + ${tx*1.3}px),calc(-50% + ${ty*1.3}px)) scale(0.6)`,opacity:0}
-    ],{duration:480+Math.random()*150,easing:'cubic-bezier(0.2,0.8,0.4,1)',fill:'forwards'})
-    .finished.then(()=>{ if(star.parentNode) star.remove(); });
-  }
+  /* ★ hq/mainfx(老師 12-23「不要奇怪的幾何」)原本是 10 顆 ★✦💥 文字字元往外飛(貼紙感、每次受擊建 10 個元素)
+     → 改成一支手繪的金色十字閃光(從暈眩模板 T19 的命中瞬間剪出,約 0.28 秒)。
+     這張卡正在播技能/普攻的大動畫、或畫面上特效已經很多時自動略過;WebP 被關就只留卡片晃動,不再用文字符號。 */
+  try{
+    if(!cardEl || !cardEl.id || !_lxFxOk()) return;
+    const m = /^card-(p[12])-(\d+)$/.exec(cardEl.id);
+    if(!m) return;
+    LXPS_FX.cardFx('hit/H_spark', {side:m[1], pos:+m[2]}, {k:1.05, ms:270, light:true, gap:200, dy:-0.08});
+  }catch(_eHs){}
 }
 
 // ====== DICE OVERLAY ======
@@ -98184,14 +98263,14 @@ window._FM_DEFS = {
         g.shadowColor = '#ffe07a'; g.shadowBlur = 50; g.fillStyle = '#fff8e0'; g.fillRect(-120, -80, 240, 160); g.strokeStyle = '#d8a020'; g.lineWidth = 10; g.strokeRect(-110, -70, 220, 140);
         g.fillStyle = '#c8302a'; g.font = '900 54px "Noto Sans TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('獎狀', 0, -10); g.fillStyle = '#d8a020'; g.beginPath(); g.arc(70, 45, 20, 0, 6.283); g.fill();
         g.restore();
-        if(t > 0.25 && t < 0.55){ g.save(); g.globalAlpha = (0.55 - t) * 2; g.fillStyle = '#fffbe8'; g.fillRect(0, 0, 1920, H); g.restore(); }
+        if(t > 0.25 && t < 0.55){ g.save(); g.globalAlpha = (0.55 - t) * 0.7; g.fillStyle = '#fffbe8';   /* ★ hq/mainfx 整片白光降到兩成,不再蓋住戰場 */ g.fillRect(0, 0, 1920, H); g.restore(); }
         _drawP(g, ps, t);
       });
       _snd('ding', 1.0);
     },
     camera: function(){
       _canvasRun(0.7, function(g, t, u, H){
-        g.save(); g.globalAlpha = Math.max(0, 1 - u * 1.4); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, H); g.restore();
+        g.save(); g.globalAlpha = Math.max(0, 1 - u * 1.4) * 0.3; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, H); g.restore();   /* ★ hq/mainfx 相機閃光最多三成白 */
         g.save(); g.globalAlpha = Math.max(0, 1 - u); g.strokeStyle = '#ffffff'; g.lineWidth = 8; var m = 80;
         [[m, m, 1], [1920 - m, m, 2], [m, H - m, 3], [1920 - m, H - m, 4]].forEach(function(c){ var sx = (c[2] % 2) ? 1 : -1, sy = c[2] <= 2 ? 1 : -1; g.beginPath(); g.moveTo(c[0], c[1] + sy * 90); g.lineTo(c[0], c[1]); g.lineTo(c[0] + sx * 90, c[1]); g.stroke(); });
         g.restore();
@@ -98257,7 +98336,17 @@ window._FM_DEFS = {
       _snd('dong', 1.0, 260); for(var m = 0; m < Math.min(n, 6); m++) _snd('ting', 0.6, 450 + m * 70);
     }
   };
-  V.play = function(key, a, ts, o){ try{ var f = key && V.FX[key]; if(f) f(a, ts || [], o || {}); }catch(_e){ try{ console.warn('[CN2X 特效 ' + key + ']', _e); }catch(_){} } };
+  /* ★ hq/mainfx(老師 12-23 第 10 筆)學生原創英雄的畫布特效多數很小很淡 → 原本的畫面照播,另外在卡片上疊一支現成手繪模板當主體。
+     [圖, 放大倍率, 延遲毫秒, 播放毫秒, 色相位移, 對象(1=只打第一個目標 / 's'=自己 / 其他=每個目標)] 專屬新圖已列入給 Codex 的清單。 */
+  V.TPLX = { gearSlash:['tpl/T11', 1.5, 120, 1150, 0], steamVent:['tpl/T03', 1.4, 300, 1150, 0], greatBlade:['tpl/T13', 1.75, 300, 1150, 0, 1],
+    rainbow:['tpl/T15', 1.5, 400, 1150, 0], certificate:['tpl/T15', 1.6, 150, 1150, 0, 1], redFist:['tpl/T01', 1.6, 180, 1150, 0, 1],
+    bloodWave:['tpl/T17', 1.5, 150, 1150, 80], nails:['hit/H_earth', 1.3, 180, 520, 0], hammer:['tpl/T11', 1.75, 280, 1150, 0, 1], work:['tpl/T28', 1.3, 0, 1150, 0, 's'] };
+  V.tplx = function(key, a, ts){
+    var m = V.TPLX[key], FXm = W.LXPS_FX; if(!m || !FXm || !FXm.cardFx || V.fxOff()) return;
+    var list = m[5] === 's' ? [a] : (m[5] === 1 ? (ts || []).slice(0, 1) : (ts || []).slice(0, 4));
+    list.forEach(function(h, i){ if(!h) return; setTimeout(function(){ try{ FXm.cardFx(m[0], h, { k:m[1], ms:m[3], hue:m[4] || 0, big:m[3] > 600, light:m[3] <= 600, gap:300 }); }catch(_){} }, m[2] + i * 110); });
+  };
+  V.play = function(key, a, ts, o){ try{ var f = key && V.FX[key]; if(f){ f(a, ts || [], o || {}); V.tplx(key, a, ts || []); } }catch(_e){ try{ console.warn('[CN2X 特效 ' + key + ']', _e); }catch(_){} } };
   // ── 天氣幕(依 wVfx 鍵):目前只有血雨;沒對應鍵的天氣只顯示卡片標籤 ──
   V.WEATHER = {
     bloodRain: { css:'#_cn2x-wx-bloodRain{position:absolute;inset:0;pointer-events:none;z-index:650;opacity:0.55;mix-blend-mode:screen;'
@@ -100328,6 +100417,33 @@ window._FM_DEFS = {
     return b;
   };
   W._leonaDropMult = function(){ var p = pct(); return p > 0 ? 1 + p / 100 : 1; };
+  /* ★ 12-23 天賦追加傷害(持有知識幣 × KC_DMG_RATE,上限 LEONA_KC_DMG_CAP 點;老師沒說上限 ⇒ 先不設) */
+  L.KC_DMG_RATE = 0.001; L.LEONA_KC_DMG_CAP = Infinity;
+  function kcAmt(a){
+    try{
+      if(!isL(a) || payer(a) !== 'me') return 0;
+      var n = Math.floor(bal() * (L.KC_DMG_RATE > 0 ? L.KC_DMG_RATE : 0)), cap = L.LEONA_KC_DMG_CAP;
+      if(typeof cap === 'number' && cap >= 0 && n > cap) n = Math.floor(cap);
+      return (n > 0 && isFinite(n)) ? n : 0;
+    }catch(_){ return 0; }
+  }
+  L.kcDmg = kcAmt;
+  function hpSum(t){ var n = Math.max(0, +t.curHp || 0); try{ (t.buffs || []).forEach(function(b){ if(b && b.type === 'shield'){ var v = (typeof _lxpsShAmt === 'function') ? _lxpsShAmt(b) : (b._amt != null ? b._amt : b.amt != null ? b.amt : b.val); n += Math.max(0, +v || 0); } }); }catch(_){} return n; }
+  function kcWant(target, rawDmg, o){
+    var a = o.actor;
+    if(!hasG() || !isL(a) || !target || a === target || !a.side || a.side === target.side) return 0;
+    if(!(typeof rawDmg === 'number' && rawDmg > 0) || !(target.curHp > 0)) return 0;
+    if(o.isHeal || o._isDot || o._isDotTick || o._fromBurn || o.isRebound || o.isReflect || o._cstReact) return 0;
+    return kcAmt(a);
+  }
+  /* 同一招對同一個目標只追加一次:同回合、同一種出手(普攻/技能/爆發＋招名)、2.5 秒內算同一招 */
+  function kcMark(a, t, o){
+    var k = (G.round || 0) + '|' + (o.isBurst ? 'b' : o.isSkill ? 's' : 'n') + '|' + (o.skillLabel || o.skillName || ''), now = Date.now();
+    var m = t._leonaKcHit;
+    if(m && m.k === k && m.a === a && now - m.t < 2500) return false;
+    t._leonaKcHit = { k:k, a:a, t:now };
+    return true;
+  }
   /* doDmg 最外層:天賦花錢免疫＋普攻特效 */
   if(typeof doDmg === 'function'){
     var _dd = doDmg;
@@ -100353,7 +100469,24 @@ window._FM_DEFS = {
           if(!act._leonaAtkFx || t0 - act._leonaAtkFx > 400){ act._leonaAtkFx = t0; fxRun('attack', act, [target]); }
         }
       }catch(_eL){ console.warn('[蕾歐娜 doDmg]', _eL); }
-      return _dd.apply(this, arguments);
+      /* ★ 12-23 老師:天賦新增「每次攻擊另外追加一筆固定傷害 = 持有知識幣 × 0.1%」(原本那筆傷害完全不變)。
+         規則:①只有我方、正在玩的玩家的蕾歐娜(與花錢同一個來源 payer/bal);對手、存檔沒載好 ⇒ 0 ②原本那一下真的打中(目標血或護盾有少)才追加
+         ③同一招對同一個目標只追加一次(多段不重複);全體招每個目標各一次 ④持續傷害、反彈、治療不追加 ⑤追加傷害照她技能的固定傷害處理(必中、不暴擊、不吃屬性、不引發還手)。 */
+      var kc = 0, hp0 = 0;
+      try{ if(!(opts && opts._leonaKc)){ kc = kcWant(target, rawDmg, opts || {}); if(kc > 0) hp0 = hpSum(target); } }catch(_eK0){ kc = 0; }
+      var ret = _dd.apply(this, arguments);
+      if(kc > 0){
+        try{
+          var o2 = opts || {}, a2 = o2.actor;
+          if(target.curHp > 0 && hpSum(target) < hp0 && kcMark(a2, target, o2)){
+            say('👛 [' + a2.name + '] 「大小姐的錢包」追加 ' + kc + ' 點傷害!(持有知識幣的 0.1%)');
+            ban(target, '👛 追加 ' + kc, '#ffd36a', 900);
+            doDmg(target, kc, { actor:a2, isSkill:!!o2.isSkill, isBurst:!!o2.isBurst, isAoe:!!o2.isAoe, fixedDmg:true, mustHit:true, ignoreEvasion:true, noCrit:true, noCounter:true, skillLabel:'大小姐的錢包', _leonaKc:true });
+            rc(target);
+          }
+        }catch(_eK1){ console.warn('[蕾歐娜 追加傷害]', _eK1); }
+      }
+      return ret;
     };
   }
   /* ── Codex LeonaFX(leona-fx.js 原樣內嵌):LeonaFX.draw(ctx,key,秒,施術者,目標[],低效能) 座標 {x,y,ally} ── */
@@ -100391,6 +100524,15 @@ window._FM_DEFS = {
   function fxRun(key, a, targets){
     /* 音效:每個特效一次;爆發若片內已播過金幣聲(4 秒內)就不重播 */
     if(!(key === 'burst' && W._leonaBurstSfxAt && Date.now() - W._leonaBurstSfxAt < 4000)) snd(key);
+    /* ★ hq/mainfx(老師 12-23 第 11 筆)原本只有幾顆很小的黃色光點 → 兩招與防禦補上現成手繪模板(小光點保留當點綴):
+       千金一擲=光屬性單體命中、大小姐的施捨=全體治療、用錢擋下=金色護盾泡泡。爆發改走 skill_fx.js 的模板組合。 */
+    try{
+      if(typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden){
+        if(key === 's1' && targets && targets[0]) LXPS_FX.cardFx('tpl/T15', targets[0], {k:1.75, ms:1050, big:true});
+        else if(key === 's2') LXPS_FX.sideFx('tpl/T25', a.side, 1400);
+        else if(key === 'guard') LXPS_FX.cardFx('tpl/T26', a, {k:1.12, ms:1150, hue:-155, gap:500});
+      }
+    }catch(_eLfx){}
     try{
       if(W._lxpsFsOff || W._lxpsAnimOff || W._lxpsFxOff || document.hidden || _live > 2) return;
       if(typeof ensureFxLayer === 'function') ensureFxLayer();

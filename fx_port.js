@@ -357,6 +357,12 @@
       var ax = null; try{ ax = (opts && opts.actor && typeof cardRect === 'function') ? cardRect(opts.actor) : null; }catch(_){}
       var dir = (ax && ax.x > rc.x) ? -1 : 1;
       var cx = rc.x / sc, cy = rc.y / sc, sn = h.sn;
+      /* ★ hq/mainfx(老師 12-23 第 12 筆)雷=細白折線、風=橢圓線圈、土=深棕碎石(深色卡上看不到)＋紫色鋸齒連鎖
+         → 這三種屬性的一般命中改播手繪短動畫(T09/T07/T11 單體模板的命中段);爆發級命中與其他屬性照舊。
+         這張卡正在播技能大動畫或畫面特效已多時 cardFx 會自己略過(回 true),不再補畫線條。 */
+      if(!h.big && (el === 'thunder' || el === 'wind' || el === 'earth')){
+        try{ if(window.LXPS_FX && LXPS_FX.cardFx && LXPS_FX.on && LXPS_FX.on() && LXPS_FX.cardFx('hit/H_' + el, target, { k: 1.25, ms: 520, light: true })){ P.stats.hits++; return; } }catch(_){}
+      }
       var ok = false;
       withOwnRandom(function(){
         ok = window.FXE.hit(el, cx, cy, { big: h.big, dir: dir, foot: rc.h * 0.36 / sc });
@@ -396,12 +402,30 @@
   P.hit = H;
   // 僅呈現畫面，沿用全域的動畫、平板與省電選項。
   var previousTags=new WeakMap(), activeAccents=0;
-  P.accent=function(node,kind){
+  /* ★ hq/mainfx(第 14 筆)不利狀態上身的那一刻,依狀態種類播對應的手繪模板:暈眩/麻痺=T19 轉星星、冰凍=T20 冰塊、
+     封印/禁動=T21 禁錮、睡眠/魅惑/混亂/失明=T22、其他(中毒/燃燒/易傷…)=T23 弱化。常駐的狀態小圖示沒有現成素材,已列入給 Codex 的清單。 */
+  function badTpl(t){
+    t=String(t||'');
+    if(/stun|dizz|faint|para/i.test(t))return 'T19';
+    if(/freez|frozen|ice/i.test(t))return 'T20';
+    if(/seal|trap|lock|bind|prison|noatk|immob|root/i.test(t))return 'T21';
+    if(/sleep|charm|confus|blind|dream|nightmare/i.test(t))return 'T22';
+    return 'T23';
+  }
+  P.accent=function(node,kind,stType){
     if(!node || !node.animate || document.hidden || !enabled('hit') || reduced()) return;
     var small=quality()>0,cap=small?3:8;
     if(activeAccents>=cap)return;
     var color=({heal:'#6affc0',good:'#ffd263',bad:'#df8dff',right:'#72efff',wrong:'#ff8c87'})[kind];
     if(!color)return;
+    /* ★ hq/mainfx(老師 12-23 第 20 筆)戰鬥卡上「新增益/新減益」原本只有一圈細線＋小方塊(幾乎看不出來)
+       → 改播手繪模板:增益=T28 金色上升光、減益=T23 紫色弱化;卡片正在播大動畫或特效已多時自動略過。讀不到圖才畫原本的細框。 */
+    if(kind==='good'||kind==='bad'){
+      try{
+        var m=/^card-(p[12])-(\d+)$/.exec(node.id||'');
+        if(m && window.LXPS_FX && LXPS_FX.cardFx && LXPS_FX.on && LXPS_FX.on() && LXPS_FX.cardFx('tpl/'+(kind==='good'?'T28':badTpl(stType)),{side:m[1],pos:+m[2]},{k:1.15,ms:1150,light:true,gap:1400})) return;
+      }catch(_){}
+    }
     var ring=document.createElement('span');
     ring.setAttribute('aria-hidden','true');
     ring.style.cssText='position:absolute;inset:2px;border-radius:inherit;pointer-events:none;z-index:3;overflow:hidden;box-shadow:inset 0 0 0 2px '+color+',inset 0 0 14px '+color+'66';
@@ -423,7 +447,7 @@
     (h.status||[]).forEach(function(s){tags.add('bad:'+s.type+(s._strong?'!':''))});
     (h.buffs||[]).forEach(function(b){tags.add('good:'+b.type)});
     previousTags.set(h,tags);
-    if(before)for(var key of tags)if(!before.has(key)){P.accent(node,key.split(':')[0]);break;}
+    if(before)for(var key of tags)if(!before.has(key)){P.accent(node,key.split(':')[0],key.split(':')[1]);break;}
   };
 
   /* 共用:FXE 品質跟著設定走;流暢模式切換/分頁隱藏 */
