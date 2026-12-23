@@ -278,8 +278,29 @@ function W(){return A.wh()}
    公開版照舊直接改倉庫那份數字。 kcPay／kcGain 都是「主遊戲確認成功才執行 done」，失敗就什麼都不變。 */
 var kcBusy=0;
 function kcF(){return !!(window.__mzMode&&window.__mzMode.MZF_ON)}
-function kcHave(w){if(!kcF())return w.kc;var K=window.__mzKc;return K&&K.ready()?K.get():0}
-function kcPay(w,p,why,done){if(!kcF()){w.kc-=p;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的茶館商店還沒有開放，先不能買東西',2600);return}if(kcBusy)return;kcBusy=1;
+/* ★ 12-23 老師「茶館內改成花真的知識幣」：從主遊戲登入時買東西扣主遊戲的知識幣(game.html 的 __mzTeaKc)。
+   先把「要買什麼＋操作編號」記進倉庫存檔(w.teaPay)再扣款，扣成功和給東西同一次存檔；中途關掉或網路斷，下次進茶館用同一個編號再問一次：扣過就補給東西，不會扣兩次。
+   賣材料／成就／信箱拿到的仍是迷宮專用知識幣(金額由學生裝置決定，不可換成真的)。 */
+function kcR(){try{return window.__mzTeaKc?window.__mzTeaKc.state():'maze'}catch(e){return 'maze'}}
+function kcTxt(w){var r=kcF()?'maze':kcR();return r==='wait'?'確認中…':String(kcHave(w))}
+function kcNm(){return !kcF()&&kcR()!=='maze'?'主遊戲知識幣':'知識幣'}
+function kcMz(){return !kcF()&&kcR()!=='maze'?'迷宮專用知識幣':'知識幣'}
+function payGive(w,g){if(!g)return;if(g.t==='i')w.i[g.k]=(w.i[g.k]|0)+1;else if(g.t==='f'){w.food=w.food||{};w.food[g.k]=(w.food[g.k]|0)+1}else if(g.t==='g'){var f=fgWk(w);if(g.k==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}}}
+var payT=0,payT2=0;
+function payResume(){try{if(kcF()||kcBusy||kcR()!=='real')return;var w=W(),o=w.teaPay,T=window.__mzTeaKc;if(!o||typeof o!=='object')return;
+  if(!(o.n>0)||!o.id||Date.now()-(+o.at||0)>13*864e5){delete w.teaPay;save();return}   /* 主遊戲的操作編號只保留 14 天，過期不可再送(會變成重扣) */
+  if(o.u!==T.uid()||Date.now()-payT<8000)return;payT=Date.now();kcBusy=1;
+  T.spend(o.id,o.n,o.why).then(function(r){kcBusy=0;if(r!=='ok')return;var w=W();if(!w.teaPay||w.teaPay.id!==o.id)return;delete w.teaPay;payGive(w,o.g);A.whLog('補上之前買的',{n:o.nm||''},'主遊戲知識幣 -'+o.n);save();A.toast('之前買的「'+(o.nm||'東西')+'」已經放進倉庫',3200);hud()},function(){kcBusy=0})}catch(e){kcBusy=0}}
+function payReal(w,p,why,done,g,nm){var T=window.__mzTeaKc;if(kcBusy)return;if(w.teaPay){payT=0;payResume();A.toast('上一筆購買還在確認，請等一下再買',2800);return}
+ if(kcHave(w)<p)return;var id='mztea_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);w.teaPay={id:id,n:p,u:T.uid(),g:g,nm:nm,why:why,at:Date.now()};
+ if(A.whStore()===false){delete w.teaPay;A.toast('倉庫存檔沒有成功，所以沒有買',2800);return}
+ kcBusy=1;payT=Date.now();A.toast('正在向主遊戲付款…',1600);
+ T.spend(id,p,why).then(function(r){kcBusy=0;var w=W();if(!w.teaPay||w.teaPay.id!==id)return;
+  if(r==='ok'){delete w.teaPay;done();hud();return}
+  if(r==='unk'){A.toast('網路不穩，正在確認有沒有付款成功。付過的話，東西會自動放進倉庫',4200);setTimeout(payResume,9000);return}
+  delete w.teaPay;save();A.toast(r==='short'?'主遊戲的知識幣不夠，沒有買':'知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0})}
+function kcHave(w){if(!kcF()){var r=kcR();return r==='real'?window.__mzTeaKc.get():r==='wait'?0:w.kc}var K=window.__mzKc;return K&&K.ready()?K.get():0}
+function kcPay(w,p,why,done,g,nm){if(!kcF()){var r=kcR();if(r==='real'){payReal(w,p,why,done,g,nm);return}if(r==='wait'){A.toast('正在確認你的主遊戲資料，請等一下再買',2600);return}w.kc-=p;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的茶館商店還沒有開放，先不能買東西',2600);return}if(kcBusy)return;kcBusy=1;
  K.spend(p,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0;A.toast('知識幣沒有扣成功，所以沒有買。請再試一次',2800)})}
 function kcGain(w,n,id,why,done){if(!kcF()){w.kc=(w.kc|0)+n;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的知識幣獎勵還沒有開放，先不能領',2600);return}if(kcBusy)return;kcBusy=1;
  K.give(id,n,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('知識幣沒有領成功，請再試一次',2800)},function(){kcBusy=0;A.toast('知識幣沒有領成功，請再試一次',2800)})}
@@ -695,7 +716,7 @@ function paint(){var L=$('teaL'),h='',i;try{var sx=CFG.spots.filter(function(s){
 function mealFloat(){var L=$('teaL');if(!L)return;var d=$('teaDish'),w=W(),m=w&&w.meal;if(!m){if(d)d.remove();return}
  var r=RCP.filter(function(x){return x.id===m.id})[0];if(!d){d=document.createElement('div');d.id='teaDish';d.className='teaDish teaWk';d.dataset.id='meal';d.style.left='62.6%';d.style.top='27.5%';d.style.zIndex='7900';L.appendChild(d)}
  if(d.dataset.k!==m.id+m.q){d.dataset.k=m.id+m.q;d.innerHTML=dishArt(r,64);d.title=m.n+'（點我去吃）'}}
-function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+'知識幣 '+kcHave(w);var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
+function hud(){var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+kcNm()+' '+kcTxt(w);payResume();if(kcR()==='wait'){clearTimeout(payT2);payT2=setTimeout(hud,2500)}var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  var _wx=weather==='rain'?'rain':weather==='fog'?'fog':'sunny';$('teaTt').innerHTML=tui('house')+'<b class="tlab">冒險者茶館</b>'+tui(night?'night':'day')+(_wx==='sunny'?'':tui(_wx));$('teaTt').title=(night?'夜晚':'白天')+'・'+(_wx==='rain'?'下雨':_wx==='fog'?'起霧':'晴天');   /* ★ T1218at 老師：白天/夜晚、天氣改成圖示，省空間不擠兩行 */
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=helpTxt()}
@@ -1151,7 +1172,7 @@ function teaMaterialClick(ev){
    return
   }
   A.sfx('sfx-sell-item',.6)
-  if($('teaMaterials')){$('teaMaterials').innerHTML=teaMaterialRows(w);openShop('售出 '+q.n+'，知識幣 +'+price)}
+  if($('teaMaterials')){$('teaMaterials').innerHTML=teaMaterialRows(w);openShop('售出 '+q.n+'，'+kcMz()+' +'+price)}
  })
 }
 function giftPanel(w){
@@ -1176,7 +1197,7 @@ function openShop(msg){
   var list=$('teaShopList')
   if(!list)return
   var state=W(),balance=kcHave(state),weekly=fgWk(state)
-  $('teaShopBalance').textContent=balance
+  $('teaShopBalance').textContent=kcTxt(state)
   $('teaShopStatus').textContent=msg
   list.querySelectorAll('.teaB,.teaF,.teaG').forEach(function(btn){
    var k=btn.dataset.k,m=btn.dataset.m,price,info,sold=false
@@ -1196,7 +1217,7 @@ function openShop(msg){
   })
   return
  }
- var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　📘 你有知識幣 <b id="teaShopBalance">'+kcHave(w)+'</b></p><div id="teaShopStatus" role="status" style="color:#2e7d32;font-weight:700;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div><div id="teaShopList" class="teaScr" style="text-align:left">'+giftPanel(w)+'<p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
+ var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　📘 你有'+kcNm()+' <b id="teaShopBalance">'+kcTxt(w)+'</b></p>'+(!kcF()&&kcR()!=='maze'?'<p class="teaRealN" style="margin:2px 0 6px;color:#b3261e;font-weight:800">⚠ 在這裡買東西，花的是主遊戲「真正的知識幣」。賣東西和探險拿到的是迷宮專用知識幣（你有 '+(w.kc|0)+'），先幫你保留。</p>':'')+'<div id="teaShopStatus" role="status" style="color:#2e7d32;font-weight:700;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div><div id="teaShopList" class="teaScr" style="text-align:left">'+giftPanel(w)+'<p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
  SHOP.forEach(function(x){x=x.slice();x[2]=logPrice(w,x[2]);var inf=(A.itemInfo&&A.itemInfo(x[0]))||{};h+='<div class="bagR"><span class="bi">'+(A.itemIc?A.itemIc(x[0]):A.icI(x[0]))+'</span><div style="flex:1"><b>'+x[1]+'</b>'+(inf.d?'<small class="teaD">'+inf.d+'</small>':'')+'<small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(kcHave(w)<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
  h+='<p class="plh" style="margin:8px 0 4px">🧺 食材（拿去爐灶做料理；放在食材籃，不佔倉庫格子）</p>';
  h+=kitchenTabs(false)
@@ -1209,8 +1230,8 @@ function openShop(msg){
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
  [].forEach.call($('mbox').querySelectorAll('.teaB'),function(b){b.onclick=function(){var k=b.dataset.k,p=+b.dataset.p,w=W();if(kcHave(w)<p)return;if(!A.tcfg().keep){A.toast('老師目前沒有開放把道具放進個人倉庫，先不能買道具',2600);return}if(!(w.i[k]>0)&&A.whCount()>=A.WH_MAX){A.toast('個人倉庫滿了（'+A.WH_MAX+' 格），先整理一下再來買',2600);return}
-   if((w.i[k]|0)>=99){A.toast('倉庫裡這樣東西已經有 99 個，放不下了',2200);return}var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')})}});
- [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(kcHave(w)<logPrice(w,f[2]))return;kcPay(w,logPrice(w,f[2]),'茶館買 '+f[1],function(){var w=W();w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')})}});
+   if((w.i[k]|0)>=99){A.toast('倉庫裡這樣東西已經有 99 個，放不下了',2200);return}var nm=b.parentNode.querySelector('b').textContent;kcPay(w,p,'茶館買 '+nm,function(){var w=W();w.i[k]=(w.i[k]|0)+1;A.whLog('向茶老伯買',{n:nm},kcNm()+' -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+nm+' ×1')},{t:'i',k:k},nm)}});
+ [].forEach.call($('mbox').querySelectorAll('.teaF'),function(b){b.onclick=function(){var k=b.dataset.k,f=FOOD[k],w=W();if(kcHave(w)<logPrice(w,f[2]))return;kcPay(w,logPrice(w,f[2]),'茶館買 '+f[1],function(){var w=W();w.food=w.food||{};w.food[k]=(w.food[k]|0)+1;save();A.sfx('sfx-sell-item',.6);openShop('買了 '+f[1]+' ×1')},{t:'f',k:k},f[1])}});
  closeBtn('teaX')}
 /* --- 工作桌：裝備洗鍊、研磨（老師 12-13「洗鍊和研磨 只能在茶館進行。茶館新增一個工作桌」「直接搬主遊戲的系統即可」） ---
    規則、數值照搬主遊戲 game_adv.js 51747～52208（_lxpsGrindCalc／_lxpsRerollPool／_lxpsRerollAffix／_lxpsForgeGo／_lxpsForgeChoose）：
@@ -1471,7 +1492,7 @@ function foodUse(k){var a=RCP.filter(function(r){return kitchenReleased(r.zone)&
 var FG_D={g:'在工作桌用：把裝備的一條詞條數值磨高（不會失敗）',r:'在工作桌用：把裝備的一條詞條換成新的（可以選要不要換）'};
 function fgShopHtml(w){var f=fgWk(w),h='<p class="plh" style="margin:8px 0 4px">🛠️ 工作桌用的材料（每週一重新計算，各限買 '+FG_WEEK+' 個；不佔倉庫格子）</p>';
  ['g','r'].forEach(function(m){var bought=m==='g'?f.bg:f.br,p=logPrice(w,FG_PRICE[m]),no=kcHave(w)<p||bought>=FG_WEEK;h+='<div class="bagR"><span class="bi" style="font-size:26px">'+teaArt(m==='g'?30:31,32)+'</span><div style="flex:1"><b>'+FG_N[m]+'</b><small class="teaD">'+FG_D[m]+'</small><small style="display:block">你有 '+(m==='g'?f.g:f.r)+' 個・這週買了 '+bought+'/'+FG_WEEK+'</small></div><button class="mb teaG" data-m="'+m+'"'+(no?' disabled style="opacity:.5"':'')+'>'+(bought>=FG_WEEK?'這週買完了':'📘 '+p)+'</button></div>'});return h}
-function fgShopBind(){[].forEach.call($('mbox').querySelectorAll('.teaG'),function(b){b.onclick=function(){var m=b.dataset.m,w=W(),f=fgWk(w),p=logPrice(w,FG_PRICE[m]);if(kcHave(w)<p||(m==='g'?f.bg:f.br)>=FG_WEEK)return;kcPay(w,p,'茶館買 '+FG_N[m],function(){var w=W(),f=fgWk(w);if(m==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}A.whLog('向茶老伯買',{n:FG_N[m]},'知識幣 -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+FG_N[m]+' ×1')})}})}
+function fgShopBind(){[].forEach.call($('mbox').querySelectorAll('.teaG'),function(b){b.onclick=function(){var m=b.dataset.m,w=W(),f=fgWk(w),p=logPrice(w,FG_PRICE[m]);if(kcHave(w)<p||(m==='g'?f.bg:f.br)>=FG_WEEK)return;kcPay(w,p,'茶館買 '+FG_N[m],function(){var w=W(),f=fgWk(w);if(m==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}A.whLog('向茶老伯買',{n:FG_N[m]},kcNm()+' -'+p);save();A.sfx('sfx-sell-item',.6);openShop('買了 '+FG_N[m]+' ×1')},{t:'g',k:m},FG_N[m])}})}
 /* --- 爐灶：選食譜 → 甜蜜點起鍋 → 料理放到出菜窗台 --- */
 
 var RCP=[{id:'egg',n:'茶葉蛋',e:'🥚',need:{tea:1,egg:1},bl:'hp'},

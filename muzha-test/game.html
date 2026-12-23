@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1223nh"></script><script src="courses.js?v=T1218dz"></script>
+<script src="mz_wip.js?v=T1218eg"></script><script src="courses.js?v=T1218eg"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218ef"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ef"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218di"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ef';
+<script src="../muzha-test/tea.js?v=T1218eg"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ef"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218eg"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218eg';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1267,8 +1267,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ef"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ef"></script>
+<script src="../muzha-test/pack-list.js?v=T1218eg"></script>
+<script src="../muzha-test/pack-start.js?v=T1218eg"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1327,8 +1327,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218cq"></script>
-<script src="../muzha-test/mz_bvdb.js?v=T1218dh"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218eg"></script>
+<script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
 <script src="../muzha-test/realms.js?v=T1218ed"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218dv"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ef"></script>
@@ -5607,7 +5607,7 @@ B5_KEYS.forEach(k=>{HATK.add(k);HCHANT.add(k);HROLL.add(k);HHIT.add(k)});
 Object.assign(HROLE,{steam:['tank'],slimeman:['tank','sum'],sci:['sup'],crimson:[],nail:[]});
 Object.assign(HPJ,{sci:'star',nail:'arrow'});
 Object.assign(CHANT_EL,{steam:'fire',slimeman:'grass',sci:'light',crimson:'fire',nail:'earth'});
-['steam','slimeman','crimson'].forEach(k=>HBLADE.add(k));FLOATK.add('crimson');   /* ★ 12-23 老師「血紅戰甲有翅膀要能飛行」：和藝天使、月讀、魔劍姬同一套(空中再按一次跳，飛 5 秒、冷卻 20 秒、耗 20 耐力)，動作圖沿用原本的跳躍圖(圖上本來就有翅膀) */
+['steam','slimeman','crimson'].forEach(k=>HBLADE.add(k));['crimson','tengu','qiongqi','phoenix','aso','bunai'].forEach(k=>FLOATK.add(k));   /* ★ 12-23 老師同意：大天狗、窮奇、鳳凰、阿蘇火山龍王、布奶鳥獸有翅膀(主遊戲也會飛)，迷宮一起開飛行 */   /* ★ 12-23 老師「血紅戰甲有翅膀要能飛行」：和藝天使、月讀、魔劍姬同一套(空中再按一次跳，飛 5 秒、冷卻 20 秒、耗 20 耐力)，動作圖沿用原本的跳躍圖(圖上本來就有翅膀) */
 Object.assign(MZ_EYE,{steam:['蒸氣龐克未來機械人.webp',.510,.291,.026],slimeman:['史萊姆人.webp',.433,.388,.039],sci:['科展小組.webp',.480,.251,.035],crimson:['血紅戰甲.webp',.632,.366,.026],nail:['釘子手.webp',.612,.273,.040]});
 /* 研究進度（科展小組在隊上就算，倒下的不算） */
 function b5Research(n){const s=mzHas('sci',1);if(!s)return;S0.research=(S0.research||0)+n;if(S0.research<5){addTxt(S0.x,S0.y-140,'🔬 研究進度 '+S0.research+'/5','#fff3a8');return}S0.research=0;
@@ -6138,6 +6138,14 @@ function leoSnd(k,v){try{fileSfx('../sfx2/leona_'+k+'.mp3',v||.8)}catch(e){}}
    ・將來的正式模式(MZF_ON)：用 window.__mzKc。
    欠款帳本放在倉庫存檔 mzt_wh 的 leoOwe 欄位(舊版程式讀倉庫時會原樣保留不認得的欄位，不會整份判無效；登入時這份存檔就是帳號雲端紀錄)：
    [{id 操作編號,n 金額,f 已封存(不再累加),s 已送出過,u 帳號}]，最多 OWE_MAX 筆；扣成功才刪。只處理 u＝現在登入帳號的那幾筆。 */
+/* ★ 12-23 老師「茶館內改成花真的知識幣」：從主遊戲登入進來時，茶老伯的商店花主遊戲真正的知識幣(muzha_bridge.js 的 kcSpend)。
+   state：'maze'＝公開試玩版／主遊戲沒登入／主遊戲還沒有扣款功能 ⇒ 照舊花迷宮自己的；'real'＝花真的；'wait'＝有登入但帳號紀錄或主遊戲存檔還沒接好 ⇒ 先不賣(不可退回花迷宮幣)。
+   spend 回 'ok'／拒絕原因字串／'unk'(逾時不知道有沒有扣到)。緊急關閉：window._mzTeaRealOff=1 */
+window.__mzTeaKc=(()=>{const br=()=>{try{if(!MZT_ON||window._mzTeaRealOff)return null;const m=parent!==window?parent.parent:null,b=m&&m!==parent&&m._mzBridge;if(!b||typeof b.kcGet!=='function'||typeof b.kcSpend!=='function'||!b.info)return null;const i=b.info();return i&&i.login&&!i.trial&&i.uid?b:null}catch(e){return null}},
+ ok=b=>{try{const a=parent.MZTrialAccount;return !!(a&&a.valid()&&a.has('mzt_wh')&&b.kcGet()!=null)}catch(e){return false}};
+ return {state(){const b=br();return b?(ok(b)?'real':'wait'):'maze'},uid(){try{return String(br().info().uid)}catch(e){return ''}},
+  get(){try{return Math.max(0,Math.floor(+br().kcGet()||0)-leoOweSum(this.uid()))}catch(e){return 0}},
+  spend(id,n,why){const b=br();if(!b||!ok(b))return Promise.resolve('state');return Promise.race([Promise.resolve().then(()=>b.kcSpend(n,why,id)).then(o=>o&&o.ok===true?'ok':String(o&&o.reason||'unk')),new Promise(r=>setTimeout(()=>r('unk'),32000))]).catch(()=>'unk')}}})();
 let leoRBc=null,leoRBt=-1,leoOweBusy=0;
 function leoMainBr(){try{if(!MZT_ON||!LEO.REAL)return null;const m=parent!==window?parent.parent:null,b=m&&m!==parent&&m._mzBridge;if(!b||typeof b.kcGet!=='function'||typeof b.kcSpend!=='function'||!b.info)return null;const i=b.info();return (i&&i.login&&!i.trial&&i.uid)?b:null}catch(e){return null}}
 function leoRB(){if(!LEO_ON)return null;const now=performance.now();if(now-leoRBt<1500)return leoRBc;leoRBt=now;leoRBc=null;
@@ -6619,7 +6627,7 @@ function whOpen(back,msg){
   #mbox:has(#whL)>p:first-of-type small,#mbox:has(#whL)>#whL+p{display:none}
   #mbox:has(#whL)>.bagT,#mbox:has(#whL)>.row{margin:3px 0}
  }
- </style>`+'<h2>🏠 個人倉庫　<small style="font-size:15px">'+whCount()+' / '+WH_MAX+' 格</small></h2><p style="margin:2px 0 6px">📘 知識幣 <b>'+(MZF_ON?(window.__mzKc&&window.__mzKc.ready()?window.__mzKc.get():'—'):W.kc)+'</b>　<small>（裝備和至寶限迷宮使用，無法帶到主遊戲。知識幣不佔格子）</small></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')
+ </style>`+'<h2>🏠 個人倉庫　<small style="font-size:15px">'+whCount()+' / '+WH_MAX+' 格</small></h2><p style="margin:2px 0 6px">📘 '+(window.__mzTeaKc.state()==='maze'?'':'迷宮專用')+'知識幣 <b>'+(MZF_ON?(window.__mzKc&&window.__mzKc.ready()?window.__mzKc.get():'—'):W.kc)+'</b>　<small>（裝備和至寶限迷宮使用，無法帶到主遊戲。知識幣不佔格子）</small></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')
   +'<div class="bagT">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(WHT===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'
   +'<div id="whFilters" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:6px"><input type="search" aria-label="搜尋本頁" placeholder="'+placeholders[WHT]+'" style="flex:1 1 135px;min-width:96px">'+select('type',WHT==='gear'?'全部部位':'全部類別',types[WHT])+select('state','全部狀態',states[WHT])+((WHT==='gear'||WHT==='all')&&window.MZ_WPN?'<select aria-label="武器種類" data-filter="wt"><option value="">全部武器種類</option>'+MZ_WPN.T.map(t=>'<option value="'+t+'"'+(filters.wt===t?' selected':'')+'>'+MZ_WPN.C[t].n+'</option>').join('')+'</select>':'')+'<button type="button">清除</button><small role="status"></small></div>'
   +'<div id="whL" style="max-height:46vh;overflow:auto;text-align:left"></div>'
@@ -9934,7 +9942,7 @@ function helpKb(r){const K=id=>kmLabel(kmCur(id)),M={'移動':()=>K('up')+K('lef
 function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。下面是目前設定的按鍵，可以到右上角 ⚙ 設定 →「操控」改成自己習慣的按鍵'+(window.MZPrefs&&Object.keys(MZPrefs.get('keymap')||{}).length?'（你已經改過部分按鍵）':'')+'。'}</p><table class="rw hlpRw">
 ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:helpKb(r)}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
 <tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
-<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使、魔劍姬、血紅戰甲、太陽系・殞在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每一趟最多來 3 次)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
+<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使、魔劍姬、血紅戰甲、太陽系・殞、大天狗、窮奇、鳳凰、阿蘇火山龍王、布奶鳥獸在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每一趟最多來 3 次)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
 <p>目標：找到<b>知識石碑</b>答對題目拿<b>竹葉鑰匙</b>，打開<b>BOSS 門</b>打倒九尾空貓怪。地上變紅的地方快離開！</p><div class="row"><button class="mb" id="mTut">🎮 操作教學</button><button class="mb pri" id="mOk">好</button></div>`,true);$('mTut').onclick=()=>tutorial(()=>help(back));$('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
 /* ★ 12-19 操作說明三個分頁：冒險小教室／操作表／搖桿 */
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
@@ -14779,8 +14787,8 @@ const STA_SK={bball:{s2:()=>teamSta(25,'全隊耐力 +25')},priest:{s2:()=>teamS
  track:{bu:()=>teamSt('staFree',8,'全隊 8 秒不耗耐力')},tengu:{bu:()=>teamSt('staFree',6,'全隊 6 秒不耗耐力')},astro:{s2:()=>teamSt('staUp',10,'全隊耐力回復加快 10 秒')}};
 function staSk(h,n){try{b5Cast(h,n)}catch(err){console.warn(err)}const f=STA_SK[h.k]&&STA_SK[h.k][n];if(f)f(h)}
 {const T2={bball:{s2:'；全隊耐力 +25'},priest:{s2:'；全隊耐力 +40'},flute:{s2:'；全隊耐力回復加快 15 秒'},mazu:{s2:'；全隊耐力回滿'},angel:{s2:'；全隊耐力 +30',tal:'；漂浮：在空中再按一次跳，可以飛 5 秒（冷卻 20 秒），近戰怪打不到'},
-  assn:{s2:'；自己耐力回滿'},track:{bu:'；全隊 8 秒不消耗耐力',tal:'；健步：奔跑、跳躍、翻滾的耐力消耗 -50%，起跑狀態中完全不耗耐力'},tengu:{bu:'；全隊 6 秒不消耗耐力',tal:'；風之足：耐力消耗 -30%'},
-  astro:{s2:'；全隊耐力回復加快 10 秒'},mjj:{tal:'；魔翼飛行：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},tsuk:{tal:'；漂浮：在空中再按一次跳，召喚月球飛 5 秒（冷卻 20 秒），近戰怪打不到'},crimson:{tal:'；機甲飛翼：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'}};
+  assn:{s2:'；自己耐力回滿'},track:{bu:'；全隊 8 秒不消耗耐力',tal:'；健步：奔跑、跳躍、翻滾的耐力消耗 -50%，起跑狀態中完全不耗耐力'},tengu:{bu:'；全隊 6 秒不消耗耐力',tal:'；風之足：耐力消耗 -30%；天狗之翼：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},
+  astro:{s2:'；全隊耐力回復加快 10 秒'},mjj:{tal:'；魔翼飛行：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},tsuk:{tal:'；漂浮：在空中再按一次跳，召喚月球飛 5 秒（冷卻 20 秒），近戰怪打不到'},crimson:{tal:'；機甲飛翼：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},qiongqi:{tal:'；凶獸之翼：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},phoenix:{tal:'；鳳凰展翅：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},aso:{tal:'；火山龍翼：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},bunai:{tal:'；拍拍翅膀：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'}};
  for(const k in T2){const d=HD[k];if(!d)continue;for(const sl in T2[k]){if(sl==='tal')d.tal=(d.tal||'')+T2[k][sl];else if(d[sl])d[sl].d=(d[sl].d||'')+T2[k][sl]}}}
 (function mzSecAll(){for(const k in HD){const d=HD[k];if(!d)continue;['s1','s2','bu'].forEach(s=>{if(d[s]&&d[s].d)d[s].d=mzSec(d[s].d)});if(d.tal)d.tal=mzSec(d.tal)}})();
 /* ★ T1218dd 老師 12-21「訓練中是否可能因玩家開啟非必要視窗介面導致卡住」：訓練框只放行移動/跳/翻滾/攻擊/防禦/三個技能的按鍵(搖桿也是送這些鍵)，其他(物品包B、地圖M、隊伍P、表情H、委託V、換人Tab/1～4、互動F、坐下G、道具ZXC、寶石TY、Esc 暫停…)一律不作用；任務面板裡的按鈕照常 */
