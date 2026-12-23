@@ -1022,6 +1022,7 @@ function _isBossForSlowmo(target){
       '九尾空貓怪','杏花妖','寶箱怪','小惡魔',
       // ★ v3.8.0 — 木柵第三隻 BOSS
       '黑暗球‧希望型態',
+      '普爾非力雅',   /* ★ v5.876.0 木柵第四隻 BOSS */
       // 日本關主 BOSS
       '大天狗','酒吞童子','玉藻前','八岐大蛇',
       // ★ v3.8.3(2026-05-26) — 補上台灣 10 BOSS + 世界 BOSS,擊倒慢動作體驗對齊
@@ -1052,6 +1053,7 @@ const _ZEUS_TRUE_BOSSES = new Set([
   '九尾空貓怪','杏花妖',
   // ★ v3.8.0 — 木柵第三隻 BOSS(暗屬性,有 HP<50% 分身機制)
   '黑暗球‧希望型態',
+  '普爾非力雅',   /* ★ v5.876.0 木柵第四隻 BOSS */
   // 日本關大 BOSS
   '大天狗','酒吞童子','玉藻前','八岐大蛇',
   // 台灣關 10 BOSS
@@ -11144,6 +11146,7 @@ const SKILL_FORCE_ELEMENT = {
   // ★ v3.13.9(2026-06-01)— 5 年 5 班 23 號 王冠雅設計(小鬼貓與兔,75 號英雄)
   '月影兔咬':     'dark',  // 小鬼貓與兔 S2(攻 200% 單體 + 中毒 2T)
   // ★ v3.8.0(2026-05-25) — 黑暗球‧希望型態:三技能全部暗屬性
+  '深淵俯視':'dark','孤獨歡欣':'dark','萬物消散·邪凶吞噬':'dark','絕望鏡像':'dark',   // ★ v5.876.0 普爾非力雅
   '黑暗牢籠':     'dark',  // 黑暗球 S1(禁動類控場,純粹屬性歸類)
   '黑暗光束':     'dark',  // 黑暗球 S2(特技130%×3次隨機目標)
   '黑暗爆破':     'dark',  // 黑暗球 爆發(特技200%全體+強力失明)
@@ -12239,6 +12242,7 @@ function _getCurrentAdvBossTeam(){
     // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態(單獨陣容)
     return [{ name:'黑暗球‧希望型態', element:'dark' }];
   }
+  if(variant.id === 'puer') return [{ name:'普爾非力雅', element:'dark' }];   // ★ v5.876.0 木柵第四隻 BOSS(單獨陣容)
   // ★ v1.0.20260421.0500 — 日本關 4 路線動態組陣容
   if(_adventureStage === 'egypt' && typeof window._buildEgyptBossTeam === 'function'){
     return window._buildEgyptBossTeam(variant);
@@ -12258,7 +12262,7 @@ function _renderAdvBossPreview(){
   const slotsDiv = document.getElementById('hpick-enemy-slots');
   if(!slotsDiv) return;
   const bossTeam = _getCurrentAdvBossTeam();
-  const _mainBossMap = {cat9tail:'九尾空貓怪', apricot:'杏花妖', darkorb:'黑暗球‧希望型態'};
+  const _mainBossMap = {cat9tail:'九尾空貓怪', apricot:'杏花妖', darkorb:'黑暗球‧希望型態', puer:'普爾非力雅'};
   const variants = (typeof ADV_BOSS_VARIANTS !== 'undefined' && ADV_BOSS_VARIANTS[_adventureStage]) || [];
   const curIdx = (window._advSelectedVariantIdx||0) % Math.max(1, variants.length);
   const elemIcon = e => (window.EL9&&EL9.key(e)) ? EL9.html(e,{size:'1em'}) : (e==='fire'?'🔥':e==='earth'?'🪨':e==='grass'?'🌿':e==='water'?'💧':e==='wind'?'🌪️':e==='thunder'?'⚡':e==='light'?'☀️':e==='dark'?'🌑':e==='ice'?'❄️':'⚔️');   /* ★ 12-19 九元素符號 */
@@ -12294,6 +12298,8 @@ function _renderAdvBossPreview(){
 // ★ v5.151.0 — 隱藏路線解鎖判定單一真相(見上方 _getCurrentAdvBossTeam 註解同一根因):
 //   各關卡自己的隱藏路線各自判定解鎖條件，未識別的關卡/路線一律維持保守鎖定(零回歸)。
 window._advIsHiddenVariantLocked = function(stage, v){
+  // ★ v5.876.0 木柵第四隻 BOSS 普爾非力雅：沒開放(且不是 GM)、條件沒到、本週次數用完 ⇒ 都算鎖住(切換路線時跳過)
+  if(v && v.id === 'puer'){ try{ return !(window._PUER && window._PUER.visible() && window._PUER.gate().ok); }catch(_){ return true; } }
   if(!v || !v.hidden) return false;
   if(stage === 'japan' && v.id === 'yamata'){
     return (typeof _japanTreasureCount === 'function') ? (_japanTreasureCount() < 3) : true;
@@ -12894,6 +12900,7 @@ const MONSTER_LORE = {
   '九尾空貓怪': '來自異世界的九尾貓妖，被貓空百年茶香吸引而踏入人間，喜歡搶奪他人的寶物，施展邪術封住了景美溪靈氣，是這次冒險的其中一位最終首領。',
   '杏花妖': '吸收天地日月精華與異世界能量後化身成妖的千年杏花樹，有著讓人著迷的絕世美貌，深居貓空花林中，掌管花妖一族，嬌氣傲慢、潔癖成性，是另一位封印靈氣的幕後黑手。',
   // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態
+  '普爾非力雅': '「我會讓你的夢想支離破碎。」從小在地獄養尊處優的絕望收割者,人們感到絕望時,牠就把那個人的靈魂收走。單次打牠太痛會被「絕望鏡像」反彈回來。',   /* ★ v5.876.0 */
   '黑暗球‧希望型態': '次元裂縫失控爆炸後的神祕產物,無限的黑暗力量不斷釋放出來,讓周遭的環境失去生機與色彩。受傷後會立刻用攻擊反擊;✨ 無論受到多大傷害,本場首次跌破 50% HP 時會強制保留在 50% 並立即撕裂出 3 個與本體相同能力的分身(分身最大 HP 為原本的 50%),整場戰鬥只發動 1 次。被牠盯上的冒險者,連希望都會被吞噬殆盡。',
   '綠竹筍小妖': '守護貓空竹林的土地小精靈，以竹根編織護盾保衛家園，雖然個性憨厚，卻被神秘的邪惡聲音蠱惑而成為守門將。',
   '茶葉精靈': '凝聚百年茶氣而生的茶山精靈，能以茶香癒合傷口，受神秘的邪惡聲音指使，掌管著貓空茶園的靈氣。',
@@ -15149,6 +15156,10 @@ function confirmHeroPick(){
       bossTeam = (window._advApricotPreviewTeam && window._advApricotPreviewTeam.length)
         ? window._advApricotPreviewTeam
         : (typeof _buildApricotTeam === 'function' ? _buildApricotTeam() : ADV_BOSS_TEAMS[_adventureStage]);
+    } else if(_variant && _variant.id === 'puer'){
+      // ★ v5.876.0 木柵第四隻 BOSS：普爾非力雅(單獨陣容)；進這場時扣本週挑戰次數(game_adv.js _PUER.consume)
+      bossTeam = [{ name:'普爾非力雅', element:'dark' }];
+      try{ if(window._PUER && typeof window._PUER.consume === 'function') window._PUER.consume(); }catch(_ePuC){}
     } else if(_variant && _variant.id === 'darkorb'){
       // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態(單獨陣容,無小怪)
       //   特殊機制:HP<50% 觸發 3 個分身(走共通 BOSS_CLONE_DEF 框架,doDmg hook 處理)
@@ -21792,6 +21803,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       '九尾空貓怪','杏花妖',
       // ★ v3.8.2 — 木柵第三隻 BOSS:黑暗球‧希望型態
       '黑暗球‧希望型態',
+      '普爾非力雅',   /* ★ v5.876.0 木柵第四隻 BOSS */
       '大天狗','酒吞童子','玉藻前','八岐大蛇',
       '油膩魔王・滷汁大鍋','酥脆狂魔・熱浪糕師',
       '臭氣魔王・發酵公','山靈古魔・千年怒木','深海惡靈・觸手大蛟','染靈幻魔・藍色憂鬱',
@@ -23788,6 +23800,26 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
   //   走 doDmg 標準傷害流程,自動套用屬性克制與護盾;失明走 addStatus 但用 _strong 旗標
   // ★ v3.9.1(2026-05-26) — 老師指示:基礎威力 200% → 100%(spv × 1.0 × _burstMult),
   //   降低 BOSS 爆發過強的問題
+  // ★ v5.876.0 普爾非力雅爆發「萬物消散·邪凶吞噬」：特技 120% 全體暗傷 + 流血 2 回合(特效沿用黑暗爆破，等 Codex 專屬特效再換)
+  if(burstName==='萬物消散·邪凶吞噬'){
+    const _oppPu = side==='p1'?'p2':'p1';
+    const _foesPu = G[_oppPu].filter(x=>x.curHp>0);
+    const _redPu = _foesPu.filter(x => x.curHp / Math.max(1, x.hp) <= 0.3).length;
+    const _dmgPu = Math.max(10, Math.floor(spv * 1.2 * (1 + 0.1 * _redPu) * _burstMult));
+    log(`🕳️ [${h.name}] 萬物消散·邪凶吞噬!深淵之口吞沒了一切!`);
+    bannerFX(h, '🕳️ 萬物消散·邪凶吞噬!', '#c77dff', 1300);
+    _foesPu.forEach((f, i) => {
+      _pSetTimeout(() => {
+        if(f.curHp <= 0) return;
+        doDmg(f, _dmgPu, { actor:h, isSkill:true, elem:'dark', skillName:'萬物消散·邪凶吞噬' });
+        if(f.curHp > 0){ try{ addStatus(f, 'bleed', 2); }catch(_){} bannerFX(f, '🩸 流血 2r', '#ff6677', 700); }
+        renderCard(f);
+      }, i * 180);
+    });
+    _pSetTimeout(() => { _burstFinish(h, _interrupted); }, _foesPu.length * 180 + 700);
+    return;
+  }
+
   if(burstName==='黑暗爆破'){
     const _oppDb = side==='p1'?'p2':'p1';
     const _foesDb = G[_oppDb].filter(x=>x.curHp>0);
@@ -36077,7 +36109,7 @@ function _wbContribUid(opts){
     rar: { R: 1, SR: 1, SSR: 1.2, UR: 1.2 },
     st: {
       maokong: { on: true, def: { p0: 77, e: 1.4 },
-        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2 } } },
+        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2 }, puer: { p0: 999999, e: 1 } /* ★ v5.876.0 普爾非力雅基礎血 30000 已經夠厚，不再依戰力加血 */ } },
       japan: { on: true, def: { p0: 213, e: 2.34 },
         by: { shutendoji: { p0: 302, e: 2.42 }, tamamo: { p0: 120, e: 1.53 }, yamata: { p0: 220, e: 2.2 } } }
     } };
@@ -39511,6 +39543,25 @@ function doDmg(target, rawDmg, opts={}){
         }
       }catch(_){}
     }, 350);
+  }
+  // ★ v5.876.0(老師 12-24「這隻BOSS專剋魔劍姬，幫他設計超強力的反傷技能(魔劍姬很容易被反死)，讓其他英雄和技能有表現的機會」)
+  //   普爾非力雅「絕望鏡像」：單次傷害超過「攻擊者自己最大 HP 的 150%」⇒ 整擊全額反彈給攻擊者(暗屬性、必中、無視護盾與減傷、不會再被反彈)。
+  //   用攻擊者自己的血量當門檻 ⇒ 不管幾等都成立：魔劍姬「神魔滅殺」攻擊 500% 一刀遠超過自己的血量，必被反彈；
+  //   多段攻擊(每一下分開算)、持續傷害(沒有攻擊者)、固定傷害(如蕾歐娜千金一擲)、不超過門檻的攻擊都不反彈 ⇒ 連擊型、狀態型、輔助型有表現空間。
+  //   門檻倍率 window._PUER_REFLECT_MULT 可調(預設 1.5)。
+  if(target.name === '普爾非力雅' && rawDmg > 0 && target.curHp > 0
+     && opts && opts.actor && opts.actor.curHp > 0 && opts.actor !== target && opts.actor.side !== target.side
+     && !opts.fixedDmg && !opts.isFixed && !opts.isRebound && !opts.isReflect && !opts.isTraitShare && !opts.isChaos){
+    const _puAtkr = opts.actor;
+    const _puThr = Math.max(1, Math.floor((_puAtkr.hp || 1) * (window._PUER_REFLECT_MULT > 0 ? window._PUER_REFLECT_MULT : 1.5)));
+    if(rawDmg > _puThr){
+      const _puBack = Math.max(1, Math.floor(rawDmg));
+      log(`🕳️ [${target.name}] 絕望鏡像!這一擊(${_puBack})超過 [${_puAtkr.name}] 自己血量的 1.5 倍,整擊反彈回去!`);
+      try{ bannerFX(target, '🕳️ 絕望鏡像!', '#c77dff', 1000); playSfx('sfx-reflect', 0.8); }catch(_){}
+      setTimeout(() => {
+        try{ if(_puAtkr.curHp > 0) doDmg(_puAtkr, _puBack, { actor:target, isRebound:true, isReflect:true, noReflect:true, noEquip:true, ignoreEvasion:true, noGuard:true, noHidden:true, pierceShield:true, fixedDmg:true, elem:'dark', skillName:'絕望鏡像' }); }catch(_){}
+      }, 350);
+    }
   }
   // ★ v3.15.17 — 山岳地龍王天賦「山岳之意志」:受到攻擊時 50% 機率反彈「受到傷害的 50%」給攻擊者(土屬性)
   //   ★ 乙案(老師定):反彈上限 = 攻擊者最大HP×30%;且反彈不致死,玩家受反彈後最低保留 1 HP。
@@ -54352,6 +54403,42 @@ function execSkill(a, sk, cost, stype){
   //   trap 是現有狀態(常見於各 BOSS 技能,例:山靈古魔 S1、神射手陷阱),
   //   被 trap 期間 startTurn 排序時直接跳過行動(類似冰凍),但不算強力(可被免疫)。
   //   元素歸類為 dark(SKILL_FORCE_ELEMENT 已加),純控場不造成傷害。
+  // ★ v5.876.0 普爾非力雅 S1 深淵俯視／S2 孤獨歡欣(特效沿用黑暗球的黑暗光束／黑暗牢籠，等 Codex 專屬特效再換)
+  else if(n==='深淵俯視' || n==='孤獨歡欣'){
+    const _puSide = (a.side === 'p1') ? 'p2' : 'p1';
+    const _puFoes = G[_puSide].filter(h => h && h.curHp > 0 && h.side === _puSide && h !== a);
+    if(_puFoes.length === 0){ endAction(a, cost); return; }
+    // 天賦「絕望能量」：每有 1 名紅血(≤30%)對手，特技、速度 +10%
+    const _puRed = _puFoes.filter(h => h.curHp / Math.max(1, h.hp) <= 0.3).length;
+    if(a._puerSpd0 == null) a._puerSpd0 = a.spd;
+    a.spd = Math.round(a._puerSpd0 * (1 + 0.1 * _puRed));
+    const _puSp = (a.sp || 1) * (1 + 0.1 * _puRed);
+    if(_puRed > 0) log(`🕳️ [${a.name}] 絕望能量!${_puRed} 名對手陷入紅血,特技與速度 +${_puRed * 10}%`);
+    const _puPool = ['poison','bleed','spddown','weakened','dmgVuln','healReduced'];
+    const _puBad = (h, k) => { const pool = _puPool.filter(t => !hasStatus(h, t)); const src = pool.length >= k ? pool : _puPool.slice(); for(let i = 0; i < k && src.length; i++){ const t = src.splice(Math.floor(Math.random() * src.length), 1)[0]; try{ addStatus(h, t, 2); }catch(_){} } try{ renderCard(h); }catch(_){} };
+    if(n === '深淵俯視'){
+      const _puT = _puFoes.slice().sort((x, y) => (x.curHp / Math.max(1, x.hp)) - (y.curHp / Math.max(1, y.hp)))[0];
+      log(`🕳️ [${a.name}] 深淵俯視!鎖定了 [${_puT.name}]!`);
+      try{ playSkillFX('黑暗光束', a, [_puT]); bannerFX(a, '🕳️ 深淵俯視!', '#c77dff', 900); }catch(_){}
+      const _puLow = (_puT.curHp / Math.max(1, _puT.hp) <= 0.5) || (a.curHp / Math.max(1, a.hp) <= 0.5);
+      doDmg(_puT, Math.max(1, Math.floor(_puSp * 1.5)), { actor:a, isSkill:true, elem:'dark', skillName:'深淵俯視' });
+      if(_puLow){
+        const _puOth = _puFoes.filter(h => h !== _puT && h.curHp > 0);
+        const _puO = _puOth.length ? _puOth[Math.floor(Math.random() * _puOth.length)] : (_puT.curHp > 0 ? _puT : null);
+        if(_puO){ _puBad(_puO, 1); log(`🕳️ 絕望蔓延到 [${_puO.name}],獲得 1 個不利狀態!`); }
+      }
+      setTimeout(() => { endAction(a, cost); }, 600);
+    } else {
+      log(`🕳️ [${a.name}] 孤獨歡欣!絕望的笑聲籠罩全場!`);
+      try{ playSkillFX('黑暗牢籠', a, _puFoes); bannerFX(a, '🕳️ 孤獨歡欣!', '#c77dff', 900); }catch(_){}
+      _puFoes.forEach(h => _puBad(h, 2));
+      if(Math.random() < 0.3 && a.curHp < a.hp){
+        const _puHeal = Math.floor((a.hp - a.curHp) * 0.2);
+        if(_puHeal > 0){ try{ doHeal(a, _puHeal, { actor:a }); }catch(_){ a.curHp = Math.min(a.hp, a.curHp + _puHeal); } log(`🕳️ [${a.name}] 吸收絕望,回復 ${_puHeal} HP!`); try{ renderCard(a); }catch(_){} }
+      }
+      setTimeout(() => { endAction(a, cost); }, 700);
+    }
+  }
   else if(n==='黑暗牢籠'){
     // ★ v3.12.6(2026-05-30) — 雙重保險:確認鎖定目標必為敵方
     //   背景:玩家回報「黑暗球打他自己」(2026-05-30 14:26 v3.12.5)。
@@ -63743,6 +63830,7 @@ window.ADV_QUIZ_BOSS_NAMES = [
   '九尾空貓怪','杏花妖',
   // ★ v3.8.0 — 木柵第三隻 BOSS
   '黑暗球‧希望型態',
+  '普爾非力雅',   /* ★ v5.876.0 木柵第四隻 BOSS */
   // 日本關
   '大天狗','酒吞童子','玉藻前','八岐大蛇',
   // 台灣關 10 個 BOSS
@@ -72521,6 +72609,7 @@ function checkWin(){
       ...(window._TW2_BOSS_NAMES || []),   // ★ v5.308.0 台灣《寶島二部曲》
       // ★ v3.8.2(2026-05-26) — 木柵第三隻 BOSS:黑暗球‧希望型態
       '黑暗球‧希望型態',
+      '普爾非力雅',   /* ★ v5.876.0 木柵第四隻 BOSS */
       // ★ v3.8.3(2026-05-26) — 世界 BOSS:火山炎龍王
       '火山炎龍王',
     ];
@@ -72534,6 +72623,7 @@ function checkWin(){
                  : mainBoss.name==='玉藻前' ? '🦊'
                  : mainBoss.name==='八岐大蛇' ? '🐉'
                  : mainBoss.name==='黑暗球‧希望型態' ? '🌑'
+                 : mainBoss.name==='普爾非力雅' ? '🕳️'
                  : (typeof TAIWAN_BOSSES !== 'undefined' && Object.values(TAIWAN_BOSSES).find(b => b.name === mainBoss.name)) ? (Object.values(TAIWAN_BOSSES).find(b => b.name === mainBoss.name).bossEmoji || '⚔️')
                  : '🐱';
       log(`${_icn} ${mainBoss.name}落敗！小怪們也跟著投降了！`);
@@ -72928,7 +73018,7 @@ function _showResultWithDrama(win){
   try{
     if(win && typeof _adventureStage !== 'undefined' && _adventureStage === 'maokong'
        && G && G.p2 && G.p2.length > 0){
-      const _hasDarkOrb = G.p2.some(h => h && h.name === '黑暗球‧希望型態');
+      const _hasDarkOrb = G.p2.some(h => h && (h.name === '黑暗球‧希望型態' || h.name === '普爾非力雅'));   /* ★ v5.876.0 普爾非力雅同樣強制走 BOSS 結算 */
       if(_hasDarkOrb){
         console.log('🌑 [木柵黑暗球結算保護] 強制走 BOSS 結算流程(_advMiniBattleActive='+_advMiniBattleActive+',但 G.p2 含黑暗球)');
         if(typeof _advMiniBattleActive !== 'undefined') _advMiniBattleActive = false;
@@ -76505,6 +76595,7 @@ function _detectCurrentBgm(){
       if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'darkorb'){
         return 'bgm-boss-darkorb';
       }
+      if((window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'puer') || _names.includes('普爾非力雅')) return 'bgm-boss-puer';   /* ★ v5.876.0 */
       if(_names.includes('九尾空貓怪')) return 'bgm-boss-01';
       if(_names.includes('杏花妖')) return 'bgm-boss-apricot';
       // ★ v3.8.0 — 黑暗球(fallback,若 variantInfo 漏設)
@@ -92218,6 +92309,8 @@ function _advRestoreBattleState(snap, bs){
         }
       } else if((_vi && _vi.id === 'apricot') || _p2Names.includes('杏花妖')){
         _bossBgmId = 'bgm-boss-apricot';
+      } else if((_vi && _vi.id === 'puer') || _p2Names.includes('普爾非力雅')){
+        _bossBgmId = 'bgm-boss-puer';   /* ★ v5.876.0 */
       } else if((_vi && _vi.id === 'darkorb') || _p2Names.includes('黑暗球‧希望型態')){
         // ★ v3.8.7(2026-05-26) — 木柵第三隻 BOSS:中斷恢復時 BGM 也要正確切到黑暗球專屬
         _bossBgmId = 'bgm-boss-darkorb';

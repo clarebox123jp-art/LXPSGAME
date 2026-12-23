@@ -608,6 +608,7 @@ const BOSS_NAMES = [
   // ★ v3.8.0(2026-05-25) — 木柵貓空第三隻 BOSS:黑暗球‧希望型態
   //   暗屬性,有「HP<50% 召喚 3 個分身」共通機制(BOSS_CLONE_DEF)
   '黑暗球‧希望型態',
+  '普爾非力雅',   /* ★ v5.876.0 木柵第四隻 BOSS */
   // ★ v3.15.0 — 埃及關小怪(雙王法老王/埃及豔后「不」列入,作為可解鎖英雄顯示於英雄圖鑑,同日本三妖怪)
   //   ★ v3.15.3 — 新增沙漠毒蠍/仙人掌怪(共 7 隻),比照既有小怪不列入可解鎖圖鑑
   '木乃伊貓','流沙眼鏡蛇','卡諾卜壇怪','神秘圖騰','聖甲蟲','沙漠毒蠍','仙人掌怪',
@@ -699,6 +700,17 @@ window.BOSS_CLONE_DEF = {
     lifelineBannerText: '🌸 妖力覺醒!',
     lifelineBannerColor: '#ff88cc',
     triggerBurstOnLifeline: true,  // ★ 保命後立即施展爆發
+  },
+  // ★ v5.876.0 普爾非力雅：純保命 + 觸發爆發(不分身)
+  '普爾非力雅': {
+    hpThreshold: 0.5,
+    cloneCount: 0,
+    onceOnly: true,
+    lifelineProtection: true,
+    lifelineLogText: '🕳️ [普爾非力雅] 吞下了這份絕望,將 HP 強制鎖在 50%!',
+    lifelineBannerText: '🕳️ 深淵甦醒!',
+    lifelineBannerColor: '#c77dff',
+    triggerBurstOnLifeline: true,
   },
 };
 
@@ -1769,6 +1781,16 @@ function _advShowBossRouteSelector(onConfirm){
       unlockTier: 'ssr',
       unlockBaseRate: 0.15,
     },
+    // ★ v5.876.0 木柵第四隻 BOSS：普爾非力雅(10 星；解鎖條件／每週次數／固定獎勵由 window._PUER 管)
+    puer: {
+      mainName: '普爾非力雅',
+      subtitle: '🕳️ 絕望鏡像 × 全體不利狀態',
+      teamDesc: '單體 BOSS｜一擊打出超過自己血量 1.5 倍會被整擊反彈｜多段、狀態、固定傷害有利',
+      color:    '#c77dff',
+      glow:     'rgba(170,90,255,0.6)',
+      badge:    '極限挑戰',
+      difficulty: 10,                  // ★ 難度 10 星
+    },
     // ═ 日本關 4 條路線 ═
     tengu: {
       mainName: '大天狗',
@@ -1831,7 +1853,10 @@ function _advShowBossRouteSelector(onConfirm){
   //   4 條路線(日本)⇒ pop 加 class lx-jp-route:四張卡一列(電腦/iPad/手機都一樣,#gc 是 1920 座標整體縮放)＋和風背景
   //   (和紙纖維、青海波浪紋、鳥居剪影、朱紅日輪、靜態櫻花瓣,全是 CSS 漸層＋小 SVG,沒有一直播放的動畫、不用 backdrop-filter)。
   //   只加 class 與樣式,不改元素順序(GM 版面調整靠順序對元素)。貓空 3 條路線不受影響。
-  const _isQuad = variants.length === 4;
+  /* ★ v5.876.0 木柵多一條 wip 路線(普爾非力雅)：沒開放時不顯示、排版照原本三張；開放後四張排一列但不套日本和風樣式 */
+  const _puVis = function(v){ return !(v && v.wip) || !!(window._PUER && window._PUER.visible()); };
+  const _hasWip = variants.some(function(v){ return v && v.wip; }), _visN = variants.filter(_puVis).length;
+  const _isQuad = !_hasWip && variants.length === 4;
   if(_isQuad){
     pop.classList.add('lx-jp-route');
     if(!document.getElementById('_adv-route-jp-css')){
@@ -1923,14 +1948,16 @@ function _advShowBossRouteSelector(onConfirm){
   //     - 3 張(木柵):max-width 1840、gap 30、不換行(no-wrap)、卡片寬縮到 480
   //     - 4 張(日本):維持 1400 + flex-wrap,2×2 排列
   const cardsWrap = document.createElement('div');
-  const _isTriple = variants.length === 3;
-  const _wrapMaxW = _isTriple ? 1840 : (_isQuad ? 1880 : 1400);   // ★ v5.736.0 4 張(日本)改一列
-  const _wrapGap  = _isTriple ? 30 : (_isQuad ? 20 : 40);
-  const _wrapFlex = (_isTriple || _isQuad) ? 'nowrap' : 'wrap';
+  const _isMk4 = _hasWip && _visN === 4;
+  const _isTriple = _hasWip ? _visN === 3 : variants.length === 3;
+  const _wrapMaxW = _isMk4 ? 1900 : _isTriple ? 1840 : (_isQuad ? 1880 : 1400);   // ★ v5.736.0 4 張(日本)改一列
+  const _wrapGap  = _isMk4 ? 16 : _isTriple ? 30 : (_isQuad ? 20 : 40);
+  const _wrapFlex = (_isTriple || _isQuad || _isMk4) ? 'nowrap' : 'wrap';
   cardsWrap.style.cssText = 'display:flex;gap:' + _wrapGap + 'px;max-width:' + _wrapMaxW + 'px;width:' + (_isQuad ? '98%' : '96%') + ';justify-content:center;flex-wrap:' + _wrapFlex + ';margin-bottom:18px;' + (_isQuad ? 'align-items:stretch;' : '');
   pop.appendChild(cardsWrap);
 
   variants.forEach((variant, idx) => {
+    if(!_puVis(variant)) return;   /* ★ v5.876.0 還沒開放的路線不畫(idx 不變) */
     const info = BOSS_LABELS[variant.id] || {
       mainName: variant.main, subtitle:'', teamDesc:'', color:'#ffaa44',
       glow:'rgba(255,180,60,0.45)', badge:'挑戰'
@@ -1964,9 +1991,13 @@ function _advShowBossRouteSelector(onConfirm){
       }
     }
 
+    /* ★ v5.876.0 普爾非力雅：解鎖條件、本週剩餘次數、固定獎勵顯示在卡片上；條件沒到或次數用完 ⇒ 鎖住 */
+    if(variant.id === 'puer' && window._PUER){
+      try{ const _pg = window._PUER.gate(); treasureStatusHtml = window._PUER.cardHtml(_pg); if(!_pg.ok){ isLocked = true; lockReason = _pg.why; } }catch(_ePg){ isLocked = true; lockReason = '🔒 資料還在載入，等一下再試'; }
+    }
     const card = document.createElement('div');
     // ★ v3.8.6(2026-05-26) — 三張並排時卡片從 500px 縮到 480px,給容器更多餘裕
-    const _cardW = (variants.length === 3) ? 480 : 500;
+    const _cardW = _isMk4 ? 440 : _isTriple ? 480 : 500;
     if(_isQuad) card.className = 'lx-jp-card';
     card.style.cssText =
       (_isQuad ? 'width:0;min-width:0;max-width:100%;flex:1 1 0;box-sizing:border-box;' : 'width:' + _cardW + 'px;max-width:100%;flex:0 1 auto;box-sizing:border-box;') +   /* ★ v5.736.0 4 張等寬一列 */
@@ -1992,14 +2023,15 @@ function _advShowBossRouteSelector(onConfirm){
       ((function(){
         const _diff = (typeof info.difficulty === 'number' && info.difficulty > 0) ? Math.min(5, info.difficulty) : 0;
         if(_diff <= 0) return '';
+        const _dMax = _diff > 5 ? 10 : 5;   /* ★ v5.876.0 10 星 BOSS */
         const _filled = '★'.repeat(_diff);
-        const _empty  = '☆'.repeat(5 - _diff);
+        const _empty  = '☆'.repeat(Math.max(0, _dMax - _diff));
         return `<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-2px;">`
              + `<span style="font-size:18px;color:#ffcc66;font-weight:700;letter-spacing:2px;">難度</span>`
-             + `<span style="font-size:28px;letter-spacing:4px;line-height:1;color:#ffd84a;text-shadow:0 0 10px rgba(255,200,80,0.7);">`
+             + `<span style="font-size:${_dMax > 5 ? 22 : 28}px;letter-spacing:${_dMax > 5 ? 1 : 4}px;line-height:1;color:#ffd84a;text-shadow:0 0 10px rgba(255,200,80,0.7);">`
              +   `${_filled}<span style="color:#666;text-shadow:none;">${_empty}</span>`
              + `</span>`
-             + `<span style="font-size:18px;color:#ffcc66;font-weight:700;letter-spacing:1px;">${_diff} / 5</span>`
+             + `<span style="font-size:18px;color:#ffcc66;font-weight:700;letter-spacing:1px;">${_diff} / ${_dMax}</span>`
              + `</div>`;
       })()) +
       // ★ v3.13.12(2026-06-01) — 解鎖獎勵區塊:顯示稀有度 + 三難度機率
@@ -2081,6 +2113,7 @@ function _advShowBossRouteSelector(onConfirm){
 
     const commit = () => {
       if(isLocked){ try { playSfx('sfx-cancel', 0.5); } catch(_){} return; }
+      if(variant.id === 'puer'){ try{ if(!window._PUER.begin()){ playSfx('sfx-cancel', 0.5); return; } }catch(_ePb){ return; } }   /* ★ v5.876.0 記下這一趟(進 BOSS 戰才扣次數) */
       try { playSfx('sfx-confirm2', 0.95); } catch(_){}
       window._advSelectedVariantIdx = idx;
       // 若挑到杏花妖,預先產生被魅惑的隊伍(與 _cycleAdvBossVariant 邏輯一致)
@@ -2375,7 +2408,7 @@ function markAdventureBossCards(){
     '臭氣魔王・發酵公','山靈古魔・千年怒木','深海惡靈・觸手大蛟','染靈幻魔・藍色憂鬱',
     '珍奶吸魂魔・大波霸','水靈反魔・倒映女','摩天魔將・夜空爆裂者','山岳禁咒・崩天巨人',
     ...(window._TW2_BOSS_NAMES || []),   // ★ v5.308.0 台灣《寶島二部曲》主 BOSS 金邊
-    '黑暗球‧希望型態','火山炎龍王',
+    '黑暗球‧希望型態','普爾非力雅','火山炎龍王',
   ];
   G.p2.forEach(h=>{
     const cardEl = document.querySelector(`.card[data-side="p2"][data-pos="${h.pos}"]`)
@@ -12701,7 +12734,7 @@ function getAdvBossIntroLines(){
     const _TW_BOSS_NAMES = ['油膩魔王・滷汁大鍋','酥脆狂魔・熱浪糕師','臭氣魔王・發酵公','山靈古魔・千年怒木','深海惡靈・觸手大蛟','染靈幻魔・藍色憂鬱','珍奶吸魂魔・大波霸','水靈反魔・倒映女','摩天魔將・夜空爆裂者','山岳禁咒・崩天巨人', ...(window._TW2_BOSS_NAMES || [])];   // ★ v5.308.0 +台灣《寶島二部曲》
     // ★ v3.8.1 — 木柵第三隻 BOSS:黑暗球‧希望型態
     _mainBossName = (typeof G !== 'undefined' && G && G.p2)
-      ? (G.p2.find(h => h.name==='杏花妖' || h.name==='九尾空貓怪' || h.name==='黑暗球‧希望型態'
+      ? (G.p2.find(h => h.name==='杏花妖' || h.name==='九尾空貓怪' || h.name==='黑暗球‧希望型態' || h.name==='普爾非力雅'
           || h.name==='大天狗' || h.name==='酒吞童子' || h.name==='玉藻前' || h.name==='八岐大蛇'
           || _TW_BOSS_NAMES.indexOf(h.name) >= 0) || {}).name
       : '九尾空貓怪';
@@ -12709,6 +12742,13 @@ function getAdvBossIntroLines(){
   // ★ v3.8.1(2026-05-26) — 木柵第三隻 BOSS:黑暗球‧希望型態 專屬戰前對白
   //   設計概念:次元裂縫失控爆炸後的神祕產物,吞噬光明、剝奪希望
   //   語氣:陰沉、絕望、低吟,跟九尾貓的傲、杏花妖的嬌完全不同
+  if(_mainBossName === '普爾非力雅'){   /* ★ v5.876.0 戰前對白(語氣：高傲、輕蔑、以絕望為樂) */
+    return [
+      '🕳️「喔？又有人帶著夢想走進來了。」',
+      '「我會讓你的夢想，支離破碎。」',
+      '「用盡全力打過來吧……打得越重，回到你身上的就越痛。」',
+    ];
+  }
   if(_mainBossName === '黑暗球‧希望型態'){
     return [
       '🌑「……來了。又一群懷抱希望的渺小靈魂……」',
@@ -13765,6 +13805,14 @@ function _transformSceneLineByVariant(txt){
     // ★ v3.8.7(2026-05-26) — 木柵第三隻 BOSS:黑暗球‧希望型態 劇情台詞替換
     //   設定:次元裂縫失控爆炸後的神秘產物,吞噬光明、剝奪希望
     //   語氣:陰沉、絕望、低吟,跟九尾貓的「搗蛋」/杏花妖的「嬌氣」做區隔
+    if(variant.id === 'puer'){   /* ★ v5.876.0 普爾非力雅 劇情台詞替換(語氣：高傲、以絕望為樂) */
+      return txt
+        .replace(/那個搗蛋的神秘邪惡聲音/g, '那個收集絕望的普爾非力雅')
+        .replace(/那個神秘的邪惡聲音就藏在前方的山洞裡/g, '普爾非力雅就在前方的深淵裂口等著')
+        .replace(/那個神秘的邪惡聲音/g, '普爾非力雅')
+        .replace(/神秘的邪惡聲音/g, '普爾非力雅')
+        .replace(/聽說妖怪被神秘茶香吸引/g, '聽說普爾非力雅從地獄來到貓空,專門收走絕望的靈魂');
+    }
     if(variant.id === 'darkorb'){
       return txt
         .replace(/那個搗蛋的神秘邪惡聲音/g, '那團吞噬希望的黑暗球')
@@ -14348,6 +14396,127 @@ function _advDropRateMult(){
 function _advBossHpMult(){
   return (typeof ADV_CONFIDENCE_HP_MULT !== 'undefined' && ADV_CONFIDENCE_HP_MULT[_advPlayerDifficulty]) || 1.00;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ★ v5.876.0(老師 2026-12-24)木柵第四隻 BOSS「普爾非力雅」— 開放開關／解鎖條件／每週次數／固定獎勵 都在這裡(window._PUER)
+   老師：「解鎖條件是至少4名英雄等級50以上、主線通關黑暗球。獎勵是豪華經驗書、召喚水晶、賣錢物品、SSR英雄靈魂碎片2片、UR英雄靈魂碎片1個。
+          每週只能挑戰5次，沒打完的場次可累積到下週，最大累積上限10次」
+   ・開放：window._LXPS_PUER_ON(hero_db.js，圖到齊前 false)；GM 帳號一律看得到。
+   ・次數：存在 _medalStats 的四個「只增不減」累計數(三槽取大值合併也不會多出次數)：
+       puerWk＝已經發過次數的最後一週(週一 00:00 台灣時間換週，用伺服器時間 _lxpsNow)
+       puerGrant＝累計發出的次數、puerUsed＝累計用掉的次數、puerWin＝累計打贏幾場；剩餘＝puerGrant−puerUsed。
+       換週：剩餘＝min(10, 剩餘＋5×經過幾週)。進 BOSS 戰那一刻扣 1 次(輸了也算)，馬上存檔。
+   ・獎勵：打贏才發，每一趟只發一次(本機旗標＋雲端一次性登記 puerPay)，每筆都寫活動紀錄(_logActivity 'puer')。
+   ═══════════════════════════════════════════════════════════════════════════════ */
+(function(){
+  var W = window, WEEK = 5, CAP = 10, NEED_LV = 50, NEED_N = 4;
+  var REW = { book:2, crystal:3, core:1, ssr:2, ur:1 };
+  function now(){ try{ return (typeof W._lxpsNow === 'function') ? W._lxpsNow() : Date.now(); }catch(_){ return Date.now(); } }
+  function week(){ return Math.floor((Math.floor((now() + 8 * 3600000) / 86400000) + 3) / 7); }
+  function S(){ try{ return (typeof _medalStats !== 'undefined' && _medalStats) ? _medalStats : null; }catch(_){ return null; } }
+  function num(k){ var s = S(); return s ? Math.max(0, Math.floor(Number(s[k]) || 0)) : 0; }
+  function isGm(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } }
+  function save(){ try{ if(typeof _saveMedals === 'function') _saveMedals(); }catch(_){ } try{ if(typeof W._lxpsSaveNow === 'function') W._lxpsSaveNow(12000); else if(typeof gameCloudSave === 'function') gameCloudSave(); }catch(_){ } }
+  function roll(){
+    var s = S(); if(!s) return 0;
+    var w = week(), last = num('puerWk'), g = num('puerGrant'), u = num('puerUsed');
+    if(g < u) g = u;
+    var left = g - u;
+    if(w > last){
+      var n = last > 0 ? Math.min(2, w - last) : 1;
+      left = Math.min(CAP, left + WEEK * n);
+      s.puerGrant = u + left; s.puerWk = w;
+      try{ if(typeof W._logActivity === 'function') W._logActivity('puer', { act:'week', week:w, left:left }); }catch(_){ }
+      save();
+    } else if(left > CAP){ left = CAP; }
+    return left;
+  }
+  function lv50(){
+    try{
+      var L = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : null, n = 0;
+      if(!Array.isArray(L) || typeof _heroLevels === 'undefined' || !_heroLevels) return 0;
+      L.forEach(function(h){ if((Number(_heroLevels[h]) || 1) >= NEED_LV) n++; });
+      return n;
+    }catch(_){ return 0; }
+  }
+  function ch6(){ try{ return !!(W._mainStoryProgress && W._mainStoryProgress.ch6 === 'done'); }catch(_){ return false; } }
+  var P = {
+    WEEK: WEEK, CAP: CAP, REW: REW, run: null,
+    visible: function(){ return W._LXPS_PUER_ON === true || isGm(); },
+    left: function(){ return (ch6() && lv50() >= NEED_N) ? roll() : 0; },
+    gate: function(){
+      var n = lv50(), c = ch6(), left = (c && n >= NEED_N) ? roll() : 0, why = '';   /* 條件沒到之前不開始累積次數 */
+      if(!S()) why = '🔒 資料還在載入，等一下再試';
+      else if(!c || n < NEED_N) why = '🔒 解鎖條件：\n' + (c ? '✅' : '❌') + ' 主線第六章打倒黑暗球\n' + (n >= NEED_N ? '✅' : '❌') + ' ' + NEED_N + ' 名英雄 Lv' + NEED_LV + ' 以上(目前 ' + n + ' 名)';
+      else if(left < 1) why = '🔒 本週挑戰次數用完了\n每週一補 ' + WEEK + ' 次(最多累積 ' + CAP + ' 次)';
+      return { ok: !why, why: why, left: left, lv50: n, ch6: c };
+    },
+    cardHtml: function(g){
+      g = g || P.gate();
+      return '<div style="padding:8px 10px;background:linear-gradient(135deg,rgba(170,90,255,0.18),rgba(60,20,110,0.22));border:1.5px solid rgba(190,130,255,0.6);border-radius:10px;line-height:1.55;text-align:center;">'
+        + '<div style="font-size:18px;font-weight:900;color:#e2c4ff;letter-spacing:1px;">🎟️ ' + ((g.ch6 && g.lv50 >= NEED_N) ? ('本週剩 ' + g.left + ' 次') : ('每週可挑戰 ' + WEEK + ' 次')) + ' <span style="font-size:14px;font-weight:700;color:#bfa6dd;">(每週一 +' + WEEK + '，最多 ' + CAP + ')</span></div>'
+        + '<div style="font-size:15px;color:#f0e6ff;">打贏必得：📚豪華經驗書×' + REW.book + '　🔮召喚水晶×' + REW.crystal + '　🕳️絕望之核×' + REW.core + '</div>'
+        + '<div style="font-size:15px;color:#ffd9a0;font-weight:800;">🔮 SSR 靈魂碎片×' + REW.ssr + '　💠 UR 靈魂碎片×' + REW.ur + '</div>'
+        + '</div>';
+    },
+    begin: function(){
+      var g = P.gate();
+      if(!g.ok){ try{ _showInGameToast(String(g.why).split('\n')[0], '#ff8866', 2600); }catch(_){ } return false; }
+      P.run = { id: 'pu' + now().toString(36) + Math.random().toString(36).slice(2, 8), used: false, paid: false };
+      return true;
+    },
+    /* 進 BOSS 戰時呼叫(game_battle.js 建 BOSS 隊伍那一刻)：扣 1 次並馬上存檔。同一趟只扣一次。 */
+    consume: function(){
+      var s = S();
+      if(!P.run || P.run.paid){ if(!P.begin()){ P.run = { id:'', used:false, paid:true, none:true }; return false; } }
+      if(P.run.used) return true;
+      if(!s || P.left() < 1){ P.run.none = true; P.run.paid = true; return false; }
+      s.puerUsed = num('puerUsed') + 1; P.run.used = true; P.run.ord = s.puerUsed;
+      try{ if(typeof W._logActivity === 'function') W._logActivity('puer', { act:'use', op:P.run.id, used:s.puerUsed, left:Math.max(0, num('puerGrant') - s.puerUsed) }); }catch(_){ }
+      save();
+      /* 雲端登記這是第幾次：別台裝置已經用過同一號 ⇒ 這台的紀錄落後，再補扣 1 次對齊 */
+      try{
+        if(W._gUserId && typeof W._fbClaimEvent === 'function'){
+          var _ord = s.puerUsed;
+          W._fbClaimEvent('puerUse', 'n' + _ord, 21).then(function(r){ if(r && r.already){ var s2 = S(); if(s2 && num('puerUsed') === _ord){ s2.puerUsed = _ord + 1; save(); } } }).catch(function(){});
+        }
+      }catch(_){ }
+      return true;
+    },
+    /* 打贏結算時呼叫：固定獎勵，每一趟只發一次 */
+    reward: function(){
+      var r = P.run;
+      if(!r || r.none || !r.used){ try{ _showInGameToast('🕳️ 這一場沒有扣到挑戰次數，所以沒有獎勵', '#ffaa44', 3200); }catch(_){ } return false; }
+      if(r.paid) return false;
+      r.paid = true;
+      var s = S(); if(s) s.puerWin = num('puerWin') + 1;
+      var give = function(){
+        var got = { book:0, crystal:0, core:0, ssr:0, ur:0 };
+        try{ got.book = Number(backpackAdd('hero_exp_book_premium', REW.book, '普爾非力雅掉落')) || 0; }catch(_){ }
+        try{ got.crystal = Number(backpackAdd('summon_crystal', REW.crystal, '普爾非力雅掉落')) || 0; }catch(_){ }
+        try{ got.core = Number(backpackAdd('despair_core', REW.core, '普爾非力雅掉落')) || 0; }catch(_){ }
+        try{ got.ssr = Number(_gainSoulShard('ssr', 'puer_always', REW.ssr)) || 0; }catch(_){ }
+        try{
+          if(typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ur) got.ur = Number(_gainSoulShard('ur', 'puer_always', REW.ur)) || 0;
+          else if(typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF.soul_shard_ur) got.ur = Number(backpackAdd('soul_shard_ur', REW.ur, '普爾非力雅掉落')) || 0;
+        }catch(_){ }
+        try{ log('🕳️ [普爾非力雅] 消散了!獲得 豪華經驗書×' + REW.book + '、召喚水晶×' + REW.crystal + '、絕望之核×' + REW.core + '、SSR 靈魂碎片×' + REW.ssr + '、UR 靈魂碎片×' + REW.ur + '!'); }catch(_){ }
+        try{ _showInGameToast('🕳️ 打倒普爾非力雅!獲得 SSR 靈魂碎片×' + REW.ssr + '、UR 靈魂碎片×' + REW.ur + ' 等獎勵(已放入背包)', '#c77dff', 4200); }catch(_){ }
+        try{ if(typeof W._logActivity === 'function') W._logActivity('puer', { act:'win', op:r.id, ord:r.ord || 0, wins:num('puerWin'), book:got.book, crystal:got.crystal, core:got.core, ssr:got.ssr, ur:got.ur }); }catch(_){ }
+        save();
+      };
+      try{
+        if(W._gUserId && typeof W._fbClaimEvent === 'function'){
+          W._fbClaimEvent('puerPay', r.id, 21).then(function(c){ if(c && c.already) return; give(); }).catch(function(){ give(); });
+          return true;
+        }
+      }catch(_){ }
+      give();
+      return true;
+    }
+  };
+  W._PUER = P;
+})();
 
 function _advMaokongLvScale(){
   try{
@@ -16072,7 +16241,8 @@ try{ window._bossIntroDetect = _bossIntroDetect; window._playBossIntro = _playBo
   var _MK = {
     '九尾空貓怪':      { color:'#7fd0ff', sun:'#3a6cff', emoji:'🐱', bgm:'bgm-boss-01' },
     '杏花妖':          { color:'#ff8fc8', sun:'#ff4fa0', emoji:'🌸', bgm:'bgm-boss-apricot' },
-    '黑暗球‧希望型態': { color:'#b061ff', sun:'#5a1aa8', emoji:'🌑', bgm:'bgm-boss-darkorb' }
+    '黑暗球‧希望型態': { color:'#b061ff', sun:'#5a1aa8', emoji:'🌑', bgm:'bgm-boss-darkorb' },
+    '普爾非力雅':      { color:'#c77dff', sun:'#3a0a6e', emoji:'🕳️', bgm:'bgm-boss-puer' }   /* ★ v5.876.0 */
   };
   var _JP_COLOR = { '大天狗':'#5fe39a', '酒吞童子':'#ff4a3a', '玉藻前':'#ffc94d', '八岐大蛇':'#b46cff' };
   var _ELEM_COLOR = { fire:'#ff5a2a', water:'#3ab0ff', grass:'#5fd36a', wood:'#5fd36a', light:'#ffe066',
@@ -16632,6 +16802,8 @@ function advStartBattle(){
       } else if(_stg === 'china' && window._currentBossVariantInfo && typeof window._buildChinaBossTeam === 'function'){
         // ★ v5.41.0 — 中國關 Phase 3:五路線依 variant 重建
         _rebuildTeam = window._buildChinaBossTeam(window._currentBossVariantInfo);
+      } else if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'puer'){
+        _rebuildTeam = [{ name:'普爾非力雅', element:'dark' }];   /* ★ v5.876.0 */
       } else if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'darkorb'){
         _rebuildTeam = [{ name:'黑暗球‧希望型態', element:'dark' }];
       } else if(typeof ADV_BOSS_TEAMS !== 'undefined' && _stg && ADV_BOSS_TEAMS[_stg]){
@@ -17003,7 +17175,9 @@ function advStartBattle(){
       // ★ v3.8.1 — 木柵關依 BOSS 變體決定 BGM
       //   原本只認 apricot 一種變體,其他 fallback 到 bgm-boss-01(九尾空貓怪),
       //   導致 darkorb(黑暗球‧希望型態)戰鬥時誤用九尾貓 BGM。
-      if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'darkorb'){
+      if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'puer'){
+        _bossBgmId = 'bgm-boss-puer';   /* ★ v5.876.0 普爾非力雅：鬥技場戰鬥 BGM03 */
+      } else if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'darkorb'){
         _bossBgmId = 'bgm-boss-darkorb';
       } else if(window._currentBossVariantInfo && window._currentBossVariantInfo.id === 'apricot'){
         _bossBgmId = 'bgm-boss-apricot';
@@ -17601,7 +17775,7 @@ function advShowBossIntro() {
       _mainBoss = { name: TAIWAN_BOSSES[window._advSelectedTaiwanBoss].name };
     }
     // ★ v3.8.1 — 木柵第三隻 BOSS:黑暗球‧希望型態(獨立 icon 🌑)
-    const _MZ_BOSS_ICONS = {'黑暗球‧希望型態':'🌑'};
+    const _MZ_BOSS_ICONS = {'黑暗球‧希望型態':'🌑','普爾非力雅':'🕳️'};
     // ★ v3.15.9 — 埃及關雙王:直接指定顯示名稱「法老王 & 埃及豔后」與圖標 👑,避免落到 🐱 預設
     if(!_mainBoss && typeof _adventureStage !== 'undefined' && _adventureStage === 'egypt'
        && G && G.p2 && G.p2.some(h => h && (h.name==='法老王' || h.name==='埃及豔后'))){
@@ -17625,7 +17799,7 @@ function advShowBossIntro() {
     }
     if(!_mainBoss){
       _mainBoss = (G && G.p2) ? G.p2.find(h =>
-        h.name==='九尾空貓怪' || h.name==='杏花妖' || h.name==='黑暗球‧希望型態'
+        h.name==='九尾空貓怪' || h.name==='杏花妖' || h.name==='黑暗球‧希望型態' || h.name==='普爾非力雅'
         || _JP_BOSS_ICONS[h.name]
         || _TW_BOSS_ICONS[h.name]) : null;
     }
@@ -21378,7 +21552,7 @@ function advOnQuizSkip() {
       '深海惡靈・觸手大蛟','染靈幻魔・藍色憂鬱','珍奶吸魂魔・大波霸','水靈反魔・倒映女',
       '摩天魔將・夜空爆裂者','山岳禁咒・崩天巨人',
       ...(window._TW2_BOSS_NAMES || []),   // ★ v5.308.0 台灣《寶島二部曲》
-      '黑暗球‧希望型態','火山炎龍王','翠綠森龍王'];
+      '黑暗球‧希望型態','普爾非力雅','火山炎龍王','翠綠森龍王'];
     const _boss = G.p2
       ? (G.p2.find(h => h.curHp > 0 && _SKIP_MAIN_BOSS_SET.includes(h.name))
          || G.p2.find(h => h.curHp > 0))
@@ -23111,7 +23285,7 @@ async function advShowBattleResult(win) {
     //   絕不可能是「打完龍王殘留 timer」情境(那時 p2 不含黑暗球)→ 不視為世界 BOSS,讓冒險結算正常進行。
     const _advBossNotWb = (typeof _adventureStage !== 'undefined' && _adventureStage !== 'worldboss')
       && (typeof G !== 'undefined' && G && Array.isArray(G.p2)
-          && G.p2.some(h => h && h.name === '黑暗球‧希望型態')
+          && G.p2.some(h => h && (h.name === '黑暗球‧希望型態' || h.name === '普爾非力雅'))
           && !G.p2.some(h => h && h.name && typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(h)));
     if(_wbCtx && !_advBossNotWb){
       console.warn('🛡 [advShowBattleResult v3.13.89] 偵測到世界 BOSS 情境 → 不走冒險結算/發獎(世界 BOSS 由 _wbShowAdvBattleResult 處理)');
@@ -28219,7 +28393,7 @@ async function advStartWinSequence() {
     //   若守門誤判世界 BOSS 而拒發獎,玩家打贏黑暗球卻領不到 BOSS 獎勵。判定為真正冒險 BOSS 戰時放行發獎。
     const _advBossNotWb = (typeof _adventureStage !== 'undefined' && _adventureStage !== 'worldboss')
       && (typeof G !== 'undefined' && G && Array.isArray(G.p2)
-          && G.p2.some(h => h && h.name === '黑暗球‧希望型態')
+          && G.p2.some(h => h && (h.name === '黑暗球‧希望型態' || h.name === '普爾非力雅'))
           && !G.p2.some(h => h && h.name && typeof _isWorldBossTarget === 'function' && _isWorldBossTarget(h)));
     if(_wbCtx && !_advBossNotWb){
       console.warn('🛡 [advStartWinSequence v3.13.89] 偵測到世界 BOSS 情境 → 拒絕發放冒險獎勵(防止打完龍王誤解鎖英雄/升滿經驗)');
@@ -28580,6 +28754,9 @@ async function advStartWinSequence() {
       log('💄 [杏花妖] 掉落了【杏花胭脂】！已放入背包。');
       _showInGameToast('💄 獲得杏花胭脂！前往超商可賣出換取1500知識幣', '#ff88cc', 3000);
     }
+  } else if(_mainBoss === '普爾非力雅'){
+    // ★ v5.876.0 普爾非力雅：固定獎勵(每一趟只發一次，雲端登記防重複；見 window._PUER.reward)
+    try{ if(window._PUER) window._PUER.reward(); }catch(_ePuR){ console.error('[普爾非力雅獎勵]', _ePuR); }
   } else if(_mainBoss === '黑暗球‧希望型態'){
     // ★ v3.15.61 — 高階獎章:黑暗球通關(陣容/寵物限定 + 全分身殲滅)
     //   勝利當下 G.p2 仍保留陣亡的分身物件(_isBossClone) → 有分身代表已全數擊倒。
@@ -29043,7 +29220,7 @@ async function advStartWinSequence() {
     //   台灣關全部 BOSS(game_battle.js _onTaiwanBossDefeated:10%/玉山 25%)、八岐大蛇(10%)、黑暗球‧希望型態(10%)。
     //   其餘 BOSS(貓空、日本三 BOSS、中國妖王、繪卷新章)仍以本判定為唯一果實來源;埃及維持固定 25%。
     if((typeof _adventureStage !== 'undefined' && _adventureStage === 'taiwan')
-       || _mainBoss === '八岐大蛇' || _mainBoss === '黑暗球‧希望型態') _fruitDropRate = 0;
+       || _mainBoss === '八岐大蛇' || _mainBoss === '黑暗球‧希望型態' || _mainBoss === '普爾非力雅') _fruitDropRate = 0;
     if(_fruitDropRate > 0 && Math.random() < _fruitDropRate){
       backpackAdd('burst_upgrade_fruit', 1);
       try{ if(typeof window._advSaveFruitHistory === 'function') window._advSaveFruitHistory('mainboss_drop', 1); }catch(_){}
@@ -29571,7 +29748,7 @@ function advShowBossReact(type) {
     '珍奶吸魂魔・大波霸','水靈反魔・倒映女','摩天魔將・夜空爆裂者','山岳禁咒・崩天巨人', ...(window._TW2_BOSS_NAMES || [])];   // ★ v5.308.0
   const _mainReactBoss = (typeof G !== 'undefined' && G && G.p2)
     ? G.p2.find(h => h && h.curHp>0 &&
-        (['杏花妖','大天狗','酒吞童子','玉藻前','八岐大蛇','黑暗球‧希望型態','法老王','埃及豔后',
+        (['杏花妖','大天狗','酒吞童子','玉藻前','八岐大蛇','黑暗球‧希望型態','普爾非力雅','法老王','埃及豔后',
           '妲己','牛魔王','呂布','曹操','蚩尤'].includes(h.name)   // ★ v5.41.0 中國五主王
          || (window._CN2_REACT_SUFFIX && window._CN2_REACT_SUFFIX[h.name])   // ★ v5.293.0 繪卷新章 6 BOSS
          || _TW_BOSS_NAMES.includes(h.name)))
@@ -29600,6 +29777,7 @@ function advShowBossReact(type) {
       '八岐大蛇': '_YAMATA',
       // ★ v3.8.1 — 木柵第三隻 BOSS:黑暗球‧希望型態
       '黑暗球‧希望型態': '_DARKORB',
+      '普爾非力雅': '_DARKORB',   /* ★ v5.876.0 答題反應先沿用黑暗球那組(同樣是絕望語氣) */
       // ★ v3.15.29 — 埃及雙王(法老王=威嚴/豔后=魅惑);雙王同場 find 取先存活者(法老王 pos 在前→法老王優先,倒下後換豔后)
       '法老王':   '_PHARAOH',
       '埃及豔后': '_CLEOPATRA',
@@ -32257,7 +32435,7 @@ function _applySafeData(raw) {
                         // ★ v5.873.0 迷宮今天入帳多少知識幣(打包成一個只增不減的數字，見 muzha_bridge.js _kcDay)
                         'mzKcDay',
                         // ★ v5.874.0 幻境研磨劑/洗鍊劑轉換：累計換進主遊戲的數量、最後一次轉換是哪一天(都只增不減，見 muzha_bridge.js _fgGive)
-                        'mzFgG','mzFgR','mzFgDay','mzFgX'];   /* ★ v5.875.0 mzFgX＝幻境豪華經驗書累計換進主遊戲的數量 */
+                        'mzFgG','mzFgR','mzFgDay','mzFgX','puerWk','puerUsed','puerGrant','puerWin'];   /* ★ v5.876.0 puer*＝普爾非力雅每週次數(只增不減的累計數) */   /* ★ v5.875.0 mzFgX＝幻境豪華經驗書累計換進主遊戲的數量 */
       _numKeys.forEach(k => {
         const c = Number(_cloudStats[k] || 0);
         const l = Number(_medalStats[k] || 0);
@@ -36225,6 +36403,8 @@ const BACKPACK_ITEM_DEF = {
   'antique_teacup':   { name:'骨董茶杯',       icon:'🍵', desc:'精美的古董茶杯，收藏家夢寐以求。前往不可思議超商可賣出換取知識幣。', type:'sell_only', sellPrice:1000 },
   'apricot_rouge':    { name:'杏花胭脂',       icon:'💄', desc:'杏花妖以千年花蕊與月光淬煉的絕品胭脂，香氣能勾魂攝魄，富商夫人爭相收藏。前往不可思議超商可賣出換取知識幣。', type:'sell_only', sellPrice:1500 },
   // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態 的掉落物
+  /* ★ v5.876.0 普爾非力雅掉落的賣錢物品 */
+  'despair_core':     { name:'絕望之核', icon:'🕳️', desc:'普爾非力雅消散後留下的漆黑核心，握著它會聽見遠方的嘆息。可拿到超商賣出換 10000 知識幣。', type:'sell', sellPrice:10000 },
   'dark_matter':      { name:'黑暗物質',       icon:'🌑', desc:'黑暗球體內凝聚的純粹黑暗能量,觸碰之即奪走光明與色彩。罕見的稀有素材,可賣出換取大量知識幣。', type:'sell_only', sellPrice:10000 },
   // ★ v3.15.60(2026-06-20)— 黑暗球‧希望型態 新增掉落物:黑暗之晶核(賣錢物品,值 5000)
   'dark_crystal_core': { name:'黑暗之晶核',     icon:'🟣', desc:'黑暗球核心崩解後凝結而成的晶核,內蘊深邃的暗影能量,流轉著神祕的紫黑色光輝。珍貴的稀有素材,可賣出換取知識幣。', type:'sell_only', sellPrice:5000 },
@@ -36662,6 +36842,7 @@ const SHOP_SELL_ITEMS = [
   { id:'antique_teacup',  name:'骨董茶杯',       icon:'🍵', sellPrice:1000 },
   { id:'apricot_rouge',   name:'杏花胭脂',       icon:'💄', sellPrice:1500 },
   // ★ v3.8.0(2026-05-25) — 黑暗球‧希望型態掉落物
+  { id:'despair_core',    name:'絕望之核',       icon:'🕳️', sellPrice:10000 },   // ★ v5.876.0 普爾非力雅掉落
   { id:'dark_matter',     name:'黑暗物質',       icon:'🌑', sellPrice:10000 },
   // ★ v3.15.60(2026-06-20)— 黑暗球‧希望型態掉落物:黑暗之晶核
   { id:'dark_crystal_core', name:'黑暗之晶核',   icon:'🟣', sellPrice:5000 },
@@ -56533,6 +56714,8 @@ function _applyPresetTeam(slotIdx, overridePt, _prepAsked){
       bossTeam = (window._advApricotPreviewTeam && window._advApricotPreviewTeam.length)
         ? window._advApricotPreviewTeam
         : (typeof _buildApricotTeam === 'function' ? _buildApricotTeam() : ADV_BOSS_TEAMS[_adventureStage]);
+    } else if(_variant2 && _variant2.id === 'puer'){
+      bossTeam = [{ name:'普爾非力雅', element:'dark' }];   /* ★ v5.876.0 木柵第四隻 BOSS(單獨陣容) */
     } else if(_variant2 && _variant2.id === 'darkorb'){
       // ★ v3.8.7(2026-05-26) — 木柵第三隻 BOSS:黑暗球‧希望型態(單獨陣容,無小怪)
       //   ★ ROOT CAUSE:之前漏掉這個分支 → _applyPresetTeam 走 fallback 到 ADV_BOSS_TEAMS.maokong
@@ -76499,6 +76682,14 @@ const MONSTER_DROPS = {
     { icon:'🔮', name:'召喚水晶×1',       rate:'25~75%', note:'全英雄收錄(排除活動限定)時依難度決定:沒自信 25%/普通 50%/我很會 75%' },
   ],
   // ★ v3.15.60(2026-06-20)— 黑暗球‧希望型態(木柵第三隻 BOSS)掉落補完整(原本圖鑑漏列此 BOSS)
+  /* ★ v5.876.0 普爾非力雅(每場固定獎勵，每週 5 場) */
+  '普爾非力雅': [
+    { icon:'📚', name:'豪華典藏版經驗之書×2', rate:'100%', note:'使用 +5000 英雄經驗值' },
+    { icon:'🔮', name:'召喚水晶×3',           rate:'100%', note:'' },
+    { icon:'🕳️', name:'絕望之核×1',           rate:'100%', note:'賣出可得 10000 知識幣' },
+    { icon:'🔮', name:'SSR 靈魂碎片×2',       rate:'100%', note:'20 片合成 SSR 自選召喚卷' },
+    { icon:'💠', name:'UR 靈魂碎片×1',        rate:'100%', note:'30 片合成 UR 自選召喚卷(召喚星空)' },
+  ],
   '黑暗球‧希望型態': [
     { icon:'📚', name:'英雄經驗值之書×2', rate:'100%', note:'勝利必得' },
     { icon:'📘', name:'技能升級書×1',     rate:'100%', note:'勝利必得' },
@@ -84638,7 +84829,7 @@ function _buildMonsterPage() {
 
   // 貓空關
   // ★ v3.8.0(2026-05-25) — 加入木柵第三隻 BOSS:黑暗球‧希望型態
-  const BOSS_LIST = ['九尾空貓怪','杏花妖','黑暗球‧希望型態'];
+  const BOSS_LIST = ['九尾空貓怪','杏花妖','黑暗球‧希望型態'].concat((window._PUER && window._PUER.visible()) ? ['普爾非力雅'] : []);   /* ★ v5.876.0 開放後才進魔物圖鑑 */
   const ELITE_LIST = ['綠竹筍小妖', '茶葉精靈'];
   const MOB_LIST = ['偷摘花的頑皮妖精','偷鳥蛋的鳥人哈維','偷竹筍的哥布林','偷喝茶的史萊姆'];
   const RARE_MOB_LIST = ['寶箱怪','小惡魔'];
@@ -84682,6 +84873,7 @@ function _buildMonsterPage() {
     '寶箱怪': '📦', '小惡魔': '😈',
     // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS
     '黑暗球‧希望型態': '🌑',
+    '普爾非力雅': '🕳️',   /* ★ v5.876.0 */
     // 日本
     '大天狗':'👺','酒吞童子':'👹','玉藻前':'🦊','八岐大蛇':'🐉',
     '烏天狗':'🦅','木葉天狗':'🍃','茨木童子':'👿','星熊童子':'🐻','殺生石分身':'🗿','管狐':'🦊',
@@ -84822,6 +85014,7 @@ const MONSTER_ELEMENT = {
   '寶箱怪':'earth', '小惡魔':'dark',
   // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態(暗屬性)
   '黑暗球‧希望型態':'dark',
+  '普爾非力雅':'dark',   /* ★ v5.876.0 */
   // ★ v1.0.20260428.3690 — 台灣 10 BOSS 屬性(對齊 SKILL_FORCE_ELEMENT line ~10107+ 的設定)
   '油膩魔王・滷汁大鍋':'fire',
   '酥脆狂魔・熱浪糕師':'fire',
@@ -84940,7 +85133,7 @@ function openMonsterDetail(name) {
     '深海惡靈・觸手大蛟','染靈幻魔・藍色憂鬱','珍奶吸魂魔・大波霸','水靈反魔・倒映女',
     '摩天魔將・夜空爆裂者','山岳禁咒・崩天巨人',
     ...(window._TW2_BOSS_NAMES || []),   // ★ v5.308.0
-    '黑暗球‧希望型態','火山炎龍王',
+    '黑暗球‧希望型態','普爾非力雅','火山炎龍王',
     '翠綠森龍王',   // ★ v3.14.5 — 世界 BOSS 預告:圖鑑詳細頁正確顯示「終極BOSS」
     // ★ v5.62.0(老師 2026-08-18 回報 BUG)— 埃及/中國/後期世界 BOSS 全部漏加,詳情頁一律誤顯示「🌿 路邊小怪」。
     //   (卡片格線的 makeCard 有各自 tier 參數所以正確,只有點進去的「檔案詳情頁」用這組硬編清單判定 → 修正如下)
