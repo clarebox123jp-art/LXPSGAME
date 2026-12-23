@@ -2021,7 +2021,7 @@ function _advShowBossRouteSelector(onConfirm){
       `<div${_isQuad ? ' class="lx-jp-st"' : ''} style="font-size:${_isQuad ? 22 : 24}px;color:#ffddaa;letter-spacing:${_isQuad ? 1 : 3}px;text-align:center;margin-top:-4px;">${info.subtitle}</div>` +
       // ★ v3.11.6(2026-05-27) — 難度星數列
       ((function(){
-        const _diff = (typeof info.difficulty === 'number' && info.difficulty > 0) ? Math.min(5, info.difficulty) : 0;
+        const _diff = (typeof info.difficulty === 'number' && info.difficulty > 0) ? Math.min(10, info.difficulty) : 0;
         if(_diff <= 0) return '';
         const _dMax = _diff > 5 ? 10 : 5;   /* ★ v5.876.0 10 星 BOSS */
         const _filled = '★'.repeat(_diff);
@@ -14455,7 +14455,8 @@ function _advBossHpMult(){
       g = g || P.gate();
       return '<div style="padding:8px 10px;background:linear-gradient(135deg,rgba(170,90,255,0.18),rgba(60,20,110,0.22));border:1.5px solid rgba(190,130,255,0.6);border-radius:10px;line-height:1.55;text-align:center;">'
         + '<div style="font-size:18px;font-weight:900;color:#e2c4ff;letter-spacing:1px;">🎟️ ' + ((g.ch6 && g.lv50 >= NEED_N) ? ('本週剩 ' + g.left + ' 次') : ('每週可挑戰 ' + WEEK + ' 次')) + ' <span style="font-size:14px;font-weight:700;color:#bfa6dd;">(每週一 +' + WEEK + '，最多 ' + CAP + ')</span></div>'
-        + '<div style="font-size:15px;color:#f0e6ff;">打贏必得：📚豪華經驗書×' + REW.book + '　🔮召喚水晶×' + REW.crystal + '　🕳️絕望之核×' + REW.core + '</div>'
+        + '<div style="font-size:15px;color:#f0e6ff;">打贏必得：📚 豪華經驗書×' + REW.book + '　🔮 召喚水晶×' + REW.crystal + '</div>'
+        + '<div style="font-size:15px;color:#f0e6ff;">🕳️ 絕望之核×' + REW.core + '(可賣 10000 知識幣)</div>'
         + '<div style="font-size:15px;color:#ffd9a0;font-weight:800;">🔮 SSR 靈魂碎片×' + REW.ssr + '　💠 UR 靈魂碎片×' + REW.ur + '</div>'
         + '</div>';
     },
@@ -14497,8 +14498,8 @@ function _advBossHpMult(){
         try{ got.core = Number(backpackAdd('despair_core', REW.core, '普爾非力雅掉落')) || 0; }catch(_){ }
         try{ got.ssr = Number(_gainSoulShard('ssr', 'puer_always', REW.ssr)) || 0; }catch(_){ }
         try{
-          if(typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ur) got.ur = Number(_gainSoulShard('ur', 'puer_always', REW.ur)) || 0;
-          else if(typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF.soul_shard_ur) got.ur = Number(backpackAdd('soul_shard_ur', REW.ur, '普爾非力雅掉落')) || 0;
+          /* UR 碎片直接走 backpackAdd＋來源標籤 ⇒ UR 碎片帳本(_urShardNote)會記到「普爾非力雅掉落」 */
+          if(typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF.soul_shard_ur) got.ur = Number(backpackAdd('soul_shard_ur', REW.ur, '普爾非力雅掉落')) || 0;
         }catch(_){ }
         try{ log('🕳️ [普爾非力雅] 消散了!獲得 豪華經驗書×' + REW.book + '、召喚水晶×' + REW.crystal + '、絕望之核×' + REW.core + '、SSR 靈魂碎片×' + REW.ssr + '、UR 靈魂碎片×' + REW.ur + '!'); }catch(_){ }
         try{ _showInGameToast('🕳️ 打倒普爾非力雅!獲得 SSR 靈魂碎片×' + REW.ssr + '、UR 靈魂碎片×' + REW.ur + ' 等獎勵(已放入背包)', '#c77dff', 4200); }catch(_){ }
