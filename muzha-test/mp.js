@@ -155,7 +155,7 @@ function go(fn,rjc){if(busy)return;var nick=myNick(),codeIn=rjc||($('mpCode')?$(
       throw fail(/operation-not-allowed|admin-restricted/i.test(s)?'雲端還沒開放「訪客（匿名）登入」，請老師到 Firebase 後台打開':/network|timeout|unavailable/i.test(s)?NONET:'登入雲端沒有成功（'+s.slice(0,60)+'）')})})
    .then(function(){return limit(N.netCfg(),15000)}).then(function(c){
       if(!c.cloud)throw fail(c.why==='denied'?'連線功能還沒開放：老師還沒在雲端貼上連線規則':c.why==='net'?NONET:'連線房間還沒開放（GM 還沒寫入連線設定）');cfg=c.cfg;return fn(nick,codeIn,c.slots)})
-   .then(function(){busy=false},function(e){busy=false;var em=e&&e.mpMsg?e.mpMsg:'沒有成功：'+(e&&e.message||e);if(rjc)rjFail(em,e&&e.mpEnd?2:0);else home(em)})}
+   .then(function(){busy=false},function(e){busy=false;var em=e&&e.mpMsg?e.mpMsg:'沒有成功：'+(e&&e.message||e);if(rjc)rjFail(em,e&&e.mpEnd?2:0);else if(e&&e.mpWait){rjCode=codeIn;rjSeat=0;rjT0=Date.now();rjQuiet=false;rjFail(em,0)}   /* ★ T1218ej 老師 12-23「不要卡太久，讓斷線的玩家可以快速回到連線隊伍」：手動打房號遇到座位還沒空出來，改成自動每 3 秒再試，座位一空出來就接回去 */else home(em)})}
 function fail(m){var e=new Error(m);e.mpMsg=m;return e}
 function failEnd(m){var e=fail(m);e.mpEnd=1;return e}   /* 房間真的不在了：自動重新加入不用再試 */
 /* ★ 12-19 老師「玩家斷線再回遊戲茶館，要記住上次操作的角色」：記下這台最後操作的角色，開房／加入／回來接手時優先用它 */
@@ -360,8 +360,8 @@ function leaveQuiet(){return exitLobby(true)}
 function applyTo(s,m,nick){if(m.st==='play'&&!G.routes().trees.some(t=>t[0]===(parse(m.cfg).route?.tree||'bamboo')))throw fail('請先解鎖這個幻境');var uid=N.user().uid,n=1,q=Math.floor(1000+Math.random()*9000);
   if(cfg.needLogin&&N.user().anon)throw fail('這間茶館只開放登入的人加入');
   /* ★ 連線修正：自動重新加入只坐回自己原本的座位(＝自己的角色)，不會去佔電腦隊友的位置 */
-  var ord=[],oi=0,i2;if(rjCode&&rjSeat>=1&&rjSeat<=4)ord.push(rjSeat);else for(i2=2;i2<=cfg.perRoom;i2++)ord.push(i2);
-  function trySeat(){n=ord[oi++];if(!n)throw fail(m.st==='play'?'座位還沒空出來：如果你剛斷線，隊長那邊過一下子會把你的座位空出來，請稍等再試一次':'這間茶館剛剛滿了，換一間試試');var up={},p='mzRooms/'+s+'/';up[p+'seats/'+n]=uid;up[p+'nick/'+n]=nick;up[p+'card/'+n]=JSON.stringify(Object.assign(cardOf(prefHero([])),{r:0,a:1,q:q}));
+  var ord=[],oi=0,i2;if(rjCode&&rjSeat>=1&&rjSeat<=4)ord.push(rjSeat);else{for(i2=2;i2<=cfg.perRoom;i2++)ord.push(i2);if(m.st==='play')ord.push(1)}   /* ★ T1218ej 進行中的房：原本坐 1 號位(開房的人)斷線後也要能回來 */
+  function trySeat(){n=ord[oi++];if(!n){var fe=fail(m.st==='play'?'座位還沒空出來：隊長那台最慢約 30 秒會把你的座位空出來，這裡會自動再試，不用重打房號':'這間茶館剛剛滿了，換一間試試');if(m.st==='play')fe.mpWait=1;throw fe}var up={},p='mzRooms/'+s+'/';up[p+'seats/'+n]=uid;up[p+'nick/'+n]=nick;up[p+'card/'+n]=JSON.stringify(Object.assign(cardOf(prefHero([])),{r:0,a:1,q:q}));
     return N.update(up).then(function(){applyWait(s,m.code,n,q,m.who)},function(){return trySeat()})}
   return trySeat()}
 function applyWait(s,c,n,q,who){slot=s;code=c;mySeat=n;view='apply';apQ=q;apAt=Date.now();apWho=whoNames(who).join('、');room=null;
@@ -475,7 +475,7 @@ function fixMyAi(r){var c=parse(r.card&&r.card[mySeat]);if(!c.k)return false;var
   if(ch){c.ai=ai;if(!Object.keys(ai).length)delete c.ai;writeMyCard(c)}return ch}
 var seatU={};   /* ★ 12-20 老師「東西歸誰」：開局後每個座位是誰(雲端身分)。同一個人斷線回來＝接回自己的東西；換成別人坐＝前一個人撿的裝備、口袋、沒選的祝福不給新來的人 */
 function seatWatch(r){if(!started||!isHost||!r||!r.seats)return;for(var z=1;z<=4;z++){var u=r.seats[z]||'';if(u&&seatU[z]&&u!==seatU[z]){try{G.eng.seatNew(z)}catch(e){}try{pockets[z]=[null,null,null]}catch(e){}owedR[z]='';owed[z]=0;try{G.toast('🔄 '+z+'P 換人了：前一位玩家的東西保留給他本人，新的人用不了',2600)}catch(e){}}if(u)seatU[z]=u}}
-function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started)return;
+function onRoom(r){room=r;try{seatWatch(r)}catch(e){}if(started){try{if(r&&r.meta&&r.meta.st==='wait'&&!isHost&&!backDone&&G.S&&!G.S.mpOver){backDone=true;overKeep();G.eng.over(false,false)}}catch(e){}return}
   if(!r||!r.meta||!r.seats||r.seats[mySeat]!==N.user().uid){return leaveLocal(r&&r.meta&&r.meta.st==='end'?'房間已經關閉':'你已經不在這間房了')}
   if(r.meta.st==='end')return leaveLocal('隊長關閉了房間');
   if(isAsk(r,mySeat)){var gp='mzRooms/'+slot+'/',gu={};gu[gp+'seats/'+mySeat]=null;gu[gp+'nick/'+mySeat]=null;gu[gp+'card/'+mySeat]=null;N.update(gu).catch(function(){});return leaveLocal('加入申請已經取消，請再申請一次')}
@@ -625,7 +625,9 @@ function chooseStart(route){if(busy||!choosing)return;busy=true;
     if(!sharedRoutes(r).trees.some(t=>t[0]===route.tree))throw fail('隊伍中還有人尚未解鎖這個幻境');
     var team=[],hum=[];for(var i=1;i<=4;i++){team.push(seatCard(r,i).k);hum.push(humans(r).indexOf(i)>=0?1:0)}
     var m=Object.assign({},r.meta,{st:'play',seed:route.seed,ring:route.ring,cfg:JSON.stringify({t:team,h:hum,hz:cfg.hz,route:route})}),up={};up['mzRooms/'+slot+'/meta']=m;
-    return N.update(up)}).then(()=>{busy=choosing=false}).catch(function(e){busy=choosing=false;msgT='出發失敗：'+(e&&e.message||e);if(room)renderLobby()})}
+    /* ★ T1218ej 同一間房再出發第二局：先把上一局留在雲端的資料(世界訊號含「結束」、進度、背包)清掉，新的一局才不會一開始就被當成已結束 */
+    var clr=function(k){var c={};c['mzRooms/'+slot+'/'+k]=null;return N.update(c).catch(function(){})};
+    return Promise.all([clr('w'),clr('ev'),clr('bag')]).then(function(){return N.update(up)})}).then(()=>{busy=choosing=false}).catch(function(e){busy=choosing=false;msgT='出發失敗：'+(e&&e.message||e);if(room)renderLobby()})}
 
 /* ---------- 進關：B-1 同圖走動 ＋ B-2 怪物與戰鬥(隊長那台算) ＋ B-3 飛行道具、斷線重連、隊長交接 ----------
    同步的資料(都盡量小、沒變就不送)：
@@ -645,7 +647,7 @@ var EST=['idle','nap','rec','running','suspended','wind'];
 var gT0=0,expSaid=false;
 /* ★ 連線修正(斷線回來不卡死)：KEEP＝真人斷線後座位替他保留多久(這段時間電腦代打，回來直接接手)；dead＝這個分頁已經停止送資料(座位沒了正在重新加入、或同帳號在別處接手)；
    uid0＝開局時每個座位是誰(同一個人回來坐自己的座位，隊長那台自動同意)；graceAt＝剛換隊長時給舊隊長的保留起算時間；mySid＝這個分頁的場次編號(越晚進房越大) */
-var KEEP=180000,netDown=false,netTm=null,netEl=null,dead=false,rjOn=false,chkLostAt=0,failN=0,uid0={},graceAt={},goneUid={},mySid=0,sidAt=0;
+var KEEP=30000/* ★ T1218ej 3 分鐘→30 秒：斷線的人最慢 30 秒就能用房號接回自己的角色(30 秒內回來座位還在、直接接手) */,netDown=false,netTm=null,netEl=null,dead=false,rjOn=false,chkLostAt=0,failN=0,uid0={},graceAt={},goneUid={},mySid=0,sidAt=0;
 var rjCode='',rjSeat=0,rjT0=0,rjTm=null,rjQuiet=false,RJ_MAX=240000,evHold=false;   /* gT0＝這間房開房的雲端時間：比它舊的資料是同一格房間上一局留下來的，一律不理 */
 function startGame(r){if(!G.routes().trees.some(t=>t[0]===(parse(r.meta.cfg).route?.tree||'bamboo')))return leaveLocal('尚未解鎖此幻境');idleSince=Date.now();started=true;lobStop();var c=parse(r.meta.cfg);team=c.t;hum=c.h;hz=Math.max(5,Math.min(15,c.hz|0||8));isHost=r.meta.host===N.user().uid;capS=capSeat(r);gT0=+r.meta.t0||0;uid0={};graceAt={};failN=0;for(var u0=1;u0<=4;u0++)uid0[u0]=(r.seats&&r.seats[u0])||'';
   try{resumed=late||sessionStorage.getItem('mp_play')===code+':'+mySeat;sessionStorage.setItem('mp_play',code+':'+mySeat)}catch(e){}
@@ -722,7 +724,7 @@ function rjTry(){if(!rjCode||busy)return;if(view==='apply'||view==='applyIn'){va
 function rjFail(msg,how){if(!rjCode)return;busy=false;if(rjTm){clearInterval(rjTm);rjTm=null}
   if(how===2){var q=rjQuiet;rjDone();forget();return home(q?'':msg)}
   if(how===1||Date.now()-rjT0>RJ_MAX){rjDraw('😢 還沒接回去',msg,'可以按「重新加入」再試一次，或先自己玩。',true);return}
-  var t1=Date.now()+Math.max(apCd()+400,5000);rjDraw('🔁 重新加入中…',msg,'');
+  var t1=Date.now()+Math.max(apCd()+400,3000);rjDraw('🔁 重新加入中…',msg,'');
   var tk=function(){var l=t1-Date.now(),e=$('mpRjS');if(e)e.textContent=Math.max(0,Math.ceil(l/1000))+' 秒後自動再試一次（也可以直接按「重新加入」）';if(l<=0){clearInterval(rjTm);rjTm=null;rjTry()}};rjTm=setInterval(tk,250);tk()}
 function rjQuit(){var s=slot,n=mySeat,ap=view==='apply';rjDone();forget();
   if(ap&&s&&n){if(apT){clearInterval(apT);apT=null}view='find';var up={},p='mzRooms/'+s+'/';up[p+'seats/'+n]=null;up[p+'nick/'+n]=null;up[p+'card/'+n]=null;var qq=function(){quitToSolo()};N.update(up).then(qq,qq);setTimeout(qq,1500);return}
@@ -741,6 +743,14 @@ try{if(N.onConn)N.onConn(netSet)}catch(e){}
 addEventListener('offline',function(){netSet(false)});
 addEventListener('online',function(){if(N.connected&&N.connected()===false)return;netSet(true)});
 function forget(){try{sessionStorage.removeItem('mp_room');sessionStorage.removeItem('mp_play');sessionStorage.removeItem('mp_rj')}catch(e){}}
+/* ★ T1218ej 老師 12-23「三人連線滅團後，1P 回茶館變成單人、2P 3P 沒有跟著回去」：
+   以前一局結束＝整間房解散(每台各自回首頁)。改成：一局結束(過關／滅團／提早結束／時間到)後房間留著，隊長那台把房間改回「茶館等出發」，
+   每台按結算畫面的按鈕都回到同一間連線茶館(同房號、同座位)，可以直接再出發。緊急關閉：window._mpNoBack=1 */
+var backDone=false,ended=false;   /* ended＝這一局已經結束(停在結算畫面)：不再接手當隊長、不再清隊友的座位 */
+function overKeep(){ended=true;if(window._mpNoBack||!code||!mySeat)return forget();try{sessionStorage.removeItem('mp_play');sessionStorage.removeItem('mp_rj');sessionStorage.setItem('mp_room',JSON.stringify({s:slot,c:code,n:mySeat}));sessionStorage.setItem('mp_back',JSON.stringify({c:code,at:Date.now()}))}catch(e){}}
+function roomBack(){if(backDone||window._mpNoBack||!slot)return;backDone=true;var sl=slot,cd=code,n=0;
+  (function go(){N.get('mzRooms/'+sl+'/meta').then(function(m){if(!m||m.code!==cd||m.st!=='play'||m.host!==N.user().uid)return;var k=Object.assign({},m,{st:'wait'});delete k.cfg;delete k.seed;delete k.open;delete k.who;var up={};up['mzRooms/'+sl+'/meta']=k;return N.update(up)}).catch(function(){if(++n<4)setTimeout(go,1500)})})()}
+
 let idleSince=Date.now(),idleLeaving=false,restPoint=null
 for(const ev of ['keydown','pointerdown','touchstart','wheel','pointermove'])window.addEventListener(ev,e=>{
  if(e.isTrusted&&(ev!=='pointermove'||e.buttons)){idleSince=Date.now();idleWarned=false}
@@ -1316,7 +1326,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* ★ 12-19 老師「再輸入相同房號可以進得來自己的角色，不會遇到滿人」：真人斷線超過 20 秒(不是在茶館休息)，隊長把座位空出來(角色照樣電腦代打)、暫時開放申請；
      他輸入同一個房號就會送出申請，名字一樣隊長自動同意，接回同一個座位＝自己的角色。座位補回來後恢復原本的開放設定 */
   /* ★ 連線修正：保留時間 45 秒→3 分鐘(KEEP)。平板切出去、鎖螢幕、Wi-Fi 斷一下，3 分鐘內回來座位都還在，直接接手；自己這台網路斷的時候不判斷別人 */
-  if(isHost&&!netDown&&now-stat.t0>8000&&room?.seats){for(s=1;s<=4;s++)if(hum[s-1]&&s!==mySeat&&room.seats[s]&&!away[s]&&!freed[s]&&now-Math.max(seen[s]||stat.t0,graceAt[s]||0)>KEEP){freed[s]=1;goneNick[s]=seatName(room,s);goneUid[s]=room.seats[s];var fu={},fp='mzRooms/'+slot+'/';fu[fp+'seats/'+s]=null;if(room.meta&&!room.meta.open){fu[fp+'meta/open']=1;fu[fp+'meta/who']=whoTx(room);room.meta.open=1;reopen=true}N.update(fu).catch(function(){})}
+  if(isHost&&!ended&&!netDown&&now-stat.t0>8000&&room?.seats){for(s=1;s<=4;s++)if(hum[s-1]&&s!==mySeat&&room.seats[s]&&!away[s]&&!freed[s]&&now-Math.max(seen[s]||stat.t0,graceAt[s]||0)>KEEP){freed[s]=1;goneNick[s]=seatName(room,s);goneUid[s]=room.seats[s];var fu={},fp='mzRooms/'+slot+'/';fu[fp+'seats/'+s]=null;if(room.meta&&!room.meta.open){fu[fp+'meta/open']=1;fu[fp+'meta/who']=whoTx(room);room.meta.open=1;reopen=true}N.update(fu).catch(function(){})}
    for(s=1;s<=4;s++)if(freed[s]===2&&room.seats[s]&&!isAsk(room,s)){delete freed[s];delete goneNick[s];seen[s]=now}   /* 座位補回來：重新起算 20 秒，不然剛同意的人還沒送出第一個封包就又被清掉 */
    if(reopen&&!Object.keys(freed).length){reopen=false;var ru={};ru['mzRooms/'+slot+'/meta/open']=null;ru['mzRooms/'+slot+'/meta/who']=null;if(room.meta)room.meta.open=null;N.update(ru).catch(function(){})}}
   /* 倒下的人如果有自己管的電腦隊友還站著，自動換過去(和單人「倒下換人」一樣) */
@@ -1362,7 +1372,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* ★ 12-20 老師「有的玩家連線時遊玩紀錄沒有被保存」：隊友的經驗原本夾在場地大包(F，切段、優先度低)裡，打完 BOSS 那一大筆常常還沒湊齊就結束了。
      改成獨立的小封包 L(四人經驗總數)，最優先、有變就送、1.5 秒補送；結束那一包一定附上最後的經驗 */
   {const lx='L'+JSON.stringify(G.eng.partyXp());if(S.dead||S.won||S.timeUp){if(out.every(function(z){return z.charAt(0)!=='L'}))out.push(lx);secLast.L=lx;secAt.L=now}else sec('L',lx,1500)}
-  if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));forget()}
+  if(S.dead||S.won||S.timeUp){out.push('x'+(S.won&&!S.ended?'w':S.timeUp?'t':'d'));overKeep();if(!backDone)setTimeout(roomBack,1500)}
   if(!out.length)return;
   /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
      飛行道具(j)、掉落物(i)、地形(g)剛好排在後面，就被切掉了，而且還被記成「已經送過」，要等下一次變化或 3 秒後才補。
@@ -1423,14 +1433,14 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
     else if(k==='j')v.split('\t').forEach(function(q){var o=parse(q);if(!o.i||projSeen[o.i])return;projSeen[o.i]=1;var age=Math.min(.6,((o.g|0)+120)/1000);delete o.i;delete o.g;G.eng.proj(o,age)})
     else if(k==='i'){G.eng.gi(v?v.split(';').map(function(q){var a=q.split(',');return {id:a[0],k:a[1],x:+a[2],y:+a[3]}}):[])}
     else if(k==='g'){var p=v.split('/'),T=G.eng.tiles(),ob=G.eng.objs(),cur={};if(p[0])p[0].split(',').forEach(function(q){var a=q.split(':');cur[a[0]]=1;T[+a[0]]=+a[1]});for(i in gApplied)if(!cur[i])T[+i]=tiles0[+i];gApplied=cur;if(p[1])p[1].split(',').forEach(function(q){if(ob[+q])ob[+q].gone=1})}
-    else if(k==='x'){if(restPoint)TEA.leave();viewShared(null);forget();G.eng.over(v==='w',v==='t')}
+    else if(k==='x'){if(restPoint)TEA.leave();viewShared(null);overKeep();G.eng.over(v==='w',v==='t')}
     else if(k==='k'){S.tl=+v}});
   applyLabels()
   if(onWorld.bt&&!restPoint){if(S.bt&&!!S.bt.boss!==!!onWorld.boss)G.eng.btEnd();   /* 隊長那邊從一般戰鬥直接換成 BOSS 戰(或反過來)：這台的舊戰鬥先收掉，才會換成新的 */
     G.eng.btSet(onWorld.bt,onWorld.boss,onWorld.gp)}}
 
 /* 隊長不見了(9 秒沒有任何世界訊號)：還在線上、座位號最小的人接手 */
-function checkHost(now){if(netDown||isHost||taking||now-stat.t0<10000||now-lastW<15000)return;
+function checkHost(now){if(ended||netDown||isHost||taking||now-stat.t0<10000||now-lastW<15000)return;
   for(var s=1;s<=4;s++){if(!hum[s-1]||s===capS)continue;if(s===mySeat)break;if(now-(seen[s]||0)<12000)return}
   taking=true;var up={};up['mzRooms/'+slot+'/meta/host']=N.user().uid;N.update(up).then(function(){taking=false},function(){taking=false;lastW=now-5000})}
 function onMeta(m){if(!m||!room||!G.S)return;room.meta=m;try{var lh=parse(m.cfg).h;if(lh)for(var ls=1;ls<=4;ls++)if(lh[ls-1]&&!hum[ls-1])lateApply(ls)}catch(e){}var nc=0,s;for(s=1;s<=4;s++)if(room.seats&&room.seats[s]===m.host)nc=s;if(!nc||nc===capS)return;var old=capS;capS=nc;
@@ -1486,6 +1496,12 @@ home('');
   if(rj&&(!o||rj.c!==o.c||!(Date.now()-rj.at<600000)))rj=null;   /* 記號太舊、或房號對不上(中間去過別的地方)：不算 */
   if(!o||N.mode==='off')return;
   N.ready().then(function(){if(!N.user())throw 0;return N.netCfg()}).then(function(c){cfg=c.cfg;return N.get('mzRooms/'+o.s)}).then(function(r){
+    var bk=null;try{bk=JSON.parse(sessionStorage.getItem('mp_back')||'null')}catch(e){}if(bk&&(bk.c!==o.c||!(Date.now()-bk.at<1800000)))bk=null;
+    if(bk&&r&&r.meta&&r.meta.code===o.c&&r.seats&&r.seats[o.n]===N.user().uid&&r.meta.st!=='end'){   /* ★ T1218ej 一局結束後回同一間連線茶館 */
+      var n=0,sl='mzRooms/'+o.s,inL=function(){try{sessionStorage.removeItem('mp_back')}catch(e){}var cu={};cu[sl+'/p/'+o.n]=null;N.update(cu).catch(function(){});var au={};au[sl+'/act/'+o.n]=null;N.update(au).catch(function(){});enter(o.s,o.c,o.n);try{G.toast('🍵 回到連線茶館（房號 '+o.c+'），隊友到齊就可以再出發',3200)}catch(e){}};
+      if(r.meta.st==='wait')return inL();
+      setHtml('<h2>🍵 回連線茶館中…</h2><p>正在等隊長那台把房號 '+esc(o.c)+' 的茶館準備好。</p>');
+      return new Promise(function(res,rej){(function wait(){N.get(sl+'/meta').then(function(m){if(m&&m.st==='wait'&&m.code===o.c)return res(inL());if(++n>=10||!m||m.code!==o.c||m.st==='end'){try{sessionStorage.removeItem('mp_back')}catch(e){}rjCode='';return rej(0)}setTimeout(wait,1000)},function(){rej(0)})})()})}
     if(!r||!r.meta||r.meta.code!==o.c||r.meta.st!=='play'||!r.seats||r.seats[o.n]!==N.user().uid)throw 0;rjKeys();setHtml('<h2>重新連線中…</h2><p>正在回到房號 '+esc(o.c)+' 的迷宮。</p>');enter(o.s,o.c,o.n)}).catch(function(){
     /* ★ 連線修正：原本在「進行中」的房裡，但座位已經不是我的(離線太久被空出來，雲端規則下整間房讀不到)：不再默默清掉回首頁，改成自動用記住的房號重新加入 */
     if(/^\d{6}$/.test(String(o.c||''))&&(rj||wasPlay))return rjBoot(String(o.c),+o.n||0,!rj);

@@ -158,6 +158,8 @@ function enterDragon(o){const D=S0.dk;if(S0.bt)return toast('戰鬥中不能進�
 function backTo(ret){if(!ret)return;let p=null;try{p=safeLand(ret.x,ret.y,{x:ret.x,y:ret.y+50})}catch(e){}teleTeam(p||ret)}
 function leaveRoom(kind){if(S0.bt)return toast('戰鬥中不能離開');releaseAll();if(kind==='vault'){backTo(S0.dkv.ret);S0.dkv.in=0;return}const D=S0.dk;D.in=0;if(D.test){testExit();return}backTo(D.ret)}
 function testExit(){try{releaseAll()}catch(e){}try{$('boss').style.display='none'}catch(e){}try{closeModal()}catch(e){}
+ /* ★ T1218ej 老師 12-23「連線的隊友看不到測試龍王戰結束的視窗」：連線時改走連線的結束流程，每台都跳結束視窗，再一起回連線茶館(原本只有隊長看到、按了還會掉回單人) */
+ if(S0.mp){try{toast('🧪 測試龍王戰結束（測試入口不發正式獎勵）',4000);if(S0.mp===1)netMsg(['o','🧪 測試龍王戰結束（測試入口不發正式獎勵）',4000])}catch(e){}mzEndRun('end');return}
  showModal('<h2>🧪 測試龍王戰結束</h2><p class="cheer">這是測試入口，不會發放任何正式獎勵。</p><div class="row"><button class="mb pri" id="dk8Back">回到種子選單</button></div>',false);
  $('dk8Back').onclick=()=>{closeModal();try{mzxClean()}catch(e){}try{mzClearSave()}catch(e){}S0=null;try{whSettle()}catch(e){}TEA_NEXT=0;grovePage=3;title()}}
 function enterVault(){const V=S0.dkv;if(!V||V.st<1)return;if(S0.bt)return toast('戰鬥中不能進去');if(V.st>=3&&!L.objs.some(o=>o.dkV&&o.k==='chest'&&!o.gone&&(rmAt(o.x,o.y)||{}).kind==='vault'))return toast('寶物庫已經空了');
@@ -196,9 +198,23 @@ function quizGuard(dt){const D=S0.dk;if(!D||!D.in||D.st!==1||D.qp||S0.bt||S0.dea
 function failQuiz(noSeal){const D=S0.dk;shake=Math.max(shake,18);hitStop=.25;roarSnd(1);advSfx('sfx-earthquake',.6);
  if(D.test){D.in=0;testExit();return}
  if(!noSeal){D.st=3;L.objs.forEach(o=>{if(o.k==='dk8g')o.gone=1});}D.in=0;backTo(D.ret);toast(noSeal?'先回上一區':'吼——！被龍王趕回上一區，巢穴的入口封起來了。這次沒有獎勵。',3200)}
-function passQuiz(){const D=S0.dk;D.qp=1;const e=spawnDragon();startBattle(e,1);S0.bossX=e;try{$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);$('boss').style.display='block'}catch(_){}
- try{bossIntro(e)}catch(_){toast(e.d.n+'出現了！',2600)}
- setTimeout(()=>{try{if(S0&&e.hp>0&&bossDexAdd(e.ty)){advSfx('sfx-goddess',.6);bossGuideShow(e,1)}}catch(err){}},4300)}
+function passQuiz(){const D=S0.dk;D.qp=1;const e=spawnDragon();startBattle(e,1);S0.bossX=e;S0.dkCd3={e:e,t:null,n:0};try{$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);$('boss').style.display='block'}catch(_){}
+ try{bossIntro(e)}catch(_){toast(e.d.n+'出現了！',2600)}}   /* ★ T1218ej 首次攻略改由 cd3Tick 在登場動畫結束後顯示(顯示時暫停)，關掉攻略才開始倒數 */
+
+/* ★ T1218ej 老師 12-23「龍王戰開戰時回答完問題並且等登場動畫結束後，進行倒數 3 秒，龍王和 AI 操作角色才能開始行動」：
+   答完五題 → 登場動畫(bossIntro，暫停中)結束 → 畫面中央倒數 3、2、1 → 「開戰！」。倒數期間龍王(含牠叫來的)與電腦隊友都不動，玩家自己可以先走位；
+   龍王這 3 秒不會受傷(避免白打)。龍王各招的起手時間往後順延同樣秒數。緊急關閉：window._dk8NoCd=1 */
+function cd3On(){const C=S0&&S0.dkCd3;return !!(C&&S0.bt&&C.e&&C.e.hp>0&&!window._dk8NoCd)}
+function cd3El(){let el=document.getElementById('dk8Cd');if(!el){el=document.createElement('div');el.id='dk8Cd';el.style.cssText='position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:41;pointer-events:none;color:#fff;font:900 120px/1 system-ui,sans-serif;text-shadow:0 0 18px #ff8a2a,0 6px 0 #5a1d00,0 0 4px #000;text-align:center;display:none';document.body.appendChild(el)}return el}
+function cd3Tick(dt){const C=S0.dkCd3;if(!C)return;const el=cd3El();
+ if(!cd3On()){S0.dkCd3=null;el.style.display='none';return}
+ if(C.t===null){const bi=$('bi');if(paused||(bi&&bi.style.display==='block'))return;if(!C.g){C.g=1;let sh=0;try{if(bossDexAdd(C.e.ty)){advSfx('sfx-goddess',.6);bossGuideShow(C.e,1);sh=1}}catch(_){}if(sh)return}if($('modal').style.display==='flex')return;C.t=3;C.t0=time;try{if(S0.mp===1)netMsg(['o','🐉 倒數 3 秒後開戰！',2800])}catch(_){}}
+ C.t-=dt;const n=Math.ceil(C.t);
+ if(C.t<=0){const add=time-C.t0,e=C.e;if(e.dkC)for(const k in e.dkC)e.dkC[k]+=add;S0.dkCd3=null;el.textContent='開戰！';el.style.fontSize='84px';el.style.display='block';roarSnd(1);shake=Math.max(shake,10);setTimeout(()=>{if(!(S0&&S0.dkCd3)){el.style.display='none';el.style.fontSize='120px'}},700);return}
+ if(n!==C.n){C.n=n;el.style.fontSize='120px';el.textContent=String(n);el.style.display='block';try{sfx('swing')}catch(_){}}}
+{const f=eAI;eAI=function(e,dt){if(cd3On()&&S0.bt.ens.includes(e)){e.face=S0.x>=e.x?1:-1;return}return f.apply(this,arguments)}}
+{const f=folAI;folAI=function(h){if(cd3On()){S0.moving=0;S0.guard=0;return}return f.apply(this,arguments)}}
+{const f=dmgEnemy;dmgEnemy=function(e){if(e&&e.dk8&&cd3On())return 0;return f.apply(this,arguments)}}
 
 /* ---- 生成龍王 ---- */
 function spawnDragon(){const D=S0.dk,R=rmBy('dragon'),p=W2(R,RD[D.k].boss);D.tries=(D.tries|0)+1;D.br=0;
@@ -414,7 +430,7 @@ function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if
 {const f=update;update=function(dt){f(dt);if(!S0||!S0.dk)return;try{
   if(S0.dkWipe){S0.dkWipe=0;wipeDo()}
   const D=S0.dk;if(D.go&&!paused&&!S0.bt){const m=$('modal');if(!m||m.style.display!=='flex'){D.go=0;D.st=1;enterDragon()}}
-  if(S0.bt)actTick(dt);quizGuard(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();
+  cd3Tick(dt);if(S0.bt)actTick(dt);quizGuard(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();
  }catch(e){console.error('[dk8]',e)}}}
 {const f=title;title=function(){const r=f.apply(this,arguments);try{addTestBtn()}catch(e){}return r}}
 function addTestBtn(){if(OFF)return;const tS=$('tS');if(!tS||tS.hidden||$('dk8T'))return;const b=document.createElement('button');b.id='dk8T';b.textContent='🐉 測試龍王戰';tS.parentNode.insertBefore(b,tS);
@@ -422,7 +438,7 @@ function addTestBtn(){if(OFF)return;const tS=$('tS');if(!tS||tS.hidden||$('dk8T'
   box.innerHTML='<b style="font-size:18px">🐉 測試龍王戰</b><p style="margin:4px 0 8px;font-size:13px">選一隻龍王直接進巢穴(仍要答五題)。龍王 Lv＝隊伍平均＋10。<b style="color:#b3261e">測試入口不發放任何正式獎勵</b>，結束後回到種子選單。</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+KIDS.map(k=>'<button data-k="'+k+'" style="padding:6px 4px;border-radius:10px;border:2px solid '+KINGS[k].c+';background:#fff;cursor:pointer"><img src="'+IMGB+'icon_'+k+'.webp?v='+DKV+'" style="width:56px;height:56px;image-rendering:pixelated;transform:scaleX(-1);display:block;margin:0 auto" alt=""><small>'+KINGS[k].world+'</small><br>'+KINGS[k].n+'</button>').join('')+'</div><div style="text-align:right;margin-top:8px"><button id="dk8PickX">取消</button></div>';
   document.body.appendChild(box);$('dk8PickX').onclick=()=>box.remove();
   box.querySelectorAll('button[data-k]').forEach(x=>x.onclick=()=>{window.__dk8Pend={k:x.dataset.k};box.remove();tS.click()})}}
-window.__dk8={KINGS,RD,enterDragon,enterVault,spawnDragon,act:{doRoar,doBreath,doClaw,doTail,doHoming,doGrab,doFlight,doDash,doRipple,doCast,doShield,doPortal,sig},trigTick,mapClear:()=>!liveMobs()&&!chestsLeft()&&wqDone(),releaseAll,rmBy,W2,rmAt};
+window.__dk8={KINGS,RD,passQuiz,testExit,enterDragon,enterVault,spawnDragon,act:{doRoar,doBreath,doClaw,doTail,doHoming,doGrab,doFlight,doDash,doRipple,doCast,doShield,doPortal,sig},trigTick,mapClear:()=>!liveMobs()&&!chestsLeft()&&wqDone(),releaseAll,rmBy,W2,rmAt};
 };
 function boot(){if(typeof window.__mzDK8Eval!=='function'){if((boot.n=(boot.n||0)+1)<200)setTimeout(boot,50);return}try{window.__mzDK8Eval('('+SRC.toString()+')()')}catch(e){console.error('[dk8] 載入失敗',e)}}
 boot();

@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218eh"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ef"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218eg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ei';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ej';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1267,8 +1267,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ei"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ei"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ej"></script>
+<script src="../muzha-test/pack-start.js?v=T1218ej"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -8137,6 +8137,13 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(ed(15)||ed(13)){EM.sel(EM.sel()+1)}else if(ed(14)||ed(12)){EM.sel(EM.sel()-1)}
   if(ed(CF)){EM.send()}else if(ed(BKe)||padEdge('emo',B,P)||ed(9)||(window.__mzTea?.isOpen?.()&&(ed(6)||ed(7)))){EM.close()}
   GPD.prev=B;return}else GPD.emoT=0}
+ /* ★ T1218ej 老師 12-23「互動選單使用搖桿也要能用上下左右來選擇選項」：隊友互動環形選單開著時，左類比或十字鍵 上／右／下／左＝直接選那個方向的選項，確認鍵＝執行，返回鍵＝關閉；這時角色不會跟著走 */
+ if(MRING){const CF=GPD.kind==='xb'?0:1,BKr=1-CF,ed=i=>B[i]&&!P[i];
+  for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
+  let d=-1;if(ed(12))d=0;else if(ed(15))d=1;else if(ed(13))d=2;else if(ed(14))d=3;else if(mag>.55)d=Math.abs(ax)>Math.abs(ay)?(ax>0?1:3):(ay>0?2:0);
+  if(d>=0&&d<MRING.opts.length&&d!==MRING.sel){mrSel(d);try{sfx&&sfx('ui')}catch(e){}}
+  if(!MRING.gpA){MRING.gpA=1}else if(ed(CF)){mrPick(MRING.sel)}else if(ed(BKr)||ed(9)){mateRingClose()}
+  GPD.prev=B;return}
  if(L==='TEA'){if(GPD.mv){GPD.mv=0;if(joyId===null)joy={x:0,y:0,on:0,run:0}}
   const dz=.35,cm=!!B[8];gpKey('ArrowLeft',!cm&&!!B[14]||ax<-dz);gpKey('ArrowRight',!cm&&!!B[15]||ax>dz);gpKey('ArrowUp',!cm&&!!B[12]||ay<-dz);gpKey('ArrowDown',!cm&&!!B[13]||ay>dz);   /* 按住「檢視」時十字鍵是組合鍵(表情、換角)，不走路 */
   /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8)；★ 12-20 組合鍵(檢視＋十字)也照設定 */
@@ -11163,7 +11170,7 @@ function kbCamFit(){const B=S0&&S0.bt,K=B&&B.kb,on=!!(K&&!K.done&&K.rd>0&&!INB()
  return {x:(x0+x1)/2-VW/SC/2,y:(y0+y1)/2-(top+ah/2)/SC,vw:VW/SC,vh:VH/SC}}
 /* ★ 12-20 老師「進入戰鬥時，畫面視野改成以玩家和怪群的中間當中心點」：戰鬥中鏡頭中心＝主角與活著的怪群中心的中點；
    主角離畫面邊緣至少留 18%(怪跑很遠時不會把主角推出畫面)。退回只跟主角：window._mzBtCamOld=1 */
-function btMid(vw,vh){const B=S0&&S0.bt;if(!B||window._mzBtCamOld)return null;let n=0,ex=0,ey=0;(B.ens||[]).forEach(e=>{if(e.hp<=0||e.hidden)return;n++;ex+=e.x;ey+=e.y-(e.gh||0)*12-(e.d&&e.d.h?e.d.h*.4:20)});if(!n)return null
+function btMid(vw,vh){const B=S0&&S0.bt;if(!B||window._mzBtCamOld)return null;let n=0,ex=0,ey=0;const fv=inVault(S0.y),fr=Math.max(vw,vh)*.9;/* ★ T1218ej 老師 12-23「連線時加入房間的玩家打龍王，視野沒有以自己操作的角色為中心」：加入者那台的戰鬥名單會混進很遠(別間房)的怪，鏡頭被拉到畫面邊邊；只算跟自己同一區、看得到範圍內的怪 */(B.ens||[]).forEach(e=>{if(e.hp<=0||e.hidden)return;if(!window._mzBtCamFar&&(inVault(e.y)!==fv||dist(e.x,e.y,S0.x,S0.y)>fr))return;n++;ex+=e.x;ey+=e.y-(e.gh||0)*12-(e.d&&e.d.h?e.d.h*.4:20)});if(!n)return null
  const px=S0.x,py=S0.y-30;let mx=(px+ex/n)/2,my=(py+ey/n)/2;const hx=vw*.32,hy=vh*.3;mx=clamp(mx,px-hx,px+hx);my=clamp(my,py-hy,py+hy);return {x:mx,y:my}}
 function btCamGlide(){const B=S0&&S0.bt,g=B&&B.cg;if(!g)return null;const el=(performance.now()-g.t)/1000;if(!INB()&&el>=BT_CAM_T){B.cg=null;return null}
  const vw=VW/SC,vh=VH/SC,p=Math.min(1,el/BT_CAM_T),q=p*p*(3-2*p),bm=btMid(vw,vh),tx=(bm?bm.x:B.x)-vw/2,ty=(bm?bm.y:B.y)-vh/2;return {x:g.x+(tx-g.x)*q,y:g.y+(ty-g.y)*q,vw,vh,snap:1}}   /* 開場演出期間鏡頭停在戰區中心；演出結束(或沒有演出時滿 1 秒)才回到跟著主角 */
@@ -11851,7 +11858,7 @@ function mzResult(kind){const unlockText=kind==='clear'?realmUnlock():'';mzxClea
  const note=kind==='clear'?`<p class="mzrN">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。':''}${unlockText||'可從種子選單再次探索已解鎖的幻境。'}</p>`:'';
  showModal(`<div class="mzr k${C[1]}">${kind==='clear'?'<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div>':''}<div class="mzrT">${C[0]}</div><div class="mzrSt">${[0,1,2].map(i=>`<i class="${i<st?'on':''}" style="animation-delay:${.3+i*.35}s">★</i>`).join('')}</div><p class="mzrSub">${C[2]}</p>${kind==='dead'?angByeH():''}<div class="mzrTm">${team}</div>${contributionPanel()}`+
   `<div class="mzrB mzrRec"><h3>📜 這趟的紀錄</h3><div class="mzrCs">${grid}</div></div>${loot}${note}<details class="mzrMore"><summary>更多紀錄（種子碼、祝福、委託）</summary><div class="mzrX">${ex}</div></details>`+
-  `<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">${WH_ON&&!S0.mp?"🍵 回到茶館":C[3]}</button></div></div>`,false);$('mbox').classList.add('mzrBox');mzFitOn();
+  `<div class="row">${BR?'<button class="mb" id="mX">↩ 回到冒險</button>':''}<button class="mb pri" id="mOk">${S0.mp&&!window._mpNoBack?"🍵 全隊回連線茶館":WH_ON&&!S0.mp?"🍵 回到茶館":C[3]}</button></div></div>`,false);$('mbox').classList.add('mzrBox');mzFitOn();
  for(let i=0;i<st;i++)setTimeout(()=>mzStarSnd(i,i===st-1&&st===3),300+i*350);lootSnd(cards.length,600);if(treGot.length&&window.mzTreShow)setTimeout(()=>{try{mzTreShow(treGot.map(q=>({img:treImg(q.id),ic:TRE[q.id].ic,r:TRE[q.id].r,rn:TRE_RN[TRE[q.id].r]||'',n:q.n,lv:q.lv||1,txt:treTxt(q)})))}catch(e){console.error(e)}},450);   /* ★ 老師 12-21 成果頁有至寶→全畫面星空展示 */
  $('mOk').onclick=()=>{if(S0&&S0.mp){location.reload();return}returnTea()};if($('mX'))$('mX').onclick=()=>{try{(mzxClean(),BR.close())}catch(e){}};payout(half,'payBox')}
 const NAT_SH=(()=>{const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d'),gd=g.createRadialGradient(32,16,2,32,16,31);gd.addColorStop(0,'rgba(10,25,10,.55)');gd.addColorStop(1,'rgba(10,25,10,0)');g.fillStyle=gd;g.fillRect(0,0,64,32);return c})();
@@ -19218,7 +19225,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClo
   if(S0.mpOver)document.querySelectorAll('#mbox .mzMedals').forEach((el,i)=>{if(S0.team[i])el.innerHTML=mzMeritTitle(S0.team[i],i)})
  }
  if(S0.mpRw.end&&!S0.mpOver&&!S0._rwEnd){S0._rwEnd=1;const s0=S0,e=S0.mpRw.end;let n=0;const go=()=>{if(S0!==s0||S0.mpOver)return;const me=S0.team[S0.ai];if(++n<16&&!(me&&me.eq&&me.eq.length))return setTimeout(go,500);this.over(e==='w',e==='t')};setTimeout(go,2500)}   /* 斷線重連補領：至少晚 2.5 秒，等全隊包包和自己英雄的裝備同步到了再結算(最多等 10 秒) */},
- over(won,tu,msg){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;if(MZF_ON){/* ★ 12-15 主遊戲正式版連線場：每台各自跳正式的結算畫面(各自入帳、各自帶回倉庫)，不顯示「連線測試版不發獎勵」 */const M=window.__mzMP;S0.mpEnd=won?'w':tu?'t':'d';if(S0.mp===1)S0.mpHs=(M.hums&&M.hums())||String(S0.team[S0.ai].seat);try{closeModal()}catch(err){}try{mzResult(won?'clear':tu?'time':'dead');if(msg)toast(msg,5000)}catch(err){console.error(err)}if(S0.mp===1&&M.rwPut)M.rwPut(this.rwGet(),true);return}const unlocked=won?realmUnlock():'';showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(msg||(won?'全隊一起過關，辛苦了！':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。'))+'</div>'+contributionPanel()+unlocked+(won?mpGSum():'')+'<p style="font-size:14px;color:#7a4a00;background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0">🧪 連線測試版先不發獎勵：BOSS 寶箱、知識幣、英雄自選卷這一局都不會拿到，通關解鎖會保留。</p><div class="row"><button class="mb pri" id="mpBk">回連線首頁</button></div>',false);mzFitOn();$('mpBk').onclick=()=>location.reload()}}};
+ over(won,tu,msg){if(!S0||S0.mpOver)return;S0.mpOver=1;paused=true;if(MZF_ON){/* ★ 12-15 主遊戲正式版連線場：每台各自跳正式的結算畫面(各自入帳、各自帶回倉庫)，不顯示「連線測試版不發獎勵」 */const M=window.__mzMP;S0.mpEnd=won?'w':tu?'t':'d';if(S0.mp===1)S0.mpHs=(M.hums&&M.hums())||String(S0.team[S0.ai].seat);try{closeModal()}catch(err){}try{mzResult(won?'clear':tu?'time':'dead');if(msg)toast(msg,5000)}catch(err){console.error(err)}if(S0.mp===1&&M.rwPut)M.rwPut(this.rwGet(),true);return}const unlocked=won?realmUnlock():'';showModal('<h2>'+(won?'🏆 過關！打倒 BOSS 了':tu?'⏳ 時間到了':'這場連線探索結束了')+'</h2><div class="say">'+(msg||(won?'全隊一起過關，辛苦了！':tu?'探索時間用完了，全隊一起被送出迷宮。':'全隊都倒下了，這一局結束。'))+'</div>'+contributionPanel()+unlocked+(won?mpGSum():'')+'<p style="font-size:14px;color:#7a4a00;background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0">🧪 連線測試版先不發獎勵：BOSS 寶箱、知識幣、英雄自選卷這一局都不會拿到，通關解鎖會保留。</p><div class="row"><button class="mb pri" id="mpBk">'+(window._mpNoBack?'回連線首頁':'🍵 全隊回連線茶館')+'</button></div>',false);mzFitOn();$('mpBk').onclick=()=>location.reload()}}};
 /* 別台玩家的角色：這台只幫他跑出手後的計時(位置、翻滾、防禦由連線模組寫進 t.ps) */
 function mpNetTick(dt){shoveGuard(hero(),dt);S0.iv=Math.max(0,S0.iv-dt);S0.atkT=Math.max(0,S0.atkT-dt);S0.comboT=Math.max(0,S0.comboT-dt);if(S0.chant){try{chantTick(dt,ctrlLocked(hero()))}catch(err){}}}
 /* 離怪物最近、還站著的隊員(連線時四個人可能不在一起，怪物要看得到每一位) */
@@ -19550,7 +19557,7 @@ if((GUEST||MZF_ON)&&MZTEST)window.__mzLab={gx:window.__mzGearApi,atBase,HD,HKEYS
 try{window.__mzDK8Eval=function(s){return eval(s)}}catch(e){}   /* ★ T1218dm 八龍王隱藏首領(muzha-test/dragon8.js)在主程式區塊內執行，沿用既有 BOSS 系統 */
 }
 </script>
-<script src="../muzha-test/dragon8.js?v=T1218ef"></script>
+<script src="../muzha-test/dragon8.js?v=T1218ej"></script>
 <div id="rotLock" aria-live="assertive"><div><div class="ph">📱</div><b>請把手機／平板轉成橫的</b><p>幻境迷宮只能橫著玩。轉成橫向後會自動繼續，遊戲先幫你暫停了。</p><small>轉不過來？請先關掉手機的「螢幕方向鎖定」。</small></div></div>
 <style>#rotLock{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2c3e5c,#0c1220);color:#fff;text-align:center;font:600 18px/1.6 system-ui,sans-serif;padding:24px;touch-action:none}#rotLock.on{display:flex}#rotLock b{display:block;font-size:24px;margin:10px 0 6px}#rotLock p{margin:0 0 8px;font-weight:500}#rotLock small{opacity:.75;font-weight:400}#rotLock .ph{font-size:64px;display:inline-block;animation:rotPh 2s ease-in-out infinite}@keyframes rotPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}</style>
 <script>/* ★ 12-19 老師：手機和平板只能橫著玩(直的面板全部錯亂疊在一起，無法遊玩)。直向時整個蓋住＋暫停，轉回橫向自動繼續；Android 全螢幕時再試著鎖橫向 */
