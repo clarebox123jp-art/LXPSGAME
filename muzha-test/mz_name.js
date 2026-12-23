@@ -31,19 +31,48 @@ function main(){
  if(account()){const s=session();return s?.name||(s?.keepOnly?ANON:'')}
  try{var b=parent&&parent!==window&&parent._mzBridge;if(b&&b.info){var i=b.info();if(i&&i.login&&ok(i.name))return String(i.name).replace(/\s*#\d+$/,'').trim()}}catch(e){}return ''
 }
+/* ★ 12-23 公開試玩版自己登入的帳號(mz_account.js 的 __mzPubAcct)：上一層沒有主遊戲，稱呼照訪客的作法自己選，存在帳號的迷宮紀錄(mzt_name 欄)。
+   修正前這種帳號不會出現取名視窗、茶館導覽也不會接著跑，稱呼永遠是「冒險者」。 */
+function pub(){try{return !!(account()&&parent.__mzPubAcct)}catch(_){return false}}
 let greeted=false
-function get(){var m=main();if(m||account())return m;try{var v=localStorage.getItem(KEY)||'';return ok(v)?v:''}catch(e){return ''}}
-function set(a,n){if(account()||ADJ.indexOf(a)<0||NOUN.indexOf(n)<0)return false;try{localStorage.setItem(KEY,a+n)}catch(e){}try{window.dispatchEvent(new Event('mzname'))}catch(e){}return true}
+function get(){var m=main();if(m||account()&&!pub())return m;try{var v=localStorage.getItem(KEY)||'';return ok(v)?v:''}catch(e){return ''}}
+function set(a,n){if(account()&&!pub()||ADJ.indexOf(a)<0||NOUN.indexOf(n)<0)return false;try{localStorage.setItem(KEY,a+n)}catch(e){}try{window.dispatchEvent(new Event('mzname'))}catch(e){}return true}
+/* ★ 12-23 老師「iPad 進茶館第一次問暱稱，按確認無效」根因：從主遊戲登入進來改稱呼時，這裡呼叫主遊戲的 _mzSaveNickname，
+   但主遊戲沒有這個函式 ⇒ 每次都失敗，只在上面換一行小字，看起來就像按了沒反應。
+   主遊戲有提供就用它；沒有就照主遊戲自己改暱稱(_saveNickname)的同一條路：記在本機＋主遊戲畫面＋雲端 displayName。
+   只收一般詞庫的字；限定稱號只有「本來就在用的那個字」可以保留。 */
+async function saveMain(user,a,n){
+ const host=user.host,nick=a+n
+ if(typeof host._mzSaveNickname==='function')return host._mzSaveNickname(a,n,user.valid)
+ const uid=host._fbUser?.uid,cur=split(user.name)
+ if(!uid||!user.valid())return null
+ if(ADJ.indexOf(a)<0&&!(cur&&ADJ_ALL[cur[0]]===a))return null
+ if(NOUN.indexOf(n)<0&&!(cur&&NOUN_ALL[cur[1]]===n))return null
+ const email=String(host._fbUser.email||'').toLowerCase()
+ try{host.localStorage.setItem('lxps_nickname_'+uid,nick)}catch(_){}
+ host._playerNickname=nick
+ try{
+  const shown=typeof host._formatPlayerDisplayName==='function'?host._formatPlayerDisplayName(nick,email):nick
+  for(const id of ['google-name','adv-user-name']){const el=host.document.getElementById(id);if(el)el.textContent=shown}
+ }catch(_){}
+ let synced=false
+ for(let i=0;i<2&&!synced&&user.valid();i++){
+  if(i)await new Promise(resolve=>setTimeout(resolve,1500))
+  try{if(typeof host._fbSave==='function')synced=!!await host._fbSave(uid,{displayName:nick,email})}catch(_){}
+ }
+ try{if(typeof host._loadRepHeroBar==='function')host._loadRepHeroBar()}catch(_){}
+ return {name:nick,synced}
+}
 var css=0;
 function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.remove();
  if(!css){css=1;var st=document.createElement('style');st.textContent='#mzNm{position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,10,24,.28);padding:0 8px 10px;box-sizing:border-box;font-family:inherit}'
  +'#mzNm .bx{width:min(680px,100%);background:#fffaf0;border:3px solid #c9a35a;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:10px 14px;box-sizing:border-box;color:#3a2a10}'
- +'#mzNm .tk{display:flex;gap:10px;align-items:center}#mzNm .tk img{width:56px;height:56px;object-fit:contain;flex:none}#mzNm .tk p{margin:0;font-size:16px;line-height:1.45}#mzNm .tk b{color:#8a5a12}'
+ +'#mzNm .tk{display:flex;gap:10px;align-items:center}#mzNm .tk img{width:56px;height:56px;object-fit:contain;flex:none}#mzNm .tk p{margin:0;font-size:16px;line-height:1.45}#mzNm .tk b{color:#8a5a12}#mzNm .tk p.er{color:#b3261e;font-weight:800;background:#ffe9e4;border-radius:8px;padding:2px 8px;animation:mzNmEr .35s}@keyframes mzNmEr{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}#mzNm button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
  +'#mzNm .rw{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}#mzNm select{font:inherit;font-size:17px;min-height:44px;padding:0 8px;border-radius:10px;border:2px solid #c9a35a;background:#fff;color:#3a2a10;max-width:46%}'
  +'#mzNm .pv{font-size:19px;font-weight:900;color:#1f6a3a;min-width:9em;text-align:center}#mzNm button{font:inherit;font-size:16px;font-weight:800;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #c9a35a;background:#fff3cf;color:#5a3d10;cursor:pointer}#mzNm button.go{background:linear-gradient(#ffe27a,#ffc93c);border-color:#b8860b}'
  +'@media (max-height:480px){#mzNm{padding-bottom:4px}#mzNm .bx{padding:6px 10px}#mzNm .tk img{width:40px;height:40px}#mzNm .tk p{font-size:13.5px}#mzNm .rw{margin-top:5px;gap:6px}#mzNm select,#mzNm button{min-height:36px;font-size:14.5px}#mzNm .pv{font-size:16px;min-width:8em}}';document.head.appendChild(st)}
  const link=account(),user=session()
- if(link&&!user)return
+ if(link&&!user&&!pub())return
  const adj=ADJ.slice(),noun=NOUN.slice(),cur=split(get())||[Math.floor(Math.random()*adj.length),Math.floor(Math.random()*noun.length)]
  if(user){
   if(cur[0]>=ADJ.length){adj.push(ADJ_ALL[cur[0]]);cur[0]=adj.length-1}
@@ -58,6 +87,18 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
  +'<div class="rw"><span class="pv" id="mzNmP"></span><button type="button" id="mzNmR">🎲 隨機</button>'+(o.change?'<button type="button" id="mzNmX">取消</button>':'')+'<button type="button" class="go" id="mzNmOk">就叫這個</button></div></div>';
  document.body.appendChild(d);var A=d.querySelector('#mzNmA'),N=d.querySelector('#mzNmN'),P=d.querySelector('#mzNmP');
  const msg=d.querySelector('.tk p')
+ /* 按了沒成功一定要看得出來：紅字＋晃一下(以前只換一行同色小字，容易以為按鈕壞了) */
+ function warn(t){msg.textContent=t;msg.classList.remove('er');void msg.offsetWidth;msg.classList.add('er')}
+ function note(t){msg.classList.remove('er');msg.textContent=t}
+ /* 螢幕鍵盤或雙指放大讓看得到的範圍變小時，視窗跟著縮進看得到的範圍(按鈕不會跑到畫面外)；平常完全不動 */
+ const vv=window.visualViewport
+ function fitVV(){
+  if(!d.isConnected){try{vv.removeEventListener('resize',fitVV);vv.removeEventListener('scroll',fitVV)}catch(_){}return}
+  const cut=vv.height<innerHeight-2||vv.width<innerWidth-2||vv.offsetTop>1||vv.offsetLeft>1,st=d.style
+  if(cut){st.inset='auto';st.left=vv.offsetLeft+'px';st.top=vv.offsetTop+'px';st.width=vv.width+'px';st.height=vv.height+'px'}
+  else st.inset=st.left=st.top=st.width=st.height=''
+ }
+ if(vv&&vv.addEventListener){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
  if(user)msg.textContent='茶老伯：'+(user.name?'歡迎你，'+user.name+'！':'可以直接沿用主遊戲稱呼。')+'改名也會同步到主遊戲。'
  // 主遊戲預設稱呼可能含個資，保留原值但不傳給其他玩家。
  if(user?.keepOnly){
@@ -79,49 +120,54 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
  d.querySelector('#mzNmR').onclick=function(){A.value=Math.floor(Math.random()*ADJ.length);N.value=Math.floor(Math.random()*NOUN.length);pv()};
  var x=d.querySelector('#mzNmX');if(x)x.onclick=function(){d.remove();if(cb)cb('')};
  const confirm=d.querySelector('#mzNmOk')
- let press,tapFallback
+ /* 平板手指點：瀏覽器沒送出 click(被別的觸控程式取消、手指稍微滑動)時，手指放開 0.18 秒後自己補一次。
+    ★ 12-23 判斷改成「同一根手指在這顆鈕按下又放開、移動不超過 40px」；原本用畫面座標反查元素，視窗有放大(zoom)時 iPad 可能查不到這顆鈕。
+    舊瀏覽器沒有 pointer 事件就用 touchend。click 與補點 0.35 秒內只算一次。 */
+ let press=null,tapFallback,lastGo=0
+ const tapSoon=()=>{clearTimeout(tapFallback);tapFallback=setTimeout(()=>{if(d.isConnected&&!confirm.disabled)confirm.click()},180)}
  confirm.style.touchAction='manipulation'
- confirm.onpointerdown=e=>{if(e.isPrimary&&e.button===0)press=e.pointerId}
+ confirm.onpointerdown=e=>{if(e.isPrimary&&e.button===0)press={id:e.pointerId,x:e.screenX,y:e.screenY}}
  confirm.onpointercancel=()=>{press=null}
  confirm.onpointerup=e=>{
-  const hit=press===e.pointerId&&document.elementFromPoint(e.clientX,e.clientY)===confirm
+  const p=press
   press=null
-  if(hit){
-   clearTimeout(tapFallback)
-   tapFallback=setTimeout(()=>{if(d.isConnected&&!confirm.disabled)confirm.click()},180)
-  }
+  if(p&&p.id===e.pointerId&&Math.hypot(e.screenX-p.x,e.screenY-p.y)<=40)tapSoon()
  }
+ if(!window.PointerEvent)confirm.addEventListener('touchend',e=>{if(e.changedTouches&&e.changedTouches.length===1)tapSoon()},{passive:true})
  confirm.onclick=async function(){
   clearTimeout(tapFallback)
   if(confirm.disabled||!d.isConnected)return
-  if(link!==account()||user&&!user.valid()){msg.textContent='登入已變更，請重新進入茶館。';return}
+  const now=Date.now()
+  if(now-lastGo<350)return
+  lastGo=now
+  if(link!==account()||user&&!user.valid()){warn('登入已變更，請重新進入茶館。');return}
   if(user?.keepOnly&&!A.value&&!N.value)return finish(main()||ANON)
   const a=adj[+A.value],n=noun[+N.value]
-  if(!a||!n){msg.textContent='請重新選擇稱呼。';return}
+  if(!a||!n){warn('請先從兩個選單各選一個詞，再按「就叫這個」。');return}
   let nm=a+n
   if(user){
    const current=main()
    if(nm===current||user.name&&enc(nm)===enc(user.name))return finish(current||ANON)
    else{
     const disable=flag=>d.querySelectorAll('button,select').forEach(el=>el.disabled=flag)
-    disable(true);msg.textContent='正在更新主遊戲暱稱…'
+    disable(true);note('正在更新主遊戲暱稱…')
     let result,timer
     try{
-     result=await Promise.race([user.host._mzSaveNickname(a,n,user.valid),new Promise(resolve=>{
+     result=await Promise.race([saveMain(user,a,n),new Promise(resolve=>{
       timer=setTimeout(()=>resolve({timeout:true}),12000)
      })])
     }catch(_){}finally{clearTimeout(timer)}
     if(!d.isConnected)return
     disable(false)
-    if(!user.valid()){msg.textContent='登入已變更，請重新進入茶館。';return}
+    if(!user.valid()){warn('登入已變更，請重新進入茶館。');return}
     if(result?.timeout){
      if(user.host._playerNickname===nm)result={name:nm,synced:false}
-     else{msg.textContent='同步等待過久，請再試一次。';return}
+     else{warn('同步等待過久，請再按一次「就叫這個」。');return}
     }
-    if(result?.name!==nm){msg.textContent='無法更新，請確認稱號已解鎖，或重新進入茶館。';return}
+    if(result?.name!==nm){warn('這個稱呼沒有換成功，請再按一次；還是不行就重新進入茶館。');return}
     window.dispatchEvent(new Event('mzname'))
     if(!result.synced){
-     msg.textContent='已在本機改名，雲端尚未同步。請稍後再試。'
+     note('已在本機改名，雲端尚未同步。請稍後再試。')
      confirm.textContent='知道了'
      confirm.onclick=()=>{if(user.valid())finish(nm)}
      d.querySelectorAll('select,#mzNmR').forEach(el=>el.disabled=true)
@@ -130,11 +176,11 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
     }
    }
    greeted=true
-  }else if(!set(a,n))return
+  }else if(!set(a,n)){warn('這個稱呼存不起來，請重新進入茶館再試一次。');return}
   finish(nm)
  }
- function finish(nm){if(!d.isConnected)return;greeted=true;/* ★ T1218m 老師 12-18「一直被問玩家暱稱」：從主遊戲進來，打過招呼記在帳號迷宮存檔；借用帳號模式本來不用的 mzt_name 欄(舊版也認得，不會讀檔失敗)，下次不再跳 */try{if(account())localStorage.setItem(KEY,'#greeted')}catch(_){}d.remove();if(cb)cb(nm)}
+ function finish(nm){if(!d.isConnected)return;greeted=true;/* ★ T1218m 老師 12-18「一直被問玩家暱稱」：從主遊戲進來，打過招呼記在帳號迷宮存檔；借用帳號模式本來不用的 mzt_name 欄(舊版也認得，不會讀檔失敗)，下次不再跳 */try{if(account()&&!pub()&&!ok(localStorage.getItem(KEY)))localStorage.setItem(KEY,'#greeted')}catch(_){}d.remove();if(cb)cb(nm)}
 }
 function need(cb){var g=get();if(g){if(cb)cb(g);return}ask(cb)}
-window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){var a=account();try{if(a&&parent.__mzPubAcct)return false}catch(_){}return !!a},   /* ★ T1218dw 公開版自己登入的帳號紀錄不算「主遊戲連結」(登入／登出鈕要照常顯示) */welcome:function(){if(!session()||greeted)return false;try{if(localStorage.getItem(KEY)==='#greeted')return false}catch(_){}return true},fixed:function(){return account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
+window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){var a=account();try{if(a&&parent.__mzPubAcct)return false}catch(_){}return !!a},   /* ★ T1218dw 公開版自己登入的帳號紀錄不算「主遊戲連結」(登入／登出鈕要照常顯示) */welcome:function(){if(!session()||greeted)return false;try{var v=localStorage.getItem(KEY);if(v==='#greeted'||ok(v))return false}catch(_){}return true},fixed:function(){return pub()?false:account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
 })();
