@@ -72,7 +72,7 @@ const REINF={
  glacier:['地龍大人，我滑過來救您啦！','保護陛下！先教我怎麼煞車！'],castle:['幻龍大人，我從明天趕來了！','護駕！這次沒走錯傳送門吧？']};
 const ROWS={idle:0,move:1,roar:2,breath:3,claw:4,tail:5,flight:6,dash:7,cast:8,homing:9,shield:10,stomp:11,grab:12,portal:13,hit:14,death:15};
 const FXA={roar:'roar',breath:'breath',claw:'claw',tail:'tail',homing:'homing',grab:'grab',flight:'flight',ripple:'stomp',stomp:'stomp',dash:'dash',cast:'cast',shield:'shield',portal:'portal'};
-const BODY=187,DH=170,PWR=1.6*1.1;   /* 10 星 BOSS 強度(台灣王星級公式 1+(10-5)×0.12＝1.6)再 +10%，只乘這一次 */
+const BODY=187,DH=133,PWR=1.6*1.1;   /* ★ 12-23 老師「BOSS 最大是劍士的 4 倍高」：龍王畫面身高 170→133(劍士實測 34.2 的 3.9 倍，站立最高的一格剛好 4 倍) */   /* 10 星 BOSS 強度(台灣王星級公式 1+(10-5)×0.12＝1.6)再 +10%，只乘這一次 */
 /* 七個部位：idle 姿勢的位置(動作表像素，腳底為 0,0，朝左)；左右以龍自己的身體為準 */
 const PARTS=[{k:'head',n:'頭',x:-55,y:-133,seal:'homing',sn:'連續追蹤彈'},{k:'larm',n:'左腕',x:-6,y:-67,seal:'claw',sn:'爪擊'},{k:'rarm',n:'右腕',x:-80,y:-68,seal:'grab',sn:'抓人'},
  {k:'tail',n:'尾巴',x:78,y:-43,seal:'tail',sn:'甩尾'},{k:'wing',n:'翅膀',x:51,y:-136,seal:'flight',sn:'飛天'},{k:'lleg',n:'左腳',x:27,y:-18,seal:'ripple',sn:'地震漣漪'},{k:'rleg',n:'右腳',x:-39,y:-15,seal:'dash',sn:'衝刺'}];

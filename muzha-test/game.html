@@ -3200,6 +3200,12 @@ const BOSS_VIS={tw10:210,tw23:206,tw09:202,rm_lavacolossus:198,tw22:194,tw04:190
 /* ★ 12-22 老師「迷宮 BOSS 最大尺寸改成劍士的 3 倍高，全部等比例調整」：劍士畫面身高實測 35(DRAW 39×hScale .99×圖身 172/192)，最大的玉山崩天巨人 210→105，其他全部 ×105/210 */
 const BOSS_VIS_K=3*35/210;
 for(const k in BOSS_VIS){const d=MD[k];if(!d||!d.boss)continue;const v=BOSS_VIS[k]*BOSS_VIS_K;d.h=Math.round(k==='tree'?v*.894:d.portrait?v-8:v)}
+/* ★ 12-23 老師「迷宮 BOSS 的尺寸，最小至少是劍士的 2 倍高，最大是 4 倍高，把所有 BOSS 尺寸重新按原本比例調整」：
+   先實測每隻王「畫面上看得到的身高」(不透明像素，站立側面)是劍士(實測 34.2)的幾倍——改之前最小 九尾空貓怪 1.29 倍、最大 八龍王 5.0 倍(台灣王最大 崩天巨人 2.97 倍)；
+   再用等比換算 新倍數＝2×(舊倍數÷1.29)^0.511，最小→2 倍、最大→4 倍，中間的王誰比誰大幾成的順序不變。下表＝換算後要填的 d.h(已扣掉每張圖本身留白/多畫的差異；站立各格不低於 2 倍、不高於 4 倍)。
+   八龍王在 dragon8.js 的 DH(170→133)。rm_ 開頭後 12 隻是還沒開放的關卡王，照原本預定身高套同一條公式。只改畫出來的大小：BOSS 的攻擊範圍、移動碰撞本來就不看圖片大小，數值平衡不變。 */
+const BOSS_H2={cat:69,xing:74,tree:83,tw01:75,tw02:78,tw03:82,tw04:97,tw05:101,tw06:87,tw07:76,tw08:84,tw09:107,tw10:108,tw11:85,tw12:83,tw13:86,tw14:87,tw15:101,tw16:95,tw17:101,tw18:92,tw19:101,tw20:90,tw21:115,tw22:104,tw23:108,tw24:79,tw25:86,tw26:95,rm_pharaoh:88,rm_queen:80,rm_lavacolossus:104,rm_giantsquid:99,rm_mammothking:95,rm_crabking:87,rm_boarking:86,rm_thunderbird:85,rm_gorgonqueen:84,rm_bull:83,rm_magmabeetle:80,rm_yuki:77,rm_abyssshadow:77,rm_batqueen:74};
+for(const k in BOSS_H2){const d=MD[k];if(d&&d.boss)d.h=BOSS_H2[k]}
 /* ★ T1218ab 老師 12-18：台灣 BOSS 能力依主遊戲星級有強弱(5 星＝原本強度，每差 1 星 ±12%：3 星 ×0.76 … 9 星 ×1.48)，血量/攻擊/特技一起乘 */
 const TW_STARS=[4,4,5,5,5,5,5,6,6,6,3,4,4,5,5,5,6,6,6,7,9,9,9,9,9,9];
 TW_STARS.forEach((st,i)=>{const d=MD['tw'+String(i+1).padStart(2,'0')];if(!d)return;const m=1+(st-5)*.12;d.stars=st;d.hp=Math.round(d.hp*m);d.atk=Math.round(d.atk*m*10)/10;d.sp=Math.round(d.sp*m*10)/10});
@@ -10403,7 +10409,7 @@ function bloomCall(o){
   S0.petals-=5;S0.bloomPaid=1;
  }
  const e=spawnEnemy('xing',o.x,o.y-T,0,o.room);
- e.secretX=1;e.scl=.8;startBattle(e,1);
+ e.secretX=1;e.scl=1;   /* ★ 12-23 BOSS 最小 2 倍高：隱藏的杏花妖不再另外縮 0.8(連線兩邊也一樣大) */startBattle(e,1);
  /* ★ 老師 12-21「杏花妖也是 BOSS：畫面上方要有 BOSS 血條，也要有全畫面 BOSS 登場提醒」(用 S0.bossX，不碰正式 BOSS 的 S0.boss，免得開門/結算) */
  S0.bossX=e;try{$('bnm').textContent=e.d.n+'　Lv.'+(e.lv||1);$('boss').style.display='block'}catch(_){}try{bossIntro(e)}catch(_){toast(e.d.n+'出現了！',2600)}
 }
@@ -10874,7 +10880,7 @@ function update(dt){if(drillKey)altarTick();if(waitRoll())return;if(S0.angP){S0.
   }
   p.x+=p.vx*dt;p.y+=p.vy*dt;let hit=false;
   if(p.snipe&&!(p.spellTarget&&p.spellTarget.hp>0&&!p.spellTarget.hidden)){S0.proj.splice(i,1);continue}if(p.fireTrail)flameDrop(p);if(p.shotEl==='water'||p.el==='water')flameDouse(p.x,p.y+30,44);   /* ★ 12-19 狙擊箭目標消失就收掉；火焰地板／水法術澆熄 */
-  if(p.own==='p'){if(!p.vis&&p.act!==undefined&&!S0.team[p.act]?.alive){S0.proj.splice(i,1);continue}const run=()=>{for(const e of S0.ens){if(e.hp<=0||e.hidden||p.spellTarget&&p.spellTarget!==e||(p.hitS&&p.hitS.has(e)))continue;if(!p.vis&&kbFollower()&&(e!==p.tg||e!==kbOrder()))continue;if(dist(p.x,p.y,e.x,e.y-e.d.h*.4)<p.r+(e.boss?40:22)){if(p.vis){if(p.shotEl)shotImpact(e,p.shotEl,p.charged);if(p.charged&&p.splash)fx({k:'chargeWave',x:e.x,y:e.y,r:HEAVY_RADIUS,life:.4,el:p.shotEl});else if(!p.shotEl)fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}const cr=p.o.crit;inCastFx(pendingCastFx.get(p),()=>dmgEnemy(e,p.dmg,Object.assign({},p.o)));if(p.splash)heavySplash(p,e);if(p.o.onCrit&&cr){S0.en=Math.min(10,S0.en+2);addTxt(S0.x,S0.y-100,'暴擊 +2 能量','#4fd2ff')}if(p.flute&&Math.random()<.5)addSt(e,'confuse',1);if(p.o.heavy){shake=Math.max(shake,7)}else if(!p.shotEl)fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}}};const A=p.act;if(A!==undefined&&A!==S0.ai&&S0.team[A]&&S0.team[A].alive&&S0.team[A].ps)withActor(A,run);else run()}
+  if(p.own==='p'){if(!p.vis&&p.act!==undefined&&!S0.team[p.act]?.alive){S0.proj.splice(i,1);continue}const run=()=>{for(const e of S0.ens){if(e.hp<=0||e.hidden||p.spellTarget&&p.spellTarget!==e||(p.hitS&&p.hitS.has(e)))continue;if(!p.vis&&kbFollower()&&(e!==p.tg||e!==kbOrder()))continue;if(dist(p.x,p.y,e.x,e.y-e.d.h*.4)<p.r+(e.boss?Math.max(40,e.d.h*.4):22)){if(p.vis){if(p.shotEl)shotImpact(e,p.shotEl,p.charged);if(p.charged&&p.splash)fx({k:'chargeWave',x:e.x,y:e.y,r:HEAVY_RADIUS,life:.4,el:p.shotEl});else if(!p.shotEl)fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}const cr=p.o.crit;inCastFx(pendingCastFx.get(p),()=>dmgEnemy(e,p.dmg,Object.assign({},p.o)));if(p.splash)heavySplash(p,e);if(p.o.onCrit&&cr){S0.en=Math.min(10,S0.en+2);addTxt(S0.x,S0.y-100,'暴擊 +2 能量','#4fd2ff')}if(p.flute&&Math.random()<.5)addSt(e,'confuse',1);if(p.o.heavy){shake=Math.max(shake,7)}else if(!p.shotEl)fx({k:'ring',x:p.x,y:p.y,r:p.big?40:16,c:p.c});if(p.pierce){(p.hitS||(p.hitS=new Set())).add(e);continue}hit=true;break}}};const A=p.act;if(A!==undefined&&A!==S0.ai&&S0.team[A]&&S0.team[A].alive&&S0.team[A].ps)withActor(A,run);else run()}
   else{const hi=projHitTeam(p);if(hi>=0){const sr={x:p.x-p.vx*.2,y:p.y-p.vy*.2,gh:p.gh};withActor(hi,()=>hurtHero(hero(),p.dmg,{src:sr,el:p.el,weapon:p.weapon}));cbS('hMagic',p.x,.45);hit=true}}
   if(!hit&&p.own==='p'&&!p.vis&&L.brk){const bq=brkAt(p.x,p.y+18,p.r);if(bq){brkBreak(bq);if(p.tg&&p.tg.hp===1&&!p.tg.d&&!p.pierce)hit=true}}
   if(!hit&&!p.homing&&projWall(p.x,p.y+20,10))hit=true;
