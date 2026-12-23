@@ -104,7 +104,9 @@
   for(let i=P.length-1;i>=0;i--)if(P[i].t>=P[i].l)P.splice(i,1);
   for(const c of C)c.t+=dt;for(let i=C.length-1;i>=0;i--)if(C[i].t>=C[i].d+C[i].l)C.splice(i,1)}
  function draw(ctx){if(!P.length&&!C.length)return;ctx.save();
-  for(const c of C){if(c.t<c.d)continue;const p=(c.t-c.d)/c.l,al=c.al*(1-p*p);ctx.lineCap='round';ctx.lineJoin='round';const sd=c.sd+Math.floor(c.t*18);jag(ctx,c.a,c.b,sd,Math.min(16,4+c.w*2));
+  for(const c of C){if(c.t<c.d)continue;const p=(c.t-c.d)/c.l,al=c.al*(1-p*p);ctx.lineCap='round';ctx.lineJoin='round';const sd=c.sd+Math.floor(c.t*18);
+   if(window.MZHFX&&MZHFX.bolt&&!window._mzBoltOld){try{MZHFX.bolt(ctx,c.a,c.b,{q:Q,w:c.w,al,seed:sd%977,fire:c.cl[0]==='#ff8a2a'});continue}catch(err){}}   /* ★ 12-23 老師「不要粗糙的線條」：閃電鏈由 7 段鋸齒折線改成碎形閃電(柔光＋白芯＋分岔＋電光球，fx1223_herofx.js) */
+   jag(ctx,c.a,c.b,sd,Math.min(16,4+c.w*2));
    if(Q===0){ctx.globalAlpha=al*.35;ctx.strokeStyle=c.cl[0];ctx.lineWidth=c.w*3.2;ctx.stroke()}
    ctx.globalAlpha=al;ctx.strokeStyle=Q===2?c.cl[1]:c.cl[0];ctx.lineWidth=c.w*1.15;ctx.stroke();
    if(Q<2){ctx.strokeStyle=c.cl[1];ctx.lineWidth=Math.max(1,c.w*.48);ctx.stroke()}}
