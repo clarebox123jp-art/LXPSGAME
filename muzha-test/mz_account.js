@@ -163,7 +163,39 @@
   if(!same()){lose();throw Error('owner')}
   return state[k]??null
  }
- const api={valid,has:k=>names.has(k),get:read,set:change,flush,finish}
+ /* ★ 12-23 老師「帳號在主遊戲有資料的，不管從哪裡進來都只能選已擁有的」(免費招募券)：
+    公開版登入後，唯讀讀一次這個帳號的主遊戲主檔 players/{uid}(規則本來就允許本人讀)，拿主遊戲已擁有的英雄名單(unlockedHeroes)。
+    st：wait 還在讀／ok 讀到了(has＝主遊戲有英雄資料、list＝名單)／err 讀不到(離線、逾時…)。讀不到時用這台裝置上次讀到的(只存名單，鍵 mzMainOwn.帳號)；
+    連上次的都沒有就是 err——不可以當成「沒有主遊戲資料」。只讀不寫，不動主遊戲存檔。從主遊戲進來的不走這裡(直接問主遊戲)。 */
+ let mainSt={st:'wait'},mainBusy=null
+ function mainOwn(){return mainSt.st==='ok'?{st:'ok',has:mainSt.has,list:mainSt.list.slice(),cached:!!mainSt.cached}:{st:mainSt.st}}
+ function mainFetch(){
+  if(!pub||!F||!db||!uid)return Promise.resolve(mainOwn())
+  if(mainBusy)return mainBusy
+  const who=uid,ck='mzMainOwn.'+encodeURIComponent(who)
+  if(mainSt.st!=='ok')mainSt={st:'wait'}
+  mainBusy=(async()=>{
+   try{
+    const snap=await Promise.race([F.getDocFromServer(F.doc(db,'players',who)),new Promise((_,j)=>setTimeout(()=>j(Error('timeout')),12000))])
+    if(who!==uid)return mainOwn()
+    const d=snap.exists()?snap.data():null
+    let list=[]
+    if(d){if(Array.isArray(d.unlockedHeroes))list=d.unlockedHeroes;else if(typeof d.unlockedHeroes_s==='string'){try{const x=JSON.parse(d.unlockedHeroes_s);if(Array.isArray(x))list=x}catch(_){}}}
+    list=list.filter(n=>typeof n==='string'&&n).slice(0,2000)
+    mainSt={st:'ok',has:list.length>0,list}
+    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),has:mainSt.has,list}))}catch(_){}
+   }catch(e){
+    if(who!==uid)return mainOwn()
+    let c=null;try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(_){}
+    if(c&&Array.isArray(c.list))mainSt={st:'ok',has:!!c.has,list:c.list.filter(n=>typeof n==='string'),cached:true}
+    else if(mainSt.st!=='ok')mainSt={st:'err'}
+   }
+   return mainOwn()
+  })()
+  mainBusy.finally(()=>{mainBusy=null})
+  return mainBusy
+ }
+ const api={valid,has:k=>names.has(k),get:read,set:change,flush,finish,mainOwn,mainRetry:mainFetch}
  if(fromMain)window.MZTrialAccount=api
  badge.onclick=()=>flush()
  addEventListener('online',flush)
@@ -196,6 +228,7 @@
     if(!u||u.anon)return device()
     const fs=await net.firestore()
     F=fs.F;db=fs.db;setUid(u.uid)
+    mainFetch()
     window.MZTrialAccount=api
     window.__mzAcctPending=false
     open()
