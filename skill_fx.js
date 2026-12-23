@@ -595,7 +595,7 @@ L.flash = function(o){
   return function(g, t){
     var lt = t - (o.t0 || 0), d = o.dur || 0.4; if(lt < 0 || lt > d) return;
     var a = (o.alpha || 0.6) * (1 - lt / d);
-    if(!o.dark) a = Math.min(a, o.radial ? 0.5 : 0.32);   /* ★ hq/mainfx(老師 12-23 第 7 筆)整片閃光加上限:平塗最多三成、放射最多五成,閃的時候仍看得到角色與數字 */
+    if(!o.dark) a = Math.min(a, o.radial ? 0.5 : 0.26);   /* ★ hq/mainfx(老師 12-23 第 7 筆)整片閃光加上限:平塗最多兩成六、放射最多五成,閃的時候仍看得到角色與數字 */
     g.save(); g.globalCompositeOperation = o.dark ? 'source-over' : 'lighter';
     if(o.radial){ var gr = g.createRadialGradient(o.x || W / 2, o.y || H / 2, 0, o.x || W / 2, o.y || H / 2, W * 0.75); gr.addColorStop(0, rgba(o.color, a)); gr.addColorStop(1, rgba(o.color, 0)); g.fillStyle = gr; }
     else g.fillStyle = rgba(o.color, a);
@@ -854,8 +854,8 @@ L.smoke = function(o, R){
   var n = o.n || 30, P = [], i;
   for(i = 0; i < n; i++){ var ang = (o.dir != null ? o.dir : 0) + (R() - 0.5) * (o.spread != null ? o.spread : 6.28), sp = lerp(o.speed ? o.speed[0] : 80, o.speed ? o.speed[1] : 500, R());
     P.push({ x0:o.area ? lerp(o.area[0], o.area[2], R()) : (o.x != null ? o.x : W / 2), y0:o.area ? lerp(o.area[1], o.area[3], R()) : (o.y != null ? o.y : H * 0.75), vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp * (o.flat || 0.5), r:lerp(o.size ? o.size[0] : 80, o.size ? o.size[1] : 220, R()), t0:(o.t0 || 0) + R() * (o.stagger || 0.3), life:lerp(1, 1.8, R()), c:pick(R, o.colors) }); }
-  /* ★ hq/mainfx 淺色霧(白/粉/淡藍)團數一多就會把戰場蓋成一片白 → 依團數把每一團調淡(16 團以內不變);深色爆炸煙不動 */
-  var _thin = 1; try{ var _c0 = hex(o.colors[0]); if((_c0[0] * 0.3 + _c0[1] * 0.59 + _c0[2] * 0.11) > 130) _thin = Math.min(1, 16 / n); }catch(_eTh){}
+  /* ★ hq/mainfx 淺色霧(白/粉/淡藍)團數一多就會把戰場蓋成一片白 → 依團數把每一團調淡(12 團以內不變);深色爆炸煙不動 */
+  var _thin = 1; try{ var _c0 = hex(o.colors[0]); if((_c0[0] * 0.3 + _c0[1] * 0.59 + _c0[2] * 0.11) > 130) _thin = Math.min(1, 12 / n); }catch(_eTh){}
   return function(g, t){
     for(var i = 0; i < P.length; i++){
       var p = P[i], lt = t - p.t0; if(lt < 0 || lt > p.life) continue;
