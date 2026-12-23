@@ -5607,7 +5607,7 @@ B5_KEYS.forEach(k=>{HATK.add(k);HCHANT.add(k);HROLL.add(k);HHIT.add(k)});
 Object.assign(HROLE,{steam:['tank'],slimeman:['tank','sum'],sci:['sup'],crimson:[],nail:[]});
 Object.assign(HPJ,{sci:'star',nail:'arrow'});
 Object.assign(CHANT_EL,{steam:'fire',slimeman:'grass',sci:'light',crimson:'fire',nail:'earth'});
-['steam','slimeman','crimson'].forEach(k=>HBLADE.add(k));
+['steam','slimeman','crimson'].forEach(k=>HBLADE.add(k));FLOATK.add('crimson');   /* ★ 12-23 老師「血紅戰甲有翅膀要能飛行」：和藝天使、月讀、魔劍姬同一套(空中再按一次跳，飛 5 秒、冷卻 20 秒、耗 20 耐力)，動作圖沿用原本的跳躍圖(圖上本來就有翅膀) */
 Object.assign(MZ_EYE,{steam:['蒸氣龐克未來機械人.webp',.510,.291,.026],slimeman:['史萊姆人.webp',.433,.388,.039],sci:['科展小組.webp',.480,.251,.035],crimson:['血紅戰甲.webp',.632,.366,.026],nail:['釘子手.webp',.612,.273,.040]});
 /* 研究進度（科展小組在隊上就算，倒下的不算） */
 function b5Research(n){const s=mzHas('sci',1);if(!s)return;S0.research=(S0.research||0)+n;if(S0.research<5){addTxt(S0.x,S0.y-140,'🔬 研究進度 '+S0.research+'/5','#fff3a8');return}S0.research=0;
@@ -9934,7 +9934,7 @@ function helpKb(r){const K=id=>kmLabel(kmCur(id)),M={'移動':()=>K('up')+K('lef
 function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。下面是目前設定的按鍵，可以到右上角 ⚙ 設定 →「操控」改成自己習慣的按鍵'+(window.MZPrefs&&Object.keys(MZPrefs.get('keymap')||{}).length?'（你已經改過部分按鍵）':'')+'。'}</p><table class="rw hlpRw">
 ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:helpKb(r)}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
 <tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
-<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每一趟最多來 3 次)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
+<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使、魔劍姬、血紅戰甲、太陽系・殞在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每一趟最多來 3 次)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
 <p>目標：找到<b>知識石碑</b>答對題目拿<b>竹葉鑰匙</b>，打開<b>BOSS 門</b>打倒九尾空貓怪。地上變紅的地方快離開！</p><div class="row"><button class="mb" id="mTut">🎮 操作教學</button><button class="mb pri" id="mOk">好</button></div>`,true);$('mTut').onclick=()=>tutorial(()=>help(back));$('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
 /* ★ 12-19 操作說明三個分頁：冒險小教室／操作表／搖桿 */
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
@@ -14780,7 +14780,7 @@ const STA_SK={bball:{s2:()=>teamSta(25,'全隊耐力 +25')},priest:{s2:()=>teamS
 function staSk(h,n){try{b5Cast(h,n)}catch(err){console.warn(err)}const f=STA_SK[h.k]&&STA_SK[h.k][n];if(f)f(h)}
 {const T2={bball:{s2:'；全隊耐力 +25'},priest:{s2:'；全隊耐力 +40'},flute:{s2:'；全隊耐力回復加快 15 秒'},mazu:{s2:'；全隊耐力回滿'},angel:{s2:'；全隊耐力 +30',tal:'；漂浮：在空中再按一次跳，可以飛 5 秒（冷卻 20 秒），近戰怪打不到'},
   assn:{s2:'；自己耐力回滿'},track:{bu:'；全隊 8 秒不消耗耐力',tal:'；健步：奔跑、跳躍、翻滾的耐力消耗 -50%，起跑狀態中完全不耗耐力'},tengu:{bu:'；全隊 6 秒不消耗耐力',tal:'；風之足：耐力消耗 -30%'},
-  astro:{s2:'；全隊耐力回復加快 10 秒'},mjj:{tal:'；魔翼飛行：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},tsuk:{tal:'；漂浮：在空中再按一次跳，召喚月球飛 5 秒（冷卻 20 秒），近戰怪打不到'}};
+  astro:{s2:'；全隊耐力回復加快 10 秒'},mjj:{tal:'；魔翼飛行：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'},tsuk:{tal:'；漂浮：在空中再按一次跳，召喚月球飛 5 秒（冷卻 20 秒），近戰怪打不到'},crimson:{tal:'；機甲飛翼：在空中再按一次跳，張開翅膀飛 5 秒（冷卻 20 秒），近戰怪打不到'}};
  for(const k in T2){const d=HD[k];if(!d)continue;for(const sl in T2[k]){if(sl==='tal')d.tal=(d.tal||'')+T2[k][sl];else if(d[sl])d[sl].d=(d[sl].d||'')+T2[k][sl]}}}
 (function mzSecAll(){for(const k in HD){const d=HD[k];if(!d)continue;['s1','s2','bu'].forEach(s=>{if(d[s]&&d[s].d)d[s].d=mzSec(d[s].d)});if(d.tal)d.tal=mzSec(d.tal)}})();
 /* ★ T1218dd 老師 12-21「訓練中是否可能因玩家開啟非必要視窗介面導致卡住」：訓練框只放行移動/跳/翻滾/攻擊/防禦/三個技能的按鍵(搖桿也是送這些鍵)，其他(物品包B、地圖M、隊伍P、表情H、委託V、換人Tab/1～4、互動F、坐下G、道具ZXC、寶石TY、Esc 暫停…)一律不作用；任務面板裡的按鈕照常 */
