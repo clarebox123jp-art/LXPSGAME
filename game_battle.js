@@ -98221,14 +98221,14 @@ window._FM_DEFS = {
         g.shadowColor = '#ffe07a'; g.shadowBlur = 50; g.fillStyle = '#fff8e0'; g.fillRect(-120, -80, 240, 160); g.strokeStyle = '#d8a020'; g.lineWidth = 10; g.strokeRect(-110, -70, 220, 140);
         g.fillStyle = '#c8302a'; g.font = '900 54px "Noto Sans TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('獎狀', 0, -10); g.fillStyle = '#d8a020'; g.beginPath(); g.arc(70, 45, 20, 0, 6.283); g.fill();
         g.restore();
-        if(t > 0.25 && t < 0.55){ g.save(); g.globalAlpha = (0.55 - t) * 2; g.fillStyle = '#fffbe8'; g.fillRect(0, 0, 1920, H); g.restore(); }
+        if(t > 0.25 && t < 0.55){ g.save(); g.globalAlpha = (0.55 - t) * 0.7; g.fillStyle = '#fffbe8';   /* ★ hq/mainfx 整片白光降到兩成,不再蓋住戰場 */ g.fillRect(0, 0, 1920, H); g.restore(); }
         _drawP(g, ps, t);
       });
       _snd('ding', 1.0);
     },
     camera: function(){
       _canvasRun(0.7, function(g, t, u, H){
-        g.save(); g.globalAlpha = Math.max(0, 1 - u * 1.4); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, H); g.restore();
+        g.save(); g.globalAlpha = Math.max(0, 1 - u * 1.4) * 0.3; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, H); g.restore();   /* ★ hq/mainfx 相機閃光最多三成白 */
         g.save(); g.globalAlpha = Math.max(0, 1 - u); g.strokeStyle = '#ffffff'; g.lineWidth = 8; var m = 80;
         [[m, m, 1], [1920 - m, m, 2], [m, H - m, 3], [1920 - m, H - m, 4]].forEach(function(c){ var sx = (c[2] % 2) ? 1 : -1, sy = c[2] <= 2 ? 1 : -1; g.beginPath(); g.moveTo(c[0], c[1] + sy * 90); g.lineTo(c[0], c[1]); g.lineTo(c[0] + sx * 90, c[1]); g.stroke(); });
         g.restore();
@@ -98294,7 +98294,17 @@ window._FM_DEFS = {
       _snd('dong', 1.0, 260); for(var m = 0; m < Math.min(n, 6); m++) _snd('ting', 0.6, 450 + m * 70);
     }
   };
-  V.play = function(key, a, ts, o){ try{ var f = key && V.FX[key]; if(f) f(a, ts || [], o || {}); }catch(_e){ try{ console.warn('[CN2X 特效 ' + key + ']', _e); }catch(_){} } };
+  /* ★ hq/mainfx(老師 12-23 第 10 筆)學生原創英雄的畫布特效多數很小很淡 → 原本的畫面照播,另外在卡片上疊一支現成手繪模板當主體。
+     [圖, 放大倍率, 延遲毫秒, 播放毫秒, 色相位移, 對象(1=只打第一個目標 / 's'=自己 / 其他=每個目標)] 專屬新圖已列入給 Codex 的清單。 */
+  V.TPLX = { gearSlash:['tpl/T11', 1.5, 120, 1150, 0], steamVent:['tpl/T03', 1.4, 300, 1150, 0], greatBlade:['tpl/T13', 1.75, 300, 1150, 0, 1],
+    rainbow:['tpl/T15', 1.5, 400, 1150, 0], certificate:['tpl/T15', 1.6, 150, 1150, 0, 1], redFist:['tpl/T01', 1.6, 180, 1150, 0, 1],
+    bloodWave:['tpl/T17', 1.5, 150, 1150, 80], nails:['hit/H_earth', 1.3, 180, 520, 0], hammer:['tpl/T11', 1.75, 280, 1150, 0, 1], work:['tpl/T28', 1.3, 0, 1150, 0, 's'] };
+  V.tplx = function(key, a, ts){
+    var m = V.TPLX[key], FXm = W.LXPS_FX; if(!m || !FXm || !FXm.cardFx || V.fxOff()) return;
+    var list = m[5] === 's' ? [a] : (m[5] === 1 ? (ts || []).slice(0, 1) : (ts || []).slice(0, 4));
+    list.forEach(function(h, i){ if(!h) return; setTimeout(function(){ try{ FXm.cardFx(m[0], h, { k:m[1], ms:m[3], hue:m[4] || 0, big:m[3] > 600, light:m[3] <= 600, gap:300 }); }catch(_){} }, m[2] + i * 110); });
+  };
+  V.play = function(key, a, ts, o){ try{ var f = key && V.FX[key]; if(f){ f(a, ts || [], o || {}); V.tplx(key, a, ts || []); } }catch(_e){ try{ console.warn('[CN2X 特效 ' + key + ']', _e); }catch(_){} } };
   // ── 天氣幕(依 wVfx 鍵):目前只有血雨;沒對應鍵的天氣只顯示卡片標籤 ──
   V.WEATHER = {
     bloodRain: { css:'#_cn2x-wx-bloodRain{position:absolute;inset:0;pointer-events:none;z-index:650;opacity:0.55;mix-blend-mode:screen;'
