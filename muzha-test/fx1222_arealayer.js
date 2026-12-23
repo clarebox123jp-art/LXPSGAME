@@ -336,8 +336,8 @@ window.recipes=rows.map(([id,name,line,op,element],k)=>{
  for(let j of [-1,1])curve(f=>[j*(22*Math.sqrt(f)+15*f**6),-39+61*f],6,W,.86);
  g(c,0,0,32,color,.33,45);band(38,8,0,T,4,color,.9,21);oval(0,25,6,6,W,.85)
  }else if(motif==='sun'||motif==='moon'||motif==='eclipse'){
- oval(0,0,24,24,color,.94);ring(31);
- if(motif!=='sun')oval(6+5*S(P*t),-4,21,21,'#372260',.92);
+ g(c,0,0,44,W,.5);oval(0,0,24,24,color,.94);g(c,-7,-7,17,W,.55);ring(31);   /* ★ 12-23 日／月不再是一塊平塗圓盤：外面加一圈月暈、球面加高光，缺角改半透明 */
+ if(motif!=='sun'){oval(6+5*S(P*t),-4,21,21,'#372260',.6);g(c,8+5*S(P*t),-3,24,'#372260',.5)}
  for(let j=0;j<12;j++)at(0,0,spin+j*T/12,1,()=>z(c,0,38,j%2?3:6,W,.92))
  }else if(motif==='heart'||motif==='heal'){
  if(motif==='heart')curve(f=>[29*S(f*T)**3,-1.7*(13*C(f*T)-5*C(2*f*T)-2*C(3*f*T)-C(4*f*T))],5,color,.99,36);
@@ -363,7 +363,7 @@ window.recipes=rows.map(([id,name,line,op,element],k)=>{
  curve(path,motif==='serpent'?12:6,h,.68*S(v*P));curve(path,1.8,W,.8*S(v*P));
  if(motif==='serpent'){let [x,y]=path(.8);z(c,x,y,5,W,.85)}
  }
- if(pull)oval(0,-14,29,14,'#190d34',.8);
+ if(pull){g(c,0,-14,46,'#190d34',.95,23);g(c,0,-14,22,'#190d34',.9,11)}   /* ★ 12-23 漩渦中心不再是一塊平塗深色橢圓，改成邊緣柔化的暗影 */
  if(motif==='pool'||motif==='wave')g(c,0,0,133,'#5bc4ff',.62,68);
  }
  const N=motif==='snow'?low?17:35:count;
