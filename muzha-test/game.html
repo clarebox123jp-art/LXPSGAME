@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218eu"></script>
+<script src="../muzha-test/tea.js?v=T1218ev"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218eu';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ev';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1270,8 +1270,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218eu"></script>
-<script src="../muzha-test/pack-start.js?v=T1218eu"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ev"></script>
+<script src="../muzha-test/pack-start.js?v=T1218ev"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -6437,6 +6437,29 @@ function xbUse(k,n){try{n=Math.floor(+n||0);const W=whLoad(),f=W.fg||{},cap=MZLV
   const old=mzHXp(k),L0=lvOf(old,cap);if(L0>=cap)return {ok:false,why:'cap'};n=Math.min(n,f.x|0,Math.ceil((capX-old)/XB_XP));if(n<1)return {ok:false,why:'none'};
   const g=Math.min(capX-old,n*XB_XP);f.x=(f.x|0)-n;LVX.xp[nm]=old+g;if(BR&&BR.lvAdd){LVX.pend.push({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),g:{[nm]:g}});if(LVX.pend.length>40)LVX.pend.splice(0,LVX.pend.length-40)}
   lvStore();try{lvFlush()}catch(e){}whLog('使用經驗書',null,HD[k].n+' ×'+n+' 經驗+'+g);whStore();try{acctNow()}catch(e){}return {ok:true,n,g,L0,L1:lvOf(old+g,cap),left:f.x|0}}catch(e){return {ok:false,why:'err'}}}
+/* ★ T1218ev 老師 12-24「先做 GM 帳號修改自己存檔的功能，同主遊戲」：只改「現在登入的 GM 自己」的幻境存檔(這台的個人倉庫＋英雄等級)。
+   和主遊戲 admin_panel.js 的 _gmSelfLoad/_gmSelfApply 同一套做法：讀取時記下每格原值、儲存時只處理有改的格子、先比對讀取後數值沒被別處改過、寫紀錄(whLog)。
+   知識幣：主遊戲登入時錢包是主遊戲的，要到主遊戲的 GM 選單改，這裡不給改。英雄等級：有接主遊戲雲端時經驗只能加不能減(雲端是累加帳)。 */
+function gmSelfOk(){try{const b=window.__mzTeaKc.bridge();if(b&&b.info().gm===true)return true}catch(e){}try{if(BR&&BR.info().gm===true)return true}catch(e){}try{return !!(window.__mzTea&&window.__mzTea._gmPub&&window.__mzTea._gmPub())}catch(e){return false}}
+function gmSelfGet(t,k){const W=growW(),f=W.fg||{},a=String(k).split('|');if(t==='kc')return W.kc|0;if(t==='fg')return f[k]|0;if(t==='fruit')return W.fruit|0;if(t==='it')return W.i[k]|0;if(t==='lv')return mzHLv(k);if(t==='sk')return sklLv(a[0],a[1]);if(t==='bul')return bulLv(k);return null}
+function gmSelfLoad(){const W=growW(),real=(()=>{try{return window.__mzTeaKc.state()==='real'}catch(e){return false}})(),cap=MZLV.cap();
+ const rows=[];if(!real)rows.push({t:'kc',k:'kc',n:'幻境知識幣',v:W.kc|0,max:9999999});
+ [['g','【幻境】裝備研磨劑'],['r','【幻境】裝備洗鍊劑'],['x',XB_N],['b',SB_N]].forEach(q=>rows.push({t:'fg',k:q[0],n:q[1],v:gmSelfGet('fg',q[0]),max:XB_MAX}));
+ rows.push({t:'fruit',k:'fruit',n:'極限爆發果實',v:W.fruit|0,max:99});WH_IT.forEach(q=>rows.push({t:'it',k:q[0],n:q[1],v:W.i[q[0]]|0,max:99}));
+ const heroes=HKEYS.filter(k=>{try{return canUse(k)}catch(e){return false}}).map(k=>({k,n:HD[k].n,L:mzHLv(k),cap,bul:bulLv(k),sk:['s1','s2'].filter(n=>HD[k][n]&&!HD[k][n].p).map(n=>({n,nm:HD[k][n].n,L:sklLv(k,n)}))}));
+ return {real,rows,heroes,cloudLv:!!(BR&&BR.lvAdd),SKL_MAX,BUL_MAX}}
+function gmSelfApply(ch){if(!gmSelfOk())return {ok:false,why:'gm'};if(S0&&!A_TEA())return {ok:false,why:'run'};const W=growW(),f=W.fg=W.fg||{g:0,r:0,gift:0,wk:'',bg:0,br:0},cap=MZLV.cap(),done=[],fail=[];
+ const stale=ch.filter(c=>gmSelfGet(c.t,c.k)!==c.o).map(c=>c.n0||c.k);if(stale.length)return {ok:false,why:'stale',stale};
+ ch.forEach(c=>{try{const n=Math.max(0,Math.floor(+c.n||0)),a=String(c.k).split('|'),nm=c.n0||c.k;
+  if(c.t==='kc'){if(window.__mzTeaKc.state()==='real')return fail.push(nm+'（主遊戲登入時請到主遊戲 GM 選單改）');W.kc=Math.min(9999999,n)}
+  else if(c.t==='fg')f[c.k]=Math.min(XB_MAX,n);else if(c.t==='fruit')W.fruit=Math.min(99,n);else if(c.t==='it'){if(!WH_IT.some(q=>q[0]===c.k))return fail.push(nm);W.i[c.k]=Math.min(99,n)}
+  else if(c.t==='lv'){if(!HD[c.k])return fail.push(nm);const L=Math.max(1,Math.min(cap,n)),hn=mzHName(c.k),old=LVX.xp[hn]|0,to=lvCum(L);
+   if(BR&&BR.lvAdd){if(to<=old)return fail.push(nm+'（接主遊戲雲端時等級只能調高）');LVX.pend.push({id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),g:{[hn]:to-old}})}LVX.xp[hn]=to;lvStore();try{lvFlush()}catch(e){}}
+  else if(c.t==='sk'){const k=a[0],sn=a[1];if(!HD[k]||!HD[k][sn]||(sn!=='s1'&&sn!=='s2'))return fail.push(nm);const L=Math.max(1,Math.min(SKL_MAX,n)),o=W.skx2[k]||(W.skx2[k]={s1:sklExp(k,'s1'),s2:sklExp(k,'s2')});o[sn]=treCum(L);try{if(gemTier(L)>gemTier(c.o))gemEarn(k,sn)}catch(e){}}
+  else if(c.t==='bul'){if(!HD[c.k])return fail.push(nm);W.bul[c.k]=Math.max(1,Math.min(BUL_MAX,n))}
+  else return fail.push(nm);
+  done.push(nm+' '+c.o+'→'+gmSelfGet(c.t,c.k));whLog('GM 修改自己存檔',null,nm+' '+c.o+'→'+gmSelfGet(c.t,c.k))}catch(e){fail.push((c.n0||c.k)+'（'+(e&&e.message||e)+'）')}});
+ const saved=whStore();try{acctNow()}catch(e){}return {ok:true,done,fail,saved:!!saved}}
 function A_TEA(){try{return !!(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen())}catch(e){return false}}
 const WH_MAX=100,WH_IT=[['small','小補血藥水'],['big','大補血藥水'],['energy','能量藥水'],['stamina','活力果汁'],['hint','答題提示卡'],['feather','奇蹟復活羽毛'],['shp','護盾藥水'],['trap','捕捉陷阱']];let WHD=null,WHT='all';
 function whLoad(){if(WHD)return WHD;let s=null;try{s=drillKey?JSON.parse(localStorage.getItem('mzt_wh')||'null'):window.__mzParse('mzt_wh')}catch(e){}   /* ★ 12-23 壞檔先留底(mzbad_mzt_wh)再重設 */if(!s||typeof s!=='object')s={};
@@ -7169,7 +7192,7 @@ function fieldSound(close){
 }
 window.RealmSandAt=(x,y)=>{try{return !!Realms.sandAt?.(TREE,L,x,y,T,WW)}catch(e){return false}};
 window.RealmFeetList=()=>{try{if(!S0||!S0.team)return [];return S0.team.map((t,i)=>i===S0.ai||!t.alive||!t.ps?null:{id:t.k,x:t.ps.x,y:t.ps.y,mv:t.ps.moving,air:t.ps.air||t.ps.z>2,face:t.ps.face}).filter(Boolean)}catch(e){return []}};   /* ★ 12-20 隊友也留腳印 */   /* ★ T1218ai 腳印只踩在沙丘上 */
-window.__mzTeaApi={sb:{N:SB_N,XP:SB_XP,list:()=>sbList(),use:(k,n,c)=>sbUse(k,n,c)},xb:{N:XB_N,XP:XB_XP,MAX:XB_MAX,list:()=>xbList(),use:(k,n)=>xbUse(k,n),art:k=>{try{return imU('h_'+k+'_walk')}catch(e){return ''}}},hasRoll:k=>HROLL.has(k),tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},quizFb:(el,ok)=>{try{qMark(el,ok);qStamp(ok);if(ok)advSfx('sfx-quiz-correct',.6)}catch(e){}},teaForm,lockForm:cb=>teaLockForm(cb),fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>false,hasLeft:k=>HLEFT.has(k),   /* ★ 12-21 劍士已併入 HLEFT(茶館/戰鬥/圖鑑同一套 192 獨立左向，不再二次鏡射) */   /* ★ 12-20 老師「茶館劍士還沒更新成高解析度版」：劍士舊八方向圖是 96 格低解析，茶館改用 192 格走/跑/跳＋獨立左向圖(跟迷宮一樣) */
+window.__mzTeaApi={gmSelf:{ok:()=>gmSelfOk(),load:()=>gmSelfLoad(),apply:ch=>gmSelfApply(ch)},sb:{N:SB_N,XP:SB_XP,list:()=>sbList(),use:(k,n,c)=>sbUse(k,n,c)},xb:{N:XB_N,XP:XB_XP,MAX:XB_MAX,list:()=>xbList(),use:(k,n)=>xbUse(k,n),art:k=>{try{return imU('h_'+k+'_walk')}catch(e){return ''}}},hasRoll:k=>HROLL.has(k),tutGifts:()=>{const r=[];let td=true;try{td=tutDone()}catch(e){}if(!td)r.push(['<img src="img/plant_seed.webp" alt="">','幻境種子']);let aid=false;try{const bk=gemBook();aid=!!bk.earned[AID_ID];if(td&&!aid){bk.earned[AID_ID]=1;whStore();aid=true;setTimeout(()=>{try{toast('🎁 小天使送你技能寶石「急救術（初學）」！到茶館工作台鑲在至寶上就能用',3600);advSfx('sfx-summon-reveal',.7)}catch(_){}},300)}}catch(e){}   /* ★ 12-19 老師「領小天使的急救寶石沒有成功，還會直接進到教學關卡」：已經完成過教學的人，打開信箱就直接補發，不用再進教學 */if(!td||!aid)r.push([gemIcoH(1,0,'_aid','s1'),'急救術寶石']);return r},quizFb:(el,ok)=>{try{qMark(el,ok);qStamp(ok);if(ok)advSfx('sfx-quiz-correct',.6)}catch(e){}},teaForm,lockForm:cb=>teaLockForm(cb),fieldSound,fieldMaterial:mzMatInfo,lessonGo,heroRunSheet,spriteHeading:swordWalkRow,hasEight:k=>false,hasLeft:k=>HLEFT.has(k),   /* ★ 12-21 劍士已併入 HLEFT(茶館/戰鬥/圖鑑同一套 192 獨立左向，不再二次鏡射) */   /* ★ 12-20 老師「茶館劍士還沒更新成高解析度版」：劍士舊八方向圖是 96 格低解析，茶館改用 192 格走/跑/跳＋獨立左向圖(跟迷宮一樣) */
 teaFirstLeader,heroKey:n=>MZ_READY[n]||'',get fieldData(){return {MD,TREES,MEL,MSPF_D,MSPF,monsterPixels,mspOf,mspUrl:k=>SPX.includes(k)?'../muzha-test/img/m_'+k+'_spx.webp?v='+(/^(bat|hornet|stag)$/.test(k)?'1222a':'1220a'):imU('m_'+k+'_sp'),mspPad:k=>SPX.includes(k)?24:0,mob192:k=>FM192.includes(k)||XSP.includes(k)||dzM(k)}},get resting(){return S0?.resting},pickTea,form:()=>formation(confirmParty),sv:()=>teaSv(),svGo:()=>mzTeaResume(0),svEnd:()=>mzTeaResume(1),svDays:()=>SV_TEA_DAYS,get team(){return teamK.slice()},get leader(){return leader},name:k=>MZ_NAME[k],img:(k,a)=>imU('h_'+k+'_'+a),toast:(s,ms)=>toast(s,ms),showModal:(h,c)=>showModal(h,c),closeModal:()=>closeModal(),esc:s=>esc(s),icI:k=>icI(k),gfCard:(g,p,t)=>gfCard(g,p,t),gfChoices:(l,t)=>gfChoices(l,t),effTxt:e=>mzEffTxt(e),gearIco:(g,px)=>gearIco(g,px),
  matList,matIcon,matNote,matTake,hScale:k=>hScale(k),wh:()=>whLoad(),whStore:()=>whStore(),whCount:()=>whCount(),potList:()=>{const r=[],seen={};try{for(const k in HD){const n=mzHName(k);if(seen[n]||!LVX.pts||!LVX.pts[n])continue;const q=ptsOf(k),u=q.vit+q.str+q.wis+q.agi;if(u>0){seen[n]=1;r.push({k,n:HD[k].n,u,lv:mzHLv(k)})}}}catch(e){}return r},potReset:k=>{try{ptsResetLocal(k);return true}catch(e){return false}},gearWk:q=>gearWk(q),whOpen:b=>whOpen(b),whLog:(w,q,x)=>whLog(w,q,x),get WH_MAX(){return WH_MAX},tcfg:()=>tcfg(),sfx:(id,v)=>{try{advSfx(id,v)}catch(e){}},get snd(){return sndOn},acx:()=>mzMusCtx(),get lite(){try{return mzLiteGet()}catch(e){return 'auto'}},get tutDone(){try{return !!tutDone()}catch(e){return true}},itemInfo:k=>MZ_ITEM_INFO[k]||null,itemIc:k=>mzItIc(k),tutGo:()=>{try{$('modal').style.display='none'}catch(e){}tutIntro()},get q(){try{return MZQ|0}catch(e){return 0}},get BL(){return BL},get QDB(){return QDB},get subject(){return subject},dex:()=>{if(window.__mzDexOpen)window.__mzDexOpen();else toast('英雄圖鑑還在準備中')}};
 /* 探險開始：吃過料理的話，一開始就多一個祝福 */

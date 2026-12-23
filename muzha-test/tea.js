@@ -615,6 +615,26 @@ function accGm(){
     ACC.gm=!!ok;gmUid=ok?u.uid:null;accPaint();
   },function(){});
 }
+/* ★ T1218ev 老師 12-24「先做 GM 帳號修改自己存檔的功能，同主遊戲」：GM 選單多一項「✏️ 修改我的存檔」；主遊戲登入的 GM 也看得到 GM 鈕(直接開修改存檔) */
+function gmMenu(){var pub=gmAllowed(),se=false;try{se=!!(A.gmSelf&&A.gmSelf.ok())}catch(er){}if(pub&&!se)return openGmSettings();if(!pub&&se)return gmSelfOpen();if(!pub)return;
+ modal('<h2>🔧 GM 選單</h2><div class="row" style="flex-direction:column;gap:10px"><button class="mb pri" id="gmM1" style="min-height:48px;font-size:17px">✏️ 修改我的存檔</button><button class="mb" id="gmM2" style="min-height:48px;font-size:17px">⚙️ GM 設定頁</button><button class="mb" id="teaX" style="min-height:44px">關閉</button></div>');
+ $('gmM1').onclick=function(){gmSelfOpen()};$('gmM2').onclick=function(){A.closeModal();openGmSettings()};closeBtn('teaX')}
+var GMS={q:''};
+function gmSelfOpen(msg){var G=A.gmSelf;if(!G||!G.ok())return;var D=G.load(),e=A.esc,IN='width:84px;font-size:17px;min-height:40px;text-align:center',
+ inp=function(t,k,v,max,nm,min){return '<input type="number" class="gmsI" data-t="'+t+'" data-k="'+e(k)+'" data-o="'+v+'" data-n="'+e(nm)+'" min="'+(min||0)+'" max="'+max+'" value="'+v+'" style="'+IN+'">'};
+ var h='<h2>✏️ 修改我的存檔（GM）</h2><p style="margin:2px 0 8px;font-size:14px">只會改<b>你自己這個 GM 帳號</b>在幻境的存檔。改好按最下面的「儲存」。'+(D.real?'<br>知識幣是主遊戲的錢包，請到主遊戲的 GM 選單改。':'')+(D.cloudLv?'<br>英雄等級有接主遊戲雲端，只能調高。':'')+'</p>';
+ if(msg)h+='<p id="gmsMsg" style="background:#eaffea;border:2px solid #5cb85c;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;text-align:left">'+msg+'</p>';
+ h+='<div class="gmsL" style="max-height:52vh;overflow:auto;text-align:left"><div style="font-weight:800;margin:4px 0">📦 數量</div>'+D.rows.map(function(r){return '<div class="bagR" style="font-size:16px;gap:8px"><div style="flex:1;min-width:0">'+e(r.n)+'<small>　上限 '+r.max+'</small></div>'+inp(r.t,r.k,r.v,r.max,r.n)+'</div>'}).join('');
+ h+='<div style="font-weight:800;margin:10px 0 4px">🧙 英雄（等級 1～'+((D.heroes[0]||{}).cap||99)+'、招式 1～'+D.SKL_MAX+'、爆發 1～'+D.BUL_MAX+'）</div><input type="text" id="gmsQ" placeholder="🔍 找英雄名字" value="'+e(GMS.q)+'" style="width:100%;box-sizing:border-box;font-size:16px;min-height:40px;margin-bottom:4px">';
+ h+=D.heroes.map(function(o){return '<div class="bagR gmsH" data-hn="'+e(o.n)+'" style="font-size:15px;gap:6px;flex-wrap:wrap"><div style="flex:1;min-width:120px;font-weight:800">'+e(o.n)+'</div><label>等級 '+inp('lv',o.k,o.L,o.cap,o.n+' 等級',1)+'</label>'+o.sk.map(function(q){return '<label title="'+e(q.nm)+'">'+(q.n==='s1'?'技一 ':'技二 ')+inp('sk',o.k+'|'+q.n,q.L,D.SKL_MAX,o.n+'「'+q.nm+'」',1)+'</label>'}).join('')+'<label>爆發 '+inp('bul',o.k,o.bul,D.BUL_MAX,o.n+' 爆發',1)+'</label></div>'}).join('')+'</div>';
+ h+='<div class="row"><button class="mb pri" id="gmsGo" style="min-height:48px;font-size:18px">💾 儲存</button><button class="mb" id="gmsRe" style="min-height:48px">🔄 重新讀取</button><button class="mb" id="teaX" style="min-height:48px">關閉</button></div>';
+ modal(h);closeBtn('teaX');var box=$('mbox'),flt=function(){var q=GMS.q=String($('gmsQ').value||'').trim();[].forEach.call(box.querySelectorAll('.gmsH'),function(r){r.style.display=!q||r.dataset.hn.indexOf(q)>=0?'':'none'})};$('gmsQ').oninput=flt;flt();
+ $('gmsRe').onclick=function(){gmSelfOpen()};
+ var go=$('gmsGo');go.onclick=function(){var ch=[];[].forEach.call(box.querySelectorAll('.gmsI'),function(el){var v=String(el.value||'').trim();if(v==='')return;var n=parseInt(v,10),o=+el.dataset.o;if(isNaN(n))return;n=Math.max(+el.min||0,Math.min(+el.max,n));if(n===o)return;ch.push({t:el.dataset.t,k:el.dataset.k,o:o,n:n,n0:el.dataset.n})});
+  if(!ch.length){A.toast('沒有任何修改',1800);return}
+  if(!go._ask){go._ask=1;go.textContent='確定改 '+ch.length+' 項？再按一次';return}
+  var r=G.apply(ch);if(!r||!r.ok){A.toast(r&&r.why==='stale'?'讀取之後這些數值又變了（'+r.stale.join('、')+'），請重新讀取再改':r&&r.why==='run'?'探險中不能改，回茶館再改':'沒有改成，存檔沒有變動',3600);go._ask=0;go.textContent='💾 儲存';return}
+  try{A.sfx('sfx-level-up',.6)}catch(er){}hud();gmSelfOpen((r.saved?'✅ 已儲存：':'⚠ 改好了但這台存檔寫入失敗：')+r.done.map(function(t){return '<br>・'+e(t)}).join('')+(r.fail.length?'<br><span style="color:#c0392b">❌ 沒改成：'+r.fail.map(e).join('、')+'</span>':''))}}
 function gmAllowed(){var u=accUser();return !!(ACC.gm&&gmUid&&u&&u.uid===gmUid)}
 function openGmSettings(){
   if(!gmAllowed())return;
@@ -663,9 +683,9 @@ function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector(
 function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
  if(NET){parent.__mzSolo();return}
  try{bgmStop()}catch(e){}try{wsOff()}catch(e){}try{vidStop()}catch(e){}try{parent.__mzSolo()}catch(e){}}
-function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzName?.linked()||window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.innerHTML=tui('login')+(u?'已登入・登出':'登入');g.style.display=(u&&ACC.gm&&!NET&&!F)?'':'none';layT=0;
+function accPaint(){lvHook();var b=$('teaAcc'),g=$('teaGm');if(!b||!g)return;var u=accUser(),F=!!(window.__mzName?.linked()||window.__mzMode&&window.__mzMode.MZF_ON);/* ★ 12-15 正式模式已經用主遊戲帳號登入，不顯示公開版自己的登入鈕和 GM 鈕 */b.style.display=(NET||F)?'none':'';b.innerHTML=tui('login')+(u?'已登入・登出':'登入');var gs=false;try{gs=!!(A&&A.gmSelf&&A.gmSelf.ok())}catch(er){}g.style.display=((u&&ACC.gm&&!NET&&!F)||gs)?'':'none';layT=0;
   b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(accUser())accOutAsk();else accInAsk()};
-  g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;openGmSettings()}}
+  g.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;gmMenu()}}
 function accInAsk(){A.showModal('<h2>🔑 登入帳號</h2><p>用 Google 帳號登入。登入後迷宮紀錄改用<b>帳號的紀錄</b>(跟從主遊戲進迷宮是同一份)；這台裝置原本的紀錄會保留，登出後就回來。不會動到主遊戲的英雄和道具。</p><p id="teaAcMsg" style="min-height:1.4em;color:#ffd27a"></p><div class="row"><button class="mb pri" id="teaAcGo" disabled>準備中…</button><button class="mb" id="teaAcNo">先不要</button></div>',false);
   closeBtn('teaAcNo');var go=$('teaAcGo'),msg=$('teaAcMsg');
   accNet(function(N){if(!go.isConnected)return;if(!N||N.mode==='off'){msg.textContent='登入功能現在沒有開放。';go.textContent='不能登入';return}
@@ -2064,7 +2084,7 @@ window.__mzTea={keyRefresh:keyRefresh,hudRe:function(){if(open){hud();var b=$('t
  /* 自己角色頭頂在畫面上的位置(表情泡泡用) */
  emoteCenter:function(){var c=open&&chars[0];if(!c||!c.el)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.55}},
  headPos:function(who){if(!open)return null;var c=chars[0];if(who!=null&&who!=='me'){c=PEER[String(who).replace(/^s/,'')];if(!c||!c.el)return null}if(!c)return null;var r=c.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.2}},
- open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();try{window.MZSocial&&window.MZSocial.boot()}catch(e){}done=cb;open=true;el.style.display='flex';fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
+ open:function(cb){A=window.__mzTeaApi;if(!A){if(cb)cb();return}if(!el)build();try{window.MZSocial&&window.MZSocial.boot()}catch(e){}done=cb;open=true;el.style.display='flex';setTimeout(function(){try{accPaint()}catch(er){}},1500);fit();var hr=new Date().getHours();night=hr>=18||hr<6;var r=Math.random();weather=r<.6?'sun':r<.85?'rain':'fog';
    if(window.__mzTeaForce){if(window.__mzTeaForce.night!=null)night=!!window.__mzTeaForce.night;if(window.__mzTeaForce.weather)weather=window.__mzTeaForce.weather}
    teaElapsed=teaNext=HOP=0;P={x:50,y:91,dir:1,face:1,mv:0,sit:null};outSt=false;teamT=0;teamH='';if($('teaTeam')){$('teaTeam').style.display='none';$('teaTeam').innerHTML=''}trail=[];tgt=null;pend=null;near=null;keys={};bgOk=false;$('teaBg').style.display='none';try{mailSync()}catch(e){}paint();try{var mn=mailNew();if(mn&&W().teaTut)setTimeout(function(){if(open&&!tutOn)A.toast('📮 信箱有 '+mn+' 封新信，到門口的紅色信箱看看',2600)},900)}catch(e){}$('teaBg').src=night?CFG.bg.night:CFG.bg.day;roomOff();alignRoom();roomMode(true)
    last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nmPaint();var tour=function(){if(A.resting||!NET&&A.sv?.()?.quick)return;if(!NET&&annPop(tour))return;if(!W().teaTut&&!NET)setTimeout(function(){if(open&&!NET)tutStep(0)},500);else angTry(700)};
@@ -2089,6 +2109,7 @@ window.__mzTea={keyRefresh:keyRefresh,hudRe:function(){if(open){hud();var b=$('t
  /* 探險結束：累計成就用的統計 */
  stat:function(o){var a=window.__mzTeaApi;if(!a)return;var w=a.wh(),s=w.st=w.st||{};['runs','clears','kills','chests','qOk','perfect','kcAll','elites','hardWins','studyRuns'].forEach(function(k){s[k]=(s[k]|0)+(o[k]|0)})},
  _cw:function(x,y){return canWalk(x,y)},_nch:function(){return chars.length},
+ _gmPub:function(){return gmAllowed()},
  _acc:function(){var u=accUser(),b=$('teaAcc'),g=$('teaGm');return {user:!!u,gm:ACC.gm,flag:accFlag(),net:!!window.MZNet,acc:b&&b.style.display!=='none'?b.textContent:null,gmBtn:!!g&&g.style.display!=='none'}},
  _dbg:function(){return {q:A?A.q:null,dyn:$('teaDyn')?$('teaDyn').children.length:0,npcY:CFG.npc.y,vid:vid?{shown:vid.classList.contains('on'),src:vid.getAttribute('src'),t:vid.currentTime,paused:vid.paused,w:vid.videoWidth,drop:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().droppedVideoFrames:-1),tot:(vid.getVideoPlaybackQuality?vid.getVideoPlaybackQuality().totalVideoFrames:-1)}:null,vidOk:open?vidOk():null,bgm:{st:BG.st,on:!!BG.src,v:Math.round(bgmV*100)/100,a:BG.a,b:BG.b,len:BG.buf?BG.buf.duration:0},P:P,near:near&&near.id,out:outSt,net:!!NET,peers:Object.keys(PEER).map(function(s){var p=PEER[s];return {seat:+s,k:p.k,name:p.name,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,sit:p.sit,el:!!(p.el&&p.el.isConnected)}}),team:[].map.call(document.querySelectorAll('#teaTeam .tr'),function(e){return e.textContent}),open:open,night:night,weather:weather,tut:tutOn,bgOk:bgOk,chars:chars.length,animals:animals.map(function(a){return [a.x,a.y]}),CFG:CFG}},
  _lay:function(){layLabels();var R=function(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]},sh=function(r,d){return [r[0]+d,r[1]+d,r[2]-d,r[3]-d]},L=[].slice.call(stage.querySelectorAll('.teaT')).filter(function(b){return b.style.display!=='none'}),bad=[],k=stage._k||1;
