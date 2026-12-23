@@ -10091,3 +10091,235 @@ var _LXPS_HERO_SD = {
   }catch(_){}
 })();
 // ★★★ 12-22 SSR 大小姐·蕾歐娜 登錄表 END ★★★
+
+// ★★★ 12-24 學生原創 SSR 四位(五年五班同學設計；老師 12-24「直接設計有特色的戰鬥機制(不要再用上一批的印記層數增傷)」)登錄表 START ★★★
+//   天使王守護者(代受聖光)／飛鏢客(七星鏢匣)／陸・戰甲型態(複製人)／輔助精靈(隨身藥瓶)。設計定稿：_tmp_claude/給老師/四位新英雄設計_1224.md
+//   ── 架構比照蕾歐娜：本表只放資料與文字；戰鬥行為在 game_battle.js 檔尾「N4 四位新英雄」區塊(技能走 CN2 引擎 fx.n4 → window._n4RunFx)。
+//   ── 配點總和 100，hp 欄位＝配點×1.3；說明只寫 Lv1 基準；沒有秒殺、沒有「層數越疊傷害越高」。
+//   【未開放開關】window._LXPS_N4_ON：每位英雄一個，圖到齊前都是 false。
+//      false ⇒ 這位英雄「完全不登記」：HERO_DB、召喚池、自選卷、圖鑑、編組、鬥技場、電腦隊友都不會出現(資料根本不存在，舊存檔和網址也選不到)。
+//      【開放步驟】①Codex 的立繪(根目錄 <英雄名>.webp)、Q 版、爆發影片、小人走路圖放好(請求單：Codex交接_總部/分工/四位新英雄_主遊戲美術請求_1224_給Codex.md)
+//                  ②把下面該英雄改成 true ③index.html 設計者自動發放表 STUDENT_DESIGNER_HEROES_MORE 補上設計者(需要學生信箱，由老師/總部補)
+//                  ④game_adv.js 走路小人名單、爆發影片表 game_battle.js _BV 表補登 ⑤跑 tools/check_asset_manifest.py --fix、升版號。
+//   【GM 預覽】GM 登入後在主控台執行 _n4GmPreview(true) ⇒ 重新整理後四位全部登記(只有這台瀏覽器)；_n4GmPreview(false) 關掉。
+//      不是 GM 的帳號就算自己改了那個記號，登入後也會被自動清掉並重新整理。
+//   【本機測試】只有 127.0.0.1／localhost 網址加 ?n4dev=1 才會打開(正式網站無效)。
+try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:false, dart:false, lu:false, elf:false }; }catch(_){}
+(function(){
+  var W = window;
+  var _put = function(tbl, k, v){ try{ if(tbl && !Object.prototype.hasOwnProperty.call(tbl, k)) tbl[k] = v; }catch(_){} };
+  var CN2 = W._CN2 || (W._CN2 = {});
+  CN2.skillMap = CN2.skillMap || {}; CN2.heroTraitMap = CN2.heroTraitMap || {}; CN2.heroByName = CN2.heroByName || {};
+  var DSG = { class:'5年5班', name:'同學', year:2026 };
+  var dev = false, gm = false;
+  try{ dev = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]n4dev=1(&|$)/.test(location.search); }catch(_){ dev = false; }
+  try{ gm = localStorage.getItem('lxps_n4_gm') === '1'; }catch(_){ gm = false; }
+  var star = function(n, fd, sd, k){ var o = { n:n, fd:fd, sd:sd, ty:'+', m:[] }; if(k) o.k = k; return o; };
+
+  var HEROES = [
+    // ① 天使王守護者(配點 60/14/12/14)—— 獨特機制「代受聖光」
+    { id:'angel', name:'天使王守護者', emoji:'👼', elem:'light', role:'tank', move:'fly', cats:['tank','heal'], hex:{ heal:5, ctrl:1 },
+      st:{ hp:78, atk:14, sp:12, spd:14 },
+      tags:['代替承傷','全體回復HP','無敵','單體傷害','光屬性傷害','解除不利狀態'],
+      lore:'天使們的守護者，也是守護者當中地位最高的一位。背後六隻翅膀一張開，就能把夥伴受的傷接到自己身上；接下來的痛不會白費，會變成溫暖的聖光留在他手中的天使長劍裡。他有六塊腹肌，可是最自豪的不是肌肉，而是「我在的時候，沒有人倒下」。',
+      bio:{ role:'地位最高的天使守護者', trait:'沉穩可靠、把夥伴擋在身後', hobby:'擦亮天使長劍、整理六隻翅膀', quote:'「站到我的翅膀後面。」', designer:DSG },
+      tr:{ name:'六翼守護', icon:'🪽',
+        desc:'其他友方受到直接攻擊時，30%改由天使王代受(代受的部分只吃一半，不會因此倒下)；代受的量存成「聖光」(上限＝自己最大HP)。自己HP低於30%時暫停代受。',
+        sd:'幫隊友擋掉一部分傷害，擋下的力量會存成聖光！',
+        fd:'六隻翅膀張開守護夥伴：其他友方受到對手的直接攻擊時，其中30%改由天使王代為承受(天賦每升一級+2%，Lv5 最高38%)；他代受的部分只承受一半，而且不會因為代受而倒下(最少留1點HP)。代受掉的量會存成「聖光」，上限等於自己的最大HP。自己HP低於30%時暫停代受。持續傷害、固定傷害、反彈傷害不代受。聖光可以用「天使之光」變成治療，或用「天使劍擊」一劍打出去。' },
+      trLv:{ base:'30%', bonus:'+2%/天賦級', max:'38%（Lv5）', effect:'六翼守護：替其他友方代受直接攻擊的比例' },
+      s1:{ n:'天使之光', c:3,
+        d:'全體友方回復特技100%的HP；再把目前聖光的一半變成追加治療，平均分給受傷的友方。HP比例最低的1名友方獲得「無敵」1回合。',
+        sd:'幫全隊補血，聖光越多補越多！最危險的隊友還會無敵1回合。',
+        fx:{ n4:'angel.s1', banner:'✨ 天使之光!' } },
+      s2:{ n:'天使劍擊', c:4,
+        d:'依攻擊250%對1名對手造成光屬性傷害，並把剩下的聖光全部化為追加傷害一次打出(聖光歸零)。',
+        sd:'用天使長劍砍1個敵人，再把存著的聖光全部打出去！',
+        fx:{ n4:'angel.s2', pick:1, banner:'⚔️ 天使劍擊!' } },
+      bu:{ n:'天使之心',
+        d:'全體友方「無敵」1回合、回復最大HP 40%、解除全部不利狀態；接下來2回合「六翼全開」：代受比例提高到60%。',
+        sd:'全隊無敵1回合、補血、清掉壞狀態！之後2回合幫隊友擋更多傷害。',
+        fx:{ n4:'angel.bu', banner:'💛 天使之心!' } },
+      cst:{ c:'六翼守護座', l:'六片羽翼張開，把整片星空護在身後。', s:{
+        t1:star('聖光滿盈星','「聖光」的上限由自己最大HP的100%提高到130%。','聖光可以存更多！'),
+        t2:star('羽翼延展星','「六翼守護」的代受比例額外+5個百分點。','幫隊友擋更多！'),
+        s1:star('晨光祝福星','「天使之光」的全體治療由特技100%提高到120%。','天使之光補更多！','天使之光'),
+        s2:star('聖劍裁決星','「天使劍擊」的傷害由攻擊250%提高到290%。','天使劍擊更痛！','天使劍擊'),
+        b1:star('天心共鳴星','「天使之心」的回復量由最大HP 40%提高到50%。','爆發補更多血！'),
+        b2:star('六翼長明星','「六翼全開」由2回合延長為3回合。','六翼全開維持更久！') } } },
+
+    // ② 飛鏢客(配點 48/28/4/20)—— 獨特機制「七星鏢匣」(彈藥管理)
+    { id:'dart', name:'飛鏢客', emoji:'🌟', elem:'thunder', role:'dmg', move:'walk', cats:['dmg'], hex:{ heal:1, ctrl:2 },
+      st:{ hp:62, atk:28, sp:4, spd:20 },
+      tags:['單體傷害','全體傷害','追擊','迴避','麻痺','雷屬性傷害','必中'],
+      lore:'頭上永遠飄著七顆星星的飛鏢高手。每一顆星都是一枚星鏢，丟出去就少一顆，所以他從不亂丟——先數好手上還有幾枚，再決定是一口氣閃射，還是全部丟上天等它們像流星一樣落下來。星鏢丟光了也不慌張，彎腰撿回來，下一輪又是滿天星。',
+      bio:{ role:'帶著七枚星鏢的飛鏢高手', trait:'冷靜愛計算、出手前先數鏢', hobby:'把星鏢磨得亮晶晶、練習丟到天上再接住', quote:'「七顆星，一顆都不會浪費。」', designer:DSG },
+      tr:{ name:'七星鏢匣', icon:'🌟',
+        desc:'開場有7枚星鏢，每次輪到自己補2枚(上限7)。普攻丟1枚；0枚時普攻變成「撿鏢」(撿回4枚＋迴避1回合)。滿7枚時速度+20%。',
+        sd:'有7枚星鏢，丟出去就變少！丟光了普攻會改成撿鏢。',
+        fd:'飛鏢客開場帶著7枚星鏢(頭像旁顯示數量)，每次輪到自己行動時補2枚，最多7枚。普通攻擊會丟出1枚；手上0枚時，普通攻擊變成「撿鏢」：這次不攻擊，撿回4枚並獲得「迴避」1回合。手上滿7枚時自己的速度+20%(天賦每升一級+2%，Lv5 最高+28%)。星鏢的數量不會提高每一枚的傷害，只決定能丟幾枚。' },
+      trLv:{ base:'+20%', bonus:'+2%/天賦級', max:'+28%（Lv5）', effect:'七星鏢匣：滿7枚星鏢時的速度提升' },
+      s1:{ n:'飛鏢閃射', c:3,
+        d:'一口氣丟出3～5枚星鏢(手上不夠就丟到剩0)，每枚攻擊70%雷屬性，各自隨機選對手。同一個對手被打中第2枚起，那一枚會再彈射到另一名對手，造成攻擊35%。',
+        sd:'連丟3～5枚星鏢！打中同一個敵人太多次還會彈到旁邊的人。',
+        fx:{ n4:'dart.s1', banner:'🌟 飛鏢閃射!' } },
+      s2:{ n:'吞射朝天', c:4,
+        d:'把手上所有星鏢丟上天(至少要2枚)，自己獲得「迴避」。下一次輪到自己行動時星鏢落下：每枚對隨機對手造成攻擊80%雷屬性傷害，必中、不能被代擋；落下後星鏢全部回到手上。',
+        sd:'把星鏢全部丟上天，下次輪到自己時像流星雨一樣落下來！',
+        fx:{ n4:'dart.s2', banner:'🌠 吞射朝天!' } },
+      bu:{ n:'雷射朝水',
+        d:'星鏢通電化成雷射，貫穿全體對手，各造成攻擊250%雷屬性傷害，50%機率「麻痺」1回合；施放後星鏢補滿7枚。',
+        sd:'星鏢變成雷射打全部敵人，還可能讓他們麻痺！打完星鏢補滿。',
+        fx:{ n4:'dart.bu', banner:'⚡ 雷射朝水!' } },
+      cst:{ c:'七星飛鏢座', l:'七顆星排成一枚旋轉的星鏢。', s:{
+        t1:star('補鏢快手星','每次輪到自己時補的星鏢由2枚增加為3枚。','星鏢補得更快！'),
+        t2:star('撿鏢高手星','「撿鏢」撿回的星鏢由4枚增加為5枚。','撿鏢撿更多！'),
+        s1:star('閃射磨刃星','「飛鏢閃射」每枚傷害由攻擊70%提高到80%。','飛鏢閃射更痛！','飛鏢閃射'),
+        s2:star('流星墜落星','「吞射朝天」落下的每枚傷害由攻擊80%提高到90%。','流星雨更痛！','吞射朝天'),
+        b1:star('雷射增幅星','「雷射朝水」的傷害由攻擊250%提高到280%。','雷射更痛！'),
+        b2:star('高壓電流星','「雷射朝水」的麻痺機率由50%提高到70%。','更容易麻痺敵人！') } } },
+
+    // ③ 陸・戰甲型態(配點 58/24/4/14)—— 獨特機制「複製人」(殘影補刀／代擋／到期自爆)
+    { id:'lu', name:'陸・戰甲型態', emoji:'🛡️', elem:'earth', role:'tank', move:'walk', cats:['tank','dmg'], hex:{ heal:2, ctrl:2 },
+      st:{ hp:75, atk:24, sp:4, spd:14 },
+      tags:['單體傷害','全體傷害','無敵','嘲諷','反擊','追擊','回復HP','召喚物','地屬性傷害'],
+      lore:'穿上牛角頭盔和厚重戰甲的陸，一手長刀、一手大盾，總是站在隊伍最前面。他的戰甲藏著一個祕密：只要大喊「上吧！複製人！」，身邊就會多出三個一模一樣的自己——跟著他一起揮刀，也搶著替他擋刀。受了傷也沒關係，戰甲會自己把他修好。',
+      bio:{ role:'穿著戰甲、會叫出複製人的戰士', trait:'笑咪咪的、擋在最前面絕不後退', hobby:'保養戰甲、和複製人猜拳', quote:'「上吧！複製人！」', designer:DSG },
+      tr:{ name:'自我修復', icon:'🛡️',
+        desc:'每次輪到自己時回復最大HP 8%；有複製人在場時改為12%。',
+        sd:'每回合自己補血，有複製人時補更多！',
+        fd:'戰甲會自動修復：每次輪到自己行動時，回復自己最大HP的8%(天賦每升一級+1%，Lv5 最高12%)；有複製人在場時再多4個百分點。' },
+      trLv:{ base:'8%', bonus:'+1%/天賦級', max:'12%（Lv5）', effect:'自我修復：每次輪到自己時回復的最大HP比例(有複製人時再+4%)' },
+      s1:{ n:'亂刀揮擊', c:3,
+        d:'對隨機對手連砍4刀，每刀攻擊80%地屬性傷害；每個在場的複製人各補1刀攻擊40%。',
+        sd:'連砍4刀！有複製人的話，每個複製人再補1刀。',
+        fx:{ n4:'lu.s1', banner:'🗡️ 亂刀揮擊!' } },
+      s2:{ n:'盾牌防護', c:4,
+        d:'自己「無敵」1回合＋「嘲諷」1回合(對手的單體攻擊要打他)；無敵期間每擋下1次攻擊，用盾牌反擊攻擊100%(最多3次)。',
+        sd:'舉起大盾無敵1回合，敵人都得打他，打他還會被盾牌敲回去！',
+        fx:{ n4:'lu.s2', banner:'🛡️ 盾牌防護!' } },
+      bu:{ n:'上吧！複製人',
+        d:'召喚3個複製人，存在3回合：①召喚時一起衝鋒，對全體對手各造成攻擊150%地屬性傷害 ②陸用普攻或技能攻擊時，每個複製人各補一刀攻擊40% ③陸受到單體攻擊時，由1個複製人代擋並消失(那一擊無效) ④3回合到期時，剩下的複製人各自衝向隨機對手自爆攻擊130%。',
+        sd:'叫出3個複製人！一起衝鋒、幫忙補刀、幫忙擋刀，最後還會衝出去自爆！',
+        fx:{ n4:'lu.bu', banner:'👥 上吧！複製人!' } },
+      cst:{ c:'戰甲三影座', l:'一顆主星旁邊，跟著三顆一模一樣的影子星。', s:{
+        t1:star('戰甲回爐星','「自我修復」的回復量額外+2個百分點。','自己補更多血！'),
+        t2:star('同步揮刀星','複製人補刀的傷害由攻擊40%提高到50%。','複製人補刀更痛！'),
+        s1:star('亂刀磨利星','「亂刀揮擊」每刀傷害由攻擊80%提高到90%。','亂刀更痛！','亂刀揮擊'),
+        s2:star('盾擊反震星','「盾牌防護」的盾牌反擊由攻擊100%提高到130%。','盾牌敲得更痛！','盾牌防護'),
+        b1:star('全員衝鋒星','「上吧！複製人」衝鋒的傷害由攻擊150%提高到170%。','衝鋒更痛！'),
+        b2:star('最後一搏星','複製人到期自爆的傷害由攻擊130%提高到160%。','自爆更痛！') } } },
+
+    // ④ 輔助精靈(配點 56/4/25/15)—— 獨特機制「隨身藥瓶」(治療不浪費)
+    { id:'elf', name:'輔助精靈', emoji:'🧪', elem:'grass', role:'heal', move:'walk', cats:['heal','ctrl'], hex:{ heal:9, ctrl:4 },
+      st:{ hp:73, atk:4, sp:25, spd:15 },
+      tags:['全體回復HP','回復HP','暈眩','緩速','解除不利狀態','中毒','燃燒','麻痺','失明','虛弱'],
+      lore:'戰鬥四精靈裡第二小的弟弟。哥哥們衝在前面打架，他就蹲在小藥櫃旁邊調藥水。他不擅長戰鬥，可是他調的藥從不浪費：喝不完的就裝進小瓶子塞到隊友口袋裡，等真的需要的時候，瓶蓋會自己「啵」一聲打開。',
+      bio:{ role:'戰鬥四精靈中第二小的弟弟', trait:'害羞細心、不擅長打架但很會照顧人', hobby:'調藥水、把藥瓶排整齊', quote:'「這瓶先放你口袋，需要的時候它會自己打開。」', designer:DSG },
+      tr:{ name:'小藥櫃', icon:'🧪',
+        desc:'自己被攻擊時回復20＋最大HP 5%的HP(每回合最多3次)；自己血是滿的時候，這份回復改送給HP比例最低的友方。',
+        sd:'被打的時候會自己補血；血滿了就把藥送給最需要的隊友！',
+        fd:'隨身的小藥櫃隨時備著藥：自己被對手攻擊時，回復20＋最大HP 5%的HP(天賦每升一級+1%，Lv5 最高9%)，每回合最多3次；如果當下自己的血是滿的，這份回復改送給HP比例最低的友方。' },
+      trLv:{ base:'5%', bonus:'+1%/天賦級', max:'9%（Lv5）', effect:'小藥櫃：被攻擊時回復的最大HP比例(另加固定20點)' },
+      s1:{ n:'製藥', c:4,
+        d:'全體友方立刻回復最大HP 25%，並各拿到1瓶「隨身藥瓶」(每人最多2瓶)。藥瓶：HP掉到50%以下時自動喝掉1瓶，回復最大HP 25%。',
+        sd:'幫全隊補血，還每人發一瓶藥！血太少的時候藥瓶會自己打開。',
+        fx:{ n4:'elf.s1', banner:'🧪 製藥!' } },
+      s2:{ n:'黏鉛球', c:4,
+        d:'選1名對手「黏住」1回合(不能行動)；黏不住的對手(例如BOSS)改為速度下降1回合。',
+        sd:'丟出黏黏的球，讓1個敵人1回合不能動！',
+        fx:{ n4:'elf.s2', pick:1, banner:'🟢 黏鉛球!' } },
+      bu:{ n:'萬用藥',
+        d:'對手全體各被上1種隨機不利狀態2回合(中毒／燃燒／麻痺／失明／虛弱／速度下降)；我方全體解除全部不利狀態，藥瓶補滿2瓶。',
+        sd:'敵人全部中一種壞狀態！我方壞狀態全清掉、藥瓶補滿！',
+        fx:{ n4:'elf.bu', banner:'🧪 萬用藥!' } },
+      cst:{ c:'小藥櫃座', l:'三層抽屜的小藥櫃，每一格都亮著一顆星。', s:{
+        t1:star('常備藥品星','「小藥櫃」每回合最多觸發的次數由3次增加為4次。','被打時可以多補一次！'),
+        t2:star('特效藥方星','「小藥櫃」回復的最大HP比例額外+2個百分點。','被打時補更多！'),
+        s1:star('濃縮藥水星','「製藥」立刻回復的量由最大HP 25%提高到30%。','製藥補更多！','製藥'),
+        s2:star('強力黏膠星','「黏鉛球」命中後，再使目標「虛弱」2回合。','黏住之外還會讓敵人變弱！','黏鉛球'),
+        b1:star('長效藥劑星','「萬用藥」給對手的不利狀態由2回合延長為3回合。','壞狀態維持更久！'),
+        b2:star('營養補給星','「萬用藥」另外讓我方全體回復最大HP 15%。','萬用藥還會補血！') } } }
+  ];
+  HEROES.forEach(function(H){ ['s1','s2','bu'].forEach(function(k){ H[k].fd = H[k].d; }); });
+
+  var ON = W._LXPS_N4_ON || {};
+  var isOpen = function(id){ return ON[id] === true || dev || gm; };
+  var open = HEROES.filter(function(H){ return isOpen(H.id); });
+  var byName = {}, byId = {}, bySkill = {};
+  open.forEach(function(H){ byName[H.name] = H; byId[H.id] = H; [H.s1, H.s2, H.bu].forEach(function(k){ bySkill[k.n] = { hero:H, sk:k }; }); });
+  W._N4 = { ver:'n4-1224', all:HEROES, heroes:open, names:open.map(function(H){ return H.name; }), byName:byName, byId:byId, bySkill:bySkill,
+    isOpen:isOpen, dev:dev, gmPreview:gm, released:function(id){ return ON[id] === true; } };
+
+  open.forEach(function(H){
+    var N = H.name;
+    try{
+      if(typeof HERO_DB !== 'undefined' && !HERO_DB[N]){
+        HERO_DB[N] = { hp:H.st.hp, atk:H.st.atk, sp:H.st.sp, spd:H.st.spd,
+          s1:{ n:H.s1.n, c:H.s1.c, d:H.s1.d, fd:H.s1.fd, sd:H.s1.sd },
+          s2:{ n:H.s2.n, c:H.s2.c, d:H.s2.d, fd:H.s2.fd, sd:H.s2.sd } };
+      }
+    }catch(_eH){ console.warn('[N4 HERO_DB]', N, _eH); }
+    try{ _put(HERO_TRAIT, N, { name:H.tr.name, icon:H.tr.icon, desc:H.tr.desc, fd:H.tr.fd, sd:H.tr.sd }); }catch(_){}
+    try{ _put(BURST_DB, N, { n:H.bu.n, d:H.bu.d, fd:H.bu.fd, sd:H.bu.sd }); }catch(_){}
+    try{ _put(AVATARS, N, H.emoji); }catch(_){}
+    try{ _put(HERO_LORE, N, H.lore); }catch(_){}
+    try{ _put(HERO_BIO, N, H.bio); }catch(_){}
+    try{ _put(HERO_CATEGORIES_OVERRIDE, N, H.cats); }catch(_){}
+    try{ _put(HERO_HEX_OVERRIDE, N, H.hex); }catch(_){}
+    try{ _put(HERO_PRIMARY_CLASS, N, H.role); }catch(_){}
+    try{ _put(HERO_SKILL_EFFECTS, N, H.tags); }catch(_){}
+    try{ _put(_TRAIT_LV_INFO, N, H.trLv); }catch(_){}
+    try{ _put(HERO_IMG_POS, N, ['176% auto','center 20%']); }catch(_){}
+    try{ if(typeof _LXPS_HERO_SD !== 'undefined') _put(_LXPS_HERO_SD, N, { trait:H.tr.sd, s1:H.s1.sd, s2:H.s2.sd, burst:H.bu.sd }); }catch(_){}
+    CN2.skillMap[H.s1.n] = { who:N, slot:'s1', fx:H.s1.fx, hero:1 };
+    CN2.skillMap[H.s2.n] = { who:N, slot:'s2', fx:H.s2.fx, hero:1 };
+    CN2.skillMap[H.bu.n] = { who:N, slot:'burst', fx:H.bu.fx, hero:1 };
+    CN2.heroTraitMap[N] = [];
+    CN2.heroByName[N] = H;
+    // 立繪：根目錄「<英雄名>.webp」——先探測，讀得到才登錄(讀不到 ⇒ 全站沿用文字頭像，不出現破圖)
+    try{
+      if(typeof HERO_IMGS !== 'undefined' && !HERO_IMGS[N] && typeof Image !== 'undefined'){
+        var _url = './' + encodeURIComponent(N + '.webp'), _im = new Image();
+        _im.onload = function(){ try{ if(!HERO_IMGS[N]) HERO_IMGS[N] = _url; }catch(_){} };
+        _im.src = _url;
+      }
+    }catch(_eImg){}
+    // 爆發：圖到齊前借現成的爆發動畫當底(音效＋色調)；Codex 的爆發影片到了再換
+    try{
+      if(typeof BURST_GIF_DB !== 'undefined' && !BURST_GIF_DB[H.bu.n]){
+        var _g = { angel:['金色閃光炸開.gif',[['sfx-heal',0.9],['sfx-powerup',0.8]],'rgba(255,235,150,0.22)'],
+                   dart:['金色閃光炸開.gif',[['sfx-thunder-fury',0.8],['sfx-crit',0.8]],'rgba(130,190,255,0.22)'],
+                   lu:['煙霧爆開.gif',[['sfx-earthquake',0.9],['sfx-sword',0.9]],'rgba(190,150,90,0.22)'],
+                   elf:['花草搖曳.gif',[['sfx-fantasy',0.8],['sfx-heal',0.8]],'rgba(120,230,150,0.22)'] }[H.id];
+        BURST_GIF_DB[H.bu.n] = { url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent(_g[0]), sfx:_g[1], tint:_g[2], dur:2600 };
+      }
+    }catch(_){}
+  });
+
+  // GM 預覽開關(只有 GM 能開；非 GM 帶著記號 ⇒ 登入確認後自動清掉並重新整理)
+  W._n4GmPreview = function(on){
+    try{
+      if(on && !(typeof W._isAdminUser === 'function' && W._isAdminUser())){ console.warn('[N4] 只有 GM 帳號可以開預覽'); return false; }
+      if(on) localStorage.setItem('lxps_n4_gm', '1'); else localStorage.removeItem('lxps_n4_gm');
+      setTimeout(function(){ try{ location.reload(); }catch(_){} }, 300);
+      return true;
+    }catch(_){ return false; }
+  };
+  if(gm && !dev){
+    var _tries = 0, _tm = setInterval(function(){
+      _tries++;
+      try{
+        var adm = (typeof W._isAdminUser === 'function') && W._isAdminUser();
+        if(adm){ clearInterval(_tm); return; }
+        // 已經登入確認不是 GM、或等了 25 秒還沒有 GM 身分 ⇒ 清掉記號重新整理
+        if((W._gUserId && W._progressLoaded === true) || _tries >= 25){
+          clearInterval(_tm);
+          try{ localStorage.removeItem('lxps_n4_gm'); }catch(_){}
+          try{ location.reload(); }catch(_){}
+        }
+      }catch(_){}
+    }, 1000);
+  }
+})();
+// ★★★ 12-24 學生原創 SSR 四位 登錄表 END ★★★

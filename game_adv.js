@@ -45515,6 +45515,7 @@ try{ if(window._CN2 && window._CN2.heroes2) window._CN2.heroes2.forEach(function
 try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ v5.541.0 台灣部族傳說勇士 6 位(取 SSR 稀有度;召喚池由 _SUMMON_PERMA_LOCK_GROUPS tw_tribe_heroes 排除,只靠傳說試煉解鎖)
 try{ if(window._STU5 && window._STU5.heroNames) window._STU5.heroNames.concat(window._STU7?.heroNames || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 學生設計 SSR 五位(5年4班 蒸氣龐克未來機械人/史萊姆人/科展小組/血紅戰甲/釘子手):SSR 召喚池(同幽魂暗狐/麻吉喵口徑)
 try{ if(window._LEONA && SUMMON_RARE_HEROES.indexOf(window._LEONA.name) < 0) SUMMON_RARE_HEROES.push(window._LEONA.name); }catch(_){}   // ★ 12-22 SSR 大小姐·蕾歐娜(取 SSR 稀有度；自動補進 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES)
+try{ (window._N4?.names || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 12-24 學生原創 SSR 四位(未開放的不在 _N4.names 裡 ⇒ 不會進召喚池)
 try{ window.SUMMON_RARE_HEROES = SUMMON_RARE_HEROES; }catch(_){}  // ★ v3.13.39 — 暴露給 <script type="module"> 的汙染掃描 _fbAdminScanInflatedRosters 使用
 
 // ★ v3.15.43 — 防新英雄漏列(血淚:蜜鶴林 v3.15.41 加進 SUMMON_RARE_HEROES 卻漏列 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES
