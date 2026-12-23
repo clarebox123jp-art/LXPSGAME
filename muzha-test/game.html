@@ -12180,7 +12180,10 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  try{ctx.save();ctx.setTransform(1,0,0,1,0,0);chvScreen(cv.width,cv.height)}catch(err){}finally{ctx.restore()}
  // 失明
  scWarmDraw();const h=hero();evtDraw(k);
- try{darkDraw(k)}catch(err){}if(h.st.blind&&(!h.st.blind.realm||!window.RealmWeatherFX)){ctx.setTransform(1,0,0,1,0,0);const R=DRAW0*.5*k,px=(S0.x-cam.x)*k,py=(S0.y-S0.gh*12-S0.z-DRAW*.84-cam.y)*k;const g=ctx.createRadialGradient(px,py,R*.85,px,py,R*1.15);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.94)');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height)}
+ try{darkDraw(k)}catch(err){}if(h.st.blind&&(!h.st.blind.realm||!window.RealmWeatherFX)){ctx.setTransform(1,0,0,1,0,0);   /* ★ 12-23 老師裁定：失明不再整片全黑→只留自己角色周圍一小圈看得清楚(約 1.5～2 個身高，邊緣柔和)，圈外很暗但還看得出輪廓。遮罩是預先做好的一張漸層圖，不每格新建漸層；數值與判定不變 */
+  const BA=.9,R=Math.ceil(DRAW*2.2*k),px=Math.round((S0.x-cam.x)*k),py=Math.round((S0.y-S0.gh*12-S0.z-DRAW*.6-cam.y)*k),W=cv.width,H=cv.height;let m=window.__mzBlindSpr;
+  if(!m){m=window.__mzBlindSpr=document.createElement('canvas');m.width=m.height=256;const q=m.getContext('2d'),z=q.createRadialGradient(128,128,0,128,128,128);z.addColorStop(0,'rgba(4,3,10,0)');z.addColorStop(.5,'rgba(4,3,10,0)');z.addColorStop(.68,'rgba(4,3,10,.42)');z.addColorStop(.85,'rgba(4,3,10,.78)');z.addColorStop(1,'rgba(4,3,10,'+BA+')');q.fillStyle=z;q.fillRect(0,0,256,256)}
+  const x0=px-R,y0=py-R,x1=px+R,y1=py+R;ctx.fillStyle='rgba(4,3,10,'+BA+')';if(y0>0)ctx.fillRect(0,0,W,y0);if(y1<H)ctx.fillRect(0,y1,W,H-y1);if(x0>0)ctx.fillRect(0,Math.max(0,y0),x0,Math.min(H,y1)-Math.max(0,y0));if(x1<W)ctx.fillRect(x1,Math.max(0,y0),W-x1,Math.min(H,y1)-Math.max(0,y0));ctx.drawImage(m,x0,y0,2*R,2*R)}
  if(Realms.trees[S0.tree]&&window.RealmWeatherFX){
   ctx.save()
   try{ctx.setTransform(1,0,0,1,0,0);RealmWeatherFX.draw(ctx,S0,time,{key:S0.tree,project:(x,y)=>{const p=screen3(x,y);return [p[0]*k,p[1]*k]},low:MZQ===2||MZ_RM,paused})}finally{ctx.restore()}
