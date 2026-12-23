@@ -6106,7 +6106,9 @@ function forestRead(t,a){
    未開放時這一段完全不登記英雄(HD／SK／名單都沒有她)，編組、圖鑑、招募券、訓練、連線、舊存檔都選不到；測試只在 127.0.0.1 用 window.__mzWipDev=1 打開(用暫代圖)。
    特色「花知識幣換效果」照主遊戲文本改成即時版；所有數字集中在 LEO(方便老師調)：
    ・錢從哪裡扣(保守)：先扣「這趟探險賺到、還沒帶回茶館的知識幣」(S0.F.kc)；不夠時，公開試玩版再扣茶館錢包(只存在這台裝置，每趟最多 WALLET_CAP)；
-     主遊戲登入版的茶館錢包＝主遊戲真正的知識幣 ⇒ 一律不動(等老師裁定)；每趟探險合計最多花 RUN_CAP；不會扣成負數。
+     主遊戲登入版的茶館錢包＝主遊戲真正的知識幣 ⇒ ★ 老師 12-23 裁定「要花真的幣」：比照公開試玩版(不夠才動錢包、每趟最多 WALLET_CAP)，
+       做法＝戰鬥中只記帳(欠款帳本 mz_leo_owe 立刻存在這台裝置)，結算／下次進迷宮時經主遊戲橋接 kcSpend(數量,原因,操作編號) 一次扣；同一筆永遠用同一個編號，重新整理、斷線重送都不會重複扣；
+       主遊戲橋接還沒提供 kcSpend 時(ready() 是 false)不記帳也不扣，只花這趟賺到的。每趟探險合計最多花 RUN_CAP；不會扣成負數。
    ・錢不夠／超過上限 ⇒ 改放不花錢的「零錢版」(效果約三分之一、不能救人、沒有無敵)並跳字提示。
    ・連線局：別人放的招在隊長那台重播，沒辦法只扣施放者自己的錢 ⇒ 連線一律不扣任何人的錢，效果固定為付費版的 MPK(六成)。
    ・電腦隊友操作的大小姐：只花這趟探險賺到的，不會自己動茶館錢包。
@@ -6128,7 +6130,18 @@ let leoWDirty=0,leoCoinI=null;
 function leoCoinImg(){if(!leoCoinI){leoCoinI=new Image();leoCoinI.src=LEO_TMP?'../muzha-test/img/tea_ui_kc.webp':'../muzha-test/img/fx_leona_coin.webp?v=1223nh'}return leoCoinI.complete&&leoCoinI.naturalWidth?leoCoinI:null}
 function leoSnd(k,v){try{fileSfx('../sfx2/leona_'+k+'.mp3',v||.8)}catch(e){}}
 /* 持有的知識幣(只讀)：茶館錢包(主遊戲登入版＝主遊戲真正的知識幣，只看不動)＋這趟探險賺到的 */
-function leoBal(){let w=0;try{w=MZF_ON?((window.__mzKc&&window.__mzKc.ready())?window.__mzKc.get():0):(WH_ON?whLoad().kc:0)}catch(e){}return Math.max(0,Math.floor(+w||0))+Math.max(0,Math.floor((S0&&S0.F&&+S0.F.kc)||0))}
+/* 主遊戲登入版的欠款帳本：[{id 操作編號,n 金額,f 已封存(不再累加),s 已送出過}]；每次記帳立刻寫進這台裝置，扣成功才刪 */
+let leoOweC=null,leoOweBusy=0;
+function leoOwe(){if(!leoOweC){let a=null;try{a=JSON.parse(localStorage.getItem('mz_leo_owe')||'null')}catch(e){}leoOweC=Array.isArray(a)?a.filter(o=>o&&typeof o.id==='string'&&o.n>0).slice(0,40):[]}return leoOweC}
+function leoOweSave(){try{localStorage.setItem('mz_leo_owe',JSON.stringify(leoOwe()))}catch(e){}}
+function leoOweSum(){return leoOwe().reduce((a,o)=>a+Math.max(0,o.n|0),0)}
+function leoOweAdd(n){const L=leoOwe();let o=L.find(x=>!x.f);if(!o){o={id:'mzleo_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),n:0,f:0,s:0};L.push(o)}o.n+=n;leoOweSave()}
+/* 把欠款交給主遊戲扣(結算時、進迷宮時各叫一次)：一次送一筆；沒送出過的那筆若主遊戲餘額不夠就減到扣得起的數字(不會扣成負數)；送出過但沒收到回覆的，用同一個編號原金額重送(主遊戲同一編號只算一次) */
+function leoOweFlush(){try{const K=window.__mzKc;if(!MZF_ON||leoOweBusy||!K||!K.ready())return;const L=leoOwe();if(!L.length)return;const o=L[0];o.f=1;
+  if(!o.s){const have=K.get();if(have<o.n)o.n=Math.max(0,have);if(o.n<=0){L.shift();leoOweSave();return leoOweFlush()}}
+  o.s=1;leoOweSave();leoOweBusy=1;const n=o.n;
+  K.spend(n,'幻境迷宮：大小姐·蕾歐娜技能花費',o.id,true).then(ok=>{leoOweBusy=0;if(!ok)return;const i=L.indexOf(o);if(i>=0)L.splice(i,1);leoOweSave();try{toast('👛 大小姐的花費已從主遊戲知識幣扣除：-'+n,3200)}catch(e){}if(L.length)leoOweFlush()},()=>{leoOweBusy=0})}catch(e){leoOweBusy=0}}
+function leoBal(){let w=0;try{w=MZF_ON?((window.__mzKc&&window.__mzKc.ready())?window.__mzKc.get()-leoOweSum():0):(WH_ON?whLoad().kc:0)}catch(e){}return Math.max(0,Math.floor(+w||0))+Math.max(0,Math.floor((S0&&S0.F&&+S0.F.kc)||0))}
 function leoFree(){return !!(drillKey||(S0&&S0.tut))}
 /* 付錢：回傳 1＝付了(或訓練場免費)、0＝沒付(改放零錢版)。絕不扣成負數；連線局不扣。 */
 function leoPay(want,quiet){
@@ -6136,10 +6149,13 @@ function leoPay(want,quiet){
  const F=S0.F;if(!F)return 0;const sp=F.leoSp|0;
  if(sp+want>LEO.RUN_CAP){if(!quiet&&!(F.leoCapT>time)){F.leoCapT=time+30;toast('👛 大小姐這趟探險的零用錢花完了（每趟最多 '+LEO.RUN_CAP+' 知識幣），接下來只能用不花錢的零錢版',3600)}return 0}
  const run=Math.min(want,Math.max(0,Math.floor(+F.kc||0))),rest=want-run;
- if(rest>0){if(MZF_ON||!WH_ON||(ACT!==null&&ACT!==S0.ai))return 0;   /* 主遊戲登入版：茶館錢包＝真正的知識幣，不動；電腦隊友操作的大小姐也不動茶館錢包(只花這趟賺到的) */
-  const W=whLoad();if((F.leoW|0)+rest>LEO.WALLET_CAP||!(W.kc>=rest))return 0;W.kc-=rest;F.leoW=(F.leoW|0)+rest;leoWDirty=1}
+ if(rest>0){if(!WH_ON||(ACT!==null&&ACT!==S0.ai)||(F.leoW|0)+rest>LEO.WALLET_CAP)return 0;   /* 電腦隊友操作的大小姐不動錢包(只花這趟賺到的) */
+  if(MZF_ON){const K=window.__mzKc;if(!K||!K.ready()||K.get()-leoOweSum()<rest)return 0;leoOweAdd(rest);   /* 主遊戲登入版：真正的知識幣，先記帳、結算時一次扣 */
+   if(!F.leoTip){F.leoTip=1;try{toast('👛 注意：大小姐花的是主遊戲「真正的知識幣」。先花這趟探險賺到的，不夠才動用你的知識幣（每趟最多 '+LEO.WALLET_CAP+'），結算時一次扣。',5200)}catch(e){}}}
+  else{const W=whLoad();if(!(W.kc>=rest))return 0;W.kc-=rest;leoWDirty=1}
+  F.leoW=(F.leoW|0)+rest}
  F.kc=Math.max(0,(+F.kc||0)-run);if(S0.leoKcB!=null)S0.leoKcB-=run;F.leoSp=sp+want;return 1}
-function leoNote(paid,cost){try{if(S0.mp)return;if(leoFree())addTxt(S0.x,S0.y-132,'💰 訓練場不花錢','#ffd36a',1);else if(paid)addTxt(S0.x,S0.y-132,'💰 -'+cost+' 知識幣','#ffd36a',1);else addTxt(S0.x,S0.y-132,'💸 錢不夠：零錢版','#d0d0d0',1)}catch(e){}}
+function leoNote(paid,cost){try{if(S0.mp)return;if(leoFree())addTxt(S0.x,S0.y-132,'💰 訓練場不花錢','#ffd36a',1);else if(paid){const F=S0.F||{};addTxt(S0.x,S0.y-132,'💰 -'+cost+' 知識幣（本趟已花 '+(F.leoSp|0)+((F.leoW|0)>0?'，其中'+(MZF_ON?'真的知識幣 ':'茶館錢包 ')+(F.leoW|0):'')+'）','#ffd36a',1)}else addTxt(S0.x,S0.y-132,'💸 錢不夠：零錢版','#d0d0d0',1)}catch(e){}}
 function leoSpark(x,y,big){try{if(window._mzFxOff||!window.FXE||!FXE.hit('light',x,y,{big:!!big,dir:1,foot:20}))fx({k:'spark',x,y,c:'#ffd36a',life:.28})}catch(e){}}
 /* 治療池平分全隊；rev＝可以救起倒下的隊友(先給 REV 血再照分到的量補) */
 function leoHealAll(h,pool,rev){
@@ -6426,7 +6442,7 @@ function whRunStart(){if(!WH_ON||!S0||S0.tut||S0.mp||!tcfg().keep)return;const W
  if(n||W.outI){whLog('帶出門',null,n+' 件裝備'+(W.outI?'＋道具 '+JSON.stringify(it):''));whStore()}}
 /* 探險結束：回傳要顯示在結算畫面的一段文字 */
 /* ★ 12-15 老師裁定(正式模式 MZF_ON)：倉庫不再加知識幣、幻境幣不換知識幣(知識幣只由主遊戲結算發一次)；不發極限爆發果實；連線場也帶回倉庫，但每人只帶自己那位英雄身上的裝備和至寶(全隊共用的包包、道具不分)；已經選去主遊戲的裝備(W.sent)不再放回倉庫 */
-function whRunEnd(kind,half){if(!WH_ON||!S0||S0.tut||(S0.mp&&!MZF_ON))return '';if(S0.mp===2&&!(S0.mpRw&&S0.mpRw.end))return '';   /* 連線隊員：等隊長那台的最後一份資料(含真人座位)到了才分包包，由 payout 再叫一次 */const W=whLoad(),rid=S0.rid||('R'+Date.now());if(W.runs.includes(rid))return S0._whTxt||'';
+function whRunEnd(kind,half){try{leoOweFlush()}catch(e){}if(!WH_ON||!S0||S0.tut||(S0.mp&&!MZF_ON))return '';if(S0.mp===2&&!(S0.mpRw&&S0.mpRw.end))return '';   /* 連線隊員：等隊長那台的最後一份資料(含真人座位)到了才分包包，由 payout 再叫一次 */const W=whLoad(),rid=S0.rid||('R'+Date.now());if(W.runs.includes(rid))return S0._whTxt||'';
  const kcRun=Math.round((S0.F.kc|0)*(half?.5:1)*ringRw()*logFactor(1)),leaf=Math.max(0,S0.coins|0),kcLeaf=leaf*10,L=[],MPF=!!S0.mp,mySeat=MPF&&S0.team[S0.ai]?S0.team[S0.ai].seat:null,mine=t=>!MPF||t.seat===mySeat,sent=W.sent||[],hs=MPF?String((S0.mpRw&&S0.mpRw.hs)||S0.mpHs||mySeat||''):'',afk=MPF&&(S0.t0||0)>MP_AFK_SEC&&window.__mzMP.acts&&window.__mzMP.acts()<MP_AFK_MIN,hi=afk?-1:hs.indexOf(String(mySeat)),hn=hs.length||1;   /* 掛機的人不分包包(自己英雄身上穿的仍然帶回) */   /* ★ 12-15 老師：連線共用包包——裝備由撿到(登記)的人帶走，沒登記是誰的就照編號輪流分；藥水道具平均分(除不盡的照座位順序多 1 個)；至寶在隊長那台(寶箱由隊長那台開) */if(!MZF_ON)W.kc+=kcRun+kcLeaf;
  if(!MZF_ON)L.push('📘 這趟獲得迷宮專用知識幣 <b>'+kcRun+'</b>'+(half?'（沒過關保留一半）':''));if(leaf&&!MZF_ON)L.push('<img class="angIc" src="../muzha-test/img/angel_joy_m.webp" alt="">小天使把沒用完的 '+leaf+' 幻境幣換成知識幣 <b>+'+kcLeaf+'</b>（幻境幣 ×10）');
  if(tcfg().keep){const all=[];S0.team.forEach(t=>{if(mine(t))(t.eq||[]).forEach(q=>{if(!sent.includes(q.gid)&&!(MPF&&q.hold))all.push([q,MZ_NAME[t.k]])})});if(!MPF)(S0.gearBag||[]).forEach(q=>{if(!sent.includes(q.gid))all.push([q,''])});else if(hi>=0)(S0.gearBag||[]).slice().sort((a,b)=>String(a.gid)<String(b.gid)?-1:1).forEach((q,j)=>{const ow=q.own>0?String(q.own):hs[j%hn];if(ow===String(mySeat)&&(!q.ou||q.ou===myUid())&&!sent.includes(q.gid)&&!q.hold)all.push([q,''])});const here={};all.forEach(a=>{here[a[0].gid]=1});
@@ -18804,6 +18820,7 @@ CSTH.nail={
    BOSS 不撿錢，改成被金幣砸到(特技 60% 固定傷害)；操作中的英雄走過去可以撿起來：每枚 +10 知識幣(算進這趟探險的收入，每趟最多 600)＋全隊能量 +0.3。 */
 if(LEO_ON){
  LEO.cst=(t,s)=>cstHas(t,s);
+ if(MZF_ON){const d=HD.leona,w='【注意】從主遊戲登入時，花的是主遊戲真正的知識幣（先花這趟賺到的，不夠才動用你的知識幣，每趟最多 '+LEO.WALLET_CAP+'、合計最多 '+LEO.RUN_CAP+'）。';d.s1.d+=w;d.s2.d+=w;d.bu.d+=w;d.tal+=w}
  SKF.leona={s1:'d',s2:'h'};
  Object.assign(SKIC,{'千金一擲':['💰','atk'],'大小姐的施捨':['💝','heal'],'全部買下來！':['👛','heal']});
  try{if(FXT&&FXT.D){
@@ -18819,7 +18836,7 @@ if(LEO_ON){
   /* 天賦②：花錢擋下這一次傷害 */
   dr(t,h,amt,o,src){if(t!==h||!(amt>0)||!o||o.dot||o.self||S0.mp||time<(t.leoGT||0))return 1;
    if(Math.random()>=LEO.GUARD_P+(cstHas(t,'t2')?.1:0))return 1;if(!leoPay(LEO.CG,1))return 1;
-   t.leoGT=time+R;const p=pos(t)||S0;say(p.x,p.y-112,leoFree()?'👛 用錢擋下！':'👛 用錢擋下！-'+LEO.CG,'#ffd36a');leoGuardFx(t);leoSnd('guard');return 0},
+   t.leoGT=time+R;const p=pos(t)||S0;say(p.x,p.y-112,leoFree()?'👛 用錢擋下！':'👛 用錢擋下！-'+LEO.CG+'（本趟已花 '+(S0.F.leoSp|0)+'）','#ffd36a');leoGuardFx(t);leoSnd('guard');return 0},
   /* 天賦③：每次攻擊追加固定傷害(同一招對同一隻只追加一次；持續傷害、寵物不算；連線局不追加) */
   dmg(t,e,amt,o){if(H()!==t||!e||e.hp<=0||o.dot||o.pet||o.leoKc)return 1;
    if(o.normal&&!o.chain&&time>=(t.leoAS||0)){t.leoAS=time+.4;leoSnd('attack',.55)}
@@ -19422,9 +19439,9 @@ if(MZF_ON&&!window.__mzLabOn){window.__mzLabOn=1;{const e=document.createElement
 try{/* ★ 12-15 知識幣合併：正式模式茶館/倉庫的知識幣一律問主遊戲。主遊戲橋接要提供 kcGet()→數字、kcSpend(數量,原因,操作編號)→{ok}、kcGive(領取記號,數量,原因)→{ok}(都要等雲端存好才回 ok；同一個編號/記號只算一次)。
    主遊戲還沒提供時 ready() 是 false：商店說「還沒開放」，不扣也不給。這裡不直接碰任何存檔。 */
 window.__mzKc={ready(){try{return !!(MZF_ON&&BR&&typeof BR.kcGet==='function'&&typeof BR.kcSpend==='function'&&typeof BR.kcGive==='function'&&BR.kcGet()!=null)}catch(e){return false}},get(){try{return Math.max(0,Math.floor(+BR.kcGet()||0))}catch(e){return 0}},
- spend(n,why){n=Math.max(0,Math.round(+n||0));if(!n||!this.ready()||this.get()<n)return Promise.resolve(false);const id='mzs_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);return _to(_p(()=>BR.kcSpend(n,String(why||''),id)),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)},
+ spend(n,why,id0,retry){n=Math.max(0,Math.round(+n||0));if(!n||!this.ready()||(!retry&&this.get()<n))return Promise.resolve(false);const id=(typeof id0==='string'&&id0)||('mzs_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));   /* ★ 12-23 id0＝呼叫端自己保管的操作編號(同一筆重送用同一個，主遊戲只算一次)；retry＝重送時不先比餘額(上一次可能其實已經扣成功) */return _to(_p(()=>BR.kcSpend(n,String(why||''),id)),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)},
  give(id,n,why){n=Math.max(0,Math.round(+n||0));if(!n||!id||!this.ready())return Promise.resolve(false);return _to(_p(()=>BR.kcGive(String(id),n,String(why||''))),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)}};
-window.__mzMode={MZT_ON,MZF_ON,WH_ON,PAY,GUEST,get own(){return OWN?OWN.slice():null}}}catch(e){}   /* 給測試看目前是哪一種模式(只有真假值) */
+window.__mzMode={MZT_ON,MZF_ON,WH_ON,PAY,GUEST,get own(){return OWN?OWN.slice():null}};if(MZF_ON)setTimeout(()=>{try{leoOweFlush()}catch(e){}},4000)   /* ★ 12-23 上次沒扣完的大小姐花費(中途關視窗、斷線)，進迷宮時補扣 */}catch(e){}   /* 給測試看目前是哪一種模式(只有真假值) */
 useSkill=hadjWrap(null,useSkill);useBurst=hadjWrap('bu',useBurst);useSkill=dadjWrap(null,useSkill);useBurst=dadjWrap('bu',useBurst);   /* ★ T1218ad 迷宮治療倍率：放技能／爆發期間(含延遲效果)治療乘 HEAL_ADJ */
 if(GUEST&&MZTEST&&!MZF_ON&&window===window.parent&&!window.__mzLabOn){
  window.__mzLabOn=1;
