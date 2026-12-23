@@ -1829,13 +1829,13 @@ async function _showAdminStatsPanelImpl(){
         <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(40,50,100,0.55);border:1px solid rgba(170,190,255,0.6);">
           <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
             <input type="checkbox" id="_admin-muzha-test" style="width:20px;height:20px;cursor:pointer;">
-            <span style="flex:1;font-size:16px;font-weight:800;color:#eee;">🧪 新版迷宮「體驗版」入口開放給學生(完全不發獎勵)</span>
+            <span style="flex:1;font-size:16px;font-weight:800;color:#eee;">🧪 新版迷宮「體驗版」入口開放給學生(只發知識幣)</span>
             <span id="_admin-muzha-test-state" style="font-size:14px;font-weight:900;color:#ffcc88;">讀取中...</span>
           </label>
           <div style="font-size:13px;color:#ccd;line-height:1.6;margin-top:6px;">
-            預設是<b>開放</b>。勾著 = 所有人(含 GM)點冒險首頁「幻境迷宮」都先進新版體驗版的迷宮首頁(標「🧪 體驗版・不發獎勵」),進去前會先跳說明。<br>
+            預設是<b>開放</b>。勾著 = 所有人(含 GM)點冒險首頁「幻境迷宮」都先進新版體驗版的迷宮首頁(標「💰 賺知識幣的地方」),進去前會先跳說明。<br>
             取消勾選 = 回到原本的迷宮(照上面兩格的設定;原本的迷宮還沒對學生開放)。<br>
-            體驗版就是獨立試玩版那一套(同一份檔案),<b>不寫學生的正式存檔</b>,拿到的東西全部不發;進度只存在那台裝置。
+            體驗版就是獨立試玩版那一套(同一份檔案),賺到的<b>知識幣會直接存進主遊戲帳號</b>(每天前 3 趟全額、之後一半;探險一天最多 100,000,賣東西等一天最多 30,000),其他東西都留在迷宮裡。
           </div>
           <button type="button" id="_admin-muzha-test-gm" style="margin-top:8px;padding:8px 16px;border-radius:8px;border:2px solid rgba(255,190,140,0.85);background:rgba(120,60,30,0.75);color:#ffe9dc;font-size:15px;font-weight:800;cursor:pointer;">🛠 開啟迷宮試玩版 GM 選單(另開分頁)</button>
         </div>
@@ -10038,7 +10038,7 @@ async function _showAdminStatsPanelImpl(){
       cb.addEventListener('change', async function(){
         const want = !!cb.checked;
         const msg = want
-          ? '確定要開放新版迷宮「體驗版」入口給全校學生嗎?\n\n學生在冒險首頁「幻境迷宮」會看到入口(標「體驗版・不發獎勵」)。體驗版拿到的東西全部不發,也不寫學生的正式存檔。'
+          ? '確定要開放新版迷宮「體驗版」入口給全校學生嗎?\n\n學生在冒險首頁「幻境迷宮」會看到入口(標「賺知識幣的地方」)。賺到的知識幣會直接存進主遊戲帳號(有每日上限),其他東西都留在迷宮裡。'
           : '確定要關掉新版迷宮「體驗版」入口嗎?\n\n學生的入口會消失(除非原本的迷宮有開放)。';
         if(!(await window._lxpsConfirm(msg))){ cb.checked = !want; return; }
         cb.disabled = true;

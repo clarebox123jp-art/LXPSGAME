@@ -44,7 +44,7 @@
         var gmTest = on && W._muzhaOpen !== true && !trial;
         var tx = trial ? '🧪 試玩體驗版・獎勵不發放' : (W._mzIsGM() && W._muzhaTrial === true && W._muzhaOpen !== true ? '🧪 學生試玩體驗中' : '🔧 GM 測試中');
         var testOnly = on && W._mzTestOn();   // ★ 12-14 體驗版入口開著：點進去一律是試玩版
-        if(testOnly) tx = '🧪 體驗版・不發獎勵';
+        if(testOnly) tx = '💰 賺知識幣的地方';
         if(t.textContent !== tx) t.textContent = tx;
         t.style.display = (gmTest || trial || testOnly) ? '' : 'none';
       }
@@ -127,7 +127,7 @@
         try{ fr.focus(); }catch(_){}
       };
       // ★ 12-14 總部：從主遊戲進來只跳這一則(試玩版自己的「測試版說明」這時不再跳)。老師原話補充的那句和試玩版說明文字一致
-      var msg = '🧪 幻境迷宮【體驗版・不發獎勵】\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。\n在體驗版裡拿到的任何東西（知識幣、裝備、道具、英雄…）都「不會」發放到你的帳號；體驗版的進度另外存在你的帳號裡（換裝置登入同一個帳號也接得上）。\n\n🦸 目前無條件開放所有 R 和 SR 英雄；SSR、UR 英雄要用迷宮專用招募卷解鎖。\n🎟 用個人帳號登入、從主遊戲進來的玩家，有 4 張 SSR、1 張 UR 的「免費招募券」，可以用在主遊戲已經擁有的英雄上（選了就不能換）。\n　　怎麼用：進茶館後點左邊的角色頭像（出發前按「調整隊伍」、設定裡的「編組」也可以）打開「英雄召集」，點上鎖的英雄，右邊就會出現「🎟 免費招募券解鎖」按鈕。\n\n🌏 主遊戲和幻境迷宮是兩個完全不同的世界與玩法，主遊戲裡的所有內容（英雄等級、裝備、至寶、道具…）都和幻境不相通。\n💰 只有一個例外：在迷宮茶館向茶老伯買東西，花的是主遊戲「真正的知識幣」。\n🎁 未來正式版開放時，幻境裡獲得的部分獎勵可以帶回主遊戲。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
+      var msg = '💰 幻境迷宮——賺知識幣的地方（體驗版）\n\n🪙 知識幣和主遊戲是同一個錢包：\n・探險結束時，賺到的知識幣和沒用完的幻境幣（×10）會直接存進你的主遊戲帳號。每天前 3 趟全額，之後一半。\n・在茶館賣東西、領成就獎勵，也會直接入帳。\n・在茶館買東西，花的也是主遊戲的知識幣。\n・多人連線的場次目前還沒有知識幣。\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。除了知識幣，迷宮裡的裝備、道具、至寶、英雄等級都留在迷宮裡，不會帶到主遊戲（換裝置登入同一個帳號也接得上）。\n\n🦸 目前無條件開放所有 R 和 SR 英雄；SSR、UR 英雄要用迷宮專用招募卷解鎖。\n🎟 用個人帳號登入、從主遊戲進來的玩家，有 4 張 SSR、1 張 UR 的「免費招募券」，可以用在主遊戲已經擁有的英雄上（選了就不能換）。\n　　怎麼用：進茶館後點左邊的角色頭像（出發前按「調整隊伍」、設定裡的「編組」也可以）打開「英雄召集」，點上鎖的英雄，右邊就會出現「🎟 免費招募券解鎖」按鈕。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
       if(Number.isSafeInteger(resumeStamp)&&resumeStamp>0){go(true);return}
       if(/^\d{6}$/.test(joinRoom||'')) msg = '🤝 朋友邀請你一起玩幻境迷宮（房號 '+joinRoom+'）\n\n'+msg;
       try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
@@ -301,7 +301,7 @@
     }catch(_){ return null; }
   }
   // ★★ v5.872.0 老師 12-23「主遊戲補迷宮可扣知識幣」(迷宮蕾歐娜「要花真的幣」) ★★
-  //   迷宮(同網域的 iframe)經 _mzBridge.kcGet／kcSpend 花主遊戲真正的知識幣；kcGive(迷宮把東西換成知識幣)先不開放，一律拒絕。
+  //   迷宮(同網域的 iframe)經 _mzBridge.kcGet／kcSpend 花主遊戲真正的知識幣；kcGive＝迷宮賺到的入帳(v5.873.0 開放，見 _kcGive)。
   //   kcSpend(數量, 原因, 操作編號) 規則：
   //   ・數量必須是 1～KC_SPEND_MAX 的整數；操作編號 8～40 個英數字或底線；要登入、存檔已載入、帳號沒有換人／被踢／分頁讓出、迷宮畫面開著、不是試玩體驗版。
   //   ・同一個操作編號只算一次：先在雲端登記編號(共用領獎關卡 _fbClaimEvent('mzKcSpend')，保留 14 天自動清掉，換裝置、重新整理都認得)，登記成功才扣。
@@ -312,7 +312,7 @@
   function _kcOk(){
     try{
       var u = W._gUserId;
-      if(!u || W._mzTrialOnly() || W._progressLoaded !== true) return false;
+      if(!u || (W._mzTrialOnly() && !W._mzTestOn()) || W._progressLoaded !== true) return false;   // ★ v5.873.0 新版迷宮入口開著時，舊的「試玩體驗版」旗標不擋知識幣
       if(!document.getElementById('mz-overlay')) return false;
       if(W._fbAuth && W._fbAuth.currentUser && W._fbAuth.currentUser.uid !== u) return false;
       if(W._memoryOwnerUid !== undefined && W._memoryOwnerUid !== u) return false;
@@ -358,6 +358,50 @@
         return { ok:true };
       }finally{ _kcBusy = false; }
     }catch(e){ console.warn('[幻境迷宮] 知識幣扣款失敗', e); return { ok:false, reason:'error' }; }
+  }
+  // ★★ v5.873.0 老師 12-23「迷宮探險結束的幻境幣轉換成知識幣就直接入帳」「幻境迷宮簡單來說就是賺知識幣的地方」 ★★
+  //   kcGive(編號, 數量, 原因, 種類)：迷宮賺到的直接加進主遊戲知識幣。種類 'run'＝一趟探險結算；其他＝賣東西、成就、信箱。
+  //   ・同一個編號只入帳一次(_fbClaimEvent('mzKcGive')，保留 14 天)；雲端登記成功才加，加完馬上存檔。
+  //   ・金額是學生裝置算的，所以主遊戲這邊設上限：每天前 3 趟全額、之後一半(老師原本的規則)；一趟最多 60,000；探險一天合計 100,000；賣東西等一天合計 30,000。
+  //   ・今天用掉多少記在獎章統計 _medalStats.mzKcDay，和知識幣同一次存檔。一個只會變大的數字：天數×1e11＋趟數×1e9＋探險(十元)×1e4＋其他(十元)，合併各存檔槽取最大值也不會錯。
+  var KC_RUN_MAX = 60000, KC_RUN_DAY = 100000, KC_ETC_DAY = 30000, KC_RUN_FULL = 3;
+  function _kcToday(){
+    try{ var k = String(W._lxpsGetGameDayKey() || '').replace(/\D/g, ''); if(k.length === 8) return Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6)) / 864e5); }catch(_){}
+    return Math.floor((Date.now() + 8 * 3600e3) / 864e5);
+  }
+  function _kcDay(){
+    var v = Math.floor(Number(typeof _medalStats !== 'undefined' && _medalStats && _medalStats.mzKcDay) || 0), d = Math.floor(v / 1e11), t = _kcToday();
+    if(!(d >= t)) return { d:t, runs:0, run:0, etc:0 };
+    v -= d * 1e11; var n = Math.floor(v / 1e9); v -= n * 1e9; var a = Math.floor(v / 1e4);
+    return { d:d, runs:n, run:a * 10, etc:(v - a * 1e4) * 10 };
+  }
+  function _kcRoom(){ var o = _kcDay(); return { runs:o.runs, full:KC_RUN_FULL, run:Math.max(0, KC_RUN_DAY - o.run), etc:Math.max(0, KC_ETC_DAY - o.etc) }; }
+  async function _kcGive(id, n, why, kind){
+    try{
+      if(typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > 1e7) return { ok:false, reason:'amount' };
+      if(typeof id !== 'string' || !/^[A-Za-z0-9_]{8,40}$/.test(id)) return { ok:false, reason:'id' };
+      if(!_kcOk() || typeof W._fbClaimEvent !== 'function' || typeof W._lxpsSaveNow !== 'function' || typeof _medalStats === 'undefined' || !_medalStats) return { ok:false, reason:'state' };
+      if(_kcBusy) return { ok:false, reason:'busy' };
+      _kcBusy = true;
+      try{
+        var uid = W._gUserId, isRun = kind === 'run';
+        var c = await W._fbClaimEvent('mzKcGive', id, 14);
+        if(c && c.already) return { ok:true, dup:true, paid:0 };
+        if(!(c && c.ok)) return { ok:false, reason:'claim' };
+        if(W._gUserId !== uid || !_kcOk()) return { ok:true, paid:0, reason:'switched' };   // 登記後換了帳號：不加到別人身上
+        var o = _kcDay(), half = isRun && o.runs >= KC_RUN_FULL;
+        var want = isRun ? Math.min(KC_RUN_MAX, half ? Math.floor(n / 2) : n) : n;
+        var pay = Math.max(0, Math.min(want, isRun ? KC_RUN_DAY - o.run : KC_ETC_DAY - o.etc));
+        if(isRun){ o.runs = Math.min(99, o.runs + 1); o.run += pay; } else o.etc += pay;
+        _medalStats.mzKcDay = o.d * 1e11 + o.runs * 1e9 + Math.ceil(o.run / 10) * 1e4 + Math.ceil(o.etc / 10);
+        if(pay > 0) addKnowledgeCoins(pay, '收入:幻境迷宮-' + String(why || '').slice(0, 30));
+        var saved = false;
+        try{ saved = await W._lxpsSaveNow(12000); }catch(_s){ saved = false; }   // 沒存好也已經在這一頁的存檔裡，下一次自動存檔會帶上
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { kcGive: pay, ask: n, kind: isRun ? 'run' : 'etc', op: id, why: String(why || '').slice(0, 40) }); }catch(_){}
+        try{ _syncCoinsDisplay(); }catch(_){}
+        return { ok:true, paid:pay, half:half, capped:pay < want, saved:!!saved };
+      }finally{ _kcBusy = false; }
+    }catch(e){ console.warn('[幻境迷宮] 知識幣入帳失敗', e); return { ok:false, reason:'error' }; }
   }
   W._mzBridge = {
     ver: MZ_VER,
@@ -584,11 +628,12 @@
       }catch(e){ console.warn('[幻境迷宮] 入帳失敗', e); }
       return { ok:true, full: R.full, items: out, gearNote: (typeof gearNote !== 'undefined' ? gearNote : '') };
     },
-    // ★ v5.872.0 迷宮花主遊戲知識幣(說明在上面 _kcSpend)。kcGet：現在有多少(還不能用時回 null)；kcGive：先不開放。
+    // ★ v5.872.0 迷宮花主遊戲知識幣(說明在上面 _kcSpend)。kcGet：現在有多少(還不能用時回 null)。
     kcGet: function(){ try{ if(!_kcOk()) return null; return Math.max(0, Math.floor(Number(_knowledgeCoins) || 0)); }catch(_){ return null; } },
     kcSpend: function(n, why, id){ return _kcSpend(n, why, id); },
-    kcGiveOpen: false,
-    kcGive: function(){ return Promise.resolve({ ok:false, reason:'closed' }); },
+    kcGiveOpen: true,   // ★ v5.873.0 開放入帳(說明在上面 _kcGive)
+    kcRoom: function(){ try{ return _kcOk() ? _kcRoom() : null; }catch(_){ return null; } },
+    kcGive: function(id, n, why, kind){ return _kcGive(id, n, why, kind); },
     // ★ 12-09 老師：迷宮右上角「🐞 錯誤回報」→ 走主程式的錯誤回報(GM 後台錯誤回報區看得到)。回傳 Promise<bool>
     bugReport: function(text, ctx){
       if(typeof W._fbSubmitBugReport !== 'function') return Promise.resolve(false);

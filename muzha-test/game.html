@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218eg"></script>
+<script src="../muzha-test/tea.js?v=T1218eh"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ef"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218eg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218eg';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218eh';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1267,8 +1267,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218eg"></script>
-<script src="../muzha-test/pack-start.js?v=T1218eg"></script>
+<script src="../muzha-test/pack-list.js?v=T1218eh"></script>
+<script src="../muzha-test/pack-start.js?v=T1218eh"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -6141,13 +6141,36 @@ function leoSnd(k,v){try{fileSfx('../sfx2/leona_'+k+'.mp3',v||.8)}catch(e){}}
 /* ★ 12-23 老師「茶館內改成花真的知識幣」：從主遊戲登入進來時，茶老伯的商店花主遊戲真正的知識幣(muzha_bridge.js 的 kcSpend)。
    state：'maze'＝公開試玩版／主遊戲沒登入／主遊戲還沒有扣款功能 ⇒ 照舊花迷宮自己的；'real'＝花真的；'wait'＝有登入但帳號紀錄或主遊戲存檔還沒接好 ⇒ 先不賣(不可退回花迷宮幣)。
    spend 回 'ok'／拒絕原因字串／'unk'(逾時不知道有沒有扣到)。緊急關閉：window._mzTeaRealOff=1 */
-window.__mzTeaKc=(()=>{const br=()=>{try{if(!MZT_ON||window._mzTeaRealOff)return null;const m=parent!==window?parent.parent:null,b=m&&m!==parent&&m._mzBridge;if(!b||typeof b.kcGet!=='function'||typeof b.kcSpend!=='function'||!b.info)return null;const i=b.info();return i&&i.login&&!i.trial&&i.uid?b:null}catch(e){return null}},
+window.__mzTeaKc=(()=>{const br=()=>{try{if(!MZT_ON||window._mzTeaRealOff)return null;const m=parent!==window?parent.parent:null,b=m&&m!==parent&&m._mzBridge;if(!b||typeof b.kcGet!=='function'||typeof b.kcSpend!=='function'||!b.info)return null;const i=b.info();return i&&i.login&&(!i.trial||b.kcGiveOpen===true)&&i.uid?b:null}catch(e){return null}},
  ok=b=>{try{const a=parent.MZTrialAccount;return !!(a&&a.valid()&&a.has('mzt_wh')&&b.kcGet()!=null)}catch(e){return false}};
  return {state(){const b=br();return b?(ok(b)?'real':'wait'):'maze'},uid(){try{return String(br().info().uid)}catch(e){return ''}},
   get(){try{return Math.max(0,Math.floor(+br().kcGet()||0)-leoOweSum(this.uid()))}catch(e){return 0}},
-  spend(id,n,why){const b=br();if(!b||!ok(b))return Promise.resolve('state');return Promise.race([Promise.resolve().then(()=>b.kcSpend(n,why,id)).then(o=>o&&o.ok===true?'ok':String(o&&o.reason||'unk')),new Promise(r=>setTimeout(()=>r('unk'),32000))]).catch(()=>'unk')}}})();
+  spend(id,n,why){const b=br();if(!b||!ok(b))return Promise.resolve('state');return Promise.race([Promise.resolve().then(()=>b.kcSpend(n,why,id)).then(o=>o&&o.ok===true?'ok':String(o&&o.reason||'unk')),new Promise(r=>setTimeout(()=>r('unk'),32000))]).catch(()=>'unk')},
+  /* ★ 12-23 老師「迷宮探險結束的幻境幣轉換成知識幣就直接入帳」「幻境迷宮就是賺知識幣的地方」：從主遊戲登入時，賺到的知識幣先記進倉庫存檔 W.kcIn(待入帳，跟著帳號)，再請主遊戲入帳(kcGive)，入帳成功才刪掉那一筆；
+     斷線、關視窗都不會不見，下次進迷宮用同一個編號再送(主遊戲同一編號只入帳一次)。 */
+  canGive(){const b=br();return !!(b&&b.kcGiveOpen===true&&typeof b.kcGive==='function')},
+  room(){let o=null;try{o=br().kcRoom()}catch(e){}return o},
+  pend(k){const u=this.uid();return kcInL().reduce((a,o)=>a+(o.u===u&&(!k||o.k===k)?o.n:0),0)},
+  add(n,k,why){n=Math.floor(+n||0);if(!(n>0)||!this.canGive())return false;const L=kcInL(),u=this.uid(),o=k==='run'?null:L.find(q=>q.u===u&&q.k!=='run'&&!q.s);if(o)o.n+=n;else L.push({id:'mzin_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),n,k:k==='run'?'run':'etc',w:String(why||'').slice(0,30),u,at:Date.now(),s:0});return true},
+  undo(n){const u=this.uid(),L=kcInL(),o=L.find(q=>q.u===u&&q.k!=='run'&&!q.s);if(!o)return;o.n-=n;if(!(o.n>0))L.splice(L.indexOf(o),1)},
+  flush(ms){clearTimeout(kcInT);kcInT=setTimeout(kcInGo,ms||0)}}})();
+let kcInT=0,kcInB=0;
+function kcInL(){const W=whLoad();if(!Array.isArray(W.kcIn))W.kcIn=[];return W.kcIn}
+function kcInGo(){const T=window.__mzTeaKc;try{if(kcInB||!T.canGive()||T.state()!=='real')return;const L=kcInL(),u=T.uid(),b=parent.parent._mzBridge;
+  for(let i=L.length-1;i>=0;i--){const q=L[i];if(!q||typeof q.id!=='string'||!(q.n>0)||q.s&&Date.now()-q.at>13*864e5)L.splice(i,1)}   /* 送過超過 13 天的不再送：主遊戲的編號只記 14 天 */
+  const o=L.find(q=>q.u===u);if(!o)return;o.s=1;if(!whStore())return;kcInB=1;
+  Promise.race([Promise.resolve().then(()=>b.kcGive(o.id,o.n,o.w,o.k)),new Promise(r=>setTimeout(()=>r(null),32000))]).catch(()=>null).then(r=>{kcInB=0;
+   if(!r||r.ok!==true){if(o.k==='run')kcInSay('⏳ 網路不穩，還沒入帳。已經幫你記下來，會自動再送');T.flush(9000);return}
+   const i=L.indexOf(o);if(i>=0)L.splice(i,1);whStore();const p=r.paid|0;
+   if(o.k==='run')kcInSay(r.dup?'✅ 已存進主遊戲帳號':p<1?'今天探險的知識幣已經達到上限，這趟沒有入帳，明天再來賺':'✅ 已存進主遊戲帳號：知識幣 <b>+'+p+'</b>'+(r.half?'（今天第 4 趟起，減半）':'')+(r.capped?'（今天探險的知識幣已達上限，明天再來賺）':''));
+   if(p>0)try{toast('📘 主遊戲知識幣 +'+p,2200)}catch(e){}
+   try{window.__mzTea&&window.__mzTea.hudRe&&window.__mzTea.hudRe()}catch(e){}
+   if(L.some(q=>q.u===u))T.flush(300)})}catch(e){kcInB=0}}
+let kcInTx='';
+function kcInSay(t){kcInTx=t;document.querySelectorAll('.kcInR').forEach(e=>{e.innerHTML=t})}
+setInterval(()=>{try{if(WHD&&Array.isArray(WHD.kcIn)&&WHD.kcIn.length)kcInGo()}catch(e){}},30000);
 let leoRBc=null,leoRBt=-1,leoOweBusy=0;
-function leoMainBr(){try{if(!MZT_ON||!LEO.REAL)return null;const m=parent!==window?parent.parent:null,b=m&&m!==parent&&m._mzBridge;if(!b||typeof b.kcGet!=='function'||typeof b.kcSpend!=='function'||!b.info)return null;const i=b.info();return (i&&i.login&&!i.trial&&i.uid)?b:null}catch(e){return null}}
+function leoMainBr(){try{if(!MZT_ON||!LEO.REAL)return null;const m=parent!==window?parent.parent:null,b=m&&m!==parent&&m._mzBridge;if(!b||typeof b.kcGet!=='function'||typeof b.kcSpend!=='function'||!b.info)return null;const i=b.info();return (i&&i.login&&(!i.trial||b.kcGiveOpen===true)&&i.uid)?b:null}catch(e){return null}}
 function leoRB(){if(!LEO_ON)return null;const now=performance.now();if(now-leoRBt<1500)return leoRBc;leoRBt=now;leoRBc=null;
  try{if(MZF_ON){const K=window.__mzKc;if(K&&K.ready())leoRBc={get:()=>K.get(),spend:(n,why,id)=>K.spend(n,why,id,true),uid:String((BR.info()||{}).uid||'')}}
   else{const b=leoMainBr(),a=b&&parent.MZTrialAccount;if(b&&a&&a.valid()&&a.has('mzt_wh')&&b.kcGet()!=null)leoRBc={get:()=>Math.max(0,Math.floor(+b.kcGet()||0)),uid:String(b.info().uid),
@@ -6503,8 +6526,8 @@ function whRunStart(){if(!WH_ON||!S0||S0.tut||S0.mp||!tcfg().keep)return;const W
 /* 探險結束：回傳要顯示在結算畫面的一段文字 */
 /* ★ 12-15 老師裁定(正式模式 MZF_ON)：倉庫不再加知識幣、幻境幣不換知識幣(知識幣只由主遊戲結算發一次)；不發極限爆發果實；連線場也帶回倉庫，但每人只帶自己那位英雄身上的裝備和至寶(全隊共用的包包、道具不分)；已經選去主遊戲的裝備(W.sent)不再放回倉庫 */
 function whRunEnd(kind,half){try{leoOweFlush()}catch(e){}if(!WH_ON||!S0||S0.tut||(S0.mp&&!MZF_ON))return '';if(S0.mp===2&&!(S0.mpRw&&S0.mpRw.end))return '';   /* 連線隊員：等隊長那台的最後一份資料(含真人座位)到了才分包包，由 payout 再叫一次 */const W=whLoad(),rid=S0.rid||('R'+Date.now());if(W.runs.includes(rid))return S0._whTxt||'';
- const kcRun=Math.round((S0.F.kc|0)*(half?.5:1)*ringRw()*logFactor(1)),leaf=Math.max(0,S0.coins|0),kcLeaf=leaf*10,L=[],MPF=!!S0.mp,mySeat=MPF&&S0.team[S0.ai]?S0.team[S0.ai].seat:null,mine=t=>!MPF||t.seat===mySeat,sent=W.sent||[],hs=MPF?String((S0.mpRw&&S0.mpRw.hs)||S0.mpHs||mySeat||''):'',afk=MPF&&(S0.t0||0)>MP_AFK_SEC&&window.__mzMP.acts&&window.__mzMP.acts()<MP_AFK_MIN,hi=afk?-1:hs.indexOf(String(mySeat)),hn=hs.length||1;   /* 掛機的人不分包包(自己英雄身上穿的仍然帶回) */   /* ★ 12-15 老師：連線共用包包——裝備由撿到(登記)的人帶走，沒登記是誰的就照編號輪流分；藥水道具平均分(除不盡的照座位順序多 1 個)；至寶在隊長那台(寶箱由隊長那台開) */if(!MZF_ON)W.kc+=kcRun+kcLeaf;
- if(!MZF_ON)L.push('📘 這趟獲得迷宮專用知識幣 <b>'+kcRun+'</b>'+(half?'（沒過關保留一半）':''));if(leaf&&!MZF_ON)L.push('<img class="angIc" src="../muzha-test/img/angel_joy_m.webp" alt="">小天使把沒用完的 '+leaf+' 幻境幣換成知識幣 <b>+'+kcLeaf+'</b>（幻境幣 ×10）');
+ const kcRun=Math.round((S0.F.kc|0)*(half?.5:1)*ringRw()*logFactor(1)),leaf=Math.max(0,S0.coins|0),kcLeaf=leaf*10,L=[],MPF=!!S0.mp,mySeat=MPF&&S0.team[S0.ai]?S0.team[S0.ai].seat:null,mine=t=>!MPF||t.seat===mySeat,sent=W.sent||[],hs=MPF?String((S0.mpRw&&S0.mpRw.hs)||S0.mpHs||mySeat||''):'',afk=MPF&&(S0.t0||0)>MP_AFK_SEC&&window.__mzMP.acts&&window.__mzMP.acts()<MP_AFK_MIN,hi=afk?-1:hs.indexOf(String(mySeat)),hn=hs.length||1;   /* 掛機的人不分包包(自己英雄身上穿的仍然帶回) */   /* ★ 12-15 老師：連線共用包包——裝備由撿到(登記)的人帶走，沒登記是誰的就照編號輪流分；藥水道具平均分(除不盡的照座位順序多 1 個)；至寶在隊長那台(寶箱由隊長那台開) */const RK=window.__mzTeaKc.canGive()&&!MZF_ON;if(RK){kcInTx='';window.__mzTeaKc.add(kcRun+kcLeaf,'run','探險結算')}else if(!MZF_ON)W.kc+=kcRun+kcLeaf;
+ if(!MZF_ON)L.push('📘 這趟獲得'+(RK?'':'迷宮專用')+'知識幣 <b>'+kcRun+'</b>'+(half?'（沒過關保留一半）':''));if(leaf&&!MZF_ON)L.push('<img class="angIc" src="../muzha-test/img/angel_joy_m.webp" alt="">小天使把沒用完的 '+leaf+' 幻境幣換成知識幣 <b>+'+kcLeaf+'</b>（幻境幣 ×10）');
  if(tcfg().keep){const all=[];S0.team.forEach(t=>{if(mine(t))(t.eq||[]).forEach(q=>{if(!sent.includes(q.gid)&&!(MPF&&q.hold))all.push([q,MZ_NAME[t.k]])})});if(!MPF)(S0.gearBag||[]).forEach(q=>{if(!sent.includes(q.gid))all.push([q,''])});else if(hi>=0)(S0.gearBag||[]).slice().sort((a,b)=>String(a.gid)<String(b.gid)?-1:1).forEach((q,j)=>{const ow=q.own>0?String(q.own):hs[j%hn];if(ow===String(mySeat)&&(!q.ou||q.ou===myUid())&&!sent.includes(q.gid)&&!q.hold)all.push([q,''])});const here={};all.forEach(a=>{here[a[0].gid]=1});
   W.g=W.g.filter(q=>{if(q.out&&!here[q.gid]){whLog('探險中賣掉或丟掉',q);return false}return true});let add=0,lost=[],over=0;
   all.forEach(a=>{const q=a[0],o=W.g.find(z=>z.gid===q.gid);if(o){o.on=a[1];delete o.out;return}if(q.hold)return;if(whCount()>=WH_MAX)over++;const c=whPack(q,a[1]);   /* ★ 12-19 老師「迷宮中得到的裝備都可以帶回茶館，沒裝備的都存倉庫；倉庫滿時提醒清理賣出」：裝備不再因倉庫滿被丟掉，照樣放進倉庫(可暫時超過上限)，再提醒去清理 */
@@ -6528,7 +6551,7 @@ function whRunEnd(kind,half){try{leoOweFlush()}catch(e){}if(!WH_ON||!S0||S0.tut|
  }
  try{if(window.__mzTea)window.__mzTea.stat({runs:1,clears:kind==='clear'?1:0,kills:S0.kills|0,chests:S0.opened|0,qOk:S0.qOk|0,perfect:(S0.bossDone&&/^(\d+)\/\1$/.test(S0.treQ||'')&&S0.treQ!=='0/0')?1:0,kcAll:kcRun+kcLeaf,elites:S0.eliteK|0,hardWins:kind==="clear"&&ringK()===3?1:0,studyRuns:S0.qOk>=10?1:0})}catch(e){}
  if(kind==='clear'&&!MZF_ON&&(S0.fruitForce||Math.random()<FRUIT_P)){W.fruit=(W.fruit|0)+1;L.push('🍑 <b style="color:#c2185b">超稀有！得到 1 顆極限爆發果實</b>（到英雄圖鑑的招式頁餵給英雄，爆發等級 +1）');whLog('得到極限爆發果實',null,'共 '+W.fruit+' 顆')}
- if(!MZF_ON)L.push('📘 個人倉庫現有迷宮專用知識幣 <b>'+W.kc+'</b>');W.runs.push(rid);if(W.runs.length>40)W.runs.shift();whLog('結算',null,kind+' 知識幣+'+(kcRun+kcLeaf));whStore();try{acctNow()}catch(e){}   /* ★ 12-20 結算後立刻送帳號雲端 */
+ if(RK){if(kcRun+kcLeaf>0)L.push('💰 合計 <b>'+(kcRun+kcLeaf)+'</b> 知識幣 → <span class="kcInR">正在存進主遊戲帳號…</span>')}else if(!MZF_ON)L.push('📘 個人倉庫現有迷宮專用知識幣 <b>'+W.kc+'</b>');W.runs.push(rid);if(W.runs.length>40)W.runs.shift();whLog('結算',null,kind+' 知識幣+'+(kcRun+kcLeaf));whStore();if(RK)window.__mzTeaKc.flush(900);try{acctNow()}catch(e){}   /* ★ 12-20 結算後立刻送帳號雲端 */
  S0._whTxt='<div class="mzrX" style="text-align:left;line-height:1.7">'+L.map(x=>'<div>'+x+'</div>').join('')+'</div>';return S0._whTxt}
 // 只記住此頁面的搜尋條件，不寫進玩家存檔。
 const whFilters=Object.create(null)
@@ -6627,7 +6650,7 @@ function whOpen(back,msg){
   #mbox:has(#whL)>p:first-of-type small,#mbox:has(#whL)>#whL+p{display:none}
   #mbox:has(#whL)>.bagT,#mbox:has(#whL)>.row{margin:3px 0}
  }
- </style>`+'<h2>🏠 個人倉庫　<small style="font-size:15px">'+whCount()+' / '+WH_MAX+' 格</small></h2><p style="margin:2px 0 6px">📘 '+(window.__mzTeaKc.state()==='maze'?'':'迷宮專用')+'知識幣 <b>'+(MZF_ON?(window.__mzKc&&window.__mzKc.ready()?window.__mzKc.get():'—'):W.kc)+'</b>　<small>（裝備和至寶限迷宮使用，無法帶到主遊戲。知識幣不佔格子）</small></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')
+ </style>`+'<h2>🏠 個人倉庫　<small style="font-size:15px">'+whCount()+' / '+WH_MAX+' 格</small></h2><p style="margin:2px 0 6px">📘 '+(window.__mzTeaKc.state()==='maze'?'':'主遊戲')+'知識幣 <b>'+(MZF_ON?(window.__mzKc&&window.__mzKc.ready()?window.__mzKc.get():'—'):window.__mzTeaKc.state()==='real'?window.__mzTeaKc.get():window.__mzTeaKc.state()==='wait'?'確認中…':W.kc)+'</b>　<small>（'+(window.__mzTeaKc.state()!=='maze'&&W.kc>0?'以前試玩累積的迷宮幣 '+W.kc+' 另外保留。':'')+'裝備和至寶限迷宮使用，無法帶到主遊戲。知識幣不佔格子）</small></p>'+(msg?'<p style="color:#2e7d32;font-weight:700;margin:2px 0">'+msg+'</p>':'')
   +'<div class="bagT">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(WHT===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'
   +'<div id="whFilters" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:6px"><input type="search" aria-label="搜尋本頁" placeholder="'+placeholders[WHT]+'" style="flex:1 1 135px;min-width:96px">'+select('type',WHT==='gear'?'全部部位':'全部類別',types[WHT])+select('state','全部狀態',states[WHT])+((WHT==='gear'||WHT==='all')&&window.MZ_WPN?'<select aria-label="武器種類" data-filter="wt"><option value="">全部武器種類</option>'+MZ_WPN.T.map(t=>'<option value="'+t+'"'+(filters.wt===t?' selected':'')+'>'+MZ_WPN.C[t].n+'</option>').join('')+'</select>':'')+'<button type="button">清除</button><small role="status"></small></div>'
   +'<div id="whL" style="max-height:46vh;overflow:auto;text-align:left"></div>'
@@ -11802,7 +11825,7 @@ function mimBeg(e){
  S0.sched.push({t:.45,f:ask})
 }
 function mzMimicPrize(e){const tier='gold',kc=Math.round((MIM_KC[0]+Math.random()*(MIM_KC[1]-MIM_KC[0]))/10)*10;S0.F.kc+=kc;let g=null;try{g=gearDrop(tier)}catch(err){}
- addTxt(e.x,e.y-70,'知識幣 +'+kc,'#ffe27a',1);if(g)addTxt(e.x,e.y-100,g.rn+'裝備！','#ff9be0',1);toast('打倒寶箱怪！'+(g?'掉出'+g.rn+'裝備「'+g.n+'」＋':'')+'知識幣 +'+kc+(FREE?'（體驗版不發放）':''),3200);try{advSfx('sfx-medal-unlock',.6)}catch(err){}}
+ addTxt(e.x,e.y-70,'知識幣 +'+kc,'#ffe27a',1);if(g)addTxt(e.x,e.y-100,g.rn+'裝備！','#ff9be0',1);toast('打倒寶箱怪！'+(g?'掉出'+g.rn+'裝備「'+g.n+'」＋':'')+'知識幣 +'+kc+(FREE&&!window.__mzTeaKc.canGive()?'（體驗版不發放）':''),3200);try{advSfx('sfx-medal-unlock',.6)}catch(err){}}
 /* ★ v5.716.0 老師 12-11「成功離開或時間到被強制離開，都會有本關結算畫面，參考主遊戲的戰鬥結束面板」：VICTORY/DEFEAT 大字＋1~3 星＋隊伍三頭身＋紀錄格＋獎勵 */
 const MZR={clear:['✦ VICTORY ✦','w','🎉 恭喜你們一起闖過了幻境迷宮！','再玩一次（新地圖）！',0],
  end:['✦ 探索結束 ✦','w','辛苦了！帶著這趟的收穫平安回家囉！','再玩一次（新地圖）！',0],
@@ -11823,7 +11846,7 @@ function mzResult(kind){const unlockText=kind==='clear'?realmUnlock():'';mzxClea
  const rewards=`<section class="mzrB mzMain"><h3>🎁 主遊戲獎勵</h3><strong>${!PAY?'試玩版不發放，不會進入主遊戲帳號':half?'本局獎勵減半':'結算後發至主遊戲帳號'}</strong>${account}</section><section class="mzrB mzKeep" id="mzKeep" ${whTxt||picked?'':'hidden'}><h3>🍵 迷宮存檔 · 帶回茶館</h3><div id="mzKept">${whTxt}</div>${picked}</section>`
  const LW=lootFromWh(whTxt),cards=LW.out.slice();
  if(!PAY&&S0.gearBag?.length)S0.gearBag.forEach(g=>cards.push([gearIco(g,64),(g.rn?g.rn+'・':'')+g.n,1,'',null]));
- if(!PAY)mzRwRows(half).forEach(r=>{const n=String(r[0]).split('（')[0];cards.push([LOOT_IC[n]||'🎁',n,r[1],'mg','主遊戲'+(FREE?'':'（試玩不發）')])});
+ if(!PAY)mzRwRows(half).forEach(r=>{const n=String(r[0]).split('（')[0];if(n==='知識幣'&&window.__mzTeaKc.canGive())return;cards.push([LOOT_IC[n]||'🎁',n,r[1],'mg','主遊戲'+(FREE?'':'（試玩不發）')])});
  const loot=`<section class="mzrB mzLoot" id="mzKeep"><h3>🎁 這趟的收穫</h3><div class="lootG" id="lootG">${cards.map(lootCard).join('')}</div>${cards.length?'':'<p class="mzrX" id="lootN">這趟沒有帶回東西，下次多開寶箱吧！</p>'}${PAY?'<div class="mzrX" style="font-weight:700;color:#7a4a00">主遊戲獎勵：每天前 3 局全部、之後一半，結算後發到主遊戲帳號</div><div id="payBox"></div>':''}<div class="mzrX" id="lootX">${LW.txt.map(x=>'<div>'+x+'</div>').join('')}</div><div id="mzKept" hidden></div></section>`;
  const note=kind==='clear'?`<p class="mzrN">${PAY?'每天前 3 局拿全部獎勵，之後拿一半。':''}${unlockText||'可從種子選單再次探索已解鎖的幻境。'}</p>`:'';
  showModal(`<div class="mzr k${C[1]}">${kind==='clear'?'<div class="mdeco" style="background-image:url(../fx/ui/%E5%BD%A9%E8%89%B2%E6%98%9F%E6%98%9F.webp)"></div>':''}<div class="mzrT">${C[0]}</div><div class="mzrSt">${[0,1,2].map(i=>`<i class="${i<st?'on':''}" style="animation-delay:${.3+i*.35}s">★</i>`).join('')}</div><p class="mzrSub">${C[2]}</p>${kind==='dead'?angByeH():''}<div class="mzrTm">${team}</div>${contributionPanel()}`+
@@ -13496,7 +13519,7 @@ try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(
  <div class="switches">${toggle('kbSwitch',knowledge,'📚','知識戰',knowledge?'答對問題，贏得寶箱':'會減少大量學習機會和獎勵')}${knowledge?`<div id="kbNl" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0"><b>每場出題</b>${[1,2,3].map(q=>`<button data-q="${q}" aria-pressed="${kbNum()===q}"${dis}>${q} 題<small>　幸運最多 ${q*10} 層</small></button>`).join('')}</div>`:''}${toggle('kStarSw',planted.star!==false,'⭐','知識之星',planted.star!==false?'戰鬥中掉星星，連續答對 3 題發動強力效果':'不會出現知識之星')}${toggle('kOrbSw',planted.orb!==false,'✨','機會之光',planted.orb!==false?'BOSS 戰的白光，答對 1 題發動光之一擊':'不會出現機會之光')}${toggle('tA',assist,'🛡️','輔助模式','敵人減速、減傷 40%、瞄準更遠')}</div>${(!knowledge||planted.star===false||planted.orb===false)?'<p class="kOffWarn" style="margin:4px 0 0;padding:6px 10px;border-radius:10px;background:#fff1e6;border:2px solid #f0a060;color:#8a3a00;font-weight:700;font-size:clamp(14px,1.6vw,17px);line-height:1.45">⚠️ '+(!knowledge&&planted.star===false&&planted.orb===false?'知識戰、知識之星、機會之光都關掉了：所有戰鬥只剩純動作反應，沒有任何知識考題帶來的強大獎勵效果。':'關掉的項目會讓戰鬥少了知識考題帶來的強大獎勵效果；全部關掉，所有戰鬥就只剩純動作反應。')+'</p>':''}
  <div class="groveHelp"><button class="groveQ" data-q="seed">知識戰說明</button><button class="groveQ" data-q="assist">輔助說明</button></div>
  ${planted.map?'':`<h3>解謎類型</h3><div id="pPuz">${PK.map(x=>`<button aria-pressed="${x===planted.puz}" data-v="${x}"${dis}>${PUZ[x]}</button>`).join('')}</div>
- <h3>寶箱獎勵</h3><p class="groveRw">每個寶箱都會各自抽主遊戲資源（每一種分開算，互不影響）：<br>📘 知識幣、📚 英雄豪華典藏經驗之書　<b>一定拿到</b><br>📗 技能升級書、🛠️ 研磨劑／洗鍊劑　各 <b>50%</b>　💊 極限膠囊　<b>10%</b><br>金寶箱抽到的再 <b>+1</b>、彩虹寶箱再 <b>+1～2</b>（每一場每一種最多額外 +3）<br><b style="color:#b3261e">🧪 試玩版不會發放到主遊戲帳號。</b></p>`}
+ <h3>寶箱獎勵</h3><p class="groveRw">每個寶箱都會各自抽主遊戲資源（每一種分開算，互不影響）：<br>📘 知識幣、📚 英雄豪華典藏經驗之書　<b>一定拿到</b><br>📗 技能升級書、🛠️ 研磨劑／洗鍊劑　各 <b>50%</b>　💊 極限膠囊　<b>10%</b><br>金寶箱抽到的再 <b>+1</b>、彩虹寶箱再 <b>+1～2</b>（每一場每一種最多額外 +3）<br><b style="color:#b3261e">${window.__mzTeaKc.canGive()?'💰 知識幣會直接存進主遊戲帳號，其他主遊戲資源試玩版不發放。':'🧪 試玩版不會發放到主遊戲帳號。'}</b></p>`}
  </section>
  <section ${page===3?'':'hidden'}>
  <div class="groveSplit">
@@ -13622,11 +13645,11 @@ function plHelp(k,sub){const o=$('plQ');if(o)o.remove();const d=document.createE
  else if(k==='assist')h='<h3>🛡 輔助模式是什麼？</h3><p>覺得迷宮太難、常常被打倒，就可以打開它，讓戰鬥輕鬆一點：</p><ul><li>敵人走路和出招都<b>變慢</b>，比較好躲。</li><li>我方受到的傷害<b>少 40%</b>。</li><li>攻擊會<b>自動瞄準更遠</b>的敵人，比較不會打空。</li></ul><p>適合第一次玩、還不熟悉操作，或想輕鬆逛迷宮的小英雄。熟練以後可以隨時關掉，挑戰原本的難度。（進迷宮後按暫停也能切換。）</p>';
  else if(k==='elem'){d.className='elBook';h=elementGuide()}
  else if(k==='rew')h=prevHtml(sub).replace('<b>④ 獎勵預覽</b>','<h3>🎁 獎勵預覽</h3>');
- else h='<h3>📌 小提醒</h3><ul><li>'+(PAY?'每天前 3 局拿全部獎勵，之後拿一半。':FREE?(GUEST?'免登入':'試玩')+'體驗版：★～★★★ 種子隨你選、不會用掉，可以一直挑戰不同難度；這裡拿到的任何獎勵都不會發放到你的帳號。':'試玩版：獎勵不會真的放進帳號。')+'</li><li><b>樹種</b>：通關任一木柵森林種子後解鎖沙漠，再依序通關至古堡。隨機只抽已解鎖種子，獎勵 +10%。</li><li><b>種子碼</b>：輸入同學給的種子碼，可以玩一樣的地圖、題庫和難度。</li><li><b>輔助模式</b>：敵人變慢、受傷變少。</li><li>平板橫著拿更好玩！</li></ul>';
+ else h='<h3>📌 小提醒</h3><ul><li>'+(PAY?'每天前 3 局拿全部獎勵，之後拿一半。':window.__mzTeaKc.canGive()?'賺到的知識幣會直接存進主遊戲帳號，每天前 3 趟全額、之後一半。★～★★★ 種子隨你選、不會用掉，可以一直挑戰不同難度。':FREE?(GUEST?'免登入':'試玩')+'體驗版：★～★★★ 種子隨你選、不會用掉，可以一直挑戰不同難度；這裡拿到的任何獎勵都不會發放到你的帳號。':'試玩版：獎勵不會真的放進帳號。')+'</li><li><b>樹種</b>：通關任一木柵森林種子後解鎖沙漠，再依序通關至古堡。隨機只抽已解鎖種子，獎勵 +10%。</li><li><b>種子碼</b>：輸入同學給的種子碼，可以玩一樣的地圖、題庫和難度。</li><li><b>輔助模式</b>：敵人變慢、受傷變少。</li><li>平板橫著拿更好玩！</li></ul>';
  d.innerHTML='<div class="plQc">'+h+'<button class="mb pri" id="plQx">知道了</button></div>';document.body.appendChild(d);const x=()=>d.remove();d.onclick=e=>{if(e.target===d)x()};d.querySelector('#plQx').onclick=x}
 function prevTree(){return planted&&planted.map&&treeOK(planted.tree)?planted.tree:grown&&treeOK(treeRes)?treeRes:treeSel}
 function prevHtml(sub){const st=planted?planted.ring:0,tk=prevTree(),rnd=tk==='rand',m0=st?1+.5*(st-1):1,m=st&&rnd?Math.round(m0*1.1*100)/100:m0,lv=prevELv(ringK()),x=v=>Math.round(v*m/10)*10;
- return '<b>④ 獎勵預覽</b>　<small>這一趟最好可以拿到：</small><ul><li>🪙 打倒 BOSS：知識幣 <b>'+x(bossKc(prevELv(ringK(),MZLV.bossLv),rnd?'':tk))+'</b>'+(rnd?' 起':'')+'</li><li>🪙 金寶箱每個最高 <b>'+x(KC_RNG[3][1])+'</b>、寶箱怪擊倒最高 <b>'+x(MIM_KC[1])+'</b></li><li>🪙 通關全員存活再加 <b>'+x(KC_CLEAR[1])+'</b>，精英每隻 '+x(KC_EL)+'</li><li>🛡 裝備最高 <b>神話</b>（BOSS 掉傳說或神話）</li><li>📚 每個寶箱：知識幣、英雄豪華典藏經驗之書必得；技能升級書、研磨劑／洗鍊劑各 50%；極限膠囊 10%（各自獨立）</li><li>🌱 BOSS 有機會掉秘林種子</li><li>'+(FREE?'🧪 體驗版不發放・':'')+'倍率 <b>×'+m+'</b>・'+(st?['','簡單','普通・寶箱出裝備 +10%','困難・寶箱出裝備 +20%'][st]+'・每局都有天氣、精英有特殊能力':'一般')+(assist?'（輔助）':'')+'・題庫：'+sub+'</li></ul>'}
+ return '<b>④ 獎勵預覽</b>　<small>這一趟最好可以拿到：</small><ul><li>🪙 打倒 BOSS：知識幣 <b>'+x(bossKc(prevELv(ringK(),MZLV.bossLv),rnd?'':tk))+'</b>'+(rnd?' 起':'')+'</li><li>🪙 金寶箱每個最高 <b>'+x(KC_RNG[3][1])+'</b>、寶箱怪擊倒最高 <b>'+x(MIM_KC[1])+'</b></li><li>🪙 通關全員存活再加 <b>'+x(KC_CLEAR[1])+'</b>，精英每隻 '+x(KC_EL)+'</li><li>🛡 裝備最高 <b>神話</b>（BOSS 掉傳說或神話）</li><li>📚 每個寶箱：知識幣、英雄豪華典藏經驗之書必得；技能升級書、研磨劑／洗鍊劑各 50%；極限膠囊 10%（各自獨立）</li><li>🌱 BOSS 有機會掉秘林種子</li><li>'+(window.__mzTeaKc.canGive()?'💰 只有知識幣會存進主遊戲・':FREE?'🧪 體驗版不發放・':'')+'倍率 <b>×'+m+'</b>・'+(st?['','簡單','普通・寶箱出裝備 +10%','困難・寶箱出裝備 +20%'][st]+'・每局都有天氣、精英有特殊能力':'一般')+(assist?'（輔助）':'')+'・題庫：'+sub+'</li></ul>'}
 /* ★ 12-12 老師「選擇樹種時的魔物列表改成在獎勵預覽右邊顯示(用去背小圖並顯示怪物屬性和幻境等級)」。屬性目前只是標示(迷宮還沒有屬性相剋) */
 const MEL={goblin:'⛰ 土',bamboo:'🌿 草',slime:'💧 水',fairy:'✨ 光',shroom:'☠ 毒',mole:'⛰ 土',bat:'🌑 暗',vine:'🌿 草',hornet:'🌪 風',crab:'💧 水',stag:'🌿 草',cat:'🌪 風',tree:'🌿 草',xing:'🌸 花'};
 for(const [k,d] of Object.entries(MD))if(d.label)MEL[k]=d.label;
@@ -14742,7 +14765,7 @@ const LOOT_IC={'知識幣':'../muzha-test/img/tea_ui_kc.webp','答題寶物':'..
 function lootFromWh(html){const d=document.createElement('div');d.innerHTML=html||'';const out=[],txt=[];
  d.querySelectorAll('.mzrX>div').forEach(x=>{const t=x.textContent.replace(/\s+/g,' ').trim();let m;
   if(/⚠/.test(t))txt.push(x.innerHTML);
-  else if(m=t.match(/這趟獲得迷宮專用知識幣 (\d+)/))out.push(['../muzha-test/img/tea_ui_kc.webp','迷宮知識幣',m[1]]);
+  else if(m=t.match(/這趟獲得(迷宮專用)?知識幣 (\d+)/))out.push(['../muzha-test/img/tea_ui_kc.webp',m[1]?'迷宮知識幣':'知識幣',m[2]]);
   else if(m=t.match(/換成知識幣 \+(\d+)/))out.push(['../muzha-test/img/angel_joy_m.webp','幻境幣換知識幣',m[1]]);
   else if(m=t.match(/最愛物品 (\d+)/))out.push(['💗','最愛物品留背包',m[1]]);
   else if(m=t.match(/新裝備 (\d+) 件、道具 (\d+) 個/)){if(+m[1])out.push(['🛡️','新裝備入倉庫',m[1]]);if(+m[2])out.push(['🧪','道具入倉庫',m[2]])}

@@ -32253,7 +32253,9 @@ function _applySafeData(raw) {
                         // ★ v4.6.0 — 寵物互動累計(餵對/撫摸/玩耍勝利·取較大值只增不減·供寵物獎章)
                         'petFeedOk','petPat','petPlayWin',
                         // ★ v5.398.0 鐵匠研磨/洗鍊教學:送禮時間/完成時間(時間戳,取較大 ⇒ 換平板不重送、不重跳)
-                        'forgeTutGift','forgeTutDone'];
+                        'forgeTutGift','forgeTutDone',
+                        // ★ v5.873.0 迷宮今天入帳多少知識幣(打包成一個只增不減的數字，見 muzha_bridge.js _kcDay)
+                        'mzKcDay'];
       _numKeys.forEach(k => {
         const c = Number(_cloudStats[k] || 0);
         const l = Number(_medalStats[k] || 0);
