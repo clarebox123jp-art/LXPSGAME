@@ -123,7 +123,12 @@ const art={
  guard:['#ffb629','M-20-14L-8-6L0-21L8-6L20-14L15 8L0 19L-15 8Z','M-12 1H12M0-6V10'],
  flash:['#ff922b','M-21 17L-8 1L-16-6L-2-7L13-22L10-9L22-7L9 3L7 16L0 9Z','M-9 7L8-10'],
  reflect:['#d383ff','M-18 2L-8-16L10-21L19-7L11 14L-8 20Z','M-11 3L3-12M-4 8L11-7'],
- react:['#21edff','M-1-22L4-6L21-4L6 4L1 22L-5 6L-21 3L-6-4Z','M-6 0H6M0-8V8']
+ react:['#21edff','M-1-22L4-6L21-4L6 4L1 22L-5 6L-21 3L-6-4Z','M-6 0H6M0-8V8'],
+ /* ★ 12-23 原本完全不顯示的四種增益補上小圖示：詠唱護盾、不耗耐力、耐力回復加快、控制免疫 */
+ chG:['#b79bff','M0-21L19-11L17 9L0 21L-17 9L-19-11Z','M0-11L3-3L11-3L5 2L7 10L0 5L-7 10L-5 2L-11-3L-3-3Z'],
+ staFree:['#57e88a','M1-23Q17-3 13 9Q9 21 0 21Q-9 21-13 9Q-17-3 1-23Z','M-6 6Q-5 14 3 15'],
+ staUp:['#b4ec3c','M-18 1L0-19L18 1L10 3L0-8L-10 3Z M-18 18L0-2L18 18L10 20L0 9L-10 20Z','M-9-3L0-13L9-3'],
+ ctrlImmune:['#ffd98a','M0-22L18-11V9L0 22L-18 9V-11Z','M-9 0L-2 8L10-7']
 };
 const alias={spdUp:'haste',start:'haste',blkUp:'dr',sureBlock:'dr',relay:'guard',dribble:'flash'};
 const cache=new Map();
