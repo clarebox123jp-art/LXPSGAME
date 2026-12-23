@@ -128,3 +128,30 @@
 #mbox:has(.pl) .pl{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 /* ★ 老師 12-14「左下太多空白了。整體放大文字和圖片盡量填滿」：左邊不再分兩欄(分兩欄後下面會空一大片)，改成一欄撐滿整個高度(game.html 的 #mbox.plfull 規則)，按鈕和字放大 */
 #mbox:has(.pl) .plL .tmstrip{margin-top:0}}
+/* ★ 12-23 老師「iPad 幻境的出發前編組頁，篩選的尺寸縮小，讓下方的英雄選單區塊放大可以看到至少 3 行」
+   只在觸控平板生效(手指操作、寬 700 以上、高 521 以上)：手機(寬不到 700 或高 520 以下)和用滑鼠的電腦都不變。
+   做法：標題縮成一排、篩選兩排各自一列(第二排放不下可左右滑，右緣淡出提示；排序鈕移到最前面才不會被滑出去)、拿掉裝飾字「與你命運交織的夥伴」、英雄格間距縮小。
+   按鈕高度 38px、字 14px 以上(觸控好按、看得清楚)。 */
+@media (pointer:coarse) and (min-width:700px) and (min-height:521px){
+#form .fm-back{top:8px;left:10px;min-height:44px;padding:6px 16px;font-size:17px}
+#form .fm-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:0;min-height:48px;padding:6px 120px 6px 130px}
+#form .fm-top h2{font-size:22px;letter-spacing:3px}
+#form .fm-top p{font-size:15px;margin:0;letter-spacing:1px}
+#form .fm-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;padding:5px 10px 1px}
+#form .fm-bar::-webkit-scrollbar{display:none}
+#form .fm-bar>*{flex:none}
+#form .fm-bar span{font-size:14px}
+#form .fm-bar button{font-size:15px!important;padding:3px clamp(7px,.9vw,12px)!important;min-height:38px!important}
+#form .fm-bar2{column-gap:10px;padding-top:4px;padding-right:30px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
+#form .fm-bar2 .fm-sort{order:-1;margin-left:0}
+#form #mztBar{font-size:14px!important;padding:3px 12px!important;margin:3px 10px 3px!important}
+#form .fm-fate{display:none}
+#form .fm-grid{gap:8px;padding:6px 10px 16px}
+#form .fm-card .fn{font-size:clamp(15px,1.35vw,18px);padding:3px 3px 0;line-height:1.2}
+#form .fm-card .fn small{display:block;font-size:clamp(13px,1.1vw,15px);margin-top:0;white-space:nowrap}
+#form .fm-card .htag{font-size:clamp(13px,1.05vw,14px);padding:0 2px 4px;line-height:1.25}
+}
+/* 高度不夠(iPad 橫向再扣掉 Safari 網址列)：英雄圖稍微壓扁一點，才排得下 3 行 */
+@media (pointer:coarse) and (min-width:700px) and (min-height:521px) and (max-height:730px){
+#form .fm-card img,#form .fm-card .nopic{aspect-ratio:1.42}
+}
