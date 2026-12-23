@@ -365,6 +365,7 @@ function css(){if($('teaCss'))return;var s=document.createElement('style');s.id=
 +'#teaHud{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:9500;flex-wrap:wrap}'
 +'#teaHud span{padding:5px 12px;border-radius:999px;background:rgba(20,16,50,.82);border:2px solid #f2b632;color:#fff6d0;font-weight:800;font-size:14px}'
 +'#teaS.sm #teaHud{left:4px;top:3px;gap:4px}#teaS.sm #teaHud span{font-size:11px;padding:2px 8px;border-width:1px}#teaS.sm #teaHelp{font-size:10px;padding:2px 8px;bottom:2px}#teaS.sm .teaT{font-size:12px;padding:3px 9px}#teaS.sm .teaT.far{min-width:26px;min-height:24px;font-size:12px;padding:1px 7px}'
++'.teaT[data-id="stars"]{display:none!important}'   /* ★ T1218eq 老師：茶館右側的天賦星盤按鈕移除(和左側那顆功能重複；J 鍵和左側按鈕照舊) */
 +'.teaNm.pOn{background:#ffd23a;color:#3a2400;border-color:#fff}.teaNm{position:absolute;transform:translate(-50%,0);margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(20,16,50,.78);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}#teaS.sm .teaNm{font-size:11px;padding:0 6px;margin-top:2px}'
 +'#teaTW{position:absolute;left:10px;top:50px;z-index:9500;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}'
 +'#teaOp{pointer-events:auto;display:flex;gap:5px;align-items:center}#teaOpL,#teaFind{display:flex;align-items:center;gap:4px;min-height:30px;padding:2px 10px;border-radius:999px;border:2px solid #f2b632;background:linear-gradient(#2b3358,#1a1d2e);color:#fff6d0;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}#teaOpL.off{opacity:.75;cursor:default}#teaOpC{width:17px;height:17px;margin:0;accent-color:#f2b632}#teaS.sm #teaOpL,#teaS.sm #teaFind{font-size:12px;min-height:26px;padding:1px 8px;border-width:1px}'
@@ -681,7 +682,7 @@ function accOutAsk(){A.showModal('<h2>👤 登出帳號</h2><p>要登出嗎？�
   $('teaAcO1').onclick=function(){out(false)};$('teaAcO2').onclick=function(){out(true)}}
 function accInit(){accPaint();if(window.__mzName?.linked())return;if(window.MZNet||accFlag()||(window.__mzMP&&window.__mzMP.on))accNet(function(N){if(N)try{N.ready().then(accGm,function(){})}catch(e){}})}
 function spotById(id){var a=CFG.spots.concat((chOn()?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:c[5]||'🪑',chair:c}}));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
-function allSpots(all){return CFG.spots.concat(((all?CHAIR_ON:chOn())?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:c[5]||'🪑',chair:c}}))}   /* all＝畫按鈕用(坐下圖還在載入時也先畫好、先藏著)；平常＝自己的英雄有坐下圖才算 */
+function allSpots(all){return CFG.spots.filter(function(s){return s.id!=='stars'}).concat(((all?CHAIR_ON:chOn())?CFG.chairs:[]).map(function(c,i){return {id:'chair'+i,x:c[0],y:c[1],n:'坐下',ic:c[5]||'🪑',chair:c}}))}   /* all＝畫按鈕用(坐下圖還在載入時也先畫好、先藏著)；平常＝自己的英雄有坐下圖才算 */
 /* ---------- 畫面上的東西 ---------- */
 /* 水面波光：十字星光。流暢模式只放三分之一 */
 function sparkHtml(){var h='',lt=liteOn();(CFG.spark||[]).forEach(function(q,i){if(lt&&i%3)return;var r=(i*37%17)/17,r2=(i*53%23)/23;h+='<i class="teaWs" style="left:'+q[0]+'%;top:'+q[1]+'%;--s:'+(3.5+r*3.5).toFixed(1)+'px;--d:'+(2.2+r2*2.6).toFixed(2)+'s;--dl:-'+(r*4.7).toFixed(2)+'s"></i>'});return h}
@@ -1245,7 +1246,7 @@ function openShop(msg){
    不能交易：至寶、上鎖(愛心)的裝備、已經指定給英雄穿的裝備、招募券(SSR／UR 券本來就不在可選清單裡)。
    傳輸：每個人只寫自己的大廳欄位(好友碼＋交易狀態)，兩邊互相看對方的狀態一步一步往下走；雙方都按「確認交易」後才交換資料，兩邊都收齊才各自入庫。
    緊急關閉：window._mzTeaTradeOff=1 */
-var nearP=null,LT=null,LT_ACT={},LT_HUM=[],LT_SIG='',LT_NO={},LT_TOLD='';
+var LT_WK=0,nearP=null,LT=null,LT_ACT={},LT_HUM=[],LT_SIG='',LT_NO={},LT_TOLD='';
 function ltPid(){try{return (window.MZSocial&&window.MZSocial.pid&&window.MZSocial.pid())||''}catch(e){return ''}}
 function ltParse(o){var d=String(o&&o.d||'');if(d.slice(0,3)!=='L1|')return null;var a=d.split('|');return {pid:a[1]||'',peer:+a[2]||0,nonce:a[3]||'',ph:a[4]||'',offer:a[5]||'',seq:+a[6]||0,total:+a[7]||0,ack:+a[8]||0,chunk:a[9]||''}}
 function ltClean(s){return String(s==null?'':s).replace(/[|,.\u0001]/g,' ')}
@@ -1254,7 +1255,7 @@ function ltSumList(s){return String(s||'').split(',').filter(Boolean).map(functi
 function ltItemN(k){for(var i=0;i<SHOP.length;i++)if(SHOP[i][0]===k)return SHOP[i][1];return k}
 function ltPub(){if(!NET||!NET.actSet)return;var T=LT,s='1|'+ltPid()+'|';if(T&&T.ph!=='q'){var tx=T.ph==='s'||T.ph==='d';s+=T.peer+'|'+T.nonce+'|'+T.ph+'|'+(tx?'':ltSum(T.mine))+'|'+(T.seq|0)+'|'+(T.pay?T.pay.length:0)+'|'+(T.recv?T.recv.length:0)+'|'+(T.ph==='s'&&T.pay&&T.seq<T.pay.length?T.pay[T.seq]:'')}else s+='0||||0|0|0|';NET.actSet(s)}
 function ltName(s){try{return NET.nameOf(s)||(s+'P')}catch(e){return s+'P'}}
-function ltCan(){var w=W(),out=[];SHOP.forEach(function(x){var n=w.i[x[0]]|0;if(n>0)out.push({c:'i',k:x[0],max:n})});(w.g||[]).forEach(function(q){if(q.on||q.fav||q.hold||q.out||q.lk||q.tre)return;out.push({c:'g',q:q,max:1})});return out}
+function ltCan(){var w=W(),out=[];SHOP.forEach(function(x){var n=w.i[x[0]]|0;if(n>0)out.push({c:'i',k:x[0],max:n})});LT_WK=0;(w.g||[]).forEach(function(q){if(q.on||q.fav||q.hold||q.out||q.lk||q.tre)return;var wk='';try{wk=A.gearWk(q)}catch(e){}if(wk){LT_WK++;return}out.push({c:'g',q:q,max:1})});return out}
 function ltStart(seat){if(window._mzTeaTradeOff){A.toast('交易功能暫時關閉',2000);return}if(LT){A.toast('你已經有一筆交易在進行',2000);return}var pa=ltParse(LT_ACT[seat]);if(!pa){A.toast(ltName(seat)+' 那邊還沒準備好（可能是舊版本），等一下再試',2800);return}if(pa.ph&&pa.ph!=='x'&&pa.ph!=='d'&&pa.peer){A.toast(ltName(seat)+' 正在和別人交易，等一下再試',2400);return}
  LT={peer:seat,nonce:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:'a',mine:[],t0:Date.now()};ltPub();ltDraw(1)}
 function ltEnd(msg,rej){if(LT&&rej)LT_NO[LT.nonce]=1;var was=LT;LT=null;LT_SIG='';if(was&&was.ph!=='q'&&NET&&NET.actSet){NET.actSet('1|'+ltPid()+'|'+was.peer+'|'+was.nonce+'|x||0|0|0|');setTimeout(function(){if(!LT)ltPub()},1500)}else ltPub();if($('ltBox')){A.closeModal();hud()}if(msg)A.toast(msg,2600)}
@@ -1290,7 +1291,7 @@ function ltDraw(force){var T=LT;if(!T||!open)return;var mine=$('ltBox'),m=$('mod
  else if(T.ph==='a')h+='<p style="font-size:20px">等待 <b>'+nm+'</b> 回應…</p><div class="row"><button class="mb" id="ltNo">取消</button></div>';
  else if(T.ph==='s')h+='<p style="font-size:20px">正在交換東西，請不要離開…（'+((T.seq|0)+(T.recv?T.recv.length:0))+'/'+((T.pay?T.pay.length:0)+(T.pTot|0))+'）</p>';
  else if(T.ph==='d')h+='<p style="font-size:20px">'+(T.got&&T.got.length?'收到的東西已經放進個人倉庫：':'這次沒有收到東西。')+'</p>'+(T.got||[]).map(function(t){return ltRow({c:'i',t:t})}).join('')+'<div class="row"><button class="mb pri" id="ltDone">好</button></div>';
- else if(T.pick){var C=T.pick;h+='<p class="plh" style="font-size:18px">勾選要給 '+nm+' 的東西（最多 4 樣）</p><div class="teaScr" style="text-align:left;max-height:46vh">'+(C.length?C.map(function(q,j){var cur=T.mine.filter(function(z){return z.c===q.c&&(q.c==='g'?z.q.gid===q.q.gid:z.k===q.k)})[0];return '<label class="bagR" style="font-size:18px;cursor:pointer"><input type="checkbox" data-j="'+j+'"'+(cur?' checked':'')+' style="width:26px;height:26px"><span class="bi">'+(q.c==='g'?A.gearIco(q.q,36):(A.itemIc?A.itemIc(q.k):A.icI(q.k)))+'</span><div style="flex:1"><b>'+e(q.c==='g'?(q.q.rn?q.q.rn+'・':'')+q.q.n:ltItemN(q.k))+'</b>'+(q.c==='g'?'<small style="display:block">'+e(q.q.slotN||'')+'</small>':'')+'</div>'+(q.max>1?'<input type="number" min="1" max="'+q.max+'" value="'+(cur?Math.min(cur.n,q.max):1)+'" data-n="'+j+'" style="width:80px;font-size:18px"> / '+q.max:'')+'</label>'}).join(''):'<p>倉庫裡沒有可以交易的東西</p>')+'</div><div class="row"><button class="mb pri" id="ltPut">放入交易</button><button class="mb" id="ltPx">取消</button></div>'}
+ else if(T.pick){var C=T.pick;h+='<p class="plh" style="font-size:18px">勾選要給 '+nm+' 的東西（最多 4 樣）</p><div class="teaScr" style="text-align:left;max-height:46vh">'+(C.length?C.map(function(q,j){var cur=T.mine.filter(function(z){return z.c===q.c&&(q.c==='g'?z.q.gid===q.q.gid:z.k===q.k)})[0];return '<label class="bagR" style="font-size:18px;cursor:pointer"><input type="checkbox" data-j="'+j+'"'+(cur?' checked':'')+' style="width:26px;height:26px"><span class="bi">'+(q.c==='g'?A.gearIco(q.q,36):(A.itemIc?A.itemIc(q.k):A.icI(q.k)))+'</span><div style="flex:1"><b>'+e(q.c==='g'?(q.q.rn?q.q.rn+'・':'')+q.q.n:ltItemN(q.k))+'</b>'+(q.c==='g'?'<small style="display:block">'+e(q.q.slotN||'')+'</small>':'')+'</div>'+(q.max>1?'<input type="number" min="1" max="'+q.max+'" value="'+(cur?Math.min(cur.n,q.max):1)+'" data-n="'+j+'" style="width:80px;font-size:18px"> / '+q.max:'')+'</label>'}).join(''):'<p>倉庫裡沒有可以交易的東西</p>')+'</div>'+(LT_WK?'<p style="font-size:15px;color:#b3261e;margin:6px 0 0">🔒 有 '+LT_WK+' 件裝備鑲了寶石、強化過或研磨過，暫時不能交易（鑲寶石的請先到工作台把寶石拆下來）。</p>':'')+'<div class="row"><button class="mb pri" id="ltPut">放入交易</button><button class="mb" id="ltPx">取消</button></div>'}
  else{var ok=T.ph==='k'||T.ph==='g',pok=T.pph==='k'||T.pph==='g',col=function(t,L,k,g){return '<div style="flex:1;min-width:0;border:3px solid '+(k?'#3fc070':'#e2cf9e')+';border-radius:14px;padding:8px;background:'+(k?'#f0fff2':'#fff')+'"><b style="font-size:19px">'+t+(k?' ✔':'')+(g?' 🟢':'')+'</b>'+(L.length?L.map(ltRow).join(''):'<p style="color:#888">還沒放東西</p>')+'</div>'};
   h+='<div style="display:flex;gap:12px;text-align:left">'+col('我',ltSumList(ltSum(T.mine)),ok,T.ph==='g')+col(nm,ltSumList(T.their),pok,T.pph==='g')+'</div><p style="font-size:15px;color:#6a5a40;margin:8px 0">至寶、上鎖（愛心）的裝備、已經給英雄穿的裝備、招募券都不能交易。雙方都按「確認物品」後才能按「確認交易」。</p><div class="row"><button class="mb" id="ltPick"'+(ok?' disabled style="opacity:.5"':'')+'>🎒 從倉庫選</button><button class="mb" id="ltOk">'+(ok?'↩ 取消確認':'✔ 確認物品')+'</button><button class="mb pri" id="ltGo"'+(T.ph==='k'&&pok?'':' disabled style="opacity:.5"')+'>'+(T.ph==='g'?'等待對方…':'確認交易')+'</button><button class="mb" id="ltNo">✖ 取消交易</button></div>'}
  h+='</div>';modal(h);
@@ -1324,13 +1325,18 @@ function potPick(p){var L=A.potList(),e=A.esc;if(!L.length){A.toast('目前沒�
    ・連線：只在茶館、只動自己個人倉庫裡的裝備，迷宮裡不能做；每次洗鍊、研磨都寫進倉庫紀錄(道具編號、原本→之後)。 */
 var FG_BIG=.2,FG_PRICE={g:1500,r:500},FG_WEEK=10,FG_N={g:'裝備研磨劑',r:'裝備洗鍊劑'},FG_IC={g:'🧪',r:'🎲'};
 var FG_POOL=[{id:'af_hp',k:'hp',min:4,max:12,w:10},{id:'af_atk',k:'atk',min:2,max:8,w:10},{id:'af_sp',k:'sp',min:2,max:8,w:10},{id:'af_spd',k:'spd',min:2,max:6,w:8},{id:'af_dodge',k:'dodge',min:3,max:8,w:6},{id:'af_crit',k:'crit',min:3,max:10,w:6},{id:'af_dr',k:'dr',min:2,max:6,w:6},
- {id:'af_na_dmg',k:'naDmg',min:3,max:10,w:6},{id:'af_sk_dmg',k:'skDmg',min:3,max:10,w:6},{id:'af_burst_dmg',k:'burstDmg',min:3,max:10,w:5},{id:'af_open_shield',k:'openShield',min:12,max:20,w:4,slot:'acc'}];
+ {id:'af_na_dmg',k:'naDmg',min:3,max:10,w:6},{id:'af_sk_dmg',k:'skDmg',min:3,max:10,w:6},{id:'af_burst_dmg',k:'burstDmg',min:3,max:10,w:5},{id:'af_open_shield',k:'openShield',min:12,max:20,w:4,slot:'acc'},
+ /* ★ T1218eq 老師 12-23「裝備的屬性開放洗練和研磨」：原本只有上面 11 種能磨，迷宮裝備另外 5 種(生命%、全傷害、回血、生命上限、開場能量)補進來；w:0＝洗鍊不會抽到(只能研磨) */
+ {id:'af_hp_pct',k:'hpPct',min:3,max:11,w:6},{id:'af_all_dmg',k:'allDmg',min:3,max:9,w:4},{id:'af_regen',k:'regenPct',min:1,max:3,w:3},{id:'af_hp_max',k:'hpMax',min:15,max:30,w:4},{id:'af_open_en',k:'openEnergy',min:1,max:1,w:0}];
+/* 研磨上限：每種詞條的最高值(現有裝備裡出現過的最高值)；稀有 60%、史詩 75%、傳說 90%、神話 100%，但不會低於原本(主遊戲)的上限。window._mzGrindOld=1 回到舊上限 */
+var FG_TOP={hp:12,atk:10,sp:10,spd:15,dodge:9,crit:11,dr:10,naDmg:10,skDmg:10,burstDmg:10,openShield:25,hpPct:12,allDmg:10,regenPct:4,hpMax:40,openEnergy:1},FG_RF={rare:.6,epic:.75,legend:.9,mythic:1};
+function fgMax(e,g){var d=fgDef(e.k);if(!d)return 0;if(window._mzGrindOld||!g)return d.max;return Math.max(d.max,Math.round((FG_TOP[e.k]||d.max)*(FG_RF[g.r]||.6)))}
 var FG_R={rare:0,epic:1,legend:2,mythic:3},FG={m:'g',gid:'',sel:-1,pend:null,busy:0,msg:''};
 function fgDef(k){for(var i=0;i<FG_POOL.length;i++)if(FG_POOL[i].k===k)return FG_POOL[i];return null}
 function fgBag(w){w.fg=w.fg||{g:0,r:0,gift:0,wk:'',bg:0,br:0};return w.fg}
 function fgWk(w){var f=fgBag(w),d=new Date(Date.now()+8*3600e3),mon=Math.floor(d.getTime()/864e5)-(d.getUTCDay()+6)%7,k='w'+mon;if(f.wk!==k){f.wk=k;f.bg=0;f.br=0}return f}
 /* 研磨算式(主遊戲 _lxpsGrindCalc) */
-function fgGrind(e){var d=fgDef(e.k),v=+e.v||0;if(!d)return {ok:false,why:'none'};if(v>=d.max)return {ok:false,why:'max',v:v,max:d.max};return {ok:true,v:v,max:d.max,s:Math.min(d.max,v+Math.max(1,Math.round(v*.5))),b:Math.min(d.max,Math.max(v+1,v*2))}}
+function fgGrind(e,g){var d=fgDef(e.k),v=+e.v||0,mx=fgMax(e,g);if(!d)return {ok:false,why:'none'};if(v>=mx)return {ok:false,why:'max',v:v,max:mx};var st=function(x){return Math.min(mx,x+Math.max(1,Math.round(x*.5)))};return {ok:true,v:v,max:mx,s:st(v),b:Math.min(mx,Math.max(v+1,v*2)),st:st}}
 /* ★ 12-19 老師「統一說法：現在的精練改名強化。用來提升裝備 +1～+5 用。工作臺新增強化」：
    強化＝用魔物材料(可強化的那些，普通算 1 點、優質算 2 點)把裝備從 +0 升到 +5；每 +1 讓這件裝備所有詞條數值 +20%(12-20 由 +10% 改；+5 共 +100%，在 eqSum 套用，不改原本詞條)。
    需要點數 +1:2／+2:3／+3:4／+4:5／+5:6；成功率 100／90／80／70／60%；失敗只用掉材料、不會掉級。
@@ -1349,13 +1355,13 @@ function fgEnGo(gid){var w=W(),g=fgFind(w,gid);if(FG.busy||!g)return;var lv=g.en
  var free=smithIn()&&Math.random()<.3;if(!free)enPay(w,c);var ok=Math.random()<EN_RATE[lv];if(ok)g.en=lv+1;
  A.whLog(ok?'強化（成功）':'強化（失敗）',g,'+'+lv+(ok?' → +'+(lv+1):' 維持')+(free?'；鐵匠：材料沒有消耗':'；用掉材料 '+c+' 點'));save();
  FG.busy=1;A.sfx('sfx-recharge',.5);fgFx(ok?'⚒️ 強化成功！':'強化失敗…',ok?('+'+lv+' → +'+(lv+1)+'，詞條數值 +'+((lv+1)*20)+'%'):'這次沒成功，裝備維持 +'+lv+(free?'（鐵匠幫你省下材料了）':''),ok&&lv+1>=EN_MAX,function(){FG.busy=0;if(free)FG.msg='🔨 鐵匠的手藝：這次材料沒有消耗！';A.sfx(ok?'sfx-level-up':'sfx-quiz-wrong',.6);fgEnGear(g)})}
-function fgCan(g,m){if(m==='e')return (g.en|0)<EN_MAX;return (g.fx||[]).some(function(e){return m==='r'||fgGrind(e).ok})}
+function fgCan(g,m){if(m==='e')return (g.en|0)<EN_MAX;return (g.fx||[]).some(function(e){return m==='r'||fgGrind(e,g).ok})}
 /* 洗鍊可以抽到的詞條(主遊戲 _lxpsRerollPool：部位限制一樣、可以和別條重複) */
 function fgPool(g){return FG_POOL.filter(function(d){return !d.slot||d.slot===g.slot})}
 function fgRoll(g){var p=fgPool(g),t=0,i,r;for(i=0;i<p.length;i++)t+=p[i].w;r=Math.random()*t;for(i=0;i<p.length;i++){r-=p[i].w;if(r<0)break}var d=p[Math.min(i,p.length-1)];return {k:d.k,v:d.min+Math.floor(Math.random()*(d.max-d.min+1))}}
 function fgFind(w,gid){for(var i=0;i<w.g.length;i++)if(w.g[i].gid===gid)return w.g[i];return null}
 function fgKeep(){var w=W(),p=FG.pend;if(!p)return;FG.pend=null;var g=fgFind(w,p.gid);if(g)A.whLog('洗鍊（保留原有）',g,A.effTxt(p.old)+'；沒換成 '+A.effTxt(p.nw));save()}
-function fgTag(e){var d=fgDef(e.k),v=+e.v||0;return !d?'沒有最高值，不能研磨':v>=d.max?'已經最高':v+' / 最高 '+d.max}
+function fgTag(e){var d=fgDef(e.k),v=+e.v||0,g=null;try{g=fgFind(W(),FG.gid)}catch(x){}var mx=fgMax(e,g);return !d?'沒有最高值，不能研磨':v>=mx?'已經最高':v+' / 最高 '+mx}
 // 木柵魔物野帳。評級來自魔物基礎資料，不參與戰鬥結算。
 const fieldNotes={
  goblin:['天沒亮就摸進竹林，背袋裡的筍殼常常一路掉到藏身處。','看準蓄力的空檔往側面閃。','留心腳下的土坑。'],
@@ -1545,8 +1551,8 @@ function fgGear(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){
  var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.esc(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
  if(FG.pend){h+=A.gfChoices([FG.pend.old,FG.pend.nw],'🎲 洗鍊出新的詞條了！選 1 個留下：')+'<p style="font-size:12px;color:#777;margin:4px 0 0">沒有選就離開，會保留原有的詞條。</p>'}
  else if(!ef){h+='<p class="tgQ">👆 先點上面一條發亮的詞條</p>';dis='先選詞條'}
- else if(m==='g'){var c=fgGrind(ef);if(!c.ok){h+='<p class="tgQ">「'+e(A.effTxt(ef))+'」'+(c.why==='max'?'已經是最高值了，不能再研磨':'沒有最高值，不能研磨（可以改用洗鍊換成別的詞條）')+'</p>';dis=c.why==='max'?'已經最高':'不能研磨'}
-   else h+='<p class="tgQ">研磨「'+e(A.effTxt(ef))+'」（'+fgTag(ef)+'）</p><p style="margin:2px 0;font-size:14px">成功 80% → <b>'+e(A.effTxt({k:ef.k,v:c.s}))+'</b><br>大成功 20% → <b style="color:#c2410c">'+e(A.effTxt({k:ef.k,v:c.b}))+'</b></p>'}
+ else if(m==='g'){var c=fgGrind(ef,g);if(!c.ok){h+='<p class="tgQ">「'+e(A.effTxt(ef))+'」'+(c.why==='max'?'已經是最高值了，不能再研磨':'沒有最高值，不能研磨（可以改用洗鍊換成別的詞條）')+'</p>';dis=c.why==='max'?'已經最高':'不能研磨'}
+   else h+='<p class="tgQ">研磨「'+e(A.effTxt(ef))+'」（'+fgTag(ef)+'）</p><p style="margin:2px 0;font-size:14px">成功 80% → <b>'+e(A.effTxt({k:ef.k,v:c.s}))+'</b><br>大成功 20% → <b style="color:#c2410c">'+e(A.effTxt({k:ef.k,v:c.b}))+'</b>　<small>（這件最高可磨到 '+e(A.effTxt({k:ef.k,v:c.max}))+'）</small>'+(smithIn()?'<br><b style="color:#9b4700">🔨 鐵匠在隊伍裡：30% 機率額外再提升 1 階段！</b>':'')+'</p>'}
  else h+='<p class="tgQ">洗鍊「'+e(A.effTxt(ef))+'」</p><p style="margin:2px 0;font-size:14px">會從 <b>'+fgPool(g).length+'</b> 種詞條裡隨機抽一種（可能和原本一樣），抽完再選要不要換。</p>';
  if(!FG.pend&&!dis&&n<=0)dis='沒有'+nm+'了';
  h+='</div><div class="row">'+(FG.pend?'':'<button class="mb pri" id="fgGo" style="min-height:44px"'+(dis?' disabled style="opacity:.5"':'')+'>'+(dis||FG_IC[m]+' '+(m==='g'?'研磨':'洗鍊')+'（用掉 1 個，還有 '+n+'）')+'</button>')+'<button class="mb" id="fgBk" style="min-height:44px">🔄 換一件裝備</button><button class="mb" id="teaX" style="min-height:44px">離開工作桌</button></div>';
@@ -1557,7 +1563,7 @@ function fgGear(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){
  $('teaX').onclick=function(){if(FG.pend)fgKeep();A.closeModal();hud()}}
 function fgGo(){var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,i=FG.sel;if(FG.busy||FG.pend||!g||!(i>=0)||!g.fx[i])return;if((m==='g'?f.g:f.r)<=0)return;
  var ef=g.fx[i];
- if(m==='g'){var c=fgGrind(ef);if(!c.ok)return;var big=Math.random()<FG_BIG,nv=big?c.b:c.s,old={k:ef.k,v:ef.v};f.g-=1;ef.v=nv;A.whLog(big?'研磨（大成功）':'研磨（成功）',g,A.effTxt(old)+' → '+A.effTxt(ef));save();
+ if(m==='g'){var c=fgGrind(ef,g);if(!c.ok)return;var big=Math.random()<FG_BIG,nv=big?c.b:c.s,old={k:ef.k,v:ef.v},ex=smithIn()&&nv<c.max&&Math.random()<.3;if(ex)nv=c.st(nv);   /* ★ T1218eq 鐵匠專屬玩法：研磨 30% 機率額外提升 1 階段，最高到上限 */f.g-=1;ef.v=nv;g.gr=1;A.whLog(big?'研磨（大成功）':'研磨（成功）',g,A.effTxt(old)+' → '+A.effTxt(ef)+(ex?'；鐵匠：額外提升 1 階段':''));save();if(ex)FG.msg='🔨 鐵匠的手藝：額外再提升 1 階段！';
    FG.busy=1;A.sfx('sfx-recharge',.5);fgFx(big?'✨ 大成功！':'🧪 研磨成功',A.effTxt(old)+' → '+A.effTxt(ef),big,function(){FG.busy=0;A.sfx(big?'sfx-level-up':'sfx-statup',.6);fgGear()})}
  else{var nw=fgRoll(g);f.r-=1;FG.pend={gid:g.gid,i:i,old:{k:ef.k,v:ef.v},nw:nw};save();FG.busy=1;A.sfx('sfx-recharge',.5);fgFx('🎲 洗鍊出…',A.effTxt(nw),false,function(){FG.busy=0;A.sfx('sfx-summon-reveal',.5);fgGear()})}}
 function fgChoose(rep){var w=W(),p=FG.pend;if(!p||FG.busy)return;var g=fgFind(w,p.gid);FG.pend=null;if(!g||!g.fx[p.i]){fgGear();return}
