@@ -19275,7 +19275,7 @@ addEventListener('keydown',ev=>{try{if(!S0||paused||!N9S.pick||N9S.s!==S0)return
 /* --- 5 舉起：丟出去 --- */
 function n9Throw(l){const st=n9State(),e=l.e;st.l=null;e.n9lift=0;const ap=aimPt();let a=ap?aimAng(null,ap):(S0.dir===0?-Math.PI/2:S0.dir===2?Math.PI/2:S0.face>0?0:Math.PI);if(!isFinite(a))a=S0.face>0?0:Math.PI;
  e.n9thr=1;e.y=S0.y;st.thr.push({e,vx:Math.cos(a)*880,vy:Math.sin(a)*880,t:l.hv?3:1.1,atk:l.atk,hv:l.hv,hit:new Set()});addTxt(S0.x,S0.y-130,'丟出去！','#ffd27a',1);try{swingSnd(l.h,1)}catch(_){}hero().atkA=.3}
-function n9ThrowEnd(o,wall){const e=o.e;e.n9thr=0;e.jz=0;try{e.gh=hAt(e.x,e.y-4)}catch(_){}if(e.hp<=0)return;shake=Math.max(shake,wall?12:6);try{sfx('heavy')}catch(_){}fx({k:'ring',x:e.x,y:e.y-20,r:wall?70:44,c:'#ffd27a'});addTxt(e.x,e.y-e.d.h-20,wall?'撞牆！':'摔落！','#ffd27a',1);
+function n9ThrowEnd(o,wall){const e=o.e;e.n9thr=0;e.jz=0;try{e.gh=hAt(e.x,e.y-4)}catch(_){}if(e.hp<=0)return;shake=Math.max(shake,wall?12:6);try{sfx('heavy')}catch(_){}/* ★ 12-23 大力士丟出去的落地原本只有一圈細線，改播和「泰山壓頂」打 BOSS 同一套巨岩砸地 */fx({k:'chargeWave',x:e.x,y:e.y,r:wall?120:90,life:.45,el:'earth'});try{wfxAt('tpl/T11',e.x,e.y-e.d.h*.5,wall?230:180,1050)}catch(_){}addTxt(e.x,e.y-e.d.h-20,wall?'撞牆！':'摔落！','#ffd27a',1);
  if(o.hv)dmgEnemy(e,o.hv,{normal:1,heavy:1,any:1});else dmgEnemy(e,o.atk*(wall?3:2)*SKM,{skill:1,any:1});if(e.hp>0)addSt(e,'stun',1)}
 /* --- 6 引力：碰撞 --- */
 function n9GravHit(G){if(G.done)return;G.done=1;const live=G.es.filter(e=>e.hp>0),n=live.length,mul=1+Math.min(1,.2*Math.max(0,n-1));
@@ -19381,7 +19381,7 @@ if(n9On()){
  {const _o=SK.strong.s1;HD.strong.s1.d='把 1 名敵人舉到頭上帶著走 '+N9.LIFT+' 秒，再朝前方丟出去撞牆：攻擊 300% 傷害並暈眩 1 回合，路上被砸到的敵人也受攻擊 150% 傷害（BOSS 太重舉不動，改成攻擊 200% 並暈眩 1 回合）';SKIC['泰山壓頂']=['🏋️','atk'];
   SK.strong.s1=h=>{if(folCtx())return _o(h);const st=n9State();if(st.l)return false;const t=needT(300);if(!t)return false;if(t.boss||t.n9thr||t.n9g||t.mimV){if(t.boss)addTxt(S0.x,S0.y-118,'太重了舉不動！改用泰山壓頂','#ffd27a');return _o(h)}
    {const g=Math.atan2(t.y-S0.y,t.x-S0.x),d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-40);dashTo(Math.cos(g)*d,Math.sin(g)*d)}if(dist(S0.x,S0.y,t.x,t.y)>120){toast('太遠了，抓不到');return false}
-   if(!S0.bt)startBattle(t,1);n9Calm(t);t.n9lift=1;t.awake=1;st.l={e:t,t:N9.LIFT,h,atk:h.d.atk};addTxt(S0.x,S0.y-130,'舉起來了！'+N9.LIFT+' 秒後丟出去','#ffd27a',1);try{sfx('heavy')}catch(_){}}}
+   if(!S0.bt)startBattle(t,1);n9Calm(t);t.n9lift=1;t.awake=1;st.l={e:t,t:N9.LIFT,h,atk:h.d.atk};fx({k:'chargeWave',x:S0.x,y:S0.y,r:80,life:.45,el:'earth'});addTxt(S0.x,S0.y-130,'舉起來了！'+N9.LIFT+' 秒後丟出去','#ffd27a',1);try{sfx('heavy')}catch(_){}}}
  /* 6 引力：太空人 技能1 */
  HD.astron.s1.d='周圍所有敵人飄到半空中失去控制 '+N9.GRAV+' 秒，再被吸到同一點互相碰撞：特技 180% 傷害，每多撞 1 隻 +20%（最多 +100%）。BOSS 吸不動，但在旁邊會被撞傷';SKIC['無重力漂浮']=['🪐','ctrl'];
  SK.astron.s1=h=>{const st=n9State(),all=enemiesNear(S0.x,S0.y,330*chRM(CH_MUL)).filter(e=>e.hp>0&&!e.hidden&&!e.n9lift&&!e.n9thr&&!e.n9g&&!e.mimV);if(!all.length){if(!folCtx())toast('附近沒有敵人');return false}
