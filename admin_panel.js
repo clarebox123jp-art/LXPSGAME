@@ -1874,6 +1874,24 @@ async function _showAdminStatsPanelImpl(){
         <div id="_admin-petsys-result" style="margin-top:10px;font-size:14px;"></div>
       </div>
 
+      <!-- ★ v5.876.0(老師 12-24)— 💠 UR 靈魂碎片封印：預設封印(學生看得到、可累計、不能合成)；確認普爾非力雅沒有 BUG 後在這裡解除 -->
+      <div id="_admin-urseal-section" style="background:rgba(40,18,44,0.55);border:2px solid rgba(255,120,180,0.55);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:18px;font-weight:700;color:#ffc4dc;margin-bottom:8px;">💠 0e. UR 靈魂碎片封印(合成 UR 自選卷)</div>
+        <div style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:1.55;">
+          打倒木柵 BOSS「普爾非力雅」會掉 <b>UR 靈魂碎片</b>，30 個可合成 1 張 UR 自選召喚卷。<br>
+          ・<b>封印中(預設)</b>：學生看得到碎片、照常累計、照常記帳，但召喚星空的合成鈕顯示「🔒 暫時封印中」，<b>不能合成</b>。<br>
+          ・<b>解除封印</b>：確認這隻 BOSS 沒有 BUG 之後再按；學生重新打開召喚星空就能合成。<br>
+          ・可以隨時重新封印；<b>不會刪除任何碎片或紀錄</b>。設定寫在雲端 gameConfig/urShardSeal。
+        </div>
+        <div id="_admin-urseal-status" style="font-size:15px;color:#ffd9e8;margin-bottom:12px;padding:9px 12px;background:rgba(0,0,0,0.4);border-radius:6px;font-weight:700;">載入中...</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="_admin-urseal-reload" style="flex:1;min-width:120px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(120,130,255,0.18);border:2px solid #8890ff;color:#cdd2ff;border-radius:8px;cursor:pointer;font-family:inherit;">🔄 重新讀取狀態</button>
+          <button id="_admin-urseal-open" style="flex:1;min-width:120px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(80,220,120,0.2);border:2px solid #55dd88;color:#bfffd2;border-radius:8px;cursor:pointer;font-family:inherit;">🔓 解除封印(學生可合成)</button>
+          <button id="_admin-urseal-close" style="flex:1;min-width:120px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(220,90,90,0.2);border:2px solid #dd6666;color:#ffcaca;border-radius:8px;cursor:pointer;font-family:inherit;">🔒 重新封印</button>
+        </div>
+        <div id="_admin-urseal-result" style="margin-top:10px;font-size:14px;"></div>
+      </div>
+
       <!-- ★ v5.16.0 — 動態題庫擴充(動態內容層第一期):GM 遊戲內直接新增題目 → Firestore dynamicContent → 全體玩家下次開機自動合併,免改檔免部署 -->
       <div id="_admin-dynquiz-section" style="background:rgba(20,26,44,0.55);border:2px solid rgba(130,170,255,0.55);border-radius:10px;padding:16px;margin-bottom:14px;">
         <div style="font-size:18px;font-weight:700;color:#aac6ff;margin-bottom:8px;">📚 動態題庫擴充(遊戲內直接新增題目・免改程式檔)</div>
@@ -5462,6 +5480,7 @@ async function _showAdminStatsPanelImpl(){
       { sec: '_admin-restsched-section',        label: '🌙 伺服器休息/開機排程',   hint: '每日自動休息時段(到點全體存檔並進休息畫面)+開機倒數後自動重整;管理員不受限' },
       // ★ v4.21.0 — 寵物系統開關(由寵物小屋內移來:一鍵對全體開放/暫時關閉小屋・馴養・召喚寵物)
       { sec: '_admin-petsys-section',           label: '🐾 寵物系統開關',           hint: '一鍵對全體開放 / 暫時關閉寵物系統(小屋・馴養・戰鬥寵物・召喚寵物);關閉時只有 GM 可測試,不刪任何寵物資料(gameConfig/petSystemSwitch)' },
+      { sec: '_admin-urseal-section',           label: '💠 UR 靈魂碎片封印',        hint: '預設封印：學生看得到、可累計，但不能合成 UR 自選卷；確認普爾非力雅沒問題後在這裡解除(gameConfig/urShardSeal)' },
       // ★ v5.212.0(2026-09-16・老師「把GM選單各種入口開關全部合併在一個選單內」)— 這兩張卡的 HTML 早就存在
       //   (v5.101.0/v5.208.0),但從未做過三點同步的 SIDEBAR_ITEMS 登記,導致 _switchAdminSection 永遠切不到
       //   它們(不在此清單⇒不會被當成任何按鈕的目標⇒被通用隱藏迴圈關一輩子)。這正是老師之前「怎麼找都找不到
@@ -5667,7 +5686,7 @@ async function _showAdminStatsPanelImpl(){
       //     _ADMIN_MERGE_MAP.forEach 的處理順序也不影響結果(每個 host 用 data-merged 旗標防重複搬移)。
       { host:'_admin-maint-section',
         merge:['_admin-restsched-section','_admin-island-section','_admin-art-section','_admin-dsgacc-section','_admin-stagegate-section',
-               '_admin-petsys-section','_admin-arena-switch-section'] }
+               '_admin-petsys-section','_admin-urseal-section','_admin-arena-switch-section'] }
     ];
     // 合併後改用的標題(host 的 label/hint 要涵蓋兩者,否則老師會以為功能不見了)
     const _ADMIN_MERGE_LABEL = {
@@ -10160,6 +10179,48 @@ async function _showAdminStatsPanelImpl(){
     openBtn.addEventListener('click', function(){ _setSwitch(true); });
     closeBtn.addEventListener('click', function(){ _setSwitch(false); });
     setTimeout(_renderStatus, 200);  // 開面板自動顯示目前狀態
+  })();
+
+  // ★ v5.876.0 — 💠 UR 靈魂碎片封印 init(後端在 game_adv.js：_fbLoadUrShardSeal / _fbSetUrShardSeal)
+  (function _initUrSealSection(){
+    const statusEl = document.getElementById('_admin-urseal-status');
+    const reloadBtn = document.getElementById('_admin-urseal-reload');
+    const openBtn  = document.getElementById('_admin-urseal-open');
+    const closeBtn = document.getElementById('_admin-urseal-close');
+    const resEl    = document.getElementById('_admin-urseal-result');
+    if(!statusEl || !openBtn || !closeBtn) return;
+    function _show(v){
+      if(v === true){ statusEl.style.color = '#8fffb0'; statusEl.textContent = '🔓 目前：已解除封印 — 學生集滿 30 個可以合成 UR 自選召喚卷。'; }
+      else if(v === false){ statusEl.style.color = '#ffb3cf'; statusEl.textContent = '🔒 目前：封印中 — 學生看得到碎片、照常累計，但不能合成。'; }
+      else { statusEl.style.color = '#ffd27f'; statusEl.textContent = '⚠ 讀不到目前狀態(讀不到時學生端一律當作封印)。請按「🔄 重新讀取狀態」。'; }
+    }
+    async function _reload(){
+      statusEl.style.color = '#aaa'; statusEl.textContent = '重新讀取中...';
+      let v = null;
+      try{ if(typeof window._fbLoadUrShardSeal === 'function') v = await window._fbLoadUrShardSeal(); }catch(_){ v = null; }
+      _show(v);
+    }
+    async function _set(open){
+      const btn = open ? openBtn : closeBtn;
+      const msg = open
+        ? '確定要【解除】UR 靈魂碎片的封印嗎?\n解除後，學生集滿 30 個就能在召喚星空合成 UR 自選召喚卷。'
+        : '確定要【重新封印】UR 靈魂碎片嗎?\n封印後學生不能合成，碎片和紀錄都會保留。';
+      if(!(await window._lxpsConfirm(msg))) return;
+      btn.disabled = true; btn.style.opacity = '0.6';
+      if(resEl){ resEl.style.color = '#aaa'; resEl.textContent = '設定中...'; }
+      let ok = false;
+      try{ if(typeof window._fbSetUrShardSeal === 'function') ok = await window._fbSetUrShardSeal(open); }catch(_){ ok = false; }
+      btn.disabled = false; btn.style.opacity = '1';
+      if(resEl){
+        resEl.style.color = ok ? '#88dd99' : '#ff6666';
+        resEl.textContent = ok ? (open ? '✅ 已解除封印，學生重新打開召喚星空就能合成。' : '✅ 已重新封印，學生不能合成(碎片保留)。') : '⚠ 設定失敗，請檢查網路後再試一次。';
+      }
+      if(ok) _show(open); else _reload();
+    }
+    if(reloadBtn) reloadBtn.addEventListener('click', _reload);
+    openBtn.addEventListener('click', function(){ _set(true); });
+    closeBtn.addEventListener('click', function(){ _set(false); });
+    setTimeout(_reload, 300);
   })();
 
   // ════════════════════════════════════════════════════════════════════════════

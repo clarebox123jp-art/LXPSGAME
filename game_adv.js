@@ -1785,7 +1785,7 @@ function _advShowBossRouteSelector(onConfirm){
     puer: {
       mainName: '普爾非力雅',
       subtitle: '🕳️ 絕望鏡像 × 全體不利狀態',
-      teamDesc: '單體 BOSS｜一擊打出超過自己血量 1.5 倍會被整擊反彈｜多段、狀態、固定傷害有利',
+      teamDesc: '單體 BOSS｜對牠打出爆擊會被整擊彈回(無視護盾無敵)｜不爆擊、狀態、固定傷害有利',
       color:    '#c77dff',
       glow:     'rgba(170,90,255,0.6)',
       badge:    '極限挑戰',
@@ -2113,7 +2113,7 @@ function _advShowBossRouteSelector(onConfirm){
 
     const commit = () => {
       if(isLocked){ try { playSfx('sfx-cancel', 0.5); } catch(_){} return; }
-      if(variant.id === 'puer'){ try{ if(!window._PUER.begin()){ playSfx('sfx-cancel', 0.5); return; } }catch(_ePb){ return; } }   /* ★ v5.876.0 記下這一趟(進 BOSS 戰才扣次數) */
+      if(variant.id === 'puer'){ try{ if(!window._PUER.begin()){ playSfx('sfx-cancel', 0.5); return; } }catch(_ePb){ return; } }   /* ★ v5.876.0 記下這一趟(打贏 BOSS 才扣次數) */
       try { playSfx('sfx-confirm2', 0.95); } catch(_){}
       window._advSelectedVariantIdx = idx;
       // 若挑到杏花妖,預先產生被魅惑的隊伍(與 _cycleAdvBossVariant 邏輯一致)
@@ -14405,7 +14405,7 @@ function _advBossHpMult(){
    ・次數：存在 _medalStats 的四個「只增不減」累計數(三槽取大值合併也不會多出次數)：
        puerWk＝已經發過次數的最後一週(週一 00:00 台灣時間換週，用伺服器時間 _lxpsNow)
        puerGrant＝累計發出的次數、puerUsed＝累計用掉的次數、puerWin＝累計打贏幾場；剩餘＝puerGrant−puerUsed。
-       換週：剩餘＝min(10, 剩餘＋5×經過幾週)。進 BOSS 戰那一刻扣 1 次(輸了也算)，馬上存檔。
+       換週：剩餘＝min(10, 剩餘＋5×經過幾週)。打贏結算那一刻才扣 1 次(老師 12-24「輸了沒有獎勵也不扣次數」)，馬上存檔。
    ・獎勵：打贏才發，每一趟只發一次(本機旗標＋雲端一次性登記 puerPay)，每筆都寫活動紀錄(_logActivity 'puer')。
    ═══════════════════════════════════════════════════════════════════════════════ */
 (function(){
@@ -14454,10 +14454,10 @@ function _advBossHpMult(){
     cardHtml: function(g){
       g = g || P.gate();
       return '<div style="padding:8px 10px;background:linear-gradient(135deg,rgba(170,90,255,0.18),rgba(60,20,110,0.22));border:1.5px solid rgba(190,130,255,0.6);border-radius:10px;line-height:1.55;text-align:center;">'
-        + '<div style="font-size:18px;font-weight:900;color:#e2c4ff;letter-spacing:1px;">🎟️ ' + ((g.ch6 && g.lv50 >= NEED_N) ? ('本週剩 ' + g.left + ' 次') : ('每週可挑戰 ' + WEEK + ' 次')) + ' <span style="font-size:14px;font-weight:700;color:#bfa6dd;">(每週一 +' + WEEK + '，最多 ' + CAP + ')</span></div>'
+        + '<div style="font-size:18px;font-weight:900;color:#e2c4ff;letter-spacing:1px;">🎟️ ' + ((g.ch6 && g.lv50 >= NEED_N) ? ('本週剩 ' + g.left + ' 次') : ('每週可挑戰 ' + WEEK + ' 次')) + ' <span style="font-size:14px;font-weight:700;color:#bfa6dd;">(每週一 +' + WEEK + '，最多 ' + CAP + '；打輸不扣)</span></div>'
         + '<div style="font-size:15px;color:#f0e6ff;">打贏必得：📚 豪華經驗書×' + REW.book + '　🔮 召喚水晶×' + REW.crystal + '</div>'
         + '<div style="font-size:15px;color:#f0e6ff;">🕳️ 絕望之核×' + REW.core + '(可賣 10000 知識幣)</div>'
-        + '<div style="font-size:15px;color:#ffd9a0;font-weight:800;">🔮 SSR 靈魂碎片×' + REW.ssr + '　💠 UR 靈魂碎片×' + REW.ur + '</div>'
+        + '<div style="font-size:15px;color:#ffd9a0;font-weight:800;">🔮 SSR 靈魂碎片×' + REW.ssr + '　💠 UR 靈魂碎片×' + REW.ur + ((typeof W._urShardUnsealed === 'function' && !W._urShardUnsealed()) ? '<span style="font-size:13px;font-weight:700;color:#bfa6dd;">(暫時封印中，可先收集)</span>' : '') + '</div>'
         + '</div>';
     },
     begin: function(){
@@ -14466,30 +14466,41 @@ function _advBossHpMult(){
       P.run = { id: 'pu' + now().toString(36) + Math.random().toString(36).slice(2, 8), used: false, paid: false };
       return true;
     },
-    /* 進 BOSS 戰時呼叫(game_battle.js 建 BOSS 隊伍那一刻)：扣 1 次並馬上存檔。同一趟只扣一次。 */
+    /* 進 BOSS 戰時呼叫(game_battle.js 建 BOSS 隊伍那一刻)：只登記「這一趟有次數可以打」，不扣次數。
+       老師 12-24「輸了沒有獎勵也不扣次數」⇒ 次數改在打贏結算(reward)那一刻才扣。 */
     consume: function(){
-      var s = S();
       if(!P.run || P.run.paid){ if(!P.begin()){ P.run = { id:'', used:false, paid:true, none:true }; return false; } }
-      if(P.run.used) return true;
-      if(!s || P.left() < 1){ P.run.none = true; P.run.paid = true; return false; }
-      s.puerUsed = num('puerUsed') + 1; P.run.used = true; P.run.ord = s.puerUsed;
-      try{ if(typeof W._logActivity === 'function') W._logActivity('puer', { act:'use', op:P.run.id, used:s.puerUsed, left:Math.max(0, num('puerGrant') - s.puerUsed) }); }catch(_){ }
+      if(P.run.used || P.run.armed) return true;
+      if(!S() || P.left() < 1){ P.run.none = true; P.run.paid = true; return false; }
+      P.run.armed = true;
+      return true;
+    },
+    /* 真正扣 1 次(只由 reward 呼叫)：同一趟只扣一次，馬上存檔 */
+    charge: function(){
+      var s = S(), r = P.run;
+      if(!r || r.none) return false;
+      if(r.used) return true;
+      if(!s || P.left() < 1){ r.none = true; return false; }
+      s.puerUsed = num('puerUsed') + 1; r.used = true; r.ord = s.puerUsed;
+      try{ if(typeof W._logActivity === 'function') W._logActivity('puer', { act:'use', op:r.id, used:s.puerUsed, left:Math.max(0, num('puerGrant') - s.puerUsed) }); }catch(_){ }
       save();
       /* 雲端登記這是第幾次：別台裝置已經用過同一號 ⇒ 這台的紀錄落後，再補扣 1 次對齊 */
       try{
         if(W._gUserId && typeof W._fbClaimEvent === 'function'){
           var _ord = s.puerUsed;
-          W._fbClaimEvent('puerUse', 'n' + _ord, 21).then(function(r){ if(r && r.already){ var s2 = S(); if(s2 && num('puerUsed') === _ord){ s2.puerUsed = _ord + 1; save(); } } }).catch(function(){});
+          W._fbClaimEvent('puerUse', 'n' + _ord, 21).then(function(c){ if(c && c.already){ var s2 = S(); if(s2 && num('puerUsed') === _ord){ s2.puerUsed = _ord + 1; save(); } } }).catch(function(){});
         }
       }catch(_){ }
       return true;
     },
-    /* 打贏結算時呼叫：固定獎勵，每一趟只發一次 */
+    /* 打贏結算時呼叫：扣 1 次＋固定獎勵，每一趟只發一次 */
     reward: function(){
       var r = P.run;
-      /* 保險：有任何入口(中斷續打等)沒經過扣次數 ⇒ 結算前在這裡補扣；真的沒次數才不發獎 */
-      if(!r || (!r.used && !r.none && !r.paid)){ try{ P.consume(); }catch(_){ } r = P.run; }
-      if(!r || r.none || !r.used){ try{ _showInGameToast('🕳️ 這一場沒有扣到挑戰次數，所以沒有獎勵', '#ffaa44', 3200); }catch(_){ } return false; }
+      /* 保險：有任何入口(中斷續打等)沒經過登記 ⇒ 結算前在這裡補登記；真的沒次數才不發獎 */
+      if(!r || (!r.used && !r.armed && !r.none && !r.paid)){ try{ P.consume(); }catch(_){ } r = P.run; }
+      if(r && r.paid) return false;
+      if(r && !r.none) P.charge();
+      if(!r || r.none || !r.used){ try{ _showInGameToast('🕳️ 這一場沒有挑戰次數，所以沒有獎勵', '#ffaa44', 3200); }catch(_){ } return false; }
       if(r.paid) return false;
       r.paid = true;
       var s = S(); if(s) s.puerWin = num('puerWin') + 1;
@@ -36479,7 +36490,7 @@ const BACKPACK_ITEM_DEF = {
   'soul_shard_ssr': { name:'SSR 靈魂碎片', icon:'🔮', desc:'蘊含強大英雄殘響的神祕碎片。打 BOSS 機率解鎖關「沒成功解鎖」時可能獲得。集滿 20 個可在「召喚星空」🔨 手動合成 🌟 SSR 自選召喚卷 ×1(可從未收錄 SSR 中自己挑一名)。也可在不可思議超商賣出,或贈送好友。', type:'sell_only', sellPrice:10000 },
   'soul_shard_sr':  { name:'SR 靈魂碎片',  icon:'💧', desc:'蘊含英雄殘響的閃亮碎片。打貓空 SR 解鎖關「沒成功解鎖」時可能獲得。集滿 10 個可在「召喚星空」🔨 手動合成 ✨ SR 自選召喚卷 ×1(可從未收錄 SR 中自己挑一名)。也可在不可思議超商賣出,或贈送好友。', type:'sell_only', sellPrice:2500 },
   // ★ 老師 12-24 UR 靈魂碎片:只從木柵 BOSS 普爾非力雅掉落;30 個在召喚星空合成 UR 自選召喚卷;不能送好友、不能賣
-  'soul_shard_ur':  { name:'UR 靈魂碎片',  icon:'💠', desc:'蘊含傳說英雄殘響的璀璨碎片。打倒木柵 BOSS「普爾非力雅」可以獲得。集滿 30 個可在「召喚星空」🔨 手動合成 👑 UR 自選召喚卷 ×1(可從未收錄 UR 中自己挑一名)。不能送給好友，也不能賣出。' },
+  'soul_shard_ur':  { name:'UR 靈魂碎片',  icon:'💠', desc:'蘊含傳說英雄殘響的璀璨碎片。打倒木柵 BOSS「普爾非力雅」可以獲得。集滿 30 個可在「召喚星空」🔨 手動合成 👑 UR 自選召喚卷 ×1(可從未收錄 UR 中自己挑一名)。合成功能要等老師解除封印才開放，封印期間顯示「暫時封印中」，碎片會一直保留、照常累計。不能送給好友，也不能賣出。' },
   // ★ v1.0.20260428.3740 — 台灣 10 BOSS 專屬賣錢物品(v1.1.0:價格 × 2)
   'tw_braised_jar':   { name:'神級滷汁瓶', icon:'🍶', desc:'油膩魔王的傳家秘製滷汁,香氣縈繞百年不散,饕客夢寐以求。', type:'sell_only', sellPrice:1600 },
   'tw_pineapple_glaze':{ name:'黃金糖霜',  icon:'🍯', desc:'酥脆狂魔以日月精華煉製的黃金糖霜,糖點達人爭相高價收購。',     type:'sell_only', sellPrice:1900 },
@@ -37703,12 +37714,52 @@ window._urShardNote = function(kind, n, src){
   }catch(_e){ try{ console.warn('[UR 靈魂碎片記帳]', _e); }catch(_){} }
 };
 // 合成 1 張(召喚星空「🔨 合成」)
+// ★ v5.876.0(老師 12-24「普爾非力雅的UR靈魂碎片暫時(可以看見但說明顯示『暫時封印中』)可先記錄，等確認這隻BOSS沒BUG再由GM解除封印讓學生可以合成使用」)
+//   封印開關存雲端 gameConfig/urShardSeal = { open:bool, updatedAt, updatedBy }(沿用 gameConfig 規則：登入者可讀、GM 可寫)。
+//   預設＝封印；讀不到也當封印(寧可晚開，不可誤開)。封印期間碎片照常掉落、照常記帳(帳本 _urShardLedger／urShardGot)，只是不能合成。
+//   合成那一刻一律重新向雲端問一次(不信本機快取)。GM 在後台「💠 UR 靈魂碎片封印」卡片解除／重新封印。
+window._urShardSealOpen = null;   // true＝已解除封印 / false＝封印中 / null＝還沒讀到(當封印)
+window._urShardUnsealed = function(){
+  try{ if(window._urShardSealOpen === null && !window._urShardSealBusy) window._fbLoadUrShardSeal(); }catch(_){}
+  return window._urShardSealOpen === true;
+};
+window._fbLoadUrShardSeal = function(){
+  return new Promise(function(resolve){
+    try{
+      var F = window._fbFns;
+      if(!(F && F.getDoc && F.doc && window._fbDb)){ resolve(null); return; }
+      window._urShardSealBusy = true;
+      F.getDoc(F.doc(window._fbDb, 'gameConfig', 'urShardSeal')).then(function(snap){
+        var open = false;
+        try{ var ex = snap ? ((typeof snap.exists === 'function') ? snap.exists() : !!snap.exists) : false; if(ex){ var d = (snap.data && snap.data()) || {}; open = (d.open === true); } }catch(_){ open = false; }
+        window._urShardSealOpen = open; window._urShardSealBusy = false; resolve(open);
+      }).catch(function(){ window._urShardSealBusy = false; resolve(null); });
+    }catch(_){ window._urShardSealBusy = false; resolve(null); }
+  });
+};
+// GM 專用：解除封印(true)／重新封印(false) → Promise<bool>
+window._fbSetUrShardSeal = function(open){
+  return new Promise(function(resolve){
+    try{
+      var F = window._fbFns;
+      if(!(F && F.setDoc && F.doc && window._fbDb)){ resolve(false); return; }
+      if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())){ resolve(false); return; }
+      var by = ''; try{ by = (window._fbAuth && window._fbAuth.currentUser && window._fbAuth.currentUser.email) || ''; }catch(_){}
+      F.setDoc(F.doc(window._fbDb, 'gameConfig', 'urShardSeal'), { open: !!open, updatedAt: Date.now(), updatedBy: by }, { merge: true })
+        .then(function(){ window._urShardSealOpen = !!open; resolve(true); })
+        .catch(function(){ resolve(false); });
+    }catch(_){ resolve(false); }
+  });
+};
 window._synthUrShard = async function(){
   var d = _SOUL_SHARD_DEF.ur, T = function(m, c, ms){ try{ if(typeof _showInGameToast === 'function') _showInGameToast(m, c || '#ffaa44', ms || 3200); }catch(_){} };
   if(window._urShardBusy) return false;
   var uid = window._gUserId;
   if(!uid){ T('請先登入再合成'); return false; }
   if(window._progressLoaded !== true){ T('存檔還在載入，等一下再合成'); return false; }
+  /* 封印檢查：每次合成都重新向雲端確認，讀不到或沒解除 ⇒ 不合成、碎片不動 */
+  var _sealOpen = null; try{ _sealOpen = await window._fbLoadUrShardSeal(); }catch(_){ _sealOpen = null; }
+  if(_sealOpen !== true || window._gUserId !== uid){ T('💠 UR 靈魂碎片暫時封印中，等老師解除封印後才能合成。碎片會一直保留。', '#c9a6ff', 4200); return false; }
   var cur = backpackGet(d.id);
   if(cur < d.need){ T(d.icon + ' ' + d.name + '不足(需 ' + d.need + ' 個,目前 ' + cur + ' 個)', '#ff8844', 2600); return false; }
   if(backpackGet(d.ticket) >= _bpMaxFor(d.ticket)){ T(d.ticketIcon + ' ' + d.ticketName + '已達上限,請先使用後再合成'); return false; }
@@ -47534,13 +47585,16 @@ function _openSummonTicketModal(){
     const _urShardNeed  = (typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ur)  ? _SOUL_SHARD_DEF.ur.need  : 30;
     const _synthCard = function(rarity, shardLabel, ticketLabel, accent, have, need){
       const _can = have >= need;
-      const _btn = _can
+      const _sealed = (rarity === 'ur') && !(typeof window._urShardUnsealed === 'function' && window._urShardUnsealed());   // ★ UR 碎片封印中：看得到、可累計，不能合成
+      const _btn = _sealed
+        ? _stkBtn('', '🔒 暫時封印中')
+        : (_can
         ? _stkBtn('playSfx(\'sfx-sel\',0.7);_synthShardToPickTicket(\'' + rarity + '\')', '🔨 合成 1 張', 'stk-purple')
-        : _stkBtn('', '還差 ' + (need - have) + ' 個');
+        : _stkBtn('', '還差 ' + (need - have) + ' 個'));
       const _ic = shardLabel.split(' ')[0], _lb = shardLabel.slice(_ic.length + 1);
       return { have: have, html: _stkCell({ itemId: 'soul_shard_' + rarity, icon: _ic, label: _lb, accent: accent, qty: have + '<small>/' + need + '</small>',
-        info: need + ' 個 → ' + ticketLabel + ' ×1',
-        tip: shardLabel + ':持有 ' + have + ' / ' + need + ' 個;' + need + ' 個可合成 ' + ticketLabel + ' ×1' + (rarity === 'ur' ? '(打倒木柵 BOSS 普爾非力雅會掉落;不能送好友)' : '(打 BOSS 機率解鎖關「沒解鎖」時會掉落)'),
+        info: _sealed ? '暫時封印中(可先收集)' : (need + ' 個 → ' + ticketLabel + ' ×1'),
+        tip: shardLabel + ':持有 ' + have + ' / ' + need + ' 個;' + need + ' 個可合成 ' + ticketLabel + ' ×1' + (rarity === 'ur' ? ((_sealed ? '【暫時封印中:等老師解除封印後才能合成,碎片會一直保留】' : '') + '(打倒木柵 BOSS 普爾非力雅會掉落;不能送好友)') : '(打 BOSS 機率解鎖關「沒解鎖」時會掉落)'),
         btn: _btn, off: false, kind: 's' }) };
     };
 
@@ -56914,7 +56968,7 @@ function _applyPresetTeam(slotIdx, overridePt, _prepAsked){
         : (typeof _buildApricotTeam === 'function' ? _buildApricotTeam() : ADV_BOSS_TEAMS[_adventureStage]);
     } else if(_variant2 && _variant2.id === 'puer'){
       bossTeam = [{ name:'普爾非力雅', element:'dark' }];   /* ★ v5.876.0 木柵第四隻 BOSS(單獨陣容) */
-      try{ if(window._PUER && typeof window._PUER.consume === 'function') window._PUER.consume(); }catch(_ePuC2){}   /* 預設陣容一鍵出戰也在這裡扣本週次數(同一趟只扣一次) */
+      try{ if(window._PUER && typeof window._PUER.consume === 'function') window._PUER.consume(); }catch(_ePuC2){}   /* 預設陣容一鍵出戰也在這裡登記這一趟(打贏才扣次數；同一趟只扣一次) */
     } else if(_variant2 && _variant2.id === 'darkorb'){
       // ★ v3.8.7(2026-05-26) — 木柵第三隻 BOSS:黑暗球‧希望型態(單獨陣容,無小怪)
       //   ★ ROOT CAUSE:之前漏掉這個分支 → _applyPresetTeam 走 fallback 到 ADV_BOSS_TEAMS.maokong

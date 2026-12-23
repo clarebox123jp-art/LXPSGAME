@@ -12900,7 +12900,7 @@ const MONSTER_LORE = {
   '九尾空貓怪': '來自異世界的九尾貓妖，被貓空百年茶香吸引而踏入人間，喜歡搶奪他人的寶物，施展邪術封住了景美溪靈氣，是這次冒險的其中一位最終首領。',
   '杏花妖': '吸收天地日月精華與異世界能量後化身成妖的千年杏花樹，有著讓人著迷的絕世美貌，深居貓空花林中，掌管花妖一族，嬌氣傲慢、潔癖成性，是另一位封印靈氣的幕後黑手。',
   // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態
-  '普爾非力雅': '「我會讓你的夢想支離破碎。」從小在地獄養尊處優的絕望收割者,人們感到絕望時,牠就把那個人的靈魂收走。單次打牠太痛會被「絕望鏡像」反彈回來。',   /* ★ v5.876.0 */
+  '普爾非力雅': '「我會讓你的夢想支離破碎。」從小在地獄養尊處優的絕望收割者,人們感到絕望時,牠就把那個人的靈魂收走。對牠打出爆擊,那一整擊會被「絕望鏡像」彈回來。',   /* ★ v5.876.0 */
   '黑暗球‧希望型態': '次元裂縫失控爆炸後的神祕產物,無限的黑暗力量不斷釋放出來,讓周遭的環境失去生機與色彩。受傷後會立刻用攻擊反擊;✨ 無論受到多大傷害,本場首次跌破 50% HP 時會強制保留在 50% 並立即撕裂出 3 個與本體相同能力的分身(分身最大 HP 為原本的 50%),整場戰鬥只發動 1 次。被牠盯上的冒險者,連希望都會被吞噬殆盡。',
   '綠竹筍小妖': '守護貓空竹林的土地小精靈，以竹根編織護盾保衛家園，雖然個性憨厚，卻被神秘的邪惡聲音蠱惑而成為守門將。',
   '茶葉精靈': '凝聚百年茶氣而生的茶山精靈，能以茶香癒合傷口，受神秘的邪惡聲音指使，掌管著貓空茶園的靈氣。',
@@ -15157,7 +15157,7 @@ function confirmHeroPick(){
         ? window._advApricotPreviewTeam
         : (typeof _buildApricotTeam === 'function' ? _buildApricotTeam() : ADV_BOSS_TEAMS[_adventureStage]);
     } else if(_variant && _variant.id === 'puer'){
-      // ★ v5.876.0 木柵第四隻 BOSS：普爾非力雅(單獨陣容)；進這場時扣本週挑戰次數(game_adv.js _PUER.consume)
+      // ★ v5.876.0 木柵第四隻 BOSS：普爾非力雅(單獨陣容)；進這場時先登記這一趟(game_adv.js _PUER.consume；打贏才扣次數)
       bossTeam = [{ name:'普爾非力雅', element:'dark' }];
       try{ if(window._PUER && typeof window._PUER.consume === 'function') window._PUER.consume(); }catch(_ePuC){}
     } else if(_variant && _variant.id === 'darkorb'){
@@ -39544,25 +39544,6 @@ function doDmg(target, rawDmg, opts={}){
       }catch(_){}
     }, 350);
   }
-  // ★ v5.876.0(老師 12-24「這隻BOSS專剋魔劍姬，幫他設計超強力的反傷技能(魔劍姬很容易被反死)，讓其他英雄和技能有表現的機會」)
-  //   普爾非力雅「絕望鏡像」：單次傷害超過「攻擊者自己最大 HP 的 150%」⇒ 整擊全額反彈給攻擊者(暗屬性、必中、無視護盾與減傷、不會再被反彈)。
-  //   用攻擊者自己的血量當門檻 ⇒ 不管幾等都成立：魔劍姬「神魔滅殺」攻擊 500% 一刀遠超過自己的血量，必被反彈；
-  //   多段攻擊(每一下分開算)、持續傷害(沒有攻擊者)、固定傷害(如蕾歐娜千金一擲)、不超過門檻的攻擊都不反彈 ⇒ 連擊型、狀態型、輔助型有表現空間。
-  //   門檻倍率 window._PUER_REFLECT_MULT 可調(預設 1.5)。
-  if(target.name === '普爾非力雅' && rawDmg > 0 && target.curHp > 0
-     && opts && opts.actor && opts.actor.curHp > 0 && opts.actor !== target && opts.actor.side !== target.side
-     && !opts.fixedDmg && !opts.isFixed && !opts.isRebound && !opts.isReflect && !opts.isTraitShare && !opts.isChaos){
-    const _puAtkr = opts.actor;
-    const _puThr = Math.max(1, Math.floor((_puAtkr.hp || 1) * (window._PUER_REFLECT_MULT > 0 ? window._PUER_REFLECT_MULT : 1.5)));
-    if(rawDmg > _puThr){
-      const _puBack = Math.max(1, Math.floor(rawDmg));
-      log(`🕳️ [${target.name}] 絕望鏡像!這一擊(${_puBack})超過 [${_puAtkr.name}] 自己血量的 1.5 倍,整擊反彈回去!`);
-      try{ bannerFX(target, '🕳️ 絕望鏡像!', '#c77dff', 1000); playSfx('sfx-reflect', 0.8); }catch(_){}
-      setTimeout(() => {
-        try{ if(_puAtkr.curHp > 0) doDmg(_puAtkr, _puBack, { actor:target, isRebound:true, isReflect:true, noReflect:true, noEquip:true, ignoreEvasion:true, noGuard:true, noHidden:true, pierceShield:true, fixedDmg:true, elem:'dark', skillName:'絕望鏡像' }); }catch(_){}
-      }, 350);
-    }
-  }
   // ★ v3.15.17 — 山岳地龍王天賦「山岳之意志」:受到攻擊時 50% 機率反彈「受到傷害的 50%」給攻擊者(土屬性)
   //   ★ 乙案(老師定):反彈上限 = 攻擊者最大HP×30%;且反彈不致死,玩家受反彈後最低保留 1 HP。
   //   設計與小惡魔/窮奇/黑暗失控反擊一致:isRebound 防無限循環、ignoreEvasion/noGuard 必中不被代擋。
@@ -41917,6 +41898,22 @@ function doDmg(target, rawDmg, opts={}){
     try{ if((target._cstTzAcc || target._cstIlB2) && _cstTzCx0 > target.curHp) window._cstS9Dmg(target, _cstTzCx0 - target.curHp, opts, _cstTzCx0); }catch(_eCstTzCx){}   // (只認命星寫入的 _cstTzAcc)
     try{ if(opts._cstOvf && _wbCritExtraToDeduct > _cstTzCx0) opts._cstOvf.v += _wbCritExtraToDeduct - _cstTzCx0; }catch(_eCstOvfC){}   // ✨ v5.272.0 命星 關羽 b2:暴擊補扣的溢出也算
     _isCrit=true;
+    // ★ v5.876.0 普爾非力雅「絕望鏡像」(老師 12-24 定案「反傷門檻是受到爆擊傷害才會整擊彈回。彈回傷害若倒下只能被免死狀態或天賦機制守護，無視護盾、減傷、無敵，專剋高爆擊的英雄」)
+    //   受到爆擊 ⇒ 這一整擊(主傷＋爆擊加成)全額彈回給攻擊者。彈回走固定傷害路徑(fixedDmg)：不經過護盾、減傷、無敵、代擋、迴避；
+    //   會倒下時只有免死狀態或天賦保命機制救得了(固定傷害路徑裡的保命判定照常)。沒爆擊的攻擊、持續傷害、固定傷害(本來就不會爆擊)都不彈。
+    try{
+      const _puA = opts.actor || a;
+      if(target && target.name === '普爾非力雅' && target.curHp > 0 && _puA && _puA !== target && _puA.side !== target.side && _puA.curHp > 0
+         && !opts.isReflect && !opts._isDot && !opts._isDotTick){
+        // 彈回的是「這一擊原本的威力」(BOSS 自己減傷前的傷害 × 爆擊倍率)，不是 BOSS 實際扣到的血 ⇒ BOSS 再硬，打出去多重就彈回多重
+        const _puBack = Math.max(1, Math.floor(Math.max(Number(rawDmg) || 0, Number(dmg) || 0) * (1 + (Number(_critMul) || 0.3))));
+        log(`🕳️ [${target.name}] 絕望鏡像!這一擊是爆擊,整擊 ${_puBack} 點彈回給 [${_puA.name}]!(無視護盾、減傷、無敵)`);
+        try{ bannerFX(target, '🕳️ 絕望鏡像!', '#c77dff', 1000); playSfx('sfx-reflect', 0.8); }catch(_){}
+        setTimeout(() => {
+          try{ if(_puA.curHp > 0) doDmg(_puA, _puBack, { actor:target, isRebound:true, isReflect:true, noReflect:true, noEquip:true, ignoreEvasion:true, noGuard:true, noHidden:true, pierceShield:true, fixedDmg:true, elem:'dark', skillName:'絕望鏡像' }); }catch(_){}
+        }, 350);
+      }
+    }catch(_ePuMirror){ console.warn('[普爾非力雅 絕望鏡像]', _ePuMirror); }
     // ★ v3.11.6 — 火爆女 S1「一擊必殺」暴擊回調 hook(由 execSkill 傳入 opts._fbOnCrit)
     if(typeof opts._fbOnCrit === 'function'){
       try{ opts._fbOnCrit(target, dmg); }catch(_eFbCb){ console.warn('[火爆女 _fbOnCrit] 失敗', _eFbCb); }
