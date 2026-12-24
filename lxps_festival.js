@@ -43,7 +43,7 @@
   var FESTS = [
     { id:'xmas', name:'聖誕節活動', title:'聖誕節每日登入', icon:'🎄', src:'聖誕節每日登入',
       start:'12-25', end:'01-10', mode:'streak', cover:true, bgm:true,
-      coverFile:'fest/xmas/cover.webp', bgmFile:'fest/xmas/bgm_menu.mp3', loginBg:'fest/xmas/login_bg.webp',
+      coverFile:'fest/xmas/cover.webp', bgmFile:'fest/xmas/bgm_menu.mp3', bgmFile2:'fest/xmas/bgm_menu2.mp3', loginBg:'fest/xmas/login_bg.webp',
       theme:{ a:'#7d1420', b:'#4a0c18', c:'#0f4a33', gold:'#ffd97a' },
       stageCount:5,
       rewards:[
@@ -92,7 +92,7 @@
 
   /* ── 設定(程式預設 ＋ 雲端蓋過) ── */
   var CK = 'lxps_fest_cfg';
-  var S = { cloud:null, cloudAt:0, vis:'', tried:{}, busy:false, last:null, stat:{}, bgmOk:{}, preview:false };
+  var S = { cloud:null, cloudAt:0, vis:'', tried:{}, busy:false, last:null, stat:{}, bgmOk:{}, bgmTwo:false, bgmAlt: Math.random() < 0.5, preview:false };
   try{ var _c0 = JSON.parse(lsGet(CK) || 'null'); if(_c0 && typeof _c0 === 'object') S.cloud = _c0; }catch(_){}
   function cleanItems(a){
     var out = [];
@@ -146,18 +146,32 @@
   };
   /* 首頁音樂:檔案真的在、而且活動中 ⇒ 回傳 <audio> 的 id;否則空字串(照舊播一般首頁曲) */
   W._lxpsFestBgm = function(){
-    try{ var f = current(); if(f && f.bgmFile && cfg(f.id).bgm && S.bgmOk[f.id] === 1) return 'bgm-fest-' + f.id; }catch(_){}
+    try{ var f = current(); if(f && f.bgmFile && cfg(f.id).bgm && S.bgmOk[f.id] === 1) return bgmId(f); }catch(_){}
     return '';
   };
+  /* 兩首輪流(老師 12-24 指定「竹琴聖誕」圓舞、頌歌):開機隨機一首,快播完時換另一首;第二首載不到就只播第一首 */
+  function bgmId(f){ return 'bgm-fest-' + f.id + (S.bgmTwo && S.bgmAlt ? '-2' : ''); }
+  function addBgm(f, id, file){
+    if(document.getElementById(id)) return;
+    var a = document.createElement('audio'); a.id = id; a.preload = 'none'; a.loop = true; a.src = './' + file;
+    a.addEventListener('timeupdate', function(){
+      try{
+        if(!S.bgmTwo || a.paused || !(a.duration > 20) || a.duration - a.currentTime > 1.2) return;
+        if(typeof _curBgm === 'undefined' || _curBgm !== id || bgmId(f) !== id || typeof bgmFadeTo !== 'function') return;
+        S.bgmAlt = !S.bgmAlt;
+        var nx = document.getElementById(bgmId(f)); if(nx){ try{ nx.currentTime = 0; }catch(_){} }
+        bgmFadeTo('bgm-menu-02', 900);
+      }catch(_){}
+    });
+    (document.body || document.documentElement).appendChild(a);
+  }
   function probeBgm(f){
     if(!f || !f.bgmFile || S.bgmOk[f.id] !== undefined || typeof fetch !== 'function') return;
     S.bgmOk[f.id] = 0;
     fetch('./' + f.bgmFile, { method:'HEAD' }).then(function(r){
       if(!r || !r.ok) return;
-      if(!document.getElementById('bgm-fest-' + f.id)){
-        var a = document.createElement('audio'); a.id = 'bgm-fest-' + f.id; a.preload = 'none'; a.loop = true; a.src = './' + f.bgmFile;
-        (document.body || document.documentElement).appendChild(a);
-      }
+      addBgm(f, 'bgm-fest-' + f.id, f.bgmFile);
+      if(f.bgmFile2) fetch('./' + f.bgmFile2, { method:'HEAD' }).then(function(r2){ if(r2 && r2.ok){ addBgm(f, 'bgm-fest-' + f.id + '-2', f.bgmFile2); S.bgmTwo = true; } }).catch(function(){});
       S.bgmOk[f.id] = 1; syncBgm();
     }).catch(function(){ delete S.bgmOk[f.id]; });     // 斷線 ⇒ 下次再試
   }
