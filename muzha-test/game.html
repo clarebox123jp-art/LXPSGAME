@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218fc"></script><script src="courses.js?v=T1218fc"></script>
+<script src="mz_wip.js?v=T1218fd"></script><script src="courses.js?v=T1218fd"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -10,7 +10,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="panel.js?v=T1218fc"></script>
+</script><script src="panel.js?v=T1218fd"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <script src="../lxps_wait_hero.js?v=T1218dr"></script><!-- ★ T1218dr 老師 12-22 等待畫面換代表英雄走路小人 -->
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218fc"></script>
+<script src="../muzha-test/tea.js?v=T1218fd"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218ey"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fc';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fd';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1271,8 +1271,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fc"></script>
-<script src="../muzha-test/pack-start.js?v=T1218fc"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fd"></script>
+<script src="../muzha-test/pack-start.js?v=T1218fd"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1331,7 +1331,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218fc"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218fd"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
 <script src="../muzha-test/realms.js?v=T1218ey"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ey"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
@@ -13203,7 +13203,7 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
    巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88(木靈使、菇女、雙星姊妹是幼兒體型)；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
    這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
 const BODY_H={xmasboy:1.14,alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
-const SIZE_T={angking:1.05,dartman:1,luarmor:1,elfsup:0.86,xmasboy:.98,/* ★ 12-24 聖誕快遞員：男孩本體 133/192 格＝66.5(孩童小型 88×.86÷66.5＝1.14)；合計 1.12，男孩的頭和幼兒園小孩相近，整組雪橇略高於守衛 */leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
+const SIZE_T={angking:1.05,dartman:1,luarmor:1,elfsup:0.86,xmasboy:.98,/* ★ 12-24 聖誕快遞員：男孩本體 133/192 格＝66.5(孩童小型 88×.86÷66.5＝1.14)；合計 1.12，男孩的頭和幼兒園小孩相近，整組雪橇略高於守衛 */leona:1.08,/* ★ T1218et 蕾歐娜(少女體型含皇冠)；12-25 老師「蕾歐娜的小人尺寸要放大20%」0.9→1.08 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
 /* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
 function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;

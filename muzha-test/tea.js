@@ -751,14 +751,17 @@ function helpTxt(){if('ontouchstart' in window)return '點地板移動・點名�
 /* ★ 老師 12-14：「小人坐下(坐在椅子、石頭上)要有八個角度(每45度一張)」。坐下圖 muzha/img/h_<代號>_sit.webp：384×192、4 欄×2 列，
    八格＝0 正面、1 右前、2 正右、3 右後、4 背面、5 左後、6 正左、7 左前。有圖的英雄才用(一批一批上)，沒有的照舊(椅子＝走路圖遮腿、地上＝蹲下格)。
    坐椅子：照椅子朝向(朝右＝右前、朝左＝左前；椅子設定第 4 個數字可指定角度)。坐地上：照坐下前最後移動的方向(八方向)。 */
+/* ★ 12-25 老師「蕾歐娜沒有坐下圖」：蕾歐娜、聖誕快遞員交的是「正面大圖兩格」(384×192、2 欄×1 列，第二格閉眼)，照八方向切會只剩四分之一個人。
+   SITOK=2＝整格縮小畫正面；背對的椅子改用蹲坐背面。之後八方向圖(768×384)放進來會自動改走八方向，不用改程式。 */
+var SIT2={leona:1,xmasboy:1};
 var SITOK={};
-function sitOk(k){if(!k)return 0;if(SITOK[k]==null){SITOK[k]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth>=384)SITOK[k]=1};im.src=A.img(k,'sit')}catch(e){}}return SITOK[k]}
+function sitOk(k){if(!k)return 0;if(SITOK[k]==null){SITOK[k]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth>=384)SITOK[k]=SIT2[k]&&im.naturalWidth<768?2:1};im.src=A.img(k,'sit')}catch(e){}}return SITOK[k]}
 function chA8(ch){return ch&&ch[3]!=null?(ch[3]&7):(ch&&ch[2]<0?7:1)}
 /* ★ 12-20 老師「茶館坐下後開隊伍編組再切回來，人物破裂變形」：換回走路圖時沒清掉「目前用哪張圖」的記號，坐姿的圖框大小套在走路圖上 ⇒ 換圖時一併重設 */
 var LFOK={};function leftOk(k,sh){var key=k+'_'+sh;if(LFOK[key]==null){LFOK[key]=0;try{var im=new Image();im.onload=function(){if(im.naturalWidth)LFOK[key]=1};im.src=A.img(k,sh+'_left')}catch(e){}}return LFOK[key]}
 function sitA8(sit,face){if(sit&&sit.a8!=null)return sit.a8&7;if(sit&&sit.chair)return chA8(sit.chair);return face<0?7:1}
 // 坐姿以椅墊為基準，身高倍率只作用於角色本身。
-function place(c,x,y,moving,dir,face,sit){if(sit&&sit.chair&&!sit.floor&&c.k&&!sitOk(c.k)){var ca=sitA8(sit,face);sit={floor:1,cz:sit.chair[4]||0,cd:ca>=3&&ca<=5?1:ca===0?0:2,cf:ca>=5?-1:1}}   /* ★ T1218ai 老師 12-19「茶館的椅子坐下功能遺失了」：約一半英雄沒有椅子坐姿圖，以前整個不給坐；改成用蹲坐格坐在椅子上(背對的椅子用背面) */
+function place(c,x,y,moving,dir,face,sit){if(sit&&sit.chair&&!sit.floor&&c.k&&(!sitOk(c.k)||(sitOk(c.k)===2&&sitA8(sit,face)>=3&&sitA8(sit,face)<=5))){var ca=sitA8(sit,face);sit={floor:1,cz:sit.chair[4]||0,cd:ca>=3&&ca<=5?1:ca===0?0:2,cf:ca>=5?-1:1}}   /* ★ T1218ai 老師 12-19「茶館的椅子坐下功能遺失了」：約一半英雄沒有椅子坐姿圖，以前整個不給坐；改成用蹲坐格坐在椅子上(背對的椅子用背面) */
 var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=!!(sit&&!fl&&sitOk(c.k)),   /* 老師 12-14 裁定：「坐下圖留給椅子和石頭用。」原地坐下(fl)照舊用蹲下格 */
  air=!sit&&c.hopT>0,sh=so?'sit':fl||air?'jump':'walk',rl=!sit&&!air&&c.rollT>0;
  if(rl)sh=c.motion&&c.motion.roll&&c.motion.roll.naturalWidth?'roll':'jump';else if(!sit&&!air&&moving&&c.run)sh='run';   /* ★ 12-20 跑步用跑步圖、翻滾用翻滾圖(沒有的英雄用跳躍蹲姿) */   /* ★ T1218af 老師 12-18：茶館走路小人改成跟迷宮一樣(走路圖表、每秒 8 格；劍士用八方向走路圖)，不再用跑步圖 */
@@ -778,9 +781,9 @@ var k=stage._k||1,fs=(A.hScale&&c.k&&A.hScale(c.k))||1,fl=!!(sit&&sit.floor),so=
  if(oct)sh+='8'
  const sprite=c.motion&&c.motion[sh];
  if(sprite&&!(sprite.complete&&sprite.naturalWidth))sh='walk';
- if(c._sh!==sh&&c.k){c._sh=sh;c._bk=null;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?'384px 192px':oct?'384px 768px':''}
+ if(c._sh!==sh&&c.k){c._sh=sh;c._bk=null;c.el.style.backgroundImage='url('+A.img(c.k,sh)+')';c.el.style.backgroundSize=so?(sitOk(c.k)===2?'192px 96px':'384px 192px'):oct?'384px 768px':''}
  if(!so&&c.faceLayer){c.faceLayer.remove();c.faceLayer=null}
- if(so){dryFeet(c);var a8=sitA8(sit,face);pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='translateY('+(sit.chair&&sit.chair[4]?k*(12*fs-2):0)+'px) scale('+(k*fs)+')';c.el.style.zIndex=(sit.chair&&sit.chair[4])||Math.round(y*10)+5;c.el.classList.remove('sit');
+ if(so){dryFeet(c);var a8=sitA8(sit,face);pin(c.el,x,y);pin(c.sh,x,y);c.sh.style.display=fl?'':'none';c.el.style.backgroundPosition=sitOk(c.k)===2?(T%3.6>3.42?'-96px 0px':'0px 0px'):(-96*(a8&3))+'px '+(-96*(a8>>2))+'px';c.el.style.transform='translateY('+(sit.chair&&sit.chair[4]?k*(12*fs-2):0)+'px) scale('+(k*fs)+')';c.el.style.zIndex=(sit.chair&&sit.chair[4])||Math.round(y*10)+5;c.el.classList.remove('sit');
  // 桌面可以擋住膝蓋，頭部使用相同的格子及投影、單獨在桌面上方顯示。
  if(sit.chair&&sit.chair[4]){
   if(!c.faceLayer||!c.faceLayer.isConnected){
