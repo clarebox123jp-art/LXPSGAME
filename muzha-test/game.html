@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218fb"></script><script src="courses.js?v=T1218fb"></script>
+<script src="mz_wip.js?v=T1218fc"></script><script src="courses.js?v=T1218fc"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -10,7 +10,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="panel.js?v=T1218fb"></script>
+</script><script src="panel.js?v=T1218fc"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <script src="../lxps_wait_hero.js?v=T1218dr"></script><!-- ★ T1218dr 老師 12-22 等待畫面換代表英雄走路小人 -->
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218fb"></script>
+<script src="../muzha-test/tea.js?v=T1218fc"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218ey"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fb';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fc';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1245,6 +1245,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 .groveCrew div{position:absolute;left:50%;top:74%;width:min(10vh,13%);aspect-ratio:1;transform:translate(calc(-50% + var(--start)*100%),0);animation:groveLeap .74s var(--jump) ease-in-out forwards}
 .groveCrew i{display:block;width:100%;height:100%;background:33.333% 50%/400% 300% no-repeat;filter:drop-shadow(0 2px 2px #152410a8);animation:groveFeet .74s var(--jump) steps(1) forwards}
 /* ★ T1218dt 老師 12-22「小人跳進的位置要對準小門中央」：落點改成門的中心(--sx,--sy，groveFit 依畫面比例算好)，不再固定畫面正中間 */@keyframes groveLeap{0%{left:50%;top:74%;transform:translate(calc(-50% + var(--start)*100%),0)}12%{left:50%;top:74%;transform:translate(calc(-50% + var(--start)*98%),7%) scaleY(.87)}54%{left:calc(25% + var(--sx)/2);top:calc(37% + var(--sy)/2);transform:translate(calc(-50% + var(--start)*48%),-122%) scale(.84)}86%{left:var(--sx);top:var(--sy);opacity:1;transform:translate(-50%,-50%) scale(.52)}100%{left:var(--sx);top:var(--sy);opacity:0;transform:translate(-50%,-50%) scale(.04)}}
+.entWhite{position:fixed;inset:0;z-index:2147483646;background:#fff;pointer-events:none}.entWhite.go{opacity:0;transition:opacity .75s ease-out}
 @keyframes groveFeet{0%,100%{background-image:var(--air);background-position:0 50%}18%{background-position:33.333% 50%}43%{background-position:66.667% 50%}75%{background-position:100% 50%}}
 .grove.growing :is(header,nav,footer){visibility:hidden}
 .grove.growing main{position:absolute;inset:0;display:grid;place-items:center;background:#112b21}
@@ -1270,8 +1271,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fb"></script>
-<script src="../muzha-test/pack-start.js?v=T1218fb"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fc"></script>
+<script src="../muzha-test/pack-start.js?v=T1218fc"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1330,7 +1331,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218fb"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218fc"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
 <script src="../muzha-test/realms.js?v=T1218ey"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ey"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
@@ -11303,6 +11304,7 @@ function step0(now){requestAnimationFrame(step);
  DTL=dt;if(S0.resting&&S0.mp&&window.__mzTea&&!window.__mzTea.isOpen()){try{window.__mzMP?.backFromRest?.()}catch(_){}if(S0.resting){S0.resting=null;paused=false}}   /* ★ 12-20 老師「隊友回茶館再回迷宮整片綠色」保護：茶館已經關了卻還停在休息狀態＝畫面不再畫，自動接回迷宮 */
  if(S0.resting){paused=true;mpRun()}try{if(orbFz()){mpRun();try{window.__mzMP.tick&&window.__mzMP.tick(dt)}catch(e){console.error(e)}orbFzTick()}else if(!paused||mpRun()){   /* ★ 連線 B-3：連線局開視窗(背包、暫停、答題)時世界照常進行，只是自己的角色不動；不然隊長一開視窗大家的怪都停 */if(INB()){if(!S0.bt.intro.wait)introTick(dt)}else if(readingQuestion()){kbTick(S0.bt,dt)}
  else if(!S0.mp&&performance.now()<(S0.buFz||0)){/* 爆發全場暫停 1 秒 */for(const f of S0.fx)if(f.k==='burst')f.t+=dt   /* ★ 12-23 暫停時爆發光環自己照常播完(原本停在第一格 1 秒) */}else{try{buQTick()}catch(e){_mzErr('buq',e)}if(hitStop>0){hitStop-=dt;if(mzDetails.impact&&!S0.mp)dt*=.15}else if(mzDetails.slow&&!S0.mp&&now<S0.slowUntil)dt*=.42;if(!S0.mp&&performance.now()<(S0.bossSlowT||0))dt*=.3;   /* ★ 12-23 BOSS 倒下：整個畫面 2 秒慢動作(三成速度) */update(dt)}}}catch(e){_mzErr('update',e)}
+  if(ENT)entTick(dt,!paused||!!S0.mp);
     /* 教學游標每一格畫面都跟著鏡頭更新(開場演出鏡頭在移動時也要跟上) */
  if(S0.resting||document.hidden||skipPanelFrame(now))return;
  try{MZFR++;draw();teamPointers()}catch(e){OVQ=null;_mzErr('draw',e);try{ctx.reset?ctx.reset():ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}catch(_){}}
@@ -12724,7 +12726,7 @@ if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,
  const CUL=!window._mzCullOff,vx0=bounds3?x0*T:cam.x,vy0=bounds3?y0*T:cam.y,vx1=bounds3?(x1+1)*T:cam.x+c.vw,vy1=bounds3?(y1+1)*T:cam.y+c.vh,inV=(x,y,mx,up,dn)=>!CUL||(x>vx0-mx&&x<vx1+mx&&y>vy0-dn&&y<vy1+up);
  allyChatTick();OVQ=[];const list=[];L.objs.forEach(o=>{if((!o.gone||o.open)&&o.k!=='plate'&&inV(o.x,o.y,240,320,120))list.push({stepSource:['shop','npc','resc','wqn','wqA','wqm'].includes(o.k)?o:null,x:o.x,y:o.y,f:()=>drawObj(o)})});S0.ens.forEach(e=>{if(e.hp>0&&!e.hidden){if(e.boss||inV(e.x,e.y,320,460,140))list.push({actor:true,stepSource:e,x:e.x,y:e.y,f:()=>drawEnemy(e)});else offTickE(e)}});list.push({main:true,actor:true,stepSource:S0,stepHero:hero()?.k,x:S0.x,y:S0.y,f:()=>{drawPlayer();ovl(()=>folBar());hvDraw();try{actPUi()}catch(err){}}});S0.team.forEach((t,i)=>{if(i!==S0.ai&&t.alive&&!t.port&&t.ps)list.push({actor:true,stepSource:t.ps,stepHero:t.k,x:t.ps.x,y:t.ps.y,f:()=>withActor(i,()=>{if(S0.chant){try{drawChantG()}catch(err){}}drawPlayer();drawAllyLine();ovl(()=>withActor(i,()=>folBar()))})})});for(let y=y0;y<=Math.min(WH-1,y1+1);y++)for(let x=x0;x<=x1;x++){const q=L.t[y*WW+x];if(q===W){const xx=x,yy=y,sm=scOf(x,y);if(sm){if(!Realms.trees[TREE]&&!bounds3&&y>0&&L.t[(y-1)*WW+x]!==W)list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-1,f:()=>drawScFg(xx,yy,sm)})}}else if(q===LO){const xx=x,yy=y;list.push({tile:true,x:(x+.5)*T,y:(y+1)*T-8,f:()=>drawLowBody(xx,yy)})}}if(bounds3&&TREE==='desert')Realms.sand3(list,ctx,L,{T,WW,W},x0,y0,x1,y1,S0,valley,mzDetails);else if(Realms.trees[TREE])Realms.push(list,ctx,TREE,L,{T,WW,WH,W},x0,y0,x1,y1,S0);else{natPush(list,y0,y1,vx0,vx1);canoPush(list,x0,y0,x1,y1)}brkPush(list,x0,y0,x1,y1);plantFront(list,y0,y1);drawGI();drawPets();b5Draw();shikiDraw();stepQueue(list,inV);groveQueue(list,x0,y0,x1,y1);
  /* ★ 老師 12-21「火法師重擊沒有出現燃燒地面」：火焰地板/專屬玩法地面物件原本只在 3D 模式放進排序清單，2D 畫面完全沒畫 ⇒ 兩種畫面都先放進清單 */
- flameQ(list);fmFieldQ(list);sgObjDraw(list);sgZoneDraw(list);springDraw(list);cakeDraw(list);mangaDraw(list);
+ entQ(list);flameQ(list);fmFieldQ(list);sgObjDraw(list);sgZoneDraw(list);springDraw(list);cakeDraw(list);mangaDraw(list);
  if(!bounds3)list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());else{
   for(const q of list)q.depth=q.x!=null?valley.project(q.x,q.y)[1]:q.y-cam.y
   queuePaper(list);list.sort((a,b)=>a.depth-b.depth).forEach(o=>{if(o.card)o.f();else if(o.tile&&bounds3)floor3(o.x,o.y,o.f);else if(o.x==null)o.f();else anchor3(o.x,o.y,o.f,(o.lift||0)+(bounds3&&o.actor&&valley.deckRise(o.x,o.y)>0?hAt(o.x,o.y-4)*12:0))})}
@@ -13239,6 +13241,47 @@ function drawPlayer(){
  drawPlayer0(depth)
  if(LOCKA&&folCtx()&&hero()===LOCKA&&LOCKA.alive!==undefined){const x=S0.x,ty=S0.y-S0.gh*12-(S0.z||0)-(window._mzLkAY||34)+Math.sin(time*6)*1.5;ctx.save();ctx.shadowColor='#2bff6a';ctx.shadowBlur=7+Math.sin(time*8)*3;ctx.fillStyle='#22d65a';ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-7,ty-11);ctx.lineTo(x+7,ty-11);ctx.lineTo(x,ty);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}   /* ★ 12-20 綠標；老師 12-20 再調：低到頭頂上方、縮小約 35% */
 }
+/* ★ T1218fc 老師 12-24「小人跳進傳送門、畫面變白之後接到第一張地圖：先變出同一個傳送門，四個小人一個一個跳出來站好，才可以開始行動」：
+   單人與連線共用。白光退去 → 起點長出跟種樹頁同一扇門(同一張門心風景、同樣的彩光) → 照跳進去的順序一位一位跳出來站好 → 門收起來 → 才能操作(單人接著選祝福)。
+   狀態放在 ENT，不放進 S0(不會被存檔記住)。演出中 paused＝不能操作；連線時世界照常進行，只有這一台的畫面在演。教學關、讀檔、斷線重連不播。關掉：window._mzEntOff=1 */
+let ENT=null;
+const ENT_G=.62,ENT_GAP=.42,ENT_J=.62;
+function entVista(){const im=new Image(),rl=!!Realms.trees[TREE];im.src=rl?'../muzha-test/img/realm_'+TREE+'.png':'img/'+(TREE==='banyan'?'sc_s07':'sc_s01')+'.webp';im._rl=rl;return im}
+function entSpots(n){const gx=S0.x,gy=S0.y,gh=hAt(gx,gy-4),used=[],out=[],B=[[-27,36],[27,36],[-72,26],[72,26]];
+ const ok=(x,y)=>{if(used.some(p=>Math.hypot(p.x-x,(p.y-y)*1.3)<34)||Math.hypot(x-gx,y-gy)<26)return false;for(let q=.25;q<=1;q+=.25){const a=gx+(x-gx)*q,b=gy+(y-gy)*q;if(blockedP(a,b,0)||hAt(a,b-4)!==gh)return false}return !wadeAt(x,y)};
+ for(let j=0;j<n;j++){const o=B[j]||B[0];let p=null;for(let r=0;r<=108&&!p;r+=12)for(let k=0;k<(r?12:1)&&!p;k++){const a=k/12*6.283+1.57,x=gx+o[0]+Math.cos(a)*r,y=gy+o[1]+Math.sin(a)*r*.8;if(ok(x,y))p={x,y}}
+  if(!p)p={x:gx+(j%2?14:-14),y:gy+(j>1?8:0)};if(blockedP(p.x,p.y,0))p={x:gx,y:gy};used.push(p);out.push(p)}
+ return out}
+function entReady(){const m=L.rooms&&L.rooms[L.start.ry*RW+L.start.rx];if(v3On&&!v3active)return false;if(Realms.trees[TREE])return (TREE==='desert'||RL6.includes(TREE))?rlNewArt():true;return !m||!m.sc||!!sceneArt(m.sc)}
+function entStart(after){const end=()=>{if(after)after()};if(window._mzEntOff||!S0||S0.tut||drillKey)return end();
+ try{closeModal();const w=document.createElement('div');w.className='entWhite';w.setAttribute('aria-hidden','true');document.body.append(w);
+  const order=S0.team.map((t,i)=>i).sort((a,b)=>teamK.indexOf(S0.team[a].k)-teamK.indexOf(S0.team[b].k)),sp=entSpots(order.length),gx=S0.x,gy=S0.y;
+  ENT={s:S0,t:0,wait:performance.now(),w,after,gx,gy,im:entVista(),mv:order.map((i,j)=>({i,x:sp[j].x,y:sp[j].y,t0:ENT_G+j*ENT_GAP,q:-1}))};
+  ENT.dur=ENT_G+(order.length-1)*ENT_GAP+ENT_J+.18;paused=true;S0.trail=[];cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};entPose()}
+ catch(e){console.warn('[進場]',e);entEnd()}}
+function entPose(){const E=ENT;for(const m of E.mv){const q=clamp((E.t-m.t0)/ENT_J,0,1),k=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;heroAt(m.i,()=>{S0.x=E.gx+(m.x-E.gx)*k;S0.y=E.gy+(m.y-E.gy)*k;S0.z=q<1?22*(1-q)+Math.sin(Math.PI*q)*34:0;S0.airMax=.62;S0.air=q>0&&q<1?.62*(1-q):0;S0.dir=2;S0.face=m.x<E.gx?-1:1;S0.moving=0;S0.gh=hAt(S0.x,S0.y-4);S0.iv=0})}}
+function entTick(dt,ran){const E=ENT;if(!E)return;if(E.s!==S0){ENT=null;E.w.remove();return}
+ try{if(E.wait){if(!entReady()&&performance.now()-E.wait<4000){entPose();return}E.wait=0;E.w.classList.add('go');setTimeout(()=>E.w.remove(),900);sfx('portal')}
+  E.t+=dt;if(!ran){time+=dt;S0.fx.forEach(f=>{f.t+=dt});S0.fx=S0.fx.filter(f=>f.t<(f.life||.5));S0.txt.forEach(t=>{t.t+=dt});S0.txt=S0.txt.filter(t=>t.t<1)}
+  E.mv.forEach((m,j)=>{const q=(E.t-m.t0)/ENT_J;if(q>=0&&m.q<0){groveChime(j);fileSfx('../跳.mp3',.4)}if(q>=1&&m.q<1)fx({k:'dust20',x:m.x,y:m.y,sm:1,life:.45});m.q=q});
+  entPose();if(E.t>=E.dur)entEnd()}catch(e){console.warn('[進場]',e);entEnd()}}
+function entEnd(){const E=ENT;ENT=null;if(!E)return;try{E.w.classList.add('go');setTimeout(()=>E.w.remove(),900)}catch(e){}
+ if(E.s===S0){try{for(const m of E.mv)heroAt(m.i,()=>{S0.x=m.x;S0.y=m.y;S0.z=0;S0.air=0;S0.moving=0;S0.gh=hAt(m.x,m.y-4);S0.lastSafe={x:m.x,y:m.y,gh:S0.gh}})}catch(e){console.warn('[進場]',e)}
+  ENTG={s:S0,gx:E.gx,gy:E.gy,im:E.im,at:performance.now()};S0.trail=[];paused=false;last=performance.now()}
+ if(E.after)try{E.after()}catch(e){console.error(e)}}
+let ENTG=null;   /* 站好之後門自己收起來(只剩畫面，不擋操作) */
+function entA(i){if(!ENT||ENT.s!==S0)return 1;const m=ENT.mv.find(m=>m.i===i);return m?clamp((ENT.t-m.t0)/ENT_J,0,1):1}
+function entQ(list){let g=null,a=0;if(ENT&&ENT.s===S0){g=ENT;const q=clamp((ENT.t-.12)/.4,0,1);a=ENT.wait?0:1-Math.pow(1-q,3)}else if(ENTG){g=ENTG;a=g.s===S0?1-(performance.now()-g.at)/420:0;if(a<=0){ENTG=null;return}}
+ if(g&&a>0)list.push({x:g.gx,y:g.gy-3,f:()=>entGate(g,a)})}
+function entGate(g,a){const c=ctx,H=62,W=H*.74,x=g.gx,y=g.gy-hAt(g.gx,g.gy-4)*12-H*.52,tt=performance.now()/1000;c.save();c.translate(x,y);
+ if(!MZ_RM){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const an=i*2.39996+Math.sin(tt*1.6+i)*.12,R=H*(.62+(i%5)*.13)*a*(.85+.15*Math.sin(tt*2.6+i*1.7));c.globalAlpha=(.3+.22*Math.sin(tt*2.2+i))*a;const gr=c.createLinearGradient(0,0,Math.cos(an)*R,Math.sin(an)*R),hu=i*103%360;gr.addColorStop(0,'#fff');gr.addColorStop(.35,'hsl('+hu+',100%,70%)');gr.addColorStop(1,'hsla('+hu+',100%,70%,0)');c.fillStyle=gr;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(an-.11)*R,Math.sin(an-.11)*R);c.lineTo(Math.cos(an+.11)*R,Math.sin(an+.11)*R);c.fill()}c.restore()}
+ c.scale(a,a);const shape=()=>{const w=W/2,h=H/2,r=W*.24;c.beginPath();c.moveTo(-w,h*.08);c.bezierCurveTo(-w,-h*.72,-w*.52,-h,0,-h);c.bezierCurveTo(w*.52,-h,w,-h*.72,w,h*.08);c.lineTo(w,h-r);c.quadraticCurveTo(w,h,w-r,h);c.lineTo(-w+r,h);c.quadraticCurveTo(-w,h,-w,h-r);c.closePath()};
+ c.shadowColor='#b3f9ff';c.shadowBlur=16;shape();c.fillStyle='#eaffff';c.fill();c.shadowBlur=0;c.save();shape();c.clip();const im=g.im;
+ if(im.complete&&im.naturalWidth){let sx=0,sy=0,sw=im.naturalWidth,sh=im.naturalHeight;if(im._rl){sw/=4;sh/=2;sx=sw}const k=Math.max(W/sw,H/sh);c.drawImage(im,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)}
+ const v=c.createRadialGradient(0,0,H*.1,0,0,H*.56);v.addColorStop(0,'rgba(255,255,255,'+(.3+.14*Math.sin(tt*5))+')');v.addColorStop(.6,'rgba(200,250,255,.12)');v.addColorStop(1,'rgba(235,255,255,.95)');c.fillStyle=v;c.fillRect(-W/2,-H/2,W,H);c.restore();
+ shape();c.strokeStyle='#fff7cd';c.lineWidth=1.6;c.stroke();c.restore()}
+{const f=drawPlayer;drawPlayer=function(){const a=entA(S0.ai);if(a>=1)return f();if(a<=0)return;const k=.25+.75*Math.min(1,a*2),y=S0.y-S0.gh*12;ctx.save();ctx.globalAlpha*=Math.min(1,a*4);ctx.translate(S0.x,y);ctx.scale(k,k);ctx.translate(-S0.x,-y);try{f()}finally{ctx.restore()}}}
+{const f=folBar;folBar=function(){if(entA(S0.ai)<1)return;return f()}}
 function floatHeight(z,fly,i){
  return fly>0?z+Math.sin(time*3.1+i*1.7)*4.5*Math.min(1,z/48,fly*5):z
 }
@@ -13939,7 +13982,7 @@ try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(
    const pending=setTimeout(()=>{if($('scn'))$('scn').querySelector('strong').textContent='英雄準備中…'},200)
    readyArt.then(()=>{clearTimeout(pending);if($('scn')?.classList.contains('planting'))go()})
    return
-  }if(newRun()===false)return title();runBegin();whRunStart();teaRunStart();buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k);mzVoicePre(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};const pb=()=>pickBlessing(1,()=>{toast('找到知識石碑、拿鑰匙、打倒 BOSS！',2600)},'出發前：選一個祝福');let seen=0;try{seen=localStorage.getItem('mzrg_tut')==='1'}catch(e){}if(seen)pb();else tutorial(pb)}}
+  }if(newRun()===false)return title();runBegin();whRunStart();teaRunStart();buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k);mzVoicePre(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};const pb=()=>pickBlessing(1,()=>{toast('找到知識石碑、拿鑰匙、打倒 BOSS！',2600)},'出發前：選一個祝福');let seen=0;try{seen=localStorage.getItem('mzrg_tut')==='1'}catch(e){}entStart(()=>{if(seen)pb();else tutorial(pb)})}}
 /* ===== ★ 12-08 老師：種種子畫面的獎勵即時預覽 ===== */
 /* ★ 12-12 老師「獎勵預覽的內容要寫最好的東西，知識幣也要大幅提高(最初階的BOSS獎金3000起)。這裡主要是來賺知識幣和裝備的」
    知識幣建議值(都還要乘種子倍率 ×1／×1.5／×2、隨機樹 ×1.1；每天前 3 局全拿、之後一半是主遊戲原本的規則)：
@@ -19534,7 +19577,7 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClo
   try{closeModal()}catch(e){}$('load').style.display='flex';$('load').textContent='英雄準備中…';window.__mzMP.cards=o.cards||null;
   heroLoad(teamK).then(()=>mpGroveCut(o)).then(()=>{$('load').style.display='none';if(newRun()===false)return title();S0.mp=o.host?1:2;invSplit(S0);S0.ens.forEach((e,i)=>{e.oi=i});window.__mzMP.stash=S0.ens.slice();if(S0.mp===2){S0.ens.length=0}S0.team.forEach(t=>{t.seat=(o.seat&&o.seat[t.k])||0;try{const g=gemNetOk(window.__mzMP.mine?.(t.k)?gemNetOf(t.k):o.cards?.[t.k]?.g);if(g&&(Object.keys(g.sources).length||Object.keys(g.gemAttr).length||Object.keys(g.gemAtk).length||Object.keys(g.gemDef).length)){t.gemNet=g;eqRecalc(t);t.hp=t.mh}}catch(e){}});
    /* 開局卡牆：newRun 裡的 mzSpawnFix 已經處理(只看地圖，每台算出來一樣) */
-   if(MZF_ON){S0.rid='MP'+o.seed;let sv=null;try{sv=JSON.parse(sessionStorage.getItem('mp_run')||'null')}catch(err){}if(sv&&sv.seed===o.seed&&sv.id)RUN={id:sv.id,full:!!sv.full,pending:false};   /* 斷線重連：沿用同一個開局號碼，不重複算一局 */else{runBegin();const r0=RUN,iv=setInterval(()=>{if(r0.pending)return;clearInterval(iv);if(r0.id)try{sessionStorage.setItem('mp_run',JSON.stringify({seed:o.seed,id:r0.id,full:r0.full}))}catch(err){}},400)}}else{RUN={id:null,full:false,pending:false};if(MPK_ON)S0.rid='MP'+o.seed}   /* ★ 12-15 正式模式連線場：每個人各自向主遊戲要開局號碼、各自結算 */buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};try{closeModal()}catch(e){}paused=false;if(done)done()})},
+   if(MZF_ON){S0.rid='MP'+o.seed;let sv=null;try{sv=JSON.parse(sessionStorage.getItem('mp_run')||'null')}catch(err){}if(sv&&sv.seed===o.seed&&sv.id)RUN={id:sv.id,full:!!sv.full,pending:false};   /* 斷線重連：沿用同一個開局號碼，不重複算一局 */else{runBegin();const r0=RUN,iv=setInterval(()=>{if(r0.pending)return;clearInterval(iv);if(r0.id)try{sessionStorage.setItem('mp_run',JSON.stringify({seed:o.seed,id:r0.id,full:r0.full}))}catch(err){}},400)}}else{RUN={id:null,full:false,pending:false};if(MPK_ON)S0.rid='MP'+o.seed}   /* ★ 12-15 正式模式連線場：每個人各自向主遊戲要開局號碼、各自結算 */buildTeamHud();teamK.forEach(k=>{faceImg(k);burstImg(k),facePic(k)});cam={x:S0.x-VW/SC/2,y:S0.y-VH/SC/2};try{closeModal()}catch(e){}paused=false;if(!o.resumed)entStart();if(done)done()})},
  /* 連線模組要動到引擎內部的地方，都集中在這裡 */
  eng:{
   // 隊長只依自己地圖及同步位置判定，請求不攜帶答案、金額或獎勵。
