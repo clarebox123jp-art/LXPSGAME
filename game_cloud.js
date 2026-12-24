@@ -125,6 +125,7 @@
   function _lxpsCvWatch(p, ref, data){
     try{
       return Promise.resolve(p).catch(function(e){
+        try{ if(_lxpsCvMine(_lxpsCvPath(ref))) window._lxpsNoteWriteErr(e); }catch(_){}   // ★ v5.876.0 記下雲端拒絕的原因代碼(提示文字會帶上)
         try{ if(e && e.code === 'permission-denied' && _lxpsCvMine(_lxpsCvPath(ref)) && window._lxpsCvAssetTouch(data) && typeof window._lxpsCvDenied === 'function') window._lxpsCvDenied(e, _lxpsCvPath(ref)); }catch(_){}
         throw e;
       });
@@ -152,7 +153,8 @@
       };
       return fn(W);
     };
-    return (opts === undefined) ? _fsRunTransaction(db, _wrap) : _fsRunTransaction(db, _wrap, opts);
+    var _txP = (opts === undefined) ? _fsRunTransaction(db, _wrap) : _fsRunTransaction(db, _wrap, opts);
+    try{ return Promise.resolve(_txP).catch(function(e){ try{ window._lxpsNoteWriteErr(e); }catch(_){} throw e; }); }catch(_){ return _txP; }   // ★ v5.876.0 記下失敗原因代碼
   }
   /* ★ v5.726.0 補完(總部「全部 100% 存檔內容都加防線」;學生回報主管自己盤到的漏洞):
    *   權狀(vault)的批次寫入 writeBatch、刪除 deleteDoc 原本沒經過上面三個包裝(權狀用另外 import 的模組)⇒ 換帳號/頁面主人不符時擋不到。
@@ -253,11 +255,48 @@
     }catch(_){ try{ location.reload(); }catch(__){} }
   };
   // 伺服器拒絕了這一頁蓋過版本章的資產存檔 ⇒ 多半是這一頁太舊(或規則擋下)⇒ 跳一次「請重新整理」(一頁只跳一次;GM 不跳)
+  /* ★ v5.876.0(老師 12-24「iPad 一直跳出無法再存檔要重新整理的小視窗，連戰鬥中都會彈出」「一直說雲端存檔無法成功」)
+       ① 雲端每次拒絕／失敗都記下原因代碼(_lxpsNoteWriteErr)，視窗和「存檔沒成功」提示都帶上代碼 ⇒ 老師看一眼就知道是哪一種：
+          P＝雲端規則拒絕、Q＝雲端用量滿了、N＝網路不通、T＝逾時、V＝遊戲出了新版、其他＝原始代碼前幾個字。
+       ② 這台 15 分鐘內已經跳過一次、學生也按過重新整理了還是被拒絕 ⇒ 再重新整理也沒用，不再蓋住整個畫面(不打斷戰鬥)，
+          改成上方一行提示；進度照舊先存在這台平板、自動補傳。出新版(V)不受這條限制，照舊請學生重新整理。 */
+  window._lxpsWriteErrTag = function(e){
+    try{
+      var c = String((e && (e.code || e.message)) || '').replace(/^firestore\//, '');
+      if(!c) return '';
+      if(c.indexOf('permission-denied') >= 0) return 'P';
+      if(c.indexOf('resource-exhausted') >= 0 || /quota/i.test(c)) return 'Q';
+      if(c.indexOf('unavailable') >= 0 || /offline|network/i.test(c)) return 'N';
+      if(c.indexOf('deadline-exceeded') >= 0 || /timeout|逾時/i.test(c)) return 'T';
+      if(c.indexOf('lxps/') === 0) return 'L' + c.slice(5, 9);
+      return c.replace(/[^A-Za-z0-9\-]/g, '').slice(0, 10);
+    }catch(_){ return ''; }
+  };
+  window._lxpsNoteWriteErr = function(e){
+    try{ if(!e || typeof e.code !== 'string' || !/^[a-z\-\/]+$/.test(e.code)) return; var t = window._lxpsWriteErrTag(e); if(t) window._lxpsLastWriteErr = { tag: t, at: Date.now() }; }catch(_){}
+  };
+  // 最近 2 分鐘內雲端寫入失敗的原因代碼(沒有就回 '')
+  window._lxpsLastWriteErrTag = function(){
+    try{ var x = window._lxpsLastWriteErr; return (x && (Date.now() - x.at) < 120000) ? String(x.tag || '') : ''; }catch(_){ return ''; }
+  };
   window._lxpsCvDenied = function(e, path){
     try{
       if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return;
       if(window._lxpsAcctSwitchBlock) return;
       window._lxpsCvDeniedN = (window._lxpsCvDeniedN || 0) + 1;
+      var _isVer = String(path || '') === 'idle-version';
+      var _code = (_isVer ? 'V' : 'P') + '-' + String(window._GAME_LOADED_VERSION || '').replace(/^v/, '') + '-' + _lxpsCvNow();
+      // ② 15 分鐘內這台已經跳過、重新整理過還是被拒絕 ⇒ 不蓋畫面，只給一行提示(一頁一次)
+      if(!_isVer && !window._lxpsCvDeniedShown){
+        var _prev = 0; try{ _prev = parseInt(localStorage.getItem('lxps_cvd_last') || '0', 10) || 0; }catch(_){}
+        if(_prev && (Date.now() - _prev) < 15 * 60 * 1000){
+          window._lxpsCvDeniedShown = true;
+          try{ console.warn('⛔ [v5.876.0] 重新整理後雲端仍拒絕存檔(' + String(path || '') + ',代碼 ' + _code + ')⇒ 不再蓋畫面', e); }catch(_){}
+          try{ if(typeof window._lxpsToast === 'function') window._lxpsToast('⚠ 雲端暫時不收這台的存檔(代碼 ' + _code + ')。可以繼續玩，進度先存在這台平板；請把代碼告訴老師。', 'warn'); }catch(_){}
+          try{ if(typeof window._lxpsPolAlert === 'function') window._lxpsPolAlert('old-page', { verdict: 'blocked', sum: '重新整理後雲端仍拒絕這一頁的資產存檔(代碼 ' + _code + ')，已改成提示、不蓋畫面', ev: { path: String(path || ''), code: String((e && e.code) || ''), again: 1 } }); }catch(_){}
+          return;
+        }
+      }
       try{ console.warn('⛔ [v5.726.0 存檔版本章] 伺服器拒絕這一頁的資產存檔(' + String(path || '') + ',版本章 ' + _lxpsCvNow() + ')⇒ 請重新整理', e); }catch(_){}
       if(window._lxpsCvDeniedShown || !document.body) return;
       window._lxpsCvDeniedShown = true;
@@ -266,10 +305,11 @@
       ov.innerHTML = '<div style="background:linear-gradient(135deg,#1b2440,#10162a);border:3px solid #ffcc66;border-radius:18px;padding:22px 24px;width:min(92vw,520px);text-align:center;color:#fff3d6;">'
         + '<div style="font-size:44px;line-height:1.2;">🔄</div>'
         + '<div style="font-size:22px;font-weight:900;color:#ffd98a;margin:6px 0 10px;">請重新整理遊戲</div>'
-        + '<div style="font-size:16px;line-height:1.7;margin-bottom:16px;">這個畫面沒辦法再存檔了(多半是遊戲已經更新)。<br>為了保護大家的英雄和道具,舊的畫面不能再存檔。<br>按下面的按鈕重新整理,會從雲端讀回你的進度。</div>'
+        + '<div style="font-size:16px;line-height:1.7;margin-bottom:16px;">這個畫面沒辦法再存檔了(多半是遊戲已經更新)。<br>為了保護大家的英雄和道具,舊的畫面不能再存檔。<br>按下面的按鈕重新整理,會從雲端讀回你的進度。<div style="font-size:13px;color:#c9b890;margin-top:8px;">代碼 ' + _code + '</div></div>'
         + '<button type="button" id="lxps-cv-denied-go" style="width:100%;min-height:50px;font-size:19px;font-weight:900;background:rgba(255,190,80,.35);border:2px solid #ffcc66;color:#fff;border-radius:12px;cursor:pointer;">🔄 重新整理</button>'
         + '</div>';
       document.body.appendChild(ov);
+      if(!_isVer){ try{ localStorage.setItem('lxps_cvd_last', String(Date.now())); }catch(_){} }
       document.getElementById('lxps-cv-denied-go').onclick = function(){
         try{ if(typeof window._lxpsMarkIntentionalReload === 'function') window._lxpsMarkIntentionalReload(); }catch(_){}
         try{ location.reload(); }catch(_){}

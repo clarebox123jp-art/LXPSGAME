@@ -33635,7 +33635,7 @@ async function gameCloudSave() {
         const _RD = [15000, 30000, 60000, 120000, 240000, 300000];
         if(_rn < _RD.length){
           const _rUid = window._gUserId;
-          if(_rn === 0){ try{ if(typeof window._lxpsToast === 'function') window._lxpsToast('⚠ 網路忙碌,雲端存檔暫時沒成功。進度先存在這台平板,會自動補傳,請不要登出。', 'warn'); }catch(_){} }
+          if(_rn === 0){ try{ if(typeof window._lxpsToast === 'function') window._lxpsToast('⚠ 網路忙碌,雲端存檔暫時沒成功。進度先存在這台平板,會自動補傳,請不要登出。' + (function(){ try{ var _t = (typeof window._lxpsLastWriteErrTag === 'function') ? window._lxpsLastWriteErrTag() : ''; return _t ? '(代碼 ' + _t + ')' : ''; }catch(_){ return ''; } })(), 'warn'); }catch(_){} }   /* ★ v5.876.0 帶上雲端失敗原因代碼 */
           window._lxpsSaveRetryT = setTimeout(function(){
             window._lxpsSaveRetryT = null;
             window._lxpsSaveRetryN = _rn + 1;
