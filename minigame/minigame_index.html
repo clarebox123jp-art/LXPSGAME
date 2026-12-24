@@ -9545,7 +9545,7 @@ img.evo-b, .evo-b img, .evo-b > img{ filter:drop-shadow(0 0 6px rgba(197,143,255
    萬一從創藝/設計師走到大廳或荒島:mgHome / islEnter 會呼叫 mgLoadIslDb 補載,載好再進。
    ⚠ 升資料表版號時照舊改下面兩個 ?v= 字串即可。 */
 window._MG_ISLDB_SKIP = /[?&]mode=(?:art|designer)(?:&|$)/.test(location.search);
-window._MG_ISLDB_SRC = ["minigame_island_db.js?v=v1.681.0", "minigame_sea_db.js?v=v1.552.0"];
+window._MG_ISLDB_SRC = ["minigame_island_db.js?v=v1.698.0", "minigame_sea_db.js?v=v1.552.0"];
 window._mgIslDbErr = function(s){ if(s.getAttribute("data-r")) return; s.setAttribute("data-r","1"); var n = document.createElement("script"); n.src = s.src + "&r=" + (+new Date()); document.head.appendChild(n); };
 if(!window._MG_ISLDB_SKIP){ for(var _mgI = 0; _mgI < window._MG_ISLDB_SRC.length; _mgI++) document.write('<script src="' + window._MG_ISLDB_SRC[_mgI] + '" onerror="_mgIslDbErr(this)"><\/script>'); }
 window.mgLoadIslDb = function(done){

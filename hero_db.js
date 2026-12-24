@@ -10076,7 +10076,7 @@ var _LXPS_HERO_SD = {
 //                ②本行 false 改 true ③跑 tools/check_asset_manifest.py --fix、升版號。
 //   【GM 預覽】GM 登入後在主控台執行 _xmGmPreview(true)(只有這台瀏覽器)；_xmGmPreview(false) 關掉。不是 GM 會被自動清掉。
 //   【本機測試】只有 127.0.0.1／localhost 網址加 ?xmdev=1 才會打開。
-try{ if(typeof window._LXPS_XMAS_HERO_ON === 'undefined') window._LXPS_XMAS_HERO_ON = false; }catch(_){}
+try{ if(typeof window._LXPS_XMAS_HERO_ON === 'undefined') window._LXPS_XMAS_HERO_ON = true; }catch(_){}
 (function(){
   var W = window, N = '聖誕快遞員';
   var dev = false, gm = false, on = W._LXPS_XMAS_HERO_ON === true;
